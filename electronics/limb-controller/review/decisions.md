@@ -312,3 +312,34 @@ The last two share the main input.
   - That is above the earlier $8–14 guess at small volume.
   - Cheaper option: fit the USB-C PD block only on the boards that need it (DNP otherwise), and
     leave the main input as is. That saves the full delta on lymb / lymb pro / frog / rose boards.
+
+## hart battery requirements (from the hart session, rose `claude/battery-line` battery/DESIGN.md §3/§6)
+
+- **Packs:**
+  - pro 12S1P and max 12S2P, 36.0–50.4 V, 49.8 V by default.
+  - mini 2S1P with a 7.0 V cutoff, so nerv's 7 V floor stays.
+- **Brake:** the tracking threshold is 54.8 V at 49.8 V. The fixed 60 V ceiling stays as the
+  backstop for a BMS that opens mid-regen.
+  - Check, load dump: at 20 A into 220 µF the bus rises at ~91 V/ms, so 50 → 60 V in ~0.1 ms.
+  - The comparator → UCC27511 → FET path is in the µs range, so it covers this. Bench-verify.
+- **Regen into the pack is capped at 5 A (pro) / 10 A (max)** (hart, 1C P50B).
+  - The pack holds the bus near 50 V, under the 54.8 V brake threshold. So without action all
+    regen (up to ~20 A at 1 kW) flows into the pack, past the cap, toward the ~30/50 A BMS trip.
+  - **Rule:** firmware reads the INA228 bus current. When charge current exceeds the cap, it
+    forces the brake (BRK_FORCE) as a current-regulated sink. The hardware comparator stays as
+    the voltage backstop.
+  - Add to S1: the regen limit per source — pack 5/10 A, USB-C 0 A (all to the brake), supply
+    0 A.
+- **2-bay robots** (rose full): an LM5050-1-class ORing board per bay, outside nerv. It blocks
+  regen into the packs, so the brake takes it all.
+- **BMS CAN (Daly):** 250 kbit/s, 29-bit IDs, host-polled at 2–10 Hz (0x90/0x91/0x92/0x98).
+  - **Conflict:** this cannot share the uplink, which runs CAN-FD at ≥1 Mbit/s for the 1 kHz S0
+    link.
+  - **Resolution:** put the BMS on **bus X** (MCP251863, already on the board), at 250 kbit/s.
+    So bus X must be fitted on any nerv that faces a hart pack.
+- **Pack connector:** CAN H/L, an S3 short pin that breaks first (to a GPIO with EXTI interrupt),
+  and GND/wake. Firmware ramps the motors to damped on S3 loss.
+- **S12:** the mini connector (XT30 + JST-GH I2C) never mates HV. It is keyed differently from
+  the HV pack connector.
+- **Still open:** the 7 V floor needs a front end below the LM5069's 9 V minimum (see
+  "v0.3 datasheet checks").
