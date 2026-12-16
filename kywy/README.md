@@ -12,28 +12,37 @@ Microduck shows its skeleton and colour-blocks a duck head. kywy goes the other 
 - **The legs:** exposed servos in warm black, with paper toes that match the cap.
 - **Size and servos:** 241 mm standing, 13 servos (5 per leg, plus neck pitch, head pitch and head yaw).
 
-Renders: `renders/kywy-34.png`, `kywy-side.png`, `kywy-front.png` and `kywy-dance-34.png` (the probe pose). To regenerate them:
+Renders: `renders/kywy-34.png`, `kywy-side.png`, `kywy-front.png`, `kywy-bill-lit.png` and `kywy-dance-34.png` (the probe pose). To regenerate them:
 `uv run --with numpy --with trimesh --with scipy --with matplotlib --with pillow --with shapely python render.py`
 
-## Semi-useful: what the bill could do
+## What it does (v1: keep it simple)
 
-A real kiwi probes soil with a bill that has its nostrils at the tip. These ideas keep to that.
+1. **Walks.** This is table stakes. It comes from a trained policy, not scripted keyframes.
+2. **Focus timer.** Software only. It sits still while you work, taps the desk when time is up, then waddles through your break.
+3. **The bill light.** This is the distinct one. The whole bill is a **light pipe**: warm black and matte when off, glowing along its full length when on, brightest at the tip (`renders/kywy-bill-lit.png`). When it's off, the tip alone stays lit as the pilot light. One LED, or a short RGB strip at the bill root, shines down a moulded translucent bill under a smoked or black-tinted skin. No other desk robot has a glowing beak. It's also the robot's single status channel: timer state, charging, "your build broke".
 
-| idea | what it does | extra hardware | fit |
-|---|---|---|---|
-| **plant probe** | Pushes its bill into a desk plant's pot and reads soil moisture. When the plant is dry it taps the desk and looks at you. | capacitive moisture pad in the bill tip, about $1 | the best fit: it's literally what kiwis do |
-| **focus timer** | Sits still during a pomodoro, taps twice when it ends, then waddles in place for a break. | none | software only |
-| **nudge** | Taps the desk for a calendar event or a long-running build, and turns its head toward you. | none (Wi-Fi) | cheap, and good in videos |
-| **phone tapper** | A capacitive bill tip taps a phone lying on the desk: skip a track, answer a call. Never 2FA or payments. | conductive tip | a party trick |
-| **bill light** | The orange tip doubles as a warm night light or status light (green CI, red CI). | an LED in the tip | nearly free |
-| **sniff** | A gas/VOC sensor in the bill tip, "kywy smells your coffee", or CO₂ to remind you to open a window. | SCD40-class sensor, about $15 | useful, but it adds cost |
-| **learn to walk** | An open RL walking stack (Open Duck / microduck lineage), so kids and makers can train their own gait. | none | the community hook |
+Deferred for later: the plant probe, phone tapper, sniff sensor and calendar nudge.
 
-Recommendation: ship **plant probe + focus timer + bill light** as the "useful" story. All three run on the same MCU and cost about $2 extra. The bill tip carries the moisture pad and the pilot-light LED. Keep the phone tapper and sniff as add-ons or ideas for the community.
+## Runs ipse
+
+What made microduck work is that people run their own policies on it. kywy gets that by being an **ipse body**, so every muni bot shares one runtime, one sim and one policy workflow.
+
+What that takes, read against `~/Developer/ipse` (README, `docs/split.md`, `docs/architecture.md`):
+
+- **A Linux aarch64 SBC, not an MCU.** ipse is a Rust std runtime (`ipse_pons::step` organs). The split contract puts safety, the e-stop path and the locomotion policy on-board. Candidates are the RK3566 class (what microduck uses) or a Pi Zero 2 W. Whether ipse's organ set fits in 512 MB is unmeasured. This is the first electronics decision.
+- **`KywyBody`, the real body:** the LX bus driver (half-duplex UART at 115200: position, temperature and voltage readback). It implements ipse's one body interface, the same way `K1Body` does for the K1.
+- **`SimKywyBody`:** kywy in phyz, with the body authored in vcad. `model.py` is the parametric source; a loon export is still to be done.
+- **The policy walker:** trained in phyz, delivered as a policy card. ipse's skill-card and `dojo verify` workflow is how a user's own policy gets checked and loaded. That's the custom-policy story, with sim and runtime matching.
+- **The bill light** is an organ output, like `say` or `thermal`.
+
+**Not checked:** whether phyz and the policy trainer handle a 13-DoF servo biped with position-only servos and no torque control. The LX-225 reports load, but it can't be torque-commanded. Microduck and Open Duck show RL walking works on servos of this class, but they trained in MuJoCo, not phyz.
 
 ## Still open
 
+- **SBC choice and RAM:** whether ipse fits.
+- **The kywy body in phyz** (vcad loon export) and a first sim stand.
+- **Light pipe:** material and the LED path through the head-yaw joint.
+
 - **Sizing:** torque against the LX-225. Its specs are still from resellers only.
-- **Electronics:** the bill-tip sensor and LED need a cable run through the head-yaw joint.
 - **Probe reach:** in the probe pose the bill tip doesn't reach desk height yet. It needs more neck range or a lower head.
 - **BOM and price:** not done yet. Pollen's microduck sells for $399.

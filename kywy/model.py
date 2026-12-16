@@ -129,7 +129,10 @@ def body_frame(q):
     return _tr([0, y0, 0]) @ np.linalg.inv(lo)
 
 
-def parts(q=None):
+GLOW = []   # world-space bill points of the last lit parts() call, for the renderer's halo
+
+
+def parts(q=None, lit=False):
     """All parts posed, as [(trimesh, colour)] in world frame."""
     q = {**STAND, **(q or {})}
     W = body_frame(q)
@@ -158,7 +161,14 @@ def parts(q=None):
         pts.append(np.array([P["head_r"] * 0.9 + P["bill_len"] * t * math.cos(math.radians(-25 - 10 * t)), 0, -4 + P["bill_len"] * t * math.sin(math.radians(-25 - 10 * t))]))
     for i in range(n):
         r = P["bill_r"] * (1 - 0.55 * i / n)
-        out.append((capsule(pts[i], pts[i + 1], r).apply_transform(H), ORANGE if i == n - 1 else BILL))   # tip = the pilot light (and the probe)
+        if lit:   # the bill is a light pipe: dark when off, glowing along its length when on, brightest at the tip
+            col = "glow:" + ("#ff6a00" if i >= n - 2 else ("#ff8a2e" if i >= n // 2 else "#ffb066"))
+        else:
+            col = ORANGE if i == n - 1 else BILL   # off: the tip alone is the pilot light
+        out.append((capsule(pts[i], pts[i + 1], r).apply_transform(H), col))
+    GLOW.clear()
+    if lit:
+        GLOW.extend([(H @ np.r_[p, 1])[:3] for p in pts])
     for sy in (1, -1):   # small bright eyes, set forward
         out.append((ellipsoid(7, 3.5, 7.5, 2).apply_transform(H @ _tr([20, sy * 31.5, 9])), EYE))
         out.append((ellipsoid(2.6, 1.6, 2.6, 1).apply_transform(H @ _tr([23, sy * 34.5, 12])), WARM_PAPER))

@@ -24,16 +24,19 @@ def view(az, el):
     return fwd, right, up
 
 
-def draw(q, az, el, path, title):
+def draw(q, az, el, path, title, lit=False):
     fwd, right, up = view(az, el)
     polys, cols, depth = [], [], []
-    for m, c in model.parts(q):
+    for m, c in model.parts(q, lit=lit):
+        glow = c.startswith("glow:"); c = c[5:] if glow else c
         v, f = m.vertices, m.faces
         n = m.face_normals
         keep = n @ fwd > 0          # back-face cull (fwd points at the camera)
         tri = v[f[keep]]
         nk = n[keep]
         shade = 0.38 + 0.62 * np.clip(nk @ LIGHT, 0, 1) ** 0.9
+        if glow:
+            shade = np.full(len(nk), 0.96)
         rgb = np.array(to_rgb(c))
         for t, s in zip(tri, shade):
             polys.append(np.c_[t @ right, t @ up])
@@ -47,6 +50,10 @@ def draw(q, az, el, path, title):
     ax.add_patch(Ellipse((0, -0.5 * abs(np.sin(np.radians(el))) * 0), 230, 230 * max(np.sin(np.radians(el)), 0.08) + 6,
                          color="#d6cdbd", zorder=0))
     ax.add_collection(PolyCollection([polys[i] for i in o], facecolors=[cols[i] for i in o], edgecolors=[cols[i] for i in o], linewidths=0.15))
+    for k, p in enumerate(model.GLOW if lit else []):   # soft halo along the lit bill
+        w = 0.4 + 0.6 * k / max(len(model.GLOW) - 1, 1)
+        for rad, al in ((900, 0.035), (2200, 0.02), (4200, 0.012)):
+            ax.scatter([p @ right], [p @ up], s=rad * w, color="#ff8a2e", alpha=al, linewidths=0, zorder=5)
     ax.set_xlim(-230, 190); ax.set_ylim(-60, 340); ax.set_aspect("equal"); ax.axis("off")
     ax.text(-220, 325, "render", family="monospace", fontsize=11, color="#8a7a64", va="top")
     ax.text(-220, 307, title, family="monospace", fontsize=8, color="#8a7a64", va="top")
@@ -60,5 +67,6 @@ if __name__ == "__main__":
     draw(None, 35, 18, f"{out}/kywy-34.png", f"3/4 · stand · {h:.0f} mm")
     draw(None, 90, 4, f"{out}/kywy-side.png", "side (left) · stand")
     draw(None, 0, 4, f"{out}/kywy-front.png", "front · stand")
+    draw(None, 35, 18, f"{out}/kywy-bill-lit.png", "3/4 · bill light on", lit=True)
     draw(model.DANCE_POSE, 35, 14, f"{out}/kywy-dance-34.png", "3/4 · probe: bill to the desk")
     print(f"standing height {h:.0f} mm, dance height {model.height(model.DANCE_POSE):.0f} mm")
