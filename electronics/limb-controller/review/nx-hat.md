@@ -160,3 +160,40 @@ flowchart LR
 - The wide-buck part.
 - The magnetics-less board-to-board Ethernet between the LAN8742A and the Orin's PHY.
 - M.2 2242 fit beside the SO-DIMM in 79 mm.
+
+## Head stuffing (skul, Cam 2026-12-16: no separate skul power board; nerv + NX hat instead)
+
+**Pack LOCKED: 3S1P 21700 Molicel P50B, 54 Wh.** BQ25713 stays, with no 19 V buck-boost. This closes
+decision 1 above (3S).
+
+| block | part | notes |
+|---|---|---|
+| PD sink | TPS25751 (SPR ≤20 V / 100 W) | page; TPS25750 is NRND |
+| charger + power path | BQ25713, 3S NVDC | VSYS 9–12.6 V into the module; verify 20 V input |
+| pack protector | 3S AFE with ship mode (BQ7791x / BQ77216 class) | **open, verify a part.** Exit ship mode on charger or dock attach |
+| wake | BQ25713 VBUS-present OR dock-buck PGOOD → module power-enable | no button |
+| mic mute | DPDT: pole 1 → TPS22918 EN (XVF3800 supply), pole 2 → read-only GPIO | hardware; software can't override |
+| audio | 2 × MAX98357A-class I2S | |
+| fan | 4-pin PWM + tach header, from 5 V | |
+
+**PD wattage for NX max:**
+- 65 W cannot run NX (~50 W) and charge at once.
+- **100 W (20 V / 5 A, e-marked cable) is recommended** for NX max. The TPS25751 supports it.
+- Nano is fine on 65 W.
+
+**Prototype path (before the hat exists):**
+- Devkit carrier P3768 DC jack: **9–20 V (verify against the P3768 carrier spec)**. The devkit
+  ships with a 19 V adapter.
+- So a 20 V PD trigger into the jack is at the top edge. It works only if the 20 V limit holds,
+  and a 15 V trigger would be the safe pick (verify that 15 V × available A covers 25 W).
+- **nerv as the bring-up supply:** nerv's planned wide buck (9–58 V → 12 V, ~4 A) gives 12 V,
+  inside the devkit's range. That takes v0.3 with the wide-buck stage populated plus a barrel
+  pigtail. nerv v0.2 has no such rail. So until v0.3, use the PD trigger.
+
+**Still open:**
+- DSI vs HDMI on the Orin SO-DIMM
+- VDD_IN 5–20 V
+- BQ25713 at 20 V in
+- the wide-buck part
+- the ship-mode protector
+- reserving the hat footprint in nerv v0.3
