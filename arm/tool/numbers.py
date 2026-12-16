@@ -19,7 +19,7 @@ def grip(r_mm, label):
     r = r_mm / 1000
     out = ['%s: pinion pitch r %g mm, EduLite 05 (sheet)' % (label, r_mm)]
     for name, T in (('hold, continuous (stall 1.1)', EL['stall']), ('hold, 175 s (stall 1.8)', 1.8),
-                    ('peak 6 N.m, ~1 s', EL['peak'])):
+                    ('peak 6 N.m, 1 s at stall', EL['peak'])):
         F = T / (2 * r) * ETA
         lift = 2 * 0.5 * F / (G * 2.0)      # mu 0.5, two faces, SF 2
         out.append('  %-30s squeeze/finger %5.0f N  -> holds %4.1f kg (mu 0.5, SF 2)' % (name, F, lift))
@@ -28,43 +28,45 @@ def grip(r_mm, label):
     return out
 
 # ---------------------------------------------------------------- mass tables (g)
-NUB_ARM = {'adapter Ø52x6 6061 (pockets)': 22, 'bayonet ring 6061': 14, 'wave spring': 2,
-           'pogo block 7-pos + 2 datum pins': 5, 'load-switch PCB + harness clamp': 6}          # est
-NUB_TOOL = {'tool plate Ø43x5 6061 + lugs': 14, 'pad PCB + bushings': 4}                           # est
+# volumes hand-computed from gen_nub.py / gen_gryp.py geometry (6061 2.70, POM 1.41 g/cm3); unpocketed
+NUB_ARM = {'adapter Ø52x6 + Ø62x1.5 shoulder, 6061 (geometry)': 35, 'bayonet ring Ø64, 6061 (geometry)': 19,
+           'wave spring (est)': 2, '2x Ø4 datum pins (geometry)': 2,
+           '9-pos pogo block + eFuse strip PCB (est)': 8}
+NUB_TOOL = {'tool plate Ø52x5 + 3 lugs, 6061 (geometry)': 30, 'pad strip PCB + 4x M3 (est)': 4}
 
-GRYP = {   # v2 (repo 485 g) with the buildable drive; deltas marked
-    'v2 side/top/palm plates, windows (repo)': 108 + 33 + 22 - 22,
+GRYP = {   # gen_gryp.py: v2 (repo) with the buildable drive; deltas marked
+    'v2 side/top/palm plates, plate_l window split (repo + geometry)': 108 + 33 + 22 - 22 + 4,
     'fingers (repo)': 27, 'flat alu tips (repo)': 17, 'EduLite 05 (sheet)': 242,
     'cam + magnets + dowels + fasteners (repo)': 29,
-    'POM m1 racks 10x10x68 x2 (was alu 10 g)': 19,
-    'steel m1 20T pinion, hub, Ø8 shaft (was 15 g)': 20,
-    'pinion hub disc Ø32x6 6061 on EL05 output (new)': 13,
-    '688ZZ outboard bearing (new)': 3,
-    'MGN7 rail 110 + 2x MGN7H carriages (new; fingers had no guide)': 44,
-    'top plate -> nub tool plate (drop Ø61 lobe + 6x M3)': -14,
+    'POM m1 racks 10x10x72 x2 (geometry; was alu 10 g)': 20,
+    'steel m1 20T pinion, face 10, Ø8 shaft (est; was 15 g)': 22,
+    'hub disc Ø32x6 6061 (geometry)': 13,
+    'EduLite spacer ring Ø46/Ø35x7 6061 (geometry)': 13,
+    '688ZZ bearing (est)': 3,
+    '2x guide bar 70x50 framed + POM rub strips (geometry)': 25,
+    'plate_top Ø61 lobe + 6x M3 removed (geometry)': -14,
 }
-MINI = {   # first sizing: 2.0 mm 5052, 60 mm stroke total, one MGN7 rail; ROUGH
-    'EduLite 05 (sheet)': 242, 'side plates 2x 50x60x2 + palm': 42, 'fingers 2x 14x55x2 + tips': 16,
-    'POM m1 racks 8x8x48 x2': 9, 'steel m1 16T pinion + hub + shaft': 14, '688ZZ bearing': 3,
-    'MGN7 rail 80 + 2x MGN7H': 38, 'fasteners': 8,
+MINI = {   # first sizing, not drawn: 2.0 mm 5052, 60 mm stroke, same drive pattern as gryp at r 8
+    'EduLite 05 (sheet)': 242, 'side/top/palm plates 2 mm (est)': 42, 'fingers + tips (est)': 16,
+    'POM m1 racks 8x8x48 x2 (est)': 9, 'steel m1 16T pinion + Ø8 shaft (est)': 12,
+    'hub disc + spacer ring (est)': 22, '688ZZ bearing (est)': 3, '2x guide bars (est)': 14, 'fasteners (est)': 8,
 }
-
 def tot(d): return sum(d.values())
 
 # ---------------------------------------------------------------- costs (USD) per unit: (q1, q10, label)
 C_NUB_ARM = {'adapter + ring, turned 6061 (outsourced)': (45, 16, 'est'), 'wave spring': (4, 2, 'est'),
-             'pogo block 7-pos (Mill-Max class)': (12, 7, 'est'), 'datum pins + screws': (3, 1, 'est'),
+             'pogo block 9-pos (Mill-Max class)': (14, 8, 'est'), 'datum pins + screws': (3, 1, 'est'),
              'load-switch PCB (60 V eFuse, assembled)': (20, 7, 'est')}
 C_NUB_TOOL = {'tool plate, turned 6061': (20, 7, 'est'), 'pad PCB (ENIG, gold pads)': (6, 2, 'est'),
               'bushings + screws': (2, 1, 'est')}
-C_GRYP = {'EduLite 05': (82, 75, 'page OpenELAB Oct 20 / q10 est'),
+C_GRYP = {'EduLite 05': (82, 75, 'page OpenELAB Oct 20 / q10 est; sheet list price CNY 299'),
           'sheet plates + fingers, in-house 4040': (12, 8, 'est'),
           'POM m1 racks x2': (8, 5, 'est'), 'steel m1 20T pinion with hub': (14, 9, 'est'),
-          'hub disc (turned) + Ø8 shaft + 688ZZ': (15, 6, 'est'),
-          'MGN7 rail + 2 carriages': (22, 15, 'est'), 'tips (flat set)': (8, 4, 'est'),
+          'hub disc + spacer ring (turned) + Ø8 shaft + 688ZZ': (22, 9, 'est'),
+          'guide bars (4040) + POM rub strips': (6, 3, 'est'), 'tips (flat set)': (8, 4, 'est'),
           'UVC cam 12x12': (15, 10, 'est'), 'magnets, dowels, fasteners': (8, 5, 'est')}
 C_MINI = {'EduLite 05': (82, 75, 'page OpenELAB Oct 20 / q10 est'), 'sheet parts': (8, 5, 'est'),
-          'POM racks + 16T pinion + hub + bearing': (28, 16, 'est'), 'MGN7 rail + 2 carriages': (20, 13, 'est'),
+          'POM racks + 16T pinion + hub + spacer + bearing': (35, 19, 'est'), 'guide bars + rub strips': (5, 3, 'est'),
           'tips + fasteners': (8, 4, 'est')}
 
 def cost(d): return sum(v[0] for v in d.values()), sum(v[1] for v in d.values())
@@ -78,12 +80,12 @@ def table(title, d, unit='g'):
 L = []
 L += table('nub arm half (stays on the arm; counted in arm mass)', NUB_ARM)
 L += table('nub tool half (on every tool; counts against payload)', NUB_TOOL)
-L.append('  bare v10 tool-flange disc it replaces: Ø61 x 3.175 5052 ~ 24 g (repo) -> arm grows ~%d g' % (tot(NUB_ARM) - 24))
+L.append('  bare v10 tool-flange disc it replaces: Ø61 x 3.175 5052 ~ 24 g (geometry) -> arm grows ~%d g' % (tot(NUB_ARM) - 24))
 L.append('')
 L += table('gryp (v2 made buildable), without the nub tool half', GRYP)
 L += table('gryp mini (first sizing), without the nub tool half', MINI)
 L.append('')
-L += grip(10, 'gryp'); L += ['  stroke 50 mm/side, 0-100 mm opening (repo v2 geometry kept)']
+L += grip(10, 'gryp'); L += ['  stroke 50 mm/side, 0-100 mm opening (v2 geometry kept); racks 72 = travel + 2r + 2']
 L += grip(8, 'gryp mini'); L += ['  stroke 30 mm/side, 0-60 mm opening']
 L.append('')
 g_tool, m_tool = tot(GRYP) + tot(NUB_TOOL), tot(MINI) + tot(NUB_TOOL)

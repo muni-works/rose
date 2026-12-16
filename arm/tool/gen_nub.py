@@ -1,44 +1,47 @@
 """nub: the lymb tool changer (working name). One tool-side interface for every arm, two arm-side adapters.
 
-  arm half  (stays on the arm)  : adapter disc bolted to J7's output + bayonet ring + pogo block + load-switch PCB
-  tool half (on every tool)     : interface plate with 3 bayonet lugs, 2 datum bushings, contact-pad PCB
+  arm half  (stays on the arm)  : adapter bolted to J7's output + bayonet ring + wave spring + pogo/eFuse block
+  tool half (on every tool)     : tool plate with 3 bayonet lugs, 2 datum bores, contact-pad strip
 
 usage: python3 gen_nub.py [--arm rs00|el05] [--tool] [--locked] > nub.loon
-  --arm rs00 : lymb and lymb pro (J7 RobStride RS00: output 6x M3 on Ø27)            [rose_fork.py RS00]
-  --arm el05 : lymb mini (J7 EduLite 05: output 6x M4 deep 3 on Ø24, Ø17.7 pilot, 3x Ø4 pins) [EL series sheet p2]
-  --tool     : add the tool half (a blank tool plate) mated below the arm half
-  --locked   : show the ring turned to the locked position (else open)
+  --arm rs00 : lymb and lymb pro (J7 RobStride RS00: output 6x M3 on Ø27)                    [rose_fork.py RS00]
+  --arm el05 : lymb mini (J7 EduLite 05: output 6x M4 deep 3 on Ø24, Ø17.7 pilot, 3x Ø4 pins) [EL sheet p2]
+  --tool     : add the tool half (a blank tool plate)
+  --locked   : ring turned 45° to locked, tool seated; else ring open and tool 3 mm below
 
-Z-up, mm. The J7 output face is z = 0; the tool hangs -Z. The published flange is the tool half's
-outer face (z = -NUB_H): the arm half is counted in the arm, the tool half in the tool (and so in payload).
-Same loon dialect as muni-master-plan/hardware/gripper/gen_gripper.py (loon2vcad + vcad-render).
-NOT EVALUATED: loon2vcad was not available where this was written; run it before trusting the geometry."""
+Z-up, mm. The J7 output face is z = 0; tools hang -Z. Interface plane z = -T_AD. The published flange is
+the tool plate's bottom face: the arm half counts in the arm, the tool half in the tool (and so in payload).
+
+Radial layout (every feature has its own annulus):
+  r 0-9      EL05 pilot recess (mini only)
+  r 10.5-17  output bolts + counterbores (RS00 r 13.5, EL05 r 12) and the EL05 Ø4 pins (r 12, TBC)
+  r 18-24    contact block, tangential row centred on 180°, and the 2 datum pins (r 21, at 60° / 300°)
+  r 24-26    adapter wall; harness enters radially at 180° through a notch
+  r 26-32    bayonet: ring rides on the adapter OD, tool lugs r 26-28.8, ring lugs r 26.4-29.2 below them
+Same loon dialect as muni-master-plan/hardware/gripper/gen_gripper.py (loon2vcad + vcad-render)."""
 import argparse, math
 ap = argparse.ArgumentParser()
 ap.add_argument('--arm', default='rs00', choices=['rs00', 'el05'])
 ap.add_argument('--tool', action='store_true'); ap.add_argument('--locked', action='store_true')
 A = ap.parse_args()
 
-# ---------------------------------------------------------------- interface constants (shared by every tool)
-D_IF   = 52.0     # interface OD (tool plate and arm adapter)
-T_AD   = 6.0      # arm adapter disc thickness (6061, turned)
-T_TP   = 5.0      # tool plate thickness (6061)
-PCD_DP = 38.0     # datum pins: Ø4 h6 round at 90°, Ø4 diamond at 270° (one locates, one clocks)
-D_DP, L_DP = 4.0, 6.0      # pins stand 4 mm proud of the adapter's tool face
-LUGS   = 3        # bayonet lugs at 0/120/240, 30° wide; ring turns 45° to lock (open -> locked)
-LUG_W  = 30.0     # degrees
-TURN   = 45.0     # degrees
-RAMP   = 1.5      # axial pull-in over the turn (mm): the last 0.5 mm closes the enable contact
-R_RING_I, R_RING_O, H_RING = 26.5, 31.0, 9.0   # ring rides on the adapter OD; Ø62 knurled grip
-# pogo block: 7 positions on a 2.54 row at the centre, axis Z. 48V x2, GND x2, CANH, CANL, EN.
-POGO = [('48V', 0), ('48V', 1), ('GND', 2), ('GND', 3), ('CANH', 4), ('CANL', 5), ('EN', 6)]
-P_PITCH, P_D, P_LONG, P_SHORT = 2.54, 1.5, 1.0, 0.0   # EN pin stands 1.0 mm lower: mates last, breaks first
-HARNESS_W = 10.0  # radial notch in the adapter for the J7 coil's exit (cable runs OUTSIDE J7: no through-bore)
+R_IF   = 26.0     # adapter and tool-plate body radius (Ø52)
+T_AD   = 6.0      # adapter body (z -6..0)
+R_SH, T_SH = 31.0, 1.5   # adapter shoulder at the top (z -1.5..0): the ring's spring reacts here
+T_TP   = 5.0      # tool plate (z -11..-6 when seated)
+R_DP, D_DP = 21.0, 4.0   # datum pins: round at 60°, diamond at 300°; stand 4 mm proud of the interface
+A_DP   = (60.0, 300.0)
+LUG_W, TURN = 30.0, 45.0
+TOOL_LUG_A = (45.0, 165.0, 285.0)    # tool lugs span a..a+30
+RING_LUG_A = (0.0, 120.0, 240.0)     # ring lugs span a..a+30 open, +45 locked (then under the tool lugs)
+R_RI, R_RS, R_RO = 26.2, 29.2, 32.0  # ring bore on the adapter / skirt bore / OD (Ø64 grip)
+# contacts: 9 positions at 2.54, tangential at r 21 around 180°. Long pins 1.0 proud, EN 0.5 (mates last).
+PINS = ['48V', '48V', 'GND', 'GND', 'CANH', 'CANL', 'MOT_A', 'MOT_B', 'EN']   # MOT_A/B: nerv J16 brushed, optional
+PITCH, P_D = 2.54, 1.5
+HARNESS_W = 9.0
 
-ARM = {   # J7 output patterns: (n bolts, pcd, hole, counterbore d, counterbore depth, pilot d, pins)
-    'rs00': dict(n=6, pcd=27.0, hole=3.4, cb=6.0, cbd=3.2, pilot=0.0, pins=[]),
-    'el05': dict(n=6, pcd=24.0, hole=4.5, cb=7.5, cbd=3.7, pilot=17.7, pins=[(3, 4.0)]),
-}[A.arm]
+ARM = {'rs00': dict(n=6, pcd=27.0, hole=3.4, cb=6.0, cbd=3.2, pilot=0.0, pin_r=0.0),
+       'el05': dict(n=6, pcd=24.0, hole=4.5, cb=7.5, cbd=3.7, pilot=17.7, pin_r=12.0)}[A.arm]
 
 f = lambda v: ('%.3f' % v).rstrip('0').rstrip('.')
 def U(items):
@@ -47,84 +50,83 @@ def U(items):
     return s
 def DIFF(body, cutters):   # NB loon [difference A B] evaluates as B - A (gen_gripper.py convention)
     return '[difference %s %s]' % (U(cutters), body)
-def cyl(x, y, z, r, h):    # base centre, extends +h along Z
-    return '[translate %s %s %s [cylinder %s %s]]' % (f(x), f(y), f(z), f(r), f(h))
+def cyl(x, y, z, r, h): return '[translate %s %s %s [cylinder %s %s]]' % (f(x), f(y), f(z), f(r), f(h))
 def box(x0, y0, z0, x1, y1, z1):
     return '[translate %s %s %s [cube %s %s %s]]' % (f(min(x0, x1)), f(min(y0, y1)), f(min(z0, z1)), f(abs(x1 - x0)), f(abs(y1 - y0)), f(abs(z1 - z0)))
 def polar(r, deg): a = math.radians(deg); return r * math.cos(a), r * math.sin(a)
-def sector(r0, r1, z0, h, a0, a1, n=6):   # an annular sector built from short boxes (loon has no revolve here)
+def ring_(r0, r1, z0, h): return DIFF(cyl(0, 0, z0, r1, h), [cyl(0, 0, z0 - 1, r0, h + 2)])
+def sector(r0, r1, z0, h, a0, a1, n=6):   # annular sector from short tangential boxes
     g, step = [], (a1 - a0) / n
     for k in range(n):
         am = a0 + (k + 0.5) * step
-        w = 2 * r1 * math.sin(math.radians(step / 2)) + 0.4
+        w = 2 * r1 * math.sin(math.radians(step / 2)) + 0.3
         x, y = polar((r0 + r1) / 2, am)
         g.append('[translate %s %s %s [rotate 0 0 %s %s]]' % (f(x), f(y), f(z0), f(am), box(-(r1 - r0) / 2, -w / 2, 0, (r1 - r0) / 2, w / 2, h)))
     return U(g)
+def tang_box(r0, r1, half_len, z0, z1, ang):   # box spanning r0..r1 radially, +-half_len tangentially, at angle
+    x, y = polar((r0 + r1) / 2, ang)
+    return '[translate %s %s 0 [rotate 0 0 %s %s]]' % (f(x), f(y), f(ang), box(-(r1 - r0) / 2, -half_len, z0, (r1 - r0) / 2, half_len, z1))
 
 parts, inst, joints = [], [], []
 def part(name, solid, mat):
     parts.append('[part "%s" %s "%s"]' % (name, solid, mat)); inst.append('[instance "%s" "%s" 0 0 0]' % (name, name))
-def fixed(name, parent):
-    joints.append('[fixed-joint "%s_mount" "%s" 0 0 0 "%s" 0 0 0]' % (name, parent, name))
+def fixed(name, parent): joints.append('[fixed-joint "%s_mount" "%s" 0 0 0 "%s" 0 0 0]' % (name, parent, name))
+
+ZI = -T_AD                                 # interface plane
+BLK_HALF = len(PINS) * PITCH / 2 + 1.0     # contact block half length (12.4)
 
 # ---------------------------------------------------------------- arm half
-z_ad = -T_AD                                  # adapter spans z -6..0 (its top face on the J7 output)
 cut = []
-for k in range(ARM['n']):                     # bolts from the tool face up into J7, heads counterbored
+for k in range(ARM['n']):                  # bolts from the tool face up into J7, heads counterbored
     x, y = polar(ARM['pcd'] / 2, 360.0 * k / ARM['n'])
-    cut += [cyl(x, y, z_ad - 1, ARM['hole'] / 2, T_AD + 2), cyl(x, y, z_ad - 1, ARM['cb'] / 2, ARM['cbd'] + 1)]
-if ARM['pilot']:                              # EL05: Ø17.7 spigot locates in a 3 mm recess
+    cut += [cyl(x, y, ZI - 1, ARM['hole'] / 2, T_AD + 2), cyl(x, y, ZI - 1, ARM['cb'] / 2, ARM['cbd'] + 1)]
+if ARM['pilot']:
     cut.append(cyl(0, 0, -3.0, ARM['pilot'] / 2 + 0.02, 3.1))
-for n_, d_ in ARM['pins']:                    # EL05: 3x Ø4 pins carry torque (pin PCD read off the drawing: TBC)
-    for k in range(n_):
-        x, y = polar(8.5, 60.0 + 120.0 * k)
-        cut.append(cyl(x, y, -3.0, d_ / 2 + 0.01, 3.1))
-cut.append(box(-4.5, -9.0, z_ad - 1, 4.5, 9.0, 0.5))          # pogo pocket (9 x 18 through)
-x0 = D_IF / 2 - 8.0                                            # harness notch: radial, at 180°
-cut.append(box(-D_IF / 2 - 1, -HARNESS_W / 2, z_ad + 1.5, -x0, HARNESS_W / 2, 1))
-for ang in (90.0, 270.0):                                      # datum-pin press holes
-    x, y = polar(PCD_DP / 2, ang); cut.append(cyl(x, y, z_ad - 1, D_DP / 2 - 0.01, 5))
-part('nub_adapter', DIFF(cyl(0, 0, z_ad, D_IF / 2, T_AD), cut), 'alu')
+if ARM['pin_r']:                           # Ø4 torque pins, between the bolts; PCD NOT on the drawing: measure
+    for k in range(3):
+        x, y = polar(ARM['pin_r'], 30.0 + 120.0 * k); cut.append(cyl(x, y, -3.0, 2.01, 3.1))
+cut.append(tang_box(18.0, 24.0, BLK_HALF, ZI - 1, -0.8, 180.0))          # contact block pocket (0.8 mm top skin)
+cut.append(tang_box(23.0, R_SH + 1, HARNESS_W / 2, -5.0, 1.0, 180.0))     # harness notch through wall + shoulder
+for a in A_DP:
+    x, y = polar(R_DP, a); cut.append(cyl(x, y, ZI - 1, D_DP / 2 - 0.01, 5.0))   # press fit
+adapter = U([cyl(0, 0, ZI, R_IF, T_AD), cyl(0, 0, -T_SH, R_SH, T_SH)])
+part('nub_adapter', DIFF(adapter, cut), 'alu')
 
-for ang, nm in ((90.0, 'pin_round'), (270.0, 'pin_diamond')):
-    x, y = polar(PCD_DP / 2, ang)
-    part(nm, cyl(x, y, z_ad - 4, D_DP / 2, L_DP), 'steel'); fixed(nm, 'nub_adapter')
+for a, nm in zip(A_DP, ('pin_round', 'pin_diamond')):
+    x, y = polar(R_DP, a); part(nm, cyl(x, y, ZI - 4.0, D_DP / 2, 8.0), 'steel'); fixed(nm, 'nub_adapter')
+
+part('wave_spring', ring_(R_RI + 0.3, R_SH - 0.3, -T_SH - 1.0, 1.0), 'steel'); fixed('wave_spring', 'nub_adapter')
 
 rot = TURN if A.locked else 0.0
-ring_lugs = [sector(R_RING_I - 4.0, R_RING_I, z_ad - 3.0, 2.5, a + rot, a + rot + LUG_W) for a in (0, 120, 240)]
-ring = DIFF(U([cyl(0, 0, z_ad - 3.0, R_RING_O, H_RING)] + ring_lugs),
-            [cyl(0, 0, z_ad - 4, R_RING_I, H_RING + 2)] +                       # bore: rides on the adapter
-            [box(-R_RING_O - 1, -HARNESS_W / 2 - 1, z_ad + 1.5, -R_RING_I + 1, HARNESS_W / 2 + 1, z_ad + 7)])  # harness window
-part('nub_ring', ring, 'alu'); fixed('nub_ring', 'nub_adapter')
-# wave spring between ring and adapter shoulder preloads the ramps (Smalley-class, Ø52)
-part('wave_spring', DIFF(cyl(0, 0, -1.2, R_RING_O - 0.5, 1.0), [cyl(0, 0, -2, R_RING_I + 0.3, 3)]), 'steel')
-fixed('wave_spring', 'nub_adapter')
+z_r1 = -T_SH - 1.0                         # ring top (under the spring)
+z_r0 = ZI - T_TP - 1.5                     # ring bottom (-12.5)
+ring_body = U([ring_(R_RI, R_RO, ZI, z_r1 - ZI),                  # upper: bore rides on the adapter OD
+               ring_(R_RS, R_RO, z_r0, ZI - z_r0)] +               # skirt: clears the tool lugs
+              [sector(R_RI + 0.2, R_RS + 0.1, z_r0, 3.0, a + rot, a + rot + LUG_W) for a in RING_LUG_A])
+win = sector(R_RI - 1, R_RO + 1, ZI + 0.5, z_r1 - ZI, 125.0 + rot, 195.0 + rot, n=10)   # harness window
+part('nub_ring', DIFF(ring_body, [win]), 'alu'); fixed('nub_ring', 'nub_adapter')
 
-pogo = [box(-3.5, -8.5, z_ad + 0.5, 3.5, 8.5, z_ad + 5.0)]                     # insulator body in the pocket
-for nm, k in POGO:
-    y = (k - 3) * P_PITCH
-    tip = z_ad - (P_SHORT if nm == 'EN' else P_LONG)                          # plunger tips below the face
-    pogo.append(cyl(0, y, tip, P_D / 2, z_ad + 0.5 - tip))
-part('pogo_block', U(pogo), 'pcb'); fixed('pogo_block', 'nub_adapter')
-part('switch_pcb', box(-12, -10, -1.8, 12, 10, -0.2), 'pcb')   # sits in a 1.8 mm recess TBD; see NUB.md
-fixed('switch_pcb', 'nub_adapter')
-
+blk = [tang_box(18.3, 23.7, BLK_HALF - 0.3, ZI + 0.2, -1.0, 180.0)]    # pogo body + eFuse strip PCB behind it
+for i, nm in enumerate(PINS):
+    t = (i - (len(PINS) - 1) / 2) * PITCH
+    cx, cy = polar(R_DP, 180.0); tx, ty = polar(t, 90.0 + 180.0)
+    proud = 0.5 if nm == 'EN' else 1.0
+    blk.append(cyl(cx + tx, cy + ty, ZI - proud, P_D / 2, proud + 0.4))
+part('contact_block', U(blk), 'pcb'); fixed('contact_block', 'nub_adapter')
 ground = 'nub_adapter'
 
 # ---------------------------------------------------------------- tool half
 if A.tool:
-    zt = z_ad if A.locked else z_ad - RAMP                            # locked: seated face to face
-    tp_cut = [cyl(*polar(PCD_DP / 2, 90.0), zt - T_TP - 1, D_DP / 2 + 0.01, T_TP + 2),    # round bushing bore
-              box(-2.0, -PCD_DP / 2 - 3.0, zt - T_TP - 1, 2.0, -PCD_DP / 2 + 3.0, zt + 1),  # diamond: slot along r
-              box(-4.0, -9.5, zt - 1.6, 4.0, 9.5, zt + 0.1)]                              # pad PCB pocket
-    lugs = [sector(R_RING_I - 3.5, R_RING_I - 0.3, zt - 2.5, 2.0, a + LUG_W, a + 2 * LUG_W) for a in (0, 120, 240)]
-    part('nub_tool_plate', U([DIFF(cyl(0, 0, zt - T_TP, D_IF / 2 - 4.5, T_TP), tp_cut)] + lugs), 'alu')
-    joints.append('[prismatic-joint "nub_mate" 0 0 1 0 %s "nub_adapter" 0 0 0 "nub_tool_plate" 0 0 0]' % f(RAMP))
-    part('pad_pcb', box(-3.8, -9.3, zt - 1.6, 3.8, 9.3, zt), 'pcb'); fixed('pad_pcb', 'nub_tool_plate')
+    zt = ZI if A.locked else ZI - 3.0       # tool plate top face
+    tcut = [cyl(*polar(R_DP, A_DP[0]), zt - T_TP - 1, D_DP / 2 + 0.01, T_TP + 2),          # round bore
+            tang_box(R_DP - 2.0, R_DP + 2.0, D_DP / 2 + 0.01, zt - T_TP - 1, zt + 1, A_DP[1]),  # diamond: radial slot
+            tang_box(18.0, 24.0, BLK_HALF, zt - 1.6, zt + 0.1, 180.0)]                   # pad strip pocket
+    lugs = [sector(R_IF - 0.5, R_RS - 0.4, zt - 3.0, 3.0, a, a + LUG_W) for a in TOOL_LUG_A]
+    part('nub_tool_plate', U([DIFF(cyl(0, 0, zt - T_TP, R_IF, T_TP), tcut)] + lugs), 'alu')
+    part('pad_strip', tang_box(18.2, 23.8, BLK_HALF - 0.2, zt - 1.6, zt, 180.0), 'pcb'); fixed('pad_strip', 'nub_tool_plate')
 
 MATS = ['[material "alu" 0.80 0.81 0.83 0.9 0.35]', '[material "steel" 0.30 0.30 0.34 0.9 0.35]',
         '[material "pcb" 0.10 0.35 0.20 0.1 0.6]']
-print(';; nub.loon - GENERATED by gen_nub.py --arm %s%s%s. interface Ø%g, adapter %g, tool plate %g'
-      % (A.arm, ' --tool' if A.tool else '', ' --locked' if A.locked else '', D_IF, T_AD, T_TP))
+print(';; nub.loon - GENERATED by gen_nub.py --arm %s%s%s' % (A.arm, ' --tool' if A.tool else '', ' --locked' if A.locked else ''))
 print('\n'.join(MATS))
 print('[assembly #[%s] #[%s] #[%s] "%s"]' % ('\n '.join(parts), '\n '.join(inst), '\n '.join(joints), ground))
