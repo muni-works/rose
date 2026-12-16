@@ -215,3 +215,13 @@ face's rounded corner (the flat face is only about ±50 wide), so the track need
 
 [frog README]: https://github.com/muni-works/frog
 [`node-protocol.md`]: https://github.com/muni-works/frog/blob/main/docs/node-protocol.md
+
+## Decided (Cam, 2026-12-16)
+
+1. Compute: **Orin Nano 8 GB default, Orin NX 16 GB "max"** on the same socket.
+2. Shipping board: **the NX hat as a standalone head carrier** in the devkit footprint. It stacks on a nerv when a body needs one.
+3. Rose's brain lives **in the head** (cortex). The brain-family v3 line "rose = 1 nerv max + 4 nerv base" needs updating to match.
+4. **Camera shutter and hardware mic mute are back in.** **No power button** (Cam weighed a Mac mini-style one, then chose none). The head wakes on USB-C or dock power and sleeps on idle. Open: how a user powers off on battery (shipping-mode cutoff in the BMS? a long hold of the mute slider?).
+5. Mics: **XVF3800 in the crown.**
+6. Price shown: **$1,499 (Nano) / $2,499 (NX max)**.
+7. Software named: **frog**, plus ipse. Cam is considering renaming ipse to **mynd**. That's a rename in the ipse repo, not done here. Until it happens, the listing names neither ipse nor mynd as a shipping feature.

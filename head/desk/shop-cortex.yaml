@@ -1,20 +1,22 @@
 # DRAFT for muni-shop data/products/cortex.yaml. Not in muni-shop; Cam copies it over if he wants it.
 # Source: rose head/desk/DESK.md (branch claude/desk-head). Design stage: nothing built, every
 # image a render. Specs are model outputs from NODE-BRIEF v1.21 (kind: modelled/derived).
-# Left out on purpose (see DESK.md §6): a price, battery life, any tok/s or model-size claim,
+# Price (Cam 2026-12-16): $1,499 Orin Nano 8 GB; the $2,499 NX 16 GB max becomes a second size (family: cortex) when added.
+# Left out on purpose (see DESK.md §6): battery life, any tok/s or model-size claim,
 # temperatures, ship dates, privacy promises beyond the camera shutter, "works on Rose today"
 # (the dock pads aren't designed), ipse, certifications.
-# The shutter and mute are proposed, not in the locked v1.21 design: drop those highlights if
-# Cam doesn't re-add them.
+# Shutter + hardware mute: in (Cam 2026-12-16). No power button.
 sku: cortex
 category: robots
 order: 2
 name: Cortex
 line: Desk agent
 summary: Rose's head, on your desk. A face for your frog agents. In design.
-status: in_design
-price: null
-deposit_pct: null
+status: preorder # reservations while ORDERS_OPEN is off; price set by Cam 2026-12-16
+price:
+  amount: 1499
+  currency: USD
+deposit_pct: 100
 lead_time_weeks: null
 ships_to: [US]
 shipping_usd: null
@@ -73,6 +75,8 @@ highlights:
     text: A slider covers both camera lenses. When it's closed, the cameras see the back of the slider.
   - title: The head from Rose.
     text: Cortex is designed as Rose's head, and docks on Rose's neck with the same pads as its desk dock.
+  - title: A mute that cuts the mics.
+    text: The switch on the back disconnects the microphones in hardware. Software can see that they're muted, but it can't unmute them.
   - title: One cable.
     text: USB-C on the back powers it and charges the battery.
 sources:
@@ -87,8 +91,8 @@ sources:
 faq:
   - q: Can I buy one?
     a: No. Cortex is at the design stage, and nothing is built. A reservation puts you on the list, and costs nothing.
-  - q: What will it cost?
-    a: There's no price yet. We'll set one when the board inside is quoted.
+  - q: What does reserving cost?
+    a: Nothing. A reservation isn't a purchase. We write when the first Cortex is built and orders open.
   - q: Does it record?
     a: We won't describe what it records until the software exists and we can show it. The camera shutter covers the lenses whatever the software does.
   - q: Does it work on Rose?
