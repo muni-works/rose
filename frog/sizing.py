@@ -22,8 +22,10 @@ Thermal (arm/thermal_v10.py's method, same constants): copper loss at the manual
   P = 1.5 R_line (I_pk / sqrt2)^2; manual sink plate R_ref = 1 / (h eta 2 a^2); R_int = 95 K / P - R_ref.
   In the leg the motor is bare (frog has skins only on the body), mounted on 3.2 mm plates:
   G = h (A_can + eta_p A_plates). Allowed loss 95 / (R_int + 1/G); f = sqrt(P_max / P), capped at 1.
-  Continuous torque = STALL-continuous x f, where stall-continuous is the manual rated torque x 0.63
-  (the RS02 / RS04 ratio of fork_checks' stall ratings to their manual rating; [est] for RS06 / RS03).
+  Two continuous limits: a moving joint (trot, walk) against ROTATING-rated x f (the manual's rated torque is
+  measured turning at 100 rpm), a held pose (stand, get-up) against STALL-continuous x f = 0.63 x rated x f
+  (the RS02 / RS04 ratio of fork_checks' stall ratings to their manual rating; [est] for RS06 / RS03). The
+  stall figure is also reported for the gaits as a lower bound.
   Walking air speed would help; it is not counted.
 
   uv run -q --with 'manifold3d<3' --with numpy --with trimesh --with scipy --with shapely --with ezdxf \
@@ -54,7 +56,8 @@ H, ETA_REF, ETA_P, DT = 10.0, 0.7, 0.5, 95.0   # thermal_v10.py constants
 
 # envelope used for the can area: quad.MOTORS (rose's model) -- RS06 there is D88 L64, the spec book says
 # D82 H49: rose's RS06 envelope is larger than the drawing (see FROG.md blockers)
-ENV = {'RS00': (0.057, 0.051), 'RS02': (0.0785, 0.0415), 'RS06': (0.088, 0.064), 'RS03': (0.098, 0.054), 'RS04': (0.120, 0.052)}
+ENV = {'RS00': (0.057, 0.051), 'RS02': (0.0785, 0.0415), 'RS06': (0.0826, 0.049),   # RS06: D from RS06-new.step (82.6), body H49 [manual]
+       'RS03': (0.098, 0.054), 'RS04': (0.120, 0.052)}
 
 # ---------------------------------------------------------------- frog geometry + mass
 LT, LS = 0.180, 0.180      # thigh, shin (m): equal (rose's 1:1 leg rule); 210 fails the knee (see FROG.md)
@@ -116,11 +119,28 @@ def thermal(name, plate_m2):
     Gc = H * (A_can + ETA_P * plate_m2)
     Pmax = DT / (R_int + 1 / Gc)
     f = min(1.0, math.sqrt(Pmax / P))
-    return dict(P=P, R_int=R_int, G=Gc, f=f, cont=STALL_K * m['rated'] * f)
+    return dict(P=P, R_int=R_int, G=Gc, f=f, cont=m['rated'] * f, stall=STALL_K * m['rated'] * f)
 
 
 # plate area each motor dumps into (both faces, m^2) [est from the module's plates at LT = 210]
-PLATE = {'hip': 0.040, 'knee': 0.030, 'abad': 0.050}
+def plate_areas():
+    """plate area (both faces, m^2) each motor sinks into, from the module's own profiles (quad.LIMB_PROFILES):
+    hip = outer thigh plate (its output) + half the inner; knee = shin (2 layers, 4 faces) + half the inner;
+    ab/ad = its yoke base (not profiled: taken as half a thigh plate) + a quarter of a body wall [est split]."""
+    try:
+        sys.path.insert(0, os.path.join(HERE, '..', 'body'))
+        import quad as Q
+        th, rel = Q.stance(HH * 1000, LT * 1000, LS * 1000)
+        Q.inline_parts(th, rel, LT=LT * 1000, LS=LS * 1000, mot='rs06', ab_mot='rs02')
+        a = lambda key, i=0: Q.LIMB_PROFILES[key][i][0].area * 1e-6
+        inner, outer, shin = a('thigh', 0), a('thigh', 1), a('shin')
+        wall = 0.161 * 0.110                                   # frog.py wall, one face
+        return {'hip': 2 * (outer + inner / 2), 'knee': 2 * (2 * shin + inner / 2), 'abad': 2 * (outer / 2 + wall / 4)}
+    except Exception:
+        return {'hip': 0.040, 'knee': 0.030, 'abad': 0.050}
+
+
+PLATE = plate_areas()
 
 
 def lever_abad(ab, mot):
@@ -164,25 +184,27 @@ def solve(motors, payload=0.0, verbose=False, duty=None):
     rms = [math.sqrt(Dg * v) * SWING_ALLOW for v in sq]      # stance is Dg of the cycle
     peak = [p * DYN for p in pk]
     # get up: knees folded, foot under hip at h = 2 L cos(fold/2)
-    hg = 2 * LT * math.cos(KNEE_FOLD / 2) if LT == LS else HH
+    hg = 2 * LT * math.sin(KNEE_FOLD / 2)                 # hip-foot at interior knee angle KNEE_FOLD (equal segments)
     g_ = leg_torques(0.0, W / 4, 0.0, 0.0, lever, h=hg)
     th = [thermal(ab, PLATE['abad']), thermal(hip, PLATE['hip']), thermal(knee, PLATE['knee'])]
     names = ['abad', 'hip', 'knee']
     rows = []
     for j, (nm, mot) in enumerate(zip(names, motors)):
         rows.append(dict(joint=nm, motor=mot, stand=s[j], trot_rms=rms[j], trot_peak_x_dyn=peak[j], getup=g_[j],
-                         cont=th[j]['cont'], f=th[j]['f'], peak=MAN[mot]['peak'],
-                         cont_margin=th[j]['cont'] / rms[j], peak_margin=MAN[mot]['peak'] / max(peak[j], g_[j])))
+                         cont=th[j]['cont'], stall=th[j]['stall'], f=th[j]['f'], peak=MAN[mot]['peak'],
+                         cont_margin=th[j]['cont'] / rms[j], stall_margin=th[j]['stall'] / rms[j],
+                         hold_margin=min(99.0, th[j]['stall'] / max(s[j], 1e-9)),   # standing still is the hold; get-up is a transient (peak)
+                         peak_margin=MAN[mot]['peak'] / max(peak[j], g_[j])))
     return dict(m=m, m_robot=m_robot, act=act, struct=st, struct_src=src, lever=lever, rows=rows, hg=hg)
 
 
-def max_payload(motors, floor=1.0, duty=None):
+def max_payload(motors, floor=1.0, duty=None, key='cont_margin'):
     """largest back payload with every joint's continuous margin >= floor and peak margin >= 1."""
     lo, hi = 0.0, 40.0
     for _ in range(40):
         mid = (lo + hi) / 2
         r = solve(motors, mid, duty=duty)['rows']
-        ok = all(x['cont_margin'] >= floor and x['peak_margin'] >= 1.0 for x in r)
+        ok = all(x[key] >= floor and x['hold_margin'] >= 1.0 and x['peak_margin'] >= 1.0 for x in r)
         lo, hi = (mid, hi) if ok else (lo, mid)
     return lo
 
@@ -238,21 +260,24 @@ def main():
     print(f"\nPICK ab/ad {pick[0]}, hip {pick[1]}, knee {pick[2]}   structure from {r['struct_src']}")
     print(f"mass: actuators {r['act']:.2f}  structure {sum(r['struct'].values()):.2f}  fixed {sum(FIXED.values()):.2f}"
           f"  = {r['m_robot']:.2f} kg   ab/ad lever {r['lever'] * 1000:.0f} mm   get-up hip height {r['hg'] * 1000:.0f} mm")
-    print(f"{'joint':5s} {'motor':5s} {'stand':>6s} {'trotRMS':>8s} {'cont':>6s} {'f':>5s} {'xcont':>6s} {'pk*dyn':>7s} {'getup':>6s} {'peak':>5s} {'xpeak':>6s}")
+    print(f"plate areas (m^2, both faces): " + ', '.join(f'{k} {v:.3f}' for k, v in PLATE.items()))
+    print(f"{'joint':5s} {'motor':5s} {'stand':>6s} {'trotRMS':>8s} {'rot':>6s} {'stall':>6s} {'f':>5s} {'xrot':>6s} {'xstall':>6s} {'xhold':>6s} {'pk*dyn':>7s} {'getup':>6s} {'peak':>5s} {'xpeak':>6s}")
     for x in r['rows']:
         print(f"{x['joint']:5s} {x['motor']:5s} {x['stand']:6.2f} {x['trot_rms']:8.2f} {x['cont']:6.2f} {x['f']:5.2f} "
-              f"{x['cont_margin']:6.2f} {x['trot_peak_x_dyn']:7.2f} {x['getup']:6.2f} {x['peak']:5.1f} {x['peak_margin']:6.2f}")
+              f"{x['stall']:6.2f} {x['f']:5.2f} {x['cont_margin']:6.2f} {x['stall_margin']:6.2f} {x['hold_margin']:6.2f} {x['trot_peak_x_dyn']:7.2f} {x['getup']:6.2f} {x['peak']:5.1f} {x['peak_margin']:6.2f}")
     pl = max_payload(pick)
-    pl15 = max_payload(pick, floor=1.5)
     plw = max_payload(pick, duty=0.75)
     plw125 = max_payload(pick, floor=1.25, duty=0.75)
     rw = solve(pick, duty=0.75)
-    print('walk (duty 0.75): ' + '  '.join(f"{x['joint']} RMS {x['trot_rms']:.2f} x{x['cont_margin']:.2f}" for x in rw['rows']))
-    print(f"payload on the back, walking: {plw:.1f} kg at x1.0 continuous, {plw125:.1f} kg at x1.25")
+    print('walk (duty 0.75): ' + '  '.join(f"{x['joint']} RMS {x['trot_rms']:.2f} xrot {x['cont_margin']:.2f} xstall {x['stall_margin']:.2f}" for x in rw['rows']))
+    plt125 = max_payload(pick, floor=1.25)
+    plws = max_payload(pick, duty=0.75, key='stall_margin')
+    plts = max_payload(pick, key='stall_margin')
+    print(f"payload on the back vs rotating-rated: trot {pl:.1f} kg (x1.0) / {plt125:.1f} kg (x1.25);  walk {plw:.1f} (x1.0) / {plw125:.1f} (x1.25)")
+    print(f"payload lower bound vs stall-continuous: trot {plts:.1f} kg, walk {plws:.1f} kg")
     pw = power(pick)
     pw5 = power(pick, 5.0)
     wh = 216.0 * 0.85
-    print(f"payload on the back (cont margin >= 1.0): {pl:.1f} kg; keeping x1.5 continuous margin: {pl15:.1f} kg")
     print(f"power [est]: stand {pw['stand']:.0f} W -> {wh / pw['stand']:.1f} h;  trot {pw['v']} m/s {pw['trot']:.0f} W -> "
           f"{wh / pw['trot']:.1f} h;  trot +5 kg {pw5['trot']:.0f} W -> {wh / pw5['trot']:.1f} h  (216 Wh x 0.85 usable)")
     print(f"nerv bus current per leg pair at the trot peak x{DYN} [est]: {bus_peak(pick):.1f} A  (nerv: 40 A peak, 45 A trip, 10 A cont)")
@@ -261,7 +286,7 @@ def main():
         print(f"thermal {nm}: rated loss {t['P']:.1f} W, R_int {t['R_int']:.2f} K/W, leg G {t['G']:.3f} W/K, f {t['f']:.2f}, cont {t['cont']:.2f} N.m")
     rpm = MAN['RS06']['rpm'] * 2 * math.pi / 60
     print(f"RS06 no-load {rpm:.0f} rad/s at 48 V -> foot speed ceiling ~{rpm * LS * 0.7:.1f} m/s (kinematic only; NOT a top speed)")
-    json.dump(dict(pick=pick, mass=r['m_robot'], rows=r['rows'], payload=pl, payload15=pl15, payload_walk=plw, payload_walk125=plw125, power=pw, sets=out),
+    json.dump(dict(pick=pick, mass=r['m_robot'], rows=r['rows'], payload=pl, payload_trot125=plt125, payload_walk=plw, payload_walk125=plw125, payload_trot_stall=plts, payload_walk_stall=plws, plate=PLATE, power=pw, sets=out),
               open(os.path.join(HERE, 'out', 'sizing.json'), 'w'), indent=1)
 
 
