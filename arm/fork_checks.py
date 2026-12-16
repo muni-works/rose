@@ -56,6 +56,8 @@ def masses():
     for name, where, qty, m, sp, bush, ring, bore in fab.SLEEVES:
         kg = fab.sleeve_kg(fab.sleeve_dims(m, sp, bush, ring, bore))
         xs = [('turret', 0.0), ('upper', F.UPPER)] if name == 'RS04' else [('yoke', F.W)]
+        if getattr(F, 'BONES', False):  # bones: single-sided joints, no sleeves past the turret's (single J2 only)
+            xs = [(l, x) for l, x in xs if l == 'turret' and not F.TWIN_SH]
         for link, x in xs:            # J2's sleeve is on the upper arm's axis at the shoulder; J4's at the elbow
             rows.append(('upper' if name == 'RS04' else link, kg, x) if not (F.V10 and x == F.UPPER) else ('upperd', kg, x))
     _MASS_CACHE[key] = rows
