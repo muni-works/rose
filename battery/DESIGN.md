@@ -116,7 +116,7 @@ sensed. Dev/factory and optional customer charger: **Grin Cycle Satiator, standa
 
 ## 6. nerv integration (notes for the nerv session; nothing edited there)
 
-nerv reads the Daly CAN (poll 0x90/0x91/0x92/0x98 at 2–10 Hz) on its uplink bus; S3 sense into a GPIO interrupt;
+nerv reads the Daly CAN (poll 0x90/0x91/0x92/0x98 at 2–10 Hz) on **bus X at 250k** (the uplink is CAN-FD ≥ 1 Mbit/s and cannot carry it — nerv session, claude/nerv-review decisions.md, 2026-12-16); S3 sense into a GPIO interrupt;
 regen cap per pack size from the board ID / a pack-size frame; low-V derate below 3.5 V/cell, stop at 3.3;
 mini via I²C gauge on kywy's carrier. LV/HV keyed differently. 7 V floor unchanged.
 
@@ -144,3 +144,14 @@ mini via I²C gauge on kywy's carrier. LV/HV keyed differently. 7 V floor unchan
 Cells at $5.50 (100+) and $8 (1) are **unverified street prices**; at the one page-read price ($14–15.95)
 pro rises ~$100. Mold tooling, the welder and test gear are capex (BUILD.md), not in per-pack cost. The mini
 spare at $79 is under its cost with UN38.3 amortised over only 100 — fine over volume, or raise to $99.
+
+## 9. nerv answers (nerv session, rose claude/nerv-review decisions.md, 2026-12-16; not pushed there)
+- BMS CAN goes on nerv bus X (MCP251863-class) at 250 kbit/s; the uplink stays CAN-FD.
+- At robot-full 49.8 V the bus sits under the 54.8 V brake threshold, so regen would flow into the pack
+  (up to ~20 A). nerv firmware therefore reads bus current (INA228) and forces the brake as a current sink
+  above the 5 A (pro) / 10 A (max) cap; the comparator stays as the voltage backstop, 60 V ceiling kept.
+  The BMS charge-OC trip (30 / 50 A est) stays above that ~20 A.
+- S3 lost → GPIO interrupt → motors ramp to damped.
+- BMS opening mid-regen: ~91 V/ms at 20 A into 220 µF; the µs brake path covers it. Bench-verify.
+- Open on nerv: the 7 V floor needs a front end below the LM5069's 9 V minimum (LTC4364 unverified).
+  Until then the hart mini (7.0–8.4 V) is not supported by nerv's HV front end.
