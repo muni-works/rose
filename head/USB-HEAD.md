@@ -15,7 +15,9 @@ So the outside of the head shows one USB-C, a dock face and no other ports. That
 
 *If Cam wants the dock to literally be USB-C* (so the head charges from any USB-C dock), it can be done with a floating, self-aligning USB-C receptacle inside the cone pair. It costs more (about +$15 E), wears out sooner, and needs the head to swap data roles (it takes power and acts as host at the same time). It's a fallback, not the pick.
 
-## Power (Cam's picks: 4S pack + boost, pogo-pad dock)
+## Power (4S pack + boost, pogo-pad dock: this evaluation's proposal)
+
+> **Correction (2026-12-16):** Cam didn't pick 4S. The current recommendation is **3S1P 21700, Molicel P50B**, from the battery session on 2026-12-16 (it fits the v1.21 70 × 66 × 22 envelope; see `desk/DESK.md` § Battery). Cam hasn't confirmed it. The 4S reasoning below was for the J3011 carrier (12 V minimum input), which the head no longer uses.
 
 **J3011 power rail (input range 12–54 V):**
 - Three sources feed it through an ideal-diode OR. The highest voltage wins.
@@ -116,6 +118,6 @@ Cost is effectively flat. The win is the industrial design (one port) and one st
 ## Open items
 
 - The J3011's host vs. recovery USB-C ports (the chief's research agent).
-- ~~4S vs. 3S~~: decided, 4S + buck-boost (Cam).
+- 4S vs. 3S: **not decided by Cam** (this line wrongly said so). Recommended 3S1P P50B (battery session, 2026-12-16), not yet confirmed.
 - ~~Dock type~~: decided, pogo pads with body DC + USB 2.0 HS (Cam).
 - **Next head CAD pass:** 4S pack envelope (mini 4S1P about 84 × 22 × 70 flat; full 4S2P), power board on the floor, back USB-C cutout replacing the I/O cutout, J3011 board 87.8 × 56.7 on a carrier plate, 8 pads remapped (VBUS ×2, GND ×2, D+, D−, detect, spare).
