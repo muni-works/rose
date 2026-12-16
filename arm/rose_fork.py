@@ -46,10 +46,10 @@ RS04 = motor(0.120, 0.0522, 0.098, 0.0132, 1.420, back=(10, 0.106, 0.0045), out=
 RS02 = motor(0.0785, 0.0415, 0.065, 0.028, 0.380, back=(4, 0.052, 0.0045), out=(6, 0.024, 0.0045), front=(9, 0.073, 0.0034))
 RS00 = motor(0.057, 0.051, 0.035, 0.001, 0.310, back=(4, 0.038, 0.0034), out=(6, 0.027, 0.0034), front=(6, 0.050, 0.0034))
 # RobStride EduLite 05 (EL05), from the EL series sheet (2026-09-22) and the EL05 manual (260713) in robstride_assets:
-# Ø46 x 44, output stands 3 mm proud; back 4-M3 (8 deep) on Ø38.5, NOT evenly spaced (pairs at ±37°: drawn
-# evenly here, fix before cutting); output 6-M4 (3 deep) on Ø24 with a Ø17.7 spigot and 3 x Ø4 pins;
+# Ø46 x 44, output stands 3 mm proud; back 4-M3 (8 deep) on Ø38.5, NOT evenly spaced: two pairs 74° apart
+# (±37° off one axis, read off the drawing as 53/127/233/307° - check on the motor in hand before cutting); output 6-M4 (3 deep) on Ø24 with a Ø17.7 spigot and 3 x Ø4 pins;
 # front ring 8-M3 (6 deep) on Ø41.5. nose_d 0.030 is read off the drawing, not dimensioned.
-EDU05 = motor(0.046, 0.044, 0.030, 0.003, 0.242, back=(4, 0.0385, 0.0034), out=(6, 0.024, 0.0045), front=(8, 0.0415, 0.0034))
+EDU05 = motor(0.046, 0.044, 0.030, 0.003, 0.242, back=(4, 0.0385, 0.0034, tuple(math.radians(a) for a in (53, 127, 233, 307))), out=(6, 0.024, 0.0045), front=(8, 0.0415, 0.0034))
 # v5: RS04 at base yaw, shoulder, elbow. v7: hybrid wrist RS02 / RS02 / RS00. Three motor models.
 J1M, J2M, J4M = RS04, RS04, RS04
 J5M, J6M, J7M = RS02, RS02, RS00
@@ -65,6 +65,10 @@ SIZE = os.environ.get('ROSE_ARM', 'full')
 # ROSE_ARM=lymb-mini (2026-12-16): the lymb mini product - v10 kinematics at 205 / 165 mm, bare, with a nub.
 # J1 EL05, J2 twin RS02, J3 RS02 (an EL05 or RS00 can't take the elbow's load swung sideways), J4 RS00,
 # J6 / J7 EL05. Each setting stays overridable by its own ROSE_ARM_* variable.
+# J1's EL05 output bearing carries the arm's overturning moment: ~5 N.m empty, ~8 N.m with 0.6 kg straight out,
+# plus ~35 N axial. RobStride rates no output bearing. Gate: bench the EL05 in hand at 10 N.m (1.25x) of
+# bending for an hour, then check play; if it fails, J1 becomes an RS02 (ROSE_ARM_MOTORS=RS02,...), the same
+# motor that already carries the forearm's bending at the full arm's J3.
 LYMB_MINI = SIZE == 'lymb-mini'
 if LYMB_MINI:
     for k, v in (('ROSE_ARM_LEN', '205,165'), ('ROSE_ARM_TWIN_SH', '1'), ('ROSE_ARM_J3', 'RS02'),
@@ -275,8 +279,12 @@ def rect(cs, cz, ls, lz):
 
 
 def pattern(cs, cz, pat, phase=None):
-    """A motor bolt pattern (count, bolt-circle D, clearance D) centred at (cs, cz)."""
-    n, bc, dh = pat
+    """A motor bolt pattern (count, bolt-circle D, clearance D[, hole angles]) centred at (cs, cz).
+    With a 4th element the holes sit at those angles (rad) plus phase, not evenly spaced."""
+    n, bc, dh = pat[:3]
+    if len(pat) > 3:
+        ph = 0.0 if phase is None else phase
+        return [circ(cs + bc / 2 * math.cos(ph + a), cz + bc / 2 * math.sin(ph + a), dh / 2) for a in pat[3]]
     ph = math.pi / n if phase is None else phase
     return [circ(cs + bc / 2 * math.cos(ph + 2 * math.pi * k / n), cz + bc / 2 * math.sin(ph + 2 * math.pi * k / n), dh / 2)
             for k in range(n)]
@@ -770,7 +778,7 @@ def cable_points(T):
         coil('upper', X3_CP + T_PL + 0.006, X3_OUT + T_PL + 0.003, J3M['d'] / 2 + R_CABLE + 0.0025, z)
         P('upperd', (X3_OUT + T_PL + 0.010, 0.0, z - r3 + 0.004))
         P('upperd', (X3_OUT + 0.020, 0.0, z))
-        P('upperd', (UPPER - 0.090, 0.0, z))
+        P('upperd', (max(UPPER - 0.090, X3_OUT + 0.030), 0.0, z))   # lymb-mini: never back past the cartridge
     else:
         P('upper', (0.090, 0.0, z))
         P('upper', (UPPER - 0.090, 0.0, z))                    # the design line: down the middle of the arm
@@ -788,7 +796,10 @@ def cable_points(T):
         coil('wrist', x_ep + T_PL + 0.006, xt + T_PL + 0.001, J7M['d'] / 2 + 0.002 + R_CABLE + 0.0008, z)   # outside the tool flange too   # hands over past the flange
     else:
         P('wrist', (xt - 0.004, 0.0, z - J7M['d'] / 2 - 0.006))           # along under the J7 cartridge
-    P('tool', (xt + 0.004 + EDU['d'] / 2, -EDU['L'] / 2 - 0.004, z - 0.010))
+    if NUB:
+        P('tool', (xt + T_PL + 0.004, 0.0, z - J7M['d'] / 2 - 0.004))   # to the nub's contacts
+    else:
+        P('tool', (xt + 0.004 + EDU['d'] / 2, -EDU['L'] / 2 - 0.004, z - 0.010))
     return pts
 
 
