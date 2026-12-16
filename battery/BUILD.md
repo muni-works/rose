@@ -26,6 +26,9 @@ media per the fire engineer; ESD + fume extraction; CAN interface for the EOL PC
 One trained person, manual welding: ~4 pro or ~2 max packs per hour including EOL charge done in parallel
 channels. 100 packs is about a week of one station.
 
+## Fire code (Ohio)
+2025 Ohio Fire Code (IFC 2021 base) adds an operational permit for Li-ion battery storage (105.5.53). Expect: permit from the Cleveland fire marshal, storage quantity limits per area, separation and suppression per IFC 320-class rules. Text not read; see SOURCES rev C.
+
 ## Needs a professional before the line runs
 Fire-protection engineer + Cleveland fire marshal (storage quantities, sprinklers, separation); insurer;
 OSHA review; Subpart H hazmat training for shippers; UN38.3 lab; DG consultant for packaging.

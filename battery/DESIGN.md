@@ -58,9 +58,9 @@ needs a welder rated for it (kWeld/DC welder class) [unverified]; fallback 2 × 
 **Sense leads**: one per series node, 26 AWG silicone, with a 0.5 A fusible link per lead at the cell end.
 **Fuse**: pack-internal, protects the wiring and connector from a failed-short BMS (FETs welded). Must be
 DC-rated ≥ 58 V and interrupt ≥ 1 kA (2P short is ~650 A). Candidates: Littelfuse MIDI/MEGA 58 V-class or
-Bussmann ANL 80 V-class, 100 A (pro) / 150 A (max) [unverified, confirm datasheet interrupt rating at 58 V DC].
+100 A (pro) / 150 A (max). **Pick: MIDI-style 58 V bolt-down** — Littelfuse BF1 58V lists 30–200 A, **1 kA interrupt at 58 V dc**; OptiFuse MIDA-100A lists 58 VDC / 1000 A DC [search result pages, 2026-12-16, SOURCES rev C]. 1 kA covers pro (325 A) and max (646 A) with margin; confirm on the part's own datasheet.
 mini: 20 A blade-type 32 V is fine at 8.4 V [est].
-**BMS** (pro/max): Daly smart BMS 12S Li-ion with CAN. CAN 250 kbit/s, 29-bit IDs, host-polled; data IDs 0x90
+**BMS** (pro/max): **Daly K-series smart BMS** (3–24S, 40/60/100 A, CAN + RS485 + dual UART [page: dalybms.com K-series, 2026-12-16]): 12S 60 A for pro, 12S 100 A for max. CAN 250 kbit/s, 29-bit IDs, host-polled; data IDs 0x90
 pack V/I/SOC, 0x91 cell min/max, 0x92 temps, 0x93 FET state, 0x95 cell V, 0x96 temps, 0x97 balance, 0x98 faults
 [page: powermon daly_can]. Protections OV/UV/charge-OC/discharge-OC/short/temperature; balancing passive
 [unverified current]. **Board dimensions, standby current and peak limits not found — modelled 110 × 66 × 11 mm,
@@ -70,7 +70,7 @@ kywy's carrier through 2 signal pins. No CAN (kywy has none on its servo side). 
 **Precharge**: none in the pack; nerv has its own hot-swap inrush limit [repo]. The ORing board also limits.
 **Switch / ship mode**: BMS FETs off via button (hold 3 s) or CAN; ships in that mode at ~30 % SOC (spares).
 
-**Connector** (pro/max, one part): AS150U-class, 2 power + 4 signal [unverified rating ~150 A]:
+**Connector** (pro/max, one part): Amass AS150U, 2 power + 4 signal, DC 500 V; resellers list 70–75 A continuous, 140 A peak [search result pages, 2026-12-16; signal-pin current not published]. That covers pro/max continuous (7–12 A thermal) and robot peaks (≤ 76 A est). It is not blind-mate by design: the bay holds the plug on a floating mount with lead-in:
 | pin | use |
 |---|---|
 | P+ / P− | pack power |
@@ -99,10 +99,11 @@ robot, not on nerv and not in the pack.
   equalisation **and** a weaker relief region in the case so a venting cell does not burst the box.
 - **Thermal**: sealed; NTC on 2 cells (pro) / 4 (max) to the BMS; no fan. Charge inhibited < 0 °C by the BMS
   (cell allows −20 °C, but keep margin) [est].
-- **Latch**: robot bay holds a spring pawl; brick slides along x, connector blind-mates at +x; yellow button
-  on top retracts the pawl. Same pawl for pro and max.
+- **Case split**: base + lid at 14 mm below the top, 1.6 mm silicone gasket in a groove (black ring in `render-*-open.png`), 6 × M3 into heat-set inserts (protos) / ultrasonic weld (production) [est].
+- **Latch**: two 3 mm guide rails on the base slide in bay slots along x; a spring pawl in the bay drops into a keeper notch in the base (yellow, −x end); the yellow button on top lifts the pawl through a pushrod in the bay. The connector at +x is on a floating mount in the bay (±1 mm) with lead-in. Same parts for pro and max.
+- **Relief panel**: a 1.0 mm thinned panel on the +y wall (white in renders) fails first if a cell vents, directing gas sideways away from the latch hand position [est; needs test].
 - **Fuel gauge**: 5 green LEDs on the side (−y), press-to-show, driven from BMS SOC; same SOC on CAN.
-- **Renders**: `renders/render-{mini,pro,max}-closed.png` and `-inside.png` (case hidden), labelled
+- **Renders**: `renders/render-{mini,pro,max}-closed.png` and `-open.png` (lid off), labelled
   render, of the study models. Not a design release; no drawings yet.
 
 ## 5. Chargers
@@ -111,7 +112,7 @@ Every charger mates the pack connector through a charge cable, CC/CV, with an en
 pro/max 49.8 V (robot mode) / 50.4 V, 5 A (1C pro, 0.5C max); mini 8.3 V, 2 A; head charges in-robot (USB-C PD).
 Candidates are the ones in README §5 — **no charger price could be read; all [unverified].** Requirement on
 whichever is picked: UL/ETL listed for the US, fixed or programmable end voltage, no output until a pack is
-sensed. A Satiator-class programmable unit is the dev and factory charger.
+sensed. Dev/factory and optional customer charger: **Grin Cycle Satiator, standard model (8 A max), USD $335** [page: ebikes.ca search, 2026-12-16; HV model $340, out of stock]. Programmable end voltage, so it does robot mode (49.8 V). Bundled charger: a UL-listed 50.4 V 5 A unit, still [unverified].
 
 ## 6. nerv integration (notes for the nerv session; nothing edited there)
 
@@ -127,8 +128,7 @@ mini via I²C gauge on kywy's carrier. LV/HV keyed differently. 7 V floor unchan
 - Shipping from Ohio: pro under 173.185(c)(1)(iv) highway-only; max Class 9; mini small-battery; USPS mini only.
   Prototypes before UN38.3: 173.185(e) low-production / prototype rules apply [unverified: read before shipping
   any proto].
-- **Factory**: cell storage and a welding line bring the local fire code official, the insurer, and OSHA. Ohio's
-  adopted fire code edition and Cleveland's local amendments were not checked — **ask a fire-protection engineer**.
+- **Factory**: cell storage and a welding line bring the local fire code official, the insurer, and OSHA. Ohio's current code is the **2025 Ohio Fire Code, based on IFC 2021 (Chapter 12 from IFC 2024), amended by the State Fire Marshal**, and it adds a **new operational permit for lithium-ion and lithium metal battery storage (105.5.53)** [ohio.gov SFM documents via search, 2026-12-16; text of 105.5.53 not read]. Cleveland local amendments not checked. **A fire-protection engineer reads 105.5.53 and IFC 320 before the lease is signed.**
 - Professionals: DG consultant, UN38.3 lab, Subpart H trainer, fire-protection engineer, insurer, UL 2271 lab
   if asked, lawyer (cell supply, product liability).
 
