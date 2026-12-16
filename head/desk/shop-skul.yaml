@@ -1,7 +1,8 @@
 # DRAFT for muni-shop data/products/skul.yaml. Not in muni-shop; Cam copies it over if he wants it.
 # Source: rose head/desk/DESK.md (branch claude/desk-head). Design stage: nothing built, every
 # image a render. Specs are model outputs from NODE-BRIEF v1.21 (kind: modelled/derived).
-# Price (Cam 2026-12-16): $1,499 Orin Nano 8 GB; the $2,499 NX 16 GB max becomes a second size (family: skul) when added.
+# Proposed price, not on the page (the shop shows no skul price yet; Cam 2026-12-16): $1,499 Orin Nano 8 GB; the $2,499 NX 16 GB max becomes a second size (family: skul) when added.
+# Never write "reserve", "on the list" or "nothing is charged" (the shop takes no reservations).
 # Left out on purpose (see DESK.md §6): battery life, any tok/s or model-size claim,
 # temperatures, ship dates, ipse as a shipping feature, privacy promises beyond the camera shutter, "works on Rose today"
 # (the dock pads aren't designed), certifications.
@@ -13,11 +14,9 @@ order: 2
 name: Skul
 line: Desk agent
 summary: Rose's head, on your desk. A face for your frog agents. In design.
-status: preorder # reservations while ORDERS_OPEN is off; price set by Cam 2026-12-16
-price:
-  amount: 1499
-  currency: USD
-deposit_pct: 100
+status: in_design # not for sale yet; the shop takes no reservations (Cam 2026-12-16)
+price: null
+deposit_pct: null
 lead_time_weeks: null
 ships_to: [US]
 shipping_usd: null
@@ -91,9 +90,7 @@ sources:
     retrieved: 2026-12-16
 faq:
   - q: Can I buy one?
-    a: No. Skul is at the design stage, and nothing is built. A reservation puts you on the list, and costs nothing.
-  - q: What does reserving cost?
-    a: Nothing. A reservation isn't a purchase. We write when the first Skul is built and orders open.
+    a: Not yet. Skul is at the design stage, and nothing is built.
   - q: Does it record?
     a: We won't describe what it records until the software exists and we can show it. The camera shutter covers the lenses whatever the software does.
   - q: What's ipse?
