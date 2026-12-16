@@ -31,13 +31,15 @@ import legu as U         # noqa: E402
 from manifold3d import CrossSection, FillRule, Manifold   # noqa: E402
 
 T = L.T
-# xw: half the inner body length between the walls. packs: 12S1P 216 Wh units.
+# xw: half the inner body length between the walls. pack: a hart brick (rose battery/DESIGN.md rev B).
 VARIANTS = {
-    'mini': dict(mot='rs02', ab='rs02', LT=150.0, xw=120.0, packs=1),
-    'pro':  dict(mot='rs06', ab='rs03', LT=200.0, xw=160.0, packs=1, link=(32.0, 45.0, -40.0, -1)),   # 1.4:1 knee, 30-118 deg
-    'max':  dict(mot='rs04', ab='rs04', LT=300.0, xw=250.0, packs=2),
+    'mini': dict(mot='rs02', ab='rs02', LT=150.0, xw=120.0, pack='hart-pro'),
+    'pro':  dict(mot='rs06', ab='rs03', LT=200.0, xw=160.0, pack='hart-pro', link=(32.0, 45.0, -40.0, -1)),   # 1.4:1 knee, 30-118 deg
+    'max':  dict(mot='rs04', ab='rs04', LT=300.0, xw=250.0, pack='hart-max')   # or 2x hart-pro: Cam undecided,
 }
-PACK = (150.0, 96.0, 48.0)       # 12S1P P50B + BMS, mm
+# hart bricks (x along the slide-in direction, y, z), mm: sealed, slide in along x, blind-mate at +x, latch on top
+PACKS = {'hart-pro': (160.0, 78.0, 66.0),     # 12S1P P50B 216 Wh, ~1.24 kg
+         'hart-max': (124.0, 74.0, 153.0)}    # 12S2P 432 Wh upright, ~2.23 kg
 
 MATS = {   # body/vcad_export.py MATS + its cortex palette
     'aluminium': (0.75, 0.76, 0.78, 0.9, 0.3), 'motor_dark': (0.08, 0.085, 0.09, 0.6, 0.4),
@@ -62,9 +64,10 @@ def layout(v):
     a = lg.a
     hip_x = p['xw'] + T + a['L'] + 1 + 2 * T + abs(lg.base_x)          # wall -> ab/ad back ... base plate -> hip axis
     th, kq = lg.stance()
-    zh = a['D'] / 2 + 10.0
+    PACK = PACKS[p['pack']]
+    zh = max(a['D'] / 2 + 10.0, (PACK[2] + 1.0 + 17.0 - 6.0) / 2 + 1.0)   # pack + nerv boards fit between the decks
     return dict(p=p, leg=lg, hip_x=hip_x, xw=p['xw'], wide=min(lg.TI[0] - 6.0, lg.y_ab + a['D'] / 2 + 4.0), zlo=-zh, zhi=zh + 6.0,
-                narrow=PACK[1] / 2 + 3.0, zc=-(a['D'] / 2 + 3.0),       # belly between the thighs; wide only above zc
+                narrow=PACK[1] / 2 + 3.0, pack=PACK, zc=-(a['D'] / 2 + 3.0),       # belly between the thighs; wide only above zc
                 th=th, kq=kq, skin_x=hip_x + lg.base_x - 2 * T - 3.0)
 
 
@@ -89,10 +92,8 @@ def body(g):
     top = Q.pocket(L.rounded(-xe, -wd, xe, wd, 12), [(0, 0, 20)], rim=10.0, struts=Q.warren((-xe + 20, 0), (xe - 20, 0), wd - 14, 8))
     out['deck-top'] = (L.tri(CrossSection(L.rings(top), FillRule.EvenOdd).extrude(T).translate((0, 0, zu))), 'aluminium')
     out['deck-belly'] = (L.tri(xy_plate(-xe, xe, -nw, nw, zl - T, T)), 'aluminium')
-    n = g['p']['packs']
-    for i in range(n):
-        x = (i - (n - 1) / 2) * (PACK[0] + 6)
-        out[f'battery-{i}'] = (trimesh.creation.box(PACK, trimesh.transformations.translation_matrix((x, 0, zl + PACK[2] / 2 + 1))), 'cell_pack')
+    PACK = g['pack']
+    out['battery-0'] = (trimesh.creation.box(PACK, trimesh.transformations.translation_matrix((0, 0, zl + PACK[2] / 2 + 1))), 'cell_pack')
     for nm, x in (('nerv-front', xw - 50), ('nerv-rear', -xw + 50)):
         out[nm] = (trimesh.creation.box((80, 64, 14), trimesh.transformations.translation_matrix((x, 0, zu - 10))), 'pcb_green')
     # skin: closed shell; ends just inside the yoke bases, with a port each ab/ad hub runs through

@@ -45,8 +45,8 @@ record (path given, under `~/Developer/actuator.wiki/data/robots/`). **[lymb]** 
 | knee linkage (ratio at stance) | 1.18:1 | 1.78:1 | 1.18:1 |
 | mass with battery and head [model] | 11.7 kg | 17.2 kg | 30.5 kg |
 | length × width, standing [model] | 597 × 355 mm | 751 × 410 mm | 1056 × 472 mm |
-| head top / back height [model] | 513 / 330 mm | 602 / 419 mm | 780 / 598 mm |
-| battery | 216 Wh | 216 Wh | 432 Wh |
+| head top / back height [model] | 513 / 330 mm | 602 / 419 mm | 794 / 611 mm |
+| battery (hart brick, rose battery/DESIGN.md rev B) | hart pro 216 Wh | hart pro 216 Wh | hart max 432 Wh (12S2P upright; Class 9 by ground) |
 
 ## 3. Sizing ([model], `frog/sizing.py`; thermal method from `arm/thermal_v10.py`)
 
@@ -58,7 +58,7 @@ Load cases, each checked against its own limit:
 | | mini | pro | max |
 |---|---|---|---|
 | binding joint, trot ×rotating (no payload) | ab/ad 1.42 | knee 1.81 | knee 1.41 |
-| payload, trot at 1.25× | 1.6 kg | **7.7 kg** | 4.0 kg |
+| payload, trot at 1.25× | 1.5 kg | **7.7 kg** | 4.0 kg |
 | payload, walk at 1.25× | 4.5 kg | 13.3 kg | 11.7 kg |
 | hop ceiling, energy | 27 cm | 49 cm | 80 cm |
 | hop ceiling, power (half no-load speed) | 19 cm | 26 cm | 18 cm |
@@ -115,9 +115,9 @@ frog max ($12,999, 30 kg) sits in the empty gap between Lite3 and A2, but its mo
 | | mini | pro | max |
 |---|---|---|---|
 | motors, landed | $2,280 | $2,884 | $3,300 |
-| cost at q1 / q10 | $5,856 / $4,757 | $6,700 / $5,495 | $8,205 / $6,603 |
+| cost at q1 / q10 | $5,886 / $4,788 | $6,728 / $5,525 | $8,129 / $6,555 |
 | proposed price | **$6,999** | **$8,999** | **$12,999** |
-| margin at q1 / q10 | 10 % / 26 % | 20 % / 33 % | 31 % / 43 % |
+| margin at q1 / q10 | 10 % / 26 % | 19 % / 33 % | 31 % / 44 % |
 | headless price (−$1,500) | $5,499 | $7,499 | $11,499 |
 | headless margin at q1 | 10 % | 21 % | 34 % |
 
@@ -166,4 +166,5 @@ Notes:
 2. **Reservations before a gait:** do we take 100 % deposits before a sim gait and jump exist?
 3. **Unitree positioning:** frog can't match on price with retail RobStride. Publish as an open research platform, or hold until rana?
 4. **max hip:** switch to RS03 (cheaper, lighter, faster for hopping).
+6. **max battery:** one hart max (432 Wh, ships as full Class 9 hazmat by ground) or 2× hart pro. Modelled as hart max.
 5. **Name:** the coding agent at `~/Developer/frog` is being retired (Cam), so `frog` is free.
