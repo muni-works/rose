@@ -108,6 +108,8 @@ The brain is a **Raspberry Pi Compute Module 5** on a new **kywy carrier** board
 
 Cam: the kywy carrier becomes muni's brain board, in a mini/pro/max family across kywy, frog and rose. The proposal is in the shared notes (`brain-family.md`). For kywy that means:
 
-- **kywy = brain mini:** CM5 + an RP2350 realtime MCU + LX serial servo bus + 2S power.
-- **Why the RP2350:** the half-duplex LX bus allows only about 50 Hz for 13 servos (E). A tick-driven MCU sequences it deterministically and holds a stand pose if Linux stalls. That's the same S0/S1 split rose's brain uses.
+- **kywy = brain mini:** CM5 + the shared realtime **core** (nerv's STM32H723 block) + a one-wire TTL servo bus + 2S power. An RP2350 would do for kywy alone, but one core everywhere means one firmware tree.
+- **Why a realtime MCU at all:** the half-duplex LX bus allows only about 50 Hz for 13 servos (E). A tick-driven MCU sequences it deterministically and holds a stand pose if Linux stalls. That's the same S0/S1 split rose's brain uses.
 - **pro (frog) and max (rose)** share the architecture and firmware: the ipse body interface, nerv's wire protocol and sync frame, the black-box trace format. They don't share the PCB, because a CM5 socket can't take an Orin NX.
+
+**v2 (elegance and profit):** a brain is a nerv core plus a Linux module. mini and pro are **one PCB** with stuffing options, so there are only two brain PCBs. Brain mini's one-wire bus also speaks Feetech STS (LeRobot SO-101 arms, Open Duck) and Dynamixel TTL, so it can sell bare as a maker brain. kywy is the gateway into that board. Full write-up: shared notes `brain-family.md`.
