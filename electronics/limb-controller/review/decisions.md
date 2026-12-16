@@ -362,3 +362,9 @@ The last two share the main input.
 - If 110 × 46 still won't close with HV parts fitted, this is **Cam's call**: one 110 mm board at
   a higher layer count or tighter copper, or keep one schematic with two outlines (nerv 110 for
   LV/kywy, 150 for HV limbs). The second breaks "one SKU".
+
+## Naming and shop (Cam, 2026-12-16, via muni)
+- Lymb sizes are now **mini / pro / max**. This file's "lymb" is **lymb pro** ($2,999) and its
+  "lymb pro" (twin shoulder) is **lymb max**. Earlier sections keep the old names.
+- The shop sells nerv as a paid preorder ($249/$349/$449). Shop copy from here never says
+  "free to reserve", "on the list" or "nothing is charged".
