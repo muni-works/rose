@@ -1,0 +1,15 @@
+{
+ "hip_x": 216,
+ "plane": 97.1,
+ "body_len": 388.5,
+ "body_w": 161.0,
+ "thigh_deg": 36.3,
+ "knee_rel_deg": 72.7,
+ "hip_h": 290.0,
+ "length": 527.0,
+ "width": 339.0,
+ "height_no_head": 450.4,
+ "dock_z": 450.4,
+ "deck_top_z": 362.4,
+ "hip_z": 311.9
+}

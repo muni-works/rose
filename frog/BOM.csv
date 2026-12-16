@@ -1,0 +1,15 @@
+item,qty,unit q1 USD,unit q10 USD,ext q1,ext q10,source,note
+RobStride RS06 (hip pitch + knee),8,235,235,1880,1880,[est] landed; list $210 [kp] rs06.yaml,lymb method: landed retail at q1 and q10; RS06 landed not in lymb notes
+RobStride RS02 (ab/ad),4,190,190,760,760,[lymb] landed; list $145 [kp] rs02.yaml,
+"5052 3.2 mm plates: thighs, shins, yokes (bent), walls, decks, neck",1,450,270,450,270,[est] scaled from lymb plates 300/180 [lymb] by plate mass 3.4 kg vs arm,needs a SendCutSend quote
+printed skins (PETG 0.74 kg) + TPU paws,1,90,60,90,60,[est],frog.py volumes
+"fasteners, clevis pins, sleeves, washers, Loctite",1,80,55,80,55,[est] from lymb 70/45 [lymb],
+nerv limb controller (one per leg pair),2,180,110,360,220,[est] prototype PCBA; retail target $249 (nerv-ecosystem.md),unquoted
+"battery 12S1P Molicel P50B 216 Wh, BQ76952 BMS, case, dock",1,240,190,240,190,[est] rose body pack halved (body/fab/BOM.csv: NOT PRICED there),
+charger 50.4 V 3 A,1,60,45,60,45,[est],
+"cortex head (Orin NX 16 GB, A603, face, cameras, audio, own 50 Wh pack, shell)",1,1150,1000,1150,1000,[est] body/fab/BOM.csv cortex rows are NOT PRICED,biggest unknown after motors
+IMU (BMI088 class) in the body,1,25,20,25,20,[est],
+e-stop button + ELRS wireless e-stop (rx + handheld),1,105,85,105,85,[est] lymb e-stop 60/35 [lymb] + ELRS,
+"harness: XT60/XT30, CAN, 14-18 AWG high-flex",1,90,60,90,60,[est] from lymb 85/60 [lymb],
+packaging / crate,1,60,40,60,40,[est] from lymb 40/30 [lymb],
+labour at $50/h,20 h / 10 h,,,1000.0,500.0,[est],
