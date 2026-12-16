@@ -145,3 +145,23 @@ Not started: the v0.3 schematic and route. This file records intent only.
   550 MHz MCU, the buck converters and the CM5/Orin hats all count; a hat may need its own testing.
   A shield-can footprint (SH1) is already present. Plan a pre-scan with the v0.3 bring-up board.
 - No conflict with the LV/HV stuffing plan: base can ship HV (lymb), and servo-only is LV.
+
+## One board plus hats (Cam, 2026-12-16), supersedes items 3 and 5 above in part
+
+- **Servo-only variant dropped.** At $99–129 it could not carry the H723, isolated USB and a
+  hot-swap, so it would have become a second board. bubi and the LeRobot/Open Duck crowd use
+  nerv's TTL servo port instead.
+- **One board, one SKU: nerv.** The hat is the only variant: nerv, nerv + CM hat (CM5, BYO),
+  nerv + NX hat (Orin/RK3588, BYO). The tier names base/pro/max and the prices $249/$349/$449 now
+  mean board, board + CM hat, and board + NX hat. Build order: nerv first, then the CM hat, then
+  the NX hat with rose.
+- **One front end for 2S–12S** replaces the LV/HV stuffing plan. Use a surge stopper or hot-swap
+  with a real current limit across roughly 4–80 V. The LTC4364 is a candidate, specs from memory,
+  **unverified**. To close, confirm its range, current-limit method and FET SOA, against S2, S4 and S7.
+- **Self-tracking brake.** The hardware comparator stays independent of firmware. Its threshold is
+  latched at enable, at about 110% of VIN, with a fixed resistor ceiling at 60 V (the RS04 fault
+  level) as a backstop. **Idea only:** prove that the sample-and-hold can't drift or be fooled by
+  regen at enable.
+- **Ports by role, not tier.** CAN-FD, the TTL servo bus (S12: servo supply limited to the servo
+  rating whatever the pack), isolated USB, e-stop in, and the hat header on every board. Firmware
+  picks the role from the board ID.
