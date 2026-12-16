@@ -1,12 +1,13 @@
 # DRAFT for shop.muni.works (rose battery/README.md). Not in muni-shop, not schema-checked. Unbuilt: no pack exists.
+# Name: hart (Cam, 2026-12-16, via a side chat). Trademark and domain NOT checked: do not publish the name until they are.
 # Claims: nameplate energy only (cell x count). No runtime, cycle life, certification or shipping-by-air claims.
 # Price is a proposal (README section 7), Cam's call. Spares only with or after a robot, US ground only.
-sku: battery-pro
+sku: hart-pro
 category: power
-name: Battery pro
-family: battery
+name: Hart pro
+family: hart
 line: Battery brick
-summary: The pro battery brick, 12S1P 21700 Li-ion (Molicel P50B), 216 Wh nameplate. For Frog mini and Frog pro. In design; reservation only.
+summary: The hart pro battery, 12S1P 21700 Li-ion (Molicel P50B), 216 Wh nameplate. For Frog mini and Frog pro. In design; reservation only.
 status: waitlist
 price: { amount: 349, currency: USD }
 deposit_pct: 100
@@ -22,5 +23,5 @@ specs:
   voltage_nominal_v: {value: 43.2, kind: derived, source: battery/sizing.py}
   mass_kg: {value: 1.24, kind: derived, source: battery/sizing.py, conditions: estimate}
 images:
-  - {path: battery/renders/render-pro-closed.png, caption: "battery pro (render of a study model)"}
+  - {path: battery/renders/render-pro-closed.png, caption: "hart pro (render of a study model)"}
 must_not_claim: [runtime, cycle life, charge time, UN38.3 passed, UL/IEC/CE certified, safe, IP rating, air or mail shipping, hot swap]
