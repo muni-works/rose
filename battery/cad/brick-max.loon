@@ -1,8 +1,0 @@
-[material "shell" 0.071 0.071 0.075 0.0 0.55]
-[material "accent" 1.0 0.831 0.0 0.0 0.35]
-[material "contact" 1.0 0.78 0.34 1.0 0.25]
-[material "led" 0.22 1.0 0.08 0.0 0.2]
-[material "rubber" 0.03 0.03 0.03 0.0 0.8]
-[use brick [brick parts]]
-[let ps [parts [brick 6 4] 0.0 "max"]]
-[assembly ps #[[instance "max-shell_i" "max-shell" 0.0 0.0 0.0] [instance "max-conn_i" "max-conn" 0.0 0.0 0.0] [instance "max-blades_i" "max-blades" 0.0 0.0 0.0] [instance "max-gauge_i" "max-gauge" 0.0 0.0 0.0] [instance "max-grip_i" "max-grip" 0.0 0.0 0.0] [instance "max-latch_i" "max-latch" 0.0 0.0 0.0] ] #[[fixed-joint "fconn" "max-shell_i" 0.0 0.0 0.0 "max-conn_i" 0.0 0.0 0.0] [fixed-joint "fblades" "max-shell_i" 0.0 0.0 0.0 "max-blades_i" 0.0 0.0 0.0] [fixed-joint "fgauge" "max-shell_i" 0.0 0.0 0.0 "max-gauge_i" 0.0 0.0 0.0] [fixed-joint "fgrip" "max-shell_i" 0.0 0.0 0.0 "max-grip_i" 0.0 0.0 0.0] [fixed-joint "flatch" "max-shell_i" 0.0 0.0 0.0 "max-latch_i" 0.0 0.0 0.0] ] "max-shell_i"]

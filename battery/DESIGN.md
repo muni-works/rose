@@ -1,0 +1,146 @@
+# battery line — detailed design (rev B, 2026-12-16)
+
+Study design. Nothing built, ordered or tested. Tags: [page] SOURCES.md, [repo], [est], [unverified].
+Numbers: `sizing.py` → `out/sizing.txt`, `design.py` → `out/design.txt`, CAD `cad/gen.py` → `cad/pack-*.loon`.
+
+## 0. Picks taken (Cam 2026-12-16: "go with all your recommendations"). Each is a default, Cam to confirm.
+
+| # | pick |
+|---|---|
+| cell | **one SKU: Molicel INR-21700-P50B** everywhere (mini, head, pro, max). See 1 |
+| D1 | keep **max = 12S2P 432 Wh** as one brick (Class 9 ground shipping accepted; see 7) |
+| D2 | rose full = **2 × max, two bays**, ideal-diode ORing, hot swap |
+| D3 | robot-mode charge ceiling **4.15 V/cell** (49.8 V); 4.20 V only via a "full" setting |
+| D4 | mini on 21700 (**kywy's bay grows**: note left for kywy); nerv floor stays 7 V, mini cutoff 3.5 V/cell |
+| D5 | **muni builds packs in Cleveland** (read of "factory will be in cleveland"): muni is the manufacturer and owns UN38.3 per design. Reverses the pack-maker start |
+| D6 | spares: mini $79, pro $349, max $649, only with or after a robot, US ground only |
+| D7 | **off-the-shelf CAN BMS** for pro/max: Daly smart BMS + CAN (protocol publicly documented [page]); decoder on nerv |
+
+## 1. Cell: why 21700, why P50B
+
+| option | pro config | Wh | cells | note |
+|---|---|---|---|---|
+| 21700 P50B 5.0 Ah | 12S1P | 216 | 12 | one string, 60 A |
+| 18650 (3.0–3.5 Ah class) | 12S2P | 216–250 | 24 | twice the welds, holders and IR tests [unverified cell figures] |
+
+216 Wh in 12 cells needs ~5 Ah cells; only 21700 gives that, and the head and rose mini bay are already 21700.
+**P50B over P45B** [page, Molicel TDS V1.1]: 5.0 Ah vs 4.5; 60 A vs 45 A continuous; charge −20 to 60 °C vs
+0 to 60 °C (Cleveland winters: a P45B can't take regen below 0 °C); max charge 25 A (regen headroom). DCIR
+12.8 mΩ at 50 % SOC, 71 g max. P45B was sold out on the one US page that loaded. Risk: single-source cell —
+qualify Samsung 50S as a second source (same can, lower current) [unverified].
+
+## 2. Packs
+
+| | mini | head (internal) | pro | max |
+|---|---|---|---|---|
+| config | 2S1P | 3S1P | 12S1P | 12S2P |
+| Wh nameplate | 36 | 54 | 216 | 432 |
+| V nom / full / robot-full / cutoff | 7.2 / 8.4 / 8.3 / 7.0 | 10.8 / 12.6 / — / 9.0 | 43.2 / 50.4 / 49.8 / 36.0 | same as pro |
+| outer (model) mm | 72 × 78 × 29 | in head | 160 × 78 × 66 | 124 × 74 × 153 |
+| mass [est] | 0.24 kg | 0.25 | 1.24 | 2.23 |
+| pack R [est] | 31 mΩ | 45 | 157 | 79 |
+| continuous, thermal (sealed, +15 K) | 9.8 A | 8.0 | **7.3 A** | **12.2 A** |
+| short burst | 22 s at 50 A to +10 K | — | 26 s at 50 A | 103 s at 50 A |
+| BMS limit cont / peak | 15 A protect board [est] | head board | 60 A [est, Daly 12S 60 A class] | 100 A [est] |
+| short-circuit current (fuse duty) | 298 A | 302 | 325 | 646 |
+| fits bay | kywy: grows from 72×38×20 (2×18650) | head/SPEC.md | frog PACK 150×96×48 [repo]: **10 mm longer, 18 taller** | rose mini 4×3×2 upright bay [repo k1_structure]: matches layout |
+
+**Continuous rating is thermal, not the cell's 60 A.** A sealed box sheds ~0.6–0.8 W/K; at 157 mΩ the pro
+holds 7.3 A for +15 K. Walking RMS is 2.5–4.9 A (sizing), so continuous duty fits with margin; hops and
+stand-ups are seconds long and the cells' thermal mass carries them. Datasheet/BMS ratings (60 A) are what
+the electronics allow, not what the pack sustains. Publish neither as a claim.
+
+## 3. Electrical
+
+**Cell interconnect.** pro/max: 0.3 mm Cu / 0.1 mm Ni clad strip, 10 mm (pro) / 14 mm (max) wide, 0.08 / 0.06 mΩ
+per link → 0.5 W per link at 60 A. mini/head: 0.15 × 8 mm pure Ni (0.69 mΩ; fine at < 10 A). Clad strip
+needs a welder rated for it (kWeld/DC welder class) [unverified]; fallback 2 × 0.2 mm pure Ni.
+**Sense leads**: one per series node, 26 AWG silicone, with a 0.5 A fusible link per lead at the cell end.
+**Fuse**: pack-internal, protects the wiring and connector from a failed-short BMS (FETs welded). Must be
+DC-rated ≥ 58 V and interrupt ≥ 1 kA (2P short is ~650 A). Candidates: Littelfuse MIDI/MEGA 58 V-class or
+Bussmann ANL 80 V-class, 100 A (pro) / 150 A (max) [unverified, confirm datasheet interrupt rating at 58 V DC].
+mini: 20 A blade-type 32 V is fine at 8.4 V [est].
+**BMS** (pro/max): Daly smart BMS 12S Li-ion with CAN. CAN 250 kbit/s, 29-bit IDs, host-polled; data IDs 0x90
+pack V/I/SOC, 0x91 cell min/max, 0x92 temps, 0x93 FET state, 0x95 cell V, 0x96 temps, 0x97 balance, 0x98 faults
+[page: powermon daly_can]. Protections OV/UV/charge-OC/discharge-OC/short/temperature; balancing passive
+[unverified current]. **Board dimensions, standby current and peak limits not found — modelled 110 × 66 × 11 mm,
+300 µA** (→ ~350 days 50 %→0 % for pro). Freeze the exact Daly part before UN38.3: a BMS swap later is a new design.
+**mini**: off-the-shelf 2S protection board (OV/UV/OC/short) + BQ34Z100-G1 gauge board [page: TI] on I²C to
+kywy's carrier through 2 signal pins. No CAN (kywy has none on its servo side). **head**: unchanged, its own board.
+**Precharge**: none in the pack; nerv has its own hot-swap inrush limit [repo]. The ORing board also limits.
+**Switch / ship mode**: BMS FETs off via button (hold 3 s) or CAN; ships in that mode at ~30 % SOC (spares).
+
+**Connector** (pro/max, one part): AS150U-class, 2 power + 4 signal [unverified rating ~150 A]:
+| pin | use |
+|---|---|
+| P+ / P− | pack power |
+| S1 / S2 | CAN H / CAN L |
+| S3 | sense: shortened pin, breaks first → BMS + nerv see "pack leaving" before power breaks |
+| S4 | CAN GND / wake |
+mini: XT30-class power + a separate 2-pin JST-GH for I²C — **different family from HV, cannot cross-mate (S12)**.
+
+**Regen**: P50B accepts 5 A standard, 25 A max charge [page]. Default BMS charge-OC trip 30 A (pro) / 50 A (max)
+[est], above nerv's firmware regen cap: ≤ 5 A sustained (1C pro) and 10 A (max), with the brake taking
+peaks. At 49.8 V robot-full the 110 % brake trips at 54.8 V, 5.2 V below 60 V. If the BMS opens anyway,
+the brake alone holds the bus — keep nerv's fixed 60 V ceiling and TVS as the backstop.
+
+**Multi-bay ORing (rose full, any 2-bay robot)**: ideal-diode controller per bay, LM5050-1 (5–75 V [page: TI])
+or LM74800-Q1 / LTC4359 [unverified], 2 × 100 V MOSFETs per bay. Blocks pack-to-pack current and regen
+into packs (all regen → brake). Hot swap: pull one brick, the other carries. A small harness board in the
+robot, not on nerv and not in the pack.
+
+## 4. Mechanical
+
+- **Case**: PC/ABS (UL94 V-0 grade), 2.5 mm wall. Protos printed (PA12 MJF like rose's case); production
+  injection-molded two-piece with a tongue-and-groove gasket, ultrasonic or screwed closure.
+- **Inside**: printed (later molded) cell holders, 22 mm pitch, 1.5 mm ribs; fishpaper rings on + ends;
+  silicone pads between tiers and against the case; BMS on top (pro) or on the dock face (max, as rose's bay).
+- **Ingress**: target IP54 mated [est]; Gore-type adhesive vent (Ø10, white disc in renders) for pressure
+  equalisation **and** a weaker relief region in the case so a venting cell does not burst the box.
+- **Thermal**: sealed; NTC on 2 cells (pro) / 4 (max) to the BMS; no fan. Charge inhibited < 0 °C by the BMS
+  (cell allows −20 °C, but keep margin) [est].
+- **Latch**: robot bay holds a spring pawl; brick slides along x, connector blind-mates at +x; yellow button
+  on top retracts the pawl. Same pawl for pro and max.
+- **Fuel gauge**: 5 green LEDs on the side (−y), press-to-show, driven from BMS SOC; same SOC on CAN.
+- **Renders**: `renders/render-{mini,pro,max}-closed.png` and `-inside.png` (case hidden), labelled
+  render, of the study models. Not a design release; no drawings yet.
+
+## 5. Chargers
+
+Every charger mates the pack connector through a charge cable, CC/CV, with an end voltage that can be set:
+pro/max 49.8 V (robot mode) / 50.4 V, 5 A (1C pro, 0.5C max); mini 8.3 V, 2 A; head charges in-robot (USB-C PD).
+Candidates are the ones in README §5 — **no charger price could be read; all [unverified].** Requirement on
+whichever is picked: UL/ETL listed for the US, fixed or programmable end voltage, no output until a pack is
+sensed. A Satiator-class programmable unit is the dev and factory charger.
+
+## 6. nerv integration (notes for the nerv session; nothing edited there)
+
+nerv reads the Daly CAN (poll 0x90/0x91/0x92/0x98 at 2–10 Hz) on its uplink bus; S3 sense into a GPIO interrupt;
+regen cap per pack size from the board ID / a pack-size frame; low-V derate below 3.5 V/cell, stop at 3.3;
+mini via I²C gauge on kywy's carrier. LV/HV keyed differently. 7 V floor unchanged.
+
+## 7. Regulation for a Cleveland pack maker (muni) — see README §6 for the base rules
+
+- muni is the manufacturer: **UN38.3 per design** (2S1P, 3S1P, 12S1P, 12S2P = 4 designs), test summary
+  published to customers and carriers (173.185(a)(3)). Epec cites ~16 packs, 4–6 weeks, $5–7k per design
+  [page, 2021 blog]. Freeze cell, BMS, enclosure and connector first.
+- Shipping from Ohio: pro under 173.185(c)(1)(iv) highway-only; max Class 9; mini small-battery; USPS mini only.
+  Prototypes before UN38.3: 173.185(e) low-production / prototype rules apply [unverified: read before shipping
+  any proto].
+- **Factory**: cell storage and a welding line bring the local fire code official, the insurer, and OSHA. Ohio's
+  adopted fire code edition and Cleveland's local amendments were not checked — **ask a fire-protection engineer**.
+- Professionals: DG consultant, UN38.3 lab, Subpart H trainer, fire-protection engineer, insurer, UL 2271 lab
+  if asked, lawyer (cell supply, product liability).
+
+## 8. Cost, built in Cleveland (BOM.csv; all [est] unless the BOM row says page)
+
+| | mini | pro | max |
+|---|---|---|---|
+| parts + labour, qty 1 | ~$84 | ~$320 | ~$511 |
+| parts + labour, per pack at 100 | ~$34 | ~$165 | ~$269 |
+| + UN38.3 (~$6k/design ÷ 100) | ~$94 | ~$225 | ~$329 |
+| spare price (D6) | $79 | $349 | $649 |
+
+Cells at $5.50 (100+) and $8 (1) are **unverified street prices**; at the one page-read price ($14–15.95)
+pro rises ~$100. Mold tooling, the welder and test gear are capex (BUILD.md), not in per-pack cost. The mini
+spare at $79 is under its cost with UN38.3 amortised over only 100 — fine over volume, or raise to $99.

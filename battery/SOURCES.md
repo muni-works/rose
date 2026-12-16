@@ -19,3 +19,13 @@
 
 ## blocked (no figure taken from them)
 18650batterystore, imrbatteries, liionwholesale, nkon, ebikes.ca (Grin), digikey, mouser, meanwell, amass, getfpv, FedEx, PHMSA. Chargers, connectors, P50B and pack cases are therefore [unverified].
+
+## rev B (read 2026-12-16)
+- Molicel P50B TDS V1.1: https://www.fsaeonline.com/content/Molicel-TDS--INR-21700-P50B-80122.pdf (5.0 Ah, 60 A, charge 5 A std / 25 A max, −20–60 °C charge, DCIR 12.8 mΩ, 71 g)
+- Molicel P45B: https://www.18650batterystore.com/products/molicel-p45b ($7.99, sold out; 0–60 °C charge, 9 A max charge)
+- P50B stock: https://www.batteryspace.com/Molicel-21700-Lithium-Rechargeable-Cell-3.6V-5000mAh-INR-21700-P50B.aspx (in stock, no single cells)
+- Daly CAN protocol: https://jblance.github.io/powermon/protocol_docs/daly_can/ (250 kbit/s, IDs 0x90–0x98)
+- JK esphome (UART/BLE, no CAN): https://github.com/syssi/esphome-jk-bms
+- TI LM5050-1 (5–75 V): https://www.ti.com/product/LM5050-1
+- UN38.3 cost/lead time: https://blog.epectec.com/why-dot-un-38.3-is-required-for-lithium-batteries (2021: ~16 packs, 4–6 weeks, $5–7k)
+- still not read: connectors, fuses, chargers, welders, Ohio fire code, LM74800/LTC4359 pages.
