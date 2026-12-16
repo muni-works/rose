@@ -133,8 +133,8 @@ def body_frame(q):
 # boxes are envelopes for the parts named in README "electronics", not their CAD
 INTERNALS = {
     "2S Li-ion 2x18650": ((72, 38, 20), (-24, 0, -30), "#8c7d69"),
-    "SBC, RK3566 class": ((65, 30, 6), (-6, 0, 2), "#5c5043"),
-    "carrier board": ((60, 40, 6), (-6, 0, 14), "#6b5a44"),
+    "carrier (CM5 socket)": ((70, 52, 5), (-6, 0, 2), "#6b5a44"),
+    "CM5 + heatsink": ((55, 40, 12), (-6, 0, 12), "#5c5043"),
     "neck pitch servo": ((40, 20, 51), (50, 0, 16), "#2a2119"),
     "speaker": ((28, 28, 8), (-58, 0, 8), "#5c5043"),
 }

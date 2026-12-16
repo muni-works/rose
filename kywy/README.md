@@ -88,3 +88,18 @@ Answer from the ipse "brain sim" session, from `ipse/docs/mind-budget.md`. M = m
 - **Next:** run `mind_profile` and `ps -o rss` on the target Pi before locking the board.
 
 A Pi 4 or 5 is 85 × 56 mm, larger than the 65 × 30 mm envelope in `kywy-inside.png`. It needs repackaging (a vertical board behind the battery), or a Compute Module 4/5 on the carrier.
+
+## Decision (Cam, 2026-12-16): CM5 on the kywy carrier
+
+The brain is a **Raspberry Pi Compute Module 5** on a new **kywy carrier** board. Brain and limb controller become one stack:
+
+- **The carrier carries:** the CM5's board-to-board connectors, a half-duplex LX bus buffer on a CM5 UART, IMU, bill-LED driver, 2S charger, 5 V buck, power switch and USB-C.
+- **Envelopes in the model:** carrier 70 × 52 × 5 mm, CM5 + heatsink 55 × 40 × 12 mm. The CM5 board is 55 × 40 mm. Both fit over the battery, under the cap (`renders/kywy-inside.png`).
+- **nerv isn't used.** The carrier replaces both nerv and a separate Pi. The shared blocks (USB-C, and the wire protocol if the carrier ever gets an MCU) are still borrowable.
+
+**Open, and not checked:**
+- CM5 power draw and heat inside a closed ASA egg. Plan for a heatsink plus a vent at the seam, and measure.
+- The 5 V buck rating for the CM5 under load.
+- Which CM5 RAM/eMMC variant to use (brain sim: ≥ 2 GB).
+- CM5 price, which isn't looked up yet.
+- Running `mind_profile` and `ps -o rss` on a CM5 to confirm the footprint.
