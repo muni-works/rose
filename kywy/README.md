@@ -136,3 +136,12 @@ This replaces the "kywy carrier" and brain mini/pro/max above. Diagram: `renders
 **kywy = 1 nerv pro.** ipse keeps the walking policy on-board, so kywy can't be a tethered mini.
 
 **Rename (Cam):** the hat-less tier is **nerv base**, not "mini". So: nerv base (USB) / pro (CM hat) / max (NX hat). Read "nerv mini" above as "nerv base".
+
+## nerv review response (rose branch `claude/nerv-review` a9a2b45, `electronics/limb-controller/review/decisions.md`)
+
+What this means for kywy:
+- **Front end:** kywy uses the **LV stuffing** (2S–6S: eFuse, no brake, ~2 mΩ shunt). The HV stuffing (7S–12S, LM5069, brake) is for rose and frog. LM5060 confirmed 5.5–65 V (SNVS628H), but the review rejects it: it has no current limit.
+- **5 V:** comes straight from the LM5164. The 12 V rail exists only in HV.
+- **Servo port:** an H723 single-wire half-duplex UART with a 3.3/5 V selectable buffer. The new Stop gate S12 makes VBAT pass-through impossible in HV. The LX-225 / STS3215 / Dynamixel levels still need datasheet checks.
+- **Hat link:** USB FS plus a 1 kHz UART/SPI for S0↔S1, because H723 USB HS needs an external ULPI PHY (to verify). The hat can see the e-stop state but can't drive it.
+- **Fit:** v0.2 is 150 × 46 mm, which lies flat in the egg with a CM5 stacked on top. The LV board size is open until the v0.3 route.
