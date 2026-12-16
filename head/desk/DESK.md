@@ -230,3 +230,6 @@ face's rounded corner (the flat face is only about ±50 wide), so the track need
 
 ## NX hat result (nerv session, 2026-12-16)
 One PCB, two stuffings (`claude/nerv-review` @ 824e435, `nx-hat.md`): 100 × 79 on the devkit holes, M.2 2230/2242, a 9–58 V wide buck in both roles, head stuffing = PD + 3S charger + hardware mute (DPDT: TPS22918 EN + status GPIO) + amps. Open for Cam: 3S (SPEC) vs 4S + boost (USB-HEAD); dock pad contents (hat picked USB-HEAD's); the Orin SO-DIMM probably has no DSI, so the panel needs HDMI or a bridge; NX max on 65 W PD can't run and charge at once; nerv v0.3 should reserve the hat footprint.
+
+## Battery (battery session, 2026-12-16)
+**3S1P 21700, Molicel P50B** (the hart battery line's one cell, rose `claude/battery-line` `battery/DESIGN.md` rev B): 54 Wh nameplate, fills the 70 × 66 × 22 envelope exactly; 4S would need ~88 mm and a new shell. 9.0–12.6 V feeds the module directly (Orin VDD_IN 5–20 V, unverified). The hat keeps the BQ25713; no shell change. Runtime ~1.3 h at 35 W (estimate, not a claim). The shop record keeps SPEC's "about 50 Wh" until the battery line merges, so its quote stays citable.
