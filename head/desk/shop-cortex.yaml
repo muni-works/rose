@@ -1,0 +1,95 @@
+# DRAFT for muni-shop data/products/cortex.yaml. Not in muni-shop; Cam copies it over if he wants it.
+# Source: rose head/desk/DESK.md (branch claude/desk-head). Design stage: nothing built, every
+# image a render. Specs are model outputs from NODE-BRIEF v1.21 (kind: modelled/derived).
+# Left out on purpose (see DESK.md §6): a price, battery life, any tok/s or model-size claim,
+# temperatures, ship dates, privacy promises beyond the camera shutter, "works on Rose today"
+# (the dock pads aren't designed), ipse, certifications.
+# The shutter and mute are proposed, not in the locked v1.21 design: drop those highlights if
+# Cam doesn't re-add them.
+sku: cortex
+category: robots
+order: 2
+name: Cortex
+line: Desk agent
+summary: Rose's head, on your desk. A face for your frog agents. In design.
+status: in_design
+price: null
+deposit_pct: null
+lead_time_weeks: null
+ships_to: [US]
+shipping_usd: null
+pitch: Cortex is the head of Rose, our humanoid, standing on a desk dock. It has a screen face, a stereo camera, microphones, speakers, its own battery and an NVIDIA Jetson module. On a desk it joins your frog pool as a node, gives your agents a face and a voice, and asks you out loud when they need you. Cortex is at the design stage. Nothing is built.
+statement: The head comes off. It's your desk agent.
+image_caption: Renders of an unbuilt design, on its desk dock. No Cortex has been built.
+figures_note: Figures from the design files; nothing has been measured.
+specs:
+  width_mm:
+    - { value: 123, unit: mm, label: "Width, about", kind: modelled, source: rose_node_brief, quote: "All-black skull head, ~123 W × 125 D × 150 H, 2 mm shell" }
+  depth_mm:
+    - { value: 125, unit: mm, label: "Depth, about", kind: modelled, source: rose_node_brief, quote: "All-black skull head, ~123 W × 125 D × 150 H, 2 mm shell" }
+  height_mm:
+    - { value: 150, unit: mm, label: "Height without the dock, about", kind: modelled, source: rose_node_brief, quote: "All-black skull head, ~123 W × 125 D × 150 H, 2 mm shell" }
+  screen_in:
+    - value: 4
+      unit: in
+      label: Face screen, square, 720 × 720
+      kind: modelled
+      source: rose_node_brief
+      quote: "The 4\" 720×720 square panel's own 84 × 84 glass *is* the face"
+  stereo_baseline_mm:
+    - value: 60
+      unit: mm
+      label: Stereo camera baseline
+      kind: modelled
+      source: rose_node_brief
+      quote: "60 mm baseline"
+  battery_wh:
+    - value: 50
+      unit: Wh
+      label: Battery, about
+      kind: modelled
+      source: rose_head_spec
+      quote: "3S1P 21700 (Molicel P45B class), 11.1 V, about 50 Wh"
+  desk_tilt_deg:
+    - value: 12
+      unit: °
+      label: Desk dock tilt
+      kind: modelled
+      source: rose_node_brief
+      quote: "puck is a 12° wedge, tall at the back"
+colorways:
+  - id: render
+    name: Render
+    swatch: "#0a0b0d"
+    images:
+      - { src: /images/cortex/desk-hero.webp, alt: "Cortex on its desk dock, three-quarter view (render)" }
+      - { src: /images/cortex/desk-side.webp, alt: "Cortex on its desk dock, side view (render)" }
+      - { src: /images/cortex/desk-shutter-closed.webp, alt: "Cortex with the camera shutter closed and the screen off (render)" }
+      - { src: /images/cortex/desk-back.webp, alt: "Cortex from the back, USB-C and mic mute (render)" }
+highlights:
+  - title: Your agents get a face.
+    text: Cortex is a node in your frog pool. It shows what your agents are doing and asks you aloud when one needs a decision.
+  - title: A shutter you can see.
+    text: A slider covers both camera lenses. When it's closed, the cameras see the back of the slider.
+  - title: The head from Rose.
+    text: Cortex is designed as Rose's head, and docks on Rose's neck with the same pads as its desk dock.
+  - title: One cable.
+    text: USB-C on the back powers it and charges the battery.
+sources:
+  rose_node_brief:
+    url: https://github.com/muni-works/rose/blob/main/head/NODE-BRIEF.md
+    type: vendor
+    retrieved: 2026-12-16
+  rose_head_spec:
+    url: https://github.com/muni-works/rose/blob/main/head/SPEC.md
+    type: vendor
+    retrieved: 2026-12-16
+faq:
+  - q: Can I buy one?
+    a: No. Cortex is at the design stage, and nothing is built. A reservation puts you on the list, and costs nothing.
+  - q: What will it cost?
+    a: There's no price yet. We'll set one when the board inside is quoted.
+  - q: Does it record?
+    a: We won't describe what it records until the software exists and we can show it. The camera shutter covers the lenses whatever the software does.
+  - q: Does it work on Rose?
+    a: It's designed to. Rose isn't built, and the dock is still being designed.
