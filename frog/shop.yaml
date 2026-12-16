@@ -60,7 +60,7 @@ products:
     specs:
       mass_kg: {value: 30.5, kind: derived, source: frog/out/sizing.json, conditions: "with batteries and head; modelled"}
       length_mm: {value: 1056, kind: derived, source: frog/out/max/geometry.json, conditions: "standing; modelled"}
-      height_mm: {value: 780, kind: derived, source: frog/out/max/geometry.json, conditions: "standing, to head top; modelled"}
+      height_mm: {value: 794, kind: derived, source: frog/out/max/geometry.json, conditions: "standing, to head top; modelled"}
       payload_kg: {value: 4, kind: derived, source: frog/out/sizing.json, conditions: "on the back, trotting; modelled at 1.25x continuous (11 walking)"}
       hop_cm: {value: 15, kind: derived, source: frog/sizing.py, conditions: "vertical; modelled ceiling 18 cm (RS04 speed-limited)"}
       battery_wh: {value: 432, kind: derived, source: frog/FROG.md}

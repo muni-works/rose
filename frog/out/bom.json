@@ -1,41 +1,41 @@
 {
  "mini": {
-  "cost_q1": 5856.0,
-  "cost_q10": 4757.0,
-  "headless_q1": 4606.0,
-  "headless_q10": 3707.0,
+  "cost_q1": 5886.0,
+  "cost_q10": 4788.0,
+  "headless_q1": 4636.0,
+  "headless_q10": 3738.0,
   "motors": 2280,
   "price": 6999,
   "price_headless": 5499,
-  "margin_q1": 0.1033090441491641,
-  "margin_q10": 0.2603314759251321,
-  "margin_headless_q1": 0.1023931623931623,
-  "margin_headless_q10": 0.2658774322604109
+  "margin_q1": 0.09902271753107579,
+  "margin_q10": 0.25590227175310754,
+  "margin_headless_q1": 0.09693762502273132,
+  "margin_headless_q10": 0.26024004364429887
  },
  "pro": {
-  "cost_q1": 6700.0,
-  "cost_q10": 5495.0,
-  "headless_q1": 5450.0,
-  "headless_q10": 4445.0,
+  "cost_q1": 6728.0,
+  "cost_q10": 5525.0,
+  "headless_q1": 5478.0,
+  "headless_q10": 4475.0,
   "motors": 2884,
   "price": 8999,
   "price_headless": 7499,
-  "margin_q1": 0.19547283031447932,
-  "margin_q10": 0.32937659739971104,
-  "margin_headless_q1": 0.21323643152420316,
-  "margin_headless_q10": 0.3472543005734097
+  "margin_q1": 0.19236137348594282,
+  "margin_q10": 0.3260428936548505,
+  "margin_headless_q1": 0.20950260034671284,
+  "margin_headless_q10": 0.3432537671689558
  },
  "max": {
-  "cost_q1": 8205.0,
-  "cost_q10": 6603.0,
-  "headless_q1": 6955.0,
-  "headless_q10": 5553.0,
+  "cost_q1": 8129.0,
+  "cost_q10": 6555.0,
+  "headless_q1": 6879.0,
+  "headless_q10": 5505.0,
   "motors": 3300,
   "price": 12999,
   "price_headless": 11499,
-  "margin_q1": 0.30879759981537036,
-  "margin_q10": 0.4320378490653127,
-  "margin_headless_q1": 0.3351647969388642,
-  "margin_headless_q10": 0.4570884424732585
+  "margin_q1": 0.3146442034002615,
+  "margin_q10": 0.43573044080313866,
+  "margin_headless_q1": 0.3417740673102008,
+  "margin_headless_q10": 0.4612627184972606
  }
 }

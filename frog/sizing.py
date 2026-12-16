@@ -45,13 +45,13 @@ H, ETA_REF, ETA_P, DT = 10.0, 0.7, 0.5, 95.0
 ENV = {'RS02': (0.0785, 0.0415), 'RS06': (0.0826, 0.049), 'RS03': (0.098, 0.054), 'RS04': (0.120, 0.052)}
 D_TROT, D_WALK, SWING, DYN, DERATE = 0.5, 0.75, 1.10, 1.5, 0.70
 
-# per variant: motors (ab/ad, hip, knee), packs (12S1P 216 Wh each), harness [est]; the head is the same cortex
+# per variant: motors (ab/ad, hip, knee), hart brick (rose battery/DESIGN.md rev B: Wh, kg [est]), harness [est]
 LINE = {
-    'mini': dict(motors=('RS02', 'RS02', 'RS02'), packs=1, harness=0.45),
-    'pro':  dict(motors=('RS03', 'RS06', 'RS06'), packs=1, harness=0.60),
-    'max':  dict(motors=('RS04', 'RS04', 'RS04'), packs=2, harness=1.00),
+    'mini': dict(motors=('RS02', 'RS02', 'RS02'), pack=(216.0, 1.24), harness=0.45),
+    'pro':  dict(motors=('RS03', 'RS06', 'RS06'), pack=(216.0, 1.24), harness=0.60),
+    'max':  dict(motors=('RS04', 'RS04', 'RS04'), pack=(432.0, 2.23), harness=1.00)   # hart max 12S2P (or 2x hart pro: Cam undecided),
 }
-PACK_KG, NERV_KG, CORTEX_KG = 1.15, 0.30, 1.10      # [est]
+NERV_KG, CORTEX_KG = 0.30, 1.10      # [est]
 
 
 def geo(v):
@@ -91,7 +91,7 @@ def mass(v, payload=0.0):
     c = LINE[v]
     act = 4 * sum(MAN[m]['kg'] for m in c['motors'])
     st = sum(struct(v).values())
-    fixed = c['packs'] * PACK_KG + 2 * NERV_KG + CORTEX_KG + c['harness']
+    fixed = c['pack'][1] + 2 * NERV_KG + CORTEX_KG + c['harness']
     return dict(act=act, struct=st, fixed=fixed, robot=act + st + fixed, total=act + st + fixed + payload)
 
 
@@ -189,10 +189,10 @@ def runtime(v):
             kt = mot['rated'] / (mot['ipk'] / math.sqrt(2))
             tot += 4 * 1.5 * mot['R'] * (r[key] / kt) ** 2
         return tot
-    wh = 216.0 * c['packs'] * 0.85
+    wh = c['pack'][0] * 0.85
     stand = elec + copper('stand', D_TROT)
     walk = elec + copper('rms', D_WALK) + 0.35 * m * G * 0.5 / 0.85     # 0.5 m/s, mechanical CoT 0.35 [est]
-    return dict(stand_w=stand, walk_w=walk, stand_h=wh / stand, walk_h=wh / walk, wh=216.0 * c['packs'])
+    return dict(stand_w=stand, walk_w=walk, stand_h=wh / stand, walk_h=wh / walk, wh=c['pack'][0])
 
 
 def main():
