@@ -31,7 +31,7 @@ qualify Samsung 50S as a second source (same can, lower current) [unverified].
 
 ## 2. Packs
 
-| | mini | head (internal) | pro | max |
+| | mini | head (internal; 3S1P P50B confirmed by Cam 2026-12-16) | pro | max |
 |---|---|---|---|---|
 | config | 2S1P | 3S1P | 12S1P | 12S2P |
 | Wh nameplate | 36 | 54 | 216 | 432 |
