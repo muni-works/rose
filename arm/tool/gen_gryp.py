@@ -1,8 +1,8 @@
-"""gryp: gripper v2 (muni-master-plan/hardware/gripper/gen_gripper.py, copied 2026-12-16) made buildable, on the knob.
+"""gryp: gripper v2 (muni-master-plan/hardware/gripper/gen_gripper.py, copied 2026-12-16) made buildable, on the knub.
 Changes vs v2: stock m1 20T steel pinion (r 10) on a Ø8 shaft pressed into a Ø32x6 hub disc bolted to the EduLite output
 (6x M4 on Ø24, Ø17.7 pilot, 3x Ø4 pins); EduLite stood off 7 mm on a spacer ring (front 8x M3 on Ø41.5); shaft end in a
 688ZZ in plate_l; racks stock POM m1 10x10, 72 long; each rack captured between the pinion and a guide bar (POM rub
-strip) - v2 racks were held by the mesh alone; plate_top carries the knob tool plate instead of the Ø61 flange disc.
+strip) - v2 racks were held by the mesh alone; plate_top carries the knub tool plate instead of the Ø61 flange disc.
 v2 header follows. EL05 + r8 pinion + two flat alu racks, 1/8" (3.175) sheet.
 Z-up, mm. Top plate bolts to the v9 flange disc (Ø61, 6x Ø3.4 on PCD 27, phase 0) on top (z>90), fingers point -Z, opening along X, EL05 axis along +Y (bolted to plate_r).
 usage: python3 gen_gripper.py [--tips flat|v|soft|scoop] [--can] [--boot] [--display] [--open MM]
@@ -139,7 +139,7 @@ def bearing_geom():            # 688ZZ 8x16x5 pressed into plate_l (proud 1.8 in
 def guide_geom(s):             # guide bar behind each rack (frame 70x50, window 60x36), POM rub strip on it
     z = ZP + R + 8 if s < 0 else ZP - R - 8 - T
     return DIFF(box(-BW / 2, -GY, z, BW / 2, GY, z + T), [box(-30, -18, z - 1, 30, 18, z + T + 1)])
-KNOB_R, KNOB_T = 26.0, 5.0       # knob tool plate (arm/tool/gen_knob.py), 4x M3 into plate_top
+KNUB_R, KNUB_T = 26.0, 5.0       # knub tool plate (arm/tool/gen_knub.py), 4x M3 into plate_top
 PCD, NB, DH, RDISC = 27.0, 6, 3.4, 30.5      # rose_fork v9: disc('tool', ..., J7M['d']/2 + 2 = 30.5, pattern(RS00 out=(6, 27, 3.4), phase 0))
 def bolt_xy(k): a = 2 * math.pi * k / NB; return PCD / 2 * math.cos(a), PCD / 2 * math.sin(a)
 def holes(z0, h): return [cyl(*bolt_xy(k), z0 - 1, DH / 2, h + 2) for k in range(NB)]
@@ -201,7 +201,7 @@ def gripper():
     part('plate_top', top_geom(), 'alu'); fixed('plate_top', 'plate_l')
     part('plate_palm', U([box(-BW / 2, -GY - T, -T, BW / 2, -11, 0), box(-BW / 2, 11, -T, BW / 2, GY + T, 0),
                           box(-BW / 2, -GY - T, -T, -BW / 2 + 8, GY + T, 0)]), 'alu'); fixed('plate_palm', 'plate_l')
-    part('knob_tool_plate', cyl(0, 0, BH + T, KNOB_R, KNOB_T), 'alu'); fixed('knob_tool_plate', 'plate_top')
+    part('knub_tool_plate', cyl(0, 0, BH + T, KNUB_R, KNUB_T), 'alu'); fixed('knub_tool_plate', 'plate_top')
     part('hub', hub_geom(), 'alu'); fixed('hub', 'plate_r')
     part('el05_spacer', spacer_geom(), 'alu'); fixed('el05_spacer', 'plate_r')
     part('bearing_688', bearing_geom(), 'steel'); fixed('bearing_688', 'plate_l')
