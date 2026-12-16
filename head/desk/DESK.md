@@ -233,3 +233,7 @@ One PCB, two stuffings (`claude/nerv-review` @ 824e435, `nx-hat.md`): 100 × 79 
 
 ## Battery (battery session, 2026-12-16)
 Decided (Cam, 2026-12-16, in the battery session: "yes your recommendation pls"): **3S1P 21700, Molicel P50B** (the hart battery line's one cell, rose `claude/battery-line` `battery/DESIGN.md` rev B): 54 Wh nameplate, fills the 70 × 66 × 22 envelope exactly; 4S would need ~88 mm and a new shell. 9.0–12.6 V feeds the module directly (Orin VDD_IN 5–20 V, unverified). The hat keeps the BQ25713; no shell change. Runtime ~1.3 h at 35 W (estimate, not a claim). The shop record keeps SPEC's "about 50 Wh" until the battery line merges, so its quote stays citable.
+
+## Power, prototype and shipping (2026-12-16)
+No separate skul power board (Cam: use and improve nerv). Shipping power is the NX hat's head stuffing (rose `claude/nerv-review` @ c824a36, `review/nx-hat.md` § Head stuffing): TPS25751 PD sink, BQ25713 3S charger, ship-mode 3S protector (part open), wake on VBUS or dock PGOOD, DPDT + TPS22918 mic mute, 2 × I2S amps, PWM fan. **NX max ships with a 100 W PD charger**; the Nano is fine on 65 W.
+Devkit prototype: an off-the-shelf USB-C PD trigger at **15 V** into the devkit's DC jack (P3768 input believed 9–20 V, unverified; 15 V stays clear of the edge). nerv v0.3's 12 V wide buck could power the devkit later; v0.2 can't.
