@@ -79,10 +79,10 @@ if LYMB_MINI:
 # SendCutSend 3-axis billet 6061 knuckle (a face plate bolted to the motor's back or output, a wall beyond the
 # can, a tube socket on the arm axis); links are SendCutSend laser-cut round 6061 tube, cross-bolted into the
 # sockets through laser-cut holes (2 x M4 per end; clocking set by the holes, no bonding jig). Base and turret
-# stay the laser-cut plates. Tubes from SCS's round list only: 25.4 x 1.6, 38.1 x 1.65, 50.8 x 3.18.
+# stay the laser-cut plates. Bare by default (ROSE_ARM_BARE=0: skinned, e.g. on Rose). Tubes from SCS's round list only: 25.4 x 1.6, 38.1 x 1.65, 50.8 x 3.18.
 BONES = os.environ.get('ROSE_ARM_FRAME', 'fork') == 'bones'
-if BONES:
-    os.environ['ROSE_ARM_BARE'] = '1'
+if BONES:   # bare by default; ROSE_ARM_BARE=0 puts the v10.8 skin over the bones (it lofts round each link's own parts)
+    os.environ.setdefault('ROSE_ARM_BARE', '1')
 if SIZE == 'mini':
     J1M, J2M, J4M = RS02, RS04, RS02
     J5M, J6M, J7M = RS00, RS00, RS00

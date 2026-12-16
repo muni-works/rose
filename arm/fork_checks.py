@@ -48,6 +48,8 @@ def masses():
         import json
         sz, sk = os.environ.get('ROSE_ARM', 'full'), os.environ.get('LYMB_SKIN', 'plastic')
         fn = 'skin_mass_v10.json' if (sz == 'v10' and sk == 'plastic') else 'skin_mass_%s_%s.json' % (sz, sk)
+        if getattr(F, 'BONES', False):
+            fn = 'skin_mass_%s_%s_bones.json' % (sz, sk)
         f = os.path.join(os.path.dirname(os.path.abspath(__file__)), fn)
         if not os.path.exists(f):     # never borrow another arm's skin
             raise SystemExit('%s missing: run ROSE_ARM=%s LYMB_SKIN=%s skin_v10.py --mass' % (fn, sz, sk))

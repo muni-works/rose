@@ -559,7 +559,7 @@ RHO_SKIN, WALL = (1010.0, 0.0012) if SKIN == 'plastic' else (2680.0, 0.0008)   #
 def _panels():   # (link, x0, x1 in mm world-zero, panel h mm, qty): flank panels over the holder plates, on the links' own stations
     x3, u = F.X3_OUT * 1e3, F.UPPER * 1e3                          # v10: 52..149, 151..245 as before
     return [('upper', 52.0, round(x3) - 1.0, 72.0, 2), ('upperd', round(x3) + 1.0, max(round(x3) + 1.0, u - 55.0), 72.0, 2)]
-PANELS = _panels()
+PANELS = [] if getattr(F, 'BONES', False) else _panels()   # bones: no holder plates to panel over
 PANEL_T, PAD_T, RHO_PAD = 0.0006, 0.00025, 3000.0   # 0.6 mm 5052 panel on a 0.25 mm gap pad
 PANEL_FILL = 0.6      # v10.4: each panel windowed over its holder plate's own windows (40 % out; the plate isn't there either)
 WALL_THIN = {k: 0.0009 if SKIN == 'plastic' else 0.0008 for k in ('upper', 'upperd', 'fore', 'wrist', 'puck-J4', 'puck-J6')}   # v10.4: arm sleeves + distal rings 0.9 mm (MJF PA12, ribbed)
@@ -582,6 +582,8 @@ FASTEN = [
 def mass_file():
     """skin_mass_v10.json for the v10 arm in PA12 (as before); otherwise per size and skin."""
     size = os.environ.get('ROSE_ARM', 'full')
+    if getattr(F, 'BONES', False):
+        return 'skin_mass_%s_%s_bones.json' % (size, SKIN)
     return 'skin_mass_v10.json' if (size == 'v10' and SKIN == 'plastic') else 'skin_mass_%s_%s.json' % (size, SKIN)
 
 
