@@ -1,8 +1,0 @@
-[material "shell" 0.071 0.071 0.075 0.0 0.55]
-[material "accent" 1.0 0.831 0.0 0.0 0.35]
-[material "contact" 1.0 0.78 0.34 1.0 0.25]
-[material "led" 0.22 1.0 0.08 0.0 0.2]
-[material "rubber" 0.03 0.03 0.03 0.0 0.8]
-[use brick [brick parts]]
-[let ps [parts [brick 1 1] 0.0 "mini"]]
-[assembly ps #[[instance "mini-shell_i" "mini-shell" 0.0 0.0 0.0] [instance "mini-conn_i" "mini-conn" 0.0 0.0 0.0] [instance "mini-blades_i" "mini-blades" 0.0 0.0 0.0] [instance "mini-gauge_i" "mini-gauge" 0.0 0.0 0.0] [instance "mini-grip_i" "mini-grip" 0.0 0.0 0.0] [instance "mini-latch_i" "mini-latch" 0.0 0.0 0.0] ] #[[fixed-joint "fconn" "mini-shell_i" 0.0 0.0 0.0 "mini-conn_i" 0.0 0.0 0.0] [fixed-joint "fblades" "mini-shell_i" 0.0 0.0 0.0 "mini-blades_i" 0.0 0.0 0.0] [fixed-joint "fgauge" "mini-shell_i" 0.0 0.0 0.0 "mini-gauge_i" 0.0 0.0 0.0] [fixed-joint "fgrip" "mini-shell_i" 0.0 0.0 0.0 "mini-grip_i" 0.0 0.0 0.0] [fixed-joint "flatch" "mini-shell_i" 0.0 0.0 0.0 "mini-latch_i" 0.0 0.0 0.0] ] "mini-shell_i"]

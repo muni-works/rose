@@ -1,8 +1,0 @@
-[material "shell" 0.071 0.071 0.075 0.0 0.55]
-[material "accent" 1.0 0.831 0.0 0.0 0.35]
-[material "contact" 1.0 0.78 0.34 1.0 0.25]
-[material "led" 0.22 1.0 0.08 0.0 0.2]
-[material "rubber" 0.03 0.03 0.03 0.0 0.8]
-[use brick [brick parts]]
-[let ps [parts [brick 6 2] 0.0 "pro"]]
-[assembly ps #[[instance "pro-shell_i" "pro-shell" 0.0 0.0 0.0] [instance "pro-conn_i" "pro-conn" 0.0 0.0 0.0] [instance "pro-blades_i" "pro-blades" 0.0 0.0 0.0] [instance "pro-gauge_i" "pro-gauge" 0.0 0.0 0.0] [instance "pro-grip_i" "pro-grip" 0.0 0.0 0.0] [instance "pro-latch_i" "pro-latch" 0.0 0.0 0.0] ] #[[fixed-joint "fconn" "pro-shell_i" 0.0 0.0 0.0 "pro-conn_i" 0.0 0.0 0.0] [fixed-joint "fblades" "pro-shell_i" 0.0 0.0 0.0 "pro-blades_i" 0.0 0.0 0.0] [fixed-joint "fgauge" "pro-shell_i" 0.0 0.0 0.0 "pro-gauge_i" 0.0 0.0 0.0] [fixed-joint "fgrip" "pro-shell_i" 0.0 0.0 0.0 "pro-grip_i" 0.0 0.0 0.0] [fixed-joint "flatch" "pro-shell_i" 0.0 0.0 0.0 "pro-latch_i" 0.0 0.0 0.0] ] "pro-shell_i"]

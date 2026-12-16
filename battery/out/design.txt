@@ -1,0 +1,5 @@
+pack  cfg      Wh  R mOhm link mOhm  G W/K I cont (thermal) s @50A +10K Isc A (fuse duty) chg lim A standby d
+mini  2S1P     36      31     0.690   0.20              9.8          22               298         5      3472
+head  3S1P     54      45     0.690   0.19              8.0          23               302         5      3472
+pro   12S1P   216     157     0.079   0.56              7.3          26               325         5       347
+max   12S2P   432      79     0.057   0.79             12.2         103               646        10       694

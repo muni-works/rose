@@ -18,7 +18,7 @@ V_ROBOT_FULL_CELL = 4.15          # [est] proposed "robot mode" charge ceiling f
 
 # ---- packs. overhead = BMS + holders/nickel + enclosure + connector + latch [est]
 PACKS = {
-    'mini': dict(s=2,  p=1, cell='P45B', overhead_kg=0.10, bms_cont=20,  bms_peak=40),
+    'mini': dict(s=2,  p=1, cell='P50B', overhead_kg=0.10, bms_cont=20,  bms_peak=40),
     'pro':  dict(s=12, p=1, cell='P50B', overhead_kg=0.40, bms_cont=60,  bms_peak=150),
     'max':  dict(s=12, p=2, cell='P50B', overhead_kg=0.55, bms_cont=100, bms_peak=250),
 }

@@ -1,11 +1,11 @@
 pack  cfg    cell      Wh    kg  Vnom  Vmax  Vcut  Icont   Ipk brake@full  to60  ground
-mini  2S1P   P45B      32  0.24   7.2   8.4   6.0     20    40        9.2  50.8  173.185(c) small, highway only (<=300 Wh) [verify]
+mini  2S1P   P50B      36  0.24   7.2   8.4   6.0     20    40        9.2  50.8  173.185(c) small, highway only (<=300 Wh) [verify]
       ! cutoff 6.0 V is under nerv 7 V floor: set cutoff >= 3.5 V/cell
 pro   12S1P  P50B     216  1.24  43.2  50.4  36.0     60   150       55.4   4.6  173.185(c) small, highway only (<=300 Wh) [verify]
 max   12S2P  P50B     432  2.23  43.2  50.4  36.0    100   250       55.4   4.6  Class 9 fully regulated
 
 robot          pack    Wh standW  walkW stand h walk h Iwalk   Ipk Ipk/pk    C nervlim
-kywy       1x  mini    32     12     30     2.3    0.9   4.2    38     38  8.4      45 
+kywy       1x  mini    36     12     30     2.5    1.0   4.2    38     38  7.6      45 
 frog mini  1x   pro   216     59    108     3.1    1.7   2.5    38     38  7.6      90 
 frog pro   1x   pro   216     59    120     3.1    1.5   2.8    51     51 10.1      90 
 frog max   1x   max   432     85    214     4.3    1.7   4.9    76     76  7.6      90 
