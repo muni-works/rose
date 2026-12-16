@@ -45,12 +45,18 @@ def motor(d, L, nose_d, nose_L, kg, back, out, front):
 RS04 = motor(0.120, 0.0522, 0.098, 0.0132, 1.420, back=(10, 0.106, 0.0045), out=(8, 0.036, 0.0055), front=(10, 0.106, 0.0045))
 RS02 = motor(0.0785, 0.0415, 0.065, 0.028, 0.380, back=(4, 0.052, 0.0045), out=(6, 0.024, 0.0045), front=(9, 0.073, 0.0034))
 RS00 = motor(0.057, 0.051, 0.035, 0.001, 0.310, back=(4, 0.038, 0.0034), out=(6, 0.027, 0.0034), front=(6, 0.050, 0.0034))
+# RobStride EduLite 05 (EL05), from the EL series sheet (2026-09-22) and the EL05 manual (260713) in robstride_assets:
+# Ø46 x 44, output stands 3 mm proud; back 4-M3 (8 deep) on Ø38.5, NOT evenly spaced (pairs at ±37°: drawn
+# evenly here, fix before cutting); output 6-M4 (3 deep) on Ø24 with a Ø17.7 spigot and 3 x Ø4 pins;
+# front ring 8-M3 (6 deep) on Ø41.5. nose_d 0.030 is read off the drawing, not dimensioned.
+EDU05 = motor(0.046, 0.044, 0.030, 0.003, 0.242, back=(4, 0.0385, 0.0034), out=(6, 0.024, 0.0045), front=(8, 0.0415, 0.0034))
 # v5: RS04 at base yaw, shoulder, elbow. v7: hybrid wrist RS02 / RS02 / RS00. Three motor models.
 J1M, J2M, J4M = RS04, RS04, RS04
 J5M, J6M, J7M = RS02, RS02, RS00
 # (peak, stall-continuous) N.m from the manuals; RS02 / RS00 stall scaled from rated by RS06's 8/11 - ESTIMATES
-RATING = {id(RS04): (120.0, 25.0), id(RS02): (17.0, 4.4), id(RS00): (14.0, 3.6)}
-NAME = {id(RS04): 'RS04', id(RS02): 'RS02', id(RS00): 'RS00'}
+RATING = {id(RS04): (120.0, 25.0), id(RS02): (17.0, 4.4), id(RS00): (14.0, 3.6),
+          id(EDU05): (6.0, 1.1)}   # EL05: 6 N.m peak; 1.1 N.m is the sheet's stall-rated load (150 x 150 Al plate)
+NAME = {id(RS04): 'RS04', id(RS02): 'RS02', id(RS00): 'RS00', id(EDU05): 'EL05'}
 
 # ROSE_ARM=mini: the K1-scale arm (2026-10-16). Same three motor models as the full arm, one joint
 # fewer: RS02 base yaw, RS04 shoulder (an RS02 can't hold the arm at any length - sweep in PR #6),
@@ -85,7 +91,7 @@ if SIZE == 'mini':
 # (J2 axis 126 mm off the J1 back face, the least that clears the RS04 lobe over the turret disc);
 # on the desk a fixed 68 mm pedestal under the foot puts J2 back at 200 mm over the table.
 V10 = SIZE == 'v10'
-J3M = RS02
+J3M = globals()[os.environ.get('ROSE_ARM_J3', 'RS02')]   # v10 upper-arm roll; lymb-mini: RS00
 X3_CP = 0.105          # upper arm end plate (J3's back face on its far side): clear of the turret's corners
 H_UP, TABS_UP = 0.034, (-0.018, 0.018)     # proximal upper-arm plates, half height
 H_UD, TABS_UD, H_UDCV = 0.040, (-0.020, 0.020), 0.030   # distal upper arm (elbow holder) + its covers
@@ -465,6 +471,8 @@ def build():
              + ([circle_outline(J1M['d'] / 2 + 0.008)],))
     # ---- turret: disc on the yaw output, two tower plates tabbed into it, straddling the upper arm
     rd = J1M['d'] / 2 + 0.010
+    # lymb-mini: a small yaw motor under a wide (twin) shoulder - the disc grows to carry the tower plates' tabs
+    rd = max(rd, math.hypot(SH_CA + T, TAB_L / 2 + 0.012) + 1.5 * T + 0.0005)
     ks = rd / 0.070                                 # turret features scale with the disc (1.0 on the full arm)
     tx_max = math.sqrt((rd - 1.5 * T - 0.0005) ** 2 - (SH_CA + T) ** 2) - TAB_L / 2 - 0.001   # slot corners keep a rim web
     tower_tabs_x = (-min(0.040 * ks, tx_max), min(0.040 * ks, tx_max))
