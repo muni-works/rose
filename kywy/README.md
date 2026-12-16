@@ -76,3 +76,15 @@ The whole body prints. The egg (184 × 136 × 148 mm) fits a 256 mm-class printe
 Not yet checked: wall thickness, print time, and whether the cap needs a removable panel for battery access.
 
 Renders: `renders/kywy-inside.png` (cap lifted, insides labelled) and `renders/kywy-blocks.png` (electronics diagram, not a render).
+
+## Brain: which Pi (from brain sim, 2026-12-16)
+
+Answer from the ipse "brain sim" session, from `ipse/docs/mind-budget.md`. M = measured, on one core of an arm64 Linux VM on Apple M-series. E = estimate. Nothing was run on a Pi.
+
+- **Organ CPU (M):** the minimal no-camera set (door, amygdala, vestibular, modulators, thalamus, workspace, cortex rules, drives, memory, body_card, endocrine) sums to about 1.5–2 % of one Apple core. The camera organs (occipital, stereo, tags and the rest) are the only heavy ones; kywy drops them.
+- **On an A53 (E):** about 6–12 % of a core for the organs. The policy forward pass adds 1–3 ms per step for an S0-sized net, which is 5–15 % of a core at 50 Hz. A smaller kywy policy scales down with MACs.
+- **RAM (E, never measured):** 50–120 MB as about 12 separate processes, or 20–40 MB as one "monolith" process.
+- **Verdict:** a **Pi 4 (≥ 2 GB)** is the smallest board brain sim trusts, and a **Pi 5** is the comfortable choice. A Zero 2 W could work only with the monolith build, no phyz forward model in insula, an int8 policy, and RSS measured first.
+- **Next:** run `mind_profile` and `ps -o rss` on the target Pi before locking the board.
+
+A Pi 4 or 5 is 85 × 56 mm, larger than the 65 × 30 mm envelope in `kywy-inside.png`. It needs repackaging (a vertical board behind the battery), or a Compute Module 4/5 on the carrier.
