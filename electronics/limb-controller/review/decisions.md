@@ -16,13 +16,12 @@ Power stuffing is a separate axis, set by the input voltage.
 
 | tier | hat | used by |
 |---|---|---|
-| nerv mini | none, commanded over USB | lymb arm ×1, frog ×1, rose limbs ×4 |
+| nerv base | none, commanded over USB | lymb arm ×1, frog ×1, rose limbs ×4 |
 | nerv pro | CM hat (2× 100-pin CM4/CM5) | kywy ×1, frog ×1 |
 | nerv max | NX hat (260-pin SO-DIMM: Orin Nano/NX, RK3588 SoMs) | rose ×1, replacing `electronics/brain` |
 
-**Naming clash, Cam's call:** nerv mini/pro/max (hat) and lymb mini/pro (arm size) now mean
-different things. A lymb pro arm runs on a nerv **mini**. Suggest the hat names nerv, nerv+cm and
-nerv+nx, or keep mini/pro/max and always write the product prefix.
+**Names (Cam, 2026-12-16):** nerv base (no hat) / nerv pro (CM hat) / nerv max (NX hat).
+"base" avoids the clash with lymb mini. A lymb pro arm runs on a nerv base.
 
 ### Power stuffing by input (7–58 V, 2S–12S)
 
