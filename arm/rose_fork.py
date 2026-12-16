@@ -703,7 +703,7 @@ def distal():
     # ---- tool: flange on the J7 output, the gripper motor across it, two tapered jaws
     P.append(disc('tool', 'sheet', xt, 'x', J7M['d'] / 2 + 0.002, T, pattern(0.0, 0.0, J7M['out'], 0.0)))
     if NUB:   # the arm ships with a nub (tool-changer face) on J7: an aluminium disc, NUB_L long; gryp is sold apart
-        P.append(Gm.cylinder('tool', 'nub', (xt + T, 0, z), (xt + T + NUB_L, 0, z), J7M['d'] / 2 + 0.002) + ([circle_outline(J7M['d'] / 2 + 0.002)],))
+        P.append(Gm.cylinder('tool', 'nub', (xt + T, 0, z), (xt + T + NUB_L, 0, z), J7M['d'] / 2 + 0.002))   # solid 6061 disc
         return P
     P.append(cyl('tool', 'actuator', (xt + T + EDU['d'] / 2, -EDU['L'] / 2, z), (xt + T + EDU['d'] / 2, EDU['L'] / 2, z), EDU['d'] / 2))
     for dy in (-0.010, 0.010):
