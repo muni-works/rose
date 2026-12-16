@@ -121,7 +121,7 @@ Don't plan any shipping unit on the devkit.
 | part | qty 1 | qty 100 | basis |
 |---|---:|---:|---|
 | Jetson Orin Nano 8 GB module | 449 | 399 | 1KU $399 page (CNX); q1 +$50 est (no US q1 price found) |
-| NX hat / head carrier PCBA (socket, NVMe, PD, charger, audio, I/O) | 180 | 55 | est; unbuilt, unquoted. nerv q10 $45–70 (repo) as a scale reference |
+| NX hat / head carrier PCBA (socket, NVMe, PD, charger, audio, I/O) | 150 | 46 | repo: `electronics/limb-controller/review/nx-hat.md` @ 824e435 (TI parts TI.com 2026-12-16, rest est) |
 | NVMe 256 GB | 40 | 30 | est (only 1 TB prices found, ~$190–212, snippet) |
 | Waveshare 4" HDMI LCD (C) 720×720 | 66.99 | 65.63 | page (q50–99 break) |
 | Waveshare IMX219-83 stereo | 52.99 | 51.29 | page (q4+ break, garbled) |
@@ -135,11 +135,11 @@ Don't plan any shipping unit on the devkit.
 | shutter, mute switch, fasteners, harness | 15 | 8 | est |
 | 65 W USB-C PD charger | 25 | 15 | est |
 | packaging | 10 | 6 | est |
-| **materials** | **1,028** | **774** | |
+| **materials** | **998** | **765** | |
 | assembly + test | 240 (4 h × $60) | 60 (1 h) | est |
-| **total** | **≈ $1,270** | **≈ $835** | |
+| **total** | **≈ $1,240** | **≈ $825** | |
 
-- **NX 16 GB max:** module 1KU $999 (page, CNX): **≈ $1,870 at q1, ≈ $1,435 at q100**.
+- **NX 16 GB max:** module 1KU $999 (page, CNX): **≈ $1,840 at q1, ≈ $1,425 at q100**.
 - **Prototype (devkit):** devkit $399 (page, SparkFun) replaces the module, the hat and the
   NVMe-less carrier, so **≈ $1,000 at q1** with labour. This is for our own build, not for sale.
 - Not in these figures: tariffs (SparkFun warns of them), certification (FCC Part 15 for the
@@ -225,3 +225,6 @@ face's rounded corner (the flat face is only about ±50 wide), so the track need
 5. Mics: **XVF3800 in the crown.**
 6. Price shown: **$1,499 (Nano) / $2,499 (NX max)**.
 7. Software named: **frog, plus ipse** (name stays ipse; mynd rename parked). ipse appears on the listing as the research mind Rose is being built for, never as a feature the desk head ships with.
+
+## NX hat result (nerv session, 2026-12-16)
+One PCB, two stuffings (`claude/nerv-review` @ 824e435, `nx-hat.md`): 100 × 79 on the devkit holes, M.2 2230/2242, a 9–58 V wide buck in both roles, head stuffing = PD + 3S charger + hardware mute (DPDT: TPS22918 EN + status GPIO) + amps. Open for Cam: 3S (SPEC) vs 4S + boost (USB-HEAD); dock pad contents (hat picked USB-HEAD's); the Orin SO-DIMM probably has no DSI, so the panel needs HDMI or a bridge; NX max on 65 W PD can't run and charge at once; nerv v0.3 should reserve the hat footprint.
