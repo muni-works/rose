@@ -343,3 +343,22 @@ The last two share the main input.
   the HV pack connector.
 - **Still open:** the 7 V floor needs a front end below the LM5069's 9 V minimum (see
   "v0.3 datasheet checks").
+
+## Size target from kywy (rose `claude/kywy`, kywy/packing.py)
+
+- **≤ 110 × 46 mm** with a CM5 stacked on top. Otherwise kywy's egg grows ~10% around the hart
+  mini pack (72×78×29).
+- The mini pack connects by XT30 plus JST-GH I2C to a BQ34Z100 gauge, on nerv's existing I2C bus
+  beside the INA228.
+- **Tension with "one board, one SKU":** v0.2 is 150 × 46 on 6 layers, and v0.3 must fit on 4
+  layers with 2 oz 48 V copper, the brake FET, the PD block, isolated USB and the hat header.
+  Where to find ~40 mm:
+  - **Drop the on-board RJ45 + LAN8742A** (~20 × 16 mm plus magnetics). Ethernet comes from the
+    hat or a GH-to-RJ45 pigtail, and the PHY stays on board feeding a 4-pin header.
+  - **One bus-A XT30** instead of three. The split is already in the harness.
+  - **Move the brake FET and resistor connector off the long edge.** Stack the TOLL FETs with
+    bottom-side thermal pads to the mount.
+  - **Put the PD block on the bottom side** (DNP when unused).
+- If 110 × 46 still won't close with HV parts fitted, this is **Cam's call**: one 110 mm board at
+  a higher layer count or tighter copper, or keep one schematic with two outlines (nerv 110 for
+  LV/kywy, 150 for HV limbs). The second breaks "one SKU".
