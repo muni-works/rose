@@ -127,3 +127,10 @@ What each robot becomes:
 - **rose:** 5 nervs, one with an NX hat
 
 This replaces the "kywy carrier" and brain mini/pro/max above. Diagram: `renders/brain-family.png`. Sources, hat interface and tradeoffs: shared notes `brain-family.md` v3.
+
+**Tiers (Cam, 2026-12-16):** the hat is optional.
+- **nerv mini:** no hat, commanded over USB from a computer.
+- **nerv pro:** with a CM hat.
+- **nerv max:** with an NX hat.
+
+**kywy = 1 nerv pro.** ipse keeps the walking policy on-board, so kywy can't be a tethered mini.
