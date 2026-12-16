@@ -1,0 +1,65 @@
+nub arm half (stays on the arm; counted in arm mass)
+  adapter Ø52x6 6061 (pockets)                                   22 g
+  bayonet ring 6061                                              14 g
+  wave spring                                                     2 g
+  pogo block 7-pos + 2 datum pins                                 5 g
+  load-switch PCB + harness clamp                                 6 g
+  TOTAL                                                          49 g
+nub tool half (on every tool; counts against payload)
+  tool plate Ø43x5 6061 + lugs                                   14 g
+  pad PCB + bushings                                              4 g
+  TOTAL                                                          18 g
+  bare v10 tool-flange disc it replaces: Ø61 x 3.175 5052 ~ 24 g (repo) -> arm grows ~25 g
+
+gryp (v2 made buildable), without the nub tool half
+  v2 side/top/palm plates, windows (repo)                       141 g
+  fingers (repo)                                                 27 g
+  flat alu tips (repo)                                           17 g
+  EduLite 05 (sheet)                                            242 g
+  cam + magnets + dowels + fasteners (repo)                      29 g
+  POM m1 racks 10x10x68 x2 (was alu 10 g)                        19 g
+  steel m1 20T pinion, hub, Ø8 shaft (was 15 g)                  20 g
+  pinion hub disc Ø32x6 6061 on EL05 output (new)                13 g
+  688ZZ outboard bearing (new)                                    3 g
+  MGN7 rail 110 + 2x MGN7H carriages (new; fingers had no guide)     44 g
+  top plate -> nub tool plate (drop Ø61 lobe + 6x M3)           -14 g
+  TOTAL                                                         541 g
+gryp mini (first sizing), without the nub tool half
+  EduLite 05 (sheet)                                            242 g
+  side plates 2x 50x60x2 + palm                                  42 g
+  fingers 2x 14x55x2 + tips                                      16 g
+  POM m1 racks 8x8x48 x2                                          9 g
+  steel m1 16T pinion + hub + shaft                              14 g
+  688ZZ bearing                                                   3 g
+  MGN7 rail 80 + 2x MGN7H                                        38 g
+  fasteners                                                       8 g
+  TOTAL                                                         372 g
+
+gryp: pinion pitch r 10 mm, EduLite 05 (sheet)
+  hold, continuous (stall 1.1)   squeeze/finger    44 N  -> holds  2.2 kg (mu 0.5, SF 2)
+  hold, 175 s (stall 1.8)        squeeze/finger    72 N  -> holds  3.7 kg (mu 0.5, SF 2)
+  peak 6 N.m, ~1 s               squeeze/finger   240 N  -> holds 12.2 kg (mu 0.5, SF 2)
+  jaw speed at no-load: 450 mm/s per side (cap in firmware to ~100)
+  stroke 50 mm/side, 0-100 mm opening (repo v2 geometry kept)
+gryp mini: pinion pitch r 8 mm, EduLite 05 (sheet)
+  hold, continuous (stall 1.1)   squeeze/finger    55 N  -> holds  2.8 kg (mu 0.5, SF 2)
+  hold, 175 s (stall 1.8)        squeeze/finger    90 N  -> holds  4.6 kg (mu 0.5, SF 2)
+  peak 6 N.m, ~1 s               squeeze/finger   300 N  -> holds 15.3 kg (mu 0.5, SF 2)
+  jaw speed at no-load: 360 mm/s per side (cap in firmware to ~100)
+  stroke 30 mm/side, 0-60 mm opening
+
+payload left at the flange (published, continuous, straight out) after gripper + nub tool half:
+  arm        publ kg     gryp 559 g gryp mini 390 g
+  mini          0.60           0.04           0.21
+  lymb          1.00           0.44           0.61
+  pro           3.00           2.44           2.61
+  (the nub arm half adds ~25 g past the bare disc: re-run each arm's payload model with it; not done here)
+
+cost per unit, USD (q1 / q10); every line is est unless labelled:
+  nub arm half                    84 /   33
+  nub tool half                   28 /   10
+  gryp mechanics+motor           184 /  137
+  gryp mini mechanics+motor      146 /  113
+  gryp incl. tool half           212 /  147   (price ~$399 est)
+  gryp mini incl. tool half      174 /  123   (price ~$249 est)
+  nub per arm (arm half)          84 /   33   vs spec's nub $15-25: +$8-18 per arm at q10
