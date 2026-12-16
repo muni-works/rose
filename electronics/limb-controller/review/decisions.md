@@ -9,7 +9,81 @@
 | pro bus A | **CAN-FD data rate** for 4× RS04 at 1 kHz. Open: RobStride firmware must actually run FD on RS04. DESIGN.md says "most RS models list CAN-FD", and the motors default to CAN 2.0 at 1 Mbit/s. Verify on the bench before relying on it, and keep the bus X (MCP251863) fallback routed |
 | S5 e-stop | not answered. Default: **two-channel in hardware** (ESTOP2 into the cut path) when a button is fitted. The shorting-plug software mode stays as locked |
 
-## mini / pro / max: one PCB, three populations
+## Scope change (Cam, relayed by kywy 2026-12-16): nerv is the one board, hats are optional
+
+**This supersedes the power-population tiers in 3323258.** The tier names now mean the compute hat.
+Power stuffing is a separate axis, set by the input voltage.
+
+| tier | hat | used by |
+|---|---|---|
+| nerv mini | none, commanded over USB | lymb arm ×1, frog ×1, rose limbs ×4 |
+| nerv pro | CM hat (2× 100-pin CM4/CM5) | kywy ×1, frog ×1 |
+| nerv max | NX hat (260-pin SO-DIMM: Orin Nano/NX, RK3588 SoMs) | rose ×1, replacing `electronics/brain` |
+
+**Naming clash, Cam's call:** nerv mini/pro/max (hat) and lymb mini/pro (arm size) now mean
+different things. A lymb pro arm runs on a nerv **mini**. Suggest the hat names nerv, nerv+cm and
+nerv+nx, or keep mini/pro/max and always write the product prefix.
+
+### Power stuffing by input (7–58 V, 2S–12S)
+
+| stuffing | input | front end | brake | 12 V rail |
+|---|---|---|---|---|
+| LV | 2S–6S (7–25 V) | low-V eFuse/hot-swap footprint | DNP (Cam: off below 24 V) | none |
+| HV | 7S–12S (24–58 V) | LM5069-class footprint, 2 oz pours | 2.2 Ω, fitted | local, for the brake driver only |
+
+- **LM5060 range, checked:** 5.5–65 V recommended, 75 V abs max (SNVS628H p.4 §6.3/§6.1). That
+  covers 7–58 V, but S4 already rejects the LM5060 because it has no current limit.
+- **The LM5069-class pick does not reach 2S.** From memory the LM5069 starts at about 9 V
+  (unverified). Hence two front-end footprints (LV/HV), or one wide-range limiter. To close: find
+  one part with a real limit across 6–60 V, or accept two footprints.
+- **Logic rail changes.** The LM5164 is rated VIN 6–100 V (SNVSAU4D p.4), but it cannot make 12 V
+  from 7 V. v0.3 should run the LM5164 straight to 5 V (VOUT is set by FB; 1.2 V reference) and
+  drop the board-wide 12 V rail.
+  - The brake gate driver then needs its own 12 V only in the HV stuffing.
+  - The DRV8871 runs from VBAT (6.5–45 V, SLVSCY9B p.4), so above 10S it must be DNP or fed from
+    a regulated rail.
+- **Shunt:** 0.5 mΩ suits 45 A. For LV, stuff about 2 mΩ so INA228 resolution holds; its
+  ±40.96 mV range gives 20 A full scale at 2 mΩ (SLYS021A p.5).
+- **FETs:** the same TOLL footprint in both. A cheaper 40–60 V part is possible in LV, but keep one
+  MPN until the cost matters.
+- **TVS:** stuff it by input class. A single part cannot clamp both 8.4 V and 58 V systems.
+
+### TTL servo-bus port (new)
+
+- **Circuit:** one-wire half-duplex on an H723 USART in single-wire mode, through a direction
+  buffer with a selectable VIO (3.3 V or 5 V). VBAT goes to the servos through a PTC/eFuse.
+- **Interlock, a new Stop gate (S12):** VBAT pass-through on a 12S board puts 50 V into 7.4 V
+  servos. The servo supply must be a stuffing option that only exists in LV, or have its own
+  buck, and the keyed connector must not mate with HV.
+- **Voltage per family. All from memory, every value unverified; check each datasheet before layout:**
+
+| family | supply | signal |
+|---|---|---|
+| Hiwonder LX-225 (kywy) | ~6–8.4 V (kywy runs 7.4 V) | half-duplex TTL, level and baud unconfirmed (brain-family.md flags the baud) |
+| Feetech STS3215 (SO-101, Open Duck) | 7.4 V and 12 V variants exist | half-duplex TTL, 1 Mbit/s default |
+| Dynamixel X TTL (XL430 etc.) | ~6.5–12 V | 3-pin TTL, 5 V logic per ROBOTIS, up to 4.5 Mbit/s |
+
+### Hat header (proposed, matches the brain S0/S1 contract)
+
+- Up to the hat: 5 V at ≥5 A for a CM5 (to verify; an Orin NX needs more), plus VBAT for the
+  NX-hat's own regulator.
+- Signals: USB 2 HS (the H723 OTG_HS needs an external ULPI PHY for HS; the embedded PHY is FS
+  only, to verify against RM0468), or 100M Ethernet from the H723 MAC through a PHY-less RMII link
+  or a switch.
+  - Simplest: let the hat own its Ethernet and use USB FS plus a 1 kHz UART or SPI for S0 ↔ S1.
+- Also: UART, SPI, sync/PPS, e-stop state (read-only to the hat: the hat must not be able to hold
+  power on), and an I2C ID EEPROM.
+
+### Size for kywy
+
+- v0.2 is 150 × 46 mm. kywy's egg is about 184 × 136 × 148 mm outside, so the footprint fits
+  flat.
+- A CM5 (55 × 40 mm) stacks inside that footprint. Stack height is about connector + module,
+  roughly 10–15 mm (unverified).
+- The LV stuffing could shrink to about 90 × 60 mm under the CM5, but only after the v0.3 route.
+  Open until then.
+
+## (superseded) power-population tiers from 3323258
 
 This follows the line pattern and the locked rule "one nerv for every arm size". Size the copper,
 the hot-swap and the brake footprint for **max**. Lower tiers are DNP and value options on the same
