@@ -1,8 +1,8 @@
-# nub (tool changer) + gryp + gryp mini: design for review
+# knob (tool changer) + gryp + gryp mini: design for review
 
-Status: design only. Nothing built, bought, quoted or cut. "nub" is the working name.
+Status: design only. Nothing built, bought, quoted or cut. Name locked by Cam: **knob** (working name was "nub", as in the line brief).
 
-- `gen_nub.py` and `gen_gryp.py` emit loon. Both evaluate with `loon2vcad` and render with `vcad-render`
+- `gen_knob.py` and `gen_gryp.py` emit loon. Both evaluate with `loon2vcad` and render with `vcad-render`
   (vcad-app @ 1ef2545, built locally).
 - `numbers.py` gives mass, force, payload and cost. Masses marked "geometry" are hand-computed from the drawn parts.
   Every cost is an estimate unless labelled.
@@ -11,22 +11,22 @@ Status: design only. Nothing built, bought, quoted or cut. "nub" is the working 
 
 | render | what |
 |---|---|
-| `nub_rs00_locked_iso.png`, `nub_rs00_open_iso.png` | RS00 arm half + tool plate, from below, locked / open |
-| `nub_arm_rs00_face.png`, `nub_arm_el05_face.png` | arm half tool face: bolts, datum pins, 9-pos contact strip at 180° |
+| `knob_rs00_locked_iso.png`, `knob_rs00_open_iso.png` | RS00 arm half + tool plate, from below, locked / open |
+| `knob_arm_rs00_face.png`, `knob_arm_el05_face.png` | arm half tool face: bolts, datum pins, 9-pos contact strip at 180° |
 | `gryp_iso_open.png`, `gryp_section.png` (y=0), `gryp_drive_section.png` (x=0) | gryp at 100 mm open: racks, 20T pinion, hub, spacer, 688ZZ, guide bars |
 
 **D27 source:** no D27 decision doc was found in `muni-master-plan` or `rose`.
 The only source is one line in the side-session notes (`nerv-ecosystem.md`): "two datum pins,
 quarter-turn ring, 48 V + CAN-FD contacts, mate-last enable". The rest is my design.
 
-## 1. nub
+## 1. knob
 
 **One tool-side interface for the whole line, two arm-side adapters.**
 - The tool side (Ø52) is the same on mini, lymb and pro: any tool fits any arm.
 - The arm side has two bolt patterns:
   - lymb and pro: J7 = RS00, 6× M3 on Ø27.
   - mini: J7 = EduLite 05, 6× M4 ▼3 on Ø24, Ø17.7 pilot, 3× Ø4 pins.
-  - Same part outline either way: `gen_nub.py --arm rs00|el05`.
+  - Same part outline either way: `gen_knob.py --arm rs00|el05`.
 
 The radial layout gives every feature its own ring, so nothing shares space with the motor's pilot, pins or bolts:
 
@@ -46,7 +46,7 @@ The radial layout gives every feature its own ring, so nothing shares space with
 | contacts | 9 pogo pins at 2.54 in the arm half, gold pads in the tool plate: 48 V ×2, GND ×2, CANH, CANL, MOT_A, MOT_B, EN |
 | mate-last | EN stands 0.5 mm proud vs 1.0 mm for the rest: it closes only when seated and breaks first |
 | switching | tool 48 V stays dead until EN closes. A 60 V eFuse (TPS2660 class) sits on the contact strip's PCB. The tool straps EN to GND. Inrush is limited on the arm side, so the pins never make or break live current |
-| CAN | the nub sits on nerv's **bus B**, which nerv's DESIGN.md already lists as "J5, J6 (RS02), J7 (RS00), gripper" (XT30 2+2). CAN 2.0 at 1 Mbit today (EL05 manual); the contacts are fine for CAN-FD. nerv's J15 (4th CAN-FD, "second limb or tool bus") is the upgrade path for a CAN-FD tool, at the cost of 2 more harness conductors |
+| CAN | the knob sits on nerv's **bus B**, which nerv's DESIGN.md already lists as "J5, J6 (RS02), J7 (RS00), gripper" (XT30 2+2). CAN 2.0 at 1 Mbit today (EL05 manual); the contacts are fine for CAN-FD. nerv's J15 (4th CAN-FD, "second limb or tool bus") is the upgrade path for a CAN-FD tool, at the cost of 2 more harness conductors |
 | MOT_A/B | optional pass-through for nerv's J16 (DRV8871 brushed, 12 V, ILIM 0.78 A, "gripper or tool without a RobStride"). Needs 2 more conductors in the J7 coil. It's what makes a light gryp mini possible (§3) |
 | harness | RS00 and EduLite are not hollow. The J7 harness keeps rose_fork's 3/4-turn coil round the J7 cartridge, then enters the adapter at 180° through a notch in the wall and shoulder. The ring has a 70° window, so the cable clears it open and locked. Roll stays ±180° |
 | tool ID | by CAN ID (gryp = a fixed motor ID), no ID pin |
@@ -70,7 +70,7 @@ output is a flange, not a shaft, so the pinion needs a hub. And v2's racks were 
 - **Guide:** each rack is captured between the pinion and a routed guide bar (70×50 framed, 3.175) with a POM rub strip.
   Upgrade path if that's sloppy: MGN7 rail. Two carriages need ≥ 2×carriage + 2×stroke ≈ 145 mm of rail
   (MGN7C), longer than the 70 mm body.
-- **Mount:** plate_top loses the Ø61 lobe and its 6× M3, and carries the nub tool plate (4× M3).
+- **Mount:** plate_top loses the Ø61 lobe and its 6× M3, and carries the knob tool plate (4× M3).
 - **Mass: 542 g + 34 g tool half = 576 g.** v2's 485 g had no guide, hub, spacer or bearing.
 - **Grip:** from the sheet's stall table (a gripper holds at stall), with η 0.8:
 
@@ -93,7 +93,7 @@ output is a flange, not a shaft, so the pinion needs a hub. And v2's racks were 
   - Mass: 368 g + 34 g = **402 g**.
   - Grip: 55 N per finger continuous, 300 N peak. Stroke 30 mm per side.
   - Cost: $166 / $116.
-- **Light version:** drive it from nerv's J16 brushed channel through the nub's MOT_A/B pins.
+- **Light version:** drive it from nerv's J16 brushed channel through the knob's MOT_A/B pins.
   - An N20-class gearmotor + leadscrew (self-locking, so no holding current) puts ~150 g in reach.
   - No electronics in the tool, but no encoder: it's position-blind unless you add a sensor.
   - It's not RobStride and not CAN. Cam's call.
@@ -120,15 +120,15 @@ That's a 30-second look.
 
 - The brief's "mini ~0.45 / lymb ~0.5 / pro ~2.5" assumed 150 g and 485 g grippers: correct the brief.
 - These are flange-equivalent numbers. The CoM offset (§2) costs a few more percent.
-- The nub arm half adds ~42 g to every arm beyond the bare disc. Re-run each arm's payload model with it
+- The knob arm half adds ~42 g to every arm beyond the bare disc. Re-run each arm's payload model with it
   (not done here). The mini's wrist is EduLites, so its model is the most sensitive.
 
 ## 6. Cost and what blocks a first build
 
 | | q1 | q10 |
 |---|---:|---:|
-| nub arm half (per arm) | $86 | $34 |
-| nub tool half (per tool) | $28 | $10 |
+| knob arm half (per arm) | $86 | $34 |
+| knob tool half (per tool) | $28 | $10 |
 | gryp incl. tool half | $203 | $138 |
 | gryp mini (EduLite) incl. tool half | $166 | $116 |
 
@@ -145,10 +145,9 @@ Blockers:
 
 ## Decisions that are Cam's
 - One tool interface across the line (recommended) or a sized pair.
-- Nub at ~$34 per arm at q10 vs the spec's $15–25, or v0 arms with a plain cap and the nub later.
+- Knob at ~$34 per arm at q10 vs the spec's $15–25, or v0 arms with a plain cap and the knob later.
 - gryp mini: EduLite at ~402 g (0.20 kg left on the mini), or a J16 brushed drive to chase 150 g.
 - Accept gryp at 576 g and correct the brief's payload-left numbers.
 - EN on a pogo pin with a local eFuse (recommended), or no switching.
 - Run MOT_A/B (J16) and/or J15 CAN-FD through the J7 harness, or bus B only.
 - Guide bars (recommended for v0) or an MGN7 rail.
-- The real name for "nub".

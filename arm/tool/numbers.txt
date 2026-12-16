@@ -1,17 +1,17 @@
-nub arm half (stays on the arm; counted in arm mass)
+knob arm half (stays on the arm; counted in arm mass)
   adapter Ø52x6 + Ø62x1.5 shoulder, 6061 (geometry)              35 g
   bayonet ring Ø64, 6061 (geometry)                              19 g
   wave spring (est)                                               2 g
   2x Ø4 datum pins (geometry)                                     2 g
   9-pos pogo block + eFuse strip PCB (est)                        8 g
   TOTAL                                                          66 g
-nub tool half (on every tool; counts against payload)
+knob tool half (on every tool; counts against payload)
   tool plate Ø52x5 + 3 lugs, 6061 (geometry)                     30 g
   pad strip PCB + 4x M3 (est)                                     4 g
   TOTAL                                                          34 g
   bare v10 tool-flange disc it replaces: Ø61 x 3.175 5052 ~ 24 g (geometry) -> arm grows ~42 g
 
-gryp (v2 made buildable), without the nub tool half
+gryp (v2 made buildable), without the knob tool half
   v2 side/top/palm plates, plate_l window split (repo + geometry)    145 g
   fingers (repo)                                                 27 g
   flat alu tips (repo)                                           17 g
@@ -25,7 +25,7 @@ gryp (v2 made buildable), without the nub tool half
   2x guide bar 70x50 framed + POM rub strips (geometry)          25 g
   plate_top Ø61 lobe + 6x M3 removed (geometry)                 -14 g
   TOTAL                                                         542 g
-gryp mini (first sizing), without the nub tool half
+gryp mini (first sizing), without the knob tool half
   EduLite 05 (sheet)                                            242 g
   side/top/palm plates 2 mm (est)                                42 g
   fingers + tips (est)                                           16 g
@@ -50,18 +50,18 @@ gryp mini: pinion pitch r 8 mm, EduLite 05 (sheet)
   jaw speed at no-load: 360 mm/s per side (cap in firmware to ~100)
   stroke 30 mm/side, 0-60 mm opening
 
-payload left at the flange (published, continuous, straight out) after gripper + nub tool half:
+payload left at the flange (published, continuous, straight out) after gripper + knob tool half:
   arm        publ kg     gryp 576 g gryp mini 402 g
   mini          0.60           0.02           0.20
   lymb          1.00           0.42           0.60
   pro           3.00           2.42           2.60
-  (the nub arm half adds ~42 g past the bare disc: re-run each arm's payload model with it; not done here)
+  (the knob arm half adds ~42 g past the bare disc: re-run each arm's payload model with it; not done here)
 
 cost per unit, USD (q1 / q10); every line is est unless labelled:
-  nub arm half                    86 /   34
-  nub tool half                   28 /   10
+  knob arm half                   86 /   34
+  knob tool half                  28 /   10
   gryp mechanics+motor           175 /  128
   gryp mini mechanics+motor      138 /  106
   gryp incl. tool half           203 /  138   (price ~$399 est)
   gryp mini incl. tool half      166 /  116   (price ~$249 est)
-  nub per arm (arm half)          86 /   34   vs spec's nub $15-25: +$9-19 per arm at q10
+  knob per arm (arm half)         86 /   34   vs spec's knob $15-25: +$9-19 per arm at q10
