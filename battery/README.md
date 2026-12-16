@@ -1,7 +1,7 @@
 # hart — the muni battery line: hart mini / hart pro / hart max
 
 > **rev B (2026-12-16):** detailed design in `DESIGN.md` (picks taken, one cell SKU = P50B, Daly CAN BMS,
-> Cleveland build), Cleveland line in `BUILD.md`, `BOM.csv`, CAD `cad/gen.py`, renders `renders/render-*-{closed,inside}.png`.
+> Cleveland build), Cleveland line in `BUILD.md`, `BOM.csv`, CAD `cad/gen.py`, renders `renders/render-*-{closed,open}.png`.
 > Where DESIGN.md differs from this file (cell, costs, mini 36 Wh, brick sizes), DESIGN.md wins.
 
 Design and investigation only. Nothing ordered, quoted, built or tested. No pack exists.
