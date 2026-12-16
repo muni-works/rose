@@ -1,0 +1,30 @@
+# DRAFT product record for shop.muni.works, in the shape shop-architecture.md describes (data/products/<sku>.yaml).
+# Every spec is kind: derived (a model output), never measured: frog is unbuilt and every image is a render.
+# Not validated against the shop's schema (it doesn't exist yet). Nothing here is live.
+sku: frog
+name: frog
+summary: A 12-DoF research quadruped built from rose's parts. In design; reservation only.
+status: waitlist
+price: 7999            # recommendation; Cam's decision (frog/FROG.md section 5)
+currency: USD
+deposit_pct: null      # Cam's decision
+lead_time_weeks: null  # do not publish until a build exists
+ships_to: [US]
+images:
+  - {path: frog/renders/frog-34.png, caption: "frog, 3/4 (render)"}
+  - {path: frog/renders/frog-side.png, caption: "frog, side (render)"}
+  - {path: frog/renders/frog-front.png, caption: "frog, front (render)"}
+  - {path: frog/renders/frog-back-34.png, caption: "frog, rear 3/4 (render)"}
+specs:
+  height_mm: {value: 571, kind: derived, source: frog/out/geometry.json, conditions: "standing, to top of the cortex head; modelled"}
+  back_height_mm: {value: 362, kind: derived, source: frog/out/geometry.json, conditions: "standing; modelled"}
+  length_mm: {value: 527, kind: derived, source: frog/out/geometry.json, conditions: modelled}
+  width_mm: {value: 339, kind: derived, source: frog/out/geometry.json, conditions: modelled}
+  mass_kg: {value: 13.8, kind: derived, source: frog/sizing.py, conditions: "with battery and head; plates from CAD, head/battery/harness estimated"}
+  dof: {value: 12, kind: derived, source: frog/FROG.md, conditions: "3 per leg"}
+  payload_kg: {value: 2, kind: derived, source: frog/sizing.py, conditions: "on the back, walking gait; modelled; no continuous trot payload"}
+  battery_wh: {value: 216, kind: derived, source: frog/FROG.md, conditions: "12S1P 21700, 44.4 V nominal"}
+  runtime_h: {value: "about 1 walking, about 2.5 standing", kind: derived, source: frog/sizing.py, conditions: "estimate"}
+  actuators: {value: "RobStride RS06 x8, RS02 x4", kind: derived, source: frog/FROG.md}
+  compute: {value: "cortex head: Jetson Orin NX 16 GB", kind: derived, source: head/SPEC.md}
+  top_speed_m_s: null  # not modelled: do not publish
