@@ -30,19 +30,18 @@ What made microduck work is that people run their own policies on it. kywy gets 
 What that takes, read against `~/Developer/ipse` (README, `docs/split.md`, `docs/architecture.md`):
 
 - **A Linux aarch64 SBC, not an MCU.** ipse is a Rust std runtime (`ipse_pons::step` organs). The split contract puts safety, the e-stop path and the locomotion policy on-board. Candidates are the RK3566 class (what microduck uses) or a Pi Zero 2 W. Whether ipse's organ set fits in 512 MB is unmeasured. This is the first electronics decision.
-- **`KywyBody`, the real body:** the LX bus driver (half-duplex UART at 115200: position, temperature and voltage readback). It implements ipse's one body interface, the same way `K1Body` does for the K1.
+- **`KywyBody`, the real body:** the LX bus driver (half-duplex TTL UART with position, temperature and voltage readback; baud and packet format are from memory, not yet confirmed against Hiwonder's docs). It implements ipse's one body interface, the same way `K1Body` does for the K1.
 - **`SimKywyBody`:** kywy in phyz, with the body authored in vcad. `model.py` is the parametric source; a loon export is still to be done.
 - **The policy walker:** trained in phyz, delivered as a policy card. ipse's skill-card and `dojo verify` workflow is how a user's own policy gets checked and loaded. That's the custom-policy story, with sim and runtime matching.
 - **The bill light** is an organ output, like `say` or `thermal`.
 
-**Not checked:** whether phyz and the policy trainer handle a 13-DoF servo biped with position-only servos and no torque control. The LX-225 reports load, but it can't be torque-commanded. Microduck and Open Duck show RL walking works on servos of this class, but they trained in MuJoCo, not phyz.
+**Not checked:** whether phyz and the policy trainer handle a 13-DoF servo biped with position-only servos and no torque control. The LX-225 is position-commanded; whether it reports load is unconfirmed. Microduck and Open Duck show RL walking works on servos of this class, but they trained in MuJoCo, not phyz.
 
 ## Still open
 
 - **SBC choice and RAM:** whether ipse fits.
 - **The kywy body in phyz** (vcad loon export) and a first sim stand.
 - **Light pipe:** material and the LED path through the head-yaw joint.
-
 - **Sizing:** torque against the LX-225. Its specs are still from resellers only.
 - **Probe reach:** in the probe pose the bill tip doesn't reach desk height yet. It needs more neck range or a lower head.
 - **BOM and price:** not done yet. Pollen's microduck sells for $399.
