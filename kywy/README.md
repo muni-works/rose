@@ -162,3 +162,8 @@ It replaces the 2× 18650 envelope.
 - **With nerv v0.2's 150 × 46 mm, the egg has to grow about 10 %** (about 202 × 150 × 163 mm).
 
 So the nerv LV stuffing needs a ≤ 110 mm length target, which has been sent to the nerv review.
+
+**nerv's answer on 110 mm:** the target is recorded (`claude/nerv-review` decisions.md). It needs: no on-board RJ45, one bus-A XT30 instead of three, the brake FET moved, and the PD block on the bottom side. It's known after the v0.3 placement. If it doesn't close with the HV parts fitted, Cam chooses among:
+- **(a)** one 110 mm board
+- **(b)** two outlines (110 / 150), which breaks one SKU
+- **(c)** keep 150 mm and grow kywy's egg about 10 %
