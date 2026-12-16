@@ -1,15 +1,41 @@
-item,qty,unit q1 USD,unit q10 USD,ext q1,ext q10,source,note
-RobStride RS06 (hip pitch + knee),8,235,235,1880,1880,[est] landed; list $210 [kp] rs06.yaml,lymb method: landed retail at q1 and q10; RS06 landed not in lymb notes
-RobStride RS02 (ab/ad),4,190,190,760,760,[lymb] landed; list $145 [kp] rs02.yaml,
-"5052 3.2 mm plates: thighs, shins, yokes (bent), walls, decks, neck",1,450,270,450,270,[est] scaled from lymb plates 300/180 [lymb] by plate mass 3.4 kg vs arm,needs a SendCutSend quote
-printed skins (PETG 0.74 kg) + TPU paws,1,90,60,90,60,[est],frog.py volumes
-"fasteners, clevis pins, sleeves, washers, Loctite",1,80,55,80,55,[est] from lymb 70/45 [lymb],
-nerv limb controller (one per leg pair),2,180,110,360,220,[est] prototype PCBA; retail target $249 (nerv-ecosystem.md),unquoted
-"battery 12S1P Molicel P50B 216 Wh, BQ76952 BMS, case, dock",1,240,190,240,190,[est] rose body pack halved (body/fab/BOM.csv: NOT PRICED there),
-charger 50.4 V 3 A,1,60,45,60,45,[est],
-"cortex head (Orin NX 16 GB, A603, face, cameras, audio, own 50 Wh pack, shell)",1,1150,1000,1150,1000,[est] body/fab/BOM.csv cortex rows are NOT PRICED,biggest unknown after motors
-IMU (BMI088 class) in the body,1,25,20,25,20,[est],
-e-stop button + ELRS wireless e-stop (rx + handheld),1,105,85,105,85,[est] lymb e-stop 60/35 [lymb] + ELRS,
-"harness: XT60/XT30, CAN, 14-18 AWG high-flex",1,90,60,90,60,[est] from lymb 85/60 [lymb],
-packaging / crate,1,60,40,60,40,[est] from lymb 40/30 [lymb],
-labour at $50/h,20 h / 10 h,,,1000.0,500.0,[est],
+variant,item,qty,unit q1 USD,unit q10 USD,ext q1,ext q10,source
+mini,RobStride RS02,12,190,190,2280,2280,[lymb]/[est] landed; list $145 [kp]
+mini,"5052 plates (thighs, shins, yokes, walls, decks, neck)",1,411,247,411,247,[est] scaled by structure mass 3.8 kg; needs a SendCutSend quote
+mini,"printed skin, leg covers, caps (PETG) + TPU paws",1,90,60,90,60,[est]
+mini,"fasteners, clevis pins, rod ends, bearings",1,85,60,85,60,[est] from lymb 70/45 [lymb] + 8 rod ends
+mini,nerv limb controller (one per leg pair),2,180,110,360,220,[est] prototype PCBA; retail target $249 (nerv-ecosystem.md)
+mini,battery 12S1P P50B 216 Wh + BMS + case,1.0,240,190,240.0,190.0,[est]
+mini,charger 50.4 V,1,60,45,60,45,[est]
+mini,"cortex head (Orin NX 16 GB, cameras, face, audio, shell)",1,1150,1000,1150,1000,[est] body/fab/BOM.csv cortex rows NOT PRICED
+mini,IMU,1,25,20,25,20,[est]
+mini,e-stop + ELRS wireless e-stop,1,105,85,105,85,[est] lymb 60/35 [lymb] + ELRS
+mini,harness,1,90,60,90,60,[est] from lymb 85/60 [lymb]
+mini,packaging / crate,1,60,40,60,40,[est]
+mini,labour at $50/h,18 h / 9 h,,,900.0,450.0,[est]
+pro,RobStride RS03,4,251,251,1004,1004,[lymb]/[est] landed; list $225 [kp]
+pro,RobStride RS06,8,235,235,1880,1880,[lymb]/[est] landed; list $210 [kp]
+pro,"5052 plates (thighs, shins, yokes, walls, decks, neck)",1,551,331,551,331,[est] scaled by structure mass 5.1 kg; needs a SendCutSend quote
+pro,"printed skin, leg covers, caps (PETG) + TPU paws",1,90,60,90,60,[est]
+pro,"fasteners, clevis pins, rod ends, bearings",1,85,60,85,60,[est] from lymb 70/45 [lymb] + 8 rod ends
+pro,nerv limb controller (one per leg pair),2,180,110,360,220,[est] prototype PCBA; retail target $249 (nerv-ecosystem.md)
+pro,battery 12S1P P50B 216 Wh + BMS + case,1.0,240,190,240.0,190.0,[est]
+pro,charger 50.4 V,1,60,45,60,45,[est]
+pro,"cortex head (Orin NX 16 GB, cameras, face, audio, shell)",1,1150,1000,1150,1000,[est] body/fab/BOM.csv cortex rows NOT PRICED
+pro,IMU,1,25,20,25,20,[est]
+pro,e-stop + ELRS wireless e-stop,1,105,85,105,85,[est] lymb 60/35 [lymb] + ELRS
+pro,harness,1,90,60,90,60,[est] from lymb 85/60 [lymb]
+pro,packaging / crate,1,60,40,60,40,[est]
+pro,labour at $50/h,20 h / 10 h,,,1000.0,500.0,[est]
+max,RobStride RS04,12,275,275,3300,3300,[lymb]/[est] landed; list $255 [kp]
+max,"5052 plates (thighs, shins, yokes, walls, decks, neck)",1,905,543,905,543,[est] scaled by structure mass 8.4 kg; needs a SendCutSend quote
+max,"printed skin, leg covers, caps (PETG) + TPU paws",1,140,95,140,95,[est]
+max,"fasteners, clevis pins, rod ends, bearings",1,120,80,120,80,[est] from lymb 70/45 [lymb] + 8 rod ends
+max,nerv limb controller (one per leg pair),2,180,110,360,220,[est] prototype PCBA; retail target $249 (nerv-ecosystem.md)
+max,battery 12S1P P50B 216 Wh + BMS + case,2.0,240,190,480.0,380.0,[est]
+max,charger 50.4 V,1,90,65,90,65,[est]
+max,"cortex head (Orin NX 16 GB, cameras, face, audio, shell)",1,1150,1000,1150,1000,[est] body/fab/BOM.csv cortex rows NOT PRICED
+max,IMU,1,25,20,25,20,[est]
+max,e-stop + ELRS wireless e-stop,1,105,85,105,85,[est] lymb 60/35 [lymb] + ELRS
+max,harness,1,120,85,120,85,[est] from lymb 85/60 [lymb]
+max,packaging / crate,1,110,80,110,80,[est]
+max,labour at $50/h,26 h / 13 h,,,1300.0,650.0,[est]

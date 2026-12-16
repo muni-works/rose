@@ -1,59 +1,59 @@
-"""frog interference: every leg part against every body part, and front against rear legs on each side, at stance,
-across a +/-30 deg thigh stride, and with every leg rolled +/-15 deg about its ab/ad axis (both directions per
-leg; at 20 deg the inner thigh plate touches the skin on one side of two legs, so ab/ad is +/-15 deg). Not swept:
-knee fold (fixed at stance) and combined poses. Volumes of intersection, mm^3 (0 = clear).
-  uv run ... python frog/clash.py"""
+"""frog v2 interference, per variant: every leg part against every body part, front vs rear legs on each side,
+and left vs right legs (the knee motors meet near the centre line). Swept: thigh +/-35 deg about stance, knee
+interior 50..140 deg, ab/ad +/-15 deg (+ = foot out), combined at the corners (ab/ad +/-10 at full back-swing: at +/-15 there the inner thigh plate touches the wall or skin). Intersection volume mm^3 (0 = clear).
+  uv run ... python frog/clash.py [mini|pro|max]"""
 import itertools
 import os
 import sys
 import numpy as np
-import trimesh
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import frog as F            # noqa: E402
-import quad as Q            # noqa: E402
 from manifold3d import Manifold, Mesh   # noqa: E402
+
+SKIP_BODY = ('battery', 'nerv')            # inside the frame
 
 
 def man(m):
     return Manifold(Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
 
 
-def run(dth, dab=0.0):
-    th_t, rel = Q.stance(F.HH, F.LT, F.LS)
-    parts = Q.inline_parts(th_t + dth, rel, LT=F.LT, LS=F.LS, mot=F.MOT, ab_mot=F.AB)
-    g = F.layout()
-    b, _ = F.body(g)
-    legs = F.legs(g, parts)
-    if dab:
-        for n, (m, mat) in list(legs.items()):
-            sgn = 1 if n.endswith('l') else -1             # tags fl, fr, rl, rr: last letter is the side
-            R = trimesh.transformations.rotation_matrix(np.radians(-sgn * dab), [1, 0, 0], [0, sgn * g['ya'], F.HH])
-            legs[n] = (m.copy().apply_transform(R), mat)
-    body = {n: man(m.copy().apply_translation([0, 0, F.HH])) for n, (m, _) in b.items() if n not in ('battery', 'brake') and not n.startswith('nerv')}
-    worst = []
+def run(g, body, dth=0.0, dkq=0.0, dab=0.0):
+    legs = F.legs(g, dth, dab, dkq)
+    bad = []
     for ln, (lm, _) in legs.items():
-        if ln.split('.')[0].endswith('-abad') or ln.startswith('yoke'):
-            continue                                   # ab/ad output bolts to the wall: contact by design
-        L_ = man(lm)
+        n = ln.split('.')[0]
+        if n.endswith('-abad') or n == 'yoke-base':
+            continue                                  # bolted to the body / ab/ad output by design
+        Lm = man(lm)
         for bn, B in body.items():
-            v = (L_ ^ B).volume()
+            v = (Lm ^ B).volume()
             if v > 1.0:
-                worst.append((ln, bn, round(v)))
-    for side in ('l', 'r'):
-        fr = [man(m) for n, (m, _) in legs.items() if n.endswith('.f' + side)]
-        rr = [man(m) for n, (m, _) in legs.items() if n.endswith('.r' + side)]
-        for a, c in itertools.product(fr, rr):
-            v = (a ^ c).volume()
+                bad.append((ln, bn, round(v)))
+    tags = {t: [man(m) for n, (m, _) in legs.items() if n.endswith('.' + t)] for t in ('fl', 'fr', 'rl', 'rr')}
+    for a, b in (('fl', 'rl'), ('fr', 'rr'), ('fl', 'fr'), ('rl', 'rr')):
+        for x, y in itertools.product(tags[a], tags[b]):
+            v = (x ^ y).volume()
             if v > 1.0:
-                worst.append((f'front-{side}', f'rear-{side}', round(v)))
-    return worst
+                bad.append((a, b, round(v)))
+                break
+    return bad
+
+
+def main(v):
+    g = F.layout(v)
+    b, _, _ = F.body(g)
+    body = {n: man(m) for n, (m, _) in b.items() if not n.startswith(SKIP_BODY)}
+    th, kq = g['th'], g['kq']
+    poses = [(0, 0, 0), (35, 0, 0), (-35, 0, 0), (0, 50 - kq, 0), (0, 140 - kq, 0), (0, 0, 15), (0, 0, -15),
+             (35, 0, 15), (35, 0, -15), (-35, 0, 10), (-35, 0, -10), (0, 50 - kq, -15), (0, 50 - kq, 15)]
+    nbad = 0
+    for p in poses:
+        w = run(g, body, *p)
+        nbad += len(w)
+        print(f'{v}: thigh {p[0]:+.0f}, knee {kq + p[1]:.0f}, ab/ad {p[2]:+.0f}:', 'clear' if not w else w[:6])
+    return nbad
 
 
 if __name__ == '__main__':
-    bad = 0
-    for d, ab in ((-30.0, 0.0), (0.0, 0.0), (30.0, 0.0), (0.0, 15.0), (0.0, -15.0), (30.0, 15.0), (30.0, -15.0), (-30.0, 15.0), (-30.0, -15.0)):
-        w = run(d, ab)
-        bad += len(w)
-        print(f'thigh {d:+.0f} deg, ab/ad {ab:+.0f} deg about stance:', 'clear' if not w else w[:8])
-    sys.exit(1 if bad else 0)
+    sys.exit(1 if sum(main(v) for v in (sys.argv[1:] or ['pro'])) else 0)

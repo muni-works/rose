@@ -1,30 +1,69 @@
-# DRAFT product record for shop.muni.works, in the shape shop-architecture.md describes (data/products/<sku>.yaml).
-# Every spec is kind: derived (a model output), never measured: frog is unbuilt and every image is a render.
-# Not validated against the shop's schema (it doesn't exist yet). Nothing here is live.
-sku: frog
-name: frog
-summary: A 12-DoF research quadruped built from rose's parts. In design; reservation only.
-status: waitlist
-price: 7999            # recommendation; Cam's decision (frog/FROG.md section 5)
-currency: USD
-deposit_pct: null      # Cam's decision
-lead_time_weeks: null  # do not publish until a build exists
-ships_to: [US]
-images:
-  - {path: frog/renders/frog-34.png, caption: "frog, 3/4 (render)"}
-  - {path: frog/renders/frog-side.png, caption: "frog, side (render)"}
-  - {path: frog/renders/frog-front.png, caption: "frog, front (render)"}
-  - {path: frog/renders/frog-back-34.png, caption: "frog, rear 3/4 (render)"}
-specs:
-  height_mm: {value: 571, kind: derived, source: frog/out/geometry.json, conditions: "standing, to top of the cortex head; modelled"}
-  back_height_mm: {value: 368, kind: derived, source: frog/out/geometry.json, conditions: "standing; modelled"}
-  length_mm: {value: 527, kind: derived, source: frog/out/geometry.json, conditions: modelled}
-  width_mm: {value: 339, kind: derived, source: frog/out/geometry.json, conditions: modelled}
-  mass_kg: {value: 13.8, kind: derived, source: frog/sizing.py, conditions: "with battery and head; plates from CAD, head/battery/harness estimated"}
-  dof: {value: 12, kind: derived, source: frog/FROG.md, conditions: "3 per leg"}
-  payload_kg: {value: 3, kind: derived, source: frog/sizing.py, conditions: "on the back; modelled (trot at 1.25x rotating-rated continuous)"}
-  battery_wh: {value: 216, kind: derived, source: frog/FROG.md, conditions: "12S1P 21700, 44.4 V nominal"}
-  runtime_h: {value: "about 1 walking, about 2.5 standing", kind: derived, source: frog/sizing.py, conditions: "estimate"}
-  actuators: {value: "RobStride RS06 x8, RS02 x4", kind: derived, source: frog/FROG.md}
-  compute: {value: "cortex head: Jetson Orin NX 16 GB", kind: derived, source: head/SPEC.md}
-  top_speed_m_s: null  # not modelled: do not publish
+# DRAFT product records for shop.muni.works, in the shape shop-architecture.md describes (data/products/<sku>.yaml),
+# one per variant. Every spec is kind: derived (a model output), never measured: frog is unbuilt, every image is a
+# render. Not validated against the shop's schema. Nothing here is live. Prices are proposals (FROG.md section 8).
+# Payment: 100 % deposit at reservation, always (Cam, 2026-12-16). Actuators: RobStride now; muni's own (rana) later.
+common: &common
+  status: waitlist
+  currency: USD
+  deposit_pct: 100
+  lead_time_weeks: null   # do not publish until a build exists
+  ships_to: [US]
+  family: frog
+  compute: {value: "cortex head: Jetson Orin NX 16 GB (headless option)", kind: derived, source: head/SPEC.md}
+products:
+  - <<: *common
+    sku: frog-mini
+    name: frog mini
+    summary: The small hopping frog. 12 RobStride RS02 joints, open hardware. In design; reservation only.
+    price: 6999
+    price_headless: 5499
+    images:
+      - {path: frog/renders/frog-mini-34.png, caption: "frog mini, 3/4 (render)"}
+      - {path: frog/renders/frog-lineup-34.png, caption: "frog mini, pro, max (render)"}
+    specs:
+      mass_kg: {value: 11.7, kind: derived, source: frog/out/sizing.json, conditions: "with battery and head; modelled"}
+      length_mm: {value: 597, kind: derived, source: frog/out/mini/geometry.json, conditions: "standing; modelled"}
+      height_mm: {value: 513, kind: derived, source: frog/out/mini/geometry.json, conditions: "standing, to head top; modelled"}
+      payload_kg: {value: 1.5, kind: derived, source: frog/out/sizing.json, conditions: "on the back, trotting; modelled at 1.25x continuous"}
+      hop_cm: {value: 15, kind: derived, source: frog/sizing.py, conditions: "vertical; modelled ceiling 19 cm, published rounded down"}
+      battery_wh: {value: 216, kind: derived, source: frog/FROG.md}
+      runtime_h: {value: "about 1.5 walking, about 3 standing", kind: derived, source: frog/sizing.py, conditions: estimate}
+      actuators: {value: "RobStride RS02 x12", kind: derived, source: frog/FROG.md}
+  - <<: *common
+    sku: frog-pro
+    name: frog pro
+    summary: Go2-class frog that hops. RobStride RS03 ab/ad, RS06 hip and knee. In design; reservation only.
+    price: 8999
+    price_headless: 7499
+    images:
+      - {path: frog/renders/frog-pro-34.png, caption: "frog pro, 3/4 (render)"}
+      - {path: frog/renders/frog-pro-side.png, caption: "frog pro, side (render)"}
+      - {path: frog/renders/frog-pro-front.png, caption: "frog pro, front (render)"}
+      - {path: frog/renders/frog-pro-back-34.png, caption: "frog pro, rear 3/4 (render)"}
+    specs:
+      mass_kg: {value: 17.2, kind: derived, source: frog/out/sizing.json, conditions: "with battery and head; modelled"}
+      length_mm: {value: 751, kind: derived, source: frog/out/pro/geometry.json, conditions: "standing; modelled"}
+      height_mm: {value: 602, kind: derived, source: frog/out/pro/geometry.json, conditions: "standing, to head top; modelled"}
+      payload_kg: {value: 7, kind: derived, source: frog/out/sizing.json, conditions: "on the back, trotting; modelled 7.7 at 1.25x continuous"}
+      hop_cm: {value: 20, kind: derived, source: frog/sizing.py, conditions: "vertical; modelled ceiling 26 cm, published rounded down"}
+      battery_wh: {value: 216, kind: derived, source: frog/FROG.md}
+      runtime_h: {value: "about 1.5 walking, about 3 standing", kind: derived, source: frog/sizing.py, conditions: estimate}
+      actuators: {value: "RobStride RS03 x4, RS06 x8", kind: derived, source: frog/FROG.md}
+  - <<: *common
+    sku: frog-max
+    name: frog max
+    summary: The big frog. 12 RobStride RS04 joints, two packs. In design; reservation only.
+    price: 12999
+    price_headless: 11499
+    images:
+      - {path: frog/renders/frog-max-34.png, caption: "frog max, 3/4 (render)"}
+    specs:
+      mass_kg: {value: 30.5, kind: derived, source: frog/out/sizing.json, conditions: "with batteries and head; modelled"}
+      length_mm: {value: 1056, kind: derived, source: frog/out/max/geometry.json, conditions: "standing; modelled"}
+      height_mm: {value: 780, kind: derived, source: frog/out/max/geometry.json, conditions: "standing, to head top; modelled"}
+      payload_kg: {value: 4, kind: derived, source: frog/out/sizing.json, conditions: "on the back, trotting; modelled at 1.25x continuous (11 walking)"}
+      hop_cm: {value: 15, kind: derived, source: frog/sizing.py, conditions: "vertical; modelled ceiling 18 cm (RS04 speed-limited)"}
+      battery_wh: {value: 432, kind: derived, source: frog/FROG.md}
+      runtime_h: {value: "about 1.5 walking, about 4 standing", kind: derived, source: frog/sizing.py, conditions: estimate}
+      actuators: {value: "RobStride RS04 x12", kind: derived, source: frog/FROG.md}
+# never publish: top speed, stairs, terrain, IP rating, any "beats Go2" line (FROG.md section 7)
