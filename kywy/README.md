@@ -134,3 +134,5 @@ This replaces the "kywy carrier" and brain mini/pro/max above. Diagram: `renders
 - **nerv max:** with an NX hat.
 
 **kywy = 1 nerv pro.** ipse keeps the walking policy on-board, so kywy can't be a tethered mini.
+
+**Rename (Cam):** the hat-less tier is **nerv base**, not "mini". So: nerv base (USB) / pro (CM hat) / max (NX hat). Read "nerv mini" above as "nerv base".

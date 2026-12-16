@@ -18,19 +18,19 @@ def card(x, y, w, h, title, body, ec=INK, fc=CARD):
 
 
 ax.text(30, 425, "one board, two hats", fontsize=13, color=INK, weight="bold", **T)
-ax.text(30, 403, "nerv runs every joint. the hat is optional: mini = no hat (USB to a computer), pro = CM hat, max = NX hat.", fontsize=7.5, color=MUTE, **T)
+ax.text(30, 403, "nerv runs every joint. the hat is optional: base = no hat (USB to a computer), pro = CM hat, max = NX hat.", fontsize=7.5, color=MUTE, **T)
 
 # the two hats
 card(60, 280, 330, 90, "nerv pro = + CM hat", "socket: 2x 100-pin (CM4/CM5 footprint)\nRaspberry Pi CM5, CM4-footprint Rockchip modules")
 card(510, 280, 330, 90, "nerv max = + NX hat", "socket: 260-pin SO-DIMM (Jetson footprint)\nOrin Nano/NX, RK3588 modules (Turing RK1, Radxa NX5)")
 # nerv
-card(60, 150, 780, 90, "nerv mini = nerv, commanded over USB", "7–58 V in (2S to 12S: one wide-input power path, current set by stuffing)\nH723 realtime · servo bus (TTL) · CAN-FD · USB-C · e-stop · IMU", ec=ACC)
+card(60, 150, 780, 90, "nerv base = nerv, commanded over USB", "7–58 V in (2S to 12S: one wide-input power path, current set by stuffing)\nH723 realtime · servo bus (TTL) · CAN-FD · USB-C · e-stop · IMU", ec=ACC)
 for x in (225, 675):
     ax.annotate("", xy=(x, 242), xytext=(x, 278), arrowprops=dict(arrowstyle="-|>", color=LINE, lw=0.9))
 ax.text(450, 258, "hat plugs onto nerv: power, USB/Ethernet, UART, SPI, sync", fontsize=6.4, color=LINE, ha="center", **T)
 
 # robots
-rows = [("kywy", "1 nerv pro"), ("lymb arm", "1 nerv mini + laptop"), ("frog", "1 nerv pro + 1 mini"), ("rose", "1 nerv max + 4 mini")]
+rows = [("kywy", "1 nerv pro"), ("lymb arm", "1 nerv base + laptop"), ("frog", "1 nerv pro + 1 base"), ("rose", "1 nerv max + 4 base")]
 for i, (bot, how) in enumerate(rows):
     x = 60 + i * 200
     ax.text(x, 105, bot, fontsize=10, color=ACC if bot == "kywy" else INK, weight="bold", **T)
