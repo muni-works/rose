@@ -24,10 +24,10 @@ def view(az, el):
     return fwd, right, up
 
 
-def draw(q, az, el, path, title, lit=False):
+def draw(q, az, el, path, title, lit=False, explode=0.0, internals=False, labels=False):
     fwd, right, up = view(az, el)
     polys, cols, depth = [], [], []
-    for m, c in model.parts(q, lit=lit):
+    for m, c in model.parts(q, lit=lit, explode=explode, internals=internals):
         glow = c.startswith("glow:"); c = c[5:] if glow else c
         v, f = m.vertices, m.faces
         n = m.face_normals
@@ -54,7 +54,15 @@ def draw(q, az, el, path, title, lit=False):
         w = 0.4 + 0.6 * k / max(len(model.GLOW) - 1, 1)
         for rad, al in ((900, 0.035), (2200, 0.02), (4200, 0.012)):
             ax.scatter([p @ right], [p @ up], s=rad * w, color="#ff8a2e", alpha=al, linewidths=0, zorder=5)
-    ax.set_xlim(-230, 190); ax.set_ylim(-60, 340); ax.set_aspect("equal"); ax.axis("off")
+    if labels:
+        items = sorted(model.LABEL_AT.items(), key=lambda kv: -(kv[1] @ up))
+        for k, (name, p) in enumerate(items):
+            x, y = p @ right, p @ up
+            tx, ty = 95, 330 - k * 34
+            ax.plot([x, tx - 4], [y, ty], color="#8a7a64", lw=0.6, zorder=6)
+            ax.scatter([x], [y], s=6, color="#8a7a64", zorder=6)
+            ax.text(tx, ty, name, family="monospace", fontsize=6.5, color="#5c5043", va="center", zorder=6)
+    ax.set_xlim(-230, 190); ax.set_ylim(-60, 400 if explode else 340); ax.set_aspect("equal"); ax.axis("off")
     ax.text(-220, 325, "render", family="monospace", fontsize=11, color="#8a7a64", va="top")
     ax.text(-220, 307, title, family="monospace", fontsize=8, color="#8a7a64", va="top")
     ax.text(182, -45, "kywy · modelled, not built", family="monospace", fontsize=7, color="#8a7a64", ha="right")
@@ -68,5 +76,6 @@ if __name__ == "__main__":
     draw(None, 90, 4, f"{out}/kywy-side.png", "side (left) · stand")
     draw(None, 0, 4, f"{out}/kywy-front.png", "front · stand")
     draw(None, 35, 18, f"{out}/kywy-bill-lit.png", "3/4 · bill light on", lit=True)
+    draw(None, 90, 6, f"{out}/kywy-inside.png", "side · shell cap lifted, insides", explode=90, internals=True, labels=True)
     draw(model.DANCE_POSE, 35, 14, f"{out}/kywy-dance-34.png", "3/4 · probe: bill to the desk")
     print(f"standing height {h:.0f} mm, dance height {model.height(model.DANCE_POSE):.0f} mm")

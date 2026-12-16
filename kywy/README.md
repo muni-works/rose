@@ -45,3 +45,34 @@ What that takes, read against `~/Developer/ipse` (README, `docs/split.md`, `docs
 - **Sizing:** torque against the LX-225. Its specs are still from resellers only.
 - **Probe reach:** in the probe pose the bill tip doesn't reach desk height yet. It needs more neck range or a lower head.
 - **BOM and price:** not done yet. Pollen's microduck sells for $399.
+
+## Controller: can nerv run it?
+
+**No. kywy needs a different, smaller board.** nerv is rose's limb controller productized: an STM32H723 with CAN-FD buses, a 48 V hot-swap and a brake chopper, sized for RobStride (shared notes, `nerv-ecosystem.md`; rose `electronics/limb-controller/DESIGN.md`). kywy is wrong for it on every count:
+
+| | nerv | kywy needs |
+|---|---|---|
+| compute | STM32H723, an MCU with no Linux | a Linux aarch64 board: ipse is a Rust std runtime, and the split contract keeps safety and the walking policy on-board |
+| bus | CAN-FD ×2–4 | one half-duplex TTL UART (LX bus) |
+| power | 48 V, 45 A hot-swap, regen brake | 7.4 V 2S pack, about 13 small servos, no regen worth braking |
+| cost | ~$45–70 at q10 (estimate) | a few dollars of carrier parts plus the SBC |
+
+So the split mirrors rose at desk scale:
+- **SBC = the brain.** RK3566 class, like microduck. A Pi Zero 2 W is cheaper, but it has 512 MB of RAM, and ipse's on-board footprint is **unmeasured**. Measure ipse's on-board process set (RSS and CPU at a 50 Hz policy tick) on a Pi Zero 2 W and on an RK3566 board before choosing. That test decides the SBC.
+- **The kywy carrier = the limb controller.** A small new board: a half-duplex buffer for the LX bus, IMU, bill LED driver, 2S charger, 5 V buck and power switch. Diagram: `renders/kywy-blocks.png`.
+- **What it can borrow from nerv:** blocks, not the board. The USB-C block, and nerv's wire protocol / HAL ideas if the carrier ever gets its own MCU. A software stop in ipse plus a physical power switch is enough at this size. nerv's hardware e-stop loop isn't needed.
+
+## Body: 3D printed, ASA?
+
+The whole body prints. The egg (184 × 136 × 148 mm) fits a 256 mm-class printer bed as two shells, cap and belly.
+
+| part | material | why |
+|---|---|---|
+| shell cap, belly, head | **ASA**, matte | UV- and heat-stable (no yellowing on a sunny desk, holds up near servo heat), matte finish reads premium. Downsides: it needs an enclosed printer and gives off fumes while printing, which is our problem, not the customer's. PETG is the fallback. |
+| servo brackets, hip frame, leg links | PETG or PA-CF | Stiffness and creep near the servos. ASA works too, but it's brittler at thin snap features. |
+| bill | **translucent** PETG or clear SLA resin, with a smoked/black outer skin or tint | It has to carry light. A printed light pipe will glow unevenly. **Prototype this first.** Moulded clear PC/acrylic is the production answer. |
+| toes | TPU 95A, paper colour | grip on a desk, quiet footsteps, and they survive falls |
+
+Not yet checked: wall thickness, print time, and whether the cap needs a removable panel for battery access.
+
+Renders: `renders/kywy-inside.png` (cap lifted, insides labelled) and `renders/kywy-blocks.png` (electronics diagram, not a render).

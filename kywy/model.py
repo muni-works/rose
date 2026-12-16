@@ -129,10 +129,21 @@ def body_frame(q):
     return _tr([0, y0, 0]) @ np.linalg.inv(lo)
 
 
+# packaging inside the egg, body frame (x fwd, z up, origin = egg centre); sizes in mm
+# boxes are envelopes for the parts named in README "electronics", not their CAD
+INTERNALS = {
+    "2S Li-ion 2x18650": ((72, 38, 20), (-24, 0, -30), "#8c7d69"),
+    "SBC, RK3566 class": ((65, 30, 6), (-6, 0, 2), "#5c5043"),
+    "carrier board": ((60, 40, 6), (-6, 0, 14), "#6b5a44"),
+    "neck pitch servo": ((40, 20, 51), (50, 0, 16), "#2a2119"),
+    "speaker": ((28, 28, 8), (-58, 0, 8), "#5c5043"),
+}
+LABEL_AT = {}
+
 GLOW = []   # world-space bill points of the last lit parts() call, for the renderer's halo
 
 
-def parts(q=None, lit=False):
+def parts(q=None, lit=False, explode=0.0, internals=False):
     """All parts posed, as [(trimesh, colour)] in world frame."""
     q = {**STAND, **(q or {})}
     W = body_frame(q)
@@ -146,8 +157,17 @@ def parts(q=None, lit=False):
     seam_n = np.array([math.sin(math.radians(-14)), 0, math.cos(math.radians(-14))])
     cap = egg.slice_plane([0, 0, -6], seam_n)
     belly = egg.slice_plane([0, 0, -6], -seam_n)
-    out.append((cap.apply_transform(B), WARM_PAPER))
-    out.append((belly.apply_transform(B), WARM_BLACK))
+    out.append((cap.apply_transform(B @ _tr([0, 0, explode])), WARM_PAPER))
+    if internals:   # the belly drawn as a thin rim only, so the insides show
+        rim = belly.slice_plane([0, 0, -18], -seam_n)
+        out.append((rim.apply_transform(B), WARM_BLACK))
+        for name, (ext, at, col) in INTERNALS.items():
+            out.append((rbox(ext, 2.5).apply_transform(B @ _tr(at)), col))
+    else:
+        out.append((belly.apply_transform(B), WARM_BLACK))
+    LABEL_AT.clear()
+    LABEL_AT.update({k: (B @ np.r_[v[1], 1])[:3] for k, v in INTERNALS.items()})
+    LABEL_AT["shell cap (ASA)"] = (B @ np.r_[-10, 0, P["body_rz"] * 0.8 + explode, 1])[:3]
     
     # head: a short neck pitch joint buried at the front of the egg, head yaw on it; the bill is the signature
     N = B @ _tr([P["body_rx"] * 0.62, 0, P["body_rz"] * 0.38]) @ _rot(q.get("neck_pitch", 0), [0, 1, 0])
