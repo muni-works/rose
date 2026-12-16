@@ -103,3 +103,11 @@ The brain is a **Raspberry Pi Compute Module 5** on a new **kywy carrier** board
 - Which CM5 RAM/eMMC variant to use (brain sim: ≥ 2 GB).
 - CM5 price, which isn't looked up yet.
 - Running `mind_profile` and `ps -o rss` on a CM5 to confirm the footprint.
+
+## The carrier is brain mini
+
+Cam: the kywy carrier becomes muni's brain board, in a mini/pro/max family across kywy, frog and rose. The proposal is in the shared notes (`brain-family.md`). For kywy that means:
+
+- **kywy = brain mini:** CM5 + an RP2350 realtime MCU + LX serial servo bus + 2S power.
+- **Why the RP2350:** the half-duplex LX bus allows only about 50 Hz for 13 servos (E). A tick-driven MCU sequences it deterministically and holds a stand pose if Linux stalls. That's the same S0/S1 split rose's brain uses.
+- **pro (frog) and max (rose)** share the architecture and firmware: the ipse body interface, nerv's wire protocol and sync frame, the black-box trace format. They don't share the PCB, because a CM5 socket can't take an Orin NX.
