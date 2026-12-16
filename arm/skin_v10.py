@@ -32,9 +32,16 @@ import rose_arm_geom as Gm
 
 MARGIN = 2.5          # mm, shell standoff (quad00 skin.MARGIN)
 CW = os.environ.get('LYMB_CW', 'black')   # v10.8 colourways (rose): 'black' = all black; 'white' = white links, black joints
+# lymb-mini: the link skin's material. plastic = MJF PA12 sleeves (v10.8, the default); metal = formed 5052 sleeves,
+# 0.8 mm, anodized in the colourway (bead-blast satin), split on the same seams and clipped the same way
+SKIN = os.environ.get('LYMB_SKIN', 'plastic')
+if SKIN not in ('plastic', 'metal'):
+    raise SystemExit('LYMB_SKIN must be plastic or metal, not %r' % SKIN)
 _LINK = '0.925 0.925 0.918' if CW == 'white' else '0.071 0.071 0.075'
+_SKIN_MAT = ('[material "skin" %s 0.0 0.55]' % _LINK if SKIN == 'plastic'      # v10.8: black #121213 / white #ECECE9 (linear), satin
+             else '[material "skin" %s 0.85 0.42]' % ('0.78 0.79 0.80' if CW == 'white' else _LINK))   # anodized 5052: clear (white cw) / black
 SKIN_MATS = '\n'.join([
-    '[material "skin" %s 0.0 0.55]' % _LINK,               # v10.8: black #121213 / white #ECECE9 (linear), satin - no brown
+    _SKIN_MAT,
     '[material "joint" 0.071 0.071 0.075 0.0 0.55]',       # v10.8: joints are black on both colourways
     '[material "drum" 0.071 0.071 0.075 0.6 0.4]',         # v10.8: 6061, black anodized satin (the heat-sinking drums + caps)
     '[material "puck" 0.06 0.062 0.066 0.6 0.38]',         # graphite (v10.7 and the body J1 ring)
@@ -548,12 +555,14 @@ _WRITTEN = {}
 # v10.3 skin and panel masses, for fork_checks (written to skin_mass_v10.json)
 V108 = os.environ.get('LYMB_V108', '1') == '1'   # v10.8: Al drums + J3 band, no perforations, solid caps
 CAPS_ONLY = tuple(x for x in os.environ.get('LYMB_CAPS_ONLY', 'J4,J6').split(',') if x)
-RHO_SKIN, WALL = 1010.0, 0.0012         # PA12 (MJF), 1.2 mm wall (exterior session's skin rule; CMF's 2 mm is the moulded PC/ABS limit)
-PANELS = [  # (link, x0, x1 in mm world-zero, panel h mm, qty): 1 mm 5052 flank panels over the holder plates
-    ('upper', 52.0, 149.0, 72.0, 2), ('upperd', 151.0, 245.0, 72.0, 2)]
+RHO_SKIN, WALL = (1010.0, 0.0012) if SKIN == 'plastic' else (2680.0, 0.0008)   # metal: 0.8 mm 5052.  plastic: PA12 (MJF), 1.2 mm wall (exterior session's skin rule; CMF's 2 mm is the moulded PC/ABS limit)
+def _panels():   # (link, x0, x1 in mm world-zero, panel h mm, qty): flank panels over the holder plates, on the links' own stations
+    x3, u = F.X3_OUT * 1e3, F.UPPER * 1e3                          # v10: 52..149, 151..245 as before
+    return [('upper', 52.0, round(x3) - 1.0, 72.0, 2), ('upperd', round(x3) + 1.0, max(round(x3) + 1.0, u - 55.0), 72.0, 2)]
+PANELS = _panels()
 PANEL_T, PAD_T, RHO_PAD = 0.0006, 0.00025, 3000.0   # 0.6 mm 5052 panel on a 0.25 mm gap pad
 PANEL_FILL = 0.6      # v10.4: each panel windowed over its holder plate's own windows (40 % out; the plate isn't there either)
-WALL_THIN = {k: 0.0009 for k in ('upper', 'upperd', 'fore', 'wrist', 'puck-J4', 'puck-J6')}   # v10.4: arm sleeves + distal rings 0.9 mm (MJF PA12, ribbed)
+WALL_THIN = {k: 0.0009 if SKIN == 'plastic' else 0.0008 for k in ('upper', 'upperd', 'fore', 'wrist', 'puck-J4', 'puck-J6')}   # v10.4: arm sleeves + distal rings 0.9 mm (MJF PA12, ribbed)
 # v10.4 fastening, no new plate holes (FASTENING in V10.4.md): per part (link, kg, where)
 FASTEN = [
     # sleeve halves: 2 printed C-clips per half snap over the holder plates' straight top / bottom edges
@@ -568,6 +577,12 @@ FASTEN = [
     ('base', 4 * 0.0004, 0.0),
     # J3 / J7 trim rings: VHB in a 0.3 mm groove, ~0
 ]
+
+
+def mass_file():
+    """skin_mass_v10.json for the v10 arm in PA12 (as before); otherwise per size and skin."""
+    size = os.environ.get('ROSE_ARM', 'full')
+    return 'skin_mass_v10.json' if (size == 'v10' and SKIN == 'plastic') else 'skin_mass_%s_%s.json' % (size, SKIN)
 
 
 def skin_mass():
@@ -604,7 +619,7 @@ def skin_mass():
     if V108:   # J3: 1 mm 6061 band over the RS02 can + two 12 mm flanges to the end plates, 0.25 mm pad, 6 M3
         m3 = F.J3M
         kg = 2700 * 0.001 * (math.pi * m3['d'] * m3['L'] + 4 * 0.012 * m3['L']) + 3000 * 0.00025 * math.pi * m3['d'] * m3['L'] + 6 * 0.0008
-        rows.append(('upperd', kg, 0.150, 'j3-band'))   # the J3 cartridge at the upper / upperd split
+        rows.append(('upperd', kg, F.X3_OUT, 'j3-band'))   # the J3 cartridge at the upper / upperd split
     for link, kg, x in FASTEN:
         rows.append((link, kg, x, 'fastening'))
     return rows
@@ -614,7 +629,7 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == '--mass':
         import json
         R = skin_mass()
-        json.dump([r[:3] for r in R], open(os.path.join(HERE, 'skin_mass_v10.json'), 'w'), indent=1)
+        json.dump([r[:3] for r in R], open(os.path.join(HERE, mass_file()), 'w'), indent=1)
         print('skin + panels: %.2f kg' % sum(r[1] for r in R))
         for r in R:
             print('  %-8s %-10s %5.0f g at x %.0f mm' % (r[0], r[3], r[1] * 1e3, r[2] * 1e3))
