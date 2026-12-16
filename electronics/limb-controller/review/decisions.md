@@ -216,3 +216,71 @@ the torc session, 2026-12-16).
   - Design: a 5 V-capable buffer with selectable VIO, a servo supply limited to ≤12.6 V and
     selectable (7.4 / 12 V), and the connector chosen per family. A JST EH 3-pin matches Dynamixel
     and most Feetech cables.
+
+## USB-C PD power input (Cam, 2026-12-16): checked, not routed. Full notes in [pd_epr.md](pd_epr.md)
+
+The plan is one board with three sources:
+- USB-C PD EPR (lymb mini, kywy, the desk head);
+- an enclosed 48 V supply in the box (lymb, lymb pro);
+- the battery brick (frog, rose).
+
+The last two share the main input.
+
+- **EPR facts** (USB PD r3.3 v1.0):
+  - 48 V is offered only by sources rated above 180 W. At 240 W that means 5 A (§3.2.5.3, Table 3.6).
+  - The source checks the cable's e-marker: it must report EPR capable, 50 V and 5 A, or the
+    source refuses EPR (§7.30.1.2).
+  - An SPR-only charger gives ≤20 V / 100 W (§7.30.1.1).
+  - The sink must send a keepalive every ~375 ms, or the source hard-resets (§7.30.5).
+  - **Sink bulk capacitance is limited to 100 µF** (§4.7.1, Table 4.8). The 220 µF must sit
+    behind the current-limited front end.
+- **Parts:**
+  - **TI TPS26750 + TPD4S480.** This is the only standalone 48 V EPR sink found. The TPS26750
+    VBUS pin is rated 28 V, so the TPD4S480 does the high-voltage side and drives the blocking
+    NFET. It is configured once; the MCU reads the contract over I2C.
+  - Rejected for 48 V: AP33772S, CH224, PMG1-S3, all 28 V max; STUSB4531 needs an MCU plus
+    external high-voltage parts.
+- **ORing:**
+  - USB-C → EPR blocking NFET → **LM74700** ideal diode → shared node ← LM74700 ← main input.
+  - That node feeds the hot-swap (current limit, dv/dt), then the 220 µF.
+  - LM74700 reverse block: under 0.75 µs, 75 V abs max, 60 V recommended (SNOSD17G). Two blocking
+    elements in series mean regen can never reach the charger.
+- **Below 48 V (recommended): motors enable only on a 48 V EPR contract.** With an SPR, 28 V or
+  36 V contract, logic, config and USB still run, and the LED and host report "charger too small".
+  - RS04 motors run 24–60 V, so 28/36 V would work. But that is a second power envelope to
+    validate. Keep one envelope.
+  - Cam's call if he wants reduced-power operation at 28/36 V later.
+- **Regen:** nothing flows back to the charger, so the brake absorbs all of it.
+  - With the self-tracking threshold, the brake latches at ~52.8 V (110% of 48 V). The 60 V
+    ceiling stays.
+  - The datasheet regen limit is unchanged, set by the brake's power: ~1.09 kW at 3.3 Ω, more
+    at 2.2 Ω.
+  - New: the bus must stay **≤60 V** for the LM74700's recommended rating, which the 60 V brake
+    ceiling plus a bus TVS provide (S7).
+- **Power budget:**
+  - At 240 W input, bulk capacitance cannot cover peaks. Bridging 110 W extra for 0.5 s is 55 J,
+    while the 220 µF holds 0.08 J between 48 and 40 V.
+  - So on USB-C nerv needs a **firmware input-power cap** (~220 W, taken from the PD contract)
+    that limits acceleration.
+  - lymb mini's estimated >350 W peak moves run about 35% slower on USB-C; holds and normal moves
+    fit.
+  - Recommendation: lymb mini supports USB-C with the cap, and the 48 V supply in the box is the
+    full-performance option.
+  - **lymb and lymb pro: supply-only.**
+  - kywy and the desk head fit easily.
+- **Board impact:**
+  - Separate power-only USB-C. The data USB stays isolated; its ground is a different domain,
+    so it can't share a connector.
+  - Receptacle: GCT USB4081 (24-pin, stated as 240 W). Datasheet still to read.
+  - Adds about 2.5–3 cm² (estimate).
+  - **Cost: no distributor price could be read** (DigiKey and Mouser blocked, LCSC empty). Guess
+    $8–14 per board, not a price.
+  - The hot-swap and isolated-USB decisions are unchanged. The PD path just becomes a second
+    input to the same front end.
+- **Stop gates:**
+  - **S7:** add a USB VBUS TVS with stand-off above EPR's maximum voltage and clamp under 75 V.
+    Tight; choose by datasheet.
+  - **S2:** PD inrush is handled by the shared front end, but the PD node itself stays ≤100 µF.
+  - **S1:** regen limit restated per input.
+  - **S6:** unaffected, separate port.
+  - The front-end 9 V minimum (LM5069) doesn't matter for PD (≥20 V).
