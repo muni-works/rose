@@ -6,8 +6,8 @@ from matplotlib.patches import FancyBboxPatch
 
 INK, PAPER, LINE, ACC = "#1a140e", "#f3eee4", "#8a7a64", "#ff6a00"
 B = {  # name: (x, y, w, h, subtitle)
-    "SBC": (40, 300, 230, 90, "RK3566 class, Linux aarch64\nipse: organs, policy walker, timer"),
-    "carrier": (40, 150, 230, 100, "kywy carrier (new, small)\nhalf-duplex buffer, IMU, LED driver\n2S charge + 5 V buck, power switch"),
+    "CM5": (40, 300, 230, 90, "Raspberry Pi Compute Module 5\nipse: organs, policy walker, timer\nmezzanine on the carrier"),
+    "carrier": (40, 150, 230, 100, "kywy carrier (new)\nCM5 connectors, half-duplex LX buffer\nIMU, LED driver, 2S charge, 5 V buck\npower switch, USB-C"),
     "servos": (360, 300, 230, 90, "13x LX-225 on one TTL bus\n10 legs, neck pitch, head pitch, head yaw"),
     "battery": (360, 150, 230, 100, "2S Li-ion, 2x 18650\n7.4 V nominal to the servos"),
     "usbc": (40, 20, 230, 80, "USB-C in\ncharge + dev/flash"),
@@ -21,7 +21,7 @@ for k, (x, y, w, h, sub) in B.items():
 def arrow(a, b, t, dy=0):
     ax.annotate("", xy=b, xytext=a, arrowprops=dict(arrowstyle="-|>", color=LINE, lw=0.9))
     ax.text((a[0] + b[0]) / 2 + 4, (a[1] + b[1]) / 2 + 4 + dy, t, family="monospace", fontsize=5.2, color=LINE)
-arrow((155, 300), (155, 250), "UART + I2C + GPIO")
+arrow((155, 300), (155, 250), "board-to-board: UART, I2C, GPIO, 5 V")
 arrow((270, 215), (360, 345), "LX bus (TTL, half-duplex)")
 arrow((360, 200), (270, 200), "VBAT", -14)
 arrow((155, 100), (155, 150), "5 V in")
