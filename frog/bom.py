@@ -1,64 +1,87 @@
-"""frog costed BOM at q1 and q10, and margin at candidate prices, by the lymb line's method
-(side-session note lymb-line-spec.md section 1 and 9): motors at US landed retail, net of 3 % payment fees
-and a 3 % warranty reserve, labour at $50/h. Nothing here is a quote; tags say where each figure came from:
+"""frog line costed BOM (mini / pro / max) at q1 and q10, and margin at candidate prices, by the lymb line's method
+(side-session note lymb-line-spec.md sections 1 and 9): motors at US landed retail, net of 3 % payment fees and a
+3 % warranty reserve, labour at $50/h. 100 % deposit at reservation (Cam, 2026-12-16), so no financing cost.
+Nothing here is a quote; tags say where each figure came from:
   [kp]    kinepedia list price, ~/Developer/actuator.wiki/data/actuators/robstride/<m>.yaml (retrieved 2026-11-29..12-15)
   [lymb]  lymb-line-spec.md section 9 (Cam's shop notes, 2026-12-16), same method
   [est]   my estimate, no quote
-    python3 frog/bom.py  -> prints the tables, writes frog/BOM.csv
+    python3 frog/bom.py   (after frog/sizing.py)  -> prints, writes frog/BOM.csv and frog/out/bom.json
 """
 import csv
+import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FEES = 0.06
-LABOUR = 50.0
-
-# item, qty, unit q1, unit q10, source, note
-ROWS = [
-    ('RobStride RS06 (hip pitch + knee)', 8, 235, 235, '[est] landed; list $210 [kp] rs06.yaml', 'lymb method: landed retail at q1 and q10; RS06 landed not in lymb notes'),
-    ('RobStride RS02 (ab/ad)', 4, 190, 190, '[lymb] landed; list $145 [kp] rs02.yaml', ''),
-    ('5052 3.2 mm plates: thighs, shins, yokes (bent), walls, decks, neck', 1, 450, 270, '[est] scaled from lymb plates 300/180 [lymb] by plate mass 3.4 kg vs arm', 'needs a SendCutSend quote'),
-    ('printed skins (PETG 0.74 kg) + TPU paws', 1, 90, 60, '[est]', 'frog.py volumes'),
-    ('fasteners, clevis pins, sleeves, washers, Loctite', 1, 80, 55, '[est] from lymb 70/45 [lymb]', ''),
-    ('nerv limb controller (one per leg pair)', 2, 180, 110, '[est] prototype PCBA; retail target $249 (nerv-ecosystem.md)', 'unquoted'),
-    ('battery 12S1P Molicel P50B 216 Wh, BQ76952 BMS, case, dock', 1, 240, 190, '[est] rose body pack halved (body/fab/BOM.csv: NOT PRICED there)', ''),
-    ('charger 50.4 V 3 A', 1, 60, 45, '[est]', ''),
-    ('cortex head (Orin NX 16 GB, A603, face, cameras, audio, own 50 Wh pack, shell)', 1, 1150, 1000, '[est] body/fab/BOM.csv cortex rows are NOT PRICED', 'biggest unknown after motors'),
-    ('IMU (BMI088 class) in the body', 1, 25, 20, '[est]', ''),
-    ('e-stop button + ELRS wireless e-stop (rx + handheld)', 1, 105, 85, '[est] lymb e-stop 60/35 [lymb] + ELRS', ''),
-    ('harness: XT60/XT30, CAN, 14-18 AWG high-flex', 1, 90, 60, '[est] from lymb 85/60 [lymb]', ''),
-    ('packaging / crate', 1, 60, 40, '[est] from lymb 40/30 [lymb]', ''),
-]
-HOURS = (20.0, 10.0)        # [est] build + bring-up per unit: ~2.5x lymb's 8 / 4 h
+FEES, LABOUR = 0.06, 50.0
+LANDED = {'RS02': 190, 'RS06': 235, 'RS03': 251, 'RS04': 275}        # [lymb]; RS06 [est] (list $210 [kp])
+PRICES = {'mini': 6999, 'pro': 8999, 'max': 12999}                     # proposed list (Cam decides)
+HEADLESS_OFF = 1500                                                    # proposed headless discount
 
 
-def totals(rows, hours):
-    q1 = sum(q * a for _, q, a, _, _, _ in rows) + hours[0] * LABOUR
-    q10 = sum(q * b for _, q, _, b, _, _ in rows) + hours[1] * LABOUR
-    return q1, q10
+def rows(v, sz):
+    s = sz[v]
+    ab, hip, knee = s['motors']
+    plate_kg = s['mass']['struct']
+    k = plate_kg / 4.2                                    # v1 plates 4.2 kg -> $450 / $270 [est]
+    big = v == 'max'
+    out = []
+    mot = {}
+    for m in (ab, hip, knee):
+        mot[m] = mot.get(m, 0) + 4
+    for m, q in mot.items():
+        out.append((f'RobStride {m}', q, LANDED[m], LANDED[m], f'[lymb]/[est] landed; list ${ {"RS02": 145, "RS06": 210, "RS03": 225, "RS04": 255}[m]} [kp]'))
+    out += [
+        ('5052 plates (thighs, shins, yokes, walls, decks, neck)', 1, round(450 * k), round(270 * k), f'[est] scaled by structure mass {plate_kg:.1f} kg; needs a SendCutSend quote'),
+        ('printed skin, leg covers, caps (PETG) + TPU paws', 1, 140 if big else 90, 95 if big else 60, '[est]'),
+        ('fasteners, clevis pins, rod ends, bearings', 1, 120 if big else 85, 80 if big else 60, '[est] from lymb 70/45 [lymb] + 8 rod ends'),
+        ('nerv limb controller (one per leg pair)', 2, 180, 110, '[est] prototype PCBA; retail target $249 (nerv-ecosystem.md)'),
+        ('battery 12S1P P50B 216 Wh + BMS + case', s['runtime']['wh'] // 216, 240, 190, '[est]'),
+        ('charger 50.4 V', 1, 90 if big else 60, 65 if big else 45, '[est]'),
+        ('cortex head (Orin NX 16 GB, cameras, face, audio, shell)', 1, 1150, 1000, '[est] body/fab/BOM.csv cortex rows NOT PRICED'),
+        ('IMU', 1, 25, 20, '[est]'),
+        ('e-stop + ELRS wireless e-stop', 1, 105, 85, '[est] lymb 60/35 [lymb] + ELRS'),
+        ('harness', 1, 120 if big else 90, 85 if big else 60, '[est] from lymb 85/60 [lymb]'),
+        ('packaging / crate', 1, 110 if big else 60, 80 if big else 40, '[est]'),
+    ]
+    return out
 
 
-def margin(price, cost):
-    return (price * (1 - FEES) - cost) / price
+HOURS = {'mini': (18.0, 9.0), 'pro': (20.0, 10.0), 'max': (26.0, 13.0)}   # [est] build + bring-up
+
+
+def cost(rs, h, headless=False):
+    rs = [r for r in rs if not (headless and r[0].startswith('cortex'))]
+    dh = 2.0 if headless else 0.0
+    return (sum(q * a for _, q, a, _, _ in rs) + (h[0] - dh) * LABOUR,
+            sum(q * b for _, q, _, b, _ in rs) + (h[1] - dh / 2) * LABOUR)
+
+
+def margin(price, c):
+    return (price * (1 - FEES) - c) / price
 
 
 def main():
+    sz = json.load(open(os.path.join(HERE, 'out', 'sizing.json')))
+    res = {}
     with open(os.path.join(HERE, 'BOM.csv'), 'w', newline='') as f:
         w = csv.writer(f)
-        w.writerow(['item', 'qty', 'unit q1 USD', 'unit q10 USD', 'ext q1', 'ext q10', 'source', 'note'])
-        for n, q, a, b, s, note in ROWS:
-            w.writerow([n, q, a, b, q * a, q * b, s, note])
-        w.writerow(['labour at $50/h', f'{HOURS[0]:.0f} h / {HOURS[1]:.0f} h', '', '', HOURS[0] * LABOUR, HOURS[1] * LABOUR, '[est]', ''])
-    for n, q, a, b, s, _ in ROWS:
-        print(f'{n[:62]:62s} {q:2d} x {a:5d} / {b:5d}  = {q * a:6d} / {q * b:6d}  {s}')
-    full = totals(ROWS, HOURS)
-    head = [r for r in ROWS if not r[0].startswith('cortex')]
-    hl = totals(head, (HOURS[0] - 2, HOURS[1] - 1))
-    motors = sum(q * a for n, q, a, _, _, _ in ROWS if n.startswith('RobStride'))
-    print(f'\nfrog with cortex  cost q1 ${full[0]:,.0f}  q10 ${full[1]:,.0f}   (motors ${motors:,} = {motors / full[0]:.0%} of q1)')
-    print(f'frog headless     cost q1 ${hl[0]:,.0f}  q10 ${hl[1]:,.0f}')
-    for p in (5999, 6999, 7999, 8999):
-        print(f'  ${p:,}: with cortex {margin(p, full[0]):+.0%} / {margin(p, full[1]):+.0%}   headless {margin(p, hl[0]):+.0%} / {margin(p, hl[1]):+.0%}   (q1 / q10)')
+        w.writerow(['variant', 'item', 'qty', 'unit q1 USD', 'unit q10 USD', 'ext q1', 'ext q10', 'source'])
+        for v in ('mini', 'pro', 'max'):
+            rs = rows(v, sz)
+            for n, q, a, b, src in rs:
+                w.writerow([v, n, q, a, b, q * a, q * b, src])
+            h = HOURS[v]
+            w.writerow([v, 'labour at $50/h', f'{h[0]:.0f} h / {h[1]:.0f} h', '', '', h[0] * LABOUR, h[1] * LABOUR, '[est]'])
+            full, hl = cost(rs, h), cost(rs, h, True)
+            mot = sum(q * a for n, q, a, _, _ in rs if n.startswith('RobStride'))
+            p, ph = PRICES[v], PRICES[v] - HEADLESS_OFF
+            res[v] = dict(cost_q1=full[0], cost_q10=full[1], headless_q1=hl[0], headless_q10=hl[1], motors=mot,
+                          price=p, price_headless=ph, margin_q1=margin(p, full[0]), margin_q10=margin(p, full[1]),
+                          margin_headless_q1=margin(ph, hl[0]), margin_headless_q10=margin(ph, hl[1]))
+            print(f"\nfrog {v}: cost q1 ${full[0]:,.0f} / q10 ${full[1]:,.0f}  (motors ${mot:,} = {mot / full[0]:.0%});  headless ${hl[0]:,.0f} / ${hl[1]:,.0f}")
+            for pp in (p - 2000, p - 1000, p, p + 1000, p + 2000):
+                print(f"  ${pp:,}: {margin(pp, full[0]):+.0%} / {margin(pp, full[1]):+.0%}   headless ${pp - HEADLESS_OFF:,}: {margin(pp - HEADLESS_OFF, hl[0]):+.0%} / {margin(pp - HEADLESS_OFF, hl[1]):+.0%}")
+    json.dump(res, open(os.path.join(HERE, 'out', 'bom.json'), 'w'), indent=1)
 
 
 if __name__ == '__main__':
