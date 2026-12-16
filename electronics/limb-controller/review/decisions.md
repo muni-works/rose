@@ -185,3 +185,34 @@ the torc session, 2026-12-16).
   - Easter-egg art (EGG1 inside the MCU ring, the fork arm on the back) and the finish legend
     text are not function-first. Cam's call whether they survive into v0.3.
   - There is no source hash and no NO FAB mark on the board.
+
+## v0.3 datasheet checks (2026-12-16; full report in [v03_checks.md](v03_checks.md))
+
+- **Hat link:** the H723's USB PHY is full-speed only (DS13313 Rev 5 §3.43 p.50). ULPI for HS is
+  **not usable on LQFP100**: PC2/PC3 are analog-only there (Table 7 p.59). So the hat gets
+  **100M Ethernet from the H723 MAC**, as an RMII PHY to the hat's PHY or a PHY-less RMII link to
+  be decided, plus USB FS and a 1 kHz UART/SPI for S0 ↔ S1. USB HS to the hat is dropped unless
+  the MCU moves to a BGA/LQFP144 package.
+- **Front end: still open.**
+  - **LM5069** limits current linearly (55 mV, power limit, dv/dt) but its VIN is **9–80 V**
+    (SNVS452G p.4). That covers 3S and up but misses 2S.
+  - **TPS2663** covers 4.5–60 V but has an internal FET, 6 A max.
+  - **LM74930** covers 4–65 V and blocks reverse current, but only trips; it does not limit
+    linearly.
+  - **LTC4364 and the other Analog Devices parts could not be checked** (analog.com
+    unreachable).
+  - Options to close it:
+    - (a) LM5069 and declare 3S as nerv's minimum;
+    - (b) a 2S stuffing via TPS2663 at ≤6 A;
+    - (c) verify the LTC4364.
+  - Cam's call, pending (c).
+- **Isolated USB:** the ISOUSB211 does LS/FS/HS but needs power on both sides, so add an
+  isolated DC/DC (SN6505 suggested) (SLLSFC5D).
+- **Servo port:**
+  - **Dynamixel X TTL:** 5 V logic, 6.5–12 V supply, up to 4.5 Mbit/s, JST EH 3-pin.
+  - **STS3215:** 3.3 V drive OK (VIH 2 V min), 1 Mbit/s default; 6–7.4 V or 9–12.6 V versions,
+    ranges unresolved.
+  - **LX-225:** 6–8.4 V, 115200 baud; logic level not found.
+  - Design: a 5 V-capable buffer with selectable VIO, a servo supply limited to ≤12.6 V and
+    selectable (7.4 / 12 V), and the connector chosen per family. A JST EH 3-pin matches Dynamixel
+    and most Feetech cables.
