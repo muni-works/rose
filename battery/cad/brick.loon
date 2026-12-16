@@ -1,0 +1,32 @@
+; muni battery brick: mini / pro / max. STUDY MODEL, not a design release. mm, z up, x along the brick.
+; One shell family. Cells: 21700 (21.0 dia x 70.0), 22.0 pitch in printed holders, lying along y.
+;   mini 2S1P: 2 cells  -> 1 x 2 grid;  pro 12S1P: 6 x 2 grid;  max 12S2P: 6 x 4 grid.
+; Top: carry/pull handle + latch button. One end: blind-mate power+CAN connector (AS150U-class, 2 signal pins
+; -> CAN H/L, + a short "first-break" sense pin for the BMS). Side: 5-LED fuel gauge + push button.
+[material "shell" 0.071 0.071 0.075 0.0 0.55]
+[material "accent" 1.0 0.831 0.0 0.0 0.35]
+[material "contact" 1.0 0.78 0.34 1.0 0.25]
+[material "led" 0.22 1.0 0.08 0.0 0.2]
+[material "rubber" 0.03 0.03 0.03 0.0 0.8]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+
+; per-size cell grid (nx along x, ny stacked in z) -> outer box: +8 wall/holder each side, +24 x for BMS + connector
+[let brick [fn [nx nz]
+  [let L [+ [* nx 22.0] 40.0]]
+  [let W 86.0]
+  [let H [+ [* nz 22.0] 14.0]]
+  #[[bx 0.0 0.0 0.0 L W H]                                                   ; shell
+    [bx [- L 2.0] 18.0 [* H 0.25] [+ L 4.0] [- W 18.0] [* H 0.75]]           ; connector boss (power + CAN)
+    [union [bx [+ L 4.0] 26.0 [* H 0.35] [+ L 4.5] 36.0 [* H 0.65]]
+           [bx [+ L 4.0] [- W 36.0] [* H 0.35] [+ L 4.5] [- W 26.0] [* H 0.65]]]   ; power blades
+    [bx 10.0 -0.6 [- H 9.0] [+ 10.0 [* 5.0 7.0]] 0.0 [- H 5.0]]              ; fuel gauge window
+    [bx [* L 0.25] 30.0 H [* L 0.75] [- W 30.0] [+ H 4.0]]                   ; grip pad (accent)
+    [bx 4.0 32.0 H 14.0 [- W 32.0] [+ H 3.0]]]]]                             ; latch button
+
+[let parts [fn [b dx tag]
+  #[[part [str tag "-shell"] [translate dx 0.0 0.0 [nth b 0]] "shell"]
+    [part [str tag "-conn"] [translate dx 0.0 0.0 [nth b 1]] "rubber"]
+    [part [str tag "-blades"] [translate dx 0.0 0.0 [nth b 2]] "contact"]
+    [part [str tag "-gauge"] [translate dx 0.0 0.0 [nth b 3]] "led"]
+    [part [str tag "-grip"] [translate dx 0.0 0.0 [nth b 4]] "accent"]
+    [part [str tag "-latch"] [translate dx 0.0 0.0 [nth b 5]] "accent"]]]]

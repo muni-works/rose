@@ -1,0 +1,200 @@
+# muni battery line: mini / pro / max
+
+Design and investigation only. Nothing ordered, quoted, built or tested. No pack exists.
+Every figure is tagged: **[repo]** read from a repo file, **[page]** read from a vendor or regulator page
+(URL + date in `SOURCES.md`), **[est]** an estimate, **[unverified]** from memory or a search snippet.
+Numbers come from `sizing.py` (output: `out/sizing.txt`, `out/sizing.json`).
+
+## 1. The packs
+
+| | mini | pro | max |
+|---|---|---|---|
+| configuration | 2S1P | 12S1P | 12S2P |
+| cell | Molicel P45B 21700 (4.5 Ah, 45 A) [page] | Molicel P50B 21700 (5.0 Ah, 60 A) [unverified] | P50B, 24 cells |
+| energy (nameplate) | 32 Wh | 216 Wh | 432 Wh |
+| mass | 0.24 kg [est] | 1.24 kg [est] | 2.23 kg [est] |
+| nominal / max / cutoff | 7.2 / 8.4 / 7.0 V (3.5 V/cell, see 2) | 43.2 / 50.4 / 36.0 V | 43.2 / 50.4 / 36.0 V |
+| continuous (BMS-limited) | 20 A | 60 A | 100 A |
+| peak (≤ 1 s, BMS) | 40 A | 150 A | 250 A |
+| brick size (model) | 62 × 86 × 36 mm (model reuses the 86 mm width; real mini is ~76 × 44 × 23) | 172 × 86 × 58 mm | 172 × 86 × 102 mm |
+| connector | XT30-class keyed LV (must not mate HV) | AS150U-class + 2 signal | same as pro |
+| US ground regime | 49 CFR 173.185(c) small battery | 173.185(c)(1)(iv) highway-only ≤ 300 Wh | **Class 9 fully regulated** |
+| USPS | mailable (≤ 100 Wh) | not mailable | not mailable |
+
+Pro and max differ only by parallel count: same 12S stack, same connector, same BMS family, same
+charger. One 12S brick *could* serve everything (frog max = 2 pro, rose = 2–3 pro), but that needs
+ORing in the robot and buys nothing electrically; the reason to keep max is one bay instead of two.
+The reason to drop max is shipping: 432 Wh is over the 300 Wh highway exception and becomes fully
+regulated Class 9 (section 6). **This is Cam's call (decision D1).**
+
+### kywy voltage
+LX-225 working voltage "6-8.4V", stall 4 A, idle 100 mA, 25 kg·cm at 7.4 V — from a search snippet of
+hiwonder.com/products/lx-225 (the page itself returned 429) and RobotShop [unverified]. That is 2S.
+3S (12.6 V) would over-volt the servos. So mini is 2S. Re-check on Hiwonder's page before release.
+
+## Robot → pack
+
+| robot | pack | count | Wh | stand W | walk W | stand h | walk h | peak A (pack) | source |
+|---|---|---|---|---|---|---|---|---|---|
+| kywy | mini | 1 | 32 | 12 | 30 | 2.3 | 0.9 | 38 | [est] |
+| frog mini | pro | 1 | 216 | 59 | 108 | 3.1 | 1.7 | 38 | W [repo] frog/out/sizing.json @bfa4723; peak [est] |
+| frog pro | pro | 1 | 216 | 59 | 120 | 3.1 | 1.5 | 51 | same |
+| frog max | max | 1 (or 2 pro) | 432 | 85 | 214 | 4.3 | 1.7 | 76 | same |
+| rose mini | max | 1 | 432 | 75 | 121 | 4.9 | 3.0 | 51 | mass 18 kg [repo] family.py; W [est] |
+| rose full | max | 2, two bays | 864 | 150 | 293 | 4.9 | 2.5 | 51 each | mass 55.5 kg EST [repo]; W [est] |
+| cortex head | its own 3S1P 21700, ~50 Wh, internal, not swappable | 1 | 50 | | | | | | head/SPEC.md [repo] |
+| lymb arms | none (mains) | | | | | | | | |
+
+Runtime hours use 85 % usable energy and are **estimates, not claims**. Rose has no power budget in the
+repo (only `batt_kwh` 0.30 / 0.60); the rose rows are frog-style estimates: electronics + holding +
+0.30 mech CoT at 0.7 m/s / 0.8. Rose full at 864 Wh is over family.py's 600 Wh target; 3 pro (648 Wh,
+3.7 kg) is the closer fit if Cam prefers one brick size. Peaks are guesses at hop / stand-up bus power
+divided by the near-empty voltage; frog's hop is power-limited at half no-load speed [repo], which bounds it.
+The cortex head charges from the body pack through the dock pads (20 V / 5 A) [repo].
+
+## 2. nerv checks (rose `claude/nerv-review` @7fca226, `review/decisions.md`)
+
+| check | mini | pro / max |
+|---|---|---|
+| inside nerv 7–58 V | 8.4 V max OK. **Empty 2S is 6.0 V, under nerv's 7 V floor:** set BMS UV and nerv cutoff to 3.5 V/cell (7.0 V); loses ~10 % of capacity. Or ask nerv for a 6 V floor (D4) | 36.0–50.4 V, OK |
+| brake at full charge (110 % VIN, 60 V ceiling) | brake DNP below 24 V; regen from 13 servos is small and the pack absorbs it | 55.4 V threshold, **4.6 V** below the 60 V ceiling (RS02–RS06 manuals: 24–60 V operating [page]) |
+| regen headroom option | — | charge to 4.15 V/cell (49.8 V) by default: brake at 54.8 V, 5.2 V margin, better cycle life [est] |
+| 13S? | — | **no**: 54.6 V full → 60 V brake threshold, zero headroom. 12S is the ceiling |
+| regen is charge current | yes | P50B charge limit is far below its 60 A discharge [unverified: check sheet]. BMS charge-OC trip must sit above nerv's regen cap (~26 A at 57 V on J3 [repo]) or the BMS opens mid-regen. When the BMS opens, only the brake holds the bus — and the self-tracking brake is "idea only" in decisions.md. **Firmware regen cap ≤ 1C (5 A pro, 10 A max) of sustained charge; brake takes the rest.** |
+| connector current | XT30 ~30 A [unverified] > 20 A cont | nerv input is XT60 [repo] (~60 A, unverified) at ~45 A hot-swap per board. Pack side AS150U (~150 A [unverified]) feeds a harness splitting to one XT60 per nerv |
+| S12 (no HV into servos) | LV pack connector physically different from HV | HV connector does not mate LV |
+
+Multi-pack robots (rose full, or frog max on 2 pro): **ideal-diode ORing per bay** in the robot harness
+(a small board, not on nerv). It gives hot swap without power loss and stops a full pack dumping into
+an empty one; it blocks regen into the packs, so all regen goes to the brake. Recommended.
+Single-bay robots power down on swap (the cortex head rides through on its own 3S cell).
+
+## 3. The brick
+
+- **Enclosure:** PC/ABS shell (printed for protos, molded at volume), printed cell holders, nickel strip;
+  foam pads; IP54 target [est] (sealed, gasketed lid, connector sealed when mated). No vents: losses are
+  small at walking current (pro at 3 A: ~1 W I²R [est]); peaks are short. Thermistors on the cells.
+- **Latch:** spring pawl in the robot bay, button on the brick top (yellow in the renders), brick slides
+  in along x and blind-mates the end connector. Same latch for pro and max (max is taller only).
+- **Connector:** one power + signal blind-mate. Signal: CAN H, CAN L, and a short "first-break" sense pin
+  so the BMS (and nerv) see a pull before the power blades break. Pro/max: AS150U-class. Mini: XT30-class.
+- **Fuel gauge:** 5 LEDs + press button on the side; the same SOC is on CAN.
+- **Main fuse:** pack-internal fuse sized above BMS peak (pro 150 A class, max 250 A class) [est] as a
+  backstop to the BMS FETs.
+- **Switch:** BMS soft switch (button / CAN wake) for on/off; no high-current mechanical switch.
+  Shipping mode = BMS FETs off; spare ships at storage SOC.
+- **Renders:** `renders/render-mini.png`, `renders/render-pro.png`, `renders/render-max.png` — renders of
+  a study model (`cad/brick*.loon`, vcad-render-bin, same toolchain as frog/head). Not a design release.
+
+## 4. BMS
+
+Requirements: 12S (pro/max) and 2S (mini) Li-ion; common port (charge = discharge = regen); OV/UV/
+charge-OC/discharge-OC/short/over- and under-temperature; precharge or soft-start into nerv's input caps
+(nerv has its own hot-swap, so pack precharge is optional); balancing ≥ 50 mA passive, active preferred
+for 2P; storage/ship mode with < 100 µA drain [est]; CAN with a **documented** frame list giving SOC,
+voltage, current, temperature, faults and a "about to open" warning. nerv reads it on its CAN uplink;
+if the BMS protocol is proprietary, nerv firmware carries a decoder per BMS.
+
+| candidate | fit | CAN | price | read |
+|---|---|---|---|---|
+| JK-PBD6A16S10P (8–16S, 100 A, 0.6 A active) | max / pro | CAN listed | $113.50–173.72 | shop.jkbms.com, 2026-12-16 [page] |
+| Daly smart BMS 7–17S, 40–100 A, CANBUS + BT | pro | CANBUS | $42.80–63.90 | bmsdaly.com, 2026-12-16 [page] |
+| Orion BMS Jr (1–16S, 60 V max) | dev reference: programmable, documented CAN | CAN 2.0B | $460 with CAN, sensor extra | orionbms.com, 2026-12-16 [page] |
+| ENNOID Master-LV + LTC681x | open source, VESC-tool CAN | isolated CAN | orders halted until Jan 2027 | ennoid.me, 2026-12-16 [page] |
+| 2S BMS + BQ34Z100-G1 gauge | mini | none (gauge over I²C to kywy carrier) | gauge IC price behind TI login | ti.com, 2026-12-16 [page] |
+
+Pick: **protos on Daly CAN (pro) and JK PBD6A (max)**, decode both on nerv; **production: the pack
+maker's BMS, with the CAN frame list as a contract deliverable.** JK/Daly peak current, protection
+thresholds, sleep current and CAN protocol docs were not on the pages read: unknown.
+
+## 5. Chargers (no price page could be read; all [unverified])
+
+| pack | pick | price |
+|---|---|---|
+| mini | in-robot: kywy's carrier already has a 2S charger [repo]; spare: 8.4 V 2 A brick | ~$10–15 [unverified] |
+| pro / max | generic 50.4 V 5 A CC/CV with the same connector, bundled | ~$40–70 [unverified] |
+| pro / max, option | Grin Cycle Satiator (programmable, can charge to 4.15 V/cell) | ~$300–350 [unverified] |
+| head | USB-C PD in the head (BQ25713-class) [repo] | — |
+Any charger must be set to stop at 50.4 V (or 49.8 V in robot mode) and must not mate with the mini.
+
+## 6. Regulation and shipping (details and URLs in SOURCES.md)
+
+- **UN38.3** for every cell and battery design (49 CFR 173.185(a)); test summary required from the maker
+  *and subsequent distributors* (a)(3). 2S1P, 12S1P, 12S2P and the head's 3S1P are each a separate design.
+  A new cell, cell count, configuration, BMS or a structural/enclosure change is a new design [unverified:
+  UN Manual 38.3.2.2 from memory]. Lab test ~$5–15k and 4–8 weeks per design [est].
+- **Ground, US:** ≤ 100 Wh: 173.185(c) small-battery exception (mark, 1.2 m drop test for batteries alone).
+  **≤ 300 Wh by highway/rail only: 173.185(c)(1)(iv)**, marked "LITHIUM BATTERIES—FORBIDDEN FOR TRANSPORT
+  ABOARD AIRCRAFT AND VESSEL" [page: CFR 2024 edition on GovInfo; live eCFR not reached — verify].
+  > 300 Wh (max): fully regulated Class 9 — UN PG II packaging, label, shipping papers, Subpart H trained
+  staff, carrier DG agreement (UPS: separate agreement [page snippet]).
+- **USPS:** ≤ 100 Wh only (Pub 52 9D [page]). Mini yes; pro/max never.
+- **Air:** UN3480 alone is cargo-aircraft-only at ≤ 30 % SOC; from 1 Jan 2026 packed-with (PI 966) also
+  ≤ 30 % SOC [page: IATA 2026 guidance]. > 100 Wh is Section I. **Plan: ground only, as assumed.**
+- **Returns / damaged packs:** 173.185(f), ground only, PG I packaging, special carrier agreement.
+- **Standards:** UL 2271 / IEC 62133-2 not legally required for robots, but buyers and insurers ask
+  [unverified]. NYC LL 39 targets e-mobility, very likely not robots [unverified].
+
+| pack | spare, ground | with robot, ground | air |
+|---|---|---|---|
+| mini 32 Wh | (c), USPS ok | (c) | cargo only / 30 % SOC rules |
+| pro 216 Wh | (c)(1)(iv) highway only, not USPS | same | Section I, cargo only |
+| max 432 Wh | Class 9 full | Class 9 (UN3481) | Section I, cargo only |
+
+**Pack maker on an already-tested design:** muni can ship on the maker's UN38.3 test summary only if the
+pack is *that* design: same cell, configuration, BMS and enclosure. A muni enclosure, latch, connector
+or BMS swap likely makes it a new design [unverified]. So either take the maker's brick as-is (fastest)
+or have the maker own UN38.3 for muni's exact SKUs, with muni part numbers on the summary.
+
+**Needs a professional:** DG/hazmat consultant (confirm current eCFR, packaging, training, return kit);
+UN38.3 lab; Subpart H trainer (needed for max and any air); UPS/FedEx DG account; product-safety lab
+if UL 2271 is asked for; a lawyer for maker indemnity and change control.
+
+## 7. Cost and price
+
+| | mini | pro | max |
+|---|---|---|---|
+| cells, qty 1 | 2 × $15.95 = $32 [page: batteriesinaflash P45B] | 12 × $15.95 = $191 [page, P45B price used as proxy] | 24 × $15.95 = $383 |
+| cells, 100 packs | 2 × $14.00 = $28 [page, 120+ tier] | $168 | $336 |
+| BMS | $8 [est] | $43–64 [page, Daly] | $114–174 [page, JK] |
+| enclosure, connector, fuse, gauge, wiring | $30 → $12 [est] | $80 → $35 [est] | $100 → $45 [est] |
+| build labour / pack maker margin | $50 → $10 [est] | $120 → $30 [est] | $150 → $40 [est] |
+| UN38.3 amortised over 100 [est] | $100 | $100 | $100 |
+| **total, qty 1 (proto, excl. UN38.3)** | **~$120** [est] | **~$450** [est] | **~$700** [est] |
+| **total, per pack at 100** | **~$160 incl. UN38.3, ~$60 without** [est] | **~$380 incl., ~$280 without** [est] | **~$700 incl., ~$600 without** [est] |
+
+Cell street price from search snippets is $5–9 [unverified]; at that price pro at 100 drops ~$100.
+frog's BOM carries $240/$190 per 216 Wh pack [repo, est] — plausible only with cheap cells and UN38.3
+paid elsewhere.
+
+Recommendation:
+- **Included with robot:** one pack per robot, priced into the robot. Not a line item.
+- **Spare price:** mini **$79**, pro **$349**, max **$649** [est; Cam's $250–400 guess fits pro only at
+  volume cell prices]. Charger sold separately ($59 pro/max [est]).
+- **Spares only with or after a robot, US ground only.** Max spares need the Class 9 setup before any sale.
+
+Draft shop records: `shop/battery-*.yaml` (not in muni-shop; not validated against its schema).
+
+## Must not claim
+- any runtime, cycle life, charge time or calendar life figure (none measured)
+- UN38.3 passed, UL / IEC / CE certified, "safe", "fireproof", "airline-approved"
+- hot swap on single-bay robots; IP rating (IP54 is a target)
+- any capacity other than nameplate cell × count, labelled nameplate
+- "ships by mail" / air shipping; international shipping
+- that a pack exists, has been built or tested
+
+## Unknowns
+P50B continuous/charge ratings and price from a page; JK/Daly CAN protocol, peaks, sleep current;
+charger prices (no page read); connector ratings (Amass pages failed); LX-225 spec from Hiwonder's own page;
+current eCFR text of 173.185(c)(1)(iv); rose power budget (none in repo); frog hop bus peak (estimated);
+P50B regen/charge limit vs nerv regen cap; kywy's envelope is 2 × 18650 (72 × 38 × 20) — a 2 × 21700
+mini needs ~76 × 44 × 23, or mini uses 18650s (~20 Wh) instead.
+
+## Decisions for Cam
+- **D1** keep max (12S2P, 432 Wh, Class 9) or one 216 Wh brick × N (all under the 300 Wh ground exception)
+- **D2** rose full: 2 max (864 Wh) or 3 pro (648 Wh) — and whether rose wants two bays for hot swap
+- **D3** robot-mode charge ceiling 4.15 V/cell (more regen headroom, less Wh)
+- **D4** mini: 2S 21700 (grow kywy's bay) or 2S 18650 (fits today); nerv floor 7 V vs 6 V
+- **D5** pack maker's design as-is vs muni-specific brick (owns a new UN38.3)
+- **D6** spare prices and whether max is sold as a spare at all
+- **D7** BMS: off-the-shelf CAN (decoder on nerv) vs require a documented protocol from the maker
