@@ -4,7 +4,7 @@
 # Price (Cam 2026-12-16): $1,499 Orin Nano 8 GB; the $2,499 NX 16 GB max becomes a second size (family: cortex) when added.
 # Left out on purpose (see DESK.md §6): battery life, any tok/s or model-size claim,
 # temperatures, ship dates, ipse as a shipping feature, privacy promises beyond the camera shutter, "works on Rose today"
-# (the dock pads aren't designed), ipse, certifications.
+# (the dock pads aren't designed), certifications.
 # Shutter + hardware mute: in (Cam 2026-12-16). No power button.
 sku: cortex
 category: robots
