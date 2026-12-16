@@ -1,5 +1,7 @@
 # kywy
 
+*Formerly "bubi", a blue-footed-booby concept. That design was dropped for kywy, and its files are only in git history (before this branch's rename commit).*
+
 A kiwi-congruent desk biped: an egg on legs with a long bill. Design stage only. Every image is a render; nothing is built or ordered.
 
 ## Look (v2)

@@ -1,4 +1,4 @@
-"""kywy: a kiwi-bird biped desk robot. Forked from ../bubi/model.py. Parametric geometry and kinematics.
+"""kywy: a kiwi-bird biped desk robot. Forked from an earlier blue-footed-booby concept (see README). Parametric geometry and kinematics.
 
 One dict of dimensions (P), one joint table (JOINTS), a pose -> list of
 (trimesh, colour) parts. Units: mm, z up, x forward, y left. Sole at z = 0.
