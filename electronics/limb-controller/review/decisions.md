@@ -284,3 +284,8 @@ The last two share the main input.
   - **S1:** regen limit restated per input.
   - **S6:** unaffected, separate port.
   - The front-end 9 V minimum (LM5069) doesn't matter for PD (≥20 V).
+
+### Cam's calls on the PD input (2026-12-16)
+- Motors run **only on a 48 V EPR contract**. Below 48 V, logic and config only.
+- **lymb mini on USB-C with the ~220 W firmware input-power cap: accepted.**
+- Cost: run the real numbers before the cost is accepted (see the PD BOM pricing below).
