@@ -62,6 +62,15 @@ NAME = {id(RS04): 'RS04', id(RS02): 'RS02', id(RS00): 'RS00', id(EDU05): 'EL05'}
 # fewer: RS02 base yaw, RS04 shoulder (an RS02 can't hold the arm at any length - sweep in PR #6),
 # RS02 elbow, RS00 wrist pitch and tool roll; no forearm roll. 150 / 110 mm. The elbow binds.
 SIZE = os.environ.get('ROSE_ARM', 'full')
+# ROSE_ARM=lymb-mini (2026-12-16): the lymb mini product - v10 kinematics at 205 / 165 mm, bare, with a nub.
+# J1 EL05, J2 twin RS02, J3 RS02 (an EL05 or RS00 can't take the elbow's load swung sideways), J4 RS00,
+# J6 / J7 EL05. Each setting stays overridable by its own ROSE_ARM_* variable.
+LYMB_MINI = SIZE == 'lymb-mini'
+if LYMB_MINI:
+    for k, v in (('ROSE_ARM_LEN', '205,165'), ('ROSE_ARM_TWIN_SH', '1'), ('ROSE_ARM_J3', 'RS02'),
+                 ('ROSE_ARM_MOTORS', 'EDU05,RS02,RS00,RS00,EDU05,EDU05'), ('ROSE_ARM_BARE', '1'), ('ROSE_ARM_TOOL', 'nub')):
+        os.environ.setdefault(k, v)
+    SIZE = 'v10'
 if SIZE == 'mini':
     J1M, J2M, J4M = RS02, RS04, RS02
     J5M, J6M, J7M = RS00, RS00, RS00
@@ -71,7 +80,7 @@ EDU = dict(d=0.046, L=0.044, kg=0.242)
 T_PL = 0.003175       # every plate, cover, disc and bridge: one 1/8" (3.175 mm) 5052 stock - SendCutSend and local supply
 T_FOOT = 0.00635      # 1/4" foot
 R_FOOT, R_FOOT_BOLTS = (0.085, 0.070) if os.environ.get('ROSE_ARM') == 'mini' else (0.115, 0.095)
-if os.environ.get('ROSE_ARM') == 'v10':
+if SIZE == 'v10':   # v10 and lymb-mini
     R_FOOT, R_FOOT_BOLTS = 0.085, 0.072     # v10.2: the foot hides inside the desk puck / the torso flank
 T_CV = T_PL
 T_PB = T_PL
@@ -112,6 +121,9 @@ NO_J5 = os.environ.get('ROSE_ARM_NO_J5', '1' if SIZE in ('mini', 'v10') else '0'
 if os.environ.get('ROSE_ARM_LEN'):         # upper,fore in mm
     UPPER, FORE = (float(v) / 1e3 for v in os.environ['ROSE_ARM_LEN'].split(','))
 JAW = 0.075 if SIZE != 'mini' else 0.050   # jaw length past the gripper motor
+# ROSE_ARM_TOOL=nub: no gripper - a nub (tool-changer face) on J7. The lymb line ships this way (gryp sold apart).
+NUB = os.environ.get('ROSE_ARM_TOOL', 'gripper') == 'nub'
+NUB_L = 0.012
 W = UPPER + FORE      # wrist centre x
 R_LOBE6 = RS06['d'] / 2 + 0.006
 R_LOBE_SH = J2M['d'] / 2 + 0.006     # shoulder lobe
@@ -676,6 +688,9 @@ def distal():
     P += cap('wrist', W, -WR_CB - T / 2, r=0.016, h=0.010)
     # ---- tool: flange on the J7 output, the gripper motor across it, two tapered jaws
     P.append(disc('tool', 'sheet', xt, 'x', J7M['d'] / 2 + 0.002, T, pattern(0.0, 0.0, J7M['out'], 0.0)))
+    if NUB:   # the arm ships with a nub (tool-changer face) on J7: an aluminium disc, NUB_L long; gryp is sold apart
+        P.append(Gm.cylinder('tool', 'nub', (xt + T, 0, z), (xt + T + NUB_L, 0, z), J7M['d'] / 2 + 0.002) + ([circle_outline(J7M['d'] / 2 + 0.002)],))
+        return P
     P.append(cyl('tool', 'actuator', (xt + T + EDU['d'] / 2, -EDU['L'] / 2, z), (xt + T + EDU['d'] / 2, EDU['L'] / 2, z), EDU['d'] / 2))
     for dy in (-0.010, 0.010):
         jaw = [('line', (0.0, -0.016), (JAW, -0.006)), ('line', (JAW, -0.006), (JAW, 0.006)),
@@ -685,7 +700,9 @@ def distal():
 
 
 def flange_x():
-    """Shoulder axis to the jaw tips (m)."""
+    """Shoulder axis to the jaw tips (m), or to the nub's face when the arm ships with a nub."""
+    if NUB:
+        return stations()['xt'] + T_PL + NUB_L
     return stations()['xt'] + T_PL + EDU['d'] + JAW
 
 
@@ -875,7 +892,7 @@ def prim_mass(p):
     if mat == 'bar':
         return 0.44 * norm(vec)
     rho = {'sheet': 2680, 'cover': 2680, 'base': 2680, 'sleeve': 7800, 'cassette': 1200, 'cap': 2680,
-           'printed': 1250, 'collar': 2680, 'collar_turn': 2680}.get(mat, 0.0)
+           'printed': 1250, 'collar': 2680, 'collar_turn': 2680, 'nub': 2680}.get(mat, 0.0)
     area = area2d(ol) - sum(area2d(h) for h in (p[7] if len(p) > 7 else []))
     m = rho * area * norm(vec)
     if mat == 'cover':
