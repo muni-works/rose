@@ -131,12 +131,12 @@ def body_frame(q):
 
 # packaging inside the egg, body frame (x fwd, z up, origin = egg centre); sizes in mm
 # boxes are envelopes for the parts named in README "electronics", not their CAD
-INTERNALS = {
-    "2S Li-ion 2x18650": ((72, 38, 20), (-24, 0, -30), "#8c7d69"),
-    "carrier (CM5 socket)": ((70, 52, 5), (-6, 0, 2), "#6b5a44"),
-    "CM5 + heatsink": ((55, 40, 12), (-6, 0, 12), "#5c5043"),
-    "neck pitch servo": ((40, 20, 51), (50, 0, 16), "#2a2119"),
-    "speaker": ((28, 28, 8), (-58, 0, 8), "#5c5043"),
+INTERNALS = {   # packed by an envelope search (README "packaging"); nerv LV assumed <= 110 x 46 mm
+    "hart mini 2S1P P50B": ((78, 72, 29), (-36, 0, 9), "#8c7d69"),
+    "nerv base (LV)": ((46, 110, 8), (-11, 0, 27), "#6b5a44"),
+    "CM5 hat + heatsink": ((40, 55, 12), (-11, 0, 37), "#5c5043"),
+    "neck pitch servo": ((40, 20, 51), (42, 0, 8), "#2a2119"),
+    "speaker": ((28, 28, 8), (-61, 0, 37), "#5c5043"),
 }
 LABEL_AT = {}
 

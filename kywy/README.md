@@ -147,3 +147,18 @@ What this means for kywy:
 - **Servo port:** an H723 single-wire half-duplex UART with a 3.3/5 V selectable buffer. The new Stop gate S12 makes VBAT pass-through impossible in HV. The LX-225 / STS3215 / Dynamixel levels still need datasheet checks.
 - **Hat link:** USB FS plus a 1 kHz UART/SPI for S0↔S1, because H723 USB HS needs an external ULPI PHY (to verify). The hat can see the e-stop state but can't drive it.
 - **Fit:** v0.2 is 150 × 46 mm, which lies flat in the egg with a CM5 stacked on top. The LV board size is open until the v0.3 route.
+
+## Battery: hart mini (from the hart battery session, rose `claude/battery-line`, `battery/DESIGN.md`)
+
+Every muni pack uses the Molicel P50B 21700. kywy's is the **hart mini**:
+- 2S1P: 7.2 V nominal, 8.4 V full, 7.0 V cutoff (nerv's floor)
+- 36 Wh, about 72 × 78 × 29 mm and 0.24 kg (E)
+- XT30 power, plus JST-GH I2C to a BQ34Z100 fuel gauge
+
+It replaces the 2× 18650 envelope.
+
+**Packing** (`packing.py`: a random search over box envelopes in the egg, 3 mm wall, hip yaw servos fixed):
+- **Fits at today's egg size if the nerv LV board is ≤ ~110 × 46 mm.** The pack lies flat mid-body, with nerv + CM5 stacked above it under the cap. The neck servo drops about 8 mm (the neck pivot isn't moved in the geometry yet).
+- **With nerv v0.2's 150 × 46 mm, the egg has to grow about 10 %** (about 202 × 150 × 163 mm).
+
+So the nerv LV stuffing needs a ≤ 110 mm length target, which has been sent to the nerv review.
