@@ -29,3 +29,12 @@
 - TI LM5050-1 (5–75 V): https://www.ti.com/product/LM5050-1
 - UN38.3 cost/lead time: https://blog.epectec.com/why-dot-un-38.3-is-required-for-lithium-batteries (2021: ~16 packs, 4–6 weeks, $5–7k)
 - still not read: connectors, fuses, chargers, welders, Ohio fire code, LM74800/LTC4359 pages.
+
+## rev C (2026-12-16)
+- Daly K-series smart BMS (3–24S, 40/60/100 A, CAN, RS485, dual UART) [page, built-in browser]: https://www.dalybms.com/48v-lifepo4-bms-daly-k-series-smart-bms-3s-to-24s-40a-60a-100a-product/ — no dimensions or standby current in the page text
+- Grin Cycle Satiator standard 8 A USD $335; HV 5 A $340 (out of stock) [page]: https://ebikes.ca/catalogsearch/result/?q=satiator
+- search-result pages (not opened; treat as unverified until the datasheet is read):
+  - AS150U 70–75 A cont / 140 A peak / 500 V DC, 4 signal contacts: https://www.rotorama.com/product/amass-as150u-1-par , https://www.jameco.com/z/AS150U-F-Amass-DC-Supply-Female-Plug-AS150U-70A-500V-Copper-Gold-Flash-Straight-Cable-Mount-with-Leads-6AWG-Yellow_2844567.html , Amass sheet https://atta.szlcsc.com/upload/public/pdf/source/20231221/3DF6717C7350B86BDEC169B93D03222B.pdf
+  - Littelfuse BF1 58V (30–200 A, 1 kA @ 58 V dc): https://www.littelfuse.com/products/fuses/automotive-passenger-car/high-current-fuses/bf1-58v ; OptiFuse MIDA-100A 58 VDC / 1000 A DC: https://www.jameco.com/z/MIDA-100A-OptiFuse-Circuit-Protection-Fuse-MIDI-Style-Bolt-On-58V-100A_2709111.html
+  - 2025 Ohio Fire Code (IFC 2021 base, Ch. 12 from IFC 2024), new permit 105.5.53 for Li-ion storage: https://dam.assets.ohio.gov/image/upload/com.ohio.gov/SFM/Code/2025_Significant_Changes_CSI.pdf , https://dam.assets.ohio.gov/image/upload/com.ohio.gov/SFM/Code/IBR_Draft_-_2025_OFC_-_JCARR.pdf
+- still not read: generic UL-listed 50.4 V 5 A charger price, Mean Well NPB price, welders/test gear, Daly dimensions + standby current.

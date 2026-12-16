@@ -95,7 +95,15 @@ def layout(name):
         parts['fuse'] = (bx((L - W - 18, Wd * 0.3, Ht * 0.72 if name == 'pro' else Ht * 0.5), (L - W - 11, Wd * 0.7, (Ht * 0.72 if name == 'pro' else Ht * 0.5) + 10)), 'fuse')
     # case: 2.5 wall shell (drawn as a hollow box), top with grip + latch button, side gauge, vent membrane
     outer, inner = bx((0, 0, 0), (L, Wd, Ht)), bx((W, W, W), (L - W, Wd - W, Ht - W))
-    parts['case'] = (f'[difference {inner} {outer}]', 'shell')
+    zs = Ht - 14.0                                                    # case split: base + lid, gasket at zs
+    base = f'[difference {bx((W, W, W), (L - W, Wd - W, zs + 0.01))} {bx((0, 0, 0), (L, Wd, zs))}]'
+    lid = f'[difference {bx((W, W, zs - 0.01), (L - W, Wd - W, Ht - W))} {bx((0, 0, zs), (L, Wd, Ht))}]'
+    parts['case'] = (base, 'shell')
+    parts['lid'] = (lid, 'shell')
+    parts['gasket'] = (f'[difference {bx((W + 1.0, W + 1.0, zs - 1), (L - W - 1.0, Wd - W - 1.0, zs + 1))} {bx((W - 0.4, W - 0.4, zs - 0.8), (L - W + 0.4, Wd - W + 0.4, zs + 0.8))}]', 'rubber')
+    parts['rails'] = (U([bx((6, Wd * 0.15, -3), (L - 14, Wd * 0.15 + 6, 0)), bx((6, Wd * 0.85 - 6, -3), (L - 14, Wd * 0.85, 0))]), 'shell')
+    parts['pawl'] = (bx((8, Wd * 0.4, -2.5), (16, Wd * 0.6, 0)), 'accent')     # pawl keeper notch in the base (the pawl is in the bay)
+    parts['relief'] = (bx((L * 0.3, Wd - 0.4, Ht * 0.25), (L * 0.6, Wd + 0.2, zs - 6)), 'vent')   # thinned 1.0 mm relief panel, +y wall
     parts['grip'] = (bx((L * 0.2, Wd * 0.3, Ht), (L * 0.7, Wd * 0.7, Ht + 3)), 'accent')
     parts['latch'] = (bx((3, Wd * 0.35, Ht), (13, Wd * 0.65, Ht + 2.5)), 'accent')
     parts['gauge'] = (U([bx((8 + i * 6, -0.6, Ht - 9), (12 + i * 6, 0, Ht - 6)) for i in range(5)]), 'led')
@@ -116,6 +124,6 @@ def write(name, keep, tag):
 if __name__ == '__main__':
     inside = ['cells', 'holders', 'links', 'bms', 'conn', 'blades', 'fuse']
     for n in ('mini', 'pro', 'max'):
-        dims = write(n, ['case', 'grip', 'latch', 'gauge', 'vent', 'conn', 'blades'], 'closed')
-        write(n, inside, 'inside')
+        dims = write(n, ['case', 'lid', 'grip', 'latch', 'gauge', 'vent', 'conn', 'blades', 'rails', 'pawl', 'relief'], 'closed')
+        write(n, ['case', 'gasket', 'cells', 'holders', 'links', 'bms', 'conn', 'blades', 'fuse', 'rails', 'relief'], 'open')
         print(n, 'outer %.0f x %.0f x %.0f mm' % dims)
