@@ -104,3 +104,44 @@ Cost follows: mini drops Ethernet, IMU, ADC, MCP251863 and the DRV8871, worth �
 ≈$55–68 priced BOM. Re-price per tier once v0.3 has an MPN on every line.
 
 Not started: the v0.3 schematic and route. This file records intent only.
+
+## Product strategy (Cam, via muni, 2026-12-16)
+
+1. **Sold standalone** as well as inside lymb, kywy, frog and rose. Plan a standalone datasheet,
+   docs and a "for builders" listing on shop.muni.works, with the claim limits in 4.
+2. **Prices:** base $249. pro $349 with BYO CM5. max $449 with BYO module (Orin or RK3588). The
+   standalone boards do not stock SoMs. Inside muni's own robots the SoM is included.
+3. **Servo-only base variant:** TTL bus port (LeRobot SO-101, Open Duck, Hiwonder), LV power, no
+   CAN-FD, about $99–129. It is also bubi's controller.
+4. **Claims:** no safety rating of any kind. Every page says "not safety-rated". The software stop
+   is a convenience, never an e-stop. Only the hardware-button mode is a candidate for rating
+   later, when a customer needs it. **FCC is the first certification** to plan.
+5. **Build order:** base, then servo-only, then pro, then max with rose. **v0.3 is a base-only board.**
+
+### Where these meet the review (reviewer notes)
+
+- **Price vs cost, base $249.** Parts are about $55–68 priced plus an estimated $20–30 unpriced,
+  before isolated USB, PCB, assembly, test and the brake resistor. Landed cost is plausibly
+  $120–160 at small volume, so the gross margin is thin. Re-price after v0.3 has an MPN on every
+  line.
+- **Servo-only at $99–129.** This conflicts with "isolated USB on every tier" (S6) and with an H723
+  plus a hot-swap. Cam needs to choose:
+  - a cut-down stuffing of the base PCB (CAN, Ethernet, the HV front end and the brake left off;
+    a simpler LV eFuse), or
+  - its own small board.
+  At $99 the parts budget is roughly $35–45. If USB isolation is dropped on this variant, S6 must
+  be closed some other way. S12 (no HV into the servos) is satisfied by an LV-only build.
+- **v0.3 base-only vs the hats.** That is fine, but put the hat header footprint, the 5 V hat
+  supply capacity and the LV/HV dual front-end footprints on v0.3 anyway. Otherwise pro needs a
+  full respin. Recommendation: route them, leave them unfitted.
+- **Standalone sale and S1 regen.** Users will connect motors and supplies muni doesn't control.
+  The firmware regen cap only works when nerv is the CAN master. A user who drives motors from
+  their own host through nerv's bus still relies on the brake alone. Size the brake and state the
+  regen limit (W) on the datasheet.
+- **Claims and S5.** "Not safety-rated" removes the certification pressure but **not** the gate.
+  The two-channel hardware cut, FET-short detection and the corrected watchdog timing still apply
+  before anyone ships it.
+- **FCC.** That is part 15 class B as an unintentional radiator (verify). The 50 MHz RMII, the
+  550 MHz MCU, the buck converters and the CM5/Orin hats all count; a hat may need its own testing.
+  A shield-can footprint (SH1) is already present. Plan a pre-scan with the v0.3 bring-up board.
+- No conflict with the LV/HV stuffing plan: base can ship HV (lymb), and servo-only is LV.
