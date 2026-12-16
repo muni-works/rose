@@ -165,3 +165,23 @@ Not started: the v0.3 schematic and route. This file records intent only.
 - **Ports by role, not tier.** CAN-FD, the TTL servo bus (S12: servo supply limited to the servo
   rating whatever the pack), isolated USB, e-stop in, and the hat header on every board. Firmware
   picks the role from the board ID.
+
+## Board art: follow torc (reference only, not an approved house style)
+
+Source: muni `claude/torc-si-a21` @ a942a20, `hardware/torc/source/torc_a24_art.rs` (relayed by
+the torc session, 2026-12-16).
+
+- **Renders:** black mask and orange ink, as a cosmetic request only, never a fab requirement.
+  Renders show real geometry, captioned "unbuilt study candidate".
+- **Silk is function-first:** +/− and H/L at the power and CAN plugs, connector roles, test-pad
+  names, BOOT/RST. Stroke font drawn as footprint graphics, about 0.8–1.0 mm high with a
+  0.12–0.15 mm stroke.
+- **No mask openings on bus copper.**
+- **Rear:** "MUNI  NERV", a 7-char source hash on an arc, "STUDY  NO FAB", rear text mirrored.
+  The muni squiggle is not placed yet (torc A2.4 doesn't place it either).
+- **Silk is judged by KiCad DRC with `--severity-all`.**
+- **v0.2 gaps against this:**
+  - 3 `silk_over_copper` warnings on ART1.
+  - Easter-egg art (EGG1 inside the MCU ring, the fork arm on the back) and the finish legend
+    text are not function-first. Cam's call whether they survive into v0.3.
+  - There is no source hash and no NO FAB mark on the board.
