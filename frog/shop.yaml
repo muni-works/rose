@@ -1,11 +1,11 @@
 # DRAFT product records for shop.muni.works, in the shape shop-architecture.md describes (data/products/<sku>.yaml),
 # one per variant. Every spec is kind: derived (a model output), never measured: frog is unbuilt, every image is a
 # render. Not validated against the shop's schema. Nothing here is live. Prices are proposals (FROG.md section 8).
-# Payment: 100 % deposit at reservation, always (Cam, 2026-12-16). Actuators: RobStride now; muni's own (rana) later.
+# Not for sale yet: the shop takes no reservations (Cam, 2026-12-16); when frog is priced, payment is 100 % up front. Actuators: RobStride now; muni's own (rana) later.
 common: &common
-  status: waitlist
+  status: in_design      # not for sale yet
   currency: USD
-  deposit_pct: 100
+  deposit_pct: null      # 100 % up front once priced
   lead_time_weeks: null   # do not publish until a build exists
   ships_to: [US]
   family: frog
@@ -14,7 +14,7 @@ products:
   - <<: *common
     sku: frog-mini
     name: frog mini
-    summary: The small hopping frog. 12 RobStride RS02 joints, open hardware. In design; reservation only.
+    summary: The small hopping frog. 12 RobStride RS02 joints, open hardware. In design; not for sale yet.
     price: 6999
     price_headless: 5499
     images:
@@ -32,7 +32,7 @@ products:
   - <<: *common
     sku: frog-pro
     name: frog pro
-    summary: Go2-class frog that hops. RobStride RS03 ab/ad, RS06 hip and knee. In design; reservation only.
+    summary: Go2-class frog that hops. RobStride RS03 ab/ad, RS06 hip and knee. In design; not for sale yet.
     price: 8999
     price_headless: 7499
     images:
@@ -52,7 +52,7 @@ products:
   - <<: *common
     sku: frog-max
     name: frog max
-    summary: The big frog. 12 RobStride RS04 joints, two packs. In design; reservation only.
+    summary: The big frog. 12 RobStride RS04 joints, one 432 Wh Hart battery. In design; not for sale yet.
     price: 12999
     price_headless: 11499
     images:
