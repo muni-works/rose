@@ -1,4 +1,4 @@
-# battery line — detailed design (rev B, 2026-12-16)
+# hart — battery line detailed design (rev B, 2026-12-16). Name: Cam 2026-12-16; trademark and domain not checked.
 
 Study design. Nothing built, ordered or tested. Tags: [page] SOURCES.md, [repo], [est], [unverified].
 Numbers: `sizing.py` → `out/sizing.txt`, `design.py` → `out/design.txt`, CAD `cad/gen.py` → `cad/pack-*.loon`.

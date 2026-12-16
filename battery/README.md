@@ -1,4 +1,4 @@
-# muni battery line: mini / pro / max
+# hart — the muni battery line: hart mini / hart pro / hart max
 
 > **rev B (2026-12-16):** detailed design in `DESIGN.md` (picks taken, one cell SKU = P50B, Daly CAN BMS,
 > Cleveland build), Cleveland line in `BUILD.md`, `BOM.csv`, CAD `cad/gen.py`, renders `renders/render-*-{closed,inside}.png`.
@@ -177,7 +177,7 @@ Recommendation:
   volume cell prices]. Charger sold separately ($59 pro/max [est]).
 - **Spares only with or after a robot, US ground only.** Max spares need the Class 9 setup before any sale.
 
-Draft shop records: `shop/battery-*.yaml` (not in muni-shop; not validated against its schema).
+Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against its schema).
 
 ## Must not claim
 - any runtime, cycle life, charge time or calendar life figure (none measured)
