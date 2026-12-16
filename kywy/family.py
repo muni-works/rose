@@ -1,42 +1,40 @@
-"""The brain family, simplified: every board = core + one thing -> renders/brain-family.png (diagram)."""
+"""The family, v3: nerv is the core, brains are hats -> renders/brain-family.png (a diagram)."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
 INK, PAPER, CARD, MUTE, LINE, ACC = "#1a140e", "#f3eee4", "#e8e1d2", "#5c5043", "#8a7a64", "#ff6a00"
-fig = plt.figure(figsize=(9, 4.2), dpi=200)
+fig = plt.figure(figsize=(9, 4.6), dpi=200)
 ax = fig.add_axes([0, 0, 1, 1]); fig.patch.set_facecolor(PAPER); ax.set_facecolor(PAPER)
-ax.set_xlim(0, 900); ax.set_ylim(0, 420); ax.axis("off")
+ax.set_xlim(0, 900); ax.set_ylim(0, 460); ax.axis("off")
+T = dict(family="monospace")
 
-ax.text(30, 385, "every muni board = the core + one thing", family="monospace", fontsize=12, color=INK, weight="bold")
-ax.text(30, 362, "core = nerv's realtime chip (STM32H723) and its firmware, the same on every board",
-        family="monospace", fontsize=7, color=MUTE)
 
-cols = [  # board, adds, robot, colour
-    ("brain mini", "+ CM5\n+ servo bus", "kywy", ACC),
-    ("nerv", "+ 48 V motor\npower", "lymb arms", INK),
-    ("brain pro", "+ CM5\n+ CAN to nervs", "frog", INK),
-    ("brain max", "+ Orin / RK3588\n+ CAN to nervs", "rose", INK),
-]
-for i, (board, adds, bot, ec) in enumerate(cols):
-    x = 30 + i * 215
-    ax.add_patch(FancyBboxPatch((x, 150), 190, 175, boxstyle="round,pad=2,rounding_size=10", fc=CARD, ec=ec, lw=1.3))
-    ax.text(x + 95, 300, board, family="monospace", fontsize=11, color=INK, weight="bold", ha="center")
-    ax.text(x + 95, 268, "core", family="monospace", fontsize=8, color=LINE, ha="center")
-    ax.text(x + 95, 245, adds, family="monospace", fontsize=8, color=INK, ha="center", va="top", linespacing=1.5)
-    ax.plot([x + 30, x + 160], [182, 182], color=LINE, lw=0.6)
-    ax.text(x + 95, 163, bot, family="monospace", fontsize=9, color=INK, ha="center", weight="bold")
+def card(x, y, w, h, title, body, ec=INK, fc=CARD):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=2,rounding_size=8", fc=fc, ec=ec, lw=1.2))
+    ax.text(x + w / 2, y + h - 18, title, fontsize=10, color=INK, weight="bold", ha="center", **T)
+    ax.text(x + w / 2, y + h - 36, body, fontsize=6.6, color=MUTE, ha="center", va="top", linespacing=1.45, **T)
 
-# mini + pro share a PCB
-ax.annotate("", xy=(30 + 2 * 215 + 95, 140), xytext=(30 + 95, 140),
-            arrowprops=dict(arrowstyle="<->", color=LINE, lw=0.8, connectionstyle="arc3,rad=0.15"))
-ax.text(30 + 215 + 95, 78, "mini and pro: the same circuit board, different parts fitted",
-        family="monospace", fontsize=7, color=MUTE, ha="center")
 
-ax.text(30, 40, "small to big, left to right. kywy is the way in.",
-        family="monospace", fontsize=7, color=MUTE)
-ax.text(30, 22, "all of them run ipse, so a policy you write for kywy carries up.  · diagram, proposal",
-        family="monospace", fontsize=7, color=LINE)
+ax.text(30, 425, "one board, two hats", fontsize=13, color=INK, weight="bold", **T)
+ax.text(30, 403, "nerv runs every joint. put a hat on a nerv and it is the robot's brain.", fontsize=7.5, color=MUTE, **T)
+
+# the two hats
+card(60, 280, 330, 90, "CM hat", "socket: 2x 100-pin (CM4/CM5 footprint)\nRaspberry Pi CM5, CM4-footprint Rockchip modules")
+card(510, 280, 330, 90, "NX hat", "socket: 260-pin SO-DIMM (Jetson footprint)\nOrin Nano/NX, RK3588 modules (Turing RK1, Radxa NX5)")
+# nerv
+card(60, 150, 780, 90, "nerv", "7–58 V in (2S to 12S: one wide-input power path, current set by stuffing)\nH723 realtime · servo bus (TTL) · CAN-FD · USB-C · e-stop · IMU", ec=ACC)
+for x in (225, 675):
+    ax.annotate("", xy=(x, 242), xytext=(x, 278), arrowprops=dict(arrowstyle="-|>", color=LINE, lw=0.9))
+ax.text(450, 258, "hat plugs onto nerv: power, USB/Ethernet, UART, SPI, sync", fontsize=6.4, color=LINE, ha="center", **T)
+
+# robots
+rows = [("kywy", "1 nerv + CM hat"), ("lymb arm", "1 nerv (no hat)"), ("frog", "2 nervs, 1 with CM hat"), ("rose", "5 nervs, 1 with NX hat")]
+for i, (bot, how) in enumerate(rows):
+    x = 60 + i * 200
+    ax.text(x, 105, bot, fontsize=10, color=ACC if bot == "kywy" else INK, weight="bold", **T)
+    ax.text(x, 85, how, fontsize=6.8, color=MUTE, **T)
+ax.text(30, 30, "diagram, proposal. module fit to be checked pin by pin before layout.", fontsize=6.5, color=LINE, **T)
 fig.savefig("renders/brain-family.png")
 print("ok")

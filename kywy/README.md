@@ -113,3 +113,17 @@ Cam: the kywy carrier becomes muni's brain board, in a mini/pro/max family acros
 - **pro (frog) and max (rose)** share the architecture and firmware: the ipse body interface, nerv's wire protocol and sync frame, the black-box trace format. They don't share the PCB, because a CM5 socket can't take an Orin NX.
 
 **v2 (elegance and profit):** a brain is a nerv core plus a Linux module. mini and pro are **one PCB** with stuffing options, so there are only two brain PCBs. Brain mini's one-wire bus also speaks Feetech STS (LeRobot SO-101 arms, Open Duck) and Dynamixel TTL, so it can sell bare as a maker brain. kywy is the gateway into that board. Full write-up: shared notes `brain-family.md`.
+
+## v3: nerv is the core, brains are hats
+
+Cam asked: make nerv the core, with 12/24/48 V input. The answer is **one board, two hats**:
+- **nerv everywhere**, with wide input 7–58 V (2S to 12S, set by stuffing) and a new TTL servo-bus port.
+- A **CM hat** (2× 100-pin, CM4/CM5 footprint) or an **NX hat** (260-pin SO-DIMM, Jetson footprint; takes Orin Nano/NX *and* RK3588 modules such as Turing RK1) stacks on a nerv to make it a brain.
+
+What each robot becomes:
+- **kywy:** 1 nerv + CM hat
+- **lymb arm:** 1 nerv
+- **frog:** 2 nervs, one with a CM hat
+- **rose:** 5 nervs, one with an NX hat
+
+This replaces the "kywy carrier" and brain mini/pro/max above. Diagram: `renders/brain-family.png`. Sources, hat interface and tradeoffs: shared notes `brain-family.md` v3.
