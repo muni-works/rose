@@ -278,6 +278,12 @@ def rect(cs, cz, ls, lz):
     return [('line', (x0, z0), (x1, z0)), ('line', (x1, z0), (x1, z1)), ('line', (x1, z1), (x0, z1)), ('line', (x0, z1), (x0, z0))]
 
 
+def nose_bore(m):
+    """Holder plate A's centre bore. It rings the nose when the nose stands proud enough to hold the plate
+    (T + 1 mm); a short-nosed motor (EL05: 3 mm) gets a plate that clears its body instead."""
+    return (m['nose_d'] if m['nose_L'] >= T_PL + 0.001 else m['d']) / 2 + 0.002
+
+
 def pattern(cs, cz, pat, phase=None):
     """A motor bolt pattern (count, bolt-circle D, clearance D[, hole angles]) centred at (cs, cz).
     With a 4th element the holes sit at those angles (rad) plus phase, not evenly spaced."""
@@ -677,7 +683,7 @@ def distal():
     P += cap('fore', UPPER, -EL_CB - T / 2)
     # ---- yoke: a bridge on the J5 output; two holder plates for J6 tab through it
     h_y, tabs_y = 0.022, (-0.010, 0.010)
-    nose6 = J6M['nose_d'] / 2 + 0.002
+    nose6 = nose_bore(J6M)
     keep6b = J6M['back'][1] / 2 + J6M['back'][2]
     if not NO_J5:
         P.append(end_plate('yoke', x5, z, WR_PA, WR_PB, 0.0205, tabs_y, pattern(0.0, 0.0, J5M['out'], math.pi / 6)))
