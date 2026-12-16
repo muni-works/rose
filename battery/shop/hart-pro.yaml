@@ -7,10 +7,10 @@ category: power
 name: Hart pro
 family: hart
 line: Battery brick
-summary: The hart pro battery, 12S1P 21700 Li-ion (Molicel P50B), 216 Wh nameplate. For Frog mini and Frog pro. In design; reservation only.
-status: waitlist
-price: { amount: 349, currency: USD }
-deposit_pct: 100
+summary: The hart pro battery, 12S1P 21700 Li-ion (Molicel P50B), 216 Wh nameplate. For Frog mini and Frog pro. In design; not for sale yet.
+status: in_design
+price: null   # PROPOSED $349 (README section 7), not locked
+deposit_pct: null
 lead_time_weeks: null
 ships_to: [US]
 shipping_usd: null

@@ -7,10 +7,10 @@ category: power
 name: Hart mini
 family: hart
 line: Battery brick
-summary: The hart mini battery, 2S1P 21700 Li-ion (Molicel P50B), 36 Wh nameplate. For Kywy. In design; reservation only.
-status: waitlist
-price: { amount: 79, currency: USD }
-deposit_pct: 100
+summary: The hart mini battery, 2S1P 21700 Li-ion (Molicel P50B), 36 Wh nameplate. For Kywy. In design; not for sale yet.
+status: in_design
+price: null   # PROPOSED $79 (README section 7), not locked
+deposit_pct: null
 lead_time_weeks: null
 ships_to: [US]
 shipping_usd: null

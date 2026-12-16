@@ -7,10 +7,10 @@ category: power
 name: Hart max
 family: hart
 line: Battery brick
-summary: The hart max battery, 12S2P 21700 Li-ion (Molicel P50B), 432 Wh nameplate. For Frog max and Rose. In design; reservation only.
-status: waitlist
-price: { amount: 649, currency: USD }
-deposit_pct: 100
+summary: The hart max battery, 12S2P 21700 Li-ion (Molicel P50B), 432 Wh nameplate. For Frog max and Rose. In design; not for sale yet.
+status: in_design
+price: null   # PROPOSED $649 (README section 7), not locked
+deposit_pct: null
 lead_time_weeks: null
 ships_to: [US]
 shipping_usd: null
