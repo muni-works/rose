@@ -1,4 +1,6 @@
-# cortex on a desk: the head as a standalone desk agent
+# skul on a desk: the head as a standalone desk agent
+
+Name (Cam, 2026-12-16): the head product is **skul**; it was called cortex, as it still is in the rest of `head/` and in other teams' notes.
 
 Status: design study, 2026-12-16. Nothing built, ordered or quoted. Every image is a render.
 Figures are labelled **page** (vendor page read on the date), **snippet** (search result only,
@@ -104,7 +106,7 @@ intent is **nerv + NX hat + module**. Two findings:
    (`electronics/limb-controller/DESIGN.md`). v1.21 is ~123 W outside, ~118 inside. A desk
    head also uses none of nerv's motor side (48 V hot-swap, brake chopper, CAN-FD motor buses).
 2. brain-family v3 puts rose's NX hat on a **torso** nerv ("rose: 1 nerv max + 4 nerv
-   base"), while cortex puts the compute in the **head**. Those can't both be true.
+   base"), while skul puts the compute in the **head**. Those can't both be true.
 
 **Recommendation:** ship the head with the **NX hat as a standalone head carrier** in the
 devkit's footprint (≤ 100 × 79, so v1.21 doesn't move). It carries the SO-DIMM socket, NVMe,
@@ -172,7 +174,7 @@ no price until the hat is quoted. Cam's call.
 
 ## 6. Shop record
 
-Draft: [`shop-cortex.yaml`](shop-cortex.yaml) (status `in_design`, no price shown, specs
+Draft: [`shop-skul.yaml`](shop-skul.yaml) (status `in_design`, no price shown, specs
 `modelled` from NODE-BRIEF). Must not claim:
 - anything measured or tested: battery life, temperature, tok/s, model sizes it "runs"
 - "private", "nothing leaves the device", "never records", "always listening" or any
@@ -199,7 +201,7 @@ Draft: [`shop-cortex.yaml`](shop-cortex.yaml) (status `in_design`, no price show
 
 1. Compute: Nano 8 GB default + NX 16 GB max (recommended), or NX 16 GB only?
 2. Shipping board: NX hat as standalone head carrier (recommended), or re-outline nerv to fit the head?
-3. Where rose's brain lives: in the head (cortex) or on a torso nerv (brain-family v3)?
+3. Where rose's brain lives: in the head (skul) or on a torso nerv (brain-family v3)?
 4. Re-add the camera shutter and mic mute to the locked v1.21 face?
 5. Mics: XVF3800 in the crown (as `node.loon` has it), or the 2 × SPH0645 from SPEC?
 6. Price: $1,499 / $2,499, or $999, or no price until quoted?
@@ -220,7 +222,7 @@ face's rounded corner (the flat face is only about ±50 wide), so the track need
 
 1. Compute: **Orin Nano 8 GB default, Orin NX 16 GB "max"** on the same socket.
 2. Shipping board: **the NX hat as a standalone head carrier** in the devkit footprint. It stacks on a nerv when a body needs one.
-3. Rose's brain lives **in the head** (cortex). The brain-family v3 line "rose = 1 nerv max + 4 nerv base" needs updating to match.
+3. Rose's brain lives **in the head** (skul). The brain-family v3 line "rose = 1 nerv max + 4 nerv base" needs updating to match.
 4. **Camera shutter and hardware mic mute are back in.** **No power button** (Cam weighed a Mac mini-style one, then chose none). The head wakes on USB-C or dock power and sleeps on idle. Open: how a user powers off on battery (shipping-mode cutoff in the BMS? a long hold of the mute slider?).
 5. Mics: **XVF3800 in the crown.**
 6. Price shown: **$1,499 (Nano) / $2,499 (NX max)**.

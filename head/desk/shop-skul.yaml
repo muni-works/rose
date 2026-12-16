@@ -1,15 +1,16 @@
-# DRAFT for muni-shop data/products/cortex.yaml. Not in muni-shop; Cam copies it over if he wants it.
+# DRAFT for muni-shop data/products/skul.yaml. Not in muni-shop; Cam copies it over if he wants it.
 # Source: rose head/desk/DESK.md (branch claude/desk-head). Design stage: nothing built, every
 # image a render. Specs are model outputs from NODE-BRIEF v1.21 (kind: modelled/derived).
-# Price (Cam 2026-12-16): $1,499 Orin Nano 8 GB; the $2,499 NX 16 GB max becomes a second size (family: cortex) when added.
+# Price (Cam 2026-12-16): $1,499 Orin Nano 8 GB; the $2,499 NX 16 GB max becomes a second size (family: skul) when added.
 # Left out on purpose (see DESK.md §6): battery life, any tok/s or model-size claim,
 # temperatures, ship dates, ipse as a shipping feature, privacy promises beyond the camera shutter, "works on Rose today"
 # (the dock pads aren't designed), certifications.
 # Shutter + hardware mute: in (Cam 2026-12-16). No power button.
-sku: cortex
+# Name (Cam 2026-12-16): Skul, formerly Cortex.
+sku: skul
 category: robots
 order: 2
-name: Cortex
+name: Skul
 line: Desk agent
 summary: Rose's head, on your desk. A face for your frog agents. In design.
 status: preorder # reservations while ORDERS_OPEN is off; price set by Cam 2026-12-16
@@ -20,9 +21,9 @@ deposit_pct: 100
 lead_time_weeks: null
 ships_to: [US]
 shipping_usd: null
-pitch: Cortex is the head of Rose, our humanoid, standing on a desk dock. It has a screen face, a stereo camera, microphones, speakers, its own battery and an NVIDIA Jetson module. On a desk it joins your frog pool as a node, gives your agents a face and a voice, and asks you out loud when they need you. Cortex is at the design stage. Nothing is built.
+pitch: Skul is the head of Rose, our humanoid, standing on a desk dock. It has a screen face, a stereo camera, microphones, speakers, its own battery and an NVIDIA Jetson module. On a desk it joins your frog pool as a node, gives your agents a face and a voice, and asks you out loud when they need you. Skul is at the design stage. Nothing is built.
 statement: The head comes off. It's your desk agent.
-image_caption: Renders of an unbuilt design, on its desk dock. No Cortex has been built.
+image_caption: Renders of an unbuilt design, on its desk dock. No Skul has been built.
 figures_note: Figures from the design files; nothing has been measured.
 specs:
   width_mm:
@@ -64,17 +65,17 @@ colorways:
     name: Render
     swatch: "#0a0b0d"
     images:
-      - { src: /images/cortex/desk-hero.webp, alt: "Cortex on its desk dock, three-quarter view (render)" }
-      - { src: /images/cortex/desk-side.webp, alt: "Cortex on its desk dock, side view (render)" }
-      - { src: /images/cortex/desk-shutter-closed.webp, alt: "Cortex with the camera shutter closed and the screen off (render)" }
-      - { src: /images/cortex/desk-back.webp, alt: "Cortex from the back, USB-C and mic mute (render)" }
+      - { src: /images/skul/desk-hero.webp, alt: "Skul on its desk dock, three-quarter view (render)" }
+      - { src: /images/skul/desk-side.webp, alt: "Skul on its desk dock, side view (render)" }
+      - { src: /images/skul/desk-shutter-closed.webp, alt: "Skul with the camera shutter closed and the screen off (render)" }
+      - { src: /images/skul/desk-back.webp, alt: "Skul from the back, USB-C and mic mute (render)" }
 highlights:
   - title: Your agents get a face.
-    text: Cortex is a node in your frog pool. It shows what your agents are doing and asks you aloud when one needs a decision.
+    text: Skul is a node in your frog pool. It shows what your agents are doing and asks you aloud when one needs a decision.
   - title: A shutter you can see.
     text: A slider covers both camera lenses. When it's closed, the cameras see the back of the slider.
   - title: The head from Rose.
-    text: Cortex is designed as Rose's head, and docks on Rose's neck with the same pads as its desk dock.
+    text: Skul is designed as Rose's head, and docks on Rose's neck with the same pads as its desk dock.
   - title: A mute that cuts the mics.
     text: The switch on the back disconnects the microphones in hardware. Software can see that they're muted, but it can't unmute them.
   - title: One cable.
@@ -90,12 +91,12 @@ sources:
     retrieved: 2026-12-16
 faq:
   - q: Can I buy one?
-    a: No. Cortex is at the design stage, and nothing is built. A reservation puts you on the list, and costs nothing.
+    a: No. Skul is at the design stage, and nothing is built. A reservation puts you on the list, and costs nothing.
   - q: What does reserving cost?
-    a: Nothing. A reservation isn't a purchase. We write when the first Cortex is built and orders open.
+    a: Nothing. A reservation isn't a purchase. We write when the first Skul is built and orders open.
   - q: Does it record?
     a: We won't describe what it records until the software exists and we can show it. The camera shutter covers the lenses whatever the software does.
   - q: What's ipse?
-    a: Our research project on a mind for Rose, built around experience it keeps over time. It's early, it runs in simulation today, and Cortex doesn't ship with it.
+    a: Our research project on a mind for Rose, built around experience it keeps over time. It's early, it runs in simulation today, and Skul doesn't ship with it.
   - q: Does it work on Rose?
     a: It's designed to. Rose isn't built, and the dock is still being designed.
