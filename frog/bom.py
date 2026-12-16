@@ -1,6 +1,6 @@
 """frog line costed BOM (mini / pro / max) at q1 and q10, and margin at candidate prices, by the lymb line's method
 (side-session note lymb-line-spec.md sections 1 and 9): motors at US landed retail, net of 3 % payment fees and a
-3 % warranty reserve, labour at $50/h. 100 % deposit at reservation (Cam, 2026-12-16), so no financing cost.
+3 % warranty reserve, labour at $50/h. paid 100 % up front once priced (Cam, 2026-12-16), so no financing cost.
 Nothing here is a quote; tags say where each figure came from:
   [kp]    kinepedia list price, ~/Developer/actuator.wiki/data/actuators/robstride/<m>.yaml (retrieved 2026-11-29..12-15)
   [lymb]  lymb-line-spec.md section 9 (Cam's shop notes, 2026-12-16), same method

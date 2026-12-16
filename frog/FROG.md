@@ -34,7 +34,7 @@ record (path given, under `~/Developer/actuator.wiki/data/robots/`). **[lymb]** 
   - covers and caps on the thighs and motors
 - **Hop.** Every variant hops. The hop model is in section 3.
 - **Line.** mini / pro / max, one design scaled, with different motors.
-- **100 % deposit**, always.
+- **Payment 100 % up front** once priced. The shop takes no reservations (Cam, 2026-12-16): frog shows as not for sale yet.
 
 ## 2. The line
 
@@ -124,7 +124,7 @@ frog max ($12,999, 30 kg) sits in the empty gap between Lite3 and A2, but its mo
 Notes:
 - The full BOM is in `BOM.csv`.
 - Below about $6,500, mini loses money at q1.
-- Payment is a 100 % deposit at reservation, so there's no financing cost.
+- Payment is 100 % up front once frog is priced, so there is no financing cost. No reservations meanwhile.
 
 ## 6. What blocks a first build
 
@@ -163,7 +163,7 @@ Notes:
 ## 8. Decisions for Cam
 
 1. **Prices:** mini $6,999 / pro $8,999 / max $12,999, with headless at −$1,500. Or drop mini, which earns 10 % at q1 and carries 1.6 kg.
-2. **Reservations before a gait:** do we take 100 % deposits before a sim gait and jump exist?
+2. **When to price:** frog stays not for sale until priced; price it before or after a sim gait and jump exist?
 3. **Unitree positioning:** frog can't match on price with retail RobStride. Publish as an open research platform, or hold until rana?
 4. **max hip:** switch to RS03 (cheaper, lighter, faster for hopping).
 6. **max battery:** one hart max (432 Wh, ships as full Class 9 hazmat by ground) or 2× hart pro. Modelled as hart max.
