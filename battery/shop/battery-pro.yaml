@@ -1,0 +1,26 @@
+# DRAFT for shop.muni.works (rose battery/README.md). Not in muni-shop, not schema-checked. Unbuilt: no pack exists.
+# Claims: nameplate energy only (cell x count). No runtime, cycle life, certification or shipping-by-air claims.
+# Price is a proposal (README section 7), Cam's call. Spares only with or after a robot, US ground only.
+sku: battery-pro
+category: power
+name: Battery pro
+family: battery
+line: Battery brick
+summary: The pro battery brick, 12S1P 21700 Li-ion, 216 Wh nameplate. For Frog mini and Frog pro. In design; reservation only.
+status: waitlist
+price: { amount: 349, currency: USD }
+deposit_pct: 100
+lead_time_weeks: null
+ships_to: [US]
+shipping_usd: null
+shipping_note: US ground only.
+pitch: A sealed, latching battery for Frog mini and Frog pro. One connector carries power and CAN, so the robot reads charge and faults. A fuse and a battery management board are inside. No pack has been built yet.
+image_caption: A render of a study model. No battery has been made.
+specs:
+  configuration: {value: "12S1P, 21700 Li-ion", kind: derived, source: battery/README.md}
+  energy_wh: {value: 216, kind: derived, source: battery/sizing.py, conditions: "nameplate, cell rating x count"}
+  voltage_nominal_v: {value: 43.2, kind: derived, source: battery/sizing.py}
+  mass_kg: {value: 1.24, kind: derived, source: battery/sizing.py, conditions: estimate}
+images:
+  - {path: battery/renders/render-pro.png, caption: "battery pro (render of a study model)"}
+must_not_claim: [runtime, cycle life, charge time, UN38.3 passed, UL/IEC/CE certified, safe, IP rating, air or mail shipping, hot swap]
