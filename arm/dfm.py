@@ -19,6 +19,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+os.environ.setdefault('ROSE_ARM_FRAME', 'fork')   # plate nests + sleeves: the fork's fab (bones: fab_bones.py)
 import rose_fork as F
 import audit as Au
 

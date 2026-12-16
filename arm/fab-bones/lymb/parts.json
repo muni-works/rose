@@ -1,0 +1,129 @@
+[
+ {
+  "part": "shoulder-bone",
+  "process": "SCS CNC 6061-T6 billet, black Class II anodize; 0 cross-holes",
+  "g": 162,
+  "envelope_mm": [
+   82.5,
+   124.0,
+   170.2
+  ],
+  "flags": [
+   "model inside corners R >= 1.6 mm before quoting (prims are sharp)",
+   "no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD"
+  ]
+ },
+ {
+  "part": "j3-out-knuckle",
+  "process": "SCS CNC 6061-T6 billet, black Class II anodize; 2 cross-holes",
+  "g": 63,
+  "envelope_mm": [
+   25.7,
+   82.5,
+   82.5
+  ],
+  "flags": [
+   "model inside corners R >= 1.6 mm before quoting (prims are sharp)"
+  ]
+ },
+ {
+  "part": "j4-body-knuckle",
+  "process": "SCS CNC 6061-T6 billet, black Class II anodize; 2 cross-holes",
+  "g": 89,
+  "envelope_mm": [
+   48.7,
+   124.0,
+   153.5
+  ],
+  "flags": [
+   "model inside corners R >= 1.6 mm before quoting (prims are sharp)",
+   "no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD"
+  ]
+ },
+ {
+  "part": "upper-tube",
+  "process": "SCS laser tube 6061 round 38.10 x 1.65 mm, L 78.1 mm, 4 x 4.5 cross-holes",
+  "g": 40,
+  "envelope_mm": [
+   38.0,
+   38.1,
+   78.1
+  ],
+  "flags": []
+ },
+ {
+  "part": "j4-out-knuckle",
+  "process": "SCS CNC 6061-T6 billet, black Class II anodize; 2 cross-holes",
+  "g": 206,
+  "envelope_mm": [
+   54.7,
+   124.0,
+   153.5
+  ],
+  "flags": [
+   "model inside corners R >= 1.6 mm before quoting (prims are sharp)",
+   "no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD"
+  ]
+ },
+ {
+  "part": "j6-body-knuckle",
+  "process": "SCS CNC 6061-T6 billet, black Class II anodize; 2 cross-holes",
+  "g": 108,
+  "envelope_mm": [
+   45.2,
+   82.5,
+   112.0
+  ],
+  "flags": [
+   "model inside corners R >= 1.6 mm before quoting (prims are sharp)",
+   "no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD"
+  ]
+ },
+ {
+  "part": "forearm-tube",
+  "process": "SCS laser tube 6061 round 38.10 x 1.65 mm, L 82.7 mm, 4 x 4.5 cross-holes",
+  "g": 42,
+  "envelope_mm": [
+   38.0,
+   38.1,
+   82.7
+  ],
+  "flags": []
+ },
+ {
+  "part": "wrist-l",
+  "process": "SCS CNC 6061-T6 billet, black Class II anodize; 0 cross-holes",
+  "g": 117,
+  "envelope_mm": [
+   58.3,
+   82.5,
+   99.7
+  ],
+  "flags": [
+   "model inside corners R >= 1.6 mm before quoting (prims are sharp)",
+   "no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD"
+  ]
+ },
+ {
+  "part": "tool-disc",
+  "process": "SCS laser 1/8 5052",
+  "g": 24,
+  "envelope_mm": [
+   3.2,
+   61.0,
+   61.0
+  ],
+  "flags": []
+ },
+ {
+  "part": "nub",
+  "process": "SCS laser 1/2 6061",
+  "g": 94,
+  "envelope_mm": [
+   12.0,
+   61.0,
+   61.0
+  ],
+  "flags": []
+ }
+]

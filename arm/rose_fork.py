@@ -80,7 +80,8 @@ if LYMB_MINI:
 # can, a tube socket on the arm axis); links are SendCutSend laser-cut round 6061 tube, cross-bolted into the
 # sockets through laser-cut holes (2 x M4 per end; clocking set by the holes, no bonding jig). Base and turret
 # stay the laser-cut plates. Bare by default (ROSE_ARM_BARE=0: skinned, e.g. on Rose). Tubes from SCS's round list only: 25.4 x 1.6, 38.1 x 1.65, 50.8 x 3.18.
-BONES = os.environ.get('ROSE_ARM_FRAME', 'fork') == 'bones'
+# 2026-12-16 (Cam): bones is the lymb line's frame - the default for ROSE_ARM=v10 / lymb-mini; ROSE_ARM_FRAME=fork for the old one.
+BONES = os.environ.get('ROSE_ARM_FRAME', 'bones' if SIZE == 'v10' else 'fork') == 'bones'
 if BONES:   # bare by default; ROSE_ARM_BARE=0 puts the v10.8 skin over the bones (it lofts round each link's own parts)
     os.environ.setdefault('ROSE_ARM_BARE', '1')
 if SIZE == 'mini':
@@ -729,8 +730,16 @@ def distal():
 SCS_TUBE = {'25': (0.0254, 0.0016), '38': (0.0381, 0.00165), '51': (0.0508, 0.00318)}   # SendCutSend round 6061: OD, wall
 TK = 0.005             # knuckle face plate (billet, on a motor face)
 TW = 0.005             # knuckle wall beyond the can
-SOCK_L, SOCK_W = 0.022, 0.0025   # tube socket depth and wall (22 mm: the J3 output knuckle, flange + socket, makes SCS CNC's 1" minimum)
+SOCK_L, SOCK_W = 0.0225, 0.0025   # tube socket depth and wall (22.5 mm: the J3 output knuckle, flange + socket, makes SCS CNC's 1" minimum)
 CLR = 0.004            # can to wall
+
+
+BONE_PARTS = []      # [(part name, process, [prims])], filled by bones(): what gets made, for fab_bones.py
+
+
+def part(name, proc, prims):
+    BONE_PARTS.append((name, proc, list(prims)))
+    return list(prims)
 
 
 def bones_tubes():
@@ -778,7 +787,7 @@ def knuckle_roll(link, m, x, pat, sx, key, ang=0.0, socket=True):
     tube socket toward sx. Returns (prims, x of the socket's floor)."""
     D = SCS_TUBE[key][0]
     rs = D / 2 + SOCK_W
-    P = [disc(link, 'knuckle', x, 'x', max(m['d'] / 2 + 0.002, rs), T_PL, pattern(0.0, 0.0, pat, ang) + [circ(0.0, 0.0, min(0.010, D / 2 - 0.004))])]
+    P = [disc(link, 'knuckle', x, 'x', max(m['d'] / 2 + 0.002, rs), T_PL, pattern(0.0, 0.0, pat, ang) + [circ(0.0, 0.0, min(0.010, D / 2 - 0.004, pat[1] / 2 - pat[2] / 2 - 0.0015))])]   # cable hole, a 1.5 mm web inside the bolt holes
     P[0] = (link, 'knuckle') + P[0][2:]
     xf = x + T_PL if sx > 0 else x
     if socket:
@@ -789,44 +798,49 @@ def knuckle_roll(link, m, x, pat, sx, key, ang=0.0, socket=True):
 def bones():
     """Upper arm, forearm, wrist and tool as bones (see ROSE_ARM_FRAME)."""
     P = []
+    BONE_PARTS.clear()
     ku, kf = bones_tubes()
     T = T_PL
+    sb = []                                            # the shoulder bone's prims
     # ---- upper: the shoulder knuckle (twin: the centre web between the two J2 backs; single: on J2's back,
     #      where the fork's holder B was, so the turret's straddle is unchanged), a neck to J3's back flange
     if TWIN_SH:
         kp, xs = knuckle_pitch('upper', J2M, 0.0, -T / 2, T / 2, pattern(0.0, 0.0, J2M['back']) + [circ(0.0, 0.0, bhole(J2M))], 1, ku)
-        P += kp[:1]                                    # the web; its wall spans the axis already
+        sb += kp[:1]                                   # the web; its wall spans the axis already
         D = SCS_TUBE[ku][0]
         rs = D / 2 + SOCK_W
-        P.append(('upper', 'knuckle', (xs - TW, 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0),
+        sb.append(('upper', 'knuckle', (xs - TW, 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0),
                   [('line', (-rs, -rs), (rs, -rs)), ('line', (rs, -rs), (rs, rs)), ('line', (rs, rs), (-rs, rs)), ('line', (-rs, rs), (-rs, -rs))], (TW, 0.0, 0.0)))
         P += motor_prims('upper', J2M, 'y', 0.0, SH_BACK)
         P += motor_prims('upper', J2M, 'y', 0.0, -SH_BACK, -1)
     else:
         kp, xs = knuckle_pitch('upper', J2M, 0.0, -SH_PB - T / 2, -SH_PB + T / 2, pattern(0.0, 0.0, J2M['back']) + [circ(0.0, 0.0, bhole(J2M))], 1, ku)
-        P += kp[:2]
+        sb += kp[:2]
         P += motor_prims('upper', J2M, 'y', 0.0, SH_BACK)
     D, tw = SCS_TUBE[ku]
     rs = D / 2 + SOCK_W
     kr, xf = knuckle_roll('upper', J3M, X3_CP, J3M['back'], -1, ku, math.pi / 4, socket=False)
-    P += kr
-    P.append(ring('upper', 'knuckle', (xs, 0.0, Z_SH), (X3_CP, 0.0, Z_SH), rs, D / 2 - tw))   # the neck: one billet with both ends
+    sb += kr
+    sb.append(ring('upper', 'knuckle', (xs, 0.0, Z_SH), (X3_CP, 0.0, Z_SH), rs, D / 2 - tw))   # the neck: one billet with both ends
+    P += part('shoulder-bone', 'cnc', sb)
     P += motor_prims('upper', J3M, 'x', 0.0, X3_CP + T)
     # ---- upperd: J3 output flange + socket, tube, J4 body knuckle on J4's back face
     kr, x0 = knuckle_roll('upperd', J3M, X3_OUT, J3M['out'], 1, ku, math.pi / 6)
-    P += kr
     kp, x1 = knuckle_pitch('upperd', J4M, UPPER, -EL_PB - T / 2, -EL_PB + T / 2, pattern(0.0, 0.0, J4M['back']) + [circ(0.0, 0.0, bhole(J4M))], -1, ku)
-    P += kp
-    P.append(tube_seg('upperd', ku, x0, x1))
+    if x1 - x0 < 2 * SOCK_L + 0.020:   # too short for a tube between two sockets (lymb mini): one billet, J3 out to J4 body
+        P += part('elbow-bone', 'cnc', kr + kp + [ring('upperd', 'knuckle', (x0, 0.0, Z_SH), (x1, 0.0, Z_SH), rs, D / 2 - tw)])
+    else:
+        P += part('j3-out-knuckle', 'cnc', kr) + part('j4-body-knuckle', 'cnc', kp)
+        P += part('upper-tube', 'tube', [tube_seg('upperd', ku, x0, x1)])
     P += motor_prims('upperd', J4M, 'y', UPPER, EL_BACK)
     # ---- fore: J4 output knuckle, tube; yoke: J6 body knuckle (bolted: no J5)
     S = stations()
     x_ep, xt = S['x_ep'], S['xt']
     kp, x0 = knuckle_pitch('fore', J4M, UPPER, EL_OUT, EL_OUT + TK, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)], 1, kf)
-    P += kp
+    P += part('j4-out-knuckle', 'cnc', kp)
     kp, x1 = knuckle_pitch('yoke', J6M, W, WR_BACK - TK, WR_BACK, pattern(0.0, 0.0, J6M['back']) + [circ(0.0, 0.0, min(0.010, bhole(J6M)))], -1, kf)
-    P += kp
-    P.append(tube_seg('fore', kf, x0, x1))
+    P += part('j6-body-knuckle', 'cnc', kp)
+    P += part('forearm-tube', 'tube', [tube_seg('fore', kf, x0, x1)])
     P += motor_prims('yoke', J6M, 'y', W, WR_BACK)
     # ---- wrist: one L knuckle - a face plate on J6's output, its wall is J7's back flange at x_ep
     D = SCS_TUBE[kf][0]
@@ -835,16 +849,17 @@ def bones():
     L = x_ep + T - W
     tt = (math.sqrt(max(r6 * r6 - h * h, 0.0)), min(h, r6))
     ol = [('line', (L, -h), (L, h)), ('line', (L, h), tt), ('arc', tt, (tt[0], -tt[1]), (0.0, 0.0), True), ('line', (tt[0], -tt[1]), (L, -h))]
-    P.append(('wrist', 'knuckle', (W, WR_OUT, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, TK, 0.0), pattern(0.0, 0.0, J6M['out']) + [circ(0.0, 0.0, 0.004)]))
+    wl = [('wrist', 'knuckle', (W, WR_OUT, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, TK, 0.0), pattern(0.0, 0.0, J6M['out']) + [circ(0.0, 0.0, 0.004)])]
     ya, yb = -h, WR_OUT + TK
     ol = [('line', (ya, -h), (yb, -h)), ('line', (yb, -h), (yb, h)), ('line', (yb, h), (ya, h)), ('line', (ya, h), (ya, -h))]
-    P.append(('wrist', 'knuckle', (x_ep, 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), ol, (T, 0.0, 0.0),
-              pattern(0.0, 0.0, J7M['back'], math.pi / 4) + [circ(0.0, 0.0, 0.006)]))
+    wl.append(('wrist', 'knuckle', (x_ep, 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), ol, (T, 0.0, 0.0),
+               pattern(0.0, 0.0, J7M['back'], math.pi / 4) + [circ(0.0, 0.0, 0.006)]))
+    P += part('wrist-l', 'cnc', wl)
     P += motor_prims('wrist', J7M, 'x', 0.0, x_ep + T)
     # ---- tool: unchanged
-    P.append(disc('tool', 'sheet', xt, 'x', J7M['d'] / 2 + 0.002, T, pattern(0.0, 0.0, J7M['out'], 0.0)))
+    P += part('tool-disc', 'laser 1/8 5052', [disc('tool', 'sheet', xt, 'x', J7M['d'] / 2 + 0.002, T, pattern(0.0, 0.0, J7M['out'], 0.0))])
     if NUB:
-        P.append(Gm.cylinder('tool', 'nub', (xt + T, 0, Z_SH), (xt + T + NUB_L, 0, Z_SH), J7M['d'] / 2 + 0.002))
+        P += part('nub', 'laser 1/2 6061', [Gm.cylinder('tool', 'nub', (xt + T, 0, Z_SH), (xt + T + NUB_L, 0, Z_SH), J7M['d'] / 2 + 0.002)])
     return P
 
 
