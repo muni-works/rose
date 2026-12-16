@@ -43,7 +43,7 @@ ax.text(450, 278, "one PCB, two stuffings", family="monospace", fontsize=6.5, co
 # bots and buyers
 R = [
     (20, "arm builders, labs", "lymb arms, duets, cells\nanyone's RobStride arm"),
-    (245, "kywy · makers · LeRobot", "kywy (13x LX-225)\nbare board: SO-101 arms\n(Feetech STS), Open Duck,\n, Dynamixel TTL bots"),
+    (245, "kywy · makers · LeRobot", "kywy (13x LX-225)\nbare board: SO-101 arms\n(Feetech STS), Open Duck,\nDynamixel TTL bots"),
     (470, "frog", "quadruped, nerv per leg pair"),
     (695, "rose", "humanoid, nerv per limb"),
 ]
