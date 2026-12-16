@@ -97,3 +97,11 @@ faq:
     a: Our research project on a mind for Rose, built around experience it keeps over time. It's early, it runs in simulation today, and Skul doesn't ship with it.
   - q: Does it work on Rose?
     a: It's designed to. Rose isn't built, and the dock is still being designed.
+progress:
+  updated: 2026-12-16
+  steps:
+    - { title: "Desk design study and renders", state: done }
+    - { title: "Battery chosen", state: done, note: "Three 21700 cells, 54 Wh nameplate." }
+    - { title: "Computer carrier board specified", state: done }
+    - { title: "Prototype print and heat test", state: next }
+    - { title: "Software on the Jetson", state: next }
