@@ -224,4 +224,4 @@ face's rounded corner (the flat face is only about ±50 wide), so the track need
 4. **Camera shutter and hardware mic mute are back in.** **No power button** (Cam weighed a Mac mini-style one, then chose none). The head wakes on USB-C or dock power and sleeps on idle. Open: how a user powers off on battery (shipping-mode cutoff in the BMS? a long hold of the mute slider?).
 5. Mics: **XVF3800 in the crown.**
 6. Price shown: **$1,499 (Nano) / $2,499 (NX max)**.
-7. Software named: **frog**, plus ipse. Cam is considering renaming ipse to **mynd**. That's a rename in the ipse repo, not done here. Until it happens, the listing names neither ipse nor mynd as a shipping feature.
+7. Software named: **frog, plus ipse** (name stays ipse; mynd rename parked). ipse appears on the listing as the research mind Rose is being built for, never as a feature the desk head ships with.

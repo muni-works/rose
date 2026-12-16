@@ -3,7 +3,7 @@
 # image a render. Specs are model outputs from NODE-BRIEF v1.21 (kind: modelled/derived).
 # Price (Cam 2026-12-16): $1,499 Orin Nano 8 GB; the $2,499 NX 16 GB max becomes a second size (family: cortex) when added.
 # Left out on purpose (see DESK.md §6): battery life, any tok/s or model-size claim,
-# temperatures, ship dates, privacy promises beyond the camera shutter, "works on Rose today"
+# temperatures, ship dates, ipse as a shipping feature, privacy promises beyond the camera shutter, "works on Rose today"
 # (the dock pads aren't designed), ipse, certifications.
 # Shutter + hardware mute: in (Cam 2026-12-16). No power button.
 sku: cortex
@@ -95,5 +95,7 @@ faq:
     a: Nothing. A reservation isn't a purchase. We write when the first Cortex is built and orders open.
   - q: Does it record?
     a: We won't describe what it records until the software exists and we can show it. The camera shutter covers the lenses whatever the software does.
+  - q: What's ipse?
+    a: Our research project on a mind for Rose, built around experience it keeps over time. It's early, it runs in simulation today, and Cortex doesn't ship with it.
   - q: Does it work on Rose?
     a: It's designed to. Rose isn't built, and the dock is still being designed.
