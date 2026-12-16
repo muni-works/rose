@@ -289,3 +289,26 @@ The last two share the main input.
 - Motors run **only on a 48 V EPR contract**. Below 48 V, logic and config only.
 - **lymb mini on USB-C with the ~220 W firmware input-power cap: accepted.**
 - Cost: run the real numbers before the cost is accepted (see the PD BOM pricing below).
+
+### PD add-on cost (TI.com product pages, read 2026-12-16)
+
+| part | qty | 1–99 | 1ku | source |
+|---|---:|---:|---:|---|
+| TPS26750 | 1 | $3.507 | $1.736 | https://www.ti.com/product/TPS26750 |
+| TPD4S480 | 1 | $1.926 | $0.86 | https://www.ti.com/product/TPD4S480 |
+| LM74700-Q1 (USB + main input) | 2 | $2.536 | $1.132 | https://www.ti.com/product/LM74700-Q1 |
+| **priced subtotal** | | **$10.51** | **$4.86** | |
+
+- **Not priced; guesses only:**
+  - GCT USB4081 receptacle, ≈$2–4. Its GCT page confirms the 48 V DC / 5 A / 240 W rating
+    (https://gct.co/connector/usb4081); no price is shown.
+  - Two 5 A, ≥80 V NFETs for the USB path, ≈$1–2.
+  - VBUS TVS and ~10 passives, ≈$0.5.
+- **The main-input LM74700 needs a 45 A FET** (TOLL-class, like Q1). It is unpriced, the same
+  gap as IPT015N10N5 in bom.csv. Note: it also adds an ideal diode to the 48 V path whether or not
+  USB-C is fitted.
+- **Total delta:**
+  - ≈ **$14–17 per board at small volume**, ≈ **$8–11 at 1ku**, plus the 45 A FET.
+  - That is above the earlier $8–14 guess at small volume.
+  - Cheaper option: fit the USB-C PD block only on the boards that need it (DNP otherwise), and
+    leave the main input as is. That saves the full delta on lymb / lymb pro / frog / rose boards.
