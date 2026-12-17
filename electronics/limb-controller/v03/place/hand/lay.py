@@ -27,7 +27,8 @@ for i in new:
     sh=i.GetEffectiveShape(ly)
     for o in list(b.GetTracks())+[p for f in b.GetFootprints() for p in f.Pads()]:
       if o.GetNetname()==net or not o.IsOnLayer(ly): continue
-      if sh.Collide(o.GetEffectiveShape(ly),CL):
+      HV={'VIN_IN','VIN','VIN_S','VBUS','BRK_R'}
+      if sh.Collide(o.GetEffectiveShape(ly),pcbnew.FromMM(0.205) if (net in HV or o.GetNetname() in HV) else CL):
         q=o.GetPosition(); bad.append('%s on %s hits %s %s @(%.2f,%.2f)'%(i.GetClass(),b.GetLayerName(ly),o.GetClass(),o.GetNetname(),pcbnew.ToMM(q.x),pcbnew.ToMM(q.y)))
 if '--dry' in sys.argv: print('DRY', 'clear' if not bad else ''); [print(' ',x) for x in sorted(set(bad))[:15]]; sys.exit(0)
 if bad and '--force' not in sys.argv:
