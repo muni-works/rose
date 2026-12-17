@@ -1,6 +1,41 @@
 # nerv v0.3 status (design study)
 
-**NOT ready for fab.** Stop gates S1–S12 are not all closed. The schematic is ERC-clean. The board is **not routed**: after pours, pin swaps and the ported closers it stops at about 135 unconnected at both 110 and 150 mm, so it is not DRC-clean. The strip test and DFM screen were run on the partial 110 board (see Route pass 2).
+**NOT ready for fab.** Stop gates S1–S12 are not all closed. The schematic is ERC-clean. The board is **not fully routed**: on 6 layers, through vias only, with the MCU area opened up, it stops at 113 unconnected pads (82.9% from the router), so it is not DRC-clean. See Route pass 3 and 4.
+
+## Route pass 4 (2026-12-17, 6 layers, through-only, MCU area opened): 82.9%, 113 unconnected
+
+Router diagnosis (vcad-router session): U10's surroundings box the pads in, not board area. Changes made:
+
+- **SH1 shield frame removed** (24 × 20 GND strip on F.Cu). Shielding is the F/B GND pour + stitching. A clip-on can is a later option (PROPOSAL, pending Cam).
+- **J20 (DF40 hat header) moved** from under U10 (78, 23 B) to (101, 21 B), rotation unchanged (90). Pin map unchanged. The nx-hat mating position moves with it.
+- **U15 (Ethernet PHY) moved** from (77.99, 32.68 B) to (91.5, 37 B), clear of U10's bottom pin row.
+- **U10 escape keep-out** in place.py: no parts (so no decoupling or stitch vias) in a ring outside the pads on F, and under the pad rows + exit ring on B.
+
+Same stack as pass 3 (F sig / In1 GND / In2 sig / In3 sig / In4 48 V + GND / B sig, 110 × 46), vcad 283ea8c00 (through vias only), `--effort 2`, then `place/finish.sh`.
+
+| | pass 3 (before) | pass 4 (opened) |
+|---|---|---|
+| router completion | 81.5% (router session baseline 81.1%) | **82.9%** |
+| unconnected pads after finish | 120 | **113** |
+| DRC violations (no exclusions) | 112 | **86** |
+| parity (footprint errors) | 69 | 69 |
+| vias | 967, all through | 1016, all through (950 × 0.45/0.25, 66 × 0.6/0.3) |
+
+DRC violations, pass 4: 43 track_dangling, 2 via_dangling, 19 silk_overlap, 13 silk_over_copper, 1 silk_edge_clearance, 5 lib_footprint_issues, 1 starved_thermal, 1 courtyards_overlap, 1 copper_sliver. No shorts, no clearance errors. Parity 69 is the same artefact set as before: 45 net_conflict (unconnected-pin naming), 19 missing_footprint (PWR_FLAG), 5 BOM-exclude mismatch.
+
+hc_strip (tracks < 0.70 mm removed on the 48 V nets + GND, 563 removed): opens VIN 29, VBUS 5, PC_S 3, VIN_IN 2, VIN_S 0, BRK_R 0. S3 stays open.
+
+Verdict: opening the MCU area is worth +1.4 to +1.8 points and 7 fewer opens. It does not close the board. The remaining gap is the router's fine-pitch fanout (the planner the router session is building). Reports: `place/reports/*_6L_open.*`.
+
+## Route pass 3 (2026-12-16, 6 layers, Cam: "Yes, 6 layers")
+
+- Stack: F sig / In1 GND / In2 sig / In3 sig / In4 48 V + GND split / B sig. 2 oz outer, 1 oz inner. 110 × 46 kept.
+- vcad a5205cb writes blind/micro vias for plane drops (259 on this board) even without `--blind-vias`. Forcing them through afterwards gave 783 violations (199 shorts). Fixed in vcad 283ea8c00 (branch `claude/router-through-only-default`, local, not pushed); all numbers below use that build.
+- Result: 81.5% routed; after finish 120 unconnected, 112 violations (51 track_dangling, 42 silk, 10 starved_thermal, 6 lib_footprint_issues, 1 zones_intersect, 1 sliver), 69 parity.
+- hc_strip: 388 removed; opens VIN 31, VBUS 10, PC_S 3, VIN_IN 1, VIN_S 0, BRK_R 0.
+- DFM: 6 copper layers, 967 vias all through, min annular 0.1, 297 via-in-pad.
+- Cost delta 6L vs 4L (estimates): see `PCB_COST.md`. Reports: `place/reports/*_6L_through.*`.
+
 
 ## Route pass 2 (2026-12-16, after pours, pin swaps, closers): does NOT close at 110 or 150
 All four steps were done. Neither outline reaches DRC-clean. Reports are in `place/reports/`.
