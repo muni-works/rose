@@ -1,4 +1,4 @@
-"""knub + gryp + gryp mini numbers: mass, grip force, stroke, payload left, cost at q1 / q10.
+"""chuk + knub + gryp + gryp mini numbers: mass, grip force, stroke, payload left, cost at q1 / q10.
 python3 numbers.py > numbers.txt
 
 Sources (label on every figure):
@@ -28,11 +28,11 @@ def grip(r_mm, label):
     return out
 
 # ---------------------------------------------------------------- mass tables (g)
-# volumes hand-computed from gen_knub.py / gen_gryp.py geometry (6061 2.70, POM 1.41 g/cm3); unpocketed
-KNUB_ARM = {'adapter Ø52x6 + Ø62x1.5 shoulder, 6061 (geometry)': 35, 'bayonet ring Ø64, 6061 (geometry)': 19,
+# volumes hand-computed from gen_chuk.py / gen_gryp.py geometry (6061 2.70, POM 1.41 g/cm3); unpocketed
+CHUK_ARM = {'adapter Ø52x6 + Ø62x1.5 shoulder, 6061 (geometry)': 35, 'bayonet ring Ø64, 6061 (geometry)': 19,
            'wave spring (est)': 2, '2x Ø4 datum pins (geometry)': 2,
            '9-pos pogo block + eFuse strip PCB (est)': 8}
-KNUB_TOOL = {'tool plate Ø52x5 + 3 lugs, 6061 (geometry)': 30, 'pad strip PCB + 4x M3 (est)': 4}
+CHUK_TOOL = {'tool plate Ø52x5 + 3 lugs, 6061 (geometry)': 30, 'pad strip PCB + 4x M3 (est)': 4}
 
 GRYP = {   # gen_gryp.py: v2 (repo) with the buildable drive; deltas marked
     'v2 side/top/palm plates, plate_l window split (repo + geometry)': 108 + 33 + 22 - 22 + 4,
@@ -53,11 +53,25 @@ MINI = {   # first sizing, not drawn: 2.0 mm 5052, 60 mm stroke, same drive patt
 }
 def tot(d): return sum(d.values())
 
+# ---------------------------------------------------------------- knub ball (gen_chuk.py --knub D): one PA12 print
+import math
+PA12 = 1.01   # g/cm3, MJF PA12
+def knub_mass(D, w=2.0, cut=6.0):
+    """hollow ball, wall w, top cap above the plate cut off (ball top sits `cut` mm into the 5 mm plate),
+    + Ø52x5 plate with 3 lugs (solid print) + 2 steel datum bushings + nothing else (no pads: passive)."""
+    def cap(r, h): return math.pi * h * h * (3 * r - h) / 3          # spherical cap volume
+    R, r = D / 2, D / 2 - w
+    hcut = cut + 5.0                                                  # cap height removed above the plate bottom
+    shell = (4 / 3 * math.pi * (R**3 - r**3) - (cap(R, hcut) - cap(r, max(hcut - w, 0)))) / 1000
+    plate = (math.pi * 26**2 * 5 + 3 * 30 / 360 * math.pi * (28.8**2 - 25.5**2) * 3) / 1000
+    return round(shell * PA12 + plate * PA12 + 2)                     # +2 g bushings + bore inserts (est)
+KNUB_D = {'mini': 64, 'lymb': 72, 'pro': 84}   # mini = chuk OD (Ø64) so it reads as a ball, not a cap; est
+
 # ---------------------------------------------------------------- costs (USD) per unit: (q1, q10, label)
-C_KNUB_ARM = {'adapter + ring, turned 6061 (outsourced)': (45, 16, 'est'), 'wave spring': (4, 2, 'est'),
+C_CHUK_ARM = {'adapter + ring, turned 6061 (outsourced)': (45, 16, 'est'), 'wave spring': (4, 2, 'est'),
              'pogo block 9-pos (Mill-Max class)': (14, 8, 'est'), 'datum pins + screws': (3, 1, 'est'),
              'load-switch PCB (60 V eFuse, assembled)': (20, 7, 'est')}
-C_KNUB_TOOL = {'tool plate, turned 6061': (20, 7, 'est'), 'pad PCB (ENIG, gold pads)': (6, 2, 'est'),
+C_CHUK_TOOL = {'tool plate, turned 6061': (20, 7, 'est'), 'pad PCB (ENIG, gold pads)': (6, 2, 'est'),
               'bushings + screws': (2, 1, 'est')}
 C_GRYP = {'EduLite 05': (82, 75, 'page OpenELAB Oct 20 / q10 est; sheet list price CNY 299'),
           'sheet plates + fingers, in-house 4040': (12, 8, 'est'),
@@ -65,6 +79,7 @@ C_GRYP = {'EduLite 05': (82, 75, 'page OpenELAB Oct 20 / q10 est; sheet list pri
           'hub disc + spacer ring (turned) + Ø8 shaft + 688ZZ': (22, 9, 'est'),
           'guide bars (4040) + POM rub strips': (6, 3, 'est'), 'tips (flat set)': (8, 4, 'est'),
           'UVC cam 12x12': (15, 10, 'est'), 'magnets, dowels, fasteners': (8, 5, 'est')}
+C_KNUB = {'PA12 MJF print, one piece (ball + plate + lugs)': (25, 12, 'est'), '2 steel datum bushings': (2, 1, 'est')}
 C_MINI = {'EduLite 05': (82, 75, 'page OpenELAB Oct 20 / q10 est'), 'sheet parts': (8, 5, 'est'),
           'POM racks + 16T pinion + hub + spacer + bearing': (35, 19, 'est'), 'guide bars + rub strips': (5, 3, 'est'),
           'tips + fasteners': (8, 4, 'est')}
@@ -78,28 +93,32 @@ def table(title, d, unit='g'):
     return out
 
 L = []
-L += table('knub arm half (stays on the arm; counted in arm mass)', KNUB_ARM)
-L += table('knub tool half (on every tool; counts against payload)', KNUB_TOOL)
-L.append('  bare v10 tool-flange disc it replaces: Ø61 x 3.175 5052 ~ 24 g (geometry) -> arm grows ~%d g' % (tot(KNUB_ARM) - 24))
+L += table('chuk arm half (stays on the arm; counted in arm mass)', CHUK_ARM)
+L += table('chuk tool half (on every tool; counts against payload)', CHUK_TOOL)
+L.append('  bare v10 tool-flange disc it replaces: Ø61 x 3.175 5052 ~ 24 g (geometry) -> arm grows ~%d g' % (tot(CHUK_ARM) - 24))
 L.append('')
-L += table('gryp (v2 made buildable), without the knub tool half', GRYP)
-L += table('gryp mini (first sizing), without the knub tool half', MINI)
+L += table('gryp (v2 made buildable), without the chuk tool half', GRYP)
+L += table('gryp mini (first sizing), without the chuk tool half', MINI)
 L.append('')
 L += grip(10, 'gryp'); L += ['  stroke 50 mm/side, 0-100 mm opening (v2 geometry kept); racks 72 = travel + 2r + 2']
 L += grip(8, 'gryp mini'); L += ['  stroke 30 mm/side, 0-60 mm opening']
 L.append('')
-g_tool, m_tool = tot(GRYP) + tot(KNUB_TOOL), tot(MINI) + tot(KNUB_TOOL)
-L.append('payload left at the flange (published, continuous, straight out) after gripper + knub tool half:')
-L.append('  %-9s %8s %14s %14s' % ('arm', 'publ kg', 'gryp %d g' % g_tool, 'gryp mini %d g' % m_tool))
+g_tool, m_tool = tot(GRYP) + tot(CHUK_TOOL), tot(MINI) + tot(CHUK_TOOL)
+L.append('knub ball (gen_chuk.py --knub D; PA12, 2 mm wall, mounts on the chuk like any tool, no pads):')
+for arm, D in KNUB_D.items(): L.append('  %-5s Ø%d  %3d g (geometry, PA12 1.01)' % (arm, D, knub_mass(D)))
+L.append('')
+L.append('payload left (kg) at the chuk (published, continuous, straight out) after each end effector; chuk arm half counted in the arm:')
+L.append('  %-5s %6s %12s %14s %14s %16s' % ('arm', 'publ', 'bare chuk', 'knub ball', 'gryp %d g' % g_tool, 'gryp mini %d g' % m_tool))
 for arm, p in (('mini', 0.6), ('lymb', 1.0), ('pro', 3.0)):
-    L.append('  %-9s %8.2f %14.2f %14.2f' % (arm, p, p - g_tool / 1000, p - m_tool / 1000))
-L.append('  (the knub arm half adds ~%d g past the bare disc: re-run each arm\'s payload model with it; not done here)' % (tot(KNUB_ARM) - 24))
+    k = knub_mass(KNUB_D[arm])
+    L.append('  %-5s %6.2f %12.2f %9.2f (%2dg) %14.2f %16.2f' % (arm, p, p, p - k / 1000, k, p - g_tool / 1000, p - m_tool / 1000))
+L.append('  (the chuk arm half adds ~%d g past the bare disc: re-run each arm\'s payload model with it; not done here)' % (tot(CHUK_ARM) - 24))
 L.append('')
 L.append('cost per unit, USD (q1 / q10); every line is est unless labelled:')
-for title, d in (('knub arm half', C_KNUB_ARM), ('knub tool half', C_KNUB_TOOL), ('gryp mechanics+motor', C_GRYP), ('gryp mini mechanics+motor', C_MINI)):
+for title, d in (('chuk arm half', C_CHUK_ARM), ('chuk tool half', C_CHUK_TOOL), ('gryp mechanics+motor', C_GRYP), ('gryp mini mechanics+motor', C_MINI), ('knub ball (any size)', C_KNUB)):
     a, b = cost(d); L.append('  %-28s %5d / %4d' % (title, a, b))
-na, nb = cost(C_KNUB_ARM); ta, tb = cost(C_KNUB_TOOL); ga, gb = cost(C_GRYP); ma, mb = cost(C_MINI)
+na, nb = cost(C_CHUK_ARM); ta, tb = cost(C_CHUK_TOOL); ga, gb = cost(C_GRYP); ma, mb = cost(C_MINI)
 L.append('  %-28s %5d / %4d   (price ~$399 est)' % ('gryp incl. tool half', ga + ta, gb + tb))
 L.append('  %-28s %5d / %4d   (price ~$249 est)' % ('gryp mini incl. tool half', ma + ta, mb + tb))
-L.append('  %-28s %5d / %4d   vs spec\'s knub $15-25: +$%d-%d per arm at q10' % ('knub per arm (arm half)', na, nb, nb - 25, nb - 15))
+L.append('  %-28s %5d / %4d   vs spec\'s tool changer $15-25: +$%d-%d per arm at q10' % ('chuk per arm (arm half)', na, nb, nb - 25, nb - 15))
 print('\n'.join(L))

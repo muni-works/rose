@@ -1,12 +1,13 @@
-"""knub: the lymb tool changer (working name). One tool-side interface for every arm, two arm-side adapters.
+"""chuk: the lymb tool changer (working name). One tool-side interface for every arm, two arm-side adapters.
 
   arm half  (stays on the arm)  : adapter bolted to J7's output + bayonet ring + wave spring + pogo/eFuse block
   tool half (on every tool)     : tool plate with 3 bayonet lugs, 2 datum bores, contact-pad strip
 
-usage: python3 gen_knub.py [--arm rs00|el05] [--tool] [--locked] > knub.loon
+usage: python3 gen_chuk.py [--arm rs00|el05] [--tool] [--locked] > chuk.loon
   --arm rs00 : lymb and lymb pro (J7 RobStride RS00: output 6x M3 on Ø27)                    [rose_fork.py RS00]
   --arm el05 : lymb mini (J7 EduLite 05: output 6x M4 deep 3 on Ø24, Ø17.7 pilot, 3x Ø4 pins) [EL sheet p2]
   --tool     : add the tool half (a blank tool plate)
+  --knub D   : the tool is the knub ball (Ø D): one PA12 print, plate + lugs + hollow ball, no pad strip
   --locked   : ring turned 45° to locked, tool seated; else ring open and tool 3 mm below
 
 Z-up, mm. The J7 output face is z = 0; tools hang -Z. Interface plane z = -T_AD. The published flange is
@@ -22,7 +23,7 @@ Same loon dialect as muni-master-plan/hardware/gripper/gen_gripper.py (loon2vcad
 import argparse, math
 ap = argparse.ArgumentParser()
 ap.add_argument('--arm', default='rs00', choices=['rs00', 'el05'])
-ap.add_argument('--tool', action='store_true'); ap.add_argument('--locked', action='store_true')
+ap.add_argument('--tool', action='store_true'); ap.add_argument('--knub', type=float, default=0, help='ball tool of this Ø instead of a blank plate'); ap.add_argument('--locked', action='store_true')
 A = ap.parse_args()
 
 R_IF   = 26.0     # adapter and tool-plate body radius (Ø52)
@@ -90,12 +91,12 @@ cut.append(tang_box(23.0, R_SH + 1, HARNESS_W / 2, -5.0, 1.0, 180.0))     # harn
 for a in A_DP:
     x, y = polar(R_DP, a); cut.append(cyl(x, y, ZI - 1, D_DP / 2 - 0.01, 5.0))   # press fit
 adapter = U([cyl(0, 0, ZI, R_IF, T_AD), cyl(0, 0, -T_SH, R_SH, T_SH)])
-part('knub_adapter', DIFF(adapter, cut), 'alu')
+part('chuk_adapter', DIFF(adapter, cut), 'alu')
 
 for a, nm in zip(A_DP, ('pin_round', 'pin_diamond')):
-    x, y = polar(R_DP, a); part(nm, cyl(x, y, ZI - 4.0, D_DP / 2, 8.0), 'steel'); fixed(nm, 'knub_adapter')
+    x, y = polar(R_DP, a); part(nm, cyl(x, y, ZI - 4.0, D_DP / 2, 8.0), 'steel'); fixed(nm, 'chuk_adapter')
 
-part('wave_spring', ring_(R_RI + 0.3, R_SH - 0.3, -T_SH - 1.0, 1.0), 'steel'); fixed('wave_spring', 'knub_adapter')
+part('wave_spring', ring_(R_RI + 0.3, R_SH - 0.3, -T_SH - 1.0, 1.0), 'steel'); fixed('wave_spring', 'chuk_adapter')
 
 rot = TURN if A.locked else 0.0
 z_r1 = -T_SH - 1.0                         # ring top (under the spring)
@@ -104,7 +105,7 @@ ring_body = U([ring_(R_RI, R_RO, ZI, z_r1 - ZI),                  # upper: bore 
                ring_(R_RS, R_RO, z_r0, ZI - z_r0)] +               # skirt: clears the tool lugs
               [sector(R_RI + 0.2, R_RS + 0.1, z_r0, 3.0, a + rot, a + rot + LUG_W) for a in RING_LUG_A])
 win = sector(R_RI - 1, R_RO + 1, ZI + 0.5, z_r1 - ZI, 125.0 + rot, 195.0 + rot, n=10)   # harness window
-part('knub_ring', DIFF(ring_body, [win]), 'alu'); fixed('knub_ring', 'knub_adapter')
+part('chuk_ring', DIFF(ring_body, [win]), 'alu'); fixed('chuk_ring', 'chuk_adapter')
 
 blk = [tang_box(18.3, 23.7, BLK_HALF - 0.3, ZI + 0.2, -1.0, 180.0)]    # pogo body + eFuse strip PCB behind it
 for i, nm in enumerate(PINS):
@@ -112,8 +113,8 @@ for i, nm in enumerate(PINS):
     cx, cy = polar(R_DP, 180.0); tx, ty = polar(t, 90.0 + 180.0)
     proud = 0.5 if nm == 'EN' else 1.0
     blk.append(cyl(cx + tx, cy + ty, ZI - proud, P_D / 2, proud + 0.4))
-part('contact_block', U(blk), 'pcb'); fixed('contact_block', 'knub_adapter')
-ground = 'knub_adapter'
+part('contact_block', U(blk), 'pcb'); fixed('contact_block', 'chuk_adapter')
+ground = 'chuk_adapter'
 
 # ---------------------------------------------------------------- tool half
 if A.tool:
@@ -122,11 +123,17 @@ if A.tool:
             tang_box(R_DP - 2.0, R_DP + 2.0, D_DP / 2 + 0.01, zt - T_TP - 1, zt + 1, A_DP[1]),  # diamond: radial slot
             tang_box(18.0, 24.0, BLK_HALF, zt - 1.6, zt + 0.1, 180.0)]                   # pad strip pocket
     lugs = [sector(R_IF - 0.5, R_RS - 0.4, zt - 3.0, 3.0, a, a + LUG_W) for a in TOOL_LUG_A]
-    part('knub_tool_plate', U([DIFF(cyl(0, 0, zt - T_TP, R_IF, T_TP), tcut)] + lugs), 'alu')
-    part('pad_strip', tang_box(18.2, 23.8, BLK_HALF - 0.2, zt - 1.6, zt, 180.0), 'pcb'); fixed('pad_strip', 'knub_tool_plate')
+    if A.knub:   # passive ball: no pad strip, so the chuk's EN never closes and 48 V / CAN stay dead
+        rb, w = A.knub / 2, 2.0; zc = zt - T_TP - rb + 6.0      # ball top merges into the plate
+        shell = DIFF(f'[translate 0 0 {f(zc)} [sphere {f(rb)}]]', [f'[translate 0 0 {f(zc)} [sphere {f(rb - w)}]]',
+                     cyl(0, 0, zt - T_TP, rb + 1, rb)])
+        part('knub_ball', U([DIFF(cyl(0, 0, zt - T_TP, R_IF, T_TP), tcut[:2]), shell] + lugs), 'pa12')
+    else:
+        part('chuk_tool_plate', U([DIFF(cyl(0, 0, zt - T_TP, R_IF, T_TP), tcut)] + lugs), 'alu')
+    if not A.knub: part('pad_strip', tang_box(18.2, 23.8, BLK_HALF - 0.2, zt - 1.6, zt, 180.0), 'pcb'); fixed('pad_strip', 'chuk_tool_plate')
 
 MATS = ['[material "alu" 0.80 0.81 0.83 0.9 0.35]', '[material "steel" 0.30 0.30 0.34 0.9 0.35]',
-        '[material "pcb" 0.10 0.35 0.20 0.1 0.6]']
-print(';; knub.loon - GENERATED by gen_knub.py --arm %s%s%s' % (A.arm, ' --tool' if A.tool else '', ' --locked' if A.locked else ''))
+        '[material "pcb" 0.10 0.35 0.20 0.1 0.6]', '[material "pa12" 0.18 0.18 0.20 0.0 0.7]']
+print(';; chuk.loon - GENERATED by gen_chuk.py --arm %s%s%s' % (A.arm, ' --tool' if A.tool else '', ' --locked' if A.locked else '') + (' --knub %g' % A.knub if A.knub else ''))
 print('\n'.join(MATS))
 print('[assembly #[%s] #[%s] #[%s] "%s"]' % ('\n '.join(parts), '\n '.join(inst), '\n '.join(joints), ground))

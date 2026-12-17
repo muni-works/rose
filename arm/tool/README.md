@@ -1,8 +1,13 @@
-# knub (tool changer) + gryp + gryp mini: design for review
+# chuk (tool changer) + knub (ball end) + gryp + gryp mini: design for review
 
-Status: design only. Nothing built, bought, quoted or cut. Name locked by Cam: **knub** (the line brief called it "nub").
+Status: design only. Nothing built, bought, quoted or cut. Names locked by Cam (2026-12-16): the tool changer is **chuk** (as in a drill chuck). The line brief called it "nub",
+and earlier commits on this branch called it "knub". **knub** is now the ball end: the arm's default end effector
+when no tool is fitted, a round ball like the Booster K1's hands.
 
-- `gen_knub.py` and `gen_gryp.py` emit loon. Both evaluate with `loon2vcad` and render with `vcad-render`
+Shop names (Cam, 2026-12-16): this doc's "mini / lymb / pro" are the shop's **lymb mini / lymb pro / lymb max**.
+gryp fits lymb pro and max; gryp mini fits lymb mini.
+
+- `gen_chuk.py` and `gen_gryp.py` emit loon. Both evaluate with `loon2vcad` and render with `vcad-render`
   (vcad-app @ 1ef2545, built locally).
 - `numbers.py` gives mass, force, payload and cost. Masses marked "geometry" are hand-computed from the drawn parts.
   Every cost is an estimate unless labelled.
@@ -11,22 +16,23 @@ Status: design only. Nothing built, bought, quoted or cut. Name locked by Cam: *
 
 | render | what |
 |---|---|
-| `knub_rs00_locked_iso.png`, `knub_rs00_open_iso.png` | RS00 arm half + tool plate, from below, locked / open |
-| `knub_arm_rs00_face.png`, `knub_arm_el05_face.png` | arm half tool face: bolts, datum pins, 9-pos contact strip at 180° |
+| `chuk_rs00_locked_iso.png`, `chuk_rs00_open_iso.png` | RS00 arm half + tool plate, from below, locked / open |
+| `chuk_arm_rs00_face.png`, `chuk_arm_el05_face.png` | arm half tool face: bolts, datum pins, 9-pos contact strip at 180° |
+| `knub_mini_iso.png` | knub ball Ø64 locked on the mini chuk (lymb/pro balls: `knub_*.loon`, render opt-in `KNUB_RENDER=1`, slow) |
 | `gryp_iso_open.png`, `gryp_section.png` (y=0), `gryp_drive_section.png` (x=0) | gryp at 100 mm open: racks, 20T pinion, hub, spacer, 688ZZ, guide bars |
 
 **D27 source:** no D27 decision doc was found in `muni-master-plan` or `rose`.
 The only source is one line in the side-session notes (`nerv-ecosystem.md`): "two datum pins,
 quarter-turn ring, 48 V + CAN-FD contacts, mate-last enable". The rest is my design.
 
-## 1. knub
+## 1. chuk
 
 **One tool-side interface for the whole line, two arm-side adapters.**
 - The tool side (Ø52) is the same on mini, lymb and pro: any tool fits any arm.
 - The arm side has two bolt patterns:
   - lymb and pro: J7 = RS00, 6× M3 on Ø27.
   - mini: J7 = EduLite 05, 6× M4 ▼3 on Ø24, Ø17.7 pilot, 3× Ø4 pins.
-  - Same part outline either way: `gen_knub.py --arm rs00|el05`.
+  - Same part outline either way: `gen_chuk.py --arm rs00|el05`.
 
 The radial layout gives every feature its own ring, so nothing shares space with the motor's pilot, pins or bolts:
 
@@ -46,7 +52,7 @@ The radial layout gives every feature its own ring, so nothing shares space with
 | contacts | 9 pogo pins at 2.54 in the arm half, gold pads in the tool plate: 48 V ×2, GND ×2, CANH, CANL, MOT_A, MOT_B, EN |
 | mate-last | EN stands 0.5 mm proud vs 1.0 mm for the rest: it closes only when seated and breaks first |
 | switching | tool 48 V stays dead until EN closes. A 60 V eFuse (TPS2660 class) sits on the contact strip's PCB. The tool straps EN to GND. Inrush is limited on the arm side, so the pins never make or break live current |
-| CAN | the knub sits on nerv's **bus B**, which nerv's DESIGN.md already lists as "J5, J6 (RS02), J7 (RS00), gripper" (XT30 2+2). CAN 2.0 at 1 Mbit today (EL05 manual); the contacts are fine for CAN-FD. nerv's J15 (4th CAN-FD, "second limb or tool bus") is the upgrade path for a CAN-FD tool, at the cost of 2 more harness conductors |
+| CAN | the chuk sits on nerv's **bus B**, which nerv's DESIGN.md already lists as "J5, J6 (RS02), J7 (RS00), gripper" (XT30 2+2). CAN 2.0 at 1 Mbit today (EL05 manual); the contacts are fine for CAN-FD. nerv's J15 (4th CAN-FD, "second limb or tool bus") is the upgrade path for a CAN-FD tool, at the cost of 2 more harness conductors |
 | MOT_A/B | optional pass-through for nerv's J16 (DRV8871 brushed, 12 V, ILIM 0.78 A, "gripper or tool without a RobStride"). Needs 2 more conductors in the J7 coil. It's what makes a light gryp mini possible (§3) |
 | harness | RS00 and EduLite are not hollow. The J7 harness keeps rose_fork's 3/4-turn coil round the J7 cartridge, then enters the adapter at 180° through a notch in the wall and shoulder. The ring has a 70° window, so the cable clears it open and locked. Roll stays ±180° |
 | tool ID | by CAN ID (gryp = a fixed motor ID), no ID pin |
@@ -56,6 +62,27 @@ Mass (as drawn, unpocketed): arm half **66 g**. It replaces the ~24 g bare tool-
 Tool half **34 g**. Pocketing could take ~30% off both; not done.
 Cost (est): arm half $86 / $34 at q1 / q10; tool half $28 / $10.
 The spec assumed a $15–25 cap. At q10 this adds ~$9–19 per arm, ~0.3–0.6 points of margin on a $2,999 lymb.
+
+## 1b. knub (ball end)
+
+**It's a tool: it mounts on the chuk like gryp does.** Arm end = chuk, always. `gen_chuk.py --tool --locked --knub D`.
+
+- **Body:** one PA12 (MJF) print: the standard Ø52 tool plate with the 3 bayonet lugs and 2 datum bores,
+  and a hollow ball of 2 mm wall hanging off it. Two pressed steel bushings in the datum bores.
+- **No pad strip.** knub is passive, so the chuk's mate-last EN never closes: 48 V and CAN stay dead
+  at the face whenever the arm wears the ball. Firmware reads "no tool on bus" as knub.
+- **Size per arm:** mini Ø64 (= the chuk ring OD, the smallest that reads as a ball not a cap), lymb Ø72, pro Ø84.
+- **Mass (geometry, PA12):** mini 34 g, lymb 40 g, pro 51 g. Cost ~$27 / $13 (q1 / q10, est), one size or all three.
+
+Why not fixed:
+- A fixed ball would have to come off for every tool. Mounted, the swap is one quarter-turn.
+- It makes the chuk the one arm end on every arm, so there's no second end-cap part to keep in step.
+- It costs ~34–51 g of payload, which is under 6% on every arm.
+- The case for fixed: the ball becomes structure and takes pushes and falls. Here those loads go through the bayonet lugs
+  and the PA12 lugs. If bench pushes crack lugs, print the plate in alu and keep the PA12 ball (+~25 g).
+  That's a v1 call.
+- The ball doesn't cover the chuk ring (Ø64 OD at the top). On the mini, the Ø64 ball is flush with it.
+  A soft TPU sleeve over ring + ball is an option if Cam wants one continuous round end.
 
 ## 2. gryp (lymb, pro): v2 made buildable (`gen_gryp.py`)
 
@@ -70,7 +97,7 @@ output is a flange, not a shaft, so the pinion needs a hub. And v2's racks were 
 - **Guide:** each rack is captured between the pinion and a routed guide bar (70×50 framed, 3.175) with a POM rub strip.
   Upgrade path if that's sloppy: MGN7 rail. Two carriages need ≥ 2×carriage + 2×stroke ≈ 145 mm of rail
   (MGN7C), longer than the 70 mm body.
-- **Mount:** plate_top loses the Ø61 lobe and its 6× M3, and carries the knub tool plate (4× M3).
+- **Mount:** plate_top loses the Ø61 lobe and its 6× M3, and carries the chuk tool plate (4× M3).
 - **Mass: 542 g + 34 g tool half = 576 g.** v2's 485 g had no guide, hub, spacer or bearing.
 - **Grip:** from the sheet's stall table (a gripper holds at stall), with η 0.8:
 
@@ -93,7 +120,7 @@ output is a flange, not a shaft, so the pinion needs a hub. And v2's racks were 
   - Mass: 368 g + 34 g = **402 g**.
   - Grip: 55 N per finger continuous, 300 N peak. Stroke 30 mm per side.
   - Cost: $166 / $116.
-- **Light version:** drive it from nerv's J16 brushed channel through the knub's MOT_A/B pins.
+- **Light version:** drive it from nerv's J16 brushed channel through the chuk's MOT_A/B pins.
   - An N20-class gearmotor + leadscrew (self-locking, so no holding current) puts ~150 g in reach.
   - No electronics in the tool, but no encoder: it's position-blind unless you add a sensor.
   - It's not RobStride and not CAN. Cam's call.
@@ -112,25 +139,26 @@ That's a 30-second look.
 
 ## 5. Payload left (published, continuous, straight out, at the flange)
 
-| arm | published | with gryp (576 g) | with gryp mini (402 g) |
-|---|---:|---:|---:|
-| mini | 0.60 kg | 0.02 (don't pair) | **0.20** |
-| lymb | 1.00 kg | **0.42** | 0.60 |
-| pro | 3.00 kg | **2.42** | 2.60 |
+| arm | published | bare chuk | knub ball | with gryp (576 g) | with gryp mini (402 g) |
+|---|---:|---:|---:|---:|---:|
+| mini | 0.60 kg | 0.60 | **0.57** (Ø64, 34 g) | 0.02 (don't pair) | **0.20** |
+| lymb | 1.00 kg | 1.00 | **0.96** (Ø72, 40 g) | **0.42** | 0.60 |
+| pro | 3.00 kg | 3.00 | **2.95** (Ø84, 51 g) | **2.42** | 2.60 |
 
 - The brief's "mini ~0.45 / lymb ~0.5 / pro ~2.5" assumed 150 g and 485 g grippers: correct the brief.
 - These are flange-equivalent numbers. The CoM offset (§2) costs a few more percent.
-- The knub arm half adds ~42 g to every arm beyond the bare disc. Re-run each arm's payload model with it
+- The chuk arm half adds ~42 g to every arm beyond the bare disc. Re-run each arm's payload model with it
   (not done here). The mini's wrist is EduLites, so its model is the most sensitive.
 
 ## 6. Cost and what blocks a first build
 
 | | q1 | q10 |
 |---|---:|---:|
-| knub arm half (per arm) | $86 | $34 |
-| knub tool half (per tool) | $28 | $10 |
+| chuk arm half (per arm) | $86 | $34 |
+| chuk tool half (per tool) | $28 | $10 |
 | gryp incl. tool half | $203 | $138 |
 | gryp mini (EduLite) incl. tool half | $166 | $116 |
+| knub ball (PA12 print + bushings) | $27 | $13 |
 
 EduLite at $82: a reseller page read on Oct 20 (repo notes). The sheet lists ¥299.
 
@@ -144,8 +172,9 @@ Blockers:
 5. The bayonet ramps and detent aren't modelled (flat lugs in the CAD). gryp mini isn't drawn.
 
 ## Decisions that are Cam's
+- knub mounted on the chuk (recommended) or fixed to J7; and the ball sizes Ø64 / Ø72 / Ø84.
 - One tool interface across the line (recommended) or a sized pair.
-- Knub at ~$34 per arm at q10 vs the spec's $15–25, or v0 arms with a plain cap and the knub later.
+- Chuk at ~$34 per arm at q10 vs the spec's $15–25, or v0 arms with a plain cap and the chuk later.
 - gryp mini: EduLite at ~402 g (0.20 kg left on the mini), or a J16 brushed drive to chase 150 g.
 - Accept gryp at 576 g and correct the brief's payload-left numbers.
 - EN on a pogo pin with a local eFuse (recommended), or no switching.
