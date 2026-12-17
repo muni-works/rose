@@ -15,3 +15,4 @@ Tools: `place/hand/` look (render), map (ASCII free map), free (via sites), lay 
 - PD_LDO3V3: B 60.91,34.43 → 60.92,35.71 (R95.1 to R96.1).
 - +3V3: B from U22.32 to C16 (61.1,32.93 → 63.58,34.2); In2 from via 59.36,37.39 → 59.8,38.0 → 65.9,38.0 → via 66.36,37.91 (joins the C43 and R97 islands).
 - Findings: every free spot within 1.3 mm of U22's open pins is blocked on some layer (In2 I2C_SDA/INA_ALERT, In3 PD_VBUS/PD_ADC2, B PD_PATH_EN). Closing U22 needs neighbours moved by hand. The same holds for U18/U13 +5V and WD_OK at U2. See place/hand/triage_67.txt.
+- Board with hand work is tracked as place/nerv_hand.kicad_pcb (nerv_routed.kicad_pcb is router output and gitignored).
