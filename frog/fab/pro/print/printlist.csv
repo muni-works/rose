@@ -1,0 +1,14 @@
+part,qty per robot,material,size
+paw,4,TPU 95A,42 x 42 x 42 mm
+cap-hip,4,PETG,89 x 89 x 13 mm
+cap-hip-ring,4,PETG,90 x 90 x 2 mm
+cap-knee,4,PETG,87 x 87 x 56 mm
+thigh-cover,4,PETG,174 x 153 x 2 mm
+skin-a,1,PETG,215 x 212 x 147 mm
+skin-b,1,PETG,215 x 212 x 147 mm
+accent-a,1,PETG,213 x 202 x 8 mm
+accent-b,1,PETG,213 x 202 x 8 mm
+saddle,1,PETG,198 x 131 x 5 mm
+handle,1,PETG,140 x 36 x 14 mm
+neck-collar,1,PETG,68 x 68 x 26 mm
+estop-collar,1,PETG,40 x 40 x 3 mm

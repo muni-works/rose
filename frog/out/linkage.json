@@ -1,0 +1,117 @@
+{
+ "mini": {
+  "stroke": [
+   36,
+   142
+  ],
+  "torque_cap_where_lever_below_mm": 14.25,
+  "capped_knee_deg": [
+   36,
+   38,
+   40,
+   136,
+   138,
+   140,
+   142
+  ],
+  "rod_len": 148.05094093783975,
+  "F_rod_design": 2385.964912280702,
+  "rod": {
+   "tube": [
+    10.0,
+    null,
+    "6061-T6 solid rod, ends drilled + tapped M6 (RH / LH)"
+   ],
+   "pin": 6.0,
+   "rod_end": "M6 male rod end, PTFE-lined (POSA6 class), RH + LH",
+   "eye": 18.0,
+   "ball": 8.0,
+   "lay": 2,
+   "axle": 8.0
+  },
+  "sf": {
+   "buckling": 6.391934829160611,
+   "rod_yield": 7.900181525939038,
+   "rod_end_static": 3.7720588235294117,
+   "pin_shear": 2.9625680722271395,
+   "pin_bending": 2.1330490120035406,
+   "plate_bearing": 4.65924705882353
+  }
+ },
+ "pro": {
+  "stroke": [
+   32,
+   116
+  ],
+  "torque_cap_where_lever_below_mm": 16.0,
+  "capped_knee_deg": [
+   110,
+   112,
+   114,
+   116
+  ],
+  "rod_len": 189.848345638362,
+  "F_rod_design": 4500.0,
+  "rod": {
+   "tube": [
+    12.0,
+    null,
+    "6061-T6 solid rod, ends drilled + tapped M8 (RH / LH)"
+   ],
+   "pin": 8.0,
+   "rod_end": "M8 male rod end, PTFE-lined (POSA8 class), RH + LH",
+   "eye": 24.0,
+   "ball": 10.0,
+   "lay": 2,
+   "axle": 8.0
+  },
+  "sf": {
+   "buckling": 4.273833227828593,
+   "rod_yield": 6.031857894892402,
+   "rod_end_static": 3.3333333333333335,
+   "pin_shear": 2.792526803190927,
+   "pin_bending": 2.1934028708699644,
+   "plate_bearing": 3.293866666666667
+  }
+ },
+ "max": {
+  "stroke": [
+   36,
+   144
+  ],
+  "torque_cap_where_lever_below_mm": 28.5,
+  "capped_knee_deg": [
+   36,
+   38,
+   40,
+   136,
+   138,
+   140,
+   142,
+   144
+  ],
+  "rod_len": 296.13712350492074,
+  "F_rod_design": 8421.052631578947,
+  "rod": {
+   "tube": [
+    16.0,
+    null,
+    "6061-T6 solid rod, ends drilled + tapped M10 (RH / LH)"
+   ],
+   "pin": 10.0,
+   "rod_end": "M10 male rod end, PTFE-lined (POSA10 class), RH + LH",
+   "eye": 28.0,
+   "ball": 14.0,
+   "lay": 2,
+   "axle": 12.0
+  },
+  "sf": {
+   "buckling": 2.966515190546435,
+   "rod_yield": 5.730265000147782,
+   "rod_end_static": 2.9687500000000004,
+   "pin_shear": 2.331650797586175,
+   "pin_bending": 1.6787885742620459,
+   "plate_bearing": 2.2002
+  }
+ }
+}

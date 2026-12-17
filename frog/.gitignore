@@ -6,3 +6,4 @@ out/*/stl/
 out/*/frog-*.loon
 out/*/cortex.loon
 out/frog-lineup.loon
+fab/*/print/*.stl
