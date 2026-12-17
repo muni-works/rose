@@ -1,2 +1,186 @@
 plane layers kept trace-free: [In1Cu, In4Cu]
 [    0.0s] routing 284 nets
+[2026-12-17T02:08:42Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net L33_PG at (8.06, 2.61)/(2.08, 2.62) has no clearance-legal grid attachment — the pad at (2.08, 2.62) is walled in on all 6 copper layers by GND (8), L33_SW (1) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:08:56Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net PDC_IRQ at (1.37, 62.66)/(6.71, 64.21) has no clearance-legal grid attachment — the pad at (1.37, 62.66) is walled in on all 6 copper layers by GND (4), BMS_VC3 (1) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:09:39Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net XVF_DP at (5.55, 52.62)/(51.81, 59.99) has no clearance-legal grid attachment — the pad at (5.55, 52.62) is walled in on all 6 copper layers by BMS_VDD (13), BAT_N (10), BMS_SRN (6) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:09:47Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net HDMI_SDA_1V8 at (27.43, 59.57)/(38.88, 41.41) has no clearance-legal grid attachment — the pad at (38.88, 41.41) is walled in on all 6 copper layers by CAM0_SCL (5), GND (4), BAT_P (2) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:09:52Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net +1V8 at (50.11, 13.74)/(89.00, 25.82) has no clearance-legal grid attachment — the pad at (89.00, 25.82) is walled in on all 6 copper layers by CAM1_D1_N (2), +3V3 (1), CAM1_CK_N (1) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:10:11Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net DOCK_DN at (76.00, 71.65)/(51.81, 57.99) has no clearance-legal grid attachment — the pad at (51.81, 57.99) is walled in on all 6 copper layers by HUB_XO (7), +3V3 (2), HUB_RST (2) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:11:58Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net +3V3 at (6.55, 2.62)/(3.64, 2.62) has no clearance-legal grid attachment — the pad at (3.64, 2.62) is walled in on all 6 copper layers by GND (4) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:12:02Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — terminal of net DP1_L3_N at (2.61, 73.61)/(34.62, 49.60) has no clearance-legal grid attachment — the pad at (2.61, 73.61) is walled in on all 6 copper layers by DDC_EN (8), DP1_L2_P (7), +3V3 (6) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:12:59Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net PCIE_TXC0_P at (41.41, 76.66)/(17.25, 51.00) has no clearance-legal grid attachment — the pad at (17.25, 51.00) is walled in on all 6 copper layers by DP1_L0_N (6), PCIE_TXC0_N (6), HDMI_SCL (5) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:13:08Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net MUTE_STATUS at (74.12, 13.97)/(45.88, 41.41) has no clearance-legal grid attachment — the pad at (45.88, 41.41) is walled in on all 6 copper layers by CAM1_IO1 (6), +1V8 (1), +5V (1) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:13:15Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net PD_SCL at (45.56, 52.82)/(6.71, 67.81) has no clearance-legal grid attachment — the pad at (45.56, 52.82) is walled in on all 6 copper layers by +3V3 (7), DP1_L2_N (7), +3V3_M2 (6) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:13:35Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 1 connection(s) infeasible at current rules — terminal of net CAM0_SCL at (7.25, 26.25)/(69.62, 49.60) has no clearance-legal grid attachment — the pad at (7.25, 26.25) is walled in on all 6 copper layers by GND (5), PCIE_TX0_N (5), CAM0_IO0 (3) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:15:27Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net +3V3 at (6.55, 2.62)/(3.64, 2.62) has no clearance-legal grid attachment — the pad at (3.64, 2.62) is walled in on all 6 copper layers by GND (4) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:17:08Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net HAT_MOSI_1V8 at (36.62, 49.60)/(59.18, 67.08) has no clearance-legal grid attachment — the pad at (36.62, 49.60) is walled in on all 6 copper layers by +3V3 (7), HAT_MISO_1V8 (7), HAT_VBAT (7) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:17:32Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net HDMI_CEC_1V8 at (37.88, 41.41)/(18.04, 65.17) has no clearance-legal grid attachment — the pad at (37.88, 41.41) is walled in on all 6 copper layers by DP1_L2_P (8), DP1_L2_N (7), DP1_L1_P (2) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:19:26Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net L33_PG at (8.06, 2.61)/(2.08, 2.62) has no clearance-legal grid attachment — the pad at (2.08, 2.62) is walled in on all 6 copper layers by GND (8), L33_SW (1) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:19:38Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net PD_SCL at (45.56, 52.82)/(6.71, 67.81) has no clearance-legal grid attachment — the pad at (45.56, 52.82) is walled in on all 6 copper layers by VSYS_OR (12), GND (7), BAT_P (6) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:20:01Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net PD_SCL at (45.56, 52.82)/(6.71, 67.81) has no clearance-legal grid attachment — the pad at (45.56, 52.82) is walled in on all 6 copper layers by VSYS_OR (15), M2_SW (9), +3V3 (7) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:20:30Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net DOCK_DN at (76.00, 71.65)/(51.81, 57.99) has no clearance-legal grid attachment — the pad at (51.81, 57.99) is walled in on all 6 copper layers by HUB_RST (6), DOCK_DP (5), +3V3 (2) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:20:32Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net CHG_HD1 at (43.26, 9.57)/(58.94, 12.31) has no clearance-legal grid attachment — the pad at (43.26, 9.57) is walled in on all 6 copper layers by CHG_IN (7), +5V (3), CHG_SW1 (3) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:20:34Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net PD_SDA at (64.12, 49.60)/(62.92, 11.51) has no clearance-legal grid attachment — the pad at (62.92, 11.51) is walled in on all 6 copper layers by CHG_IADPT (6), FORCE_REC (6), MUTE_STATUS (6) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:22:24Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net L33_PG at (8.06, 2.61)/(2.08, 2.62) has no clearance-legal grid attachment — the pad at (2.08, 2.62) is walled in on all 6 copper layers by GND (8), L33_SW (1) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:22:36Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net VBUS_C at (27.56, 68.91)/(11.85, 63.12) has no clearance-legal grid attachment — the pad at (27.56, 68.91) is walled in on all 6 copper layers by GND (10), HD_TX1_P (2), HD_TX2_N (2) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:23:47Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net DOCK_DN at (76.00, 71.65)/(51.81, 57.99) has no clearance-legal grid attachment — the pad at (51.81, 57.99) is walled in on all 6 copper layers by HUB_UP_DP (7), HAT_RX_1V8 (4), +3V3 (2) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:25:49Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net L33_PG at (8.06, 2.61)/(2.08, 2.62) has no clearance-legal grid attachment — the pad at (2.08, 2.62) is walled in on all 6 copper layers by GND (8), L33_SW (1) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:25:59Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net HDMI_HPD at (11.12, 65.83)/(2.94, 70.88) has no clearance-legal grid attachment — the pad at (11.12, 65.83) is walled in on all 6 copper layers by USBC_DN (2), DP1_L0_N (1), DP1_L2_N (1) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:26:29Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net +1V8 at (50.11, 13.74)/(89.00, 25.82) has no clearance-legal grid attachment — the pad at (50.11, 13.74) is walled in on all 6 copper layers by VBUS_PD (4), OR3_G (3), CHG_VIN (2) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:27:08Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net DOCK_DP at (76.00, 69.11)/(51.81, 57.49) has no clearance-legal grid attachment — the pad at (76.00, 69.11) is walled in on all 6 copper layers by DOCK_VBUS (11), GND (8), OR1_G (1) at the current rules and grid pitch 0.459 mm
+[2026-12-17T02:27:09Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net HUB_XI at (72.61, 76.26)/(54.25, 61.43) has no clearance-legal grid attachment — the pad at (54.25, 61.43) is walled in on all 6 copper layers by HUB_RST (8), MDI1_N (7), HAT_SYNC_1V8 (4) at the current rules and grid pitch 0.459 mm
+[ 1240.2s] first pass done: 2546 traces, 1167 vias
+pruned dead copper: 22 traces, 0 vias
+anchored 328 track ends into their pads
+split after clean-up: +1V8, +3V3, +3V3_HDR, +5V, +5V_HDMI, BAT_N, CC1, CC2, CHG_BAT, CHG_HD1, CHG_ILIM, CHG_LD2, CHG_PROCHOT, CHG_SW2, CHG_VDDA, CHG_VIN, CHRG_OK, DP1_L2_P, ETH_A_N, HAT_RX, HAT_SCK, HDMI_CEC, HDMI_HPD, HDMI_SDA, HD_TX0_N, HUB_CFG0, I2S_SCLK, L33_PG, M2_EN, M2_FB, M2_VREG, NTC2_CMP, NTC2_HOT, NTC_A, PDC_SCL, PD_3V3, PD_SCL, PRES_B, V12, VBUS_C, VBUS_PD, VSYS_CHG, VSYS_OR
+[ 1240.4s] second pass on 43 split nets
+second pass on +1V8, +3V3, +3V3_HDR, +5V, +5V_HDMI, BAT_N, CC1, CC2, CHG_BAT, CHG_HD1, CHG_ILIM, CHG_LD2, CHG_PROCHOT, CHG_SW2, CHG_VDDA, CHG_VIN, CHRG_OK, DP1_L2_P, ETH_A_N, HAT_RX, HAT_SCK, HDMI_CEC, HDMI_HPD, HDMI_SDA, HD_TX0_N, HUB_CFG0, I2S_SCLK, L33_PG, M2_EN, M2_FB, M2_VREG, NTC2_CMP, NTC2_HOT, NTC_A, PDC_SCL, PD_3V3, PD_SCL, PRES_B, V12, VBUS_C, VBUS_PD, VSYS_CHG, VSYS_OR: islands 97 -> 114
+[ 1367.0s] direct links on 43 split nets
+[ 1367.0s] link 1/43 +1V8
+[ 1367.0s] link 2/43 +3V3
+[ 1367.1s] link 3/43 +3V3_HDR
+[ 1367.1s] link 4/43 +5V
+[ 1367.2s] link 5/43 +5V_HDMI
+[ 1367.2s] link 6/43 BAT_N
+[ 1367.2s] link 7/43 CC1
+[ 1367.3s] link 8/43 CC2
+[ 1367.3s] link 9/43 CHG_BAT
+[ 1367.3s] link 10/43 CHG_HD1
+[ 1367.4s] link 11/43 CHG_ILIM
+[ 1367.4s] link 12/43 CHG_LD2
+[ 1367.4s] link 13/43 CHG_PROCHOT
+[ 1367.5s] link 14/43 CHG_SW2
+[ 1367.5s] link 15/43 CHG_VDDA
+[ 1367.5s] link 16/43 CHG_VIN
+[ 1367.6s] link 17/43 CHRG_OK
+[ 1367.6s] link 18/43 DP1_L2_P
+[ 1367.6s] link 19/43 ETH_A_N
+[ 1367.6s] link 20/43 HAT_RX
+[ 1367.7s] link 21/43 HAT_SCK
+[ 1367.7s] link 22/43 HDMI_CEC
+[ 1367.7s] link 23/43 HDMI_HPD
+[ 1367.8s] link 24/43 HDMI_SDA
+[ 1367.8s] link 25/43 HD_TX0_N
+[ 1367.8s] link 26/43 HUB_CFG0
+[ 1367.9s] link 27/43 I2S_SCLK
+[ 1367.9s] link 28/43 L33_PG
+[ 1367.9s] link 29/43 M2_EN
+[ 1368.0s] link 30/43 M2_FB
+[ 1368.0s] link 31/43 M2_VREG
+[ 1368.0s] link 32/43 NTC2_CMP
+[ 1368.0s] link 33/43 NTC2_HOT
+[ 1368.1s] link 34/43 NTC_A
+[ 1368.1s] link 35/43 PDC_SCL
+[ 1368.1s] link 36/43 PD_3V3
+[ 1368.2s] link 37/43 PD_SCL
+[ 1368.2s] link 38/43 PRES_B
+[ 1368.2s] link 39/43 V12
+[ 1368.3s] link 40/43 VBUS_C
+[ 1368.3s] link 41/43 VBUS_PD
+[ 1368.3s] link 42/43 VSYS_CHG
+[ 1368.4s] link 43/43 VSYS_OR
+direct-linked 3 leftover pad pairs
+[ 1368.4s] stitching 43 split nets to planes
+[ 1368.5s] stitch 1/43 +1V8
+[ 1368.5s] stitch 2/43 +3V3
+[ 1368.5s] stitch 3/43 +3V3_HDR
+[ 1368.5s] stitch 4/43 +5V
+[ 1368.5s] stitch 5/43 +5V_HDMI
+[ 1368.5s] stitch 6/43 BAT_N
+[ 1368.5s] stitch 7/43 CC1
+[ 1368.5s] stitch 8/43 CC2
+[ 1368.5s] stitch 9/43 CHG_BAT
+[ 1368.5s] stitch 10/43 CHG_HD1
+[ 1368.5s] stitch 11/43 CHG_ILIM
+[ 1368.5s] stitch 12/43 CHG_LD2
+[ 1368.5s] stitch 13/43 CHG_PROCHOT
+[ 1368.5s] stitch 14/43 CHG_SW2
+[ 1368.5s] stitch 15/43 CHG_VDDA
+[ 1368.5s] stitch 16/43 CHG_VIN
+[ 1368.5s] stitch 17/43 CHRG_OK
+[ 1368.5s] stitch 18/43 DP1_L2_P
+[ 1368.5s] stitch 19/43 ETH_A_N
+[ 1368.5s] stitch 20/43 HAT_RX
+[ 1368.5s] stitch 21/43 HAT_SCK
+[ 1368.5s] stitch 22/43 HDMI_CEC
+[ 1368.5s] stitch 23/43 HDMI_HPD
+[ 1368.5s] stitch 24/43 HDMI_SDA
+[ 1368.5s] stitch 25/43 HD_TX0_N
+[ 1368.5s] stitch 26/43 HUB_CFG0
+[ 1368.5s] stitch 27/43 I2S_SCLK
+[ 1368.5s] stitch 28/43 L33_PG
+[ 1368.5s] stitch 29/43 M2_EN
+[ 1368.5s] stitch 30/43 M2_FB
+[ 1368.5s] stitch 31/43 M2_VREG
+[ 1368.5s] stitch 32/43 NTC2_CMP
+[ 1368.5s] stitch 33/43 NTC2_HOT
+[ 1368.5s] stitch 34/43 NTC_A
+[ 1368.5s] stitch 35/43 PDC_SCL
+[ 1368.5s] stitch 36/43 PD_3V3
+[ 1368.5s] stitch 37/43 PD_SCL
+[ 1368.5s] stitch 38/43 PRES_B
+[ 1368.5s] stitch 39/43 V12
+[ 1368.5s] stitch 40/43 VBUS_C
+[ 1368.5s] stitch 41/43 VBUS_PD
+[ 1368.5s] stitch 42/43 VSYS_CHG
+[ 1368.5s] stitch 43/43 VSYS_OR
+[ 1368.5s] repairs done
+trimmed leaf copper: 147 traces, 71 vias
+Routed 92.3% of connections in 1368.9 s: 2546 traces, 1167 vias, 0 synthesized pours -> place/nx_hat_routed.kicad_pcb
+unrouted nets (45): +1V8, +3V3, +3V3_HDR, +5V, +5V_HDMI, BAT_N, BMS_PRES, CC1, CC2, CHG_BAT, CHG_HD1, CHG_ILIM, CHG_LD2, CHG_PROCHOT, CHG_SW2, CHG_VDDA, CHG_VIN, CHRG_OK, DP1_L2_P, ETH_A_N, HAT_RX, HAT_SCK, HDMI_CEC, HDMI_HPD, HDMI_SDA, HD_TX0_N, HUB_CFG0, I2S_SCLK, L33_PG, L33_SW, M2_EN, M2_FB, M2_VREG, NTC2_CMP, NTC2_HOT, NTC_A, PDC_SCL, PD_3V3, PD_SCL, PRES_B, V12, VBUS_C, VBUS_PD, VSYS_CHG, VSYS_OR
+  PD_3V3 (0.98,52.18) -> (5.23,60.09): blocked by BMS_VC1, GND, BMS_PRES, +3V3_M2, B1_S, B2_S, BAT_N, BMS_VTB, ~nc~J20~5
+  PD_3V3 (5.23,60.09) -> (1.37,63.68): blocked by GND, PDC_IRQ, B2_S, BMS_VC2
+  BMS_PRES (3.30,58.99) -> (2.82,60.52): blocked by GND
+  VBUS_C (11.85,63.12) -> (4.13,63.28): blocked by BMS_AVDD, GND, BMS_VC1, BMS_VC2, BMS_LD, BMS_VC3, BMS_VDD, DP1_L0_N, DP1_L2_N, M2_BOOT, PDC_SDA, USBC_DN, VBUS_PD
+  PDC_SCL (0.98,51.16) -> (6.71,64.61): blocked by BMS_VC1, GND, PDC_IRQ, PD_DRAIN, BMS_PRES, B1_S, B2_S, BAT_N, BMS_LD, BMS_VC2, BMS_VTB, M2_BOOT, PDC_SDA, PD_3V3, VBUS_PD, ~nc~J20~5
+  NTC_A (12.35,56.73) -> (1.02,65.26): blocked by +3V3_M2, B3_S, CC2, GND, PD_DRAIN, B2_S, BAT_N, BMS_VC0, BMS_VC1, BMS_VC2, BMS_VC3, BMS_VTB, CC1, PDC_IRQ, PDC_SDA, PD_3V3, PD_VBUS5, VBUS_C, VBUS_PD, ~nc~U16~20
+  VBUS_PD (37.10,8.18) -> (5.45,63.28): blocked by B3_S, BMS_PRES, BMS_SRN, CAM0_D1_N, GND, +3V3_M2, PCIE_TXC2_P, PRES_C, +1V8, +3V3, BAT_N, BMS_CHG, BMS_DSG, BMS_SRP, BMS_VC0, BMS_VC1, BMS_VTB, CAM0_CK_N, CAM0_CK_P, CAM0_D1_P, CAM0_IO0, CAM0_IO1, CAM0_SCL, CAM0_SDA, CHG_HD2, FORCE_REC, MIC_5V, NTC_A, NTC_B, PCIE_TX1_N, PCIE_TX1_P, PCIE_TX2_N, PCIE_TX2_P, PCIE_TX3_N, PCIE_TX3_P, PCIE_TXC1_N, PCIE_TXC1_P, PCIE_TXC2_N, PCIE_TXC3_N, PCIE_TXC3_P, PDC_SDA, PRES_A, VSYS_CHG, XVF_DN, XVF_DP, ~nc~J31~58, ~nc~U16~20, ~nc~U1~11, ~nc~U1~13
+  +5V (38.06,13.50) -> (4.91,2.65): blocked by GND, VSYS_CHG, +3V3, CHG_SW2, MIC_5V, PCIE_TXC2_P, VSYS_OR
+  PDC_SCL (0.98,51.16) -> (4.16,5.80): blocked by BMS_NS, GND, Q_CHG_G, TAP1, TAP2, B1_S, B2_S, Q_DSG_G, BAT_N, BMS_DD, BMS_VC0, CHG_SW2, PCIE_TX3_N, PD_3V3, TAP3, ~nc~J13~6, ~nc~J13~7, ~nc~J20~4, ~nc~J32~22, ~nc~J32~23
+  L33_PG (8.06,2.61) -> (2.08,2.62): blocked by GND, +3V3, L33_SW, +5V, L33_FB
+  +3V3 (6.55,2.62) -> (3.64,2.62): blocked by GND, +5V, L33_SW
+  +5V (4.91,2.65) -> (2.58,1.14): blocked by GND, +3V3, L33_EN, L33_FB
+  L33_SW (1.52,2.62) -> (3.08,2.62): blocked by GND, +3V3, L33_FB, L33_PG
+  +3V3 (3.64,2.62) -> (2.58,2.62): blocked by GND, L33_PG, L33_SW
+  +1V8 (89.00,25.82) -> (94.00,3.95): blocked by +3V3, CAM1_I2C_EN, CAM1_SDA, GND, CAM1_CK_N, CAM1_CK_P, CAM1_D1_N, CAM1_IO0, CAM1_IO1, CAM1_SCL, CAM1_SCL_1V8, CAM1_SDA_1V8
+  CC1 (3.83,76.03) -> (2.87,64.61): blocked by CC2, DP1_L1_P, GND, HD_CK_N, M2_SW, PD_3V3, PD_VBUS5, PD_DRAIN, +3V3, +5V_HDMI, BMS_LD, BMS_VC1, BMS_VC2, BMS_VC3, DDC_EN, DP1_L1_N, DP1_L2_N, DP1_L2_P, DP1_L3_N, HDMI_HPD, HD_TX0_N, HD_TX0_P, HD_TX1_P, M2_BOOT, M2_SS, PDC_IRQ
+  BAT_N (8.86,62.12) -> (1.14,73.08): blocked by BMS_AVDD, BMS_VC3, CC2, GND, M2_BOOT, PDC_IRQ, PD_3V3, BMS_VC2, PD_DRAIN, +3V3, BMS_LD, BMS_VDD, DP1_L2_N, HDMI_HPD, HD_CK_N, HD_TX0_N, M2_SS, M2_SW, PDC_SCL, PDC_SDA, PD_1V5
+  HDMI_HPD (11.12,65.83) -> (2.94,70.88): blocked by +3V3, +5V_HDMI, HDMI_SCL, M2_SS, PD_IRQ, M2_SW, CC2, GND, BMS_VC1, BMS_VC3, DP1_L0_N, HDMI_CEC, HDMI_SDA, HD_TX0_N, PD_1V5, PD_3V3, PD_SCL, PD_SDA, USBC_DN, ~nc~U32~6
+  HDMI_CEC (11.62,65.83) -> (6.38,72.26): blocked by DDC_EN, GND, HDMI_HPD, HD_TX0_N, PD_IRQ, +3V3, BMS_VC1, CC2, DP1_L0_N, DP1_L3_N, HDMI_SCL, HDMI_SDA, HD_TX0_P, HD_TX1_P, M2_SS, M2_SW, PD_SDA, USBC_DN, ~nc~U32~5
+  HDMI_SDA (14.25,68.50) -> (10.12,65.83): blocked by +5V_HDMI, HDMI_HPD, HDMI_SCL, PD_IRQ, BMS_VC1, CC2, DP1_L0_N, DP1_L0_P, DP1_L1_N, GND, HDMI_CEC, HD_CK_N, M2_SS, M2_SW, PD_SDA, USBC_DN, ~nc~U32~8
+  HDMI_HPD (12.75,68.50) -> (11.12,65.83): blocked by +5V_HDMI, DP1_L1_N, GND, CC2, DP1_L0_N, DP1_L0_P, HDMI_CEC, HD_CK_N, M2_SS, M2_SW, PD_IRQ, PD_SDA, USBC_DN, ~nc~U32~6
+  HDMI_SDA (10.12,65.83) -> (6.56,70.63): blocked by +5V_HDMI, HDMI_SCL, M2_SW, PD_IRQ, +3V3, BMS_VC1, CC2, DP1_L3_N, GND, M2_SS, PD_SDA, USBC_DN, ~nc~U32~8
+  +5V_HDMI (8.18,65.99) -> (13.25,68.50): blocked by DP1_L1_N, HDMI_SCL, PD_IRQ, PD_SDA, BMS_VC1, BMS_VC3, CC2, DP1_L0_N, DP1_L0_P, DP1_L2_N, GND, HDMI_HPD, HD_CK_N, M2_SS, M2_SW
+  CHG_SW2 (46.79,4.50) -> (59.93,9.32): blocked by +5V_MOD, CHG_BT2, CHG_HD2, CHG_REGN, M5_PG, VSYS_CHG, VSYS_OR, +5V, BAT_P, CHG_BATDRV, CHG_LD1, GND, M5_BOOT, M5_MODE, M5_SS, M5_SW, M5_VREG
+  CHG_VIN (55.71,13.74) -> (55.04,11.47): blocked by +3V3, CHG_IN, CHG_SW1, OR3_G, VBUS_PD, VSYS_OR
+  CHG_HD1 (43.26,9.57) -> (58.94,12.31): blocked by +3V3, +5V, CHG_SW1, VBUS_PD, GND, +5V_MOD, CHG_BT1, CHG_IN, CHG_VIN, M5_BOOT, M5_SW, NTC2_CMP, OR3_CAP, OR3_G, VSYS_CHG, VSYS_OR
+  NTC2_CMP (47.65,9.79) -> (62.92,10.71): blocked by +3V3, GND, +5V, +5V_MOD, BAT_P, CHG_BT1, CHG_BT2, CHG_IN, CHG_LD1, CHG_LD2, CHG_REGN, CHG_SW1, CHG_VDDA, CHG_VIN, M5_BOOT, M5_SW, NTC2_HOT, OR3_G, PD_SCL, VBUS_PD, VSYS_OR
+  NTC2_HOT (50.11,12.72) -> (62.92,10.31): blocked by CHG_LD1, GND, NTC_B, VBUS_PD, +3V3, +5V_MOD, BAT_P, CHG_BT1, CHG_C1, CHG_REGN, CHG_SW1, CHG_VDDA, CHG_VIN, NTC2_CMP, OR3_CAP, OR3_G, VSYS_OR
+  CHG_LD2 (1.92,19.07) -> (58.94,10.31): blocked by +1V8, +3V3, +5V, CHG_BT2, GND, PCIE_TX2_P, VBUS_PD, CHG_SW1, +5V_MOD, BMS_NS, CAM0_D0_N, CAM0_D0_P, CAM0_D1_N, CHG_BT1, CHG_IN, CHG_LD1, CHG_REGN, CHG_VIN, FORCE_REC, MIC_5V, MIC_ON, NTC2_CMP, OR3_CAP, OR3_G, PCIE_TXC2_P, PDC_SDA, Q_DSG_G, VSYS_CHG, VSYS_OR
+  PRES_B (5.98,51.21) -> (61.72,67.05): blocked by BAT_N, BAT_RAW, DDC_EN, DP1_L0_N, HAT_CS, HAT_CS_1V8, HAT_MISO_1V8, HAT_TX, HAT_VBAT, HDMI_SDA, HUB_RST, HUB_XI, PCIE_TX0_P, PCIE_TXC0_P, V12, VWIDE, +3V3_M2, BMS_VDD, GND, HAT_SYNC_1V8, HDMI_SCL, PCIE_WAKE, XVF_DN, XVF_DP, +3V3, +5V, +5V_MOD, B3_S, BMS_CHG, BMS_DSG, BMS_SRN, BMS_SRP, BMS_VC0, DP1_L0_P, DP1_L1_N, DP1_L1_P, DP1_L2_N, DP1_L3_N, DP1_L3_P, HAT_MOSI_1V8, HAT_RX_1V8, HAT_SCK_1V8, HAT_USB_DN, HDMI_CEC_1V8, HDMI_HPD_1V8, HDMI_SCL_1V8, HDMI_SDA_1V8, HUB_CFG1, HUB_CFG2, HUB_CR, HUB_OCS, HUB_PLL, HUB_RBIAS, M2_EN, M2_MODE, MDI0_N, MDI1_N, NTC_A, PCIE_CLKREQ, PCIE_TX0_N, PCIE_TXC0_N, PDC_SDA, PD_IRQ, PD_SDA, PRES_C, USBC_DN, USBC_DP, ~nc~J31~55, ~nc~J31~57, ~nc~J31~59, ~nc~J31~68
+  CHG_PROCHOT (68.73,12.89) -> (62.92,11.91): blocked by CHG_IN, CHG_PSYS, PD_SDA, +3V3, CHG_IADPT, CHG_IBAT, CHG_ILIM, CHG_SW1, CHG_VDDA, CHG_VIN, CHRG_OK, GND, MIC_ON, POWER_EN
+  CHG_ILIM (64.68,12.40) -> (61.53,13.30): blocked by CHG_IADPT, CHG_IBAT, CHG_PSYS, GND, CHG_VDDA, BAT_P, CHG_IN, CHG_SW1, CHG_VIN, PD_SDA, POWER_EN
+  CHRG_OK (68.33,13.01) -> (60.73,13.30): blocked by CHG_IADPT, CHG_IBAT, CHG_VDDA, CHG_VIN, GND, +3V3, BAT_P, CHG_ILIM, CHG_IN, CHG_PROCHOT, CHG_SW1, MIC_ON, PD_SDA, POWER_EN
+  VSYS_OR (38.65,56.50) -> (25.30,60.56): blocked by DP1_L1_P, M2_MODE, HDMI_SDA_1V8, +1V8, +5V_MOD, BAT_N, DDC_EN, DP1_L3_N, DP1_L3_P, GND, HAT_CS_1V8, HDMI_SCL, HDMI_SCL_1V8, M2_VREG, PCIE_TXC0_N, PCIE_TXC0_P, PCIE_WAKE, PD_IRQ, PD_SDA, USBC_DN, VWIDE, XVF_DN, XVF_DP
+  +1V8 (28.43,59.57) -> (19.98,65.17): blocked by +3V3_M2, M2_EN, M2_FB, M2_MODE, M2_SS, M2_VREG, +5V, GND, DDC_EN, DP1_L3_N, DP1_L3_P, HDMI_SCL_1V8, HDMI_SDA_1V8, M2_PG, PCIE_WAKE, PRES_A, USBC_DP, VSYS_OR, VWIDE, ~nc~U31~0, ~nc~U31~2
+  M2_EN (22.14,56.07) -> (24.17,61.86): blocked by DP1_L0_N, M2_SS, M2_SW, +3V3_M2, BMS_VDD, BAT_N, DDC_EN, DP1_L0_P, DP1_L1_N, GND, HDMI_CEC_1V8, HDMI_HPD_1V8, HDMI_SDA, M2_MODE, M2_PG, PD_SDA, VSYS_OR
+  M2_VREG (25.99,61.51) -> (23.17,61.86): blocked by M2_FB, M2_MODE, M2_SS, DDC_EN, DP1_L3_P, GND, M2_EN, M2_PG, M2_SW, PRES_A, VSYS_OR
+  VSYS_OR (22.55,60.56) -> (22.14,57.09): blocked by +3V3_M2, BMS_VDD, DP1_L0_P, DP1_L1_N, GND, HDMI_CEC_1V8, HDMI_HPD_1V8, HDMI_SDA, M2_BOOT, M2_SW, PD_SDA
+  HUB_CFG0 (58.30,67.11) -> (57.69,58.99): blocked by HAT_RX_1V8, HUB_CFG2, HUB_RST, VWIDE, +1V8, +3V3, DOCK_DN, DOCK_VBUS, HAT_CS, HAT_MISO_1V8, HAT_MOSI_1V8, HAT_SCK_1V8, HAT_TX_1V8, HAT_USB_DN, HAT_USB_DP, HAT_VBAT, HUB_CFG1, HUB_CR, HUB_LP, HUB_PLL, HUB_VBUSDET, HUB_XI, HUB_XO, MDI0_N, MDI1_N
+  HAT_SCK (57.55,74.03) -> (64.90,66.44): blocked by HAT_SYNC, HAT_TX, ID_SDA, +3V3, GND, HAT_CS_1V8, HAT_MISO, HAT_RX, +1V8, ESTOP_1V8, HAT_CS, HAT_MOSI, HAT_USB_DN, HAT_USB_DP, HAT_VBAT, HUB_CR, HUB_LP, HUB_PLL, HUB_XI, HUB_XO, ID_SCL, MDI0_N, MDI1_N, WB_HO
+  HAT_RX (58.83,74.03) -> (64.90,65.78): blocked by HAT_SYNC, HAT_TX, HAT_USB_DN, ID_SDA, +3V3, GND, HAT_CS_1V8, HAT_MISO, +3V3_HDR, ESTOP_1V8, HAT_CS, HAT_MOSI, HAT_SCK, HAT_USB_DP, HAT_VBAT, HUB_CR, HUB_LP, HUB_PLL, HUB_XI, HUB_XO, ID_SCL, MDI0_N, WB_HO, WB_SW
+  +3V3_HDR (64.75,72.23) -> (64.90,65.13): blocked by HAT_MISO, GND, HAT_CS, +3V3, DOCK_DP, ESTOP_1V8, ETH_A_P, HAT_MOSI, HAT_RX, HAT_SCK, HAT_SYNC, HAT_TX, HAT_USB_DN, HAT_USB_DP, HAT_VBAT, HUB_CR, HUB_LP, HUB_XI, HUB_XO, WB_HO, WB_SW, ~nc~U41~11
+  +3V3 (63.24,67.17) -> (56.25,61.43): blocked by HAT_RX_1V8, HAT_SYNC, HAT_TX, HUB_UP_DN, MDI0_N, VWIDE, +1V8, DOCK_DN, GND, HAT_CS, HAT_MOSI, HAT_TX_1V8, HAT_USB_DP, HUB_CFG1, HUB_LP, HUB_RST, HUB_XO, MDI1_N, PRES_B, V12
+  +1V8 (59.18,65.13) -> (59.18,70.33): blocked by GND, HAT_CS_1V8, HAT_MISO, HAT_MISO_1V8, HAT_MOSI, HAT_MOSI_1V8, HAT_RX_1V8, HAT_SCK_1V8, HAT_SYNC, HAT_SYNC_1V8, HAT_TX_1V8, HAT_USB_DN, HAT_VBAT, HUB_CR, HUB_PLL, HUB_XI, ID_SCL, ID_SDA, MDI0_N, MDI1_N, VWIDE, ~nc~U41~8
+  PD_SCL (63.62,49.60) -> (62.92,11.11): blocked by +1V8, CHG_IADPT, CHG_IBAT, CHG_PSYS, FORCE_REC, MUTE_STATUS, PD_SDA, PWR_HOLD3, CHG_VDDA, MDI0_P, +3V3, +5V_MOD, CAM0_SCL, CAM0_SDA, CAM1_CK_N, CAM1_CK_P, CAM1_D0_N, CAM1_D0_P, CAM1_D1_N, CAM1_D1_P, CAM1_IO0, CAM1_IO1, CHG_IN, CHG_PROCHOT, CHG_SW1, CHG_VIN, MDI1_N, MIC_ON, NTC2_CMP, PWR_HOLD, ~nc~U1~188, ~nc~U1~189
+  CHG_BAT (26.28,2.28) -> (61.13,9.32): blocked by +1V8, +5V, +5V_MOD, BAT_P, CHG_HD2, CHG_REGN, CHG_SW2, M5_PG, M5_SW, VBUS_PD, VSYS_CHG, VSYS_OR, CHG_BATDRV, CHG_BT2, GND, CHG_IN, CHG_LD1, CHG_SW1, M5_BOOT, M5_MODE, M5_SS, M5_VREG
+  DP1_L2_P (3.59,73.46) -> (33.62,49.60): blocked by +1V8, +5V_HDMI, DP1_L1_N, DP1_L1_P, GND, HDMI_HPD, HD_CK_N, HD_TX0_N, PCIE_WAKE, PD_SDA, PRES_A, XVF_DP, HDMI_CEC, HDMI_SDA, M2_SW, +3V3_M2, BMS_VDD, DP1_L2_N, +3V3, +5V, BAT_N, BMS_DSG, BMS_VC1, CC2, DP1_L0_N, DP1_L0_P, DP1_L3_N, HDMI_CEC_1V8, HDMI_HPD_1V8, HDMI_SCL, HDMI_SCL_1V8, HD_TX0_P, HD_TX1_P, M2_BOOT, M2_SS, PCIE_CLKREQ, PCIE_RX0_N, PCIE_RX2_P, PCIE_RX3_N, PCIE_RX3_P, PCIE_TXC0_N, PCIE_TXC0_P, PD_IRQ, PRES_C, USBC_DN, USBC_DP, VBUS_C, XVF_DN, ~nc~J31~5, ~nc~J31~67, ~nc~U31~17, ~nc~U31~19, ~nc~U31~8
+  M2_FB (15.10,56.37) -> (25.17,61.86): blocked by +3V3_M2, BMS_VDD, M2_MODE, M2_SS, M2_SW, PD_SDA, PRES_A, +5V_HDMI, BMS_CHG, BMS_LD, BMS_SRN, DDC_EN, DP1_L0_N, DP1_L0_P, DP1_L1_N, DP1_L2_N, GND, HDMI_CEC_1V8, HDMI_HPD, HDMI_HPD_1V8, HDMI_SDA, M2_BOOT, M2_EN, M2_PG, M2_VREG, VSYS_OR, ~nc~U31~17, ~nc~U31~19
+  PD_SCL (45.56,52.82) -> (6.71,67.81): blocked by +1V8, +3V3, +3V3_M2, +5V_HDMI, BAT_P, DDC_EN, DP1_L1_P, HAT_CS_1V8, HAT_SCK_1V8, HDMI_CEC_1V8, HDMI_HPD, HDMI_HPD_1V8, HDMI_SCL, HDMI_SCL_1V8, HDMI_SDA, M2_BOOT, M2_MODE, M2_SS, M2_SW, PD_IRQ, USBC_DP, VSYS_OR, GND, HDMI_CEC, HDMI_SDA_1V8, M2_VREG, PD_SDA, USBC_DN, +5V, +5V_MOD, BAT_N, BMS_VC1, BMS_VC3, CC2, DP1_L0_N, DP1_L0_P, DP1_L1_N, DP1_L3_N, DP1_L3_P, HAT_MISO_1V8, HAT_MOSI_1V8, HAT_SYNC_1V8, M2_EN, M2_PG, PCIE_TXC0_N, PCIE_TXC0_P, PCIE_WAKE, PRES_A, VBUS_C, VWIDE, XVF_DN, XVF_DP, ~nc~U31~6, ~nc~U31~7, ~nc~U31~8, ~nc~U32~5
+  I2S_SCLK (66.12,49.60) -> (78.05,55.05): blocked by +5V, CHG_VIN, GND, I2S_FS, +1V8, +5V_MOD, AMPL_SD, DOCK_VBUS, I2S_DOUT, MDI0_P, MDI1_P, PWR_HOLD, ~nc~U1~204, ~nc~U1~206, ~nc~U1~208, ~nc~U1~210, ~nc~U1~212, ~nc~U21~9
+  ETH_A_N (61.09,76.67) -> (63.91,74.03): blocked by ETH_B_N, ID_SCL, MDI0_N, +3V3_HDR, ID_SDA, +1V8, ETH_A_P, ETH_B_P, HUB_PLL, MDI0_P
+  CC2 (36.75,70.64) -> (1.98,73.25): blocked by -
+  CHG_VDDA (61.07,7.69) -> (70.30,13.69): blocked by -
+  HD_TX0_N (1.27,68.01) -> (17.75,68.50): blocked by -
+  V12 (79.15,58.53) -> (79.17,59.61): blocked by -
+  VSYS_CHG (34.09,12.51) -> (10.30,5.54): blocked by -

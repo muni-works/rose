@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); HAT = os.path.dirname(HERE)
 KI = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
 LIBS = {'nxhat': os.path.join(HAT, 'lib', 'nxhat.pretty')}
 W, H = 100.0, 79.0
-MARGIN, GAP = 0.5, 0.25
+MARGIN, GAP = 0.5, 0.5
 BEGIN, END = ';; ---- placement (place/place.py)', ';; ---- end placement'
 MODULE = (13.0, 3.5, 83.5, 50.5)          # module shadow on the top (x0, y0, x1, y1)
 RAILS = {'GND', '+3V3', '+5V', '+1V8', '+5V_MOD', 'VSYS_OR', 'BAT_N'}
