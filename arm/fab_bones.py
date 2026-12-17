@@ -1,6 +1,9 @@
 """Bones fab package: one STEP per made part + a DFM report against SendCutSend's published rules.
 
     ROSE_ARM=lymb-mini python3 arm/fab_bones.py OUTDIR       (or ROSE_ARM=v10 [ROSE_ARM_TWIN_SH=1])
+    The frame is rose_fork's default (kit since 2026-12-16); ROSE_ARM_FRAME=bones for the billet package.
+    kit: plates are laser parts in their zero-pose frame; tubes get 2 tab slots per end (the tongue's clocking)
+    and the 2 x M4 cross-holes at rose_fork.KIT_BOLT, along z.
     with $VCAD set, each part also gets a B-rep STEP (vcad export --strict-brep); parts whose booleans crack get none
 
 Parts come from rose_fork.BONE_PARTS (ROSE_ARM_FRAME=bones). Tubes are written along +Y from the origin, as SCS
@@ -22,7 +25,6 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-os.environ.setdefault('ROSE_ARM_FRAME', 'bones')
 import rose_fork as F
 import rose_arm_geom as Gm
 from rose_arm_geom import add, sub, mul, unit
@@ -40,6 +42,29 @@ def prim_solid(p):
         cut = F.prim_loon((link, mat, sub(o, mul(n, 0.001)), u, v, h, add(vec, mul(n, 0.002))))
         body = '[difference %s %s]' % (cut, body)      # loon: [difference cutter body]
     return body
+
+
+def dxf(fn, prim):
+    """A flat part's sketch (outline + holes, in metres) as an R12 DXF in mm: what a laser house cuts from."""
+    ents = []
+    def seg(it):
+        if it[0] == 'line':
+            (x0, y0), (x1, y1) = it[1], it[2]
+            ents.append('0\nLINE\n8\n0\n10\n%.4f\n20\n%.4f\n11\n%.4f\n21\n%.4f' % (x0 * 1e3, y0 * 1e3, x1 * 1e3, y1 * 1e3))
+        else:
+            a, b, c, ccw = it[1], it[2], it[3], it[4]
+            r = math.hypot(a[0] - c[0], a[1] - c[1])
+            t0 = math.degrees(math.atan2(a[1] - c[1], a[0] - c[0]))
+            t1 = math.degrees(math.atan2(b[1] - c[1], b[0] - c[0]))
+            if not ccw:
+                t0, t1 = t1, t0
+            ents.append('0\nARC\n8\n0\n10\n%.4f\n20\n%.4f\n40\n%.4f\n50\n%.4f\n51\n%.4f' % (c[0] * 1e3, c[1] * 1e3, r * 1e3, t0 % 360, t1 % 360))
+    for it in prim[5]:
+        seg(it)
+    for h in (prim[7] if len(prim) > 7 else []):
+        for it in h:
+            seg(it)
+    open(fn, 'w').write('0\nSECTION\n2\nENTITIES\n' + '\n'.join(ents) + '\n0\nENDSEC\n0\nEOF\n')
 
 
 def union(xs):
@@ -92,16 +117,31 @@ def main(out):
             D = 2 * abs(p[5][0][1][0])
             key = [k for k, (d, t) in F.SCS_TUBE.items() if abs(d - D) < 1e-4][0]
             Dm, t = F.SCS_TUBE[key]
-            body = F.prim_loon(Gm.cylinder(name, 'tube', (0, 0, 0), (0, L, 0), Dm / 2))
-            cut = F.prim_loon(Gm.cylinder(name, 'tube', (0, -0.001, 0), (0, L + 0.001, 0), Dm / 2 - t))
-            solid = '[difference %s %s]' % (cut, body)
-            for y in [s for s in X_HOLE] + [L - s for s in X_HOLE]:
-                solid = '[difference %s %s]' % (F.prim_loon(Gm.cylinder('x', 'x', (0, y, -Dm), (0, y, Dm), R_HOLE)), solid)
+            def tube_solid(through):
+                body = F.prim_loon(Gm.cylinder(name, 'tube', (0, 0, 0), (0, L, 0), Dm / 2))
+                cut = F.prim_loon(Gm.cylinder(name, 'tube', (0, -0.001, 0), (0, L + 0.001, 0), Dm / 2 - t))
+                sol = '[difference %s %s]' % (cut, body)
+                XH = F.KIT_BOLT if F.KIT else X_HOLE
+                if F.KIT:   # tab slots at both ends, at +/-x (the tongue lies in the tube file's x-y plane)
+                    a = F.KT / 2 + 0.0001
+                    spans = [(-Dm, 2 * Dm)] if through else [(Dm / 2 - t - 0.0005, t + 0.001), (-Dm / 2 - 0.0005, t + 0.001)]
+                    for y0 in (-0.001, L - F.KIT_TAB - 0.0001):
+                        for x0, w in spans:      # vcad's B-rep booleans crack on one or the other, tube by tube
+                            box = F.prim_loon(('x', 'x', (x0, y0, -a), (1, 0, 0), (0, 1, 0),
+                                               [('line', (0, 0), (w, 0)), ('line', (w, 0), (w, F.KIT_TAB + 0.0011)),
+                                                ('line', (w, F.KIT_TAB + 0.0011), (0, F.KIT_TAB + 0.0011)), ('line', (0, F.KIT_TAB + 0.0011), (0, 0))], (0, 0, 2 * a)))
+                            sol = '[difference %s %s]' % (box, sol)
+                for y in [s_ for s_ in XH] + [L - s_ for s_ in XH]:
+                    sol = '[difference %s %s]' % (F.prim_loon(Gm.cylinder('x', 'x', (0, y, -Dm), (0, y, Dm), R_HOLE)), sol)
+                return sol
+            solid = tube_solid(True)
+            alt = tube_solid(False)
             if L > 60 * IN:
                 flags.append('longer than 60 in')
             if L < Dm + 0.1 * IN:
                 flags.append('shorter than OD + 0.1 in')
-            spec = 'SCS laser tube 6061 round %.2f x %.2f mm, L %.1f mm, 4 x %.1f cross-holes' % (Dm * 1e3, t * 1e3, L * 1e3, 2 * R_HOLE * 1e3)
+            spec = 'SCS laser tube 6061 round %.2f x %.2f mm, L %.1f mm, 4 x %.1f cross-holes%s' % (Dm * 1e3, t * 1e3, L * 1e3, 2 * R_HOLE * 1e3,
+                                                                                                    ', 4 tab slots %.1f x %.0f mm' % ((F.KT + 0.0002) * 1e3, F.KIT_TAB * 1e3) if F.KIT else '')
         else:
             solid = union([prim_solid(p) for p in prims])
             if proc == 'cnc':
@@ -126,14 +166,27 @@ def main(out):
                 spec = 'SCS CNC 6061-T6 billet, black Class II anodize; %d cross-holes' % len(xs)
             else:
                 spec = 'SCS ' + proc
+                if 'laser' in proc:
+                    mh = min_hole(prims)
+                    th = min(dims)
+                    if mh is not None and mh < 0.5 * th:
+                        flags.append('hole %.2f mm under half the plate (%.2f mm) - check SCS laser minimum' % (mh * 1e3, th * 1e3))
+                    if name.endswith('-neck'):
+                        flags.append('neck: retained by its tabs only - add T-nut slots or a bolt before ordering')
+        if 'laser' in proc and len(prims) == 1 and prims[0][1] != 'nub':
+            dxf(os.path.join(out, name + '.dxf'), prims[0])
+            rows_dxf = True
         fn = os.path.join(out, name + '.loon')
         open(fn, 'w').write('; %s - GENERATED by arm/fab_bones.py (%s)\n[let part %s]\n[root part "aluminum"]\n' % (name, os.environ.get('ROSE_ARM'), solid))
         rows.append(dict(part=name, process=spec, g=round(mass * 1e3), envelope_mm=[round(d * 1e3, 1) for d in dims], flags=flags))
         vc = os.environ.get('VCAD')
         if vc:
             r = subprocess.run([vc, 'export', '--strict-brep', fn, fn[:-5] + '.step'], capture_output=True, text=True)
+            if r.returncode and proc == 'tube' and F.KIT:     # the other slot construction
+                open(fn, 'w').write('; %s - GENERATED by arm/fab_bones.py (%s)\n[let part %s]\n[root part "aluminum"]\n' % (name, os.environ.get('ROSE_ARM'), alt))
+                r = subprocess.run([vc, 'export', '--strict-brep', fn, fn[:-5] + '.step'], capture_output=True, text=True)
             if r.returncode:    # a mesh STEP is no use to a CNC quote (and runs to 100s of MB): write none
-                rows[-1]['flags'].append('no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD')
+                rows[-1]['flags'].append('no B-rep STEP (vcad: cracked boolean) - ' + ('cut from the DXF' if os.path.exists(fn[:-5] + '.dxf') else 'draw it as clean CAD'))
                 if os.path.exists(fn[:-5] + '.step'):
                     os.remove(fn[:-5] + '.step')
     json.dump(rows, open(os.path.join(out, 'parts.json'), 'w'), indent=1)
@@ -145,4 +198,4 @@ def main(out):
 
 
 if __name__ == '__main__':
-    main(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else 'fab-bones'))
+    main(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ('fab-kit' if F.KIT else 'fab-bones')))

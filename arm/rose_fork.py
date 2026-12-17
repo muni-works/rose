@@ -62,7 +62,8 @@ NAME = {id(RS04): 'RS04', id(RS02): 'RS02', id(RS00): 'RS00', id(EDU05): 'EL05'}
 # fewer: RS02 base yaw, RS04 shoulder (an RS02 can't hold the arm at any length - sweep in PR #6),
 # RS02 elbow, RS00 wrist pitch and tool roll; no forearm roll. 150 / 110 mm. The elbow binds.
 SIZE = os.environ.get('ROSE_ARM', 'full')
-# ROSE_ARM=lymb-mini (2026-12-16): the lymb mini product - v10 kinematics at 205 / 165 mm, bare, with a nub.
+# ROSE_ARM=lymb-mini (2026-12-16): the lymb mini product - v10 kinematics at 220 / 150 mm, bare, with a nub.
+# (Cam, 2026-12-16: elbow out 15 mm from 205 / 165, same 370 mm reach - skinned it holds 0.66 kg, was 0.58.)
 # J1 EL05, J2 twin RS02, J3 RS02 (an EL05 or RS00 can't take the elbow's load swung sideways), J4 RS00,
 # J6 / J7 EL05. Each setting stays overridable by its own ROSE_ARM_* variable.
 # J1's EL05 output bearing carries the arm's overturning moment: ~5 N.m empty, ~8 N.m with 0.6 kg straight out,
@@ -71,7 +72,7 @@ SIZE = os.environ.get('ROSE_ARM', 'full')
 # motor that already carries the forearm's bending at the full arm's J3.
 LYMB_MINI = SIZE == 'lymb-mini'
 if LYMB_MINI:
-    for k, v in (('ROSE_ARM_LEN', '205,165'), ('ROSE_ARM_TWIN_SH', '1'), ('ROSE_ARM_J3', 'RS02'),
+    for k, v in (('ROSE_ARM_LEN', '220,150'), ('ROSE_ARM_TWIN_SH', '1'), ('ROSE_ARM_J3', 'RS02'),
                  ('ROSE_ARM_MOTORS', 'EDU05,RS02,RS00,RS00,EDU05,EDU05'), ('ROSE_ARM_BARE', '1'), ('ROSE_ARM_TOOL', 'nub')):
         os.environ.setdefault(k, v)
     SIZE = 'v10'
@@ -81,8 +82,8 @@ if LYMB_MINI:
 # sockets through laser-cut holes (2 x M4 per end; clocking set by the holes, no bonding jig). Base and turret
 # stay the laser-cut plates. Bare by default (ROSE_ARM_BARE=0: skinned, e.g. on Rose). Tubes from SCS's round list only: 25.4 x 1.6, 38.1 x 1.65, 50.8 x 3.18.
 # 2026-12-16 (Cam): bones is the lymb line's frame - the default for ROSE_ARM=v10 / lymb-mini; ROSE_ARM_FRAME=fork for the old one.
-FRAME = os.environ.get('ROSE_ARM_FRAME', 'bones' if SIZE == 'v10' else 'fork')
-# ROSE_ARM_FRAME=kit (2026-12-16, proposed): bones built flat. Every knuckle is laser-cut 1/4" 6061 - a face
+FRAME = os.environ.get('ROSE_ARM_FRAME', 'kit' if SIZE == 'v10' else 'fork')   # Cam, 2026-12-16: kit for proto #1 (bones: the billet option)
+# ROSE_ARM_FRAME=kit (2026-12-16, Cam: the lymb line's frame, default): bones built flat. Every knuckle is laser-cut 1/4" 6061 - a face
 # plate on the motor, a wall plate beyond the can, a tongue on the arm axis - tab-and-slot, bolted; every link
 # is the one 38.1 x 1.65 tube, its slotted ends taking the tongues' tabs (the laser sets alignment and clocking).
 # No billet, no jig: one laser house (sheet + tube) and one print house (skin).
@@ -750,8 +751,8 @@ def part(name, proc, prims):
 
 def bones_tubes():
     """(upper, forearm) SCS tube keys. The upper tube carries J4's torque and, tip blocked, J2's; see V10.9.md."""
-    if KIT:
-        return ('38', '38')      # kit: one tube for the whole line
+    if KIT:   # kit: one tube for the line, but the twin's upper arm keeps 51 (38 sees 145 MPa at twin RS04 peak, tip blocked)
+        return ('51', '38') if (J2M is RS04 and TWIN_SH) else ('38', '38')
     if J2M is RS04:
         return ('51', '38') if TWIN_SH else ('38', '38')
     return ('38', '25')
@@ -803,18 +804,37 @@ def knuckle_roll(link, m, x, pat, sx, key, ang=0.0, socket=True):
     return P, xf
 
 
-KT = float(os.environ.get("ROSE_ARM_KIT_T", "0.00635"))   # kit: every knuckle plate is 1/4" 6061, laser-cut (0.00483: 3/16")
+KT = float(os.environ.get("ROSE_ARM_KIT_T", "0.00483"))   # kit: every knuckle plate is 3/16" (.190") 6061, laser-cut (0.00635: 1/4")
 KP = 'laser %s 6061' % ('3/16' if KT < 0.0055 else '1/4')
 TONGUE_L = 0.030    # kit: the tongue's run inside the tube (2 x M4 cross-bolts at 8 and 22 mm)
 
 
-def kit_tongue(link, xw, sx, D, t, L=TONGUE_L):
-    """The tongue: a 1/4" plate on the arm axis (normal y), from a wall face at xw into the tube toward sx;
-    as tall as the tube's bore (its tabs, through slots in the tube's end, are not drawn)."""
-    h = D / 2 - t
+KIT_TAB = 0.010     # kit: the tongue's tabs through slots in the tube's end, 10 mm deep
+KIT_BOLT = (0.007, 0.022)   # kit: 2 x M4 cross-bolts through tube and tongue, from the tube's end (the first inside the 10 mm tab, clear of its step)
+
+
+def kit_tongue(link, xw, sx, D, t, L=TONGUE_L, neck=False):
+    """The tongue: a KT plate on the arm axis (normal y) from a wall face at xw toward sx, as tall as the tube's
+    bore. A tab (half height) goes back through the wall's slot; two tabs out to the tube's OD key into slots in
+    the tube's end (clocking, no jig); 2 x M4 cross-bolts. neck: wall tabs at both ends, no tube."""
+    h, R_, hw = D / 2 - t, D / 2, (D / 2 - t) / 2
+    if neck:
+        pts = [(-KT, -hw), (0, -hw), (0, -h), (L, -h), (L, -hw), (L + KT, -hw), (L + KT, hw), (L, hw), (L, h), (0, h), (0, hw), (-KT, hw)]
+        holes = []
+    else:
+        pts = [(-KT, -hw), (0, -hw), (0, -R_), (KIT_TAB, -R_), (KIT_TAB, -h), (L, -h), (L, h), (KIT_TAB, h), (KIT_TAB, R_), (0, R_), (0, hw), (-KT, hw)]
+        holes = [s_ for s_ in KIT_BOLT if s_ < L - 0.003]
     x0 = min(xw, xw + sx * L)
-    ol = [('line', (0.0, -h), (L, -h)), ('line', (L, -h), (L, h)), ('line', (L, h), (0.0, h)), ('line', (0.0, h), (0.0, -h))]
-    return (link, 'kitplate', (x0, -KT / 2, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, KT, 0.0))
+    m = lambda s_: s_ if sx > 0 else L - s_
+    q = [(m(a), b) for a, b in pts]
+    ol = [('line', q[i], q[(i + 1) % len(q)]) for i in range(len(q))]
+    return (link, 'kitplate', (x0, -KT / 2, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, KT, 0.0), [circ(m(s_), 0.0, 0.00225) for s_ in holes])
+
+
+def kit_slot_hole(D, t):
+    """The tongue's slot in a wall or flange sketch (u along y, v along z), 0.1 mm clear."""
+    a, b = KT / 2 + 0.0001, (D / 2 - t) / 4 + 0.0001
+    return [('line', (-a, -b), (a, -b)), ('line', (a, -b), (a, b)), ('line', (a, b), (-a, b)), ('line', (-a, b), (-a, -b))]
 
 
 def kit_pitch(link, m, xj, yface, side, holes, sx, key):
@@ -833,7 +853,7 @@ def kit_pitch(link, m, xj, yface, side, holes, sx, key):
     face = (link, 'kitplate', (xj, ya, Z_SH), (sx, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, yb - ya, 0.0), list(holes))
     wa, wb = (-h, yb) if ya > 0 else (ya, h)
     ol = [('line', (wa, -h), (wb, -h)), ('line', (wb, -h), (wb, h)), ('line', (wb, h), (wa, h)), ('line', (wa, h), (wa, -h))]
-    wall = (link, 'kitplate', (min(xw0, xw1), 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), ol, (KT, 0.0, 0.0), [circ(0.0, 0.0, 0.006)])
+    wall = (link, 'kitplate', (min(xw0, xw1), 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), ol, (KT, 0.0, 0.0), [kit_slot_hole(D, t), circ(0.0, 0.0105, 0.004)])
     return [face, wall, kit_tongue(link, xw1, sx, D, t)], xw1
 
 
@@ -841,9 +861,8 @@ def kit_roll(link, m, x, pat, sx, key, ang=0.0, tongue=True):
     """A roll-joint kit knuckle: a KT flange normal to x on the motor's pattern, at x (toward sx), and a tongue
     into the tube. Returns ([flange(, tongue)], x where the tube starts)."""
     D, t = SCS_TUBE[key]
-    hole = min(0.010, pat[1] / 2 - pat[2] / 2 - 0.0015)
     x0 = x if sx > 0 else x - KT
-    f = disc(link, 'kitplate', x0, 'x', max(m['d'] / 2 + 0.002, D / 2 + 0.003), KT, pattern(0.0, 0.0, pat, ang) + [circ(0.0, 0.0, hole)])
+    f = disc(link, 'kitplate', x0, 'x', max(m['d'] / 2 + 0.002, D / 2 + 0.003), KT, pattern(0.0, 0.0, pat, ang) + [kit_slot_hole(D, t)])
     xf = x0 + KT if sx > 0 else x0
     return ([f, kit_tongue(link, xf, sx, D, t)] if tongue else [f]), xf
 
@@ -853,7 +872,7 @@ def kit_span(link, name, a, b, key, ta, tb):
     for two tongues becomes one neck plate - a single tongue from wall to wall, no tube."""
     D, t = SCS_TUBE[key]
     if abs(b - a) < 2 * TONGUE_L + 0.010:
-        return part(name + '-neck', KP, [kit_tongue(link, min(a, b), 1, D, t, L=abs(b - a))])
+        return part(name + '-neck', KP, [kit_tongue(link, min(a, b), 1, D, t, L=abs(b - a), neck=True)])
     return (part(name + '-tongue-a', KP, [ta]) + part(name + '-tongue-b', KP, [tb])
             + part(name + '-tube', 'tube', [tube_seg(link, key, a, b)]))
 
