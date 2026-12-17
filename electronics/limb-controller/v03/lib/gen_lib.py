@@ -115,13 +115,13 @@ def write_fps():
         else:
             pads.append(pad(n, 2.2, (15.5 - n) * 0.5, 1.45, 0.3))
     footprint('TI_DGX0019A_VSSOP-19', 'TI DGX0019A VSSOP-19 (20-pos, pin 16 removed), SLUSEE5E', pads, (1.5, 2.55), (3.2, 2.85))
-    # DP0028A (SLLSFC5D p.~38): 7.5 mm body, 10.3 mm lead span, 0.65 mm pitch; land assumed 2.0 x 0.45 at 9.4 mm row pitch (OPEN)
+    # DP0028A (SLLSFC5D p.~38): 7.5 mm body, 10.3 mm lead span, 0.65 mm pitch; land 2.0 x 0.45 at 9.3 mm row pitch (SLLSFC5D p.40, IPC-7351 standard; checked)
     pads = []
     for n in range(1, 29):
         if n <= 14:
-            pads.append(pad(n, -4.7, (n - 7.5) * 0.65, 2.0, 0.45))
+            pads.append(pad(n, -4.65, (n - 7.5) * 0.65, 2.0, 0.45))
         else:
-            pads.append(pad(n, 4.7, (21.5 - n) * 0.65, 2.0, 0.45))
+            pads.append(pad(n, 4.65, (21.5 - n) * 0.65, 2.0, 0.45))
     footprint('TI_DP0028A_SSOP-28_7.5x10.3mm_P0.65mm', 'TI DP0028A SSOP-28 wide body, SLLSFC5D; land OPEN', pads, (3.75, 5.15), (5.95, 5.45))
 
 

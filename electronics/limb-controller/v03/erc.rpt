@@ -1,30 +1,30 @@
-ERC report (2026-12-16T19:32:59-0500, Encoding UTF8)
+ERC report (2026-12-16T20:10:24-0500, Encoding UTF8)
 
 ***** Sheet /
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
     @(86.36 mm, 300.99 mm): Symbol U22 Pin 18 [GPIO3, Bidirectional, Line]
-    @(228.60 mm, 140.97 mm): Symbol PF2 Pin 1 [Power output, Line]
+    @(228.60 mm, 212.09 mm): Symbol PF2 Pin 1 [Power output, Line]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
     @(45.72 mm, 316.23 mm): Symbol U22 Pin 7 [GPIO2, Bidirectional, Line]
-    @(228.60 mm, 140.97 mm): Symbol PF2 Pin 1 [Power output, Line]
+    @(228.60 mm, 212.09 mm): Symbol PF2 Pin 1 [Power output, Line]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
     @(86.36 mm, 311.15 mm): Symbol U22 Pin 22 [GPIO4/USB_P, Bidirectional, Line]
-    @(228.60 mm, 140.97 mm): Symbol PF2 Pin 1 [Power output, Line]
+    @(228.60 mm, 212.09 mm): Symbol PF2 Pin 1 [Power output, Line]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
     @(86.36 mm, 313.69 mm): Symbol U22 Pin 23 [GPIO5/USB_N, Bidirectional, Line]
-    @(228.60 mm, 140.97 mm): Symbol PF2 Pin 1 [Power output, Line]
+    @(228.60 mm, 212.09 mm): Symbol PF2 Pin 1 [Power output, Line]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
     @(86.36 mm, 331.47 mm): Symbol U22 Pin 30 [GPIO7, Bidirectional, Line]
-    @(228.60 mm, 140.97 mm): Symbol PF2 Pin 1 [Power output, Line]
+    @(228.60 mm, 212.09 mm): Symbol PF2 Pin 1 [Power output, Line]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
     @(86.36 mm, 334.01 mm): Symbol U22 Pin 31 [GPIO6, Bidirectional, Line]
-    @(228.60 mm, 140.97 mm): Symbol PF2 Pin 1 [Power output, Line]
+    @(228.60 mm, 212.09 mm): Symbol PF2 Pin 1 [Power output, Line]
 [no_connect_connected]: Pin with 'no connection' type is connected
     ; warning
     @(71.12 mm, 356.87 mm): Symbol U18 Pin 29 [NC, Unconnected, Line]
@@ -32,6 +32,6 @@ ERC report (2026-12-16T19:32:59-0500, Encoding UTF8)
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
     @(147.32 mm, 334.01 mm): Symbol U16 Pin 2 [SDx, Bidirectional, Line]
-    @(228.60 mm, 140.97 mm): Symbol PF2 Pin 1 [Power output, Line]
+    @(228.60 mm, 212.09 mm): Symbol PF2 Pin 1 [Power output, Line]
 
  ** ERC messages: 8  Errors 0  Warnings 8
