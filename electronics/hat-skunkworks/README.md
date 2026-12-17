@@ -272,6 +272,11 @@ The earlier "nogn" (RK1 + RK1828 stuffing) folds in as a nogn mini option with a
    - Bought Jetsons stay for pro/max: NVIDIA doesn't sell bare Orin silicon.
 3. **Gate for v2:** the RK1 runs fully on nogn (pin check), and volume justifies an HDI LPDDR board. Guess: > 300/yr.
 
+**Names (Cam, 2026-12-16):**
+- **nogn** = the carrier: the NX hat PCB, standalone or stacked on nerv.
+- **kore** = muni's own v2 RK3588S2 module (SO-DIMM 260, RK1/Jetson pin map).
+- The Thor/AGX carrier loses the name. It's now just "nogn ultra (unbuilt)", built only if rose needs it.
+
 **Rule that makes this work:** the SO-DIMM 260 pin map (RK1 = Jetson) is muni's module contract. Anything muni builds or buys must fit it.
 
 ## Open / unverified
