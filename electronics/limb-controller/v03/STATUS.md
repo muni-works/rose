@@ -192,3 +192,23 @@ What remains, in order:
 3. Then: 0 unconnected / 0 violations / parity 0, hc_strip at 0 opens on the final copper weight, DFM, stackup, checksums (S11), fab package in v03/fab/.
 4. Paper checks still open: Q4/Q6/Q8 MPN + land, F1, TVS clamps (D1, D12, D13, D7–D9/D11), U18 EP = VSS.
 5. Cam decisions: hat +5V cap and VHAT contact count (POWER_BUDGET.md); v0.2 drops (proposal above).
+
+
+## CircuitHub stackup (2026-12-17)
+
+Chosen: **6 layers, 1.6 mm, 1 oz (35 um) copper on every layer, ENIG**, CircuitHub's standard stackup. `place/stackup_2oz.py` now writes it by default (OZ=2 still gives 2 oz outer).
+- CircuitHub's minimum trace/space is 3 mil at 1 oz and 6 mil (0.1524 mm) at 2 oz. This board routes 0.15 mm traces, so 2 oz on any signal layer (stackups a and b) fails the 2 oz rule. 1 oz all (c) fits.
+- The 48 V current is carried by wide pours on F/In4/B, stitched together. hc_strip must be re-run on the final copper.
+- Impedance targets to set on CircuitHub: USB 90 ohm differential, Ethernet 100 ohm differential (set_board_impedances at import).
+
+## Verdict: NOT READY (2026-12-17)
+
+Board `place/nerv_hand.kicad_pcb` at 3e17f51: **76 unrouted connections, 60 DRC violations (0 shorts/clearance), parity 1.**
+Placement is legal (293/293, anchors overlap-checked). The remaining opens have no legal through-via site within 2 mm: the 110x46 board is too dense to finish by hand.
+
+Remaining:
+1. **Cam: how to close the density problem**: (a) bigger board + re-place + 1 vcad run, (b) blind/buried vias (custom stackup), (c) rip-up hand grind.
+2. 0 unconnected / 0 violations / parity 0, then hc_strip on 1 oz, DFM, checksums (S11).
+3. Fab package in v03/fab/: KiCad pro/sch/pcb (zones refilled), BOM with MPNs, fab notes (stackup above).
+4. Paper checks still open: Q4/Q6/Q8 MPN + land, F1, TVS clamps, U18 EP = VSS.
+5. Upload/quote on CircuitHub: needs the export classification from the user and Cam's explicit go.
