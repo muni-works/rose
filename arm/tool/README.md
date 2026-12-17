@@ -65,6 +65,9 @@ The spec assumed a $15–25 cap. At q10 this adds ~$9–19 per arm, ~0.3–0.6 p
 
 ## 1b. knub (ball end)
 
+**LOCKED by Cam (2026-12-16, "Yes, lock both"):** knub mounts on the chuk like any tool; sizes Ø64 lymb mini / Ø72 lymb pro / Ø84 lymb max
+(this doc's mini / lymb / pro); a knub ball ships in the box with every lymb.
+
 **It's a tool: it mounts on the chuk like gryp does.** Arm end = chuk, always. `gen_chuk.py --tool --locked --knub D`.
 
 - **Body:** one PA12 (MJF) print: the standard Ø52 tool plate with the 3 bayonet lugs and 2 datum bores,
@@ -172,7 +175,6 @@ Blockers:
 5. The bayonet ramps and detent aren't modelled (flat lugs in the CAD). gryp mini isn't drawn.
 
 ## Decisions that are Cam's
-- knub mounted on the chuk (recommended) or fixed to J7; and the ball sizes Ø64 / Ø72 / Ø84.
 - One tool interface across the line (recommended) or a sized pair.
 - Chuk at ~$34 per arm at q10 vs the spec's $15–25, or v0 arms with a plain cap and the chuk later.
 - gryp mini: EduLite at ~402 g (0.20 kg left on the mini), or a J16 brushed drive to chase 150 g.
