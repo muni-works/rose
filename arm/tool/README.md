@@ -68,6 +68,15 @@ bottom face, out at r 29.2–32. A tool body must stay inside r 29 for the first
 2 mm spacer: Ø52/Ø30 × 2 is what gryp direction D uses. gryp v2 as drawn here breaks this rule (plate_top is 70 × 56).
 The knub ball clears it: it's only about r 12 at that depth.
 
+**gryp D tool plate** (`gen_chuk.py --tool --gryp`, same plate for gryp and gryp mini, from fab4/gryp/BOM.md on
+`claude/gryp-beauty-618404`):
+- 4× Ø3.4 holes, 90° countersunk from the top, at r 17.5, at ±20° and ±140°.
+- Ø6.5 × 3 underside pockets at r 19.25, at 0°, 90° and 270°.
+- A cable hole at 180°, r 20–23, y +4..+12, under the pad strip.
+
+The requested 4th pocket at 180° is dropped: it sits under the pad-strip pocket and would leave a 0.4 mm web.
+Free bands for a pocket at r 19.25: about 80–118°, 242–280° and −2..+2°.
+
 ## 1b. knub (ball end)
 
 **LOCKED by Cam (2026-12-16, "Yes, lock both"):** knub mounts on the chuk like any tool; sizes Ø64 lymb mini / Ø72 lymb pro / Ø84 lymb max

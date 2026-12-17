@@ -7,6 +7,7 @@ usage: python3 gen_chuk.py [--arm rs00|el05] [--tool] [--locked] > chuk.loon
   --arm rs00 : lymb and lymb pro (J7 RobStride RS00: output 6x M3 on Ø27)                    [rose_fork.py RS00]
   --arm el05 : lymb mini (J7 EduLite 05: output 6x M4 deep 3 on Ø24, Ø17.7 pilot, 3x Ø4 pins) [EL sheet p2]
   --tool     : add the tool half (a blank tool plate)
+  --gryp     : tool plate with gryp D features: 4x M3 csk r17.5 @ ±20/±140, button pockets r19.25 @ 0/90/270, cable hole @180
   --knub D   : the tool is the knub ball (Ø D): one PA12 print, plate + lugs + hollow ball, no pad strip
   --locked   : ring turned 45° to locked, tool seated; else ring open and tool 3 mm below
 
@@ -23,7 +24,7 @@ Same loon dialect as muni-master-plan/hardware/gripper/gen_gripper.py (loon2vcad
 import argparse, math
 ap = argparse.ArgumentParser()
 ap.add_argument('--arm', default='rs00', choices=['rs00', 'el05'])
-ap.add_argument('--tool', action='store_true'); ap.add_argument('--knub', type=float, default=0, help='ball tool of this Ø instead of a blank plate'); ap.add_argument('--locked', action='store_true')
+ap.add_argument('--tool', action='store_true'); ap.add_argument('--gryp', action='store_true', help='gryp D tool-plate features (fab4/gryp/BOM.md)'); ap.add_argument('--knub', type=float, default=0, help='ball tool of this Ø instead of a blank plate'); ap.add_argument('--locked', action='store_true')
 A = ap.parse_args()
 
 R_IF   = 26.0     # adapter and tool-plate body radius (Ø52)
@@ -122,6 +123,14 @@ if A.tool:
     tcut = [cyl(*polar(R_DP, A_DP[0]), zt - T_TP - 1, D_DP / 2 + 0.01, T_TP + 2),          # round bore
             tang_box(R_DP - 2.0, R_DP + 2.0, D_DP / 2 + 0.01, zt - T_TP - 1, zt + 1, A_DP[1]),  # diamond: radial slot
             tang_box(18.0, 24.0, BLK_HALF, zt - 1.6, zt + 0.1, 180.0)]                   # pad strip pocket
+    if A.gryp:   # gryp D (rose claude/gryp-beauty-618404 fab4/gryp/BOM.md). 180 deg button pocket dropped: 0.4 mm web under the pad pocket
+        zb = zt - T_TP
+        for a in (20.0, -20.0, 140.0, -140.0):
+            x, y = polar(17.5, a)
+            tcut += [cyl(x, y, zb - 1, 1.7, T_TP + 2), f'[translate {f(x)} {f(y)} {f(zt - 1.65)} [cone 1.7 3.35 1.66]]']
+        for a in (0.0, 90.0, 270.0):
+            x, y = polar(19.25, a); tcut.append(cyl(x, y, zb - 1, 3.25, 4.0))
+        tcut.append(box(-23.0, 4.0, zb - 1, -20.0, 12.0, zt + 1))
     lugs = [sector(R_IF - 0.5, R_RS - 0.4, zt - 3.0, 3.0, a, a + LUG_W) for a in TOOL_LUG_A]
     if A.knub:   # passive ball: no pad strip, so the chuk's EN never closes and 48 V / CAN stay dead
         rb, w = A.knub / 2, 2.0; zc = zt - T_TP - rb + 6.0      # ball top merges into the plate
