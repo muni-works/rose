@@ -143,15 +143,19 @@ if 'mono' in ID:
 #   sleek - (Cam 2026-12-17 "make the bicep simpler, everything rounded and sleek like z1 or cobot"): each sleeve's
 #           section curves wrapped in their tightest bump-free envelope (concave hull: the ends keep their width, so
 #           range holds), PCHIP between, rounder sections (LYMB_ID_RC), soft drums, no J3 trim ring
+if 'tube' in ID:    # 2026-12-17 (Cam: "test a fully rounded design - think UR cobot"): round tube links - every section a
+    ID |= {'sleek'}  # circle just clearing the structure, the wrist round too
 if 'sleek' in ID:
     ID |= {'soft', 'noeye', 'smooth', 'hull', 'slim'}   # the wrist keeps its block (the shop: it reads well; rounder, its corners bared the structure)
-MONO_RC = float(os.environ.get('LYMB_ID_RC', 0.55))
+MONO_RC = float(os.environ.get('LYMB_ID_RC', 1.0 if 'tube' in ID else 0.55))
 NEED_CORNERS = os.environ.get('LYMB_ID_CORNERS', '1') == '1'
+TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '0') == '1'   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
 
 
-def rr_ring(c, v, w, a, b, rc, k=10):
+def rr_ring(c, v, w, a, b, rc, k=None):
     """Rounded rectangle, half sizes a (along v) and b (along w), corner radius rc."""
     rc = max(0.5, min(rc, a - 0.1, b - 0.1))
+    k = k or (24 if 'tube' in ID else 10)
     pts = []
     for cx, cy, a0 in ((a - rc, b - rc, 0.0), (-(a - rc), b - rc, 90.0), (-(a - rc), -(b - rc), 180.0), ((a - rc), -(b - rc), 270.0)):
         for t in np.linspace(0, 90, k):
@@ -232,7 +236,9 @@ def need(P, ax, s0, s1, nst, perp=(1, 2), seams=()):
             continue
         ya, zb = np.abs(Q[m, perp[0]]), np.abs(Q[m, perp[1]] - F.Z_SH * 1e3 * (perp[1] == 2))
         a, b = ya.max() + MARGIN, zb.max() + MARGIN
-        if ('sleek' in ID or 'mono' in ID) and NEED_CORNERS:   # corner-aware: grow (both ways) only where the rounder
+        if 'tube' in ID and TUBE_CIRCLE:
+            a = b = float(np.hypot(ya, zb).max()) + MARGIN
+        elif ('sleek' in ID or 'mono' in ID) and NEED_CORNERS:   # corner-aware: grow (both ways) only where the rounder
             for k_ in range(64):                                 # corner would bare a point - not the whole sleeve.
                 r = MONO_RC * min(a, b)                          # a (lateral, along the joint axes) first: the folds
                 dy, dz = np.maximum(ya - (a - r), 0), np.maximum(zb - (b - r), 0)   # sweep in the b plane, so a costs
@@ -444,6 +450,8 @@ def skin_parts():
         Rp[j_] = max(Rp[j_], float(os.environ.get('LYMB_RP_' + j_, 0.0)))   # that meet it folds only a few tens of degrees
     if 'sleek' in ID and 'LYMB_RP_J2' not in os.environ:   # the slim upper sleeve carries its section back to J2: a 3.5 mm
         Rp['J2'] += 3.5                                      # bigger J2 drum keeps the forward swing (+15)
+    if 'tube' in ID:   # the round wrist sweeps wider: a 4 mm bigger J6 drum keeps it +-105
+        Rp['J6'] += 4.0
     BEZEL = {'J2': 3.0, 'J4': 2.0, 'J6': 1.5}
     J = {'J2': np.array([0.0, 0, zs]), 'J4': np.array([U, 0, zs]), 'J6': np.array([Wm, 0, zs])}
     seam = lambda j: (J[j], 1, Rp[j] + GAP)
@@ -530,7 +538,7 @@ def skin_parts():
     if 'flare' in ID:
         stw = flare(stw, [(Wm + Rp['J6'] + GAP, FMAX * Rp['J6'], 1)])
     wrc = float(os.environ.get('LYMB_ID_WRIST_RC', 0.5)) if 'round' in ID else RC
-    wa = seam_cut(sleeve(stw, origin=(0, 0, zs), rc_k=wrc, soften='round' in ID or 'mono' in ID), *seam('J6'))
+    wa = seam_cut(sleeve(stw, origin=(0, 0, zs), rc_k=wrc, soften='round' in ID or 'mono' in ID or 'tube' in ID), *seam('J6'))
     LOFTS['wrist'] = dict(st=taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), kw=dict(origin=(0, 0, zs)), seams=[seam('J6')],
                           grid=((S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0))
     wv = wa.copy() if V108 else perforate(wa, (S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0, zs)[0]   # v10.8: sealed
@@ -636,7 +644,7 @@ def skin_parts():
     else:            # v10.6 body (range wins): the shoulder line runs the first 15 mm off the flank, then the turret drops to the neck
         prof = [(zo, -r1, r1), (ztop, -(r1 - 3.0), r1 - 4.0), (zo + 15.0, -(Rp['J2'] + 1.3), wn), (zo + 25.0, -wn, wn), (zs, -wn, wn)]
     st = [(z_, hy2 + (4.0 if k == 0 else 2.0), (xb - xt) / 2, (xb + xt) / 2) for k, (z_, xt, xb) in enumerate(prof)]
-    tu = seam_cut(sleeve(st, u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=0.42), *seam('J2'))
+    tu = seam_cut(sleeve(st, u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=0.42, soften='tube' not in ID), *seam('J2'))
     LOFTS['turret'] = dict(st=st, kw=dict(u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=0.42), seams=[seam('J2')])
     LOFTS['_misc'] = dict(Rp=Rp, J=J, zs=zs, zo=zo, r1=r1, X3=X3, x3a=x3a, x3b=x3b, front=front, U=U, Wm=Wm, xt=xt)
     out.append(('turret', 'turret', loc(tu, 'turret'), 'skin'))
