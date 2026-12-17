@@ -112,7 +112,8 @@ def spine_flat(g):
            ('r', -g.tab, vz(g.ztop - 1), g.tab, vz(g.ZD)), ('r', -FX, -BA - Lf, FX, -BA + 0.01)]
     ybf = g.pos['foot'][1][1]
     cut = [('r', p[1], vz(p[2]), p[3], vz(p[4]), p[5]) for p in web.cut]
-    cut.append(('c', 0.0, -BA - ((G4.GY - ri) - ybf), G4.CLR[g.FB] / 2, 'clr ' + g.FB))
+    # the foot bolt hole is NOT cut: it sits 0.9 T from the bend tangent (shops want >= 2 T + ri). Match-drill it after bending,
+    # through the bottom plate's hole as the guide (ASSEMBLY.md).
     lp = G4.LP('spine', '5052', T, 'xy', 0.0, add, cut)
     bend = [('line', (-FX, -BA / 2), (FX, -BA / 2))]
     return lp, bend, dict(BA=BA, Lf=Lf, web_flat=vz(g.ztop), flange_outer=G4.GY + T - g.yf)
@@ -274,7 +275,7 @@ def assembly(g):
         'Spines: stick the gap pads on the EduLite can, slide each spine on: the motor plate tab drops into the spine slot.' + ('' if g.BENT else ' (gryp: the 4 spine-to-bar M3 flat heads go in at step 8, once the bars are in.)'),
         'Bottom plate: Loctite 641 the 688ZZ into its bore, top face 0.1 proud of the plate top.',
         'Fingers: on each rack, lay the blade ear on the rack\'s inner end and the carrier behind it; 2x %s flat heads (10.9, Loctite 222) through carrier + ear into the rack end; 2x %s from the blade side into the carrier.' % (FR, g.FL),
-        'Rack stack: POM bars on the bottom plate, racks between pinion side and bar (blades down through the plate slots), both jaws at the closed mark with the pinion at its zero; close with the motor plate / EduLite sub-assembly (shaft into the 688ZZ). %s%s. Check: racks slide with 0.2 z / 0.3 y running clearance, no binding over the stroke.' % ('Foot bolts (%s, up through foot + bottom plate + bar into the tapped motor plate)' % FB if g.BENT else 'Spine ties (4x M3 x 8 flat heads through the spines into the tapped POM bars)', '; mini: 2x M3 through-bolts from under the bottom plate through the bar and motor plate into the standoffs at 56 / 236 deg' if g.size == 'mini' else ''),
+        'Rack stack: POM bars on the bottom plate, racks between pinion side and bar (blades down through the plate slots), both jaws at the closed mark with the pinion at its zero; close with the motor plate / EduLite sub-assembly (shaft into the 688ZZ). %s%s. Check: racks slide with 0.2 z / 0.3 y running clearance, no binding over the stroke.' % ('Foot bolts: clamp each bent spine in place, match-drill its foot Ø%.1f through the bottom plate hole (the hole is left out of the flat pattern: it is too close to the bend to cut), deburr; then %s up through foot + bottom plate + bar into the tapped motor plate' % (G4.CLR[FB], FB) if g.BENT else 'Spine ties (4x M3 x 8 flat heads through the spines into the tapped POM bars)', '; mini: 2x M3 through-bolts from under the bottom plate through the bar and motor plate into the standoffs at 56 / 236 deg' if g.size == 'mini' else ''),
         'Jaws: slide each PA12 jaw on its blade, 2x %s x 5 low heads from the pad seat into the tapped blade; bond the TPU pads (770 primer, then 406).' % g.FJ,
         'Shell: route the EduLite lead up the can at 180 deg. Press the Ø3 dowels into shell_a\'s crossbar-end bosses; close shell_a and shell_b round the frame; 4x %s x %g from below through the bosses into the tapped motor plate.' % (FB, g.L_shell),
     ]
@@ -307,7 +308,7 @@ def write_size(size):
             lp, bend, fd = spine_flat(g)
             flat_notes = ['flat pattern (est, UNCONFIRMED shop bend data): inside radius %.2f, K 0.45, bend allowance %.2f; foot flange %.2f outside, %.2f flat beyond the bend; web flat %.1f'
                           % (g.T, fd['BA'], fd['flange_outer'], fd['Lf'], fd['web_flat']),
-                          'RISK (likely SendCutSend flag, rule UNCONFIRMED): foot bolt hole edge is %.2f mm (%.1f T) from the bend tangent; the usual guidance is >= 2 T + ri. It is pinned there by the motor plate shaft bore. Ask SendCutSend, or drill the foot after bending.' % (g.foot_bend_gap, g.foot_bend_gap / g.T)]
+                          'RESOLVED: the foot bolt hole (edge %.2f mm = %.1f T from the bend tangent, under the usual 2 T + ri) is left out of the flat pattern and match-drilled after bending through the bottom plate hole (ASSEMBLY.md, rack stack step).' % (g.foot_bend_gap, g.foot_bend_gap / g.T)]
             m = g.mf[name]
             me = m.to_mesh()
             G3.write_stl(os.path.join(d, 'ref', 'spine_formed.stl'), np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts))

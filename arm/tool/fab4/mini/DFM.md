@@ -42,9 +42,8 @@
 
 ### spine (`spine_2.032mm_5052.dxf`)
 - stock 2.03 mm 5052: anodize yes, countersink no, tapping yes (UNCONFIRMED for 5052)
-- web 1.02 next to Ø2.90 at (0.0, -8.0) [clr M2.5] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
 - flat pattern (est, UNCONFIRMED shop bend data): inside radius 2.03, K 0.45, bend allowance 4.63; foot flange 9.91 outside, 5.84 flat beyond the bend; web flat 61.1
-- RISK (likely SendCutSend flag, rule UNCONFIRMED): foot bolt hole edge is 1.93 mm (0.9 T) from the bend tangent; the usual guidance is >= 2 T + ri. It is pinned there by the motor plate shaft bore. Ask SendCutSend, or drill the foot after bending.
+- RESOLVED: the foot bolt hole (edge 1.93 mm = 0.9 T from the bend tangent, under the usual 2 T + ri) is left out of the flat pattern and match-drilled after bending through the bottom plate hole (ASSEMBLY.md, rack stack step).
 
 ### plate_top (`plate_top_2.032mm_6061.dxf`)
 - stock 2.03 mm 6061: anodize yes, countersink no, tapping yes (sourced)
