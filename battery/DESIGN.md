@@ -36,7 +36,7 @@ qualify Samsung 50S as a second source (same can, lower current) [unverified].
 | config | 2S1P | 3S1P | 12S1P | 12S2P |
 | Wh nameplate | 36 | 54 | 216 | 432 |
 | V nom / full / robot-full / cutoff | 7.2 / 8.4 / 8.3 / 7.0 | 10.8 / 12.6 / — / 9.0 | 43.2 / 50.4 / 49.8 / 36.0 | same as pro |
-| outer (model) mm | 72 × 78 × 29 | in head | 160 × 78 × 66 | 124 × 74 × 153 |
+| outer mm (fab rev D, `fab/`) | 84 × 88 × 37 | in head | 178 × 88 × 73 | 139 × 81 × 168 |
 | mass [est] | 0.24 kg | 0.25 | 1.24 | 2.23 |
 | pack R [est] | 31 mΩ | 45 | 157 | 79 |
 | continuous, thermal (sealed, +15 K) | 9.8 A | 8.0 | **7.3 A** | **12.2 A** |
@@ -155,3 +155,7 @@ spare at $79 is under its cost with UN38.3 amortised over only 100 — fine over
 - BMS opening mid-regen: ~91 V/ms at 20 A into 220 µF; the µs brake path covers it. Bench-verify.
 - Open on nerv: the 7 V floor needs a front end below the LM5069's 9 V minimum (LTC4364 unverified).
   Until then the hart mini (7.0–8.4 V) is not supported by nerv's HV front end.
+
+
+## 10. fab package (rev D)
+Print files, strip DXFs and wiring maps in `fab/` — see `fab/README.md` for what is ready (fit-check proto) and what blocks a live-cell build.
