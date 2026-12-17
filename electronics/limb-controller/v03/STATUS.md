@@ -40,3 +40,4 @@ DRV8871, ADS1220 load cell, J11 aux 12 V and the 12 V rail, J17 VAUX48, J9 2+2 X
 - `place/nerv_{120,130,150}.loon` and `place/fast_*.kicad_pcb` are sweep artefacts.
 
 ## Full-effort route at 110x46
+- vcad full effort, 3 signal layers: **80.7% routed** (481.8 s, 1792 traces, 761 vias), 95 nets unrouted. Does not converge, so per the task this stops at placement + ratsnest. No full DRC or hc_strip on a partial route. Output is not committed (gitignored, reproduce with place/route.sh).
