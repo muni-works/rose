@@ -281,6 +281,23 @@ The earlier "nogn" (RK1 + RK1828 stuffing) folds in as a nogn mini option with a
 
 **Rule that makes this work:** the SO-DIMM 260 pin map (RK1 = Jetson) is muni's module contract. Anything muni builds or buys must fit it.
 
+## 11. RK1 on nogn: first-pass check (nx-hat session, 2026-12-16)
+Full table: rose-nerv-review `electronics/nx-hat/RK1_CHECK.md` (uncommitted there). The RK1 pin table is only in Turing's RK1 datasheet V1.0, which isn't public (Discord/NDA), so most rows are unverified.
+
+**Works on paper:**
+- VDD_IN 5 V fixed (nogn's U5 covers it)
+- POWER_EN pin 237, active high
+- PCIe Gen3 x4 to NVMe (same TX/RX fix as Jetson)
+- PHY on the module
+
+**Risk:** the RK1 outputs native DP on DP1, where nogn assumes HDMI. Ship nogn mini without display until that's confirmed.
+
+**Needs a DT overlay:** fan, I2S, I2C1 (PD), hat GPIOs.
+
+**Unverified:** FORCE_REC to maskrom (pin 214), Ethernet pair order.
+
+**Next:** get the RK1 datasheet from Turing. That's vendor contact, so it's Cam's call.
+
 ## Open / unverified
 - Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
 - The DF40 per-pin rating (nerv OPEN.md) is unverified.
