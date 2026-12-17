@@ -46,7 +46,7 @@ SKIN_MATS = '\n'.join([
     '[material "drum" 0.071 0.071 0.075 0.6 0.4]',         # v10.8: 6061, black anodized satin (the heat-sinking drums + caps)
     '[material "puck" 0.06 0.062 0.066 0.6 0.38]',         # graphite (v10.7 and the body J1 ring)
     '[material "trim" 0.30 0.32 0.34 0.8 0.35]',           # gunmetal
-    '[material "accent" 0.224 1.0 0.078 0.0 0.35]',        # Make green #39ff14 - the one accent, the tool-flange inlay
+    '[material "accent" 1.0 0.416 0.0 0.0 0.35]',         # muni orange #ff6a00 (Cam 2026-12-17, was Make green #39ff14) - the one accent, the tool-flange inlay
     '[material "sheet_dark" 0.02 0.02 0.022 0.8 0.35]',    # 5052 plate, black anodized (shows only inside the ring pucks)
     '[material "cable_dark" 0.02 0.02 0.02 0.0 0.7]',      # black silicone harness
 ]) + '\n'

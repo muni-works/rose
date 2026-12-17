@@ -31,7 +31,7 @@ and Xometry both need an account to return an instant MJF price. Dyeing / vapour
 | fore-back.stl | fore-back | skin | MJF PA12, dyed warm black, vapour-smoothed satin | 0.9 | yes | 12.2 | 5 | 103 x 42 x 57 | 2140 |
 | wrist-front.stl | wrist-front | skin | MJF PA12, dyed warm black, vapour-smoothed satin | 0.9 | yes | 8.6 | 3 | 76 x 37 x 73 | 30814 |
 | wrist-back.stl | wrist-back | skin | MJF PA12, dyed warm black, vapour-smoothed satin | 0.9 | yes | 8.6 | 3 | 76 x 37 x 73 | 29944 |
-| ring-J7.stl | ring-J7 | accent | SLA, Make green #39ff14 | 1.2 | yes | 0.6 | 0 | 2 x 66 x 72 | 480 |
+| ring-J7.stl | ring-J7 | accent | SLA, muni orange #ff6a00 | 1.2 | yes | 0.6 | 0 | 2 x 66 x 72 | 480 |
 | turret-front.stl | turret-front | skin | MJF PA12, dyed warm black, vapour-smoothed satin | 1.2 | yes | 2.6 | 1 | 154 x 65 x 72 | 2024 |
 | turret-back.stl | turret-back | skin | MJF PA12, dyed warm black, vapour-smoothed satin | 1.2 | yes | 2.6 | 1 | 154 x 65 x 72 | 2026 |
 | puck-J2.3mf | puck-J2 | puck | MJF PA12, dyed graphite | 1.2 | yes | 51.7 | 21 | 137 x 122 x 137 | 435656 |
