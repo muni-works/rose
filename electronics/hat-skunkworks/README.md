@@ -218,6 +218,40 @@ Arrow lists the T4000 -001 with ~497 in stock and a 12-week lead time (search sn
 - Same 40 W budget as the Orin NX, so it fits the hat power rule better.
 - **Open:** is AGX Orin pin-compatible with the Thor 699-pin? [G: partly, check the NVIDIA design guide behind the login]. If yes, one kore carrier takes lite / kore / max.
 
+## 9. One hat for mini/pro/max (Cam, 2026-12-16: unify, sell fitted instead of BYO resale)
+**Constraint:** no one socket takes a CM5 (2 × 100-pin B2B), the 260-pin SO-DIMM (Orin Nano/NX, RK1), and the 699-pin AGX/Thor. One PCB means one socket.
+
+**Proposal: the SO-DIMM 260 hat is the one product** (the NX hat PCB that already exists, rose `claude/nerv-review`). Tiers are set by the module muni fits:
+
+| tier | module | memory | AI | module 1ku | system cost q100 [E] | shop price [G] |
+|---|---|---|---|---:|---:|---:|
+| **mini** | Turing RK1 (RK3588) 8 GB | 8 GB | 6 TOPS NPU | $169 [S9] | ≈ $315 | $599 |
+| **pro** | Orin Nano 8 GB | 8 GB | 67 TOPS | $399 [S1] | ≈ $545 | $899 |
+| **max** | Orin NX 16 GB | 16 GB | 157 TOPS | $999 [S1] | ≈ $1,145 | $1,699 |
+| ultra (kore, separate PCB) | AGX Orin 32 / T4000 | 32–64 GB | — | $1,799–2,999 [S1] | ≈ $2.0–3.2k | $2,999–4,499 |
+
+How the system cost is built: nerv ~$60 [E] + hat ~$46 at q100 (nx-hat DESIGN.md, est) + module + NVMe ~$40 [G]. All three tiers are fitted, tested and imaged by muni.
+
+**What this buys:**
+- One carrier, one BSP pair (L4T + Rockchip), one test fixture, one enclosure, one ipse image per module.
+- The CM hat retires.
+- D6 dissolves: RK vs Jetson becomes a tier choice, not a board choice.
+
+**What it costs:**
+- **kywy:** CM5 → RK1 8 GB. Roughly +$50–100 per unit [G, CM5 price unchecked]. And the hat is 100 × 79, so check kywy's egg.
+- **RK1 on the NX hat:** Turing says it's Jetson pin-compatible (brain-family v3). Per-function coverage (CSI, PCIe, USB 3, power-up sequencing) is unverified. **The nx-hat session should run a pin check against RK1.**
+- **Resale margin:** BYO buyers who already own a module lose the cheap path. A bare-hat SKU could stay for them.
+- **Fitted inventory:** muni holds modules (Orin NX 2,703 and Nano 802 in CircuitHub stock today).
+
+**Option later: muni's own module.** rose `electronics/brain` already has an RK3588S2 chip-down board (100 × 76, 8-layer HDI, module/carrier split).
+- Re-pinned to SO-DIMM 260, it becomes muni's own mini module, with no Turing margin.
+- Hard part: an HDI LPDDR layout, and nobody has built it. Not before v1.
+
+**Recommendation:**
+- One SO-DIMM hat, fitted, mini/pro/max as above.
+- kore stays the only second PCB (ultra/halo, AGX Orin 32 or T4000).
+- Retire the CM hat.
+
 ## Open / unverified
 - Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
 - The DF40 per-pin rating (nerv OPEN.md) is unverified.
