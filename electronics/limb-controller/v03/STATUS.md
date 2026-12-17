@@ -212,3 +212,10 @@ Remaining:
 3. Fab package in v03/fab/: KiCad pro/sch/pcb (zones refilled), BOM with MPNs, fab notes (stackup above).
 4. Paper checks still open: Q4/Q6/Q8 MPN + land, F1, TVS clamps, U18 EP = VSS.
 5. Upload/quote on CircuitHub: needs the export classification from the user and Cam's explicit go.
+
+## Update (later 2026-12-17): 115x46, still NOT READY
+
+- Board grew to 115x46 (user OK) so U15 (PHY, B) no longer sits under U27 (isolator, F). place.py: no fine-pitch IC stacked across sides, fanout rings U22/U15, In4 +3V3 plane, power net classes (HV 0.8/0.2, P5A 1.0, P1A 0.4).
+- One vcad pass (84.7%) + hand finish: **90 open, 49 violations (0 shorts/clearance)**, ce03ea6. Via-in-pad 0.4/0.2 filled+capped allowed (FAB_NOTES).
+- Remaining opens are walled in by passives (power corner x<40, U22 PD block, J20/U29). Not closable by routing alone.
+- Options awaiting a decision (user/Cam): 8 layers; bigger board; split the 48 V power stage onto its own board; drop the DNP USB-PD block (J18/U21/U22); hand-route interactively in KiCad (1-3 days).
