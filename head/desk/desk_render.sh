@@ -7,7 +7,7 @@ set -e
 R=${VCAD_RENDER:-${CARGO_TARGET_DIR:-$HOME/Developer/vcad/target}/release/vcad-render}
 V=${VCAD:-$(dirname "$R")/vcad}
 F=$(cd fab/node && pwd)
-tmp=$(mktemp -d .renderXXXX)
+tmp=$(cd "$(mktemp -d .renderXXXX)" && pwd)
 trap 'rm -rf "$tmp"' EXIT
 cp node.loon "$tmp/"
 mkdir -p desk/renders
@@ -17,10 +17,12 @@ MAT='[material "satin_black" 0.035 0.037 0.042 0.05 0.6] [material "bone" 0.78 0
 [material "puck" 0.62 0.6 0.56 0.0 0.65] [material "shutter" 0.42 0.44 0.47 0.3 0.35] [material "mute" 0.85 0.12 0.08 0.0 0.5]'
 TUB="[import-mesh \"$F/node-rear.stl\" :units \"mm\"]"
 FLR="[import-mesh \"$F/node-face.stl\" :units \"mm\"]"
-# shutter (proposed): a solid plate sliding in a track across the chin. Open = parked as a tab at
-# the left end of the chin, clear of both lenses (y ±30, Ø8 windows); closed = slid over both.
-SHUT='[let shutter-open [bx 56.0 -49.0 21.0 57.4 -39.0 36.0]] [let shutter-closed [bx 56.0 -41.0 21.0 57.4 41.0 36.0]]
-[let mute [bx -62.5 -6.0 43.0 -57.0 6.0 47.0]]'
+# shutter: the two printed sliders from node_print.py, placed by desk/place_sliders.py; mute: the switch's actuator
+# standing 2 mm proud of its slot (node_print.py MUTE_Z)
+PY=${PYTHON:-python3}
+"$PY" desk/place_sliders.py "$tmp" >/dev/null
+SL() { echo "[root [on-desk [import-mesh \"$tmp/slider-$1-l.stl\" :units \"mm\"]] \"shutter\"] [root [on-desk [import-mesh \"$tmp/slider-$1-r.stl\" :units \"mm\"]] \"shutter\"]"; }
+SHUT='[let mute [bx -61.5 -3.0 49.0 -57.0 3.0 51.0]]'
 
 scene() { # name shutter-offset
   {
@@ -28,7 +30,7 @@ scene() { # name shutter-offset
     echo "[root [on-desk $TUB] \"${BODY:-satin_black}\"] [root [on-desk $FLR] \"satin_black\"]"
     echo '[root [on-desk node-glass] "glass"] [root [on-desk node-lenses] "lens"] [root node-puck "puck"]'
     [ "$2" = open ] && echo '[root [on-desk node-face] "face"]'
-    echo "[root [on-desk shutter-$2] \"shutter\"] [root [on-desk mute] \"mute\"]"
+    SL "$2"; echo "[root [on-desk mute] \"mute\"]"
   } > "$tmp/$1.loon"
   (cd "$tmp" && "$V" export "$1.loon" "$1.vcad" >/dev/null)
 }

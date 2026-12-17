@@ -192,3 +192,16 @@ if __name__ == '__main__':
                        support_object_xy_distance='0.6', support_interface_speed='60',
                        brim_type='outer_only', brim_width='8'))
     print('node-mvp.3mf (plain), node-mvp-fast.3mf + node-mvp-facedown.3mf (Bambu projects, fast settings):', ', '.join(PLACE))
+
+    # desk privacy (desk/DESK.md): the two shutter sliders, flat (the face side down), on their own small plate.
+    # Fine detail: print at 0.08-0.12 so the dovetail flanks come out clean.
+    sl = trimesh.load(os.path.join(F, 'node-shutter.stl'))
+    sl.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
+    scene = trimesh.Scene()
+    for i, dx in enumerate((-12.0, 12.0)):
+        m = sl.copy()
+        m.apply_translation([dx - m.bounds.mean(axis=0)[0], -m.bounds.mean(axis=0)[1], -m.bounds[0][2]])
+        m.apply_translation([128.0, 128.0, 0.0])
+        scene.add_geometry(m, node_name='shutter-%d' % i, geom_name='shutter-%d' % i)
+    scene.export(os.path.join(F, 'node-shutter.3mf'))
+    print('node-shutter.3mf: 2 x shutter slider')

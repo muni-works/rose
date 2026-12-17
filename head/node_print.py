@@ -276,6 +276,36 @@ PB_X = -53.0
 PB_Z0, PB_Z1, PB_Y = 32.0, 62.0, 20.0
 PB_HOLES = [(sy * 17.0, z) for sy in (1, -1) for z in (35.0, 59.0)]
 
+
+# DESK PRIVACY (Cam 2026-12-16, desk/DESK.md): a camera shutter and a hardware mic mute, test-print v0.
+# Shutter: the chin's flat runs only +-40.7 at the lenses (y +-30), so one slider can't cover both and still park clear.
+# Two sliders, one per lens, each in a dovetail track along y: closed = centred on its lens, open = slid inward
+# (y 9-23) clear of the Ø11 window. Each track runs out through the face's side round, which is where the slider goes
+# in. Friction-held for v0 (no detent yet).
+SH_D, SH_H0, SH_H1 = 1.2, 12.0, 14.4      # track depth into the 2.0 wall, height at the face, height at the bottom
+SH_L, SH_T, SH_CL = 14.0, 1.0, 0.2        # slider length (y), thickness, clearance all round
+SH_IN = 9.0                               # the open sliders' inner ends
+# Mute: a slide switch through the back, on the old power-board pad (the custom board is cancelled; a USB-C PD
+# trigger sits at the USB-C). Actuator slot 7 x 2.6 at z 50, the switch body (ASSUMED 12 x 6 x 6) in a pocket in
+# the pad from inside. In the prototype it breaks the XVF3800's USB VBUS; on the hat it drives the TPS22918 EN.
+MUTE_Z, MUTE_SLOT = 50.0, (7.0, 2.6)
+
+def shutter_track(sy):
+    """The dovetail track for one slider: a trapezoid (SH_H0 at the face, SH_H1 at depth SH_D) swept along y from
+    SH_IN - 1 out past the side round."""
+    y0, y1 = (SH_IN - 1.0, 70.0) if sy > 0 else (-70.0, -(SH_IN - 1.0))
+    poly = [(FACE + 0.5, SH_H0 / 2), (FACE - SH_D, SH_H1 / 2), (FACE - SH_D, -SH_H1 / 2), (FACE + 0.5, -SH_H0 / 2)]  # CCW
+    cs = mf.CrossSection([[(x, z) for x, z in poly]])
+    return mf.Manifold.extrude(cs, y1 - y0).transform(np.array([[1, 0, 0, 0], [0, 0, 1, y0], [0, 1, 0, STEREO_Z]], float))
+
+def shutter_slider():
+    """One slider, printed flat (its face on the bed): a dovetail block with a 0.4 mm grip ridge."""
+    t, a, b = SH_T, SH_H0 - 2 * SH_CL, SH_H1 - 2 * SH_CL - 2 * (SH_D - SH_T)
+    poly = [(0.0, -a / 2), (t, -b / 2), (t, b / 2), (0.0, a / 2)]
+    body = mf.Manifold.extrude(mf.CrossSection([poly]), SH_L - 2 * SH_CL)
+    ridge = box(-0.4, -0.6, (SH_L - 2 * SH_CL) / 2 - 0.6, 0.0, 0.6, (SH_L - 2 * SH_CL) / 2 + 0.6)
+    return body + ridge
+
 def cavity(w=WALL):
     """The inside of the shell, offset w along the surface NORMAL, not just sideways. A sideways offset of each slice
     is w thick on vertical walls but only w * sin(slope) on shallow ones -- 0.3-1.2 mm across the crown, which
@@ -376,7 +406,8 @@ def main():
                for sy in (1, -1)]
     inserts = [mf.Manifold.cylinder(5.8, 2.0, 2.0, 24).translate((x, y, FLOOR - 0.01)) for x, y in TONGUE_SCREWS]
     dimples = crown_dimples()   # the halo crosses the split: its front dots are the face module's
-    face = face - mf.Manifold.batch_boolean([pocket, window, rods ^ front(xf)] + lenses + inserts + dimples, mf.OpType.Add)
+    face = face - mf.Manifold.batch_boolean([pocket, window, rods ^ front(xf)] + lenses + inserts + dimples
+                                            + [shutter_track(1), shutter_track(-1)], mf.OpType.Add)
 
     # REAR SHELL ---------------------------------------------------------------------------------------------------
     rear = (skin + floor) ^ behind(xr)
@@ -420,11 +451,15 @@ def main():
     cuts += [mf.Manifold.cylinder(70.0, 0.7, 0.7, 16).translate((x, y, top)) for x, y in CROWN_PORTS]        # mic ports
     cuts += dimples
     cuts += [mf.Manifold.cylinder(8.0, 0.8, 0.8, 16).translate((x, y, top - 0.1)) for x, y in XVF_HOLES]  # M2 self-tap pilots
+    sw, sh = MUTE_SLOT
+    cuts.append(box(-85.0, -sw / 2, MUTE_Z - sh / 2, -50.0, sw / 2, MUTE_Z + sh / 2))            # mute actuator slot
+    cuts.append(box(PB_X - 4.0, -6.0, MUTE_Z - 3.0, PB_X + 1.0, 6.0, MUTE_Z + 3.0))              # switch body pocket
     rear = rear - mf.Manifold.batch_boolean(cuts, mf.OpType.Add)
 
     os.makedirs(OUT, exist_ok=True)
     export('node-face', face, len(hs))
     export('node-rear', rear)
+    export('node-shutter', shutter_slider())   # print 2
 
 if __name__ == '__main__':
     main()
