@@ -304,7 +304,7 @@ The datasheet is unreachable: both public mirrors 404 (garden.tplant.com.au, gar
 - **Display = DisplayPort only.**
   - Comment in the DT: "On the RK1, USBDP0 drives the DisplayPort pins", with `dp-lane-mux = <0 1 2 3>` (all 4 lanes DP).
   - No `hdmi0` node is enabled.
-  - **So nogn's HDMI path won't work with the RK1.** Options: a DP connector, a DP→HDMI bridge, or no display on mini.
+  - **So nogn's HDMI path won't work with the RK1.** **DECIDED (Cam, 2026-12-16): no display on nogn mini.** The HDMI connector stays on the PCB, unused on mini (DNP option). Display is a pro/max feature.
 - **Ethernet:** gmac1 RGMII to a PHY on the module (`ethernet-phy-id001c.c916` = Realtek RTL8211F class), gigabit. Good for the DF40 link.
 - **PCIe:** `pcie3x4` (Gen3 x4) plus `pcie2x1l1` enabled.
 - **USB:**
