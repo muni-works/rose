@@ -453,8 +453,8 @@ def skin_parts():
     if 'sleek' in ID and 'LYMB_RP_J2' not in os.environ:   # the slim upper sleeve carries its section back to J2: a 3.5 mm
         Rp['J2'] += 3.5                                      # bigger J2 drum keeps the forward swing (+15)
     if 'tube' in ID:   # the round wrist sweeps wider: bigger J4 / J6 drums keep the folds (LYMB_ID_DJ4 / _DJ6 mm)
-        Rp['J4'] += float(os.environ.get('LYMB_ID_DJ4', 10.0 if TUBE_CIRCLE else 0.0))
-        Rp['J6'] += float(os.environ.get('LYMB_ID_DJ6', 14.0 if TUBE_CIRCLE else 4.0))
+        Rp['J4'] += float(os.environ.get('LYMB_ID_DJ4', 14.0 if TUBE_CIRCLE else 0.0))
+        Rp['J6'] += float(os.environ.get('LYMB_ID_DJ6', 18.0 if TUBE_CIRCLE else 4.0))
     BEZEL = {'J2': 3.0, 'J4': 2.0, 'J6': 1.5}
     J = {'J2': np.array([0.0, 0, zs]), 'J4': np.array([U, 0, zs]), 'J6': np.array([Wm, 0, zs])}
     seam = lambda j: (J[j], 1, Rp[j] + GAP)
@@ -526,16 +526,17 @@ def skin_parts():
     P = xr(np.concatenate([Pw('fore'), Pw('yoke'), cab]), U - 80, Wm + 60)
     req = need(P, 0, U, Wm, 5, seams=[seam('J4'), seam('J6')])
     a0, b0 = max(r[1] for r in req[:2]), max(r[2] for r in req[:2])
-    FK = float(os.environ.get('LYMB_ID_FORE_K', 0.75))
+    FK = float(os.environ.get('LYMB_ID_FORE_K', 1.0))
     if FK > 0 and 'tube' in ID:   # 2026-12-17 (Cam: "make the middle link a bit larger so it looks more like a human arm"):
         # the forearm starts at FK x the upper arm's section at the elbow and tapers to the wrist, like a forearm
         ue = max(r[1] for r in LOFTS['upper']['st'][-3:])
         a0 = b0 = max(a0, b0, FK * ue)
-    stf = taper(req, a0, b0, 0.75 * a0, 0.7 * b0)
+    FE = float(os.environ.get('LYMB_ID_FORE_END', 0.9))   # wrist end / elbow end of the forearm taper
+    stf = taper(req, a0, b0, FE * a0, (FE if 'tube' in ID else 0.7) * b0)
     if 'flare' in ID:
         stf = flare(stf, [(U + Rp['J4'] + GAP, FMAX * Rp['J4'], 1), (Wm - Rp['J6'] - GAP, FMAX * Rp['J6'], -1)])
     fa = sleeve(stf, origin=(0, 0, zs))
-    LOFTS['fore'] = dict(st=taper(req, a0, b0, 0.75 * a0, 0.7 * b0), kw=dict(origin=(0, 0, zs)), seams=[seam('J4'), seam('J6')])
+    LOFTS['fore'] = dict(st=stf, kw=dict(origin=(0, 0, zs)), seams=[seam('J4'), seam('J6')])
     for j in ('J4', 'J6'):
         fa = seam_cut(fa, *seam(j))
     out.append(('fore', 'fore', loc(fa.copy(), 'fore'), 'skin'))
