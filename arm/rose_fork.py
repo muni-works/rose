@@ -78,7 +78,7 @@ if LYMB_MINI:
                  # so the skinned mini folds like the lymb - J2 -130..20, J4 +-115, J6 +-105 (was -110..0, +-40, +-75)
                  ('LYMB_RP_J4', '46'), ('LYMB_RP_J6', '40'), ('LYMB_ELBOW_K', '0.55'),
                  ('LYMB_RP_J2', '58'),
-                 ('LYMB_ID_DJ4', '10'), ('LYMB_ID_DJ6', '14'), ('LYMB_ID_FORE_K', '0.9')):   # round tubes: drums 58 / 50 / 48   # 2026-12-17 sleek skin (slim bicep): J2's forward swing +15, the drums step 58 / 46 / 40
+                 ('LYMB_ID_FORE_K', '0.9')):   # B: round links, drums 58 / 46 / 40   # 2026-12-17 sleek skin (slim bicep): J2's forward swing +15, the drums step 58 / 46 / 40
         os.environ.setdefault(k, v)
     SIZE = 'v10'
 # ROSE_ARM_FRAME=bones (2026-12-16): the Z1-style frame past J2 - no skin, no fork plates. Each joint is a

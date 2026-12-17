@@ -150,8 +150,9 @@ if 'sleek' in ID:
 MONO_RC = float(os.environ.get('LYMB_ID_RC', 1.0 if 'tube' in ID else 0.55))
 NEED_CORNERS = os.environ.get('LYMB_ID_CORNERS', '1') == '1'
 DRUM_WD = float(os.environ.get('LYMB_ID_DRUM_WD', 0.9))   # tube: drum width / diameter, the same at every pitch joint
+HIDE_IN = float(os.environ.get('LYMB_ID_HIDE_IN', 6.0))   # the neck starts this far inside the drum rim (mm)
 TUBE_M = float(os.environ.get('LYMB_ID_TUBE_M', 1.5))   # tube circles: standoff to the structure (0.9 mm wall inside it)
-TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '1') == '1'   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
+TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '1') == '1'   # 2026-12-17 (Cam: "b is best"): round links, small stepped drums; CIRCLE=0 = round-ended ovals (more range)   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
 
 
 def rr_ring(c, v, w, a, b, rc, k=None):
@@ -453,8 +454,8 @@ def skin_parts():
     if 'sleek' in ID and 'LYMB_RP_J2' not in os.environ:   # the slim upper sleeve carries its section back to J2: a 3.5 mm
         Rp['J2'] += 3.5                                      # bigger J2 drum keeps the forward swing (+15)
     if 'tube' in ID:   # the round wrist sweeps wider: bigger J4 / J6 drums keep the folds (LYMB_ID_DJ4 / _DJ6 mm)
-        Rp['J4'] += float(os.environ.get('LYMB_ID_DJ4', 14.0 if TUBE_CIRCLE else 0.0))
-        Rp['J6'] += float(os.environ.get('LYMB_ID_DJ6', 18.0 if TUBE_CIRCLE else 4.0))
+        Rp['J4'] += float(os.environ.get('LYMB_ID_DJ4', 0.0 if TUBE_CIRCLE else 2.0))
+        Rp['J6'] += float(os.environ.get('LYMB_ID_DJ6', 0.0 if TUBE_CIRCLE else 4.0))
     BEZEL = {'J2': 3.0, 'J4': 2.0, 'J6': 1.5}
     J = {'J2': np.array([0.0, 0, zs]), 'J4': np.array([U, 0, zs]), 'J6': np.array([Wm, 0, zs])}
     seam = lambda j: (J[j], 1, Rp[j] + GAP)
@@ -536,6 +537,15 @@ def skin_parts():
             a0 = max(a0, FK * ue)
     FE = float(os.environ.get('LYMB_ID_FORE_END', 0.9))   # wrist end / elbow end of the forearm taper
     stf = taper(req, a0, b0, FE * a0, (FE if 'tube' in ID else 0.7) * b0)
+    if 'tube' in ID and os.environ.get('LYMB_ID_HIDE', '1') == '1':
+        # 2026-12-17 (Cam: iterate from B, small stepped drums): inside each drum the forearm is hidden, so there it only
+        # needs to clear its own structure - that slack is what folds into the next link. Full section only where it shows.
+        e4, e6 = U + Rp['J4'] - HIDE_IN, Wm - Rp['J6'] + HIDE_IN
+        seams_f = [seam('J4'), seam('J6')]
+        inner = lambda s0, s1: [(s, a, b, 0.0) for s, a, b, _ in need(P, 0, s0, s1, 3, seams=seams_f)]
+        vis = [r for r in stf if e4 + 2 * HIDE_IN < r[0] < e6 - 2 * HIDE_IN]
+        ends = [r for r in taper(need(P, 0, e4 + 2 * HIDE_IN, e6 - 2 * HIDE_IN, 2, seams=seams_f), a0, b0, FE * a0, FE * b0)]
+        stf = sorted(inner(U, e4) + ends + vis + inner(e6, Wm))
     if 'flare' in ID:
         stf = flare(stf, [(U + Rp['J4'] + GAP, FMAX * Rp['J4'], 1), (Wm - Rp['J6'] - GAP, FMAX * Rp['J6'], -1)])
     fa = sleeve(stf, origin=(0, 0, zs))
