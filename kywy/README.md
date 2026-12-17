@@ -174,3 +174,11 @@ The prototype print set, sizing and BOM are in `fab/README.md`.
 - **Not ready to print servo-touching parts:** they use placeholder LX-225 hole patterns.
 - **LX-225 is adequate:** the binding case is 27 % of peak with ×2 dynamics.
 - **BOM ≈ $719 at q1, ≈ $498 at q100.** That's above the $200–400 gateway brief, and the servos are 55 % of it.
+
+## Price: $999 (LOCKED by Cam, 2026-12-16)
+
+kywy is priced at **$999**. Against the q100 BOM of about $498 (E, `fab/bom.csv`), that's about 50 % gross margin before assembly, test, packaging and shipping. It positions kywy as the ipse robot for makers and developers, not a $399 toy. Microduck ($399) and Reachy Mini ($399–499) are comparisons, not anchors.
+
+## hart mini, print-ready case (rose `claude/battery-line` @ 2e00cae)
+
+The case is 84 × 88 × 37 mm, up from 72 × 78 × 29. `packing.py` still finds a fit at today's egg size, with nerv LV ≤ 110 × 46 mm. No change is needed.

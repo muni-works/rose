@@ -1,5 +1,6 @@
 """Envelope packing search: does the battery + nerv + CM5 + neck servo + speaker fit in the egg? Boxes vs an ellipsoid with a 3 mm wall. Set NERV before running."""
 NERV = (110, 46, 8)
+BATT = (84, 88, 37)   # hart mini print-ready case, claude/battery-line @ 2e00cae
 import itertools, numpy as np
 RX,RY,RZ,OX=92,68,74,-8; WALL=3
 def corners(ext,at): return [np.array(at)+np.array(s)*np.array(ext)/2 for s in itertools.product((-1,1),repeat=3)]
@@ -35,7 +36,7 @@ for scale in (1.0,1.05,1.1,1.15):
     for _ in range(60000):
         L={**hips}
         L["neck servo"]=((40,20,51),(random.uniform(30,60),0,random.uniform(0,25)))
-        L["battery"]=(random.choice(list(perms((72,78,29)))),(random.uniform(-60,20),0,random.uniform(-30,40)))
+        L["battery"]=(random.choice(list(perms(BATT))),(random.uniform(-60,20),0,random.uniform(-30,40)))
         ce=random.choice(list(perms(NERV))); cm=tuple(random.choice([(40,55,12),(55,40,12),(12,55,40),(12,40,55)]))
         cp=(random.uniform(-60,40),0,random.uniform(-25,50)); 
         L["carrier"]=(ce,cp)
