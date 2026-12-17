@@ -1,0 +1,161 @@
+refs,value,footprint,qty,mpn,unit_q1,unit_q100,ext_q1,ext_q100,source,note
+"C1,C8,C11,C81",2.2u 100V X7S,Capacitor_SMD:C_1210_3225Metric,4,GRM32ER72A225KA35L,0.6,0.25,2.4,1.0,digikey.com / lcsc.com search,"generic passive, category estimate"
+C2,68n (CTMR),Capacitor_SMD:C_0402_1005Metric,1,GRM155 X7R/C0G (class),0.1,0.01,0.1,0.01,digikey.com / lcsc.com search,"generic passive, category estimate"
+C3,470n 10V X7R,Capacitor_SMD:C_0603_1608Metric,1,GRM188R7 (class),0.1,0.02,0.1,0.02,digikey.com / lcsc.com search,"generic passive, category estimate"
+C4,1u 25V (CBST),Capacitor_SMD:C_0603_1608Metric,1,GRM188R7 (class),0.1,0.02,0.1,0.02,digikey.com / lcsc.com search,"generic passive, category estimate"
+"C5,C82,C83",10n,Capacitor_SMD:C_0402_1005Metric,3,GRM155 X7R/C0G (class),0.1,0.01,0.3,0.03,digikey.com / lcsc.com search,"generic passive, category estimate"
+C6,1.8n C0G,Capacitor_SMD:C_0402_1005Metric,1,GRM155 X7R/C0G (class),0.1,0.01,0.1,0.01,digikey.com / lcsc.com search,"generic passive, category estimate"
+C7,"220u 100V (EEU-FS2A221 class, OPEN)",Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,1,EEU-FS2A221,1.4,0.85,1.4,0.85,digikey.com / lcsc.com search,"class OPEN; est from DigiKey/LCSC catalog pricing, not live-verified"
+C9,4.7u 25V,Capacitor_SMD:C_0805_2012Metric,1,GRM21BR61A226ME44L (class),0.2,0.06,0.2,0.06,digikey.com / lcsc.com search,"generic passive, category estimate"
+C10,2.2n,Capacitor_SMD:C_0402_1005Metric,1,GRM155 X7R/C0G (class),0.1,0.01,0.1,0.01,digikey.com / lcsc.com search,"generic passive, category estimate"
+"C12,C13,C16",22u 10V,Capacitor_SMD:C_0805_2012Metric,3,GRM21BR61A226ME44L (class),0.2,0.06,0.6,0.18,digikey.com / lcsc.com search,"generic passive, category estimate"
+"C14,C29,C30,C57,C58",10p,Capacitor_SMD:C_0402_1005Metric,5,GRM155 X7R/C0G (class),0.1,0.01,0.5,0.05,digikey.com / lcsc.com search,"generic passive, category estimate"
+C15,10u 10V,Capacitor_SMD:C_0805_2012Metric,1,GRM21BR61A226ME44L (class),0.2,0.06,0.2,0.06,digikey.com / lcsc.com search,"generic passive, category estimate"
+"C18,C19,C20,C21,C22,C25,C28,C31,C32,C33,C35,C36,C38,C39,C43,C44,C45,C50,C52,C54,C60,C63,C64,C77,C78,C79,C80,C85,C86,C87,C88,C92",100n,Capacitor_SMD:C_0402_1005Metric,32,GRM155R71C104KA88D (class),0.1,0.01,3.2,0.32,digikey.com / lcsc.com search,"generic passive, category estimate"
+C23,4.7u,Capacitor_SMD:C_0805_2012Metric,1,GRM21BR61A226ME44L (class),0.2,0.06,0.2,0.06,digikey.com / lcsc.com search,"generic passive, category estimate"
+"C24,C47,C48,C49,C51,C53,C59,C61",1u,Capacitor_SMD:C_0402_1005Metric,8,GRM155 X7R/C0G (class),0.1,0.01,0.8,0.08,digikey.com / lcsc.com search,"generic passive, category estimate"
+"C26,C27",2.2u 10V X7R,Capacitor_SMD:C_0603_1608Metric,2,GRM188R7 (class),0.1,0.02,0.2,0.04,digikey.com / lcsc.com search,"generic passive, category estimate"
+"C34,C37,C40,C46",4.7n,Capacitor_SMD:C_0402_1005Metric,4,GRM155 X7R/C0G (class),0.1,0.01,0.4,0.04,digikey.com / lcsc.com search,"generic passive, category estimate"
+"C41,C42",12p,Capacitor_SMD:C_0402_1005Metric,2,GRM155 X7R/C0G (class),0.1,0.01,0.2,0.02,digikey.com / lcsc.com search,"generic passive, category estimate"
+C62,470p,Capacitor_SMD:C_0402_1005Metric,1,GRM155 X7R/C0G (class),0.1,0.01,0.1,0.01,digikey.com / lcsc.com search,"generic passive, category estimate"
+C65,"47u 100V alu (EEH-ZA2A470P class, damper)",Capacitor_SMD:CP_Elec_10x10.5,1,EEH-ZA2A470P,1.6,1.0,1.6,1.0,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+C76,1n,Capacitor_SMD:C_0402_1005Metric,1,GRM155 X7R/C0G (class),0.1,0.01,0.1,0.01,digikey.com / lcsc.com search,"generic passive, category estimate"
+C84,"1u 16V C0G/film (hold, OPEN)",Capacitor_SMD:C_1210_3225Metric,1,C3225C0G1C105J (est),1.2,0.7,1.2,0.7,digikey.com / lcsc.com search,"generic passive, category estimate"
+C89,22n (dVdT),Capacitor_SMD:C_0402_1005Metric,1,GRM155 X7R/C0G (class),0.1,0.01,0.1,0.01,digikey.com / lcsc.com search,"generic passive, category estimate"
+C90,1u 100V,Capacitor_SMD:C_1210_3225Metric,1,GRM32ER72A105KA01L,0.6,0.25,0.6,0.25,digikey.com / lcsc.com search,"generic passive, category estimate"
+C91,22u 25V,Capacitor_SMD:C_1210_3225Metric,1,GRM32ER61E226KE15L,0.45,0.2,0.45,0.2,digikey.com / lcsc.com search,"generic passive, category estimate"
+D1,SMDJ58A,Diode_SMD:D_SMC,1,SMDJ58A,0.95,0.5,0.95,0.5,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+"D2,D3,D10,D14",BAT54WS,Diode_SMD:D_SOD-323,4,BAT54WS-7-F,0.15,0.04,0.6,0.16,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+D4,"STPS10H100SFY (TO-277A; re-rate OPEN, S1)",Package_TO_SOT_SMD:TO-277A,1,STPS10H100SFY,1.1,0.6,1.1,0.6,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+D5,green (power),LED_SMD:LED_0603_1608Metric,1,LTST-C191KGKT,0.3,0.08,0.3,0.08,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+D6,blue status,LED_SMD:LED_0603_1608Metric,1,LTST-C191TBKT,0.35,0.1,0.35,0.1,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+"D7,D8,D9,D11","PESD2CANFD24LT-Q (OPEN, S7)",Package_TO_SOT_SMD:SOT-23,4,PESD2CANFD24LT-QR,0.45,0.18,1.8,0.72,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+D12,"SMDJ60A (bus, S7)",Diode_SMD:D_SMC,1,SMDJ60A,0.95,0.5,0.95,0.5,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+D15,BZX384-C13,Diode_SMD:D_SOD-323,1,"BZX384-C13,115",0.12,0.03,0.12,0.03,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+F1,PTC hat VBAT feed (rating OPEN; 0ZCF0110AF2A was v0.2),Fuse:Fuse_2920_7451Metric,1,0ZCF0110AF2A,0.7,0.35,0.7,0.35,digikey.com / lcsc.com search,"rating OPEN; v0.2 part; est from DigiKey/LCSC catalog pricing, not live-verified"
+"FB1,FB2,FB3",600R@100MHz,Inductor_SMD:L_0603_1608Metric,3,BLM18KG601SN1D,0.1,0.03,0.3,0.09,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+FB4,"BLM31KN601SN1 (1206, 100 V)",Inductor_SMD:L_1206_3216Metric,1,BLM31KN601SN1L,0.2,0.08,0.2,0.08,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+"H1,H2,H3,H4",M3,MountingHole:MountingHole_3.2mm_M3_Pad_Via,4,(mounting hole),0,0,0,0,,no part
+J1,XT60PW-M main in 7-58 V (pack / supply; ATM fuse in the cable),Connector_AMASS:AMASS_XT60PW-M_1x02_P7.20mm_Horizontal,1,XT60PW-M,1.2,0.8,1.2,0.8,digikey.com / lcsc.com search,"Amass; LCSC; est from DigiKey/LCSC catalog pricing, not live-verified"
+J2,"E-stop, 2-ch NC (or shorting plug)",Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal,1,?,0,0,0,0,,NOT FOUND
+J3,"XT60PW-M brake resistor 2.2R (27 A, S1)",Connector_AMASS:AMASS_XT60PW-M_1x02_P7.20mm_Horizontal,1,XT60PW-M,1.2,0.8,1.2,0.8,digikey.com / lcsc.com search,"Amass; LCSC; est from DigiKey/LCSC catalog pricing, not live-verified"
+J4,TC2030 SWD,Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical,1,(Tag-Connect footprint),0,0,0,0,,no part fitted
+J5,XT30PW-M bus A power (harness split),Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal,1,XT30PW-M,0.8,0.5,0.8,0.5,digikey.com / lcsc.com search,"Amass; LCSC; est from DigiKey/LCSC catalog pricing, not live-verified"
+J8,GH bus A CAN (L/H),Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal,1,?,0,0,0,0,,NOT FOUND
+J9,GH bus B CAN (wrist),Connector_JST:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal,1,?,0,0,0,0,,NOT FOUND
+J10,GH CAN-FD uplink,Connector_JST:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal,1,?,0,0,0,0,,NOT FOUND
+J12,"USB-C data (GCT USB4105-GF-A, isolated)",Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,1,USB4105-GF-A,0.8,0.55,0.8,0.55,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+J13,"GH Ethernet MDI (to a magnetics pigtail, OPEN)",Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal,1,?,0,0,0,0,,NOT FOUND
+J15,"GH pack: CAN H, CAN L, S3 sense, GND/wake",Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal,1,?,0,0,0,0,,NOT FOUND
+J19,"JST EH B3B-EH-A servo (GND/V/DATA, Dynamixel order)",Connector_JST:JST_EH_B3B-EH-A_1x03_P2.50mm_Vertical,1,B3B-EH-A(LF)(SN),0.2,0.1,0.2,0.1,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+J20,Hirose DF40C-40DS-0.4V hat header (bottom side),Connector_Hirose_DF40:Hirose_DF40C-40DS-0.4V_2x20_P0.4mm,1,DF40C-40DS-0.4V(51),2.6,1.8,2.6,1.8,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+J21,GH mini-pack gauge I2C (SDA/SCL),Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal,1,?,0,0,0,0,,NOT FOUND
+L1,47u 1.2A (SRN6045TA-470M),Inductor_SMD:L_Bourns_SRN6045TA,1,SRN6045TA-470M,0.55,0.3,0.55,0.3,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+L2,2.2u 2A,Inductor_SMD:L_1008_2520Metric,1,MLP2520H2R2MT0S1,0.25,0.12,0.25,0.12,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+"PF1,PF2,PF3,PF4,PF5,PF6,PF7,PF8,PF9,PF10,PF11,PF12,PF13,PF14,PF15,PF16,PF17,PF18,PF19",PWR_FLAG,,19,(virtual),0,0,0,0,,schematic only
+Q1,IPT015N10N5 100V 1.5mR,Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1,1,IPT015N10N5ATMA1,7.5,5.0,7.5,5.0,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+Q2,"IPT015N10N5 100V (brake, 2.2R: 27 A at 60 V)",Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1,1,IPT015N10N5ATMA1,7.5,5.0,7.5,5.0,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+Q4,"100V N-FET LFPAK56, pre-charge (MPN OPEN)",Package_TO_SOT_SMD:LFPAK56,1,PSMN3R9-100YSF,2.8,1.7,2.8,1.7,digikey.com / lcsc.com search,"MPN OPEN in loon; placeholder pick; est from DigiKey/LCSC catalog pricing, not live-verified"
+Q5,MMBT3904 (FET temp),Package_TO_SOT_SMD:SOT-23,1,MMBT3904LT1G,0.15,0.03,0.15,0.03,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+Q7,IPT015N10N5 100V 1.5mR (parallel),Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1,1,IPT015N10N5ATMA1,7.5,5.0,7.5,5.0,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+Q9,BCP56-16 (80 V),Package_TO_SOT_SMD:SOT-223,1,"BCP56-16,115",0.4,0.14,0.4,0.14,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+R1,100 (RSET),Resistor_SMD:R_0603_1608Metric,1,RC0603FR-07 (Yageo),0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R2,"2.1k (RISCP, 80 A)",Resistor_SMD:R_0603_1608Metric,1,RC0603FR-07 (Yageo),0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R3,"52.3k (RIWRN, 45 A)",Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R4,4.99k (RIMON),Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R5,10 (PU),Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+"R6,R7,R37",2.2,Resistor_SMD:R_0402_1005Metric,3,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.3,0.015,digikey.com / lcsc.com search,"generic passive, category estimate"
+R8,47 2512 pulse (pre-charge),Resistor_SMD:R_2512_6332Metric,1,CRCW251247R0FKEGHP,0.7,0.35,0.7,0.35,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+"R9,R10,R12,R14,R17,R19,R28,R32,R33,R38,R39,R40,R50,R54,R56,R57,R58,R61,R64,R67,R78,R79,R83,R84,R85,R86,R111",10k,Resistor_SMD:R_0402_1005Metric,27,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,2.7,0.135,digikey.com / lcsc.com search,"generic passive, category estimate"
+"R11,R13,R18,R49,R53",1k,Resistor_SMD:R_0402_1005Metric,5,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.5,0.025,digikey.com / lcsc.com search,"generic passive, category estimate"
+"R15,R34,R44,R46,R47,R108,R109",100k,Resistor_SMD:R_0402_1005Metric,7,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.7,0.035,digikey.com / lcsc.com search,"generic passive, category estimate"
+R16,324k,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+"R20,R22,R41",100k,Resistor_SMD:R_0603_1608Metric,3,RC0603FR-07 (Yageo),0.1,0.005,0.3,0.015,digikey.com / lcsc.com search,"generic passive, category estimate"
+"R21,R23",4.99k,Resistor_SMD:R_0402_1005Metric,2,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.2,0.01,digikey.com / lcsc.com search,"generic passive, category estimate"
+"R24,R27,R29",301k,Resistor_SMD:R_0603_1608Metric,3,RC0603FR-07 (Yageo),0.1,0.005,0.3,0.015,digikey.com / lcsc.com search,"generic passive, category estimate"
+R25,9.09k,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R26,665k,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R30,8.45k,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R31,1M,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R35,47k,Resistor_SMD:R_0603_1608Metric,1,RC0603FR-07 (Yageo),0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R36,4.7,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R42,32.4k,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R43,61.9k,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R45,31.6k,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R48,22.1k,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+"R51,R52",2.2k,Resistor_SMD:R_0402_1005Metric,2,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.2,0.01,digikey.com / lcsc.com search,"generic passive, category estimate"
+R55,"ID: DNP arm, 10k leg, 4.7k torso, 2.2k head",Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+"R59,R60,R62,R63,R65,R66,R69,R70",60.4,Resistor_SMD:R_0402_1005Metric,8,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.8,0.04,digikey.com / lcsc.com search,"generic passive, category estimate"
+"R68,R73,R74",0,Resistor_SMD:R_0402_1005Metric,3,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.3,0.015,digikey.com / lcsc.com search,"generic passive, category estimate"
+"R71,R72",5.1k,Resistor_SMD:R_0402_1005Metric,2,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.2,0.01,digikey.com / lcsc.com search,"generic passive, category estimate"
+R77,12.1k 1%,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+"R80,R81,R82",0R 2512 jumper (DNP when Q3 fitted),Resistor_SMD:R_2512_6332Metric,3,RCS25120000Z0EG,0.4,0.15,1.2,0.45,digikey.com / lcsc.com search,"fitted until Q3 fitted; est from DigiKey/LCSC catalog pricing, not live-verified"
+R87,1.5k,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+"R88,R89,R99,R100",49.9 1%,Resistor_SMD:R_0402_1005Metric,4,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.4,0.02,digikey.com / lcsc.com search,"generic passive, category estimate"
+R101,33,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R102,"100k (UVLO ~6 V, OPEN)",Resistor_SMD:R_0603_1608Metric,1,RC0603FR-07 (Yageo),0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R103,24.9k,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R104,"100k (OVP ~12.8 V, OPEN)",Resistor_SMD:R_0603_1608Metric,1,RC0603FR-07 (Yageo),0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R105,10.5k,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R106,ILIM ~5 A (value OPEN),Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R107,IMON (value OPEN),Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R110,47,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+R112,0 (VIO 5 V),Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0.1,0.005,0.1,0.005,digikey.com / lcsc.com search,"generic passive, category estimate"
+RS1,0.5m 4-term (WSK2512R0005FEA; LV: 2m),Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm,1,WSK2512R0005FEA,3.5,2.2,3.5,2.2,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+SH1,"shield can 24x20x2 (frame + lid, TBD)",art:shield_mcu,1,custom shield frame+lid,3.0,1.5,3.0,1.5,digikey.com / lcsc.com search,"TBD; rough est; est from DigiKey/LCSC catalog pricing, not live-verified"
+TH1,10k NTC (board),Resistor_SMD:R_0402_1005Metric,1,NCP15XH103F03RC,0.1,0.03,0.1,0.03,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+TH2,10k NTC (brake R),Resistor_SMD:R_0402_1005Metric,1,NCP15XH103F03RC,0.1,0.03,0.1,0.03,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U1,TPS48111QDGXRQ1,nerv:TI_DGX0019A_VSSOP-19,1,TPS48111QDGXRQ1,4.2,2.6,4.2,2.6,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U2,SN74LVC1G11DBVR,Package_TO_SOT_SMD:SOT-23-6,1,SN74LVC1G11DBVR,0.4,0.14,0.4,0.14,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U3,TPS3430WDRCR,Package_SON:Texas_DRC0010J_ThermalVias,1,TPS3430WDRCR,1.3,0.75,1.3,0.75,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U4,INA228AIDGSR,Package_SO:VSSOP-10_3x3mm_P0.5mm,1,INA228AIDGSR,6.5,4.4,6.5,4.4,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U5,TLV7031DBVR (tracking),Package_TO_SOT_SMD:SOT-23-5,1,TLV7031DBVR,0.8,0.42,0.8,0.42,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U6,UCC27511ADBVR,Package_TO_SOT_SMD:SOT-23-6,1,UCC27511ADBVR,1.1,0.6,1.1,0.6,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U7,LM5164DDAR 7-58 V -> 5 V,Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm,1,LM5164DDAR,2.9,1.8,2.9,1.8,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U8,TLV62569DBVR 5 V -> 3.3 V 2 A,Package_TO_SOT_SMD:SOT-23-5,1,TLV62569DBVR,0.75,0.4,0.75,0.4,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U10,STM32H723VGT6,Package_QFP:LQFP-100_14x14mm_P0.5mm,1,STM32H723VGT6,14.72,12.1,14.72,12.1,digikey.com / lcsc.com search,q1 DigiKey search 2026-12; q100 est
+"U11,U12,U13",MCP2562FD-E/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,3,MCP2562FD-E/SN,1.25,1.05,3.75,3.15,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U14,USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,1,USBLC6-2SC6,0.45,0.22,0.45,0.22,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U15,LAN8742A-CZ,Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm,1,LAN8742A-CZ,1.6,1.35,1.6,1.35,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U16,ISM330DHCXTR,Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y,1,ISM330DHCXTR,7.8,5.6,7.8,5.6,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U18,MCP251863T-E/9PX,Package_DFN_QFN:VQFN-28-1EP_5x5mm_P0.5mm_EP3.25x3.25mm,1,MCP251863T-E/9PX,2.5,2.1,2.5,2.1,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U24,SN74LVC1G3157DBVR (track/hold),Package_TO_SOT_SMD:SOT-23-6,1,SN74LVC1G3157DBVR,0.42,0.15,0.42,0.15,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U25,TLV7031DBVR (60 V ceiling),Package_TO_SOT_SMD:SOT-23-5,1,TLV7031DBVR,0.8,0.42,0.8,0.42,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U26,SN74LVC1G08DBVR,Package_TO_SOT_SMD:SOT-23-5,1,SN74LVC1G08DBVR,0.38,0.12,0.38,0.12,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U27,ISOUSB211DPR,nerv:TI_DP0028A_SSOP-28_7.5x10.3mm_P0.65mm,1,ISOUSB211DPR,7.9,5.3,7.9,5.3,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U29,TPS16630PWPR,nerv:TI_PWP0020_HTSSOP-20_4.4x6.5mm_P0.65mm_EP3.4x6.5mm,1,TPS16630PWPR,4.6,3.0,4.6,3.0,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+U30,SN74LVC1T45DBVR,Package_TO_SOT_SMD:SOT-23-6,1,SN74LVC1T45DBVR,0.45,0.18,0.45,0.18,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+"Y1,Y2",25MHz,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,2,ABM8-25.000MHZ-B2-T,0.6,0.35,1.2,0.7,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+Y3,40MHz,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,1,ABM8-40.000MHZ-B2-T,0.6,0.35,0.6,0.35,digikey.com / lcsc.com search,"est from DigiKey/LCSC catalog pricing, not live-verified"
+C55,"DNP 4.7n 2kV Y (barrier, EMC OPEN)",Capacitor_SMD:C_1812_4532Metric,1,GRM155 X7R/C0G (class),0,0,0,0,,DNP
+C56,DNP 10u 10V,Capacitor_SMD:C_0805_2012Metric,1,GRM21BR61A226ME44L (class),0,0,0,0,,DNP
+"C66,C75",DNP 100n 25V,Capacitor_SMD:C_0402_1005Metric,2,GRM155R71C104KA88D (class),0,0,0,0,,DNP
+C67,DNP 10u 100V (PD node <=100 uF total),Capacitor_SMD:C_1210_3225Metric,1,GRM32ER72A105KA01L,0,0,0,0,,DNP
+C68,DNP 100n 100V,Capacitor_SMD:C_0603_1608Metric,1,GRM188R7 (class),0,0,0,0,,DNP
+C69,DNP 10u 35V,Capacitor_SMD:C_0805_2012Metric,1,GRM21BR61A226ME44L (class),0,0,0,0,,DNP
+"C70,C71",DNP 2.2u,Capacitor_SMD:C_0402_1005Metric,2,GRM155 X7R/C0G (class),0,0,0,0,,DNP
+C72,DNP 220p (CC1),Capacitor_SMD:C_0402_1005Metric,1,GRM155 X7R/C0G (class),0,0,0,0,,DNP
+C73,DNP 220p (CC2),Capacitor_SMD:C_0402_1005Metric,1,GRM155 X7R/C0G (class),0,0,0,0,,DNP
+C74,DNP 1u,Capacitor_SMD:C_0402_1005Metric,1,GRM155 X7R/C0G (class),0,0,0,0,,DNP
+C93,DNP 2.2u 10V,Capacitor_SMD:C_0603_1608Metric,1,GRM188R7 (class),0,0,0,0,,DNP
+D13,"DNP SMBJ51A (USB VBUS, S7)",Diode_SMD:D_SMB,1,?,0,0,0,0,,DNP
+"D16,D17",DNP BAT54S,Package_TO_SOT_SMD:SOT-23,2,?,0,0,0,0,,DNP
+D18,DNP PMEG3010EJ (regulated iso 5 V -> +5V OR),Diode_SMD:D_SOD-323,1,?,0,0,0,0,,DNP
+J18,DNP USB-C PD in (GCT USB4081 intended; USB4135 land is a placeholder),Connector_USB:USB_C_Receptacle_GCT_USB4135-GF-A_6P_TopMnt_Horizontal,1,?,0,0,0,0,,DNP
+Q3,DNP IPT015N10N5 (main-in ideal diode),Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1,1,IPT015N10N5ATMA1,0,0,0,0,,DNP
+Q6,DNP 100V 5A N-FET LFPAK56 (MPN OPEN),Package_TO_SOT_SMD:LFPAK56,1,?,0,0,0,0,,DNP
+Q8,"DNP 100V 5A N-FET LFPAK56 (EPR block, MPN OPEN)",Package_TO_SOT_SMD:LFPAK56,1,?,0,0,0,0,,DNP
+"R75,R76",DNP 0 (USB to hat),Resistor_SMD:R_0402_1005Metric,2,"RC0402FR-07 (Yageo, value per line)",0,0,0,0,,DNP
+"R90,R91",DNP ADCIN1 cfg (OPEN),Resistor_SMD:R_0402_1005Metric,2,"RC0402FR-07 (Yageo, value per line)",0,0,0,0,,DNP
+"R92,R93",DNP ADCIN2 cfg (OPEN),Resistor_SMD:R_0402_1005Metric,2,"RC0402FR-07 (Yageo, value per line)",0,0,0,0,,DNP
+"R94,R95,R96,R97",DNP 10k,Resistor_SMD:R_0402_1005Metric,4,"RC0402FR-07 (Yageo, value per line)",0,0,0,0,,DNP
+R98,DNP 100k,Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0,0,0,0,,DNP
+R113,DNP 0 (VIO 3.3 V),Resistor_SMD:R_0402_1005Metric,1,"RC0402FR-07 (Yageo, value per line)",0,0,0,0,,DNP
+T1,"DNP 1:1.1 isolation xfmr (Wurth 750315371, OPEN)",Transformer_SMD:Pulse_PA2005NL,1,?,0,0,0,0,,DNP
+U20,"DNP LM74700QDBVRQ1 (main in, PD option)",Package_TO_SOT_SMD:SOT-23-6,1,?,0,0,0,0,,DNP
+U21,DNP TPD4S480RUKR,nerv:TI_RUK0020B_WQFN-20_3x3mm_P0.4mm_EP1.7mm,1,?,0,0,0,0,,DNP
+U22,DNP TPS26750SRSMR,nerv:TI_RSM0032B_VQFN-32_4x4mm_P0.4mm_EP2.8mm,1,?,0,0,0,0,,DNP
+U23,DNP LM74700QDBVRQ1 (USB-C path),Package_TO_SOT_SMD:SOT-23-6,1,?,0,0,0,0,,DNP
+U28,DNP SN6505BDBVR,Package_TO_SOT_SMD:SOT-23-6,1,?,0,0,0,0,,DNP
+U31,"DNP ADP7142AUJZ-5.0 (bus-powered 5 V LDO; pins per KiCad sym, verify vs ADI ds)",Package_TO_SOT_SMD:TSOT-23-5,1,?,0,0,0,0,,DNP
+TOTAL,fitted only,,,,,,139.49,80.98,,

@@ -11,6 +11,7 @@ export VCAD_KICAD_SYMBOLS="$(pwd)/lib"     # one directory: lib/nerv.kicad_sym (
 python3 lib/gen_lib.py >/dev/null
 $VCAD export nerv.loon nerv.kicad_sch
 python3 vcad_lib.py nerv.kicad_sch >/dev/null                   # sym-lib-table target for vcad:<ref>
+python3 lib/sch_attrs.py nerv.kicad_sch >/dev/null                # PWR_FLAGs off board/BOM, holes off BOM (parity)
 python3 ../netcheck.py nerv.loon nerv.kicad_sch                      # every pin on its loon net, nothing merged
 $KICAD_CLI sch erc --severity-all -o erc_all.rpt nerv.kicad_sch >/dev/null 2>&1 || true
 $KICAD_CLI sch erc --severity-error --exit-code-violations -o erc.rpt nerv.kicad_sch >/dev/null 2>&1

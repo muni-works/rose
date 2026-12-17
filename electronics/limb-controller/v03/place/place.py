@@ -167,6 +167,9 @@ def main():
                 if overlap(boxes[s][a], boxes[s][b], 0):
                     print('anchor overlap %s: %s %s' % (s, a, b))
 
+    if 'J20' in placed:                       # nothing on F over the hat header (no sandwich, its fanout needs both sides)
+        b = boxes['B']['J20']; boxes['F']['J20#keep'] = (b[0] - 1.0, b[1] - 1.0, b[2] + 1.0, b[3] + 1.0)
+
     def pin_world(ref, pin):
         x, y, a, side = placed[ref]
         p = fps[ref][1].get(pin, (0, 0)); q = rot(p, a)
@@ -186,10 +189,45 @@ def main():
 
     def deg(r):
         return sum(1 for n in parts[r][2].values() if n not in RAILS)
-    todo = sorted((r for r in parts if r not in placed), key=lambda r: (-(fps[r][0][2] - fps[r][0][0]) * (fps[r][0][3] - fps[r][0][1]), -deg(r)))
+    # clusters: every passive belongs to one IC and is placed right after it, round it. Owner = the active part
+    # sharing the most non-rail nets; rail-only parts (decoupling) go to the nearest active part declared before
+    # them in nerv.loon (the loon keeps each IC's support parts in its section).
+    order = re.findall(r'\[part "([^"]+)"', open(os.path.join(V03, 'nerv.loon')).read())
+    PASSIVE = re.compile(r'^(C|R|L|FB|D|TH)\d')
+    active = lambda r: r in parts and not PASSIVE.match(r) and not r.startswith(('H', 'SH'))
+    owner = {}
+    for i, r in enumerate(order):
+        if r not in parts or not PASSIVE.match(r) or r in placed:
+            continue
+        mine = {n for n in parts[r][2].values() if n not in RAILS and not n.startswith('unconnected')}
+        cand = [(sum(1 for n in parts[o][2].values() if n in mine), -abs(order.index(o) - i), o) for o in parts if active(o) and o in order]
+        best_c = max(cand) if cand else None
+        if best_c and best_c[0] > 0:
+            owner[r] = best_c[2]
+        else:
+            prev = [o for o in order[:i][::-1] if active(o)]
+            if prev:
+                owner[r] = prev[0]
+    kids = {}
+    for r, o in owner.items():
+        kids.setdefault(o, []).append(r)
+    prio = lambda r: (0 if r.startswith('L') else 1 if any('BST' in n or '_SW' in n for n in parts[r][2].values()) else 2 if r.startswith('C') else 3)
+    for o in kids:
+        kids[o].sort(key=lambda r: (prio(r), order.index(r)))
+    area = lambda r: -(fps[r][0][2] - fps[r][0][0]) * (fps[r][0][3] - fps[r][0][1])
+    todo = []
+    for o in sorted((r for r in placed if r in kids), key=area):          # anchored ICs: their clusters first
+        todo += [k for k in kids[o] if k not in placed]
+    for r in sorted((r for r in parts if r not in placed and r not in owner), key=lambda r: (area(r), -deg(r))):
+        todo.append(r)
+        todo += [k for k in kids.get(r, []) if k not in placed]
+    seen = set(); todo = [r for r in todo if not (r in seen or seen.add(r))]
     failed = []
     for ref in todo:
-        mates = [o for o in placed if set(n for n in parts[o][2].values() if n not in RAILS) & set(n for n in parts[ref][2].values() if n not in RAILS)]
+        if owner.get(ref) in placed:
+            mates = [owner[ref]]
+        else:
+            mates = [o for o in placed if set(n for n in parts[o][2].values() if n not in RAILS) & set(n for n in parts[ref][2].values() if n not in RAILS)]
         if not mates:
             mates = [o for o in placed if set(parts[o][2].values()) & set(parts[ref][2].values())] or list(placed)
         cx = sum(placed[o][0] for o in mates) / len(mates); cy0 = sum(placed[o][1] for o in mates) / len(mates)
@@ -213,6 +251,10 @@ def main():
                         if any(overlap(b, bb) for s in chk for bb in boxes[s].values()):
                             continue
                         c = cost(ref, x, y, a, side) + 0.3 * r
+                        if owner.get(ref) in placed:       # stay by the owner's pins on the shared nets (rails too)
+                            o = owner[ref]; sh = set(parts[ref][2].values()) - {'GND'}
+                            op = [pin_world(o, p2) for p2, n2 in parts[o][2].items() if n2 in sh] or [placed[o][:2]]
+                            c += 2.0 * min(math.dist((x, y), q) for q in op)
                         if best is None or c < best[0]:
                             best = (c, x, y, a, side)
             if best is not None and r > 4 + min(best[0], 40) * 0.3:
@@ -221,6 +263,8 @@ def main():
             failed.append(ref)
             continue
         put(ref, best[1], best[2], best[3], best[4])
+    far = sorted(((math.dist(placed[r][:2], placed[o][:2]), r, o) for r, o in owner.items() if r in placed and o in placed), reverse=True)
+    print('farthest from owner:', ' '.join('%s>%s %.1f' % (r, o, d) for d, r, o in far[:12]))
     nb = sum(1 for v in placed.values() if v[3] == 'B')
     fill = {s: sum((b[2] - b[0]) * (b[3] - b[1]) for b in boxes[s].values()) / (W * H) for s in 'FB'}
     print('%gx%g: placed %d/%d (%d on back), fill top %.0f%% back %.0f%%; unplaced: %s'

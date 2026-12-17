@@ -9,6 +9,7 @@ KP=${KICAD_PY:-$(ls /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.fra
 q() { "$KP" "$@" 2>/dev/null | grep -v -e swig -e assert; }
 P=${B%.kicad_pcb}.kicad_pro; [ -f "$P" ] || cp "$here/nerv_routed.kicad_pro" "$P"
 cp "$here/../nerv.kicad_sch" "${B%.kicad_pcb}.kicad_sch"; cp "$here/../sym-lib-table" "$here/../fp-lib-table" "$D/" 2>/dev/null || true
+ln -sfn "$here/../nerv.pretty" "$D/nerv.pretty"; ln -sfn "$here/../../art.pretty" "$D/art.pretty" 2>/dev/null
 cd "$D"; rm -f added.txt; set +e
 python3 "$here/stackup_2oz.py" "$B"
 if [ "${THROUGH:-0}" = 1 ]; then q "$here/through_vias.py" "$B"; fi   # vcad writes blind/micro plane drops: see STATUS
@@ -31,5 +32,6 @@ for tool in close_unconnected astar_fix astar_fix; do
   done
 done
 rm -f drc.json
+q "$here/fix_parity.py" "$B" "${B%.kicad_pcb}.kicad_sch" >/dev/null
 $K pcb drc --schematic-parity --all-track-errors -o drc.rpt "$B" >/dev/null 2>&1 || true
 grep -E "Found" drc.rpt
