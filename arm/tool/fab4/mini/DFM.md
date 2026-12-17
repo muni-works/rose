@@ -47,7 +47,6 @@
 
 ### plate_top (`plate_top_2.032mm_6061.dxf`)
 - stock 2.03 mm 6061: anodize yes, countersink no, tapping yes (sourced)
-- web 2.68 next to Ø3.40 at (-19.2, 0.0) [clr M3] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
 
 ### carrier (`carrier_4.750mm_6061.dxf`)
 - stock 4.75 mm 6061: anodize yes, countersink yes, tapping yes (sourced)

@@ -189,7 +189,7 @@ def section_strength(g, cap):
         rows.append(('tool plate -> top disc, 4x M3 (A2-70), tension (%.1f kg x3 at %.0f mm)' % (W / 9.81 / 3, Lt), Ts / 5.03, 450.0))
         rows.append(('tool plate -> top disc thread strip in 6061, M3 x %.2f engaged' % T, Ts / (0.6 * math.pi * 3.0 * T), 0.6 * 276.0))
         Tb2 = Mt / (2 * 19.25e-3) + W / 4
-        rows.append(('top disc -> EduLite back, 4x M3 x 8 deep (housing alloy TBC, 6061 assumed), thread strip', Tb2 / (0.6 * math.pi * 3.0 * 8.0), 0.6 * 276.0))
+        rows.append(('top disc -> EduLite back, 3x M3 x 8 deep (housing alloy TBC, 6061 assumed), thread strip', Tb2 / (0.6 * math.pi * 3.0 * 8.0), 0.6 * 276.0))
     # 5. rack bending where it leaves the plates: the pad force's moment about the rack line, carried by the rack
     M = F * arm_z * 1e-3
     sig = 6 * M / ((RK * 1e-3) * (RK * 1e-3) ** 2) / 1e6

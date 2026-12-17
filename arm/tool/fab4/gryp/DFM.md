@@ -53,7 +53,6 @@
 - hole Ø2.50 at (-13.4, 11.2) [tap M3] is under T = 3.17: below the 6061 page guidance, above the 50% rule
 - hole Ø2.50 at (-13.4, -11.2) [tap M3] is under T = 3.17: below the 6061 page guidance, above the 50% rule
 - web 3.95 next to Ø3.40 at (0.0, 19.2) [clr M3] is under the recommended 1.5 T = 4.76 (ok by the 50% rule)
-- web 2.68 next to Ø3.40 at (-19.2, 0.0) [clr M3] is under the recommended 1.5 T = 4.76 (ok by the 50% rule)
 - web 3.95 next to Ø3.40 at (-0.0, -19.2) [clr M3] is under the recommended 1.5 T = 4.76 (ok by the 50% rule)
 
 ### deck_ring (`deck_ring_1.600mm_6061.dxf`)

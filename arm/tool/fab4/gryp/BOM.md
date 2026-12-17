@@ -52,7 +52,7 @@ The spine DXF is a flat pattern from an assumed bend (inside radius = T, K 0.45)
 | spine -> POM bar (tapped along y), countersunk flush in the spine outer face | M3x8 flat head ISO 10642, A2-70 | 4 | 0.50 |
 | EduLite front (4 of 8x M3 on Ø41.5) through motor plate + standoff, flush under the plate | M3x14 flat head ISO 10642, A2-70 | 4 | 0.78 |
 | EduLite front standoffs | Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned) | 4 | 0.00 |
-| top disc -> EduLite back face (4x M3 depth 8 on Ø38.5, clock TBC) | M3x10 button head ISO 7380, A2-70 | 4 | 0.63 |
+| top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; hole clocking TBC from el05.stp) | M3x10 button head ISO 7380, A2-70 | 3 | 0.63 |
 | top disc shims | shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make 1.20 at assembly | 4 | 0.30 |
 | chuk tool plate -> top disc (tapped), countersunk in the tool plate top | M3x8 flat head ISO 10642, A2-70 | 4 | 0.00 |
 | hub -> EduLite output (6 of 6x M4 depth 3) | M4x6 low head DIN 7984, 12.9 black oxide | 6 | 1.02 |
@@ -66,7 +66,7 @@ The spine DXF is a flat pattern from an assumed bend (inside radius = T, K 0.45)
 | shell half -> bottom plate -> bar -> motor plate (tapped), from below, counterbored | M3x25 socket head ISO 4762, A2-70 | 4 | 1.45 |
 | shell halves: crossbar-end dowels | dowel pin Ø3 m6 x 8, ISO 8734 (press in shell_a, slip in shell_b) | 2 | 0.44 |
 
-Totals by spec: 8x M3x8 flat head ISO 10642, A2-70; 4x M3x14 flat head ISO 10642, A2-70; 4x Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned); 4x M3x10 button head ISO 7380, A2-70; 4x shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make 1.20 at assembly; 6x M4x6 low head DIN 7984, 12.9 black oxide; 3x dowel pin Ø4 m6 x 8, ISO 8734 (PCD TBC, gen_chuk r 12); 1x spring pin ISO 8752 Ø2 x 16 + Loctite 648; 4x M2.5x16 flat head ISO 10642, 10.9 black oxide; 4x M2.5x8 socket head ISO 4762, A2-70; 4x M3x5 low head DIN 7984, A2-70; 1x Loctite 406 + 770 primer (TPU to PA12); 1x Loctite 641; 4x M3x25 socket head ISO 4762, A2-70; 2x dowel pin Ø3 m6 x 8, ISO 8734 (press in shell_a, slip in shell_b)
+Totals by spec: 8x M3x8 flat head ISO 10642, A2-70; 4x M3x14 flat head ISO 10642, A2-70; 4x Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned); 3x M3x10 button head ISO 7380, A2-70; 4x shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make 1.20 at assembly; 6x M4x6 low head DIN 7984, 12.9 black oxide; 3x dowel pin Ø4 m6 x 8, ISO 8734 (PCD TBC, gen_chuk r 12); 1x spring pin ISO 8752 Ø2 x 16 + Loctite 648; 4x M2.5x16 flat head ISO 10642, 10.9 black oxide; 4x M2.5x8 socket head ISO 4762, A2-70; 4x M3x5 low head DIN 7984, A2-70; 1x Loctite 406 + 770 primer (TPU to PA12); 1x Loctite 641; 4x M3x25 socket head ISO 4762, A2-70; 2x dowel pin Ø3 m6 x 8, ISO 8734 (press in shell_a, slip in shell_b)
 
 Fasteners seen from outside: the 4 shell bolts' heads, counterbored flush in the crossbar's underside (unavoidable: the halves need a pull toward the frame). The top disc's rim shows the spine tab ends in their notches. Everything else is inside the shell, under the pads or under the chuk tool plate.
 
@@ -80,7 +80,7 @@ Fasteners seen from outside: the 4 shell bolts' heads, counterbored flush in the
 - **POM bars** (x2): machine from POM-C sheet: 70 x 5.70 x 10.40 (+0/-0.02 on the 10.40 height: it sets the rack running clearance), drill the stack-bolt holes (Ø3.4) at (-31.0, 23.0), (31.0, 23.0); tap 2x M3 x 5.5 into the outer face at x +-6, mid-height (spine ties)
 - **688ZZ seat** (x1): bottom plate Ø16.0 laser bore: check the fit; Loctite 641 retains the bearing (axial load ~0: the two racks cancel the separating force)
 - **sleeve** (x1): cut the 2.5" x 0.049" 6061-T6 tube to 27.2 (square, deburr), black anodize
-- **chuk tool plate** (x1): gen_chuk change for this tool: 4x Ø3.4 countersunk 90 deg from the top at r 17.5, 20/-20/140/-140 deg; 4x Ø6.5 x 3 pockets in the underside at r 19.25, 0/90/180/270 deg (the disc button heads); cable hole under the pad strip at 180 deg (r 20-23, y +4..+12)
+- **chuk tool plate** (x1): gen_chuk change for this tool: 4x Ø3.4 countersunk 90 deg from the top at r 17.5, 20/-20/140/-140 deg; 3x Ø6.5 x 3 pockets in the underside at r 19.25, 0/90/270 deg (the disc button heads; done in gen_chuk --tool --gryp, rose claude/gryp-nub @ f415620); cable hole under the pad strip at 180 deg (r 20-23, y +4..+12)
 
 ## Mass (gryp4.py, without the 34 g chuk tool half)
 
@@ -89,7 +89,7 @@ Fasteners seen from outside: the 4 shell bolts' heads, counterbored flush in the
 - gap pads, spines to sleeve: 3.0 g (est)
 - bottom plate + motor plate, 70 x 56, 3.175 6061, black anodized: 44.8 g (geometry)
 - 2x spine 22 x 72, 3.175 6061 (frame + heat path), black anodized: 25.2 g (geometry)
-- top disc Ø57/Ø28 (the visible deck): 15.2 g (geometry)
+- top disc Ø57/Ø28 (the visible deck): 15.3 g (geometry)
 - 2x POM backing bar 70 x 5.7 x 10.4, drilled: 11.0 g (geometry)
 - EduLite 05: 242.0 g (sheet)
 - hub disc Ø32x6, 6061, turned, counterbored: 8.1 g (geometry)
@@ -109,7 +109,7 @@ Fasteners seen from outside: the 4 shell bolts' heads, counterbored flush in the
 - pad_r, TPU 95A: 0.9 g (mesh volume)
 - fasteners: spine -> POM bar (tapped along y), countersunk flush in the spine outer face (4x M3x8 flat head ISO 10642, A2-70): 2.0 g (est (BOM count))
 - fasteners: EduLite front (4 of 8x M3 on Ø41.5) through motor plate + standoff, flush under the plate (4x M3x14 flat head ISO 10642, A2-70): 3.1 g (est (BOM count))
-- fasteners: top disc -> EduLite back face (4x M3 depth 8 on Ø38.5, clock TBC) (4x M3x10 button head ISO 7380, A2-70): 2.5 g (est (BOM count))
+- fasteners: top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; hole clocking TBC from el05.stp) (3x M3x10 button head ISO 7380, A2-70): 1.9 g (est (BOM count))
 - fasteners: top disc shims (4x shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make 1.20 at assembly): 1.2 g (est (BOM count))
 - fasteners: hub -> EduLite output (6 of 6x M4 depth 3) (6x M4x6 low head DIN 7984, 12.9 black oxide): 6.1 g (est (BOM count))
 - fasteners: hub torque pins (3x dowel pin Ø4 m6 x 8, ISO 8734 (PCD TBC, gen_chuk r 12)): 2.3 g (est (BOM count))
@@ -120,4 +120,4 @@ Fasteners seen from outside: the 4 shell bolts' heads, counterbored flush in the
 - fasteners: pads -> jaws (1x Loctite 406 + 770 primer (TPU to PA12)): 0.2 g (est (BOM count))
 - fasteners: shell half -> bottom plate -> bar -> motor plate (tapped), from below, counterbored (4x M3x25 socket head ISO 4762, A2-70): 5.8 g (est (BOM count))
 - fasteners: shell halves: crossbar-end dowels (2x dowel pin Ø3 m6 x 8, ISO 8734 (press in shell_a, slip in shell_b)): 0.9 g (est (BOM count))
-- **total 564.4 g, 598.4 g with the tool half**
+- **total 563.9 g, 597.9 g with the tool half**

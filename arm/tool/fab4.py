@@ -239,7 +239,7 @@ def ops_list(g):
          ('688ZZ seat', 1, 'bottom plate Ø16.0 laser bore: check the fit; Loctite 641 retains the bearing (axial load ~0: the two racks cancel the separating force)')]
     if g.SLEEVE:
         o.append(('sleeve', 1, 'cut the 2.5" x 0.049" 6061-T6 tube to %.1f (square, deburr), black anodize' % (g.ZT - G4.DECK_T - g.zcol() - 1.0)))
-    o.append(('chuk tool plate', 1, 'gen_chuk change for this tool: 4x Ø3.4 countersunk 90 deg from the top at r %.1f, %s deg; 4x Ø6.5 x 3 pockets in the underside at r %.2f, 0/90/180/270 deg (the disc button heads); cable hole under the pad strip at 180 deg (r 20-23, y +4..+12)'
+    o.append(('chuk tool plate', 1, 'gen_chuk change for this tool: 4x Ø3.4 countersunk 90 deg from the top at r %.1f, %s deg; 3x Ø6.5 x 3 pockets in the underside at r %.2f, 0/90/270 deg (the disc button heads; done in gen_chuk --tool --gryp, rose claude/gryp-nub @ f415620); cable hole under the pad strip at 180 deg (r 20-23, y +4..+12)'
               % (G4.R_TP, '/'.join('%g' % a for a in G4.A_TP), G4.R_BK)))
     return o
 
@@ -281,7 +281,7 @@ def assembly(g):
     ]
     if g.SLEEVE:
         S.append('Column: slide the sleeve down over the spines (gap pads on the spines\' outer faces) onto the flare, over the shell\'s spigot lip; drop the deck ring on the spine shoulders (tabs in its notches, cable notch at 180 deg).')
-    S += ['Top disc: 4 shim stacks (%.2f nominal; shim so the disc lands on the %s without rocking) on the EduLite back face, the disc on top (spine tabs in its rim notches, cable through the notch), 4x M3 button heads into the back face.' % (g.shim, 'deck ring' if g.SLEEVE else 'shell lid'),
+    S += ['Top disc: 3 shim stacks (%.2f nominal; shim so the disc lands on the %s without rocking) on the EduLite back face, the disc on top (spine tabs in its rim notches, cable through the notch), 3x M3 button heads at 0 / 90 / 270 deg into the back face.' % (g.shim, 'deck ring' if g.SLEEVE else 'shell lid'),
           'Chuk tool plate: wire the EduLite lead to the pad strip through the tool-plate hole, then 4x M3 x 8 flat heads down into the tapped disc.',
           'Bench check before firmware: turn by hand 0 to full open, no rub; then the firmware caps (gryp mini peak 3.8 N.m, jaw speed cap, metal <= 60 C).']
     return S

@@ -13,6 +13,6 @@ Running clearances (modelled): racks 0.2 to each plate in z, 0.3 to the POM bar 
 9. Jaws: slide each PA12 jaw on its blade, 2x M3 x 5 low heads from the pad seat into the tapped blade; bond the TPU pads (770 primer, then 406).
 10. Shell: route the EduLite lead up the can at 180 deg. Press the Ø3 dowels into shell_a's crossbar-end bosses; close shell_a and shell_b round the frame; 4x M3 x 25 from below through the bosses into the tapped motor plate.
 11. Column: slide the sleeve down over the spines (gap pads on the spines' outer faces) onto the flare, over the shell's spigot lip; drop the deck ring on the spine shoulders (tabs in its notches, cable notch at 180 deg).
-12. Top disc: 4 shim stacks (1.20 nominal; shim so the disc lands on the deck ring without rocking) on the EduLite back face, the disc on top (spine tabs in its rim notches, cable through the notch), 4x M3 button heads into the back face.
+12. Top disc: 3 shim stacks (1.20 nominal; shim so the disc lands on the deck ring without rocking) on the EduLite back face, the disc on top (spine tabs in its rim notches, cable through the notch), 3x M3 button heads at 0 / 90 / 270 deg into the back face.
 13. Chuk tool plate: wire the EduLite lead to the pad strip through the tool-plate hole, then 4x M3 x 8 flat heads down into the tapped disc.
 14. Bench check before firmware: turn by hand 0 to full open, no rub; then the firmware caps (gryp mini peak 3.8 N.m, jaw speed cap, metal <= 60 C).

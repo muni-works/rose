@@ -22,7 +22,7 @@ Joints, both sizes (fastener size F = M3 gryp / M2.5 mini for the frame):
     plate's underside (flush over the racks), at 45 + 90k. mini (no countersink on .080): 2x M3 low heads under the
     plate at 11 / 191 deg (clear of the racks, y < 6.8), 2x M3 through-bolts from under the bottom plate through
     the bar at 56 / 236 deg. The EduLite is clocked so its connector faces 180 deg (the chuk pad strip).
-  - top disc: 4x M3 button heads down into the EduLite's back face (4x M3 on Ø38.5, clock TBC) over 1.2 shims;
+  - top disc: 3x M3 button heads (0/90/270 deg) down into the EduLite's back face (4x M3 on Ø38.5, clock TBC) over 1.2 shims;
     the chuk tool plate: 4x M3 flat heads down into the tapped disc at r 17.5, +-20 / +-140 deg (est, clear of
     the datum bores and the pad strip). The disc is the load path: tool plate -> disc -> EduLite -> standoffs -> frame.
   - hub (turned): 6x M4 x 6 low heads in counterbores up into the output (depth 3), 3x Ø4 pins, Ø17.7 pilot
@@ -240,7 +240,7 @@ class Gryp4(G.Gryp):
         else:
             sd_cs = []; sd_hd = [pol(R_SD, a) for a in (11.0, 191.0)]; sd_thru = [pol(R_SD, a) for a in (56.0, 236.0)]
         s.pos.update(sd_cs=sd_cs, sd_hd=sd_hd, sd_thru=sd_thru)
-        bk = [pol(R_BK, 90 * k) for k in range(4)]
+        bk = [pol(R_BK, a) for a in (0, 90, 270)]       # 3 of the back face's 4x M3: 180 deg sits under the chuk pad-strip pocket (gryp-nub, f415620)
         tp = [pol(R_TP, a) for a in A_TP]
         # ---- bottom + motor plate: y +-GY in the spine zone, +-(GY + T) outside it; the motor plate keeps a tab into each spine
         sz = s.SPW / 2 + 0.3
@@ -451,7 +451,7 @@ class Gryp4(G.Gryp):
             s.screw('EduLite front, at 56 / 236 deg: from under the bottom plate through the bar', 'M3', 2,
                     s._stock(3 * T + (z2 - z1) + 7 + 5.8, 'M3', exact_max=3 * T + (z2 - z1) + 7 + 5.8), mat=AL)
         s.item('EduLite front standoffs', 'Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned)', 4, 0.0, 'mass in the standoff line')
-        s.screw('top disc -> EduLite back face (4x M3 depth 8 on Ø38.5, clock TBC)', 'M3', 4, s._stock(T + SHIM + 6.5, 'M3', exact_max=T + SHIM + 7.5), head='button', mat=AL)
+        s.screw('top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; hole clocking TBC from el05.stp)', 'M3', 3, s._stock(T + SHIM + 6.5, 'M3', exact_max=T + SHIM + 7.5), head='button', mat=AL)
         s.item('top disc shims', 'shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make %.2f at assembly' % s.shim, 4, 0.3, 'est')
         s.screw('chuk tool plate -> top disc (tapped), countersunk in the tool plate top', 'M3', 4, 8, head='flat', note='the tool half counts it (numbers.py: pad strip PCB + 4x M3)')
         s.fast[-1]['g'] = 0.0
