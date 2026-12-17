@@ -172,6 +172,32 @@ Plus a nerv underneath: ~$45–70 q10 [E, nerv DESIGN.md].
 5. **Ethernet switch on the brain hat** for rose's 4–5 nervs, versus CAN-FD uplink only.
 6. Trademark-check "kore" before using it publicly.
 
+## 7. Spin-off: nerv link, an M.2 card (Cam liked it, 2026-12-16)
+Inverts the hat: instead of compute sitting on nerv, nerv's realtime block plugs into any computer's M.2 slot.
+
+- **Slot: M.2 2230 E-key** (the Wi-Fi slot). It carries **USB 2.0 + PCIe x1** on most Jetson devkits, mini PCs and SBCs [E]. M-key (NVMe) slots are PCIe only, so they'd need PCIe silicon.
+- **No PCIe chip needed.** The H723 talks over the slot's USB 2.0 pins, so the card runs **nerv's firmware unchanged**: gs_usb SocketCAN, the same wire protocol, and the S0 1 kHz tick on the card.
+  - Built-in FS (12 Mbit/s) is enough for 4 buses at 1 kHz [E]. A ULPI HS PHY is an option.
+- **On the card:** H723 + 4 × CAN-FD PHY with ESD, a hardware watchdog, and an e-stop input / enable output.
+  - The bus connectors leave the card on a GH/FFC pigtail to a bulkhead, because 22 mm of width has no room for connectors.
+  - Power is **3.3 V from the slot only**.
+- **What it gives up:** nerv's 48 V power path, regen brake and hot-swap. Those stay on nerv (or nerv-base) or a power board.
+  - The card's enable output drives nerv's enable input (or a contactor), so the watchdog still cuts motor power if the host hangs.
+- **Market:**
+  - Against Damiao USB2CANFD ($15–32), DM-LinkX-4C ($50–88) and PCAN-USB FD ($347) (nerv-ecosystem.md resellers).
+  - None of them is internal, 4-bus, realtime and watchdog-gated.
+  - **Price guess: $99–149**; BOM ~$25–35 q100 [G].
+- **Fits:**
+  - frog (Jetson devkit or mini PC + link + 2 nerv-base)
+  - lymb arms on a lab PC
+  - kore itself: kore's M.2 E slot takes a link card, which saves a nerv when only CAN is needed
+- **Open:**
+  - Whether E-key USB is wired on the target hosts: check the Orin Nano devkit, AGX Thor devkit and common mini PCs.
+  - Thermal in a closed slot.
+  - Whether the e-stop/enable wiring meets the "hardware stop" promise.
+
+**Supply flag (CircuitHub part search, 2026-12-16):** STM32H723**VG**T6 shows **0 stock** there. H723**VE**T6 (512 KB) shows 595 in stock. Check nerv's flash need, or the VG lead time, before any build. Workspace "Municipal Robotics" has no projects yet.
+
 ## Open / unverified
 - Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
 - The DF40 per-pin rating (nerv OPEN.md) is unverified.
