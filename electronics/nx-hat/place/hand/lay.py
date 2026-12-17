@@ -6,6 +6,7 @@ path tokens, left to right:
     F | In2 | In3 | B     set the current layer
     x,y                   next point on the current layer (first point starts the run)
     V                     a 0.45/0.2 through via at the last point (follow it with a layer)
+    V@x,y                 a lone through via at x,y; the next point starts a new run
     W=0.2                 track width for the points after it (default 0.1)
     X=x,y                 rip: remove every track (any net) on the current layer that passes
                           within 0.06 mm of x,y, and every via centred there
@@ -53,6 +54,15 @@ for tok in args[2:]:
         v.SetDrill(FM(0.2))
         v.SetNet(ni)
         new.append(v)
+    elif tok.startswith('V@'):       # a lone via at x,y (no track to it)
+        last = tuple(map(float, tok[2:].split(',')))
+        v = pcbnew.PCB_VIA(b)
+        v.SetPosition(pcbnew.VECTOR2I(FM(last[0]), FM(last[1])))
+        v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+        v.SetDrill(FM(0.2))
+        v.SetNet(ni)
+        new.append(v)
+        last = None
     elif tok.startswith('X='):
         p = tuple(map(float, tok[2:].split(',')))
         for t in list(b.GetTracks()):
@@ -62,6 +72,7 @@ for tok in args[2:]:
                 q = t.GetPosition()
                 if math.hypot(TM(q.x) - p[0], TM(q.y) - p[1]) < 0.06:
                     ripped.append(t)
+                continue
             elif t.GetLayer() == layer:
                 a, c = t.GetStart(), t.GetEnd()
                 if seg_d(p, (TM(a.x), TM(a.y)), (TM(c.x), TM(c.y))) < 0.06:
@@ -116,7 +127,14 @@ for n in new:
                     me = '%s (%.2f,%.2f)-(%.2f,%.2f)' % (b.GetLayerName(L), TM(a.x), TM(a.y), TM(c.x), TM(c.y))
                 bad.append('%s hits %s' % (me, lab))
                 break
-    if n.Type() == pcbnew.PCB_VIA_T:          # hole to hole
+    if n.Type() == pcbnew.PCB_VIA_T:          # hole to hole, also against the other new vias
+        q = n.GetPosition()
+        for m in new:
+            if m is not n and m.Type() == pcbnew.PCB_VIA_T:
+                r = m.GetPosition()
+                if math.hypot(TM(q.x - r.x), TM(q.y - r.y)) < 0.2 + 0.25:
+                    bad.append('via (%.2f,%.2f) hole near new via' % (TM(q.x), TM(q.y)))
+    if n.Type() == pcbnew.PCB_VIA_T:
         q = n.GetPosition()
         for o, ol, lab in others:
             h = o.GetDrill() if o.Type() == pcbnew.PCB_VIA_T else (o.GetDrillSize().x if o.Type() == pcbnew.PCB_PAD_T and o.GetDrillSize().x else 0)

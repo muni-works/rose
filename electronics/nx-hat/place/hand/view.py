@@ -14,7 +14,7 @@ x0, y0, x1, y1 = map(float, sys.argv[2:6])
 out = sys.argv[6]
 HL = set(sys.argv[7:])
 mm = pcbnew.ToMM
-S = 40.0                       # px per mm
+S = float(__import__('os').environ.get('VIEW_S', 40))   # px per mm
 COL = {pcbnew.F_Cu: '#d33', pcbnew.In2_Cu: '#e90', pcbnew.In3_Cu: '#a3c', pcbnew.B_Cu: '#36d'}
 NAME = {pcbnew.F_Cu: 'F', pcbnew.In2_Cu: 'In2', pcbnew.In3_Cu: 'In3', pcbnew.B_Cu: 'B'}
 
@@ -39,6 +39,17 @@ txt = []
 order = [pcbnew.In3_Cu, pcbnew.In2_Cu, pcbnew.B_Cu, pcbnew.F_Cu]
 tracks = [t for t in b.GetTracks()]
 for L in order:
+    for z in b.Zones():
+        if z.GetLayer() != L:
+            continue
+        fp = z.GetFilledPolysList(L)
+        hl = z.GetNetname() in HL
+        for i in range(fp.OutlineCount()):
+            o = fp.Outline(i)
+            pts = ' '.join('%g,%g' % (X(mm(o.CPoint(k).x)), Y(mm(o.CPoint(k).y))) for k in range(o.PointCount()))
+            el.append('<polygon points="%s" fill="%s" opacity="0.35"/>' % (pts, '#3f3' if hl else COL[L]))
+        bb = z.GetBoundingBox()
+        txt.append('Z %-4s %-14s %s (%.2f,%.2f)-(%.2f,%.2f)' % (NAME[L], z.GetNetname(), z.GetZoneName(), mm(bb.GetX()), mm(bb.GetY()), mm(bb.GetRight()), mm(bb.GetBottom())))
     for t in tracks:
         if t.Type() != pcbnew.PCB_TRACE_T or t.GetLayer() != L:
             continue
