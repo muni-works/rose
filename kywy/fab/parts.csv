@@ -1,0 +1,12 @@
+part,qty,material,colour,x_mm,y_mm,z_mm,solid_g_each,watertight,fits_250_bed
+egg_cap,1,ASA,"warm paper, matte",182.2,136.0,103.1,111.5,True,True
+egg_belly,1,ASA,"warm black, matte",176.6,135.1,91.6,86.7,True,True
+hip_frame,1,PETG,"any, hidden",110.0,96.0,12.0,46.5,True,True
+u_bracket,7,PETG,black,28.0,26.9,37.5,9.3,True,True
+link_thigh,2,PETG,black,28.1,26.9,74.0,21.8,True,True
+link_shin,2,PETG,black,28.1,26.9,72.0,21.4,True,True
+foot,2,TPU 95A,warm paper,83.5,62.5,34.0,20.6,True,True
+head_front,1,ASA,warm paper,41.5,72.2,69.9,16.9,True,True
+head_back,1,ASA,warm paper,41.8,72.2,69.1,17.7,True,True
+bill,1,PETG translucent (or clear SLA),"clear, smoke-tinted skin later",100.7,13.0,69.0,11.0,True,True
+eye,2,PLA/ASA,warm black,14.0,14.0,6.8,1.0,True,True
