@@ -368,3 +368,13 @@ The last two share the main input.
   "lymb pro" (twin shoulder) is **lymb max**. Earlier sections keep the old names.
 - The shop sells nerv as a paid preorder ($249/$349/$449). Shop copy from here never says
   "free to reserve", "on the list" or "nothing is charged".
+
+## Front end for 2S–12S (Cam, 2026-12-16)
+- **TPS4811-Q1 (TPS48111Q1)**: 3.5–80 V operating, 100 V abs max, parallel FETs, pre-charge path
+  for inrush (SLUSEE5E). Overcurrent is a **circuit-breaker trip, not a constant-current limit**.
+  Cam accepted this. It replaces LM5069 and covers the 7 V hart mini floor.
+- S2/S4 restated: inrush is controlled by pre-charge into the 220 µF, and a short trips the
+  breaker. Set the trip threshold and blanking at schematic time.
+- LTC4364 stays an unverified fallback.
+- Orin Nano is reported as **5 V only** (NVIDIA forum 380399, unverified vs DS-11105). If true,
+  the NX hat needs a ~30 W 5 V buck for Nano, and NX takes VSYS directly. See v03_checks_2.md.
