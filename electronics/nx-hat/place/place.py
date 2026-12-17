@@ -1,0 +1,245 @@
+"""nx-hat placement: anchors by hand, the rest packed greedily on both sides of the 100 x 79 outline.
+
+    python3 place/place.py [--write]
+
+Pattern from ../../limb-controller/v03/place/place.py. Board frame: devkit P3768 (x, y) -> (x + 4, 62 - y),
+I/O edge at y 79. The module (Orin, ~69.6 x 45) lies over the socket at 4 mm: under it only parts <= 1.2 mm.
+Every footprint (fitted and DNP in either variant) gets its land. --write replaces the placement block of
+nx_hat.loon.
+"""
+import json, math, os, re, subprocess, sys, tempfile, xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__)); HAT = os.path.dirname(HERE)
+KI = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
+LIBS = {'nxhat': os.path.join(HAT, 'lib', 'nxhat.pretty')}
+W, H = 100.0, 79.0
+MARGIN, GAP = 0.5, 0.25
+BEGIN, END = ';; ---- placement (place/place.py)', ';; ---- end placement'
+MODULE = (13.0, 3.5, 83.5, 50.5)          # module shadow on the top (x0, y0, x1, y1)
+RAILS = {'GND', '+3V3', '+5V', '+1V8', '+5V_MOD', 'VSYS_OR', 'BAT_N'}
+BACK_NO = {'U1', 'C19', 'L1', 'SW1', 'J34', 'J11', 'J12', 'J32', 'J33', 'J30', 'J13', 'J20', 'J21', 'J22', 'J10', 'J1'}
+FRONT_NO = {'J40', 'J31'}
+
+
+def fp_path(fp):
+    lib, name = fp.split(':', 1)
+    return os.path.join(LIBS.get(lib, os.path.join(KI, lib + '.pretty')), name + '.kicad_mod')
+
+
+def courtyard_pads(fp):
+    t = open(fp_path(fp)).read()
+    xs, ys = [], []
+    for m in re.finditer(r'\((fp_line|fp_rect|fp_poly|fp_circle)(.*?)\(layer "F\.CrtYd"\)', t, re.S):
+        pts = [(float(x), float(y)) for x, y in re.findall(r'\((?:start|end|xy|center) ([-\d.]+) ([-\d.]+)\)', m.group(2))]
+        if m.group(1) == 'fp_circle' and len(pts) == 2:
+            (cx, cy), (ex, ey) = pts; r = math.hypot(ex - cx, ey - cy); pts = [(cx - r, cy - r), (cx + r, cy + r)]
+        for x, y in pts:
+            xs.append(x); ys.append(y)
+    pads = {}
+    for num, x, y in re.findall(r'\(pad "([^"]*)" \w+ \w+\s*\(at ([-\d.]+) ([-\d.]+)', t):
+        pads.setdefault(num, (float(x), float(y)))
+    if not xs:
+        px = [p[0] for p in pads.values()] or [0]; py = [p[1] for p in pads.values()] or [0]
+        xs, ys = [min(px) - 1, max(px) + 1], [min(py) - 1, max(py) + 1]
+    return (min(xs), min(ys), max(xs), max(ys)), pads
+
+
+def rot(p, a):  # KiCad: positive angle is CCW on screen with y down
+    r = math.radians(a); c, s = math.cos(r), math.sin(r)
+    return (p[0] * c + p[1] * s, -p[0] * s + p[1] * c)
+
+
+def box(cy, x, y, a):
+    pts = [rot(p, a) for p in ((cy[0], cy[1]), (cy[2], cy[1]), (cy[2], cy[3]), (cy[0], cy[3]))]
+    return (x + min(p[0] for p in pts), y + min(p[1] for p in pts), x + max(p[0] for p in pts), y + max(p[1] for p in pts))
+
+
+def overlap(a, b, g=GAP):
+    return not (a[2] + g <= b[0] or b[2] + g <= a[0] or a[3] + g <= b[1] or b[3] + g <= a[1])
+
+
+def inside(b):
+    e = 1e-6
+    return b[0] >= MARGIN - e and b[1] >= MARGIN - e and b[2] <= W - MARGIN + e and b[3] <= H - MARGIN + e
+
+
+def low(fp):
+    """parts that fit under the module (<= ~1.2 mm): 0402-0805 passives, small leaded / QFN ICs"""
+    n = fp.split(':')[1]
+    if re.match(r'(R|C)_(0402|0603|0805)', n) or n.startswith(('Fuse_0805', 'D_SOD-123')):
+        return True
+    return fp.split(':')[0] in ('Package_TO_SOT_SMD', 'Package_SO', 'Package_DFN_QFN', 'Package_SON') and 'TDSON' not in n
+
+
+def edge_place(cy, pads, edge, along):
+    pc = (sum(p[0] for p in pads.values()) / len(pads), sum(p[1] for p in pads.values()) / len(pads))
+    cc = ((cy[0] + cy[2]) / 2, (cy[1] + cy[3]) / 2)
+    out = {'L': (-1, 0), 'R': (1, 0), 'T': (0, -1), 'B': (0, 1)}[edge]
+    # the connector's mouth is on the side away from its pads' centroid... except where the courtyard says otherwise
+    a = max((0, 90, 180, 270), key=lambda a: sum(d * o for d, o in zip(rot((pc[0] - cc[0], pc[1] - cc[1]), a), out)) * -1)
+    b = box(cy, 0, 0, a)
+    if edge == 'L': x, y = MARGIN - b[0], along - (b[1] + b[3]) / 2
+    elif edge == 'R': x, y = W - MARGIN - b[2], along - (b[1] + b[3]) / 2
+    elif edge == 'T': x, y = along - (b[0] + b[2]) / 2, MARGIN - b[1]
+    else: x, y = along - (b[0] + b[2]) / 2, H - MARGIN - b[3]
+    return round(x, 2), round(y, 2), a
+
+
+def anchors():
+    return {
+        'U1': (48.0, 37.575, 90, 'F'),
+        'H1': (4.0, 4.0, 0, 'F'), 'H2': (96.0, 4.0, 0, 'F'), 'H3': (4.0, 62.0, 0, 'F'), 'H4': (96.0, 62.0, 0, 'F'),
+        'H5': (36.3, 23.3, 0, 'F'), 'H6': (77.3, 23.3, 0, 'F'),
+        # I/O edge (y 79)
+        'J34': ('B', 17.0, 'F'), 'J11': ('B', 35.0, 'F'), 'J12': ('B', 50.0, 'F'), 'J10': ('B', 76.0, 'F'),
+        # sides beside the module
+        'J32': ('L', 22.0, 'F'), 'J33': ('R', 22.0, 'F'),
+        'J13': ('L', 42.0, 'F'), 'J20': ('L', 52.0, 'F'),
+        'J21': ('R', 38.0, 'F'), 'J22': ('R', 46.0, 'F'), 'J30': ('R', 54.0, 'F'),
+        'SW1': ('T', 91.5, 'F'), 'J1': (8.0, 10.0, 90, 'F'),
+        # back: hat header under the module centre, M.2 card under the left of the module
+        'J40': (62.0, 72.0, 90, 'B'), 'J31': (20.0, 52.0, 180, 'B'),
+    }
+
+
+def netlist():
+    with tempfile.NamedTemporaryFile(suffix='.xml') as f:
+        subprocess.run(['/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli', 'sch', 'export', 'netlist', '--format', 'kicadxml',
+                        '-o', f.name, os.path.join(HAT, 'nx_hat.kicad_sch')], check=True, capture_output=True)
+        root = ET.parse(f.name).getroot()
+    parts = {}
+    for c in root.iter('comp'):
+        ref, fp = c.get('ref'), c.findtext('footprint') or ''
+        if fp and not ref.startswith('PF'):
+            parts[ref] = [fp, c.findtext('value') or '', {}]
+    for net in root.iter('net'):
+        for n in net.iter('node'):
+            if n.get('ref') in parts:
+                parts[n.get('ref')][2][n.get('pin')] = net.get('name').lstrip('/')
+    return parts
+
+
+def main():
+    parts = netlist()
+    missing = [r for r, p in parts.items() if not os.path.exists(fp_path(p[0]))]
+    for r in missing:
+        print('no footprint file, skipped:', r, parts[r][0]); del parts[r]
+    fps = {r: courtyard_pads(p[0]) for r, p in parts.items()}
+    THT = {r for r, p in parts.items() if 'thru_hole' in open(fp_path(p[0])).read()}
+    placed, boxes = {}, {'F': {'MODULE': None}, 'B': {}}
+    del boxes['F']['MODULE']
+
+    def put(ref, x, y, a, side):
+        placed[ref] = (x, y, a, side)
+        b = box(fps[ref][0], x, y, a)
+        if side == 'B':
+            b = (2 * x - b[2], b[1], 2 * x - b[0], b[3])
+        for s in (('F', 'B') if ref in THT else (side,)):
+            boxes[s][ref] = b
+        return b
+
+    for ref, sp in anchors().items():
+        if ref not in parts:
+            continue
+        if isinstance(sp[0], str):
+            x, y, a = edge_place(*fps[ref], sp[0], sp[1]); side = sp[2]
+        else:
+            x, y, a, side = sp
+        b = put(ref, x, y, a, side)
+        if not inside(b):
+            print('anchor outside:', ref, [round(v, 1) for v in b])
+    for s in 'FB':
+        ks = list(boxes[s])
+        for i, a in enumerate(ks):
+            for b in ks[i + 1:]:
+                if overlap(boxes[s][a], boxes[s][b], 0) and not {a, b} & {'H5', 'H6'} - {a, b} == set():
+                    print('anchor overlap %s: %s %s' % (s, a, b))
+
+    def pin_world(ref, pin):
+        x, y, a, side = placed[ref]
+        p = fps[ref][1].get(pin, (0, 0))
+        if side == 'B':
+            p = (-p[0], p[1])
+        q = rot(p, a)
+        return (x + q[0], y + q[1])
+
+    def cost(ref, x, y, a, side):
+        c = 0.0
+        for pin, net in parts[ref][2].items():
+            if net in RAILS or net.startswith('unconnected'):
+                continue
+            p = fps[ref][1].get(pin, (0, 0))
+            if side == 'B':
+                p = (-p[0], p[1])
+            q = rot(p, a); here = (x + q[0], y + q[1])
+            others = [pin_world(o, p2) for o in placed for p2, n2 in parts[o][2].items() if n2 == net]
+            if others:
+                c += min(math.dist(here, o) for o in others)
+        return c + (2.0 if side == 'B' else 0.0)
+
+    def deg(r):
+        return sum(1 for n in parts[r][2].values() if n not in RAILS)
+
+    def area(r):
+        cy = fps[r][0]; return (cy[2] - cy[0]) * (cy[3] - cy[1])
+    todo = sorted((r for r in parts if r not in placed), key=lambda r: (-area(r), -deg(r)))
+    failed = []
+    for ref in todo:
+        nets = set(n for n in parts[ref][2].values() if n not in RAILS)
+        mates = [o for o in placed if set(parts[o][2].values()) & nets] or \
+                [o for o in placed if set(parts[o][2].values()) & set(parts[ref][2].values()) and o != 'U1'] or ['U1']
+        cx = sum(pin_world(o, p)[0] for o in mates for p, n in parts[o][2].items() if n in nets or not nets) / max(1, sum(1 for o in mates for p, n in parts[o][2].items() if n in nets or not nets))
+        cy0 = sum(pin_world(o, p)[1] for o in mates for p, n in parts[o][2].items() if n in nets or not nets) / max(1, sum(1 for o in mates for p, n in parts[o][2].items() if n in nets or not nets))
+        sides = ('F',) if (ref in BACK_NO or ref in THT) else ('B',) if ref in FRONT_NO else ('F', 'B')
+        is_low = low(parts[ref][0])
+        best = None
+        step = 0.5
+        for ring in range(0, 240):
+            r = ring * step
+            n = max(1, int(2 * math.pi * r / step))
+            for k in range(n):
+                t = 2 * math.pi * k / n
+                x, y = round(cx + r * math.cos(t), 2), round(cy0 + r * math.sin(t), 2)
+                for a in (0, 90):
+                    for side in sides:
+                        b = box(fps[ref][0], x, y, a)
+                        if side == 'B':
+                            b = (2 * x - b[2], b[1], 2 * x - b[0], b[3])
+                        if not inside(b):
+                            continue
+                        if 'F' in ((side,) if ref not in THT else ('F',)) and not is_low and overlap(b, MODULE, 0):
+                            continue
+                        chk = ('F', 'B') if ref in THT else (side,)
+                        if any(overlap(b, bb) for s in chk for bb in boxes[s].values()):
+                            continue
+                        c = cost(ref, x, y, a, side) + 0.3 * r
+                        if best is None or c < best[0]:
+                            best = (c, x, y, a, side)
+            if best is not None and r > 4 + min(best[0], 40) * 0.3:
+                break
+        if best is None:
+            failed.append(ref)
+            continue
+        put(ref, *best[1:])
+    nb = sum(1 for v in placed.values() if v[3] == 'B')
+    fill = {s: sum((b[2] - b[0]) * (b[3] - b[1]) for b in boxes[s].values()) / (W * H) for s in 'FB'}
+    print('%gx%g: placed %d/%d (%d on back), fill top %.0f%% back %.0f%%; unplaced: %s'
+          % (W, H, len(placed), len(parts), nb, 100 * fill['F'], 100 * fill['B'], ' '.join(failed) or 'none'))
+    json.dump({'placed': placed, 'failed': failed}, open(os.path.join(HERE, 'place.json'), 'w'), indent=0)
+    if '--write' in sys.argv:
+        lines = [BEGIN, ';; board 100 x 79 mm, 6 layers: F sig / In1 GND / In2 sig / In3 sig / In4 GND / B sig',
+                 '[EcadBoard 0.0 0.0 100.0 79.0 0.6 1.6 6.0]',
+                 '[EcadRules 0.1 0.1 0.45 0.2 0.3 0.25]',
+                 '[EcadPour "GND" "In1.Cu"]', '[EcadPour "GND" "In4.Cu"]']
+        for ref in sorted(placed, key=lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))):
+            x, y, a, side = placed[ref]
+            lines.append('[%s "%s" %.2f %.2f %.1f]' % ('EcadPlaceBack' if side == 'B' else 'EcadPlace', ref, x, y, float((-a) % 360)))  # vcad's angle is KiCad's negated
+        lines.append(END)
+        p = os.path.join(HAT, 'nx_hat.loon'); src = open(p).read()
+        block = '\n'.join(lines) + '\n'
+        src = src[:src.index(BEGIN)] + block + src[src.index(END) + len(END) + 1:] if BEGIN in src else src.rstrip('\n') + '\n\n' + block
+        open(p, 'w').write(src)
+
+
+if __name__ == '__main__':
+    main()

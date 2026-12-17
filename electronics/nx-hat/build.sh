@@ -7,6 +7,7 @@ VCAD=${VCAD:-vcad}
 KICAD_CLI=${KICAD_CLI:-/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli}
 python3 lib/gen_syms.py >/dev/null
 export VCAD_KICAD_SYMBOLS="$(pwd)/lib"
+export VCAD_KICAD_FOOTPRINTS="$(pwd)/lib"
 $VCAD export nx_hat.loon nx_hat.kicad_sch
 python3 stuff.py nx_hat.loon nx_hat.kicad_sch "${VARIANT:-head}"
 python3 netcheck.py nx_hat.loon nx_hat.kicad_sch
