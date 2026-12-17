@@ -301,6 +301,8 @@ def skin_parts():
     for xj in (0.0, F.UPPER * 1e3, F.W * 1e3):     # the joint crossings live under the pucks
         cab = cab[np.hypot(cab[:, 0] - xj, cab[:, 2] - zs) > 85.0]
     Rp = {'J2': F.R_LOBE_SH * 1e3 + 2.5, 'J4': F.R_LOBE_EL * 1e3 + 1.0, 'J6': F.R_LOBE6W * 1e3 + 2.5}   # v10.4 taper: J2 137, J4 126, J6 96 OD
+    for j_ in Rp:   # 2026-12-16: a size may grow a joint's drum (LYMB_RP_J4=40 ...): a drum narrower than the sleeves
+        Rp[j_] = max(Rp[j_], float(os.environ.get('LYMB_RP_' + j_, 0.0)))   # that meet it folds only a few tens of degrees
     BEZEL = {'J2': 3.0, 'J4': 2.0, 'J6': 1.5}
     J = {'J2': np.array([0.0, 0, zs]), 'J4': np.array([U, 0, zs]), 'J6': np.array([Wm, 0, zs])}
     seam = lambda j: (J[j], 1, Rp[j] + GAP)
@@ -331,7 +333,7 @@ def skin_parts():
             # steps in to the structure's own (the elbow folds to ~+-110) - v10.6b: over ~38 mm, a taper not a ledge,
             # and the section at the J3 hairline itself unchanged (sections match across J3)
             tt = min(1.0, (s - X3) / 38.0)
-            bb_r = max(b, 0.8 * aa)
+            bb_r = max(b, float(os.environ.get('LYMB_ELBOW_K', 0.8)) * aa)   # lymb-mini: its fore-aft depth is the twin shoulder's, so it sets 0.6
             bb, b_in = (1 - tt) * bb + tt * bb_r, (1 - tt) * b_in + tt * bb_r
         cw = max(0.0, (bb - b_in) / 2)            # fuller to the outside, held to the structure on the inside
         st.append((s, aa, bb - cw, cw))
@@ -451,7 +453,9 @@ def skin_parts():
         (zo, -r1, r1), (ztop, -(r1 - 3.0), r1 - 4.0), (zo + 15.0, -(Rp['J2'] + 1.3), wn),
         (zo + 35.0, -(Rp['J2'] + 0.8), wn), (zs - 25.0, -50.0, wn), (zs, -36.0, wn)]   # v10.6: inside the seam circle above zs-35, so the swinging sleeve has the seam zone to itself
     if F.PEDESTAL:   # v10.6 desk: no shoulder line to continue - the turret is the disc's skirt + the tower neck, so J2 swings back to ~-150
-        prof = [(zo, -r1, r1), (ztop, -(r1 - 3.0), r1 - 4.0), (zo + 8.0, -wn, wn), (zs, -wn, wn)]
+        # the skirt's top stays below the neck station: on a small J2 drum (lymb-mini) ztop lands above zo + 8, and the
+        # sorted loft bulged back out to the skirt's width right where the upper sleeve swings (J2 held to -110 .. 0)
+        prof = [(zo, -r1, r1), (min(ztop, zo + 4.0), -(r1 - 3.0), r1 - 4.0), (zo + 8.0, -wn, wn), (zs, -wn, wn)]
     else:            # v10.6 body (range wins): the shoulder line runs the first 15 mm off the flank, then the turret drops to the neck
         prof = [(zo, -r1, r1), (ztop, -(r1 - 3.0), r1 - 4.0), (zo + 15.0, -(Rp['J2'] + 1.3), wn), (zo + 25.0, -wn, wn), (zs, -wn, wn)]
     st = [(z_, hy2 + (4.0 if k == 0 else 2.0), (xb - xt) / 2, (xb + xt) / 2) for k, (z_, xt, xb) in enumerate(prof)]

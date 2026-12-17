@@ -73,7 +73,10 @@ SIZE = os.environ.get('ROSE_ARM', 'full')
 LYMB_MINI = SIZE == 'lymb-mini'
 if LYMB_MINI:
     for k, v in (('ROSE_ARM_LEN', '220,150'), ('ROSE_ARM_TWIN_SH', '1'), ('ROSE_ARM_J3', 'RS02'),
-                 ('ROSE_ARM_MOTORS', 'EDU05,RS02,RS00,RS00,EDU05,EDU05'), ('ROSE_ARM_BARE', '1'), ('ROSE_ARM_TOOL', 'nub')):
+                 ('ROSE_ARM_MOTORS', 'EDU05,RS02,RS00,RS00,EDU05,EDU05'), ('ROSE_ARM_BARE', '1'), ('ROSE_ARM_TOOL', 'nub'),
+                 # skin (2026-12-16): drums at J4 / J6 grown to 46 / 40 mm radius and the sleeve slimmed into the elbow,
+                 # so the skinned mini folds like the lymb - J2 -130..20, J4 +-115, J6 +-105 (was -110..0, +-40, +-75)
+                 ('LYMB_RP_J4', '46'), ('LYMB_RP_J6', '40'), ('LYMB_ELBOW_K', '0.55')):
         os.environ.setdefault(k, v)
     SIZE = 'v10'
 # ROSE_ARM_FRAME=bones (2026-12-16): the Z1-style frame past J2 - no skin, no fork plates. Each joint is a
