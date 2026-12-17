@@ -199,6 +199,25 @@ Cam's intent: nerv (with the STM32) is the carrier, and compute is a pluggable M
 
 **Supply flag (CircuitHub part search, 2026-12-16):** STM32H723**VG**T6 shows **0 stock** there. H723**VE**T6 (512 KB) shows 595 in stock. Check nerv's flash need, or the VG lead time, before any build. Workspace "Municipal Robotics" has no projects yet.
 
+## 8. Stock check + kore lite (CircuitHub search_parts, 2026-12-16)
+| module | MPN | stock | 1ku price |
+|---|---|---:|---:|
+| T4000 | 900-13834-0000-000 / -001 | 424 / 482 | $2,999 [S1] |
+| T5000 | 900-13834-0080-001 | 176 | $4,999 [S1] |
+| AGX Orin 32 GB | 900-13701-0040-000 | 2,504 | $1,799 [S1] |
+| AGX Orin 64 GB | 900-13701-0050-000 | 978 | $2,999 [S1] |
+| Orin NX 16 GB | 900-13767-0000-001 | 2,703 | $999 [S1] |
+| Orin Nano 8 GB | 900-13767-0030-000 | 802 | $399 [S1] |
+
+Arrow lists the T4000 -001 with ~497 in stock and a 12-week lead time (search snippet, not opened). Older SKUs: Orin NX -000 is "available until stocks are exhausted".
+
+**kore lite = AGX Orin 32 GB.**
+- Saves $1,200 per module.
+- 32 GB still holds a VLA plus a 7B agent at Q4 [E].
+- No FP4, and roughly half the T4000's throughput (NVIDIA's ~2× claim [S2]).
+- Same 40 W budget as the Orin NX, so it fits the hat power rule better.
+- **Open:** is AGX Orin pin-compatible with the Thor 699-pin? [G: partly, check the NVIDIA design guide behind the login]. If yes, one kore carrier takes lite / kore / max.
+
 ## Open / unverified
 - Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
 - The DF40 per-pin rating (nerv OPEN.md) is unverified.
