@@ -1,0 +1,570 @@
+;; nerv NX hat v0.1 (also the skul/cortex head carrier) - the circuit as loon.
+;;
+;; Every part is a KiCad library symbol [EcadSymbol ref "Library:Symbol" value footprint x y rot];
+;; parts KiCad lacks are in lib/nxhat.kicad_sym (lib/gen_syms.py, pins from the TI datasheets).
+;; Connectivity is data: [EcadConn net "REF.PIN"]. Build: ./build.sh. Notes: DESIGN.md, OPEN.md.
+;;
+;; Stuffing: blocks between ";; @head-only" / ";; @nerv-only" and ";; @end" are DNP in the other
+;; variant (stuff.py, VARIANTS.md). Everything else is fitted in both.
+
+[let R0402 "Resistor_SMD:R_0402_1005Metric"]
+[let R0603 "Resistor_SMD:R_0603_1608Metric"]   ;; 75 V working: anything on VWIDE / dock / VBAT
+[let C0402 "Capacitor_SMD:C_0402_1005Metric"]
+[let C0603 "Capacitor_SMD:C_0603_1608Metric"]
+[let C0805 "Capacitor_SMD:C_0805_2012Metric"]
+[let C1206 "Capacitor_SMD:C_1206_3216Metric"]
+[let C1210 "Capacitor_SMD:C_1210_3225Metric"]
+[let R2512 "Resistor_SMD:R_2512_6332Metric"]
+[let SON8 "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
+[let D123 "Diode_SMD:D_SOD-123"]
+
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+[let r [fn [ref val a b] [part ref "Device:R" val R0402 #["1" a "2" b]]]]
+[let c [fn [ref val a b] [part ref "Device:C" val C0402 #["1" a "2" b]]]]
+[let cfp [fn [ref val fp a b] [part ref "Device:C" val fp #["1" a "2" b]]]]
+[let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
+
+;; ======================================================================= module
+[part "U1" "nxhat:SODIMM260_ORIN" "Jetson Orin Nano/NX module (BYO)" "Connector_PCBEdge:SODIMM-260_DDR4_H4.0-5.2_OrientationStd_Socket"
+  #["1" "GND" "102" "GND" "107" "GND" "113" "GND" "119" "GND" "125" "GND"
+    "129" "GND" "13" "GND" "132" "GND" "135" "GND" "138" "GND" "14" "GND"
+    "141" "GND" "144" "GND" "146" "GND" "147" "GND" "152" "GND" "153" "GND"
+    "158" "GND" "159" "GND" "164" "GND" "165" "GND" "170" "GND" "171" "GND"
+    "176" "GND" "177" "GND" "19" "GND" "2" "GND" "20" "GND" "200" "GND"
+    "201" "GND" "208" "FAN_TACH" "214" "FORCE_REC" "231" "GND" "237" "POWER_EN" "241" "GND"
+    "242" "GND" "243" "GND" "244" "GND" "245" "GND" "246" "GND" "247" "GND"
+    "248" "GND" "249" "GND" "25" "GND" "250" "GND" "251" "+5V_MOD" "252" "+5V_MOD"
+    "253" "+5V_MOD" "254" "+5V_MOD" "255" "+5V_MOD" "256" "+5V_MOD" "257" "+5V_MOD" "258" "+5V_MOD"
+    "259" "+5V_MOD" "26" "GND" "260" "+5V_MOD" "31" "GND" "32" "GND" "37" "GND"
+    "38" "GND" "43" "GND" "44" "GND" "49" "GND" "50" "GND" "55" "GND"
+    "56" "GND" "61" "GND" "62" "GND" "67" "GND" "68" "GND" "7" "GND"
+    "73" "GND" "74" "GND" "79" "GND" "8" "GND" "80" "GND" "85" "GND"
+    "86" "GND" "10" "CAM0_CK_N" "114" "CAM0_IO0" "116" "CAM0_IO1" "12" "CAM0_CK_P" "120" "CAM1_IO0"
+    "122" "CAM1_IO1" "16" "CAM0_D1_N" "18" "CAM0_D1_P" "213" "CAM0_SCL" "215" "CAM0_SDA" "22" "CAM1_D0_N"
+    "24" "CAM1_D0_P" "28" "CAM1_CK_N" "30" "CAM1_CK_P" "34" "CAM1_D1_N" "36" "CAM1_D1_P" "4" "CAM0_D0_N"
+    "6" "CAM0_D0_P" "101" "HAT_RX_1V8" "189" "PD_SCL" "191" "PD_SDA" "193" "I2S_DOUT" "197" "I2S_FS"
+    "199" "I2S_SCLK" "232" "CAM1_SCL" "234" "CAM1_SDA" "89" "HAT_MOSI_1V8" "91" "HAT_SCK_1V8" "93" "HAT_MISO_1V8"
+    "95" "HAT_CS_1V8" "99" "HAT_TX_1V8" "109" "USBC_DN" "111" "USBC_DP" "115" "HUB_UP_DN" "117" "HUB_UP_DP"
+    "100" "HDMI_SCL_1V8" "63" "DP1_L0_N" "65" "DP1_L0_P" "69" "DP1_L1_N" "71" "DP1_L1_P" "75" "DP1_L2_N"
+    "77" "DP1_L2_P" "81" "DP1_L3_N" "83" "DP1_L3_P" "94" "HDMI_CEC_1V8" "96" "HDMI_HPD_1V8" "98" "HDMI_SDA_1V8"
+    "131" "PCIE_RX0_N" "133" "PCIE_RX0_P" "134" "PCIE_TX0_N" "136" "PCIE_TX0_P" "137" "PCIE_RX1_N" "139" "PCIE_RX1_P"
+    "140" "PCIE_TX1_N" "142" "PCIE_TX1_P" "148" "PCIE_TX2_N" "149" "PCIE_RX2_N" "150" "PCIE_TX2_P" "151" "PCIE_RX2_P"
+    "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
+    "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "184" "MDI0_N" "186" "MDI0_P" "190" "MDI1_N"
+    "192" "MDI1_P" "118" "HAT_SYNC_1V8" "124" "ESTOP_1V8" "126" "MUTE_STATUS" "127" "PWR_HOLD" "128" "PD_IRQ"
+    "206" "FAN_PWM_1V8"]]
+[r "R1" "100k" "POWER_EN" "GND"]
+[part "J1" "Connector_Generic:Conn_01x02" "force recovery (short to enter)" "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical"
+  #["1" "FORCE_REC" "2" "GND"]]
+[flag "PF1" "GND"]
+[flag "PF2" "+5V_MOD"]
+
+;; wake: charger attached (CHRG_OK) OR dock/VBAT buck up (DOCK_PGOOD) OR module hold -> POWER_EN
+[part "D1" "Device:D_Schottky" "BAT54" D123
+  #["2" "CHRG_OK" "1" "POWER_EN"]]
+[part "D2" "Device:D_Schottky" "BAT54" D123
+  #["2" "DOCK_PGOOD" "1" "POWER_EN"]]
+[part "D3" "Device:D_Schottky" "BAT54" D123
+  #["2" "PWR_HOLD3" "1" "POWER_EN"]]
+[part "U2" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 PWR_HOLD 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+1V8" "2" "PWR_HOLD" "3" "GND" "4" "PWR_HOLD3" "5" "+3V3"]]
+[r "R2" "100k" "PWR_HOLD" "GND"]
+[c "C1" "100n" "+1V8" "GND"]
+[c "C2" "100n" "+3V3" "GND"]
+
+;; ======================================================================= wide buck 9-58 V -> 12 V, LM5145
+;; SNVSAI4B: fsw 300 kHz (Eq 3: RRT = 1e4/300 = 33.2k); UVLO on 10 V / off 9 V (Eq 1-2: RUV1 = 1 V/10 uA
+;; = 100k, RUV2 = 100k*1.2/(10-1.2) = 13.7k); VOUT = 0.8*(1+140k/10k) = 12.0 V; L 15 uH -> dIL 2.1 A
+;; at 58 V; ILIM RDS(on) mode Eq 6: (7 A - 1.06 A)*12.1 mR/200 uA = 357R, CILIM = 6 ns/357R = 18p;
+;; SS 47n -> 3.8 ms; comp network est (verify with the LM5145 quickstart calculator). See DESIGN.md.
+;; Below ~13 V in it runs in dropout: V12 follows VWIDE minus drop.
+[part "U3" "nxhat:LM5145" "LM5145RGYR" "Package_DFN_QFN:Texas_RGY_R-PVQFN-N20_EP2.05x3.05mm_ThermalVias"
+  #["20" "VWIDE" "1" "WB_UVLO" "2" "WB_RT" "3" "WB_SS" "4" "WB_COMP" "5" "WB_FB" "8" "GND"
+    "17" "WB_BST" "18" "WB_HO" "19" "WB_SW" "13" "WB_LO" "11" "WB_ILIM" "14" "WB_VCC" "10" "DOCK_PGOOD"
+    "6" "GND" "12" "GND" "21" "GND"]]
+[part "R10" "Device:R" "100k" R0603
+  #["1" "VWIDE" "2" "WB_UVLO"]]
+[r "R11" "13.7k" "WB_UVLO" "GND"]
+[r "R12" "33.2k" "WB_RT" "GND"]
+[c "C10" "47n" "WB_SS" "GND"]
+[r "R13" "140k" "V12" "WB_FB"]
+[r "R14" "10k" "WB_FB" "GND"]
+[r "R15" "10k" "WB_COMP" "WB_CZ"]
+[c "C11" "22n" "WB_CZ" "WB_FB"]
+[c "C12" "100p" "WB_COMP" "WB_FB"]
+[cfp "C13" "100n 25V" C0603 "WB_BST" "WB_SW"]
+[cfp "C14" "1u 25V" C0603 "WB_VCC" "GND"]
+[r "R16" "357" "WB_ILIM" "WB_SW"]
+[c "C15" "18p" "WB_ILIM" "GND"]
+[r "R17" "10k" "+3V3" "DOCK_PGOOD"]
+[part "Q1" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V HS" SON8
+  #["4" "WB_HO" "5" "VWIDE" "1" "WB_SW" "2" "WB_SW" "3" "WB_SW"]]
+[part "Q2" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V LS" SON8
+  #["4" "WB_LO" "5" "WB_SW" "1" "GND" "2" "GND" "3" "GND"]]
+[part "L1" "Device:L" "15u 8A Isat (XAL1010-153 class)" "Inductor_SMD:L_Coilcraft_XAL1010-XXX"
+  #["1" "WB_SW" "2" "V12"]]
+[cfp "C16" "2.2u 100V" C1210 "VWIDE" "GND"]
+[cfp "C17" "2.2u 100V" C1210 "VWIDE" "GND"]
+[cfp "C18" "2.2u 100V" C1210 "VWIDE" "GND"]
+[part "C19" "Device:C_Polarized" "47u 100V" "Capacitor_SMD:CP_Elec_10x10.5"
+  #["1" "VWIDE" "2" "GND"]]
+[cfp "C20" "22u 25V" C1210 "V12" "GND"]
+[cfp "C21" "22u 25V" C1210 "V12" "GND"]
+[cfp "C22" "22u 25V" C1210 "V12" "GND"]
+[cfp "C23" "22u 25V" C1210 "V12" "GND"]
+[flag "PF3" "VWIDE"]
+[flag "PF4" "V12"]
+
+;; ideal-diode OR: V12 (dock / nerv VBAT) and charger VSYS -> VSYS_OR. LM74700 (SNOSD17), N-FET source on ANODE.
+[part "U4" "Power_Management:LM74700" "LM74700QDBVRQ1" "Package_TO_SOT_SMD:SOT-23-6"
+  #["6" "V12" "4" "VSYS_OR" "5" "OR1_G" "3" "V12" "1" "OR1_CAP" "2" "GND"]]
+[c "C24" "100n" "OR1_CAP" "V12"]
+[part "Q3" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "OR1_G" "1" "V12" "2" "V12" "3" "V12" "5" "VSYS_OR"]]
+[cfp "C25" "22u 25V" C1210 "VSYS_OR" "GND"]
+[cfp "C26" "22u 25V" C1210 "VSYS_OR" "GND"]
+[flag "PF5" "VSYS_OR"]
+
+;; ======================================================================= rails from VSYS_OR (9-12.6 V)
+;; TPS56C215 (SLVSD05): VREF 0.6 V; MODE RM_H 82k / RM_L 51k = DCM, ILIM, 800 kHz (Table 6-3);
+;; EN divider 100k/22k -> on above ~6.7 V; SS 22n. +5V_MOD feeds VDD_IN (5 V: safe for Nano and NX).
+[part "U5" "nxhat:TPS56C215" "TPS56C215RNNR 5V0 VDD_IN" "Package_DFN_QFN:Texas_RNN0018A"
+  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "M5_EN" "14" "M5_SS" "18" "M5_MODE" "13" "M5_FB" "12" "GND"
+    "1" "M5_BOOT" "6" "M5_SW" "7" "M5_SW" "17" "M5_VREG" "16" "M5_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
+[r "R20" "100k" "VSYS_OR" "M5_EN"]
+[r "R21" "22k" "M5_EN" "GND"]
+[c "C30" "22n" "M5_SS" "GND"]
+[r "R22" "82k" "M5_VREG" "M5_MODE"]
+[r "R23" "51k" "M5_MODE" "GND"]
+[cfp "C31" "4.7u" C0603 "M5_VREG" "GND"]
+[c "C32" "100n" "M5_BOOT" "M5_SW"]
+[r "R24" "73.2k" "+5V_MOD" "M5_FB"]
+[r "R25" "10k" "M5_FB" "GND"]
+[r "R26" "100k" "+5V_MOD" "M5_PG"]
+[part "L2" "Device:L" "1.5u 12A (XAL6030-152 class)" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
+  #["1" "M5_SW" "2" "+5V_MOD"]]
+[cfp "C33" "10u 25V" C1206 "VSYS_OR" "GND"]
+[cfp "C34" "10u 25V" C1206 "VSYS_OR" "GND"]
+[cfp "C35" "47u 10V" C1210 "+5V_MOD" "GND"]
+[cfp "C36" "47u 10V" C1210 "+5V_MOD" "GND"]
+[cfp "C37" "47u 10V" C1210 "+5V_MOD" "GND"]
+
+[part "U6" "nxhat:TPS56C215" "TPS56C215RNNR 5V0 periph" "Package_DFN_QFN:Texas_RNN0018A"
+  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "P5_EN" "14" "P5_SS" "18" "P5_MODE" "13" "P5_FB" "12" "GND"
+    "1" "P5_BOOT" "6" "P5_SW" "7" "P5_SW" "17" "P5_VREG" "16" "P5_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
+[r "R30" "100k" "VSYS_OR" "P5_EN"]
+[r "R31" "22k" "P5_EN" "GND"]
+[c "C40" "22n" "P5_SS" "GND"]
+[r "R32" "82k" "P5_VREG" "P5_MODE"]
+[r "R33" "51k" "P5_MODE" "GND"]
+[cfp "C41" "4.7u" C0603 "P5_VREG" "GND"]
+[c "C42" "100n" "P5_BOOT" "P5_SW"]
+[r "R34" "73.2k" "+5V" "P5_FB"]
+[r "R35" "10k" "P5_FB" "GND"]
+[r "R36" "100k" "+5V" "P5_PG"]
+[part "L3" "Device:L" "1.5u 12A" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
+  #["1" "P5_SW" "2" "+5V"]]
+[cfp "C43" "10u 25V" C1206 "VSYS_OR" "GND"]
+[cfp "C44" "47u 10V" C1210 "+5V" "GND"]
+[cfp "C45" "47u 10V" C1210 "+5V" "GND"]
+[flag "PF6" "+5V"]
+
+[part "U7" "nxhat:TPS56C215" "TPS56C215RNNR 3V3 M.2" "Package_DFN_QFN:Texas_RNN0018A"
+  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "M2_EN" "14" "M2_SS" "18" "M2_MODE" "13" "M2_FB" "12" "GND"
+    "1" "M2_BOOT" "6" "M2_SW" "7" "M2_SW" "17" "M2_VREG" "16" "M2_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
+[r "R40" "100k" "VSYS_OR" "M2_EN"]
+[r "R41" "22k" "M2_EN" "GND"]
+[c "C50" "22n" "M2_SS" "GND"]
+[r "R42" "82k" "M2_VREG" "M2_MODE"]
+[r "R43" "51k" "M2_MODE" "GND"]
+[cfp "C51" "4.7u" C0603 "M2_VREG" "GND"]
+[c "C52" "100n" "M2_BOOT" "M2_SW"]
+[r "R44" "45.3k" "+3V3_M2" "M2_FB"]
+[r "R45" "10k" "M2_FB" "GND"]
+[r "R46" "100k" "+3V3_M2" "M2_PG"]
+[part "L4" "Device:L" "1u 12A" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
+  #["1" "M2_SW" "2" "+3V3_M2"]]
+[cfp "C53" "10u 25V" C1206 "VSYS_OR" "GND"]
+[cfp "C54" "47u 10V" C1210 "+3V3_M2" "GND"]
+[cfp "C55" "47u 10V" C1210 "+3V3_M2" "GND"]
+[flag "PF7" "+3V3_M2"]
+
+;; +3V3 logic: TPS629210 (SLVSGE0B) from +5V, MODE low = auto PFM, external FB: 0.6*(1+453k/100k) = 3.32 V
+[part "U8" "nxhat:TPS629210" "TPS629210DRLR" "Package_TO_SOT_SMD:SOT-583-8"
+  #["6" "+5V" "7" "L33_EN" "8" "GND" "5" "GND" "4" "L33_SW" "3" "+3V3" "1" "L33_FB" "2" "L33_PG"]]
+[r "R50" "100k" "+5V" "L33_EN"]
+[r "R51" "453k" "+3V3" "L33_FB"]
+[r "R52" "100k" "L33_FB" "GND"]
+[r "R53" "100k" "+3V3" "L33_PG"]
+[part "L5" "Device:L" "0.47u 2A" "Inductor_SMD:L_0805_2012Metric"
+  #["1" "L33_SW" "2" "+3V3"]]
+[cfp "C60" "10u 10V" C0603 "+5V" "GND"]
+[cfp "C61" "22u 6.3V" C0805 "+3V3" "GND"]
+[cfp "C62" "22u 6.3V" C0805 "+3V3" "GND"]
+[flag "PF8" "+3V3"]
+
+;; +1V8 for the module-side IO of the translators, mute status, fan tach
+[part "U9" "Regulator_Linear:AP2112K-1.8" "AP2112K-1.8" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "+3V3" "3" "+3V3" "2" "GND" "5" "+1V8"]]
+[c "C63" "1u" "+3V3" "GND"]
+[c "C64" "1u" "+1V8" "GND"]
+
+;; ======================================================================= head power: USB-C PD, charger, pack protector
+;; @head-only
+;; dock pads (USB-HEAD.md): VBUS x2 (body bus <= 54 V), GND x2, USB 2, 2 reserved (100BASE-T1 later)
+[part "J10" "Connector_Generic:Conn_01x08" "dock pads (pogo targets)" "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical"
+  #["1" "DOCK_VBUS" "2" "DOCK_VBUS" "3" "GND" "4" "GND" "5" "DOCK_DP" "6" "DOCK_DN"]]
+[part "D10" "Device:D_TVS" "SMBJ58A" "Diode_SMD:D_SMB"
+  #["1" "GND" "2" "DOCK_VBUS"]]
+[part "D11" "Device:D_Schottky" "SS510 100V 5A" "Diode_SMD:D_SMC"
+  #["2" "DOCK_VBUS" "1" "VWIDE"]]
+[part "U10" "Power_Protection:USBLC6-2SC6" "USBLC6-2SC6 dock USB" "Package_TO_SOT_SMD:SOT-23-6"
+  #["1" "DOCK_DP" "6" "DOCK_DP" "3" "DOCK_DN" "4" "DOCK_DN" "2" "GND" "5" "+5V"]]
+
+;; USB-C sink, TPS25751D (SLVSH93A). SafeMode boot + patch from EEPROM (Table 8-6: ADCIN1 = 7 tie LDO_3V3,
+;; ADCIN2 = 0 tie GND, I2C index #1); the PD controller configures the BQ25713 over I2Cc.
+[part "J11" "Connector:USB_C_Receptacle_USB2.0_16P" "USB-C PD in (20 V / 5 A, e-marked cable for 100 W)" "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+  #["A4" "VBUS_C" "A9" "VBUS_C" "B4" "VBUS_C" "B9" "VBUS_C" "A1" "GND" "A12" "GND" "B1" "GND" "B12" "GND" "S1" "GND"
+    "A5" "CC1" "B5" "CC2" "A6" "USBC_DP" "B6" "USBC_DP" "A7" "USBC_DN" "B7" "USBC_DN"]]
+[part "D12" "Device:D_TVS" "SMBJ24A" "Diode_SMD:D_SMB"
+  #["1" "GND" "2" "VBUS_C"]]
+[part "U11" "Power_Protection:USBLC6-2SC6" "USBLC6-2SC6 USB-C data" "Package_TO_SOT_SMD:SOT-23-6"
+  #["1" "USBC_DP" "6" "USBC_DP" "3" "USBC_DN" "4" "USBC_DN" "2" "GND" "5" "VBUS_C"]]
+[part "U12" "nxhat:TPS25751D" "TPS25751DREFR" "Package_DFN_QFN:Texas_REF0038A_WQFN-38-2EP_6x4mm_P0.4"
+  #["23" "VBUS_C" "24" "VBUS_C" "25" "VBUS_C" "28" "CC1" "29" "CC2" "26" "GND" "27" "GND"
+    "38" "+3V3" "34" "GND" "35" "GND" "32" "PD_VBUS5" "33" "PD_VBUS5" "2" "PD_3V3" "3" "GND" "1" "PD_3V3" "4" "PD_1V5"
+    "20" "VBUS_PD" "21" "VBUS_PD" "22" "VBUS_PD" "15" "PD_DRAIN" "30" "PD_DRAIN"
+    "9" "PD_SCL" "8" "PD_SDA" "10" "PD_IRQ" "17" "PDC_SCL" "16" "PDC_SDA" "18" "PDC_IRQ"
+    "5" "GND" "6" "GND" "7" "GND" "19" "GND" "36" "GND" "37" "GND" "13" "GND"
+    "11" "GND" "12" "GND" "14" "GND" "31" "GND"]]
+[c "C70" "330p" "CC1" "GND"]
+[c "C71" "330p" "CC2" "GND"]
+[cfp "C72" "10u 6.3V" C0603 "PD_3V3" "GND"]
+[cfp "C73" "4.7u 6.3V" C0603 "PD_1V5" "GND"]
+[cfp "C74" "1u 25V" C0603 "PD_VBUS5" "GND"]
+[cfp "C75" "10u 35V" C1206 "VBUS_C" "GND"]
+[cfp "C76" "10u 35V" C1206 "VBUS_PD" "GND"]
+[c "C77" "100n" "+3V3" "GND"]
+[r "R60" "2.2k" "+3V3" "PD_SCL"]
+[r "R61" "2.2k" "+3V3" "PD_SDA"]
+[r "R62" "10k" "+1V8" "PD_IRQ"]
+[r "R63" "2.2k" "PD_3V3" "PDC_SCL"]
+[r "R64" "2.2k" "PD_3V3" "PDC_SDA"]
+[r "R65" "10k" "PD_3V3" "PDC_IRQ"]
+[part "U13" "Memory_EEPROM:24LC02" "24LC512 (64 KB PD patch, I2C 0x50)" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+  #["1" "GND" "2" "GND" "3" "GND" "4" "GND" "8" "PD_3V3" "5" "PDC_SDA" "6" "PDC_SCL" "7" "GND"]]
+[c "C78" "100n" "PD_3V3" "GND"]
+[flag "PF10" "VBUS_C"]
+[flag "PF11" "VBUS_PD"]
+
+;; BQ25713 3S NVDC buck-boost charger (SLUSD83C). RAC 10 mR: ILIM_HIZ = 1 V + 40*IDPM*RAC -> 3.0 V (100k/100k
+;; from VDDA ~6 V) = 5 A cap; CELL_BATPRESZ 100k/121k = 55 % VDDA = 3S (51.7-65 %); IADPT 137k = 2.2 uH;
+;; RSR 10 mR; BTST 47n; REGN 2.2u; VDDA 10R + 1u. COMP1/COMP2 networks est (copy the BQ25713 EVM).
+[part "R70" "Device:R" "10m 1%" "Resistor_SMD:R_1206_3216Metric"
+  #["1" "VBUS_PD" "2" "CHG_IN"]]
+[part "U14" "nxhat:BQ25713" "BQ25713RSNR" "Package_DFN_QFN:Texas_RSN_WQFN-32-1EP_4x4mm_P0.4mm_EP2.8x2.8mm_ThermalVias"
+  #["1" "VBUS_PD" "3" "VBUS_PD" "2" "CHG_IN" "4" "CHRG_OK" "5" "GND" "6" "CHG_ILIM" "8" "CHG_IADPT" "9" "CHG_IBAT"
+    "10" "CHG_PSYS" "11" "CHG_PROCHOT" "12" "PDC_SDA" "13" "PDC_SCL" "14" "GND" "16" "CHG_C1" "17" "CHG_C2"
+    "18" "CHG_CELL" "19" "BAT_P" "20" "CHG_BAT" "21" "CHG_BATDRV" "22" "VSYS_CHG" "23" "CHG_SW2" "24" "CHG_HD2"
+    "25" "CHG_BT2" "26" "CHG_LD2" "27" "GND" "28" "CHG_REGN" "29" "CHG_LD1" "30" "CHG_BT1" "31" "CHG_HD1" "32" "CHG_SW1"
+    "7" "CHG_VDDA" "33" "GND"]]
+[r "R71" "10" "CHG_REGN" "CHG_VDDA"]
+[c "C80" "1u" "CHG_VDDA" "GND"]
+[cfp "C81" "2.2u 10V" C0603 "CHG_REGN" "GND"]
+[r "R72" "100k" "CHG_VDDA" "CHG_ILIM"]
+[r "R73" "100k" "CHG_ILIM" "GND"]
+[r "R74" "100k" "CHG_VDDA" "CHG_CELL"]
+[r "R75" "121k" "CHG_CELL" "GND"]
+[r "R76" "137k" "CHG_IADPT" "GND"]
+[c "C82" "100p" "CHG_IADPT" "GND"]
+[c "C83" "100p" "CHG_IBAT" "GND"]
+[r "R77" "30.1k" "CHG_PSYS" "GND"]
+[r "R78" "10k" "+3V3" "CHG_PROCHOT"]
+[r "R79" "10k" "+3V3" "CHRG_OK"]
+[r "R80" "33k" "CHG_C1" "CHG_C1R"]
+[c "C84" "1n" "CHG_C1R" "GND"]
+[r "R81" "33k" "CHG_C2" "CHG_C2R"]
+[c "C85" "1n" "CHG_C2R" "GND"]
+[cfp "C86" "47n 25V" C0402 "CHG_BT1" "CHG_SW1"]
+[cfp "C87" "47n 25V" C0402 "CHG_BT2" "CHG_SW2"]
+[part "Q10" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A Q1 buck HS" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "CHG_HD1" "5" "CHG_IN" "1" "CHG_SW1" "2" "CHG_SW1" "3" "CHG_SW1"]]
+[part "Q11" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A Q2 buck LS" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "CHG_LD1" "5" "CHG_SW1" "1" "GND" "2" "GND" "3" "GND"]]
+[part "Q12" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A Q4 boost HS" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "CHG_HD2" "5" "VSYS_CHG" "1" "CHG_SW2" "2" "CHG_SW2" "3" "CHG_SW2"]]
+[part "Q13" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A Q3 boost LS" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "CHG_LD2" "5" "CHG_SW2" "1" "GND" "2" "GND" "3" "GND"]]
+[part "L10" "Device:L" "2.2u 10A Isat" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
+  #["1" "CHG_SW1" "2" "CHG_SW2"]]
+[part "Q14" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A BATFET" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "CHG_BATDRV" "5" "VSYS_CHG" "1" "CHG_BAT" "2" "CHG_BAT" "3" "CHG_BAT"]]
+[part "R82" "Device:R" "10m 1%" "Resistor_SMD:R_1206_3216Metric"
+  #["1" "CHG_BAT" "2" "BAT_P"]]
+[cfp "C88" "10u 25V" C1206 "CHG_IN" "GND"]
+[cfp "C89" "10u 25V" C1206 "CHG_IN" "GND"]
+[cfp "C90" "22u 25V" C1210 "VSYS_CHG" "GND"]
+[cfp "C91" "22u 25V" C1210 "VSYS_CHG" "GND"]
+[cfp "C92" "10u 25V" C1206 "BAT_P" "GND"]
+[flag "PF12" "VSYS_CHG"]
+
+;; charger VSYS -> VSYS_OR ideal diode
+[part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1" "Package_TO_SOT_SMD:SOT-23-6"
+  #["6" "VSYS_CHG" "4" "VSYS_OR" "5" "OR2_G" "3" "VSYS_CHG" "1" "OR2_CAP" "2" "GND"]]
+[c "C93" "100n" "OR2_CAP" "VSYS_CHG"]
+[part "Q15" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "OR2_G" "1" "VSYS_CHG" "2" "VSYS_CHG" "3" "VSYS_CHG" "5" "VSYS_OR"]]
+
+;; 3S1P P50B pack (SKUL-PACK.md, rose 39e88ff): XT30 power + JST-GH 6 (B0 B1 B2 B3 NTC NTC).
+;; 10 A >= 32 V SMD fuse at the XT30; 0.5 A fuse on each tap. Protector BQ77915 (SLUSCU0L), low side,
+;; back-to-back N-FETs, 1 mR shunt. 3S: CCFG -> VSS, VC5 = VC4 = VC3 (§9.3.12); CTRC/CTRD -> VSS = enabled
+;; (VCTR1 < 0.6 V); RVDD 1k / CVDD 1u, RTS_PU 10k, RDSG/RCHG 4.53k, RGS 1M, RLD 470k (§7.3).
+[part "J12" "Connector_Generic:Conn_01x02" "XT30 pack power (18 AWG)" "Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal"
+  #["1" "BAT_RAW" "2" "BAT_N"]]
+[part "F1" "Device:Fuse" "10A 32V+ (Littelfuse 456-class, verify)" "Fuse:Fuse_2512_6332Metric"
+  #["1" "BAT_RAW" "2" "BAT_P"]]
+[part "J13" "Connector_Generic:Conn_01x06" "pack taps + NTC (JST-GH 6)" "Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal"
+  #["1" "TAP0" "2" "TAP1" "3" "TAP2" "4" "TAP3" "5" "NTC_A" "6" "NTC_B"]]
+[part "F2" "Device:Fuse" "0.5A" "Fuse:Fuse_0805_2012Metric" #["1" "TAP0" "2" "B0_S"]]
+[part "F3" "Device:Fuse" "0.5A" "Fuse:Fuse_0805_2012Metric" #["1" "TAP1" "2" "B1_S"]]
+[part "F4" "Device:Fuse" "0.5A" "Fuse:Fuse_0805_2012Metric" #["1" "TAP2" "2" "B2_S"]]
+[part "F5" "Device:Fuse" "0.5A" "Fuse:Fuse_0805_2012Metric" #["1" "TAP3" "2" "B3_S"]]
+[part "U16" "nxhat:BQ77915" "BQ77915 (3S, 4.25 V OV variant to pick)" "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
+  #["1" "BMS_VDD" "2" "BMS_AVDD" "3" "BMS_VC3" "4" "BMS_VC3" "5" "BMS_VC3" "6" "BMS_VC2" "7" "BMS_VC1" "8" "BMS_VC0"
+    "9" "BAT_N" "10" "BMS_SRP" "11" "BMS_SRN" "12" "BMS_DSG" "13" "BMS_CHG" "14" "BMS_LD" "16" "BAT_N" "17" "BAT_N"
+    "18" "NTC_A" "19" "BMS_VTB" "20" "BAT_N" "22" "BMS_PRES" "23" "BAT_N" "24" "BAT_N"]]
+[part "R90" "Device:R" "1k" R0603 #["1" "BAT_P" "2" "BMS_VDD"]]
+[cfp "C100" "1u 25V" C0603 "BMS_VDD" "BAT_N"]
+[cfp "C101" "1u 10V" C0603 "BMS_AVDD" "BAT_N"]
+[r "R91" "1k" "B3_S" "BMS_VC3"]
+[r "R92" "1k" "B2_S" "BMS_VC2"]
+[r "R93" "1k" "B1_S" "BMS_VC1"]
+[r "R94" "1k" "B0_S" "BMS_VC0"]
+[cfp "C102" "100n 25V" C0402 "BMS_VC3" "BAT_N"]
+[cfp "C103" "100n 25V" C0402 "BMS_VC2" "BAT_N"]
+[cfp "C104" "100n 25V" C0402 "BMS_VC1" "BAT_N"]
+[cfp "C105" "100n 25V" C0402 "BMS_VC0" "BAT_N"]
+[part "R95" "Device:R_Shunt" "1m 1% 2W" "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"
+  #["1" "BAT_N" "2" "BMS_NS" "4" "BMS_SRP" "3" "BMS_SRN"]]
+[r "R96" "10k" "BMS_VTB" "NTC_A"]
+[part "R97" "Device:R" "0" R0402 #["1" "NTC_B" "2" "BAT_N"]]
+[r "R98" "4.53k" "BMS_DSG" "Q_DSG_G"]
+[r "R99" "1M" "Q_DSG_G" "BMS_NS"]
+[part "Q16" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A DSG" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "Q_DSG_G" "1" "BMS_NS" "2" "BMS_NS" "3" "BMS_NS" "5" "BMS_DD"]]
+[r "R100" "4.53k" "BMS_CHG" "Q_CHG_G"]
+[r "R101" "1M" "Q_CHG_G" "GND"]
+[part "Q17" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A CHG" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "Q_CHG_G" "1" "GND" "2" "GND" "3" "GND" "5" "BMS_DD"]]
+[r "R102" "470k" "BMS_LD" "GND"]
+;; ship mode / wake (Fig 9-4): PRES high = NORMAL. Charger attach (VBUS_C), dock or nerv VBAT (V12), or the
+;; module's PWR_HOLD pull it up; release all three and the BQ77915 hibernates after 4.5 s (FETs off).
+;; 5.1 V zener keeps PRES inside its 16 V recommended max.
+[r "R103" "100k" "VBUS_C" "PRES_A"]
+[part "D13" "Device:D_Schottky" "BAT54" D123 #["2" "PRES_A" "1" "BMS_PRES"]]
+[r "R104" "100k" "V12" "PRES_B"]
+[part "D14" "Device:D_Schottky" "BAT54" D123 #["2" "PRES_B" "1" "BMS_PRES"]]
+[r "R105" "10k" "PWR_HOLD3" "PRES_C"]
+[part "D15" "Device:D_Schottky" "BAT54" D123 #["2" "PRES_C" "1" "BMS_PRES"]]
+[part "D16" "Device:D_Zener" "BZT52C5V1" D123 #["1" "BMS_PRES" "2" "BAT_N"]]
+[flag "PF13" "BAT_N"]
+[flag "PF15" "BMS_VDD"]
+[flag "PF14" "BAT_P"]
+;; @end
+
+;; ======================================================================= head peripherals
+;; @head-only
+;; mic mute: DPDT slide. Pole A drives the TPS22918 ON (XVF3800 power), no GPIO in the path.
+;; Pole B reports to a module GPIO through 1k (read-only status). Muted = unpowered.
+[part "SW1" "nxhat:SW_DPDT" "mic mute DPDT slide" "Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN"
+  #["2" "MIC_ON" "1" "+3V3" "5" "MUTE_SW" "4" "GND" "6" "+1V8"]]
+[r "R110" "100k" "MIC_ON" "GND"]
+[r "R111" "1k" "MUTE_SW" "MUTE_STATUS"]
+[part "U20" "nxhat:TPS22918" "TPS22918DBVR" "Package_TO_SOT_SMD:SOT-23-6"
+  #["1" "+5V" "3" "MIC_ON" "2" "GND" "6" "MIC_5V" "5" "MIC_5V"]]
+[c "C110" "1u" "+5V" "GND"]
+[cfp "C111" "1u" C0402 "MIC_5V" "GND"]
+[part "J20" "Connector_Generic:Conn_01x04" "XVF3800 mic array USB (5V D- D+ GND)" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
+  #["1" "MIC_5V" "2" "XVF_DN" "3" "XVF_DP" "4" "GND"]]
+
+;; 2 x MAX98357A I2S class-D. SD_MODE: 100k from 5 V over the internal 100k = 2.5 V -> left;
+;; 300k -> 1.25 V -> right (MAX98357A SD_MODE table). GAIN_SLOT open = 9 dB.
+[part "U21" "Audio:MAX98357A" "MAX98357AETE+ (left)" "Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm"
+  #["1" "I2S_DOUT" "16" "I2S_SCLK" "14" "I2S_FS" "4" "AMPL_SD" "11" "GND" "15" "GND" "3" "GND" "7" "+5V" "8" "+5V" "17" "GND"
+    "9" "SPKL_P" "10" "SPKL_N"]]
+[r "R112" "100k" "+5V" "AMPL_SD"]
+[cfp "C112" "10u 10V" C0603 "+5V" "GND"]
+[c "C113" "100n" "+5V" "GND"]
+[part "J21" "Connector_Generic:Conn_01x02" "speaker L" "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal"
+  #["1" "SPKL_P" "2" "SPKL_N"]]
+[part "U22" "Audio:MAX98357A" "MAX98357AETE+ (right)" "Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm"
+  #["1" "I2S_DOUT" "16" "I2S_SCLK" "14" "I2S_FS" "4" "AMPR_SD" "11" "GND" "15" "GND" "3" "GND" "7" "+5V" "8" "+5V" "17" "GND"
+    "9" "SPKR_P" "10" "SPKR_N"]]
+[r "R113" "300k" "+5V" "AMPR_SD"]
+[cfp "C114" "10u 10V" C0603 "+5V" "GND"]
+[c "C115" "100n" "+5V" "GND"]
+[part "J22" "Connector_Generic:Conn_01x02" "speaker R" "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal"
+  #["1" "SPKR_P" "2" "SPKR_N"]]
+;; @end
+
+;; ======================================================================= common peripherals
+;; fan: 4-pin PWM. Module PWM is 1.8 V push-pull, the fan pulls PWM up to 5 V inside: BSS138 open drain
+;; (inverted; software inverts). Tach is open collector -> 10k to +1V8.
+[part "J30" "Connector_Generic:Conn_01x04" "fan 4-pin (GND 5V TACH PWM)" "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
+  #["1" "GND" "2" "+5V" "3" "FAN_TACH" "4" "FAN_PWM"]]
+[part "Q30" "Transistor_FET:BSS138" "BSS138" "Package_TO_SOT_SMD:SOT-23"
+  #["1" "FAN_PWM_1V8" "2" "GND" "3" "FAN_PWM"]]
+[r "R120" "100k" "FAN_PWM_1V8" "GND"]
+[r "R121" "10k" "+1V8" "FAN_TACH"]
+
+;; USB2514B hub: up = module USB1; DN1 XVF3800, DN2 hat (nerv FS device), DN3 dock USB, DN4 disabled
+;; (DP/DM strapped to 3V3 = port disable). CFG_SEL straps low = default config.
+[part "U30" "Interface_USB:USB2514B_Bi" "USB2514B/M2" "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm"
+  #["27" "HUB_VBUSDET" "30" "HUB_UP_DN" "31" "HUB_UP_DP" "26" "HUB_RST" "11" "GND" "35" "HUB_RBIAS"
+    "33" "HUB_XI" "32" "HUB_XO" "34" "HUB_PLL" "14" "HUB_CR" "24" "HUB_CFG0" "22" "HUB_CFG1" "28" "HUB_LP" "25" "HUB_CFG2"
+    "5" "+3V3" "10" "+3V3" "29" "+3V3" "36" "+3V3" "37" "GND" "15" "+3V3" "23" "+3V3"
+    "1" "XVF_DN" "2" "XVF_DP" "3" "HAT_USB_DN" "4" "HAT_USB_DP" "6" "DOCK_DN" "7" "DOCK_DP" "8" "+3V3" "9" "+3V3"
+    "13" "HUB_OCS" "17" "HUB_OCS" "19" "HUB_OCS" "21" "HUB_OCS"]]
+[r "R130" "10k" "+3V3" "HUB_VBUSDET"]
+[r "R131" "10k" "+3V3" "HUB_RST"]
+[c "C130" "100n" "HUB_RST" "GND"]
+[r "R132" "12k 1%" "HUB_RBIAS" "GND"]
+[c "C131" "1u" "HUB_PLL" "GND"]
+[c "C132" "1u" "HUB_CR" "GND"]
+[r "R133" "10k" "HUB_CFG0" "GND"]
+[r "R134" "10k" "HUB_CFG1" "GND"]
+[r "R135" "10k" "HUB_CFG2" "GND"]
+[r "R136" "10k" "+3V3" "HUB_LP"]
+[r "R137" "10k" "+3V3" "HUB_OCS"]
+[part "Y30" "Device:Crystal_GND24" "24MHz 18pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+  #["1" "HUB_XI" "3" "HUB_XO" "2" "GND" "4" "GND"]]
+[c "C133" "18p" "HUB_XI" "GND"]
+[c "C134" "18p" "HUB_XO" "GND"]
+[c "C135" "100n" "+3V3" "GND"]
+[c "C136" "100n" "+3V3" "GND"]
+[cfp "C137" "4.7u" C0603 "+3V3" "GND"]
+
+;; M.2 M-key 2242, PCIe x4 (PCIE0). Module TX -> 220n -> M.2 PER (card RX); M.2 PET -> module RX.
+[part "J31" "Connector:Bus_M.2_Socket_M" "M.2 M-key 2242 NVMe" "nxhat:M.2_M_Key_2242 (footprint to add)"
+  #["41" "PCIE_TXC0_N" "43" "PCIE_TXC0_P" "29" "PCIE_TXC1_N" "31" "PCIE_TXC1_P" "17" "PCIE_TXC2_N" "19" "PCIE_TXC2_P"
+    "5" "PCIE_TXC3_N" "7" "PCIE_TXC3_P" "47" "PCIE_RX0_N" "49" "PCIE_RX0_P" "35" "PCIE_RX1_N" "37" "PCIE_RX1_P"
+    "23" "PCIE_RX2_N" "25" "PCIE_RX2_P" "11" "PCIE_RX3_N" "13" "PCIE_RX3_P" "53" "PCIE_CLK_N" "55" "PCIE_CLK_P"
+    "50" "PCIE_RST" "52" "PCIE_CLKREQ" "54" "PCIE_WAKE"
+    "2" "+3V3_M2" "4" "+3V3_M2" "12" "+3V3_M2" "14" "+3V3_M2" "16" "+3V3_M2" "18" "+3V3_M2" "70" "+3V3_M2" "72" "+3V3_M2" "74" "+3V3_M2"
+    "1" "GND" "3" "GND" "9" "GND" "15" "GND" "21" "GND" "27" "GND" "33" "GND" "39" "GND" "45" "GND" "51" "GND" "57" "GND"
+    "71" "GND" "73" "GND" "75" "GND" "69" "GND"]]
+[c "C140" "220n" "PCIE_TX0_N" "PCIE_TXC0_N"]
+[c "C141" "220n" "PCIE_TX0_P" "PCIE_TXC0_P"]
+[c "C142" "220n" "PCIE_TX1_N" "PCIE_TXC1_N"]
+[c "C143" "220n" "PCIE_TX1_P" "PCIE_TXC1_P"]
+[c "C144" "220n" "PCIE_TX2_N" "PCIE_TXC2_N"]
+[c "C145" "220n" "PCIE_TX2_P" "PCIE_TXC2_P"]
+[c "C146" "220n" "PCIE_TX3_N" "PCIE_TXC3_N"]
+[c "C147" "220n" "PCIE_TX3_P" "PCIE_TXC3_P"]
+[r "R140" "10k" "+3V3_M2" "PCIE_CLKREQ"]
+[r "R141" "10k" "+3V3_M2" "PCIE_WAKE"]
+[cfp "C148" "22u 6.3V" C0805 "+3V3_M2" "GND"]
+[c "C149" "100n" "+3V3_M2" "GND"]
+
+;; 2 x CSI 22-pin 0.5 mm FFC (Raspberry Pi / Jetson devkit camera pinout), 2 lanes each, IMX219 stereo.
+[part "J32" "Connector_Generic:Conn_01x22" "CAM0 22p FFC" "Connector_FFC-FPC:Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal"
+  #["1" "GND" "2" "CAM0_D0_N" "3" "CAM0_D0_P" "4" "GND" "5" "CAM0_D1_N" "6" "CAM0_D1_P" "7" "GND" "8" "CAM0_CK_N" "9" "CAM0_CK_P"
+    "10" "GND" "13" "GND" "16" "GND" "17" "CAM0_IO0" "18" "CAM0_IO1" "19" "GND" "20" "CAM0_SCL" "21" "CAM0_SDA" "22" "+3V3"]]
+[part "J33" "Connector_Generic:Conn_01x22" "CAM1 22p FFC" "Connector_FFC-FPC:Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal"
+  #["1" "GND" "2" "CAM1_D0_N" "3" "CAM1_D0_P" "4" "GND" "5" "CAM1_D1_N" "6" "CAM1_D1_P" "7" "GND" "8" "CAM1_CK_N" "9" "CAM1_CK_P"
+    "10" "GND" "13" "GND" "16" "GND" "17" "CAM1_IO0" "18" "CAM1_IO1" "19" "GND" "20" "CAM1_SCL" "21" "CAM1_SDA" "22" "+3V3"]]
+[r "R150" "2.2k" "+3V3" "CAM0_SCL"]
+[r "R151" "2.2k" "+3V3" "CAM0_SDA"]
+[r "R152" "2.2k" "+3V3" "CAM1_SCL"]
+[r "R153" "2.2k" "+3V3" "CAM1_SDA"]
+[c "C150" "1u" "+3V3" "GND"]
+[c "C151" "1u" "+3V3" "GND"]
+
+;; display: HDMI type A from DP1 (DP and HDMI confirmed for Orin NX/Nano; DSI not used, see OPEN.md).
+;; TMDS: 100n series + 499R to GND per lane (the Antmicro baseboard pattern; verify vs NVIDIA DG).
+;; DDC / HPD / CEC through a TXS0108E (1.8 V module side, 5 V HDMI side). DDC pull-ups 2.2k to 5 V.
+[part "J34" "Connector:HDMI_A" "HDMI type A" "Connector_Video:HDMI_A_Amphenol_10029449-x01xLF_Horizontal"
+  #["1" "HD_TX2_P" "3" "HD_TX2_N" "4" "HD_TX1_P" "6" "HD_TX1_N" "7" "HD_TX0_P" "9" "HD_TX0_N" "10" "HD_CK_P" "12" "HD_CK_N"
+    "13" "HDMI_CEC" "15" "HDMI_SCL" "16" "HDMI_SDA" "19" "HDMI_HPD" "2" "GND" "5" "GND" "8" "GND" "11" "GND" "17" "GND"
+    "18" "+5V_HDMI" "SH" "GND"]]
+[c "C160" "100n" "DP1_L0_P" "HD_TX2_P"]
+[c "C161" "100n" "DP1_L0_N" "HD_TX2_N"]
+[c "C162" "100n" "DP1_L1_P" "HD_TX1_P"]
+[c "C163" "100n" "DP1_L1_N" "HD_TX1_N"]
+[c "C164" "100n" "DP1_L2_P" "HD_TX0_P"]
+[c "C165" "100n" "DP1_L2_N" "HD_TX0_N"]
+[c "C166" "100n" "DP1_L3_P" "HD_CK_P"]
+[c "C167" "100n" "DP1_L3_N" "HD_CK_N"]
+[r "R160" "499" "HD_TX2_P" "GND"]
+[r "R161" "499" "HD_TX2_N" "GND"]
+[r "R162" "499" "HD_TX1_P" "GND"]
+[r "R163" "499" "HD_TX1_N" "GND"]
+[r "R164" "499" "HD_TX0_P" "GND"]
+[r "R165" "499" "HD_TX0_N" "GND"]
+[r "R166" "499" "HD_CK_P" "GND"]
+[r "R167" "499" "HD_CK_N" "GND"]
+[part "F30" "Device:Polyfuse" "0.5A" "Fuse:Fuse_0805_2012Metric"
+  #["1" "+5V" "2" "+5V_HDMI"]]
+[part "U31" "Logic_LevelTranslator:TXS0108EPW" "TXS0108EPWR HDMI aux" "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm"
+  #["2" "+1V8" "19" "+5V_HDMI" "11" "GND" "10" "+1V8"
+    "1" "HDMI_SCL_1V8" "20" "HDMI_SCL" "3" "HDMI_SDA_1V8" "18" "HDMI_SDA" "4" "HDMI_HPD_1V8" "17" "HDMI_HPD"
+    "5" "HDMI_CEC_1V8" "16" "HDMI_CEC"]]
+[r "R168" "2.2k" "+5V_HDMI" "HDMI_SCL"]
+[r "R169" "2.2k" "+5V_HDMI" "HDMI_SDA"]
+[r "R170" "100k" "HDMI_HPD" "GND"]
+[r "R171" "27k" "+5V_HDMI" "HDMI_CEC"]
+[c "C168" "100n" "+1V8" "GND"]
+[c "C169" "100n" "+5V_HDMI" "GND"]
+[part "U32" "Power_Protection:TPD4E05U06DQA" "TPD4E05U06 HDMI aux ESD" "Package_SON:USON-10_2.5x1.0mm_P0.5mm"
+  #["1" "HDMI_SCL" "2" "HDMI_SDA" "4" "HDMI_HPD" "5" "HDMI_CEC" "3" "GND" "8" "GND"]]
+[flag "PF30" "+5V_HDMI"]
+
+;; ======================================================================= hat header to nerv (brain-family v3)
+;; @nerv-only
+;; 40-pin board-to-board on the bottom (part to pick, OPEN.md). VBAT (up to 54 V) feeds the wide buck;
+;; nerv 5 V powers only the header-side logic (3V3_HDR LDO), never the module.
+[part "J40" "Connector_Generic:Conn_02x20_Odd_Even" "hat header to nerv (B2B, part TBD)" "Connector_PinHeader_1.27mm:PinHeader_2x20_P1.27mm_Vertical_SMD"
+  #["1" "HAT_VBAT" "2" "HAT_VBAT" "3" "HAT_VBAT" "4" "HAT_VBAT" "5" "+5V_HAT" "6" "+5V_HAT"
+    "7" "GND" "8" "GND" "9" "GND" "10" "GND"
+    "11" "HAT_USB_DP" "13" "HAT_USB_DN" "12" "GND" "14" "GND"
+    "15" "ETH_A_P" "17" "ETH_A_N" "19" "ETH_B_P" "21" "ETH_B_N" "16" "GND" "18" "GND" "20" "GND" "22" "GND"
+    "23" "HAT_TX" "25" "HAT_RX" "27" "HAT_SCK" "29" "HAT_MOSI" "31" "HAT_MISO" "33" "HAT_CS" "35" "HAT_SYNC" "37" "ESTOP_STATE"
+    "24" "ID_SDA" "26" "ID_SCL" "28" "GND"
+    "30" "GND" "32" "GND" "34" "GND" "36" "GND" "38" "GND" "40" "GND"]]
+[part "D40" "Device:D_TVS" "SMBJ58A" "Diode_SMD:D_SMB"
+  #["1" "GND" "2" "HAT_VBAT"]]
+[part "D41" "Device:D_Schottky" "SS510 100V 5A" "Diode_SMD:D_SMC"
+  #["2" "HAT_VBAT" "1" "VWIDE"]]
+[flag "PF40" "HAT_VBAT"]
+[part "U40" "Regulator_Linear:AP2112K-3.3" "AP2112K-3.3 header logic" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "+5V_HAT" "3" "+5V_HAT" "2" "GND" "5" "+3V3_HDR"]]
+[c "C400" "1u" "+5V_HAT" "GND"]
+[c "C401" "1u" "+3V3_HDR" "GND"]
+[flag "PF41" "+5V_HAT"]
+;; GbE MDI0/1, magnetics-less, capacitively coupled to nerv's PHY (verify, OPEN.md)
+[c "C402" "100n" "MDI0_P" "ETH_A_P"]
+[c "C403" "100n" "MDI0_N" "ETH_A_N"]
+[c "C404" "100n" "MDI1_P" "ETH_B_P"]
+[c "C405" "100n" "MDI1_N" "ETH_B_N"]
+;; UART / SPI / sync: 1.8 V module <-> 3.3 V nerv
+[part "U41" "Logic_LevelTranslator:TXS0108EPW" "TXS0108EPWR hat link" "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm"
+  #["2" "+1V8" "19" "+3V3_HDR" "11" "GND" "10" "+1V8"
+    "1" "HAT_TX_1V8" "20" "HAT_TX" "3" "HAT_RX_1V8" "18" "HAT_RX" "4" "HAT_SCK_1V8" "17" "HAT_SCK"
+    "5" "HAT_MOSI_1V8" "16" "HAT_MOSI" "6" "HAT_MISO_1V8" "15" "HAT_MISO" "7" "HAT_CS_1V8" "14" "HAT_CS"
+    "8" "HAT_SYNC_1V8" "13" "HAT_SYNC"]]
+[c "C406" "100n" "+1V8" "GND"]
+[c "C407" "100n" "+3V3_HDR" "GND"]
+;; e-stop state: one-way translator, nerv -> module only. The module has no path to drive it.
+[part "U42" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 e-stop in" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+3V3_HDR" "2" "ESTOP_STATE" "3" "GND" "4" "ESTOP_1V8" "5" "+1V8"]]
+[r "R400" "100k" "ESTOP_STATE" "GND"]
+[r "R401" "100k" "ESTOP_1V8" "GND"]
+;; hat ID EEPROM, read by nerv
+[part "U43" "Memory_EEPROM:24LC02" "24AA02 hat ID" "Package_SO:TSSOP-8_4.4x3mm_P0.65mm"
+  #["1" "GND" "2" "GND" "3" "GND" "4" "GND" "8" "+3V3_HDR" "5" "ID_SDA" "6" "ID_SCL" "7" "GND"]]
+[r "R402" "10k" "+3V3_HDR" "ID_SDA"]
+[r "R403" "10k" "+3V3_HDR" "ID_SCL"]
+[c "C408" "100n" "+3V3_HDR" "GND"]
+;; @end

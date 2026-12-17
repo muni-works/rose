@@ -1,0 +1,27 @@
+ref,part,qty,q1_usd_each,q100_usd_each,label,source,date
+U3,LM5145RGYR wide buck controller,1,3.699,3.241,page,https://www.ti.com/product/LM5145 (tieredPriceList 1-99 / 100-249),2026-12-16
+Q1 Q2,CSD19537Q3 100V NexFET,2,1.122,0.927,page,https://www.ti.com/product/CSD19537Q3,2026-12-16
+U4 U15,LM74700-Q1 ideal diode,2,2.536,2.094,page,https://www.ti.com/product/LM74700-Q1,2026-12-16
+U5 U6 U7,TPS56C215 12A buck,3,3.221,2.660,page,https://www.ti.com/product/TPS56C215,2026-12-16
+U8,TPS629210 1A buck,1,1.465,1.210,page,https://www.ti.com/product/TPS629210,2026-12-16
+U12,TPS25751D PD sink,1,2.980,2.611,page,https://www.ti.com/product/TPS25751,2026-12-16
+U14,BQ25713 3S NVDC charger,1,2.874,2.519,page,https://www.ti.com/product/BQ25713,2026-12-16
+U16,BQ77915 3S protector,1,1.967,1.624,page,https://www.ti.com/product/BQ77915,2026-12-16
+U20,TPS22918 mic load switch,1,0.476,0.324,page,https://www.ti.com/product/TPS22918,2026-12-16
+U31 U41,TXS0108E level translator,2,1.079,0.830,page,https://www.ti.com/product/TXS0108E,2026-12-16
+U2 U42,SN74AUP1T34 1-bit translator,2,0.459,0.353,page,https://www.ti.com/product/SN74AUP1T34,2026-12-16
+Q3 Q10-Q17,CSD17578Q5A 30V NexFET,9,0.476,0.324,page (tiers identical to TPS22918 - recheck),https://www.ti.com/product/CSD17578Q5A,2026-12-16
+U21 U22,MAX98357A I2S amp,2,1.80,1.00,est,analog.com (not fetched),2026-12-16
+U30,USB2514B hub,1,1.90,1.30,est,microchip.com (not fetched),2026-12-16
+U9 U40,AP2112K LDO,2,0.30,0.10,est,,2026-12-16
+U10 U11 U32,USB/HDMI ESD,3,0.40,0.20,est,,2026-12-16
+U13 U43,EEPROM 24LC512 + 24AA02,2,0.90,0.50,est,,2026-12-16
+U1,SO-DIMM 260 socket (TE 2309413-1 class),1,4.00,2.50,est,,2026-12-16
+J31,M.2 M-key socket + standoff,1,1.20,0.70,est,,2026-12-16
+J32 J33,22p 0.5mm FFC,2,0.80,0.40,est,,2026-12-16
+J34,HDMI A,1,0.90,0.50,est,,2026-12-16
+J11,USB-C 16P,1,0.60,0.35,est,,2026-12-16
+J12 J13 J20-J22 J30 J40 J10,XT30 + JST GH/PH/SH + B2B hat header + pogo targets,8,0.50,0.30,est,,2026-12-16
+L1-L5 L10,power inductors (XAL class),6,1.20,0.70,est,,2026-12-16
+F1-F5 F30 D1-D41,fuses / TVS / Schottky / zener,17,0.15,0.08,est,,2026-12-16
+R/C,passives (~190),190,0.01,0.004,est,,2026-12-16

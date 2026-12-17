@@ -1,0 +1,1017 @@
+ERC report (2026-12-16T19:28:04-0500, Encoding UTF8)
+
+***** Sheet /
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(63.50 mm, 52.07 mm): Symbol U14 [U14]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(124.46 mm, 46.99 mm): Symbol U3 [U3]
+[footprint_link_issues]: The current configuration does not include the footprint library 'nxhat'.
+    ; warning
+    @(63.50 mm, 133.35 mm): Symbol J31 [J31]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(63.50 mm, 133.35 mm): Symbol J31 [J31]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(124.46 mm, 87.63 mm): Symbol U5 [U5]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 39.37 mm): Symbol U40 [U40]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 62.23 mm): Symbol PF2 [PF2]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(124.46 mm, 125.73 mm): Symbol U6 [U6]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 80.01 mm): Symbol PF3 [PF3]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 97.79 mm): Symbol PF4 [PF4]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 115.57 mm): Symbol PF5 [PF5]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(124.46 mm, 163.83 mm): Symbol U7 [U7]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 133.35 mm): Symbol PF6 [PF6]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 151.13 mm): Symbol PF7 [PF7]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(124.46 mm, 201.93 mm): Symbol U21 [U21]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 173.99 mm): Symbol U9 [U9]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(63.50 mm, 232.41 mm): Symbol U30 [U30]
+[pin_to_pin]: Pins of type Unspecified and Power input are connected
+    ; warning
+    @(127.00 mm, 214.63 mm): Symbol U21 Pin 17 [PAD, Unspecified, Line]
+    @(121.92 mm, 214.63 mm): Symbol U21 Pin 3 [GND, Power input, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 196.85 mm): Symbol PF10 [PF10]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(91.44 mm, 247.65 mm): Symbol U30 Pin 8 [USBDM_DN4/PRT_DIS_M4, Bidirectional, Line]
+    @(157.48 mm, 374.65 mm): Symbol PF8 Pin 1 [Power output, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(259.08 mm, 57.15 mm): Symbol J40 [J40]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(91.44 mm, 250.19 mm): Symbol U30 Pin 9 [USBDP_DN4/PRT_DIS_P4, Bidirectional, Line]
+    @(157.48 mm, 374.65 mm): Symbol PF8 Pin 1 [Power output, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(124.46 mm, 240.03 mm): Symbol U22 [U22]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 214.63 mm): Symbol PF11 [PF11]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(259.08 mm, 113.03 mm): Symbol U41 [U41]
+[pin_to_pin]: Pins of type Unspecified and Power input are connected
+    ; warning
+    @(127.00 mm, 252.73 mm): Symbol U22 Pin 17 [PAD, Unspecified, Line]
+    @(121.92 mm, 252.73 mm): Symbol U22 Pin 3 [GND, Power input, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 232.41 mm): Symbol PF12 [PF12]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(208.28 mm, 195.58 mm): Symbol U1 [U1]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 250.19 mm): Symbol PF13 [PF13]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(124.46 mm, 275.59 mm): Symbol U4 [U4]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(63.50 mm, 298.45 mm): Symbol U16 [U16]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 36.83 mm): Symbol Q1 [Q1]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 59.69 mm): Symbol Q3 [Q3]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(259.08 mm, 171.45 mm): Symbol J34 [J34]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 267.97 mm): Symbol PF15 [PF15]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 87.63 mm): Symbol J10 [J10]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 118.11 mm): Symbol U10 [U10]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 285.75 mm): Symbol PF14 [PF14]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(124.46 mm, 308.61 mm): Symbol U15 [U15]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 146.05 mm): Symbol U11 [U11]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 34.29 mm): Symbol D2 [D2]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(53.34 mm, 339.09 mm): Symbol U12 Pin 26 [GPIO4/USB_P, Bidirectional, Line]
+    @(157.48 mm, 356.87 mm): Symbol PF1 Pin 1 [Power output, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 52.07 mm): Symbol D3 [D3]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 303.53 mm): Symbol PF30 [PF30]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(53.34 mm, 341.63 mm): Symbol U12 Pin 27 [GPIO5/USB_N, Bidirectional, Line]
+    @(157.48 mm, 356.87 mm): Symbol PF1 Pin 1 [Power output, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(259.08 mm, 229.87 mm): Symbol U31 [U31]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 71.12 mm): Symbol R10 [R10]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 173.99 mm): Symbol U13 [U13]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 91.44 mm): Symbol R13 [R13]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 111.76 mm): Symbol R15 [R15]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(63.50 mm, 353.06 mm): Symbol U12 [U12]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(124.46 mm, 339.09 mm): Symbol U42 [U42]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 321.31 mm): Symbol PF40 [PF40]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(73.66 mm, 354.33 mm): Symbol U12 Pin 5 [GPIO0, Bidirectional, Line]
+    @(157.48 mm, 356.87 mm): Symbol PF1 Pin 1 [Power output, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 199.39 mm): Symbol Q10 [Q10]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(73.66 mm, 356.87 mm): Symbol U12 Pin 6 [GPIO1, Bidirectional, Line]
+    @(157.48 mm, 356.87 mm): Symbol PF1 Pin 1 [Power output, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 132.08 mm): Symbol C11 [C11]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(73.66 mm, 359.41 mm): Symbol U12 Pin 7 [GPIO2, Bidirectional, Line]
+    @(157.48 mm, 356.87 mm): Symbol PF1 Pin 1 [Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(73.66 mm, 361.95 mm): Symbol U12 Pin 19 [GPIO3, Bidirectional, Line]
+    @(157.48 mm, 356.87 mm): Symbol PF1 Pin 1 [Power output, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 35.56 mm): Symbol R30 [R30]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(73.66 mm, 364.49 mm): Symbol U12 Pin 36 [GPIO7, Bidirectional, Line]
+    @(157.48 mm, 356.87 mm): Symbol PF1 Pin 1 [Power output, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(259.08 mm, 267.97 mm): Symbol J13 [J13]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 152.40 mm): Symbol C12 [C12]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 55.88 mm): Symbol R32 [R32]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(73.66 mm, 367.03 mm): Symbol U12 Pin 37 [GPIO6, Bidirectional, Line]
+    @(157.48 mm, 356.87 mm): Symbol PF1 Pin 1 [Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(73.66 mm, 369.57 mm): Symbol U12 Pin 13 [GPIO11, Bidirectional, Line]
+    @(157.48 mm, 356.87 mm): Symbol PF1 Pin 1 [Power output, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 339.09 mm): Symbol PF41 [PF41]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 222.25 mm): Symbol Q12 [Q12]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 76.20 mm): Symbol C42 [C42]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 172.72 mm): Symbol C13 [C13]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 96.52 mm): Symbol R34 [R34]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(124.46 mm, 367.03 mm): Symbol U2 [U2]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 116.84 mm): Symbol R36 [R36]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(259.08 mm, 292.10 mm): Symbol U8 [U8]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 245.11 mm): Symbol Q14 [Q14]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 193.04 mm): Symbol R16 [R16]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 356.87 mm): Symbol PF1 [PF1]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 137.16 mm): Symbol L3 [L3]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 35.56 mm): Symbol R70 [R70]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 157.48 mm): Symbol R40 [R40]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 214.63 mm): Symbol Q2 [Q2]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 55.88 mm): Symbol R71 [R71]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 267.97 mm): Symbol Q15 [Q15]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 76.20 mm): Symbol R72 [R72]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(124.46 mm, 389.89 mm): Symbol U20 [U20]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(165.10 mm, 374.65 mm): Symbol PF8 [PF8]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 177.80 mm): Symbol R42 [R42]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 96.52 mm): Symbol R74 [R74]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 236.22 mm): Symbol L1 [L1]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 116.84 mm): Symbol R80 [R80]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 198.12 mm): Symbol C52 [C52]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 289.56 mm): Symbol SW1 [SW1]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(259.08 mm, 331.47 mm): Symbol J11 [J11]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 137.16 mm): Symbol R81 [R81]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 256.54 mm): Symbol C24 [C24]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 157.48 mm): Symbol C86 [C86]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 218.44 mm): Symbol R44 [R44]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 35.56 mm): Symbol R91 [R91]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 55.88 mm): Symbol R92 [R92]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 76.20 mm): Symbol R93 [R93]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 311.15 mm): Symbol J20 [J20]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 177.80 mm): Symbol C87 [C87]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 96.52 mm): Symbol R94 [R94]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 276.86 mm): Symbol R20 [R20]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 238.76 mm): Symbol R46 [R46]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 116.84 mm): Symbol C102 [C102]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 199.39 mm): Symbol Q11 [Q11]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 137.16 mm): Symbol C103 [C103]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 259.08 mm): Symbol L4 [L4]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 297.18 mm): Symbol R22 [R22]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 334.01 mm): Symbol J30 [J30]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(259.08 mm, 372.11 mm): Symbol R95 [R95]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 157.48 mm): Symbol C104 [C104]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 222.25 mm): Symbol Q13 [Q13]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 35.56 mm): Symbol R112 [R112]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 54.61 mm): Symbol J21 [J21]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 73.66 mm): Symbol R113 [R113]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 279.40 mm): Symbol R50 [R50]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 177.80 mm): Symbol C105 [C105]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 317.50 mm): Symbol C32 [C32]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 92.71 mm): Symbol J22 [J22]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 243.84 mm): Symbol L10 [L10]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 111.76 mm): Symbol R121 [R121]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 359.41 mm): Symbol U43 [U43]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 198.12 mm): Symbol R96 [R96]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 298.45 mm): Symbol D11 [D11]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 133.35 mm): Symbol Y30 [Y30]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 264.16 mm): Symbol R82 [R82]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 337.82 mm): Symbol R24 [R24]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 218.44 mm): Symbol R97 [R97]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 154.94 mm): Symbol C140 [C140]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 317.50 mm): Symbol R62 [R62]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 35.56 mm): Symbol R169 [R169]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(304.80 mm, 382.27 mm): Symbol D1 [D1]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 55.88 mm): Symbol R171 [R171]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 175.26 mm): Symbol C141 [C141]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 284.48 mm): Symbol C93 [C93]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 238.76 mm): Symbol R98 [R98]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 74.93 mm): Symbol D41 [D41]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 358.14 mm): Symbol R26 [R26]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 93.98 mm): Symbol R402 [R402]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 195.58 mm): Symbol C142 [C142]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 114.30 mm): Symbol R403 [R403]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 259.08 mm): Symbol R100 [R100]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 337.82 mm): Symbol R63 [R63]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 303.53 mm): Symbol J12 [J12]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 134.62 mm): Symbol R2 [R2]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 215.90 mm): Symbol C143 [C143]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(340.36 mm, 378.46 mm): Symbol L2 [L2]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 154.94 mm): Symbol C1 [C1]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 279.40 mm): Symbol R103 [R103]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 322.58 mm): Symbol F1 [F1]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 35.56 mm): Symbol C20 [C20]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 236.22 mm): Symbol C144 [C144]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 358.14 mm): Symbol R64 [R64]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 55.88 mm): Symbol C21 [C21]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 175.26 mm): Symbol R11 [R11]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 76.20 mm): Symbol C22 [C22]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 298.45 mm): Symbol D13 [D13]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 96.52 mm): Symbol C23 [C23]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 256.54 mm): Symbol C145 [C145]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 195.58 mm): Symbol R12 [R12]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 342.90 mm): Symbol R90 [R90]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 116.84 mm): Symbol C25 [C25]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(369.57 mm, 378.46 mm): Symbol R65 [R65]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 137.16 mm): Symbol C26 [C26]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 215.90 mm): Symbol C10 [C10]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 317.50 mm): Symbol R104 [R104]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 276.86 mm): Symbol C146 [C146]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 157.48 mm): Symbol R21 [R21]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 363.22 mm): Symbol C100 [C100]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 236.22 mm): Symbol R14 [R14]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 35.56 mm): Symbol R33 [R33]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 55.88 mm): Symbol C41 [C41]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 177.80 mm): Symbol C30 [C30]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 336.55 mm): Symbol D14 [D14]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 76.20 mm): Symbol R35 [R35]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 297.18 mm): Symbol C147 [C147]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 96.52 mm): Symbol C43 [C43]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 256.54 mm): Symbol C14 [C14]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 198.12 mm): Symbol R23 [R23]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 116.84 mm): Symbol C44 [C44]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(398.78 mm, 383.54 mm): Symbol C101 [C101]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 355.60 mm): Symbol R105 [R105]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 317.50 mm): Symbol R140 [R140]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 137.16 mm): Symbol C45 [C45]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 218.44 mm): Symbol C31 [C31]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 276.86 mm): Symbol C15 [C15]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 157.48 mm): Symbol R41 [R41]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 238.76 mm): Symbol R25 [R25]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 35.56 mm): Symbol C71 [C71]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 177.80 mm): Symbol C50 [C50]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 337.82 mm): Symbol R141 [R141]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 374.65 mm): Symbol D15 [D15]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 55.88 mm): Symbol C72 [C72]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 297.18 mm): Symbol R17 [R17]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 76.20 mm): Symbol C73 [C73]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 96.52 mm): Symbol C74 [C74]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 259.08 mm): Symbol C33 [C33]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 198.12 mm): Symbol R43 [R43]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 116.84 mm): Symbol C75 [C75]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(427.99 mm, 392.43 mm): Symbol D16 [D16]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 358.14 mm): Symbol F30 [F30]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 317.50 mm): Symbol C16 [C16]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 218.44 mm): Symbol C51 [C51]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 137.16 mm): Symbol C76 [C76]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 279.40 mm): Symbol C34 [C34]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 157.48 mm): Symbol R60 [R60]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 238.76 mm): Symbol R45 [R45]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 337.82 mm): Symbol C17 [C17]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 35.56 mm): Symbol R79 [R79]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(457.20 mm, 378.46 mm): Symbol R168 [R168]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 177.80 mm): Symbol R61 [R61]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 299.72 mm): Symbol C35 [C35]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 55.88 mm): Symbol C88 [C88]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 76.20 mm): Symbol C89 [C89]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 259.08 mm): Symbol C53 [C53]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 96.52 mm): Symbol C90 [C90]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 198.12 mm): Symbol C78 [C78]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 116.84 mm): Symbol C91 [C91]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 358.14 mm): Symbol C18 [C18]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 320.04 mm): Symbol C36 [C36]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 218.44 mm): Symbol C80 [C80]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 137.16 mm): Symbol C92 [C92]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 279.40 mm): Symbol C54 [C54]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 157.48 mm): Symbol R102 [R102]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 238.76 mm): Symbol C81 [C81]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 340.36 mm): Symbol C37 [C37]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(486.41 mm, 378.46 mm): Symbol C19 [C19]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 299.72 mm): Symbol C55 [C55]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 177.80 mm): Symbol R110 [R110]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 35.56 mm): Symbol C131 [C131]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 55.88 mm): Symbol C132 [C132]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 259.08 mm): Symbol R73 [R73]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 76.20 mm): Symbol R133 [R133]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 198.12 mm): Symbol C110 [C110]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 96.52 mm): Symbol R134 [R134]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 360.68 mm): Symbol R31 [R31]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 320.04 mm): Symbol C60 [C60]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 116.84 mm): Symbol R135 [R135]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 218.44 mm): Symbol C111 [C111]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 279.40 mm): Symbol R75 [R75]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 137.16 mm): Symbol R136 [R136]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 340.36 mm): Symbol C64 [C64]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 238.76 mm): Symbol C112 [C112]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 157.48 mm): Symbol R137 [R137]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(513.08 mm, 381.00 mm): Symbol C40 [C40]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 299.72 mm): Symbol R76 [R76]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 177.80 mm): Symbol C133 [C133]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 259.08 mm): Symbol C113 [C113]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(645.16 mm, 35.56 mm): Symbol R400 [R400]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(645.16 mm, 55.88 mm): Symbol R401 [R401]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 359.41 mm): Symbol D12 [D12]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 198.12 mm): Symbol C134 [C134]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(645.16 mm, 76.20 mm): Symbol C408 [C408]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 320.04 mm): Symbol C82 [C82]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 279.40 mm): Symbol C114 [C114]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 218.44 mm): Symbol C148 [C148]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(539.75 mm, 378.46 mm): Symbol C70 [C70]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 340.36 mm): Symbol C83 [C83]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 238.76 mm): Symbol C149 [C149]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 299.72 mm): Symbol C115 [C115]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 259.08 mm): Symbol C168 [C168]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 360.68 mm): Symbol R77 [R77]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 320.04 mm): Symbol R130 [R130]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 279.40 mm): Symbol C169 [C169]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(566.42 mm, 381.00 mm): Symbol R78 [R78]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 340.36 mm): Symbol R131 [R131]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(680.72 mm, 59.69 mm): Symbol J32 [J32]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 298.45 mm): Symbol D40 [D40]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(680.72 mm, 128.27 mm): Symbol J33 [J33]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 360.68 mm): Symbol C130 [C130]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 317.50 mm): Symbol C400 [C400]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(591.82 mm, 381.00 mm): Symbol R132 [R132]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(680.72 mm, 181.61 mm): Symbol U32 [U32]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 337.82 mm): Symbol C401 [C401]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(680.72 mm, 212.09 mm): Symbol Q16 [Q16]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 358.14 mm): Symbol C406 [C406]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 35.56 mm): Symbol C160 [C160]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(680.72 mm, 233.68 mm): Symbol F2 [F2]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 55.88 mm): Symbol C161 [C161]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 76.20 mm): Symbol C162 [C162]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(618.49 mm, 378.46 mm): Symbol C407 [C407]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 96.52 mm): Symbol C163 [C163]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(680.72 mm, 254.00 mm): Symbol F3 [F3]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 116.84 mm): Symbol C164 [C164]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 137.16 mm): Symbol C165 [C165]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(680.72 mm, 274.32 mm): Symbol F4 [F4]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 157.48 mm): Symbol C166 [C166]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 177.80 mm): Symbol C167 [C167]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(680.72 mm, 294.64 mm): Symbol F5 [F5]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 198.12 mm): Symbol C402 [C402]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 34.29 mm): Symbol D10 [D10]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 53.34 mm): Symbol C84 [C84]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(680.72 mm, 314.96 mm): Symbol R99 [R99]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 218.44 mm): Symbol C403 [C403]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 73.66 mm): Symbol C85 [C85]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 93.98 mm): Symbol R101 [R101]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 114.30 mm): Symbol R120 [R120]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 238.76 mm): Symbol C404 [C404]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(680.72 mm, 336.55 mm): Symbol Q17 [Q17]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 134.62 mm): Symbol R150 [R150]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 154.94 mm): Symbol R151 [R151]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 259.08 mm): Symbol C405 [C405]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 175.26 mm): Symbol R152 [R152]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(680.72 mm, 358.14 mm): Symbol R111 [R111]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 279.40 mm): Symbol R1 [R1]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 195.58 mm): Symbol R153 [R153]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(774.70 mm, 35.56 mm): Symbol C2 [C2]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(774.70 mm, 55.88 mm): Symbol C61 [C61]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 298.45 mm): Symbol J1 [J1]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(774.70 mm, 76.20 mm): Symbol C62 [C62]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 215.90 mm): Symbol R160 [R160]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(680.72 mm, 379.73 mm): Symbol Q30 [Q30]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(774.70 mm, 96.52 mm): Symbol C63 [C63]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 236.22 mm): Symbol R161 [R161]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 317.50 mm): Symbol R51 [R51]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 256.54 mm): Symbol R162 [R162]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 337.82 mm): Symbol R52 [R52]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 276.86 mm): Symbol R163 [R163]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(800.10 mm, 35.56 mm): Symbol C77 [C77]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(800.10 mm, 55.88 mm): Symbol C135 [C135]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 358.14 mm): Symbol R53 [R53]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(800.10 mm, 76.20 mm): Symbol C136 [C136]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 297.18 mm): Symbol R164 [R164]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(800.10 mm, 96.52 mm): Symbol C137 [C137]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(718.82 mm, 378.46 mm): Symbol L5 [L5]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 317.50 mm): Symbol R165 [R165]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 337.82 mm): Symbol R166 [R166]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(825.50 mm, 35.56 mm): Symbol C150 [C150]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(825.50 mm, 55.88 mm): Symbol C151 [C151]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 358.14 mm): Symbol R167 [R167]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(748.03 mm, 378.46 mm): Symbol R170 [R170]
+
+ ** ERC messages: 333  Errors 0  Warnings 333
