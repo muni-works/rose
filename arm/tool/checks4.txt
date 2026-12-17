@@ -1,0 +1,188 @@
+### as drawn, EduLite peak 6 N.m
+gryp D engineering screen (checks4.py). MODELLED; nothing built or measured.
+EduLite 05 (manual): stall 1.1 N.m continuous, 1.8 N.m 175 s, 3 N.m 13 s, 6 N.m 1 s on a 70 x 70 Al plate; winding limit 135 C.
+No winding resistance in the manual: winding -> can is bracketed at 0.5, 1.5, 3 K/W (est).
+
+gryp (lymb pro / max)
+ heat
+  heat path (modelled): pads can->spines 1.32 W/K, motor mount 0.67 W/K; exposed spine flats 20 cm2, deck rim 9 cm2, shell 284 cm2
+  can -> ambient: 13.1 K/W enclosed vs 6.7 K/W on the manual's 70 x 70 plate
+  ambient 25 C, R_int 0.5 K/W: continuous stall 0.80 N.m ->  32 N/finger; metal at 128 C
+  ambient 25 C, R_int 1.5 K/W: continuous stall 0.82 N.m ->  33 N/finger; metal at 121 C
+  ambient 25 C, R_int 3.0 K/W: continuous stall 0.85 N.m ->  34 N/finger; metal at 112 C
+  ambient 40 C, R_int 0.5 K/W: continuous stall 0.74 N.m ->  30 N/finger; metal at 129 C
+  ambient 40 C, R_int 1.5 K/W: continuous stall 0.77 N.m ->  31 N/finger; metal at 123 C
+  ambient 40 C, R_int 3.0 K/W: continuous stall 0.79 N.m ->  32 N/finger; metal at 115 C
+  touch limit (metal <= 60 C) at 25 C ambient: continuous 0.50 N.m ->  20 N/finger, holds 1.02 kg (mu 0.5, SF 2)
+  touch limit (metal <= 60 C) at 40 C ambient: continuous 0.38 N.m ->  15 N/finger, holds 0.77 kg (mu 0.5, SF 2)
+  lymb pro, 0.39 kg payload left: needs 8 N/finger (mu 0.5, SF 2) = 0.19 N.m, 26% of the worst continuous; heat 7% of the limit
+  lymb max, 2.39 kg payload left: needs 47 N/finger (mu 0.5, SF 2) = 1.17 N.m, 158% of the worst continuous; heat 248% of the limit
+ strength
+  torque checked: 6.0 N.m (EduLite peak, 1 s at stall)
+  rack overhang past the plates at full open: 24.2 mm; jaw-tip give at the continuous grip 44 N: 1.41 mm
+  yaw: jaw 15 mm off the rack line -> 81 N side load on the bar / pinion at 6.0 N.m; tip error at 0.1 mm clearance 0.20 mm
+  POM rack teeth, Lewis (continuous 1.1 N.m)                       11.3 MPa vs    40  ok (SF 3.5)
+  POM rack teeth, Lewis (175 s 1.8 N.m)                            18.6 MPa vs    40  ok (SF 2.2)
+  POM rack teeth, Lewis (checked N.m)                              61.9 MPa vs    40  FAILS
+  blade root bending, 3.2 thick, 20 wide, arm 26                  182.1 MPa vs   276  ok (SF 1.5)
+  carrier bending, 6.8 x 10, arm 45                                95.0 MPa vs   276  ok (SF 2.9)
+  rack-end bolt bearing in POM, 2x M3 across 10                     4.0 MPa vs    25  ok (SF 6.2)
+  rack bending at the plate edge (moment 10.77 N.m)                64.6 MPa vs    40  FAILS
+ arm side
+  tool 608 g with the tool half; CoM 47 mm below the chuk flange (est); grasp point 116 mm below
+  moment at the flange, tool straight out: 0.28 N.m (v2: 576 g at ~45 mm = 0.25 N.m, README)
+
+gryp mini (lymb mini)
+ heat
+  heat path (modelled): pads can->spines 1.32 W/K, motor mount 0.12 W/K; exposed spine flats 17 cm2, deck rim 8 cm2, shell 220 cm2
+  can -> ambient: 15.7 K/W enclosed vs 6.7 K/W on the manual's 70 x 70 plate
+  ambient 25 C, R_int 0.5 K/W: continuous stall 0.73 N.m ->  37 N/finger; metal at 128 C
+  ambient 25 C, R_int 1.5 K/W: continuous stall 0.76 N.m ->  38 N/finger; metal at 122 C
+  ambient 25 C, R_int 3.0 K/W: continuous stall 0.79 N.m ->  40 N/finger; metal at 114 C
+  ambient 40 C, R_int 0.5 K/W: continuous stall 0.68 N.m ->  34 N/finger; metal at 129 C
+  ambient 40 C, R_int 1.5 K/W: continuous stall 0.71 N.m ->  35 N/finger; metal at 124 C
+  ambient 40 C, R_int 3.0 K/W: continuous stall 0.74 N.m ->  37 N/finger; metal at 117 C
+  touch limit (metal <= 60 C) at 25 C ambient: continuous 0.46 N.m ->  23 N/finger, holds 1.16 kg (mu 0.5, SF 2)
+  touch limit (metal <= 60 C) at 40 C ambient: continuous 0.35 N.m ->  17 N/finger, holds 0.88 kg (mu 0.5, SF 2)
+  lymb mini, 0.16 kg payload left: needs 3 N/finger (mu 0.5, SF 2) = 0.06 N.m, 9% of the worst continuous; heat 1% of the limit
+ strength
+  torque checked: 6.0 N.m (EduLite peak, 1 s at stall)
+  rack overhang past the plates at full open: 10.0 mm; jaw-tip give at the continuous grip 55 N: 0.96 mm
+  yaw: jaw 12 mm off the rack line -> 100 N side load on the bar / pinion at 6.0 N.m; tip error at 0.1 mm clearance 0.23 mm
+  POM rack teeth, Lewis (continuous 1.1 N.m)                       17.7 MPa vs    40  ok (SF 2.3)
+  POM rack teeth, Lewis (175 s 1.8 N.m)                            29.0 MPa vs    40  MARGINAL (SF 1.4)
+  POM rack teeth, Lewis (checked N.m)                              96.6 MPa vs    40  FAILS
+  blade root bending, 2.0 thick, 16 wide, arm 19                  534.4 MPa vs   276  FAILS
+  carrier bending, 4.8 x 10, arm 36                               135.8 MPa vs   276  ok (SF 2.0)
+  rack-end bolt bearing in POM, 2x M3 across 8                      6.3 MPa vs    25  ok (SF 4.0)
+  rack bending at the plate edge (moment 10.86 N.m)               127.3 MPa vs    40  FAILS
+  standoff shear, motor reaction 6.0 N.m, M3 (A2-70 ~ 210 MPa shear)    14.4 MPa vs   210  ok (SF 14.6)
+ arm side
+  tool 438 g with the tool half; CoM 37 mm below the chuk flange (est); grasp point 102 mm below
+  moment at the flange, tool straight out: 0.16 N.m (v2: 576 g at ~45 mm = 0.25 N.m, README)
+
+### proposed firmware caps gryp 2.4 N.m, gryp mini 1.25 N.m
+gryp D engineering screen (checks4.py). MODELLED; nothing built or measured.
+EduLite 05 (manual): stall 1.1 N.m continuous, 1.8 N.m 175 s, 3 N.m 13 s, 6 N.m 1 s on a 70 x 70 Al plate; winding limit 135 C.
+No winding resistance in the manual: winding -> can is bracketed at 0.5, 1.5, 3 K/W (est).
+
+gryp (lymb pro / max)
+ heat
+  heat path (modelled): pads can->spines 1.32 W/K, motor mount 0.67 W/K; exposed spine flats 20 cm2, deck rim 9 cm2, shell 284 cm2
+  can -> ambient: 13.1 K/W enclosed vs 6.7 K/W on the manual's 70 x 70 plate
+  ambient 25 C, R_int 0.5 K/W: continuous stall 0.80 N.m ->  32 N/finger; metal at 128 C
+  ambient 25 C, R_int 1.5 K/W: continuous stall 0.82 N.m ->  33 N/finger; metal at 121 C
+  ambient 25 C, R_int 3.0 K/W: continuous stall 0.85 N.m ->  34 N/finger; metal at 112 C
+  ambient 40 C, R_int 0.5 K/W: continuous stall 0.74 N.m ->  30 N/finger; metal at 129 C
+  ambient 40 C, R_int 1.5 K/W: continuous stall 0.77 N.m ->  31 N/finger; metal at 123 C
+  ambient 40 C, R_int 3.0 K/W: continuous stall 0.79 N.m ->  32 N/finger; metal at 115 C
+  touch limit (metal <= 60 C) at 25 C ambient: continuous 0.50 N.m ->  20 N/finger, holds 1.02 kg (mu 0.5, SF 2)
+  touch limit (metal <= 60 C) at 40 C ambient: continuous 0.38 N.m ->  15 N/finger, holds 0.77 kg (mu 0.5, SF 2)
+  lymb pro, 0.39 kg payload left: needs 8 N/finger (mu 0.5, SF 2) = 0.19 N.m, 26% of the worst continuous; heat 7% of the limit
+  lymb max, 2.39 kg payload left: needs 47 N/finger (mu 0.5, SF 2) = 1.17 N.m, 158% of the worst continuous; heat 248% of the limit
+ strength
+  torque checked: 2.4 N.m (firmware cap)
+  rack overhang past the plates at full open: 24.2 mm; jaw-tip give at the continuous grip 44 N: 1.41 mm
+  yaw: jaw 15 mm off the rack line -> 33 N side load on the bar / pinion at 2.4 N.m; tip error at 0.1 mm clearance 0.20 mm
+  POM rack teeth, Lewis (continuous 1.1 N.m)                       11.3 MPa vs    40  ok (SF 3.5)
+  POM rack teeth, Lewis (175 s 1.8 N.m)                            18.6 MPa vs    40  ok (SF 2.2)
+  POM rack teeth, Lewis (checked N.m)                              24.7 MPa vs    40  ok (SF 1.6)
+  blade root bending, 3.2 thick, 20 wide, arm 26                   72.9 MPa vs   276  ok (SF 3.8)
+  carrier bending, 6.8 x 10, arm 45                                38.0 MPa vs   276  ok (SF 7.3)
+  rack-end bolt bearing in POM, 2x M3 across 10                     1.6 MPa vs    25  ok (SF 15.6)
+  rack bending at the plate edge (moment 4.31 N.m)                 25.8 MPa vs    40  ok (SF 1.5)
+ arm side
+  tool 608 g with the tool half; CoM 47 mm below the chuk flange (est); grasp point 116 mm below
+  moment at the flange, tool straight out: 0.28 N.m (v2: 576 g at ~45 mm = 0.25 N.m, README)
+
+gryp mini (lymb mini)
+ heat
+  heat path (modelled): pads can->spines 1.32 W/K, motor mount 0.12 W/K; exposed spine flats 17 cm2, deck rim 8 cm2, shell 220 cm2
+  can -> ambient: 15.7 K/W enclosed vs 6.7 K/W on the manual's 70 x 70 plate
+  ambient 25 C, R_int 0.5 K/W: continuous stall 0.73 N.m ->  37 N/finger; metal at 128 C
+  ambient 25 C, R_int 1.5 K/W: continuous stall 0.76 N.m ->  38 N/finger; metal at 122 C
+  ambient 25 C, R_int 3.0 K/W: continuous stall 0.79 N.m ->  40 N/finger; metal at 114 C
+  ambient 40 C, R_int 0.5 K/W: continuous stall 0.68 N.m ->  34 N/finger; metal at 129 C
+  ambient 40 C, R_int 1.5 K/W: continuous stall 0.71 N.m ->  35 N/finger; metal at 124 C
+  ambient 40 C, R_int 3.0 K/W: continuous stall 0.74 N.m ->  37 N/finger; metal at 117 C
+  touch limit (metal <= 60 C) at 25 C ambient: continuous 0.46 N.m ->  23 N/finger, holds 1.16 kg (mu 0.5, SF 2)
+  touch limit (metal <= 60 C) at 40 C ambient: continuous 0.35 N.m ->  17 N/finger, holds 0.88 kg (mu 0.5, SF 2)
+  lymb mini, 0.16 kg payload left: needs 3 N/finger (mu 0.5, SF 2) = 0.06 N.m, 9% of the worst continuous; heat 1% of the limit
+ strength
+  torque checked: 1.2 N.m (firmware cap)
+  rack overhang past the plates at full open: 10.0 mm; jaw-tip give at the continuous grip 55 N: 0.96 mm
+  yaw: jaw 12 mm off the rack line -> 21 N side load on the bar / pinion at 1.2 N.m; tip error at 0.1 mm clearance 0.23 mm
+  POM rack teeth, Lewis (continuous 1.1 N.m)                       17.7 MPa vs    40  ok (SF 2.3)
+  POM rack teeth, Lewis (175 s 1.8 N.m)                            29.0 MPa vs    40  MARGINAL (SF 1.4)
+  POM rack teeth, Lewis (checked N.m)                              20.1 MPa vs    40  ok (SF 2.0)
+  blade root bending, 2.0 thick, 16 wide, arm 19                  111.3 MPa vs   276  ok (SF 2.5)
+  carrier bending, 4.8 x 10, arm 36                                28.3 MPa vs   276  ok (SF 9.8)
+  rack-end bolt bearing in POM, 2x M3 across 8                      1.3 MPa vs    25  ok (SF 19.2)
+  rack bending at the plate edge (moment 2.26 N.m)                 26.5 MPa vs    40  ok (SF 1.5)
+  standoff shear, motor reaction 1.2 N.m, M3 (A2-70 ~ 210 MPa shear)     3.0 MPa vs   210  ok (SF 70.1)
+ arm side
+  tool 438 g with the tool half; CoM 37 mm below the chuk flange (est); grasp point 102 mm below
+  moment at the flange, tool straight out: 0.16 N.m (v2: 576 g at ~45 mm = 0.25 N.m, README)
+
+### option: 1 mm 6061 column sleeve as heat sink, with the caps
+gryp D engineering screen (checks4.py). MODELLED; nothing built or measured.
+EduLite 05 (manual): stall 1.1 N.m continuous, 1.8 N.m 175 s, 3 N.m 13 s, 6 N.m 1 s on a 70 x 70 Al plate; winding limit 135 C.
+No winding resistance in the manual: winding -> can is bracketed at 0.5, 1.5, 3 K/W (est).
+
+gryp (lymb pro / max)
+ heat
+  heat path (modelled): pads can->spines 1.32 W/K, motor mount 0.67 W/K; exposed spine flats 89 cm2, deck rim 9 cm2, shell 284 cm2
+  can -> ambient: 7.2 K/W enclosed vs 6.7 K/W on the manual's 70 x 70 plate
+  ambient 25 C, R_int 0.5 K/W: continuous stall 1.07 N.m ->  43 N/finger; metal at 122 C
+  ambient 25 C, R_int 1.5 K/W: continuous stall 1.07 N.m ->  43 N/finger; metal at 111 C
+  ambient 25 C, R_int 3.0 K/W: continuous stall 1.07 N.m ->  43 N/finger; metal at  98 C
+  ambient 40 C, R_int 0.5 K/W: continuous stall 0.99 N.m ->  40 N/finger; metal at 123 C
+  ambient 40 C, R_int 1.5 K/W: continuous stall 0.99 N.m ->  40 N/finger; metal at 114 C
+  ambient 40 C, R_int 3.0 K/W: continuous stall 1.00 N.m ->  40 N/finger; metal at 103 C
+  touch limit (metal <= 60 C) at 25 C ambient: continuous 0.68 N.m ->  27 N/finger, holds 1.40 kg (mu 0.5, SF 2)
+  touch limit (metal <= 60 C) at 40 C ambient: continuous 0.52 N.m ->  21 N/finger, holds 1.05 kg (mu 0.5, SF 2)
+  lymb pro, 0.39 kg payload left: needs 8 N/finger (mu 0.5, SF 2) = 0.19 N.m, 19% of the worst continuous; heat 4% of the limit
+  lymb max, 2.39 kg payload left: needs 47 N/finger (mu 0.5, SF 2) = 1.17 N.m, 118% of the worst continuous; heat 140% of the limit
+ strength
+  torque checked: 2.4 N.m (firmware cap)
+  rack overhang past the plates at full open: 24.2 mm; jaw-tip give at the continuous grip 44 N: 1.41 mm
+  yaw: jaw 15 mm off the rack line -> 33 N side load on the bar / pinion at 2.4 N.m; tip error at 0.1 mm clearance 0.20 mm
+  POM rack teeth, Lewis (continuous 1.1 N.m)                       11.3 MPa vs    40  ok (SF 3.5)
+  POM rack teeth, Lewis (175 s 1.8 N.m)                            18.6 MPa vs    40  ok (SF 2.2)
+  POM rack teeth, Lewis (checked N.m)                              24.7 MPa vs    40  ok (SF 1.6)
+  blade root bending, 3.2 thick, 20 wide, arm 26                   72.9 MPa vs   276  ok (SF 3.8)
+  carrier bending, 6.8 x 10, arm 45                                38.0 MPa vs   276  ok (SF 7.3)
+  rack-end bolt bearing in POM, 2x M3 across 10                     1.6 MPa vs    25  ok (SF 15.6)
+  rack bending at the plate edge (moment 4.31 N.m)                 25.8 MPa vs    40  ok (SF 1.5)
+ arm side
+  tool 608 g with the tool half; CoM 47 mm below the chuk flange (est); grasp point 116 mm below
+  moment at the flange, tool straight out: 0.28 N.m (v2: 576 g at ~45 mm = 0.25 N.m, README)
+
+gryp mini (lymb mini)
+ heat
+  heat path (modelled): pads can->spines 1.32 W/K, motor mount 0.12 W/K; exposed spine flats 83 cm2, deck rim 8 cm2, shell 220 cm2
+  can -> ambient: 8.1 K/W enclosed vs 6.7 K/W on the manual's 70 x 70 plate
+  ambient 25 C, R_int 0.5 K/W: continuous stall 1.01 N.m ->  50 N/finger; metal at 121 C
+  ambient 25 C, R_int 1.5 K/W: continuous stall 1.02 N.m ->  51 N/finger; metal at 111 C
+  ambient 25 C, R_int 3.0 K/W: continuous stall 1.03 N.m ->  51 N/finger; metal at 100 C
+  ambient 40 C, R_int 0.5 K/W: continuous stall 0.93 N.m ->  47 N/finger; metal at 123 C
+  ambient 40 C, R_int 1.5 K/W: continuous stall 0.94 N.m ->  47 N/finger; metal at 114 C
+  ambient 40 C, R_int 3.0 K/W: continuous stall 0.95 N.m ->  48 N/finger; metal at 104 C
+  touch limit (metal <= 60 C) at 25 C ambient: continuous 0.65 N.m ->  32 N/finger, holds 1.65 kg (mu 0.5, SF 2)
+  touch limit (metal <= 60 C) at 40 C ambient: continuous 0.49 N.m ->  24 N/finger, holds 1.25 kg (mu 0.5, SF 2)
+  lymb mini, 0.16 kg payload left: needs 3 N/finger (mu 0.5, SF 2) = 0.06 N.m, 7% of the worst continuous; heat 0% of the limit
+ strength
+  torque checked: 1.2 N.m (firmware cap)
+  rack overhang past the plates at full open: 10.0 mm; jaw-tip give at the continuous grip 55 N: 0.96 mm
+  yaw: jaw 12 mm off the rack line -> 21 N side load on the bar / pinion at 1.2 N.m; tip error at 0.1 mm clearance 0.23 mm
+  POM rack teeth, Lewis (continuous 1.1 N.m)                       17.7 MPa vs    40  ok (SF 2.3)
+  POM rack teeth, Lewis (175 s 1.8 N.m)                            29.0 MPa vs    40  MARGINAL (SF 1.4)
+  POM rack teeth, Lewis (checked N.m)                              20.1 MPa vs    40  ok (SF 2.0)
+  blade root bending, 2.0 thick, 16 wide, arm 19                  111.3 MPa vs   276  ok (SF 2.5)
+  carrier bending, 4.8 x 10, arm 36                                28.3 MPa vs   276  ok (SF 9.8)
+  rack-end bolt bearing in POM, 2x M3 across 8                      1.3 MPa vs    25  ok (SF 19.2)
+  rack bending at the plate edge (moment 2.26 N.m)                 26.5 MPa vs    40  ok (SF 1.5)
+  standoff shear, motor reaction 1.2 N.m, M3 (A2-70 ~ 210 MPa shear)     3.0 MPa vs   210  ok (SF 70.1)
+ arm side
+  tool 438 g with the tool half; CoM 37 mm below the chuk flange (est); grasp point 102 mm below
+  moment at the flange, tool straight out: 0.16 N.m (v2: 576 g at ~45 mm = 0.25 N.m, README)
