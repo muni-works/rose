@@ -1,0 +1,67 @@
+  1.9 +5V          of U18 on B.Cu (93.45,9.35) v0 | of U13 on F.Cu (91.86,10.43) v0
+  3.4 PHY_VDDA     on F.Cu, length 0.4243 mm (90.65,43.74) v0 | on In2.Cu, length 1.1228 mm (89.97,40.46) v1
+  4.7 CANU_TSPLIT  on B.Cu, length 1.2728 mm (93.16,11.52) v0 | of R66 on F.Cu (88.88,9.69) v0
+  5.0 CANX_STBY    of U18 on B.Cu (91.00,10.80) v0 | of R67 on F.Cu (95.97,10.79) v2
+  5.2 USB_VBUS     of U27 on F.Cu (90.79,31.98) v0 | on B.Cu, length 0.7415 mm (88.09,36.48) v0
+  5.3 PD_ADC1      of R90 on B.Cu (65.75,30.83) v0 | of U22 on B.Cu (60.58,32.00) v0
+  5.5 VCAP1        of C26 on F.Cu (79.83,35.23) v0 | of U10 on F.Cu (83.00,30.68) v0
+  5.7 PD_I2CC_SCL  of U22 on B.Cu (63.90,29.07) v0 | of R95 on B.Cu (61.93,34.43) v0
+  5.7 +3V3         of R19 on B.Cu (60.07,27.30) v0 | on B.Cu, length 0.5750 mm (61.10,32.92) v0
+  5.7 WD_OK        of U2 on F.Cu (87.13,8.78) v2 | on F.Cu - B.Cu (82.86,12.61) v10
+  6.0 +5V          on F.Cu, length 4.2426 mm (88.77,13.94) v49 | of R112 on B.Cu (94.72,13.70) v0
+  6.0 CANA_L       of J8 on F.Cu (55.65,4.71) v0 | on F.Cu, length 0.3788 mm (59.30,9.44) v8
+  6.1 +3V3         on In2.Cu, length 2.2627 mm (85.21,34.64) v107 | of U15 on B.Cu (91.25,35.06) v0
+  6.3 PHY_RXER     of R83 on B.Cu (87.18,39.39) v1 | of U15 on B.Cu (91.75,35.06) v0
+  6.5 PD_LDO1V5    of C71 on F.Cu (54.94,34.40) v0 | of U22 on B.Cu (60.58,31.20) v0
+  6.7 WD_OK        of U2 on F.Cu (87.13,8.78) v2 | of R17 on B.Cu (84.29,2.72) v16
+  6.8 I2C_SCL      on In3.Cu, length 0.9733 mm (61.76,29.01) v0 | of U4 on F.Cu (55.07,27.89) v0
+  7.0 HAT_USB_DP   of R75 on F.Cu (95.63,18.15) v0 | of J20 on B.Cu (102.54,19.20) v3
+  7.0 USB_VBUS     of U14 on B.Cu (87.36,36.60) v0 | of J12 on F.Cu (80.40,37.54) v39
+  7.4 CANA_STBY    of U11 on B.Cu (76.69,10.74) v0 | of U10 on F.Cu (82.50,15.32) v0
+  7.4 PHY_XO       of U15 on B.Cu (89.56,36.75) v0 | of C58 on B.Cu (85.33,42.83) v0
+  7.5 ETH_RXD0     of R84 on B.Cu (85.13,40.00) v0 | of U15 on B.Cu (90.75,35.06) v0
+  7.7 I2C_SDA      of J20 on B.Cu (102.54,22.80) v3 | on F.Cu, length 2.1633 mm (97.80,28.85) v12
+  7.7 IMU_SDO      of U16 on B.Cu (84.71,10.58) v0 | of R101 on F.Cu (90.48,5.49) v0
+  7.9 EN_HW        of U26 on B.Cu (80.10,6.34) v0 | on F.Cu, length 1.5556 mm (85.60,12.00) v2
+  8.1 IMU_INT      of U10 on F.Cu (79.50,15.32) v0 | of U16 on B.Cu (84.71,9.08) v0
+  8.2 +3V3         of U15 on B.Cu (91.25,35.06) v0 | on F.Cu, length 2.5456 mm (99.19,37.19) v4
+  8.4 ETH_CRSDV    on B.Cu, length 0.7000 mm (86.70,41.35) v128 | of U15 on B.Cu (92.25,35.06) v0
+  8.6 ETH_RXD1     of U15 on B.Cu (90.25,35.06) v0 | on In2.Cu, length 3.4955 mm (85.34,42.16) v27
+  8.7 IMU_CS       of U10 on F.Cu (79.00,15.32) v0 | of U16 on B.Cu (86.37,10.74) v0
+  8.7 VBUS         of U4 on F.Cu (56.07,32.29) v0 | on B.Cu, length 1.1000 mm (62.67,26.65) v9
+  8.8 PD_IRQ       on B.Cu, length 0.6000 mm (66.25,36.48) v38 | of U22 on B.Cu (61.50,29.07) v0
+  9.0 PD_CCC1      of C72 on B.Cu (68.37,40.51) v0 | of U22 on B.Cu (64.42,32.40) v0
+  9.0 VBUS         on F.Cu, length 0.5500 mm (52.22,24.12) v227 | of U4 on F.Cu (56.07,32.29) v0
+  9.2 CANB_STBY    of U12 on B.Cu (80.22,21.57) v0 | of U10 on F.Cu (73.50,15.32) v0
+  9.4 ESTOP1       of R12 on B.Cu (93.65,12.18) v14 | of U2 on F.Cu (84.85,8.78) v0
+  9.5 CANA_STBY    of R58 on B.Cu (74.85,1.44) v172 | of U11 on B.Cu (76.69,10.74) v0
+  9.5 CANX_L       of U18 on B.Cu (92.00,10.80) v0 | on B.Cu, length 3.7866 mm (84.68,4.75) v64
+  9.6 CANX_CS      of U10 on F.Cu (82.00,15.32) v0 | of U18 on B.Cu (88.55,8.35) v0
+ 10.0 VBUS         of R22 on B.Cu (72.64,26.92) v26 | on B.Cu, length 1.1000 mm (62.67,26.65) v9
+ 10.5 SERVO_EN     on F.Cu - B.Cu (91.97,25.51) v2 | of R108 on B.Cu (96.18,15.85) v0
+ 10.7 MCU_EN       on F.Cu, length 0.8485 mm (80.61,4.89) v22 | of U10 on F.Cu (83.00,15.32) v0
+ 11.1 ISO_V1P8A    of C50 on B.Cu (101.39,39.16) v103 | of U27 on F.Cu (90.79,35.88) v0
+ 11.1 ESTOP1       on F.Cu - B.Cu (93.62,12.25) v13 | of U10 on F.Cu (85.67,20.00) v0
+ 11.7 ETH_TXD0     of U10 on F.Cu (85.67,29.00) v131 | of U15 on B.Cu (93.44,37.75) v0
+ 12.0 PD_EPR_EN    of U22 on B.Cu (60.58,30.80) v0 | of U21 on F.Cu (71.30,36.10) v4
+ 12.2 PD_CCC2      on F.Cu, length 2.5826 mm (73.66,40.19) v8 | of U22 on B.Cu (63.90,32.92) v0
+ 12.3 USB_DM       of R74 on B.Cu (94.70,27.80) v8 | of U10 on F.Cu (85.67,19.50) v0
+ 12.6 PHY_XO       of Y2 on F.Cu (100.56,42.89) v28 | of U15 on B.Cu (89.56,36.75) v0
+ 13.0 ETH_RXD0     on F.Cu, length 0.3000 mm (74.93,31.60) v0 | on B.Cu, length 3.9000 mm (84.83,40.00) v0
+ 13.5 BK1_FB       of U7 on F.Cu (61.84,15.40) v0 | on B.Cu, length 1.5000 mm (54.65,3.93) v0
+ 13.9 HAT_SYNC     of U10 on F.Cu (85.67,24.00) v0 | of J20 on B.Cu (99.46,22.40) v0
+ 14.0 SWO          of J4 on F.Cu (64.91,21.52) v133 | of U10 on F.Cu (77.50,15.32) v0
+ 14.8 BK1_BST      of C10 on B.Cu (60.76,1.09) v112 | of U7 on F.Cu (64.38,15.40) v11
+ 15.2 PHY_RST      of U10 on F.Cu (79.50,30.68) v0 | of U15 on B.Cu (93.44,36.75) v0
+ 15.4 CANU_RX      of U10 on F.Cu (85.67,25.00) v0 | of U13 on F.Cu (90.58,10.43) v0
+ 15.4 ETH_TXP      of U15 on B.Cu (91.75,38.94) v0 | on F.Cu, length 3.7550 mm (103.45,28.93) v1
+ 17.8 HAT_TX       of U10 on F.Cu (85.67,27.00) v0 | of J20 on B.Cu (102.54,21.20) v0
+ 18.0 VBUS         of R29 on B.Cu (63.49,2.25) v32 | on F.Cu - B.Cu (50.00,14.20) v317
+ 18.1 CANB_STBY    of R61 on B.Cu (68.26,35.10) v20 | of U12 on B.Cu (80.22,21.57) v0
+ 18.1 HS_IMON      on F.Cu, length 0.1000 mm (75.71,29.49) v0 | of R4 on B.Cu (57.71,27.61) v9
+ 20.1 ETH_TXN      of U15 on B.Cu (92.25,38.94) v0 | on F.Cu, length 0.9000 mm (105.25,23.62) v7
+ 25.7 ETH_MDC      of U10 on F.Cu (70.33,24.50) v1 | of U15 on B.Cu (93.44,35.75) v3
+ 34.6 PHY_VDDA     on B.Cu, length 0.6000 mm (53.71,37.05) v110 | on F.Cu - B.Cu (87.54,44.14) v75
+ 36.1 PHY_VDDCR    of C61 on B.Cu (53.71,39.53) v21 | of U15 on B.Cu (89.56,35.75) v0
+ 61.3 HS_INP       of U1 on F.Cu (15.39,21.25) v2 | of U10 on F.Cu (76.00,30.68) v0
+ 64.4 GND          of C62 on B.Cu (46.73,19.70) v0 | on B.Cu, priority 0 (108.00,0.00) v317
