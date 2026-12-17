@@ -63,6 +63,11 @@ Tool half **34 g**. Pocketing could take ~30% off both; not done.
 Cost (est): arm half $86 / $34 at q1 / q10; tool half $28 / $10.
 The spec assumed a $15–25 cap. At q10 this adds ~$9–19 per arm, ~0.3–0.6 points of margin on a $2,999 lymb.
 
+**Tool keep-out (found by the gryp look pass, 2026-12-17):** the chuk ring's skirt hangs 1.5 mm below the tool plate's
+bottom face, out at r 29.2–32. A tool body must stay inside r 29 for the first 2 mm under the plate, or sit on a
+2 mm spacer: Ø52/Ø30 × 2 is what gryp direction D uses. gryp v2 as drawn here breaks this rule (plate_top is 70 × 56).
+The knub ball clears it: it's only about r 12 at that depth.
+
 ## 1b. knub (ball end)
 
 **LOCKED by Cam (2026-12-16, "Yes, lock both"):** knub mounts on the chuk like any tool; sizes Ø64 lymb mini / Ø72 lymb pro / Ø84 lymb max
@@ -88,6 +93,12 @@ Why not fixed:
   A soft TPU sleeve over ring + ball is an option if Cam wants one continuous round end.
 
 ## 2. gryp (lymb, pro): v2 made buildable (`gen_gryp.py`)
+
+**Superseded on layout:** Cam picked direction D, with the EduLite on the tool axis ("stop A, D is the play", 2026-12-16).
+See rose `claude/gryp-beauty-618404` @ 79c7756, `arm/tool/GRYP-LOOK.md` / `gryp4.py`. The drive, force and stroke numbers below
+still apply. Two known faults in this v2 drawing aren't fixed here: the chuk keep-out (§1), and a closed-pose clash.
+In the closed pose, rack_l's carrier tab and the finger top sit inside the pinion's r 11, which stops the jaws at about 16 mm
+open (arithmetic from the look pass, not re-checked).
 
 The 4040 router (3.175 mm end mill) can't cut module-1 teeth, so the gear set is bought. The EduLite
 output is a flange, not a shaft, so the pinion needs a hub. And v2's racks were held only by the mesh
