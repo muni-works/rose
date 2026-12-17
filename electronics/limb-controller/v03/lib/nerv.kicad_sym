@@ -74,7 +74,7 @@
 		(exclude_from_sim no) (in_bom yes) (on_board yes)
 		(property "Reference" "U" (at 0 25.40 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "TPS26750" (at 0 -25.40 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Package_DFN_QFN:QFN-32-1EP_4x4mm_P0.4mm_EP2.9x2.9mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "nerv:TI_RSM0032B_VQFN-32_4x4mm_P0.4mm_EP2.8mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(symbol "TPS26750_0_1"
 			(rectangle (start -15.24 22.86) (end 15.24 -22.86) (stroke (width 0.254) (type default)) (fill (type background)))
 		)
@@ -118,7 +118,7 @@
 		(exclude_from_sim no) (in_bom yes) (on_board yes)
 		(property "Reference" "U" (at 0 17.78 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "TPD4S480" (at 0 -17.78 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Package_DFN_QFN:QFN-20-1EP_3x3mm_P0.4mm_EP1.65x1.65mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "nerv:TI_RUK0020B_WQFN-20_3x3mm_P0.4mm_EP1.7mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(symbol "TPD4S480_0_1"
 			(rectangle (start -15.24 15.24) (end 15.24 -15.24) (stroke (width 0.254) (type default)) (fill (type background)))
 		)
@@ -150,7 +150,7 @@
 		(exclude_from_sim no) (in_bom yes) (on_board yes)
 		(property "Reference" "U" (at 0 17.78 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "TPS16630PWP" (at 0 -17.78 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Package_SO:HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.75x3.43mm_ThermalVias" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "nerv:TI_PWP0020_HTSSOP-20_4.4x6.5mm_P0.65mm_EP3.4x6.5mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(symbol "TPS16630PWP_0_1"
 			(rectangle (start -15.24 15.24) (end 15.24 -15.24) (stroke (width 0.254) (type default)) (fill (type background)))
 		)

@@ -32,7 +32,7 @@ SYMS = {
         ('16', 'CDPENZ2', IN), ('17', 'GND2', PI), ('18', 'V1P8V2', P), ('19', 'EQ21', IN), ('20', 'EQ20', IN),
         ('21', 'DD+', BI), ('22', 'DD-', BI), ('23', 'V1OK', OUT), ('24', 'VCC2', PI), ('25', 'V1P8V2', PO),
         ('26', 'GND2', PI), ('27', 'V3P3V2', PI), ('28', 'VBUS2', PI)]),
-    'TPS26750': ('U', 'Package_DFN_QFN:QFN-32-1EP_4x4mm_P0.4mm_EP2.9x2.9mm', [
+    'TPS26750': ('U', 'nerv:TI_RSM0032B_VQFN-32_4x4mm_P0.4mm_EP2.8mm', [
         ('1', 'LDO_3V3', PO), ('2', 'ADCIN1', IN), ('3', 'ADCIN2', IN), ('4', 'LDO_1V5', PO), ('5', 'GPIO0', BI),
         ('6', 'GPIO1', BI), ('7', 'GPIO2', BI), ('8', 'I2Ct_SDA', BI), ('9', 'I2Ct_SCL', IN), ('10', 'I2Ct_IRQ', OC),
         ('11', 'GND', PI), ('12', 'GND', PI), ('13', 'GPIO11', OUT), ('14', 'GND', PI), ('15', 'I2Cc_SDA', BI),
@@ -40,13 +40,13 @@ SYMS = {
         ('21', 'NC', NC), ('22', 'GPIO4/USB_P', BI), ('23', 'GPIO5/USB_N', BI), ('24', 'CC1', BI), ('25', 'CC2', BI),
         ('26', 'VBUS', PI), ('27', 'VBUS', PI), ('28', 'PP5V', PI), ('29', 'PP5V', PI), ('30', 'GPIO7', BI),
         ('31', 'GPIO6', BI), ('32', 'VIN_3V3', PI), ('33', 'EP_GND', PI)]),
-    'TPD4S480': ('U', 'Package_DFN_QFN:QFN-20-1EP_3x3mm_P0.4mm_EP1.65x1.65mm', [
+    'TPD4S480': ('U', 'nerv:TI_RUK0020B_WQFN-20_3x3mm_P0.4mm_EP1.7mm', [
         ('1', 'C_SBU1', BI), ('2', 'C_SBU2', BI), ('3', 'VBIAS', P), ('4', 'C_CC1', BI), ('5', 'C_CC2', BI),
         ('6', 'RPD_G2', P), ('7', 'RPD_G1', P), ('8', 'GND', PI), ('9', 'FLT', OC), ('10', 'VPWR', PI),
         ('11', 'CC2', BI), ('12', 'CC1', BI), ('13', 'GND', PI), ('14', 'SBU2', BI), ('15', 'SBU1', BI),
         ('16', 'EPR_EN', IN), ('17', 'EPR_BLK_G', OUT), ('18', 'GND', PI), ('19', 'VBUS_LV', PO), ('20', 'VBUS', PI),
         ('21', 'EP_GND', PI)]),
-    'TPS16630PWP': ('U', 'Package_SO:HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.75x3.43mm_ThermalVias', [
+    'TPS16630PWP': ('U', 'nerv:TI_PWP0020_HTSSOP-20_4.4x6.5mm_P0.65mm_EP3.4x6.5mm', [
         ('1', 'IN', PI), ('2', 'IN', P), ('3', 'IN', P), ('4', 'NC', NC), ('5', 'NC', NC), ('6', 'P_IN', PI),
         ('7', 'UVLO', IN), ('8', 'OVP', IN), ('9', 'GND', PI), ('10', 'dVdT', P), ('11', 'ILIM', P), ('12', 'MODE', IN),
         ('13', 'SHDN', IN), ('14', 'IMON', OUT), ('15', 'FLT', OC), ('16', 'PGOOD', OUT), ('17', 'NC', NC),
@@ -123,6 +123,39 @@ def write_fps():
         else:
             pads.append(pad(n, 4.65, (21.5 - n) * 0.65, 2.0, 0.45))
     footprint('TI_DP0028A_SSOP-28_7.5x10.3mm_P0.65mm', 'TI DP0028A SSOP-28 wide body, SLLSFC5D; land OPEN', pads, (3.75, 5.15), (5.95, 5.45))
+
+    # RSM0032B (TPS26750, SLVSH67 p.65-66): pads 0.55 x 0.2 at x/y +-1.925, 0.4 pitch, EP 2.8 x 2.8 (checked)
+    pads = []
+    for n in range(1, 33):
+        k = (n - 1) % 8; o = -1.4 + 0.4 * k
+        if n <= 8: pads.append(pad(n, -1.925, o, 0.55, 0.2))
+        elif n <= 16: pads.append(pad(n, o, 1.925, 0.2, 0.55))
+        elif n <= 24: pads.append(pad(n, 1.925, -o, 0.55, 0.2))
+        else: pads.append(pad(n, -o, -1.925, 0.2, 0.55))
+    pads.append(pad(33, 0, 0, 2.8, 2.8))
+    footprint('TI_RSM0032B_VQFN-32_4x4mm_P0.4mm_EP2.8mm', 'TI RSM VQFN-32 4x4, SLVSH67 land pattern (checked)', pads, (2.0, 2.0), (2.5, 2.5))
+    # RUK0020B (TPD4S480, SLVSH00 p.25-26): pads 0.6 x 0.2 at +-1.4, 0.4 pitch, EP 1.7 x 1.7 (checked)
+    pads = []
+    for n in range(1, 21):
+        k = (n - 1) % 5; o = -0.8 + 0.4 * k
+        if n <= 5: pads.append(pad(n, -1.4, o, 0.6, 0.2))
+        elif n <= 10: pads.append(pad(n, o, 1.4, 0.2, 0.6))
+        elif n <= 15: pads.append(pad(n, 1.4, -o, 0.6, 0.2))
+        else: pads.append(pad(n, -o, -1.4, 0.2, 0.6))
+    pads.append(pad(21, 0, 0, 1.7, 1.7))
+    footprint('TI_RUK0020B_WQFN-20_3x3mm_P0.4mm_EP1.7mm', 'TI RUK WQFN-20 3x3, SLVSH00 land pattern (checked)', pads, (1.5, 1.5), (2.0, 2.0))
+    # PWP0020 (TPS16630, SLVSET9G p.41-43): pads 1.5 x 0.45 at +-2.9, 0.65 pitch; pad 21 copper 3.4 x 6.5,
+    # mask/paste opening 2.96 x 2.96, 0.3 mm vias at x {-1.3,0,1.3} x y {-2.6..2.6 step 1.3} (checked)
+    pads = []
+    for n in range(1, 21):
+        if n <= 10: pads.append(pad(n, -2.9, -2.925 + 0.65 * (n - 1), 1.5, 0.45))
+        else: pads.append(pad(n, 2.9, 2.925 - 0.65 * (n - 11), 1.5, 0.45))
+    pads.append('  (pad "21" smd rect (at 0 0) (size 3.4 6.5) (layers "F.Cu"))')
+    pads.append('  (pad "21" smd rect (at 0 0) (size 2.96 2.96) (layers "F.Cu" "F.Paste" "F.Mask"))')
+    for x in (-1.3, 0, 1.3):
+        for y in (-2.6, -1.3, 0, 1.3, 2.6):
+            pads.append(f'  (pad "21" thru_hole circle (at {x} {y}) (size 0.6 0.6) (drill 0.3) (layers "*.Cu"))')
+    footprint('TI_PWP0020_HTSSOP-20_4.4x6.5mm_P0.65mm_EP3.4x6.5mm', 'TI PWP HTSSOP-20, SLVSET9G land pattern (checked)', pads, (2.2, 3.25), (3.85, 3.6))
 
 
 if __name__ == '__main__':

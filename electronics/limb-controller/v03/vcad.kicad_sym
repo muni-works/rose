@@ -2018,7 +2018,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Package_DFN_QFN:QFN-20-1EP_3x3mm_P0.4mm_EP1.65x1.65mm"
+			(property "Footprint" "nerv:TI_RUK0020B_WQFN-20_3x3mm_P0.4mm_EP1.7mm"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -2567,7 +2567,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Package_DFN_QFN:QFN-32-1EP_4x4mm_P0.4mm_EP2.9x2.9mm"
+			(property "Footprint" "nerv:TI_RSM0032B_VQFN-32_4x4mm_P0.4mm_EP2.8mm"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -36924,7 +36924,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Package_SO:HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.75x3.43mm_ThermalVias"
+			(property "Footprint" "nerv:TI_PWP0020_HTSSOP-20_4.4x6.5mm_P0.65mm_EP3.4x6.5mm"
 				(at 0 -5.08 0)
 				(effects
 					(font

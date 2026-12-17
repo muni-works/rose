@@ -38,8 +38,25 @@ def anchors(W, H):
         'J2': ('T', W - 14.0, 'F'), 'J19': ('B', M + 14.0, 'F'), 'J21': ('R', 34.0, 'F'),
         'J8': ('T', 57.5, 'F'), 'J9': ('T', 66.0, 'F'), 'J10': ('T', 75.0, 'F'), 'J15': ('T', 85.0, 'F'),
         'J13': ('R', 23.0, 'F'),
+        # power path held where the pours below expect it (pours drawn for these exact pads)
+        'RS1': (30.58, 26.36, 0, 'F'), 'R82': (30.9, 30.48, 0, 'F'), 'R80': (27.52, 25.6, 0, 'B'), 'R81': (27.31, 29.72, 0, 'B'),
+        'Q3': (42.53, 22.24, 0, 'F'), 'D4': (23.1, 29.31, 0, 'F'), 'D1': (35.05, 21.47, 90, 'B'), 'D12': (50.82, 23.43, 90, 'B'),
+        'U20': (34.05, 14.53, 0, 'B'), 'Q4': (30.35, 6.16, 0, 'B'),
         'H1': (4.2, 23.0, 0, 'F'), 'H2': (W - 4.2, 4.2, 0, 'F'), 'H3': (W - 4.2, H - 4.2, 0, 'F'), 'H4': (58.0, 23.0, 0, 'F'),
     }
+
+# 48 V copper (S3), drawn by hand for the anchored power path (x0 y0 x1 y1, higher priority fills first).
+# F: VBUS sources strip, VIN_S tab strip, VIN, BRK_R. B: VIN_IN (J1 THT pin, D1, U20, R80/R81). In2: VBUS
+# over the whole power zone (J3/J5/C7 THT pins tie it to F). place/stitch.py adds the via fields.
+POURS = [
+    '[EcadPourRect "VIN_S" "F.Cu" 29.8 0.8 36.6 28.6 6]',
+    '[EcadPourRect "VBUS" "F.Cu" 19.6 0.8 25.6 24.2 5]',
+    '[EcadPourRect "VIN" "F.Cu" 25.6 24.4 48.6 33.6 4]',
+    '[EcadPourRect "BRK_R" "F.Cu" 13.0 24.6 37.0 45.4 3]',
+    '[EcadPourRect "VIN" "B.Cu" 29.0 23.6 32.6 32.4 6]',
+    '[EcadPourRect "VIN_IN" "B.Cu" 12.0 9.0 40.0 32.4 5]',
+    '[EcadPourRect "VBUS" "In2.Cu" 13.0 0.8 52.0 45.4 1]',
+]
 
 def courtyard_pads(fp):
     t = open(fp_path(fp)).read()
@@ -205,7 +222,7 @@ def main():
         lines = [BEGIN, ';; board %g x %g mm, 4 layers (F sig+48 V / In1 GND plane / In2 sig / B sig+GND), 2 oz outer intended' % (W, H),
                  '[EcadBoard 0.0 0.0 %.1f %.1f 2.0 1.6 4.0]' % (W, H),
                  '[EcadRules 0.15 0.15 0.45 0.25 0.3 0.15]',
-                 '[EcadPour "GND" "In1.Cu"]', '[EcadPour "GND" "B.Cu"]']
+                 '[EcadPour "GND" "In1.Cu"]', '[EcadPour "GND" "B.Cu"]'] + POURS
         for ref in sorted(placed, key=lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))):
             x, y, a, side = placed[ref]
             lines.append('[%s "%s" %.2f %.2f %.1f]' % ('EcadPlaceBack' if side == 'B' else 'EcadPlace', ref, x, y, float(a)))
