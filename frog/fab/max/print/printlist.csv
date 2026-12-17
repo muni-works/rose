@@ -1,12 +1,28 @@
 part,qty per robot,material,size
-paw,4,TPU 95A,61 mm longest
-cap-hip,4,PETG,126 mm longest
-cap-hip-ring,4,PETG,127 mm longest
-cap-knee,4,PETG,124 mm longest
-thigh-cover,4,PETG,267 mm longest
-skin,1,PETG,607 mm longest
-accent,1,PETG,581 mm longest
-saddle,1,PETG,279 mm longest
-handle,1,PETG,140 mm longest
-neck-collar,1,PETG,68 mm longest
-estop-collar,1,PETG,40 mm longest
+paw,4,TPU 95A,61 x 61 x 61 mm
+cap-hip,4,PETG,126 x 126 x 18 mm
+cap-hip-ring,4,PETG,127 x 127 x 3 mm
+cap-knee,4,PETG,124 x 124 x 63 mm
+thigh-cover-a,4,PETG,171 x 133 x 2 mm
+thigh-cover-b,4,PETG,170 x 133 x 2 mm
+skin-a-a-a,1,PETG,211 x 152 x 128 mm
+skin-a-a-b,1,PETG,211 x 152 x 128 mm
+skin-a-b-a,1,PETG,211 x 152 x 128 mm
+skin-a-b-b,1,PETG,211 x 152 x 128 mm
+skin-b-a-a,1,PETG,211 x 152 x 128 mm
+skin-b-a-b,1,PETG,211 x 152 x 128 mm
+skin-b-b-a,1,PETG,211 x 152 x 128 mm
+skin-b-b-b,1,PETG,211 x 152 x 128 mm
+accent-a-a-a,1,PETG,145 x 8 x 5 mm
+accent-a-a-b,1,PETG,145 x 8 x 5 mm
+accent-a-b-a,1,PETG,145 x 8 x 3 mm
+accent-a-b-b,1,PETG,145 x 8 x 3 mm
+accent-b-a-a,1,PETG,145 x 8 x 3 mm
+accent-b-a-b,1,PETG,145 x 8 x 3 mm
+accent-b-b-a,1,PETG,145 x 8 x 5 mm
+accent-b-b-b,1,PETG,145 x 8 x 5 mm
+saddle-a,1,PETG,158 x 140 x 5 mm
+saddle-b,1,PETG,158 x 140 x 5 mm
+handle,1,PETG,140 x 36 x 14 mm
+neck-collar,1,PETG,68 x 68 x 26 mm
+estop-collar,1,PETG,40 x 40 x 3 mm
