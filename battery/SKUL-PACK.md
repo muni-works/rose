@@ -1,0 +1,101 @@
+# skul head pack: 3S1P Molicel P50B (beta, ~10 units)
+
+Requested by the skul session 2026-12-16. Cells (3S1P P50B) locked by Cam; protector BQ77915, charger BQ25713 on the NX hat
+(skul's picks). Design only: nothing ordered, built or tested. Tags: [page] SOURCES.md, [est], [unverified].
+Files: `fab/skul.py` → `fab/skul/strips.dxf` (nickel), `fab/skul/jig.stl` (glue/weld jig).
+
+## 1. Fit: the envelope is 1–1.5 mm short in length
+
+| axis | stack | total | envelope |
+|---|---|---|---|
+| y (across cells) | 3 × 21.0 cell (touching) + 0.6 heat shrink | **63.6** (64.2 at +0.2 cell tolerance [unverified]) | 66 ✓ |
+| z (height) | 21.0 cell + 0.6 heat shrink | **21.6** (21.8) | 22 ✓ tight |
+| x (cell axis) | 70.0 cell + 2 × 0.15 Ni + 2 × 0.15 folded lead tab + 2 × 0.3 heat-shrink end | **71.2** (71.5) | **70 ✗** |
+
+**Ask: grow the pack bay to 72 × 66 × 22 mm** (strap slots at y ±35.3 are unaffected). There's no way to fit
+nickel and insulation on 70 mm cells inside 70 mm. No holder fits either, so the cells are glued (see 6).
+
+## 2. Cell layout and nickel
+
+Cells flat, side by side along y (c1, c2, c3 at y = 0, 21, 42), axes along x, alternating polarity:
+- end A (+x): link **N1** c1(+) → c2(−); **B+** tab on c3(+)
+- end B (−x): link **N2** c2(+) → c3(−); **B−** tab on c1(−)
+- nickel: 0.15 × 8 mm pure Ni, 2 links + 2 lead tabs, each with a sense tab (`fab/skul/strips.dxf`). 4 A through 0.69 mΩ per link
+  is ~11 mW: pure Ni is plenty [design.py].
+- B+ leaves at +x, B− at −x: run the B− lead back along the 2 mm side gap (y > 63), inside the heat shrink.
+
+## 3. Protector (BMS) — on the NX hat, not in the pack
+
+The envelope leaves no room for a board: 2 mm in y, 0.2 mm in z, nothing in x. So:
+- **BQ77915 + 2 back-to-back N-FETs + shunt on the NX hat**, at the pack input, ahead of the BQ25713. It protects the cells
+  just as well if the harness is short and fixed (non-removable pack). Ship mode and wake-on-charger as skul specified.
+- The pack carries only cells, nickel, NTC and leads. If Cam later wants the protector inside the pack (e.g. for UN38.3 as a
+  standalone battery), the bay grows ~4 mm in x for a 66 × 8 mm end board.
+- No off-the-shelf 3S module fits; at beta quantity the hat PCB carries it anyway.
+
+## 4. Connector, wires, fuse, NTC
+
+| item | pick | why |
+|---|---|---|
+| power | **XT30** (pack side female, 18 AWG silicone, ~80 mm) | ~4 A load + ≤3 A charge; XT30 is ~15–30 A class [unverified]; polarised; same family as the hart mini (LV) |
+| taps + NTC | **JST-GH 6-pin**, 26 AWG: B0 (B−), B1 (N1), B2 (N2), B3 (B+), NTC, NTC | separate sense from power; locking |
+| fuse | **on the hat at the XT30 input, SMD 10 A, ≥ 32 V** (e.g. Littelfuse 456-class nano [unverified part]) | above 4 A load + 3 A charge, below 18 AWG ampacity; backs up BQ77915 OCD/SCD |
+| tap fusing | 0.5 A fusible link (or 0805 0.5 A fuse) on each tap at the hat | a pinched tap wire can't become a short |
+| NTC | 10 kΩ B3950 bead, kapton-taped to the **middle cell (c2) at mid-length on top**, the hottest spot | wired to BQ77915 TS; BQ25713 TS if the hat routes it |
+
+## 5. Insulation
+
+- Keep every cell's factory wrap intact; reject any cell with a nicked wrap.
+- Fishpaper ring (adhesive, 21 mm OD) on all 3 **+** ends, under the nickel.
+- 0.1 mm kapton strip between cells along the contact lines (adjacent cans differ by up to 8.4 V).
+- Fishpaper sheet 0.3 mm under the pack (dock side, over the 3 mm floor and its pogo hardware) and over the + end tabs.
+- Outer: 0.3 mm PVC heat shrink (flat width ~ 95 mm [est]) over everything, leads out at one end.
+- Strap: put a 1 mm foam pad between the strap and the heat shrink. The strap must not cross a weld.
+
+## 6. Assembly steps (hand build, per pack)
+
+1. Measure each cell: OCV and 1 kHz ACIR. Match 3 within 10 mV / 0.5 mΩ. Charge or discharge to ~3.7 V.
+2. Fishpaper rings on the + ends. Kapton strips on the contact lines.
+3. Place cells in the jig (`fab/skul/jig.stl`, 63.4 mm channel) with alternating polarity per 2. Bond with 2 thin lines of
+   silicone RTV or cyanoacrylate gel (not hot glue on the cans). Let it cure in the jig.
+4. Spot-weld N1 and the B+ tab on end A, then N2 and the B− tab on end B: 2–4 welds per cell, test welds on a scrap can first.
+   **Never solder to a cell.**
+5. Solder the leads to the nickel tabs, away from the cell: 18 AWG on B+/B−, 26 AWG taps on the sense tabs. Strain-relieve with kapton.
+6. NTC on c2, kapton over it.
+7. Check: every node voltage in order (B1 ≈ 1 cell, B2 ≈ 2, B3 ≈ 3); no continuity from any tab to the can of another cell.
+8. Fishpaper bottom sheet, heat shrink (slow heat, no hot spots on welds), crimp XT30 + JST-GH, label (serial, 3S1P P50B,
+   10.8 V, 54 Wh nameplate, date).
+9. First power-up on the hat through a current-limited supply. Then the BQ77915 trips: OV, UV, OCD, short (into a load),
+   ship mode + wake.
+
+## 7. BOM per pack (beta)
+
+| item | qty | $ each | tag |
+|---|---|---|---|
+| Molicel P50B | 3 | 8.00 | [unverified street; page-read 21700 price ceiling $15.95, P45B] |
+| Ni strip 0.15 × 8, ~120 mm | 1 | 0.50 | [est] |
+| XT30 pair | 1 | 1.00 | [est] |
+| JST-GH 6-pin pigtail | 1 | 1.50 | [est] |
+| 18 AWG silicone, 26 AWG | lot | 0.50 | [est] |
+| NTC 10k B3950 | 1 | 0.30 | [est] |
+| fishpaper rings + sheet, kapton | lot | 0.40 | [est] |
+| PVC heat shrink | 1 | 0.50 | [est] |
+| **pack total** | | **~$29** | |
+| on the hat: BQ77915, 2 N-FET, shunt, fuse, tap fuses | 1 set | ~5.00 | [est; ti.com price behind login] |
+
+Bench tools for the beta: capacitive or DC spot welder (~$100–300 [unverified]), ACIR meter (~$30 [unverified]), current-limited
+supply, the jig print.
+
+## 8. Hand-build for ~10? Yes
+
+- About 30–40 min a pack once the jig and welder are dialled in [est], so 10 packs is about a day plus cell matching.
+- Risks: weld quality (pull-test a coupon every session); heat shrink over welds; the length (fix the bay to 72 mm first).
+- Buy ~36 cells to match 30 [est].
+- Shipping betas: a 54 Wh 3S1P battery is under 100 Wh, so the 173.185(c) small-battery rules apply. Packs without UN38.3 may
+  only ship under the low-production / prototype provisions (173.185(e)) [unverified: read before mailing any beta].
+  Handing betas over in person avoids this. USPS needs UN38.3 [unverified].
+
+## Needs from skul / Cam
+- Bay x from 70 → **72 mm** (or accept a 1 mm squeeze on the heat-shrink ends; not recommended).
+- Protector on the hat (3), and the hat's XT30 + JST-GH footprints, the fuse and the tap fuses.
+- Who welds: a beta-bench spot welder is a purchase (Cam's go).
