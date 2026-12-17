@@ -296,7 +296,7 @@ Full table: rose-nerv-review `electronics/nx-hat/RK1_CHECK.md` (uncommitted ther
 
 **Unverified:** FORCE_REC to maskrom (pin 214), Ethernet pair order.
 
-**Next:** get the RK1 datasheet from Turing. That's vendor contact, so it's Cam's call.
+**Next: ON HOLD (Cam, 2026-12-16).** No contact with Turing for now. nogn mini stays unconfirmed, ships without display, and isn't listed as available.
 
 ## Open / unverified
 - Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
