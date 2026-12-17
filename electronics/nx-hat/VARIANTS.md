@@ -16,3 +16,9 @@ every variant-specific ref.
 
 Counts: head variant 22 DNP; nerv variant 119 DNP. On the nerv variant CHRG_OK has no source (its pull-up R79 is
 DNP with the charger); POWER_EN comes from DOCK_PGOOD (nerv VBAT through the wide buck) or PWR_HOLD.
+
+## Module tier (Cam 2026-12-16): mini = Turing RK1, pro = Orin Nano 8 GB, max = Orin NX 16 GB
+Orthogonal to head / nerv. **mini has no display** (the RK1 drives DP only, RK1_CHECK.md; no DP connector or
+bridge). On mini, DNP the HDMI block: J34, U31, U32, U34 and their passives (AC caps, 499 Ω pull-downs, DDC/HPD
+pull-ups, +5V_HDMI switch). pro / max fit it. Not yet in stuff.py: add a `mini` tier flag when the RK1 pinout is
+confirmed.
