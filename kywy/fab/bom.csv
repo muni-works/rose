@@ -1,10 +1,11 @@
 item,qty,unit_q1_usd,unit_q100_usd,kind,source
 Hiwonder LX-225 bus servo,13,29.99,21.00,reseller price,"q1: RobotShop CA $29.99 (currency unclear); q100: openelab EUR 19.25 (~$21); Hiwonder's own price not read (HTTP 429)"
-Raspberry Pi CM5 2GB / 16GB eMMC,1,92.50,92.50,list price,"Raspberry Pi CM5 product brief (Jul 2026 rev) via raspberrypi.com; older brief listed $50"
+Turing RK1 8 GB (nogn mini),1,160,150,guess,"price not checked here; replaces CM5 ($92.50)"
+nogn carrier (100x79),1,120,45,estimate,"nogn = NX hat PCB; unquoted"
 nerv base LV (nerv pro board),1,150,50,estimate,"q100 from nerv session (~$45-70 at q10, unquoted); q1 = prototype PCBA guess"
 hart mini pack: 2x Molicel P50B,2,9.99,7.50,retail price,"18650batterystore.com single / 1000+ tier"
 hart mini pack: BQ34Z100 gauge + PCB + XT30 + holder,1,25,12,estimate,"hart session design; unquoted"
-CM5 heatsink,1,6,3,estimate,unquoted
+RK1 heatsink,1,6,3,estimate,unquoted
 filament (ASA/PETG/TPU/translucent),0.49 kg,15,10,estimate,"fab/parts.csv solid grams; $25-30/kg retail"
 print time (print farm / own printers),1 set,0,35,estimate,"q1 on own printer; q100 farm rate guess"
 N52 disc magnets 6x3 mm,8,0.25,0.08,estimate,unquoted

@@ -195,3 +195,7 @@ Options (PROPOSED, Cam's call):
 3. **A nogn-mini-compatible small carrier** (RK1 is SO-DIMM 260, 69.6 × 45 mm) sized for kywy. That's a second carrier, so it works against "one brain board".
 
 Lean: **1** if the bigger body is acceptable, because the whole line shares one brain. RK1 outputs DisplayPort, not HDMI. kywy has no display port, so that doesn't matter here.
+
+### Decision: option 1 (Cam, 2026-12-16)
+
+nogn mini goes inside, and the egg grows ×1.2 (radii 110/82/89 mm). kywy now stands about **261 mm** (was 241). The fit was checked in `packing.py` (chosen layout OK). `sizing.py`: about 1.76 kg (E), binding case 30 % of LX-225 peak with ×2 dynamics, still adequate. Egg shells still fit a 250 mm bed (cap 218 mm). BOM line: RK1 + nogn carrier replace CM5 (G), so the q100 BOM is now about $600 (G) against the $999 price.

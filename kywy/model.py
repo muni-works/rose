@@ -26,7 +26,7 @@ P = dict(
     shin=46, thigh=48,                     # short stout legs: the thigh hides in the fluff
     hip_y=34,                              # hip pitch axis lateral offset from centre
     hip_stack=34,                          # hip pitch axis to body attach (roll + yaw servos)
-    body_rx=92, body_ry=68, body_rz=74,    # body ellipsoid radii
+    body_rx=110, body_ry=82, body_rz=89,   # body ellipsoid radii (x1.2 for nogn mini, Cam 2026-12-16)
     body_tilt=-8,                          # egg body, nose slightly down, deg
     neck_len=16, head_r=38, bill_len=105, bill_r=6.5,
     wing_len=110, wing_w=44, wing_t=9,
@@ -131,12 +131,12 @@ def body_frame(q):
 
 # packaging inside the egg, body frame (x fwd, z up, origin = egg centre); sizes in mm
 # boxes are envelopes for the parts named in README "electronics", not their CAD
-INTERNALS = {   # packed by an envelope search (README "packaging"); nerv LV assumed <= 110 x 46 mm
-    "hart mini 2S1P P50B": ((78, 72, 29), (-36, 0, 9), "#8c7d69"),
-    "nerv base (LV)": ((46, 110, 8), (-11, 0, 27), "#6b5a44"),
-    "CM5 hat + heatsink": ((40, 55, 12), (-11, 0, 37), "#5c5043"),
-    "neck pitch servo": ((40, 20, 51), (42, 0, 8), "#2a2119"),
-    "speaker": ((28, 28, 8), (-61, 0, 37), "#5c5043"),
+INTERNALS = {   # packing.py layout at egg x1.2: nogn mini (100 x 79) stacked on nerv LV (<= 110 x 46)
+    "hart mini (84x88x37)": ((88, 84, 37), (-11, 0, 24), "#8c7d69"),
+    "nerv base (LV)": ((110, 46, 8), (-28, 0, -21), "#6b5a44"),
+    "nogn mini (RK1 8 GB)": ((100, 79, 22), (-28, 0, -6), "#5c5043"),
+    "neck pitch servo": ((40, 20, 51), (58, 0, 19), "#2a2119"),
+    "speaker": ((28, 28, 8), (-48, 0, 51), "#5c5043"),
 }
 LABEL_AT = {}
 
