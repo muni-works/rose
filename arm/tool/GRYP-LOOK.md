@@ -109,7 +109,7 @@ but changes its look at the chuk, so it isn't done.
   wasn't modelled. The arm's sealed joints derate 11 to 43% (V10.8), and grip force here is a stall figure.
 - **Guide.** Each rack runs between the pinion, a POM bar and the two plates. The jaw's centre line is about
   14 mm off its rack's line, so grip force twists the rack in its channel. Not checked.
-- **Rack ends.** Carriers bolt into the racks' end faces: POM racks need inserts, or the racks go to steel.
+- **Rack ends.** Carrier + blade ear bolt axially into the 6061 rack ends (checked in `checks4.txt`).
 - **v2 clashes when closed.** In `gen_gryp.py` the rack carrier tab and the finger top sit inside the pinion's
   radius below about 16 mm of opening (tab x 3.2 to 9.2, pinion r 11, same z). The first cut of D had the same
   fault; the carriers are the fix here.
@@ -122,7 +122,23 @@ but changes its look at the chuk, so it isn't done.
 - **Grip face.** TPU pad replaces the serrated alu tip. The μ 0.5 in the hold table wasn't re-run.
 - **Longer and wider.** 14 mm longer flange to tip than v2, and the crossbar is 145 mm wide against v2's 126 with
   racks out.
-- **Not drawn:** screw bosses, shell snap lip, motor lead path to the pad strip, bayonet ramps (as v2).
+- **Not drawn:** motor lead path to the pad strip, bayonet ramps (as v2).
+
+## Fab package (`fab4.py` -> `fab4/<size>/`)
+
+Prototype set for one gripper per size. Nothing ordered or quoted.
+
+- `laser/`: DXF R12 + SVG per SendCutSend part (plates, spines, top disc, deck ring on gryp, blades, carriers).
+  `print/`: STL per MJF / TPU part. `ref/`: formed spine (mini).
+- `BOM.md` (laser, printed, bought, fasteners, secondary ops), `ASSEMBLY.md`, `DFM.md`, `INTERFERENCE.txt`.
+- DFM: 0 violations on both sizes against SendCutSend's 50% hole / bridge rule (sourced). Bend data, tap sizes
+  and MJF wall rules are est / UNCONFIRMED and labelled so in `DFM.md`.
+- Interference: 0 unintended overlaps closed and at full open, screw heads included (modelled).
+- Joints: every screw lands in tapped aluminium except the 4 gryp spine ties (tapped POM, est, not checked). Only the 4 shell bolts from below are visible outside.
+  gryp spines are flat 6061 tied to the POM bars; mini spines are bent 5052 with a bolted foot.
+- Mass (modelled + est): gryp 598 g, gryp mini 441 g with the tool half (limit 442).
+- Still open: the chuk tool plate needs the 4 M3 flat-head holes and cable notch in `gen_chuk` (listed, not edited);
+  top-disc screw clocking on the EduLite back face is TBC; rack pitch height on the bought rack is TBC.
 
 ## Files
 
@@ -130,6 +146,7 @@ but changes its look at the chuk, so it isn't done.
 |---|---|
 | `gryp4.py` | direction D: `--size gryp\|mini --open MM --out DIR [--flip] [--bare]`, writes loon + skin STLs |
 | `gryp3.py` | direction A (stopped) and the shared helpers `gryp4.py` imports |
+| `fab4.py`, `fab4/` | fab package: DXF/SVG, STL, BOM, assembly, DFM, interference |
 | `numbers3.py`, `numbers3.txt` | mass, payload left, cost for A and D |
 | `directions.py` | the A, B, C sketches |
 | `render_gryp3.py` | hero renders (`GRYP_V=4` for D), 9-minute timeout each |
@@ -138,3 +155,20 @@ but changes its look at the chuk, so it isn't done.
 
 Renderer: `vcad-render --photoreal` from vcad-fast @ 7b994687d, CPU. The lymb arm comes from the lymb-mini
 worktree's `arm/` (v10.8 skin, kit frame), read only.
+
+## Heat: which plate the EduLite stall rating assumes (2026-12-17)
+
+The manual (260713) tests on a 70 x 70 Al plate; the EL spec sheet puts the stall rows on 150 x 150. checks4.py uses 70 x 70.
+If the sheet is right, the motor was rated on a better sink and the enclosed derate is worse (modelled):
+
+| plate behind the rating | gryp continuous at 40 C | gryp touch-safe hold | mini continuous at 40 C | mini touch-safe hold |
+|---|---|---|---|---|
+| 70 x 70 (manual) | 0.91 N.m | 1.27 kg | 0.67 N.m | 1.10 kg |
+| 150 x 150 (sheet) | 0.64 N.m | 0.89 kg | 0.47 N.m | 0.77 kg |
+
+Both still clear lymb pro (0.41 kg) and lymb mini (0.16 kg) payload left by 2x or more. Bench the EduLite to settle it.
+
+## Decisions logged
+
+- J7 accent ring: amber / muni orange (Cam via the shop session, 2026-12-17; he floated an RGB LED). Chuk ring finish still open.
+- Video: `render/gryp4-pick-place.mp4`, made by `anim_gryp4.py` (pose keyframes by IK, block follows the jaws; not a physics sim).

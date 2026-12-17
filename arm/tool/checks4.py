@@ -144,20 +144,52 @@ def section_strength(g, cap):
         rows.append(('6061 rack teeth, Lewis (%s N.m)' % lab, sig, S_TOOTH))
     F = grip(Tp, R)
     # 2. blade root: F at the pad centre, blade flat in y-z, bending through its thickness T (6061-T6, yield 276)
-    zc0 = g.zb0 + 3.0
+    zc0 = getattr(g, 'zc0', g.zb0 + 3.0)
     L = zc0 - 1.0 - (g.zk - g.JAW / 2)
     b = g.FW
     t_bl = getattr(g, 'TB', T)
     sig = 6 * F * L / (b * t_bl ** 2)
     rows.append(('blade root bending, %.1f thick, %.0f wide, arm %.0f' % (t_bl, b, L), sig, 276.0))
     # 3. carrier: cantilever from the rack's centre line to the pad centre; section CAR (along travel) x carrier y-width
-    yb, ya = R + RK - 2, R + 1.2
+    yb, ya = (g.TC, 0.0) if hasattr(g, 'TC') else (R + RK - 2, R + 1.2)
+    CL = getattr(g, 'CL', g.CAR)
     arm_z = (g.z1 + 0.2 + RK / 2) - (g.zk - g.JAW / 2)
-    sig = 6 * F * arm_z / ((yb - ya) * g.CAR ** 2)
-    rows.append(('carrier bending, %.1f x %.0f, arm %.0f' % (yb - ya, g.CAR, arm_z), sig, 276.0))
-    # 4. carrier to rack joint: 2x M3 through-bolts across the rack end (shear + POM bearing)
-    brg = F / (2 * 3.0 * RK)
-    rows.append(('rack-end bolt bearing in 6061, 2x M3 across %g' % RK, brg, 276.0))
+    sig = 6 * F * arm_z / ((yb - ya) * CL ** 2)
+    rows.append(('carrier bending, %.2f x %.0f, arm %.0f' % (yb - ya, CL, arm_z), sig, 276.0))
+    # 4. rack-end joint (gryp4 fab detail): blade ear + carrier on the rack's end face, 2 flat-head screws (10.9, proof 830) at zr +- dr tapped
+    # axially into the rack. The grip moment F * arm_z tips the joint about the rack end's far edge (RK/2 from the centre):
+    # the far screw takes T = M (RK/2 + dr) / ((RK/2 - dr)^2 + (RK/2 + dr)^2), plus F/2 direct.
+    if hasattr(g, 'dr'):
+        FR = g.FR
+        AS = {'M2': 2.07, 'M2.5': 3.39, 'M3': 5.03}[FR]           # tensile stress area, ISO 898
+        d_ = float(FR[1:])
+        M = F * arm_z * 1e-3
+        # Envelope: the face may tip about either edge with the direct load in tension (+F/2 per screw) for both.
+        zb_, zt_ = g.z1 + 0.2, g.z1 + 0.2 + RK
+        Tb = 0.0
+        for pv, direct in ((zt_, +F / 2), (zb_, +F / 2)):
+            a = sorted(abs(z - pv) * 1e-3 for z in (g.zrs - g.dr, g.zrs + g.dr))
+            Tb = max(Tb, M * a[1] / (a[0] ** 2 + a[1] ** 2) + direct)
+        rows.append(('rack-end screws, 2x %s 10.9 flat head, tension (moment %.1f N.m)' % (FR, M), Tb / AS, 830.0))
+        # thread strip in the 6061 rack: engaged length le, shear area ~ 0.6 pi d le, 6061 shear ~ 0.6 x 276 (est)
+        le = getattr(g, 'le_rack', 5.8)
+        rows.append(('rack-end thread strip in 6061, %s x %.1f engaged' % (FR, le), Tb / (0.6 * math.pi * d_ * le), 0.6 * 276.0))
+    else:
+        brg = F / (2 * 3.0 * RK)
+        rows.append(('rack-end bolt bearing in 6061, 2x M3 across %g' % RK, brg, 276.0))
+    # 4b. primary load path: chuk tool plate -> top disc (4x M3 flat heads tapped into the disc, r 17.5) and top disc ->
+    # EduLite back face (4x M3, r 19.25). Load: gripper + 2.4 kg held (lymb max payload left, numbers3), x3 dynamic (est),
+    # hanging sideways at the jaw tip. (The stall grip could hold far more than the arm can lift, so the arm sets the load.) Two screws take the moment at lever ~ r. Thread strip in the disc, 6061, engaged = disc T.
+    if hasattr(g, 'zrs'):
+        m_held = 2.4
+        W = (g.total() * 1e-3 + m_held) * 9.81 * 3.0
+        Lt = g.seat() - g.zk + g.JAW
+        Mt = W * Lt * 1e-3
+        Ts = Mt / (2 * 17.5e-3) + W / 4
+        rows.append(('tool plate -> top disc, 4x M3 (A2-70), tension (%.1f kg x3 at %.0f mm)' % (W / 9.81 / 3, Lt), Ts / 5.03, 450.0))
+        rows.append(('tool plate -> top disc thread strip in 6061, M3 x %.2f engaged' % T, Ts / (0.6 * math.pi * 3.0 * T), 0.6 * 276.0))
+        Tb2 = Mt / (2 * 19.25e-3) + W / 4
+        rows.append(('top disc -> EduLite back, 4x M3 x 8 deep (housing alloy TBC, 6061 assumed), thread strip', Tb2 / (0.6 * math.pi * 3.0 * 8.0), 0.6 * 276.0))
     # 5. rack bending where it leaves the plates: the pad force's moment about the rack line, carried by the rack
     M = F * arm_z * 1e-3
     sig = 6 * M / ((RK * 1e-3) * (RK * 1e-3) ** 2) / 1e6
@@ -178,7 +210,7 @@ def section_strength(g, cap):
       % (e, Ny, Tp, 2 * 0.1 / Lg * (e + 30)))
     if g.LITE:
         Fs = Tp / (4 * 20.75e-3)
-        rows.append(('standoff shear, motor reaction %.1f N.m, M3 (A2-70 ~ 210 MPa shear) ' % Tp, Fs / 5.03, 210.0))
+        rows.append(('standoff screw shear, reaction %.1f N.m, M3 (A2 / 7075 >= 210 MPa shear)' % Tp, Fs / 5.03, 210.0))
     for nm, s_, a in rows:
         p('  %-62s %6.1f MPa vs %5.0f  %s' % (nm, s_, a, 'ok (SF %.1f)' % (a / s_) if s_ <= a / 1.5 else ('MARGINAL (SF %.1f)' % (a / s_) if s_ <= a else 'FAILS')))
 
