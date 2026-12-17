@@ -43,7 +43,7 @@ Open on the prototype (fix after the first print):
 | dock pads in the rear shell | not designed (the shell has an M3 neck dock + cable port, no pads) | open |
 | pack (3S1P P50B + BQ77915) | chosen, not designed as a pack | battery line |
 | tang on Jetson | builds for aarch64 CUDA (tang `claude/jetson-linux-release` @ e1a1300b); not run on an Orin | tang-jetson |
-| skul daemon (frog node + face + audio, wake/STT/TTS) | not started | open |
-| certification (FCC Part 15, UN38.3 pack) | not started | open |
+| software: ipse (broca + node-face) | runs on a dev Orin head; gaps in `SOFTWARE-IPSE.md` | open |
+| certification | skipped for the small beta (Cam, 2026-12-16) | — |
 
 Nothing ordered, quoted or sent to fab.

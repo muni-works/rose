@@ -19,6 +19,8 @@ names this as a future direction: "a physical cortex head can be the chief's pre
 speaks announcements... asks NEEDS YOU questions aloud, takes spoken answers as button choices,
 and shows lead status on its display" (frog `docs/design/pond.md`, "Future" section).
 
+> **Superseded 2026-12-16:** ipse already runs a talking head on a Jetson Orin (wake word, ASR, local LLM, our own TTS, XVF3800, node-face). The "nothing in any repo" rows below are wrong. See [`SOFTWARE-IPSE.md`](SOFTWARE-IPSE.md); Cam is considering ipse alone as skul's software.
+
 **Which muni software:** frog (agent and pool) + tang (local inference). **Not ipse** for v1:
 ipse is phase 0, a developmental mind for a Booster K1 in simulation (ipse README). It's the
 long-term mind for rose bodies, not desk software. A desk head carrying ipse later is
