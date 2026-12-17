@@ -10,8 +10,8 @@ ORANGE, WARM_WHITE, SATIN_BLACK, GRAPHITE = (1.0, 0.26, 0.04), (0.86, 0.84, 0.79
 ALU, ALU_DARK = (0.80, 0.80, 0.82), (0.16, 0.165, 0.17)
 CONCEPTS = {
     # round 3: hip actuators enveloped by shoulder pods that grow from the body; shin tapers to the paw
-    'r5-white': dict(shell=WARM_WHITE, joint=WARM_WHITE, ring=ORANGE),
-    'r5-black': dict(shell=SATIN_BLACK, joint=SATIN_BLACK, ring=ORANGE),
+    'r6-white': dict(shell=WARM_WHITE, joint=WARM_WHITE, ring=ORANGE),
+    'r6-black': dict(shell=SATIN_BLACK, joint=SATIN_BLACK, ring=ORANGE),
 }
 
 
@@ -45,6 +45,24 @@ def blob(c, r, m, rot=(0, 0, 0)):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, location=c); o = bpy.context.object
     o.scale = r; o.rotation_euler = rot
     return put(o, m)
+
+
+def hull(pts, m, sub=2):
+    """one smooth shell over a point cloud: convex hull, then subdivided (the leg covers)"""
+    import bmesh
+    me = bpy.data.meshes.new('h'); bm = bmesh.new()
+    for p in pts:
+        bm.verts.new(p)
+    bmesh.ops.convex_hull(bm, input=bm.verts)
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new('h', me); bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o; o.select_set(True)
+    return put(o, m, sub=sub)
+
+
+def ring(c, r, ys, w, n=24):
+    """points of a disc (axis y) of radius r, width w, centred c"""
+    return [c + Vector((r * math.cos(t), ys * dy, r * math.sin(t))) for t in [2 * math.pi * i / n for i in range(n)] for dy in (-w / 2, w / 2)]
 
 
 def rod(p, q, r, m):
@@ -100,21 +118,17 @@ def frog(cfg):
             u = (foot - hip).normalized()
             ang = math.atan2(u.z, u.x) - a
             knee = hip + Vector((math.cos(ang) * L, 0, math.sin(ang) * L))
-            # hip+knee motor drum: flattened, soft edge (30 % radius), seam gap 3 mm off the body side
-            disc(hip, 0.064, 0.074, shell)
-            disc(hip + Vector((0, ys * 0.0372, 0)), 0.048, 0.003, dark)
-            disc(hip + Vector((0, ys * 0.0386, 0)), 0.044, 0.003, shell)
-            disc(hip + Vector((0, ys * 0.0402, 0)), 0.011, 0.001, acc)
-            # thigh grows out of the drum: teardrop, drum-diameter at the hip, tapering to the knee
-            n = (knee - hip).normalized()
-            for f, rz in ((0.18, 0.058), (0.45, 0.044), (0.72, 0.032)):
-                blob(hip + (knee - hip) * f, (0.07, 0.03, rz), shell, rot=(0, -math.atan2(n.z, n.x), 0))
-            blob(knee, (0.026, 0.028, 0.026), shell)
-            sh = (foot - knee); m2 = knee + sh / 2
-            bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=0.010, radius2=0.019, depth=sh.length, location=m2)
-            c = bpy.context.object; c.rotation_euler = (knee - foot).to_track_quat('Z', 'Y').to_euler(); c.scale = (1.0, 0.8, 1.0)
-            put(c, shell, bevel=0.006)
-            blob(foot, (0.024, 0.02, 0.022), dark)
+            # shoulder: ONE hull over the hip drum and the knee, so the thigh cover is the drum's own skin, tapering
+            hw = 0.074
+            hull(ring(hip, 0.066, ys, hw) + ring(knee, 0.03, ys, 0.05, 16), shell)
+            disc(hip + Vector((0, ys * (hw / 2 + 0.0005), 0)), 0.05, 0.002, dark)     # coaxial seam: the rotating cap
+            disc(hip + Vector((0, ys * (hw / 2 + 0.0015), 0)), 0.047, 0.002, shell)
+            disc(hip + Vector((0, ys * (hw / 2 + 0.0028), 0)), 0.011, 0.001, acc)
+            # shin: slim S-curve (two hulls), slight forward bow, into a boot paw
+            mid = knee + (foot - knee) * 0.5 + Vector((0.012 * (1 if xs > 0 else 1), 0, 0))
+            hull(ring(knee, 0.022, ys, 0.032, 12) + ring(mid, 0.016, ys, 0.026, 12), shell)
+            hull(ring(mid, 0.016, ys, 0.026, 12) + ring(foot + Vector((0, 0, 0.03)), 0.012, ys, 0.022, 12), shell)
+            hull(ring(foot + Vector((0, 0, 0.022)), 0.017, ys, 0.03, 12) + ring(foot - Vector((0, 0, 0.008)), 0.022, ys, 0.034, 12), dark)
             for o in set(bpy.data.objects) - before:
                 mw = o.matrix_world.copy(); o.parent = E; o.matrix_parent_inverse = E.matrix_world.inverted()
     bpy.ops.mesh.primitive_plane_add(size=20); g = bpy.context.object
@@ -134,7 +148,7 @@ def frog(cfg):
     return sc, cam
 
 
-VIEWS = {'34': (-35, 15, 2.4), 'side': (-90, 4, 2.6), 'rear34': (-150, 14, 2.4)}
+VIEWS = {'34': (-35, 15, 2.4), 'side': (-90, 4, 2.6), 'front': (0, 8, 2.6)}
 for name, cfg in CONCEPTS.items():
     sc, cam = frog(cfg)
     for vn, (az, el, dist) in VIEWS.items():
