@@ -9,11 +9,11 @@ ORANGE, WARM_WHITE, SATIN_BLACK, GRAPHITE = (1.0, 0.26, 0.04), (0.86, 0.84, 0.79
 
 ALU, ALU_DARK = (0.80, 0.80, 0.82), (0.16, 0.165, 0.17)
 CONCEPTS = {
-    # A+C: one seamless shell on honest machined legs. Varies one axis at a time: shell colour, then leg anodize.
-    'ac-white-alu':   dict(shell=WARM_WHITE, leg=ALU, ring=ORANGE),
-    'ac-black-alu':   dict(shell=SATIN_BLACK, leg=ALU, ring=ORANGE),
-    'ac-white-gun':   dict(shell=WARM_WHITE, leg=ALU_DARK, ring=ORANGE),
-    'ac-black-gun':   dict(shell=SATIN_BLACK, leg=ALU_DARK, ring=ORANGE),
+    # round 2: legs fully covered. one axis: mono (joints = shell) vs two-tone (joints dark, links = shell), white vs black
+    'r2-white-mono':  dict(shell=WARM_WHITE, joint=WARM_WHITE, ring=ORANGE),
+    'r2-white-two':   dict(shell=WARM_WHITE, joint=GRAPHITE, ring=ORANGE),
+    'r2-black-mono':  dict(shell=SATIN_BLACK, joint=SATIN_BLACK, ring=ORANGE),
+    'r2-black-two':   dict(shell=SATIN_BLACK, joint=(0.55, 0.55, 0.56), ring=ORANGE),
 }
 
 
@@ -68,51 +68,47 @@ def frog(cfg):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     shell = mat('shell', cfg['shell'], 0.5)
-    metal = mat('metal', cfg['leg'], 0.32, 1.0)                 # bead-blast / anodized 6061
+
     dark = mat('dark', SATIN_BLACK, 0.6)
     acc = mat('acc', cfg['ring'], 0.4)
     glass = mat('glass', (0.01, 0.01, 0.012), 0.05)
     lens = mat('lens', (0.02, 0.05, 0.08), 0.1, emit=(0.3, 0.6, 1.0))
+    joint = mat('joint', cfg['joint'], 0.45)
     zb, L = 0.38, 0.20
-    hx, hy = 0.235, 0.19
-    # A: one soft body, the hips' inner halves tuck into it
-    top = box((0, 0, zb + 0.045), (0.60, 0.27, 0.10), shell, 0.045)      # upper shell: the hero surface
-    top.modifiers.new('t', 'SIMPLE_DEFORM').deform_method = 'TAPER'; top.modifiers['t'].factor = 0.12; top.modifiers['t'].deform_axis = 'X'
-    box((0, 0, zb - 0.02), (0.56, 0.22, 0.07), dark, 0.03)                 # belly: dark, recessed, holds the hips' inner halves
-    box((0, 0, zb + 0.0), (0.585, 0.255, 0.006), dark, 0.002)              # shadow-gap parting line, constant around
-    # head: low wedge, glass visor band, two lenses behind it
-    box((0.335, 0, zb + 0.055), (0.12, 0.17, 0.08), shell, 0.035)
-    box((0.392, 0, zb + 0.06), (0.012, 0.15, 0.032), glass, 0.01)
+    hx, hy = 0.235, 0.165
+    # body: one tapered pebble, head grows out of it as a wedge with a dark face
+    top = box((0.02, 0, zb + 0.03), (0.66, 0.25, 0.13), shell, 0.06)
+    put(top, shell, sub=2)
+    box((0.34, 0, zb + 0.05), (0.06, 0.15, 0.05), glass, 0.024)
     for ys in (1, -1):
-        blob((0.397, ys * 0.04, zb + 0.06), (0.006, 0.012, 0.012), lens)
-    # C: machined legs. hip drum = ring-grooved can, thigh = paired plates with a pocket, pushrod visible
+        blob((0.371, ys * 0.035, zb + 0.052), (0.006, 0.011, 0.011), lens)
+    box((0.02, 0, zb - 0.025), (0.5, 0.2, 0.04), dark, 0.018)               # belly
     for xs in (1, -1):
         for ys in (1, -1):
             hip = Vector((xs * hx, ys * hy, zb))
-            foot = Vector((xs * hx - 0.02, ys * hy, 0.025))
+            foot = Vector((xs * hx - 0.02, ys * (hy + 0.01), 0.025))
             d = (hip - foot).length
             a = math.acos(min(1, d / (2 * L)))
             u = (foot - hip).normalized()
             ang = math.atan2(u.z, u.x) - a
             knee = hip + Vector((math.cos(ang) * L, 0, math.sin(ang) * L))
-            disc(hip, 0.06, 0.075, metal)
-            disc(hip + Vector((0, ys * 0.039, 0)), 0.05, 0.004, dark)
-            disc(hip + Vector((0, ys * 0.041, 0)), 0.035, 0.004, acc)        # the one accent: hip cap ring
-            # thigh: two plates with a shadow gap between
-            for o in (-0.018, 0.018):
-                p, q = hip + Vector((0, ys * (0.045 + o), 0)), knee + Vector((0, ys * (0.045 + o), 0))
-                tt = (q - p); n = tt.normalized()
-                bpy.ops.mesh.primitive_cube_add(location=(p + q) / 2); t = bpy.context.object
-                t.scale = (tt.length / 2 + 0.03, 0.006, 0.028)
-                t.rotation_euler = (0, -math.atan2(n.z, n.x), 0)
-                bpy.ops.object.transform_apply(scale=True)
-                put(t, metal, bevel=0.005)
-            # pushrod in the gap
-            rod(hip + Vector((-0.03 * xs * 0 + 0.0, ys * 0.045, 0.03)), knee + Vector((0, ys * 0.045, 0.02)), 0.006, dark)
-            disc(knee + Vector((0, ys * 0.045, 0)), 0.026, 0.05, metal)
-            # shin: tapered blade to the paw
-            rod(knee + Vector((0, ys * 0.045, 0)), foot + Vector((0, ys * 0.045, 0)), 0.014, metal)
-            blob(foot + Vector((0, ys * 0.045, 0)), (0.026, 0.024, 0.024), dark)
+            knee.y = ys * (hy + 0.012)
+            # hip: drum flush with the shell side, flared in; accent ring on the face
+            disc(hip + Vector((0, ys * 0.005, 0)), 0.062, 0.06, joint)
+            disc(hip + Vector((0, ys * 0.036, 0)), 0.042, 0.004, acc)
+            # thigh: muscle-shaped cover, wide at the hip, tapering to the knee
+            mid = hip + (knee - hip) * 0.45
+            n = (knee - hip).normalized()
+            blob(mid + Vector((0, ys * 0.012, 0)), (0.125, 0.03, 0.05), shell, rot=(0, -math.atan2(n.z, n.x), 0))
+            # knee: small sphere, joint tone
+            blob(knee, (0.028, 0.03, 0.028), joint)
+            # shin: one long tapered blade, cone, soft, ends in a teardrop paw
+            sh = (foot - knee); m2 = knee + sh / 2
+            bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=0.022, radius2=0.011, depth=sh.length, location=m2)
+            c = bpy.context.object; c.rotation_euler = (knee - foot).to_track_quat('Z', 'Y').to_euler()
+            c.scale = (1.0, 0.8, 1.0)
+            put(c, shell, bevel=0.006)
+            blob(foot, (0.024, 0.02, 0.022), dark)
     bpy.ops.mesh.primitive_plane_add(size=20); g = bpy.context.object
     g.data.materials.append(mat('floor', (0.82, 0.81, 0.79), 0.8))
     for loc, e, s in (((2, -2, 2.5), 260, 2.5), ((-2.5, -1, 1.5), 70, 3.0), ((-1, 3, 2), 180, 1.5)):
