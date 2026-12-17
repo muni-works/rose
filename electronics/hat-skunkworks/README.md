@@ -298,6 +298,25 @@ Full table: rose-nerv-review `electronics/nx-hat/RK1_CHECK.md` (uncommitted ther
 
 **Next: ON HOLD (Cam, 2026-12-16).** No contact with Turing for now. nogn mini stays unconfirmed, ships without display, and isn't listed as available.
 
+### 11b. RK1 from the mainline kernel device tree (torvalds/linux `arch/arm64/boot/dts/rockchip/rk3588-turing-rk1.dtsi`, read 2026-12-16)
+The datasheet is unreachable: both public mirrors 404 (garden.tplant.com.au, garden-d59.pages.dev). The device tree confirms:
+
+- **Display = DisplayPort only.**
+  - Comment in the DT: "On the RK1, USBDP0 drives the DisplayPort pins", with `dp-lane-mux = <0 1 2 3>` (all 4 lanes DP).
+  - No `hdmi0` node is enabled.
+  - **So nogn's HDMI path won't work with the RK1.** Options: a DP connector, a DP→HDMI bridge, or no display on mini.
+- **Ethernet:** gmac1 RGMII to a PHY on the module (`ethernet-phy-id001c.c916` = Realtek RTL8211F class), gigabit. Good for the DF40 link.
+- **PCIe:** `pcie3x4` (Gen3 x4) plus `pcie2x1l1` enabled.
+- **USB:**
+  - USB3 on usbdp_phy1 / usb_host1 only.
+  - The USB0 bus is USB 2 only (u2phy0_otg = OTG/flash).
+  - u2phy2 is a host.
+- **Fan:** pwm-fan on `pwm0m2`, tach on GPIO0_A4 (falling edge).
+- **I2C:** i2c0/i2c1 are PMIC regulators (internal); i2c6 = RTC (hym8563).
+- **Console:** serial9 at 115200.
+
+Still unknown without the datasheet: SO-DIMM pin numbers, FORCE_REC (pin 214), POWER_EN detail, sequencing.
+
 ## Open / unverified
 - Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
 - The DF40 per-pin rating (nerv OPEN.md) is unverified.
