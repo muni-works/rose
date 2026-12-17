@@ -38720,7 +38720,7 @@
 					)
 				)
 			)
-			(property "Footprint" "nxhat:M2_M_Key_2242_TE_2199230"
+			(property "Footprint" "nxhat:M2_M_Key_2242_TE_1-2199230-6"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -66139,7 +66139,7 @@
 				)
 			)
 		)
-		(property "Footprint" "nxhat:M2_M_Key_2242_TE_2199230"
+		(property "Footprint" "nxhat:M2_M_Key_2242_TE_1-2199230-6"
 			(at 0 0 0)
 			(effects
 				(font
