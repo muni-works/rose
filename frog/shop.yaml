@@ -42,7 +42,7 @@ products:
       - {path: frog/renders/frog-pro-back-34.png, caption: "frog pro, rear 3/4 (render)"}
     specs:
       mass_kg: {value: 17.5, kind: derived, source: frog/out/sizing.json, conditions: "with battery and head; modelled"}
-      length_mm: {value: 751, kind: derived, source: frog/out/pro/geometry.json, conditions: "standing; modelled"}
+      length_mm: {value: 752, kind: derived, source: frog/out/pro/geometry.json, conditions: "standing; modelled"}
       height_mm: {value: 602, kind: derived, source: frog/out/pro/geometry.json, conditions: "standing, to head top; modelled"}
       payload_kg: {value: 7, kind: derived, source: frog/out/sizing.json, conditions: "on the back, trotting; modelled 7.4 at 1.25x continuous"}
       hop_cm: {value: 20, kind: derived, source: frog/sizing.py, conditions: "vertical; modelled ceiling 26 cm, published rounded down"}
@@ -59,8 +59,8 @@ products:
       - {path: frog/renders/frog-max-34.png, caption: "frog max, 3/4 (render)"}
     specs:
       mass_kg: {value: 31.3, kind: derived, source: frog/out/sizing.json, conditions: "with batteries and head; modelled"}
-      length_mm: {value: 1056, kind: derived, source: frog/out/max/geometry.json, conditions: "standing; modelled"}
-      height_mm: {value: 794, kind: derived, source: frog/out/max/geometry.json, conditions: "standing, to head top; modelled"}
+      length_mm: {value: 1082, kind: derived, source: frog/out/max/geometry.json, conditions: "standing; modelled"}
+      height_mm: {value: 801, kind: derived, source: frog/out/max/geometry.json, conditions: "standing, to head top; modelled"}
       payload_kg: {value: 2, kind: derived, source: frog/out/sizing.json, conditions: "on the back, trotting; modelled at 1.25x continuous (9.6 walking)"}
       hop_cm: {value: 15, kind: derived, source: frog/sizing.py, conditions: "vertical; modelled ceiling 18 cm (RS04 speed-limited)"}
       battery_wh: {value: 432, kind: derived, source: frog/FROG.md}
