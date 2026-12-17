@@ -172,29 +172,28 @@ Plus a nerv underneath: ~$45–70 q10 [E, nerv DESIGN.md].
 5. **Ethernet switch on the brain hat** for rose's 4–5 nervs, versus CAN-FD uplink only.
 6. Trademark-check "kore" before using it publicly.
 
-## 7. Spin-off: nerv link, an M.2 card (Cam liked it, 2026-12-16)
-Inverts the hat: instead of compute sitting on nerv, nerv's realtime block plugs into any computer's M.2 slot.
+## 7. M.2 as the hat interface (Cam's idea, 2026-12-16): nerv is the carrier, compute plugs into an M.2 slot
+Cam's intent: nerv (with the STM32) is the carrier, and compute is a pluggable M.2 card. One slot would unify CM, NX and kore. Earlier draft (nerv as an M.2 card in a PC) was a misread, now dropped.
 
-- **Slot: M.2 2230 E-key** (the Wi-Fi slot). It carries **USB 2.0 + PCIe x1** on most Jetson devkits, mini PCs and SBCs [E]. M-key (NVMe) slots are PCIe only, so they'd need PCIe silicon.
-- **No PCIe chip needed.** The H723 talks over the slot's USB 2.0 pins, so the card runs **nerv's firmware unchanged**: gs_usb SocketCAN, the same wire protocol, and the S0 1 kHz tick on the card.
-  - Built-in FS (12 Mbit/s) is enough for 4 buses at 1 kHz [E]. A ULPI HS PHY is an option.
-- **On the card:** H723 + 4 × CAN-FD PHY with ESD, a hardware watchdog, and an e-stop input / enable output.
-  - The bus connectors leave the card on a GH/FFC pigtail to a bulkhead, because 22 mm of width has no room for connectors.
-  - Power is **3.3 V from the slot only**.
-- **What it gives up:** nerv's 48 V power path, regen brake and hot-swap. Those stay on nerv (or nerv-base) or a power board.
-  - The card's enable output drives nerv's enable input (or a contactor), so the watchdog still cuts motor power if the host hangs.
-- **Market:**
-  - Against Damiao USB2CANFD ($15–32), DM-LinkX-4C ($50–88) and PCAN-USB FD ($347) (nerv-ecosystem.md resellers).
-  - None of them is internal, 4-bus, realtime and watchdog-gated.
-  - **Price guess: $99–149**; BOM ~$25–35 q100 [G].
-- **Fits:**
-  - frog (Jetson devkit or mini PC + link + 2 nerv-base)
-  - lymb arms on a lab PC
-  - kore itself: kore's M.2 E slot takes a link card, which saves a nerv when only CAN is needed
-- **Open:**
-  - Whether E-key USB is wired on the target hosts: check the Orin Nano devkit, AGX Thor devkit and common mini PCs.
-  - Thermal in a closed slot.
-  - Whether the e-stop/enable wiring meets the "hardware stop" promise.
+**Problems with the idea:**
+- **Who is host.**
+  - Standard M.2 cards (Hailo, Axelera, RK1828, NVMe) are PCIe devices and need a PCIe root complex. The H723 has no PCIe, so it can't host them.
+  - So the plugged-in card would have to be the host itself: a full SoC + RAM on an M.2 card, talking *to* nerv over the slot's USB 2.0 (nerv is already a gs_usb device) or SDIO/UART.
+- **Power.**
+  - M.2 carries 3.3 V only, ~3 A on M-key (PCIe M.2 spec) [G], so ~10 W.
+  - Fine for a Pi-class or RK3566 compute card. No good for Orin NX (40 W) or T4000 (70 W).
+  - Feeding more needs extra power pins, which makes the slot non-standard.
+- **Cameras, NVMe, display.** These need the compute's own lanes. On a 22 mm card they have nowhere to go, unless the slot also routes them through nerv. That makes nerv a full carrier, which is the CM/NX hat problem again.
+
+**What works:**
+- **A. M.2-style "core card" for small compute (≤ ~10 W).**
+  - nerv gets an M.2 E/B-key socket with a **muni pin map**: USB 2.0 + UART/SPI + sync/e-stop/I2C, and 3.3 V plus a VBAT pin.
+  - Cards: RK3566/RK3576, an i.MX 9, or an RP2350/ESP32 "dumb" card.
+  - Cheap, compact, and fits kywy/lymb. It's still a custom pin map, so it isn't plug-in for off-the-shelf M.2 cards.
+- **B. Keep the DF40 hat link as the unified interface** (it already carries power, USB, ETH, UART, SPI, sync, e-stop and ID). Put M.2 slots on the hats for accelerators (NX hat and kore already have M.2).
+  - Recommended. Big compute brings its own carrier anyway.
+- **C. nerv grows a small PCIe-capable SoC** so standard M.2 accelerators plug straight in.
+  - Then nerv *is* a CM hat. Rejected.
 
 **Supply flag (CircuitHub part search, 2026-12-16):** STM32H723**VG**T6 shows **0 stock** there. H723**VE**T6 (512 KB) shows 595 in stock. Check nerv's flash need, or the VG lead time, before any build. Workspace "Municipal Robotics" has no projects yet.
 
