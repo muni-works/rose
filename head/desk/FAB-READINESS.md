@@ -41,7 +41,8 @@ Open on the prototype (fix after the first print):
 | display path (DSI vs HDMI on the SO-DIMM) | unverified | nerv session |
 | wide-buck part | not chosen | nerv session |
 | dock pads in the rear shell | not designed (the shell has an M3 neck dock + cable port, no pads) | open |
-| pack (3S1P P50B + BQ77915) | chosen, not designed as a pack | battery line |
+| pack (3S1P P50B) | designed: rose `claude/battery-line` @ 39e88ff `battery/SKUL-PACK.md` (strips.dxf, jig.stl). 72 × 66 × 22 envelope, ~$29, hand-built in 30–40 min. **Needs a spot welder (Cam's go).** BQ77915 + FETs + shunt move to the hat. The shell has no bay walls, only strap slots at x ±10, y ±35.3, so 72 mm fits the floor without a shell change. Check that the bay is clear of the dock bosses on the first print | battery line |
+| beta shipping | no UN38.3: hand-deliver where possible (49 CFR 173.185(e) unverified) | Cam |
 | tang on Jetson | builds for aarch64 CUDA (tang `claude/jetson-linux-release` @ e1a1300b); not run on an Orin | tang-jetson |
 | software: ipse (broca + node-face) | runs on a dev Orin head; gaps in `SOFTWARE-IPSE.md` | open |
 | certification | skipped for the small beta (Cam, 2026-12-16) | — |
