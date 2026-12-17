@@ -147,6 +147,15 @@ Notes:
 7. **Masses not weighed.** Head, nerv, harness and battery are estimates. Plates and skin come from CAD volumes.
 8. **Unused broken code.** `body/quad.py` `dog()` is broken (`LT` undefined). frog doesn't use it.
 
+## 6b. Fab package (pro is fab-ready, pending Cam's go to quote)
+
+`python frog/fab/make.py <mini|pro|max>` writes `frog/fab/<v>/`: one DXF per plate + `cutlist.csv` (5052-H32 3.2 mm, SendCutSend class), printed parts split to a 250 mm bed (`print/`, STLs gitignored, regenerate) and `mechanical.csv` (pushrods, rod ends, shoulder-bolt pins and axles, bushings, angle brackets, e-stop).
+- motor bolt patterns from the RobStride spec book; F1/TI bores clear the turning output boss
+- interference: zero, all parts, every variant, across the swept range (`frog/clash.py`)
+- linkage (`frog/linkage.py`): peak torque x2 with a firmware torque cap near the stops; lowest SF 1.68 (max pin bending). Rod-end static ratings are [est]: check the datasheet of the chosen part
+- payload after the rod-end linkage: mini 0.7 kg, pro 7.4 kg, max 2.2 kg (trot)
+- open: firmware knee torque cap (not coded), MuJoCo stand/hop check (not run), skin heat-set bosses not modelled
+
 ## 7. Must not claim on the shop page
 
 - that frog exists, walks, hops or has been tested. Say "in design" and "render"
