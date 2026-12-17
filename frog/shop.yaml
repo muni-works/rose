@@ -24,7 +24,7 @@ products:
       mass_kg: {value: 11.7, kind: derived, source: frog/out/sizing.json, conditions: "with battery and head; modelled"}
       length_mm: {value: 597, kind: derived, source: frog/out/mini/geometry.json, conditions: "standing; modelled"}
       height_mm: {value: 513, kind: derived, source: frog/out/mini/geometry.json, conditions: "standing, to head top; modelled"}
-      payload_kg: {value: 1.5, kind: derived, source: frog/out/sizing.json, conditions: "on the back, trotting; modelled at 1.25x continuous"}
+      payload_kg: {value: 0.7, kind: derived, source: frog/out/sizing.json, conditions: "on the back, trotting; modelled at 1.25x continuous"}
       hop_cm: {value: 15, kind: derived, source: frog/sizing.py, conditions: "vertical; modelled ceiling 19 cm, published rounded down"}
       battery_wh: {value: 216, kind: derived, source: frog/FROG.md}
       runtime_h: {value: "about 1.5 walking, about 3 standing", kind: derived, source: frog/sizing.py, conditions: estimate}
@@ -44,7 +44,7 @@ products:
       mass_kg: {value: 17.2, kind: derived, source: frog/out/sizing.json, conditions: "with battery and head; modelled"}
       length_mm: {value: 751, kind: derived, source: frog/out/pro/geometry.json, conditions: "standing; modelled"}
       height_mm: {value: 602, kind: derived, source: frog/out/pro/geometry.json, conditions: "standing, to head top; modelled"}
-      payload_kg: {value: 7, kind: derived, source: frog/out/sizing.json, conditions: "on the back, trotting; modelled 7.7 at 1.25x continuous"}
+      payload_kg: {value: 7, kind: derived, source: frog/out/sizing.json, conditions: "on the back, trotting; modelled 7.4 at 1.25x continuous"}
       hop_cm: {value: 20, kind: derived, source: frog/sizing.py, conditions: "vertical; modelled ceiling 26 cm, published rounded down"}
       battery_wh: {value: 216, kind: derived, source: frog/FROG.md}
       runtime_h: {value: "about 1.5 walking, about 3 standing", kind: derived, source: frog/sizing.py, conditions: estimate}
@@ -61,7 +61,7 @@ products:
       mass_kg: {value: 30.5, kind: derived, source: frog/out/sizing.json, conditions: "with batteries and head; modelled"}
       length_mm: {value: 1056, kind: derived, source: frog/out/max/geometry.json, conditions: "standing; modelled"}
       height_mm: {value: 794, kind: derived, source: frog/out/max/geometry.json, conditions: "standing, to head top; modelled"}
-      payload_kg: {value: 4, kind: derived, source: frog/out/sizing.json, conditions: "on the back, trotting; modelled at 1.25x continuous (11 walking)"}
+      payload_kg: {value: 2, kind: derived, source: frog/out/sizing.json, conditions: "on the back, trotting; modelled at 1.25x continuous (9.7 walking)"}
       hop_cm: {value: 15, kind: derived, source: frog/sizing.py, conditions: "vertical; modelled ceiling 18 cm (RS04 speed-limited)"}
       battery_wh: {value: 432, kind: derived, source: frog/FROG.md}
       runtime_h: {value: "about 1.5 walking, about 4 standing", kind: derived, source: frog/sizing.py, conditions: estimate}
