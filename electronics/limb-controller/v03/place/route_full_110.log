@@ -1,0 +1,5 @@
+plane layers kept trace-free: [In1Cu]
+[    0.0s] routing 206 nets
+[2026-12-17T00:34:11Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net CANA_H at (62.24, 6.40)/(81.71, 14.67) has no clearance-legal grid attachment — the pad at (81.71, 14.67) is walled in on all 4 copper layers by GND (4), CANA_RX (3), CANB_TX (3) at the current rules and grid pitch 0.408 mm
+[2026-12-17T00:34:23Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net USB_VBUS at (71.52, 39.92)/(64.47, 34.59) has no clearance-legal grid attachment — the pad at (71.52, 39.92) is walled in on all 4 copper layers by GND (3), PD_CCC2 (1), PHY_XI (1) at the current rules and grid pitch 0.408 mm
+[2026-12-17T00:34:29Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net SV_UVLO at (93.23, 33.44)/(98.81, 35.43) has no clearance-legal grid attachment — the pad at (93.23, 33.44) is walled in on all 4 copper layers by VIN (14), SERVO_EN (1), SV_DVDT (1) at the current rules and grid pitch 0.408 mm

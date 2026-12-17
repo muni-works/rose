@@ -1,0 +1,1 @@
+--current VIN_IN=45 --current VIN=45 --current VIN_S=45 --current VBUS=45 --current PC_S=1 --current BRK_R=27 --current PD_VBUS=5 --current VSERVO=5 --current VHAT=1.5 --current +5V=1 --current +3V3=0.6
