@@ -378,3 +378,10 @@ The last two share the main input.
 - LTC4364 stays an unverified fallback.
 - Orin Nano is reported as **5 V only** (NVIDIA forum 380399, unverified vs DS-11105). If true,
   the NX hat needs a ~30 W 5 V buck for Nano, and NX takes VSYS directly. See v03_checks_2.md.
+
+## nerv is sold beside lymb, not in the box (Cam, 2026-12-16, via muni)
+- No nerv and no 48 V supply ship in any lymb box. nerv is an optional add-on sold beside the arm.
+- This supersedes the earlier "48 V supply in the box" (USB-C PD section) and "lymb and lymb pro:
+  supply-only". Read those as: the customer provides the 48 V source (their supply or a hart pack),
+  or uses USB-C PD on lymb mini with the ~220 W cap.
+- No circuit change: nerv's inputs (main 2S–12S, optional USB-C EPR) already cover this.
