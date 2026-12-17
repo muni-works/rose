@@ -1,4 +1,4 @@
-ERC report (2026-12-17T10:13:49-0500, Encoding UTF8)
+ERC report (2026-12-17T12:17:02-0500, Encoding UTF8)
 
 ***** Sheet /
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
@@ -98,75 +98,78 @@ ERC report (2026-12-17T10:13:49-0500, Encoding UTF8)
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(170.18 mm, 240.03 mm): Symbol PF6 [PF6]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(53.34 mm, 290.83 mm): Symbol U12 Pin 26 [GPIO4/USB_P, Bidirectional, Line]
+    @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(53.34 mm, 293.37 mm): Symbol U12 Pin 27 [GPIO5/USB_N, Bidirectional, Line]
+    @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(124.46 mm, 273.05 mm): Symbol U2 [U2]
-[pin_to_pin]: Pins of type Bidirectional and Power output are connected
-    ; warning
-    @(53.34 mm, 295.91 mm): Symbol U12 Pin 26 [GPIO4/USB_P, Bidirectional, Line]
-    @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
-[pin_to_pin]: Pins of type Bidirectional and Power output are connected
-    ; warning
-    @(53.34 mm, 298.45 mm): Symbol U12 Pin 27 [GPIO5/USB_N, Bidirectional, Line]
-    @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
 [footprint_link_issues]: The current configuration does not include the footprint library 'nxhat'.
     ; warning
-    @(299.72 mm, 57.15 mm): Symbol J40 [J40]
+    @(299.72 mm, 54.61 mm): Symbol J40 [J40]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
-    @(299.72 mm, 57.15 mm): Symbol J40 [J40]
+    @(299.72 mm, 54.61 mm): Symbol J40 [J40]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(170.18 mm, 257.81 mm): Symbol PF7 [PF7]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
-    ; warning
-    @(63.50 mm, 312.42 mm): Symbol U12 [U12]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
-    @(73.66 mm, 311.15 mm): Symbol U12 Pin 5 [GPIO0, Bidirectional, Line]
+    @(73.66 mm, 306.07 mm): Symbol U12 Pin 5 [GPIO0, Bidirectional, Line]
     @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
-    @(299.72 mm, 113.03 mm): Symbol U41 [U41]
+    @(63.50 mm, 309.88 mm): Symbol U12 [U12]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(73.66 mm, 308.61 mm): Symbol U12 Pin 6 [GPIO1, Bidirectional, Line]
+    @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(299.72 mm, 107.95 mm): Symbol U41 [U41]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(73.66 mm, 311.15 mm): Symbol U12 Pin 7 [GPIO2, Bidirectional, Line]
+    @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
+[footprint_link_issues]: The current configuration does not include the footprint library 'nxhat'.
+    ; warning
+    @(254.00 mm, 195.58 mm): Symbol U1 [U1]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(254.00 mm, 195.58 mm): Symbol U1 [U1]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
-    @(73.66 mm, 313.69 mm): Symbol U12 Pin 6 [GPIO1, Bidirectional, Line]
+    @(73.66 mm, 313.69 mm): Symbol U12 Pin 19 [GPIO3, Bidirectional, Line]
     @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(170.18 mm, 275.59 mm): Symbol PF8 [PF8]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
-    @(73.66 mm, 316.23 mm): Symbol U12 Pin 7 [GPIO2, Bidirectional, Line]
+    @(73.66 mm, 316.23 mm): Symbol U12 Pin 36 [GPIO7, Bidirectional, Line]
     @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
-    @(73.66 mm, 318.77 mm): Symbol U12 Pin 19 [GPIO3, Bidirectional, Line]
+    @(73.66 mm, 318.77 mm): Symbol U12 Pin 37 [GPIO6, Bidirectional, Line]
     @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(124.46 mm, 303.53 mm): Symbol U4 [U4]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
-    @(73.66 mm, 321.31 mm): Symbol U12 Pin 36 [GPIO7, Bidirectional, Line]
-    @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
-[pin_to_pin]: Pins of type Bidirectional and Power output are connected
-    ; warning
-    @(73.66 mm, 323.85 mm): Symbol U12 Pin 37 [GPIO6, Bidirectional, Line]
-    @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
-[pin_to_pin]: Pins of type Bidirectional and Power output are connected
-    ; warning
-    @(73.66 mm, 326.39 mm): Symbol U12 Pin 13 [GPIO11, Bidirectional, Line]
+    @(73.66 mm, 321.31 mm): Symbol U12 Pin 13 [GPIO11, Bidirectional, Line]
     @(203.20 mm, 140.97 mm): Symbol PF1 Pin 1 [Power output, Line]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(170.18 mm, 293.37 mm): Symbol PF10 [PF10]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
-    @(299.72 mm, 171.45 mm): Symbol J34 [J34]
+    @(299.72 mm, 166.37 mm): Symbol J34 [J34]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(345.44 mm, 44.45 mm): Symbol U33 [U33]
@@ -184,13 +187,13 @@ ERC report (2026-12-17T10:13:49-0500, Encoding UTF8)
     @(345.44 mm, 130.81 mm): Symbol U34 [U34]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
+    @(63.50 mm, 364.49 mm): Symbol U16 [U16]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
     @(170.18 mm, 328.93 mm): Symbol PF16 [PF16]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
-    @(63.50 mm, 369.57 mm): Symbol U16 [U16]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
-    ; warning
-    @(299.72 mm, 240.03 mm): Symbol J32 [J32]
+    @(299.72 mm, 234.95 mm): Symbol J32 [J32]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(170.18 mm, 346.71 mm): Symbol PF12 [PF12]
@@ -232,10 +235,13 @@ ERC report (2026-12-17T10:13:49-0500, Encoding UTF8)
     @(345.44 mm, 241.30 mm): Symbol SW1 [SW1]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
+    @(299.72 mm, 303.53 mm): Symbol J33 [J33]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
     @(426.72 mm, 35.56 mm): Symbol C12 [C12]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
-    @(299.72 mm, 308.61 mm): Symbol J33 [J33]
+    @(391.16 mm, 179.07 mm): Symbol Q15 [Q15]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(426.72 mm, 55.88 mm): Symbol R18 [R18]
@@ -271,13 +277,13 @@ ERC report (2026-12-17T10:13:49-0500, Encoding UTF8)
     @(455.93 mm, 35.56 mm): Symbol R34 [R34]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
+    @(299.72 mm, 347.98 mm): Symbol U8 [U8]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
     @(455.93 mm, 55.88 mm): Symbol R36 [R36]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(455.93 mm, 76.20 mm): Symbol L3 [L3]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
-    ; warning
-    @(299.72 mm, 353.06 mm): Symbol U8 [U8]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(426.72 mm, 180.34 mm): Symbol L1 [L1]
@@ -304,10 +310,10 @@ ERC report (2026-12-17T10:13:49-0500, Encoding UTF8)
     @(391.16 mm, 273.05 mm): Symbol D1 [D1]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
-    @(426.72 mm, 220.98 mm): Symbol R20 [R20]
+    @(299.72 mm, 372.11 mm): Symbol J13 [J13]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
-    @(299.72 mm, 377.19 mm): Symbol J13 [J13]
+    @(426.72 mm, 220.98 mm): Symbol R20 [R20]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(455.93 mm, 157.48 mm): Symbol R44 [R44]
@@ -1113,4 +1119,4 @@ ERC report (2026-12-17T10:13:49-0500, Encoding UTF8)
     ; warning
     @(927.10 mm, 52.07 mm): Symbol H6 [H6]
 
- ** ERC messages: 366  Errors 0  Warnings 366
+ ** ERC messages: 368  Errors 0  Warnings 368

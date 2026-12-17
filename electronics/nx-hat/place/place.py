@@ -42,6 +42,9 @@ def courtyard_pads(fp):
     for m in re.finditer(r'\(pad "[^"]*" (?:thru_hole|np_thru_hole) \w+\s*\(at ([-\d.]+) ([-\d.]+).*?\(size ([\d.]+) ([\d.]+)\)', t, re.S):
         x, y, w, h = map(float, m.groups()); drills.append((x, y, max(w, h)))
     DRILLS[fp] = drills
+    if 'MountingHole' in fp:                  # courtyard circle parses flat: use the pad ring + 0.25
+        r = max([float(w) for w in re.findall(r'\(size ([\d.]+) [\d.]+\)', t)] or [6.0]) / 2 + 0.25
+        xs, ys = [-r, r], [-r, r]
     if not xs:
         px = [p[0] for p in pads.values()] or [0]; py = [p[1] for p in pads.values()] or [0]
         xs, ys = [min(px) - 1, max(px) + 1], [min(py) - 1, max(py) + 1]
@@ -59,6 +62,10 @@ def rot(p, a):  # KiCad: positive angle is CCW on screen with y down
 def box(cy, x, y, a):
     pts = [rot(p, a) for p in ((cy[0], cy[1]), (cy[2], cy[1]), (cy[2], cy[3]), (cy[0], cy[3]))]
     return (x + min(p[0] for p in pts), y + min(p[1] for p in pts), x + max(p[0] for p in pts), y + max(p[1] for p in pts))
+
+
+def sbox(cy, x, y, a, side):  # KiCad flips back parts top-bottom (mirror y) before rotating
+    return box((cy[0], -cy[3], cy[2], -cy[1]) if side == 'B' else cy, x, y, a)
 
 
 def overlap(a, b, g=GAP):
@@ -112,7 +119,7 @@ def anchors():
         'C19': (69.0, 63.0, 0, 'F'), 'L1': (83.0, 62.0, 0, 'F'), 'Q1': (66.0, 71.0, 0, 'F'), 'Q2': (72.0, 71.0, 0, 'F'),
         'U5': (90.0, 52.0, 0, 'B'),
         # back
-        'J31': (54.5, 54.0, 180, 'B'), 'J40': (62.0, 64.0, 90, 'B'),
+        'J31': (54.5, 54.0, 0, 'B'), 'J40': (62.0, 64.0, 90, 'B'),
         'U30': (37.5, 54.0, 0, 'B'),
         'U14': (91.0, 30.0, 0, 'B'), 'L10': (91.0, 18.0, 0, 'B'),
         'U16': (12.0, 62.0, 90, 'B'),
@@ -153,22 +160,29 @@ def main():
 
     def put(ref, x, y, a, side):
         placed[ref] = (x, y, a, side)
-        b = box(fps[ref][0], x, y, a)
-        if side == 'B':
-            b = (2 * x - b[2], b[1], 2 * x - b[0], b[3])
+        b = sbox(fps[ref][0], x, y, a, side)
         boxes[side][ref] = b
         if ref == 'U1':                      # own side: socket strip + latches; the module is handled by MODULE
             del boxes['F']['U1']
-            for k, (lx0, ly0, lx1, ly1) in enumerate([(-13.93, -39.5, 0.5, 39.5), (0.5, -39.5, 22.575, -33.5), (0.5, 33.5, 22.575, 39.5)]):
+            for k, (lx0, ly0, lx1, ly1) in enumerate([(-13.93, -39.5, 0.5, 39.5), (0.5, -39.5, 22.575, -34.4), (0.5, 34.4, 22.575, 39.5)]):
                 boxes['F']['U1#%d' % k] = box((lx0, ly0, lx1, ly1), x, y, a)
         if ref in THT:                       # the other side: only the drilled pads
             o = 'B' if side == 'F' else 'F'
             for k, (px, py, d) in enumerate(DRILLS[parts[ref][0]]):
-                q = rot((-px if side == 'B' else px, py), a); r = d / 2 + 0.2
+                q = rot((px, -py if side == 'B' else py), a); r = d / 2 + 0.2
                 boxes[o]['%s#d%d' % (ref, k)] = (x + q[0] - r, y + q[1] - r, x + q[0] + r, y + q[1] + r)
         return b
 
-    for ref, sp in anchors().items():
+    A = anchors()
+    if os.environ.get('REDO'):              # keep the loon's placement, re-pack only these refs
+        redo = set(os.environ['REDO'].split())
+        for m in re.finditer(r'\[(EcadPlace|EcadPlaceBack) "([^"]+)" ([-\d.]+) ([-\d.]+) ([-\d.]+)\]', open(os.path.join(HAT, 'nx_hat.loon')).read()):
+            r = m.group(2)
+            if r not in redo:
+                A[r] = (float(m.group(3)), float(m.group(4)), (-float(m.group(5))) % 360, 'B' if m.group(1) == 'EcadPlaceBack' else 'F')
+        for r in redo:
+            A.pop(r, None)
+    for ref, sp in A.items():
         if ref not in parts:
             continue
         if isinstance(sp[0], str):
@@ -189,7 +203,7 @@ def main():
         x, y, a, side = placed[ref]
         p = fps[ref][1].get(pin, (0, 0))
         if side == 'B':
-            p = (-p[0], p[1])
+            p = (p[0], -p[1])
         q = rot(p, a)
         return (x + q[0], y + q[1])
 
@@ -201,7 +215,7 @@ def main():
                 continue
             p = fps[ref][1].get(pin, (0, 0))
             if side == 'B':
-                p = (-p[0], p[1])
+                p = (p[0], -p[1])
             q = rot(p, a); here = (x + q[0], y + q[1])
             others = [pin_world(o, p2) for o in placed for p2, n2 in parts[o][2].items() if n2 == net]
             if others:
@@ -237,9 +251,7 @@ def main():
                 x, y = round(cx + r * math.cos(t), 2), round(cy0 + r * math.sin(t), 2)
                 for a in (0, 90):
                     for side in sides:
-                        b = box(fps[ref][0], x, y, a)
-                        if side == 'B':
-                            b = (2 * x - b[2], b[1], 2 * x - b[0], b[3])
+                        b = sbox(fps[ref][0], x, y, a, side)
                         if not inside(b):
                             continue
                         if side == 'F' and not is_low and overlap(b, MODULE, 0):

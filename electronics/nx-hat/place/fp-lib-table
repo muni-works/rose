@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "nxhat")(type "KiCad")(uri "${KIPRJMOD}/../lib/nxhat.pretty")(options "")(descr "nx-hat local footprints"))
+)

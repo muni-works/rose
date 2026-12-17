@@ -27,7 +27,7 @@
 [let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
 
 ;; ======================================================================= module
-[part "U1" "nxhat:SODIMM260_ORIN" "Jetson Orin Nano/NX module (BYO)" "Connector_PCBEdge:SODIMM-260_DDR4_H4.0-5.2_OrientationStd_Socket"
+[part "U1" "nxhat:SODIMM260_ORIN" "Jetson Orin Nano/NX module (BYO)" "nxhat:SODIMM-260_Jetson_P3768bound"
   #["1" "GND" "102" "GND" "107" "GND" "113" "GND" "119" "GND" "125" "GND"
     "129" "GND" "13" "GND" "132" "GND" "135" "GND" "138" "GND" "14" "GND"
     "141" "GND" "144" "GND" "146" "GND" "147" "GND" "152" "GND" "153" "GND"
@@ -574,7 +574,7 @@
 ;; Samtec FTSH/CLP 1.27 mm 2x20 on the bottom. VBAT on pins 1-4 with pins 5-6 left empty: nearest other net is
 ;; 2.54 mm away, over the IPC-2221B Table 6-1 B2 0.6 mm (51-100 V, external uncoated) (DESIGN.md). VBAT (up to 54 V) feeds the wide buck;
 ;; nerv 5 V powers only the header-side logic (3V3_HDR LDO), never the module.
-[part "J40" "Connector_Generic:Conn_02x20_Odd_Even" "Samtec FTSH-120-01-L-DV-K (mates CLP-120-02-L-D on nerv); pins 5-6 unplated keepout for 54 V" "nxhat:Samtec_FTSH-120-01-L-DV-K_VBAT"
+[part "J40" "nxhat:FTSH120_VBAT" "Samtec FTSH-120-01-L-DV-K (mates CLP-120-02-L-D on nerv); pins 5-6 unplated keepout for 54 V" "nxhat:Samtec_FTSH-120-01-L-DV-K_VBAT"
   #["1" "HAT_VBAT" "2" "HAT_VBAT" "3" "HAT_VBAT" "4" "HAT_VBAT"
     "7" "+5V_HAT" "8" "+5V_HAT" "9" "GND" "10" "GND"
     "11" "HAT_USB_DP" "13" "HAT_USB_DN" "12" "GND" "14" "GND"
@@ -656,7 +656,7 @@
 [EcadPlace "C26" 59.85 59.64 270.0]
 [EcadPlaceBack "C27" 80.21 59.19 0.0]
 [EcadPlace "C28" 86.47 54.28 270.0]
-[EcadPlace "C29" 80.53 24.90 270.0]
+[EcadPlace "C29" 78.01 28.00 270.0]
 [EcadPlaceBack "C30" 93.52 55.25 270.0]
 [EcadPlaceBack "C31" 91.37 48.45 0.0]
 [EcadPlaceBack "C32" 89.05 55.27 0.0]
@@ -717,7 +717,7 @@
 [EcadPlaceBack "C103" 19.91 59.21 270.0]
 [EcadPlaceBack "C104" 27.93 60.00 270.0]
 [EcadPlace "C105" 30.94 58.07 270.0]
-[EcadPlace "C106" 80.51 35.26 270.0]
+[EcadPlaceBack "C106" 96.98 46.97 0.0]
 [EcadPlace "C110" 39.03 34.40 0.0]
 [EcadPlace "C111" 27.84 35.02 270.0]
 [EcadPlace "C112" 45.22 35.81 0.0]
@@ -798,7 +798,7 @@
 [EcadPlace "J21" 94.90 13.20 0.0]
 [EcadPlace "J22" 94.90 23.80 0.0]
 [EcadPlace "J30" 96.22 33.20 270.0]
-[EcadPlaceBack "J31" 54.50 54.00 180.0]
+[EcadPlaceBack "J31" 54.50 54.00 0.0]
 [EcadPlace "J32" 5.40 18.00 90.0]
 [EcadPlace "J33" 5.40 38.00 90.0]
 [EcadPlace "J34" 14.00 73.50 0.0]
@@ -807,7 +807,7 @@
 [EcadPlaceBack "L2" 89.00 60.00 0.0]
 [EcadPlaceBack "L3" 25.00 15.00 0.0]
 [EcadPlaceBack "L4" 13.00 21.00 0.0]
-[EcadPlace "L5" 6.08 2.62 0.0]
+[EcadPlace "L5" 10.94 9.90 0.0]
 [EcadPlaceBack "L10" 91.00 18.00 0.0]
 [EcadPlace "Q1" 66.00 71.00 0.0]
 [EcadPlace "Q2" 72.00 71.00 0.0]
@@ -855,7 +855,7 @@
 [EcadPlaceBack "R44" 34.49 44.06 0.0]
 [EcadPlaceBack "R45" 28.44 40.44 0.0]
 [EcadPlaceBack "R46" 32.06 44.09 0.0]
-[EcadPlace "R50" 6.09 5.60 270.0]
+[EcadPlace "R50" 13.04 7.28 270.0]
 [EcadPlace "R51" 6.11 7.96 270.0]
 [EcadPlace "R52" 7.56 6.51 270.0]
 [EcadPlace "R53" 8.92 4.12 270.0]
@@ -898,8 +898,8 @@
 [EcadPlace "R107" 59.52 35.45 270.0]
 [EcadPlace "R110" 50.83 24.62 0.0]
 [EcadPlace "R111" 66.79 22.68 270.0]
-[EcadPlace "R112" 79.03 35.34 270.0]
-[EcadPlace "R113" 79.36 33.03 0.0]
+[EcadPlace "R112" 76.83 30.85 0.0]
+[EcadPlace "R113" 71.45 31.41 0.0]
 [EcadPlace "R120" 68.48 34.88 270.0]
 [EcadPlace "R121" 74.39 31.29 0.0]
 [EcadPlaceBack "R130" 31.06 53.93 270.0]
@@ -944,8 +944,8 @@
 [EcadPlaceBack "U5" 90.00 52.00 0.0]
 [EcadPlaceBack "U6" 25.00 24.00 0.0]
 [EcadPlaceBack "U7" 13.00 30.00 0.0]
-[EcadPlace "U8" 2.33 1.88 270.0]
-[EcadPlace "U9" 2.82 6.41 0.0]
+[EcadPlace "U8" 10.36 7.03 0.0]
+[EcadPlaceBack "U9" 3.56 9.34 0.0]
 [EcadPlaceBack "U10" 53.70 70.46 270.0]
 [EcadPlace "U11" 47.00 66.50 0.0]
 [EcadPlace "U12" 44.00 61.00 0.0]
@@ -957,7 +957,7 @@
 [EcadPlace "U18" 89.92 43.52 270.0]
 [EcadPlace "U20" 32.40 34.20 270.0]
 [EcadPlace "U21" 75.83 34.41 270.0]
-[EcadPlace "U22" 77.99 29.69 270.0]
+[EcadPlace "U22" 71.55 28.16 270.0]
 [EcadPlaceBack "U30" 37.50 54.00 0.0]
 [EcadPlace "U31" 26.00 58.00 0.0]
 [EcadPlace "U32" 13.00 60.00 0.0]
