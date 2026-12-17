@@ -33,3 +33,14 @@ Files: `nx_hat.loon` (source), `lib/` (symbols + SO-DIMM pin table), `build.sh`,
 
 Other DRC classes to fix once routed: footprint thermal-via drills 0.2 mm vs board min hole 0.3 mm (set 0.2),
 DNP-flag parity (stuff.py sets DNP on the schematic only), M.2 placeholder courtyard vs C37, J10 unused pins 7–8.
+
+## Hand floorplan (2026-12-16, place/place.py anchors)
+Cameras on the left edge beside the CSI pins (x 15-23), M.2 on the back under the PCIe pins (x 47-62), charger
+stage on the back right column (clear of the CSI fan-out), bucks on the back left, 5 V module buck (U5 + L2)
+together on the back under VDD_IN, HDMI / PD / XT30 / wide buck / dock along the I/O edge. The placer now packs
+low parts under the module, blocks the far side only at drilled pads, and keeps passives on their IC's side.
+Fast route: 90.4-90.7 % (greedy placement was 91.4 %). **Placement no longer moves the number:** every variant
+lands at 90-92 %. Cause, per the nerv v0.3 router study (vcad-router-nerv.md, shared notes): the "window PROOF"
+repair freezes every other net, so walled-in terminals are never freed by rip-up. That is a vcad router limit,
+diagnosed, not fixed. Routing to 100 % needs a router change, another autorouter (Freerouting: needs a JDK and
+the jar, not on this machine), or hand routing in KiCad.

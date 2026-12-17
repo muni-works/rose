@@ -38,10 +38,17 @@ def courtyard_pads(fp):
     pads = {}
     for num, x, y in re.findall(r'\(pad "([^"]*)" \w+ \w+\s*\(at ([-\d.]+) ([-\d.]+)', t):
         pads.setdefault(num, (float(x), float(y)))
+    drills = []
+    for m in re.finditer(r'\(pad "[^"]*" (?:thru_hole|np_thru_hole) \w+\s*\(at ([-\d.]+) ([-\d.]+).*?\(size ([\d.]+) ([\d.]+)\)', t, re.S):
+        x, y, w, h = map(float, m.groups()); drills.append((x, y, max(w, h)))
+    DRILLS[fp] = drills
     if not xs:
         px = [p[0] for p in pads.values()] or [0]; py = [p[1] for p in pads.values()] or [0]
         xs, ys = [min(px) - 1, max(px) + 1], [min(py) - 1, max(py) + 1]
     return (min(xs), min(ys), max(xs), max(ys)), pads
+
+
+DRILLS = {}
 
 
 def rot(p, a):  # KiCad: positive angle is CCW on screen with y down
@@ -86,19 +93,34 @@ def edge_place(cy, pads, edge, along):
 
 
 def anchors():
+    """hand floorplan (2026-12-16). Top: module + I/O; bottom strip = HDMI | PD/USB-C | pack | wide buck | dock.
+    Back: charger under the left of the module, M.2 under PCIe (x 47-62), bucks in the right column."""
     return {
         'U1': (48.0, 37.575, 90, 'F'),
         'H1': (4.0, 4.0, 0, 'F'), 'H2': (96.0, 4.0, 0, 'F'), 'H3': (4.0, 62.0, 0, 'F'), 'H4': (96.0, 62.0, 0, 'F'),
         'H5': (36.3, 23.3, 0, 'F'), 'H6': (77.3, 23.3, 0, 'F'),
         # I/O edge (y 79)
-        'J34': ('B', 17.0, 'F'), 'J11': ('B', 35.0, 'F'), 'J12': ('B', 50.0, 'F'), 'J10': ('B', 76.0, 'F'),
-        # sides beside the module
-        'J32': ('L', 22.0, 'F'), 'J33': ('R', 22.0, 'F'),
-        'J13': ('L', 42.0, 'F'), 'J20': ('L', 52.0, 'F'),
-        'J21': ('R', 38.0, 'F'), 'J22': ('R', 46.0, 'F'), 'J30': ('R', 54.0, 'F'),
-        'SW1': ('T', 91.5, 'F'), 'J1': (8.0, 10.0, 90, 'F'),
-        # back: hat header under the module centre, M.2 card under the left of the module
-        'J40': (62.0, 72.0, 90, 'B'), 'J31': (20.0, 52.0, 180, 'B'),
+        'J34': ('B', 14.0, 'F'), 'J12': ('B', 31.0, 'F'), 'J11': ('B', 45.5, 'F'), 'J10': (75.3, 76.5, 90, 'F'),
+        # left edge: both cameras next to the CSI pins (x 15-23)
+        'J32': ('L', 18.0, 'F'), 'J33': ('L', 38.0, 'F'),
+        # right edge: audio, fan, pack taps, mic array, switch
+        'J21': ('R', 13.2, 'F'), 'J22': ('R', 23.8, 'F'), 'J30': ('R', 33.2, 'F'), 'J13': ('R', 44.0, 'F'),
+        'J20': ('L', 52.0, 'F'), 'SW1': ('T', 87.7, 'F'), 'J1': (92.0, 70.0, 0, 'F'),
+        # top, bottom strip
+        'U31': (26.0, 58.0, 0, 'F'), 'U34': (19.0, 62.0, 0, 'F'), 'U32': (13.0, 60.0, 0, 'F'),
+        'U12': (44.0, 61.0, 0, 'F'), 'U11': (47.0, 66.5, 0, 'F'),
+        'C19': (69.0, 63.0, 0, 'F'), 'L1': (83.0, 62.0, 0, 'F'), 'Q1': (66.0, 71.0, 0, 'F'), 'Q2': (72.0, 71.0, 0, 'F'),
+        'U5': (90.0, 52.0, 0, 'B'),
+        # back
+        'J31': (54.5, 54.0, 180, 'B'), 'J40': (62.0, 64.0, 90, 'B'),
+        'U30': (37.5, 54.0, 0, 'B'),
+        'U14': (91.0, 30.0, 0, 'B'), 'L10': (91.0, 18.0, 0, 'B'),
+        'U16': (12.0, 62.0, 90, 'B'),
+        'U3': (80.0, 71.5, 0, 'B'),
+        'U6': (25.0, 24.0, 0, 'B'), 'L3': (25.0, 15.0, 0, 'B'),
+        'U7': (13.0, 30.0, 0, 'B'), 'L4': (13.0, 21.0, 0, 'B'),
+        'L2': (89.0, 60.0, 0, 'B'),
+        'U4': (72.0, 52.0, 0, 'B'), 'Q3': (78.0, 52.0, 0, 'B'),
     }
 
 
@@ -134,8 +156,16 @@ def main():
         b = box(fps[ref][0], x, y, a)
         if side == 'B':
             b = (2 * x - b[2], b[1], 2 * x - b[0], b[3])
-        for s in (('F', 'B') if ref in THT else (side,)):
-            boxes[s][ref] = b
+        boxes[side][ref] = b
+        if ref == 'U1':                      # own side: socket strip + latches; the module is handled by MODULE
+            del boxes['F']['U1']
+            for k, (lx0, ly0, lx1, ly1) in enumerate([(-13.93, -39.5, 0.5, 39.5), (0.5, -39.5, 22.575, -33.5), (0.5, 33.5, 22.575, 39.5)]):
+                boxes['F']['U1#%d' % k] = box((lx0, ly0, lx1, ly1), x, y, a)
+        if ref in THT:                       # the other side: only the drilled pads
+            o = 'B' if side == 'F' else 'F'
+            for k, (px, py, d) in enumerate(DRILLS[parts[ref][0]]):
+                q = rot((-px if side == 'B' else px, py), a); r = d / 2 + 0.2
+                boxes[o]['%s#d%d' % (ref, k)] = (x + q[0] - r, y + q[1] - r, x + q[0] + r, y + q[1] + r)
         return b
 
     for ref, sp in anchors().items():
@@ -152,7 +182,7 @@ def main():
         ks = list(boxes[s])
         for i, a in enumerate(ks):
             for b in ks[i + 1:]:
-                if overlap(boxes[s][a], boxes[s][b], 0) and not {a, b} & {'H5', 'H6'} - {a, b} == set():
+                if a.split('#')[0] != b.split('#')[0] and overlap(boxes[s][a], boxes[s][b], 0):
                     print('anchor overlap %s: %s %s' % (s, a, b))
 
     def pin_world(ref, pin):
@@ -165,6 +195,7 @@ def main():
 
     def cost(ref, x, y, a, side):
         c = 0.0
+        sig = set(n for n in parts[ref][2].values() if n not in RAILS and not n.startswith('unconnected'))
         for pin, net in parts[ref][2].items():
             if net in RAILS or net.startswith('unconnected'):
                 continue
@@ -175,7 +206,11 @@ def main():
             others = [pin_world(o, p2) for o in placed for p2, n2 in parts[o][2].items() if n2 == net]
             if others:
                 c += min(math.dist(here, o) for o in others)
-        return c + (2.0 if side == 'B' else 0.0)
+        # stay on the side of the parts you share signal nets with (a via per connection otherwise)
+        sides = [placed[o][3] for o in placed for n in parts[o][2].values() if n in sig]
+        if sides:
+            c += 6.0 * sum(1 for t in sides if t != side) / len(sides)
+        return c + (1.0 if side == 'B' else 0.0)
 
     def deg(r):
         return sum(1 for n in parts[r][2].values() if n not in RAILS)
@@ -207,10 +242,9 @@ def main():
                             b = (2 * x - b[2], b[1], 2 * x - b[0], b[3])
                         if not inside(b):
                             continue
-                        if 'F' in ((side,) if ref not in THT else ('F',)) and not is_low and overlap(b, MODULE, 0):
+                        if side == 'F' and not is_low and overlap(b, MODULE, 0):
                             continue
-                        chk = ('F', 'B') if ref in THT else (side,)
-                        if any(overlap(b, bb) for s in chk for bb in boxes[s].values()):
+                        if any(overlap(b, bb) for bb in boxes[side].values()):
                             continue
                         c = cost(ref, x, y, a, side) + 0.3 * r
                         if best is None or c < best[0]:
