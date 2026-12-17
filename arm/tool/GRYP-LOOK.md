@@ -76,23 +76,32 @@ The scroll plate is the one worth a second look if holding without current matte
 
 | | gryp v2 | gryp D | gryp mini v2 (sizing, not drawn) | gryp mini D |
 |---|---:|---:|---:|---:|
-| mass with tool half | 576 g | **608 g** (+32 g, +5.6%) | 402 g | **466 g** (+64 g, +15.9%) |
-| cost q1 / q10 (est) | $203 / $138 | $269 / $167 | $166 / $116 | $225 / $142 |
-| size | 70 x 56 x 90 box, racks out to 126, motor 51 off one side | Ø66 column, 145 x 60 crossbar | not drawn | Ø66 column, 102 x 57 crossbar |
-| chuk flange to jaw tip | 129 mm | 143 mm | not drawn | 125 mm |
+| mass with tool half | 576 g | **608 g** (+32 g, +5.6%) | 402 g | **438 g** (+36 g, +8.9%) |
+| cost q1 / q10 (est) | $203 / $138 | $269 / $167 | $166 / $116 | $222 / $141 |
+| size | 70 x 56 x 90 box, racks out to 126, motor 51 off one side | Ø66 column, 145 x 60 crossbar | not drawn | Ø66 column, 102 x 57 crossbar, Ø57 deck step |
+| chuk flange to jaw tip | 129 mm | 143 mm | not drawn | 123 mm |
 
 Payload left at the chuk (published, continuous, straight out):
 
 | arm | published | v2 | D |
 |---|---:|---:|---:|
-| lymb mini + gryp mini | 0.60 kg | 0.20 | **0.13** |
+| lymb mini + gryp mini | 0.60 kg | 0.20 | **0.16** |
 | lymb pro + gryp | 1.00 kg | 0.42 | **0.39** |
 | lymb max + gryp | 3.00 kg | 2.42 | **2.39** |
 
-**Flag: gryp mini is over the 10% line (+15.9%).** The column is sized by the motor, which is the same on both, so
-the mini carries a full-size wrist on a small bar. 8 g of the 64 g is the shim. The mini's v2 figure was a first
-sizing with estimated plates, so the comparison is rough. It leaves 0.13 kg on a lymb mini: Cam's call whether
-that's a product.
+**gryp mini slimmed (Cam, 2026-12-17: "slim the mini").** The first D cut was 466 g (+15.9%), over the 10% line.
+Now 438 g (+8.9%), all modelled. Motor plus tool half is 276 g and fixed, so this is close to the floor without a
+smaller motor. What changed, mini only:
+- **No shim ring (-7.7 g, -2 mm).** The top disc is Ø57, 2 mm (the mini's plate gauge), and stands proud of the shell
+  as a step under the chuk. It is the 2 mm that keeps the ring skirt (r 29.2 to 32) clear; the shell stops under it
+  with a closed lid. Spines end under the lid and run a tab (inside r 29) up into a slot in the disc.
+- **4 standoffs in place of the spacer ring (-10.7 g).** Ø7 x 7 on 4 of the EduLite's 8x M3 on Ø41.5.
+- **Windowed plates (-4.6 g).** Outer corners past the bars and spines, and the centre past the pinion.
+- **Top disc bore Ø30** (it was Ø12).
+- Kept: spine width, shell wall, carriers, hub. The hub is the pinion drive; the spines are the motor's heat path.
+The mini's v2 figure was a first sizing with estimated plates, so the comparison is rough. Payload left on a lymb
+mini goes from 0.13 to 0.16 kg (0.20 with v2). gryp keeps the shim; the same deck step would save it about 10 g
+but changes its look at the chuk, so it isn't done.
 
 ## Open, for Cam and for gryp engineering
 
@@ -108,7 +117,8 @@ that's a product.
 - **Accent colour.** The lymb skin's J7 inlay is Make green (`skin_v10.py`). These renders draw it warm amber to
   match the pads and the pilot-light brief. One of the two has to change.
 - **Chuk finish.** The renders show the chuk ring and adapter black anodized. Engineering has them plain.
-- **Ring skirt vs the top plate.** Real in v2 (the skirt hangs 1.5 mm below the tool plate); the shim is my fix.
+- **Ring skirt vs the top plate.** Real in v2 (the skirt hangs 1.5 mm below the tool plate). gryp-nub made it a rule for
+  every chuk tool: keep clear inside r 29 for 2 mm under the plate. gryp uses a shim, gryp mini a proud Ø57 deck.
 - **Grip face.** TPU pad replaces the serrated alu tip. The μ 0.5 in the hold table wasn't re-run.
 - **Longer and wider.** 14 mm longer flange to tip than v2, and the crossbar is 145 mm wide against v2's 126 with
   racks out.

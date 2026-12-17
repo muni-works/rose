@@ -25,8 +25,8 @@ from gryp3 import box, cyl, U, DIFF, mbox, mcyl, msph, hull, vol, RHO, MATS, FLI
 
 GY, SPW, RCOL = 25.0, 32.0, 33.0     # spine inner half-gap (EduLite Ø46 + pads), spine width, column radius
 SIZES = {
-    'gryp': dict(PL=35.0, BAR=99.0, W=1.6, SMALL=29.0, T=3.175, R=10.0, TRAVEL=50.0, RK=10.0, FW=20.0, JAW=43.0, RB=12.0),
-    'mini': dict(PL=28.0, BAR=5.0, W=1.3, SMALL=8.0, T=2.0, R=8.0, TRAVEL=30.0, RK=8.0, FW=16.0, JAW=30.0, RB=11.0),
+    'gryp': dict(PL=35.0, BAR=99.0, W=1.6, SMALL=29.0, T=3.175, R=10.0, TRAVEL=50.0, RK=10.0, FW=20.0, JAW=43.0, RB=12.0, LITE=False),
+    'mini': dict(PL=28.0, BAR=5.0, W=1.3, SMALL=8.0, T=2.0, R=8.0, TRAVEL=30.0, RK=8.0, FW=16.0, JAW=30.0, RB=11.0, LITE=True),
 }
 
 
@@ -54,8 +54,18 @@ class Gryp4(G.Gryp):
         self._mech()
         self._skin()
 
+    # LITE (gryp mini, Cam 2026-12-17 "slim the mini"): no shim ring. The top disc (Ø57, = NECK thick) stands proud of the
+    # shell and is itself the 2 mm under the chuk tool plate that keeps the ring skirt (r 29.2-32) clear; the shell stops
+    # at the disc underside. Spines end under a lid, with a tab up into the disc. EduLite on 4 standoffs, not a ring.
+    # Plates windowed where nothing rides. Top disc bore Ø30.
+    def neck(self):
+        return 0.0 if self.LITE else NECK
+
+    def zs(self):                                # shell top
+        return self.ZT if self.LITE else self.ZD
+
     def seat(self):
-        return self.ZD + NECK + CHUK_T
+        return self.ZD + self.neck() + CHUK_T
 
     def _mech(s):
         T, R, RK, z1, z2, z3, zm = s.T, s.R, s.RK, s.z1, s.z2, s.z3, s.zm
@@ -64,31 +74,56 @@ class Gryp4(G.Gryp):
         xs0, xs1 = TT + T - 0.5, s.TRAVEL + TT + T + s.CAR + 1.0
         slots = [box(-xs1, ya - 0.5, -1, -xs0, yb + 0.5, T + 1), box(xs0, -yb - 0.5, -1, xs1, -ya + 0.5, T + 1)]   # narrow notches: the plate stays one piece
         PW = GY + T
-        s.add('plate_bottom', DIFF(box(-s.PL, -PW, 0, s.PL, PW, T), slots + [cyl(0, 0, -1, 8, T + 2)]), 'g_plate')
-        a_b = 2 * s.PL * 2 * PW - 2 * (s.PL - xs0) * (yb - ya + 1) - math.pi * 64
-        s.add('plate_motor', DIFF(box(-s.PL, -PW, z2, s.PL, PW, z3), [cyl(0, 0, z2 - 1, 17.5, T + 2)]), 'g_plate')
-        a_m = 2 * s.PL * 2 * PW - math.pi * 17.5 ** 2
-        for sy, nm in ((-1, 'spine_a'), (1, 'spine_b')):
-            s.add(nm, box(-SPW / 2, sy * GY, 0, SPW / 2, sy * (GY + T), s.ZD), 'g_drum')
-        a_s = 2 * SPW * s.ZD
-        s.add('plate_top', DIFF(cyl(0, 0, s.ZT, RCOL - s.W - 0.3, T), [cyl(0, 0, s.ZT - 1, 6, T + 2)]), 'g_plate')
-        a_t = math.pi * ((RCOL - s.W - 0.3) ** 2 - 36)
+        bar_t = min(GY - (yb + 0.3), s.BAR)
+        win = lambda z0, xc: []
+        a_w = lambda xc: 0.0
+        if s.LITE:      # windows where nothing rides: the outer corners past the bars and spines, and the centre past the pinion
+            yo, xo = yb + 0.3 + bar_t + 1.0, SPW / 2 + 3.0
+            def win(z0, xc):
+                w = [box(sx * xo, sy * yo, z0 - 1, sx * (s.PL + 1), sy * (PW + 1), z0 + T + 1) for sx in (-1, 1) for sy in (-1, 1)]
+                return w + [box(sx * xc, -(R - 3), z0 - 1, sx * (s.PL - 3), R - 3, z0 + T + 1) for sx in (-1, 1)]
+            a_w = lambda xc: 4 * (s.PL - xo) * (PW - yo) + 2 * (s.PL - 3 - xc) * 2 * (R - 3)
+        s.add('plate_bottom', DIFF(box(-s.PL, -PW, 0, s.PL, PW, T), slots + [cyl(0, 0, -1, 8, T + 2)] + win(0, 13.0)), 'g_plate')
+        a_b = 2 * s.PL * 2 * PW - 2 * (s.PL - xs0) * (yb - ya + 1) - math.pi * 64 - a_w(13.0)
+        s.add('plate_motor', DIFF(box(-s.PL, -PW, z2, s.PL, PW, z3), [cyl(0, 0, z2 - 1, 17.5, T + 2)] + win(z2, 19.0)), 'g_plate')
+        a_m = 2 * s.PL * 2 * PW - math.pi * 17.5 ** 2 - a_w(19.0)
+        if s.LITE:      # spines end under the shell's lid; a tab (inside r 29) runs up into a slot in the top disc
+            ztop, tab = s.ZT - s.W - 0.2, 8.0
+            for sy, nm in ((-1, 'spine_a'), (1, 'spine_b')):
+                s.add(nm, U([box(-SPW / 2, sy * GY, 0, SPW / 2, sy * (GY + T), ztop), box(-tab, sy * GY, ztop - 1, tab, sy * (GY + T), s.ZD)]), 'g_drum')
+            a_s = 2 * (SPW * ztop + 2 * tab * (s.ZD - ztop))
+            rt, rh = 28.5, 15.0
+        else:
+            for sy, nm in ((-1, 'spine_a'), (1, 'spine_b')):
+                s.add(nm, box(-SPW / 2, sy * GY, 0, SPW / 2, sy * (GY + T), s.ZD), 'g_drum')
+            a_s = 2 * SPW * s.ZD
+            rt, rh = RCOL - s.W - 0.3, 6.0
+        s.add('plate_top', DIFF(cyl(0, 0, s.ZT, rt, T), [cyl(0, 0, s.ZT - 1, rh, T + 2)]), 'g_plate')
+        a_t = math.pi * (rt ** 2 - rh ** 2)
         s.mass += [('bottom plate + motor plate, %.0f x %.0f, black anodized' % (2 * s.PL, 2 * PW), al((a_b + a_m) * T), 'geometry'),
                    ('2x spine %g x %.0f (frame + heat path), black anodized' % (SPW, s.ZD), al(a_s * T), 'geometry'),
-                   ('top disc Ø%.0f (the visible deck)' % (2 * (RCOL - s.W - 0.3)), al(a_t * T), 'geometry')]
-        bar_t = min(GY - (yb + 0.3), s.BAR)                          # mini: a 5 mm strip on tabs from the plates, not a full block
+                   ('top disc Ø%.0f/Ø%.0f (the visible deck)' % (2 * rt, 2 * rh), al(a_t * T), 'geometry')]
+        # mini: a 5 mm strip on tabs from the plates, not a full block
         for sy, nm in ((-1, 'bar_a'), (1, 'bar_b')):                 # POM backing bars: each rack runs between the pinion and one
             s.add(nm, box(-s.PL, sy * (yb + 0.3), z1, s.PL, sy * (yb + 0.3 + bar_t), z2), 'g_pom')
         s.mass.append(('2x POM backing bar %.0f x %.1f x %.1f' % (2 * s.PL, bar_t, z2 - z1), 2 * 2 * s.PL * bar_t * (z2 - z1) * RHO['pom'] / 1000.0, 'geometry'))
-        s.add('chuk_neck', DIFF(cyl(0, 0, s.ZD, CHUK_R, NECK), [cyl(0, 0, s.ZD - 1, 15, NECK + 2)]), 'g_plate')
-        s.add('chuk_tool_plate', cyl(0, 0, s.ZD + NECK, CHUK_R, CHUK_T), 'g_plate')
-        s.mass.append(('shim ring Ø52/Ø30 x %g under the chuk tool plate (ring skirt clearance)' % NECK, al(math.pi * (CHUK_R ** 2 - 225) * NECK), 'geometry'))
+        if not s.LITE:
+            s.add('chuk_neck', DIFF(cyl(0, 0, s.ZD, CHUK_R, NECK), [cyl(0, 0, s.ZD - 1, 15, NECK + 2)]), 'g_plate')
+        s.add('chuk_tool_plate', cyl(0, 0, s.ZD + s.neck(), CHUK_R, CHUK_T), 'g_plate')
+        if not s.LITE:
+            s.mass.append(('shim ring Ø52/Ø30 x %g under the chuk tool plate (ring skirt clearance)' % NECK, al(math.pi * (CHUK_R ** 2 - 225) * NECK), 'geometry'))
         s.add('hub', cyl(0, 0, zm - 6.2, 16, 6), 'g_plate')
-        s.add('el05_spacer', DIFF(cyl(0, 0, z3, 23, 7), [cyl(0, 0, z3 - 1, 17.5, 9)]), 'g_drum')
+        if s.LITE:      # 4 standoffs on 4 of the EduLite's 8x M3 on Ø41.5 (gen_gryp.py), in place of the ring
+            sd = [cyl(20.75 * math.cos(math.radians(45 + 90 * k)), 20.75 * math.sin(math.radians(45 + 90 * k)), z3, 3.5, 7) for k in range(4)]
+            s.add('el05_spacer', U(sd), 'g_drum')
+            a_sp = 4 * math.pi * (3.5 ** 2 - 1.6 ** 2) * 7
+        else:
+            s.add('el05_spacer', DIFF(cyl(0, 0, z3, 23, 7), [cyl(0, 0, z3 - 1, 17.5, 9)]), 'g_drum')
         s.add('el05', U([cyl(0, 0, zm + 3, 23, 41), cyl(0, 0, zm, 12, 3)]), 'g_drum')
         s.add('el05_conn', box(22, -8, zm + 13, 27, 8, zm + 33), 'g_drum')
         s.add('bearing_688', DIFF(cyl(0, 0, -1.8, 8, 5), [cyl(0, 0, -2.8, 4, 7)]), 'g_steel')
-        s.mass += [('EduLite 05', 242.0, 'sheet'), ('hub disc Ø32x6 + spacer ring Ø46/Ø35x7, 6061', 26.0, 'gen_gryp numbers'),
+        s.mass += [('EduLite 05', 242.0, 'sheet'), ('hub disc Ø32x6, 6061', 13.0, 'gen_gryp numbers'),
+                   ('4x standoff Ø7/Ø3.2 x 7, 6061' if s.LITE else 'spacer ring Ø46/Ø35x7, 6061', al(a_sp) if s.LITE else 13.0, 'geometry' if s.LITE else 'gen_gryp numbers'),
                    ('thermal gap pads, EduLite can to both spines', 4.0, 'est')]
         pin = [cyl(0, 0, z1 + 0.2, R - 1, RK), cyl(0, 0, -1.0, 4, zm - 0.5 + 1.0)]
         if s.detail:
@@ -131,16 +166,20 @@ class Gryp4(G.Gryp):
         rb = s.RB - d
         bar = lambda hx, z0, z1: [msph((sx * (hx - s.RB), sy * (s.HY - s.RB), z), rb) for sx in (-1, 1) for sy in (-1, 1) for z in (z0 + s.RB, z1 - s.RB)]
         zlo, zhi = s.zb0, max(s.zb1, s.zb0 + 2 * s.RB + 0.5)
-        col = mcyl((0, 0, zhi + 20.0), RCOL - d, s.ZD - zhi - 20.0, seg=96)       # starts where the flare tops out: nothing pokes through the bar
+        ztop = s.zs() - (d if s.LITE else 0.0)                                    # LITE: closed lid at the top
+        col = mcyl((0, 0, zhi + 20.0), RCOL - d, ztop - zhi - 20.0, seg=96)       # starts where the flare tops out: nothing pokes through the bar
         flare = hull([mcyl((0, 0, zhi + 20.0), RCOL - d, 1.0, seg=96)] + bar(s.HX * 0.80, zlo, zhi))
         return hull(bar(s.HX, zlo, zhi)) + col + flare
 
     def _skin(s):
         T, W = s.T, s.W
         shell = s._body(0.0) - s._body(W)
-        shell -= mcyl((0, 0, s.ZT - 0.5), RCOL - W, 20, seg=96)                                  # the top disc sits flush in the deck
+        if s.LITE:
+            shell -= mcyl((0, 0, s.ZT - W - 1), 25.0, W + 2, seg=96)                              # lid opening; the top disc sits on the lid
+        else:
+            shell -= mcyl((0, 0, s.ZT - 0.5), RCOL - W, 20, seg=96)                              # the top disc sits flush in the deck
         for sy in (-1, 1):                                                                       # flats: the spines show, flush
-            shell -= mbox(-SPW / 2 - 0.2, sy * (GY - 0.2), s.zflat, SPW / 2 + 0.2, sy * 60, s.ZD + 5)
+            shell -= mbox(-SPW / 2 - 0.2, sy * (GY - 0.2), s.zflat, SPW / 2 + 0.2, sy * 60, (s.ZT - W - 0.2) if s.LITE else s.ZD + 5)
         xs = s.TRAVEL + TT + T + 1.5
         shell -= mbox(-xs, -s.FW / 2 - 1.0, s.zb0 - 1, xs, s.FW / 2 + 1.0, s.zb0 + W + 1)        # jaw slot
         if s.size == 'gryp':
