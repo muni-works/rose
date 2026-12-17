@@ -135,12 +135,18 @@ RC = 0.30            # corner radius / half-depth (cortex plan corner)
 #   flare - each sleeve grows toward its drum over the last ~35 mm, held to a range-safe width (LYMB_ID_FLARE_MAX x Rp)
 #   round - wrist sleeve corners rounded into the drums' language (LYMB_ID_WRIST_RC)
 #   base  - the desk base is one turned form: the J1 drum coves into the foot, no stacked pucks
-ID = set(x for x in os.environ.get('LYMB_ID', '').split(',') if x)
+ID = set(x for x in os.environ.get('LYMB_ID', 'sleek').split(',') if x)   # 2026-12-17: sleek is the default (Cam via shop); LYMB_ID=none for the v10.8 skin
 #   mono  - one object: drums in the links' own material and finish, flush soft faces (no rim, no eye), softer
 #           (squircle) sections everywhere (LYMB_ID_RC), J3 a bare hairline; the orange J7 ring the only accent
 if 'mono' in ID:
     ID |= {'soft', 'noeye', 'smooth', 'round', 'base'}
+#   sleek - (Cam 2026-12-17 "make the bicep simpler, everything rounded and sleek like z1 or cobot"): each sleeve's
+#           section curves wrapped in their tightest bump-free envelope (concave hull: the ends keep their width, so
+#           range holds), PCHIP between, rounder sections (LYMB_ID_RC), soft drums, no J3 trim ring
+if 'sleek' in ID:
+    ID |= {'soft', 'noeye', 'smooth', 'hull'}   # the wrist keeps its block (the shop: it reads well; rounder, its corners bared the structure)
 MONO_RC = float(os.environ.get('LYMB_ID_RC', 0.55))
+NEED_CORNERS = os.environ.get('LYMB_ID_CORNERS', '1') == '1'
 
 
 def rr_ring(c, v, w, a, b, rc, k=10):
@@ -155,13 +161,19 @@ def rr_ring(c, v, w, a, b, rc, k=10):
     return c[None, :] + P[:, :1] * v[None, :] + P[:, 1:] * w[None, :]
 
 
-def sleeve(stations, u=(1, 0, 0), v=(0, 1, 0), w=(0, 0, 1), sub=6, rc_k=RC, origin=(0.0, 0.0, 0.0)):
+def sleeve(stations, u=(1, 0, 0), v=(0, 1, 0), w=(0, 0, 1), sub=6, rc_k=RC, origin=(0.0, 0.0, 0.0), soften=True):
     """A lofted (not hulled) sleeve: rounded-rectangle stations (s, a, b, cw) - a along v, b along w -
     smoothstep-interpolated, stitched ring to ring, capped flat. Watertight."""
     u, v, w = (np.asarray(x, float) for x in (u, v, w))
     org = np.asarray(origin, float)
-    if 'mono' in ID:
-        rc_k = max(rc_k, MONO_RC)
+    if ('mono' in ID or 'sleek' in ID) and MONO_RC > rc_k and soften:
+        # a rounder corner cuts in 0.41 x its radius on the diagonal: grow the section by 0.3 x the extra radius
+        # (both a and b, so the diagonal grows 0.42 x) and the structure the old corner covered stays covered
+        g = float(os.environ.get('LYMB_ID_GROW', 0.0)) * (MONO_RC - rc_k)
+        stations = [(x, a + g * min(a, b), b + g * min(a, b), cw) for x, a, b, cw in stations]
+        rc_k = MONO_RC
+    if 'hull' in ID and len(stations) > 2 and abs(u[0] - 1) < 1e-9:   # the arm's sleeves, not the turret (its skirt -> neck must stay a step)
+        stations = hull(stations)
     st = sorted(stations)
     rings = []
     if 'smooth' in ID and len(st) > 2:   # ID 'smooth': one monotone spline through the stations (PCHIP) - smoothstep per
@@ -169,9 +181,11 @@ def sleeve(stations, u=(1, 0, 0), v=(0, 1, 0), w=(0, 0, 1), sub=6, rc_k=RC, orig
         from scipy.interpolate import PchipInterpolator
         A = np.array(st, dtype=float)
         A = A[np.concatenate([[True], np.diff(A[:, 0]) > 1e-6])]
-        f = PchipInterpolator(A[:, 0], A[:, 1:], axis=0)
+        E_ = np.stack([A[:, 1], A[:, 3] + A[:, 2], A[:, 3] - A[:, 2]], axis=1)   # a, the outer edge, the inner edge: a
+        f = PchipInterpolator(A[:, 0], E_, axis=0)                                  # monotone spline on each edge keeps it
         ss = np.concatenate([np.linspace(A[i, 0], A[i + 1, 0], 2 * sub, endpoint=False) for i in range(len(A) - 1)] + [A[-1:, 0]])
-        for x, (a, b, cw) in zip(ss, f(ss)):
+        for x, (a, top, bot) in zip(ss, f(ss)):                                     # outside the stations' need (b, cw apart
+            b, cw = (top - bot) / 2, (top + bot) / 2                                # let the inner edge sag between them)
             rings.append(rr_ring(org + x * u + cw * w, v, w, a, b, rc_k * min(a, b)))
         st = []
     for (s0, a0, b0, c0), (s1, a1, b1, c1) in zip(st, st[1:]):
@@ -209,13 +223,26 @@ def need(P, ax, s0, s1, nst, perp=(1, 2), seams=()):
         keep &= np.hypot(P[:, o_[0]] - c[o_[0]], P[:, o_[1]] - c[o_[1]]) > r
     Q = P[keep]
     out = []
-    h = (s1 - s0) / (nst - 1) * 0.6
+    h = (s1 - s0) / (nst - 1) * (1.0 if ('sleek' in ID or 'mono' in ID) else 0.6)   # sleek: every point in both neighbours' window,
+    # so any spline that stays between two stations' values covers it (0.6 relied on smoothstep lingering near each station)
     for s in np.linspace(s0, s1, nst):
         m = np.abs(Q[:, ax] - s) < h
         if m.sum() < 3:
             out.append((s, 0.0, 0.0, 0.0))
             continue
-        out.append((s, np.abs(Q[m, perp[0]]).max() + MARGIN, np.abs(Q[m, perp[1]] - F.Z_SH * 1e3 * (perp[1] == 2)).max() + MARGIN, 0.0))
+        ya, zb = np.abs(Q[m, perp[0]]), np.abs(Q[m, perp[1]] - F.Z_SH * 1e3 * (perp[1] == 2))
+        a, b = ya.max() + MARGIN, zb.max() + MARGIN
+        if ('sleek' in ID or 'mono' in ID) and NEED_CORNERS:   # corner-aware: grow (both ways) only where the rounder
+            for k_ in range(64):                                 # corner would bare a point - not the whole sleeve.
+                r = MONO_RC * min(a, b)                          # a (lateral, along the joint axes) first: the folds
+                dy, dz = np.maximum(ya - (a - r), 0), np.maximum(zb - (b - r), 0)   # sweep in the b plane, so a costs
+                if (np.hypot(dy, dz) <= r - MARGIN * 0.5).all():                     # no range; b only past 8 mm
+                    break
+                if k_ < 32:
+                    a += 0.25
+                else:
+                    a, b = a + 0.25, b + 0.25
+        out.append((s, a, b, 0.0))
     return out
 
 
@@ -324,6 +351,33 @@ def flare(st, ends, L=35.0):
                 b, cw = b + (bt - b) * t, cw * (1 - t)
         out.append((x, a, b, cw))
     return out
+
+
+def _hull_top(x, y):
+    """The tightest single-peak envelope over y(x): rising running max up to the peak, falling after. Fills every
+    dip (the ripples) but keeps a deliberate taper toward a joint exactly as it was - a concave hull bridged the
+    elbow's lateral step-in and cost J4 ~20 deg."""
+    y = np.asarray(y, float)
+    k = int(np.argmax(y))
+    out = y.copy()
+    out[:k + 1] = np.maximum.accumulate(y[:k + 1])
+    out[k:] = np.maximum.accumulate(y[k:][::-1])[::-1]
+    return out
+
+
+def hull(st):
+    """ID 'hull': a(s), the outer edge cw + b and the inner edge cw - b each wrapped in its concave envelope."""
+    A = np.array(sorted(st), dtype=float)
+    nz = (A[:, 1] > 0) & (A[:, 2] > 0)       # a station with no structure in its window (inside a drum) is (s, 0, 0, 0):
+    if nz.any() and not nz.all():             # give it its nearest real neighbour's section, so the spline doesn't dive to it
+        idx = np.flatnonzero(nz)
+        for i in np.flatnonzero(~nz):
+            A[i, 1:] = A[idx[np.argmin(np.abs(idx - i))], 1:]
+    s = A[:, 0]
+    a = _hull_top(s, A[:, 1])
+    top = _hull_top(s, A[:, 3] + A[:, 2])
+    bot = -_hull_top(s, -(A[:, 3] - A[:, 2]))
+    return [(float(s[i]), float(a[i]), float((top[i] - bot[i]) / 2), float((top[i] + bot[i]) / 2)) for i in range(len(s))]
 
 
 def fair(st, deg=3):
@@ -444,7 +498,7 @@ def skin_parts():
         lo, nh3 = perforate(lo, x3a, x3b, zs, d=1.4, pitch=2.2, skip=(front,), field=True, front=front)
     out += [('upper', 'upper', loc(lo, 'upper'), 'skin'), ('upperd', 'upperd', loc(hi, 'upperd'), 'skin')]
     # v10.5: J3 is a 1.5 mm dark parting line with a 0.8 mm gunmetal hairline inset 0.6 mm (catches light only grazing)
-    if 'mono' not in ID:
+    if 'mono' not in ID and 'sleek' not in ID:
         out.append(('ring-J3', 'upperd', loc(band(ua, 0, X3, width=0.8, grow=-0.6), 'upperd'), 'trim'))
     # ---- forearm: slimmer than the upper arm, tapering to the wrist
     P = xr(np.concatenate([Pw('fore'), Pw('yoke'), cab]), U - 80, Wm + 60)
@@ -465,7 +519,7 @@ def skin_parts():
     if 'flare' in ID:
         stw = flare(stw, [(Wm + Rp['J6'] + GAP, FMAX * Rp['J6'], 1)])
     wrc = float(os.environ.get('LYMB_ID_WRIST_RC', 0.5)) if 'round' in ID else RC
-    wa = seam_cut(sleeve(stw, origin=(0, 0, zs), rc_k=wrc), *seam('J6'))
+    wa = seam_cut(sleeve(stw, origin=(0, 0, zs), rc_k=wrc, soften='round' in ID or 'mono' in ID), *seam('J6'))
     LOFTS['wrist'] = dict(st=taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), kw=dict(origin=(0, 0, zs)), seams=[seam('J6')],
                           grid=((S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0))
     wv = wa.copy() if V108 else perforate(wa, (S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0, zs)[0]   # v10.8: sealed
