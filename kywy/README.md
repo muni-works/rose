@@ -182,3 +182,16 @@ kywy is priced at **$999**. Against the q100 BOM of about $498 (E, `fab/bom.csv`
 ## hart mini, print-ready case (rose `claude/battery-line` @ 2e00cae)
 
 The case is 84 × 88 × 37 mm, up from 72 × 78 × 29. `packing.py` still finds a fit at today's egg size, with nerv LV ≤ 110 × 46 mm. No change is needed.
+
+## Compute after the CM hat (retired by Cam, 2026-12-16)
+
+The compute line is now nerv (body) + nogn (brain): mini = Turing RK1 8 GB, pro = Orin Nano, max = Orin NX. kywy's CM5 hat (40 × 55 mm) is gone.
+
+**nogn mini doesn't fit today's egg.** `packing.py` (BRAIN = 100 × 79 × 22 mm stacked on nerv LV, plus hart mini 84 × 88 × 37) finds no layout until the egg grows **~1.2×** (241 → ~290 mm tall). A Pi-5-sized board (85 × 56) also needs about 1.2× in this search. It's a random search, so read it as "needs a bigger egg", not an exact scale.
+
+Options (PROPOSED, Cam's call):
+1. **nogn mini, egg ×1.2.** Same brain as the rest of the line. Mass is up roughly 15–25 % (G), so redo `sizing.py` (the LX-225 margin was 27 % of peak, so it likely still holds). Cost: RK1 8 GB in place of the CM5 is about +$50–100 per unit (G, the RK1 price isn't checked here) plus the nogn carrier. The q100 BOM goes from ~$498 to ~$600–650 (G), against $999.
+2. **nerv base only, brain on the host (lymb pattern).** The egg stays 241 mm and the BOM drops ~$95. But a $999 robot that needs a computer to walk is a weaker product, and ipse's policy would run off-board.
+3. **A nogn-mini-compatible small carrier** (RK1 is SO-DIMM 260, 69.6 × 45 mm) sized for kywy. That's a second carrier, so it works against "one brain board".
+
+Lean: **1** if the bigger body is acceptable, because the whole line shares one brain. RK1 outputs DisplayPort, not HDMI. kywy has no display port, so that doesn't matter here.

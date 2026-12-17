@@ -1,5 +1,6 @@
 """Envelope packing search: does the battery + nerv + CM5 + neck servo + speaker fit in the egg? Boxes vs an ellipsoid with a 3 mm wall. Set NERV before running."""
 NERV = (110, 46, 8)
+BRAIN = (100, 79, 22)   # nogn mini: 100x79 carrier + RK1 + heatsink
 BATT = (84, 88, 37)   # hart mini print-ready case, claude/battery-line @ 2e00cae
 import itertools, numpy as np
 RX,RY,RZ,OX=92,68,74,-8; WALL=3
@@ -30,14 +31,14 @@ import random
 random.seed(1)
 def perms(e): return set(itertools.permutations(e))
 best=None
-for scale in (1.0,1.05,1.1,1.15):
+for scale in (1.0,1.05,1.1,1.15,1.2,1.25):
     RX,RY,RZ=92*scale,68*scale,74*scale
     found=None
     for _ in range(60000):
         L={**hips}
         L["neck servo"]=((40,20,51),(random.uniform(30,60),0,random.uniform(0,25)))
         L["battery"]=(random.choice(list(perms(BATT))),(random.uniform(-60,20),0,random.uniform(-30,40)))
-        ce=random.choice(list(perms(NERV))); cm=tuple(random.choice([(40,55,12),(55,40,12),(12,55,40),(12,40,55)]))
+        ce=random.choice(list(perms(NERV))); cm=random.choice(list(perms(BRAIN)))
         cp=(random.uniform(-60,40),0,random.uniform(-25,50)); 
         L["carrier"]=(ce,cp)
         # cm5 stacked on carrier along carrier's thin axis
