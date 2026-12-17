@@ -9,11 +9,9 @@ ORANGE, WARM_WHITE, SATIN_BLACK, GRAPHITE = (1.0, 0.26, 0.04), (0.86, 0.84, 0.79
 
 ALU, ALU_DARK = (0.80, 0.80, 0.82), (0.16, 0.165, 0.17)
 CONCEPTS = {
-    # round 2: legs fully covered. one axis: mono (joints = shell) vs two-tone (joints dark, links = shell), white vs black
-    'r2-white-mono':  dict(shell=WARM_WHITE, joint=WARM_WHITE, ring=ORANGE),
-    'r2-white-two':   dict(shell=WARM_WHITE, joint=GRAPHITE, ring=ORANGE),
-    'r2-black-mono':  dict(shell=SATIN_BLACK, joint=SATIN_BLACK, ring=ORANGE),
-    'r2-black-two':   dict(shell=SATIN_BLACK, joint=(0.55, 0.55, 0.56), ring=ORANGE),
+    # round 3: hip actuators enveloped by shoulder pods that grow from the body; shin tapers to the paw
+    'r3-white': dict(shell=WARM_WHITE, joint=WARM_WHITE, ring=ORANGE),
+    'r3-black': dict(shell=SATIN_BLACK, joint=SATIN_BLACK, ring=ORANGE),
 }
 
 
@@ -86,25 +84,28 @@ def frog(cfg):
     for xs in (1, -1):
         for ys in (1, -1):
             hip = Vector((xs * hx, ys * hy, zb))
-            foot = Vector((xs * hx - 0.02, ys * (hy + 0.01), 0.025))
+            foot = Vector((xs * hx - 0.02, ys * (hy + 0.05), 0.025))
             d = (hip - foot).length
             a = math.acos(min(1, d / (2 * L)))
             u = (foot - hip).normalized()
             ang = math.atan2(u.z, u.x) - a
             knee = hip + Vector((math.cos(ang) * L, 0, math.sin(ang) * L))
-            knee.y = ys * (hy + 0.012)
+            knee.y = ys * (hy + 0.05)
             # hip: drum flush with the shell side, flared in; accent ring on the face
-            disc(hip + Vector((0, ys * 0.005, 0)), 0.062, 0.06, joint)
-            disc(hip + Vector((0, ys * 0.036, 0)), 0.042, 0.004, acc)
+            # shoulder pod: a soft volume blended from the body over the actuator; the drum is only its recessed face
+            pod = blob(Vector((xs * (hx - 0.01), ys * (hy - 0.025), zb + 0.012)), (0.085, 0.07, 0.072), shell)
+            disc(hip + Vector((0, ys * 0.043, 0)), 0.05, 0.006, dark)              # shadow-gap ring: the rotating joint seam
+            disc(hip + Vector((0, ys * 0.046, 0)), 0.046, 0.006, shell)            # rotating cap, flush with the pod
+            disc(hip + Vector((0, ys * 0.0495, 0)), 0.014, 0.002, acc)             # small accent dot, the one accent
             # thigh: muscle-shaped cover, wide at the hip, tapering to the knee
-            mid = hip + (knee - hip) * 0.45
+            mid = hip + (knee - hip) * 0.5
             n = (knee - hip).normalized()
-            blob(mid + Vector((0, ys * 0.012, 0)), (0.125, 0.03, 0.05), shell, rot=(0, -math.atan2(n.z, n.x), 0))
+            blob(mid + Vector((0, ys * 0.05, 0)), (0.12, 0.028, 0.045), shell, rot=(0, -math.atan2(n.z, n.x), 0))
             # knee: small sphere, joint tone
             blob(knee, (0.028, 0.03, 0.028), joint)
             # shin: one long tapered blade, cone, soft, ends in a teardrop paw
             sh = (foot - knee); m2 = knee + sh / 2
-            bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=0.022, radius2=0.011, depth=sh.length, location=m2)
+            bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=0.010, radius2=0.020, depth=sh.length, location=m2)
             c = bpy.context.object; c.rotation_euler = (knee - foot).to_track_quat('Z', 'Y').to_euler()
             c.scale = (1.0, 0.8, 1.0)
             put(c, shell, bevel=0.006)
