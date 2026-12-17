@@ -520,6 +520,7 @@
 [c "C150" "1u" "+3V3" "GND"]
 [c "C151" "1u" "+3V3" "GND"]
 
+;; @display (pro / max only: DNP on mini, the RK1 drives DP only, RK1_CHECK.md)
 ;; display: HDMI type A from DP1 (DP and HDMI confirmed for Orin NX/Nano; DSI not used, see OPEN.md).
 ;; TMDS: 100n series + 499R to GND per lane (the Antmicro baseboard pattern; verify vs NVIDIA DG).
 ;; DDC / HPD / CEC through a TXS0108E (1.8 V module side, 5 V HDMI side). DDC pull-ups 2.2k to 5 V.
@@ -566,6 +567,7 @@
 [part "U32" "Power_Protection:TPD4E05U06DQA" "TPD4E05U06 HDMI aux ESD" "Package_SON:USON-10_2.5x1.0mm_P0.5mm"
   #["1" "HDMI_SCL" "2" "HDMI_SDA" "4" "HDMI_HPD" "5" "HDMI_CEC" "3" "GND" "8" "GND"]]
 [flag "PF30" "+5V_HDMI"]
+;; @end
 
 ;; ======================================================================= hat header to nerv (brain-family v3)
 ;; @nerv-only
