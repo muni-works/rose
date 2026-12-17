@@ -252,6 +252,28 @@ How the system cost is built: nerv ~$60 [E] + hat ~$46 at q100 (nx-hat DESIGN.md
 - kore stays the only second PCB (ultra/halo, AGX Orin 32 or T4000).
 - Retire the CM hat.
 
+## 10. Simplified stack: nogn (Cam, 2026-12-16)
+**Intent:** simplify. One compute board, **nogn**. It runs on its own and also stacks on nerv. Own the module eventually, but de-risk first.
+
+**Two products, not four:**
+- **nerv:** the body (STM32, CAN-FD, 48 V, brake, e-stop).
+- **nogn:** the brain. This is the NX hat PCB renamed: SO-DIMM 260 carrier.
+  - **Standalone:** its own power in. USB-C PD, 3S pack/charger, and a 9–58 V wide buck for a dock or VBAT. The NX hat already works without nerv for skul.
+  - **Stacked:** DF40 hat link to nerv (Ethernet, USB, UART, SPI, sync, e-stop, ID). No nerv change.
+  - **Tiers:** set by the fitted module. mini = RK1, pro = Orin Nano 8, max = Orin NX 16.
+- **kore** shrinks to an optional "nogn ultra" (699-pin AGX Orin / T4000). It only gets built if rose needs it.
+
+The earlier "nogn" (RK1 + RK1828 stuffing) folds in as a nogn mini option with an M.2 LLM card.
+
+**Module roadmap: de-risk, then own:**
+1. **v1, bought modules:** RK1, Orin Nano, Orin NX. Ships soonest; all three in stock (section 8).
+2. **v2, muni module:** rose's RK3588S2 chip-down board (8L HDI, 100 × 76), re-laid as an **SO-DIMM 260 card in the RK1/Jetson pin map**.
+   - It drops into the same nogn carrier. No carrier change, and it replaces the RK1 in nogn mini.
+   - Bought Jetsons stay for pro/max: NVIDIA doesn't sell bare Orin silicon.
+3. **Gate for v2:** the RK1 runs fully on nogn (pin check), and volume justifies an HDI LPDDR board. Guess: > 300/yr.
+
+**Rule that makes this work:** the SO-DIMM 260 pin map (RK1 = Jetson) is muni's module contract. Anything muni builds or buys must fit it.
+
 ## Open / unverified
 - Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
 - The DF40 per-pin rating (nerv OPEN.md) is unverified.
