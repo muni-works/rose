@@ -530,7 +530,10 @@ def skin_parts():
     if FK > 0 and 'tube' in ID:   # 2026-12-17 (Cam: "make the middle link a bit larger so it looks more like a human arm"):
         # the forearm starts at FK x the upper arm's section at the elbow and tapers to the wrist, like a forearm
         ue = max(r[1] for r in LOFTS['upper']['st'][-3:])
-        a0 = b0 = max(a0, b0, FK * ue)
+        if TUBE_CIRCLE:
+            a0 = b0 = max(a0, b0, FK * ue)
+        else:   # ovals: match the width only; the fold-plane depth stays as thin as the structure allows
+            a0 = max(a0, FK * ue)
     FE = float(os.environ.get('LYMB_ID_FORE_END', 0.9))   # wrist end / elbow end of the forearm taper
     stf = taper(req, a0, b0, FE * a0, (FE if 'tube' in ID else 0.7) * b0)
     if 'flare' in ID:
