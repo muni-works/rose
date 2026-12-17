@@ -33,7 +33,7 @@ def rows(v, sz):
     out += [
         ('5052 plates (thighs, shins, yokes, walls, decks, neck)', 1, round(450 * k), round(270 * k), f'[est] scaled by structure mass {plate_kg:.1f} kg; needs a SendCutSend quote'),
         ('printed skin, leg covers, caps (PETG) + TPU paws', 1, 140 if big else 90, 95 if big else 60, '[est]'),
-        ('fasteners, clevis pins, rod ends, bearings', 1, 120 if big else 85, 80 if big else 60, '[est] from lymb 70/45 [lymb] + 8 rod ends'),
+        ('fasteners, shoulder-bolt pins + axles, 8 rod ends, knee bushings, angle brackets, PEM standoffs', 1, 240 if big else 180, 170 if big else 130, '[est] frog/fab/<v>/mechanical.csv; lymb fasteners 70/45 [lymb] + linkage hardware'),
         ('nerv limb controller (one per leg pair)', 2, 180, 110, '[est] prototype PCBA; retail target $249 (nerv-ecosystem.md)'),
         (('hart max 12S2P 432 Wh brick' if big else 'hart pro 12S1P 216 Wh brick'), 1, 400 if big else 275, 329 if big else 225,
          '[est] rose battery/BOM.csv: ~$329 / ~$225 at q100 incl. UN38.3; q1 marked up [est]'),

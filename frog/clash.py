@@ -1,6 +1,6 @@
 """frog v2 interference, per variant: every leg part against every body part, front vs rear legs on each side,
 and left vs right legs (the knee motors meet near the centre line). Swept: thigh +/-35 deg about stance, knee
-interior 50..140 deg, ab/ad +/-15 deg (+ = foot out), combined at the corners (ab/ad +/-10 at full back-swing: at +/-15 there the inner thigh plate touches the wall or skin). Intersection volume mm^3 (0 = clear).
+between its hard stops, ab/ad +/-15 deg (+ = foot out), combined at the corners (ab/ad +/-10 at full back-swing: at +/-15 there the inner thigh plate touches the wall or skin). Intersection volume mm^3 (0 = clear).
   uv run ... python frog/clash.py [mini|pro|max]"""
 import itertools
 import os
@@ -45,8 +45,10 @@ def main(v):
     b, _, _ = F.body(g)
     body = {n: man(m) for n, (m, _) in b.items() if not n.startswith(SKIP_BODY)}
     th, kq = g['th'], g['kq']
-    poses = [(0, 0, 0), (35, 0, 0), (-35, 0, 0), (0, 50 - kq, 0), (0, 140 - kq, 0), (0, 0, 15), (0, 0, -15),
-             (35, 0, 15), (35, 0, -15), (-35, 0, 10), (-35, 0, -10), (0, 50 - kq, -15), (0, 50 - kq, 15)]
+    cb = 5 if v == 'max' else 10                                      # ab/ad limit at full back-swing (controller)
+    lo, hi = g['leg'].stop_lo, g['leg'].stop_hi
+    poses = [(0, 0, 0), (35, 0, 0), (-35, 0, 0), (0, lo - kq, 0), (0, hi - kq, 0), (0, 0, 15), (0, 0, -15),
+             (35, 0, 15), (35, 0, -15), (-35, 0, cb), (-35, 0, -cb), (0, lo - kq, -15), (0, lo - kq, 15)]
     nbad = 0
     for p in poses:
         w = run(g, body, *p)

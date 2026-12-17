@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'body'))
 import leg as L          # noqa: E402
 import quad as Q         # noqa: E402
 import legu as U         # noqa: E402
-from manifold3d import CrossSection, FillRule, Manifold   # noqa: E402
+from manifold3d import Mesh, CrossSection, FillRule, Manifold   # noqa: E402
 
 T = L.T
 # xw: half the inner body length between the walls. pack: a hart brick (rose battery/DESIGN.md rev B).
@@ -80,37 +80,99 @@ def body(g):
     lg, a = g['leg'], g['leg'].a
     xw, wd, zl, zu, sx = g['xw'], g['wide'], g['zlo'], g['zhi'], g['skin_x']
     out = {}
-    # walls: ab/ad back patterns at (+-y_ab, 0)
     nw, zc = g['narrow'], g['zc']
-    prof = L.unary_union([L.rounded(-wd, zc, wd, zu, 10), L.rounded(-nw, zl, nw, zc + 20, 10)])
+    PK = g['pack']
+    zbt = zl + 1 + PK[2]                                                 # pack top
+    s1_ = zu + T + 10.0
+
+    zc_n = (zl + zu) / 2                                                 # nerv on a wall: board centre height
+
+    def nerv_boxes(mode):
+        if mode == 'deck':
+            return [(xs * (xw - 50) - 41, xs * (xw - 50) + 41, -33, 33, zu - 18, zu - 2) for xs in (1, -1)]
+        return [(xs * (xw - 15.5) - 8, xs * (xw - 15.5) + 8, -41, 41, zc_n - 33, zc_n + 33) for xs in (1, -1)]
+
+    def free(x, y, mode):
+        blk = (x - 16, x + 16, y - 16, y + 16, s1_ - 42, s1_ - 3)
+        boxes = nerv_boxes(mode) + [(-PK[0] / 2 - 1, PK[0] / 2 + 1, -PK[1] / 2 - 1, PK[1] / 2 + 1, zl, zbt)]
+        if abs(x) > xw - 20:
+            return False                                                  # stay between the walls
+        sep = lambda b: blk[1] < b[0] or blk[0] > b[1] or blk[3] < b[2] or blk[2] > b[3] or blk[5] < b[4] or blk[4] > b[5]
+        sy_ = wd + 2.8
+        tops = [(-sx * 0.16 - 70, -sx * 0.16 + 70, -7, 7)] + [(-sx * 0.585, sx * 0.265, ys * sy_ * 0.45 - 5, ys * sy_ * 0.45 + 5) for ys in (1, -1)]
+        on_top = any(not (x + 21 < b[0] or x - 21 > b[1] or y + 21 < b[2] or y - 21 > b[3]) for b in tops)   # collar off handle + rails
+        return all(sep(b) for b in boxes) and not on_top and abs(y) + 20 < sy_ * 0.62
+    for mode in ('deck', 'wall'):                                        # nerv under the deck if the e-stop fits, else on the walls
+        ok = [(x, y) for y in (0.0, 32.0, 52.0) for x in sorted(np.arange(-xw + 20.0, xw - 19.0, 5.0), key=lambda x: abs(x + 50.0)) if free(x, y, mode)]
+        if ok:
+            break
+    assert ok, f'no room for the e-stop: xw {xw}, sx {sx}'
+    g['estop_x'], g['estop_y'] = ok[0]
+    g['nerv'] = mode
+    # skin dims first: the frame is cut to fit 0.6 mm inside the skin's inner face
+    sy, s0, s1 = wd + 2.8, zl - T - 7.0, zu + T + 10.0           # skin outer 3.2 mm inside the thigh's inner face
+    ny, sc = nw + 6.0, zc - 6.0                                          # narrow belly below sc
+    ru = min(30.0, (s1 - sc) / 2 - 2)
+    HUG = 8.0                                                            # skin off the ab/ad cans below the hip axes
+
+    def sect2d(off):
+        return L.unary_union([L.rounded(-sy + off, -2.0, sy - off, s1 + 5, 6), L.rounded(-ny + off, s0 - 5, ny - off, 0.0, 6)]
+                             + [L.circle(ys * lg.y_ab, 0.0, 2 * (a['D'] / 2 + HUG - off)) for ys in (1, -1)])
+    skin_in = L.unary_union([L.rounded(-sy + 2.4, sc + 2.4, sy - 2.4, s1 - 2.4, ru - 2), L.rounded(-ny + 2.4, s0 + 2.4, ny - 2.4, sc + 32, 12)]) \
+        .intersection(sect2d(2.4)).buffer(-0.6, join_style=1)
+    # walls: ab/ad back patterns at (+-y_ab, 0)
+    prof = L.unary_union([L.rounded(-wd, zc, wd, zu, 10), L.rounded(-nw, zl, nw, zc + 20, 10)]).intersection(skin_in)
     for y in (lg.y_ab, -lg.y_ab):
-        prof = prof.difference(L.holes_on(a['back'][0], a['back'][1], a['hole'], phase=45, at=(y, 0))).difference(L.circle(y, 0, 16))
+        prof = prof.difference(L.holes_on(a['back'][0], a['back'][1], a['hole'], phase=a['ph'], at=(y, 0))).difference(L.circle(y, 0, 16))
+    BR = 15.0
+    yt, yb = wd - 22.0, nw - 12.0                                         # bracket y: top deck, belly deck
+    prof = prof.difference(L.unary_union([L.circle(ys * yt, zu - 9.0, 4.5) for ys in (1, -1)] + [L.circle(ys * yb, zl + 9.0, 4.5) for ys in (1, -1)]))
+    if g['nerv'] == 'wall':
+        prof = prof.difference(L.unary_union([L.circle(dy, zc_n + dz, 4.2) for dy in (-36, 36) for dz in (-28, 28)]))   # PEM SO-M3 standoffs
     w = L.to_world(CrossSection(L.rings(prof), FillRule.EvenOdd).extrude(T), 'yz')
     out['wall-front'] = (L.tri(w.translate((xw, 0, 0))), 'aluminium')
     out['wall-rear'] = (L.tri(w.translate((-xw - T, 0, 0))), 'aluminium')
-    xe = g['hip_x'] + lg.base_x - 2 * T - 1.0 - 4.0                       # decks run out over the ab/ad cans
-    top = Q.pocket(L.rounded(-xe, -wd, xe, wd, 12), [(0, 0, 20)], rim=10.0, struts=Q.warren((-xe + 20, 0), (xe - 20, 0), wd - 14, 8))
+    xe = sx - 14.0                                                        # decks run out over the ab/ad cans, inside the skin
+    wt = wd - 12.0                                                        # top deck half-width: clears the skin's top corner radius
+    hx_ = [(xs * (xw - 9.0), ys * yt, 4.5) for xs in (1, -1) for ys in (1, -1)]                    # wall brackets, M4
+    nv = [(xs * (xw - 50.0) + dx, dy, 3.4) for xs in (1, -1) for dx in (-36, 36) for dy in (-28, 28)] if g['nerv'] == 'deck' else []   # nerv standoffs, M3
+    sk = [(xs * (xe - 22.0), ys * (wt - 14.0), 3.4) for xs in (1, -1) for ys in (1, -1)]             # skin: M3 into heat-set inserts
+    nxb = g['skin_x'] - 55.0
+    nk = [(nxb + dx, ys * (20.0 - 9.0), 4.5) for dx in (-18, 18) for ys in (1, -1)]                   # neck brackets (inboard), M4
+    es = [(g['estop_x'], g['estop_y'], 32.0)]                                                                 # e-stop contact block through the deck
+    dh = hx_ + nv + sk + nk + es
+    top = Q.pocket(L.rounded(-xe, -wt, xe, wt, 24), [(0, 0, 20)] + [(x, y, 7.0) for x, y, _ in dh], rim=10.0,
+                   struts=Q.warren((-xe + 20, 0), (xe - 20, 0), wt - 14, 8))
+    top = top.difference(L.unary_union([L.circle(x, y, d) for x, y, d in dh]))
     out['deck-top'] = (L.tri(CrossSection(L.rings(top), FillRule.EvenOdd).extrude(T).translate((0, 0, zu))), 'aluminium')
-    out['deck-belly'] = (L.tri(xy_plate(-xe, xe, -nw, nw, zl - T, T)), 'aluminium')
+    belly = L.rounded(-xe, -nw, xe, nw, 24).difference(L.unary_union([L.circle(xs * (xw - 9.0), ys * yb, 4.5) for xs in (1, -1) for ys in (1, -1)]))
+    out['deck-belly'] = (L.tri(CrossSection(L.rings(belly), FillRule.EvenOdd).extrude(T).translate((0, 0, zl - T))), 'aluminium')
+    brs = []
+    for xs in (1, -1):
+        for ys, zz, sz in ((1, zu, -1), (-1, zu, -1), (1, zl, 1), (-1, zl, 1)):
+            y_ = ys * (yt if sz < 0 else yb)
+            xin = xs * xw - xs * BR / 2
+            brs += [trimesh.creation.box((BR, BR, 3.0), trimesh.transformations.translation_matrix((xin, y_, zz + sz * 1.5))),
+                    trimesh.creation.box((3.0, BR, BR), trimesh.transformations.translation_matrix((xs * xw - xs * 1.5, y_, zz + sz * BR / 2)))]
+    out['body-brackets'] = (trimesh.util.concatenate(brs), 'aluminium')
     PACK = g['pack']
     out['battery-0'] = (trimesh.creation.box(PACK, trimesh.transformations.translation_matrix((0, 0, zl + PACK[2] / 2 + 1))), 'cell_pack')
-    for nm, x in (('nerv-front', xw - 50), ('nerv-rear', -xw + 50)):
-        out[nm] = (trimesh.creation.box((80, 64, 14), trimesh.transformations.translation_matrix((x, 0, zu - 10))), 'pcb_green')
+    for nm, xs in (('nerv-front', 1), ('nerv-rear', -1)):
+        if g['nerv'] == 'deck':
+            out[nm] = (trimesh.creation.box((80, 64, 14), trimesh.transformations.translation_matrix((xs * (xw - 50), 0, zu - 10))), 'pcb_green')
+        else:                                                             # on the wall's inner face, 6 mm PEM standoffs
+            out[nm] = (trimesh.creation.box((14, 80, 64), trimesh.transformations.translation_matrix((xs * (xw - 13), 0, zc_n))), 'pcb_green')
     # skin: closed shell; ends just inside the yoke bases, with a port each ab/ad hub runs through
-    sy, s0, s1 = wd + 2.0, zl - T - 7.0, zu + T + 10.0           # sides 4 mm inside the thigh's inner face
-    r_side = min(30.0, (s1 - s0) / 2 - 2)
-    ny, sc = nw + 6.0, zc - 6.0                                          # narrow belly below sc
-    ru = min(30.0, (s1 - sc) / 2 - 2)
     outer = Q.softbox(-sx, sx, -sy, sy, sc, s1, r_plan=26, r_side=ru) + Q.softbox(-sx, sx, -ny, ny, s0, sc + 30, r_plan=26, r_side=14)
     inner = Q.softbox(-sx + 2.4, sx - 2.4, -sy + 2.4, sy - 2.4, sc + 2.4, s1 - 2.4, r_plan=24, r_side=ru - 2) \
         + Q.softbox(-sx + 2.4, sx - 2.4, -ny + 2.4, ny - 2.4, s0 + 2.4, sc + 32, r_plan=24, r_side=12)
     # cross-section that hugs the ab/ad cans (4 mm off) below the hip axes, so a thigh rolling inward clears it
     def sect(off):
-        yz = L.unary_union([L.rounded(-sy + off, -2.0, sy - off, s1 + 5, 6), L.rounded(-ny + off, s0 - 5, ny - off, 0.0, 6)]
-                           + [L.circle(ys * lg.y_ab, 0.0, 2 * (a['D'] / 2 + 4.0 - off)) for ys in (1, -1)])
+        yz = sect2d(off)
         return L.to_world(CrossSection(L.rings(yz), FillRule.EvenOdd).extrude(2 * sx + 4).translate((0, 0, -sx - 2)), 'yz')
     outer, inner = outer ^ sect(0.0), inner ^ sect(2.4)
     shell = outer - inner
+    shell = shell - Manifold.cube((64.0, 2 * (20.0 + T + 1.0), 40.0)).translate((sx - 55.0 - 32.0, -(20.0 + T + 1.0), s1 - 20.0))   # neck slot
     rp = a['out'][0] / 2 + 10
     for xs in (1, -1):
         for ys in (1, -1):
@@ -130,14 +192,31 @@ def body(g):
     hb = L.rounded(hx - 70, s1 + 4, hx + 70, s1 + 40, 14).difference(L.rounded(hx - 56, s1 + 4, hx + 56, s1 + 28, 8))
     out['handle'] = (L.tri(L.to_world(CrossSection(L.rings(hb), FillRule.EvenOdd).extrude(14).translate((0, 0, -7)), 'xz')), 'satin_black')
     nx, nz = sx - 55.0, s1 + 46.0                                         # neck + dock, over the front legs
-    neck = L.rounded(nx - 30, s1 - 6, nx + 30, nz, 12).difference(L.rounded(nx - 14, s1 + 8, nx + 14, nz - 16, 6))
+    nb = zu + T                                                           # neck plates stand on the top deck
+    neck = L.rounded(nx - 30, nb, nx + 30, nz, 12).difference(L.rounded(nx - 14, s1 + 8, nx + 14, nz - 16, 6)) \
+        .difference(L.unary_union([L.circle(nx + dx, nb + 6.0, 4.5) for dx in (-18, 18)]))   # 10 mm-tall leg: 15 x 10 x 3 angle
+    nbr = []
+    for dx in (-18, 18):
+        for ys in (1, -1):
+            yo = ys * 20.0                                                # inner face of each neck plate
+            nbr += [trimesh.creation.box((BR, 13.0, 3.0), trimesh.transformations.translation_matrix((nx + dx, yo - ys * 6.5, nb + 1.5))),
+                    trimesh.creation.box((BR, 3.0, 10.0), trimesh.transformations.translation_matrix((nx + dx, yo - ys * 1.5, nb + 5.0)))]
+    out['neck-brackets'] = (trimesh.util.concatenate(nbr), 'aluminium')
     for y in (20.0, -20.0 - T):
         out[f'neck-{"l" if y > 0 else "r"}'] = (L.tri(L.to_world(CrossSection(L.rings(neck), FillRule.EvenOdd).extrude(T).translate((0, 0, y)), 'xz')), 'aluminium')
     out['neck-collar'] = (L.tri(Manifold.cylinder(26, 34, 30, 96).translate((nx, 0, nz - 6))), 'satin_black')
-    ex = -sx + 40                                                         # e-stop at the rear of the saddle
-    out['estop-body'] = (trimesh.creation.cylinder(radius=17, segment=[[ex, 0, s1 - 2], [ex, 0, s1 + 10]], sections=48), 'motor_dark')
-    out['estop-collar'] = (trimesh.creation.cylinder(radius=20, segment=[[ex, 0, s1 - 1], [ex, 0, s1 + 3]], sections=48), 'estop_yellow')
-    out['estop-head'] = (trimesh.creation.cylinder(radius=14, segment=[[ex, 0, s1 + 10], [ex, 0, s1 + 18]], sections=48), 'estop_red')
+    ex, ey = g['estop_x'], g['estop_y']                                            # e-stop: on the saddle, block clear of the nerv boards and pack
+    out['estop-collar'] = (trimesh.creation.cylinder(radius=20, segment=[[ex, ey, s1 + 4], [ex, ey, s1 + 7]], sections=48), 'estop_yellow')
+    out['estop-body'] = (trimesh.creation.cylinder(radius=17, segment=[[ex, ey, s1 + 7], [ex, ey, s1 + 16]], sections=48), 'motor_dark')
+    out['estop-head'] = (trimesh.creation.cylinder(radius=14, segment=[[ex, ey, s1 + 16], [ex, ey, s1 + 24]], sections=48), 'estop_red')
+    out['estop-block'] = (trimesh.creation.cylinder(radius=15, segment=[[ex, ey, s1 - 42], [ex, ey, s1 - 3]], sections=48), 'motor_dark')   # NC contact block, below the panel
+    # printed parts don't overlap: the accent band and saddle sit in the skin (inlays), the e-stop is a 22 mm
+    # panel-mount through skin + saddle, the collar is slotted over the neck plates
+    M = lambda m: Manifold(Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
+    hole = Manifold.cylinder(40, 11.25, 11.25, 48).translate((ex, ey, s1 - 30))
+    out['skin'] = (L.tri(M(out['skin'][0]) - M(out['accent'][0]) - M(out['saddle'][0]) - hole), 'satin_black')
+    out['saddle'] = (L.tri(M(out['saddle'][0]) - hole), 'gunmetal')
+    out['neck-collar'] = (L.tri(M(out['neck-collar'][0]) - M(out['neck-l'][0]) - M(out['neck-r'][0])), 'satin_black')
     return out, (nx, 0.0, nz + 20.0), s1
 
 

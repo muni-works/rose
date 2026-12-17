@@ -1,0 +1,12 @@
+part,qty per robot,material,size
+paw,4,TPU 95A,61 mm longest
+cap-hip,4,PETG,126 mm longest
+cap-hip-ring,4,PETG,127 mm longest
+cap-knee,4,PETG,124 mm longest
+thigh-cover,4,PETG,267 mm longest
+skin,1,PETG,607 mm longest
+accent,1,PETG,581 mm longest
+saddle,1,PETG,279 mm longest
+handle,1,PETG,140 mm longest
+neck-collar,1,PETG,68 mm longest
+estop-collar,1,PETG,40 mm longest
