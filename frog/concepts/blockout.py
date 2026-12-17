@@ -10,8 +10,8 @@ ORANGE, WARM_WHITE, SATIN_BLACK, GRAPHITE = (1.0, 0.26, 0.04), (0.86, 0.84, 0.79
 ALU, ALU_DARK = (0.80, 0.80, 0.82), (0.16, 0.165, 0.17)
 CONCEPTS = {
     # round 3: hip actuators enveloped by shoulder pods that grow from the body; shin tapers to the paw
-    'r6-white': dict(shell=WARM_WHITE, joint=WARM_WHITE, ring=ORANGE),
-    'r6-black': dict(shell=SATIN_BLACK, joint=SATIN_BLACK, ring=ORANGE),
+    'r7-white': dict(shell=WARM_WHITE, joint=WARM_WHITE, ring=ORANGE),
+    'r7-black': dict(shell=SATIN_BLACK, joint=SATIN_BLACK, ring=ORANGE),
 }
 
 
@@ -95,17 +95,12 @@ def frog(cfg):
     BW, BH = 0.25, 0.14                                              # body holds the ab/ad motors at its corners (axis x)
     yab = BW / 2 - 0.05
     top = box((0.02, 0, zb + 0.02), (0.68, BW, BH), shell, 0.05)
-    box((0.35, 0, zb + 0.045), (0.06, 0.16, 0.05), glass, 0.024)
+    box((0.345, 0, zb + 0.03), (0.07, 0.2, 0.09), glass, 0.03)                # one dark face plate
     for ys in (1, -1):
         blob((0.382, ys * 0.04, zb + 0.047), (0.006, 0.011, 0.011), lens)
     box((0.02, 0, zb - 0.052), (0.56, BW - 0.05, 0.01), dark, 0.004)
     for xs in (1, -1):
         for ys in (1, -1):
-            # ab/ad: flush cap on the body end face, coaxial seam ring (gap constant as it turns)
-            ex = 0.36 if xs > 0 else -0.32
-            for r, w, m_ in ((0.047, 0.004, dark), (0.043, 0.005, shell)):
-                bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=r, depth=w, location=(ex + xs * w / 2, ys * yab, zb))
-                c = bpy.context.object; c.rotation_euler = (0, math.pi / 2, 0); put(c, m_, bevel=0.0015)
             # leg module: everything outboard swings about the ab/ad axis
             piv = Vector((xs * hx, ys * yab, zb))
             bpy.ops.object.empty_add(location=piv); E = bpy.context.object
@@ -121,9 +116,6 @@ def frog(cfg):
             # shoulder: ONE hull over the hip drum and the knee, so the thigh cover is the drum's own skin, tapering
             hw = 0.074
             hull(ring(hip, 0.066, ys, hw) + ring(knee, 0.03, ys, 0.05, 16), shell)
-            disc(hip + Vector((0, ys * (hw / 2 + 0.0005), 0)), 0.05, 0.002, dark)     # coaxial seam: the rotating cap
-            disc(hip + Vector((0, ys * (hw / 2 + 0.0015), 0)), 0.047, 0.002, shell)
-            disc(hip + Vector((0, ys * (hw / 2 + 0.0028), 0)), 0.011, 0.001, acc)
             # shin: slim S-curve (two hulls), slight forward bow, into a boot paw
             mid = knee + (foot - knee) * 0.5 + Vector((0.012 * (1 if xs > 0 else 1), 0, 0))
             hull(ring(knee, 0.022, ys, 0.032, 12) + ring(mid, 0.016, ys, 0.026, 12), shell)
