@@ -525,6 +525,11 @@ def skin_parts():
     P = xr(np.concatenate([Pw('fore'), Pw('yoke'), cab]), U - 80, Wm + 60)
     req = need(P, 0, U, Wm, 5, seams=[seam('J4'), seam('J6')])
     a0, b0 = max(r[1] for r in req[:2]), max(r[2] for r in req[:2])
+    FK = float(os.environ.get('LYMB_ID_FORE_K', 0.75))
+    if FK > 0 and 'tube' in ID:   # 2026-12-17 (Cam: "make the middle link a bit larger so it looks more like a human arm"):
+        # the forearm starts at FK x the upper arm's section at the elbow and tapers to the wrist, like a forearm
+        ue = max(r[1] for r in LOFTS['upper']['st'][-3:])
+        a0 = b0 = max(a0, b0, FK * ue)
     stf = taper(req, a0, b0, 0.75 * a0, 0.7 * b0)
     if 'flare' in ID:
         stf = flare(stf, [(U + Rp['J4'] + GAP, FMAX * Rp['J4'], 1), (Wm - Rp['J6'] - GAP, FMAX * Rp['J6'], -1)])
