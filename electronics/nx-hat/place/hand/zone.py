@@ -93,6 +93,23 @@ elif cmd == 'del':
         if z.GetZoneName() == sys.argv[3]:
             b.Remove(z)
             print('removed', sys.argv[3])
+elif cmd == 'dedupe':
+    # remove duplicate tracks (same net, layer, endpoints either way) and stacked vias of one net
+    seen, n = set(), 0
+    for t in list(b.GetTracks()):
+        if t.Type() == pcbnew.PCB_VIA_T:
+            p = t.GetPosition()
+            k = ('v', t.GetNetname(), round(TM(p.x), 3), round(TM(p.y), 3))
+        else:
+            a, c = t.GetStart(), t.GetEnd()
+            e = sorted([(round(TM(a.x), 3), round(TM(a.y), 3)), (round(TM(c.x), 3), round(TM(c.y), 3))])
+            k = ('t', t.GetNetname(), t.GetLayer(), tuple(e))
+        if k in seen:
+            b.Remove(t)
+            n += 1
+        else:
+            seen.add(k)
+    print('deduped', n)
 elif cmd == 'fill':
     fill()
 b.Save(sys.argv[1])
