@@ -5,6 +5,7 @@ C102,fit,DNP
 C103,fit,DNP
 C104,fit,DNP
 C105,fit,DNP
+C106,fit,DNP
 C110,fit,DNP
 C111,fit,DNP
 C112,fit,DNP
@@ -34,6 +35,9 @@ C90,fit,DNP
 C91,fit,DNP
 C92,fit,DNP
 C93,fit,DNP
+C94,fit,DNP
+C95,fit,DNP
+C96,fit,DNP
 D10,fit,DNP
 D11,fit,DNP
 D12,fit,DNP
@@ -60,6 +64,7 @@ PF12,fit,DNP
 PF13,fit,DNP
 PF14,fit,DNP
 PF15,fit,DNP
+PF16,fit,DNP
 Q10,fit,DNP
 Q11,fit,DNP
 Q12,fit,DNP
@@ -68,12 +73,16 @@ Q14,fit,DNP
 Q15,fit,DNP
 Q16,fit,DNP
 Q17,fit,DNP
+Q18,fit,DNP
+Q19,fit,DNP
 R100,fit,DNP
 R101,fit,DNP
 R102,fit,DNP
 R103,fit,DNP
 R104,fit,DNP
 R105,fit,DNP
+R106,fit,DNP
+R107,fit,DNP
 R110,fit,DNP
 R111,fit,DNP
 R112,fit,DNP
@@ -115,6 +124,8 @@ U13,fit,DNP
 U14,fit,DNP
 U15,fit,DNP
 U16,fit,DNP
+U17,fit,DNP
+U18,fit,DNP
 U20,fit,DNP
 U21,fit,DNP
 U22,fit,DNP

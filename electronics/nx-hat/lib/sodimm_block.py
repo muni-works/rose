@@ -9,7 +9,7 @@ NET = {
  'CSI2_D0_N': 'CAM1_D0_N', 'CSI2_D0_P': 'CAM1_D0_P', 'CSI2_D1_N': 'CAM1_D1_N', 'CSI2_D1_P': 'CAM1_D1_P',
  'CSI2_CLK_N': 'CAM1_CK_N', 'CSI2_CLK_P': 'CAM1_CK_P',
  'CAM0_PWDN': 'CAM0_IO0', 'CAM0_MCLK': 'CAM0_IO1', 'CAM1_PWDN': 'CAM1_IO0', 'CAM1_MCLK': 'CAM1_IO1',
- 'CAM_I2C_SCL': 'CAM0_SCL', 'CAM_I2C_SDA': 'CAM0_SDA', 'I2C2_SCL': 'CAM1_SCL', 'I2C2_SDA': 'CAM1_SDA',
+ 'CAM_I2C_SCL': 'CAM0_SCL', 'CAM_I2C_SDA': 'CAM0_SDA', 'I2C2_SCL': 'CAM1_SCL_1V8', 'I2C2_SDA': 'CAM1_SDA_1V8',
  # PCIe x4 to M.2 (module TX -> AC caps -> M.2 PER, M.2 PET -> module RX)
  **{f'PCIE0_TX{i}_{p}': f'PCIE_TX{i}_{p}' for i in range(4) for p in 'NP'},
  **{f'PCIE0_RX{i}_{p}': f'PCIE_RX{i}_{p}' for i in range(4) for p in 'NP'},
@@ -29,7 +29,7 @@ NET = {
  'UART0_TXD': 'HAT_TX_1V8', 'UART0_RXD': 'HAT_RX_1V8', 'SPI0_SCK': 'HAT_SCK_1V8', 'SPI0_MOSI': 'HAT_MOSI_1V8',
  'SPI0_MISO': 'HAT_MISO_1V8', 'SPI0_CS0~': 'HAT_CS_1V8', 'GPIO01_CLK': 'HAT_SYNC_1V8',
  'GPIO02': 'ESTOP_1V8', 'GPIO03': 'MUTE_STATUS', 'GPIO04': 'PWR_HOLD', 'GPIO05': 'PD_IRQ',
- 'I2C1_SCL': 'PD_SCL', 'I2C1_SDA': 'PD_SDA',
+ 'GPIO06': 'NTC2_HOT', 'I2C1_SCL': 'PD_SCL', 'I2C1_SDA': 'PD_SDA',
  'GPIO07_PWM': 'FAN_PWM_1V8', 'Fan_Tach_GPIO08': 'FAN_TACH',
 }
 rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(os.path.dirname(__file__), 'orin_sodimm_pins.tsv')) if l.strip()]
