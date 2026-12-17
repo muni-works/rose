@@ -911,7 +911,7 @@
 [EcadPlaceBack "R136" 36.78 64.99 270.0]
 [EcadPlaceBack "R137" 36.06 58.58 0.0]
 [EcadPlaceBack "R140" 32.83 46.45 270.0]
-[EcadPlaceBack "R141" 35.24 39.44 0.0]
+[EcadPlaceBack "R141" 35.24 39.44 180.0]
 [EcadPlaceBack "R152" 34.64 37.83 0.0]
 [EcadPlaceBack "R153" 32.62 39.48 0.0]
 [EcadPlaceBack "R154" 37.59 37.36 0.0]
