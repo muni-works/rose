@@ -99,6 +99,11 @@ See rose `claude/gryp-beauty-618404` @ 79c7756, `arm/tool/GRYP-LOOK.md` / `gryp4
 still apply. Two known faults in this v2 drawing aren't fixed here: the chuk keep-out (§1), and a closed-pose clash.
 In the closed pose, rack_l's carrier tab and the finger top sit inside the pinion's r 11, which stops the jaws at about 16 mm
 open (arithmetic from the look pass, not re-checked).
+- **The POM racks fail at the 6 N·m peak, here as in D:** Lewis bending is about 62–97 MPa, and the overhang bends the rack
+  (modelled, rose `claude/gryp-beauty-618404` @ a590036, `checks4.txt`). Cam's fix for D is 6061 hard-anodized racks.
+  The rack line items in §6 and `numbers.py` are POM and not updated here.
+- **Stall heating:** the force table below uses the sheet's stall torque on a 150 × 150 plate. In open air on that plate, continuous
+  stall is about 0.64 N·m at 40 °C (look pass), not 1.1, so read the "continuous" row as a limit, not a rating.
 
 The 4040 router (3.175 mm end mill) can't cut module-1 teeth, so the gear set is bought. The EduLite
 output is a flange, not a shaft, so the pinion needs a hub. And v2's racks were held only by the mesh
