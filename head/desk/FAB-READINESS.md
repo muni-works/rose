@@ -36,10 +36,8 @@ Open on the prototype (fix after the first print):
 
 | item | state | owner |
 |---|---|---|
-| NX hat (head carrier, one PCB / two stuffings) | spec + block diagram + cost (`claude/nerv-review` @ c824a36). **Schematic requested** | nerv session |
-| Orin Nano input voltage (5 V only?) | unverified: forum says so; DS-11105 not read | nerv session |
-| display path (DSI vs HDMI on the SO-DIMM) | unverified | nerv session |
-| wide-buck part | not chosen | nerv session |
+| NX hat (head carrier, one PCB / two stuffings) | **schematic ERC clean** (rose `claude/nerv-review` @ 9c683de, `electronics/nx-hat/`), ~$71 q1 / $50 q100. No layout or DRC yet. VDD_IN 5 V through a TPS56C215; LM5145 wide buck; HDMI out (it suits the Waveshare 4" HDMI panel); pack protection and mute are on the board. Open: check the SO-DIMM pinout against NVIDIA's pinmux, loop compensation, the TPS25751 config, the hat header and its 54 V creepage, the M.2 footprint and fit, and the NTCs | nerv session |
+| dock power charging the pack | not designed: Cam's call | Cam |
 | dock pads in the rear shell | not designed (the shell has an M3 neck dock + cable port, no pads) | open |
 | pack (3S1P P50B) | designed: rose `claude/battery-line` @ 39e88ff `battery/SKUL-PACK.md` (strips.dxf, jig.stl). 72 × 66 × 22 envelope, ~$29, hand-built in 30–40 min. **Needs a spot welder (Cam's go).** BQ77915 + FETs + shunt move to the hat. The shell has no bay walls, only strap slots at x ±10, y ±35.3, so 72 mm fits the floor without a shell change. Check that the bay is clear of the dock bosses on the first print | battery line |
 | beta shipping | no UN38.3: hand-deliver where possible (49 CFR 173.185(e) unverified) | Cam |
