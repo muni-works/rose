@@ -130,6 +130,12 @@ def halves(mesh, ax, pos):
 
 GAP = 1.0            # mm, parting gap between a sleeve and its joint's puck (constant: the seam is coaxial)
 RC = 0.30            # corner radius / half-depth (cortex plan corner)
+# 2026-12-17 ID concepts (Cam: "make the joints look more natural / integrated"), all off by default:
+#   soft  - drums revolved with a soft edge and a recessed face (no gunmetal rim ring); a gunmetal eye in the recess
+#   flare - each sleeve grows toward its drum over the last ~35 mm, held to a range-safe width (LYMB_ID_FLARE_MAX x Rp)
+#   round - wrist sleeve corners rounded into the drums' language (LYMB_ID_WRIST_RC)
+#   base  - the desk base is one turned form: the J1 drum coves into the foot, no stacked pucks
+ID = set(x for x in os.environ.get('LYMB_ID', '').split(',') if x)
 
 
 def rr_ring(c, v, w, a, b, rc, k=10):
@@ -151,14 +157,25 @@ def sleeve(stations, u=(1, 0, 0), v=(0, 1, 0), w=(0, 0, 1), sub=6, rc_k=RC, orig
     org = np.asarray(origin, float)
     st = sorted(stations)
     rings = []
+    if 'smooth' in ID and len(st) > 2:   # ID 'smooth': one monotone spline through the stations (PCHIP) - smoothstep per
+        # segment gave every station zero slope, which read as ripples across the big sleeves; PCHIP never overshoots
+        from scipy.interpolate import PchipInterpolator
+        A = np.array(st, dtype=float)
+        A = A[np.concatenate([[True], np.diff(A[:, 0]) > 1e-6])]
+        f = PchipInterpolator(A[:, 0], A[:, 1:], axis=0)
+        ss = np.concatenate([np.linspace(A[i, 0], A[i + 1, 0], 2 * sub, endpoint=False) for i in range(len(A) - 1)] + [A[-1:, 0]])
+        for x, (a, b, cw) in zip(ss, f(ss)):
+            rings.append(rr_ring(org + x * u + cw * w, v, w, a, b, rc_k * min(a, b)))
+        st = []
     for (s0, a0, b0, c0), (s1, a1, b1, c1) in zip(st, st[1:]):
         for k in range(sub):
             t = k / sub
             e = t * t * (3 - 2 * t)
             a, b, cw = a0 + (a1 - a0) * e, b0 + (b1 - b0) * e, c0 + (c1 - c0) * e
             rings.append(rr_ring(org + (s0 + (s1 - s0) * t) * u + cw * w, v, w, a, b, rc_k * min(a, b)))
-    s1, a1, b1, c1 = st[-1]
-    rings.append(rr_ring(org + s1 * u + c1 * w, v, w, a1, b1, rc_k * min(a1, b1)))
+    if st:
+        s1, a1, b1, c1 = st[-1]
+        rings.append(rr_ring(org + s1 * u + c1 * w, v, w, a1, b1, rc_k * min(a1, b1)))
     n = len(rings[0])
     V = np.concatenate(rings + [rings[0].mean(0)[None, :], rings[-1].mean(0)[None, :]])
     F_ = []
@@ -279,6 +296,67 @@ J3_OPEN = {}
 LOFTS = {}       # v10.7 print export: each sleeve's stations + seams, so skin_print.py can build true shells
 
 
+def flare(st, ends, L=35.0):
+    """ID 'flare': raise each station's lateral half-span b (the side the drum's disc shows) toward the drum's
+    range-safe width over the last L mm before each seam, the centre offset cw easing to the joint axis.
+    ends: (s_seam, b_target, sign) - sign +1 when the joint lies at lower s. Stations are added near each seam."""
+    s0 = [r[0] for r in st]
+    extra = []
+    for ss, _, sg in ends:
+        extra += [ss + sg * d for d in (-3.0, 0.0, 6.0, 14.0, 24.0, L)]
+    ss_all = sorted(set([x for x in s0] + [x for x in extra if s0[0] <= x <= s0[-1]]))
+    A = np.array(st, dtype=float)
+    out = []
+    for x in ss_all:
+        a, b, cw = (float(np.interp(x, A[:, 0], A[:, k])) for k in (1, 2, 3))
+        for ss, bt, sg in ends:
+            d = (x - ss) * sg
+            if d < L and bt > b:
+                t = 1.0 - max(d, 0.0) / L
+                t = t * t * (3 - 2 * t)
+                b, cw = b + (bt - b) * t, cw * (1 - t)
+        out.append((x, a, b, cw))
+    return out
+
+
+def fair(st, deg=3):
+    """ID 'fair': the sleeve's section curves a(s), b(s), cw(s) replaced by one smooth cubic each, lifted just
+    enough to stay outside every station's own need - no ripples where the structure pokes a station up."""
+    A = np.array(st, dtype=float)
+    s = A[:, 0]
+    x = (s - s.mean()) / max(np.ptp(s), 1e-9)
+    xs = np.linspace(x.min(), x.max(), 4 * len(x))
+    cols = []
+    for k in (1, 2, 3):
+        c = np.polyfit(x, A[:, k], min(deg, len(x) - 1))
+        f = np.polyval(c, x)
+        cols.append(np.polyval(c, x) + max(0.0, float((A[:, k] - f).max())) if k != 3 else f)
+    # cw (centre offset) is not lifted: lifting b already covers the off-centre need; keep b - |dcw| >= need side
+    b_need_lo = A[:, 2] - A[:, 3]; b_need_hi = A[:, 2] + A[:, 3]
+    lo_short = max(0.0, float((b_need_lo - (cols[1] - cols[2])).max())); hi_short = max(0.0, float((b_need_hi - (cols[1] + cols[2])).max()))
+    b = cols[1] + max(lo_short, hi_short)
+    return [(float(s[i]), float(cols[0][i]), float(b[i]), float(cols[2][i])) for i in range(len(s))]
+
+
+def soft_drum(c, hy, R, eye=True):
+    """ID 'soft': a drum turned in one piece - barrel, a soft edge (6 % of R), and a face recessed 1.2 mm
+    inside a 2 mm land. Returns (drum, eye discs)."""
+    re_, d, land = max(2.0, 0.06 * R), 1.2, 2.0
+    Ri = R - re_ - land
+    arc = lambda cy, sgn: [(R - re_ + re_ * math.cos(math.radians(t)), cy + sgn * re_ * math.sin(math.radians(t)))
+                           for t in (np.linspace(90, 0, 8) if sgn < 0 else np.linspace(0, 90, 8))]
+    prof = ([(0.0, -hy + d), (Ri - 0.6, -hy + d), (Ri, -hy)] + arc(-hy + re_, -1)
+            + arc(hy - re_, 1) + [(Ri, hy), (Ri - 0.6, hy - d), (0.0, hy - d)])
+    T = np.eye(4); T[:3, :3] = [[1, 0, 0], [0, 0, 1], [0, -1, 0]]; T[:3, 3] = c    # revolve axis z -> y
+    drum = trimesh.creation.revolve(np.array(prof), sections=128).apply_transform(T)
+    eyes = []
+    if eye:
+        for sg in (-1, 1):
+            y0, y1 = sg * (hy - d - 0.01), sg * (hy - d + 0.5)
+            eyes.append(cyl(c + [0, min(y0, y1), 0], c + [0, max(y0, y1), 0], float(os.environ.get('LYMB_ID_EYE', 0.30)) * R, 96))
+    return drum, eyes
+
+
 def skin_parts():
     """v10.2 (Rose's language): limbs are graphite pucks + slim tapered sleeves, no pods.
 
@@ -337,6 +415,11 @@ def skin_parts():
             bb, b_in = (1 - tt) * bb + tt * bb_r, (1 - tt) * b_in + tt * bb_r
         cw = max(0.0, (bb - b_in) / 2)            # fuller to the outside, held to the structure on the inside
         st.append((s, aa, bb - cw, cw))
+    FMAX = float(os.environ.get('LYMB_ID_FLARE_MAX', 0.55))
+    if 'fair' in ID:
+        st = fair(st)
+    if 'flare' in ID:
+        st = flare(st, [(Rp['J2'] + GAP, FMAX * Rp['J2'], 1), (U - Rp['J4'] - GAP, FMAX * Rp['J4'], -1)])
     ua = sleeve(st, origin=(0, 0, zs))
     LOFTS['upper'] = dict(st=st, kw=dict(origin=(0, 0, zs)), seams=[seam('J2'), seam('J4')], split=X3, front=None)
     for j in ('J2', 'J4'):
@@ -359,7 +442,10 @@ def skin_parts():
     P = xr(np.concatenate([Pw('fore'), Pw('yoke'), cab]), U - 80, Wm + 60)
     req = need(P, 0, U, Wm, 5, seams=[seam('J4'), seam('J6')])
     a0, b0 = max(r[1] for r in req[:2]), max(r[2] for r in req[:2])
-    fa = sleeve(taper(req, a0, b0, 0.75 * a0, 0.7 * b0), origin=(0, 0, zs))
+    stf = taper(req, a0, b0, 0.75 * a0, 0.7 * b0)
+    if 'flare' in ID:
+        stf = flare(stf, [(U + Rp['J4'] + GAP, FMAX * Rp['J4'], 1), (Wm - Rp['J6'] - GAP, FMAX * Rp['J6'], -1)])
+    fa = sleeve(stf, origin=(0, 0, zs))
     LOFTS['fore'] = dict(st=taper(req, a0, b0, 0.75 * a0, 0.7 * b0), kw=dict(origin=(0, 0, zs)), seams=[seam('J4'), seam('J6')])
     for j in ('J4', 'J6'):
         fa = seam_cut(fa, *seam(j))
@@ -367,7 +453,11 @@ def skin_parts():
     # ---- wrist: J6 to the tool flange; the one neon ring at J7
     P = xr(np.concatenate([Pw('wrist'), cab]), Wm - 60, xt + 3.2)
     req = need(P, 0, Wm, xt + 3.0, 4, seams=[seam('J6')])
-    wa = seam_cut(sleeve(taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), origin=(0, 0, zs)), *seam('J6'))
+    stw = taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2])
+    if 'flare' in ID:
+        stw = flare(stw, [(Wm + Rp['J6'] + GAP, FMAX * Rp['J6'], 1)])
+    wrc = float(os.environ.get('LYMB_ID_WRIST_RC', 0.5)) if 'round' in ID else RC
+    wa = seam_cut(sleeve(stw, origin=(0, 0, zs), rc_k=wrc), *seam('J6'))
     LOFTS['wrist'] = dict(st=taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), kw=dict(origin=(0, 0, zs)), seams=[seam('J6')],
                           grid=((S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0))
     wv = wa.copy() if V108 else perforate(wa, (S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0, zs)[0]   # v10.8: sealed
@@ -405,6 +495,12 @@ def skin_parts():
                 a0 = c + d_ * (ri - 1.0) + [0, yy, 0]
                 a1 = c + d_ * (Rp[j] + 1.0) + [0, yy, 0]
                 holes.append(Manifold.cylinder(float(np.linalg.norm(a1 - a0)), 0.65, 0.65, 8).transform(_frame_to(a0, a1)))
+        if 'soft' in ID:
+            dr, eyes = soft_drum(c, hy, Rp[j], eye='noeye' not in ID)
+            out.append(('puck-' + j, owner, loc(dr, owner), 'joint' if j in CAPS_ONLY else 'drum'))
+            for k_, e in enumerate(eyes):
+                out.append(('cap-%s%+d' % (j, 2 * k_ - 1), owner, loc(e, owner), 'trim'))
+            continue
         if V108:
             # v10.8 (rose: "rings are the joints, caps are quiet"): a closed drum - barrel + a flush solid cap disc
             # recessed 0.5 mm inside a 1.5 mm gunmetal ring at each face. J2: all 6061 black anodized (the drum is
@@ -464,7 +560,16 @@ def skin_parts():
     LOFTS['_misc'] = dict(Rp=Rp, J=J, zs=zs, zo=zo, r1=r1, X3=X3, x3a=x3a, x3b=x3b, front=front, U=U, Wm=Wm, xt=xt)
     out.append(('turret', 'turret', loc(tu, 'turret'), 'skin'))
     # ---- J1: desk - a graphite drum growing out of one calm base puck; body - a flush disc on the flank
-    if F.PEDESTAL:
+    if F.PEDESTAL and 'base' in ID:
+        ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3, 10.0
+        zt = zo - GAP
+        Rc = min(16.0, max(4.0, rb - rr - r1 - 1.0), (zt - top) * 0.6)
+        prof = ([(0.0, -ph), (rb, -ph)]
+                + [(rb - rr + rr * math.cos(math.radians(t)), top - rr + rr * math.sin(math.radians(t))) for t in np.linspace(0, 90, 10)]
+                + [(r1 + Rc + Rc * math.cos(math.radians(t)), top + Rc + Rc * math.sin(math.radians(t))) for t in np.linspace(270, 180, 10)]
+                + [(r1, zt - 2.0), (r1 - 2.0, zt), (0.0, zt)])
+        out.append(('desk-puck', 'base', loc(trimesh.creation.revolve(np.array(prof), sections=128), 'base'), 'joint'))
+    elif F.PEDESTAL:
         out.append(('drum-J1', 'base', loc(cyl([0, 0, F.T_FOOT * 1e3], [0, 0, zo - GAP], r1, 128), 'base'), 'puck'))
         ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3, 14.0
         prof = [(0.0, -ph), (rb, -ph)] + [(rb - rr + rr * math.cos(math.radians(t)), top - rr + rr * math.sin(math.radians(t)))
