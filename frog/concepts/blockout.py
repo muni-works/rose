@@ -10,8 +10,8 @@ ORANGE, WARM_WHITE, SATIN_BLACK, GRAPHITE = (1.0, 0.26, 0.04), (0.86, 0.84, 0.79
 ALU, ALU_DARK = (0.80, 0.80, 0.82), (0.16, 0.165, 0.17)
 CONCEPTS = {
     # round 3: hip actuators enveloped by shoulder pods that grow from the body; shin tapers to the paw
-    'r4-white': dict(shell=WARM_WHITE, joint=WARM_WHITE, ring=ORANGE),
-    'r4-black': dict(shell=SATIN_BLACK, joint=SATIN_BLACK, ring=ORANGE),
+    'r5-white': dict(shell=WARM_WHITE, joint=WARM_WHITE, ring=ORANGE),
+    'r5-black': dict(shell=SATIN_BLACK, joint=SATIN_BLACK, ring=ORANGE),
 }
 
 
@@ -74,43 +74,49 @@ def frog(cfg):
     joint = mat('joint', cfg['joint'], 0.45)
     zb, L = 0.38, 0.20
     hx, hy = 0.235, 0.165
-    BW, BH = 0.36, 0.16                                              # chassis widened so the hip actuators sit inside it
-    # body: one tapered pebble, head grows out of it as a wedge with a dark face
+    BW, BH = 0.25, 0.14                                              # body holds the ab/ad motors at its corners (axis x)
+    yab = BW / 2 - 0.05
     top = box((0.02, 0, zb + 0.02), (0.68, BW, BH), shell, 0.05)
-    put(top, shell, sub=2)
-    box((0.35, 0, zb + 0.045), (0.06, 0.2, 0.05), glass, 0.024)
+    box((0.35, 0, zb + 0.045), (0.06, 0.16, 0.05), glass, 0.024)
     for ys in (1, -1):
-        blob((0.382, ys * 0.045, zb + 0.047), (0.006, 0.011, 0.011), lens)
-    box((0.02, 0, zb - 0.06), (0.56, BW - 0.06, 0.012), dark, 0.005)      # belly shadow line
+        blob((0.382, ys * 0.04, zb + 0.047), (0.006, 0.011, 0.011), lens)
+    box((0.02, 0, zb - 0.052), (0.56, BW - 0.05, 0.01), dark, 0.004)
     for xs in (1, -1):
         for ys in (1, -1):
-            hip = Vector((xs * hx, ys * hy, zb))
-            foot = Vector((xs * hx - 0.02, ys * (BW / 2 + 0.03), 0.025))
+            # ab/ad: flush cap on the body end face, coaxial seam ring (gap constant as it turns)
+            ex = 0.36 if xs > 0 else -0.32
+            for r, w, m_ in ((0.047, 0.004, dark), (0.043, 0.005, shell)):
+                bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=r, depth=w, location=(ex + xs * w / 2, ys * yab, zb))
+                c = bpy.context.object; c.rotation_euler = (0, math.pi / 2, 0); put(c, m_, bevel=0.0015)
+            # leg module: everything outboard swings about the ab/ad axis
+            piv = Vector((xs * hx, ys * yab, zb))
+            bpy.ops.object.empty_add(location=piv); E = bpy.context.object
+            E.rotation_euler = (ys * math.radians(15 if (xs < 0 and ys > 0) else 0), 0, 0)
+            before = set(bpy.data.objects)
+            hip = Vector((xs * hx, ys * (BW / 2 + 0.042), zb))
+            foot = Vector((xs * hx - 0.02, hip.y, 0.025 + (0 if (xs > 0 or ys < 0) else 0.0)))
             d = (hip - foot).length
             a = math.acos(min(1, d / (2 * L)))
             u = (foot - hip).normalized()
             ang = math.atan2(u.z, u.x) - a
             knee = hip + Vector((math.cos(ang) * L, 0, math.sin(ang) * L))
-            knee.y = ys * (BW / 2 + 0.03)
-            # hip: drum flush with the shell side, flared in; accent ring on the face
-            # shoulder pod: a soft volume blended from the body over the actuator; the drum is only its recessed face
-            yf = ys * BW / 2                                                        # the chassis side face
-            disc(Vector((hip.x, yf, zb)), 0.056, 0.004, dark)                       # shadow-gap ring set into the side panel
-            disc(Vector((hip.x, yf + ys * 0.001, zb)), 0.052, 0.004, shell)         # rotating cap, flush with the panel
-            disc(Vector((hip.x, yf + ys * 0.0035, zb)), 0.012, 0.001, acc)          # small accent dot
-            # thigh: muscle-shaped cover, wide at the hip, tapering to the knee
-            mid = hip + (knee - hip) * 0.5
+            # hip+knee motor drum: flattened, soft edge (30 % radius), seam gap 3 mm off the body side
+            disc(hip, 0.064, 0.074, shell)
+            disc(hip + Vector((0, ys * 0.0372, 0)), 0.048, 0.003, dark)
+            disc(hip + Vector((0, ys * 0.0386, 0)), 0.044, 0.003, shell)
+            disc(hip + Vector((0, ys * 0.0402, 0)), 0.011, 0.001, acc)
+            # thigh grows out of the drum: teardrop, drum-diameter at the hip, tapering to the knee
             n = (knee - hip).normalized()
-            blob(Vector((mid.x, ys * (BW / 2 + 0.03), mid.z)), (0.12, 0.024, 0.045), shell, rot=(0, -math.atan2(n.z, n.x), 0))
-            # knee: small sphere, joint tone
-            blob(knee, (0.028, 0.03, 0.028), joint)
-            # shin: one long tapered blade, cone, soft, ends in a teardrop paw
+            for f, rz in ((0.18, 0.058), (0.45, 0.044), (0.72, 0.032)):
+                blob(hip + (knee - hip) * f, (0.07, 0.03, rz), shell, rot=(0, -math.atan2(n.z, n.x), 0))
+            blob(knee, (0.026, 0.028, 0.026), shell)
             sh = (foot - knee); m2 = knee + sh / 2
-            bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=0.010, radius2=0.020, depth=sh.length, location=m2)
-            c = bpy.context.object; c.rotation_euler = (knee - foot).to_track_quat('Z', 'Y').to_euler()
-            c.scale = (1.0, 0.8, 1.0)
+            bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=0.010, radius2=0.019, depth=sh.length, location=m2)
+            c = bpy.context.object; c.rotation_euler = (knee - foot).to_track_quat('Z', 'Y').to_euler(); c.scale = (1.0, 0.8, 1.0)
             put(c, shell, bevel=0.006)
             blob(foot, (0.024, 0.02, 0.022), dark)
+            for o in set(bpy.data.objects) - before:
+                mw = o.matrix_world.copy(); o.parent = E; o.matrix_parent_inverse = E.matrix_world.inverted()
     bpy.ops.mesh.primitive_plane_add(size=20); g = bpy.context.object
     g.data.materials.append(mat('floor', (0.82, 0.81, 0.79), 0.8))
     for loc, e, s in (((2, -2, 2.5), 260, 2.5), ((-2.5, -1, 1.5), 70, 3.0), ((-1, 3, 2), 180, 1.5)):
@@ -128,7 +134,7 @@ def frog(cfg):
     return sc, cam
 
 
-VIEWS = {'34': (-35, 15, 2.4), 'side': (-90, 4, 2.6)}
+VIEWS = {'34': (-35, 15, 2.4), 'side': (-90, 4, 2.6), 'rear34': (-150, 14, 2.4)}
 for name, cfg in CONCEPTS.items():
     sc, cam = frog(cfg)
     for vn, (az, el, dist) in VIEWS.items():
