@@ -272,6 +272,8 @@ The earlier "nogn" (RK1 + RK1828 stuffing) folds in as a nogn mini option with a
    - Bought Jetsons stay for pro/max: NVIDIA doesn't sell bare Orin silicon.
 3. **Gate for v2:** the RK1 runs fully on nogn (pin check), and volume justifies an HDI LPDDR board. Guess: > 300/yr.
 
+**ON HOLD (Cam, 2026-12-16): kore, the custom module.** v1 ships on bought modules only. The RK1 pin check still matters for nogn mini.
+
 **Names (Cam, 2026-12-16):**
 - **nogn** = the carrier: the NX hat PCB, standalone or stacked on nerv.
 - **kore** = muni's own v2 RK3588S2 module (SO-DIMM 260, RK1/Jetson pin map).
