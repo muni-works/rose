@@ -46,7 +46,7 @@ SKIN_MATS = '\n'.join([
     '[material "drum" 0.071 0.071 0.075 0.6 0.4]',         # v10.8: 6061, black anodized satin (the heat-sinking drums + caps)
     '[material "puck" 0.06 0.062 0.066 0.6 0.38]',         # graphite (v10.7 and the body J1 ring)
     '[material "trim" 0.30 0.32 0.34 0.8 0.35]',           # gunmetal
-    '[material "accent" 1.0 0.416 0.0 0.0 0.35]',         # muni orange #ff6a00 (Cam 2026-12-17, was Make green #39ff14) - the one accent, the tool-flange inlay
+    '[material "accent" 1.0 0.144 0.0 0.0 0.35]',         # muni orange #ff6a00 in linear (the renderer is linear: 0.416 sRGB read as yellow) (Cam 2026-12-17, was Make green #39ff14) - the one accent, the tool-flange inlay
     '[material "sheet_dark" 0.02 0.02 0.022 0.8 0.35]',    # 5052 plate, black anodized (shows only inside the ring pucks)
     '[material "cable_dark" 0.02 0.02 0.02 0.0 0.7]',      # black silicone harness
 ]) + '\n'
@@ -136,6 +136,11 @@ RC = 0.30            # corner radius / half-depth (cortex plan corner)
 #   round - wrist sleeve corners rounded into the drums' language (LYMB_ID_WRIST_RC)
 #   base  - the desk base is one turned form: the J1 drum coves into the foot, no stacked pucks
 ID = set(x for x in os.environ.get('LYMB_ID', '').split(',') if x)
+#   mono  - one object: drums in the links' own material and finish, flush soft faces (no rim, no eye), softer
+#           (squircle) sections everywhere (LYMB_ID_RC), J3 a bare hairline; the orange J7 ring the only accent
+if 'mono' in ID:
+    ID |= {'soft', 'noeye', 'smooth', 'round', 'base'}
+MONO_RC = float(os.environ.get('LYMB_ID_RC', 0.55))
 
 
 def rr_ring(c, v, w, a, b, rc, k=10):
@@ -155,6 +160,8 @@ def sleeve(stations, u=(1, 0, 0), v=(0, 1, 0), w=(0, 0, 1), sub=6, rc_k=RC, orig
     smoothstep-interpolated, stitched ring to ring, capped flat. Watertight."""
     u, v, w = (np.asarray(x, float) for x in (u, v, w))
     org = np.asarray(origin, float)
+    if 'mono' in ID:
+        rc_k = max(rc_k, MONO_RC)
     st = sorted(stations)
     rings = []
     if 'smooth' in ID and len(st) > 2:   # ID 'smooth': one monotone spline through the stations (PCHIP) - smoothstep per
@@ -341,7 +348,7 @@ def fair(st, deg=3):
 def soft_drum(c, hy, R, eye=True):
     """ID 'soft': a drum turned in one piece - barrel, a soft edge (6 % of R), and a face recessed 1.2 mm
     inside a 2 mm land. Returns (drum, eye discs)."""
-    re_, d, land = max(2.0, 0.06 * R), 1.2, 2.0
+    re_, d, land = (max(3.0, 0.12 * R), 0.4, 0.8) if 'mono' in ID else (max(2.0, 0.06 * R), 1.2, 2.0)
     Ri = R - re_ - land
     arc = lambda cy, sgn: [(R - re_ + re_ * math.cos(math.radians(t)), cy + sgn * re_ * math.sin(math.radians(t)))
                            for t in (np.linspace(90, 0, 8) if sgn < 0 else np.linspace(0, 90, 8))]
@@ -437,7 +444,8 @@ def skin_parts():
         lo, nh3 = perforate(lo, x3a, x3b, zs, d=1.4, pitch=2.2, skip=(front,), field=True, front=front)
     out += [('upper', 'upper', loc(lo, 'upper'), 'skin'), ('upperd', 'upperd', loc(hi, 'upperd'), 'skin')]
     # v10.5: J3 is a 1.5 mm dark parting line with a 0.8 mm gunmetal hairline inset 0.6 mm (catches light only grazing)
-    out.append(('ring-J3', 'upperd', loc(band(ua, 0, X3, width=0.8, grow=-0.6), 'upperd'), 'trim'))
+    if 'mono' not in ID:
+        out.append(('ring-J3', 'upperd', loc(band(ua, 0, X3, width=0.8, grow=-0.6), 'upperd'), 'trim'))
     # ---- forearm: slimmer than the upper arm, tapering to the wrist
     P = xr(np.concatenate([Pw('fore'), Pw('yoke'), cab]), U - 80, Wm + 60)
     req = need(P, 0, U, Wm, 5, seams=[seam('J4'), seam('J6')])
@@ -497,7 +505,7 @@ def skin_parts():
                 holes.append(Manifold.cylinder(float(np.linalg.norm(a1 - a0)), 0.65, 0.65, 8).transform(_frame_to(a0, a1)))
         if 'soft' in ID:
             dr, eyes = soft_drum(c, hy, Rp[j], eye='noeye' not in ID)
-            out.append(('puck-' + j, owner, loc(dr, owner), 'joint' if j in CAPS_ONLY else 'drum'))
+            out.append(('puck-' + j, owner, loc(dr, owner), 'skin' if 'mono' in ID else ('joint' if j in CAPS_ONLY else 'drum')))
             for k_, e in enumerate(eyes):
                 out.append(('cap-%s%+d' % (j, 2 * k_ - 1), owner, loc(e, owner), 'trim'))
             continue
@@ -568,7 +576,7 @@ def skin_parts():
                 + [(rb - rr + rr * math.cos(math.radians(t)), top - rr + rr * math.sin(math.radians(t))) for t in np.linspace(0, 90, 10)]
                 + [(r1 + Rc + Rc * math.cos(math.radians(t)), top + Rc + Rc * math.sin(math.radians(t))) for t in np.linspace(270, 180, 10)]
                 + [(r1, zt - 2.0), (r1 - 2.0, zt), (0.0, zt)])
-        out.append(('desk-puck', 'base', loc(trimesh.creation.revolve(np.array(prof), sections=128), 'base'), 'joint'))
+        out.append(('desk-puck', 'base', loc(trimesh.creation.revolve(np.array(prof), sections=128), 'base'), 'skin' if 'mono' in ID else 'joint'))
     elif F.PEDESTAL:
         out.append(('drum-J1', 'base', loc(cyl([0, 0, F.T_FOOT * 1e3], [0, 0, zo - GAP], r1, 128), 'base'), 'puck'))
         ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3, 14.0
