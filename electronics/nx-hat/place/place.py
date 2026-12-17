@@ -226,19 +226,64 @@ def main():
             c += 6.0 * sum(1 for t in sides if t != side) / len(sides)
         return c + (1.0 if side == 'B' else 0.0)
 
+    # owner IC per passive (root fix, as nerv v0.3 14f2897): every passive belongs to one active part and is
+    # placed at that part's pins. Owner = the IC/FET sharing the most non-rail nets (ICs win ties); rail-only
+    # parts (decoupling) go to the nearest IC declared before them in nx_hat.loon, at its pins on that rail.
+    order = re.findall(r'\[(?:part|c|cfp|r|rfp) "([^"]+)"', open(os.path.join(HAT, 'nx_hat.loon')).read())
+    PASSIVE = re.compile(r'^(C|R|L|FB|TH)\d')
+    act = lambda r: r in parts and re.match(r'^(U|Q)\d', r)
+    owner, tie = {}, {}
+    for i, r in enumerate(order):
+        if r not in parts or not PASSIVE.match(r):
+            continue
+        sig = set(n for n in parts[r][2].values() if n not in RAILS and not n.startswith('unconnected'))
+        best = max(((len(sig & set(parts[o][2].values())) + (0.5 if o[0] == 'U' else 0), o) for o in parts if act(o)), default=(0, None))
+        if best[0] >= 1:
+            owner[r] = best[1]; tie[r] = sig & set(parts[best[1]][2].values())
+            continue
+        rails = set(parts[r][2].values()) - {'GND'}
+        for o in reversed(order[:i]):
+            if act(o) and o[0] == 'U' and rails & set(parts[o][2].values()):
+                owner[r] = o; tie[r] = rails & set(parts[o][2].values()); break
+
+    def owner_dist(r):  # pad-to-pad: nearest pin of r to the owner's pins on the tying nets
+        o = owner.get(r)
+        if o not in placed or r not in placed:
+            return None
+        mine = [pin_world(r, p) for p, n in parts[r][2].items() if n in tie[r]]
+        # power-stage parts (input/output bulk, sense shunts) belong at the FETs on the same net, so any placed FET counts
+        theirs = [pin_world(q, p) for q in [o] + [q for q in placed if q[0] == 'Q' and q != o] for p, n in parts[q][2].items() if n in tie[r]]
+        return min((math.dist(a, b) for a in mine for b in theirs), default=None)
+
+    if '--far' in sys.argv:              # report only: owner distances of the current placement
+        rows = sorted(((owner_dist(r) or 0, r, o) for r, o in owner.items() if o != 'U1'), reverse=True)
+        print('owned %d, over 3 mm %d, over 6 mm %d' % (len(rows), sum(d > 3 for d, *_ in rows), sum(d > 6 for d, *_ in rows)))
+        for d, r, o in rows:
+            if d > 3:
+                print('%5.1f %s>%s %s %s' % (d, r, o, parts[r][1], ','.join(sorted(tie[r]))))
+        return
+
     def deg(r):
         return sum(1 for n in parts[r][2].values() if n not in RAILS)
 
     def area(r):
         cy = fps[r][0]; return (cy[2] - cy[0]) * (cy[3] - cy[1])
-    todo = sorted((r for r in parts if r not in placed), key=lambda r: (-area(r), -deg(r)))
+    # actives first (big first), then each owner's passives, smallest first (FB/COMP/BST/decoupling 0402s at the pins, bulk after)
+    todo = sorted((r for r in parts if r not in placed),
+                  key=lambda r: (r in owner, order.index(owner[r]) if r in owner and owner[r] in order else 0,
+                                 not re.match(r'^\d+m\b', parts[r][1]),   # sense shunts first: they sit in the power path
+                                 area(r) if r in owner else -area(r), -deg(r)))   # small loop parts take the pin-side spots first
     failed = []
     for ref in todo:
         nets = set(n for n in parts[ref][2].values() if n not in RAILS)
+        own = owner.get(ref) if owner.get(ref) in placed else None
+        tgt = [pin_world(own, p) for p, n in parts[own][2].items() if n in tie[ref]] if own else []
         mates = [o for o in placed if set(parts[o][2].values()) & nets] or \
                 [o for o in placed if set(parts[o][2].values()) & set(parts[ref][2].values()) and o != 'U1'] or ['U1']
         cx = sum(pin_world(o, p)[0] for o in mates for p, n in parts[o][2].items() if n in nets or not nets) / max(1, sum(1 for o in mates for p, n in parts[o][2].items() if n in nets or not nets))
         cy0 = sum(pin_world(o, p)[1] for o in mates for p, n in parts[o][2].items() if n in nets or not nets) / max(1, sum(1 for o in mates for p, n in parts[o][2].items() if n in nets or not nets))
+        if tgt:
+            cx, cy0 = sum(t[0] for t in tgt) / len(tgt), sum(t[1] for t in tgt) / len(tgt)
         sides = ('F',) if (ref in BACK_NO or ref in THT) else ('B',) if ref in FRONT_NO else ('F', 'B')
         is_low = low(parts[ref][0])
         best = None
@@ -259,6 +304,10 @@ def main():
                         if any(overlap(b, bb) for bb in boxes[side].values()):
                             continue
                         c = cost(ref, x, y, a, side) + 0.3 * r
+                        if tgt:   # owner pull: nearest own pin on a tying net to the owner's pins, hard
+                            placed[ref] = (x, y, a, side)
+                            c += 4.0 * owner_dist(ref) + (2.0 if side != placed[own][3] else 0)
+                            del placed[ref]
                         if best is None or c < best[0]:
                             best = (c, x, y, a, side)
             if best is not None and r > 4 + min(best[0], 40) * 0.3:
@@ -267,6 +316,8 @@ def main():
             failed.append(ref)
             continue
         put(ref, *best[1:])
+    far = sorted(((owner_dist(r) or 0, r, o) for r, o in owner.items() if o != 'U1'), reverse=True)
+    print('farthest from owner (pad-pad, >3 mm):', ' '.join('%s>%s %.1f' % (r, o, d) for d, r, o in far if d > 3))
     nb = sum(1 for v in placed.values() if v[3] == 'B')
     fill = {s: sum((b[2] - b[0]) * (b[3] - b[1]) for b in boxes[s].values()) / (W * H) for s in 'FB'}
     print('%gx%g: placed %d/%d (%d on back), fill top %.0f%% back %.0f%%; unplaced: %s'
