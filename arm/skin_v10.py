@@ -583,7 +583,7 @@ def mass_file():
     """skin_mass_v10.json for the v10 arm in PA12 (as before); otherwise per size and skin."""
     size = os.environ.get('ROSE_ARM', 'full')
     if getattr(F, 'BONES', False):
-        return 'skin_mass_%s_%s_bones.json' % (size, SKIN)
+        return ('skin_mass_%s_%s_' + ('kit' if getattr(F, 'KIT', False) else 'bones') + '.json') % (size, SKIN)
     return 'skin_mass_v10.json' if (size == 'v10' and SKIN == 'plastic') else 'skin_mass_%s_%s.json' % (size, SKIN)
 
 

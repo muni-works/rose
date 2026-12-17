@@ -81,7 +81,13 @@ if LYMB_MINI:
 # sockets through laser-cut holes (2 x M4 per end; clocking set by the holes, no bonding jig). Base and turret
 # stay the laser-cut plates. Bare by default (ROSE_ARM_BARE=0: skinned, e.g. on Rose). Tubes from SCS's round list only: 25.4 x 1.6, 38.1 x 1.65, 50.8 x 3.18.
 # 2026-12-16 (Cam): bones is the lymb line's frame - the default for ROSE_ARM=v10 / lymb-mini; ROSE_ARM_FRAME=fork for the old one.
-BONES = os.environ.get('ROSE_ARM_FRAME', 'bones' if SIZE == 'v10' else 'fork') == 'bones'
+FRAME = os.environ.get('ROSE_ARM_FRAME', 'bones' if SIZE == 'v10' else 'fork')
+# ROSE_ARM_FRAME=kit (2026-12-16, proposed): bones built flat. Every knuckle is laser-cut 1/4" 6061 - a face
+# plate on the motor, a wall plate beyond the can, a tongue on the arm axis - tab-and-slot, bolted; every link
+# is the one 38.1 x 1.65 tube, its slotted ends taking the tongues' tabs (the laser sets alignment and clocking).
+# No billet, no jig: one laser house (sheet + tube) and one print house (skin).
+KIT = FRAME == 'kit'
+BONES = FRAME in ('bones', 'kit')
 if BONES:   # bare by default; ROSE_ARM_BARE=0 puts the v10.8 skin over the bones (it lofts round each link's own parts)
     os.environ.setdefault('ROSE_ARM_BARE', '1')
 if SIZE == 'mini':
@@ -744,6 +750,8 @@ def part(name, proc, prims):
 
 def bones_tubes():
     """(upper, forearm) SCS tube keys. The upper tube carries J4's torque and, tip blocked, J2's; see V10.9.md."""
+    if KIT:
+        return ('38', '38')      # kit: one tube for the whole line
     if J2M is RS04:
         return ('51', '38') if TWIN_SH else ('38', '38')
     return ('38', '25')
@@ -795,8 +803,125 @@ def knuckle_roll(link, m, x, pat, sx, key, ang=0.0, socket=True):
     return P, xf
 
 
+KT = float(os.environ.get("ROSE_ARM_KIT_T", "0.00635"))   # kit: every knuckle plate is 1/4" 6061, laser-cut (0.00483: 3/16")
+KP = 'laser %s 6061' % ('3/16' if KT < 0.0055 else '1/4')
+TONGUE_L = 0.030    # kit: the tongue's run inside the tube (2 x M4 cross-bolts at 8 and 22 mm)
+
+
+def kit_tongue(link, xw, sx, D, t, L=TONGUE_L):
+    """The tongue: a 1/4" plate on the arm axis (normal y), from a wall face at xw into the tube toward sx;
+    as tall as the tube's bore (its tabs, through slots in the tube's end, are not drawn)."""
+    h = D / 2 - t
+    x0 = min(xw, xw + sx * L)
+    ol = [('line', (0.0, -h), (L, -h)), ('line', (L, -h), (L, h)), ('line', (L, h), (0.0, h)), ('line', (0.0, h), (0.0, -h))]
+    return (link, 'kitplate', (x0, -KT / 2, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, KT, 0.0))
+
+
+def kit_pitch(link, m, xj, yface, side, holes, sx, key):
+    """A pitch-joint kit knuckle: a face plate (KT thick, on the motor face at yface, growing away from the
+    motor: side = -1 toward -y), a wall plate (KT, normal x) beyond the can that spans to the far side of the
+    axis, and a tongue on the axis into the tube. Returns ([face, wall, tongue], x where the tube starts)."""
+    D, t = SCS_TUBE[key]
+    h = D / 2 + 0.003
+    r = m['d'] / 2 + 0.002
+    ya, yb = sorted((yface, yface + side * KT))
+    xw0 = xj + sx * (m['d'] / 2 + CLR)
+    xw1 = xw0 + sx * KT
+    tt = (math.sqrt(r * r - h * h), h)
+    L = abs(xw1 - xj)
+    ol = [('line', (L, -h), (L, h)), ('line', (L, h), tt), ('arc', tt, (tt[0], -tt[1]), (0.0, 0.0), True), ('line', (tt[0], -tt[1]), (L, -h))]
+    face = (link, 'kitplate', (xj, ya, Z_SH), (sx, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, yb - ya, 0.0), list(holes))
+    wa, wb = (-h, yb) if ya > 0 else (ya, h)
+    ol = [('line', (wa, -h), (wb, -h)), ('line', (wb, -h), (wb, h)), ('line', (wb, h), (wa, h)), ('line', (wa, h), (wa, -h))]
+    wall = (link, 'kitplate', (min(xw0, xw1), 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), ol, (KT, 0.0, 0.0), [circ(0.0, 0.0, 0.006)])
+    return [face, wall, kit_tongue(link, xw1, sx, D, t)], xw1
+
+
+def kit_roll(link, m, x, pat, sx, key, ang=0.0, tongue=True):
+    """A roll-joint kit knuckle: a KT flange normal to x on the motor's pattern, at x (toward sx), and a tongue
+    into the tube. Returns ([flange(, tongue)], x where the tube starts)."""
+    D, t = SCS_TUBE[key]
+    hole = min(0.010, pat[1] / 2 - pat[2] / 2 - 0.0015)
+    x0 = x if sx > 0 else x - KT
+    f = disc(link, 'kitplate', x0, 'x', max(m['d'] / 2 + 0.002, D / 2 + 0.003), KT, pattern(0.0, 0.0, pat, ang) + [circ(0.0, 0.0, hole)])
+    xf = x0 + KT if sx > 0 else x0
+    return ([f, kit_tongue(link, xf, sx, D, t)] if tongue else [f]), xf
+
+
+def kit_span(link, name, a, b, key, ta, tb):
+    """The link between two kit knuckles' tube ends a and b: the tube and both tongues (ta, tb); a span too short
+    for two tongues becomes one neck plate - a single tongue from wall to wall, no tube."""
+    D, t = SCS_TUBE[key]
+    if abs(b - a) < 2 * TONGUE_L + 0.010:
+        return part(name + '-neck', KP, [kit_tongue(link, min(a, b), 1, D, t, L=abs(b - a))])
+    return (part(name + '-tongue-a', KP, [ta]) + part(name + '-tongue-b', KP, [tb])
+            + part(name + '-tube', 'tube', [tube_seg(link, key, a, b)]))
+
+
+def kit_frame():
+    """Upper arm, forearm, wrist and tool as a kit (ROSE_ARM_FRAME=kit)."""
+    P = []
+    BONE_PARTS.clear()
+    ku, kf = bones_tubes()
+    D, tw = SCS_TUBE[ku]
+    T = T_PL
+    hb = lambda m: [circ(0.0, 0.0, bhole(m))]
+    # ---- shoulder: twin - a 1/8" centre web between the J2 backs (as bones), its wall and tongue; single - on J2's back
+    if TWIN_SH:
+        kp, xs = kit_pitch('upper', J2M, 0.0, T / 2, -1, pattern(0.0, 0.0, J2M['back']) + hb(J2M), 1, ku)
+        f = kp[0]
+        kp[0] = f[:2] + ((f[2][0], -T / 2, f[2][2]),) + f[3:6] + ((0.0, T, 0.0),) + f[7:]
+        P += part('j2-web', 'laser 1/8 6061', kp[:1]) + part('j2-wall', KP, kp[1:2])
+        P += motor_prims('upper', J2M, 'y', 0.0, SH_BACK)
+        P += motor_prims('upper', J2M, 'y', 0.0, -SH_BACK, -1)
+    else:
+        kp, xs = kit_pitch('upper', J2M, 0.0, SH_BACK, -1, pattern(0.0, 0.0, J2M['back']) + hb(J2M), 1, ku)
+        P += part('j2-face', KP, kp[:1]) + part('j2-wall', KP, kp[1:2])
+        P += motor_prims('upper', J2M, 'y', 0.0, SH_BACK)
+    kr, xf = kit_roll('upper', J3M, X3_CP + T, J3M['back'], -1, ku, math.pi / 4)
+    P += part('j3-back-flange', KP, kr[:1])
+    P += kit_span('upper', 'shoulder', xs, xf, ku, kp[2], kr[1])
+    P += motor_prims('upper', J3M, 'x', 0.0, X3_CP + T)
+    # ---- upper: J3 output flange, tube, J4 body knuckle
+    kr, x0 = kit_roll('upperd', J3M, X3_OUT, J3M['out'], 1, ku, math.pi / 6)
+    kp, x1 = kit_pitch('upperd', J4M, UPPER, EL_BACK, -1, pattern(0.0, 0.0, J4M['back']) + hb(J4M), -1, ku)
+    P += part('j3-out-flange', KP, kr[:1])
+    P += part('j4-face', KP, kp[:1]) + part('j4-wall', KP, kp[1:2])
+    P += kit_span('upperd', 'upper', x0, x1, ku, kr[1], kp[2])
+    P += motor_prims('upperd', J4M, 'y', UPPER, EL_BACK)
+    # ---- forearm: J4 output knuckle, tube, J6 body knuckle
+    S = stations()
+    x_ep, xt = S['x_ep'], S['xt']
+    kp, x0 = kit_pitch('fore', J4M, UPPER, EL_OUT, 1, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)], 1, kf)
+    P += part('j4o-face', KP, kp[:1]) + part('j4o-wall', KP, kp[1:2])
+    t4 = kp[2]
+    kp, x1 = kit_pitch('yoke', J6M, W, WR_BACK, -1, pattern(0.0, 0.0, J6M['back']) + [circ(0.0, 0.0, min(0.010, bhole(J6M)))], -1, kf)
+    P += part('j6-face', KP, kp[:1]) + part('j6-wall', KP, kp[1:2])
+    P += kit_span('fore', 'forearm', x0, x1, kf, t4, kp[2])
+    P += motor_prims('yoke', J6M, 'y', W, WR_BACK)
+    # ---- wrist: two plates - a face on J6's output, tabbed into J7's back flange at x_ep
+    r6 = J6M['d'] / 2 + 0.002
+    h = max(J7M['d'] / 2 + 0.002, 0.012)
+    xe = x_ep + T - KT
+    L = xe + KT - W
+    tt = (math.sqrt(max(r6 * r6 - h * h, 0.0)), min(h, r6))
+    ol = [('line', (L, -h), (L, h)), ('line', (L, h), tt), ('arc', tt, (tt[0], -tt[1]), (0.0, 0.0), True), ('line', (tt[0], -tt[1]), (L, -h))]
+    P += part('j6o-face', KP, [('wrist', 'kitplate', (W, WR_OUT, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, KT, 0.0), pattern(0.0, 0.0, J6M['out']) + [circ(0.0, 0.0, 0.004)])])
+    ya, yb = -h, WR_OUT + KT
+    ol = [('line', (ya, -h), (yb, -h)), ('line', (yb, -h), (yb, h)), ('line', (yb, h), (ya, h)), ('line', (ya, h), (ya, -h))]
+    P += part('j7-back-flange', KP, [('wrist', 'kitplate', (xe, 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), ol, (KT, 0.0, 0.0),
+                                                 pattern(0.0, 0.0, J7M['back'], math.pi / 4) + [circ(0.0, 0.0, 0.006)])])
+    P += motor_prims('wrist', J7M, 'x', 0.0, x_ep + T)
+    P += part('tool-disc', 'laser 1/8 5052', [disc('tool', 'sheet', xt, 'x', J7M['d'] / 2 + 0.002, T, pattern(0.0, 0.0, J7M['out'], 0.0))])
+    if NUB:
+        P += part('nub', 'laser 1/2 6061', [Gm.cylinder('tool', 'nub', (xt + T, 0, Z_SH), (xt + T + NUB_L, 0, Z_SH), J7M['d'] / 2 + 0.002)])
+    return P
+
+
 def bones():
     """Upper arm, forearm, wrist and tool as bones (see ROSE_ARM_FRAME)."""
+    if KIT:
+        return kit_frame()
     P = []
     BONE_PARTS.clear()
     ku, kf = bones_tubes()
@@ -971,7 +1096,7 @@ def cable_prims(T):
 MATERIALS = ('[material "actuator" 0.09 0.09 0.10 0.6 0.5]\n[material "sheet" 0.84 0.85 0.86 0.9 0.32]\n'
              '[material "bar" 0.62 0.64 0.67 0.95 0.45]\n[material "cover" 0.30 0.31 0.33 0.8 0.5]\n'
              '[material "base" 0.20 0.21 0.22 0.85 0.45]\n[material "sleeve" 0.90 0.55 0.15 0.9 0.3]\n[material "cap" 0.90 0.55 0.15 0.9 0.3]\n[material "printed" 0.20 0.21 0.22 0.0 0.6]\n'
-             '[material "knuckle" 0.07 0.07 0.08 0.9 0.38]\n[material "tube" 0.80 0.81 0.83 0.95 0.30]\n'
+             '[material "knuckle" 0.07 0.07 0.08 0.9 0.38]\n[material "kitplate" 0.10 0.10 0.11 0.9 0.40]\n[material "tube" 0.80 0.81 0.83 0.95 0.30]\n'
              '[material "cassette" 0.90 0.55 0.15 0.9 0.3]\n[material "collar" 0.20 0.21 0.22 0.85 0.45]\n[material "collar_turn" 0.84 0.85 0.86 0.9 0.32]\n[material "cable" 0.95 0.40 0.10 0.0 0.6]\n')
 
 
@@ -1060,7 +1185,7 @@ def prim_mass(p):
     if mat == 'bar':
         return 0.44 * norm(vec)
     rho = {'sheet': 2680, 'cover': 2680, 'base': 2680, 'sleeve': 7800, 'cassette': 1200, 'cap': 2680,
-           'printed': 1250, 'collar': 2680, 'collar_turn': 2680, 'nub': 2680, 'knuckle': 2700, 'tube': 2700}.get(mat, 0.0)
+           'printed': 1250, 'collar': 2680, 'collar_turn': 2680, 'nub': 2680, 'knuckle': 2700, 'tube': 2700, 'kitplate': 2700}.get(mat, 0.0)
     area = area2d(ol) - sum(area2d(h) for h in (p[7] if len(p) > 7 else []))
     m = rho * area * norm(vec)
     if mat == 'cover':

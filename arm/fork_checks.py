@@ -49,7 +49,7 @@ def masses():
         sz, sk = os.environ.get('ROSE_ARM', 'full'), os.environ.get('LYMB_SKIN', 'plastic')
         fn = 'skin_mass_v10.json' if (sz == 'v10' and sk == 'plastic') else 'skin_mass_%s_%s.json' % (sz, sk)
         if getattr(F, 'BONES', False):
-            fn = 'skin_mass_%s_%s_bones.json' % (sz, sk)
+            fn = ('skin_mass_%s_%s_' + ('kit' if getattr(F, 'KIT', False) else 'bones') + '.json') % (sz, sk)
         f = os.path.join(os.path.dirname(os.path.abspath(__file__)), fn)
         if not os.path.exists(f):     # never borrow another arm's skin
             raise SystemExit('%s missing: run ROSE_ARM=%s LYMB_SKIN=%s skin_v10.py --mass' % (fn, sz, sk))
@@ -106,10 +106,10 @@ def derate(j):
 def holds():
     """{joint: kg held straight out, continuously} for the current GRIPPER. J3 (v10 upper-arm roll) and
     J1 (when it is the humanoid's shoulder pitch) are the worst pose: the load's lever about their axis."""
-    R = lambda m: F.RATING[id(m)][1] * (2 if (m is F.J2M and F.TWIN_SH) else 1)
+    R = lambda j, m: F.RATING[id(m)][1] * (2 if (j == 'J2' and F.TWIN_SH) else 1)   # by joint: J4 may share J2's motor type
     out = {}
     for j, x0, m in (('J2', 0.0, F.J2M), ('J4', F.UPPER, F.J4M), ('J6', F.W, F.J6M)):
-        out[j] = (R(m) * derate(j) - moment(x0, 0.0)) / (G * (flange_x() - x0))
+        out[j] = (R(j, m) * derate(j) - moment(x0, 0.0)) / (G * (flange_x() - x0))
     if F.V10:
         # J3 rolls the elbow: with the upper arm level and the forearm swung out level to the side, the
         # forearm + hand moment about the upper-arm axis is exactly the elbow's load
