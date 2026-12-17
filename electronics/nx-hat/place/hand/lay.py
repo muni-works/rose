@@ -29,6 +29,10 @@ if ni is None:
 LAY = {'F': pcbnew.F_Cu, 'In2': pcbnew.In2_Cu, 'In3': pcbnew.In3_Cu, 'B': pcbnew.B_Cu}
 CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
 CLR = FM(0.1) + 2000          # 0.1 mm + 2 um margin
+HV = {'DOCK_VBUS', 'HAT_VBAT', 'VWIDE', 'WB_SW', 'WB_HO', 'WB_BST'}   # 54-58 V nets: 0.13 mm outer (board.kicad_dru rule hv)
+CLRH = FM(0.13) + 2000
+SWG = {'WB_SW', 'WB_HO', 'WB_BST'}
+clr = lambda a, b, L=None: CLRH if (L in (pcbnew.F_Cu, pcbnew.B_Cu) and (a.GetNetname() in HV or b.GetNetname() in HV) and not (a.GetNetname() in SWG and b.GetNetname() in SWG)) else CLR
 new, ripped = [], []
 layer, last, width = None, None, 0.1
 
@@ -118,7 +122,7 @@ for n in new:
         for L in nl:
             if L not in ol:
                 continue
-            if n.GetEffectiveShape(L).Collide(o.GetEffectiveShape(L), CLR):
+            if n.GetEffectiveShape(L).Collide(o.GetEffectiveShape(L), clr(n, o, L)):
                 if n.Type() == pcbnew.PCB_VIA_T:
                     q = n.GetPosition()
                     me = 'via (%.2f,%.2f)' % (TM(q.x), TM(q.y))

@@ -1,0 +1,9 @@
+(version 1)
+# 54-58 V nets (dock VBUS, hat VBAT, VWIDE, LM5145 switch node/high gate/boot).
+# Outer layers only: IPC-2221 B1 (internal, 51-100 V) is 0.1 mm = the default.
+# IPC-2221 B4 (external, solder-mask coated, 51-100 V) asks 0.13 mm; used as the rule (min 0.13 mm).
+# HO/BST ride on SW (gate drive, <=6 V between them), so SW/HO/BST pairs keep the default.
+(rule hv
+  (layer outer)
+  (constraint clearance (min 0.13mm))
+  (condition "A.NetName != B.NetName && ((A.NetName == 'DOCK_VBUS' || A.NetName == 'HAT_VBAT' || A.NetName == 'VWIDE') || (A.NetName == 'WB_SW' || A.NetName == 'WB_HO' || A.NetName == 'WB_BST') && !(B.NetName == 'WB_SW' || B.NetName == 'WB_HO' || B.NetName == 'WB_BST'))"))
