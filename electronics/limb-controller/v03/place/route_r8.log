@@ -1,0 +1,231 @@
+plane layers kept trace-free: [In1Cu, In4Cu]
+[    0.0s] routing 209 nets
+[2026-12-17T22:13:04Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net SPI_SCK at (73.50, 30.68)/(91.94, 13.59) has no clearance-legal grid attachment — the pad at (73.50, 30.68) is walled in on all 6 copper layers by BOARD_ID (9), CANA_RX (6), GND (6) at the current rules and grid pitch 0.408 mm
+[2026-12-17T22:13:04Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net I2C_SCL at (74.50, 15.32)/(61.10, 29.07) has no clearance-legal grid attachment — the pad at (61.10, 29.07) is walled in on all 6 copper layers by GND (16), PD_LDO3V3 (7), PD_I2CC_IRQ (4) at the current rules and grid pitch 0.408 mm
+[2026-12-17T22:15:24Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net ETH_TXD0 at (85.67, 29.00)/(106.14, 39.25) has no clearance-legal grid attachment — the pad at (85.67, 29.00) is walled in on all 6 copper layers by ISO_V1P8B (7), ETH_TXD1 (6), ISO_V1P8A (6) at the current rules and grid pitch 0.408 mm
+[2026-12-17T22:15:27Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net I2C_SCL at (74.50, 15.32)/(61.10, 29.07) has no clearance-legal grid attachment — the pad at (61.10, 29.07) is walled in on all 6 copper layers by GND (16), PD_I2CC_IRQ (6), PD_I2CC_SDA (3) at the current rules and grid pitch 0.408 mm
+[2026-12-17T22:16:31Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net HS_INP at (18.48, 21.07)/(76.00, 30.68) has no clearance-legal grid attachment — the pad at (18.48, 21.07) is walled in on all 6 copper layers by HS_FLT_T (15), +3V3 (6), HS_IMON (4) at the current rules and grid pitch 1.272 mm
+[2026-12-17T22:16:53Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net CANA_TX at (81.00, 15.32)/(54.16, 30.30) has no clearance-legal grid attachment — the pad at (54.16, 30.30) is walled in on all 6 copper layers by GND (34), +5V (3), PD_ADC1 (3) at the current rules and grid pitch 0.408 mm
+[2026-12-17T22:16:59Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net CANA_RX at (81.50, 15.32)/(57.98, 30.30) has no clearance-legal grid attachment — the pad at (57.98, 30.30) is walled in on all 6 copper layers by +3V3 (18), GND (13), NRST (7) at the current rules and grid pitch 0.415 mm
+[2026-12-17T22:16:59Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net IMU_CS at (79.00, 15.32)/(91.94, 14.09) has no clearance-legal grid attachment — the pad at (91.94, 14.09) is walled in on all 6 copper layers by GND (12), CANU_TX (1) at the current rules and grid pitch 0.408 mm
+[2026-12-17T22:18:04Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net ETH_TXEN at (82.50, 30.68)/(106.14, 38.75) has no clearance-legal grid attachment — the pad at (106.14, 38.75) is walled in on all 6 copper layers by PHY_LED1 (10), GND (7), PHY_VDDA (7) at the current rules and grid pitch 0.583 mm
+[2026-12-17T22:18:27Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net ETH_TXEN at (82.50, 30.68)/(106.14, 38.75) has no clearance-legal grid attachment — the pad at (82.50, 30.68) is walled in on all 6 copper layers by +3V3 (6), USB_V1OK (6), ETH_RXD1 (3) at the current rules and grid pitch 0.408 mm
+[2026-12-17T22:18:32Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net I2C_SCL at (74.50, 15.32)/(61.10, 29.07) has no clearance-legal grid attachment — the pad at (61.10, 29.07) is walled in on all 6 copper layers by GND (16), PD_I2CC_SCL (8), PD_LDO3V3 (7) at the current rules and grid pitch 0.408 mm
+[2026-12-17T22:18:33Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net NRST at (108.97, 12.42)/(70.33, 23.50) has no clearance-legal grid attachment — the pad at (108.97, 12.42) is walled in on all 6 copper layers by SWCLK (6), CANU_H (4), CANX_CS (4) at the current rules and grid pitch 0.583 mm
+[  454.7s] first pass done: 1885 traces, 811 vias
+pruned dead copper: 8 traces, 2 vias
+anchored 401 track ends into their pads
+restored 2 layer-change vias
+split after clean-up: +3V3, +5V, BK1_BST, CANB_STBY, CANX_H, CANX_INT, CANX_L, CANX_OSC1, ESTOP_SRC1, ESTOP_STATE, ETH_CRSDV, ETH_MDC, ETH_MDIO, ETH_RXN, ETH_TXP, GND, GND_ISO, HAT_MISO, HAT_PRES, HAT_SCK, HAT_SYNC, HAT_TX, HS_IMON, HS_ISCP, HS_TMR, I2C_SCL, I2C_SDA, ISO_V1P8B, ISO_V3P3, MCU_EN, NTC_FET, ORP_CAP, PD_ADC1, PD_ADC2, PD_CCC1, PD_EPR_EN, PD_I2CC_IRQ, PD_PATH_EN, PD_VBUS, PHY_LED2, PHY_RST, PHY_RXER, PHY_VDDCR, PHY_XI, PHY_XO, Q1B_G, SERVO_B, SERVO_TX, SNS_N, SPI_MISO, SPI_MOSI, USB_VBUS, VBUS, VHAT, VIN, VIN_IN, VIN_S, VSERVO
+[  454.8s] second pass on 58 split nets
+second pass on +3V3, +5V, BK1_BST, CANB_STBY, CANX_H, CANX_INT, CANX_L, CANX_OSC1, ESTOP_SRC1, ESTOP_STATE, ETH_CRSDV, ETH_MDC, ETH_MDIO, ETH_RXN, ETH_TXP, GND, GND_ISO, HAT_MISO, HAT_PRES, HAT_SCK, HAT_SYNC, HAT_TX, HS_IMON, HS_ISCP, HS_TMR, I2C_SCL, I2C_SDA, ISO_V1P8B, ISO_V3P3, MCU_EN, NTC_FET, ORP_CAP, PD_ADC1, PD_ADC2, PD_CCC1, PD_EPR_EN, PD_I2CC_IRQ, PD_PATH_EN, PD_VBUS, PHY_LED2, PHY_RST, PHY_RXER, PHY_VDDCR, PHY_XI, PHY_XO, Q1B_G, SERVO_B, SERVO_TX, SNS_N, SPI_MISO, SPI_MOSI, USB_VBUS, VBUS, VHAT, VIN, VIN_IN, VIN_S, VSERVO: islands 171 -> 178
+[  510.3s] direct links on 58 split nets
+[  510.4s] link 2/58 +5V
+[  510.4s] link 3/58 BK1_BST
+[  510.4s] link 4/58 CANB_STBY
+[  510.5s] link 5/58 CANX_H
+[  510.5s] link 6/58 CANX_INT
+[  510.5s] link 7/58 CANX_L
+[  510.5s] link 8/58 CANX_OSC1
+[  510.5s] link 9/58 ESTOP_SRC1
+[  510.6s] link 10/58 ESTOP_STATE
+[  510.6s] link 11/58 ETH_CRSDV
+[  510.6s] link 12/58 ETH_MDC
+[  510.6s] link 13/58 ETH_MDIO
+[  510.7s] link 14/58 ETH_RXN
+[  510.7s] link 15/58 ETH_TXP
+[  510.7s] link 17/58 GND_ISO
+[  510.7s] link 18/58 HAT_MISO
+[  510.7s] link 19/58 HAT_PRES
+[  510.8s] link 20/58 HAT_SCK
+[  510.8s] link 21/58 HAT_SYNC
+[  510.8s] link 22/58 HAT_TX
+[  510.8s] link 23/58 HS_IMON
+[  510.9s] link 24/58 HS_ISCP
+[  510.9s] link 25/58 HS_TMR
+[  510.9s] link 26/58 I2C_SCL
+[  510.9s] link 27/58 I2C_SDA
+[  510.9s] link 28/58 ISO_V1P8B
+[  511.0s] link 29/58 ISO_V3P3
+[  511.0s] link 30/58 MCU_EN
+[  511.0s] link 31/58 NTC_FET
+[  511.0s] link 32/58 ORP_CAP
+[  511.0s] link 33/58 PD_ADC1
+[  511.1s] link 34/58 PD_ADC2
+[  511.1s] link 35/58 PD_CCC1
+[  511.1s] link 36/58 PD_EPR_EN
+[  511.1s] link 37/58 PD_I2CC_IRQ
+[  511.1s] link 38/58 PD_PATH_EN
+[  511.2s] link 39/58 PD_VBUS
+[  511.2s] link 40/58 PHY_LED2
+[  511.2s] link 41/58 PHY_RST
+[  511.2s] link 42/58 PHY_RXER
+[  511.3s] link 43/58 PHY_VDDCR
+[  511.3s] link 44/58 PHY_XI
+[  511.3s] link 45/58 PHY_XO
+[  511.3s] link 46/58 Q1B_G
+[  511.3s] link 47/58 SERVO_B
+[  511.4s] link 48/58 SERVO_TX
+[  511.4s] link 49/58 SNS_N
+[  511.4s] link 50/58 SPI_MISO
+[  511.4s] link 51/58 SPI_MOSI
+[  511.5s] link 52/58 USB_VBUS
+[  511.5s] link 54/58 VHAT
+[  511.5s] link 55/58 VIN
+[  511.5s] link 56/58 VIN_IN
+[  511.6s] link 57/58 VIN_S
+[  511.6s] link 58/58 VSERVO
+direct-linked 6 leftover pad pairs
+[  511.6s] stitching 58 split nets to planes
+[  511.7s] stitch 1/58 +3V3
+[  511.7s]   +3V3: 8 stranded pads
+[  511.8s] stitch 2/58 +5V
+[  511.8s] stitch 3/58 BK1_BST
+[  511.8s] stitch 4/58 CANB_STBY
+[  511.8s] stitch 5/58 CANX_H
+[  511.8s] stitch 6/58 CANX_INT
+[  511.8s] stitch 7/58 CANX_L
+[  511.8s] stitch 8/58 CANX_OSC1
+[  511.8s] stitch 9/58 ESTOP_SRC1
+[  511.8s] stitch 10/58 ESTOP_STATE
+[  511.8s] stitch 11/58 ETH_CRSDV
+[  511.8s] stitch 12/58 ETH_MDC
+[  511.8s] stitch 13/58 ETH_MDIO
+[  511.8s] stitch 14/58 ETH_RXN
+[  511.8s] stitch 15/58 ETH_TXP
+[  511.8s] stitch 16/58 GND
+[  511.8s]   GND: 2 stranded pads
+[  512.2s] stitch 17/58 GND_ISO
+[  512.2s] stitch 18/58 HAT_MISO
+[  512.2s] stitch 19/58 HAT_PRES
+[  512.2s] stitch 20/58 HAT_SCK
+[  512.2s] stitch 21/58 HAT_SYNC
+[  512.2s] stitch 22/58 HAT_TX
+[  512.2s] stitch 23/58 HS_IMON
+[  512.2s] stitch 24/58 HS_ISCP
+[  512.2s] stitch 25/58 HS_TMR
+[  512.2s] stitch 26/58 I2C_SCL
+[  512.2s] stitch 27/58 I2C_SDA
+[  512.2s] stitch 28/58 ISO_V1P8B
+[  512.2s] stitch 29/58 ISO_V3P3
+[  512.2s] stitch 30/58 MCU_EN
+[  512.2s] stitch 31/58 NTC_FET
+[  512.2s] stitch 32/58 ORP_CAP
+[  512.2s] stitch 33/58 PD_ADC1
+[  512.2s] stitch 34/58 PD_ADC2
+[  512.2s] stitch 35/58 PD_CCC1
+[  512.2s] stitch 36/58 PD_EPR_EN
+[  512.2s] stitch 37/58 PD_I2CC_IRQ
+[  512.2s] stitch 38/58 PD_PATH_EN
+[  512.2s] stitch 39/58 PD_VBUS
+[  512.2s] stitch 40/58 PHY_LED2
+[  512.2s] stitch 41/58 PHY_RST
+[  512.2s] stitch 42/58 PHY_RXER
+[  512.2s] stitch 43/58 PHY_VDDCR
+[  512.2s] stitch 44/58 PHY_XI
+[  512.2s] stitch 45/58 PHY_XO
+[  512.2s] stitch 46/58 Q1B_G
+[  512.2s] stitch 47/58 SERVO_B
+[  512.2s] stitch 48/58 SERVO_TX
+[  512.2s] stitch 49/58 SNS_N
+[  512.2s] stitch 50/58 SPI_MISO
+[  512.2s] stitch 51/58 SPI_MOSI
+[  512.2s] stitch 52/58 USB_VBUS
+[  512.2s] stitch 53/58 VBUS
+[  512.2s]   VBUS: 7 stranded pads
+[  512.2s] stitch 54/58 VHAT
+[  512.2s] stitch 55/58 VIN
+[  512.2s] stitch 56/58 VIN_IN
+[  512.2s] stitch 57/58 VIN_S
+[  512.2s] stitch 58/58 VSERVO
+[  512.2s] repairs done
+trimmed leaf copper: 203 traces, 48 vias
+Routed 84.7% of connections in 512.5 s: 1885 traces, 811 vias, 0 synthesized pours -> /Users/cam/Developer/rose-nerv-review/electronics/limb-controller/v03/place/nerv_routed.kicad_pcb
+unrouted nets (58): +3V3, +5V, BK1_BST, CANB_STBY, CANX_H, CANX_INT, CANX_L, CANX_OSC1, ESTOP_SRC1, ESTOP_STATE, ETH_CRSDV, ETH_MDC, ETH_MDIO, ETH_RXN, ETH_TXP, GND, GND_ISO, HAT_MISO, HAT_PRES, HAT_SCK, HAT_SYNC, HAT_TX, HS_IMON, HS_ISCP, HS_TMR, I2C_SCL, I2C_SDA, ISO_V1P8B, ISO_V3P3, MCU_EN, NTC_FET, ORP_CAP, PD_ADC1, PD_ADC2, PD_CCC1, PD_EPR_EN, PD_I2CC_IRQ, PD_PATH_EN, PD_VBUS, PHY_LED2, PHY_RST, PHY_RXER, PHY_VDDCR, PHY_XI, PHY_XO, Q1B_G, SERVO_B, SERVO_TX, SNS_N, SPI_MISO, SPI_MOSI, USB_VBUS, VBUS, VHAT, VIN, VIN_IN, VIN_S, VSERVO
+  ETH_RXN (104.46,20.40) -> (103.95,40.44): blocked by +3V3, ETH_CT, ETH_RXD0, ETH_TXD0, GND, HAT_CS, HAT_MOSI, I2C_SCL, I2C_SDA, PHY_VDDA, ETH_RXP, PHY_RXER, PHY_XI, ETH_CRSDV, ETH_REFCLK, ETH_RXD1, ETH_TXD1, ETH_TXEN, ETH_TXP, HAT_PRES, HAT_RX, HAT_SYNC, PHY_LED1, PHY_RBIAS, PHY_VDDCR, USB_DP
+  PHY_VDDCR (102.06,33.84) -> (102.26,37.25): blocked by +3V3, ETH_RXD0, ETH_RXD1, GND, ETH_REFCLK, ETH_TXD0, ETH_TXEN, ISO_V1P8B, PHY_VDDA, PHY_XI
+  PHY_XI (103.33,34.52) -> (102.26,37.75): blocked by +3V3, ETH_RXD0, ETH_RXD1, GND, PHY_VDDCR, ETH_REFCLK, ETH_TXD0, ETH_TXEN, PHY_XO
+  VSERVO (98.32,24.89) -> (96.52,25.81): blocked by +3V3, BRK_CMP2, BRK_DIV2, BRK_REF, GND, HAT_CS, SV_IMON, USB_DM, USB_DP, VBUS, BRK_IN, HAT_MOSI, HAT_RX, I2C_SCL, ~nc~U29~14, ~nc~U29~15, ~nc~U29~16
+  PHY_XO (105.63,32.60) -> (102.26,38.25): blocked by +3V3, ETH_RXD0, ETH_RXD1, ETH_TXD0, GND, PHY_LED1, PHY_XI, ETH_REFCLK, ETH_RXP, ETH_TXD1, ETH_TXEN, PHY_RXER, PHY_VDDA, PHY_VDDCR
+  ETH_CRSDV (102.30,40.64) -> (104.95,36.56): blocked by GND, PHY_VDDA, +3V3, ETH_RXP, PHY_LED1, PHY_RBIAS, PHY_RXER, ETH_MDIO, ETH_REFCLK, ETH_RXD0, ETH_RXD1, ETH_TXEN, PHY_LED2
+  PHY_RXER (103.83,39.95) -> (104.45,36.56): blocked by GND, PHY_RBIAS, +3V3, ETH_RXD0, ETH_RXP, ETH_CRSDV, ETH_REFCLK, ETH_RXD1, ETH_RXN, ETH_TXEN, ETH_TXP, PHY_LED1, PHY_VDDA
+  SNS_N (34.01,25.09) -> (52.61,25.12): blocked by +3V3, GND, SNS_P, VBUS, BRK12_B, BRK_G, CANA_H, CANA_L, VIN, VIN_IN, VIN_S
+  HAT_SCK (107.54,21.60) -> (82.00,30.68): blocked by +3V3, BRK_CMP2, BRK_DIV2, ETH_RXP, ETH_TXD0, GND, HAT_CS, HAT_MOSI, I2C_SCL, I2C_SDA, SV_ILIM, USB_VBUS, VBUS, VCAP1, SERVO_EN, SV_IMON, BRK_IN, BRK_REF, ETH_TXD1, ETH_TXEN, HAT_MISO, HAT_PRES, HAT_SYNC, HAT_TX, ISO_V3P3, SERVO_D, USB_DM, USB_DP, VSERVO, WD_OK, ~nc~U29~14, ~nc~U29~15, ~nc~U29~16
+  HAT_MISO (107.54,22.00) -> (85.67,28.00): blocked by +3V3, BRK_DIV2, ETH_RXP, GND, HAT_CS, HAT_MOSI, I2C_SCL, I2C_SDA, SV_ILIM, VBUS, BRK_CMP2, HAT_TX, BRK_IN, BRK_REF, ETH_TXD1, HAT_PRES, HAT_SCK, HAT_SYNC, SERVO_D, SERVO_EN, SV_IMON, USB_DM, USB_DP, USB_VBUS, VSERVO, WD_OK, ~nc~U29~14, ~nc~U29~15, ~nc~U29~16
+  HAT_TX (107.54,21.20) -> (85.67,27.00): blocked by +3V3, BRK_CMP2, BRK_DIV2, ETH_RXP, GND, HAT_CS, HAT_MOSI, I2C_SDA, USB_VBUS, VBUS, HAT_RX, BRK_IN, BRK_REF, ETH_RXN, ETH_TXN, HAT_MISO, HAT_SCK, HAT_SYNC, I2C_SCL, SERVO_D, SERVO_EN, SV_ILIM, SV_IMON, USB_DM, USB_DP, VSERVO, WD_OK, ~nc~U29~14, ~nc~U29~15, ~nc~U29~16
+  VIN (95.22,20.01) -> (93.27,20.01): blocked by -
+  HAT_PRES (104.46,23.20) -> (85.67,23.50): blocked by +3V3, BRK_CMP2, BRK_DIV2, CANU_RX, GND, HAT_MOSI, HAT_RX, I2C_SCL, USB_DP, VBUS, HAT_SYNC, BRK_REF, CANU_TX, HAT_CS, SERVO_D, SERVO_TX, USB_DM, USB_VBUS, VSERVO, WD_OK
+  HAT_SYNC (104.46,22.40) -> (85.67,24.00): blocked by +3V3, BRK_CMP2, BRK_DIV2, CANU_RX, GND, HAT_CS, HAT_MOSI, HAT_RX, USB_DP, HAT_PRES, BRK_REF, CANU_TX, I2C_SCL, SERVO_D, SERVO_TX, USB_DM, USB_VBUS, VSERVO, WD_OK
+  VIN (93.27,20.01) -> (93.02,17.92): blocked by -
+  SPI_MISO (94.54,12.17) -> (104.08,12.28): blocked by +3V3, CANU_H, CANU_L, CANU_STBY, GND, +5V, CANU_TSPLIT, CANU_TX, VIN, CANX_CS, CANX_TXD, IMU_SDO, NRST, SPI_MOSI, SWO, WD_OK
+  VIN (93.02,17.92) -> (91.51,16.46): blocked by +3V3, CANU_RX, CANX_L, GND, IMU_CS, SPI_SCK, SV_OVP, SV_UVLO, SWDIO, +5V, CANU_STBY, CANU_TX, ESTOP1, I2C_SDA, SPI_MOSI, SV_DVDT, USB_DM, WD_OK, ~nc~U16~10, ~nc~U16~8, ~nc~U16~9, ~nc~U29~3, ~nc~U29~4
+  SPI_MOSI (91.94,13.09) -> (104.08,12.78): blocked by +5V, CANU_H, CANU_L, GND, IMU_SDO, SPI_SCK, CANU_TSPLIT, CANB_L, CANU_STBY, CANU_TX, CANX_CS, CANX_TXD, IMU_CS, NRST, SPI_MISO, SWO, VIN, WD_OK
+  +5V (107.54,18.40) -> (108.98,12.78): blocked by -
+  +5V (94.38,13.63) -> (104.46,18.40): blocked by +3V3, CANU_RX, CANU_TSPLIT, CANU_TX, GND, HAT_USB_DM, IMU_SDO, SPI_SCK, CANU_L, CANU_STBY, CANX_L, ETH_RXP, SPI_MISO, SWDIO, SWO, USB_DM, VHAT, VIN, WD_OK
+  VIN (99.08,18.99) -> (96.52,20.01): blocked by +3V3, BRK_REF, CANU_TX, GND, USB_DM, BRK_CMP2, BRK_DIV2, HAT_RX, HAT_USB_DM, I2C_SCL, I2C_SDA, SV_UVLO, SWDIO, VHAT, WD_OK, ~nc~U29~3, ~nc~U29~4
+  VHAT (100.14,17.56) -> (104.46,17.60): blocked by -
+  VHAT (104.46,17.20) -> (107.54,17.20): blocked by -
+  VHAT (104.46,17.60) -> (104.46,17.20): blocked by -
+  CANX_INT (80.50,15.32) -> (106.03,9.33): blocked by +3V3, CANA_STBY, CANA_TX, CANB_H, CANU_STBY, CANX_CS, CANX_L, CANX_RXI, CANX_TXD, CANX_TXI, GND, IMU_INT, IMU_SDO, ISO5V_RAW, PACK_S3, VIN, CANU_TX, CANX_OSC2, SWCLK, +5V, CANA_RX, CANB_L, CANU_H, CANU_L, CANU_TSPLIT, ESTOP1, ESTOP2, ISO_S1, MCU_EN, NRST, SERVO_D, SPI_MISO, SPI_MOSI, SPI_SCK, SWO, USB_VBUS, WD_OK, ~nc~U18~30, ~nc~U18~5
+  VIN (35.19,13.58) -> (28.64,18.99): blocked by -
+  PD_VBUS (24.83,16.48) -> (22.58,20.39): blocked by -
+  VIN (24.48,20.39) -> (19.48,25.47): blocked by -
+  HS_ISCP (20.00,23.77) -> (18.98,25.47): blocked by HS_CSP, HS_IMON, SNS_N, SNS_P, VIN
+  PD_VBUS (26.73,15.72) -> (24.83,16.48): blocked by -
+  ORP_CAP (24.83,15.52) -> (22.58,18.11): blocked by BRK_DIV, GND, HS_EN, HS_FLT_I, HS_G, HS_INPG, HS_PCG, PD_PATH_EN, PD_VBUS, VBUS
+  VIN_IN (35.19,15.48) -> (32.91,13.58): blocked by -
+  VIN (28.64,18.99) -> (24.48,20.39): blocked by ORP_G, VBUS, VIN_IN, HS_FLT_T, GND, HS_EN, HS_FLT_I, HS_G, HS_INP, HS_INPG, ORP_CAP, PD_PATH_EN, PD_VBUS, VIN_S
+  VIN_IN (35.19,15.48) -> (35.05,18.07): blocked by -
+  ESTOP_STATE (107.54,23.20) -> (99.95,7.95): blocked by +5V, EN_AND, ETH_RXP, ETH_TXN, ETH_TXP, GND, VIN, CANU_H, CANU_TSPLIT, CANX_CS, CANX_L, ESTOP1, ETH_RXN, HAT_MISO, HAT_SCK, HAT_TX, HAT_USB_DM, HS_EN, I2C_SDA, NRST, SPI_SCK, SWCLK, SWDIO, SWO, USB_DP, VHAT, WD_OK
+  CANX_OSC1 (106.13,3.28) -> (107.03,9.33): blocked by +3V3, CANX_OSC2, GND, CANX_INT, ~nc~U18~9
+  VIN (46.33,22.24) -> (35.19,13.58): blocked by -
+  VIN_IN (36.88,14.01) -> (35.19,15.48): blocked by -
+  VIN_IN (36.88,12.05) -> (36.88,14.01): blocked by -
+  USB_VBUS (79.85,35.69) -> (90.65,30.88): blocked by +3V3, ETH_RXD0, ETH_TXD1, GND, GND_ISO, ISO_V1P8A, SERVO_EN, USB_UDP, ETH_REFCLK, ETH_RXD1, ETH_TXD0, ETH_TXEN, ISO_V3P3, USB_CC2, USB_UDM, USB_V1OK, WD_CWD, WD_KICK, WD_OK, ~nc~J12~7, ~nc~U27~5
+  GND_ISO (90.65,35.42) -> (90.65,34.12): blocked by ISO_V1P8A, ETH_RXD1, ETH_TXEN, ISO_V3P3
+  VIN (91.51,16.46) -> (76.38,23.36): blocked by +3V3, BK1_PG, BOARD_ID, BRK_IN, CANU_RX, CANU_STBY, CANU_TX, CANX_L, ESTOP1, GND, HAT_PRES, I2C_SDA, IMU_CS, ISO5V_RAW, ISO_S1, NTC_BRK, PACK_S3, SPI_SCK, SV_OVP, SV_UVLO, SWDIO, USB_DM, USB_DP, VCAP2, VDDA, VIN_ADC, WD_OK, +5V, CANA_TX, HS_INPG, I2C_SCL, NRST, PD_IRQ, SERVO_D, SERVO_TX, SPI_MOSI, SV_DVDT, SWCLK, USB_VBUS, VBUS_ADC, ~nc~U10~66, ~nc~U16~10, ~nc~U16~8, ~nc~U16~9
+  SPI_MOSI (78.00,15.32) -> (91.94,13.09): blocked by +3V3, CANA_STBY, CANA_TX, CANB_H, CANX_CS, CANX_L, GND, IMU_INT, ISO5V_RAW, PACK_S3, SPI_SCK, CANA_RX, CANB_STBY, CANX_INT, ESTOP1, ESTOP2, I2C_SCL, I2C_SDA, IMU_CS, IMU_SDO, ISO_S1, MCU_EN, NRST, SERVO_D, SERVO_DIR, SWCLK, SWO, USB_VBUS
+  VIN (19.48,25.47) -> (10.86,21.69): blocked by -
+  VIN (24.48,20.39) -> (27.59,25.72): blocked by ORP_G, SNS_P, VBUS, VIN_IN, HS_FLT_T, BRK_R, GND, HS_EN, HS_FLT_I, HS_G, HS_INP, HS_INPG, ORP_CAP, PD_PATH_EN, PD_VBUS, SNS_N, VIN_S
+  HS_IMON (18.30,21.07) -> (76.50,30.68): blocked by +3V3, +5V, CANA_H, CANA_STBY, CANA_TX, ETH_REFCLK, GND, HS_FLT_T, HS_INP, NTC_BRK, PD_I2CC_SCL, PD_I2CC_SDA, PD_IRQ, PD_LDO3V3, VBUS, VIN_IN, VIN_S, I2C_SCL, SPI_SCK, VIN, BRK12_B, BRK_G, CANA_L, CANA_RX, ETH_CRSDV, ETH_MDIO, ETH_RXD0, ETH_RXD1, HS_EN, HS_FLT_I, HS_G, HS_INPG, HS_PCG, ISO_D1, ISO_D2, ORP_G, PD_ADC1, PD_BLK_G, PD_CCC2, PD_I2CC_IRQ, PD_VBUS, PD_VBUS_C, PD_VBUS_LV, SNS_P, SPI_MISO, USB_V1OK, ~nc~U10~35, ~nc~U22~12
+  PD_VBUS (29.28,15.72) -> (56.32,14.75): blocked by +12V_BRK, +3V3, +5V, BK1_SW, BRK_G, GND, INA_ALERT, ORM_G, ORP_G, PD_BLK_G, PD_VBUS_C, VBUS, VIN_IN, VIN, BRK12_B, BRK_CMP1, BRK_DIV, CANA_H, CANA_L, HS_EN, HS_FLT_I, HS_FLT_T, HS_INPG, ORM_CAP, VIN_S
+  I2C_SDA (74.00,15.32) -> (60.58,29.60): blocked by +3V3, CANA_RX, GND, HSE_IN, HS_INP, I2C_SCL, LED_STAT, PD_I2CC_SDA, PD_IRQ, VIN_ADC, BK1_PG, BRK_IN, CANA_STBY, CANA_TX, CANB_STBY, HSE_OUT, HS_EN, HS_FLT_I, HS_INPG, INA_ALERT, ISO_D1, ISO_D2, LED_STAT_A, NTC_FET, PD_BLK_G, PD_CCC2, PD_I2CC_SCL, PD_PATH_EN, PD_VBUS_C, PD_VBUS_LV, VBUS, ~nc~U10~2, ~nc~U10~3, ~nc~U10~6, ~nc~U10~7, ~nc~U10~8
+  I2C_SDA (60.58,29.60) -> (51.61,20.72): blocked by CANA_STBY, CANA_TX, GND, HS_INP, PD_IRQ, I2C_SCL, +5V, CANA_H, CANA_L, CANA_RX, INA_ALERT, PD_CCC2, PD_I2CC_SCL, PD_I2CC_SDA, PD_PATH_EN, PD_VBUS_LV, VBUS
+  PD_CCC1 (60.04,30.75) -> (64.42,32.40): blocked by GND, PD_LDO1V5, PD_LDO3V3, PD_ADC1, PD_ADC2, PD_CCC2, PD_EPR_EN, PD_I2CC_SCL, PD_I2CC_SDA, PD_IRQ, PD_PATH_EN, PD_VBUS_LV
+  PD_ADC2 (64.54,34.08) -> (60.58,31.60): blocked by +3V3, GND, PD_LDO1V5, PD_LDO3V3, PD_I2CC_SDA, PD_ADC1, PD_CCC1, PD_CCC2, PD_EPR_EN, PD_IRQ, PD_VBUS_LV
+  I2C_SCL (61.10,29.07) -> (51.11,20.72): blocked by CANA_STBY, CANA_TX, GND, HS_INP, PD_IRQ, VBUS, I2C_SDA, +5V, CANA_H, CANA_L, CANA_RX, INA_ALERT, PD_CCC2, PD_I2CC_SDA, PD_VBUS_LV
+  PD_I2CC_IRQ (58.78,32.98) -> (64.42,29.60): blocked by GND, PD_I2CC_SCL, PD_LDO1V5, PD_LDO3V3, PD_ADC1, PD_I2CC_SDA, PD_ADC2, PD_EPR_EN, PD_IRQ, PD_VBUS_LV, ~nc~U22~19
+  PD_ADC1 (62.75,30.92) -> (60.58,32.00): blocked by GND, PD_LDO1V5, PD_LDO3V3, +3V3, PD_ADC2, PD_I2CC_SCL, PD_I2CC_SDA
+  PD_EPR_EN (71.30,36.10) -> (60.58,30.80): blocked by GND, ISO_D1, PD_LDO1V5, PD_LDO3V3, PD_VBUS_C, PD_ADC2, PD_CCC1, PD_VBUS_LV, ISO_D2, PD_ADC1, PD_BLK_G, PD_CCC2, PD_I2CC_SCL, PD_I2CC_SDA, PD_PATH_EN, ~nc~U21~14
+  PD_ADC1 (66.01,29.58) -> (62.75,30.92): blocked by GND, PD_I2CC_SCL, PD_LDO1V5, PD_LDO3V3, PD_CCC2, PD_I2CC_IRQ, PD_VBUS_C, ~nc~U22~19, ~nc~U22~20
+  PD_CCC1 (64.42,32.40) -> (71.90,37.90): blocked by GND, ISO_D1, PD_CCC2, PD_LDO3V3, PD_VBUS_C, ISO_D2, PD_ADC2, PD_BLK_G, PD_EPR_EN, PD_LDO1V5, PD_VBIAS, PD_VBUS_LV, ~nc~U21~0, ~nc~U21~1, ~nc~U21~13, ~nc~U21~14
+  VIN (64.49,7.17) -> (46.33,22.24): blocked by +12V_BRK, +3V3, +5V, BK1_EN, BK1_SW, BRK_CMP1, BRK_G, BRK_GH, BRK_GL, GND, HS_INP, INA_ALERT, ISO5V_RAW, ISO5V_REG, PD_BLK_G, PD_VBUS_C, VBUS, VIN_BUCK, BK1_RON, BRK_IN, CANA_H, CANA_L, CANB_H, CANB_L, HS_EN, HS_FLT_I, HS_FLT_T, HS_INPG, I2C_SCL, I2C_SDA, PD_VBUS, ~nc~J8~2
+  SPI_MISO (94.54,12.17) -> (74.00,30.68): blocked by +3V3, +5V, BRK_IN, CANX_L, ESTOP1, ETH_RXD1, GND, HS_INP, IMU_CS, IMU_SDO, PD_IRQ, SPI_SCK, SWDIO, VBUS, WD_OK, USB_DM, BK1_PG, BRK_FORCE, CANU_STBY, CANU_TX, ETH_CRSDV, ETH_REFCLK, ETH_RXD0, HAT_PRES, HS_INPG, I2C_SCL, I2C_SDA, ISO5V_RAW, NRST, SERVO_D, SPI_MOSI, SWO, USB_DP, USB_VBUS, VBUS_ADC, VDDA, VIN, ~nc~U10~66, ~nc~U16~10, ~nc~U16~8, ~nc~U16~9
+  PHY_RST (79.50,30.68) -> (106.14,38.25): blocked by +3V3, ETH_REFCLK, ETH_RXD0, ETH_RXD1, ETH_TXEN, GND, GND_ISO, ISO_V1P8A, ISO_V3P3, USB_UDP, WD_KICK, BRK_FORCE, ETH_MDC, ETH_RXP, HAT_SCK, PHY_LED1, PHY_RBIAS, PHY_RXER, PHY_VDDA, PHY_VDDCR, PHY_XI, SERVO_D, SERVO_EN, USB_UDM, USB_V1OK, VCAP1, WD_OK, ~nc~U10~39, ~nc~U10~41, ~nc~U27~14
+  ETH_MDIO (102.57,41.88) -> (105.45,36.56): blocked by +3V3, ETH_CRSDV, ETH_RXP, GND, PHY_RBIAS, ETH_REFCLK, PHY_RXER, +5V, BK2_FB, ETH_MDC, ETH_RXD0, ETH_RXD1, ETH_RXN, ETH_TXD0, ETH_TXEN, ETH_TXP, PHY_LED1, PHY_LED2, PHY_VDDA
+  PHY_LED2 (106.53,36.11) -> (102.26,39.25): blocked by ETH_REFCLK, GND, PHY_LED1, PHY_RBIAS, +3V3, ETH_CRSDV, ETH_MDC, ETH_MDIO, ETH_RXD0, ETH_RXD1, ETH_RXP, ETH_TXD0, ETH_TXEN, PHY_RXER, PHY_VDDA, PHY_XO
+  VIN (76.38,23.36) -> (64.49,7.17): blocked by +12V_BRK, +3V3, +5V, BK1_EN, BOARD_ID, BOOT0, BRK_CMP1, BRK_G, BRK_GH, BRK_GL, BRK_IN, CANA_STBY, GND, HSE_IN, HS_EN, I2C_SCL, I2C_SDA, INA_ALERT, ISO5V_RAW, ISO_D1, NTC_BRK, SPI_SCK, VDDA, VIN_ADC, VIN_BUCK, BK1_PG, BK1_RON, BK1_SW, CANA_RX, CANA_TX, CANB_H, CANB_L, CANB_STBY, HS_FLT_I, HS_FLT_T, HS_INPG, ISO5V_REG, ISO_D2, LED_STAT, NRST, NTC_FET, PD_IRQ, VBUS_ADC, ~nc~U10~2, ~nc~U10~3, ~nc~U10~6, ~nc~U10~7, ~nc~U10~8
+  SERVO_TX (85.67,23.00) -> (79.48,10.71): blocked by +3V3, BK1_PG, CANA_RX, CANA_TX, CANX_CS, GND, IMU_INT, ISO_S1, SERVO_DIR, SPI_SCK, USB_DM, WD_OK, CANA_STBY, ESTOP2, CANB_RX, CANB_STBY, CANB_TX, CANU_STBY, CANX_INT, ESTOP1, HAT_PRES, HS_EN, I2C_SCL, I2C_SDA, IMU_CS, ISO5V_RAW, MCU_EN, NRST, PACK_S3, PD_IRQ, SERVO_D, SWO, USB_VBUS, VCAP2, ~nc~T1~5, ~nc~U10~66
+  NTC_FET (74.94,18.81) -> (70.33,27.50): blocked by +3V3, BOARD_ID, GND, VBUS_ADC, VIN_ADC, BK1_PG, BRK_IN, CANA_STBY, CANA_TX, ETH_MDC, ETH_REFCLK, HS_INP, HS_INPG, ISO_D2, NRST, PD_IRQ, VDDA
+  PD_PATH_EN (24.48,18.11) -> (60.58,30.40): blocked by CANA_RX, CANA_TX, GND, I2C_SCL, ORP_G, VBUS, VIN, VIN_IN, +5V, BRK12_B, BRK_G, CANA_H, CANA_L, CANA_STBY, HS_FLT_I, HS_FLT_T, HS_INP, HS_INPG, I2C_SDA, PD_CCC1, PD_EPR_EN, PD_I2CC_SCL, PD_I2CC_SDA, PD_IRQ, PD_LDO1V5, PD_VBUS_LV, SNS_P, VIN_S
+  MCU_EN (93.08,1.42) -> (83.00,15.32): blocked by +5V, CANA_STBY, CANB_H, CANB_L, CANB_TSPLIT, CANX_H, CANX_L, GND, ISO5V_RAW, ISO_S2, SWO, CANB_RX, CANB_STBY, ESTOP2, PACK_S3, CANU_H, CANU_L, CANX_CS, CANX_TSPLIT, HS_EN, IMU_INT, SERVO_D, SWCLK
+  +5V (104.46,18.40) -> (98.50,39.67): blocked by +3V3, BRK_DIV2, BRK_REF, ETH_RXN, ETH_TXEN, GND, HAT_CS, HAT_MOSI, HAT_RX, HAT_USB_DM, I2C_SCL, I2C_SDA, ISO_DM, ISO_DP, PHY_VDDA, ISO_V1P8B, BK2_FB, ETH_REFCLK, ETH_RXD0, ETH_RXD1, ETH_RXP, ETH_TXD0, ETH_TXD1, HAT_PRES, HAT_SYNC, PHY_VDDCR, USB_DP, USB_V1OK, VHAT, ~nc~U27~14
+  VSERVO (95.22,25.81) -> (92.00,42.70): blocked by board-edge, +3V3, ETH_REFCLK, GND, GND_ISO, HAT_CS, ISO_V1P8A, ISO_V3P3, SERVO_D, SERVO_EN, SV_IMON, USB_DM, USB_DP, USB_V1OK, USB_VBUS, BRK_CMP2, BRK_DIV2, BRK_IN, BRK_REF, ETH_CRSDV, ETH_MDIO, ETH_RXD0, ETH_RXD1, ETH_TXD0, ETH_TXD1, ETH_TXEN, HAT_MOSI, HAT_RX, I2C_SCL, ISO_DM, USB_UDM, USB_UDP, WD_OK, ~nc~U27~13, ~nc~U27~5, ~nc~U29~14, ~nc~U29~15, ~nc~U29~16
+  CANX_H (87.07,8.24) -> (107.03,14.23): blocked by +3V3, CANB_H, CANU_H, CANU_L, CANU_STBY, CANX_L, CANX_STBY, CANX_TXD, ESTOP1, GND, VIN, CANB_L, CANB_STBY, CANU_TX, +5V, CANB_RX, CANB_TSPLIT, CANU_TSPLIT, CANX_CS, HS_EN, IMU_SDO, ISO5V_RAW, NRST, SPI_MISO, SPI_MOSI, SPI_SCK, SWCLK, SWO, WD_OK, ~nc~U18~22, ~nc~U18~24
+  ETH_MDC (70.33,24.50) -> (106.14,37.25): blocked by +3V3, BRK_IN, ETH_REFCLK, ETH_RXD0, ETH_RXD1, ETH_TXD0, ETH_TXD1, GND, GND_ISO, ISO_V1P8A, PD_IRQ, SERVO_EN, USB_V1OK, VBUS_ADC, VCAP1, VIN_ADC, VDDA, ISO_V1P8B, PHY_RBIAS, BOARD_ID, BRK_FORCE, CANA_TX, ETH_CRSDV, ETH_MDIO, ETH_RXP, ETH_TXEN, HS_INPG, ISO_D2, ISO_V3P3, NTC_BRK, PHY_RXER, PHY_VDDA, SERVO_D, SPI_SCK, USB_UDM, USB_UDP, USB_VBUS, WD_OK, ~nc~U27~5
+  VBUS (27.16,10.18) -> (27.16,10.18): blocked by -
+  GND (51.61,25.12) -> (51.61,25.12): blocked by -
+  VBUS (52.11,25.12) -> (52.11,25.12): blocked by -
+  +3V3 (103.95,36.56) -> (103.95,36.56): blocked by -
+  GND (23.53,18.11) -> (23.53,18.11): blocked by -
+  BK1_BST (64.37,15.15) -> (64.38,15.40): blocked by -
+  CANB_STBY (73.50,15.32) -> (89.00,8.43): blocked by -
+  CANX_L (85.17,8.24) -> (85.00,5.31): blocked by -
+  ESTOP_SRC1 (102.88,5.65) -> (102.72,6.12): blocked by -
+  ETH_TXP (109.35,24.88) -> (107.54,20.00): blocked by -
+  HS_TMR (15.70,20.81) -> (15.48,21.07): blocked by -
+  ISO_V1P8B (99.95,34.77) -> (99.89,30.05): blocked by -
+  ISO_V3P3 (90.74,28.95) -> (90.65,28.93): blocked by -
+  Q1B_G (22.75,14.30) -> (22.58,14.58): blocked by -
+  SERVO_B (81.86,10.72) -> (81.76,10.71): blocked by -
+  VIN_S (31.80,7.00) -> (30.95,6.16): blocked by -

@@ -296,8 +296,8 @@ def main():
         lines = [BEGIN, ';; board %g x %g mm, 6 layers (Cam 2026-12-16): F sig+48 V / In1 GND / In2 sig / In3 sig / In4 48 V+GND split / B sig+GND, 1 oz all (CircuitHub std)' % (W, H),
                  '[EcadBoard 0.0 0.0 %.1f %.1f 2.0 1.6 6.0]' % (W, H),
                  '[EcadRules 0.15 0.15 0.45 0.25 0.3 0.15]',
-                 # power net classes (1 oz outer): 48 V nets ride pours, traces 0.8 mm / 0.3 mm clearance where routed
-                 '[EcadClass "HV" 0.8 0.3 0.8 0.4]', '[EcadClass "P5A" 1.0 0.2 0.8 0.4]',
+                 # power net classes (1 oz outer): 48 V nets ride pours, traces 0.8 mm / 0.2 mm clearance (0.5 mm-pitch 48 V IC pins are 0.2 apart) where routed
+                 '[EcadClass "HV" 0.8 0.2 0.8 0.4]', '[EcadClass "P5A" 1.0 0.2 0.8 0.4]',
                  '[EcadClass "P1A" 0.4 0.15 0.6 0.3]'] + \
                 ['[EcadInClass "%s" "%s"]' % (n, c) for c, ns in (('HV', ('VIN_IN', 'VIN', 'VIN_S', 'VBUS', 'BRK_R')),
                     ('P5A', ('PD_VBUS', 'VSERVO')), ('P1A', ('VHAT', '+5V', 'USB_VBUS'))) for n in ns] + [

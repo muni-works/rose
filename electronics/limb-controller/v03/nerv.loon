@@ -534,7 +534,7 @@
 ;; board 115 x 46 mm, 6 layers (Cam 2026-12-16): F sig+48 V / In1 GND / In2 sig / In3 sig / In4 48 V+GND split / B sig+GND, 1 oz all (CircuitHub std)
 [EcadBoard 0.0 0.0 115.0 46.0 2.0 1.6 6.0]
 [EcadRules 0.15 0.15 0.45 0.25 0.3 0.15]
-[EcadClass "HV" 0.8 0.3 0.8 0.4]
+[EcadClass "HV" 0.8 0.2 0.8 0.4]
 [EcadClass "P5A" 1.0 0.2 0.8 0.4]
 [EcadClass "P1A" 0.4 0.15 0.6 0.3]
 [EcadInClass "VIN_IN" "HV"]
