@@ -9,8 +9,9 @@ KP=${KICAD_PY:-$(ls /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.fra
 q() { "$KP" "$@" 2>/dev/null | grep -v -e swig -e assert; }
 P=${B%.kicad_pcb}.kicad_pro; [ -f "$P" ] || cp "$here/nerv_routed.kicad_pro" "$P"
 cp "$here/../nerv.kicad_sch" "${B%.kicad_pcb}.kicad_sch"; cp "$here/../sym-lib-table" "$here/../fp-lib-table" "$D/" 2>/dev/null || true
-cd "$D"; rm -f added.txt
+cd "$D"; rm -f added.txt; set +e
 python3 "$here/stackup_2oz.py" "$B"
+if [ "${THROUGH:-0}" = 1 ]; then q "$here/through_vias.py" "$B"; fi   # vcad writes blind/micro plane drops: see STATUS
 q "$here/stitch.py" "$B" "$B"
 for _ in 1 2 3 4 5; do
   $K pcb drc --format json -o drc.json "$B" >/dev/null 2>&1

@@ -1,41 +1,58 @@
 # nerv v0.3 status (design study)
 
-**NOT ready for fab.** Stop gates S1–S12 are not all closed. The schematic is ERC-clean. The board is **not routed**: no route converged at 110 × 46 on 4 layers, so it is not DRC-clean. The strip test and DFM screen were not run on a final board.
+**NOT ready for fab.** Stop gates S1–S12 are not all closed. The schematic is ERC-clean. The board is **not routed**: after pours, pin swaps and the ported closers it stops at about 135 unconnected at both 110 and 150 mm, so it is not DRC-clean. The strip test and DFM screen were run on the partial 110 board (see Route pass 2).
 
-## Route attempt, 2026-12-16 (this pass)
-Goal: route and pass DRC at 110 × 46, 4 layers. **Not reached.** Numbers are from vcad a5205cb, run on 3 signal layers (F / In2 / B) with In1 as the GND plane:
+## Route pass 2 (2026-12-16, after pours, pin swaps, closers): does NOT close at 110 or 150
+All four steps were done. Neither outline reaches DRC-clean. Reports are in `place/reports/`.
 
-| run | result |
-|---|---|
-| greedy placement, `--fast` (baseline) | 73.2% |
-| J20 moved off the MCU's back | 73.0% |
-| J20 moved + shield frame SH1 removed | 72.6% |
-| PD block (25 DNP parts) deleted | 72.9% |
-| **150 × 46, 0.9 mm part gap (upper bound)** | **83.1%** |
-| 110 × 46 full effort, previous pass | 80.7%, 95 nets open |
-| 110 × 46 full effort, this pass (new parts placed) | 78.1%, 101 nets open (557 s) |
+**Done**
+1. **48 V region pours** (`place/place.py` POURS, `place/stitch.py`):
+   - F.Cu: VIN_S, VBUS (FET sources), VIN, BRK_R. B.Cu: VIN_IN, VIN. In2.Cu: VBUS over the power zone x 13-52.
+   - The power path parts are anchored so the pours fit them.
+   - `stitch.py` adds a 0.6/0.3 via field wherever a net's pours overlap on two layers, plus vias in its large SMD pads that sit off its pour.
+2. **Closers ported to F/In2/B**: `place/close_unconnected.py`, `astar_fix.py`, `drop_added.py`, `drop_dangling.py` and `fill_zones.py`, driven by `place/finish.sh`. finish.sh runs stackup, stitch, drop-dangling, the closers, then DRC with parity.
+3. **GPIO swaps** (`place/gpio_swap.py`):
+   - 24 plain-GPIO nets moved on U10, all onto pins the KiCad STM32H723VGTx symbol names as plain GPIOs. PC13-15 were vacated.
+   - GPIO air-wire 385 -> 173 mm. Fast pass 71.9% -> 75.0%.
+   - Firmware has to follow the new map (`reports/gpio_swap.txt`). EXTI pin-number clashes have not been checked.
+4. **U21/U22/U29 lands**: regenerated from the TI drawings as nerv footprints (RUK0020B, RSM0032B, PWP0020 with a 2.96 mm mask opening and a 3x5 via grid). ERC is 0 errors.
 
-What this shows:
-- Moving one anchor or deleting the PD block changes nothing; every result is within ±0.5 point of 73%.
-- Even on a 150 mm board with spacing between parts, a greedy pass stops at 83%.
-- So the limit is the router's completion rate on this netlist, not this placement. v0.2 needed `close_unconnected.py` and `astar_fix.py` to close its last nets at 150 mm on 6 layers.
-- A full hand placement of the MCU, USB and servo cluster was not done. The single-anchor runs showed no gain from local moves, so I stopped there instead of grinding.
+**Results** (vcad a5205cb, then finish.sh)
 
-**Pours (S3):** `--explain-pours` gives outlines to only 2 of 7 high-current nets (VIN_S, BRK_R). VIN, VIN_IN, VBUS, PD_VBUS and +5V get no pour, so `hc_strip` would fail on any route from this flow. The 48 V copper has to be drawn as explicit region pours on the left half (the torc pour pattern) before signals route.
+| board | router | after closers | DRC (no exclusions, parity) |
+|---|---|---|---|
+| 110 x 46, effort 2 | 80.1% | **136 unconnected** | 114 violations, 69 parity |
+| 150 x 46, 0.6 mm gap, effort 1 | 82.8% | **135 unconnected** | 148 violations, 69 parity |
 
-**Next steps, in order:**
-1. Draw the 48 V region pours explicitly.
-2. Adapt the v0.2 closers (`close_unconnected.py`, `astar_fix.py`) from 6 layers (F/In2/In4/B) to F/In2/B.
-3. Pin-swap plain GPIOs with v0.2's `pin_swap.py`. The ratsnest crosses U10 diagonally.
-4. Route at full effort, then run the closers, DRC, `hc_strip` and DFM.
-5. If 110 still won't close, it is Cam's call (decisions.md "Size target"): 6 layers at 110, or two outlines (110 LV/kywy, 150 HV).
+- The closers don't converge. `close_unconnected` closes about 60 connections per pass, but the openings stay at ~135. Nearly every `astar_fix` path (300-600 per pass) breaks a rule and `drop_added` removes it. At 150 mm the board is no less blocked for these short-range closers.
+- **What's left at 150 mm** (net: opens): I2C_SDA 4, PD_ADC2 3, then 2 each on VIN_ADC, VBUS, PD_ADC1, HAT_TX, HAT_SYNC, ETH_TXD0, ETH_RXN, ETH_RXD1, ETH_CRSDV, CANX_INT, BOOT0, then about 40 nets with 1 each (ETH/PHY, CAN, servo, HAT, IMU, PD config, +3V3, +5V).
+  - These are MCU-fanout signals spread over the whole MCU, not one cluster.
+  - The full list is in `reports/drc_150.rpt`; the 110 list is in `reports/drc_110.rpt`.
+- **Parity** (69 entries): all are vcad export artefacts, not wiring errors.
+  - 45 net_conflict: the schematic's `unconnected-(...)` names vs the board's no-net pads.
+  - 19 missing_footprint: PWR_FLAG parts.
+  - 5 footprint_symbol_mismatch: the BOM-exclude flag on DNP parts.
+  - These need fixing in the export or a DNP attribute pass, not exclusions.
+- **Other DRC**: 57-91 dangling tracks (closer leftovers), 37-40 silk, 7-8 starved thermals, and a few clearance/sliver errors.
 
-**2 oz outer copper:** `place/stackup_2oz.py` writes a 4L 1.6 mm stackup block (F/B 0.070, In1/In2 0.035, ENIG). vcad writes none. The block survives a KiCad load and save. Run it on any routed board before DRC, DFM and `hc_strip`. The dielectrics are nominal, not a fab quote.
+**Strip test on the 110 board** (`reports/hc_110.rpt`, 249 thin tracks removed):
+- The main 48 V path J1 -> FETs -> VBUS/J3/brake holds on pours: VIN_S 0 opens, BRK_R 0.
+- Still open after the strip: VIN 27 (the U29 servo eFuse feed at about 5 A, U1/U20 sense pins, R20/R102/R104 dividers), VBUS 9 (U4/C4 sense), PC_S 3 (pre-charge Q4/R8), VIN_IN 1 (Q3, DNP).
+- Fix: the U29 VIN feed needs a pour or a >=1.4 mm track on 2 oz, which is a placement choice. Sense taps would need hc_strip to exempt them by pad.
 
-**DRC on a fast board** (no exclusions, with parity), for scale:
-- 392 unconnected and 199 dangling vias, both routing.
-- 43 silk violations (22 overlap, 20 over copper, 1 edge), the same as the placed board. These need a silk pass whatever the route.
-- 1 clearance, 1 sliver and 3 lib_footprint_issues.
+**DFM** (`reports/dfm_110.txt`):
+- Rules 0.15/0.15, via 0.45/0.25, annular 0.1, 336 via-in-pad.
+- **vcad wrote 259 non-through vias** (blind In1-B and F-In2, micro F-In1 and In2-B, used for plane drops) although `--blind-vias` was not given.
+- Forcing them to through vias (`place/through_vias.py`, `THROUGH=1 place/finish.sh`) gives 178 shorts and 101 clearance errors. So the 80% figures assume an HDI-capable fab.
+- Through-only routing at this density is further away than the percentages suggest.
+
+**Stackup**: `stackup_2oz.py` is applied in finish.sh (F/B 0.070 mm).
+
+**Verdict and Cam's options**: not routable to DRC-clean with vcad at a5205cb plus the v0.2 closers, at 110 or at 150 mm, on 4 layers with through vias. Options:
+- (a) accept HDI (blind/micro) and finish the last ~135 by hand in KiCad, a few hours at 150, more at 110;
+- (b) 6 layers (v0.2 needed 6 at 150 mm);
+- (c) move the ETH PHY and the PD block onto the hats to thin the MCU fanout;
+- (d) wait for a router change in vcad. Reporting the blind-via behaviour upstream is a follow-up.
 
 ## Closed this pass (schematic; build.sh: ERC 0 errors / 8 warnings, netcheck clean, 313 parts)
 - **SN6505 bus-powered +5V > 5.5 V:** U31 ADP7142AUJZ-5.0 LDO (DNP) plus C93 now sit between ISO5V_RAW and D18. The path can put at most 5.0 V − Vf on +5V. The ADP7142 pin map is taken from the KiCad symbol and still needs checking against ADI's datasheet.
@@ -44,7 +61,7 @@ What this shows:
 - **Footprints vs datasheets** (full report: `place/landcheck.md`):
   - U1 TPS48111 DGX: **matches** SLUSEE5E p.48.
   - U27 ISOUSB211 DP0028A: row pitch was 9.4 mm; **fixed to 9.3 mm** in gen_lib.py (SLLSFC5D p.40).
-  - U22 TPS26750, U21 TPD4S480, U29 TPS16630: the stock KiCad lands **mismatch** the TI drawings by 0.05–0.18 mm. The corrected pad tables are in landcheck.md; the footprints are not regenerated yet (U21 and U22 are DNP).
+  - U22 TPS26750, U21 TPD4S480, U29 TPS16630: the stock KiCad lands mismatched the TI drawings by 0.05–0.18 mm. **Now regenerated as nerv footprints from the TI tables** (pass 2).
   - J20 DF40: **unverified**. Hirose's PDF returned 403.
 
 ## Hat stacking (nx-hat), what won't fit, and a proposal
