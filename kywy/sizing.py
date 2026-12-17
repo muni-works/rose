@@ -18,9 +18,9 @@ V_SCALE = 7.2 / 7.4
 # --- mass budget, g (E unless noted) ---
 MASS = {
     "13x LX-225 (63 g each, reseller)": 13 * 63,
-    "hart mini pack (hart session E)": 240,
-    "nerv LV + CM5 + heatsink": 90,
-    "egg shells, ASA 2.5 mm": 190,
+    "hart mini pack, print-ready case (E)": 280,
+    "nerv LV + nogn mini (RK1) + heatsink": 170,
+    "egg shells, ASA 2.5 mm, egg x1.2": 275,
     "head shell + bill": 55,
     "leg brackets, links, PETG": 120,
     "feet, TPU": 40,
