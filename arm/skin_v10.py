@@ -149,6 +149,7 @@ if 'sleek' in ID:
     ID |= {'soft', 'noeye', 'smooth', 'hull', 'slim'}   # the wrist keeps its block (the shop: it reads well; rounder, its corners bared the structure)
 MONO_RC = float(os.environ.get('LYMB_ID_RC', 1.0 if 'tube' in ID else 0.55))
 NEED_CORNERS = os.environ.get('LYMB_ID_CORNERS', '1') == '1'
+DRUM_WD = float(os.environ.get('LYMB_ID_DRUM_WD', 0.9))   # tube: drum width / diameter, the same at every pitch joint
 TUBE_M = float(os.environ.get('LYMB_ID_TUBE_M', 1.5))   # tube circles: standoff to the structure (0.9 mm wall inside it)
 TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '1') == '1'   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
 
@@ -571,6 +572,8 @@ def skin_parts():
             Pj = Pj[np.hypot(Pj[:, 0] - J[j][0], Pj[:, 2] - zs) < Rp[j]]
             if len(Pj):
                 hy = max(hy, np.abs(Pj[:, 1]).max() + 1.5)
+        if 'tube' in ID:   # 2026-12-17 (Cam: "still not consistent"): every drum one proportion - width = DRUM_WD x its diameter
+            hy = max(hy, DRUM_WD * Rp[j])   # (the lymb's elbow was a 0.47 wheel next to a 0.99 shoulder can)
         LOFTS.setdefault('_rings', {})[j] = hy
         c = J[j]
         # v10.3 (thermal_v10.py): the puck is a graphite RING; the motor's own dark face is open to air behind a
@@ -651,7 +654,13 @@ def skin_parts():
     else:            # v10.6 body (range wins): the shoulder line runs the first 15 mm off the flank, then the turret drops to the neck
         prof = [(zo, -r1, r1), (ztop, -(r1 - 3.0), r1 - 4.0), (zo + 15.0, -(Rp['J2'] + 1.3), wn), (zo + 25.0, -wn, wn), (zs, -wn, wn)]
     st = [(z_, hy2 + (4.0 if k == 0 else 2.0), (xb - xt) / 2, (xb + xt) / 2) for k, (z_, xt, xb) in enumerate(prof)]
-    tu = seam_cut(sleeve(st, u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=0.42, soften='tube' not in ID), *seam('J2'))
+    if 'tube' in ID and F.PEDESTAL:   # the J1 skirt is a round collar continuing the base drum (no rounded-square ledge); the
+        zc = st[2][0]                  # neck above it is the turret
+        collar = Manifold(_mm(cyl([0, 0, zo], [0, 0, zc], r1, 128)))
+        neck = sleeve([(zc - 0.5,) + tuple(st[2][1:])] + st[2:], u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=float(os.environ.get('LYMB_ID_NECK_RC', 0.7)), soften=False)   # rounder ends (1.0 bares the mini's J2 plates)
+        tu = seam_cut(_tm(collar + Manifold(_mm(neck))), *seam('J2'))
+    else:
+        tu = seam_cut(sleeve(st, u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=0.42, soften='tube' not in ID), *seam('J2'))
     LOFTS['turret'] = dict(st=st, kw=dict(u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=0.42), seams=[seam('J2')])
     LOFTS['_misc'] = dict(Rp=Rp, J=J, zs=zs, zo=zo, r1=r1, X3=X3, x3a=x3a, x3b=x3b, front=front, U=U, Wm=Wm, xt=xt)
     out.append(('turret', 'turret', loc(tu, 'turret'), 'skin'))
