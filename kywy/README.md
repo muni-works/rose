@@ -167,3 +167,10 @@ So the nerv LV stuffing needs a ≤ 110 mm length target, which has been sent to
 - **(a)** one 110 mm board
 - **(b)** two outlines (110 / 150), which breaks one SKU
 - **(c)** keep 150 mm and grow kywy's egg about 10 %
+
+## Fab status (2026-12-16)
+
+The prototype print set, sizing and BOM are in `fab/README.md`.
+- **Not ready to print servo-touching parts:** they use placeholder LX-225 hole patterns.
+- **LX-225 is adequate:** the binding case is 27 % of peak with ×2 dynamics.
+- **BOM ≈ $719 at q1, ≈ $498 at q100.** That's above the $200–400 gateway brief, and the servos are 55 % of it.
