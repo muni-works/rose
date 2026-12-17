@@ -10,8 +10,8 @@ ORANGE, WARM_WHITE, SATIN_BLACK, GRAPHITE = (1.0, 0.26, 0.04), (0.86, 0.84, 0.79
 ALU, ALU_DARK = (0.80, 0.80, 0.82), (0.16, 0.165, 0.17)
 CONCEPTS = {
     # round 3: hip actuators enveloped by shoulder pods that grow from the body; shin tapers to the paw
-    'r3-white': dict(shell=WARM_WHITE, joint=WARM_WHITE, ring=ORANGE),
-    'r3-black': dict(shell=SATIN_BLACK, joint=SATIN_BLACK, ring=ORANGE),
+    'r4-white': dict(shell=WARM_WHITE, joint=WARM_WHITE, ring=ORANGE),
+    'r4-black': dict(shell=SATIN_BLACK, joint=SATIN_BLACK, ring=ORANGE),
 }
 
 
@@ -74,33 +74,34 @@ def frog(cfg):
     joint = mat('joint', cfg['joint'], 0.45)
     zb, L = 0.38, 0.20
     hx, hy = 0.235, 0.165
+    BW, BH = 0.36, 0.16                                              # chassis widened so the hip actuators sit inside it
     # body: one tapered pebble, head grows out of it as a wedge with a dark face
-    top = box((0.02, 0, zb + 0.03), (0.66, 0.25, 0.13), shell, 0.06)
+    top = box((0.02, 0, zb + 0.02), (0.68, BW, BH), shell, 0.05)
     put(top, shell, sub=2)
-    box((0.34, 0, zb + 0.05), (0.06, 0.15, 0.05), glass, 0.024)
+    box((0.35, 0, zb + 0.045), (0.06, 0.2, 0.05), glass, 0.024)
     for ys in (1, -1):
-        blob((0.371, ys * 0.035, zb + 0.052), (0.006, 0.011, 0.011), lens)
-    box((0.02, 0, zb - 0.025), (0.5, 0.2, 0.04), dark, 0.018)               # belly
+        blob((0.382, ys * 0.045, zb + 0.047), (0.006, 0.011, 0.011), lens)
+    box((0.02, 0, zb - 0.06), (0.56, BW - 0.06, 0.012), dark, 0.005)      # belly shadow line
     for xs in (1, -1):
         for ys in (1, -1):
             hip = Vector((xs * hx, ys * hy, zb))
-            foot = Vector((xs * hx - 0.02, ys * (hy + 0.05), 0.025))
+            foot = Vector((xs * hx - 0.02, ys * (BW / 2 + 0.03), 0.025))
             d = (hip - foot).length
             a = math.acos(min(1, d / (2 * L)))
             u = (foot - hip).normalized()
             ang = math.atan2(u.z, u.x) - a
             knee = hip + Vector((math.cos(ang) * L, 0, math.sin(ang) * L))
-            knee.y = ys * (hy + 0.05)
+            knee.y = ys * (BW / 2 + 0.03)
             # hip: drum flush with the shell side, flared in; accent ring on the face
             # shoulder pod: a soft volume blended from the body over the actuator; the drum is only its recessed face
-            pod = blob(Vector((xs * (hx - 0.01), ys * (hy - 0.025), zb + 0.012)), (0.085, 0.07, 0.072), shell)
-            disc(hip + Vector((0, ys * 0.043, 0)), 0.05, 0.006, dark)              # shadow-gap ring: the rotating joint seam
-            disc(hip + Vector((0, ys * 0.046, 0)), 0.046, 0.006, shell)            # rotating cap, flush with the pod
-            disc(hip + Vector((0, ys * 0.0495, 0)), 0.014, 0.002, acc)             # small accent dot, the one accent
+            yf = ys * BW / 2                                                        # the chassis side face
+            disc(Vector((hip.x, yf, zb)), 0.056, 0.004, dark)                       # shadow-gap ring set into the side panel
+            disc(Vector((hip.x, yf + ys * 0.001, zb)), 0.052, 0.004, shell)         # rotating cap, flush with the panel
+            disc(Vector((hip.x, yf + ys * 0.0035, zb)), 0.012, 0.001, acc)          # small accent dot
             # thigh: muscle-shaped cover, wide at the hip, tapering to the knee
             mid = hip + (knee - hip) * 0.5
             n = (knee - hip).normalized()
-            blob(mid + Vector((0, ys * 0.05, 0)), (0.12, 0.028, 0.045), shell, rot=(0, -math.atan2(n.z, n.x), 0))
+            blob(Vector((mid.x, ys * (BW / 2 + 0.03), mid.z)), (0.12, 0.024, 0.045), shell, rot=(0, -math.atan2(n.z, n.x), 0))
             # knee: small sphere, joint tone
             blob(knee, (0.028, 0.03, 0.028), joint)
             # shin: one long tapered blade, cone, soft, ends in a teardrop paw
