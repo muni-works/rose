@@ -22,11 +22,11 @@ CLEAR, HOLE_GAP = 0.16, 0.26                    # mm, a hair over the rules
 mm, to_mm = pcbnew.FromMM, pcbnew.ToMM
 board = pcbnew.LoadBoard(sys.argv[1])
 report = json.load(open(sys.argv[2]))
-COPPER = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]   # nerv v0.3: 4 layers
-SIGNAL = [pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu]
+COPPER = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]   # nerv v0.3: 6 layers
+SIGNAL = [pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu]
 planes = {}
 for z in board.Zones():
-    if z.GetLayer() == pcbnew.In1_Cu:
+    if z.GetLayer() in (pcbnew.In1_Cu, pcbnew.In4_Cu):
         planes[z.GetNetname()] = z.GetLayer()
 
 # obstacles: (net, layer-set, kind, geometry) in mm

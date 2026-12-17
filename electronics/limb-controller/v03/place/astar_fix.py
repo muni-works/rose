@@ -4,7 +4,7 @@
 
 For each pair KiCad's DRC still calls unconnected, this does what you'd do by
 hand in a 6 mm window round the open end:
-  - rasterise the signal layers (F, In2, B) at 0.05 mm, marking every
+  - rasterise the signal layers (F, In2, In3, B) at 0.05 mm, marking every
     other-net pad, track and via, grown by clearance and half the trace width;
   - search from the open pad to its partner (pad, via or track), or - for a
     net with an inner plane - to any spot a via fits, which reaches the plane;
@@ -26,9 +26,9 @@ VIA_COST = 1.2                    # mm-equivalent
 mm, to_mm = pcbnew.FromMM, pcbnew.ToMM
 board = pcbnew.LoadBoard(sys.argv[1])
 report = json.load(open(sys.argv[2]))
-SIG = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]   # nerv v0.3: 4 layers
-ALL = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
-planes = {z.GetNetname(): z.GetLayer() for z in board.Zones() if z.GetLayer() == pcbnew.In1_Cu}
+SIG = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.B_Cu]   # nerv v0.3: 6 layers
+ALL = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
+planes = {z.GetNetname(): z.GetLayer() for z in board.Zones() if z.GetLayer() in (pcbnew.In1_Cu, pcbnew.In4_Cu)}
 
 pads, tracks, vias = [], [], []
 for f in board.GetFootprints():

@@ -31,9 +31,10 @@ def anchors(W, H):
         'Q2': (28.0, H - 7.0, 0, 'F'),                               # brake FET beside J3
         'C7': (44.0, H - 9.0, 0, 'F'),                               # 220 uF
         'J5': ('T', 46.0, 'F'),          # XT30 bus A
-        'U10': (M, 23.0, 0, 'F'), 'SH1': (M, 23.0, 0, 'F'),
+        'U10': (M, 23.0, 0, 'F'),
         'J12': ('B', M, 'F'),            # isolated USB-C under the MCU USB pins
-        'J20': (M, 23.0, 90, 'B'),       # hat header, back side under the MCU
+        'J20': (W - 9.0, 21.0, 90, 'B'),  # hat header, back side, clear of U10 (was dead under it)
+        'U15': (M + 13.5, 37.0, 0, 'B'),  # Ethernet PHY, clear of U10's bottom pin row, toward J13
         'J18': ('B', 61.0, 'B'),         # PD USB-C (DNP), back side
         'J2': ('T', W - 14.0, 'F'), 'J19': ('B', M + 14.0, 'F'), 'J21': ('R', 34.0, 'F'),
         'J8': ('T', 57.5, 'F'), 'J9': ('T', 66.0, 'F'), 'J10': ('T', 75.0, 'F'), 'J15': ('T', 85.0, 'F'),
@@ -55,7 +56,7 @@ POURS = [
     '[EcadPourRect "BRK_R" "F.Cu" 13.0 24.6 37.0 45.4 3]',
     '[EcadPourRect "VIN" "B.Cu" 29.0 23.6 32.6 32.4 6]',
     '[EcadPourRect "VIN_IN" "B.Cu" 12.0 9.0 40.0 32.4 5]',
-    '[EcadPourRect "VBUS" "In2.Cu" 13.0 0.8 52.0 45.4 1]',
+    '[EcadPourRect "VBUS" "In4.Cu" 13.0 0.8 52.0 45.4 2]',          # In4: 48 V plane in the power zone, GND elsewhere
 ]
 
 def courtyard_pads(fp):
@@ -150,11 +151,18 @@ def main():
         del boxes['F']['SH1']
         boxes['F'].update({'SH1#t': (x - w - .25, y - h - .25, x + w + .25, y - h + t), 'SH1#b': (x - w - .25, y + h - t, x + w + .25, y + h + .25),
                            'SH1#l': (x - w - .25, y - h - .25, x - w + t, y + h + .25), 'SH1#r': (x + w - t, y - h - .25, x + w + .25, y + h + .25)})
+    # U10 escape keep-out: nothing else (so no decoupling/stitch vias) in the pad exit columns. F: the ring
+    # just outside the pads; B: under the pad rows and the exit ring. Caps go inside the ring on the back.
+    if 'U10' in placed:
+        x, y = placed['U10'][:2]; a, bq, c = 6.4, 8.9, 11.2
+        for s, inner in (('F', bq), ('B', a)):
+            boxes[s].update({'U10#t': (x - c, y - c, x + c, y - inner), 'U10#b': (x - c, y + inner, x + c, y + c),
+                             'U10#l': (x - c, y - inner, x - inner, y + inner), 'U10#r': (x + inner, y - inner, x + c, y + inner)})
     for s in 'FB':
         ks = list(boxes[s])
         for i, a in enumerate(ks):
             for b in ks[i + 1:]:
-                if {a.split('#')[0], b.split('#')[0]} <= {'SH1', 'U10'}:
+                if {a.split('#')[0], b.split('#')[0]} <= {'SH1', 'U10'} or 'U10#' in a + b:
                     continue
                 if overlap(boxes[s][a], boxes[s][b], 0):
                     print('anchor overlap %s: %s %s' % (s, a, b))
@@ -219,10 +227,10 @@ def main():
           % (W, H, len(placed), len(parts), nb, 100 * fill['F'], 100 * fill['B'], ' '.join(failed) or 'none'))
     json.dump({'W': W, 'H': H, 'placed': placed, 'failed': failed}, open(os.path.join(HERE, 'place_%g.json' % W), 'w'))
     if '--write' in sys.argv:
-        lines = [BEGIN, ';; board %g x %g mm, 4 layers (F sig+48 V / In1 GND plane / In2 sig / B sig+GND), 2 oz outer intended' % (W, H),
-                 '[EcadBoard 0.0 0.0 %.1f %.1f 2.0 1.6 4.0]' % (W, H),
+        lines = [BEGIN, ';; board %g x %g mm, 6 layers (Cam 2026-12-16): F sig+48 V / In1 GND / In2 sig / In3 sig / In4 48 V+GND split / B sig+GND, 2 oz outer' % (W, H),
+                 '[EcadBoard 0.0 0.0 %.1f %.1f 2.0 1.6 6.0]' % (W, H),
                  '[EcadRules 0.15 0.15 0.45 0.25 0.3 0.15]',
-                 '[EcadPour "GND" "In1.Cu"]', '[EcadPour "GND" "B.Cu"]'] + POURS
+                 '[EcadPour "GND" "In1.Cu"]', '[EcadPour "GND" "In4.Cu"]', '[EcadPour "GND" "B.Cu"]'] + POURS
         for ref in sorted(placed, key=lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))):
             x, y, a, side = placed[ref]
             lines.append('[%s "%s" %.2f %.2f %.1f]' % ('EcadPlaceBack' if side == 'B' else 'EcadPlace', ref, x, y, float(a)))

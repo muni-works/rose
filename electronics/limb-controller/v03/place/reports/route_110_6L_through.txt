@@ -1,0 +1,1 @@
+Routed 81.5% of connections in 743.0 s: 2136 traces, 835 vias, 3 synthesized pours -> /private/tmp/claude-501/s/387491445372/scratchpad/l6t/b.kicad_pcb
