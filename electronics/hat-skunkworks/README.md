@@ -185,7 +185,9 @@ Cam's intent: nerv (with the STM32) is the carrier, and compute is a pluggable M
   - Feeding more needs extra power pins, which makes the slot non-standard.
 - **Cameras, NVMe, display.** These need the compute's own lanes. On a 22 mm card they have nowhere to go, unless the slot also routes them through nerv. That makes nerv a full carrier, which is the CM/NX hat problem again.
 
-**What works:**
+**DECIDED (Cam, 2026-12-16): B. Keep the DF40 hat link** as nerv's one compute interface. M.2 lives on the hats, for accelerators and NVMe. A and C are dropped.
+
+**Options considered:**
 - **A. M.2-style "core card" for small compute (≤ ~10 W).**
   - nerv gets an M.2 E/B-key socket with a **muni pin map**: USB 2.0 + UART/SPI + sync/e-stop/I2C, and 3.3 V plus a VBAT pin.
   - Cards: RK3566/RK3576, an i.MX 9, or an RP2350/ESP32 "dumb" card.
