@@ -42,9 +42,9 @@ record (path given, under `~/Developer/actuator.wiki/data/robots/`). **[lymb]** 
 |---|---|---|---|
 | motors (ab/ad, hip, knee) | RS02, RS02, RS02 | RS03, RS06, RS06 | RS04, RS04, RS04 |
 | thigh = shin | 150 mm | 200 mm | 300 mm |
-| knee linkage (ratio at stance) | 1.18:1 | 1.78:1 | 1.18:1 |
-| mass with battery and head [model] | 11.7 kg | 17.2 kg | 30.5 kg |
-| length × width, standing [model] | 597 × 355 mm | 751 × 410 mm | 1056 × 472 mm |
+| mass with battery and head [model] | 12.0 kg | 17.5 kg | 31.3 kg |
+| length × width, standing [model] | 597 × 364 mm | 752 × 423 mm | 1082 × 493 mm |
+| head top / back height [model] | 513 / 330 mm | 602 / 419 mm | 801 / 619 mm |
 | head top / back height [model] | 513 / 330 mm | 602 / 419 mm | 794 / 611 mm |
 | battery (hart brick, rose battery/DESIGN.md rev B) | hart pro 216 Wh | hart pro 216 Wh | hart max 432 Wh (12S2P upright; Class 9 by ground) |
 
