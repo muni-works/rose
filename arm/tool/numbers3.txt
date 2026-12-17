@@ -79,37 +79,39 @@ cost per unit incl. tool half, USD (q1 / q10), all est:
 
 direction D "wrist" (gryp4.py): motor on the tool axis
 gryp v4, without the chuk tool half
-  bottom plate + motor plate, 70 x 56, black anodized                      54.1 g  (geometry)
-  2x spine 32 x 72 (frame + heat path), black anodized                     39.6 g  (geometry)
-  top disc Ø62/Ø12 (the visible deck)                                      25.1 g  (geometry)
+  column sleeve, 2.5" x 0.049" 6061 tube, 28 long, black anodized          18.5 g  (geometry)
+  deck ring Ø63.5/Ø50 x 1.6, 6061                                           5.2 g  (geometry)
+  gap pads, spines to sleeve                                                3.0 g  (est)
+  bottom plate + motor plate, 70 x 56, black anodized                      43.3 g  (geometry)
+  2x spine 22 x 72 (frame + heat path), black anodized                     25.9 g  (geometry)
+  top disc Ø57/Ø30 (the visible deck)                                      15.8 g  (geometry)
   2x POM backing bar 70 x 6.7 x 10.4                                       13.8 g  (geometry)
-  shim ring Ø52/Ø30 x 2 under the chuk tool plate (ring skirt clearance)    7.7 g  (geometry)
   EduLite 05                                                              242.0 g  (sheet)
   hub disc Ø32x6, 6061                                                     13.0 g  (gen_gryp numbers)
-  spacer ring Ø46/Ø35x7, 6061                                              13.0 g  (gen_gryp numbers)
+  4x standoff Ø7/Ø3.2 x 7, 6061                                             2.3 g  (geometry)
   thermal gap pads, EduLite can to both spines                              4.0 g  (est)
   steel m1 20T pinion + Ø8 shaft                                           22.0 g  (est)
   688ZZ                                                                     3.0 g  (est)
-  2x POM m1 rack 10x10x72                                                  20.0 g  (gen_gryp numbers)
-  2x finger blade, flat, black anodized                                    17.0 g  (geometry)
+  2x m1 rack 10x10x72, 6061 hard anodized                                  38.9 g  (geometry)
+  2x finger blade, flat, 3.17 6061, black anodized                         17.0 g  (geometry)
   2x rack carrier, 1/4" 6061, 10 long                                       8.5 g  (geometry)
   magnets + dowels + fasteners + palm camera                               29.0 g  (gen_gryp numbers)
-  shell_a, PA12 MJF, 1.6 mm wall                                           21.7 g  (mesh volume)
-  shell_b, PA12 MJF, 1.6 mm wall                                           21.7 g  (mesh volume)
+  shell_a, PA12 MJF, 1.6 mm wall                                           18.1 g  (mesh volume)
+  shell_b, PA12 MJF, 1.6 mm wall                                           18.2 g  (mesh volume)
   shell screws + inserts                                                    4.0 g  (est)
   jaw_l, PA12 MJF                                                           6.5 g  (mesh volume)
   pad_l, TPU 95A                                                            0.9 g  (mesh volume)
   jaw_r, PA12 MJF                                                           6.5 g  (mesh volume)
   pad_r, TPU 95A                                                            0.9 g  (mesh volume)
-  TOTAL                                                                     574 g
-  with the tool half: 608 g. v2: 576 g. change +32 g (+5.6%)
-  envelope: column Ø66, crossbar 145 wide x 60 deep; chuk flange to bar bottom 92, to jaw tip 143
-  cost incl. tool half, q1 / q10 (est): 269 / 167  (v2 203 / 138)
-  payload left: lymb pro 0.39 kg, lymb max 2.39 kg
+  TOTAL                                                                     560 g
+  with the tool half: 594 g. v2: 576 g. change +18 g (+3.2%)
+  envelope: column Ø64, crossbar 145 wide x 60 deep; chuk flange to bar bottom 90, to jaw tip 141
+  cost incl. tool half, q1 / q10 (est): 275 / 170  (v2 203 / 138)
+  payload left: lymb pro 0.41 kg, lymb max 2.41 kg
 
 gryp mini v4, without the chuk tool half
-  bottom plate + motor plate, 56 x 54, black anodized                      20.5 g  (geometry)
-  2x spine 32 x 67 (frame + heat path), black anodized                     22.4 g  (geometry)
+  bottom plate + motor plate, 56 x 54, black anodized                      18.9 g  (geometry)
+  2x spine 20 x 67 (frame + heat path), black anodized                     14.2 g  (geometry)
   top disc Ø57/Ø30 (the visible deck)                                      10.0 g  (geometry)
   2x POM backing bar 56 x 5.0 x 8.4                                         6.6 g  (geometry)
   EduLite 05                                                              242.0 g  (sheet)
@@ -118,20 +120,20 @@ gryp mini v4, without the chuk tool half
   thermal gap pads, EduLite can to both spines                              4.0 g  (est)
   steel m1 16T pinion + Ø8 shaft                                           12.0 g  (est)
   688ZZ                                                                     3.0 g  (est)
-  2x POM m1 rack 8x8x48                                                     9.0 g  (gen_gryp numbers)
-  2x finger blade, flat, black anodized                                     6.5 g  (geometry)
+  2x m1 rack 8x8x48, 6061 hard anodized                                    16.6 g  (geometry)
+  2x finger blade, flat, 3.17 6061, black anodized                         10.3 g  (geometry)
   2x rack carrier, 1/4" 6061, 10 long                                       5.2 g  (geometry)
   magnets + dowels + fasteners (no camera)                                  8.0 g  (gen_gryp numbers)
-  shell_a, PA12 MJF, 1.3 mm wall                                           13.9 g  (mesh volume)
-  shell_b, PA12 MJF, 1.3 mm wall                                           13.9 g  (mesh volume)
+  shell_a, PA12 MJF, 1.3 mm wall                                           14.2 g  (mesh volume)
+  shell_b, PA12 MJF, 1.3 mm wall                                           14.2 g  (mesh volume)
   shell screws + inserts                                                    3.0 g  (est)
-  jaw_l, PA12 MJF                                                           3.6 g  (mesh volume)
+  jaw_l, PA12 MJF                                                           3.8 g  (mesh volume)
   pad_l, TPU 95A                                                            0.5 g  (mesh volume)
-  jaw_r, PA12 MJF                                                           3.6 g  (mesh volume)
+  jaw_r, PA12 MJF                                                           3.8 g  (mesh volume)
   pad_r, TPU 95A                                                            0.5 g  (mesh volume)
-  TOTAL                                                                     404 g
-  with the tool half: 438 g. v2: 402 g. change +36 g (+8.9%)
-  envelope: column Ø66, crossbar 102 wide x 57 deep; chuk flange to bar bottom 85, to jaw tip 123
-  cost incl. tool half, q1 / q10 (est): 222 / 141  (v2 166 / 116)
+  TOTAL                                                                     406 g
+  with the tool half: 440 g. v2: 402 g. change +38 g (+9.5%)
+  envelope: column Ø64, crossbar 104 wide x 57 deep; chuk flange to bar bottom 85, to jaw tip 123
+  cost incl. tool half, q1 / q10 (est): 224 / 142  (v2 166 / 116)
   payload left: lymb mini 0.16 kg
 
