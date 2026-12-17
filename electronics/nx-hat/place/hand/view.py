@@ -2,7 +2,7 @@
 
     view.py board.kicad_pcb x0 y0 x1 y1 out.svg [NET ...]
 
-Signal layers in colour (F red, In2 orange, In3 purple, B blue), planes not drawn,
+Signal layers in colour (F red, In2 orange, In5 purple, B blue), planes not drawn,
 the named nets bright green with their pads ringed, a 1 mm grid with labels.
 Also prints every item in the window as text (pads with net, tracks, vias).
 """
@@ -15,8 +15,8 @@ out = sys.argv[6]
 HL = set(sys.argv[7:])
 mm = pcbnew.ToMM
 S = float(__import__('os').environ.get('VIEW_S', 40))   # px per mm
-COL = {pcbnew.F_Cu: '#d33', pcbnew.In2_Cu: '#e90', pcbnew.In3_Cu: '#a3c', pcbnew.B_Cu: '#36d'}
-NAME = {pcbnew.F_Cu: 'F', pcbnew.In2_Cu: 'In2', pcbnew.In3_Cu: 'In3', pcbnew.B_Cu: 'B'}
+COL = {pcbnew.F_Cu: '#d33', pcbnew.In2_Cu: '#e90', pcbnew.In5_Cu: '#a3c', pcbnew.B_Cu: '#36d'}
+NAME = {pcbnew.F_Cu: 'F', pcbnew.In2_Cu: 'In2', pcbnew.In5_Cu: 'In5', pcbnew.B_Cu: 'B'}
 
 
 def X(x): return (x - x0) * S
@@ -36,7 +36,7 @@ for j in range(int(y0), int(y1) + 1):
     el.append('<line x1="0" y1="%g" x2="%g" y2="%g" stroke="#333" stroke-width="1"/>' % (Y(j), W, Y(j)))
     el.append('<text x="1" y="%g" fill="#888" font-size="10">%d</text>' % (Y(j) - 1, j))
 txt = []
-order = [pcbnew.In3_Cu, pcbnew.In2_Cu, pcbnew.B_Cu, pcbnew.F_Cu]
+order = [pcbnew.In5_Cu, pcbnew.In2_Cu, pcbnew.B_Cu, pcbnew.F_Cu]
 tracks = [t for t in b.GetTracks()]
 for L in order:
     for z in b.Zones():

@@ -3,7 +3,7 @@
     zone.py board.kicad_pcb strip NET[,NET..] [x0,y0,x1,y1]
         remove every track and via of those nets (inside the box, if given)
     zone.py board.kicad_pcb add NET LAYER x,y x,y x,y ... [prio=N] [clr=0.2] [minw=0.25] [name=..]
-        add a pour (polygon corners in mm) for NET on LAYER (F, In2, In3, B), solid pad connection
+        add a pour (polygon corners in mm) for NET on LAYER (F, In1..In6, B), solid pad connection
     zone.py board.kicad_pcb del name
         remove the pours whose zone name matches
     zone.py board.kicad_pcb fill
@@ -14,7 +14,7 @@ import pcbnew
 
 FM, TM = pcbnew.FromMM, pcbnew.ToMM
 LAY = {'F': pcbnew.F_Cu, 'In1': pcbnew.In1_Cu, 'In2': pcbnew.In2_Cu, 'In3': pcbnew.In3_Cu,
-       'In4': pcbnew.In4_Cu, 'B': pcbnew.B_Cu}
+       'In4': pcbnew.In4_Cu, 'In5': pcbnew.In5_Cu, 'In6': pcbnew.In6_Cu, 'B': pcbnew.B_Cu}
 b = pcbnew.LoadBoard(sys.argv[1])
 cmd = sys.argv[2]
 
@@ -22,7 +22,7 @@ cmd = sys.argv[2]
 def fill():
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     for z in b.Zones():
-        if z.GetNetname() == 'GND' and z.GetLayer() in (pcbnew.In1_Cu, pcbnew.In4_Cu):
+        if z.GetNetname() == 'GND' and z.GetLayer() in (pcbnew.In1_Cu, pcbnew.In6_Cu):
             continue
         L = z.GetLayer()
         fp = z.GetFilledPolysList(L)

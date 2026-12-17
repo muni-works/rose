@@ -3,7 +3,7 @@
     lay.py board.kicad_pcb NET  path...  [--dry]
 
 path tokens, left to right:
-    F | In2 | In3 | B     set the current layer
+    F | In2 | In3 | In4 | In5 | B   set the current layer (8L: In2/In5 signal, In3/In4 power planes)
     x,y                   next point on the current layer (first point starts the run)
     V                     a 0.45/0.2 through via at the last point (follow it with a layer)
     V@x,y                 a lone through via at x,y; the next point starts a new run
@@ -26,8 +26,8 @@ net = args[1]
 ni = b.FindNet(net)
 if ni is None:
     sys.exit('no net ' + net)
-LAY = {'F': pcbnew.F_Cu, 'In2': pcbnew.In2_Cu, 'In3': pcbnew.In3_Cu, 'B': pcbnew.B_Cu}
-CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
+LAY = {'F': pcbnew.F_Cu, 'In2': pcbnew.In2_Cu, 'In3': pcbnew.In3_Cu, 'In4': pcbnew.In4_Cu, 'In5': pcbnew.In5_Cu, 'B': pcbnew.B_Cu}   # 8L: In1/In6 GND, In3/In4 power planes
+CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.In5_Cu, pcbnew.In6_Cu, pcbnew.B_Cu]
 CLR = FM(0.1) + 2000          # 0.1 mm + 2 um margin
 HV = {'DOCK_VBUS', 'HAT_VBAT', 'VWIDE', 'WB_SW', 'WB_HO', 'WB_BST'}   # 54-58 V nets: 0.13 mm outer (board.kicad_dru rule hv)
 CLRH = FM(0.13) + 2000

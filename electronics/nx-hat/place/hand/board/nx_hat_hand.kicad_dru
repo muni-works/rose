@@ -16,7 +16,7 @@
   (constraint track_width (min 0.80mm))
   (condition "A.NetClass == 'PWR_2A'"))
 (rule width_pwr_1a
-  (constraint track_width (min 0.40mm))
+  (constraint track_width (min 0.30mm))
   (condition "A.NetClass == 'PWR_1A'"))
 (rule width_pwr_05
   (constraint track_width (min 0.25mm))

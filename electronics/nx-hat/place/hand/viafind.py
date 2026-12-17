@@ -14,7 +14,7 @@ net = sys.argv[2]
 x0, y0, x1, y1 = map(float, sys.argv[3].split(','))
 opt = dict(a.split('=') for a in sys.argv[4:])
 pitch, mx, step = float(opt.get('pitch', 0.9)), int(opt.get('max', 99)), float(opt.get('step', 0.1))
-CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
+CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.In5_Cu, pcbnew.In6_Cu, pcbnew.B_Cu]
 CLR = FM(0.1) + 2000
 HV = {'DOCK_VBUS', 'HAT_VBAT', 'VWIDE', 'WB_SW', 'WB_HO', 'WB_BST'}   # 54-58 V nets: 0.13 mm outer (board.kicad_dru rule hv)
 CLRH = FM(0.13) + 2000

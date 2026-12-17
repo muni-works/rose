@@ -15,7 +15,7 @@ args = [a for a in sys.argv[1:] if a != '--dry' and not a.startswith('r=')]
 dry = '--dry' in sys.argv
 R = float(next((a[2:] for a in sys.argv if a.startswith('r=')), 0.3))
 b = pcbnew.LoadBoard(args[0])
-CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
+CU = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.In5_Cu, pcbnew.In6_Cu, pcbnew.B_Cu]
 CLR = FM(0.1) + 2000
 HV = {'DOCK_VBUS', 'HAT_VBAT', 'VWIDE', 'WB_SW', 'WB_HO', 'WB_BST'}
 CLRH = FM(0.13) + 2000
