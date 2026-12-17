@@ -5,13 +5,32 @@ Rose branch `claude/hat-skunkworks` (worktree `~/Developer/rose/.claude/worktree
 Labels: **[S]** = sourced (link), **[E]** = estimate (reasoned), **[G]** = guess.
 
 ## TL;DR
-- **Recommend: "phat"**, a Jetson **T4000** (Blackwell, 64 GB, 40–70 W) carrier. It's the only module that runs a real VLA plus a 7B-class LLM plus 4–6 cameras on one robot without a tether.
-- The 100M hat link is fine for control. phat breaks two other nerv assumptions:
+- **Recommend: "kore"**, a Jetson **T4000** (Blackwell, 64 GB, 40–70 W) carrier. It's the only module that runs a real VLA plus a 7B-class LLM plus 4–6 cameras on one robot without a tether.
+- The 100M hat link is fine for control. kore breaks two other nerv assumptions:
   - **power:** 70 W won't go through nerv's DF40 VHAT pins.
   - **size:** a 100 × 87 mm module plus its heatsink won't sit on a 110 × 46 nerv.
-- So **phat carries nerv and takes its own power from the pack**, the "hat carries nerv" layout the nerv session already proposed for the NX hat. nerv itself needs no change.
-- Price: **nerv phat $899 bring-your-own T4000** (cf. nerv max $449 BYO Orin), or **$4,499 with T4000 fitted** [E]. The module is $2,999 at 1ku after July's hike [S], so the module dominates every number.
+- So **kore carries nerv and takes its own power from the pack**, the "hat carries nerv" layout the nerv session already proposed for the NX hat. nerv itself needs no change.
+- Price: **nerv kore $899 bring-your-own T4000** (cf. nerv max $449 BYO Orin), or **$4,499 with T4000 fitted** [E]. The module is $2,999 at 1ku after July's hike [S], so the module dominates every number.
 - Cheap alternative: **"nogn"**, an RK3588 + RK1828 LLM co-processor hat at ~$599 [E]. It beats the Orin NX 16 GB on LLM tokens/s for less money. It loses on CUDA, vision and VLA toolchains.
+
+## 0. Resolving D6: Jetson-class kore vs the RK3588 rose brain
+D6 is still open in nerv-ecosystem.md and brain-family.md: "GPU kores (Jetson-class)" vs rose `electronics/brain/DESIGN.md` (RK3588S2 + H7). This study's answer:
+
+- **For real-time control, D6 doesn't matter.** S0 (1 kHz) lives on nerv's H723 in every design. The Linux brain only sends targets over the 100M hat link or CAN-FD. Neither choice changes nerv.
+- **For rose's whole-body workload, Jetson-class wins.**
+  - A VLA policy, a 7B agent and 4–6 cameras need ≥ 32 GB, FP8/FP4 tensor cores and CUDA (section 2).
+  - RK3588 has 6 TOPS and no CUDA, and can't run VLA stacks unchanged.
+  - An RK3588 brain is fine for kywy/frog-class bots running small RL policies.
+- **Resolution (proposal):**
+  - **rose = kore** (T4000; AGX Orin is dead on price).
+  - **frog = NX hat** with Orin NX, or an RK1 if headless.
+  - **kywy/skul-lite = CM hat.**
+  - The RK3588S2 brain board in rose DESIGN.md retires: the NX hat already takes an RK1 in the same socket (brain-family v3), so the RK path survives as a module choice, not a board.
+- **Cost of choosing Jetson:**
+  - $2,999 per module at 1ku [S1], against ~$359 for an RK1 32 GB [S9]
+  - 70 W against ~15 W
+  - one more carrier PCB
+- **Cheaper middle (nogn):** RK1 + RK1828 matches the NX on LLMs, but not on VLA. Use it only if Cam values cost over the VLA toolchain.
 
 ## 1. Survey: what beats an Orin NX 16 GB (2026)
 
@@ -58,14 +77,14 @@ So the bar is **≥ 32 GB unified memory, FP8/FP4 tensor cores, 4–6 cameras, a
 
 ## 3. Three concepts
 
-| | **nogn** (value) | **phat** (recommended) | **phat max** (halo) |
+| | **nogn** (value) | **kore** (recommended) | **kore max** (halo) |
 |---|---|---|---|
 | compute | RK1 (RK3588, 32 GB) + RK1828 on M.2 | **Jetson T4000 64 GB** | Jetson T5000 128 GB |
 | AI | 6 + 20 TOPS INT8 [S8, S10] | 1,200 FP4 TFLOPS [S2] | 2,070 FP4 TFLOPS [S4] |
 | LLM | ~60 tok/s 7B (RK1828 vendor numbers) [S10] | 7–8B at a high rate, VLA + LLM together [E] | several models at once [E] |
 | VLA | weak: no CUDA, convert to RKNN [E] | native | native |
 | power | 15–25 W [E] | 40–70 W [S2] | 40–130 W [G] |
-| connector | 260-pin SO-DIMM (as NX hat) | Thor B2B (as T5000) | same PCB as phat |
+| connector | 260-pin SO-DIMM (as NX hat) | Thor B2B (as T5000) | same PCB as kore |
 | cameras | 2 × CSI + USB | 4–6 × CSI (or GMSL deser option) | same |
 | module cost | $359 + ~$230 [S9][G] | $2,999 [S1] | $4,999 [S1] |
 | who | skul, kywy-plus, LLM-first bots | rose, frog pro/max | rose research, labs |
@@ -74,29 +93,29 @@ Note: nogn is mostly the existing NX hat PCB (RK1 is pin-compatible with Orin NX
 
 ## 4. Fit against nerv (v0.3, `rose claude/nerv-review`)
 
-| interface | nerv provides | phat needs | verdict |
+| interface | nerv provides | kore needs | verdict |
 |---|---|---|---|
 | hat link | 100BASE-TX, cap-coupled, + USB 2 + UART/SPI/sync/I2C/e-stop on DF40C-40 J20 | joint targets/state for 1 nerv: 1 kHz × ~256 B ≈ 2 Mbit/s [E]. Whole rose over CAN/ETH: < 15 Mbit/s [E] | **fine.** Cameras never cross the link; they land on the hat |
-| more nervs | — | rose has 4–5 nervs | add a **small Ethernet switch** on phat (e.g. a 5-port 100M/1G switch IC, [G] KSZ9897-class) so every limb nerv gets a home-run 100M port. That's better than chaining |
-| power | VHAT = VIN, pre-switch, 4 DF40 pins through PTC F1, sized for a **40–50 W** hat (nerv OPEN.md); +5 V on 2 pins | **70 W peak + 10–15 W for cameras, NVMe and fan ≈ 85 W** [E] | **does not fit.** DF40 per-pin current is unverified in nerv OPEN.md. On 2S (7 V) VHAT is useless at this power anyway. **phat takes the pack directly on its own XT30** and leaves VHAT unused (or uses it only for presence/sense) |
-| input range | 2S–12S, PD EPR 48 V | 9–58 V wide buck → module VDD_IN (Thor VDD_IN range [G] 9–20 V; check the datasheet behind the NVIDIA login) | phat is **4S–12S only** [E]. A USB-C PD EPR 140 W (28 V × 5 A) input is possible as a bench option [E] |
+| more nervs | — | rose has 4–5 nervs | add a **small Ethernet switch** on kore (e.g. a 5-port 100M/1G switch IC, [G] KSZ9897-class) so every limb nerv gets a home-run 100M port. That's better than chaining |
+| power | VHAT = VIN, pre-switch, 4 DF40 pins through PTC F1, sized for a **40–50 W** hat (nerv OPEN.md); +5 V on 2 pins | **70 W peak + 10–15 W for cameras, NVMe and fan ≈ 85 W** [E] | **does not fit.** DF40 per-pin current is unverified in nerv OPEN.md. On 2S (7 V) VHAT is useless at this power anyway. **kore takes the pack directly on its own XT30** and leaves VHAT unused (or uses it only for presence/sense) |
+| input range | 2S–12S, PD EPR 48 V | 9–58 V wide buck → module VDD_IN (Thor VDD_IN range [G] 9–20 V; check the datasheet behind the NVIDIA login) | kore is **4S–12S only** [E]. A USB-C PD EPR 140 W (28 V × 5 A) input is possible as a bench option [E] |
 | e-stop | ESTOP_STATE read-only; hat on VIN pre-switch | same | fine, as with the NX hat |
-| outline | nerv 110 × 46, J20 on the bottom | module ~100 × 87 [G] + heatsink, board ~120 × 100 [E] | **phat carries nerv** on 3 standoffs, as the nerv session proposed for the NX hat (STATUS.md, "hat carries nerv") |
+| outline | nerv 110 × 46, J20 on the bottom | module ~100 × 87 [G] + heatsink, board ~120 × 100 [E] | **kore carries nerv** on 3 standoffs, as the nerv session proposed for the NX hat (STATUS.md, "hat carries nerv") |
 | heat | nerv brake resistor sits off-board | 70 W needs a fin stack + fan, ~25–35 mm tall [E] | the fan blows across the module only. Keep the hot air away from nerv's brake/FET zone. Module up, nerv below |
 
 **What nerv would need to change: nothing required.** Optional for nerv v0.4:
 1. A **VIN pass-through tab** (an XT30 output beside XT60 in), so one pack cable feeds both boards.
 2. Confirm DF40 per-pin current, and either cap the VHAT budget at 40 W or document that bigger hats bring their own power.
-3. Freeze the J20 pin map, so the NX hat, nogn and phat share it.
+3. Freeze the J20 pin map, so the NX hat, nogn and kore share it.
 
 Tell the nerv session; don't edit its files.
 
-## 5. Recommendation: phat
+## 5. Recommendation: kore
 
 ```
           12S pack (hart) ──XT30──┐
                                    ▼
- ┌──────────────── phat (≈120 × 100 mm, 8-layer [E]) ───────────────────┐
+ ┌──────────────── kore (≈120 × 100 mm, 8-layer [E]) ───────────────────┐
  │  TVS + hot-swap (LM5069-class) ─ 9–58 V → 12 V/8 A buck ─┬─ VDD_IN ─┐ │
  │                                  ├─ 5 V/5 A (fan, USB, cams)        │ │
  │                                  └─ 3V3 (switch, misc)              │ │
@@ -128,29 +147,30 @@ Tell the nerv session; don't edit its files.
 | **carrier total** | **≈ $420** | **≈ $120** | [E] |
 | T4000 module | $3,299 | $2,999 | q1 [G] (distributor markup over the $2,999 1ku [S1]); q100 at the 1ku price [S1] |
 | NVMe 512 GB | $60 | $45 | [G] |
-| **phat with module** | **≈ $3,780** | **≈ $3,165** | [E] |
+| **kore with module** | **≈ $3,780** | **≈ $3,165** | [E] |
 
 Plus a nerv underneath: ~$45–70 q10 [E, nerv DESIGN.md].
 
 ### Price against nerv max ($449 = nerv + NX hat, BYO module)
-- **nerv phat, BYO T4000: $899** [E]. ~$190 of carrier + nerv cost at q100 leaves good margin. Gives buyers a Thor dev path well under the $5,499 devkit [S5].
-- **nerv phat, T4000 fitted: $4,499** [E]. ~30 % margin at q100 (module $2,999 + ~$165 parts + nerv). Thin at q1.
+- **nerv kore, BYO T4000: $899** [E]. ~$190 of carrier + nerv cost at q100 leaves good margin. Gives buyers a Thor dev path well under the $5,499 devkit [S5].
+- **nerv kore, T4000 fitted: $4,499** [E]. ~30 % margin at q100 (module $2,999 + ~$165 parts + nerv). Thin at q1.
 - **nogn (nerv + NX hat in RK1 + RK1828 stuffing): $449 BYO, or $1,099 fitted** [E].
 
-### Names (4 letters, rude only in spelling)
-- **phat**: fat hat. Top pick.
-- **thik**: thicc, and a Thor nod.
-- **nogn**: noggin. Good for the cheap LLM hat (concept A).
-- **gutz**: for a torso-mounted brain.
-- **hunk**
+### Name: kore (working name, Cam 2026-12-16)
+- "kore" is the "GPU kores (Jetson-class)" from decision D6. nogn stays the label for the cheap RK tier.
+- **Possible clashes, from memory, not searched:**
+  - Kore.ai (conversational AI software)
+  - KORE Wireless (IoT connectivity)
+  - Both are AI/IoT-adjacent. Run a trademark search (USPTO class 9) before shipping the name.
 
 ## 6. Decisions for Cam
+0. **D6:** accept rose = kore (Jetson T4000), with the RK3588S2 brain board retired and RK kept as a module option in the NX hat?
 1. **Is a $3k+ module a muni product, or BYO only?** BYO at $899 is low-risk; fitted at $4,499 ties up cash in NVIDIA inventory.
-2. **Does rose's brain stay in the head (skul + NX hat) or move to the torso?** 70 W plus a fan won't fit skul's head. phat implies a torso brain, with skul as a camera/display head.
+2. **Does rose's brain stay in the head (skul + NX hat) or move to the torso?** 70 W plus a fan won't fit skul's head. kore implies a torso brain, with skul as a camera/display head.
 3. **Is "bigger hats bring their own power" a rule?** That freezes nerv's VHAT at ≤ 40 W and the J20 map in v0.3.
 4. **Should nogn be a stuffing variant of the NX hat?** A cheap LLM tier, but it needs an RKNN toolchain.
 5. **Ethernet switch on the brain hat** for rose's 4–5 nervs, versus CAN-FD uplink only.
-6. Names.
+6. Trademark-check "kore" before using it publicly.
 
 ## Open / unverified
 - Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
