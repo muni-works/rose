@@ -44,8 +44,11 @@ turned 90 degrees, so force and stroke don't move.
   laser-cut parts, no bends, no turned parts beyond v2's hub and spacer.
 - **Shell:** two PA12 (MJF, dyed black) halves, 1.6 mm wall (mini 1.3), split on the centre plane. The seam runs
   into the jaw slot and up the column's sides.
-- **Blades and jaws:** flat laser-cut blades bolted to each rack's end face, jogging to the centre line under the
-  bottom plate. Printed PA12 jaws slip over them. The grip face is a warm TPU pad: the only colour on the tool.
+- **Carriers:** each rack ends in a 1/4" 6061 carrier, 10 mm long along the travel, that drops through a narrow
+  notch in the bottom plate. It stays outside the pinion when the jaws are closed, and the grip moment goes through
+  its deep section.
+- **Blades and jaws:** a flat laser-cut blade hangs from each carrier under the bottom plate and jogs to the centre
+  line. Printed PA12 jaws slip over them. The grip face is a warm TPU pad: the only colour on the tool.
 - **Camera (gryp only):** inside the crossbar, lens through the bottom beside the slot.
 - **Shim:** a laser-cut Ø52/Ø30 x 2 mm ring under the chuk tool plate clears the ring skirt.
 - **Screws:** from below and under the deck lip. None on a visible face. Bosses aren't drawn.
@@ -57,7 +60,7 @@ stroke (50 / 30 mm per side), the grip force table in `numbers.txt`.
 
 | mechanism | how | for | against |
 |---|---|---|---|
-| **coaxial pinion, two flat racks (drawn)** | pinion on the axis, racks at y = +r and -r | v2's parts and numbers carry over; backdrivable, so force is sensed from current; flat laser parts | holds by stall current; blades sit off the rack line, so guides see a twist |
+| **coaxial pinion, two flat racks (drawn)** | pinion on the axis, racks at y = +r and -r | v2's parts and numbers carry over; backdrivable, so force is sensed from current; flat laser parts | holds by stall current; jaws sit off the rack line, so guides see a twist |
 | belt loop | one toothed pulley on the axis, a belt run along the bar, a jaw clamped to each run | quiet, no rack ends sweeping, cheap | belt rating: 6 N·m peak on a 20T GT2 pulley is about 940 N, over a 6 mm belt; needs rails |
 | scroll plate (lathe chuck) | a spiral groove on a disc drives a pin on each jaw | holds with no current at a fine pitch; one part does it; fits the name "chuk" | 50 mm per side needs about a Ø130 disc; sliding pins wear; groove is milled, not laser-cut |
 | left/right screw | one screw, two nuts | self-locking, strong | screw lies across the tool axis, so the motor can't be in the wrist without a bevel pair |
@@ -73,37 +76,41 @@ The scroll plate is the one worth a second look if holding without current matte
 
 | | gryp v2 | gryp D | gryp mini v2 (sizing, not drawn) | gryp mini D |
 |---|---:|---:|---:|---:|
-| mass with tool half | 576 g | **591 g** (+15 g, +2.6%) | 402 g | **456 g** (+54 g, +13.3%) |
-| cost q1 / q10 (est) | $203 / $138 | $265 / $165 | $166 / $116 | $221 / $140 |
-| size | 70 x 56 x 90 box, racks out to 126, motor 51 off one side | Ø66 column, 140 x 60 crossbar | not drawn | Ø66 column, 91 x 57 crossbar |
-| chuk flange to jaw tip | 129 mm | 140 mm | not drawn | 122 mm |
+| mass with tool half | 576 g | **608 g** (+32 g, +5.6%) | 402 g | **466 g** (+64 g, +15.9%) |
+| cost q1 / q10 (est) | $203 / $138 | $269 / $167 | $166 / $116 | $225 / $142 |
+| size | 70 x 56 x 90 box, racks out to 126, motor 51 off one side | Ø66 column, 145 x 60 crossbar | not drawn | Ø66 column, 102 x 57 crossbar |
+| chuk flange to jaw tip | 129 mm | 143 mm | not drawn | 125 mm |
 
 Payload left at the chuk (published, continuous, straight out):
 
 | arm | published | v2 | D |
 |---|---:|---:|---:|
-| lymb mini + gryp mini | 0.60 kg | 0.20 | **0.14** |
-| lymb pro + gryp | 1.00 kg | 0.42 | **0.41** |
-| lymb max + gryp | 3.00 kg | 2.42 | **2.41** |
+| lymb mini + gryp mini | 0.60 kg | 0.20 | **0.13** |
+| lymb pro + gryp | 1.00 kg | 0.42 | **0.39** |
+| lymb max + gryp | 3.00 kg | 2.42 | **2.39** |
 
-**Flag: gryp mini is over the 10% line (+13.3%).** The column is sized by the motor, which is the same on both, so
-the mini carries a full-size wrist on a small bar. 8 g of the 54 g is the shim. The mini's v2 figure was a first
-sizing with estimated plates, so the comparison is rough. It leaves 0.14 kg on a lymb mini: Cam's call whether
+**Flag: gryp mini is over the 10% line (+15.9%).** The column is sized by the motor, which is the same on both, so
+the mini carries a full-size wrist on a small bar. 8 g of the 64 g is the shim. The mini's v2 figure was a first
+sizing with estimated plates, so the comparison is rough. It leaves 0.13 kg on a lymb mini: Cam's call whether
 that's a product.
 
 ## Open, for Cam and for gryp engineering
 
 - **Motor in a shell.** The EduLite is now enclosed. The spines and pads are the intended heat path; stall heating
   wasn't modelled. The arm's sealed joints derate 11 to 43% (V10.8), and grip force here is a stall figure.
-- **Guide.** Each rack runs between the pinion, a POM bar and the two plates. A blade sits about 10 mm off its
-  rack's line, so grip force twists the rack in its channel. Not checked.
-- **Rack ends.** Blades bolt into the racks' end faces: POM racks need inserts, or the racks go to steel.
+- **Guide.** Each rack runs between the pinion, a POM bar and the two plates. The jaw's centre line is about
+  14 mm off its rack's line, so grip force twists the rack in its channel. Not checked.
+- **Rack ends.** Carriers bolt into the racks' end faces: POM racks need inserts, or the racks go to steel.
+- **v2 clashes when closed.** In `gen_gryp.py` the rack carrier tab and the finger top sit inside the pinion's
+  radius below about 16 mm of opening (tab x 3.2 to 9.2, pinion r 11, same z). The first cut of D had the same
+  fault; the carriers are the fix here.
+- **Camera.** Drawn as an 8 mm module so it clears the blades when closed. v2 costed a 12 x 12.
 - **Accent colour.** The lymb skin's J7 inlay is Make green (`skin_v10.py`). These renders draw it warm amber to
   match the pads and the pilot-light brief. One of the two has to change.
 - **Chuk finish.** The renders show the chuk ring and adapter black anodized. Engineering has them plain.
 - **Ring skirt vs the top plate.** Real in v2 (the skirt hangs 1.5 mm below the tool plate); the shim is my fix.
 - **Grip face.** TPU pad replaces the serrated alu tip. The μ 0.5 in the hold table wasn't re-run.
-- **Longer and wider.** 11 mm longer flange to tip than v2, and the crossbar is 140 mm wide against v2's 126 with
+- **Longer and wider.** 14 mm longer flange to tip than v2, and the crossbar is 145 mm wide against v2's 126 with
   racks out.
 - **Not drawn:** screw bosses, shell snap lip, motor lead path to the pad strip, bayonet ramps (as v2).
 

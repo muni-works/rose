@@ -62,7 +62,7 @@ for size in ('gryp', 'mini'):
     out.append('  with the tool half: %.0f g. v2: %d g. change %+.0f g (%+.1f%%)' % (t + TOOL_HALF, V2[size] + TOOL_HALF, t - V2[size], 100 * (t - V2[size]) / (V2[size] + TOOL_HALF)))
     out.append('  envelope: column Ø%.0f, crossbar %.0f wide x %.0f deep; chuk flange to bar bottom %.0f, to jaw tip %.0f' % (
         2 * gryp4.RCOL, 2 * g.HX, 2 * g.HY, g.seat() - g.zb0, g.seat() - (g.ZF0 - 6)))
-    c = {'gryp': (62, 27), 'mini': (55, 24)}[size]   # shell, jaws + pads, anodize, shim, inserts, gap pads, less the alu tips: all est
+    c = {'gryp': (66, 29), 'mini': (59, 26)}[size]   # shell, jaws + pads, anodize, carriers, shim, inserts, gap pads, less the alu tips: all est
     out.append('  cost incl. tool half, q1 / q10 (est): %d / %d  (v2 %d / %d)' % (V2_COST[size][0] + c[0], V2_COST[size][1] + c[1], V2_COST[size][0], V2_COST[size][1]))
     out.append('  payload left: ' + ', '.join('%s %.2f kg' % (shop, p - (t + TOOL_HALF) / 1000) for shop, _, p in PUB if (shop == 'lymb mini') == (size == 'mini')))
     out.append('')

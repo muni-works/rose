@@ -7,7 +7,7 @@ Force, stroke, pinion radius, hub, spacer and chuk interface are unchanged. What
   - a round Ø66 column (the chuk ring is Ø64) holding the motor, flowing into a low crossbar that hides the racks
   - two black anodized 6061 spines, flush in flats on the column: the frame, and the motor's heat path (gap pads)
   - a stack of flat laser-cut plates: bottom plate, rack layer between two POM backing bars, motor plate, top disc
-  - flat laser-cut blades (no bends) bolted to the rack ends, in printed jaws with the warm pad
+  - each rack ends in a 1/4" carrier that drops through a notch in the bottom plate; a flat blade hangs from it, in a printed jaw with the warm pad
 
 Frame: Z-up, mm, z = 0 is the bottom plate's underside, chuk on top, opening along X, tool axis = Z.
 
@@ -43,8 +43,9 @@ class Gryp4(G.Gryp):
         self.zm = self.z3 + 7.0                  # EduLite output face (hub disc under it, as v2)
         self.ZT = self.zm + 44.0 + 1.2           # top disc underside
         self.ZD = self.ZT + T                    # deck
-        self.zb0, self.zb1 = -10.0, self.z3 + self.W + 0.8      # crossbar shell, bottom / top
-        self.HX = self.RL - TT + 2.2 + self.W
+        self.zb0, self.zb1 = -13.0, self.z3 + self.W + 0.8      # crossbar shell, bottom / top
+        self.CAR = 10.0                          # carrier length along the travel
+        self.HX = max(self.RL - (TT + T), self.TRAVEL + TT + T + self.CAR) + 1.5 + self.W
         self.HY = GY + T + 0.3 + self.W
         self.zk = self.zb0 - 2.0                 # jaw top
         self.zflat = max(self.zb1, self.zb0 + 2 * self.RB + 0.5) + 21.5   # the spines show above the flare
@@ -59,12 +60,12 @@ class Gryp4(G.Gryp):
     def _mech(s):
         T, R, RK, z1, z2, z3, zm = s.T, s.R, s.RK, s.z1, s.z2, s.z3, s.zm
         al = lambda mm3: mm3 * RHO['alu'] / 1000.0
-        ya, yb = -(R - 2.5), R + RK - 2          # a blade's span in the rack layer (rack side +y)
-        xs0, xs1 = TT - 1.0, s.TRAVEL + TT + T + 1.0
-        slots = [box(-xs1, ya - 1, -1, -xs0, yb + 1, T + 1), box(xs0, -yb - 1, -1, xs1, -ya + 1, T + 1)]
+        ya, yb = R + 1.2, R + RK - 2              # a carrier's span in y: the rack body's own width (rack side +y)
+        xs0, xs1 = TT + T - 0.5, s.TRAVEL + TT + T + s.CAR + 1.0
+        slots = [box(-xs1, ya - 0.5, -1, -xs0, yb + 0.5, T + 1), box(xs0, -yb - 0.5, -1, xs1, -ya + 0.5, T + 1)]   # narrow notches: the plate stays one piece
         PW = GY + T
         s.add('plate_bottom', DIFF(box(-s.PL, -PW, 0, s.PL, PW, T), slots + [cyl(0, 0, -1, 8, T + 2)]), 'g_plate')
-        a_b = 2 * s.PL * 2 * PW - 2 * (s.PL - xs0) * (yb - ya + 2) - math.pi * 64
+        a_b = 2 * s.PL * 2 * PW - 2 * (s.PL - xs0) * (yb - ya + 1) - math.pi * 64
         s.add('plate_motor', DIFF(box(-s.PL, -PW, z2, s.PL, PW, z3), [cyl(0, 0, z2 - 1, 17.5, T + 2)]), 'g_plate')
         a_m = 2 * s.PL * 2 * PW - math.pi * 17.5 ** 2
         for sy, nm in ((-1, 'spine_a'), (1, 'spine_b')):
@@ -95,10 +96,10 @@ class Gryp4(G.Gryp):
                 pin.append('[rotate 0 0 %s %s]' % (f(360.0 * k / round(2 * R)), box(R - 1.2, -0.7, z1 + 0.2, R + 1, 0.7, z1 + 0.2 + RK)))
         s.add('pinion', U(pin), 'g_steel', rot=('z', math.degrees(s.q / R)))
         s.mass += [('steel m1 %dT pinion + Ø8 shaft' % round(2 * R), 22.0 if R == 10 else 12.0, 'est'), ('688ZZ', 3.0, 'est')]
-        a_f = 0.0
+        a_f = a_c = 0.0
         for sg, sy, side in ((-1, 1, 'l'), (1, -1, 'r')):
             dx = sg * s.q
-            x0, x1 = sg * TT, sg * TT - sg * s.RL
+            x0, x1 = sg * (TT + T), sg * (TT + T) - sg * s.RL
             g = [box(x0, sy * (R + 1), z1 + 0.2, x1, sy * yb, z1 + 0.2 + RK)]
             if s.detail:
                 xx = min(x0, x1) + 2
@@ -107,24 +108,30 @@ class Gryp4(G.Gryp):
             else:
                 g.append(box(x0, sy * (R - 1), z1 + 0.2, x1, sy * (R + 1), z1 + 0.2 + RK))
             s.add('rack_' + side, U(g), 'g_pom', dx)
-            # blade: flat in the y-z plane, bolted to the rack's end face, jogging to the centre line under the bottom plate
-            h, zt = s.FW / 2, z2 - 0.3
-            pts = [(ya, zt), (yb, zt), (yb, -1.0), (h, s.zk + 3.0), (h, s.zk), (h - 4, s.ZF0), (-h + 4, s.ZF0), (-h, s.zk), (-h, s.zk + 3.0), (ya, -1.0)]
+            # carrier: 1/4" 6061, flat in the x-z plane, bolted to the rack's end, down through the plate's notch.
+            # It is long along the travel, so the grip moment goes through a deep section, and it stays outside the pinion when closed.
+            zc0 = s.zb0 + 3.0
+            s.add('carrier_' + side, box(x0, sy * ya, zc0, x0 + sg * s.CAR, sy * yb, z2 - 0.3), 'g_plate', dx)
+            a_c += s.CAR * (z2 - 0.3 - zc0)
+            # blade: flat in the y-z plane, under the bottom plate (clear of the bearing), screwed to the carrier's inner end face
+            h, zt = s.FW / 2, -2.5
+            pts = [(-h, zt), (yb, zt), (yb, zc0 + 2.0), (h, zc0 - 1.0), (h, s.zk), (h - 4, s.ZF0), (-h + 4, s.ZF0), (-h, s.zk)]
             pts = [(sy * y, z) for y, z in pts]
             if sy < 0:
                 pts = pts[::-1]
             segs = ' '.join('[line %s %s %s %s]' % (f(a[0]), f(a[1]), f(b[0]), f(b[1])) for a, b in zip(pts, pts[1:] + pts[:1]))
-            s.add('finger_' + side, '[extrude %s 0 0 [sketch %s 0 0  0 1 0  0 0 1  #[%s]]]' % (f(T), f(min(x0, x0 + sg * T)), segs), 'g_plate', dx)
-            a_f += (yb - ya) * (zt + 1) + (yb - ya + 2 * h) / 2 * (-1 - s.zk - 3) + 2 * h * 3 + (2 * h - 4) * (s.zk - s.ZF0)
+            s.add('finger_' + side, '[extrude %s 0 0 [sketch %s 0 0  0 1 0  0 0 1  #[%s]]]' % (f(T), f(min(sg * TT, sg * (TT + T))), segs), 'g_plate', dx)
+            a_f += (yb + h) * (zt - zc0 - 2) + (yb + 3 * h) / 2 * 3 + 2 * h * (zc0 - 1 - s.zk) + (2 * h - 4) * (s.zk - s.ZF0)
         s.mass += [('2x POM m1 rack %gx%gx%g' % (RK, RK, s.RL), 20.0 if RK == 10 else 9.0, 'gen_gryp numbers'),
                    ('2x finger blade, flat, black anodized', al(a_f * T), 'geometry'),
+                   ('2x rack carrier, 1/4" 6061, %.0f long' % s.CAR, al(a_c * (yb - ya)), 'geometry'),
                    ('magnets + dowels + fasteners' + (' + palm camera' if s.size == 'gryp' else ' (no camera)'), s.SMALL, 'gen_gryp numbers')]
 
     def _body(s, d):
         rb = s.RB - d
         bar = lambda hx, z0, z1: [msph((sx * (hx - s.RB), sy * (s.HY - s.RB), z), rb) for sx in (-1, 1) for sy in (-1, 1) for z in (z0 + s.RB, z1 - s.RB)]
         zlo, zhi = s.zb0, max(s.zb1, s.zb0 + 2 * s.RB + 0.5)
-        col = mcyl((0, 0, zlo + s.RB), RCOL - d, s.ZD - zlo - s.RB, seg=96)
+        col = mcyl((0, 0, zhi + 20.0), RCOL - d, s.ZD - zhi - 20.0, seg=96)       # starts where the flare tops out: nothing pokes through the bar
         flare = hull([mcyl((0, 0, zhi + 20.0), RCOL - d, 1.0, seg=96)] + bar(s.HX * 0.80, zlo, zhi))
         return hull(bar(s.HX, zlo, zhi)) + col + flare
 
@@ -137,8 +144,8 @@ class Gryp4(G.Gryp):
         xs = s.TRAVEL + TT + T + 1.5
         shell -= mbox(-xs, -s.FW / 2 - 1.0, s.zb0 - 1, xs, s.FW / 2 + 1.0, s.zb0 + W + 1)        # jaw slot
         if s.size == 'gryp':
-            shell -= mcyl((0, -20.0, s.zb0 - 1), 3.5, W + 2)
-            s.add('cam_lens', cyl(0, -20.0, s.zb0 + 0.3, 3.2, 1.5), 'g_lens')
+            shell -= mcyl((0, -21.5, s.zb0 - 1), 3.5, W + 2)          # 8 mm camera module: clear of the blades when closed
+            s.add('cam_lens', cyl(0, -21.5, s.zb0 + 0.3, 3.2, 1.5), 'g_lens')
         big = 500.0
         for nm, half in (('shell_a', mbox(-big, -big, -big, big, -0.2, big)), ('shell_b', mbox(-big, 0.2, -big, big, big, big))):
             h = shell ^ half
