@@ -135,7 +135,7 @@ RC = 0.30            # corner radius / half-depth (cortex plan corner)
 #   flare - each sleeve grows toward its drum over the last ~35 mm, held to a range-safe width (LYMB_ID_FLARE_MAX x Rp)
 #   round - wrist sleeve corners rounded into the drums' language (LYMB_ID_WRIST_RC)
 #   base  - the desk base is one turned form: the J1 drum coves into the foot, no stacked pucks
-ID = set(x for x in os.environ.get('LYMB_ID', 'sleek').split(',') if x)   # 2026-12-17: sleek is the default (Cam via shop); LYMB_ID=none for the v10.8 skin
+ID = set(x for x in os.environ.get('LYMB_ID', 'tube').split(',') if x)   # 2026-12-17: round tubes are the default (Cam: "simple and slimmer and circular"); sleek = the slim rounded-rect skin; none = v10.8
 #   mono  - one object: drums in the links' own material and finish, flush soft faces (no rim, no eye), softer
 #           (squircle) sections everywhere (LYMB_ID_RC), J3 a bare hairline; the orange J7 ring the only accent
 if 'mono' in ID:
@@ -149,7 +149,8 @@ if 'sleek' in ID:
     ID |= {'soft', 'noeye', 'smooth', 'hull', 'slim'}   # the wrist keeps its block (the shop: it reads well; rounder, its corners bared the structure)
 MONO_RC = float(os.environ.get('LYMB_ID_RC', 1.0 if 'tube' in ID else 0.55))
 NEED_CORNERS = os.environ.get('LYMB_ID_CORNERS', '1') == '1'
-TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '0') == '1'   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
+TUBE_M = float(os.environ.get('LYMB_ID_TUBE_M', 1.5))   # tube circles: standoff to the structure (0.9 mm wall inside it)
+TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '1') == '1'   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
 
 
 def rr_ring(c, v, w, a, b, rc, k=None):
@@ -237,7 +238,7 @@ def need(P, ax, s0, s1, nst, perp=(1, 2), seams=()):
         ya, zb = np.abs(Q[m, perp[0]]), np.abs(Q[m, perp[1]] - F.Z_SH * 1e3 * (perp[1] == 2))
         a, b = ya.max() + MARGIN, zb.max() + MARGIN
         if 'tube' in ID and TUBE_CIRCLE:
-            a = b = float(np.hypot(ya, zb).max()) + MARGIN
+            a = b = float(np.hypot(ya, zb).max()) + TUBE_M
         elif ('sleek' in ID or 'mono' in ID) and NEED_CORNERS:   # corner-aware: grow (both ways) only where the rounder
             for k_ in range(64):                                 # corner would bare a point - not the whole sleeve.
                 r = MONO_RC * min(a, b)                          # a (lateral, along the joint axes) first: the folds
@@ -450,8 +451,9 @@ def skin_parts():
         Rp[j_] = max(Rp[j_], float(os.environ.get('LYMB_RP_' + j_, 0.0)))   # that meet it folds only a few tens of degrees
     if 'sleek' in ID and 'LYMB_RP_J2' not in os.environ:   # the slim upper sleeve carries its section back to J2: a 3.5 mm
         Rp['J2'] += 3.5                                      # bigger J2 drum keeps the forward swing (+15)
-    if 'tube' in ID:   # the round wrist sweeps wider: a 4 mm bigger J6 drum keeps it +-105
-        Rp['J6'] += 4.0
+    if 'tube' in ID:   # the round wrist sweeps wider: bigger J4 / J6 drums keep the folds (LYMB_ID_DJ4 / _DJ6 mm)
+        Rp['J4'] += float(os.environ.get('LYMB_ID_DJ4', 10.0 if TUBE_CIRCLE else 0.0))
+        Rp['J6'] += float(os.environ.get('LYMB_ID_DJ6', 14.0 if TUBE_CIRCLE else 4.0))
     BEZEL = {'J2': 3.0, 'J4': 2.0, 'J6': 1.5}
     J = {'J2': np.array([0.0, 0, zs]), 'J4': np.array([U, 0, zs]), 'J6': np.array([Wm, 0, zs])}
     seam = lambda j: (J[j], 1, Rp[j] + GAP)
