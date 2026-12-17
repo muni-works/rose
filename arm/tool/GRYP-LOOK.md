@@ -1,0 +1,123 @@
+# gryp look pass: direction D "wrist"
+
+Status: design only. Nothing built, bought, quoted or cut. Every figure here is modelled or estimated.
+Cam picked the direction on 2026-12-16 ("stop A, D is the play"). The details below are still PROPOSED.
+The v2 files (`gen_gryp.py`, `gryp.loon`, `numbers.txt`) are untouched.
+
+Shop names are used here: gryp fits lymb pro and lymb max, gryp mini fits lymb mini.
+
+## What was ugly (v2, `gryp_iso_open.png` and the shop's setup still)
+
+- **It's a different product from the arm.** The arm is soft satin black; gryp is a bare silver box of plates bolted to its end.
+- **The mechanism is the outside.** Windows show the racks, pinion and guide bars. A blue camera block hangs under the palm.
+- **The racks stick out.** Closed, each rack's far end stands 28 mm past the opposite side of the 70 mm body.
+- **The motor is a stray can.** The EduLite hangs 51 mm off one side with its connector block on top, unrelated to anything.
+- **Part breaks and fasteners are wherever the plates meet.** Tab edges, screw heads, a split window.
+- **The jaws are strips.** Flat 20 mm plates with serrated blocks, dowels and a magnet showing.
+- **The chuk joint is a pile.** Black wrist, green inlay, silver ring, silver box: four finishes in 20 mm.
+- **It doesn't fit, either.** The chuk ring's skirt hangs 1.5 mm below the tool plate (r 29.2 to 32) and
+  `plate_top` is 70 x 56 right there: they overlap in v2 as drawn.
+
+## Directions tried
+
+| | idea | outcome |
+|---|---|---|
+| A last joint (`gryp3.py`) | soft black shell over the racks, the motor left out the side as a drum | drawn in full, then stopped by Cam |
+| B pebble | one closed pebble with everything inside | sketch only; seals the motor in plastic |
+| C instrument | no shell, black winged plates | sketch only; still a plate box |
+| **D wrist (`gryp4.py`)** | **the motor stands inside the gripper's own wrist, on the tool axis** | **Cam's pick** |
+
+A, B and C are in `render/gryp3-directions.jpg`. Cam on A to C: "i like A, with B's integration ... integrating the
+actuator into the gripper's wrist ... elegant mechanisms with an eye toward manufacturability and aesthetic".
+
+## D: the design (`gryp4.py`, both sizes from one generator)
+
+**The EduLite stands on the tool axis, inside a round column that continues the arm's wrist.** The pinion sits on
+that axis and the two racks lie flat either side of it. It's the same pinion, racks, hub, spacer and motor as v2,
+turned 90 degrees, so force and stroke don't move.
+
+- **Form:** a round Ø66 column (the chuk ring is Ø64) flowing into a low crossbar that hides the racks at every
+  opening. Symmetric about the tool axis: no side drum, nothing to clock.
+- **Spines:** two black anodized 6061 strips, 32 mm wide, flush in flats on the column. They are the frame. With gap
+  pads to the EduLite's can they are also its heat path to open air. That path isn't modelled.
+- **Plate stack:** bottom plate, rack layer between two POM backing bars, motor plate, top disc. All flat
+  laser-cut parts, no bends, no turned parts beyond v2's hub and spacer.
+- **Shell:** two PA12 (MJF, dyed black) halves, 1.6 mm wall (mini 1.3), split on the centre plane. The seam runs
+  into the jaw slot and up the column's sides.
+- **Blades and jaws:** flat laser-cut blades bolted to each rack's end face, jogging to the centre line under the
+  bottom plate. Printed PA12 jaws slip over them. The grip face is a warm TPU pad: the only colour on the tool.
+- **Camera (gryp only):** inside the crossbar, lens through the bottom beside the slot.
+- **Shim:** a laser-cut Ø52/Ø30 x 2 mm ring under the chuk tool plate clears the ring skirt.
+- **Screws:** from below and under the deck lip. None on a visible face. Bosses aren't drawn.
+
+Unchanged: chuk interface (datum pins, quarter-turn ring, contacts), EduLite 05, pinion radius, rack size,
+stroke (50 / 30 mm per side), the grip force table in `numbers.txt`.
+
+### Mechanisms looked at (motor on the tool axis)
+
+| mechanism | how | for | against |
+|---|---|---|---|
+| **coaxial pinion, two flat racks (drawn)** | pinion on the axis, racks at y = +r and -r | v2's parts and numbers carry over; backdrivable, so force is sensed from current; flat laser parts | holds by stall current; blades sit off the rack line, so guides see a twist |
+| belt loop | one toothed pulley on the axis, a belt run along the bar, a jaw clamped to each run | quiet, no rack ends sweeping, cheap | belt rating: 6 N·m peak on a 20T GT2 pulley is about 940 N, over a 6 mm belt; needs rails |
+| scroll plate (lathe chuck) | a spiral groove on a disc drives a pin on each jaw | holds with no current at a fine pitch; one part does it; fits the name "chuk" | 50 mm per side needs about a Ø130 disc; sliding pins wear; groove is milled, not laser-cut |
+| left/right screw | one screw, two nuts | self-locking, strong | screw lies across the tool axis, so the motor can't be in the wrist without a bevel pair |
+| parallelogram links (Robotiq 2F style) | motor pulls a crosshead, links swing the jaws | iconic look, wraps round objects | jaws move in an arc, more pivots, changes the locked stroke |
+
+Pick: the coaxial pinion. It's the only one that keeps every locked number and uses only laser-cut and printed parts.
+The scroll plate is the one worth a second look if holding without current matters more than width.
+
+Pick: the coaxial pinion. It's the only one that keeps every locked number and uses only laser-cut and printed parts.
+The scroll plate is the one worth a second look if holding without current matters more than width.
+
+## Numbers (`numbers3.txt`, all modelled or estimated)
+
+| | gryp v2 | gryp D | gryp mini v2 (sizing, not drawn) | gryp mini D |
+|---|---:|---:|---:|---:|
+| mass with tool half | 576 g | **591 g** (+15 g, +2.6%) | 402 g | **456 g** (+54 g, +13.3%) |
+| cost q1 / q10 (est) | $203 / $138 | $265 / $165 | $166 / $116 | $221 / $140 |
+| size | 70 x 56 x 90 box, racks out to 126, motor 51 off one side | Ø66 column, 140 x 60 crossbar | not drawn | Ø66 column, 91 x 57 crossbar |
+| chuk flange to jaw tip | 129 mm | 140 mm | not drawn | 122 mm |
+
+Payload left at the chuk (published, continuous, straight out):
+
+| arm | published | v2 | D |
+|---|---:|---:|---:|
+| lymb mini + gryp mini | 0.60 kg | 0.20 | **0.14** |
+| lymb pro + gryp | 1.00 kg | 0.42 | **0.41** |
+| lymb max + gryp | 3.00 kg | 2.42 | **2.41** |
+
+**Flag: gryp mini is over the 10% line (+13.3%).** The column is sized by the motor, which is the same on both, so
+the mini carries a full-size wrist on a small bar. 8 g of the 54 g is the shim. The mini's v2 figure was a first
+sizing with estimated plates, so the comparison is rough. It leaves 0.14 kg on a lymb mini: Cam's call whether
+that's a product.
+
+## Open, for Cam and for gryp engineering
+
+- **Motor in a shell.** The EduLite is now enclosed. The spines and pads are the intended heat path; stall heating
+  wasn't modelled. The arm's sealed joints derate 11 to 43% (V10.8), and grip force here is a stall figure.
+- **Guide.** Each rack runs between the pinion, a POM bar and the two plates. A blade sits about 10 mm off its
+  rack's line, so grip force twists the rack in its channel. Not checked.
+- **Rack ends.** Blades bolt into the racks' end faces: POM racks need inserts, or the racks go to steel.
+- **Accent colour.** The lymb skin's J7 inlay is Make green (`skin_v10.py`). These renders draw it warm amber to
+  match the pads and the pilot-light brief. One of the two has to change.
+- **Chuk finish.** The renders show the chuk ring and adapter black anodized. Engineering has them plain.
+- **Ring skirt vs the top plate.** Real in v2 (the skirt hangs 1.5 mm below the tool plate); the shim is my fix.
+- **Grip face.** TPU pad replaces the serrated alu tip. The μ 0.5 in the hold table wasn't re-run.
+- **Longer and wider.** 11 mm longer flange to tip than v2, and the crossbar is 140 mm wide against v2's 126 with
+  racks out.
+- **Not drawn:** screw bosses, shell snap lip, motor lead path to the pad strip, bayonet ramps (as v2).
+
+## Files
+
+| file | what |
+|---|---|
+| `gryp4.py` | direction D: `--size gryp\|mini --open MM --out DIR [--flip] [--bare]`, writes loon + skin STLs |
+| `gryp3.py` | direction A (stopped) and the shared helpers `gryp4.py` imports |
+| `numbers3.py`, `numbers3.txt` | mass, payload left, cost for A and D |
+| `directions.py` | the A, B, C sketches |
+| `render_gryp3.py` | hero renders (`GRYP_V=4` for D), 9-minute timeout each |
+| `render/gryp4-*.jpg` | D: alone (open, closed, bare), on lymb pro (open, closed, wrist), gryp mini (alone, on lymb mini, wrist) |
+| `render/gryp3-*.jpg` | A (three kept) and the A, B, C sheet; `gryp2-before-wrist.jpg` is v2 on the arm, from the shop stills |
+
+Renderer: `vcad-render --photoreal` from vcad-fast @ 7b994687d, CPU. The lymb arm comes from the lymb-mini
+worktree's `arm/` (v10.8 skin, kit frame), read only.

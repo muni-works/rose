@@ -1,0 +1,180 @@
+"""gryp v4 "wrist": the EduLite stands inside the gripper's own wrist, coaxial with the tool axis (Cam, 2026-12-16:
+"A, with B's integration ... integrating the actuator into the gripper's wrist").
+
+Same drive parts as v3 / gen_gryp.py, turned 90 degrees: the stock m1 pinion sits on the tool axis and the two racks
+lie flat either side of it (y = +R and y = -R), so one turn of the motor moves the jaws apart symmetrically.
+Force, stroke, pinion radius, hub, spacer and chuk interface are unchanged. What you see:
+  - a round Ø66 column (the chuk ring is Ø64) holding the motor, flowing into a low crossbar that hides the racks
+  - two black anodized 6061 spines, flush in flats on the column: the frame, and the motor's heat path (gap pads)
+  - a stack of flat laser-cut plates: bottom plate, rack layer between two POM backing bars, motor plate, top disc
+  - flat laser-cut blades (no bends) bolted to the rack ends, in printed jaws with the warm pad
+
+Frame: Z-up, mm, z = 0 is the bottom plate's underside, chuk on top, opening along X, tool axis = Z.
+
+    uv run -q --with numpy --with manifold3d python -P gryp4.py --size gryp|mini --open MM --out DIR [--flip] [--bare]
+"""
+import argparse
+import math
+import os
+
+import numpy   # noqa: before the path insert (this folder's numbers.py shadows the stdlib module numpy needs)
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gryp3 as G
+from gryp3 import box, cyl, U, DIFF, mbox, mcyl, msph, hull, vol, RHO, MATS, FLIP, f, TT, NECK, CHUK_R, CHUK_T
+
+GY, SPW, RCOL = 25.0, 32.0, 33.0     # spine inner half-gap (EduLite Ø46 + pads), spine width, column radius
+SIZES = {
+    'gryp': dict(PL=35.0, BAR=99.0, W=1.6, SMALL=29.0, T=3.175, R=10.0, TRAVEL=50.0, RK=10.0, FW=20.0, JAW=43.0, RB=12.0),
+    'mini': dict(PL=28.0, BAR=5.0, W=1.3, SMALL=8.0, T=2.0, R=8.0, TRAVEL=30.0, RK=8.0, FW=16.0, JAW=30.0, RB=11.0),
+}
+
+
+class Gryp4(G.Gryp):
+    def __init__(self, size='gryp', opening=None, detail=True):
+        self.size, self.detail = size, detail
+        self.__dict__.update(SIZES[size])
+        T = self.T
+        self.RL = self.TRAVEL + 2 * self.R + 2
+        self.q = self.TRAVEL if opening is None else min(max(opening / 2.0, 0.0), self.TRAVEL)
+        self.z1 = T                              # rack layer
+        self.z2 = T + self.RK + 0.4              # motor plate underside
+        self.z3 = self.z2 + T
+        self.zm = self.z3 + 7.0                  # EduLite output face (hub disc under it, as v2)
+        self.ZT = self.zm + 44.0 + 1.2           # top disc underside
+        self.ZD = self.ZT + T                    # deck
+        self.zb0, self.zb1 = -10.0, self.z3 + self.W + 0.8      # crossbar shell, bottom / top
+        self.HX = self.RL - TT + 2.2 + self.W
+        self.HY = GY + T + 0.3 + self.W
+        self.zk = self.zb0 - 2.0                 # jaw top
+        self.zflat = max(self.zb1, self.zb0 + 2 * self.RB + 0.5) + 21.5   # the spines show above the flare
+        self.ZF0 = self.zk - self.JAW            # blade tip
+        self.items, self.mass = [], []
+        self._mech()
+        self._skin()
+
+    def seat(self):
+        return self.ZD + NECK + CHUK_T
+
+    def _mech(s):
+        T, R, RK, z1, z2, z3, zm = s.T, s.R, s.RK, s.z1, s.z2, s.z3, s.zm
+        al = lambda mm3: mm3 * RHO['alu'] / 1000.0
+        ya, yb = -(R - 2.5), R + RK - 2          # a blade's span in the rack layer (rack side +y)
+        xs0, xs1 = TT - 1.0, s.TRAVEL + TT + T + 1.0
+        slots = [box(-xs1, ya - 1, -1, -xs0, yb + 1, T + 1), box(xs0, -yb - 1, -1, xs1, -ya + 1, T + 1)]
+        PW = GY + T
+        s.add('plate_bottom', DIFF(box(-s.PL, -PW, 0, s.PL, PW, T), slots + [cyl(0, 0, -1, 8, T + 2)]), 'g_plate')
+        a_b = 2 * s.PL * 2 * PW - 2 * (s.PL - xs0) * (yb - ya + 2) - math.pi * 64
+        s.add('plate_motor', DIFF(box(-s.PL, -PW, z2, s.PL, PW, z3), [cyl(0, 0, z2 - 1, 17.5, T + 2)]), 'g_plate')
+        a_m = 2 * s.PL * 2 * PW - math.pi * 17.5 ** 2
+        for sy, nm in ((-1, 'spine_a'), (1, 'spine_b')):
+            s.add(nm, box(-SPW / 2, sy * GY, 0, SPW / 2, sy * (GY + T), s.ZD), 'g_drum')
+        a_s = 2 * SPW * s.ZD
+        s.add('plate_top', DIFF(cyl(0, 0, s.ZT, RCOL - s.W - 0.3, T), [cyl(0, 0, s.ZT - 1, 6, T + 2)]), 'g_plate')
+        a_t = math.pi * ((RCOL - s.W - 0.3) ** 2 - 36)
+        s.mass += [('bottom plate + motor plate, %.0f x %.0f, black anodized' % (2 * s.PL, 2 * PW), al((a_b + a_m) * T), 'geometry'),
+                   ('2x spine %g x %.0f (frame + heat path), black anodized' % (SPW, s.ZD), al(a_s * T), 'geometry'),
+                   ('top disc Ø%.0f (the visible deck)' % (2 * (RCOL - s.W - 0.3)), al(a_t * T), 'geometry')]
+        bar_t = min(GY - (yb + 0.3), s.BAR)                          # mini: a 5 mm strip on tabs from the plates, not a full block
+        for sy, nm in ((-1, 'bar_a'), (1, 'bar_b')):                 # POM backing bars: each rack runs between the pinion and one
+            s.add(nm, box(-s.PL, sy * (yb + 0.3), z1, s.PL, sy * (yb + 0.3 + bar_t), z2), 'g_pom')
+        s.mass.append(('2x POM backing bar %.0f x %.1f x %.1f' % (2 * s.PL, bar_t, z2 - z1), 2 * 2 * s.PL * bar_t * (z2 - z1) * RHO['pom'] / 1000.0, 'geometry'))
+        s.add('chuk_neck', DIFF(cyl(0, 0, s.ZD, CHUK_R, NECK), [cyl(0, 0, s.ZD - 1, 15, NECK + 2)]), 'g_plate')
+        s.add('chuk_tool_plate', cyl(0, 0, s.ZD + NECK, CHUK_R, CHUK_T), 'g_plate')
+        s.mass.append(('shim ring Ø52/Ø30 x %g under the chuk tool plate (ring skirt clearance)' % NECK, al(math.pi * (CHUK_R ** 2 - 225) * NECK), 'geometry'))
+        s.add('hub', cyl(0, 0, zm - 6.2, 16, 6), 'g_plate')
+        s.add('el05_spacer', DIFF(cyl(0, 0, z3, 23, 7), [cyl(0, 0, z3 - 1, 17.5, 9)]), 'g_drum')
+        s.add('el05', U([cyl(0, 0, zm + 3, 23, 41), cyl(0, 0, zm, 12, 3)]), 'g_drum')
+        s.add('el05_conn', box(22, -8, zm + 13, 27, 8, zm + 33), 'g_drum')
+        s.add('bearing_688', DIFF(cyl(0, 0, -1.8, 8, 5), [cyl(0, 0, -2.8, 4, 7)]), 'g_steel')
+        s.mass += [('EduLite 05', 242.0, 'sheet'), ('hub disc Ø32x6 + spacer ring Ø46/Ø35x7, 6061', 26.0, 'gen_gryp numbers'),
+                   ('thermal gap pads, EduLite can to both spines', 4.0, 'est')]
+        pin = [cyl(0, 0, z1 + 0.2, R - 1, RK), cyl(0, 0, -1.0, 4, zm - 0.5 + 1.0)]
+        if s.detail:
+            for k in range(int(round(2 * R))):
+                pin.append('[rotate 0 0 %s %s]' % (f(360.0 * k / round(2 * R)), box(R - 1.2, -0.7, z1 + 0.2, R + 1, 0.7, z1 + 0.2 + RK)))
+        s.add('pinion', U(pin), 'g_steel', rot=('z', math.degrees(s.q / R)))
+        s.mass += [('steel m1 %dT pinion + Ø8 shaft' % round(2 * R), 22.0 if R == 10 else 12.0, 'est'), ('688ZZ', 3.0, 'est')]
+        a_f = 0.0
+        for sg, sy, side in ((-1, 1, 'l'), (1, -1, 'r')):
+            dx = sg * s.q
+            x0, x1 = sg * TT, sg * TT - sg * s.RL
+            g = [box(x0, sy * (R + 1), z1 + 0.2, x1, sy * yb, z1 + 0.2 + RK)]
+            if s.detail:
+                xx = min(x0, x1) + 2
+                while xx < max(x0, x1) - 2:
+                    g.append(box(xx, sy * (R - 1), z1 + 0.2, xx + 1.4, sy * (R + 1), z1 + 0.2 + RK)); xx += math.pi
+            else:
+                g.append(box(x0, sy * (R - 1), z1 + 0.2, x1, sy * (R + 1), z1 + 0.2 + RK))
+            s.add('rack_' + side, U(g), 'g_pom', dx)
+            # blade: flat in the y-z plane, bolted to the rack's end face, jogging to the centre line under the bottom plate
+            h, zt = s.FW / 2, z2 - 0.3
+            pts = [(ya, zt), (yb, zt), (yb, -1.0), (h, s.zk + 3.0), (h, s.zk), (h - 4, s.ZF0), (-h + 4, s.ZF0), (-h, s.zk), (-h, s.zk + 3.0), (ya, -1.0)]
+            pts = [(sy * y, z) for y, z in pts]
+            if sy < 0:
+                pts = pts[::-1]
+            segs = ' '.join('[line %s %s %s %s]' % (f(a[0]), f(a[1]), f(b[0]), f(b[1])) for a, b in zip(pts, pts[1:] + pts[:1]))
+            s.add('finger_' + side, '[extrude %s 0 0 [sketch %s 0 0  0 1 0  0 0 1  #[%s]]]' % (f(T), f(min(x0, x0 + sg * T)), segs), 'g_plate', dx)
+            a_f += (yb - ya) * (zt + 1) + (yb - ya + 2 * h) / 2 * (-1 - s.zk - 3) + 2 * h * 3 + (2 * h - 4) * (s.zk - s.ZF0)
+        s.mass += [('2x POM m1 rack %gx%gx%g' % (RK, RK, s.RL), 20.0 if RK == 10 else 9.0, 'gen_gryp numbers'),
+                   ('2x finger blade, flat, black anodized', al(a_f * T), 'geometry'),
+                   ('magnets + dowels + fasteners' + (' + palm camera' if s.size == 'gryp' else ' (no camera)'), s.SMALL, 'gen_gryp numbers')]
+
+    def _body(s, d):
+        rb = s.RB - d
+        bar = lambda hx, z0, z1: [msph((sx * (hx - s.RB), sy * (s.HY - s.RB), z), rb) for sx in (-1, 1) for sy in (-1, 1) for z in (z0 + s.RB, z1 - s.RB)]
+        zlo, zhi = s.zb0, max(s.zb1, s.zb0 + 2 * s.RB + 0.5)
+        col = mcyl((0, 0, zlo + s.RB), RCOL - d, s.ZD - zlo - s.RB, seg=96)
+        flare = hull([mcyl((0, 0, zhi + 20.0), RCOL - d, 1.0, seg=96)] + bar(s.HX * 0.80, zlo, zhi))
+        return hull(bar(s.HX, zlo, zhi)) + col + flare
+
+    def _skin(s):
+        T, W = s.T, s.W
+        shell = s._body(0.0) - s._body(W)
+        shell -= mcyl((0, 0, s.ZT - 0.5), RCOL - W, 20, seg=96)                                  # the top disc sits flush in the deck
+        for sy in (-1, 1):                                                                       # flats: the spines show, flush
+            shell -= mbox(-SPW / 2 - 0.2, sy * (GY - 0.2), s.zflat, SPW / 2 + 0.2, sy * 60, s.ZD + 5)
+        xs = s.TRAVEL + TT + T + 1.5
+        shell -= mbox(-xs, -s.FW / 2 - 1.0, s.zb0 - 1, xs, s.FW / 2 + 1.0, s.zb0 + W + 1)        # jaw slot
+        if s.size == 'gryp':
+            shell -= mcyl((0, -20.0, s.zb0 - 1), 3.5, W + 2)
+            s.add('cam_lens', cyl(0, -20.0, s.zb0 + 0.3, 3.2, 1.5), 'g_lens')
+        big = 500.0
+        for nm, half in (('shell_a', mbox(-big, -big, -big, big, -0.2, big)), ('shell_b', mbox(-big, 0.2, -big, big, big, big))):
+            h = shell ^ half
+            s.add(nm, h, 'g_shell')
+            s.mass.append(('%s, PA12 MJF, %.1f mm wall' % (nm, W), vol(h) * RHO['pa12'], 'mesh volume'))
+        s.mass.append(('shell screws + inserts', 4.0 if s.size == 'gryp' else 3.0, 'est'))
+        for sg, side in ((-1, 'l'), (1, 'r')):
+            dx = sg * s.q
+            X = lambda a: sg * a
+            zk, zb, r = s.zk, s.ZF0 - 6.0, 2.5
+            xo, xi = TT + T + 2.2, 1.5
+            P = [msph((X(a), sy * (hw - r), z), r, 16)
+                 for z, hw, a0, a1 in ((zk - r, s.FW / 2 + 2.2, xi + r, xo - r), (s.ZF0, s.FW / 2 - 1.8, xi + r, xo - r), (zb + r, s.FW / 2 - 3.0, xi + r, TT + 1.0))
+                 for a in (a0, a1) for sy in (-1, 1)]
+            jaw = hull(P)
+            pk = lambda z, hw: mbox(X(TT - 0.15), -hw, z - 0.2, X(TT + T + 0.15), hw, z)
+            jaw -= hull([pk(zk + 1, s.FW / 2 + 0.2), pk(zk, s.FW / 2 + 0.2), pk(s.ZF0, s.FW / 2 - 3.8)])
+            pz0, pz1, ph = zb + 3.0, min(zb + 33.0, zk - 6.0), s.FW / 2 - 4.0
+            pad = mbox(X(0), -ph, pz0, X(xi + 0.6), ph, pz1)
+            jaw -= pad
+            s.add('jaw_' + side, jaw, 'g_shell', dx); s.add('pad_' + side, pad, 'g_warm', dx)
+            s.mass.append(('jaw_%s, PA12 MJF' % side, vol(jaw) * RHO['pa12'], 'mesh volume'))
+            s.mass.append(('pad_%s, TPU 95A' % side, vol(pad) * RHO['tpu'], 'mesh volume'))
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--size', default='gryp', choices=list(SIZES)); ap.add_argument('--open', type=float, default=None)
+    ap.add_argument('--out', default='.'); ap.add_argument('--flip', action='store_true'); ap.add_argument('--bare', action='store_true')
+    A = ap.parse_args()
+    g = Gryp4(A.size, A.open)
+    os.makedirs(A.out, exist_ok=True)
+    src = MATS + g.loon(A.out, prefix='h', tag=A.size + '4', skip=('shell_a', 'shell_b') if A.bare else (), **(FLIP if A.flip else {}))
+    fn = os.path.join(A.out, A.size + '4.loon')
+    open(fn, 'w').write(src)
+    print(fn)
+    for line, grams, how in g.mass:
+        print('  %-70s %6.1f g  (%s)' % (line, grams, how))
+    print('  %-70s %6.1f g   (%.0f with the tool half)' % ('TOTAL without the chuk tool half', g.total(), g.total() + 34))
