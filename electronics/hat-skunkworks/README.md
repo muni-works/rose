@@ -1,0 +1,179 @@
+# hat skunkworks: a bigger nerv hat (2026-12-16, design study, not a commitment)
+
+Rose branch `claude/hat-skunkworks` (worktree `~/Developer/rose/.claude/worktrees/hat-skunkworks`), folder `electronics/hat-skunkworks/`. Not pushed. No orders, no vendor contact, no paid compute.
+
+Labels: **[S]** = sourced (link), **[E]** = estimate (reasoned), **[G]** = guess.
+
+## TL;DR
+- **Recommend: "phat"**, a Jetson **T4000** (Blackwell, 64 GB, 40–70 W) carrier. It's the only module that runs a real VLA plus a 7B-class LLM plus 4–6 cameras on one robot without a tether.
+- The 100M hat link is fine for control. phat breaks two other nerv assumptions:
+  - **power:** 70 W won't go through nerv's DF40 VHAT pins.
+  - **size:** a 100 × 87 mm module plus its heatsink won't sit on a 110 × 46 nerv.
+- So **phat carries nerv and takes its own power from the pack**, the "hat carries nerv" layout the nerv session already proposed for the NX hat. nerv itself needs no change.
+- Price: **nerv phat $899 bring-your-own T4000** (cf. nerv max $449 BYO Orin), or **$4,499 with T4000 fitted** [E]. The module is $2,999 at 1ku after July's hike [S], so the module dominates every number.
+- Cheap alternative: **"nogn"**, an RK3588 + RK1828 LLM co-processor hat at ~$599 [E]. It beats the Orin NX 16 GB on LLM tokens/s for less money. It loses on CUDA, vision and VLA toolchains.
+
+## 1. Survey: what beats an Orin NX 16 GB (2026)
+
+| module | AI | memory | power | form factor | price (1ku unless noted) | availability |
+|---|---|---|---|---|---|---|
+| **Orin NX 16 GB** (baseline) | 157 TOPS (Super) | 16 GB LPDDR5 | 10–40 W | 260-pin SO-DIMM 69.6 × 45 | **$999** [S1] (was $599) | shipping |
+| Orin Nano 8 GB | 67 TOPS | 8 GB | 7–25 W | SO-DIMM | **$399** [S1] | shipping |
+| AGX Orin 32 GB | 200 TOPS [G, from memory] | 32 GB | 15–40 W | 699-pin, 100 × 87 [G] | **$1,799** [S1] (was $899) | shipping |
+| AGX Orin 64 GB | 275 TOPS [G, from memory] | 64 GB | 15–60 W | 699-pin | **$2,999** [S1] (was $1,599) | shipping |
+| **Jetson T4000** (Thor) | 1,200 FP4 sparse TFLOPS; NVIDIA claims ~2× AGX Orin on LLM/VLA [S2] | 64 GB LPDDR5X, 256-bit [S2] | **40–70 W** [S2] | same as T5000 (Thor 699-pin class, 100 × 87 [G]) | **$2,999** [S1] (was $1,999); Arrow q1 $2,199 pre-hike [S3] | shipping; JetPack 7.1 |
+| Jetson T5000 (Thor) | 2,070 FP4 sparse TFLOPS [S4] | 128 GB | 40–130 W [G, from memory] | same as T4000 | **$4,999** [S1]; devkit $5,499 [S5] | shipping |
+| Qualcomm IQ-9075 | 100 TOPS dense (50 TOPS SKU too) [S6] | 36 GB [G] | ~20–40 W [G] | SMARC 2.2 / COM-HPC Mini (AOM-6741, EXMP-Q911) [S6] | not published [S6]; $400–800 module [G] | shipping, via partners |
+| Qualcomm IQ-10800 | 700 TOPS sparse / 350 dense, up to 18 Oryon cores [S7] | ? | ? | reference design | early access only [S7] | not buyable |
+| RK3588 (Turing RK1 32 GB) | 6 TOPS NPU [S8] | 32 GB | 5–15 W [E] | Jetson SO-DIMM compatible (brain-family v3) | **$359** (32 GB, 2026 guide) [S9] | shipping |
+| RK1828 LLM co-processor | 20 TOPS, ~5 GB in-package DRAM, ~56–70 tok/s on Qwen2.5-7B (vendor numbers) [S10] | 5 GB | ~5–10 W [G] | M.2 2280 / SO-DIMM [S10] | not sold separately; $1,029 devkit [S10]; $180–280 module [G, Geniatech table] | samples / kits |
+| RK3688 / RK3668 | 16–32 TOPS (sources conflict); RK3668 44 TOPS sparse [S11] | — | — | — | — | RK3668 ES Q1 2027 [S11]: not for this study |
+| AMD Ryzen AI Embedded X100 (Strix Halo) | 126 TOPS platform [S12] | 64/128 GB LPDDR5X | **up to 85 W** [S13] | COM-HPC Client B **120 × 120** [S13] | not published; $4,000 devkit [S12] | modules from Sapphire, congatec etc. |
+| Intel Core Ultra series 3 (Panther Lake) | 180 TOPS platform (NPU 50 + GPU 120) [S14] | DDR5 | 25–65 W [G] | COM-HPC / COM Express (ADLINK COM-HPC-mPTL) [S14] | not published | shipping |
+| Hailo-10H M.2 | 40 TOPS [G]; ~10 tok/s on 1.5–2B models [S15] | 8 GB on module [G] | ~2.5 W [G] | M.2 | ~$320 [S15, ambiguous] | shipping |
+| Axelera Metis M.2 / M.2 Max | 214 TOPS [G]; Max has up to 16 GB [S16] | up to 16 GB | ~5–10 W [G] | M.2 | €230–242 (2025, non-Max) [S16] | shipping |
+| Apple silicon | M4 mini-class | 16–64 GB | 20–65 W | no SoM exists; only a whole Mac mini | — | **out:** no module, no carrier route, no Linux RT story |
+
+**Read-out**
+1. Only NVIDIA gives a step up that our software (Isaac/ROS, LeRobot, VLA stacks such as pi0/GR00T, TensorRT-LLM) runs on unchanged.
+   - AGX Orin 64 GB now costs the same $2,999 as a T4000 [S1], so **AGX Orin is dead on value**. T4000 has the same memory, newer silicon, FP4, and roughly 2× the throughput.
+2. The x86 options (AMD X100, Panther Lake) are strong but too big: a 120 × 120 module at 85 W [S13]. They're priced like a PC and have no robot-grade I/O. Revisit for rose torso v2.
+3. Qualcomm IQ-9075 is real, cheaper and frugal. But prices aren't public and the software isn't CUDA. Keep it on the watch list; IQ-10 isn't buyable.
+4. Accelerators bolted to a cheap SoC (Hailo, Axelera, RK1828) beat the NX on LLM tokens per dollar and per watt, but not on VLA/vision flexibility.
+   - **RK1828** is the most interesting: it runs a 7B model at ~60 tok/s (vendor numbers) [S10]. A guess for the Orin NX 16 GB running a 7B Q4 is ~15–20 tok/s [G].
+
+## 2. What "more capable" means for muni
+Workload targets for a whole robot. Rates are estimates; nothing here is benchmarked.
+
+| load | rose (humanoid) | frog (quad) | needs |
+|---|---|---|---|
+| VLA policy (pi0/GR00T-class, ~2–3 B params) at 10–50 Hz chunks | yes | optional (frog agent) | 16–32 GB, FP8/FP4 tensor [E] |
+| local LLM/VLM agent ("tang", frog agent), 7–8 B at ≥ 20 tok/s | yes | yes | ≥ 8 GB just for weights + KV [E] |
+| locomotion RL policy at 50–500 Hz | yes | yes | tiny; CPU or GPU [E] |
+| cameras: 2 head stereo + 2 wrist + 1–2 body | 4–6 | 2–4 | 4–6 CSI/GMSL lanes, ISP, NVENC for teleop [E] |
+| real-time control | nerv per limb (1 kHz, CAN-FD) | 2 nervs | the hat just sends targets |
+| telemetry + Rerun recording, teleop video | yes | yes | NVMe, encoder |
+
+So the bar is **≥ 32 GB unified memory, FP8/FP4 tensor cores, 4–6 cameras, and 40–70 W you can feed from a 12S pack**. 12S at 216 Wh [S, battery-line.md] gives ~3 h of compute alone at 70 W [E]. Only AGX Orin 64 and Thor clear the memory and compute bar. The NX at 16 GB can't hold a VLA and a 7B LLM at once [E].
+
+## 3. Three concepts
+
+| | **nogn** (value) | **phat** (recommended) | **phat max** (halo) |
+|---|---|---|---|
+| compute | RK1 (RK3588, 32 GB) + RK1828 on M.2 | **Jetson T4000 64 GB** | Jetson T5000 128 GB |
+| AI | 6 + 20 TOPS INT8 [S8, S10] | 1,200 FP4 TFLOPS [S2] | 2,070 FP4 TFLOPS [S4] |
+| LLM | ~60 tok/s 7B (RK1828 vendor numbers) [S10] | 7–8B at a high rate, VLA + LLM together [E] | several models at once [E] |
+| VLA | weak: no CUDA, convert to RKNN [E] | native | native |
+| power | 15–25 W [E] | 40–70 W [S2] | 40–130 W [G] |
+| connector | 260-pin SO-DIMM (as NX hat) | Thor B2B (as T5000) | same PCB as phat |
+| cameras | 2 × CSI + USB | 4–6 × CSI (or GMSL deser option) | same |
+| module cost | $359 + ~$230 [S9][G] | $2,999 [S1] | $4,999 [S1] |
+| who | skul, kywy-plus, LLM-first bots | rose, frog pro/max | rose research, labs |
+
+Note: nogn is mostly the existing NX hat PCB (RK1 is pin-compatible with Orin NX per brain-family v3). Use the M.2 slot for the RK1828. So nogn is almost free to design: a stuffing and BSP variant, not a new hat.
+
+## 4. Fit against nerv (v0.3, `rose claude/nerv-review`)
+
+| interface | nerv provides | phat needs | verdict |
+|---|---|---|---|
+| hat link | 100BASE-TX, cap-coupled, + USB 2 + UART/SPI/sync/I2C/e-stop on DF40C-40 J20 | joint targets/state for 1 nerv: 1 kHz × ~256 B ≈ 2 Mbit/s [E]. Whole rose over CAN/ETH: < 15 Mbit/s [E] | **fine.** Cameras never cross the link; they land on the hat |
+| more nervs | — | rose has 4–5 nervs | add a **small Ethernet switch** on phat (e.g. a 5-port 100M/1G switch IC, [G] KSZ9897-class) so every limb nerv gets a home-run 100M port. That's better than chaining |
+| power | VHAT = VIN, pre-switch, 4 DF40 pins through PTC F1, sized for a **40–50 W** hat (nerv OPEN.md); +5 V on 2 pins | **70 W peak + 10–15 W for cameras, NVMe and fan ≈ 85 W** [E] | **does not fit.** DF40 per-pin current is unverified in nerv OPEN.md. On 2S (7 V) VHAT is useless at this power anyway. **phat takes the pack directly on its own XT30** and leaves VHAT unused (or uses it only for presence/sense) |
+| input range | 2S–12S, PD EPR 48 V | 9–58 V wide buck → module VDD_IN (Thor VDD_IN range [G] 9–20 V; check the datasheet behind the NVIDIA login) | phat is **4S–12S only** [E]. A USB-C PD EPR 140 W (28 V × 5 A) input is possible as a bench option [E] |
+| e-stop | ESTOP_STATE read-only; hat on VIN pre-switch | same | fine, as with the NX hat |
+| outline | nerv 110 × 46, J20 on the bottom | module ~100 × 87 [G] + heatsink, board ~120 × 100 [E] | **phat carries nerv** on 3 standoffs, as the nerv session proposed for the NX hat (STATUS.md, "hat carries nerv") |
+| heat | nerv brake resistor sits off-board | 70 W needs a fin stack + fan, ~25–35 mm tall [E] | the fan blows across the module only. Keep the hot air away from nerv's brake/FET zone. Module up, nerv below |
+
+**What nerv would need to change: nothing required.** Optional for nerv v0.4:
+1. A **VIN pass-through tab** (an XT30 output beside XT60 in), so one pack cable feeds both boards.
+2. Confirm DF40 per-pin current, and either cap the VHAT budget at 40 W or document that bigger hats bring their own power.
+3. Freeze the J20 pin map, so the NX hat, nogn and phat share it.
+
+Tell the nerv session; don't edit its files.
+
+## 5. Recommendation: phat
+
+```
+          12S pack (hart) ──XT30──┐
+                                   ▼
+ ┌──────────────── phat (≈120 × 100 mm, 8-layer [E]) ───────────────────┐
+ │  TVS + hot-swap (LM5069-class) ─ 9–58 V → 12 V/8 A buck ─┬─ VDD_IN ─┐ │
+ │                                  ├─ 5 V/5 A (fan, USB, cams)        │ │
+ │                                  └─ 3V3 (switch, misc)              │ │
+ │                                                                     ▼ │
+ │   ┌──────────── Jetson T4000 (64 GB, 40–70 W) ─────────────────┐     │
+ │   │ CSI ×4–6 ── cam FFCs (2 head stereo, 2 wrist, opt. GMSL)    │     │
+ │   │ PCIe ── M.2 M NVMe        PCIe/USB ── M.2 E Wi-Fi/BT         │     │
+ │   │ MGBE/1G ── 5-port switch ─┬─ J20 DF40 hat link → nerv below  │     │
+ │   │                           └─ 4 × GH ETH → limb nervs (rose)  │     │
+ │   │ USB 3 ×2 ext, USB-C (recovery/dev), DP → HDMI                │     │
+ │   │ UART/SPI/SYNC/I2C/ESTOP ── J20 (same pin map as NX hat)      │     │
+ │   └────────────────────────────────────────────────────────────┘     │
+ │   fin stack + 40 mm fan (fan PWM/tach from module)                    │
+ └──────────── 3 standoffs ── nerv (110 × 46) hangs below ───────────────┘
+```
+
+### BOM estimate (carrier only, then with module)
+
+| item | q1 | q100 | label |
+|---|---:|---:|---|
+| PCB 8L ~120 × 100, HDI-free | $90 | $18 | [E] |
+| assembly | $150 | $25 | [E] |
+| Thor module connector + mating hardware | $40 | $20 | [G] |
+| power: hot-swap, wide buck ~100 W, 5 V, 3V3 | $35 | $15 | [E] |
+| Ethernet switch + magnetics-less GH ports | $20 | $9 | [G] |
+| M.2 ×2, FFC ×6, USB, HDMI, connectors | $25 | $12 | [E] |
+| heatsink + fan (custom fins q100) | $45 | $15 | [E] |
+| misc passives, EEPROM, LEDs, TVS | $15 | $6 | [E] |
+| **carrier total** | **≈ $420** | **≈ $120** | [E] |
+| T4000 module | $3,299 | $2,999 | q1 [G] (distributor markup over the $2,999 1ku [S1]); q100 at the 1ku price [S1] |
+| NVMe 512 GB | $60 | $45 | [G] |
+| **phat with module** | **≈ $3,780** | **≈ $3,165** | [E] |
+
+Plus a nerv underneath: ~$45–70 q10 [E, nerv DESIGN.md].
+
+### Price against nerv max ($449 = nerv + NX hat, BYO module)
+- **nerv phat, BYO T4000: $899** [E]. ~$190 of carrier + nerv cost at q100 leaves good margin. Gives buyers a Thor dev path well under the $5,499 devkit [S5].
+- **nerv phat, T4000 fitted: $4,499** [E]. ~30 % margin at q100 (module $2,999 + ~$165 parts + nerv). Thin at q1.
+- **nogn (nerv + NX hat in RK1 + RK1828 stuffing): $449 BYO, or $1,099 fitted** [E].
+
+### Names (4 letters, rude only in spelling)
+- **phat**: fat hat. Top pick.
+- **thik**: thicc, and a Thor nod.
+- **nogn**: noggin. Good for the cheap LLM hat (concept A).
+- **gutz**: for a torso-mounted brain.
+- **hunk**
+
+## 6. Decisions for Cam
+1. **Is a $3k+ module a muni product, or BYO only?** BYO at $899 is low-risk; fitted at $4,499 ties up cash in NVIDIA inventory.
+2. **Does rose's brain stay in the head (skul + NX hat) or move to the torso?** 70 W plus a fan won't fit skul's head. phat implies a torso brain, with skul as a camera/display head.
+3. **Is "bigger hats bring their own power" a rule?** That freezes nerv's VHAT at ≤ 40 W and the J20 map in v0.3.
+4. **Should nogn be a stuffing variant of the NX hat?** A cheap LLM tier, but it needs an RKNN toolchain.
+5. **Ethernet switch on the brain hat** for rose's 4–5 nervs, versus CAN-FD uplink only.
+6. Names.
+
+## Open / unverified
+- Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
+- The DF40 per-pin rating (nerv OPEN.md) is unverified.
+- T4000 real VLA/LLM rates on our stack: no bench.
+- The RK1828 numbers are vendor figures only.
+- Qualcomm prices.
+
+## Sources
+- S1 CNX Software, NVIDIA Jetson price rise, 2026-07-22: https://www.cnx-software.com/2026/07/22/nvidia-increases-the-price-of-jetson-modules-and-devkits-by-up-to-101/
+- S2 NVIDIA blog, T4000 + JetPack 7.1: https://developer.nvidia.com/blog/accelerate-ai-inference-for-edge-and-robotics-with-nvidia-jetson-t4000-and-nvidia-jetpack-7-1
+- S3 Arrow T4000 listing: https://www.arrow.com/en/products/900-13834-0000-000/nvidia
+- S4 CNX Software, AGX Thor / T5000: https://www.cnx-software.com/2025/08/19/3499-nvidia-jetson-agx-thor-developer-kit-2070-tops-jetson-t5000-som-for-robotics-and-edge-ai/
+- S5 VideoCardz, AGX Thor kit $5,499: https://videocardz.com/newz/nvidia-raises-jetson-prices-by-up-to-101-agx-thor-now-costs-5499
+- S6 Qualcomm IQ-9075: https://www.qualcomm.com/products/internet-of-things/robotics-processors/iq9-series/iq-9075
+- S7 Qualcomm IQ10: https://www.qualcomm.com/internet-of-things/products/iq10-series
+- S8 Geniatech RK3588 vs Orin Nano: https://www.geniatech.com/rk3588-vs-jetson-orin-nano/
+- S9 Turing RK1 price: https://turingpi.com/?p=721866 and https://www.jeffgeerling.com/blog/2024/turing-rk1-2x-faster-18x-pricier-pi-5/
+- S10 CNX Software, RK1820/RK1828 modules: https://www.cnx-software.com/2025/12/30/rockchip-rk1820-rk1828-so-dimm-and-m-2-llm-vlm-ai-accelerator-modules-devkits-and-benchmarks/ and https://linuxgizmos.com/forlinx-20-tops-m-2-ai-accelerator-supports-pcie-cascading-for-local-llm-inference/
+- S11 CNX Software, RK3668: https://www.cnx-software.com/2026/11/17/rockchip-rk3668-switches-to-cortex-a725-and-cortex-a520-cores-engineering-samples-planned-for-q1-2027/
+- S12 CNX Software, AMD Ryzen AI Halo devkit: https://www.cnx-software.com/2026/06/16/4000-amd-ryzen-ai-halo-developer-platform-features-126-tops-ryzen-ai-max-395-processor/
+- S13 Sapphire EDGE+ APEX X100 COM-HPC: https://www.sapphiretech.com/en/commercial/edge-plus-apex-x100_som-module
+- S14 The Robot Report, Panther Lake for robotics: https://www.therobotreport.com/intel-expands-panther-lake-processor-edge-applications-to-robotics/
+- S15 Hailo-10H: https://botmonster.com/hardware/hailo-10-ai-accelerator-edge-inference-review/ and https://computingforgeeks.com/?p=173764
+- S16 Axelera Metis M.2 Max: https://www.cnx-software.com/2025/09/09/axelera-metis-m-2-max-edge-ai-module-doubles-llm-and-vlm-processing-speed/
+- Internal sources: nerv v0.3 `electronics/limb-controller/v03/{OPEN,STATUS}.md` and `nerv.loon` J20; nx-hat `DESIGN.md` (rose `claude/nerv-review`); notes `brain-family.md`, `battery-line.md`, `skul-desk.md`.
