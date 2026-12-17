@@ -166,6 +166,8 @@ def main():
             del boxes['F']['U1']
             for k, (lx0, ly0, lx1, ly1) in enumerate([(-13.93, -39.5, 0.5, 39.5), (0.5, -39.5, 22.575, -34.4), (0.5, 34.4, 22.575, 39.5)]):
                 boxes['F']['U1#%d' % k] = box((lx0, ly0, lx1, ly1), x, y, a)
+            for k, (mx, my) in enumerate([(4.065, -33.8), (4.065, 33.8)]):   # module mounting pads (MP, 3.5 x 4.6) at x 14.2 / 81.8
+                boxes['F']['U1#mp%d' % k] = box((mx - 2.3, my - 1.75, mx + 2.3, my + 1.75), x, y, a)
         if ref in THT:                       # the other side: only the drilled pads
             o = 'B' if side == 'F' else 'F'
             for k, (px, py, d) in enumerate(DRILLS[parts[ref][0]]):
