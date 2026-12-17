@@ -31,15 +31,15 @@ import legu as U         # noqa: E402
 from manifold3d import Mesh, CrossSection, FillRule, Manifold   # noqa: E402
 
 T = L.T
-# xw: half the inner body length between the walls. pack: a hart brick (rose battery/DESIGN.md rev B).
+# xw: half the inner body length between the walls. pack: a hart brick (rose battery/fab @ 2e00cae, cases with gasket lips + screw bosses).
 VARIANTS = {
     'mini': dict(mot='rs02', ab='rs02', LT=150.0, xw=120.0, pack='hart-pro'),
     'pro':  dict(mot='rs06', ab='rs03', LT=200.0, xw=160.0, pack='hart-pro', link=(32.0, 45.0, -40.0, -1)),   # 1.4:1 knee, 30-118 deg
     'max':  dict(mot='rs04', ab='rs04', LT=300.0, xw=250.0, pack='hart-max')   # or 2x hart-pro: Cam undecided,
 }
 # hart bricks (x along the slide-in direction, y, z), mm: sealed, slide in along x, blind-mate at +x, latch on top
-PACKS = {'hart-pro': (160.0, 78.0, 66.0),     # 12S1P P50B 216 Wh, ~1.24 kg
-         'hart-max': (124.0, 74.0, 153.0)}    # 12S2P 432 Wh upright, ~2.23 kg
+PACKS = {'hart-pro': (178.0, 88.0, 73.0),     # 12S1P P50B 216 Wh, ~1.24 kg
+         'hart-max': (139.0, 81.0, 168.0)}    # 12S2P 432 Wh upright, ~2.23 kg
 
 MATS = {   # body/vcad_export.py MATS + its cortex palette
     'aluminium': (0.75, 0.76, 0.78, 0.9, 0.3), 'motor_dark': (0.08, 0.085, 0.09, 0.6, 0.4),
