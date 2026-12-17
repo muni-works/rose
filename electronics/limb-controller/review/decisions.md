@@ -385,3 +385,14 @@ The last two share the main input.
   supply-only". Read those as: the customer provides the 48 V source (their supply or a hart pack),
   or uses USB-C PD on lymb mini with the ~220 W cap.
 - No circuit change: nerv's inputs (main 2S–12S, optional USB-C EPR) already cover this.
+
+## MCU supply flag (skunkworks session, CircuitHub part search, 2026-12-16)
+- STM32H723VGT6 (1 MB flash) showed 0 stock; STM32H723VETx (512 KB) showed 595.
+- VE and VG are the same die family in the same LQFP100 with the same pinout. Only the flash size
+  differs (verify the DS13313 ordering table), so **no board change is needed**.
+- **Open:** nerv firmware doesn't exist yet in any repo, so 512 KB can't be measured. Budget:
+  1 kHz FOC/CAN-FD loop + USB + Ethernet stack + bootloader. That is plausibly under 300 KB with
+  Embassy/Rust (est). The DFU/OTA A/B scheme doubles the image, which is what would push it past
+  512 KB.
+- **Rule:** the BOM lists both MPNs as alternates. Firmware gets a 240 KB image cap (A/B in 512 KB)
+  until a VGT6 lead time is read.
