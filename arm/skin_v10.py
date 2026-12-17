@@ -144,7 +144,7 @@ if 'mono' in ID:
 #           section curves wrapped in their tightest bump-free envelope (concave hull: the ends keep their width, so
 #           range holds), PCHIP between, rounder sections (LYMB_ID_RC), soft drums, no J3 trim ring
 if 'sleek' in ID:
-    ID |= {'soft', 'noeye', 'smooth', 'hull'}   # the wrist keeps its block (the shop: it reads well; rounder, its corners bared the structure)
+    ID |= {'soft', 'noeye', 'smooth', 'hull', 'slim'}   # the wrist keeps its block (the shop: it reads well; rounder, its corners bared the structure)
 MONO_RC = float(os.environ.get('LYMB_ID_RC', 0.55))
 NEED_CORNERS = os.environ.get('LYMB_ID_CORNERS', '1') == '1'
 
@@ -442,6 +442,8 @@ def skin_parts():
     Rp = {'J2': F.R_LOBE_SH * 1e3 + 2.5, 'J4': F.R_LOBE_EL * 1e3 + 1.0, 'J6': F.R_LOBE6W * 1e3 + 2.5}   # v10.4 taper: J2 137, J4 126, J6 96 OD
     for j_ in Rp:   # 2026-12-16: a size may grow a joint's drum (LYMB_RP_J4=40 ...): a drum narrower than the sleeves
         Rp[j_] = max(Rp[j_], float(os.environ.get('LYMB_RP_' + j_, 0.0)))   # that meet it folds only a few tens of degrees
+    if 'sleek' in ID and 'LYMB_RP_J2' not in os.environ:   # the slim upper sleeve carries its section back to J2: a 3.5 mm
+        Rp['J2'] += 3.5                                      # bigger J2 drum keeps the forward swing (+15)
     BEZEL = {'J2': 3.0, 'J4': 2.0, 'J6': 1.5}
     J = {'J2': np.array([0.0, 0, zs]), 'J4': np.array([U, 0, zs]), 'J6': np.array([Wm, 0, zs])}
     seam = lambda j: (J[j], 1, Rp[j] + GAP)
@@ -477,6 +479,15 @@ def skin_parts():
         cw = max(0.0, (bb - b_in) / 2)            # fuller to the outside, held to the structure on the inside
         st.append((s, aa, bb - cw, cw))
     FMAX = float(os.environ.get('LYMB_ID_FLARE_MAX', 0.55))
+    if 'slim' in ID:   # 2026-12-17 (Cam: "make the bicep smaller and match the simplicity of the ulna"): the forearm's rule -
+        # a straight taper from the shoulder's section to the elbow's, raised only where the structure needs it, centred
+        # each station as wide as the widest structure still ahead of it (toward the elbow): the section only ever
+        # narrows shoulder -> elbow, like the forearm. Mini: one section over J3 back to J2; lymb: the shoulder's.
+        R = np.array([(r[0], r[1], r[2]) for r in req], float)
+        live = (R[:, 1] > 0) & (R[:, 2] > 0)
+        for k in (1, 2):
+            R[live, k] = np.maximum.accumulate(R[live, k][::-1])[::-1]
+        st = [(float(x), float(a), float(b), 0.0) for x, a, b in R[live]]
     if 'fair' in ID:
         st = fair(st)
     if 'flare' in ID:
@@ -539,6 +550,12 @@ def skin_parts():
     Rp_near = {0.0: Rp['J2'] + GAP, U: Rp['J4'] + GAP, Wm: Rp['J6'] + GAP}
     for j, owner, ms in (('J2', 'turret', (ua,)), ('J4', 'fore', (ua, fa)), ('J6', 'wrist', (fa, wa))):
         hy = half_w_at(J[j][0], *ms)
+        if 'sleek' in ID or 'mono' in ID:   # the drum covers the structure at its joint whatever the sleeves' width (slim
+            # sleeves narrowed J2's drum past the shoulder plates)
+            Pj = np.concatenate([Pw(l) for l in {'J2': ('turret', 'upper'), 'J4': ('upperd', 'fore'), 'J6': ('fore', 'yoke', 'wrist')}[j]])
+            Pj = Pj[np.hypot(Pj[:, 0] - J[j][0], Pj[:, 2] - zs) < Rp[j]]
+            if len(Pj):
+                hy = max(hy, np.abs(Pj[:, 1]).max() + 1.5)
         LOFTS.setdefault('_rings', {})[j] = hy
         c = J[j]
         # v10.3 (thermal_v10.py): the puck is a graphite RING; the motor's own dark face is open to air behind a
@@ -600,6 +617,8 @@ def skin_parts():
     hy2 = half_w(ua)
     P = Pw('turret')
     P = P[P[:, 2] <= zs]
+    if 'sleek' in ID or 'mono' in ID:   # its own plates set its width, not only the (now slim) upper sleeve's
+        hy2 = max(hy2, np.abs(P[:, 1]).max() + MARGIN - 2.0)
     r1 = max(np.hypot(P[:, 0], P[:, 1]).max(), F.J1M['d'] / 2 * 1e3 + 10) + MARGIN
     # the turret stops where the J2 seam circle starts: the upper sleeve can swing down past it
     # v10.4: one loft, asymmetric about the arm axis. Its "top" (arm -x: up on the humanoid at rest) continues
