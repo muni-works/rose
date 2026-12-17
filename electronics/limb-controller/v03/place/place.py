@@ -1,6 +1,6 @@
 """nerv v0.3 placement feasibility: anchors by hand, the rest packed (greedy, both sides).
 
-    python3 place/place.py W [H] [--write]     e.g. place/place.py 110 46
+    python3 place/place.py W [H] [--write]     e.g. place/place.py 115 46
 
 Packs every footprint in nerv.kicad_sch (fitted and DNP, so the DNP options keep their land)
 onto a W x H outline. Top side first; parts allowed on the back (BACK_OK) fall back to it.
@@ -23,7 +23,7 @@ RAILS = {'GND', '+3V3', '+5V', 'VDDA', 'PHY_VDDA', 'PHY_VDDCR', 'ETH_CT', 'GND_I
 
 def anchors(W, H):
     """ref: ('L'|'R'|'T'|'B', along, side) for edge connectors, or (x, y, rot, side)."""
-    M = W - 32.0                       # MCU / shield centre
+    M = 78.0                           # MCU / shield centre (fixed: the 115 mm board's extra 5 mm opens the right-hand corner)
     return {
         'J1': ('L', 11.0, 'F'),          # XT60 main in
         'J3': ('L', H - 11.0, 'F'),      # XT60 brake resistor
@@ -34,10 +34,10 @@ def anchors(W, H):
         'U10': (M, 23.0, 0, 'F'),
         'J12': ('B', M, 'F'),            # isolated USB-C under the MCU USB pins
         'J20': (W - 9.0, 21.0, 90, 'B'),  # hat header, back side, clear of U10 (was dead under it)
-        'U15': (M + 13.5, 37.0, 0, 'B'),  # Ethernet PHY, clear of U10's bottom pin row, toward J13
+        'U15': (104.2, 38.5, 0, 'B'),   # Ethernet PHY, clear of U10's bottom pin row and out from under U27 (F)
         'J18': ('B', 61.0, 'B'),         # PD USB-C (DNP), back side
         'U21': (70.5, 37.5, 0, 'F'), 'U22': (62.5, 31.0, 0, 'B'),   # PD block together by J18 (was 30 mm apart)
-        'U7': (63.74, 12.7, 90, 'F'), 'U27': (95.5, 32.5, 0, 'F'), 'T1': (75.0, 6.0, 0, 'B'),    # 5 V buck in the logic-power corner, room round it for L1/C10    # USB isolator beside J12 (was 17 mm away)
+        'U7': (63.74, 12.7, 90, 'F'), 'U27': (95.3, 32.5, 0, 'F'), 'T1': (75.0, 6.0, 0, 'B'),    # 5 V buck in the logic-power corner, room round it for L1/C10    # USB isolator beside J12 (was 17 mm away)
         'J2': ('T', W - 14.0, 'F'), 'J19': ('B', M + 14.0, 'F'), 'J21': ('R', 34.0, 'F'),
         'J8': ('T', 57.5, 'F'), 'J9': ('T', 66.0, 'F'), 'J10': ('T', 75.0, 'F'), 'J15': ('T', 85.0, 'F'),
         'J13': ('R', 23.0, 'F'),
@@ -58,7 +58,8 @@ POURS = [
     '[EcadPourRect "BRK_R" "F.Cu" 13.0 24.6 37.0 45.4 3]',
     '[EcadPourRect "VIN" "B.Cu" 29.0 23.6 32.6 32.4 6]',
     '[EcadPourRect "VIN_IN" "B.Cu" 12.0 9.0 40.0 32.4 5]',
-    '[EcadPourRect "VBUS" "In4.Cu" 13.0 0.8 52.0 45.4 2]',          # In4: 48 V plane in the power zone, GND elsewhere
+    '[EcadPourRect "VBUS" "In4.Cu" 13.0 0.8 52.0 45.4 2]',          # In4: 48 V plane in the power zone
+    '[EcadPourRect "+3V3" "In4.Cu" 52.5 0.8 114.2 45.4 1]',         # In4: 3V3 plane over the logic half (hand pass 131eb92)
 ]
 
 def courtyard_pads(fp):
@@ -160,11 +161,24 @@ def main():
         for s, inner in (('F', bq), ('B', a)):
             boxes[s].update({'U10#t': (x - c, y - c, x + c, y - inner), 'U10#b': (x - c, y + inner, x + c, y + c),
                              'U10#l': (x - c, y - inner, x - inner, y + inner), 'U10#r': (x + inner, y - inner, x + c, y + inner)})
+    # fanout room: a keep-out ring round the fine-pitch ICs on their own side (their pins escape outward)
+    FAN = {'U22': 0.8, 'U15': 0.4}
+    for r, m in FAN.items():
+        if r in placed:
+            s0 = placed[r][3]; b = boxes[s0][r]
+            boxes[s0][r + '#fan'] = (b[0] - m, b[1] - m, b[2] + m, b[3] + m)
+    other = {'F': 'B', 'B': 'F'}
+    FINE = {'U10', 'U15', 'U22', 'U27', 'U18', 'U21'}     # fine-pitch: no IC stacked on the other side
+    for s in 'FB':                            # ICs never stacked over ICs on the other side (no via room for either)
+        for a in [k for k in boxes[s] if k in FINE]:
+            for b in [k for k in boxes[other[s]] if k.startswith('U') and '#' not in k]:
+                if s == 'F' and overlap(boxes[s][a], boxes[other[s]][b], 0):
+                    print('anchor IC stack: %s (F) over %s (B)' % (a, b))
     for s in 'FB':
         ks = list(boxes[s])
         for i, a in enumerate(ks):
             for b in ks[i + 1:]:
-                if {a.split('#')[0], b.split('#')[0]} <= {'SH1', 'U10'}:
+                if {a.split('#')[0], b.split('#')[0]} <= {'SH1', 'U10'} or a.split('#')[0] == b.split('#')[0]:
                     continue
                 if overlap(boxes[s][a], boxes[s][b], 0):
                     print("anchor overlap %s: %s %s %s %s" % (s, a, b, [round(v,1) for v in boxes[s][a]], [round(v,1) for v in boxes[s][b]]))
@@ -253,6 +267,8 @@ def main():
                         chk = ('F', 'B') if ref in THT else (side,)
                         if any(overlap(b, bb) for s in chk for bb in boxes[s].values()):
                             continue
+                        if ref.startswith('U') and any(overlap(b, bb, 0) for k, bb in boxes[other[side]].items() if k in FINE or (ref in FINE and k.startswith('U') and '#' not in k)):
+                            continue
                         c = cost(ref, x, y, a, side) + 0.3 * r
                         if owner.get(ref) in placed:       # stay by the owner's pins on the shared nets (rails too)
                             o = owner[ref]; sh = set(parts[ref][2].values()) - {'GND'}
@@ -266,6 +282,9 @@ def main():
             failed.append(ref)
             continue
         put(ref, best[1], best[2], best[3], best[4])
+        if ref in FAN:
+            b = boxes[best[4]][ref]; m = FAN[ref]
+            boxes[best[4]][ref + '#fan'] = (b[0] - m, b[1] - m, b[2] + m, b[3] + m)
     far = sorted(((math.dist(placed[r][:2], placed[o][:2]), r, o) for r, o in owner.items() if r in placed and o in placed), reverse=True)
     print('farthest from owner:', ' '.join('%s>%s %.1f' % (r, o, d) for d, r, o in far[:40] if d > 6))
     nb = sum(1 for v in placed.values() if v[3] == 'B')
@@ -274,7 +293,7 @@ def main():
           % (W, H, len(placed), len(parts), nb, 100 * fill['F'], 100 * fill['B'], ' '.join(failed) or 'none'))
     json.dump({'W': W, 'H': H, 'placed': placed, 'failed': failed}, open(os.path.join(HERE, 'place_%g.json' % W), 'w'))
     if '--write' in sys.argv:
-        lines = [BEGIN, ';; board %g x %g mm, 6 layers (Cam 2026-12-16): F sig+48 V / In1 GND / In2 sig / In3 sig / In4 48 V+GND split / B sig+GND, 2 oz outer' % (W, H),
+        lines = [BEGIN, ';; board %g x %g mm, 6 layers (Cam 2026-12-16): F sig+48 V / In1 GND / In2 sig / In3 sig / In4 48 V+GND split / B sig+GND, 1 oz all (CircuitHub std)' % (W, H),
                  '[EcadBoard 0.0 0.0 %.1f %.1f 2.0 1.6 6.0]' % (W, H),
                  '[EcadRules 0.15 0.15 0.45 0.25 0.3 0.15]',
                  '[EcadPour "GND" "In1.Cu"]', '[EcadPour "GND" "In4.Cu"]', '[EcadPour "GND" "B.Cu"]'] + POURS
