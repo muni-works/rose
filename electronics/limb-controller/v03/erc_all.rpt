@@ -1,4 +1,4 @@
-ERC report (2026-12-17T10:06:05-0500, Encoding UTF8)
+ERC report (2026-12-17T10:33:44-0500, Encoding UTF8)
 
 ***** Sheet /
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
@@ -25,13 +25,9 @@ ERC report (2026-12-17T10:06:05-0500, Encoding UTF8)
     ; warning
     @(86.36 mm, 334.01 mm): Symbol U22 Pin 31 [GPIO6, Bidirectional, Line]
     @(228.60 mm, 212.09 mm): Symbol PF2 Pin 1 [Power output, Line]
-[no_connect_connected]: Pin with 'no connection' type is connected
-    ; warning
-    @(71.12 mm, 356.87 mm): Symbol U18 Pin 29 [NC, Unconnected, Line]
-    @(71.12 mm, 356.87 mm): Vertical Wire, length 2.54 mm
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
     @(147.32 mm, 334.01 mm): Symbol U16 Pin 2 [SDx, Bidirectional, Line]
     @(228.60 mm, 212.09 mm): Symbol PF2 Pin 1 [Power output, Line]
 
- ** ERC messages: 8  Errors 0  Warnings 8
+ ** ERC messages: 7  Errors 0  Warnings 7

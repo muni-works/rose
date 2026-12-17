@@ -1,6 +1,33 @@
 # nerv v0.3 status (design study)
 
-**NOT ready for fab.** Stop gates S1–S12 are not all closed. The schematic is ERC-clean. The board is **not fully routed**: on 6 layers, through vias only, with the MCU area opened up, it stops at 113 unconnected pads (82.9% from the router), so it is not DRC-clean. See Route pass 3 and 4.
+**NOT READY for fab.** See the verdict at the end. Best board: 6 layers, through vias only, cluster placement, 86.2% routed by vcad, **75 unconnected after the finish pass**, 0 shorts, 0 clearance errors.
+
+## Route pass 5 (2026-12-17, Cam: "hand route if we need to, get the board ready for fab")
+
+Placement defects found before hand-routing, fixed in place.py (routing could not fix them):
+- **Passives were stranded far from their ICs.** The greedy packer placed small parts last, so decoupling, boot caps and the buck inductor landed 25–45 mm away (L1 29 mm from U7, C10 boot cap 28 mm, PHY decoupling 30 mm). Now **cluster placement**: every passive has an owner IC (the most shared non-rail nets, else the IC above it in nerv.loon) and is placed right after it, by its pins. Worst owner distance is 9.5 mm.
+- J20 had ended up under U22 on the other side. Now F keep-out over J20.
+- PD block: U21/U22 were 30 mm apart. Anchored together by J18. U7 anchored in the logic-power corner.
+- **Schematic bug: U18 MCP251863 exposed pad.** KiCad's stock symbol has pin 29 as NC, so the loon's EP→GND was dropped and the router shorted the pad to GND. Now a nerv symbol with EP = VSS (verify against DS20006624 p.? on paper).
+- Parity: PWR_FLAGs set off board/BOM, mounting holes off BOM (lib/sch_attrs.py in build.sh), unconnected-pin net names applied to the board (place/fix_parity.py in finish.sh). Parity went from 69 items to 1.
+
+| | pass 4 | cluster | cluster + PD/U7 anchors |
+|---|---|---|---|
+| router | 82.9% | 86.1% | **86.2%** |
+| unconnected after finish | 113 | 78 | **75** |
+| DRC violations | 86 | 109 (5 shorts, 5 clearance) | **82, 0 shorts, 0 clearance** |
+| parity | 69 | 1 | 1 |
+
+Pass-5 violations: 23 track_dangling, 4 via_dangling, 23 silk_overlap, 16 silk_over_copper, 1 silk_edge, 12 starved_thermal, 2 copper_sliver, 1 courtyards_overlap, 1 footprint_symbol_mismatch.
+
+**Hand-routing status: not done.** The scripted rip-up loop (astar_fix with forced rip-up, each round kept only if opens fall) made things worse: 78 → 144–149 opens, so both rounds were rolled back. The 75 left are mostly long and congested: the PD block to U22/C69 (now placed together, not yet re-routed in the right order), Ethernet RMII U10↔U15, HAT SPI to J20, and +3V3/VBUS stitching. Closing them needs either a real rip-up-and-reroute router or interactive routing in KiCad. Options:
+- **Freerouting** (open-source autorouter, KiCad DSN/SES round trip): needs a JDK and the Freerouting jar downloaded. Not installed; no download without Cam's OK.
+- Cam or a person routes the 75 in KiCad's interactive router (a few hours by hand).
+- The fine-pitch fanout planner the vcad router session is building.
+
+## Fab rules blocker (needs Cam)
+JLCPCB's copper-weight FAQ needs trace/space **above 8 mil (0.2 mm) on 2 oz boards** (https://jlcpcb.com/help/article/jlcpcb-copper-weight). nerv is drawn at 0.15/0.15 with 2 oz outer layers, and the 0.4 mm-pitch parts (U21, U22, J20) cannot escape at 0.2/0.2. **The board as drawn is not manufacturable at 2 oz outer.** Proposal: 1 oz outer (0.09 mm rule on 4–6 layer boards), 48 V current on stitched F + In4 + B pours, then re-run hc_strip. The other choice is to keep 2 oz, re-rule to 0.2/0.2 and swap the 0.4 mm-pitch parts. Asked the nerv session to ask Cam.
+
 
 ## Route pass 4 (2026-12-17, 6 layers, through-only, MCU area opened): 82.9%, 113 unconnected
 
@@ -142,3 +169,26 @@ These are dropped in the v0.3 schematic to make room. Each one is a loon block t
 | S10 BOM/footprints | U1 and U27 closed. U21, U22 and U29 mismatch (tables ready). J20, Q4/Q6/Q8, U24, U8, U31, T1, J18, ESD/TVS, F1, C84 and L1 are open (OPEN.md). |
 | S11 reproducible build | Router is non-deterministic; no output hashes. |
 | S12 servo/no HV | TPS16630 OVP ~12.8 V. |
+
+## Stop gates (2026-12-17)
+
+| gate | state | closed on paper? |
+|---|---|---|
+| S1 regen/brake | circuit in; hold-cap droop/injection | bench-verify |
+| S2/S4/S7 hot-swap | values computed. D1 SMDJ58A clamp is 93.6 V at 32 A (second-source datasheet), against TPS48111 100 V abs max: thin margin. D13 clamp above LM74700 75 V | open (Littelfuse sheet 403) |
+| S3 copper / DFM | **open**: board not routed (75 opens). 2 oz vs fine-pitch rule conflict (above). hc_strip on pass 4: VIN 29 / VBUS 5 / PC_S 3 / VIN_IN 2 opens | open |
+| S5 e-stop | hardware AND; FET-short detection is firmware | bench-verify |
+| S6/S8 USB | lands fixed, SN6505 option regulated | bench-verify |
+| S9 power budget | **POWER_BUDGET.md** (paper). Findings: hat +5V must be capped at ≤0.4 A (LM5164 1 A). VHAT 50 W exceeds 4 DF40 contacts | closed on paper, 2 findings need Cam |
+| S10 BOM/footprints | place/landcheck_2.md: J20 DF40 MATCH (Hirose p.4), U24 pins MATCH, U8 pins/FB MATCH, U31 pins MATCH, L1 MATCH (Irms 1.6 A). U8/U24 SOT-23 land differs from TI's example (0.225 mm longer pads; will solder). Unverified (403 / no MPN): Q4/Q6/Q8, F1, D7–D9/D11, D12, D13. **bom_priced.csv: ≈ $139/board q1, ≈ $81 q100, fitted parts, estimates (1 price checked live).** PCB 6L vs 4L delta: PCB_COST.md (+$7–12 q1, +$2–4 q100, estimates) | partly |
+| S11 reproducible build | output hashes only once the board is final; no final board | open |
+| S12 servo/no HV | TPS16630 OVP ~12.8 V | bench-verify |
+
+## Verdict: **NOT READY**
+
+What remains, in order:
+1. **Cam: copper weight vs fine pitch** (1 oz outer + stitched pours, or 2 oz + 0.2/0.2 + part swaps).
+2. **Cam: how to close the last 75 connections**: Freerouting (OK to download a JDK + jar?), interactive routing in KiCad, or wait for the vcad fanout planner.
+3. Then: 0 unconnected / 0 violations / parity 0, hc_strip at 0 opens on the final copper weight, DFM, stackup, checksums (S11), fab package in v03/fab/.
+4. Paper checks still open: Q4/Q6/Q8 MPN + land, F1, TVS clamps (D1, D12, D13, D7–D9/D11), U18 EP = VSS.
+5. Cam decisions: hat +5V cap and VHAT contact count (POWER_BUDGET.md); v0.2 drops (proposal above).

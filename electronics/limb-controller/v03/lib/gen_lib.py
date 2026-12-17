@@ -51,6 +51,15 @@ SYMS = {
         ('7', 'UVLO', IN), ('8', 'OVP', IN), ('9', 'GND', PI), ('10', 'dVdT', P), ('11', 'ILIM', P), ('12', 'MODE', IN),
         ('13', 'SHDN', IN), ('14', 'IMON', OUT), ('15', 'FLT', OC), ('16', 'PGOOD', OUT), ('17', 'NC', NC),
         ('18', 'OUT', PO), ('19', 'OUT', P), ('20', 'OUT', P), ('21', 'EP_GND', PI)]),
+    # KiCad's stock symbol has the exposed pad (29) as NC, so the loon's EP->GND was dropped and the router
+    # tied the pad to GND anyway (a parity short). Same pins, EP as VSS. Verify EP = VSS vs DS20006624.
+    'MCP251863_9PX': ('U', 'Package_DFN_QFN:VQFN-28-1EP_5x5mm_P0.5mm_EP3.25x3.25mm', [
+        ('1', 'RXCAN', IN), ('2', 'CLKO', OUT), ('3', '~{INT}', OUT), ('4', 'OSC2', OUT), ('5', 'OSC1', IN),
+        ('6', 'NC', NC), ('7', 'VSS', PI), ('8', '~{INT1}', OUT), ('9', '~{INT0}', OUT), ('10', 'GND', PI),
+        ('11', 'RXD', OUT), ('12', 'NC', NC), ('13', 'VCC', PI), ('14', 'VIO', PI), ('15', 'NC', NC),
+        ('16', 'CANL', BI), ('17', 'CANH', BI), ('18', 'STBY', IN), ('19', 'NC', NC), ('20', 'TXD', OUT),
+        ('21', 'NC', NC), ('22', 'SCK', IN), ('23', 'SDI', IN), ('24', 'SDO', OUT), ('25', '~{CS}', IN),
+        ('26', 'VDD', PI), ('28', 'TXCAN', OUT), ('29', 'EP_VSS', PI)]),
     'NMOS_LFPAK56': ('Q', 'Package_TO_SOT_SMD:LFPAK56', [
         ('1', 'S', P), ('2', 'S', P), ('3', 'S', P), ('4', 'G', IN), ('5', 'D', P)]),
 }

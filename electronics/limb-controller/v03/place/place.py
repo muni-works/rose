@@ -36,6 +36,8 @@ def anchors(W, H):
         'J20': (W - 9.0, 21.0, 90, 'B'),  # hat header, back side, clear of U10 (was dead under it)
         'U15': (M + 13.5, 37.0, 0, 'B'),  # Ethernet PHY, clear of U10's bottom pin row, toward J13
         'J18': ('B', 61.0, 'B'),         # PD USB-C (DNP), back side
+        'U21': (70.5, 37.5, 0, 'F'), 'U22': (62.5, 31.0, 0, 'B'),   # PD block together by J18 (was 30 mm apart)
+        'U7': (63.74, 12.7, 90, 'F'),    # 5 V buck in the logic-power corner, room round it for L1/C10    # USB isolator beside J12 (was 17 mm away)
         'J2': ('T', W - 14.0, 'F'), 'J19': ('B', M + 14.0, 'F'), 'J21': ('R', 34.0, 'F'),
         'J8': ('T', 57.5, 'F'), 'J9': ('T', 66.0, 'F'), 'J10': ('T', 75.0, 'F'), 'J15': ('T', 85.0, 'F'),
         'J13': ('R', 23.0, 'F'),
@@ -165,7 +167,7 @@ def main():
                 if {a.split('#')[0], b.split('#')[0]} <= {'SH1', 'U10'} or 'U10#' in a + b:
                     continue
                 if overlap(boxes[s][a], boxes[s][b], 0):
-                    print('anchor overlap %s: %s %s' % (s, a, b))
+                    print("anchor overlap %s: %s %s %s %s" % (s, a, b, [round(v,1) for v in boxes[s][a]], [round(v,1) for v in boxes[s][b]]))
 
     if 'J20' in placed:                       # nothing on F over the hat header (no sandwich, its fanout needs both sides)
         b = boxes['B']['J20']; boxes['F']['J20#keep'] = (b[0] - 1.0, b[1] - 1.0, b[2] + 1.0, b[3] + 1.0)
@@ -222,6 +224,7 @@ def main():
         todo.append(r)
         todo += [k for k in kids.get(r, []) if k not in placed]
     seen = set(); todo = [r for r in todo if not (r in seen or seen.add(r))]
+    if os.environ.get("DBG"): print("order", todo.index("U7") if "U7" in todo else None, todo.index("L1"), owner.get("L1"), [k for k in kids if "L1" in kids[k]])
     failed = []
     for ref in todo:
         if owner.get(ref) in placed:
