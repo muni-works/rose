@@ -4,7 +4,7 @@ b=pcbnew.LoadBoard(sys.argv[1]); d=json.load(open(sys.argv[2])); F=pcbnew.FromMM
 ALL=[pcbnew.F_Cu,pcbnew.In1_Cu,pcbnew.In2_Cu,pcbnew.In3_Cu,pcbnew.In4_Cu,pcbnew.B_Cu]
 items=list(b.GetTracks())+[p for f in b.GetFootprints() for p in f.Pads()]
 def sites(net,x,y,r=1.0):
-  near=[o for o in items if o.GetNetname()!=net and abs(pcbnew.ToMM(o.GetPosition().x)-x)<r+3 and abs(pcbnew.ToMM(o.GetPosition().y)-y)<r+3]
+  near=[o for o in items if o.GetNetname()!=net and o.GetBoundingBox().Intersects(pcbnew.BOX2I(pcbnew.VECTOR2I(F(x-r-1),F(y-r-1)),pcbnew.VECTOR2I(F(2*r+2),F(2*r+2))))]
   n=0
   for i in range(-10,11):
     for j in range(-10,11):

@@ -5,7 +5,7 @@ b=pcbnew.LoadBoard(sys.argv[1]); net=sys.argv[2]; x,y=float(sys.argv[3]),float(s
 F=pcbnew.FromMM; CL=F(0.16)
 LY={'F':pcbnew.F_Cu,'In2':pcbnew.In2_Cu,'In3':pcbnew.In3_Cu,'B':pcbnew.B_Cu}
 obs=[o for o in list(b.GetTracks())+[p for f in b.GetFootprints() for p in f.Pads()] if o.GetNetname()!=net]
-near=lambda o,cx,cy: abs(pcbnew.ToMM(o.GetPosition().x)-cx)<r+4 and abs(pcbnew.ToMM(o.GetPosition().y)-cy)<r+4
+near=lambda o,cx,cy: o.GetBoundingBox().Intersects(pcbnew.BOX2I(pcbnew.VECTOR2I(F(cx-r-1),F(cy-r-1)),pcbnew.VECTOR2I(F(2*r+2),F(2*r+2))))
 obs=[o for o in obs if near(o,x,y)]
 edge=b.GetBoardEdgesBoundingBox()
 res=[]
