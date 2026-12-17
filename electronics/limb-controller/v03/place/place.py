@@ -37,7 +37,7 @@ def anchors(W, H):
         'U15': (M + 13.5, 37.0, 0, 'B'),  # Ethernet PHY, clear of U10's bottom pin row, toward J13
         'J18': ('B', 61.0, 'B'),         # PD USB-C (DNP), back side
         'U21': (70.5, 37.5, 0, 'F'), 'U22': (62.5, 31.0, 0, 'B'),   # PD block together by J18 (was 30 mm apart)
-        'U7': (63.74, 12.7, 90, 'F'), 'U27': (88.0, 31.0, 0, 'F'),    # 5 V buck in the logic-power corner, room round it for L1/C10    # USB isolator beside J12 (was 17 mm away)
+        'U7': (63.74, 12.7, 90, 'F'), 'U27': (95.5, 32.5, 0, 'F'), 'T1': (75.0, 6.0, 0, 'B'),    # 5 V buck in the logic-power corner, room round it for L1/C10    # USB isolator beside J12 (was 17 mm away)
         'J2': ('T', W - 14.0, 'F'), 'J19': ('B', M + 14.0, 'F'), 'J21': ('R', 34.0, 'F'),
         'J8': ('T', 57.5, 'F'), 'J9': ('T', 66.0, 'F'), 'J10': ('T', 75.0, 'F'), 'J15': ('T', 85.0, 'F'),
         'J13': ('R', 23.0, 'F'),
@@ -164,7 +164,7 @@ def main():
         ks = list(boxes[s])
         for i, a in enumerate(ks):
             for b in ks[i + 1:]:
-                if {a.split('#')[0], b.split('#')[0]} <= {'SH1', 'U10'} or 'U10#' in a + b:
+                if {a.split('#')[0], b.split('#')[0]} <= {'SH1', 'U10'}:
                     continue
                 if overlap(boxes[s][a], boxes[s][b], 0):
                     print("anchor overlap %s: %s %s %s %s" % (s, a, b, [round(v,1) for v in boxes[s][a]], [round(v,1) for v in boxes[s][b]]))
