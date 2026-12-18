@@ -1,41 +1,41 @@
 variant,item,qty,unit q1 USD,unit q10 USD,ext q1,ext q10,source
 mini,RobStride RS02,12,190,190,2280,2280,[lymb]/[est] landed; list $145 [kp]
-mini,"5052 plates (thighs, shins, yokes, walls, decks, neck)",1,406,243,406,243,[est] scaled by structure mass 3.8 kg; needs a SendCutSend quote
+mini,"5052 plates (thighs, shins, yokes, walls, decks, neck)",1,432,259,432,259,[est] scaled by structure mass 4.0 kg; needs a SendCutSend quote
 mini,"printed skin, leg covers, caps (PETG) + TPU paws",1,90,60,90,60,[est]
-mini,"fasteners, clevis pins, rod ends, bearings",1,85,60,85,60,[est] from lymb 70/45 [lymb] + 8 rod ends
-mini,nerv limb controller (one per leg pair),2,180,110,360,220,[est] prototype PCBA; retail target $249 (nerv-ecosystem.md)
+mini,"fasteners, shoulder-bolt pins + axles, 8 rod ends, knee bushings, angle brackets, PEM standoffs",1,180,130,180,130,[est] frog/fab/<v>/mechanical.csv; lymb fasteners 70/45 [lymb] + linkage hardware
+mini,"nerv spinal-cord board (one, provisional; Orin is on the nogn head)",1,180,110,180,110,[est] prototype PCBA; retail target $249 (nerv-ecosystem.md)
 mini,hart pro 12S1P 216 Wh brick,1,275,225,275,225,[est] rose battery/BOM.csv: ~$329 / ~$225 at q100 incl. UN38.3; q1 marked up [est]
 mini,charger 50.4 V,1,60,45,60,45,[est]
 mini,"cortex head (Orin NX 16 GB, cameras, face, audio, shell)",1,1150,1000,1150,1000,[est] body/fab/BOM.csv cortex rows NOT PRICED
 mini,IMU,1,25,20,25,20,[est]
-mini,e-stop + ELRS wireless e-stop,1,105,85,105,85,[est] lymb 60/35 [lymb] + ELRS
+mini,ELRS wireless e-stop (stop latch is on nerv),1,45,35,45,35,[est] ELRS remote + receiver
 mini,harness,1,90,60,90,60,[est] from lymb 85/60 [lymb]
 mini,packaging / crate,1,60,40,60,40,[est]
 mini,labour at $50/h,18 h / 9 h,,,900.0,450.0,[est]
 pro,RobStride RS03,4,251,251,1004,1004,[lymb]/[est] landed; list $225 [kp]
 pro,RobStride RS06,8,235,235,1880,1880,[lymb]/[est] landed; list $210 [kp]
-pro,"5052 plates (thighs, shins, yokes, walls, decks, neck)",1,544,326,544,326,[est] scaled by structure mass 5.1 kg; needs a SendCutSend quote
+pro,"5052 plates (thighs, shins, yokes, walls, decks, neck)",1,573,344,573,344,[est] scaled by structure mass 5.4 kg; needs a SendCutSend quote
 pro,"printed skin, leg covers, caps (PETG) + TPU paws",1,90,60,90,60,[est]
-pro,"fasteners, clevis pins, rod ends, bearings",1,85,60,85,60,[est] from lymb 70/45 [lymb] + 8 rod ends
-pro,nerv limb controller (one per leg pair),2,180,110,360,220,[est] prototype PCBA; retail target $249 (nerv-ecosystem.md)
+pro,"fasteners, shoulder-bolt pins + axles, 8 rod ends, knee bushings, angle brackets, PEM standoffs",1,180,130,180,130,[est] frog/fab/<v>/mechanical.csv; lymb fasteners 70/45 [lymb] + linkage hardware
+pro,"nerv spinal-cord board (one, provisional; Orin is on the nogn head)",1,180,110,180,110,[est] prototype PCBA; retail target $249 (nerv-ecosystem.md)
 pro,hart pro 12S1P 216 Wh brick,1,275,225,275,225,[est] rose battery/BOM.csv: ~$329 / ~$225 at q100 incl. UN38.3; q1 marked up [est]
 pro,charger 50.4 V,1,60,45,60,45,[est]
 pro,"cortex head (Orin NX 16 GB, cameras, face, audio, shell)",1,1150,1000,1150,1000,[est] body/fab/BOM.csv cortex rows NOT PRICED
 pro,IMU,1,25,20,25,20,[est]
-pro,e-stop + ELRS wireless e-stop,1,105,85,105,85,[est] lymb 60/35 [lymb] + ELRS
+pro,ELRS wireless e-stop (stop latch is on nerv),1,45,35,45,35,[est] ELRS remote + receiver
 pro,harness,1,90,60,90,60,[est] from lymb 85/60 [lymb]
 pro,packaging / crate,1,60,40,60,40,[est]
 pro,labour at $50/h,20 h / 10 h,,,1000.0,500.0,[est]
 max,RobStride RS04,12,275,275,3300,3300,[lymb]/[est] landed; list $255 [kp]
-max,"5052 plates (thighs, shins, yokes, walls, decks, neck)",1,909,546,909,546,[est] scaled by structure mass 8.5 kg; needs a SendCutSend quote
+max,"5052 plates (thighs, shins, yokes, walls, decks, neck)",1,995,597,995,597,[est] scaled by structure mass 9.3 kg; needs a SendCutSend quote
 max,"printed skin, leg covers, caps (PETG) + TPU paws",1,140,95,140,95,[est]
-max,"fasteners, clevis pins, rod ends, bearings",1,120,80,120,80,[est] from lymb 70/45 [lymb] + 8 rod ends
-max,nerv limb controller (one per leg pair),2,180,110,360,220,[est] prototype PCBA; retail target $249 (nerv-ecosystem.md)
+max,"fasteners, shoulder-bolt pins + axles, 8 rod ends, knee bushings, angle brackets, PEM standoffs",1,240,170,240,170,[est] frog/fab/<v>/mechanical.csv; lymb fasteners 70/45 [lymb] + linkage hardware
+max,"nerv spinal-cord board (one, provisional; Orin is on the nogn head)",1,180,110,180,110,[est] prototype PCBA; retail target $249 (nerv-ecosystem.md)
 max,hart max 12S2P 432 Wh brick,1,400,329,400,329,[est] rose battery/BOM.csv: ~$329 / ~$225 at q100 incl. UN38.3; q1 marked up [est]
 max,charger 50.4 V,1,90,65,90,65,[est]
 max,"cortex head (Orin NX 16 GB, cameras, face, audio, shell)",1,1150,1000,1150,1000,[est] body/fab/BOM.csv cortex rows NOT PRICED
 max,IMU,1,25,20,25,20,[est]
-max,e-stop + ELRS wireless e-stop,1,105,85,105,85,[est] lymb 60/35 [lymb] + ELRS
+max,ELRS wireless e-stop (stop latch is on nerv),1,45,35,45,35,[est] ELRS remote + receiver
 max,harness,1,120,85,120,85,[est] from lymb 85/60 [lymb]
 max,packaging / crate,1,110,80,110,80,[est]
 max,labour at $50/h,26 h / 13 h,,,1300.0,650.0,[est]
