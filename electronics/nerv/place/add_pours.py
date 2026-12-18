@@ -5,6 +5,12 @@ have = {(z.GetNetname(), z.GetLayerName()) for z in b.Zones()}
 W, H = 120, 75
 POURS = [('VPSE54', 'In3.Cu', (66.0, 0.6, 119.4, 23.5), 2), ('GND', 'B.Cu', (0.4, 0.4, W-0.4, H-0.4), 0),
          ('GND', 'F.Cu', (0.4, 0.4, W-0.4, H-0.4), 0)]
+# In4 is all +3V3 (3V3 loads are spread over the whole board; GND keeps full planes on In1 and B)
+for z in list(b.Zones()):
+    if z.GetLayerName() == 'In4.Cu' and not z.GetIsRuleArea():
+        b.Remove(z)
+have = {(z.GetNetname(), z.GetLayerName()) for z in b.Zones()}
+POURS.append(('+3V3', 'In4.Cu', (0.4, 0.4, W-0.4, H-0.4), 1))
 for net, layer, (x0, y0, x1, y1), pri in POURS:
     if (net, layer) in have: continue
     z = pcbnew.ZONE(b); z.SetLayer(b.GetLayerID(layer)); z.SetNet(b.FindNet(net)); z.SetAssignedPriority(pri)

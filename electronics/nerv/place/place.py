@@ -54,7 +54,7 @@ def anchors(W, H):
 POURS = [
     '[EcadPourRect "VBUS48" "In3.Cu" 12.0 24.0 108.0 74.4 3]',     # 48 V spine + limb rows + neck
     '[EcadPourRect "VPSE54" "In3.Cu" 66.0 0.6 119.4 23.5 2]',      # PoE 54 V under the boost / PSE / RJ45
-    '[EcadPourRect "+3V3" "In4.Cu" 0.6 0.6 50.0 34.0 4]',          # 3V3 island under the MCU (rest of In4 is GND)
+    '[EcadPourRect "+3V3" "In4.Cu" 0.4 0.4 119.6 74.6 4]',         # In4 all +3V3 (GND planes: In1, B)
 ]
 
 def courtyard_pads(fp):
