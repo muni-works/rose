@@ -2,7 +2,7 @@
 
 Legs: frog/legu.py. Both pitch motors are on the hip axis, the knee is driven by a pushrod inside the thigh box,
 and the ab/ad motors sit in the body corners. All knees point back.
-Body: two 3.2 mm walls take the ab/ad backs, two decks, a battery tray and two nerv boards (one per leg pair).
+Body: two 3.2 mm walls take the ab/ad backs, two decks, a battery tray and one nerv board (merged robot computer, PROVISIONAL envelope) hung module-up under the top deck.
 Skin: a closed printed shell:
   - end faces with a port for each ab/ad hub
   - a top saddle with two accessory rails, side vents, the municipal-orange accent line
@@ -38,6 +38,12 @@ VARIANTS = {
     'max':  dict(mot='rs04', ab='rs04', LT=300.0, xw=250.0, pack='hart-max')   # or 2x hart-pro: Cam undecided,
 }
 # hart bricks (x along the slide-in direction, y, z), mm: sealed, slide in along x, blind-mate at +x, latch on top
+# nerv: merged robot computer. PROVISIONAL envelope from the nerv session (no schematic yet), 2026-12-17.
+# 100 x 80 x 2 board, module side UP: Orin plate presses the top deck via a ~1 mm pad.
+# deck underside -> pad 1 + module stack 13 + board 2 + back side 4 = 20; port-wall plugs (XT90 ~9) hang 6 lower.
+NERV_STACK, NERV_DROP = 20.0, 26.0
+# M3 holes, board coords (u along 100, v along 80, port wall at v = 80) -> frog (x = v - 40, port wall fore; y = u - 50)
+NERV_HOLES = [(v - 40.0, u - 50.0) for u, v in ((6, 6), (94, 6), (6, 66), (84, 66))]
 PACKS = {'hart-pro': (178.0, 88.0, 73.0),     # 12S1P P50B 216 Wh, ~1.24 kg
          'hart-max': (139.0, 81.0, 168.0)}    # 12S2P 432 Wh upright, ~2.23 kg
 
@@ -65,7 +71,7 @@ def layout(v):
     hip_x = p['xw'] + T + a['L'] + 1 + 2 * T + abs(lg.base_x)          # wall -> ab/ad back ... base plate -> hip axis
     th, kq = lg.stance()
     PACK = PACKS[p['pack']]
-    zh = max(a['D'] / 2 + 10.0, (PACK[2] + 1.0 + 17.0 - 6.0) / 2 + 1.0)   # pack + nerv boards fit between the decks
+    zh = max(a['D'] / 2 + 10.0, (PACK[2] + 1.0 + NERV_DROP + 1.0 - 6.0) / 2)   # pack + nerv stack (incl. port plugs) fit between the decks
     return dict(p=p, leg=lg, hip_x=hip_x, xw=p['xw'], wide=min(lg.TI[0] - 6.0, lg.y_ab + a['D'] / 2 + 4.0), zlo=-zh, zhi=zh + 6.0,
                 narrow=PACK[1] / 2 + 3.0, pack=PACK, zc=-(a['D'] / 2 + 3.0),       # belly between the thighs; wide only above zc
                 th=th, kq=kq, skin_x=hip_x + lg.base_x - 2 * T - 3.0)
@@ -88,9 +94,7 @@ def body(g):
     zc_n = (zl + zu) / 2                                                 # nerv on a wall: board centre height
 
     def nerv_boxes(mode):
-        if mode == 'deck':
-            return [(xs * (xw - 50) - 41, xs * (xw - 50) + 41, -33, 33, zu - 18, zu - 2) for xs in (1, -1)]
-        return [(xs * (xw - 15.5) - 8, xs * (xw - 15.5) + 8, -41, 41, zc_n - 33, zc_n + 33) for xs in (1, -1)]
+        return [(-41, 41, -51, 51, zu - NERV_DROP, zu)]                  # one board, centred, port wall fore
 
     def free(x, y, mode):
         blk = (x - 16, x + 16, y - 16, y + 16, s1_ - 42, s1_ - 3)
@@ -102,7 +106,7 @@ def body(g):
         tops = [(-sx * 0.16 - 70, -sx * 0.16 + 70, -7, 7)] + [(-sx * 0.585, sx * 0.265, ys * sy_ * 0.45 - 5, ys * sy_ * 0.45 + 5) for ys in (1, -1)]
         on_top = any(not (x + 21 < b[0] or x - 21 > b[1] or y + 21 < b[2] or y - 21 > b[3]) for b in tops)   # collar off handle + rails
         return all(sep(b) for b in boxes) and not on_top and abs(y) + 20 < sy_ * 0.62
-    for mode in ('deck', 'wall'):                                        # nerv under the deck if the e-stop fits, else on the walls
+    for mode in ('deck',):                                               # nerv centred under the top deck
         ok = [(x, y) for y in (0.0, 32.0, 52.0) for x in sorted(np.arange(-xw + 20.0, xw - 19.0, 5.0), key=lambda x: abs(x + 50.0)) if free(x, y, mode)]
         if ok:
             break
@@ -127,15 +131,13 @@ def body(g):
     BR = 15.0
     yt, yb = wd - 22.0, nw - 12.0                                         # bracket y: top deck, belly deck
     prof = prof.difference(L.unary_union([L.circle(ys * yt, zu - 9.0, 4.5) for ys in (1, -1)] + [L.circle(ys * yb, zl + 9.0, 4.5) for ys in (1, -1)]))
-    if g['nerv'] == 'wall':
-        prof = prof.difference(L.unary_union([L.circle(dy, zc_n + dz, 4.2) for dy in (-36, 36) for dz in (-28, 28)]))   # PEM SO-M3 standoffs
     w = L.to_world(CrossSection(L.rings(prof), FillRule.EvenOdd).extrude(T), 'yz')
     out['wall-front'] = (L.tri(w.translate((xw, 0, 0))), 'aluminium')
     out['wall-rear'] = (L.tri(w.translate((-xw - T, 0, 0))), 'aluminium')
     xe = sx - 14.0                                                        # decks run out over the ab/ad cans, inside the skin
     wt = wd - 12.0                                                        # top deck half-width: clears the skin's top corner radius
     hx_ = [(xs * (xw - 9.0), ys * yt, 4.5) for xs in (1, -1) for ys in (1, -1)]                    # wall brackets, M4
-    nv = [(xs * (xw - 50.0) + dx, dy, 3.4) for xs in (1, -1) for dx in (-36, 36) for dy in (-28, 28)] if g['nerv'] == 'deck' else []   # nerv standoffs, M3
+    nv = [(x, y, 3.4) for x, y in NERV_HOLES]                                                         # nerv standoffs, M3 (provisional)
     sk = [(xs * (xe - 22.0), ys * (wt - 14.0), 3.4) for xs in (1, -1) for ys in (1, -1)]             # skin: M3 into heat-set inserts
     nxb = g['skin_x'] - 55.0
     nk = [(nxb + dx, ys * (20.0 - 9.0), 4.5) for dx in (-18, 18) for ys in (1, -1)]                   # neck brackets (inboard), M4
@@ -157,11 +159,7 @@ def body(g):
     out['body-brackets'] = (trimesh.util.concatenate(brs), 'aluminium')
     PACK = g['pack']
     out['battery-0'] = (trimesh.creation.box(PACK, trimesh.transformations.translation_matrix((0, 0, zl + PACK[2] / 2 + 1))), 'cell_pack')
-    for nm, xs in (('nerv-front', 1), ('nerv-rear', -1)):
-        if g['nerv'] == 'deck':
-            out[nm] = (trimesh.creation.box((80, 64, 14), trimesh.transformations.translation_matrix((xs * (xw - 50), 0, zu - 10))), 'pcb_green')
-        else:                                                             # on the wall's inner face, 6 mm PEM standoffs
-            out[nm] = (trimesh.creation.box((14, 80, 64), trimesh.transformations.translation_matrix((xs * (xw - 13), 0, zc_n))), 'pcb_green')
+    out['nerv'] = (trimesh.creation.box((80, 100, NERV_STACK), trimesh.transformations.translation_matrix((0, 0, zu - NERV_STACK / 2))), 'pcb_green')   # PROVISIONAL envelope
     # skin: closed shell; ends just inside the yoke bases, with a port each ab/ad hub runs through
     outer = Q.softbox(-sx, sx, -sy, sy, sc, s1, r_plan=26, r_side=ru) + Q.softbox(-sx, sx, -ny, ny, s0, sc + 30, r_plan=26, r_side=14)
     inner = Q.softbox(-sx + 2.4, sx - 2.4, -sy + 2.4, sy - 2.4, sc + 2.4, s1 - 2.4, r_plan=24, r_side=ru - 2) \
