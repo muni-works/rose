@@ -357,6 +357,34 @@ Stock is from CircuitHub search_parts (Western distributors) unless LCSC is name
 - **Watch:** RK3668 (ES Q1 2027) for kore v2.
 - **Reuse from the rose brain board:** its power tree (RK806 + RK860 ×3), eMMC and approach. The SoC footprint changes (FCCSP1253 → FCBGA1088). Its DRAM grows from 2 GB to 8–16 GB.
 
+## 13. In stock + a stronger NPU, or make our own (Cam, 2026-12-17)
+Cam's bar: the chip must be **in stock**, with a **stronger NPU** than the RK3588's 6 TOPS.
+
+CircuitHub search_parts, 2026-12-17:
+
+| part | role | stock | NPU | notes |
+|---|---|---:|---|---|
+| **QCS8550** (QCS-8550N-0-PSP1890+HS-MT-02-0-AC) | SoC | **500, MOQ 1** | **48 dense INT8 TOPS** [S, Qualcomm] | Kryo 8-core up to 3.2 GHz, LPDDR5X 4 × 16-bit up to 16 GB [S]. Non-PoP package, so external DRAM. Radxa's coin-sized rcore Q8550 shows it fits a small module [S, linuxgizmos]. |
+| **QCS9075** / IQ-9075 (FCBGA1723) | SoC | **219, MOQ 1** | **100 dense TOPS** (4-PMIC SKU) [S, Qualcomm] | 8 × Kryo ≤ 2.36 GHz, 36 GB LPDDR5 ECC on the EVK [S]. Large package, 4 PMICs: too big for 69.6 × 45 [G]. |
+| PM8550 / PMM8650 | the PMICs those SoCs need | **0** | — | Qualcomm sells the chipset (SoC + PMICs + docs) to approved customers. **Chip-down Qualcomm is gated** by PMIC supply and docs, not by SoC stock. |
+| Lantronix Open-Q 8550 SOM (QC8550-1AP-EO) | QCS8550 module | 850 | 48 TOPS | a bought SoM, not in-house. Stopgap or reference. |
+| Hailo-10H, DEEPX DX-M1, RK1828 | discrete NPUs | not sold bare (M.2 cards only: Hailo-10H 0 at CircuitHub; DX-M1 ~$159–190 cards; RK1828 cards ~$238–249) [S, search] | 20–40 TOPS | can't go chip-down on the module. Possible as an M.2 card on nogn. |
+| AMD Versal AI Edge (XCVE2302) | FPGA "own NPU" | 0 | — | out of stock, and a big toolchain lift. |
+
+**Make our own NPU:** custom silicon is out of reach for muni: years and $10M+ [G]. An FPGA NPU is out of stock and heavy. So "make our own" means **our own module around a bought SoC**, not our own NPU.
+
+**Paths:**
+1. **kore = QCS8550 chip-down (recommended if Qualcomm will sell us the chipset).**
+   - 48 dense TOPS, 8× the RK3588.
+   - The SoC is in stock. The PMICs and docs need Qualcomm IoT chipset access via a distributor (Arrow/Avnet), which is vendor contact and Cam's call.
+   - BSP: Qualcomm Linux, upstream support improving [G].
+2. **kore = RK3588 chip-down + an NPU M.2 card on nogn.**
+   - Everything is buyable (LCSC + cards). Total ~6 + 20–40 TOPS.
+   - Costs the second M.2 slot (or the NVMe slot), and the accelerator isn't on the module.
+3. **Stopgap:** a bought QCS8550 SoM (Lantronix, 850 in stock) on an adapter, while path 1 is pursued.
+
+**Not chosen:** QCS9075, 100 TOPS. It's the strongest in stock, but its package, 4 PMICs and 36 GB of DRAM suit an AGX-size "ultra" board, not a 69.6 × 45 SO-DIMM [G].
+
 ## Open / unverified
 - Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
 - The DF40 per-pin rating (nerv OPEN.md) is unverified.
