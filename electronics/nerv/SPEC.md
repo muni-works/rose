@@ -7,8 +7,12 @@ No compute module: the brain is [nogn](../nogn/SPEC.md), reached over PoE.
 Power entry and distribution, safety (hardware stop, reflexes, limp/hold while nogn is away), the actuator CAN buses, and the PoE source for the head.
 
 ## Edges
-- **Top edge (faces the shell; within 5 mm of it), left → right, u ranges:** USB-C 7–16 · power 17–23 · mode 24–30 · pair 31–37 · status LEDs 38–51 · STOP 52–60 (recessed, red) · RJ45 PoE out 61–77. Buttons are right-angle side-actuated; LEDs are edge-emitting for short light pipes.
-- **Bottom edge, port wall:** 4× XT30PW(2+2)-M limb ports, 1× XT30PW(2+2)-M labelled **neck**, 1× XT90PW(2+2)-M.G.Y pack in (LCSC C3040694). Port wall is full (~80 of 85 mm): 5 actuator chains max.
+- **Top edge (faces the shell; within 5 mm of it), left → right, u ranges:** USB-C 7–16 · power/mode/pair 17–34 · RJ45 PoE out 36–52 · status LEDs 53–62 · STOP 63–71 (recessed, red). Buttons are right-angle side-actuated; LEDs are edge-emitting for short light pipes. *(Changed 2026-12-17, Cam picked option 2 of `viz/port_options.png`: the 33 mm-deep RJ45 at 61–77 blocked the right-edge ports.)*
+- **Ports, spinal-cord layout (biomimetic; Cam 2026-12-17).** The bottom-edge wall as first written (4× XT30 + neck + XT90 = 98 mm) does not fit 85 mm. Limb ports branch off the sides, and pack and neck sit at the base:
+  - left edge: left arm, left leg
+  - right edge: right arm, right leg
+  - bottom: XT90PW(2+2)-M.G.Y pack in (LCSC C3040694) and the neck XT30
+  - all ports are XT30PW(2+2)-M, 5 actuator chains max
 - **Back:** back-panel header (DNP; only for bodies where nerv is buried), aux I/O (UART, I²C, GPIO, 3V3), SWD pads, ELRS U.FL.
 
 ## Power
