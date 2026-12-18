@@ -138,7 +138,14 @@ Prototype set for one gripper per size. Nothing ordered or quoted.
   gryp spines are flat 6061 tied to the POM bars; mini spines are bent 5052 with a bolted foot.
 - Mass (modelled + est): gryp 598 g, gryp mini 441 g with the tool half (limit 442).
 - Still open: the chuk tool plate needs the 4 M3 flat-head holes and cable notch in `gen_chuk` (listed, not edited);
-  top-disc screw clocking on the EduLite back face is TBC; rack pitch height on the bought rack is TBC.
+  top-disc screw clocking on the EduLite back face: checked against el05.stp (2026-12-17, gryp-nub session).
+  The 4× M3 on Ø38.5 (r 19.24) sit at **37 / 127 / 217 / 307°** from the STEP's +x, which is the manual's 37° mark.
+  The 8× M3 on Ø41.5 are at 22.5 + 45k, and the output's 6× sit at 0 + 60k on r 12.
+  Two Ø3.6 features at r 34–38.5, about 68–72°, are probably the lead exit. That's unconfirmed.
+  If so, with the connector clocked to 180° the back holes land near 145 / 235 / 325 / 55°, not 0 / 90 / 270.
+  145° falls in the chuk pad-strip band and 55° falls on the datum pin at 60°.
+  **Open:** find the connector angle in the STEP or on the motor in hand, then re-pick the disc screws together with the
+  chuk pockets (gen_chuk --gryp). Don't cut the top disc or the tool plate until then; rack pitch height on the bought rack is TBC.
 
 ## Files
 
