@@ -1,0 +1,109 @@
+[
+ {
+  "part": "upper",
+  "file": "upper.stl",
+  "link": "upper",
+  "cm3": 30.5,
+  "watertight": true,
+  "min_frame_gap_mm": 3.53,
+  "touches_frame": false,
+  "magnets": 3,
+  "notes": [
+   "magnets at x [55.0, 92.6, 130.1] (pairs of 6 x 2 N52 discs across the slit)"
+  ]
+ },
+ {
+  "part": "upperd",
+  "file": "upperd.stl",
+  "link": "upperd",
+  "cm3": 9.5,
+  "watertight": true,
+  "min_frame_gap_mm": 1.65,
+  "touches_frame": false,
+  "magnets": 1,
+  "notes": [
+   "magnets at x [165.0] (pairs of 6 x 2 N52 discs across the slit)"
+  ]
+ },
+ {
+  "part": "fore",
+  "file": "fore.stl",
+  "link": "fore",
+  "cm3": 18.1,
+  "watertight": true,
+  "min_frame_gap_mm": 1.21,
+  "touches_frame": false,
+  "magnets": 2,
+  "notes": [
+   "magnets at x [280.0, 316.5] (pairs of 6 x 2 N52 discs across the slit)"
+  ]
+ },
+ {
+  "part": "wrist",
+  "file": "wrist.stl",
+  "link": "wrist",
+  "cm3": 18.1,
+  "watertight": true,
+  "min_frame_gap_mm": 0.37,
+  "touches_frame": false,
+  "magnets": 2,
+  "notes": [
+   "magnets at x [402.6, 447.4] (pairs of 6 x 2 N52 discs across the slit)"
+  ]
+ },
+ {
+  "part": "ring-J7",
+  "file": "ring-J7.stl",
+  "link": "wrist",
+  "cm3": 0.5,
+  "watertight": true,
+  "min_frame_gap_mm": 5.95,
+  "touches_frame": false,
+  "magnets": 0,
+  "notes": []
+ },
+ {
+  "part": "turret",
+  "file": "turret.stl",
+  "link": "turret",
+  "cm3": 19.6,
+  "watertight": true,
+  "min_frame_gap_mm": 0.58,
+  "touches_frame": false,
+  "magnets": 0,
+  "notes": []
+ },
+ {
+  "part": "insert-J2+1",
+  "file": "insert-J2+1.stl",
+  "link": "turret",
+  "cm3": 1.0,
+  "watertight": true,
+  "min_frame_gap_mm": 4.31,
+  "touches_frame": false,
+  "magnets": 0,
+  "notes": []
+ },
+ {
+  "part": "insert-J2-1",
+  "file": "insert-J2-1.stl",
+  "link": "turret",
+  "cm3": 1.0,
+  "watertight": true,
+  "min_frame_gap_mm": 4.12,
+  "touches_frame": false,
+  "magnets": 0,
+  "notes": []
+ },
+ {
+  "part": "desk-puck",
+  "file": "desk-puck.stl",
+  "link": "base",
+  "cm3": 63.3,
+  "watertight": true,
+  "min_frame_gap_mm": 0.49,
+  "touches_frame": false,
+  "magnets": 0,
+  "notes": []
+ }
+]

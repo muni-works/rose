@@ -5,7 +5,7 @@ nothing ordered, quoted or uploaded. Figures are modelled.
 
 **The arm (rose_fork `ROSE_ARM=lymb-mini`):**
 - 220 / 150 mm links; reach 467 mm from J2 to the chuk flange.
-- 4.58 kg skinned; 0.5 kg claimed payload straight out.
+- 4.66 kg skinned; 0.5 kg claimed payload straight out.
 
 ## 1. Blockers before anything is cut
 1. ~~Face-to-wall corner joint isn't designed.~~ **Designed 2026-12-18:**
@@ -16,16 +16,17 @@ nothing ordered, quoted or uploaded. Figures are modelled.
    - The 1/8" twin-J2 web is too thin for an in-plane M4, so it has tabs only. It's clamped between the two RS02 backs, and its wall is held by the neck's T-nut.
    - Mini: 3 corner screws (J4 body, J4 output, J6 body) plus 2 neck screws.
    - Checked: a sampled-interior test found the old faces 2.3 mm into their walls; now 0 on every arm.
-2. **Base, turret and pedestal plates** come from `fab.py`, which is pinned to the old fork frame. Check they
-   regenerate for the kit mini (EL05 J1 pattern, twin-RS02 turret) before cutting.
-3. **Skin print files** in `skin-stl/print/` are the v10.8 fork skin. The B' one-piece sleeves (LYMB-SKIN-DFM.md) need
-   their own print export for the kit mini.
-4. **Motor set:** confirm it. The code runs
-   - EL05 at J1, J6, J7
-   - RS02 ×2 at J2 (twin), RS02 at J3
-   - RS00 at J4
-
-   The 2026-12-16 lock note says "EduLite J1/J3/J6/J7", which would make J3 an EL05. The 0.5 kg claim and the 0.73 kg J3 hold assume the RS02.
+2. ~~Base, turret and pedestal plates~~ **Done 2026-12-18:** `fab_bones.py` now writes them with the rest (`fab-kit/lymb-mini/`: foot, turret-disc, tower-a ×2, j2-spacer-a ×2, pedestal-side ×4, pedestal-base; 958 g). Two faults turned up and are fixed on every arm:
+   - **Foot:** the EL05's back bolt circle (bc 38.5) sat inside the foot's r 40 cable bore, so J1's back bolts had no metal. The bore is now inside the bolt circle with a 4 mm web: r 13.6 on the mini; the lymb and Max keep r 40.
+   - **Turret disc:** the tower tabs' slots left a 2.5 mm rim. The disc now grows to keep 1.5 T (4.8 mm) past them: mini r 63, Max r 73.
+   - The mini is now 4.66 kg (+90 g, mostly the foot's smaller bore). Payload is unchanged at 0.5 kg.
+3. ~~Skin print files~~ **Done 2026-12-18:** `skin_print_kit.py` → `skin-stl/print-kit/lymb-mini/` (+ parts.json). Each part is the render skin hollowed to a 1.2 mm wall, open where the frame passes through.
+   - **Slit:** each link sleeve is cut right through on its inner face, with a 1 mm lap (0.2 mm clear of the far edge) and magnet bosses for pairs of 6 × 2 N52 discs. Magnets: upper 3, upperd 1, fore 2, wrist 2.
+   - **Checks:** every part is watertight. Nothing enters the frame; the closest wall is 0.37 mm from a plate on its own link. The lap and bosses keep 0.8 mm.
+   - **Skin changes to make it fit:** the turret neck grows 1.5 mm across the arm (and 1 mm along x at its foot), and the desk puck grows to clear the base plate's rim. Ranges and coverage are unchanged.
+   - Not yet: the lymb / Max print sets (same script, `ROSE_ARM=v10 [ROSE_ARM_TWIN_SH=1]`). The drums, caps and chuk ring are turned 6061, per LYMB-SKIN-DFM.md.
+4. **Motor set (needs Cam's nod):** keep RS02 at J3. With an EL05 there (the lock note's "EduLite J3") the mini holds −0.30 kg sideways at J3: it can't carry its own forearm. Code as is: EL05 at J1 / J6 / J7, twin RS02 at J2, RS02 at J3, RS00 at J4.
+   - **Body-mount mini (rose):** J1 is the shoulder pitch there. An EL05 can't hold the arm (−1.0 kg modelled); an RS03 gives +1.6 kg bare. Recommended to the rose session: `ROSE_ARM_MOTORS=RS03,RS02,RS00,RS00,EDU05,EDU05`.
 
 ## 2. What gets made where
 | what | how | qty / arm | source |
@@ -35,8 +36,8 @@ nothing ordered, quoted or uploaded. Figures are modelled.
 | Forearm tube Ø38.1 × 1.65, L 80.8, 4 tab slots + 4 × Ø4.5 cross-holes | tube laser 6061 | 1 | SCS, from `forearm-tube.step` |
 | Tool disc | laser 1/8" 5052 | 1 | SCS |
 | Nub | laser 1/2" 6061, then face / chamfer by hand | 1 | SCS |
-| Base, turret, pedestal | laser plate | see blocker 2 | SCS |
-| Skin sleeves, turret shell | MJF PA12, dyed, vapour-smoothed | see blocker 3 | MJF service |
+| Base, turret, pedestal | laser 1/4" (foot) + 1/8" 6061 | 10 | SCS, from `fab-kit/lymb-mini/` |
+| Skin sleeves, turret shell | MJF PA12, dyed, vapour-smoothed | 4 sleeves + turret + desk puck + J7 ring + 2 inserts | MJF service, from `skin-stl/print-kit/lymb-mini/` |
 | J2 drum, cap discs, chuk ring | turned 6061, anodized | per LYMB-SKIN-DFM.md | local shop |
 | Motors | EL05 ×3, RS02 ×3, RS00 ×1 | 7 | RobStride / reseller |
 | Fasteners | M4 SHCS (RS02 / RS00 patterns), M3 SHCS (EL05 patterns), M4 + nyloc cross-bolts (4), M4×16 button head + DIN 562 nut (2 necks + 3 corners = 5) | lot | McMaster |

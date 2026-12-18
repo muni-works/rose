@@ -115,7 +115,9 @@ def holds():
         # J3 rolls the elbow: with the upper arm level and the forearm swung out level to the side, the
         # forearm + hand moment about the upper-arm axis is exactly the elbow's load
         out['J3'] = (F.RATING[id(F.J3M)][1] * derate('J3') - moment(F.UPPER, 0.0)) / (G * (flange_x() - F.UPPER))
-        out['J1 body'] = out['J2']     # J1 as the humanoid's shoulder pitch: the whole arm, same lever as J2
+        # J1 as the humanoid's shoulder pitch: the whole arm, same lever as J2, on J1's own motor (2026-12-18: this was
+        # out['J2'], which gave the mini's EL05 J1 the twin RS02's rating - rose's session caught it)
+        out['J1 body'] = (F.RATING[id(F.J1M)][1] * derate('J1') - moment(0.0, 0.0)) / (G * flange_x())
     return out
 
 

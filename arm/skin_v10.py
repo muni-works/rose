@@ -776,7 +776,10 @@ def skin_parts():
             rk = min(EDGE, (zc - zo) * 0.6)
             cp = [(0.0, zo), (r1, zo), (r1, zc - rk)] + [(r1 - rk + rk * math.cos(math.radians(t)), zc - rk + rk * math.sin(math.radians(t))) for t in np.linspace(0, 90, 8)][1:] + [(0.0, zc)]
             collar = Manifold(_mm(trimesh.creation.revolve(np.array(cp), sections=160)))
-        neck = sleeve([(zc - 0.5,) + tuple(st[2][1:])] + st[2:], u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=float(os.environ.get('LYMB_ID_NECK_RC', 0.7)), soften=False)   # rounder ends (1.0 bares the mini's J2 plates)
+        # 2026-12-18 print: the hollowed neck (1.2 wall) cut 0.2 mm into the tower plates' edges - the neck grows 1.5 mm
+        # across the arm (y) only, so nothing that swings in x-z sees it
+        nst = [(s_, a_ + float(os.environ.get('LYMB_ID_NECK_GROW', 1.5)), b_ + (1.0 if k == 0 else 0.0), c_) for k, (s_, a_, b_, c_) in enumerate(st[2:])]   # and 1 mm along x at its foot only (0.05 mm there), clear of the J2 swing
+        neck = sleeve([(zc - 0.5,) + tuple(nst[0][1:])] + nst, u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=float(os.environ.get('LYMB_ID_NECK_RC', 0.7)), soften=False)   # rounder ends (1.0 bares the mini's J2 plates)
         tu = seam_cut(_tm(collar + Manifold(_mm(neck))), *seam('J2'))
     else:
         tu = seam_cut(sleeve(st, u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=0.42, soften='tube' not in ID), *seam('J2'))
@@ -838,8 +841,9 @@ def skin_parts():
         elif cup.volume() > 1.0:
             out.append(('cradle-J2', 'turret', loc(_tm(cup), 'turret'), 'skin'))
     # ---- J1: desk - a graphite drum growing out of one calm base puck; body - a flush disc on the flank
+    # (2026-12-18: rb >= the pedestal base plate's rim + 1.2 wall + 0.8, for the hollowed print)
     if F.PEDESTAL and 'base' in ID:
-        ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3, 10.0
+        ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0, F.PED_RB * 1e3 + 2.0), F.T_FOOT * 1e3, 10.0
         zt = zo - GAP
         Rc = min(16.0, max(4.0, rb - rr - r1 - 1.0), (zt - top) * 0.6)
         prof = ([(0.0, -ph), (rb, -ph)]
@@ -851,8 +855,8 @@ def skin_parts():
         # 2026-12-17 (Cam: "make the base more elegant like the links"): the foot and the J1 drum are one turned form -
         # the foot's wall sweeps up in one S-curve (smoothstep: tangent to the foot below, to the J1 collar above) into the
         # J1 seam, the only line on the base. Never inside r1 (the J1 drum's own radius) or rb (the pedestal plate's).
-        ph, rb, top = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3
-        zt, rr = zo - GAP, EDGE
+        ph, rb, top = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0, F.PED_RB * 1e3 + 2.0 + EDGE), F.T_FOOT * 1e3
+        zt, rr = zo - GAP, EDGE   # (+ EDGE: the bottom roundover sits level with the base plate's rim)
         z0 = top - float(os.environ.get('LYMB_ID_TULIP_DROP', 6.0))   # the sweep starts just below the plate's top face
         prof = [(0.0, -ph), (rb - rr, -ph)] + [(rb - rr + rr * math.sin(math.radians(t)), -ph + rr - rr * math.cos(math.radians(t))) for t in np.linspace(0, 90, 8)]
         for t in np.linspace(0.0, 1.0, 40):
@@ -862,7 +866,7 @@ def skin_parts():
         out.append(('desk-puck', 'base', loc(trimesh.creation.revolve(np.array(prof), sections=160), 'base'), 'skin'))
     elif F.PEDESTAL:
         out.append(('drum-J1', 'base', loc(cyl([0, 0, F.T_FOOT * 1e3], [0, 0, zo - GAP], r1, 128), 'base'), 'puck'))
-        ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3, 14.0
+        ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0, F.PED_RB * 1e3 + 2.0), F.T_FOOT * 1e3, 14.0
         prof = [(0.0, -ph), (rb, -ph)] + [(rb - rr + rr * math.cos(math.radians(t)), top - rr + rr * math.sin(math.radians(t)))
                                           for t in np.linspace(0, 90, 12)] + [(0.0, top)]
         base = trimesh.creation.revolve(np.array(prof), sections=128)

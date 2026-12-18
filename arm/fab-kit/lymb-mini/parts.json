@@ -215,5 +215,79 @@
    50.0
   ],
   "flags": []
+ },
+ {
+  "part": "foot",
+  "process": "SCS laser 6061 6.35 mm (1/4 in), qty 1",
+  "g": 369,
+  "envelope_mm": [
+   6.3,
+   170.0,
+   170.0
+  ],
+  "flags": [],
+  "base": true
+ },
+ {
+  "part": "turret-disc",
+  "process": "SCS laser 6061 3.17 mm (1/8 in), qty 1",
+  "g": 98,
+  "envelope_mm": [
+   3.2,
+   126.1,
+   126.2
+  ],
+  "flags": [],
+  "base": true
+ },
+ {
+  "part": "tower-a",
+  "process": "SCS laser 6061 3.17 mm (1/8 in), qty 2",
+  "g": 145,
+  "envelope_mm": [
+   3.2,
+   90.5,
+   126.9
+  ],
+  "flags": [
+   "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
+  ],
+  "base": true
+ },
+ {
+  "part": "j2-spacer-a",
+  "process": "SCS laser 6061 3.17 mm (1/8 in), qty 2",
+  "g": 23,
+  "envelope_mm": [
+   3.2,
+   43.0,
+   43.0
+  ],
+  "flags": [],
+  "base": true
+ },
+ {
+  "part": "pedestal-side",
+  "process": "SCS laser 6061 3.17 mm (1/8 in), qty 4",
+  "g": 133,
+  "envelope_mm": [
+   3.2,
+   51.4,
+   110.0
+  ],
+  "flags": [],
+  "base": true
+ },
+ {
+  "part": "pedestal-base",
+  "process": "SCS laser 6061 3.17 mm (1/8 in), qty 1",
+  "g": 190,
+  "envelope_mm": [
+   3.2,
+   188.0,
+   188.0
+  ],
+  "flags": [],
+  "base": true
  }
 ]
