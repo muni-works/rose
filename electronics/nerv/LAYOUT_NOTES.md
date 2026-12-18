@@ -1,0 +1,41 @@
+# nerv (85x56): layout notes and lessons carried over
+
+These are lessons from nerv v0.3 (`../limb-controller/v03`, retired) and nx-hat. Apply them from the first placement.
+
+## Routing lessons (do not repeat)
+- **Run the generator once, then hand-finish.** On v0.3, every re-run or scripted rip-up made things worse: 78 → 144+ opens, and both rounds were rolled back. Cam's rule is no router scripts after the first pass.
+- **Batch auto-route passes made things worse.** Close the last opens one at a time with the hand tools (lay.py, spot.py).
+- **Pad escape is the real limit, not layer count.** Going 6 → 8 layers on v0.3 moved routing from 84.7% to 85.1%, and the inner layers carried only about 1/3 of the outer-layer copper. Leave every fine-pitch pin room to drop a via. Don't stack ICs back-to-back under fine-pitch parts, and budget the back side to about 50% full, not 70%.
+- **Via-in-pad for power: 0.4/0.2 mm, filled and capped (VIPPO), through vias only.** Cam signed this off. Reuse nx-hat `powervia.py` and `escape.py` for power via-in-pad and plane escapes.
+- **Split power planes on inner layers** (nx-hat In3/In4/In6 style). Stitch the islands; don't route power as tracks.
+- **No 0.1 mm tracks on plane nets.** Rip them up and connect through vias to the plane instead.
+- **Power net classes must be in the loon before the first route.** v0.3 routed everything at 0.15 mm until the EcadClass lines went in. Board-level 48 V clearance is 0.2 mm: 0.3 mm violates 0.5 mm-pitch IC pins.
+- **Keep the 48 V side compact and on one side of the board.** Logic stays clear of it, so it isn't walled in by passives.
+- **DNP blocks still cost routing room.** Leave out what isn't needed rather than placing it DNP.
+- **Fab:** CircuitHub, 1 oz on all layers (3 mil min), USB 90 ohm and Ethernet 100 ohm differential.
+
+## Stackup (my call)
+6 layers, 1.6 mm, 1 oz:
+
+| Layer | Use |
+|---|---|
+| F | signals + 48 V port feeds |
+| In1 | GND |
+| In2 | signals (RMII, CAN) |
+| In3 | power split: 48 V bus / 54 V PoE / 5 V |
+| In4 | GND + 3V3 |
+| B | signals + boost thermal pad |
+
+Revisit only if the first pass shows a channel shortage that isn't a pad-escape problem.
+
+## Floorplan (u right, v down, mm)
+- **Top edge**, from STANDARD/SPEC: USB-C 7–16, buttons 17–37, LEDs 38–51, STOP 52–60, RJ45 61–77. The PoE PSE + 54 V boost sits right under the RJ45, at u 60–80 and v 6–25, with its heat pad on the back.
+- **Bottom edge port wall:** XT90 pack in, then 5× XT30.
+  - The input chain (fuse, ideal diode/eFuse, INA228, TVS, bulk) sits above the XT90.
+  - Each port's eFuse sits directly above its own XT30.
+  - The 48 V bus runs along v ≈ 38–48 on In3 + F.
+- **Centre:** STM32H723 at about (42, 26), with the IMU next to it. The CAN transceivers sit in a row between the MCU and the ports. Black-box flash and the board-ID EEPROM are on the back.
+- **Mount holes:** keep 5.2 mm clear at the four corners. The key slot is centred on the top edge, at u ≈ 40.5–44.5, between the LEDs and STOP.
+
+## Open before layout
+- **XT30/XT90 (2+2) physical CAN_H/CAN_L pin order.** This needs the Amass spec PDF, which isn't read yet.
