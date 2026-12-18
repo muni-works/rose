@@ -524,8 +524,8 @@
 [part "H4" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
 
 ;; ---- placement (place/place.py)
-;; board 120 x 75 mm, 6 layers (LAYOUT_NOTES): F sig / In1 GND / In2 sig / In3 power split (VBUS48, VPSE54) / In4 +3V3 / B sig+GND, 1 oz
-[EcadBoard 0.0 0.0 120.0 75.0 2.0 1.6 6.0]
+;; board 120 x 75 mm, 8 layers (Cam 2026-12-18): F sig / In1 GND / In2 sig / In3 power split (VBUS48, VPSE54) / In4 +3V3 / In5 sig / In6 sig / B sig+GND, 1 oz
+[EcadBoard 0.0 0.0 120.0 75.0 2.0 1.6 8.0]
 [EcadRules 0.15 0.15 0.45 0.25 0.3 0.15]
 [EcadClass "HV" 0.8 0.2 0.8 0.4]
 [EcadClass "P5A" 1.0 0.2 0.8 0.4]
@@ -555,8 +555,8 @@
 [EcadInClass "USB_VBUS" "P1A"]
 [EcadPour "GND" "In1.Cu"]
 [EcadPour "GND" "B.Cu"]
-[EcadPourRect "VBUS48" "In3.Cu" 12.0 24.0 108.0 74.4 3]
-[EcadPourRect "VPSE54" "In3.Cu" 66.0 0.6 119.4 23.5 2]
+[EcadPour "VBUS48" "In3.Cu"]
+[EcadPourRect "VPSE54" "In3.Cu" 66.0 0.6 119.4 23.5 5]
 [EcadPourRect "+3V3" "In4.Cu" 0.4 0.4 119.6 74.6 4]
 [EcadPlaceBack "C1" 54.00 37.80 0.0]
 [EcadPlaceBack "C2" 59.49 9.61 0.0]

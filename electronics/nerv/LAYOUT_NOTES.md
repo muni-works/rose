@@ -14,19 +14,10 @@ These are lessons from nerv v0.3 (`../limb-controller/v03`, retired) and nx-hat.
 - **DNP blocks still cost routing room.** Leave out what isn't needed rather than placing it DNP.
 - **Fab:** CircuitHub, 1 oz on all layers (3 mil min), USB 90 ohm and Ethernet 100 ohm differential.
 
-## Stackup (my call)
-6 layers, 1.6 mm, 1 oz:
-
-| Layer | Use |
-|---|---|
-| F | signals + 48 V port feeds |
-| In1 | GND |
-| In2 | signals (RMII, CAN) |
-| In3 | power split: 48 V bus / 54 V PoE / 5 V |
-| In4 | GND + 3V3 |
-| B | signals + boost thermal pad |
-
-Revisit only if the first pass shows a channel shortage that isn't a pad-escape problem.
+## Stackup
+8 layers, 1.6 mm, 1 oz, through vias only (Cam, 2026-12-18; was 6):
+- F sig / In1 GND / In2 sig / In3 power split (VBUS48, VPSE54) / In4 +3V3 / In5 sig / In6 sig / B sig + GND.
+- Why: at 6 layers the router put 271 signal traces on In3 and cut the 48 V plane apart. 8 layers keeps In3 a clean plane.
 
 ## Floorplan (u right, v down, mm)
 - **Top edge**, from STANDARD/SPEC: USB-C 7–16, buttons 17–37, LEDs 38–51, STOP 52–60, RJ45 61–77. The PoE PSE + 54 V boost sits right under the RJ45, at u 60–80 and v 6–25, with its heat pad on the back.

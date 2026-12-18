@@ -52,8 +52,8 @@ def anchors(W, H):
 
 # power planes (LAYOUT_NOTES stackup: In3 = power split, In4 = GND + 3V3). Higher priority fills first.
 POURS = [
-    '[EcadPourRect "VBUS48" "In3.Cu" 12.0 24.0 108.0 74.4 3]',     # 48 V spine + limb rows + neck
-    '[EcadPourRect "VPSE54" "In3.Cu" 66.0 0.6 119.4 23.5 2]',      # PoE 54 V under the boost / PSE / RJ45
+    '[EcadPour "VBUS48" "In3.Cu"]',                                # full In3: keeps the layer trace-free (8L)
+    '[EcadPourRect "VPSE54" "In3.Cu" 66.0 0.6 119.4 23.5 5]',      # PoE 54 V island under the boost / PSE / RJ45
     '[EcadPourRect "+3V3" "In4.Cu" 0.4 0.4 119.6 74.6 4]',         # In4 all +3V3 (GND planes: In1, B)
 ]
 
@@ -294,8 +294,8 @@ def main():
           % (W, H, len(placed), len(parts), nb, 100 * fill['F'], 100 * fill['B'], ' '.join(failed) or 'none'))
     json.dump({'W': W, 'H': H, 'placed': placed, 'failed': failed}, open(os.path.join(HERE, 'place_%g.json' % W), 'w'))
     if '--write' in sys.argv:
-        lines = [BEGIN, ';; board %g x %g mm, 6 layers (LAYOUT_NOTES): F sig / In1 GND / In2 sig / In3 power split (VBUS48, VPSE54) / In4 +3V3 / B sig+GND, 1 oz' % (W, H),
-                 '[EcadBoard 0.0 0.0 %.1f %.1f 2.0 1.6 6.0]' % (W, H),
+        lines = [BEGIN, ';; board %g x %g mm, 8 layers (Cam 2026-12-18): F sig / In1 GND / In2 sig / In3 power split (VBUS48, VPSE54) / In4 +3V3 / In5 sig / In6 sig / B sig+GND, 1 oz' % (W, H),
+                 '[EcadBoard 0.0 0.0 %.1f %.1f 2.0 1.6 8.0]' % (W, H),
                  '[EcadRules 0.15 0.15 0.45 0.25 0.3 0.15]',
                  # power net classes (1 oz outer): 48 V nets ride pours, traces 0.8 mm / 0.2 mm clearance (0.5 mm-pitch 48 V IC pins are 0.2 apart) where routed
                  '[EcadClass "HV" 0.8 0.2 0.8 0.4]', '[EcadClass "P5A" 1.0 0.2 0.8 0.4]',
