@@ -430,6 +430,11 @@ def main(variant='mini', explodes=(0.0,)):
             import lymb_arms
             lm, lf = lymb_arms.loon(J, os.environ.get('LYMB_POSE', 'rest'), lift=z0, outdir=outdir)
             src = lm + '\n' + src + lf
+        if os.environ.get('ROSE_SCALE_MAN') and not e:   # a 1750 mm man beside the robot, for size (scale_figure.py)
+            import scale_figure
+            wy = max(abs(m.bounds).max(0)[1] for _, m in D)
+            sm, sf = scale_figure.loon(outdir, (0.0, -(wy + 150.0 + 330.0)))
+            src = sm + '\n' + src + sf
         path = os.path.join(outdir, f'{variant}.loon' if not e else f'{variant}-explode-{int(round(e * 100)):03d}.loon')
         open(path, 'w').write(src)
         outs.append(path)
