@@ -20,7 +20,7 @@
 
    The bank-to-VCCIO map isn't confirmed; it needs Rockchip's RK3588 Hardware Design Guide.
 7. **RK3588 bank → VCCIO domain table.** It isn't in the Rev 1.1 datasheet extract. kore assumes every GPIO1/3/4 pin used is in a 1.8 V domain (VCCIO1/3/4/5/6 all at 1.8 V), and PMUIO2 (GPIO0_B–D) at 3.3 V as on [5B].
-   - Check: FAN_TACH (GPIO0_A4, PMUIO1 1.8 V) and RTC_INT (GPIO0_B0, PMUIO2 3.3 V, but pulled to 1.8 V!). **RTC_INT_L pull-up rail is wrong if GPIO0_B0 is on PMUIO2 = 3.3 V; fix once confirmed.**
+   - RTC_INT_L (GPIO0_B0) is pulled to 1.8 V exactly as [5B] does, which implies GPIO0_B0 is in PMUIO1 (1.8 V). Confirm, along with FAN_TACH (GPIO0_A4).
 8. **LPDDR5 setpoints.** BUCK6 = 1.05 V and BUCK9 = 0.5 V are set by FB dividers that assume a 0.5 V reference, inferred from brain's ratios [E]. Confirm against the RK806 datasheet's FB reference, or use RK806 internal (I2C/SPI) setting with FB tied as [5B+].
    - VDD2L SY8089: 100k/200k on a 0.6 V FB gives 0.9 V [E].
 9. **LPDDR5 DQ swizzle.** None for now (1:1, as [5B+]). Ask whether the Rockchip DDR bin allows in-byte swaps on LP5, if routing needs them.
