@@ -443,3 +443,15 @@ Head mass is estimated from the shell, Orin/nogn, the 3 × 21700 pack, the yaw a
   - full keeps RS00: Ø59 × 56.
 - **Adult full head:** skul-full is the egg scaled per axis 1.55 / 1.2 / 1.45, about 174 D × 151 W × 226 H, matching adult head length, breadth and height. On the full chest (374 wide) that's a 0.4 head-to-shoulder ratio, which is human. It still reads small next to rose's bulky shoulders, so consider slimming the full torso rather than growing the head further.
 - **Render:** `desk/skul_rose.sh` → `renders/skul-rose.png`.
+
+## Latest lymb arms on the rose renders (2026-12-18)
+
+- **Source:** rose origin/main a2ccd6d (Pro J3 = RS04, face-to-wall corner joints), per shop. `desk/lymb_arms.py` calls `arm/skin_v10.frag` (skinned, LYMB_ID tube, LYMB_CW black), following `arm/rose_arms.py`'s mount.
+- **Mount:** the arm yaw axis points forward, with J2 on the shoulder-pitch axis.
+- **Shoulder faces,** measured with eval-json in world mm: mini y 138, z 774; full y 190, z 1410.
+- **Sizes:** mini body gets `ROSE_ARM=lymb-mini`, full gets `v10` (Pro).
+- **Body arms:** rose's own arms (`_la` / `_ra` parts) are stripped.
+- **Run:** `ARMSRC=<checkout at a2ccd6d>/arm sh desk/skul_rose.sh`. A read-only detached worktree for this exists at the session scratchpad.
+- **Read:** the lymb-mini is bulky on the mini body. Its shoulder drums are wider than the chest and the forearm reaches the knee. The Pro arm on full is in proportion.
+
+**Open:** mini may want a slimmer lymb (smaller drums), or the mini body is too small for a lymb-mini.

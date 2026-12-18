@@ -3,6 +3,7 @@
 # dock, head-yaw/pitch actuators, neck sleeve/ring/pucks) is stripped; the tilt module's pitch axis lands on rose's
 # old head-pitch axis (mini z 59.2, full z 68.35 in the head frame). -> desk/renders/skul-rose.png
 set -e
+# ARMSRC=<rose checkout at origin/main a2ccd6d>/arm puts the latest lymb arms on (desk/lymb_arms.py)
 R=${VCAD_RENDER:?}; V=${VCAD:?}; PY=${PYTHON:-python3}; BB=${ROSE:-$HOME/Developer/rose/body/vcad}
 tmp=$(cd "$(mktemp -d .renderXXXX)" && pwd); trap 'rm -rf "$tmp"' EXIT
 "$PY" desk/egg.py "$tmp" >/dev/null; "$PY" desk/egg_lymb.py "$tmp" >/dev/null
@@ -18,7 +19,7 @@ for b in mini full; do mkdir -p "$tmp/$b"; cp "$tmp"/egg-*.stl "$tmp"/el-ring.st
 I() { echo "[import-mesh \"$tmp/$1.stl\" :units \"mm\"]"; }
 MAT='[material "skul" 0.07 0.07 0.075 0.0 0.55] [material "orange" 1.0 0.26 0.0 0.0 0.45]
 [material "anod" 0.06 0.06 0.065 0.9 0.35] [material "lens" 0.01 0.012 0.02 0.2 0.02]'
-STRIP='cortex-\|dock-face\|dock-pogo\|dock-cones\|dock-magnets\|dock-pawl\|dock-release\|head-dock\|head-H1\|cover-dockcollar\|\[use cortex\|-headyaw\|-headpitch\|cover-necksleeve\|trim-neckring\|trim-neckpuck\|cover-headhub\|neck-N0\|neck-N1\|trim-neckbase'
+STRIP='cortex-\|dock-face\|dock-pogo\|dock-cones\|dock-magnets\|dock-pawl\|dock-release\|head-dock\|head-H1\|cover-dockcollar\|\[use cortex\|-headyaw\|-headpitch\|cover-necksleeve\|trim-neckring\|trim-neckpuck\|cover-headhub\|neck-N0\|neck-N1\|trim-neckbase\|_[lr]a[_"]'   # + rose's own arms (swapped for lymbs)
 for body in mini full; do
   case $body in mini) BP=59.2; DROP=50; E=""; PZ=41.5; SZ=73.0;; full) BP=68.35; DROP=79; E="-adult"; PZ=47.0; SZ=84.0;; esac
   RZ=$(echo "$SZ - 9" | bc)
@@ -34,6 +35,7 @@ for body in mini full; do
         print "   [part \"sk-" q[1] "\" [translate " dx " 0.0 " D+q[3] " [import-mesh \"" T "/" q[1] ".stl\" :units \"mm\"]] \"" q[2] "\"]"}}
       /^ *\[instance "/ && !r {r=1; for(i=1;i<=n;i++){split(a[i],q,":"); print "   [instance \"sk-" q[1] "_i\" \"sk-" q[1] "\" 0.0 0.0 0.000]"}}
       /^ *\[fixed-joint "/ && !t {t=1; for(i=1;i<=n;i++){split(a[i],q,":"); print "   [fixed-joint \"fix_sk-" q[1] "\" \"cover-headcheek_i\" 0.0 0.0 0.0 \"sk-" q[1] "_i\" 0.0 0.0 0.0]"}}' "$tmp/asm"
+    [ -n "$ARMSRC" ] && ARMSRC="$ARMSRC" "$PY" desk/lymb_arms.py $body "$tmp/arms-$body.loon" >/dev/null && cat "$tmp/arms-$body.loon"
   } > "$tmp/$body.loon"
   (cd "$tmp" && "$V" export $body.loon $body.vcad >/dev/null)
   "$R" "$tmp/$body.vcad" --photoreal --azimuth=30 --elevation=8 --size 1400 --fill 0.88 --auto-aspect -o "$tmp/$body.png" >/dev/null
