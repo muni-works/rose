@@ -9182,7 +9182,7 @@
 					)
 				)
 			)
-			(property "Value" "47u 100V"
+			(property "Value" "33u 100V polymer (verify 8x6.9 exists)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -9190,7 +9190,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Capacitor_SMD:CP_Elec_10x10.5"
+			(property "Footprint" "Capacitor_SMD:CP_Elec_8x6.9"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -52452,7 +52452,7 @@
 				)
 			)
 		)
-		(property "Value" "47u 100V"
+		(property "Value" "33u 100V polymer (verify 8x6.9 exists)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -52460,7 +52460,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:CP_Elec_10x10.5"
+		(property "Footprint" "Capacitor_SMD:CP_Elec_8x6.9"
 			(at 0 0 0)
 			(effects
 				(font

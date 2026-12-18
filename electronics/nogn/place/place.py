@@ -91,6 +91,12 @@ def low(fp):
     return fp.split(':')[0] in ('Package_TO_SOT_SMD', 'Package_SO', 'Package_DFN_QFN', 'Package_SON') and 'TDSON' not in n
 
 
+def mid(fp):
+    """parts that fit under an M.2 card on a 4.2H socket (<= ~2.6 mm)"""
+    n = fp.split(':')[1]
+    return low(fp) or bool(re.match(r'(R|C|L)_(1206|1210)', n)) or n.startswith(('TDSON', 'D_SMB', 'D_PowerDI', 'Fuse_1812', 'R_Shunt'))
+
+
 def edge_place(cy, pads, edge, along):
     pc = (sum(p[0] for p in pads.values()) / len(pads), sum(p[1] for p in pads.values()) / len(pads))
     cc = ((cy[0] + cy[2]) / 2, (cy[1] + cy[3]) / 2)
@@ -113,12 +119,13 @@ def anchors():
         'U1': (42.5, 18.425, 270, 'F'),          # socket at the top edge, module hangs down: bottom edge free for THT
         'H1': (3.5, 3.5, 0, 'F'), 'H2': (81.5, 3.5, 0, 'F'), 'H3': (3.5, 52.5, 0, 'F'), 'H4': (81.5, 52.5, 0, 'F'),
         'H5': (30.8, 32.7, 0, 'F'), 'H6': (71.8, 32.7, 0, 'F'),
-        'J800': (43.0, 45.0, 0, 'B'),             # mouth down, front face flush with the bottom edge (u 43: clears the module standoff)
+        'J800': (42.8, 47.0, 0, 'B'),             # mouth down, overhangs the bottom edge 2 mm (skul pocket)
         'J810': (61.5, 50.0, 90, 'B'), 'J811': (72.3, 50.0, 90, 'B'),   # plugs overhang the bottom edge
-        'J34': (79.5, 16.8, 270, 'B'),            # HDMI, right edge, below H2
+        'J34': (79.5, 33.5, 270, 'B'),            # HDMI, right edge, between the Wi-Fi socket and H4
         'J11': (4.68, 42.0, 90, 'B'),             # USB-C dev, left edge, above H3
-        'J31': (19.0, 13.5, 270, 'B'),            # NVMe: socket at left, card toward +x, low parts under it
-        'J701': (62.0, 33.1, 0, 'B'),             # Wi-Fi: socket above the HFMs, card up
+        'J12': (19.0, 53.2, 180, 'B'),            # smart pack XT30, bottom edge left of the RJ45
+        'J31': (17.0, 13.5, 270, 'B'),            # NVMe: socket at left, card toward +x, low parts under it
+        'J701': (62.5, 9.5, 180, 'B'),            # Wi-Fi: socket at the top edge, card down toward the HFMs
     }
 
 
@@ -299,7 +306,7 @@ def main():
                             continue
                         if side == 'F' and not is_low and overlap(b, MODULE, 0):
                             continue
-                        if not is_low and any(overlap(b, z, 0) for z in LOWZONE[side]):
+                        if not mid(parts[ref][0]) and any(overlap(b, z, 0) for z in LOWZONE[side]):
                             continue
                         if any(overlap(b, bb) for bb in boxes[side].values()):
                             continue
