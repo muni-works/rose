@@ -235,7 +235,7 @@ Why not fixed:
 
 ## 2. gryp (lymb, pro): v2 made buildable (`gen_gryp.py`)
 
-**Superseded on layout:** Cam picked direction D, with the EduLite on the tool axis ("stop A, D is the play", 2026-12-16).
+**Superseded on layout:** Cam picked direction D, with the EduLite on the tool axis ("stop A, D is the play", 2026-12-16). **Details locked by Cam 2026-12-18** (rose claude/gryp-beauty-618404 @ 4d62f6b+, GRYP-LOOK.md, numbers3.txt v4: gryp 591 g, gryp mini 434 g on chuk v3).
 See rose `claude/gryp-beauty-618404` @ 79c7756, `arm/tool/GRYP-LOOK.md` / `gryp4.py`. The drive, force and stroke numbers below
 still apply. Two known faults in this v2 drawing aren't fixed here: the chuk keep-out (§1), and a closed-pose clash.
 In the closed pose, rack_l's carrier tab and the finger top sit inside the pinion's r 11, which stops the jaws at about 16 mm
