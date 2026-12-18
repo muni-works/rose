@@ -40,7 +40,7 @@ def rows(v, sz):
         ('charger 50.4 V', 1, 90 if big else 60, 65 if big else 45, '[est]'),
         ('cortex head (Orin NX 16 GB, cameras, face, audio, shell)', 1, 1150, 1000, '[est] body/fab/BOM.csv cortex rows NOT PRICED'),
         ('IMU', 1, 25, 20, '[est]'),
-        ('e-stop + ELRS wireless e-stop', 1, 105, 85, '[est] lymb 60/35 [lymb] + ELRS'),
+        ('ELRS wireless e-stop (stop latch is on nerv)', 1, 45, 35, '[est] ELRS remote + receiver'),
         ('harness', 1, 120 if big else 90, 85 if big else 60, '[est] from lymb 85/60 [lymb]'),
         ('packaging / crate', 1, 110 if big else 60, 80 if big else 40, '[est]'),
     ]

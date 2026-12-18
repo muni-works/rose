@@ -6,7 +6,7 @@ Body: two 3.2 mm walls take the ab/ad backs, two decks, a battery tray and one n
 Skin: a closed printed shell:
   - end faces with a port for each ab/ad hub
   - a top saddle with two accessory rails, side vents, the municipal-orange accent line
-  - the rose e-stop at the rear, a carry handle
+  - nerv's control cluster (STOP latch, buttons, LEDs) through the rear top, a carry handle
   - motor caps on every hip and knee motor, thigh side covers
 The cortex head docks on a neck over the front legs.
 
@@ -99,7 +99,7 @@ def xy_plate(x0, x1, y0, y1, z, t, r=12.0):
 
 
 def body(g):
-    """frame, internals, skin, neck, e-stop, handle: {name: (mesh, material)}, body frame (hip axes at z = 0)."""
+    """frame, internals, skin, neck, handle: {name: (mesh, material)}, body frame (hip axes at z = 0)."""
     lg, a = g['leg'], g['leg'].a
     xw, wd, zl, zu, sx = g['xw'], g['wide'], g['zlo'], g['zhi'], g['skin_x']
     out = {}
@@ -110,27 +110,7 @@ def body(g):
 
     zc_n = (zl + zu) / 2                                                 # nerv on a wall: board centre height
 
-    def nerv_boxes(mode):
-        xb_, zt_, _ = nerv_frame(xw, zu)
-        return [(-xw - 1, xb_ + NERV_T + NERV_PARTS + NERV_NOTCH[0], -NERV_NOTCH[1] / 2, NERV_NOTCH[1] / 2, zt_ - NERV_W - NERV_PLUG, zu + T + 10.0)]   # board on the aft wall + notch
-
-    def free(x, y, mode):
-        blk = (x - 16, x + 16, y - 16, y + 16, s1_ - 42, s1_ - 3)
-        boxes = nerv_boxes(mode) + [(-PK[0] / 2 - 1, PK[0] / 2 + 1, -PK[1] / 2 - 1, PK[1] / 2 + 1, zl, zbt)]
-        if abs(x) > xw - 20:
-            return False                                                  # stay between the walls
-        sep = lambda b: blk[1] < b[0] or blk[0] > b[1] or blk[3] < b[2] or blk[2] > b[3] or blk[5] < b[4] or blk[4] > b[5]
-        sy_ = wd + 2.8
-        tops = [(-sx * 0.16 - 70, -sx * 0.16 + 70, -7, 7)] + [(-sx * 0.585, sx * 0.265, ys * sy_ * 0.45 - 5, ys * sy_ * 0.45 + 5) for ys in (1, -1)]
-        on_top = any(not (x + 21 < b[0] or x - 21 > b[1] or y + 21 < b[2] or y - 21 > b[3]) for b in tops)   # collar off handle + rails
-        return all(sep(b) for b in boxes) and not on_top and abs(y) + 20 < sy_ * 0.62
-    for mode in ('aft-wall',):                                           # nerv on the aft wall
-        ok = [(x, y) for y in (0.0, 32.0, 52.0) for x in sorted(np.arange(-xw + 20.0, xw - 19.0, 5.0), key=lambda x: abs(x + 50.0)) if free(x, y, mode)]
-        if ok:
-            break
-    assert ok, f'no room for the e-stop: xw {xw}, sx {sx}'
-    g['estop_x'], g['estop_y'] = ok[0]
-    g['nerv'] = mode
+    g['nerv'] = 'aft-wall'                                              # stop path: nerv's STOP latch (saddle opening) + ELRS remote
     # skin dims first: the frame is cut to fit 0.6 mm inside the skin's inner face
     sy, s0, s1 = wd + 2.8, zl - T - 7.0, zu + T + 10.0           # skin outer 3.2 mm inside the thigh's inner face
     ny, sc = nw + 6.0, zc - 6.0                                          # narrow belly below sc
@@ -186,8 +166,7 @@ def body(g):
     sk = [(xs * (xe - 22.0), ys * (wt - 14.0), 3.4) for xs in (1, -1) for ys in (1, -1)]             # skin: M3 into heat-set inserts
     nxb = g['skin_x'] - 55.0
     nk = [(nxb + dx, ys * (20.0 - 9.0), 4.5) for dx in (-18, 18) for ys in (1, -1)]                   # neck brackets (inboard), M4
-    es = [(g['estop_x'], g['estop_y'], 32.0)]                                                                 # e-stop contact block through the deck
-    dh = hx_ + sk + nk + es
+    dh = hx_ + sk + nk
     top = Q.pocket(L.rounded(-xe, -wt, xe, wt, 24), [(0, 0, 20)] + [(-xw + NERV_SO + NERV_T + NERV_PARTS + NERV_NOTCH[0] + 9.0, y, 9.0) for y in np.linspace(-NERV_NOTCH[1] / 2, NERV_NOTCH[1] / 2, 5)] + [(x, y, 7.0) for x, y, _ in dh], rim=10.0,
                    struts=Q.warren((-xe + 20, 0), (xe - 20, 0), wt - 14, 8))
     top = top.difference(L.unary_union([L.circle(x, y, d) for x, y, d in dh]))
@@ -255,19 +234,15 @@ def body(g):
     for y in (20.0, -20.0 - T):
         out[f'neck-{"l" if y > 0 else "r"}'] = (L.tri(L.to_world(CrossSection(L.rings(neck), FillRule.EvenOdd).extrude(T).translate((0, 0, y)), 'xz')), 'aluminium')
     out['neck-collar'] = (L.tri(Manifold.cylinder(26, 34, 30, 96).translate((nx, 0, nz - 6))), 'satin_black')
-    ex, ey = g['estop_x'], g['estop_y']                                            # e-stop: on the saddle, block clear of the nerv boards and pack
-    out['estop-collar'] = (trimesh.creation.cylinder(radius=20, segment=[[ex, ey, s1 + 4], [ex, ey, s1 + 7]], sections=48), 'estop_yellow')
-    out['estop-body'] = (trimesh.creation.cylinder(radius=17, segment=[[ex, ey, s1 + 7], [ex, ey, s1 + 16]], sections=48), 'motor_dark')
-    out['estop-head'] = (trimesh.creation.cylinder(radius=14, segment=[[ex, ey, s1 + 16], [ex, ey, s1 + 24]], sections=48), 'estop_red')
-    out['estop-block'] = (trimesh.creation.cylinder(radius=15, segment=[[ex, ey, s1 - 42], [ex, ey, s1 - 3]], sections=48), 'motor_dark')   # NC contact block, below the panel
-    # printed parts don't overlap: the accent band and saddle sit in the skin (inlays), the e-stop is a 22 mm
-    # panel-mount through skin + saddle, the collar is slotted over the neck plates
+    # printed parts don't overlap: the accent band and saddle sit in the skin (inlays); nerv's controls pass
+    # through skin + saddle, the collar is slotted over the neck plates
     M = lambda m: Manifold(Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
-    hole = Manifold.cylinder(40, 11.25, 11.25, 48).translate((ex, ey, s1 - 30))
+    hole = None
     xc = xb + NERV_T + 3.0                                               # nerv controls: right-angle, actuate up
     for nm_, u0, u1 in NERV_CTRL:
         y0, y1 = sorted((nb_(u0, 0)[0], nb_(u1, 0)[0]))
-        hole = hole + Manifold.cube((6.0, y1 - y0, 30.0)).translate((xc - 3.0, y0, zt))
+        c_ = Manifold.cube((6.0, y1 - y0, 30.0)).translate((xc - 3.0, y0, zt))
+        hole = c_ if hole is None else hole + c_
     out['skin'] = (L.tri(M(out['skin'][0]) - M(out['accent'][0]) - M(out['saddle'][0]) - hole), 'satin_black')
     out['saddle'] = (L.tri(M(out['saddle'][0]) - hole), 'gunmetal')
     out['neck-collar'] = (L.tri(M(out['neck-collar'][0]) - M(out['neck-l'][0]) - M(out['neck-r'][0])), 'satin_black')
