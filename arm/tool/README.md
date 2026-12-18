@@ -17,6 +17,7 @@ gryp fits lymb pro and max; gryp mini fits lymb mini.
 | render | what |
 |---|---|
 | `chuk_rs00_locked_iso.png`, `chuk_rs00_open_iso.png` | RS00 arm half + tool plate, from below, locked / open |
+| `chuk3_rs00_locked_iso.png`, `chuk3_arm_face.png` | chuk v3 (lens mount, proposed): tool locked; arm face with claws, leaves, pogo holes, latch |
 | `chuk_ring_lugs.png` | chuk ring from below: 3 lugs with lead-in steps, stop tabs, detent grooves |
 | `chuk_arm_rs00_face.png`, `chuk_arm_el05_face.png` | arm half tool face: bolts, datum pins, 9-pos contact strip at 180° |
 | `knub_mini_iso.png` | knub ball Ø64 locked on the mini chuk (lymb/pro balls: `knub_*.loon`, render opt-in `KNUB_RENDER=1`, slow) |
@@ -127,6 +128,71 @@ The knub ball clears it: it's only about r 12 at that depth.
 
 The requested 4th pocket at 180° is dropped: it sits under the pad-strip pocket and would leave a 0.4 mm web.
 Free bands for a pocket at r 19.25: about 80–118°, 242–280° and −2..+2°.
+
+## 1c. chuk v3: lens mount (proposed 2026-12-18; v2 stays until Cam picks)
+
+`gen_chuk3.py`; renders `chuk3_rs00_locked_iso.png` and `chuk3_arm_face.png`. Modelled only. The ring is gone: **the tool turns**,
+like a camera lens. J7 can make the turn itself (tool in a dock, J7 +45°), so tool changes need no hand. By hand you twist
+the tool, which leaves one fewer motion to learn.
+
+**Arm half:** one black-anodized disc, Ø60 × 10.
+- Its face is the reference.
+- A 4 mm skirt below the face holds 3 fixed claws, each 40° wide, at 0 / 120 / 240°.
+- Parts: a leaf spring on each claw, one latch pin with a flush release button on the side, and 7 pogo pins.
+- Gone from v2: the turning ring, retaining ring, shim, wave spring, ball plungers and datum pins (about 12 parts down to about 6).
+
+**Tool half:** a plate Ø48 × 5 with:
+- a Ø16 × 1.5 spigot;
+- 3 outward lugs, 40° wide, reaching r 28.1;
+- a latch hole;
+- arc-shaped contact pads.
+
+**Location, 3 constraints, nothing redundant:**
+- The spigot in its bore locates radially.
+- The plate top on the face locates axially and in tilt.
+- The latch pin in its hole sets the angle.
+
+**Clamp.**
+- The tool goes in with its lugs in the gaps between the claws (80° gaps), then turns +45°. The lugs ride onto the leaf springs.
+- Each leaf is 17-7 PH, 0.75 × 3.2 × 15, spanning the claw's end lands over a 0.6 mm relief.
+- The leaves push the lugs up, which pulls the plate onto the face. About 100 N per leaf, 300 N total, about the same as v2.
+- Leaf rate is 315–504 N/mm and stress 620–1240 MPa, depending on how the lug load spreads (est).
+- **This is the weak point to bench first:** a thicker leaf or a two-leaf stack is the fallback.
+- Twist to lock is about 1.2 N·m. J7 has the torque on every arm.
+
+**Latch.** A Ø3 pin, spring-loaded down, at r 21.5 / 20°. It rides on the plate top during the turn and drops into the hole at 45°.
+That one part gives the click, the angle datum and the anti-rotation lock. The side button lifts it. For automatic changes, the
+dock has a post that presses the button. That cam isn't drawn yet.
+
+**Contacts sequence themselves.** Seven pogo pins sit on two radii (r 18.5 and 21.5) at 90 / 150 / 210 / 270°. As the tool turns, each
+pin wipes an arc pad on the tool:
+
+| pin | pad arc | makes |
+|---|---|---|
+| GND | 47° | as soon as the tool seats |
+| 48V, CANH, CANL, MOT_A, MOT_B | last 30° | mid-turn |
+| EN | last 4° | only at lock |
+
+So mate-last enable is geometry, not a short pin. Removal reverses the order: EN breaks first. Two radii share angles because
+each pin's 45° sweep doesn't overlap the next one's.
+
+**vs v2:**
+
+| | arm half | tool half |
+|---|---|---|
+| v2 | 82 g, $106 / $42 | 34 g, $28 / $10 |
+| v3 | 55 g, $102 / $39 | 27 g, $24 / $8 |
+
+v3 also drops 2 contact positions: 48V and GND are single, not doubled. All est; see `numbers.txt`.
+The visible end becomes a plain Ø60 black disc with one button.
+
+**Costs and open items:**
+- The pogo tips wipe 45° on every change, so they need gold pads and a wear test.
+- Single 48V and GND pins: check the current per pin once a pin part is picked.
+- The tool plate holes for gryp D's top disc (0 / 90 / 270, r 19.25) now land near the r 18.5 pad track, so redo them in v3.
+- Any future tool body must be turnable (the knub ball and gryp D's round shell are).
+- Not drawn yet: the release cam, the dock, the leaf lead-in bend, and adapter pocketing (−10 g possible).
+- nogn wants this mount for the head: it would need about 2 more positions and a link spec (sent them a brief).
 
 ## 1b. knub (ball end)
 

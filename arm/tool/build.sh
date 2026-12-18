@@ -19,3 +19,6 @@ for p in mini:el05:64 lymb:rs00:72 pro:rs00:84; do n=${p%%:*}; r=${p#*:}; a=${r%
   # the ball's dense mesh can stall vcad-render for hours (outline pass, one core): opt in, capped at 5 min
   [[ -n $KNUB_RENDER ]] && { timeout 300 $R $T/k.vcad --view orbit:215,-20 --size 900 -o knub_${n}_iso.png 2>/dev/null || echo "knub_$n render skipped (timeout)"; }; done
 python3 numbers.py > numbers.txt
+# chuk v3 (lens mount, proposed): loon always, renders slow (~5-15 min) so opt in with CHUK3_RENDER=1
+python3 gen_chuk3.py --tool --locked > chuk3_rs00.loon; python3 gen_chuk3.py --arm el05 --tool --locked > chuk3_el05.loon
+[[ -n $CHUK3_RENDER ]] && { $L chuk3_rs00.loon > $T/c3.vcad; timeout 900 $R $T/c3.vcad --view orbit:215,-35 --size 800 -o chuk3_rs00_locked_iso.png 2>/dev/null; }

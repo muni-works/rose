@@ -72,3 +72,18 @@ cost per unit, USD (q1 / q10); every line is est unless labelled:
   gryp incl. tool half           203 /  138   (price ~$399 est)
   gryp mini incl. tool half      166 /  116   (price ~$249 est)
   chuk per arm (arm half)        106 /   42   vs spec's tool changer $15-25: +$17-27 per arm at q10
+
+chuk v3 (lens mount, gen_chuk3.py) - PROPOSED, v2 still the drawn design until Cam picks:
+  chuk3 arm half
+  adapter Ø60x10, disc + skirt + 3 claws, 6061 black anodized (geometry, unpocketed)     46 g
+  3 leaf springs 17-7PH 0.75x3.2x15 (geometry)                    1 g
+  latch pin Ø3 + spring + release button (est)                    2 g
+  7 pogo pins + eFuse/contact PCB (est)                           6 g
+  TOTAL                                                          55 g
+  chuk3 tool half
+  tool plate Ø48x5 + Ø16 spigot + 3 lugs, 6061 (geometry)        26 g
+  arc pads (ENIG on a thin PCB ring) (est)                        1 g
+  TOTAL                                                          27 g
+  cost q1/q10: arm half 102 / 39, tool half 24 / 8 (est)  vs v2 106 / 42 and 28 / 10
+  leaf spring (each, 100 N for 300 N clamp): rate 315-504 N/mm (point..spread load), stress 621-1242 MPa (17-7PH CH900)
+  twist to lock: ~1.2 N.m friction at the lugs (mu 0.15, r 26) - RS00 and EduLite J7 both have margin

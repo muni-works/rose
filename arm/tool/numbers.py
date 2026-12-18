@@ -92,6 +92,20 @@ def table(title, d, unit='g'):
     out.append('  %-58s %6s %s' % ('TOTAL', tot(d), unit))
     return out
 
+# ---------------------------------------------------------------- chuk v3 (lens mount, gen_chuk3.py), proposed
+import math as _m
+def _leaf(P=100.0, L=14.9, w=3.2, t=0.75, E=193e3):
+    I = w * t**3 / 12
+    return dict(k_point=48 * E * I / L**3, k_udl=384 * E * I / (5 * L**3),
+                s_point=P * L / 4 * (t / 2) / I, s_udl=P * L / 8 * (t / 2) / I)
+CHUK3_ARM = {'adapter Ø60x10, disc + skirt + 3 claws, 6061 black anodized (geometry, unpocketed)': 46,
+             '3 leaf springs 17-7PH 0.75x3.2x15 (geometry)': 1, 'latch pin Ø3 + spring + release button (est)': 2,
+             '7 pogo pins + eFuse/contact PCB (est)': 6}
+CHUK3_TOOL = {'tool plate Ø48x5 + Ø16 spigot + 3 lugs, 6061 (geometry)': 26, 'arc pads (ENIG on a thin PCB ring) (est)': 1}
+C_CHUK3_ARM = {'adapter, turned + milled claws, anodized': (55, 20, 'est'), '3 leaf springs (laser cut + formed)': (9, 3, 'est'),
+               'latch pin, spring, button': (8, 3, 'est'), '7 pogo pins': (10, 6, 'est'), 'eFuse/contact PCB': (20, 7, 'est')}
+C_CHUK3_TOOL = {'tool plate, turned': (18, 6, 'est'), 'arc-pad PCB ring': (6, 2, 'est')}
+
 L = []
 L += table('chuk arm half (stays on the arm; counted in arm mass)', CHUK_ARM)
 L += table('chuk tool half (on every tool; counts against payload)', CHUK_TOOL)
@@ -122,3 +136,13 @@ L.append('  %-28s %5d / %4d   (price ~$399 est)' % ('gryp incl. tool half', ga +
 L.append('  %-28s %5d / %4d   (price ~$249 est)' % ('gryp mini incl. tool half', ma + ta, mb + tb))
 L.append('  %-28s %5d / %4d   vs spec\'s tool changer $15-25: +$%d-%d per arm at q10' % ('chuk per arm (arm half)', na, nb, nb - 25, nb - 15))
 print('\n'.join(L))
+lf = _leaf()
+_i3 = len(L)
+L += ['', 'chuk v3 (lens mount, gen_chuk3.py) - PROPOSED, v2 still the drawn design until Cam picks:']
+L += table('  chuk3 arm half', CHUK3_ARM) + table('  chuk3 tool half', CHUK3_TOOL)
+a3, b3 = cost(C_CHUK3_ARM); c3, d3 = cost(C_CHUK3_TOOL)
+L.append('  cost q1/q10: arm half %d / %d, tool half %d / %d (est)  vs v2 %d / %d and %d / %d' % (a3, b3, c3, d3, na, nb, ta, tb))
+L.append('  leaf spring (each, 100 N for 300 N clamp): rate %.0f-%.0f N/mm (point..spread load), stress %.0f-%.0f MPa (17-7PH CH900)'
+         % (lf['k_point'], lf['k_udl'], lf['s_udl'], lf['s_point']))
+L.append('  twist to lock: ~%.1f N.m friction at the lugs (mu 0.15, r 26) - RS00 and EduLite J7 both have margin' % (300 * 0.15 * 0.026))
+print('\n'.join(L[_i3:]))
