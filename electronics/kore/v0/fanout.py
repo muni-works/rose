@@ -299,22 +299,62 @@ def main():
     rects = boxes
     lines = [f'[EcadViaSpan {l[1]:.4f} {l[2]:.4f} {VIA[0]} {VIA[1]} "{l[3]}" "F.Cu" "{layer_of(l[3])}"]'
              if isinstance(l, tuple) else l for l in lines]
-    # decap vias, via-in-pad from the back: GND -> In7 plane, a plane rail -> its
-    # region layer; routed rails are left to the router. Planned here so the
-    # router doesn't drop them across the escape lanes
+    # decap vias from the back: GND -> In7 plane, a plane rail -> its region
+    # layer; routed rails are left to the router. Every back via crosses In8, an
+    # escape layer, so under a BGA the via goes on a same-net ball position
+    # (a GND / power ball: never an escape lane) with a short B.Cu stub from
+    # the pad; via-in-pad only where no such ball is in reach
+    ballxy = defaultdict(list)
+    for ref in BGAS:
+        fp, pins = parts[ref]
+        pads = place.footprint(fp)[1]
+        for pin, net in pins.items():
+            if pin in pads:
+                ballxy[net].append(place.world(fp, *placed[ref], pads[pin]))
+    fields = [place.box(parts[r][0], *placed[r]) for r in BGAS]
+    backpads = []
+    for ref, (fp, pins) in parts.items():
+        if ref in placed and placed[ref][3] == 'B':
+            pads = place.footprint(fp)[1]
+            backpads += [(place.world(fp, *placed[ref], pads[pin]), net) for pin, net in pins.items() if pin in pads]
+    def stub_clear(a_, b_, net):
+        for (qx, qy), n_ in backpads:
+            if n_ == net:
+                continue
+            dx, dy = b_[0] - a_[0], b_[1] - a_[1]
+            L2 = dx * dx + dy * dy or 1e-9
+            t = max(0.0, min(1.0, ((qx - a_[0]) * dx + (qy - a_[1]) * dy) / L2))
+            if math.hypot(a_[0] + t * dx - qx, a_[1] + t * dy - qy) < 0.45:
+                return False
+        return True
+    used = set()
     for ref, (x, y) in place.decap_plan(parts, placed).items():
         fp, pins = parts[ref]
         if placed[ref][3] != 'B':
             continue
         pads = place.footprint(fp)[1]
         for pin, net in pins.items():
-            px, py = place.world(fp, *placed[ref], pads[pin])
             if net == 'GND':
-                lines.append(f'[EcadViaSpan {px:.4f} {py:.4f} {VIA[0]} {VIA[1]} "GND" "B.Cu" "In7.Cu"]')
-                n['capgnd'] += 1
+                to = 'In7.Cu'
             elif is_power(net) and net in assign:
-                lines.append(f'[EcadViaSpan {px:.4f} {py:.4f} {VIA[0]} {VIA[1]} "{net}" "B.Cu" "{assign[net]}"]')
-                n['cappwr'] += 1
+                to = assign[net]
+            else:
+                continue
+            pad = place.world(fp, *placed[ref], pads[pin])
+            at, kind = pad, 'pad'
+            if any(f[0] <= pad[0] <= f[2] and f[1] <= pad[1] <= f[3] for f in fields):
+                for d, b_ in sorted((math.hypot(b_[0] - pad[0], b_[1] - pad[1]), b_) for b_ in ballxy[net]):
+                    if d > 2.0:
+                        break
+                    if stub_clear(pad, b_, net):
+                        at, kind = b_, 'ball'
+                        break
+            if at not in used:
+                used.add(at)
+                lines.append(f'[EcadViaSpan {at[0]:.4f} {at[1]:.4f} {VIA[0]} {VIA[1]} "{net}" "B.Cu" "{to}"]')
+            if kind == 'ball':
+                lines.append(f'[EcadTrace {pad[0]:.4f} {pad[1]:.4f} {at[0]:.4f} {at[1]:.4f} 0.15 "B.Cu" "{net}"]')
+            n['cap' + kind] += 1
     for net, a_, b_ in webs:
         lay = PLANE_GND if net == 'GND' else layer_of(net)
         lines.append(f'[EcadTrace {a_[0]:.4f} {a_[1]:.4f} {b_[0]:.4f} {b_[1]:.4f} 0.1 "{lay}" "{net}"]')
@@ -326,7 +366,7 @@ def main():
         src = src.rstrip('\n') + '\n\n' + block
     open(place.LOON, 'w').write(src)
     split = {l: sum(1 for v in assign.values() if v == l) for l in POWER_LAYERS}
-    print(f"fanout: {n['signal']} signal microvias, {n['gnd']} GND, {n['power']} power, {n['web']} ball-field links, decap vias {n['capgnd']} GND / {n['cappwr']} power; rail regions {split}")
+    print(f"fanout: {n['signal']} signal microvias, {n['gnd']} GND, {n['power']} power, {n['web']} ball-field links, decap vias {n['capball']} on a ball position / {n['cappad']} in pad; rail regions {split}")
 
 
 if __name__ == '__main__':
