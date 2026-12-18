@@ -14,8 +14,8 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 - **Ports, spinal-cord layout (biomimetic; Cam 2026-12-17).** The bottom-edge wall as first written (4× XT30 + neck + XT90 = 98 mm) does not fit 85 mm. Limb ports branch off the sides, and pack and neck sit at the base:
   - left edge: left arm, left leg
   - right edge: right arm, right leg
-  - bottom: XT90PW(2+2)-M.G.Y pack in (LCSC C3040694) at the centre (x 56), neck XT30 beside it (x 74.5)
-  - arms at y 46, legs at y 61.5 on both side edges (mirrored)
+  - bottom: XT90PW(2+2)-M.G.Y pack in (LCSC C3040694) at the centre (x 54), neck XT30 beside it (x 74)
+  - arms at y 43, legs at y 59.8 on both side edges (mirrored); every connector face flush with the board edge
   - all ports are XT30PW(2+2)-M, 5 actuator chains max
 - **Back:** back-panel header (DNP; only for bodies where nerv is buried), aux I/O (UART, I²C, GPIO, 3V3), SWD pads, ELRS U.FL.
 

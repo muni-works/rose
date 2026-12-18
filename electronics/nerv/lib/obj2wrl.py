@@ -76,6 +76,9 @@ print('seat z0 %.2f; ' % z0, end=''); print('%s: %d mesh pins, %d pads; mirror %
       % (out.split('/')[-1], len(mpins), len(pads), m, a, d[0], d[1], err, miss))
 # board top is z = 0: the seating plane is where the body starts (lowest non-pin z); EasyEDA puts it at 0 already
 u = 1 / 2.54
+_b = [tr(p, a, m) for p in P if p[2] > 0.3]
+print('  body bbox in footprint coords (x0 y0 x1 y1, y down): %.2f %.2f %.2f %.2f; height %.2f'
+      % (min(q[0] for q in _b) + d[0], -(max(q[1] for q in _b) + d[1]), max(q[0] for q in _b) + d[0], -(min(q[1] for q in _b) + d[1]), max(p[2] for p in P)))
 def X(p):
     x, y = tr(p, a, m); return ((x + d[0]) * u, (y + d[1]) * u, p[2] * u)
 pts = [X(p) for p in P]

@@ -25,20 +25,20 @@ def anchors(W, H):
     J1 pack -> F1 -> Q1 ideal diode, flanked by Q2/Q3 hot-swap like a vertebra. Limb ports branch off both
     sides as mirrored rows (connector, FET B, FET A, TPS48111, shunt toward the spine). MCU top-left
     (brain stem under the UI), PoE + RJ45 top-right. Neck port beside the pack."""
-    X = 56.0                                          # spine centre
+    X = 54.0                                          # spine centre
     a = {
         'J3': ('T', 14.0, 'F'), 'SW2': ('T', 22.0, 'F'), 'SW3': ('T', 26.5, 'F'), 'SW4': ('T', 31.0, 'F'),
         'D30': ('T', 36.0, 'F'), 'D31': ('T', 39.5, 'F'), 'D32': ('T', 43.0, 'F'), 'D33': ('T', 46.5, 'F'),
         'SW1': ('T', 51.5, 'F'), 'J2': ('T', 101.0, 'F'),
-        'J1': ('B', X, 'F'), 'J15': ('B', 74.5, 'F'),
+        'J1': ('B', X, 'F'), 'J15': ('B', 74.0, 'F'),
         'F1': (X, 33.3, 90, 'F'), 'Q1': (X, 16.5, 90, 'F'), 'Q2': (X - 12.5, 16.5, 90, 'F'), 'Q3': (X + 12.5, 16.5, 90, 'F'),
-        'U7': (27.0, 20.0, 0, 'F'),
-        'L3': (83.0, 9.5, 0, 'F'), 'U22': (80.0, 22.5, 0, 'F'),            # PoE boost under the RJ45's shoulder
+        'U7': (26.0, 20.0, 0, 'F'),
+        'L3': (82.7, 9.5, 0, 'F'), 'U22': (80.0, 22.5, 0, 'F'),            # PoE boost under the RJ45's shoulder
         'H1': (3.5, 3.5, 0, 'F'), 'H2': (W - 3.5, 3.5, 0, 'F'), 'H3': (3.5, H - 3.5, 0, 'F'), 'H4': (W - 3.5, H - 3.5, 0, 'F'),
         # neck block above its port
         'Q25': (72.5, 52.0, 0, 'F'), 'Q15': (72.5, 45.5, 0, 'F'), 'U15': (72.5, 49.0, 0, 'B'),
     }
-    rows = {1: ('L', 46.0), 2: ('L', 61.5), 3: ('R', 46.0), 4: ('R', 61.5)}      # port n: L/R arm, L/R leg
+    rows = {1: ('L', 43.0), 2: ('L', 59.8), 3: ('R', 43.0), 4: ('R', 59.8)}      # port n: L/R arm, L/R leg
     for n, (side, y) in rows.items():
         a['J1%d' % n] = (side, y, 'F')
         m = (lambda x: x) if side == 'L' else (lambda x: W - x)
@@ -85,16 +85,17 @@ def inside(b):
     e = 1e-6
     return b[0] >= MARGIN - e and b[1] >= MARGIN - e and b[2] <= W - MARGIN + e and b[3] <= H - MARGIN + e
 
-def edge_place(cy, pads, edge, along):
+def edge_place(cy, pads, edge, along, flush=False):
     pc = (sum(p[0] for p in pads.values()) / len(pads), sum(p[1] for p in pads.values()) / len(pads))
     cc = ((cy[0] + cy[2]) / 2, (cy[1] + cy[3]) / 2)
     out = {'L': (-1, 0), 'R': (1, 0), 'T': (0, -1), 'B': (0, 1)}[edge]
     a = max((0, 90, 180, 270), key=lambda a: sum(d * o for d, o in zip(rot((cc[0] - pc[0], cc[1] - pc[1]), a), out)))
     b = box(cy, 0, 0, a)
-    if edge == 'L': x, y = MARGIN - b[0], along - (b[1] + b[3]) / 2
-    elif edge == 'R': x, y = W - MARGIN - b[2], along - (b[1] + b[3]) / 2
-    elif edge == 'T': x, y = along - (b[0] + b[2]) / 2, MARGIN - b[1]
-    else: x, y = along - (b[0] + b[2]) / 2, H - MARGIN - b[3]
+    E = -0.25 if flush else MARGIN   # connectors: body face flush with the edge (courtyard is body + 0.25)
+    if edge == 'L': x, y = E - b[0], along - (b[1] + b[3]) / 2
+    elif edge == 'R': x, y = W - E - b[2], along - (b[1] + b[3]) / 2
+    elif edge == 'T': x, y = along - (b[0] + b[2]) / 2, E - b[1]
+    else: x, y = along - (b[0] + b[2]) / 2, H - E - b[3]
     return round(x, 2), round(y, 2), a
 
 def main():
@@ -132,7 +133,7 @@ def main():
         if ref not in parts:
             continue
         if isinstance(sp[0], str):
-            x, y, a = edge_place(*fps[ref], sp[0], sp[1]); side = sp[2]
+            x, y, a = edge_place(*fps[ref], sp[0], sp[1], ref.startswith('J')); side = sp[2]
         else:
             x, y, a, side = sp
         b = put(ref, x, y, a, side)

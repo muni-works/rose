@@ -95,7 +95,8 @@ def pad(num, x, y, w, h):
             f'(layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25))')
 
 
-def footprint(name, descr, pads, body, court):
+def footprint(name, descr, pads, body, court, rect=None):
+    """body/court: half-sizes about the origin; rect (x0, y0, x1, y1) instead places an off-centre body (connectors)."""
     bx, by = body
     cx, cy = court
     lines = [f'(footprint "{name}"\n  (version 20241229)\n  (generator "gen_lib.py")\n  (layer "F.Cu")\n  (descr "{descr}")\n  (attr smd)',
@@ -104,6 +105,11 @@ def footprint(name, descr, pads, body, court):
              f'  (fp_rect (start {-bx:.3f} {-by:.3f}) (end {bx:.3f} {by:.3f}) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))',
              f'  (fp_rect (start {-cx:.3f} {-cy:.3f}) (end {cx:.3f} {cy:.3f}) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
              f'  (fp_circle (center {-bx - 0.6:.3f} {-by:.3f}) (end {-bx - 0.45:.3f} {-by:.3f}) (stroke (width 0.15) (type solid)) (fill yes) (layer "F.SilkS"))']
+    if rect:                                 # off-centre body: replace the centred Fab/CrtYd rects
+        x0, y0, x1, y1 = rect
+        lines[3] = f'  (fp_rect (start {x0:.3f} {y0:.3f}) (end {x1:.3f} {y1:.3f}) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))'
+        lines[4] = f'  (fp_rect (start {x0 - 0.25:.3f} {y0 - 0.25:.3f}) (end {x1 + 0.25:.3f} {y1 + 0.25:.3f}) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))'
+        lines[5] = f'  (fp_circle (center {x1 + 0.8:.3f} {y0:.3f}) (end {x1 + 0.95:.3f} {y0:.3f}) (stroke (width 0.15) (type solid)) (fill yes) (layer "F.SilkS"))'
     lines += pads
     lines.append(')')
     open(os.path.join(ROOT, 'nerv.pretty', name + '.kicad_mod'), 'w').write('\n'.join(lines) + '\n')
@@ -128,7 +134,8 @@ def write_fps():
     # XT30PW(2+2)-M: origin on power pin 1; +y toward the signal pins; signals stacked toward the
     # mating face (-x). Offsets 1.23 / 3.23 read from an ambiguous dimension: meter-check (as torc A24).
     pads = [th(1, 0, 0, 3.2, 1.9), th(2, 0, 5.0, 3.2, 1.9), th(3, -1.23, 8.85, 1.6, 1.0), th(4, -3.23, 8.85, 1.6, 1.0)]
-    footprint('AMASS_XT30PW22_M', 'Amass XT30PW(2+2)-M.G, 1 VBUS 2 GND 3 CAN_H 4 CAN_L (torc A24 map); mating face at -x', pads, (6.0, 7.8), (6.5, 8.3))
+    footprint('AMASS_XT30PW22_M', 'Amass XT30PW(2+2)-M.G, 1 VBUS 2 GND 3 CAN_H 4 CAN_L (torc A24 map); mating face at -x', pads, (6.0, 7.8), (6.5, 8.3),
+              rect=(-11.73, -3.50, 0.80, 12.00))   # body from the Amass/EasyEDA model (C19268030), pin-aligned exactly
     # XT90PW(2+2)-M.G.Y: power 2x D3.8 holes 10.9 apart (pin 1 = +), signals D1.8 on the centreline,
     # 4.65 / 9.40 behind the power row (OPEN), holding tabs 2x 1.5x0.6 at 18.9 apart, 15.2 back (drilled 1.7).
     pads = [th(1, -5.45, 0, 6.0, 3.8), th(2, 5.45, 0, 6.0, 3.8), th(3, 0, 9.40, 2.6, 1.8), th(4, 0, 4.65, 2.6, 1.8),
@@ -155,7 +162,8 @@ def write_fps():
         pads.append(th(n, x * i, 0.800 * i, 1.6, 1.02))
     pads += [th('SH', -0.3175 * i, -0.125 * i, 2.3, 1.57), th('SH', 0.3175 * i, -0.125 * i, 2.3, 1.57)]
     pads += [f'  (pad "" np_thru_hole circle (at {x * i:.3f} 0) (size 3.25 3.25) (drill 3.25) (layers "*.Cu" "*.Mask"))' for x in (-0.25, 0.25)]
-    footprint('Bel_0826-1X1T-HS-F', 'Bel 0826-1X1T-HS-F 4PPoE 100 W MagJack, drawing 08261X1THS-F rev A', pads, (8.2, 16.4), (8.9, 17.0))
+    footprint('Bel_0826-1X1T-HS-F', 'Bel 0826-1X1T-HS-F 4PPoE 100 W MagJack, drawing 08261X1THS-F rev A', pads, (8.2, 16.4), (8.9, 17.0),
+              rect=(-9.50, -11.58, 9.50, 21.82))   # body from the EasyEDA model of the HT-F sibling (C3179450); face at -y
 
 
 if __name__ == '__main__':
