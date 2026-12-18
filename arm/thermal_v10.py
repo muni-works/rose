@@ -40,7 +40,11 @@ H, ETA_REF, ETA_P, H_IN, PHI, DT = 10.0, 0.7, 0.5, 5.0, 0.5, 95.0
 MANUAL = {'RS04': (40.0, 27.0, 0.16, 0.345), 'RS02': (7.0, 7.0, 0.55, 0.150), 'RS00': (5.0, 4.7, 1.5, 0.150),
           # RS03 (lymb max wrist): manual 261013 - rated 20 N.m on a 215 x 220 mm Al sink, 13 A pk rated phase current
           # (the manual's motor table; its driver table says 12 - 13 is the hotter, conservative read), 0.39 ohm line (vendor page)
-          'RS03': (20.0, 13.0, 0.39, (0.215, 0.220))}
+          'RS03': (20.0, 13.0, 0.39, (0.215, 0.220)),
+          # EL05 (lymb mini): EL series sheet 2026-09-22 - 2.72 ohm line, Kt 0.94 N.m/A rms; its 1.1 N.m stall rating on a
+          # 150 x 150 plate (fork RATING's basis) -> 1.17 A rms = 1.65 A pk. (The manual's 1.8 N.m on a 70 x 70 sink gives a
+          # negative R_int in this lumped model, so the plate-rated stall point is used.)
+          'EL05': (1.1, 1.1 / 0.94 * math.sqrt(2), 2.72, 0.150)}
 FLANK = float(os.environ.get('LYMB_FLANK', 0.0))
 BARREL = float(os.environ.get('LYMB_BARREL', 1.0))   # v10.3: open annulus + a dot-grid round the ring's circumference
 J3_GRID = float(os.environ.get('LYMB_J3_GRID', 0.95))   # J3's grid open area vs the old 4-face 29 % grid: v10.5 = 3 faces (front clean) at 1.4 / 2.2 hex (37 %) = 0.75 x 37 / 29 = 0.95
@@ -251,7 +255,7 @@ if __name__ == '__main__':
     # 2026-12-18: the lymb max writes its own table (fork_checks.derate reads it when F.MAX), so a max run can't move
     # the lymb's / mini's holds
     json.dump({j: round(min(1.0, fv / fb), 3) for j, (fb, fs, fv) in fo.items()},
-              open(os.path.join(HERE, 'thermal_max.json' if F.MAX else 'thermal_v10.json'), 'w'), indent=1)
+              open(os.path.join(HERE, 'thermal_max.json' if F.MAX else 'thermal_lymb-mini.json' if F.LYMB_MINI else 'thermal_v10.json'), 'w'), indent=1)
     fb, fs, fv = fo['J2']
     print('\nJ2 hold, model jaws: bare %.2f kg; skinned, no vents %.2f kg; vented %.2f kg   (skin derating = f_config / f_bare)'
           % (j2_hold(1.0), j2_hold(fs / fb), j2_hold(fv / fb)))

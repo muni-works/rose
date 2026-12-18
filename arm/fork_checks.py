@@ -100,7 +100,7 @@ def derate(j):
     if not F.V10:
         return 1.0
     import json
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'thermal_max.json' if getattr(F, 'MAX', False) else 'thermal_v10.json')
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'thermal_max.json' if getattr(F, 'MAX', False) else 'thermal_lymb-mini.json' if getattr(F, 'LYMB_MINI', False) else 'thermal_v10.json')
     return json.load(open(f)).get(j, 1.0) if os.path.exists(f) else 1.0
 
 
