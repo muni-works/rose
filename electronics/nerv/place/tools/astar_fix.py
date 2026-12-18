@@ -27,8 +27,8 @@ mm, to_mm = pcbnew.FromMM, pcbnew.ToMM
 board = pcbnew.LoadBoard(sys.argv[1])
 report = json.load(open(sys.argv[2]))
 SIG = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.In5_Cu, pcbnew.In6_Cu, pcbnew.B_Cu]   # nerv 8L: In3 power split, In4 +3V3
-ALL = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
-planes = {z.GetNetname(): z.GetLayer() for z in board.Zones() if z.GetLayer() in (pcbnew.In1_Cu, pcbnew.In4_Cu)}
+ALL = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.In5_Cu, pcbnew.In6_Cu, pcbnew.B_Cu]   # nerv 8L
+planes = {z.GetNetname(): z.GetLayer() for z in board.Zones() if z.GetLayer() in (pcbnew.In1_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu)}   # GND, VBUS48, +3V3 planes
 
 pads, tracks, vias = [], [], []
 for f in board.GetFootprints():
