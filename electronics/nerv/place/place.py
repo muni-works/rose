@@ -38,8 +38,13 @@ def anchors(W, H):
         'J4': ('L', 14.0, 'B'), 'M1': ('L', 25.5, 'B'),
         'C7': (44.8, 32.4, 90, 'F'),                 # input bulk can on top beside F1 (no cans on the back, Cam)
         # neck block above its port
+        # SPI CAN controllers spread into the free top-right (was the RJ45 corner): left half was the routing choke
+        'U18': (104.0, 22.0, 0, 'F'), 'U19': (92.0, 22.0, 0, 'F'), 'U20': (80.0, 22.0, 0, 'F'),
+        # their decoupling (shared rails, so the packer can't tell which IC they serve): 3V3 + 5V beside each
+        'C35': (103.0, 26.3, 0, 'F'), 'C38': (105.4, 26.3, 0, 'F'), 'C36': (91.0, 26.3, 0, 'F'), 'C39': (93.4, 26.3, 0, 'F'),
+        'C37': (79.0, 26.3, 0, 'F'), 'C40': (81.4, 26.3, 0, 'F'),
         # T1 MDI: CMC by the neck GH-10, CM termination node right beside it (TI 9.2.1.1)
-        'L4': (79.2, 63.2, 90, 'F'), 'C88': (75.4, 62.2, 90, 'F'), 'R46': (75.4, 64.7, 90, 'F'),
+        'L4': (79.2, 63.2, 90, 'F'), 'C88': (75.4, 62.2, 90, 'F'), 'R46': (75.4, 65.2, 90, 'F'),
         'Q25': (72.5, 52.0, 0, 'F'), 'Q15': (72.5, 45.5, 0, 'F'), 'U15': (72.5, 49.0, 0, 'B'),
     }
     rows = {1: ('L', 43.0), 2: ('L', 59.8), 3: ('R', 43.0), 4: ('R', 59.8)}      # port n: L/R arm, L/R leg
