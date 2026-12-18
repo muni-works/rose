@@ -232,3 +232,16 @@ Both carry the same SoC I/O, so section 8's PCIe switch, I210, µPD720202 and PT
 **Recommended:** kore v1 = **rCore-Q8550 + our carrier** (smallest, BGA). Fallback: the Lantronix 8550CS (3.7 V in, PMIC confirmed). Keep chip-down QCS8550 as kore v2 once there's volume and Qualcomm access.
 
 **Next:** a sales inquiry to Radxa (price, MOQ, pinout/footprint docs, carrier reference). This is vendor contact, so it's Cam's call.
+
+## 11. Cam: "we need to find something open" (2026-12-17)
+**Open** means public datasheet, TRM, PMIC and reference schematics, with no NDA or allocation. That rules out the QCS8550, chip-down or core: Qualcomm docs are gated.
+
+| option | NPU | CPU | open? | stock (CircuitHub) | price | label |
+|---|---|---|---|---|---|---|
+| **TI TDA4VH / AM69A** (J784S4, FCBGA1414) | **32 TOPS** | 8 × A72 | **yes**: public TRM, datasheet, TPS6594 PMIC (2k+ in stock), open EVM schematics | TDA4VH 8; AM69A 0 (18-wk lead at Digi-Key) | ~$452 (Octopart AM69A) | [S] |
+| TI TDA4VM / AM68A (J721E/J721S2) | 8 TOPS | 2 × A72 | **yes**; BeagleBone AI-64 is fully open hardware | 489 / 230 | ~$100? | [S] stock, [G] price |
+| Rockchip RK3588 + M.2 NPU (Hailo-8/DX-M1) | 6 + 13–25 | 4 × A76 + 4 × A55 | mostly: datasheet, TRM and RK806 docs circulate publicly; Rock 5B schematics public | LCSC ~40 | $66 + ~$150 card | [S] |
+
+**The trade-off:**
+- Only TI is truly open, and only the J784S4 (TDA4VH/AM69A) has a strong NPU. It's expensive (~$450 a chip) and thin on stock (8 now; 18-week lead time).
+- In-stock TI (TDA4VM/AM68A) is open but has only 8 TOPS and a weak CPU.
