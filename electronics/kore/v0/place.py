@@ -29,8 +29,8 @@ GPU = J(32.80, 18.81)                                     # SoC centroid: the mo
 PLATE_HOLES = [J(12.15, 33.21), J(53.45, 33.21), J(12.15, 4.41), J(53.45, 4.41)]    # 4x 3.2, plate
 ANCHORS = {   # ref: (x, y, rot, side)
     'U_SOC': (GPU[0], GPU[1], 0, 'F'),
-    'U_DRAM0': (16.4, GPU[1], 0, 'F'),    # left of the SoC, CH0 edge, between the plate holes
-    'U_DRAM1': (53.2, GPU[1], 0, 'F'),    # right: CH1 leaves the top edge and turns right [the holes leave no room above]
+    'U_DRAM0': (16.4, GPU[1], 180, 'F'),  # left of the SoC, CH0 edge; 180 so D0A/D0B face their SoC rows (crossings 2080 -> 472) [kore]
+    'U_DRAM1': (52.0, GPU[1], 180, 'F'),  # right: CH1 leaves the top edge and turns right [the holes leave no room above]; 180 (crossings 1824 -> 529) [kore]
     'U_PMIC': (GPU[0], 4.5, 0, 'F'),      # top band between the plate holes
     'J_EDGE': (EDGE_X, 43.75, 0, 'F'),
     'H1': J(1.00, 37.66) + (0, 'F'), 'H2': J(64.60, 38.05) + (0, 'F'),       # 2x 2.75, carrier standoffs
