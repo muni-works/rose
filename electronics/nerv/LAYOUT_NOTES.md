@@ -62,7 +62,7 @@ Revisit only if the first pass shows a channel shortage that isn't a pad-escape 
   - 2× Ø1.80 signal holes on the centreline between them, at 4.65 and 9.40 mm behind the power row (stacked in depth, like the XT30).
   - 2× 1.50 × 0.6 slotted holding tabs, 18.90 apart, 15.20 back.
 - **Polarity:** the housing is moulded with **+ and −**. Seen from the mating face, + is at the top and − at the bottom in the drawing, so the board footprint must put VIN on the + pin.
-- **Signal pins:** no H/L labels. They carry hart CAN (250 kbit/s). Proposed map, matching the XT30 rule (CAN_H at the rear, CAN_L toward the face): the 9.40 mm hole is CAN_H and the 4.65 mm hole is CAN_L. **Confirm against hart's XT90 harness**: it's open, and a swap only kills hart CAN, which is optional by spec.
+- **Signal pins:** no H/L labels. They carry hart CAN (250 kbit/s). Proposed map, matching the XT30 rule (CAN_H at the rear, CAN_L toward the face): the 0.65 mm hole is CAN_H and the 4.65 mm hole is CAN_L (holes corrected from the Amass spec 2026-12-17; they were 4.65/9.40). **Confirm against hart's XT90 harness**: it's open, and a swap only kills hart CAN, which is optional by spec.
 
 ## Open before layout
 - hart XT90 (2+2) signal-pin H/L: check against hart's harness.

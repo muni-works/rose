@@ -9,7 +9,7 @@
 | TPS23881B1 | SLVSF... Table 5-1 + Fig 5-1 (RTQ 56-pin VQFN); AUTO = 52 per the pinout figure |
 | BEL_0826_1X1T_HS, Bel_0826-1X1T-HS-F | Bel drawing 08261X1THS-F rev A: schematic p.2, footprint p.4 |
 | AMASS_XT30PW22_M | Amass XT30PW(2+2)-M.G spec land; pin map = torc A24 (LAYOUT_NOTES.md) |
-| AMASS_XT90PW22_M | Amass XT90PW(2+2)-M.G.Y spec land (signal offsets OPEN) |
+| AMASS_XT90PW22_M | Amass XT90PW(2+2)-M.G.Y spec sheet p.2 land (fixed 2026-12-17: signals 0.65/4.65 face-side, slots at 9.40) |
 | Fuse_Littelfuse_456_40A | Littelfuse 456 series datasheet, 40 A recommended pad layout |
 | ELRS_RP1_PADS | PLACEHOLDER castellated 4-pad land for an RP1-class ELRS RX (OPEN) |
 """
@@ -138,9 +138,17 @@ def write_fps():
               rect=(-11.73, -3.50, 0.80, 12.00))   # body from the Amass/EasyEDA model (C19268030), pin-aligned exactly
     # XT90PW(2+2)-M.G.Y: power 2x D3.8 holes 10.9 apart (pin 1 = +), signals D1.8 on the centreline,
     # 4.65 / 9.40 behind the power row (OPEN), holding tabs 2x 1.5x0.6 at 18.9 apart, 15.2 back (drilled 1.7).
-    pads = [th(1, -5.45, 0, 6.0, 3.8), th(2, 5.45, 0, 6.0, 3.8), th(3, 0, 9.40, 2.6, 1.8), th(4, 0, 4.65, 2.6, 1.8),
-            th('MP', -9.45, 15.2, 2.4, 1.7), th('MP', 9.45, 15.2, 2.4, 1.7)]
-    footprint('AMASS_XT90PW22_M', 'Amass XT90PW(2+2)-M.G.Y, 1 + 2 - 3 CAN_H 4 CAN_L (signals OPEN); mating face at -y', pads, (10.4, 13.8), (11.0, 16.5))
+    # Amass XT90PW(2+2)-M.G.Y spec sheet p.2 (安装孔尺寸示意图), re-read 2026-12-17: power holes D3.8, 10.90 apart; signal
+    # holes D1.8 on the centreline at 0.65 and 4.65 mm from the power row, on the MATING-FACE side; two 1.50 x 0.60
+    # hold-down slots 18.90 apart at 9.40. Body 20.8 x 27.6, 10.2 tall; rear wall ~3.0 behind the power row (27.6 -
+    # 15.2 - 9.4). Face at -y. CAN_H on the hole nearer the rear (0.65), CAN_L on 4.65 (XT30 rule; check hart harness).
+    slot = lambda x, y: (f'  (pad "MP" thru_hole oval (at {x:.3f} {y:.3f}) (size 1.200 2.100) (drill oval 0.600 1.500) '
+                         f'(layers "*.Cu" "*.Mask"))')
+    pads = [th(1, -5.45, 0, 6.0, 3.8), th(2, 5.45, 0, 6.0, 3.8),   # + side as before: confirm against the + mark on a part
+            th(3, 0, -0.65, 2.6, 1.8), th(4, 0, -4.65, 2.6, 1.8),
+            slot(-9.45, -9.40), slot(9.45, -9.40)]
+    footprint('AMASS_XT90PW22_M', 'Amass XT90PW(2+2)-M.G.Y, 1 + 2 - 3 CAN_H 4 CAN_L; spec p.2 land; mating face at -y', pads, (10.4, 13.8), (11.0, 16.5),
+              rect=(-10.40, -24.60, 10.40, 3.00))
     # Littelfuse 456 series 40 A (0456040.DR): recommended pad layout, pads 3.79 x 5.65, gap 5.72, 13.3 overall
     pads = [pad(1, -4.755, 0, 3.79, 5.65), pad(2, 4.755, 0, 3.79, 5.65)]
     footprint('Fuse_Littelfuse_456_40A', 'Littelfuse NANO2 456 series 40 A, datasheet recommended pad layout', pads, (6.25, 2.22), (7.0, 3.1))

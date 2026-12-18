@@ -14,7 +14,7 @@ BODY = {
 }
 EASYEDA = {   # LCSC/EasyEDA meshes (downloaded with Cam's OK 2026-12-17), pin-aligned by lib/obj2wrl.py
     'AMASS_XT30PW22_M': 'XT30PW22_M',            # C19268030
-    'AMASS_XT90PW22_M': ('XT90PW22_M', '--rot', '180', '--fit'),   # C3040694: its pins disagree with our land (STATUS), so face it by hand: power pins on ours
+    'AMASS_XT90PW22_M': 'XT90PW22_M',   # C3040694, pin-aligned (land fixed to the Amass spec 2026-12-17)
     'Bel_0826-1X1T-HS-F': 'Bel_0826-1X1T-HT-F',  # C3179450, HT-F sibling of our HS-F, same body
 }
 STOCK = {'TI_DGX0019A_VSSOP-19': KI3D + '/Package_SO.3dshapes/TSSOP-20_4.4x5mm_P0.5mm.wrl'}
