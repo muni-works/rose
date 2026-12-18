@@ -51,17 +51,17 @@ gryp mini: pinion pitch r 8 mm, EduLite 05 (sheet)
   jaw speed at no-load: 360 mm/s per side (cap in firmware to ~100)
   stroke 30 mm/side, 0-60 mm opening
 
-knub ball (gen_chuk.py --knub D; PA12, 2 mm wall, mounts on the chuk like any tool, no pads):
-  mini  Ø64   34 g (geometry, PA12 1.01)
-  lymb  Ø72   40 g (geometry, PA12 1.01)
-  pro   Ø84   51 g (geometry, PA12 1.01)
+knub ball (gen_chuk3.py --knub D, v3 plate; PA12, 2 mm wall, mounts on the chuk like any tool, no pads):
+  mini  Ø64   32 g (geometry, PA12 1.01)
+  lymb  Ø72   39 g (geometry, PA12 1.01)
+  pro   Ø84   49 g (geometry, PA12 1.01)
 
 payload left (kg) at the chuk (published, continuous, straight out) after each end effector; chuk arm half counted in the arm:
-  arm     publ    bare chuk      knub ball     gryp 576 g  gryp mini 402 g
-  mini    0.60         0.60      0.57 (34g)           0.02             0.20
-  lymb    1.00         1.00      0.96 (40g)           0.42             0.60
-  pro     3.00         3.00      2.95 (51g)           2.42             2.60
-  (the chuk arm half adds ~58 g past the bare disc: re-run each arm's payload model with it; not done here)
+  arm     publ    bare chuk      knub ball     gryp 569 g  gryp mini 395 g
+  mini    0.60         0.60      0.57 (32g)           0.03             0.20
+  lymb    1.00         1.00      0.96 (39g)           0.43             0.60
+  pro     3.00         3.00      2.95 (49g)           2.43             2.60
+  (the chuk v3 arm half adds ~31 g past the bare disc: re-run each arm's payload model with it; not done here)
 
 cost per unit, USD (q1 / q10); every line is est unless labelled:
   chuk arm half                  106 /   42

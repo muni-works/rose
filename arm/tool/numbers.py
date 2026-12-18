@@ -63,7 +63,7 @@ def knub_mass(D, w=2.0, cut=6.0):
     R, r = D / 2, D / 2 - w
     hcut = cut + 5.0                                                  # cap height removed above the plate bottom
     shell = (4 / 3 * math.pi * (R**3 - r**3) - (cap(R, hcut) - cap(r, max(hcut - w, 0)))) / 1000
-    plate = (math.pi * 26**2 * 5 + 3 * 30 / 360 * math.pi * (28.8**2 - 25.5**2) * 3) / 1000
+    plate = (math.pi * 24**2 * 5 + math.pi * 8**2 * 1.5 + 3 * 40 / 360 * math.pi * (28.1**2 - 23.5**2) * 1.65) / 1000   # chuk v3 plate
     return round(shell * PA12 + plate * PA12 + 2)                     # +2 g bushings + bore inserts (est)
 KNUB_D = {'mini': 64, 'lymb': 72, 'pro': 84}   # mini = chuk OD (Ø64) so it reads as a ball, not a cap; est
 
@@ -117,8 +117,8 @@ L.append('')
 L += grip(10, 'gryp'); L += ['  stroke 50 mm/side, 0-100 mm opening (v2 geometry kept); racks 72 = travel + 2r + 2']
 L += grip(8, 'gryp mini'); L += ['  stroke 30 mm/side, 0-60 mm opening']
 L.append('')
-g_tool, m_tool = tot(GRYP) + tot(CHUK_TOOL), tot(MINI) + tot(CHUK_TOOL)
-L.append('knub ball (gen_chuk.py --knub D; PA12, 2 mm wall, mounts on the chuk like any tool, no pads):')
+g_tool, m_tool = tot(GRYP) + tot(CHUK3_TOOL), tot(MINI) + tot(CHUK3_TOOL)   # chuk v3 tool half (Cam 2026-12-18)
+L.append('knub ball (gen_chuk3.py --knub D, v3 plate; PA12, 2 mm wall, mounts on the chuk like any tool, no pads):')
 for arm, D in KNUB_D.items(): L.append('  %-5s Ø%d  %3d g (geometry, PA12 1.01)' % (arm, D, knub_mass(D)))
 L.append('')
 L.append('payload left (kg) at the chuk (published, continuous, straight out) after each end effector; chuk arm half counted in the arm:')
@@ -126,7 +126,7 @@ L.append('  %-5s %6s %12s %14s %14s %16s' % ('arm', 'publ', 'bare chuk', 'knub b
 for arm, p in (('mini', 0.6), ('lymb', 1.0), ('pro', 3.0)):
     k = knub_mass(KNUB_D[arm])
     L.append('  %-5s %6.2f %12.2f %9.2f (%2dg) %14.2f %16.2f' % (arm, p, p, p - k / 1000, k, p - g_tool / 1000, p - m_tool / 1000))
-L.append('  (the chuk arm half adds ~%d g past the bare disc: re-run each arm\'s payload model with it; not done here)' % (tot(CHUK_ARM) - 24))
+L.append('  (the chuk v3 arm half adds ~%d g past the bare disc: re-run each arm\'s payload model with it; not done here)' % (tot(CHUK3_ARM) - 24))
 L.append('')
 L.append('cost per unit, USD (q1 / q10); every line is est unless labelled:')
 for title, d in (('chuk arm half', C_CHUK_ARM), ('chuk tool half', C_CHUK_TOOL), ('gryp mechanics+motor', C_GRYP), ('gryp mini mechanics+motor', C_MINI), ('knub ball (any size)', C_KNUB)):
