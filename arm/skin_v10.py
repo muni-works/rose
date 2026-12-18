@@ -26,7 +26,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..'))
 import numpy as np
 import trimesh
-from manifold3d import Manifold
+from manifold3d import Manifold, OpType
 import rose_fork as F
 import rose_arm_geom as Gm
 
@@ -545,6 +545,17 @@ def skin_parts():
     hyd = lambda j: DRUM_WD * Rp[j]   # the tube drums' face half width (the sleeves never set it wider)
     if ROOTS and 'tube' in ID:
         st = roots(st, [(U - Rp['J4'] - GAP, -1, hyd('J4'), Rp['J4'])])   # J2: the cup holds the drum there
+    if FINISH and 'tube' in ID and os.environ.get('LYMB_ID_J2SADDLE', '1') == '1':
+        # 2026-12-18 (Cam: "an inelegance below the shoulder"): the loft began flat just outside J2's seam circle, so seen
+        # side-on its end was a straight cut whose corners overhung the drum with a wedge gap. Carry the first section
+        # back into the drum until its corners are inside the seam circle: seam_cut then leaves a true saddle, coaxial
+        # with J2, a constant GAP all the way round the drum at every J2 angle.
+        s0, a0, b0, c0 = st[0]
+        ext = max(a0, b0 + abs(c0))
+        x_in = math.sqrt(max((Rp['J2'] + GAP) ** 2 - ext ** 2, 0.0)) - 4.0
+        if x_in < s0 - 1.0:
+            st = [(float(x), a0, b0, c0) for x in np.linspace(x_in, s0, 6)[:-1]] + list(st)
+            LOFTS['_j2ext'] = s0   # skin_parts carves this end round the cup's sweep (the cup is built after)
     ua = sleeve(st, origin=(0, 0, zs))
     LOFTS['upper'] = dict(st=st, kw=dict(origin=(0, 0, zs)), seams=[seam('J2'), seam('J4')], split=X3, front=None)
     for j in ('J2', 'J4'):
@@ -851,6 +862,23 @@ def skin_parts():
         rj = F.J1M['d'] / 2 * 1e3 + 6.5
         ring = Manifold(_mm(cyl([0, 0, zo - 3.0], [0, 0, zo - GAP], rj, 128))) - Manifold(_mm(cyl([0, 0, zo - 4], [0, 0, zo], F.J1M['d'] / 2 * 1e3 + 1.5, 128)))
         out.append(('flank-J1', 'base', loc(_tm(ring), 'base'), 'puck'))
+    if LOFTS.get('_j2ext') is not None and any(p[0] == 'turret' for p in out):
+        # the saddled J2 end reaches lower than the flat end did: take from it (only below the old start, x < s0) whatever
+        # the cup passes through over J2's travel (-180 .. +15, 2 deg past each end), in the upper's zero-pose frame
+        cJ = np.array(F.ORIGIN['upper']) * 1e3
+        iu = [k for k, p in enumerate(out) if p[0] == 'upper'][0]
+        tm = [p for p in out if p[0] == 'turret'][0]
+        Tw = Manifold(_mm(tm[2].copy().apply_translation(o(tm[1]))))
+        Tw = Tw ^ Manifold.cube([300.0, 300.0, 300.0]).translate((np.array(LOFTS['_misc']['J']['J2'], float) - 150.0).tolist())
+        sw = []
+        for d in np.arange(-182.0, 17.5, 2.0):
+            T = F.fk({'J2_sho_pitch': math.radians(d)})
+            Ru, tu = np.array(T['upper'][0]), np.array(T['upper'][1]) * 1e3
+            M = np.eye(4); M[:3, :3] = Ru.T; M[:3, 3] = cJ - Ru.T @ tu    # world -> upper's zero-pose world
+            sw.append(Tw.transform(M[:3, :]))
+        sw = Manifold.batch_boolean(sw, OpType.Add) ^ Manifold.cube([LOFTS['_j2ext'] + 500.0, 1000.0, 1000.0]).translate([-500.0, -500.0, -500.0])
+        nm_, l_, m_, mat_ = out[iu]
+        out[iu] = (nm_, l_, loc(_tm(Manifold(_mm(m_.copy().apply_translation(o(l_)))) - sw), l_), mat_)
     if os.environ.get('LYMB_SEAM_PREVIEW') == 'y0':   # render-only: the split-halves option's parting line (y = 0, 0.7 mm)
         slab = Manifold.cube([4000.0, 0.7, 4000.0]).translate([-2000.0, -0.35, -2000.0])
         out = [(nm, l, _tm(Manifold(_mm(m)) - slab) if nm in ('upper', 'upperd', 'fore', 'wrist', 'turret') else m, mat) for nm, l, m, mat in out]
