@@ -35,7 +35,7 @@ GAP_MIN = SPACING + 1.0
 CLEAR = 5.0            # mm to the desk / the humanoid's shell
 RANGES = {'J1_yaw': (-180, 180), 'J2_sho_pitch': (-145, 10), 'J3_upper_roll': (-180, 180),
           'J4_elbow': (-110, 110), 'J6_wrist_pitch': (-100, 100), 'J7_tool_roll': (-180, 180)}
-BODY_RANGES = {'J2_sho_pitch': (-130, 10)}   # v10.6: no hood; the body turret's shoulder line sets J2's backswing
+BODY_RANGES = {'J2_sho_pitch': (-130, 0)}   # v10.6: no hood; 2026-12-18 rose (lymb pro, kit, RS04 J3): J2 +10 puts the upper sleeve into the chest, free -130..0
 STRUCT = {'J1_yaw': (-180, 180), 'J2_sho_pitch': (-180, 25), 'J3_upper_roll': (-180, 180),
           'J4_elbow': (-150, 130), 'J6_wrist_pitch': (-130, 130), 'J7_tool_roll': (-180, 180)}
 ADJ = {frozenset(p) for p in (('base', 'turret'), ('turret', 'upper'), ('upper', 'upperd'), ('upperd', 'fore'),

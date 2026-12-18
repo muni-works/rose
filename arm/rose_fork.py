@@ -878,23 +878,147 @@ def kit_slot_hole(D, t):
     return [('line', (-a, -b), (a, -b)), ('line', (a, -b), (a, b)), ('line', (a, b), (-a, b)), ('line', (-a, b), (-a, -b))]
 
 
-def kit_pitch(link, m, xj, yface, side, holes, sx, key):
+def _hole_circles(holes):
+    """(cs, cz, r) of every round hole in a sketch's hole list (circ() items); slots are skipped."""
+    out = []
+    for it in holes:
+        if it and it[0][0] == 'arc':
+            (_, st, _e, c, _ccw) = it[0]
+            out.append((c[0], c[1], math.hypot(st[0] - c[0], st[1] - c[1])))
+    return out
+
+
+def _pick_tabs(h, forbid, tab=0.008, edge=0.001, gap=0.0015):
+    """Two tabs on a plate end of half-height h: the longest free run on each side of v = 0, avoiding forbid
+    [(v0, v1)] by gap; each tab at most `tab` long, centred in its run. Returns [(v0, v1), (v0, v1)]."""
+    bad = sorted((a - gap, b + gap) for a, b in forbid)
+    def free(lo, hi):
+        runs, x = [], lo
+        for a, b in bad:
+            if b <= x or a >= hi:
+                continue
+            if a > x:
+                runs.append((x, a))
+            x = max(x, b)
+        if x < hi:
+            runs.append((x, hi))
+        return max(runs, key=lambda r: r[1] - r[0])
+    tabs = []
+    for lo, hi in ((-h + edge, 0.0), (0.0, h - edge)):
+        a, b = free(lo, hi)
+        L = min(tab, b - a)
+        assert L >= 0.004, ('face tab run too short', a, b)
+        c = (a + b) / 2
+        tabs.append((c - L / 2, c + L / 2))
+    return tabs
+
+
+CORNER = []   # (link, vs or None): where each face-to-wall T-nut went, for the docs / fab flags
+
+
+def kit_pitch(link, m, xj, yface, side, holes, sx, key, web=None):
     """A pitch-joint kit knuckle: a face plate (KT thick, on the motor face at yface, growing away from the
-    motor: side = -1 toward -y), a wall plate (KT, normal x) beyond the can that spans to the far side of the
-    axis, and a tongue on the axis into the tube. Returns ([face, wall, tongue], x where the tube starts)."""
+    motor: side = -1 toward -y; web=T: instead a T-thick centre web on y = 0 between twin motors), a wall plate
+    (KT, normal x) beyond the can that spans to the far side of the axis, and a tongue on the axis into the tube.
+    Returns ([face, wall, tongue], x where the tube starts).
+    2026-12-18 corner joint (Cam: "Yes, design it"): the face stops at the wall's inner face and goes through it
+    on two tabs (slots in the wall, 0.1 mm clear); an M4x16 button head from the wall's outer face into a DIN 562
+    square nut in a T-slot in the face's edge pulls them together. The screw sits clear of the tube (head r 3.8
+    + 0.5 mm), the motor's bolt holes and the tabs. A 1/8" web is too thin for an in-plane M4: tabs only (the web is
+    clamped between the twin backs, and the wall is held by the neck's own T-nut)."""
     D, t = SCS_TUBE[key]
     h = D / 2 + 0.003
     r = m['d'] / 2 + 0.002
-    ya, yb = sorted((yface, yface + side * KT))
+    if web:
+        ya, yb = -web / 2, web / 2
+    else:
+        ya, yb = sorted((yface, yface + side * KT))
+    yc = (ya + yb) / 2
     xw0 = xj + sx * (m['d'] / 2 + CLR)
     xw1 = xw0 + sx * KT
     tt = (math.sqrt(r * r - h * h), h)
-    L = abs(xw1 - xj)
-    ol = [('line', (L, -h), (L, h)), ('line', (L, h), tt), ('arc', tt, (tt[0], -tt[1]), (0.0, 0.0), True), ('line', (tt[0], -tt[1]), (L, -h))]
+    Lw, L = abs(xw0 - xj), abs(xw1 - xj)
+    s_, n_, na, nb, c_ = 0.00215, 0.0036, 0.005, 0.0074, 0.012     # the neck's T-slot: screw half-width, nut half-width, nut from/to, depth
+    vs = None
+    if not web:
+        hc = _hole_circles(holes)
+        def ok(v):
+            if abs(v) + n_ > h - 0.001:
+                return False
+            if math.hypot(yc, v) - 0.0038 < D / 2 + 0.0005:      # the screw head on the wall's outer face vs the tube
+                return False
+            for cs, cz, rr in hc:                                  # the slot's box [Lw - c, Lw] x [v - n, v + n] vs each hole
+                dx = max(Lw - c_ - cs, 0.0, cs - Lw)
+                dz = max(v - n_ - cz, 0.0, cz - v - n_)
+                if math.hypot(dx, dz) < rr + 0.001:
+                    return False
+            return True
+        for k in range(0, int(h * 2000)):
+            for v in ((k * 0.0005, -k * 0.0005) if k else (0.0,)):
+                if ok(v):
+                    vs = v
+                    break
+            if vs is not None:
+                break
+        forbid = [(vs - 0.005, vs + 0.005)] if vs is not None else []   # the wall's ear (+-5 mm) and the nut pocket (+-3.6)
+    else:   # the web shares u = 0 with the tongue's slot, the cable hole and the neck's screw hole in the wall
+        hw = (D / 2 - t) / 2
+        zs = neck_screw_z(D, t)
+        forbid = [(-hw / 2, hw / 2), (0.0105 - 0.004, 0.0105 + 0.004), (-zs - 0.00225, -zs + 0.00225)]
+    CORNER.append((link, vs))
+    tabs = _pick_tabs(h, forbid)
+    # face outline, in (u along sx from the joint, v = z): up the wall end with the tabs (and the T-slot), back over the lobe
+    end = []
+    for a_, b_ in tabs:
+        end.append(('tab', a_, b_))
+    if vs is not None:
+        end.append(('slot', vs - s_, vs + s_))
+    pts = [(Lw, -h)]
+    for kind, a_, b_ in sorted(end, key=lambda e: e[1]):
+        if kind == 'tab':
+            pts += [(Lw, a_), (L, a_), (L, b_), (Lw, b_)]
+        else:
+            v0 = vs
+            pts += [(Lw, v0 - s_), (Lw - na, v0 - s_), (Lw - na, v0 - n_), (Lw - nb, v0 - n_), (Lw - nb, v0 - s_), (Lw - c_, v0 - s_),
+                    (Lw - c_, v0 + s_), (Lw - nb, v0 + s_), (Lw - nb, v0 + n_), (Lw - na, v0 + n_), (Lw - na, v0 + s_), (Lw, v0 + s_)]
+    pts += [(Lw, h)]
+    ol = [('line', pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+    ol += [('line', (Lw, h), tt), ('arc', tt, (tt[0], -tt[1]), (0.0, 0.0), True), ('line', (tt[0], -tt[1]), (Lw, -h))]
     face = (link, 'kitplate', (xj, ya, Z_SH), (sx, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, yb - ya, 0.0), list(holes))
-    wa, wb = (-h, yb) if ya > 0 else (ya, h)
-    ol = [('line', (wa, -h), (wb, -h)), ('line', (wb, -h), (wb, h)), ('line', (wb, h), (wa, h)), ('line', (wa, h), (wa, -h))]
-    wall = (link, 'kitplate', (min(xw0, xw1), 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), ol, (KT, 0.0, 0.0), [kit_slot_hole(D, t), circ(0.0, 0.0105, 0.004)])
+    wh = [kit_slot_hole(D, t), circ(0.0, 0.0105, 0.004)]
+    if web:   # the web sits mid-wall: closed slots
+        wa, wb = ya - 0.003, h
+        wol = [('line', (wa, -h), (wb, -h)), ('line', (wb, -h), (wb, h)), ('line', (wb, h), (wa, h)), ('line', (wa, h), (wa, -h))]
+        wh += [rect(yc, (a_ + b_) / 2, (yb - ya) + 0.0002, (b_ - a_) + 0.0002) for a_, b_ in tabs]
+    else:     # the face is flush with the wall's edge: the tabs sit in notches open to that edge (a finger joint), so the wall keeps its size
+        g = 0.0001
+        wa, wb = (-h, yb) if ya > 0 else (ya, h)
+        e = wb if ya > 0 else wa                 # the edge the face is flush with
+        inner = (ya - g) if ya > 0 else (yb + g)  # how deep the notch goes
+        # the screw's hole is on the face's mid-plane, 2.4 mm in from that edge: an ear 4 mm proud of the edge, +-5 mm
+        # about the screw, keeps 4 mm of wall round the hole (the rest of the edge stays put, for the skin)
+        EAR, EW = 0.004, 0.005
+        feats = [('n', a_, b_) for a_, b_ in tabs] + ([('e', vs - EW, vs + EW)] if vs is not None else [])
+        if ya > 0:   # walk: bottom edge -> up the face edge (u = wb) with notches / ear -> top -> down the far edge
+            pe = [(wb, -h)]
+            for k, a_, b_ in sorted(feats, key=lambda f: f[1]):
+                if k == 'n':
+                    pe += [(wb, a_ - g), (inner, a_ - g), (inner, b_ + g), (wb, b_ + g)]
+                else:
+                    pe += [(wb, a_), (wb + EAR, a_), (wb + EAR, b_), (wb, b_)]
+            pe += [(wb, h), (wa, h), (wa, -h)]
+        else:        # face edge is u = wa: walk down it
+            pe = [(wa, h)]
+            for k, a_, b_ in sorted(feats, key=lambda f: -f[2]):
+                if k == 'n':
+                    pe += [(wa, b_ + g), (inner, b_ + g), (inner, a_ - g), (wa, a_ - g)]
+                else:
+                    pe += [(wa, b_), (wa - EAR, b_), (wa - EAR, a_), (wa, a_)]
+            pe += [(wa, -h), (wb, -h), (wb, h)]
+        wol = [('line', pe[i], pe[(i + 1) % len(pe)]) for i in range(len(pe))]
+    if vs is not None:
+        wh.append(circ(yc, vs, 0.00225))
+    wall = (link, 'kitplate', (min(xw0, xw1), 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), wol, (KT, 0.0, 0.0), wh)
     return [face, wall, kit_tongue(link, xw1, sx, D, t)], xw1
 
 
@@ -935,6 +1059,7 @@ def kit_frame():
     """Upper arm, forearm, wrist and tool as a kit (ROSE_ARM_FRAME=kit)."""
     P = []
     BONE_PARTS.clear()
+    CORNER.clear()
     ku, kf = bones_tubes()
     D, tw = SCS_TUBE[ku]
     T = T_PL
@@ -942,10 +1067,8 @@ def kit_frame():
     # ---- shoulder: twin - a 1/8" centre web between the J2 backs (as bones), its wall and tongue; single - on J2's back
     kr, xf = kit_roll('upper', J3M, X3_CP + T, J3M['back'], -1, ku, math.pi / 4)
     if TWIN_SH:
-        kp, xs = kit_pitch('upper', J2M, 0.0, T / 2, -1, pattern(0.0, 0.0, J2M['back']) + hb(J2M), 1, ku)
+        kp, xs = kit_pitch('upper', J2M, 0.0, T / 2, -1, pattern(0.0, 0.0, J2M['back']) + hb(J2M), 1, ku, web=T)
         kp = neck_wall(kp, xs, xf, ku)
-        f = kp[0]
-        kp[0] = f[:2] + ((f[2][0], -T / 2, f[2][2]),) + f[3:6] + ((0.0, T, 0.0),) + f[7:]
         P += part('j2-web', 'laser 1/8 6061', kp[:1]) + part('j2-wall', KP, kp[1:2])
         P += motor_prims('upper', J2M, 'y', 0.0, SH_BACK)
         P += motor_prims('upper', J2M, 'y', 0.0, -SH_BACK, -1)
