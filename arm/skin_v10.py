@@ -882,6 +882,12 @@ def skin_parts():
     if os.environ.get('LYMB_SEAM_PREVIEW') == 'y0':   # render-only: the split-halves option's parting line (y = 0, 0.7 mm)
         slab = Manifold.cube([4000.0, 0.7, 4000.0]).translate([-2000.0, -0.35, -2000.0])
         out = [(nm, l, _tm(Manifold(_mm(m)) - slab) if nm in ('upper', 'upperd', 'fore', 'wrist', 'turret') else m, mat) for nm, l, m, mat in out]
+    if os.environ.get('LYMB_SEAM_PREVIEW') == 'slit':   # render-only: B' - one slit per link sleeve, y = 0 on its inner (-z) face
+        def slit(nm, l, m):
+            w = Manifold(_mm(m.copy().apply_translation(o(l))))
+            cut = Manifold.cube([4000.0, 0.7, 2000.0]).translate([-2000.0, -0.35, LOFTS['_misc']['zs'] - 2000.0])
+            return loc(_tm(w - cut), l)
+        out = [(nm, l, slit(nm, l, m) if nm in ('upper', 'upperd', 'fore', 'wrist') else m, mat) for nm, l, m, mat in out]
     return out
 
 

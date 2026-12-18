@@ -73,7 +73,9 @@ like a C and comes off sideways over the frame, with nothing unbolted and nothin
 - Closed by a 2 mm lap (tongue in groove) along the slit and 3-4 dia 6 x 2 magnets, so no tools are needed. The sleeve's own spring
   holds it shut; the drums still hold it axially, and it's keyed on the knuckle.
 - Field steps, per link sleeve: pull the lap open from one end, peel the sleeve off sideways, and refit in the reverse order. About 1 min, no tools.
-- The only new visible line is one per link, on the inner face. The top, the outside and the 3/4 views stay seamless.
+- The only new visible line is one per link, on the inner face. The top and the outside stay seamless. Rendered (`LYMB_SEAM_PREVIEW=slit`,
+  sheet lymb-b-slit.png): from the side it's hidden. In the ready 3/4 view there's a short faint line low on the upper arm, and from the front with the arm
+  raised a hairline runs up the upper arm's inner face.
 - It also fixes the build: the sleeves go on last, after the frame is bolted and wired.
 
 Wrist: it could stay a closed ring (the J6 route above), but give it the slit too, so it's one rule for every sleeve.
