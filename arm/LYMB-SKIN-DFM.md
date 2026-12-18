@@ -39,8 +39,45 @@ moulding question can wait for a volume that pays for slides and side actions.
    >= 1.5 mm). But the mini's lip (r 30.5) leaves a visible step under the ring: grow it to r 32 so it's flush. The pro's
    lip (r 35.8) sits 3.8 mm proud of the ring: taper it or keep a deliberate step.
 
-## The decision (Cam)
+## The decision (Cam): B, field-serviceable -> B' below
 
 A: split halves at y = 0 - serviceable, existing pipeline, but a seam along the top and bottom of every link and through
 the cup. B: one-piece sleeves slid on while the frame is built, captured between drums - no seams on the links (cobot look);
 removal means opening a joint. Sheet: lymb-seam-options.png. Render preview: `LYMB_SEAM_PREVIEW=y0`.
+
+## Field removal for B (2026-12-18, Cam: "B, if we can easily take it apart in field somehow")
+
+Measured on both arms (kit frame, modelled). What holds each sleeve in, and what sits under it:
+
+| sleeve | captured by | under it | narrowest bore vs widest frame part it would pass over |
+|---|---|---|---|
+| upper (J2 -> J3) | J2 drum, upperd sleeve | J3 motor (RS02 dia 78), J3 back flange (r 41) | bore ~46 vs J2 face plate +-62 (lymb) / web +-41 (mini) |
+| upperd (J3 -> J4) | upper sleeve, J4 drum | J3 output flange + its 6 bolts, the tube's 2 x M4 cross-bolts at each end | bore ~38-46 vs J4 face plate +-62 (lymb) / +-30 (mini) |
+| fore (J4 -> J6) | J4 drum, J6 drum | the forearm tube's 2 x 2 M4 cross-bolts | bore ~34-46 vs J4 output face plate +-62 (lymb) / +-30 (mini) |
+| wrist (J6 -> tool) | J6 drum, nub / tool | J7 (RS00 / EL05), J7 flange r 30 | bore ~44 vs J6 output plate +-41 (lymb): 1-3 mm |
+| turret | J1 seam, J2 drum in its cup | J2 tower | double-curved: lifts off only once the upper arm is off |
+
+**What this shows: B as drawn (closed rings) doesn't come apart in the field.** Every bolt that opens the upper arm or forearm (the J3 output, the
+tubes' cross-bolts) sits under a sleeve that is captured at both ends. The knuckle face plates at the drums are wider than
+the sleeve bores, so no sleeve slides off over them. Even the build order doesn't work: a sleeve is longer than its tube (fore 116 vs 83 mm,
+upperd 98 vs 76), so it can't be slid aside to reach the cross-bolts. It would have to go on before the face plates are
+joined to their walls, and come off only by a full teardown. The only closed ring that comes off is the wrist: J6 caps off, the
+J6 output plate's 6 bolts out, unplug J7, then the wrist slides off backwards with 1-3 mm to spare.
+
+**Proposal: B' - one-piece sleeves with one hidden slit.** Each link sleeve stays one print, one part, but is split
+along a single line on its inner face: the side toward the base / torso (arm -z), the least seen. It springs open
+like a C and comes off sideways over the frame, with nothing unbolted and nothing unplugged.
+- Opening it far enough to pass the widest part inside (the J3 flange, about 85 mm) bends a 1.2 mm PA12 wall about 0.3 % - well inside
+  PA12's elastic range, so it can be done again and again. To check on a print: the ends flare into the drums, and those double-curved
+  roots are stiffer than the barrel.
+- Closed by a 2 mm lap (tongue in groove) along the slit and 3-4 dia 6 x 2 magnets, so no tools are needed. The sleeve's own spring
+  holds it shut; the drums still hold it axially, and it's keyed on the knuckle.
+- Field steps, per link sleeve: pull the lap open from one end, peel the sleeve off sideways, and refit in the reverse order. About 1 min, no tools.
+- The only new visible line is one per link, on the inner face. The top, the outside and the 3/4 views stay seamless.
+- It also fixes the build: the sleeves go on last, after the frame is bolted and wired.
+
+Wrist: it could stay a closed ring (the J6 route above), but give it the slit too, so it's one rule for every sleeve.
+Turret: double-curved, so a slit won't open it. It comes off with the upper arm: J2 caps off, J2 output(s) unbolted from
+the tower (lymb RS04: 8 bolts; mini twin RS02: 2 x 6), bus unplugged at J2, arm lifted off, then the turret lifted off. That's a
+depot job (~20 min), and the turret only covers the J1 / J2 tower.
+Drums: the caps come off by their screws, which gives access to the motors and connectors without touching a sleeve.
