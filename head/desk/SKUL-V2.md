@@ -455,3 +455,16 @@ Head mass is estimated from the shell, Orin/nogn, the 3 × 21700 pack, the yaw a
 - **Read:** the lymb-mini is bulky on the mini body. Its shoulder drums are wider than the chest and the forearm reaches the knee. The Pro arm on full is in proportion.
 
 **Open:** mini may want a slimmer lymb (smaller drums), or the mini body is too small for a lymb-mini.
+
+## vcad only (Cam 2026-12-18: "we should not use manifold3d, we should use vcad for everything")
+
+- **Ported to native loon:** skul's geometry is now in `desk/egg_loon.py` and `desk/tilt_loon.py`. They print loon `[let]`s, which `vcad eval-json` / `export` / `render` consume directly.
+  - The ellipsoids are lofts of elliptical rings, because loon's `scale` is uniform only.
+  - skul-full's per-axis adult scale is passed as arguments: `egg_loon.py 1.55 1.2 1.45 -adult`.
+- **Render:** `skul_rose.sh` now renders from these lets, with no manifold3d or trimesh. Its output matches the earlier manifold build (tilt yoke 24.8 vs 24.6 cm³).
+- **Slow eval:** the full egg takes about 3 min, mostly the speaker hole fields.
+- **Still on manifold3d, superseded:**
+  - `egg.py`, `egg_lymb.py`, `tilt_module.py`;
+  - the older studies (`form_studies.py`, `face_v2.py`, `skul_parts.py`, `split_mask.py`, `wrl2stl.py`);
+  - `fab/egg/*.stl`. Regenerate these with `vcad export` before any print.
+- **Lymb arms:** the `ARMSRC` path in `skul_rose.sh` uses rose's own arm skin generator, which runs in Python. The rose agent's `claude/rose-lymb-arms` export (body + arms) also needs manifold3d < 4 and has no committed arm loon yet.
