@@ -67,3 +67,11 @@ Revisit only if the first pass shows a channel shortage that isn't a pad-escape 
 ## Open before layout
 - hart XT90 (2+2) signal-pin H/L: check against hart's harness.
 - Meter-check the XT30 (2+2) signal-pin offsets on a real part, shared with torc.
+
+## Finish and silkscreen (spine look, Cam 2026-12-17)
+- Matte black solder mask, white silkscreen, ENIG (gold). `place/finish.py` stamps these into the board's stackup.
+- Reference designators go on Fab only; the white silk carries only the art from `lib/gen_art.py`:
+  - port legends (L ARM, L LEG, R ARM, R LEG, NECK, PACK 48V, HEAD PoE, USB, PWR MODE PAIR, STOP)
+  - a ▲+ key at the 48 V pin of every XT30/XT90
+  - the back: a "nerv" logotype in exposed ENIG copper with no net, plus a version tag; `place/place.py` reserves the clear patch for it
+- The exposed copper strip along the spine is not done: the centre is full of the 48 V parts. It could go along the back once the 48 V pours are drawn (there is no room on the front).

@@ -1,0 +1,5 @@
+(footprint "ART_BTNS" (version 20240108) (generator "gen_art") (layer "F.Cu") (attr board_only exclude_from_pos_files exclude_from_bom)
+  (property "Reference" "ART_BTNS" (at 0 0) (layer "F.Fab") hide (effects (font (size 0.5 0.5) (thickness 0.08))))
+  (property "Value" "ART_BTNS" (at 0 0) (layer "F.Fab") hide (effects (font (size 0.5 0.5) (thickness 0.08))))
+  (fp_text user "PWR MODE PAIR" (at 0.00 0.00 0) (layer "F.SilkS") (effects (font (size 0.8 0.56) (thickness 0.144) bold)))
+)

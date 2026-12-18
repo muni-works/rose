@@ -176,6 +176,8 @@ def main():
     if 'J20' in placed:                       # nothing on F over the hat header (no sandwich, its fanout needs both sides)
         b = boxes['B']['J20']; boxes['F']['J20#keep'] = (b[0] - 1.0, b[1] - 1.0, b[2] + 1.0, b[3] + 1.0)
 
+    boxes['B']['LOGO#keep'] = (24.0, 29.5, 50.0, 37.5)   # back: clear patch for the exposed-gold nerv logotype (lib/gen_art.py)
+
     def pin_world(ref, pin):
         x, y, a, side = placed[ref]
         p = fps[ref][1].get(pin, (0, 0)); q = rot(p, a)
