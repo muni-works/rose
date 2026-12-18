@@ -406,3 +406,8 @@ The module is a soft turned drum on a short flared neck, with a saddle yoke on t
 **Next:**
 - drop the module onto the torso collar so the bottom chuk is the old neck base;
 - try the egg at about 110% on full only, or accept one head size and let full look small-headed like a realistic adult.
+- **Pass 2 (same day):**
+  - The module is dropped 20 mm so its bottom chuk sits at rose's old neck base, with the neck trims and N0/N1 stripped. `cover-neck` stays, because it is a kinematic link (`head_pitch` hangs on it).
+  - full uses the egg at 110 % (`*-110` meshes).
+  - **Read:** mini now looks right. full is better, but the module half-sinks into the chest collar and the head still reads a touch small, so try 115–120 %.
+  - A visible vertical disc under the module on mini is the leftover `cover-neck`. A real integration replaces it with the chuk receiver.
