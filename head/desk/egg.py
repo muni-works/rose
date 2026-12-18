@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""skul v2 egg (Cam picked form 1, 2026-12-18). Ellipsoid 66 x 63 x 82 (x, y, z radii) centred (2, 0, 74), the flat
+oval face cut at x 48, the foot cut at z 0: 126 W x 112 D x 156 H. Wall 2.5. The v2 eyes (recessed camera lenses)
+sit on the face at y +-25, z 88. Split for print / mould: a face plate (x >= SPLIT) and a crown (the rest), seam on
+a vertical plane so both halves draft straight off it.
+Fit (checked against the interior, see SKUL-V2.md): nogn vertical at x -52..33 z 46..102, pack (b) x -42..30
+y -45..-19 z 42..108, AR0234 eye boards 20 deep behind each eye.
+usage: egg.py outdir -> egg-crown.stl egg-face.stl egg-bezels.stl egg-lenses.stl egg-solid.stl"""
+import sys, numpy as np, trimesh, manifold3d as mf
+od = sys.argv[1]
+CX, A, B, C, ZC, XF, W, SPLIT, EY, EZ = 2.0, 66.0, 63.0, 82.0, 74.0, 48.0, 2.5, 18.0, 25.0, 88.0
+S = mf.Manifold.sphere
+def box(x0, y0, z0, x1, y1, z1): return mf.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
+def xcyl(h, r0, r1, x0, y, z): return mf.Manifold.cylinder(h, r0, r1, 64).transform(np.array([[0, 0, 1, x0], [0, 1, 0, y], [-1, 0, 0, z]], float))
+def T(m): g = m.to_mesh(); return trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts))
+outer = S(1.0, 160).scale([A, B, C]).translate([CX, 0, ZC]) ^ box(-100, -100, 0, XF, 100, 200)
+inner = S(1.0, 160).scale([A - W, B - W, C - W]).translate([CX, 0, ZC]) ^ box(-100, -100, W, XF - W, 100, 200)
+shell = outer - inner
+for s in (1, -1):
+    shell = shell - xcyl(2.5, 6.5, 8.5, XF - 2.5, s * EY, EZ) - xcyl(10.0, 4.0, 4.0, XF - 10.0, s * EY, EZ)
+    shell = shell + (xcyl(8.0, 9.5, 9.5, XF - W - 8.0, s * EY, EZ) - xcyl(10.0, 4.0, 4.0, XF - 12.0, s * EY, EZ) - xcyl(2.6, 6.5, 8.5, XF - 2.5, s * EY, EZ))  # socket boss
+chuk = mf.Manifold.cylinder(3.5, 30.0, 30.0, 96).translate([4.0, 0, -1.0])     # chuk tool-plate recess in the foot
+shell = shell - chuk
+T(shell ^ box(SPLIT, -100, -10, 100, 100, 200)).export(f'{od}/egg-face.stl')
+T(shell - box(SPLIT, -100, -10, 100, 100, 200)).export(f'{od}/egg-crown.stl')
+T(outer).export(f'{od}/egg-solid.stl')
+bez = mf.Manifold.batch_boolean([xcyl(1.2, 6.5, 6.5, XF - 3.7, s * EY, EZ) - xcyl(3.0, 4.6, 4.6, XF - 5.0, s * EY, EZ) for s in (1, -1)], mf.OpType.Add)
+lens = mf.Manifold.batch_boolean([S(9.0, 64).translate([XF - 10.5, s * EY, EZ]) ^ box(XF - 4.0, s * EY - 6, EZ - 6, XF - 1.0, s * EY + 6, EZ + 6) for s in (1, -1)], mf.OpType.Add)
+T(bez).export(f'{od}/egg-bezels.stl'); T(lens).export(f'{od}/egg-lenses.stl')
+cams = mf.Manifold.batch_boolean([box(XF - W - 20.0, s * EY - 15, EZ - 15, XF - W - 8.0, s * EY + 15, EZ + 15) for s in (1, -1)], mf.OpType.Add)
+T(cams).export(f'{od}/egg-cams.stl')
+print('ok', np.round(T(outer).bounds, 1).tolist())

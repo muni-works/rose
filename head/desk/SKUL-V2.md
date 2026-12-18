@@ -240,3 +240,20 @@ Three silhouettes, all with the v2 eyes. They're solid exteriors at about 124 W 
 | 1 | **Egg** (NEO): one ellipsoid with a flat oval face and a flat foot | calm, friendly, very "NEO"; slightly alien on the body | **Easiest.** Split front/back at the face's tangent plane; every surface drafts off that line. Two parts: a printed or later moulded crown, and a face plate. The flat face takes the eyes and fabric well. |
 | 2 | **Pod** (K1): a rounded box, r 26, with a recessed face pad | cute, toy-like, robust; holds internals best (square-ish volume) | **Easy.** Two halves split at the pad edge, with ≥ 1° draft on the sides. The pad can be a separate insert, in fabric, soft-touch or a contrast colour. It is the best volume fit for nogn, the pack and the speakers. |
 | 3 | **Skull**: cranium + narrower face + jaw hulled, occiput swelling back | the most biomimetic; on the body it reads as a head, on the desk as an odd egg | **Hardest.** The occiput undercuts the neck, so it needs three parts or side-action moulds. The face is narrower than the internals want (nogn at 85 × 56 plus the pack). |
+
+## Egg chosen (Cam 2026-12-18)
+
+The egg is resized so the parts fit: an ellipsoid with radii 66 × 63 × 82, centred at (2, 0, 74). Flat oval face at x 48, flat foot at z 0. Overall 126 W × 112 D × 156 H, wall 2.5. `desk/egg.py` builds it; `desk/egg_render.sh` renders the desk, front, exploded and mini views.
+
+**Fit,** checked with manifold against the interior:
+- nogn, vertical: x −52…33, z 46…102. About 0 mm³ protrudes.
+- Pack (b): x −42…30, y −45…−19, z 42…108. About 0.8 cm³ pokes into the shell at the occiput. Fix by trimming a cell end or growing the back 2 mm.
+- Eye cameras: 20 deep behind each eye.
+
+**Split:** a vertical plane at x 18. That gives a face cap (the flat face plus about 30 mm of wrap) and a crown. Both pull straight off the plane with no undercuts. Two prints now; two simple tools later.
+
+**Seam:** about 2 mm, hidden as a deliberate reveal line around the face, like NEO's fabric mask edge. The face cap can be a different finish (fabric, soft-touch or colour) at no extra tooling.
+
+**Foot:** a Ø60 × 3.5 recess for the chuk tool plate, centred at x 4.
+
+**Not modelled yet:** bosses and screws at the seam, the speaker grille (moves to the crown sides or under the chin), mic holes, eyelid shutters, and cable routing.
