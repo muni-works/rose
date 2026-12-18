@@ -299,6 +299,22 @@ def main():
     rects = boxes
     lines = [f'[EcadViaSpan {l[1]:.4f} {l[2]:.4f} {VIA[0]} {VIA[1]} "{l[3]}" "F.Cu" "{layer_of(l[3])}"]'
              if isinstance(l, tuple) else l for l in lines]
+    # decap vias, via-in-pad from the back: GND -> In7 plane, a plane rail -> its
+    # region layer; routed rails are left to the router. Planned here so the
+    # router doesn't drop them across the escape lanes
+    for ref, (x, y) in place.decap_plan(parts, placed).items():
+        fp, pins = parts[ref]
+        if placed[ref][3] != 'B':
+            continue
+        pads = place.footprint(fp)[1]
+        for pin, net in pins.items():
+            px, py = place.world(fp, *placed[ref], pads[pin])
+            if net == 'GND':
+                lines.append(f'[EcadViaSpan {px:.4f} {py:.4f} {VIA[0]} {VIA[1]} "GND" "B.Cu" "In7.Cu"]')
+                n['capgnd'] += 1
+            elif is_power(net) and net in assign:
+                lines.append(f'[EcadViaSpan {px:.4f} {py:.4f} {VIA[0]} {VIA[1]} "{net}" "B.Cu" "{assign[net]}"]')
+                n['cappwr'] += 1
     for net, a_, b_ in webs:
         lay = PLANE_GND if net == 'GND' else layer_of(net)
         lines.append(f'[EcadTrace {a_[0]:.4f} {a_[1]:.4f} {b_[0]:.4f} {b_[1]:.4f} 0.1 "{lay}" "{net}"]')
@@ -310,7 +326,7 @@ def main():
         src = src.rstrip('\n') + '\n\n' + block
     open(place.LOON, 'w').write(src)
     split = {l: sum(1 for v in assign.values() if v == l) for l in POWER_LAYERS}
-    print(f"fanout: {n['signal']} signal microvias, {n['gnd']} GND, {n['power']} power, {n['web']} ball-field links; rail regions {split}")
+    print(f"fanout: {n['signal']} signal microvias, {n['gnd']} GND, {n['power']} power, {n['web']} ball-field links, decap vias {n['capgnd']} GND / {n['cappwr']} power; rail regions {split}")
 
 
 if __name__ == '__main__':

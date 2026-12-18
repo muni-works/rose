@@ -1,3 +1,4 @@
 timestamp,run_id,scope,router_mode,connections_routed_pct,unrouted_nets,drc_errors,worst_skew_ps,runtime_s,notes
 2026-12-17T23:47:47-08:00,ddr-fast-1,DDR only (149 nets),--fast,10.8,132,,,12,escape over all signal nets; DRC not run; skew not measured
 2026-12-17T23:51:00-08:00,ddr-full-2,DDR only (149 nets),full (negotiation+repair),10.8,134,,,820,same escape; SoC field left 121 balls unescaped; DDR blocked by non-DDR escape stubs
+2026-12-18T11:49:00-08:00,ddr-fast-3-decap,DDR only (151 nets),--fast,12.8,133,,,14,decaps moved under BGA fields + cap vias in fanout; same all-net escape (old binary: vcad-fanout's DDR-only escape not landed): SoC 122 / DRAM1 8 balls unescaped

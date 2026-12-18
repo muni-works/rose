@@ -8,7 +8,8 @@ CH1 leaves the SoC's top edge -> DRAM1 straight above; CH0 leaves its left edge,
 hole blocks that side -> DRAM0 in the top-left corner. PCIe, eMMC, GMAC, CSI and the PMIC
 control leave the right edge -> PMIC, RK860s and PHY to the right; HDMI and USB leave the
 bottom edge -> straight down to the fingers. eMMC, PHY and small parts on the back (STACKUP.md).
-0201 decoupling of the SoC/DRAM rails on the back under the ball field it feeds.
+BGA decoupling (gen_kore's SoC power map + LPDDR5 caps) on the back under the balls of its rail:
+0201 / 0402 spread over the rail's ball cluster, bulk at the field edge (decap_plan).
 """
 import math, os, re, sys
 
@@ -131,6 +132,68 @@ def inside(b):
     return b[0] >= MARGIN and b[1] >= MARGIN and b[2] <= W - MARGIN and b[3] <= H - MARGIN
 
 
+DECAP_BGAS = ('U_SOC', 'U_DRAM0', 'U_DRAM1')
+DECAP_SECTIONS = ((';; ---- RK3588 power map', ';; clock, reset'), (';; ---- LPDDR5', BEGIN))
+DECAP_SIZE = lambda fp: 0 if 'C_0201' in fp else 1 if 'C_0402' in fp else 2      # small first: the area under a field is scarce
+
+
+def decap_plan(parts, placed):
+    """{cap ref: (x, y) target} for every 2-pin cap from a BGA rail to GND.
+    Caps of a rail are shared among the BGAs by their ball counts on it; the
+    0201 / 0402 ones spread over the rail's ball cluster (one per stretch of
+    balls), the bulk (0603 and up) sit just outside the field edge nearest
+    that cluster."""
+    balls = {}      # rail -> {bga: [(x, y)]}
+    for b in DECAP_BGAS:
+        if b not in placed:
+            continue
+        fp, pins = parts[b]
+        pads = footprint(fp)[1]
+        for pin, net in pins.items():
+            if pin in pads and net != 'GND' and (SOC_RAILS.match(net) or net.startswith('VDD')):
+                balls.setdefault(net, {}).setdefault(b, []).append(world(fp, *placed[b], pads[pin]))
+    # only the BGA decoupling of gen_kore's SoC power map and LPDDR5 sections:
+    # regulator input / output caps elsewhere stay with their converter
+    src = open(LOON).read()
+    own = set()
+    for a_, b_ in DECAP_SECTIONS:
+        own |= set(re.findall(r'\[part "(C\d+)"', src[src.index(a_):src.index(b_)]))
+    caps = {}
+    for ref, (fp, pins) in parts.items():
+        nets = list(pins.values())
+        if ref in own and len(nets) == 2 and 'GND' in nets:
+            rail = next(n for n in nets if n != 'GND') if nets.count('GND') == 1 else None
+            if rail in balls:
+                caps.setdefault(rail, []).append(ref)
+    plan = {}
+    for rail, refs in caps.items():
+        by = balls[rail]
+        total = sum(len(v) for v in by.values())
+        small = sorted(r for r in refs if re.search(r'C_0(201|402)_', parts[r][0]))
+        bulk = sorted(r for r in refs if r not in small)
+        for group, is_bulk in ((small, False), (bulk, True)):
+            # largest-remainder share per BGA
+            share = {b: len(group) * len(v) / total for b, v in by.items()}
+            cnt = {b: int(v) for b, v in share.items()}
+            for b in sorted(share, key=lambda b: share[b] - cnt[b], reverse=True)[:len(group) - sum(cnt.values())]:
+                cnt[b] += 1
+            it = iter(group)
+            for b, k in cnt.items():
+                pts = sorted(by[b], key=lambda p: (round(p[1], 1), p[0]))
+                bb = box(parts[b][0], *placed[b])
+                for i in range(k):
+                    if not is_bulk:
+                        plan[next(it)] = pts[int((i + 0.5) * len(pts) / k)]
+                        continue
+                    cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
+                    d = {'l': cx - bb[0], 'r': bb[2] - cx, 't': cy - bb[1], 'b': bb[3] - cy}
+                    e = min(d, key=d.get)
+                    off = (i - (k - 1) / 2) * 1.8
+                    plan[next(it)] = {'l': (bb[0] - 1.0, cy + off), 'r': (bb[2] + 1.0, cy + off),
+                                      't': (cx + off, bb[1] - 1.0), 'b': (cx + off, bb[3] + 1.0)}[e]
+    return plan
+
+
 def main():
     src, parts = parse_loon()
     placed, boxes = {}, {'F': [], 'B': []}
@@ -166,7 +229,8 @@ def main():
     dram_boxes = {r: box(parts[r][0], *placed[r]) for r in ('U_DRAM0', 'U_DRAM1') if r in placed}
     # order: ICs and inductors first, then the passives by how many signal nets tie them down
     rest = [r for r in parts if r not in placed]
-    weight = lambda r: (0 if re.match(r'^(U|Y|L|D|F|Q)', r) else 1, -len(parts[r][1]))
+    decap = decap_plan(parts, placed)
+    weight = lambda r: (0 if r == 'U_EMMC' else 1 + DECAP_SIZE(parts[r][0]) if r in decap else 4 if re.match(r'^(U|Y|L|D|F|Q)', r) else 5, -len(parts[r][1]))
     rest.sort(key=weight)
     for ref in rest:
         fp, pins = parts[ref]
@@ -174,16 +238,9 @@ def main():
         sig = [n for n in pins.values() if n not in PLANE]
         side = 'B' if BACK.match(ref) else 'F'
         target = None
-        # the 0201 decoupling of the SoC and DRAM rails: on the back, under the part it feeds
-        if fp.endswith('C_0201_0603Metric') and any(SOC_RAILS.match(n) for n in sig):
-            side = 'B'
-            rail = next(n for n in sig if SOC_RAILS.match(n))
-            home = soc_box
-            for r_, b_ in dram_boxes.items():
-                if any(n.startswith(('VDD2_DDR', 'VCC1V8_PMU_DDR')) for n in sig) and 'DDR' in rail and r_ == 'U_DRAM0':
-                    pass
-            own = [p for p in pts.get(rail, []) if home[0] <= p[0] <= home[2] and home[1] <= p[1] <= home[3]]
-            target = (sum(p[0] for p in own) / len(own), sum(p[1] for p in own) / len(own)) if own else ((home[0] + home[2]) / 2, (home[1] + home[3]) / 2)
+        # decoupling of a rail with balls on a BGA: on the back, under that rail's balls
+        if ref in decap:
+            side, target = 'B', decap[ref]
         if target is None and not re.match(r'^(U|L)', ref):
             near = [r_ for r_, (_, _, _, sd) in placed.items() if sd == 'B' and r_ not in ('U_SOC',)
                     and set(parts[r_][1].values()) & (set(sig) - PLANE) and BACK.match(r_)]

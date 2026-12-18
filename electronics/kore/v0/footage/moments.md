@@ -19,3 +19,8 @@
 - **Steered the look:** black mask, "legendary" silk, more render detail, the 9:16 orbit.
 - **Set the rules:** no orders, no vendor contact, no paid compute; label every number sourced/estimate/guess; don't touch the carrier board's files, ask its session instead.
 - **The carrier (nogn) changed under kore mid-route.** Pin 211 became the battery-gauge HDQ line and POWER_EN's range rose to 3.5 V; kore was rebuilt to match before routing continued.
+
+## decap pass (ddr-fast-3-decap)
+- Twitter called the MLCC grid around the edge random. Moved the SoC power-map and LPDDR5 caps (220) to the back under their rail's balls: 0201s median 2.75 mm from a same-rail ball, 0402s ~7 mm, bulk ~11 mm. The Jetson thermal-bracket keepout (bar under the SoC, arms under both DRAMs) is what pushes the rest out.
+- First try took every cap on a BGA rail (273), including buck output caps; the advisor flagged that as pulling bulk away from its inductor. Trimmed to the decap sections only.
+- Routing barely moved (10.8 -> 12.8%): the blocker is still the escape over all signal nets, not the caps.
