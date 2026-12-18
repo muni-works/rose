@@ -38,8 +38,8 @@ WALL, RES = 1.2, 0.3
 SLIT, LAP, LAP_W, GAP = 0.5, 1.0, 2.25, 0.2
 MAG_D, MAG_T, BOSS_R, BOSS_DEPTH, MAG_PITCH = 6.2, 2.2, 4.6, 8.4, 45.0
 CLEAR = 0.8
-SLEEVES = ('upper', 'upperd', 'fore', 'wrist')
-HOLLOW = SLEEVES + ('turret', 'desk-puck', 'ring-J7', 'ring-J3')
+SLEEVES = ('upper', 'upperd', 'fore', 'fored', 'wrist')
+HOLLOW = SLEEVES + ('turret', 'desk-puck', 'ring-J7', 'ring-J3', 'ring-J5')
 SOLID = ('insert-',)          # 0.5 mm fork inserts: printed solid as they are
 
 

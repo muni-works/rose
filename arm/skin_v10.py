@@ -637,7 +637,14 @@ def skin_parts():
     LOFTS['fore'] = dict(st=stf, kw=dict(origin=(0, 0, zs)), seams=[seam(j) for j in fj])
     for j in fj:
         fa = seam_cut(fa, *seam(j))
-    if not NJ6:
+    J5L = not NJ6 and not F.NO_J5   # 2026-12-18 (Cam: "Yes, model J5 RS03"): a live forearm roll - the forearm sleeve parts at
+    if J5L:                          # J5's output face like the upper's at J3 (1.5 mm gap), the distal half ('fored') on the yoke
+        X5 = S['x5'] * 1e3
+        LOFTS['fore']['split'] = X5
+        out += [('fore', 'fore', loc(halves(fa, 0, X5 - 0.75)[0], 'fore'), 'skin'),
+                ('fored', 'yoke', loc(halves(fa, 0, X5 + 0.75)[1], 'yoke'), 'skin')]
+        out.append(('ring-J5', 'yoke', loc(band(fa, 0, X5, width=0.8, grow=-0.6), 'yoke'), 'trim'))
+    elif not NJ6:
         out.append(('fore', 'fore', loc(fa.copy(), 'fore'), 'skin'))
     # ---- wrist: J6 to the tool flange; the one neon ring at J7
     if NJ6:   # the forearm is the wrist: the lip and ring go on it
@@ -920,7 +927,7 @@ def skin_parts():
             out[iu] = (nm_, l_, loc(_tm(uw - sw), l_), mat_)
     if os.environ.get('LYMB_SEAM_PREVIEW') == 'y0':   # render-only: the split-halves option's parting line (y = 0, 0.7 mm)
         slab = Manifold.cube([4000.0, 0.7, 4000.0]).translate([-2000.0, -0.35, -2000.0])
-        out = [(nm, l, _tm(Manifold(_mm(m)) - slab) if nm in ('upper', 'upperd', 'fore', 'wrist', 'turret') else m, mat) for nm, l, m, mat in out]
+        out = [(nm, l, _tm(Manifold(_mm(m)) - slab) if nm in ('upper', 'upperd', 'fore', 'fored', 'wrist', 'turret') else m, mat) for nm, l, m, mat in out]
     if (FINISH and 'tube' in ID and os.environ.get('LYMB_ID_SLIT', '1') == '1') or os.environ.get('LYMB_SEAM_PREVIEW') == 'slit':
         # 2026-12-18 (Cam: B' - "B, if we can easily take it apart in field"): each link sleeve is one part split along one
         # line on its inner face (y = 0, arm -z), closed by a lap and magnets; it springs open and comes off sideways.
@@ -934,7 +941,7 @@ def skin_parts():
             core = w.translate([0.0, 0.0, -zs_]).scale([1.0, k, k]).translate([0.0, 0.0, zs_])
             cut = Manifold.cube([4000.0, 0.5, 2000.0]).translate([-2000.0, -0.25, zs_ - 2000.0]) - core
             return loc(_tm(w - cut), l)
-        out = [(nm, l, slit(nm, l, m) if nm in ('upper', 'upperd', 'fore', 'wrist') else m, mat) for nm, l, m, mat in out]
+        out = [(nm, l, slit(nm, l, m) if nm in ('upper', 'upperd', 'fore', 'fored', 'wrist') else m, mat) for nm, l, m, mat in out]
     return out
 
 
@@ -1024,7 +1031,7 @@ def _panels():   # (link, x0, x1 in mm world-zero, panel h mm, qty): flank panel
 PANELS = [] if getattr(F, 'BONES', False) else _panels()   # bones: no holder plates to panel over
 PANEL_T, PAD_T, RHO_PAD = 0.0006, 0.00025, 3000.0   # 0.6 mm 5052 panel on a 0.25 mm gap pad
 PANEL_FILL = 0.6      # v10.4: each panel windowed over its holder plate's own windows (40 % out; the plate isn't there either)
-WALL_THIN = {k: 0.0009 if SKIN == 'plastic' else 0.0008 for k in ('upper', 'upperd', 'fore', 'wrist', 'puck-J4', 'puck-J6')}   # v10.4: arm sleeves + distal rings 0.9 mm (MJF PA12, ribbed)
+WALL_THIN = {k: 0.0009 if SKIN == 'plastic' else 0.0008 for k in ('upper', 'upperd', 'fore', 'fored', 'wrist', 'puck-J4', 'puck-J6')}   # v10.4: arm sleeves + distal rings 0.9 mm (MJF PA12, ribbed)
 # v10.4 fastening, no new plate holes (FASTENING in V10.4.md): per part (link, kg, where)
 FASTEN = [
     # sleeve halves: 2 printed C-clips per half snap over the holder plates' straight top / bottom edges

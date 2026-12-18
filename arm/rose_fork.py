@@ -170,6 +170,10 @@ if SIZE == 'v10' and not LYMB_MINI and not os.environ.get('ROSE_ARM_MOTORS') and
     # RS02, forearm swung out level to the side: max -0.23 kg, pro 0.17 kg (below its 1 kg rating); straight out never loads J3
     J3M = RS04
 NO_J5 = os.environ.get('ROSE_ARM_NO_J5', '1' if SIZE in ('mini', 'v10') else '0') == '1'
+# ROSE_ARM_J5=RS03 (2026-12-18, Cam: "Yes, model J5 RS03" - a 7th DOF for the max): a live forearm roll on that motor. In
+# the kit frame the forearm tube ends in J5's back flange; J5's output flange necks into J6's knuckle (the yoke).
+if os.environ.get('ROSE_ARM_J5'):
+    J5M, NO_J5 = globals()[os.environ['ROSE_ARM_J5']], False
 if os.environ.get('ROSE_ARM_LEN'):         # upper,fore in mm
     UPPER, FORE = (float(v) / 1e3 for v in os.environ['ROSE_ARM_LEN'].split(','))
 JAW = 0.075 if SIZE != 'mini' else 0.050   # jaw length past the gripper motor
@@ -503,6 +507,11 @@ def stations():
     x_ep = W + R_LOBE6W + (0.010 if V10 else 0.028)   # wrist end plate, J7 back-mounted on its far face (v10.4: 18 mm closer)
     if NO_J6:
         x5 = x_cp = x_ep = W
+    if KIT and not NO_J5 and not NO_J6:   # kit: J5's output flange 12 mm (a neck) short of J6's knuckle tube end
+        x5 = kit_j6_x1() - 0.012 - KT
+        if os.environ.get('ROSE_ARM_J5_AT') == 'mid':   # centred between J4's output knuckle and J6's knuckle
+            x5 = (kit_j4o_x0() + kit_j6_x1() + J5M['L']) / 2
+        x_cp = x5 - J5M['L'] - T_PL
     xt = x_ep + T_PL + J7M['L']                     # J7 output face = tool flange
     return dict(x5=x5, x_cp=x_cp, x_ep=x_ep, xt=xt)
 
@@ -1091,6 +1100,29 @@ def kit_span(link, name, a, b, key, ta, tb, screws=(False, False)):
             + part(name + '-tube', 'tube', [tube_seg(link, key, a, b)]))
 
 
+def kit_j6_knuckle(kf):
+    """J6's body knuckle on the yoke: ([face, wall, tongue], x where its tube starts)."""
+    if J6M.get('front_mount'):   # RS03: the face plate on the lug ring round the pilot (see RS03)
+        return kit_pitch('yoke', J6M, W, WR_OUT - J6M['nose_L'], 1, pattern(0.0, 0.0, J6M['front'], math.pi / 8) + [circ(0.0, 0.0, J6M['nose_d'] / 2 + 0.0015)], -1, kf)
+    return kit_pitch('yoke', J6M, W, WR_BACK, -1, pattern(0.0, 0.0, J6M['back']) + [circ(0.0, 0.0, min(0.010, bhole(J6M)))], -1, kf)
+
+
+def kit_j4o_x0():
+    """x where J4's output knuckle tube starts (no side effects on CORNER)."""
+    n = len(CORNER)
+    x0 = kit_pitch('fore', J4M, UPPER, EL_OUT, 1, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)], 1, bones_tubes()[1])[1]
+    del CORNER[n:]
+    return x0
+
+
+def kit_j6_x1():
+    """x where J6's knuckle tube starts (no side effects on CORNER)."""
+    n = len(CORNER)
+    x1 = kit_j6_knuckle(bones_tubes()[1])[1]
+    del CORNER[n:]
+    return x1
+
+
 def kit_frame():
     """Upper arm, forearm, wrist and tool as a kit (ROSE_ARM_FRAME=kit)."""
     P = []
@@ -1138,16 +1170,24 @@ def kit_frame():
         P += part('tool-disc', 'laser 1/8 5052', [disc('tool', 'sheet', xt, 'x', J7M['d'] / 2 + 0.002, T, pattern(0.0, 0.0, J7M['out'], 0.0))])
         P += part('nub', 'laser 1/2 6061', [Gm.cylinder('tool', 'nub', (xt + T, 0, Z_SH), (xt + T + NUB_L, 0, Z_SH), J7M['d'] / 2 + 0.002)])
         return P
-    if J6M.get('front_mount'):   # RS03: the face plate on the lug ring round the pilot (see RS03)
-        kp, x1 = kit_pitch('yoke', J6M, W, WR_OUT - J6M['nose_L'], 1, pattern(0.0, 0.0, J6M['front'], math.pi / 8) + [circ(0.0, 0.0, J6M['nose_d'] / 2 + 0.0015)], -1, kf)
+    kp, x1 = kit_j6_knuckle(kf)
+    if not NO_J5:   # 7 DOF: forearm tube -> J5 back flange | J5 | J5 output flange -> neck -> J6 knuckle (the yoke)
+        kb, xb = kit_roll('fore', J5M, S['x_cp'] + T, J5M['back'], -1, kf, math.pi / 4)
+        ko, xo = kit_roll('yoke', J5M, S['x5'], J5M['out'], 1, kf, math.pi / 6)
+        k4 = neck_wall(k4, x0, xb, kf)
+        kp = neck_wall(kp, xo, x1, kf)
+        P += part('j4o-face', KP, k4[:1]) + part('j4o-wall', KP, k4[1:2])
+        P += part('j5-back-flange', KP, kb[:1]) + part('j5-out-flange', KP, ko[:1])
+        P += kit_span('fore', 'forearm', x0, xb, kf, k4[2], kb[1], screws=(True, False))
+        P += motor_prims('fore', J5M, 'x', 0.0, S['x_cp'] + T)
+        P += part('j6-face', KP, kp[:1]) + part('j6-wall', KP, kp[1:2])
+        P += kit_span('yoke', 'wrist', xo, x1, kf, ko[1], kp[2], screws=(False, True))
     else:
-        kp, x1 = kit_pitch('yoke', J6M, W, WR_BACK, -1, pattern(0.0, 0.0, J6M['back']) + [circ(0.0, 0.0, min(0.010, bhole(J6M)))], -1, kf)
-    k4 = neck_wall(k4, x0, x1, kf)
-    kp = neck_wall(kp, x0, x1, kf)
-    P += part('j4o-face', KP, k4[:1]) + part('j4o-wall', KP, k4[1:2])
-    t4 = k4[2]
-    P += part('j6-face', KP, kp[:1]) + part('j6-wall', KP, kp[1:2])
-    P += kit_span('fore', 'forearm', x0, x1, kf, t4, kp[2], screws=(True, True))
+        k4 = neck_wall(k4, x0, x1, kf)
+        kp = neck_wall(kp, x0, x1, kf)
+        P += part('j4o-face', KP, k4[:1]) + part('j4o-wall', KP, k4[1:2])
+        P += part('j6-face', KP, kp[:1]) + part('j6-wall', KP, kp[1:2])
+        P += kit_span('fore', 'forearm', x0, x1, kf, k4[2], kp[2], screws=(True, True))
     P += motor_prims('yoke', J6M, 'y', W, WR_BACK)
     # ---- wrist: two plates - a face on J6's output, tabbed into J7's back flange at x_ep
     r6 = J6M['d'] / 2 + 0.002

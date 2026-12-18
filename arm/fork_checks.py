@@ -117,6 +117,9 @@ def holds():
         out['J3'] = (F.RATING[id(F.J3M)][1] * derate('J3') - moment(F.UPPER, 0.0)) / (G * (flange_x() - F.UPPER))
         # J1 as the humanoid's shoulder pitch: the whole arm, same lever as J2, on J1's own motor (2026-12-18: this was
         # out['J2'], which gave the mini's EL05 J1 the twin RS02's rating - rose's session caught it)
+        if not getattr(F, 'NO_J5', True):   # J5 (forearm roll) with the wrist pitched 90: the hand's moment about the
+            # forearm axis is J6's own load; derated as J3 (the other roll cartridge inside a sleeve)
+            out['J5'] = (F.RATING[id(F.J5M)][1] * derate('J3') - moment(F.W, 0.0)) / (G * (flange_x() - F.W))
         out['J1 body'] = (F.RATING[id(F.J1M)][1] * derate('J1') - moment(0.0, 0.0)) / (G * flange_x())
     return out
 
