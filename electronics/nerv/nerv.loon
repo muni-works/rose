@@ -61,7 +61,7 @@
 ;; ==== hot-swap: TPS48111-Q1 breaker into VBUS48, shunt shared with the INA228 ====
 ;; RSNS 0.5 mR. IOC 32 A: RIWRN = 11.9 x RSET / (RSNS x IOC) = 74.4k -> 75k (VOS_SET OPEN, as v0.3).
 ;; CTMR 33u: tOC = 1.2 V x 33u / 82 uA = 0.48 s (hart's 50 A peaks pass). ISC 80 A instant: RISCP 2.1k.
-;; EN/UVLO: 30 V on (1.2 V ref, OPEN vs SLUSEE5E): 470k / 19.6k. Inrush: G drives a 47 R pre-charge path.
+;; EN/UVLO: 30 V on (1.0 V threshold, SLUSEE5E Table 5-1): 470k / 16.2k. Inrush: G drives a 47 R pre-charge path.
 
 [part "RS1" "Device:R_Shunt" "0.5m 4-term (WSK2512R0005FEA)" SHUNT
   #["1" "VIN" "4" "VIN_S" "2" "HS_SNSP" "3" "HS_SNSN"]]
@@ -89,7 +89,13 @@
 [part "Q5" "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
   #["1" "HS_DIODE" "3" "HS_DIODE" "2" "GND"]]
 [rhv "R11" "470k" "VIN" "HS_EN"]
-[r "R12" "19.6k (UVLO 30 V)" "HS_EN" "GND"]
+[r "R12" "16.2k (UVLO 30 V: 1.0 V EN threshold, SLUSEE5E)" "HS_EN" "GND"]
+;; second path + STOP: either pulls the input EN low (BUS_CUT from the MCU through Q10; STOP_KILL through D9)
+[part "Q10" "Transistor_FET:2N7002" "2N7002 (bus cut)" "Package_TO_SOT_SMD:SOT-23"
+  #["1" "BUS_CUT" "2" "GND" "3" "HS_EN"]]
+[r "R75" "100k" "BUS_CUT" "GND"]
+[part "D9" "Device:D_Schottky" "BAT54WS (STOP cuts the bus)" SOD323
+  #["1" "STOP_KILL" "2" "HS_EN"]]
 [r "R13" "10k" "+3V3" "HS_FLT_T"]
 [flag "PF3" "VBUS48"]
 
@@ -116,17 +122,18 @@
 ;; IOC 20 A (blanked): RIWRN = 11.9 x 100 / (0.002 x 20) = 29.8k -> 30.1k. CTMR 15u: tOC = 0.22 s.
 ;; ISC 30 A instant: 60 mV -> RISCP 3.16k (scaled from v0.3's 2.1k = 40 mV). 10 A continuous and the
 ;; neck's 5 A / 10 A are firmware limits from IMON (VALUES.md).
-;; Second path: FET A (G pin, INP_G = Pn_CUT from the MCU) is independent of FET B (PU/PD, INP = 3V3, EN).
-;; Back-to-back topology vs SLUSEE5E application figure: OPEN.
-;; STOP: the latch pulls every port EN low through D (see the STOP block); no firmware in the path.
+;; Back-to-back, both FETs on PU/PD (SLUSEE5E 9.1). FET A (drain to the shunt) blocks forward current and
+;; FET B blocks backfeed from a live chain; a body diode means only FET A can cut a port. G unused (INP_G = GND).
+;; Second path for a port whose FETs fail short: the MCU (BUS_CUT) and the STOP latch also pull the INPUT
+;; hot-swap EN low, cutting VBUS48 for all ports (verified 2026-12-17; see STATUS.md).
 
 [let port [fn [n p u k]
   #[[part [str "RS" [+ 10 n]] "Device:R_Shunt" "2m 4-term (WSK2512R0020FEA)" SHUNT
        #["1" "VBUS48" "4" [str p "_SH"] "2" [str p "_SNP"] "3" [str p "_SNN"]]]
     [part u "nerv:TPS48111Q1" "TPS48111QDGXRQ1 (port)" "nerv:TI_DGX0019A_VSSOP-19"
-       #["20" "VBUS48" "18" [str p "_CSP"] "17" [str p "_SNN"] "19" [str p "_ISCP"] "1" [str p "_EN"] "2" [str p "_CUT"]
+       #["20" "VBUS48" "18" [str p "_CSP"] "17" [str p "_SNN"] "19" [str p "_ISCP"] "1" [str p "_EN"] "2" "GND"
          "3" "+3V3" "4" [str p "_FLTT"] "5" "PORT_FLT" "6" "GND" "7" [str p "_IMON"] "8" [str p "_IWRN"] "9" [str p "_TMR"]
-         "10" [str p "_DIODE"] "11" [str p "_GA"] "12" [str p "_BST"] "13" [str p "_SRC"] "14" [str p "_PD"] "15" [str p "_PU"]]]
+         "10" [str p "_DIODE"] "12" [str p "_BST"] "13" [str p "_SRC"] "14" [str p "_PD"] "15" [str p "_PU"]]]
     [r [str "R" [+ 100 k]] "100 (RSET)" [str p "_SNP"] [str p "_CSP"]]
     [r [str "R" [+ 101 k]] "3.16k (RISCP, 30 A)" [str p "_SNP"] [str p "_ISCP"]]
     [r [str "R" [+ 102 k]] "30.1k (RIWRN, 20 A)" [str p "_IWRN"] "GND"]
@@ -137,13 +144,12 @@
     [r [str "R" [+ 104 k]] "10 (PU)" [str p "_PU"] [str p "_GB"]]
     [r [str "R" [+ 105 k]] "10 (PD)" [str p "_PD"] [str p "_GB"]]
     [part [str "Q" [+ 10 n]] "nerv:NMOS_LFPAK56" "100V <=6mR N-FET LFPAK56, FET A (MPN OPEN)" LFPAK
-       #["4" [str p "_GA"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_SH"]]]
+       #["4" [str p "_GB"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_SH"]]]
     [part [str "Q" [+ 20 n]] "nerv:NMOS_LFPAK56" "100V <=6mR N-FET LFPAK56, FET B (MPN OPEN)" LFPAK
        #["4" [str p "_GB"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_OUT"]]]
     [r [str "R" [+ 106 k]] "10k" "+3V3" [str p "_FLTT"]]
     [r [str "R" [+ 107 k]] "10k (EN pull-down)" [str p "_EN"] "GND"]
     [r [str "R" [+ 108 k]] "1k (EN from MCU)" [str p "_ENM"] [str p "_EN"]]
-    [r [str "R" [+ 109 k]] "100k (CUT pull-down)" [str p "_CUT"] "GND"]
     [part [str "D" [+ 10 n]] "Device:D_Schottky" "BAT54WS (STOP pulls EN)" SOD323
        #["1" "STOP_KILL" "2" [str p "_EN"]]]
     [part [str "J" [+ 10 n]] "Connector_Generic:Conn_01x04" [str "XT30PW(2+2)-M.G.B port " n] XT30
@@ -239,7 +245,7 @@
     "55" "ELRS_TX" "56" "ELRS_RX"
     "35" "P1_IMON" "17" "P2_IMON" "18" "P3_IMON" "22" "P4_IMON" "25" "P5_IMON"
     "1" "P1_ENM" "5" "P2_ENM" "15" "P3_ENM" "28" "P4_ENM" "34" "P5_ENM"
-    "38" "P1_CUT" "43" "P2_CUT" "45" "P3_CUT" "58" "P4_CUT" "63" "P5_CUT"
+    "38" "BUS_CUT"
     "98" "PORT_FLT" "65" "STOP_Q" "66" "STOP_CLR" "69" "STOP_PRE"
     "77" "BTN_PWR" "78" "BTN_MODE" "68" "BTN_PAIR"
     "61" "LED1" "89" "LED2" "87" "LED3" "44" "LED4" "62" "CAN_STBY"]]

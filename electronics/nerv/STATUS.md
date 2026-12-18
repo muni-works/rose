@@ -10,8 +10,15 @@
 - **Black box:** W25Q128JV, 16 MB. A 64 MB part needs a new symbol.
 - **Status LEDs:** 4 single LEDs on MCU pins. All new MCU roles reuse v0.3 GPIO/ADC pins; FDCAN, RMII, USB, I2C and SPI1 pins are unchanged from v0.3 (DS13313-checked).
 
+## Verified 2026-12-17: port topology against the TPS48111 datasheet (SLUSEE5E)
+- **Bug fixed.** v1 put the MCU's second-path cut on FET A, driven from the G pin, and the eFuse on FET B. But in a back-to-back pair only FET A (drain toward the bus) can block forward current, because B's body diode conducts. So an eFuse trip would not have cut the port.
+- **Now:** both FETs are on PU/PD, which is TI's back-to-back drive (§9.1). FET A cuts forward current, FET B blocks backfeed from a live chain. G is unused (INP_G = GND); the datasheet calls it a pre-charge driver with only 100 µA source.
+- **The second path is now the whole bus, not per port.** The MCU's BUS_CUT (via Q10) and the STOP latch (via D9) both pull the input hot-swap EN low. A port whose FETs fail short is still cut, but every port goes down with it. An independent per-port cut would need a second high-side driver per port, about 10 more parts and ~1 cm² each. **Cam's call.**
+- **STOP fix.** STOP now also cuts the bus, so a shorted port FET can't defeat it.
+- **EN/UVLO threshold is 1.0 V** (Table 5-1), not 1.2 V. The input divider changed to 470k / 16.2k, which is 30 V on. Port ENs (3.0 V from the MCU, ~0.35 V when STOP pulls them through a BAT54) clear the threshold both ways.
+- Frees 4 MCU pins (the old per-port CUT pins).
+
 ## Open: verify before layout
-- **Port back-to-back topology.** FET A on the G pin (INP_G = MCU cut) and FET B on PU/PD (EN). Check against the TPS48111 application figure (SLUSEE5E), and check that INP = 3V3 is right.
 - **LM5122 compensation, RSLOPE, RCS and L.** First-pass values; calculate per SNVS954 §9.2.
 - **TPS48111 thresholds.** EN/UVLO and VOS_SET reference (SLUSEE5E).
 - **LM74700 65 V abs max** vs the SMBJ58A clamp (93.6 V).
