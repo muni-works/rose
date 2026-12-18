@@ -172,7 +172,7 @@ def main(out):
                     if mh is not None and mh < 0.5 * th:
                         flags.append('hole %.2f mm under half the plate (%.2f mm) - check SCS laser minimum' % (mh * 1e3, th * 1e3))
                     if name.endswith('-neck'):
-                        flags.append('neck: retained by its tabs only - add T-nut slots or a bolt before ordering')
+                        flags.append('neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face')
         if 'laser' in proc and len(prims) == 1 and prims[0][1] != 'nub':
             dxf(os.path.join(out, name + '.dxf'), prims[0])
             rows_dxf = True

@@ -42,7 +42,7 @@
    64.9
   ],
   "flags": [
-   "neck: retained by its tabs only - add T-nut slots or a bolt before ordering"
+   "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
   ]
  },
  {
@@ -81,14 +81,14 @@
  {
   "part": "upper-neck",
   "process": "SCS laser 3/16 6061",
-  "g": 15,
+  "g": 14,
   "envelope_mm": [
    4.8,
    34.8,
    37.8
   ],
   "flags": [
-   "neck: retained by its tabs only - add T-nut slots or a bolt before ordering"
+   "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
   ]
  },
  {

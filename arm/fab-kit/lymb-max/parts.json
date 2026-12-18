@@ -35,14 +35,14 @@
  {
   "part": "shoulder-neck",
   "process": "SCS laser 3/16 6061",
-  "g": 23,
+  "g": 22,
   "envelope_mm": [
    4.8,
    44.2,
    44.4
   ],
   "flags": [
-   "neck: retained by its tabs only - add T-nut slots or a bolt before ordering"
+   "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
   ]
  },
  {
@@ -81,14 +81,14 @@
  {
   "part": "upper-neck",
   "process": "SCS laser 3/16 6061",
-  "g": 41,
+  "g": 40,
   "envelope_mm": [
    4.8,
    44.4,
    75.6
   ],
   "flags": [
-   "neck: retained by its tabs only - add T-nut slots or a bolt before ordering"
+   "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
   ]
  },
  {
@@ -140,14 +140,14 @@
  {
   "part": "forearm-neck",
   "process": "SCS laser 3/16 6061",
-  "g": 33,
+  "g": 32,
   "envelope_mm": [
    4.8,
    34.8,
    78.5
   ],
   "flags": [
-   "neck: retained by its tabs only - add T-nut slots or a bolt before ordering"
+   "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
   ]
  },
  {

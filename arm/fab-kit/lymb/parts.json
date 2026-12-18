@@ -24,35 +24,35 @@
  {
   "part": "j3-back-flange",
   "process": "SCS laser 3/16 6061",
-  "g": 68,
+  "g": 155,
   "envelope_mm": [
    4.8,
-   82.5,
-   82.5
+   124.0,
+   124.0
   ],
   "flags": []
  },
  {
   "part": "shoulder-neck",
   "process": "SCS laser 3/16 6061",
-  "g": 18,
+  "g": 17,
   "envelope_mm": [
    4.8,
    34.8,
    44.2
   ],
   "flags": [
-   "neck: retained by its tabs only - add T-nut slots or a bolt before ordering"
+   "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
   ]
  },
  {
   "part": "j3-out-flange",
   "process": "SCS laser 3/16 6061",
-  "g": 68,
+  "g": 155,
   "envelope_mm": [
    4.8,
-   82.5,
-   82.5
+   124.0,
+   124.0
   ],
   "flags": []
  },
@@ -79,39 +79,17 @@
   "flags": []
  },
  {
-  "part": "upper-tongue-a",
+  "part": "upper-neck",
   "process": "SCS laser 3/16 6061",
-  "g": 15,
+  "g": 31,
   "envelope_mm": [
    4.8,
    34.8,
-   38.1
-  ],
-  "flags": []
- },
- {
-  "part": "upper-tongue-b",
-  "process": "SCS laser 3/16 6061",
-  "g": 15,
-  "envelope_mm": [
-   4.8,
-   34.8,
-   38.1
+   75.6
   ],
   "flags": [
-   "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
+   "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
   ]
- },
- {
-  "part": "upper-tube",
-  "process": "SCS laser tube 6061 round 38.10 x 1.65 mm, L 76.7 mm, 4 x 4.5 cross-holes, 4 tab slots 5.0 x 10 mm",
-  "g": 39,
-  "envelope_mm": [
-   38.0,
-   38.1,
-   76.7
-  ],
-  "flags": []
  },
  {
   "part": "j4o-face",
