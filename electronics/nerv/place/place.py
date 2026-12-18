@@ -17,7 +17,7 @@ H = float(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith('-') 
 MARGIN, GAP = 0.6, 0.35
 BEGIN, END = ';; ---- placement (place/place.py)', ';; ---- end placement'
 THT = {'J1', 'J11', 'J12', 'J13', 'J14', 'J15', 'J2', 'J3', 'H1', 'H2', 'H3', 'H4'}
-BACK_NO = {'U7', 'U22', 'U23', 'L1', 'L3', 'Q1', 'Q2', 'Q3', 'F1'}   # heat stays on top
+BACK_NO = {'U7', 'U22', 'U23', 'L1', 'L3', 'Q1', 'Q2', 'Q3', 'F1', 'C7'}   # C7: 10.5 mm can stays on top (Cam)   # heat stays on top
 RAILS = {'GND', '+3V3', '+5V', 'VDDA', 'VBUS48', 'VPSE54', 'VIN', 'VIN_F'}
 
 def anchors(W, H):
@@ -35,6 +35,9 @@ def anchors(W, H):
         'U7': (26.0, 20.0, 0, 'F'),
         'L3': (82.7, 9.5, 0, 'F'), 'U22': (80.0, 22.5, 0, 'F'),            # PoE boost under the RJ45's shoulder
         'H1': (3.5, 3.5, 0, 'F'), 'H2': (W - 3.5, 3.5, 0, 'F'), 'H3': (3.5, H - 3.5, 0, 'F'), 'H4': (W - 3.5, H - 3.5, 0, 'F'),
+        # back, left edge between H1 and the L arm port: aux I/O (JST GH) and the ELRS RX, cables leave the same way
+        'J4': ('L', 14.0, 'B'), 'M1': ('L', 25.5, 'B'),
+        'C7': (44.8, 32.4, 90, 'F'),                 # input bulk can on top beside F1 (no cans on the back, Cam)
         # neck block above its port
         'Q25': (72.5, 52.0, 0, 'F'), 'Q15': (72.5, 45.5, 0, 'F'), 'U15': (72.5, 49.0, 0, 'B'),
     }
@@ -133,7 +136,7 @@ def main():
         if ref not in parts:
             continue
         if isinstance(sp[0], str):
-            x, y, a = edge_place(*fps[ref], sp[0], sp[1], ref.startswith('J')); side = sp[2]
+            x, y, a = edge_place(*fps[ref], sp[0], sp[1], ref.startswith('J') and ref != 'J4'); side = sp[2]
         else:
             x, y, a, side = sp
         b = put(ref, x, y, a, side)

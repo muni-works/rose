@@ -27,8 +27,8 @@ Design point: VIN(min) 30 V, 54 V out, 95 W. The full working is in the nerv.loo
 | L | 47 µH, Isat ≥ 6 A |
 | RS | 12 mΩ (5.9 A peak limit) |
 | RSLOPE | 100k (K = 1) |
-| RCOMP / CCOMP / CHF | 78.7k / 10 nF / 39 pF (5 kHz crossover, RHP zero at 32 kHz) |
-| Output caps | 6 × 2.2 µF 100 V ceramic + 47 µF hybrid, ~0.5 V ripple |
+| RCOMP / CCOMP / CHF | 13.3k / 10 nF / 220 pF (5 kHz crossover, RHP zero at 32 kHz; revised for the all-ceramic output) |
+| Output caps | 9 × 2.2 µF 100 V ceramic, ~0.35 V ripple (revised; was 6 × 2.2 µF + a 47 µF hybrid) |
 | Soft start | 4 ms |
 
 - **Added:** an external bootstrap diode (BAS316), the RS sense filter (100 Ω / 100 pF) and the VIN RC filter (3.3 Ω / 470 nF). The datasheet lists all three.
@@ -66,5 +66,10 @@ Design point: VIN(min) 30 V, 54 V out, 95 W. The full working is in the nerv.loo
   - The model now pin-aligns to 0.03 mm.
   - Signal map: CAN_H on the 0.65 hole (nearer the rear), CAN_L on 4.65, the same rule as the XT30. Check it against hart's harness.
   - Still check: which power hole is "+" against a real part. The land keeps the earlier +/- assignment.
-- **Tall parts on the back:** two can electrolytics hang under the board. Check them against the shell clearance, or pin them to the top side.
+- **Back side is low-profile (Cam 2026-12-17):**
+  - C7, the 100 µF input bulk can, moved to the top beside F1.
+  - C59, the 47 µF hybrid on the boost output, is now 4 more 2.2 µF 100 V ceramics, 9 in all.
+  - The boost was re-compensated for the all-ceramic output: RCOMP 13.3k, CCOMP 10 nF, CHF 220 pF. Crossover stays at 5 kHz, ripple about 0.35 V.
+  - OPEN: check the MLCC DC-bias curve at 54 V. The calculation assumes 45% of the 2.2 µF remains.
+  - J4 (aux I/O, JST GH) and M1 (ELRS RX) now sit on the left edge of the back, between H1 and the L ARM port.
 - **Still stand-ins:** the 40 A fuse, the ELRS module (placeholder land) and L3 (no SRP1245A model) are simple boxes or outlines.
