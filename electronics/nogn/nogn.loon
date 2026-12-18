@@ -512,15 +512,15 @@
 [r "R830" "300k" "VWIDE" "EF_PGTH"]
 [r "R831" "10.2k 1%" "EF_PGTH" "GND"]
 ;; CAN-FD: MCP2562FD (pin-compatible with the MCP2562 symbol), VIO 1.8 V: kore CAN pads are in 1.8 V banks (kore 2026-12-18;
-;; CAN0_M0 or CAN2_M1). STBY low = always on. Split termination 2x 60.4R + 4.7n: fit only if the head ends the bus.
+;; CAN2_M0 balls AH26 RX / AH25 TX, kore 399c993). STBY low = always on. Split termination 2x 60.4R + 4.7n: fitted: the head is the far end (nerv terminates its end, 2026-12-18).
 [part "U801" "Interface_CAN_LIN:MCP2562-E-SN" "MCP2562FD-E/SN" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
   #["1" "CAN_TX" "4" "CAN_RX" "5" "+1V8" "8" "CAN_STBY" "3" "+5V" "2" "GND" "7" "CANH" "6" "CANL"]]
 [r "R833" "10k" "CAN_STBY" "GND"]
 [c "C806" "100n" "+5V" "GND"]
 [c "C807" "100n" "+1V8" "GND"]
-[r "R834" "60.4R DNP" "CANH" "CAN_SPLIT"]
-[r "R835" "60.4R DNP" "CAN_SPLIT" "CANL"]
-[c "C808" "4.7n DNP" "CAN_SPLIT" "GND"]
+[r "R834" "60.4R 1%" "CANH" "CAN_SPLIT"]
+[r "R835" "60.4R 1%" "CAN_SPLIT" "CANL"]
+[c "C808" "4.7n" "CAN_SPLIT" "GND"]
 ;; ESTOP: the torso pulls ESTOP up; high = stop. The head holds it low to run: open contact, unpowered head or a
 ;; crashed module (GPIO00 low by its pull-down) all read as stop. BSS138 at a 1.8 V gate is marginal: swap to a
 ;; 1.5 V-rated FET (OPEN).
