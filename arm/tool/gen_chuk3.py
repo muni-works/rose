@@ -21,6 +21,11 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--arm', default='rs00', choices=['rs00', 'el05'])
 ap.add_argument('--tool', action='store_true'); ap.add_argument('--locked', action='store_true')
 ap.add_argument('--knub', type=float, default=0, help='ball tool of this Ø instead of a blank plate')
+ap.add_argument('--angle', type=float, default=None, help='animation: tool turn from locked (deg, 0 = locked, -45 = entry)')
+ap.add_argument('--dz', type=float, default=None, help='animation: tool height below seated (mm, >= 0)')
+ap.add_argument('--latch', type=float, default=None, help='animation: latch pin lift (mm, 0 = in its hole)')
+ap.add_argument('--flip', action='store_true', help='render: turn the scene over (arm half on the floor, tool above)')
+ap.add_argument('--marker', type=float, default=0, help='render: tiny fixed point this far below the face, to pin the auto-framing')
 ap.add_argument('--only', default='', help='comma list of part names to emit (renders)')
 A = ap.parse_args()
 
@@ -72,6 +77,7 @@ def rad_cyl(r0, length, z, rad, ang):
 
 parts, inst, joints = [], [], []
 def part(name, solid, mat):
+    if A.flip: solid = '[rotate 180 0 0 %s]' % solid
     parts.append('[part "%s" %s "%s"]' % (name, solid, mat)); inst.append('[instance "%s" "%s" 0 0 0]' % (name, name))
 def fixed(name, parent): joints.append('[fixed-joint "%s_mount" "%s" 0 0 0 "%s" 0 0 0]' % (name, parent, name))
 
@@ -103,9 +109,12 @@ for i, a in enumerate(CLAW_A):
 
 lock = 0.0 if A.locked else -TURN
 dz = 0.0 if A.locked else -2.0
+if A.angle is not None: lock = A.angle
+if A.dz is not None: dz = -A.dz
 # latch pin: seated = 1.0 into the tool's hole; unlocked = riding on the plate top
 x, y = polar(R_LATCH, A_LATCH)
-part('latch_pin', cyl(x, y, ZF - (1.0 if A.locked or not A.tool else 0.0), D_LATCH / 2, 4.5), 'steel'); fixed('latch_pin', ground)
+lat = (1.0 if A.locked or not A.tool else 0.0) if A.latch is None else 1.0 - A.latch
+part('latch_pin', cyl(x, y, ZF - lat, D_LATCH / 2, 4.5), 'steel'); fixed('latch_pin', ground)
 part('release_button', rad_cyl(R_LATCH + 2.0, R_AD - R_LATCH - 2.0, -3.0, 2.0, A_LATCH), 'black'); fixed('release_button', ground)
 for a, r, nm, _ in POGO:
     x, y = polar(r, a); part('pogo_%s' % nm, cyl(x, y, ZF + (0.0 if A.locked else -0.8), 0.75, 4.0), 'gold'); fixed('pogo_%s' % nm, ground)
@@ -129,6 +138,9 @@ if A.tool:
     else:
         part('chuk_tool_plate', plate, 'alu')
         part('pad_arcs', U(pads), 'gold'); fixed('pad_arcs', 'chuk_tool_plate')
+
+if A.marker:
+    part('frame_marker', '[translate 0 0 %s [sphere 0.05]]' % f(ZF - A.marker), 'black'); fixed('frame_marker', ground)
 
 MATS = ['[material "alu" 0.80 0.81 0.83 0.9 0.35]', '[material "black" 0.08 0.08 0.09 0.6 0.4]',
         '[material "steel" 0.30 0.30 0.34 0.9 0.35]', '[material "gold" 0.85 0.65 0.20 1.0 0.3]',

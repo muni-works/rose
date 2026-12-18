@@ -129,7 +129,22 @@ The knub ball clears it: it's only about r 12 at that depth.
 The requested 4th pocket at 180° is dropped: it sits under the pad-strip pocket and would leave a 0.4 mm web.
 Free bands for a pocket at r 19.25: about 80–118°, 242–280° and −2..+2°.
 
-## 1c. chuk v3: lens mount (proposed 2026-12-18; v2 stays until Cam picks)
+## 1c. chuk v3: lens mount: **the chuk design (Cam, 2026-12-18: "go v3")**
+
+v2 (§1 and `gen_chuk.py`) is superseded. It stays in the repo for reference. The finish carries over: the arm half is black anodized.
+
+**Contact map, line-wide** (agreed with nogn, the head board, 2026-12-18). Every tool uses a subset; the head uses all 10.
+Rule: each pair of wires sits on one angle, one wire per radius, 3 mm apart. Each tool pad arc runs from (angle − arc) to (angle + 2°).
+
+| angle | r 18.5 | r 21.5 | arc |
+|---|---|---|---|
+| 90° | GND | EN (mate-last) | GND 47°, EN 4° |
+| 150° | 48V | MOT_A | 30° |
+| 210° | CANH | CANL | 30° |
+| 270° | T1_N | T1_P (100BASE-T1, head) | 30° |
+| 330° | ESTOP (head, open = stop) | MOT_B | 30° |
+
+`gen_chuk3.py` still draws the earlier 7-pin set until it's updated to this map.
 
 `gen_chuk3.py`; renders `chuk3_rs00_locked_iso.png` and `chuk3_arm_face.png`. Modelled only. The ring is gone: **the tool turns**,
 like a camera lens. J7 can make the turn itself (tool in a dock, J7 +45°), so tool changes need no hand. By hand you twist
@@ -317,6 +332,7 @@ Blockers:
 5. The bayonet (v2) is modelled and its wave spring sized. It's unverified: the spring is a handbook estimate, likely made to order, and the clamp and torque are hand estimates.
 
 ## Decisions that are Cam's
+- ~~chuk v2 or v3~~: v3 (Cam, 2026-12-18).
 - One tool interface across the line (recommended) or a sized pair.
 - Chuk at ~$42 per arm at q10 vs the spec's $15–25, or v0 arms with a plain cap and the chuk later.
 - gryp mini: EduLite at ~402 g (0.20 kg left on the mini), or a J16 brushed drive to chase 150 g.
