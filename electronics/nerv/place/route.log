@@ -1,197 +1,250 @@
 plane layers kept trace-free: [In1Cu, In4Cu]
 [    0.0s] routing 264 nets
-[2026-12-18T15:40:59Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — nets Y4_OSC1, Y4_OSC2, P1_IMON, SPI_MOSI, Y6_OSC2, U20_TXCAN, CAN_STBY, CANX_INT require 8 node-disjoint paths, but the free-cell graph admits at most 5 — only 5 free channels cross the bottleneck (min cut of 4 cells near x=19.7..23.0, y=35.8..44.7)
-[2026-12-18T15:41:20Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net ETH_CRSDV at (83.11, 37.24)/(22.50, 27.68) has no clearance-legal grid attachment — the pad at (22.50, 27.68) is walled in on all 8 copper layers by GND (75), +3V3 (25), PSE_N36 (13) at the current rules and grid pitch 0.408 mm
-[2026-12-18T15:41:21Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net P1_IMON at (25.35, 30.50)/(32.30, 43.75) has no clearance-legal grid attachment — the pad at (25.35, 30.50) is walled in on all 8 copper layers by GND (9), P1_GB (8), P1_SRC (8) at the current rules and grid pitch 0.408 mm
-[2026-12-18T15:41:29Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — nets P5_CSP, P5_ISCP require 2 node-disjoint paths, but the free-cell graph admits at most 1 — only 1 free channel cross the bottleneck (the enclosing cut is 1713 blocked nodes spanning x=64.06..79.97, y=44.55..53.52, held by P4_IMON (177), GND (149), PORT_FLT (106))
-[2026-12-18T15:44:21Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net ETH_RXD0 at (86.29, 30.95)/(23.00, 27.68) has no clearance-legal grid attachment — the pad at (23.00, 27.68) is walled in on all 8 copper layers by GND (75), +3V3 (25), PSE_N36 (11) at the current rules and grid pitch 0.408 mm
-[2026-12-18T15:44:26Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net P4_CANH at (80.32, 49.25)/(29.09, 35.30) has no clearance-legal grid attachment — the pad at (29.09, 35.30) is walled in on all 8 copper layers by GND (29), +5V_BK (8), BK1_SW (8) at the current rules and grid pitch 0.408 mm
-[2026-12-18T15:45:16Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net ELRS_RX at (11.41, 25.50)/(33.67, 23.50) has no clearance-legal grid attachment — the pad at (11.41, 25.50) is walled in on all 8 copper layers by ETH_MDIO (9), GND (9), VDDA (9) at the current rules and grid pitch 0.408 mm
-[2026-12-18T15:47:55Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net I2C_SCL at (29.19, 7.96)/(62.28, 26.10) has no clearance-legal grid attachment — the pad at (29.19, 7.96) is walled in on all 8 copper layers by GND (22), +3V3 (16), STOP_CLR (8) at the current rules and grid pitch 0.408 mm
-[2026-12-18T15:48:04Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — terminal of net P4_CANL at (81.34, 49.25)/(29.09, 35.80) has no clearance-legal grid attachment — the pad at (29.09, 35.80) is walled in on all 8 copper layers by GND (28), P5_IMON (14), +5V_BK (9) at the current rules and grid pitch 0.408 mm
-[2026-12-18T15:50:49Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net ETH_MDIO at (85.85, 36.51)/(18.32, 25.50) has no clearance-legal grid attachment — the pad at (18.32, 25.50) is walled in on all 8 copper layers by GND (85), +3V3 (22), BST_FB (9) at the current rules and grid pitch 0.408 mm
-[2026-12-18T15:51:02Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net P4_CANH at (80.32, 49.25)/(29.09, 35.30) has no clearance-legal grid attachment — the pad at (29.09, 35.30) is walled in on all 8 copper layers by GND (35), +5V_BK (9), HS_TMR (9) at the current rules and grid pitch 0.408 mm
-[2026-12-18T15:51:03Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net HS_G at (42.17, 47.31)/(45.26, 11.60) has no clearance-legal grid attachment — the pad at (42.17, 47.31) is walled in on all 8 copper layers by PORT_FLT (4), CAN_STBY (3), HS_EN (3) at the current rules and grid pitch 0.408 mm
-[  692.9s] first pass done: 2002 traces, 900 vias
-pruned dead copper: 1 traces, 0 vias
-anchored 506 track ends into their pads
+[2026-12-18T17:32:09Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net HS_IWRN at (40.66, 38.67)/(43.91, 40.72) has no clearance-legal grid attachment — the pad at (40.66, 38.67) is walled in on all 6 copper layers by GND (5), HS_IMON (5) at the current rules and grid pitch 1.060 mm
+[2026-12-18T17:32:47Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net P4_CANL at (81.34, 49.25)/(29.09, 35.80) has no clearance-legal grid attachment — the pad at (29.09, 35.80) is walled in on all 6 copper layers by GND (20), HS_IMON (6), SPI_MISO (5) at the current rules and grid pitch 0.408 mm
+[2026-12-18T17:32:50Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net P1_IMON at (33.71, 21.98)/(24.50, 27.68) has no clearance-legal grid attachment — the pad at (24.50, 27.68) is walled in on all 6 copper layers by GND (7), BUS_CUT (1), CANX4_CS (1) at the current rules and grid pitch 0.408 mm
+[2026-12-18T17:32:57Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net ETH_RXP at (102.02, 26.82)/(86.29, 34.83) has no clearance-legal grid attachment — the pad at (102.02, 26.82) is walled in on all 6 copper layers by RJ_CT4 (5), ~nc~J2~2 (4) at the current rules and grid pitch 0.408 mm
+[2026-12-18T17:35:19Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — nets P4_SRC, P4_SRC require 2 node-disjoint paths, but the free-cell graph admits at most 1 — only 1 free channel cross the bottleneck (the enclosing cut is 308 blocked nodes spanning x=79.77..94.61, y=55.02..67.74, held by P4_BST (66), P4_PU (64), P4_PD (55))
+[2026-12-18T17:35:42Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — nets VIN_F, VIN_F, VIN_F require 3 node-disjoint paths, but the free-cell graph admits at most 2 — only 2 free channels cross the bottleneck (min cut of 1 cell near x=61.5..62.6, y=9.3..10.3)
+[2026-12-18T17:36:21Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net P2_IMON at (18.84, 38.40)/(18.32, 22.00) has no clearance-legal grid attachment — the pad at (18.32, 22.00) is walled in on all 6 copper layers by HS_EN (4), VDDA (4), CAN1_RX (2) at the current rules and grid pitch 0.408 mm
+[2026-12-18T17:36:43Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net SPI_MOSI at (27.64, 32.35)/(28.89, 43.56) has no clearance-legal grid attachment — the pad at (27.64, 32.35) is walled in on all 6 copper layers by HS_EN (2), P5_IMON (2), U18_TXCAN (2) at the current rules and grid pitch 0.408 mm
+[2026-12-18T17:39:10Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — nets P5_SRC, P5_SRC, P5_SRC, P5_SRC, P5_CSP, P5_SNN, P5_BST require 7 node-disjoint paths, but the free-cell graph admits at most 5 — only 5 free channels cross the bottleneck (min cut of 2 cells near x=69.7..80.3, y=44.7..46.9)
+[2026-12-18T17:39:10Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net P1_TMR at (40.43, 51.32)/(32.30, 44.75) has no clearance-legal grid attachment — the pad at (32.30, 44.75) is walled in on all 6 copper layers by P1_GB (13), GND (6), HS_SNSP (3) at the current rules and grid pitch 1.060 mm
+[2026-12-18T17:39:12Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net P4_IWRN at (86.06, 61.49)/(87.70, 58.55) has no clearance-legal grid attachment — the pad at (86.06, 61.49) is walled in on all 6 copper layers by GND (4), P4_BST (1), P4_PD (1) at the current rules and grid pitch 1.060 mm
+[2026-12-18T17:39:25Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — nets VIN_F, VIN_F require 2 node-disjoint paths, but the free-cell graph admits at most 1 — only 1 free channel cross the bottleneck (the enclosing cut is 214 blocked nodes spanning x=55.98..65.52, y=6.08..17.74, held by ID_VCAP (64), GND (52), BK1_RON (43))
+[2026-12-18T17:40:15Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net P5_EN at (25.81, 24.02)/(30.88, 28.52) has no clearance-legal grid attachment — the pad at (25.81, 24.02) is walled in on all 6 copper layers by ELRS_TX (6), STOP_KILL (2), CAN_STBY (1) at the current rules and grid pitch 0.408 mm
+[2026-12-18T17:41:49Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — nets P5_SRC, P5_SRC, P5_PD, P5_SNN, P5_PU, P5_GB, P5_DIODE, P5_SRC, P5_SRC require 9 node-disjoint paths, but the free-cell graph admits at most 7 — only 7 free channels cross the bottleneck (min cut of 4 cells near x=67.4..75.8, y=45.6..48.8)
+[2026-12-18T17:41:55Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net P4_IWRN at (86.06, 61.49)/(87.70, 58.55) has no clearance-legal grid attachment — the pad at (86.06, 61.49) is walled in on all 6 copper layers by GND (4), P4_BST (1) at the current rules and grid pitch 1.060 mm
+[2026-12-18T17:42:18Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net P5_CANL at (40.77, 51.00)/(30.34, 40.11) has no clearance-legal grid attachment — the pad at (30.34, 40.11) is walled in on all 6 copper layers by P1_IMON (2), P1_SH (2), P1_SNP (2) at the current rules and grid pitch 1.060 mm
+[2026-12-18T17:43:12Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net U18_RXCAN at (24.19, 33.30)/(26.64, 37.25) has no clearance-legal grid attachment — the pad at (24.19, 33.30) is walled in on all 6 copper layers by CANX_INT (6), GND (6), HS_EN (1) at the current rules and grid pitch 0.408 mm
+[  825.2s] first pass done: 2258 traces, 994 vias
+pruned dead copper: 8 traces, 0 vias
+anchored 476 track ends into their pads
 restored 1 layer-change vias
-split after clean-up: +3V3, +5V, BK1_RON, BST_SW, BTN_PAIR, BTN_PWR, CAN3_TX, CANX4_CS, CANX5_CS, CANXH_CS, CANX_INT, CAN_STBY, ETH_CRSDV, ETH_RXD1, ETH_RXN, ETH_TXD0, ETH_TXD1, GND, HART_CANH, HART_CANL, HS_FLT_T, LED1, LED4, P1_IMON, P1_SRC, P2_CANH, P2_EN, P2_ENM, P2_OUT, P3_OUT, P3_SH, P4_ENM, P4_OUT, P4_SH, P5_BST, P5_CANH, P5_ENM, P5_PD, P5_SH, PHY_LED1, PHY_LED2, PHY_RXER, PHY_VDDA, PHY_VDDCR, PHY_XI, PHY_XO, PSE_S1, PSE_S2, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_KILL, U19_TXCAN, USB_VBUS, VBUS48, VIN, VPSE54, Y5_OSC1, Y5_OSC2
-[  693.1s] second pass on 59 split nets
-second pass on +3V3, +5V, BK1_RON, BST_SW, BTN_PAIR, BTN_PWR, CAN3_TX, CANX4_CS, CANX5_CS, CANXH_CS, CANX_INT, CAN_STBY, ETH_CRSDV, ETH_RXD1, ETH_RXN, ETH_TXD0, ETH_TXD1, GND, HART_CANH, HART_CANL, HS_FLT_T, LED1, LED4, P1_IMON, P1_SRC, P2_CANH, P2_EN, P2_ENM, P2_OUT, P3_OUT, P3_SH, P4_ENM, P4_OUT, P4_SH, P5_BST, P5_CANH, P5_ENM, P5_PD, P5_SH, PHY_LED1, PHY_LED2, PHY_RXER, PHY_VDDA, PHY_VDDCR, PHY_XI, PHY_XO, PSE_S1, PSE_S2, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_KILL, U19_TXCAN, USB_VBUS, VBUS48, VIN, VPSE54, Y5_OSC1, Y5_OSC2: islands 183 -> 175
-[  743.1s] second pass on 49 split nets
-second pass on +3V3, +5V, BK1_RON, BST_SW, BTN_PAIR, BTN_PWR, CAN3_TX, CANX4_CS, CANX5_CS, CANXH_CS, CANX_INT, CAN_STBY, ETH_CRSDV, ETH_RXN, ETH_TXD0, ETH_TXD1, GND, HART_CANH, HART_CANL, HS_FLT_T, LED1, P2_CANH, P2_ENM, P2_OUT, P3_OUT, P4_ENM, P4_OUT, P5_BST, P5_CANH, P5_ENM, P5_PD, P5_SH, PHY_LED1, PHY_LED2, PHY_RXER, PHY_VDDA, PHY_VDDCR, PHY_XO, PSE_S1, PSE_S2, SPI_MISO, SPI_MOSI, SPI_SCK, U19_TXCAN, USB_VBUS, VBUS48, VIN, VPSE54, Y5_OSC2: islands 165 -> 169
-[  806.3s] direct links on 49 split nets
-[  806.4s] link 2/49 +5V
-[  806.4s] link 3/49 BK1_RON
-[  806.5s] link 4/49 BST_SW
-[  806.5s] link 5/49 BTN_PAIR
-[  806.6s] link 6/49 BTN_PWR
-[  806.6s] link 7/49 CAN3_TX
-[  806.7s] link 8/49 CANX4_CS
-[  806.7s] link 9/49 CANX5_CS
-[  806.7s] link 10/49 CANXH_CS
-[  806.8s] link 11/49 CANX_INT
-[  806.8s] link 12/49 CAN_STBY
-[  806.9s] link 13/49 ETH_CRSDV
-[  806.9s] link 14/49 ETH_RXN
-[  807.0s] link 15/49 ETH_TXD0
-[  807.0s] link 16/49 ETH_TXD1
-[  807.0s] link 18/49 HART_CANH
-[  807.1s] link 19/49 HART_CANL
-[  807.1s] link 20/49 HS_FLT_T
-[  807.2s] link 21/49 LED1
-[  807.2s] link 22/49 P2_CANH
-[  807.3s] link 23/49 P2_ENM
-[  807.3s] link 24/49 P2_OUT
-[  807.4s] link 25/49 P3_OUT
-[  807.4s] link 26/49 P4_ENM
-[  807.5s] link 27/49 P4_OUT
-[  807.5s] link 28/49 P5_BST
-[  807.6s] link 29/49 P5_CANH
-[  807.6s] link 30/49 P5_ENM
-[  807.7s] link 31/49 P5_PD
-[  807.7s] link 32/49 P5_SH
-[  807.7s] link 33/49 PHY_LED1
-[  807.8s] link 34/49 PHY_LED2
-[  807.8s] link 35/49 PHY_RXER
-[  807.9s] link 36/49 PHY_VDDA
-[  807.9s] link 37/49 PHY_VDDCR
-[  808.0s] link 38/49 PHY_XO
-[  808.0s] link 39/49 PSE_S1
-[  808.1s] link 40/49 PSE_S2
-[  808.1s] link 41/49 SPI_MISO
-[  808.1s] link 42/49 SPI_MOSI
-[  808.2s] link 43/49 SPI_SCK
-[  808.2s] link 44/49 U19_TXCAN
-[  808.3s] link 45/49 USB_VBUS
-[  808.3s] link 47/49 VIN
-[  808.4s] link 49/49 Y5_OSC2
-direct-linked 3 leftover pad pairs
-[  808.4s] stitching 49 split nets to planes
-[  808.5s] stitch 1/49 +3V3
-[  808.5s]   +3V3: 39 stranded pads
-[  808.8s] stitch 2/49 +5V
-[  808.8s] stitch 3/49 BK1_RON
-[  808.8s] stitch 4/49 BST_SW
-[  808.8s] stitch 5/49 BTN_PAIR
-[  808.8s] stitch 6/49 BTN_PWR
-[  808.8s] stitch 7/49 CAN3_TX
-[  808.8s] stitch 8/49 CANX4_CS
-[  808.8s] stitch 9/49 CANX5_CS
-[  808.8s] stitch 10/49 CANXH_CS
-[  808.8s] stitch 11/49 CANX_INT
-[  808.8s] stitch 12/49 CAN_STBY
-[  808.8s] stitch 13/49 ETH_CRSDV
-[  808.8s] stitch 14/49 ETH_RXN
-[  808.8s] stitch 15/49 ETH_TXD0
-[  808.8s] stitch 16/49 ETH_TXD1
-[  808.8s] stitch 17/49 GND
-[  808.8s]   GND: 1 stranded pads
-[  809.6s] stitch 18/49 HART_CANH
-[  809.6s] stitch 19/49 HART_CANL
-[  809.6s] stitch 20/49 HS_FLT_T
-[  809.6s] stitch 21/49 LED1
-[  809.6s] stitch 22/49 P2_CANH
-[  809.6s] stitch 23/49 P2_ENM
-[  809.6s] stitch 24/49 P2_OUT
-[  809.6s] stitch 25/49 P3_OUT
-[  809.6s] stitch 26/49 P4_ENM
-[  809.6s] stitch 27/49 P4_OUT
-[  809.6s] stitch 28/49 P5_BST
-[  809.6s] stitch 29/49 P5_CANH
-[  809.6s] stitch 30/49 P5_ENM
-[  809.6s] stitch 31/49 P5_PD
-[  809.6s] stitch 32/49 P5_SH
-[  809.6s] stitch 33/49 PHY_LED1
-[  809.6s] stitch 34/49 PHY_LED2
-[  809.6s] stitch 35/49 PHY_RXER
-[  809.6s] stitch 36/49 PHY_VDDA
-[  809.6s] stitch 37/49 PHY_VDDCR
-[  809.6s] stitch 38/49 PHY_XO
-[  809.6s] stitch 39/49 PSE_S1
-[  809.6s] stitch 40/49 PSE_S2
-[  809.6s] stitch 41/49 SPI_MISO
-[  809.6s] stitch 42/49 SPI_MOSI
-[  809.6s] stitch 43/49 SPI_SCK
-[  809.6s] stitch 44/49 U19_TXCAN
-[  809.6s] stitch 45/49 USB_VBUS
-[  809.6s] stitch 46/49 VBUS48
-[  809.6s]   VBUS48: 10 stranded pads
-[  812.3s] stitch 47/49 VIN
-[  812.3s] stitch 48/49 VPSE54
-[  812.3s]   VPSE54: 5 stranded pads
-[  812.4s] stitch 49/49 Y5_OSC2
-[  812.4s] repairs done
-stitched 6 pads to their planes
-trimmed leaf copper: 219 traces, 51 vias
-Routed 89.5% of connections in 813.2 s: 2002 traces, 900 vias, 7 synthesized pours -> place/nerv_routed.kicad_pcb
-unrouted nets (52): +3V3, +5V, BK1_RON, BST_SW, BTN_PAIR, BTN_PWR, CAN3_TX, CANX4_CS, CANX5_CS, CANXH_CS, CANX_INT, CAN_STBY, ETH_CRSDV, ETH_RXD1, ETH_RXN, ETH_TXD0, ETH_TXD1, GND, HART_CANH, HART_CANL, HS_FLT_T, LED1, LED4, P1_IMON, P1_SRC, P2_CANH, P2_EN, P2_ENM, P4_ENM, P5_BST, P5_CANH, P5_ENM, P5_PD, PHY_LED1, PHY_LED2, PHY_RXER, PHY_VDDA, PHY_VDDCR, PHY_XI, PHY_XO, PSE_S1, PSE_S2, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_KILL, U19_TXCAN, VBUS48, VIN, VPSE54, Y5_OSC1, Y5_OSC2
-  CANXH_CS (21.50,12.32) -> (21.24,43.70): blocked by +3V3, +5V, CAN2_RX, CANX_INT, ETH_MDC, GND, HSE_OUT, HS_EN, INA_ALERT, P1_ENM, P3_IMON, PORT_FLT, U20_RXCAN, Y4_OSC1, CAN2_TX, CAN_STBY, I2C_SDA, P1_GB, SPI_MISO, STOP_KILL, BUS_CUT, CAN1_RX, CAN1_TX, ELRS_RX, ELRS_TX, ETH_MDIO, ETH_REFCLK, HSE_IN, P1_CANH, P1_OUT, P1_SRC, P2_CANL, P2_ENM, P3_ENM, P4_ENM, P4_IMON, P5_IMON, SPI_SCK, SWCLK, SWDIO, U20_TXCAN, VDDA, VIN, Y4_OSC2, ~nc~U20~15
-  P2_EN (22.05,49.93) -> (22.61,38.46): blocked by +3V3, CAN_STBY, GND, STOP_KILL, +5V, HART_CANH, HART_CANL, I2C_SCL, I2C_SDA, INA_ALERT, INA_VBUS, P1_BST, P1_GB, P1_OUT, P1_SRC, P2_ENM, SPI_MISO, SPI_MOSI, SPI_SCK, U20_TXCAN, ~nc~U20~15, ~nc~U20~18
-  CANXH_CS (22.30,12.04) -> (21.50,12.32): blocked by +3V3, BOOT0, I2C_SCL, I2C_SDA, PORT_FLT, SWCLK
-  +5V (22.24,38.80) -> (21.01,31.16): blocked by +3V3, CAN1_TX, CANX_INT, CAN_STBY, GND, HS_EN, U20_RXCAN, Y4_OSC1, Y4_OSC2, CAN2_RX, CAN2_TX, ETH_MDIO, HART_CANL, I2C_SCL, I2C_SDA, INA_ALERT, P1_CANH, P1_GB, P1_SRC, P2_CANH, P2_CANL, P2_EN, P2_ENM, VIN, ~nc~U20~15, ~nc~U20~18
-  CANX_INT (24.19,34.30) -> (25.44,41.61): blocked by GND, I2C_SCL, P1_GB, P1_SRC, U19_RXCAN, Y4_OSC1, +3V3, HS_EN, P1_SH, U18_RXCAN, Y4_OSC2, Y5_OSC1, Y5_OSC2, ~nc~U18~11, ~nc~U18~12, ~nc~U18~5, ~nc~U18~9, ~nc~U19~5, ~nc~U19~9
-  Y5_OSC2 (36.55,47.55) -> (25.44,41.11): blocked by +3V3, GND, P1_DIODE, P1_IWRN, P1_SH, P1_SRC, P1_TMR, PORT_FLT, P1_GB, SPI_MISO, CANX5_CS, CANX_INT, HS_SNSN, P1_BST, P1_IMON, P1_ISCP, P1_PU, SPI_MOSI, SPI_SCK, U19_RXCAN, VBUS48, VIN_S, Y5_OSC1, ~nc~U19~5
-  Y5_OSC1 (23.95,48.16) -> (25.44,40.61): blocked by GND, I2C_SCL, I2C_SDA, INA_VBUS, P1_SRC, SPI_MISO, U19_RXCAN, U20_TXCAN, +3V3, P1_GB, CANX_INT, INA_ALERT, P1_OUT, P1_SH, Y5_OSC2, ~nc~D2~2, ~nc~U19~5, ~nc~U19~9
-  +5V (27.64,37.25) -> (28.89,38.66): blocked by -
-  CAN_STBY (30.34,41.11) -> (23.69,41.25): blocked by GND, P1_SRC, P5_CANL, P1_GB, P1_SH, CANX_INT, HART_CANH, P1_OUT, P5_CANH, PORT_FLT, SPI_MISO, U19_RXCAN, Y5_OSC1, Y5_OSC2, ~nc~U19~22, ~nc~U19~5, ~nc~U20~22
-  U19_TXCAN (30.34,42.11) -> (26.39,43.56): blocked by GND, P1_SH, PORT_FLT, SPI_MISO, +3V3, CANX5_CS, P1_GB, P1_SRC, SPI_MOSI, SPI_SCK, ~nc~U19~22, ~nc~U19~24, ~nc~U19~30
-  SPI_SCK (29.39,43.56) -> (22.74,43.70): blocked by I2C_SCL, SPI_MISO, U19_RXCAN, U20_TXCAN, GND, +3V3, CANX5_CS, I2C_SDA, INA_ALERT, P1_GB, P1_OUT, P1_SH, P1_SRC, SPI_MOSI, U19_TXCAN, ~nc~U19~30, ~nc~U20~24
-  CAN_STBY (29.09,34.80) -> (30.34,41.11): blocked by +3V3, GND, P1_SRC, P4_CANH, P5_CANL, +5V, HS_EN, P1_SH, P1_SNP, P4_CANL, P5_CANH, P5_IMON, PORT_FLT, VIN, ~nc~U18~18, ~nc~U18~22, ~nc~U19~18, ~nc~U19~22
-  P2_ENM (21.59,38.46) -> (18.32,16.00): blocked by +3V3, +5V, ETH_REFCLK, GND, HS_EN, INA_ALERT, P4_IMON, U20_RXCAN, VDDA, Y4_OSC1, CAN_STBY, ETH_MDC, ETH_MDIO, HSE_IN, P3_ENM, VIN, BUS_CUT, CAN1_RX, CAN2_TX, ELRS_RX, ELRS_TX, HSE_OUT, I2C_SDA, NRST, P1_CANH, P1_GB, P2_CANL, P2_EN, P2_IMON, P3_IMON, P4_ENM, P5_IMON, STOP_KILL, Y4_OSC2, ~nc~U20~15, ~nc~U7~3, ~nc~U7~6, ~nc~U7~7, ~nc~U7~8
-  P2_CANH (17.62,45.56) -> (19.73,36.12): blocked by GND, P1_GB, P2_IMON, U20_RXCAN, Y6_OSC1, CAN_STBY, CANX_INT, P1_CANH, P1_CANL, P1_OUT, P2_CANL, STOP_KILL, Y4_OSC2, Y6_OSC2, ~nc~U20~11, ~nc~U20~5, ~nc~U20~9
-  SPI_MOSI (27.64,32.35) -> (28.89,43.56): blocked by +3V3, GND, SPI_MISO, U19_RXCAN, +5V, SPI_SCK, CAN_STBY, ETH_MDIO, HS_EN, P1_GB, P1_SH, P1_SRC, P4_CANH, P4_CANL, P5_IMON, PORT_FLT, VIN, ~nc~U18~18, ~nc~U18~22, ~nc~U19~15
-  CANX_INT (25.44,41.61) -> (18.79,41.75): blocked by CAN_STBY, GND, P1_SRC, U19_RXCAN, U20_RXCAN, HART_CANH, I2C_SCL, I2C_SDA, INA_ALERT, P1_GB, P1_OUT, P1_SH, P2_IMON, STOP_KILL, U20_TXCAN, Y5_OSC2, Y6_OSC2, ~nc~U19~5, ~nc~U20~22, ~nc~U20~5
-  P1_IMON (25.35,30.50) -> (32.30,43.75): blocked by +3V3, GND, P1_SRC, P5_CANL, PORT_FLT, SPI_MISO, +5V, CANX4_CS, CAN_STBY, ETH_MDIO, HS_EN, I2C_SCL, P1_EN, P1_FLTT, P1_ISCP, P1_IWRN, P1_SH, P1_SNP, P4_CANH, P4_CANL, P5_CANH, P5_IMON, U18_TXCAN, U19_TXCAN, VIN, Y4_OSC2, ~nc~U18~18, ~nc~U18~30, ~nc~U19~15, ~nc~U19~18, ~nc~U19~22, ~nc~U19~24
-  SPI_SCK (28.14,32.35) -> (31.99,30.91): blocked by ETH_TXEN, GND, IMU_CS, IMU_INT, IMU_SDO, CAN_STBY, P5_EN, PHY_RST, PORT_FLT, SPI_MISO, SPI_MOSI, U18_TXCAN, VIN
-  SPI_MOSI (28.89,43.56) -> (22.24,43.70): blocked by I2C_SCL, SPI_MISO, U19_RXCAN, U20_TXCAN, GND, +3V3, CANX5_CS, I2C_SDA, INA_ALERT, P1_GB, P1_OUT, P1_SH, P1_SRC, SPI_SCK, U19_TXCAN, ~nc~U19~30, ~nc~U20~24
-  SPI_SCK (28.14,32.35) -> (29.39,43.56): blocked by +3V3, CAN_STBY, GND, P1_SH, P4_CANH, SPI_MISO, U19_RXCAN, SPI_MOSI, U18_TXCAN, +5V, ETH_MDIO, HS_EN, P1_SRC, P4_CANL, P5_IMON, PORT_FLT, U19_TXCAN, VIN, ~nc~U18~18, ~nc~U18~22, ~nc~U18~24, ~nc~U19~15, ~nc~U19~22, ~nc~U19~24
-  SPI_MOSI (31.49,30.91) -> (27.64,32.35): blocked by ETH_TXEN, GND, IMU_INT, IMU_SDO, SPI_MISO, CAN_STBY, IMU_CS, P5_EN, PHY_RST, PORT_FLT, SPI_SCK, U18_TXCAN, VIN
+split after clean-up: +3V3, +5V, BST_COMP, BST_SW, BTN_PAIR, CAN1_RX, CAN3_TX, CANX5_CS, CANXH_CS, CANX_INT, CAN_STBY, ETH_CRSDV, ETH_RXN, ETH_RXP, ETH_TXD0, ETH_TXD1, ETH_TXEN, FL_MISO, GND, HART_CANH, HART_CANL, HS_G, I2C_SCL, I2C_SDA, INA_ALERT, LED1, P1_OUT, P1_SRC, P2_CANH, P2_ENM, P2_IMON, P2_SRC, P3_ENM, P3_SRC, P4_CANH, P4_ENM, P4_SRC, P5_CANH, P5_EN, P5_ENM, P5_SH, P5_SRC, PHY_RXER, PHY_VDDCR, PHY_XI, PHY_XO, PORT_FLT, PSE_INT, PSE_S2, Q3_G, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_PRE, VBUS48, VIN, VIN_F, VIN_S, VPSE54, Y4_OSC1, Y5_OSC1, Y5_OSC2
+[  825.5s] second pass on 62 split nets
+second pass on +3V3, +5V, BST_COMP, BST_SW, BTN_PAIR, CAN1_RX, CAN3_TX, CANX5_CS, CANXH_CS, CANX_INT, CAN_STBY, ETH_CRSDV, ETH_RXN, ETH_RXP, ETH_TXD0, ETH_TXD1, ETH_TXEN, FL_MISO, GND, HART_CANH, HART_CANL, HS_G, I2C_SCL, I2C_SDA, INA_ALERT, LED1, P1_OUT, P1_SRC, P2_CANH, P2_ENM, P2_IMON, P2_SRC, P3_ENM, P3_SRC, P4_CANH, P4_ENM, P4_SRC, P5_CANH, P5_EN, P5_ENM, P5_SH, P5_SRC, PHY_RXER, PHY_VDDCR, PHY_XI, PHY_XO, PORT_FLT, PSE_INT, PSE_S2, Q3_G, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_PRE, VBUS48, VIN, VIN_F, VIN_S, VPSE54, Y4_OSC1, Y5_OSC1, Y5_OSC2: islands 185 -> 199
+[  883.3s] direct links on 62 split nets
+[  883.4s] link 2/62 +5V
+[  883.4s] link 3/62 BST_COMP
+[  883.5s] link 4/62 BST_SW
+[  883.5s] link 5/62 BTN_PAIR
+[  883.5s] link 6/62 CAN1_RX
+[  883.5s] link 7/62 CAN3_TX
+[  883.6s] link 8/62 CANX5_CS
+[  883.6s] link 9/62 CANXH_CS
+[  883.6s] link 10/62 CANX_INT
+[  883.6s] link 11/62 CAN_STBY
+[  883.7s] link 12/62 ETH_CRSDV
+[  883.7s] link 13/62 ETH_RXN
+[  883.7s] link 14/62 ETH_RXP
+[  883.7s] link 15/62 ETH_TXD0
+[  883.8s] link 16/62 ETH_TXD1
+[  883.8s] link 17/62 ETH_TXEN
+[  883.8s] link 18/62 FL_MISO
+[  883.8s] link 20/62 HART_CANH
+[  883.9s] link 21/62 HART_CANL
+[  883.9s] link 22/62 HS_G
+[  883.9s] link 23/62 I2C_SCL
+[  883.9s] link 24/62 I2C_SDA
+[  884.0s] link 25/62 INA_ALERT
+[  884.0s] link 26/62 LED1
+[  884.0s] link 27/62 P1_OUT
+[  884.0s] link 28/62 P1_SRC
+[  884.1s] link 29/62 P2_CANH
+[  884.1s] link 30/62 P2_ENM
+[  884.1s] link 31/62 P2_IMON
+[  884.1s] link 32/62 P2_SRC
+[  884.2s] link 33/62 P3_ENM
+[  884.2s] link 34/62 P3_SRC
+[  884.2s] link 35/62 P4_CANH
+[  884.3s] link 36/62 P4_ENM
+[  884.3s] link 37/62 P4_SRC
+[  884.3s] link 38/62 P5_CANH
+[  884.4s] link 39/62 P5_EN
+[  884.4s] link 40/62 P5_ENM
+[  884.4s] link 41/62 P5_SH
+[  884.4s] link 42/62 P5_SRC
+[  884.5s] link 43/62 PHY_RXER
+[  884.5s] link 44/62 PHY_VDDCR
+[  884.5s] link 45/62 PHY_XI
+[  884.6s] link 46/62 PHY_XO
+[  884.6s] link 47/62 PORT_FLT
+[  884.6s] link 48/62 PSE_INT
+[  884.6s] link 49/62 PSE_S2
+[  884.7s] link 50/62 Q3_G
+[  884.7s] link 51/62 SPI_MISO
+[  884.7s] link 52/62 SPI_MOSI
+[  884.7s] link 53/62 SPI_SCK
+[  884.8s] link 54/62 STOP_PRE
+[  884.8s] link 56/62 VIN
+[  884.8s] link 57/62 VIN_F
+[  884.8s] link 58/62 VIN_S
+[  884.9s] link 60/62 Y4_OSC1
+[  884.9s] link 61/62 Y5_OSC1
+[  884.9s] link 62/62 Y5_OSC2
+direct-linked 18 leftover pad pairs
+[  884.9s] stitching 62 split nets to planes
+[  885.0s] stitch 1/62 +3V3
+[  885.0s]   +3V3: 6 stranded pads
+[  885.1s] stitch 2/62 +5V
+[  885.1s] stitch 3/62 BST_COMP
+[  885.1s] stitch 4/62 BST_SW
+[  885.1s] stitch 5/62 BTN_PAIR
+[  885.1s] stitch 6/62 CAN1_RX
+[  885.1s] stitch 7/62 CAN3_TX
+[  885.1s] stitch 8/62 CANX5_CS
+[  885.1s] stitch 9/62 CANXH_CS
+[  885.1s] stitch 10/62 CANX_INT
+[  885.1s] stitch 11/62 CAN_STBY
+[  885.1s] stitch 12/62 ETH_CRSDV
+[  885.1s] stitch 13/62 ETH_RXN
+[  885.1s] stitch 14/62 ETH_RXP
+[  885.1s] stitch 15/62 ETH_TXD0
+[  885.1s] stitch 16/62 ETH_TXD1
+[  885.1s] stitch 17/62 ETH_TXEN
+[  885.1s] stitch 18/62 FL_MISO
+[  885.1s] stitch 19/62 GND
+[  885.1s]   GND: 1 stranded pads
+[  885.5s] stitch 20/62 HART_CANH
+[  885.5s] stitch 21/62 HART_CANL
+[  885.5s] stitch 22/62 HS_G
+[  885.5s] stitch 23/62 I2C_SCL
+[  885.5s] stitch 24/62 I2C_SDA
+[  885.5s] stitch 25/62 INA_ALERT
+[  885.5s] stitch 26/62 LED1
+[  885.5s] stitch 27/62 P1_OUT
+[  885.5s] stitch 28/62 P1_SRC
+[  885.5s] stitch 29/62 P2_CANH
+[  885.5s] stitch 30/62 P2_ENM
+[  885.5s] stitch 31/62 P2_IMON
+[  885.5s] stitch 32/62 P2_SRC
+[  885.5s] stitch 33/62 P3_ENM
+[  885.5s] stitch 34/62 P3_SRC
+[  885.5s] stitch 35/62 P4_CANH
+[  885.5s] stitch 36/62 P4_ENM
+[  885.5s] stitch 37/62 P4_SRC
+[  885.5s] stitch 38/62 P5_CANH
+[  885.5s] stitch 39/62 P5_EN
+[  885.5s] stitch 40/62 P5_ENM
+[  885.5s] stitch 41/62 P5_SH
+[  885.5s] stitch 42/62 P5_SRC
+[  885.5s] stitch 43/62 PHY_RXER
+[  885.5s] stitch 44/62 PHY_VDDCR
+[  885.5s] stitch 45/62 PHY_XI
+[  885.5s] stitch 46/62 PHY_XO
+[  885.5s] stitch 47/62 PORT_FLT
+[  885.5s] stitch 48/62 PSE_INT
+[  885.5s] stitch 49/62 PSE_S2
+[  885.5s] stitch 50/62 Q3_G
+[  885.5s] stitch 51/62 SPI_MISO
+[  885.5s] stitch 52/62 SPI_MOSI
+[  885.5s] stitch 53/62 SPI_SCK
+[  885.5s] stitch 54/62 STOP_PRE
+[  885.5s] stitch 55/62 VBUS48
+[  885.5s]   VBUS48: 16 stranded pads
+[  890.5s] stitch 56/62 VIN
+[  890.5s] stitch 57/62 VIN_F
+[  890.5s] stitch 58/62 VIN_S
+[  890.5s] stitch 59/62 VPSE54
+[  890.5s]   VPSE54: 5 stranded pads
+[  890.6s] stitch 60/62 Y4_OSC1
+[  890.6s] stitch 61/62 Y5_OSC1
+[  890.6s] stitch 62/62 Y5_OSC2
+[  890.6s] repairs done
+stitched 4 pads to their planes
+trimmed leaf copper: 257 traces, 70 vias
+Routed 86.9% of connections in 891.2 s: 2258 traces, 994 vias, 0 synthesized pours -> place/nerv_routed.kicad_pcb
+unrouted nets (62): +3V3, +5V, BST_COMP, BST_SW, BTN_PAIR, CAN1_RX, CAN3_TX, CANX5_CS, CANXH_CS, CANX_INT, CAN_STBY, ETH_CRSDV, ETH_RXN, ETH_RXP, ETH_TXD0, ETH_TXD1, ETH_TXEN, FL_MISO, GND, HART_CANH, HART_CANL, HS_G, I2C_SCL, I2C_SDA, INA_ALERT, LED1, P1_OUT, P1_SRC, P2_CANH, P2_ENM, P2_IMON, P2_SRC, P3_ENM, P3_SRC, P4_CANH, P4_ENM, P4_SRC, P5_CANH, P5_EN, P5_ENM, P5_SH, P5_SRC, PHY_RXER, PHY_VDDCR, PHY_XI, PHY_XO, PORT_FLT, PSE_INT, PSE_S2, Q3_G, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_PRE, VBUS48, VIN, VIN_F, VIN_S, VPSE54, Y4_OSC1, Y5_OSC1, Y5_OSC2
+  P5_SRC (69.83,46.14) -> (74.70,47.75): blocked by -
+  P5_SRC (69.83,50.09) -> (69.83,46.14): blocked by GND, P5_CSP, P5_DIODE, P5_EN, P5_GB, P5_IMON, P5_SNN, PORT_FLT, P5_SH, +3V3, P4_IMON, P5_BST, P5_FLTT, P5_IWRN, P5_OUT, P5_PD, P5_PU, P5_TMR
+  P5_SRC (69.83,46.14) -> (69.83,44.86): blocked by GND, P5_DIODE, P5_GB, P5_IMON, P5_SNN, P5_SH, P4_IMON, P5_IWRN, P5_PU, P5_TMR, PORT_FLT
+  P1_SRC (29.91,40.33) -> (36.70,44.25): blocked by -
+  P1_SRC (23.91,40.33) -> (27.36,40.33): blocked by +3V3, CANX_INT, CAN_STBY, GND, P1_GB, P2_EN, U19_RXCAN, U20_TXCAN, Y5_OSC1, +5V, U19_TXCAN, CANX5_CS, HART_CANH, HART_CANL, P1_OUT, P1_SH, P2_ENM, P5_CANH, P5_CANL, SPI_MISO, SPI_MOSI, SPI_SCK, U18_RXCAN, U20_RXCAN, Y5_OSC2, ~nc~U18~11, ~nc~U18~12, ~nc~U18~15, ~nc~U19~11, ~nc~U19~12, ~nc~U19~15, ~nc~U19~18, ~nc~U19~22, ~nc~U19~30, ~nc~U19~5, ~nc~U19~9, ~nc~U20~15, ~nc~U20~18, ~nc~U20~22, ~nc~U20~24
+  CAN_STBY (30.34,41.11) -> (23.69,41.25): blocked by CANX_INT, GND, P1_GB, +3V3, HART_CANH, P1_OUT, P1_SH, P1_SRC, P5_CANH, U19_RXCAN, Y5_OSC1, Y5_OSC2, ~nc~U19~22, ~nc~U19~5, ~nc~U20~22
+  P1_SRC (24.83,50.44) -> (23.91,40.33): blocked by +3V3, CANX_INT, CAN_STBY, GND, INA_VBUS, P1_GB, P2_EN, SPI_MISO, SPI_SCK, U19_RXCAN, U19_TXCAN, U20_TXCAN, VBUS48, Y5_OSC1, +5V, CANXH_CS, HART_CANH, HART_CANL, I2C_SCL, I2C_SDA, INA_ALERT, P1_BST, P1_OUT, P1_SH, P2_ENM, PORT_FLT, SPI_MOSI, STOP_KILL, U20_RXCAN, Y5_OSC2, ~nc~D2~2, ~nc~U18~11, ~nc~U18~12, ~nc~U19~11, ~nc~U19~12, ~nc~U19~30, ~nc~U19~5, ~nc~U19~9, ~nc~U20~15, ~nc~U20~18, ~nc~U20~22, ~nc~U20~24
+  P1_SRC (22.64,40.33) -> (21.36,40.33): blocked by +3V3, CANX_INT, CAN_STBY, GND, P1_GB, P2_EN, P2_IMON, U19_RXCAN, Y5_OSC1, +5V, CANXH_CS, HART_CANH, HART_CANL, P1_OUT, P2_ENM, SPI_MISO, SPI_MOSI, SPI_SCK, U20_RXCAN, U20_TXCAN, Y5_OSC2, Y6_OSC1, Y6_OSC2, ~nc~U19~5, ~nc~U19~9, ~nc~U20~11, ~nc~U20~12, ~nc~U20~15, ~nc~U20~18, ~nc~U20~22, ~nc~U20~24, ~nc~U20~30, ~nc~U20~5, ~nc~U20~9
+  P1_SRC (28.64,40.33) -> (29.91,40.33): blocked by +3V3, CAN_STBY, GND, P1_CSP, P1_GB, P1_SNP, P5_CANL, U19_RXCAN, U19_TXCAN, +5V, CANX5_CS, CANX_INT, P1_EN, P1_FLTT, P1_IMON, P1_SH, P5_CANH, PORT_FLT, SPI_MISO, SPI_MOSI, SPI_SCK, Y5_OSC1, Y5_OSC2, ~nc~U18~15, ~nc~U19~11, ~nc~U19~12, ~nc~U19~15, ~nc~U19~18, ~nc~U19~22, ~nc~U19~24, ~nc~U19~9
+  Y5_OSC2 (36.55,47.55) -> (25.44,41.11): blocked by CANX_INT, GND, HS_SNSN, P1_BST, P1_DIODE, P1_GB, P1_IWRN, P1_TMR, SPI_SCK, +3V3, CANX5_CS, HS_SNSP, P1_IMON, P1_ISCP, P1_PU, P1_SH, SPI_MISO, SPI_MOSI, U19_RXCAN, U19_TXCAN, VBUS48, VIN_S, Y5_OSC1, ~nc~U19~5
+  P5_CANH (38.87,51.00) -> (30.34,40.61): blocked by +3V3, CAN_STBY, GND, HS_SNSN, P1_BST, P1_TMR, U19_TXCAN, P1_IMON, P1_IWRN, P1_SH, HS_SNSP, P1_DIODE, P1_EN, P1_FLTT, P1_GB, P1_ISCP, P1_PU, P1_SNP, P1_SRC, P2_SNN, P5_CANL, PORT_FLT, VBUS48, VIN_S, Y5_OSC2, ~nc~U19~22
+  Y5_OSC1 (23.95,48.16) -> (34.35,49.25): blocked by +3V3, GND, HS_SNSN, INA_VBUS, P1_GB, P1_PU, HS_SNSP, INA_ALERT, P1_BST, P1_DIODE, P1_IWRN, P1_SH, SPI_SCK, VBUS48, Y5_OSC2, ~nc~D2~2
+  P4_SRC (87.80,64.17) -> (83.30,58.55): blocked by -
+  P4_SRC (87.80,64.17) -> (90.09,62.47): blocked by +3V3, GND, P4_BST, P4_EN, P4_FLTT, P4_IWRN, P4_PU, P4_GB, P4_PD, P4_SH, PORT_FLT
+  +5V (22.24,38.80) -> (21.01,31.16): blocked by -
   +5V (27.64,37.25) -> (22.24,38.80): blocked by -
-  ETH_RXN (104.05,26.82) -> (86.79,34.83): blocked by ETH_RXP, ETH_TXEN, ETH_TXP, PHY_RBIAS, PHY_RST, ~nc~J2~16, ~nc~J2~7, ~nc~J2~8, ETH_TXN, ETH_RXD0, ETH_RXD1, ETH_TXD0, ETH_TXD1, GND, P3_SNP, PHY_VDDA
-  PHY_LED2 (94.13,34.84) -> (85.10,33.64): blocked by ETH_TXEN, GND, PHY_RBIAS, PHY_VDDA, ETH_RXP, ETH_TXN, ETH_TXP, PHY_RST, PHY_VDDCR, ETH_CRSDV, ETH_MDIO, ETH_RXD0, ETH_RXD1, ETH_RXN, ETH_TXD0, ETH_TXD1, P3_SNP, PHY_LED1
-  PHY_LED1 (92.52,34.82) -> (85.10,33.14): blocked by ETH_TXEN, GND, PHY_RBIAS, PHY_VDDA, ETH_TXN, ETH_TXP, PHY_RST, PHY_VDDCR, ETH_CRSDV, ETH_MDIO, ETH_RXD0, ETH_RXD1, ETH_RXP, ETH_TXD0, ETH_TXD1, P3_SNP, PHY_LED2, PHY_XO
-  PHY_VDDA (85.10,34.14) -> (88.29,34.83): blocked by ETH_MDIO, PHY_RBIAS, ETH_RXP, ETH_TXN, ETH_TXP, ETH_CRSDV, ETH_RXD0, ETH_RXD1, ETH_RXN, ETH_TXD1, ETH_TXEN, GND, P3_SNP, PHY_LED2, PHY_RST, VBUS48
-  PHY_VDDCR (90.85,34.80) -> (85.10,31.64): blocked by ETH_TXEN, GND, PHY_RBIAS, ETH_RXD0, ETH_RXD1, PHY_RST, ETH_CRSDV, ETH_MDIO, ETH_REFCLK, ETH_RXP, ETH_TXD0, ETH_TXD1, ETH_TXN, ETH_TXP, P3_SNP, PHY_VDDA, PHY_XI, PHY_XO
-  ETH_RXD1 (85.79,30.95) -> (23.50,27.68): blocked by +3V3, BK1_BST, BK1_SW, BST_FB, BUS_CUT, FL_MOSI, GND, IMU_CS, P3_IMON, P5_EN, PHY_RST, PSE_N36, PSE_N78, PSE_S1, VBUS48, VPSE54, Y4_OSC2, ETH_RXD0, P3_EN, +5V_BK, CAN_STBY, FL_SCK, P1_IMON, P5_ENM, VCAP1, BK1_FB, BK1_PG, CAN1_TX, CAN2_RX, CANX_INT, ETH_CRSDV, ETH_MDIO, ETH_REFCLK, ETH_TXEN, HS_G, HS_PCG, I2C_SCL, IMU_INT, LED4, P1_EN, P3_CANH, P3_CANL, P3_ENM, P4_IMON, PHY_VDDA, PHY_VDDCR, PORT_FLT, PSE_G2, PSE_S2, STOP_KILL, VIN, VIN_F, VIN_RAW, VIN_S, Y4_OSC1, ~nc~U23~23, ~nc~U23~50, ~nc~U23~51, ~nc~U7~35, ~nc~U7~36, ~nc~U7~38, ~nc~U7~39, ~nc~U7~41, ~nc~U7~42, ~nc~U7~44
-  HART_CANL (53.94,43.51) -> (23.69,40.25): blocked by +3V3, CAN_STBY, GND, HS_IMON, HS_SNSP, P1_ISCP, P1_SRC, P4_EN, P5_CANL, VBUS48, P1_GB, PORT_FLT, +5V_BK, BK1_SW, HART_CANH, HS_DIODE, HS_EN, HS_FLT_T, HS_G, HS_PCG, HS_SNSN, HS_TMR, P1_CSP, P1_EN, P1_SH, P1_SNN, P1_SNP, P4_CANL, P4_ENM, P5_CANH, SPI_MISO, STOP_KILL, U19_RXCAN, VIN, VIN_S, Y5_OSC1, Y5_OSC2, ~nc~U19~22, ~nc~U19~9, ~nc~U20~18
-  HS_FLT_T (38.41,41.94) -> (41.91,40.72): blocked by +3V3, GND, HS_IMON, PORT_FLT, BK1_SW, HS_EN, HS_G, HS_SNSN, HS_SNSP, P1_SNN, P4_CANL, VIN_S
-  HART_CANH (53.94,45.41) -> (23.69,40.75): blocked by +3V3, CAN_STBY, GND, HS_SNSP, P1_FLTT, P1_SRC, P4_EN, PORT_FLT, VIN_S, HS_PCG, P1_GB, P1_SH, +5V_BK, BK1_SW, CANX_INT, HART_CANL, HS_BST, HS_FLT_T, HS_G, HS_PD, HS_PU, HS_SNSN, P1_CSP, P1_ISCP, P1_PD, P1_PU, P1_SNN, P1_SNP, P5_CANL, SPI_MISO, STOP_KILL, U19_RXCAN, U19_TXCAN, VBUS48, Y5_OSC1, Y5_OSC2, ~nc~U19~22, ~nc~U19~24, ~nc~U19~9, ~nc~U20~22
-  P5_CANH (38.87,51.00) -> (30.34,40.61): blocked by +3V3, GND, P1_SRC, P1_TMR, P5_CANL, PORT_FLT, Y5_OSC2, P1_IWRN, CAN_STBY, HS_SNSN, HS_SNSP, P1_BST, P1_DIODE, P1_EN, P1_FLTT, P1_GB, P1_IMON, P1_ISCP, P1_PU, P1_SH, P1_SNP, P2_SNN, U19_TXCAN, VBUS48, VIN_S, ~nc~U19~22
-  VIN (34.52,39.69) -> (40.41,45.12): blocked by +3V3, GND, HS_CSP, HS_EN, HS_G, HS_IMON, HS_ISCP, HS_SNSP, P1_BST, P1_CSP, P1_FLTT, P1_GB, P1_ISCP, P1_PD, P1_SH, P4_CANL, P5_CANL, VBUS48, VIN_S, P1_SRC, PORT_FLT, BK1_SW, HS_BST, HS_FLT_T, HS_PD, HS_PU, HS_SNSN, P1_EN, P1_PU, P1_SNN, P1_SNP, P5_IMON, ~nc~U11~10
-  ETH_CRSDV (83.11,37.24) -> (22.50,27.68): blocked by +3V3, +5V_BK, BUS_CUT, ETH_TXEN, FL_MOSI, GND, P3_CANH, P3_CANL, P3_EN, P5_EN, PHY_RST, STOP_KILL, VCAP1, VIN_F, VPSE54, Y4_OSC2, ETH_RXD0, P1_IMON, P3_IMON, P5_ENM, BK1_SW, CAN1_TX, CAN2_RX, CANX_INT, CAN_STBY, ETH_MDIO, ETH_REFCLK, ETH_RXD1, FL_SCK, HS_EN, HS_G, HS_PCG, I2C_SCL, IMU_CS, IMU_INT, LED4, P1_EN, P3_ENM, P3_SH, P3_SNN, P4_IMON, PORT_FLT, PSE_N36, SPI_MISO, VBUS48, VIN, VIN_RAW, VIN_S, Y4_OSC1, ~nc~U23~29, ~nc~U23~30, ~nc~U23~31, ~nc~U23~33, ~nc~U23~34, ~nc~U23~35, ~nc~U23~37, ~nc~U23~38, ~nc~U23~39, ~nc~U23~40, ~nc~U23~41, ~nc~U23~42, ~nc~U23~43, ~nc~U7~35, ~nc~U7~36, ~nc~U7~38, ~nc~U7~39, ~nc~U7~41, ~nc~U7~42, ~nc~U7~44
-  P4_ENM (50.99,42.40) -> (21.00,27.68): blocked by +3V3, +5V_BK, BK1_SW, CAN2_RX, ETH_RXD0, GND, HS_IMON, HS_TMR, IMU_INT, IMU_SDO, P1_IMON, P5_IMON, STOP_KILL, U18_TXCAN, VIN, PORT_FLT, BUS_CUT, CAN1_TX, CAN2_TX, CANX_INT, CAN_STBY, ETH_CRSDV, ETH_MDIO, ETH_REFCLK, ETH_RXD1, HS_DIODE, HS_EN, HS_G, HS_IWRN, HS_PCG, I2C_SCL, INA_ALERT, P1_EN, P1_SH, P1_SNN, P4_CANH, P4_CANL, P4_EN, P5_ENM, SPI_MISO, SPI_SCK, VIN_S, Y4_OSC1, Y4_OSC2
-  CANX5_CS (26.25,13.01) -> (27.89,43.56): blocked by +3V3, ELRS_RX, GND, IMU_CS, LED3, P5_EN, PHY_RST, PORT_FLT, SPI_MISO, U18_RXCAN, U18_TXCAN, U19_RXCAN, Y4_OSC2, +5V, CAN1_RX, CAN1_TX, CANX4_CS, CANX_INT, ELRS_TX, ETH_MDC, ETH_MDIO, ETH_REFCLK, ETH_RXD0, HSE_IN, HS_EN, IMU_SDO, LED2, P1_ENM, P1_GB, P1_IMON, P1_SH, P1_SRC, P3_ENM, P3_IMON, P4_IMON, P5_IMON, SPI_MOSI, SPI_SCK, STOP_KILL, STOP_Q, SWDIO, USB_DM, VIN, ~nc~U18~15, ~nc~U19~12, ~nc~U19~15, ~nc~U7~38, ~nc~U7~39, ~nc~U7~41
-  CANX4_CS (30.54,13.32) -> (26.64,32.35): blocked by +3V3, BTN_MODE, CANX_INT, CAN_STBY, GND, IMU_INT, P1_EN, P5_EN, PHY_RST, SPI_MISO, STOP_KILL, STOP_Q, U18_TXCAN, USB_DM, USB_DP, Y4_OSC2, CAN1_TX, ELRS_RX, ELRS_TX, ETH_MDC, ETH_REFCLK, ETH_RXD0, IMU_CS, P1_ENM, P1_IMON, P3_ENM, P3_IMON, P4_IMON, PORT_FLT, SPI_MOSI, SWDIO, VCAP1, VIN, ~nc~U7~38, ~nc~U7~39, ~nc~U7~41, ~nc~U7~42, ~nc~U7~78
-  SPI_SCK (21.50,27.68) -> (28.14,32.35): blocked by CAN2_RX, GND, P1_IMON, SPI_MISO, U18_TXCAN, +3V3, BUS_CUT, CAN1_TX, CAN2_TX, CANX4_CS, CANX_INT, CAN_STBY, ETH_CRSDV, ETH_REFCLK, ETH_RXD0, ETH_RXD1, HS_EN, I2C_SCL, INA_ALERT, P4_ENM, P5_ENM, PORT_FLT, SPI_MOSI, VIN, Y4_OSC1, Y4_OSC2
-  SPI_MISO (27.14,32.35) -> (22.00,27.68): blocked by +3V3, CAN2_RX, GND, P1_IMON, BUS_CUT, CAN1_TX, CAN2_TX, CANX4_CS, CANX_INT, ETH_CRSDV, ETH_REFCLK, ETH_RXD0, ETH_RXD1, HS_EN, I2C_SCL, P5_ENM, PORT_FLT, SPI_MOSI, SPI_SCK, U18_TXCAN, VIN, Y4_OSC1, Y4_OSC2, ~nc~U18~30
-  P5_ENM (29.86,28.52) -> (24.00,27.68): blocked by BUS_CUT, PHY_RST, Y4_OSC2, P1_IMON, CAN1_TX, CAN2_RX, CANX_INT, CAN_STBY, ETH_REFCLK, ETH_RXD1, ETH_TXEN, FL_SCK, GND, I2C_SCL, IMU_INT, LED4, P5_EN, PORT_FLT, VCAP1, Y4_OSC1, ~nc~U7~35, ~nc~U7~36, ~nc~U7~38, ~nc~U7~39, ~nc~U7~41, ~nc~U7~42, ~nc~U7~44
-  ETH_TXD1 (33.67,25.50) -> (88.98,34.14): blocked by +3V3, BK1_BST, FL_MISO, GND, P1_EN, PHY_VDDA, PSE_N78, ETH_RXD0, ETH_RXP, ETH_TXD0, ETH_TXEN, ETH_TXN, ETH_TXP, FL_MOSI, P3_EN, PHY_RBIAS, PSE_N36, +5V_BK, BK1_FB, BK1_PG, BK1_SW, CAN_STBY, ETH_CRSDV, ETH_MDIO, ETH_REFCLK, ETH_RXD1, ETH_RXN, FL_CS, FL_SCK, HS_G, HS_PCG, IMU_CS, P3_CANH, P3_CANL, P3_IMON, P3_SNP, P4_IMON, PHY_LED1, PHY_LED2, PHY_RST, PHY_XO, PSE_G2, PSE_S2, STOP_KILL, VBUS48, VIN, VIN_F, VIN_RAW, VIN_S, ~nc~U23~23, ~nc~U23~48, ~nc~U23~50
-  ETH_TXD0 (33.67,26.00) -> (88.98,33.64): blocked by +3V3, BK1_BST, BK1_SW, ETH_TXEN, FL_MISO, GND, P1_EN, PHY_VDDA, PSE_N78, VBUS48, ETH_RXD0, ETH_TXD1, FL_MOSI, P3_EN, PHY_RST, PSE_N36, +5V_BK, BK1_FB, BK1_PG, CAN_STBY, ETH_CRSDV, ETH_MDIO, ETH_REFCLK, ETH_RXD1, ETH_RXP, ETH_TXN, ETH_TXP, FL_CS, FL_SCK, HS_G, HS_PCG, IMU_CS, P3_CANH, P3_CANL, P3_IMON, P3_SNP, P4_IMON, PHY_LED1, PHY_LED2, PHY_XI, PHY_XO, PSE_G2, PSE_S2, STOP_KILL, VIN, VIN_F, VIN_RAW, VIN_S, ~nc~U23~23, ~nc~U23~48, ~nc~U23~50, ~nc~U23~51
-  PHY_RXER (84.69,38.07) -> (87.29,30.95): blocked by +3V3, ETH_MDIO, ETH_RXP, GND, PHY_RBIAS, PHY_VDDA, ETH_RXD0, ETH_CRSDV, ETH_REFCLK, ETH_RXD1, ETH_RXN, ETH_TXEN, P3_CANH, P3_IMON, PHY_LED2, PHY_RST
-  PHY_XO (88.83,39.85) -> (85.10,32.64): blocked by +3V3, ETH_RXD0, ETH_RXP, ETH_TXN, ETH_TXP, GND, PHY_RBIAS, PHY_VDDA, ETH_MDIO, ETH_CRSDV, ETH_RXN, ETH_TXEN, P3_CANH, P3_CANL, P3_SH, P3_SNP, PHY_LED1, PHY_LED2, PHY_RST, PHY_XI, VBUS48
-  PHY_XI (90.78,37.77) -> (85.10,32.14): blocked by +3V3, ETH_RXD1, GND, VBUS48, ETH_RXP, ETH_TXN, ETH_TXP, P3_SNP, PHY_RST, PHY_VDDA, ETH_CRSDV, ETH_MDIO, ETH_REFCLK, ETH_RXD0, ETH_RXN, ETH_TXEN, P3_CANH, PHY_LED1, PHY_LED2, PHY_RBIAS, PHY_VDDCR, PHY_XO
-  BK1_RON (56.61,18.63) -> (52.69,21.92): blocked by +5V, BK1_EN, GND, I2C_SCL, VIN, VIN_BUCK, VIN_F, VIN_S
-  LED4 (41.60,7.05) -> (29.00,27.68): blocked by CAN_STBY, GND, I2C_SDA, P1_EN, P1_ENM, P1_IMON, STOP_CLR, STOP_Q, CAN3_RX, STOP_KILL, BTN_PAIR, CAN3_TX, ELRS_RX, ELRS_TX, ETH_MDC, ETH_REFCLK, ETH_TXEN, FL_CS, FL_SCK, HS_PCG, I2C_SCL, IMU_CS, IMU_INT, LED1, LED4_A, P3_ENM, P3_IMON, P4_IMON, P5_EN, P5_ENM, PC_S, PSE_INT, STOP_PRE, VBUS48, VCAP1, VIN_S, ~nc~U7~42, ~nc~U7~44, ~nc~U7~57, ~nc~U7~62, ~nc~U7~66
-  LED1 (34.78,4.12) -> (33.67,21.00): blocked by +3V3, GND, STOP_CLR, STOP_PRE, STOP_Q, SWDIO, VCAP2, CAN_STBY, BTN_PAIR, CAN3_RX, CAN3_TX, ETH_MDC, I2C_SCL, I2C_SDA, IMU_CS, LED1_A, LED2_A, LED3, P1_IMON, PSE_INT, STOP_KILL, USB_DM, USB_DP, ~nc~U7~62, ~nc~U7~66
-  CAN3_TX (33.67,21.50) -> (42.34,22.12): blocked by FL_CS, CAN3_RX, GND, +3V3, CAN_STBY, ETH_MDC, FL_MISO, HS_G, HS_PCG, IMU_CS, LED1, P1_IMON, P3_EN, PSE_INT, VIN_S, ~nc~U7~57
-  SPI_MOSI (26.00,12.32) -> (31.49,30.91): blocked by CANX_INT, CAN_STBY, ETH_TXEN, GND, IMU_CS, IMU_SDO, LED3, P5_EN, PORT_FLT, STOP_KILL, VCAP1, IMU_INT, +3V3, CAN1_RX, CAN1_TX, CANX5_CS, ELRS_RX, ELRS_TX, ETH_MDC, ETH_REFCLK, ETH_RXD0, FL_SCK, HSE_IN, LED2, P1_ENM, P1_IMON, P3_ENM, P3_IMON, P4_IMON, P5_ENM, PHY_RST, SPI_SCK, STOP_Q, SWCLK, SWDIO, USB_DM, ~nc~U7~44
-  PSE_S2 (85.72,14.01) -> (60.09,29.29): blocked by +3V3, BST_CSN, BST_CSNF, BST_CSP, GND, PSE_AUTO, PSE_INT, PSE_N78, VBUS48, BST_SW, PSE_G2, BST_CZ, BST_HO, BST_LO, BST_UVLO, ETH_MDC, ETH_REFCLK, ETH_RXD0, PSE_G1, PSE_N36, PSE_RST, VIN_S, ~nc~U22~3, ~nc~U22~5, ~nc~U23~62, ~nc~U23~63, ~nc~U23~64, ~nc~U23~65, ~nc~U23~66
-  P5_BST (67.91,50.04) -> (74.70,47.25): blocked by GND, P5_GB, P5_SRC, PORT_FLT, P5_IWRN, +3V3, P4_EN, P4_IMON, P5_CSP, P5_DIODE, P5_EN, P5_FLTT, P5_IMON, P5_ISCP, P5_PD, P5_PU, P5_SH, P5_SNN, ~nc~U15~10
-  P5_PD (67.26,48.96) -> (74.70,48.25): blocked by GND, P5_CSP, P5_GB, P5_IMON, P5_PU, P5_SRC, PORT_FLT, P5_IWRN, P4_IMON, P5_BST, P5_DIODE, P5_EN, P5_ISCP, P5_SH, P5_SNN
-  PSE_S1 (79.35,28.44) -> (60.09,27.29): blocked by GND, I2C_SCL, PSE_AUTO, PSE_G1, PSE_N36, PSE_RST, BST_FB, BST_RT, BST_VIN, ETH_RXD0, I2C_SDA, PSE_N78, ~nc~U23~55, ~nc~U23~57
+  +5V (27.64,37.25) -> (28.89,38.66): blocked by -
+  SPI_SCK (21.50,27.68) -> (28.14,32.35): blocked by ETH_RXD0, ETH_RXD1, GND, P1_IMON, SPI_MISO, Y4_OSC2, CANX4_CS, P3_IMON, +3V3, BUS_CUT, CAN1_TX, CAN2_RX, CAN_STBY, ETH_CRSDV, ETH_MDIO, HS_EN, P4_ENM, P5_ENM, SPI_MOSI, Y4_OSC1
+  SPI_SCK (28.14,32.35) -> (29.39,43.56): blocked by +3V3, CAN_STBY, GND, P4_CANL, U18_TXCAN, U19_RXCAN, SPI_MOSI, U19_TXCAN, +5V, ETH_RXD0, P1_GB, P1_IMON, P1_SH, P1_SRC, P3_IMON, P4_CANH, P5_IMON, ~nc~U18~18, ~nc~U18~22, ~nc~U18~24, ~nc~U19~15, ~nc~U19~22, ~nc~U19~24
+  SPI_SCK (28.14,32.35) -> (31.99,30.91): blocked by GND, IMU_CS, IMU_INT, IMU_SDO, PHY_RST, SPI_MOSI, VCAP1, CAN_STBY, ETH_RXD0, P1_IMON, P3_IMON
+  SPI_MISO (27.14,32.35) -> (28.39,43.56): blocked by +3V3, GND, U18_RXCAN, U19_RXCAN, SPI_MOSI, +5V, CANX4_CS, CANX5_CS, ETH_RXD0, P1_GB, P1_SH, P1_SRC, P3_IMON, P5_IMON, U18_TXCAN, U19_TXCAN, ~nc~U18~15, ~nc~U19~12, ~nc~U19~15
+  SPI_MOSI (27.64,32.35) -> (28.89,43.56): blocked by +3V3, GND, U18_TXCAN, U19_RXCAN, +5V, SPI_MISO, SPI_SCK, CAN_STBY, ETH_RXD0, P1_GB, P1_IMON, P1_SH, P1_SRC, P3_IMON, P4_CANH, P4_CANL, P5_IMON, U19_TXCAN, ~nc~U18~18, ~nc~U18~22, ~nc~U19~15
+  P5_ENM (29.86,28.52) -> (24.00,27.68): blocked by FL_SCK, BUS_CUT, GND, P1_IMON, Y4_OSC1, CAN1_TX, CANX4_CS, CAN_STBY, ETH_MDIO, ETH_RXD1, ETH_TXEN, IMU_INT, LED4, P5_EN, PHY_RST, SPI_MOSI, VCAP1, Y4_OSC2, ~nc~U7~35, ~nc~U7~36, ~nc~U7~38, ~nc~U7~39, ~nc~U7~41, ~nc~U7~42, ~nc~U7~44
+  P2_SRC (35.65,61.07) -> (36.70,61.05): blocked by -
+  P2_SRC (35.65,61.07) -> (29.91,57.13): blocked by +3V3, GND, P2_BST, P2_CSP, P2_DIODE, P2_FLTT, P2_GB, P2_IMON, P2_ISCP, P2_PD, P2_PU, P2_SH, HS_EN, P1_DIODE, P2_EN, P2_IWRN, P2_SNN, P2_SNP, P2_TMR, PORT_FLT, VBUS48, ~nc~U12~10
+  P2_SRC (27.36,57.13) -> (23.91,57.13): blocked by HS_EN, P2_GB, P2_PU, P2_SH, P1_DIODE, P2_EN, P2_IMON, P2_OUT, Y5_OSC2
+  P3_SRC (87.80,47.37) -> (83.30,41.75): blocked by -
+  ETH_CRSDV (83.11,37.24) -> (87.79,30.95): blocked by +3V3, ETH_MDIO, GND, PHY_RBIAS, PHY_VDDA, P3_SH, PHY_LED1, PHY_LED2, ETH_REFCLK, ETH_RXD0, ETH_RXD1, ETH_RXP, P3_CANL, P3_SNN, PHY_RST, PHY_RXER, PHY_XO
+  PHY_RXER (84.69,38.07) -> (87.29,30.95): blocked by +3V3, ETH_MDIO, GND, PHY_RBIAS, PHY_VDDA, ETH_RXD0, PHY_LED2, ETH_CRSDV, ETH_REFCLK, ETH_RXD1, ETH_RXN, ETH_RXP, P3_CANH, P3_CANL, P3_SH, P3_SNP, PHY_LED1, PHY_RST
+  PHY_VDDCR (90.85,34.80) -> (85.10,31.64): blocked by ETH_RXD1, GND, PHY_LED2, PHY_RBIAS, PHY_VDDA, ETH_RXD0, PHY_RST, ETH_MDIO, ETH_TXD0, ETH_TXD1, ETH_TXEN, ETH_TXN, ETH_TXP, P3_SNP, PHY_LED1, PHY_XI, PHY_XO
+  PHY_XO (88.83,39.85) -> (85.10,32.64): blocked by +3V3, ETH_MDIO, ETH_RXD0, ETH_TXN, ETH_TXP, GND, PHY_LED1, PHY_RBIAS, PHY_VDDA, ETH_RXD1, ETH_RXN, ETH_RXP, P3_CANH, P3_CANL, P3_SH, P3_SNP, PHY_LED2, PHY_RST, PHY_XI, VBUS48
+  PHY_XI (90.78,37.77) -> (85.10,32.14): blocked by +3V3, ETH_RXD1, GND, P3_SNP, VBUS48, PHY_VDDA, ETH_TXN, ETH_TXP, PHY_LED1, PHY_RST, ETH_MDIO, ETH_RXD0, ETH_RXN, ETH_RXP, P3_CANL, PHY_LED2, PHY_RBIAS, PHY_VDDCR, PHY_XO
   +5V (44.88,22.12) -> (27.64,37.25): blocked by -
+  VIN_F (51.85,33.30) -> (53.40,12.25): blocked by +3V3, +5V, +5V_BK, BK1_BST, BK1_FB, BK2_FB, GND, P3_CANH, P3_EN, P3_IMON, PHY_RST, VIN, BK1_EN, BK1_PG, BK1_RON, BK1_SW, BK2_SW, ETH_MDC, ETH_MDIO, ETH_REFCLK, ETH_RXD0, ETH_RXD1, HS_G, I2C_SCL, P3_CANL, VIN_BUCK, VIN_RAW, VIN_S
+  VIN_F (53.40,12.25) -> (59.51,13.34): blocked by +3V3, +5V, BK2_FB, GND, ID_G, ID_VCAP, VIN, BK1_EN, BK2_SW, HS_G, ID_EN, VBUS48, VIN_BUCK, VIN_S
+  VIN (54.19,15.80) -> (59.51,11.44): blocked by +5V, BK2_FB, GND, ID_G, ID_VCAP, VIN_F, BK1_EN, HS_G, ID_EN, VBUS48, VIN_BUCK, VIN_S
+  VIN (34.52,39.69) -> (20.04,27.92): blocked by +3V3, BUS_CUT, CAN1_TX, CAN2_RX, CAN2_TX, CANX4_CS, CANX_INT, CAN_STBY, ETH_REFCLK, ETH_RXD0, ETH_RXD1, GND, HS_EN, IMU_INT, IMU_SDO, P1_CSP, P1_FLTT, P1_IMON, P1_ISCP, P1_SH, P1_SNP, P3_IMON, P4_CANL, P4_IMON, P5_CANL, P5_IMON, SPI_MISO, U18_RXCAN, U18_TXCAN, U19_RXCAN, VBUS48, Y4_OSC1, Y4_OSC2, +5V, ETH_MDIO, CAN1_RX, ELRS_TX, ETH_CRSDV, HS_SNSP, P1_EN, P1_SNN, P1_SRC, P2_IMON, P4_CANH, P4_ENM, P5_CANH, P5_ENM, PORT_FLT, SPI_MOSI, SPI_SCK, VDDA, ~nc~U18~15, ~nc~U18~18, ~nc~U18~22, ~nc~U18~24, ~nc~U18~30, ~nc~U18~5, ~nc~U18~9, ~nc~U19~15, ~nc~U19~18, ~nc~U7~35, ~nc~U7~36
+  VIN (34.52,39.69) -> (40.41,45.12): blocked by -
+  CANX_INT (28.86,13.41) -> (24.19,34.30): blocked by +3V3, CANX4_CS, ELRS_RX, ETH_RXD0, ETH_RXD1, GND, P1_IMON, P5_IMON, U18_RXCAN, U18_TXCAN, USB_DP, Y4_OSC2, BUS_CUT, CAN1_TX, P1_EN, CAN1_RX, CANX5_CS, ELRS_TX, ETH_MDC, ETH_MDIO, ETH_REFCLK, HSE_IN, IMU_CS, IMU_INT, LED3, P1_ENM, P3_IMON, P4_IMON, P5_EN, SPI_MISO, SPI_MOSI, STOP_KILL, STOP_Q, SWDIO, USB_DM, Y4_OSC1, ~nc~U18~30, ~nc~U18~5, ~nc~U7~35, ~nc~U7~36, ~nc~U7~38
+  CANXH_CS (22.30,12.04) -> (21.50,12.32): blocked by +3V3, BOOT0, I2C_SCL, I2C_SDA, PORT_FLT
+  CANXH_CS (21.50,12.32) -> (21.24,43.70): blocked by +3V3, +5V, CAN1_TX, CAN2_RX, CAN_STBY, GND, HSE_OUT, I2C_SCL, P1_ENM, P2_EN, PORT_FLT, Y4_OSC1, Y4_OSC2, P1_GB, SPI_MISO, BUS_CUT, CAN2_TX, ELRS_RX, ELRS_TX, ETH_MDC, ETH_MDIO, ETH_REFCLK, HSE_IN, HS_EN, I2C_SDA, P1_CANH, P1_OUT, P1_SRC, P2_CANL, P2_ENM, P3_IMON, P4_ENM, P4_IMON, P5_IMON, SPI_SCK, STOP_KILL, SWDIO, U20_RXCAN, U20_TXCAN, VDDA, Y5_OSC1, ~nc~U20~15
+  P2_CANH (17.62,45.56) -> (19.73,36.12): blocked by CAN_STBY, GND, P1_GB, P2_CANL, P2_IMON, U20_RXCAN, Y6_OSC1, +3V3, CANX_INT, P1_CANH, P1_CANL, P2_EN, Y5_OSC1, Y6_OSC2, ~nc~U20~11, ~nc~U20~5, ~nc~U20~9
+  P2_ENM (21.59,38.46) -> (18.32,16.00): blocked by +3V3, +5V, CAN2_RX, CAN2_TX, CAN_STBY, ETH_REFCLK, GND, P2_EN, P4_IMON, VDDA, Y4_OSC1, ETH_MDC, ETH_MDIO, HSE_IN, BUS_CUT, ELRS_RX, ELRS_TX, HSE_OUT, HS_EN, NRST, P1_CANH, P1_GB, P2_CANL, P2_IMON, P3_ENM, P3_IMON, P4_ENM, P5_IMON, STOP_KILL, U20_RXCAN, VIN, Y4_OSC2, Y5_OSC1, ~nc~U20~15, ~nc~U7~3, ~nc~U7~6, ~nc~U7~7, ~nc~U7~8
+  I2C_SDA (22.00,12.32) -> (26.90,46.40): blocked by +3V3, CAN2_RX, CANX4_CS, ETH_RXD0, ETH_RXD1, GND, I2C_SCL, P1_ENM, P1_GB, P1_IMON, P5_IMON, PORT_FLT, STOP_KILL, U18_RXCAN, U18_TXCAN, Y4_OSC1, Y4_OSC2, CANXH_CS, CANX_INT, P3_IMON, SPI_MISO, U19_RXCAN, U19_TXCAN, BOOT0, BUS_CUT, CAN1_TX, CAN2_TX, ELRS_RX, ELRS_TX, ETH_MDC, ETH_MDIO, ETH_REFCLK, HSE_IN, HSE_OUT, INA_ALERT, P1_SH, P4_IMON, P5_ENM, SPI_MOSI, SWDIO, VDDA, Y5_OSC1, Y5_OSC2, ~nc~U18~11, ~nc~U18~12, ~nc~U18~30, ~nc~U18~5, ~nc~U18~9, ~nc~U19~11, ~nc~U19~30, ~nc~U19~5, ~nc~U19~9, ~nc~U7~35
+  ETH_CRSDV (83.11,37.24) -> (22.50,27.68): blocked by +3V3, +5V_BK, BUS_CUT, CANX4_CS, ETH_RXD0, ETH_RXD1, FL_SCK, GND, HS_PCG, IMU_CS, P1_IMON, P3_CANL, P3_EN, P3_IMON, PHY_RST, VCAP1, VIN_RAW, ETH_MDIO, P3_SH, P5_EN, P5_ENM, BK1_SW, CAN1_TX, CAN2_RX, CAN_STBY, ETH_TXEN, HS_EN, IMU_INT, LED4, P1_EN, P3_CANH, P3_ENM, P3_SNN, P4_IMON, PSE_N36, SPI_MISO, SPI_MOSI, STOP_KILL, VBUS48, VIN, VIN_F, VPSE54, Y4_OSC1, Y4_OSC2, ~nc~U23~29, ~nc~U23~30, ~nc~U23~31, ~nc~U23~33, ~nc~U23~34, ~nc~U23~35, ~nc~U23~37, ~nc~U23~38, ~nc~U23~39, ~nc~U23~40, ~nc~U23~41, ~nc~U23~42, ~nc~U23~43, ~nc~U7~35, ~nc~U7~36, ~nc~U7~38, ~nc~U7~39, ~nc~U7~41, ~nc~U7~42, ~nc~U7~44
+  I2C_SDA (31.09,7.96) -> (59.70,24.31): blocked by +3V3, +5V_BK, BK1_PG, GND, STOP_CLR, STOP_Q, VBUS48, VIN_S, +5V, I2C_SCL, BK1_EN, BK1_RON, BK2_FB, BTN_PAIR, ETH_MDC, ETH_REFCLK, LED2_A, LED3, LED4, PC_S, STOP_QN, VIN, VIN_BUCK
+  CAN1_RX (29.50,12.32) -> (18.09,31.18): blocked by +3V3, CAN2_TX, CANX4_CS, CANX_INT, GND, P1_EN, STOP_KILL, USB_DP, CAN1_TX, CAN2_RX, +5V, BUS_CUT, CANX5_CS, ELRS_RX, ELRS_TX, ETH_MDC, ETH_MDIO, ETH_REFCLK, HSE_IN, HSE_OUT, HS_EN, IMU_CS, IMU_INT, LED3, P1_ENM, P3_IMON, P4_ENM, P4_IMON, P5_IMON, SPI_MOSI, SPI_SCK, SWDIO, USB_DM, VIN
+  ETH_RXN (104.05,26.82) -> (86.79,34.83): blocked by ETH_RXP, ETH_TXP, PHY_LED1, PHY_RST, PHY_VDDA, ~nc~J2~16, ~nc~J2~7, ~nc~J2~8, GND, ETH_MDIO, ETH_RXD0, ETH_TXD0, ETH_TXD1, ETH_TXEN, ETH_TXN, P3_SNP, PHY_LED2, PHY_RBIAS
+  ETH_RXP (102.02,26.82) -> (86.29,34.83): blocked by ETH_REFCLK, ETH_TXP, PHY_RBIAS, PHY_RST, PHY_VDDA, RJ_CT4, ~nc~J2~16, ~nc~J2~2, ~nc~J2~7, ~nc~J2~8, GND, ETH_MDIO, ETH_RXD0, ETH_RXN, ETH_TXD0, ETH_TXD1, ETH_TXEN, ETH_TXN, P3_SNP, PHY_LED1, PHY_LED2
+  HART_CANL (53.94,43.51) -> (23.69,40.25): blocked by +3V3, CANX_INT, CAN_STBY, GND, HS_IMON, HS_PCG, P1_FLTT, P1_ISCP, P1_SNP, P4_EN, PORT_FLT, HS_EN, P1_GB, P5_CANL, +5V_BK, BK1_SW, HART_CANH, HS_DIODE, HS_FLT_T, HS_SNSP, P1_CSP, P1_EN, P1_IMON, P1_SH, P1_SNN, P1_SRC, P4_ENM, P5_CANH, STOP_KILL, U19_RXCAN, VBUS48, VIN, Y5_OSC1, Y5_OSC2, ~nc~U19~22, ~nc~U19~9, ~nc~U20~18
+  HART_CANH (53.94,45.41) -> (23.69,40.75): blocked by +3V3, CANX_INT, CAN_STBY, GND, HS_SNSP, P1_FLTT, P1_IMON, P1_ISCP, P1_PU, P1_SNP, P4_EN, PORT_FLT, STOP_KILL, U19_TXCAN, P1_GB, P1_SH, +5V_BK, BK1_SW, HART_CANL, HS_BST, HS_CSP, HS_EN, HS_FLT_T, HS_PCG, HS_PD, HS_PU, HS_SNSN, P1_CSP, P1_PD, P1_SNN, P1_SRC, P5_CANL, U19_RXCAN, VBUS48, Y5_OSC1, Y5_OSC2, ~nc~U19~22, ~nc~U19~24, ~nc~U19~9, ~nc~U20~22
+  P4_CANH (80.32,49.25) -> (29.09,35.30): blocked by +3V3, +5V_BK, BK1_SW, CAN_STBY, GND, HS_IMON, P4_CANL, P5_DIODE, P5_IMON, P5_ISCP, P5_PD, P5_PU, VBUS48, P1_SH, P5_SRC, P5_TMR, HS_DIODE, HS_IWRN, HS_PCG, HS_TMR, P1_EN, P1_IMON, P1_SNN, P4_ENM, P4_IMON, P5_BST, P5_FLTT, P5_GB, P5_SH, STOP_KILL, VIN, VIN_RAW, ~nc~U15~10, ~nc~U18~18
+  P4_ENM (50.99,42.40) -> (21.00,27.68): blocked by +3V3, +5V_BK, BK1_SW, ETH_RXD0, ETH_RXD1, GND, HS_IMON, IMU_INT, IMU_SDO, P1_EN, P1_IMON, SPI_MISO, Y4_OSC2, P3_IMON, P5_IMON, VIN, BUS_CUT, CAN1_TX, CAN2_RX, CANX4_CS, CAN_STBY, ETH_CRSDV, ETH_MDIO, HS_DIODE, HS_EN, HS_IWRN, HS_PCG, HS_TMR, P1_SH, P1_SNN, P4_CANL, P4_EN, P5_ENM, SPI_MOSI, SPI_SCK, STOP_KILL, VBUS48, Y4_OSC1
+  CANX5_CS (26.25,13.01) -> (27.89,43.56): blocked by +3V3, BUS_CUT, CANX4_CS, ELRS_RX, GND, IMU_CS, LED3, P1_EN, P1_IMON, SPI_MISO, U18_RXCAN, U19_RXCAN, +5V, CAN1_TX, ELRS_TX, ETH_MDC, ETH_MDIO, ETH_REFCLK, ETH_RXD0, ETH_RXD1, HSE_IN, IMU_SDO, LED2, P1_ENM, P1_GB, P1_SH, P1_SRC, P3_IMON, P4_IMON, P5_EN, P5_IMON, PHY_RST, SPI_MOSI, SPI_SCK, STOP_KILL, STOP_Q, SWDIO, U18_TXCAN, U19_TXCAN, USB_DM, Y4_OSC2, ~nc~U18~15, ~nc~U19~12, ~nc~U19~15, ~nc~U7~38, ~nc~U7~39, ~nc~U7~41
+  I2C_SCL (23.76,15.24) -> (26.90,45.90): blocked by +3V3, CAN2_RX, CANX4_CS, ETH_RXD1, GND, P1_GB, P1_IMON, P5_IMON, STOP_KILL, U18_RXCAN, U18_TXCAN, Y4_OSC1, Y4_OSC2, BUS_CUT, SPI_MISO, U19_RXCAN, U19_TXCAN, CAN1_TX, CANX_INT, ELRS_RX, ELRS_TX, ETH_MDC, ETH_MDIO, ETH_REFCLK, ETH_RXD0, HSE_IN, HSE_OUT, I2C_SDA, P1_EN, P1_ENM, P1_SH, P1_SRC, P3_IMON, P4_IMON, P5_EN, P5_ENM, SPI_MOSI, SWDIO, Y5_OSC1, Y5_OSC2, ~nc~U18~11, ~nc~U18~12, ~nc~U18~30, ~nc~U19~11, ~nc~U19~12, ~nc~U19~30, ~nc~U19~5, ~nc~U19~9, ~nc~U7~35, ~nc~U7~36
+  INA_ALERT (26.90,46.90) -> (18.32,14.50): blocked by +3V3, CAN1_TX, CANX_INT, GND, P1_GB, P3_IMON, U19_RXCAN, U19_TXCAN, U20_TXCAN, Y4_OSC2, CAN2_RX, HSE_IN, I2C_SCL, SPI_MISO, Y4_OSC1, BUS_CUT, CAN2_TX, ELRS_RX, ELRS_TX, ETH_CRSDV, ETH_MDC, ETH_MDIO, ETH_REFCLK, ETH_RXD0, HSE_OUT, HS_EN, I2C_SDA, NRST, P1_ENM, P1_SH, P1_SRC, P2_ENM, P4_ENM, P4_IMON, P5_IMON, SPI_MOSI, SPI_SCK, STOP_KILL, SWDIO, U18_RXCAN, VDDA, Y5_OSC1, Y5_OSC2, ~nc~U18~11, ~nc~U18~5, ~nc~U18~9, ~nc~U19~30, ~nc~U19~5, ~nc~U19~9, ~nc~U7~2, ~nc~U7~3, ~nc~U7~6, ~nc~U7~7, ~nc~U7~8
+  P3_ENM (36.49,29.54) -> (18.32,21.00): blocked by +3V3, GND, IMU_CS, P1_EN, P1_IMON, SPI_MOSI, STOP_KILL, VCAP1, ETH_MDC, FL_SCK, P5_EN, CAN1_TX, CAN2_RX, CAN2_TX, CANX4_CS, CAN_STBY, ELRS_RX, ELRS_TX, ETH_MDIO, ETH_REFCLK, ETH_RXD1, ETH_TXEN, HSE_OUT, IMU_INT, LED4, NRST, P2_IMON, P3_EN, P3_IMON, P4_IMON, VDDA, ~nc~U7~44
+  P5_EN (25.81,24.02) -> (30.88,28.52): blocked by FL_SCK, GND, P1_IMON, SPI_MOSI, VCAP1, CAN1_TX, CANX4_CS, CAN_STBY, ELRS_RX, ELRS_TX, ETH_MDIO, ETH_REFCLK, ETH_TXEN, IMU_INT, LED4, P1_EN, P4_IMON, P5_ENM, STOP_KILL, ~nc~U7~41, ~nc~U7~42, ~nc~U7~44
+  FL_MISO (33.67,25.00) -> (37.07,20.82): blocked by ELRS_TX, FL_CS, GND, P1_IMON, CAN3_RX, CANX4_CS, CAN_STBY, ELRS_RX, ETH_MDC, ETH_REFCLK, ETH_TXD1, FL_MOSI, IMU_CS, P3_EN, P4_IMON, STOP_KILL, VIN_S
+  ETH_TXD1 (33.67,25.50) -> (88.98,34.14): blocked by +3V3, BK1_BST, CAN_STBY, FL_MOSI, GND, P3_CANL, PHY_LED1, PHY_LED2, PHY_VDDA, PSE_G2, PSE_N36, PSE_N78, STOP_KILL, ETH_RXD0, ETH_RXD1, ETH_TXD0, ETH_TXP, P3_EN, PHY_RBIAS, +5V_BK, BK1_FB, BK1_PG, BK1_SW, CANX4_CS, ETH_MDIO, ETH_REFCLK, ETH_RXN, ETH_RXP, ETH_TXEN, ETH_TXN, FL_CS, FL_MISO, HS_PCG, IMU_CS, P3_CANH, P3_SNP, P4_IMON, PHY_RST, PHY_XO, PSE_S2, VBUS48, VIN, VIN_RAW, ~nc~U23~23, ~nc~U23~48, ~nc~U23~50
+  ETH_TXD0 (33.67,26.00) -> (88.98,33.64): blocked by +3V3, BK1_BST, CAN_STBY, FL_MOSI, GND, P3_CANL, PHY_LED1, PHY_LED2, PHY_VDDA, PSE_G2, PSE_N36, PSE_N78, STOP_KILL, VBUS48, ETH_MDIO, ETH_RXD0, ETH_RXD1, ETH_TXD1, P3_EN, PHY_RST, +5V_BK, BK1_FB, BK1_PG, BK1_SW, CANX4_CS, ETH_REFCLK, ETH_TXEN, ETH_TXP, FL_CS, FL_SCK, HS_PCG, IMU_CS, P1_EN, P3_CANH, P3_SNP, P4_IMON, PHY_XI, PHY_XO, PSE_S2, VIN, VIN_RAW, ~nc~U23~23, ~nc~U23~48, ~nc~U23~50, ~nc~U23~51
+  ETH_TXEN (30.50,27.68) -> (88.98,33.14): blocked by +3V3, +5V_BK, BK1_BST, BK1_SW, CANX4_CS, ETH_MDIO, ETH_RXD1, FL_MOSI, GND, IMU_CS, P1_EN, P3_EN, PHY_LED1, PHY_LED2, PHY_RST, PSE_N36, VBUS48, ETH_RXD0, FL_SCK, P5_EN, PHY_VDDA, VCAP1, BK1_FB, CAN_STBY, ETH_TXD0, ETH_TXP, HS_PCG, IMU_INT, P3_CANH, P3_CANL, P4_IMON, P5_ENM, PHY_XI, PHY_XO, PSE_G2, PSE_S1, STOP_KILL, VIN, VIN_RAW, ~nc~U23~23, ~nc~U23~25, ~nc~U23~48, ~nc~U23~50
+  VIN_S (41.50,20.30) -> (35.79,45.66): blocked by +3V3, CAN_STBY, ETH_MDIO, FL_MOSI, GND, HS_CSP, HS_EN, HS_IMON, HS_SNSN, HS_SNSP, P1_BST, P1_DIODE, P1_EN, P1_FLTT, P1_GB, P1_IMON, P1_ISCP, P1_PD, P1_PU, P1_SH, P1_SNP, P1_TMR, P3_EN, PC_S, PORT_FLT, STOP_KILL, VCAP1, VIN, VBUS48, +5V, CAN3_RX, CAN3_TX, ETH_MDC, ETH_REFCLK, ETH_RXD0, ETH_RXD1, FL_CS, FL_SCK, HS_FLT_T, HS_IWRN, HS_PCG, P1_CSP, P1_IWRN, P1_SNN, P1_SRC, P3_CANH, P3_ENM, P3_IMON, P4_CANL, P4_IMON, P5_CANL, P5_EN, P5_IMON, PHY_RST, Y5_OSC1, Y5_OSC2, ~nc~U11~10
+  LED1 (34.78,4.12) -> (33.67,21.00): blocked by +3V3, GND, STOP_CLR, STOP_PRE, STOP_Q, SWDIO, VCAP2, CAN_STBY, BTN_PAIR, CAN3_RX, CAN3_TX, CANX4_CS, I2C_SCL, IMU_CS, LED1_A, LED2_A, LED3, LED4, P1_IMON, PSE_INT, STOP_KILL, USB_DM, USB_DP, ~nc~U7~62, ~nc~U7~66
+  STOP_PRE (34.48,8.00) -> (33.67,17.00): blocked by +3V3, GND, LED3, STOP_CLR, STOP_Q, SWDIO, VCAP2, BTN_PAIR, CANX4_CS, I2C_SCL, STOP_KILL, USB_DM, USB_DP
+  CAN3_TX (33.67,21.50) -> (42.34,22.12): blocked by FL_CS, CAN3_RX, PC_S, +3V3, CANX4_CS, CAN_STBY, ETH_MDC, FL_MISO, GND, HS_PCG, IMU_CS, LED1, LED4, P1_IMON, P3_EN, VIN_S, ~nc~U7~57
+  P1_OUT (15.87,39.41) -> (22.00,43.60): blocked by +3V3, CANX_INT, CAN_STBY, GND, P1_CANL, P1_GB, P2_CANL, P2_EN, P2_IMON, SPI_MISO, SPI_SCK, U19_RXCAN, U19_TXCAN, U20_RXCAN, U20_TXCAN, Y6_OSC1, CANXH_CS, HART_CANH, HS_EN, P1_SRC, SPI_MOSI, Y5_OSC1, Y6_OSC2, ~nc~U20~11, ~nc~U20~12, ~nc~U20~22, ~nc~U20~24, ~nc~U20~30, ~nc~U20~5, ~nc~U20~9
+  PSE_S2 (85.72,14.01) -> (60.09,29.29): blocked by +3V3, BST_CSN, BST_CSNF, BST_CSP, GND, PSE_AUTO, PSE_G2, PSE_INT, PSE_N78, VBUS48, BST_SW, BST_CZ, BST_HO, BST_LO, BST_UVLO, ETH_MDC, ETH_REFCLK, ETH_RXD1, PSE_G1, PSE_N36, PSE_RST, PSE_S1, VIN_S, ~nc~U22~3, ~nc~U22~5, ~nc~U23~62, ~nc~U23~63, ~nc~U23~64, ~nc~U23~65, ~nc~U23~66
+  PSE_INT (66.28,26.10) -> (33.67,19.50): blocked by +3V3, +5V, +5V_BK, CAN3_RX, CAN_STBY, GND, I2C_SDA, PSE_AUTO, PSE_RST, I2C_SCL, PC_S, BK1_EN, BK1_PG, BK1_RON, CAN3_TX, CANX4_CS, ETH_MDC, ETH_REFCLK, FL_CS, FL_MISO, HS_PCG, IMU_CS, LED4, P3_EN, PSE_G2, PSE_N78, PSE_S1, STOP_Q, VIN, VIN_BUCK, VIN_S, ~nc~U23~62, ~nc~U23~63, ~nc~U23~64, ~nc~U23~65, ~nc~U23~66, ~nc~U7~62
+  HS_G (42.17,47.31) -> (45.26,11.60): blocked by BK1_SW, ETH_MDIO, GND, Q2_G, STOP_KILL, VBUS48, VIN_S, HS_IMON, +3V3, +5V, CAN3_RX, ETH_MDC, ETH_REFCLK, ETH_RXD0, ETH_RXD1, HS_BST, HS_CSP, HS_EN, HS_FLT_T, HS_IWRN, HS_PCG, HS_PD, HS_PU, HS_SNSN, I2C_SCL, P1_SH, P3_CANH, P3_CANL, P3_EN, P3_IMON, P4_CANL, P4_IMON, P5_CANL, P5_EN, P5_IMON, PHY_RST, PORT_FLT, VIN
+  PORT_FLT (42.41,40.72) -> (70.30,49.25): blocked by +3V3, GND, HART_CANL, HS_IMON, HS_PCG, P4_EN, P5_GB, P5_IMON, +5V_BK, BK1_SW, HART_CANH, HS_DIODE, HS_FLT_T, HS_IWRN, HS_TMR, P1_SH, P4_ENM, P5_FLTT, P5_PD, P5_PU, P5_SRC, STOP_KILL, VIN_RAW
+  +3V3 (92.03,41.55) -> (92.03,41.55): blocked by -
   GND (56.61,19.65) -> (56.61,19.65): blocked by -
+  VBUS48 (43.91,45.12) -> (43.91,45.12): blocked by -
+  VBUS48 (36.70,40.75) -> (36.70,40.75): blocked by -
+  VBUS48 (36.70,57.55) -> (36.70,57.55): blocked by -
   +3V3 (87.70,44.25) -> (87.70,44.25): blocked by -
+  VBUS48 (83.30,45.25) -> (83.30,45.25): blocked by -
+  VBUS48 (83.30,62.05) -> (83.30,62.05): blocked by -
   +3V3 (70.30,50.25) -> (70.30,50.25): blocked by -
+  VBUS48 (74.70,51.25) -> (74.70,51.25): blocked by -
   +3V3 (27.39,43.56) -> (27.39,43.56): blocked by -
   +3V3 (20.74,43.70) -> (20.74,43.70): blocked by -
+  VPSE54 (61.78,33.98) -> (61.78,33.98): blocked by -
   +3V3 (38.34,20.82) -> (38.34,20.82): blocked by -
+  BST_COMP (85.25,26.65) -> (85.25,26.62): blocked by -
   BST_SW (88.25,9.50) -> (89.60,8.26): blocked by -
   BTN_PAIR (29.96,5.15) -> (29.83,5.67): blocked by -
-  BTN_PWR (20.83,5.67) -> (20.96,5.15): blocked by -
-  P1_SRC (29.91,40.33) -> (24.83,50.44): blocked by -
-  STOP_KILL (32.86,24.65) -> (11.87,27.50): blocked by -
-  VBUS48 (41.90,48.63) -> (40.90,12.25): blocked by -
-  VPSE54 (79.14,6.05) -> (88.24,25.05): blocked by -
+  P2_IMON (17.12,38.67) -> (32.30,60.55): blocked by -
+  P5_SH (73.10,45.50) -> (72.76,43.74): blocked by -
+  Q3_G (70.70,11.25) -> (70.38,11.80): blocked by -
+  Y4_OSC1 (24.19,35.30) -> (15.34,34.52): blocked by -
