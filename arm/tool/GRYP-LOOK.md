@@ -1,7 +1,7 @@
 # gryp look pass: direction D "wrist"
 
 Status: design only. Nothing built, bought, quoted or cut. Every figure here is modelled or estimated.
-Cam picked the direction on 2026-12-16 ("stop A, D is the play"). The details below are still PROPOSED.
+Cam picked the direction on 2026-12-16 ("stop A, D is the play") and LOCKED the details on 2026-12-18 ("lock gryp D details"), on the chuk v3 tool plate. Figures stay est / geometry until a build is measured.
 The v2 files (`gen_gryp.py`, `gryp.loon`, `numbers.txt`) are untouched.
 
 Shop names are used here: gryp fits lymb pro and lymb max, gryp mini fits lymb mini.
