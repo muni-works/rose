@@ -38,15 +38,28 @@ VARIANTS = {
     'max':  dict(mot='rs04', ab='rs04', LT=300.0, xw=250.0, pack='hart-max')   # or 2x hart-pro: Cam undecided,
 }
 # hart bricks (x along the slide-in direction, y, z), mm: sealed, slide in along x, blind-mate at +x, latch on top
-# nerv: spinal-cord board (safety MCU, power, limb ports; the Orin moved to the nogn head board).
+# nerv: spinal-cord board (safety MCU, power, limb ports; the Orin is on the nogn head board).
 # PROVISIONAL envelope from the nerv session (no schematic yet), 2026-12-17: 85 x 56 x 1.6, r4 corners.
-# Hung parts-down under the top deck: M3 x 5 standoff + board 1.6 + tallest part (XT / RJ45) 13.5 = 20.
-# Port-wall plugs mate horizontally out the fore edge; 2 mm margin below for the cable bend.
-NERV_W, NERV_L, NERV_STACK, NERV_DROP = 56.0, 85.0, 20.0, 22.0
-# M3 holes, board coords (u along 85, v along 56, port wall at v = 56) -> frog (x = v - 28, port wall fore; y = u - 42.5)
-# thermal gap pad, deck -> back of the PoE boost: 30 x 15 x 3 at board (u 21, v 24)
-NERV_PAD = (24.0 - 28.0, 21.0 - 42.5, 15.0, 30.0, 3.0)
-NERV_HOLES = [(v - 28.0, u - 42.5) for u, v in ((3.5, 3.5), (81.5, 3.5), (3.5, 52.5), (81.5, 52.5))]
+# Stands on the aft cross wall's inner face, parts facing forward, on M3 x 10 standoffs. Its top edge (controls:
+# USB-C, power/mode/pair, LED strip, STOP, RJ45) rises through a deck notch to 5 mm under the top skin; the port
+# wall (bottom edge: 5x XT30 incl. "neck", + XT90) points down. Back side ~2 mm parts; the PoE boost presses a
+# 3 mm gap pad on a 7 mm 6061 spacer block bolted to the wall.
+NERV_W, NERV_L, NERV_T, NERV_PARTS, NERV_BACK, NERV_SO = 56.0, 85.0, 1.6, 13.5, 2.0, 10.0
+NERV_GAP = 5.0                                         # board top edge -> skin inner face
+NERV_PAD = (21.0, 24.0, 30.0, 15.0, 3.0, 7.0)          # board (u, v), pad along u, along v, pad thick, spacer thick
+NERV_HOLES = [(3.5, 3.5), (81.5, 3.5), (3.5, 52.5), (81.5, 52.5)]   # (u, v): u along the top edge, v down from it
+NERV_CTRL = [('usb-c', 7, 16), ('power', 17, 23), ('mode', 24, 30), ('pair', 31, 37), ('leds', 38, 51), ('stop', 52, 60), ('rj45', 61, 77)]
+NERV_PLUG = 11.0                                       # port-wall plugs hang below the bottom edge
+NERV_NOTCH = (6.0, 90.0)                               # deck notch: x beyond the board's parts, y span
+
+
+def nerv_frame(xw, zu):
+    """board placement on the aft wall: x of back face, z of top edge, and (u, v) -> (y, z)."""
+    xb = -xw + NERV_SO
+    zt = zu + T + 10.0 - 2.4 - NERV_GAP                # skin inner face is s1 - 2.4, s1 = zu + T + 10
+    return xb, zt, (lambda u, v: (NERV_L / 2 - u, zt - v))
+
+
 PACKS = {'hart-pro': (178.0, 88.0, 73.0),     # 12S1P P50B 216 Wh, ~1.24 kg
          'hart-max': (139.0, 81.0, 168.0)}    # 12S2P 432 Wh upright, ~2.23 kg
 
@@ -74,7 +87,7 @@ def layout(v):
     hip_x = p['xw'] + T + a['L'] + 1 + 2 * T + abs(lg.base_x)          # wall -> ab/ad back ... base plate -> hip axis
     th, kq = lg.stance()
     PACK = PACKS[p['pack']]
-    zh = max(a['D'] / 2 + 10.0, (PACK[2] + 1.0 + NERV_DROP + 1.0 - 6.0) / 2)   # pack + nerv stack (incl. port plugs) fit between the decks
+    zh = max(a['D'] / 2 + 10.0, (PACK[2] + 1.0 + 17.0 - 6.0) / 2 + 1.0)   # pack fits between the decks (nerv is on the aft wall)
     return dict(p=p, leg=lg, hip_x=hip_x, xw=p['xw'], wide=min(lg.TI[0] - 6.0, lg.y_ab + a['D'] / 2 + 4.0), zlo=-zh, zhi=zh + 6.0,
                 narrow=PACK[1] / 2 + 3.0, pack=PACK, zc=-(a['D'] / 2 + 3.0),       # belly between the thighs; wide only above zc
                 th=th, kq=kq, skin_x=hip_x + lg.base_x - 2 * T - 3.0)
@@ -97,7 +110,8 @@ def body(g):
     zc_n = (zl + zu) / 2                                                 # nerv on a wall: board centre height
 
     def nerv_boxes(mode):
-        return [(-NERV_W / 2 - 1, NERV_W / 2 + 1, -NERV_L / 2 - 1, NERV_L / 2 + 1, zu - NERV_DROP, zu)]                  # one board, centred, port wall fore
+        xb_, zt_, _ = nerv_frame(xw, zu)
+        return [(-xw - 1, xb_ + NERV_T + NERV_PARTS + NERV_NOTCH[0], -NERV_NOTCH[1] / 2, NERV_NOTCH[1] / 2, zt_ - NERV_W - NERV_PLUG, zu + T + 10.0)]   # board on the aft wall + notch
 
     def free(x, y, mode):
         blk = (x - 16, x + 16, y - 16, y + 16, s1_ - 42, s1_ - 3)
@@ -109,7 +123,7 @@ def body(g):
         tops = [(-sx * 0.16 - 70, -sx * 0.16 + 70, -7, 7)] + [(-sx * 0.585, sx * 0.265, ys * sy_ * 0.45 - 5, ys * sy_ * 0.45 + 5) for ys in (1, -1)]
         on_top = any(not (x + 21 < b[0] or x - 21 > b[1] or y + 21 < b[2] or y - 21 > b[3]) for b in tops)   # collar off handle + rails
         return all(sep(b) for b in boxes) and not on_top and abs(y) + 20 < sy_ * 0.62
-    for mode in ('deck',):                                               # nerv centred under the top deck
+    for mode in ('aft-wall',):                                           # nerv on the aft wall
         ok = [(x, y) for y in (0.0, 32.0, 52.0) for x in sorted(np.arange(-xw + 20.0, xw - 19.0, 5.0), key=lambda x: abs(x + 50.0)) if free(x, y, mode)]
         if ok:
             break
@@ -136,19 +150,26 @@ def body(g):
     prof = prof.difference(L.unary_union([L.circle(ys * yt, zu - 9.0, 4.5) for ys in (1, -1)] + [L.circle(ys * yb, zl + 9.0, 4.5) for ys in (1, -1)]))
     w = L.to_world(CrossSection(L.rings(prof), FillRule.EvenOdd).extrude(T), 'yz')
     out['wall-front'] = (L.tri(w.translate((xw, 0, 0))), 'aluminium')
-    out['wall-rear'] = (L.tri(w.translate((-xw - T, 0, 0))), 'aluminium')
+    xb, zt, nb_ = nerv_frame(xw, zu)
+    pu, pv, plu, plv, ptk, spk = NERV_PAD
+    rh = [nb_(u, v) for u, v in NERV_HOLES] + [nb_(pu + du, pv) for du in (-11.0, 11.0)]          # M3 standoffs + spacer screws
+    g['nerv_holes_yz'] = rh
+    profr = prof.difference(L.unary_union([L.circle(y, z, 3.4) for y, z in rh]))
+    wr = L.to_world(CrossSection(L.rings(profr), FillRule.EvenOdd).extrude(T), 'yz')
+    out['wall-rear'] = (L.tri(wr.translate((-xw - T, 0, 0))), 'aluminium')
     xe = sx - 14.0                                                        # decks run out over the ab/ad cans, inside the skin
     wt = wd - 12.0                                                        # top deck half-width: clears the skin's top corner radius
     hx_ = [(xs * (xw - 9.0), ys * yt, 4.5) for xs in (1, -1) for ys in (1, -1)]                    # wall brackets, M4
-    nv = [(x, y, 3.4) for x, y in NERV_HOLES]                                                         # nerv standoffs, M3 (provisional)
     sk = [(xs * (xe - 22.0), ys * (wt - 14.0), 3.4) for xs in (1, -1) for ys in (1, -1)]             # skin: M3 into heat-set inserts
     nxb = g['skin_x'] - 55.0
     nk = [(nxb + dx, ys * (20.0 - 9.0), 4.5) for dx in (-18, 18) for ys in (1, -1)]                   # neck brackets (inboard), M4
     es = [(g['estop_x'], g['estop_y'], 32.0)]                                                                 # e-stop contact block through the deck
-    dh = hx_ + nv + sk + nk + es
-    top = Q.pocket(L.rounded(-xe, -wt, xe, wt, 24), [(0, 0, 20), (NERV_PAD[0], NERV_PAD[1], 18.0)] + [(x, y, 7.0) for x, y, _ in dh], rim=10.0,
+    dh = hx_ + sk + nk + es
+    top = Q.pocket(L.rounded(-xe, -wt, xe, wt, 24), [(0, 0, 20)] + [(-xw + NERV_SO + NERV_T + NERV_PARTS + NERV_NOTCH[0] + 9.0, y, 9.0) for y in np.linspace(-NERV_NOTCH[1] / 2, NERV_NOTCH[1] / 2, 5)] + [(x, y, 7.0) for x, y, _ in dh], rim=10.0,
                    struts=Q.warren((-xe + 20, 0), (xe - 20, 0), wt - 14, 8))
     top = top.difference(L.unary_union([L.circle(x, y, d) for x, y, d in dh]))
+    xn1 = xb + NERV_T + NERV_PARTS + NERV_NOTCH[0]                     # nerv notch: board + top-edge parts pass the deck
+    top = top.difference(L.rounded(-xw - 1, -NERV_NOTCH[1] / 2, xn1, NERV_NOTCH[1] / 2, 2))
     out['deck-top'] = (L.tri(CrossSection(L.rings(top), FillRule.EvenOdd).extrude(T).translate((0, 0, zu))), 'aluminium')
     belly = L.rounded(-xe, -nw, xe, nw, 24).difference(L.unary_union([L.circle(xs * (xw - 9.0), ys * yb, 4.5) for xs in (1, -1) for ys in (1, -1)]))
     out['deck-belly'] = (L.tri(CrossSection(L.rings(belly), FillRule.EvenOdd).extrude(T).translate((0, 0, zl - T))), 'aluminium')
@@ -162,9 +183,12 @@ def body(g):
     out['body-brackets'] = (trimesh.util.concatenate(brs), 'aluminium')
     PACK = g['pack']
     out['battery-0'] = (trimesh.creation.box(PACK, trimesh.transformations.translation_matrix((0, 0, zl + PACK[2] / 2 + 1))), 'cell_pack')
-    out['nerv'] = (trimesh.creation.box((NERV_W, NERV_L, NERV_STACK), trimesh.transformations.translation_matrix((0, 0, zu - NERV_STACK / 2))), 'pcb_green')   # PROVISIONAL envelope
-    px, py, pw, pl, pt = NERV_PAD
-    out['nerv-pad'] = (trimesh.creation.box((pw, pl, pt), trimesh.transformations.translation_matrix((px, py, zu - pt / 2))), 'pcb_green')   # gap pad, deck kept solid above it
+    TM = trimesh.transformations.translation_matrix
+    nx0, nx1 = xb - NERV_BACK, xb + NERV_T + NERV_PARTS                # PROVISIONAL envelope: back parts, board, front parts
+    out['nerv'] = (trimesh.creation.box((nx1 - nx0, NERV_L, NERV_W), TM(((nx0 + nx1) / 2, 0, zt - NERV_W / 2))), 'pcb_green')
+    py_, pz_ = nb_(pu, pv)
+    out['nerv-spacer'] = (trimesh.creation.box((spk, plu, plv), TM((-xw + spk / 2, py_, pz_))), 'aluminium')
+    out['nerv-pad'] = (trimesh.creation.box((ptk, plu, plv), TM((-xw + spk + ptk / 2, py_, pz_))), 'pcb_green')
     # skin: closed shell; ends just inside the yoke bases, with a port each ab/ad hub runs through
     outer = Q.softbox(-sx, sx, -sy, sy, sc, s1, r_plan=26, r_side=ru) + Q.softbox(-sx, sx, -ny, ny, s0, sc + 30, r_plan=26, r_side=14)
     inner = Q.softbox(-sx + 2.4, sx - 2.4, -sy + 2.4, sy - 2.4, sc + 2.4, s1 - 2.4, r_plan=24, r_side=ru - 2) \
@@ -217,6 +241,10 @@ def body(g):
     # panel-mount through skin + saddle, the collar is slotted over the neck plates
     M = lambda m: Manifold(Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
     hole = Manifold.cylinder(40, 11.25, 11.25, 48).translate((ex, ey, s1 - 30))
+    xc = xb + NERV_T + 3.0                                               # nerv controls: right-angle, actuate up
+    for nm_, u0, u1 in NERV_CTRL:
+        y0, y1 = sorted((nb_(u0, 0)[0], nb_(u1, 0)[0]))
+        hole = hole + Manifold.cube((6.0, y1 - y0, 30.0)).translate((xc - 3.0, y0, zt))
     out['skin'] = (L.tri(M(out['skin'][0]) - M(out['accent'][0]) - M(out['saddle'][0]) - hole), 'satin_black')
     out['saddle'] = (L.tri(M(out['saddle'][0]) - hole), 'gunmetal')
     out['neck-collar'] = (L.tri(M(out['neck-collar'][0]) - M(out['neck-l'][0]) - M(out['neck-r'][0])), 'satin_black')
