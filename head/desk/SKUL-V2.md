@@ -387,3 +387,22 @@ The module is a soft turned drum on a short flared neck, with a saddle yoke on t
 - **Height:** the earlier blocky mock was too short; a real RS00 is Ø57. The module is now 74 mm (z 10…84) and the stack about 240 mm. A smaller pitch motor (RS-class Ø45) would save about 12 mm.
 - **Render:** `desk/desk_neck.sh` → `renders/desk-neck.png` (black, white, pitched −20°, exploded).
 - **Open:** the yoke ears are 4 mm thick printed. They should be aluminium or ribbed PA12 for head torque; check against skul's ~0.7 kg at ~90 mm.
+
+## Tilt motor = RobStride EduLite 05; proportion on rose (2026-12-18)
+
+**EduLite 05:**
+- 46 × 46 × 44 mm, 242 g, 9:1 reduction, 6 N·m peak / 1.8 N·m rated, about $82 (OpenELAB, aifitlab).
+- Head load is about 1.0–1.2 kg with the internal yaw RS00, CG about 60 mm above the pitch axis, so about 0.7 N·m static. That's inside rated.
+- The drum shrinks to Ø48 (`tilt_module.py DR=24`), with pitch at z 41.5 and skul at z 73. The module is 63 mm, the desk stack about 230 mm.
+- Its identity versus "EL05" is still unconfirmed (see arm/build/ORDER.md).
+
+**On rose,** `desk/skul_rose.sh` → `renders/skul-rose.png` (mini and full, 3/4 and side). The tilt module's pitch axis lands on rose's old head-pitch axis.
+
+**First read:**
+- **mini:** the head-to-body ratio reads right, K1-ish and a little big, which suits the cute brief.
+- **full:** the egg reads small against the wide torso.
+- **both:** the neck reads too long. The leftover neck base plus the module stack about 20 mm too high.
+
+**Next:**
+- drop the module onto the torso collar so the bottom chuk is the old neck base;
+- try the egg at about 110% on full only, or accept one head size and let full look small-headed like a realistic adult.

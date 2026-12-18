@@ -12,16 +12,16 @@ tmp=$(cd "$(mktemp -d .renderXXXX)" && pwd); trap 'rm -rf "$tmp"' EXIT
 I() { echo "[import-mesh \"$tmp/$1.stl\" :units \"mm\"]"; }
 MAT='[material "black" 0.07 0.07 0.075 0.0 0.55] [material "white" 0.84 0.84 0.82 0.0 0.5] [material "orange" 1.0 0.26 0.0 0.0 0.45]
 [material "anod" 0.06 0.06 0.065 0.9 0.35] [material "lens" 0.01 0.012 0.02 0.2 0.02]'
-PZ=47.0
+PZ=41.5; SZ=73.0; RZ=64.0   # EduLite 05 drum (tilt_module.py default)
 P() { echo "[translate 0.0 0.0 $PZ [rotate 0.0 $1 0.0 [translate 0.0 0.0 -$PZ $2]]]"; }   # about the pitch axis
 nk() { # $1 colour, $2 pitch, $3 module lift, $4 skul lift (exploded offsets); module = desk/tilt_module.py
   echo "$MAT"
   echo "[root $(I tm-foot) \"$1\"]"
   echo "[root [translate 0.0 0.0 $3 $(I tm-chuk-bot)] \"anod\"] [root [translate 0.0 0.0 $3 $(I tm-base)] \"$1\"] [root [translate 0.0 0.0 $3 $(I tm-caps)] \"anod\"]"
   echo "[root [translate 0.0 0.0 $3 $(P $2 "$(I tm-yoke)")] \"$1\"] [root [translate 0.0 0.0 $3 $(P $2 "$(I tm-chuk-top)")] \"anod\"]"
-  echo "[root [translate 0.0 0.0 [+ $3 $4] $(P $2 "[translate 0.0 0.0 75.0 $(I el-ring)]")] \"orange\"]"
+  echo "[root [translate 0.0 0.0 [+ $3 $4] $(P $2 "[translate 0.0 0.0 $RZ $(I el-ring)]")] \"orange\"]"
   for p in egg-crown:$1 egg-face:$1 egg-bezels:anod egg-lenses:lens; do
-    echo "[root [translate 0.0 0.0 [+ $3 $4] $(P $2 "[translate -4.0 0.0 84.0 $(I ${p%%:*})]")] \"${p##*:}\"]"; done; }
+    echo "[root [translate 0.0 0.0 [+ $3 $4] $(P $2 "[translate -4.0 0.0 $SZ $(I ${p%%:*})]")] \"${p##*:}\"]"; done; }
 nk black 0.0 0.0 0.0 > "$tmp/a.loon"; nk white 0.0 0.0 0.0 > "$tmp/b.loon"; nk black -20.0 0.0 0.0 > "$tmp/c.loon"; nk black 0.0 40.0 60.0 > "$tmp/d.loon"
 for f in a b c d; do (cd "$tmp" && "$V" export $f.loon $f.vcad >/dev/null); done
 "$R" "$tmp/a.vcad" --photoreal --azimuth=30 --elevation=8 --size 1000 --fill 0.8 --auto-aspect -o "$tmp/1.png" >/dev/null
