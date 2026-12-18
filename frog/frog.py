@@ -50,12 +50,13 @@ NERV_PAD = (21.0, 24.0, 30.0, 15.0, 3.0, 7.0)          # board (u, v), pad along
 NERV_HOLES = [(3.5, 3.5), (81.5, 3.5), (3.5, 52.5), (81.5, 52.5)]   # (u, v): u along the top edge, v down from it
 NERV_CTRL = [('usb-c', 7, 16), ('power', 17, 23), ('mode', 24, 30), ('pair', 31, 37), ('leds', 38, 51), ('stop', 52, 60), ('rj45', 61, 77)]
 NERV_PLUG = 11.0                                       # port-wall plugs hang below the bottom edge
-NERV_NOTCH = (6.0, 90.0)                               # deck notch: x beyond the board's parts, y span
+NERV_NOTCH = (6.0, 100.0)
+NERV_PLATE = (95.0, 62.0, 2.0)                         # 6061 adapter plate on the aft wall: y, z, thick (keeps the shared 85x56 hole std)                               # deck notch: x beyond the board's parts, y span
 
 
 def nerv_frame(xw, zu):
     """board placement on the aft wall: x of back face, z of top edge, and (u, v) -> (y, z)."""
-    xb = -xw + NERV_SO
+    xb = -xw + NERV_PLATE[2] + NERV_SO
     zt = zu + T + 10.0 - 2.4 - NERV_GAP                # skin inner face is s1 - 2.4, s1 = zu + T + 10
     return xb, zt, (lambda u, v: (NERV_L / 2 - u, zt - v))
 
@@ -152,8 +153,30 @@ def body(g):
     out['wall-front'] = (L.tri(w.translate((xw, 0, 0))), 'aluminium')
     xb, zt, nb_ = nerv_frame(xw, zu)
     pu, pv, plu, plv, ptk, spk = NERV_PAD
-    rh = [nb_(u, v) for u, v in NERV_HOLES] + [nb_(pu + du, pv) for du in (-11.0, 11.0)]          # M3 standoffs + spacer screws
+    # adapter plate: nerv's corner holes (PEM standoffs in the plate) stay standard; the plate bolts to the wall
+    # wherever the web between the ab/ad bolt circles and hub holes is clear
+    PY, PZ, PT = NERV_PLATE
+    pzc = zt - NERV_W / 2
+    abb = [(ys * lg.y_ab + a['back'][0] / 2 * np.cos(np.radians(a['ph']) + 2 * np.pi * k / a['back'][1]),
+            a['back'][0] / 2 * np.sin(np.radians(a['ph']) + 2 * np.pi * k / a['back'][1])) for ys in (1, -1) for k in range(a['back'][1])]
+    sto = [nb_(u, v) for u, v in NERV_HOLES]
+    spy, spz = nb_(pu, pv)
+    sps = [(spy + du, spz) for du in (-11.0, 11.0)]
+    def clear(y, z):
+        return (all(np.hypot(y - by, z - bz) >= 8.0 for by, bz in abb) and all(np.hypot(y - ys * lg.y_ab, z) >= 8 + 5 for ys in (1, -1))
+                and all(np.hypot(y - sy_, z - sz_) >= 8.0 for sy_, sz_ in sto + sps) and not (abs(y - spy) < plu / 2 + 4 and abs(z - spz) < plv / 2 + 4))
+    cand = [(float(y), float(z)) for y in np.arange(-PY / 2 + 5, PY / 2 - 4.9, 1.0) for z in np.arange(pzc - PZ / 2 + 5, pzc + PZ / 2 - 4.9, 1.0) if clear(y, z)]
+    pb = []
+    for qy, qz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):                   # one bolt per quadrant, as far out as the web allows
+        q = [c for c in cand if (c[0] - 0) * qy > 0 and (c[1] - pzc) * qz > 0]
+        assert q, f'nerv plate: no clear bolt spot in quadrant {qy, qz}'
+        pb.append(max(q, key=lambda c: abs(c[0]) + abs(c[1] - pzc)))
+    rh = pb
     g['nerv_holes_yz'] = rh
+    pl2 = L.rounded(-PY / 2, pzc - PZ / 2, PY / 2, pzc + PZ / 2, 4).difference(L.unary_union(
+        [L.circle(y, z, 3.4) for y, z in pb + sps] + [L.circle(y, z, 4.2) for y, z in sto]            # M3 bolts, spacer screws, PEM SO-M3 holes
+        + [L.circle(by, bz, 9.0) for by, bz in abb] + [L.circle(ys * lg.y_ab, 0, 22.0) for ys in (1, -1)]))   # ab/ad screw heads, hubs
+    out['nerv-plate'] = (L.tri(L.to_world(CrossSection(L.rings(pl2), FillRule.EvenOdd).extrude(PT), 'yz').translate((-xw, 0, 0))), 'aluminium')
     profr = prof.difference(L.unary_union([L.circle(y, z, 3.4) for y, z in rh]))
     wr = L.to_world(CrossSection(L.rings(profr), FillRule.EvenOdd).extrude(T), 'yz')
     out['wall-rear'] = (L.tri(wr.translate((-xw - T, 0, 0))), 'aluminium')
@@ -187,8 +210,8 @@ def body(g):
     nx0, nx1 = xb - NERV_BACK, xb + NERV_T + NERV_PARTS                # PROVISIONAL envelope: back parts, board, front parts
     out['nerv'] = (trimesh.creation.box((nx1 - nx0, NERV_L, NERV_W), TM(((nx0 + nx1) / 2, 0, zt - NERV_W / 2))), 'pcb_green')
     py_, pz_ = nb_(pu, pv)
-    out['nerv-spacer'] = (trimesh.creation.box((spk, plu, plv), TM((-xw + spk / 2, py_, pz_))), 'aluminium')
-    out['nerv-pad'] = (trimesh.creation.box((ptk, plu, plv), TM((-xw + spk + ptk / 2, py_, pz_))), 'pcb_green')
+    out['nerv-spacer'] = (trimesh.creation.box((spk, plu, plv), TM((-xw + NERV_PLATE[2] + spk / 2, py_, pz_))), 'aluminium')
+    out['nerv-pad'] = (trimesh.creation.box((ptk, plu, plv), TM((-xw + NERV_PLATE[2] + spk + ptk / 2, py_, pz_))), 'pcb_green')
     # skin: closed shell; ends just inside the yoke bases, with a port each ab/ad hub runs through
     outer = Q.softbox(-sx, sx, -sy, sy, sc, s1, r_plan=26, r_side=ru) + Q.softbox(-sx, sx, -ny, ny, s0, sc + 30, r_plan=26, r_side=14)
     inner = Q.softbox(-sx + 2.4, sx - 2.4, -sy + 2.4, sy - 2.4, sc + 2.4, s1 - 2.4, r_plan=24, r_side=ru - 2) \
