@@ -387,6 +387,8 @@ CircuitHub search_parts, 2026-12-17:
 
 **DECIDED (Cam, 2026-12-17): pursue the QCS8550 for kore.** Spec: rose `claude/hat-skunkworks` `electronics/kore/SPEC.md`. Includes a chipset-access request draft for Cam to send (not sent).
 
+**DECIDED (Cam, 2026-12-17): kore v0 = RK3588 (a dry run), kore v1 = RK3668 (ES Q1 2027).** Both fit nogn natively (HDMI, RGMII, 2 × USB2 host, PCIe x4). QCS8550 (closed) and TI (expensive) are parked. See kore/SPEC.md sections 7–12.
+
 ## Open / unverified
 - Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
 - The DF40 per-pin rating (nerv OPEN.md) is unverified.

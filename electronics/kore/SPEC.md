@@ -245,3 +245,68 @@ Both carry the same SoC I/O, so section 8's PCIe switch, I210, µPD720202 and PT
 **The trade-off:**
 - Only TI is truly open, and only the J784S4 (TDA4VH/AM69A) has a strong NPU. It's expensive (~$450 a chip) and thin on stock (8 now; 18-week lead time).
 - In-stock TI (TDA4VM/AM68A) is open but has only 8 TOPS and a weak CPU.
+
+## 12. RK3668 research → kore v1 target; kore v0 = RK3588 (Cam, 2026-12-17)
+**RK3668**, per the Rockchip "RK3668 Application" REL02 deck (2026-10-09) as relayed by [CNX 2026-11-17](https://www.cnx-software.com/2026/11/17/rockchip-rk3668-switches-to-cortex-a725-and-cortex-a520-cores-engineering-samples-planned-for-q1-2027/), [LinuxGizmos](https://linuxgizmos.com/rockchip-rk3668-targets-edge-ai-with-44-tops-npu-and-pcie-5-0/) and [ArmSoM](https://www.armsom.org/post/rk3668-application-guide-44-tops-npu-all-9-slides-and-pdf-download). All three come from one deck; I didn't read the slides themselves.
+
+| | RK3668 | RK3588 (kore v0) |
+|---|---|---|
+| node | 6 nm | 8 nm |
+| CPU | 6 × A725 2.5 GHz + 2 × A520, ~214 kDMIPS (~2× RK3588) | 4 × A76 + 4 × A55, ~105 kDMIPS |
+| GPU | Mali-G2 Pro MC4, ~1.2 TFLOPS | Mali-G610 MC4 |
+| NPU | **44 TOPS INT8 sparse** (no dense figure; INT2–16, FP4–16) | 6 TOPS |
+| memory | LPDDR5/5X-8533 x64 (68 GB/s) or LPDDR6 x96 (128 GB/s); addresses up to 64 GB | LPDDR4X/5 x64, ≤32 GB |
+| PCIe | Gen5 (x4 + 2 × x2 + x1…) and Gen3 (x4…), shares combo PHYs | Gen3 x4 + Gen2 x1 ×3 |
+| USB | USB 3.2 10G + Type-C/DP, 2 × USB 3.0, **USB 2 OTG + 2 × USB 2 host** | 2 × USB 3 + USB 2 ×2 |
+| Ethernet | **2 × RGMII** + 10G XGMII | 2 × RGMII |
+| display | **2 × HDMI 2.1**/eDP/DP combo, DSI, DP over C | HDMI 2.1, eDP, DP ×2, DSI ×2 |
+| CSI | 4 × C/D-PHY (4-lane or 2 × 2-lane each) | 4-lane ×2 + 2-lane ×4 (D-PHY) |
+| package | **0.65 pitch** (size and ball count TBD) | FCBGA1088, 0.65 mm |
+| PMIC | not stated | RK806 + RK860 |
+| dates | **ES Q1 2027**; mass production and price not announced | shipping |
+
+**The key finding:** the RK3668 fits nogn **natively**, with no bridges:
+- native HDMI TX for the panel
+- native RGMII → module PHY for MDI
+- 2 native USB 2 hosts
+- PCIe Gen5/Gen3 x4 for NVMe
+
+The RK3588 does too, the same way the RK1 does. So kore v0 (RK3588) and v1 (RK3668) share one architecture, and the QCS8550's PCIe-switch / I210 / xHCI / LT9611 stack goes away.
+
+**Plan: kore v0 = RK3588, built as a dry run for v1 (RK3668).**
+- **Same everything except the SoC:**
+  - SO-DIMM 260 board, 69.6 × 45
+  - edge pin map = Turing RK1 (nogn's contract)
+  - stackup, power entry, PHY, eMMC/UFS, I2C pull-ups, level shifters
+- Keep a **0.65 mm BGA fanout** strategy (both chips); no 0.4 mm HDI.
+- Pick **LPDDR5** for v0. It's the RK3668's minimum memory type, so we learn the routing once.
+- v0 parts:
+  - RK3588 (LCSC ~$66)
+  - RK806-1 + RK860-2/-3 (brain-board power tree, reused)
+  - LPDDR5 x64 8–16 GB
+  - eMMC 64 GB
+  - RTL8211F PHY (as RK1)
+  - 2.2k pull-ups to 3.3 V
+  - level shifts per nogn
+- Reference schematics:
+  - Rockchip RK3588 EVB / Radxa ROCK 5B (public)
+  - rose brain board (power, DDR)
+  - RK1 device tree (pin functions)
+- Expected q100 [G]:
+  | item | cost |
+  |---|---:|
+  | SoC | $66 |
+  | PMICs | $8 |
+  | 16 GB LPDDR5 | $70 |
+  | eMMC | $10 |
+  | PHY + misc | $10 |
+  | PCB 10L + assembly | $50 |
+  | **total** | **≈ $215** (vs RK1 16 GB ~$300 [G]) |
+
+**v1 watch:** RK3668 ES in Q1 2027. Track:
+- package size/balls
+- PMIC (likely a new RK8xx)
+- price
+- the BSP
+
+Ask Radxa/ArmSoM for ES access only on Cam's go.
