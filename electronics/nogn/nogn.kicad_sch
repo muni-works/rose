@@ -43855,7 +43855,7 @@
 					)
 				)
 			)
-			(property "Value" "60.4R DNP"
+			(property "Value" "60.4R 1%"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -43958,7 +43958,7 @@
 					)
 				)
 			)
-			(property "Value" "60.4R DNP"
+			(property "Value" "60.4R 1%"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -44061,7 +44061,7 @@
 					)
 				)
 			)
-			(property "Value" "4.7n DNP"
+			(property "Value" "4.7n"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -73485,7 +73485,7 @@
 				)
 			)
 		)
-		(property "Value" "60.4R DNP"
+		(property "Value" "60.4R 1%"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -73533,7 +73533,7 @@
 				)
 			)
 		)
-		(property "Value" "60.4R DNP"
+		(property "Value" "60.4R 1%"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -73581,7 +73581,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7n DNP"
+		(property "Value" "4.7n"
 			(at 0 -3.81 0)
 			(effects
 				(font

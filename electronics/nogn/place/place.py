@@ -14,6 +14,7 @@ KI = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
 LIBS = {'nxhat': os.path.join(HAT, 'lib', 'nxhat.pretty')}
 W, H = 85.0, 56.0
 MARGIN, GAP = 0.5, 0.4   # courtyards already carry 0.25; 0.3 between them leaves 1 via channel per 0402 gap
+HALO = {'U850': 1.5, 'U851': 1.5}   # LAN7801 / DP83TC812: RGMII + supply fan-out (route bottleneck)
 BEGIN, END = ';; ---- placement (place/place.py)', ';; ---- end placement'
 MODULE = (7.5, 5.5, 78.0, 52.5)          # module shadow on the top (x0, y0, x1, y1)
 RAILS = {'GND', '+3V3', '+5V', '+1V8', '+5V_MOD', 'VSYS_OR', 'BAT_N'}
@@ -137,12 +138,12 @@ def anchors():
         'H5': (10.7, 52.0, 0, 'F'), 'H6': (74.3, 51.7, 0, 'F'),   # module M2.5 holes, DS-11105 fig 5-1 (1.00,37.66)/(64.60,38.05)
         # rotated 180 about the module centre x 32.8 -> board 42.5; finger edge assumed at board y 8.0 [verify vs the socket drawing]
         'J800': (40.6, 52.5, 180, 'B'),
-        'U851': (58.0, 49.0, 0, 'B'),             # T1 PHY in the old HFM spot, next to the neck GH-10           # neck GH-10 to the chuk head plate, mouth out the bottom edge
+        'U851': (56.0, 47.0, 0, 'B'),             # T1 PHY by the neck GH-10, 1.5 mm fan-out halo
         'J34': (79.5, 25.5, 270, 'B'),
         # cable JSTs at the edge slots the SO-DIMM latch arms leave free (y > 41), mouths out
         'J21': (5.23, 44.8, 180, 'F'),            # speakers L+R, GH-4
         'J700': (78.52, 45.0, 0, 'F'),            # display power + touch, GH-6
-        'J20': (79.77, 41.0, 0, 'B'),             # mic array, GH-4, back right below the HDMI            # HDMI, right edge, between the Wi-Fi socket and module standoff H6
+        'J20': (79.77, 41.0, 270, 'B'),             # mic array, GH-4, back right below the HDMI            # HDMI, right edge, between the Wi-Fi socket and module standoff H6
         'J11': (4.68, 36.0, 90, 'B'),             # USB-C dev, left edge; shell pins clear the front speaker GH at y 45
         'J12': (19.0, 44.8, 90, 'B'),            # smart pack XT30PW(2+2), mating face (-x local) out the bottom edge
         'J31': (20.5, 9.5, 180, 'B'),             # NVMe: socket at the top edge, card down (standoff clear of the SO-DIMM pin rows)
@@ -173,6 +174,10 @@ def main():
     for r in missing:
         print('no footprint file, skipped:', r, parts[r][0]); del parts[r]
     fps = {r: courtyard_pads(p[0]) for r, p in parts.items()}
+    for r, h in HALO.items():   # fan-out room: grow the keep-out around dense QFNs so the router gets channels
+        if r in fps:
+            cy, rest = fps[r][0], fps[r][1:]
+            fps[r] = ((cy[0] - h, cy[1] - h, cy[2] + h, cy[3] + h),) + tuple(rest)
     THT = {r for r, p in parts.items() if 'thru_hole' in open(fp_path(p[0])).read()}
     placed, boxes = {}, {'F': {'MODULE': None}, 'B': {}}
     del boxes['F']['MODULE']

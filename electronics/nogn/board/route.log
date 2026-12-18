@@ -1,260 +1,211 @@
 plane layers kept trace-free: [In1Cu, In4Cu]
 [    0.0s] routing 295 nets
-[2026-12-18T18:43:15Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 1 connection(s) infeasible at current rules — net CC1 is severed inside the window: breadth-first search from its to terminal at (8.36, 37.25) exhausted every reachable node — 326 of the 4873 clearance-free (cell, layer) nodes on the 8-layer stack — without touching the other terminal at (25.09, 21.67) (layer In5Cu); the enclosing cut is 471 blocked nodes spanning x=5.56..19.33, y=30.53..45.22, held by keepout (100), GND (55), V12 (47). With k = 1 reachability is exact, so no path exists on the canonical grid at pitch 0.459 mm
-[2026-12-18T18:44:19Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — nets RG_RXC, +3V3, +3V3, +3V3, +3V3, RG_RXD2, T1_P21, RG_TXD0, RG_RXD1, RG_RXD2 require 10 node-disjoint paths, but the free-cell graph admits at most 9 — only 9 free channels cross the bottleneck (min cut of 9 cells near x=57.3..61.4, y=45.6..52.5)
-[2026-12-18T18:45:37Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 1 connection(s) infeasible at current rules — terminal of net COAXA at (64.96, 27.35)/(35.33, 3.00) has no clearance-legal grid attachment — the pad at (35.33, 3.00) is walled in on all 8 copper layers by GND (17), keepout (12), +3V3_M2 (10) at the current rules and grid pitch 0.459 mm
-[2026-12-18T18:46:26Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net PCIE_TXC0_P at (48.48, 17.06)/(17.75, 5.72) has no clearance-legal grid attachment — the pad at (17.75, 5.72) is walled in on all 8 copper layers by GND (11), CAN_TX (8), PCIE_RX1_N (4) at the current rules and grid pitch 0.459 mm
-[2026-12-18T18:51:31Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net CAM0_SDA at (20.38, 6.41)/(63.00, 25.23) has no clearance-legal grid attachment — the pad at (20.38, 6.41) is walled in on all 8 copper layers by keepout (42), GND (9), PCIE_RX2_P (9) at the current rules and grid pitch 0.459 mm
-[2026-12-18T18:51:47Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — nets RG_TXC_S, RG_TXD3, RG_TXD1, RG_RXD0, RG_RXD1, RG_RXD3, +3V3 require 7 node-disjoint paths, but the free-cell graph admits at most 5 — only 5 free channels cross the bottleneck (min cut of 5 cells near x=60.6..61.5, y=48.4..50.7)
-[2026-12-18T18:53:17Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 1 connection(s) infeasible at current rules — net CAM0_D0_P is severed inside the window: breadth-first search from its to terminal at (69.88, 23.23) exhausted every reachable node — 13 of the 3722 clearance-free (cell, layer) nodes on the 8-layer stack — without touching the other terminal at (74.62, 14.60) (layer FCu); the enclosing cut is 38 blocked nodes spanning x=68.48..70.32, y=20.10..26.06, held by GND (43), CAM0_D0_N (5), ~nc~U810~38 (5). With k = 1 reachability is exact, so no path exists on the canonical grid at pitch 0.459 mm
-[2026-12-18T18:53:22Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net PDC_IRQ at (41.41, 36.91)/(28.95, 21.27) has no clearance-legal grid attachment — the pad at (28.95, 21.27) is walled in on all 8 copper layers by +5V (11), PCIE_TX3_N (9), ALS_INT_1V8 (8) at the current rules and grid pitch 0.459 mm
-[2026-12-18T18:56:20Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net DESER_ERRB at (60.97, 27.07)/(63.00, 24.73) has no clearance-legal grid attachment — the pad at (63.00, 24.73) is walled in on all 8 copper layers by GND (4), +5V_HDMI (1), CAM_FSYNC (1) at the current rules and grid pitch 0.459 mm
-[2026-12-18T18:57:05Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — nets RG_TXC_S, RG_TXD3, RG_TXD1, RG_RXD0, RG_RXD1, RG_RXD3, +3V3 require 7 node-disjoint paths, but the free-cell graph admits at most 5 — only 5 free channels cross the bottleneck (min cut of 5 cells near x=60.6..61.5, y=48.4..50.7)
-[2026-12-18T18:58:24Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net VBUS_PD at (26.62, 40.31)/(15.31, 27.61) has no clearance-legal grid attachment — the pad at (26.62, 40.31) is walled in on all 8 copper layers by ~nc~J31~71 (6), GND (2), CHG_VIN (1) at the current rules and grid pitch 0.459 mm
-[2026-12-18T18:59:09Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net HD_TX0_P at (55.32, 3.55)/(74.49, 26.38) has no clearance-legal grid attachment — the pad at (55.32, 3.55) is walled in on all 8 copper layers by GND (11), DP1_L0_N (9), DP1_L1_P (2) at the current rules and grid pitch 0.459 mm
-[2026-12-18T19:02:58Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — nets RG_TXC_S, +3V3, RG_RXD1, LAN_CLK125, T1_RST, LAN_SW, RG_RXD3, RG_TXD3, RG_TXD1, RG_RXD0 require 10 node-disjoint paths, but the free-cell graph admits at most 7 — only 7 free channels cross the bottleneck (min cut of 7 cells near x=56.4..63.3, y=48.8..53.4)
-[2026-12-18T19:03:42Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net CC1 at (43.00, 33.12)/(25.09, 21.67) has no clearance-legal grid attachment — the pad at (25.09, 21.67) is walled in on all 8 copper layers by PD_DRAIN (9), POWER_EN (9), CAN_TX (8) at the current rules and grid pitch 0.459 mm
-[2026-12-18T19:03:52Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net CAM_FSYNC at (69.88, 25.23)/(59.70, 21.43) has no clearance-legal grid attachment — the pad at (59.70, 21.43) is walled in on all 8 copper layers by GND (20), +5V_HDMI (9), +1V8 (1) at the current rules and grid pitch 0.459 mm
-[2026-12-18T19:03:53Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net PCIE1_CLKREQ at (56.95, 5.72)/(28.62, 14.60) has no clearance-legal grid attachment — the pad at (56.95, 5.72) is walled in on all 8 copper layers by PCIE1_TXC_N (7), DP1_L2_P (1), HD_CK_P (1) at the current rules and grid pitch 0.459 mm
-[2026-12-18T19:07:38Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — nets RG_TXC_S, RG_TXD3, RG_TXD1, RG_RXD0, RG_RXD1, RG_RXD3, T1_INT, +3V3, +3V3, +3V3 require 10 node-disjoint paths, but the free-cell graph admits at most 5 — only 5 free channels cross the bottleneck (min cut of 5 cells near x=60.6..64.7, y=49.3..53.9)
-[2026-12-18T19:08:30Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — nets CAM0_D0_N, HDMI_SDA, DESER_ERRB, DESER_CFG1, SIOB_N, +5V require 6 node-disjoint paths, but the free-cell graph admits at most 5 — only 5 free channels cross the bottleneck (the enclosing cut is 1426 blocked nodes spanning x=58.20..72.43, y=21.04..31.60, held by GND (369), CAM_FSYNC (134), HUB_UP_DN (116))
-[2026-12-18T19:09:00Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net VBUS_C at (25.46, 38.22)/(11.83, 34.22) has no clearance-legal grid attachment — the pad at (25.46, 38.22) is walled in on all 8 copper layers by ~nc~J31~71 (6), CHG_VIN (2), USBC_DP (2) at the current rules and grid pitch 0.459 mm
-[2026-12-18T19:13:33Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net CC1 at (25.09, 21.67)/(8.36, 37.25) has no clearance-legal grid attachment — the pad at (8.36, 37.25) is walled in on all 8 copper layers by USBC_DP (9), +1V8 (8), USBC_DN (3) at the current rules and grid pitch 0.459 mm
-[2026-12-18T19:14:08Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — nets T1_P21, +3V3, RG_TXD1, RG_RXD0, RG_RXC, T1_RST, RG_RXC_S, RG_RXD1, LAN_REXT require 9 node-disjoint paths, but the free-cell graph admits at most 7 — only 7 free channels cross the bottleneck (the enclosing cut is 1073 blocked nodes spanning x=55.27..64.45, y=42.87..54.35, held by GND (582), +3V3 (152), RG_TXC_S (96))
-[2026-12-18T19:18:14Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net CC1 at (43.00, 33.12)/(25.09, 21.67) has no clearance-legal grid attachment — the pad at (43.00, 33.12) is walled in on all 8 copper layers by +1V8 (7), +3V3 (1), GND (1) at the current rules and grid pitch 0.459 mm
-[2026-12-18T19:19:02Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net CAM0_SCL at (20.88, 6.41)/(63.00, 25.73) has no clearance-legal grid attachment — the pad at (20.88, 6.41) is walled in on all 8 copper layers by keepout (36), PCIE_RX3_N (10), COAXA (8) at the current rules and grid pitch 0.459 mm
-[2026-12-18T19:19:43Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — nets LAN_RFILT, RG_TXCTL, RG_RXD2, RG_RXD0, RG_RXC_S, RG_RXD2, T1_RST, T1_P21 require 8 node-disjoint paths, but the free-cell graph admits at most 7 — only 7 free channels cross the bottleneck (min cut of 7 cells near x=55.3..61.2, y=45.2..52.5)
-[2026-12-18T19:20:24Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net PD_VBUS5 at (43.12, 34.90)/(25.09, 23.47) has no clearance-legal grid attachment — the pad at (25.09, 23.47) is walled in on all 8 copper layers by GND (24), PCIE_TX3_N (2), PCIE_TXC3_P (2) at the current rules and grid pitch 0.459 mm
-[2026-12-18T19:20:44Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net PCIE1_TXC_P at (23.48, 25.13)/(59.95, 5.72) has no clearance-legal grid attachment — the pad at (23.48, 25.13) is walled in on all 8 copper layers by GND (58), FAN_PWM (10), MIC_ON (8) at the current rules and grid pitch 0.459 mm
-[ 2395.4s] first pass done: 2714 traces, 1118 vias
-pruned dead copper: 1 traces, 0 vias
-anchored 389 track ends into their pads
-restored 1 layer-change vias
-split after clean-up: +3V3, +5V, +5V_MOD, CAM0_D0_N, CAM0_SDA, CAM1_CK_P, CC2, DESER_CFG0, DESER_CFG1, DESER_PWDN, DESER_X2, EF_DVDT, EF_FLT, EF_IMON, GND, HDMI_CEC, HDMI_HPD, HDMI_SDA, HDMI_SDA_1V8, HD_CK_N, HD_CK_P, HD_TX2_P, HUB_RST, HUB_UP_DP, I2S_DOUT, LAN_USB_DN, M2_PG, M2_SS, M2_VREG, M5_PG, MIC_5V, MIC_ON, OR3_G, P5_EN, P5_MODE, P5_PG, PACK_HDQ, PCIE1_CLKREQ, PCIE1_CLK_N, PCIE_CLKREQ, PCIE_RX2_N, PCIE_RX2_P, PCIE_TX1_N, PCIE_TX2_N, PCIE_TX2_P, PDC_SCL, PDC_SDA, PD_1V5, PD_IRQ, PD_SCL, PD_SDA, RG_RXC, RG_RXCTL, RG_RXD3, RG_TXC_S, RG_TXD0, RG_TXD2, RG_TXD3, SIOB_P, T1_INT, T1_P21, T1_TRD_P, T1_XO, VBUS_PD, VWIDE, WB_BST, WB_FB, WB_HO, WB_RC3, WIFI_WDIS2
-[ 2395.6s] second pass on 70 split nets
-second pass on +3V3, +5V, +5V_MOD, CAM0_D0_N, CAM0_SDA, CAM1_CK_P, CC2, DESER_CFG0, DESER_CFG1, DESER_PWDN, DESER_X2, EF_DVDT, EF_FLT, EF_IMON, GND, HDMI_CEC, HDMI_HPD, HDMI_SDA, HDMI_SDA_1V8, HD_CK_N, HD_CK_P, HD_TX2_P, HUB_RST, HUB_UP_DP, I2S_DOUT, LAN_USB_DN, M2_PG, M2_SS, M2_VREG, M5_PG, MIC_5V, MIC_ON, OR3_G, P5_EN, P5_MODE, P5_PG, PACK_HDQ, PCIE1_CLKREQ, PCIE1_CLK_N, PCIE_CLKREQ, PCIE_RX2_N, PCIE_RX2_P, PCIE_TX1_N, PCIE_TX2_N, PCIE_TX2_P, PDC_SCL, PDC_SDA, PD_1V5, PD_IRQ, PD_SCL, PD_SDA, RG_RXC, RG_RXCTL, RG_RXD3, RG_TXC_S, RG_TXD0, RG_TXD2, RG_TXD3, SIOB_P, T1_INT, T1_P21, T1_TRD_P, T1_XO, VBUS_PD, VWIDE, WB_BST, WB_FB, WB_HO, WB_RC3, WIFI_WDIS2: islands 153 -> 166
-[ 2565.7s] direct links on 70 split nets
-[ 2565.8s] link 1/70 +3V3
-[ 2565.8s] link 2/70 +5V
-[ 2565.9s] link 3/70 +5V_MOD
-[ 2565.9s] link 4/70 CAM0_D0_N
-[ 2565.9s] link 5/70 CAM0_SDA
-[ 2566.0s] link 6/70 CAM1_CK_P
-[ 2566.0s] link 7/70 CC2
-[ 2566.1s] link 8/70 DESER_CFG0
-[ 2566.1s] link 9/70 DESER_CFG1
-[ 2566.1s] link 10/70 DESER_PWDN
-[ 2566.2s] link 11/70 DESER_X2
-[ 2566.2s] link 12/70 EF_DVDT
-[ 2566.3s] link 13/70 EF_FLT
-[ 2566.3s] link 14/70 EF_IMON
-[ 2566.3s] link 16/70 HDMI_CEC
-[ 2566.4s] link 17/70 HDMI_HPD
-[ 2566.4s] link 18/70 HDMI_SDA
-[ 2566.5s] link 19/70 HDMI_SDA_1V8
-[ 2566.5s] link 20/70 HD_CK_N
-[ 2566.6s] link 21/70 HD_CK_P
-[ 2566.6s] link 22/70 HD_TX2_P
-[ 2566.7s] link 23/70 HUB_RST
-[ 2566.7s] link 24/70 HUB_UP_DP
-[ 2566.7s] link 25/70 I2S_DOUT
-[ 2566.8s] link 26/70 LAN_USB_DN
-[ 2566.8s] link 27/70 M2_PG
-[ 2566.9s] link 28/70 M2_SS
-[ 2566.9s] link 29/70 M2_VREG
-[ 2566.9s] link 30/70 M5_PG
-[ 2567.0s] link 31/70 MIC_5V
-[ 2567.0s] link 32/70 MIC_ON
-[ 2567.1s] link 33/70 OR3_G
-[ 2567.1s] link 34/70 P5_EN
-[ 2567.1s] link 35/70 P5_MODE
-[ 2567.2s] link 36/70 P5_PG
-[ 2567.2s] link 37/70 PACK_HDQ
-[ 2567.3s] link 38/70 PCIE1_CLKREQ
-[ 2567.3s] link 39/70 PCIE1_CLK_N
-[ 2567.3s] link 40/70 PCIE_CLKREQ
-[ 2567.4s] link 41/70 PCIE_RX2_N
-[ 2567.4s] link 42/70 PCIE_RX2_P
-[ 2567.4s] link 43/70 PCIE_TX1_N
-[ 2567.5s] link 44/70 PCIE_TX2_N
-[ 2567.5s] link 45/70 PCIE_TX2_P
-[ 2567.6s] link 46/70 PDC_SCL
-[ 2567.6s] link 47/70 PDC_SDA
-[ 2567.6s] link 48/70 PD_1V5
-[ 2567.7s] link 49/70 PD_IRQ
-[ 2567.7s] link 50/70 PD_SCL
-[ 2567.8s] link 51/70 PD_SDA
-[ 2567.8s] link 52/70 RG_RXC
-[ 2567.8s] link 53/70 RG_RXCTL
-[ 2567.9s] link 54/70 RG_RXD3
-[ 2567.9s] link 55/70 RG_TXC_S
-[ 2568.0s] link 56/70 RG_TXD0
-[ 2568.0s] link 57/70 RG_TXD2
-[ 2568.0s] link 58/70 RG_TXD3
-[ 2568.1s] link 59/70 SIOB_P
-[ 2568.1s] link 60/70 T1_INT
-[ 2568.2s] link 61/70 T1_P21
-[ 2568.2s] link 62/70 T1_TRD_P
-[ 2568.2s] link 63/70 T1_XO
-[ 2568.3s] link 64/70 VBUS_PD
-[ 2568.3s] link 65/70 VWIDE
-[ 2568.3s] link 66/70 WB_BST
-[ 2568.4s] link 67/70 WB_FB
-[ 2568.4s] link 68/70 WB_HO
-[ 2568.5s] link 69/70 WB_RC3
-[ 2568.5s] link 70/70 WIFI_WDIS2
+[2026-12-18T19:36:48Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — nets CAM0_D0_P, CAM_FSYNC, HDMI_HPD, HDMI_HPD, CAM1_D0_P require 5 node-disjoint paths, but the free-cell graph admits at most 4 — only 4 free channels cross the bottleneck (min cut of 4 cells near x=59.3..73.1, y=19.9..23.5)
+[2026-12-18T19:36:49Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 1 connection(s) infeasible at current rules — net CC2 is severed inside the window: breadth-first search from its to terminal at (8.36, 34.25) exhausted every reachable node — 185 of the 4869 clearance-free (cell, layer) nodes on the 8-layer stack — without touching the other terminal at (25.09, 22.07) (layer In3Cu); the enclosing cut is 255 blocked nodes spanning x=5.56..14.74, y=30.53..43.39, held by keepout (100), VBUS_C (39), GND (31). With k = 1 reachability is exact, so no path exists on the canonical grid at pitch 0.459 mm
+[2026-12-18T19:40:03Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net PDC_IRQ at (41.41, 36.91)/(28.95, 21.27) has no clearance-legal grid attachment — the pad at (28.95, 21.27) is walled in on all 8 copper layers by GND (12), +1V8 (9), PCIE_TXC2_N (8) at the current rules and grid pitch 0.459 mm
+[2026-12-18T19:44:16Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net SPKR_P at (4.61, 46.65)/(32.52, 29.12) has no clearance-legal grid attachment — the pad at (32.52, 29.12) is walled in on all 8 copper layers by WB_SW (18), VBUS_C (9), DOCK_PGOOD (7) at the current rules and grid pitch 0.459 mm
+[2026-12-18T19:46:32Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 1 connection(s) infeasible at current rules — net HDMI_SCL is severed inside the window: breadth-first search from its from terminal at (72.60, 20.04) exhausted every reachable node — 45 of the 3996 clearance-free (cell, layer) nodes on the 8-layer stack — without touching the other terminal at (67.84, 18.55) (layer In3Cu); the enclosing cut is 73 blocked nodes spanning x=71.04..74.71, y=15.05..21.01, held by CAM0_D1_P (18), CAM0_D0_P (15), GND (8). With k = 1 reachability is exact, so no path exists on the canonical grid at pitch 0.459 mm
+[2026-12-18T19:49:06Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net OR3_G at (15.31, 23.79)/(25.67, 40.31) has no clearance-legal grid attachment — the pad at (15.31, 23.79) is walled in on all 8 copper layers by CHG_VIN (2), +3V3 (1), +5V (1) at the current rules and grid pitch 0.459 mm
+[2026-12-18T19:49:12Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net PCIE_RX2_N at (25.75, 5.72)/(36.88, 6.40) has no clearance-legal grid attachment — the pad at (36.88, 6.40) is walled in on all 8 copper layers by GND (10), PCIE_RX3_P (9), PCIE_RX0_P (2) at the current rules and grid pitch 0.459 mm
+[2026-12-18T19:53:28Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net PCIE_TXC2_N at (30.35, 24.16)/(24.25, 5.72) has no clearance-legal grid attachment — the pad at (24.25, 5.72) is walled in on all 8 copper layers by GND (2), +3V3_M2 (1), CAM0_SCL (1) at the current rules and grid pitch 0.459 mm
+[2026-12-18T19:54:51Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net +3V3 at (25.09, 25.67)/(15.99, 30.05) has no clearance-legal grid attachment — the pad at (25.09, 25.67) is walled in on all 8 copper layers by POWER_EN (8), PMIC_BBAT (2), WB_SW (2) at the current rules and grid pitch 0.459 mm
+[2026-12-18T19:55:12Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — nets HDMI_SDA, HDMI_SCL, CAM0_D1_N, CAM0_D1_P, CAM1_D0_P require 5 node-disjoint paths, but the free-cell graph admits at most 4 — only 4 free channels cross the bottleneck (min cut of 4 cells near x=69.7..72.9, y=20.6..22.9)
+[2026-12-18T19:55:26Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net PD_IRQ at (28.95, 24.47)/(44.12, 14.60) has no clearance-legal grid attachment — the pad at (28.95, 24.47) is walled in on all 8 copper layers by POWER_EN (20), PCIE1_TXC_N (8), CHUK_48V (4) at the current rules and grid pitch 0.459 mm
+[2026-12-18T19:56:03Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net WB_HO at (40.00, 10.08)/(27.72, 28.00) has no clearance-legal grid attachment — the pad at (27.72, 28.00) is walled in on all 8 copper layers by GND (15), AMPL_SD (9), PD_DRAIN (9) at the current rules and grid pitch 0.459 mm
+[2026-12-18T19:58:08Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — nets +1V2_SER, HDMI_HPD, DESER_CAPVDD, +5V_HDMI, +5V_HDMI require 5 node-disjoint paths, but the free-cell graph admits at most 4 — only 4 free channels cross the bottleneck (the enclosing cut is 2540 blocked nodes spanning x=64.61..77.92, y=11.38..31.57, held by GND (514), HD_TX2_N (149), HD_TX0_P (142))
+[2026-12-18T20:04:21Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net I2S_FS at (29.86, 18.32)/(34.71, 30.31) has no clearance-legal grid attachment — the pad at (34.71, 30.31) is walled in on all 8 copper layers by PCIE_TXC2_P (9), DOCK_PGOOD (8), ALS_INT_1V8 (2) at the current rules and grid pitch 0.459 mm
+[2026-12-18T20:04:22Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net SIOA_T at (64.02, 28.51)/(0.99, 7.86) has no clearance-legal grid attachment — the pad at (0.99, 7.86) is walled in on all 8 copper layers by GND (10), PCIE_RX0_P (10), PCIE1_RST (8) at the current rules and grid pitch 0.459 mm
+[2026-12-18T20:04:25Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net EF_SHDN at (52.08, 29.84)/(42.14, 21.21) has no clearance-legal grid attachment — the pad at (42.14, 21.21) is walled in on all 8 copper layers by M2_EN (9), FAN_PWM_1V8 (8), M2_BOOT (7) at the current rules and grid pitch 0.459 mm
+[2026-12-18T20:07:17Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net PCIE1_TXC_P at (23.48, 25.13)/(59.95, 5.72) has no clearance-legal grid attachment — the pad at (59.95, 5.72) is walled in on all 8 copper layers by GND (28), PCIE1_CLK_N (9), USBC_DP (9) at the current rules and grid pitch 0.459 mm
+[2026-12-18T20:08:54Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net AMPL_SD at (46.23, 33.91)/(27.67, 20.01) has no clearance-legal grid attachment — the pad at (27.67, 20.01) is walled in on all 8 copper layers by PD_SDA (9), GND (8), PCIE_TX2_N (8) at the current rules and grid pitch 0.459 mm
+[ 2145.7s] first pass done: 2812 traces, 1167 vias
+pruned dead copper: 10 traces, 0 vias
+anchored 370 track ends into their pads
+split after clean-up: +3V3, +5V, +5V_MOD, ALS_INT, CC1, CC2, CHUK_48V, CHUK_EN, DESER_CFG0, DESER_CFG1, DESER_ERRB, DESER_PWDN, GND, HDMI_HPD, HDMI_SDA_1V8, HD_TX1_N, HD_TX2_P, HUB_CR, HUB_RST, HUB_UP_DN, I2S_DOUT, I2S_FS, I2S_SCLK, L33_PG, LAN_USB_DP, LAN_XI, M2_MODE, M2_PG, M5_MODE, M5_PG, OR3_G, P5_BOOT, P5_PG, P5_SS, PCIE_RST, PCIE_RX1_P, PCIE_WAKE, PDC_IRQ, PDC_SCL, PD_IRQ, PD_SCL, PD_SDA, PD_VBUS5, PWR_HOLD, RG_RXC, RG_RXD1, RG_TXD0, RG_TXD1, RG_TXD2, SIOB_P, SPKR_N, SPKR_P, T1_MDIO, V12, VSYS_OR, WB_BST
+[ 2145.9s] second pass on 56 split nets
+second pass on +3V3, +5V, +5V_MOD, ALS_INT, CC1, CC2, CHUK_48V, CHUK_EN, DESER_CFG0, DESER_CFG1, DESER_ERRB, DESER_PWDN, GND, HDMI_HPD, HDMI_SDA_1V8, HD_TX1_N, HD_TX2_P, HUB_CR, HUB_RST, HUB_UP_DN, I2S_DOUT, I2S_FS, I2S_SCLK, L33_PG, LAN_USB_DP, LAN_XI, M2_MODE, M2_PG, M5_MODE, M5_PG, OR3_G, P5_BOOT, P5_PG, P5_SS, PCIE_RST, PCIE_RX1_P, PCIE_WAKE, PDC_IRQ, PDC_SCL, PD_IRQ, PD_SCL, PD_SDA, PD_VBUS5, PWR_HOLD, RG_RXC, RG_RXD1, RG_TXD0, RG_TXD1, RG_TXD2, SIOB_P, SPKR_N, SPKR_P, T1_MDIO, V12, VSYS_OR, WB_BST: islands 124 -> 151
+[ 2337.0s] direct links on 56 split nets
+[ 2337.0s] link 1/56 +3V3
+[ 2337.1s] link 2/56 +5V
+[ 2337.2s] link 3/56 +5V_MOD
+[ 2337.2s] link 4/56 ALS_INT
+[ 2337.3s] link 5/56 CC1
+[ 2337.3s] link 6/56 CC2
+[ 2337.4s] link 7/56 CHUK_48V
+[ 2337.4s] link 8/56 CHUK_EN
+[ 2337.4s] link 9/56 DESER_CFG0
+[ 2337.5s] link 10/56 DESER_CFG1
+[ 2337.5s] link 11/56 DESER_ERRB
+[ 2337.6s] link 12/56 DESER_PWDN
+[ 2337.6s] link 14/56 HDMI_HPD
+[ 2337.7s] link 15/56 HDMI_SDA_1V8
+[ 2337.7s] link 16/56 HD_TX1_N
+[ 2337.8s] link 17/56 HD_TX2_P
+[ 2337.8s] link 18/56 HUB_CR
+[ 2337.8s] link 19/56 HUB_RST
+[ 2337.9s] link 20/56 HUB_UP_DN
+[ 2337.9s] link 21/56 I2S_DOUT
+[ 2338.0s] link 22/56 I2S_FS
+[ 2338.0s] link 23/56 I2S_SCLK
+[ 2338.0s] link 24/56 L33_PG
+[ 2338.1s] link 25/56 LAN_USB_DP
+[ 2338.1s] link 26/56 LAN_XI
+[ 2338.2s] link 27/56 M2_MODE
+[ 2338.2s] link 28/56 M2_PG
+[ 2338.3s] link 29/56 M5_MODE
+[ 2338.3s] link 30/56 M5_PG
+[ 2338.3s] link 31/56 OR3_G
+[ 2338.4s] link 32/56 P5_BOOT
+[ 2338.4s] link 33/56 P5_PG
+[ 2338.5s] link 34/56 P5_SS
+[ 2338.5s] link 35/56 PCIE_RST
+[ 2338.5s] link 36/56 PCIE_RX1_P
+[ 2338.6s] link 37/56 PCIE_WAKE
+[ 2338.6s] link 38/56 PDC_IRQ
+[ 2338.7s] link 39/56 PDC_SCL
+[ 2338.7s] link 40/56 PD_IRQ
+[ 2338.8s] link 41/56 PD_SCL
+[ 2338.8s] link 42/56 PD_SDA
+[ 2338.9s] link 43/56 PD_VBUS5
+[ 2338.9s] link 44/56 PWR_HOLD
+[ 2338.9s] link 45/56 RG_RXC
+[ 2339.0s] link 46/56 RG_RXD1
+[ 2339.0s] link 47/56 RG_TXD0
+[ 2339.1s] link 48/56 RG_TXD1
+[ 2339.1s] link 49/56 RG_TXD2
+[ 2339.2s] link 50/56 SIOB_P
+[ 2339.2s] link 51/56 SPKR_N
+[ 2339.2s] link 52/56 SPKR_P
+[ 2339.3s] link 53/56 T1_MDIO
+[ 2339.3s] link 54/56 V12
+[ 2339.4s] link 55/56 VSYS_OR
+[ 2339.4s] link 56/56 WB_BST
 direct-linked 3 leftover pad pairs
-[ 2568.5s] stitching 70 split nets to planes
-[ 2568.6s] stitch 1/70 +3V3
-[ 2568.6s] stitch 2/70 +5V
-[ 2568.6s] stitch 3/70 +5V_MOD
-[ 2568.6s] stitch 4/70 CAM0_D0_N
-[ 2568.6s] stitch 5/70 CAM0_SDA
-[ 2568.6s] stitch 6/70 CAM1_CK_P
-[ 2568.6s] stitch 7/70 CC2
-[ 2568.6s] stitch 8/70 DESER_CFG0
-[ 2568.6s] stitch 9/70 DESER_CFG1
-[ 2568.6s] stitch 10/70 DESER_PWDN
-[ 2568.6s] stitch 11/70 DESER_X2
-[ 2568.6s] stitch 12/70 EF_DVDT
-[ 2568.6s] stitch 13/70 EF_FLT
-[ 2568.6s] stitch 14/70 EF_IMON
-[ 2568.6s] stitch 15/70 GND
-[ 2568.6s]   GND: 2 stranded pads
-[ 2568.7s] stitch 16/70 HDMI_CEC
-[ 2568.7s] stitch 17/70 HDMI_HPD
-[ 2568.7s] stitch 18/70 HDMI_SDA
-[ 2568.7s] stitch 19/70 HDMI_SDA_1V8
-[ 2568.7s] stitch 20/70 HD_CK_N
-[ 2568.7s] stitch 21/70 HD_CK_P
-[ 2568.7s] stitch 22/70 HD_TX2_P
-[ 2568.7s] stitch 23/70 HUB_RST
-[ 2568.7s] stitch 24/70 HUB_UP_DP
-[ 2568.7s] stitch 25/70 I2S_DOUT
-[ 2568.7s] stitch 26/70 LAN_USB_DN
-[ 2568.7s] stitch 27/70 M2_PG
-[ 2568.7s] stitch 28/70 M2_SS
-[ 2568.7s] stitch 29/70 M2_VREG
-[ 2568.7s] stitch 30/70 M5_PG
-[ 2568.7s] stitch 31/70 MIC_5V
-[ 2568.7s] stitch 32/70 MIC_ON
-[ 2568.7s] stitch 33/70 OR3_G
-[ 2568.7s] stitch 34/70 P5_EN
-[ 2568.7s] stitch 35/70 P5_MODE
-[ 2568.7s] stitch 36/70 P5_PG
-[ 2568.7s] stitch 37/70 PACK_HDQ
-[ 2568.7s] stitch 38/70 PCIE1_CLKREQ
-[ 2568.7s] stitch 39/70 PCIE1_CLK_N
-[ 2568.7s] stitch 40/70 PCIE_CLKREQ
-[ 2568.7s] stitch 41/70 PCIE_RX2_N
-[ 2568.7s] stitch 42/70 PCIE_RX2_P
-[ 2568.7s] stitch 43/70 PCIE_TX1_N
-[ 2568.7s] stitch 44/70 PCIE_TX2_N
-[ 2568.7s] stitch 45/70 PCIE_TX2_P
-[ 2568.7s] stitch 46/70 PDC_SCL
-[ 2568.7s] stitch 47/70 PDC_SDA
-[ 2568.7s] stitch 48/70 PD_1V5
-[ 2568.7s] stitch 49/70 PD_IRQ
-[ 2568.7s] stitch 50/70 PD_SCL
-[ 2568.7s] stitch 51/70 PD_SDA
-[ 2568.7s] stitch 52/70 RG_RXC
-[ 2568.7s] stitch 53/70 RG_RXCTL
-[ 2568.7s] stitch 54/70 RG_RXD3
-[ 2568.7s] stitch 55/70 RG_TXC_S
-[ 2568.7s] stitch 56/70 RG_TXD0
-[ 2568.7s] stitch 57/70 RG_TXD2
-[ 2568.7s] stitch 58/70 RG_TXD3
-[ 2568.7s] stitch 59/70 SIOB_P
-[ 2568.7s] stitch 60/70 T1_INT
-[ 2568.7s] stitch 61/70 T1_P21
-[ 2568.7s] stitch 62/70 T1_TRD_P
-[ 2568.7s] stitch 63/70 T1_XO
-[ 2568.7s] stitch 64/70 VBUS_PD
-[ 2568.7s] stitch 65/70 VWIDE
-[ 2568.7s] stitch 66/70 WB_BST
-[ 2568.7s] stitch 67/70 WB_FB
-[ 2568.7s] stitch 68/70 WB_HO
-[ 2568.7s] stitch 69/70 WB_RC3
-[ 2568.7s] stitch 70/70 WIFI_WDIS2
-[ 2568.7s] repairs done
-stitched 2 pads to their planes
-trimmed leaf copper: 320 traces, 82 vias
-Routed 91.5% of connections in 2569.6 s: 2714 traces, 1118 vias, 0 synthesized pours -> board/nogn_routed.kicad_pcb
-unrouted nets (71): +3V3, +5V, +5V_MOD, CAM0_D0_N, CAM0_SDA, CAM1_CK_P, CC2, DESER_CFG0, DESER_CFG1, DESER_PWDN, DESER_X2, EF_DVDT, EF_FLT, EF_IMON, GND, HDMI_CEC, HDMI_HPD, HDMI_SDA, HDMI_SDA_1V8, HD_CK_N, HD_CK_P, HD_TX2_P, HUB_RST, HUB_UP_DP, I2S_DOUT, LAN_USB_DN, M2_PG, M2_SS, M2_VREG, M5_PG, MIC_5V, MIC_ON, OR3_G, P5_EN, P5_MODE, P5_PG, PACK_HDQ, PCIE1_CLKREQ, PCIE1_CLK_N, PCIE_CLKREQ, PCIE_RX2_N, PCIE_RX2_P, PCIE_TX1_N, PCIE_TX2_N, PCIE_TX2_P, PDC_SCL, PDC_SDA, PD_1V5, PD_IRQ, PD_SCL, PD_SDA, RG_RXC, RG_RXCTL, RG_RXD3, RG_TXC_S, RG_TXD0, RG_TXD2, RG_TXD3, SIOA_P, SIOB_P, T1_INT, T1_P21, T1_TRD_P, T1_XO, VBUS_PD, VWIDE, WB_BST, WB_FB, WB_HO, WB_RC3, WIFI_WDIS2
-  PD_SCL (28.95,24.87) -> (32.22,20.32): blocked by PCIE_TXC2_P, PDC_IRQ, PD_SDA, PMIC_BBAT, +3V3, +5V, ALS_INT_1V8, AMPL_SD, CAN_SPLIT, GND, HDQ_1V8, I2S_FS, I2S_SCLK, MIC_ON, PCIE1_TXC_P, PCIE_TX2_N, PCIE_TX2_P, PCIE_TX3_P, PCIE_TXC2_N, PCIE_TXC3_N, PCIE_TXC3_P, PD_IRQ, PD_VBUS5, ~nc~J30~5
-  PCIE_TX2_N (30.37,22.46) -> (37.12,14.60): blocked by FAN_TACH, PCIE_TX3_P, PCIE_TXC2_P, PDC_IRQ, PD_SDA, PMIC_BBAT, WB_SW, GND, PCIE_TX3_N, +3V3, +5V, AMPL_SD, CAM0_SCL, CAN_RX, CAN_SPLIT, CAN_TX, DESER_PWDN_1V8, FAN_PWM_1V8, I2S_FS, I2S_SCLK, M2_SW, MIC_ON, MUTE_SW, PCIE_TX2_P, PCIE_TXC0_N, PCIE_TXC2_N, PCIE_TXC3_N, PCIE_TXC3_P, PD_SCL, ~nc~J30~5
-  CC2 (30.31,27.94) -> (25.09,22.07): blocked by GND, PCIE1_TXC_N, WB_VCC, PD_SDA, PD_DRAIN, PD_VBUS5, +1V8, CC1, HDQ_1V8, PCIE1_TXC_P, PCIE1_TX_N, PCIE_TX3_P, PD_3V3, SPKL_P, SPKR_N, VBUS_C, WB_LO, WB_SW
-  PDC_SDA (28.95,22.07) -> (24.19,17.32): blocked by +5V, ALS_INT_1V8, AMPL_SD, PCIE1_TX_P, PD_DRAIN, GND, PDC_SCL, HDQ_1V8, MUTE_SW, PCIE1_TX_N, PCIE_TX3_P, PDC_IRQ, PD_SDA, SPKL_N, SPKL_P, VBUS_C, VBUS_PD, ~nc~U21~8, ~nc~U21~9
-  PDC_SCL (24.19,18.59) -> (28.95,21.67): blocked by +5V, ALS_INT_1V8, AMPL_SD, PD_DRAIN, VBUS_C, GND, HDQ_1V8, MUTE_SW, PCIE1_TX_N, PCIE1_TX_P, PCIE_TX3_P, PDC_IRQ, PDC_SDA, PD_SDA, SPKL_N, SPKL_P, VBUS_PD
-  +3V3 (25.09,25.67) -> (30.91,20.32): blocked by GND, I2S_SCLK, PD_3V3, PD_DRAIN, +1V8, +5V, ALS_INT_1V8, AMPL_SD, CC1, HDQ_1V8, I2S_FS, MIC_ON, PCIE1_TXC_P, PCIE1_TX_N, PCIE_TX3_P, PCIE_TXC2_N, PCIE_TXC2_P, PCIE_TXC3_N, PDC_IRQ, PDC_SCL, PDC_SDA, PD_SDA, PD_VBUS5, PMIC_BBAT, SPKL_P
-  PCIE_TX2_P (29.55,24.02) -> (36.62,14.60): blocked by FAN_TACH, PCIE_TX3_P, PCIE_TXC2_P, PDC_IRQ, PD_SDA, PMIC_BBAT, WB_SW, GND, PCIE_TX2_N, PCIE_TX3_N, +3V3, +5V, ALS_INT_1V8, AMPL_SD, CAM0_SCL, CAN_SPLIT, CAN_TX, DESER_PWDN_1V8, FAN_PWM_1V8, I2S_FS, I2S_SCLK, M2_SW, MIC_ON, MUTE_SW, PCIE_TXC0_N, PCIE_TXC2_N, PCIE_TXC3_N, PCIE_TXC3_P, PD_IRQ, PD_SCL, PD_VBUS5, ~nc~J30~5
-  DESER_CFG0 (59.33,27.08) -> (63.00,22.23): blocked by +1V8, +5V_HDMI, DESER_CFG1, SIOB_N, CAM0_SCL, CAM_FSYNC, COAXA, COAXB, DESER_X1, HDMI_CEC, HUB_UP_DN, SIOA_T, SIOB_P, ~nc~U31~17, ~nc~U31~19, ~nc~U810~11
-  SIOB_P (61.05,25.75) -> (63.00,23.23): blocked by +1V8, SIOB_N, +5V_HDMI, CAM0_SCL, COAXA, DESER_CFG1, DESER_ERRB, DESER_X1, GND, HUB_UP_DN, SIOA_T, ~nc~U31~19
-  DESER_CFG1 (60.86,27.10) -> (63.00,24.23): blocked by +1V8, +5V_HDMI, CAM0_SCL, SIOA_T, GND, CAM0_SDA, COAXA, DESER_ERRB, DESER_X1, SIOB_P
-  DESER_PWDN (63.00,20.73) -> (53.75,21.78): blocked by CAM_FSYNC, HDMI_CEC, GND, +1V8, +3V3, HDMI_SDA_1V8, +5V_HDMI, CAM0_SCL, CAM_FSYNC_1V8, COAXA, COAXB, EF_IMON, HDMI_HPD, HDMI_HPD_1V8, HDMI_SCL_1V8, HD_TX1_P, HUB_UP_DN, M2_MODE, SIOA_T, SIOB_T, ~nc~U31~17, ~nc~U31~2, ~nc~U810~10
-  M2_PG (53.29,19.43) -> (45.68,17.47): blocked by +3V3, +3V3_M2, M2_BOOT, M2_EN, M2_FB, MUTE_SW, PCIE_TX0_P, M2_SW, COAXB, DESER_PWDN_1V8, ESTOP_RUN_1V8, IMU_INT_1V8, M2_MODE, M2_VREG, PCIE1_TXC_P, SIOA_T, SIOB_T, USBC_DP, WIFI_WDIS2
-  DESER_X2 (63.69,26.92) -> (48.63,22.73): blocked by COAXB, DESER_CFG1, DESER_PWDN_1V8, DESER_X1, EF_ILIM, M2_VREG, SIOA_T, GND, +1V8, +5V_HDMI, EF_PGTH, +3V3, COAXA, DESER_ERRB, ESTOP_RUN_1V8, M2_EN, M2_FB, PWR_HOLD, PWR_HOLD3, SIOB_N, SIOB_P, SIOB_T, VWIDE, ~nc~U810~22
-  M2_VREG (50.46,22.00) -> (45.68,17.97): blocked by +1V8, +3V3_M2, PWR_HOLD, PWR_HOLD3, GND, +3V3, DESER_PWDN_1V8, ESTOP_RUN_1V8, IMU_INT_1V8, M2_BOOT, M2_EN, M2_MODE, M2_PG, MUTE_SW, PCIE1_TXC_P, USBC_DP, VWIDE
-  M2_SS (51.18,16.97) -> (45.68,16.47): blocked by +3V3_M2, CAM_FSYNC_1V8, ESTOP_RUN_1V8, IMU_INT_1V8, M2_EN, M2_FB, M2_SW, MUTE_STATUS, PCIE1_TXC_N, PCIE1_TXC_P, PCIE_TX0_P, PCIE_TXC0_P, SIOA_T, SIOB_T, USBC_DP, WIFI_WDIS2
-  CAM0_SDA (20.38,6.41) -> (63.00,25.23): blocked by keepout, +1V8, +3V3, +3V3_M2, +5V, CAM0_SCL, FAN_PWM_1V8, HDMI_SDA_1V8, HDQ_1V8, I2S_DOUT, M2_BOOT, M2_EN, M2_SW, PCIE_TX0_N, PCIE_TX0_P, PCIE_TXC2_N, POCB, SIOB_N, ~nc~J31~69, GND, +5V_HDMI, CAN_RX, CAN_TX, COAXA, COAXB, DESER_ERRB, DESER_PWDN, DESER_PWDN_1V8, EF_IMON, ESTOP_RUN_1V8, FORCE_REC, HDMI_SCL_1V8, I2S_FS, I2S_SCLK, IMU_INT_1V8, M2_FB, M2_MODE, M2_PG, M2_VREG, MUTE_SW, PCIE1_TXC_N, PCIE1_TXC_P, PCIE_RST, PCIE_RX0_N, PCIE_RX0_P, PCIE_TX1_N, PCIE_TX1_P, PCIE_TX2_N, PCIE_TX2_P, PCIE_TX3_N, PCIE_TXC0_P, PCIE_TXC1_N, PCIE_TXC1_P, PCIE_TXC2_P, PCIE_TXC3_N, PCIE_TXC3_P, PCIE_WAKE, PD_SCL, PD_SDA, PWR_HOLD, SIOA_T, SIOB_T, USBC_DN, USBC_DP, VSYS_OR, VWIDE, WB_SW, ~nc~U1~204, ~nc~U1~206, ~nc~U1~208, ~nc~U1~210, ~nc~U1~218, ~nc~U31~0, ~nc~U31~2
-  PCIE1_CLKREQ (56.95,5.72) -> (28.62,14.60): blocked by +3V3_M2, CAM0_SCL, CAN_RX, PCIE_TX1_P, PWR_HOLD, WB_SW, GND, +5V, CAN_TX, COAXA, COAXB, DP1_L2_N, DP1_L2_P, DP1_L3_N, DP1_L3_P, ESTOP_RUN_1V8, FAN_PWM_1V8, HDQ_1V8, HD_CK_N, HD_CK_P, HD_TX0_P, HUB_UP_DN, I2S_DOUT, I2S_FS, PCIE1_CLK_P, PCIE1_RST, PCIE1_RX_N, PCIE1_TX_N, PCIE1_TX_P, PCIE_CLKREQ, PCIE_CLK_N, PCIE_CLK_P, PCIE_TXC0_N, PCIE_TXC0_P, PCIE_TXC2_N, PCIE_TXC2_P, PCIE_TXC3_N, PCIE_TXC3_P, PCIE_WAKE, PD_SDA, SIOA_T, SIOB_T, USBC_DN, USBC_DP, VWIDE, WB_HO, ~nc~J31~5, ~nc~J701~50, ~nc~J701~52, ~nc~J701~56, ~nc~J701~58, ~nc~J701~68, ~nc~U1~100, ~nc~U1~102, ~nc~U1~104, ~nc~U1~167, ~nc~U1~169, ~nc~U1~179, ~nc~U1~185, ~nc~U1~90, ~nc~U1~92, ~nc~U1~94, ~nc~U1~96, ~nc~U1~98
-  HD_CK_N (70.82,19.90) -> (74.50,24.75): blocked by +5V_HDMI, CAM0_CK_N, HDMI_HPD, HDMI_SCL, HDMI_SDA, GND, HDMI_CEC, CAM0_CK_P, CAM0_D0_N, CAM0_D0_P, CAM0_D1_N, CAM0_D1_P, HD_CK_P, HD_TX1_N, ~nc~J34~13, ~nc~U1~262, ~nc~U32~5, ~nc~U32~6, ~nc~U32~8
-  HDMI_HPD (72.84,23.61) -> (62.05,21.02): blocked by +5V_HDMI, CAM0_CK_P, CAM0_D0_N, GND, HDMI_CEC, +1V8, +5V, CAM0_D0_P, CAM_FSYNC, DDC_EN, DESER_PWDN, HDMI_SCL, HDMI_SDA, HDMI_SDA_1V8, HD_TX0_N, HD_TX0_P, HD_TX1_P, HD_TX2_N, HD_TX2_P, HUB_UP_DN, ~nc~U31~17, ~nc~U32~6, ~nc~U810~10, ~nc~U810~11
-  HDMI_SDA (72.84,22.61) -> (67.84,18.05): blocked by +5V_HDMI, CAM0_CK_N, CAM1_D0_P, HDMI_SCL, CAM0_CK_P, CAM0_D0_N, CAM0_D0_P, CAM0_D1_N, CAM0_D1_P, CAM1_CK_N, CAM1_D0_N, DDC_EN, GND, HD_CK_N, HD_TX2_N, ~nc~U32~8
-  CAM1_CK_P (68.62,14.60) -> (68.19,20.04): blocked by HD_CK_P, +3V3_M2, CAM1_CK_N, CAM1_D0_N, DDC_EN, GND, HDMI_SCL, HDMI_SDA, HD_CK_N, HD_TX0_N, HD_TX0_P
-  PCIE_TX1_N (45.15,5.93) -> (41.12,14.60): blocked by +3V3_M2, PCIE_TXC1_N, WIFI_WDIS1, CAM0_SCL, COAXA, COAXB, GND, PCIE1_RST, PCIE1_RX_N, PCIE_TX0_P, PCIE_TX1_P, PCIE_TXC0_P, PWR_HOLD, SIOA_T, SIOB_T, USBC_DN, ~nc~U1~124
-  PCIE_RX2_N (25.75,5.72) -> (36.88,6.40): blocked by PCIE1_RX_N, GND, PCIE_RX3_N, PCIE_RX3_P, PCIE_RX2_P, PD_SDA, COAXB, FORCE_REC, I2S_DOUT, PCIE1_CLK_N, PCIE1_CLK_P, PCIE1_RST, PCIE1_RX_P, PCIE_RST, PCIE_RX1_N, PCIE_RX1_P, PCIE_TXC3_N, PCIE_TXC3_P, PCIE_WAKE, PD_SCL, POCB, VWIDE, ~nc~J31~67, ~nc~U1~162, ~nc~U1~164, ~nc~U1~186, ~nc~U1~188, ~nc~U1~196
-  PCIE_RX2_P (25.25,5.72) -> (36.38,6.40): blocked by PCIE1_RX_N, GND, PCIE_RX3_N, PCIE_RX3_P, PCIE_RX2_N, PD_SDA, COAXB, FORCE_REC, I2S_DOUT, I2S_FS, PCIE1_CLK_N, PCIE1_CLK_P, PCIE1_RST, PCIE1_RX_P, PCIE_RST, PCIE_RX1_N, PCIE_RX1_P, PCIE_TXC3_N, PCIE_TXC3_P, PCIE_WAKE, PD_SCL, POCB, ~nc~J31~67, ~nc~U1~162, ~nc~U1~164, ~nc~U1~186, ~nc~U1~188, ~nc~U1~196
-  PCIE_CLKREQ (17.00,13.28) -> (29.12,14.60): blocked by +3V3_M2, ALS_INT_1V8, DESER_PWDN_1V8, FAN_PWM_1V8, FAN_TACH, FORCE_REC, GND, HDQ_1V8, I2S_DOUT, I2S_SCLK, M5_FB, MIC_ON, PCIE1_CLKREQ, PCIE_CLK_P, PCIE_RST, PCIE_TXC0_N, PCIE_TXC0_P, PCIE_TXC2_P, PCIE_TXC3_N, PCIE_WAKE, PD_SCL, PMIC_BBAT, POCB, POWER_EN, PRIV_LED_1V8, ~nc~J31~19, ~nc~J31~21, ~nc~J31~23, ~nc~J31~25, ~nc~J31~27, ~nc~J31~29, ~nc~J31~31, ~nc~J31~33, ~nc~J31~35, ~nc~J31~37, ~nc~J31~39, ~nc~J31~41, ~nc~J31~43, ~nc~J31~45, ~nc~J31~47, ~nc~J31~5, ~nc~J31~7, ~nc~J31~9, ~nc~U1~179, ~nc~U1~185, ~nc~U1~187, ~nc~U1~189, ~nc~U1~191, ~nc~U1~193, ~nc~U1~195, ~nc~U1~197, ~nc~U1~199, ~nc~U1~203, ~nc~U1~205, ~nc~U1~211, ~nc~U1~221, ~nc~U1~223, ~nc~U1~225, ~nc~U1~227, ~nc~U1~229, ~nc~U1~231
-  VBUS_PD (15.31,25.06) -> (27.68,20.34): blocked by M5_SW, PD_3V3, PD_DRAIN, VBUS_C, VSYS_OR, GND, +5V, AMPL_SD, +1V8, ALS_INT_1V8, CC1, CC2, CHG_VIN, DESER_PWDN_1V8, FAN_PWM_1V8, M5_EN, M5_MODE, M5_SS, M5_VREG, P5_SW, PCIE1_TX_N, PCIE1_TX_P, PCIE_TX3_P, PD_SDA, POWER_EN, PRIV_LED_1V8, SPKL_N, SPKL_P
-  LAN_USB_DN (70.39,43.13) -> (69.95,49.34): blocked by +1V2_LAN, +3V3, LAN_RST, LAN_USB_DP, DISP_USB_DP, GND, HUB_RBIAS, LAN_XI, LAN_XO, ~nc~U850~64, ~nc~U850~65, ~nc~U850~67, ~nc~U850~68, ~nc~U850~69
-  T1_INT (55.10,50.50) -> (68.76,53.03): blocked by +3V3, GND, RG_RXD0, RG_TXC, RG_TXCTL, RG_TXD1, T1_MDC, T1_RST, RG_RXD2, +1V2_LAN, LAN_SW, RG_RXCTL, RG_RXC_S, RG_RXD1, RG_TXD2, RG_TXD3, T1_MDIO, ~nc~U850~47, ~nc~U850~48, ~nc~U850~49, ~nc~U850~50, ~nc~U850~54
-  RG_TXD2 (61.07,46.84) -> (58.50,51.90): blocked by +3V3, GND, RG_TXCTL, RG_TXD1, T1_P21, RG_RXD2, RG_TXD3, RG_RXD3, RG_TXC, RG_TXD0, T1_RST, ~nc~U851~18, ~nc~U851~19
-  RG_TXD0 (61.07,48.34) -> (57.50,51.90): blocked by +3V3, GND, RG_TXC, RG_TXD1, RG_RXD2, RG_RXD3, RG_TXCTL, RG_TXC_S, RG_TXD2, T1_P21, T1_RST
-  RG_RXC (57.48,54.84) -> (61.07,50.34): blocked by +3V3, RG_RXC_S, RG_RXD1, RG_TXC, RG_TXCTL, RG_RXD0, +1V2_LAN, GND, LAN_SW, RG_RXCTL, RG_RXD2, RG_TXD3, T1_RST
-  RG_TXD3 (61.07,46.34) -> (59.00,51.90): blocked by +3V3, GND, RG_RXD1, RG_TXCTL, T1_P21, RG_RXD2, RG_TXD2, RG_RXD3, RG_TXC, RG_TXD0, RG_TXD1, T1_RST, ~nc~U851~18, ~nc~U851~19
-  RG_TXC_S (55.44,53.85) -> (61.07,49.34): blocked by +3V3, GND, RG_RXD1, RG_TXC, RG_TXCTL, RG_TXD1, RG_RXD2, RG_RXC, RG_RXD0, RG_RXD3, RG_TXD0, RG_TXD2, RG_TXD3, T1_RST, ~nc~U851~34
-  HUB_UP_DP (46.88,6.40) -> (73.83,39.69): blocked by keepout, +1V8, +3V3, +3V3_M2, +5V, CAM0_SCL, CAM_FSYNC, COAXA, DESER_X1, DESER_X2, DISP_USB_DN, HDMI_CEC_1V8, HDMI_SDA_1V8, HUB_PLL, HUB_UP_DN, SIOB_N, ~nc~J701~70, GND, +5V_HDMI, HDMI_HPD_1V8, HDMI_SCL_1V8, HUB_CFG0, HUB_RST, USBC_DP, +1V2_SER, CAM0_SDA, CAM_FSYNC_1V8, DESER_ERRB, DESER_XRES, ESTOP_RUN_1V8, HDMI_CEC, HUB_CFG2, HUB_LP, HUB_VBUSDET, HUB_XO, PCIE1_RST, PCIE1_RX_N, PCIE1_TXC_N, PCIE1_TXC_P, PCIE_TX1_P, SIOA_N, SIOA_T, USBC_DN, WIFI_WDIS1, ~nc~J701~57, ~nc~J701~59, ~nc~J701~61, ~nc~U1~89, ~nc~U1~91, ~nc~U1~93, ~nc~U31~5, ~nc~U31~6, ~nc~U31~7, ~nc~U31~8, ~nc~U810~22
-  OR3_G (15.31,23.79) -> (25.67,40.31): blocked by +3V3, +5V, +5V_MOD, CC1, CHG_VIN, FAN_PWM_1V8, L33_EN, OR4_G, P5_SW, USBC_DP, V12, VBUS_C, WB_UVLO, GND, PD_SDA, +1V8, DESER_PWDN_1V8, M5_EN, M5_MODE, M5_SS, M5_VREG, P5_BOOT, P5_VREG, PRIV_LED_1V8, SPKL_N, SPKL_P, SPKR_N, SPKR_P, USBC_DN, VBUS_PD, VSYS_OR, VWIDE, WB_FB, WB_SW
-  P5_MODE (16.33,40.61) -> (25.44,32.94): blocked by P5_VREG, VSYS_OR, VWIDE, WB_UVLO, ~nc~J31~71, GND, P5_BOOT, VBUS_C, CHG_VIN, DESER_PWDN_1V8, OR4_G, P5_SW, PRIV_LED_1V8, USBC_DN, USBC_DP, V12, VBUS_PD, WB_FB
-  RG_RXCTL (61.07,50.84) -> (58.50,46.10): blocked by +3V3, GND, RG_RXD0, RG_RXD1, RG_RXD2, RG_RXC, RG_RXC_S, RG_RXD3, RG_TXCTL, RG_TXC_S, RG_TXD1, T1_MDC, T1_MDIO, T1_MP, T1_P21, T1_RST, ~nc~U851~13, ~nc~U851~15
-  RG_RXD3 (61.76,53.03) -> (60.90,49.00): blocked by +3V3, GND, RG_RXD0, RG_RXD1, RG_RXD2, LAN_SW, RG_RXC, RG_RXCTL, RG_RXC_S, RG_TXCTL, RG_TXC_S, RG_TXD0, T1_RST
-  CC2 (25.09,22.07) -> (8.36,34.25): blocked by +5V_MOD, V12, VBUS_C, GND, +3V3, M5_VREG, PCIE1_TX_P, PD_SDA, +1V8, +5V, CC1, CHG_VIN, DESER_PWDN_1V8, FAN_PWM_1V8, L33_SW, M5_EN, M5_MODE, M5_SW, P5_SW, PCIE1_TX_N, PCIE_TX3_P, PD_3V3, PD_DRAIN, POWER_EN, PRIV_LED_1V8, SPKL_N, SPKL_P, VBUS_PD, VSYS_OK, VSYS_OR, WB_SW, ~nc~J11~7
-  PD_1V5 (38.59,39.97) -> (27.22,26.20): blocked by +1V8, AMPR_SD, CC1, DOCK_PGOOD, GND, P5_EN, PD_3V3, WB_LO, +5V, WB_VCC, +3V3, HDQ_1V8, P5_FB, PCIE1_TXC_N, PD_SDA, POWER_EN, SPKR_N, SPKR_P, USBC_DN, USBC_DP, VBUS_C, VSYS_OK, WB_BST, WB_HO, WB_ILIM, WB_SW, ~nc~U22~8, ~nc~U22~9, ~nc~U3~12, ~nc~U3~18, ~nc~U3~19, ~nc~U9~3
-  PD_SCL (38.21,28.97) -> (28.95,24.87): blocked by ALS_INT_1V8, DOCK_PGOOD, PCIE_TXC3_P, POWER_EN, GND, PD_IRQ, PD_SDA, +1V8, +5V, ALS_INT, CAN_RX, HDQ_1V8, I2S_FS, I2S_SCLK, PCIE1_TXC_N, PCIE1_TXC_P, PCIE_TX3_N, PCIE_TX3_P, PDC_IRQ, PD_VBUS5, PMIC_BBAT, USBC_DN, WB_SW, ~nc~J30~4
-  WB_BST (37.82,36.83) -> (28.22,28.00): blocked by +3V3, AMPR_SD, CC1, DOCK_PGOOD, GND, +1V8, +5V, HDQ_1V8, PCIE1_TXC_N, PD_3V3, PD_SDA, POWER_EN, SPKR_N, SPKR_P, USBC_DN, USBC_DP, VSYS_OK, WB_FB, WB_HO, WB_ILIM, WB_LO, WB_SW, WB_VCC, ~nc~U22~5, ~nc~U22~8, ~nc~U22~9, ~nc~U3~12, ~nc~U3~18, ~nc~U3~19, ~nc~U9~3
-  P5_EN (37.52,38.71) -> (26.94,32.94): blocked by +1V8, AMPR_SD, GND, P5_FB, WB_CZ, WB_SW, WB_ILIM, +5V_MOD, P5_SS, +3V3, CHG_VIN, HDQ_1V8, P5_PG, P5_VREG, USBC_DN, USBC_DP, VBUS_C, VSYS_OR, WB_COMP, WB_RC3, WB_RT, WB_VCC
-  +5V (37.38,29.16) -> (31.83,29.81): blocked by PD_VBUS5, SPKR_N, SPKR_P, GND, +1V8, POWER_EN, +3V3, ALS_INT, CAN_RX, CC1, DOCK_PGOOD, I2S_FS, I2S_SCLK, PDC_IRQ, PD_IRQ, PD_SCL, PD_SDA, PMIC_BBAT, USBC_DN, WB_ILIM, WB_LO, WB_VCC, ~nc~U22~15, ~nc~U22~16, ~nc~U702~1
-  WB_FB (30.04,32.94) -> (37.41,35.21): blocked by +3V3, WB_ILIM, WB_LO, GND, WB_SW, +1V8, AMPR_SD, USBC_DN, USBC_DP, WB_VCC, ~nc~U9~3
-  EF_IMON (55.43,21.01) -> (41.43,20.50): blocked by +1V8, +3V3, FAN_PWM, PWR_HOLD, GND, +3V3_M2, AMPL_SD, COAXB, DESER_PWDN_1V8, DESER_X1, EF_FLT, EF_PGTH, EF_SHDN, ESTOP_RUN_1V8, FAN_PWM_1V8, HDMI_CEC_1V8, HDMI_HPD_1V8, IMU_INT_1V8, M2_EN, M2_FB, M2_MODE, PCIE1_TXC_P, SIOA_T, SIOB_T, USBC_DP, VSYS_OR, VWIDE, ~nc~U31~2
-  EF_FLT (54.74,25.84) -> (40.93,20.50): blocked by +1V8, +3V3, EF_ILIM, EF_PGTH, FAN_PWM, FAN_PWM_1V8, GND, M2_FB, M2_VREG, PWR_HOLD, M2_EN, +3V3_M2, AMPL_SD, DESER_PWDN_1V8, DESER_X2, EF_DVDT, EF_IMON, EF_SHDN, ESTOP_RUN_1V8, IMU_INT_1V8, PCIE1_TXC_P, PWR_HOLD3, USBC_DP, VSYS_OR
-  EF_DVDT (52.38,25.19) -> (42.14,22.71): blocked by +1V8, AMPL_SD, DOCK_PGOOD, EF_ILIM, M2_EN, M2_FB, PWR_HOLD, USBC_DP, GND, +3V3_M2, EF_SHDN, ESTOP_RUN_1V8, FAN_PWM_1V8, IMU_INT_1V8, M2_VREG, PCIE1_TXC_P, PWR_HOLD3, VSYS_OR
-  WB_HO (40.00,10.08) -> (27.72,28.00): blocked by FAN_TACH, PCIE_TX3_P, PCIE_TXC2_P, PDC_IRQ, PD_IRQ, PD_SDA, PMIC_BBAT, VWIDE, WB_SW, GND, PCIE_TX2_N, PCIE_TX2_P, PCIE_TX3_N, PCIE_TXC3_P, +1V8, +3V3_M2, +5V, ALS_INT_1V8, AMPL_SD, CAM0_SCL, CAN_RX, CAN_SPLIT, CAN_TX, CC1, DESER_PWDN_1V8, FAN_PWM_1V8, HDQ_1V8, I2S_FS, I2S_SCLK, M2_SW, MIC_ON, MUTE_SW, PCIE1_RST, PCIE1_TXC_N, PCIE1_TXC_P, PCIE_TXC0_N, PCIE_TXC0_P, PCIE_TXC3_N, PD_3V3, PD_SCL, PD_VBUS5, SIOA_T, USBC_DN, VSYS_OK, WB_BST, ~nc~J30~5
-  PDC_SDA (47.75,27.06) -> (28.95,22.07): blocked by +1V8, +5V, AMPL_SD, CHUK_48V, EF_OVP, PCIE_TXC2_P, PDC_IRQ, PMIC_BBAT, VSYS_OR, GND, MIC_ON, CAN_RX, CAN_SPLIT, CAN_STBY, CAN_TX, DOCK_PGOOD, EF_SHDN, EF_UVLO, ESTOP_RUN_1V8, HDQ_1V8, I2S_FS, I2S_SCLK, IMU_INT_1V8, PCIE1_TXC_N, PCIE1_TXC_P, PCIE_TX2_N, PCIE_TX3_N, PCIE_TXC3_N, PCIE_TXC3_P, PDC_SCL, PD_DRAIN, PD_SDA, POWER_EN, PWR_HOLD3, USBC_DN, USBC_DP, WB_SW, ~nc~U800~6, ~nc~U800~7
-  VWIDE (38.93,20.50) -> (26.82,28.90): blocked by +5V, DOCK_PGOOD, GND, P5_BOOT, PCIE1_TXC_N, WB_SW, WB_VCC, PCIE_TXC3_P, POWER_EN, +1V8, ALS_INT_1V8, AMPL_SD, CAN_RX, CAN_SPLIT, CAN_TX, CC1, FAN_PWM, FAN_TACH, HDQ_1V8, I2S_FS, I2S_SCLK, MIC_ON, PCIE1_TXC_P, PCIE_TX3_N, PCIE_TXC3_N, PDC_IRQ, PD_3V3, PD_IRQ, PD_SDA, PD_VBUS5, PMIC_BBAT, SPKR_N, USBC_DN, VSYS_OK, VSYS_OR, WB_BST, WB_HO, ~nc~J30~4, ~nc~U3~18, ~nc~U3~19, ~nc~U800~22, ~nc~U800~23
-  M5_PG (2.12,22.97) -> (21.42,20.23): blocked by +5V, M5_EN, M5_VREG, GND, M5_BOOT, +1V8, +3V3, +5V_MOD, CAM_PWR, DESER_PWDN_1V8, FAN_PWM_1V8, FAN_TACH, L33_SW, M5_MODE, M5_SW, PD_3V3, POCB, POWER_EN, PRIV_LED_1V8, ~nc~U1~263
-  +3V3 (47.91,30.75) -> (46.01,32.26): blocked by +1V8, +5V, CANH, CANL, CAN_SPLIT, CAN_STBY, CHUK_48V, EF_SHDN, ESTOP, GND, IMU_INT, MIC_ON, PD_3V3, PD_SCL, PD_SDA
-  +3V3 (46.01,32.26) -> (42.55,33.18): blocked by CC1, GND, PD_SDA, +5V, CAN_STBY, ESTOP, IMU_INT, PD_3V3, PD_SCL, ~nc~U701~10
-  +3V3 (33.02,30.48) -> (25.09,25.67): blocked by CC1, DOCK_PGOOD, GND, PD_3V3, VSYS_OK, WB_ILIM, PD_SDA, SPKR_P, WB_VCC, +1V8, +5V, ALS_INT, CC2, HDQ_1V8, PCIE1_TXC_N, PCIE1_TX_N, PD_1V5, POWER_EN, SPKL_P, SPKR_N, USBC_DN, WB_BST, WB_HO, WB_LO, WB_SW, ~nc~U3~18, ~nc~U3~19
-  I2S_DOUT (29.17,20.01) -> (34.02,32.00): blocked by +3V3, I2S_SCLK, PCIE_TXC2_P, PD_IRQ, PD_SDA, PMIC_BBAT, SPKR_N, SPKR_P, GND, +1V8, +5V, ALS_INT, ALS_INT_1V8, AMPL_SD, CC1, DOCK_PGOOD, I2S_FS, PCIE1_TXC_N, PCIE1_TXC_P, PCIE_TX2_N, PCIE_TXC2_N, PCIE_TXC3_P, PDC_IRQ, PDC_SCL, PD_VBUS5, POWER_EN, USBC_DN, WB_SW, WB_VCC, ~nc~J30~4, ~nc~U21~5, ~nc~U22~5
-  PD_IRQ (28.95,24.47) -> (44.12,14.60): blocked by PCIE1_TXC_N, PCIE_TX0_N, PCIE_TXC0_N, PCIE_TXC2_P, PMIC_BBAT, GND, +5V, +3V3_M2, ALS_INT_1V8, AMPL_SD, CAM0_SCL, CAN_RX, CAN_SPLIT, CAN_TX, DESER_PWDN_1V8, DOCK_PGOOD, FAN_PWM_1V8, FAN_TACH, HDQ_1V8, I2S_FS, I2S_SCLK, M2_SW, MIC_ON, MUTE_STATUS, MUTE_SW, PCIE1_TXC_P, PCIE_TX0_P, PCIE_TX2_N, PCIE_TX2_P, PCIE_TX3_N, PCIE_TX3_P, PCIE_TXC3_N, PCIE_TXC3_P, PDC_IRQ, PD_SCL, PD_VBUS5, USBC_DN, VWIDE, WB_SW, ~nc~J30~5, ~nc~U1~131
-  WB_RC3 (27.57,32.74) -> (24.16,49.03): blocked by OR1_G, P5_SW, V12, VBUS_C, VSYS_OR, GND, P5_SS, +5V_MOD, CHG_VIN, DESER_PWDN_1V8, HDQ_1V8, OR3_G, OR4_G, P5_BOOT, P5_EN, P5_FB, P5_VREG, PACK_CHG, PACK_HDQ, USBC_DN, USBC_DP, VBUS_PD, WB_COMP, WB_CZ, WB_RT
-  P5_PG (29.67,43.99) -> (26.44,32.94): blocked by +1V8, HDQ_1V8, OR4_CAP, OR4_G, P5_SS, P5_SW, P5_VREG, V12, VSYS_OR, +5V_MOD, PACK_HDQ, CHG_VIN, GND, P5_EN, PACK_CHG, USBC_DN, USBC_DP, VBUS_C, WB_COMP, WB_RT
-  WIFI_WDIS2 (56.70,13.28) -> (47.14,16.96): blocked by HDMI_SCL_1V8, MUTE_STATUS, WIFI_WDIS1, HDMI_HPD_1V8, +3V3_M2, CAM0_SCL, CAM_FSYNC_1V8, COAXA, COAXB, ESTOP_RUN_1V8, GND, HDMI_CEC_1V8, HDMI_SDA_1V8, HUB_UP_DN, M2_FB, M2_MODE, M2_SW, PCIE1_RST, PCIE1_TXC_N, PCIE1_TXC_P, PCIE_TX0_P, PCIE_TXC0_P, SIOA_T, SIOB_T, ~nc~J701~49, ~nc~J701~51, ~nc~J701~53, ~nc~J701~55, ~nc~J701~57, ~nc~J701~59, ~nc~U1~105, ~nc~U1~107, ~nc~U1~79, ~nc~U1~83, ~nc~U1~85, ~nc~U1~89, ~nc~U1~91, ~nc~U1~93
-  PCIE1_CLK_N (57.95,5.72) -> (30.88,6.41): blocked by COAXB, PCIE1_RX_N, PCIE_RX1_N, PCIE_RX1_P, VWIDE, GND, PCIE1_CLK_P, DP1_L1_P, PCIE_RX3_N, PCIE_RX3_P, +3V3_M2, +5V, CAN_RX, CAN_TX, COAXA, DP1_L2_N, DP1_L2_P, DP1_L3_N, DP1_L3_P, ESTOP_RUN_1V8, FORCE_REC, HD_CK_N, HD_CK_P, HD_TX0_P, HUB_UP_DN, HUB_UP_DP, PCIE1_CLKREQ, PCIE1_RX_P, PCIE1_TXC_N, PCIE_RX0_N, PCIE_RX0_P, PCIE_RX2_N, PCIE_RX2_P, PCIE_TX1_N, PCIE_TX1_P, PCIE_WAKE, POCB, PWR_HOLD, SIOB_T, USBC_DN, USBC_DP, ~nc~J31~67, ~nc~J701~50, ~nc~J701~52, ~nc~J701~56, ~nc~J701~58, ~nc~J701~62, ~nc~J701~64, ~nc~J701~68, ~nc~U1~100, ~nc~U1~102, ~nc~U1~104, ~nc~U1~106, ~nc~U1~122, ~nc~U1~124, ~nc~U1~162, ~nc~U1~164, ~nc~U1~90, ~nc~U1~92, ~nc~U1~94, ~nc~U1~96, ~nc~U1~98
+[ 2339.5s] stitching 56 split nets to planes
+[ 2339.5s] stitch 1/56 +3V3
+[ 2339.5s] stitch 2/56 +5V
+[ 2339.5s] stitch 3/56 +5V_MOD
+[ 2339.5s] stitch 4/56 ALS_INT
+[ 2339.5s] stitch 5/56 CC1
+[ 2339.5s] stitch 6/56 CC2
+[ 2339.5s] stitch 7/56 CHUK_48V
+[ 2339.5s] stitch 8/56 CHUK_EN
+[ 2339.5s] stitch 9/56 DESER_CFG0
+[ 2339.5s] stitch 10/56 DESER_CFG1
+[ 2339.5s] stitch 11/56 DESER_ERRB
+[ 2339.5s] stitch 12/56 DESER_PWDN
+[ 2339.5s] stitch 13/56 GND
+[ 2339.5s]   GND: 1 stranded pads
+[ 2339.6s] stitch 14/56 HDMI_HPD
+[ 2339.6s] stitch 15/56 HDMI_SDA_1V8
+[ 2339.6s] stitch 16/56 HD_TX1_N
+[ 2339.6s] stitch 17/56 HD_TX2_P
+[ 2339.6s] stitch 18/56 HUB_CR
+[ 2339.6s] stitch 19/56 HUB_RST
+[ 2339.6s] stitch 20/56 HUB_UP_DN
+[ 2339.6s] stitch 21/56 I2S_DOUT
+[ 2339.6s] stitch 22/56 I2S_FS
+[ 2339.6s] stitch 23/56 I2S_SCLK
+[ 2339.6s] stitch 24/56 L33_PG
+[ 2339.6s] stitch 25/56 LAN_USB_DP
+[ 2339.6s] stitch 26/56 LAN_XI
+[ 2339.6s] stitch 27/56 M2_MODE
+[ 2339.6s] stitch 28/56 M2_PG
+[ 2339.6s] stitch 29/56 M5_MODE
+[ 2339.6s] stitch 30/56 M5_PG
+[ 2339.6s] stitch 31/56 OR3_G
+[ 2339.6s] stitch 32/56 P5_BOOT
+[ 2339.6s] stitch 33/56 P5_PG
+[ 2339.6s] stitch 34/56 P5_SS
+[ 2339.6s] stitch 35/56 PCIE_RST
+[ 2339.6s] stitch 36/56 PCIE_RX1_P
+[ 2339.6s] stitch 37/56 PCIE_WAKE
+[ 2339.6s] stitch 38/56 PDC_IRQ
+[ 2339.6s] stitch 39/56 PDC_SCL
+[ 2339.6s] stitch 40/56 PD_IRQ
+[ 2339.6s] stitch 41/56 PD_SCL
+[ 2339.6s] stitch 42/56 PD_SDA
+[ 2339.6s] stitch 43/56 PD_VBUS5
+[ 2339.6s] stitch 44/56 PWR_HOLD
+[ 2339.6s] stitch 45/56 RG_RXC
+[ 2339.6s] stitch 46/56 RG_RXD1
+[ 2339.6s] stitch 47/56 RG_TXD0
+[ 2339.6s] stitch 48/56 RG_TXD1
+[ 2339.6s] stitch 49/56 RG_TXD2
+[ 2339.6s] stitch 50/56 SIOB_P
+[ 2339.6s] stitch 51/56 SPKR_N
+[ 2339.6s] stitch 52/56 SPKR_P
+[ 2339.6s] stitch 53/56 T1_MDIO
+[ 2339.6s] stitch 54/56 V12
+[ 2339.6s] stitch 55/56 VSYS_OR
+[ 2339.6s] stitch 56/56 WB_BST
+[ 2339.6s] repairs done
+stitched 1 pads to their planes
+trimmed leaf copper: 302 traces, 94 vias
+Routed 92.4% of connections in 2340.8 s: 2812 traces, 1167 vias, 0 synthesized pours -> board/nogn_routed.kicad_pcb
+unrouted nets (56): +3V3, +5V, +5V_MOD, ALS_INT, CC1, CC2, CHUK_48V, CHUK_EN, DESER_CFG0, DESER_CFG1, DESER_ERRB, DESER_PWDN, GND, HDMI_HPD, HDMI_SDA_1V8, HD_TX1_N, HD_TX2_P, HUB_CR, HUB_RST, HUB_UP_DN, I2S_DOUT, I2S_FS, I2S_SCLK, L33_PG, LAN_USB_DP, LAN_XI, M2_MODE, M2_PG, M5_MODE, M5_PG, OR3_G, P5_BOOT, P5_PG, P5_SS, PCIE_RST, PCIE_RX1_P, PCIE_WAKE, PDC_IRQ, PDC_SCL, PD_IRQ, PD_SCL, PD_SDA, PD_VBUS5, PWR_HOLD, RG_RXC, RG_RXD1, RG_TXD0, RG_TXD1, RG_TXD2, SIOB_P, SPKR_N, SPKR_P, T1_MDIO, V12, VSYS_OR, WB_BST
+  +3V3 (25.09,25.67) -> (15.99,30.05): blocked by +5V, CHG_VIN, DESER_PWDN_1V8, L33_EN, POWER_EN, GND, +5V_MOD, CAN_SPLIT, L33_PG, L33_SW, M5_EN, M5_VREG, P5_SW, PD_3V3, SPKL_P, V12, VBUS_PD, VSYS_OK, VSYS_OR, WB_SW
+  +3V3 (25.09,25.67) -> (30.91,20.32): blocked by GND, I2S_DOUT, PCIE_TXC1_P, PDC_IRQ, PD_DRAIN, VBUS_C, +1V8, ALS_INT_1V8, AMPL_SD, FAN_PWM_1V8, HDQ_1V8, MIC_ON, PCIE1_TXC_P, PCIE1_TX_N, PCIE_TXC3_N, PDC_SCL, PDC_SDA, PD_3V3, PD_SDA, PMIC_BBAT, POWER_EN, VSYS_OK
+  PDC_SCL (24.19,18.59) -> (28.95,21.67): blocked by +5V, PD_DRAIN, VBUS_C, VBUS_PD, GND, PDC_IRQ, AMPL_SD, FAN_PWM_1V8, HDQ_1V8, PCIE1_TXC_P, PCIE1_TX_P, PDC_SDA, SPKL_N, SPKL_P
+  PD_SCL (28.95,24.87) -> (32.22,20.32): blocked by PCIE_TX1_P, PCIE_TX2_N, PD_SDA, PCIE_TXC2_N, +1V8, +3V3, +5V, ALS_INT_1V8, AMPL_SD, FAN_PWM_1V8, GND, HDQ_1V8, MIC_ON, PCIE1_TXC_N, PCIE1_TXC_P, PCIE1_TX_N, PCIE_TX3_N, PCIE_TXC1_P, PCIE_TXC3_N, PDC_IRQ, PD_IRQ, PMIC_BBAT, POWER_EN, VBUS_C, ~nc~J30~5
+  DESER_CFG1 (59.58,28.65) -> (63.00,24.23): blocked by +1V8, +3V3, +5V_HDMI, CAM0_SCL, DESER_X2, GND, CAM0_SDA, COAXA, DESER_CFG0, DESER_ERRB, DESER_X1, SIOA_T, SIOB_P
+  DESER_CFG0 (61.16,26.90) -> (63.00,22.23): blocked by +1V8, +5V_HDMI, CAM0_SCL, SIOB_N, GND, CAM0_SDA, CAM_FSYNC, COAXA, DESER_CFG1, DESER_ERRB, DESER_X1, SIOA_T, SIOB_P, ~nc~U31~17, ~nc~U31~19, ~nc~U810~11
+  SIOB_P (61.05,25.75) -> (63.00,23.23): blocked by +1V8, +5V_HDMI, SIOB_N, CAM0_SCL, CAM0_SDA, COAXA, DESER_CFG1, DESER_ERRB, GND, ~nc~U31~19
+  DESER_ERRB (59.70,27.12) -> (63.00,24.73): blocked by +1V8, +5V_HDMI, CAM0_SCL, DESER_X2, GND, CAM0_SDA, COAXA, COAXB, DESER_CFG0, DESER_CFG1, DESER_X1, SIOA_T, SIOB_P
+  DESER_PWDN (63.00,20.73) -> (50.59,21.73): blocked by +3V3, CAM0_SDA, CAM_FSYNC, M2_MODE, VWIDE, GND, HDMI_CEC, HDMI_SCL_1V8, HDMI_SDA_1V8, +1V8, +3V3_M2, +5V_HDMI, CAM0_SCL, CAM_FSYNC_1V8, COAXA, COAXB, DESER_PWDN_1V8, EF_PGTH, HDMI_HPD, HDMI_HPD_1V8, HD_TX1_P, HUB_UP_DP, M2_EN, M2_VREG, SIOA_T, SIOB_T, ~nc~U31~2, ~nc~U810~10
+  HDMI_HPD (72.84,23.61) -> (62.05,21.02): blocked by +5V_HDMI, CAM0_CK_P, CAM0_D0_N, GND, HDMI_CEC, HDMI_SDA, +1V8, +5V, CAM0_D0_P, DDC_EN, DESER_PWDN, HDMI_SDA_1V8, HD_TX0_N, HD_TX0_P, HD_TX1_N, HD_TX1_P, HD_TX2_N, HD_TX2_P, HUB_UP_DP, ~nc~U31~17, ~nc~U32~6, ~nc~U810~10, ~nc~U810~11
+  I2S_SCLK (24.38,6.41) -> (29.86,19.32): blocked by +3V3_M2, AMPL_SD, HDQ_1V8, PCIE_RX2_N, PCIE_TXC2_N, GND, I2S_FS, PD_SDA, +5V, CAM0_SDA, DESER_PWDN_1V8, FAN_TACH, FORCE_REC, I2S_DOUT, MIC_ON, MUTE_SW, PCIE1_CLKREQ, PCIE1_TX_P, PCIE_CLKREQ, PCIE_CLK_N, PCIE_CLK_P, PCIE_RX0_N, PCIE_TXC0_N, PCIE_TXC0_P, PCIE_TXC1_P, PCIE_TXC2_P, PCIE_TXC3_N, PCIE_WAKE, PDC_SDA, POCB, SIOA_T, SPKL_N, ~nc~J31~7, ~nc~J31~9, ~nc~U1~185, ~nc~U1~187, ~nc~U1~189, ~nc~U1~196, ~nc~U21~15, ~nc~U21~16
+  I2S_FS (24.88,6.41) -> (29.86,18.32): blocked by +3V3_M2, PCIE_RX2_N, PCIE_TXC2_N, PCIE_TXC2_P, GND, I2S_DOUT, PCIE_CLKREQ, PD_SDA, +5V, CAM0_SDA, DESER_PWDN_1V8, FAN_TACH, FORCE_REC, HDQ_1V8, I2S_SCLK, MIC_ON, MUTE_SW, PCIE1_CLKREQ, PCIE1_TX_P, PCIE_CLK_N, PCIE_CLK_P, PCIE_RX0_N, PCIE_RX2_P, PCIE_TXC0_N, PCIE_TXC0_P, PCIE_TXC1_P, PCIE_TXC3_N, PCIE_WAKE, PDC_SDA, PD_SCL, POCB, SIOA_T, ~nc~J31~5, ~nc~J31~7, ~nc~J31~9, ~nc~U1~185, ~nc~U1~187, ~nc~U1~196, ~nc~U21~15, ~nc~U21~16
+  PCIE_RST (17.50,13.28) -> (28.88,6.41): blocked by HDQ_1V8, MUTE_SW, PCIE_CLKREQ, PCIE_CLK_P, PCIE_RX2_N, PMIC_BBAT, POWER_EN, GND, PCIE_WAKE, CAM0_SDA, FAN_TACH, FORCE_REC, I2S_DOUT, M5_FB, PCIE1_RST, PCIE_CLK_N, PCIE_RX0_N, PCIE_RX3_N, PCIE_RX3_P, PCIE_TXC0_N, PCIE_TXC0_P, PCIE_TXC1_P, PCIE_TXC2_N, PCIE_TXC2_P, PCIE_TXC3_N, PD_SCL, PD_SDA, SIOA_T, SIOB_T, ~nc~J31~41, ~nc~J31~43, ~nc~J31~45, ~nc~J31~47, ~nc~U1~186, ~nc~U1~188, ~nc~U1~227, ~nc~U1~229
+  L33_PG (8.79,42.23) -> (15.99,30.55): blocked by SPKL_P, USBC_DN, +3V3, GND, L33_FB, M5_VREG, PRIV_LED_1V8, USBC_DP, V12, VBUS_C, VSYS_OR, WB_RC3, WB_SW, ~nc~J21~4
+  VSYS_OR (25.32,34.24) -> (19.16,35.57): blocked by P5_MODE, WB_UVLO, GND, CHG_VIN, DESER_PWDN_1V8, M5_EN, OR4_G, P5_BOOT, P5_SW, P5_VREG, V12, VBUS_C, VBUS_PD, VWIDE, WB_FB
+  CHUK_48V (40.97,26.01) -> (40.93,24.42): blocked by CAN_STBY, EF_UVLO, VBUS_C, ~nc~U800~7
+  ALS_INT (38.21,29.62) -> (33.67,30.48): blocked by +3V3, CAN_RX, GND, +1V8, +5V, CAN_SPLIT, I2S_FS, PDC_IRQ, PD_SCL, PD_SDA, PMIC_BBAT, ~nc~U22~16, ~nc~U702~1
+  CC2 (43.70,30.82) -> (25.09,22.07): blocked by CANL, CC1, GND, IMU_INT_1V8, PCIE_TX2_N, PCIE_TX2_P, PD_DRAIN, PD_SCL, PD_SDA, +1V8, +5V, ALS_INT_1V8, AMPL_SD, CAN_RX, CAN_SPLIT, CAN_TX, DOCK_PGOOD, HDQ_1V8, MIC_ON, PCIE1_TXC_N, PCIE1_TXC_P, PCIE1_TX_N, PCIE1_TX_P, PCIE_TX3_N, PCIE_TXC2_N, PCIE_TXC2_P, PCIE_TXC3_N, PDC_IRQ, PD_IRQ, PMIC_BBAT, POWER_EN, SPKL_P, USBC_DN, USBC_DP, VBUS_C, VWIDE, WB_HO, WB_SW, ~nc~J30~4
+  CC1 (43.57,29.49) -> (25.09,21.67): blocked by CANL, CAN_TX, GND, PCIE_TX2_N, PCIE_TX2_P, PCIE_TXC2_P, PDC_IRQ, PD_DRAIN, VBUS_C, CANH, PD_SDA, +1V8, +5V, ALS_INT_1V8, AMPL_SD, CAN_RX, CC2, DOCK_PGOOD, HDQ_1V8, IMU_INT_1V8, MIC_ON, PCIE1_TXC_N, PCIE1_TXC_P, PCIE1_TX_N, PCIE1_TX_P, PCIE_TX3_N, PCIE_TXC2_N, PCIE_TXC3_N, PD_3V3, PMIC_BBAT, POWER_EN, SPKL_P, USBC_DN, USBC_DP, VWIDE, WB_HO, WB_SW, ~nc~J30~4
+  PD_SCL (38.21,28.97) -> (28.95,24.87): blocked by PD_SDA, GND, PCIE_TX3_N, PCIE_TXC3_N, +1V8, +5V, ALS_INT, ALS_INT_1V8, CAN_RX, DOCK_PGOOD, HDQ_1V8, PCIE1_TXC_N, PCIE1_TX_N, PCIE_TX2_N, PCIE_TX2_P, PDC_IRQ, PD_IRQ, PMIC_BBAT, POWER_EN, USBC_DN, VWIDE, WB_HO, WB_SW, ~nc~J30~4
+  LAN_USB_DP (68.01,38.61) -> (48.23,40.45): blocked by +1V2_LAN, +3V3, LAN_RST, LAN_USB_DN, T1_WAKE, ~nc~J701~71, GND, SIOA_P, T1_XO, T1_MP, T1_TRD_P, T1_XI, T1_XI_X, ~nc~U850~58, ~nc~U850~59, ~nc~U850~60
+  OR3_G (15.31,23.79) -> (25.67,40.31): blocked by +5V, CHG_VIN, DESER_PWDN_1V8, L33_EN, OR4_G, P5_MODE, P5_SW, SPKL_P, USBC_DP, V12, VBUS_C, WB_UVLO, GND, +1V8, CC1, L33_SW, M5_EN, M5_VREG, P5_VREG, PRIV_LED_1V8, SPKL_N, USBC_DN, VBUS_PD, VWIDE, WB_FB, WB_RC3, WB_SW
+  SPKR_P (4.61,46.65) -> (32.52,29.12): blocked by CAM_PWR_EN, DOCK_PGOOD, GND, P5_EN, P5_MODE, P5_VREG, V12, VSYS_OR, VWIDE, WB_COMP, WB_FB, WB_ILIM, WB_UVLO, ~nc~J31~71, +5V, VBUS_C, +1V8, +3V3, +5V_MOD, CAM_PWR, CAN_SPLIT, CHG_VIN, DESER_PWDN_1V8, HDQ_1V8, L33_EN, OR1_G, OR4_G, P5_BOOT, P5_FB, P5_PG, P5_SS, P5_SW, PD_1V5, PD_3V3, PMIC_BBAT, PRIV_LED_1V8, SPKL_N, SPKL_P, SPKR_N, USBC_DN, USBC_DP, VBUS_PD, WB_LO, WB_RC3, WB_RT, WB_SS, WB_SW, WB_VCC, ~nc~J21~4, ~nc~U3~10
+  PD_VBUS5 (44.63,34.37) -> (25.09,23.47): blocked by +1V8, +3V3, +5V, ALS_INT_1V8, CAN_RX, GND, PCIE_TX3_N, PCIE_TXC3_N, PD_SCL, PD_SDA, VSYS_OK, WB_HO, WB_SW, PMIC_BBAT, AMPL_SD, CANL, CAN_SPLIT, DOCK_PGOOD, ESTOP, HDQ_1V8, IMU_INT_1V8, IMU_SA0, PCIE1_TXC_N, PCIE1_TXC_P, PCIE1_TX_N, PDC_IRQ, PD_3V3, PD_IRQ, POWER_EN, SPKL_P, USBC_DN, USBC_DP, VBUS_C, VWIDE, ~nc~J30~4, ~nc~U22~15, ~nc~U22~16, ~nc~U701~10, ~nc~U701~8, ~nc~U701~9, ~nc~U702~1
+  I2S_FS (29.86,18.32) -> (34.71,30.31): blocked by +5V, ALS_INT_1V8, AMPL_SD, PCIE_TXC2_N, PDC_IRQ, PMIC_BBAT, GND, +1V8, +3V3, CAN_SPLIT, DOCK_PGOOD, FAN_PWM_1V8, I2S_SCLK, MIC_ON, PCIE1_TXC_N, PCIE1_TXC_P, PCIE1_TX_N, PCIE_TX1_P, PCIE_TX2_N, PCIE_TX3_N, PCIE_TXC3_N, PDC_SDA, PD_SDA, POWER_EN, SIOA_T, USBC_DN, VBUS_C, VWIDE, WB_HO, WB_SW, ~nc~J30~4, ~nc~U21~16, ~nc~U22~15, ~nc~U22~16
+  I2S_SCLK (29.86,19.32) -> (34.71,31.31): blocked by +1V8, +5V, ALS_INT_1V8, AMPL_SD, I2S_DOUT, PCIE_TX2_N, PCIE_TXC2_N, PMIC_BBAT, GND, +3V3, PDC_IRQ, ALS_INT, CAN_SPLIT, DOCK_PGOOD, FAN_PWM_1V8, I2S_FS, MIC_ON, PCIE1_TXC_N, PCIE1_TXC_P, PCIE1_TX_N, PCIE_TX1_P, PCIE_TX3_N, PCIE_TXC1_P, PCIE_TXC3_N, PDC_SDA, PD_SDA, POWER_EN, SPKR_N, USBC_DN, VBUS_C, VWIDE, WB_HO, WB_RT, WB_SW, ~nc~J30~4, ~nc~U22~15, ~nc~U22~16
+  I2S_DOUT (29.17,20.01) -> (34.02,32.00): blocked by +1V8, +3V3, AMPL_SD, PCIE_TX1_P, PCIE_TX2_N, PCIE_TX3_N, PCIE_TXC1_P, GND, PDC_IRQ, PMIC_BBAT, +5V, ALS_INT, ALS_INT_1V8, CAN_SPLIT, DOCK_PGOOD, FAN_PWM_1V8, I2S_SCLK, PCIE1_TXC_N, PCIE1_TXC_P, PCIE1_TX_N, PCIE_TXC2_N, PCIE_TXC3_N, PDC_SCL, PDC_SDA, PD_SDA, POWER_EN, SPKR_N, SPKR_P, USBC_DN, VBUS_C, VSYS_OK, VWIDE, WB_HO, WB_RT, WB_SW, ~nc~J30~4, ~nc~U21~5, ~nc~U22~5
+  +3V3 (33.02,30.48) -> (25.09,25.67): blocked by DOCK_PGOOD, GND, PD_1V5, VSYS_OK, WB_ILIM, WB_LO, WB_VCC, PD_3V3, +5V, ALS_INT, CAN_SPLIT, HDQ_1V8, PCIE1_TXC_N, PCIE1_TX_N, POWER_EN, SPKR_P, USBC_DN, VBUS_C, VWIDE, WB_BST, WB_HO, WB_SW, ~nc~U3~18, ~nc~U3~19
+  T1_MDIO (54.00,49.90) -> (42.54,44.14): blocked by +1V2_LAN, GND, LAN_CLK125, T1_MDC, +3V3, RG_RXD2, RG_RXD3, T1_INT, CANH, CHUK_48V, CHUK_EN, LAN_SW, LAN_XO, RG_RXCTL, RG_TXCTL, RG_TXD3, T1_MN, T1_XO, ~nc~U851~34
+  RG_TXD1 (45.73,49.33) -> (56.00,49.90): blocked by +3V3, CHUK_48V, LAN_CLK125, RG_RXCTL, RG_RXD2, RG_RXD3, GND, RG_TXCTL, RG_TXD0, RG_TXD2, +1V2_LAN, LAN_SW, RG_RXC, RG_RXD0, RG_RXD1, RG_TXC_S, RG_TXD3, T1_INT, T1_MDC, T1_MDIO, T1_XO, ~nc~U851~34
+  RG_TXD0 (46.73,49.33) -> (55.50,49.90): blocked by +3V3, LAN_CLK125, RG_RXCTL, RG_RXD2, RG_RXD3, GND, CHUK_48V, RG_TXCTL, +1V2_LAN, LAN_SW, RG_RXC, RG_RXD0, RG_RXD1, RG_TXC_S, RG_TXD1, RG_TXD3, T1_INT, T1_MDC, T1_MDIO, T1_XO, ~nc~U851~34
+  +3V3 (51.42,48.14) -> (55.00,49.90): blocked by +1V2_LAN, LAN_CLK125, T1_INT, RG_RXD3, LAN_SW, RG_RXD2, RG_TXCTL, RG_TXD0, RG_TXD3, T1_MDC, T1_MDIO, T1_XO, ~nc~U851~34
+  RG_RXC (60.87,50.37) -> (48.73,49.33): blocked by +3V3, LAN_CLK125, RG_RXCTL, RG_RXC_S, RG_RXD2, RG_RXD3, RG_TXD3, GND, RG_RXD0, RG_TXCTL, +1V2_LAN, LAN_SW, RG_RXD1, RG_TXC, RG_TXD0, RG_TXD1, RG_TXD2, T1_INT, T1_MDC, T1_MDIO, T1_XO, ~nc~U851~34
+  RG_TXD2 (45.23,49.33) -> (56.50,49.90): blocked by +3V3, CHUK_48V, LAN_CLK125, RG_RXCTL, RG_RXD2, RG_RXD3, RG_TXD3, GND, RG_TXCTL, RG_TXD0, RG_TXD1, +1V2_LAN, LAN_SW, RG_RXC, RG_RXD0, RG_RXD1, RG_TXC_S, T1_INT, T1_MDC, T1_MDIO, T1_XO, ~nc~U851~34
+  RG_RXD1 (50.23,49.33) -> (58.90,48.00): blocked by GND, RG_RXD2, RG_RXD3, T1_INT, +3V3, RG_RXD0, +1V2_LAN, LAN_CLK125, LAN_SW, T1_MDC, T1_XO
+  M5_MODE (17.68,34.42) -> (20.42,20.23): blocked by +5V, DESER_PWDN_1V8, L33_EN, M5_VREG, GND, V12, +1V8, +5V_MOD, CAN_SPLIT, CC1, CHG_VIN, FAN_PWM_1V8, M5_BOOT, M5_SS, M5_SW, OR4_G, P5_SW, PDC_SDA, SPKL_N, SPKL_P, VBUS_PD, VSYS_OR, WB_RC3, WB_SW
+  M5_PG (2.12,22.97) -> (21.42,20.23): blocked by +5V, M5_EN, M5_MODE, M5_VREG, GND, +1V8, +3V3, +5V_MOD, CAM_PWR, CAN_SPLIT, DESER_PWDN_1V8, FAN_PWM_1V8, FAN_TACH, L33_SW, M5_BOOT, M5_SW, PDC_SDA, PD_3V3, POCB, POWER_EN, PRIV_LED_1V8, VBUS_PD, ~nc~U1~263
+  HUB_UP_DN (47.38,6.40) -> (71.95,34.67): blocked by keepout, +1V8, +3V3, +5V, +5V_HDMI, CAM_FSYNC, DESER_CAPVDD, GND, HDMI_CEC, HUB_CFG2, HUB_LP, HUB_UP_DP, SIOA_P, SIOB_N, ~nc~J701~70, +3V3_M2, HUB_RST, SIOA_N, USBC_DP, +1V2_SER, CAM0_SCL, CAM0_SDA, COAXA, COAXB, DESER_CFG1, DESER_ERRB, DESER_XRES, ESTOP_RUN_1V8, HDMI_SCL_1V8, HDMI_SDA_1V8, HUB_CFG0, HUB_VBUSDET, HUB_XO, MIC_5V, PCIE1_CLKREQ, PCIE1_CLK_N, PCIE1_CLK_P, PCIE1_RST, PCIE1_RX_N, PCIE1_RX_P, PCIE1_TXC_N, PCIE1_TXC_P, SIOB_P, USBC_DN, WIFI_WDIS1, WIFI_WDIS2, ~nc~J701~53, ~nc~J701~55, ~nc~J701~57, ~nc~J701~59, ~nc~J701~61, ~nc~U1~83, ~nc~U1~85, ~nc~U1~89, ~nc~U1~91, ~nc~U1~93, ~nc~U31~17, ~nc~U31~19, ~nc~U31~7, ~nc~U31~8, ~nc~U810~22, ~nc~U811~3
+  SPKR_N (3.36,46.65) -> (33.02,29.12): blocked by +1V8, DOCK_PGOOD, P5_EN, P5_MODE, P5_VREG, V12, VSYS_OR, VWIDE, WB_COMP, WB_FB, WB_UVLO, ~nc~J31~71, GND, +5V, SPKR_P, VBUS_C, +3V3, +5V_MOD, CAM_PWR, CAM_PWR_EN, CAN_SPLIT, CHG_VIN, DESER_PWDN_1V8, HDQ_1V8, L33_EN, L33_FB, OR1_G, OR4_G, P5_BOOT, P5_FB, P5_PG, P5_SS, P5_SW, PD_1V5, PD_3V3, PMIC_BBAT, PRIV_LED_1V8, SPKL_N, SPKL_P, USBC_DN, USBC_DP, VBUS_PD, WB_ILIM, WB_LO, WB_RC3, WB_RT, WB_SS, WB_SW, WB_VCC, ~nc~J21~4, ~nc~U22~9, ~nc~U3~10, ~nc~U3~12
+  CC2 (25.09,22.07) -> (8.36,34.25): blocked by CC1, FAN_PWM_1V8, V12, VBUS_C, VSYS_OK, GND, M5_VREG, PCIE1_TX_P, +1V8, +3V3, +5V, +5V_MOD, ALS_INT_1V8, CAN_SPLIT, CHG_VIN, DESER_PWDN_1V8, L33_SW, M5_EN, M5_SW, P5_SW, PD_3V3, PD_DRAIN, POWER_EN, PRIV_LED_1V8, SPKL_N, SPKL_P, VBUS_PD, VSYS_OR, WB_RC3, WB_SW, ~nc~J11~7
+  PD_IRQ (43.64,33.46) -> (28.95,24.47): blocked by +1V8, +5V, ALS_INT, ALS_INT_1V8, CAN_RX, PCIE_TX2_N, PD_SCL, GND, PCIE_TX3_N, PCIE_TXC3_N, PD_SDA, PMIC_BBAT, +3V3, AMPL_SD, CANL, CAN_SPLIT, DOCK_PGOOD, HDQ_1V8, IMU_INT_1V8, PCIE1_TXC_N, PCIE1_TX_N, PDC_IRQ, POWER_EN, USBC_DN, USBC_DP, VWIDE, WB_HO, WB_SW, ~nc~J30~4, ~nc~U701~10, ~nc~U701~8, ~nc~U701~9, ~nc~U702~1
+  +3V3 (48.87,33.27) -> (42.55,33.18): blocked by +1V8, CANH, PD_SCL, PMIC_BBAT, GND, +5V, AMPL_SD, CANL, ESTOP, PD_3V3, PD_IRQ, PD_SDA, VSYS_OR, ~nc~U701~10
+  WB_BST (37.99,37.53) -> (28.22,28.00): blocked by GND, PD_3V3, +1V8, +3V3, +5V, AMPR_SD, CAN_SPLIT, DOCK_PGOOD, HDQ_1V8, P5_FB, PD_1V5, USBC_DN, USBC_DP, VSYS_OK, VSYS_OR, WB_FB, WB_HO, WB_ILIM, WB_LO, WB_RT, WB_SW, WB_VCC, ~nc~U22~5, ~nc~U22~8, ~nc~U22~9, ~nc~U3~12, ~nc~U3~18, ~nc~U3~19, ~nc~U9~3
+  P5_PG (29.67,43.99) -> (26.44,32.94): blocked by +5V_MOD, CHG_VIN, HDQ_1V8, OR4_CAP, OR4_G, P5_EN, P5_SW, P5_VREG, V12, VSYS_OR, +1V8, GND, PACK_CHG, PACK_HDQ, USBC_DN, USBC_DP, VBUS_C, WB_COMP
+  P5_SS (26.83,42.44) -> (27.44,32.94): blocked by CHG_VIN, P5_EN, P5_SW, V12, VBUS_C, VBUS_PD, VSYS_OR, +5V_MOD, GND, OR3_CAP, OR4_G, P5_FB, P5_VREG, PACK_CHG, PACK_HDQ, USBC_DN, USBC_DP, WB_COMP, WB_CZ, WB_RC3
+  PD_IRQ (28.95,24.47) -> (44.12,14.60): blocked by +5V, DESER_PWDN_1V8, PCIE_TX1_P, PCIE_TX2_N, PMIC_BBAT, GND, PCIE_TX0_N, PCIE_TX0_P, PCIE_TXC2_N, PDC_IRQ, PD_SDA, +1V8, +3V3_M2, ALS_INT_1V8, AMPL_SD, CAN_RX, CAN_TX, DOCK_PGOOD, FAN_PWM_1V8, FAN_TACH, HDQ_1V8, M2_SW, MIC_ON, MUTE_STATUS, MUTE_SW, PCIE1_TXC_N, PCIE1_TXC_P, PCIE1_TX_N, PCIE_TX2_P, PCIE_TX3_N, PCIE_TXC0_N, PCIE_TXC0_P, PCIE_TXC2_P, PCIE_TXC3_N, PD_SCL, POWER_EN, SIOA_T, SIOB_T, USBC_DN, VBUS_C, VWIDE, WB_HO, WB_SW, ~nc~J30~5, ~nc~U1~131
+  P5_BOOT (31.14,38.52) -> (25.04,33.67): blocked by CHG_VIN, P5_SW, GND, HDQ_1V8, OR4_G, P5_EN, P5_MODE, P5_VREG, PACK_CHG, USBC_DN, USBC_DP, VBUS_C, VSYS_OR, WB_COMP
+  M2_PG (48.50,23.37) -> (45.68,17.47): blocked by M2_EN, M2_VREG, PCIE_TX0_P, PWR_HOLD, VSYS_OR, +1V8, DESER_PWDN_1V8, DOCK_PGOOD, EF_ILIM, EF_IMON, EF_OVP, EF_PGTH, ESTOP_RUN_1V8, GND, M2_BOOT, M2_MODE, M2_SW, MUTE_SW, PCIE1_TXC_N, PWR_HOLD3, SIOA_T, USBC_DP, VWIDE
+  PWR_HOLD (48.19,22.42) -> (47.95,18.49): blocked by +1V8, GND, DESER_PWDN_1V8, DOCK_PGOOD, EF_IMON, EF_PGTH, ESTOP_RUN_1V8, M2_EN, M2_VREG, PCIE_TX0_P, PWR_HOLD3, SIOA_T, USBC_DP, VSYS_OR, VWIDE
+  M2_MODE (51.76,22.46) -> (45.68,18.47): blocked by +1V8, DESER_PWDN_1V8, M2_VREG, PCIE_TX0_P, +3V3, +3V3_M2, DESER_PWDN, DOCK_PGOOD, EF_IMON, EF_PGTH, ESTOP_RUN_1V8, GND, M2_EN, PCIE_TXC0_P, PWR_HOLD3, SIOA_T, USBC_DP, VWIDE
+  +5V (49.16,29.20) -> (55.38,32.45): blocked by +3V3, CAN_SPLIT, CHUK_48V, GND, DESER_X2, CANL, CAN_STBY, CHUK_EN, DESER_X1, EF_OVP, EF_SHDN, EF_UVLO, PD_SDA
+  PCIE_WAKE (29.38,6.41) -> (45.12,0.96): blocked by keepout, FORCE_REC, GND, PCIE1_CLK_N, PCIE1_RX_N, PCIE_RX1_N, PCIE_TXC3_P, POCB, VWIDE, PCIE_RX3_N, +3V3_M2, CAM0_SCL, COAXA, PCIE1_CLK_P, PCIE1_RX_P, PCIE_RST, PCIE_RX0_P, PCIE_RX2_N, PCIE_RX2_P, PCIE_RX3_P, PCIE_TX3_P, PCIE_TXC1_N, SIOB_T, WIFI_WDIS2, ~nc~J31~67, ~nc~U1~164
+  PCIE_RX1_P (22.25,5.72) -> (41.38,6.40): blocked by PCIE1_RX_N, PCIE_RX1_N, PCIE_RX2_N, PCIE_RX2_P, PCIE_TX3_P, VWIDE, GND, PCIE_RX3_N, PCIE_RX3_P, PCIE1_CLK_N, +3V3_M2, CAM0_SCL, CAN_RX, CAN_TX, COAXA, COAXB, FORCE_REC, I2S_DOUT, I2S_FS, I2S_SCLK, PCIE1_CLK_P, PCIE1_RST, PCIE1_RX_P, PCIE_RST, PCIE_TXC2_N, PCIE_TXC2_P, PCIE_TXC3_N, PCIE_TXC3_P, PCIE_WAKE, PD_SCL, PD_SDA, POCB, SIOB_T, ~nc~J31~67, ~nc~U1~162, ~nc~U1~164, ~nc~U1~186, ~nc~U1~188, ~nc~U1~196, ~nc~U1~204, ~nc~U1~206, ~nc~U1~208, ~nc~U1~210
+  PD_SDA (42.55,34.18) -> (38.21,30.27): blocked by +1V8, ALS_INT, IMU_SA0, PD_SCL, GND, +3V3, AMPL_SD, CANL, CAN_RX, CAN_SPLIT, IMU_INT_1V8, PMIC_BBAT, USBC_DP, ~nc~U701~8, ~nc~U701~9
   +5V_MOD (33.41,38.77) -> (32.84,37.94): blocked by -
-  CAM0_D0_N (75.12,14.60) -> (69.88,22.73): blocked by -
-  GND (49.25,23.53) -> (35.80,2.49): blocked by -
-  HDMI_CEC (61.43,23.25) -> (74.50,24.25): blocked by -
+  CHUK_EN (38.73,50.65) -> (52.08,30.86): blocked by -
+  GND (51.35,21.07) -> (35.80,2.49): blocked by -
   HDMI_SDA_1V8 (60.08,24.45) -> (51.62,14.60): blocked by -
-  HD_CK_P (52.98,2.11) -> (74.50,25.75): blocked by -
+  HD_TX1_N (56.73,2.54) -> (74.50,27.75): blocked by -
   HD_TX2_P (61.47,3.62) -> (74.50,30.25): blocked by -
-  HUB_RST (72.41,37.25) -> (72.39,37.25): blocked by -
-  MIC_5V (57.46,34.78) -> (57.46,33.82): blocked by -
-  MIC_ON (55.43,32.95) -> (55.18,32.87): blocked by -
-  PACK_HDQ (10.15,48.03) -> (35.47,44.54): blocked by -
-  PD_SDA (49.28,29.38) -> (26.38,6.41): blocked by -
-  SIOA_P (65.92,27.35) -> (65.69,26.92): blocked by -
-  T1_P21 (55.10,47.22) -> (54.56,44.66): blocked by -
-  T1_TRD_P (57.02,46.10) -> (57.00,46.10): blocked by -
-  T1_XO (54.85,49.55) -> (55.10,49.50): blocked by -
+  HUB_CR (66.09,35.67) -> (66.07,35.67): blocked by -
+  HUB_RST (69.10,32.74) -> (70.53,32.73): blocked by -
+  LAN_XI (50.51,38.29) -> (39.46,41.79): blocked by -
+  PDC_IRQ (41.41,36.91) -> (28.95,21.27): blocked by -
+  V12 (28.28,45.43) -> (10.88,23.99): blocked by -
