@@ -155,6 +155,10 @@ TWIN_SH = os.environ.get('ROSE_ARM_TWIN_SH') == '1'
 MAX = SIZE == 'v10' and TWIN_SH and not LYMB_MINI and not os.environ.get('ROSE_ARM_MOTORS')
 if MAX and os.environ.get('LYMB_MAX_RS03', '1') == '1':
     J6M = RS03
+if MAX and not os.environ.get('ROSE_ARM_J3'):
+    # 2026-12-18 (Cam: "all of the above"): the max's upper-arm roll is an RS04 - with the RS02 it couldn't hold the arm
+    # alone with the forearm swung out level to the side (-0.23 kg); straight out never loads J3
+    J3M = RS04
 NO_J5 = os.environ.get('ROSE_ARM_NO_J5', '1' if SIZE in ('mini', 'v10') else '0') == '1'
 if os.environ.get('ROSE_ARM_LEN'):         # upper,fore in mm
     UPPER, FORE = (float(v) / 1e3 for v in os.environ['ROSE_ARM_LEN'].split(','))
