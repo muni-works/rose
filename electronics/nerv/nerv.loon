@@ -358,20 +358,32 @@
 
 
 ;; ==== PoE PSE: 48 V -> 54 V boost (LM5122) + TPS23881B1, 802.3bt Type 4 (4-pair, 90 W) ====
-;; Boost: UVLO 30 V on (1.2 V: 240k / 10k). RT 36k ~ 250 kHz (20k = 450 kHz, SNVS954 6.5). FB 442k / 10k
-;; = 54.2 V. Above 54 V in (never on a 12S pack, 50.4 V max) the high-side FET passes through.
-;; Compensation, RSLOPE, L and RCS are first-pass values: calc vs SNVS954 9.2 OPEN.
+;; Boost per SNVS954H 8.2.2, design point VIN(min) 30 V (UVLO), 54 V out, 95 W (1.76 A), eff 0.95 -> IIN 3.33 A.
+;;   D = 0.444, fSW 250 kHz (RT 36k; 20k = 450 kHz). LIN = VIN/(IIN x 0.3) / fSW x (1 - VIN/VOUT) = 53u -> 47u.
+;;   IPEAK = 3.33 + 0.5 x 30/(47u x 250k) x 0.444 = 3.9 A. RS = 75 mV / (3.9 A x 1.4) = 13.7m -> 12m (5.9 A
+;;   peak limit, 0.18 W). RSLOPE > 8e9/fSW = 32k; = L x 6e9 / ((K x VOUT - VINmin) x RS x 10), K = 1 -> 98k -> 100k.
+;;   RHP zero = RLOAD D'^2 / (2 pi L) = 32 kHz -> crossover 5 kHz. RCOMP = fC pi RS RFB2 AS COUT / D' with RFB2 442k,
+;;   AS 10, COUT ~53u effective -> 78.7k. CCOMP on the load pole (2/(RLOAD COUT) = 196 Hz) -> 10n. CHF 39p (50 kHz).
+;;   Output ripple (6x 2.2u 100V eff ~4.8u + 47u hybrid) ~0.5 V. tSS = 0.1u x 1.2 / 10u x (1 - 36/54) = 4 ms.
+;;   DBST external, low leakage, > VSW + 16 V. Bench: step-load the loop (SNVS954 8.1.1). FB 442k / 10k = 54.2 V.
 ;; PSE: AUTO = 7.68k || 10n -> autonomous 4-pair 90 W on all channels (SLVSF Table 8-16): nogn powers up
 ;; with no firmware. Channels 1 + 2 = one 4-pair port (alt A on 1-2/3-6, alt B on 4-5/7-8). RSENSE 0.200 R.
 ;; Unused channels 3-8: SEN to KSENS, GAT and DRAIN open. TEST0-5 open. A1-A4 internal pull-ups (address).
 
 [part "U22" "nerv:LM5122" "LM5122PWPR (54 V boost)" "Package_SO:HTSSOP-24-1EP_4.4x7.8mm_P0.65mm_EP3.4x7.8mm_Mask2.4x4.68mm_ThermalVias"
-  #["6" "VBUS48" "5" "VBUS48" "4" "BST_CSN" "8" "BST_UVLO" "9" "BST_SS" "10" "BST_RT" "11" "GND" "12" "BST_FB" "13" "BST_COMP"
+  #["6" "BST_VIN" "5" "BST_CSP" "4" "BST_CSNF" "8" "BST_UVLO" "9" "BST_SS" "10" "BST_RT" "11" "GND" "12" "BST_FB" "13" "BST_COMP"
     "14" "BST_SLOPE" "15" "GND" "16" "BST_RES" "17" "GND" "18" "BST_LO" "19" "BST_VCC" "22" "BST_SW" "23" "BST_HO" "24" "BST_BT"
     "2" "GND" "25" "GND"]]
-[part "R48" "Device:R" "5m 1W (RCS, OPEN)" "Resistor_SMD:R_2010_5025Metric"
+[part "R48" "Device:R" "12m 1% 1W (RS: 5.9 A peak limit)" "Resistor_SMD:R_2010_5025Metric"
   #["1" "VBUS48" "2" "BST_CSN"]]
-[part "L3" "Device:L" "15u 6A shielded (MPN OPEN)" "Inductor_SMD:L_Bourns_SRP1038C_10.0x10.0mm"
+[r "R76" "100 (CS filter)" "VBUS48" "BST_CSP"]
+[r "R77" "100 (CS filter)" "BST_CSN" "BST_CSNF"]
+[c "C74" "100p (CS filter)" "BST_CSP" "BST_CSNF"]
+[rhv "R78" "3.3 (VIN filter)" "VBUS48" "BST_VIN"]
+[cfp "C75" "470n 100V (VIN filter)" C0603 "BST_VIN" "GND"]
+[part "D10" "Device:D" "BAS316 100V low leakage (DBST, leakage at temp OPEN)" SOD323
+  #["1" "BST_BT" "2" "BST_VCC"]]
+[part "L3" "Device:L" "47u Isat>=6A shielded 12.5 mm (Bourns SRP1245A-470M class; Isat OPEN)" "Inductor_SMD:L_Bourns_SRP1245A"
   #["1" "BST_CSN" "2" "BST_SW"]]
 [part "Q7" "nerv:NMOS_LFPAK56" "100V N-FET LFPAK56, boost low (MPN OPEN)" LFPAK
   #["4" "BST_LO" "1" "GND" "2" "GND" "3" "GND" "5" "BST_SW"]]
@@ -383,10 +395,11 @@
 [r "R50" "10k (UVLO 30 V)" "BST_UVLO" "GND"]
 [c "C51" "100n (SS)" "BST_SS" "GND"]
 [r "R51" "36k (RT ~250 kHz)" "BST_RT" "GND"]
-[r "R52" "40.2k (RSLOPE, OPEN)" "BST_SLOPE" "GND"]
+[r "R52" "100k (RSLOPE, K = 1)" "BST_SLOPE" "GND"]
 [c "C52" "470n (RES)" "BST_RES" "GND"]
-[r "R53" "10k (COMP, OPEN)" "BST_COMP" "BST_CZ"]
-[c "C53" "22n (COMP, OPEN)" "BST_CZ" "GND"]
+[r "R53" "78.7k (RCOMP, 5 kHz crossover)" "BST_COMP" "BST_CZ"]
+[c "C53" "10n (CCOMP)" "BST_CZ" "GND"]
+[c "C76" "39p (CHF)" "BST_COMP" "GND"]
 [rhv "R54" "442k 1%" "VPSE54" "BST_FB"]
 [r "R55" "10k 1%" "BST_FB" "GND"]
 [cfp "C54" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
@@ -394,9 +407,13 @@
 [cfp "C56" "2.2u 100V X7S" C1210 "VPSE54" "GND"]
 [cfp "C57" "2.2u 100V X7S" C1210 "VPSE54" "GND"]
 [cfp "C58" "2.2u 100V X7S" C1210 "VPSE54" "GND"]
-[part "C59" "Device:C_Polarized" "47u 100V alu (OPEN)" "Capacitor_SMD:CP_Elec_8x10.5"
+[cfp "C77" "2.2u 100V X7S" C1210 "VPSE54" "GND"]
+[cfp "C78" "2.2u 100V X7S" C1210 "VPSE54" "GND"]
+[cfp "C79" "2.2u 100V X7S (CIN)" C1210 "VBUS48" "GND"]
+[part "C59" "Device:C_Polarized" "47u 100V polymer-hybrid, low ESR (MPN OPEN)" "Capacitor_SMD:CP_Elec_8x10.5"
   #["1" "VPSE54" "2" "GND"]]
 [flag "PF10" "VPSE54"]
+[flag "PF16" "BST_VIN"]
 
 [part "U23" "nerv:TPS23881B1" "TPS23881B1RTQR" "Package_DFN_QFN:QFN-56-1EP_8x8mm_P0.5mm_EP5.6x5.6mm_ThermalVias"
   #["17" "VPSE54" "43" "+3V3" "21" "GND" "46" "GND" "57" "GND"

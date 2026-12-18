@@ -18,8 +18,26 @@
 - **EN/UVLO threshold is 1.0 V** (Table 5-1), not 1.2 V. The input divider changed to 470k / 16.2k, which is 30 V on. Port ENs (3.0 V from the MCU, ~0.35 V when STOP pulls them through a BAT54) clear the threshold both ways.
 - Frees 4 MCU pins (the old per-port CUT pins).
 
+## Boost calculated 2026-12-17 (LM5122, SNVS954H §8.2.2)
+Design point: VIN(min) 30 V, 54 V out, 95 W. The full working is in the nerv.loon comment block.
+
+| Part | Value |
+|---|---|
+| fSW | 250 kHz (RT 36k) |
+| L | 47 µH, Isat ≥ 6 A |
+| RS | 12 mΩ (5.9 A peak limit) |
+| RSLOPE | 100k (K = 1) |
+| RCOMP / CCOMP / CHF | 78.7k / 10 nF / 39 pF (5 kHz crossover, RHP zero at 32 kHz) |
+| Output caps | 6 × 2.2 µF 100 V ceramic + 47 µF hybrid, ~0.5 V ripple |
+| Soft start | 4 ms |
+
+- **Added:** an external bootstrap diode (BAS316), the RS sense filter (100 Ω / 100 pF) and the VIN RC filter (3.3 Ω / 470 nF). The datasheet lists all three.
+- **Open:**
+  - The inductor MPN and its Isat.
+  - BAS316 leakage when hot.
+  - Bench step-load test of the loop. The calculation uses the datasheet's simplified single-pole model.
+
 ## Open: verify before layout
-- **LM5122 compensation, RSLOPE, RCS and L.** First-pass values; calculate per SNVS954 §9.2.
 - **TPS48111 thresholds.** EN/UVLO and VOS_SET reference (SLUSEE5E).
 - **LM74700 65 V abs max** vs the SMBJ58A clamp (93.6 V).
 - **Parts picked 2026-12-17:**
