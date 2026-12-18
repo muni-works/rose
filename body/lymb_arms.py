@@ -1,0 +1,186 @@
+"""rose's arms are two Lymb Pros (arm/rose_fork.py at ROSE_ARM=v10, kit frame, nub tool), Cam 2026-12-18.
+
+The body build (variant key arms='lymb', full only) drops its own arm parts and places the arm model's here:
+  parts(J, pose)   [(name.la / name.ra, trimesh)] in the body frame, mm: the skin shells, link by link, plus hulls of
+                   the J1 can + chest adapter ('lymb-j1') and of the nub ('lymb-tool')
+  loon(J, pose)    the posed arms as a loon fragment (structure + skin STLs), for vcad_export
+  masses(J, pose)  [(side, link, kg, centre of mass in the body frame mm)], from arm/fork_checks.masses()
+
+rose_fork reads its configuration from the environment at import and works in metres, so the arm is built by a child
+process (as arm/render_v10.py does) and cached under body/.lymb/. The placement is render_v10.scene_body2's: J1 on the
+body's shoulder-pitch axis, its output face flush on the flank, the chest adapter down to the torso side plate.
+"""
+import hashlib
+import json
+import math
+import os
+import pickle
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ARM = os.path.join(HERE, '..', 'arm')
+CACHE = os.path.join(HERE, '.lymb')
+ENV = {'ROSE_ARM': 'v10', 'ROSE_ARM_TOOL': 'nub', 'ROSE_ARM_BARE': '0', 'ROSE_ARM_PEDESTAL': '0'}
+FLANK_Y = 186.6        # the chest cover's flank at shoulder height (k1_design y_cap): J1's output face
+# per side (+1 left, -1 right). J1 = shoulder pitch (- = forward on the left), J2 = roll, J3 = upper-arm roll
+POSES = {
+    'zero': {1: {}, -1: {}},
+    'rest': {1: dict(J1_yaw=-8, J2_sho_pitch=-4, J3_upper_roll=90, J4_elbow=-25, J6_wrist_pitch=-10),
+             -1: dict(J1_yaw=8, J2_sho_pitch=-4, J3_upper_roll=-90, J4_elbow=-25, J6_wrist_pitch=-10)},
+    'reach': {1: dict(J1_yaw=-75, J2_sho_pitch=-4, J3_upper_roll=90, J4_elbow=-15, J6_wrist_pitch=-10),
+              -1: dict(J1_yaw=75, J2_sho_pitch=-4, J3_upper_roll=-90, J4_elbow=-15, J6_wrist_pitch=-10)},
+    'carry': {1: dict(J1_yaw=-20, J2_sho_pitch=-6, J3_upper_roll=90, J4_elbow=-95, J6_wrist_pitch=0),
+              -1: dict(J1_yaw=20, J2_sho_pitch=-6, J3_upper_roll=-90, J4_elbow=-95, J6_wrist_pitch=0)},
+}
+
+
+def body_R0(s):
+    """arm frame -> body: J1 axis (arm z) lateral out, the upper arm (arm x) hanging down, J2 axis (arm y) fore-aft."""
+    ex, ez = (0.0, 0.0, -1.0), (0.0, float(s), 0.0)
+    ey = (ez[1] * ex[2] - ez[2] * ex[1], ez[2] * ex[0] - ez[0] * ex[2], ez[0] * ex[1] - ez[1] * ex[0])
+    return [[ex[i], ey[i], ez[i]] for i in range(3)]
+
+
+# ---------------------------------------------------------------- child (arm environment)
+def child(spec):
+    sys.path.insert(0, ARM)
+    import numpy as np
+    import trimesh
+    import rose_fork as F
+    import skin_v10 as S
+    import fork_checks as FC
+    s = spec['s']
+    q = {k: math.radians(v) for k, v in spec['q'].items()}
+    R0 = np.array(body_R0(s))
+    at = np.array(spec['at'])                                             # m, body frame: the arm's origin
+    T0 = F.fk(q)
+    W = {k: (R0 @ np.array(Rk), R0 @ np.array(tk) + at) for k, (Rk, tk) in T0.items()}
+    place = lambda link, V: np.asarray(V) @ W[link][0].T + W[link][1] * 1e3   # link-origin mm -> body mm
+    meshes = []
+    for nm, link, m, mat in S.skin_meshes():
+        meshes.append(('lymb-' + nm, link, place(link, m.vertices), np.asarray(m.faces)))
+    for nm, link in (('j1', 'base'), ('tool', 'tool')):
+        h = trimesh.convex.convex_hull(np.asarray(S.link_points(link)))
+        meshes.append(('lymb-' + nm, link, place(link, h.vertices), np.asarray(h.faces)))
+    local = [('lymb-' + nm, link, np.asarray(m.vertices), np.asarray(m.faces)) for nm, link, m, mat in S.skin_meshes()]
+    local.append(('lymb-tool', 'tool', np.asarray(S.link_points('tool')), None))
+    fks = []
+    for qq in spec.get('fk', []):                                         # frames only, for sweeps: {link: (R, t mm)} per pose
+        Tq = F.fk({k: math.radians(v) for k, v in qq.items()})
+        fks.append({k: (R0 @ np.array(Rk), (R0 @ np.array(tk) + at) * 1e3) for k, (Rk, tk) in Tq.items()})
+    frag = S.frag(q, at=tuple(at), R0=tuple(tuple(r) for r in R0.tolist()), prefix='b' + spec['t'], outdir=spec['stl'],
+                  skin=True, skip={('base', 'base')}, stl_tag='lymb-' + spec['t'])
+    mass = []
+    for link, kg, x in FC.masses():
+        l = link if link in W else 'upper'                                # the harness: spread along the arm, booked at its x
+        if link == 'harness':
+            l = 'fore' if x > F.UPPER else 'upper'
+        p = np.array(F.xf(T0, l, (x, 0.0, F.Z_SH)))
+        mass.append((link, float(kg), (R0 @ p + at) * 1e3))
+    # on the body the foot and the desk pedestal are not there: book what is left of 'base' at J1
+    out = dict(local=local, fk=fks, links=[l[0] for l in F.LINKS], meshes=meshes, loon=frag, mass=mass, mats=F.MATERIALS, skin_mats=S.SKIN_MATS,
+               j1_L=F.J1M['L'] * 1e3, t_foot=F.T_FOOT * 1e3, ped_h=F.PED_H * 1e3,
+               motors={k: [n for n in ('RS00', 'RS02', 'RS03', 'RS04', 'RS06', 'EDU05') if getattr(F, n, None) is getattr(F, k)][0]
+                       for k in ('J1M', 'J2M', 'J3M', 'J4M', 'J6M', 'J7M')},
+               j2=(R0 @ np.array(F.ORIGIN['upper']) + at) * 1e3, reach=float(F.W) * 1e3, upper=F.UPPER * 1e3)
+    pickle.dump(out, open(spec['out'], 'wb'))
+
+
+# ---------------------------------------------------------------- parent (body environment)
+def _key():
+    h = hashlib.md5()
+    for fn in sorted(os.listdir(ARM)):
+        if fn.endswith(('.py', '.json')):
+            h.update(open(os.path.join(ARM, fn), 'rb').read())
+    h.update(open(__file__, 'rb').read())
+    return h.hexdigest()[:10]
+
+
+_MEM = {}
+
+
+def build(J, pose='rest', lift=0.0, fk=()):
+    """{'l': child dict, 'r': child dict} for a pose (a name in POSES, or {1: q, -1: q} in degrees)."""
+    import k1_structure as KS
+    qs = POSES[pose] if isinstance(pose, str) else pose
+    out = {}
+    for side, s, t in (('Left', 1, 'l'), ('Right', -1, 'r')):
+        P = KS.upper_layout(J, side)
+        sp = P['sp'][0]
+        plate = abs(sp[1]) - KS.ARM()['L'] / 2 - KS.G                       # the torso side plate's outer face
+        sig = hashlib.md5(json.dumps([_key(), t, round(lift, 3), [sorted(q_.items()) for q_ in (fk[s] if fk else [])], sorted(qs[s].items()), [round(float(v), 3) for v in sp], round(plate, 3)]).encode()).hexdigest()[:12]
+        if sig not in _MEM:
+            os.makedirs(CACHE, exist_ok=True)
+            fn = os.path.join(CACHE, 'arm-%s-%s.pkl' % (t, sig))
+            if not os.path.exists(fn):
+                # the chest adapter's height puts J1's face on the flank; it needs J1's length, so ask the child twice
+                ped = _ped_h(plate)
+                at = [sp[0] / 1e3, s * (plate + ped) / 1e3, (sp[2] + lift) / 1e3]
+                spec = dict(s=s, t=t, q=qs[s], fk=list(fk[s]) if fk else [], at=at, out=fn, stl=os.path.join(CACHE, 'stl'))
+                r = subprocess.run([sys.executable, os.path.abspath(__file__), '--child', json.dumps(spec)], capture_output=True, text=True,
+                                   env=dict(os.environ, **ENV, ROSE_ARM_PED_H='%.5f' % (ped / 1e3), ROSE_ARM_SIDE=t))
+                if r.returncode:
+                    raise SystemExit(r.stderr[-3000:])
+            _MEM[sig] = pickle.load(open(fn, 'rb'))
+        out[t] = _MEM[sig]
+    return out
+
+
+def _ped_h(plate):
+    """chest adapter height (mm): FLANK_Y - side plate - foot plate - J1's length."""
+    if 'ped' not in _MEM:
+        code = "import sys; sys.path.insert(0, %r); import rose_fork as F; print(F.T_FOOT * 1e3 + F.J1M['L'] * 1e3)" % ARM
+        r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, env=dict(os.environ, **ENV))
+        if r.returncode:
+            raise SystemExit(r.stderr[-3000:])
+        _MEM['ped'] = float(r.stdout.strip().splitlines()[-1])
+    return FLANK_Y - plate - _MEM['ped']
+
+
+def parts(J, pose='rest'):
+    import trimesh
+    out = []
+    for t, d in build(J, pose).items():
+        for nm, link, V, Fc in d['meshes']:
+            out.append(('%s.%sa' % (nm, t), trimesh.Trimesh(V, Fc, process=False)))
+    return out
+
+
+def link_of(name):
+    """the arm link a part rides on ('lymb-upper-b.la' -> its link), for the range-of-motion bodies."""
+    return _LINKS.get(name.split('.')[0])
+
+
+_LINKS = {}
+
+
+def loon(J, pose='rest', lift=0.0, outdir=None):
+    """(materials, fragment) for a scene: both arms posed in the body frame lifted by `lift` mm (soles on z = 0).
+    The skin STLs are copied beside the scene (outdir) - the fragment imports them by bare file name."""
+    import shutil
+    sys.path.insert(0, ARM)
+    import scenarios as SC
+    B = build(J, pose, lift)
+    frag = '\n'.join(B[t]['loon'] for t in 'lr')
+    for a, b in SC.PHOTO_RENAME.items():
+        frag = frag.replace(a, b)
+    if outdir:
+        import re
+        for fn in set(re.findall(r'"(lymb-[^"]+\.stl)"', frag)):
+            if not os.path.exists(os.path.join(outdir, fn)):
+                shutil.copy(os.path.join(CACHE, 'stl', fn), os.path.join(outdir, fn))
+    return SC.PHOTO_MATERIALS + B['l']['mats'] + '\n' + B['l']['skin_mats'], frag
+
+
+def masses(J, pose='rest'):
+    out = []
+    for t, d in build(J, pose).items():
+        for link, kg, p in d['mass']:
+            out.append((t, link, kg, p))
+    return out
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == '--child':
+        child(json.loads(sys.argv[2]))

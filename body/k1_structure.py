@@ -33,7 +33,7 @@ VARIANTS = {
     # full: the 2 m humanoid (Booster T2 / Unitree H2 class) in the mini's design language. RobStride for now (rana
     # in v2): the RS04 (120 N.m) is the largest they make, so the legs are torque-short (hip/knee need ~530 N.m at
     # 2 m, full/SIZING.md) -- this is a packaging/kinematics/look model until the rana actuators exist.
-    'full': dict(scale=170.3 / 94.0, big='rs04', yaw='rs04', arm='rs04', ankle='rs04', head='rs02', arm_out=32.0,
+    'full': dict(arms='lymb', scale=170.3 / 94.0, big='rs04', yaw='rs04', arm='rs04', ankle='rs04', head='rs02', arm_out=32.0,
                  ankle_f=None, head_z=395.5, flat=1.3, shin_gap=6.4, web_x=None, hub_bore=None, elbow_dz=0.0,
                  foot_drop=0.0, pocket=(68.0, 79.0), plate_t=6.35, waist='rs04', waist_dz=100.0, wrist='rs00', wrist_ujoint=True, ky=0.85, trunk_kx=0.88, leg_in=30.0, torso_lean=0.25),
 }

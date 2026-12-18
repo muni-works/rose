@@ -1,0 +1,69 @@
+"""rose (full) with two Lymb Pros: arm mass link by link, what changed against the body's own arms, and the static
+loads the arms put on the shoulder (J1) and the waist. Run from body/:  python lymb_check.py
+
+Arm masses and centres of mass come from the arm model (arm/fork_checks.masses(), skinned, nub tool) through
+lymb_arms. The body has no whole-body mass model at full size, so the waist rows are the ARMS' share only."""
+import collections
+import numpy as np
+import k1_structure as KS
+
+KS.use('full')
+import k1_design as KD
+import quad as Q
+import lymb_arms as LA
+
+G = 9.81
+J, M = KS.world()
+B = LA.build(J, 'zero')
+d = B['l']
+j2 = d['j2']
+rows = collections.OrderedDict()
+for t, link, kg, p in LA.masses(J, 'zero'):
+    if t != 'l':
+        continue
+    r = rows.setdefault(link, [0.0, 0.0])
+    r[0] += kg; r[1] += kg * (j2[2] - p[2])                              # lever: along the hanging arm, below J2
+print('Lymb Pro on rose, per arm (skinned, nub). Motors: ' + ', '.join('%s %s' % (k[:2], v) for k, v in d['motors'].items()))
+print('  J2 axis at |y| %.1f, z %.1f (J1 axis: same x, z); chest adapter %.1f mm; reach J2 -> wrist %.0f mm' % (abs(j2[1]), j2[2], d['ped_h'], d['reach']))
+print('  %-10s %7s %14s' % ('link', 'kg', 'CoM below J2'))
+for link, (kg, mx) in rows.items():
+    print('  %-10s %7.2f %11.0f mm' % (link, kg, mx / kg if kg else 0))
+m_arm = sum(r[0] for r in rows.values())
+moving = {k: v for k, v in rows.items() if k not in ('base', 'turret')}       # what swings about J1 with a lever
+m_mov, mom = sum(r[0] for r in moving.values()), sum(r[1] for r in moving.values()) / 1e3
+print('  total %.2f kg per arm, %.2f kg for the pair; past J2 %.2f kg at %.0f mm' % (m_arm, 2 * m_arm, m_mov, mom / m_mov * 1e3))
+
+# the body's own arm, for the change
+KS.V['arms'] = None
+own = [(n, m) for n, m in KD.structure(KD.design()) if n.endswith('.la')]
+KS.V['arms'] = 'lymb'
+mot = collections.Counter(n.split('-')[0] for n, _ in own if n.startswith('rs'))
+kg_mot = sum(Q.MOTORS[k]['kg'] * c for k, c in mot.items())
+kg_al = sum(abs(m.volume) for n, m in own if not n.startswith('rs')) / 1e6 * 2.7
+print('\nthe body\'s own arm (dropped): motors %s = %.2f kg, plates + wrist + hand %.2f kg (as aluminium), no skin counted -> %.2f kg'
+      % (dict(mot), kg_mot, kg_al, kg_mot + kg_al))
+print('  change per arm %+.2f kg, pair %+.2f kg' % (m_arm - kg_mot - kg_al, 2 * (m_arm - kg_mot - kg_al)))
+new = collections.Counter(v.lower() for v in d['motors'].values())
+print('  motors per arm: was %s, now %s' % (dict(mot), dict(new)))
+
+R4 = Q.MOTORS['rs04']
+tool_x = d['reach'] / 1e3 + 0.125                                          # payload at the chuk flange: 625 mm from J2 (arm/V10.9.md)
+print('\nshoulder pitch J1 (RS04: %.0f N.m continuous, %.0f peak), arm straight out forward' % (R4['cont'], R4['peak']))
+for pl in (0.0, 1.0, 1.58, 3.0):
+    tq = (mom + pl * tool_x) * G
+    print('  payload %.2f kg   %5.1f N.m   %.2fx continuous' % (pl, tq, R4['cont'] / tq))
+print('  (arm/V10.9.md rates the arm at 1.58 kg straight out: J2, the same motor on the same lever, binds)')
+
+W = KS.waist_layout()
+wp, wr = W['pitch'][0], W['roll'][0]
+print('\nwaist (RS04 each axis), the ARMS\' share only; the chest and head come on top')
+x_sh = j2[0] - wp[0]
+for pl in (0.0, 1.0, 1.58):
+    tq = 2 * G * ((m_arm - m_mov) * x_sh / 1e3 + m_mov * (x_sh / 1e3 + mom / m_mov) + pl * (x_sh / 1e3 + tool_x))
+    print('  pitch, both arms straight out forward, %.2f kg each hand   %5.1f N.m   %.0f %% of continuous, %.0f %% of peak' % (pl, tq, 100 * tq / R4['cont'], 100 * tq / R4['peak']))
+y_sh = abs(j2[1]) - abs(wr[1])
+for pl in (0.0, 1.0, 1.58):
+    tq = G * (mom + pl * (y_sh / 1e3 + tool_x))                          # the hanging arm's own weight cancels the raised arm's at the shoulder
+    hang = 0.0
+    print('  roll, one arm straight out sideways, %.2f kg in the hand (other arm hanging)   %5.1f N.m   %.0f %% of continuous, %.0f %% of peak'
+          % (pl, tq - hang, 100 * (tq - hang) / R4['cont'], 100 * (tq - hang) / R4['peak']))

@@ -4,6 +4,7 @@ than the joints, a swell for thigh / calf / forearm), the hip pitch-roll-yaw clu
 our own chest + pelvis blocks with the accent waist, an egg helmet with a visor band, shoes, mittens.
 K1 frame: x fore, y left, z up (mm). Joint positions + axes from the K1 URDF (arms lowered)."""
 import math
+import os
 import numpy as np
 import k1_structure as KS, trimesh
 from manifold3d import CrossSection, FillRule, Manifold, Mesh, OpType, JoinType
@@ -725,7 +726,8 @@ def design():
     hp_ = J['Head_pitch']['p']
     for s in (1, -1):
         add(f'puck-ear.{"l" if s > 0 else "r"}', cyl(np.array([hp_[0], s * (hw - 1.0), hc[2] - hh * 0.02]), [0, 1.0, 0], 17.0, 4.0))
-    return out if JOINT_CAPS else [(n, m) for n, m in out if not n.startswith('puck-')]   # caps off: plain satin drums, like the K1
+    out = out if JOINT_CAPS else [(n, m) for n, m in out if not n.startswith('puck-')]   # caps off: plain satin drums, like the K1
+    return own_arms_off(out)
 
 
 PERM = {0: np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0.]]), 1: np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0.]]), 2: np.eye(3)}
@@ -747,12 +749,23 @@ def clip(plate, shell, wall=2.0):
     return tm(parts[0])                                        # router-cut part = the main body (drops slivers)
 
 
+def own_arms_off(parts):
+    """arms='lymb' (full): the body's own arm parts (.la / .ra) go; lymb_arms places two Lymb Pros instead."""
+    if KS.V.get('arms') != 'lymb':
+        return parts
+    return [(n, m) for n, m in parts if not n.endswith(('.la', '.ra'))]
+
+
 def structure(out=None):
     """the plate frame clipped inside its shells; motors pass through untouched."""
     out = out or design()
     S = Manifold.batch_boolean([Manifold(Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
                                 for n, m in out if n.split('-')[0] in ('cover', 'puck', 'trim', 'accent')], OpType.Add)
-    return [(n, m if (n.startswith(('rs', 'elec', 'node', 'cover-baffle', 'cortex-', 'dock-')) or 'hipR' in n or 'elbowE2' in n or 'yokeP2' in n or n.startswith(('waist-', 'wrist-', 'torso-rail', 'torso-latch', 'pelvis-deck', 'cable-'))) else clip(m, S)) for n, m in KS.structure()]   # these span a joint's parting gap
+    C = [(n, m if (n.startswith(('rs', 'elec', 'node', 'cover-baffle', 'cortex-', 'dock-')) or 'hipR' in n or 'elbowE2' in n or 'yokeP2' in n or n.startswith(('waist-', 'wrist-', 'torso-rail', 'torso-latch', 'pelvis-deck', 'cable-'))) else clip(m, S)) for n, m in KS.structure()]   # these span a joint's parting gap
+    if KS.V.get('arms') == 'lymb':                                  # rose's arms: two Lymb Pros (lymb_arms.py), pose LYMB_POSE
+        import lymb_arms
+        return own_arms_off(C) + lymb_arms.parts(KS.world()[0], os.environ.get('LYMB_POSE', 'zero'))
+    return C
 
 
 def model():

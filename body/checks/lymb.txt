@@ -1,0 +1,32 @@
+Lymb Pro on rose, per arm (skinned, nub). Motors: J1 RS04, J2 RS04, J3 RS04, J4 RS04, J6 RS02, J7 RS00
+  J2 axis at |y| 260.1, z 434.3 (J1 axis: same x, z); chest adapter 41.1 mm; reach J2 -> wrist 500 mm
+  link            kg   CoM below J2
+  base          1.87           0 mm
+  turret        0.77           2 mm
+  upper         3.25          64 mm
+  upperd        1.84         277 mm
+  fore          0.43         334 mm
+  yoke          0.49         494 mm
+  wrist         0.56         558 mm
+  tool          0.12         617 mm
+  harness       0.20         365 mm
+  total 9.52 kg per arm, 19.04 kg for the pair; past J2 6.89 kg at 227 mm
+
+the body's own arm (dropped): motors {'rs04': 4, 'rs00': 1} = 5.99 kg, plates + wrist + hand 1.26 kg (as aluminium), no skin counted -> 7.25 kg
+  change per arm +2.28 kg, pair +4.55 kg
+  motors per arm: was {'rs04': 4, 'rs00': 1}, now {'rs04': 4, 'rs02': 1, 'rs00': 1}
+
+shoulder pitch J1 (RS04: 25 N.m continuous, 120 peak), arm straight out forward
+  payload 0.00 kg    15.3 N.m   1.63x continuous
+  payload 1.00 kg    21.4 N.m   1.17x continuous
+  payload 1.58 kg    25.0 N.m   1.00x continuous
+  payload 3.00 kg    33.7 N.m   0.74x continuous
+  (arm/V10.9.md rates the arm at 1.58 kg straight out: J2, the same motor on the same lever, binds)
+
+waist (RS04 each axis), the ARMS' share only; the chest and head come on top
+  pitch, both arms straight out forward, 0.00 kg each hand    30.6 N.m   122 % of continuous, 26 % of peak
+  pitch, both arms straight out forward, 1.00 kg each hand    42.9 N.m   171 % of continuous, 36 % of peak
+  pitch, both arms straight out forward, 1.58 kg each hand    50.0 N.m   200 % of continuous, 42 % of peak
+  roll, one arm straight out sideways, 0.00 kg in the hand (other arm hanging)    15.3 N.m   61 % of continuous, 13 % of peak
+  roll, one arm straight out sideways, 1.00 kg in the hand (other arm hanging)    24.0 N.m   96 % of continuous, 20 % of peak
+  roll, one arm straight out sideways, 1.58 kg in the hand (other arm hanging)    29.0 N.m   116 % of continuous, 24 % of peak
