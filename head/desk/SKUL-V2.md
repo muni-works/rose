@@ -317,3 +317,29 @@ The print egg (`desk/fab/egg/`) now has:
 **TODO:** the orange neck ring is buried in the puck on the desk. It needs a visible neck collar between the egg and the puck or chuk.
 
 - **Mouth as holes (Cam, 2026-12-18):** the slot is replaced by 13 Ø1.4 holes in two staggered rows, 18 mm wide at z 55–57, matching the speaker dot language. The chamber boss behind it stays.
+
+## Desk stance + where the neck lives (2026-12-18)
+
+**Decision proposed: the neck is its own module.** It is neither skul nor rose.
+- rose's mini already has a 2-DoF neck (`rs00-headyaw` + `rs00-headpitch`).
+- If skul carried its own pan/tilt, rose would end up with four neck joints, or skul would need two builds.
+- So skul stays a passive head with a chuk plate in its foot.
+- The 2-DoF neck (yaw RS00 + pitch RS00, chuk female on top, orange ring) is one unit. It bolts to rose's torso or to a weighted desk foot.
+- Same head, same neck, same interface: buy skul + desk neck now, and move both onto rose later.
+
+**Mock:** `desk/desk_neck.sh` → `renders/desk-neck.png`.
+- **Foot:** Ø104 × 18, with a steel slug for weight. Pitch axis at z 74; head top at about 258.
+- **Views:** black, white, pitched up 14° looking at you, and the back.
+
+**Power: the pigtail is replaced by a USB-C receptacle on the foot's back.**
+- Use USB PD 3.1 EPR (48 V / 5 A, 240 W), matching the head's 48 V wake rail.
+- On standard 20 V PD, a boost to 48 V in the foot is needed. TBD with nogn/torc.
+- USB 2/3 data through the same port reaches the Orin, for setup and debugging.
+- The chuk carries 48 V + CAN from the foot up through the neck to the head.
+
+**Still to resolve:**
+- pitch range versus the egg clearing the yoke (about ±25° now);
+- tip-over with the head at full pitch: about a 104 mm foot against a ~0.6 kg head at ~180 mm. Check it.
+- the yoke and drums are blocky placeholders. They need lymb-style round drums.
+
+**Fix:** the nogn floor posts are now clipped inside the shell; they were poking out the back.

@@ -39,7 +39,7 @@ hook_win = mf.Manifold.batch_boolean([box(SPLIT - 7.4, s * 18 - 5.4, 142.6, SPLI
 chin_boss = (zcyl(14.0, 4.5, 30.0, 0, W) - zcyl(14.0, 1.8, 30.0, 0, W)) ^ inner.hull()     # M2.5 heat-set (Ø3.6) in cap
 chin_hole = zcyl(10.0, 1.4, 30.0, 0, -1.0) + zcyl(1.6, 2.6, 30.0, 0, -0.01)                  # clearance + head counterbore
 # nogn: 4 standoff posts off the floor, M2.5 inserts, board at y -15 (module +y), corners per nogn 85 x 56
-posts = mf.Manifold.batch_boolean([zcyl(46.0 - W + 0.5, 3.0, x, -12.0, W - 0.5) - zcyl(8.0, 1.8, x, -12.0, 46.0 - 8.0) for x in (-48.0, 29.0)], U)
+posts = mf.Manifold.batch_boolean([zcyl(46.0 - W + 0.5, 3.0, x, -12.0, W - 0.5) - zcyl(8.0, 1.8, x, -12.0, 46.0 - 8.0) for x in (-48.0, 29.0)], U) ^ inner
 # speakers: a Ø36 dot field on each side of the crown (two 28 mm drivers), Ø1.4 holes on a 3.2 pitch
 spk = []
 for s in (1, -1):
