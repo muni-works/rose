@@ -60,8 +60,8 @@ def child(spec):
     meshes = []
     for nm, link, m, mat in S.skin_meshes():
         meshes.append(('lymb-' + nm, link, place(link, m.vertices), np.asarray(m.faces)))
-    for nm, link in (('j1', 'base'), ('tool', 'tool')):
-        h = trimesh.convex.convex_hull(np.asarray(S.link_points(link)))
+    for nm, link, mats in (('j1', 'base', ('actuator', 'printed')), ('tool', 'tool', None)):   # J1 without the desk foot plate (the chest adapter replaces it; not modelled)
+        h = trimesh.convex.convex_hull(np.asarray(S.link_points(link, mats=mats)))
         meshes.append(('lymb-' + nm, link, place(link, h.vertices), np.asarray(h.faces)))
     local = [('lymb-' + nm, link, np.asarray(m.vertices), np.asarray(m.faces)) for nm, link, m, mat in S.skin_meshes()]
     local.append(('lymb-tool', 'tool', np.asarray(S.link_points('tool')), None))
@@ -79,7 +79,8 @@ def child(spec):
         p = np.array(F.xf(T0, l, (x, 0.0, F.Z_SH)))
         mass.append((link, float(kg), (R0 @ p + at) * 1e3))
     # on the body the foot and the desk pedestal are not there: book what is left of 'base' at J1
-    out = dict(local=local, fk=fks, links=[l[0] for l in F.LINKS], meshes=meshes, loon=frag, mass=mass, mats=F.MATERIALS, skin_mats=S.SKIN_MATS,
+    foot = sum(FC.masses()[i][1] for i, p in enumerate(F.build()) if p[0] == 'base' and p[1] == 'base')
+    out = dict(foot_kg=float(foot), local=local, fk=fks, links=[l[0] for l in F.LINKS], meshes=meshes, loon=frag, mass=mass, mats=F.MATERIALS, skin_mats=S.SKIN_MATS,
                j1_L=F.J1M['L'] * 1e3, t_foot=F.T_FOOT * 1e3, ped_h=F.PED_H * 1e3,
                motors={k: [n for n in ('RS00', 'RS02', 'RS03', 'RS04', 'RS06', 'EDU05') if getattr(F, n, None) is getattr(F, k)][0]
                        for k in ('J1M', 'J2M', 'J3M', 'J4M', 'J6M', 'J7M')},

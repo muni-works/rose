@@ -10,6 +10,7 @@ Lymb Pro on rose, per arm (skinned, nub). Motors: J1 RS04, J2 RS04, J3 RS04, J4 
   wrist         0.56         558 mm
   tool          0.12         617 mm
   harness       0.20         365 mm
+  base includes the arm's 0.30 kg foot plate (6.35 mm, corners r 85): on rose the chest adapter takes its place and has no model, so it stands in for it
   total 9.52 kg per arm, 19.04 kg for the pair; past J2 6.89 kg at 227 mm
 
 the body's own arm (dropped): motors {'rs04': 4, 'rs00': 1} = 5.99 kg, plates + wrist + hand 1.26 kg (as aluminium), no skin counted -> 7.25 kg
@@ -30,3 +31,7 @@ waist (RS04 each axis), the ARMS' share only; the chest and head come on top
   roll, one arm straight out sideways, 0.00 kg in the hand (other arm hanging)    15.3 N.m   61 % of continuous, 13 % of peak
   roll, one arm straight out sideways, 1.00 kg in the hand (other arm hanging)    24.0 N.m   96 % of continuous, 20 % of peak
   roll, one arm straight out sideways, 1.58 kg in the hand (other arm hanging)    29.0 N.m   116 % of continuous, 24 % of peak
+
+J1 can (RS04 + its printed ring, no foot plate) in the chest corner, zero pose
+  l: can 739 cc, inside the chest solid 41 cc, outside it 698.0 cc (|y| 134.4..186.6: the face at the flank)
+  r: can 739 cc, inside the chest solid 41 cc, outside it 698.0 cc (|y| 134.4..186.6: the face at the flank)

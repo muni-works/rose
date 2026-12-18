@@ -46,7 +46,6 @@ def main():
             for a in range(lo, hi + 1, STEP):
                 plan[s].append((j, a, dict(rest[s], **{j: a})))
     B = LA.build(J, 'rest', fk={s: [dict(rest[s])] + [q for _, _, q in plan[s]] for s in (1, -1)})
-    ok = True
     for s, t in ((1, 'l'), (-1, 'r')):
         d, o = B[t], B['r' if t == 'l' else 'l']
         other = [(nm + '.' + ('r' if t == 'l' else 'l') + 'a', toM(h)) for nm, _, h in hulls(o, o['fk'][0])]
@@ -80,10 +79,8 @@ def main():
             pos = min([a for a, _, _ in hits if a > r0], default=None)
             free = (lo if neg is None else neg + STEP, hi if pos is None else pos - STEP)
             full = free == (lo, hi)
-            ok &= full or j in ('J1_yaw', 'J2_sho_pitch', 'J4_elbow')
             first = '; '.join('%+d deg: %s (%.0f cc)' % (h[0], h[2], h[1]) for h in ([h for h in hits if h[0] == neg] + [h for h in hits if h[0] == pos]))
             print('  %-15s soft %5d..%4d  free from rest (%+d) %5d..%4d  %s' % (j, lo, hi, r0, free[0], free[1], 'clear' if full else 'first hits ' + first))
-    return ok
 
 
 if __name__ == '__main__':

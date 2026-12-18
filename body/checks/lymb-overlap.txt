@@ -1,0 +1,15 @@
+zero: 36 arm parts, 4 overlaps
+  lymb-turret.la         x trim-j1ring.l             0.1 cc
+  lymb-j1.la             x cover-chest              41.4 cc
+  lymb-turret.ra         x trim-j1ring.r             0.1 cc
+  lymb-j1.ra             x cover-chest              41.4 cc
+rest: 36 arm parts, 4 overlaps
+  lymb-turret.la         x trim-j1ring.l             0.1 cc
+  lymb-j1.la             x cover-chest              41.4 cc
+  lymb-turret.ra         x trim-j1ring.r             0.1 cc
+  lymb-j1.ra             x cover-chest              41.4 cc
+carry: 36 arm parts, 4 overlaps
+  lymb-turret.la         x trim-j1ring.l             0.1 cc
+  lymb-j1.la             x cover-chest              41.4 cc
+  lymb-turret.ra         x trim-j1ring.r             0.1 cc
+  lymb-j1.ra             x cover-chest              41.4 cc

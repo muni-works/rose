@@ -26,11 +26,11 @@ Placement is the one `arm/render_v10.scene_body2` used for the render Cam approv
 
 ## Numbers (`lymb_check.py`, output in `checks/lymb.txt`)
 
-Per arm, skinned, nub: **9.52 kg** on the body (the desk foot's pedestal is not there). The pair is 19.0 kg.
+Per arm, skinned, nub: **9.52 kg** on the body, 19.0 kg for the pair. The desk pedestal is not counted. The arm's 0.30 kg foot plate is still in `base`: on rose the chest adapter takes its place, and the adapter has no model or mass of its own yet, so the plate stands in for it.
 
 | Link | kg | Centre of mass below J2 |
 |---|---:|---:|
-| base (J1 RS04, adapter) | 1.87 | at the shoulder |
+| base (J1 RS04, foot plate standing in for the adapter) | 1.87 | at the shoulder |
 | turret | 0.77 | at the shoulder |
 | upper (J2 + J3 RS04) | 3.25 | 64 mm |
 | upperd (J4 RS04) | 1.84 | 277 mm |
@@ -50,7 +50,7 @@ Per arm, skinned, nub: **9.52 kg** on the body (the desk foot's pedestal is not 
 
 Range of motion against the body is in `checks/lymb-rom.txt` (`lymb_rom.py`): each arm joint swept alone from the rest pose, both sides, against the body and the other arm. Both sides give the same result:
 
-| Joint | Arm's soft range | Free on rose | First contact |
+| Joint | Swept | Free on rose | First contact |
 |---|---|---|---|
 | J1 shoulder pitch | ±180 | ±180 | none |
 | J2 shoulder roll | −130..10 | −130..0 | upper-arm sleeve into the chest at +10 |
@@ -59,12 +59,19 @@ Range of motion against the body is in `checks/lymb-rom.txt` (`lymb_rom.py`): ea
 | J6 wrist pitch | ±100 | ±100 | none |
 | J7 tool roll | ±180 | ±180 | none |
 
-The J2 limit matches the arm's own skinned range (−175..0). The J3 contact depends on the elbow; it belongs in the arm's combined-pose limits (`arm/soft_limits.py`, whose body table predates this build). Arm parts are convex hulls here, so these are on the safe side.
+The swept ranges are `arm/soft_limits.py`'s at the kit frame's predecessor; the arm's current skinned ranges are narrower at J4 (±100) and J6 (±70). The J2 limit matches the arm's own skinned range (−175..0). The J3 contact depends on the elbow; it belongs in the arm's combined-pose limits (`arm/soft_limits.py`, whose body table predates this build). Arm parts are convex hulls here, so these are on the safe side.
+
+## Clash to settle with the arm
+
+**The chest's J1 bore is 2.5 mm too small for the arm's J1 ring.** The chest cover has a r 67.5 opening, 54 mm deep from the flank, for J1. The arm's J1 carries a printed ring of r 70 over \|y\| 134..173. They overlap by 41 cc per side (`checks/lymb.txt`). Either the bore grows to about r 71 behind the flank bezel, or the ring shrinks. Not changed here: the bezel (`trim-j1ring`, r 68.5..73.5) sits on that bore.
+
+Standing overlaps at the zero, rest and carry poses, both sides, are in `checks/lymb-overlap.txt` (`lymb_overlap.py`).
 
 ## Not done
 
-- The chest cover is modelled as a solid; the J1 can and adapter sit inside it and no pocket is cut for them in the model. The corner was shaped to clear r 88 about the J1 axis (`SHOULDER.md`), which the adapter (corners at r 85) fits.
-- The turret skin touches the flank bezel `trim-j1ring` (0.1 cc at the zero pose).
+- The chest adapter (side plate to J1's back, 41.1 mm) has no geometry or mass.
+- The arms export as posed static geometry: the vcad assembly has no arm joints.
+- Waist motion against the arms is not swept (the wrist already reaches the hip cover in the J3 sweep).
 - No whole-body mass model exists at full size, so there is no leg or balance check with the heavier arms.
 - `body/vcad/full` in the repo is not regenerated.
 
@@ -80,6 +87,6 @@ The Pro does not fit the mini (1 m, `mini` variant). Figures are from the mini m
 | Width | 412 mm over the arms | about 580 mm |
 | Arm mass | about 1.9 kg each (4 RS00, estimate) | 9.52 kg each |
 
-- **Legs:** the mini is roughly 15 kg (estimate: motors 8.8 kg, pack, structure). Two Pros take it to about 30 kg. A one-leg squat at 90° then needs about 56 N·m at the knee; the RS06 peaks at 36 N·m. It holds about 28 N·m today.
-- **Alternative:** the lymb mini arm (4.55 kg skinned, 0.66 kg payload, 370 mm reach) is the arm in the mini's size. A pair still takes the mini to about 20 kg, and the same squat to about 38 N·m, just over the RS06's peak. Its J1 is the EL05, which the mini's torso has no mount for.
+- **Mass:** two Pros add about 15 kg to a robot of roughly 15 kg (estimate: motors 8.8 kg, pack, structure). No leg torque check was run for that.
+- **Alternative:** the lymb mini arm (4.55 kg skinned, 0.66 kg payload, 370 mm reach) is the arm in the mini's size. A pair adds about 5 kg. Its J1 is the EL05, which the mini's torso has no mount for.
 - All mini mass figures here are estimates; only the arm masses come from a model.

@@ -31,6 +31,7 @@ for link, (kg, mx) in rows.items():
 m_arm = sum(r[0] for r in rows.values())
 moving = {k: v for k, v in rows.items() if k not in ('base', 'turret')}       # what swings about J1 with a lever
 m_mov, mom = sum(r[0] for r in moving.values()), sum(r[1] for r in moving.values()) / 1e3
+print('  base includes the arm\'s %.2f kg foot plate (6.35 mm, corners r 85): on rose the chest adapter takes its place and has no model, so it stands in for it' % d['foot_kg'])
 print('  total %.2f kg per arm, %.2f kg for the pair; past J2 %.2f kg at %.0f mm' % (m_arm, 2 * m_arm, m_mov, mom / m_mov * 1e3))
 
 # the body's own arm, for the change
@@ -67,3 +68,23 @@ for pl in (0.0, 1.0, 1.58):
     hang = 0.0
     print('  roll, one arm straight out sideways, %.2f kg in the hand (other arm hanging)   %5.1f N.m   %.0f %% of continuous, %.0f %% of peak'
           % (pl, tq - hang, 100 * (tq - hang) / R4['cont'], 100 * (tq - hang) / R4['peak']))
+
+# J1 in the chest corner: the cover is a solid in the model, so measure what sticks OUT of it, and what the can shares with every other part
+from manifold3d import Manifold, Mesh
+toM = lambda m: Manifold(Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
+P = KD.structure(KD.design()); D = dict(KD.design())
+chest = toM(D['cover-chest'])
+print('\nJ1 can (RS04 + its printed ring, no foot plate) in the chest corner, zero pose')
+for t in 'lr':
+    j1 = toM(dict(P)['lymb-j1.%sa' % t])
+    out = (j1 - chest).volume() / 1e3
+    bb = (j1 - chest).bounding_box() if out > 0.01 else None
+    print('  %s: can %.0f cc, inside the chest solid %.0f cc, outside it %.1f cc%s' % (t, j1.volume() / 1e3, (j1 ^ chest).volume() / 1e3, out,
+          '' if bb is None else ' (|y| %.1f..%.1f: the face at the flank)' % (min(abs(bb[1]), abs(bb[4])), max(abs(bb[1]), abs(bb[4])))))
+    for n, m in list(D.items()) + P:
+        if n.startswith(('lymb-', 'cover-chest')) or n.endswith(('.la', '.ra')):
+            continue
+        M_ = toM(m)
+        v = (j1 ^ M_).volume() / 1e3 if M_.volume() > 0 else 0.0
+        if v > 0.05:
+            print('     overlaps %s %.1f cc' % (n, v))
