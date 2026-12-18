@@ -1,231 +1,175 @@
 plane layers kept trace-free: [In1Cu, In3Cu, In4Cu]
 [    0.0s] routing 242 nets
-[2026-12-18T18:44:49Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net P5_IWRN at (76.75, 49.98)/(70.30, 47.75) has no clearance-legal grid attachment — the pad at (76.75, 49.98) is walled in on all 8 copper layers by GND (5), P5_FLTT (1), P5_OUT (1) at the current rules and grid pitch 1.060 mm
-[2026-12-18T18:45:17Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net HEAD_EN at (75.72, 68.88)/(25.50, 27.68) has no clearance-legal grid attachment — the pad at (75.72, 68.88) is walled in on all 8 copper layers by VIN_BUCK (9), GND (8), NECK_ESTOP (7) at the current rules and grid pitch 0.416 mm
-[2026-12-18T18:45:20Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net HEAD_EN at (75.72, 68.88)/(25.50, 27.68) has no clearance-legal grid attachment — the pad at (75.72, 68.88) is walled in on all 8 copper layers by P5_GB (8), P5_SRC (8), P5_CANH (5) at the current rules and grid pitch 1.060 mm
-[2026-12-18T18:47:49Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — nets P2_SRC, P2_SRC, P2_SRC, P2_SRC require 4 node-disjoint paths, but the free-cell graph admits at most 2 — only 2 free channels cross the bottleneck (min cut of 1 cell near x=36.3..37.3, y=61.0..62.1)
-[2026-12-18T18:47:50Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net P4_IMON at (67.15, 45.64)/(87.70, 59.05) has no clearance-legal grid attachment — the pad at (67.15, 45.64) is walled in on all 8 copper layers by GND (14), PORT_FLT (8), P4_EN (7) at the current rules and grid pitch 1.060 mm
-[2026-12-18T18:47:52Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net P5_SRC at (69.83, 46.14)/(74.70, 47.75) has no clearance-legal grid attachment — the pad at (74.70, 47.75) is walled in on all 8 copper layers by P5_BST (2), P5_DIODE (2), P5_PD (2) at the current rules and grid pitch 1.060 mm
-[2026-12-18T18:51:28Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net HEAD_ESTOP at (78.52, 66.74)/(26.50, 27.68) has no clearance-legal grid attachment — the pad at (78.52, 66.74) is walled in on all 8 copper layers by GND (19), P1_SNP (9), T1_CM (8) at the current rules and grid pitch 0.408 mm
-[2026-12-18T18:53:39Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — nets P5_SRC, P5_SRC, P5_SRC, P5_SRC, P5_SRC, P5_DIODE require 6 node-disjoint paths, but the free-cell graph admits at most 5 — only 5 free channels cross the bottleneck (min cut of 2 cells near x=69.7..73.9, y=49.6..52.8)
-[2026-12-18T18:53:41Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net P3_PU at (90.82, 47.47)/(83.30, 42.75) has no clearance-legal grid attachment — the pad at (83.30, 42.75) is walled in on all 8 copper layers by P3_SNN (7), GND (2), P3_PD (1) at the current rules and grid pitch 1.060 mm
-[2026-12-18T18:53:52Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — nets P2_SRC, P2_SRC, P2_SRC, P2_SRC require 4 node-disjoint paths, but the free-cell graph admits at most 2 — only 2 free channels cross the bottleneck (min cut of 2 cells near x=26.4..37.0, y=56.8..62.1)
-[2026-12-18T18:53:54Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net P4_IWRN at (86.06, 61.49)/(87.70, 58.55) has no clearance-legal grid attachment — the pad at (86.06, 61.49) is walled in on all 8 copper layers by GND (5), P4_BST (1), P4_PD (1) at the current rules and grid pitch 1.060 mm
-[2026-12-18T18:54:00Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net VIN_F at (52.80, 9.14)/(53.08, 7.04) has no clearance-legal grid attachment — the pad at (53.08, 7.04) is walled in on all 8 copper layers by ID_VCAP (8), GND (1) at the current rules and grid pitch 1.060 mm
-[2026-12-18T18:54:16Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net P5_ENM at (61.45, 32.22)/(24.00, 27.68) has no clearance-legal grid attachment — the pad at (61.45, 32.22) is walled in on all 8 copper layers by P3_ENM (9), P1_EN (3), P2_EN (2) at the current rules and grid pitch 0.408 mm
-[2026-12-18T18:54:34Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net USB_DP at (23.23, 7.65)/(33.67, 16.00) has no clearance-legal grid attachment — the pad at (23.23, 7.65) is walled in on all 8 copper layers by I2C_SCL (16), I2C_SDA (14), BTN_MODE (1) at the current rules and grid pitch 0.408 mm
-[2026-12-18T18:54:36Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 10 connection(s) infeasible at current rules — terminal of net LED4 at (41.60, 7.05)/(29.00, 27.68) has no clearance-legal grid attachment — the pad at (41.60, 7.05) is walled in on all 8 copper layers by GND (22), +3V3 (15), LED1_A (7) at the current rules and grid pitch 0.408 mm
-[2026-12-18T18:54:40Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net P3_CANL at (90.23, 36.17)/(44.82, 26.91) has no clearance-legal grid attachment — the pad at (90.23, 36.17) is walled in on all 8 copper layers by VIN_S (8), P3_CANH (3), HS_G (1) at the current rules and grid pitch 0.408 mm
-[2026-12-18T18:56:38Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — nets P3_SRC, P3_SRC, P3_SRC, P3_SRC, P3_SRC, P3_SRC require 6 node-disjoint paths, but the free-cell graph admits at most 1 — only 1 free channel cross the bottleneck (the enclosing cut is 748 blocked nodes spanning x=79.77..99.91, y=38.22..50.94, held by GND (301), P3_PD (158), PORT_FLT (99))
-[2026-12-18T18:56:45Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net P5_SRC at (69.83, 46.14)/(74.70, 47.75) has no clearance-legal grid attachment — the pad at (74.70, 47.75) is walled in on all 8 copper layers by P5_PU (9), P5_BST (2), P5_DIODE (2) at the current rules and grid pitch 1.060 mm
-[2026-12-18T18:56:46Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — nets P2_SRC, P2_SRC, P2_SRC require 3 node-disjoint paths, but the free-cell graph admits at most 1 — only 1 free channel cross the bottleneck (min cut of 1 cell near x=35.9..37.0, y=61.0..62.1)
-[2026-12-18T18:56:47Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net P4_IWRN at (86.06, 61.49)/(87.70, 58.55) has no clearance-legal grid attachment — the pad at (86.06, 61.49) is walled in on all 8 copper layers by GND (5), P4_BST (1), P4_PD (1) at the current rules and grid pitch 1.060 mm
-[2026-12-18T18:57:22Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — nets VIN, HS_EN require 2 node-disjoint paths, but the free-cell graph admits at most 1 — only 1 free channel cross the bottleneck (the enclosing cut is 22 blocked nodes spanning x=51.59..56.89, y=40.36..46.72, held by GND (15), HART_CANL (10), HS_EN (10))
-[2026-12-18T18:57:53Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 1 connection(s) infeasible at current rules — net Y6_OSC2 is severed inside the window: breadth-first search from its from terminal at (58.10, 26.30) exhausted every reachable node — 113 of the 2925 clearance-free (cell, layer) nodes on the 8-layer stack — without touching the other terminal at (51.12, 21.33) (layer In2Cu); the enclosing cut is 176 blocked nodes spanning x=56.17..63.51, y=14.54..24.74, held by VIN_S (41), GND (39), VIN (25). With k = 1 reachability is exact, so no path exists on the canonical grid at pitch 0.408 mm
-[2026-12-18T19:00:25Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 8 connection(s) infeasible at current rules — terminal of net P5_SRC at (69.83, 46.14)/(74.70, 47.75) has no clearance-legal grid attachment — the pad at (69.83, 46.14) is walled in on all 8 copper layers by P5_DIODE (3), P4_EN (1), P5_EN (1) at the current rules and grid pitch 1.060 mm
-[2026-12-18T19:00:26Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — nets P3_SRC, P3_SRC, P3_SRC require 3 node-disjoint paths, but the free-cell graph admits at most 1 — only 1 free channel cross the bottleneck (min cut of 1 cell near x=83.0..84.0, y=41.4..42.5)
-[2026-12-18T19:00:30Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — nets P2_SRC, P2_SRC, P2_SRC require 3 node-disjoint paths, but the free-cell graph admits at most 1 — only 1 free channel cross the bottleneck (min cut of 1 cell near x=35.7..36.8, y=61.0..62.1)
-[2026-12-18T19:00:32Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net P4_IWRN at (86.06, 61.49)/(87.70, 58.55) has no clearance-legal grid attachment — the pad at (86.06, 61.49) is walled in on all 8 copper layers by GND (5), P4_BST (1), P4_PD (1) at the current rules and grid pitch 1.060 mm
-[2026-12-18T19:00:40Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net P5_IMON at (58.24, 29.62)/(70.30, 48.25) has no clearance-legal grid attachment — the pad at (58.24, 29.62) is walled in on all 8 copper layers by HS_PCG (10), VIN (10), HS_SNSP (9) at the current rules and grid pitch 1.060 mm
-[2026-12-18T19:00:54Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net SWDIO at (10.92, 13.51)/(33.67, 15.50) has no clearance-legal grid attachment — the pad at (10.92, 13.51) is walled in on all 8 copper layers by keepout (45), GND (12), BOOT0 (8) at the current rules and grid pitch 0.408 mm
-[2026-12-18T19:00:55Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — nets CANX_INT, Y6_OSC2 require 2 node-disjoint paths, but the free-cell graph admits at most 0 — only 0 free channels cross the bottleneck (the enclosing cut is 1525 blocked nodes spanning x=48.42..63.51, y=14.54..24.74, held by GND (156), VIN_S (56), HS_SNSN (39))
-[2026-12-18T19:01:00Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 1 connection(s) infeasible at current rules — terminal of net VIN_F at (53.08, 7.04)/(55.07, 5.05) has no clearance-legal grid attachment — the pad at (53.08, 7.04) is walled in on all 8 copper layers by GND (7), ID_VCAP (7) at the current rules and grid pitch 1.060 mm
-[ 1113.3s] first pass done: 1727 traces, 749 vias
-pruned dead copper: 3 traces, 0 vias
-anchored 459 track ends into their pads
-split after clean-up: +3V3, +5V, BK1_BST, BK1_PG, BK1_SW, BTN_MODE, BTN_PWR, CAN1_TX, CAN2_RX, CANX4_CS, CANX5_CS, CANXH_CS, CAN_STBY, ELRS_TX, ETH_TXD0, ETH_TXEN, GND, HART_CANH, HEAD_ESTOP, HS_CSP, HS_SNSP, ID_EN, IMU_CS, IMU_INT, INA_ALERT, NECK_EN, P1_GB, P1_SRC, P2_DIODE, P2_SRC, P3_IMON, P3_SRC, P4_CANH, P4_CANL, P4_SRC, P5_CANH, P5_CANL, P5_IMON, P5_OUT, P5_SH, P5_SRC, PC_S, PHY_XO, Q3_G, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_CLR, STOP_PRE, U18_TXCAN, VBUS48, VIN, VIN_F, Y5_OSC1, Y5_OSC2, Y6_OSC1
-[ 1113.5s] second pass on 56 split nets
-second pass on +3V3, +5V, BK1_BST, BK1_PG, BK1_SW, BTN_MODE, BTN_PWR, CAN1_TX, CAN2_RX, CANX4_CS, CANX5_CS, CANXH_CS, CAN_STBY, ELRS_TX, ETH_TXD0, ETH_TXEN, GND, HART_CANH, HEAD_ESTOP, HS_CSP, HS_SNSP, ID_EN, IMU_CS, IMU_INT, INA_ALERT, NECK_EN, P1_GB, P1_SRC, P2_DIODE, P2_SRC, P3_IMON, P3_SRC, P4_CANH, P4_CANL, P4_SRC, P5_CANH, P5_CANL, P5_IMON, P5_OUT, P5_SH, P5_SRC, PC_S, PHY_XO, Q3_G, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_CLR, STOP_PRE, U18_TXCAN, VBUS48, VIN, VIN_F, Y5_OSC1, Y5_OSC2, Y6_OSC1: islands 157 -> 152
-[ 1152.5s] second pass on 48 split nets
-second pass on +3V3, +5V, BK1_BST, BK1_PG, BK1_SW, BTN_MODE, BTN_PWR, CAN1_TX, CAN2_RX, CANX5_CS, CANXH_CS, CAN_STBY, ELRS_TX, ETH_TXD0, ETH_TXEN, GND, HEAD_ESTOP, HS_CSP, HS_SNSP, ID_EN, IMU_CS, IMU_INT, NECK_EN, P1_GB, P1_SRC, P2_SRC, P3_IMON, P3_SRC, P4_SRC, P5_CANH, P5_CANL, P5_IMON, P5_OUT, P5_SH, P5_SRC, PC_S, PHY_XO, SPI_MISO, SPI_MOSI, STOP_CLR, STOP_PRE, U18_TXCAN, VBUS48, VIN, VIN_F, Y5_OSC1, Y5_OSC2, Y6_OSC1: islands 144 -> 144
-[ 1197.6s] direct links on 48 split nets
-[ 1197.6s] link 2/48 +5V
-[ 1197.7s] link 3/48 BK1_BST
-[ 1197.7s] link 4/48 BK1_PG
-[ 1197.7s] link 5/48 BK1_SW
-[ 1197.8s] link 6/48 BTN_MODE
-[ 1197.8s] link 7/48 BTN_PWR
-[ 1197.8s] link 8/48 CAN1_TX
-[ 1197.9s] link 9/48 CAN2_RX
-[ 1197.9s] link 10/48 CANX5_CS
-[ 1197.9s] link 11/48 CANXH_CS
-[ 1198.0s] link 12/48 CAN_STBY
-[ 1198.0s] link 13/48 ELRS_TX
-[ 1198.0s] link 14/48 ETH_TXD0
-[ 1198.0s] link 15/48 ETH_TXEN
-[ 1198.1s] link 17/48 HEAD_ESTOP
-[ 1198.1s] link 18/48 HS_CSP
-[ 1198.1s] link 19/48 HS_SNSP
-[ 1198.2s] link 20/48 ID_EN
-[ 1198.2s] link 21/48 IMU_CS
-[ 1198.2s] link 22/48 IMU_INT
-[ 1198.3s] link 23/48 NECK_EN
-[ 1198.3s] link 24/48 P1_GB
-[ 1198.3s] link 25/48 P1_SRC
-[ 1198.4s] link 26/48 P2_SRC
-[ 1198.4s] link 27/48 P3_IMON
-[ 1198.5s] link 28/48 P3_SRC
-[ 1198.5s] link 29/48 P4_SRC
-[ 1198.5s] link 30/48 P5_CANH
-[ 1198.6s] link 31/48 P5_CANL
-[ 1198.6s] link 32/48 P5_IMON
-[ 1198.6s] link 33/48 P5_OUT
-[ 1198.7s] link 34/48 P5_SH
-[ 1198.7s] link 35/48 P5_SRC
-[ 1198.7s] link 36/48 PC_S
-[ 1198.8s] link 37/48 PHY_XO
-[ 1198.8s] link 38/48 SPI_MISO
-[ 1198.8s] link 39/48 SPI_MOSI
-[ 1198.9s] link 40/48 STOP_CLR
-[ 1198.9s] link 41/48 STOP_PRE
-[ 1198.9s] link 42/48 U18_TXCAN
-[ 1198.9s] link 44/48 VIN
-[ 1199.0s] link 45/48 VIN_F
-[ 1199.0s] link 46/48 Y5_OSC1
-[ 1199.0s] link 47/48 Y5_OSC2
-[ 1199.1s] link 48/48 Y6_OSC1
-direct-linked 13 leftover pad pairs
-[ 1199.1s] stitching 48 split nets to planes
-[ 1199.2s] stitch 1/48 +3V3
-[ 1199.2s]   +3V3: 5 stranded pads
-[ 1199.3s] stitch 2/48 +5V
-[ 1199.3s] stitch 3/48 BK1_BST
-[ 1199.3s] stitch 4/48 BK1_PG
-[ 1199.3s] stitch 5/48 BK1_SW
-[ 1199.3s] stitch 6/48 BTN_MODE
-[ 1199.3s] stitch 7/48 BTN_PWR
-[ 1199.3s] stitch 8/48 CAN1_TX
-[ 1199.3s] stitch 9/48 CAN2_RX
-[ 1199.3s] stitch 10/48 CANX5_CS
-[ 1199.3s] stitch 11/48 CANXH_CS
-[ 1199.3s] stitch 12/48 CAN_STBY
-[ 1199.3s] stitch 13/48 ELRS_TX
-[ 1199.3s] stitch 14/48 ETH_TXD0
-[ 1199.3s] stitch 15/48 ETH_TXEN
-[ 1199.3s] stitch 16/48 GND
-[ 1199.3s]   GND: 1 stranded pads
-[ 1199.9s] stitch 17/48 HEAD_ESTOP
-[ 1199.9s] stitch 18/48 HS_CSP
-[ 1199.9s] stitch 19/48 HS_SNSP
-[ 1199.9s] stitch 20/48 ID_EN
-[ 1199.9s] stitch 21/48 IMU_CS
-[ 1199.9s] stitch 22/48 IMU_INT
-[ 1199.9s] stitch 23/48 NECK_EN
-[ 1199.9s] stitch 24/48 P1_GB
-[ 1199.9s] stitch 25/48 P1_SRC
-[ 1199.9s] stitch 26/48 P2_SRC
-[ 1199.9s] stitch 27/48 P3_IMON
-[ 1199.9s] stitch 28/48 P3_SRC
-[ 1199.9s] stitch 29/48 P4_SRC
-[ 1199.9s] stitch 30/48 P5_CANH
-[ 1199.9s] stitch 31/48 P5_CANL
-[ 1199.9s] stitch 32/48 P5_IMON
-[ 1199.9s] stitch 33/48 P5_OUT
-[ 1199.9s] stitch 34/48 P5_SH
-[ 1199.9s] stitch 35/48 P5_SRC
-[ 1199.9s] stitch 36/48 PC_S
-[ 1199.9s] stitch 37/48 PHY_XO
-[ 1199.9s] stitch 38/48 SPI_MISO
-[ 1199.9s] stitch 39/48 SPI_MOSI
-[ 1199.9s] stitch 40/48 STOP_CLR
-[ 1199.9s] stitch 41/48 STOP_PRE
-[ 1199.9s] stitch 42/48 U18_TXCAN
-[ 1199.9s] stitch 43/48 VBUS48
-[ 1199.9s]   VBUS48: 6 stranded pads
-[ 1200.0s] stitch 44/48 VIN
-[ 1200.0s] stitch 45/48 VIN_F
-[ 1200.0s] stitch 46/48 Y5_OSC1
-[ 1200.0s] stitch 47/48 Y5_OSC2
-[ 1200.0s] stitch 48/48 Y6_OSC1
-[ 1200.0s] repairs done
+[2026-12-18T19:28:16Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net P5_SRC at (69.83, 46.14)/(74.70, 47.75) has no clearance-legal grid attachment — the pad at (69.83, 46.14) is walled in on all 8 copper layers by P4_IMON (6), P5_DIODE (3), P3_EN (1) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:28:24Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net SPI_SCK at (21.50, 27.68)/(75.56, 19.69) has no clearance-legal grid attachment — the pad at (21.50, 27.68) is walled in on all 8 copper layers by CAN_STBY (13), +5V (9), P3_IMON (8) at the current rules and grid pitch 0.408 mm
+[2026-12-18T19:28:34Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net HEAD_ESTOP at (76.71, 66.71)/(26.50, 27.68) has no clearance-legal grid attachment — the pad at (76.71, 66.71) is walled in on all 8 copper layers by STOP_KILL (14), GND (13), P1_EN (10) at the current rules and grid pitch 0.408 mm
+[2026-12-18T19:28:52Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — terminal of net IMU_CS at (74.78, 22.67)/(27.00, 12.32) has no clearance-legal grid attachment — the pad at (74.78, 22.67) is walled in on all 8 copper layers by +3V3 (6), SPI_SCK (2), HS_G (1) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:28:53Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net P4_IMON at (65.47, 42.50)/(18.32, 24.50) has no clearance-legal grid attachment — the pad at (18.32, 24.50) is walled in on all 8 copper layers by GND (30), +3V3 (22), VDDA (16) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:28:54Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — terminal of net HEAD_EN at (75.72, 68.88)/(25.50, 27.68) has no clearance-legal grid attachment — the pad at (25.50, 27.68) is walled in on all 8 copper layers by GND (34), P1_IMON (17), BK1_SW (10) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:30:43Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — nets Y4_OSC1, Y4_OSC1 require 2 node-disjoint paths, but the free-cell graph admits at most 0 — only 0 free channels cross the bottleneck (the enclosing cut is 670 blocked nodes spanning x=98.35..106.91, y=18.80..26.96, held by GND (273), CAN_STBY (102), +3V3 (83))
+[2026-12-18T19:30:46Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 9 connection(s) infeasible at current rules — terminal of net HART_CANH at (54.98, 46.15)/(82.45, 22.50) has no clearance-legal grid attachment — the pad at (54.98, 46.15) is walled in on all 8 copper layers by HS_ISCP (10), HS_BST (9), VBUS48 (8) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:30:51Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net PORT_FLT at (70.30, 49.25)/(87.70, 43.25) has no clearance-legal grid attachment — the pad at (70.30, 49.25) is walled in on all 8 copper layers by P5_IWRN (14), GND (13), P4_IMON (8) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:30:52Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net P2_PU at (28.41, 58.50)/(36.70, 60.05) has no clearance-legal grid attachment — the pad at (28.41, 58.50) is walled in on all 8 copper layers by P2_GB (6), P2_SH (1) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:30:53Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net PORT_FLT at (87.70, 43.25)/(87.70, 60.05) has no clearance-legal grid attachment — the pad at (87.70, 43.25) is walled in on all 8 copper layers by GND (11), VBUS48 (6), +3V3 (2) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:31:04Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net P2_IMON at (26.52, 47.74)/(18.32, 22.00) has no clearance-legal grid attachment — the pad at (26.52, 47.74) is walled in on all 8 copper layers by PHY_XO (8), P1_SH (7), P1_GB (5) at the current rules and grid pitch 0.408 mm
+[2026-12-18T19:31:12Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net P2_IMON at (26.52, 47.74)/(18.32, 22.00) has no clearance-legal grid attachment — the pad at (18.32, 22.00) is walled in on all 8 copper layers by VDDA (12), ETH_TXD0 (8), +3V3 (7) at the current rules and grid pitch 0.408 mm
+[2026-12-18T19:31:30Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net PORT_FLT at (32.30, 42.75)/(61.54, 40.98) has no clearance-legal grid attachment — the pad at (32.30, 42.75) is walled in on all 8 copper layers by GND (28), STOP_KILL (9), BK1_SW (3) at the current rules and grid pitch 0.410 mm
+[2026-12-18T19:31:30Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net IMU_INT at (27.50, 12.32)/(73.90, 18.53) has no clearance-legal grid attachment — the pad at (27.50, 12.32) is walled in on all 8 copper layers by GND (9), Q2_G (9), HS_G (8) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:31:30Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — terminal of net HEAD_EN at (75.72, 68.88)/(25.50, 27.68) has no clearance-legal grid attachment — the pad at (75.72, 68.88) is walled in on all 8 copper layers by NECK_EN (8), P5_CANL (2), P5_CANH (1) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:33:06Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — nets P4_SRC, P4_SRC require 2 node-disjoint paths, but the free-cell graph admits at most 1 — only 1 free channel cross the bottleneck (the enclosing cut is 498 blocked nodes spanning x=79.77..94.61, y=55.02..67.74, held by GND (118), P4_PU (91), P4_ISCP (56))
+[2026-12-18T19:33:11Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — nets P3_SRC, P3_SRC, P3_SRC require 3 node-disjoint paths, but the free-cell graph admits at most 1 — only 1 free channel cross the bottleneck (min cut of 1 cell near x=83.0..84.0, y=41.4..42.5)
+[2026-12-18T19:33:12Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — nets P2_SRC, P2_SRC, P2_SRC, P2_SRC require 4 node-disjoint paths, but the free-cell graph admits at most 2 — only 2 free channels cross the bottleneck (min cut of 1 cell near x=36.3..37.3, y=61.0..62.1)
+[2026-12-18T19:33:24Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net P5_CANL at (78.66, 55.44)/(94.45, 23.00) has no clearance-legal grid attachment — the pad at (78.66, 55.44) is walled in on all 8 copper layers by GND (6), P3_PU (2), P3_SH (2) at the current rules and grid pitch 0.408 mm
+[2026-12-18T19:33:25Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — nets Y4_OSC1, Y4_OSC1 require 2 node-disjoint paths, but the free-cell graph admits at most 0 — only 0 free channels cross the bottleneck (the enclosing cut is 666 blocked nodes spanning x=98.35..106.91, y=18.80..26.96, held by GND (256), Y4_OSC2 (144), CAN_STBY (120))
+[2026-12-18T19:33:46Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net IMU_CS at (74.78, 22.67)/(27.00, 12.32) has no clearance-legal grid attachment — the pad at (74.78, 22.67) is walled in on all 8 copper layers by VIN_S (7), +3V3 (6), HART_CANH (1) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:33:57Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net P5_ENM at (40.22, 49.06)/(24.00, 27.68) has no clearance-legal grid attachment — the pad at (40.22, 49.06) is walled in on all 8 copper layers by P3_EN (15), GND (7), P3_ENM (7) at the current rules and grid pitch 0.408 mm
+[2026-12-18T19:33:59Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net CANX5_CS at (28.00, 12.32)/(92.00, 19.55) has no clearance-legal grid attachment — the pad at (28.00, 12.32) is walled in on all 8 copper layers by +3V3 (14), GND (11), STOP_Q (9) at the current rules and grid pitch 0.408 mm
+[2026-12-18T19:33:59Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net P5_IMON at (56.64, 41.42)/(70.30, 48.25) has no clearance-legal grid attachment — the pad at (70.30, 48.25) is walled in on all 8 copper layers by P5_GB (10), GND (2), P5_IWRN (1) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:34:40Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net P5_ENM at (40.22, 49.06)/(24.00, 27.68) has no clearance-legal grid attachment — the pad at (24.00, 27.68) is walled in on all 8 copper layers by ETH_RXD1 (9), +3V3 (7), P1_IMON (2) at the current rules and grid pitch 0.408 mm
+[2026-12-18T19:37:11Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net P4_IMON at (67.15, 45.64)/(87.70, 59.05) has no clearance-legal grid attachment — the pad at (67.15, 45.64) is walled in on all 8 copper layers by PORT_FLT (15), GND (14), P5_ISCP (8) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:37:18Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 7 connection(s) infeasible at current rules — terminal of net PORT_FLT at (61.54, 40.98)/(70.30, 49.25) has no clearance-legal grid attachment — the pad at (61.54, 40.98) is walled in on all 8 copper layers by +3V3 (20), HART_CANL (7), GND (4) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:37:21Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — nets P3_SRC, P3_SRC, P3_PD require 3 node-disjoint paths, but the free-cell graph admits at most 1 — only 1 free channel cross the bottleneck (min cut of 1 cell near x=89.3..90.4, y=45.6..46.7)
+[2026-12-18T19:37:42Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — nets VIN_F, VIN_F, VIN, VIN_F require 4 node-disjoint paths, but the free-cell graph admits at most 2 — only 2 free channels cross the bottleneck (min cut of 1 cell near x=52.6..53.6, y=11.4..12.4)
+[2026-12-18T19:38:01Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 6 connection(s) infeasible at current rules — terminal of net HS_SNSP at (58.93, 36.84)/(36.56, 18.38) has no clearance-legal grid attachment — the pad at (36.56, 18.38) is walled in on all 8 copper layers by +3V3 (8), +5V (7), P1_CANH (7) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:38:21Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net ETH_TXD1 at (33.67, 25.50)/(19.69, 30.67) has no clearance-legal grid attachment — the pad at (33.67, 25.50) is walled in on all 8 copper layers by CAN3_TX (8), +3V3 (7), FL_SCK (2) at the current rules and grid pitch 0.408 mm
+[2026-12-18T19:38:27Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 2 connection(s) infeasible at current rules — terminal of net HEAD_EN at (75.72, 68.88)/(25.50, 27.68) has no clearance-legal grid attachment — the pad at (25.50, 27.68) is walled in on all 8 copper layers by GND (34), P1_IMON (20), HEAD_ESTOP (11) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:39:59Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 3 connection(s) infeasible at current rules — terminal of net P4_IWRN at (86.06, 61.49)/(87.70, 58.55) has no clearance-legal grid attachment — the pad at (86.06, 61.49) is walled in on all 8 copper layers by GND (5), P4_BST (1), P4_EN (1) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:40:04Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net P4_IMON at (67.15, 45.64)/(87.70, 59.05) has no clearance-legal grid attachment — the pad at (67.15, 45.64) is walled in on all 8 copper layers by P5_SRC (8), P5_TMR (8), P3_EN (7) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:40:23Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — nets VIN_F, VIN_F, VIN, VIN_F require 4 node-disjoint paths, but the free-cell graph admits at most 2 — only 2 free channels cross the bottleneck (min cut of 1 cell near x=52.6..53.6, y=11.4..12.4)
+[2026-12-18T19:40:33Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 5 connection(s) infeasible at current rules — terminal of net HS_SNSP at (58.93, 36.84)/(36.56, 18.38) has no clearance-legal grid attachment — the pad at (36.56, 18.38) is walled in on all 8 copper layers by +3V3 (8), +5V (7), P1_CANH (7) at the current rules and grid pitch 1.060 mm
+[2026-12-18T19:40:53Z WARN  vcad_ecad_pcb::router::auto] complete window PROOF: 4 connection(s) infeasible at current rules — terminal of net ETH_TXD1 at (33.67, 25.50)/(19.69, 30.67) has no clearance-legal grid attachment — the pad at (33.67, 25.50) is walled in on all 8 copper layers by CAN3_TX (8), +3V3 (7), FL_SCK (2) at the current rules and grid pitch 0.408 mm
+[  854.6s] first pass done: 1853 traces, 828 vias
+anchored 450 track ends into their pads
+restored 2 layer-change vias
+split after clean-up: +3V3, +5V, BTN_MODE, BTN_PWR, CAN1_TX, CANX4_CS, CANX5_CS, CANXH_CS, CANX_INT, ETH_RXD0, ETH_RXD1, GND, HART_CANH, HS_CSP, HS_SNSN, P1_DIODE, P1_FLTT, P1_ISCP, P1_PD, P1_PU, P1_SRC, P2_DIODE, P2_GB, P2_SRC, P3_SRC, P4_OUT, P4_SRC, P5_BST, P5_CSP, P5_IWRN, P5_OUT, P5_SH, P5_SRC, PHY_VDDIO, Q3_G, SPI_MISO, SWDIO, VBUS48, VIN, VIN_F, Y5_OSC1
+[  854.7s] second pass on 41 split nets
+second pass on +3V3, +5V, BTN_MODE, BTN_PWR, CAN1_TX, CANX4_CS, CANX5_CS, CANXH_CS, CANX_INT, ETH_RXD0, ETH_RXD1, GND, HART_CANH, HS_CSP, HS_SNSN, P1_DIODE, P1_FLTT, P1_ISCP, P1_PD, P1_PU, P1_SRC, P2_DIODE, P2_GB, P2_SRC, P3_SRC, P4_OUT, P4_SRC, P5_BST, P5_CSP, P5_IWRN, P5_OUT, P5_SH, P5_SRC, PHY_VDDIO, Q3_G, SPI_MISO, SWDIO, VBUS48, VIN, VIN_F, Y5_OSC1: islands 118 -> 113
+[  903.7s] second pass on 29 split nets
+second pass on +3V3, BTN_MODE, BTN_PWR, CAN1_TX, CANX5_CS, CANXH_CS, CANX_INT, ETH_RXD0, ETH_RXD1, GND, HS_CSP, HS_SNSN, P1_DIODE, P1_FLTT, P1_ISCP, P1_SRC, P2_SRC, P3_SRC, P4_OUT, P4_SRC, P5_BST, P5_OUT, P5_SRC, SPI_MISO, SWDIO, VBUS48, VIN, VIN_F, Y5_OSC1: islands 101 -> 104
+[  961.0s] direct links on 29 split nets
+[  961.1s] link 2/29 BTN_MODE
+[  961.1s] link 3/29 BTN_PWR
+[  961.2s] link 4/29 CAN1_TX
+[  961.2s] link 5/29 CANX5_CS
+[  961.3s] link 6/29 CANXH_CS
+[  961.3s] link 7/29 CANX_INT
+[  961.3s] link 8/29 ETH_RXD0
+[  961.4s] link 9/29 ETH_RXD1
+[  961.4s] link 11/29 HS_CSP
+[  961.4s] link 12/29 HS_SNSN
+[  961.5s] link 13/29 P1_DIODE
+[  961.5s] link 14/29 P1_FLTT
+[  961.5s] link 15/29 P1_ISCP
+[  961.6s] link 16/29 P1_SRC
+[  961.6s] link 17/29 P2_SRC
+[  961.7s] link 18/29 P3_SRC
+[  961.7s] link 19/29 P4_OUT
+[  961.8s] link 20/29 P4_SRC
+[  961.8s] link 21/29 P5_BST
+[  961.8s] link 22/29 P5_OUT
+[  961.9s] link 23/29 P5_SRC
+[  961.9s] link 24/29 SPI_MISO
+[  962.0s] link 25/29 SWDIO
+[  962.0s] link 27/29 VIN
+[  962.0s] link 28/29 VIN_F
+[  962.1s] link 29/29 Y5_OSC1
+direct-linked 18 leftover pad pairs
+[  962.1s] stitching 29 split nets to planes
+[  962.2s] stitch 1/29 +3V3
+[  962.2s]   +3V3: 3 stranded pads
+[  962.4s] stitch 2/29 BTN_MODE
+[  962.4s] stitch 3/29 BTN_PWR
+[  962.4s] stitch 4/29 CAN1_TX
+[  962.4s] stitch 5/29 CANX5_CS
+[  962.4s] stitch 6/29 CANXH_CS
+[  962.4s] stitch 7/29 CANX_INT
+[  962.4s] stitch 8/29 ETH_RXD0
+[  962.4s] stitch 9/29 ETH_RXD1
+[  962.4s] stitch 10/29 GND
+[  962.4s]   GND: 1 stranded pads
+[  962.9s] stitch 11/29 HS_CSP
+[  962.9s] stitch 12/29 HS_SNSN
+[  962.9s] stitch 13/29 P1_DIODE
+[  962.9s] stitch 14/29 P1_FLTT
+[  962.9s] stitch 15/29 P1_ISCP
+[  962.9s] stitch 16/29 P1_SRC
+[  962.9s] stitch 17/29 P2_SRC
+[  962.9s] stitch 18/29 P3_SRC
+[  962.9s] stitch 19/29 P4_OUT
+[  962.9s] stitch 20/29 P4_SRC
+[  962.9s] stitch 21/29 P5_BST
+[  962.9s] stitch 22/29 P5_OUT
+[  962.9s] stitch 23/29 P5_SRC
+[  962.9s] stitch 24/29 SPI_MISO
+[  962.9s] stitch 25/29 SWDIO
+[  962.9s] stitch 26/29 VBUS48
+[  962.9s]   VBUS48: 6 stranded pads
+[  963.0s] stitch 27/29 VIN
+[  963.0s] stitch 28/29 VIN_F
+[  963.0s] stitch 29/29 Y5_OSC1
+[  963.0s] repairs done
 stitched 2 pads to their planes
-trimmed leaf copper: 197 traces, 53 vias
-Routed 87.8% of connections in 1200.4 s: 1727 traces, 749 vias, 0 synthesized pours -> place/nerv_routed.kicad_pcb
-unrouted nets (56): +3V3, +5V, BK1_BST, BK1_PG, BK1_SW, BTN_MODE, BTN_PWR, CAN1_TX, CAN2_RX, CANX4_CS, CANX5_CS, CANXH_CS, CAN_STBY, ELRS_TX, ETH_TXD0, ETH_TXEN, GND, HART_CANH, HEAD_ESTOP, HS_CSP, HS_SNSP, ID_EN, IMU_CS, IMU_INT, INA_ALERT, NECK_EN, P1_GB, P1_SRC, P2_DIODE, P2_SRC, P3_IMON, P3_SRC, P4_CANH, P4_CANL, P4_SRC, P5_CANH, P5_CANL, P5_IMON, P5_OUT, P5_SH, P5_SRC, PC_S, PHY_XO, Q3_G, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_CLR, STOP_PRE, U18_TXCAN, VBUS48, VIN, VIN_F, Y5_OSC1, Y5_OSC2, Y6_OSC1
-  P4_CANL (84.08,48.24) -> (39.06,18.67): blocked by GND, HS_SNSN, P3_EN, P3_ENM, P5_CSP, P5_EN, P5_ENM, U20_TXCAN, VBUS48, VIN_S, P5_IMON, +3V3, CAN3_RX, P4_CANH, +5V, CAN3_TX, CANXH_CS, CAN_STBY, HART_CANH, HART_CANL, HS_G, HS_PCG, P3_CANH, P3_CANL, P3_IMON, P5_SH, P5_SNP, PORT_FLT, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_KILL, VIN, VIN_F, VIN_RAW, ~nc~U18~18, ~nc~U20~18, ~nc~U20~22, ~nc~U20~24
-  P4_CANH (84.08,47.22) -> (38.56,18.67): blocked by GND, HS_SNSN, P3_BST, P3_IMON, P4_CANL, P5_EN, P5_ENM, P5_SNP, U20_TXCAN, VBUS48, VIN_S, P5_IMON, +3V3, CAN3_RX, P3_EN, +5V, CAN3_TX, CANXH_CS, CAN_STBY, HART_CANH, HART_CANL, HS_G, HS_PCG, INA_ALERT, P3_CANH, P3_CANL, P3_ENM, P5_CSP, P5_SH, PORT_FLT, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_KILL, VIN, VIN_F, VIN_RAW, ~nc~U18~18, ~nc~U20~18, ~nc~U20~22, ~nc~U20~24
-  U18_TXCAN (37.06,18.67) -> (35.61,14.72): blocked by +3V3, GND, SPI_SCK, CANX4_CS, INA_ALERT, SPI_MISO, SPI_MOSI, STOP_Q, SWDIO, VIN_S, ~nc~U18~22, ~nc~U18~24, ~nc~U18~30
-  SPI_MOSI (42.31,18.19) -> (48.67,24.78): blocked by +3V3, CAN3_RX, +5V, CANXH_CS, CAN_STBY, GND, P5_CANH, SPI_MISO, SPI_SCK, U19_TXCAN, VIN_F, VIN_S, ~nc~U19~22, ~nc~U19~24
-  SPI_MOSI (35.61,17.22) -> (42.31,18.19): blocked by SPI_MISO, SPI_SCK, +3V3, +5V, CANX5_CS, CAN_STBY, GND, INA_ALERT, P4_CANH, P4_CANL, STOP_Q, U18_TXCAN, VIN_S, ~nc~U18~18, ~nc~U18~22
-  +5V (44.82,21.95) -> (40.51,17.22): blocked by -
-  STOP_PRE (33.81,12.01) -> (33.67,17.00): blocked by +3V3, GND, SWDIO, VCAP2, BTN_PAIR, CANX_INT, LED1, LED4, SPI_MISO, STOP_KILL, USB_DM, USB_DP
-  SPI_MISO (35.61,16.72) -> (42.31,17.69): blocked by SPI_SCK, +3V3, +5V, CANX4_CS, CANX5_CS, GND, INA_ALERT, SPI_MOSI, STOP_Q, VIN_S, ~nc~U18~15
-  SPI_SCK (35.61,17.72) -> (42.31,18.69): blocked by STOP_Q, +3V3, CAN_STBY, GND, INA_ALERT, P4_CANH, P4_CANL, SPI_MISO, SPI_MOSI, U18_TXCAN, VIN_S, ~nc~U18~18, ~nc~U18~22, ~nc~U18~24
-  CAN_STBY (38.06,18.67) -> (44.76,19.64): blocked by +3V3, GND, INA_ALERT, P4_CANH, P4_CANL, P5_CANH, SPI_MISO, SPI_SCK, U19_TXCAN, VIN_S, ~nc~U18~18, ~nc~U18~22, ~nc~U19~22, ~nc~U19~24
-  +5V (44.82,21.95) -> (47.21,18.19): blocked by +3V3, CAN3_RX, GND, U19_RXCAN, U19_TXCAN, VIN_S, CANX_INT, CAN_STBY, P5_CANH, P5_CANL, SPI_MISO, VIN, ~nc~U19~15, ~nc~U19~18, ~nc~U19~22
-  CANXH_CS (21.50,12.32) -> (48.67,23.78): blocked by +3V3, BOOT0, BTN_PAIR, CAN3_RX, CANX5_CS, GND, SPI_SCK, STOP_Q, USB_DM, CAN2_TX, I2C_SDA, PORT_FLT, SPI_MISO, +5V, CAN1_RX, CAN2_RX, CAN3_TX, CAN_STBY, I2C_SCL, INA_ALERT, LED1, LED2, LED4, P4_CANH, P4_CANL, SPI_MOSI, STOP_CLR, STOP_KILL, STOP_PRE, SWCLK, U18_TXCAN, U20_TXCAN, USB_DP, VCAP2, VIN, VIN_F, VIN_S, ~nc~U18~18, ~nc~U18~22, ~nc~U18~24, ~nc~U20~30, ~nc~U7~66, ~nc~U7~89, ~nc~U7~92
-  +5V (29.56,39.09) -> (44.82,21.95): blocked by +3V3, BK2_FB, BUS_CUT, CAN3_TX, GND, P1_CSP, P1_EN, P1_SNP, P4_IMON, PORT_FLT, STOP_KILL, VBUS48, CAN3_RX, BK2_SW, CAN_STBY, FL_MOSI, FL_SCK, HEAD_EN, P1_IMON, P1_ISCP, P1_SH, P1_SRC, P2_EN, P3_CANH, P3_ENM, P3_IMON, P4_ENM, P5_ENM, P5_IMON, SPI_MISO, SPI_SCK, U19_TXCAN, VIN_S
-  SPI_MOSI (26.00,12.32) -> (35.61,17.22): blocked by +3V3, BTN_PAIR, CANX4_CS, CANX5_CS, CANX_INT, GND, LED4, SPI_MISO, SPI_SCK, USB_DM, USB_DP, CAN1_RX, VCAP2, CAN1_TX, IMU_CS, IMU_INT, LED1, LED2, LED3, STOP_KILL, STOP_PRE, SWCLK, SWDIO, VIN_S
-  CANX4_CS (30.54,13.32) -> (35.61,16.22): blocked by +3V3, BTN_MODE, GND, LED4, SPI_MISO, VCAP2, BTN_PAIR, BTN_PWR, CANX_INT, LED1, SPI_SCK, STOP_KILL, SWCLK, SWDIO, USB_DM, USB_DP, VIN_S, ~nc~U18~30, ~nc~U7~78
-  CANXH_CS (19.77,14.01) -> (21.50,12.32): blocked by +3V3, GND, I2C_SDA, INA_ALERT, P1_ENM, PORT_FLT, SWCLK
-  SPI_MISO (35.97,5.65) -> (35.61,16.72): blocked by +3V3, GND, IMU_SDO, SPI_SCK, STOP_PRE, SWDIO, U18_RXCAN, SPI_MOSI, CANX4_CS, CANX_INT, I2C_SCL, I2C_SDA, IMU_INT, LED2, LED4, STOP_CLR, STOP_KILL, STOP_Q, STOP_QN, U18_TXCAN, VIN_S, ~nc~U18~30
-  IMU_INT (27.50,12.32) -> (35.96,6.85): blocked by +3V3, BTN_PWR, CAN1_RX, GND, LED1, LED1_A, STOP_Q, BTN_MODE, BTN_PAIR, CAN1_TX, CANX4_CS, CANX5_CS, CANX_INT, I2C_SCL, I2C_SDA, IMU_CS, LED3, SPI_SCK, STOP_KILL, SWCLK, SWDIO, USB_DP
-  SPI_MOSI (35.61,17.22) -> (36.62,5.19): blocked by +3V3, GND, IMU_CS, SPI_MISO, SPI_SCK, STOP_PRE, SWDIO, U18_RXCAN, IMU_SDO, CANX4_CS, CANX_INT, I2C_SCL, I2C_SDA, IMU_INT, LED2, LED3, LED4, STOP_CLR, STOP_Q, STOP_QN, U18_TXCAN, VBUS48, VIN_S, ~nc~U18~30
-  CANX5_CS (28.00,12.32) -> (42.31,17.19): blocked by +3V3, BTN_MODE, CANX4_CS, CANX_INT, GND, LED4, SWDIO, USB_DP, VCAP2, CAN1_RX, SWCLK, +5V, BTN_PAIR, BTN_PWR, CAN1_TX, IMU_INT, INA_ALERT, LED1, SPI_MISO, SPI_SCK, STOP_KILL, STOP_Q, U18_RXCAN, U18_TXCAN, VIN_S, ~nc~U18~15, ~nc~U18~30, ~nc~U19~30, ~nc~U7~78
-  STOP_CLR (36.79,11.66) -> (33.67,18.50): blocked by +3V3, GND, SPI_MISO, STOP_PRE, SWDIO, U18_RXCAN, STOP_Q, BTN_PAIR, CANX4_CS, CANX_INT, I2C_SCL, INA_ALERT, LED1, SPI_MOSI, SPI_SCK, STOP_KILL, U18_TXCAN, USB_DM, USB_DP, VBUS48, VCAP2, ~nc~U18~30, ~nc~U7~66
-  P1_SRC (36.70,44.25) -> (29.91,40.33): blocked by -
-  P1_SRC (35.81,48.52) -> (36.70,44.25): blocked by -
-  BK1_PG (31.44,42.56) -> (40.52,40.16): blocked by +3V3, GND, P1_FLTT, VIN_BUCK, PORT_FLT, BK1_BST, BK1_EN, BK1_FB, BK1_RON, BK1_SW, HEAD_EN, P1_CSP, P1_IMON, P1_ISCP, P1_SNN, P2_EN, VBUS48
-  BK1_BST (33.05,38.82) -> (40.52,41.43): blocked by BK1_RON, GND, PORT_FLT, BK1_SW, BK1_EN, BK1_PG, HEAD_EN, P1_CSP, P1_EN, P1_ISCP, P1_SNN, P2_EN, VBUS48
-  P1_SRC (27.36,40.33) -> (23.91,40.33): blocked by +3V3, +5V, BK2_FB, GND, PORT_FLT, P1_SH, BK2_SW, P1_GB, P1_OUT, P2_IMON, PHY_TRDM, T1_DM
-  P1_GB (29.73,46.36) -> (32.40,44.47): blocked by P1_DIODE, P1_PD, P1_TMR, +5V, P1_FLTT, P1_IMON, P1_IWRN, P1_PU, P1_SH, PORT_FLT, T1_DM
-  P1_SRC (29.91,40.33) -> (28.64,40.33): blocked by +3V3, +5V, BK2_FB, GND, P1_CSP, P1_EN, P1_SNP, PORT_FLT, P1_SH, BK1_BST, BK1_FB, BK1_PG, BK1_SW, BK2_SW, P1_FLTT, P1_GB, P1_IMON
-  P1_SRC (23.91,40.33) -> (22.64,40.33): blocked by +3V3, +5V, GND, P2_IMON, P1_SH, BK2_SW, ETH_CRSDV, P1_GB, P1_OUT, PHY_TRDM, PHY_TRDP, T1_DM, T1_DP
-  P5_SRC (69.83,46.14) -> (74.70,47.75): blocked by -
-  P5_SRC (69.83,50.09) -> (69.83,46.14): blocked by GND, P4_IMON, P5_EN, P5_GB, P5_IMON, P5_ISCP, P5_PD, P5_PU, P5_TMR, PORT_FLT, P5_DIODE, P5_SH, +3V3, P4_EN, P5_BST, P5_FLTT, P5_IWRN, P5_OUT, P5_SNN
-  P5_SRC (69.83,44.86) -> (69.83,43.59): blocked by GND, P3_EN, P4_IMON, P5_DIODE, P5_IMON, P5_ISCP, PORT_FLT, P5_SH, P4_EN, P5_CSP, P5_EN, P5_GB, P5_IWRN, P5_PD, P5_PU, P5_SNN, P5_SNP, P5_TMR
-  P3_SRC (87.80,47.37) -> (83.30,41.75): blocked by -
-  P3_SRC (87.80,47.37) -> (90.09,45.67): blocked by +3V3, GND, P3_FLTT, P3_PU, P4_CANH, P4_CANL, PORT_FLT, P3_BST, P3_EN, P3_GB, P3_PD, P3_SH
-  P3_SRC (90.09,45.67) -> (91.36,45.67): blocked by GND, P3_FLTT, P3_PU, P4_CANL, +3V3, P3_EN, P3_GB, P3_PD, P3_SH, P4_CANH, PORT_FLT
-  HART_CANH (53.94,45.41) -> (51.62,26.23): blocked by HART_CANL, HS_EN, VIN, VIN_F, P5_IMON, STOP_KILL, CAN_STBY, GND, P3_CANH, P3_CANL, P3_ENM, P3_IMON, P4_ENM, P4_IMON, P5_ENM, PORT_FLT, VIN_RAW, ~nc~U20~18
-  VIN (54.00,20.30) -> (54.70,9.14): blocked by +3V3, GND, ID_G, ID_VCAP, VBUS48, VIN_F, ID_EN, HS_G, HS_SNSN, I2C_SCL, INA_VBUS, VIN_S, Y6_OSC1, Y6_OSC2, ~nc~D2~2, ~nc~U20~11, ~nc~U20~12, ~nc~U20~9
-  VIN_F (53.40,12.25) -> (52.80,9.14): blocked by +3V3, GND, ID_G, ID_VCAP, VBUS48, ID_EN, VIN, HS_G, I2C_SCL, I2C_SDA
-  Y5_OSC2 (46.88,5.17) -> (44.76,14.74): blocked by +3V3, CANX_INT, GND, I2C_SDA, INA_ALERT, Q2_G, Y5_OSC1, HS_G, I2C_SCL, STOP_PRE, U19_RXCAN, VBUS48, VIN_S, Y4_OSC2, ~nc~U19~9
-  +5V (47.21,18.19) -> (53.57,24.78): blocked by -
-  VIN_F (52.80,9.14) -> (53.08,7.04): blocked by GND, ID_G, ID_VCAP, VBUS48, ID_EN, STOP_PRE, VIN
-  P2_SRC (35.65,61.07) -> (36.70,61.05): blocked by -
-  P2_SRC (35.65,61.07) -> (29.91,57.13): blocked by +3V3, GND, P2_BST, P2_CSP, P2_FLTT, P2_GB, P2_PD, P2_PU, PORT_FLT, P2_DIODE, P2_ISCP, P2_SH, P2_EN, P2_IMON, P2_IWRN, P2_SNN, P2_SNP, P2_TMR, VBUS48, ~nc~U12~10
-  P2_SRC (29.91,57.13) -> (28.64,57.13): blocked by +3V3, GND, P2_GB, P2_SH, P2_FLTT, PORT_FLT, P2_DIODE, P2_EN, P2_IMON, P2_PD, P2_PU, P2_SNP
+trimmed leaf copper: 227 traces, 68 vias
+Routed 91.0% of connections in 963.4 s: 1853 traces, 828 vias, 1 synthesized pours -> place/nerv_routed.kicad_pcb
+unrouted nets (40): +3V3, +5V, BTN_MODE, BTN_PWR, CAN1_TX, CANX4_CS, CANX5_CS, CANXH_CS, CANX_INT, ETH_RXD0, ETH_RXD1, GND, HART_CANH, HS_CSP, HS_SNSN, P1_DIODE, P1_FLTT, P1_ISCP, P1_PD, P1_PU, P1_SRC, P2_DIODE, P2_GB, P2_SRC, P3_SRC, P4_SRC, P5_BST, P5_CSP, P5_IWRN, P5_OUT, P5_SH, P5_SRC, PHY_VDDIO, Q3_G, SPI_MISO, SWDIO, VBUS48, VIN, VIN_F, Y5_OSC1
   P4_SRC (87.80,64.17) -> (83.30,58.55): blocked by -
-  HEAD_ESTOP (78.52,66.74) -> (26.50,27.68): blocked by GND, P1_ENM, P1_SH, P2_EN, P2_ENM, P5_CANH, T1_CM, VIN_RAW, P4_ENM, P5_CANL, PORT_FLT, T1_DM, +5V_BK, BK1_FB, BK1_SW, BUS_CUT, ETH_RXD1, HART_CANH, HART_CANL, LED4, NECK_ESTOP, P1_EN, P1_IMON, P1_ISCP, P1_SNN, P3_ENM, P5_ENM, P5_OUT, PHY_INT, PHY_RST, PHY_XO, T1_DP, T1_P, VIN_BUCK, ~nc~U7~39, ~nc~U7~41, ~nc~U7~42
-  VIN (55.12,42.83) -> (63.54,45.38): blocked by GND, HART_CANH, HART_CANL, HS_BST, HS_EN, HS_G, HS_ISCP, HS_PCG, HS_PU, HS_SNSN, HS_SNSP, P4_EN, P4_IMON, PORT_FLT, VBUS48, VIN_RAW, HS_CSP, HS_TMR, +3V3, HS_DIODE, HS_FLT_T, HS_IMON, HS_IWRN, HS_PD, P4_ENM, STOP_KILL, VIN_F
-  P5_CANL (66.20,54.57) -> (45.76,19.64): blocked by +3V3, CAN3_RX, GND, HART_CANL, P4_EN, P4_ENM, U20_TXCAN, VBUS48, VIN_F, VIN_RAW, VIN_S, HS_TMR, P5_CANH, P5_IMON, CANXH_CS, CAN_STBY, HS_BST, HS_DIODE, HS_EN, HS_G, HS_PCG, HS_PD, HS_PU, HS_SNSN, HS_SNSP, P3_CANH, P3_CANL, P3_ENM, P3_IMON, P4_IMON, P5_ENM, PORT_FLT, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_KILL, U19_TXCAN, VIN, ~nc~U19~18, ~nc~U20~22, ~nc~U20~24, ~nc~U20~30
-  P5_CANH (66.20,53.55) -> (45.26,19.64): blocked by +3V3, CAN3_RX, GND, HART_CANL, HS_SNSP, P4_EN, P4_ENM, U20_TXCAN, VBUS48, VIN_F, VIN_RAW, HS_CSP, HS_TMR, P5_CANL, P5_IMON, +5V, CANXH_CS, CAN_STBY, HS_DIODE, HS_EN, HS_G, HS_PCG, HS_PD, HS_PU, HS_SNSN, P3_CANH, P3_CANL, P3_ENM, P3_IMON, P4_IMON, P5_ENM, PORT_FLT, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_KILL, U19_TXCAN, VIN, VIN_S, ~nc~U19~18, ~nc~U20~22, ~nc~U20~24
-  ELRS_TX (8.87,25.50) -> (33.67,24.00): blocked by CAN_STBY, ETH_MDIO, FL_MOSI, FL_SCK, GND, P1_CANH, P3_IMON, P4_ENM, P4_IMON, PHY_RST, PHY_XI, VDDA, ELRS_RX, +5V, CAN2_TX, ETH_MDC, ETH_REFCLK, ETH_RXD1, FL_MISO, LED4, P1_CANL, P1_ENM, P2_ENM, P2_IMON, P3_ENM, P5_IMON, PHY_INT, PHY_XIR, PORT_FLT, SPI_MISO, STOP_KILL
-  ETH_TXEN (30.50,27.68) -> (21.19,30.67): blocked by +3V3, ETH_CRSDV, GND, P1_IMON, PHY_INT, VCAP1, BUS_CUT, ETH_REFCLK, ETH_RXD0, ETH_RXD1, FL_SCK, HEAD_EN, HEAD_ESTOP, LED4, P1_ENM, P2_ENM, P3_ENM, P4_ENM, P5_ENM, PHY_RST, PHY_XO, PORT_FLT, ~nc~U21~36, ~nc~U21~38, ~nc~U7~39, ~nc~U7~41, ~nc~U7~42, ~nc~U7~44
-  ETH_TXD0 (33.67,26.00) -> (19.19,30.67): blocked by +3V3, ETH_CRSDV, ETH_TXD1, GND, P1_IMON, PHY_VDDIO, STOP_KILL, VCAP1, ETH_RXD1, P5_ENM, BUS_CUT, ETH_REFCLK, ETH_RXD0, ETH_TXEN, FL_SCK, HEAD_EN, HEAD_ESTOP, LED4, P1_ENM, P2_ENM, P3_ENM, P4_ENM, P4_IMON, P5_IMON, PHY_INT, PHY_RST, PHY_XIR, PHY_XO, PORT_FLT, ~nc~U21~36, ~nc~U21~38, ~nc~U21~39, ~nc~U7~35, ~nc~U7~39, ~nc~U7~41, ~nc~U7~42, ~nc~U7~44
-  PHY_XO (26.71,28.55) -> (24.20,26.27): blocked by ETH_RXD1, P1_IMON, BUS_CUT, ETH_TXD1, GND, HEAD_EN, HEAD_ESTOP, P2_ENM, P3_ENM, P4_ENM, P4_IMON, P5_ENM, PHY_INT, PHY_RST, PHY_XIR, ~nc~U7~35, ~nc~U7~39
-  CAN1_TX (29.00,12.32) -> (14.79,18.16): blocked by +3V3, BOOT0, CAN2_TX, CANX5_CS, CANX_INT, GND, I2C_SCL, PORT_FLT, CAN1_RX, P2_ENM, +5V, IMU_CS, IMU_INT, INA_ALERT, LED2, LED3, P1_ENM, SPI_MOSI, SWCLK, USB_DM, USB_DP, ~nc~U7~3, ~nc~U7~6, ~nc~U7~7, ~nc~U7~8, ~nc~U7~89
-  SPI_SCK (21.50,27.68) -> (35.61,17.72): blocked by CAN_STBY, GND, LED4, PHY_INT, PHY_RST, PHY_XI, PHY_XIR, PORT_FLT, STOP_Q, P4_ENM, BTN_PAIR, ELRS_RX, ETH_CRSDV, ETH_RXD0, ETH_RXD1, ETH_TXD1, INA_ALERT, LED1, P1_ENM, P2_ENM, P3_ENM, P3_IMON, P4_IMON, P5_ENM, P5_IMON, PHY_VDDIO, PHY_XO, SPI_MISO, SPI_MOSI, STOP_CLR, STOP_KILL, VIN_S, ~nc~U7~62, ~nc~U7~66
-  IMU_CS (37.62,5.19) -> (27.00,12.32): blocked by +3V3, BTN_PWR, CAN1_RX, GND, IMU_SDO, LED1, LED1_A, SPI_SCK, STOP_Q, CANX5_CS, BTN_MODE, BTN_PAIR, CAN1_TX, CANX_INT, I2C_SCL, I2C_SDA, IMU_INT, LED2, LED3, SPI_MISO, SPI_MOSI, STOP_KILL, SWCLK, SWDIO, USB_DP, ~nc~U26~10, ~nc~U26~9
-  Y6_OSC1 (60.06,17.74) -> (51.62,21.33): blocked by GND, HS_SNSN, INA_VBUS, VIN, VIN_F, VIN_S, Y6_OSC2, ~nc~D2~2, ~nc~U20~9
-  HS_SNSP (58.93,36.84) -> (49.22,18.80): blocked by +3V3, GND, VIN, P5_IMON, U20_RXCAN, +5V, CANX_INT, HART_CANL, HS_DIODE, HS_SNSN, INA_VBUS, P3_CANH, P3_CANL, P3_ENM, P3_IMON, P5_ENM, STOP_KILL, VIN_F, VIN_RAW, VIN_S, Y6_OSC1, Y6_OSC2, ~nc~U20~15, ~nc~U20~18, ~nc~U20~5
-  CAN2_RX (24.50,12.32) -> (4.89,25.95): blocked by +3V3, BOOT0, CAN2_TX, GND, NRST, P1_CANH, P1_CANL, PORT_FLT, +5V, P2_ENM, CAN1_RX, CAN1_TX, ELRS_TX, I2C_SCL, I2C_SDA, INA_ALERT, P1_ENM, SWCLK, USB_DM, ~nc~U7~2, ~nc~U7~3, ~nc~U7~6, ~nc~U7~7, ~nc~U7~8, ~nc~U7~89, ~nc~U7~92
-  VIN_F (53.08,7.04) -> (55.07,5.05): blocked by GND, ID_G, ID_VCAP, VBUS48, ID_EN, STOP_PRE, VIN
-  +3V3 (53.14,18.05) -> (53.14,18.05): blocked by -
+  P4_SRC (87.80,64.17) -> (90.09,62.47): blocked by +3V3, GND, P4_EN, P4_FLTT, P4_PD, P4_PU, P4_BST, P4_GB, P4_IWRN, P4_SH, PORT_FLT
+  P5_SRC (69.83,46.14) -> (74.70,47.75): blocked by -
+  P5_BST (67.91,50.04) -> (74.70,47.25): blocked by GND, P5_IMON, PORT_FLT, P5_GB, P5_PD, P5_SRC, +3V3, P5_FLTT, P5_IWRN, P5_PU, P5_SH, ~nc~U15~10
+  P5_SRC (69.83,50.09) -> (69.83,46.14): blocked by GND, P5_GB, P5_IMON, P5_SNN, PORT_FLT, P5_PU, P5_SH, +3V3, P4_IMON, P5_BST, P5_DIODE, P5_EN, P5_FLTT, P5_IWRN, P5_OUT, P5_PD, P5_TMR
+  P5_SRC (67.91,51.59) -> (69.83,51.36): blocked by GND, P5_GB, P5_IMON, P5_PU, PORT_FLT, +3V3, P4_IMON, P5_BST, P5_EN, P5_FLTT, P5_OUT, P5_PD
+  P5_IWRN (76.75,49.98) -> (70.30,47.75): blocked by GND, P5_PU, PORT_FLT, P5_CSP, P5_GB, P5_IMON, P5_OUT, P5_PD, P5_SH, P5_SNN, P5_TMR
+  P5_CSP (72.56,41.40) -> (74.70,50.25): blocked by P5_PU, P5_PD, P5_SH, P5_SNN, P5_BST, P5_ISCP, P5_OUT, P5_SNP, P5_SRC, P5_TMR, PORT_FLT, VBUS48, ~nc~U15~10
+  P3_SRC (87.80,47.37) -> (83.30,41.75): blocked by -
+  P3_SRC (87.80,47.37) -> (90.09,45.67): blocked by +3V3, GND, P3_BST, P3_EN, P3_FLTT, P3_PU, P3_GB, P3_IWRN, P3_PD, P3_SH, PORT_FLT
+  P2_SRC (35.65,61.07) -> (36.70,61.05): blocked by -
+  P2_SRC (35.65,61.07) -> (29.91,57.13): blocked by +3V3, GND, P2_BST, P2_CSP, P2_FLTT, P2_GB, P2_IMON, P2_PD, P2_PU, T1_DM, P2_DIODE, P2_ISCP, P2_SH, P2_EN, P2_IWRN, P2_SNN, P2_SNP, P2_TMR, PORT_FLT, VBUS48, ~nc~U12~10
+  P2_SRC (23.91,57.13) -> (22.64,57.13): blocked by P2_GB, P2_SH, P2_IMON, P2_OUT
+  +5V (44.84,18.00) -> (16.86,14.87): blocked by +3V3, BTN_PAIR, CAN2_TX, GND, HS_SNSP, I2C_SCL, IMU_CS, INA_VBUS, LED1, P1_ENM, PORT_FLT, SPI_MOSI, STOP_PRE, STOP_Q, USB_DM, VCAP2, CAN1_RX, STOP_CLR, CAN1_TX, CAN2_RX, CANXH_CS, HSE_IN, HS_SNSN, INA_ALERT, LED4, P2_ENM, STOP_KILL, SWCLK, SWDIO, USB_DP, VIN_S, ~nc~U7~2, ~nc~U7~3, ~nc~U7~66
+  CANXH_CS (19.77,14.01) -> (21.50,12.32): blocked by +3V3, GND, I2C_SDA, INA_ALERT, P1_ENM, PORT_FLT, SPI_MOSI
+  CAN1_TX (29.00,12.32) -> (42.30,18.00): blocked by +3V3, CAN1_RX, CANX4_CS, GND, VCAP2, CANX_INT, STOP_Q, BTN_MODE, BTN_PAIR, BTN_PWR, I2C_SCL, LED1, LED4, STOP_CLR, STOP_KILL, STOP_PRE, SWCLK, SWDIO, USB_DM, VIN_S, ~nc~U7~78
+  P1_SRC (36.70,44.25) -> (29.91,40.33): blocked by -
+  P1_SRC (35.34,49.32) -> (36.70,44.25): blocked by -
+  P1_PD (27.93,42.93) -> (36.70,43.75): blocked by GND, HS_EN, P1_IMON, P2_CANL, PORT_FLT, STOP_KILL, P1_GB, P1_IWRN, P1_PU, P1_SH, P1_SRC, P2_CANH, P5_ENM, VIN
+  P1_SRC (27.36,40.33) -> (23.91,40.33): blocked by GND, P1_GB, P2_CANH, PHY_XI, PHY_XIR, PHY_XO, STOP_KILL, T1_DM, P1_CSP, P1_OUT, P1_PD, P1_PU, P1_SH, P2_IMON, PHY_TRDM, PORT_FLT, T1_DP
+  P1_FLTT (29.93,47.81) -> (32.30,42.25): blocked by +3V3, GND, P1_IWRN, STOP_KILL, P1_DIODE, P1_IMON, P1_SH, P2_EN, HS_EN, P1_TMR, P2_CANL, PORT_FLT, T1_DP
+  P1_ISCP (28.68,34.69) -> (36.70,41.25): blocked by BUS_CUT, GND, P1_EN, P4_IMON, VBUS48, PORT_FLT, HS_EN, P1_CSP, P1_IMON, P1_SNP, P2_CANH, P5_ENM, STOP_KILL
+  P1_PU (28.73,41.31) -> (36.70,43.25): blocked by +3V3, GND, HS_EN, P2_CANL, PORT_FLT, STOP_KILL, P1_FLTT, P1_GB, P1_IMON, P1_PD, P1_SH, P1_SNN, P1_SRC, P2_CANH, P5_ENM, VIN
+  CANX_INT (89.55,21.50) -> (101.55,21.50): blocked by CAN_STBY, GND, U19_TXCAN, Y4_OSC1, Y4_OSC2, Y5_OSC1, Y5_OSC2, ~nc~U18~5, ~nc~U19~22, ~nc~U19~5
+  CANX_INT (77.55,21.50) -> (89.55,21.50): blocked by GND, U19_RXCAN, U20_RXCAN, U20_TXCAN, Y5_OSC1, CAN_STBY, Y5_OSC2, Y6_OSC1, Y6_OSC2, ~nc~U19~5, ~nc~U20~22, ~nc~U20~5
+  Y5_OSC1 (87.88,22.54) -> (89.55,22.50): blocked by GND, U19_RXCAN, Y5_OSC2, ~nc~U19~9
+  Y5_OSC1 (89.55,22.50) -> (89.49,21.66): blocked by CANX_INT, GND, Y5_OSC2, ~nc~U19~5, ~nc~U19~9
+  CANX_INT (28.86,13.41) -> (77.55,21.50): blocked by +3V3, CAN1_RX, CANX4_CS, GND, IMU_CS, SPI_SCK, STOP_PRE, VIN_S, I2C_SCL, STOP_Q, BTN_MODE, BTN_PAIR, BTN_PWR, CAN1_TX, CANX5_CS, HS_G, I2C_SDA, INA_ALERT, LED1, LED4, STOP_CLR, STOP_KILL, SWCLK, U20_RXCAN, USB_DM, VCAP2, VIN, VIN_F, Y6_OSC1, Y6_OSC2, ~nc~U20~5, ~nc~U26~10, ~nc~U26~8, ~nc~U26~9, ~nc~U7~78
+  VIN_F (59.51,13.34) -> (59.97,9.61): blocked by ID_EN, ID_G, ID_VCAP, VIN, GND, HS_G, IMU_INT, VBUS48, VIN_S
+  VIN_F (59.36,15.38) -> (59.51,13.34): blocked by ID_G, ID_VCAP, VIN, GND, ID_EN, VBUS48, VIN_S
+  VIN (54.00,20.30) -> (59.51,11.44): blocked by GND, ID_G, ID_VCAP, VIN_F, ID_EN, +5V, CAN2_RX, HS_G, IMU_CS, SPI_SCK, VBUS48, VIN_S
+  CANXH_CS (21.50,12.32) -> (80.00,19.55): blocked by +3V3, BOOT0, CAN1_RX, CANX4_CS, CANX_INT, GND, I2C_SCL, I2C_SDA, IMU_CS, IMU_SDO, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_PRE, U20_TXCAN, CAN2_RX, CAN2_TX, CANX5_CS, STOP_Q, BTN_MODE, BTN_PAIR, BTN_PWR, CAN1_TX, HS_G, IMU_INT, INA_ALERT, LED1, LED2, LED3, LED4, PORT_FLT, STOP_CLR, STOP_KILL, STOP_QN, SWCLK, USB_DM, VIN, VIN_F, VIN_S, Y6_OSC2, ~nc~U20~30, ~nc~U7~78, ~nc~U7~89, ~nc~U7~92
+  SPI_MISO (75.80,19.24) -> (22.00,27.68): blocked by +3V3, +5V, BUS_CUT, CAN2_RX, CAN3_TX, CAN_STBY, ETH_TXD0, ETH_TXD1, FL_MISO, FL_MOSI, GND, HEAD_ESTOP, IMU_SDO, P1_CANH, PHY_INT, PHY_RST, SPI_SCK, VIN, ETH_RXD1, IMU_CS, P1_IMON, P5_ENM, VCAP1, VIN_S, BK2_FB, CAN2_TX, CAN3_RX, ETH_CRSDV, ETH_RXD0, ETH_TXEN, FL_CS, FL_SCK, HEAD_EN, HS_G, HS_SNSP, IMU_INT, LED4, P1_CANL, P1_ENM, P2_ENM, P3_IMON, P4_IMON, P5_IMON, PHY_VDDIO, PORT_FLT, SPI_MOSI, STOP_KILL, VIN_F, ~nc~U7~35, ~nc~U7~39, ~nc~U7~41, ~nc~U7~42, ~nc~U7~44
+  VIN (59.38,34.94) -> (63.54,45.38): blocked by +3V3, GND, HS_DIODE, HS_EN, HS_FLT_T, HS_G, HS_IMON, HS_ISCP, HS_PU, HS_SNSP, HS_TMR, P4_IMON, P5_IMON, PORT_FLT, VBUS48, HS_CSP, HART_CANL, HS_IWRN, HS_PCG, HS_PD, HS_SNSN, P5_PD, VIN_F
+  CANX4_CS (30.54,13.32) -> (104.00,19.55): blocked by +3V3, CAN1_RX, GND, I2C_SCL, SPI_MOSI, SPI_SCK, STOP_CLR, STOP_PRE, U18_RXCAN, U18_TXCAN, VIN_F, STOP_Q, SPI_MISO, BTN_MODE, BTN_PAIR, BTN_PWR, CANX5_CS, HS_G, I2C_SDA, ID_EN, IMU_INT, IMU_SDO, INA_ALERT, LED1, LED4, STOP_QN, SWCLK, U19_TXCAN, VIN, VIN_S, Y4_OSC2, Y6_OSC2, ~nc~U18~30, ~nc~U19~30, ~nc~U7~78
+  HART_CANH (54.98,46.15) -> (82.45,22.50): blocked by +3V3, +5V, GND, HART_CANL, HS_G, HS_IMON, HS_PCG, PORT_FLT, U20_RXCAN, HS_TMR, CAN3_RX, CAN_STBY, HS_DIODE, HS_FLT_T, HS_IWRN, HS_PD, HS_SNSN, HS_SNSP, P3_CANH, P3_CANL, P3_IMON, P4_IMON, VIN_RAW, VIN_S, Y6_OSC2, ~nc~U20~11, ~nc~U20~12, ~nc~U20~15, ~nc~U20~18
+  SWDIO (14.49,14.08) -> (33.67,15.50): blocked by keepout, +3V3, BTN_PAIR, GND, I2C_SCL, P1_ENM, PORT_FLT, SPI_MOSI, USB_DM, +5V, CAN2_RX, CAN2_TX, CANXH_CS, HSE_IN, IMU_CS, INA_ALERT, STOP_CLR, STOP_KILL, STOP_Q, SWCLK, USB_DP, VCAP2, ~nc~U7~2
+  BTN_MODE (25.33,5.67) -> (31.00,12.32): blocked by +3V3, BTN_PWR, GND, STOP_KILL, STOP_Q, CANX4_CS, BTN_PAIR, CAN1_RX, I2C_SCL, I2C_SDA, IMU_INT, LED2, LED3, ~nc~U7~78
+  PHY_VDDIO (22.63,34.11) -> (18.69,30.67): blocked by GND, +3V3, ETH_CRSDV, ETH_REFCLK, ETH_RXD1, ETH_TXD0, ETH_TXD1, P1_CANL, P2_IMON, PHY_INT, PHY_LED0, PHY_P21, PHY_RST, PHY_XO, ~nc~U21~32, ~nc~U21~39
+  ETH_RXD1 (24.73,28.27) -> (22.63,32.61): blocked by +3V3, ETH_CRSDV, ETH_TXD0, P1_IMON, P4_ENM, ETH_REFCLK, ETH_RXD0, ETH_TXEN, HEAD_EN, P2_IMON, P4_IMON, P5_ENM, P5_IMON, PHY_RST, ~nc~U21~32, ~nc~U21~35, ~nc~U7~35
+  ETH_RXD0 (22.63,32.11) -> (23.00,27.68): blocked by ETH_CRSDV, P4_ENM, +3V3, ETH_REFCLK, ETH_RXD1, ETH_TXD0, ETH_TXEN, P1_CANL, P1_IMON, P2_IMON, P5_IMON, PHY_INT, PHY_RST, PHY_VDDIO, SPI_MISO, ~nc~U21~35
+  HS_SNSN (65.79,34.30) -> (37.06,18.38): blocked by +3V3, CAN_STBY, HS_PCG, VBUS48, VIN_S, HS_SNSP, +5V, CAN2_RX, CAN2_TX, CAN3_RX, CAN3_TX, FL_MISO, GND, HS_G, IMU_CS, INA_VBUS, LED4, P1_CANH, P1_CANL, P2_CANH, P2_CANL, P3_IMON, P5_IMON, SPI_SCK, STOP_Q, VIN, VIN_F, VIN_RAW
+  CANX5_CS (28.00,12.32) -> (92.00,19.55): blocked by +3V3, CAN1_RX, CANX4_CS, GND, I2C_SCL, IMU_SDO, SPI_MISO, SPI_MOSI, SPI_SCK, STOP_CLR, STOP_PRE, STOP_Q, U19_TXCAN, VIN_F, CANX_INT, BTN_MODE, BTN_PAIR, BTN_PWR, CAN1_TX, HS_G, I2C_SDA, ID_EN, IMU_INT, INA_ALERT, LED1, LED4, STOP_KILL, STOP_QN, SWCLK, USB_DM, VBUS48, VIN, VIN_S, Y5_OSC2, Y6_OSC2, ~nc~U19~30, ~nc~U7~78
+  P5_OUT (69.14,65.84) -> (69.62,69.35): blocked by GND, HEAD_EN, HEAD_ESTOP, NECK_EN, NECK_ESTOP, T1_DM
   VBUS48 (60.04,45.38) -> (60.04,45.38): blocked by -
-  +3V3 (32.30,41.75) -> (32.30,41.75): blocked by -
+  +3V3 (38.56,18.38) -> (38.56,18.38): blocked by -
   VBUS48 (36.70,40.75) -> (36.70,40.75): blocked by -
   VBUS48 (36.70,57.55) -> (36.70,57.55): blocked by -
   VBUS48 (83.30,45.25) -> (83.30,45.25): blocked by -
   VBUS48 (83.30,62.05) -> (83.30,62.05): blocked by -
   +3V3 (70.30,50.25) -> (70.30,50.25): blocked by -
   VBUS48 (74.70,51.25) -> (74.70,51.25): blocked by -
-  +3V3 (40.51,17.72) -> (40.51,17.72): blocked by -
   +3V3 (38.34,20.82) -> (38.34,20.82): blocked by -
   GND (39.61,20.82) -> (39.61,20.82): blocked by -
-  BK1_SW (33.05,39.78) -> (40.52,42.70): blocked by -
-  BTN_MODE (25.46,5.15) -> (25.33,5.67): blocked by -
   BTN_PWR (20.96,5.15) -> (20.83,5.67): blocked by -
   HS_CSP (62.61,45.81) -> (62.54,45.38): blocked by -
-  ID_EN (55.07,6.71) -> (54.70,6.86): blocked by -
-  INA_ALERT (46.46,13.13) -> (50.22,14.40): blocked by -
-  NECK_EN (71.93,68.84) -> (75.72,69.90): blocked by -
+  P1_DIODE (32.42,45.37) -> (32.30,45.25): blocked by -
   P2_DIODE (31.65,60.49) -> (32.30,62.05): blocked by -
-  P3_IMON (67.66,32.49) -> (64.74,32.00): blocked by -
-  P5_IMON (56.47,29.32) -> (58.24,29.62): blocked by -
-  P5_OUT (69.14,65.84) -> (68.38,69.35): blocked by -
+  P2_GB (29.43,58.50) -> (26.09,57.13): blocked by -
   P5_SH (73.10,45.50) -> (72.76,43.74): blocked by -
-  PC_S (60.11,26.42) -> (60.39,26.12): blocked by -
   Q3_G (70.70,11.25) -> (70.38,11.80): blocked by -
-  Y5_OSC1 (44.27,6.55) -> (45.26,14.74): blocked by -
