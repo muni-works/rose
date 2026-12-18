@@ -395,10 +395,6 @@
         "pattern": "VIN_S"
       },
       {
-        "netclass": "HV",
-        "pattern": "VPSE54"
-      },
-      {
         "netclass": "P1A",
         "pattern": "+5V"
       },
