@@ -136,8 +136,8 @@ def anchors():
         'H1': (3.5, 3.5, 0, 'F'), 'H2': (81.5, 3.5, 0, 'F'), 'H3': (3.5, 52.5, 0, 'F'), 'H4': (81.5, 52.5, 0, 'F'),
         'H5': (10.7, 52.0, 0, 'F'), 'H6': (74.3, 51.7, 0, 'F'),   # module M2.5 holes, DS-11105 fig 5-1 (1.00,37.66)/(64.60,38.05)
         # rotated 180 about the module centre x 32.8 -> board 42.5; finger edge assumed at board y 8.0 [verify vs the socket drawing]
-        'J800': (40.6, 52.5, 180, 'B'),           # neck GH-10 to the chuk head plate, mouth out the bottom edge
-        'J810': (55.0, 50.0, 90, 'B'), 'J811': (65.8, 50.0, 90, 'B'),   # plugs overhang the bottom edge
+        'J800': (40.6, 52.5, 180, 'B'),
+        'U851': (58.0, 49.0, 0, 'B'),             # T1 PHY in the old HFM spot, next to the neck GH-10           # neck GH-10 to the chuk head plate, mouth out the bottom edge
         'J34': (79.5, 25.5, 270, 'B'),
         # cable JSTs at the edge slots the SO-DIMM latch arms leave free (y > 41), mouths out
         'J21': (5.23, 44.8, 180, 'F'),            # speakers L+R, GH-4

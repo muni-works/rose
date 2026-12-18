@@ -55609,7 +55609,7 @@
 					)
 				)
 			)
-			(property "Value" "HFM eye L (Rosenberger 59S20K-40MT5-Z)"
+			(property "Value" "eye L micro-coax U.FL-R-SMT-1 (MHF I class, 6 GHz)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -55617,7 +55617,7 @@
 					)
 				)
 			)
-			(property "Footprint" "nxhat:Rosenberger_59S20K-40MT5"
+			(property "Footprint" "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -56296,7 +56296,7 @@
 					)
 				)
 			)
-			(property "Value" "HFM eye R (Rosenberger 59S20K-40MT5-Z)"
+			(property "Value" "eye R micro-coax U.FL-R-SMT-1 (MHF I class, 6 GHz)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -56304,7 +56304,7 @@
 					)
 				)
 			)
-			(property "Footprint" "nxhat:Rosenberger_59S20K-40MT5"
+			(property "Footprint" "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -77919,7 +77919,7 @@
 				)
 			)
 		)
-		(property "Value" "HFM eye L (Rosenberger 59S20K-40MT5-Z)"
+		(property "Value" "eye L micro-coax U.FL-R-SMT-1 (MHF I class, 6 GHz)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -77927,7 +77927,7 @@
 				)
 			)
 		)
-		(property "Footprint" "nxhat:Rosenberger_59S20K-40MT5"
+		(property "Footprint" "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"
 			(at 0 0 0)
 			(effects
 				(font
@@ -78207,7 +78207,7 @@
 				)
 			)
 		)
-		(property "Value" "HFM eye R (Rosenberger 59S20K-40MT5-Z)"
+		(property "Value" "eye R micro-coax U.FL-R-SMT-1 (MHF I class, 6 GHz)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -78215,7 +78215,7 @@
 				)
 			)
 		)
-		(property "Footprint" "nxhat:Rosenberger_59S20K-40MT5"
+		(property "Footprint" "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"
 			(at 0 0 0)
 			(effects
 				(font
