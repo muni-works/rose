@@ -7,7 +7,7 @@
 | TPS48111Q1, MCP251863_9PX, NMOS_LFPAK56, TI_DGX0019A | carried from nerv v0.3 (limb-controller/v03/lib/gen_lib.py) |
 | LM5122 | SNVS954H Pin Functions p.4-5, 24-pin HTSSOP column (NC 3,7,20,21; EP = PGND/AGND plane) |
 | TPS23881B1 | SLVSF... Table 5-1 + Fig 5-1 (RTQ 56-pin VQFN); AUTO = 52 per the pinout figure |
-| RJ45_MAGJACK_4PPOE | PLACEHOLDER pin numbers and land: the 100 W MagJack part is not chosen (VALUES.md) |
+| BEL_0826_1X1T_HS, Bel_0826-1X1T-HS-F | Bel drawing 08261X1THS-F rev A: schematic p.2, footprint p.4 |
 | AMASS_XT30PW22_M | Amass XT30PW(2+2)-M.G spec land; pin map = torc A24 (LAYOUT_NOTES.md) |
 | AMASS_XT90PW22_M | Amass XT90PW(2+2)-M.G.Y spec land (signal offsets OPEN) |
 | Fuse_Littelfuse_456_40A | Littelfuse 456 series datasheet, 40 A recommended pad layout |
@@ -51,10 +51,13 @@ SYMS = {
         ('43', 'VDD', PI), ('44', '~{RESET}', IN), ('45', '~{INT}', OC), ('46', 'DGND', PI), ('47', 'TEST5', P), ('48', 'A1', IN),
         ('49', 'A2', IN), ('50', 'A3', IN), ('51', 'A4', IN), ('52', 'AUTO', BI), ('53', 'SCL', IN), ('54', 'SDAI', IN),
         ('55', 'SDAO', OUT), ('56', 'OSS', IN), ('57', 'EP', PI)]),
-    # PLACEHOLDER pinout: data pairs, PHY-side centre taps, and the four line-side PoE centre taps
-    'RJ45_MAGJACK_4PPOE': ('J', 'nerv:RJ45_MAGJACK_PLACEHOLDER', [
-        ('1', 'TD+', BI), ('2', 'TD-', BI), ('3', 'RD+', BI), ('4', 'RD-', BI), ('5', 'CT_PHY', P),
-        ('6', 'POE_12', P), ('7', 'POE_36', P), ('8', 'POE_45', P), ('9', 'POE_78', P), ('10', 'SHIELD', P)]),
+    # Bel 0826-1X1T-HS-F, drawing 08261X1THS-F rev A p.2: TRDn = PHY-side pairs (TRD1 -> RJ 1/2, TRD2 -> 3/6,
+    # TRD3 -> 4/5, TRD4 -> 7/8), TRCTn = PHY-side centre taps, VC1-4 = line-side centre taps (PoE), LEDs 17-20
+    'BEL_0826_1X1T_HS': ('J', 'nerv:Bel_0826-1X1T-HS-F', [
+        ('11', 'TRD1+', BI), ('10', 'TRD1-', BI), ('12', 'TRCT1', P), ('4', 'TRD2+', BI), ('5', 'TRD2-', BI), ('6', 'TRCT2', P),
+        ('3', 'TRD3+', BI), ('2', 'TRD3-', BI), ('1', 'TRCT3', P), ('8', 'TRD4+', BI), ('9', 'TRD4-', BI), ('7', 'TRCT4', P),
+        ('13', 'VC1', P), ('14', 'VC2', P), ('15', 'VC3', P), ('16', 'VC4', P),
+        ('17', 'LED1-', P), ('18', 'LED1+', P), ('19', 'LED2_19', P), ('20', 'LED2_20', P), ('SH', 'SHIELD', P)]),
 }
 
 
@@ -137,9 +140,22 @@ def write_fps():
     # PLACEHOLDER: RP1-class ELRS RX on 4 castellated pads, 2.54 pitch (module land OPEN)
     pads = [pad(n, -3.81 + 2.54 * (n - 1), 0, 1.6, 2.4) for n in range(1, 5)]
     footprint('ELRS_RP1_PADS', 'PLACEHOLDER ELRS nano RX: 1 5V 2 GND 3 TX(rx out) 4 RX', pads, (6.5, 5.5), (7.0, 6.0))
-    # PLACEHOLDER: RJ45 MagJack land (part not chosen): 10 THT pins on a 2.0 grid, 2 posts
-    pads = [th(n, -9.0 + 2.0 * (n - 1), 0, 1.5, 0.9) for n in range(1, 11)] + [th('MP', -6.0, 6.0, 3.6, 3.2), th('MP', 6.0, 6.0, 3.6, 3.2)]
-    footprint('RJ45_MAGJACK_PLACEHOLDER', 'PLACEHOLDER 100 W 4PPoE MagJack (VALUES.md), land OPEN', pads, (8.0, 10.5), (10.5, 11.0))
+    # Bel 0826-1X1T-HS-F recommended footprint (drawing p.4, component side, inches): origin on the centreline at
+    # the D3.25 post row, +y toward the pins (away from the mouth). Pins 1-16 D0.89, LEDs D1.02, shield D1.57.
+    # Pin x positions inferred from the 0.080 pitch / 0.040 stagger (17 under 7, 20 under 12): re-check before fab.
+    i = 25.4
+    pads = []
+    for n, x in zip(range(1, 7), (-0.200, -0.120, -0.040, 0.040, 0.120, 0.200)):
+        pads.append(th(n, x * i, 0.600 * i, 1.4, 0.89))
+    for n, x in zip(range(7, 13), (-0.240, -0.160, -0.080, 0.080, 0.160, 0.240)):
+        pads.append(th(n, x * i, 0.700 * i, 1.4, 0.89))
+    for n, x, y in ((13, -0.220, 0.320), (15, -0.220, 0.260), (14, 0.220, 0.320), (16, 0.220, 0.260)):
+        pads.append(th(n, x * i, y * i, 1.4, 0.89))
+    for n, x in zip(range(17, 21), (-0.240, -0.140, 0.140, 0.240)):
+        pads.append(th(n, x * i, 0.800 * i, 1.6, 1.02))
+    pads += [th('SH', -0.3175 * i, -0.125 * i, 2.3, 1.57), th('SH', 0.3175 * i, -0.125 * i, 2.3, 1.57)]
+    pads += [f'  (pad "" np_thru_hole circle (at {x * i:.3f} 0) (size 3.25 3.25) (drill 3.25) (layers "*.Cu" "*.Mask"))' for x in (-0.25, 0.25)]
+    footprint('Bel_0826-1X1T-HS-F', 'Bel 0826-1X1T-HS-F 4PPoE 100 W MagJack, drawing 08261X1THS-F rev A', pads, (8.2, 16.4), (8.9, 17.0))
 
 
 if __name__ == '__main__':

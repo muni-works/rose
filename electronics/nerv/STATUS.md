@@ -26,8 +26,10 @@
   - **Fuse:** Littelfuse 0456040.DR, 40 A, 72 V DC, 600 A at 60 V DC, with its datasheet land. It's *very fast-acting*, not slow-blow; fine, because the hot-swap limits inrush and 50 A peaks are only 125% of rating.
   - **Buttons:** Panasonic EVQ-P7A01P side-push (KiCad land).
   - **LEDs:** Kingbright APA1606 right-angle (KiCad land; colour suffixes OPEN).
+  - **RJ45:** Bel 0826-1X1T-HS-F (4PPoE 100 W). The symbol and land come from Bel drawing 08261X1THS-F rev A (schematic p.2, footprint p.4).
+    - PHY TX goes on TRD1 (RJ 1/2) and RX on TRD2 (RJ 3/6). The PoE positive is on VC1/VC3; the switched negative is on VC2 (ch1) and VC4 (ch2).
+    - **Re-check before fab:** the VC-to-pair order, and the pin x positions, which I inferred from the 0.080 pitch and the stagger.
 - **Still placeholders:**
-  - **RJ45:** Bel 0826-1X1T-HS-F (100 W 4PPoE) is picked, but the datasheet has no pin table. Its pinout and land need Bel's product drawing.
   - **ELRS RP1 land:** no vendor drawing exists; measure a module.
 - **Footprints:** XT30 signal offsets (meter-check, shared with torc); XT90 signal-hole offsets.
 - **Power button 10 s hard cut:** firmware only for now. A hardware push-button controller is open.

@@ -424,9 +424,14 @@
   #["1" "VPSE54" "2" "PSE_N78"]]
 [cfp "C64" "100n 100V" C0603 "VPSE54" "PSE_N36"]
 [cfp "C65" "100n 100V" C0603 "VPSE54" "PSE_N78"]
-[part "J2" "nerv:RJ45_MAGJACK_4PPOE" "RJ45 100 W 4PPoE MagJack (Bel 0826-1X1T-HS-F or TE 2489084-1; OPEN)" "nerv:RJ45_MAGJACK_PLACEHOLDER"
-  #["1" "ETH_TXP" "2" "ETH_TXN" "3" "ETH_RXP" "4" "ETH_RXN" "5" "PHY_CT"
-    "6" "VPSE54" "7" "PSE_N36" "8" "VPSE54" "9" "PSE_N78" "10" "GND"]]
+;; 100BASE-TX: PHY TX on TRD1 (RJ 1/2), RX on TRD2 (RJ 3/6); TRD3/4 unused. PoE: + on VC1 (1/2) and VC3 (4/5),
+;; switched - on VC2 (3/6, ch1) and VC4 (7/8, ch2). VC-to-pair order read from the drawing schematic (confirm).
+;; Jack LEDs not driven (the PHY LED pins are straps).
+[part "J2" "nerv:BEL_0826_1X1T_HS" "Bel 0826-1X1T-HS-F (4PPoE 100 W MagJack)" "nerv:Bel_0826-1X1T-HS-F"
+  #["11" "ETH_TXP" "10" "ETH_TXN" "12" "PHY_CT" "4" "ETH_RXP" "5" "ETH_RXN" "6" "PHY_CT"
+    "1" "RJ_CT3" "7" "RJ_CT4" "13" "VPSE54" "14" "PSE_N36" "15" "VPSE54" "16" "PSE_N78" "SH" "GND"]]
+[c "C72" "100n (unused pair CT)" "RJ_CT3" "GND"]
+[c "C73" "100n (unused pair CT)" "RJ_CT4" "GND"]
 
 
 ;; ==== USB-C: device, logic power (5 V), DFU / mass storage ====

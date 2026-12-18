@@ -1,4 +1,4 @@
-ERC report (2026-12-17T22:15:04-0500, Encoding UTF8)
+ERC report (2026-12-17T22:17:38-0500, Encoding UTF8)
 
 ***** Sheet /
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
@@ -10,11 +10,11 @@ ERC report (2026-12-17T22:15:04-0500, Encoding UTF8)
     @(205.74 mm, 229.87 mm): Global Label 'STOP_QN'
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
-    @(269.24 mm, 303.53 mm): Symbol U25 Pin 3 [~{WP}/IO_{2}, Bidirectional, Line]
+    @(269.24 mm, 318.77 mm): Symbol U25 Pin 3 [~{WP}/IO_{2}, Bidirectional, Line]
     @(223.52 mm, 194.31 mm): Symbol PF7 Pin 1 [Power output, Line]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
-    @(269.24 mm, 306.07 mm): Symbol U25 Pin 7 [~{HOLD}/~{RESET}/IO_{3}, Bidirectional, Line]
+    @(269.24 mm, 321.31 mm): Symbol U25 Pin 7 [~{HOLD}/~{RESET}/IO_{3}, Bidirectional, Line]
     @(223.52 mm, 194.31 mm): Symbol PF7 Pin 1 [Power output, Line]
 
  ** ERC messages: 4  Errors 0  Warnings 4
