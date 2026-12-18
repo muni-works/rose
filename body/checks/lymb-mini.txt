@@ -1,7 +1,7 @@
 lymb-mini on rose mini, per arm (skinned, nub). Motors: J1 RS03, J2 RS02, J3 RS02, J4 RS00, J6 EDU05, J7 EDU05
   J2 axis at |y| 175.0, z 196.3 (J1 axis: same x, z); chest adapter -0.0 mm; J2 -> flange 471 mm
   link            kg   CoM below J2
-  base          1.33          -0 mm
+  base          1.34          -0 mm
   turret        0.51          -1 mm
   upper         1.33          44 mm
   upperd        0.52         198 mm
@@ -11,10 +11,10 @@ lymb-mini on rose mini, per arm (skinned, nub). Motors: J1 RS03, J2 RS02, J3 RS0
   tool          0.08         464 mm
   harness       0.20         270 mm
   base includes the arm's 0.30 kg foot plate (6.35 mm, corners r 85): on rose the chest adapter takes its place and has no model, so it stands in for it
-  total 4.91 kg per arm, 9.83 kg for the pair; past J2 3.07 kg at 193 mm
+  total 4.92 kg per arm, 9.84 kg for the pair; past J2 3.07 kg at 193 mm
 
 the body's own arm (dropped): motors {'rs00': 4} = 1.24 kg, plates + wrist + hand 0.19 kg (as aluminium), no skin counted -> 1.43 kg
-  change per arm +3.48 kg, pair +6.96 kg
+  change per arm +3.49 kg, pair +6.97 kg
   motors per arm: was {'rs00': 4}, now {'rs03': 1, 'rs02': 2, 'rs00': 1, 'edu05': 2}
 
 shoulder, arm straight out. J1 (RS03, shoulder pitch on rose): 12.5 N.m continuous, 60 peak. J2 (2 x RS02, roll): 8.8 continuous
@@ -27,9 +27,9 @@ shoulder, arm straight out. J1 (RS03, shoulder pitch on rose): 12.5 N.m continuo
 legs (ESTIMATE: no whole-body mass model). body without arms 13.7 kg = motors 6.3 ({'rs06': 6, 'rs02': 2, 'rs00': 6}) + plates 0.9 + shells 2.8 + pack, compute, head 3.6
   whole robot: 16.5 kg with its own arms, 23.5 kg with two lymb-mini
   knee (rs06: 8 N.m continuous, 36 peak), one-leg stance, thigh 167 mm, torque = m g L sin(knee bend / 2)
-    knee bent 30 deg   own arms  7.0 N.m   lymb-mini  9.9 N.m (3.62x peak, 0.81x continuous)
-    knee bent 60 deg   own arms 13.5 N.m   lymb-mini 19.2 N.m (1.88x peak, 0.42x continuous)
-    knee bent 90 deg   own arms 19.1 N.m   lymb-mini 27.1 N.m (1.33x peak, 0.29x continuous)
+    knee bent 30 deg   own arms  7.0 N.m   lymb-mini  9.9 N.m (3.62x peak, 0.80x continuous)
+    knee bent 60 deg   own arms 13.5 N.m   lymb-mini 19.2 N.m (1.87x peak, 0.42x continuous)
+    knee bent 90 deg   own arms 19.1 N.m   lymb-mini 27.2 N.m (1.33x peak, 0.29x continuous)
 
 J1 can (motor + its printed ring, no foot plate) in the chest corner, zero pose
   l: can 501 cc, inside the chest solid 0 cc, outside it 501.0 cc (|y| 49.3..105.9: the face at the flank)
