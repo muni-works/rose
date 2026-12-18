@@ -14,7 +14,8 @@ KI = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
 LIBS = {'nxhat': os.path.join(HAT, 'lib', 'nxhat.pretty')}
 W, H = 85.0, 56.0
 MARGIN, GAP = 0.5, 0.4   # courtyards already carry 0.25; 0.3 between them leaves 1 via channel per 0402 gap
-HALO = {'U850': 1.5, 'U851': 1.5}   # LAN7801 / DP83TC812: RGMII + supply fan-out (route bottleneck)
+HALO = {'U850': 1.5, 'U851': 1.5,   # LAN7801 / DP83TC812: RGMII + supply fan-out (route bottleneck)
+        'U21': 0.8, 'U22': 0.8, 'U17': 0.8, 'U705': 0.8, 'U812': 0.8}   # pads walled in on all 8 layers in route f241720
 BEGIN, END = ';; ---- placement (place/place.py)', ';; ---- end placement'
 MODULE = (7.5, 5.5, 78.0, 52.5)          # module shadow on the top (x0, y0, x1, y1)
 RAILS = {'GND', '+3V3', '+5V', '+1V8', '+5V_MOD', 'VSYS_OR', 'BAT_N'}
