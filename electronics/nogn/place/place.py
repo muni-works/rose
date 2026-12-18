@@ -13,12 +13,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); HAT = os.path.dirname(HERE)
 KI = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
 LIBS = {'nxhat': os.path.join(HAT, 'lib', 'nxhat.pretty')}
 W, H = 85.0, 56.0
-MARGIN, GAP = 0.5, 0.5
+MARGIN, GAP = 0.5, 0.3   # courtyards already carry 0.25; 0.3 between them leaves 1 via channel per 0402 gap
 BEGIN, END = ';; ---- placement (place/place.py)', ';; ---- end placement'
 MODULE = (7.5, 5.5, 78.0, 52.5)          # module shadow on the top (x0, y0, x1, y1)
 RAILS = {'GND', '+3V3', '+5V', '+1V8', '+5V_MOD', 'VSYS_OR', 'BAT_N'}
 BACK_NO = {'U1'}
-FRONT_NO = {'J31', 'J701', 'J800', 'J810', 'J811', 'J34', 'J11', 'J12', 'J13', 'J20', 'J21', 'J22', 'J700', 'J702', 'BT700', 'SW1'}
+FRONT_NO = {'J31', 'J701', 'J800', 'J810', 'J811', 'J34', 'J11', 'J12', 'SW1'}   # JST-GH/PH + coin cell may go under the tall-socket module
 
 
 def fp_path(fp):
@@ -53,6 +53,7 @@ def courtyard_pads(fp):
 
 DRILLS = {}
 LOWZONE = {'F': [], 'B': []}
+FIRST = {'SW1', 'C16', 'C17', 'C18', 'C19', 'C793', 'L1', 'L2', 'L3', 'L4', 'L5', 'C20', 'C21', 'C22', 'C23', 'C27', 'C792', 'L811', 'L813'}   # power-path parts the greedy pass starved
 
 
 def rot(p, a):  # KiCad: positive angle is CCW on screen with y down
@@ -95,6 +96,12 @@ def mid(fp):
     """parts that fit under an M.2 card on a 4.2H socket (<= ~2.6 mm)"""
     n = fp.split(':')[1]
     return low(fp) or bool(re.match(r'(R|C|L)_(1206|1210)', n)) or n.startswith(('TDSON', 'D_SMB', 'D_PowerDI', 'Fuse_1812', 'R_Shunt'))
+
+
+def under_module(fp):
+    """tall SO-DIMM socket (+4 mm, Cam 2026-12-17): parts <= ~5 mm fit under the module"""
+    n = fp.split(':')[1]
+    return mid(fp) or n.startswith(('L_Coilcraft_XAL6030', 'L_Coilcraft_XAL7070', 'JST_GH', 'JST_PH', 'BatteryHolder_Keystone_3000'))
 
 
 def edge_place(cy, pads, edge, along):
@@ -275,7 +282,7 @@ def main():
         cy = fps[r][0]; return (cy[2] - cy[0]) * (cy[3] - cy[1])
     # actives first (big first), then each owner's passives, smallest first (FB/COMP/BST/decoupling 0402s at the pins, bulk after)
     todo = sorted((r for r in parts if r not in placed),
-                  key=lambda r: (r in owner, order.index(owner[r]) if r in owner and owner[r] in order else 0,
+                  key=lambda r: (r not in FIRST, r in owner, order.index(owner[r]) if r in owner and owner[r] in order else 0,
                                  not re.match(r'^\d+m\b', parts[r][1]),   # sense shunts first: they sit in the power path
                                  area(r) if r in owner else -area(r), -deg(r)))   # small loop parts take the pin-side spots first
     failed = []
@@ -304,7 +311,7 @@ def main():
                         b = sbox(fps[ref][0], x, y, a, side)
                         if not inside(b):
                             continue
-                        if side == 'F' and not is_low and overlap(b, MODULE, 0):
+                        if side == 'F' and not under_module(parts[ref][0]) and overlap(b, MODULE, 0):
                             continue
                         if not mid(parts[ref][0]) and any(overlap(b, z, 0) for z in LOWZONE[side]):
                             continue

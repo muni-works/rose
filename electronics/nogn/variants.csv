@@ -1,5 +1,4 @@
 ref,head,nerv,mini
-BT700,fit,fit,DNP
 C160,fit,fit,DNP
 C161,fit,fit,DNP
 C162,fit,fit,DNP
@@ -20,6 +19,8 @@ C705,fit,fit,DNP
 C706,fit,fit,DNP
 C707,fit,fit,DNP
 C708,fit,fit,DNP
+C794,fit,fit,DNP
+C795,fit,fit,DNP
 C800,fit,fit,DNP
 C801,fit,fit,DNP
 C802,fit,fit,DNP
@@ -120,6 +121,7 @@ U702,fit,fit,DNP
 U703,fit,fit,DNP
 U704,fit,fit,DNP
 U705,fit,fit,DNP
+U706,fit,fit,DNP
 U800,fit,fit,DNP
 U810,fit,fit,DNP
 U811,fit,fit,DNP
