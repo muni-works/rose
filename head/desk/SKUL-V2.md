@@ -303,3 +303,15 @@ Applied to skul in `desk/egg_lymb.py`, rendered by `desk/egg_lymb.sh` → `rende
   - **A:** black.
   - **B:** white with black lenses.
   - **C:** black with a 22 × 2.2 mouth slot (speaker port and talk light). The slot is the one deliberate perforation.
+
+## Holes back + two colourways (Cam 2026-12-18)
+
+The print egg (`desk/fab/egg/`) now has:
+- **Holes:** the side speaker fields and four top mic holes are back. A new 22 × 2.2 mouth slot (speaker port and talk light) is cut through the face cap, with a closed chamber boss behind it for a light pipe and acoustic seal.
+- **Lymb hairlines:** the face edge has a 0.5 chamfer, and the seam reveal is reduced to 0.5 × 0.5.
+
+**Colourways,** matching the product line (`desk/egg_cmf.sh` → `renders/egg-cmf.png`):
+- all-black: PA12 dyed black;
+- white with black joints: PA12 natural or white, painted or dyed. Lens bezels and the neck collar stay black anodized.
+
+**TODO:** the orange neck ring is buried in the puck on the desk. It needs a visible neck collar between the egg and the puck or chuk.

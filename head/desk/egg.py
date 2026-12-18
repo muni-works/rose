@@ -32,7 +32,7 @@ band = (S(1.0, 160).scale([A - W + 0.05, B - W + 0.05, C - W + 0.05]).translate(
 tongue = band ^ box(SPLIT - 4.0, -100, W + 4, SPLIT + 0.5, 100, 200)
 groove = (S(1.0, 160).scale([A - W + 0.25, B - W + 0.25, C - W + 0.25]).translate([CX, 0, ZC])
           - S(1.0, 160).scale([A - W - 1.4, B - W - 1.4, C - W - 1.4]).translate([CX, 0, ZC])) ^ box(SPLIT - 4.2, -100, W + 4, SPLIT, 100, 200)
-reveal = (outer - S(1.0, 160).scale([A - 0.8, B - 0.8, C - 0.8]).translate([CX, 0, ZC])) ^ box(SPLIT - 0.5, -100, 0, SPLIT + 0.5, 100, 200)
+reveal = (outer - S(1.0, 160).scale([A - 0.5, B - 0.5, C - 0.5]).translate([CX, 0, ZC])) ^ box(SPLIT - 0.25, -100, 0, SPLIT + 0.25, 100, 200)
 # fastening: two hooks at the brow snap into crown windows; one M2.5 screw from the foot into a chin boss
 hooks = mf.Manifold.batch_boolean([box(SPLIT - 7.0, s * 18 - 5, 141.0, SPLIT + 0.5, s * 18 + 5, 143.0) + box(SPLIT - 7.0, s * 18 - 5, 143.0, SPLIT - 5.0, s * 18 + 5, 145.0) for s in (1, -1)], U) ^ (inner + band)
 hook_win = mf.Manifold.batch_boolean([box(SPLIT - 7.4, s * 18 - 5.4, 142.6, SPLIT - 4.6, s * 18 + 5.4, 148.0) for s in (1, -1)], U)
@@ -57,7 +57,11 @@ lid_track = mf.Manifold.batch_boolean([box(XF - W - 10.6, s * EY - 7.5, EZ - 22.
 track_body = mf.Manifold.batch_boolean([box(XF - W - 12.6, s * EY - 9.5, EZ - 24.0, XF - W - 6.4, s * EY + 9.5, EZ + 24.0) for s in (1, -1)], U) ^ inner
 lids = mf.Manifold.batch_boolean([box(XF - W - 10.4, s * EY - 7.0, EZ + 2.0, XF - W - 8.6, s * EY + 7.0, EZ + 18.0) for s in (1, -1)], U)
 shell = (shell - xcyl(20.0, 4.0, 4.0, XF - 22.0, EY, EZ) - xcyl(20.0, 4.0, 4.0, XF - 22.0, -EY, EZ))
-shell = (shell + posts + chin_boss) - groove - reveal - hook_win - chin_hole \
+edge = (outer - S(1.0, 160).scale([A - 0.5, B - 0.5, C - 0.5]).translate([CX, 0, ZC])) ^ box(XF - 0.5, -100, 0, XF + 1, 100, 200)
+mouth = box(XF - W - 6.0, -11.0, 55.0, XF + 1.0, 11.0, 57.2)          # 22 x 2.2 slot: speaker port + talk light
+mouth_box = box(XF - W - 8.0, -14.0, 50.0, XF - W, 14.0, 62.2) ^ inner   # light/acoustic chamber boss behind it
+shell = shell + (mouth_box - box(XF - W - 6.0, -12.0, 52.0, XF - W + 0.1, 12.0, 60.2))
+shell = (shell + posts + chin_boss) - edge - mouth - groove - reveal - hook_win - chin_hole \
         - mf.Manifold.batch_boolean(spk + mics, U)
 cap = (shell ^ box(SPLIT, -100, -10, 100, 100, 200)) + tongue + (chin_boss ^ box(SPLIT, -100, -10, 100, 100, 200)) + hooks
 crown = shell - box(SPLIT, -100, -10, 100, 100, 200) - groove - hook_win
