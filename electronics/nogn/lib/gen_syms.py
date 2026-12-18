@@ -41,6 +41,18 @@ SYMS = {
    '6|VIN|pi|L 7|EN|i|L 8|MODE/S-CONF|i|L 5|GND|pi|L 4|SW|p|R 3|VOS|i|R 1|FB/VSET|i|R 2|PG|oc|R')),
  'TPS22918': ('SLVSDF4 pin functions', 'Package_TO_SOT_SMD:SOT-23-6', pins(
    '1|VIN|pi|L 3|ON|i|L 2|GND|pi|L 6|VOUT|po|R 5|QOD|p|R 4|CT|p|R')),
+ 'TPS2372_4': ('SLUSCM4B pin functions (RGW)', 'Package_DFN_QFN:Texas_RGW0020A_VQFN-20-1EP_5x5mm_P0.65mm_EP3.15x3.15mm_ThermalVias', pins(
+   '1|VDD|pi|L 2|DEN|b|L 3|CLSA|o|L 6|CLSB|o|L 7|REF|o|L 8|AMPS_CTL|o|L 9|MPS_DUTY|i|L 10|AUTCLS|i|L 4|VSS|pi|L 5|VSS|p|L 21|EP_VSS|p|L '
+   '11|RTN|p|R 12|RTN|p|R 13|PG|oc|R 16|IRSHDL_EN|i|R 17|~{TPL}|oc|R 18|~{TPH}|oc|R 19|~{BT}|oc|R 14|NC|nc|R 15|NC|nc|R 20|NC|nc|R')),
+ 'MAX9296A': ('19-100424 Rev 0 pin description (verify vs current ADI rev)', 'Package_DFN_QFN:TQFN-48-1EP_7x7mm_P0.5mm_EP5.1x5.1mm_ThermalVias', pins(
+   '17|SIOAP|b|L 18|SIOAN|b|L 6|SIOBP|b|L 5|SIOBN|b|L 1|PWDNB|i|L 2|MFP0|b|L 3|MFP1|b|L 4|MFP2/CFG0|b|L 8|MFP3/CFG1|b|L 9|MFP4|b|L '
+   '10|MFP11_SDA|b|L 11|MFP12_SCL|b|L 21|MFP5|b|L 22|MFP6|b|L 27|MFP7|b|L 28|MFP8|b|L 45|MFP9|b|L 46|MFP10|b|L 12|X1/OSC|i|L 13|X2|o|L 15|XRES|p|L 14|RSVD|nc|L '
+   '7|VDD18|pi|L 16|VDD18|p|L 19|CAP_VDD|p|L 20|VDD|pi|L 23|VTERM|pi|L 24|VDDIO|pi|L 49|EP_GND|pi|L '
+   '31|DA0P|o|R 32|DA0N|o|R 35|DA1P|o|R 36|DA1N|o|R 25|DA2P|o|R 26|DA2N|o|R 29|DA3P|o|R 30|DA3N|o|R 33|CKAP|o|R 34|CKAN|o|R '
+   '37|DB0P|o|R 38|DB0N|o|R 41|DB1P|o|R 42|DB1N|o|R 43|DB2P|o|R 44|DB2N|o|R 47|DB3P|o|R 48|DB3N|o|R 39|CKBP|o|R 40|CKBN|o|R')),
+ 'RJ45_BEL_0826_1X1T_HS': ('Bel 08261X1THS-F Rev A drawing (VCx-to-pair: verify)', 'nxhat:RJ45_Bel_0826-1X1T-HS-F', pins(
+   '11|TRD1+|b|L 10|TRD1-|b|L 12|TRCT1|p|L 4|TRD2+|b|L 5|TRD2-|b|L 6|TRCT2|p|L 3|TRD3+|b|L 2|TRD3-|b|L 1|TRCT3|p|L 8|TRD4+|b|L 9|TRD4-|b|L 7|TRCT4|p|L '
+   '13|VC1|p|R 14|VC2|p|R 15|VC3|p|R 16|VC4|p|R 18|LED1+|p|R 17|LED1-|p|R 19|LED2a|p|R 20|LED2b|p|R 21|SH|p|R 22|SH|p|R')),
  'SW_DPDT': ('generic DPDT slide switch, poles A/B', 'Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN', pins(
    '2|A_COM|p|L 1|A_1|p|R 3|A_2|p|R 5|B_COM|p|L 4|B_1|p|R 6|B_2|p|R')),
 }

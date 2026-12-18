@@ -41,18 +41,17 @@
     "38" "GND" "43" "GND" "44" "GND" "49" "GND" "50" "GND" "55" "GND"
     "56" "GND" "61" "GND" "62" "GND" "67" "GND" "68" "GND" "7" "GND"
     "73" "GND" "74" "GND" "79" "GND" "8" "GND" "80" "GND" "85" "GND"
-    "86" "GND" "9" "CAM0_CK_N" "114" "CAM0_IO0" "116" "CAM0_IO1" "11" "CAM0_CK_P" "120" "CAM1_IO0"
-    "122" "CAM1_IO1" "16" "CAM0_D1_N" "18" "CAM0_D1_P" "213" "CAM0_SCL" "215" "CAM0_SDA" "22" "CAM1_D0_N"
+    "86" "GND" "9" "CAM0_CK_N" "11" "CAM0_CK_P" "16" "CAM0_D1_N" "18" "CAM0_D1_P" "213" "CAM0_SCL" "215" "CAM0_SDA" "22" "CAM1_D0_N"
     "24" "CAM1_D0_P" "28" "CAM1_CK_N" "30" "CAM1_CK_P" "34" "CAM1_D1_N" "36" "CAM1_D1_P" "4" "CAM0_D0_N"
     "6" "CAM0_D0_P" "189" "PD_SCL" "191" "PD_SDA" "193" "I2S_DOUT" "197" "I2S_FS"
-    "199" "I2S_SCLK" "232" "CAM1_SCL_1V8" "234" "CAM1_SDA_1V8" "109" "USBC_DN" "111" "USBC_DP" "115" "HUB_UP_DN" "117" "HUB_UP_DP"
+    "199" "I2S_SCLK" "109" "USBC_DN" "111" "USBC_DP" "115" "HUB_UP_DN" "117" "HUB_UP_DP"
     "100" "HDMI_SCL_1V8" "63" "DP1_L0_N" "65" "DP1_L0_P" "69" "DP1_L1_N" "71" "DP1_L1_P" "75" "DP1_L2_N"
     "77" "DP1_L2_P" "81" "DP1_L3_N" "83" "DP1_L3_P" "94" "HDMI_CEC_1V8" "96" "HDMI_HPD_1V8" "98" "HDMI_SDA_1V8"
     "131" "PCIE_RX0_N" "133" "PCIE_RX0_P" "134" "PCIE_TX0_N" "136" "PCIE_TX0_P" "137" "PCIE_RX1_N" "139" "PCIE_RX1_P"
     "140" "PCIE_TX1_N" "142" "PCIE_TX1_P" "148" "PCIE_TX2_N" "149" "PCIE_RX2_N" "150" "PCIE_TX2_P" "151" "PCIE_RX2_P"
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "184" "MDI0_N" "186" "MDI0_P" "190" "MDI1_N"
-    "192" "MDI1_P" "126" "MUTE_STATUS" "127" "PWR_HOLD" "128" "PD_IRQ"
+    "192" "MDI1_P" "196" "MDI2_N" "198" "MDI2_P" "202" "MDI3_N" "204" "MDI3_P" "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "PWR_HOLD" "128" "PD_IRQ"
     "130" "NTC2_HOT" "206" "FAN_PWM_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
     "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
@@ -484,27 +483,6 @@
 [cfp "C148" "22u 6.3V" C0805 "+3V3_M2" "GND"]
 [c "C149" "100n" "+3V3_M2" "GND"]
 
-;; 2 x CSI 22-pin 0.5 mm FFC (Raspberry Pi / Jetson devkit camera pinout), 2 lanes each, IMX219 stereo.
-[part "J32" "Connector_Generic:Conn_01x22" "CAM0 22p FFC" "Connector_FFC-FPC:Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal"
-  #["1" "GND" "2" "CAM0_D0_N" "3" "CAM0_D0_P" "4" "GND" "5" "CAM0_D1_N" "6" "CAM0_D1_P" "7" "GND" "8" "CAM0_CK_N" "9" "CAM0_CK_P"
-    "10" "GND" "13" "GND" "16" "GND" "17" "CAM0_IO0" "18" "CAM0_IO1" "19" "GND" "20" "CAM0_SCL" "21" "CAM0_SDA" "22" "+3V3"]]
-[part "J33" "Connector_Generic:Conn_01x22" "CAM1 22p FFC" "Connector_FFC-FPC:Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal"
-  #["1" "GND" "2" "CAM1_D0_N" "3" "CAM1_D0_P" "4" "GND" "5" "CAM1_D1_N" "6" "CAM1_D1_P" "7" "GND" "8" "CAM1_CK_N" "9" "CAM1_CK_P"
-    "10" "GND" "13" "GND" "16" "GND" "17" "CAM1_IO0" "18" "CAM1_IO1" "19" "GND" "20" "CAM1_SCL" "21" "CAM1_SDA" "22" "+3V3"]]
-;; CAM_I2C (cam0) has 2.2k to 3.3 V on the module (DS-11105 v0.1 p.20). I2C2 (cam1) is open drain 1.8 V
-;; (DS-11105 p.23): PCA9306 to 3.3 V for the camera.
-[part "U33" "Interface:PCA9306" "PCA9306DCUR cam1 I2C 1V8<->3V3" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
-  #["1" "GND" "2" "+1V8" "3" "CAM1_SCL_1V8" "4" "CAM1_SDA_1V8" "5" "CAM1_SDA" "6" "CAM1_SCL" "7" "CAM1_I2C_EN" "8" "CAM1_I2C_EN"]]
-[r "R154" "200k" "+3V3" "CAM1_I2C_EN"]
-[flag "PF50" "CAM1_I2C_EN"]
-[c "C152" "100n" "CAM1_I2C_EN" "GND"]
-[r "R155" "2.2k" "+1V8" "CAM1_SCL_1V8"]
-[r "R156" "2.2k" "+1V8" "CAM1_SDA_1V8"]
-[r "R152" "2.2k" "+3V3" "CAM1_SCL"]
-[r "R153" "2.2k" "+3V3" "CAM1_SDA"]
-[c "C150" "1u" "+3V3" "GND"]
-[c "C151" "1u" "+3V3" "GND"]
-
 ;; @display (pro / max only: DNP on mini, the RK1 drives DP only, RK1_CHECK.md)
 ;; display: HDMI type A from DP1 (DP and HDMI confirmed for Orin NX/Nano; DSI not used, see OPEN.md).
 ;; TMDS: 100n series + 499R to GND per lane (the Antmicro baseboard pattern; verify vs NVIDIA DG).
@@ -605,8 +583,111 @@
   #["1" "+3V3" "2" "ALS_INT" "3" "GND" "4" "ALS_INT_1V8" "5" "+1V8"]]
 [c "C708" "100n" "+1V8" "GND"]
 
-;; privacy LED: lit by camera power itself (the GMSL eye supply), not by software. PRIV_LED_1V8 is a read-back only.
-;; (wired when the GMSL block lands: CAM_PWR -> R -> LED; CAM_PWR also -> divider -> PRIV_LED_1V8)
+
+;; ======================================================================= PoE (802.3bt Type 4 PD, non-isolated)
+;; RJ45 MagJack Bel 0826-1X1T-HS-F (1000BASE-T, 4PPoE 100 W, 1 A/pair). Module GbE MDI0-3 straight in; the module
+;; has the PHY. PHY-side centre taps to GND through 100n (voltage-mode PHY; verify vs NVIDIA DG). Bottom edge, u 36.
+[part "J800" "nxhat:RJ45_BEL_0826_1X1T_HS" "Bel 0826-1X1T-HS-F PoE++ MagJack" "nxhat:RJ45_Bel_0826-1X1T-HS-F"
+  #["11" "MDI0_P" "10" "MDI0_N" "12" "TRCT1" "4" "MDI1_P" "5" "MDI1_N" "6" "TRCT2" "3" "MDI2_P" "2" "MDI2_N" "1" "TRCT3"
+    "8" "MDI3_P" "9" "MDI3_N" "7" "TRCT4" "13" "POE_VC1" "14" "POE_VC2" "15" "POE_VC3" "16" "POE_VC4"
+    "18" "ETH_LED_A" "17" "GND" "21" "GND" "22" "GND"]]
+[c "C800" "100n" "TRCT1" "GND"]
+[c "C801" "100n" "TRCT2" "GND"]
+[c "C802" "100n" "TRCT3" "GND"]
+[c "C803" "100n" "TRCT4" "GND"]
+[r "R800" "330" "+3V3" "ETH_LED_A"]   ;; yellow LED: power present (link/act LEDs not wired: the module drives none)
+;; two full-wave bridges (pairset A = VC1/VC2, pairset B = VC3/VC4), 100 V 5 A Schottky. Upgrade path: active FET
+;; bridge (TPS2372-4EVM-006) for ~2 W less loss at 90 W.
+[part "D800" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VC1" "1" "VWIDE"]]
+[part "D801" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VC2" "1" "VWIDE"]]
+[part "D802" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VSS" "1" "POE_VC1"]]
+[part "D803" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VSS" "1" "POE_VC2"]]
+[part "D804" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VC3" "1" "VWIDE"]]
+[part "D805" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VC4" "1" "VWIDE"]]
+[part "D806" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VSS" "1" "POE_VC3"]]
+[part "D807" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VSS" "1" "POE_VC4"]]
+[part "D808" "Device:D_TVS" "SMAJ58A" "Diode_SMD:D_SMA" #["1" "POE_VSS" "2" "VWIDE"]]
+;; TPS2372-4 (SLUSCM4B): class 8 = RCLSA 63.4R + RCLSB 90.9R, RDEN 24.9k, REF 49.9k. Hotswap FET in the return:
+;; RTN = board GND (non-isolated PD: the LM5145 buck runs from VWIDE to GND). PG (open drain to RTN) holds the
+;; buck's UVLO low until the PD is powered. AUTCLS, MPS, IRSHDL_EN: defaults (open).
+[part "U800" "nxhat:TPS2372_4" "TPS2372-4RGWR" "Package_DFN_QFN:Texas_RGW0020A_VQFN-20-1EP_5x5mm_P0.65mm_EP3.15x3.15mm_ThermalVias"
+  #["1" "VWIDE" "2" "POE_DEN" "3" "POE_CLSA" "6" "POE_CLSB" "7" "POE_REF" "4" "POE_VSS" "5" "POE_VSS" "21" "POE_VSS"
+    "11" "GND" "12" "GND" "13" "WB_UVLO"]]
+[r "R801" "24.9k 1%" "VWIDE" "POE_DEN"]
+[part "R802" "Device:R" "63.4R 1%" R0603 #["1" "POE_CLSA" "2" "POE_VSS"]]
+[part "R803" "Device:R" "90.9R 1%" R0603 #["1" "POE_CLSB" "2" "POE_VSS"]]
+[r "R804" "49.9k 1%" "POE_REF" "POE_VSS"]
+[cfp "C804" "100n 100V" C0603 "VWIDE" "POE_VSS"]
+[flag "PF800" "POE_VSS"]
+
+;; ======================================================================= GMSL2 eyes
+;; MAX9296A dual GMSL2 deserializer (19-100424). Eye A (link A) -> CSI port A x2 -> module CAM0 (CSI0/CSI1 clock,
+;; the devkit cam0 mapping); eye B -> port B x2 -> CAM1 (CSI2). 2 lanes per eye is enough for AR0234 1080p60.
+;; VDD18 +1V8, VTERM 1.2 V, VDD fed 1.2 V and the internal 1.0 V regulator enabled over I2C (REG_ENABLE, REG_MNL);
+;; VDDIO 3.3 V so control I2C sits straight on CAM_I2C (3.3 V OD, 2.2k on the module). 7-bit address from CFG0.
+[part "U810" "nxhat:MAX9296A" "MAX9296AGTM/V+" "Package_DFN_QFN:TQFN-48-1EP_7x7mm_P0.5mm_EP5.1x5.1mm_ThermalVias"
+  #["17" "SIOA_P" "18" "SIOA_N" "6" "SIOB_P" "5" "SIOB_N" "1" "DESER_PWDN" "4" "DESER_CFG0" "8" "DESER_CFG1" "9" "DESER_ERRB"
+    "10" "CAM0_SDA" "11" "CAM0_SCL" "27" "CAM_FSYNC" "12" "DESER_X1" "13" "DESER_X2" "15" "DESER_XRES"
+    "7" "+1V8" "16" "+1V8" "19" "DESER_CAPVDD" "20" "+1V2_SER" "23" "+1V2_SER" "24" "+3V3" "49" "GND"
+    "31" "CAM0_D0_P" "32" "CAM0_D0_N" "35" "CAM0_D1_P" "36" "CAM0_D1_N" "33" "CAM0_CK_P" "34" "CAM0_CK_N"
+    "37" "CAM1_D0_P" "38" "CAM1_D0_N" "41" "CAM1_D1_P" "42" "CAM1_D1_N" "39" "CAM1_CK_P" "40" "CAM1_CK_N"]]
+[r "R810" "402R 1%" "DESER_XRES" "GND"]
+[c "C810" "1u" "DESER_CAPVDD" "GND"]
+[r "R811" "10k" "+3V3" "DESER_ERRB"]
+;; CFG straps: divider values per the MAX9296A CFG table (I2C address, GMSL2 6 Gbps, coax) [set at review]
+[r "R812" "TBD" "+3V3" "DESER_CFG0"]
+[r "R813" "TBD" "DESER_CFG0" "GND"]
+[r "R814" "TBD" "+3V3" "DESER_CFG1"]
+[r "R815" "TBD" "DESER_CFG1" "GND"]
+[part "Y810" "Device:Crystal_GND24" "25MHz 10pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+  #["1" "DESER_X1" "3" "DESER_X2" "2" "GND" "4" "GND"]]
+[c "C811" "12p" "DESER_X1" "GND"]
+[c "C812" "12p" "DESER_X2" "GND"]
+[c "C813" "100n" "+1V8" "GND"]
+[c "C814" "100n" "+1V8" "GND"]
+[c "C815" "100n" "+1V2_SER" "GND"]
+[c "C816" "100n" "+3V3" "GND"]
+[cfp "C817" "10u" C0603 "+1V2_SER" "GND"]
+;; 1.2 V for VDD (internal regulator) + VTERM
+[part "U811" "Regulator_Linear:TLV75712PDBV" "TLV75712PDBVR" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "+1V8" "3" "+1V8" "2" "GND" "5" "+1V2_SER"]]
+[c "C818" "1u" "+1V8" "GND"]
+[c "C819" "1u" "+1V2_SER" "GND"]
+;; module 1.8 V GPIOs -> 3.3 V deser inputs
+[part "U812" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 PWDNB 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+1V8" "2" "DESER_PWDN_1V8" "3" "GND" "4" "DESER_PWDN" "5" "+3V3"]]
+[part "U813" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 FSYNC 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+1V8" "2" "CAM_FSYNC_1V8" "3" "GND" "4" "CAM_FSYNC" "5" "+3V3"]]
+[r "R816" "100k" "DESER_PWDN_1V8" "GND"]
+
+;; camera power over coax: V12 -> TPS22810 (on by module GPIO, 1.8 V logic OK) -> CAM_PWR -> PoC filter per link.
+;; The privacy LED is lit by CAM_PWR itself; PRIV_LED_1V8 reads it back (divider). Software cannot run the eyes dark.
+[part "U814" "Power_Management:TPS22810DBV" "TPS22810DBVR" "Package_TO_SOT_SMD:SOT-23-6"
+  #["1" "V12" "2" "GND" "3" "CAM_PWR_EN" "4" "CAM_CT" "5" "CAM_PWR" "6" "CAM_PWR"]]   ;; QOD to VOUT: quick output discharge on
+[r "R817" "100k" "DESER_PWDN_1V8" "CAM_PWR_EN"]   ;; cameras power with the deserializer
+[c "C820" "1n" "CAM_CT" "GND"]
+[c "C821" "1u 25V" "V12" "GND"]
+[cfp "C822" "10u 25V" C0805 "CAM_PWR" "GND"]
+[part "D810" "Device:LED" "privacy LED (red)" "LED_SMD:LED_0603_1608Metric" #["2" "CAM_PWR" "1" "PRIV_K"]]
+[part "R818" "Device:R" "4.7k" R0603 #["1" "PRIV_K" "2" "GND"]]
+[r "R819" "100k" "CAM_PWR" "PRIV_LED_1V8"]
+[r "R820" "15k" "PRIV_LED_1V8" "GND"]
+;; per link: coax centre -> 100n AC to SIOx_P; SIOx_N 100n + 49.9R to GND; PoC: CAM_PWR -> 2 inductors -> centre
+;; (values per ADI PoC guidance for 6 Gbps [verify]).
+[part "J810" "Connector:Conn_Coaxial" "HFM eye L (Rosenberger 59S20K-40MT5-Z)" "nxhat:Rosenberger_59S20K-40MT5"
+  #["1" "COAXA" "2" "GND"]]
+[c "C823" "100n" "COAXA" "SIOA_P"]
+[c "C824" "100n" "SIOA_N" "SIOA_T"]
+[r "R821" "49.9R 1%" "SIOA_T" "GND"]
+[part "L810" "Device:L" "4.7uH (PoC)" "Inductor_SMD:L_0805_2012Metric" #["1" "COAXA" "2" "POCA"]]
+[part "L811" "Device:L" "100uH (PoC)" "Inductor_SMD:L_1210_3225Metric" #["1" "POCA" "2" "CAM_PWR"]]
+[part "J811" "Connector:Conn_Coaxial" "HFM eye R (Rosenberger 59S20K-40MT5-Z)" "nxhat:Rosenberger_59S20K-40MT5"
+  #["1" "COAXB" "2" "GND"]]
+[c "C825" "100n" "COAXB" "SIOB_P"]
+[c "C826" "100n" "SIOB_N" "SIOB_T"]
+[r "R822" "49.9R 1%" "SIOB_T" "GND"]
+[part "L812" "Device:L" "4.7uH (PoC)" "Inductor_SMD:L_0805_2012Metric" #["1" "COAXB" "2" "POCB"]]
+[part "L813" "Device:L" "100uH (PoC)" "Inductor_SMD:L_1210_3225Metric" #["1" "POCB" "2" "CAM_PWR"]]
 
 ;; ======================================================================= mechanical
 ;; 85 x 56 standard (../STANDARD.md): 4x M3 at (3.5,3.5) (81.5,3.5) (3.5,52.5) (81.5,52.5), pads to GND.
