@@ -153,3 +153,57 @@ Source: upstream Linux `arch/arm64/boot/dts/qcom/sm8550.dtsi`. qcs8550.dtsi incl
 kore becomes ≈ **$320 q100**. The switch's LQFP-128 is too big for 69.6 × 45, so look for a QFN/BGA switch, e.g. ASMedia ASM1184e or Diodes PI7C9X3G606 QFN (to check).
 
 **Still open:** PMIC access, LT9611UXC sourcing, a smaller PCIe switch, thermal for the extra ~3 W [G], and I/O voltages (datasheet).
+
+## 9. The remaining risks (2026-12-17)
+**PCIe switch → Diodes PI7C9X3G606GP, FC-LFBGA-144 (~10 × 10 mm [G]).**
+- Gen3, 6-port / 6-lane. 7,775 + 554 in stock.
+- Gen3 matches pcie0, with ports to spare (e.g. a second NVMe or Wi-Fi later).
+- Alternative: PI7C9X2G304 aQFN-136, 3 ports (4,386 in stock). It has only 2 downstream ports, so it would mean µPD720202 port 2 → RTL8153 for Ethernet in place of the I210.
+- The ASM1184e isn't listed at CircuitHub.
+- A bonus of the switch: the PCIe sideband for the AX210 (CLKREQ/PERST/WAKE) runs at the switch's 3.3 V I/O [G], not the SoC's 1.8 V. That clears nogn's 3.3 V-tolerance ask for PCIE1. PCIE0's sideband pins (179/180) go to the SoC and still need translation.
+
+**LT9611UXC sourcing.**
+- JLCPCB C2833766: ~$8.11 q1, ~$5.44 at 100+. Marked "unavailable for purchase, usable in assembly" [S, jlcpcb].
+- So build kore at JLC with their stock, or buy from a Lontium agent.
+- Risk: medium. Fallback: an active DP→HDMI bridge on DP0.
+
+**I/O voltages.**
+- Qualcomm pad groups are typically 1.8 V for control/peripheral I/O [S, docs.qualcomm.com pin-definition pages, part not confirmed]. Treat all TLMM pins as 1.8 V and not 3.3 V tolerant [G] until the datasheet arrives.
+- On-module translation kore needs:
+  - I2C1 + CAM_I2C: 2 × TCA9406/PCA9306-class translators, with the 2.2k pull-ups to 3.3 V on the module side.
+  - PCIE0 sideband 179/180: open-drain translator (or FET), to tolerate 3.3 V.
+  - POWER_EN (~3.0 V in): resistor divider or comparator into PMIC PON.
+  - GPIOs 118–218, fan PWM, I2S: 1.8 V, which already matches nogn.
+
+**Thermal.**
+- SoC ~10–15 W [G], plus ~3 W for the switch, NIC, xHCI and bridge [G], so ≤ 18 W.
+- nogn and skul are budgeted for a 40 W Orin (nogn session). OK.
+- On kore: the SoC sits under nogn's plate, with no separate heatsink.
+
+**PMIC chipset: still blocked, can't be resolved without Qualcomm.**
+- Parts: PMK8550, PM8550, PM8550VS ×1–4, PM8550VE. All 0 at Western distributors.
+- Next action: Cam sends the section 5 request, with this list added.
+
+### Updated BOM delta (q100, [G])
+| part | cost |
+|---|---:|
+| PI7C9X3G606 | $12 |
+| I210 | $6 |
+| µPD720202 | $4 |
+| LT9611UXC | $5.4 [S] |
+| PTN3222 | $0.5 |
+| translators | $1.5 |
+| **total** | **≈ $30** |
+
+**kore ≈ $320 q100.**
+
+### Risk table
+| risk | status |
+|---|---|
+| second USB host | **solved** (µPD720202 on PCIe) |
+| Ethernet | **solved** (I210 on PCIe) |
+| PCIe count | **solved** (Gen3 switch, BGA-144) |
+| HDMI | **solved on paper** (LT9611UXC; sourcing medium) |
+| I/O voltage | **planned** (translators; confirm with datasheet) |
+| thermal | **OK** |
+| **PMICs + docs** | **blocked on Qualcomm** |
