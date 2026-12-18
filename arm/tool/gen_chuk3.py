@@ -27,6 +27,7 @@ ap.add_argument('--dz', type=float, default=None, help='animation: tool height b
 ap.add_argument('--latch', type=float, default=None, help='animation: latch pin lift (mm, 0 = in its hole)')
 ap.add_argument('--flip', action='store_true', help='render: turn the scene over (arm half on the floor, tool above)')
 ap.add_argument('--marker', type=float, default=0, help='render: tiny fixed point this far below the face, to pin the auto-framing')
+ap.add_argument('--fdm', type=float, default=0.0, help='prototype: extra clearance (mm) taken off the tool half (spigot, lug OD, lug top) and added to the latch hole, for FDM prints')
 ap.add_argument('--only', default='', help='comma list of part names to emit (renders)')
 A = ap.parse_args()
 
@@ -124,13 +125,14 @@ for a, r, nm, _ in POGO:
 # ---------------------------------------------------------------- tool half
 if A.tool:
     zt = ZF + dz                                   # plate top
-    tcut = [cyl(*polar(R_LATCH, A_LATCH + lock), zt - 2.0, D_LATCH / 2 + 0.02, 2.1)]          # latch hole (angle datum)
+    C = A.fdm
+    tcut = [cyl(*polar(R_LATCH, A_LATCH + lock), zt - 2.0, D_LATCH / 2 + 0.02 + C, 2.1)]          # latch hole (angle datum)
     pads = []
     for a, r, nm, arc in POGO:                     # pad arcs, tool frame: from (a - arc) to (a + 2), recessed 0.1
         a0, a1 = a - arc + lock, a + 2.0 + lock
         pads.append(sector(r - 0.9, r + 0.9, zt - 0.1, 0.1, a0, a1, n=max(2, int(arc / 6))))
-    lugs = [sector(R_TP - 0.5, R_LUG1, Z_LUG[0] + dz, Z_LUG[1] - Z_LUG[0], a + lock, a + lock + LUG_W) for a in CLAW_A]
-    plate = U([DIFF(cyl(0, 0, zt - T_TP, R_TP, T_TP), tcut + pads), cyl(0, 0, zt, R_SP, H_SP - 0.1)] + lugs)
+    lugs = [sector(R_TP - 0.5, R_LUG1 - C, Z_LUG[0] + dz, Z_LUG[1] - Z_LUG[0] - C, a + lock, a + lock + LUG_W) for a in CLAW_A]
+    plate = U([DIFF(cyl(0, 0, zt - T_TP, R_TP, T_TP), tcut + pads), cyl(0, 0, zt, R_SP - C, H_SP - 0.1)] + lugs)
     if A.gryp:
         # gryp D (rose claude/gryp-beauty-618404, gryp4.py). The pogo pins sweep r 17.6-22.4 over most of the circle, so no
         # hole may open on that band: the pads live on a 0.8 mm PCB ring in a pocket, and the ring covers the screw heads.
@@ -146,14 +148,14 @@ if A.tool:
         for a in (0.0, 90.0, 270.0):
             x, y = polar(19.25, a + lock); g.append(cyl(x, y, zt - T_TP - 1, 3.25, 3.5))
         g.append(f'[rotate 0 0 {f(lock)} {box(-22.0, 4.0, zt - T_TP - 1, -19.0, 12.0, zt + 1)}]')
-        plate = U([DIFF(cyl(0, 0, zt - T_TP, R_TP, T_TP), tcut + g), cyl(0, 0, zt, R_SP, H_SP - 0.1)] + lugs)
+        plate = U([DIFF(cyl(0, 0, zt - T_TP, R_TP, T_TP), tcut + g), cyl(0, 0, zt, R_SP - C, H_SP - 0.1)] + lugs)
         ringpcb = DIFF(ring_(RING[0] + 0.1, RING[1] - 0.1, zt - RING[2], RING[2]),
                        [cyl(*polar(R_LATCH, A_LATCH + lock), zt - 2, D_LATCH / 2 + 0.05, 3)] + pads)
     if A.knub:   # passive ball: pads are left off, so EN never closes and 48 V / CAN stay dead
         rb, w = A.knub / 2, 2.0; zc = zt - T_TP - rb + 6.0
         shell = DIFF(f'[translate 0 0 {f(zc)} [sphere {f(rb)}]]', [f'[translate 0 0 {f(zc)} [sphere {f(rb - w)}]]',
                      cyl(0, 0, zt - T_TP, rb + 1, rb)])
-        plate = U([DIFF(cyl(0, 0, zt - T_TP, R_TP, T_TP), tcut), cyl(0, 0, zt, R_SP, H_SP - 0.1), shell] + lugs)
+        plate = U([DIFF(cyl(0, 0, zt - T_TP, R_TP, T_TP), tcut), cyl(0, 0, zt, R_SP - C, H_SP - 0.1), shell] + lugs)
         part('knub_ball', plate, 'pa12')
     else:
         part('chuk_tool_plate', plate, 'alu')
