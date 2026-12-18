@@ -191,3 +191,9 @@ Both still clear lymb pro (0.41 kg) and lymb mini (0.16 kg) payload left by 2x o
 - Button-head pockets r 19.25 at 0 / 90 / 270, 2.5 deep (was 3), leaving 1.7 mm under the ring.
 - checks4 all pass: plate → disc screws SF 7.6. fab4 shows 0 DFM violations and 0 overlaps on both sizes.
 - Masses not re-run: the v3 plate is ~7 g lighter than the v2 plate counted here.
+
+## 2026-12-18: white colourway (to match lymb white)
+- `GRYP_CW=white` (or `LYMB_CW=white`) in `gryp3.py` MATS. It follows lymb V10.8 §5: the shell and jaws go #ECECE9 like the
+  links, and the plates, drum and chuk stay black like the joints. The pad accent is unchanged.
+- Process: SLS PA12 natural white, or MJF PA12 dyed white (MJF natural is grey). Seal it: white PA12 marks.
+- Renders: `render/gryp4_white.png`, `render/mini4_white.png`.

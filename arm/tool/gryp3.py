@@ -32,8 +32,12 @@ SIZES = {
     'gryp': dict(W=1.6, SMALL=29.0, T=3.175, R=10.0, BW=70.0, GY=25.0, TRAVEL=50.0, RK=10.0, FL=80.0, FW=20.0, RC=15.0),
     'mini': dict(W=1.2, SMALL=8.0, T=2.0, R=8.0, BW=56.0, GY=20.0, TRAVEL=30.0, RK=8.0, FL=62.0, FW=16.0, RC=12.0),
 }
+# colourway follows the lymb (V10.8 §5): GRYP_CW / LYMB_CW = black | white. white: shell + jaws #ECECE9 like the
+# links; plates, drum and chuk stay black like the joints. the pad accent is unchanged.
+CW = os.environ.get('GRYP_CW', os.environ.get('LYMB_CW', 'black'))
+SHELL = '0.925 0.925 0.914 0.0 0.45' if CW == 'white' else '0.071 0.071 0.075 0.0 0.55'
 MATS = '\n'.join([
-    '[material "g_shell" 0.071 0.071 0.075 0.0 0.55]',     # PA12, dyed black, satin: the lymb skin's black
+    '[material "g_shell" %s]' % SHELL,                     # PA12 satin: black dyed, or white (SLS PA12 natural / dyed white)
     '[material "g_plate" 0.02 0.02 0.022 0.8 0.35]',       # 6061 / 5052, black anodized
     '[material "g_drum" 0.071 0.071 0.075 0.6 0.40]',      # EduLite can + end cap: the arm's drum finish
     '[material "g_warm" 0.95 0.33 0.045 0.0 0.50]',        # pilot-light amber TPU: the one accent
