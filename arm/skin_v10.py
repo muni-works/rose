@@ -671,6 +671,10 @@ def skin_parts():
     if 'tube' in ID and F.PEDESTAL:   # the J1 skirt is a round collar continuing the base drum (no rounded-square ledge); the
         zc = st[2][0]                  # neck above it is the turret
         collar = Manifold(_mm(cyl([0, 0, zo], [0, 0, zc], r1, 128)))
+        if os.environ.get('LYMB_ID_TULIP', '1') == '1':   # the collar's top edge rounded over (no flat lid on the tulip)
+            rk = min(4.0, (zc - zo) * 0.6)
+            cp = [(0.0, zo), (r1, zo), (r1, zc - rk)] + [(r1 - rk + rk * math.cos(math.radians(t)), zc - rk + rk * math.sin(math.radians(t))) for t in np.linspace(0, 90, 8)][1:] + [(0.0, zc)]
+            collar = Manifold(_mm(trimesh.creation.revolve(np.array(cp), sections=160)))
         neck = sleeve([(zc - 0.5,) + tuple(st[2][1:])] + st[2:], u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=float(os.environ.get('LYMB_ID_NECK_RC', 0.7)), soften=False)   # rounder ends (1.0 bares the mini's J2 plates)
         tu = seam_cut(_tm(collar + Manifold(_mm(neck))), *seam('J2'))
     else:
@@ -688,6 +692,19 @@ def skin_parts():
                 + [(r1 + Rc + Rc * math.cos(math.radians(t)), top + Rc + Rc * math.sin(math.radians(t))) for t in np.linspace(270, 180, 10)]
                 + [(r1, zt - 2.0), (r1 - 2.0, zt), (0.0, zt)])
         out.append(('desk-puck', 'base', loc(trimesh.creation.revolve(np.array(prof), sections=128), 'base'), 'skin' if 'mono' in ID else 'joint'))
+    elif F.PEDESTAL and 'tube' in ID and os.environ.get('LYMB_ID_TULIP', '1') == '1':
+        # 2026-12-17 (Cam: "make the base more elegant like the links"): the foot and the J1 drum are one turned form -
+        # the foot's wall sweeps up in one S-curve (smoothstep: tangent to the foot below, to the J1 collar above) into the
+        # J1 seam, the only line on the base. Never inside r1 (the J1 drum's own radius) or rb (the pedestal plate's).
+        ph, rb, top = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3
+        zt, rr = zo - GAP, 6.0
+        z0 = top - float(os.environ.get('LYMB_ID_TULIP_DROP', 6.0))   # the sweep starts just below the plate's top face
+        prof = [(0.0, -ph), (rb - rr, -ph)] + [(rb - rr + rr * math.sin(math.radians(t)), -ph + rr - rr * math.cos(math.radians(t))) for t in np.linspace(0, 90, 8)]
+        for t in np.linspace(0.0, 1.0, 40):
+            e = t * t * (3 - 2 * t)
+            prof.append((rb - (rb - r1) * e, z0 + (zt - 1.0 - z0) * t))
+        prof += [(r1 - 1.0, zt), (0.0, zt)]
+        out.append(('desk-puck', 'base', loc(trimesh.creation.revolve(np.array(prof), sections=160), 'base'), 'skin'))
     elif F.PEDESTAL:
         out.append(('drum-J1', 'base', loc(cyl([0, 0, F.T_FOOT * 1e3], [0, 0, zo - GAP], r1, 128), 'base'), 'puck'))
         ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3, 14.0
