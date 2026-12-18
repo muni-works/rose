@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); HAT = os.path.dirname(HERE)
 KI = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
 LIBS = {'nxhat': os.path.join(HAT, 'lib', 'nxhat.pretty')}
 W, H = 85.0, 56.0
-MARGIN, GAP = 0.5, 0.3   # courtyards already carry 0.25; 0.3 between them leaves 1 via channel per 0402 gap
+MARGIN, GAP = 0.5, 0.4   # courtyards already carry 0.25; 0.3 between them leaves 1 via channel per 0402 gap
 BEGIN, END = ';; ---- placement (place/place.py)', ';; ---- end placement'
 MODULE = (7.5, 5.5, 78.0, 52.5)          # module shadow on the top (x0, y0, x1, y1)
 RAILS = {'GND', '+3V3', '+5V', '+1V8', '+5V_MOD', 'VSYS_OR', 'BAT_N'}
@@ -134,12 +134,13 @@ def anchors():
     return {
         'U1': (42.5, 18.425, 270, 'F'),          # socket at the top edge, module hangs down: bottom edge free for THT
         'H1': (3.5, 3.5, 0, 'F'), 'H2': (81.5, 3.5, 0, 'F'), 'H3': (3.5, 52.5, 0, 'F'), 'H4': (81.5, 52.5, 0, 'F'),
-        'H5': (30.8, 32.7, 0, 'F'), 'H6': (71.8, 32.7, 0, 'F'),
-        'J800': (42.8, 47.0, 0, 'B'),             # mouth down, overhangs the bottom edge 2 mm (skul pocket)
-        'J810': (61.5, 50.0, 90, 'B'), 'J811': (72.3, 50.0, 90, 'B'),   # plugs overhang the bottom edge
+        'H5': (10.7, 52.0, 0, 'F'), 'H6': (74.3, 51.7, 0, 'F'),   # module M2.5 holes, DS-11105 fig 5-1 (1.00,37.66)/(64.60,38.05)
+        # rotated 180 about the module centre x 32.8 -> board 42.5; finger edge assumed at board y 8.0 [verify vs the socket drawing]
+        'J800': (36.6, 47.0, 0, 'B'),             # mouth down, overhangs the bottom edge 2 mm (skul pocket)
+        'J810': (51.6, 50.0, 90, 'B'), 'J811': (62.4, 50.0, 90, 'B'),   # plugs overhang the bottom edge
         'J34': (79.5, 24.5, 270, 'B'),            # HDMI, right edge, between the Wi-Fi socket and module standoff H6
         'J11': (4.68, 42.0, 90, 'B'),             # USB-C dev, left edge, above H3
-        'J12': (19.0, 53.2, 180, 'B'),            # smart pack XT30, bottom edge left of the RJ45
+        'J12': (20.5, 53.2, 180, 'B'),            # smart pack XT30, bottom edge left of the RJ45
         'J31': (20.5, 9.5, 180, 'B'),             # NVMe: socket at the top edge, card down (standoff clear of the SO-DIMM pin rows)
         'J701': (59.5, 9.5, 180, 'B'),            # Wi-Fi: socket at the top edge, card down toward the HFMs
     }
