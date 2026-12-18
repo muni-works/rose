@@ -567,8 +567,15 @@ def skin_parts():
         V_ = ua.vertices[np.abs(ua.vertices[:, 0] - X3) < 2.0]
         cy_, cz_ = V_[:, 1].mean(), V_[:, 2].mean()
         rr_ = np.hypot(V_[:, 1] - cy_, V_[:, 2] - cz_).max()
-        gv = (Manifold(_mm(cyl([X3 - 1.5, cy_, cz_], [X3 + 1.5, cy_, cz_], rr_ + 5.0, 160)))
-              - Manifold(_mm(cyl([X3 - 2.0, cy_, cz_], [X3 + 2.0, cy_, cz_], rr_ - 0.7, 160))))
+        # 2026-12-18 (DFM fix 1): a 0.7 mm groove left 0.05 mm over the structure - now each sleeve end is chamfered 0.5 x 45,
+        # so the line reads as one V over the 1.5 mm gap with nothing cut behind it
+        ap = rr_ - 1.25
+        vp = [(ap, X3), (rr_ + 4.0, X3 - 5.25), (rr_ + 4.0, X3 + 5.25), (ap, X3)]
+        T_ = np.eye(4); T_[:3, :3] = [[0, 0, 1], [0, 1, 0], [-1, 0, 0]]; T_[:3, 3] = [0, cy_, cz_]
+        gv_ = trimesh.creation.revolve(np.array(vp), sections=160).apply_transform(T_)
+        if gv_.volume < 0:
+            gv_.invert()
+        gv = Manifold(_mm(gv_)) - Manifold(_mm(cyl([X3 - 6, cy_, cz_], [X3 + 6, cy_, cz_], max(ap - 0.5, 1.0), 160)))
         lo, hi = _tm(Manifold(_mm(lo)) - gv), _tm(Manifold(_mm(hi)) - gv)
     x3a, x3b = (F.X3_CP + F.T_PL) * 1e3 + 4.0, X3 - 4.0
     # v10.5: J3's dot-grid on every face but the front - inner, outer, back - at the denser 1.4 / 2.2 hex (37 % open):
@@ -638,16 +645,19 @@ def skin_parts():
         re = float(np.hypot(Vw[:, 1], Vw[:, 2] - zs).max())   # the end section's radius (its cap's centre vertex is in Vw too)
         Pt = Pw('tool')
         Pt = Pt[(Pt[:, 0] > x0 - 1.0) & (Pt[:, 0] < x1 + 1.0)]
-        rb_ = float(np.hypot(Pt[:, 1], Pt[:, 2] - zs).max()) + 0.8 if len(Pt) else 0.0
-        ch = min(2.5, re - rb_ - 1.2)
-        if ch > 0.8 and x1 > x0 + ch + 1.0:
-            prof = [(rb_, x0), (re, x0), (re, x1 - ch), (re - ch, x1), (rb_, x1), (rb_, x0)]   # closed
+        rb_ = float(np.hypot(Pt[:, 1], Pt[:, 2] - zs).max()) + float(os.environ.get('LYMB_ID_LIP_GAP', 1.2)) if len(Pt) else 0.0
+        # 2026-12-18 (DFM fixes 3 + 5): 1.2 mm clear of everything that turns (was 0.8); and where the sleeve's end is
+        # smaller than the chuk tool-changer's ring (r 32, gryp), the lip ramps out to meet it flush - no step at the tool
+        rl = max(re, float(os.environ.get('LYMB_ID_LIP_R', 32.0)))
+        ch = min(2.5, rl - rb_ - 1.2)
+        if ch > 0.8 and x1 > x0 + ch + 1.0 + (rl - re) * 3.0:
+            prof = [(rb_, x0), (re, x0)] + ([(rl, x0 + (rl - re) * 3.0)] if rl > re + 0.05 else []) + [(rl, x1 - ch), (rl - ch, x1), (rb_, x1), (rb_, x0)]   # closed
             T_ = np.eye(4); T_[:3, :3] = [[0, 0, 1], [0, 1, 0], [-1, 0, 0]]; T_[:3, 3] = [0, 0, zs]   # revolve axis z -> x
             lip = trimesh.creation.revolve(np.array(prof)[:, [0, 1]], sections=160).apply_transform(T_)
             if lip.volume < 0:
                 lip.invert()
             wv = _tm(Manifold(_mm(wv)) + Manifold(_mm(lip)))
-            LOFTS['_lip'] = dict(x0=x0, x1=x1, re=re, rb=rb_, ch=ch)
+            LOFTS['_lip'] = dict(x0=x0, x1=x1, re=rl, rb=rb_, ch=ch)
     out.append(('wrist', 'wrist', loc(wv, 'wrist'), 'skin'))
     c = np.array([xt, 0, zs])
     out.append(('ring-J7', 'wrist', loc(band(wa, 0, xt - 3.0, width=2.0, grow=0.4), 'wrist'), 'accent'))   # flush in the sleeve's own section
@@ -811,8 +821,9 @@ def skin_parts():
             cc = Manifold.level_set(f, [-r1 - 2, -r1 - 2, zl - 1.0, r1 + 2, r1 + 2, zr + 2], float(os.environ.get('LYMB_ID_LS_EDGE', 1.0)), 0.0, 0.05)
             cc = cc + Manifold(_mm(cyl([0, 0, zo], [0, 0, min(zl + 2.0, zf - 1.5)], r1, 160)))   # overlaps the level set's floor (its junction there is ragged)
             # dark inserts, flush in the two slot floors (0.8 mm pockets): the fork reads as a deliberate fork
+            INS_T = float(os.environ.get('LYMB_ID_INS_T', 0.5))   # 2026-12-18 (DFM fix 3): 0.5 mm pockets (0.8 left 0.4 of a 1.2 wall)
             def ins(x0, x1, z1):
-                b_ = Manifold.cube([x1 - x0, 2 * (yc - EDGE - 1.0), 0.8]).translate([x0, -(yc - EDGE - 1.0), z1 - 0.8])
+                b_ = Manifold.cube([x1 - x0, 2 * (yc - EDGE - 1.0), INS_T]).translate([x0, -(yc - EDGE - 1.0), z1 - INS_T])
                 return (b_ ^ Manifold(_mm(cyl([0, 0, z1 - 2], [0, 0, z1 + 1], r1 - EDGE - 1.0, 160)))) - Manifold(_mm(cyl([0, -400, zs], [0, 400, zs], Rs, 160)))
             nk = Manifold(_mm(neck))
             inserts = [ins(wn + 1.5, r1, zf), ins(-r1, -(wn + 1.5), zb)]   # clear of the neck (touching it pinched the mesh)
@@ -862,7 +873,7 @@ def skin_parts():
         rj = F.J1M['d'] / 2 * 1e3 + 6.5
         ring = Manifold(_mm(cyl([0, 0, zo - 3.0], [0, 0, zo - GAP], rj, 128))) - Manifold(_mm(cyl([0, 0, zo - 4], [0, 0, zo], F.J1M['d'] / 2 * 1e3 + 1.5, 128)))
         out.append(('flank-J1', 'base', loc(_tm(ring), 'base'), 'puck'))
-    if LOFTS.get('_j2ext') is not None and any(p[0] == 'turret' for p in out):
+    if LOFTS.get('_j2ext') is not None and any(p[0] == 'turret' for p in out) and os.environ.get('LYMB_ID_J2CARVE', '1') == '1':
         # the saddled J2 end reaches lower than the flat end did: take from it (only below the old start, x < s0) whatever
         # the cup passes through over J2's travel (-180 .. +15, 2 deg past each end), in the upper's zero-pose frame
         cJ = np.array(F.ORIGIN['upper']) * 1e3
@@ -871,21 +882,32 @@ def skin_parts():
         Tw = Manifold(_mm(tm[2].copy().apply_translation(o(tm[1]))))
         Tw = Tw ^ Manifold.cube([300.0, 300.0, 300.0]).translate((np.array(LOFTS['_misc']['J']['J2'], float) - 150.0).tolist())
         sw = []
-        for d in np.arange(-182.0, 17.5, 2.0):
+        top = float(os.environ.get('LYMB_J2_TOP', 15.0 if F.J2M is F.RS02 else 10.0)) + 2.0   # each arm's published J2 top (mini = the RS02 shoulder: +15; lymb, max: +10)
+        for d in np.arange(-182.0, top + 0.5, 2.0):
             T = F.fk({'J2_sho_pitch': math.radians(d)})
             Ru, tu = np.array(T['upper'][0]), np.array(T['upper'][1]) * 1e3
             M = np.eye(4); M[:3, :3] = Ru.T; M[:3, 3] = cJ - Ru.T @ tu    # world -> upper's zero-pose world
             sw.append(Tw.transform(M[:3, :]))
-        sw = Manifold.batch_boolean(sw, OpType.Add) ^ Manifold.cube([LOFTS['_j2ext'] + 500.0, 1000.0, 1000.0]).translate([-500.0, -500.0, -500.0])
+        sw = Manifold.batch_boolean(sw, OpType.Add) ^ Manifold.cube([LOFTS['_j2ext'] + 500.37, 1000.0, 1000.0]).translate([-500.0, -500.0, -500.0])
         nm_, l_, m_, mat_ = out[iu]
-        out[iu] = (nm_, l_, loc(_tm(Manifold(_mm(m_.copy().apply_translation(o(l_)))) - sw), l_), mat_)
+        uw = Manifold(_mm(m_.copy().apply_translation(o(l_))))
+        if (uw ^ sw).volume() > 5.0:   # only where the cup really reaches it (mini); on the lymb it's ~0 and only leaves slivers
+            out[iu] = (nm_, l_, loc(_tm(uw - sw), l_), mat_)
     if os.environ.get('LYMB_SEAM_PREVIEW') == 'y0':   # render-only: the split-halves option's parting line (y = 0, 0.7 mm)
         slab = Manifold.cube([4000.0, 0.7, 4000.0]).translate([-2000.0, -0.35, -2000.0])
         out = [(nm, l, _tm(Manifold(_mm(m)) - slab) if nm in ('upper', 'upperd', 'fore', 'wrist', 'turret') else m, mat) for nm, l, m, mat in out]
-    if os.environ.get('LYMB_SEAM_PREVIEW') == 'slit':   # render-only: B' - one slit per link sleeve, y = 0 on its inner (-z) face
+    if (FINISH and 'tube' in ID and os.environ.get('LYMB_ID_SLIT', '1') == '1') or os.environ.get('LYMB_SEAM_PREVIEW') == 'slit':
+        # 2026-12-18 (Cam: B' - "B, if we can easily take it apart in field"): each link sleeve is one part split along one
+        # line on its inner face (y = 0, arm -z), closed by a lap and magnets; it springs open and comes off sideways.
+        # Drawn as a 0.5 mm line 1 mm deep (the shell's wall; the solid stands in for it, so the structure stays covered).
+        zs_ = LOFTS['_misc']['zs']
         def slit(nm, l, m):
             w = Manifold(_mm(m.copy().apply_translation(o(l))))
-            cut = Manifold.cube([4000.0, 0.7, 2000.0]).translate([-2000.0, -0.35, LOFTS['_misc']['zs'] - 2000.0])
+            V = m.vertices + o(l)
+            R_ = max(float(np.hypot(V[:, 1], V[:, 2] - zs_).mean()), 5.0)
+            k = 1.0 - 1.0 / R_
+            core = w.translate([0.0, 0.0, -zs_]).scale([1.0, k, k]).translate([0.0, 0.0, zs_])
+            cut = Manifold.cube([4000.0, 0.5, 2000.0]).translate([-2000.0, -0.25, zs_ - 2000.0]) - core
             return loc(_tm(w - cut), l)
         out = [(nm, l, slit(nm, l, m) if nm in ('upper', 'upperd', 'fore', 'wrist') else m, mat) for nm, l, m, mat in out]
     return out
