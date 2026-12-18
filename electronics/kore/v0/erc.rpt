@@ -1,4 +1,4 @@
-ERC report (2026-12-17T23:49:37-0500, Encoding UTF8)
+ERC report (2026-12-18T13:40:07-0500, Encoding UTF8)
 
 ***** Sheet /
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
@@ -1124,7 +1124,7 @@ ERC report (2026-12-17T23:49:37-0500, Encoding UTF8)
     @(731.52 mm, 482.60 mm): Symbol C180 [C180]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
-    @(807.72 mm, 340.36 mm): Symbol C313 [C313]
+    @(756.92 mm, 441.96 mm): Symbol C223 [C223]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(655.32 mm, 584.20 mm): Symbol C50 [C50]

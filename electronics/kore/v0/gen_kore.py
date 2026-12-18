@@ -123,6 +123,8 @@ def gpio_of(b):
 NOGN_PINS = {int(r_['pin']): (r_['orin_name'], r_['nogn_net']) for r_ in csv.DictReader(open(NOGN))}
 # nogn 8d3582f (local, relayed) changes pins ahead of its module_pins.csv regen; drop once that lands
 NOGN_PINS.update({130: ('GPIO06', 'NC'), 211: ('GPIO09/AUD_MCLK', 'HDQ_1V8')})
+# nogn a624144: CAN to an MCP2562FD at Vio 1.8 V, e-stop run line, GbE MDI now NC on nogn
+NOGN_PINS.update({143: ('CAN_RX', 'CAN_RX'), 145: ('CAN_TX', 'CAN_TX'), 87: ('USB_VBUS_EN0/GPIO00', 'ESTOP_RUN_1V8')})
 assert len(NOGN_PINS) == 260
 edge = {}
 
@@ -319,6 +321,16 @@ for p, tok, net in GPIOS:
 # HDQ, so a plain 1.8 V open-drain GPIO, not I2S MCLK. GPIO1_B4 moved here from 130 (now NC) [kore]
 soc('GPIO1_B4', 'HDQ_1V8')
 pin(211, 'HDQ_1V8', 'GPIO 1.8 V, open-drain HDQ; pull-up on nogn')
+# CAN to nogn's MCP2562FD (Vio 1.8 V) [nogn a624144]: CAN2_M0 on GPIO3_C4/C5, VCCIO 1.8 V bank.
+# CAN0_M0 / CAN2_M1 sit in PMUIO2 (3.3 V) and CAN2_M1 shares I2C1_M2 (PMIC), CAN1_M0 is on GMAC1 [kore]
+soc('CAN2_RX_M0', 'CAN_RX')
+soc('CAN2_TX_M0', 'CAN_TX')
+pin(143, 'CAN_RX', 'CAN2_RX_M0, 1.8 V')
+pin(145, 'CAN_TX', 'CAN2_TX_M0, 1.8 V')
+# 87 e-stop run: held high to run; GPIO1_A3 resets pulled down (_d), so reset or float = stop.
+# nogn has 100k pull-down R836 too [nogn a624144]
+soc('GPIO1_A3', 'ESTOP_RUN_1V8')
+pin(87, 'ESTOP_RUN_1V8', 'GPIO 1.8 V, default pull-down: low = stop')
 r('10k', 'VCC_1V8_S0', 'FAN_TACH')     # open-collector tach [E]; PMUIO1 is 1.8 V
 
 # ---- GbE: GMAC1 RGMII -> RTL8211F on the module -> MDI [RK1 gmac1, rgmii-rxid, PHY addr 1]

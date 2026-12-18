@@ -157,7 +157,9 @@ def decap_plan(parts, placed):
     src = open(LOON).read()
     own = set()
     for a_, b_ in DECAP_SECTIONS:
-        own |= set(re.findall(r'\[part "(C\d+)"', src[src.index(a_):src.index(b_)]))
+        i_ = src.index(a_)
+        j_ = src.find(b_, i_)
+        own |= set(re.findall(r'\[part "(C\d+)"', src[i_:j_ if j_ >= 0 else len(src)]))  # fresh loon: no placement yet
     caps = {}
     for ref, (fp, pins) in parts.items():
         nets = list(pins.values())
