@@ -61,7 +61,7 @@ cd electronics/kore/v0 && python3 lib/gen_lib.py && python3 gen_kore.py
 - Export, netcheck and ERC: see Status.
 
 ## Placement (2026-12-17)
-`python3 place.py`, then `VCAD_KICAD_SYMBOLS=$PWD/lib VCAD_KICAD_FOOTPRINTS=$PWD vcad export kore.loon kore.kicad_pcb`. Renders are in `render/place_{top,bottom}.png`.
+`python3 place.py`, then `VCAD_KICAD_SYMBOLS=$PWD/lib VCAD_KICAD_FOOTPRINTS=$PWD vcad export kore.loon kore.kicad_pcb`, then `python3 models3d.py`, which attaches VRML box models (heights [E]) to the packages KiCad has no model for. Renders: `render/place_{top,bottom}.png` (2D) and `render/iso_{top,bottom}.png` (3D).
 - **Top:** both LPDDR5s above the SoC. The left M2.5 hole blocks CH0's natural (left) side, so DRAM0 sits in the top-left corner. RK806 and the RK860s are top-right; SoC rail bulk caps ring the SoC.
 - **Bottom:** eMMC, PHY, LSFs, eFuse, PCIe clock, RTC and the 0201 SoC decoupling under the ball field.
 - **Fill:** courtyard fill is 75 % front and 38 % back. The front is tight for routing.
