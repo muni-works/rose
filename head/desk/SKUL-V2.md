@@ -1,4 +1,4 @@
-# skul v2 around nogn: where the board sits and where each port lands (2026-12-17, proposal)
+# skul v2 around nogn: where the board sits and where each port lands (2026-12-17; edges accepted by nogn into its SPEC.md)
 
 The nogn spec is locked: rose `claude/nerv-review` @ a74fc51, `electronics/nogn/SPEC.md`. The shell is node v1.21 (`node_print.py`).
 Head frame: x forward (face glass at x 56), y left (+), z up from the foot.
