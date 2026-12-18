@@ -124,6 +124,8 @@ NOGN_PINS = {int(r_['pin']): (r_['orin_name'], r_['nogn_net']) for r_ in csv.Dic
 # nogn 8d3582f (local, relayed) changes pins ahead of its module_pins.csv regen; drop once that lands
 NOGN_PINS.update({130: ('GPIO06', 'NC'), 211: ('GPIO09/AUD_MCLK', 'HDQ_1V8')})
 # nogn a624144: CAN to an MCP2562FD at Vio 1.8 V, e-stop run line, GbE MDI now NC on nogn
+# nogn e230793 / 8128629: no display, no GbE PHY -> DP1 lanes, HDMI sideband and MDI are NC on nogn
+NOGN_PINS.update({p_: (o_, 'NC') for p_, (o_, n_) in NOGN_PINS.items() if re.match(r'(DP1_L|HDMI_|MDI)', n_)})
 NOGN_PINS.update({236: ('UART2_TXD', 'DBG_UART_TX'), 238: ('UART2_RXD', 'DBG_UART_RX')})   # nogn J35, 3.3 V
 NOGN_PINS.update({143: ('CAN_RX', 'CAN_RX'), 145: ('CAN_TX', 'CAN_TX'), 87: ('USB_VBUS_EN0/GPIO00', 'ESTOP_RUN_1V8')})
 assert len(NOGN_PINS) == 260
@@ -160,24 +162,7 @@ for p, (tok, net) in CSI.items():
     soc(tok, net)
     pin(p, net, 'CSI D-PHY [kore]')
 
-# ---- HDMI TX0 on the DP1 lanes (nogn drives an HDMI-A jack from them). Lane order follows the
-# nogn's loon @74ce4c8 [S]: DP1_L0 -> HD_TX2, L1 -> TX1, L2 -> TX0, L3 -> CK, each through 100n series + 499R
-# to GND at the jack (Antmicro pattern). So kore wires straight, no caps (5B's 220n live on nogn).
-# RK3588 HDMI TX0 lane 3 = TMDS clock in TMDS mode [G: 5B routes D3 to the connector clock pins].
-HDMI = {63: ('HDMI_TX0_D2N', 'DP1_L0_N'), 65: ('HDMI_TX0_D2P', 'DP1_L0_P'),
-        69: ('HDMI_TX0_D1N', 'DP1_L1_N'), 71: ('HDMI_TX0_D1P', 'DP1_L1_P'),
-        75: ('HDMI_TX0_D0N', 'DP1_L2_N'), 77: ('HDMI_TX0_D0P', 'DP1_L2_P'),
-        81: ('HDMI_TX0_D3N', 'DP1_L3_N'), 83: ('HDMI_TX0_D3P', 'DP1_L3_P')}
-for p, (tok, net) in HDMI.items():
-    soc(tok, net)
-    pin(p, net, 'HDMI TMDS, DC to the edge; nogn has the 100n + 499R [S nogn.loon]')
-# DDC/HPD/CEC: 1.8 V GPIO-domain pins, nogn level-shifts to 5 V (its nets are *_1V8) [nogn]
-for p, tok, net in ((94, 'HDMI_TX0_CEC_M0', 'HDMI_CEC_1V8'), (96, 'HDMI_TX0_HPD_M0', 'HDMI_HPD_1V8'),
-                    (98, 'HDMI_TX0_SDA_M0', 'HDMI_SDA_1V8'), (100, 'HDMI_TX0_SCL_M0', 'HDMI_SCL_1V8')):
-    soc(tok, net)
-    pin(p, net, 'HDMI sideband, 1.8 V [5B uses the same M0 pins]')
-# DDC pull-ups: nogn fits 2.2k to +1V8 on the SoC side of its shifter [S nogn.loon R173/R174]: none here
-r('100k', 'HDMI_HPD_1V8', 'GND')          # [E] HPD idles low with no carrier/cable
+# ---- HDMI TX0 dropped: nogn has no display (e230793), DP1 lanes and HDMI sideband 63-100 NC [kore]
 
 # ---- USB 2: USB0 = OTG0 (maskrom flashing + gadget) [RK1 u2phy0_otg]; USB1 = HOST0 (EHCI) [RK1 u2phy2_host]
 for p, tok, net in ((109, 'TYPEC0_USB20_OTG_DM', 'USB0_DN'), (111, 'TYPEC0_USB20_OTG_DP', 'USB0_DP'),
@@ -334,55 +319,8 @@ soc('GPIO1_A3', 'ESTOP_RUN_1V8')
 pin(87, 'ESTOP_RUN_1V8', 'GPIO 1.8 V, default pull-down: low = stop')
 r('10k', 'VCC_1V8_S0', 'FAN_TACH')     # open-collector tach [E]; PMUIO1 is 1.8 V
 
-# ---- GbE: GMAC1 RGMII -> RTL8211F on the module -> MDI [RK1 gmac1, rgmii-rxid, PHY addr 1]
-emit(';; ---- RTL8211F-CG (QFN-40): GMAC1 RGMII. 1.8 V RGMII as ROCK 5C [S]')
-RGMII = [('GMAC1_TXD0', 'RGMII_TXD0'), ('GMAC1_TXD1', 'RGMII_TXD1'), ('GMAC1_TXD2', 'RGMII_TXD2'),
-         ('GMAC1_TXD3', 'RGMII_TXD3'), ('GMAC1_TXEN', 'RGMII_TXCTL'), ('GMAC1_TXCLK', 'RGMII_TXCLK'),
-         ('GMAC1_RXD0', 'RGMII_RXD0'), ('GMAC1_RXD1', 'RGMII_RXD1'), ('GMAC1_RXD2', 'RGMII_RXD2'),
-         ('GMAC1_RXD3', 'RGMII_RXD3'), ('GMAC1_RXDV_CRS', 'RGMII_RXCTL'), ('GMAC1_RXCLK', 'RGMII_RXCLK'),
-         ('GMAC1_MDC', 'MDC'), ('GMAC1_MDIO', 'MDIO'), ('GPIO3_B7', 'PHY_RST_L'), ('ETH1_REFCLKO_25M', 'PHY_XI_25M')]
-for tok, net in RGMII:
-    if net.startswith('RGMII_TX'):
-        soc(tok, net + '_SOC')
-        r('22R', net + '_SOC', net, FP['R0201'])     # series termination at the source [E]
-    else:
-        soc(tok, net)
-r('1.5k', 'VCC_1V8_S0', 'MDIO')
-r('10k', 'VCC_1V8_S0', 'PHY_RST_L')
-c('100n', 'PHY_RST_L')
-# RTL8211F-CG by pin name from the Realtek datasheet Rev 1.7 [S]; supplies, L and caps after ROCK 5C sheet 16 [5C].
-# 25 MHz from the SoC's ETH1_REFCLKO drives XTAL_OUT/EXT_CLK, XTAL_IN to GND [S ds Table 2].
-chip('U_PHY', 'rtl8211f', 'RTL8211F', 'RTL8211F-CG', 'Package_DFN_QFN:QFN-40-1EP_5x5mm_P0.4mm_EP3.6x3.6mm', {
-    'MDIP0': 'MDI0_P', 'MDIN0': 'MDI0_N', 'MDIP1': 'MDI1_P', 'MDIN1': 'MDI1_N', 'MDIP2': 'MDI2_P', 'MDIN2': 'MDI2_N',
-    'MDIP3': 'MDI3_P', 'MDIN3': 'MDI3_N', 'AVDD10': 'PHY_AVDD10', 'AVDD33': 'PHY_AVDD33', 'DVDD10': 'PHY_VDD10',
-    'DVDD33': 'PHY_AVDD33', 'DVDD_RG': 'PHY_VCCIO', 'REG_OUT': 'PHY_REG_OUT', 'GND': 'GND', 'RSET': 'PHY_RSET',
-    'PHYRSTB': 'PHY_RST_L', 'MDC': 'MDC', 'MDIO': 'MDIO', 'INTB/PMEB': 'PHY_INTB',
-    'TXD0': 'RGMII_TXD0', 'TXD1': 'RGMII_TXD1', 'TXD2': 'RGMII_TXD2', 'TXD3': 'RGMII_TXD3',
-    'TXCTL': 'RGMII_TXCTL', 'TXC': 'RGMII_TXCLK',
-    'RXD0/RXDLY': 'PHY_RXD0', 'RXD1/TXDLY': 'PHY_RXD1', 'RXD2/PLLOFF': 'PHY_RXD2', 'RXD3/PHYAD0': 'PHY_RXD3',
-    'RXCTL/PHYAD2': 'PHY_RXCTL', 'RXC/PHYAD1': 'PHY_RXCLK',
-    'LED0/CFG_EXT': 'PHY_LED0', 'LED1/CFG_LDO0': 'PHY_LED1', 'LED2/CFG_LDO1': 'PHY_LED2',
-    'CLKOUT': None, 'XTAL_IN': 'GND', 'XTAL_OUT/EXT_CLK': 'PHY_XI_25M'})
-for n in ('RXD0', 'RXD1', 'RXD2', 'RXD3', 'RXCTL', 'RXCLK'):
-    r('22R' if n == 'RXCLK' else '0', f'PHY_{n}', f'RGMII_{n}', FP['R0201'])    # [5C] 22R on RXC (R150)
-r('2.49k 1%', 'PHY_RSET', 'GND')
-r('0', 'VCC_3V3_S0', 'PHY_AVDD33')            # [5C] VCC3V3_PHY1 via 0R
-r('0', 'VCC_1V8_S0', 'PHY_VCCIO')             # [5C] VCCIO_PHY1 = VCC_1V8_S0 -> 1.8 V RGMII [S]
-l('2.2u', 'PHY_REG_OUT', 'PHY_VDD10', 'Inductor_SMD:L_0805_2012Metric')    # [S ds 6.8] 2.2uH
-r('0', 'PHY_VDD10', 'PHY_AVDD10')             # [5C] R144 0R
-decouple('PHY_AVDD33', '4.7u', '2x100n')     # [5C] C97-C99
-decouple('PHY_VDD10', '4.7u', '4x100n')      # [5C] C100-C106
-decouple('PHY_VCCIO', '4.7u', '100n')        # [5C] C107/C108
-r('4.7k', 'VCC_3V3_S0', 'PHY_INTB')
-# Straps [S ds Table 6]: external-I/O-power mode at 1.8 V = CFG_EXT 1, CFG_LDO[1:0] = 10:
-#   LED0/CFG_EXT up, LED2/CFG_LDO1 up, LED1/CFG_LDO0 down (its internal default is up).
-# PHYAD = 001 and RXDLY = 1 / TXDLY = 0 are the internal defaults (RK1: phy@1, rgmii-rxid) -> no resistors.
-r('4.7k', 'PHY_AVDD33', 'PHY_LED0')
-r('4.7k', 'PHY_AVDD33', 'PHY_LED2')
-r('4.7k', 'PHY_LED1', 'GND')
-for p, net in ((184, 'MDI0_N'), (186, 'MDI0_P'), (190, 'MDI1_N'), (192, 'MDI1_P'),
-               (196, 'MDI2_N'), (198, 'MDI2_P'), (202, 'MDI3_N'), (204, 'MDI3_P')):
-    pin(p, net, 'GbE MDI from RTL8211F; magnetics on nogn')
+# ---- GbE dropped: nogn's neck link is 100BASE-T1 off its USB hub, MDI 184-204 NC (8128629);
+# RTL8211F + GMAC1 removed to free area and routing [kore]
 
 # ---- boot / power control
 emit(';; ---- FORCE_REC (214) -> SARADC_IN0_BOOT. [5B]: 100k to VCCA_1V8, shorted to GND = USB maskrom')
@@ -413,7 +351,7 @@ flag('VDD_IN')
 flag('GND')
 flag('VCC_SYSIN')
 # ERC: rails fed through passives/regulators with passive output pins get a PWR_FLAG each
-for _n in ['AVDD1V8_DDR_PLL_S0', 'EMMC_VDDI', 'PHY_AVDD10', 'PHY_AVDD33', 'PHY_VCCIO', 'PHY_VDD10', 'RTC_VDD', 'VCC1V8_PMU_DDR_S3', 'VCC3V3_PCIECLK', 'VCC_1V1_NLDO_S3', 'VCC_1V8_S3', 'VCC_2V0_PLDO_S3', 'VCC_3V3_PMU', 'VCC_3V3_S3', 'VDD2L_DDR_S3', 'VDD2_DDR_S3', 'VDDQ_DDR_CKE_S3', 'VDDQ_DDR_S0', 'VDD_CPU_BIG0_MEM_S0', 'VDD_CPU_BIG0_S0', 'VDD_CPU_BIG1_MEM_S0', 'VDD_CPU_BIG1_S0', 'VDD_CPU_LIT_MEM_S0', 'VDD_CPU_LIT_S0', 'VDD_DDR_S0', 'VDD_GPU_MEM_S0', 'VDD_GPU_S0', 'VDD_LOGIC_S0', 'VDD_NPU_MEM_S0', 'VDD_NPU_S0', 'VDD_VDENC_MEM_S0', 'VDD_VDENC_S0']:
+for _n in ['AVDD1V8_DDR_PLL_S0', 'EMMC_VDDI', 'RTC_VDD', 'VCC1V8_PMU_DDR_S3', 'VCC3V3_PCIECLK', 'VCC_1V1_NLDO_S3', 'VCC_1V8_S3', 'VCC_2V0_PLDO_S3', 'VCC_3V3_PMU', 'VCC_3V3_S3', 'VDD2L_DDR_S3', 'VDD2_DDR_S3', 'VDDQ_DDR_CKE_S3', 'VDDQ_DDR_S0', 'VDD_CPU_BIG0_MEM_S0', 'VDD_CPU_BIG0_S0', 'VDD_CPU_BIG1_MEM_S0', 'VDD_CPU_BIG1_S0', 'VDD_CPU_LIT_MEM_S0', 'VDD_CPU_LIT_S0', 'VDD_DDR_S0', 'VDD_GPU_MEM_S0', 'VDD_GPU_S0', 'VDD_LOGIC_S0', 'VDD_NPU_MEM_S0', 'VDD_NPU_S0', 'VDD_VDENC_MEM_S0', 'VDD_VDENC_S0']:
     flag(_n)
 decouple('VCC_SYSIN', '3x22u', '100n')
 
@@ -541,7 +479,7 @@ RAIL = [
     (r'^EMMCIO_1V8$', 'VCC_1V8_S3'),
     (r'^VCCIO[1-6]_1V8$|^USB20_AVDD_1V8$', 'VCC_1V8_S0'),
     (r'^VCCIO2$', 'VCCIO_SD_S0'),
-    (r'^VCCIO[3456]$', 'VCC_1V8_S0'),            # GPIO1/3/4 banks at 1.8 V: nogn's GPIOs, RGMII [kore]
+    (r'^VCCIO[3456]$', 'VCC_1V8_S0'),            # GPIO1/3/4 banks at 1.8 V: nogn's GPIOs, CAN [kore]
     (r'^SARADC_AVDD_1V8$|^TYPEC[01]_DP[01]_VDDH_1V8$|^PCIE20_SATA30(_USB30)?_\d_AVDD_1V8$'
      r'|^HDMI/eDP_TX[01]_VDD_(IO|CMN)_1V8$|^MIPI_CSI[01]_AVCC1V8$|^MIPI_D/C_PHY\d_VDD_1V8$|^PCIE30_PORT[01]_AVDD1V8$',
      'VCCA_1V8_S0'),
