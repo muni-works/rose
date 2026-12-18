@@ -68,3 +68,18 @@ Once nogn confirms or moves these, rebuild the rear shell around them:
 - a round face once the display is chosen
 
 Then print 2.
+
+## Display pick (Cam delegated, 2026-12-17)
+
+**Waveshare 3.4inch 800x800 LCD (SKU 27478)**: HDMI round touch, IPS.
+- Display area 87.6 × 87.6 (Ø87.6 round).
+- 10-point capacitive touch on USB Type-C.
+- 5 V Type-C power, 1.5 W.
+- 115 × 115 × 17 mm overall (wiki).
+- $83.99 at q1; $81.27 at 50–99 (waveshare.com, 2026-12-17).
+
+Why: the 4" 720 × 720 round (SKU 27486, $89.99, out of stock) is larger again. The 3.4" active circle (Ø87.6) is close to the old 84 square, so the face keeps its proportions.
+
+**Open, blocks the face:** the 115 × 115 outline is a bounding box, and the drawing is image-only. If the round glass or back board is really 115 wide, it can't fit inside the head's ±61.6 outer width with a wall. Then the head widens ~20 mm, or the glass is mounted proud as a bezel ring. Next: read the outline image off the wiki.
+
+Its 17 mm depth puts the module's back at x ≈ 39, which leaves about 6 mm in front of nogn's right edge.
