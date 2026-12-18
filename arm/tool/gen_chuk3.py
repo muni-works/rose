@@ -20,6 +20,7 @@ import argparse, math
 ap = argparse.ArgumentParser()
 ap.add_argument('--arm', default='rs00', choices=['rs00', 'el05'])
 ap.add_argument('--tool', action='store_true'); ap.add_argument('--locked', action='store_true')
+ap.add_argument('--gryp', action='store_true', help='tool plate for gryp D: pad PCB ring over 4x M3 csk + 3 button-head pockets')
 ap.add_argument('--knub', type=float, default=0, help='ball tool of this Ø instead of a blank plate')
 ap.add_argument('--angle', type=float, default=None, help='animation: tool turn from locked (deg, 0 = locked, -45 = entry)')
 ap.add_argument('--dz', type=float, default=None, help='animation: tool height below seated (mm, >= 0)')
@@ -129,6 +130,24 @@ if A.tool:
         pads.append(sector(r - 0.9, r + 0.9, zt - 0.1, 0.1, a0, a1, n=max(2, int(arc / 6))))
     lugs = [sector(R_TP - 0.5, R_LUG1, Z_LUG[0] + dz, Z_LUG[1] - Z_LUG[0], a + lock, a + lock + LUG_W) for a in CLAW_A]
     plate = U([DIFF(cyl(0, 0, zt - T_TP, R_TP, T_TP), tcut + pads), cyl(0, 0, zt, R_SP, H_SP - 0.1)] + lugs)
+    if A.gryp:
+        # gryp D (rose claude/gryp-beauty-618404, gryp4.py). The pogo pins sweep r 17.6-22.4 over most of the circle, so no
+        # hole may open on that band: the pads live on a 0.8 mm PCB ring in a pocket, and the ring covers the screw heads.
+        #   4x M3 flat heads (ISO 10642) down into the tapped top disc at r 17.5, +-30 / +-140 (heads 0.1 under the pocket floor)
+        #   3x Ø6.5 x 2.5 underside pockets at r 19.25, 0/90/270: clear the disc's button heads into the EduLite back face
+        #   cable slot at 180 deg, r 19-22, y +4..+12, under the ring: the ring's tail drops to the gryp harness
+        RING = (17.0, 23.0, 0.8)
+        g = [ring_(RING[0], RING[1], zt - RING[2], RING[2] + 1)]
+        for a in (30.0, -30.0, 140.0, -140.0):
+            x, y = polar(17.5, a + lock); zc = zt - RING[2] - 0.1
+            g += [cyl(x, y, zt - T_TP - 1, 1.7, T_TP + 1), f'[translate {f(x)} {f(y)} {f(zc - 1.65)} [cone 1.7 3.35 1.66]]',
+                  cyl(x, y, zc, 3.1, 1.0)]
+        for a in (0.0, 90.0, 270.0):
+            x, y = polar(19.25, a + lock); g.append(cyl(x, y, zt - T_TP - 1, 3.25, 3.5))
+        g.append(f'[rotate 0 0 {f(lock)} {box(-22.0, 4.0, zt - T_TP - 1, -19.0, 12.0, zt + 1)}]')
+        plate = U([DIFF(cyl(0, 0, zt - T_TP, R_TP, T_TP), tcut + g), cyl(0, 0, zt, R_SP, H_SP - 0.1)] + lugs)
+        ringpcb = DIFF(ring_(RING[0] + 0.1, RING[1] - 0.1, zt - RING[2], RING[2]),
+                       [cyl(*polar(R_LATCH, A_LATCH + lock), zt - 2, D_LATCH / 2 + 0.05, 3)] + pads)
     if A.knub:   # passive ball: pads are left off, so EN never closes and 48 V / CAN stay dead
         rb, w = A.knub / 2, 2.0; zc = zt - T_TP - rb + 6.0
         shell = DIFF(f'[translate 0 0 {f(zc)} [sphere {f(rb)}]]', [f'[translate 0 0 {f(zc)} [sphere {f(rb - w)}]]',
@@ -137,6 +156,7 @@ if A.tool:
         part('knub_ball', plate, 'pa12')
     else:
         part('chuk_tool_plate', plate, 'alu')
+        if A.gryp: part('pad_ring_pcb', ringpcb, 'pcb'); fixed('pad_ring_pcb', 'chuk_tool_plate')
         part('pad_arcs', U(pads), 'gold'); fixed('pad_arcs', 'chuk_tool_plate')
 
 if A.marker:
@@ -144,7 +164,7 @@ if A.marker:
 
 MATS = ['[material "alu" 0.80 0.81 0.83 0.9 0.35]', '[material "black" 0.08 0.08 0.09 0.6 0.4]',
         '[material "steel" 0.30 0.30 0.34 0.9 0.35]', '[material "gold" 0.85 0.65 0.20 1.0 0.3]',
-        '[material "pa12" 0.18 0.18 0.20 0.0 0.7]']
+        '[material "pa12" 0.18 0.18 0.20 0.0 0.7]', '[material "pcb" 0.10 0.35 0.20 0.1 0.6]']
 if A.only:
     keep = A.only.split(',')
     sel = [i for i, pz in enumerate(parts) if pz.split('"')[1] in keep]

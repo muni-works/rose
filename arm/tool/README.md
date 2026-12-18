@@ -204,7 +204,7 @@ The visible end becomes a plain Ø60 black disc with one button.
 **Costs and open items:**
 - The pogo tips wipe 45° on every change, so they need gold pads and a wear test.
 - Single 48V and GND pins: check the current per pin once a pin part is picked.
-- The tool plate holes for gryp D's top disc (0 / 90 / 270, r 19.25) now land near the r 18.5 pad track, so redo them in v3.
+- gryp D's plate (fixed 2026-12-18, `gen_chuk3.py --tool --gryp`): the pads go on a 0.8 mm PCB ring in a pocket over the screw heads, so no hole opens on the pins' r 17.6–22.4 band. 4× M3 csk at r 17.5 ±30 / ±140, button-head pockets r 19.25 at 0 / 90 / 270, 2.5 deep. gryp4 matched on `claude/gryp-beauty-618404`.
 - Any future tool body must be turnable (the knub ball and gryp D's round shell are).
 - Not drawn yet: the release cam, the dock, the leaf lead-in bend, and adapter pocketing (−10 g possible).
 - nogn wants this mount for the head: it would need about 2 more positions and a link spec (sent them a brief).
