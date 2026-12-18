@@ -106,3 +106,50 @@ Also from nogn:
 - PWR_HOLD 127 and PD_IRQ 128 are 1.8 V GPIOs.
 - NVMe at Gen4 x2 is fine.
 - 15 W is fine for heat (skul is budgeted for 40 W).
+
+## 8. Open risks worked (2026-12-17)
+Source: upstream Linux `arch/arm64/boot/dts/qcom/sm8550.dtsi`. qcs8550.dtsi includes it, so it's the same silicon. Stock is CircuitHub, same day.
+
+**R1. Only one USB controller. Confirmed, and it breaks the section 1 plan.**
+- sm8550.dtsi has only `usb_1` (dwc3), with an eUSB2 HS PHY and a USB3/DP combo PHY. The combo PHY's SS lanes are shared with DP0.
+- So there is no second USB 2 host. The one port is either a device (EDL/flash) or a host, not both.
+- eUSB2 isn't USB 2 at the pins, so it needs a **repeater**: NXP **PTN3222**, 35k in stock.
+
+**Fix: hang everything off PCIe instead.** PCIe is confirmed: `pcie0` Gen3 x2 and `pcie1` Gen4 x2, two controllers.
+- `pcie1` Gen4 x2 → PCIE0 pins → NVMe. Unchanged.
+- `pcie0` Gen3 x2 → **PCIe switch** (Diodes **PI7C9X2G404**, 4-port Gen2, 925–1,398 in stock). The switch feeds:
+  - the AX210 Wi-Fi on PCIE1 pins (x1)
+  - a **GbE NIC**, **Intel I210-IT** (2,866 in stock) → MDI 0–3. This replaces the RTL8153.
+  - a **USB 3 xHCI**, **Renesas µPD720202** (1,653 in stock) → USB1 pins → nogn's hub. This is the second USB host.
+- Native `usb_1` → PTN3222 → USB0 pins (device, EDL, ADB). Its SS lanes are left to DP.
+
+**R2. Display.**
+- One DP controller (`mdss_dp0`), on the USB-C combo PHY. Qualcomm alt-mode DP isn't known to support dual-mode (DP++) [G], so a passive HDMI level shifter (TI TDP158, in stock) is **not safe**.
+- **Fix:** a **DSI → HDMI bridge, Lontium LT9611UXC**, from `mdss_dsi1`. It's the bridge Qualcomm's own RB5 reference board uses [G, from memory], and Linux has a driver (`lt9611uxc`).
+  - 0 in Western stock; buy from LCSC or a Lontium agent (to check).
+  - Fallback: DP0 → an active DP→HDMI bridge, e.g. Parade PS176 (not found at CircuitHub).
+
+**R3. PMIC chipset.** Upstream boards show what kore needs:
+- Core set: **PMK8550** (clock), **PM8550**, **PM8550VS** ×1–4, **PM8550VE**. PM8550B (charger) and PMR735D are optional.
+  - RB5 Gen2 uses the full set (PM8550VS ×4).
+  - The IMDT QCS8550 SOM drops PM8550B, which fits kore: no battery on the module.
+- **All 0 stock** (PMK8550, PM8550, PM8550VS). They only come through Qualcomm allocation.
+- Still blocked on the chipset request (section 5); add the PMIC part list to it.
+
+**R4. Ethernet MAC.** Confirmed: none in sm8550.dtsi, so the NIC goes on PCIe as above.
+
+**R5. PCIe set.** Confirmed: exactly 2 controllers, 2 lanes each, Gen3 + Gen4. Nothing spare beyond the switch.
+
+**Cost and area added by these fixes** [G]:
+| part | cost (q100) | area |
+|---|---:|---:|
+| PI7C9X2G404 (LQFP-128!) | ~$15 | big |
+| I210 | ~$6 | |
+| µPD720202 | ~$4 | |
+| LT9611UXC | ~$5 | |
+| PTN3222 | ~$0.5 | |
+| **total** | **~$30** | **~250–300 mm²** |
+
+kore becomes ≈ **$320 q100**. The switch's LQFP-128 is too big for 69.6 × 45, so look for a QFN/BGA switch, e.g. ASMedia ASM1184e or Diodes PI7C9X3G606 QFN (to check).
+
+**Still open:** PMIC access, LT9611UXC sourcing, a smaller PCIe switch, thermal for the extra ~3 W [G], and I/O voltages (datasheet).
