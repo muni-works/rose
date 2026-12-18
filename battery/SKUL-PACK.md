@@ -99,3 +99,24 @@ supply, the jig print.
 - Bay x from 70 → **72 mm** (or accept a 1 mm squeeze on the heat-shrink ends; not recommended).
 - Protector on the hat (3), and the hat's XT30 + JST-GH footprints, the fuse and the tap fuses.
 - Who welds: a beta-bench spot welder is a purchase (Cam's go).
+
+## Rev B: smart pack (Cam, 2026-12-17)
+
+The charger and protection move off the head board (nogn replaces the nx-hat) and into the pack.
+
+**Inside the pack:**
+- BQ25713 buck-boost charger: 5–20 V in, 2 A input limit, charges to 12.45 V (4.15 V/cell).
+- BQ40Z50-class SBS gauge and protector, plus a second-level backup protector: BQ77915 or the gauge's own second level.
+- Charge/discharge FETs, a sense resistor, a 10 A fuse, and an NTC on the middle cell.
+- Ship mode: entered by an SMBus command or the pack's own button. Wake: the button, or voltage on the charge input.
+
+**Interface to nogn:**
+- XT30PW 2+2: VBAT (protected, 9–12.6 V, ≤5 A), GND, SDA, SCL.
+- SMBus at 0x0B, 3.3 V open-drain, using nogn's pull-ups.
+- JST-PH 2-pin: PACK_CHG, GND. The 2 A polyfuse sits at PH's rated limit.
+- No wake or present pin.
+
+**Open:**
+- The PCB is about 66×20 mm. The bay grows to 94×66×22 with the board on the end (preferred) or 72×66×26 with it over the cells. skul has to confirm.
+- The rev A hat parts (BQ77915, FETs, shunt) move here.
+- BOM: about $15 more per pack [est].
