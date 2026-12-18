@@ -56,12 +56,12 @@ mics = [zcyl(10.0, 0.5, CX + dx, dy, ZC + C - 8.0, 12) for dx in (-20, 20) for d
 lid_track = mf.Manifold.batch_boolean([box(XF - W - 10.6, s * EY - 7.5, EZ - 22.0, XF - W - 8.4, s * EY + 7.5, EZ + 22.0) for s in (1, -1)], U)
 track_body = mf.Manifold.batch_boolean([box(XF - W - 12.6, s * EY - 9.5, EZ - 24.0, XF - W - 6.4, s * EY + 9.5, EZ + 24.0) for s in (1, -1)], U) ^ inner
 lids = mf.Manifold.batch_boolean([box(XF - W - 10.4, s * EY - 7.0, EZ + 2.0, XF - W - 8.6, s * EY + 7.0, EZ + 18.0) for s in (1, -1)], U)
-shell = (shell + track_body - lid_track - xcyl(20.0, 4.0, 4.0, XF - 22.0, EY, EZ) - xcyl(20.0, 4.0, 4.0, XF - 22.0, -EY, EZ))
+shell = (shell - xcyl(20.0, 4.0, 4.0, XF - 22.0, EY, EZ) - xcyl(20.0, 4.0, 4.0, XF - 22.0, -EY, EZ))
 shell = (shell + posts + chin_boss) - groove - reveal - hook_win - chin_hole \
         - mf.Manifold.batch_boolean(spk + mics, U)
 cap = (shell ^ box(SPLIT, -100, -10, 100, 100, 200)) + tongue + (chin_boss ^ box(SPLIT, -100, -10, 100, 100, 200)) + hooks
 crown = shell - box(SPLIT, -100, -10, 100, 100, 200) - groove - hook_win
-for n, m in (('egg-face', cap), ('egg-crown', crown), ('egg-lids', lids)):
+for n, m in (('egg-face', cap), ('egg-crown', crown)):
     t = T(m); t.export(f'{od}/{n}.stl'); print(n, 'watertight', t.is_watertight, 'vol cm3', round(m.volume() / 1000, 1), 'parts', len(m.decompose()))
 T(outer).export(f'{od}/egg-solid.stl')
 bez = mf.Manifold.batch_boolean([xcyl(1.2, 6.5, 6.5, XF - 3.7, s * EY, EZ) - xcyl(3.0, 4.6, 4.6, XF - 5.0, s * EY, EZ) for s in (1, -1)], mf.OpType.Add)
