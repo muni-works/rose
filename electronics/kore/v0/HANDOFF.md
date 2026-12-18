@@ -59,3 +59,9 @@ The ~3290 "trimmed leaf copper" traces are escape stubs of nets that never route
 - **mew only:** the Rust vcad build.
 - **vcad-fanout's scratchpad:** ddr_rs / ddr_decap boards and logs.
 - **My scratchpad** (`/private/tmp/claude-501/s/378573558582/scratchpad/`): ddr3.kicad_pcb and kore_decap.kicad_pcb, all reproducible.
+
+## Finding (parent session, 2026-12-18): placement, not escape
+Every run sticks at 16/148 regardless of escape/decap/In8. Failure log for ddr-fast-6: all of channel D1's SoC balls
+(D1C_*, D1D_*) sit at x≈24–38, y≈9–14 (SoC top-left), but U_DRAM1 is at x≈47–58 (right of SoC). D0's SoC balls are at
+x≈24–28 (SoC left edge) next to U_DRAM0 — those are also blocked, by D1 escapes crossing them and by power vias.
+Fix is placement: rotate the SoC / move DRAM1 so each DRAM faces its own ball edge.

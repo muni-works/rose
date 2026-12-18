@@ -4,3 +4,4 @@ timestamp,run_id,scope,router_mode,connections_routed_pct,unrouted_nets,drc_erro
 2026-12-18T11:49:00-08:00,ddr-fast-3-decap,DDR only (151 nets),--fast,12.8,133,,,14,decaps moved under BGA fields + cap vias in fanout; same all-net escape (old binary: vcad-fanout's DDR-only escape not landed): SoC 122 / DRAM1 8 balls unescaped
 2026-12-18T11:55:00-08:00,ddr-full-4-rs,DDR only,full,16.2,124,,,986,vcad-fanout Rust fanout + DDR-only escape (vcad 22c1d86b6); pre-decap placement; 0 balls unescaped
 2026-12-18T12:20:00-08:00,ddr-fast-5-rs-decap,DDR only,--fast,10.8,,,,,same binary on ae3f5cb decaps: back-side cap vias (B->In7/In3) block In8 escape lanes; SoC 25/148 unescaped
+2026-12-18T09:01:00-08:00,ddr-fast-6-no8,DDR only,--fast Rust no In8,10.8,132,,,25,3a5ef3b; 33 SoC balls unescaped; failure log shows D1C/D1D SoC balls sit at x24-38 (SoC top-left) while DRAM1 is at x47-58: placement mismatch
