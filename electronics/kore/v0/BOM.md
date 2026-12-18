@@ -12,7 +12,7 @@
 | U | Rockchip RK860-2 | 2 | 0 | not checked | 1 [G] | as brain |
 | U | Rockchip RK860-3 | 1 | 0 | not checked | 1 [G] | |
 | U_EMMC | Lexar/FORESEE FEMDNN064G-A3A55, eMMC 5.1 64 GB | 1 | 0 | not checked | 10 [G] | alt KLMCG4JETD-B041 (0), SDINBDG4-64G (0): LCSC |
-| U_PHY | Realtek RTL8211F-CG (or -VD for 1.8 V RGMII, see OPEN) | 1 | 0 | not checked | 1.2 [G] | LCSC/JLC staple |
+| U_PHY | Realtek RTL8211F-CG (1.8 V RGMII, as ROCK 5C) | 1 | 0 | not checked | 1.2 [G] | LCSC/JLC staple |
 | U | Diodes PI6C557-05BLEX, 4-output HCSL clock generator | 1 | **2,621** | — | 2 [G] | PCIe Gen3 jitter grade to confirm |
 | Y | 25 MHz 3225 crystal (PCIe clock gen) | 1 | not checked | | 0.2 [G] | |
 | U | TI LSF0108RKSR | 1 | **19,498** | | 0.6 [G] | |
