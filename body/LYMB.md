@@ -61,11 +61,11 @@ Range of motion against the body is in `checks/lymb-rom.txt` (`lymb_rom.py`): ea
 
 The swept ranges are `arm/soft_limits.py`'s at the kit frame's predecessor; the arm's current skinned ranges are narrower at J4 (±100) and J6 (±70). The J2 limit matches the arm's own skinned range (−175..0). The J3 contact depends on the elbow; it belongs in the arm's combined-pose limits (`arm/soft_limits.py`, whose body table predates this build). Arm parts are convex hulls here, so these are on the safe side.
 
-## Clash to settle with the arm
+## Fit at the shoulder
 
-**The chest's J1 bore is 2.5 mm too small for the arm's J1 ring.** The chest cover has a r 67.5 opening, 54 mm deep from the flank, for J1. The arm's J1 carries a printed ring of r 70 over \|y\| 134..173. They overlap by 41 cc per side (`checks/lymb.txt`). Either the bore grows to about r 71 behind the flank bezel, or the ring shrinks. Not changed here: the bezel (`trim-j1ring`, r 68.5..73.5) sits on that bore.
+The arm's J1 carries a fixed drum skin of r 70 over \|y\| 134..173. The chest's J1 opening was r 67.5 all the way in, 2.5 mm too small (41 cc of overlap per side). The chest now has a r 71 bore behind the flank for it; the r 67.5 opening and its bezel at the flank are unchanged. The arm session's call: the drum skin is the same on every lymb, so the chest gives.
 
-Standing overlaps at the zero, rest and carry poses, both sides, are in `checks/lymb-overlap.txt` (`lymb_overlap.py`).
+Standing overlaps at the zero, rest and carry poses, both sides, are in `checks/lymb-overlap.txt` (`lymb_overlap.py`): only a 0.1 cc touch between the turret skin and the flank bezel.
 
 ## Not done
 

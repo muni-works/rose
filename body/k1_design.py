@@ -542,6 +542,8 @@ def design():
                          .translate((0.0, sy_ * (y_cap - 1.25), zs)))
             cuts_.append(Manifold.cylinder(54.0, 67.5, 67.5, 128).rotate((-90.0 * sy_, 0, 0))               # the J1 face opening: the arm's
                          .translate((0.0, sy_ * (y_cap - 53.0), zs)))                                          # open ring breathes through it
+            cuts_.append(Manifold.cylinder(43.0, 71.0, 71.0, 128).rotate((-90.0 * sy_, 0, 0))               # behind the flank: the arm's J1 drum
+                         .translate((0.0, sy_ * (y_cap - 53.0), zs)))                                          # skin (r 70, fixed, |y| 134..173) + 1 mm
         C_ = Manifold(Mesh(vert_properties=np.asarray(chest.vertices, np.float32), tri_verts=np.asarray(chest.faces, np.uint32)))
         chest = tm(C_ - Manifold.batch_boolean(cuts_, OpType.Add))
     zc_mid = z_ch + (zc1 - z_ch) * 0.52

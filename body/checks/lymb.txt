@@ -33,5 +33,5 @@ waist (RS04 each axis), the ARMS' share only; the chest and head come on top
   roll, one arm straight out sideways, 1.58 kg in the hand (other arm hanging)    29.0 N.m   116 % of continuous, 24 % of peak
 
 J1 can (RS04 + its printed ring, no foot plate) in the chest corner, zero pose
-  l: can 739 cc, inside the chest solid 41 cc, outside it 698.0 cc (|y| 134.4..186.6: the face at the flank)
-  r: can 739 cc, inside the chest solid 41 cc, outside it 698.0 cc (|y| 134.4..186.6: the face at the flank)
+  l: can 739 cc, inside the chest solid 0 cc, outside it 739.4 cc (|y| 134.4..186.6: the face at the flank)
+  r: can 739 cc, inside the chest solid 0 cc, outside it 739.4 cc (|y| 134.4..186.6: the face at the flank)
