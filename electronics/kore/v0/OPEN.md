@@ -1,31 +1,39 @@
 # kore v0: open questions (2026-12-17)
 
+## Resolved since the first pass
+- **HDMI lane order and termination.** nogn's loon @74ce4c8 gives L0..L3 = TX2, TX1, TX0, CK, with 100n series, 499R and DDC 2.2k at nogn's jack. kore now wires DC with no caps.
+- **RK806 FB reference.** 0.5 V [S RK806 ds], so BUCK6 at 110k/100k gives 1.05 V and BUCK9 with FB tied to VOUT gives 0.5 V.
+- **RGMII at 1.8 V on an RTL8211F-CG.** ROCK 5C does exactly this (VCCIO_PHY1 = VCC_1V8_S0) [S].
+- **PCIe1 refclk.** It now comes from the SoC's PCIE20_2_REFCLK, as on the 5B.
+- **PCIe1 CLKREQ.** Now `pcie30x1m1_0_clkreqn`, matching RK1.
+- **RTC CLKOUT → CLK32K_IN.** Removed: CLKOUT is open-drain and no reference does it.
+
 ## For the nogn session (questions only; nogn's files weren't touched)
-1. **HDMI lane order on DP1 (63–83).** kore follows the Jetson HDMI-on-DP convention [G]:
+1. ~~**HDMI lane order on DP1 (63–83).**~~ resolved from nogn.loon (see above). kore follows the Jetson HDMI-on-DP convention [G]:
    - TXD0 = TMDS D2
    - TXD1 = D1
    - TXD2 = D0
    - TXD3 = CLK
 
    Which jack pins does nogn route each DP1_Lx to? Does nogn put ESD/CMC at the jack? kore AC-couples (220n) on the module.
-2. **HDMI 1.8 V sideband.** kore puts 47k pull-ups to 1.8 V on DDC and 100k down on HPD. Confirm that nogn's 5 V shifters expect a 1.8 V push-pull/open-drain SoC side.
+2. ~~**HDMI 1.8 V sideband.**~~ resolved: nogn has the 2.2k to +1V8; kore keeps only 100k on HPD. kore puts 47k pull-ups to 1.8 V on DDC and 100k down on HPD. Confirm that nogn's 5 V shifters expect a 1.8 V push-pull/open-drain SoC side.
 3. **PCIe PERST (181/183).** kore drives these through an LSF0108 FET with a 10k pull-up to 3.3 V on the module, so they're open-drain-like. OK? And WAKE (179) has a 10k on kore: does nogn also pull it up?
 4. **Socket clearance.** What's the max bottom-side height under the module, and the edge thickness (1.2 mm assumed)?
 5. **Pin 210 CLK_32K_OUT and Wi-Fi SUSCLK.** The AX210 wants 32 kHz SUSCLK. nogn has 210 NC; kore can drive it from the RTC CLKOUT if nogn wants it.
 
 ## Design (kore)
-6. **RTL8211F RGMII at 1.8 V.** The -CG part is specified for 3.3/2.5 V RGMII [G]. Options:
+6. **RTL8211F straps and pins 11–30.** 1.8 V RGMII is fine [S 5C]. Still open: the pull direction of the 4.7k straps on RXCTL, RXD1, LED0 and LED1 (CFG_LDO), and pins 11–30, both read from pdftotext column order. Check them against the Realtek datasheet. The old question follows: The -CG part is specified for 3.3/2.5 V RGMII [G]. Options:
    - (a) the RTL8211F(D)-VD, which supports 1.8 V [G, check];
    - (b) run GPIO3's domain (VCCIO5?) at 3.3 V and move nogn's GPIOs off it.
 
    The bank-to-VCCIO map isn't confirmed; it needs Rockchip's RK3588 Hardware Design Guide.
 7. **RK3588 bank → VCCIO domain table.** It isn't in the Rev 1.1 datasheet extract. kore assumes every GPIO1/3/4 pin used is in a 1.8 V domain (VCCIO1/3/4/5/6 all at 1.8 V), and PMUIO2 (GPIO0_B–D) at 3.3 V as on [5B].
    - RTC_INT_L (GPIO0_B0) is pulled to 1.8 V exactly as [5B] does, which implies GPIO0_B0 is in PMUIO1 (1.8 V). Confirm, along with FAN_TACH (GPIO0_A4).
-8. **LPDDR5 setpoints.** BUCK6 = 1.05 V and BUCK9 = 0.5 V are set by FB dividers that assume a 0.5 V reference, inferred from brain's ratios [E]. Confirm against the RK806 datasheet's FB reference, or use RK806 internal (I2C/SPI) setting with FB tied as [5B+].
+8. ~~**LPDDR5 setpoints.**~~ VFB = 0.5 V is now sourced; the rest stays as written: BUCK6 = 1.05 V and BUCK9 = 0.5 V are set by FB dividers that assume a 0.5 V reference, inferred from brain's ratios [E]. Confirm against the RK806 datasheet's FB reference, or use RK806 internal (I2C/SPI) setting with FB tied as [5B+].
    - VDD2L SY8089: 100k/200k on a 0.6 V FB gives 0.9 V [E].
 9. **LPDDR5 DQ swizzle.** None for now (1:1, as [5B+]). Ask whether the Rockchip DDR bin allows in-byte swaps on LP5, if routing needs them.
 10. **Micron :D die rev.** The ball map was checked against :B/:C (identical). Get the Y52Q datasheet for :D, and confirm "-020" speed and the package pitch (0.8 × 0.65 [E]).
-11. **Symbols with placeholder pin numbers [G]:**
+11. **Symbols not yet in the lib** (export blocker), with placeholder pin numbers [G]:
     - PI6C557-05B (TQFN-20)
     - LSF0108 / LSF0102
     - TPS259472
@@ -34,7 +42,7 @@
 
     Generate each from its datasheet pin table, the brain way, before export. The nets are right; the pin numbers aren't verified.
 12. **SO-DIMM edge footprint.** The geometry is [G]: 0.5 mm per side, key after pin 144. Take it from the Jetson module drawing.
-13. **PCIe2 combo PHY refclk.** The 5B drives slots from the SoC's PCIE20 REFCLK; kore drives the AX210 from the HCSL buffer and test-points PCIE20_2_REFCLK. Check whether the combo PHY needs that ball as an input when the external clock is used (DT `rockchip,ext-refclk`?).
+13. ~~**PCIe2 combo PHY refclk.**~~ now as 5B (SoC drives the slot). Old note: The 5B drives slots from the SoC's PCIE20 REFCLK; kore drives the AX210 from the HCSL buffer and test-points PCIE20_2_REFCLK. Check whether the combo PHY needs that ball as an input when the external clock is used (DT `rockchip,ext-refclk`?).
 14. **POWER_EN threshold.** The eFuse EN ÷2 divider turns on at ~2.4 V. Confirm the TPS25947 EN/UVLO rising threshold (1.2 V [S? TI ds]) and the hysteresis.
 15. **eFuse current limit.** R_ILM of 1.2k for ~4 A is [E]; compute it from the datasheet.
 16. **VBUSDET tied high.** This assumes maskrom enumerates with VBUSDET high and no VBUS [E]. The 5B does the same [S*].
@@ -44,3 +52,8 @@
 ## Sourcing / process (Cam's call)
 19. Rockchip parts, the PHY and the eMMC: 0 at CircuitHub. LPDDR5: 1,050 at CircuitHub, 0 at LCSC. Pick the assembly house and the consignment plan.
 20. The vcad CLI isn't built here, so `build.sh` (export, netcheck, ERC) hasn't run. Next step: build it and run.
+
+21. **PI6C557-05B.** It's a 25 MHz-crystal clock generator. Confirm the -05B meets PCIe Gen3 refclk jitter for the RK3588's PCIe3 PHY. Otherwise use an XO + Au5426-class buffer, as the 5B does.
+22. **DDR pairing against the reference.** Pairs are generated by name (CA/CS/WCK/RDQS/DQ, CH0 A/B → DRAM0, CH1 C/D → DRAM1). They haven't been compared ball-by-ball with the 5B+ sheet 14, which uses Radxa's row lettering (no U, runs to AB).
+23. **VCCIO domain per pin.** `pinmap.csv` has no domain column yet; it needs the RK3588 HW design guide's bank → domain table.
+24. **LCSC stock** for the RK3588, RK860, eMMC and RTL8211F wasn't read (the search pages render empty). Fetch the product pages by C-number.

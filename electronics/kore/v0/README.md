@@ -2,7 +2,14 @@
 
 kore v0 is muni's compute module: an RK3588 board, 69.6 × 45 mm, in the Jetson / Turing RK1 pin map. It drops into nogn in place of the RK1. It is the dry run for kore v1 (RK3668); see `../SPEC.md` §12.
 
-Status, 2026-12-17: **schematic as data, not yet exported or laid out.** The vcad CLI isn't built on this machine, so `build.sh` hasn't run (no `.kicad_sch`, no ERC). The netlist checks in "Checks" below were run against `kore.loon` directly.
+Status, 2026-12-17: **schematic as data, not yet exported or laid out.**
+- **`build.sh` hasn't run** (no `.kicad_sch`, no ERC).
+  - The vcad CLI isn't installed.
+  - `cargo build -p vcad-cli` in ~/Developer/vcad fails: `tang-expr` version mismatch with the ../tang checkout.
+- **Six symbols aren't in `lib/kore.kicad_sym` yet:** PI6C557-05B, LSF0108, LSF0102, TPS25947, RTL8211F, HYM8563.
+  - The loon references them with pin numbers that aren't verified against datasheets. The RTL8211F's come from the ROCK 5C drawing.
+  - Export will fail until they're generated from pin tables (OPEN #11).
+- The netlist checks in "Checks" below ran against `kore.loon` directly.
 
 Labels: [S] sourced · [E] estimate · [G] guess. Source tags in the code: [5B] ROCK 5B v1.423, [5B+] ROCK 5B+ v1.2, [RK1] mainline rk3588-turing-rk1.dtsi, [brain] `../../brain`, [nogn] nogn `module_pins.csv` @ 74ce4c8, [kore] our own choice.
 
@@ -31,18 +38,18 @@ cd electronics/kore/v0 && python3 lib/gen_lib.py && python3 gen_kore.py
 | power in | VDD_IN 5 V → TPS259472 eFuse (EN from POWER_EN, divided ÷2: on at ~2.4 V; I_LIM ~4 A) → VCC_SYSIN | [kore], thresholds [E] |
 | PMIC | RK806-1 + RK860-2 (BIG0) + RK860-3 (BIG1) + RK860-2 (NPU), SY8089 1.1 V NLDO, SGM2576 3V3_S0 switch; auto power-on through VDC | [brain]/[5B] |
 | DRAM | 2 × Micron MT62F2G32D4DS-020 (8 GB LPDDR5 x32, 315-ball) = **16 GB x64**; CH0 → U_DRAM0, CH1 → U_DRAM1, bits 1:1 | [5B+] |
-| DRAM rails | VDD1 1.8 (BUCK10), VDD2H 1.05 (BUCK6), VDD2L 0.9 (own SY8089), VDDQ 0.5 (BUCK9), SoC VDDQ_CKE = VDD2H through a bead | [5B+], setpoints [E] |
+| DRAM rails | VDD1 1.8 (BUCK10), VDD2H 1.05 (BUCK6, 110k/100k on VFB 0.5 V), VDD2L 0.9 (own SY8089), VDDQ 0.5 (BUCK9, FB = VOUT), SoC VDDQ_CKE = VDD2H through a bead | [5B+], VFB [S RK806 ds] |
 | storage | eMMC 5.1 64 GB, HS400, 1.8 V I/O | [brain] |
 | NVMe | PCIe3 x4 (PORT0 lanes 0–1, PORT1 lanes 2–3), 220n TX caps on kore | [RK1 pcie3x4] |
 | Wi-Fi | PCIe2 x1 on combo PHY 2 (pcie2x1l1) | [RK1] |
-| refclk | 100 MHz XO → PI6C557-05B 4-output HCSL: both PCIe3 PHY ports, the NVMe slot and the Wi-Fi slot | [5B] topology (it uses an Au5426) |
-| GbE | GMAC1 RGMII → RTL8211F (PHY address 1, 25 MHz from the SoC's ETH1_REFCLKO) → MDI 0–3 | [RK1] |
-| HDMI | HDMI TX0 → DP1 lanes, AC-coupled 220n; DDC/HPD/CEC on the M0 pins at 1.8 V (nogn shifts to 5 V) | [5B] |
+| refclk | PI6C557-05B HCSL generator (25 MHz crystal) → PCIe3 PHY PORT0/1 and the NVMe slot; Wi-Fi slot ← SoC PCIE20_2_REFCLK | [5B] split (the 5B uses an XO + Au5426 buffer) |
+| GbE | GMAC1 RGMII at 1.8 V → RTL8211F-CG (PHY address 1, 25 MHz from the SoC's ETH1_REFCLKO) → MDI 0–3. Supplies, L and caps from the ROCK 5C sheet 16 | [RK1], [5C] |
+| HDMI | HDMI TX0 → DP1 lanes, DC to the edge. Lane order L0..L3 = TMDS D2, D1, D0, CLK, which matches nogn's jack; nogn has the 100n caps, 499R and DDC 2.2k. DDC/HPD/CEC on the M0 pins at 1.8 V | [5B] pins, [S nogn.loon] |
 | USB | USB0 = OTG0 (maskrom), VBUSDET tied high; USB1 = HOST0 | [RK1]/[5B] |
 | CSI | CAM0 → MIPI_CSI0 lanes 0–1 + CLK0; CAM1 → MIPI_CSI1 lanes 0–1 + CLK0 | [kore] |
 | 3.3 V I/O | LSF0108: PCIe WAKE / CLKREQ ×2 / PERST ×2 plus I2C1. LSF0102: CAM_I2C. 2.2k to 3.3 V on kore | [nogn] |
 | I2C | I2C3_M0 → nogn I2C1; I2C8_M2 → CAM_I2C; I2C0_M2 / I2C1_M2 → RK860s (internal); I2C6_M0 → RTC | [RK1] for the internal buses |
-| RTC | HYM8563 on I2C6, backup = PMIC_BBAT OR VCC_3V3_S3 through a BAT54C (BBAT is never driven); 32 kHz → CLK32K_IN | [RK1]/[5B] |
+| RTC | HYM8563 on I2C6, backup = PMIC_BBAT OR VCC_3V3_S3 through a BAT54C (BBAT is never driven); CLKOUT NC | [RK1]/[5B] |
 | boot | FORCE_REC (214) → 1k → SARADC_IN0_BOOT (100k to 1.8 V); low = USB maskrom | [5B] |
 | I/O domains | PMUIO1 1.8 V, PMUIO2 3.3 V, VCCIO1/3/4/5/6 1.8 V, VCCIO2 = SD rail | [5B], except VCCIO5/6 at 1.8 V [kore] |
 | debug | UART2_M0 on test pads | [kore] |
@@ -52,5 +59,5 @@ cd electronics/kore/v0 && python3 lib/gen_lib.py && python3 gen_kore.py
 - Every SoC function lookup matches exactly one ball, and no ball is assigned twice (asserted). 888 balls are used; the 200 left are in `soc_unused.txt` (spare PHYs, SARADC, GPIO).
 - No SoC signal net reaches more than one SoC ball, except DDR_RESET (4 balls, intended).
   - This check caught an I2C1 name clash between nogn's bus and the NPU-PMIC bus; it's fixed.
-- Single-pin nets: only PHY LED1/LED2, PHY CKXTAL2 and EFUSE_PG, all intended.
-- **Not run:** vcad export, `netcheck.py`, KiCad ERC. Run `build.sh` once the vcad CLI is built.
+- Single-pin nets: only PHY_LED2, PHY_CLKOUT, PHY_XO (25 MHz is driven into XTAL_IN) and EFUSE_PG, all intended.
+- **Not run:** vcad export, `netcheck.py`, KiCad ERC. See Status.

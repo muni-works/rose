@@ -146,25 +146,22 @@ for p, (tok, net) in CSI.items():
     pin(p, net, 'CSI D-PHY [kore]')
 
 # ---- HDMI TX0 on the DP1 lanes (nogn drives an HDMI-A jack from them). Lane order follows the
-# Jetson HDMI-on-DP convention [G, ask nogn]: TXD0 = TMDS D2, TXD1 = D1, TXD2 = D0, TXD3 = CLK.
-# RK3588 HDMI TX0 lane 3 is the TMDS clock in HDMI 1.4/2.0 mode [G]. 220n AC coupling on every lane [5B];
-# nogn owns the ESD / CMC at the jack [ask nogn].
+# nogn's loon @74ce4c8 [S]: DP1_L0 -> HD_TX2, L1 -> TX1, L2 -> TX0, L3 -> CK, each through 100n series + 499R
+# to GND at the jack (Antmicro pattern). So kore wires straight, no caps (5B's 220n live on nogn).
+# RK3588 HDMI TX0 lane 3 = TMDS clock in TMDS mode [G: 5B routes D3 to the connector clock pins].
 HDMI = {63: ('HDMI_TX0_D2N', 'DP1_L0_N'), 65: ('HDMI_TX0_D2P', 'DP1_L0_P'),
         69: ('HDMI_TX0_D1N', 'DP1_L1_N'), 71: ('HDMI_TX0_D1P', 'DP1_L1_P'),
         75: ('HDMI_TX0_D0N', 'DP1_L2_N'), 77: ('HDMI_TX0_D0P', 'DP1_L2_P'),
         81: ('HDMI_TX0_D3N', 'DP1_L3_N'), 83: ('HDMI_TX0_D3P', 'DP1_L3_P')}
-emit(';; ---- HDMI TX0 -> DP1 lanes, AC-coupled 220n [5B]')
 for p, (tok, net) in HDMI.items():
-    soc(tok, net + '_SOC')
-    c('220n', net + '_SOC', net, FP['C0201'])
-    pin(p, net, 'HDMI TMDS, AC-coupled on kore [5B]')
+    soc(tok, net)
+    pin(p, net, 'HDMI TMDS, DC to the edge; nogn has the 100n + 499R [S nogn.loon]')
 # DDC/HPD/CEC: 1.8 V GPIO-domain pins, nogn level-shifts to 5 V (its nets are *_1V8) [nogn]
 for p, tok, net in ((94, 'HDMI_TX0_CEC_M0', 'HDMI_CEC_1V8'), (96, 'HDMI_TX0_HPD_M0', 'HDMI_HPD_1V8'),
                     (98, 'HDMI_TX0_SDA_M0', 'HDMI_SDA_1V8'), (100, 'HDMI_TX0_SCL_M0', 'HDMI_SCL_1V8')):
     soc(tok, net)
     pin(p, net, 'HDMI sideband, 1.8 V [5B uses the same M0 pins]')
-r('47k', 'VCC_1V8_S0', 'HDMI_SDA_1V8')    # [5B] SoC-side 47k pull-ups on DDC
-r('47k', 'VCC_1V8_S0', 'HDMI_SCL_1V8')
+# DDC pull-ups: nogn fits 2.2k to +1V8 on the SoC side of its shifter [S nogn.loon R173/R174]: none here
 r('100k', 'HDMI_HPD_1V8', 'GND')          # [E] HPD idles low with no carrier/cable
 
 # ---- USB 2: USB0 = OTG0 (maskrom flashing + gadget) [RK1 u2phy0_otg]; USB1 = HOST0 (EHCI) [RK1 u2phy2_host]
@@ -207,20 +204,20 @@ for p, tok, net, cap in ((167, 'PCIE20_2_RXN', 'PCIE1_RX_N', False), (169, 'PCIE
         soc(tok, net)
     pin(p, net, 'PCIe Gen2 x1')
 
-# ---- 100 MHz refclk: ROCK 5B uses a 100 MHz XO + 4-output HCSL fanout buffer (Au5426) [5B].
-# kore: same topology with PI6C557-05B (4-out HCSL, 2,621 at CircuitHub 2026-12-17 [S]) and a 100 MHz
-# 3225 XO. Out0 -> PCIE30 PORT0 ref, Out1 -> PORT1 ref, Out2 -> PCIE0 slot (160/162),
-# Out3 -> PCIE1 slot (173/175). The PCIE20_2 PHY then also takes Out3? No: the combo PHY runs from the
-# SoC's internal 100M and its REFCLK pins drive the slot on 5B [S]; kore keeps the AX210 on the buffer
-# (jitter, one clock domain) [E] and leaves PCIE20_2_REFCLK unconnected-but-testpointed.
-emit(';; ---- PCIe 100 MHz: XO + PI6C557-05B 4-output HCSL buffer [5B topology]')
-part(ref('Y'), 'Oscillator:ASE-xxxMHz', '100MHz 3225 XO', 'Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm',
-     [('1', 'PCIE_CLK_OE'), ('2', 'GND'), ('3', 'PCIE_XO_100M'), ('4', 'VCC3V3_PCIECLK')])
+# ---- PCIe refclk. [5B]: 100 MHz XO -> Au5426 4-out HCSL buffer -> both PCIe3 PHY ports + the M.2 M-key;
+# the E-key slot is clocked from the SoC's PCIE20 REFCLK pins [S]. kore follows that split:
+#   PCIe3 PHY PORT0/PORT1 + NVMe slot (160/162) <- PI6C557-05B (4-out HCSL GENERATOR, 25 MHz crystal in [E],
+#   "-05B" = PCIe 3.0 jitter grade [G: check datasheet]; 2,621 at CircuitHub 2026-12-17 [S]); out 3 spare.
+#   AX210 slot (173/175) <- PCIE20_2_REFCLK from the SoC, as [5B] (refclk pin is "input or output" [S 5B]).
+emit(';; ---- PCIe refclk: PI6C557-05B generator (PCIe3 PHY + NVMe), SoC PCIE20_2_REFCLK (Wi-Fi) [5B split]')
+part(ref('Y'), 'Device:Crystal_GND24', '25MHz 3225', 'Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm',
+     [('1', 'PCIECLK_X1'), ('3', 'PCIECLK_X2'), ('2', 'GND'), ('4', 'GND')])
+c('12p', 'PCIECLK_X1')
+c('12p', 'PCIECLK_X2')
 r('10k', 'VCC3V3_PCIECLK', 'PCIE_CLK_OE')
-BUF = {'XIN': 'PCIE_XO_100M', 'VDD': 'VCC3V3_PCIECLK', 'VDDA': 'VCC3V3_PCIECLK', 'GND': 'GND', 'OE': 'PCIE_CLK_OE'}
 clk_outs = [('PCIE30_PORT0_REF_CLK', 'PCIE30_P0_REFCLK'), ('PCIE30_PORT1_REF_CLK', 'PCIE30_P1_REFCLK'),
-            (None, 'PCIE0_CLK'), (None, 'PCIE1_CLK')]
-bufpins = [('1', 'PCIE_XO_100M'), ('2', 'VCC3V3_PCIECLK'), ('3', 'GND'), ('4', 'VCC3V3_PCIECLK'), ('5', 'GND'),
+            (None, 'PCIE0_CLK')]
+bufpins = [('1', 'PCIECLK_X1'), ('2', 'PCIECLK_X2'), ('3', 'VCC3V3_PCIECLK'), ('4', 'VCC3V3_PCIECLK'), ('5', 'GND'),
            ('6', 'PCIE_CLK_OE')]
 pn = 7
 for socpfx, net in clk_outs:
@@ -233,26 +230,26 @@ for socpfx, net in clk_outs:
         soc(socpfx + 'P', f'{net}_P')
         soc(socpfx + 'N', f'{net}_N')
 part(ref('U'), 'kore:PI6C557-05B', 'PI6C557-05BLEX', 'Package_DFN_QFN:TQFN-20-1EP_4x4mm_P0.5mm_EP2.6x2.6mm',
-     bufpins)    # pin numbers are placeholders [G]: symbol to be made from the datasheet table (open item)
+     bufpins)    # pin numbers are placeholders [G]: generate the symbol from the datasheet table (OPEN)
 decouple('VCC3V3_PCIECLK', '10u', '2x100n')
 fb('VCC_3V3_S0', 'VCC3V3_PCIECLK')
-pin(160, 'PCIE0_CLK_N', 'HCSL from buffer')
-pin(162, 'PCIE0_CLK_P', 'HCSL from buffer')
-pin(173, 'PCIE1_CLK_N', 'HCSL from buffer')
-pin(175, 'PCIE1_CLK_P', 'HCSL from buffer')
-soc('PCIE20_2_REFCLKP', 'PCIE20_2_REFCLK_P_TP')
-soc('PCIE20_2_REFCLKN', 'PCIE20_2_REFCLK_N_TP')
+pin(160, 'PCIE0_CLK_N', 'HCSL from PI6C557')
+pin(162, 'PCIE0_CLK_P', 'HCSL from PI6C557')
+soc('PCIE20_2_REFCLKN', 'PCIE1_CLK_N')
+soc('PCIE20_2_REFCLKP', 'PCIE1_CLK_P')
+pin(173, 'PCIE1_CLK_N', 'SoC PCIE20_2 refclk out [5B]')
+pin(175, 'PCIE1_CLK_P', 'SoC PCIE20_2 refclk out [5B]')
 for name, val in (('PCIE30_PORT0_RESREF', '200R 1%'), ('PCIE30_PORT1_RESREF', '200R 1%')):   # [5B]
     soc(name, name)
     r(val, name, 'GND')
 
 # ---- PCIe sideband: SoC GPIOs are 1.8 V here; nogn pulls CLKREQ to +3V3_M2 (10k) and wants all five
 # 3.3 V-tolerant open-drain [nogn]. One TI LSF0108 FET translator (A = 1.8 V side, B = 3.3 V side)
-# carries them plus I2C1 [kore]. Functions as RK1: pcie30x4 M1 sideband, pcie2x1l1 PERST GPIO4_A2.
+# carries them plus I2C1 [kore]. Functions as RK1: pcie30x4 M1 sideband; pcie2x1l1 PERST GPIO4_A2 + pcie30x1m1_0_clkreqn [S RK1 dtsi].
 emit(';; ---- 1.8 V <-> 3.3 V open-drain translation (LSF0108): PCIe sideband + I2C1')
 LSF = []   # (1.8 V net, 3.3 V net)
 for p, tok, net in ((179, 'PCIE30X4_WAKEN_M1', 'PCIE_WAKE'), (180, 'PCIE30X4_CLKREQN_M1', 'PCIE0_CLKREQ'),
-                    (181, 'GPIO4_B6', 'PCIE0_RST'), (182, 'PCIE30X1_1_CLKREQN_M1', 'PCIE1_CLKREQ'),
+                    (181, 'GPIO4_B6', 'PCIE0_RST'), (182, 'PCIE30X1_0_CLKREQN_M1', 'PCIE1_CLKREQ'),
                     (183, 'GPIO4_A2', 'PCIE1_RST')):
     soc(tok, net + '_1V8')
     LSF.append((net + '_1V8', net))
@@ -308,8 +305,7 @@ for p, tok, net in GPIOS:
 r('10k', 'VCC_1V8_S0', 'FAN_TACH')     # open-collector tach [E]; PMUIO1 is 1.8 V
 
 # ---- GbE: GMAC1 RGMII -> RTL8211F on the module -> MDI [RK1 gmac1, rgmii-rxid, PHY addr 1]
-emit(';; ---- RTL8211F-CG (QFN-40): GMAC1 RGMII. VCCIO domain of GPIO3 runs 1.8 V on kore [kore] -> PHY RGMII')
-emit(';;      I/O at 1.8 V needs the RTL8211F(D)(I)-VD variant or 3.3 V VCCIO5/6 [open item]')
+emit(';; ---- RTL8211F-CG (QFN-40): GMAC1 RGMII. 1.8 V RGMII as ROCK 5C [S]')
 RGMII = [('GMAC1_TXD0', 'RGMII_TXD0'), ('GMAC1_TXD1', 'RGMII_TXD1'), ('GMAC1_TXD2', 'RGMII_TXD2'),
          ('GMAC1_TXD3', 'RGMII_TXD3'), ('GMAC1_TXEN', 'RGMII_TXCTL'), ('GMAC1_TXCLK', 'RGMII_TXCLK'),
          ('GMAC1_RXD0', 'RGMII_RXD0'), ('GMAC1_RXD1', 'RGMII_RXD1'), ('GMAC1_RXD2', 'RGMII_RXD2'),
@@ -324,33 +320,40 @@ for tok, net in RGMII:
 r('1.5k', 'VCC_1V8_S0', 'MDIO')
 r('10k', 'VCC_1V8_S0', 'PHY_RST_L')
 c('100n', 'PHY_RST_L')
-# RTL8211F-CG QFN-40 pin numbers per Realtek datasheet [G until checked]; MDI 0-3 to the edge.
-PHY = {'1': 'MDI0_P', '2': 'MDI0_N', '4': 'MDI1_P', '5': 'MDI1_N', '6': 'MDI2_P', '7': 'MDI2_N',
-       '9': 'MDI3_P', '10': 'MDI3_N', '3': 'PHY_AVDD10', '8': 'PHY_AVDD10', '11': 'PHY_AVDD33',
-       '12': 'PHY_RSET', '13': 'MDC', '14': 'MDIO', '15': 'RGMII_RXD3', '16': 'RGMII_RXD2',
-       '17': 'RGMII_RXD1', '18': 'RGMII_RXD0', '19': 'PHY_DVDD_RG', '20': 'RGMII_RXCTL', '21': 'RGMII_RXCLK',
-       '22': 'PHY_VDD10', '23': 'PHY_INTB', '24': 'RGMII_TXD0', '25': 'RGMII_TXD1', '26': 'RGMII_TXD2',
-       '27': 'RGMII_TXD3', '28': 'RGMII_TXCTL', '29': 'RGMII_TXCLK', '30': 'PHY_VDD10', '31': 'LED2',
-       '32': 'LED1', '33': 'PHY_CKXTAL2', '34': 'PHY_XI_25M', '35': 'PHY_AVDD33', '36': 'PHY_RST_L',
-       '37': 'PHY_REG_OUT', '38': 'PHY_VDDREG', '39': 'PHY_LED0', '40': 'PHY_DVDD_RG', '41': 'GND'}
+# RTL8211F-CG pinout as drawn on ROCK 5C v1.1 sheet 16 (U13) [S 5C]: pins 1-10 and 31-41 read cleanly;
+# 11-20 and 21-30 are read from pdftotext column order [S*: verify against the Realtek datasheet].
+# 5C runs this PHY with VCCIO_PHY (DVDD_RG) = VCC_1V8_S0, i.e. 1.8 V RGMII on a -CG part [S].
+PHY = {'1': 'MDI0_P', '2': 'MDI0_N', '3': 'PHY_AVDD10', '4': 'MDI1_P', '5': 'MDI1_N', '6': 'MDI2_P', '7': 'MDI2_N',
+       '8': 'PHY_AVDD10', '9': 'MDI3_P', '10': 'MDI3_N',
+       '11': 'PHY_RST_L', '12': 'PHY_AVDD33', '13': 'RGMII_TXCTL', '14': 'MDIO', '15': 'RGMII_TXD3',
+       '16': 'RGMII_TXD2', '17': 'RGMII_TXD1', '18': 'RGMII_TXD0', '19': 'MDC', '20': 'RGMII_TXCLK',
+       '21': 'PHY_RXD3', '22': 'PHY_RXD2', '23': 'PHY_VDD10', '24': 'PHY_RXD1', '25': 'PHY_RXD0',
+       '26': 'PHY_RXCTL', '27': 'PHY_RXCLK', '28': 'PHY_VCCIO', '29': 'PHY_AVDD33', '30': 'PHY_REG_OUT',
+       '31': 'PHY_INTB', '32': 'PHY_LED0', '33': 'PHY_LED1', '34': 'PHY_LED2', '35': 'PHY_CLKOUT',
+       '36': 'PHY_XI_25M', '37': 'PHY_XO', '38': 'PHY_AVDD10', '39': 'PHY_RSET', '40': 'PHY_AVDD33', '41': 'GND'}
 part('U_PHY', 'kore:RTL8211F', 'RTL8211F-CG', 'Package_DFN_QFN:QFN-40-1EP_5x5mm_P0.4mm_EP3.6x3.6mm',
      sorted(PHY.items(), key=lambda kv: int(kv[0])))
+for n in ('RXD0', 'RXD1', 'RXD2', 'RXD3', 'RXCTL', 'RXCLK'):
+    r('22R' if n == 'RXCLK' else '0', f'PHY_{n}', f'RGMII_{n}', FP['R0201'])    # [5C] 22R on RXC (R150), 0R elsewhere
 r('2.49k 1%', 'PHY_RSET', 'GND')
-r('0', 'VCC_3V3_S0', 'PHY_AVDD33')
-r('0', 'VCC_3V3_S0', 'PHY_VDDREG')
-r('0', 'VCC_1V8_S0', 'PHY_DVDD_RG')          # RGMII I/O supply = 1.8 V [open: variant]
-l('2.2u', 'PHY_REG_OUT', 'PHY_VDD10', 'Inductor_SMD:L_0805_2012Metric')    # internal switching reg [E]
-r('0', 'PHY_VDD10', 'PHY_AVDD10')
-decouple('PHY_AVDD33', '10u', '2x100n')
-decouple('PHY_VDD10', '10u', '2x100n')
-decouple('PHY_DVDD_RG', '1u', '100n')
+r('0', 'VCC_3V3_S0', 'PHY_AVDD33')            # [5C] VCC3V3_PHY1 via 0R
+r('0', 'VCC_1V8_S0', 'PHY_VCCIO')             # [5C] VCCIO_PHY1 = VCC_1V8_S0 -> 1.8 V RGMII [S]
+l('2.2u', 'PHY_REG_OUT', 'PHY_VDD10', 'Inductor_SMD:L_0805_2012Metric')    # [5C] L9 2.2uH
+r('0', 'PHY_VDD10', 'PHY_AVDD10')             # [5C] R144 0R
+decouple('PHY_AVDD33', '4.7u', '2x100n')     # [5C] C97-C99
+decouple('PHY_VDD10', '4.7u', '4x100n')      # [5C] C100-C106
+decouple('PHY_VCCIO', '4.7u', '100n')        # [5C] C107/C108
 r('4.7k', 'VCC_3V3_S0', 'PHY_INTB')
-r('4.7k', 'PHY_LED0', 'GND')                  # strap PHYAD[0]=1 -> address 1 [RK1 reg = <0x1>] [E]
+# Straps [5C]: 4.7k on RXCTL (PHYAD2), RXD1 (TXDLY), LED0 (CFG_EXT), LED1 (CFG_LDO0) per R132/R135/R138/R142.
+# Pull direction is not legible in the text extract [G]: OPEN.md #6 (must give PHYAD=1, 1.8 V LDO cfg).
+r('4.7k', 'PHY_RXCTL', 'GND')
+r('4.7k', 'PHY_RXD1', 'GND')
+r('4.7k', 'PHY_LED0', 'GND')
+r('4.7k', 'PHY_LED1', 'GND')
+r('4.7k', 'PHY_VCCIO', 'PHY_RXD3')           # PHYAD0 = 1 -> address 1 [RK1 reg = <0x1>] [E]
 for p, net in ((184, 'MDI0_N'), (186, 'MDI0_P'), (190, 'MDI1_N'), (192, 'MDI1_P'),
                (196, 'MDI2_N'), (198, 'MDI2_P'), (202, 'MDI3_N'), (204, 'MDI3_P')):
     pin(p, net, 'GbE MDI from RTL8211F; magnetics on nogn')
-for n in ('MDI0', 'MDI1', 'MDI2', 'MDI3'):
-    pass   # RTL8211F MDI is voltage-mode, no centre-tap bias needed on the PHY side [E]
 
 # ---- boot / power control
 emit(';; ---- FORCE_REC (214) -> SARADC_IN0_BOOT. [5B]: 100k to VCCA_1V8, shorted to GND = USB maskrom')
@@ -565,7 +568,7 @@ for name in ('MIPI_D/C_PHY0_VREG', 'MIPI_D/C_PHY1_VREG'):
 # ---- debug UART2_M0 to test pads (nogn routes no UART) [kore]; RK1 console is uart9
 soc('UART2_TX_M0', 'DBG_UART_TX')
 soc('UART2_RX_M0', 'DBG_UART_RX')
-for n in ('DBG_UART_TX', 'DBG_UART_RX', 'GND', 'VCC_3V3_S0', 'PCIE20_2_REFCLK_P_TP', 'PCIE20_2_REFCLK_N_TP'):
+for n in ('DBG_UART_TX', 'DBG_UART_RX', 'GND', 'VCC_3V3_S0'):
     part(ref('TP'), 'Connector:TestPoint', n, 'TestPoint:TestPoint_Pad_D1.0mm', [('1', n)])
 
 # ---- RTC: HYM8563TS on I2C6_M0, INT -> GPIO0_B0 [RK1 i2c6 rtc@51, 5B]. Backup from PMIC_BBAT (235)
@@ -579,7 +582,7 @@ r('2.2k', 'VCC_3V3_PMU', 'RTC_SDA')
 r('47k', 'VCC1V8_PMU_DDR_S3', 'RTC_INT_L')     # [5B]; open-drain INT, 1.8 V PMUIO1
 part('U_RTC', 'kore:HYM8563', 'HYM8563TS', 'Package_SO:MSOP-8_3x3mm_P0.65mm',
      [('1', 'RTC_OSCI'), ('2', 'RTC_OSCO'), ('3', 'RTC_INT_L'), ('4', 'GND'), ('5', 'RTC_SDA'), ('6', 'RTC_SCL'),
-      ('7', 'RTC_CLKOUT'), ('8', 'RTC_VDD')])     # PCF8563 pinout [S PCF8563 ds; HYM8563 is pin-compatible G]
+       ('8', 'RTC_VDD')])     # PCF8563 pinout [S PCF8563 ds; HYM8563 is pin-compatible G]
 part(ref('Y'), 'Device:Crystal', '32.768kHz 3215', 'Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm',
      [('1', 'RTC_OSCI'), ('2', 'RTC_OSCO')])
 c('10p', 'RTC_OSCI')
@@ -587,8 +590,7 @@ c('10p', 'RTC_OSCO')
 part(ref('D'), 'Device:D_Schottky', 'BAT54C', 'Package_TO_SOT_SMD:SOT-23',
      [('1', 'PMIC_BBAT'), ('2', 'VCC_3V3_S3'), ('3', 'RTC_VDD')])     # common cathode: BBAT and 3V3 OR [E]
 c('1u', 'RTC_VDD')
-soc('CLK32K_IN', 'RTC_CLK32K')
-r('22R', 'RTC_CLKOUT', 'RTC_CLK32K')    # [kore] RTC 32k into the SoC (5B leaves CLK32K_IN as a GPIO)
+# RTC CLKOUT (open-drain) left NC, CLK32K_IN unused: as [5B]
 pin(235, 'PMIC_BBAT', 'CR1220 on nogn; diode-blocked, never driven')
 
 # ================================================================ eMMC 64 GB [brain]
@@ -639,7 +641,7 @@ with open(os.path.join(HERE, 'pinmap.csv'), 'w', newline='') as f:
         net, note = edge.get(p, ('NC', ''))
         # the SoC ball behind this edge net (direct, or through a series part's _SOC / _1V8 twin)
         balls = []
-        for cand in (net, net + '_SOC', net + '_1V8'):
+        for cand in (net, net + '_SOC', net + '_1V8', {'FORCE_REC': 'SARADC_IN0_BOOT'}.get(net, '')):
             balls += ball_of_net.get(cand, [])
         if net.endswith('_BUF') or net in ('GND', 'VDD_IN'):
             balls = []
