@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1090" font-family="Helvetica"><rect width="100%" height="100%" fill="#fff"/>
+<text x="20" y="30" font-size="18" font-weight="bold">nerv: parts area vs board area (both sides). Routable ≈ 60% fill, 70% is hard, &gt;80% won't route.</text>
+<rect x="20" y="80" width="170.0" height="112.0" rx="8.0" fill="#2e5c3a"/>
+<text x="20" y="72" font-size="15" font-weight="bold">A  as is: 85×56</text>
+<rect x="440" y="100" width="85.79555189926002" height="40" fill="#d9534f"/>
+<rect x="525.79555189926" y="100" width="65.71172989999988" height="40" fill="#7a9e6a"/>
+<rect x="591.5072817992599" y="100" width="88.85204419703999" height="40" fill="#6c8ebf"/>
+<rect x="680.3593259962998" y="100" width="129.81264999259986" height="40" fill="#e8a33d"/>
+<rect x="810.1719759888997" y="100" width="1.4222800000000002" height="40" fill="#999"/>
+<rect x="440" y="150" width="352.24" height="14" fill="#2e5c3a"/>
+<line x1="651.344" y1="90" x2="651.344" y2="168" stroke="#000" stroke-dasharray="4 3"/><text x="654.344" y="180" font-size="11">60%</text>
+<line x1="721.7919999999999" y1="90" x2="721.7919999999999" y2="168" stroke="#000" stroke-dasharray="4 3"/><text x="724.7919999999999" y="180" font-size="11">80%</text>
+<text x="440" y="210" font-size="15" fill="#c00" font-weight="bold">parts 10043 mm² / board 9520 mm² = 105% fill: won't route</text>
+<rect x="20" y="280" width="220.0" height="140.0" rx="8.0" fill="#2e5c3a"/>
+<text x="20" y="272" font-size="15" font-weight="bold">B  grow: 110×70</text>
+<rect x="440" y="300" width="85.79555189926002" height="40" fill="#d9534f"/>
+<rect x="525.79555189926" y="300" width="65.71172989999988" height="40" fill="#7a9e6a"/>
+<rect x="591.5072817992599" y="300" width="88.85204419703999" height="40" fill="#6c8ebf"/>
+<rect x="680.3593259962998" y="300" width="129.81264999259986" height="40" fill="#e8a33d"/>
+<rect x="810.1719759888997" y="300" width="1.4222800000000002" height="40" fill="#999"/>
+<rect x="440" y="350" width="569.8" height="14" fill="#2e5c3a"/>
+<line x1="781.88" y1="290" x2="781.88" y2="368" stroke="#000" stroke-dasharray="4 3"/><text x="784.88" y="380" font-size="11">60%</text>
+<line x1="895.8399999999999" y1="290" x2="895.8399999999999" y2="368" stroke="#000" stroke-dasharray="4 3"/><text x="898.8399999999999" y="380" font-size="11">80%</text>
+<text x="440" y="410" font-size="15" fill="#b8860b" font-weight="bold">parts 10043 mm² / board 15400 mm² = 65% fill: tight</text>
+<rect x="20" y="480" width="240.0" height="150.0" rx="8.0" fill="#2e5c3a"/>
+<text x="20" y="472" font-size="15" font-weight="bold">C  grow: 120×75</text>
+<rect x="440" y="500" width="85.79555189926002" height="40" fill="#d9534f"/>
+<rect x="525.79555189926" y="500" width="65.71172989999988" height="40" fill="#7a9e6a"/>
+<rect x="591.5072817992599" y="500" width="88.85204419703999" height="40" fill="#6c8ebf"/>
+<rect x="680.3593259962998" y="500" width="129.81264999259986" height="40" fill="#e8a33d"/>
+<rect x="810.1719759888997" y="500" width="1.4222800000000002" height="40" fill="#999"/>
+<rect x="440" y="550" width="666.0" height="14" fill="#2e5c3a"/>
+<line x1="839.5999999999999" y1="490" x2="839.5999999999999" y2="568" stroke="#000" stroke-dasharray="4 3"/><text x="842.5999999999999" y="580" font-size="11">60%</text>
+<line x1="972.8" y1="490" x2="972.8" y2="568" stroke="#000" stroke-dasharray="4 3"/><text x="975.8" y="580" font-size="11">80%</text>
+<text x="440" y="610" font-size="15" fill="#1a7f37" font-weight="bold">parts 10043 mm² / board 18000 mm² = 56% fill: routable</text>
+<rect x="20" y="680" width="170.0" height="112.0" rx="8.0" fill="#2e5c3a"/>
+<text x="20" y="672" font-size="15" font-weight="bold">D  cut PoE off this board, 85×56</text>
+<rect x="440" y="700" width="85.79555189926002" height="40" fill="#d9534f"/>
+<rect x="525.79555189926" y="700" width="65.71172989999988" height="40" fill="#7a9e6a"/>
+<rect x="591.5072817992599" y="700" width="129.81264999259986" height="40" fill="#e8a33d"/>
+<rect x="721.3199317918597" y="700" width="1.4222800000000002" height="40" fill="#999"/>
+<rect x="440" y="750" width="352.24" height="14" fill="#2e5c3a"/>
+<line x1="651.344" y1="690" x2="651.344" y2="768" stroke="#000" stroke-dasharray="4 3"/><text x="654.344" y="780" font-size="11">60%</text>
+<line x1="721.7919999999999" y1="690" x2="721.7919999999999" y2="768" stroke="#000" stroke-dasharray="4 3"/><text x="724.7919999999999" y="780" font-size="11">80%</text>
+<text x="440" y="810" font-size="15" fill="#c00" font-weight="bold">parts 7642 mm² / board 9520 mm² = 80% fill: won't route</text>
+<text x="440" y="830" font-size="12" fill="#333">PoE moves to its own board or the head side; the RJ45 stays only as data (or goes away)</text>
+<rect x="20" y="880" width="170.0" height="112.0" rx="8.0" fill="#2e5c3a"/>
+<rect x="198.0" y="880" width="170.0" height="112.0" rx="8.0" fill="#2e5c3a"/>
+<text x="20" y="872" font-size="15" font-weight="bold">E  two stacked 85×56</text>
+<rect x="440" y="900" width="85.79555189926002" height="40" fill="#d9534f"/>
+<rect x="525.79555189926" y="900" width="65.71172989999988" height="40" fill="#7a9e6a"/>
+<rect x="591.5072817992599" y="900" width="88.85204419703999" height="40" fill="#6c8ebf"/>
+<rect x="680.3593259962998" y="900" width="129.81264999259986" height="40" fill="#e8a33d"/>
+<rect x="810.1719759888997" y="900" width="1.4222800000000002" height="40" fill="#999"/>
+<rect x="440" y="950" width="704.48" height="14" fill="#2e5c3a"/>
+<line x1="862.688" y1="890" x2="862.688" y2="968" stroke="#000" stroke-dasharray="4 3"/><text x="865.688" y="980" font-size="11">60%</text>
+<line x1="1003.584" y1="890" x2="1003.584" y2="968" stroke="#000" stroke-dasharray="4 3"/><text x="1006.584" y="980" font-size="11">80%</text>
+<text x="440" y="1010" font-size="15" fill="#1a7f37" font-weight="bold">parts 10043 mm² / board 19040 mm² = 53% fill: routable</text>
+<rect x="20" y="1060" width="14" height="14" fill="#e8a33d"/><text x="40" y="1072" font-size="12">ports x5 + eFuses (3508)</text>
+<rect x="255" y="1060" width="14" height="14" fill="#6c8ebf"/><text x="275" y="1072" font-size="12">PoE (boost + PSE + RJ45) (2401)</text>
+<rect x="490" y="1060" width="14" height="14" fill="#d9534f"/><text x="510" y="1072" font-size="12">pack input (2319)</text>
+<rect x="725" y="1060" width="14" height="14" fill="#7a9e6a"/><text x="745" y="1072" font-size="12">MCU, power, UI, rest (1776)</text>
+<rect x="960" y="1060" width="14" height="14" fill="#999"/><text x="980" y="1072" font-size="12">extra CAN (3x MCP251863) (38)</text>
+</svg>
