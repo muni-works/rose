@@ -63,6 +63,9 @@ Tool half **34 g**. Pocketing could take ~30% off both; not done.
 Cost (est): arm half $86 / $34 at q1 / q10; tool half $28 / $10.
 The spec assumed a $15–25 cap. At q10 this adds ~$9–19 per arm, ~0.3–0.6 points of margin on a $2,999 lymb.
 
+**Finish (Cam, 2026-12-17):** the chuk ring and adapter are **black anodized**, to match the gryp renders.
+The datum pins stay bare steel, and the tool plate finish isn't decided.
+
 **Tool keep-out (found by the gryp look pass, 2026-12-17):** the chuk ring's skirt hangs 1.5 mm below the tool plate's
 bottom face, out at r 29.2–32. A tool body must stay inside r 29 for the first 2 mm under the plate, or sit on a
 2 mm spacer: Ø52/Ø30 × 2 is what gryp direction D uses. gryp v2 as drawn here breaks this rule (plate_top is 70 × 56).

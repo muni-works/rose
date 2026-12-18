@@ -68,7 +68,7 @@ def knub_mass(D, w=2.0, cut=6.0):
 KNUB_D = {'mini': 64, 'lymb': 72, 'pro': 84}   # mini = chuk OD (Ø64) so it reads as a ball, not a cap; est
 
 # ---------------------------------------------------------------- costs (USD) per unit: (q1, q10, label)
-C_CHUK_ARM = {'adapter + ring, turned 6061 (outsourced)': (45, 16, 'est'), 'wave spring': (4, 2, 'est'),
+C_CHUK_ARM = {'adapter + ring, turned 6061, black anodized (outsourced)': (45, 16, 'est; anodize assumed in'), 'wave spring': (4, 2, 'est'),
              'pogo block 9-pos (Mill-Max class)': (14, 8, 'est'), 'datum pins + screws': (3, 1, 'est'),
              'load-switch PCB (60 V eFuse, assembled)': (20, 7, 'est')}
 C_CHUK_TOOL = {'tool plate, turned 6061': (20, 7, 'est'), 'pad PCB (ENIG, gold pads)': (6, 2, 'est'),
