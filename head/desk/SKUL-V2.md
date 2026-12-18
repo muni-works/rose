@@ -211,3 +211,22 @@ The screen is dropped. The face is smooth; the eyes are two glossy dark domes wi
 - **Face:** the window is filled, so the face is one printed part (MJF PA12, dyed + vapour-smoothed) with no glass at all.
 - **Expression, optional:** an addressable LED ring behind each dome (IS31FL3741) for blink, catch-light and gaze glow. The light shows through the tint, dark when off.
 - **Pan/tilt:** move rose's neck pan/tilt into skul's puck. Then the desk head can look at you, and on the body the neck actuators do the same job. Open: two RS00s in the puck versus small servos for the desk only.
+
+## Direction locked: recessed lens eyes, NEO / K1 (Cam 2026-12-18)
+
+- **No screen, no glass.** The face is one smooth printed surface. The cameras *are* the eyes: two small lenses set slightly back in the face, like human eye sockets. The recess protects the lenses and gives an honest gaze.
+- **Mock:** `desk/face_v2.py` + `desk/skul_v2_face.sh`.
+  - Eyes at y ±25, z 90.
+  - Each socket is Ø17 at the face, 45° down to Ø13, 2.5 mm deep.
+  - A Ø13 dark bezel ring holds a domed lens that sits 1.5 mm below the face.
+- **Removed from v2:**
+  - the 4" panel, its pocket and window, and the HDMI/display lead (nogn J700, J34 can go);
+  - the chin camera windows and the IMX219 stereo board;
+  - the chin shutter tracks and sliders.
+- **Privacy:** the shutter moves to the eyes, as small eyelid sliders behind the face that cover each lens. That's the eyelid idea, and it's still a hardware guarantee.
+- **Cameras:** e-con AR0234 boards sit right behind the sockets at z 90. Their coax runs from nogn's top edge, the shortest it's been.
+- **Expression budget:** no face display. It comes from the neck (pan/tilt), the eyelids, a status light and the voice.
+- **Open:**
+  - Do the 2 RS00 pan/tilt move into the desk puck?
+  - Does the face's chin grille stay as the speaker port?
+  - Fabric face (NEO) or printed soft-touch?
