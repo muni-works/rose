@@ -17,6 +17,6 @@
  (fp_line (start 6.36 -5.3) (end 6.36 5.3) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (uuid "f178f534-3a9a-47e7-b157-a7e312895e16"))
  (fp_line (start 6.36 5.3) (end -18.5 5.3) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (uuid "542bf98e-b6ad-42eb-85cd-cb9fc00ce0ba"))
  (fp_line (start -18.5 5.3) (end -18.5 -5.3) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (uuid "f38d2e6d-2562-4f0b-8037-ac53db97aaf6"))
-  (model "${KIPRJMOD}/../lib/nxhat.3dshapes/Rosenberger_59S20K-40MT5.wrl"
-    (offset (xyz 0 0 0)) (scale (xyz 0.3937 0.3937 0.3937)) (rotate (xyz 0 0 0)))
+  (model "${KIPRJMOD}/../lib/nxhat.3dshapes/HFM_59S20K.step"
+    (offset (xyz -12.3 0 3)) (scale (xyz 1 1 1)) (rotate (xyz -90 0 -90)))
 )
