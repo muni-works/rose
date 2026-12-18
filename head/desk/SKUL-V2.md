@@ -315,3 +315,5 @@ The print egg (`desk/fab/egg/`) now has:
 - white with black joints: PA12 natural or white, painted or dyed. Lens bezels and the neck collar stay black anodized.
 
 **TODO:** the orange neck ring is buried in the puck on the desk. It needs a visible neck collar between the egg and the puck or chuk.
+
+- **Mouth as holes (Cam, 2026-12-18):** the slot is replaced by 13 Ø1.4 holes in two staggered rows, 18 mm wide at z 55–57, matching the speaker dot language. The chamber boss behind it stays.

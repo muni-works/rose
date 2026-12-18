@@ -58,7 +58,8 @@ track_body = mf.Manifold.batch_boolean([box(XF - W - 12.6, s * EY - 9.5, EZ - 24
 lids = mf.Manifold.batch_boolean([box(XF - W - 10.4, s * EY - 7.0, EZ + 2.0, XF - W - 8.6, s * EY + 7.0, EZ + 18.0) for s in (1, -1)], U)
 shell = (shell - xcyl(20.0, 4.0, 4.0, XF - 22.0, EY, EZ) - xcyl(20.0, 4.0, 4.0, XF - 22.0, -EY, EZ))
 edge = (outer - S(1.0, 160).scale([A - 0.5, B - 0.5, C - 0.5]).translate([CX, 0, ZC])) ^ box(XF - 0.5, -100, 0, XF + 1, 100, 200)
-mouth = box(XF - W - 6.0, -11.0, 55.0, XF + 1.0, 11.0, 57.2)          # 22 x 2.2 slot: speaker port + talk light
+mouth = mf.Manifold.batch_boolean([xcyl(8.0, 0.7, 0.7, XF - 7.0, y, z) for z, ys in ((57.4, np.arange(-9.0, 9.1, 3.0)), (54.8, np.arange(-7.5, 7.6, 3.0)))
+                                   for y in ys], mf.OpType.Add)   # mouth: 13 x Ø1.4 holes in two staggered rows, 18 wide
 mouth_box = box(XF - W - 8.0, -14.0, 50.0, XF - W, 14.0, 62.2) ^ inner   # light/acoustic chamber boss behind it
 shell = shell + (mouth_box - box(XF - W - 6.0, -12.0, 52.0, XF - W + 0.1, 12.0, 60.2))
 shell = (shell + posts + chin_boss) - edge - mouth - groove - reveal - hook_win - chin_hole \
