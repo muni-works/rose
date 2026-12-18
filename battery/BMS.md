@@ -1,0 +1,138 @@
+# hart BMS — our own battery management (rev A, paper design)
+
+Status: design only. Nothing ordered or fabbed. Prices are estimates [est] unless cited.
+The Daly K-series boards stay on the prototype packs until a hart BMS passes the test plan in §9.
+
+## 1. Why build our own
+
+- **Regen.** A Daly board drops the charge path with no warning when the pack is full, cold, faulted or pulled. The bus then has no sink (see the torc and nogn notes). hart warns the robot first, over CAN, and drives the regen limit itself (§5).
+- **One protocol.** hart speaks the same CAN conventions as nerv and torc, instead of being polled on 0x90–0x98.
+- **One family.** One BQ76952 AFE handles 3–16S, so mini, head, pro and max share one chip and one firmware.
+- **Traceability.** Serial number, cycle count, fault log and an auth challenge are needed for the shop and for warranty.
+- **Cost and fit.** About $20–35 per board at volume, against about $40–60 for a Daly, and the board is shaped to our case.
+
+## 2. Variants
+
+| variant | packs | cells | FETs | continuous / peak | interface |
+|---|---|---|---|---|---|
+| hart-bms-hv | pro, max | 12S | 4+4 low-side, back-to-back | 60 A / 150 A for 1 s (max); pro same board, lower fuse | CAN-FD + AS150U |
+| hart-bms-lv | mini, head | 2–3S | 1+1 | 10 A / 20 A | HDQ/I²C + XT30 (head: nogn rev C pinout) |
+
+Both variants use the same AFE, MCU and firmware, with different build options. The head pack's charger (BQ25713) stays a separate block on hart-bms-lv. It is fitted only on head boards.
+
+## 3. Block diagram
+
+```
+cells ─┬─ BQ76952 AFE (V/cell, I, 3× NTC, FET drive, balance) ── I²C ── RP2350
+       ├─ BQ7718 2nd-level OVP ── blows the 3-terminal chemical fuse (SFH) — no firmware in path
+       └─ shunt 0.5 mΩ (hv) / 2 mΩ (lv)
+P− ── CHG FETs ⇄ DSG FETs (back-to-back, common source) ── pack P−
+P+ ── MIDI fuse ── 3-term fuse ── AS150U P+
+precharge: P-FET + 47 Ω/10 W into robot caps, 50 ms, before DSG on
+RP2350 ── CAN-FD (TCAN1462) ── S1/S2 ; S4 = wake (robot pulls to bus via 100k) ; S3 = first-break sense
+```
+
+- **AFE:** BQ76952. It covers 3–16S, has a built-in coulomb counter, and drives the CHG/DSG FETs directly, with hardware OV/UV/OC/SC protection that does not depend on the MCU. Short-circuit trip is under 200 µs [TI datasheet class].
+- **Second level:** BQ7718 (OVP-only), driving a Dexerials SFH-class 3-terminal fuse. This blows permanently if the cells overcharge while the AFE and FETs have failed.
+- **MCU:** RP2350, already used in mcu/, so the toolchain and Embassy are shared. It runs CAN, SOC estimation, the regen logic, logging and auth.
+- **FETs (hv):** 8× 80 V, 1.5 mΩ-class TOLL MOSFETs, low-side. Combined R about 0.75 mΩ per direction. At 12 A continuous that is about 0.1 W; at 60 A about 2.7 W, spread across a copper plane.
+- **Precharge:** done in the pack, so robot-side hot-swap inrush limiting becomes optional. nerv keeps its own for safety.
+- **Balancing:** passive, through the AFE at 50 mA. Active balancing isn't worth it at 1–2P.
+
+## 4. Protection table (P50B, robot mode)
+
+| fault | level 1 (AFE + FW, recoverable) | level 2 (HW, permanent) |
+|---|---|---|
+| cell OV | 4.20 V → CHG off (after a regen warning, §5) | 4.35 V → BQ7718 blows the 3-term fuse |
+| cell UV | 3.0 V → DSG off; 2.5 V → ship mode | — |
+| charge OC | 25 A pro / 50 A max for 1 s | MIDI fuse |
+| discharge OC | 60/80 A pro, 100/150 A max (1 s / 100 ms) | MIDI fuse |
+| short | AFE SCD under 200 µs | MIDI fuse |
+| temp, charge | under 0 °C: limit to C/10 (P50B allows −20 °C); under −10 °C: CHG off; over 45 °C: CHG off | — |
+| temp, discharge | over 60 °C: derate; over 70 °C: DSG off | — |
+| FET over-temperature | NTC on the FET plane, over 100 °C → off | — |
+
+## 5. Regen contract (the main reason this exists)
+
+The pack never surprises the bus.
+
+1. **Advertise the limit.** The pack broadcasts `charge_limit_A` at 50 Hz, derived from SOC, cell V, temperature and FET state. Robots must cap regen to it. This replaces the fixed 5/10 A caps in nerv firmware.
+2. **Give a warning first.** Before any planned charge-path opening (OV approach, temperature, cold), the pack sets `charge_limit_A = 0` and `regen_ending = true`, then waits 500 ms before turning CHG off. The robot brakes or derates during that window.
+3. **Fail safe on unplanned events** (short, AFE hard fault). These can't be warned about. The robot-side clamp (nerv brake / TVS) is still needed, sized for full regen. hart reduces how often the clamp is used; it doesn't remove the need for it. **nogn: keep a clamp.**
+4. **Allow regen at full charge.** In robot mode the pack charges to 4.15 V. From 4.15 to 4.20 V the pack accepts regen bursts up to 1C for up to 2 s, which absorbs most downhill and e-stop energy, then warns as in step 2.
+5. **Handle cold regen.** Under 0 °C the pack advertises C/10 (0.5 A pro / 1 A max) instead of 0. P50B is rated to charge down to −20 °C [Molicel TDS], so the robot always has some sink.
+
+## 6. CAN protocol (hart-can v0)
+
+- CAN-FD, 1 Mbit/s data phase, 500 kbit/s arbitration. Same bus X as nerv. 11-bit IDs in the hart block 0x300–0x37F; pack index n = 0..3 (two-bay robots use 0/1).
+- Messages:
+
+| ID | period | contents |
+|---|---|---|
+| 0x300+n | 20 ms | pack_V, pack_I, charge_limit_A, discharge_limit_A, flags (regen_ending, chg_on, dsg_on, precharging, fault) |
+| 0x310+n | 100 ms | SOC %, SOH %, temps (cell min/max, FET), cycle count |
+| 0x320+n | 500 ms | cell V min/max + index; full cell array in FD frames (12 × u16) |
+| 0x330+n | on event | fault code, latched faults, timestamp |
+| 0x340+n | on request | identity: serial, hw rev, fw version, capacity, auth challenge/response |
+| 0x370+n | robot → pack | commands: ship mode, robot/storage charge target, clear fault (only if no hard fault), wake ack |
+
+- **Heartbeat:** if a robot's 0x370 heartbeat stops for over 1 s while discharging, the pack keeps DSG on (never strand a moving robot) but drops `charge_limit_A` to the safe default.
+- **Auth:** the pack holds an ed25519 key in RP2350 OTP. Robots can verify genuine hart packs, and the robot never refuses to run on an unverified pack (log only).
+- The protocol is documented in this file so firmware sessions can implement it. Encodings: little-endian; V in mV, I in 10 mA signed (+ = discharge), temperature in 0.1 °C.
+
+**lv variant:** the same register map over HDQ (head pack, nogn S2) or I²C (mini). Data is read on demand, with no periodic broadcast. Regen doesn't apply to the head; kywy servos are too small to matter.
+
+## 7. Firmware
+
+- **Stack:** Rust + Embassy on RP2350, the same as mcu/. Crate: `mcu/crates/hart-bms` with the AFE driver, protocol, SOC (coulomb count + OCV correction at rest) and log ring in flash.
+- **Hardware does not depend on firmware:** the AFE thresholds are set in OTP at end-of-line test. If the MCU hangs, the AFE still protects at level 1 and the BQ7718 at level 2. A watchdog resets the MCU; DSG stays in the AFE's last state.
+- **Updates:** signed images over CAN, A/B slots. Never update while discharging above 1 A.
+
+## 8. Cost [est, qty 1k]
+
+| item | hv | lv |
+|---|---|---|
+| BQ76952 | $3.50 | $3.50 |
+| BQ7718 + 3-term fuse | $3.00 | $2.00 (fuse only on head) |
+| RP2350 + flash | $1.50 | $1.50 |
+| CAN-FD transceiver | $1.00 | — |
+| FETs | $8.00 (8×) | $1.00 |
+| shunt, precharge, NTCs, passives | $3.00 | $1.00 |
+| PCB (4-layer, 2 oz; hv 2 oz outer) + assembly | $6.00 | $2.50 |
+| BQ25713 charger block (head only) | — | +$4.00 |
+| **total** | **~$26** | **~$11 (~$15 head)** |
+
+Against the Daly (~$40–60 qty 1), the BOM saves about $15–30 per pro/max pack. NRE is much bigger: about 3 board spins plus abuse testing, roughly $15–25k in parts, boards and lab time [est]. Certification is extra; see §10.
+
+## 9. Test plan before replacing Daly
+
+1. **Bench:** each threshold in §4 checked with a programmable PSU/load and a cell simulator. AFE-only mode with the MCU held in reset.
+2. **Short circuit:** a dead short on a charged pro pack. SCD must trip under 200 µs and the FETs must survive 10 shots.
+3. **Overcharge:** with level 1 disabled, drive a cell to 4.35 V. The 3-terminal fuse must blow.
+4. **Regen contract:** on frog with nerv, a hill and e-stop at 100% SOC and at −5 °C (cold room). The bus must stay under the nerv brake threshold and the warning must come ≥500 ms before CHG opens.
+5. **Thermal:** 12 A continuous for 2 h in a sealed case at 35 °C ambient. FETs must stay under 80 °C.
+6. **EMC pre-scan,** then a 100-cycle soak on 3 packs.
+7. **UN38.3** on the final design, because the BMS is part of the tested design.
+
+## 10. Certification and regulation
+
+- **UN38.3:** needed whichever BMS we use, and it must be redone when the BMS changes. Do the Daly → hart switch before the first UN38.3 run, not after.
+- **UL 2271** (LEV batteries) or **UL 2580** is the likely listing path for selling packs. It is needed with the Daly too, because the pack is listed as a whole, not the BMS. A firmware-based protection layer adds a functional-safety review (UL 991 / UL 1998 class) [unverified, ask the NRTL]. The hardware level-2 path in §3 is there so that safety doesn't depend on firmware.
+- **FCC:** the RP2350 isn't a radio here, so Part 15B unintentional radiator only.
+
+## 11. Plan
+
+| phase | what | exit |
+|---|---|---|
+| P0 (now) | packs on Daly; nerv/torc/nogn adopt the §5 regen contract as the interface target, and nerv firmware emulates it from Daly data | robots run |
+| P1 | hart-bms-hv rev A, 5 boards, bench §9.1–3 | protection proven |
+| P2 | rev B on frog/rose protos, §9.4–6 | regen contract proven |
+| P3 | freeze, UN38.3 + UL 2271 submission, Cleveland EOL test adds BMS OTP programming | production |
+| lv | hart-bms-lv after hv rev A (it's the same core); head pack rev C board becomes it | head + mini |
+
+## 12. Open
+
+- The P1 fab, parts and lab spend all need Cam's go.
+- NRTL quote for UL 2271 (vendor contact, needs a go).
+- Decide whether auth stays log-only (current proposal) or gates anything.
+- Does torc join bus X, or does it get regen limits relayed from nerv?
