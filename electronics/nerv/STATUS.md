@@ -22,11 +22,13 @@
 - **LM5122 compensation, RSLOPE, RCS and L.** First-pass values; calculate per SNVS954 §9.2.
 - **TPS48111 thresholds.** EN/UVLO and VOS_SET reference (SLUSEE5E).
 - **LM74700 65 V abs max** vs the SMBJ58A clamp (93.6 V).
-- **Placeholders:**
-  - RJ45 MagJack land and pinout (part not chosen)
-  - ELRS module land
-  - side-actuated button and side LED parts
-  - fuse MPN and land
+- **Parts picked 2026-12-17:**
+  - **Fuse:** Littelfuse 0456040.DR, 40 A, 72 V DC, 600 A at 60 V DC, with its datasheet land. It's *very fast-acting*, not slow-blow; fine, because the hot-swap limits inrush and 50 A peaks are only 125% of rating.
+  - **Buttons:** Panasonic EVQ-P7A01P side-push (KiCad land).
+  - **LEDs:** Kingbright APA1606 right-angle (KiCad land; colour suffixes OPEN).
+- **Still placeholders:**
+  - **RJ45:** Bel 0826-1X1T-HS-F (100 W 4PPoE) is picked, but the datasheet has no pin table. Its pinout and land need Bel's product drawing.
+  - **ELRS RP1 land:** no vendor drawing exists; measure a module.
 - **Footprints:** XT30 signal offsets (meter-check, shared with torc); XT90 signal-hole offsets.
 - **Power button 10 s hard cut:** firmware only for now. A hardware push-button controller is open.
 - **No OV cut-off on the input.** TVS + INA228 alert only.

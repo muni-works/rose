@@ -10,6 +10,7 @@
 | RJ45_MAGJACK_4PPOE | PLACEHOLDER pin numbers and land: the 100 W MagJack part is not chosen (VALUES.md) |
 | AMASS_XT30PW22_M | Amass XT30PW(2+2)-M.G spec land; pin map = torc A24 (LAYOUT_NOTES.md) |
 | AMASS_XT90PW22_M | Amass XT90PW(2+2)-M.G.Y spec land (signal offsets OPEN) |
+| Fuse_Littelfuse_456_40A | Littelfuse 456 series datasheet, 40 A recommended pad layout |
 | ELRS_RP1_PADS | PLACEHOLDER castellated 4-pad land for an RP1-class ELRS RX (OPEN) |
 """
 import os
@@ -130,6 +131,9 @@ def write_fps():
     pads = [th(1, -5.45, 0, 6.0, 3.8), th(2, 5.45, 0, 6.0, 3.8), th(3, 0, 9.40, 2.6, 1.8), th(4, 0, 4.65, 2.6, 1.8),
             th('MP', -9.45, 15.2, 2.4, 1.7), th('MP', 9.45, 15.2, 2.4, 1.7)]
     footprint('AMASS_XT90PW22_M', 'Amass XT90PW(2+2)-M.G.Y, 1 + 2 - 3 CAN_H 4 CAN_L (signals OPEN); mating face at -y', pads, (10.4, 13.8), (11.0, 16.5))
+    # Littelfuse 456 series 40 A (0456040.DR): recommended pad layout, pads 3.79 x 5.65, gap 5.72, 13.3 overall
+    pads = [pad(1, -4.755, 0, 3.79, 5.65), pad(2, 4.755, 0, 3.79, 5.65)]
+    footprint('Fuse_Littelfuse_456_40A', 'Littelfuse NANO2 456 series 40 A, datasheet recommended pad layout', pads, (6.25, 2.22), (7.0, 3.1))
     # PLACEHOLDER: RP1-class ELRS RX on 4 castellated pads, 2.54 pitch (module land OPEN)
     pads = [pad(n, -3.81 + 2.54 * (n - 1), 0, 1.6, 2.4) for n in range(1, 5)]
     footprint('ELRS_RP1_PADS', 'PLACEHOLDER ELRS nano RX: 1 5V 2 GND 3 TX(rx out) 4 RX', pads, (6.5, 5.5), (7.0, 6.0))

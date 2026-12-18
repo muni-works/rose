@@ -22,7 +22,7 @@
 [let SHUNT "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"]
 [let XT30 "nerv:AMASS_XT30PW22_M"]
 [let SWSIDE "Button_Switch_SMD:SW_SPST_EVQP7A"]
-[let LEDSIDE "LED_SMD:LED_0603_1608Metric"]
+[let LEDSIDE "LED_SMD:LED_Kingbright_APA1606_1.6x0.6mm_Horizontal"]
 
 ;; a part and its connections; pins is flat: #["pin" "net" "pin" "net" ...]
 [let part [fn [ref lib val fp pins]
@@ -40,7 +40,7 @@
 
 [part "J1" "Connector_Generic:Conn_01x04" "XT90PW(2+2)-M.G.Y pack in (LCSC C3040694)" "nerv:AMASS_XT90PW22_M"
   #["1" "VIN_RAW" "2" "GND" "3" "HART_CANH" "4" "HART_CANL"]]
-[part "F1" "Device:Fuse" "40A >=60VDC slow-blow SMD (Littelfuse 456 class; MPN + land OPEN)" "Fuse:Fuse_Littelfuse-NANO2-462"
+[part "F1" "Device:Fuse" "Littelfuse 0456040.DR 40A 72VDC very fast (600A @ 60VDC)" "nerv:Fuse_Littelfuse_456_40A"
   #["1" "VIN_RAW" "2" "VIN_F"]]
 ;; SMBJ58A: 64.4 V min breakdown, clear of torc's 52.5-55 V brake band. Clamp 93.6 V vs LM74700 65 V abs max: OPEN.
 [part "D1" "Device:D_TVS" "SMBJ58A" "Diode_SMD:D_SMB"
@@ -178,7 +178,7 @@
 [c "C10" "100n" "+3V3" "GND"]
 [r "R17" "10k" "+3V3" "STOP_PRE"]
 [c "C11" "1u (power-on stop)" "STOP_PRE" "GND"]
-[part "SW1" "Switch:SW_Push" "STOP, side-actuated, recessed red (EVQ-P7 class; part OPEN)" SWSIDE
+[part "SW1" "Switch:SW_Push" "Panasonic EVQ-P7A01P side-push (STOP, recessed red cap in the shell)" SWSIDE
   #["1" "STOP_PRE" "2" "GND"]]
 [r "R18" "10k" "+3V3" "STOP_CLR"]
 [part "Q6" "Transistor_FET:2N7002" "2N7002 (STOP kill)" "Package_TO_SOT_SMD:SOT-23"
@@ -468,14 +468,14 @@
 
 ;; ==== UI: power / mode / pair buttons (side-actuated), edge LEDs (top edge, SPEC u ranges) ====
 
-[part "SW2" "Switch:SW_Push" "power (side-actuated, part OPEN)" SWSIDE #["1" "BTN_PWR" "2" "GND"]]
-[part "SW3" "Switch:SW_Push" "mode (side-actuated, part OPEN)" SWSIDE #["1" "BTN_MODE" "2" "GND"]]
-[part "SW4" "Switch:SW_Push" "pair (side-actuated, part OPEN)" SWSIDE #["1" "BTN_PAIR" "2" "GND"]]
+[part "SW2" "Switch:SW_Push" "Panasonic EVQ-P7A01P side-push (power)" SWSIDE #["1" "BTN_PWR" "2" "GND"]]
+[part "SW3" "Switch:SW_Push" "Panasonic EVQ-P7A01P side-push (mode)" SWSIDE #["1" "BTN_MODE" "2" "GND"]]
+[part "SW4" "Switch:SW_Push" "Panasonic EVQ-P7A01P side-push (pair)" SWSIDE #["1" "BTN_PAIR" "2" "GND"]]
 [r "R65" "10k" "+3V3" "BTN_PWR"]
 [r "R66" "10k" "+3V3" "BTN_MODE"]
 [r "R67" "10k" "+3V3" "BTN_PAIR"]
 [let led [fn [ref rr net col]
-  #[[part ref "Device:LED" [str col " side-view (part OPEN)"] LEDSIDE #["2" [str net "_A"] "1" "GND"]]
+  #[[part ref "Device:LED" [str "Kingbright APA1606 right-angle, " col " (MPN suffix OPEN)"] LEDSIDE #["2" [str net "_A"] "1" "GND"]]
     [r rr "1k" net [str net "_A"]]]]]
 [led "D30" "R68" "LED1" "green power"]
 [led "D31" "R69" "LED2" "blue link"]

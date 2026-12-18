@@ -151,7 +151,7 @@
 					)
 				)
 			)
-			(property "Value" "40A >=60VDC slow-blow SMD (Littelfuse 456 class; MPN + land OPEN)"
+			(property "Value" "Littelfuse 0456040.DR 40A 72VDC very fast (600A @ 60VDC)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -159,7 +159,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Fuse:Fuse_Littelfuse-NANO2-462"
+			(property "Footprint" "nerv:Fuse_Littelfuse_456_40A"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -20350,7 +20350,7 @@
 					)
 				)
 			)
-			(property "Value" "STOP, side-actuated, recessed red (EVQ-P7 class; part OPEN)"
+			(property "Value" "Panasonic EVQ-P7A01P side-push (STOP, recessed red cap in the shell)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -44781,7 +44781,7 @@
 					)
 				)
 			)
-			(property "Value" "power (side-actuated, part OPEN)"
+			(property "Value" "Panasonic EVQ-P7A01P side-push (power)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -44877,7 +44877,7 @@
 					)
 				)
 			)
-			(property "Value" "mode (side-actuated, part OPEN)"
+			(property "Value" "Panasonic EVQ-P7A01P side-push (mode)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -44973,7 +44973,7 @@
 					)
 				)
 			)
-			(property "Value" "pair (side-actuated, part OPEN)"
+			(property "Value" "Panasonic EVQ-P7A01P side-push (pair)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -45378,7 +45378,7 @@
 					)
 				)
 			)
-			(property "Value" "green power side-view (part OPEN)"
+			(property "Value" "Kingbright APA1606 right-angle, green power (MPN suffix OPEN)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -45386,7 +45386,7 @@
 					)
 				)
 			)
-			(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(property "Footprint" "LED_SMD:LED_Kingbright_APA1606_1.6x0.6mm_Horizontal"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -45622,7 +45622,7 @@
 					)
 				)
 			)
-			(property "Value" "blue link side-view (part OPEN)"
+			(property "Value" "Kingbright APA1606 right-angle, blue link (MPN suffix OPEN)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -45630,7 +45630,7 @@
 					)
 				)
 			)
-			(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(property "Footprint" "LED_SMD:LED_Kingbright_APA1606_1.6x0.6mm_Horizontal"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -45866,7 +45866,7 @@
 					)
 				)
 			)
-			(property "Value" "amber status side-view (part OPEN)"
+			(property "Value" "Kingbright APA1606 right-angle, amber status (MPN suffix OPEN)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -45874,7 +45874,7 @@
 					)
 				)
 			)
-			(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(property "Footprint" "LED_SMD:LED_Kingbright_APA1606_1.6x0.6mm_Horizontal"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -46110,7 +46110,7 @@
 					)
 				)
 			)
-			(property "Value" "red stop side-view (part OPEN)"
+			(property "Value" "Kingbright APA1606 right-angle, red stop (MPN suffix OPEN)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -46118,7 +46118,7 @@
 					)
 				)
 			)
-			(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(property "Footprint" "LED_SMD:LED_Kingbright_APA1606_1.6x0.6mm_Horizontal"
 				(at 0 -5.08 0)
 				(effects
 					(font
