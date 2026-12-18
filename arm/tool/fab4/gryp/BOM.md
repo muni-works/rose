@@ -52,7 +52,7 @@ The spine DXF is a flat pattern from an assumed bend (inside radius = T, K 0.45)
 | spine -> POM bar (tapped along y), countersunk flush in the spine outer face | M3x8 flat head ISO 10642, A2-70 | 4 | 0.50 |
 | EduLite front (4 of 8x M3 on Ø41.5) through motor plate + standoff, flush under the plate | M3x14 flat head ISO 10642, A2-70 | 4 | 0.78 |
 | EduLite front standoffs | Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned) | 4 | 0.00 |
-| top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; hole clocking TBC from el05.stp) | M3x10 button head ISO 7380, A2-70 | 3 | 0.63 |
+| top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated -37 deg so holes land on 0/90/180/270) | M3x10 button head ISO 7380, A2-70 | 3 | 0.63 |
 | top disc shims | shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make 1.20 at assembly | 4 | 0.30 |
 | chuk tool plate -> top disc (tapped), countersunk in the tool plate top | M3x8 flat head ISO 10642, A2-70 | 4 | 0.00 |
 | hub -> EduLite output (6 of 6x M4 depth 3) | M4x6 low head DIN 7984, 12.9 black oxide | 6 | 1.02 |
@@ -80,7 +80,7 @@ Fasteners seen from outside: the 4 shell bolts' heads, counterbored flush in the
 - **POM bars** (x2): machine from POM-C sheet: 70 x 5.70 x 10.40 (+0/-0.02 on the 10.40 height: it sets the rack running clearance), drill the stack-bolt holes (Ø3.4) at (-31.0, 23.0), (31.0, 23.0); tap 2x M3 x 5.5 into the outer face at x +-6, mid-height (spine ties)
 - **688ZZ seat** (x1): bottom plate Ø16.0 laser bore: check the fit; Loctite 641 retains the bearing (axial load ~0: the two racks cancel the separating force)
 - **sleeve** (x1): cut the 2.5" x 0.049" 6061-T6 tube to 27.2 (square, deburr), black anodize
-- **chuk tool plate** (x1): gen_chuk change for this tool: 4x Ø3.4 countersunk 90 deg from the top at r 17.5, 20/-20/140/-140 deg; 3x Ø6.5 x 3 pockets in the underside at r 19.25, 0/90/270 deg (the disc button heads; done in gen_chuk --tool --gryp, rose claude/gryp-nub @ f415620); cable hole under the pad strip at 180 deg (r 20-23, y +4..+12)
+- **chuk tool plate** (x1): chuk v3 tool plate Ø48 (gen_chuk3.py --tool --gryp, rose claude/gryp-nub): 4x Ø3.4 countersunk 90 deg at r 17.5, 30/-30/140/-140 deg, heads 0.9 under the top in a Ø6.2 counterbore; 3x Ø6.5 x 2.5 pockets in the underside at r 19.25, 0/90/270 deg (the disc button heads); 0.8 deep pocket r 17-23 for the pad PCB ring, which covers the screw heads (the pogo pins wipe r 17.6-22.4); cable slot under the ring at 180 deg (r 19-22, y +4..+12)
 
 ## Mass (gryp4.py, without the 34 g chuk tool half)
 
@@ -109,7 +109,7 @@ Fasteners seen from outside: the 4 shell bolts' heads, counterbored flush in the
 - pad_r, TPU 95A: 0.9 g (mesh volume)
 - fasteners: spine -> POM bar (tapped along y), countersunk flush in the spine outer face (4x M3x8 flat head ISO 10642, A2-70): 2.0 g (est (BOM count))
 - fasteners: EduLite front (4 of 8x M3 on Ø41.5) through motor plate + standoff, flush under the plate (4x M3x14 flat head ISO 10642, A2-70): 3.1 g (est (BOM count))
-- fasteners: top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; hole clocking TBC from el05.stp) (3x M3x10 button head ISO 7380, A2-70): 1.9 g (est (BOM count))
+- fasteners: top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated -37 deg so holes land on 0/90/180/270) (3x M3x10 button head ISO 7380, A2-70): 1.9 g (est (BOM count))
 - fasteners: top disc shims (4x shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make 1.20 at assembly): 1.2 g (est (BOM count))
 - fasteners: hub -> EduLite output (6 of 6x M4 depth 3) (6x M4x6 low head DIN 7984, 12.9 black oxide): 6.1 g (est (BOM count))
 - fasteners: hub torque pins (3x dowel pin Ø4 m6 x 8, ISO 8734 (PCD TBC, gen_chuk r 12)): 2.3 g (est (BOM count))

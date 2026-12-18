@@ -23,8 +23,9 @@ Joints, both sizes (fastener size F = M3 gryp / M2.5 mini for the frame):
     plate at 11 / 191 deg (clear of the racks, y < 6.8), 2x M3 through-bolts from under the bottom plate through
     the bar at 56 / 236 deg. The EduLite is clocked so its back-face M3s sit at 0/90/180/270; its connector then faces ~194 deg (el05.stp centroid 51 deg - 37), toward the chuk pad strip.
   - top disc: 3x M3 button heads (0/90/270 deg) down into the EduLite's back face (4x M3 on Ø38.5 at 37+90k in el05.stp; motor rotated -37 deg) over 1.2 shims;
-    the chuk tool plate: 4x M3 flat heads down into the tapped disc at r 17.5, +-20 / +-140 deg (est, clear of
-    the datum bores and the pad strip). The disc is the load path: tool plate -> disc -> EduLite -> standoffs -> frame.
+    the chuk v3 tool plate (gen_chuk3.py --gryp): 4x M3 flat heads down into the tapped disc at r 17.5, +-30 / +-140 deg,
+    under the 0.8 mm pad PCB ring that the pogo pins wipe (so no hole opens on the r 17.6-22.4 band); button-head
+    pockets 2.5 deep (was 3) so 1.7 mm stays under the ring. The disc is the load path: tool plate -> disc -> EduLite -> standoffs -> frame.
   - hub (turned): 6x M4 x 6 low heads in counterbores up into the output (depth 3), 3x Ø4 pins, Ø17.7 pilot
     recess, Ø8 shaft pressed in from below. Pinion on the shaft: Loctite 648 + a cross spring pin.
   - 688ZZ: in a Ø16 bore in the bottom plate (Loctite 641), its top 0.1 above the plate, 1.7 / 2.9 below;
@@ -50,6 +51,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gryp3 as G
 from gryp3 import box, cyl, U, DIFF, mbox, mcyl, msph, hull, vol, RHO, MATS, FLIP, f, TT, NECK, CHUK_R, CHUK_T
+CHUK_R = 24.0   # chuk v3 tool plate Ø48 (Cam picked v3, 2026-12-18); gryp3 keeps v2's Ø52
 from manifold3d import CrossSection, Manifold
 
 GY = 25.0                            # spine inner half-gap (EduLite Ø46 + pads)
@@ -68,7 +70,7 @@ TAP = {'M2': 1.6, 'M2.5': 2.05, 'M3': 2.5, 'M4': 3.3}           # tap drills; Se
 HEAD = {'M2': (3.8, 2.0), 'M2.5': (4.5, 2.5), 'M3': (5.5, 3.0), 'M4': (7.0, 4.0)}   # SHCS head Ø, height (ISO 4762)
 R_SD = 41.5 / 2                      # EduLite front 8x M3 on Ø41.5 (README)
 R_BK = 38.5 / 2                      # EduLite back face 4x M3 depth 8 on Ø38.5 (README); clocking: 37+90k in el05.stp, motor rotated -37 deg
-R_TP, A_TP = 17.5, (20.0, -20.0, 140.0, -140.0)   # chuk tool plate 4x M3 into the disc (est; gen_chuk has no positions)
+R_TP, A_TP = 17.5, (30.0, -30.0, 140.0, -140.0)   # chuk v3 tool plate 4x M3 into the disc (gen_chuk3.py --gryp, rose claude/gryp-nub)
 SHIM = 1.2                           # EduLite back face to top disc (shims, chosen at assembly)
 
 
@@ -335,7 +337,7 @@ class Gryp4(G.Gryp):
                            [cyl(x, GY - 5.5 if sy > 0 else -GY, s.ztie, TAP['M3'] / 2, 5.5, 'y') for x in ties]), 'g_pom', m=mb)
         s.mass.append(('2x POM backing bar %.0f x %.1f x %.1f, drilled' % (2 * s.PL, bar_t, z2 - z1), m_bar, 'geometry'))
         # ---- chuk tool plate (gen_chuk's part; its envelope here) with the holes this tool needs (a gen_chuk change)
-        tpc = [cyl(x, y, s.ZD - 1, CLR['M3'] / 2, CHUK_T + 2) for x, y in tp] + [cyl(x, y, s.ZD - 1, 3.25, 3.0) for x, y in bk]
+        tpc = [cyl(x, y, s.ZD - 1, CLR['M3'] / 2, CHUK_T + 2) for x, y in tp] + [cyl(x, y, s.ZD - 1, 3.25, 3.5) for x, y in bk]
         tpm = mcyl((0, 0, s.ZD), CHUK_R, CHUK_T)
         for x, y in tp:
             tpm -= mcyl((x, y, s.ZD - 1), CLR['M3'] / 2, CHUK_T + 2, seg=24)

@@ -181,3 +181,13 @@ Both still clear lymb pro (0.41 kg) and lymb mini (0.16 kg) payload left by 2x o
 - J7 accent ring: amber / muni orange (Cam via the shop session, 2026-12-17; he floated an RGB LED).
 - Chuk ring + adapter: black anodized, matching the renders (Cam, 2026-12-17).
 - Video: `render/gryp4-pick-place.mp4`, made by `anim_gryp4.py` (pose keyframes by IK, block follows the jaws; not a physics sim).
+
+## 2026-12-18: on chuk v3 (lens mount, Cam picked v3)
+- The chuk tool plate is now v3's Ø48 plate (`gen_chuk3.py --tool --gryp`, rose `claude/gryp-nub`). On v3 the pogo pins wipe
+  r 17.6–22.4 over most of the circle as the tool turns, so no hole may open on that band. The pads move onto a 0.8 mm PCB ring
+  in a pocket, and the ring covers the screw heads.
+- Plate → top disc: 4× M3 flat heads at r 17.5, **±30 / ±140°** (was ±20; 20° now holds the v3 latch hole, 0.6 mm wall to it).
+  The top disc's tapped holes moved with them (`gryp4.py` A_TP, fab4 DXFs regenerated).
+- Button-head pockets r 19.25 at 0 / 90 / 270, 2.5 deep (was 3), leaving 1.7 mm under the ring.
+- checks4 all pass: plate → disc screws SF 7.6. fab4 shows 0 DFM violations and 0 overlaps on both sizes.
+- Masses not re-run: the v3 plate is ~7 g lighter than the v2 plate counted here.

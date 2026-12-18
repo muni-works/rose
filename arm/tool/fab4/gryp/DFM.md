@@ -48,8 +48,8 @@
 
 ### plate_top (`plate_top_3.175mm_6061.dxf`)
 - stock 3.18 mm 6061: anodize yes, countersink yes, tapping yes (sourced)
-- hole Ø2.50 at (16.4, 6.0) [tap M3] is under T = 3.17: below the 6061 page guidance, above the 50% rule
-- hole Ø2.50 at (16.4, -6.0) [tap M3] is under T = 3.17: below the 6061 page guidance, above the 50% rule
+- hole Ø2.50 at (15.2, 8.7) [tap M3] is under T = 3.17: below the 6061 page guidance, above the 50% rule
+- hole Ø2.50 at (15.2, -8.7) [tap M3] is under T = 3.17: below the 6061 page guidance, above the 50% rule
 - hole Ø2.50 at (-13.4, 11.2) [tap M3] is under T = 3.17: below the 6061 page guidance, above the 50% rule
 - hole Ø2.50 at (-13.4, -11.2) [tap M3] is under T = 3.17: below the 6061 page guidance, above the 50% rule
 - web 3.95 next to Ø3.40 at (0.0, 19.2) [clr M3] is under the recommended 1.5 T = 4.76 (ok by the 50% rule)

@@ -239,7 +239,7 @@ def ops_list(g):
          ('688ZZ seat', 1, 'bottom plate Ø16.0 laser bore: check the fit; Loctite 641 retains the bearing (axial load ~0: the two racks cancel the separating force)')]
     if g.SLEEVE:
         o.append(('sleeve', 1, 'cut the 2.5" x 0.049" 6061-T6 tube to %.1f (square, deburr), black anodize' % (g.ZT - G4.DECK_T - g.zcol() - 1.0)))
-    o.append(('chuk tool plate', 1, 'gen_chuk change for this tool: 4x Ø3.4 countersunk 90 deg from the top at r %.1f, %s deg; 3x Ø6.5 x 3 pockets in the underside at r %.2f, 0/90/270 deg (the disc button heads; done in gen_chuk --tool --gryp, rose claude/gryp-nub @ f415620); cable hole under the pad strip at 180 deg (r 20-23, y +4..+12)'
+    o.append(('chuk tool plate', 1, 'chuk v3 tool plate Ø48 (gen_chuk3.py --tool --gryp, rose claude/gryp-nub): 4x Ø3.4 countersunk 90 deg at r %.1f, %s deg, heads 0.9 under the top in a Ø6.2 counterbore; 3x Ø6.5 x 2.5 pockets in the underside at r %.2f, 0/90/270 deg (the disc button heads); 0.8 deep pocket r 17-23 for the pad PCB ring, which covers the screw heads (the pogo pins wipe r 17.6-22.4); cable slot under the ring at 180 deg (r 19-22, y +4..+12)'
               % (G4.R_TP, '/'.join('%g' % a for a in G4.A_TP), G4.R_BK)))
     return o
 
