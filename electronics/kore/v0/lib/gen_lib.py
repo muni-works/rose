@@ -24,7 +24,39 @@ ROWS = list(JEDEC) + ['A' + r for r in JEDEC] + ['B' + r for r in JEDEC]
 
 
 def table(name, key='ball'):
-    return [(r[key], r['name']) for r in csv.DictReader(open(os.path.join(HERE, name)))]
+    lines = [l for l in open(os.path.join(HERE, name)) if not l.startswith('#')]
+    return [(r[key], r['name']) for r in csv.DictReader(lines)]
+
+
+# small parts: pin tables lib/<key>_pins.csv, each headed by a '# source' line from the vendor datasheet
+SMALL = [  # (key, symbol, footprint)
+    ('pi6c557_05b', 'PI6C557-05B', 'Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm'),
+    ('lsf0108', 'LSF0108', 'Package_DFN_QFN:DHVQFN-20-1EP_2.5x4.5mm_P0.5mm_EP1x3mm'),
+    ('lsf0102', 'LSF0102', 'Package_SO:VSSOP-8_2.3x2mm_P0.5mm'),
+    ('tps25947', 'TPS25947', 'kore:Texas_RPW0010A_VQFN-HR-10_2x2mm'),
+    ('hym8563', 'HYM8563', 'Package_SO:TSSOP-8_4.4x3mm_P0.65mm'),
+    ('rtl8211f', 'RTL8211F', 'Package_DFN_QFN:QFN-40-1EP_5x5mm_P0.4mm_EP3.6x3.6mm'),
+]
+
+
+def rpw_footprint(name):
+    """TI RPW0010A (VQFN-HR 2x2, 10 pins) [G geometry: hybrid pads approximated as 0.25x0.5 leads at 0.5 mm,
+    IN/OUT as wide pads]; replace with TI's land pattern before layout."""
+    pads = []
+    for i, p in enumerate((1, 2, 3, 4)):            # left column, top to bottom
+        pads.append((str(p), -0.85, -0.75 + i * 0.5, 0.5, 0.25))
+    for i, p in enumerate((10, 9, 8, 7)):           # right column
+        pads.append((str(p), 0.85, -0.75 + i * 0.5, 0.5, 0.25))
+    pads += [('5', 0, 0.45, 0.9, 0.35), ('6', 0, -0.45, 0.9, 0.35)]
+    out = [f'(footprint "{name}"', '\t(version 20241229)', '\t(generator "kore gen_lib.py")', '\t(layer "F.Cu")',
+           '\t(descr "TI RPW0010A VQFN-HR 2x2 mm [G geometry]")', '\t(attr smd)',
+           '\t(property "Reference" "REF**" (at 0 -1.8 0) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.1))))',
+           f'\t(property "Value" "{name}" (at 0 1.8 0) (layer "F.Fab") (effects (font (size 0.6 0.6) (thickness 0.1))))']
+    for n, x, y, w, h in pads:
+        out.append(f'\t(pad "{n}" smd rect (at {x} {y}) (size {w} {h}) (layers "F.Cu" "F.Paste" "F.Mask"))')
+    out.append(')')
+    os.makedirs(PRETTY, exist_ok=True)
+    open(os.path.join(PRETTY, name + '.kicad_mod'), 'w').write('\n'.join(out) + '\n')
 
 
 RK860 = [('A1', 'VSEL'), ('A2', 'EN'), ('A3', 'SCL'), ('A4', 'VOUT'), ('B1', 'SDA'), ('B2', 'GND'), ('B3', 'GND'),
@@ -170,6 +202,9 @@ def main():
     syms += symbol('SY8089', SY8089, 'Package_TO_SOT_SMD:SOT-23-5')
     syms += symbol('SGM2576', SGM2576, 'Package_TO_SOT_SMD:SOT-23-5')
     syms += symbol('eMMC_153', table('emmc_153_pins.csv'), 'Package_BGA:LFBGA-153_11.5x13mm_Layout14x14_P0.5mm')
+    rpw_footprint('Texas_RPW0010A_VQFN-HR-10_2x2mm')
+    for key, sym, fp in SMALL:
+        syms += symbol(sym, table(f'{key}_pins.csv', key='pin'), fp)
     syms += symbol('SODIMM260_EDGE', [(str(i), f'P{i}') for i in range(1, 261)], sodimm_edge('SODIMM-260_Edge'), ref='J')
     lib = ['(kicad_symbol_lib', '\t(version 20241209)', '\t(generator "kore gen_lib.py")'] + syms + [')']
     open(os.path.join(HERE, 'kore.kicad_sym'), 'w').write('\n'.join(lib) + '\n')

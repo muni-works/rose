@@ -63,8 +63,10 @@
   #["1" "PCIE0_CLK_N_BUF" "2" "PCIE0_CLK_N"]]
 [part "R16" "Device:R" "49.9R 1%" "Resistor_SMD:R_0201_0603Metric"
   #["1" "PCIE0_CLK_N" "2" "GND"]]
-[part "U1" "kore:PI6C557-05B" "PI6C557-05BLEX" "Package_DFN_QFN:TQFN-20-1EP_4x4mm_P0.5mm_EP2.6x2.6mm"
-  #["1" "PCIECLK_X1" "2" "PCIECLK_X2" "3" "VCC3V3_PCIECLK" "4" "VCC3V3_PCIECLK" "5" "GND" "6" "PCIE_CLK_OE" "7" "PCIE30_P0_REFCLK_P_BUF" "8" "PCIE30_P0_REFCLK_N_BUF" "9" "PCIE30_P1_REFCLK_P_BUF" "10" "PCIE30_P1_REFCLK_N_BUF" "11" "PCIE0_CLK_P_BUF" "12" "PCIE0_CLK_N_BUF"]]
+[part "U1" "kore:PI6C557-05B" "PI6C557-05BLEX" "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm"
+  #["1" "VCC3V3_PCIECLK" "4" "GND" "5" "PCIECLK_X1" "6" "PCIECLK_X2" "7" "PCIE_CLK_OE" "8" "PCIE_CLK_OE" "9" "GND" "10" "PCIECLK_IREF" "13" "PCIE0_CLK_N_BUF" "14" "PCIE0_CLK_P_BUF" "15" "VCC3V3_PCIECLK" "16" "GND" "17" "PCIE30_P1_REFCLK_N_BUF" "18" "PCIE30_P1_REFCLK_P_BUF" "19" "PCIE30_P0_REFCLK_N_BUF" "20" "PCIE30_P0_REFCLK_P_BUF"]]
+[part "R17" "Device:R" "475R 1%" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "PCIECLK_IREF" "2" "GND"]]
 [part "C13" "Device:C" "10u" "Capacitor_SMD:C_0603_1608Metric"
   #["1" "VCC3V3_PCIECLK" "2" "GND"]]
 [part "C14" "Device:C" "100n" "Capacitor_SMD:C_0201_0603Metric"
@@ -73,96 +75,96 @@
   #["1" "VCC3V3_PCIECLK" "2" "GND"]]
 [part "FB1" "Device:FerriteBead_Small" "120R@100MHz" "Inductor_SMD:L_0603_1608Metric"
   #["1" "VCC_3V3_S0" "2" "VCC3V3_PCIECLK"]]
-[part "R17" "Device:R" "200R 1%" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "PCIE30_PORT0_RESREF" "2" "GND"]]
 [part "R18" "Device:R" "200R 1%" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "PCIE30_PORT0_RESREF" "2" "GND"]]
+[part "R19" "Device:R" "200R 1%" "Resistor_SMD:R_0402_1005Metric"
   #["1" "PCIE30_PORT1_RESREF" "2" "GND"]]
 ;; ---- 1.8 V <-> 3.3 V open-drain translation (LSF0108): PCIe sideband + I2C1
-[part "R19" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_3V3_S0" "2" "PCIE0_RST"]]
 [part "R20" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_3V3_S0" "2" "PCIE1_RST"]]
+  #["1" "VCC_3V3_S0" "2" "PCIE0_RST"]]
 [part "R21" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_3V3_S0" "2" "PCIE1_CLKREQ"]]
+  #["1" "VCC_3V3_S0" "2" "PCIE1_RST"]]
 [part "R22" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "VCC_3V3_S0" "2" "PCIE1_CLKREQ"]]
+[part "R23" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_3V3_S0" "2" "PCIE_WAKE"]]
-[part "R23" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_3V3_S0" "2" "I2C1_SCL"]]
 [part "R24" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "VCC_3V3_S0" "2" "I2C1_SCL"]]
+[part "R25" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_3V3_S0" "2" "I2C1_SDA"]]
-[part "U2" "kore:LSF0108" "LSF0108RKSR" "Package_DFN_QFN:VQFN-20-1EP_2.5x4.5mm_P0.5mm_EP1x3mm"
-  #["1" "LSF_VREFA" "20" "LSF_VREFB" "19" "LSF_EN" "10" "GND" "2" "PCIE_WAKE_1V8" "3" "PCIE0_CLKREQ_1V8" "4" "PCIE0_RST_1V8" "5" "PCIE1_CLKREQ_1V8" "6" "PCIE1_RST_1V8" "7" "I2C1_SCL_1V8" "8" "I2C1_SDA_1V8" "18" "PCIE_WAKE" "17" "PCIE0_CLKREQ" "16" "PCIE0_RST" "15" "PCIE1_CLKREQ" "14" "PCIE1_RST" "13" "I2C1_SCL" "12" "I2C1_SDA"]]
-[part "R25" "Device:R" "200k" "Resistor_SMD:R_0402_1005Metric"
+[part "U2" "kore:LSF0108" "LSF0108RKSR" "Package_DFN_QFN:DHVQFN-20-1EP_2.5x4.5mm_P0.5mm_EP1x3mm"
+  #["1" "GND" "2" "LSF_VREFA" "3" "PCIE_WAKE_1V8" "4" "PCIE0_CLKREQ_1V8" "5" "PCIE0_RST_1V8" "6" "PCIE1_CLKREQ_1V8" "7" "PCIE1_RST_1V8" "8" "I2C1_SCL_1V8" "9" "I2C1_SDA_1V8" "12" "I2C1_SDA" "13" "I2C1_SCL" "14" "PCIE1_RST" "15" "PCIE1_CLKREQ" "16" "PCIE0_RST" "17" "PCIE0_CLKREQ" "18" "PCIE_WAKE" "19" "LSF_VREFB" "20" "LSF_EN" "21" "GND"]]
+[part "R26" "Device:R" "200k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_3V3_S0" "2" "LSF_VREFB"]]
-[part "R26" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "LSF_VREFB" "2" "LSF_EN"]]
 [part "R27" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "LSF_VREFB" "2" "LSF_EN"]]
+[part "R28" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V8_S0" "2" "LSF_VREFA"]]
 [part "C16" "Device:C" "100n" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "LSF_VREFB" "2" "GND"]]
-[part "R28" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_1V8_S0" "2" "I2C1_SCL_1V8"]]
 [part "R29" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "VCC_1V8_S0" "2" "I2C1_SCL_1V8"]]
+[part "R30" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V8_S0" "2" "I2C1_SDA_1V8"]]
 ;; CAM_I2C: second translator (LSF0102), 2.2k to 3.3 V on kore
-[part "R30" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
+[part "R31" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_3V3_S0" "2" "CAM_I2C_SCL"]]
-[part "R31" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
+[part "R32" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V8_S0" "2" "CAM_I2C_SCL_1V8"]]
-[part "R32" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
+[part "R33" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_3V3_S0" "2" "CAM_I2C_SDA"]]
-[part "R33" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
+[part "R34" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V8_S0" "2" "CAM_I2C_SDA_1V8"]]
 [part "U3" "kore:LSF0102" "LSF0102DCUR" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
   #["1" "GND" "2" "VCC_1V8_S0" "3" "CAM_I2C_SCL_1V8" "4" "CAM_I2C_SDA_1V8" "5" "CAM_I2C_SDA" "6" "CAM_I2C_SCL" "7" "LSF2_VREFB" "8" "LSF2_VREFB"]]
-[part "R34" "Device:R" "200k" "Resistor_SMD:R_0402_1005Metric"
+[part "R35" "Device:R" "200k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_3V3_S0" "2" "LSF2_VREFB"]]
 [part "C17" "Device:C" "100n" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "LSF2_VREFB" "2" "GND"]]
-[part "R35" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
+[part "R36" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V8_S0" "2" "FAN_TACH"]]
 ;; ---- RTL8211F-CG (QFN-40): GMAC1 RGMII. 1.8 V RGMII as ROCK 5C [S]
-[part "R36" "Device:R" "22R" "Resistor_SMD:R_0201_0603Metric"
-  #["1" "RGMII_TXD0_SOC" "2" "RGMII_TXD0"]]
 [part "R37" "Device:R" "22R" "Resistor_SMD:R_0201_0603Metric"
-  #["1" "RGMII_TXD1_SOC" "2" "RGMII_TXD1"]]
+  #["1" "RGMII_TXD0_SOC" "2" "RGMII_TXD0"]]
 [part "R38" "Device:R" "22R" "Resistor_SMD:R_0201_0603Metric"
-  #["1" "RGMII_TXD2_SOC" "2" "RGMII_TXD2"]]
+  #["1" "RGMII_TXD1_SOC" "2" "RGMII_TXD1"]]
 [part "R39" "Device:R" "22R" "Resistor_SMD:R_0201_0603Metric"
-  #["1" "RGMII_TXD3_SOC" "2" "RGMII_TXD3"]]
+  #["1" "RGMII_TXD2_SOC" "2" "RGMII_TXD2"]]
 [part "R40" "Device:R" "22R" "Resistor_SMD:R_0201_0603Metric"
-  #["1" "RGMII_TXCTL_SOC" "2" "RGMII_TXCTL"]]
+  #["1" "RGMII_TXD3_SOC" "2" "RGMII_TXD3"]]
 [part "R41" "Device:R" "22R" "Resistor_SMD:R_0201_0603Metric"
+  #["1" "RGMII_TXCTL_SOC" "2" "RGMII_TXCTL"]]
+[part "R42" "Device:R" "22R" "Resistor_SMD:R_0201_0603Metric"
   #["1" "RGMII_TXCLK_SOC" "2" "RGMII_TXCLK"]]
-[part "R42" "Device:R" "1.5k" "Resistor_SMD:R_0402_1005Metric"
+[part "R43" "Device:R" "1.5k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V8_S0" "2" "MDIO"]]
-[part "R43" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
+[part "R44" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V8_S0" "2" "PHY_RST_L"]]
 [part "C18" "Device:C" "100n" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "PHY_RST_L" "2" "GND"]]
 [part "U_PHY" "kore:RTL8211F" "RTL8211F-CG" "Package_DFN_QFN:QFN-40-1EP_5x5mm_P0.4mm_EP3.6x3.6mm"
-  #["1" "MDI0_P" "2" "MDI0_N" "3" "PHY_AVDD10" "4" "MDI1_P" "5" "MDI1_N" "6" "MDI2_P" "7" "MDI2_N" "8" "PHY_AVDD10" "9" "MDI3_P" "10" "MDI3_N" "11" "PHY_RST_L" "12" "PHY_AVDD33" "13" "RGMII_TXCTL" "14" "MDIO" "15" "RGMII_TXD3" "16" "RGMII_TXD2" "17" "RGMII_TXD1" "18" "RGMII_TXD0" "19" "MDC" "20" "RGMII_TXCLK" "21" "PHY_RXD3" "22" "PHY_RXD2" "23" "PHY_VDD10" "24" "PHY_RXD1" "25" "PHY_RXD0" "26" "PHY_RXCTL" "27" "PHY_RXCLK" "28" "PHY_VCCIO" "29" "PHY_AVDD33" "30" "PHY_REG_OUT" "31" "PHY_INTB" "32" "PHY_LED0" "33" "PHY_LED1" "34" "PHY_LED2" "35" "PHY_CLKOUT" "36" "PHY_XI_25M" "37" "PHY_XO" "38" "PHY_AVDD10" "39" "PHY_RSET" "40" "PHY_AVDD33" "41" "GND"]]
-[part "R44" "Device:R" "0" "Resistor_SMD:R_0201_0603Metric"
-  #["1" "PHY_RXD0" "2" "RGMII_RXD0"]]
+  #["1" "MDI0_P" "2" "MDI0_N" "3" "PHY_AVDD10" "4" "MDI1_P" "5" "MDI1_N" "6" "MDI2_P" "7" "MDI2_N" "8" "PHY_AVDD10" "9" "MDI3_P" "10" "MDI3_N" "11" "PHY_AVDD33" "12" "PHY_RST_L" "13" "MDC" "14" "MDIO" "15" "RGMII_TXD3" "16" "RGMII_TXD2" "17" "RGMII_TXD1" "18" "RGMII_TXD0" "19" "RGMII_TXCTL" "20" "RGMII_TXCLK" "21" "PHY_VDD10" "22" "PHY_RXD3" "23" "PHY_RXD2" "24" "PHY_RXD1" "25" "PHY_RXD0" "26" "PHY_RXCTL" "27" "PHY_RXCLK" "28" "PHY_VCCIO" "29" "PHY_AVDD33" "30" "PHY_REG_OUT" "31" "PHY_INTB" "32" "PHY_LED0" "33" "PHY_LED1" "34" "PHY_LED2" "36" "GND" "37" "PHY_XI_25M" "38" "PHY_AVDD10" "39" "PHY_RSET" "40" "PHY_AVDD33" "41" "GND"]]
 [part "R45" "Device:R" "0" "Resistor_SMD:R_0201_0603Metric"
-  #["1" "PHY_RXD1" "2" "RGMII_RXD1"]]
+  #["1" "PHY_RXD0" "2" "RGMII_RXD0"]]
 [part "R46" "Device:R" "0" "Resistor_SMD:R_0201_0603Metric"
-  #["1" "PHY_RXD2" "2" "RGMII_RXD2"]]
+  #["1" "PHY_RXD1" "2" "RGMII_RXD1"]]
 [part "R47" "Device:R" "0" "Resistor_SMD:R_0201_0603Metric"
-  #["1" "PHY_RXD3" "2" "RGMII_RXD3"]]
+  #["1" "PHY_RXD2" "2" "RGMII_RXD2"]]
 [part "R48" "Device:R" "0" "Resistor_SMD:R_0201_0603Metric"
+  #["1" "PHY_RXD3" "2" "RGMII_RXD3"]]
+[part "R49" "Device:R" "0" "Resistor_SMD:R_0201_0603Metric"
   #["1" "PHY_RXCTL" "2" "RGMII_RXCTL"]]
-[part "R49" "Device:R" "22R" "Resistor_SMD:R_0201_0603Metric"
+[part "R50" "Device:R" "22R" "Resistor_SMD:R_0201_0603Metric"
   #["1" "PHY_RXCLK" "2" "RGMII_RXCLK"]]
-[part "R50" "Device:R" "2.49k 1%" "Resistor_SMD:R_0402_1005Metric"
+[part "R51" "Device:R" "2.49k 1%" "Resistor_SMD:R_0402_1005Metric"
   #["1" "PHY_RSET" "2" "GND"]]
-[part "R51" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_3V3_S0" "2" "PHY_AVDD33"]]
 [part "R52" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "VCC_3V3_S0" "2" "PHY_AVDD33"]]
+[part "R53" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V8_S0" "2" "PHY_VCCIO"]]
 [part "L1" "Device:L" "2.2u" "Inductor_SMD:L_0805_2012Metric"
   #["1" "PHY_REG_OUT" "2" "PHY_VDD10"]]
-[part "R53" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
+[part "R54" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
   #["1" "PHY_VDD10" "2" "PHY_AVDD10"]]
 [part "C19" "Device:C" "4.7u" "Capacitor_SMD:C_0603_1608Metric"
   #["1" "PHY_AVDD33" "2" "GND"]]
@@ -184,33 +186,33 @@
   #["1" "PHY_VCCIO" "2" "GND"]]
 [part "C28" "Device:C" "100n" "Capacitor_SMD:C_0201_0603Metric"
   #["1" "PHY_VCCIO" "2" "GND"]]
-[part "R54" "Device:R" "4.7k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_3V3_S0" "2" "PHY_INTB"]]
 [part "R55" "Device:R" "4.7k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "PHY_RXCTL" "2" "GND"]]
+  #["1" "VCC_3V3_S0" "2" "PHY_INTB"]]
 [part "R56" "Device:R" "4.7k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "PHY_RXD1" "2" "GND"]]
+  #["1" "PHY_AVDD33" "2" "PHY_LED0"]]
 [part "R57" "Device:R" "4.7k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "PHY_LED0" "2" "GND"]]
+  #["1" "PHY_AVDD33" "2" "PHY_LED2"]]
 [part "R58" "Device:R" "4.7k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "PHY_LED1" "2" "GND"]]
-[part "R59" "Device:R" "4.7k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "PHY_VCCIO" "2" "PHY_RXD3"]]
 ;; ---- FORCE_REC (214) -> SARADC_IN0_BOOT. [5B]: 100k to VCCA_1V8, shorted to GND = USB maskrom
-[part "R60" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
+[part "R59" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCCA_1V8_S0" "2" "SARADC_IN0_BOOT"]]
 [part "C29" "Device:C" "1n" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "SARADC_IN0_BOOT" "2" "GND"]]
-[part "R61" "Device:R" "1k" "Resistor_SMD:R_0402_1005Metric"
+[part "R60" "Device:R" "1k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "SARADC_IN0_BOOT" "2" "FORCE_REC"]]
 ;; ---- VDD_IN -> TPS25947 eFuse (EN/UVLO from POWER_EN) -> VCC_SYSIN 5 V
-[part "U4" "kore:TPS25947" "TPS259472ARPWR" "Package_DFN_QFN:Texas_RPW0010A_VQFN-10_2x2mm_P0.5mm"
-  #["1" "VDD_IN" "2" "VDD_IN" "3" "EFUSE_EN" "4" "EFUSE_ILM" "5" "GND" "6" "EFUSE_ITIMER" "7" "EFUSE_PG" "8" "EFUSE_DVDT" "9" "VCC_SYSIN" "10" "VCC_SYSIN"]]
+[part "U4" "kore:TPS25947" "TPS259472ARPWR" "kore:Texas_RPW0010A_VQFN-HR-10_2x2mm"
+  #["1" "EFUSE_EN" "3" "EFUSE_PG" "4" "EFUSE_PGTH" "5" "VDD_IN" "6" "VCC_SYSIN" "7" "EFUSE_DVDT" "8" "GND" "9" "EFUSE_ILM" "10" "EFUSE_ITIMER"]]
+[part "R61" "Device:R" "30k" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "VCC_SYSIN" "2" "EFUSE_PGTH"]]
 [part "R62" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "POWER_EN" "2" "EFUSE_EN"]]
+  #["1" "EFUSE_PGTH" "2" "GND"]]
 [part "R63" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "POWER_EN" "2" "EFUSE_EN"]]
+[part "R64" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "EFUSE_EN" "2" "GND"]]
-[part "R64" "Device:R" "1.2k 1%" "Resistor_SMD:R_0402_1005Metric"
+[part "R65" "Device:R" "825R 1%" "Resistor_SMD:R_0402_1005Metric"
   #["1" "EFUSE_ILM" "2" "GND"]]
 [part "C30" "Device:C" "22n" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "EFUSE_DVDT" "2" "GND"]]
@@ -252,7 +254,7 @@
   #["1" "VDD_GPU_S0" "2" "GND"]]
 [part "C43" "Device:C" "1u" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "VDD_GPU_S0" "2" "GND"]]
-[part "R65" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
+[part "R66" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VDD_GPU_S0" "2" "GND"]]
 [part "C44" "Device:C" "22u" "Capacitor_SMD:C_0603_1608Metric"
   #["1" "VCC_SYSIN" "2" "GND"]]
@@ -266,7 +268,7 @@
   #["1" "VDD_CPU_LIT_S0" "2" "GND"]]
 [part "C48" "Device:C" "1u" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "VDD_CPU_LIT_S0" "2" "GND"]]
-[part "R66" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
+[part "R67" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VDD_CPU_LIT_S0" "2" "GND"]]
 [part "C49" "Device:C" "22u" "Capacitor_SMD:C_0603_1608Metric"
   #["1" "VCC_SYSIN" "2" "GND"]]
@@ -280,7 +282,7 @@
   #["1" "VDD_LOGIC_S0" "2" "GND"]]
 [part "C53" "Device:C" "1u" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "VDD_LOGIC_S0" "2" "GND"]]
-[part "R67" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
+[part "R68" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VDD_LOGIC_S0" "2" "GND"]]
 [part "C54" "Device:C" "22u" "Capacitor_SMD:C_0603_1608Metric"
   #["1" "VCC_SYSIN" "2" "GND"]]
@@ -294,7 +296,7 @@
   #["1" "VDD_VDENC_S0" "2" "GND"]]
 [part "C58" "Device:C" "1u" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "VDD_VDENC_S0" "2" "GND"]]
-[part "R68" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
+[part "R69" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VDD_VDENC_S0" "2" "GND"]]
 [part "C59" "Device:C" "10u" "Capacitor_SMD:C_0603_1608Metric"
   #["1" "VCC_SYSIN" "2" "GND"]]
@@ -376,33 +378,33 @@
   #["1" "PMIC_VDC_K" "2" "GND"]]
 [part "C91" "Device:C" "4.7u" "Capacitor_SMD:C_0603_1608Metric"
   #["1" "VCC_SYSIN" "2" "PMIC_VDC_K"]]
-[part "R69" "Device:R" "200k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "PMIC_VDC_K" "2" "PMIC_VDC"]]
 [part "R70" "Device:R" "200k" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "PMIC_VDC_K" "2" "PMIC_VDC"]]
+[part "R71" "Device:R" "200k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "PMIC_VDC" "2" "GND"]]
 [part "C92" "Device:C" "1n 25V" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "PMIC_VDC" "2" "GND"]]
 [part "C93" "Device:C" "1n" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "PWRON_L" "2" "GND"]]
-[part "R71" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_1V8_S3" "2" "PWRON_L"]]
 [part "R72" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "VCC_1V8_S3" "2" "PWRON_L"]]
+[part "R73" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "PMIC_SPI_CS" "2" "GND"]]
-[part "R73" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "PMIC_PWRCTRL3" "2" "VSEL4"]]
 [part "R74" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "PMIC_PWRCTRL3" "2" "VSEL4"]]
+[part "R75" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
   #["1" "PMIC_PWRCTRL2" "2" "VSEL5"]]
-[part "R75" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_1V8_S3" "2" "PMIC_INT_L"]]
 [part "R76" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "VCC_1V8_S3" "2" "PMIC_INT_L"]]
+[part "R77" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V8_S3" "2" "PMIC_RESET_L"]]
 [part "C94" "Device:C" "100n" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "PMIC_RESET_L" "2" "GND"]]
-[part "R77" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_1V8_S3" "2" "VCC1V8_PMU_DDR_S3"]]
 [part "R78" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_3V3_S3" "2" "VCC_3V3_PMU"]]
+  #["1" "VCC_1V8_S3" "2" "VCC1V8_PMU_DDR_S3"]]
 [part "R79" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "VCC_3V3_S3" "2" "VCC_3V3_PMU"]]
+[part "R80" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCCA_1V8_S0" "2" "AVDD1V8_DDR_PLL_S0"]]
 ;; ---- RK860 x3: BIG0 RK860-2, BIG1 RK860-3 on I2C0_M2, NPU RK860-2 on I2C1_M2 [RK1 / 5B]
 [part "U5" "kore:RK860" "RK860-2" "kore:Rockchip_WLCSP-20_1.65x2.05mm_P0.4mm"
@@ -425,7 +427,7 @@
   #["1" "VDD_CPU_BIG0_S0" "2" "GND"]]
 [part "C102" "Device:C" "22u" "Capacitor_SMD:C_0603_1608Metric"
   #["1" "VDD_CPU_BIG0_S0" "2" "GND"]]
-[part "R80" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
+[part "R81" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VDD_CPU_BIG0_S0" "2" "GND"]]
 [part "U6" "kore:RK860" "RK860-3" "kore:Rockchip_WLCSP-20_1.65x2.05mm_P0.4mm"
   #["A1" "VSEL6" "A2" "BIG_NPU_EN" "A3" "PMIC_I2C0_SCL" "A4" "VDD_CPU_BIG1_S0" "B1" "PMIC_I2C0_SDA" "B2" "GND" "B3" "GND" "B4" "GND" "C1" "GND" "C2" "GND" "C3" "GND" "C4" "GND" "D1" "VCC_SYSIN" "D2" "VCC_SYSIN" "D3" "BIG1_LX" "D4" "BIG1_LX" "E1" "VCC_SYSIN" "E2" "VCC_SYSIN" "E3" "BIG1_LX" "E4" "BIG1_LX"]]
@@ -447,7 +449,7 @@
   #["1" "VDD_CPU_BIG1_S0" "2" "GND"]]
 [part "C110" "Device:C" "22u" "Capacitor_SMD:C_0603_1608Metric"
   #["1" "VDD_CPU_BIG1_S0" "2" "GND"]]
-[part "R81" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
+[part "R82" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VDD_CPU_BIG1_S0" "2" "GND"]]
 [part "U7" "kore:RK860" "RK860-2" "kore:Rockchip_WLCSP-20_1.65x2.05mm_P0.4mm"
   #["A1" "VSEL3" "A2" "BIG_NPU_EN" "A3" "PMIC_I2C1_SCL" "A4" "VDD_NPU_S0" "B1" "PMIC_I2C1_SDA" "B2" "GND" "B3" "GND" "B4" "GND" "C1" "GND" "C2" "GND" "C3" "GND" "C4" "GND" "D1" "VCC_SYSIN" "D2" "VCC_SYSIN" "D3" "NPU_LX" "D4" "NPU_LX" "E1" "VCC_SYSIN" "E2" "VCC_SYSIN" "E3" "NPU_LX" "E4" "NPU_LX"]]
@@ -469,24 +471,24 @@
   #["1" "VDD_NPU_S0" "2" "GND"]]
 [part "C118" "Device:C" "22u" "Capacitor_SMD:C_0603_1608Metric"
   #["1" "VDD_NPU_S0" "2" "GND"]]
-[part "R82" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
+[part "R83" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VDD_NPU_S0" "2" "GND"]]
-[part "R83" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
+[part "R84" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_3V3_S3" "2" "BIG_NPU_EN"]]
-[part "R84" "Device:R" "120k" "Resistor_SMD:R_0402_1005Metric"
+[part "R85" "Device:R" "120k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "BIG_NPU_EN" "2" "GND"]]
-[part "R85" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_3V3_PMU" "2" "PMIC_I2C0_SCL"]]
 [part "R86" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_3V3_PMU" "2" "PMIC_I2C0_SDA"]]
+  #["1" "VCC_3V3_PMU" "2" "PMIC_I2C0_SCL"]]
 [part "R87" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_3V3_PMU" "2" "PMIC_I2C1_SCL"]]
+  #["1" "VCC_3V3_PMU" "2" "PMIC_I2C0_SDA"]]
 [part "R88" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "VCC_3V3_PMU" "2" "PMIC_I2C1_SCL"]]
+[part "R89" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_3V3_PMU" "2" "PMIC_I2C1_SDA"]]
 ;; VCC_1V1_NLDO_S3 (SY8089) and switched VCC_3V3_S0 (SGM2576) [brain]
 [part "U8" "kore:SY8089" "SY8089AAC" "Package_TO_SOT_SMD:SOT-23-5"
   #["4" "VCC_SYSIN" "2" "GND" "1" "NLDO_EN" "3" "NLDO_LX" "5" "NLDO_FB"]]
-[part "R89" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
+[part "R90" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "PMIC_EXT_EN" "2" "NLDO_EN"]]
 [part "C119" "Device:C" "100n 25V" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "NLDO_EN" "2" "GND"]]
@@ -494,9 +496,9 @@
   #["1" "VCC_SYSIN" "2" "GND"]]
 [part "L15" "Device:L" "2.2u" "Inductor_SMD:L_1008_2520Metric"
   #["1" "NLDO_LX" "2" "VCC_1V1_NLDO_S3"]]
-[part "R90" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
+[part "R91" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V1_NLDO_S3" "2" "NLDO_FB"]]
-[part "R91" "Device:R" "120k" "Resistor_SMD:R_0402_1005Metric"
+[part "R92" "Device:R" "120k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "NLDO_FB" "2" "GND"]]
 [part "C121" "Device:C" "100p" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "VCC_1V1_NLDO_S3" "2" "NLDO_FB"]]
@@ -506,11 +508,11 @@
   #["1" "VCC_1V1_NLDO_S3" "2" "GND"]]
 [part "U9" "kore:SGM2576" "SGM2576" "Package_TO_SOT_SMD:SOT-23-5"
   #["5" "VCC_3V3_S3" "4" "S0_3V3_EN" "1" "VCC_3V3_S0" "2" "GND" "3" "SGM_OCB"]]
-[part "R92" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
+[part "R93" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V8_S0" "2" "S0_3V3_EN"]]
-[part "R93" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
+[part "R94" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "S0_3V3_EN" "2" "GND"]]
-[part "R94" "Device:R" "4.7k" "Resistor_SMD:R_0402_1005Metric"
+[part "R95" "Device:R" "4.7k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "SGM_OCB" "2" "GND"]]
 [part "C124" "Device:C" "1u" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "VCC_3V3_S3" "2" "GND"]]
@@ -857,35 +859,35 @@
 ;; clock, reset, PMIC control [brain/5B]
 [part "Y2" "Device:Crystal_GND24" "24MHz 3225" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
   #["1" "XOUT_X1" "3" "XIN_24M" "2" "GND" "4" "GND"]]
-[part "R95" "Device:R" "22R" "Resistor_SMD:R_0402_1005Metric"
+[part "R96" "Device:R" "22R" "Resistor_SMD:R_0402_1005Metric"
   #["1" "XOUT_24M" "2" "XOUT_X1"]]
-[part "R96" "Device:R" "510k" "Resistor_SMD:R_0402_1005Metric"
+[part "R97" "Device:R" "510k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "XOUT_24M" "2" "XIN_24M"]]
 [part "C288" "Device:C" "18p" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "XOUT_X1" "2" "GND"]]
 [part "C289" "Device:C" "18p" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "XIN_24M" "2" "GND"]]
-[part "R97" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
+[part "R98" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
   #["1" "TSADC_SHUT" "2" "PMIC_RESET_L"]]
-[part "R98" "Device:R" "22R" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "PMIC_SPI_CLK_SOC" "2" "PMIC_SPI_CLK"]]
 [part "R99" "Device:R" "22R" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "PMIC_SPI_CLK_SOC" "2" "PMIC_SPI_CLK"]]
+[part "R100" "Device:R" "22R" "Resistor_SMD:R_0402_1005Metric"
   #["1" "PMIC_SPI_MOSI_SOC" "2" "PMIC_SPI_MOSI"]]
-[part "R100" "Device:R" "8.2k 1%" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "HDMI_eDP_TX0_REXT" "2" "GND"]]
 [part "R101" "Device:R" "8.2k 1%" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "HDMI_eDP_TX0_REXT" "2" "GND"]]
+[part "R102" "Device:R" "8.2k 1%" "Resistor_SMD:R_0402_1005Metric"
   #["1" "TYPEC0_DP0_REXT" "2" "GND"]]
-[part "R102" "Device:R" "200R 1%" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "TYPEC0_USB20_OTG0_REXT" "2" "GND"]]
 [part "R103" "Device:R" "200R 1%" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "USB20_HOST0_REXT" "2" "GND"]]
+  #["1" "TYPEC0_USB20_OTG0_REXT" "2" "GND"]]
 [part "R104" "Device:R" "200R 1%" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "USB20_HOST1_REXT" "2" "GND"]]
+  #["1" "USB20_HOST0_REXT" "2" "GND"]]
 [part "R105" "Device:R" "200R 1%" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "USB20_HOST1_REXT" "2" "GND"]]
+[part "R106" "Device:R" "200R 1%" "Resistor_SMD:R_0402_1005Metric"
   #["1" "TYPEC1_USB20_OTG1_REXT" "2" "GND"]]
-[part "R106" "Device:R" "8.2k 1%" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "HDMI_eDP_TX1_REXT" "2" "GND"]]
 [part "R107" "Device:R" "8.2k 1%" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "HDMI_eDP_TX1_REXT" "2" "GND"]]
+[part "R108" "Device:R" "8.2k 1%" "Resistor_SMD:R_0402_1005Metric"
   #["1" "TYPEC1_DP1_REXT" "2" "GND"]]
 [part "C290" "Device:C" "1u" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "MIPI_DC_PHY0_VREG" "2" "GND"]]
@@ -900,13 +902,13 @@
 [part "TP4" "Connector:TestPoint" "VCC_3V3_S0" "TestPoint:TestPoint_Pad_D1.0mm"
   #["1" "VCC_3V3_S0"]]
 ;; ---- RTC HYM8563 + PMIC_BBAT (read-only, diode-blocked)
-[part "R108" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
-  #["1" "VCC_3V3_PMU" "2" "RTC_SCL"]]
 [part "R109" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
+  #["1" "VCC_3V3_PMU" "2" "RTC_SCL"]]
+[part "R110" "Device:R" "2.2k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_3V3_PMU" "2" "RTC_SDA"]]
-[part "R110" "Device:R" "47k" "Resistor_SMD:R_0402_1005Metric"
+[part "R111" "Device:R" "47k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC1V8_PMU_DDR_S3" "2" "RTC_INT_L"]]
-[part "U_RTC" "kore:HYM8563" "HYM8563TS" "Package_SO:MSOP-8_3x3mm_P0.65mm"
+[part "U_RTC" "kore:HYM8563" "HYM8563TS" "Package_SO:TSSOP-8_4.4x3mm_P0.65mm"
   #["1" "RTC_OSCI" "2" "RTC_OSCO" "3" "RTC_INT_L" "4" "GND" "5" "RTC_SDA" "6" "RTC_SCL" "8" "RTC_VDD"]]
 [part "Y3" "Device:Crystal" "32.768kHz 3215" "Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm"
   #["1" "RTC_OSCI" "2" "RTC_OSCO"]]
@@ -914,7 +916,7 @@
   #["1" "RTC_OSCI" "2" "GND"]]
 [part "C293" "Device:C" "10p" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "RTC_OSCO" "2" "GND"]]
-[part "D2" "Device:D_Schottky" "BAT54C" "Package_TO_SOT_SMD:SOT-23"
+[part "D2" "Diode:BAT54C" "BAT54C" "Package_TO_SOT_SMD:SOT-23"
   #["1" "PMIC_BBAT" "2" "VCC_3V3_S3" "3" "RTC_VDD"]]
 [part "C294" "Device:C" "1u" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "RTC_VDD" "2" "GND"]]
@@ -931,23 +933,23 @@
   #["1" "VCC_1V8_S3" "2" "GND"]]
 [part "C299" "Device:C" "100n" "Capacitor_SMD:C_0201_0603Metric"
   #["1" "VCC_1V8_S3" "2" "GND"]]
-[part "R111" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
+[part "R112" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
   #["1" "EMMC_CLK_SOC" "2" "EMMC_CLK"]]
-[part "R112" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
+[part "R113" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V8_S3" "2" "EMMC_CMD"]]
 ;; ---- LPDDR5 16 GB: 2x MT62F2G32D4DS x32, SoC CH0 -> U_DRAM0, CH1 -> U_DRAM1 [5B+]
 ;; VDD2H / VDDQ setpoints: RK806 BUCK6 1.05 V and BUCK9 0.5 V (FB dividers, ref 0.5 V [E from brain ratios])
-[part "R113" "Device:R" "110k" "Resistor_SMD:R_0402_1005Metric"
+[part "R114" "Device:R" "110k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VDD2_DDR_S3" "2" "PMIC_FB6"]]
-[part "R114" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
+[part "R115" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "PMIC_FB6" "2" "GND"]]
 [part "C300" "Device:C" "100p" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "VDD2_DDR_S3" "2" "PMIC_FB6"]]
-[part "R115" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
+[part "R116" "Device:R" "0" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VDDQ_DDR_S0" "2" "PMIC_FB9"]]
-[part "R116" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
+[part "R117" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "PMIC_FB9" "2" "GND"]]
-[part "R117" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
+[part "R118" "Device:R" "100R" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VDD_DDR_S0" "2" "GND"]]
 [part "FB8" "Device:FerriteBead_Small" "120R@100MHz" "Inductor_SMD:L_0603_1608Metric"
   #["1" "VDD2_DDR_S3" "2" "VDDQ_DDR_CKE_S3"]]
@@ -960,15 +962,15 @@
 ;; VDD2L 0.9 V: SY8089 from VCC_SYSIN, 100k/200k on a 0.6 V FB [5B+]
 [part "U10" "kore:SY8089" "SY8089AAC" "Package_TO_SOT_SMD:SOT-23-5"
   #["4" "VCC_SYSIN" "2" "GND" "1" "VDD2L_EN" "3" "VDD2L_LX" "5" "VDD2L_FB"]]
-[part "R118" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
+[part "R119" "Device:R" "10k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VCC_1V8_S3" "2" "VDD2L_EN"]]
 [part "C304" "Device:C" "10u" "Capacitor_SMD:C_0603_1608Metric"
   #["1" "VCC_SYSIN" "2" "GND"]]
 [part "L16" "Device:L" "2.2u" "Inductor_SMD:L_1008_2520Metric"
   #["1" "VDD2L_LX" "2" "VDD2L_DDR_S3"]]
-[part "R119" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
+[part "R120" "Device:R" "100k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VDD2L_DDR_S3" "2" "VDD2L_FB"]]
-[part "R120" "Device:R" "200k" "Resistor_SMD:R_0402_1005Metric"
+[part "R121" "Device:R" "200k" "Resistor_SMD:R_0402_1005Metric"
   #["1" "VDD2L_FB" "2" "GND"]]
 [part "C305" "Device:C" "100p" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "VDD2L_DDR_S3" "2" "VDD2L_FB"]]
@@ -978,7 +980,7 @@
   #["1" "VDD2L_DDR_S3" "2" "GND"]]
 [part "U_DRAM0" "kore:LPDDR5" "MT62F2G32D4DS-020 WT:D (8 GB LPDDR5 x32)" "kore:Micron_TFBGA-315_12.4x15mm"
   #["A10" "VDD2L_DDR_S3" "A11" "GND" "A12" "D0A_DMI1" "A13" "VDDQ_DDR_S0" "A3" "VDDQ_DDR_S0" "A4" "D0A_DMI0" "A5" "GND" "A6" "VDD2L_DDR_S3" "A7" "VDD2_DDR_S3" "A8" "VDD2_DDR_S3" "A9" "VDD2_DDR_S3" "AA10" "VDD2L_DDR_S3" "AA11" "GND" "AA12" "D0B_DMI0" "AA13" "VDDQ_DDR_S0" "AA3" "VDDQ_DDR_S0" "AA4" "D0B_DMI1" "AA5" "GND" "AA6" "VDD2L_DDR_S3" "AA7" "VDD2_DDR_S3" "AA8" "VDD2_DDR_S3" "AA9" "VDD2_DDR_S3" "B10" "VDD2L_DDR_S3" "B11" "D0A_DQ12" "B12" "GND" "B13" "D0A_RDQS1_t" "B14" "VDDQ_DDR_S0" "B2" "VDDQ_DDR_S0" "B3" "D0A_RDQS0_t" "B4" "GND" "B5" "D0A_DQ4" "B6" "VDD2L_DDR_S3" "B7" "VDD2_DDR_S3" "B8" "GND" "B9" "VDD2_DDR_S3" "C1" "VCC_1V8_S3" "C10" "D0A_DQ13" "C11" "GND" "C12" "D0A_RDQS1_c" "C13" "VDDQ_DDR_S0" "C14" "D0A_DQ9" "C15" "VCC_1V8_S3" "C2" "D0A_DQ1" "C3" "VDDQ_DDR_S0" "C4" "D0A_RDQS0_c" "C5" "GND" "C6" "D0A_DQ5" "C7" "VDD2_DDR_S3" "C8" "GND" "C9" "VDD2_DDR_S3" "D1" "D0A_DQ0" "D10" "GND" "D11" "D0A_WCK1_c" "D12" "VDDQ_DDR_S0" "D13" "D0A_DQ11" "D14" "GND" "D15" "D0A_DQ8" "D2" "GND" "D3" "D0A_DQ3" "D4" "VDDQ_DDR_S0" "D5" "D0A_WCK0_c" "D6" "GND" "D7" "GND" "D8" "VDD2_DDR_S3" "D9" "GND" "E1" "GND" "E10" "D0A_DQ14" "E11" "VDDQ_DDR_S0" "E12" "D0A_WCK1_t" "E13" "GND" "E14" "D0A_DQ10" "E15" "GND" "E2" "D0A_DQ2" "E3" "GND" "E4" "D0A_WCK0_t" "E5" "VDDQ_DDR_S0" "E6" "D0A_DQ6" "E7" "VDD2_DDR_S3" "E8" "GND" "E9" "VDD2_DDR_S3" "F1" "VDDQ_DDR_S0" "F10" "VDD2_DDR_S3" "F11" "D0A_DQ15" "F12" "VDDQ_DDR_S0" "F13" "VDDQ_DDR_S0" "F14" "GND" "F15" "VDDQ_DDR_S0" "F2" "GND" "F3" "VDDQ_DDR_S0" "F4" "VDDQ_DDR_S0" "F5" "D0A_DQ7" "F6" "VDD2_DDR_S3" "F7" "VDD2_DDR_S3" "F8" "GND" "F9" "VDD2_DDR_S3" "G1" "VDDQ_DDR_S0" "G10" "D0A_CA4" "G11" "GND" "G12" "D0A_CA6" "G13" "GND" "G14" "VDDQ_DDR_S0" "G15" "VDDQ_DDR_S0" "G2" "VDDQ_DDR_S0" "G3" "GND" "G4" "D0A_CA0" "G5" "GND" "G6" "D0A_CS1" "G7" "GND" "G8" "D0A_CA2" "G9" "GND" "H1" "DDR_RESET" "H10" "GND" "H11" "D0A_CA3" "H12" "GND" "H13" "D0A_CA5" "H14" "VDD2L_DDR_S3" "H15" "DRAM0_ZQ" "H2" "VDD2L_DDR_S3" "H3" "GND" "H4" "GND" "H5" "D0A_CA1" "H6" "GND" "H7" "D0A_CS0" "H8" "GND" "H9" "D0A_CK_t" "J1" "GND" "J10" "GND" "J11" "VDD2_DDR_S3" "J12" "GND" "J13" "GND" "J14" "VDD2L_DDR_S3" "J15" "GND" "J2" "VDD2L_DDR_S3" "J3" "GND" "J5" "VDD2_DDR_S3" "J7" "GND" "J8" "GND" "J9" "D0A_CK_c" "K1" "VDD2_DDR_S3" "K10" "VDD2_DDR_S3" "K11" "VDD2_DDR_S3" "K12" "VDD2_DDR_S3" "K13" "VDD2_DDR_S3" "K14" "VDD2_DDR_S3" "K15" "VDD2_DDR_S3" "K2" "VDD2_DDR_S3" "K3" "VDD2_DDR_S3" "K4" "VDD2_DDR_S3" "K5" "VDD2_DDR_S3" "K6" "VDD2_DDR_S3" "K7" "GND" "K8" "GND" "K9" "GND" "L1" "GND" "L10" "VDD2_DDR_S3" "L11" "GND" "L12" "GND" "L13" "GND" "L14" "GND" "L15" "GND" "L2" "GND" "L3" "GND" "L4" "GND" "L5" "GND" "L6" "VDD2_DDR_S3" "L7" "VDD2_DDR_S3" "L8" "VDD2_DDR_S3" "L9" "VDD2_DDR_S3" "M1" "VDD2_DDR_S3" "M10" "VDD2_DDR_S3" "M11" "VDD2_DDR_S3" "M12" "VDD2_DDR_S3" "M13" "VDD2_DDR_S3" "M14" "VDD2_DDR_S3" "M15" "VDD2_DDR_S3" "M2" "VDD2_DDR_S3" "M3" "VDD2_DDR_S3" "M4" "VDD2_DDR_S3" "M5" "VDD2_DDR_S3" "M6" "VDD2_DDR_S3" "M7" "GND" "M8" "GND" "M9" "GND" "N1" "GND" "N10" "GND" "N11" "VDD2_DDR_S3" "N12" "GND" "N13" "GND" "N14" "VDD2L_DDR_S3" "N15" "GND" "N2" "VDD2L_DDR_S3" "N3" "GND" "N4" "GND" "N5" "VDD2_DDR_S3" "N6" "GND" "N7" "D0B_CK_c" "N8" "GND" "N9" "GND" "P10" "GND" "P11" "D0B_CA1" "P12" "GND" "P13" "GND" "P14" "VDD2L_DDR_S3" "P2" "VDD2L_DDR_S3" "P3" "D0B_CA5" "P4" "GND" "P5" "D0B_CA3" "P6" "GND" "P7" "D0B_CK_t" "P8" "GND" "P9" "D0B_CS0" "R1" "VDDQ_DDR_S0" "R10" "D0B_CS1" "R11" "GND" "R12" "D0B_CA0" "R13" "GND" "R14" "VDDQ_DDR_S0" "R15" "VDDQ_DDR_S0" "R2" "VDDQ_DDR_S0" "R3" "GND" "R4" "D0B_CA6" "R5" "GND" "R6" "D0B_CA4" "R7" "GND" "R8" "D0B_CA2" "R9" "GND" "T1" "VDDQ_DDR_S0" "T10" "VDD2_DDR_S3" "T11" "D0B_DQ7" "T12" "VDDQ_DDR_S0" "T13" "VDDQ_DDR_S0" "T14" "GND" "T15" "VDDQ_DDR_S0" "T2" "GND" "T3" "VDDQ_DDR_S0" "T4" "VDDQ_DDR_S0" "T5" "D0B_DQ15" "T6" "VDD2_DDR_S3" "T7" "VDD2_DDR_S3" "T8" "GND" "T9" "VDD2_DDR_S3" "U1" "GND" "U10" "D0B_DQ6" "U11" "VDDQ_DDR_S0" "U12" "D0B_WCK0_t" "U13" "GND" "U14" "D0B_DQ2" "U15" "GND" "U2" "D0B_DQ10" "U3" "GND" "U4" "D0B_WCK1_t" "U5" "VDDQ_DDR_S0" "U6" "D0B_DQ14" "U7" "VDD2_DDR_S3" "U8" "GND" "U9" "VDD2_DDR_S3" "V1" "D0B_DQ8" "V10" "GND" "V11" "D0B_WCK0_c" "V12" "VDDQ_DDR_S0" "V13" "D0B_DQ3" "V14" "GND" "V15" "D0B_DQ0" "V2" "GND" "V3" "D0B_DQ11" "V4" "VDDQ_DDR_S0" "V5" "D0B_WCK1_c" "V6" "GND" "V7" "GND" "V8" "VDD2_DDR_S3" "V9" "GND" "W1" "VCC_1V8_S3" "W10" "D0B_DQ5" "W11" "GND" "W12" "D0B_RDQS0_c" "W13" "VDDQ_DDR_S0" "W14" "D0B_DQ1" "W15" "VCC_1V8_S3" "W2" "D0B_DQ9" "W3" "VDDQ_DDR_S0" "W4" "D0B_RDQS1_c" "W5" "GND" "W6" "D0B_DQ13" "W7" "VDD2_DDR_S3" "W8" "GND" "W9" "VDD2_DDR_S3" "Y10" "VDD2L_DDR_S3" "Y11" "D0B_DQ4" "Y12" "GND" "Y13" "D0B_RDQS0_t" "Y14" "VDDQ_DDR_S0" "Y2" "VDDQ_DDR_S0" "Y3" "D0B_RDQS1_t" "Y4" "GND" "Y5" "D0B_DQ12" "Y6" "VDD2L_DDR_S3" "Y7" "VDD2_DDR_S3" "Y8" "GND" "Y9" "VDD2_DDR_S3"]]
-[part "R121" "Device:R" "240R 1%" "Resistor_SMD:R_0201_0603Metric"
+[part "R122" "Device:R" "240R 1%" "Resistor_SMD:R_0201_0603Metric"
   #["1" "DRAM0_ZQ" "2" "VDDQ_DDR_S0"]]
 [part "C308" "Device:C" "1u" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "VCC_1V8_S3" "2" "GND"]]
@@ -1036,13 +1038,13 @@
   #["1" "VDDQ_DDR_S0" "2" "GND"]]
 [part "C335" "Device:C" "100n" "Capacitor_SMD:C_0201_0603Metric"
   #["1" "VDDQ_DDR_S0" "2" "GND"]]
-[part "R122" "Device:R" "240R 1%" "Resistor_SMD:R_0201_0603Metric"
-  #["1" "SOC_ZQ_0A" "2" "VDDQ_DDR_S0"]]
 [part "R123" "Device:R" "240R 1%" "Resistor_SMD:R_0201_0603Metric"
+  #["1" "SOC_ZQ_0A" "2" "VDDQ_DDR_S0"]]
+[part "R124" "Device:R" "240R 1%" "Resistor_SMD:R_0201_0603Metric"
   #["1" "SOC_ZQ_0B" "2" "VDDQ_DDR_S0"]]
 [part "U_DRAM1" "kore:LPDDR5" "MT62F2G32D4DS-020 WT:D (8 GB LPDDR5 x32)" "kore:Micron_TFBGA-315_12.4x15mm"
   #["A10" "VDD2L_DDR_S3" "A11" "GND" "A12" "D1C_DMI1" "A13" "VDDQ_DDR_S0" "A3" "VDDQ_DDR_S0" "A4" "D1C_DMI0" "A5" "GND" "A6" "VDD2L_DDR_S3" "A7" "VDD2_DDR_S3" "A8" "VDD2_DDR_S3" "A9" "VDD2_DDR_S3" "AA10" "VDD2L_DDR_S3" "AA11" "GND" "AA12" "D1D_DMI0" "AA13" "VDDQ_DDR_S0" "AA3" "VDDQ_DDR_S0" "AA4" "D1D_DMI1" "AA5" "GND" "AA6" "VDD2L_DDR_S3" "AA7" "VDD2_DDR_S3" "AA8" "VDD2_DDR_S3" "AA9" "VDD2_DDR_S3" "B10" "VDD2L_DDR_S3" "B11" "D1C_DQ12" "B12" "GND" "B13" "D1C_RDQS1_t" "B14" "VDDQ_DDR_S0" "B2" "VDDQ_DDR_S0" "B3" "D1C_RDQS0_t" "B4" "GND" "B5" "D1C_DQ4" "B6" "VDD2L_DDR_S3" "B7" "VDD2_DDR_S3" "B8" "GND" "B9" "VDD2_DDR_S3" "C1" "VCC_1V8_S3" "C10" "D1C_DQ13" "C11" "GND" "C12" "D1C_RDQS1_c" "C13" "VDDQ_DDR_S0" "C14" "D1C_DQ9" "C15" "VCC_1V8_S3" "C2" "D1C_DQ1" "C3" "VDDQ_DDR_S0" "C4" "D1C_RDQS0_c" "C5" "GND" "C6" "D1C_DQ5" "C7" "VDD2_DDR_S3" "C8" "GND" "C9" "VDD2_DDR_S3" "D1" "D1C_DQ0" "D10" "GND" "D11" "D1C_WCK1_c" "D12" "VDDQ_DDR_S0" "D13" "D1C_DQ11" "D14" "GND" "D15" "D1C_DQ8" "D2" "GND" "D3" "D1C_DQ3" "D4" "VDDQ_DDR_S0" "D5" "D1C_WCK0_c" "D6" "GND" "D7" "GND" "D8" "VDD2_DDR_S3" "D9" "GND" "E1" "GND" "E10" "D1C_DQ14" "E11" "VDDQ_DDR_S0" "E12" "D1C_WCK1_t" "E13" "GND" "E14" "D1C_DQ10" "E15" "GND" "E2" "D1C_DQ2" "E3" "GND" "E4" "D1C_WCK0_t" "E5" "VDDQ_DDR_S0" "E6" "D1C_DQ6" "E7" "VDD2_DDR_S3" "E8" "GND" "E9" "VDD2_DDR_S3" "F1" "VDDQ_DDR_S0" "F10" "VDD2_DDR_S3" "F11" "D1C_DQ15" "F12" "VDDQ_DDR_S0" "F13" "VDDQ_DDR_S0" "F14" "GND" "F15" "VDDQ_DDR_S0" "F2" "GND" "F3" "VDDQ_DDR_S0" "F4" "VDDQ_DDR_S0" "F5" "D1C_DQ7" "F6" "VDD2_DDR_S3" "F7" "VDD2_DDR_S3" "F8" "GND" "F9" "VDD2_DDR_S3" "G1" "VDDQ_DDR_S0" "G10" "D1C_CA4" "G11" "GND" "G12" "D1C_CA6" "G13" "GND" "G14" "VDDQ_DDR_S0" "G15" "VDDQ_DDR_S0" "G2" "VDDQ_DDR_S0" "G3" "GND" "G4" "D1C_CA0" "G5" "GND" "G6" "D1C_CS1" "G7" "GND" "G8" "D1C_CA2" "G9" "GND" "H1" "DDR_RESET" "H10" "GND" "H11" "D1C_CA3" "H12" "GND" "H13" "D1C_CA5" "H14" "VDD2L_DDR_S3" "H15" "DRAM1_ZQ" "H2" "VDD2L_DDR_S3" "H3" "GND" "H4" "GND" "H5" "D1C_CA1" "H6" "GND" "H7" "D1C_CS0" "H8" "GND" "H9" "D1C_CK_t" "J1" "GND" "J10" "GND" "J11" "VDD2_DDR_S3" "J12" "GND" "J13" "GND" "J14" "VDD2L_DDR_S3" "J15" "GND" "J2" "VDD2L_DDR_S3" "J3" "GND" "J5" "VDD2_DDR_S3" "J7" "GND" "J8" "GND" "J9" "D1C_CK_c" "K1" "VDD2_DDR_S3" "K10" "VDD2_DDR_S3" "K11" "VDD2_DDR_S3" "K12" "VDD2_DDR_S3" "K13" "VDD2_DDR_S3" "K14" "VDD2_DDR_S3" "K15" "VDD2_DDR_S3" "K2" "VDD2_DDR_S3" "K3" "VDD2_DDR_S3" "K4" "VDD2_DDR_S3" "K5" "VDD2_DDR_S3" "K6" "VDD2_DDR_S3" "K7" "GND" "K8" "GND" "K9" "GND" "L1" "GND" "L10" "VDD2_DDR_S3" "L11" "GND" "L12" "GND" "L13" "GND" "L14" "GND" "L15" "GND" "L2" "GND" "L3" "GND" "L4" "GND" "L5" "GND" "L6" "VDD2_DDR_S3" "L7" "VDD2_DDR_S3" "L8" "VDD2_DDR_S3" "L9" "VDD2_DDR_S3" "M1" "VDD2_DDR_S3" "M10" "VDD2_DDR_S3" "M11" "VDD2_DDR_S3" "M12" "VDD2_DDR_S3" "M13" "VDD2_DDR_S3" "M14" "VDD2_DDR_S3" "M15" "VDD2_DDR_S3" "M2" "VDD2_DDR_S3" "M3" "VDD2_DDR_S3" "M4" "VDD2_DDR_S3" "M5" "VDD2_DDR_S3" "M6" "VDD2_DDR_S3" "M7" "GND" "M8" "GND" "M9" "GND" "N1" "GND" "N10" "GND" "N11" "VDD2_DDR_S3" "N12" "GND" "N13" "GND" "N14" "VDD2L_DDR_S3" "N15" "GND" "N2" "VDD2L_DDR_S3" "N3" "GND" "N4" "GND" "N5" "VDD2_DDR_S3" "N6" "GND" "N7" "D1D_CK_c" "N8" "GND" "N9" "GND" "P10" "GND" "P11" "D1D_CA1" "P12" "GND" "P13" "GND" "P14" "VDD2L_DDR_S3" "P2" "VDD2L_DDR_S3" "P3" "D1D_CA5" "P4" "GND" "P5" "D1D_CA3" "P6" "GND" "P7" "D1D_CK_t" "P8" "GND" "P9" "D1D_CS0" "R1" "VDDQ_DDR_S0" "R10" "D1D_CS1" "R11" "GND" "R12" "D1D_CA0" "R13" "GND" "R14" "VDDQ_DDR_S0" "R15" "VDDQ_DDR_S0" "R2" "VDDQ_DDR_S0" "R3" "GND" "R4" "D1D_CA6" "R5" "GND" "R6" "D1D_CA4" "R7" "GND" "R8" "D1D_CA2" "R9" "GND" "T1" "VDDQ_DDR_S0" "T10" "VDD2_DDR_S3" "T11" "D1D_DQ7" "T12" "VDDQ_DDR_S0" "T13" "VDDQ_DDR_S0" "T14" "GND" "T15" "VDDQ_DDR_S0" "T2" "GND" "T3" "VDDQ_DDR_S0" "T4" "VDDQ_DDR_S0" "T5" "D1D_DQ15" "T6" "VDD2_DDR_S3" "T7" "VDD2_DDR_S3" "T8" "GND" "T9" "VDD2_DDR_S3" "U1" "GND" "U10" "D1D_DQ6" "U11" "VDDQ_DDR_S0" "U12" "D1D_WCK0_t" "U13" "GND" "U14" "D1D_DQ2" "U15" "GND" "U2" "D1D_DQ10" "U3" "GND" "U4" "D1D_WCK1_t" "U5" "VDDQ_DDR_S0" "U6" "D1D_DQ14" "U7" "VDD2_DDR_S3" "U8" "GND" "U9" "VDD2_DDR_S3" "V1" "D1D_DQ8" "V10" "GND" "V11" "D1D_WCK0_c" "V12" "VDDQ_DDR_S0" "V13" "D1D_DQ3" "V14" "GND" "V15" "D1D_DQ0" "V2" "GND" "V3" "D1D_DQ11" "V4" "VDDQ_DDR_S0" "V5" "D1D_WCK1_c" "V6" "GND" "V7" "GND" "V8" "VDD2_DDR_S3" "V9" "GND" "W1" "VCC_1V8_S3" "W10" "D1D_DQ5" "W11" "GND" "W12" "D1D_RDQS0_c" "W13" "VDDQ_DDR_S0" "W14" "D1D_DQ1" "W15" "VCC_1V8_S3" "W2" "D1D_DQ9" "W3" "VDDQ_DDR_S0" "W4" "D1D_RDQS1_c" "W5" "GND" "W6" "D1D_DQ13" "W7" "VDD2_DDR_S3" "W8" "GND" "W9" "VDD2_DDR_S3" "Y10" "VDD2L_DDR_S3" "Y11" "D1D_DQ4" "Y12" "GND" "Y13" "D1D_RDQS0_t" "Y14" "VDDQ_DDR_S0" "Y2" "VDDQ_DDR_S0" "Y3" "D1D_RDQS1_t" "Y4" "GND" "Y5" "D1D_DQ12" "Y6" "VDD2L_DDR_S3" "Y7" "VDD2_DDR_S3" "Y8" "GND" "Y9" "VDD2_DDR_S3"]]
-[part "R124" "Device:R" "240R 1%" "Resistor_SMD:R_0201_0603Metric"
+[part "R125" "Device:R" "240R 1%" "Resistor_SMD:R_0201_0603Metric"
   #["1" "DRAM1_ZQ" "2" "VDDQ_DDR_S0"]]
 [part "C336" "Device:C" "1u" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "VCC_1V8_S3" "2" "GND"]]
@@ -1100,9 +1102,9 @@
   #["1" "VDDQ_DDR_S0" "2" "GND"]]
 [part "C363" "Device:C" "100n" "Capacitor_SMD:C_0201_0603Metric"
   #["1" "VDDQ_DDR_S0" "2" "GND"]]
-[part "R125" "Device:R" "240R 1%" "Resistor_SMD:R_0201_0603Metric"
-  #["1" "SOC_ZQ_1C" "2" "VDDQ_DDR_S0"]]
 [part "R126" "Device:R" "240R 1%" "Resistor_SMD:R_0201_0603Metric"
+  #["1" "SOC_ZQ_1C" "2" "VDDQ_DDR_S0"]]
+[part "R127" "Device:R" "240R 1%" "Resistor_SMD:R_0201_0603Metric"
   #["1" "SOC_ZQ_1D" "2" "VDDQ_DDR_S0"]]
 [part "C364" "Device:C" "1n 25V" "Capacitor_SMD:C_0402_1005Metric"
   #["1" "DDR_RESET" "2" "GND"]]
