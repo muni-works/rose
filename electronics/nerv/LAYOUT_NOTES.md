@@ -37,5 +37,19 @@ Revisit only if the first pass shows a channel shortage that isn't a pad-escape 
 - **Centre:** STM32H723 at about (42, 26), with the IMU next to it. The CAN transceivers sit in a row between the MCU and the ports. Black-box flash and the board-ID EEPROM are on the back.
 - **Mount holes:** keep 5.2 mm clear at the four corners. The key slot is centred on the top edge, at u ≈ 40.5–44.5, between the LEDs and STOP.
 
+## XT30PW(2+2)-M.G footprint (Amass spec, read 2026-12-17)
+- **Power pins:** 2× Ø1.90 mm, 5.00 mm apart.
+- **Signal pins:** 2× 0.60×0.60 mm square, 2.00 mm apart, on a line parallel to the power pins and 3.85 mm on from the inner power pin. The holes sit 3.23 mm from the edge datum, and the outline is 11.73 mm deep.
+- **Body:** 15.50 × 12.53 × 5.20 mm, solder legs 1.9 mm.
+- **Ratings:** 15 A rated, 30 A for 1 min, 500 V DC, creepage 1.5 mm, 100 mating cycles.
+- **The spec has no pin numbers and no +/−, CAN_H or CAN_L labels.** So H/L is a convention we set, and it has to match the cable. Proposed convention, looking into the board-mounted M face with the signal pins to the right:
+  - the power pin nearer the signal pair is GND
+  - the farther power pin is VBUS48
+  - the signal pin nearer the power pins is CAN_L
+  - the farther signal pin is CAN_H
+
+  Before the first board, confirm this on a real mated pair with a meter, against the torc side and hart's harness.
+
 ## Open before layout
-- **XT30/XT90 (2+2) physical CAN_H/CAN_L pin order.** This needs the Amass spec PDF, which isn't read yet.
+- XT90PW(2+2) has a separate spec: look up the LCSC C3040694 PDF for its signal-pin geometry.
+- **Cam:** sign off the XT30 H/L convention above, which should match torc's harness.
