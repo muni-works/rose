@@ -88,3 +88,21 @@ Compare: an Orin NX 16 GB is $999 (157 TOPS sparse); kore is ≈ $290 at q100 fo
 - whether PCIe Gen4 x2 + Gen3 x2 is the SoC's full set
 - DP vs nogn's HDMI (talk to the nogn session)
 - thermal at 15 W in skul's head
+
+## 7. nogn's answer (nogn session, 2026-12-17, against module_pins.csv @ 74ce4c8)
+**Works, except the display.** kore must provide:
+- **A DP→HDMI bridge on kore** (or a DP++ level shifter, if the SoC's DP is dual-mode). nogn drives DP1 (63–83) as HDMI TMDS into an HDMI-A jack for the Waveshare 3.4" panel. nogn has no room for the bridge (44 parts over), the panel is HDMI-only, and nogn routes no DSI pins.
+- **2.2k pull-ups to 3.3 V on I2C1 and CAM_I2C**, on the module, per the Jetson spec. nogn fits none of its own.
+- **3.3 V-tolerant open-drain pins:** PCIE_WAKE 179, PCIE0_CLKREQ 180 (10k pull-up to +3V3_M2 on nogn), and the PCIe1 CLKREQ 182 / PERST 183.
+- **POWER_EN that accepts ~3.0 V** (3.3 V minus a Schottky drop, through a diode-OR, with 100k to GND).
+- **CSI on the Jetson devkit mapping:**
+  - CAM0 data on 4/6 and 16/18, clock on 9/11 (CSI1_CLK).
+  - CAM1 on CSI2 22/24 and 34/36, clock 28/30.
+- **A second USB 2 host.** Without it nogn loses the mic array and display touch.
+- **PMIC_BBAT 235:** nogn has a CR1220 there. kore may charge-block it but must not drive it.
+
+Also from nogn:
+- SYS_RESET 239 and MODULE_ID 217 are NC.
+- PWR_HOLD 127 and PD_IRQ 128 are 1.8 V GPIOs.
+- NVMe at Gen4 x2 is fine.
+- 15 W is fine for heat (skul is budgeted for 40 W).
