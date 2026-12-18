@@ -52,6 +52,7 @@ def courtyard_pads(fp):
 
 
 DRILLS = {}
+LOWZONE = {'F': [], 'B': []}
 
 
 def rot(p, a):  # KiCad: positive angle is CCW on screen with y down
@@ -73,6 +74,11 @@ def overlap(a, b, g=GAP):
 
 
 def inside(b):
+    e = 1e-6
+    return b[0] >= MARGIN - e and b[1] >= MARGIN - e and b[2] <= W - MARGIN + e and b[3] <= H - MARGIN + e
+
+
+def _unused(b):
     e = 1e-6
     return b[0] >= MARGIN - e and b[1] >= MARGIN - e and b[2] <= W - MARGIN + e and b[3] <= H - MARGIN + e
 
@@ -104,13 +110,15 @@ def anchors():
     Back: everything else. Bottom edge (neck): RJ45 u 36, HFM pair u 70-82. Right edge (face): HDMI v 5-20.
     Left edge (back of head): USB-C v 40-54. Top edge: fan, ALS at u >= 78."""
     return {
-        'U1': (42.5, 39.575, 90, 'F'),
+        'U1': (42.5, 18.425, 270, 'F'),          # socket at the top edge, module hangs down: bottom edge free for THT
         'H1': (3.5, 3.5, 0, 'F'), 'H2': (81.5, 3.5, 0, 'F'), 'H3': (3.5, 52.5, 0, 'F'), 'H4': (81.5, 52.5, 0, 'F'),
-        'H5': (30.8, 25.3, 0, 'F'), 'H6': (71.8, 25.3, 0, 'F'),
-        'J800': ('B', 36.0, 'B'), 'J810': ('B', 73.0, 'B'), 'J811': ('B', 79.5, 'B'),
-        'J34': ('R', 12.5, 'B'), 'J11': ('L', 47.0, 'B'),
-        'J30': ('T', 60.0, 'F'), 'U702': (80.0, 1.5, 0, 'B'),
-        'J31': (30.0, 20.0, 0, 'B'), 'J701': (60.0, 16.0, 0, 'B'),
+        'H5': (30.8, 32.7, 0, 'F'), 'H6': (71.8, 32.7, 0, 'F'),
+        'J800': (43.0, 45.0, 0, 'B'),             # mouth down, front face flush with the bottom edge (u 43: clears the module standoff)
+        'J810': (61.5, 50.0, 90, 'B'), 'J811': (72.3, 50.0, 90, 'B'),   # plugs overhang the bottom edge
+        'J34': (79.5, 16.8, 270, 'B'),            # HDMI, right edge, below H2
+        'J11': (4.68, 42.0, 90, 'B'),             # USB-C dev, left edge, above H3
+        'J31': (19.0, 13.5, 270, 'B'),            # NVMe: socket at left, card toward +x, low parts under it
+        'J701': (62.0, 33.1, 0, 'B'),             # Wi-Fi: socket above the HFMs, card up
     }
 
 
@@ -151,6 +159,11 @@ def main():
                 boxes['F']['U1#%d' % k] = box((lx0, ly0, lx1, ly1), x, y, a)
             for k, (mx, my) in enumerate([(4.065, -33.8), (4.065, 33.8)]):   # module mounting pads (MP, 3.5 x 4.6) at x 14.2 / 81.8
                 boxes['F']['U1#mp%d' % k] = box((mx - 2.3, my - 1.75, mx + 2.3, my + 1.75), x, y, a)
+        if ref in ('J31', 'J701'):             # 4.2H socket: under the card only low parts
+            del boxes[side][ref]
+            boxes[side][ref + '#sock'] = sbox((-13.0, -9.0, 13.0, 6.45), x, y, a, side)
+            boxes[side][ref + '#so'] = sbox((-3.0, 27.0, 3.0, 33.0), x, y, a, side)
+            LOWZONE[side].append(sbox((-11.0, 6.45, 11.0, 32.0), x, y, a, side))
         if ref in THT:                       # the other side: only the drilled pads
             o = 'B' if side == 'F' else 'F'
             for k, (px, py, d) in enumerate(DRILLS[parts[ref][0]]):
@@ -285,6 +298,8 @@ def main():
                         if not inside(b):
                             continue
                         if side == 'F' and not is_low and overlap(b, MODULE, 0):
+                            continue
+                        if not is_low and any(overlap(b, z, 0) for z in LOWZONE[side]):
                             continue
                         if any(overlap(b, bb) for bb in boxes[side].values()):
                             continue

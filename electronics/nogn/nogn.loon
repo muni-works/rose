@@ -52,7 +52,7 @@
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "184" "MDI0_N" "186" "MDI0_P" "190" "MDI1_N"
     "192" "MDI1_P" "196" "MDI2_N" "198" "MDI2_P" "202" "MDI3_N" "204" "MDI3_P" "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "PWR_HOLD" "128" "PD_IRQ"
-    "130" "NTC2_HOT" "206" "FAN_PWM_1V8"
+    "206" "FAN_PWM_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
     "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
 [r "R1" "100k" "POWER_EN" "GND"]
@@ -61,9 +61,11 @@
 [flag "PF1" "GND"]
 [flag "PF2" "+5V_MOD"]
 
-;; wake: charger attached (CHRG_OK) OR PoE 12 V up (POE_PGOOD) OR module hold -> POWER_EN
+;; wake: any system power (VSYS_OR: pack on, USB-C PD or PoE) OR PoE 12 V up (POE_PGOOD) OR module hold -> POWER_EN
 [part "D1" "Device:D_Schottky" "BAT54" D123
-  #["2" "CHRG_OK" "1" "POWER_EN"]]
+  #["2" "VSYS_OK" "1" "POWER_EN"]]
+[r "R3" "100k" "VSYS_OR" "VSYS_OK"]
+[r "R4" "39k" "VSYS_OK" "GND"]   ;; 12.6 V -> 3.5 V, 9 V -> 2.5 V
 [part "D2" "Device:D_Schottky" "BAT54" D123
   #["2" "POE_PGOOD" "1" "POWER_EN"]]
 [part "D3" "Device:D_Schottky" "BAT54" D123
@@ -257,141 +259,35 @@
 [flag "PF10" "VBUS_C"]
 [flag "PF11" "VBUS_PD"]
 
-;; BQ25713 3S NVDC buck-boost charger (SLUSD83C). RAC 10 mR: ILIM_HIZ = 1 V + 40*IDPM*RAC -> 3.0 V (100k/100k
-;; from VDDA ~6 V) = 5 A cap; CELL_BATPRESZ 100k/121k = 55 % VDDA = 3S (51.7-65 %); IADPT 137k = 2.2 uH;
-;; RSR 10 mR; BTST 47n; REGN 2.2u; VDDA 10R + 1u. COMP1/COMP2 networks est (copy the BQ25713 EVM).
-;; charger input = ideal-diode OR of USB-C PD (VBUS_PD) and the dock/VBAT 12 V (V12): dock power charges the pack
+;; Head battery is a smart pack (Cam 2026-12-17): charger + protector live in the pack (skul). nogn only
+;; (1) offers a charge source CHG_VIN = ideal-diode OR of USB-C PD (VBUS_PD) and PoE 12 V (V12), up to 2 A on a
+;; JST-PH, and (2) takes the pack's protected output VBAT into VSYS_OR through an ideal diode. Pack talks SMBus on
+;; I2C1 at 0x0B (BQ40Z50-class SBS gauge, hart SKUL-PACK.md); its XT30(2+2) signal pins carry SDA/SCL. No wake line: the pack wakes on PACK_CHG or its button.
 [part "U17" "Power_Management:LM74700" "LM74700QDBVRQ1 PD->CHG" "Package_TO_SOT_SMD:SOT-23-6"
   #["6" "VBUS_PD" "4" "CHG_VIN" "5" "OR3_G" "3" "VBUS_PD" "1" "OR3_CAP" "2" "GND"]]
-[c "C94" "100n" "OR3_CAP" "VBUS_PD"]
 [part "Q18" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
   #["4" "OR3_G" "1" "VBUS_PD" "2" "VBUS_PD" "3" "VBUS_PD" "5" "CHG_VIN"]]
 [part "U18" "Power_Management:LM74700" "LM74700QDBVRQ1 dock->CHG" "Package_TO_SOT_SMD:SOT-23-6"
   #["6" "V12" "4" "CHG_VIN" "5" "OR4_G" "3" "V12" "1" "OR4_CAP" "2" "GND"]]
-[c "C95" "100n" "OR4_CAP" "V12"]
 [part "Q19" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
   #["4" "OR4_G" "1" "V12" "2" "V12" "3" "V12" "5" "CHG_VIN"]]
+[c "C94" "100n" "OR3_CAP" "VBUS_PD"]
+[c "C95" "100n" "OR4_CAP" "V12"]
 [cfp "C96" "10u 35V" C1206 "CHG_VIN" "GND"]
 [flag "PF16" "CHG_VIN"]
-[part "R70" "Device:R" "10m 1%" "Resistor_SMD:R_1206_3216Metric"
-  #["1" "CHG_VIN" "2" "CHG_IN"]]
-[part "U14" "nxhat:BQ25713" "BQ25713RSNR" "Package_DFN_QFN:Texas_RSN_WQFN-32-1EP_4x4mm_P0.4mm_EP2.8x2.8mm_ThermalVias"
-  #["1" "CHG_VIN" "3" "CHG_VIN" "2" "CHG_IN" "4" "CHRG_OK" "5" "GND" "6" "CHG_ILIM" "8" "CHG_IADPT" "9" "CHG_IBAT"
-    "10" "CHG_PSYS" "11" "CHG_PROCHOT" "12" "PD_SDA" "13" "PD_SCL" "14" "NTC2_CMP" "15" "NTC2_HOT" "16" "CHG_C1" "17" "CHG_C2"
-    "18" "CHG_CELL" "19" "BAT_P" "20" "CHG_BAT" "21" "CHG_BATDRV" "22" "VSYS_CHG" "23" "CHG_SW2" "24" "CHG_HD2"
-    "25" "CHG_BT2" "26" "CHG_LD2" "27" "GND" "28" "CHG_REGN" "29" "CHG_LD1" "30" "CHG_BT1" "31" "CHG_HD1" "32" "CHG_SW1"
-    "7" "CHG_VDDA" "33" "GND"]]
-[r "R71" "10" "CHG_REGN" "CHG_VDDA"]
-[c "C80" "1u" "CHG_VDDA" "GND"]
-[cfp "C81" "2.2u 10V" C0603 "CHG_REGN" "GND"]
-[r "R72" "100k" "CHG_VDDA" "CHG_ILIM"]
-[r "R73" "100k" "CHG_ILIM" "GND"]
-[r "R74" "100k" "CHG_VDDA" "CHG_CELL"]
-[r "R75" "121k" "CHG_CELL" "GND"]
-[r "R76" "137k" "CHG_IADPT" "GND"]
-[c "C82" "100p" "CHG_IADPT" "GND"]
-[c "C83" "100p" "CHG_IBAT" "GND"]
-[r "R77" "30.1k" "CHG_PSYS" "GND"]
-[r "R78" "10k" "+3V3" "CHG_PROCHOT"]
-[r "R79" "10k" "+3V3" "CHRG_OK"]
-;; COMP1/COMP2 from the BQ25713 EVM (SLUSD83C Fig 10-1, 2.2 uH / 800 kHz), COMP.md
-[r "R80" "40.2k" "CHG_C1" "CHG_C1R"]
-[c "C84" "1800p" "CHG_C1R" "GND"]
-[c "C29" "33p" "CHG_C1" "GND"]
-[r "R81" "10k" "CHG_C2" "CHG_C2R"]
-[c "C85" "680p" "CHG_C2R" "GND"]
-[c "C97" "15p" "CHG_C2" "GND"]
-[cfp "C86" "47n 25V" C0402 "CHG_BT1" "CHG_SW1"]
-[cfp "C87" "47n 25V" C0402 "CHG_BT2" "CHG_SW2"]
-[part "Q10" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A Q1 buck HS" "Package_TO_SOT_SMD:TDSON-8-1"
-  #["4" "CHG_HD1" "5" "CHG_IN" "1" "CHG_SW1" "2" "CHG_SW1" "3" "CHG_SW1"]]
-[part "Q11" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A Q2 buck LS" "Package_TO_SOT_SMD:TDSON-8-1"
-  #["4" "CHG_LD1" "5" "CHG_SW1" "1" "GND" "2" "GND" "3" "GND"]]
-[part "Q12" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A Q4 boost HS" "Package_TO_SOT_SMD:TDSON-8-1"
-  #["4" "CHG_HD2" "5" "VSYS_CHG" "1" "CHG_SW2" "2" "CHG_SW2" "3" "CHG_SW2"]]
-[part "Q13" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A Q3 boost LS" "Package_TO_SOT_SMD:TDSON-8-1"
-  #["4" "CHG_LD2" "5" "CHG_SW2" "1" "GND" "2" "GND" "3" "GND"]]
-[part "L10" "Device:L" "2.2u 10A Isat" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
-  #["1" "CHG_SW1" "2" "CHG_SW2"]]
-[part "Q14" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A BATFET" "Package_TO_SOT_SMD:TDSON-8-1"
-  #["4" "CHG_BATDRV" "5" "VSYS_CHG" "1" "CHG_BAT" "2" "CHG_BAT" "3" "CHG_BAT"]]
-[part "R82" "Device:R" "10m 1%" "Resistor_SMD:R_1206_3216Metric"
-  #["1" "CHG_BAT" "2" "BAT_P"]]
-[cfp "C88" "10u 25V" C1206 "CHG_IN" "GND"]
-[cfp "C89" "10u 25V" C1206 "CHG_IN" "GND"]
-[cfp "C90" "22u 25V" C1210 "VSYS_CHG" "GND"]
-[cfp "C91" "22u 25V" C1210 "VSYS_CHG" "GND"]
-[cfp "C92" "10u 25V" C1206 "BAT_P" "GND"]
-[flag "PF12" "VSYS_CHG"]
-
-;; charger VSYS -> VSYS_OR ideal diode
-[part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1" "Package_TO_SOT_SMD:SOT-23-6"
-  #["6" "VSYS_CHG" "4" "VSYS_OR" "5" "OR2_G" "3" "VSYS_CHG" "1" "OR2_CAP" "2" "GND"]]
-[c "C93" "100n" "OR2_CAP" "VSYS_CHG"]
+[part "F1" "Device:Polyfuse" "2A hold, 24V" "Fuse:Fuse_1812_4532Metric" #["1" "CHG_VIN" "2" "PACK_CHG"]]
+[part "J12" "Connector_Generic:Conn_01x04" "smart pack: XT30PW(2+2) VBAT GND SDA SCL" "Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal"
+  #["1" "VBAT" "2" "GND" "3" "PD_SDA" "4" "PD_SCL"]]
+[part "J13" "Connector_Generic:Conn_01x02" "smart pack charge out (PACK_CHG GND), JST-PH 2 A" "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal"
+  #["1" "PACK_CHG" "2" "GND"]]
+[part "D17" "Device:D_TVS" "SMBJ15A" "Diode_SMD:D_SMB" #["1" "GND" "2" "VBAT"]]
+;; pack VBAT -> VSYS_OR ideal diode
+[part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "Package_TO_SOT_SMD:SOT-23-6"
+  #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "VBAT" "1" "OR2_CAP" "2" "GND"]]
 [part "Q15" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
-  #["4" "OR2_G" "1" "VSYS_CHG" "2" "VSYS_CHG" "3" "VSYS_CHG" "5" "VSYS_OR"]]
-
-;; 3S1P P50B pack (SKUL-PACK.md, rose 39e88ff): XT30 power + JST-GH 6 (B0 B1 B2 B3 NTC NTC).
-;; 10 A >= 32 V SMD fuse at the XT30; 0.5 A fuse on each tap. Protector BQ77915 (SLUSCU0L), low side,
-;; back-to-back N-FETs, 1 mR shunt. 3S: CCFG -> VSS, VC5 = VC4 = VC3 (§9.3.12); CTRC/CTRD -> VSS = enabled
-;; (VCTR1 < 0.6 V); RVDD 1k / CVDD 1u, RTS_PU 10k, RDSG/RCHG 4.53k, RGS 1M, RLD 470k (§7.3).
-[part "J12" "Connector_Generic:Conn_01x02" "XT30 pack power (18 AWG)" "Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal"
-  #["1" "BAT_RAW" "2" "BAT_N"]]
-[part "F1" "Device:Fuse" "10A 32V+ (Littelfuse 456-class, verify)" "Fuse:Fuse_2512_6332Metric"
-  #["1" "BAT_RAW" "2" "BAT_P"]]
-[part "J13" "Connector_Generic:Conn_01x06" "pack taps + NTC (JST-GH 6)" "Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal"
-  #["1" "TAP0" "2" "TAP1" "3" "TAP2" "4" "TAP3" "5" "NTC_A" "6" "NTC_B"]]
-;; pack must bring out two NTCs, both returning on B0 (SKUL-PACK.md change, OPEN.md)
-[part "F2" "Device:Fuse" "0.5A" "Fuse:Fuse_0805_2012Metric" #["1" "TAP0" "2" "B0_S"]]
-[part "F3" "Device:Fuse" "0.5A" "Fuse:Fuse_0805_2012Metric" #["1" "TAP1" "2" "B1_S"]]
-[part "F4" "Device:Fuse" "0.5A" "Fuse:Fuse_0805_2012Metric" #["1" "TAP2" "2" "B2_S"]]
-[part "F5" "Device:Fuse" "0.5A" "Fuse:Fuse_0805_2012Metric" #["1" "TAP3" "2" "B3_S"]]
-[part "U16" "nxhat:BQ77915" "BQ77915 (3S, 4.25 V OV variant to pick)" "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
-  #["1" "BMS_VDD" "2" "BMS_AVDD" "3" "BMS_VC3" "4" "BMS_VC3" "5" "BMS_VC3" "6" "BMS_VC2" "7" "BMS_VC1" "8" "BMS_VC0"
-    "9" "BAT_N" "10" "BMS_SRP" "11" "BMS_SRN" "12" "BMS_DSG" "13" "BMS_CHG" "14" "BMS_LD" "16" "BAT_N" "17" "BAT_N"
-    "18" "NTC_A" "19" "BMS_VTB" "20" "BAT_N" "22" "BMS_PRES" "23" "BAT_N" "24" "BAT_N"]]
-[part "R90" "Device:R" "1k" R0603 #["1" "BAT_P" "2" "BMS_VDD"]]
-[cfp "C100" "1u 25V" C0603 "BMS_VDD" "BAT_N"]
-[cfp "C101" "1u 10V" C0603 "BMS_AVDD" "BAT_N"]
-[r "R91" "1k" "B3_S" "BMS_VC3"]
-[r "R92" "1k" "B2_S" "BMS_VC2"]
-[r "R93" "1k" "B1_S" "BMS_VC1"]
-[r "R94" "1k" "B0_S" "BMS_VC0"]
-[cfp "C102" "100n 25V" C0402 "BMS_VC3" "BAT_N"]
-[cfp "C103" "100n 25V" C0402 "BMS_VC2" "BAT_N"]
-[cfp "C104" "100n 25V" C0402 "BMS_VC1" "BAT_N"]
-[cfp "C105" "100n 25V" C0402 "BMS_VC0" "BAT_N"]
-[part "R95" "Device:R_Shunt" "1m 1% 2W" "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"
-  #["1" "BAT_N" "2" "BMS_NS" "4" "BMS_SRP" "3" "BMS_SRN"]]
-;; NTC1 (pin 5) -> BQ77915 TS. NTC2 (pin 6) -> BQ25713 independent comparator: 10k from VDDA, CMPIN 1.2 V
-;; = 2.48k = 60 C for 10k B3950; CMPOUT -> module GPIO (and PROCHOT/charge-stop by register). Both return on B0.
-[r "R96" "10k" "BMS_VTB" "NTC_A"]
-[r "R97" "10k" "CHG_VDDA" "NTC_B"]
-[r "R106" "1k" "NTC_B" "NTC2_CMP"]
-[c "C106" "100n" "NTC2_CMP" "GND"]
-[r "R107" "10k" "+1V8" "NTC2_HOT"]
-[r "R98" "4.53k" "BMS_DSG" "Q_DSG_G"]
-[r "R99" "1M" "Q_DSG_G" "BMS_NS"]
-[part "Q16" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A DSG" "Package_TO_SOT_SMD:TDSON-8-1"
-  #["4" "Q_DSG_G" "1" "BMS_NS" "2" "BMS_NS" "3" "BMS_NS" "5" "BMS_DD"]]
-[r "R100" "4.53k" "BMS_CHG" "Q_CHG_G"]
-[r "R101" "1M" "Q_CHG_G" "GND"]
-[part "Q17" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A CHG" "Package_TO_SOT_SMD:TDSON-8-1"
-  #["4" "Q_CHG_G" "1" "GND" "2" "GND" "3" "GND" "5" "BMS_DD"]]
-[r "R102" "470k" "BMS_LD" "GND"]
-;; ship mode / wake (Fig 9-4): PRES high = NORMAL. Charger attach (VBUS_C), dock or nerv VBAT (V12), or the
-;; module's PWR_HOLD pull it up; release all three and the BQ77915 hibernates after 4.5 s (FETs off).
-;; 5.1 V zener keeps PRES inside its 16 V recommended max.
-[r "R103" "100k" "VBUS_C" "PRES_A"]
-[part "D13" "Device:D_Schottky" "BAT54" D123 #["2" "PRES_A" "1" "BMS_PRES"]]
-[r "R104" "100k" "V12" "PRES_B"]
-[part "D14" "Device:D_Schottky" "BAT54" D123 #["2" "PRES_B" "1" "BMS_PRES"]]
-[r "R105" "10k" "PWR_HOLD3" "PRES_C"]
-[part "D15" "Device:D_Schottky" "BAT54" D123 #["2" "PRES_C" "1" "BMS_PRES"]]
-[part "D16" "Device:D_Zener" "BZT52C5V1" D123 #["1" "BMS_PRES" "2" "BAT_N"]]
-[flag "PF13" "BAT_N"]
-[flag "PF15" "BMS_VDD"]
-[flag "PF14" "BAT_P"]
+  #["4" "OR2_G" "1" "VBAT" "2" "VBAT" "3" "VBAT" "5" "VSYS_OR"]]
+[c "C790" "100n" "OR2_CAP" "VBAT"]
+[flag "PF14" "VBAT"]
 ;; ======================================================================= head peripherals
 ;; mic mute: DPDT slide. Pole A drives the TPS22918 ON (XVF3800 power), no GPIO in the path.
 ;; Pole B reports to a module GPIO through 1k (read-only status). Muted = unpowered.
@@ -462,7 +358,7 @@
 [cfp "C137" "4.7u" C0603 "+3V3" "GND"]
 
 ;; M.2 M-key 2242, PCIe x4 (PCIE0). Module TX -> 220n -> M.2 PER (card RX); M.2 PET -> module RX.
-[part "J31" "Connector:Bus_M.2_Socket_M" "M.2 M-key 2242 NVMe" "nxhat:M2_M_Key_2242_TE_1-2199230-6"
+[part "J31" "Connector:Bus_M.2_Socket_M" "M.2 M-key 2230 NVMe" "nxhat:M2_M_Key_2230"
   #["47" "PCIE_TXC0_N" "49" "PCIE_TXC0_P" "35" "PCIE_TXC1_N" "37" "PCIE_TXC1_P" "23" "PCIE_TXC2_N" "25" "PCIE_TXC2_P"
     "11" "PCIE_TXC3_N" "13" "PCIE_TXC3_P" "41" "PCIE_RX0_N" "43" "PCIE_RX0_P" "29" "PCIE_RX1_N" "31" "PCIE_RX1_P"
     "17" "PCIE_RX2_N" "19" "PCIE_RX2_P" "5" "PCIE_RX3_N" "7" "PCIE_RX3_P" "53" "PCIE_CLK_N" "55" "PCIE_CLK_P"
@@ -596,16 +492,16 @@
 [c "C802" "100n" "TRCT3" "GND"]
 [c "C803" "100n" "TRCT4" "GND"]
 [r "R800" "330" "+3V3" "ETH_LED_A"]   ;; yellow LED: power present (link/act LEDs not wired: the module drives none)
-;; two full-wave bridges (pairset A = VC1/VC2, pairset B = VC3/VC4), 100 V 5 A Schottky. Upgrade path: active FET
+;; two full-wave bridges (pairset A = VC1/VC2, pairset B = VC3/VC4), 100 V 2 A Schottky (<= 0.95 A per pairset at 90 W). Upgrade path: active FET
 ;; bridge (TPS2372-4EVM-006) for ~2 W less loss at 90 W.
-[part "D800" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VC1" "1" "VWIDE"]]
-[part "D801" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VC2" "1" "VWIDE"]]
-[part "D802" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VSS" "1" "POE_VC1"]]
-[part "D803" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VSS" "1" "POE_VC2"]]
-[part "D804" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VC3" "1" "VWIDE"]]
-[part "D805" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VC4" "1" "VWIDE"]]
-[part "D806" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VSS" "1" "POE_VC3"]]
-[part "D807" "Device:D_Schottky" "SS5P10 100V 5A" "Diode_SMD:D_SMC" #["2" "POE_VSS" "1" "POE_VC4"]]
+[part "D800" "Device:D_Schottky" "DFLS2100 100V 2A" "Diode_SMD:D_PowerDI-123" #["2" "POE_VC1" "1" "VWIDE"]]
+[part "D801" "Device:D_Schottky" "DFLS2100 100V 2A" "Diode_SMD:D_PowerDI-123" #["2" "POE_VC2" "1" "VWIDE"]]
+[part "D802" "Device:D_Schottky" "DFLS2100 100V 2A" "Diode_SMD:D_PowerDI-123" #["2" "POE_VSS" "1" "POE_VC1"]]
+[part "D803" "Device:D_Schottky" "DFLS2100 100V 2A" "Diode_SMD:D_PowerDI-123" #["2" "POE_VSS" "1" "POE_VC2"]]
+[part "D804" "Device:D_Schottky" "DFLS2100 100V 2A" "Diode_SMD:D_PowerDI-123" #["2" "POE_VC3" "1" "VWIDE"]]
+[part "D805" "Device:D_Schottky" "DFLS2100 100V 2A" "Diode_SMD:D_PowerDI-123" #["2" "POE_VC4" "1" "VWIDE"]]
+[part "D806" "Device:D_Schottky" "DFLS2100 100V 2A" "Diode_SMD:D_PowerDI-123" #["2" "POE_VSS" "1" "POE_VC3"]]
+[part "D807" "Device:D_Schottky" "DFLS2100 100V 2A" "Diode_SMD:D_PowerDI-123" #["2" "POE_VSS" "1" "POE_VC4"]]
 [part "D808" "Device:D_TVS" "SMAJ58A" "Diode_SMD:D_SMA" #["1" "POE_VSS" "2" "VWIDE"]]
 ;; TPS2372-4 (SLUSCM4B): class 8 = RCLSA 63.4R + RCLSB 90.9R, RDEN 24.9k, REF 49.9k. Hotswap FET in the return:
 ;; RTN = board GND (non-isolated PD: the LM5145 buck runs from VWIDE to GND). PG (open drain to RTN) holds the
