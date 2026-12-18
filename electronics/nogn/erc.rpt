@@ -1,4 +1,4 @@
-ERC report (2026-12-17T22:37:09-0500, Encoding UTF8)
+ERC report (2026-12-17T22:45:48-0500, Encoding UTF8)
 
 ***** Sheet /
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
@@ -190,6 +190,9 @@ ERC report (2026-12-17T22:37:09-0500, Encoding UTF8)
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(335.28 mm, 190.50 mm): Symbol U8 [U8]
+[footprint_link_issues]: The current configuration does not include the footprint library 'nxhat'.
+    ; warning
+    @(381.00 mm, 59.69 mm): Symbol J12 [J12]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(381.00 mm, 59.69 mm): Symbol J12 [J12]
@@ -1098,4 +1101,4 @@ ERC report (2026-12-17T22:37:09-0500, Encoding UTF8)
     ; warning
     @(1005.84 mm, 87.63 mm): Symbol H6 [H6]
 
- ** ERC messages: 360  Errors 1  Warnings 359
+ ** ERC messages: 361  Errors 1  Warnings 360

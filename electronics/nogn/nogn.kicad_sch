@@ -23221,7 +23221,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal"
+			(property "Footprint" "nxhat:AMASS_XT30PW22_M"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -58664,7 +58664,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal"
+		(property "Footprint" "nxhat:AMASS_XT30PW22_M"
 			(at 0 0 0)
 			(effects
 				(font

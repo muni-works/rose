@@ -52,6 +52,7 @@ def courtyard_pads(fp):
 
 
 DRILLS = {}
+NETLIST = {}
 LOWZONE = {'F': [], 'B': []}
 FIRST = {'SW1', 'C16', 'C17', 'C18', 'C19', 'C793', 'L1', 'L2', 'L3', 'L4', 'L5', 'C20', 'C21', 'C22', 'C23', 'C27', 'C792', 'L811', 'L813'}   # power-path parts the greedy pass starved
 
@@ -92,6 +93,14 @@ def low(fp):
     return fp.split(':')[0] in ('Package_TO_SOT_SMD', 'Package_SO', 'Package_DFN_QFN', 'Package_SON') and 'TDSON' not in n
 
 
+def drill_boxes(ref, x, y, a, side):
+    out = []
+    for px, py, d in DRILLS.get(NETLIST[ref][0], []):
+        q = rot((px, -py if side == 'B' else py), a); r = d / 2 + 0.2
+        out.append((x + q[0] - r, y + q[1] - r, x + q[0] + r, y + q[1] + r))
+    return out
+
+
 def mid(fp):
     """parts that fit under an M.2 card on a 4.2H socket (<= ~2.6 mm)"""
     n = fp.split(':')[1]
@@ -128,11 +137,11 @@ def anchors():
         'H5': (30.8, 32.7, 0, 'F'), 'H6': (71.8, 32.7, 0, 'F'),
         'J800': (42.8, 47.0, 0, 'B'),             # mouth down, overhangs the bottom edge 2 mm (skul pocket)
         'J810': (61.5, 50.0, 90, 'B'), 'J811': (72.3, 50.0, 90, 'B'),   # plugs overhang the bottom edge
-        'J34': (79.5, 33.5, 270, 'B'),            # HDMI, right edge, between the Wi-Fi socket and H4
+        'J34': (79.5, 24.5, 270, 'B'),            # HDMI, right edge, between the Wi-Fi socket and module standoff H6
         'J11': (4.68, 42.0, 90, 'B'),             # USB-C dev, left edge, above H3
         'J12': (19.0, 53.2, 180, 'B'),            # smart pack XT30, bottom edge left of the RJ45
-        'J31': (17.0, 13.5, 270, 'B'),            # NVMe: socket at left, card toward +x, low parts under it
-        'J701': (62.5, 9.5, 180, 'B'),            # Wi-Fi: socket at the top edge, card down toward the HFMs
+        'J31': (20.5, 9.5, 180, 'B'),             # NVMe: socket at the top edge, card down (standoff clear of the SO-DIMM pin rows)
+        'J701': (59.5, 9.5, 180, 'B'),            # Wi-Fi: socket at the top edge, card down toward the HFMs
     }
 
 
@@ -154,7 +163,7 @@ def netlist():
 
 
 def main():
-    parts = netlist()
+    parts = netlist(); NETLIST.update(parts)
     missing = [r for r, p in parts.items() if not os.path.exists(fp_path(p[0]))]
     for r in missing:
         print('no footprint file, skipped:', r, parts[r][0]); del parts[r]
@@ -178,7 +187,7 @@ def main():
             boxes[side][ref + '#sock'] = sbox((-13.0, -9.0, 13.0, 6.45), x, y, a, side)
             boxes[side][ref + '#so'] = sbox((-3.0, 27.0, 3.0, 33.0), x, y, a, side)
             LOWZONE[side].append(sbox((-11.0, 6.45, 11.0, 32.0), x, y, a, side))
-        if ref in THT:                       # the other side: only the drilled pads
+        if ref in THT or DRILLS.get(parts[ref][0]):   # the other side: only the drilled pads (THT and thermal vias)
             o = 'B' if side == 'F' else 'F'
             for k, (px, py, d) in enumerate(DRILLS[parts[ref][0]]):
                 q = rot((px, -py if side == 'B' else py), a); r = d / 2 + 0.2
@@ -316,6 +325,9 @@ def main():
                         if not mid(parts[ref][0]) and any(overlap(b, z, 0) for z in LOWZONE[side]):
                             continue
                         if any(overlap(b, bb) for bb in boxes[side].values()):
+                            continue
+                        o = 'B' if side == 'F' else 'F'
+                        if any(overlap(db, bb, 0) for db in drill_boxes(ref, x, y, a, side) for bb in boxes[o].values()):
                             continue
                         c = cost(ref, x, y, a, side) + 0.3 * r
                         if tgt:   # owner pull: nearest own pin on a tying net to the owner's pins, hard
