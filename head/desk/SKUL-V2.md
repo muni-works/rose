@@ -423,3 +423,23 @@ The chest tops were measured with `vcad eval-json`: mini at z 829 and full at 15
 - **skul-full:** 120 % (about 151 × 134 × 187), the same design scaled. In the render it reads in proportion on full.
 
 Internals scale with room to spare. The eyes should stay the same lens size, with the spacing scaled.
+
+## Neck sizing + adult full head (Cam 2026-12-18)
+
+**Torque check** (static, head CG above the pitch axis):
+
+| | Head mass | CG above pitch | Static | Actuator (rated / peak) | Margin |
+|---|---|---|---|---|---|
+| mini / desk skul | ~0.9 kg | ~100 mm | ~0.9 N·m | EduLite 05 (1.8 / 6) | 2× rated |
+| full adult skul-full | ~1.6 kg | ~150 mm | ~2.4 N·m | RS00 (~5 / 14) | 2× rated |
+
+Head mass is estimated from the shell, Orin/nogn, the 3 × 21700 pack, the yaw actuator, cameras and speakers.
+
+**Going smaller than EduLite 05 fails.** Hobby-class smart servos (Dynamixel XL430, about 1.5 N·m stall) would run at about 60 % of stall just holding the head. EduLite 05 is the floor for the mini.
+
+**Changes:**
+- **Thinner mini neck:** the drum length now follows the motor (`tilt_module.py DR HL`).
+  - mini drum Ø48 × 46 with 3 mm ears, 53 mm across the ears. The Ø62 chuk plates are now the widest part.
+  - full keeps RS00: Ø59 × 56.
+- **Adult full head:** skul-full is the egg scaled per axis 1.55 / 1.2 / 1.45, about 174 D × 151 W × 226 H, matching adult head length, breadth and height. On the full chest (374 wide) that's a 0.4 head-to-shoulder ratio, which is human. It still reads small next to rose's bulky shoulders, so consider slimming the full torso rather than growing the head further.
+- **Render:** `desk/skul_rose.sh` → `renders/skul-rose.png`.
