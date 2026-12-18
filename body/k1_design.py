@@ -520,6 +520,9 @@ def design():
         z_w1 = z_ab - 2.0                                       # one piece again: from the pelvis line...
         zc1 = zs + 36.0 * Rk                                    # ...up over the shoulder-pitch drums (crown = zc1 + 10)
         y_cap = dict(out)['cover-shoulderyoke.la'].bounds[1][1] + 2.0 if KS.V['name'] == 'mini' else 1.10 * KS.CHEST()   # top corners just over the shoulder drums (tiny: its arms swing too close)
+        if KS.V.get('arms'):                                    # lymb mini: J1 on the side plate, its face = the flank
+            import lymb_arms
+            y_cap = lymb_arms.flank(J)
         chest = torso_shell(lo, hi, KS.CHEST(), z_w1, max(z_ch, z_w1 + 20.0 * Rk), zc1, zs, y_cap, Rk)
         z_ch = z_w1                                             # (the panel groove spans the chest)
     else:                                                       # full: the same sleek shell, from the waist-pitch hub up
@@ -753,7 +756,7 @@ def clip(plate, shell, wall=2.0):
 
 def own_arms_off(parts):
     """arms='lymb' (full): the body's own arm parts (.la / .ra) go; lymb_arms places two Lymb Pros instead."""
-    if KS.V.get('arms') != 'lymb':
+    if not KS.V.get('arms'):
         return parts
     return [(n, m) for n, m in parts if not n.endswith(('.la', '.ra'))]
 
@@ -764,7 +767,7 @@ def structure(out=None):
     S = Manifold.batch_boolean([Manifold(Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
                                 for n, m in out if n.split('-')[0] in ('cover', 'puck', 'trim', 'accent')], OpType.Add)
     C = [(n, m if (n.startswith(('rs', 'elec', 'node', 'cover-baffle', 'cortex-', 'dock-')) or 'hipR' in n or 'elbowE2' in n or 'yokeP2' in n or n.startswith(('waist-', 'wrist-', 'torso-rail', 'torso-latch', 'pelvis-deck', 'cable-'))) else clip(m, S)) for n, m in KS.structure()]   # these span a joint's parting gap
-    if KS.V.get('arms') == 'lymb':                                  # rose's arms: two Lymb Pros (lymb_arms.py), pose LYMB_POSE
+    if KS.V.get('arms'):                                            # rose's arms: two lymbs (lymb_arms.py), pose LYMB_POSE
         import lymb_arms
         return own_arms_off(C) + lymb_arms.parts(KS.world()[0], os.environ.get('LYMB_POSE', 'zero'))
     return C

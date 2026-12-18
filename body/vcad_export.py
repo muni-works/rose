@@ -426,7 +426,7 @@ def main(variant='mini', explodes=(0.0,)):
             head += [f'[use {"node" if NODE else "cortex"} [' + ' '.join(nm for nm, _ in CX_HEAD + CX_NECK) + ']]']
         src = '\n'.join(head) + '\n[assembly\n #[' + '\n   '.join(parts) + ']\n #[' + '\n   '.join(inst) + ']\n #[' + \
             '\n   '.join(fixed + jts) + ']\n "' + anchor['torso'] + '"]\n'
-        if KS.V.get('arms') == 'lymb' and not e:        # two Lymb Pros, posed (LYMB_POSE), as the arm model writes them
+        if KS.V.get('arms') and not e:        # two Lymb Pros, posed (LYMB_POSE), as the arm model writes them
             import lymb_arms
             lm, lf = lymb_arms.loon(J, os.environ.get('LYMB_POSE', 'rest'), lift=z0, outdir=outdir)
             src = lm + '\n' + src + lf

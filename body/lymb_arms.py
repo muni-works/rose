@@ -21,8 +21,30 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARM = os.path.join(HERE, '..', 'arm')
 CACHE = os.path.join(HERE, '.lymb')
-ENV = {'ROSE_ARM': 'v10', 'ROSE_ARM_TOOL': 'nub', 'ROSE_ARM_BARE': '0', 'ROSE_ARM_PEDESTAL': '0'}
-FLANK_Y = 186.6        # the chest cover's flank at shoulder height (k1_design y_cap): J1's output face
+# the arm per body (k1_structure VARIANTS[...]['arms']): its rose_fork environment, and the flank J1's face lands on.
+#   lymb       full: the Lymb Pro. Flank at |y| 186.6 (k1_design y_cap); a chest adapter fills side plate -> J1's back.
+#   lymb-mini  mini: the lymb mini. No adapter: J1 (EL05) bolts to the torso side plate through its plate, where the
+#              body's own RS00 shoulder-pitch motor sat, and the chest's flank comes in to J1's face (flank(J)).
+ARMS = {'lymb': dict(env={'ROSE_ARM': 'v10'}, flank=186.6),
+        'lymb-mini': dict(env={'ROSE_ARM': 'lymb-mini'}, flank=None)}
+COMMON = {'ROSE_ARM_TOOL': 'nub', 'ROSE_ARM_BARE': '0', 'ROSE_ARM_PEDESTAL': '0'}
+
+
+def _env():
+    import k1_structure as KS
+    return dict(COMMON, **ARMS[KS.V['arms']]['env'])
+
+
+def _plate(J):
+    import k1_structure as KS
+    return abs(KS.upper_layout(J, 'Left')['sp'][0][1]) - KS.ARM()['L'] / 2 - KS.G   # the torso side plate's outer face
+
+
+def flank(J):
+    """|y| of J1's output face = the chest's flank at shoulder height."""
+    import k1_structure as KS
+    f = ARMS[KS.V['arms']]['flank']
+    return f if f else _plate(J) + _stack()
 # per side (+1 left, -1 right). J1 = shoulder pitch (- = forward on the left), J2 = roll, J3 = upper-arm roll
 POSES = {
     'zero': {1: {}, -1: {}},
@@ -84,6 +106,8 @@ def child(spec):
                j1_L=F.J1M['L'] * 1e3, t_foot=F.T_FOOT * 1e3, ped_h=F.PED_H * 1e3,
                motors={k: [n for n in ('RS00', 'RS02', 'RS03', 'RS04', 'RS06', 'EDU05') if getattr(F, n, None) is getattr(F, k)][0]
                        for k in ('J1M', 'J2M', 'J3M', 'J4M', 'J6M', 'J7M')},
+               rating={k: tuple(F.RATING[id(getattr(F, k))]) for k in ('J1M', 'J2M', 'J3M', 'J4M', 'J6M', 'J7M') if id(getattr(F, k)) in F.RATING},
+               twin_j2=bool(F.TWIN_SH), flange=float(FC.flange_x()) * 1e3,
                j2=(R0 @ np.array(F.ORIGIN['upper']) + at) * 1e3, reach=float(F.W) * 1e3, upper=F.UPPER * 1e3)
     pickle.dump(out, open(spec['out'], 'wb'))
 
@@ -109,18 +133,18 @@ def build(J, pose='rest', lift=0.0, fk=()):
     for side, s, t in (('Left', 1, 'l'), ('Right', -1, 'r')):
         P = KS.upper_layout(J, side)
         sp = P['sp'][0]
-        plate = abs(sp[1]) - KS.ARM()['L'] / 2 - KS.G                       # the torso side plate's outer face
-        sig = hashlib.md5(json.dumps([_key(), t, round(lift, 3), [sorted(q_.items()) for q_ in (fk[s] if fk else [])], sorted(qs[s].items()), [round(float(v), 3) for v in sp], round(plate, 3)]).encode()).hexdigest()[:12]
+        plate = _plate(J)
+        sig = hashlib.md5(json.dumps([_key(), KS.V['arms'], t, round(lift, 3), [sorted(q_.items()) for q_ in (fk[s] if fk else [])], sorted(qs[s].items()), [round(float(v), 3) for v in sp], round(plate, 3)]).encode()).hexdigest()[:12]
         if sig not in _MEM:
             os.makedirs(CACHE, exist_ok=True)
             fn = os.path.join(CACHE, 'arm-%s-%s.pkl' % (t, sig))
             if not os.path.exists(fn):
                 # the chest adapter's height puts J1's face on the flank; it needs J1's length, so ask the child twice
-                ped = _ped_h(plate)
+                ped = flank(J) - plate - _stack()
                 at = [sp[0] / 1e3, s * (plate + ped) / 1e3, (sp[2] + lift) / 1e3]
                 spec = dict(s=s, t=t, q=qs[s], fk=list(fk[s]) if fk else [], at=at, out=fn, stl=os.path.join(CACHE, 'stl'))
                 r = subprocess.run([sys.executable, os.path.abspath(__file__), '--child', json.dumps(spec)], capture_output=True, text=True,
-                                   env=dict(os.environ, **ENV, ROSE_ARM_PED_H='%.5f' % (ped / 1e3), ROSE_ARM_SIDE=t))
+                                   env=dict(os.environ, **_env(), ROSE_ARM_PED_H='%.5f' % (ped / 1e3), ROSE_ARM_SIDE=t))
                 if r.returncode:
                     raise SystemExit(r.stderr[-3000:])
             _MEM[sig] = pickle.load(open(fn, 'rb'))
@@ -128,15 +152,17 @@ def build(J, pose='rest', lift=0.0, fk=()):
     return out
 
 
-def _ped_h(plate):
-    """chest adapter height (mm): FLANK_Y - side plate - foot plate - J1's length."""
-    if 'ped' not in _MEM:
+def _stack():
+    """foot plate + J1's length (mm): side plate (or adapter) to J1's output face."""
+    import k1_structure as KS
+    k = ('stack', KS.V['arms'])
+    if k not in _MEM:
         code = "import sys; sys.path.insert(0, %r); import rose_fork as F; print(F.T_FOOT * 1e3 + F.J1M['L'] * 1e3)" % ARM
-        r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, env=dict(os.environ, **ENV))
+        r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, env=dict(os.environ, **_env()))
         if r.returncode:
             raise SystemExit(r.stderr[-3000:])
-        _MEM['ped'] = float(r.stdout.strip().splitlines()[-1])
-    return FLANK_Y - plate - _MEM['ped']
+        _MEM[k] = float(r.stdout.strip().splitlines()[-1])
+    return _MEM[k]
 
 
 def parts(J, pose='rest'):

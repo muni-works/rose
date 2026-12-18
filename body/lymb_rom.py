@@ -10,7 +10,8 @@ import trimesh
 from manifold3d import Manifold, Mesh
 import k1_structure as KS
 
-KS.use('full')
+VARIANT = sys.argv[1] if len(sys.argv) > 1 else 'full'
+KS.use(VARIANT)
 import k1_design as KD
 import lymb_arms as LA
 

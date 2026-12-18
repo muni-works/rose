@@ -2,12 +2,14 @@
 rest and carry poses. Run from body/:  python lymb_overlap.py
 A shell that is not a closed solid is taken as its convex hull. Overlaps over 0.05 cc are listed."""
 import os
+import sys
 import numpy as np
 import trimesh
 from manifold3d import Manifold, Mesh
 import k1_structure as KS
 
-KS.use('full')
+VARIANT = sys.argv[1] if len(sys.argv) > 1 else 'full'
+KS.use(VARIANT)
 import k1_design as KD
 import lymb_arms as LA
 
