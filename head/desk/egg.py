@@ -39,7 +39,7 @@ hook_win = mf.Manifold.batch_boolean([box(SPLIT - 7.4, s * 18 - 5.4, 142.6, SPLI
 chin_boss = (zcyl(14.0, 4.5, 30.0, 0, W) - zcyl(14.0, 1.8, 30.0, 0, W)) ^ inner.hull()     # M2.5 heat-set (Ø3.6) in cap
 chin_hole = zcyl(10.0, 1.4, 30.0, 0, -1.0) + zcyl(1.6, 2.6, 30.0, 0, -0.01)                  # clearance + head counterbore
 # nogn: 4 standoff posts off the floor, M2.5 inserts, board at y -15 (module +y), corners per nogn 85 x 56
-posts = mf.Manifold.batch_boolean([zcyl(46.0 - W + 0.5, 3.0, x, -12.0, W - 0.5) - zcyl(8.0, 1.8, x, -12.0, 46.0 - 8.0) for x in (-48.0, 29.0)], U) ^ inner
+posts = mf.Manifold.batch_boolean([zcyl(58.0 - W + 0.5, 3.0, x, -12.0, W - 0.5) - zcyl(8.0, 1.8, x, -12.0, 58.0 - 8.0) for x in (-48.0, 33.0)], U) ^ inner
 # speakers: a Ø36 dot field on each side of the crown (two 28 mm drivers), Ø1.4 holes on a 3.2 pitch
 spk = []
 for s in (1, -1):
@@ -62,7 +62,14 @@ mouth = mf.Manifold.batch_boolean([xcyl(8.0, 0.7, 0.7, XF - 7.0, y, z) for z, ys
                                    for y in ys], mf.OpType.Add)   # mouth: 13 x Ø1.4 holes in two staggered rows, 18 wide
 mouth_box = box(XF - W - 8.0, -14.0, 50.0, XF - W, 14.0, 62.2) ^ inner   # light/acoustic chamber boss behind it
 shell = shell + (mouth_box - box(XF - W - 6.0, -12.0, 52.0, XF - W + 0.1, 12.0, 60.2))
-shell = (shell + posts + chin_boss) - edge - mouth - groove - reveal - hook_win - chin_hole \
+# PAN IN THE HEAD (Cam 2026-12-18): a yaw RS00 (Ø57 x 51) stands on the foot at x 4; its output flange drops through
+# a Ø60 floor opening to the chuk below, so the whole egg turns on it. nogn + pack ride 12 mm higher (z 58 / 54).
+yaw_seat = (zcyl(6.0, 33.0, 4.0, 0, W - 0.5, 96) - zcyl(6.0, 29.0, 4.0, 0, W - 1.0, 96)) ^ inner
+# USB-C under the occiput: receptacle slot 9.2 x 3.4 (r 1.6) through the back wall at z 34, normal to the shell there
+usb = mf.Manifold.hull(mf.Manifold.batch_boolean([mf.Manifold.cylinder(14.0, 1.7, 1.7, 24).transform(np.array([[0, 0, -1, -50.0], [0, 1, 0, y], [1, 0, 0, 34.0]], float)) for y in (-2.9, 2.9)], U))
+usb_boss = box(-60.0, -9.0, 28.0, -50.0, 9.0, 40.0) ^ inner
+shell = shell + yaw_seat + usb_boss
+shell = (shell + posts + chin_boss) - edge - mouth - groove - usb - zcyl(10.0, 29.6, 4.0, 0, -2.0, 96) - reveal - hook_win - chin_hole \
         - mf.Manifold.batch_boolean(spk + mics, U)
 cap = (shell ^ box(SPLIT, -100, -10, 100, 100, 200)) + tongue + (chin_boss ^ box(SPLIT, -100, -10, 100, 100, 200)) + hooks
 crown = shell - box(SPLIT, -100, -10, 100, 100, 200) - groove - hook_win

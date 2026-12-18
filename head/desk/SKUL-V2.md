@@ -343,3 +343,16 @@ The print egg (`desk/fab/egg/`) now has:
 - the yoke and drums are blocky placeholders. They need lymb-style round drums.
 
 **Fix:** the nogn floor posts are now clipped inside the shell; they were poking out the back.
+
+## Neck flipped: pan lives in skul (Cam 2026-12-18), supersedes "neck is its own module"
+
+- **Pan:** skul carries its own yaw RS00 (Ø57 × 51), standing on the floor at x 4. Its output flange drops through a Ø59 floor opening to the chuk, so the whole egg pans on it, on the desk and on rose alike.
+- **Tilt:** stays below, in the stand on the desk and in rose's neck on the body. rose drops `rs00-headyaw` and keeps `rs00-headpitch`.
+- **Result:** one fewer actuator in the system, and skul alone can look around a room. The stand is just a foot plus a pitch joint.
+- **Fit:** nogn rises 12 mm (board z 58…114; posts now at x −48 and 33) and the pack rises to z 54. Clashes with the yaw drum are 0. The pack still pokes about 0.25 cm³ through the shell at the occiput; trim it at the next pass.
+- **USB-C:** now on the egg's back, just below the occipital curve (z 34), as a 9.2 × 3.4 receptacle slot with an internal boss. It powers skul directly with USB PD; the stand takes 48 V + CAN back down through the chuk. The foot's USB-C is removed.
+- **Mock:** `desk/desk_neck.sh` → `renders/desk-neck.png`.
+- **Open:**
+  - cable wrap through the yaw (slip ring vs a ±200° stop);
+  - yaw RS00 heat in a closed printed shell;
+  - USB PD at 48 V EPR versus a boost on 20 V.

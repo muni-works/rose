@@ -1,6 +1,6 @@
 #!/bin/sh
-# skul on its desk neck (2026-12-18): weighted foot (USB-C PD in at the back) -> yaw drum -> pitch drum on a yoke ->
-# chuk collar + orange ring -> egg. The neck is rose's own 2-DoF neck module reused; skul stays a passive head.
+# skul on its desk stand, neck flipped (Cam 2026-12-18): weighted foot -> pitch drum on a yoke -> chuk collar + orange
+# ring -> egg, which pans on the yaw RS00 inside its own base. USB-C sits on the egg's back, below the occiput.
 # -> desk/renders/desk-neck.png (black 3/4, white 3/4, side looking up, back with USB-C)
 set -e
 R=${VCAD_RENDER:?}; V=${VCAD:?}; PY=${PYTHON:-python3}
@@ -13,9 +13,7 @@ PZ=74.0   # pitch axis height
 nk() { # $1 shell colour, $2 pitch deg
   echo "$MAT"
   echo "[root [translate 0.0 0.0 0.0 [cylinder 52.0 18.0]] \"$1\"]"                                   # foot Ø104 x 18, steel slug inside
-  echo "[root [translate -53.0 -4.5 6.0 [cube 4.0 9.0 3.2]] \"port\"]"                               # USB-C receptacle at the back
-  echo "[root [translate 0.0 0.0 18.0 [cylinder 30.0 26.0]] \"anod\"]"                                # yaw drum (RS00)
-  echo "[root [translate 0.0 0.0 44.0 [cylinder 22.0 6.0]] \"$1\"]"
+  echo "[root [translate 0.0 0.0 18.0 [cylinder 22.0 32.0]] \"$1\"]"
   echo "[root [translate -11.0 -33.0 50.0 [cube 22.0 66.0 6.0]] \"$1\"]"                               # yoke bridge
   echo "[root [translate -11.0 -33.0 50.0 [cube 22.0 6.0 30.0]] \"$1\"] [root [translate -11.0 27.0 50.0 [cube 22.0 6.0 30.0]] \"$1\"]"
   echo "[root [translate 0.0 27.0 $PZ [rotate 90.0 0.0 0.0 [cylinder 24.0 54.0]]] \"anod\"]"         # pitch drum (RS00) between the cheeks
