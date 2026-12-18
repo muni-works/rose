@@ -5,7 +5,7 @@ kore v0 is muni's compute module: an RK3588 board, 69.6 × 45 mm, in the Jetson 
 Status, 2026-12-17: **schematic exported (`kore.kicad_sch`, `kore.pdf`), not laid out.**
 - `build.sh` runs with the vcad CLI from ~/Developer/vcad/.frog/worktrees/tang-expr-bump (`VCAD=.../target/release/vcad sh build.sh`).
 - netcheck passes: 2971 pins, 452 nets.
-- ERC: 32 errors, all `power_pin_not_driven` (rails come through passives and the edge connector; no PWR_FLAGs yet). The rest are warnings: missing `vcad`/`kore` library entries in the KiCad config, Bidirectional-to-Power-out pin types, and EFUSE_PG left unconnected on purpose.
+- ERC: 0 errors (32 rails carry a PWR_FLAG, since they come through passives and the edge connector). Warnings remain: missing `vcad`/`kore` library entries in the KiCad config, Bidirectional-to-Power-out pin types, and EFUSE_PG left unconnected on purpose.
 - All 14 symbols come from pin tables in `lib/`. The six small parts (PI6C557-05B, LSF0108, LSF0102, TPS25947, HYM8563, RTL8211F) are read from their vendor datasheets; each csv names its source.
 - The netlist checks in "Checks" below ran against `kore.loon` directly.
 

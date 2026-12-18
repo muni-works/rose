@@ -392,6 +392,9 @@ pin(237, 'POWER_EN', '~3.0 V high = on; 100k to GND on nogn')
 flag('VDD_IN')
 flag('GND')
 flag('VCC_SYSIN')
+# ERC: rails fed through passives/regulators with passive output pins get a PWR_FLAG each
+for _n in ['AVDD1V8_DDR_PLL_S0', 'EMMC_VDDI', 'PHY_AVDD10', 'PHY_AVDD33', 'PHY_VCCIO', 'PHY_VDD10', 'RTC_VDD', 'VCC1V8_PMU_DDR_S3', 'VCC3V3_PCIECLK', 'VCC_1V1_NLDO_S3', 'VCC_1V8_S3', 'VCC_2V0_PLDO_S3', 'VCC_3V3_PMU', 'VCC_3V3_S3', 'VDD2L_DDR_S3', 'VDD2_DDR_S3', 'VDDQ_DDR_CKE_S3', 'VDDQ_DDR_S0', 'VDD_CPU_BIG0_MEM_S0', 'VDD_CPU_BIG0_S0', 'VDD_CPU_BIG1_MEM_S0', 'VDD_CPU_BIG1_S0', 'VDD_CPU_LIT_MEM_S0', 'VDD_CPU_LIT_S0', 'VDD_DDR_S0', 'VDD_GPU_MEM_S0', 'VDD_GPU_S0', 'VDD_LOGIC_S0', 'VDD_NPU_MEM_S0', 'VDD_NPU_S0', 'VDD_VDENC_MEM_S0', 'VDD_VDENC_S0']:
+    flag(_n)
 decouple('VCC_SYSIN', '3x22u', '100n')
 
 # ================================================================ RK806-1 [brain, after ROCK 5C/5B]

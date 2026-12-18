@@ -230,6 +230,70 @@
   #["1" "GND"]]
 [part "PF3" "power:PWR_FLAG" "PWR_FLAG" ""
   #["1" "VCC_SYSIN"]]
+[part "PF4" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "AVDD1V8_DDR_PLL_S0"]]
+[part "PF5" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "EMMC_VDDI"]]
+[part "PF6" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "PHY_AVDD10"]]
+[part "PF7" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "PHY_AVDD33"]]
+[part "PF8" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "PHY_VCCIO"]]
+[part "PF9" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "PHY_VDD10"]]
+[part "PF10" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "RTC_VDD"]]
+[part "PF11" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VCC1V8_PMU_DDR_S3"]]
+[part "PF12" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VCC3V3_PCIECLK"]]
+[part "PF13" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VCC_1V1_NLDO_S3"]]
+[part "PF14" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VCC_1V8_S3"]]
+[part "PF15" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VCC_2V0_PLDO_S3"]]
+[part "PF16" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VCC_3V3_PMU"]]
+[part "PF17" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VCC_3V3_S3"]]
+[part "PF18" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD2L_DDR_S3"]]
+[part "PF19" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD2_DDR_S3"]]
+[part "PF20" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDDQ_DDR_CKE_S3"]]
+[part "PF21" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDDQ_DDR_S0"]]
+[part "PF22" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_CPU_BIG0_MEM_S0"]]
+[part "PF23" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_CPU_BIG0_S0"]]
+[part "PF24" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_CPU_BIG1_MEM_S0"]]
+[part "PF25" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_CPU_BIG1_S0"]]
+[part "PF26" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_CPU_LIT_MEM_S0"]]
+[part "PF27" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_CPU_LIT_S0"]]
+[part "PF28" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_DDR_S0"]]
+[part "PF29" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_GPU_MEM_S0"]]
+[part "PF30" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_GPU_S0"]]
+[part "PF31" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_LOGIC_S0"]]
+[part "PF32" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_NPU_MEM_S0"]]
+[part "PF33" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_NPU_S0"]]
+[part "PF34" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_VDENC_MEM_S0"]]
+[part "PF35" "power:PWR_FLAG" "PWR_FLAG" ""
+  #["1" "VDD_VDENC_S0"]]
 [part "C35" "Device:C" "22u" "Capacitor_SMD:C_0603_1608Metric"
   #["1" "VCC_SYSIN" "2" "GND"]]
 [part "C36" "Device:C" "22u" "Capacitor_SMD:C_0603_1608Metric"
