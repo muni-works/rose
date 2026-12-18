@@ -124,6 +124,8 @@ def main():
     if '(stackup' not in t:
         t = t.replace('\t(setup\n', '\t(setup\n' + STACKUP, 1)
     t = '\n'.join(l for l in t.split('\n') if TAG not in l)
+    # the edge connector's designator would print across the fingers: move it to the fab layer
+    t = re.sub(r'(\(property "Reference" "J_EDGE"\n\t\t\t\(at [^\n]*\n\t\t\t\(layer )"F\.SilkS"', r'\1"F.Fab"', t)
     block = '\n'.join(art())
     k = t.rstrip().rfind(')')
     t = t[:k].rstrip() + '\n' + block + '\n)\n'

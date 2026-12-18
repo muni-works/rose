@@ -66,7 +66,7 @@ python3 gen_kore.py && python3 place.py
 VCAD_KICAD_SYMBOLS=$PWD/lib VCAD_KICAD_FOOTPRINTS=$PWD vcad export kore.loon kore.kicad_pcb
 python3 models3d.py && python3 art.py
 ```
-`models3d.py` attaches VRML box models (heights [E]) to the packages KiCad has no model for. `art.py` sets the black mask, ENIG and the silk art. Renders: `render/place_{top,bottom}.png` and `render/iso_{top,bottom}.png`.
+`models3d.py` builds VRML models for the packages KiCad lacks: a ball field, substrate, die and land-side caps on the SoC, and dot-matrix laser markings. Heights are [E]. After changing a model, clear `~/Library/Caches/kicad/9.0/3d`, or KiCad renders the old one. `art.py` sets the black mask, ENIG and the silk art. Renders: `render/place_{top,bottom}.png` and `render/iso_{top,bottom}.png`.
 - **Mechanics** come from the Jetson Orin Nano module drawing (DS-11105-001 v1.5 §5.5) [S].
   - The SoC sits on the module's GPU centroid, so a Jetson thermal plate lands on it.
   - Holes: 4× Ø3.2 plate holes and 2× Ø2.75 standoff holes on the far edge.
