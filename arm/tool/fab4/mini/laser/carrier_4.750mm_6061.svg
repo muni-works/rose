@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 19 30" width="19mm" height="30mm">
+<title>carrier 4.750 mm 6061 x2</title><rect x="0" y="0" width="9" height="20" fill="none" stroke="#bbb" stroke-dasharray="4 3"/>
+<g fill="none" stroke="#e8590c" stroke-width="0.6">
+<line x1="0.00" y1="0.00" x2="0.00" y2="17.63"/>
+<line x1="0.00" y1="17.63" x2="4.00" y2="17.63"/>
+<line x1="4.00" y1="17.63" x2="4.00" y2="20.13"/>
+<line x1="4.00" y1="20.13" x2="8.80" y2="20.13"/>
+<line x1="8.80" y1="20.13" x2="8.80" y2="17.63"/>
+<line x1="8.80" y1="17.63" x2="8.80" y2="17.53"/>
+<line x1="8.80" y1="17.53" x2="8.80" y2="0.00"/>
+<line x1="8.80" y1="0.00" x2="0.00" y2="0.00"/>
+</g></svg>
