@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140.0" height="962.0" font-family="Helvetica"><rect width="100%" height="100%" fill="#fff"/>
+<text x="30.0" y="32.0" font-size="15" font-weight="bold">1  Spine as SPEC: limbs off the sides, pack + neck at the base</text>
+<rect x="30.0" y="60.0" width="510.0" height="336.0" rx="24.0" fill="#2e5c3a" stroke="#123" stroke-width="2"/>
+<circle cx="51.0" cy="81.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="51.0" cy="81.0" r="9.600000000000001" fill="#fff"/>
+<circle cx="519.0" cy="81.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="519.0" cy="81.0" r="9.600000000000001" fill="#fff"/>
+<circle cx="51.0" cy="375.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="51.0" cy="375.0" r="9.600000000000001" fill="#fff"/>
+<circle cx="519.0" cy="375.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="519.0" cy="375.0" r="9.600000000000001" fill="#fff"/>
+<rect x="72.0" y="60.0" width="54.0" height="45.0" fill="#6c8ebf" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="99.0" y="87.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">USB-C</text>
+<rect x="132.0" y="60.0" width="120.0" height="24.0" fill="#999" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="192.0" y="77.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">btns</text>
+<rect x="258.0" y="60.0" width="78.0" height="18.0" fill="#999" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="297.0" y="74.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">LEDs</text>
+<rect x="342.0" y="60.0" width="48.0" height="24.0" fill="#c33" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="366.0" y="77.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">STOP</text>
+<rect x="396.0" y="60.0" width="96.0" height="196.79999999999998" fill="#6c8ebf" fill-opacity="0.85" stroke="#ff0000" stroke-width="4"/>
+<text x="444.0" y="156.39999999999998" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">RJ45 PoE</text>
+<text x="444.0" y="170.39999999999998" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">(to nogn)</text>
+<rect x="30.0" y="114.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="67.5" y="165.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">L arm</text>
+<rect x="30.0" y="222.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="67.5" y="273.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">L leg</text>
+<rect x="465.0" y="114.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#ff0000" stroke-width="4"/>
+<text x="502.5" y="165.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">R arm</text>
+<rect x="465.0" y="261.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="502.5" y="312.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">R leg</text>
+<rect x="126.0" y="230.39999999999998" width="124.80000000000001" height="165.60000000000002" fill="#d9534f" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="188.39999999999998" y="318.20000000000005" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">PACK XT90</text>
+<rect x="300.0" y="321.0" width="93.0" height="75.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="346.5" y="363.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">neck</text>
+<text x="30.0" y="418.0" font-size="14" fill="#c00" font-weight="bold">COLLIDES (red)</text>
+<text x="30.0" y="438.0" font-size="12" fill="#333">RJ45 (33 mm deep, u61-77) blocks the right edge above v33: R arm can't fit</text>
+<text x="600.0" y="32.0" font-size="15" font-weight="bold">2  Spine, RJ45 moved to u36-52 (top row reshuffled)</text>
+<rect x="600.0" y="60.0" width="510.0" height="336.0" rx="24.0" fill="#2e5c3a" stroke="#123" stroke-width="2"/>
+<circle cx="621.0" cy="81.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="621.0" cy="81.0" r="9.600000000000001" fill="#fff"/>
+<circle cx="1089.0" cy="81.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="1089.0" cy="81.0" r="9.600000000000001" fill="#fff"/>
+<circle cx="621.0" cy="375.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="621.0" cy="375.0" r="9.600000000000001" fill="#fff"/>
+<circle cx="1089.0" cy="375.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="1089.0" cy="375.0" r="9.600000000000001" fill="#fff"/>
+<rect x="642.0" y="60.0" width="54.0" height="45.0" fill="#6c8ebf" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="669.0" y="87.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">USB-C</text>
+<rect x="702.0" y="60.0" width="102.0" height="24.0" fill="#999" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="753.0" y="77.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">btns</text>
+<rect x="816.0" y="60.0" width="96.0" height="196.79999999999998" fill="#6c8ebf" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="864.0" y="156.39999999999998" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">RJ45 PoE</text>
+<text x="864.0" y="170.39999999999998" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">(to nogn)</text>
+<rect x="918.0" y="60.0" width="54.0" height="18.0" fill="#999" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="945.0" y="74.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">LEDs</text>
+<rect x="978.0" y="60.0" width="48.0" height="24.0" fill="#c33" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="1002.0" y="77.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">STOP</text>
+<rect x="600.0" y="114.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="637.5" y="165.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">L arm</text>
+<rect x="600.0" y="222.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="637.5" y="273.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">L leg</text>
+<rect x="1035.0" y="114.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="1072.5" y="165.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">R arm</text>
+<rect x="1035.0" y="222.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="1072.5" y="273.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">R leg</text>
+<rect x="684.0" y="230.39999999999998" width="124.80000000000001" height="165.60000000000002" fill="#d9534f" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="746.4" y="318.20000000000005" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">PACK XT90</text>
+<rect x="900.0" y="321.0" width="93.0" height="75.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="946.5" y="363.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">neck</text>
+<text x="600.0" y="418.0" font-size="14" fill="#1a7f37" font-weight="bold">FITS</text>
+<text x="600.0" y="438.0" font-size="12" fill="#333">SPEC change: top-edge order USB, buttons, RJ45, LEDs, STOP</text>
+<text x="30.0" y="493.0" font-size="15" font-weight="bold">3  Spine, neck up top beside the RJ45 (brain link)</text>
+<rect x="30.0" y="521.0" width="510.0" height="336.0" rx="24.0" fill="#2e5c3a" stroke="#123" stroke-width="2"/>
+<circle cx="51.0" cy="542.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="51.0" cy="542.0" r="9.600000000000001" fill="#fff"/>
+<circle cx="519.0" cy="542.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="519.0" cy="542.0" r="9.600000000000001" fill="#fff"/>
+<circle cx="51.0" cy="836.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="51.0" cy="836.0" r="9.600000000000001" fill="#fff"/>
+<circle cx="519.0" cy="836.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="519.0" cy="836.0" r="9.600000000000001" fill="#fff"/>
+<rect x="72.0" y="521.0" width="48.0" height="45.0" fill="#6c8ebf" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="96.0" y="548.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">USB</text>
+<rect x="126.0" y="521.0" width="78.0" height="24.0" fill="#999" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="165.0" y="538.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">btns+LEDs</text>
+<rect x="210.0" y="521.0" width="42.0" height="24.0" fill="#c33" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="231.0" y="538.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">STOP</text>
+<rect x="258.0" y="521.0" width="96.0" height="196.79999999999998" fill="#6c8ebf" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="306.0" y="624.4" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">RJ45</text>
+<rect x="378.0" y="521.0" width="93.0" height="75.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="424.5" y="563.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">neck</text>
+<rect x="30.0" y="575.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="67.5" y="626.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">L arm</text>
+<rect x="30.0" y="701.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="67.5" y="752.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">L leg</text>
+<rect x="465.0" y="611.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="502.5" y="662.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">R arm</text>
+<rect x="465.0" y="719.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="502.5" y="770.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">R leg</text>
+<rect x="114.0" y="691.4" width="124.80000000000001" height="165.60000000000002" fill="#d9534f" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="176.39999999999998" y="779.2" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">PACK XT90</text>
+<text x="30.0" y="879.0" font-size="14" fill="#1a7f37" font-weight="bold">FITS</text>
+<text x="30.0" y="899.0" font-size="12" fill="#333">SPEC change: UI squeezed to u7-37, RJ45 u38-54, neck XT30 u58-74</text>
+<text x="600.0" y="493.0" font-size="15" font-weight="bold">4  Not biomimetic: XT90 + 3 XT30 at the base, 1 XT30 per side</text>
+<rect x="600.0" y="521.0" width="510.0" height="336.0" rx="24.0" fill="#2e5c3a" stroke="#123" stroke-width="2"/>
+<circle cx="621.0" cy="542.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="621.0" cy="542.0" r="9.600000000000001" fill="#fff"/>
+<circle cx="1089.0" cy="542.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="1089.0" cy="542.0" r="9.600000000000001" fill="#fff"/>
+<circle cx="621.0" cy="836.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="621.0" cy="836.0" r="9.600000000000001" fill="#fff"/>
+<circle cx="1089.0" cy="836.0" r="15.600000000000001" fill="#d4b84a"/><circle cx="1089.0" cy="836.0" r="9.600000000000001" fill="#fff"/>
+<rect x="642.0" y="521.0" width="54.0" height="45.0" fill="#6c8ebf" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="669.0" y="548.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">USB-C</text>
+<rect x="702.0" y="521.0" width="120.0" height="24.0" fill="#999" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="762.0" y="538.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">btns</text>
+<rect x="828.0" y="521.0" width="78.0" height="18.0" fill="#999" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="867.0" y="535.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">LEDs</text>
+<rect x="912.0" y="521.0" width="48.0" height="24.0" fill="#c33" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="936.0" y="538.0" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">STOP</text>
+<rect x="966.0" y="521.0" width="96.0" height="196.79999999999998" fill="#6c8ebf" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="1014.0" y="617.4" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">RJ45 PoE</text>
+<text x="1014.0" y="631.4" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">(to nogn)</text>
+<rect x="636.6" y="782.0" width="93.0" height="75.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="683.1" y="824.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">port 1</text>
+<rect x="730.2" y="691.4" width="124.80000000000001" height="165.60000000000002" fill="#d9534f" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="792.6" y="779.2" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">PACK</text>
+<rect x="855.6" y="782.0" width="93.0" height="75.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="902.1" y="824.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">port 2</text>
+<rect x="949.2" y="782.0" width="93.0" height="75.0" fill="#e8a33d" fill-opacity="0.85" stroke="#ff0000" stroke-width="4"/>
+<text x="995.7" y="824.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">neck</text>
+<rect x="600.0" y="575.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#222" stroke-width="1.2"/>
+<text x="637.5" y="626.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">port 3</text>
+<rect x="1035.0" y="719.0" width="75.0" height="93.0" fill="#e8a33d" fill-opacity="0.85" stroke="#ff0000" stroke-width="4"/>
+<text x="1072.5" y="770.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">port 4</text>
+<text x="600.0" y="879.0" font-size="14" fill="#c00" font-weight="bold">COLLIDES (red)</text>
+<text x="600.0" y="899.0" font-size="12" fill="#333">misses by ~1.2 mm (port 4 vs neck), even with everything pushed left</text>
+<text x="30" y="947.0" font-size="12" fill="#555">85x56 to scale, top = shell edge. Orange XT30(2+2) 15.5x12.5, red XT90(2+2) 20.8x27.6, blue RJ45 (Bel, 33 mm deep), gold M3 keep-outs. Collision check is automatic.</text></svg>
