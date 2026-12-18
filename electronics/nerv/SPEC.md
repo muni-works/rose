@@ -10,11 +10,12 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 - **120 × 75 mm** (grown from 85 × 56, Cam 2026-12-17): the parts need ~10,000 mm² against 9,520 mm² on both sides of 85 × 56; see `viz/room_options.png`. M3 holes at the corners, r4. STANDARD.md (nogn) still says 85 × 56; nogn has been told.
 
 ## Edges
-- **Top edge (faces the shell; within 5 mm of it), left → right, u ranges:** USB-C 7–16 · power/mode/pair 17–34 · RJ45 PoE out 36–52 · status LEDs 53–62 · STOP 63–71 (recessed, red). Buttons are right-angle side-actuated; LEDs are edge-emitting for short light pipes. *(Changed 2026-12-17, Cam picked option 2 of `viz/port_options.png`: the 33 mm-deep RJ45 at 61–77 blocked the right-edge ports.)*
+- **Top edge (faces the shell; within 5 mm of it), left → right, mm from the left edge of 120:** USB-C 8.7–19.3 · power/mode/pair 20–33 · status LEDs 34.5–48 · STOP 49.5–53.5 (recessed, red) · RJ45 PoE out 91.5–110.5. Buttons are right-angle side-actuated; LEDs are edge-emitting for short light pipes. *(Spine layout, Cam 2026-12-17: the RJ45 moved to the top-right so the 48 V spine runs up the centre; replaces the option-2 order used on 85 × 56.)*
 - **Ports, spinal-cord layout (biomimetic; Cam 2026-12-17).** The bottom-edge wall as first written (4× XT30 + neck + XT90 = 98 mm) does not fit 85 mm. Limb ports branch off the sides, and pack and neck sit at the base:
   - left edge: left arm, left leg
   - right edge: right arm, right leg
-  - bottom: XT90PW(2+2)-M.G.Y pack in (LCSC C3040694) and the neck XT30
+  - bottom: XT90PW(2+2)-M.G.Y pack in (LCSC C3040694) at the centre (x 56), neck XT30 beside it (x 74.5)
+  - arms at y 46, legs at y 61.5 on both side edges (mirrored)
   - all ports are XT30PW(2+2)-M, 5 actuator chains max
 - **Back:** back-panel header (DNP; only for bodies where nerv is buried), aux I/O (UART, I²C, GPIO, 3V3), SWD pads, ELRS U.FL.
 

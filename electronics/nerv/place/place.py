@@ -14,24 +14,37 @@ from area import comps, fp_path
 HERE = os.path.dirname(os.path.abspath(__file__)); V03 = os.path.dirname(HERE)
 W = float(sys.argv[1]) if len(sys.argv) > 1 else 120.0
 H = float(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith('-') else 75.0
-MARGIN, GAP = 0.6, 0.25
+MARGIN, GAP = 0.6, 0.35
 BEGIN, END = ';; ---- placement (place/place.py)', ';; ---- end placement'
 THT = {'J1', 'J11', 'J12', 'J13', 'J14', 'J15', 'J2', 'J3', 'H1', 'H2', 'H3', 'H4'}
 BACK_NO = {'U7', 'U22', 'U23', 'L1', 'L3', 'Q1', 'Q2', 'Q3', 'F1'}   # heat stays on top
 RAILS = {'GND', '+3V3', '+5V', 'VDDA', 'VBUS48', 'VPSE54', 'VIN', 'VIN_F'}
 
 def anchors(W, H):
-    """nerv 120x75 (grown, Cam 2026-12-17; was 85x56), spinal-cord port layout (SPEC, option 2). Top = shell edge."""
+    """nerv 120x75 spine layout (Cam 2026-12-17). Top = shell edge. The 48 V spine runs up the centre:
+    J1 pack -> F1 -> Q1 ideal diode, flanked by Q2/Q3 hot-swap like a vertebra. Limb ports branch off both
+    sides as mirrored rows (connector, FET B, FET A, TPS48111, shunt toward the spine). MCU top-left
+    (brain stem under the UI), PoE + RJ45 top-right. Neck port beside the pack."""
+    X = 56.0                                          # spine centre
     a = {
-        # top edge: USB-C 7-16, buttons 17-34, RJ45 36-52, LEDs 53-62, STOP 63-71
-        'J3': ('T', 14.0, 'F'), 'SW2': ('T', 21.8, 'F'), 'SW3': ('T', 26.3, 'F'), 'SW4': ('T', 30.8, 'F'),
-        'J2': ('T', 44.0, 'F'), 'SW1': ('T', 72.0, 'F'),
-        'D30': ('T', 56.0, 'F'), 'D31': ('T', 59.5, 'F'), 'D32': ('T', 63.0, 'F'), 'D33': ('T', 66.5, 'F'),
-        # spine: limbs off the sides, pack + neck at the base
-        'J11': ('L', 18.0, 'F'), 'J12': ('L', 46.0, 'F'), 'J13': ('R', 18.0, 'F'), 'J14': ('R', 46.0, 'F'),
-        'J1': ('B', 40.0, 'F'), 'J15': ('B', 80.0, 'F'),
+        'J3': ('T', 14.0, 'F'), 'SW2': ('T', 22.0, 'F'), 'SW3': ('T', 26.5, 'F'), 'SW4': ('T', 31.0, 'F'),
+        'D30': ('T', 36.0, 'F'), 'D31': ('T', 39.5, 'F'), 'D32': ('T', 43.0, 'F'), 'D33': ('T', 46.5, 'F'),
+        'SW1': ('T', 51.5, 'F'), 'J2': ('T', 101.0, 'F'),
+        'J1': ('B', X, 'F'), 'J15': ('B', 74.5, 'F'),
+        'F1': (X, 33.3, 90, 'F'), 'Q1': (X, 16.5, 90, 'F'), 'Q2': (X - 12.5, 16.5, 90, 'F'), 'Q3': (X + 12.5, 16.5, 90, 'F'),
+        'U7': (27.0, 20.0, 0, 'F'),
+        'L3': (83.0, 9.5, 0, 'F'), 'U22': (80.0, 22.5, 0, 'F'),            # PoE boost under the RJ45's shoulder
         'H1': (3.5, 3.5, 0, 'F'), 'H2': (W - 3.5, 3.5, 0, 'F'), 'H3': (3.5, H - 3.5, 0, 'F'), 'H4': (W - 3.5, H - 3.5, 0, 'F'),
+        # neck block above its port
+        'Q25': (72.5, 52.0, 0, 'F'), 'Q15': (72.5, 45.5, 0, 'F'), 'U15': (72.5, 49.0, 0, 'B'),
     }
+    rows = {1: ('L', 46.0), 2: ('L', 61.5), 3: ('R', 46.0), 4: ('R', 61.5)}      # port n: L/R arm, L/R leg
+    for n, (side, y) in rows.items():
+        a['J1%d' % n] = (side, y, 'F')
+        m = (lambda x: x) if side == 'L' else (lambda x: W - x)
+        r = 0 if side == 'L' else 180
+        a['Q2%d' % n] = (m(22.0), y, 90 + r, 'F'); a['Q1%d' % n] = (m(28.0), y, 90 + r, 'F')
+        a['U1%d' % n] = (m(34.5), y, r, 'F'); a['RS1%d' % n] = (m(34.5), y - 7.0, r, 'F')
     return a
 
 POURS = []
