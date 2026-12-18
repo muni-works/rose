@@ -526,7 +526,10 @@ def build():
     z = Z_SH
     T = T_PL
     # ---- base: 6 mm foot, the yaw RS04 back-mounted on it, printed cassette collar
-    foot_holes = pattern(0.0, 0.0, J1M['back']) + [circ(0.0, 0.0, 0.040)] + \
+    # cable bore under J1: r 40, or inside the motor's back bolt circle with a 4 mm web (2026-12-18: the mini's EL05
+    # back pattern, bc 38.5, sat inside the r 40 bore - its J1 bolts had no metal)
+    r_bore = min(0.040, J1M['back'][1] / 2 - J1M['back'][2] / 2 - 0.004)
+    foot_holes = pattern(0.0, 0.0, J1M['back']) + [circ(0.0, 0.0, r_bore)] + \
         [circ(R_FOOT_BOLTS * math.cos(a), R_FOOT_BOLTS * math.sin(a), 0.0033) for a in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4)]
     if PEDESTAL:
         foot_holes += foot_slots()
@@ -542,6 +545,8 @@ def build():
     rd = J1M['d'] / 2 + 0.010
     # lymb-mini: a small yaw motor under a wide (twin) shoulder - the disc grows to carry the tower plates' tabs
     rd = max(rd, math.hypot(SH_CA + T, TAB_L / 2 + 0.012) + 1.5 * T + 0.0005)
+    if V10:   # the v10 towers' tabs sit at +-22 mm: keep 1.5 T of rim past their slots' outer corners (2026-12-18: 2.5 mm on the mini)
+        rd = max(rd, math.hypot(max(SH_CA, SH_CB) + T + 0.0001, 0.022 + TAB_L / 2) + 1.5 * T + 0.0005)
     ks = rd / 0.070                                 # turret features scale with the disc (1.0 on the full arm)
     tx_max = math.sqrt((rd - 1.5 * T - 0.0005) ** 2 - (SH_CA + T) ** 2) - TAB_L / 2 - 0.001   # slot corners keep a rim web
     tower_tabs_x = (-min(0.040 * ks, tx_max), min(0.040 * ks, tx_max))
@@ -661,6 +666,9 @@ def upper_v10():
     return P
 
 
+PED_RB = 0.094   # the desk pedestal's round base plate (v10.2); the desk puck's skin clears it (skin_v10)
+
+
 def pedestal():
     """Desk pedestal under the foot (v10): a square tube of four 3 mm plates, tabbed up through the
     1/4" foot and down through a 3 mm base plate that bolts to the table. Fixed - part of 'base'.
@@ -695,7 +703,7 @@ def pedestal():
     slots = [rect(sx * c, tx, T + 0.0002, SLOT_L) for sx in (1, -1) for tx in tabs] + \
             [rect(tx, sy * c, SLOT_L, T + 0.0002) for sy in (1, -1) for tx in tabs]
     bolts = [circ(0.084 * math.cos(a), 0.084 * math.sin(a), 0.0033) for a in (0.0, math.pi / 2, math.pi, 3 * math.pi / 2)]
-    Rb = 0.094                                   # v10.2: round, inside the desk puck
+    Rb = PED_RB                                  # v10.2: round, inside the desk puck
     P.append(('base', 'base', (0.0, 0.0, -H - T), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0),
               [('arc', (Rb, 0.0), (-Rb, 0.0), (0.0, 0.0), True), ('arc', (-Rb, 0.0), (Rb, 0.0), (0.0, 0.0), True)],
               (0.0, 0.0, T), slots + bolts + [circ(0.0, 0.0, 0.040)]))
