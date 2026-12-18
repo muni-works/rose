@@ -105,7 +105,11 @@
     "netclass_patterns": [
       {
         "netclass": "HV",
-        "pattern": "VBUS48"
+        "pattern": "BRK_R"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VBUS"
       },
       {
         "netclass": "HV",
@@ -113,11 +117,31 @@
       },
       {
         "netclass": "HV",
-        "pattern": "VIN_F"
+        "pattern": "VIN_IN"
       },
       {
         "netclass": "HV",
-        "pattern": "VPSE54"
+        "pattern": "VIN_S"
+      },
+      {
+        "netclass": "P5A",
+        "pattern": "PD_VBUS"
+      },
+      {
+        "netclass": "P5A",
+        "pattern": "VSERVO"
+      },
+      {
+        "netclass": "P1A",
+        "pattern": "+5V"
+      },
+      {
+        "netclass": "P1A",
+        "pattern": "USB_VBUS"
+      },
+      {
+        "netclass": "P1A",
+        "pattern": "VHAT"
       }
     ]
   },
