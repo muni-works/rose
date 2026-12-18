@@ -44,8 +44,9 @@ Z_LUG = (-8.6 + LEAF_T, -6.2)   # seated: lug bottom on the leaf top (-7.85), lu
 R_LUG1 = R_BORE - 0.3          # lug outer radius 28.1
 R_LATCH, A_LATCH, D_LATCH = 21.5, 20.0, 3.0    # latch pin: r 21.5 at 20 deg (between the r 21.5 pogo tracks)
 # pogo pins (adapter frame angle, radius, net, pad arc as degrees before the locked position)
-POGO = [(90, 18.5, 'GND', 47), (150, 18.5, '48V', 30), (210, 18.5, 'CANH', 30), (270, 18.5, 'CANL', 30),
-        (90, 21.5, 'EN', 4), (150, 21.5, 'MOT_A', 30), (210, 21.5, 'MOT_B', 30)]
+# line-wide 10-position map (README §1c; agreed with nogn 2026-12-18): a pair sits on one angle, one wire per radius
+POGO = [(90, 18.5, 'GND', 47), (150, 18.5, '48V', 30), (210, 18.5, 'CANH', 30), (270, 18.5, 'T1_N', 30), (330, 18.5, 'ESTOP', 30),
+        (90, 21.5, 'EN', 4), (150, 21.5, 'MOT_A', 30), (210, 21.5, 'CANL', 30), (270, 21.5, 'T1_P', 30), (330, 21.5, 'MOT_B', 30)]
 HARNESS_W = 9.0
 ARM = {'rs00': dict(n=6, pcd=27.0, hole=3.4, cb=6.0, cbd=3.2, pilot=0.0, pin_r=0.0),
        'el05': dict(n=6, pcd=24.0, hole=4.5, cb=7.5, cbd=3.7, pilot=17.7, pin_r=12.0)}[A.arm]

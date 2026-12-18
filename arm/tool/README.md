@@ -144,7 +144,7 @@ Rule: each pair of wires sits on one angle, one wire per radius, 3 mm apart. Eac
 | 270° | T1_N | T1_P (100BASE-T1, head) | 30° |
 | 330° | ESTOP (head, open = stop) | MOT_B | 30° |
 
-`gen_chuk3.py` still draws the earlier 7-pin set until it's updated to this map.
+`gen_chuk3.py` draws this map.
 
 `gen_chuk3.py`; renders `chuk3_rs00_locked_iso.png` and `chuk3_arm_face.png`. Modelled only. The ring is gone: **the tool turns**,
 like a camera lens. J7 can make the turn itself (tool in a dock, J7 +45°), so tool changes need no hand. By hand you twist
