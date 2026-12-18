@@ -46,7 +46,10 @@ SKIN_MATS = '\n'.join([
     '[material "drum" 0.071 0.071 0.075 0.6 0.4]',         # v10.8: 6061, black anodized satin (the heat-sinking drums + caps)
     '[material "puck" 0.06 0.062 0.066 0.6 0.38]',         # graphite (v10.7 and the body J1 ring)
     '[material "trim" 0.30 0.32 0.34 0.8 0.35]',           # gunmetal
-    '[material "accent" 1.0 0.144 0.0 0.0 0.35]',         # muni orange #ff6a00 in linear (the renderer is linear: 0.416 sRGB read as yellow) (Cam 2026-12-17, was Make green #39ff14) - the one accent, the tool-flange inlay
+    '[material "accent" 1.0 0.144 0.0 0.0 0.35]',
+    # 2026-12-18 (Cam: round-3 2): the hairline in each drum cap's ring groove - its own material so a colourway can make
+    # it the accent (LYMB_CAPRING=accent) or leave it a dark line (default)
+    '[material "capring" %s]' % ('1.0 0.144 0.0 0.0 0.35' if os.environ.get('LYMB_CAPRING') == 'accent' else '0.03 0.03 0.032 0.0 0.6'),         # muni orange #ff6a00 in linear (the renderer is linear: 0.416 sRGB read as yellow) (Cam 2026-12-17, was Make green #39ff14) - the one accent, the tool-flange inlay
     '[material "sheet_dark" 0.02 0.02 0.022 0.8 0.35]',    # 5052 plate, black anodized (shows only inside the ring pucks)
     '[material "cable_dark" 0.02 0.02 0.02 0.0 0.7]',      # black silicone harness
 ]) + '\n'
@@ -614,6 +617,26 @@ def skin_parts():
     LOFTS['wrist'] = dict(st=taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), kw=dict(origin=(0, 0, zs)), seams=[seam('J6')],
                           grid=((S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0))
     wv = wa.copy() if V108 else perforate(wa, (S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0, zs)[0]   # v10.8: sealed
+    if FINISH and 'tube' in ID and F.NUB:
+        # 2026-12-18 (Cam: round-3 1): a finished tool end - the wrist sleeve carries on past J7 as a turned lip round the
+        # nub, ending 1.5 mm behind the nub's face in a 45 deg chamfer: the nub reads as a recessed face, not a bare puck.
+        # The lip is the wrist's (it doesn't turn); it clears everything that turns with J7 by 0.8 mm.
+        x0 = wa.vertices[:, 0].max() - 1.0
+        x1 = xt + (F.T_PL + F.NUB_L) * 1e3 - float(os.environ.get('LYMB_ID_LIP_BACK', 1.5))
+        Vw = wa.vertices[wa.vertices[:, 0] > x0 - 2.0]
+        re = float(np.hypot(Vw[:, 1], Vw[:, 2] - zs).max())   # the end section's radius (its cap's centre vertex is in Vw too)
+        Pt = Pw('tool')
+        Pt = Pt[(Pt[:, 0] > x0 - 1.0) & (Pt[:, 0] < x1 + 1.0)]
+        rb_ = float(np.hypot(Pt[:, 1], Pt[:, 2] - zs).max()) + 0.8 if len(Pt) else 0.0
+        ch = min(2.5, re - rb_ - 1.2)
+        if ch > 0.8 and x1 > x0 + ch + 1.0:
+            prof = [(rb_, x0), (re, x0), (re, x1 - ch), (re - ch, x1), (rb_, x1), (rb_, x0)]   # closed
+            T_ = np.eye(4); T_[:3, :3] = [[0, 0, 1], [0, 1, 0], [-1, 0, 0]]; T_[:3, 3] = [0, 0, zs]   # revolve axis z -> x
+            lip = trimesh.creation.revolve(np.array(prof)[:, [0, 1]], sections=160).apply_transform(T_)
+            if lip.volume < 0:
+                lip.invert()
+            wv = _tm(Manifold(_mm(wv)) + Manifold(_mm(lip)))
+            LOFTS['_lip'] = dict(x0=x0, x1=x1, re=re, rb=rb_, ch=ch)
     out.append(('wrist', 'wrist', loc(wv, 'wrist'), 'skin'))
     c = np.array([xt, 0, zs])
     out.append(('ring-J7', 'wrist', loc(band(wa, 0, xt - 3.0, width=2.0, grow=0.4), 'wrist'), 'accent'))   # flush in the sleeve's own section
@@ -659,6 +682,13 @@ def skin_parts():
         if 'soft' in ID:
             dr, eyes = soft_drum(c, hy, Rp[j], eye='noeye' not in ID)
             out.append(('puck-' + j, owner, loc(dr, owner), 'skin' if 'mono' in ID else ('joint' if j in CAPS_ONLY else 'drum')))
+            if FINISH and 'tube' in ID:   # the cap ring: an annulus in the bottom half of each groove (the top 0.3 mm stays a
+                rg_ = Rp[j] - EDGE - 2.0   # shadow line whatever its colour)
+                for sg in (-1, 1):
+                    y0, y1 = sg * (hy - 0.6), sg * (hy - 0.3)
+                    a_, b_ = c + [0, min(y0, y1), 0], c + [0, max(y0, y1), 0]
+                    cr = Manifold(_mm(cyl(a_, b_, rg_ + 0.4, 160))) - Manifold(_mm(cyl(a_ - [0, 1, 0], b_ + [0, 1, 0], rg_ - 0.4, 160)))
+                    out.append(('capring-%s%+d' % (j, sg), owner, loc(_tm(cr), owner), 'capring'))
             for k_, e in enumerate(eyes):
                 out.append(('cap-%s%+d' % (j, 2 * k_ - 1), owner, loc(e, owner), 'trim'))
             continue
