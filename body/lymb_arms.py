@@ -26,7 +26,9 @@ CACHE = os.path.join(HERE, '.lymb')
 #   lymb-mini  mini: the lymb mini. No adapter: J1 (EL05) bolts to the torso side plate through its plate, where the
 #              body's own RS00 shoulder-pitch motor sat, and the chest's flank comes in to J1's face (flank(J)).
 ARMS = {'lymb': dict(env={'ROSE_ARM': 'v10'}, flank=186.6),
-        'lymb-mini': dict(env={'ROSE_ARM': 'lymb-mini', 'ROSE_ARM_MOTORS': 'RS03,RS02,RS00,RS00,EDU05,EDU05'}, flank=None, bare_j1=True)}
+        'lymb-mini': dict(env={'ROSE_ARM': 'lymb-mini-body'}, flank=None, bare_j1=True)}
+# lymb-mini-body (arm b342e34, Cam 2026-12-18): the mini's body arm. No wrist pitch (J6 bolted, its drum and yoke gone),
+# J2 -> J4 175, J4 -> nub face 186: 361 mm, the full rose's arm-to-height ratio. The desk lymb mini (471 mm) hung to the knee.
 # lymb mini on a body: J1 is an RS03, not the desk arm's EL05. On a desk J1 is a yaw and carries no gravity load; on
 # rose it is the shoulder pitch and carries the whole arm: 5.8 N.m straight out, empty. EL05 1.1 N.m continuous, one
 # RS02 4.4, RS03 12.5 (arm session, 2026-12-18).
