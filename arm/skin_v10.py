@@ -155,6 +155,7 @@ TUBE_M = float(os.environ.get('LYMB_ID_TUBE_M', 1.5))   # tube circles: standoff
 EDGE = float(os.environ.get('LYMB_ID_EDGE', 3.0))   # 2026-12-17 (Cam: 1-3): one edge roundover on every tube drum, collar and foot
 ROOTS = os.environ.get('LYMB_ID_ROOTS', '1') == '1'   # convex width-only bosses where each link meets its drum
 CRADLE = os.environ.get('LYMB_ID_CRADLE', '1') == '1'   # side cheeks cup the shoulder drum on the J1 collar
+FINISH = os.environ.get('LYMB_ID_FINISH', '1') == '1'   # 2026-12-18 (Cam: round-2 1-3): one base line, a crisp J3 groove, dished caps + ring, a finished fork
 TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '1') == '1'   # 2026-12-17 (Cam: "b is best"): round links, small stepped drums; CIRCLE=0 = round-ended ovals (more range)   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
 
 
@@ -436,11 +437,21 @@ def soft_drum(c, hy, R, eye=True):
     """ID 'soft': a drum turned in one piece - barrel, a soft edge (6 % of R), and a face recessed 1.2 mm
     inside a 2 mm land. Returns (drum, eye discs)."""
     re_, d, land = (max(3.0, 0.12 * R), 0.4, 0.8) if 'mono' in ID else (EDGE if 'tube' in ID else max(2.0, 0.06 * R), 1.2, 2.0)
+    fin = FINISH and 'tube' in ID
+    if fin:   # 2026-12-18 (Cam: round-2 2): a wider land carrying a hairline ring (0.8 wide, 0.6 deep, 2 mm inside the edge
+        land = 4.0   # round - later a status light), the face inside it dished 1 mm deeper at the centre
     Ri = R - re_ - land
     arc = lambda cy, sgn: [(R - re_ + re_ * math.cos(math.radians(t)), cy + sgn * re_ * math.sin(math.radians(t)))
                            for t in (np.linspace(90, 0, 8) if sgn < 0 else np.linspace(0, 90, 8))]
     prof = ([(0.0, -hy + d), (Ri - 0.6, -hy + d), (Ri, -hy)] + arc(-hy + re_, -1)
             + arc(hy - re_, 1) + [(Ri, hy), (Ri - 0.6, hy - d), (0.0, hy - d)])
+    if fin:
+        rg, gw, gd, dd = R - re_ - 2.0, 0.4, 0.6, float(os.environ.get('LYMB_ID_DISH', 1.0))
+        dish = [(r_, d + dd * 0.5 * (1 + math.cos(math.pi * r_ / (Ri - 0.6)))) for r_ in np.linspace(0.0, Ri - 0.6, 14)]
+        groove = [(rg - gw, 0.0), (rg - gw, gd), (rg + gw, gd), (rg + gw, 0.0)]
+        lo_ = [(r_, -hy + z_) for r_, z_ in dish] + [(Ri, -hy)] + [(r_, -hy + z_) for r_, z_ in groove]
+        hi_ = [(r_, hy - z_) for r_, z_ in groove[::-1]] + [(Ri, hy)] + [(r_, hy - z_) for r_, z_ in dish[::-1]]
+        prof = lo_ + arc(-hy + re_, -1) + arc(hy - re_, 1) + hi_
     T = np.eye(4); T[:3, :3] = [[1, 0, 0], [0, 0, 1], [0, -1, 0]]; T[:3, 3] = c    # revolve axis z -> y
     drum = trimesh.creation.revolve(np.array(prof), sections=128).apply_transform(T)
     eyes = []
@@ -537,6 +548,14 @@ def skin_parts():
         ua = seam_cut(ua, *seam(j))
     lo = halves(ua, 0, X3 - 0.75)[0]
     hi = halves(ua, 0, X3 + 0.75)[1]
+    if FINISH and 'tube' in ID:   # 2026-12-18 (Cam: round-2 1): the J3 parting line reads as one crisp groove, 3 mm wide and
+        # 0.7 mm deep with the 1.5 mm gap at its centre (was a bare hairline that read as an assembly gap)
+        V_ = ua.vertices[np.abs(ua.vertices[:, 0] - X3) < 2.0]
+        cy_, cz_ = V_[:, 1].mean(), V_[:, 2].mean()
+        rr_ = np.hypot(V_[:, 1] - cy_, V_[:, 2] - cz_).max()
+        gv = (Manifold(_mm(cyl([X3 - 1.5, cy_, cz_], [X3 + 1.5, cy_, cz_], rr_ + 5.0, 160)))
+              - Manifold(_mm(cyl([X3 - 2.0, cy_, cz_], [X3 + 2.0, cy_, cz_], rr_ - 0.7, 160))))
+        lo, hi = _tm(Manifold(_mm(lo)) - gv), _tm(Manifold(_mm(hi)) - gv)
     x3a, x3b = (F.X3_CP + F.T_PL) * 1e3 + 4.0, X3 - 4.0
     # v10.5: J3's dot-grid on every face but the front - inner, outer, back - at the denser 1.4 / 2.2 hex (37 % open):
     # ~0.95 of the old four-face 29 % grid's open area, so J3 stays at ~20 % derate (thermal_v10 J3_GRID 0.95).
@@ -728,7 +747,43 @@ def skin_parts():
         xb = max(r[2] + abs(r[3]) for r in LOFTS['upper']['st']) + 3.0
         cup = cup - Manifold.cube([2 * r1, 2 * yc, 400.0]).translate([0.0, -yc, zc_])
         cup = cup - Manifold.cube([2 * r1, 2 * yc, 400.0]).translate([-2 * r1, -yc, zs - xb])
-        if cup.volume() > 1.0:
+        if FINISH:
+            # 2026-12-18 (Cam: round-2 1 + 3): collar and cup are one turned-and-milled form - the J1 seam is the base's only
+            # line (the collar's rounded lid and the cup's start were two more) - and every edge of the cup (rim, slot lips,
+            # the slot floor's outer edge) gets the one EDGE radius. Built as a level set: the cup's half-spaces combined
+            # with a smooth max (k = 1.7 EDGE ~ a 3 mm fillet), so it only ever takes material away - no range spent.
+            k, Rs, zf, zb = 1.7 * EDGE, R + GAP, zc_, zs - xb
+            zl = min(max(zo + 2.0, zs - Rs + 3.0), zf - 3.0)   # the level set starts above the drum circle's bottom
+            def smax(a, b):
+                h = max(k - abs(a - b), 0.0) / k
+                return max(a, b) + h * h * k / 4.0
+            def f(x, y, z):
+                ay = abs(y)
+                g = math.hypot(x, y) - r1
+                g = smax(g, z - zr)
+                g = smax(g, Rs + 0.3 - math.hypot(x, z - zs))   # 0.3 mm clear of the seam cut, which then only trims the neck (grazing it pinched the mesh)
+                g = smax(g, min(x, yc - ay, z - zf))
+                g = smax(g, min(-x, yc - ay, z - zb))
+                return -max(g, zl - z)
+            # below zl the collar stays an exact cylinder: on the lymb the drum's seam circle passes 0.45 mm over the J1
+            # seam, a sliver the level set can't resolve - the exact seam cut handles it, as before
+            cc = Manifold.level_set(f, [-r1 - 2, -r1 - 2, zl - 1.0, r1 + 2, r1 + 2, zr + 2], 0.7, 0.0, 0.05)
+            cc = cc + Manifold(_mm(cyl([0, 0, zo], [0, 0, min(zl + 2.0, zf - 1.5)], r1, 160)))   # overlaps the level set's floor (its junction there is ragged)
+            # dark inserts, flush in the two slot floors (0.8 mm pockets): the fork reads as a deliberate fork
+            def ins(x0, x1, z1):
+                b_ = Manifold.cube([x1 - x0, 2 * (yc - EDGE - 1.0), 0.8]).translate([x0, -(yc - EDGE - 1.0), z1 - 0.8])
+                return (b_ ^ Manifold(_mm(cyl([0, 0, z1 - 2], [0, 0, z1 + 1], r1 - EDGE - 1.0, 160)))) - Manifold(_mm(cyl([0, -400, zs], [0, 400, zs], Rs, 160)))
+            nk = Manifold(_mm(neck))
+            inserts = [ins(wn + 1.5, r1, zf), ins(-r1, -(wn + 1.5), zb)]   # clear of the neck (touching it pinched the mesh)
+            tm_ = seam_cut(_tm(cc + nk), *seam('J2'))
+            tmM = Manifold(_mm(tm_))
+            for m_ in inserts:
+                tmM = tmM - m_
+            out[:] = [o_ for o_ in out if o_[0] != 'turret'] + [('turret', 'turret', loc(_tm(tmM), 'turret'), 'skin')]
+            for i_, m_ in enumerate(inserts):
+                if m_.volume() > 1.0:
+                    out.append(('insert-J2%+d' % (1 - 2 * i_), 'turret', loc(_tm(m_), 'turret'), 'joint'))
+        elif cup.volume() > 1.0:
             out.append(('cradle-J2', 'turret', loc(_tm(cup), 'turret'), 'skin'))
     # ---- J1: desk - a graphite drum growing out of one calm base puck; body - a flush disc on the flank
     if F.PEDESTAL and 'base' in ID:
