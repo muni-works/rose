@@ -53,6 +53,19 @@ SYMS = {
  'RJ45_BEL_0826_1X1T_HS': ('Bel 08261X1THS-F Rev A drawing (VCx-to-pair: verify)', 'nxhat:RJ45_Bel_0826-1X1T-HS-F', pins(
    '11|TRD1+|b|L 10|TRD1-|b|L 12|TRCT1|p|L 4|TRD2+|b|L 5|TRD2-|b|L 6|TRCT2|p|L 3|TRD3+|b|L 2|TRD3-|b|L 1|TRCT3|p|L 8|TRD4+|b|L 9|TRD4-|b|L 7|TRCT4|p|L '
    '13|VC1|p|R 14|VC2|p|R 15|VC3|p|R 16|VC4|p|R 18|LED1+|p|R 17|LED1-|p|R 19|LED2a|p|R 20|LED2b|p|R 21|SH|p|R 22|SH|p|R')),
+ 'DP83822': ('SNLS505H Table 5-1 (RHB)', 'Package_DFN_QFN:Texas_RHB0032E_VQFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm', pins(
+   '3|TX_EN/TX_CTRL|i|L 4|TX_D0|i|L 5|TX_D1|i|L 6|TX_D2|i|L 7|TX_D3|i|L 2|TX_CLK|o|L 30|RX_D0|b|L 31|RX_D1|b|L 32|RX_D2|b|L 1|RX_D3/GPIO3|b|L '
+   '26|RX_DV/RX_CTRL|b|L 27|CRS/CRS_DV|b|L 28|RX_ER|b|L 29|COL/GPIO2|b|L 25|RX_CLK|o|L 23|XI|i|L 22|XO|o|L 19|MDIO|b|L 20|MDC|i|L '
+   '18|~{RESET}|i|L 8|INT/~{PWDN}|oc|L 12|TD_P|b|R 11|TD_M|b|R 10|RD_P|b|R 9|RD_M|b|R 16|RBIAS|p|R 17|LED_0|b|R 24|LED_1/GPIO1|b|R '
+   '14|AVD|pi|R 21|VDDIO|pi|R 33|GND_PAD|pi|R 13|NC|nc|R 15|NC|nc|R')),
+ 'DP83TC812S': ('SNLS654D Table 5-1 (RHA 36)', 'nxhat:Texas_RHA0036_VQFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm', pins(
+   '29|TX_EN/TX_CTRL|i|L 33|TX_D0/TX_M|i|L 32|TX_D1/TX_P|i|L 31|TX_D2|i|L 30|TX_D3|i|L 28|TX_CLK|b|L 26|RX_D0|b|L 25|RX_D1|b|L 24|RX_D2/RX_P|b|L '
+   '23|RX_D3/RX_M|b|L 15|RX_DV/CRS_DV|b|L 14|RX_ER|b|L 27|RX_CLK|o|L 16|CLKOUT/GPIO_2|b|L 5|XI|i|L 4|XO|o|L 36|MDIO|b|L 1|MDC|i|L '
+   '3|~{RESET}|i|L 2|~{INT}|oc|L 12|TRD_P|b|R 13|TRD_M|b|R 8|WAKE|b|R 10|INH|oc|R 35|LED_0/GPIO_0|b|R 6|LED_1/GPIO_1|b|R '
+   '11|VDDA|pi|R 7|VSLEEP|pi|R 34|VDDIO|pi|R 22|VDDMAC|pi|R 21|CAP21|p|R 17|GND_ESC|p|R 18|GND_ESC|p|R 37|GND_PAD|pi|R '
+   '9|TO_PIN21|p|R 19|DNC|nc|R 20|DNC|nc|R')),
+ 'CMC_4': ('2-line common-mode choke, Murata DLW32MH201XK2 (windings 1-4, 2-3: verify)', 'nxhat:CMC_Murata_DLW32MH', pins(
+   '1|A1|p|L 2|B1|p|L 4|A2|p|R 3|B2|p|R')),
  'SW_DPDT': ('generic DPDT slide switch, poles A/B', 'Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN', pins(
    '2|A_COM|p|L 1|A_1|p|R 3|A_2|p|R 5|B_COM|p|L 4|B_1|p|R 6|B_2|p|R')),
 }
