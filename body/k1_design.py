@@ -191,6 +191,8 @@ def torso_shell(lo, hi, CH, z0, z_ch, zc1, zs, flank, Rk, r_corner=0.0):
         lean = KS.V.get('torso_lean', 0.0) * ss(zs - 30.0 * Rk, zc1 + 10.0 * Rk, z)   # front + back lean in toward the top
         xm, h = (x0 + x1) / 2, (x1 - x0) / 2
         d0, d1 = KS.SHELL_DEPTH.get(KS.V['name'], (1.0, 1.0))
+        if KS.V.get('arms') == 'lymb-mini':                    # the chest corner houses J1 (RS03, Ø107): full depth at the shoulder
+            d1 = 1.0
         h *= d0 + (d1 - d0) * u                               # shallower front to back: thin at the waist, fuller chest
         return xm, CH * k, h * (1 - lean)
     rf = 18.0 * Rk                                              # crown fillet (torso pass: crisper planes, not a pillow)
@@ -523,7 +525,15 @@ def design():
         if KS.V.get('arms'):                                    # lymb mini: J1 on the side plate, its face = the flank
             import lymb_arms
             y_cap = lymb_arms.flank(J)
-        chest = torso_shell(lo, hi, KS.CHEST(), z_w1, max(z_ch, z_w1 + 20.0 * Rk), zc1, zs, y_cap, Rk)
+            r_corner_ = lymb_arms.drum_r() + 3.0                # as on the full: the crown and the armpit clear J1's drum
+            zc1 = max(zc1, zs + r_corner_ - 10.0 * Rk)
+        chest = torso_shell(lo, hi, KS.CHEST(), z_w1, max(z_ch, z_w1 + 20.0 * Rk), zc1, zs, y_cap, Rk, r_corner_ if KS.V.get('arms') else 0.0)
+        if KS.V.get('arms'):                                    # the J1 bore: its fixed drum skin + 1 mm, side plate to flank
+            C_ = Manifold(Mesh(vert_properties=np.asarray(chest.vertices, np.float32), tri_verts=np.asarray(chest.faces, np.uint32)))
+            yp_ = lymb_arms._plate(J)
+            for sy_ in (1.0, -1.0):
+                C_ -= Manifold.cylinder(y_cap - yp_ + 2.0, lymb_arms.drum_r() + 1.5, lymb_arms.drum_r() + 1.5, 96).rotate((-90.0 * sy_, 0, 0)).translate((0.0, sy_ * yp_, zs))
+            chest = tm(C_)
         z_ch = z_w1                                             # (the panel groove spans the chest)
     else:                                                       # full: the same sleek shell, from the waist-pitch hub up
         y_cap = dict(out)['cover-shoulderyoke.la'].bounds[1][1] + 2.0   # the mini's shaping: corners just over the shoulder drums

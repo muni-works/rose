@@ -26,7 +26,12 @@ CACHE = os.path.join(HERE, '.lymb')
 #   lymb-mini  mini: the lymb mini. No adapter: J1 (EL05) bolts to the torso side plate through its plate, where the
 #              body's own RS00 shoulder-pitch motor sat, and the chest's flank comes in to J1's face (flank(J)).
 ARMS = {'lymb': dict(env={'ROSE_ARM': 'v10'}, flank=186.6),
-        'lymb-mini': dict(env={'ROSE_ARM': 'lymb-mini'}, flank=None)}
+        'lymb-mini': dict(env={'ROSE_ARM': 'lymb-mini', 'ROSE_ARM_MOTORS': 'RS03,RS02,RS00,RS00,EDU05,EDU05'}, flank=None, bare_j1=True)}
+# lymb mini on a body: J1 is an RS03, not the desk arm's EL05. On a desk J1 is a yaw and carries no gravity load; on
+# rose it is the shoulder pitch and carries the whole arm: 5.8 N.m straight out, empty. EL05 1.1 N.m continuous, one
+# RS02 4.4, RS03 12.5 (arm session, 2026-12-18).
+# bare_j1: the mini's chest is only 120 mm deep at the shoulder, so the chest corner itself houses the RS03 (Ø107): the
+# arm's own fixed drum skin over J1 (Ø128) is left off.
 COMMON = {'ROSE_ARM_TOOL': 'nub', 'ROSE_ARM_BARE': '0', 'ROSE_ARM_PEDESTAL': '0'}
 
 
@@ -82,7 +87,7 @@ def child(spec):
     meshes = []
     for nm, link, m, mat in S.skin_meshes():
         meshes.append(('lymb-' + nm, link, place(link, m.vertices), np.asarray(m.faces)))
-    for nm, link, mats in (('j1', 'base', ('actuator', 'printed')), ('tool', 'tool', None)):   # J1 without the desk foot plate (the chest adapter replaces it; not modelled)
+    for nm, link, mats in (('j1', 'base', ('actuator',) if spec.get('bare_j1') else ('actuator', 'printed')), ('tool', 'tool', None)):   # J1 without the desk foot plate (the chest adapter replaces it; not modelled)
         h = trimesh.convex.convex_hull(np.asarray(S.link_points(link, mats=mats)))
         meshes.append(('lymb-' + nm, link, place(link, h.vertices), np.asarray(h.faces)))
     local = [('lymb-' + nm, link, np.asarray(m.vertices), np.asarray(m.faces)) for nm, link, m, mat in S.skin_meshes()]
@@ -92,7 +97,7 @@ def child(spec):
         Tq = F.fk({k: math.radians(v) for k, v in qq.items()})
         fks.append({k: (R0 @ np.array(Rk), (R0 @ np.array(tk) + at) * 1e3) for k, (Rk, tk) in Tq.items()})
     frag = S.frag(q, at=tuple(at), R0=tuple(tuple(r) for r in R0.tolist()), prefix='b' + spec['t'], outdir=spec['stl'],
-                  skin=True, skip={('base', 'base')}, stl_tag='lymb-' + spec['t'])
+                  skin=True, skip={('base', 'base')} | ({('base', 'printed')} if spec.get('bare_j1') else set()), stl_tag='lymb-' + spec['t'])
     mass = []
     for link, kg, x in FC.masses():
         l = link if link in W else 'upper'                                # the harness: spread along the arm, booked at its x
@@ -142,7 +147,7 @@ def build(J, pose='rest', lift=0.0, fk=()):
                 # the chest adapter's height puts J1's face on the flank; it needs J1's length, so ask the child twice
                 ped = flank(J) - plate - _stack()
                 at = [sp[0] / 1e3, s * (plate + ped) / 1e3, (sp[2] + lift) / 1e3]
-                spec = dict(s=s, t=t, q=qs[s], fk=list(fk[s]) if fk else [], at=at, out=fn, stl=os.path.join(CACHE, 'stl'))
+                spec = dict(bare_j1=bool(ARMS[KS.V['arms']].get('bare_j1')), s=s, t=t, q=qs[s], fk=list(fk[s]) if fk else [], at=at, out=fn, stl=os.path.join(CACHE, 'stl'))
                 r = subprocess.run([sys.executable, os.path.abspath(__file__), '--child', json.dumps(spec)], capture_output=True, text=True,
                                    env=dict(os.environ, **_env(), ROSE_ARM_PED_H='%.5f' % (ped / 1e3), ROSE_ARM_SIDE=t))
                 if r.returncode:
@@ -157,12 +162,22 @@ def _stack():
     import k1_structure as KS
     k = ('stack', KS.V['arms'])
     if k not in _MEM:
-        code = "import sys; sys.path.insert(0, %r); import rose_fork as F; print(F.T_FOOT * 1e3 + F.J1M['L'] * 1e3)" % ARM
+        code = ("import sys; sys.path.insert(0, %r); import rose_fork as F, rose_arm_geom as G; "
+                "r = max((x * x + y * y) ** 0.5 for p in F.build() if p[0] == 'base' and p[1] in MATS for x, y, z in G.prim_points(p[:7], step=0.01)); "
+                "print(F.T_FOOT * 1e3 + F.J1M['L'] * 1e3, r * 1e3)") % ARM
+        code = code.replace('MATS', "('actuator',)" if ARMS[KS.V['arms']].get('bare_j1') else "('actuator', 'printed')")
         r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, env=dict(os.environ, **_env()))
         if r.returncode:
             raise SystemExit(r.stderr[-3000:])
-        _MEM[k] = float(r.stdout.strip().splitlines()[-1])
-    return _MEM[k]
+        _MEM[k] = tuple(float(v) for v in r.stdout.strip().splitlines()[-1].split())
+    return _MEM[k][0]
+
+
+def drum_r():
+    """radius (mm) of what the chest corner and its bore have to clear: J1's fixed drum skin, or the bare can (bare_j1)."""
+    import k1_structure as KS
+    _stack()
+    return _MEM[('stack', KS.V['arms'])][1]
 
 
 def parts(J, pose='rest'):

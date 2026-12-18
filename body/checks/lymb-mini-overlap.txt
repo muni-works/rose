@@ -1,0 +1,15 @@
+zero: 36 arm parts, 4 overlaps
+  lymb-j1.la             x elec-brake                8.1 cc
+  lymb-j1.la             x elec-elrs                 0.7 cc
+  lymb-j1.ra             x elec-limbic              25.6 cc
+  lymb-j1.ra             x cable-tspine              1.0 cc
+rest: 36 arm parts, 4 overlaps
+  lymb-j1.la             x elec-brake                8.1 cc
+  lymb-j1.la             x elec-elrs                 0.7 cc
+  lymb-j1.ra             x elec-limbic              25.6 cc
+  lymb-j1.ra             x cable-tspine              1.0 cc
+carry: 36 arm parts, 4 overlaps
+  lymb-j1.la             x elec-brake                8.1 cc
+  lymb-j1.la             x elec-elrs                 0.7 cc
+  lymb-j1.ra             x elec-limbic              25.6 cc
+  lymb-j1.ra             x cable-tspine              1.0 cc

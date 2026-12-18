@@ -1,38 +1,40 @@
-lymb-mini on rose mini, per arm (skinned, nub). Motors: J1 EDU05, J2 RS02, J3 RS02, J4 RS00, J6 EDU05, J7 EDU05
+lymb-mini on rose mini, per arm (skinned, nub). Motors: J1 RS03, J2 RS02, J3 RS02, J4 RS00, J6 EDU05, J7 EDU05
   J2 axis at |y| 175.0, z 196.3 (J1 axis: same x, z); chest adapter -0.0 mm; J2 -> flange 471 mm
   link            kg   CoM below J2
-  base          0.66           0 mm
+  base          1.33          -0 mm
   turret        0.51          -1 mm
   upper         1.33          44 mm
-  upperd        0.52         199 mm
-  fore          0.24         256 mm
-  yoke          0.31         365 mm
+  upperd        0.52         198 mm
+  fore          0.23         259 mm
+  yoke          0.31         364 mm
   wrist         0.40         421 mm
   tool          0.08         464 mm
   harness       0.20         270 mm
   base includes the arm's 0.30 kg foot plate (6.35 mm, corners r 85): on rose the chest adapter takes its place and has no model, so it stands in for it
-  total 4.26 kg per arm, 8.51 kg for the pair; past J2 3.08 kg at 194 mm
+  total 4.91 kg per arm, 9.83 kg for the pair; past J2 3.07 kg at 193 mm
 
 the body's own arm (dropped): motors {'rs00': 4} = 1.24 kg, plates + wrist + hand 0.19 kg (as aluminium), no skin counted -> 1.43 kg
-  change per arm +2.82 kg, pair +5.65 kg
-  motors per arm: was {'rs00': 4}, now {'edu05': 3, 'rs02': 2, 'rs00': 1}
+  change per arm +3.48 kg, pair +6.96 kg
+  motors per arm: was {'rs00': 4}, now {'rs03': 1, 'rs02': 2, 'rs00': 1, 'edu05': 2}
 
-shoulder, arm straight out. J1 (EDU05, shoulder pitch on rose): 1.1 N.m continuous, 6 peak. J2 (2 x RS02, roll): 8.8 continuous
-  payload 0.00 kg     5.8 N.m   J1 (forward) 0.19x continuous, 1.03x peak   J2 (sideways) 1.50x continuous
-  payload 0.50 kg     8.2 N.m   J1 (forward) 0.13x continuous, 0.74x peak   J2 (sideways) 1.08x continuous
-  payload 1.00 kg    10.5 N.m   J1 (forward) 0.11x continuous, 0.57x peak   J2 (sideways) 0.84x continuous
-  payload 1.58 kg    13.2 N.m   J1 (forward) 0.08x continuous, 0.46x peak   J2 (sideways) 0.67x continuous
+shoulder, arm straight out. J1 (RS03, shoulder pitch on rose): 12.5 N.m continuous, 60 peak. J2 (2 x RS02, roll): 8.8 continuous
+  payload 0.00 kg     5.8 N.m   J1 (forward) 2.15x continuous, 10.30x peak   J2 (sideways) 1.51x continuous
+  payload 0.50 kg     8.1 N.m   J1 (forward) 1.54x continuous, 7.37x peak   J2 (sideways) 1.08x continuous
+  payload 1.00 kg    10.4 N.m   J1 (forward) 1.20x continuous, 5.74x peak   J2 (sideways) 0.84x continuous
+  payload 1.58 kg    13.1 N.m   J1 (forward) 0.95x continuous, 4.57x peak   J2 (sideways) 0.67x continuous
   on a desk J1 is a yaw and carries no gravity load; on rose it is the shoulder pitch and carries the whole arm
 
-legs (ESTIMATE: no whole-body mass model). body without arms 13.5 kg = motors 6.3 ({'rs06': 6, 'rs02': 2, 'rs00': 6}) + plates 0.9 + shells 2.7 + pack, compute, head 3.6
-  whole robot: 16.4 kg with its own arms, 22.0 kg with two lymb-mini
+legs (ESTIMATE: no whole-body mass model). body without arms 13.7 kg = motors 6.3 ({'rs06': 6, 'rs02': 2, 'rs00': 6}) + plates 0.9 + shells 2.8 + pack, compute, head 3.6
+  whole robot: 16.5 kg with its own arms, 23.5 kg with two lymb-mini
   knee (rs06: 8 N.m continuous, 36 peak), one-leg stance, thigh 167 mm, torque = m g L sin(knee bend / 2)
-    knee bent 30 deg   own arms  6.9 N.m   lymb-mini  9.3 N.m (3.87x peak, 0.86x continuous)
-    knee bent 60 deg   own arms 13.4 N.m   lymb-mini 18.0 N.m (2.00x peak, 0.44x continuous)
-    knee bent 90 deg   own arms 18.9 N.m   lymb-mini 25.4 N.m (1.42x peak, 0.31x continuous)
+    knee bent 30 deg   own arms  7.0 N.m   lymb-mini  9.9 N.m (3.62x peak, 0.81x continuous)
+    knee bent 60 deg   own arms 13.5 N.m   lymb-mini 19.2 N.m (1.88x peak, 0.42x continuous)
+    knee bent 90 deg   own arms 19.1 N.m   lymb-mini 27.1 N.m (1.33x peak, 0.29x continuous)
 
 J1 can (motor + its printed ring, no foot plate) in the chest corner, zero pose
-  l: can 142 cc, inside the chest solid 142 cc, outside it 0.0 cc
-     overlaps elec-elrs 0.1 cc
-  r: can 142 cc, inside the chest solid 142 cc, outside it 0.0 cc
-     overlaps elec-limbic 0.5 cc
+  l: can 501 cc, inside the chest solid 0 cc, outside it 501.0 cc (|y| 49.3..105.9: the face at the flank)
+     overlaps elec-brake 0.3 cc
+     overlaps elec-elrs 0.7 cc
+  r: can 501 cc, inside the chest solid 0 cc, outside it 501.0 cc (|y| 49.3..105.9: the face at the flank)
+     overlaps elec-limbic 15.0 cc
+     overlaps cable-tspine 0.8 cc
