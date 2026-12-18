@@ -25,6 +25,7 @@ import argparse, math
 ap = argparse.ArgumentParser()
 ap.add_argument('--arm', default='rs00', choices=['rs00', 'el05'])
 ap.add_argument('--tool', action='store_true'); ap.add_argument('--gryp', action='store_true', help='gryp D tool-plate features (fab4/gryp/BOM.md)'); ap.add_argument('--knub', type=float, default=0, help='ball tool of this Ø instead of a blank plate'); ap.add_argument('--locked', action='store_true')
+ap.add_argument('--only', default='', help='comma list of part names to emit (renders)')
 A = ap.parse_args()
 
 R_IF   = 26.0     # adapter and tool-plate body radius (Ø52)
@@ -92,21 +93,43 @@ cut.append(tang_box(23.0, R_SH + 1, HARNESS_W / 2, -5.0, 1.0, 180.0))     # harn
 for a in A_DP:
     x, y = polar(R_DP, a); cut.append(cyl(x, y, ZI - 1, D_DP / 2 - 0.01, 5.0))   # press fit
 adapter = U([cyl(0, 0, ZI, R_IF, T_AD), cyl(0, 0, -T_SH, R_SH, T_SH)])
+cut.append(ring_(R_IF - 0.6, R_IF + 1, ZI + 0.2, 0.8))   # retaining-ring groove z -5.8..-5.0
 part('chuk_adapter', DIFF(adapter, cut), 'alu')
 
 for a, nm in zip(A_DP, ('pin_round', 'pin_diamond')):
     x, y = polar(R_DP, a); part(nm, cyl(x, y, ZI - 4.0, D_DP / 2, 8.0), 'steel'); fixed(nm, 'chuk_adapter')
 
-part('wave_spring', ring_(R_RI + 0.3, R_SH - 0.3, -T_SH - 1.0, 1.0), 'steel'); fixed('wave_spring', 'chuk_adapter')
-
+# ---- bayonet (v2, 2026-12-18). The ring is held DOWN-side by a spiral retaining ring in an adapter OD groove and
+# pushed UP by the wave spring sitting on it, so the ring lugs pull the tool lugs up against the adapter face.
+# (v1 had the spring between the shoulder and the ring top: that pushes the ring away from the arm and cannot clamp.)
+# Lock = turn the ring +45 deg: a 10 deg lead-in ramp on each ring lug (1.5 mm rise) slides under the tool lug, the
+# lug top dwells flat (no wedge, so vibration cannot back it out), a 0.4 mm ridge on the tool lug drops into a groove
+# on the ring lug (the detent), and a stop tab on each ring lug's trailing end hits the tool lug's start at 45 deg.
+PRELOAD = 0.3                              # spring compression added by a seated tool (mm)
+Z_GR0, Z_GR1 = ZI + 0.2, ZI + 1.0           # retaining-ring groove in the adapter OD (z -5.8..-5.0)
+R_GR = R_IF - 0.6                           # groove root r 25.4; ring r 25.4..27.6
+Z_SPR = (Z_GR1, Z_GR1 + 1.0)                # wave spring z -5.0..-4.0, on the retaining ring
 rot = TURN if A.locked else 0.0
-z_r1 = -T_SH - 1.0                         # ring top (under the spring)
-z_r0 = ZI - T_TP - 1.5                     # ring bottom (-12.5)
-ring_body = U([ring_(R_RI, R_RO, ZI, z_r1 - ZI),                  # upper: bore rides on the adapter OD
-               ring_(R_RS, R_RO, z_r0, ZI - z_r0)] +               # skirt: clears the tool lugs
-              [sector(R_RI + 0.2, R_RS + 0.1, z_r0, 3.0, a + rot, a + rot + LUG_W) for a in RING_LUG_A])
-win = sector(R_RI - 1, R_RO + 1, ZI + 0.5, z_r1 - ZI, 125.0 + rot, 195.0 + rot, n=10)   # harness window
-part('chuk_ring', DIFF(ring_body, [win]), 'alu'); fixed('chuk_ring', 'chuk_adapter')
+dz = 0.0 if A.locked else PRELOAD          # unseated: spring extends 0.3
+z_r1 = -T_SH - 1.0 + dz                    # ring top (-2.5 seated; 1 mm under the shoulder = detent overtravel room)
+z_rb = Z_SPR[1] + dz                       # underside of the ring's upper section (on the spring)
+z_r0 = ZI - T_TP - 1.5 + dz                # ring bottom (-12.5 seated)
+z_lt = ZI - 3.0 + dz                       # ring lug top = tool lug underside when seated (-9.0)
+part('retaining_ring', ring_(R_GR + 0.05, R_IF + 1.6, Z_GR0 + 0.05, Z_GR1 - Z_GR0 - 0.1), 'steel'); fixed('retaining_ring', 'chuk_adapter')
+part('wave_spring', ring_(R_IF + 0.1, R_IF + 1.5, Z_SPR[0], Z_SPR[1] - Z_SPR[0]), 'steel'); fixed('wave_spring', 'chuk_adapter')
+rl = []
+for a in RING_LUG_A:
+    b = a + rot
+    rl.append(sector(R_RI + 0.2, R_RS + 0.1, z_r0, z_lt - z_r0, b, b + 20.0, n=5))            # flat dwell
+    for k in range(5):                                                                     # lead-in, 5 steps of 2 deg
+        h = (z_lt - 1.5 + 1.5 * (4 - k) / 5) - z_r0
+        rl.append(sector(R_RI + 0.2, R_RS + 0.1, z_r0, h, b + 20.0 + 2 * k, b + 22.0 + 2 * k, n=1))
+    rl.append(sector(R_RI + 0.2, R_RS + 0.1, z_r0, ZI - 0.5 - z_r0, b - 3.0, b, n=1))      # stop tab, up to z -6.5
+ring_body = U([ring_(R_RI, R_RO, z_rb, z_r1 - z_rb),                 # upper: bore rides on the adapter OD
+               ring_(R_RS, R_RO, z_r0, z_rb - z_r0)] + rl)           # skirt: clears the tool lugs
+det = [tang_box(R_RI, R_RS + 0.5, 1.2, z_lt - 0.4, z_lt + 0.1, a + rot + 10.0) for a in RING_LUG_A]   # detent grooves
+win = sector(R_RI - 1, R_RO + 1, z_rb + 0.5, z_r1 - z_rb, 125.0 + rot, 195.0 + rot, n=10)   # harness window
+part('chuk_ring', DIFF(ring_body, [win] + det), 'alu'); fixed('chuk_ring', 'chuk_adapter')
 
 blk = [tang_box(18.3, 23.7, BLK_HALF - 0.3, ZI + 0.2, -1.0, 180.0)]    # pogo body + eFuse strip PCB behind it
 for i, nm in enumerate(PINS):
@@ -132,6 +155,7 @@ if A.tool:
             x, y = polar(19.25, a); tcut.append(cyl(x, y, zb - 1, 3.25, 4.0))
         tcut.append(box(-23.0, 4.0, zb - 1, -20.0, 12.0, zt + 1))
     lugs = [sector(R_IF - 0.5, R_RS - 0.4, zt - 3.0, 3.0, a, a + LUG_W) for a in TOOL_LUG_A]
+    lugs += [tang_box(R_IF - 0.5, R_RS - 0.4, 0.8, zt - 3.4, zt - 2.9, a + 10.0) for a in TOOL_LUG_A]   # detent ridges
     if A.knub:   # passive ball: no pad strip, so the chuk's EN never closes and 48 V / CAN stay dead
         rb, w = A.knub / 2, 2.0; zc = zt - T_TP - rb + 6.0      # ball top merges into the plate
         shell = DIFF(f'[translate 0 0 {f(zc)} [sphere {f(rb)}]]', [f'[translate 0 0 {f(zc)} [sphere {f(rb - w)}]]',
@@ -145,4 +169,10 @@ MATS = ['[material "alu" 0.80 0.81 0.83 0.9 0.35]', '[material "steel" 0.30 0.30
         '[material "pcb" 0.10 0.35 0.20 0.1 0.6]', '[material "pa12" 0.18 0.18 0.20 0.0 0.7]']
 print(';; chuk.loon - GENERATED by gen_chuk.py --arm %s%s%s' % (A.arm, ' --tool' if A.tool else '', ' --locked' if A.locked else '') + (' --knub %g' % A.knub if A.knub else ''))
 print('\n'.join(MATS))
+if A.only:
+    keep = A.only.split(',')
+    sel = [i for i, pz in enumerate(parts) if pz.split('"')[1] in keep]
+    parts, inst = [parts[i] for i in sel], [inst[i] for i in sel]
+    joints = [j for j in joints if j.split('"')[5] in keep and j.split('"')[3] in keep]
+    ground = keep[0]
 print('[assembly #[%s] #[%s] #[%s] "%s"]' % ('\n '.join(parts), '\n '.join(inst), '\n '.join(joints), ground))

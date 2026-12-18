@@ -1,15 +1,15 @@
 chuk arm half (stays on the arm; counted in arm mass)
   adapter Ø52x6 + Ø62x1.5 shoulder, 6061 (geometry)              35 g
   bayonet ring Ø64, 6061 (geometry)                              19 g
-  wave spring (est)                                               2 g
+  wave spring + spiral retaining ring (est)                       3 g
   2x Ø4 datum pins (geometry)                                     2 g
   9-pos pogo block + eFuse strip PCB (est)                        8 g
-  TOTAL                                                          66 g
+  TOTAL                                                          67 g
 chuk tool half (on every tool; counts against payload)
   tool plate Ø52x5 + 3 lugs, 6061 (geometry)                     30 g
   pad strip PCB + 4x M3 (est)                                     4 g
   TOTAL                                                          34 g
-  bare v10 tool-flange disc it replaces: Ø61 x 3.175 5052 ~ 24 g (geometry) -> arm grows ~42 g
+  bare v10 tool-flange disc it replaces: Ø61 x 3.175 5052 ~ 24 g (geometry) -> arm grows ~43 g
 
 gryp (v2 made buildable), without the chuk tool half
   v2 side/top/palm plates, plate_l window split (repo + geometry)    145 g
@@ -60,14 +60,14 @@ payload left (kg) at the chuk (published, continuous, straight out) after each e
   mini    0.60         0.60      0.57 (34g)           0.02             0.20
   lymb    1.00         1.00      0.96 (40g)           0.42             0.60
   pro     3.00         3.00      2.95 (51g)           2.42             2.60
-  (the chuk arm half adds ~42 g past the bare disc: re-run each arm's payload model with it; not done here)
+  (the chuk arm half adds ~43 g past the bare disc: re-run each arm's payload model with it; not done here)
 
 cost per unit, USD (q1 / q10); every line is est unless labelled:
-  chuk arm half                   86 /   34
+  chuk arm half                   88 /   35
   chuk tool half                  28 /   10
   gryp mechanics+motor           175 /  128
   gryp mini mechanics+motor      138 /  106
   knub ball (any size)            27 /   13
   gryp incl. tool half           203 /  138   (price ~$399 est)
   gryp mini incl. tool half      166 /  116   (price ~$249 est)
-  chuk per arm (arm half)         86 /   34   vs spec's tool changer $15-25: +$9-19 per arm at q10
+  chuk per arm (arm half)         88 /   35   vs spec's tool changer $15-25: +$10-20 per arm at q10

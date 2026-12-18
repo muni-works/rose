@@ -17,6 +17,7 @@ gryp fits lymb pro and max; gryp mini fits lymb mini.
 | render | what |
 |---|---|
 | `chuk_rs00_locked_iso.png`, `chuk_rs00_open_iso.png` | RS00 arm half + tool plate, from below, locked / open |
+| `chuk_ring_lugs.png` | chuk ring from below: 3 lugs with lead-in steps, stop tabs, detent grooves |
 | `chuk_arm_rs00_face.png`, `chuk_arm_el05_face.png` | arm half tool face: bolts, datum pins, 9-pos contact strip at 180° |
 | `knub_mini_iso.png` | knub ball Ø64 locked on the mini chuk (lymb/pro balls: `knub_*.loon`, render opt-in `KNUB_RENDER=1`, slow) |
 | `gryp_iso_open.png`, `gryp_section.png` (y=0), `gryp_drive_section.png` (x=0) | gryp at 100 mm open: racks, 20T pinion, hub, spacer, 688ZZ, guide bars |
@@ -48,7 +49,7 @@ The radial layout gives every feature its own ring, so nothing shares space with
 |---|---|
 | published flange | the tool plate's bottom face. The arm half counts in arm mass, the tool half against payload |
 | datum | 2× Ø4 h6 pins stand 4 mm proud: the round one locates, the diamond clocks. Axial datum: face to face |
-| clamp | 3 lugs, 30° wide. The ring turns 45°, putting its lugs under the tool's. Ramps (3°, not modelled: flat in the CAD) pull the tool up and a wave spring under the adapter's shoulder preloads it; ball detent at locked |
+| clamp | bayonet v2 (2026-12-18), see **Bayonet** below. 3 lugs, 30° wide. The ring turns 45°, a 10° lead-in ramp slides under each tool lug, the lug top dwells flat, a 0.4 mm ridge drops into a groove (detent), and a stop tab ends the turn |
 | contacts | 9 pogo pins at 2.54 in the arm half, gold pads in the tool plate: 48 V ×2, GND ×2, CANH, CANL, MOT_A, MOT_B, EN |
 | mate-last | EN stands 0.5 mm proud vs 1.0 mm for the rest: it closes only when seated and breaks first |
 | switching | tool 48 V stays dead until EN closes. A 60 V eFuse (TPS2660 class) sits on the contact strip's PCB. The tool straps EN to GND. Inrush is limited on the arm side, so the pins never make or break live current |
@@ -65,6 +66,32 @@ The spec assumed a $15–25 cap. At q10 this adds ~$9–19 per arm, ~0.3–0.6 p
 
 **Finish (Cam, 2026-12-17):** the chuk ring and adapter are **black anodized**, to match the gryp renders.
 The datum pins stay bare steel, and the tool plate finish isn't decided.
+
+**Bayonet** (v2, 2026-12-18, `gen_chuk.py`; modelled, nothing built):
+
+v1 was wrong. Its wave spring sat between the adapter shoulder and the ring top, which pushes the ring, and so its lugs,
+away from the arm. It could never clamp a tool. v2 turns the spring round:
+
+- **Force path:** a spiral retaining ring in an adapter OD groove (z −5.8..−5.0, root r 25.4) carries a wave spring
+  (z −5.0..−4.0). The spring pushes the ring up toward the arm, so the ring lugs pull the tool lugs up against the adapter
+  face (z −6). Clamp load runs tool lug → ring lug → ring → spring → retaining ring → adapter.
+- **Preload:** a seated tool holds the ring 0.3 mm below its free position. The ring has 1 mm under the shoulder for the
+  detent's 0.4 mm overtravel.
+- **Lock:** turn the ring +45°. Each ring lug has three zones:
+  - 10° of lead-in, 1.5 mm rise in 5 steps (about 15°, CAD steps; machine it as a ramp);
+  - 20° of flat dwell, so there's no wedge and vibration can't back it out;
+  - a 3° stop tab on its trailing end, up to z −6.5, which hits the tool lug at exactly 45°.
+- **Detent:** a 0.4 mm ridge across each tool lug, 10° in, drops into a groove on the ring lug top. Machine 30° flanks.
+- **Clamp, hand estimates:** these assume a wave spring at about 150 N on 0.3 mm. The spring isn't picked yet.
+  - The joint holds about 6 N·m of tipping before the face gaps (150 N on 3 lugs at r 27.6, ×1.5 geometry).
+  - Static loads: gryp 0.26 N·m; a 3 kg payload 100 mm out on the max is about 2.9 N·m.
+  - That's roughly a 2× margin at the max's full payload, before dynamics. Spec the spring at about 300 N for max, or confirm on the bench.
+  - Turning over the detent takes about 3 N·m at the Ø64 grip (est), which is fine by hand.
+- **Open:**
+  - pick the wave spring (rate and solid height in a 1 mm pocket);
+  - the retaining ring is broken by the harness notch at 180° (a spiral ring spans 9 mm, check it);
+  - the ring rides only 1.5 mm of adapter OD now (z −4..−2.5), so check wobble;
+  - the mini (el05) uses the same ring.
 
 **Tool keep-out (found by the gryp look pass, 2026-12-17):** the chuk ring's skirt hangs 1.5 mm below the tool plate's
 bottom face, out at r 29.2–32. A tool body must stay inside r 29 for the first 2 mm under the plate, or sit on a
@@ -200,7 +227,7 @@ Blockers:
    A v0 could be a printed ring on a routed adapter.
 4. Measure the EL05 Ø4 pin PCD and the RS00 tapped depth. Bench the EduLite in hand: label, and stall heating in gryp
    (the sheet's thermal rows assume a 150×150 plate).
-5. The bayonet ramps and detent aren't modelled (flat lugs in the CAD). gryp mini isn't drawn.
+5. The bayonet ramps, detent and stop are modelled (v2) but the wave spring isn't picked, and the clamp numbers are hand estimates.
 
 ## Decisions that are Cam's
 - One tool interface across the line (recommended) or a sized pair.

@@ -30,7 +30,7 @@ def grip(r_mm, label):
 # ---------------------------------------------------------------- mass tables (g)
 # volumes hand-computed from gen_chuk.py / gen_gryp.py geometry (6061 2.70, POM 1.41 g/cm3); unpocketed
 CHUK_ARM = {'adapter Ø52x6 + Ø62x1.5 shoulder, 6061 (geometry)': 35, 'bayonet ring Ø64, 6061 (geometry)': 19,
-           'wave spring (est)': 2, '2x Ø4 datum pins (geometry)': 2,
+           'wave spring + spiral retaining ring (est)': 3, '2x Ø4 datum pins (geometry)': 2,
            '9-pos pogo block + eFuse strip PCB (est)': 8}
 CHUK_TOOL = {'tool plate Ø52x5 + 3 lugs, 6061 (geometry)': 30, 'pad strip PCB + 4x M3 (est)': 4}
 
@@ -68,7 +68,7 @@ def knub_mass(D, w=2.0, cut=6.0):
 KNUB_D = {'mini': 64, 'lymb': 72, 'pro': 84}   # mini = chuk OD (Ø64) so it reads as a ball, not a cap; est
 
 # ---------------------------------------------------------------- costs (USD) per unit: (q1, q10, label)
-C_CHUK_ARM = {'adapter + ring, turned 6061, black anodized (outsourced)': (45, 16, 'est; anodize assumed in'), 'wave spring': (4, 2, 'est'),
+C_CHUK_ARM = {'adapter + ring, turned 6061, black anodized (outsourced)': (45, 16, 'est; anodize assumed in'), 'wave spring + spiral retaining ring': (6, 3, 'est'),
              'pogo block 9-pos (Mill-Max class)': (14, 8, 'est'), 'datum pins + screws': (3, 1, 'est'),
              'load-switch PCB (60 V eFuse, assembled)': (20, 7, 'est')}
 C_CHUK_TOOL = {'tool plate, turned 6061': (20, 7, 'est'), 'pad PCB (ENIG, gold pads)': (6, 2, 'est'),
