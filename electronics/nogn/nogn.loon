@@ -380,9 +380,9 @@
 [c "C149" "100n" "+3V3_M2" "GND"]
 
 ;; @display (pro / max only: DNP on mini, the RK1 drives DP only, RK1_CHECK.md)
-;; debug console: module UART2 (SO-DIMM 236 TX / 238 RX, 1.8 V; Jetson debug-UART position, kore to confirm)
-;; on a 3-pad 1.27 mm header for a 1.8 V USB-serial lead. Boot logs without HDMI.
-[part "J35" "Connector_Generic:Conn_01x03" "debug UART 1.8 V (TX RX GND)" "Connector_PinHeader_1.27mm:PinHeader_1x03_P1.27mm_Vertical_SMD_Pin1Left"
+;; debug console: RK3588 UART2_M0 (kore: PMUIO2 3.3 V; ROM/U-Boot/kernel console) on SO-DIMM 236 TX / 238 RX
+;; on a 3-pad 1.27 mm header for a standard 3.3 V USB-serial lead. Boot logs without HDMI.
+[part "J35" "Connector_Generic:Conn_01x03" "debug UART 3.3 V (TX RX GND)" "Connector_PinHeader_1.27mm:PinHeader_1x03_P1.27mm_Vertical_SMD_Pin1Left"
   #["1" "DBG_TX" "2" "DBG_RX" "3" "GND"]]
 ;; no display (skul v2, Cam 2026-12-18): HDMI J34 + aux removed; debug video over USB-C (device-mode net/serial) or Wi-Fi.
 ;; ======================================================================= nogn additions (2026-12-17)
