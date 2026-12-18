@@ -1,0 +1,38 @@
+# nerv: spinal cord (spec, locked 2026-12-17)
+
+Replaces nerv v0.3 (`electronics/limb-controller/v03`, retired). Outline, holes and art: [../STANDARD.md](../STANDARD.md).
+No compute module: the brain is [nogn](../nogn/SPEC.md), reached over PoE.
+
+## Job
+Power entry and distribution, safety (hardware stop, reflexes, limp/hold while nogn is away), the actuator CAN buses, and the PoE source for the head.
+
+## Edges
+- **Top edge (faces the shell; within 5 mm of it), left → right, u ranges:** USB-C 7–16 · power 17–23 · mode 24–30 · pair 31–37 · status LEDs 38–51 · STOP 52–60 (recessed, red) · RJ45 PoE out 61–77. Buttons are right-angle side-actuated; LEDs are edge-emitting for short light pipes.
+- **Bottom edge, port wall:** 4× XT30PW(2+2)-M limb ports, 1× XT30PW(2+2)-M labelled **neck**, 1× XT90PW(2+2)-M.G.Y pack in (LCSC C3040694). Port wall is full (~80 of 85 mm): 5 actuator chains max.
+- **Back:** back-panel header (DNP; only for bodies where nerv is buried), aux I/O (UART, I²C, GPIO, 3V3), SWD pads, ELRS U.FL.
+
+## Power
+- Pack in: 12S hart (36–50.4 V) or **any third-party 48 V source with no CAN** (bench supply). Nothing may depend on the pack talking.
+- Input: fuse → reverse-polarity / ideal-diode + eFuse with inrush limit (the XT90 has no anti-spark; size the timer for ~5 torcs' input caps) → INA228 (V, I, energy).
+- TVS (SMBJ58A class; must not conduct in torc's 52.5–55 V brake band) + bulk. No brake on nerv: torc owns braking.
+- Per-port eFuse + current monitor on all 5 ports; neck port limit lower. Second-path cut (safety MCU) for a port whose eFuse fails short.
+- Always-on supply for the MCU (~1 mA asleep). USB-C powers the logic side alone (5 V), 48 V side off: bench, flashing, reading the black box from a dead robot.
+- PoE PSE: 36–50 V → 54 V boost + 802.3bt **Type 4** controller (~90 W class). Heat (~5–8 W total on nerv) goes through a back-side pad under the boost.
+
+## Control and safety
+- STM32H723: Ethernet MAC with PTP (to nogn), 5× CAN (4 limbs + neck; torc 1 Mbit/s classic CAN, 120 Ω at the board), hart CAN on the XT90 signal pins (250 kbit/s, Daly protocol, poll 0x93 / 0x98; optional).
+- XT30 pins: 1 VBUS48 · 2 GND · 3 CAN_H · 4 CAN_L (signal pins 1 A). **Confirm physical H/L against the Amass drawing before layout.**
+- STOP: momentary button into a hardware latch that cuts port power with no firmware in the path; reset by long press on power or from the app once safe. ELRS receiver on board (U.FL to a shell antenna) is the wireless stop. No wired stop jack, no separate mushroom.
+- Power button: short = wake (nerv, then nogn over PoE); ~2 s = safe sit + soft-off; 10 s = hard cut. Mode: stand/sit; double = damp. Pair: ELRS.
+- Brain-swap hold: if the PoE heartbeat from nogn drops, nerv holds a damped stand or sits safely; no fall.
+- IMU near the board centre, axes in silk. Black-box flash, exposed as USB mass storage.
+- Forwards torc firmware updates over CAN, so one USB-C or Ethernet connection updates the whole robot.
+- First-power self-test of every port; the signed report is linked from the back QR code.
+
+## Fab
+Conformal coat (keep out of connectors/buttons). XT30PW(2+2) is consigned to CircuitHub (Cam handles it). No upload, quote or order without Cam's go.
+
+## Open
+- Amass XT30/XT90 (2+2) pin numbering (read the spec PDF).
+- Fuse and per-port eFuse values; XT90 leg height (2.8 vs 3.3 mm).
+- Hart wake behaviour (button vs CAN); nerv works either way.
