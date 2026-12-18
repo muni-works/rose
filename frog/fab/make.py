@@ -26,7 +26,7 @@ T = 3.2
 LEG_PLATES = {'thigh-outer': 'TO', 'thigh-inner': 'TI', 'knee-crank': 'CRK', 'shin': 'SH', 'yoke-f1': 'F1', 'yoke-f2': 'F2'}
 SKIP_PRINT_SPLIT = 250.0                                 # P1S bed: anything longer is split (see README)
 BODY_PLATES = ('wall-front', 'wall-rear', 'deck-top', 'deck-belly', 'neck-l', 'neck-r')
-PRINTED = {'skin': 'PETG', 'accent': 'PETG', 'saddle': 'PETG', 'handle': 'PETG', 'neck-collar': 'PETG',
+PRINTED = {'nerv-btn-power': 'PETG', 'nerv-btn-mode': 'PETG', 'nerv-btn-pair': 'PETG', 'nerv-stop': 'PETG red', 'skin': 'PETG', 'accent': 'PETG', 'saddle': 'PETG', 'handle': 'PETG', 'neck-collar': 'PETG',
            'cap-hip': 'PETG', 'cap-hip-ring': 'PETG', 'cap-knee': 'PETG', 'thigh-cover': 'PETG', 'paw': 'TPU 95A'}
 
 
@@ -118,6 +118,8 @@ def main(v):
         m = body[n][0]
         ax = int(np.argmin(m.extents))
         plates.append((n, section(m, ax, m.bounds.mean(0)[ax]), 1, 1, '5052-H32 3.2 mm'))
+    m = body['nerv-plate'][0]                                  # nerv adapter plate (provisional)
+    plates.append(('nerv-plate', section(m, 0, m.bounds.mean(0)[0]), 1, 1, '6061-T6 2.0 mm'))
     rows = []
     for n, p, lay, q, mat in plates:
         p = flat(p)
@@ -171,6 +173,7 @@ def main(v):
         ('knee torque cap', 1, 'FIRMWARE, not a part: near the stops the knee torque limit falls with the pushrod lever '
                                '(frog/out/linkage.json) so the rod force stays under its design value', 'firmware'),
         ('skin inserts', 4, 'M3 heat-set inserts melted into the skin over the top deck\'s 4 skin holes (no bosses modelled: add a 2 mm pad of PETG)', 'bought'),
+        ('nerv light pipe', 1, 'clear PC bar, 13 x 5 x ~7.5 mm, over the LED strip (provisional; or a printed clear-resin bar)', 'bought'),
         ('nerv standoffs', 4, 'PEM SO-M3 x 10 in a 2 mm 6061 adapter plate (95x62, 4x M3 to the aft wall); + 7 mm 6061 spacer block, 2x M3, with 30x15x3 gap pad (provisional)', 'bought'),
         ('fasteners', 1, 'M3 / M4 / M5 SHCS + nyloc kit sized from the cutlist holes; Loctite 243 on motor bolts', 'bought'),
     ]

@@ -71,6 +71,7 @@ MATS = {   # body/vcad_export.py MATS + its cortex palette
     'cell_pack': (0.13, 0.22, 0.42, 0.1, 0.5), 'pcb_green': (0.05, 0.32, 0.18, 0.1, 0.45),
     'heatsink': (0.55, 0.57, 0.6, 0.7, 0.4), 'estop_red': (0.78, 0.04, 0.03, 0.0, 0.35),
     'estop_yellow': (0.98, 0.78, 0.05, 0.0, 0.45), 'visor_glass': (0.02, 0.02, 0.025, 0.2, 0.05),
+    'light_pipe': (0.82, 0.95, 0.86, 0.0, 0.25),
     'steel': (0.6, 0.6, 0.62, 0.9, 0.35), 'gold': (1.0, 0.78, 0.34, 1.0, 0.25), 'cable_orange': (1.0, 0.42, 0.05, 0.0, 0.45),
 }
 CX = [('cortex-tub', 'satin_black'), ('cortex-floor', 'aluminium'), ('cortex-ear-grilles', 'satin_black'),
@@ -141,7 +142,10 @@ def body(g):
             a['back'][0] / 2 * np.sin(np.radians(a['ph']) + 2 * np.pi * k / a['back'][1])) for ys in (1, -1) for k in range(a['back'][1])]
     sto = [nb_(u, v) for u, v in NERV_HOLES]
     spy, spz = nb_(pu, pv)
-    sps = [(spy + du, spz) for du in (-11.0, 11.0)]
+    sc_ = [nb_(pu + du, pv + dv) for du in np.arange(-12.0, 12.5, 0.5) for dv in (-4.0, 0.0, 4.0)]
+    sc_ = [p for p in sc_ if min(np.hypot(p[0] - by, p[1] - bz) for by, bz in abb) >= 8.0]   # spacer screws clear the ab/ad screw heads
+    sps = max(((p, q) for p in sc_ for q in sc_), key=lambda pq: np.hypot(pq[0][0] - pq[1][0], pq[0][1] - pq[1][1]))
+    sps = [tuple(map(float, p)) for p in sps]
     def clear(y, z):
         return (all(np.hypot(y - by, z - bz) >= 8.0 for by, bz in abb) and all(np.hypot(y - ys * lg.y_ab, z) >= 8 + 5 for ys in (1, -1))
                 and all(np.hypot(y - sy_, z - sz_) >= 8.0 for sy_, sz_ in sto + sps) and not (abs(y - spy) < plu / 2 + 4 and abs(z - spz) < plv / 2 + 4))
@@ -239,10 +243,25 @@ def body(g):
     M = lambda m: Manifold(Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
     hole = None
     xc = xb + NERV_T + 3.0                                               # nerv controls: right-angle, actuate up
+    s1o = zu + T + 10.0                                                  # skin top, outer
+    caps = {}
     for nm_, u0, u1 in NERV_CTRL:
         y0, y1 = sorted((nb_(u0, 0)[0], nb_(u1, 0)[0]))
-        c_ = Manifold.cube((6.0, y1 - y0, 30.0)).translate((xc - 3.0, y0, zt))
+        x0, x1 = (xb + NERV_T, xb + NERV_T + 14.0) if nm_ == 'rj45' else (xc - 3.0, xc + 3.0)   # RJ45 mouth is 14 deep
+        c_ = Manifold.cube((x1 - x0, y1 - y0, 30.0)).translate((x0, y0, zt))
         hole = c_ if hole is None else hole + c_
+        BX = lambda a0, a1, b0, b1, h0, h1: trimesh.creation.box((a1 - a0, b1 - b0, h1 - h0), trimesh.transformations.translation_matrix(((a0 + a1) / 2, (b0 + b1) / 2, (h0 + h1) / 2)))
+        if nm_ in ('power', 'mode', 'pair'):                              # plunger caps: 0.4 mm clear in the slot, 0.3 proud
+            caps[f'nerv-btn-{nm_}'] = (BX(x0 + 0.4, x1 - 0.4, y0 + 0.4, y1 - 0.4, zt, s1o + 0.3), 'gunmetal')
+        elif nm_ == 'stop':                                               # STOP latch: red cap, recessed 1.5 below the skin
+            caps['nerv-stop'] = (BX(x0 + 0.4, x1 - 0.4, y0 + 0.4, y1 - 0.4, zt, s1o - 1.5), 'estop_red')
+        elif nm_ == 'leds':                                               # one light-pipe bar over the LED strip, flush
+            caps['nerv-lightpipe'] = (BX(x0 + 0.2, x1 - 0.2, y0 + 0.2, y1 - 0.2, zt, s1o), 'light_pipe')
+        elif nm_ == 'usb-c':                                              # receptacle, mouth up, on the top edge
+            caps['nerv-usbc'] = (BX(xc - 1.6, xc + 1.6, (y0 + y1) / 2 - 4.5, (y0 + y1) / 2 + 4.5, zt - 7.0, zt + 1.0), 'gunmetal')
+        elif nm_ == 'rj45':                                               # right-angle jack on the parts face, mouth up
+            caps['nerv-rj45'] = (BX(x0, x0 + 13.5, (y0 + y1) / 2 - 8.0, (y0 + y1) / 2 + 8.0, zt - 18.0, zt + 1.0), 'gunmetal')
+    out.update(caps)
     out['skin'] = (L.tri(M(out['skin'][0]) - M(out['accent'][0]) - M(out['saddle'][0]) - hole), 'satin_black')
     out['saddle'] = (L.tri(M(out['saddle'][0]) - hole), 'gunmetal')
     out['neck-collar'] = (L.tri(M(out['neck-collar'][0]) - M(out['neck-l'][0]) - M(out['neck-r'][0])), 'satin_black')
