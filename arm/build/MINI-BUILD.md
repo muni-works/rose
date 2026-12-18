@@ -8,14 +8,14 @@ nothing ordered, quoted or uploaded. Figures are modelled.
 - 4.58 kg skinned; 0.5 kg claimed payload straight out.
 
 ## 1. Blockers before anything is cut
-1. **Face-to-wall corner joint isn't designed.** Each knuckle's face plate (on the motor) runs through its wall plate's
-   volume, but the wall has no slot for it and nothing fastens the two. Today's cut files would interfere and come
-   apart. This affects j2-web/j2-wall, j4-face/j4-wall, j4o-face/j4o-wall and j6-face/j6-wall on every arm.
-   - Proposed fix:
-     - The face stops at the wall's inner face and carries 2 tabs through slots in the wall.
-     - One M4 T-nut per corner, screwed from the wall's outer face into the face's edge (the side the neck or tube is on, so the screw is reachable).
-     - Same parts as the neck: M4×16 button head + DIN 562 nut.
-   - Not modelled yet.
+1. ~~Face-to-wall corner joint isn't designed.~~ **Designed 2026-12-18:**
+   - Each face plate now stops at its wall's inner face and passes through it on two tabs, 0.1 mm clear in the wall's slots.
+   - An M4×16 button head from the wall's outer face runs into a DIN 562 square nut in a T-slot in the face's edge, pulling them together.
+   - Each screw is placed clear of the tube, the motor's bolt holes and the tabs.
+   - The tabs sit in notches open to the wall's edge (a finger joint), so the wall keeps its size and the skin ranges are unchanged. A 4 mm ear on the wall, ±5 mm about the screw, keeps 4 mm of metal round its hole.
+   - The 1/8" twin-J2 web is too thin for an in-plane M4, so it has tabs only. It's clamped between the two RS02 backs, and its wall is held by the neck's T-nut.
+   - Mini: 3 corner screws (J4 body, J4 output, J6 body) plus 2 neck screws.
+   - Checked: a sampled-interior test found the old faces 2.3 mm into their walls; now 0 on every arm.
 2. **Base, turret and pedestal plates** come from `fab.py`, which is pinned to the old fork frame. Check they
    regenerate for the kit mini (EL05 J1 pattern, twin-RS02 turret) before cutting.
 3. **Skin print files** in `skin-stl/print/` are the v10.8 fork skin. The B' one-piece sleeves (LYMB-SKIN-DFM.md) need
@@ -39,7 +39,7 @@ nothing ordered, quoted or uploaded. Figures are modelled.
 | Skin sleeves, turret shell | MJF PA12, dyed, vapour-smoothed | see blocker 3 | MJF service |
 | J2 drum, cap discs, chuk ring | turned 6061, anodized | per LYMB-SKIN-DFM.md | local shop |
 | Motors | EL05 ×3, RS02 ×3, RS00 ×1 | 7 | RobStride / reseller |
-| Fasteners | M4 SHCS (RS02 / RS00 patterns), M3 SHCS (EL05 patterns), M4 + nyloc cross-bolts (4), M4×16 button head + DIN 562 nut (2 necks; +4 if blocker 1's fix lands) | lot | McMaster |
+| Fasteners | M4 SHCS (RS02 / RS00 patterns), M3 SHCS (EL05 patterns), M4 + nyloc cross-bolts (4), M4×16 button head + DIN 562 nut (2 necks + 3 corners = 5) | lot | McMaster |
 | Bus | XT30(2+2) chain, 120 Ω at each end, USB-CAN, 48 V 600 W, e-stop, 3–10 Ω brake resistor | 1 | V10.9 "In the box" |
 
 - **Cut from DXF:** `forearm-tongue-b` and `j6-face` have no clean STEP (vcad cracked the boolean). SCS cuts laser parts from DXF, so this costs nothing.
@@ -62,16 +62,17 @@ Each step torques its screws with Loctite 243 before the next.
 2. **Shoulder sub-assembly, on the bench:**
    1. Both J2 RS02 backs onto the centre web.
    2. Shoulder-neck tab into j3-back-flange's slot, then j3-back-flange onto J3's back (this traps the tab).
-   3. Neck's other tab into j2-wall's slot. M4 T-nut screw from the can side, pulled tight.
+   3. The web's tabs into j2-wall's slots, and the neck's other tab into its slot. M4 T-nut screw from the can side, pulled tight.
 3. **Shoulder into the turret:** both J2 outputs onto the turret's towers.
 4. **Upper arm:**
    1. j3-out-flange onto J3's output, with the upper-neck tab in its slot.
-   2. Neck's other end into j4-wall. T-nut screw.
-   3. j4-face onto J4's back.
+   2. j4-face's tabs into j4-wall; corner T-nut from the wall's outer face. Then j4-face onto J4's back.
+   3. Neck's other end into j4-wall. Neck T-nut.
 5. **Forearm:**
-   1. j4o-face onto J4's output.
+   1. j4o-face's tabs into j4o-wall; corner T-nut. Then j4o-face onto J4's output.
    2. Tongue A through j4o-wall into the tube's slots; 2 M4 cross-bolts.
-   3. Tongue B the same at j6-wall; j6-face onto J6's back.
+   3. j6-face's tabs into j6-wall; corner T-nut. Tongue B through j6-wall the same way; j6-face onto J6's back.
+   - Do each corner screw before its face goes on the motor: the screw is driven from the wall's outer face, along the plate.
 6. **Wrist and tool:** j6o-face on J6's output, j7-back-flange tabbed to it, J7 EL05, tool disc, nub.
 7. **Harness:** XT30 daisy chain through each knuckle's cable hole; termination at both ends.
    - After each motor goes in, power it alone, jog it ±10° in `bringup.py watch`, and check nothing rubs.

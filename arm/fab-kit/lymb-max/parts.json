@@ -2,7 +2,7 @@
  {
   "part": "j2-web",
   "process": "SCS laser 1/8 6061",
-  "g": 52,
+  "g": 50,
   "envelope_mm": [
    3.2,
    124.0,
@@ -16,7 +16,7 @@
   "g": 22,
   "envelope_mm": [
    4.8,
-   31.6,
+   33.0,
    56.8
   ],
   "flags": []
@@ -59,7 +59,7 @@
  {
   "part": "j4-face",
   "process": "SCS laser 3/16 6061",
-  "g": 79,
+  "g": 76,
   "envelope_mm": [
    4.8,
    124.0,
@@ -70,11 +70,11 @@
  {
   "part": "j4-wall",
   "process": "SCS laser 3/16 6061",
-  "g": 41,
+  "g": 40,
   "envelope_mm": [
    4.8,
    56.8,
-   57.2
+   61.2
   ],
   "flags": []
  },
@@ -94,13 +94,15 @@
  {
   "part": "j4o-face",
   "process": "SCS laser 3/16 6061",
-  "g": 158,
+  "g": 156,
   "envelope_mm": [
    4.8,
    124.0,
    130.8
   ],
-  "flags": []
+  "flags": [
+   "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
+  ]
  },
  {
   "part": "j4o-wall",
@@ -109,14 +111,14 @@
   "envelope_mm": [
    4.8,
    44.1,
-   55.1
+   59.1
   ],
   "flags": []
  },
  {
   "part": "j6-face",
   "process": "SCS laser 3/16 6061",
-  "g": 75,
+  "g": 72,
   "envelope_mm": [
    4.8,
    111.0,
@@ -129,11 +131,11 @@
  {
   "part": "j6-wall",
   "process": "SCS laser 3/16 6061",
-  "g": 30,
+  "g": 29,
   "envelope_mm": [
    4.8,
    44.1,
-   54.8
+   58.8
   ],
   "flags": []
  },
