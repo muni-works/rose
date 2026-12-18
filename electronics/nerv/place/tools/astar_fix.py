@@ -252,6 +252,19 @@ def pad_of(net, p):
 
 
 fixed = 0
+# per-net sizes from the project's netclasses (HV nets need 0.8 mm track/via, 0.2 mm clearance, or DRC drops the fix)
+import fnmatch
+_pro = json.load(open(os.path.splitext(sys.argv[1])[0] + '.kicad_pro'))['net_settings']
+_cls = {c['name']: c for c in _pro['classes']}
+def net_sizes(net):
+    c = _cls['Default']
+    for pt in _pro.get('netclass_patterns', []):
+        if fnmatch.fnmatchcase(net, pt['pattern']):
+            c = _cls.get(pt['netclass'], c); break
+    d = _cls['Default']
+    return (c.get('track_width', d['track_width']), c.get('via_diameter', d['via_diameter']),
+            c.get('via_drill', d.get('via_drill', 0.25)), c.get('clearance', d['clearance']) + 0.005)
+
 for v in report.get('unconnected_items', []):
     items = v.get('items', [])
     if len(items) != 2:
@@ -267,6 +280,7 @@ for v in report.get('unconnected_items', []):
     (da, pa, pda), (db, pb, pdb) = ends
     if pda is None:
         continue
+    TRACK_W, VIA_D, VIA_DRILL, CLEAR = net_sizes(net)
     # a window round both ends: a long signal gets a coarser grid
     if net in planes and pdb is None:
         w = Window(net, pda['c'])
