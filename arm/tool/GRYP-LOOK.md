@@ -170,5 +170,6 @@ Both still clear lymb pro (0.41 kg) and lymb mini (0.16 kg) payload left by 2x o
 
 ## Decisions logged
 
-- J7 accent ring: amber / muni orange (Cam via the shop session, 2026-12-17; he floated an RGB LED). Chuk ring finish still open.
+- J7 accent ring: amber / muni orange (Cam via the shop session, 2026-12-17; he floated an RGB LED).
+- Chuk ring + adapter: black anodized, matching the renders (Cam, 2026-12-17).
 - Video: `render/gryp4-pick-place.mp4`, made by `anim_gryp4.py` (pose keyframes by IK, block follows the jaws; not a physics sim).

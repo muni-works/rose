@@ -44,5 +44,5 @@ Per `<size>/BOM.md`: EduLite 05 ($82, reseller page Oct 20; sheet ¥299), m1 606
 ## Open before ordering
 
 - chuk tool plate holes for gryp D: asked the gryp-nub session to add them in gen_chuk.py (pattern in BOM.md "chuk tool plate").
-- chuk ring finish: black vs plain aluminium (Cam).
+- chuk ring + adapter finish: black anodized (Cam, 2026-12-17). Add it to the chuk parts order.
 - unconfirmed shop data in DFM.md: SCS bend data for 5052, tap-drill sizes, MJF wall rules.
