@@ -50,7 +50,12 @@ def anchors(W, H):
         a['U1%d' % n] = (m(34.5), y, r, 'F'); a['RS1%d' % n] = (m(34.5), y - 7.0, r, 'F')
     return a
 
-POURS = []
+# power planes (LAYOUT_NOTES stackup: In3 = power split, In4 = GND + 3V3). Higher priority fills first.
+POURS = [
+    '[EcadPourRect "VBUS48" "In3.Cu" 12.0 24.0 108.0 74.4 3]',     # 48 V spine + limb rows + neck
+    '[EcadPourRect "VPSE54" "In3.Cu" 66.0 0.6 119.4 23.5 2]',      # PoE 54 V under the boost / PSE / RJ45
+    '[EcadPourRect "+3V3" "In4.Cu" 0.6 0.6 50.0 34.0 4]',          # 3V3 island under the MCU (rest of In4 is GND)
+]
 
 def courtyard_pads(fp):
     t = open(fp_path(fp)).read()
