@@ -44,6 +44,8 @@ VARIANTS = {
 # Port-wall plugs mate horizontally out the fore edge; 2 mm margin below for the cable bend.
 NERV_W, NERV_L, NERV_STACK, NERV_DROP = 56.0, 85.0, 20.0, 22.0
 # M3 holes, board coords (u along 85, v along 56, port wall at v = 56) -> frog (x = v - 28, port wall fore; y = u - 42.5)
+# thermal gap pad, deck -> back of the PoE boost: 30 x 15 x 3 at board (u 21, v 24)
+NERV_PAD = (24.0 - 28.0, 21.0 - 42.5, 15.0, 30.0, 3.0)
 NERV_HOLES = [(v - 28.0, u - 42.5) for u, v in ((3.5, 3.5), (81.5, 3.5), (3.5, 52.5), (81.5, 52.5))]
 PACKS = {'hart-pro': (178.0, 88.0, 73.0),     # 12S1P P50B 216 Wh, ~1.24 kg
          'hart-max': (139.0, 81.0, 168.0)}    # 12S2P 432 Wh upright, ~2.23 kg
@@ -144,7 +146,7 @@ def body(g):
     nk = [(nxb + dx, ys * (20.0 - 9.0), 4.5) for dx in (-18, 18) for ys in (1, -1)]                   # neck brackets (inboard), M4
     es = [(g['estop_x'], g['estop_y'], 32.0)]                                                                 # e-stop contact block through the deck
     dh = hx_ + nv + sk + nk + es
-    top = Q.pocket(L.rounded(-xe, -wt, xe, wt, 24), [(0, 0, 20)] + [(x, y, 7.0) for x, y, _ in dh], rim=10.0,
+    top = Q.pocket(L.rounded(-xe, -wt, xe, wt, 24), [(0, 0, 20), (NERV_PAD[0], NERV_PAD[1], 18.0)] + [(x, y, 7.0) for x, y, _ in dh], rim=10.0,
                    struts=Q.warren((-xe + 20, 0), (xe - 20, 0), wt - 14, 8))
     top = top.difference(L.unary_union([L.circle(x, y, d) for x, y, d in dh]))
     out['deck-top'] = (L.tri(CrossSection(L.rings(top), FillRule.EvenOdd).extrude(T).translate((0, 0, zu))), 'aluminium')
@@ -161,6 +163,8 @@ def body(g):
     PACK = g['pack']
     out['battery-0'] = (trimesh.creation.box(PACK, trimesh.transformations.translation_matrix((0, 0, zl + PACK[2] / 2 + 1))), 'cell_pack')
     out['nerv'] = (trimesh.creation.box((NERV_W, NERV_L, NERV_STACK), trimesh.transformations.translation_matrix((0, 0, zu - NERV_STACK / 2))), 'pcb_green')   # PROVISIONAL envelope
+    px, py, pw, pl, pt = NERV_PAD
+    out['nerv-pad'] = (trimesh.creation.box((pw, pl, pt), trimesh.transformations.translation_matrix((px, py, zu - pt / 2))), 'pcb_green')   # gap pad, deck kept solid above it
     # skin: closed shell; ends just inside the yoke bases, with a port each ab/ad hub runs through
     outer = Q.softbox(-sx, sx, -sy, sy, sc, s1, r_plan=26, r_side=ru) + Q.softbox(-sx, sx, -ny, ny, s0, sc + 30, r_plan=26, r_side=14)
     inner = Q.softbox(-sx + 2.4, sx - 2.4, -sy + 2.4, sy - 2.4, sc + 2.4, s1 - 2.4, r_plan=24, r_side=ru - 2) \
