@@ -385,6 +385,8 @@ CircuitHub search_parts, 2026-12-17:
 
 **Not chosen:** QCS9075, 100 TOPS. It's the strongest in stock, but its package, 4 PMICs and 36 GB of DRAM suit an AGX-size "ultra" board, not a 69.6 × 45 SO-DIMM [G].
 
+**DECIDED (Cam, 2026-12-17): pursue the QCS8550 for kore.** Spec: rose `claude/hat-skunkworks` `electronics/kore/SPEC.md`. Includes a chipset-access request draft for Cam to send (not sent).
+
 ## Open / unverified
 - Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
 - The DF40 per-pin rating (nerv OPEN.md) is unverified.

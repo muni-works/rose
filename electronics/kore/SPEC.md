@@ -1,0 +1,90 @@
+# kore v0 spec: muni's in-house SoM on Qualcomm QCS8550 (draft, 2026-12-17)
+
+**Decision (Cam, 2026-12-17):** pursue the QCS8550 for kore. Study: `../hat-skunkworks/README.md` sections 12–13.
+
+**Goal:** an SO-DIMM 260 card, 69.6 × 45, in the Jetson/RK1 pin map. It drops into **nogn** (rose `claude/nerv-review`, `electronics/nogn`, commit 74ce4c8) in place of the Turing RK1.
+
+**Labels:** [S] sourced · [E] estimate · [G] guess. Nothing here has been checked against the QCS8550 datasheet, which is behind Qualcomm's chipset program.
+
+## Why QCS8550
+- 48 dense INT8 TOPS [S, qualcomm.com QCS8550 page]: 8× the RK3588's NPU.
+- Kryo 8-core up to 3.2 GHz [S].
+- LPDDR5X, 4 × 16-bit, up to 16 GB [S].
+- **500 bare SoCs in stock, MOQ 1** (CircuitHub, QCS-8550N-0-PSP1890+HS-MT-02-0-AC, 2026-12-17).
+- A small module is feasible: Radxa's rCore-Q8550 is coin-sized [S, radxa.com].
+
+## Blocker: chipset access
+The companion PMICs (PM8550 family) show **0 stock**. The schematics, layout guides and BSP come through Qualcomm's IoT chipset program via a distributor. Cam contacts them; see the draft in section 5 below. Nothing more gets designed past block level until the docs arrive.
+
+## 1. Block diagram (proposed)
+```
+SO-DIMM 260 edge (nogn)
+ ├ VDD_IN 5 V ─ buck 5→3.8 V (VPH_PWR [G]) ─ PM8550-family PMIC set ─ SoC rails
+ ├ POWER_EN ─ PMIC KYPD_PWR / PON [G]
+ ├ FORCE_REC (214) ─ SoC FORCE_USB_BOOT → EDL mode [G]
+ ├ USB0 (109/111) ─ SoC USB 2 (EDL flashing + ADB)
+ ├ USB1 (115/117) ─ SoC USB 2 host → nogn hub
+ ├ PCIE0 x4 slot ─ SoC PCIe Gen4 x2 [S, rCore board] (lanes 2–3 NC; Gen4 x2 ≈ Gen3 x4 bandwidth)
+ ├ PCIE1 x1 ─ SoC PCIe Gen3 (from the x2 link) [S, rCore board] → nogn Wi-Fi
+ ├ CSI0 x2 / CSI2 x2 ─ SoC CSIPHY (8 D/C-PHY lanes on SoC [S, brief snippet])
+ ├ GbE MDI0–3 ─ **on-module USB3→GbE bridge** (RTL8153-class [G]) on the SoC's USB 3.1 port
+ │                 (no native MAC confirmed on the SoC)
+ ├ DP1 lanes ─ SoC DP 1.4 (over the USB-C combo PHY [S, brief]) → DP, **not HDMI TMDS**
+ ├ I2C1, CAM_I2C, I2S0, ~11 GPIO (1.8 V) ─ SoC QUP/GPIO
+ └ on module: LPDDR5X x64 16 GB (1 package [G]), UFS 3.1 128 GB [G], PMICs, RTC xtal
+```
+
+## 2. Fit against nogn's 162 used pins (module_pins.csv)
+| nogn use | kore | status |
+|---|---|---|
+| VDD_IN 5 V, ~8 A budget | QCS8550 peak ~10–15 W [G], so ≤ 3 A at 5 V | OK |
+| POWER_EN 237, 100k pull-down | PMIC power-on input | OK [G] |
+| FORCE_REC 214 jumper | EDL (FORCE_USB_BOOT) | OK [G] |
+| PCIE0 x4 → NVMe | Gen4 x2 | OK at half the lanes, ~same bandwidth |
+| PCIE1 x1 → Wi-Fi (AX210) | Gen3 x1 | OK [G] |
+| CSI0 x2, CSI2 x2 + CAM_I2C (MAX9296A) | CSIPHY ×4+ | OK |
+| USB0 → USB-C dev | USB 2 / EDL | OK |
+| USB1 → hub | second USB 2 host | **check** that the SoC has 2 USB controllers [G] |
+| GbE MDI 184–204 → PoE RJ45 | USB3→GbE bridge on module | OK, at the cost of the USB3 port |
+| DP1 → HDMI type A (nogn) | DP only | **conflict**: same as the RK1. nogn needs a DP→HDMI bridge, a DP connector, or the panel via DSI |
+| HDMI_CEC 94, HPD 96, DDC 98/100 | DP AUX/HPD | partial |
+| I2C1 189/191 3.3 V | QUP I2C + level shift (SoC I/O 1.8 V [G]) | needs a level shifter on the module |
+| I2S0 → amps | LPASS I2S/MI2S | OK [G] |
+| GPIOs 118–218 (1.8 V) | TLMM GPIO | OK |
+| PMIC_BBAT 235 | PMIC coin cell | OK [G] |
+
+## 3. Board estimate
+- 69.6 × 45 SO-DIMM, **10–12-layer any-layer HDI** [G]. Qualcomm 0.35–0.4 mm BGA plus LPDDR5X at 4200 MT/s.
+- Heat: 10–15 W peak [G] through nogn's module plate and fan (≤ 26 mm budget).
+
+## 4. BOM estimate (kore only)
+| item | q1 | q100 | label |
+|---|---:|---:|---|
+| QCS8550 | $150 | $110 | [G] (no public price) |
+| PMIC set (PM8550 family, 2–4 parts) | $40 | $25 | [G] |
+| LPDDR5X 16 GB | $90 | $70 | [G] (DRAM prices high in 2026 [S, tomshardware DDR5]) |
+| UFS 128 GB | $20 | $14 | [G] |
+| USB3→GbE + misc, xtals, passives | $25 | $12 | [G] |
+| PCB 10–12L HDI + assembly | $400 | $60 | [G] |
+| **kore total** | **≈ $725** | **≈ $290** | [G] |
+
+Compare: an Orin NX 16 GB is $999 (157 TOPS sparse); kore is ≈ $290 at q100 for 48 TOPS dense, and muni owns it.
+
+## 5. Draft for Cam: request for chipset access (not sent)
+> To: Arrow (or Avnet) Qualcomm IoT team
+> Subject: QCS8550 chipset + PMIC access for a robotics compute module
+> We're muni, a robotics company in [city]. We're designing a 69.6 × 45 mm compute module on the QCS8550 for our robots: about 100–500 units/yr initially [G], growing.
+> We'd like:
+> (1) access to the QCS8550 hardware documentation, reference schematics and layout guidelines through Qualcomm's IoT program;
+> (2) availability, MOQ and lead time for QCS8550 (QCS-8550N-0-PSP1890+HS-MT-02-0-AC) plus its PMIC set and the recommended LPDDR5X/UFS;
+> (3) BSP access (Qualcomm Linux) and any design-service partners you recommend.
+> Can we set up a call?
+
+## 6. Open
+- the chipset program: terms, NDA, MOQ
+- SoC Ethernet MAC: does one exist?
+- USB controller count
+- I/O voltages
+- whether PCIe Gen4 x2 + Gen3 x2 is the SoC's full set
+- DP vs nogn's HDMI (talk to the nogn session)
+- thermal at 15 W in skul's head
