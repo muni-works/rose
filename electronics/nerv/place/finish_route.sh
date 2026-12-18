@@ -7,10 +7,10 @@ IN=${1:-nerv_routed.kicad_pcb}; B=${2:-nerv_fin.kicad_pcb}; T=tools
 K=${KICAD_CLI:-/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli}
 KP=${KICAD_PY:-$(ls /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/*/bin/python3 | head -1)}
 q() { "$KP" "$@" 2>/dev/null | grep -v -e swig -e assert; }
-cp "$IN" "$B"; P=${B%.kicad_pcb}.kicad_pro; [ -f "$P" ] || cp nerv_placed.kicad_pro "$P" 2>/dev/null || true
+cp "$IN" "$B"; cp nerv_placed.kicad_pro "${B%.kicad_pcb}.kicad_pro"
 set +e
 q add_pours.py "$B"
-q $T/through_vias.py "$B"
+# through vias come from the router now (vcad stitch_spans patched to honor through-only)
 q $T/stitch.py "$B" "$B"
 for _ in 1 2 3 4 5; do
   $K pcb drc --format json -o drc.json "$B" >/dev/null 2>&1

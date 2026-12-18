@@ -73,3 +73,12 @@ Design point: VIN(min) 30 V, 54 V out, 95 W. The full working is in the nerv.loo
   - OPEN: check the MLCC DC-bias curve at 54 V. The calculation assumes 45% of the 2.2 µF remains.
   - J4 (aux I/O, JST GH) and M1 (ELRS RX) now sit on the left edge of the back, between H1 and the L ARM port.
 - **Still stand-ins:** the 40 A fuse, the ELRS module (placeholder land) and L3 (no SRP1245A model) are simple boxes or outlines.
+
+## Routing (2026-12-18, first full pass)
+- `place/route.sh` runs vcad; `place/finish_route.sh` runs the cleanup (v0.3's tools in `place/tools`, plus `add_pours.py` for the zones vcad drops). The result is `place/nerv_fin.kicad_pcb`.
+- **Through vias only:** all 1,291 vias are through vias. This needs a local vcad patch: `stitch_spans` in `router/auto.rs` returns full-stack spans when through-only is set. Without it the router emits blind and micro plane drops. OPEN: send this upstream as a vcad PR.
+- **Gotcha:** clear the `*.ckpt` folders before re-routing, or vcad reuses the old result.
+- **Router:** 89.5% routed, 7 copper areas synthesized.
+- **After cleanup:** 94 unconnected pads (50 on +3V3, then CAN_STBY, SPI, +5V, HART_CAN, P4_ENM) and 34 clearance errors.
+- **Mask and silkscreen:** 22 solder-mask bridges and 59 silkscreen errors.
+- NOT fab-ready.

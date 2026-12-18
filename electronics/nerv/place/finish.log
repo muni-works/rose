@@ -1,39 +1,31 @@
 added VPSE54 In3.Cu
 added GND B.Cu
-filled 8
-through vias made 736
-stitch vias added 7
-dropped 49 dangling
-dropped 16 dangling
-dropped 7 dangling
+filled 15
+stitch vias added 8
+dropped 90 dangling
+dropped 45 dangling
+dropped 10 dangling
+dropped 5 dangling
 dropped 4 dangling
-dropped 3 dangling
-close_unconnected: closed 73 (removed 47 that broke a rule)
-close_unconnected: closed 67 (removed 53 that broke a rule)
-close_unconnected: closed 68 (removed 53 that broke a rule)
-astar_fix: closed 46 (removed 318 that broke a rule)
-astar_fix: closed 35 (removed 342 that broke a rule)
-astar_fix: closed 35 (removed 290 that broke a rule)
-astar_fix: closed 34 (removed 264 that broke a rule)
-astar_fix: closed 31 (removed 243 that broke a rule)
-astar_fix: closed 33 (removed 261 that broke a rule)
-** Found 1804 DRC violations **
-** Found 79 unconnected pads **
+close_unconnected: closed 83 (removed 42 that broke a rule)
+close_unconnected: closed 69 (removed 48 that broke a rule)
+close_unconnected: closed 71 (removed 47 that broke a rule)
+astar_fix: closed 34 (removed 199 that broke a rule)
+astar_fix: closed 28 (removed 283 that broke a rule)
+astar_fix: closed 21 (removed 203 that broke a rule)
+astar_fix: closed 24 (removed 191 that broke a rule)
+astar_fix: closed 23 (removed 296 that broke a rule)
+astar_fix: closed 26 (removed 206 that broke a rule)
+** Found 172 DRC violations **
+** Found 94 unconnected pads **
 ** Found 0 Footprint errors **
- 499 [clearance]
-   4 [copper_edge_clearance]
-   2 [copper_sliver]
- 199 [drill_out_of_range]
- 199 [hole_clearance]
- 199 [hole_to_hole]
+  34 [clearance]
   33 [lib_footprint_issues]
- 199 [shorting_items]
    2 [silk_edge_clearance]
   24 [silk_over_copper]
   33 [silk_overlap]
- 199 [solder_mask_bridge]
-   4 [starved_thermal]
-   7 [track_dangling]
-  79 [unconnected_items]
- 199 [via_diameter]
+  22 [solder_mask_bridge]
+   5 [starved_thermal]
+  17 [track_dangling]
+  94 [unconnected_items]
    2 [zones_intersect]
