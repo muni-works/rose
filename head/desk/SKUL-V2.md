@@ -95,3 +95,26 @@ nogn now uses the tall SO-DIMM 260 socket (Cam approved), and its back side has 
   - J800 hangs about 2 mm past the board edge. It opens downward to the dock RJ45 tube at u 34–51, so the tube is widened to suit.
   - The HFM plugs leave downward at u 56–78, so the chin needs a slot for the eye cables there.
 - **Ports stay where they were:** J11 USB-C on the left edge at v 37–47, and HDMI side-entry on the right edge at v 15–34.
+
+## nogn port moves (nogn 8d3582f, 2026-12-17)
+
+These supersede the matching items above. Coordinates are board u/v, with v measured down from the top.
+
+**Bottom edge (back side):**
+- J800 RJ45: centred at u 40.6, body u 32–49.2. The dock RJ45 tube is centred on u 40.6.
+- J810/J811 camera (HFM) jacks: centred at u 55.0 and 65.8. The chin slot is at **u 49.7–71.3**.
+- J12 pack XT30, rev C: centred at u 20.5, body u 14–27. It now carries charge-in and HDQ, so the bay needs **one lead only**.
+
+**Left edge:**
+- J11 USB-C: centred at v 36, so the USB-C boss moves up.
+- J21 speakers GH-4 (front side): v 41.6–48, cable exits sideways.
+
+**Right edge:**
+- J34 HDMI: centred at v 25.5.
+- J20 mic GH-4 (back side): v 37.8–44.2.
+- J700 display GH-6 (front side): v 41.8–48.2, cable exits sideways. One 6-wire lead to the display carries 5 V power plus USB touch.
+- Right-edge air is 8 mm. The GH leads need to bend inside it, so I'll check that once the display is drawn.
+
+**Module:** M2.5 standoffs at about (10.7, 52.0) and (74.3, 51.7). The module side still gets the +30 allowance until the tall-socket part is picked.
+
+**M.2 cards:** they hang from the top edge down to v ≈ 41.5 and stand about 5 mm proud. The 15 mm back standoffs already clear them.
