@@ -156,3 +156,31 @@ The head now mounts on chuk, the lymb tool changer, as a tool. This replaces the
 - **Desk use:** the puck becomes a fixed chuk arm-half: bayonet ring, pogo block, a 48 V supply in, and CAN/T1 terminated or brought out to USB. The same head then drops onto a rose arm or neck unchanged.
 - **Dropped:** the RJ45 tube, its bottom-edge keep-out and PoE. The J800 courtyard is now a GH-10, so the back-side height there falls from 13.6 to about 4.3; the 15 mm standoffs stay for the HFM jacks.
 - **Open:** the chuk plate is Ø58.6, while the head floor is about 80 × 88. Where does the plate sit under the head's centre of mass (x ≈ −5)? And does the bayonet's twist-to-lock suit a head?
+
+## Face: concept 1, smoked mask (Cam picked, 2026-12-18)
+
+- **Look.** One dark front wraps from the brow over to the cheek returns (x ≥ 46, z 12–141). Behind it is the 4" square panel. The eyes sit on the camera baseline at y ±28 and z 86, so where it looks is where it sees.
+- **Renders.** `desk/skul_on_mini.sh` mounts it on the rose mini, and `desk/split_mask.py` splits the mask region out of the shell.
+
+**Manufacturing (beta, and later at volume):**
+- **The front glass stays flat.** It's a laser-cut, 2D, 2 mm cover in tinted PMMA or PC, or 0.7 mm chemically strengthened glass at volume. A flat cover keeps the eyes free of optical distortion and needs no mould.
+- **The wrap is in the shell, not the glass.** The brow and cheek returns are part of the printed shell (MJF PA12, or SLA for the gloss). They're finished gloss black to match the glass, with a 0.3 mm shadow-gap where they meet. A double-curved one-piece glass would need an injection tool (roughly $8–20k) plus hard-coat. That's a volume move, not beta.
+- **Dead-front ink on the back of the glass (standard cover-glass practice):**
+  - black opaque ink everywhere;
+  - a ~25%-transmission window over the active area of the panel;
+  - two clear camera holes with AR coat, hidden by a small dark ring;
+  - a 1 mm clear dot for the ALS.
+  Every off-the-shelf phone cover-glass vendor can screen this.
+- **Cameras sit behind the glass** in the clear holes, with the lens pressed to the glass through a foam gasket so no stray light leaks in from the panel.
+- **The lids** (privacy shutters) run behind the glass in a printed track. A future pass can make them visible through the mask as eyelids.
+- **Neck.** The chuk tool plate (Ø58.6, aluminium, machined or MIM at volume) is captured in the floor with 4 M3 screws into heat-set inserts. It sits in a 1 mm recess so the head rests on the neck rather than bolting to it.
+
+## nogn 8128629 (2026-12-18): cable routes
+
+- **Neck.** J800 is a GH-10 on the back side at (40.6, 52.5), with its mouth out the bottom edge. A short GH-10 harness drops straight down to the chuk contact plate in the floor. A 6 mm-wide channel runs in the keel; no cut-out is needed.
+- **Eyes.**
+  - The eye connectors are now two vertical U.FL-class micro-coax sockets near the top edge (u ≈ 43, v 3–8, back side).
+  - Two Ø1.1 coax cables run up over the board's top edge, then forward under the crown to the eye boards behind the glass at z 86. That's about 90 mm each, clipped to the keel.
+  - The HFM chin slot is dropped.
+- **Back side.** The DP83TC812 and LAN7801 are under 1 mm and need nothing from the shell.
+- **Unchanged.** The pack lead to J12 at u 19, USB-C, the right edge and the 85 × 56 outline.
