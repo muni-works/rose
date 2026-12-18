@@ -1,4 +1,4 @@
-# nerv: proposed values (draft 2026-12-17, needs Cam's OK)
+# nerv: values (locked 2026-12-17, Cam OK)
 
 ## Inputs these come from
 - **torc A24:** chain rated 10 A continuous / 20 A short peaks through the board. Switched-bus capacitance about 107 µF per torc.
@@ -16,14 +16,15 @@
 | TVS | **SMBJ58A** (64.4 V min breakdown) | Doesn't conduct in the brake band. Check the clamp (93.6 V) against every 48 V part's abs max: LM5069 100 V, TPS48111 100 V, INA228 85 V (**fails, needs a series R / zener on its VBUS pin**), LM5155 / TPS23881 TBD |
 
 ## Ports (TPS48111 + back-to-back FETs + shunt)
+**All five ports are identical**, with one land pattern and one set of values. Any port can be the neck.
+
 | Port | Continuous | Peak (blanked) | Hard trip | Inrush |
 |---|---|---|---|---|
-| Limb ×4 | **10 A** | 20 A for ≤ 200 ms | 30 A instant | ~110 µF at 0.5 A → ~11 ms |
-| Neck | **5 A** | 10 A for ≤ 200 ms | 15 A instant | same |
+| ×5 | **10 A** | 20 A for ≤ 200 ms | 30 A instant | ~110 µF at 0.5 A → ~11 ms |
 
-- The limb numbers match torc's chain rating, so nerv is never the weak link before the cable or torc.
-- Neck is half (1–2 small joints), per the spec's "neck port limit lower".
-- Shunts: 2 mΩ for limbs (0.2 W at 10 A), 4 mΩ for neck.
+- The limb numbers match torc's chain rating.
+- **Neck: 5 A continuous / 10 A peak, enforced in firmware** from that port's IMON. The 30 A hardware trip is the backstop, as on every port.
+- Shunt: 2 mΩ on every port (0.2 W at 10 A).
 - Sum: 4×10 + 5 = 45 A worst case, above the 30 A input limit. The firmware must budget, and the input breaker is the backstop.
 
 ## PoE PSE
@@ -41,5 +42,4 @@
 - The fallback is on-board SX1281 + ESP32-C3 (an ELRS "generic" target), but that's an RF layout job. Not for v1.
 
 ## Still Cam's call
-- The neck load, if it's more than 1–2 small joints.
 - Whether 30 A continuous input is enough for 5 chains in normal use.

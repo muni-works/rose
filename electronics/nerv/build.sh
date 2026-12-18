@@ -1,0 +1,19 @@
+#!/bin/sh
+# nerv (85x56): loon circuit -> KiCad schematic, checked and rendered. Design only, NOT for fab.
+# vcad as nerv v0.3 (vcad-cli on PATH or VCAD=...); KiCad 9.
+set -e
+cd "$(dirname "$0")"
+VCAD=${VCAD:-vcad}
+KICAD_CLI=${KICAD_CLI:-/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli}
+export VCAD_KICAD_FOOTPRINTS="$(pwd)${VCAD_KICAD_FOOTPRINTS:+:$VCAD_KICAD_FOOTPRINTS}"
+export VCAD_KICAD_SYMBOLS="$(pwd)/lib"
+python3 lib/gen_lib.py >/dev/null
+$VCAD export nerv.loon nerv.kicad_sch
+python3 vcad_lib.py nerv.kicad_sch >/dev/null
+python3 lib/sch_attrs.py nerv.kicad_sch >/dev/null
+python3 netcheck.py nerv.loon nerv.kicad_sch
+$KICAD_CLI sch erc --severity-all -o erc_all.rpt nerv.kicad_sch >/dev/null 2>&1 || true
+$KICAD_CLI sch erc --severity-error --exit-code-violations -o erc.rpt nerv.kicad_sch >/dev/null 2>&1
+$KICAD_CLI sch export pdf -o nerv.pdf nerv.kicad_sch >/dev/null 2>&1
+grep -E "^\*\* ERC messages|Errors|Warnings" erc_all.rpt | tail -2
+echo ok
