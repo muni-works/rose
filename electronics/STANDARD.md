@@ -1,10 +1,11 @@
-# Board standard: 85 × 56 (locked 2026-12-17)
+# Board standard (locked 2026-12-17, nerv size split the same day)
 
-nerv (spinal cord, body) and nogn (head brain) share one outline so every body mounts both the same way.
+nogn (head brain) is 85 × 56. nerv (spinal cord, body) grew to 120 × 75 (Cam, nerv SPEC ed929d0: ~10,000 mm² of parts
+vs 9,520 on both sides of 85 × 56). Both keep the rules below; only the outline and hole positions scale.
 
-- Outline 85 × 56 mm, corner radius 4 mm. No chamfer.
+- Outline: nogn 85 × 56 mm, nerv 120 × 75 mm. Corner radius 4 mm. No chamfer.
 - Key slot 4 × 2.5 mm, centred on the top (long) edge.
-- Mount holes 4× M3 (Ø3.2, Ø5.2 keepout pad, GND), at (3.5, 3.5), (81.5, 3.5), (3.5, 52.5), (81.5, 52.5) from the top-left.
+- Mount holes 4× M3 (Ø3.2, Ø5.2 keepout pad, GND), 3.5 mm in from each corner: nogn (3.5, 3.5), (81.5, 3.5), (3.5, 52.5), (81.5, 52.5); nerv (3.5, 3.5), (116.5, 3.5), (3.5, 71.5), (116.5, 71.5).
 - Board coordinates: u along the long edge from the left, v down from the top edge. Front = top side.
 - Art follows torc's silk rules: stroke font, 0.15/0.12 mm lines, ≥0.7 mm caps, no refdes or values, SN box, board code = first 7 hex of the Loon master's SHA-256, white silk only.
 - Each board carries a board-ID EEPROM (SN, revision, calibration).
