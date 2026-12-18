@@ -184,3 +184,16 @@ The head now mounts on chuk, the lymb tool changer, as a tool. This replaces the
   - The HFM chin slot is dropped.
 - **Back side.** The DP83TC812 and LAN7801 are under 1 mm and need nothing from the shell.
 - **Unchanged.** The pack lead to J12 at u 19, USB-C, the right edge and the 85 × 56 outline.
+
+## Glassless face options (Cam: no front glass for now, 2026-12-18)
+
+These combine options 1, 3 and 5. Render: `desk/face_noglass.sh` → `renders/face-noglass.png`. No cover glass in any of them: each display brings its own glass and sits in a printed bezel.
+
+| | Face | Cameras | Parts | Manufacturing risk |
+|---|---|---|---|---|
+| A | bare 4" panel, its own glass flush in a pocket (v1.21) | two lenses in the brow strip above the panel | panel + HDMI | low: the panel's glass is the face; the gaze is ~40 mm above the drawn eyes |
+| B | two 1.43" round AMOLED eye modules (own glass, ~$15 each, SPI/QSPI) in printed sockets under a brow ridge | small lenses in the brow, just above each eye (gaze off by ~28 mm) | 2 round modules | low: off-the-shelf modules, the bezel is printed |
+| C | none; the camera lenses *are* the eyes, in sockets with a light-pipe ring (RGB LEDs behind) that shapes blink and squint | in the eyes (honest gaze) | 2 rings, ~12 LEDs | lowest: no display at all |
+| D | round eye screens with the camera looking out through the pupil | in the pupils (honest gaze) | 2 round displays **with a centre hole** | high: needs a holed or custom display (automotive-style); a stretch for beta |
+
+The bezel and brow are part of the printed shell (MJF/SLA). Socket rings can be printed, or turned aluminium for the premium look.
