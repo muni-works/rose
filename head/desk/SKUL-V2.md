@@ -230,3 +230,13 @@ The screen is dropped. The face is smooth; the eyes are two glossy dark domes wi
   - Do the 2 RS00 pan/tilt move into the desk puck?
   - Does the face's chin grille stay as the speaker port?
   - Fabric face (NEO) or printed soft-touch?
+
+## Form studies (2026-12-18)
+
+Three silhouettes, all with the v2 eyes. They're solid exteriors at about 124 W × 126–134 D × 140–156 H. Generator: `desk/form_studies.py`; renders: `desk/form_render.sh` → `renders/form-studies.png` (desk and mini).
+
+| | Form | Reads as | Manufacturing |
+|---|---|---|---|
+| 1 | **Egg** (NEO): one ellipsoid with a flat oval face and a flat foot | calm, friendly, very "NEO"; slightly alien on the body | **Easiest.** Split front/back at the face's tangent plane; every surface drafts off that line. Two parts: a printed or later moulded crown, and a face plate. The flat face takes the eyes and fabric well. |
+| 2 | **Pod** (K1): a rounded box, r 26, with a recessed face pad | cute, toy-like, robust; holds internals best (square-ish volume) | **Easy.** Two halves split at the pad edge, with ≥ 1° draft on the sides. The pad can be a separate insert, in fabric, soft-touch or a contrast colour. It is the best volume fit for nogn, the pack and the speakers. |
+| 3 | **Skull**: cranium + narrower face + jaw hulled, occiput swelling back | the most biomimetic; on the body it reads as a head, on the desk as an odd egg | **Hardest.** The occiput undercuts the neck, so it needs three parts or side-action moulds. The face is narrower than the internals want (nogn at 85 × 56 plus the pack). |
