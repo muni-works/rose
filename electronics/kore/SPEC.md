@@ -207,3 +207,28 @@ kore becomes ≈ **$320 q100**. The switch's LQFP-128 is too big for 69.6 × 45,
 | I/O voltage | **planned** (translators; confirm with datasheet) |
 | thermal | **OK** |
 | **PMICs + docs** | **blocked on Qualcomm** |
+
+## 10. Way around the PMIC block: solder down a QCS8550 core module (2026-12-17)
+The QCS8550 datasheet and the PMIC parts aren't public; nothing turned up online. But two vendors sell **solder-down QCS8550 cores that include the PMICs, LPDDR5X and UFS**:
+
+| core | size | package | integrated | input | buy | label |
+|---|---|---|---|---|---|---|
+| **Radxa rCore-Q8550** | **36 × 32 mm** | **516-ball BGA** | SoC, ≤16 GB LPDDR5X, 128 GB UFS 3.1, 32 MB NOR (PMICs implied, not stated) | not stated | "Approved Partners only", contact sales; supported until Jul 2033 | [S, radxa product page + brief] |
+| **Lantronix Open-Q 8550CS SOM** | 33 × 39 × 3.85 mm | LGA | SoC, 12 GB LPDDR5X, 256 GB UFS, **PMIC + charging on SOM** | **3.7 V nominal** | contact sales; CircuitHub shows the related QC8550-1AP-EO at 850 in stock | [S, Lantronix brief] |
+
+Both carry the same SoC I/O, so section 8's PCIe switch, I210, µPD720202 and PTN3222 plan still holds:
+- PCIe Gen4 x2 + Gen3 x2
+- one USB 3.1/DP combo port plus eUSB2
+- 2 × 4-lane DSI
+- 6–8 CSI
+
+**What this changes for kore:** kore becomes an SO-DIMM carrier around the core, still 69.6 × 45.
+- 36 × 32 leaves ~33 × 45 mm [G] for the switch, NIC, xHCI, LT9611UXC, translators and the 5 V → core buck.
+- No Qualcomm PMIC allocation needed. The core vendor covers the docs (pinout, footprint, layout guide).
+- Layer count likely drops to 8 layers [G]: the core breaks the SoC's 0.35 mm pitch out to a coarser BGA/LGA.
+
+**Cost:** the core is maybe $180–250 at q100 [G], versus ~$290 for chip-down. Kore total ≈ **$260–330**, much less risk, and still ours.
+
+**Recommended:** kore v1 = **rCore-Q8550 + our carrier** (smallest, BGA). Fallback: the Lantronix 8550CS (3.7 V in, PMIC confirmed). Keep chip-down QCS8550 as kore v2 once there's volume and Qualcomm access.
+
+**Next:** a sales inquiry to Radxa (price, MOQ, pinout/footprint docs, carrier reference). This is vendor contact, so it's Cam's call.
