@@ -118,3 +118,10 @@ These supersede the matching items above. Coordinates are board u/v, with v meas
 **Module:** M2.5 standoffs at about (10.7, 52.0) and (74.3, 51.7). The module side still gets the +30 allowance until the tall-socket part is picked.
 
 **M.2 cards:** they hang from the top edge down to v ≈ 41.5 and stand about 5 mm proud. The 15 mm back standoffs already clear them.
+
+## Head pack bay: smart pack (hart b4b029b, rev B/C)
+
+**Bay is (b), 72 × 66 × 26** with the board over the cells, at x −45…27, y −47…−21, z 46…112.
+- The extra 4 mm of thickness goes outward, toward −y. That leaves ~12 mm to the inner wall at y ≈ −59 and 4 mm of air behind the keel.
+- (a), 94 long on the end, doesn't fit along x. The back inner wall is at about x −59, and the display back is at x ≈ 39. That's 98 mm in all, so (a) would leave ≤ 4 mm at either end, with no room for the lead or the cradle walls.
+- One XT30PW lead runs to nogn J12 at u 20.5, on the bottom edge.
