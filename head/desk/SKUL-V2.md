@@ -376,3 +376,14 @@ The orange ring stays at the top chuk, the tool end, and is the only one. The wh
 - 48 V, CAN and USB data pass through two chuks plus the yaw, so pin the chuk count and current.
 - Whether the bottom chuk is the same gender as rose's neck.
 - Pitch stops: the egg's back clears the cheeks to about −20°/+30°.
+
+## Tilt module shaped in lymb language (2026-12-18), `desk/tilt_module.py`
+
+The module is a soft turned drum on a short flared neck, with a saddle yoke on top.
+- **Drum:** Ø59 × 56, with 2 mm soft edges. It is the pitch RS00, axis y, at z 47. Its end faces are 0.8 mm recessed, holding anodized cap discs, which are the RS00 outputs.
+- **Neck:** the drum sits on a flared neck rising from the bottom chuk plate (Ø62).
+- **Yoke:** a saddle hangs on the caps through two Ø34 ears. It wraps over the drum, cleared Ø61 so it can pitch, and carries the top chuk (z 80…84) with the orange ring.
+- **Fasteners:** none visible; the ears fix to the RS00 output screws under the caps.
+- **Height:** the earlier blocky mock was too short; a real RS00 is Ø57. The module is now 74 mm (z 10…84) and the stack about 240 mm. A smaller pitch motor (RS-class Ø45) would save about 12 mm.
+- **Render:** `desk/desk_neck.sh` → `renders/desk-neck.png` (black, white, pitched −20°, exploded).
+- **Open:** the yoke ears are 4 mm thick printed. They should be aluminium or ribbed PA12 for head torque; check against skul's ~0.7 kg at ~90 mm.
