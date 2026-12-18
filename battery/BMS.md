@@ -135,4 +135,4 @@ Against the Daly (~$40–60 qty 1), the BOM saves about $15–30 per pro/max pac
 - The P1 fab, parts and lab spend all need Cam's go.
 - NRTL quote for UL 2271 (vendor contact, needs a go).
 - Decide whether auth stays log-only (current proposal) or gates anything.
-- Does torc join bus X, or does it get regen limits relayed from nerv?
+- ~~torc on bus X?~~ Decided (torc, 2026-12-18): nerv relays min(charge_limit_A) across packs to torc with a freshness counter. Stale for more than 100 ms → torc clamps regen to 0. torc keeps a local bus-OV dump/brake as the backstop.
