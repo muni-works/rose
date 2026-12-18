@@ -12,8 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from area import comps, fp_path
 
 HERE = os.path.dirname(os.path.abspath(__file__)); V03 = os.path.dirname(HERE)
-W = float(sys.argv[1]) if len(sys.argv) > 1 else 85.0
-H = float(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith('-') else 56.0
+W = float(sys.argv[1]) if len(sys.argv) > 1 else 120.0
+H = float(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith('-') else 75.0
 MARGIN, GAP = 0.6, 0.25
 BEGIN, END = ';; ---- placement (place/place.py)', ';; ---- end placement'
 THT = {'J1', 'J11', 'J12', 'J13', 'J14', 'J15', 'J2', 'J3', 'H1', 'H2', 'H3', 'H4'}
@@ -21,15 +21,15 @@ BACK_NO = {'U7', 'U22', 'U23', 'L1', 'L3', 'Q1', 'Q2', 'Q3', 'F1'}   # heat stay
 RAILS = {'GND', '+3V3', '+5V', 'VDDA', 'VBUS48', 'VPSE54', 'VIN', 'VIN_F'}
 
 def anchors(W, H):
-    """nerv 85x56, spinal-cord port layout (SPEC, option 2). Top = shell edge."""
+    """nerv 120x75 (grown, Cam 2026-12-17; was 85x56), spinal-cord port layout (SPEC, option 2). Top = shell edge."""
     a = {
         # top edge: USB-C 7-16, buttons 17-34, RJ45 36-52, LEDs 53-62, STOP 63-71
-        'J3': ('T', 11.5, 'F'), 'SW2': ('T', 20.0, 'F'), 'SW3': ('T', 25.5, 'F'), 'SW4': ('T', 31.0, 'F'),
-        'J2': ('T', 44.0, 'F'), 'SW1': ('T', 67.0, 'F'),
-        'D30': ('T', 54.5, 'F'), 'D31': ('T', 57.0, 'F'), 'D32': ('T', 59.5, 'F'), 'D33': ('T', 62.0, 'F'),
+        'J3': ('T', 14.0, 'F'), 'SW2': ('T', 22.0, 'F'), 'SW3': ('T', 27.5, 'F'), 'SW4': ('T', 33.0, 'F'),
+        'J2': ('T', 44.0, 'F'), 'SW1': ('T', 72.0, 'F'),
+        'D30': ('T', 54.5, 'F'), 'D31': ('T', 58.0, 'F'), 'D32': ('T', 61.5, 'F'), 'D33': ('T', 65.0, 'F'),
         # spine: limbs off the sides, pack + neck at the base
-        'J11': ('L', 15.25, 'F'), 'J12': ('L', 35.0, 'F'), 'J13': ('R', 15.25, 'F'), 'J14': ('R', 35.0, 'F'),
-        'J1': ('B', 24.4, 'F'), 'J15': ('B', 57.75, 'F'),
+        'J11': ('L', 18.0, 'F'), 'J12': ('L', 46.0, 'F'), 'J13': ('R', 18.0, 'F'), 'J14': ('R', 46.0, 'F'),
+        'J1': ('B', 40.0, 'F'), 'J15': ('B', 80.0, 'F'),
         'H1': (3.5, 3.5, 0, 'F'), 'H2': (W - 3.5, 3.5, 0, 'F'), 'H3': (3.5, H - 3.5, 0, 'F'), 'H4': (W - 3.5, H - 3.5, 0, 'F'),
     }
     return a

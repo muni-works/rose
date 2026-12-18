@@ -6,6 +6,9 @@ No compute module: the brain is [nogn](../nogn/SPEC.md), reached over PoE.
 ## Job
 Power entry and distribution, safety (hardware stop, reflexes, limp/hold while nogn is away), the actuator CAN buses, and the PoE source for the head.
 
+## Outline
+- **120 × 75 mm** (grown from 85 × 56, Cam 2026-12-17): the parts need ~10,000 mm² against 9,520 mm² on both sides of 85 × 56; see `viz/room_options.png`. M3 holes at the corners, r4. STANDARD.md (nogn) still says 85 × 56; nogn has been told.
+
 ## Edges
 - **Top edge (faces the shell; within 5 mm of it), left → right, u ranges:** USB-C 7–16 · power/mode/pair 17–34 · RJ45 PoE out 36–52 · status LEDs 53–62 · STOP 63–71 (recessed, red). Buttons are right-angle side-actuated; LEDs are edge-emitting for short light pipes. *(Changed 2026-12-17, Cam picked option 2 of `viz/port_options.png`: the 33 mm-deep RJ45 at 61–77 blocked the right-edge ports.)*
 - **Ports, spinal-cord layout (biomimetic; Cam 2026-12-17).** The bottom-edge wall as first written (4× XT30 + neck + XT90 = 98 mm) does not fit 85 mm. Limb ports branch off the sides, and pack and neck sit at the base:

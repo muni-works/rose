@@ -1,5 +1,5 @@
 #!/bin/sh
-# nerv (85x56): loon circuit -> KiCad schematic, checked and rendered. Design only, NOT for fab.
+# nerv (120x75): loon circuit -> KiCad schematic, checked and rendered. Design only, NOT for fab.
 # vcad as nerv v0.3 (vcad-cli on PATH or VCAD=...); KiCad 9.
 set -e
 cd "$(dirname "$0")"
