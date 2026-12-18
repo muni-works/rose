@@ -47,6 +47,7 @@ def masses():
     if F.V10 and os.environ.get('ROSE_ARM_BARE') != '1':    # v10.3: the skin, Al flank panels and gap pad (skin_v10.py --mass)
         import json
         sz, sk = os.environ.get('ROSE_ARM', 'full'), os.environ.get('LYMB_SKIN', 'plastic')
+        sz = 'v10max' if getattr(F, 'MAX', False) else sz   # the lymb max's own skin file (skin_v10.mass_file)
         fn = 'skin_mass_v10.json' if (sz == 'v10' and sk == 'plastic') else 'skin_mass_%s_%s.json' % (sz, sk)
         if getattr(F, 'BONES', False):
             fn = ('skin_mass_%s_%s_' + ('kit' if getattr(F, 'KIT', False) else 'bones') + '.json') % (sz, sk)
@@ -99,7 +100,7 @@ def derate(j):
     if not F.V10:
         return 1.0
     import json
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'thermal_v10.json')
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'thermal_max.json' if getattr(F, 'MAX', False) else 'thermal_v10.json')
     return json.load(open(f)).get(j, 1.0) if os.path.exists(f) else 1.0
 
 

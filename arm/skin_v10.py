@@ -1019,6 +1019,8 @@ FASTEN = [
 def mass_file():
     """skin_mass_v10.json for the v10 arm in PA12 (as before); otherwise per size and skin."""
     size = os.environ.get('ROSE_ARM', 'full')
+    if getattr(F, 'MAX', False):   # 2026-12-18: the lymb max (v10 + twin) keeps its own file - it shared the lymb's
+        size = 'v10max'
     if getattr(F, 'BONES', False):
         return ('skin_mass_%s_%s_' + ('kit' if getattr(F, 'KIT', False) else 'bones') + '.json') % (size, SKIN)
     return 'skin_mass_v10.json' if (size == 'v10' and SKIN == 'plastic') else 'skin_mass_%s_%s.json' % (size, SKIN)

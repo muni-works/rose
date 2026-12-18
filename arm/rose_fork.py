@@ -30,7 +30,6 @@ from rose_arm_geom import add, sub, mul, dot, cross, norm, unit, rot, mv, mm_, I
 
 # ---------------------------------------------------------------- parts (m)
 RS06 = dict(d=0.088, L=0.064, kg=0.621)
-RS03 = dict(d=0.106, L=0.054, kg=0.880)      # not available - reference only
 
 
 def motor(d, L, nose_d, nose_L, kg, back, out, front):
@@ -50,13 +49,22 @@ RS00 = motor(0.057, 0.051, 0.035, 0.001, 0.310, back=(4, 0.038, 0.0034), out=(6,
 # (±37° off one axis, read off the drawing as 53/127/233/307° - check on the motor in hand before cutting); output 6-M4 (3 deep) on Ø24 with a Ø17.7 spigot and 3 x Ø4 pins;
 # front ring 8-M3 (6 deep) on Ø41.5. nose_d 0.030 is read off the drawing, not dimensioned.
 EDU05 = motor(0.046, 0.044, 0.030, 0.003, 0.242, back=(4, 0.0385, 0.0034, tuple(math.radians(a) for a in (53, 127, 233, 307))), out=(6, 0.024, 0.0045), front=(8, 0.0415, 0.0034))
+# RobStride 03 (2026-12-18, lymb max wrist), from the RS03 user manual (261013) drawing + RobStride's STEP (robstride_assets):
+# can Ø96 with 8 lugs to r 53.6 (d below is the lug circle, so lobes and walls clear them); 54.1 body + a Ø70 pilot 2.5 proud
+# (the output face); output 6-M4 (6 deep) on Ø30.36 with 3 x Ø4 pins; mounting 8-M4 (8 deep) on Ø98 in the lugs, on the
+# OUTPUT side - the only mounting pattern the drawing gives (the back is a Ø79.5 cover on 4 screws). So the RS03 is
+# FRONT-mounted (front_mount): the holder plate sits on the lug face round the pilot, and the driven link stands off the
+# output on a spacer past it. 'back' repeats the front pattern only so older code paths keep a pattern. 880 g (vendor).
+RS03 = motor(0.107, 0.0566, 0.070, 0.0025, 0.880, back=(8, 0.098, 0.0045), out=(6, 0.03036, 0.0045), front=(8, 0.098, 0.0045))
+RS03['front_mount'] = True
 # v5: RS04 at base yaw, shoulder, elbow. v7: hybrid wrist RS02 / RS02 / RS00. Three motor models.
 J1M, J2M, J4M = RS04, RS04, RS04
 J5M, J6M, J7M = RS02, RS02, RS00
 # (peak, stall-continuous) N.m from the manuals; RS02 / RS00 stall scaled from rated by RS06's 8/11 - ESTIMATES
 RATING = {id(RS04): (120.0, 25.0), id(RS02): (17.0, 4.4), id(RS00): (14.0, 3.6),
+          id(RS03): (60.0, 12.5),   # RS03: 60 peak (manual); 12.5 = its 20 N.m rated x RS04's stall / rated (25 / 40) - ESTIMATE
           id(EDU05): (6.0, 1.1)}   # EL05: 6 N.m peak; 1.1 N.m is the sheet's stall-rated load (150 x 150 Al plate)
-NAME = {id(RS04): 'RS04', id(RS02): 'RS02', id(RS00): 'RS00', id(EDU05): 'EL05'}
+NAME = {id(RS04): 'RS04', id(RS02): 'RS02', id(RS00): 'RS00', id(EDU05): 'EL05', id(RS03): 'RS03'}
 
 # ROSE_ARM=mini: the K1-scale arm (2026-10-16). Same three motor models as the full arm, one joint
 # fewer: RS02 base yaw, RS04 shoulder (an RS02 can't hold the arm at any length - sweep in PR #6),
@@ -142,6 +150,11 @@ if os.environ.get('ROSE_ARM_ZSH'):        # shoulder axis height over the foot (
 #   outputs facing out to both turret plates - the fork's bushing side becomes a second drive.
 # ROSE_ARM_NO_J5=1: no forearm roll - the J6 holder plates tab straight into the forearm's end plate (5 DOF).
 TWIN_SH = os.environ.get('ROSE_ARM_TWIN_SH') == '1'
+# lymb max (2026-12-18): v10 + twin RS04 shoulder (ROSE_ARM=v10 ROSE_ARM_TWIN_SH=1). Its wrist pitch is the RS03
+# (LYMB_MAX_RS03=0 puts back the RS02 proxy). The lymb and lymb mini are untouched by this.
+MAX = SIZE == 'v10' and TWIN_SH and not LYMB_MINI and not os.environ.get('ROSE_ARM_MOTORS')
+if MAX and os.environ.get('LYMB_MAX_RS03', '1') == '1':
+    J6M = RS03
 NO_J5 = os.environ.get('ROSE_ARM_NO_J5', '1' if SIZE in ('mini', 'v10') else '0') == '1'
 if os.environ.get('ROSE_ARM_LEN'):         # upper,fore in mm
     UPPER, FORE = (float(v) / 1e3 for v in os.environ['ROSE_ARM_LEN'].split(','))
@@ -199,6 +212,11 @@ if J4M is not J2M and not TWIN_SH:
     EL_OUT = EL_BACK + J4M['L']
     EL_SPACER_T = EL_CA - T_PL / 2 - EL_OUT
 WR_PA, WR_CA, WR_PB, WR_CB, WR_OUT, WR_BACK = joint_y(J6M)   # wrist pitch: yoke holds J6, wrist straddles
+WR_SP = 0.0
+if J6M.get('front_mount'):
+    # the yoke's face plate sits on the lug face (output - pilot) and stands KT - pilot past the output; the wrist's
+    # output plate stands off the output on a spacer disc so it clears that plate by 4 mm (finger-safe, as elsewhere)
+    WR_SP = float(os.environ.get('ROSE_ARM_KIT_T', '0.00483')) - J6M['nose_L'] + SPACER_GAP
 Y_FORE_DIST = J5M['d'] / 2 + GAP + T_PL / 2 + 0.0005         # forearm tip encloses the J5 roll motor
 if V10:
     Y_FORE_DIST = EL_CA                                         # v10: no J5 - the forearm is its two straddler plates
@@ -919,7 +937,10 @@ def kit_frame():
     kp, x0 = kit_pitch('fore', J4M, UPPER, EL_OUT, 1, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)], 1, kf)
     P += part('j4o-face', KP, kp[:1]) + part('j4o-wall', KP, kp[1:2])
     t4 = kp[2]
-    kp, x1 = kit_pitch('yoke', J6M, W, WR_BACK, -1, pattern(0.0, 0.0, J6M['back']) + [circ(0.0, 0.0, min(0.010, bhole(J6M)))], -1, kf)
+    if J6M.get('front_mount'):   # RS03: the face plate on the lug ring round the pilot (see RS03)
+        kp, x1 = kit_pitch('yoke', J6M, W, WR_OUT - J6M['nose_L'], 1, pattern(0.0, 0.0, J6M['front'], math.pi / 8) + [circ(0.0, 0.0, J6M['nose_d'] / 2 + 0.0015)], -1, kf)
+    else:
+        kp, x1 = kit_pitch('yoke', J6M, W, WR_BACK, -1, pattern(0.0, 0.0, J6M['back']) + [circ(0.0, 0.0, min(0.010, bhole(J6M)))], -1, kf)
     P += part('j6-face', KP, kp[:1]) + part('j6-wall', KP, kp[1:2])
     P += kit_span('fore', 'forearm', x0, x1, kf, t4, kp[2])
     P += motor_prims('yoke', J6M, 'y', W, WR_BACK)
@@ -930,8 +951,10 @@ def kit_frame():
     L = xe + KT - W
     tt = (math.sqrt(max(r6 * r6 - h * h, 0.0)), min(h, r6))
     ol = [('line', (L, -h), (L, h)), ('line', (L, h), tt), ('arc', tt, (tt[0], -tt[1]), (0.0, 0.0), True), ('line', (tt[0], -tt[1]), (L, -h))]
-    P += part('j6o-face', KP, [('wrist', 'kitplate', (W, WR_OUT, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, KT, 0.0), pattern(0.0, 0.0, J6M['out']) + [circ(0.0, 0.0, 0.004)])])
-    ya, yb = -h, WR_OUT + KT
+    P += part('j6o-face', KP, [('wrist', 'kitplate', (W, WR_OUT + WR_SP, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, KT, 0.0), pattern(0.0, 0.0, J6M['out']) + [circ(0.0, 0.0, 0.004)])])
+    if WR_SP > 0:   # RS03: the output spacer (inside the pilot's Ø70, so it turns clear of the yoke's plate)
+        P += part('j6o-spacer', 'laser 1/4 6061', [disc('wrist', 'kitplate', WR_OUT, 'y', 0.026, WR_SP, pattern(0.0, 0.0, J6M['out']) + [circ(0.0, 0.0, 0.004)], c=(W, 0.0))])
+    ya, yb = -h, WR_OUT + WR_SP + KT
     ol = [('line', (ya, -h), (yb, -h)), ('line', (yb, -h), (yb, h)), ('line', (yb, h), (ya, h)), ('line', (ya, h), (ya, -h))]
     P += part('j7-back-flange', KP, [('wrist', 'kitplate', (xe, 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), ol, (KT, 0.0, 0.0),
                                                  pattern(0.0, 0.0, J7M['back'], math.pi / 4) + [circ(0.0, 0.0, 0.006)])])
