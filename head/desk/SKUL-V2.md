@@ -289,3 +289,17 @@ All three parts are watertight single bodies: `egg-face.stl` (65.8 cm³), `egg-c
 - **Material:** MJF PA12 dyed black, or SLA tough resin for a quick check.
 
 **Not checked:** the speaker and mic hole sizes against real drivers, and the eyelid travel versus the camera FOV.
+
+## Lymb design language applied (from shop, rose 504b8b7, 2026-12-18)
+
+Lymb rules: plain round forms, hidden parting lines (0.5 × 45° hairline where one has to show), no visible fasteners, no perforations, metal only where it does work, one muni-orange #ff6a00 ring at the tool end, and two colourways (all-black, or white with black joints).
+
+Applied to skul in `desk/egg_lymb.py`, rendered by `desk/egg_lymb.sh` → `renders/egg-lymb.png`:
+- The face edge is a 0.5 hairline, with no reveal groove.
+- The cap/crown split moves to a hidden lap underneath. TODO in `egg.py`.
+- An anodized collar with one orange ring at the neck, which is skul's J7.
+- Speaker and mic holes leave the face and sides. Sound fires down or back through the foot and puck, honouring lymb's no-perforation rule.
+- Three variants:
+  - **A:** black.
+  - **B:** white with black lenses.
+  - **C:** black with a 22 × 2.2 mouth slot (speaker port and talk light). The slot is the one deliberate perforation.
