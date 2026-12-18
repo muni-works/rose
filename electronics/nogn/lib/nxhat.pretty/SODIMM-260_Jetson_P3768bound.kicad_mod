@@ -2671,6 +2671,6 @@
 			(xyz 0 0 0)
 		)
 	)
-  (model "${KIPRJMOD}/../lib/nxhat.3dshapes/Jetson_module_tall.wrl"
+  (model "${KIPRJMOD}/../lib/nxhat.3dshapes/kore_module_tall.wrl"
     (offset (xyz 0 0 0)) (scale (xyz 0.3937 0.3937 0.3937)) (rotate (xyz 0 0 0)))
 )

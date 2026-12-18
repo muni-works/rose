@@ -14394,7 +14394,7 @@
 		(pad "MP" smd roundrect (at 4.075 33.8 180) (size 3.5 4.6) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.07142857143))
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PCBEdge.3dshapes/SODIMM-260_DDR4_H4.0-5.2_OrientationStd_Socket.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
-		(model "${KIPRJMOD}/../lib/nxhat.3dshapes/Jetson_module_tall.wrl" (offset (xyz 0 0 0)) (scale (xyz 0.3937 0.3937 0.3937)) (rotate (xyz 0 0 0)))
+		(model "${KIPRJMOD}/../lib/nxhat.3dshapes/kore_module_tall.wrl" (offset (xyz 0 0 0)) (scale (xyz 0.3937 0.3937 0.3937)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "Package_TO_SOT_SMD:SOT-353_SC-70-5"
 		(layer "F.Cu")
