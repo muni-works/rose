@@ -172,7 +172,7 @@ def main(v):
                                '(frog/out/linkage.json) so the rod force stays under its design value', 'firmware'),
         ('e-stop', 1, '22 mm panel-mount mushroom e-stop, 1 NC contact block (≤ 40 mm below the panel), through skin + saddle', 'bought'),
         ('skin inserts', 4, 'M3 heat-set inserts melted into the skin over the top deck\'s 4 skin holes (no bosses modelled: add a 2 mm pad of PETG)', 'bought'),
-        ('nerv standoffs', 4, 'M3 x 10 standoffs on the aft wall inner face (provisional); + 7 mm 6061 spacer block, 2x M3, with 30x15x3 gap pad', 'bought'),
+        ('nerv standoffs', 4, 'PEM SO-M3 x 10 in a 2 mm 6061 adapter plate (95x62, 4x M3 to the aft wall); + 7 mm 6061 spacer block, 2x M3, with 30x15x3 gap pad (provisional)', 'bought'),
         ('fasteners', 1, 'M3 / M4 / M5 SHCS + nyloc kit sized from the cutlist holes; Loctite 243 on motor bolts', 'bought'),
     ]
     with open(os.path.join(out, 'mechanical.csv'), 'w', newline='') as f:
