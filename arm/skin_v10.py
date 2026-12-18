@@ -152,6 +152,9 @@ NEED_CORNERS = os.environ.get('LYMB_ID_CORNERS', '1') == '1'
 DRUM_WD = float(os.environ.get('LYMB_ID_DRUM_WD', 0.9))   # tube: drum width / diameter, the same at every pitch joint
 HIDE_IN = float(os.environ.get('LYMB_ID_HIDE_IN', 6.0))   # the neck starts this far inside the drum rim (mm)
 TUBE_M = float(os.environ.get('LYMB_ID_TUBE_M', 1.5))   # tube circles: standoff to the structure (0.9 mm wall inside it)
+EDGE = float(os.environ.get('LYMB_ID_EDGE', 3.0))   # 2026-12-17 (Cam: 1-3): one edge roundover on every tube drum, collar and foot
+ROOTS = os.environ.get('LYMB_ID_ROOTS', '1') == '1'   # convex width-only bosses where each link meets its drum
+CRADLE = os.environ.get('LYMB_ID_CRADLE', '1') == '1'   # side cheeks cup the shoulder drum on the J1 collar
 TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '1') == '1'   # 2026-12-17 (Cam: "b is best"): round links, small stepped drums; CIRCLE=0 = round-ended ovals (more range)   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
 
 
@@ -253,6 +256,27 @@ def need(P, ax, s0, s1, nst, perp=(1, 2), seams=()):
                     a, b = a + 0.25, b + 0.25
         out.append((s, a, b, 0.0))
     return out
+
+
+def roots(st, ends):
+    """ROOTS (Cam: "2 convex"): where a link meets its drum its width (a, along the joint axis - no range cost) swells
+    in a convex boss: + B (1 - (d / L)^2)^1.5 over L from the seam, B held inside the drum's own face width.
+    ends: (s at the seam, +1 if the link lies at larger s, the drum's half width, the drum radius)."""
+    A = np.array(sorted(st), float)
+    xs = list(A[:, 0])
+    for s0, sg, hy, R in ends:
+        L = 0.55 * R
+        xs += list(s0 + sg * np.linspace(0.0, L, 12))
+    xs = np.unique(np.clip(xs, A[0, 0], A[-1, 0]))
+    cols = [np.interp(xs, A[:, 0], A[:, k]) for k in (1, 2, 3)]
+    a = cols[0].copy()
+    for s0, sg, hy, R in ends:
+        L = 0.55 * R
+        a_s = np.interp(s0, A[:, 0], A[:, 1])
+        B = max(0.0, min(float(os.environ.get('LYMB_ID_ROOT_K', 0.22)) * a_s, hy - a_s - 3.0))
+        d = np.clip(sg * (xs - s0), 0.0, None)
+        a = np.maximum(a, cols[0] + B * np.clip(1 - (d / L) ** 2, 0, None) ** 1.5)
+    return [(float(x), float(aa), float(b), float(c)) for x, aa, b, c in zip(xs, a, cols[1], cols[2])]
 
 
 def taper(req, a0, b0, a1, b1):
@@ -411,7 +435,7 @@ def fair(st, deg=3):
 def soft_drum(c, hy, R, eye=True):
     """ID 'soft': a drum turned in one piece - barrel, a soft edge (6 % of R), and a face recessed 1.2 mm
     inside a 2 mm land. Returns (drum, eye discs)."""
-    re_, d, land = (max(3.0, 0.12 * R), 0.4, 0.8) if 'mono' in ID else (max(2.0, 0.06 * R), 1.2, 2.0)
+    re_, d, land = (max(3.0, 0.12 * R), 0.4, 0.8) if 'mono' in ID else (EDGE if 'tube' in ID else max(2.0, 0.06 * R), 1.2, 2.0)
     Ri = R - re_ - land
     arc = lambda cy, sgn: [(R - re_ + re_ * math.cos(math.radians(t)), cy + sgn * re_ * math.sin(math.radians(t)))
                            for t in (np.linspace(90, 0, 8) if sgn < 0 else np.linspace(0, 90, 8))]
@@ -504,6 +528,9 @@ def skin_parts():
         st = fair(st)
     if 'flare' in ID:
         st = flare(st, [(Rp['J2'] + GAP, FMAX * Rp['J2'], 1), (U - Rp['J4'] - GAP, FMAX * Rp['J4'], -1)])
+    hyd = lambda j: DRUM_WD * Rp[j]   # the tube drums' face half width (the sleeves never set it wider)
+    if ROOTS and 'tube' in ID:
+        st = roots(st, [(U - Rp['J4'] - GAP, -1, hyd('J4'), Rp['J4'])])   # J2: the cup holds the drum there
     ua = sleeve(st, origin=(0, 0, zs))
     LOFTS['upper'] = dict(st=st, kw=dict(origin=(0, 0, zs)), seams=[seam('J2'), seam('J4')], split=X3, front=None)
     for j in ('J2', 'J4'):
@@ -548,6 +575,8 @@ def skin_parts():
         stf = sorted(inner(U, e4) + ends + vis + inner(e6, Wm))
     if 'flare' in ID:
         stf = flare(stf, [(U + Rp['J4'] + GAP, FMAX * Rp['J4'], 1), (Wm - Rp['J6'] - GAP, FMAX * Rp['J6'], -1)])
+    if ROOTS and 'tube' in ID:
+        stf = roots(stf, [(U + Rp['J4'] + GAP, 1, hyd('J4'), Rp['J4']), (Wm - Rp['J6'] - GAP, -1, hyd('J6'), Rp['J6'])])
     fa = sleeve(stf, origin=(0, 0, zs))
     LOFTS['fore'] = dict(st=stf, kw=dict(origin=(0, 0, zs)), seams=[seam('J4'), seam('J6')])
     for j in ('J4', 'J6'):
@@ -560,6 +589,8 @@ def skin_parts():
     if 'flare' in ID:
         stw = flare(stw, [(Wm + Rp['J6'] + GAP, FMAX * Rp['J6'], 1)])
     wrc = float(os.environ.get('LYMB_ID_WRIST_RC', 0.5)) if 'round' in ID else RC
+    if ROOTS and 'tube' in ID:
+        stw = roots(stw, [(Wm + Rp['J6'] + GAP, 1, hyd('J6'), Rp['J6'])])
     wa = seam_cut(sleeve(stw, origin=(0, 0, zs), rc_k=wrc, soften='round' in ID or 'mono' in ID or 'tube' in ID), *seam('J6'))
     LOFTS['wrist'] = dict(st=taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), kw=dict(origin=(0, 0, zs)), seams=[seam('J6')],
                           grid=((S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0))
@@ -672,7 +703,7 @@ def skin_parts():
         zc = st[2][0]                  # neck above it is the turret
         collar = Manifold(_mm(cyl([0, 0, zo], [0, 0, zc], r1, 128)))
         if os.environ.get('LYMB_ID_TULIP', '1') == '1':   # the collar's top edge rounded over (no flat lid on the tulip)
-            rk = min(4.0, (zc - zo) * 0.6)
+            rk = min(EDGE, (zc - zo) * 0.6)
             cp = [(0.0, zo), (r1, zo), (r1, zc - rk)] + [(r1 - rk + rk * math.cos(math.radians(t)), zc - rk + rk * math.sin(math.radians(t))) for t in np.linspace(0, 90, 8)][1:] + [(0.0, zc)]
             collar = Manifold(_mm(trimesh.creation.revolve(np.array(cp), sections=160)))
         neck = sleeve([(zc - 0.5,) + tuple(st[2][1:])] + st[2:], u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=float(os.environ.get('LYMB_ID_NECK_RC', 0.7)), soften=False)   # rounder ends (1.0 bares the mini's J2 plates)
@@ -682,6 +713,23 @@ def skin_parts():
     LOFTS['turret'] = dict(st=st, kw=dict(u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=0.42), seams=[seam('J2')])
     LOFTS['_misc'] = dict(Rp=Rp, J=J, zs=zs, zo=zo, r1=r1, X3=X3, x3a=x3a, x3b=x3b, front=front, U=U, Wm=Wm, xt=xt)
     out.append(('turret', 'turret', loc(tu, 'turret'), 'skin'))
+    if CRADLE and 'tube' in ID and F.PEDESTAL:
+        # 2026-12-17 (Cam: 1): the J1 collar rises into a cup that holds the shoulder drum - its own cylinder carried up
+        # to the drum's axis, saddled by the drum's seam cylinder, with a slot as wide as the upper sleeve (+3 mm) where
+        # the sleeve swings: two curved walls continuing the tulip, no range spent.
+        zc_, R = st[2][0], Rp['J2']
+        yc = max(r[1] for r in LOFTS['upper']['st']) + 3.0   # the whole sleeve folds through it
+        zr = zs - float(os.environ.get('LYMB_ID_CUP', 0.0)) * R
+        cup = Manifold(_mm(cyl([0, 0, zc_ - 0.5], [0, 0, zr], r1, 160)))
+        cup = cup - Manifold(_mm(cyl([0, -400, zs], [0, 400, zs], R + GAP, 160)))
+        # J2 swings the sleeve over the top, horizontal at both ends (0 = +x, dipping to +10; -180 = -x): on the +x side
+        # the slot runs down to the collar, on the -x side only down to the level sleeve's underside (-3 mm) - below
+        # that the cup is whole, so from that side its rim reads unbroken
+        xb = max(r[2] + abs(r[3]) for r in LOFTS['upper']['st']) + 3.0
+        cup = cup - Manifold.cube([2 * r1, 2 * yc, 400.0]).translate([0.0, -yc, zc_])
+        cup = cup - Manifold.cube([2 * r1, 2 * yc, 400.0]).translate([-2 * r1, -yc, zs - xb])
+        if cup.volume() > 1.0:
+            out.append(('cradle-J2', 'turret', loc(_tm(cup), 'turret'), 'skin'))
     # ---- J1: desk - a graphite drum growing out of one calm base puck; body - a flush disc on the flank
     if F.PEDESTAL and 'base' in ID:
         ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3, 10.0
@@ -697,7 +745,7 @@ def skin_parts():
         # the foot's wall sweeps up in one S-curve (smoothstep: tangent to the foot below, to the J1 collar above) into the
         # J1 seam, the only line on the base. Never inside r1 (the J1 drum's own radius) or rb (the pedestal plate's).
         ph, rb, top = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3
-        zt, rr = zo - GAP, 6.0
+        zt, rr = zo - GAP, EDGE
         z0 = top - float(os.environ.get('LYMB_ID_TULIP_DROP', 6.0))   # the sweep starts just below the plate's top face
         prof = [(0.0, -ph), (rb - rr, -ph)] + [(rb - rr + rr * math.sin(math.radians(t)), -ph + rr - rr * math.cos(math.radians(t))) for t in np.linspace(0, 90, 8)]
         for t in np.linspace(0.0, 1.0, 40):
