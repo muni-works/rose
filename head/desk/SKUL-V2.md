@@ -197,3 +197,17 @@ These combine options 1, 3 and 5. Render: `desk/face_noglass.sh` → `renders/fa
 | D | round eye screens with the camera looking out through the pupil | in the pupils (honest gaze) | 2 round displays **with a centre hole** | high: needs a holed or custom display (automotive-style); a stretch for beta |
 
 The bezel and brow are part of the printed shell (MJF/SLA). Socket rings can be printed, or turned aluminium for the premium look.
+
+## Screenless, "it's all in the eyes" (Cam: NEO face, cute like K1, eyes up, 2026-12-18)
+
+The screen is dropped. The face is smooth; the eyes are two glossy dark domes with the cameras behind them (honest gaze), raised to z ≈ 100. Render: `desk/face_eyes.sh` → `renders/face-eyes.png`.
+- **1 NEO:** Ø28 domes at y ±24, z 102.
+- **2 K1-cute:** Ø38 domes at y ±27, z 98, each with a catch-light ring.
+- **3 Biomimetic:** Ø26 domes in matte orbits (Ø35) under a soft brow.
+
+**Manufacturing:**
+- **Eye domes:** a tinted PC/PMMA hemisphere about 3–4.5 mm tall. Off-the-shelf "dome camera bubbles" and CCTV smoked domes exist in these sizes, or SLA clear + dye + clear coat for beta. An injection tool for a small dome is cheap, about $2–4k.
+- **Camera seal:** the camera sits at the dome's centre. An internal light baffle (a printed tube to the dome) stops reflections.
+- **Face:** the window is filled, so the face is one printed part (MJF PA12, dyed + vapour-smoothed) with no glass at all.
+- **Expression, optional:** an addressable LED ring behind each dome (IS31FL3741) for blink, catch-light and gaze glow. The light shows through the tint, dark when off.
+- **Pan/tilt:** move rose's neck pan/tilt into skul's puck. Then the desk head can look at you, and on the body the neck actuators do the same job. Open: two RS00s in the puck versus small servos for the desk only.
