@@ -141,3 +141,19 @@ nogn has no edge room left for a JST-PH charge lead, so everything goes through 
 **Rejected:**
 - **A, one bidirectional port:** the pack would run as a power bank. Its OTG output would feed nogn, and nogn would have to reverse current back into the same port to charge. That means arbitration on both sides, plus the risk of driving 20 V into a 12 V rail.
 - **B:** moves the problem rather than solving it.
+
+## Rev C bay (skul, 2026-12-18, rose claude/desk-head 6bd4ca2)
+
+**Bay:** 72×66×26, option (b), with the board laid over the cells. Option (a) at 94 mm long doesn't fit between the back wall and the display.
+
+**Lead:** one XT30PW lead to nogn J12. The lead exits at the pack's bottom (−z) end.
+
+**Board:**
+- about 66×20 mm, 1.6 mm thick, with the components on top facing away from the cells
+- a fishpaper sheet and 1 mm foam pad between the board and the cells
+- keeps the 4 mm of headroom
+
+**Heat:**
+- The BQ25713 dissipates about 1–1.5 W at 2 A in [est]. Put the charger and inductor at the end of the board away from the NTC cell.
+- Keep the NTC on the middle cell.
+- Derate charge to 1 A if the NTC reads over 45 °C.
