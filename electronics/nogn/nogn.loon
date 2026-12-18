@@ -553,9 +553,13 @@
   #["1" "HDMI_SCL" "2" "HDMI_SDA" "4" "HDMI_HPD" "5" "HDMI_CEC" "3" "GND" "8" "GND"]]
 [flag "PF30" "+5V_HDMI"]
 ;; ======================================================================= nogn additions (2026-12-17)
-;; display touch: the 4" HDMI module's USB touch, hub DN2. 5V D- D+ GND.
+;; display: Waveshare 3.4" 800x800 round HDMI (SKU 27478, skul v2). Touch over its USB-C <- GH-4 pigtail from hub DN2.
 [part "J700" "Connector_Generic:Conn_01x04" "display touch USB (5V D- D+ GND)" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
   #["1" "+5V" "2" "DISP_USB_DN" "3" "DISP_USB_DP" "4" "GND"]]
+;; display 5 V (~300 mA) on a GH-2 -> USB-C power lead, in case the module's power port is separate from touch
+[part "J702" "Connector_Generic:Conn_01x02" "display 5V (5V GND)" "Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal"
+  #["1" "DISP_5V" "2" "GND"]]
+[part "F700" "Device:Polyfuse" "0.75A" "Fuse:Fuse_0805_2012Metric" #["1" "+5V" "2" "DISP_5V"]]
 [part "U700" "Power_Protection:USBLC6-2SC6" "USBLC6-2SC6 display USB" "Package_TO_SOT_SMD:SOT-23-6"
   #["1" "DISP_USB_DP" "6" "DISP_USB_DP" "3" "DISP_USB_DN" "4" "DISP_USB_DN" "2" "GND" "5" "+5V"]]
 

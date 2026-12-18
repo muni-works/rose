@@ -21,6 +21,7 @@ C706,fit,fit,DNP
 C707,fit,fit,DNP
 C708,fit,fit,DNP
 F30,fit,fit,DNP
+F700,fit,fit,DNP
 H1,fit,fit,DNP
 H2,fit,fit,DNP
 H3,fit,fit,DNP
@@ -30,6 +31,7 @@ H6,fit,fit,DNP
 J34,fit,fit,DNP
 J700,fit,fit,DNP
 J701,fit,fit,DNP
+J702,fit,fit,DNP
 PF30,fit,fit,DNP
 PF51,fit,fit,DNP
 R160,fit,fit,DNP

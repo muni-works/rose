@@ -20,7 +20,7 @@ Talks to [nerv](../nerv/SPEC.md) over one PoE cable. Runs alone on a desk from P
 - RTC: the module PMIC keeps time from PMIC_BBAT (pin 235) on a CR1220 cell; no separate RTC chip. Board-ID EEPROM, SN/board code.
 
 ## Display
-4" round 720 × 720 HDMI module (bridge on the module, USB touch, 5 V) on the DP/HDMI out. The Orin has no DSI, so no bare-panel FPC on nogn.
+Waveshare 3.4" 800 × 800 round HDMI (SKU 27478, chosen by skul): short flat HDMI cable from nogn's side-entry HDMI; touch over USB-C from a GH-4 pigtail (hub DN2); 5 V ~300 mA, with a GH-2 power lead fitted in case its power port is separate. The Orin has no DSI, so no bare-panel FPC.
 
 ## Power budget (to fill in)
 Module mode (15/25/40 W) + display (~3 W) + cameras + charger + amps must fit Type 4 (~71 W at the PD) with margin.
@@ -29,7 +29,7 @@ Module mode (15/25/40 W) + display (~3 W) + cameras + charger + amps must fit Ty
 Stackup and thickness are this board's call. No upload, quote or order without Cam's go.
 
 ## Open
-- Display size: a 4" round module does not fit skul v2's 96 mm face; pick a smaller round HDMI module or widen the face (skul needs the module drawing and the e-con eye drawing).
+- Confirm whether the Waveshare 27478 powers from its touch USB-C (drop J702) or needs the separate lead. HDMI on nogn must be side-entry (6 mm in front of the right edge).
 - e-con AR0234 on Orin NX (driver), HFM vs FAKRA Z-code on the camera leads.
 - Which display module exactly (VIEWE vs FanyiTek), mount and cable.
 - Head mass and neck sizing (body team).
