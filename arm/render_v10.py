@@ -234,8 +234,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     V = os.environ.get('LYMB_VER', 'v10.3')
     P = lambda n: os.path.join(OUT, 'lymb-%s-%s.png' % (V, n))
-    sub = ('white #ECECE9 links, black joints: black-anodized 6061 drums, gunmetal rings, Make green at the tool flange' if CW == 'white'
-           else 'black #121213, black-anodized 6061 drums, gunmetal rings, Make green at the tool flange')
+    sub = ('white #ECECE9 links, black joints: black-anodized 6061 drums, gunmetal rings, muni orange at the tool flange' if CW == 'white'
+           else 'black #121213, black-anodized 6061 drums, gunmetal rings, muni orange at the tool flange')
     for v, (az, el) in VIEWS.items():
         if want('desk-' + v):
             render(scene_desk2(work, 'ready'), P('desk-' + v), az, el, spp, size='1400x1200')

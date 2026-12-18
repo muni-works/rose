@@ -37,7 +37,14 @@ import fork_checks as C
 import skin_v10 as S
 
 H, ETA_REF, ETA_P, H_IN, PHI, DT = 10.0, 0.7, 0.5, 5.0, 0.5, 95.0
-MANUAL = {'RS04': (40.0, 27.0, 0.16, 0.345), 'RS02': (7.0, 7.0, 0.55, 0.150), 'RS00': (5.0, 4.7, 1.5, 0.150)}
+MANUAL = {'RS04': (40.0, 27.0, 0.16, 0.345), 'RS02': (7.0, 7.0, 0.55, 0.150), 'RS00': (5.0, 4.7, 1.5, 0.150),
+          # RS03 (lymb max wrist): manual 261013 - rated 20 N.m on a 215 x 220 mm Al sink, 13 A pk rated phase current
+          # (the manual's motor table; its driver table says 12 - 13 is the hotter, conservative read), 0.39 ohm line (vendor page)
+          'RS03': (20.0, 13.0, 0.39, (0.215, 0.220)),
+          # EL05 (lymb mini): EL series sheet 2026-09-22 - 2.72 ohm line, Kt 0.94 N.m/A rms; its 1.1 N.m stall rating on a
+          # 150 x 150 plate (fork RATING's basis) -> 1.17 A rms = 1.65 A pk. (The manual's 1.8 N.m on a 70 x 70 sink gives a
+          # negative R_int in this lumped model, so the plate-rated stall point is used.)
+          'EL05': (1.1, 1.1 / 0.94 * math.sqrt(2), 2.72, 0.150)}
 FLANK = float(os.environ.get('LYMB_FLANK', 0.0))
 BARREL = float(os.environ.get('LYMB_BARREL', 1.0))   # v10.3: open annulus + a dot-grid round the ring's circumference
 J3_GRID = float(os.environ.get('LYMB_J3_GRID', 0.95))   # J3's grid open area vs the old 4-face 29 % grid: v10.5 = 3 faces (front clean) at 1.4 / 2.2 hex (37 %) = 0.75 x 37 / 29 = 0.95
@@ -52,15 +59,16 @@ VENT_OPEN = (math.pi / 4 * 1.3 ** 2) / (math.sqrt(3) / 2 * 2.3 ** 2)
 
 def motor_numbers(name):
     T, ipk, R, a = MANUAL[name]
+    a, b = a if isinstance(a, tuple) else (a, a)
     P = 1.5 * R * (ipk / math.sqrt(2)) ** 2
-    R_ref = 1 / (H * ETA_REF * 2 * a * a)
+    R_ref = 1 / (H * ETA_REF * 2 * a * b)
     return P, R_ref, DT / P - R_ref
 
 
 def sheet_area(pred):
     A = 0.0
     for p in F.build():
-        if p[1] in ('sheet', 'cover') and pred(p):
+        if p[1] in ('sheet', 'cover', 'kitplate') and pred(p):   # kitplate: the kit frame's knuckle plates
             A += 2 * (F.area2d(p[5]) - sum(F.area2d(h) for h in (p[7] if len(p) > 7 else [])))
     return A
 
@@ -90,6 +98,15 @@ def main(vent_scale=1.0, quiet=False):
         name = F.NAME[id(m)]
         P, R_ref, R_int = motor_numbers(name)
         Acan = math.pi * m['d'] * m['L'] + 2 * math.pi * (m['d'] / 2) ** 2
+        twin = j == 'J2' and F.TWIN_SH
+        if twin:
+            # 2026-12-18 (lymb max): two J2 motors back to back on the centre web, both on the same torque command.
+            # By symmetry the web's mid-plane carries no heat between them, so each motor is figured on its own half:
+            # its can (barrel + its output face; its back is on the web), half the web and plates, half the shell,
+            # and - v10.8 Al drum - its OWN half of the drum barrel, its can padded to it. The drum's outer ends sit
+            # over the turret's straddle plates, not over a motor face, so no cap term (the single J2's caps).
+            Ap, Ash = Ap / 2, Ash / 2
+            Acan = math.pi * m['d'] * m['L'] + math.pi * (m['d'] / 2) ** 2
         G_bare = H * (Acan + ETA_P * Ap)
         G_skin = 1 / (1 / (H_IN * (Acan + ETA_P * Ap)) + 1 / (H * Ash))
         Rp = {'J2': F.R_LOBE_SH, 'J4': F.R_LOBE_EL, 'J6': F.R_LOBE6W}.get(j, 0.0) * 1e3 + 2.5
@@ -132,11 +149,18 @@ def main(vent_scale=1.0, quiet=False):
             # the holder plates keep the Al-panel path (J2 / J4) or stay enclosed (J6)
             hy_ = S.LOFTS.get('_rings', {}).get(j, 45.0) * 1e-3
             A_dr = 2 * math.pi * Rp * 1e-3 * 2 * hy_ + 2 * math.pi * (Rp * 1e-3) ** 2
+            if twin:   # this motor's half of the barrel only
+                A_dr = 2 * math.pi * Rp * 1e-3 * hy_
             if j in CAPS_ONLY:   # v10.8: only the two solid caps are 6061 (on the motor end faces); the barrel stays PA12
                 A_dr = 2 * math.pi * (Rp * 1e-3) ** 2
             G_dr = 1 / (1 / (H * A_dr) + 0.15)
             G_pl = 1 / (1 / (H * ETA_P * Ap) + 0.20) if j in ('J2', 'J4') else 1 / (1 / (H_IN * ETA_P * Ap) + 1 / (H * Ash))
+            if twin:   # the centre web is inside the drum, between the motors: it can't reach the flank panels
+                G_pl = 1 / (1 / (H_IN * ETA_P * Ap) + 1 / (H * Ash))
             G_vent = G_dr + G_pl
+            if twin and not quiet:
+                print('twin J2, per motor: drum half %.0f cm2 -> %.2f W/K, web half -> %.2f W/K, R_int %.2f K/W'
+                      % (A_dr * 1e4, G_dr, G_pl, R_int))
         f = lambda G: min(1.0, math.sqrt(DT / (R_int + 1 / G) / P))
         fb, fs, fv = f(G_bare), f(G_skin), f(G_vent)
         f_out[j] = (fb, fs, fv)
@@ -150,7 +174,7 @@ def main(vent_scale=1.0, quiet=False):
 
 
 def j2_hold(f_ratio):
-    st = F.RATING[id(F.J2M)][1] * f_ratio
+    st = F.RATING[id(F.J2M)][1] * f_ratio * (2 if F.TWIN_SH else 1)
     return (st - C.moment(0.0, 0.0)) / (C.G * (C.flange_x()))
 
 
@@ -228,7 +252,10 @@ if __name__ == '__main__':
     fo = main()
     j1_body()
     import json
-    json.dump({j: round(min(1.0, fv / fb), 3) for j, (fb, fs, fv) in fo.items()}, open(os.path.join(HERE, 'thermal_v10.json'), 'w'), indent=1)
+    # 2026-12-18: the lymb max writes its own table (fork_checks.derate reads it when F.MAX), so a max run can't move
+    # the lymb's / mini's holds
+    json.dump({j: round(min(1.0, fv / fb), 3) for j, (fb, fs, fv) in fo.items()},
+              open(os.path.join(HERE, 'thermal_max.json' if F.MAX else 'thermal_lymb-mini.json' if F.LYMB_MINI else 'thermal_v10.json'), 'w'), indent=1)
     fb, fs, fv = fo['J2']
     print('\nJ2 hold, model jaws: bare %.2f kg; skinned, no vents %.2f kg; vented %.2f kg   (skin derating = f_config / f_bare)'
           % (j2_hold(1.0), j2_hold(fs / fb), j2_hold(fv / fb)))

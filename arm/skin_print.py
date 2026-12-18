@@ -211,7 +211,7 @@ def build(tag='', only=None):
     zs, X3 = misc['zs'], misc['X3']
     rows = []
     PA, PT, PU, GA = ('MJF PA12, dyed black #121213 (or white #ECECE9 on the white arm), vapour-smoothed satin', 'MJF PA12, dyed graphite',
-                      'turned 6061, gunmetal anodize', 'SLA, Make green #39ff14')
+                      'turned 6061, gunmetal anodize', 'SLA, muni orange #ff6a00')
     if S.V108:
         PT = 'MJF PA12, dyed black #121213 (joints are black on both colourways), vapour-smoothed satin'
     PD = 'turned 6061, black anodize satin, on a 0.25 mm gap pad to the motor (NOT printed)'

@@ -1,0 +1,219 @@
+[
+ {
+  "part": "j2-web",
+  "process": "SCS laser 1/8 6061",
+  "g": 38,
+  "envelope_mm": [
+   3.2,
+   82.5,
+   89.3
+  ],
+  "flags": []
+ },
+ {
+  "part": "j2-wall",
+  "process": "SCS laser 3/16 6061",
+  "g": 13,
+  "envelope_mm": [
+   4.8,
+   26.6,
+   44.1
+  ],
+  "flags": []
+ },
+ {
+  "part": "j3-back-flange",
+  "process": "SCS laser 3/16 6061",
+  "g": 68,
+  "envelope_mm": [
+   4.8,
+   82.5,
+   82.5
+  ],
+  "flags": []
+ },
+ {
+  "part": "shoulder-neck",
+  "process": "SCS laser 3/16 6061",
+  "g": 27,
+  "envelope_mm": [
+   4.8,
+   34.8,
+   64.9
+  ],
+  "flags": [
+   "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
+  ]
+ },
+ {
+  "part": "j3-out-flange",
+  "process": "SCS laser 3/16 6061",
+  "g": 68,
+  "envelope_mm": [
+   4.8,
+   82.5,
+   82.5
+  ],
+  "flags": []
+ },
+ {
+  "part": "j4-face",
+  "process": "SCS laser 3/16 6061",
+  "g": 34,
+  "envelope_mm": [
+   4.8,
+   61.0,
+   67.8
+  ],
+  "flags": []
+ },
+ {
+  "part": "j4-wall",
+  "process": "SCS laser 3/16 6061",
+  "g": 27,
+  "envelope_mm": [
+   4.8,
+   44.1,
+   54.3
+  ],
+  "flags": []
+ },
+ {
+  "part": "upper-neck",
+  "process": "SCS laser 3/16 6061",
+  "g": 14,
+  "envelope_mm": [
+   4.8,
+   34.8,
+   37.8
+  ],
+  "flags": [
+   "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
+  ]
+ },
+ {
+  "part": "j4o-face",
+  "process": "SCS laser 3/16 6061",
+  "g": 39,
+  "envelope_mm": [
+   4.8,
+   61.0,
+   67.8
+  ],
+  "flags": [
+   "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
+  ]
+ },
+ {
+  "part": "j4o-wall",
+  "process": "SCS laser 3/16 6061",
+  "g": 29,
+  "envelope_mm": [
+   4.8,
+   44.1,
+   58.5
+  ],
+  "flags": []
+ },
+ {
+  "part": "j6-face",
+  "process": "SCS laser 3/16 6061",
+  "g": 25,
+  "envelope_mm": [
+   4.8,
+   50.0,
+   56.8
+  ],
+  "flags": []
+ },
+ {
+  "part": "j6-wall",
+  "process": "SCS laser 3/16 6061",
+  "g": 25,
+  "envelope_mm": [
+   4.8,
+   44.1,
+   50.8
+  ],
+  "flags": []
+ },
+ {
+  "part": "forearm-tongue-a",
+  "process": "SCS laser 3/16 6061",
+  "g": 15,
+  "envelope_mm": [
+   4.8,
+   34.8,
+   38.1
+  ],
+  "flags": []
+ },
+ {
+  "part": "forearm-tongue-b",
+  "process": "SCS laser 3/16 6061",
+  "g": 15,
+  "envelope_mm": [
+   4.8,
+   34.8,
+   38.1
+  ],
+  "flags": [
+   "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
+  ]
+ },
+ {
+  "part": "forearm-tube",
+  "process": "SCS laser tube 6061 round 38.10 x 1.65 mm, L 80.8 mm, 4 x 4.5 cross-holes, 4 tab slots 5.0 x 10 mm",
+  "g": 41,
+  "envelope_mm": [
+   38.0,
+   38.1,
+   80.8
+  ],
+  "flags": []
+ },
+ {
+  "part": "j6o-face",
+  "process": "SCS laser 3/16 6061",
+  "g": 39,
+  "envelope_mm": [
+   4.8,
+   50.0,
+   67.2
+  ],
+  "flags": []
+ },
+ {
+  "part": "j7-back-flange",
+  "process": "SCS laser 3/16 6061",
+  "g": 33,
+  "envelope_mm": [
+   4.8,
+   50.0,
+   53.9
+  ],
+  "flags": []
+ },
+ {
+  "part": "tool-disc",
+  "process": "SCS laser 1/8 5052",
+  "g": 16,
+  "envelope_mm": [
+   3.2,
+   50.0,
+   50.0
+  ],
+  "flags": []
+ },
+ {
+  "part": "nub",
+  "process": "SCS laser 1/2 6061",
+  "g": 63,
+  "envelope_mm": [
+   12.0,
+   50.0,
+   50.0
+  ],
+  "flags": []
+ }
+]

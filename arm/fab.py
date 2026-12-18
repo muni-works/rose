@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..'))
 sys.path.insert(0, os.path.join(HERE, 'rig'))
+os.environ.setdefault('ROSE_ARM_FRAME', 'fork')   # plate nests + sleeves: the fork's fab (bones: fab_bones.py)
 import rose_fork as F
 import audit as Au
 import dfm as D
@@ -354,7 +355,7 @@ def write_bom(parts, nests):
 # ---------------------------------------------------------------- sleeves
 def sleeve_dims(m, spigot, bush, ring, bore):
     """Turned sleeve for a pitch joint whose holder plate B bolts to motor m's back face."""
-    n, bc, dh = m['back']
+    n, bc, dh = m['back'][:3]
     bc, dh = bc * 1e3, dh * 1e3
     step = {id(F.RS04): 90.0, id(F.RS02): 36.0}[id(m)]       # = plate B's centre hole
     gap, T = F.CABLE_GAP * 1e3, F.T_PL * 1e3
