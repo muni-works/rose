@@ -37,4 +37,6 @@
  (fp_line (start 8.65 22.35) (end -8.65 22.35) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (uuid "a859f6d5-cec0-486b-8cd4-f4536c3d94da"))
  (fp_line (start -8.65 22.35) (end -8.65 -11.2) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (uuid "bcc8a781-bcc3-4c53-b4ee-55b94c035f88"))
  (fp_line (start -8.25 -10.92) (end 8.25 -10.92) (stroke (width 0.1) (type solid)) (layer "Dwgs.User") (uuid "bbf5c464-d474-4aac-b254-e7c19c807741"))
+  (model "${KIPRJMOD}/../lib/nxhat.3dshapes/RJ45_Bel_0826-1X1T-HS-F.wrl"
+    (offset (xyz 0 0 0)) (scale (xyz 0.3937 0.3937 0.3937)) (rotate (xyz 0 0 0)))
 )
