@@ -59,3 +59,11 @@ cd electronics/kore/v0 && python3 lib/gen_lib.py && python3 gen_kore.py
   - This check caught an I2C1 name clash between nogn's bus and the NPU-PMIC bus; it's fixed.
 - Single-pin nets: only PHY_LED2, PHY_CLKOUT, PHY_XO (25 MHz is driven into XTAL_IN) and EFUSE_PG, all intended.
 - Export, netcheck and ERC: see Status.
+
+## Placement (2026-12-17)
+`python3 place.py`, then `VCAD_KICAD_SYMBOLS=$PWD/lib VCAD_KICAD_FOOTPRINTS=$PWD vcad export kore.loon kore.kicad_pcb`. Renders are in `render/place_{top,bottom}.png`.
+- **Top:** both LPDDR5s above the SoC. The left M2.5 hole blocks CH0's natural (left) side, so DRAM0 sits in the top-left corner. RK806 and the RK860s are top-right; SoC rail bulk caps ring the SoC.
+- **Bottom:** eMMC, PHY, LSFs, eFuse, PCIe clock, RTC and the 0201 SoC decoupling under the ball field.
+- **Fill:** courtyard fill is 75 % front and 38 % back. The front is tight for routing.
+- **DRC:** no courtyard overlaps. The only `copper_edge_clearance` hits are the gold fingers, which reach the card edge by design. Not routed: 499 unconnected.
+- **Holes:** positions come from nogn's standoffs (H5/H6) mapped through the socket's pin 1, about 22 mm in from the fingers [G]. Confirm against the Jetson/RK1 mechanical drawing (OPEN #25).

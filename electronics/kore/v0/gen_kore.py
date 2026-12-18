@@ -640,6 +640,10 @@ NC = [p for p in range(1, 261) if p not in edge]
 for p in NC:
     orin, nn = NOGN_PINS[p]
     assert nn == 'NC', (p, orin, nn)     # every pin nogn uses must be driven by kore
+# module mounting: two M2.5 holes on GND where nogn has its standoffs (nogn.kicad_pcb H5/H6, mapped into kore's
+# frame from the socket's pin 1) [G derived: confirm against the Jetson/RK1 module drawing]
+for h in ('H1', 'H2'):
+    part(h, 'Mechanical:MountingHole_Pad', 'M2.5', 'MountingHole:MountingHole_2.7mm_M2.5_Pad_Via', [('1', 'GND')])
 part('J_EDGE', 'kore:SODIMM260_EDGE', 'SO-DIMM 260 edge (Jetson/RK1 map)', 'kore:SODIMM-260_Edge',
      [(str(p), edge[p][0]) for p in sorted(edge)])
 
