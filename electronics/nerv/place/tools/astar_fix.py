@@ -19,7 +19,7 @@ GRID = 0.05                       # mm
 WIN = float(__import__('os').environ.get('ASTAR_WIN', 3.0))                        # mm half-window round the search
 TRACK_W, VIA_D, VIA_DRILL = 0.15, 0.45, 0.25      # the board's default via
 CLEAR, HOLE_GAP = 0.155, 0.16     # a hair over the board rules (clearance, hole-to-hole)
-POWER = {'+5V', '+3V3', 'VPSE54'}   # nerv
+POWER = {'+5V', '+3V3'}   # nerv
 POWER_EXTRA = 0.05
 VIA_COST = 1.2                    # mm-equivalent
 

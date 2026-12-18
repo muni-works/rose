@@ -16,9 +16,9 @@ W = float(sys.argv[1]) if len(sys.argv) > 1 else 120.0
 H = float(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith('-') else 75.0
 MARGIN, GAP = 0.6, 0.35
 BEGIN, END = ';; ---- placement (place/place.py)', ';; ---- end placement'
-THT = {'J1', 'J11', 'J12', 'J13', 'J14', 'J15', 'J2', 'J3', 'H1', 'H2', 'H3', 'H4'}
-BACK_NO = {'U7', 'U22', 'U23', 'L1', 'L3', 'Q1', 'Q2', 'Q3', 'F1', 'C7'}   # C7: 10.5 mm can stays on top (Cam)   # heat stays on top
-RAILS = {'GND', '+3V3', '+5V', 'VDDA', 'VBUS48', 'VPSE54', 'VIN', 'VIN_F'}
+THT = {'J1', 'J11', 'J12', 'J13', 'J14', 'J3', 'H1', 'H2', 'H3', 'H4'}
+BACK_NO = {'U7', 'L1', 'L4', 'Q1', 'Q2', 'Q3', 'F1', 'C7'}   # C7: 10.5 mm can stays on top (Cam)   # heat stays on top
+RAILS = {'GND', '+3V3', '+5V', 'VDDA', 'VBUS48', 'VIN', 'VIN_F'}
 
 def anchors(W, H):
     """nerv 120x75 spine layout (Cam 2026-12-17). Top = shell edge. The 48 V spine runs up the centre:
@@ -29,16 +29,17 @@ def anchors(W, H):
     a = {
         'J3': ('T', 14.0, 'F'), 'SW2': ('T', 22.0, 'F'), 'SW3': ('T', 26.5, 'F'), 'SW4': ('T', 31.0, 'F'),
         'D30': ('T', 36.0, 'F'), 'D31': ('T', 39.5, 'F'), 'D32': ('T', 43.0, 'F'), 'D33': ('T', 46.5, 'F'),
-        'SW1': ('T', 51.5, 'F'), 'J2': ('T', 101.0, 'F'),
+        'SW1': ('T', 51.5, 'F'),
         'J1': ('B', X, 'F'), 'J15': ('B', 74.0, 'F'),
         'F1': (X, 33.3, 90, 'F'), 'Q1': (X, 16.5, 90, 'F'), 'Q2': (X - 12.5, 16.5, 90, 'F'), 'Q3': (X + 12.5, 16.5, 90, 'F'),
         'U7': (26.0, 20.0, 0, 'F'),
-        'L3': (82.7, 9.5, 0, 'F'), 'U22': (80.0, 22.5, 0, 'F'),            # PoE boost under the RJ45's shoulder
         'H1': (3.5, 3.5, 0, 'F'), 'H2': (W - 3.5, 3.5, 0, 'F'), 'H3': (3.5, H - 3.5, 0, 'F'), 'H4': (W - 3.5, H - 3.5, 0, 'F'),
         # back, left edge between H1 and the L arm port: aux I/O (JST GH) and the ELRS RX, cables leave the same way
         'J4': ('L', 14.0, 'B'), 'M1': ('L', 25.5, 'B'),
         'C7': (44.8, 32.4, 90, 'F'),                 # input bulk can on top beside F1 (no cans on the back, Cam)
         # neck block above its port
+        # T1 MDI: CMC by the neck GH-10, CM termination node right beside it (TI 9.2.1.1)
+        'L4': (79.2, 63.2, 90, 'F'), 'C88': (75.4, 62.2, 90, 'F'), 'R46': (75.4, 64.7, 90, 'F'),
         'Q25': (72.5, 52.0, 0, 'F'), 'Q15': (72.5, 45.5, 0, 'F'), 'U15': (72.5, 49.0, 0, 'B'),
     }
     rows = {1: ('L', 43.0), 2: ('L', 59.8), 3: ('R', 43.0), 4: ('R', 59.8)}      # port n: L/R arm, L/R leg
@@ -53,7 +54,6 @@ def anchors(W, H):
 # power planes (LAYOUT_NOTES stackup: In3 = power split, In4 = GND + 3V3). Higher priority fills first.
 POURS = [
     '[EcadPour "VBUS48" "In3.Cu"]',                                # full In3: keeps the layer trace-free (8L)
-    '[EcadPourRect "VPSE54" "In3.Cu" 66.0 0.6 119.4 23.5 5]',      # PoE 54 V island under the boost / PSE / RJ45
     '[EcadPourRect "+3V3" "In4.Cu" 0.4 0.4 119.6 74.6 4]',         # In4 all +3V3 (GND planes: In1, B)
 ]
 
@@ -141,7 +141,7 @@ def main():
         if ref not in parts:
             continue
         if isinstance(sp[0], str):
-            x, y, a = edge_place(*fps[ref], sp[0], sp[1], ref.startswith('J') and ref != 'J4'); side = sp[2]
+            x, y, a = edge_place(*fps[ref], sp[0], sp[1], ref.startswith('J') and ref not in ('J4', 'J15')); side = sp[2]
         else:
             x, y, a, side = sp
         b = put(ref, x, y, a, side)
@@ -161,13 +161,13 @@ def main():
             boxes[s].update({'U10#t': (x - c, y - c, x + c, y - inner), 'U10#b': (x - c, y + inner, x + c, y + c),
                              'U10#l': (x - c, y - inner, x - inner, y + inner), 'U10#r': (x + inner, y - inner, x + c, y + inner)})
     # fanout room: a keep-out ring round the fine-pitch ICs on their own side (their pins escape outward)
-    FAN = {'U7': 0.8, 'U23': 0.6}
+    FAN = {'U7': 0.8, 'U21': 0.5}
     for r, m in FAN.items():
         if r in placed:
             s0 = placed[r][3]; b = boxes[s0][r]
             boxes[s0][r + '#fan'] = (b[0] - m, b[1] - m, b[2] + m, b[3] + m)
     other = {'F': 'B', 'B': 'F'}
-    FINE = {'U7', 'U23', 'U22', 'U18', 'U19', 'U20', 'U21'}     # fine-pitch: no IC stacked on the other side
+    FINE = {'U7', 'U18', 'U19', 'U20', 'U21'}     # fine-pitch: no IC stacked on the other side
     for s in 'FB':                            # ICs never stacked over ICs on the other side (no via room for either)
         for a in [k for k in boxes[s] if k in FINE]:
             for b in [k for k in boxes[other[s]] if k.startswith('U') and '#' not in k]:
@@ -186,6 +186,7 @@ def main():
         b = boxes['B']['J20']; boxes['F']['J20#keep'] = (b[0] - 1.0, b[1] - 1.0, b[2] + 1.0, b[3] + 1.0)
 
     boxes['B']['LOGO#keep'] = (24.0, 29.5, 50.0, 37.5)   # back: clear patch for the exposed-gold nerv logotype (lib/gen_art.py)
+    boxes['F']['BTNS#keep'] = (19.5, 6.6, 33.5, 8.6)     # top: silk strip under SW2-4 for the PWR MODE PAIR legend
 
     def pin_world(ref, pin):
         x, y, a, side = placed[ref]
@@ -294,13 +295,13 @@ def main():
           % (W, H, len(placed), len(parts), nb, 100 * fill['F'], 100 * fill['B'], ' '.join(failed) or 'none'))
     json.dump({'W': W, 'H': H, 'placed': placed, 'failed': failed}, open(os.path.join(HERE, 'place_%g.json' % W), 'w'))
     if '--write' in sys.argv:
-        lines = [BEGIN, ';; board %g x %g mm, 8 layers (Cam 2026-12-18): F sig / In1 GND / In2 sig / In3 power split (VBUS48, VPSE54) / In4 +3V3 / In5 sig / In6 sig / B sig+GND, 1 oz' % (W, H),
+        lines = [BEGIN, ';; board %g x %g mm, 8 layers (Cam 2026-12-18): F sig / In1 GND / In2 sig / In3 VBUS48 plane / In4 +3V3 / In5 sig / In6 sig / B sig+GND, 1 oz' % (W, H),
                  '[EcadBoard 0.0 0.0 %.1f %.1f 2.0 1.6 8.0]' % (W, H),
                  '[EcadRules 0.15 0.15 0.45 0.25 0.3 0.15]',
                  # power net classes (1 oz outer): 48 V nets ride pours, traces 0.8 mm / 0.2 mm clearance (0.5 mm-pitch 48 V IC pins are 0.2 apart) where routed
                  '[EcadClass "HV" 0.8 0.2 0.8 0.4]', '[EcadClass "P5A" 1.0 0.2 0.8 0.4]',
                  '[EcadClass "P1A" 0.4 0.15 0.6 0.3]'] + \
-                ['[EcadInClass "%s" "%s"]' % (n, c) for c, ns in (('HV', ('VIN_RAW', 'VIN_F', 'VIN', 'VIN_S', 'VBUS48', 'VPSE54') + tuple('P%d_%s' % (k, t) for k in range(1, 6) for t in ('OUT', 'SRC', 'SH'))),
+                ['[EcadInClass "%s" "%s"]' % (n, c) for c, ns in (('HV', ('VIN_RAW', 'VIN_F', 'VIN', 'VIN_S', 'VBUS48') + tuple('P%d_%s' % (k, t) for k in range(1, 6) for t in ('OUT', 'SRC', 'SH'))),
                     ('P1A', ('+5V', 'USB_VBUS'))) for n in ns] + [
                  '[EcadPour "GND" "In1.Cu"]', '[EcadPour "GND" "B.Cu"]'] + POURS
         for ref in sorted(placed, key=lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))):

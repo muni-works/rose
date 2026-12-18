@@ -54,10 +54,9 @@ def main():
         label(name, t, x, y, 1.2)
     label('ART_BTNS', 'PWR MODE PAIR', 26.5, 7.6, 0.8, wf=0.7)
     label('ART_STOP', 'STOP', 51.5, 7.6, 0.8)
-    label('ART_HEAD', 'HEAD PoE', 100.0, 36.0, 1.2)
     # pin-1 (+48 V) keys: a filled triangle at each XT30/XT90 + pin, so a reversed lead is obvious on the bench
     fp('ART_PLUS', '  (fp_poly (pts (xy -0.7 0.6) (xy 0.7 0.6) (xy 0 -0.6)) (stroke (width 0.1) (type solid)) (fill solid) (layer "F.SilkS"))\n' + text('+', 'F.SilkS', 1.0, x=1.4))
-    for ref, (x, y) in (('J11', (20.5, 42.0)), ('J12', (20.5, 57.5)), ('J13', (99.5, 42.0)), ('J14', (99.5, 57.5)), ('J15', (74.5, 57.5)), ('J1', (61.5, 40.0))):
+    for ref, (x, y) in (('J11', (20.5, 42.0)), ('J12', (20.5, 57.5)), ('J13', (99.5, 42.0)), ('J14', (99.5, 57.5)), ('J1', (61.5, 40.0))):
         p = spot('F', x, y, 3.2, 1.6)
         if p:
             art.append('[EcadArt "ART_PLUS_%s" "nerv:ART_PLUS" %.2f %.2f 0.0]' % (ref, p[0], p[1])); boxes['F'].append((p[0] - 1.6, p[1] - 0.8, p[0] + 1.6, p[1] + 0.8))

@@ -82,3 +82,14 @@ Design point: VIN(min) 30 V, 54 V out, 95 W. The full working is in the nerv.loo
 - **After cleanup:** 94 unconnected pads (50 on +3V3, then CAN_STBY, SPI, +5V, HART_CAN, P4_ENM) and 34 clearance errors.
 - **Mask and silkscreen:** 22 solder-mask bridges and 59 silkscreen errors.
 - NOT fab-ready.
+
+## Head port reworked for the chuk (2026-12-18, Cam: "rework it"; nogn's message, gryp owns the chuk)
+- Removed: Bel RJ45 (J2), PoE PSE (TPS23881B1, LM5122 54 V boost, VPSE54 net and its In3 island). In3 is one VBUS48 plane.
+- Ethernet is now DP83TC812S-Q1 (U21), RMII Leader (it clocks the H723), T1 leader. MDI per TI Table 9-1. PHY_INT on pin 64 (was PSE_INT).
+- Neck J15 = JST GH-10 mirroring nogn: 48V 48V GND GND CANH CANL EN ESTOP T1_P T1_N. Port 5 re-limited for it: 10 mΩ shunt, IOC 2.5 A, ISC 5 A.
+- New MCU I/O: HEAD_EN on PE7 (pin 37), HEAD_ESTOP on PE9 (pin 39). Not on v0.3's GPIO list; check pin conflicts in firmware.
+- OPEN:
+  - NECK_EN level nogn's eFuse expects (nerv drives 3.3 V through 1 kΩ).
+  - Whether HEAD_ESTOP should also set the hardware STOP latch. It is MCU-only now, because with no head fitted it would stop the whole body.
+  - DLW43MH201XK2L pinout vs the Coilcraft 1812CAN land.
+  - GH-10 is 1 A per pin, 2 pins for 48 V.

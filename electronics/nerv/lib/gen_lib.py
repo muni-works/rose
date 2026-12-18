@@ -11,6 +11,7 @@
 | AMASS_XT30PW22_M | Amass XT30PW(2+2)-M.G spec land; pin map = torc A24 (LAYOUT_NOTES.md) |
 | AMASS_XT90PW22_M | Amass XT90PW(2+2)-M.G.Y spec sheet p.2 land (fixed 2026-12-17: signals 0.65/4.65 face-side, slots at 9.40) |
 | Fuse_Littelfuse_456_40A | Littelfuse 456 series datasheet, 40 A recommended pad layout |
+| DP83TC812 | TI SNLS654D (Rev. D, July 2026) Table 5-1 pin functions, RHA0036A (VQFN-36 6x6, EP 3.7 = pin 37) |
 | ELRS_RP1_PADS | PLACEHOLDER castellated 4-pad land for an RP1-class ELRS RX (OPEN) |
 """
 import os
@@ -51,6 +52,15 @@ SYMS = {
         ('43', 'VDD', PI), ('44', '~{RESET}', IN), ('45', '~{INT}', OC), ('46', 'DGND', PI), ('47', 'TEST5', P), ('48', 'A1', IN),
         ('49', 'A2', IN), ('50', 'A3', IN), ('51', 'A4', IN), ('52', 'AUTO', BI), ('53', 'SCL', IN), ('54', 'SDAI', IN),
         ('55', 'SDAO', OUT), ('56', 'OSS', IN), ('57', 'EP', PI)]),
+    'DP83TC812': ('U', 'Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVias', [
+        ('1', 'MDC', IN), ('2', '~{INT}', OC), ('3', '~{RESET}', IN), ('4', 'XO', OUT), ('5', 'XI', IN),
+        ('6', 'LED_1/GPIO_1', BI), ('7', 'VSLEEP', PI), ('8', 'WAKE', BI), ('9', 'PIN_9', P), ('10', 'INH', OC),
+        ('11', 'VDDA', PI), ('12', 'TRD_P', BI), ('13', 'TRD_M', BI), ('14', 'RX_ER', BI), ('15', 'CRS_DV', BI),
+        ('16', 'CLKOUT/GPIO_2', BI), ('17', 'GND_ESC', P), ('18', 'GND_ESC', P), ('19', 'DNC', NC), ('20', 'DNC', NC),
+        ('21', 'PIN_21', P), ('22', 'VDDMAC', PI), ('23', 'RX_D3', BI), ('24', 'RX_D2', BI), ('25', 'RX_D1', BI),
+        ('26', 'RX_D0', BI), ('27', 'RX_CLK', OUT), ('28', 'TX_CLK', BI), ('29', 'TX_EN', IN), ('30', 'TX_D3', IN),
+        ('31', 'TX_D2', IN), ('32', 'TX_D1', IN), ('33', 'TX_D0', IN), ('34', 'VDDIO', PI), ('35', 'LED_0/GPIO_0', BI),
+        ('36', 'MDIO', BI), ('37', 'GND', PI)]),
     # Bel 0826-1X1T-HS-F, drawing 08261X1THS-F rev A p.2: TRDn = PHY-side pairs (TRD1 -> RJ 1/2, TRD2 -> 3/6,
     # TRD3 -> 4/5, TRD4 -> 7/8), TRCTn = PHY-side centre taps, VC1-4 = line-side centre taps (PoE), LEDs 17-20
     'BEL_0826_1X1T_HS': ('J', 'nerv:Bel_0826-1X1T-HS-F', [

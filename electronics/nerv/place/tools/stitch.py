@@ -6,7 +6,7 @@ Vias 0.6/0.3 mm at 1.2 mm pitch; each is checked against every other-net pad, tr
 import sys, pcbnew
 mm, MM = pcbnew.ToMM, pcbnew.FromMM
 b = pcbnew.LoadBoard(sys.argv[1])
-HC = ['VIN_RAW', 'VIN_F', 'VIN', 'VBUS48', 'VPSE54']   # nerv
+HC = ['VIN_RAW', 'VIN_F', 'VIN', 'VBUS48']   # nerv
 VD, VDR, PITCH, CL, CLHV = 0.6, 0.3, 1.2, 0.25, 0.6
 pads = [p for f in b.GetFootprints() for p in f.Pads()]
 tracks = list(b.GetTracks())
