@@ -120,3 +120,24 @@ The charger and protection move off the head board (nogn replaces the nx-hat) an
 - The PCB is about 66×20 mm. The bay grows to 94×66×22 with the board on the end (preferred) or 72×66×26 with it over the cells. skul has to confirm.
 - The rev A hat parts (BQ77915, FETs, shunt) move here.
 - BOM: about $15 more per pack [est].
+
+## Rev C: one connector (Cam, 2026-12-17)
+
+nogn has no edge room left for a JST-PH charge lead, so everything goes through the single XT30PW 2+2. We picked **option C**: separate output and charge pins.
+
+| XT30PW pin | use |
+|---|---|
+| 1 | VBAT out: protected, 9–12.6 V, ≤5 A |
+| 2 | GND |
+| S1 | PACK_CHG in: 5–20 V, ≤2 A, nogn polyfuse. Signal-pin rating ~3 A per nogn [unverified] |
+| S2 | HDQ: single-wire gauge bus, 3.3 V, 10k pull-up on nogn |
+
+**Gauge:** BQ40Z50 → BQ34Z100-G1, which speaks HDQ. The BQ40Z50 has no single-wire mode, so it can't sit on one pin. With the BQ40Z50 gone, the BQ77915 becomes the primary protector and drives the FETs. The BQ25713 charger is unchanged, fed from S1.
+
+**Address:** none. HDQ is a point-to-point bus, so the earlier 0x0B no longer applies.
+
+**Wake:** voltage on S1, or the button.
+
+**Rejected:**
+- **A, one bidirectional port:** the pack would run as a power bank. Its OTG output would feed nogn, and nogn would have to reverse current back into the same port to charge. That means arbitration on both sides, plus the risk of driving 20 V into a 12 V rail.
+- **B:** moves the problem rather than solving it.
