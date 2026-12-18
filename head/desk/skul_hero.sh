@@ -32,7 +32,7 @@ NOGN() { for b in pcb:pcb_green dark:chip metal:heatsink grey:grey gold:gold oth
   echo "[root $TUB \"satin_black\"] [root [t mute -30.0 0.0 0.0] \"mute\"]"; NOGN
   echo "[root [t $(M pack-cells) 0.0 -90.0 0.0] \"cell_pack\"] [root [t $(M pack-nickel) 0.0 -90.0 0.0] \"nickel\"] [root [t $(M pack-pcb) 0.0 -70.0 0.0] \"pcb_green\"]"
   echo "[root [t $(M disp-body) 80.0 0.0 0.0] \"heatsink\"] [root [t $(M disp-hdmi) 80.0 0.0 0.0] \"chip\"] [root [t $(M disp-glass) 95.0 0.0 0.0] \"glass\"]"
-  echo "[root [t $FLR 170.0 0.0 0.0] \"satin_black\"] [root [t node-glass 170.0 0.0 0.0] \"glass\"] [root [t node-face 170.0 0.0 0.0] \"face\"] [root [t node-lenses 170.0 0.0 0.0] \"lens\"]"
+  echo "[root [t $FLR 170.0 0.0 0.0] \"satin_black\"] [root [t node-lenses 170.0 0.0 0.0] \"lens\"]"
   echo "[root [t $SL 210.0 0.0 0.0] \"shutter\"] [root [t $SR 210.0 0.0 0.0] \"shutter\"]"
 } > "$tmp/exploded.loon"
 for n in hero exploded; do (cd "$tmp" && "$V" export "$n.loon" "$n.vcad" >/dev/null); done

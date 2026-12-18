@@ -125,3 +125,34 @@ These supersede the matching items above. Coordinates are board u/v, with v meas
 - The extra 4 mm of thickness goes outward, toward −y. That leaves ~12 mm to the inner wall at y ≈ −59 and 4 mm of air behind the keel.
 - (a), 94 long on the end, doesn't fit along x. The back inner wall is at about x −59, and the display back is at x ≈ 39. That's 98 mm in all, so (a) would leave ≤ 4 mm at either end, with no room for the lead or the cradle walls.
 - One XT30PW lead runs to nogn J12 at u 20.5, on the bottom edge.
+
+## Audit: what the v1.21 model has vs what v2 uses (2026-12-18)
+
+The renders draw the v1.21 shell, and that shell carries v1's own glass and face graphic. The exploded view therefore showed two displays: v1's square glass on the face plate, plus the new round module. Part by part:
+
+| v1.21 model (node.loon / fab/node) | v2 | Status |
+|---|---|---|
+| node-rear.stl, node-face.stl (shell) | v2 shell | **not built**: waiting on the display outline, e-con eye drawing and the chuk floor |
+| node-glass + node-face (84 sq glass, eye graphic) | round glass of the Waveshare 3.4" | v1 glass dropped from the exploded view |
+| node-display (84 × 84 × 11.5) | Waveshare 3.4" round, 17 deep | modelled from spec (skul_parts.py) |
+| node-dk-board / -io / -stack (P3768 devkit) | nogn + Orin on the tall SO-DIMM | real: KiCad VRML |
+| node-battery (70 × 66 × 22 on the floor) | smart pack, bay (b) 72 × 66 × 26 on edge | modelled from hart rev C |
+| node-power + node-usb-c (PD/charger board) | gone: charger in the pack, USB-C is nogn J11 | — |
+| node-stereo-board + lenses (IMX219-83) | 2× e-con AR0234 GMSL2 on HFM | **not modelled**: drawing pending |
+| node-xvf-* (XVF3800 Ø100 ring, top) | mic array on nogn J20 (GH-4) | kept as is; not in the renders yet |
+| node-speakers (2× Ø28) | same, on nogn J21 | kept; not in the renders yet |
+| dock RJ45 tube, PoE | **gone**: chuk neck (below) | — |
+| node-puck (desk) | desk chuk dock (below) | to design |
+
+## Neck: chuk (nogn cf3d90e, Cam 2026-12-18)
+
+The head now mounts on chuk, the lymb tool changer, as a tool. This replaces the RJ45/PoE dock.
+
+- **Floor:** a chuk **tool plate** takes the place of the RJ45 tube. It is the gen_chuk.py tool half: Ø ~58.6 over the lugs (r 26–28.8), 2 datum bores at r 21, and a contact-pad strip at r 18–24 centred on 180°. The 180° side faces −x, toward the back.
+  - A small contact PCB sits on the pad strip.
+  - One GH-10 lead runs from it to nogn J800 at u 40.6 on the bottom edge (mouth out the bottom).
+  - The lead carries 48V×2, GND×2, CANH/L, EN (mate-last), ESTOP and T1_P/N.
+- **Power:** the head wakes when 48 V appears. A TPS26631 eFuse is gated by EN, and the pack charges from it through nogn. USB-C J11 still charges the pack on its own.
+- **Desk use:** the puck becomes a fixed chuk arm-half: bayonet ring, pogo block, a 48 V supply in, and CAN/T1 terminated or brought out to USB. The same head then drops onto a rose arm or neck unchanged.
+- **Dropped:** the RJ45 tube, its bottom-edge keep-out and PoE. The J800 courtyard is now a GH-10, so the back-side height there falls from 13.6 to about 4.3; the 15 mm standoffs stay for the HFM jacks.
+- **Open:** the chuk plate is Ø58.6, while the head floor is about 80 × 88. Where does the plate sit under the head's centre of mass (x ≈ −5)? And does the bayonet's twist-to-lock suit a head?
