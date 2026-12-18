@@ -1,0 +1,70 @@
+# skul v2 around nogn: where the board sits and where each port lands (2026-12-17, proposal)
+
+The nogn spec is locked: rose `claude/nerv-review` @ a74fc51, `electronics/nogn/SPEC.md`. The shell is node v1.21 (`node_print.py`).
+Head frame: x forward (face glass at x 56), y left (+), z up from the foot.
+Interior numbers come from slices and rays on `fab/node/node-{rear,face}.stl`, ±2 mm.
+
+## Interior envelope (inside the 2 mm wall)
+
+| z | x (back → face inner) | y |
+|---|---|---|
+| 10 | −25 … 52 (the desk-lean flat cuts the back) | ±45 |
+| 20 | −49 … 54 | ±50 |
+| 30 | −54 … 54 | ±55 |
+| 40–45 | −53 … 54 (the old power-board pad: −53) | ±58 |
+| 60–110 | −63 … 54 | ±59 |
+| 120 | −59 … | ±56; the XVF3800 sits under the crown from z 113 |
+
+Things already in the shell:
+- Display: behind the face for z 37–126, back face at x ≈ 41.5 (an 84 × 84 square module today; see Display below).
+- Eyes: chin windows at y ±30, z 28.5.
+- Ears/speakers: side walls at x ≈ −6, z ≈ 66–84.
+- Neck dock: on the lean flat, centre x −16, y 0, 4 × M3.
+- Crown: the XVF3800, Ø100 at z 120.
+
+## nogn placement
+
+**Vertical, in the head's mid-plane (y = 0).** That matches the spec's edge names (right edge = face, left = back, top, bottom). The module side faces +y, and the board's back face sits at y 0.
+- Board (u right, v down from top-left) → head: **x = −52 + u, z = 96 − v.** The board spans x −52 … 33 and z 40 … 96.
+- Holes: (3.5, 3.5) → (−48.5, 92.5); (81.5, 3.5) → (29.5, 92.5); (3.5, 52.5) → (−48.5, 43.5); (81.5, 52.5) → (29.5, 43.5).
+- Mount: a printed keel at y −10 … −8 rises from the floor and back wall, with 4 bosses and M3 standoffs **7 mm** long to the board's back face.
+- **Back-side parts (M.2, AX210, deserializer): ≤ 6 mm** (y 0 … −6).
+- Module side: SO-DIMM + module + thermal plate + fan should reach **≤ y +26**. Module footprint: x −45 … 25, z 45.5 … 90.5.
+- **8 mm** free in front of the right edge (x 33 → display back 41.5).
+- **About 1 mm** at the back-bottom corner (x −52 vs wall −53 at z 40).
+
+## Edges: where each port lands
+
+| port (spec edge) | lands at | ask |
+|---|---|---|
+| RJ45 (bottom) | **u = 36** → x −16: straight down a printed tube to the **neck dock centre**, floor ≈ z 5, so a ~35 mm tube | the jack must face down (-z). One cable from the neck. On a desk, power comes from USB-C or the battery (no plug room under the lean flat) |
+| 2 × HFM eye jacks + IMU (right) | **move to the bottom edge, u 70–82, facing down** | the right edge has only 8 mm before the display; an HFM plug plus coax bend needs ~30. Coax runs forward and down to the chin eyes at z ≤ 44 |
+| DP/HDMI out (right) | right edge, high (v 5–20), but **side-entry (+y) or FPC/right-angle**, not a straight plug | same 8 mm |
+| privacy LED (right) | right edge, lowest point (v ≈ 52, z 44) | a printed light pipe (~25 mm forward, 15 down) to a Ø2 window in the chin centre, between the eyes |
+| USB-C dev + recovery/reset pinholes (left) | **v 40–54 (z 42–56)**, where the back wall is closest (x −53) | the wall face is 1–3 mm from the receptacle; the shell gets a local boss so the plug reaches. Pinholes beside it |
+| fan header (top) | anywhere | fan on the thermal plate, blowing +y: in through the back grille, out a new +y side vent (x −40 … 20, z 50 … 90) |
+| ambient light sensor (top) | **no window possible**: the crown is covered by the XVF3800 | drop it and use camera exposure, or put it at the top-front corner (u ≥ 78) with a ~40 mm pipe to the brow (z ~130) |
+
+## The rest
+
+- **Pack** (3S1P P50B, 72 × 66 × 22): it can't stay flat over the dock, because the RJ45 tube goes there. Stand it on edge on the board's back side: **x −45 … 27, y −43 … −21, z 46 … 112**, clear of the −y eye (z ≤ 44) and 3 mm from the −y ear speaker (check). Leads (XT30 + JST-GH 6) reach the board's back face.
+  - The centre of mass shifts ~−9 mm in y and goes up; flag it for neck sizing.
+- **Eyes**: 2 × e-con AR0234 GMSL2. I've reserved **32 × 32 × 40** each at y ±30, x 14 … 54, z 12 … 44 (needs e-con's drawing). The sliders and Ø11 windows stay.
+- **Display**: a 4" round 720 × 720 is about Ø102 active plus the bezel. The flat face is only 96 wide × 98 tall, so **the round module doesn't fit the current face**. This is the biggest shell change: a round bezel, the face widened, or a smaller round panel. Needs the VIEWE/FanyiTek drawing.
+- **Wi-Fi**: 2 flex antennas inside the upper side walls, y ±55, z 95–110, away from the pack and board. U.FL leads ≤ 150 mm.
+- **Touch pads**: copper on the inside of the upper sides/brow, to the touch-pad header.
+- **Speakers**: the ears stay where they are. Leads ~100 mm to the amp connectors.
+- **Mic array**: stays in the crown. USB from the hub.
+
+## Next (skul side)
+
+Once nogn confirms or moves these, rebuild the rear shell around them:
+- the keel and its bosses
+- the RJ45 tube through the dock
+- the USB-C boss
+- the +y vent
+- the pack cradle
+- the LED pipe
+- a round face once the display is chosen
+
+Then print 2.
