@@ -468,3 +468,15 @@ Head mass is estimated from the shell, Orin/nogn, the 3 × 21700 pack, the yaw a
   - the older studies (`form_studies.py`, `face_v2.py`, `skul_parts.py`, `split_mask.py`, `wrl2stl.py`);
   - `fab/egg/*.stl`. Regenerate these with `vcad export` before any print.
 - **Lymb arms:** the `ARMSRC` path in `skul_rose.sh` uses rose's own arm skin generator, which runs in Python. The rose agent's `claude/rose-lymb-arms` export (body + arms) also needs manifold3d < 4 and has no committed arm loon yet.
+
+## nogn d0d9dc9 left-edge moves (2026-12-18)
+
+Mapping: board (u right, v down) → head, with nogn raised 12 mm: x = −52 + u, z = 108 − v. The left edge sits at x −52, against the back wall.
+
+- **J11 USB-C:** v 36.0 → 34.5, so the receptacle centre moves from z 72 to 73.5.
+  - skul's user port is the separate USB-C slot under the occiput (back wall, z 34, Cam 2026-12-18). It is cabled to J11, not edge-mounted, so the shell cut stays put.
+  - The J11 lead gets 1.5 mm longer; nothing else changes.
+- **J21 speaker GH-4:** now on its side, with its mouth out the left edge at v 44 (z 64, x −52, board front).
+  - The leads run back along the inside of the back wall, below the J11 lead. They split left and right round the crown at about z 64–82 to the two 28 mm drivers (dot fields at x −10, z 82, y ±55).
+  - That's about 90 mm per side. Clip them to the nogn posts and keep them off the pack.
+- **Shell:** no change. The USB-C slot, its boss and the speaker fields all stay where they are.
