@@ -356,3 +356,23 @@ The print egg (`desk/fab/egg/`) now has:
   - cable wrap through the yaw (slip ring vs a ±200° stop);
   - yaw RS00 heat in a closed printed shell;
   - USB PD at 48 V EPR versus a boost on 20 V.
+
+## Short tilt module with a chuk at each end (Cam 2026-12-18)
+
+The pedestal is now a short **tilt module**, 48 mm tall (z 10…58), down from 102:
+- a bottom chuk plate;
+- two cheeks;
+- the pitch RS00 (axis y) at z 34;
+- a top chuk.
+
+**Desk vs rose:**
+- On the desk it clicks onto a Ø104 × 10 weighted foot with a chuk receiver.
+- On rose it hot-swaps onto the body's neck chuk, replacing `rs00-headpitch`.
+- skul pans internally, so rose's neck needs no actuator of its own and becomes a bare chuk.
+
+The orange ring stays at the top chuk, the tool end, and is the only one. The whole stack is about 214 mm tall. Mock: `desk/desk_neck.sh` → `renders/desk-neck.png` (black, white, pitched −18°, exploded).
+
+**Open:**
+- 48 V, CAN and USB data pass through two chuks plus the yaw, so pin the chuk count and current.
+- Whether the bottom chuk is the same gender as rose's neck.
+- Pitch stops: the egg's back clears the cheeks to about −20°/+30°.
