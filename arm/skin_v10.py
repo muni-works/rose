@@ -797,7 +797,7 @@ def skin_parts():
                 return -max(g, zl - z)
             # below zl the collar stays an exact cylinder: on the lymb the drum's seam circle passes 0.45 mm over the J1
             # seam, a sliver the level set can't resolve - the exact seam cut handles it, as before
-            cc = Manifold.level_set(f, [-r1 - 2, -r1 - 2, zl - 1.0, r1 + 2, r1 + 2, zr + 2], 0.7, 0.0, 0.05)
+            cc = Manifold.level_set(f, [-r1 - 2, -r1 - 2, zl - 1.0, r1 + 2, r1 + 2, zr + 2], float(os.environ.get('LYMB_ID_LS_EDGE', 1.0)), 0.0, 0.05)
             cc = cc + Manifold(_mm(cyl([0, 0, zo], [0, 0, min(zl + 2.0, zf - 1.5)], r1, 160)))   # overlaps the level set's floor (its junction there is ragged)
             # dark inserts, flush in the two slot floors (0.8 mm pockets): the fork reads as a deliberate fork
             def ins(x0, x1, z1):
