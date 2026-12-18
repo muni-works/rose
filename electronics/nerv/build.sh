@@ -8,6 +8,7 @@ KICAD_CLI=${KICAD_CLI:-/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli}
 export VCAD_KICAD_FOOTPRINTS="$(pwd)${VCAD_KICAD_FOOTPRINTS:+:$VCAD_KICAD_FOOTPRINTS}"
 export VCAD_KICAD_SYMBOLS="$(pwd)/lib"
 python3 lib/gen_lib.py >/dev/null
+python3 lib/gen_3d.py >/dev/null
 $VCAD export nerv.loon nerv.kicad_sch
 python3 vcad_lib.py nerv.kicad_sch >/dev/null
 python3 lib/sch_attrs.py nerv.kicad_sch >/dev/null

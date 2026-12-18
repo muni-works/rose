@@ -6649,6 +6649,7 @@
 		(fp_circle (center -6.850 -2.220) (end -6.700 -2.220) (stroke (width 0.15) (type solid)) (fill yes) (layer "F.SilkS"))
 		(pad "1" smd roundrect (at -4.755 0 270) (size 3.790 5.650) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 256 "VIN_RAW"))
 		(pad "2" smd roundrect (at 4.755 0 270) (size 3.790 5.650) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 255 "VIN_F"))
+		(model "${KIPRJMOD}/../nerv.3dshapes/Fuse_Littelfuse_456_40A.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "Inductor_SMD:L_1206_3216Metric"
 		(layer "B.Cu")
@@ -7047,6 +7048,7 @@
 		(pad "4" thru_hole circle (at 0 4.65 180) (size 2.600 2.600) (drill 1.800) (layers "*.Cu" "*.Mask") (net 66 "HART_CANL"))
 		(pad "MP" thru_hole circle (at -9.45 15.2 180) (size 2.400 2.400) (drill 1.700) (layers "*.Cu" "*.Mask"))
 		(pad "MP" thru_hole circle (at 9.45 15.2 180) (size 2.400 2.400) (drill 1.700) (layers "*.Cu" "*.Mask"))
+		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT90PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:Bel_0826-1X1T-HS-F"
 		(layer "F.Cu")
@@ -7103,6 +7105,7 @@
 		(pad "SH" thru_hole circle (at 8.064 -3.175) (size 2.300 2.300) (drill 1.570) (layers "*.Cu" "*.Mask") (net 64 "GND"))
 		(pad "" np_thru_hole circle (at -6.35 0) (size 3.25 3.25) (drill 3.25) (layers "*.Cu" "*.Mask"))
 		(pad "" np_thru_hole circle (at 6.35 0) (size 3.25 3.25) (drill 3.25) (layers "*.Cu" "*.Mask"))
+		(model "${KIPRJMOD}/../nerv.3dshapes/Bel_0826-1X1T-HS-F.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
 		(layer "F.Cu")
@@ -7323,6 +7326,7 @@
 		(pad "2" thru_hole circle (at 0 5 90) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask") (net 64 "GND"))
 		(pad "3" thru_hole circle (at -1.23 8.85 90) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 104 "P1_CANH"))
 		(pad "4" thru_hole circle (at -3.23 8.85 90) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 105 "P1_CANL"))
+		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:AMASS_XT30PW22_M"
 		(layer "F.Cu")
@@ -7359,6 +7363,7 @@
 		(pad "2" thru_hole circle (at 0 5 90) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask") (net 64 "GND"))
 		(pad "3" thru_hole circle (at -1.23 8.85 90) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 124 "P2_CANH"))
 		(pad "4" thru_hole circle (at -3.23 8.85 90) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 125 "P2_CANL"))
+		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:AMASS_XT30PW22_M"
 		(layer "F.Cu")
@@ -7395,6 +7400,7 @@
 		(pad "2" thru_hole circle (at 0 5 270) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask") (net 64 "GND"))
 		(pad "3" thru_hole circle (at -1.23 8.85 270) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 144 "P3_CANH"))
 		(pad "4" thru_hole circle (at -3.23 8.85 270) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 145 "P3_CANL"))
+		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:AMASS_XT30PW22_M"
 		(layer "F.Cu")
@@ -7431,6 +7437,7 @@
 		(pad "2" thru_hole circle (at 0 5 270) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask") (net 64 "GND"))
 		(pad "3" thru_hole circle (at -1.23 8.85 270) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 164 "P4_CANH"))
 		(pad "4" thru_hole circle (at -3.23 8.85 270) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 165 "P4_CANL"))
+		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:AMASS_XT30PW22_M"
 		(layer "F.Cu")
@@ -7467,6 +7474,7 @@
 		(pad "2" thru_hole circle (at 0 5 180) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask") (net 64 "GND"))
 		(pad "3" thru_hole circle (at -1.23 8.85 180) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 184 "P5_CANH"))
 		(pad "4" thru_hole circle (at -3.23 8.85 180) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 185 "P5_CANL"))
+		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "Inductor_SMD:L_Bourns_SRN6045TA"
 		(layer "F.Cu")
@@ -7673,6 +7681,7 @@
 		(pad "2" smd roundrect (at -1.27 0 270) (size 1.600 2.400) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.25) (net 64 "GND"))
 		(pad "3" smd roundrect (at 1.27 0 270) (size 1.600 2.400) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.25) (net 46 "ELRS_TX"))
 		(pad "4" smd roundrect (at 3.81 0 270) (size 1.600 2.400) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.25) (net 45 "ELRS_RX"))
+		(model "${KIPRJMOD}/../nerv.3dshapes/ELRS_RP1_PADS.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1"
 		(layer "F.Cu")
@@ -16259,6 +16268,7 @@
 		(pad "18" smd roundrect (at 2.2 -1.25) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 70 "HS_CSP"))
 		(pad "19" smd roundrect (at 2.2 -1.75) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 76 "HS_ISCP"))
 		(pad "20" smd roundrect (at 2.2 -2.25) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 253 "VIN"))
+		(model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-20_4.4x5mm_P0.5mm.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "Package_SO:VSSOP-10_3x3mm_P0.5mm"
 		(layer "B.Cu")
@@ -16858,6 +16868,7 @@
 		(pad "18" smd roundrect (at 2.2 -1.25) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 106 "P1_CSP"))
 		(pad "19" smd roundrect (at 2.2 -1.75) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 113 "P1_ISCP"))
 		(pad "20" smd roundrect (at 2.2 -2.25) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 249 "VBUS48"))
+		(model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-20_4.4x5mm_P0.5mm.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:TI_DGX0019A_VSSOP-19"
 		(layer "F.Cu")
@@ -16909,6 +16920,7 @@
 		(pad "18" smd roundrect (at 2.2 -1.25) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 126 "P2_CSP"))
 		(pad "19" smd roundrect (at 2.2 -1.75) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 133 "P2_ISCP"))
 		(pad "20" smd roundrect (at 2.2 -2.25) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 249 "VBUS48"))
+		(model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-20_4.4x5mm_P0.5mm.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:TI_DGX0019A_VSSOP-19"
 		(layer "F.Cu")
@@ -16960,6 +16972,7 @@
 		(pad "18" smd roundrect (at 2.2 -1.25 180) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 146 "P3_CSP"))
 		(pad "19" smd roundrect (at 2.2 -1.75 180) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 153 "P3_ISCP"))
 		(pad "20" smd roundrect (at 2.2 -2.25 180) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 249 "VBUS48"))
+		(model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-20_4.4x5mm_P0.5mm.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:TI_DGX0019A_VSSOP-19"
 		(layer "F.Cu")
@@ -17011,6 +17024,7 @@
 		(pad "18" smd roundrect (at 2.2 -1.25 180) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 166 "P4_CSP"))
 		(pad "19" smd roundrect (at 2.2 -1.75 180) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 173 "P4_ISCP"))
 		(pad "20" smd roundrect (at 2.2 -2.25 180) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (net 249 "VBUS48"))
+		(model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-20_4.4x5mm_P0.5mm.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:TI_DGX0019A_VSSOP-19"
 		(layer "B.Cu")
@@ -17065,6 +17079,7 @@
 		(pad "18" smd roundrect (at 2.2 1.25) (size 1.450 0.300) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.25) (net 186 "P5_CSP"))
 		(pad "19" smd roundrect (at 2.2 1.75) (size 1.450 0.300) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.25) (net 193 "P5_ISCP"))
 		(pad "20" smd roundrect (at 2.2 2.25) (size 1.450 0.300) (layers "B.Cu" "B.Paste" "B.Mask") (roundrect_rratio 0.25) (net 249 "VBUS48"))
+		(model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-20_4.4x5mm_P0.5mm.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
 		(layer "F.Cu")

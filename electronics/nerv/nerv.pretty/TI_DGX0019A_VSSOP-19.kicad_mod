@@ -28,4 +28,5 @@
   (pad "18" smd roundrect (at 2.200 -1.250) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25))
   (pad "19" smd roundrect (at 2.200 -1.750) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25))
   (pad "20" smd roundrect (at 2.200 -2.250) (size 1.450 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25))
+  (model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-20_4.4x5mm_P0.5mm.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

@@ -13,4 +13,5 @@
   (pad "2" smd roundrect (at -1.270 0.000) (size 1.600 2.400) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25))
   (pad "3" smd roundrect (at 1.270 0.000) (size 1.600 2.400) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25))
   (pad "4" smd roundrect (at 3.810 0.000) (size 1.600 2.400) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25))
+  (model "${KIPRJMOD}/../nerv.3dshapes/ELRS_RP1_PADS.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )
