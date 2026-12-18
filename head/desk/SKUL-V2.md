@@ -411,3 +411,15 @@ The module is a soft turned drum on a short flared neck, with a saddle yoke on t
   - full uses the egg at 110 % (`*-110` meshes).
   - **Read:** mini now looks right. full is better, but the module half-sinks into the chest collar and the head still reads a touch small, so try 115–120 %.
   - A visible vertical disc under the module on mini is the leftover `cover-neck`. A real integration replaces it with the chuk receiver.
+
+## Seated on the chest; two head sizes (Cam 2026-12-18)
+
+The chest tops were measured with `vcad eval-json`: mini at z 829 and full at 1522 (world). The tilt module's bottom chuk was sitting 30 mm and 59 mm above them. It is now dropped onto a flat chuk receiver (Ø72 × 4) on the chest top. In `skul_rose.sh`: DROP mini 50, full 79.
+
+**The rose torso top must be a flat land with a chuk.** That is a rose body change; it is mocked here only as the receiver disc. The full chest mesh's top is not flat, so the module half-hides behind the shoulders.
+
+**Two heads:**
+- **skul (mini):** 126 × 112 × 156. It also goes on the desk.
+- **skul-full:** 120 % (about 151 × 134 × 187), the same design scaled. In the render it reads in proportion on full.
+
+Internals scale with room to spare. The eyes should stay the same lens size, with the spacing scaled.
