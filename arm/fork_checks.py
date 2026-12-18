@@ -109,7 +109,7 @@ def holds():
     J1 (when it is the humanoid's shoulder pitch) are the worst pose: the load's lever about their axis."""
     R = lambda j, m: F.RATING[id(m)][1] * (2 if (j == 'J2' and F.TWIN_SH) else 1)   # by joint: J4 may share J2's motor type
     out = {}
-    for j, x0, m in (('J2', 0.0, F.J2M), ('J4', F.UPPER, F.J4M), ('J6', F.W, F.J6M)):
+    for j, x0, m in (('J2', 0.0, F.J2M), ('J4', F.UPPER, F.J4M)) + ((('J6', F.W, F.J6M),) if not getattr(F, 'NO_J6', False) else ()):
         out[j] = (R(j, m) * derate(j) - moment(x0, 0.0)) / (G * (flange_x() - x0))
     if F.V10:
         # J3 rolls the elbow: with the upper arm level and the forearm swung out level to the side, the

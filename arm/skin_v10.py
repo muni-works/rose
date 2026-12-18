@@ -591,8 +591,13 @@ def skin_parts():
     if 'mono' not in ID and 'sleek' not in ID:
         out.append(('ring-J3', 'upperd', loc(band(ua, 0, X3, width=0.8, grow=-0.6), 'upperd'), 'trim'))
     # ---- forearm: slimmer than the upper arm, tapering to the wrist
-    P = xr(np.concatenate([Pw('fore'), Pw('yoke'), cab]), U - 80, Wm + 60)
-    req = need(P, 0, U, Wm, 5, seams=[seam('J4'), seam('J6')])
+    NJ6 = getattr(F, 'NO_J6', False)   # 2026-12-18 lymb-mini-body: no wrist pitch - one forearm sleeve from J4 to the tool lip
+    if NJ6:
+        P = xr(np.concatenate([Pw('fore'), Pw('yoke'), Pw('wrist'), cab]), U - 80, xt + 3.2)
+        req = need(P, 0, U, xt + 3.0, 6, seams=[seam('J4')])
+    else:
+        P = xr(np.concatenate([Pw('fore'), Pw('yoke'), cab]), U - 80, Wm + 60)
+        req = need(P, 0, U, Wm, 5, seams=[seam('J4'), seam('J6')])
     a0, b0 = max(r[1] for r in req[:2]), max(r[2] for r in req[:2])
     FK = float(os.environ.get('LYMB_ID_FORE_K', 1.0))
     if FK > 0 and 'tube' in ID:   # 2026-12-17 (Cam: "make the middle link a bit larger so it looks more like a human arm"):
@@ -603,8 +608,18 @@ def skin_parts():
         else:   # ovals: match the width only; the fold-plane depth stays as thin as the structure allows
             a0 = max(a0, FK * ue)
     FE = float(os.environ.get('LYMB_ID_FORE_END', 0.9))   # wrist end / elbow end of the forearm taper
-    stf = taper(req, a0, b0, FE * a0, (FE if 'tube' in ID else 0.7) * b0)
-    if 'tube' in ID and os.environ.get('LYMB_ID_HIDE', '1') == '1':
+    if NJ6:   # it tapers to LYMB_ID_TOOL_R at the lip (rose's board: r 33), never inside its structure
+        rt = float(os.environ.get('LYMB_ID_TOOL_R', 33.0))
+        stf = taper(req, a0, b0, rt, rt)
+    else:
+        stf = taper(req, a0, b0, FE * a0, (FE if 'tube' in ID else 0.7) * b0)
+    if NJ6 and 'tube' in ID and os.environ.get('LYMB_ID_HIDE', '1') == '1':
+        e4 = U + Rp['J4'] - HIDE_IN
+        seams_f = [seam('J4')]
+        inner = lambda s0, s1: [(s, a, b, 0.0) for s, a, b, _ in need(P, 0, s0, s1, 3, seams=seams_f)]
+        vis = [r for r in stf if r[0] > e4 + 2 * HIDE_IN]
+        stf = sorted(inner(U, e4) + vis)
+    elif 'tube' in ID and os.environ.get('LYMB_ID_HIDE', '1') == '1':
         # 2026-12-17 (Cam: iterate from B, small stepped drums): inside each drum the forearm is hidden, so there it only
         # needs to clear its own structure - that slack is what folds into the next link. Full section only where it shows.
         e4, e6 = U + Rp['J4'] - HIDE_IN, Wm - Rp['J6'] + HIDE_IN
@@ -613,28 +628,34 @@ def skin_parts():
         vis = [r for r in stf if e4 + 2 * HIDE_IN < r[0] < e6 - 2 * HIDE_IN]
         ends = [r for r in taper(need(P, 0, e4 + 2 * HIDE_IN, e6 - 2 * HIDE_IN, 2, seams=seams_f), a0, b0, FE * a0, FE * b0)]
         stf = sorted(inner(U, e4) + ends + vis + inner(e6, Wm))
-    if 'flare' in ID:
+    fj = ('J4',) if NJ6 else ('J4', 'J6')
+    if 'flare' in ID and not NJ6:
         stf = flare(stf, [(U + Rp['J4'] + GAP, FMAX * Rp['J4'], 1), (Wm - Rp['J6'] - GAP, FMAX * Rp['J6'], -1)])
     if ROOTS and 'tube' in ID:
-        stf = roots(stf, [(U + Rp['J4'] + GAP, 1, hyd('J4'), Rp['J4']), (Wm - Rp['J6'] - GAP, -1, hyd('J6'), Rp['J6'])])
+        stf = roots(stf, [(U + Rp['J4'] + GAP, 1, hyd('J4'), Rp['J4'])] + ([] if NJ6 else [(Wm - Rp['J6'] - GAP, -1, hyd('J6'), Rp['J6'])]))
     fa = sleeve(stf, origin=(0, 0, zs))
-    LOFTS['fore'] = dict(st=stf, kw=dict(origin=(0, 0, zs)), seams=[seam('J4'), seam('J6')])
-    for j in ('J4', 'J6'):
+    LOFTS['fore'] = dict(st=stf, kw=dict(origin=(0, 0, zs)), seams=[seam(j) for j in fj])
+    for j in fj:
         fa = seam_cut(fa, *seam(j))
-    out.append(('fore', 'fore', loc(fa.copy(), 'fore'), 'skin'))
+    if not NJ6:
+        out.append(('fore', 'fore', loc(fa.copy(), 'fore'), 'skin'))
     # ---- wrist: J6 to the tool flange; the one neon ring at J7
-    P = xr(np.concatenate([Pw('wrist'), cab]), Wm - 60, xt + 3.2)
-    req = need(P, 0, Wm, xt + 3.0, 4, seams=[seam('J6')])
-    stw = taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2])
-    if 'flare' in ID:
-        stw = flare(stw, [(Wm + Rp['J6'] + GAP, FMAX * Rp['J6'], 1)])
-    wrc = float(os.environ.get('LYMB_ID_WRIST_RC', 0.5)) if 'round' in ID else RC
-    if ROOTS and 'tube' in ID:
-        stw = roots(stw, [(Wm + Rp['J6'] + GAP, 1, hyd('J6'), Rp['J6'])])
-    wa = seam_cut(sleeve(stw, origin=(0, 0, zs), rc_k=wrc, soften='round' in ID or 'mono' in ID or 'tube' in ID), *seam('J6'))
-    LOFTS['wrist'] = dict(st=taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), kw=dict(origin=(0, 0, zs)), seams=[seam('J6')],
-                          grid=((S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0))
-    wv = wa.copy() if V108 else perforate(wa, (S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0, zs)[0]   # v10.8: sealed
+    if NJ6:   # the forearm is the wrist: the lip and ring go on it
+        wa = fa
+        wv = fa.copy()
+    else:
+        P = xr(np.concatenate([Pw('wrist'), cab]), Wm - 60, xt + 3.2)
+        req = need(P, 0, Wm, xt + 3.0, 4, seams=[seam('J6')])
+        stw = taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2])
+        if 'flare' in ID:
+            stw = flare(stw, [(Wm + Rp['J6'] + GAP, FMAX * Rp['J6'], 1)])
+        wrc = float(os.environ.get('LYMB_ID_WRIST_RC', 0.5)) if 'round' in ID else RC
+        if ROOTS and 'tube' in ID:
+            stw = roots(stw, [(Wm + Rp['J6'] + GAP, 1, hyd('J6'), Rp['J6'])])
+        wa = seam_cut(sleeve(stw, origin=(0, 0, zs), rc_k=wrc, soften='round' in ID or 'mono' in ID or 'tube' in ID), *seam('J6'))
+        LOFTS['wrist'] = dict(st=taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), kw=dict(origin=(0, 0, zs)), seams=[seam('J6')],
+                              grid=((S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0))
+        wv = wa.copy() if V108 else perforate(wa, (S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0, zs)[0]   # v10.8: sealed
     if FINISH and 'tube' in ID and F.NUB:
         # 2026-12-18 (Cam: round-3 1): a finished tool end - the wrist sleeve carries on past J7 as a turned lip round the
         # nub, ending 1.5 mm behind the nub's face in a 45 deg chamfer: the nub reads as a recessed face, not a bare puck.
@@ -658,7 +679,7 @@ def skin_parts():
                 lip.invert()
             wv = _tm(Manifold(_mm(wv)) + Manifold(_mm(lip)))
             LOFTS['_lip'] = dict(x0=x0, x1=x1, re=rl, rb=rb_, ch=ch)
-    out.append(('wrist', 'wrist', loc(wv, 'wrist'), 'skin'))
+    out.append(('fore', 'fore', loc(wv, 'fore'), 'skin') if NJ6 else ('wrist', 'wrist', loc(wv, 'wrist'), 'skin'))
     c = np.array([xt, 0, zs])
     out.append(('ring-J7', 'wrist', loc(band(wa, 0, xt - 3.0, width=2.0, grow=0.4), 'wrist'), 'accent'))   # flush in the sleeve's own section
     # ---- pucks, flush with the widest sleeve that meets them, flush gunmetal hub caps
@@ -672,7 +693,7 @@ def skin_parts():
                 best = max(best, np.abs(V[near, 1]).max())
         return best
     Rp_near = {0.0: Rp['J2'] + GAP, U: Rp['J4'] + GAP, Wm: Rp['J6'] + GAP}
-    for j, owner, ms in (('J2', 'turret', (ua,)), ('J4', 'fore', (ua, fa)), ('J6', 'wrist', (fa, wa))):
+    for j, owner, ms in (('J2', 'turret', (ua,)), ('J4', 'fore', (ua, fa))) + (() if NJ6 else (('J6', 'wrist', (fa, wa)),)):
         hy = half_w_at(J[j][0], *ms)
         if 'sleek' in ID or 'mono' in ID:   # the drum covers the structure at its joint whatever the sleeves' width (slim
             # sleeves narrowed J2's drum past the shoulder plates)

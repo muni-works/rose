@@ -1,0 +1,63 @@
+[
+ {
+  "part": "upper",
+  "file": "upper.stl",
+  "link": "upper",
+  "cm3": 22.0,
+  "watertight": true,
+  "min_frame_gap_mm": 0.93,
+  "touches_frame": false,
+  "magnets": 2,
+  "notes": [
+   "magnets at x [55.2, 98.5] (pairs of 6 x 2 N52 discs across the slit)"
+  ]
+ },
+ {
+  "part": "upperd",
+  "file": "upperd.stl",
+  "link": "upperd",
+  "cm3": 2.5,
+  "watertight": true,
+  "min_frame_gap_mm": 0.88,
+  "touches_frame": false,
+  "magnets": 0,
+  "notes": [
+   "no magnet station clears the frame"
+  ]
+ },
+ {
+  "part": "fore",
+  "file": "fore.stl",
+  "link": "fore",
+  "cm3": 17.3,
+  "watertight": true,
+  "min_frame_gap_mm": 2.27,
+  "touches_frame": false,
+  "magnets": 3,
+  "notes": [
+   "magnets at x [240.5, 280.1, 335.7] (pairs of 6 x 2 N52 discs across the slit)"
+  ]
+ },
+ {
+  "part": "ring-J7",
+  "file": "ring-J7.stl",
+  "link": "wrist",
+  "cm3": 0.4,
+  "watertight": true,
+  "min_frame_gap_mm": 7.59,
+  "touches_frame": false,
+  "magnets": 0,
+  "notes": []
+ },
+ {
+  "part": "turret",
+  "file": "turret.stl",
+  "link": "turret",
+  "cm3": 14.6,
+  "watertight": true,
+  "min_frame_gap_mm": 0.93,
+  "touches_frame": false,
+  "magnets": 0,
+  "notes": []
+ }
+]

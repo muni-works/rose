@@ -250,7 +250,7 @@ def main(out):
             bb = W.bounding_box()
             opens = [('cyl', c, r) for c, r in seams.values()
                      if bb[0] - r < c[0] < bb[3] + r and bb[2] - r < c[2] < bb[5] + r]
-            if nm == 'wrist' and '_lip' in S.LOFTS:
+            if nm in SLEEVES and '_lip' in S.LOFTS and bb[3] >= S.LOFTS['_lip']['x1'] - 1.0:   # the sleeve carrying the tool lip (wrist; the forearm without J6)
                 opens.append(('bore', (S.LOFTS['_misc']['xt'] - 4.0, zs), float(S.LOFTS['_lip']['rb'])))
             W = hollow(W, opens, axis)
         if nm in SLEEVES:
