@@ -54,6 +54,16 @@ Revisit only if the first pass shows a channel shortage that isn't a pad-escape 
 
   torc's own source flags the 1.23/3.23 offsets as read from an ambiguous dimension. **Meter-check a mated pair before the first fab.** If torc changes, nerv must follow.
 
+## XT90PW(2+2)-M.G.Y footprint (Amass spec, LCSC C3040694, read 2026-12-17)
+- **Body:** 27.60 × 20.80 × 10.20 mm, legs 2.8 mm. This is the 2.8 mm leg variant, which settles the SPEC's "2.8 vs 3.3" question.
+- **Rating:** power 30 A rated / 60 A for 1 min, signal 3 A, 500 V DC, creepage 1.5 mm.
+- **Land:**
+  - 2× Ø3.80 power holes 10.90 apart, 0.65 mm from the board-edge datum.
+  - 2× Ø1.80 signal holes on the centreline between them, at 4.65 and 9.40 mm behind the power row (stacked in depth, like the XT30).
+  - 2× 1.50 × 0.6 slotted holding tabs, 18.90 apart, 15.20 back.
+- **Polarity:** the housing is moulded with **+ and −**. Seen from the mating face, + is at the top and − at the bottom in the drawing, so the board footprint must put VIN on the + pin.
+- **Signal pins:** no H/L labels. They carry hart CAN (250 kbit/s). Proposed map, matching the XT30 rule (CAN_H at the rear, CAN_L toward the face): the 9.40 mm hole is CAN_H and the 4.65 mm hole is CAN_L. **Confirm against hart's XT90 harness**: it's open, and a swap only kills hart CAN, which is optional by spec.
+
 ## Open before layout
-- XT90PW(2+2) has a separate spec: look up the LCSC C3040694 PDF for its signal-pin geometry.
+- hart XT90 (2+2) signal-pin H/L: check against hart's harness.
 - Meter-check the XT30 (2+2) signal-pin offsets on a real part, shared with torc.
