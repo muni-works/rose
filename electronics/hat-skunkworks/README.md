@@ -319,6 +319,44 @@ The datasheet is unreachable: both public mirrors 404 (garden.tplant.com.au, gar
 
 Still unknown without the datasheet: SO-DIMM pin numbers, FORCE_REC (pin 214), POWER_EN detail, sequencing.
 
+## 12. kore chip survey: bare SoCs we can buy (2026-12-17)
+kore = in-house SoM in the SO-DIMM 260 (RK1/Jetson) map, replacing the RK1 in nogn.
+
+nogn needs from the module:
+- PCIe x4 for NVMe, plus x1 for Wi-Fi
+- 2 × 2-lane CSI
+- GbE MDI (PHY on the module)
+- DP/HDMI on DP1
+- USB 2 × 2
+- I2S, 2 × I2C, about 11 GPIOs
+- runs on 5 V VDD_IN
+
+Stock is from CircuitHub search_parts (Western distributors) unless LCSC is named. NVIDIA doesn't sell bare Jetson silicon.
+
+| chip | CPU | NPU | PCIe | memory | stock / price | fit for kore |
+|---|---|---|---|---|---|---|
+| **Rockchip RK3588** (FCBGA1088, 23 × 23, 0.65 mm) | 4 × A76 + 4 × A55 [G] | 6 TOPS [S8] | **Gen3 x4** + Gen2 x1 [S, cnx] | LPDDR4X/5, up to 32 GB [G] | CircuitHub 0; **LCSC ~$66, 40 pcs (conflicting "not available" flag)**; RK3588J $81–84 | **best fit.** Drop-in RK1 replacement, same BSP as nogn mini. Supply runs through China. |
+| Rockchip RK3588S2 (FCCSP1253, 17 × 17, 0.4 mm) | same | 6 TOPS | Gen2 x1 only (no Gen3) [S, cnx] | same | LCSC ~$61–64 (RK3588S) | rose brain board's chip. **Fails NVMe x4**, and 0.4 mm pitch forces HDI. |
+| Rockchip RK3576 | 4 × A72 + 4 × A53 [G] | 6 TOPS [S, bliiot] | Gen2 x1 [G] | LPDDR4X/5, up to 16 GB [G] | **LCSC ~$23–25, 128 pcs** | cheap "kore lite". ~70 % of RK3588 performance at ~30 % of the price (claim). NVMe Gen2 x1 only. |
+| Qualcomm QCS6490 (1287 BGA) | 1 × A78 2.7 GHz + 3 × A78 + 4 × A55 [G] | 12 TOPS Hexagon [G] | Gen3 x2 + x1 [G] | LPDDR4X/5 [G] | **920 in stock, MOQ 1** (4,000 on reel, MOQ 2k) | strong CPU + NPU and in stock. Needs Qualcomm's PMIC chipset and gated docs; BSP is Qualcomm Linux. Watch. |
+| MediaTek Genio 1200 (MT8395) | 4 × A78 + 4 × A55 [G] | ~4.8 TOPS (sources conflict) | Gen3 [G] | LPDDR4X/5 [G] | **646 in stock** (106 industrial) | similar class to RK3588, Western stock. MT6365 PMIC; docs via MediaTek. Alternative. |
+| NXP i.MX 95 (FCPBGA716) | 6 × A55 + M7 + M33 [G] | 2 TOPS eIQ Neutron | Gen3 x1 × 2 [G] | LPDDR5 [G] | **1,386 + 588 + 560 + 510 in stock** | best supply and docs, safety-oriented. **CPU too weak** (A55 only) for policies. |
+| Renesas RZ/V2H (1368 BGA) | 4 × A55 + 2 × R8 + M33 | 80 TOPS sparse DRP-AI3 [S, cnx] | Gen3 [G] | LPDDR4X [G] | 60 + 48 in stock; $108.69 single (2024) [S] | big vision NPU and realtime cores, weak CPU. Niche. |
+| TI AM69A (1414 FCBGA) | 8 × A72 [G] | 32 TOPS [S, TI desc] | Gen3 [G] | LPDDR4 [G] | **0 in stock** | good robot SoC, no stock. Out. |
+| Rockchip RK3668 / RK3688 | A725/A730 class | 16–44 TOPS | Gen3/4 [G] | LPDDR5 | ES Q1 2027 [S11] | future kore v2; not buyable now. |
+
+**Recommendation:**
+- **kore v1 = RK3588**, full chip, not S2.
+  - Drop-in for the RK1 (Turing uses the same chip), so one BSP with nogn mini.
+  - PCIe Gen3 x4 for NVMe.
+  - 0.65 mm pitch: maybe no HDI needed [G]. Check the stackup against the Rock 5B/RK1 class.
+  - Western stock is 0. Buy from LCSC or a Rockchip agent; confirm lead time.
+- **Hedges:**
+  - QCS6490 (in stock, A78 + 12 TOPS) and Genio 1200 (in stock) if Rockchip supply or politics bite.
+  - RK3576 for a cheap kore-lite.
+- **Watch:** RK3668 (ES Q1 2027) for kore v2.
+- **Reuse from the rose brain board:** its power tree (RK806 + RK860 ×3), eMMC and approach. The SoC footprint changes (FCCSP1253 → FCBGA1088). Its DRAM grows from 2 GB to 8–16 GB.
+
 ## Open / unverified
 - Thor module pinout, VDD_IN range and connector part number sit behind the NVIDIA developer login; none of it was read.
 - The DF40 per-pin rating (nerv OPEN.md) is unverified.
