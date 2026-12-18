@@ -152,9 +152,6 @@ NEED_CORNERS = os.environ.get('LYMB_ID_CORNERS', '1') == '1'
 DRUM_WD = float(os.environ.get('LYMB_ID_DRUM_WD', 0.9))   # tube: drum width / diameter, the same at every pitch joint
 HIDE_IN = float(os.environ.get('LYMB_ID_HIDE_IN', 6.0))   # the neck starts this far inside the drum rim (mm)
 TUBE_M = float(os.environ.get('LYMB_ID_TUBE_M', 1.5))   # tube circles: standoff to the structure (0.9 mm wall inside it)
-LEAN = os.environ.get('LYMB_ID_LEAN', '1') == '1'   # 2026-12-17 (Cam: "full range and slim the links"): each link follows its frame -
-# a slim round tube over the 38 mm link tube, flaring (slope LEAN_K) into the knuckles and the J3 can; the fold depth is the frame's own
-LEAN_K = float(os.environ.get('LYMB_ID_LEAN_K', 0.7))
 TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '1') == '1'   # 2026-12-17 (Cam: "b is best"): round links, small stepped drums; CIRCLE=0 = round-ended ovals (more range)   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
 
 
@@ -182,7 +179,7 @@ def sleeve(stations, u=(1, 0, 0), v=(0, 1, 0), w=(0, 0, 1), sub=6, rc_k=RC, orig
         g = float(os.environ.get('LYMB_ID_GROW', 0.0)) * (MONO_RC - rc_k)
         stations = [(x, a + g * min(a, b), b + g * min(a, b), cw) for x, a, b, cw in stations]
         rc_k = MONO_RC
-    if 'hull' in ID and not LEAN and len(stations) > 2 and abs(u[0] - 1) < 1e-9:   # the arm's sleeves, not the turret (its skirt -> neck must stay a step)
+    if 'hull' in ID and len(stations) > 2 and abs(u[0] - 1) < 1e-9:   # the arm's sleeves, not the turret (its skirt -> neck must stay a step)
         stations = hull(stations)
     st = sorted(stations)
     rings = []
@@ -224,7 +221,7 @@ def sleeve(stations, u=(1, 0, 0), v=(0, 1, 0), w=(0, 0, 1), sub=6, rc_k=RC, orig
     return m
 
 
-def need(P, ax, s0, s1, nst, perp=(1, 2), seams=(), circle=None):
+def need(P, ax, s0, s1, nst, perp=(1, 2), seams=()):
     """Per-station half-extents (a: |perp0| max, b: perp1 half-span) of points P (mm), outside the seam
     cylinders (centre, axis index, radius) that the pucks own."""
     keep = np.ones(len(P), bool)
@@ -242,7 +239,7 @@ def need(P, ax, s0, s1, nst, perp=(1, 2), seams=(), circle=None):
             continue
         ya, zb = np.abs(Q[m, perp[0]]), np.abs(Q[m, perp[1]] - F.Z_SH * 1e3 * (perp[1] == 2))
         a, b = ya.max() + MARGIN, zb.max() + MARGIN
-        if 'tube' in ID and (TUBE_CIRCLE if circle is None else circle):
+        if 'tube' in ID and TUBE_CIRCLE:
             a = b = float(np.hypot(ya, zb).max()) + TUBE_M
         elif ('sleek' in ID or 'mono' in ID) and NEED_CORNERS:   # corner-aware: grow (both ways) only where the rounder
             for k_ in range(64):                                 # corner would bare a point - not the whole sleeve.
@@ -256,53 +253,6 @@ def need(P, ax, s0, s1, nst, perp=(1, 2), seams=(), circle=None):
                     a, b = a + 0.25, b + 0.25
         out.append((s, a, b, 0.0))
     return out
-
-
-def lean(P, s0, s1, seams, ds=4.0, cans=False):
-    """LEAN: stations every ds mm on the structure's own half-extents (corner-aware), each section round where the
-    structure is (the link tube, the J3 can: a = b), an oval where it is a flat knuckle; then slope-limited
-    (|da / ds| <= LEAN_K) so the tube flares into each knuckle instead of stepping."""
-    req = need(P, 0, s0, s1, int(round((s1 - s0) / ds)) + 1, seams=seams, circle=False)
-    S_ = np.array([r[0] for r in req])
-    A = np.array([[r[1], r[2]] for r in req])
-    rnd = (A.max(1) <= 26.0) | (A.min(1) >= float(os.environ.get("LYMB_ID_LEAN_RND", 0.9)) * A.max(1))
-    A[rnd] = A[rnd].max(1, keepdims=True)
-    # an in-line actuator (J3's can: round and bigger than the tube) is one crisp cylinder - its run's largest
-    # section, shouldered steeply (LEAN_CAN) - the joints are cans and the links tubes, as at J2 / J4 / J6
-    can = np.zeros(len(A), bool)
-    if cans and float(os.environ.get('LYMB_ID_LEAN_SMOOTH', 12.0)) <= 0:   # one run, first to last can-like station (round-ish and bigger than the tube)
-        c_ = np.flatnonzero((A.min(1) >= 0.75 * A.max(1)) & (A.max(1) > 30.0))
-        if len(c_):
-            can[c_[0]:c_[-1] + 1] = True
-            A[can] = A[can].max()
-    sig = float(os.environ.get('LYMB_ID_LEAN_SMOOTH', 12.0))   # Cam: "smooth instead of tiered"
-    K_ = np.where(can & (sig <= 0), float(os.environ.get('LYMB_ID_LEAN_CAN', 1.5)), LEAN_K)
-    D = np.abs(S_[:, None] - S_[None, :])
-    T = np.stack([(A[None, :, k] - K_[None, :] * D).max(1) for k in (0, 1)], 1)   # the slope-limited envelope (cones)
-    if sig > 0:   # Cam: "smooth instead of tiered" - per half-extent, the smoothest line (least squared 2nd difference
-        # over a length sig) that stays outside the structure and hugs it where it can: no cones, no shoulders, no
-        # ribs over the motor's bumps. Only the fold-plane depth (b) is held near each seam, to the cones' growth
-        # from the structure's own depth there, so the range is the tiered links'.
-        from scipy.optimize import lsq_linear
-        n = len(S_)
-        h_ = (S_[-1] - S_[0]) / max(n - 1, 1)
-        D2 = np.zeros((n - 2, n))
-        for i in range(n - 2):
-            D2[i, i:i + 3] = (1.0, -2.0, 1.0)
-        M = np.vstack([np.eye(n), (sig / h_) ** 2 * D2])
-        live = np.flatnonzero(A[:, 1] > 0)
-        hi_b = np.full(n, np.inf)
-        if len(live):
-            iL, iR = live[0], live[-1]
-            hi_b = np.maximum(np.minimum(A[iL, 1] + LEAN_K * np.maximum(S_ - S_[iL], 0), A[iR, 1] + LEAN_K * np.maximum(S_[iR] - S_, 0)), A[:, 1])
-        E = np.zeros_like(A)
-        for k, hi in ((0, np.full(n, np.inf)), (1, hi_b)):
-            lo = A[:, k]
-            r = lsq_linear(M, np.concatenate([lo, np.zeros(n - 2)]), bounds=(lo, np.maximum(hi, lo + 1e-6)), method='bvls')
-            E[:, k] = r.x
-        T = E
-    A = T
-    return [(float(x), float(a), float(b), 0.0) for x, (a, b) in zip(S_, A)]
 
 
 def taper(req, a0, b0, a1, b1):
@@ -327,8 +277,6 @@ def perforate(m, x0, x1, zc, d=1.3, pitch=2.3, depth=2.5, skip=(), field=False, 
     The sleeve stands in for a 2 mm wall, so the holes are drawn 2.5 mm deep into a dark cavity."""
     V = m.vertices
     sel = V[(V[:, 0] > x0) & (V[:, 0] < x1)]
-    if not len(sel):   # LEAN: a ring-free stretch of sleeve (no vertex between x0 and x1) - nothing to perforate
-        sel = V[np.argsort(np.abs(V[:, 0] - (x0 + x1) / 2))[:64]]
     a, b = np.abs(sel[:, 1]).max(), np.abs(sel[:, 2] - zc).max()
     rc = RC * min(a, b)
     cyls, n = [], 0
@@ -552,8 +500,6 @@ def skin_parts():
         for k in (1, 2):
             R[live, k] = np.maximum.accumulate(R[live, k][::-1])[::-1]
         st = [(float(x), float(a), float(b), 0.0) for x, a, b in R[live]]
-    if LEAN:
-        st = lean(P, 0.0, U, [seam('J2'), seam('J4')], cans=True)
     if 'fair' in ID:
         st = fair(st)
     if 'flare' in ID:
@@ -600,8 +546,6 @@ def skin_parts():
         vis = [r for r in stf if e4 + 2 * HIDE_IN < r[0] < e6 - 2 * HIDE_IN]
         ends = [r for r in taper(need(P, 0, e4 + 2 * HIDE_IN, e6 - 2 * HIDE_IN, 2, seams=seams_f), a0, b0, FE * a0, FE * b0)]
         stf = sorted(inner(U, e4) + ends + vis + inner(e6, Wm))
-    if LEAN:
-        stf = lean(P, U, Wm, [seam('J4'), seam('J6')])
     if 'flare' in ID:
         stf = flare(stf, [(U + Rp['J4'] + GAP, FMAX * Rp['J4'], 1), (Wm - Rp['J6'] - GAP, FMAX * Rp['J6'], -1)])
     fa = sleeve(stf, origin=(0, 0, zs))
@@ -613,13 +557,11 @@ def skin_parts():
     P = xr(np.concatenate([Pw('wrist'), cab]), Wm - 60, xt + 3.2)
     req = need(P, 0, Wm, xt + 3.0, 4, seams=[seam('J6')])
     stw = taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2])
-    if LEAN:
-        stw = lean(P, Wm, xt + 3.0, [seam('J6')])
     if 'flare' in ID:
         stw = flare(stw, [(Wm + Rp['J6'] + GAP, FMAX * Rp['J6'], 1)])
     wrc = float(os.environ.get('LYMB_ID_WRIST_RC', 0.5)) if 'round' in ID else RC
     wa = seam_cut(sleeve(stw, origin=(0, 0, zs), rc_k=wrc, soften='round' in ID or 'mono' in ID or 'tube' in ID), *seam('J6'))
-    LOFTS['wrist'] = dict(st=stw if LEAN else taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), kw=dict(origin=(0, 0, zs)), seams=[seam('J6')],
+    LOFTS['wrist'] = dict(st=taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), kw=dict(origin=(0, 0, zs)), seams=[seam('J6')],
                           grid=((S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0))
     wv = wa.copy() if V108 else perforate(wa, (S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0, zs)[0]   # v10.8: sealed
     out.append(('wrist', 'wrist', loc(wv, 'wrist'), 'skin'))
