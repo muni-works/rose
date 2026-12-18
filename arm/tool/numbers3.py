@@ -8,7 +8,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gryp3 as G
 import gryp4
 
-TOOL_HALF = 34                                   # chuk tool half (numbers.txt)
+TOOL_HALF = 34                                   # chuk v2 tool half (numbers.txt)
+TOOL_HALF3 = 27                                  # chuk v3 tool half (rose claude/gryp-nub numbers.txt, Cam picked v3 2026-12-18)
 V2 = {'gryp': 542, 'mini': 368}                  # numbers.txt, without the tool half (mini: first sizing, not drawn)
 V2_COST = {'gryp': (203, 138), 'mini': (166, 116)}   # incl. tool half, q1 / q10
 PUB = (('lymb mini', 'mini', 0.6), ('lymb pro', 'lymb', 1.0), ('lymb max', 'pro', 3.0))   # shop name, design-file name, published kg
@@ -59,11 +60,11 @@ for size in ('gryp', 'mini'):
         out.append('  %-70s %6.1f g  (%s)' % (line, grams, how))
     t = g.total()
     out.append('  %-70s %6.0f g' % ('TOTAL', t))
-    out.append('  with the tool half: %.0f g. v2: %d g. change %+.0f g (%+.1f%%)' % (t + TOOL_HALF, V2[size] + TOOL_HALF, t - V2[size], 100 * (t - V2[size]) / (V2[size] + TOOL_HALF)))
+    out.append('  with the chuk v3 tool half: %.0f g. v2 on the v2 chuk: %d g. change %+.0f g' % (t + TOOL_HALF3, V2[size] + TOOL_HALF, t + TOOL_HALF3 - V2[size] - TOOL_HALF))
     out.append('  envelope: column Ø%.0f, crossbar %.0f wide x %.0f deep; chuk flange to bar bottom %.0f, to jaw tip %.0f' % (
         2 * g.RCOL, 2 * g.HX, 2 * g.HY, g.seat() - g.zb0, g.seat() - (g.ZF0 - 6)))
     c = {'gryp': (72, 32), 'mini': (58, 26)}[size]   # shell, jaws + pads, anodize, carriers, standoffs, inserts, gap pads, Al racks, gryp sleeve + deck ring, less the alu tips: all est
     out.append('  cost incl. tool half, q1 / q10 (est): %d / %d  (v2 %d / %d)' % (V2_COST[size][0] + c[0], V2_COST[size][1] + c[1], V2_COST[size][0], V2_COST[size][1]))
-    out.append('  payload left: ' + ', '.join('%s %.2f kg' % (shop, p - (t + TOOL_HALF) / 1000) for shop, _, p in PUB if (shop == 'lymb mini') == (size == 'mini')))
+    out.append('  payload left: ' + ', '.join('%s %.2f kg' % (shop, p - (t + TOOL_HALF3) / 1000) for shop, _, p in PUB if (shop == 'lymb mini') == (size == 'mini')))
     out.append('')
 print('\n'.join(out))
