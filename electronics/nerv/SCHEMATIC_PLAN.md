@@ -19,7 +19,7 @@ Classic CAN at 1 Mbit/s fits easily. The 120 Ω terminations at the board are fi
 | 2 | Bus monitor | INA228 + shunt | V, I, energy |
 | 3 | Clamp + bulk | SMBJ58A (64.4 V min breakdown) + bulk | Clear of the 55 V brake band |
 | 4 | Port power ×5 | per port: TPS48111 (100 V, IMON current monitor) driving back-to-back FETs + shunt | The neck port gets a lower limit. Limits TBD |
-| 5 | Second-path cut ×5 | the second FET of each pair has its gate pulled low by the safety MCU and STOP latch, through a path separate from the TPS48111 EN | Cuts a port whose primary FET fails short |
+| 5 | Second-path cut | MCU BUS_CUT and the STOP latch pull the input hot-swap EN low (whole-bus cut, Cam OK 2026-12-17) | Cuts a port whose FETs fail short, along with every other port |
 | 6 | STOP latch | 74LVC1G74 on the always-on rail; STOP button sets it; it gates all port ENs and second-path cuts | No firmware in the path. Reset by power long press, or by the MCU once safe |
 | 7 | Always-on | TPS7A16 (60 V, 5 µA Iq) → 3V3_AON for the MCU, latch and EEPROM | ~1 mA asleep |
 | 8 | Logic 5 V | LM5164 48 → 5 V; LM66100 ideal-OR with USB VBUS | USB alone powers the logic side, with 48 V off |
