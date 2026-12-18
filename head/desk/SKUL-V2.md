@@ -257,3 +257,35 @@ The egg is resized so the parts fit: an ellipsoid with radii 66 × 63 × 82, cen
 **Foot:** a Ø60 × 3.5 recess for the chuk tool plate, centred at x 4.
 
 **Not modelled yet:** bosses and screws at the seam, the speaker grille (moves to the crown sides or under the chin), mic holes, eyelid shutters, and cable routing.
+
+## Egg v0 test-print detail (2026-12-18), `desk/fab/egg/`
+
+All three parts are watertight single bodies: `egg-face.stl` (65.8 cm³), `egg-crown.stl` (88.0 cm³) and `egg-lids.stl` (2 × 0.4 cm³).
+
+**Back:** grown 2 mm (radii 67 × 63 × 82, centred x 1), which clears the pack's interference.
+
+**Seam:**
+- The face cap carries a 1.2 × 4 tongue that runs into a 0.2-clearance groove in the crown.
+- A 1.0 × 0.8 reveal on the outside makes the parting line read as a deliberate edge.
+
+**Retention:**
+- Two brow snap hooks on the cap go into crown windows.
+- One M2.5 screw comes up from the foot into a chin boss with a heat-set insert.
+- The screw is hidden under the puck/chuk.
+
+**nogn:** two Ø6 floor posts at x −48 and 29, y −12, with M2.5 inserts at the top (z 46). Prototype only; a proper keel comes later.
+
+**Speakers:** a Ø36 hex dot field (Ø1.4 holes) on each crown side at x −10, z 82, for two 28 mm drivers.
+
+**Mics:** four Ø1.0 holes in a 40 mm square on top of the crown.
+
+**Privacy eyelids:**
+- Behind each eye is a track with a 1.8 × 14 × 16 lid that drops over the lens.
+- The lever and linkage out the back are not modelled yet.
+
+**Printing:**
+- **Face cap:** face-down.
+- **Crown:** seam-face-down, no supports except the hook windows.
+- **Material:** MJF PA12 dyed black, or SLA tough resin for a quick check.
+
+**Not checked:** the speaker and mic hole sizes against real drivers, and the eyelid travel versus the camera FOV.
