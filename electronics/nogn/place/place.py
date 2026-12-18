@@ -139,10 +139,9 @@ def anchors():
         # rotated 180 about the module centre x 32.8 -> board 42.5; finger edge assumed at board y 8.0 [verify vs the socket drawing]
         'J800': (40.6, 52.5, 180, 'B'),
         'U851': (56.0, 47.0, 0, 'B'),             # T1 PHY by the neck GH-10, 1.5 mm fan-out halo
-        'J34': (79.5, 25.5, 270, 'B'),
+        'U850': (66.0, 46.0, 0, 'B'),             # LAN7801 beside the T1 PHY: short RGMII
         # cable JSTs at the edge slots the SO-DIMM latch arms leave free (y > 41), mouths out
-        'J21': (5.23, 44.8, 180, 'F'),            # speakers L+R, GH-4
-        'J700': (78.52, 45.0, 0, 'F'),            # display power + touch, GH-6
+        'J21': (5.23, 42.0, 270, 'F'),            # speakers L+R, GH-4, mouth out the left edge
         'J20': (79.77, 41.0, 270, 'B'),             # mic array, GH-4, back right below the HDMI            # HDMI, right edge, between the Wi-Fi socket and module standoff H6
         'J11': (4.68, 36.0, 90, 'B'),             # USB-C dev, left edge; shell pins clear the front speaker GH at y 45
         'J12': (19.0, 44.8, 90, 'B'),            # smart pack XT30PW(2+2), mating face (-x local) out the bottom edge
