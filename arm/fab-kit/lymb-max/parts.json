@@ -13,10 +13,10 @@
  {
   "part": "j2-wall",
   "process": "SCS laser 3/16 6061",
-  "g": 22,
+  "g": 40,
   "envelope_mm": [
    4.8,
-   33.0,
+   56.8,
    56.8
   ],
   "flags": []

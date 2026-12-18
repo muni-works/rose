@@ -78,6 +78,16 @@ SIZE = os.environ.get('ROSE_ARM', 'full')
 # plus ~35 N axial. RobStride rates no output bearing. Gate: bench the EL05 in hand at 10 N.m (1.25x) of
 # bending for an hour, then check play; if it fails, J1 becomes an RS02 (ROSE_ARM_MOTORS=RS02,...), the same
 # motor that already carries the forearm's bending at the full arm's J3.
+# ROSE_ARM=lymb-mini-body (2026-12-18, Cam via the rose session's board: "simpler: no wrist pitch (361)"): the lymb mini
+# for rose's ~1.0 m mini body. No wrist pitch (J6 is bolted, its drum and yoke gone): J4's output knuckle tubes straight
+# into J7's back flange. 175 mm J2 -> J4, 186 mm J4 -> the nub's face (361). J1 is rose's shoulder pitch and carries
+# the whole arm: an RS03 (an EL05 or RS02 can't hold it). Everything else as the desk mini. ROSE_ARM_LEN's 2nd value
+# is J4 -> the tool face under ROSE_ARM_NO_J6.
+if SIZE == 'lymb-mini-body':
+    for k, v in (('ROSE_ARM_LEN', '175,186'), ('ROSE_ARM_MOTORS', 'RS03,RS02,RS00,RS00,EDU05,EDU05'), ('ROSE_ARM_NO_J6', '1'),
+                 ('LYMB_ID_TUBE_M', '2.2')):   # 2.2 mm skin standoff: the 1.2 mm printed wall clears J3's output flange
+        os.environ.setdefault(k, v)
+    SIZE = 'lymb-mini'
 LYMB_MINI = SIZE == 'lymb-mini'
 if LYMB_MINI:
     for k, v in (('ROSE_ARM_LEN', '220,150'), ('ROSE_ARM_TWIN_SH', '1'), ('ROSE_ARM_J3', 'RS02'),
@@ -167,6 +177,10 @@ JAW = 0.075 if SIZE != 'mini' else 0.050   # jaw length past the gripper motor
 NUB = os.environ.get('ROSE_ARM_TOOL', 'gripper') == 'nub'
 NUB_L = 0.012
 W = UPPER + FORE      # wrist centre x
+NO_J6 = os.environ.get('ROSE_ARM_NO_J6') == '1'
+if NO_J6:   # no wrist pitch: FORE is J4 -> the nub's face; W is J7's back flange (the far face J7 bolts to)
+    assert NUB, 'ROSE_ARM_NO_J6 is built for the nub tool'
+    W = UPPER + FORE - NUB_L - 2 * T_PL - J7M['L']
 R_LOBE6 = RS06['d'] / 2 + 0.006
 R_LOBE_SH = J2M['d'] / 2 + 0.006     # shoulder lobe
 R_LOBE_EL = J4M['d'] / 2 + 0.006     # elbow lobe
@@ -239,6 +253,9 @@ LINKS = [  # name, joint, parent, axis, origin
     ('tool', 'J7_tool_roll', 'wrist', (1, 0, 0), (W + 0.040, 0.0, Z_SH)),
 ]
 if V10:
+    if FRAME == 'kit':   # 2026-12-18 (lymb-mini-body, 175 mm): a short upper arm pulls J3 in toward J2, so a 12 mm neck still fits
+        _kt = float(os.environ.get('ROSE_ARM_KIT_T', '0.00483'))   # between J3's output flange and J4's wall (at 175 the neck ran backwards)
+        X3_CP = min(X3_CP, UPPER - J4M['d'] / 2 - 0.004 - 2 * _kt - 0.012 - T_PL - J3M['L'])
     X3_OUT = X3_CP + T_PL + J3M['L']        # J3 output face = the distal upper arm's bridge plate
     LINKS = [
         ('base', None, None, None, (0.0, 0.0, 0.0)),
@@ -261,7 +278,7 @@ def fk(q):
             continue
         Rp, tp = T[parent]
         t = add(mv(Rp, sub(o, ORIGIN[parent])), tp)
-        a = 0.0 if (NO_J5 and joint == 'J5_fore_roll') else q.get(joint, 0.0)   # J5 is a bolted joint then
+        a = 0.0 if ((NO_J5 and joint == 'J5_fore_roll') or (NO_J6 and joint == 'J6_wrist_pitch')) else q.get(joint, 0.0)   # bolted joints
         T[name] = (mm_(Rp, rot(axis, a)), t)
     return T
 
@@ -484,6 +501,8 @@ def stations():
     if NO_J5:                                       # one end plate: forearm plates on one face, J6 holders on the other
         x5 = x_cp = W - R_LOBE6W - 0.012
     x_ep = W + R_LOBE6W + (0.010 if V10 else 0.028)   # wrist end plate, J7 back-mounted on its far face (v10.4: 18 mm closer)
+    if NO_J6:
+        x5 = x_cp = x_ep = W
     xt = x_ep + T_PL + J7M['L']                     # J7 output face = tool flange
     return dict(x5=x5, x_cp=x_cp, x_ep=x_ep, xt=xt)
 
@@ -974,30 +993,39 @@ def kit_pitch(link, m, xj, yface, side, holes, sx, key, web=None):
         zs = neck_screw_z(D, t)
         forbid = [(-hw / 2, hw / 2), (0.0105 - 0.004, 0.0105 + 0.004), (-zs - 0.00225, -zs + 0.00225)]
     CORNER.append((link, vs))
-    tabs = _pick_tabs(h, forbid)
+    if web:   # 2026-12-18: the web's tabs are open notches at the wall's top and bottom edges, 3 mm clear of its holes
+        top = max(f[1] for f in forbid if f[0] > 0) + 0.003
+        bot = min(f[0] for f in forbid if f[1] < 0) - 0.003
+        tabs = [(-h, min(bot, -h + 0.008)), (max(top, h - 0.008), h)]
+        assert tabs[0][1] - tabs[0][0] >= 0.0039 and tabs[1][1] - tabs[1][0] >= 0.0039, ('web tabs too short', tabs)
+    else:
+        tabs = _pick_tabs(h, forbid)
     # face outline, in (u along sx from the joint, v = z): up the wall end with the tabs (and the T-slot), back over the lobe
     end = []
     for a_, b_ in tabs:
         end.append(('tab', a_, b_))
     if vs is not None:
         end.append(('slot', vs - s_, vs + s_))
-    pts = [(Lw, -h)]
-    for kind, a_, b_ in sorted(end, key=lambda e: e[1]):
+    pts = [(Lw, -h)] if not web else [(L, -h), (L, tabs[0][1]), (Lw, tabs[0][1]), (Lw, tabs[1][0]), (L, tabs[1][0]), (L, h)]
+    for kind, a_, b_ in ([] if web else sorted(end, key=lambda e: e[1])):
         if kind == 'tab':
             pts += [(Lw, a_), (L, a_), (L, b_), (Lw, b_)]
         else:
             v0 = vs
             pts += [(Lw, v0 - s_), (Lw - na, v0 - s_), (Lw - na, v0 - n_), (Lw - nb, v0 - n_), (Lw - nb, v0 - s_), (Lw - c_, v0 - s_),
                     (Lw - c_, v0 + s_), (Lw - nb, v0 + s_), (Lw - nb, v0 + n_), (Lw - na, v0 + n_), (Lw - na, v0 + s_), (Lw, v0 + s_)]
-    pts += [(Lw, h)]
+    if not web:
+        pts += [(Lw, h)]
     ol = [('line', pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
-    ol += [('line', (Lw, h), tt), ('arc', tt, (tt[0], -tt[1]), (0.0, 0.0), True), ('line', (tt[0], -tt[1]), (Lw, -h))]
+    ol += [('line', pts[-1], tt), ('arc', tt, (tt[0], -tt[1]), (0.0, 0.0), True), ('line', (tt[0], -tt[1]), pts[0])]
     face = (link, 'kitplate', (xj, ya, Z_SH), (sx, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, yb - ya, 0.0), list(holes))
     wh = [kit_slot_hole(D, t), circ(0.0, 0.0105, 0.004)]
-    if web:   # the web sits mid-wall: closed slots
-        wa, wb = ya - 0.003, h
-        wol = [('line', (wa, -h), (wb, -h)), ('line', (wb, -h), (wb, h)), ('line', (wb, h), (wa, h)), ('line', (wa, h), (wa, -h))]
-        wh += [rect(yc, (a_ + b_) / 2, (yb - ya) + 0.0002, (b_ - a_) + 0.0002) for a_, b_ in tabs]
+    if web:   # the web sits mid-wall: the wall spans both sides of it, notched top and bottom for the web's tabs
+        wa, wb, g = -h, h, 0.0001
+        n0, n1 = ya - g, yb + g
+        pe = [(wa, -h), (n0, -h), (n0, tabs[0][1] + g), (n1, tabs[0][1] + g), (n1, -h), (wb, -h),
+              (wb, h), (n1, h), (n1, tabs[1][0] - g), (n0, tabs[1][0] - g), (n0, h), (wa, h)]
+        wol = [('line', pe[i], pe[(i + 1) % len(pe)]) for i in range(len(pe))]
     else:     # the face is flush with the wall's edge: the tabs sit in notches open to that edge (a finger joint), so the wall keeps its size
         g = 0.0001
         wa, wb = (-h, yb) if ya > 0 else (ya, h)
@@ -1100,6 +1128,16 @@ def kit_frame():
     S = stations()
     x_ep, xt = S['x_ep'], S['xt']
     k4, x0 = kit_pitch('fore', J4M, UPPER, EL_OUT, 1, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)], 1, kf)
+    if NO_J6:   # no wrist pitch: the forearm tube runs from J4's output knuckle into J7's back flange (a roll knuckle)
+        kr, x1 = kit_roll('wrist', J7M, x_ep + T, J7M['back'], -1, kf, math.pi / 4)
+        k4 = neck_wall(k4, x0, x1, kf)
+        P += part('j4o-face', KP, k4[:1]) + part('j4o-wall', KP, k4[1:2])
+        P += part('j7-back-flange', KP, kr[:1])
+        P += kit_span('fore', 'forearm', x0, x1, kf, k4[2], kr[1], screws=(True, False))
+        P += motor_prims('wrist', J7M, 'x', 0.0, x_ep + T)
+        P += part('tool-disc', 'laser 1/8 5052', [disc('tool', 'sheet', xt, 'x', J7M['d'] / 2 + 0.002, T, pattern(0.0, 0.0, J7M['out'], 0.0))])
+        P += part('nub', 'laser 1/2 6061', [Gm.cylinder('tool', 'nub', (xt + T, 0, Z_SH), (xt + T + NUB_L, 0, Z_SH), J7M['d'] / 2 + 0.002)])
+        return P
     if J6M.get('front_mount'):   # RS03: the face plate on the lug ring round the pilot (see RS03)
         kp, x1 = kit_pitch('yoke', J6M, W, WR_OUT - J6M['nose_L'], 1, pattern(0.0, 0.0, J6M['front'], math.pi / 8) + [circ(0.0, 0.0, J6M['nose_d'] / 2 + 0.0015)], -1, kf)
     else:
