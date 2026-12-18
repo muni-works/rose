@@ -83,3 +83,15 @@ Why: the 4" 720 × 720 round (SKU 27486, $89.99, out of stock) is larger again. 
 **Open, blocks the face:** the 115 × 115 outline is a bounding box, and the drawing is image-only. If the round glass or back board is really 115 wide, it can't fit inside the head's ±61.6 outer width with a wall. Then the head widens ~20 mm, or the glass is mounted proud as a bezel ring. Next: read the outline image off the wiki.
 
 Its 17 mm depth puts the module's back at x ≈ 39, which leaves about 6 mm in front of nogn's right edge.
+
+## nogn heights update (nogn 2f6d07a, 2026-12-17)
+
+nogn now uses the tall SO-DIMM 260 socket (Cam approved), and its back side has parts taller than the 6 mm limit. skul v2 takes these changes:
+
+- **Module side:** the allowance grows from y +26 to **y +30**. That still leaves about 29 mm to the inner wall (about y +59).
+- **Back side:** the 6 mm limit is dropped. The keel moves to y −17 … −15 and the standoffs grow to **15 mm**, which clears RJ45 J800 (13.6), the HFM jacks J810/J811 (12.75), J12 XT30 (8), L1 (7) and the M.2 cards on 4.2 mm sockets. The keel stays a solid plate.
+- **Pack:** the pack sits at y −43 … −21, which leaves 4 mm of air behind the keel. hart's smart-pack board fits in that bay only if the pack plus board stays at y ≤ −19; hart is checking that separately.
+- **Bottom edge:**
+  - J800 hangs about 2 mm past the board edge. It opens downward to the dock RJ45 tube at u 34–51, so the tube is widened to suit.
+  - The HFM plugs leave downward at u 56–78, so the chin needs a slot for the eye cables there.
+- **Ports stay where they were:** J11 USB-C on the left edge at v 37–47, and HDMI side-entry on the right edge at v 15–34.
