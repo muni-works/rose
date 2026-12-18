@@ -59,7 +59,7 @@ The radial layout gives every feature its own ring, so nothing shares space with
 | tool ID | by CAN ID (gryp = a fixed motor ID), no ID pin |
 | gaps | adapter shoulder Ø62 sits 1 mm off the RS00 body face (RS00 output stands 1 mm proud): tight, check on the real motor |
 
-Mass (as drawn, unpocketed): arm half **66 g**. It replaces the ~24 g bare tool-flange disc, so the arm grows ~42 g.
+Mass (as drawn, unpocketed): arm half **82 g** (bayonet v2; was 66). It replaces the ~24 g bare tool-flange disc, so the arm grows ~58 g.
 Tool half **34 g**. Pocketing could take ~30% off both; not done.
 Cost (est): arm half $86 / $34 at q1 / q10; tool half $28 / $10.
 The spec assumed a $15–25 cap. At q10 this adds ~$9–19 per arm, ~0.3–0.6 points of margin on a $2,999 lymb.
@@ -70,28 +70,49 @@ The datum pins stay bare steel, and the tool plate finish isn't decided.
 **Bayonet** (v2, 2026-12-18, `gen_chuk.py`; modelled, nothing built):
 
 v1 was wrong. Its wave spring sat between the adapter shoulder and the ring top, which pushes the ring, and so its lugs,
-away from the arm. It could never clamp a tool. v2 turns the spring round:
+away from the arm. It could never clamp a tool. v2 turns the spring round.
 
-- **Force path:** a spiral retaining ring in an adapter OD groove (z −5.8..−5.0, root r 25.4) carries a wave spring
-  (z −5.0..−4.0). The spring pushes the ring up toward the arm, so the ring lugs pull the tool lugs up against the adapter
-  face (z −6). Clamp load runs tool lug → ring lug → ring → spring → retaining ring → adapter.
-- **Preload:** a seated tool holds the ring 0.3 mm below its free position. The ring has 1 mm under the shoulder for the
-  detent's 0.4 mm overtravel.
-- **Lock:** turn the ring +45°. Each ring lug has three zones:
-  - 10° of lead-in, 1.5 mm rise in 5 steps (about 15°, CAD steps; machine it as a ramp);
-  - 20° of flat dwell, so there's no wedge and vibration can't back it out;
-  - a 3° stop tab on its trailing end, up to z −6.5, which hits the tool lug at exactly 45°.
-- **Detent:** a 0.4 mm ridge across each tool lug, 10° in, drops into a groove on the ring lug top. Machine 30° flanks.
-- **Clamp, hand estimates:** these assume a wave spring at about 150 N on 0.3 mm. The spring isn't picked yet.
-  - The joint holds about 6 N·m of tipping before the face gaps (150 N on 3 lugs at r 27.6, ×1.5 geometry).
-  - Static loads: gryp 0.26 N·m; a 3 kg payload 100 mm out on the max is about 2.9 N·m.
-  - That's roughly a 2× margin at the max's full payload, before dynamics. Spec the spring at about 300 N for max, or confirm on the bench.
-  - Turning over the detent takes about 3 N·m at the Ø64 grip (est), which is fine by hand.
-- **Open:**
-  - pick the wave spring (rate and solid height in a 1 mm pocket);
-  - the retaining ring is broken by the harness notch at 180° (a spiral ring spans 9 mm, check it);
-  - the ring rides only 1.5 mm of adapter OD now (z −4..−2.5), so check wobble;
-  - the mini (el05) uses the same ring.
+**Force path.** The adapter grows to 7.5 mm (was 6), so the arm gets 1.5 mm longer at the chuk. Stack, seated, z in mm:
+- a spiral retaining ring in an adapter OD groove (z −6.5..−5.7, with 1.0 mm of aluminium under it);
+- a 0.3 mm shim washer on it;
+- the wave spring, 1.6 mm seated;
+- the ring's upper section, riding 2.0 mm of adapter OD (z −3.8..−1.8).
+
+The spring pushes the ring toward the arm, so the ring lugs pull the tool lugs up against the adapter face. Free, the ring
+rests on the shoulder; a seated tool holds it 0.3 mm down. Clamp load runs tool lug → ring lug → ring → spring → shim
+→ retaining ring → adapter.
+
+**Lock.** Turn the ring +45°. Each ring lug has three zones:
+- 10° of lead-in: 4° fast (1.2 mm rise, no load), then 6° gentle (the last 0.3 mm, about 6°, which carries the preload);
+- 20° of flat dwell, so there's no wedge and vibration can't back it out;
+- a 3° stop tab that hits the tool lug at exactly 45°.
+
+**Detent.** An M3 ball plunger, radial in the ring skirt at each lug centre, drops into a Ø2 dimple in the tool lug's outer face.
+It's separate from the clamp spring. A ridge on the clamp spring would have taken about 9 N·m to turn over.
+
+**Wave spring.** Sized 2026-12-18 with the handbook wave-spring formula; nothing bought or quoted.
+- 17-7 PH flat wire 0.5 × 2.8, 2 turns crest-to-crest, 8 waves a turn;
+- ID 52.4 / OD 58.0, free height about 2.9 mm, seated 1.6 mm;
+- about 300 N at a rate of about 235 N/mm, with stress about 870 MPa at 300 N (17-7 PH CH900, roughly half its UTS).
+
+Rejected options:
+- A single-turn wave washer in this space is either too weak or over-stressed (≥1300 MPa).
+- 0.4 mm wire reaches about 1580 MPa.
+
+This exact spring is probably made to order. Find the nearest catalogue size before committing to it.
+
+**Clamp** (hand estimates):
+- At 300 N, the face holds about 12 N·m of tipping before it gaps (3 lugs at r 27.6, ×1.5 geometry).
+- That's about 4× the max's 2.9 N·m static case (3 kg, 100 mm out), before dynamics.
+- Turning torque at the Ø64 grip is about 1.3 N·m of dwell friction and about 2.1 N·m peak on the gentle ramp (μ 0.15).
+  The plunger adds a little.
+
+**Open:**
+- the retaining ring is broken by the harness notch at 180° (a spiral ring spans 9 mm; check it);
+- check ring wobble on its 2 mm bearing;
+- the mini (el05) uses the same ring and stack;
+- the ramp is drawn as steps (machine it smooth);
+- bench-check torque and preload on a printed ring first.
 
 **Tool keep-out (found by the gryp look pass, 2026-12-17):** the chuk ring's skirt hangs 1.5 mm below the tool plate's
 bottom face, out at r 29.2–32. A tool body must stay inside r 29 for the first 2 mm under the plate, or sit on a
@@ -205,14 +226,14 @@ That's a 30-second look.
 
 - The brief's "mini ~0.45 / lymb ~0.5 / pro ~2.5" assumed 150 g and 485 g grippers: correct the brief.
 - These are flange-equivalent numbers. The CoM offset (§2) costs a few more percent.
-- The chuk arm half adds ~42 g to every arm beyond the bare disc. Re-run each arm's payload model with it
+- The chuk arm half adds ~58 g to every arm beyond the bare disc. Re-run each arm's payload model with it
   (not done here). The mini's wrist is EduLites, so its model is the most sensitive.
 
 ## 6. Cost and what blocks a first build
 
 | | q1 | q10 |
 |---|---:|---:|
-| chuk arm half (per arm) | $86 | $34 |
+| chuk arm half (per arm) | $106 | $42 |
 | chuk tool half (per tool) | $28 | $10 |
 | gryp incl. tool half | $203 | $138 |
 | gryp mini (EduLite) incl. tool half | $166 | $116 |
@@ -227,11 +248,11 @@ Blockers:
    A v0 could be a printed ring on a routed adapter.
 4. Measure the EL05 Ø4 pin PCD and the RS00 tapped depth. Bench the EduLite in hand: label, and stall heating in gryp
    (the sheet's thermal rows assume a 150×150 plate).
-5. The bayonet ramps, detent and stop are modelled (v2) but the wave spring isn't picked, and the clamp numbers are hand estimates.
+5. The bayonet (v2) is modelled and its wave spring sized. It's unverified: the spring is a handbook estimate, likely made to order, and the clamp and torque are hand estimates.
 
 ## Decisions that are Cam's
 - One tool interface across the line (recommended) or a sized pair.
-- Chuk at ~$34 per arm at q10 vs the spec's $15–25, or v0 arms with a plain cap and the chuk later.
+- Chuk at ~$42 per arm at q10 vs the spec's $15–25, or v0 arms with a plain cap and the chuk later.
 - gryp mini: EduLite at ~402 g (0.20 kg left on the mini), or a J16 brushed drive to chase 150 g.
 - Accept gryp at 576 g and correct the brief's payload-left numbers.
 - EN on a pogo pin with a local eFuse (recommended), or no switching.

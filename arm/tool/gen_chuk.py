@@ -19,7 +19,7 @@ Radial layout (every feature has its own annulus):
   r 10.5-17  output bolts + counterbores (RS00 r 13.5, EL05 r 12) and the EL05 Ø4 pins (r 12, TBC)
   r 18-24    contact block, tangential row centred on 180°, and the 2 datum pins (r 21, at 60° / 300°)
   r 24-26    adapter wall; harness enters radially at 180° through a notch
-  r 26-32    bayonet: ring rides on the adapter OD, tool lugs r 26-28.8, ring lugs r 26.4-29.2 below them
+  r 26-32    bayonet: ring rides on the adapter OD, tool lugs r 26-28.8, ring lugs r 26.4-29.3 below them; M3 ball plunger in the skirt at each lug centre
 Same loon dialect as muni-master-plan/hardware/gripper/gen_gripper.py (loon2vcad + vcad-render)."""
 import argparse, math
 ap = argparse.ArgumentParser()
@@ -29,7 +29,7 @@ ap.add_argument('--only', default='', help='comma list of part names to emit (re
 A = ap.parse_args()
 
 R_IF   = 26.0     # adapter and tool-plate body radius (Ø52)
-T_AD   = 6.0      # adapter body (z -6..0)
+T_AD   = 7.5      # adapter body (z -7.5..0); 7.5 since bayonet v2 (room for spring + shim + ring bearing)
 R_SH, T_SH = 31.0, 1.5   # adapter shoulder at the top (z -1.5..0): the ring's spring reacts here
 T_TP   = 5.0      # tool plate (z -11..-6 when seated)
 R_DP, D_DP = 21.0, 4.0   # datum pins: round at 60°, diamond at 300°; stand 4 mm proud of the interface
@@ -93,7 +93,7 @@ cut.append(tang_box(23.0, R_SH + 1, HARNESS_W / 2, -5.0, 1.0, 180.0))     # harn
 for a in A_DP:
     x, y = polar(R_DP, a); cut.append(cyl(x, y, ZI - 1, D_DP / 2 - 0.01, 5.0))   # press fit
 adapter = U([cyl(0, 0, ZI, R_IF, T_AD), cyl(0, 0, -T_SH, R_SH, T_SH)])
-cut.append(ring_(R_IF - 0.6, R_IF + 1, ZI + 0.2, 0.8))   # retaining-ring groove z -5.8..-5.0
+cut.append(ring_(R_IF - 0.6, R_IF + 1, ZI + 1.0, 0.8))   # retaining-ring groove z -6.5..-5.7
 part('chuk_adapter', DIFF(adapter, cut), 'alu')
 
 for a, nm in zip(A_DP, ('pin_round', 'pin_diamond')):
@@ -106,30 +106,39 @@ for a, nm in zip(A_DP, ('pin_round', 'pin_diamond')):
 # lug top dwells flat (no wedge, so vibration cannot back it out), a 0.4 mm ridge on the tool lug drops into a groove
 # on the ring lug (the detent), and a stop tab on each ring lug's trailing end hits the tool lug's start at 45 deg.
 PRELOAD = 0.3                              # spring compression added by a seated tool (mm)
-Z_GR0, Z_GR1 = ZI + 0.2, ZI + 1.0           # retaining-ring groove in the adapter OD (z -5.8..-5.0)
+# wave spring (sized 2026-12-18, handbook formula, est): 17-7 PH flat wire 0.5 x 2.8, 2 turns crest-to-crest, 8 waves/turn,
+# ID 52.4 / OD 58.0, free height ~2.9, seated 1.6 -> ~300 N (rate ~235 N/mm), stress ~870 MPa at 300 N. Shim washer under it
+# (0.3) gives it a full-width seat on the narrow retaining ring.
+Z_GR0, Z_GR1 = ZI + 1.0, ZI + 1.8           # retaining-ring groove in the adapter OD (z -6.5..-5.7): 1.0 mm land under it
 R_GR = R_IF - 0.6                           # groove root r 25.4; ring r 25.4..27.6
-Z_SPR = (Z_GR1, Z_GR1 + 1.0)                # wave spring z -5.0..-4.0, on the retaining ring
+Z_SHM = (Z_GR1, Z_GR1 + 0.3)                # shim washer on the retaining ring
+Z_SPR = (Z_SHM[1], Z_SHM[1] + 1.6)          # wave spring, seated height 1.6
 rot = TURN if A.locked else 0.0
 dz = 0.0 if A.locked else PRELOAD          # unseated: spring extends 0.3
-z_r1 = -T_SH - 1.0 + dz                    # ring top (-2.5 seated; 1 mm under the shoulder = detent overtravel room)
+z_r1 = -T_SH - 0.3 + dz                    # ring top: free = touching the shoulder (-1.5), seated 0.3 below
 z_rb = Z_SPR[1] + dz                       # underside of the ring's upper section (on the spring)
 z_r0 = ZI - T_TP - 1.5 + dz                # ring bottom (-12.5 seated)
 z_lt = ZI - 3.0 + dz                       # ring lug top = tool lug underside when seated (-9.0)
 part('retaining_ring', ring_(R_GR + 0.05, R_IF + 1.6, Z_GR0 + 0.05, Z_GR1 - Z_GR0 - 0.1), 'steel'); fixed('retaining_ring', 'chuk_adapter')
-part('wave_spring', ring_(R_IF + 0.1, R_IF + 1.5, Z_SPR[0], Z_SPR[1] - Z_SPR[0]), 'steel'); fixed('wave_spring', 'chuk_adapter')
+part('shim_washer', ring_(R_IF + 0.1, 29.0, Z_SHM[0], Z_SHM[1] - Z_SHM[0]), 'steel'); fixed('shim_washer', 'chuk_adapter')
+part('wave_spring', ring_(R_IF + 0.2, 29.0, Z_SPR[0], Z_SPR[1] - Z_SPR[0]), 'steel'); fixed('wave_spring', 'chuk_adapter')
 rl = []
 for a in RING_LUG_A:
     b = a + rot
     rl.append(sector(R_RI + 0.2, R_RS + 0.1, z_r0, z_lt - z_r0, b, b + 20.0, n=5))            # flat dwell
-    for k in range(5):                                                                     # lead-in, 5 steps of 2 deg
-        h = (z_lt - 1.5 + 1.5 * (4 - k) / 5) - z_r0
-        rl.append(sector(R_RI + 0.2, R_RS + 0.1, z_r0, h, b + 20.0 + 2 * k, b + 22.0 + 2 * k, n=1))
+    for k, (d0, rise) in enumerate(((0, 0.1), (2, 0.2), (4, 0.3), (6, 0.9), (8, 1.5))):        # lead-in: gentle 6 deg
+        rl.append(sector(R_RI + 0.2, R_RS + 0.1, z_r0, z_lt - rise - z_r0, b + 20.0 + d0, b + 22.0 + d0, n=1))   # then fast 4 deg
     rl.append(sector(R_RI + 0.2, R_RS + 0.1, z_r0, ZI - 0.5 - z_r0, b - 3.0, b, n=1))      # stop tab, up to z -6.5
 ring_body = U([ring_(R_RI, R_RO, z_rb, z_r1 - z_rb),                 # upper: bore rides on the adapter OD
                ring_(R_RS, R_RO, z_r0, z_rb - z_r0)] + rl)           # skirt: clears the tool lugs
-det = [tang_box(R_RI, R_RS + 0.5, 1.2, z_lt - 0.4, z_lt + 0.1, a + rot + 10.0) for a in RING_LUG_A]   # detent grooves
+def rad_cyl(r0, length, z, rad, ang):     # cylinder along the radius from r0 outward, at angle
+    return '[rotate 0 0 %s [translate %s 0 %s [rotate 0 90 0 [cylinder %s %s]]]]' % (f(ang), f(r0), f(z), f(rad), f(length))
+Z_PL = ZI - 1.5                            # plunger axis = tool lug mid-height when seated
+det = [rad_cyl(R_RS - 0.5, R_RO - R_RS + 1.5, Z_PL + dz, 1.25, a + rot + 15.0) for a in RING_LUG_A]   # M3 tapped holes (drawn Ø2.5)
 win = sector(R_RI - 1, R_RO + 1, z_rb + 0.5, z_r1 - z_rb, 125.0 + rot, 195.0 + rot, n=10)   # harness window
 part('chuk_ring', DIFF(ring_body, [win] + det), 'alu'); fixed('chuk_ring', 'chuk_adapter')
+for i, a in enumerate(RING_LUG_A):         # M3 ball plungers (light, ~5-10 N), ball 0.3 proud of the skirt bore
+    part('plunger_%d' % i, rad_cyl(R_RS - 0.3, R_RO - R_RS - 0.5, Z_PL + dz, 1.0, a + rot + 15.0), 'steel'); fixed('plunger_%d' % i, 'chuk_ring')
 
 blk = [tang_box(18.3, 23.7, BLK_HALF - 0.3, ZI + 0.2, -1.0, 180.0)]    # pogo body + eFuse strip PCB behind it
 for i, nm in enumerate(PINS):
@@ -154,8 +163,9 @@ if A.tool:
         for a in (0.0, 90.0, 270.0):
             x, y = polar(19.25, a); tcut.append(cyl(x, y, zb - 1, 3.25, 4.0))
         tcut.append(box(-23.0, 4.0, zb - 1, -20.0, 12.0, zt + 1))
-    lugs = [sector(R_IF - 0.5, R_RS - 0.4, zt - 3.0, 3.0, a, a + LUG_W) for a in TOOL_LUG_A]
-    lugs += [tang_box(R_IF - 0.5, R_RS - 0.4, 0.8, zt - 3.4, zt - 2.9, a + 10.0) for a in TOOL_LUG_A]   # detent ridges
+    lugs = [sector(R_IF - 0.5, R_RS - 0.4, zt - 3.0, 3.0, a, a + LUG_W) for a in TOOL_LUG_A]  # (dimples cut below)
+    dimples = [rad_cyl(R_RS - 0.9, 1.0, zt - 1.5, 1.0, a + 15.0) for a in TOOL_LUG_A]   # plunger dimples in the lug OD
+    lugs = [DIFF(U(lugs), dimples)]
     if A.knub:   # passive ball: no pad strip, so the chuk's EN never closes and 48 V / CAN stay dead
         rb, w = A.knub / 2, 2.0; zc = zt - T_TP - rb + 6.0      # ball top merges into the plate
         shell = DIFF(f'[translate 0 0 {f(zc)} [sphere {f(rb)}]]', [f'[translate 0 0 {f(zc)} [sphere {f(rb - w)}]]',

@@ -7,7 +7,7 @@ for a in rs00 el05; do python3 gen_chuk.py --arm $a --tool --locked > chuk_$a.lo
   $L $T/arm_$a.loon > $T/arm_$a.vcad; $R $T/arm_$a.vcad --view orbit:200,-89 --size 900 -o chuk_arm_${a}_face.png 2>/dev/null; done
 $L chuk_rs00.loon > $T/l.vcad; $R $T/l.vcad --view orbit:215,-35 --size 1000 -o chuk_rs00_locked_iso.png 2>/dev/null
 python3 gen_chuk.py --arm rs00 --tool > $T/o.loon; $L $T/o.loon > $T/o.vcad; $R $T/o.vcad --view orbit:215,-30 --size 900 -o chuk_rs00_open_iso.png 2>/dev/null
-python3 gen_chuk.py --arm rs00 --only chuk_ring > $T/r.loon; $L $T/r.loon > $T/r.vcad; $R $T/r.vcad --view orbit:300,-60 --size 1000 -o chuk_ring_lugs.png 2>/dev/null
+python3 gen_chuk.py --arm rs00 --only chuk_ring,plunger_0,plunger_1,plunger_2 > $T/r.loon; $L $T/r.loon > $T/r.vcad; $R $T/r.vcad --view orbit:300,-60 --size 1000 -o chuk_ring_lugs.png 2>/dev/null
 python3 gen_gryp.py --open 100 > gryp.loon; $L gryp.loon > $T/g.vcad
 python3 $P $T/g.vcad $T/go.vcad 100; $R $T/go.vcad --azimuth 215 --elevation 25 --size 1200 -o gryp_iso_open.png 2>/dev/null
 STRIP=1 python3 $P $T/g.vcad $T/gs.vcad 100
