@@ -218,11 +218,14 @@ def body(g):
     band = Q.softbox(-sx + 4, sx - 4, -sy - 0.6, sy + 0.6, zb - 4, zb + 4, r_plan=24, r_side=3) \
         - Q.softbox(-sx, sx, -sy + 2, sy - 2, sc, s1, r_plan=24, r_side=3)
     out['accent'] = (L.tri(band), 'municipal_orange')
-    out['saddle'] = (L.tri(Q.softbox(-sx * 0.62, sx * 0.30, -sy * 0.62, sy * 0.62, s1 - 1, s1 + 4, r_plan=14, r_side=2)), 'gunmetal')
+    xs0 = max(-sx * 0.62, xb + NERV_T + 14.0 + 4.0)                    # saddle stops 4 mm ahead of nerv's RJ45 opening
+    xr0 = max(-sx * 0.585, xs0 + 3.0)                                   # rails stay on the saddle
+    out['saddle'] = (L.tri(Q.softbox(xs0, sx * 0.30, -sy * 0.62, sy * 0.62, s1 - 1, s1 + 4, r_plan=14, r_side=2)), 'gunmetal')
     for ys in (1, -1):
-        out[f'rail-{"l" if ys > 0 else "r"}'] = (trimesh.creation.box((sx * 0.85, 10, 8), trimesh.transformations.translation_matrix((-sx * 0.16, ys * sy * 0.45, s1 + 8))), 'aluminium')
+        out[f'rail-{"l" if ys > 0 else "r"}'] = (trimesh.creation.box((sx * 0.265 - xr0, 10, 8), trimesh.transformations.translation_matrix(((xr0 + sx * 0.265) / 2, ys * sy * 0.45, s1 + 8))), 'aluminium')
     hx = -sx * 0.16
-    hb = L.rounded(hx - 70, s1 + 4, hx + 70, s1 + 40, 14).difference(L.rounded(hx - 56, s1 + 4, hx + 56, s1 + 28, 8))
+    hl = min(70.0, hx - xs0 - 4.0)                                       # handle stays on the saddle
+    hb = L.rounded(hx - hl, s1 + 4, hx + hl, s1 + 40, 14).difference(L.rounded(hx - hl + 14, s1 + 4, hx + hl - 14, s1 + 28, 8))
     out['handle'] = (L.tri(L.to_world(CrossSection(L.rings(hb), FillRule.EvenOdd).extrude(14).translate((0, 0, -7)), 'xz')), 'satin_black')
     nx, nz = sx - 55.0, s1 + 46.0                                         # neck + dock, over the front legs
     nb = zu + T                                                           # neck plates stand on the top deck
