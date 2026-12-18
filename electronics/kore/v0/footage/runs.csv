@@ -9,3 +9,5 @@ timestamp,run_id,scope,router_mode,connections_routed_pct,unrouted_nets,drc_erro
 2026-12-18T14:00:00-08:00,ddr-d0-r180-full,D0 only,full + paired escape (vcad 5f7ef373d),36.5,56,,,428,DRAM0 rot 180 so D0A/D0B face their SoC rows
 2026-12-18T14:10:00-08:00,ddr-d1-old-full,D1 only,full + paired escape (vcad 5f7ef373d),17.6,70,,,739,old placement baseline
 2026-12-18T14:20:00-08:00,ddr-d1-r180-full,D1 only,full + paired escape (vcad 5f7ef373d),24.3,68,,,580,DRAM1 rot 180 at x 52
+2026-12-18T16:30:00-08:00,ddr-d0-lean-full,D0 only,full + paired escape (vcad 5f7ef373d),37.8,,,,421,93feb60: HDMI + RTL8211F dropped; r180 was 36.5
+2026-12-18T16:30:00-08:00,ddr-d1-lean-full,D1 only,full + paired escape (vcad 5f7ef373d),21.6,,,,945,93feb60: HDMI + RTL8211F dropped; r180 was 24.3 (run in parallel with D0)
