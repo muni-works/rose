@@ -144,7 +144,7 @@ def anchors():
         'J700': (78.52, 45.0, 0, 'F'),            # display power + touch, GH-6
         'J20': (79.77, 41.0, 0, 'B'),             # mic array, GH-4, back right below the HDMI            # HDMI, right edge, between the Wi-Fi socket and module standoff H6
         'J11': (4.68, 36.0, 90, 'B'),             # USB-C dev, left edge; shell pins clear the front speaker GH at y 45
-        'J12': (20.5, 53.2, 180, 'B'),            # smart pack XT30, bottom edge left of the RJ45
+        'J12': (19.0, 44.8, 270, 'B'),            # smart pack XT30PW(2+2), mating face (-x local) out the bottom edge
         'J31': (20.5, 9.5, 180, 'B'),             # NVMe: socket at the top edge, card down (standoff clear of the SO-DIMM pin rows)
         'J701': (60.7, 9.5, 180, 'B'),            # Wi-Fi: socket at the top edge, card down toward the HFMs
     }
