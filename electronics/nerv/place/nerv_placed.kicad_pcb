@@ -7048,7 +7048,7 @@
 		(pad "4" thru_hole circle (at 0 4.65 180) (size 2.600 2.600) (drill 1.800) (layers "*.Cu" "*.Mask") (net 66 "HART_CANL"))
 		(pad "MP" thru_hole circle (at -9.45 15.2 180) (size 2.400 2.400) (drill 1.700) (layers "*.Cu" "*.Mask"))
 		(pad "MP" thru_hole circle (at 9.45 15.2 180) (size 2.400 2.400) (drill 1.700) (layers "*.Cu" "*.Mask"))
-		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT90PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT90PW22_M_easyeda.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:Bel_0826-1X1T-HS-F"
 		(layer "F.Cu")
@@ -7105,7 +7105,7 @@
 		(pad "SH" thru_hole circle (at 8.064 -3.175) (size 2.300 2.300) (drill 1.570) (layers "*.Cu" "*.Mask") (net 64 "GND"))
 		(pad "" np_thru_hole circle (at -6.35 0) (size 3.25 3.25) (drill 3.25) (layers "*.Cu" "*.Mask"))
 		(pad "" np_thru_hole circle (at 6.35 0) (size 3.25 3.25) (drill 3.25) (layers "*.Cu" "*.Mask"))
-		(model "${KIPRJMOD}/../nerv.3dshapes/Bel_0826-1X1T-HS-F.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+		(model "${KIPRJMOD}/../nerv.3dshapes/Bel_0826-1X1T-HS-F_easyeda.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
 		(layer "F.Cu")
@@ -7326,7 +7326,7 @@
 		(pad "2" thru_hole circle (at 0 5 90) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask") (net 64 "GND"))
 		(pad "3" thru_hole circle (at -1.23 8.85 90) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 104 "P1_CANH"))
 		(pad "4" thru_hole circle (at -3.23 8.85 90) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 105 "P1_CANL"))
-		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M_easyeda.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:AMASS_XT30PW22_M"
 		(layer "F.Cu")
@@ -7363,7 +7363,7 @@
 		(pad "2" thru_hole circle (at 0 5 90) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask") (net 64 "GND"))
 		(pad "3" thru_hole circle (at -1.23 8.85 90) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 124 "P2_CANH"))
 		(pad "4" thru_hole circle (at -3.23 8.85 90) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 125 "P2_CANL"))
-		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M_easyeda.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:AMASS_XT30PW22_M"
 		(layer "F.Cu")
@@ -7400,7 +7400,7 @@
 		(pad "2" thru_hole circle (at 0 5 270) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask") (net 64 "GND"))
 		(pad "3" thru_hole circle (at -1.23 8.85 270) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 144 "P3_CANH"))
 		(pad "4" thru_hole circle (at -3.23 8.85 270) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 145 "P3_CANL"))
-		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M_easyeda.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:AMASS_XT30PW22_M"
 		(layer "F.Cu")
@@ -7437,7 +7437,7 @@
 		(pad "2" thru_hole circle (at 0 5 270) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask") (net 64 "GND"))
 		(pad "3" thru_hole circle (at -1.23 8.85 270) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 164 "P4_CANH"))
 		(pad "4" thru_hole circle (at -3.23 8.85 270) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 165 "P4_CANL"))
-		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M_easyeda.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "nerv:AMASS_XT30PW22_M"
 		(layer "F.Cu")
@@ -7474,7 +7474,7 @@
 		(pad "2" thru_hole circle (at 0 5 180) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask") (net 64 "GND"))
 		(pad "3" thru_hole circle (at -1.23 8.85 180) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 184 "P5_CANH"))
 		(pad "4" thru_hole circle (at -3.23 8.85 180) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask") (net 185 "P5_CANL"))
-		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+		(model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT30PW22_M_easyeda.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
 	(footprint "Inductor_SMD:L_Bourns_SRN6045TA"
 		(layer "F.Cu")

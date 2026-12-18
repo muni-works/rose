@@ -53,3 +53,14 @@ Design point: VIN(min) 30 V, 54 V out, 95 W. The full working is in the nerv.loo
 - **Power button 10 s hard cut:** firmware only for now. A hardware push-button controller is open.
 - **No OV cut-off on the input.** TVS + INA228 alert only.
 - **Coverage gap:** `netcheck.py` reads literal `part`/`r`/`c` forms only. The function-generated port, CAN and LED blocks were spot-checked against the KiCad netlist by hand.
+
+## 3D models (2026-12-17)
+- **Source:** XT30PW(2+2)-M (LCSC C19268030), XT90PW(2+2)-M (C3040694) and Bel 0826-1X1T-HT-F (C3179450, sibling of our HS-F) come from LCSC/EasyEDA, downloaded with Cam's OK. The original OBJ + STEP files are in `nerv.3dshapes/easyeda/`, so the STEPs can go into the shell CAD.
+- **Alignment:** `lib/obj2wrl.py` pin-aligns each model to our footprint.
+  - XT30: exact (0.00 mm).
+  - Bel: all pads matched to within about 1 mm.
+- **OPEN: the XT90 pins disagree with our land.**
+  - EasyEDA's model, measured from the power-pin row: signal pins at 4.65 and 0.65 mm, mounting pegs at 9.4 mm.
+  - Ours, from the Amass drawing: signals at 4.65 and 9.40 mm, mounting pegs at 15.2 mm.
+  - One of the two is wrong. Check against a real part or Amass's own drawing before fab. The model is faced and fitted by hand (`--rot 180 --fit`).
+- **Still stand-ins:** the 40 A fuse, the ELRS module (placeholder land) and L3 (no SRP1245A model) are simple boxes or outlines.

@@ -15,5 +15,5 @@
   (pad "4" thru_hole circle (at 0.000 4.650) (size 2.600 2.600) (drill 1.800) (layers "*.Cu" "*.Mask"))
   (pad "MP" thru_hole circle (at -9.450 15.200) (size 2.400 2.400) (drill 1.700) (layers "*.Cu" "*.Mask"))
   (pad "MP" thru_hole circle (at 9.450 15.200) (size 2.400 2.400) (drill 1.700) (layers "*.Cu" "*.Mask"))
-  (model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT90PW22_M.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+  (model "${KIPRJMOD}/../nerv.3dshapes/AMASS_XT90PW22_M_easyeda.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )
