@@ -141,11 +141,12 @@ Prototype set for one gripper per size. Nothing ordered or quoted.
   top-disc screw clocking on the EduLite back face: checked against el05.stp (2026-12-17, gryp-nub session).
   The 4× M3 on Ø38.5 (r 19.24) sit at **37 / 127 / 217 / 307°** from the STEP's +x, which is the manual's 37° mark.
   The 8× M3 on Ø41.5 are at 22.5 + 45k, and the output's 6× sit at 0 + 60k on r 12.
-  Two Ø3.6 features at r 34–38.5, about 68–72°, are probably the lead exit. That's unconfirmed.
-  If so, with the connector clocked to 180° the back holes land near 145 / 235 / 325 / 55°, not 0 / 90 / 270.
-  145° falls in the chuk pad-strip band and 55° falls on the datum pin at 60°.
-  **Open:** find the connector angle in the STEP or on the motor in hand, then re-pick the disc screws together with the
-  chuk pockets (gen_chuk --gryp). Don't cut the top disc or the tool plate until then; rack pitch height on the bought rack is TBC.
+  The connector: every STEP point outside the Ø46 body lies in one housing at z −20..0. It spans 15–86°, with its centroid
+  at **51°**, r ≈ 40.
+  **Resolved:** clock the motor so the back holes sit at 0 / 90 / 180 / 270°, i.e. rotate it −37°. The connector centroid then
+  lands at **194°**, still on the pad-strip side; the housing spans about 158–229°. That keeps the agreed top-disc screws
+  at 0 / 90 / 270 and the chuk pockets in gen_chuk f415620. No other clocking puts 3 holes in the free bands.
+  Change for gryp4.py: the connector at 194° (was 180°). Check the lead path to the pad strip on the motor in hand; rack pitch height on the bought rack is TBC.
 
 ## Files
 

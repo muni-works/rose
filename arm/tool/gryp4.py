@@ -21,8 +21,8 @@ Joints, both sizes (fastener size F = M3 gryp / M2.5 mini for the frame):
   - EduLite: 4 of its 8 front M3 on Ø41.5 through Ø7 x 7 standoffs. gryp: 4x M3 countersunk flat heads from the motor
     plate's underside (flush over the racks), at 45 + 90k. mini (no countersink on .080): 2x M3 low heads under the
     plate at 11 / 191 deg (clear of the racks, y < 6.8), 2x M3 through-bolts from under the bottom plate through
-    the bar at 56 / 236 deg. The EduLite is clocked so its connector faces 180 deg (the chuk pad strip).
-  - top disc: 3x M3 button heads (0/90/270 deg) down into the EduLite's back face (4x M3 on Ø38.5, clock TBC) over 1.2 shims;
+    the bar at 56 / 236 deg. The EduLite is clocked so its back-face M3s sit at 0/90/180/270; its connector then faces ~194 deg (el05.stp centroid 51 deg - 37), toward the chuk pad strip.
+  - top disc: 3x M3 button heads (0/90/270 deg) down into the EduLite's back face (4x M3 on Ø38.5 at 37+90k in el05.stp; motor rotated -37 deg) over 1.2 shims;
     the chuk tool plate: 4x M3 flat heads down into the tapped disc at r 17.5, +-20 / +-140 deg (est, clear of
     the datum bores and the pad strip). The disc is the load path: tool plate -> disc -> EduLite -> standoffs -> frame.
   - hub (turned): 6x M4 x 6 low heads in counterbores up into the output (depth 3), 3x Ø4 pins, Ø17.7 pilot
@@ -67,7 +67,7 @@ CLR = {'M2': 2.4, 'M2.5': 2.9, 'M3': 3.4, 'M4': 4.5}            # clearance hole
 TAP = {'M2': 1.6, 'M2.5': 2.05, 'M3': 2.5, 'M4': 3.3}           # tap drills; SendCutSend tapping: draw their tap hole size (TBC per their list)
 HEAD = {'M2': (3.8, 2.0), 'M2.5': (4.5, 2.5), 'M3': (5.5, 3.0), 'M4': (7.0, 4.0)}   # SHCS head Ø, height (ISO 4762)
 R_SD = 41.5 / 2                      # EduLite front 8x M3 on Ø41.5 (README)
-R_BK = 38.5 / 2                      # EduLite back face 4x M3 depth 8 on Ø38.5 (README); clocking TBC
+R_BK = 38.5 / 2                      # EduLite back face 4x M3 depth 8 on Ø38.5 (README); clocking: 37+90k in el05.stp, motor rotated -37 deg
 R_TP, A_TP = 17.5, (20.0, -20.0, 140.0, -140.0)   # chuk tool plate 4x M3 into the disc (est; gen_chuk has no positions)
 SHIM = 1.2                           # EduLite back face to top disc (shims, chosen at assembly)
 
@@ -451,7 +451,7 @@ class Gryp4(G.Gryp):
             s.screw('EduLite front, at 56 / 236 deg: from under the bottom plate through the bar', 'M3', 2,
                     s._stock(3 * T + (z2 - z1) + 7 + 5.8, 'M3', exact_max=3 * T + (z2 - z1) + 7 + 5.8), mat=AL)
         s.item('EduLite front standoffs', 'Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned)', 4, 0.0, 'mass in the standoff line')
-        s.screw('top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; hole clocking TBC from el05.stp)', 'M3', 3, s._stock(T + SHIM + 6.5, 'M3', exact_max=T + SHIM + 7.5), head='button', mat=AL)
+        s.screw('top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated -37 deg so holes land on 0/90/180/270)', 'M3', 3, s._stock(T + SHIM + 6.5, 'M3', exact_max=T + SHIM + 7.5), head='button', mat=AL)
         s.item('top disc shims', 'shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make %.2f at assembly' % s.shim, 4, 0.3, 'est')
         s.screw('chuk tool plate -> top disc (tapped), countersunk in the tool plate top', 'M3', 4, 8, head='flat', note='the tool half counts it (numbers.py: pad strip PCB + 4x M3)')
         s.fast[-1]['g'] = 0.0
