@@ -1,23 +1,23 @@
 added GND B.Cu
 added +3V3 In4.Cu
-filled 7
-stitch vias added 22
-dropped 22 dangling
-dropped 1 dangling
-dropped 1 dangling
-dropped 1 dangling
-dropped 1 dangling
-close_unconnected: closed 38 (removed 8 that broke a rule)
-close_unconnected: closed 26 (removed 10 that broke a rule)
-close_unconnected: closed 26 (removed 9 that broke a rule)
-astar_fix: closed 18 (removed 259 that broke a rule)
-astar_fix: closed 15 (removed 227 that broke a rule)
-astar_fix: closed 14 (removed 228 that broke a rule)
-astar_fix: closed 14 (removed 230 that broke a rule)
-astar_fix: closed 14 (removed 229 that broke a rule)
-astar_fix: closed 14 (removed 229 that broke a rule)
-** Found 78 DRC violations **
-** Found 38 unconnected pads **
+filled 9
+stitch vias added 24
+dropped 26 dangling
+dropped 4 dangling
+dropped 4 dangling
+dropped 4 dangling
+dropped 4 dangling
+close_unconnected: closed 42 (removed 14 that broke a rule)
+close_unconnected: closed 30 (removed 17 that broke a rule)
+close_unconnected: closed 29 (removed 12 that broke a rule)
+astar_fix: closed 26 (removed 289 that broke a rule)
+astar_fix: closed 15 (removed 199 that broke a rule)
+astar_fix: closed 14 (removed 199 that broke a rule)
+astar_fix: closed 14 (removed 199 that broke a rule)
+astar_fix: closed 14 (removed 197 that broke a rule)
+astar_fix: closed 14 (removed 199 that broke a rule)
+** Found 72 DRC violations **
+** Found 36 unconnected pads **
 ** Found 0 Footprint errors **
    1 [clearance]
   29 [lib_footprint_issues]
@@ -25,7 +25,8 @@ astar_fix: closed 14 (removed 229 that broke a rule)
   18 [silk_over_copper]
   15 [silk_overlap]
    1 [solder_mask_bridge]
-   5 [starved_thermal]
-   7 [track_dangling]
-  38 [unconnected_items]
+   2 [starved_thermal]
+   3 [track_dangling]
+  36 [unconnected_items]
+   1 [via_dangling]
    1 [zones_intersect]
