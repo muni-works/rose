@@ -34,6 +34,10 @@ moulding question can wait for a volume that pays for slides and side actions.
    Width costs no range, but the circle grows both ways, so J4 / J6 get re-measured.
 3. Lip radial gap 0.8 -> 1.2 mm. Insert pockets 0.8 -> 0.5 mm deep.
 4. Drums split at the cap-ring groove (geometry is already there: cap inside, barrel outside).
+5. Tool end vs the chuk tool-changer (gryp session, rose claude/gryp-nub gen_chuk.py): the chuk ring (Ø64, r 32) turns
+   with J7 and is now the arm's visible end. No clash with the lip (all of chuk sits at or below the J7 output face, axial gap
+   >= 1.5 mm). But the mini's lip (r 30.5) leaves a visible step under the ring: grow it to r 32 so it's flush. The pro's
+   lip (r 35.8) sits 3.8 mm proud of the ring: taper it or keep a deliberate step.
 
 ## The decision (Cam)
 
