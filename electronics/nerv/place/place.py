@@ -294,15 +294,15 @@ def main():
           % (W, H, len(placed), len(parts), nb, 100 * fill['F'], 100 * fill['B'], ' '.join(failed) or 'none'))
     json.dump({'W': W, 'H': H, 'placed': placed, 'failed': failed}, open(os.path.join(HERE, 'place_%g.json' % W), 'w'))
     if '--write' in sys.argv:
-        lines = [BEGIN, ';; board %g x %g mm, 8 layers (2026-12-17): F sig+48 V / In1 GND / In2 sig / In3 sig / In4 48 V+3V3+GND / In5 sig / In6 sig / B sig+GND, 1 oz all (CircuitHub std)' % (W, H),
-                 '[EcadBoard 0.0 0.0 %.1f %.1f 2.0 1.6 8.0]' % (W, H),
+        lines = [BEGIN, ';; board %g x %g mm, 6 layers (LAYOUT_NOTES): F sig / In1 GND / In2 sig / In3 power split (VBUS48, VPSE54) / In4 +3V3 / B sig+GND, 1 oz' % (W, H),
+                 '[EcadBoard 0.0 0.0 %.1f %.1f 2.0 1.6 6.0]' % (W, H),
                  '[EcadRules 0.15 0.15 0.45 0.25 0.3 0.15]',
                  # power net classes (1 oz outer): 48 V nets ride pours, traces 0.8 mm / 0.2 mm clearance (0.5 mm-pitch 48 V IC pins are 0.2 apart) where routed
                  '[EcadClass "HV" 0.8 0.2 0.8 0.4]', '[EcadClass "P5A" 1.0 0.2 0.8 0.4]',
                  '[EcadClass "P1A" 0.4 0.15 0.6 0.3]'] + \
-                ['[EcadInClass "%s" "%s"]' % (n, c) for c, ns in (('HV', ('VIN_IN', 'VIN', 'VIN_S', 'VBUS', 'BRK_R')),
-                    ('P5A', ('PD_VBUS', 'VSERVO')), ('P1A', ('VHAT', '+5V', 'USB_VBUS'))) for n in ns] + [
-                 '[EcadPour "GND" "In1.Cu"]', '[EcadPour "GND" "In4.Cu"]', '[EcadPour "GND" "B.Cu"]'] + POURS
+                ['[EcadInClass "%s" "%s"]' % (n, c) for c, ns in (('HV', ('VIN_RAW', 'VIN_F', 'VIN', 'VIN_S', 'VBUS48', 'VPSE54') + tuple('P%d_%s' % (k, t) for k in range(1, 6) for t in ('OUT', 'SRC', 'SH'))),
+                    ('P1A', ('+5V', 'USB_VBUS'))) for n in ns] + [
+                 '[EcadPour "GND" "In1.Cu"]', '[EcadPour "GND" "B.Cu"]'] + POURS
         for ref in sorted(placed, key=lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))):
             x, y, a, side = placed[ref]
             lines.append('[%s "%s" %.2f %.2f %.1f]' % ('EcadPlaceBack' if side == 'B' else 'EcadPlace', ref, x, y, float(a)))
