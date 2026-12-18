@@ -15,8 +15,7 @@ LIBS = {'nxhat': os.path.join(HAT, 'lib', 'nxhat.pretty')}
 W, H = 85.0, 56.0
 MARGIN, GAP = 0.5, 0.4   # courtyards already carry 0.25; 0.3 between them leaves 1 via channel per 0402 gap
 HALO = {'U850': 1.5, 'U851': 1.5,   # LAN7801 / DP83TC812: RGMII + supply fan-out (route bottleneck)
-        'U21': 1.2, 'U22': 1.2, 'U17': 0.8, 'U705': 0.8, 'U812': 0.8,   # pads walled in on all 8 layers in route f241720
-        'U12': 1.0, 'U6': 1.0, 'U701': 0.8, 'Q1': 0.8, 'U704': 0.8, 'Q30': 0.5}   # ... and in ec44658 (PD ctrl, 3V3 buck, IMU)
+        'U21': 0.8, 'U22': 0.8, 'U17': 0.8, 'U705': 0.8, 'U812': 0.8}   # pads walled in on all 8 layers in route f241720
 BEGIN, END = ';; ---- placement (place/place.py)', ';; ---- end placement'
 MODULE = (7.5, 5.5, 78.0, 52.5)          # module shadow on the top (x0, y0, x1, y1)
 RAILS = {'GND', '+3V3', '+5V', '+1V8', '+5V_MOD', 'VSYS_OR', 'BAT_N'}
@@ -141,11 +140,11 @@ def anchors():
         # rotated 180 about the module centre x 32.8 -> board 42.5; finger edge assumed at board y 8.0 [verify vs the socket drawing]
         'J800': (40.6, 52.5, 180, 'B'),
         'U851': (56.0, 47.0, 0, 'B'),             # T1 PHY by the neck GH-10, 1.5 mm fan-out halo
-        'U850': (66.0, 46.0, 0, 'B'),             # LAN7801 beside the T1 PHY: short RGMII
+        'U850': (66.0, 47.5, 0, 'B'),             # LAN7801 beside the T1 PHY: short RGMII
         # cable JSTs at the edge slots the SO-DIMM latch arms leave free (y > 41), mouths out
-        'J21': (5.23, 42.0, 270, 'F'),            # speakers L+R, GH-4, mouth out the left edge
+        'J21': (5.23, 44.0, 270, 'F'),            # speakers L+R, GH-4, mouth out the left edge
         'J20': (79.77, 41.0, 270, 'B'),             # mic array, GH-4, back right below the HDMI            # HDMI, right edge, between the Wi-Fi socket and module standoff H6
-        'J11': (4.68, 36.0, 90, 'B'),             # USB-C dev, left edge; shell pins clear the front speaker GH at y 45
+        'J11': (4.68, 34.5, 90, 'B'),             # USB-C dev, left edge; shell pins clear the front speaker GH (J21 y 44, mouth out the edge)
         'J12': (19.0, 44.8, 90, 'B'),            # smart pack XT30PW(2+2), mating face (-x local) out the bottom edge
         'J31': (20.5, 9.5, 180, 'B'),             # NVMe: socket at the top edge, card down (standoff clear of the SO-DIMM pin rows)
         'J701': (60.7, 9.5, 180, 'B'),            # Wi-Fi: socket at the top edge, card down toward the HFMs

@@ -1,0 +1,48 @@
+start: 48 unconnected, 104 hard; 46 candidate items
++1V8:U811.3            dropped: unconnected 48->48, new -
++3V3:U704.1            skip: path needs a rip-up that cannot be rerouted
++3V3:U12.38            skip: path needs a rip-up that cannot be rerouted
++3V3_M2:C149.1         KEPT -> 47 unconnected
++5V:C110.1             KEPT -> 46 unconnected
++5V:C44.1              KEPT -> 45 unconnected
++5V:U21.7              skip: path needs a rip-up that cannot be rerouted
+CANH:U801.7            KEPT -> 44 unconnected
+CHUK_48V:U800.5        skip: not attempted
+EF_DVDT:U800.9         KEPT -> 43 unconnected
+EF_PGTH:R830.2         skip: no path
+FAN_PWM_1V8:R120.1     skip: path needs a rip-up that cannot be rerouted
+HUB_RST:U30.26         dropped: unconnected 43->43, new -
+HUB_UP_DN:U1.115       skip: path needs a rip-up that cannot be rerouted
+HUB_XI:U30.33          dropped: unconnected 43->43, new -
+L33_FB:R52.1           skip: path needs a rip-up that cannot be rerouted
+L33_PG:R53.2           skip: path needs a rip-up that cannot be rerouted
+MIC_5V:C111.1          dropped: unconnected 43->43, new -
+MIC_ON:R110.1          dropped: unconnected 43->43, new -
+P5_VREG:U6.17          skip: path needs a rip-up that cannot be rerouted
+PCIE1_CLK_N:U1.173     skip: path needs a rip-up that cannot be rerouted
+PCIE1_TX_N:U1.172      skip: path needs a rip-up that cannot be rerouted
+PCIE_RX2_N:J31.17      skip: path needs a rip-up that cannot be rerouted
+PCIE_RX2_P:J31.19      skip: path needs a rip-up that cannot be rerouted
+PCIE_RX3_P:J31.7       skip: path needs a rip-up that cannot be rerouted
+PCIE_TX0_N:U1.134      KEPT -> 42 unconnected
+PCIE_TXC0_N:J31.47     skip: path needs a rip-up that cannot be rerouted
+PCIE_TXC2_N:J31.23     skip: path needs a rip-up that cannot be rerouted
+PDC_IRQ:U12.18         skip: path needs a rip-up that cannot be rerouted
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:U12.16         skip: path needs a rip-up that cannot be rerouted
+PD_3V3:U12.1           KEPT -> 41 unconnected
+PD_IRQ:U1.128          skip: path needs a rip-up that cannot be rerouted
+PD_IRQ:U12.10          skip: path needs a rip-up that cannot be rerouted
+PD_SCL:U12.9           skip: path needs a rip-up that cannot be rerouted
+PD_SCL:U702.4          skip: path needs a rip-up that cannot be rerouted
+PD_SDA:U703.5          skip: path needs a rip-up that cannot be rerouted
+PD_SDA:U12.8           skip: path needs a rip-up that cannot be rerouted
+RG_RXD3:U851.23        skip: no path
+SPKL_P:J21.1           skip: path needs a rip-up that cannot be rerouted
+T1_MDIO:U850.55        KEPT -> 40 unconnected
+T1_TRD_P:C881.1        dropped: unconnected 40->40, new -
+T1_XO:C873.1           dropped: unconnected 40->40, new -
+V12:C792.1             KEPT -> 39 unconnected
+V12:U4.6               KEPT -> 38 unconnected
+WB_BST:U3.17           skip: path needs a rip-up that cannot be rerouted
+end: 38 unconnected
