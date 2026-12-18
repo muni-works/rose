@@ -124,6 +124,7 @@ NOGN_PINS = {int(r_['pin']): (r_['orin_name'], r_['nogn_net']) for r_ in csv.Dic
 # nogn 8d3582f (local, relayed) changes pins ahead of its module_pins.csv regen; drop once that lands
 NOGN_PINS.update({130: ('GPIO06', 'NC'), 211: ('GPIO09/AUD_MCLK', 'HDQ_1V8')})
 # nogn a624144: CAN to an MCP2562FD at Vio 1.8 V, e-stop run line, GbE MDI now NC on nogn
+NOGN_PINS.update({236: ('UART2_TXD', 'DBG_UART_TX'), 238: ('UART2_RXD', 'DBG_UART_RX')})   # nogn J35, 3.3 V
 NOGN_PINS.update({143: ('CAN_RX', 'CAN_RX'), 145: ('CAN_TX', 'CAN_TX'), 87: ('USB_VBUS_EN0/GPIO00', 'ESTOP_RUN_1V8')})
 assert len(NOGN_PINS) == 260
 edge = {}
@@ -600,9 +601,11 @@ for name in ('MIPI_D/C_PHY0_VREG', 'MIPI_D/C_PHY1_VREG'):
     soc(name, net)
     c('1u', net)
 
-# ---- debug UART2_M0 to test pads (nogn routes no UART) [kore]; RK1 console is uart9
+# ---- debug UART2_M0 (RK3588 boot console, PMUIO2 3.3 V) to the edge, nogn J35 header [nogn e230793]
 soc('UART2_TX_M0', 'DBG_UART_TX')
 soc('UART2_RX_M0', 'DBG_UART_RX')
+pin(236, 'DBG_UART_TX', 'UART2_TX_M0 boot console, 3.3 V')
+pin(238, 'DBG_UART_RX', 'UART2_RX_M0 boot console, 3.3 V')
 for n in ('DBG_UART_TX', 'DBG_UART_RX', 'GND', 'VCC_3V3_S0'):
     part(ref('TP'), 'Connector:TestPoint', n, 'TestPoint:TestPoint_Pad_D1.0mm', [('1', n)])
 
