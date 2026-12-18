@@ -121,6 +121,8 @@ def gpio_of(b):
 # mainline DT; where nogn needs something the RK1 DT doesn't say (CSI, HDMI, I2S, GPIOs), the
 # choice is ours and marked [kore].
 NOGN_PINS = {int(r_['pin']): (r_['orin_name'], r_['nogn_net']) for r_ in csv.DictReader(open(NOGN))}
+# nogn 8d3582f (local, relayed) changes pins ahead of its module_pins.csv regen; drop once that lands
+NOGN_PINS.update({130: ('GPIO06', 'NC'), 211: ('GPIO09/AUD_MCLK', 'HDQ_1V8')})
 assert len(NOGN_PINS) == 260
 edge = {}
 
@@ -307,12 +309,16 @@ for p, tok, net in ((193, 'I2S0_SDO0', 'I2S0_DOUT'), (195, 'I2S0_SDI0', 'I2S0_DI
 
 # ---- 1.8 V GPIOs [nogn]: functions chosen from free GPIO1_A/B balls (VCCIO 1.8 V [5B]) [kore]
 GPIOS = ((118, 'GPIO1_B3', 'CAM_FSYNC'), (124, 'GPIO1_A0', 'IMU_INT'), (126, 'GPIO1_A1', 'MUTE_STATUS'),
-         (127, 'GPIO1_B1', 'PWR_HOLD'), (128, 'GPIO1_B2', 'PD_IRQ'), (130, 'GPIO1_B4', 'NTC2_HOT'),
+         (127, 'GPIO1_B1', 'PWR_HOLD'), (128, 'GPIO1_B2', 'PD_IRQ'),
          (212, 'GPIO1_B5', 'ALS_INT'), (216, 'GPIO1_A4', 'PRIV_LED'), (218, 'GPIO1_A6', 'DESER_PWDN'),
          (206, 'PWM0_M2', 'FAN_PWM'), (208, 'GPIO0_A4', 'FAN_TACH'))   # fan as RK1: pwm0m2 + GPIO0_A4
 for p, tok, net in GPIOS:
     soc(tok, net)
     pin(p, net, 'GPIO 1.8 V')
+# 211 HDQ to nogn's BQ34Z100 gauge [nogn 8d3582f]: BSS138 shifter + 10k to 1V8 on nogn, firmware bit-bangs
+# HDQ, so a plain 1.8 V open-drain GPIO, not I2S MCLK. GPIO1_B4 moved here from 130 (now NC) [kore]
+soc('GPIO1_B4', 'HDQ_1V8')
+pin(211, 'HDQ_1V8', 'GPIO 1.8 V, open-drain HDQ; pull-up on nogn')
 r('10k', 'VCC_1V8_S0', 'FAN_TACH')     # open-collector tach [E]; PMUIO1 is 1.8 V
 
 # ---- GbE: GMAC1 RGMII -> RTL8211F on the module -> MDI [RK1 gmac1, rgmii-rxid, PHY addr 1]
@@ -374,7 +380,8 @@ r('1k', 'SARADC_IN0_BOOT', 'FORCE_REC')       # nogn's jumper grounds 214 -> ~16
 pin(214, 'FORCE_REC', 'low = MASKROM')
 
 emit(';; ---- VDD_IN -> TPS25947 eFuse (EN/UVLO from POWER_EN) -> VCC_SYSIN 5 V')
-# POWER_EN (237) ~3.0 V high, 100k to GND on nogn [nogn]. TPS25947 EN/UVLO rising threshold 1.20 V [S ds VUVLO(R)] ->
+# POWER_EN (237): diode-OR of VSYS_OK (100k/39k, up to ~3.5 V), POE_PGOOD, PWR_HOLD3, 100k to GND on nogn [nogn 8d3582f].
+# At 3.5 V the /2 divider gives 1.75 V on EN, inside the TPS25947 EN rating [E]. TPS25947 EN/UVLO rising threshold 1.20 V [S ds VUVLO(R)] ->
 # divide 3.0 V by 2: on at ~2.4 V, off < 2.2 V [E]. Current limit 4 A (R_ILM) [E: 3 A module max + margin].
 chip(ref('U'), 'tps25947', 'TPS25947', 'TPS259472ARPWR', 'kore:Texas_RPW0010A_VQFN-HR-10_2x2mm',
      {'EN/UVLO': 'EFUSE_EN', 'OVCSEL': None,         # open = 5.74 V overvoltage clamp [S ds]
@@ -388,7 +395,7 @@ r('825R 1%', 'EFUSE_ILM', 'GND')     # ~4 A: 0.5 A at 6.65k [S ds] -> I x R ~ 3.
 c('22n', 'EFUSE_DVDT')               # soft-start ~2 ms [E]
 c('10n', 'EFUSE_ITIMER')
 decouple('VDD_IN', '2x22u', '100n')
-pin(237, 'POWER_EN', '~3.0 V high = on; 100k to GND on nogn')
+pin(237, 'POWER_EN', 'diode-OR on nogn, up to ~3.5 V high = on; 100k to GND on nogn')
 flag('VDD_IN')
 flag('GND')
 flag('VCC_SYSIN')
@@ -607,7 +614,7 @@ part(ref('D'), 'Diode:BAT54C', 'BAT54C', 'Package_TO_SOT_SMD:SOT-23',
      [('1', 'PMIC_BBAT'), ('2', 'VCC_3V3_S3'), ('3', 'RTC_VDD')])     # common cathode: BBAT and 3V3 OR [E]
 c('1u', 'RTC_VDD')
 # RTC CLKOUT (open-drain) left NC, CLK32K_IN unused: as [5B]
-pin(235, 'PMIC_BBAT', 'CR1220 on nogn; diode-blocked, never driven')
+pin(235, 'PMIC_BBAT', '3.0 V MCP1703 LDO on nogn; diode-blocked, never driven')
 
 # ================================================================ eMMC 64 GB [brain]
 emit(';; ---- eMMC 5.1 64 GB, HS400, 1.8 V I/O [brain]')

@@ -1,4 +1,4 @@
-ERC report (2026-12-17T23:06:06-0500, Encoding UTF8)
+ERC report (2026-12-17T23:49:37-0500, Encoding UTF8)
 
 ***** Sheet /
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
@@ -1124,7 +1124,7 @@ ERC report (2026-12-17T23:06:06-0500, Encoding UTF8)
     @(731.52 mm, 482.60 mm): Symbol C180 [C180]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
-    @(756.92 mm, 441.96 mm): Symbol C223 [C223]
+    @(807.72 mm, 340.36 mm): Symbol C313 [C313]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(655.32 mm, 584.20 mm): Symbol C50 [C50]
@@ -1616,16 +1616,25 @@ ERC report (2026-12-17T23:06:06-0500, Encoding UTF8)
     @(873.76 mm, 502.92 mm): Symbol R23 [R23]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
-    @(655.32 mm, 767.08 mm): Symbol C58 [C58]
+    @(807.72 mm, 604.52 mm): Symbol C326 [C326]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(1008.38 mm, 34.29 mm): Symbol TP3 [TP3]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(1008.38 mm, 52.07 mm): Symbol H1 [H1]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(629.92 mm, 789.94 mm): Symbol R126 [R126]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(680.72 mm, 746.76 mm): Symbol C100 [C100]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(1008.38 mm, 69.85 mm): Symbol H2 [H2]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(1008.38 mm, 87.63 mm): Symbol H3 [H3]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(706.12 mm, 726.44 mm): Symbol C147 [C147]
@@ -1718,10 +1727,19 @@ ERC report (2026-12-17T23:06:06-0500, Encoding UTF8)
     @(706.12 mm, 767.08 mm): Symbol C149 [C149]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
+    @(1043.94 mm, 34.29 mm): Symbol H4 [H4]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
     @(915.67 mm, 502.92 mm): Symbol R64 [R64]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
+    @(1043.94 mm, 52.07 mm): Symbol H5 [H5]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
     @(731.52 mm, 746.76 mm): Symbol C193 [C193]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
+    ; warning
+    @(1043.94 mm, 69.85 mm): Symbol H6 [H6]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(807.72 mm, 665.48 mm): Symbol C329 [C329]
@@ -1788,7 +1806,7 @@ ERC report (2026-12-17T23:06:06-0500, Encoding UTF8)
     @(655.32 mm, 848.36 mm): Symbol C61 [C61]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
-    @(807.72 mm, 706.12 mm): Symbol C331 [C331]
+    @(706.12 mm, 807.72 mm): Symbol C151 [C151]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'vcad'
     ; warning
     @(873.76 mm, 624.84 mm): Symbol R35 [R35]
@@ -2072,4 +2090,4 @@ ERC report (2026-12-17T23:06:06-0500, Encoding UTF8)
     ; warning
     @(915.67 mm, 927.10 mm): Symbol R107 [R107]
 
- ** ERC messages: 663  Errors 0  Warnings 663
+ ** ERC messages: 669  Errors 0  Warnings 669
