@@ -90,4 +90,6 @@
  (fp_line (start -13.0 32.8) (end -13.0 -9.0) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (uuid "7ca04cef-3d45-40fd-ba8c-c8507e5f488e"))
  (fp_text user "KEY M" (at 6.125 -6.0 0) (layer "F.Fab") (effects (font (size 0.6 0.6) (thickness 0.1))) (uuid "46ea3e38-e3da-43ae-a828-5b34c6958dca"))
  (fp_text user "pin1" (at -9.25 -5.2 0) (layer "F.Fab") (effects (font (size 0.5 0.5) (thickness 0.08))) (uuid "1b731565-e1fd-40eb-9aec-5982b6288ea7"))
+  (model "${KIPRJMOD}/../lib/nxhat.3dshapes/M2_M_Key_2230.wrl"
+    (offset (xyz 0 0 0)) (scale (xyz 0.3937 0.3937 0.3937)) (rotate (xyz 0 0 0)))
 )

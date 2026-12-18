@@ -136,13 +136,17 @@ def anchors():
         'H1': (3.5, 3.5, 0, 'F'), 'H2': (81.5, 3.5, 0, 'F'), 'H3': (3.5, 52.5, 0, 'F'), 'H4': (81.5, 52.5, 0, 'F'),
         'H5': (10.7, 52.0, 0, 'F'), 'H6': (74.3, 51.7, 0, 'F'),   # module M2.5 holes, DS-11105 fig 5-1 (1.00,37.66)/(64.60,38.05)
         # rotated 180 about the module centre x 32.8 -> board 42.5; finger edge assumed at board y 8.0 [verify vs the socket drawing]
-        'J800': (36.6, 47.0, 0, 'B'),             # mouth down, overhangs the bottom edge 2 mm (skul pocket)
-        'J810': (51.6, 50.0, 90, 'B'), 'J811': (62.4, 50.0, 90, 'B'),   # plugs overhang the bottom edge
-        'J34': (79.5, 24.5, 270, 'B'),            # HDMI, right edge, between the Wi-Fi socket and module standoff H6
-        'J11': (4.68, 42.0, 90, 'B'),             # USB-C dev, left edge, above H3
+        'J800': (40.6, 47.0, 0, 'B'),             # mouth down, overhangs the bottom edge 2 mm (skul pocket)
+        'J810': (55.0, 50.0, 90, 'B'), 'J811': (65.8, 50.0, 90, 'B'),   # plugs overhang the bottom edge
+        'J34': (79.5, 25.5, 270, 'B'),
+        # cable JSTs at the edge slots the SO-DIMM latch arms leave free (y > 41), mouths out
+        'J21': (5.23, 44.8, 180, 'F'),            # speakers L+R, GH-4
+        'J700': (78.52, 45.0, 0, 'F'),            # display power + touch, GH-6
+        'J20': (79.77, 41.0, 0, 'B'),             # mic array, GH-4, back right below the HDMI            # HDMI, right edge, between the Wi-Fi socket and module standoff H6
+        'J11': (4.68, 36.0, 90, 'B'),             # USB-C dev, left edge; shell pins clear the front speaker GH at y 45
         'J12': (20.5, 53.2, 180, 'B'),            # smart pack XT30, bottom edge left of the RJ45
         'J31': (20.5, 9.5, 180, 'B'),             # NVMe: socket at the top edge, card down (standoff clear of the SO-DIMM pin rows)
-        'J701': (59.5, 9.5, 180, 'B'),            # Wi-Fi: socket at the top edge, card down toward the HFMs
+        'J701': (60.7, 9.5, 180, 'B'),            # Wi-Fi: socket at the top edge, card down toward the HFMs
     }
 
 

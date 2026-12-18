@@ -13,4 +13,6 @@
   (pad "2" thru_hole circle (at 0.000 5.000) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask"))
   (pad "3" thru_hole circle (at -1.230 8.850) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask"))
   (pad "4" thru_hole circle (at -3.230 8.850) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask"))
+  (model "${KIPRJMOD}/../lib/nxhat.3dshapes/AMASS_XT30PW22_M.wrl"
+    (offset (xyz 0 0 0)) (scale (xyz 0.3937 0.3937 0.3937)) (rotate (xyz 0 0 0)))
 )
