@@ -28,11 +28,35 @@ let('tm-base', U(drum, neck))
 let('tm-caps', U(yc(0.8, DR - 7.7, HL - 0.8), yc(0.8, DR - 7.7, -HL)))
 ears = U(yc(ET, 17.0, HL + 0.6), yc(ET, 17.0, -HL - 0.6 - ET))
 top = U(zc(3.5, 26.0, PZ + DR), U(zc(3.5, 8.0, PZ + DR, y=HL + 0.6), zc(3.5, 8.0, PZ + DR, y=-HL - 0.6)))
-saddle = f'[intersection {D(yc(2 * HL + 1.2, DR + 1.0, -HL - 0.6), H(ears, top))} {T(-100, -100, PZ - 2, "[cube 200 200 200]")}]'
-let('tm-yoke', U(saddle, ears))
+# yoke (skin pass): a slim U-fork - two flat cheeks (the Ø34 ear discs hulled up to Ø16 pads) under a Ø(2HL+7) top
+# disc that clears the turned drum skin by 0.5 (the old hulled saddle read as a cowl over the drum)
+TZ = PZ + DR + 2.0
+pad = lambda y0: T(0, y0, TZ - 6.5, f'[rotate -90 0 0 [cylinder 8 {f(ET)}]]')   # Ø16, tangent under the top disc
+cheeks = U(H(yc(ET, 17.0, HL + 0.6), pad(HL + 0.6)), H(yc(ET, 17.0, -HL - 0.6 - ET), pad(-HL - 0.6 - ET)))
+let('tm-yoke', U(cheeks, zc(1.5, HL + 0.6 + ET, TZ)))
 let('tm-chuk-top', zc(4.0, 28.0, PZ + DR + 3.5))
 let('tm-chuk-bot', zc(6.0, 31.0, 10.0))
 let('tm-foot', D(zc(1.0, 31.5, 9.01), zc(10.0, 52.0, 0.0)))
 let('tm-rx', zc(4.0, 36.0, 6.0))
+# SKIN (Cam 2026-12-18: "a clean skin like the newest lymb designs") - lymb tube language (arm/skin_v10, LYMB_ID tube +
+# FINISH): the drum turned in one piece, 1.5 standoff, 3 mm edge roundover, a 4 mm land carrying a 0.8 x 0.6 hairline
+# ring 2 mm inside the edge, the face inside it dished 1 mm (the yoke ears sit in the dish); the neck is one turned
+# form - the chuk plate coves up into a round post that disappears 6 mm inside the drum (no stacked pucks).
+import math
+P = lambda pts: '#[' + ' '.join(f'{f(a)} {f(b)}' for a, b in pts) + ']'
+R, RE, LAND, D0, DD = DR + 1.5, 3.0, 4.0, 1.2, 1.0
+Ri, RG, HY = R - RE - LAND, R - RE - 2.0, HL
+arc = lambda yc, sg: [(R - RE + RE * math.cos(math.radians(t)), yc + sg * RE * math.sin(math.radians(t))) for t in (range(0, 91, 10) if sg > 0 else range(90, -1, -10))]
+dish = [(r, D0 + DD * 0.5 * (1 + math.cos(math.pi * r / (Ri - 0.6)))) for r in [(Ri - 0.6) * k / 12 for k in range(13)]]
+groove = [(RG - 0.4, 0.0), (RG - 0.4, 0.6), (RG + 0.4, 0.6), (RG + 0.4, 0.0)]
+lo = [(r, -HY + z) for r, z in dish] + [(Ri, -HY)] + [(r, -HY + z) for r, z in groove]
+hi = [(r, HY - z) for r, z in groove[::-1]] + [(Ri, HY)] + [(r, HY - z) for r, z in dish[::-1]]
+prof = lo + arc(-HY + RE, -1) + arc(HY - RE, 1) + hi
+let('tm-sk-drum', f'[revolve 0 0 {f(PZ)} 0 1 0 360 [sketch 0 0 {f(PZ)} 1 0 0 0 1 0 #[[polygon {P(prof)}]]]]')
+RP = min(20.0, DR - 4.0); CV, CH = 31.0 - RP, PZ - DR + 6.0 - 15.0   # elliptical cove: 11 out, up to 6 inside the drum
+neck = ([(0.0, 10.0), (30.0, 10.0), (31.0, 11.0)]
+        + [(31.0 - CV * math.sin(math.radians(t)), 15.0 + CH - CH * math.cos(math.radians(t))) for t in range(0, 91, 6)]
+        + [(0.0, PZ - DR + 6.0)])
+let('tm-sk-neck', f'[revolve 0 0 0 0 0 1 360 [sketch 0 0 0 1 0 0 0 0 1 #[[polygon {P(neck)}]]]]')
 print(f';; tilt module DR {DR} HL {HL}: PZ {PZ} skul_z {PZ + DR + 7.5}')
 print('\n'.join(L))

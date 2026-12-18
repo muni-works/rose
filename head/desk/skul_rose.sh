@@ -21,7 +21,7 @@ for body in mini full; do
   RZ=$(echo "$SZ - 9" | bc)
   D=$(echo "$BP - $PZ - $DROP" | bc)   # bottom chuk lands on the chest top (measured with vcad eval-json: mini 829, full 1522)
   cp -R "$BB/$body/stl" "$tmp/" 2>/dev/null || true
-  PARTS="tm-rx:anod:0 tm-chuk-bot:anod:0 tm-base:skul:0 tm-caps:anod:0 tm-yoke:skul:0 tm-chuk-top:anod:0 el-ring$E:orange:$RZ egg-crown$E:skul:$SZ egg-face$E:skul:$SZ egg-bezels$E:anod:$SZ egg-lenses$E:lens:$SZ"
+  PARTS="tm-rx:anod:0 tm-sk-neck:skul:0 tm-sk-drum:skul:0 tm-yoke:skul:0 tm-chuk-top:anod:0 el-ring$E:orange:$RZ egg-crown$E:skul:$SZ egg-face$E:skul:$SZ egg-bezels$E:anod:$SZ egg-lenses$E:lens:$SZ"
   { grep -v "$STRIP" "$BB/$body/$body.loon" | sed '/^\[assembly/,$d'; echo "$MAT"; cat "$tmp/lets-$body"
     grep -v "$STRIP" "$BB/$body/$body.loon" | sed -n '/^\[assembly/,$p' > "$tmp/asm"
     awk -v P="$PARTS" -v D="$D" -v T="$tmp/$body" '

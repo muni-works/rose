@@ -480,3 +480,19 @@ Mapping: board (u right, v down) → head, with nogn raised 12 mm: x = −52 + u
   - The leads run back along the inside of the back wall, below the J11 lead. They split left and right round the crown at about z 64–82 to the two 28 mm drivers (dot fields at x −10, z 82, y ±55).
   - That's about 90 mm per side. Clip them to the nogn posts and keep them off the pack.
 - **Shell:** no change. The USB-C slot, its boss and the speaker fields all stay where they are.
+
+## Neck skin, lymb tube language (Cam 2026-12-18)
+
+Built in `tilt_loon.py`, following arm/skin_v10 with LYMB_ID tube + FINISH.
+
+- **`tm-sk-drum`:** the drum turned in one piece (revolve).
+  - 1.5 mm off the motor, 3 mm edge roundover.
+  - A 4 mm land at each end, carrying a 0.8 × 0.6 hairline ring 2 mm inside the edge, with the face inside it dished 1 mm.
+- **`tm-sk-neck`:** one turned form. The Ø62 chuk plate coves elliptically into a Ø40 post that ends 6 mm inside the drum, so there are no stacked pucks.
+- **`tm-yoke`:** now a slim U-fork. The hulled saddle read as a cowl over the drum.
+  - Two 3 mm flat cheeks, each the Ø34 ear disc hulled up to a Ø16 pad.
+  - A Ø(2HL+7) × 1.5 top disc, 0.5 clear of the drum skin.
+- **Renders:**
+  - `renders/neck-skin.png`: mini close-up.
+  - `renders/skul-rose.png`: updated.
+- **Not yet updated:** `desk_neck.sh` still uses the manifold3d `tilt_module.py` STLs.
