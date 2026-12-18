@@ -39,17 +39,21 @@ Revisit only if the first pass shows a channel shortage that isn't a pad-escape 
 
 ## XT30PW(2+2)-M.G footprint (Amass spec, read 2026-12-17)
 - **Power pins:** 2× Ø1.90 mm, 5.00 mm apart.
-- **Signal pins:** 2× 0.60×0.60 mm square, 2.00 mm apart, on a line parallel to the power pins and 3.85 mm on from the inner power pin. The holes sit 3.23 mm from the edge datum, and the outline is 11.73 mm deep.
+- **Signal pins:** 2× 0.60 mm square, 3.85 mm past the inner power pin (8.85 from pin 1). They are stacked **perpendicular** to the power row, 1.23 and 3.23 mm from the hole row toward the mating face (2.00 mm apart). The hole row sits 11.73 mm behind the mating face.
 - **Body:** 15.50 × 12.53 × 5.20 mm, solder legs 1.9 mm.
 - **Ratings:** 15 A rated, 30 A for 1 min, 500 V DC, creepage 1.5 mm, 100 mating cycles.
-- **The spec has no pin numbers and no +/−, CAN_H or CAN_L labels.** So H/L is a convention we set, and it has to match the cable. Proposed convention, looking into the board-mounted M face with the signal pins to the right:
-  - the power pin nearer the signal pair is GND
-  - the farther power pin is VBUS48
-  - the signal pin nearer the power pins is CAN_L
-  - the farther signal pin is CAN_H
+- **Drills:** signal 1.0 mm, pad 1.3 mm (torc A24 found 0.8 mm was under the pin diagonal). Power 1.9 mm, pad 3.2 mm.
+- **The Amass spec has no pin numbers or +/−, H/L labels.** nerv uses **torc's map**, so the cable is straight-through. Source: muni `hardware/torc/source/torc_a24_place.rs:256`, A24 netlist.
 
-  Before the first board, confirm this on a real mated pair with a meter, against the torc side and hart's harness.
+| pad | position (origin pin 1, +y toward the signals) | net |
+|---|---|---|
+| 1 | power, (0, 0), far from the signals | VBUS48 |
+| 2 | power, (0, 5.0), next to the signals | GND |
+| 3 | signal, 1.23 from the hole row (rear) | CAN_H |
+| 4 | signal, 3.23 from the hole row (toward the face) | CAN_L |
+
+  torc's own source flags the 1.23/3.23 offsets as read from an ambiguous dimension. **Meter-check a mated pair before the first fab.** If torc changes, nerv must follow.
 
 ## Open before layout
 - XT90PW(2+2) has a separate spec: look up the LCSC C3040694 PDF for its signal-pin geometry.
-- **Cam:** sign off the XT30 H/L convention above, which should match torc's harness.
+- Meter-check the XT30 (2+2) signal-pin offsets on a real part, shared with torc.
