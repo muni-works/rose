@@ -640,10 +640,12 @@ NC = [p for p in range(1, 261) if p not in edge]
 for p in NC:
     orin, nn = NOGN_PINS[p]
     assert nn == 'NC', (p, orin, nn)     # every pin nogn uses must be driven by kore
-# module mounting: two M2.5 holes on GND where nogn has its standoffs (nogn.kicad_pcb H5/H6, mapped into kore's
-# frame from the socket's pin 1) [G derived: confirm against the Jetson/RK1 module drawing]
+# module holes per the Jetson Orin Nano module drawing, DS-11105-001 v1.5 fig. 5-1/5-2 [S]: NPTH with annular GND pads.
+# H1/H2 = 2x 2.75 mm on the edge opposite the fingers (carrier standoffs); H3-H6 = 4x 3.2 mm around the SoC (thermal plate).
 for h in ('H1', 'H2'):
-    part(h, 'Mechanical:MountingHole_Pad', 'M2.5', 'MountingHole:MountingHole_2.7mm_M2.5_Pad_Via', [('1', 'GND')])
+    part(h, 'Mechanical:MountingHole_Pad', 'M2.5 (2.75 NPTH)', 'MountingHole:MountingHole_2.7mm_M2.5_Pad', [('1', 'GND')])
+for h in ('H3', 'H4', 'H5', 'H6'):
+    part(h, 'Mechanical:MountingHole_Pad', '3.2 NPTH, plate', 'MountingHole:MountingHole_3.2mm_M3_Pad', [('1', 'GND')])
 part('J_EDGE', 'kore:SODIMM260_EDGE', 'SO-DIMM 260 edge (Jetson/RK1 map)', 'kore:SODIMM-260_Edge',
      [(str(p), edge[p][0]) for p in sorted(edge)])
 

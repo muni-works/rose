@@ -22,24 +22,36 @@ BEGIN, END = ';; ---- placement (place.py)', ';; ---- end placement'
 STACK = ['F.Cu', 'In1.Cu GND', 'In2.Cu DQ', 'In3.Cu SoC power', 'In4.Cu GND', 'In5.Cu CA/PCIe', 'In6.Cu DDR/IO power',
          'In7.Cu GND', 'In8.Cu sig', 'B.Cu']
 EDGE_X = 34.8 - 0.625          # fingers centred on the card [G]
+# Jetson module drawing DS-11105-001 v1.5 fig. 5-1/5-2 [S]: drawing datum (x, y) -> kore (x + 2.0, 39.0 - y)
+J = lambda x, y: (round(x + 2.0, 2), round(39.0 - y, 2))
+GPU = J(32.80, 18.81)                                     # SoC centroid: the module's thermal plate sits here
+PLATE_HOLES = [J(12.15, 33.21), J(53.45, 33.21), J(12.15, 4.41), J(53.45, 4.41)]    # 4x 3.2, plate
 ANCHORS = {   # ref: (x, y, rot, side)
-    'U_SOC': (26.0, 27.0, 0, 'F'),
-    'U_DRAM0': (8.5, 7.3, 90, 'F'),       # 15 x 12.4 across, top-left corner
-    'U_DRAM1': (26.0, 7.3, 90, 'F'),      # over the CH1 edge
-    'U_PMIC': (45.0, 9.0, 0, 'F'),
-    'U_EMMC': (57.0, 28.0, 0, 'B'),
-    'U_PHY': (58.0, 12.0, 0, 'B'),
+    'U_SOC': (GPU[0], GPU[1], 0, 'F'),
+    'U_DRAM0': (16.4, GPU[1], 0, 'F'),    # left of the SoC, CH0 edge, between the plate holes
+    'U_DRAM1': (53.2, GPU[1], 0, 'F'),    # right: CH1 leaves the top edge and turns right [the holes leave no room above]
+    'U_PMIC': (GPU[0], 4.5, 0, 'F'),      # top band between the plate holes
     'J_EDGE': (EDGE_X, 43.75, 0, 'F'),
-    'H1': (EDGE_X - 32.25 + 4.1, 21.55, 0, 'F'),    # [G derived from nogn H5/H6]
-    'H2': (EDGE_X - 32.25 + 45.1, 21.55, 0, 'F'),
+    'H1': J(1.00, 37.66) + (0, 'F'), 'H2': J(64.60, 38.05) + (0, 'F'),       # 2x 2.75, carrier standoffs
+    'H3': PLATE_HOLES[0] + (0, 'F'), 'H4': PLATE_HOLES[1] + (0, 'F'),
+    'H5': PLATE_HOLES[2] + (0, 'F'), 'H6': PLATE_HOLES[3] + (0, 'F'),
 }
 if os.environ.get('PLACE_OVERRIDE'):
     import json
     ANCHORS.update({k: tuple(v) for k, v in json.loads(os.environ['PLACE_OVERRIDE']).items()})
-THT = re.compile(r'^(H\d|J_EDGE)')     # blocks both sides
+THT = re.compile(r'^(H\d|J_EDGE|U_PMIC)')     # blocks both sides
 SOC_RAILS = re.compile(r'^(VDD_|VCC|VDDA|VDDQ|VDD2|AVDD|VCCA|VCCIO|PMIC_VCCIO|EMMC_VDDI)')
 PLANE = {'GND'}
 KEEPOUTS = [(0, 40.5, W, H)]      # finger band, both sides
+# back: the module's thermal bracket (fig. 5-2): 4x 7.7 circles at the plate holes, a 6 mm bar
+# (drawing y 15.81..21.81, x 16.53..49.07) and 5 mm arms from each hole to the bar ends
+BACK_KEEPOUTS = [(x - 3.85, y - 3.85, x + 3.85, y + 3.85) for x, y in PLATE_HOLES]
+BACK_KEEPOUTS.append((J(16.53, 0)[0], J(0, 21.81)[1], J(49.07, 0)[0], J(0, 15.81)[1]))
+for hx, hy in PLATE_HOLES:
+    ex, ey = (J(19.0, 18.81) if hx < GPU[0] else J(46.6, 18.81))
+    for k in range(11):
+        px, py = hx + (ex - hx) * k / 10, hy + (ey - hy) * k / 10
+        BACK_KEEPOUTS.append((px - 2.5, py - 2.5, px + 2.5, py + 2.5))
 BACK = re.compile(r'^(U_EMMC|U_PHY|U[1-4]$|U_RTC|U8|U9|U10|Y)')   # small ICs on the back (STACKUP.md area budget)
 
 
@@ -148,6 +160,8 @@ def main():
     for k in KEEPOUTS:
         boxes['F'].append((k, 'keepout'))
         boxes['B'].append((k, 'keepout'))
+    for k in BACK_KEEPOUTS:
+        boxes['B'].append((k, 'bracket'))
     soc_box = box(parts['U_SOC'][0], *placed['U_SOC']) if 'U_SOC' in placed else (0, 0, W, H)
     dram_boxes = {r: box(parts[r][0], *placed[r]) for r in ('U_DRAM0', 'U_DRAM1') if r in placed}
     # order: ICs and inductors first, then the passives by how many signal nets tie them down

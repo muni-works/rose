@@ -61,9 +61,17 @@ cd electronics/kore/v0 && python3 lib/gen_lib.py && python3 gen_kore.py
 - Export, netcheck and ERC: see Status.
 
 ## Placement (2026-12-17)
-`python3 place.py`, then `VCAD_KICAD_SYMBOLS=$PWD/lib VCAD_KICAD_FOOTPRINTS=$PWD vcad export kore.loon kore.kicad_pcb`, then `python3 models3d.py`, which attaches VRML box models (heights [E]) to the packages KiCad has no model for. Renders: `render/place_{top,bottom}.png` (2D) and `render/iso_{top,bottom}.png` (3D).
-- **Top:** both LPDDR5s above the SoC. The left M2.5 hole blocks CH0's natural (left) side, so DRAM0 sits in the top-left corner. RK806 and the RK860s are top-right; SoC rail bulk caps ring the SoC.
-- **Bottom:** eMMC, PHY, LSFs, eFuse, PCIe clock, RTC and the 0201 SoC decoupling under the ball field.
-- **Fill:** courtyard fill is 75 % front and 38 % back. The front is tight for routing.
-- **DRC:** no courtyard overlaps. The only `copper_edge_clearance` hits are the gold fingers, which reach the card edge by design. Not routed: 499 unconnected.
-- **Holes:** positions come from nogn's standoffs (H5/H6) mapped through the socket's pin 1, about 22 mm in from the fingers [G]. Confirm against the Jetson/RK1 mechanical drawing (OPEN #25).
+```
+python3 gen_kore.py && python3 place.py
+VCAD_KICAD_SYMBOLS=$PWD/lib VCAD_KICAD_FOOTPRINTS=$PWD vcad export kore.loon kore.kicad_pcb
+python3 models3d.py && python3 art.py
+```
+`models3d.py` attaches VRML box models (heights [E]) to the packages KiCad has no model for. `art.py` sets the black mask, ENIG and the silk art. Renders: `render/place_{top,bottom}.png` and `render/iso_{top,bottom}.png`.
+- **Mechanics** come from the Jetson Orin Nano module drawing (DS-11105-001 v1.5 §5.5) [S].
+  - The SoC sits on the module's GPU centroid, so a Jetson thermal plate lands on it.
+  - Holes: 4× Ø3.2 plate holes and 2× Ø2.75 standoff holes on the far edge.
+  - The back keeps clear of the thermal bracket: an X of 5 mm arms plus a 6 mm bar.
+- **Top:** DRAM0 left of the SoC, DRAM1 right, between the plate holes. The PMIC is in the top band; the RK860s and passives fill the rest.
+- **Bottom:** eMMC, PHY, LSFs, eFuse, PCIe clock, RTC and the SoC decoupling, all around the bracket. Parts there are ≤ 1.4 mm tall.
+- **Silk:** KORE wordmark, a core emblem (8 ticks for 4 big + 4 little cores), a spec strip, and pin 1/2/259/260 markers.
+- **DRC:** no overlaps or shorts. The only `copper_edge_clearance` hits are the fingers, which reach the edge by design. Not routed: 499 unconnected.
