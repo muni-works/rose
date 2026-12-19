@@ -94,22 +94,9 @@ yaw_seat = I(D(zcyl(6.0, 29.0, 4.0, 0, W - 1.0), zcyl(6.0, 33.0, 4.0, 0, W - 0.5
 UZ = Z(34.0)
 usb = '[hull ' + ' '.join(T(X(-50.0), y, UZ, '[rotate 0 -90 0 [cylinder 1.7 14]]') for y in (-2.9, 2.9)) + ']'
 usb_boss = I(box(X(-50.0) - 10.0, -9.0, UZ - 6, X(-50.0), 9.0, UZ + 6), inner)
-# sticker flat (Cam 2026-12-18): the back below the occiput is planed flat 1.5 deep, normal to the shell at z 40, so the
-# USB-C slot sits in a ~25 x 30 flat that takes a label / serial sticker (the USB boss behind keeps the wall thick)
-SZ0 = Z(40.0)
-sx0 = CX - A * math.sqrt(1 - ((SZ0 - ZC) / C) ** 2)
-nx, nz = (sx0 - CX) / A ** 2, (SZ0 - ZC) / C ** 2
-nn = math.hypot(nx, nz); nx, nz = nx / nn, nz / nn
-SD = 1.5
-flat = T(sx0 - SD * nx, 0, SZ0 - SD * nz, f'[rotate 0 {f(math.degrees(math.atan2(-nz, nx)))} 0 [translate 0 -100 -100 [cube 100 200 200]]]')
 chuk = zcyl(3.5, 30.0, 4.0, 0, -1.0)                   # chuk tool-plate recess in the foot
 body = U(shell, eye_boss, mouth_box, yaw_seat, usb_boss, posts, chin_boss)
-# USB-C recess (Cam 2026-12-18 "recess the usbc port like the eyes"): a stadium countersink round the slot, the eye
-# socket's language - 2.5 deep, r 3.4 at the floor flaring to r 5.4 at the flat (the plug overmould still seats)
-qx, qz = sx0 - SD * nx, SZ0 - SD * nz
-UX = qx - (UZ - qz) * nz / nx                       # the flat's surface at the slot height
-usb_rec = '[hull ' + ' '.join(T(UX + 2.5, y, UZ, '[rotate 0 -90 0 [cone 3.4 5.4 3.5]]') for y in (-2.9, 2.9)) + ']'
-cuts = U(eyes_cut, chuk, flat, usb_rec, edge, mouth, groove, usb, zcyl(10.0, 29.6, 4.0, 0, -2.0), reveal, hook_win, chin_hole, *spk, *mics)
+cuts = U(eyes_cut, chuk, edge, mouth, groove, usb, zcyl(10.0, 29.6, 4.0, 0, -2.0), reveal, hook_win, chin_hole, *spk, *mics)
 shell = let('sh' + SUF, D(cuts, body))
 capbox = box(SPLIT, -200, -10, 300, 200, 300)
 let('egg-face' + SUF, U(I(shell, capbox), tongue, I(chin_boss, capbox), hooks))
