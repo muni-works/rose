@@ -31,7 +31,7 @@ UPPER_KNOB = (71.0, 100.0, None)    # r, width, crown exponent (None = N_SE)
 FORE_KNOB = (59.0, 94.0, 4.0)       # [57, 88, 3]: J4 RS03's can corner and its back plate; the crown flattens to 4, easing
                                     # back to 3 by the neck (66 mm)
 WRIST_KNOB = (44.0, 84.0, 4.0)      # [40, 78, 3]: J6 RS02 and its back plate
-FORE_NL, WRIST_NL = 66.0, 55.0      # the flatter crown eases back to 3 by the forearm's neck / just past the wrist's waist
+FORE_NL, WRIST_NL = 66.0, 62.0      # the flatter crown eases back to 3 by the forearm's neck / just past the wrist's waist
 BELLY = (46.0, 84.0)                # [45, 82]: J5 RS02
 WR_END = (32.5, 69.0)               # [31, 66]: J7 RS00
 SADDLE_GAP = 5.0                    # T2_SPEC's saddle r 76 on the knob's centreline, following its crown
@@ -189,6 +189,59 @@ def round_drum(r, z0, z1, e):
     return rev_z(prof)
 
 
+ROUND = float(os.environ.get('LYMB_V11_ROUND', 2.0))   # mm: every edge of the shell rounded (Cam: "remove all right angles"); 0 = off
+ROUND_RING = 0.6       # the J7 ring is 2.2 mm thick: a smaller round
+PITCH = 0.5            # mm, the rounding's voxel grid
+CACHE = os.environ.get('LYMB_V11_CACHE', os.path.expanduser('~/.cache/lymb-v11'))
+
+
+def _sdf(S, p):
+    """Signed distance (mm, + outside) of a voxel set, measured to the voxel boundaries (half a voxel past the centres)."""
+    from scipy import ndimage as nd
+    return np.where(S, -(nd.distance_transform_edt(S) * p - p / 2), nd.distance_transform_edt(~S) * p - p / 2).astype(np.float32)
+
+
+def rounded(m, r, p=PITCH):
+    """m with every edge rounded r: a morphological opening (convex edges) then closing (concave edges) by a ball of
+    radius r on a p-mm distance field, remeshed by marching cubes, Taubin-smoothed and simplified. Smooth surfaces
+    (curvature radius > r) come back where they were, to about a tenth of a mm. Cached on disk by the input mesh."""
+    if r <= 0:
+        return m
+    import hashlib
+    key = hashlib.md5(np.round(m.vertices, 3).tobytes() + m.faces.tobytes() + repr((r, p, 3)).encode()).hexdigest()
+    fn = os.path.join(CACHE, key + '.ply')
+    if os.path.exists(fn):
+        return trimesh.load(fn, process=False)
+    from scipy import ndimage as nd
+    from skimage import draw, measure
+    M = _man(m.copy())
+    lo = m.bounds[0] - r - 4 * p
+    n = tuple(np.ceil((m.bounds[1] + r + 4 * p - lo) / p).astype(int) + 1)
+    occ = np.zeros(n, bool)
+    for k in range(n[2]):
+        for poly in M.slice(lo[2] + k * p).to_polygons():
+            P = np.asarray(poly)
+            rr, cc = draw.polygon((P[:, 0] - lo[0]) / p, (P[:, 1] - lo[1]) / p, n[:2])
+            occ[rr, cc, k] ^= True
+    O = _sdf(_sdf(occ, p) < -r, p) < r          # opening: erode, then dilate
+    C = _sdf(_sdf(O, p) < r, p) < -r            # closing: dilate, then erode
+    f = nd.gaussian_filter(_sdf(C, p), 0.8)
+    v, fc, _, _ = measure.marching_cubes(f, 0.0, spacing=(p, p, p))
+    t = trimesh.Trimesh(v + lo, fc[:, ::-1], process=True)
+    trimesh.smoothing.filter_taubin(t, lamb=0.5, nu=-0.53, iterations=10)
+    # away from the edges the rounded surface IS the original one: snap there (no voxel ripples), blend into the rounds
+    V = t.vertices
+    cd = [trimesh.proximity.closest_point(m, V[i:i + 5000])[:2] for i in range(0, len(V), 5000)]
+    c, d = np.concatenate([q[0] for q in cd]), np.concatenate([q[1] for q in cd])
+    w = np.clip((d - 0.15) / 0.5, 0.0, 1.0)
+    w = (w * w * (3 - 2 * w))[:, None]
+    t = trimesh.Trimesh(c + w * (t.vertices - c), t.faces, process=False)
+    t = _tm(_man(t).simplify(0.02))
+    os.makedirs(CACHE, exist_ok=True)
+    t.export(fn)
+    return t
+
+
 def skin_parts():
     zs = F.Z_SH * 1e3
     U, Wx = F.UPPER * 1e3, F.W * 1e3
@@ -198,14 +251,14 @@ def skin_parts():
     out = []
 
     def put(nm, link, M, dx, mat='skin'):
-        m = _tm(M).apply_translation([dx, 0.0, zs] - o(link))
+        m = rounded(_tm(M), ROUND_RING if mat == 'accent' else ROUND).apply_translation([dx, 0.0, zs] - o(link))
         out.append((nm, link, m, mat))
 
     # ---- J1 puck (base) + collar and neck (turret): the saddle r 76 about the shoulder, +-13 deg
     zo = (F.T_FOOT + F.J1M['L']) * 1e3                     # J1 output face
     R1 = F.J1M['d'] * 1e3 / 2 + 14.0                        # 74: over the J1 can and its printed ring (r 70)
     puck = round_drum(R1, F.T_FOOT * 1e3 + 0.2, zo - 1.0, 4.0)
-    out.append(('j1', 'base', _tm(puck).apply_translation(-o('base')), 'skin'))
+    out.append(('j1', 'base', rounded(_tm(puck), ROUND).apply_translation(-o('base')), 'skin'))
     z_col = zs - 86.0                                       # the neck's foot (COL: +-42 at -86)
     collar = round_drum(R1, zo, z_col, 3.0)
     ax = interp([(-86.0, 42.0), (-74.0, 17.0)])
@@ -216,7 +269,7 @@ def skin_parts():
         rings.append(np.c_[a, b, np.full_like(a, z)])
     neck = Manifold.hull_points(np.concatenate(rings).astype(np.float32))   # convex in every section: the hull is the loft
     neck = (neck - knob_cut(0.0, *UPPER_KNOB, gap=SADDLE_GAP)).translate([0, 0, zs])   # the saddle: the knob's crown + 5 (r 76)
-    put_t = _tm(collar + neck).apply_translation(-o('turret'))
+    put_t = rounded(_tm(collar + neck), ROUND).apply_translation(-o('turret'))
     out.append(('turret', 'turret', put_t, 'skin'))
 
     # ---- upper arm: knob r 71 at J2, the J3 bulge, cup rI 62 round the forearm's r 59 knob, seam at J3 x 95

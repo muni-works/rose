@@ -268,3 +268,21 @@ Payload goes up 0.10 kg (1.78 -> 1.88). The frame lost 0.40 kg of plate (the sma
   - The J5 seam cuts its can.
 - The risers are drawn as single flat plates. Their tabs, screws and stiffness have not been checked.
 - The RS03 lug-face mounts and the Z_SH +18 on the body mount are still open.
+
+### 8c. No right angles (2026-12-19, Cam: "remove all right angles - smooth")
+
+Every edge of every v11 shell part is rounded r 2: the seam faces, the crease, the cup rims and lip tips, the
+puck / collar / neck, and the wrist end. The J7 ring is r 0.6, because it is 2.2 mm thick.
+- **Method** (`skin_v11.rounded`): a morphological opening then closing by a 2 mm ball on a 0.5 mm distance field.
+- **Remesh:** marching cubes, then a Taubin smooth.
+- **Snap back:** vertices within 0.15 mm of the original surface go back onto it, so there are no voxel ripples. The
+  rounds blend in over the next 0.5 mm.
+- **Cost and switch:** about 90 s per build, cached in `~/.cache/lymb-v11`. Set `LYMB_V11_ROUND=0` to turn it off.
+
+Results (all modelled):
+- **Volumes** hold to 0.1 %.
+- **Motor margins:** J3 +1.4, J4 +1.5, J5 +1.2, J6 +1.2, J7 +3.5. The wrist crown now eases back to 3 over 62 mm (was 55), to keep J6 at +1.2.
+- **cov2:** 8 points, unchanged (the tower in the saddle gap).
+- **Holds:** 1.88 kg (J3) at 8.19 kg.
+- **Skin:** 0.50 kg.
+- **Ranges** (2D sweep signs): shoulder -15..180, elbow -130/**+75**, wrist -110/**+95**. The rounded lip tips give 5 and 10 deg more extension.
