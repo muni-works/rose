@@ -1,0 +1,73 @@
+gryp D engineering screen (checks4.py). MODELLED; nothing built or measured.
+EduLite 05 (manual): stall 1.1 N.m continuous, 1.8 N.m 175 s, 3 N.m 13 s, 6 N.m 1 s on a 70 x 70 Al plate; winding limit 135 C.
+No winding resistance in the manual: winding -> can is bracketed at 0.5, 1.5, 3 K/W (est).
+
+gryp (lymb pro / max)
+ heat
+  heat path (modelled): pads can->spines 1.32 W/K, motor mount 0.12 W/K; exposed spine flats 67 cm2, deck rim 10 cm2, shell 254 cm2
+  can -> ambient: 8.8 K/W enclosed vs 6.7 K/W on the manual's 70 x 70 plate
+  ambient 25 C, R_int 0.5 K/W: continuous stall 0.97 N.m ->  39 N/finger; metal at 122 C
+  ambient 25 C, R_int 1.5 K/W: continuous stall 0.98 N.m ->  39 N/finger; metal at 113 C
+  ambient 25 C, R_int 3.0 K/W: continuous stall 1.00 N.m ->  40 N/finger; metal at 102 C
+  ambient 40 C, R_int 0.5 K/W: continuous stall 0.90 N.m ->  36 N/finger; metal at 124 C
+  ambient 40 C, R_int 1.5 K/W: continuous stall 0.91 N.m ->  37 N/finger; metal at 116 C
+  ambient 40 C, R_int 3.0 K/W: continuous stall 0.93 N.m ->  37 N/finger; metal at 106 C
+  touch limit (metal <= 60 C) at 25 C ambient: continuous 0.62 N.m ->  25 N/finger, holds 1.27 kg (mu 0.5, SF 2)
+  touch limit (metal <= 60 C) at 40 C ambient: continuous 0.47 N.m ->  19 N/finger, holds 0.96 kg (mu 0.5, SF 2)
+  lymb pro, 0.39 kg payload left: needs 8 N/finger (mu 0.5, SF 2) = 0.19 N.m, 21% of the worst continuous; heat 4% of the limit
+    at that grip: 0.4 W; from cold (25 C) the bare metal reaches 60 C after ~626 min (lumped, no losses: a lower bound)
+  lymb max, 2.39 kg payload left: needs 47 N/finger (mu 0.5, SF 2) = 1.17 N.m, 130% of the worst continuous; heat 169% of the limit
+    at that grip: 15.2 W; from cold (25 C) the bare metal reaches 60 C after ~17 min (lumped, no losses: a lower bound)
+ strength
+  torque checked: 6.0 N.m (EduLite peak, 1 s at stall)
+  rack overhang past the plates at full open: 24.2 mm; jaw-tip give at the continuous grip 44 N: 0.06 mm
+  yaw: jaw 15 mm off the rack line -> 81 N side load on the bar / pinion at 6.0 N.m; tip error at 0.1 mm clearance 0.20 mm
+  6061 rack teeth, Lewis (continuous 1.1 N.m)                      11.3 MPa vs    96  ok (SF 8.5)
+  6061 rack teeth, Lewis (175 s 1.8 N.m)                           18.6 MPa vs    96  ok (SF 5.2)
+  6061 rack teeth, Lewis (checked N.m)                             61.9 MPa vs    96  ok (SF 1.6)
+  blade root bending, 3.2 thick, 20 wide, arm 26                  182.1 MPa vs   276  ok (SF 1.5)
+  carrier bending, 6.35 x 9, arm 45                               131.4 MPa vs   276  ok (SF 2.1)
+  rack-end screws, 2x M2.5 10.9 flat head, tension (moment 10.8 N.m)  416.6 MPa vs   830  ok (SF 2.0)
+  rack-end thread strip in 6061, M2.5 x 4.0 engaged                74.5 MPa vs   166  ok (SF 2.2)
+  tool plate -> top disc, 4x M3 (A2-70), tension (3.0 kg x3 at 135 mm)   71.3 MPa vs   450  ok (SF 6.3)
+  tool plate -> top disc thread strip in 6061, M3 x 3.17 engaged   20.0 MPa vs   166  ok (SF 8.3)
+  top disc -> EduLite back, 3x M3 x 8 deep (housing alloy TBC, 6061 assumed), thread strip    7.2 MPa vs   166  ok (SF 22.8)
+  rack bending at the plate edge (moment 10.77 N.m)                64.6 MPa vs   276  ok (SF 4.3)
+  standoff screw shear, reaction 6.0 N.m, M3 (A2 / 7075 >= 210 MPa shear)   14.4 MPa vs   210  ok (SF 14.6)
+ arm side
+  tool 598 g with the tool half; CoM 44 mm below the chuk flange (est); grasp point 114 mm below
+  moment at the flange, tool straight out: 0.26 N.m (v2: 576 g at ~45 mm = 0.25 N.m, README)
+
+gryp mini (lymb mini)
+ heat
+  heat path (modelled): pads can->spines 1.32 W/K, motor mount 0.12 W/K; exposed spine flats 11 cm2, deck rim 8 cm2, shell 234 cm2
+  can -> ambient: 17.4 K/W enclosed vs 6.7 K/W on the manual's 70 x 70 plate
+  ambient 25 C, R_int 0.5 K/W: continuous stall 0.70 N.m ->  35 N/finger; metal at 129 C
+  ambient 25 C, R_int 1.5 K/W: continuous stall 0.73 N.m ->  36 N/finger; metal at 124 C
+  ambient 25 C, R_int 3.0 K/W: continuous stall 0.76 N.m ->  38 N/finger; metal at 116 C
+  ambient 40 C, R_int 0.5 K/W: continuous stall 0.65 N.m ->  32 N/finger; metal at 130 C
+  ambient 40 C, R_int 1.5 K/W: continuous stall 0.67 N.m ->  34 N/finger; metal at 125 C
+  ambient 40 C, R_int 3.0 K/W: continuous stall 0.71 N.m ->  35 N/finger; metal at 119 C
+  touch limit (metal <= 60 C) at 25 C ambient: continuous 0.43 N.m ->  22 N/finger, holds 1.10 kg (mu 0.5, SF 2)
+  touch limit (metal <= 60 C) at 40 C ambient: continuous 0.33 N.m ->  16 N/finger, holds 0.83 kg (mu 0.5, SF 2)
+  lymb mini, 0.16 kg payload left: needs 3 N/finger (mu 0.5, SF 2) = 0.06 N.m, 10% of the worst continuous; heat 1% of the limit
+    at that grip: 0.0 W; from cold (25 C) the bare metal reaches 60 C after ~4193 min (lumped, no losses: a lower bound)
+ strength
+  torque checked: 3.8 N.m (firmware cap)
+  rack overhang past the plates at full open: 11.2 mm; jaw-tip give at the continuous grip 55 N: 0.04 mm
+  yaw: jaw 12 mm off the rack line -> 61 N side load on the bar / pinion at 3.8 N.m; tip error at 0.1 mm clearance 0.23 mm
+  6061 rack teeth, Lewis (continuous 1.1 N.m)                      17.7 MPa vs    96  ok (SF 5.4)
+  6061 rack teeth, Lewis (175 s 1.8 N.m)                           29.0 MPa vs    96  ok (SF 3.3)
+  6061 rack teeth, Lewis (checked N.m)                             61.2 MPa vs    96  ok (SF 1.6)
+  blade root bending, 3.2 thick, 16 wide, arm 19                  134.3 MPa vs   276  ok (SF 2.1)
+  carrier bending, 4.75 x 9, arm 36                               112.3 MPa vs   276  ok (SF 2.5)
+  rack-end screws, 2x M2.5 10.9 flat head, tension (moment 6.9 N.m)  342.9 MPa vs   830  ok (SF 2.4)
+  rack-end thread strip in 6061, M2.5 x 4.0 engaged                61.3 MPa vs   166  ok (SF 2.7)
+  tool plate -> top disc, 4x M3 (A2-70), tension (2.8 kg x3 at 117 mm)   58.8 MPa vs   450  ok (SF 7.6)
+  tool plate -> top disc thread strip in 6061, M3 x 2.03 engaged   25.8 MPa vs   166  ok (SF 6.4)
+  top disc -> EduLite back, 3x M3 x 8 deep (housing alloy TBC, 6061 assumed), thread strip    6.0 MPa vs   166  ok (SF 27.7)
+  rack bending at the plate edge (moment 6.88 N.m)                 80.7 MPa vs   276  ok (SF 3.4)
+  standoff screw shear, reaction 3.8 N.m, M3 (A2 / 7075 >= 210 MPa shear)    9.1 MPa vs   210  ok (SF 23.1)
+ arm side
+  tool 441 g with the tool half; CoM 37 mm below the chuk flange (est); grasp point 102 mm below
+  moment at the flange, tool straight out: 0.16 N.m (v2: 576 g at ~45 mm = 0.25 N.m, README)
