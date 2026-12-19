@@ -22,10 +22,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ARM = os.path.join(HERE, '..', 'arm')
 CACHE = os.path.join(HERE, '.lymb')
 # the arm per body (k1_structure VARIANTS[...]['arms']): its rose_fork environment, and the flank J1's face lands on.
-#   lymb       full: the Lymb Pro. Flank at |y| 186.6 (k1_design y_cap); a chest adapter fills side plate -> J1's back.
+#   lymb       full: the Lymb Pro. J1 bolts straight to the torso side plate (Cam 2026-12-18: shoulders in): flank =
+#              plate + J1 = 145.6, was 186.6 on the desk pedestal's 41 mm adapter tube. Shoulders 33 % of height, was 38.
 #   lymb-mini  mini: the lymb mini. No adapter: J1 (EL05) bolts to the torso side plate through its plate, where the
 #              body's own RS00 shoulder-pitch motor sat, and the chest's flank comes in to J1's face (flank(J)).
-ARMS = {'lymb': dict(env={'ROSE_ARM': 'v10'}, flank=186.6),
+ARMS = {'lymb': dict(env={'ROSE_ARM': 'v10'}, flank=None),
         'lymb-mini': dict(env={'ROSE_ARM': 'lymb-mini-body'}, flank=None, bare_j1=True)}
 # lymb-mini-body (arm b342e34, Cam 2026-12-18): the mini's body arm. No wrist pitch (J6 bolted, its drum and yoke gone),
 # J2 -> J4 175, J4 -> nub face 186: 361 mm, the full rose's arm-to-height ratio. The desk lymb mini (471 mm) hung to the knee.
@@ -141,7 +142,7 @@ def build(J, pose='rest', lift=0.0, fk=()):
         P = KS.upper_layout(J, side)
         sp = P['sp'][0]
         plate = _plate(J)
-        sig = hashlib.md5(json.dumps([_key(), KS.V['arms'], t, round(lift, 3), [sorted(q_.items()) for q_ in (fk[s] if fk else [])], sorted(qs[s].items()), [round(float(v), 3) for v in sp], round(plate, 3)]).encode()).hexdigest()[:12]
+        sig = hashlib.md5(json.dumps([_key(), KS.V['arms'], t, round(lift, 3), [sorted(q_.items()) for q_ in (fk[s] if fk else [])], sorted(qs[s].items()), [round(float(v), 3) for v in sp], round(plate, 3), round(flank(J), 3)]).encode()).hexdigest()[:12]
         if sig not in _MEM:
             os.makedirs(CACHE, exist_ok=True)
             fn = os.path.join(CACHE, 'arm-%s-%s.pkl' % (t, sig))

@@ -537,8 +537,12 @@ def design():
         z_ch = z_w1                                             # (the panel groove spans the chest)
     else:                                                       # full: the same sleek shell, from the waist-pitch hub up
         y_cap = dict(out)['cover-shoulderyoke.la'].bounds[1][1] + 2.0   # the mini's shaping: corners just over the shoulder drums
-        y_cap = 186.6                                           # lymb v10.3 interface: J1's output face = the flank
-        r_corner = 85.0 + 3.0                                   # lymb v10.3: J1 + its chest adapter (120 sq, corners r 85) + skin gap
+        import lymb_arms
+        if KS.V.get('arms'):
+            y_cap = lymb_arms.flank(J)                          # J1's output face = the flank; J1 on the side plate, no adapter
+            r_corner = lymb_arms.drum_r() + 3.0                 # J1's fixed drum skin + skin gap
+        else:                                                   # the body's own arms (lymb_check's comparison)
+            y_cap, r_corner = 186.6, 85.0 + 3.0
         zc1 = max(zc1, zs + 36.0 * Rk, zs + r_corner - 10.0 * Rk)  # the crown clears it (crown = zc1 + 10)
         chest = torso_shell(lo, hi, KS.CHEST(), z_ch, z_ch + 20.0 * Rk, zc1, zs, y_cap, Rk, r_corner)
         for t_, sy_ in (('l', 1.0), ('r', -1.0)):                # lymb v10's J1 output face sits flush on the flank: a gunmetal
@@ -546,7 +550,7 @@ def design():
             add(f'trim-j1ring.{t_}', tm(Manifold.cylinder(1.2, r_j1 + 2.0, r_j1 + 2.0, 96).translate((0, 0, -0.6))
                                         .__sub__(Manifold.cylinder(2.0, r_j1 - 3.0, r_j1 - 3.0, 96).translate((0, 0, -1.0)))
                                         .rotate((-90.0 * sy_, 0, 0)).translate((0.0, sy_ * (y_cap - 0.6), zs))))   # inlaid flush
-        # J1 cooling (Cam: no fans): J1 conducts into the chest frame through its adapter (gap pad); the arm's open ring on
+        # J1 cooling (Cam: no fans): J1 conducts into the chest frame through its foot (gap pad) on the side plate; the arm's open ring on
         # the J1 face breathes through an opening in the flank, framed by the inlaid gunmetal bezel
         r_j1 = dict(out)['cover-shoulderyoke.la'].bounds[1][2] - zs
         cuts_ = []

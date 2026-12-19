@@ -17,9 +17,9 @@ Placement is the one `arm/render_v10.scene_body2` used for the render Cam approv
 | | |
 |---|---|
 | J1 axis | the body's shoulder-pitch axis (x 0, z 434.3 in the body frame) |
-| J1 output face | flush on the flank, \|y\| 186.6 |
-| Chest adapter | 41.1 mm, from the torso side plate (\|y\| 87) to J1's back |
-| J2 axis | \|y\| 260.1 |
+| J1 output face | flush on the flank, \|y\| 145.6 |
+| Chest adapter | none: J1's foot bolts straight to the torso side plate (\|y\| 87). Was 41.1 mm (flank 186.6) until 2026-12-18 |
+| J2 axis | \|y\| 219.0 |
 | Reach | 625 mm from J2 to the chuk flange |
 
 `upper_layout()` and `KS.ARM()` are unchanged, so the arm session's exporter keeps reading the same shoulder points.
@@ -67,9 +67,16 @@ The arm's J1 carries a fixed drum skin of r 70 over \|y\| 134..173. The chest's 
 
 Standing overlaps at the zero, rest and carry poses, both sides, are in `checks/lymb-overlap.txt` (`lymb_overlap.py`): only a 0.1 cc touch between the turret skin and the flank bezel.
 
+## Shoulders in (2026-12-18)
+
+The desk pedestal's 41 mm adapter tube is gone: J1 bolts to the side plate, the flank comes in from 186.6 to 145.6
+and the shoulder span from 38 % to 33 % of height (T2 is about 29 %). J1 conducts straight into the side plate.
+Range of motion against the body (checks/lymb-rom.txt): J2 still free to 0; J3 upper-arm roll gives up 20 deg each way
+(left -110..160, was -130..170), the hand meeting the hip and pelvis covers sooner. Standing overlaps unchanged.
+arm/TORSO-INTERFACE.md (the arm's side) still describes the adapter.
+
 ## Not done
 
-- The chest adapter (side plate to J1's back, 41.1 mm) has no geometry or mass.
 - The arms export as posed static geometry: the vcad assembly has no arm joints.
 - Waist motion against the arms is not swept (the wrist already reaches the hip cover in the J3 sweep).
 - No whole-body mass model exists at full size, so there is no leg or balance check with the heavier arms.

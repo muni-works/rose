@@ -1,5 +1,5 @@
 lymb on rose full, per arm (skinned, nub). Motors: J1 RS04, J2 RS04, J3 RS04, J4 RS04, J6 RS02, J7 RS00
-  J2 axis at |y| 260.1, z 434.3 (J1 axis: same x, z); chest adapter 41.0 mm; J2 -> flange 625 mm
+  J2 axis at |y| 219.0, z 434.3 (J1 axis: same x, z); chest adapter 0.0 mm; J2 -> flange 625 mm
   link            kg   CoM below J2
   base          1.87           0 mm
   turret        0.77           2 mm
@@ -29,9 +29,9 @@ waist (RS04 each axis), the ARMS' share only; the chest and head come on top
   pitch, both arms straight out forward, 1.00 kg each hand    42.9 N.m   171 % of continuous, 36 % of peak
   pitch, both arms straight out forward, 1.58 kg each hand    50.0 N.m   200 % of continuous, 42 % of peak
   roll, one arm straight out sideways, 0.00 kg in the hand (other arm hanging)    15.3 N.m   61 % of continuous, 13 % of peak
-  roll, one arm straight out sideways, 1.00 kg in the hand (other arm hanging)    24.0 N.m   96 % of continuous, 20 % of peak
-  roll, one arm straight out sideways, 1.58 kg in the hand (other arm hanging)    29.0 N.m   116 % of continuous, 24 % of peak
+  roll, one arm straight out sideways, 1.00 kg in the hand (other arm hanging)    23.6 N.m   94 % of continuous, 20 % of peak
+  roll, one arm straight out sideways, 1.58 kg in the hand (other arm hanging)    28.4 N.m   114 % of continuous, 24 % of peak
 
 J1 can (motor + its printed ring, no foot plate) in the chest corner, zero pose
-  l: can 739 cc, inside the chest solid 0 cc, outside it 739.4 cc (|y| 134.4..186.6: the face at the flank)
-  r: can 739 cc, inside the chest solid 0 cc, outside it 739.4 cc (|y| 134.4..186.6: the face at the flank)
+  l: can 739 cc, inside the chest solid 0 cc, outside it 739.4 cc (|y| 93.4..145.6: the face at the flank)
+  r: can 739 cc, inside the chest solid 0 cc, outside it 739.4 cc (|y| 93.4..145.6: the face at the flank)
