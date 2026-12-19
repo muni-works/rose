@@ -67,3 +67,13 @@ drums still dominate. The 265/235 frame is not re-cut (fab_bones not run).
 - Modelled: skin range J2 -160..5 / J4 +-85 / J6 +-85 (v10 -165..0 / +-100 / +-70); coverage clean;
   mass 9.88 kg; J2 hold 1.55 kg (v10 1.58).
 - Still off: the upper's tuck end into the elbow reads as a stepped stub in side view - the one join that isn't neat yet.
+
+## Mock 4 (2026-12-19, Cam: "yes, try it"): `LYMB_ID=tube,bio,hide,flow,elbow`
+
+`v11-elbow.png`: v10 / flow / flow + elbow, 3/4 and side, white and black.
+
+- The upper owns J4 as well: it grows out of J2 and into J4 at full depth - shoulder to elbow is one tube with no
+  step. The forearm now tucks in at both ends (J4 and J6); the wrist still grows out of J6.
+- Modelled: skin range J2 -160..5 / J4 +-85 / J6 +-85 (same as flow); coverage clean; mass 9.88 kg; J2 hold 1.55 kg.
+- Trade: the elbow step moved rather than vanished - the forearm's start at J4 is now the tucked end. Reads cleaner in
+  3/4 (the bigger link is the continuous one), about even in pure side view.
