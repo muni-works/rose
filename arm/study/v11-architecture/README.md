@@ -60,3 +60,41 @@ roll); H1 is 4 ([humanoid.guide](https://humanoid.guide/?p=18118), [unitree.com/
 - If Cam wants v11: model **C** on paper first - a J4 drive placed at the upper arm's J3 end, with a four-bar to
   the elbow, using RS04 torque through the linkage ratio. Then check J4 range, J4 / J2 holds, and the elbow section
   that remains. Only then draw a shell.
+
+## 5. Option C modelled (2026-12-19, Cam: "yes, model C") - `elbow_c.py`, `concept_c2.py`, `c2-massing.png`
+
+The hold model (`elbow_c.py`) patches v10's own mass rows (fork_checks.masses) and reuses its ratings and derates.
+It reproduces v10 exactly: 1.58 / 5.65 / 2.68 / 4.77. **Modelled:**
+
+| | J4 motor at | upper roll | mass | J2 (payload) | J4 | J6 | roll | J2 self-moment |
+|---|---|---|---|---|---|---|---|---|
+| v10 | elbow (x 300) | J3 RS04 in the upper arm | 9.83 kg | 1.58 | 5.65 | 2.68 | 4.77 (J3) | 15.3 N m |
+| **C1** | x 228 (as far up the distal upper arm as an RS04 fits) | J3 RS04 | 9.99 kg | 1.67 | 5.65 | 2.68 | 4.77 | 14.7 N m |
+| **C2** | on the J2 axis, rods to the elbow | J5 RS02 in the forearm | 9.22 kg | **2.18** | 5.55 | 2.68 | 2.25 (J5) | 11.6 N m |
+
+- **C1 is not worth a transmission** (+0.09 kg). The upper-arm roll J3 sits between the shoulder and the elbow, so the
+  elbow motor can only slide 72 mm.
+- **C2 = the industrial 6-axis order** (yaw / pitch / pitch / roll / pitch / roll), as in the PUMA arm.
+  - J4's RS04 sits beside J2's on the shoulder axis. Two coupler rods on cranks 90 deg apart drive the elbow: no dead
+    point, full rotation, and the rods stay parallel to the upper arm.
+  - The 4.2 N m the elbow motor put on J2 goes to zero. The upper-arm roll becomes a forearm roll on an RS02 (Max's J5).
+  - Result: **+38 % payload (2.18 kg, J2-bound; J5 2.25 next) and 0.6 kg lighter.**
+- Rods (12 x 10 carbon, 35 mm cranks): 3.4 kN at the RS04's 120 N m peak with one rod at its dead point. Euler buckling
+  is 5.8 kN (x1.7): **go 14 x 12 for x2.8**. Stiffness is 14 kN m/rad, so 0.1 deg at the rated 25 N m. Preloaded rod
+  ends for zero backlash.
+- Look (massing, `c2-massing.png`, beside v10 in white and black):
+  - a big shoulder cluster (2 x RS04, 156 mm wide);
+  - a long, clean upper arm (~90 x 110 oval, the rods inside);
+  - a small elbow knuckle (r 46 vs v10's 63);
+  - a forearm with one roll seam, then v10's wrist.
+  - The hierarchy now steps down root to tip, and the elbow reads as a hinge.
+
+### Not checked yet
+
+- Skin range and coverage for C2. The massing is convex rings, not a skin.
+- Derates are v10's. J4 at the shoulder should cool better, so this is conservative.
+- **Kinematics on Rose:** the arm loses upper-arm (humeral) rotation and gains forearm rotation. For the desk arm that
+  is the standard layout. For Rose's humanoid arm, J1 is shoulder pitch, so the elbow can no longer swing about the
+  upper arm's axis. That is a behaviour change to weigh.
+- Cost and BOM: two cranks, two rods, four rod ends and an elbow bearing replace the J3 RS04 with an RS02. It's
+  probably a wash or cheaper.
