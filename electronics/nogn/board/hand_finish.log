@@ -56,3 +56,1208 @@ WB_CZ:R15.2            skip: path needs a rip-up that cannot be rerouted
 WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
 WB_SW:Q2.5             KEPT -> 47 unconnected
 end: 47 unconnected
+start: 47 unconnected, 86 hard; 46 candidate items
++1V8:U811.3            dropped: unconnected 47->47, new -
++1V8:C64.1             skip: path needs a rip-up that cannot be rerouted
++3V3:U812.5            skip: path needs a rip-up that cannot be rerouted
++5V:C110.1             dropped: unconnected 47->47, new -
++5V:C44.1              dropped: unconnected 47->47, new -
++5V:U22.7              skip: path needs a rip-up that cannot be rerouted
++5V:R34.1              skip: path needs a rip-up that cannot be rerouted
++5V:U21.7              skip: path needs a rip-up that cannot be rerouted
+CAM_PWR:U814.6         dropped: unconnected 47->47, new -
+CC1:C70.1              skip: path needs a rip-up that cannot be rerouted
+CC2:C71.1              skip: not attempted
+DESER_ERRB:R811.2      skip: no path
+EF_DVDT:U800.9         skip: path needs a rip-up that cannot be rerouted
+GND:C55.2              dropped: unconnected 47->47, new -
+HUB_CR:C132.1          dropped: unconnected 47->47, new -
+HUB_OCS:R137.2         dropped: unconnected 47->47, new -
+HUB_PLL:C131.1         dropped: unconnected 47->47, new -
+HUB_RST:C130.1         dropped: unconnected 47->47, new -
+I2S_SCLK:U1.199        KEPT -> 46 unconnected
+IMU_INT_1V8:U1.124     skip: path needs a rip-up that cannot be rerouted
+M2_FB:R45.1            dropped: unconnected 46->46, new -
+MIC_5V:C111.1          dropped: unconnected 46->46, new -
+MUTE_STATUS:U1.126     skip: path needs a rip-up that cannot be rerouted
+MUTE_SW:SW1.5          skip: path needs a rip-up that cannot be rerouted
+P5_BOOT:C42.1          dropped: unconnected 46->46, new -
+P5_SS:U6.14            skip: path needs a rip-up that cannot be rerouted
+PCIE1_CLKREQ:U1.182    skip: path needs a rip-up that cannot be rerouted
+PCIE_CLKREQ:J31.52     skip: path needs a rip-up that cannot be rerouted
+PCIE_RX3_P:J31.7       skip: path needs a rip-up that cannot be rerouted
+PCIE_TX1_P:U1.142      skip: path needs a rip-up that cannot be rerouted
+PCIE_TX3_P:C147.1      skip: path needs a rip-up that cannot be rerouted
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:U12.16         skip: path needs a rip-up that cannot be rerouted
+PD_3V3:U12.2           skip: path needs a rip-up that cannot be rerouted
+PD_SCL:U703.6          KEPT -> 45 unconnected
+RG_RXCTL:U851.15       dropped: unconnected 45->44, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_RXD1:U851.25        skip: path needs a rip-up that cannot be rerouted
+RG_TXCTL:U851.29       dropped: unconnected 45->44, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD0:U851.33        dropped: unconnected 45->44, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+T1_MDC:U851.1          skip: path needs a rip-up that cannot be rerouted
+T1_TRD_P:C881.1        dropped: unconnected 45->45, new -
+T1_XO:C873.1           dropped: unconnected 45->45, new -
+V12:C27.1              KEPT -> 44 unconnected
+VBUS_PD:C76.1          dropped: unconnected 44->44, new -
+WB_CZ:R15.2            skip: path needs a rip-up that cannot be rerouted
+WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
+end: 44 unconnected
+start: 207 unconnected, 283 hard; 143 candidate items
++1V8:U811.3            dropped: unconnected 207->207, new -
++1V8:C64.1             KEPT -> 206 unconnected
++1V8:U801.5            KEPT -> 205 unconnected
++1V8:U813.1            KEPT -> 204 unconnected
++3V3:C876.1            KEPT -> 203 unconnected
++3V3:C878.1            KEPT -> 202 unconnected
++3V3:U850.7            skip: not attempted
++3V3:C879.1            dropped: unconnected 202->202, new ['track_dangling']
++3V3:U30.15            KEPT -> 201 unconnected
++3V3:R60.1             KEPT -> 200 unconnected
++3V3:U851.11           KEPT -> 199 unconnected
++3V3:C869.1            KEPT -> 198 unconnected
++3V3:U850.11           dropped: unconnected 198->196, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
++3V3:U701.5            skip: not attempted
++3V3:U704.1            KEPT -> 197 unconnected
++3V3:R137.1            KEPT -> 196 unconnected
++3V3:U701.12           KEPT -> 195 unconnected
++3V3:U30.23            skip: not attempted
++3V3:U812.5            skip: not attempted
++3V3:C99.1             dropped: unconnected 195->195, new -
++3V3:C77.1             skip: not attempted
++3V3_M2:J31.2          KEPT -> 194 unconnected
++5V:C110.1             dropped: unconnected 194->194, new -
++5V:C44.1              dropped: unconnected 194->194, new -
++5V:U21.7              KEPT -> 193 unconnected
++5V:U801.3             KEPT -> 192 unconnected
++5V:R34.1              skip: path needs a rip-up that cannot be rerouted
++5V:L3.2               KEPT -> 191 unconnected
++5V_MOD:C36.1          KEPT -> 190 unconnected
+AMPL_SD:R112.2         KEPT -> 189 unconnected
+AMPR_SD:R113.2         KEPT -> 188 unconnected
+CAM_PWR:U814.5         dropped: unconnected 188->188, new -
+CAM_PWR:U814.6         KEPT -> 187 unconnected
+CANH:U801.7            KEPT -> 186 unconnected
+CC1:C70.1              skip: path needs a rip-up that cannot be rerouted
+CC2:U12.29             skip: not attempted
+CHG_VIN:C96.1          dropped: unconnected 186->186, new ['track_dangling']
+CHG_VIN:U18.4          skip: path needs a rip-up that cannot be rerouted
+COAXA:C823.1           KEPT -> 185 unconnected
+DBG_RX:J35.2           KEPT -> 184 unconnected
+DESER_CFG1:U810.8      KEPT -> 183 unconnected
+DESER_CFG1:R814.2      KEPT -> 182 unconnected
+DESER_CFG1:R815.1      KEPT -> 181 unconnected
+DESER_ERRB:R811.2      KEPT -> 180 unconnected
+DESER_PWDN:U812.4      KEPT -> 179 unconnected
+DESER_PWDN:U810.1      skip: not attempted
+DESER_PWDN_1V8:R816.1  KEPT -> 178 unconnected
+EF_DVDT:U800.9         KEPT -> 177 unconnected
+EF_FLT:R809.2          KEPT -> 176 unconnected
+EF_PGTH:R831.1         KEPT -> 175 unconnected
+EF_SHDN:R805.2         KEPT -> 174 unconnected
+FAN_PWM_1V8:U1.206     KEPT -> 173 unconnected
+FAN_PWM_1V8:Q30.1      KEPT -> 172 unconnected
+FAN_TACH:J30.3         KEPT -> 171 unconnected
+GND:C55.2              dropped: unconnected 171->171, new -
+HUB_CR:C132.1          dropped: unconnected 171->171, new -
+HUB_OCS:R137.2         dropped: unconnected 171->171, new -
+HUB_OCS:U30.17         skip: path needs a rip-up that cannot be rerouted
+HUB_PLL:C131.1         dropped: unconnected 171->171, new -
+HUB_RST:C130.1         dropped: unconnected 171->171, new -
+HUB_VBUSDET:U30.27     KEPT -> 170 unconnected
+IMU_INT_1V8:U1.124     KEPT -> 169 unconnected
+LAN_SW:L850.1          KEPT -> 168 unconnected
+M2_EN:U7.15            KEPT -> 167 unconnected
+M2_FB:R45.1            dropped: unconnected 167->167, new -
+M2_MODE:R42.2          KEPT -> 166 unconnected
+M2_SW:C52.2            KEPT -> 165 unconnected
+MIC_5V:C111.1          dropped: unconnected 165->165, new -
+MIC_ON:R110.1          KEPT -> 164 unconnected
+MUTE_STATUS:U1.126     skip: path needs a rip-up that cannot be rerouted
+MUTE_SW:SW1.5          KEPT -> 163 unconnected
+OR3_G:U17.5            skip: path needs a rip-up that cannot be rerouted
+P5_BOOT:C42.1          dropped: unconnected 163->163, new -
+P5_EN:U6.15            KEPT -> 162 unconnected
+P5_EN:R31.1            KEPT -> 161 unconnected
+P5_SS:U6.14            KEPT -> 160 unconnected
+PCIE1_CLKREQ:U1.182    KEPT -> 159 unconnected
+PCIE1_RST:U1.183       KEPT -> 158 unconnected
+PCIE1_RX_N:U1.167      KEPT -> 157 unconnected
+PCIE1_RX_P:U1.169      skip: path needs a rip-up that cannot be rerouted
+PCIE1_TX_P:C700.1      KEPT -> 156 unconnected
+PCIE1_TX_P:U1.174      skip: no path
+PCIE_CLKREQ:J31.52     skip: path needs a rip-up that cannot be rerouted
+PCIE_RX2_P:J31.19      dropped: unconnected 156->156, new ['track_dangling']
+PCIE_RX3_N:U1.155      KEPT -> 155 unconnected
+PCIE_RX3_P:J31.7       skip: path needs a rip-up that cannot be rerouted
+PCIE_TX0_N:U1.134      KEPT -> 154 unconnected
+PCIE_TX1_P:U1.142      KEPT -> 153 unconnected
+PCIE_TX2_N:U1.148      KEPT -> 152 unconnected
+PCIE_TX3_P:C147.1      skip: path needs a rip-up that cannot be rerouted
+PCIE_TXC0_N:C140.2     KEPT -> 151 unconnected
+PCIE_TXC2_P:C145.2     skip: not attempted
+PCIE_TXC3_P:C147.2     KEPT -> 150 unconnected
+PDC_IRQ:U12.18         KEPT -> 149 unconnected
+PDC_IRQ:R65.2          skip: not attempted
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:U12.16         skip: not attempted
+PD_1V5:U12.3           KEPT -> 148 unconnected
+PD_3V3:U12.2           KEPT -> 147 unconnected
+PD_DRAIN:U12.15        KEPT -> 146 unconnected
+PD_DRAIN:U12.40        KEPT -> 145 unconnected
+PD_SCL:U701.13         skip: no path
+PMIC_BBAT:C795.1       KEPT -> 144 unconnected
+PMIC_BBAT:U706.2       KEPT -> 143 unconnected
+RG_RXC:U850.12         dropped: unconnected 143->142, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_RXCTL:U851.15       KEPT -> 142 unconnected
+RG_RXD0:U851.26        KEPT -> 141 unconnected
+RG_RXD1:U851.25        skip: path needs a rip-up that cannot be rerouted
+RG_RXD2:U850.16        KEPT -> 140 unconnected
+RG_RXD2:U851.24        KEPT -> 138 unconnected
+RG_TXC:R864.2          dropped: unconnected 138->138, new -
+RG_TXCTL:U851.29       dropped: unconnected 138->137, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXC_S:U850.10       dropped: unconnected 138->137, new ['hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD0:U851.33        dropped: unconnected 138->137, new ['hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD1:U851.32        KEPT -> 137 unconnected
+RG_TXD2:U850.5         dropped: unconnected 137->136, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD3:U851.30        KEPT -> 136 unconnected
+SIOA_T:C824.2          KEPT -> 135 unconnected
+SPKL_P:U21.9           KEPT -> 134 unconnected
+T1_INT:U851.2          KEPT -> 133 unconnected
+T1_INT:R868.2          KEPT -> 132 unconnected
+T1_MDC:U851.1          skip: path needs a rip-up that cannot be rerouted
+T1_RST:U851.3          KEPT -> 131 unconnected
+T1_TRD_M:U851.13       KEPT -> 130 unconnected
+T1_TRD_P:C881.1        dropped: unconnected 130->130, new -
+T1_XI:R878.1           skip: not attempted
+T1_XO:C873.1           dropped: unconnected 130->130, new -
+V12:U4.3               KEPT -> 129 unconnected
+VBUS_PD:C76.1          dropped: unconnected 129->129, new -
+VSYS_OK:D1.2           dropped: unconnected 129->129, new ['track_dangling']
+VSYS_OR:U6.2           KEPT -> 128 unconnected
+VSYS_OR:Q15.5          KEPT -> 127 unconnected
+VSYS_OR:C53.1          KEPT -> 126 unconnected
+WB_BST:U3.17           KEPT -> 125 unconnected
+WB_CZ:R15.2            KEPT -> 124 unconnected
+WB_FB:C11.2            skip: not attempted
+WB_FB:C12.2            KEPT -> 123 unconnected
+WB_HO:U3.18            KEPT -> 122 unconnected
+WB_LO:Q2.4             skip: path needs a rip-up that cannot be rerouted
+WB_RT:R12.1            skip: not attempted
+WB_SW:U3.19            skip: path needs a rip-up that cannot be rerouted
+WB_UVLO:R10.2          KEPT -> 121 unconnected
+WB_UVLO:R11.1          KEPT -> 120 unconnected
+end: 120 unconnected
+start: 248 unconnected, 301 hard; 181 candidate items
++1V2_LAN:L850.2        skip: not attempted
++1V8:U811.3            dropped: unconnected 248->248, new -
++1V8:U9.5              dropped: unconnected 248->248, new ['track_dangling']
++1V8:U810.7            dropped: unconnected 248->248, new ['track_dangling']
++1V8:U704.5            dropped: unconnected 248->247, new ['track_dangling']
++1V8:C64.1             KEPT -> 247 unconnected
++1V8:U813.1            skip: not attempted
++1V8:C1.1              KEPT -> 246 unconnected
++3V3:C876.1            KEPT -> 245 unconnected
++3V3:C867.1            skip: not attempted
++3V3:U851.11           KEPT -> 243 unconnected
++3V3:U850.7            KEPT -> 242 unconnected
++3V3:C879.1            dropped: unconnected 242->242, new ['track_dangling']
++3V3:U30.15            KEPT -> 241 unconnected
++3V3:C878.1            KEPT -> 240 unconnected
++3V3:R60.1             skip: path needs a rip-up that cannot be rerouted
++3V3:C869.1            KEPT -> 239 unconnected
++3V3:R867.1            KEPT -> 238 unconnected
++3V3:C63.1             KEPT -> 236 unconnected
++3V3:U850.11           KEPT -> 232 unconnected
++3V3:U30.23            dropped: unconnected 232->231, new ['track_dangling']
++3V3:U701.12           KEPT -> 231 unconnected
++3V3:U9.1              KEPT -> 230 unconnected
++3V3:U30.36            skip: not attempted
++3V3:C77.1             dropped: unconnected 230->229, new ['track_dangling']
++3V3:U30.10            skip: not attempted
++3V3:R137.1            KEPT -> 229 unconnected
++3V3:R812.1            skip: not attempted
++3V3:U812.5            KEPT -> 228 unconnected
++3V3:C99.1             dropped: unconnected 228->228, new ['track_dangling']
++3V3:U705.1            skip: not attempted
++3V3:C61.1             dropped: unconnected 228->229, new ['track_dangling']
++3V3_M2:R44.1          KEPT -> 227 unconnected
++3V3_M2:J31.2          KEPT -> 226 unconnected
++3V3_M2:C55.1          dropped: unconnected 226->225, new ['track_dangling']
++3V3_M2:C148.1         dropped: unconnected 226->227, new ['track_dangling']
++5V:C110.1             dropped: unconnected 226->226, new -
++5V:C44.1              dropped: unconnected 226->226, new -
++5V:U21.7              KEPT -> 225 unconnected
++5V:U801.3             KEPT -> 224 unconnected
++5V:R34.1              KEPT -> 223 unconnected
++5V:L3.2               KEPT -> 222 unconnected
++5V_MOD:C36.1          KEPT -> 221 unconnected
+AMPL_SD:R112.2         KEPT -> 220 unconnected
+AMPR_SD:R113.2         KEPT -> 219 unconnected
+CAM0_SCL:U810.11       skip: no path
+CAM0_SDA:U810.10       KEPT -> 218 unconnected
+CAM_FSYNC:U810.27      KEPT -> 217 unconnected
+CAM_PWR:U814.5         dropped: unconnected 217->217, new -
+CAM_PWR:U814.6         KEPT -> 216 unconnected
+CAM_PWR_EN:R817.2      KEPT -> 215 unconnected
+CANH:U801.7            dropped: unconnected 215->215, new ['track_dangling']
+CC1:C70.1              skip: path needs a rip-up that cannot be rerouted
+CC2:U12.29             skip: not attempted
+CHG_VIN:C96.1          dropped: unconnected 215->215, new ['track_dangling']
+CHG_VIN:U18.4          KEPT -> 214 unconnected
+COAXA:C823.1           KEPT -> 213 unconnected
+DBG_RX:J35.2           KEPT -> 212 unconnected
+DESER_CFG1:U810.8      KEPT -> 211 unconnected
+DESER_CFG1:R814.2      skip: not attempted
+DESER_ERRB:R811.2      KEPT -> 210 unconnected
+DESER_PWDN:U812.4      KEPT -> 209 unconnected
+DESER_PWDN_1V8:R816.1  KEPT -> 208 unconnected
+EF_DVDT:U800.9         skip: path needs a rip-up that cannot be rerouted
+EF_FLT:R809.2          KEPT -> 207 unconnected
+EF_ILIM:U800.10        KEPT -> 206 unconnected
+EF_SHDN:R805.2         KEPT -> 204 unconnected
+FAN_PWM_1V8:U1.206     KEPT -> 203 unconnected
+FAN_PWM_1V8:Q30.1      skip: path needs a rip-up that cannot be rerouted
+FAN_TACH:J30.3         KEPT -> 202 unconnected
+FAN_TACH:U1.208        KEPT -> 201 unconnected
+GND:C55.2              dropped: unconnected 201->201, new -
+HUB_CFG2:U30.25        KEPT -> 200 unconnected
+HUB_CR:C132.1          dropped: unconnected 200->200, new -
+HUB_OCS:R137.2         dropped: unconnected 200->200, new -
+HUB_OCS:U30.13         KEPT -> 199 unconnected
+HUB_OCS:U30.17         KEPT -> 198 unconnected
+HUB_PLL:C131.1         dropped: unconnected 198->198, new -
+HUB_RBIAS:R132.1       KEPT -> 197 unconnected
+HUB_RST:C130.1         dropped: unconnected 197->197, new -
+HUB_UP_DN:U30.30       KEPT -> 196 unconnected
+HUB_UP_DP:U30.31       KEPT -> 195 unconnected
+HUB_UP_DP:U1.117       KEPT -> 194 unconnected
+HUB_VBUSDET:U30.27     KEPT -> 193 unconnected
+HUB_XI:U30.33          dropped: unconnected 193->192, new ['track_dangling']
+I2S_DOUT:U1.193        KEPT -> 192 unconnected
+I2S_FS:U21.14          KEPT -> 191 unconnected
+I2S_FS:U1.197          KEPT -> 190 unconnected
+IMU_INT_1V8:U1.124     KEPT -> 189 unconnected
+IMU_SA0:U701.1         KEPT -> 188 unconnected
+LAN_SW:L850.1          KEPT -> 187 unconnected
+M2_EN:U7.15            KEPT -> 186 unconnected
+M2_FB:R45.1            dropped: unconnected 186->186, new -
+M2_MODE:R42.2          KEPT -> 184 unconnected
+M2_PG:R46.2            KEPT -> 183 unconnected
+M2_SW:C52.2            KEPT -> 182 unconnected
+M2_VREG:C51.1          skip: not attempted
+MIC_5V:C111.1          dropped: unconnected 182->182, new -
+MIC_ON:R110.1          KEPT -> 181 unconnected
+MUTE_STATUS:U1.126     KEPT -> 180 unconnected
+MUTE_SW:SW1.5          KEPT -> 179 unconnected
+OR1_G:Q3.4             dropped: unconnected 179->179, new ['track_dangling']
+OR3_CAP:U17.1          KEPT -> 178 unconnected
+OR3_G:U17.5            skip: path needs a rip-up that cannot be rerouted
+P5_BOOT:C42.1          dropped: unconnected 178->178, new -
+P5_EN:U6.15            KEPT -> 177 unconnected
+P5_EN:R31.1            KEPT -> 176 unconnected
+P5_FB:R35.1            KEPT -> 175 unconnected
+P5_MODE:R32.2          KEPT -> 174 unconnected
+P5_PG:U6.16            KEPT -> 173 unconnected
+P5_SS:U6.14            skip: path needs a rip-up that cannot be rerouted
+PCIE1_CLKREQ:U1.182    skip: path needs a rip-up that cannot be rerouted
+PCIE1_RST:U1.183       KEPT -> 172 unconnected
+PCIE1_RX_N:U1.167      KEPT -> 171 unconnected
+PCIE1_RX_P:U1.169      skip: path needs a rip-up that cannot be rerouted
+PCIE1_TXC_N:C701.2     dropped: unconnected 171->171, new ['track_dangling']
+PCIE1_TX_P:C700.1      KEPT -> 170 unconnected
+PCIE1_TX_P:U1.174      skip: no path
+PCIE_CLKREQ:J31.52     skip: path needs a rip-up that cannot be rerouted
+PCIE_RX1_N:J31.29      dropped: unconnected 170->169, new ['items_not_allowed']
+PCIE_RX2_P:J31.19      dropped: unconnected 170->170, new ['track_dangling']
+PCIE_RX3_N:U1.155      KEPT -> 169 unconnected
+PCIE_RX3_P:J31.7       skip: path needs a rip-up that cannot be rerouted
+PCIE_TX0_N:U1.134      KEPT -> 168 unconnected
+PCIE_TX1_N:C142.1      skip: path needs a rip-up that cannot be rerouted
+PCIE_TX1_P:U1.142      KEPT -> 167 unconnected
+PCIE_TX2_N:U1.148      KEPT -> 166 unconnected
+PCIE_TX3_N:C146.1      KEPT -> 165 unconnected
+PCIE_TX3_P:C147.1      skip: path needs a rip-up that cannot be rerouted
+PCIE_TXC0_N:C140.2     KEPT -> 164 unconnected
+PCIE_TXC0_P:C141.2     skip: not attempted
+PCIE_TXC1_P:C143.2     KEPT -> 163 unconnected
+PCIE_TXC2_N:C144.2     skip: not attempted
+PCIE_TXC2_P:C145.2     skip: not attempted
+PCIE_TXC3_P:C147.2     KEPT -> 162 unconnected
+PDC_IRQ:U12.18         KEPT -> 161 unconnected
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:R64.2          KEPT -> 160 unconnected
+PDC_SDA:U12.16         skip: path needs a rip-up that cannot be rerouted
+PD_1V5:U12.4           KEPT -> 158 unconnected
+PD_3V3:U12.2           KEPT -> 157 unconnected
+PD_DRAIN:U12.40        KEPT -> 156 unconnected
+PD_DRAIN:U12.15        KEPT -> 155 unconnected
+PD_IRQ:U1.128          KEPT -> 154 unconnected
+PD_SCL:U701.13         KEPT -> 152 unconnected
+PD_SDA:U701.14         KEPT -> 151 unconnected
+PMIC_BBAT:C795.1       KEPT -> 150 unconnected
+PMIC_BBAT:U706.2       KEPT -> 149 unconnected
+RG_RXC:R865.2          KEPT -> 148 unconnected
+RG_RXCTL:U851.15       KEPT -> 147 unconnected
+RG_RXC_S:U851.27       KEPT -> 146 unconnected
+RG_RXD0:U851.26        skip: path needs a rip-up that cannot be rerouted
+RG_RXD1:U851.25        KEPT -> 145 unconnected
+RG_RXD2:U850.16        KEPT -> 144 unconnected
+RG_RXD2:U851.24        skip: path needs a rip-up that cannot be rerouted
+RG_RXD3:U850.17        KEPT -> 143 unconnected
+RG_TXC:R864.2          dropped: unconnected 143->143, new -
+RG_TXCTL:U851.29       dropped: unconnected 143->142, new ['clearance']
+RG_TXC_S:U850.10       dropped: unconnected 143->142, new ['hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD0:U851.33        dropped: unconnected 143->142, new ['clearance']
+RG_TXD1:U851.32        KEPT -> 142 unconnected
+RG_TXD2:U851.31        KEPT -> 141 unconnected
+RG_TXD3:U851.30        KEPT -> 140 unconnected
+SIOA_T:C824.2          KEPT -> 139 unconnected
+SPKL_P:U21.9           KEPT -> 138 unconnected
+SPKR_N:U22.10          KEPT -> 137 unconnected
+SPKR_P:U22.9           skip: path needs a rip-up that cannot be rerouted
+T1_INT:U851.2          KEPT -> 136 unconnected
+T1_INT:R868.2          KEPT -> 135 unconnected
+T1_MDC:U851.1          KEPT -> 134 unconnected
+T1_MDIO:U850.55        KEPT -> 133 unconnected
+T1_MP:C881.2           KEPT -> 132 unconnected
+T1_P21:U851.9          dropped: unconnected 132->132, new ['track_dangling']
+T1_RST:U851.3          KEPT -> 131 unconnected
+T1_TRD_M:U851.13       KEPT -> 130 unconnected
+T1_TRD_P:C881.1        dropped: unconnected 130->130, new -
+T1_XI:R878.1           KEPT -> 129 unconnected
+T1_XO:C873.1           dropped: unconnected 129->129, new -
+VBUS_PD:C76.1          dropped: unconnected 129->129, new -
+WB_CZ:R15.2            KEPT -> 128 unconnected
+WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
+end: 128 unconnected
+start: 210 unconnected, 237 hard; 166 candidate items
++1V2_LAN:U850.54       KEPT -> 209 unconnected
++1V8:U811.3            dropped: unconnected 209->209, new -
++1V8:U9.5              KEPT -> 208 unconnected
++1V8:U810.7            dropped: unconnected 208->207, new ['track_dangling']
++1V8:C64.1             skip: not attempted
++1V8:U813.1            KEPT -> 207 unconnected
++3V3:C876.1            dropped: unconnected 207->207, new -
++3V3:U701.5            KEPT -> 206 unconnected
++3V3:U701.8            KEPT -> 203 unconnected
++3V3:U850.7            dropped: unconnected 203->203, new ['track_dangling']
++3V3:R867.1            KEPT -> 202 unconnected
++3V3:C878.1            KEPT -> 201 unconnected
++3V3:R60.1             KEPT -> 200 unconnected
++3V3:C879.1            dropped: unconnected 200->199, new ['track_dangling']
++3V3:C869.1            KEPT -> 199 unconnected
++3V3:C63.1             KEPT -> 197 unconnected
++3V3:C877.1            KEPT -> 196 unconnected
++3V3:C867.1            KEPT -> 195 unconnected
++3V3:U9.1              KEPT -> 194 unconnected
++3V3:U30.36            KEPT -> 193 unconnected
++3V3:C77.1             dropped: unconnected 193->193, new ['track_dangling']
++3V3:U30.15            KEPT -> 192 unconnected
++3V3:U30.29            skip: not attempted
++3V3:R137.1            skip: not attempted
++3V3:R868.1            KEPT -> 191 unconnected
++3V3:U701.12           skip: not attempted
++3V3:U850.11           KEPT -> 190 unconnected
++3V3:U30.23            KEPT -> 189 unconnected
++3V3:U851.11           KEPT -> 188 unconnected
++3V3:R812.1            skip: not attempted
++3V3:U704.1            KEPT -> 187 unconnected
++3V3:C99.1             dropped: unconnected 187->187, new ['track_dangling']
++3V3:R809.1            KEPT -> 186 unconnected
++3V3:U703.8            KEPT -> 185 unconnected
++3V3:U705.1            KEPT -> 184 unconnected
++3V3:C61.1             dropped: unconnected 184->185, new ['track_dangling']
++3V3_M2:J31.12         KEPT -> 183 unconnected
++3V3_M2:C702.1         dropped: unconnected 183->182, new ['track_dangling']
++3V3_M2:C54.1          KEPT -> 182 unconnected
++3V3_M2:C148.1         dropped: unconnected 182->182, new ['track_dangling']
++3V3_M2:C55.1          dropped: unconnected 182->182, new ['track_dangling']
++5V:C110.1             dropped: unconnected 182->182, new -
++5V:C44.1              dropped: unconnected 182->182, new -
++5V:U21.7              skip: path needs a rip-up that cannot be rerouted
++5V:U801.3             KEPT -> 181 unconnected
++5V:R34.1              skip: not attempted
++5V:L3.2               KEPT -> 180 unconnected
++5V_MOD:C36.1          KEPT -> 179 unconnected
+ALS_INT_1V8:U1.212     KEPT -> 178 unconnected
+AMPL_SD:R112.2         KEPT -> 177 unconnected
+AMPR_SD:R113.2         KEPT -> 176 unconnected
+CAM0_SCL:U810.11       KEPT -> 175 unconnected
+CAM0_SCL:U1.213        KEPT -> 174 unconnected
+CAM0_SDA:U810.10       KEPT -> 173 unconnected
+CAM_CT:C820.1          KEPT -> 172 unconnected
+CAM_FSYNC:U813.4       KEPT -> 171 unconnected
+CAM_PWR:U814.5         dropped: unconnected 171->171, new -
+CAM_PWR:U814.6         KEPT -> 170 unconnected
+CAM_PWR_EN:R817.2      KEPT -> 169 unconnected
+CANH:U801.7            dropped: unconnected 169->169, new ['track_dangling']
+CANL:U801.6            KEPT -> 168 unconnected
+CC1:C70.1              skip: path needs a rip-up that cannot be rerouted
+CC2:U12.29             skip: not attempted
+CHG_VIN:C96.1          dropped: unconnected 168->168, new ['track_dangling']
+CHG_VIN:U18.4          skip: path needs a rip-up that cannot be rerouted
+CHUK_48V:R803.1        skip: not attempted
+CHUK_EN:R805.1         KEPT -> 167 unconnected
+COAXA:C823.1           KEPT -> 166 unconnected
+DBG_RX:J35.2           KEPT -> 165 unconnected
+DBG_TX:U1.236          KEPT -> 164 unconnected
+DESER_CFG1:U810.8      KEPT -> 163 unconnected
+DESER_CFG1:R814.2      skip: not attempted
+DESER_ERRB:R811.2      KEPT -> 162 unconnected
+DESER_PWDN:U812.4      KEPT -> 161 unconnected
+DESER_PWDN_1V8:R816.1  KEPT -> 160 unconnected
+DESER_PWDN_1V8:U812.2  KEPT -> 159 unconnected
+DOCK_PGOOD:R17.2       KEPT -> 158 unconnected
+EF_DVDT:U800.9         skip: path needs a rip-up that cannot be rerouted
+EF_FLT:R809.2          KEPT -> 157 unconnected
+EF_ILIM:U800.10        skip: path needs a rip-up that cannot be rerouted
+EF_OVP:U800.7          skip: path needs a rip-up that cannot be rerouted
+EF_SHDN:R805.2         KEPT -> 155 unconnected
+EF_SHDN:U800.12        skip: path needs a rip-up that cannot be rerouted
+FAN_PWM_1V8:U1.206     KEPT -> 154 unconnected
+FAN_PWM_1V8:Q30.1      skip: path needs a rip-up that cannot be rerouted
+FAN_TACH:J30.3         KEPT -> 153 unconnected
+FAN_TACH:U1.208        KEPT -> 152 unconnected
+GND:C55.2              dropped: unconnected 152->152, new -
+HUB_CFG0:R133.1        KEPT -> 151 unconnected
+HUB_CFG2:U30.25        KEPT -> 150 unconnected
+HUB_CR:C132.1          dropped: unconnected 150->150, new -
+HUB_OCS:R137.2         dropped: unconnected 150->150, new -
+HUB_OCS:U30.17         KEPT -> 149 unconnected
+HUB_PLL:C131.1         dropped: unconnected 149->149, new -
+HUB_RBIAS:R132.1       KEPT -> 148 unconnected
+HUB_RST:C130.1         dropped: unconnected 148->148, new -
+HUB_UP_DN:U30.30       KEPT -> 147 unconnected
+HUB_UP_DP:U30.31       KEPT -> 146 unconnected
+HUB_UP_DP:U1.117       KEPT -> 145 unconnected
+HUB_VBUSDET:U30.27     KEPT -> 144 unconnected
+HUB_XI:C133.1          KEPT -> 143 unconnected
+HUB_XI:U30.33          skip: not attempted
+HUB_XO:U30.32          skip: path needs a rip-up that cannot be rerouted
+HUB_XO:C134.1          skip: path needs a rip-up that cannot be rerouted
+I2S_DOUT:U1.193        KEPT -> 142 unconnected
+I2S_FS:U21.14          KEPT -> 141 unconnected
+I2S_FS:U1.197          KEPT -> 140 unconnected
+IMU_INT_1V8:U1.124     KEPT -> 139 unconnected
+IMU_SA0:U701.1         KEPT -> 138 unconnected
+LAN_SW:L850.1          KEPT -> 137 unconnected
+LAN_XO:C871.1          KEPT -> 136 unconnected
+M2_BOOT:C52.1          KEPT -> 135 unconnected
+M2_EN:U7.15            KEPT -> 134 unconnected
+M2_FB:R45.1            dropped: unconnected 134->134, new -
+M2_MODE:R42.2          KEPT -> 132 unconnected
+M2_PG:R46.2            KEPT -> 131 unconnected
+M2_SW:C52.2            KEPT -> 130 unconnected
+M2_VREG:C51.1          skip: not attempted
+MIC_5V:C111.1          dropped: unconnected 130->130, new -
+MIC_ON:R110.1          KEPT -> 129 unconnected
+MUTE_STATUS:U1.126     KEPT -> 128 unconnected
+MUTE_SW:SW1.5          KEPT -> 127 unconnected
+OR1_G:Q3.4             dropped: unconnected 127->127, new ['track_dangling']
+OR3_CAP:C94.1          KEPT -> 126 unconnected
+OR3_CAP:U17.1          KEPT -> 125 unconnected
+OR3_G:U17.5            KEPT -> 124 unconnected
+P5_BOOT:C42.1          dropped: unconnected 124->124, new -
+P5_EN:R31.1            KEPT -> 123 unconnected
+P5_EN:U6.15            KEPT -> 122 unconnected
+P5_FB:R35.1            dropped: unconnected 122->122, new -
+P5_FB:U6.13            KEPT -> 120 unconnected
+P5_MODE:U6.18          KEPT -> 119 unconnected
+P5_MODE:R32.2          KEPT -> 118 unconnected
+P5_PG:U6.16            skip: path needs a rip-up that cannot be rerouted
+P5_SS:U6.14            skip: path needs a rip-up that cannot be rerouted
+P5_SW:U6.6             KEPT -> 117 unconnected
+P5_VREG:U6.17          skip: path needs a rip-up that cannot be rerouted
+PCIE1_CLKREQ:U1.182    KEPT -> 116 unconnected
+PCIE1_CLK_P:J701.47    KEPT -> 115 unconnected
+PCIE1_RST:U1.183       KEPT -> 114 unconnected
+PCIE1_RX_N:U1.167      KEPT -> 113 unconnected
+PCIE1_RX_P:U1.169      skip: path needs a rip-up that cannot be rerouted
+PCIE1_TXC_N:C701.2     dropped: unconnected 113->113, new ['track_dangling']
+PCIE1_TX_P:C700.1      KEPT -> 112 unconnected
+PCIE1_TX_P:U1.174      dropped: unconnected 112->112, new ['track_dangling']
+PCIE_CLKREQ:J31.52     skip: path needs a rip-up that cannot be rerouted
+PCIE_CLK_N:U1.160      skip: path needs a rip-up that cannot be rerouted
+PCIE_RST:J31.50        KEPT -> 111 unconnected
+PCIE_RX1_N:J31.29      dropped: unconnected 111->110, new ['items_not_allowed']
+PCIE_RX2_P:J31.19      KEPT -> 110 unconnected
+PCIE_RX3_P:J31.7       skip: path needs a rip-up that cannot be rerouted
+PCIE_TX1_P:U1.142      skip: path needs a rip-up that cannot be rerouted
+PCIE_TX3_P:C147.1      skip: path needs a rip-up that cannot be rerouted
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:U12.16         skip: path needs a rip-up that cannot be rerouted
+PD_3V3:U12.2           KEPT -> 109 unconnected
+RG_RXCTL:U851.15       skip: path needs a rip-up that cannot be rerouted
+RG_RXD1:U851.25        skip: path needs a rip-up that cannot be rerouted
+RG_TXCTL:U851.29       dropped: unconnected 109->108, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD0:U851.33        dropped: unconnected 109->108, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+T1_MDC:U851.1          skip: path needs a rip-up that cannot be rerouted
+T1_TRD_P:C881.1        dropped: unconnected 109->109, new -
+T1_XO:C873.1           dropped: unconnected 109->109, new -
+VBUS_PD:C76.1          dropped: unconnected 109->109, new -
+WB_CZ:R15.2            dropped: unconnected 109->108, new ['track_dangling']
+WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
+end: 109 unconnected
+start: 195 unconnected, 193 hard; 150 candidate items
++1V2_LAN:U850.54       KEPT -> 194 unconnected
++1V8:U811.3            dropped: unconnected 194->194, new -
++1V8:C813.1            dropped: unconnected 194->194, new -
++1V8:U812.1            KEPT -> 193 unconnected
++1V8:U810.7            KEPT -> 191 unconnected
++1V8:U801.5            dropped: unconnected 191->191, new ['track_dangling']
++1V8:U9.5              skip: not attempted
++1V8:C64.1             KEPT -> 189 unconnected
++1V8:U704.5            KEPT -> 188 unconnected
++1V8:U813.1            KEPT -> 187 unconnected
++3V3:C876.1            KEPT -> 186 unconnected
++3V3:C880.1            KEPT -> 185 unconnected
++3V3:C867.1            KEPT -> 183 unconnected
++3V3:U851.22           KEPT -> 182 unconnected
++3V3:U30.23            skip: not attempted
++3V3:U812.5            KEPT -> 180 unconnected
++3V3:U850.18           KEPT -> 178 unconnected
++3V3:C869.1            KEPT -> 177 unconnected
++3V3:R814.1            KEPT -> 175 unconnected
++3V3:C707.1            dropped: unconnected 175->174, new ['track_dangling']
++3V3:C877.1            KEPT -> 174 unconnected
++3V3:U850.11           skip: not attempted
++3V3:R867.1            KEPT -> 172 unconnected
++3V3:U701.8            KEPT -> 171 unconnected
++3V3:U850.7            dropped: unconnected 171->171, new ['track_dangling']
++3V3:C77.1             dropped: unconnected 171->170, new ['track_dangling']
++3V3:R60.1             KEPT -> 170 unconnected
++3V3:C63.1             KEPT -> 168 unconnected
++3V3:U30.4             skip: not attempted
++3V3:U30.10            KEPT -> 167 unconnected
++3V3:C878.1            KEPT -> 166 unconnected
++3V3:U30.15            KEPT -> 165 unconnected
++3V3:C704.1            KEPT -> 164 unconnected
++3V3:R812.1            KEPT -> 163 unconnected
++3V3:U30.29            KEPT -> 162 unconnected
++3V3:U851.11           skip: not attempted
++3V3:U9.1              KEPT -> 161 unconnected
++3V3:C99.1             dropped: unconnected 161->161, new ['track_dangling']
++3V3:R809.1            KEPT -> 160 unconnected
++3V3:U702.1            skip: not attempted
++3V3:U703.8            KEPT -> 159 unconnected
++3V3:U705.1            KEPT -> 158 unconnected
++3V3:C61.1             dropped: unconnected 158->159, new ['track_dangling']
++3V3_M2:J31.4          KEPT -> 156 unconnected
++3V3_M2:J31.2          dropped: unconnected 156->156, new -
++3V3_M2:R44.1          KEPT -> 154 unconnected
++3V3_M2:C54.1          skip: not attempted
++3V3_M2:C702.1         KEPT -> 153 unconnected
++3V3_M2:J701.72        skip: not attempted
++5V:C110.1             dropped: unconnected 153->153, new -
++5V:C44.1              dropped: unconnected 153->153, new -
++5V:U801.3             dropped: unconnected 153->153, new ['track_dangling']
++5V:U21.7              skip: path needs a rip-up that cannot be rerouted
++5V:R34.1              skip: path needs a rip-up that cannot be rerouted
++5V:U21.8              KEPT -> 151 unconnected
++5V_MOD:C36.1          KEPT -> 150 unconnected
+ALS_INT:U705.2         skip: path needs a rip-up that cannot be rerouted
+ALS_INT_1V8:U1.212     KEPT -> 149 unconnected
+AMPL_SD:R112.2         KEPT -> 148 unconnected
+AMPR_SD:R113.2         KEPT -> 147 unconnected
+CAM0_SCL:U810.11       KEPT -> 146 unconnected
+CAM0_SCL:U1.213        KEPT -> 145 unconnected
+CAM0_SDA:U810.10       skip: no path
+CAM_CT:C820.1          KEPT -> 144 unconnected
+CAM_FSYNC:U813.4       KEPT -> 143 unconnected
+CAM_FSYNC_1V8:U1.118   KEPT -> 142 unconnected
+CAM_PWR:U814.6         KEPT -> 141 unconnected
+CAM_PWR:L813.2         KEPT -> 140 unconnected
+CAM_PWR_EN:R817.2      KEPT -> 139 unconnected
+CANH:U801.7            KEPT -> 138 unconnected
+CANL:U801.6            KEPT -> 137 unconnected
+CAN_STBY:U801.8        KEPT -> 136 unconnected
+CC1:C70.1              skip: path needs a rip-up that cannot be rerouted
+CC2:U12.29             skip: not attempted
+CHG_VIN:U17.4          KEPT -> 135 unconnected
+CHG_VIN:C96.1          dropped: unconnected 135->135, new ['track_dangling']
+CHUK_48V:R803.1        KEPT -> 134 unconnected
+CHUK_EN:R805.1         KEPT -> 133 unconnected
+COAXA:C823.1           KEPT -> 132 unconnected
+DBG_RX:J35.2           KEPT -> 131 unconnected
+DBG_TX:U1.236          KEPT -> 130 unconnected
+DESER_CFG1:R814.2      KEPT -> 129 unconnected
+DESER_CFG1:R815.1      KEPT -> 128 unconnected
+DESER_ERRB:R811.2      KEPT -> 127 unconnected
+DESER_PWDN:U812.4      KEPT -> 126 unconnected
+DESER_PWDN_1V8:R816.1  KEPT -> 125 unconnected
+DESER_PWDN_1V8:U812.2  KEPT -> 124 unconnected
+DESER_X1:U810.12       dropped: unconnected 124->124, new ['track_dangling']
+DOCK_PGOOD:R17.2       KEPT -> 123 unconnected
+EF_DVDT:U800.9         skip: path needs a rip-up that cannot be rerouted
+EF_FLT:R809.2          KEPT -> 122 unconnected
+EF_ILIM:U800.10        skip: path needs a rip-up that cannot be rerouted
+EF_IMON:R808.1         skip: not attempted
+EF_OVP:U800.7          skip: path needs a rip-up that cannot be rerouted
+EF_OVP:R803.2          KEPT -> 121 unconnected
+EF_PGTH:R831.1         KEPT -> 120 unconnected
+EF_SHDN:R805.2         KEPT -> 118 unconnected
+EF_SHDN:U800.12        skip: path needs a rip-up that cannot be rerouted
+EF_UVLO:U800.6         KEPT -> 117 unconnected
+ESTOP_RUN_1V8:Q800.1   KEPT -> 116 unconnected
+FAN_PWM_1V8:U1.206     KEPT -> 115 unconnected
+FAN_PWM_1V8:Q30.1      KEPT -> 114 unconnected
+FAN_TACH:J30.3         KEPT -> 113 unconnected
+FAN_TACH:U1.208        KEPT -> 112 unconnected
+GND:C55.2              dropped: unconnected 112->112, new -
+HDQ_1V8:Q790.2         KEPT -> 111 unconnected
+HUB_CFG0:R133.1        KEPT -> 110 unconnected
+HUB_CFG1:R134.1        KEPT -> 109 unconnected
+HUB_CFG2:U30.25        KEPT -> 108 unconnected
+HUB_CR:C132.1          dropped: unconnected 108->108, new -
+HUB_LP:U30.28          KEPT -> 107 unconnected
+HUB_OCS:R137.2         dropped: unconnected 107->107, new -
+HUB_OCS:U30.17         KEPT -> 105 unconnected
+HUB_PLL:C131.1         dropped: unconnected 105->105, new -
+HUB_RBIAS:R132.1       KEPT -> 104 unconnected
+HUB_RST:C130.1         dropped: unconnected 104->104, new -
+HUB_UP_DN:U30.30       KEPT -> 103 unconnected
+HUB_UP_DP:U30.31       KEPT -> 102 unconnected
+HUB_UP_DP:U1.117       KEPT -> 101 unconnected
+HUB_VBUSDET:U30.27     KEPT -> 100 unconnected
+HUB_XI:C133.1          KEPT -> 99 unconnected
+HUB_XI:U30.33          KEPT -> 98 unconnected
+HUB_XO:C134.1          skip: path needs a rip-up that cannot be rerouted
+HUB_XO:U30.32          skip: path needs a rip-up that cannot be rerouted
+I2S_DOUT:U1.193        KEPT -> 97 unconnected
+IMU_INT_1V8:U1.124     skip: path needs a rip-up that cannot be rerouted
+M2_FB:R45.1            dropped: unconnected 97->97, new -
+MIC_5V:C111.1          dropped: unconnected 97->97, new -
+MUTE_STATUS:U1.126     skip: path needs a rip-up that cannot be rerouted
+MUTE_SW:SW1.5          KEPT -> 96 unconnected
+P5_BOOT:C42.1          dropped: unconnected 96->96, new -
+P5_SS:U6.14            skip: path needs a rip-up that cannot be rerouted
+PCIE1_CLKREQ:U1.182    KEPT -> 95 unconnected
+PCIE_CLKREQ:J31.52     skip: path needs a rip-up that cannot be rerouted
+PCIE_RX3_P:J31.7       KEPT -> 94 unconnected
+PCIE_TX1_P:U1.142      skip: path needs a rip-up that cannot be rerouted
+PCIE_TX3_P:C147.1      skip: path needs a rip-up that cannot be rerouted
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:U12.16         KEPT -> 93 unconnected
+PD_3V3:U12.2           KEPT -> 92 unconnected
+RG_RXCTL:U851.15       skip: path needs a rip-up that cannot be rerouted
+RG_RXD1:U851.25        skip: path needs a rip-up that cannot be rerouted
+RG_TXCTL:U851.29       dropped: unconnected 92->91, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD0:U851.33        dropped: unconnected 92->91, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+T1_MDC:U851.1          skip: path needs a rip-up that cannot be rerouted
+T1_TRD_P:C881.1        dropped: unconnected 92->92, new -
+T1_XO:C873.1           dropped: unconnected 92->92, new -
+VBUS_PD:C76.1          dropped: unconnected 92->92, new -
+WB_CZ:R15.2            KEPT -> 91 unconnected
+WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
+end: 91 unconnected
+start: 207 unconnected, 283 hard; 151 candidate items
++1V8:U811.3            dropped: unconnected 207->207, new -
++1V8:C64.1             KEPT -> 206 unconnected
++1V8:U801.5            KEPT -> 205 unconnected
++1V8:U813.1            KEPT -> 204 unconnected
++3V3:C876.1            KEPT -> 203 unconnected
++3V3:C878.1            KEPT -> 202 unconnected
++3V3:U850.7            skip: not attempted
++3V3:C879.1            KEPT -> 201 unconnected
++3V3:U30.15            KEPT -> 198 unconnected
++3V3:R60.1             KEPT -> 197 unconnected
++3V3:U851.11           KEPT -> 196 unconnected
++3V3:C869.1            KEPT -> 195 unconnected
++3V3:U850.11           skip: not attempted
++3V3:U701.5            skip: not attempted
++3V3:U704.1            skip: not attempted
++3V3:R137.1            skip: not attempted
++3V3:U701.12           KEPT -> 193 unconnected
++3V3:U30.23            skip: not attempted
++3V3:U812.5            KEPT -> 192 unconnected
++3V3:C99.1             dropped: unconnected 192->192, new ['track_dangling']
++3V3:C77.1             skip: not attempted
++3V3_M2:J31.2          KEPT -> 191 unconnected
++5V:C110.1             dropped: unconnected 191->191, new -
++5V:C44.1              dropped: unconnected 191->191, new -
++5V:U21.7              KEPT -> 190 unconnected
++5V:U801.3             KEPT -> 189 unconnected
++5V:R34.1              skip: path needs a rip-up that cannot be rerouted
++5V:L3.2               skip: path needs a rip-up that cannot be rerouted
++5V_MOD:C36.1          skip: not attempted
+AMPL_SD:R112.2         KEPT -> 188 unconnected
+AMPR_SD:R113.2         KEPT -> 187 unconnected
+CAM_FSYNC_1V8:U1.118   KEPT -> 186 unconnected
+CAM_PWR:U814.5         dropped: unconnected 186->186, new -
+CAM_PWR:U814.6         KEPT -> 185 unconnected
+CANH:U801.7            KEPT -> 184 unconnected
+CC1:C70.1              skip: path needs a rip-up that cannot be rerouted
+CC2:C71.1              skip: path needs a rip-up that cannot be rerouted
+CHG_VIN:C96.1          dropped: unconnected 184->184, new ['track_dangling']
+CHG_VIN:U18.4          skip: path needs a rip-up that cannot be rerouted
+COAXA:C823.1           KEPT -> 183 unconnected
+DBG_RX:J35.2           KEPT -> 182 unconnected
+DESER_CFG1:U810.8      KEPT -> 181 unconnected
+DESER_CFG1:R814.2      KEPT -> 180 unconnected
+DESER_CFG1:R815.1      KEPT -> 179 unconnected
+DESER_ERRB:R811.2      KEPT -> 178 unconnected
+DESER_PWDN:U812.4      KEPT -> 177 unconnected
+DESER_PWDN:U810.1      KEPT -> 176 unconnected
+DESER_PWDN_1V8:R816.1  KEPT -> 175 unconnected
+EF_DVDT:U800.9         KEPT -> 174 unconnected
+EF_FLT:R809.2          KEPT -> 173 unconnected
+EF_PGTH:R831.1         skip: not attempted
+EF_SHDN:R805.2         KEPT -> 172 unconnected
+FAN_PWM_1V8:U1.206     KEPT -> 171 unconnected
+FAN_PWM_1V8:Q30.1      KEPT -> 170 unconnected
+FAN_TACH:J30.3         KEPT -> 169 unconnected
+GND:C55.2              dropped: unconnected 169->169, new -
+HUB_CR:C132.1          dropped: unconnected 169->169, new -
+HUB_OCS:R137.2         dropped: unconnected 169->169, new -
+HUB_OCS:U30.17         skip: path needs a rip-up that cannot be rerouted
+HUB_PLL:C131.1         dropped: unconnected 169->169, new -
+HUB_RST:C130.1         dropped: unconnected 169->169, new -
+HUB_UP_DP:U1.117       KEPT -> 168 unconnected
+HUB_VBUSDET:U30.27     KEPT -> 167 unconnected
+I2S_DOUT:U1.193        KEPT -> 166 unconnected
+IMU_INT_1V8:U1.124     KEPT -> 165 unconnected
+LAN_SW:L850.1          KEPT -> 164 unconnected
+M2_EN:U7.15            KEPT -> 163 unconnected
+M2_FB:R45.1            dropped: unconnected 163->163, new -
+M2_MODE:R42.2          KEPT -> 162 unconnected
+M2_PG:R46.2            KEPT -> 161 unconnected
+M2_SW:C52.2            KEPT -> 160 unconnected
+M2_VREG:C51.1          KEPT -> 159 unconnected
+MIC_5V:C111.1          dropped: unconnected 159->159, new -
+MIC_ON:R110.1          KEPT -> 158 unconnected
+MUTE_STATUS:U1.126     KEPT -> 157 unconnected
+MUTE_SW:SW1.5          KEPT -> 156 unconnected
+OR3_CAP:C94.1          skip: not attempted
+OR3_G:U17.5            skip: path needs a rip-up that cannot be rerouted
+P5_BOOT:C42.1          dropped: unconnected 156->156, new -
+P5_EN:U6.15            KEPT -> 155 unconnected
+P5_EN:R31.1            KEPT -> 154 unconnected
+P5_SS:U6.14            KEPT -> 153 unconnected
+PCIE1_CLKREQ:U1.182    KEPT -> 152 unconnected
+PCIE1_RST:U1.183       KEPT -> 151 unconnected
+PCIE1_RX_N:U1.167      KEPT -> 150 unconnected
+PCIE1_RX_P:U1.169      skip: path needs a rip-up that cannot be rerouted
+PCIE1_TX_P:C700.1      KEPT -> 149 unconnected
+PCIE1_TX_P:U1.174      skip: path needs a rip-up that cannot be rerouted
+PCIE_CLKREQ:J31.52     skip: path needs a rip-up that cannot be rerouted
+PCIE_RX1_N:J31.29      skip: not attempted
+PCIE_RX2_P:J31.19      dropped: unconnected 149->149, new ['track_dangling']
+PCIE_RX3_N:U1.155      KEPT -> 148 unconnected
+PCIE_RX3_P:J31.7       skip: path needs a rip-up that cannot be rerouted
+PCIE_TX0_N:U1.134      KEPT -> 147 unconnected
+PCIE_TX1_P:U1.142      skip: path needs a rip-up that cannot be rerouted
+PCIE_TX2_N:U1.148      KEPT -> 146 unconnected
+PCIE_TX3_P:C147.1      skip: path needs a rip-up that cannot be rerouted
+PCIE_TXC0_N:C140.2     KEPT -> 145 unconnected
+PCIE_TXC0_P:C141.2     skip: not attempted
+PCIE_TXC1_P:C143.2     skip: not attempted
+PCIE_TXC2_N:C144.2     skip: not attempted
+PCIE_TXC2_P:C145.2     skip: not attempted
+PCIE_TXC3_P:C147.2     KEPT -> 144 unconnected
+PDC_IRQ:U12.18         KEPT -> 143 unconnected
+PDC_IRQ:R65.2          KEPT -> 142 unconnected
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:U12.16         KEPT -> 141 unconnected
+PD_1V5:U12.3           KEPT -> 140 unconnected
+PD_3V3:U12.2           KEPT -> 139 unconnected
+PD_DRAIN:U12.15        KEPT -> 138 unconnected
+PD_DRAIN:U12.40        KEPT -> 137 unconnected
+PD_SCL:U701.13         skip: no path
+PMIC_BBAT:C795.1       skip: path needs a rip-up that cannot be rerouted
+PMIC_BBAT:U706.2       KEPT -> 136 unconnected
+RG_RXC:U850.12         dropped: unconnected 136->135, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_RXCTL:U851.15       KEPT -> 135 unconnected
+RG_RXD0:U851.26        KEPT -> 134 unconnected
+RG_RXD1:U851.25        skip: path needs a rip-up that cannot be rerouted
+RG_RXD2:U850.16        KEPT -> 133 unconnected
+RG_RXD2:U851.24        KEPT -> 131 unconnected
+RG_TXC:R864.2          dropped: unconnected 131->131, new -
+RG_TXCTL:U851.29       dropped: unconnected 131->130, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXC_S:U850.10       dropped: unconnected 131->130, new ['hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD0:U851.33        dropped: unconnected 131->130, new ['hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD1:U851.32        KEPT -> 130 unconnected
+RG_TXD2:U850.5         dropped: unconnected 130->129, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD3:U851.30        KEPT -> 129 unconnected
+SIOA_T:C824.2          KEPT -> 128 unconnected
+SPKL_P:U21.9           KEPT -> 127 unconnected
+T1_INT:U851.2          KEPT -> 126 unconnected
+T1_INT:R868.2          KEPT -> 125 unconnected
+T1_MDC:U851.1          skip: path needs a rip-up that cannot be rerouted
+T1_RST:U851.3          KEPT -> 124 unconnected
+T1_TRD_M:U851.13       KEPT -> 123 unconnected
+T1_TRD_P:C881.1        dropped: unconnected 123->123, new -
+T1_XI:U851.5           KEPT -> 122 unconnected
+T1_XO:C873.1           dropped: unconnected 122->122, new -
+V12:U4.3               KEPT -> 121 unconnected
+VBUS_PD:C76.1          dropped: unconnected 121->121, new -
+VSYS_OK:D1.2           KEPT -> 120 unconnected
+VSYS_OR:U6.2           KEPT -> 119 unconnected
+VSYS_OR:Q15.5          KEPT -> 118 unconnected
+VSYS_OR:C53.1          dropped: unconnected 118->118, new ['track_dangling']
+WB_BST:U3.17           KEPT -> 117 unconnected
+WB_CZ:R15.2            KEPT -> 116 unconnected
+WB_FB:C12.2            KEPT -> 115 unconnected
+WB_HO:U3.18            KEPT -> 114 unconnected
+WB_LO:Q2.4             skip: path needs a rip-up that cannot be rerouted
+WB_SW:U3.19            skip: path needs a rip-up that cannot be rerouted
+WB_UVLO:R10.2          KEPT -> 113 unconnected
+WB_UVLO:R11.1          KEPT -> 112 unconnected
+end: 112 unconnected
+start: 251 unconnected, 310 hard; 184 candidate items
++1V2_LAN:L850.2        dropped: unconnected 251->251, new ['track_dangling']
++1V8:U811.3            dropped: unconnected 251->251, new -
++1V8:U9.5              dropped: unconnected 251->251, new ['track_dangling']
++1V8:U810.7            dropped: unconnected 251->251, new ['track_dangling']
++1V8:U704.5            dropped: unconnected 251->250, new ['track_dangling']
++1V8:C64.1             KEPT -> 250 unconnected
++1V8:U813.1            KEPT -> 249 unconnected
++1V8:C1.1              skip: not attempted
++3V3:C876.1            KEPT -> 248 unconnected
++3V3:C867.1            skip: not attempted
++3V3:U851.11           KEPT -> 246 unconnected
++3V3:U850.7            KEPT -> 244 unconnected
++3V3:C879.1            dropped: unconnected 244->244, new ['track_dangling']
++3V3:U30.15            KEPT -> 243 unconnected
++3V3:C878.1            KEPT -> 242 unconnected
++3V3:R60.1             skip: path needs a rip-up that cannot be rerouted
++3V3:C869.1            KEPT -> 241 unconnected
++3V3:R867.1            KEPT -> 240 unconnected
++3V3:C63.1             KEPT -> 238 unconnected
++3V3:U30.23            dropped: unconnected 238->237, new ['track_dangling']
++3V3:U701.12           KEPT -> 236 unconnected
++3V3:U851.22           KEPT -> 235 unconnected
++3V3:U9.1              KEPT -> 234 unconnected
++3V3:U30.36            skip: not attempted
++3V3:C77.1             dropped: unconnected 234->234, new ['track_dangling']
++3V3:U30.10            KEPT -> 233 unconnected
++3V3:R137.1            KEPT -> 232 unconnected
++3V3:U850.11           KEPT -> 230 unconnected
++3V3:R814.1            KEPT -> 229 unconnected
++3V3:U812.5            KEPT -> 228 unconnected
++3V3:C99.1             KEPT -> 227 unconnected
++3V3:C61.1             KEPT -> 226 unconnected
++3V3:U705.1            KEPT -> 225 unconnected
++3V3_M2:R44.1          KEPT -> 224 unconnected
++3V3_M2:J31.2          KEPT -> 223 unconnected
++3V3_M2:C55.1          dropped: unconnected 223->222, new ['track_dangling']
++3V3_M2:C148.1         dropped: unconnected 223->224, new ['track_dangling']
++5V:C110.1             dropped: unconnected 223->223, new -
++5V:C44.1              dropped: unconnected 223->223, new -
++5V:U21.7              KEPT -> 222 unconnected
++5V:U801.3             KEPT -> 221 unconnected
++5V:R34.1              KEPT -> 220 unconnected
++5V:L3.2               KEPT -> 219 unconnected
++5V_MOD:C36.1          KEPT -> 218 unconnected
+AMPL_SD:R112.2         KEPT -> 217 unconnected
+AMPR_SD:R113.2         KEPT -> 216 unconnected
+CAM0_SCL:U810.11       skip: no path
+CAM0_SDA:U810.10       KEPT -> 215 unconnected
+CAM_PWR:U814.6         dropped: unconnected 215->215, new -
+CAM_PWR_EN:R817.2      KEPT -> 214 unconnected
+CANH:U801.7            dropped: unconnected 214->214, new ['track_dangling']
+CC1:C70.1              skip: path needs a rip-up that cannot be rerouted
+CC2:U12.29             KEPT -> 213 unconnected
+CHG_VIN:C96.1          dropped: unconnected 213->213, new ['track_dangling']
+CHG_VIN:U18.4          skip: path needs a rip-up that cannot be rerouted
+COAXA:C823.1           KEPT -> 212 unconnected
+DBG_RX:J35.2           KEPT -> 211 unconnected
+DESER_CFG1:U810.8      KEPT -> 210 unconnected
+DESER_CFG1:R814.2      skip: not attempted
+DESER_ERRB:R811.2      KEPT -> 209 unconnected
+DESER_PWDN:U812.4      KEPT -> 208 unconnected
+DESER_PWDN_1V8:R816.1  KEPT -> 207 unconnected
+EF_DVDT:U800.9         skip: path needs a rip-up that cannot be rerouted
+EF_FLT:R809.2          KEPT -> 206 unconnected
+EF_ILIM:U800.10        KEPT -> 205 unconnected
+EF_PGTH:R831.1         KEPT -> 204 unconnected
+EF_SHDN:R805.2         KEPT -> 202 unconnected
+FAN_PWM_1V8:Q30.1      skip: path needs a rip-up that cannot be rerouted
+FAN_TACH:J30.3         KEPT -> 201 unconnected
+GND:C55.2              dropped: unconnected 201->201, new -
+HUB_CFG2:U30.25        KEPT -> 200 unconnected
+HUB_CR:C132.1          dropped: unconnected 200->200, new -
+HUB_OCS:R137.2         dropped: unconnected 200->200, new -
+HUB_OCS:U30.13         KEPT -> 199 unconnected
+HUB_OCS:U30.17         skip: path needs a rip-up that cannot be rerouted
+HUB_PLL:C131.1         dropped: unconnected 199->199, new -
+HUB_RBIAS:R132.1       KEPT -> 198 unconnected
+HUB_RST:C130.1         dropped: unconnected 198->198, new -
+HUB_UP_DN:U30.30       KEPT -> 197 unconnected
+HUB_UP_DP:U30.31       KEPT -> 196 unconnected
+HUB_UP_DP:U1.117       KEPT -> 195 unconnected
+HUB_VBUSDET:U30.27     KEPT -> 194 unconnected
+HUB_XI:U30.33          dropped: unconnected 194->193, new ['track_dangling']
+I2S_DOUT:U1.193        KEPT -> 193 unconnected
+I2S_FS:U21.14          KEPT -> 192 unconnected
+I2S_FS:U1.197          KEPT -> 191 unconnected
+IMU_INT_1V8:U1.124     KEPT -> 190 unconnected
+IMU_SA0:U701.1         KEPT -> 189 unconnected
+LAN_SW:L850.1          KEPT -> 188 unconnected
+M2_EN:U7.15            KEPT -> 187 unconnected
+M2_FB:R45.1            dropped: unconnected 187->187, new -
+M2_MODE:R42.2          KEPT -> 185 unconnected
+M2_PG:R46.2            KEPT -> 184 unconnected
+M2_SW:C52.2            KEPT -> 183 unconnected
+M2_VREG:C51.1          skip: not attempted
+MIC_5V:C111.1          dropped: unconnected 183->183, new -
+MIC_ON:R110.1          KEPT -> 182 unconnected
+MUTE_STATUS:U1.126     KEPT -> 181 unconnected
+MUTE_SW:SW1.5          KEPT -> 180 unconnected
+OR1_G:Q3.4             dropped: unconnected 180->180, new ['track_dangling']
+OR3_CAP:U17.1          KEPT -> 179 unconnected
+OR3_G:U17.5            skip: path needs a rip-up that cannot be rerouted
+P5_BOOT:C42.1          dropped: unconnected 179->179, new -
+P5_EN:U6.15            KEPT -> 178 unconnected
+P5_EN:R31.1            KEPT -> 177 unconnected
+P5_FB:R35.1            KEPT -> 176 unconnected
+P5_MODE:R32.2          KEPT -> 175 unconnected
+P5_PG:U6.16            KEPT -> 174 unconnected
+P5_SS:U6.14            skip: path needs a rip-up that cannot be rerouted
+PCIE1_CLKREQ:U1.182    skip: path needs a rip-up that cannot be rerouted
+PCIE1_RST:U1.183       KEPT -> 173 unconnected
+PCIE1_RX_N:U1.167      KEPT -> 172 unconnected
+PCIE1_RX_P:U1.169      skip: path needs a rip-up that cannot be rerouted
+PCIE1_TXC_N:C701.2     dropped: unconnected 172->172, new ['track_dangling']
+PCIE1_TX_P:C700.1      KEPT -> 171 unconnected
+PCIE1_TX_P:U1.174      KEPT -> 170 unconnected
+PCIE_CLKREQ:J31.52     skip: path needs a rip-up that cannot be rerouted
+PCIE_RX1_N:J31.29      skip: not attempted
+PCIE_RX2_P:J31.19      dropped: unconnected 170->170, new ['track_dangling']
+PCIE_RX3_N:U1.155      KEPT -> 169 unconnected
+PCIE_RX3_P:J31.7       skip: path needs a rip-up that cannot be rerouted
+PCIE_TX0_N:U1.134      KEPT -> 168 unconnected
+PCIE_TX1_N:C142.1      skip: path needs a rip-up that cannot be rerouted
+PCIE_TX1_P:U1.142      KEPT -> 167 unconnected
+PCIE_TX2_N:U1.148      KEPT -> 166 unconnected
+PCIE_TX3_N:C146.1      KEPT -> 165 unconnected
+PCIE_TX3_P:C147.1      skip: path needs a rip-up that cannot be rerouted
+PCIE_TXC0_N:C140.2     KEPT -> 164 unconnected
+PCIE_TXC0_P:C141.2     skip: not attempted
+PCIE_TXC1_P:C143.2     KEPT -> 163 unconnected
+PCIE_TXC2_N:C144.2     skip: not attempted
+PCIE_TXC2_P:C145.2     skip: not attempted
+PCIE_TXC3_P:C147.2     KEPT -> 162 unconnected
+PDC_IRQ:U12.18         KEPT -> 161 unconnected
+PDC_IRQ:R65.2          skip: not attempted
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:R64.2          KEPT -> 160 unconnected
+PDC_SDA:U13.5          KEPT -> 159 unconnected
+PD_1V5:U12.4           KEPT -> 157 unconnected
+PD_3V3:U12.2           KEPT -> 156 unconnected
+PD_DRAIN:U12.40        KEPT -> 155 unconnected
+PD_DRAIN:U12.15        KEPT -> 154 unconnected
+PD_IRQ:U1.128          KEPT -> 153 unconnected
+PD_SCL:U701.13         KEPT -> 152 unconnected
+PD_SDA:U701.14         KEPT -> 151 unconnected
+PMIC_BBAT:C795.1       KEPT -> 150 unconnected
+PMIC_BBAT:U706.2       KEPT -> 149 unconnected
+RG_RXC:R865.2          KEPT -> 148 unconnected
+RG_RXCTL:U851.15       KEPT -> 147 unconnected
+RG_RXC_S:U851.27       KEPT -> 146 unconnected
+RG_RXD0:U851.26        skip: path needs a rip-up that cannot be rerouted
+RG_RXD1:U851.25        KEPT -> 145 unconnected
+RG_RXD2:U850.16        KEPT -> 144 unconnected
+RG_RXD2:U851.24        skip: path needs a rip-up that cannot be rerouted
+RG_RXD3:U850.17        KEPT -> 143 unconnected
+RG_TXC:R864.2          dropped: unconnected 143->143, new -
+RG_TXCTL:U851.29       dropped: unconnected 143->142, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXC_S:U850.10       dropped: unconnected 143->142, new ['hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD0:U851.33        dropped: unconnected 143->142, new ['hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD1:U851.32        KEPT -> 142 unconnected
+RG_TXD2:U851.31        KEPT -> 141 unconnected
+RG_TXD3:U851.30        KEPT -> 140 unconnected
+SIOA_T:C824.2          KEPT -> 139 unconnected
+SPKL_P:U21.9           KEPT -> 138 unconnected
+SPKR_N:U22.10          KEPT -> 137 unconnected
+SPKR_P:U22.9           KEPT -> 136 unconnected
+T1_INT:U851.2          KEPT -> 135 unconnected
+T1_INT:R868.2          KEPT -> 134 unconnected
+T1_MDC:U851.1          KEPT -> 133 unconnected
+T1_MDIO:U850.55        KEPT -> 132 unconnected
+T1_MP:C881.2           KEPT -> 131 unconnected
+T1_P21:U851.9          dropped: unconnected 131->131, new ['track_dangling']
+T1_RST:U851.3          KEPT -> 130 unconnected
+T1_TRD_M:U851.13       KEPT -> 129 unconnected
+T1_TRD_P:C881.1        dropped: unconnected 129->129, new -
+T1_XI:R878.1           KEPT -> 128 unconnected
+T1_XO:C873.1           dropped: unconnected 128->128, new -
+V12:U4.3               KEPT -> 127 unconnected
+V12:Q3.3               KEPT -> 126 unconnected
+V12:Q19.1              KEPT -> 125 unconnected
+VBUS_PD:C76.1          dropped: unconnected 125->125, new -
+VBUS_PD:U17.3          dropped: unconnected 125->125, new ['track_dangling']
+WB_CZ:R15.2            KEPT -> 124 unconnected
+WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
+end: 124 unconnected
+start: 209 unconnected, 239 hard; 168 candidate items
++1V2_LAN:U850.54       KEPT -> 208 unconnected
++1V8:U811.3            dropped: unconnected 208->208, new -
++1V8:U9.5              KEPT -> 207 unconnected
++1V8:U810.7            dropped: unconnected 207->206, new ['track_dangling']
++1V8:C64.1             skip: not attempted
++1V8:U801.5            KEPT -> 205 unconnected
++1V8:U813.1            KEPT -> 203 unconnected
++1V8:C1.1              skip: not attempted
++3V3:C876.1            KEPT -> 202 unconnected
++3V3:U701.5            KEPT -> 201 unconnected
++3V3:U701.8            KEPT -> 199 unconnected
++3V3:U850.7            dropped: unconnected 199->199, new ['track_dangling']
++3V3:R867.1            KEPT -> 198 unconnected
++3V3:C878.1            KEPT -> 197 unconnected
++3V3:R60.1             KEPT -> 196 unconnected
++3V3:C869.1            KEPT -> 195 unconnected
++3V3:C707.1            KEPT -> 194 unconnected
++3V3:U851.11           KEPT -> 193 unconnected
++3V3:C867.1            skip: not attempted
++3V3:C63.1             KEPT -> 192 unconnected
++3V3:C879.1            skip: not attempted
++3V3:U9.1              KEPT -> 191 unconnected
++3V3:U30.36            KEPT -> 190 unconnected
++3V3:C77.1             KEPT -> 189 unconnected
++3V3:U30.10            skip: not attempted
++3V3:U30.23            KEPT -> 188 unconnected
++3V3:U30.15            KEPT -> 187 unconnected
++3V3:R868.1            KEPT -> 186 unconnected
++3V3:U701.12           KEPT -> 184 unconnected
++3V3:U850.11           KEPT -> 183 unconnected
++3V3:R137.1            skip: not attempted
++3V3:R814.1            KEPT -> 182 unconnected
++3V3:U812.5            KEPT -> 181 unconnected
++3V3:C99.1             dropped: unconnected 181->181, new ['track_dangling']
++3V3:R809.1            dropped: unconnected 181->181, new ['track_dangling']
++3V3:U703.8            KEPT -> 180 unconnected
++3V3:U705.1            skip: not attempted
++3V3:C61.1             dropped: unconnected 180->181, new ['track_dangling']
++3V3_M2:J31.12         KEPT -> 179 unconnected
++3V3_M2:C702.1         KEPT -> 177 unconnected
++3V3_M2:C54.1          KEPT -> 176 unconnected
++3V3_M2:C148.1         skip: not attempted
++3V3_M2:C55.1          dropped: unconnected 176->176, new ['track_dangling']
++5V:C110.1             dropped: unconnected 176->176, new -
++5V:C44.1              dropped: unconnected 176->176, new -
++5V:U21.7              skip: path needs a rip-up that cannot be rerouted
++5V:U801.3             KEPT -> 175 unconnected
++5V:R34.1              skip: not attempted
++5V:L3.2               KEPT -> 174 unconnected
++5V_MOD:C36.1          KEPT -> 173 unconnected
+ALS_INT_1V8:U1.212     KEPT -> 172 unconnected
+AMPL_SD:R112.2         KEPT -> 171 unconnected
+AMPR_SD:R113.2         KEPT -> 170 unconnected
+CAM0_SCL:U810.11       KEPT -> 169 unconnected
+CAM0_SCL:U1.213        KEPT -> 168 unconnected
+CAM0_SDA:U810.10       KEPT -> 167 unconnected
+CAM_CT:C820.1          KEPT -> 166 unconnected
+CAM_FSYNC:U813.4       KEPT -> 165 unconnected
+CAM_PWR:U814.6         dropped: unconnected 165->165, new -
+CAM_PWR_EN:R817.2      KEPT -> 164 unconnected
+CANH:U801.7            KEPT -> 163 unconnected
+CANL:U801.6            KEPT -> 162 unconnected
+CC1:C70.1              skip: path needs a rip-up that cannot be rerouted
+CC2:U12.29             skip: not attempted
+CHG_VIN:C96.1          dropped: unconnected 162->162, new ['track_dangling']
+CHG_VIN:U18.4          skip: path needs a rip-up that cannot be rerouted
+CHUK_48V:R803.1        KEPT -> 161 unconnected
+CHUK_EN:R805.1         KEPT -> 160 unconnected
+COAXA:C823.1           KEPT -> 159 unconnected
+DBG_RX:J35.2           KEPT -> 158 unconnected
+DBG_TX:U1.236          KEPT -> 157 unconnected
+DESER_CFG1:U810.8      KEPT -> 156 unconnected
+DESER_CFG1:R814.2      skip: not attempted
+DESER_ERRB:R811.2      KEPT -> 155 unconnected
+DESER_PWDN:U812.4      KEPT -> 154 unconnected
+DESER_PWDN_1V8:R816.1  KEPT -> 153 unconnected
+DESER_PWDN_1V8:U812.2  KEPT -> 152 unconnected
+DOCK_PGOOD:R17.2       KEPT -> 151 unconnected
+EF_DVDT:U800.9         KEPT -> 150 unconnected
+EF_FLT:R809.2          KEPT -> 149 unconnected
+EF_ILIM:U800.10        KEPT -> 148 unconnected
+EF_OVP:U800.7          KEPT -> 147 unconnected
+EF_SHDN:R805.2         KEPT -> 145 unconnected
+EF_SHDN:U800.12        skip: path needs a rip-up that cannot be rerouted
+FAN_PWM_1V8:U1.206     KEPT -> 144 unconnected
+FAN_PWM_1V8:Q30.1      skip: path needs a rip-up that cannot be rerouted
+FAN_TACH:J30.3         KEPT -> 143 unconnected
+FAN_TACH:U1.208        KEPT -> 142 unconnected
+GND:C55.2              dropped: unconnected 142->142, new -
+HUB_CFG0:R133.1        KEPT -> 141 unconnected
+HUB_CFG2:U30.25        KEPT -> 140 unconnected
+HUB_CR:C132.1          dropped: unconnected 140->140, new -
+HUB_OCS:R137.2         dropped: unconnected 140->140, new -
+HUB_OCS:U30.17         KEPT -> 139 unconnected
+HUB_PLL:C131.1         dropped: unconnected 139->139, new -
+HUB_RBIAS:R132.1       KEPT -> 138 unconnected
+HUB_RST:C130.1         dropped: unconnected 138->138, new -
+HUB_UP_DN:U30.30       KEPT -> 137 unconnected
+HUB_UP_DP:U30.31       KEPT -> 136 unconnected
+HUB_UP_DP:U1.117       KEPT -> 135 unconnected
+HUB_VBUSDET:U30.27     KEPT -> 134 unconnected
+HUB_XI:C133.1          skip: not attempted
+HUB_XI:U30.33          dropped: unconnected 134->134, new ['track_dangling']
+HUB_XO:U30.32          KEPT -> 133 unconnected
+HUB_XO:C134.1          KEPT -> 132 unconnected
+I2S_DOUT:U1.193        KEPT -> 131 unconnected
+I2S_FS:U21.14          KEPT -> 130 unconnected
+I2S_FS:U1.197          KEPT -> 129 unconnected
+IMU_INT_1V8:U1.124     KEPT -> 128 unconnected
+IMU_SA0:U701.1         KEPT -> 127 unconnected
+LAN_SW:L850.1          KEPT -> 126 unconnected
+LAN_XO:C871.1          KEPT -> 125 unconnected
+M2_BOOT:C52.1          KEPT -> 124 unconnected
+M2_EN:U7.15            KEPT -> 123 unconnected
+M2_FB:R45.1            dropped: unconnected 123->123, new -
+M2_MODE:R42.2          KEPT -> 121 unconnected
+M2_PG:R46.2            KEPT -> 120 unconnected
+M2_SW:C52.2            KEPT -> 119 unconnected
+M2_VREG:C51.1          skip: not attempted
+MIC_5V:C111.1          dropped: unconnected 119->119, new -
+MIC_ON:R110.1          KEPT -> 118 unconnected
+MUTE_STATUS:U1.126     skip: path needs a rip-up that cannot be rerouted
+MUTE_SW:SW1.5          KEPT -> 117 unconnected
+OR1_G:Q3.4             dropped: unconnected 117->117, new ['track_dangling']
+OR3_CAP:C94.1          KEPT -> 116 unconnected
+OR3_CAP:U17.1          KEPT -> 115 unconnected
+OR3_G:U17.5            KEPT -> 114 unconnected
+P5_BOOT:C42.1          dropped: unconnected 114->114, new -
+P5_EN:R31.1            KEPT -> 113 unconnected
+P5_EN:U6.15            KEPT -> 112 unconnected
+P5_FB:R35.1            dropped: unconnected 112->112, new -
+P5_FB:U6.13            KEPT -> 110 unconnected
+P5_MODE:U6.18          KEPT -> 109 unconnected
+P5_MODE:R32.2          KEPT -> 108 unconnected
+P5_PG:U6.16            skip: path needs a rip-up that cannot be rerouted
+P5_SS:U6.14            skip: path needs a rip-up that cannot be rerouted
+P5_SW:U6.6             KEPT -> 107 unconnected
+P5_VREG:U6.17          skip: path needs a rip-up that cannot be rerouted
+PCIE1_CLKREQ:U1.182    dropped: unconnected 107->106, new ['items_not_allowed', 'track_dangling']
+PCIE1_CLK_P:J701.47    skip: not attempted
+PCIE1_RST:U1.183       KEPT -> 106 unconnected
+PCIE1_RX_N:U1.167      KEPT -> 105 unconnected
+PCIE1_RX_P:U1.169      skip: path needs a rip-up that cannot be rerouted
+PCIE1_TXC_N:C701.2     dropped: unconnected 105->105, new ['track_dangling']
+PCIE1_TX_P:C700.1      KEPT -> 104 unconnected
+PCIE1_TX_P:U1.174      dropped: unconnected 104->104, new ['track_dangling']
+PCIE_CLKREQ:J31.52     skip: path needs a rip-up that cannot be rerouted
+PCIE_CLK_N:U1.160      skip: path needs a rip-up that cannot be rerouted
+PCIE_RST:J31.50        KEPT -> 103 unconnected
+PCIE_RX1_N:J31.29      skip: not attempted
+PCIE_RX2_P:J31.19      dropped: unconnected 103->103, new ['track_dangling']
+PCIE_RX3_N:U1.155      KEPT -> 102 unconnected
+PCIE_RX3_P:J31.7       skip: path needs a rip-up that cannot be rerouted
+PCIE_TX1_P:U1.142      skip: path needs a rip-up that cannot be rerouted
+PCIE_TX3_P:C147.1      skip: path needs a rip-up that cannot be rerouted
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:U12.16         skip: path needs a rip-up that cannot be rerouted
+PD_3V3:U12.2           KEPT -> 101 unconnected
+RG_RXCTL:U851.15       skip: path needs a rip-up that cannot be rerouted
+RG_RXD1:U851.25        skip: path needs a rip-up that cannot be rerouted
+RG_TXCTL:U851.29       dropped: unconnected 101->100, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD0:U851.33        dropped: unconnected 101->100, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+T1_MDC:U851.1          skip: path needs a rip-up that cannot be rerouted
+T1_TRD_P:C881.1        dropped: unconnected 101->101, new -
+T1_XO:C873.1           dropped: unconnected 101->101, new -
+VBUS_PD:C76.1          dropped: unconnected 101->101, new -
+WB_CZ:R15.2            dropped: unconnected 101->100, new ['track_dangling']
+WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
+end: 101 unconnected
