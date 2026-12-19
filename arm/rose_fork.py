@@ -174,6 +174,11 @@ NO_J5 = os.environ.get('ROSE_ARM_NO_J5', '1' if SIZE in ('mini', 'v10') else '0'
 # the kit frame the forearm tube ends in J5's back flange; J5's output flange necks into J6's knuckle (the yoke).
 if os.environ.get('ROSE_ARM_J5'):
     J5M, NO_J5 = globals()[os.environ['ROSE_ARM_J5']], False
+elif MAX and os.environ.get('LYMB_MAX_J5', '1') == '1':   # 2026-12-18 (Cam: "RS02 at J5"): the max is 7 DOF - an RS02 forearm
+    J5M, NO_J5 = RS02, False                                # roll, centred in the forearm (LYMB_MAX_J5=0: the 6-DOF max)
+    os.environ.setdefault('ROSE_ARM_J5_AT', 'mid')          # both necks ~12 mm: room for their T-nut slots
+    if not os.environ.get('ROSE_ARM_LEN'):                  # 7 mm from the upper arm to the forearm: same 639 mm reach
+        UPPER, FORE = 0.293, 0.207
 if os.environ.get('ROSE_ARM_LEN'):         # upper,fore in mm
     UPPER, FORE = (float(v) / 1e3 for v in os.environ['ROSE_ARM_LEN'].split(','))
 JAW = 0.075 if SIZE != 'mini' else 0.050   # jaw length past the gripper motor
