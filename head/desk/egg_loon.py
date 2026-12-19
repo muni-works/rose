@@ -104,7 +104,12 @@ SD = 1.5
 flat = T(sx0 - SD * nx, 0, SZ0 - SD * nz, f'[rotate 0 {f(math.degrees(math.atan2(-nz, nx)))} 0 [translate 0 -100 -100 [cube 100 200 200]]]')
 chuk = zcyl(3.5, 30.0, 4.0, 0, -1.0)                   # chuk tool-plate recess in the foot
 body = U(shell, eye_boss, mouth_box, yaw_seat, usb_boss, posts, chin_boss)
-cuts = U(eyes_cut, chuk, flat, edge, mouth, groove, usb, zcyl(10.0, 29.6, 4.0, 0, -2.0), reveal, hook_win, chin_hole, *spk, *mics)
+# USB-C recess (Cam 2026-12-18 "recess the usbc port like the eyes"): a stadium countersink round the slot, the eye
+# socket's language - 2.5 deep, r 3.4 at the floor flaring to r 5.4 at the flat (the plug overmould still seats)
+qx, qz = sx0 - SD * nx, SZ0 - SD * nz
+UX = qx - (UZ - qz) * nz / nx                       # the flat's surface at the slot height
+usb_rec = '[hull ' + ' '.join(T(UX + 2.5, y, UZ, '[rotate 0 -90 0 [cone 3.4 5.4 3.5]]') for y in (-2.9, 2.9)) + ']'
+cuts = U(eyes_cut, chuk, flat, usb_rec, edge, mouth, groove, usb, zcyl(10.0, 29.6, 4.0, 0, -2.0), reveal, hook_win, chin_hole, *spk, *mics)
 shell = let('sh' + SUF, D(cuts, body))
 capbox = box(SPLIT, -200, -10, 300, 200, 300)
 let('egg-face' + SUF, U(I(shell, capbox), tongue, I(chin_boss, capbox), hooks))

@@ -524,3 +524,5 @@ The tilt only needs about ±25° for looking up, plus a full nod down, so the tu
   - The USB boss behind keeps the wall thick there.
   - Render: `renders/sticker-flat.png`.
 - **vcad warnings:** cutting the flat makes vcad log "split_cylindrical_face … returned unsplit" warnings, but the result renders clean.
+
+- **USB-C recess** (Cam: "recess the usbc port like the eyes"): a stadium countersink round the slot, 2.5 deep, r 3.4 at the floor flaring to r 5.4 at the flat. It is the same language as the eye sockets.
