@@ -40,3 +40,8 @@ Render: `renders/skul3-study.png`. The top row is v2, the bottom row is v3. Colu
 - `s3-plain` cuts a neck socket in the base: the neck column + drum swept from -30 to +60 deg, hulled pairwise.
 - Seen: a notch under the chin where the swept socket breaks the front edge, and faint tessellation cracks on the crown.
 - Open: the pan actuator (the internal RS00 yaw seat) has to move. Options: into the neck below the tilt, or into the skull above the drum.
+
+## iteration 4 (Cam: "smooth the top of the skull to round, pull the jawline up")
+- Crown: above z 96 (the widest ring) the rings follow one elliptical dome to the apex at z 157, peaking 6 mm behind centre. A dome started at z 112 left a crease ring.
+- Jaw: the underside is cut by a plane rising 22 deg from the chin back to the nape.
+- The face-seam reveal is dropped for the study (it rendered as cracks). It returns with the real cap/crown split.

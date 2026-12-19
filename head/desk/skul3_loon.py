@@ -25,6 +25,15 @@ def lerp(z, i):
             t = (z - a[0]) / (b[0] - a[0]); return a[i] + t * (b[i] - a[i])
 
 
+ZS, ZT = 96.0, 157.0                                  # crown: an elliptical dome from ZS to the apex ZT
+_lerp = lerp
+def lerp(z, i):
+    if z <= ZS: return _lerp(z, i)
+    g = math.sqrt(max(0.0, 1 - ((z - ZS) / (ZT - ZS)) ** 2))
+    xf, xb, w = _lerp(ZS, 1), _lerp(ZS, 2), _lerp(ZS, 3); cx = (xf + xb) / 2 - 6.0 * (1 - g)   # apex a little behind centre
+    return {1: cx + (xf - xb) / 2 * g, 2: cx - (xf - xb) / 2 * g, 3: w * g}[i]
+
+
 def front_x(z, y):
     """x on the face surface at height z, offset y (front superellipse)"""
     xf, xb, w = lerp(z, 1), lerp(z, 2), lerp(z, 3); cx, a = (xf + xb) / 2, (xf - xb) / 2
@@ -48,10 +57,11 @@ def U(*xs):
 
 
 # dense rings where the curvature is: interpolate the table every ~4 mm
-zs = sorted({round(z, 2) for a, b in zip(P, P[1:]) for z in [a[0] + (b[0] - a[0]) * k / max(1, round((b[0] - a[0]) / 4)) for k in range(max(1, round((b[0] - a[0]) / 4)))]} | {P[-1][0]})
+zs0 = sorted({round(z, 2) for a, b in zip(P, P[1:]) for z in [a[0] + (b[0] - a[0]) * k / max(1, round((b[0] - a[0]) / 4)) for k in range(max(1, round((b[0] - a[0]) / 4)))]} | {P[-1][0]})
+zs = [z for z in zs0 if z < ZS] + [ZS + (ZT - ZS) * math.sin(math.pi / 2 * k / 20) for k in range(20)] + [ZT - 0.4]
 skull = '[loft #[' + ' '.join(ring(z, lerp(z, 1), lerp(z, 2), lerp(z, 3)) for z in zs) + ']]'
 d = 0.5                                                 # skin 0.5 in, for the seam reveal
-skin_in = '[loft #[' + ' '.join(ring(z, lerp(z, 1) - d, lerp(z, 2) + d, lerp(z, 3) - d) for z in zs if z < 154) + ']]'
+skin_in = '[loft #[' + ' '.join(ring(z, lerp(z, 1) - d, lerp(z, 2) + d, lerp(z, 3) - d) for z in zs if z < ZT - 2) + ']]'
 
 EY, EZ, BZ = 22.0, 86.0, 98.5                          # eye centre, brow line
 # brow: one soft bar following the face round, ~2.5 mm proud at the middle, fading into the temples
@@ -96,4 +106,5 @@ def neck_at(a):
     return T(4.0, 0, AZ, f'[rotate 0 {f(-a)} 0 {T(-4.0, 0, -AZ, col)}]')
 ang = [-30, -15, 0, 15, 30, 45, 60]
 sock3 = U(*[hull(neck_at(a), neck_at(b)) for a, b in zip(ang, ang[1:])])
-print(f'[let s3-plain [difference {U(eye_cut, mouth, reveal, sock3, *spk)} {skull}]]\n[let s3-pbez {bez}]\n[let s3-plens {plens}]')
+jaw = T(38.0, 0, 0, '[rotate 0 22 0 [translate -300 -150 -100 [cube 400 300 100]]]')
+print(f'[let s3-plain [difference {U(eye_cut, mouth, jaw, sock3, *spk)} {skull}]]\n[let s3-pbez {bez}]\n[let s3-plens {plens}]')
