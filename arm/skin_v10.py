@@ -171,6 +171,8 @@ if BIO and 'LYMB_ID_CIRCLE' not in os.environ:
     TUBE_CIRCLE = False
 if BIO and 'LYMB_ID_DRUM_WD' not in os.environ:
     DRUM_WD = float(os.environ.get('LYMB_BIO_DRUM_WD', 0.82))
+BIO_HIDE = BIO and 'hide' in ID   # v11 jam (Cam: "both"): the drums in the links' colour, only a thin dark band round each barrel
+BIO_BAND = float(os.environ.get('LYMB_BIO_BAND', 5.0))   # that band's half-width (mm)
 BIO_KA = float(os.environ.get('LYMB_BIO_KA', 1.0))   # lateral (along the joint axes): costs no range
 BIO_KB = float(os.environ.get('LYMB_BIO_KB', 1.0))   # fold plane: what the folds sweep   # 2026-12-17 (Cam: "b is best"): round links, small stepped drums; CIRCLE=0 = round-ended ovals (more range)   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
 
@@ -783,8 +785,12 @@ def skin_parts():
                 a1 = c + d_ * (Rp[j] + 1.0) + [0, yy, 0]
                 holes.append(Manifold.cylinder(float(np.linalg.norm(a1 - a0)), 0.65, 0.65, 8).transform(_frame_to(a0, a1)))
         if 'soft' in ID:
-            dr, eyes = soft_drum(c, hy, Rp[j], eye='noeye' not in ID)
-            out.append(('puck-' + j, owner, loc(dr, owner), 'skin' if 'mono' in ID else ('joint' if j in CAPS_ONLY else 'drum')))
+            dr, eyes = soft_drum(c, hy, Rp[j], eye='noeye' not in ID and not BIO_HIDE)
+            out.append(('puck-' + j, owner, loc(dr, owner), 'skin' if ('mono' in ID or BIO_HIDE) else ('joint' if j in CAPS_ONLY else 'drum')))
+            if BIO_HIDE:   # the joint reads as a thin dark band round the barrel, proud 0.3 mm, the links run over the rest
+                bd = Manifold(_mm(cyl(c - [0, BIO_BAND, 0], c + [0, BIO_BAND, 0], Rp[j] + 0.3, 160))) - \
+                    Manifold(_mm(cyl(c - [0, BIO_BAND + 1, 0], c + [0, BIO_BAND + 1, 0], Rp[j] - 1.5, 160)))
+                out.append(('band-' + j, owner, loc(_tm(bd), owner), 'drum'))
             if FINISH and 'tube' in ID:   # the cap ring: an annulus in the bottom half of each groove (the top 0.3 mm stays a
                 rg_ = Rp[j] - EDGE - 2.0   # shadow line whatever its colour)
                 for sg in (-1, 1):

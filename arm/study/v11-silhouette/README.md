@@ -32,13 +32,24 @@ Each link a "bone": seam to seam, max(the structure's need, a drawn depth) that 
 (0.95 x drum), narrows mid-shaft, and tapers into the next (0.88-0.9 x drum); oval sections, drum faces 0.82 x radius.
 Knobs: LYMB_BIO_END / DELT / WAIST / EL_IN / SWELL / WR / TIP / KA / KB / DRUM_WD. Mass files: skin_mass_v10-bio*.
 
-| modelled | v10 300/200 | bio 300/200 | bio 265/235 |
+| modelled (final shape, re-run 2026-12-19) | v10 300/200 | bio 300/200 | bio 265/235 |
 |---|---|---|---|
-| mass | 9.83 kg | 9.85 kg | 9.86 kg |
+| mass | 9.83 kg | 9.85 kg | 9.87 kg |
 | J2 hold (payload) | 1.58 | 1.56 | 1.66 |
-| J4 / J6 / J3 holds | 5.65 / 2.68 / 4.77 | 5.64 / 2.68 / 4.76 | 4.94 / 2.68 / 4.15 |
+| J4 / J6 / J3 holds | 5.65 / 2.68 / 4.77 | 5.64 / 2.67 / 4.76 | 4.94 / 2.67 / 4.15 |
 | skin range J2 / J4 / J6 | -165..0 / +-100 / +-70 | -175..5 / +-95 / +-90 | -175..5 / +-95 / +-90 |
 | coverage | clean | clean | clean |
 
 Read: links now run continuously joint to joint and the forearm reads as a limb, but the arm is stockier and the
 drums still dominate. The 265/235 frame is not re-cut (fab_bones not run).
+
+## Mock 2 (2026-12-19, Cam: "both"): tuned bones + hidden drums
+
+`v11-mocks.png`, white and black colourways, left to right: v10 / bio / bio tuned / bio tuned + `hide`.
+
+- **tuned**: LYMB_BIO_WAIST=0.72 DELT=0.97 SWELL=1.0 EL_IN=0.84 WR=0.84. Barely reads: the waist sits on the
+  structure's own floor, so a slimmer drawn waist changes little (upper volume 1296 -> 1305 cm3).
+- **hide** (`LYMB_ID=tube,bio,hide`): the drums in the links' colour, no eye, and only a 10 mm dark band round each
+  barrel (LYMB_BIO_BAND half-width). In white it is the one that reads as one object; in black it changes little.
+- Both: skin range -175..5 / +-95 / +-90, coverage clean, J2 hold 1.56 kg (mass 9.85 kg). Material swap only, so
+  mass unchanged; the band is not in the mass roll-up (~10 g).
