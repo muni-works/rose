@@ -31,3 +31,31 @@ VIN:U2.20              KEPT -> 29 unconnected
 VIN_BUCK:U5.2          skip: path needs a rip-up that cannot be rerouted
 Y5_OSC1:U19.5          skip: path needs a rip-up that cannot be rerouted
 end: 29 unconnected
+start: 29 unconnected, 8 hard; 26 candidate items
++3V3:U25.3             skip: path needs a rip-up that cannot be rerouted
+BTN_MODE:SW3.1         dropped: unconnected 29->29, new -
+BTN_PWR:SW2.1          skip: path needs a rip-up that cannot be rerouted
+CANX4_CS:U18.25        skip: path needs a rip-up that cannot be rerouted
+CANXH_CS:U7.97         skip: no path
+CANXH_CS:U20.25        skip: no path
+CANX_INT:U19.3         skip: no path
+CANX_INT:U20.3         skip: no path
+CANX_INT:R32.2         skip: path needs a rip-up that cannot be rerouted
+ETH_TXEN:U21.29        skip: path needs a rip-up that cannot be rerouted
+FL_MISO:U7.53          skip: path needs a rip-up that cannot be rerouted
+HS_CSP:U2.18           dropped: unconnected 29->29, new -
+HS_SNSN:RS1.3          skip: path needs a rip-up that cannot be rerouted
+HS_SNSP:U3.10          dropped: unconnected 29->28, new ['clearance']
+P2_ENM:U7.5            skip: path needs a rip-up that cannot be rerouted
+P2_SRC:Q12.1           skip: not attempted
+P3_SRC:U13.13          skip: path needs a rip-up that cannot be rerouted
+PC_S:Q4.1              dropped: unconnected 29->29, new -
+SPI_MISO:R72.2         skip: path needs a rip-up that cannot be rerouted
+SPI_MOSI:U18.23        skip: path needs a rip-up that cannot be rerouted
+VBUS48:U11.20          dropped: unconnected 29->28, new ['clearance']
+VBUS48:U2.13           skip: path needs a rip-up that cannot be rerouted
+VBUS48:RS12.1          dropped: unconnected 29->29, new -
+VBUS48:U15.20          skip: path needs a rip-up that cannot be rerouted
+VIN_BUCK:U5.2          skip: path needs a rip-up that cannot be rerouted
+Y5_OSC1:U19.5          skip: path needs a rip-up that cannot be rerouted
+end: 29 unconnected
