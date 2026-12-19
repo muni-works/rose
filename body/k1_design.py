@@ -206,8 +206,14 @@ def column_chest(zb, z1, zs, yc, xs, wcol, r_collar, rb):
     m = trimesh.Trimesh(V, np.array(F), process=False)
     if m.volume < 0:
         m.invert()
-    body = M_(m) + Manifold.cylinder(2 * yc - 1.2, r_collar, r_collar, 128).rotate((-90.0, 0, 0)).translate((0.0, -yc + 0.6, zs))   # stops 0.6 short of the flank: the turret's face
-    return tm(body)
+    col = M_(m)
+    collars = Manifold.cylinder(2 * yc - 1.2, r_collar, r_collar, 128).rotate((-90.0, 0, 0)).translate((0.0, -yc + 0.6, zs))   # stops 0.6 short of the flank: the turret's face
+    # Cam 2026-12-19: no actuator circles on the back -- the shoulders are one hull over the collars and the column's top,
+    # so the round J1 drums disappear into a smooth yoke
+    zc = zs - r_collar - 25.0
+    top = col ^ Manifold.cube([1e3, 1e3, 1e3]).translate([-500.0, -500.0, zc])
+    yoke = Manifold.hull_points(np.concatenate([np.asarray((top + collars).to_mesh().vert_properties)[:, :3]]).astype(np.float32))
+    return tm(col + yoke)
 
 
 def torso_shell(lo, hi, CH, z0, z_ch, zc1, zs, flank, Rk, r_corner=0.0):
@@ -680,7 +686,9 @@ def design():
             bx0, bx1 = min(bx0, -wd), max(bx1, wd)
         bz0, bz1 = rl[2] - m06['D'] / 2 - 4.0, (z_ab - 2.0) if KS.waist_layout() is None else z_pt
         rcp, rfb = 0.46 * min(by, (bx1 - bx0) / 2), m06['D'] / 2 + 4.0     # bottom radius = the cans': concentric, clear of the drums
-        bring = lambda z_, d_, k_=1.0: rrect(np.array([(bx0 + bx1) / 2, 0, z_]), np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), by * k_ - d_, (bx1 - bx0) / 2 - min(d_, 6.0), max(rcp - min(d_, 6.0), 3.0), k=14)
+        oval = lambda c_, a_, b_, n_=2.6, k=72: (lambda t_: np.c_[c_[0] + b_ * np.sign(np.cos(t_)) * np.abs(np.cos(t_)) ** (2 / n_), a_ * np.sign(np.sin(t_)) * np.abs(np.sin(t_)) ** (2 / n_), np.full(k, c_[2])])(np.linspace(0, 2 * np.pi, k, endpoint=False))
+        bring = (lambda z_, d_, k_=1.0: oval(np.array([(bx0 + bx1) / 2, 0, z_]), by * k_ - d_, (bx1 - bx0) / 2 - min(d_, 6.0))) if KS.V.get('arms') == 'lymb' else \
+            lambda z_, d_, k_=1.0: rrect(np.array([(bx0 + bx1) / 2, 0, z_]), np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), by * k_ - d_, (bx1 - bx0) / 2 - min(d_, 6.0), max(rcp - min(d_, 6.0), 3.0), k=14)
         # design pass 2026-10-28: hips, not a box -- widest over the cans, drawing in to meet the waist (plan corners rounder too)
         prs = [bring(bz0 + rfb * (1 - math.sin(th)), rfb * (1 - math.cos(th))) for th in np.linspace(np.pi / 2, 0, 11)] + \
               [bring(rl[2] + 0.5 * (bz1 - rl[2]), 0.0, 0.94), bring(bz1, 0.0, max(0.62, min(0.86, KS.CHEST() * 0.60 / by)))]   # torso pass: its top meets the narrow waist
