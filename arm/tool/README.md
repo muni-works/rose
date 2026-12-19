@@ -1,0 +1,342 @@
+# chuk (tool changer) + knub (ball end) + gryp + gryp mini: design for review
+
+Status: design only. Nothing built, bought, quoted or cut. Names locked by Cam (2026-12-16): the tool changer is **chuk** (as in a drill chuck). The line brief called it "nub",
+and earlier commits on this branch called it "knub". **knub** is now the ball end: the arm's default end effector
+when no tool is fitted, a round ball like the Booster K1's hands.
+
+Shop names (Cam, 2026-12-16): this doc's "mini / lymb / pro" are the shop's **lymb mini / lymb pro / lymb max**.
+gryp fits lymb pro and max; gryp mini fits lymb mini.
+
+- `gen_chuk.py` and `gen_gryp.py` emit loon. Both evaluate with `loon2vcad` and render with `vcad-render`
+  (vcad-app @ 1ef2545, built locally).
+- `numbers.py` gives mass, force, payload and cost. Masses marked "geometry" are hand-computed from the drawn parts.
+  Every cost is an estimate unless labelled.
+- `gen_gryp.py` is a copy of `muni-master-plan/hardware/gripper/gen_gripper.py` (gripper v2), changed here.
+  The original is untouched.
+
+| render | what |
+|---|---|
+| `chuk_rs00_locked_iso.png`, `chuk_rs00_open_iso.png` | RS00 arm half + tool plate, from below, locked / open |
+| `chuk3_rs00_locked_iso.png`, `chuk3_arm_face.png` | chuk v3 (lens mount, proposed): tool locked; arm face with claws, leaves, pogo holes, latch |
+| `chuk_ring_lugs.png` | chuk ring from below: 3 lugs with lead-in steps, stop tabs, detent grooves |
+| `chuk_arm_rs00_face.png`, `chuk_arm_el05_face.png` | arm half tool face: bolts, datum pins, 9-pos contact strip at 180° |
+| `knub_mini_iso.png` | knub ball Ø64 locked on the mini chuk (lymb/pro balls: `knub_*.loon`, render opt-in `KNUB_RENDER=1`, slow) |
+| `gryp_iso_open.png`, `gryp_section.png` (y=0), `gryp_drive_section.png` (x=0) | gryp at 100 mm open: racks, 20T pinion, hub, spacer, 688ZZ, guide bars |
+
+**D27 source:** no D27 decision doc was found in `muni-master-plan` or `rose`.
+The only source is one line in the side-session notes (`nerv-ecosystem.md`): "two datum pins,
+quarter-turn ring, 48 V + CAN-FD contacts, mate-last enable". The rest is my design.
+
+## 1. chuk
+
+**One tool-side interface for the whole line, two arm-side adapters.**
+- The tool side (Ø52) is the same on mini, lymb and pro: any tool fits any arm.
+- The arm side has two bolt patterns:
+  - lymb and pro: J7 = RS00, 6× M3 on Ø27.
+  - mini: J7 = EduLite 05, 6× M4 ▼3 on Ø24, Ø17.7 pilot, 3× Ø4 pins.
+  - Same part outline either way: `gen_chuk.py --arm rs00|el05`.
+
+The radial layout gives every feature its own ring, so nothing shares space with the motor's pilot, pins or bolts:
+
+| r (mm) | feature |
+|---|---|
+| 0–9 | EL05 pilot recess (mini only) |
+| 10.5–17 | output bolts + counterbores; EL05 Ø4 pins at r 12 between the bolts (pin PCD isn't on the drawing: measure) |
+| 18–24 | 9-pos contact strip, tangential, centred on 180°; datum pins at r 21, 60° (round) and 300° (diamond) |
+| 24–26 | adapter wall; the harness enters radially at 180° through a 9 mm notch |
+| 26–32 | bayonet: ring (Ø64) rides on the adapter OD; tool lugs r 26–28.8 sit above ring lugs r 26.4–29.2 |
+
+| item | design |
+|---|---|
+| published flange | the tool plate's bottom face. The arm half counts in arm mass, the tool half against payload |
+| datum | 2× Ø4 h6 pins stand 4 mm proud: the round one locates, the diamond clocks. Axial datum: face to face |
+| clamp | bayonet v2 (2026-12-18), see **Bayonet** below. 3 lugs, 30° wide. The ring turns 45°, a 10° lead-in ramp slides under each tool lug, the lug top dwells flat, a 0.4 mm ridge drops into a groove (detent), and a stop tab ends the turn |
+| contacts | 9 pogo pins at 2.54 in the arm half, gold pads in the tool plate: 48 V ×2, GND ×2, CANH, CANL, MOT_A, MOT_B, EN |
+| mate-last | EN stands 0.5 mm proud vs 1.0 mm for the rest: it closes only when seated and breaks first |
+| switching | tool 48 V stays dead until EN closes. A 60 V eFuse (TPS2660 class) sits on the contact strip's PCB. The tool straps EN to GND. Inrush is limited on the arm side, so the pins never make or break live current |
+| CAN | the chuk sits on nerv's **bus B**, which nerv's DESIGN.md already lists as "J5, J6 (RS02), J7 (RS00), gripper" (XT30 2+2). CAN 2.0 at 1 Mbit today (EL05 manual); the contacts are fine for CAN-FD. nerv's J15 (4th CAN-FD, "second limb or tool bus") is the upgrade path for a CAN-FD tool, at the cost of 2 more harness conductors |
+| MOT_A/B | optional pass-through for nerv's J16 (DRV8871 brushed, 12 V, ILIM 0.78 A, "gripper or tool without a RobStride"). Needs 2 more conductors in the J7 coil. It's what makes a light gryp mini possible (§3) |
+| harness | RS00 and EduLite are not hollow. The J7 harness keeps rose_fork's 3/4-turn coil round the J7 cartridge, then enters the adapter at 180° through a notch in the wall and shoulder. The ring has a 70° window, so the cable clears it open and locked. Roll stays ±180° |
+| tool ID | by CAN ID (gryp = a fixed motor ID), no ID pin |
+| gaps | adapter shoulder Ø62 sits 1 mm off the RS00 body face (RS00 output stands 1 mm proud): tight, check on the real motor |
+
+Mass (as drawn, unpocketed): arm half **82 g** (bayonet v2; was 66). It replaces the ~24 g bare tool-flange disc, so the arm grows ~58 g.
+Tool half **34 g**. Pocketing could take ~30% off both; not done.
+Cost (est): arm half $86 / $34 at q1 / q10; tool half $28 / $10.
+The spec assumed a $15–25 cap. At q10 this adds ~$9–19 per arm, ~0.3–0.6 points of margin on a $2,999 lymb.
+
+**Finish (Cam, 2026-12-17):** the chuk ring and adapter are **black anodized**, to match the gryp renders.
+The datum pins stay bare steel, and the tool plate finish isn't decided.
+
+**Bayonet** (v2, 2026-12-18, `gen_chuk.py`; modelled, nothing built):
+
+v1 was wrong. Its wave spring sat between the adapter shoulder and the ring top, which pushes the ring, and so its lugs,
+away from the arm. It could never clamp a tool. v2 turns the spring round.
+
+**Force path.** The adapter grows to 7.5 mm (was 6), so the arm gets 1.5 mm longer at the chuk. Stack, seated, z in mm:
+- a spiral retaining ring in an adapter OD groove (z −6.5..−5.7, with 1.0 mm of aluminium under it);
+- a 0.3 mm shim washer on it;
+- the wave spring, 1.6 mm seated;
+- the ring's upper section, riding 2.0 mm of adapter OD (z −3.8..−1.8).
+
+The spring pushes the ring toward the arm, so the ring lugs pull the tool lugs up against the adapter face. Free, the ring
+rests on the shoulder; a seated tool holds it 0.3 mm down. Clamp load runs tool lug → ring lug → ring → spring → shim
+→ retaining ring → adapter.
+
+**Lock.** Turn the ring +45°. Each ring lug has three zones:
+- 10° of lead-in: 4° fast (1.2 mm rise, no load), then 6° gentle (the last 0.3 mm, about 6°, which carries the preload);
+- 20° of flat dwell, so there's no wedge and vibration can't back it out;
+- a 3° stop tab that hits the tool lug at exactly 45°.
+
+**Detent.** An M3 ball plunger, radial in the ring skirt at each lug centre, drops into a Ø2 dimple in the tool lug's outer face.
+It's separate from the clamp spring. A ridge on the clamp spring would have taken about 9 N·m to turn over.
+
+**Wave spring.** Sized 2026-12-18 with the handbook wave-spring formula; nothing bought or quoted.
+- 17-7 PH flat wire 0.5 × 2.8, 2 turns crest-to-crest, 8 waves a turn;
+- ID 52.4 / OD 58.0, free height about 2.9 mm, seated 1.6 mm;
+- about 300 N at a rate of about 235 N/mm, with stress about 870 MPa at 300 N (17-7 PH CH900, roughly half its UTS).
+
+Rejected options:
+- A single-turn wave washer in this space is either too weak or over-stressed (≥1300 MPa).
+- 0.4 mm wire reaches about 1580 MPa.
+
+This exact spring is probably made to order. Find the nearest catalogue size before committing to it.
+
+**Clamp** (hand estimates):
+- At 300 N, the face holds about 12 N·m of tipping before it gaps (3 lugs at r 27.6, ×1.5 geometry).
+- That's about 4× the max's 2.9 N·m static case (3 kg, 100 mm out), before dynamics.
+- Turning torque at the Ø64 grip is about 1.3 N·m of dwell friction and about 2.1 N·m peak on the gentle ramp (μ 0.15).
+  The plunger adds a little.
+
+**Open:**
+- the retaining ring is broken by the harness notch at 180° (a spiral ring spans 9 mm; check it);
+- check ring wobble on its 2 mm bearing;
+- the mini (el05) uses the same ring and stack;
+- the ramp is drawn as steps (machine it smooth);
+- bench-check torque and preload on a printed ring first.
+
+**Tool keep-out (found by the gryp look pass, 2026-12-17):** the chuk ring's skirt hangs 1.5 mm below the tool plate's
+bottom face, out at r 29.2–32. A tool body must stay inside r 29 for the first 2 mm under the plate, or sit on a
+2 mm spacer: Ø52/Ø30 × 2 is what gryp direction D uses. gryp v2 as drawn here breaks this rule (plate_top is 70 × 56).
+The knub ball clears it: it's only about r 12 at that depth.
+
+**gryp D tool plate** (`gen_chuk.py --tool --gryp`, same plate for gryp and gryp mini, from fab4/gryp/BOM.md on
+`claude/gryp-beauty-618404`):
+- 4× Ø3.4 holes, 90° countersunk from the top, at r 17.5, at ±20° and ±140°.
+- Ø6.5 × 3 underside pockets at r 19.25, at 0°, 90° and 270°.
+- A cable hole at 180°, r 20–23, y +4..+12, under the pad strip.
+
+The requested 4th pocket at 180° is dropped: it sits under the pad-strip pocket and would leave a 0.4 mm web.
+Free bands for a pocket at r 19.25: about 80–118°, 242–280° and −2..+2°.
+
+## 1c. chuk v3: lens mount: **the chuk design (Cam, 2026-12-18: "go v3")**
+
+v2 (§1 and `gen_chuk.py`) is superseded. It stays in the repo for reference. The finish carries over: the arm half is black anodized.
+
+**Contact map, line-wide** (agreed with nogn, the head board, 2026-12-18). Every tool uses a subset; the head uses all 10.
+Rule: each pair of wires sits on one angle, one wire per radius, 3 mm apart. Each tool pad arc runs from (angle − arc) to (angle + 2°).
+
+| angle | r 18.5 | r 21.5 | arc |
+|---|---|---|---|
+| 90° | GND | EN (mate-last) | GND 47°, EN 4° |
+| 150° | 48V | MOT_A | 30° |
+| 210° | CANH | CANL | 30° |
+| 270° | T1_N | T1_P (100BASE-T1, head) | 30° |
+| 330° | ESTOP (head, open = stop) | MOT_B | 30° |
+
+`gen_chuk3.py` draws this map.
+
+`gen_chuk3.py`; renders `chuk3_rs00_locked_iso.png` and `chuk3_arm_face.png`. Modelled only. The ring is gone: **the tool turns**,
+like a camera lens. J7 can make the turn itself (tool in a dock, J7 +45°), so tool changes need no hand. By hand you twist
+the tool, which leaves one fewer motion to learn.
+
+**Arm half:** one black-anodized disc, Ø60 × 10.
+- Its face is the reference.
+- A 4 mm skirt below the face holds 3 fixed claws, each 40° wide, at 0 / 120 / 240°.
+- Parts: a leaf spring on each claw, one latch pin with a flush release button on the side, and 7 pogo pins.
+- Gone from v2: the turning ring, retaining ring, shim, wave spring, ball plungers and datum pins (about 12 parts down to about 6).
+
+**Tool half:** a plate Ø48 × 5 with:
+- a Ø16 × 1.5 spigot;
+- 3 outward lugs, 40° wide, reaching r 28.1;
+- a latch hole;
+- arc-shaped contact pads.
+
+**Location, 3 constraints, nothing redundant:**
+- The spigot in its bore locates radially.
+- The plate top on the face locates axially and in tilt.
+- The latch pin in its hole sets the angle.
+
+**Clamp.**
+- The tool goes in with its lugs in the gaps between the claws (80° gaps), then turns +45°. The lugs ride onto the leaf springs.
+- Each leaf is 17-7 PH, 0.75 × 3.2 × 15, spanning the claw's end lands over a 0.6 mm relief.
+- The leaves push the lugs up, which pulls the plate onto the face. About 100 N per leaf, 300 N total, about the same as v2.
+- Leaf rate is 315–504 N/mm and stress 620–1240 MPa, depending on how the lug load spreads (est).
+- **This is the weak point to bench first:** a thicker leaf or a two-leaf stack is the fallback.
+- Twist to lock is about 1.2 N·m. J7 has the torque on every arm.
+
+**Latch.** A Ø3 pin, spring-loaded down, at r 21.5 / 20°. It rides on the plate top during the turn and drops into the hole at 45°.
+That one part gives the click, the angle datum and the anti-rotation lock. The side button lifts it. For automatic changes, the
+dock has a post that presses the button. That cam isn't drawn yet.
+
+**Contacts sequence themselves.** Seven pogo pins sit on two radii (r 18.5 and 21.5) at 90 / 150 / 210 / 270°. As the tool turns, each
+pin wipes an arc pad on the tool:
+
+| pin | pad arc | makes |
+|---|---|---|
+| GND | 47° | as soon as the tool seats |
+| 48V, CANH, CANL, MOT_A, MOT_B | last 30° | mid-turn |
+| EN | last 4° | only at lock |
+
+So mate-last enable is geometry, not a short pin. Removal reverses the order: EN breaks first. Two radii share angles because
+each pin's 45° sweep doesn't overlap the next one's.
+
+**vs v2:**
+
+| | arm half | tool half |
+|---|---|---|
+| v2 | 82 g, $106 / $42 | 34 g, $28 / $10 |
+| v3 | 55 g, $102 / $39 | 27 g, $24 / $8 |
+
+v3 also drops 2 contact positions: 48V and GND are single, not doubled. All est; see `numbers.txt`.
+The visible end becomes a plain Ø60 black disc with one button.
+
+**Costs and open items:**
+- The pogo tips wipe 45° on every change, so they need gold pads and a wear test.
+- Single 48V and GND pins: check the current per pin once a pin part is picked.
+- gryp D's plate (fixed 2026-12-18, `gen_chuk3.py --tool --gryp`): the pads go on a 0.8 mm PCB ring in a pocket over the screw heads, so no hole opens on the pins' r 17.6–22.4 band. 4× M3 csk at r 17.5 ±30 / ±140, button-head pockets r 19.25 at 0 / 90 / 270, 2.5 deep. gryp4 matched on `claude/gryp-beauty-618404`.
+- Any future tool body must be turnable (the knub ball and gryp D's round shell are).
+- Not drawn yet: the release cam, the dock, the leaf lead-in bend, and adapter pocketing (−10 g possible).
+- nogn wants this mount for the head: it would need about 2 more positions and a link spec (sent them a brief).
+
+## 1b. knub (ball end)
+
+**LOCKED by Cam (2026-12-16, "Yes, lock both"):** knub mounts on the chuk like any tool; sizes Ø64 lymb mini / Ø72 lymb pro / Ø84 lymb max
+(this doc's mini / lymb / pro); a knub ball ships in the box with every lymb.
+
+**It's a tool: it mounts on the chuk like gryp does.** Arm end = chuk, always. `gen_chuk.py --tool --locked --knub D`.
+
+- **Body:** one PA12 (MJF) print: the standard Ø52 tool plate with the 3 bayonet lugs and 2 datum bores,
+  and a hollow ball of 2 mm wall hanging off it. Two pressed steel bushings in the datum bores.
+- **No pad strip.** knub is passive, so the chuk's mate-last EN never closes: 48 V and CAN stay dead
+  at the face whenever the arm wears the ball. Firmware reads "no tool on bus" as knub.
+- **Size per arm:** mini Ø64 (= the chuk ring OD, the smallest that reads as a ball not a cap), lymb Ø72, pro Ø84.
+- **Mass (geometry, PA12):** mini 34 g, lymb 40 g, pro 51 g. Cost ~$27 / $13 (q1 / q10, est), one size or all three.
+
+Why not fixed:
+- A fixed ball would have to come off for every tool. Mounted, the swap is one quarter-turn.
+- It makes the chuk the one arm end on every arm, so there's no second end-cap part to keep in step.
+- It costs ~34–51 g of payload, which is under 6% on every arm.
+- The case for fixed: the ball becomes structure and takes pushes and falls. Here those loads go through the bayonet lugs
+  and the PA12 lugs. If bench pushes crack lugs, print the plate in alu and keep the PA12 ball (+~25 g).
+  That's a v1 call.
+- The ball doesn't cover the chuk ring (Ø64 OD at the top). On the mini, the Ø64 ball is flush with it.
+  A soft TPU sleeve over ring + ball is an option if Cam wants one continuous round end.
+
+## 2. gryp (lymb, pro): v2 made buildable (`gen_gryp.py`)
+
+**Superseded on layout:** Cam picked direction D, with the EduLite on the tool axis ("stop A, D is the play", 2026-12-16). **Details locked by Cam 2026-12-18** (rose claude/gryp-beauty-618404 @ 4d62f6b+, GRYP-LOOK.md, numbers3.txt v4: gryp 591 g, gryp mini 434 g on chuk v3).
+See rose `claude/gryp-beauty-618404` @ 79c7756, `arm/tool/GRYP-LOOK.md` / `gryp4.py`. The drive, force and stroke numbers below
+still apply. Two known faults in this v2 drawing aren't fixed here: the chuk keep-out (§1), and a closed-pose clash.
+In the closed pose, rack_l's carrier tab and the finger top sit inside the pinion's r 11, which stops the jaws at about 16 mm
+open (arithmetic from the look pass, not re-checked).
+- **The POM racks fail at the 6 N·m peak, here as in D:** Lewis bending is about 62–97 MPa, and the overhang bends the rack
+  (modelled, rose `claude/gryp-beauty-618404` @ a590036, `checks4.txt`). Cam's fix for D is 6061 hard-anodized racks.
+  The rack line items in §6 and `numbers.py` are POM and not updated here.
+- **Stall heating:** the force table below uses the sheet's stall torque on a 150 × 150 plate. In open air on that plate, continuous
+  stall is about 0.64 N·m at 40 °C (look pass), not 1.1, so read the "continuous" row as a limit, not a rating.
+
+The 4040 router (3.175 mm end mill) can't cut module-1 teeth, so the gear set is bought. The EduLite
+output is a flange, not a shaft, so the pinion needs a hub. And v2's racks were held only by the mesh
+(`rack_geom`; the fingers pass through an open palm slot): there was no guide.
+- **Drive:** stock steel m1 **20T** pinion (r 10, face 10) on a Ø8 shaft pressed into a turned **Ø32×6 hub disc**.
+  The hub bolts to the EduLite output: 6× M4, Ø17.7 pilot, torque through the 3× Ø4 pins.
+- **EduLite mount:** stood off 7 mm on a Ø46/Ø35 spacer ring (front 8× M3 on Ø41.5), so the hub fits. plate_r gets a Ø35 bore.
+- **Shaft support:** the far end runs in a **688ZZ** pressed into plate_l. plate_l's window is split to leave the boss.
+- **Racks:** stock **POM m1, 10×10, 72 long** (travel + 2r + 2 at r 10). They're the wear item.
+- **Guide:** each rack is captured between the pinion and a routed guide bar (70×50 framed, 3.175) with a POM rub strip.
+  Upgrade path if that's sloppy: MGN7 rail. Two carriages need ≥ 2×carriage + 2×stroke ≈ 145 mm of rail
+  (MGN7C), longer than the 70 mm body.
+- **Mount:** plate_top loses the Ø61 lobe and its 6× M3, and carries the chuk tool plate (4× M3).
+- **Mass: 542 g + 34 g tool half = 576 g.** v2's 485 g had no guide, hub, spacer or bearing.
+- **Grip:** from the sheet's stall table (a gripper holds at stall), with η 0.8:
+
+  | case | torque | squeeze per finger | holds (μ 0.5, SF 2) |
+  |---|---|---|---|
+  | continuous | 1.1 N·m | 44 N | 2.2 kg |
+  | 175 s | 1.8 N·m | 72 N | 3.7 kg |
+  | peak, 1 s | 6 N·m | 240 N | — |
+
+  v2's "112 N rated" used the rotating rating (1.8 N·m at 100 rpm), which doesn't apply to holding.
+- **Stroke:** 50 mm per side, 0–100 mm opening. No-load jaw speed is 450 mm/s: cap it in firmware.
+- **CoM:** ~45 mm below the flange; grasp point ~125 mm below.
+  Straight out, that offset adds ~6% to the payload moment on a 734 mm arm.
+- **Cost:** $203 / $138 at q1 / q10 including the tool half. The spec had 200 / 140.
+
+## 3. gryp mini: first sizing (rough, not drawn)
+
+**~150 g is not reachable with an EduLite:** the motor alone is 242 g (sheet).
+- **EduLite version:** same drive pattern at r 8 (16T), 2 mm plates, POM racks 8×8×48, guide bars.
+  - Mass: 368 g + 34 g = **402 g**.
+  - Grip: 55 N per finger continuous, 300 N peak. Stroke 30 mm per side.
+  - Cost: $166 / $116.
+- **Light version:** drive it from nerv's J16 brushed channel through the chuk's MOT_A/B pins.
+  - An N20-class gearmotor + leadscrew (self-locking, so no holding current) puts ~150 g in reach.
+  - No electronics in the tool, but no encoder: it's position-blind unless you add a sensor.
+  - It's not RobStride and not CAN. Cam's call.
+
+## 4. Is Cam's EduLite 05 the EL05?
+
+From the documents, yes: "EduLite 05" is RobStride's product name and EL05 is its model code.
+- The EL-series sheet (2026-09-22) titles the page "EDULITE 05 - ¥299".
+- The manual in `Product Literature/CAN2.0/EL05/` has "EDULITE 05" on the cover and "EL05 instruction manual" inside.
+- The product photo on the sheet shows a label reading "RobStride Edulite 05" with S/N `EL05P0120251029002`.
+- Mass, ratio, torque, speed and size all match: 242 g, 9:1, 1.8 / 6 N·m, 430 rpm, Ø46×44.
+- RS05 (`rs05.yaml`, `RS05User Manual`) is a different motor.
+
+Whether **Cam's unit** is that product needs a label check: S/N starting `EL05P`, Ø46×44, ~242 g.
+That's a 30-second look.
+
+## 5. Payload left (published, continuous, straight out, at the flange)
+
+| arm | published | bare chuk | knub ball | with gryp (576 g) | with gryp mini (402 g) |
+|---|---:|---:|---:|---:|---:|
+| mini | 0.60 kg | 0.60 | **0.57** (Ø64, 34 g) | 0.02 (don't pair) | **0.20** |
+| lymb | 1.00 kg | 1.00 | **0.96** (Ø72, 40 g) | **0.42** | 0.60 |
+| pro | 3.00 kg | 3.00 | **2.95** (Ø84, 51 g) | **2.42** | 2.60 |
+
+- The brief's "mini ~0.45 / lymb ~0.5 / pro ~2.5" assumed 150 g and 485 g grippers: correct the brief.
+- These are flange-equivalent numbers. The CoM offset (§2) costs a few more percent.
+- The chuk arm half adds ~58 g to every arm beyond the bare disc. Re-run each arm's payload model with it
+  (not done here). The mini's wrist is EduLites, so its model is the most sensitive.
+
+## 6. Cost and what blocks a first build
+
+| | q1 | q10 |
+|---|---:|---:|
+| chuk arm half (per arm) | $106 | $42 |
+| chuk tool half (per tool) | $28 | $10 |
+| gryp incl. tool half | $203 | $138 |
+| gryp mini (EduLite) incl. tool half | $166 | $116 |
+| knub ball (PA12 print + bushings) | $27 | $13 |
+
+EduLite at $82: a reseller page read on Oct 20 (repo notes). The sheet lists ¥299.
+
+Blockers:
+1. Parts have no part numbers yet and nothing is bought: 20T/16T m1 pinions, POM racks, 688ZZ, pogo strip, eFuse. Needs Cam's go.
+2. The contact-strip PCB (eFuse + pogo landing) isn't designed: there's design intent only.
+3. Four turned parts need a lathe or a shop: adapter, ring, tool plate, hub/spacer. The 4040 can't turn.
+   A v0 could be a printed ring on a routed adapter.
+4. Measure the EL05 Ø4 pin PCD and the RS00 tapped depth. Bench the EduLite in hand: label, and stall heating in gryp
+   (the sheet's thermal rows assume a 150×150 plate).
+5. The bayonet (v2) is modelled and its wave spring sized. It's unverified: the spring is a handbook estimate, likely made to order, and the clamp and torque are hand estimates.
+
+## Decisions that are Cam's
+- ~~chuk v2 or v3~~: v3 (Cam, 2026-12-18).
+- One tool interface across the line (recommended) or a sized pair.
+- Chuk at ~$42 per arm at q10 vs the spec's $15–25, or v0 arms with a plain cap and the chuk later.
+- gryp mini: EduLite at ~402 g (0.20 kg left on the mini), or a J16 brushed drive to chase 150 g.
+- Accept gryp at 576 g and correct the brief's payload-left numbers.
+- EN on a pogo pin with a local eFuse (recommended), or no switching.
+- Run MOT_A/B (J16) and/or J15 CAN-FD through the J7 harness, or bus B only.
+- Guide bars (recommended for v0) or an MGN7 rail.
