@@ -121,3 +121,21 @@ sock3 = U(*[hull(neck_at(a), neck_at(b)) for a, b in zip(ang, ang[1:])])
 jaw = T(38.0, 0, 0, '[rotate 0 22 0 [translate -300 -150 -100 [cube 400 300 100]]]')
 
 print(f'[let s3-plain [difference {U(eye_cut, mouth, jaw, sock3, *spk)} {skull}]]\n[let s3-pbez {bez}]\n[let s3-plens {plens}]')
+
+# ---- access mockups (visual only: seams, parts, open poses) ----
+plain = 's3-plain'
+def half(x0, y0, z0, x1, y1, z1): return T(x0, y0, z0, f'[cube {f(x1 - x0)} {f(y1 - y0)} {f(z1 - z0)}]')
+# 4: twist-lock back shell. Vertical split at XS through the ears; the rear shell turns ~15 deg about x on a bayonet
+#    ring (3 lugs) and pulls off backwards. Seam gap 0.6.
+XS, RZ4, RR = -6.0, 92.0, 40.0
+print(f'[let s3-front4 [intersection {plain} {half(XS + 0.3, -100, -10, 100, 100, 200)}]]')
+print(f'[let s3-back4 [intersection {plain} {half(-150, -100, -10, XS - 0.3, 100, 200)}]]')
+lugs = U(*[T(XS - 6.0, 0, RZ4, f'[rotate {a} 0 0 {T(0, -4, RR - 1.5, "[cube 4 8 4]")}]') for a in (0, 120, 240)])
+ring = f'[difference {T(XS - 7.0, 0, RZ4, "[rotate 0 -90 0 [translate 0 0 -7.3 [cylinder " + f(RR - 3.5) + " 7.3]]]")} {T(XS - 7.0, 0, RZ4, "[rotate 0 -90 0 [translate 0 0 -7.3 [cylinder " + f(RR) + " 7.3]]]")}]'
+print(f'[let s3-ring4 {U(ring, lugs)}]')
+# 2: hinged crown. Split plane at ZH above brow + ears; hinge barrel across the back at the split.
+ZH = 106.0
+XBH = lerp(ZH, 2)
+print(f'[let s3-low2 [intersection {plain} {half(-150, -100, -10, 100, 100, ZH - 0.3)}]]')
+print(f'[let s3-top2 [union [intersection {plain} {half(-150, -100, ZH + 0.3, 100, 100, 200)}] {T(XBH + 1.5, -14, ZH, "[rotate -90 0 0 [cylinder 3 28]]")}]]')
+print(f'hinge2 {f(XBH + 1.5)} {f(ZH)}', file=sys.stderr)

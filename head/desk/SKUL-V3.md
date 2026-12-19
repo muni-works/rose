@@ -55,3 +55,4 @@ Render: `renders/skul3-study.png`. The top row is v2, the bottom row is v3. Colu
   - The loft starts at z 8.
   - The neck socket is narrower (r 31.5) and sweeps -15..60 deg, so nod up is 15 deg (was 30). This removes the chin notch.
   - The mouth moved down to z 51/48.4 (was 57.4/54.8).
+- access (Cam: magnets pop off in a fall; mock 4 twist-lock + 2 hinged crown). Parts s3-front4/back4/ring4 and s3-low2/top2 are in skul3_loon.py; the render is skul3_access.sh. The mockup render was stopped at session end and not reviewed.
