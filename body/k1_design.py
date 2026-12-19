@@ -266,6 +266,12 @@ def abdomen(z0, rc, mw, n=2.6):
     return tm(w), tm(b)
 
 
+def pelvis_top_z():
+    """the H2-style waist: the pelvis top sits just over the yaw can (its output disc turns flush in it)."""
+    W = KS.waist_layout(); m = KS.WAIST()
+    return W['yaw'][0][2] + m['L'] / 2 + KS.G + KS.T
+
+
 def diff_abdomen(z0, W, mw, n=2.6):
     """the differential waist's yaw shell: from the pelvis top's outline (x 64, y 82) out to the pair's width at the lean
     centre, then a drum about y over the pair (r D/2 + 5, 10 mm round ends). It turns in yaw only, so it is the one shape the
@@ -436,6 +442,9 @@ def design():
             rc_ = lay['roll'][0]; Lr_ = KS.BIG()['L'] + 12.0
             pod = tm(M_(pod) - Manifold.cylinder(Lr_, KS.BIG()['D'] / 2 + 1.5, KS.BIG()['D'] / 2 + 1.5, 96).rotate([0, 90, 0]).translate([rc_[0] - Lr_ / 2, rc_[1], rc_[2]]))
         add(f'cover-hip.{tag}l', pod)
+        if KS.V.get('waist_diff'):                             # the roll can shows in the pelvis's drum arch: a sleeve
+            rc_ = lay['roll'][0]; mb = KS.BIG(); xf = rc_[0] + mb['L'] / 2          # that turns with the leg (coaxial: it never rubs)
+            add(f'cover-hip.{tag}lface', cyl(np.array([xf - mb['L'] / 2 - 0.5, rc_[1], rc_[2]]), [1.0, 0, 0], mb['D'] / 2 + 3.0, mb['L'] + 2.0))
         add(f'puck-hip.{tag}l', cp)
         add(f'cover-hipyaw.{tag}l', Hy)
         z_pb, z_yt = pod.bounds[0][2], lay['yaw'][0][2] + Ly / 2
@@ -664,7 +673,7 @@ def design():
     if Wl is not None:                                          # 3-DoF waist: the chest starts at the pitch axis, a slim drum below
         z_ch = Wl['pitch'][0][2] - 0.45 * KS.WAIST()['D']
         if Wl.get('diff'):                                      # differential: the chest starts over the pair's drum
-            z_ch = Wl['pitch'][0][2] - 0.10 * KS.WAIST()['D']   # the hem wraps the drum, like ribs over a belly
+            z_ch = Wl['pitch'][0][2] - 0.55 * KS.WAIST()['D']   # the H2 way: the pair rides in the chest's floor
     if Wl is None:                                              # H2/T2: a chest shell that stops above a narrow dark waist
         z_w1 = z_ab - 2.0                                       # one piece again: from the pelvis line...
         zc1 = zs + 36.0 * Rk                                    # ...up over the shoulder-pitch drums (crown = zc1 + 10)
@@ -729,8 +738,15 @@ def design():
             cuts.append(('xcyl', [xb, 0.0, E['estop']['z'] * KS.R()], 8.1, 6.0))      # e-stop: 16.2 mm hole in the back
         chest_m = cut_shell(chest_m, cuts)
     if Wl is not None and Wl.get('diff'):                       # the chest rolls and pitches over the yaw stage's drum: one arch
-        drum_ = M_(diff_abdomen(KS.Z_D0() + KS.T + 1.0, Wl, KS.WAIST()))
-        chest_m = relief(chest_m, sweep_union(drum_, Wl['pitch'][0], [((0, 1.0, 0), -60, 25), ((1.0, 0, 0), -25, 25)], scale=1.03, step=2.5))   # a close-fitting saddle, not a hull
+        c_ = Wl['pitch'][0]; z_top = pelvis_top_z()             # the yaw stage as the chest sees it: the pelvis top + the column
+        ystage = M_(trimesh.creation.box(bounds=[[-76.0, -84.0, z_top - 60.0], [76.0, 84.0, z_top + 3.0]])) + M_(cyl(np.array([0, 0, (z_top + c_[2] - 8.0) / 2]), [0, 0, 1.0], 25.0, c_[2] - 8.0 - z_top))
+        mw_ = KS.WAIST(); yd = Wl['ym'] + mw_['L'] / 2 + KS.G + KS.T + 4.0; rd = mw_['D'] / 2 + 5.0   # the pair's drum: round about the
+        t_ = np.linspace(0, 2 * np.pi, 96, endpoint=False); R_ = []                                   # pitch axis, so pitching never moves it
+        for y_ in np.linspace(-yd, yd, 41):
+            e = max(0.0, abs(y_) - (yd - 12.0)); rr = rd - 12.0 + math.sqrt(max(144.0 - e * e, 0.0)) if e else rd
+            R_.append(np.c_[c_[0] + rr * np.cos(t_), np.full(96, y_), c_[2] + rr * np.sin(t_)])
+        chest_m = tm(M_(chest_m) + M_(ring_loft(R_)))
+        chest_m = relief(chest_m, sweep_union(ystage, c_, [((1.0, 0, 0), -25, 25), ((0, 1.0, 0), -60, 25)], scale=1.0, step=2.5))   # the chest's floor
     elif KS.waist_layout() is not None:                         # the waist-pitch stator plate turns in a thin internal pocket
         Wp_ = KS.waist_layout()['pitch'][0]
         WS_ = dict(KS.waist()); mw_ = KS.WAIST(); rc__ = KS.waist_layout()['roll'][0]
@@ -754,8 +770,8 @@ def design():
         ab = [rrect(np.array([0, 0, z_]), np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), r_d * ky_, r_d * kx_, r_d * 0.5 * min(ky_, kx_), k=14)
               for z_, ky_, kx_ in ((z_d, 1.14, 0.96), (z_d + 0.35 * (rc_[2] - z_d), 1.06, 0.94), (rc_[2], 0.98, 0.92))]   # torso pass: slim, not a bean
         if Wl.get('diff'):                                      # differential: one yaw-stage shell over the pair, no roll barrel or hub
-            post = M_(trimesh.creation.box(bounds=WS['waist-W4'].bounds + [[-3.0, -3.0, -3.0], [3.0, 3.0, 3.0]]))   # the chest post + 3 mm
-            add('cover-waist', relief(diff_abdomen(z_d, Wl, mw), sweep_union(post, pc_, [((1.0, 0, 0), -25, 25), ((0, 1.0, 0), -25, 60)], step=2.5)))   # its slot
+            z_top = pelvis_top_z()                              # the one thing between pelvis and chest: a satin sleeve on the column
+            add('cover-waist', cyl(np.array([0, 0, (z_top + 1.0 + pc_[2] - 30.0) / 2]), [0, 0, 1.0], 22.0, pc_[2] - 30.0 - z_top - 1.0))
         elif KS.V.get('arms') == 'lymb':                        # Cam 2026-12-19: the abdomen continues the pelvis (abdomen())
             w_, b_ = abdomen(z_d, rc_, mw)
             add('cover-waist', w_); add('cover-waistroll', b_)
@@ -783,6 +799,8 @@ def design():
     x0, x1 = lo[0] + 10, hi[0] - 12; xm, xh = (x0 + x1) / 2, (x1 - x0) / 2
     xh = max(xh, (max(abs(rl[0] - m06['L'] / 2 - xm), abs(rl[0] + m06['L'] / 2 - xm)) + 5.0) / 0.88)   # deep enough for the roll cans
     z_pt = 14.0 * Rk if KS.waist_layout() is None else KS.Z_D0() + KS.T + 0.5   # waist: the pelvis closes over the deck
+    if KS.waist_layout() is not None and KS.waist_layout().get('diff'):
+        z_pt = pelvis_top_z()                                   # the H2 way: the pelvis closes over the yaw motor
     secs = [rrect(np.array([xm, 0, z_pt]), np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), KS.CHEST() * 0.84, xh, 24.0 * Rk)]   # meets the torso; flares over the hip cans below
     for th in np.linspace(0, np.pi / 2, 7):                     # the cans' lower quadrant, 5 mm proud
         r_ = m06['D'] / 2 + 5.0
@@ -832,6 +850,13 @@ def design():
         else:
             pel = pel - roll_arch(got[f'cover-hip.{t}l'], lay['roll'][0], (-24, 48), pel, rmin=m06['D'] / 2 + 7.0)            # the drum: one clean round arch
 
+    for t_ in ('l', 'r'):                                       # the hip-roll face caps sit in round recesses (coaxial: no rubbing)
+        if f'cover-hip.{t_}lface' in got:
+            fb = got[f'cover-hip.{t_}lface'].bounds; rc_ = (fb[0] + fb[1]) / 2; rr_ = (fb[1][2] - fb[0][2]) / 2 + 1.5
+            pel = pel - Manifold.cylinder(fb[1][0] - fb[0][0] + 3.0, rr_, rr_, 128).rotate([0, 90, 0]).translate([fb[0][0] - 1.5, rc_[1], rc_[2]])
+    if KS.waist_layout() is not None and KS.waist_layout().get('diff'):   # the yaw output disc turns flush in the pelvis top
+        W_ = KS.waist_layout(); mw_ = KS.WAIST()
+        pel = pel - Manifold.cylinder(40.0, mw_['out'][0] / 2 + 12.0, mw_['out'][0] / 2 + 12.0, 96).translate((0.0, 0.0, pelvis_top_z() - 4.0))
     if KS.V.get('arms') == 'lymb':
         pel, pel_m = elegant_pelvis(pel)
     add('cover-pelvis', pel_m if KS.V.get('arms') == 'lymb' else tm(pel))                                # design pass 2026-10-28: a pelvis shell over the hip-roll cans again,

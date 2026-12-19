@@ -84,12 +84,12 @@ def waist_layout():
     zy = Z_D0() + T + G + m['L'] / 2                                       # yaw stator on the pelvis deck
     zr = zy + m['L'] / 2 + G + T + G + m['D'] / 2                          # roll can on the yaw output plate
     zp = zr + m['D'] / 2 + 12.0 + m['D'] / 2                               # pitch can above the roll (12 mm: the W2/W3 corner)
-    if V.get('waist_diff'):                                                # Cam 2026-12-19 (T2/H2 study): roll + pitch on one centre,
-        c = np.array([0.0, 0, zr])                                         # driven by two RS04s side by side on y through a 1:1 bevel
-        rb = 34.0                                                          # differential -- same way = pitch, opposite = roll. The chest
+    if V.get('waist_diff'):                                                # Cam 2026-12-19, the H2 way: yaw in the pelvis top; roll + pitch
+        c = np.array([0.0, 0, zr + 43.0])                                  # on one centre, driven by two RS04s that ride in the chest's
+        rb = 34.0                                                          # floor (1:1 bevels against one fixed on the yaw output: same way =
         return dict(yaw=(np.array([0.0, 0, zy]), np.array([0, 0, 1.0])), roll=(c, np.array([1.0, 0, 0])), pitch=(c, np.array([0, 1.0, 0])),
-                    diff=True, rb=rb, yi=rb + 4.0, ym=rb + 4.0 + m['L'] / 2, order=('yaw', 'pitch', 'roll'),   # deck stays where the
-                    z_cd=zp + m['D'] / 2 + G)                              # stacked waist had it: the chest grows down 132 mm
+                    diff=True, rb=rb, yi=rb + 4.0, yf=58.0, ym=58.0 + m['L'] / 2,   # yf: the pair's faces, wide of the column rolled 25 deg   # pitch, opposite = roll). Only a slim column crosses the gap.
+                    z_cd=zp + m['D'] / 2 + G)                              # Centre +43: the pair clears the pelvis top rolled 25 deg
     return dict(yaw=(np.array([0.0, 0, zy]), np.array([0, 0, 1.0])), roll=(np.array([0.0, 0, zr]), np.array([1.0, 0, 0])),
                 pitch=(np.array([0.0, 0, zp]), np.array([0, 1.0, 0])))
 
@@ -255,28 +255,27 @@ def _bevel(c, ax, r, h=16.0):
 
 
 def waist_diff(W, m, mn):
-    """the differential waist: pelvis deck -> yaw -> W0 -> W1 (the pair's stator plates, +-y) -> the pair, outputs in, each
-    with an input bevel -> W3 (the carrier: a cross shaft on y, pitches) -> W4 (the output bevel on x, rolls, and its
-    flange + post up to the chest deck). Motors 'waistroll' (+y) and 'waistroll2' (-y): both ride the yaw stage."""
+    """the H2-style waist: pelvis deck -> yaw (inside the pelvis) -> W0 (its output disc, flush in the pelvis top) -> the
+    column up to the cross, with the fixed output bevel (axis x) -> W3 (the carrier: rolls about x on the column, the chest
+    pitches on it about y) -> the chest: W4 plates (+-y) carry the pair ('waistlean.l/r', outputs in) and their input bevels,
+    up to the chest deck. Nothing but the column crosses between the pelvis and the chest."""
     yc, c = W['yaw'][0], W['roll'][0]
     rb, yi, ym = W['rb'], W['yi'], W['ym']
     out = [(f'{mn}-waistyaw', motor(yc, W['yaw'][1], mn))]
-    for k, s in (('waistroll', 1), ('waistroll2', -1)):
-        out.append((f'{mn}-{k}', motor(c + np.array([0, s * ym, 0]), [0, -s, 0], mn)))
     r_drum = math.hypot(m['L'] / 2 + G + T + 2.0, m['D'] / 2) + 4.0
     out.append(('pelvis-deck', plate(L.circle(yc[0], yc[1], 2 * r_drum).difference(holes(m, 'back', (yc[0], yc[1]), 45)), 'xy', Z_D0())))
     z_w0 = yc[2] + m['L'] / 2 + G
-    yo = ym + m['L'] / 2 + G                                              # the stator plates' inner face (|y|)
-    W0 = L.unary_union([L.circle(yc[0], yc[1], m['D'] / 2 + 8.0), Rr(-40.0, -(yo + T), 40.0, yo + T, 14.0)])
-    out.append(('waist-W0', plate(W0.difference(holes(m, 'out', (yc[0], yc[1]))), 'xy', z_w0)))
-    for t_, s in (('l', 1), ('r', -1)):
-        W1 = L.unary_union([L.circle(c[0], c[2], m['back'][0] / 2 + 14), Rr(-40.0, z_w0 + T, 40.0, c[2])])
-        out.append((f'waist-W1.{t_}', plate(W1.difference(holes(m, 'back', (c[0], c[2]), 45)), 'xz', yo if s > 0 else -yo - T)))
-        out.append((f'waist-W1bevel.{t_}', _bevel(c + np.array([0, s * (yi - 8.0), 0]), [0, -s, 0], rb)))
+    out.append(('waist-W0', plate(L.circle(yc[0], yc[1], m['out'][0] / 2 + 10.0).difference(holes(m, 'out', (yc[0], yc[1]))), 'xy', z_w0)))
+    out.append(('waist-W0col', trimesh.creation.cylinder(radius=18.0, segment=[[0, 0, z_w0 + T], c - [0, 0, 12.0]], sections=48)))
+    out.append(('waist-W0bevel', _bevel(c + np.array([rb - 6.0, 0, 0]), [-1.0, 0, 0], rb * 0.9)))
     out.append(('waist-W3', trimesh.creation.cylinder(radius=10.0, segment=[c - [0, yi - 2.0, 0], c + [0, yi - 2.0, 0]], sections=32)))
-    out.append(('waist-W4bevel', _bevel(c + np.array([rb - 6.0, 0, 0]), [-1.0, 0, 0], rb * 0.9)))
-    W4 = L.unary_union([L.circle(c[1], c[2], 28.0), Rr(-16.0, c[2] - 26.0, 16.0, Z_CD())])
-    out.append(('waist-W4', plate(W4, 'yz', c[0] + rb + 8.0)))
+    yo = ym + m['L'] / 2 + G                                              # the pair's stator plates (|y|), up to the chest deck
+    for t_, s in (('l', 1), ('r', -1)):
+        out.append((f'{mn}-waistlean.{t_}', motor(c + np.array([0, s * ym, 0]), [0, -s, 0], mn)))
+        W4 = L.unary_union([L.circle(c[0], c[2], m['back'][0] / 2 + 14), Rr(-40.0, c[2], 40.0, Z_CD())])
+        out.append((f'waist-W4.{t_}', plate(W4.difference(holes(m, 'back', (c[0], c[2]), 45)), 'xz', yo if s > 0 else -yo - T)))
+        out.append((f'waist-W4bevel.{t_}', _bevel(c + np.array([0, s * (yi - 8.0), 0]), [0, -s, 0], rb)))
+        out.append((f'waist-W4shaft.{t_}', trimesh.creation.cylinder(radius=10.0, segment=[c + [0, s * (yi - 8.0), 0], c + [0, s * W['yf'], 0]], sections=32)))
     return out
 
 

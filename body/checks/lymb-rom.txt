@@ -1,14 +1,14 @@
 left arm
   J1_yaw          soft  -180.. 180  free from rest (-8)  -180.. 180  clear
-  J2_sho_pitch    soft  -130..  10  free from rest (-4)  -130..   0  first hits +10 deg: lymb-upperd x cover-chest (134 cc)
-  J3_upper_roll   soft  -180.. 180  free from rest (+90)  -110.. 170  first hits -120 deg: lymb-wrist x cover-hip.ll (10 cc); +180 deg: lymb-wrist x cover-hip.ll (39 cc)
+  J2_sho_pitch    soft  -130..  10  free from rest (-4)  -130..   0  first hits +10 deg: lymb-puck-J4 x cover-chest (164 cc)
+  J3_upper_roll   soft  -180.. 180  free from rest (+90)  -110.. 170  first hits -120 deg: lymb-wrist x cover-hip.ll (10 cc); +180 deg: lymb-wrist x cover-hip.ll (41 cc)
   J4_elbow        soft  -110.. 110  free from rest (-25)  -110.. 110  clear
   J6_wrist_pitch  soft  -100.. 100  free from rest (-10)  -100.. 100  clear
   J7_tool_roll    soft  -180.. 180  free from rest (+0)  -180.. 180  clear
 right arm
   J1_yaw          soft  -180.. 180  free from rest (+8)  -180.. 180  clear
-  J2_sho_pitch    soft  -130..  10  free from rest (-4)  -130..   0  first hits +10 deg: lymb-upperd x cover-chest (134 cc)
-  J3_upper_roll   soft  -180.. 180  free from rest (-90)  -170.. 110  first hits -180 deg: lymb-wrist x cover-hip.rl (39 cc); +120 deg: lymb-wrist x cover-hip.rl (10 cc)
+  J2_sho_pitch    soft  -130..  10  free from rest (-4)  -130..   0  first hits +10 deg: lymb-puck-J4 x cover-chest (164 cc)
+  J3_upper_roll   soft  -180.. 180  free from rest (-90)  -170.. 110  first hits -180 deg: lymb-wrist x cover-hip.rl (41 cc); +120 deg: lymb-wrist x cover-hip.rl (10 cc)
   J4_elbow        soft  -110.. 110  free from rest (-25)  -110.. 110  clear
   J6_wrist_pitch  soft  -100.. 100  free from rest (-10)  -100.. 100  clear
   J7_tool_roll    soft  -180.. 180  free from rest (+0)  -180.. 180  clear

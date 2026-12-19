@@ -243,10 +243,7 @@ def joints(J):
     top = R_.TOP()
     W = KS.waist_layout()
     if W is not None:
-        ch_ = (('Waist_yaw', 'torso', 'wyaw', 'yaw'), ('Waist_roll', 'wyaw', 'wroll', 'roll'), ('Waist_pitch', 'wroll', 'chest', 'pitch'))
-        if W.get('diff'):                                   # differential: the carrier ('wroll' body) pitches, the output rolls
-            ch_ = (('Waist_yaw', 'torso', 'wyaw', 'yaw'), ('Waist_pitch', 'wyaw', 'wroll', 'pitch'), ('Waist_roll', 'wroll', 'chest', 'roll'))
-        for jn, par, ch, k in ch_:
+        for jn, par, ch, k in (('Waist_yaw', 'torso', 'wyaw', 'yaw'), ('Waist_roll', 'wyaw', 'wroll', 'roll'), ('Waist_pitch', 'wroll', 'chest', 'pitch')):
             out.append((jn.lower(), par, ch, np.asarray(W[k][1], float), *R_.WAIST_LIM[jn]))
     lim = lambda n: tuple(np.degrees(J[n]['lim']))
     sgn = lambda ours, n: np.asarray(ours, float) * (np.sign(np.dot(ours, J[n]['axis'])) or 1.0)

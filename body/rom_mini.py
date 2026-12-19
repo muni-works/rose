@@ -47,7 +47,7 @@ def toM(m):
     return Manifold(Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
 
 
-CHEST_PRE = ('waist-W4', 'trim-waisthub', 'elec-', 'estop-', 'cover-chest', 'trim-neckbase', 'torso-', 'motor-sp.', 'motor-headyaw', 'trim-j1ring')
+CHEST_PRE = ('waist-W4', 'motor-waistlean', 'trim-waisthub', 'elec-', 'estop-', 'cover-chest', 'trim-neckbase', 'torso-', 'motor-sp.', 'motor-headyaw', 'trim-j1ring')
 
 
 def body_of(name):
@@ -124,10 +124,7 @@ def joints(J):
     W = KS.waist_layout()
     if W is not None:
         up = ['chest', 'hyaw', 'hpitch'] + [f'{b}.{t}' for b in ARM for t in 'lr']
-        ch_ = (('Waist_yaw', 'yaw', ['wyaw', 'wroll']), ('Waist_roll', 'roll', ['wroll']), ('Waist_pitch', 'pitch', []))
-        if W.get('diff'):                                   # differential: the carrier pitches, the output (chest) rolls
-            ch_ = (('Waist_yaw', 'yaw', ['wyaw', 'wroll']), ('Waist_pitch', 'pitch', ['wroll']), ('Waist_roll', 'roll', []))
-        for jn, k, mv in ch_:
+        for jn, k, mv in (('Waist_yaw', 'yaw', ['wyaw', 'wroll']), ('Waist_roll', 'roll', ['wroll']), ('Waist_pitch', 'pitch', [])):
             out.append((jn, mv + up, W[k][0], W[k][1], WAIST_LIM[jn]))
     H = KS.head_layout(J)
     out.append(('Head_yaw', ['hyaw', 'hpitch'], H['yaw'][0], ax_(H['yaw'][1], J['AAHead_yaw']['axis']), tuple(np.degrees(J['AAHead_yaw']['lim']))))
