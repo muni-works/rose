@@ -232,6 +232,40 @@ def ring_loft(R):
     return m
 
 
+R_BARREL, X_BARREL = 84.0, 42.0                                 # lymb full: the roll barrel, r about the roll axis and half-length
+
+
+def roll_barrel(rc):
+    """the waist-roll barrel as a body of revolution about the roll axis (x): r 84 -- it clears the W2 bracket's swing
+    (r 78) and meets the abdomen's top -- with 8 mm round ends. Rolling never changes its shape."""
+    xs = np.linspace(-X_BARREL, X_BARREL, 41); t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+    R = []
+    for x in xs:
+        e = max(0.0, abs(x) - (X_BARREL - 8.0)); r = R_BARREL - 8.0 + math.sqrt(max(64.0 - e * e, 0.0)) if e else R_BARREL
+        R.append(np.c_[np.full(96, rc[0] + x), rc[1] + r * np.cos(t), rc[2] + r * np.sin(t)])
+    return ring_loft(R)
+
+
+def abdomen(z0, rc, mw, n=2.6):
+    """Cam 2026-12-19: the full's waist as one form with the pelvis. The yaw shell starts on the pelvis top's own outline
+    (x 64, y 82), draws in a little at the yaw can's top, and rises into the roll barrel: at the roll axis it is the
+    barrel's width (+1.5 mm lip), so from the front the pelvis, waist and barrel read as one smooth column. Its depth
+    stays over the yaw can (r 60) and closes to the barrel's length above it."""
+    sm = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1.0, max(0.0, u)))
+    zs = np.linspace(z0, rc[2], 40); t = np.linspace(0, 2 * np.pi, 96, endpoint=False); c, s_ = np.cos(t), np.sin(t)
+    R = []
+    for z in zs:
+        u = (z - z0) / (rc[2] - z0)
+        y = 82.0 - 8.0 * math.sin(math.pi * min(1.0, u / 0.75)) * (1 - sm((u - 0.5) / 0.5)) + (R_BARREL + 1.5 - 82.0) * sm((u - 0.45) / 0.55)
+        y = max(y, math.sqrt(max(81.0 ** 2 - (rc[2] - z) ** 2, 0.0)))          # the W2 bracket's roll swing (r 78) + 3
+        x = 64.0 - (64.0 - X_BARREL) * sm((z - 92.0) / (rc[2] - 92.0))        # over the yaw can (to z 87), then the barrel's length
+        R.append(np.c_[x * np.sign(c) * np.abs(c) ** (2 / n), y * np.sign(s_) * np.abs(s_) ** (2 / n), np.full(96, z)])
+    w = M_(ring_loft(R)) - M_(roll_barrel(rc))                 # the barrel sits in it, coaxial
+    hub = Manifold.cylinder(2 * 82.0, mw['D'] / 2 + 12.0, mw['D'] / 2 + 12.0, 128).rotate((90.0, 0, 0)).translate((0.0, 82.0, rc[2] + mw['D'] + 12.0))
+    b = M_(roll_barrel(rc)) - hub                              # under the chest's pitch hub: 2 mm clear of it
+    return tm(w), tm(b)
+
+
 def elegant_pelvis(pel, r=7.0, h=1.0, keep=0.5):
     """Cam 2026-12-19: the carved pelvis, smoothed. The leg-sweep, bracket and drum cuts leave sharp scoops; blur the
     solid (gaussian, sigma r mm on an h mm grid) and re-surface it, so every cut edge rolls over into one soft,
@@ -676,7 +710,7 @@ def design():
     if KS.waist_layout() is not None:                           # the waist-pitch stator plate turns in a thin internal pocket
         Wp_ = KS.waist_layout()['pitch'][0]
         WS_ = dict(KS.waist()); mw_ = KS.WAIST(); rc__ = KS.waist_layout()['roll'][0]
-        barrel = M_(cyl(rc__, [1.0, 0, 0], mw_['D'] / 2 + 9.0, 2 * (mw_['L'] / 2 + KS.G + KS.T + 4.0)))   # the roll stage the chest pitches over
+        barrel = M_(roll_barrel(rc__)) if KS.V.get('arms') == 'lymb' else M_(cyl(rc__, [1.0, 0, 0], mw_['D'] / 2 + 9.0, 2 * (mw_['L'] / 2 + KS.G + KS.T + 4.0)))   # the roll stage the chest pitches over
         roll_stage = M_(WS_['waist-W3']) + M_(WS_['waist-W2']) + barrel
         chest_m = relief(chest_m, hullof_(sweep_union(roll_stage, Wp_, [((0, 1.0, 0), -65, 35)], scale=1.04, step=5.0)))   # one clean arch under the chest
     if KS.V['name'] == 'mini':                                  # the back pack's opening (140 x 155): the pack face closes it
@@ -695,8 +729,12 @@ def design():
         # roll axis; it turns as one piece on the pelvis top (flat, with a gap), so it needn't be round
         ab = [rrect(np.array([0, 0, z_]), np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), r_d * ky_, r_d * kx_, r_d * 0.5 * min(ky_, kx_), k=14)
               for z_, ky_, kx_ in ((z_d, 1.14, 0.96), (z_d + 0.35 * (rc_[2] - z_d), 1.06, 0.94), (rc_[2], 0.98, 0.92))]   # torso pass: slim, not a bean
-        add('cover-waist', hull_rings(ab))
-        add('cover-waistroll', cyl(rc_, [1.0, 0, 0], mw['D'] / 2 + 9.0, 2 * (mw['L'] / 2 + KS.G + KS.T + 4.0)))   # roll barrel (roll stage)
+        if KS.V.get('arms') == 'lymb':                          # Cam 2026-12-19: the abdomen continues the pelvis (abdomen())
+            w_, b_ = abdomen(z_d, rc_, mw)
+            add('cover-waist', w_); add('cover-waistroll', b_)
+        else:
+            add('cover-waist', hull_rings(ab))
+            add('cover-waistroll', cyl(rc_, [1.0, 0, 0], mw['D'] / 2 + 9.0, 2 * (mw['L'] / 2 + KS.G + KS.T + 4.0)))   # roll barrel (roll stage)
         hub = M_(cyl(pc_, [0, 1.0, 0], mw['D'] / 2 + 10.0, 0.62 * 2 * KS.CHEST() * 0.90)) - \
             sweep_union(M_(WS['waist-W3']), pc_, [((0, 1.0, 0), -65, 65)], scale=1.03, step=5.0)   # W3's pocket, inside the hub
         add('trim-waisthub', tm(hub))                         # gunmetal pitch hub (chest): carries the chest mount
