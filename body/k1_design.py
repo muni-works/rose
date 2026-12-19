@@ -758,7 +758,7 @@ def design():
             e = max(0.0, abs(y_) - (yd - 12.0)); rr = rd - 12.0 + math.sqrt(max(144.0 - e * e, 0.0)) if e else rd
             R_.append(np.c_[c_[0] + rr * np.cos(t_), np.full(96, y_), c_[2] + rr * np.sin(t_)])
         chest_m = tm(M_(chest_m) + M_(ring_loft(R_)))
-        chest_m = relief(chest_m, sweep_union(ystage, c_, [((1.0, 0, 0), -25, 25), ((0, 1.0, 0), -60, 25)], scale=1.0, step=2.5))   # the chest's floor
+        chest_m = relief(chest_m, sweep_union(ystage, c_, [((1.0, 0, 0), -25, 25), ((0, 1.0, 0), -45, 25)], scale=1.0, step=2.5))   # the chest's floor: 45 deg forward (need 40)
     elif KS.waist_layout() is not None:                         # the waist-pitch stator plate turns in a thin internal pocket
         Wp_ = KS.waist_layout()['pitch'][0]
         WS_ = dict(KS.waist()); mw_ = KS.WAIST(); rc__ = KS.waist_layout()['roll'][0]
