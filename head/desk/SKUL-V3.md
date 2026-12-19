@@ -45,3 +45,7 @@ Render: `renders/skul3-study.png`. The top row is v2, the bottom row is v3. Colu
 - Crown: above z 96 (the widest ring) the rings follow one elliptical dome to the apex at z 157, peaking 6 mm behind centre. A dome started at z 112 left a crease ring.
 - Jaw: the underside is cut by a plane rising 22 deg from the chin back to the nape.
 - The face-seam reveal is dropped for the study (it rendered as cracks). It returns with the real cap/crown split.
+
+## iteration 5 (Cam: "the mental tubercle needs to come up, leaving a smooth chin arc")
+- The chin is an R30 arc (axis y at x 12, z 30, head frame) from the jaw line round into the face.
+- Seen: a faint tangent line where the arc meets the face, and small tabs at the jaw corners where the neck socket meets the jaw plane. Fillet both in the shell pass.

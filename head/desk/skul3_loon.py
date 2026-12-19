@@ -107,4 +107,8 @@ def neck_at(a):
 ang = [-30, -15, 0, 15, 30, 45, 60]
 sock3 = U(*[hull(neck_at(a), neck_at(b)) for a, b in zip(ang, ang[1:])])
 jaw = T(38.0, 0, 0, '[rotate 0 22 0 [translate -300 -150 -100 [cube 400 300 100]]]')
+# chin: the mental tubercle comes up, a R30 arc from the jaw line round into the face (no corner hanging below)
+CR, CXc, CZc = 30.0, 12.0, 30.0
+chin = f'[difference {T(CXc, -100, CZc, f"[rotate -90 0 0 [cylinder {f(CR)} 200]]")} {T(CXc, -100, -20, f"[cube 60 200 {f(CZc + 20)}]")}]'
+jaw = U(jaw, chin)
 print(f'[let s3-plain [difference {U(eye_cut, mouth, jaw, sock3, *spk)} {skull}]]\n[let s3-pbez {bez}]\n[let s3-plens {plens}]')
