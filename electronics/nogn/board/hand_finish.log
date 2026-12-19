@@ -1292,3 +1292,141 @@ T1_MDC:U851.1          KEPT -> 26 unconnected
 WB_CZ:R15.2            skip: path needs a rip-up that cannot be rerouted
 WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
 end: 26 unconnected
+start: 26 unconnected, 86 hard; 26 candidate items
++3V3:U812.5            skip: path needs a rip-up that cannot be rerouted
++5V:U22.7              skip: path needs a rip-up that cannot be rerouted
++5V:R34.1              skip: path needs a rip-up that cannot be rerouted
++5V:U21.7              skip: path needs a rip-up that cannot be rerouted
+CC1:C70.1              skip: path needs a rip-up that cannot be rerouted
+CC2:C71.1              skip: path needs a rip-up that cannot be rerouted
+DESER_ERRB:R811.2      skip: no path
+EF_DVDT:U800.9         skip: path needs a rip-up that cannot be rerouted
+IMU_INT_1V8:U1.124     skip: path needs a rip-up that cannot be rerouted
+MUTE_STATUS:U1.126     skip: path needs a rip-up that cannot be rerouted
+MUTE_SW:SW1.5          skip: path needs a rip-up that cannot be rerouted
+P5_BOOT:C42.1          dropped: unconnected 26->26, new -
+P5_SS:U6.14            skip: path needs a rip-up that cannot be rerouted
+PCIE1_CLKREQ:U1.182    skip: path needs a rip-up that cannot be rerouted
+PCIE_CLKREQ:J31.52     skip: path needs a rip-up that cannot be rerouted
+PCIE_RX3_P:J31.7       skip: path needs a rip-up that cannot be rerouted
+PCIE_TX1_P:U1.142      skip: path needs a rip-up that cannot be rerouted
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:U12.16         skip: not attempted
+PD_3V3:U12.2           skip: path needs a rip-up that cannot be rerouted
+RG_RXCTL:U851.15       dropped: unconnected 26->25, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_RXD1:U851.25        skip: path needs a rip-up that cannot be rerouted
+RG_TXCTL:U851.29       dropped: unconnected 26->25, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD0:U851.33        dropped: unconnected 26->25, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+WB_CZ:R15.2            skip: path needs a rip-up that cannot be rerouted
+WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
+end: 26 unconnected
+start: 26 unconnected, 86 hard; 26 candidate items
++3V3:U812.5            skip: path needs a rip-up that cannot be rerouted
++5V:U22.7              skip: path needs a rip-up that cannot be rerouted
++5V:R34.1              skip: path needs a rip-up that cannot be rerouted
++5V:U21.7              skip: path needs a rip-up that cannot be rerouted
+CC1:C70.1              skip: path needs a rip-up that cannot be rerouted
+CC2:C71.1              skip: path needs a rip-up that cannot be rerouted
+DESER_ERRB:R811.2      skip: no path
+EF_DVDT:U800.9         skip: path needs a rip-up that cannot be rerouted
+IMU_INT_1V8:U1.124     skip: path needs a rip-up that cannot be rerouted
+MUTE_STATUS:U1.126     skip: path needs a rip-up that cannot be rerouted
+MUTE_SW:SW1.5          skip: path needs a rip-up that cannot be rerouted
+P5_BOOT:C42.1          dropped: unconnected 26->26, new -
+P5_SS:U6.14            skip: path needs a rip-up that cannot be rerouted
+PCIE1_CLKREQ:U1.182    skip: path needs a rip-up that cannot be rerouted
+PCIE_CLKREQ:J31.52     skip: path needs a rip-up that cannot be rerouted
+PCIE_RX3_P:J31.7       skip: path needs a rip-up that cannot be rerouted
+PCIE_TX1_P:U1.142      skip: path needs a rip-up that cannot be rerouted
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:U12.16         skip: not attempted
+PD_3V3:U12.2           skip: path needs a rip-up that cannot be rerouted
+RG_RXCTL:U851.15       dropped: unconnected 26->25, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_RXD1:U851.25        skip: path needs a rip-up that cannot be rerouted
+RG_TXCTL:U851.29       dropped: unconnected 26->25, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_TXD0:U851.33        dropped: unconnected 26->25, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+WB_CZ:R15.2            skip: path needs a rip-up that cannot be rerouted
+WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
+end: 26 unconnected
+start: 26 unconnected, 104 hard; 26 candidate items
++3V3:U812.5            skip: path needs a rip-up that cannot be rerouted
++5V:U22.7              skip: path needs a rip-up that cannot be rerouted
++5V:U22.8              skip: path needs a rip-up that cannot be rerouted
++5V:L3.2               KEPT -> 25 unconnected
+CC1:U12.28             skip: path needs a rip-up that cannot be rerouted
+CC2:C71.1              skip: path needs a rip-up that cannot be rerouted
+DESER_ERRB:R811.2      skip: no path
+EF_DVDT:U800.9         skip: path needs a rip-up that cannot be rerouted
+IMU_INT_1V8:U1.124     skip: path needs a rip-up that cannot be rerouted
+MUTE_STATUS:U1.126     dropped: unconnected 25->25, new ['track_dangling']
+MUTE_SW:SW1.5          dropped: unconnected 25->25, new ['track_dangling']
+P5_BOOT:C42.1          dropped: unconnected 25->25, new -
+P5_SS:U6.14            skip: path needs a rip-up that cannot be rerouted
+PCIE1_CLKREQ:U1.182    dropped: unconnected 25->25, new ['track_dangling']
+PCIE_CLKREQ:J31.52     skip: path needs a rip-up that cannot be rerouted
+PCIE_RX3_P:J31.7       dropped: unconnected 25->26, new ['track_dangling']
+PCIE_TX1_P:U1.142      dropped: unconnected 25->25, new ['track_dangling']
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:U12.16         skip: not attempted
+PD_3V3:U12.2           skip: path needs a rip-up that cannot be rerouted
+RG_RXCTL:U851.15       dropped: unconnected 25->25, new ['hole_clearance', 'shorting_items', 'solder_mask_bridge', 'track_dangling']
+RG_RXD1:U851.25        skip: path needs a rip-up that cannot be rerouted
+RG_TXCTL:U851.29       dropped: unconnected 25->25, new ['track_dangling']
+RG_TXD0:U851.33        dropped: unconnected 25->25, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge', 'track_dangling']
+WB_CZ:R15.2            skip: path needs a rip-up that cannot be rerouted
+WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
+end: 25 unconnected
+start: 25 unconnected, 104 hard; 25 candidate items
++3V3:U812.5            skip: path needs a rip-up that cannot be rerouted
++5V:U22.7              skip: path needs a rip-up that cannot be rerouted
++5V:U22.8              skip: path needs a rip-up that cannot be rerouted
+CC1:U12.28             skip: path needs a rip-up that cannot be rerouted
+CC2:U12.29             skip: not attempted
+DESER_ERRB:R811.2      skip: no path
+EF_DVDT:U800.9         skip: path needs a rip-up that cannot be rerouted
+IMU_INT_1V8:U1.124     skip: path needs a rip-up that cannot be rerouted
+MUTE_STATUS:U1.126     dropped: unconnected 25->25, new ['track_dangling']
+MUTE_SW:SW1.5          dropped: unconnected 25->25, new ['track_dangling']
+P5_BOOT:C42.1          dropped: unconnected 25->25, new -
+P5_SS:U6.14            skip: path needs a rip-up that cannot be rerouted
+PCIE1_CLKREQ:U1.182    dropped: unconnected 25->25, new ['track_dangling']
+PCIE_CLKREQ:J31.52     skip: path needs a rip-up that cannot be rerouted
+PCIE_RX3_P:J31.7       dropped: unconnected 25->25, new ['track_dangling']
+PCIE_TX1_P:U1.142      dropped: unconnected 25->25, new ['track_dangling']
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:U12.16         skip: path needs a rip-up that cannot be rerouted
+PD_3V3:U12.2           skip: path needs a rip-up that cannot be rerouted
+RG_RXCTL:U851.15       dropped: unconnected 25->25, new ['hole_clearance', 'shorting_items', 'solder_mask_bridge', 'track_dangling']
+RG_RXD1:U851.25        skip: path needs a rip-up that cannot be rerouted
+RG_TXCTL:U851.29       dropped: unconnected 25->25, new ['track_dangling']
+RG_TXD0:U851.33        dropped: unconnected 25->25, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge', 'track_dangling']
+WB_CZ:R15.2            skip: path needs a rip-up that cannot be rerouted
+WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
+end: 25 unconnected
+start: 25 unconnected, 104 hard; 25 candidate items
++3V3:U812.5            skip: path needs a rip-up that cannot be rerouted
++5V:U22.7              skip: path needs a rip-up that cannot be rerouted
++5V:U22.8              skip: path needs a rip-up that cannot be rerouted
+CC1:U12.28             skip: path needs a rip-up that cannot be rerouted
+CC2:U12.29             skip: not attempted
+DESER_ERRB:R811.2      skip: no path
+EF_DVDT:U800.9         skip: path needs a rip-up that cannot be rerouted
+IMU_INT_1V8:U1.124     skip: path needs a rip-up that cannot be rerouted
+MUTE_STATUS:U1.126     KEPT -> 24 unconnected
+MUTE_SW:SW1.5          KEPT -> 23 unconnected
+P5_BOOT:C42.1          dropped: unconnected 23->23, new -
+P5_SS:U6.14            skip: path needs a rip-up that cannot be rerouted
+PCIE1_CLKREQ:U1.182    KEPT -> 22 unconnected
+PCIE_CLKREQ:J31.52     KEPT -> 21 unconnected
+PCIE_RX3_P:J31.7       KEPT -> 20 unconnected
+PCIE_TX1_P:U1.142      KEPT -> 19 unconnected
+PDC_SCL:U12.17         skip: path needs a rip-up that cannot be rerouted
+PDC_SDA:U12.16         skip: path needs a rip-up that cannot be rerouted
+PD_3V3:U12.2           skip: path needs a rip-up that cannot be rerouted
+RG_RXCTL:U851.15       dropped: unconnected 19->18, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+RG_RXD1:U851.25        skip: path needs a rip-up that cannot be rerouted
+RG_TXCTL:U851.29       KEPT -> 18 unconnected
+RG_TXD0:U851.33        dropped: unconnected 18->17, new ['clearance', 'hole_clearance', 'shorting_items', 'solder_mask_bridge']
+WB_CZ:R15.2            skip: path needs a rip-up that cannot be rerouted
+WB_HO:U3.18            skip: path needs a rip-up that cannot be rerouted
+end: 18 unconnected

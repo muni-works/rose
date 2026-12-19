@@ -31,6 +31,28 @@ for v in d['unconnected_items']:
     if la is None or lc is None: continue
     pa = pcbnew.VECTOR2I(M(a['pos']['x']), M(a['pos']['y'])); pc = pcbnew.VECTOR2I(M(c['pos']['x']), M(c['pos']['y']))
     import os
+    if os.environ.get('VIP'):
+        if math.hypot(pa.x-pc.x, pa.y-pc.y) <= M(3): continue
+        net = b.FindNet(a['description'].split('[')[1].split(']')[0]).GetNetCode()
+        for de, pe in ((a['description'], pa), (c['description'], pc)):
+            if not de.startswith('Pad'): continue
+            pad = None
+            for f in b.GetFootprints():
+                for p_ in f.Pads():
+                    if p_.GetNetCode()==net and p_.HitTest(pe): pad = p_
+            if pad is None or pad.HasHole(): continue
+            q = pad.GetPosition()
+            if any(t.Type()==pcbnew.PCB_VIA_T and t.GetNetCode()==net and t.GetPosition()==q for t in b.GetTracks()): continue
+            top = pad.IsOnLayer(pcbnew.F_Cu)
+            span = [pcbnew.F_Cu, LN['In1.Cu'], LN['In2.Cu']] if top else [LN['In6.Cu'], pcbnew.B_Cu]
+            bad = [b.GetLayerName(l) for l in span if hit(pcbnew.SHAPE_CIRCLE(q, VD//2), l, net)]
+            if bad: print('no vip', bad, de[:50]); continue
+            if any(t.Type()==pcbnew.PCB_VIA_T and math.hypot(t.GetPosition().x-q.x,t.GetPosition().y-q.y) < M(0.45) for t in b.GetTracks()): print('no vip (hole)', de[:50]); continue
+            vi = pcbnew.PCB_VIA(b); vi.SetViaType(pcbnew.VIATYPE_BLIND_BURIED); vi.SetPosition(q)
+            vi.SetLayerPair(pcbnew.F_Cu, LN['In2.Cu']) if top else vi.SetLayerPair(LN['In6.Cu'], pcbnew.B_Cu)
+            vi.SetWidth(pcbnew.F_Cu, VD); vi.SetDrill(VH); vi.SetNetCode(net); b.Add(vi)
+            done += 1; print('vip', de[:50])
+        continue
     if os.environ.get('ESCAPE'):
         if math.hypot(pa.x-pc.x, pa.y-pc.y) <= M(3): continue
         net = b.FindNet(a['description'].split('[')[1].split(']')[0]).GetNetCode()

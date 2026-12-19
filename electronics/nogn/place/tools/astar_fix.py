@@ -42,7 +42,8 @@ for f in board.GetFootprints():
 for t in board.GetTracks():
     if t.Type() == pcbnew.PCB_VIA_T:
         vias.append(dict(net=t.GetNetname(), c=(to_mm(t.GetPosition().x), to_mm(t.GetPosition().y)),
-                         r=to_mm(t.GetWidth(pcbnew.F_Cu)) / 2, drill=to_mm(t.GetDrillValue()) / 2))
+                         r=to_mm(t.GetWidth(t.TopLayer())) / 2, drill=to_mm(t.GetDrillValue()) / 2,
+                         layers={l for l in ALL if t.IsOnLayer(l)}))
     else:
         a, b = t.GetStart(), t.GetEnd()
         tracks.append(dict(net=t.GetNetname(), layer=t.GetLayer(), a=(to_mm(a.x), to_mm(a.y)), b=(to_mm(b.x), to_mm(b.y)),
@@ -203,7 +204,7 @@ def lay(w, net, path, end_via):
         board.Add(v)
         added.append(v.m_Uuid.AsString())
         made.append(v)
-        vias.append(dict(net=net, c=p, r=VIA_D / 2, drill=VIA_DRILL / 2))
+        vias.append(dict(net=net, c=p, r=VIA_D / 2, drill=VIA_DRILL / 2, layers=set(ALL)))
     # merge straight runs; a layer change is a via
     run_start = path[0]
     for k in range(1, len(path)):
@@ -258,9 +259,9 @@ def reroute(t, depth=int(os.environ.get('RIP_DEPTH', 2))):
     return lay(w, t['net'], path, False)
 
 
-def via_at(net, p):
-    """A via of the net at p: every signal layer reaches it."""
-    return any(v['net'] == net and math.dist(v['c'], p) < 0.05 for v in vias)
+def via_at(net, p, l=None):
+    """A via of the net at p (reaching layer l, if given)."""
+    return any(v['net'] == net and math.dist(v['c'], p) < 0.05 and (l is None or l in v.get('layers', ALL)) for v in vias)
 
 
 def pad_of(net, p):
@@ -297,6 +298,11 @@ for v in report.get('unconnected_items', []):
     # start from a pad (the stranded end); the other item is the goal
     ends.sort(key=lambda e: e[2] is None)
     (da, pa, pda), (db, pb, pdb) = ends
+    def _vip(pd):                       # a blind via in the pad: F pads reach In2, B pads reach In6
+        if pd is None or not via_at(net, pd['c']): return pd
+        extra = {board.GetLayerID('In2.Cu')} if pcbnew.F_Cu in pd['layers'] else {board.GetLayerID('In6.Cu')}
+        return dict(pd, layers=set(pd['layers']) | extra, vl=extra)
+    pda, pdb = _vip(pda), _vip(pdb)
     if pda is None and 'Via' in da:     # escape via: a pseudo-pad reaching every signal layer
         pda = dict(net=net, layers=set(SIG), box=(pa[0]-0.05, pa[1]-0.05, pa[0]+0.05, pa[1]+0.05), c=pa, ref='VIA%.1f_%.1f' % pa)
     if pda is None:
@@ -316,7 +322,7 @@ for v in report.get('unconnected_items', []):
         for j in range(w.n):
             p = w.pt(i, j)
             for l in SIG:
-                if l in pda['layers'] and box_pt(pda['box'], p) < 0.01 and w.free[l][j * w.n + i]:
+                if l in pda['layers'] and box_pt(pda['box'], p) < 0.01 and w.free[l][j * w.n + i] and (l not in pda.get('vl', ()) or math.dist(p, pda['c']) < 0.15):
                     starts.append((i, j, l))
     if not starts:
         # the pad's own cells read blocked by a neighbour's clearance: start at its centre
@@ -329,9 +335,9 @@ for v in report.get('unconnected_items', []):
     goal_pad = pdb
     def goal(i, j, l):
         p = w.pt(i, j)
-        if goal_pad is not None and l in goal_pad['layers'] and box_pt(goal_pad['box'], p) < 0.01:
+        if goal_pad is not None and l in goal_pad['layers'] and box_pt(goal_pad['box'], p) < 0.01 and (l not in goal_pad.get('vl', ()) or math.dist(p, goal_pad['c']) < 0.15):
             return True
-        if ('Via' in db or 'Track' in db) and math.dist(p, pb) < 0.1 and (board.GetLayerName(l) in db or 'Via' in db or via_at(net, pb)):
+        if ('Via' in db or 'Track' in db) and math.dist(p, pb) < 0.1 and (board.GetLayerName(l) in db or via_at(net, pb, l)):
             return True
         if net in planes and w.viaok[j * w.n + i] and math.dist(p, pda['c']) > 0.3:
             return True
