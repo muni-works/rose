@@ -33,7 +33,7 @@ for link, (kg, mx) in rows.items():
 m_arm = sum(r[0] for r in rows.values())
 moving = {k: v for k, v in rows.items() if k not in ('base', 'turret')}       # what swings about J1 with a lever
 m_mov, mom = sum(r[0] for r in moving.values()), sum(r[1] for r in moving.values()) / 1e3
-print('  base includes the arm\'s %.2f kg foot plate (6.35 mm, corners r 85): on rose the chest adapter takes its place and has no model, so it stands in for it' % d['foot_kg'])
+print('  base includes the arm\'s %.2f kg foot plate (6.35 mm, corners r 85): on rose it bolts J1 to the torso side plate' % d['foot_kg'])
 print('  total %.2f kg per arm, %.2f kg for the pair; past J2 %.2f kg at %.0f mm' % (m_arm, 2 * m_arm, m_mov, mom / m_mov * 1e3))
 
 # the body's own arm, for the change

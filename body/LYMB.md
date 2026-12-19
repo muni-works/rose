@@ -26,11 +26,11 @@ Placement is the one `arm/render_v10.scene_body2` used for the render Cam approv
 
 ## Numbers (`lymb_check.py`, output in `checks/lymb.txt`)
 
-Per arm, skinned, nub: **9.52 kg** on the body, 19.0 kg for the pair. The desk pedestal is not counted. The arm's 0.30 kg foot plate is still in `base`: on rose the chest adapter takes its place, and the adapter has no model or mass of its own yet, so the plate stands in for it.
+Per arm, skinned, nub: **9.52 kg** on the body, 19.0 kg for the pair. The desk pedestal is not counted. The arm's 0.30 kg foot plate is still in `base`: on rose it bolts J1 to the torso side plate.
 
 | Link | kg | Centre of mass below J2 |
 |---|---:|---:|
-| base (J1 RS04, foot plate standing in for the adapter) | 1.87 | at the shoulder |
+| base (J1 RS04 and its foot plate on the side plate) | 1.87 | at the shoulder |
 | turret | 0.77 | at the shoulder |
 | upper (J2 + J3 RS04) | 3.25 | 64 mm |
 | upperd (J4 RS04) | 1.84 | 277 mm |
@@ -73,7 +73,11 @@ The desk pedestal's 41 mm adapter tube is gone: J1 bolts to the side plate, the 
 and the shoulder span from 38 % to 33 % of height (T2 is about 29 %). J1 conducts straight into the side plate.
 Range of motion against the body (checks/lymb-rom.txt): J2 still free to 0; J3 upper-arm roll gives up 20 deg each way
 (left -110..160, was -130..170), the hand meeting the hip and pelvis covers sooner. Standing overlaps unchanged.
-arm/TORSO-INTERFACE.md (the arm's side) still describes the adapter.
+J1's foot plate (r 85, 6.35 mm, |y| 87..93) is not in the check hulls: by hand it pokes 16 cc out of the chest, mostly a
+1 mm sliver past the back wall (x -85 vs -84); and with the side plate topping out at z 467, 3 of its 8 r 72 bolts
+(the upper ones) have no plate under them -- the same footprint the adapter tube had. The side plate needs an ear, or
+the foot a re-cut. Not swept: waist roll and yaw, and hip abduction, against the arms now 41 mm closer.
+arm/TORSO-INTERFACE.md, arm/DESIGN-LANGUAGE.md and render_v10.scene_body2 (the arm's side) still say 186.6.
 
 ## Not done
 

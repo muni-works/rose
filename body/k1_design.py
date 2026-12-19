@@ -540,7 +540,7 @@ def design():
         import lymb_arms
         if KS.V.get('arms'):
             y_cap = lymb_arms.flank(J)                          # J1's output face = the flank; J1 on the side plate, no adapter
-            r_corner = lymb_arms.drum_r() + 3.0                 # J1's fixed drum skin + skin gap
+            r_corner = max(lymb_arms.drum_r(), 85.0) + 3.0      # J1 drum skin and its foot plate (r 85) + skin gap
         else:                                                   # the body's own arms (lymb_check's comparison)
             y_cap, r_corner = 186.6, 85.0 + 3.0
         zc1 = max(zc1, zs + 36.0 * Rk, zs + r_corner - 10.0 * Rk)  # the crown clears it (crown = zc1 + 10)

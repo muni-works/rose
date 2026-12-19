@@ -2,13 +2,13 @@
 
 The body build (variant key arms='lymb', full only) drops its own arm parts and places the arm model's here:
   parts(J, pose)   [(name.la / name.ra, trimesh)] in the body frame, mm: the skin shells, link by link, plus hulls of
-                   the J1 can + chest adapter ('lymb-j1') and of the nub ('lymb-tool')
+                   the J1 can ('lymb-j1', without its foot plate) and of the nub ('lymb-tool')
   loon(J, pose)    the posed arms as a loon fragment (structure + skin STLs), for vcad_export
   masses(J, pose)  [(side, link, kg, centre of mass in the body frame mm)], from arm/fork_checks.masses()
 
 rose_fork reads its configuration from the environment at import and works in metres, so the arm is built by a child
 process (as arm/render_v10.py does) and cached under body/.lymb/. The placement is render_v10.scene_body2's: J1 on the
-body's shoulder-pitch axis, its output face flush on the flank, the chest adapter down to the torso side plate.
+body's shoulder-pitch axis, its output face flush on the flank, its foot plate on the torso side plate (full and mini alike).
 """
 import hashlib
 import json
@@ -90,7 +90,7 @@ def child(spec):
     meshes = []
     for nm, link, m, mat in S.skin_meshes():
         meshes.append(('lymb-' + nm, link, place(link, m.vertices), np.asarray(m.faces)))
-    for nm, link, mats in (('j1', 'base', ('actuator',) if spec.get('bare_j1') else ('actuator', 'printed')), ('tool', 'tool', None)):   # J1 without the desk foot plate (the chest adapter replaces it; not modelled)
+    for nm, link, mats in (('j1', 'base', ('actuator',) if spec.get('bare_j1') else ('actuator', 'printed')), ('tool', 'tool', None)):   # J1 without its foot plate (on the side plate; checked by hand: r 85 x 6.35 at |y| 87, not in these hulls) (the chest adapter replaces it; not modelled)
         h = trimesh.convex.convex_hull(np.asarray(S.link_points(link, mats=mats)))
         meshes.append(('lymb-' + nm, link, place(link, h.vertices), np.asarray(h.faces)))
     local = [('lymb-' + nm, link, np.asarray(m.vertices), np.asarray(m.faces)) for nm, link, m, mat in S.skin_meshes()]
@@ -147,7 +147,7 @@ def build(J, pose='rest', lift=0.0, fk=()):
             os.makedirs(CACHE, exist_ok=True)
             fn = os.path.join(CACHE, 'arm-%s-%s.pkl' % (t, sig))
             if not os.path.exists(fn):
-                # the chest adapter's height puts J1's face on the flank; it needs J1's length, so ask the child twice
+                # any spacer between the side plate and J1's foot (0 since 2026-12-18; flank = plate + stack)
                 ped = flank(J) - plate - _stack()
                 at = [sp[0] / 1e3, s * (plate + ped) / 1e3, (sp[2] + lift) / 1e3]
                 spec = dict(bare_j1=bool(ARMS[KS.V['arms']].get('bare_j1')), s=s, t=t, q=qs[s], fk=list(fk[s]) if fk else [], at=at, out=fn, stl=os.path.join(CACHE, 'stl'))
@@ -161,7 +161,7 @@ def build(J, pose='rest', lift=0.0, fk=()):
 
 
 def _stack():
-    """foot plate + J1's length (mm): side plate (or adapter) to J1's output face."""
+    """foot plate + J1's length (mm): side plate to J1's output face."""
     import k1_structure as KS
     k = ('stack', KS.V['arms'])
     if k not in _MEM:

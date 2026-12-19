@@ -10,7 +10,7 @@ lymb on rose full, per arm (skinned, nub). Motors: J1 RS04, J2 RS04, J3 RS04, J4
   wrist         0.56         558 mm
   tool          0.12         617 mm
   harness       0.20         365 mm
-  base includes the arm's 0.30 kg foot plate (6.35 mm, corners r 85): on rose the chest adapter takes its place and has no model, so it stands in for it
+  base includes the arm's 0.30 kg foot plate (6.35 mm, corners r 85): on rose it bolts J1 to the torso side plate
   total 9.51 kg per arm, 19.03 kg for the pair; past J2 6.87 kg at 227 mm
 
 the body's own arm (dropped): motors {'rs04': 4, 'rs00': 1} = 5.99 kg, plates + wrist + hand 1.26 kg (as aluminium), no skin counted -> 7.25 kg
