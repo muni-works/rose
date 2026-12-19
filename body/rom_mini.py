@@ -124,7 +124,10 @@ def joints(J):
     W = KS.waist_layout()
     if W is not None:
         up = ['chest', 'hyaw', 'hpitch'] + [f'{b}.{t}' for b in ARM for t in 'lr']
-        for jn, k, mv in (('Waist_yaw', 'yaw', ['wyaw', 'wroll']), ('Waist_roll', 'roll', ['wroll']), ('Waist_pitch', 'pitch', [])):
+        ch_ = (('Waist_yaw', 'yaw', ['wyaw', 'wroll']), ('Waist_roll', 'roll', ['wroll']), ('Waist_pitch', 'pitch', []))
+        if W.get('diff'):                                   # differential: the carrier pitches, the output (chest) rolls
+            ch_ = (('Waist_yaw', 'yaw', ['wyaw', 'wroll']), ('Waist_pitch', 'pitch', ['wroll']), ('Waist_roll', 'roll', []))
+        for jn, k, mv in ch_:
             out.append((jn, mv + up, W[k][0], W[k][1], WAIST_LIM[jn]))
     H = KS.head_layout(J)
     out.append(('Head_yaw', ['hyaw', 'hpitch'], H['yaw'][0], ax_(H['yaw'][1], J['AAHead_yaw']['axis']), tuple(np.degrees(J['AAHead_yaw']['lim']))))

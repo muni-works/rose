@@ -35,7 +35,7 @@ VARIANTS = {
     # 2 m, full/SIZING.md) -- this is a packaging/kinematics/look model until the rana actuators exist.
     'full': dict(arms='lymb', scale=170.3 / 94.0, big='rs04', yaw='rs04', arm='rs04', ankle='rs04', head='rs02', arm_out=32.0,
                  ankle_f=None, head_z=395.5, flat=1.3, shin_gap=6.4, web_x=None, hub_bore=None, elbow_dz=0.0,
-                 foot_drop=0.0, pocket=(68.0, 79.0), plate_t=6.35, waist='rs04', waist_dz=100.0, wrist='rs00', wrist_ujoint=True, ky=0.85, trunk_kx=0.88, leg_in=30.0, torso_lean=0.25),
+                 foot_drop=0.0, pocket=(68.0, 79.0), plate_t=6.35, waist='rs04', waist_dz=100.0, waist_diff=True, wrist='rs00', wrist_ujoint=True, ky=0.85, trunk_kx=0.88, leg_in=30.0, torso_lean=0.25),
 }
 V = dict(VARIANTS['mini'], name='mini')
 
@@ -84,6 +84,12 @@ def waist_layout():
     zy = Z_D0() + T + G + m['L'] / 2                                       # yaw stator on the pelvis deck
     zr = zy + m['L'] / 2 + G + T + G + m['D'] / 2                          # roll can on the yaw output plate
     zp = zr + m['D'] / 2 + 12.0 + m['D'] / 2                               # pitch can above the roll (12 mm: the W2/W3 corner)
+    if V.get('waist_diff'):                                                # Cam 2026-12-19 (T2/H2 study): roll + pitch on one centre,
+        c = np.array([0.0, 0, zr])                                         # driven by two RS04s side by side on y through a 1:1 bevel
+        rb = 34.0                                                          # differential -- same way = pitch, opposite = roll. The chest
+        return dict(yaw=(np.array([0.0, 0, zy]), np.array([0, 0, 1.0])), roll=(c, np.array([1.0, 0, 0])), pitch=(c, np.array([0, 1.0, 0])),
+                    diff=True, rb=rb, yi=rb + 4.0, ym=rb + 4.0 + m['L'] / 2, order=('yaw', 'pitch', 'roll'),   # deck stays where the
+                    z_cd=zp + m['D'] / 2 + G)                              # stacked waist had it: the chest grows down 132 mm
     return dict(yaw=(np.array([0.0, 0, zy]), np.array([0, 0, 1.0])), roll=(np.array([0.0, 0, zr]), np.array([1.0, 0, 0])),
                 pitch=(np.array([0.0, 0, zp]), np.array([0, 1.0, 0])))
 
@@ -205,6 +211,8 @@ def ujoint_wrist(W, mw, s, tag, z_r0, tip):
 def Z_CD():
     """the chest's bottom deck: on the waist pitch output when there's a waist, else the one torso deck."""
     W = waist_layout()
+    if W is not None and W.get('z_cd'):
+        return W['z_cd']
     return Z_D0() if W is None else W['pitch'][0][2] + WAIST()['D'] / 2 + G
 
 
@@ -214,6 +222,8 @@ def waist():
     if W is None:
         return []
     m, mn = WAIST(), V['waist']
+    if W.get('diff'):
+        return waist_diff(W, m, mn)
     yc, rc, pc = W['yaw'][0], W['roll'][0], W['pitch'][0]
     out = [(f'{mn}-waist{k}', motor(W[k][0], W[k][1], mn)) for k in ('yaw', 'roll', 'pitch')]
     yh = m['D'] / 2 + 8.0
@@ -234,6 +244,39 @@ def waist():
     y_w4 = m['L'] / 2 + G                                                 # pitch output (+y), up to the chest deck
     W4 = L.unary_union([L.circle(pc[0], pc[2], m['out'][0] + 30), Rr(pc[0] - 30.0, pc[2], pc[0] + 30.0, Z_CD())])
     out.append(('waist-W4', plate(W4.difference(holes(m, 'out', (pc[0], pc[2]))), 'xz', y_w4)))
+    return out
+
+
+def _bevel(c, ax, r, h=16.0):
+    """a bevel gear as its pitch cone's frustum: big end r at c, apex along ax."""
+    g = trimesh.creation.cone(radius=r, height=2 * h, sections=48).slice_plane([0, 0, h], [0, 0, -1], cap=True)
+    g.apply_transform(trimesh.geometry.align_vectors([0, 0, 1.0], np.asarray(ax, float)))
+    return g.apply_translation(c)
+
+
+def waist_diff(W, m, mn):
+    """the differential waist: pelvis deck -> yaw -> W0 -> W1 (the pair's stator plates, +-y) -> the pair, outputs in, each
+    with an input bevel -> W3 (the carrier: a cross shaft on y, pitches) -> W4 (the output bevel on x, rolls, and its
+    flange + post up to the chest deck). Motors 'waistroll' (+y) and 'waistroll2' (-y): both ride the yaw stage."""
+    yc, c = W['yaw'][0], W['roll'][0]
+    rb, yi, ym = W['rb'], W['yi'], W['ym']
+    out = [(f'{mn}-waistyaw', motor(yc, W['yaw'][1], mn))]
+    for k, s in (('waistroll', 1), ('waistroll2', -1)):
+        out.append((f'{mn}-{k}', motor(c + np.array([0, s * ym, 0]), [0, -s, 0], mn)))
+    r_drum = math.hypot(m['L'] / 2 + G + T + 2.0, m['D'] / 2) + 4.0
+    out.append(('pelvis-deck', plate(L.circle(yc[0], yc[1], 2 * r_drum).difference(holes(m, 'back', (yc[0], yc[1]), 45)), 'xy', Z_D0())))
+    z_w0 = yc[2] + m['L'] / 2 + G
+    yo = ym + m['L'] / 2 + G                                              # the stator plates' inner face (|y|)
+    W0 = L.unary_union([L.circle(yc[0], yc[1], m['D'] / 2 + 8.0), Rr(-40.0, -(yo + T), 40.0, yo + T, 14.0)])
+    out.append(('waist-W0', plate(W0.difference(holes(m, 'out', (yc[0], yc[1]))), 'xy', z_w0)))
+    for t_, s in (('l', 1), ('r', -1)):
+        W1 = L.unary_union([L.circle(c[0], c[2], m['back'][0] / 2 + 14), Rr(-40.0, z_w0 + T, 40.0, c[2])])
+        out.append((f'waist-W1.{t_}', plate(W1.difference(holes(m, 'back', (c[0], c[2]), 45)), 'xz', yo if s > 0 else -yo - T)))
+        out.append((f'waist-W1bevel.{t_}', _bevel(c + np.array([0, s * (yi - 8.0), 0]), [0, -s, 0], rb)))
+    out.append(('waist-W3', trimesh.creation.cylinder(radius=10.0, segment=[c - [0, yi - 2.0, 0], c + [0, yi - 2.0, 0]], sections=32)))
+    out.append(('waist-W4bevel', _bevel(c + np.array([rb - 6.0, 0, 0]), [-1.0, 0, 0], rb * 0.9)))
+    W4 = L.unary_union([L.circle(c[1], c[2], 28.0), Rr(-16.0, c[2] - 26.0, 16.0, Z_CD())])
+    out.append(('waist-W4', plate(W4, 'yz', c[0] + rb + 8.0)))
     return out
 
 
