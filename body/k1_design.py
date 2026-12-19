@@ -216,6 +216,59 @@ def column_chest(zb, z1, zs, yc, xs, wcol, r_collar, rb):
     return tm(col + yoke)
 
 
+def ring_loft(R):
+    """closed mesh through equal-length rings (bottom to top), capped."""
+    k = len(R[0]); V = np.vstack(list(R) + [R[0].mean(0)[None], R[-1].mean(0)[None]]); F = []
+    for i in range(len(R) - 1):
+        for j in range(k):
+            a, b, c, d = i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j
+            F += [(a, b, c), (a, c, d)]
+    n0 = len(R) * k
+    for j in range(k):
+        F += [(n0, (j + 1) % k, j), (n0 + 1, (len(R) - 1) * k + j, (len(R) - 1) * k + (j + 1) % k)]
+    m = trimesh.Trimesh(V, np.array(F), process=False)
+    if m.volume < 0:
+        m.invert()
+    return m
+
+
+def elegant_pelvis(pel, r=7.0, h=1.0, keep=0.5):
+    """Cam 2026-12-19: the carved pelvis, smoothed. The leg-sweep, bracket and drum cuts leave sharp scoops; blur the
+    solid (gaussian, sigma r mm on an h mm grid) and re-surface it, so every cut edge rolls over into one soft,
+    biomimetic form. keep > 0.5 erodes slightly: the smoothing rounds edges in, never out into the legs' sweeps."""
+    from scipy.ndimage import gaussian_filter
+    from skimage.measure import marching_cubes
+    m = tm(pel); lo = m.bounds[0] - 4 * r; hi = m.bounds[1] + 4 * r
+    ax = [np.arange(lo[k], hi[k] + h, h) for k in range(3)]
+    import shapely
+    from shapely.geometry import Polygon as P_
+    X, Y = np.meshgrid(ax[0], ax[1], indexing='ij')
+    occ = np.zeros((len(ax[0]), len(ax[1]), len(ax[2])), np.float32)
+    for k, z in enumerate(ax[2]):                              # occupancy, slice by slice (even-odd over the section loops)
+        for p_ in pel.slice(float(z)).to_polygons():
+            if len(p_) > 2:
+                occ[:, :, k] = np.logical_xor(occ[:, :, k] > 0, shapely.contains_xy(P_(np.asarray(p_)), X, Y))
+    fld = gaussian_filter(occ, r / h)
+    for st in (2, 3, 4):                                    # resurface on a coarser grid: under vcad_export's 20k-face limit, past
+        v, f, _, _ = marching_cubes(fld[::st, ::st, ::st], keep, spacing=(h * st,) * 3)   # which it snaps vertices to 0.8 mm
+        if len(f) < 60000:
+            break
+    out = trimesh.Trimesh(v + lo, f[:, ::-1], process=True)
+    if out.volume < 0:
+        out.invert()
+    trimesh.smoothing.filter_taubin(out, lamb=0.5, nu=-0.53, iterations=30)
+    sm_ = M_(out) ^ pel                                      # never past the carved shell: the legs, brackets and drums keep their room
+    grow = (M_(out) - pel).volume() / 1e3                          # where the blur filled a cut back in
+    if os.environ.get('ROSE_PELVIS_DEBUG'):
+        print('elegant_pelvis: %d tris, %.1f cc past the carved shell' % (sm_.num_tri(), grow))
+        from scipy.ndimage import distance_transform_edt
+        d = distance_transform_edt(occ < 0.5) * h; gv = np.asarray((M_(out) - pel).to_mesh().vert_properties)[:, :3]
+        ij = np.clip(np.round((gv - lo) / h).astype(int), 0, np.array(occ.shape) - 1)
+        dd = d[ij[:, 0], ij[:, 1], ij[:, 2]]; print('  depth past the cuts: p50 %.1f p95 %.1f max %.1f mm' % (np.median(dd), np.percentile(dd, 95), dd.max()), 'deepest >3 mm at', gv[dd > 3].round(0).tolist()[:8])
+    m_ = tm(sm_); m_.metadata['smooth'] = True                # vcad_export: keep the mesh, no 0.8 mm vertex grid
+    return M_(m_), m_
+
+
 def torso_shell(lo, hi, CH, z0, z_ch, zc1, zs, flank, Rk, r_corner=0.0):
     """the sleek one-piece torso (head language): near-vertical sides that funnel out late to the shoulder line,
     big plan radii and a head-style crown fillet. Piecewise hulls, so the concave flanks survive (export lofts the rings)."""
@@ -713,7 +766,9 @@ def design():
         else:
             pel = pel - roll_arch(got[f'cover-hip.{t}l'], lay['roll'][0], (-24, 48), pel, rmin=m06['D'] / 2 + 7.0)            # the drum: one clean round arch
 
-    add('cover-pelvis', tm(pel))                                # design pass 2026-10-28: a pelvis shell over the hip-roll cans again,
+    if KS.V.get('arms') == 'lymb':
+        pel, pel_m = elegant_pelvis(pel)
+    add('cover-pelvis', pel_m if KS.V.get('arms') == 'lymb' else tm(pel))                                # design pass 2026-10-28: a pelvis shell over the hip-roll cans again,
                                                                 # so the torso reads as one sculpted body down to the hips
     # ---- neck + head: a graphite neck drum, an egg helmet with a visor band
     Hl = KS.head_layout(J)

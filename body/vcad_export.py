@@ -344,7 +344,7 @@ def main(variant='mini', explodes=(0.0,)):
         else:
             src = shell_src(m, o)
         if src is None:                       # relief-cut shell: mesh in the body frame
-            mm = K.simplify(m, grid=0.8) if len(m.faces) > 20000 else m
+            mm = K.simplify(m, grid=0.8) if len(m.faces) > 20000 and not m.metadata.get('smooth') else m   # smooth: a resurfaced shell the grid would stair-step
             fn = n.replace('.', '_') + '.stl'
             mm.copy().apply_translation(-o).export(os.path.join(outdir, 'stl', fn))
             src = f'[import-mesh-scaled 0.001 0.001 0.001 "stl/{fn}"]'    # import-mesh reads STL as metres
