@@ -1,0 +1,24 @@
+# skul v3: human-head form study (open, nothing locked)
+
+- **v2 is locked** at tag `skul-v2`: the egg head, neck column, no collar ring. v3 work lives in `skul3_loon.py` and `skul3_study.sh` and touches nothing in v2.
+- **Theory (Cam):** a simplified but more human head reads as someone, not something. That should change how people treat it: where they look, how they talk to it, how much they trust it.
+
+## Silhouette rules taken from the human skull
+1. **Longer than wide.** A human head is about 1.3 times as long as it is wide; the v2 egg is 0.9. v3 is 126 long by 106 wide (1.19).
+2. **The face is a plane.** The front of each cross-section is a flat superellipse (power 3); the back is round (2.2).
+3. **The cranium carries back.** The back of the head is furthest out just above ear height (z 84), well behind the neck. The crown is the high point, and it sits behind the face.
+4. **The brow is the most forward point above the nose.** The eyes sit in sockets under it, so a camera lens reads as an eye in shadow.
+5. **The ears sit behind the middle of the head**, between eye height and nose height. On skul they are the speaker grilles.
+
+## Features (first pass)
+- **Brow:** one soft bar about 2.5 mm proud that fades round the temples.
+- **Eyes:** a spherical socket about 18 mm across and 5 mm deep, with the lens dome rising from its floor.
+- **Nose:** a wedge from the brow to a tip 7 mm proud at z 68.
+- **Ears:** a 16 × 40 stadium with a shallow dish (the speaker field goes here).
+
+## Next
+- Tune the brow ends and the crown.
+- Mouth: keep it, or let the nose and brow carry the face.
+- Re-fit the yaw seat, boards and seam into the new form, then scale to full.
+
+Render: `renders/skul3-study.png`. The top row is v2, the bottom row is v3. Columns: front, side, 3/4, back 3/4.
