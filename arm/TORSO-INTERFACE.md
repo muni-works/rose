@@ -1,5 +1,7 @@
 # lymb v10.3 ↔ rose full torso: interface for rose
 
+> 2026-12-18: the chest adapter is gone (rose bf50393 + 8ef4070, Cam's call). J1's foot bolts to the side plate, the flank is |y| 145.6 and J2's axis |y| 219.0. Section 1 is updated; the shoulder-line z values in section 5 are from the old 186.6 frame, and rose now owns them.
+
 This is everything the torso needs to fit the v10.3 arm on the 1703 mm full humanoid. It is checked against rose's torso pass 1 (claude/quad00-torso-v103 @ a2c2207).
 
 - **Frame:** quad00 `k1_structure` body frame for `full`: x fore, y left, z up, mm. The shoulder-pitch axis is at z 434.3.
@@ -13,18 +15,17 @@ This is everything the torso needs to fit the v10.3 arm on the 1703 mm full huma
 |---|---|
 | axis | +y (lateral), through x = 0.0, z = 434.3: quad00's own shoulder-pitch axis |
 | torso side plate outer face | \|y\| 87.0, J1's mount |
-| chest adapter (the desk pedestal's tube, 41.05 mm): 4 x 1/8" 5052 walls, 110 wide on a 130 square, corners open (v10.4) | \|y\| 87.0 .. 128.1. Nothing past **r 85.1** about the axis (rose clears r 88). |
-| 1/4" foot, Ø170 (v10.4) | \|y\| 128.1 .. 134.4, r 85 |
-| J1 RS04 can, Ø120 | \|y\| 134.4 .. 186.6, r 60 |
-| J1 output face = torso flank | **\|y\| 186.6**, flush with the chest cover's flank (rose's `trim-j1ring` sits here) |
-| open graphite ring on that face (the arm owns it) | OD 133 / ID 123, i.e. r 61.5 .. 66.5, 2 mm thick (\|y\| 183.6 .. 185.6, 1 mm under the flank face). The motor's black face is open to air inside it. |
-| turret disc (J1 output → J2), 1/8" 5052, Ø140 | \|y\| 186.6 .. 189.8, under the arm's turret skin |
-| arm skin starting at the flank (turret shell) | r 77 (x ±77 at the flank, tapering up into the J2 puck) |
+| 1/4" foot, Ø170, 8 bolts on r 72 straight into the side plate (no chest adapter since rose 8ef4070) | \|y\| 87.0 .. 93.4, r 85 |
+| J1 RS04 can, Ø120 | \|y\| 93.4 .. 145.6, r 60 |
+| J1 output face = torso flank | **\|y\| 145.6** (was 186.6 over the 41 mm adapter), flush with the chest cover's flank (rose's `trim-j1ring` sits here) |
+| open graphite ring on that face (the arm owns it) | OD 133 / ID 123, i.e. r 61.5 .. 66.5, 2 mm thick (\|y\| 142.6 .. 144.6, 1 mm under the flank face). The motor's black face is open to air inside it. |
+| turret disc (J1 output → J2), 1/8" 5052, Ø140 | \|y\| 145.6 .. 148.8, under the arm's turret skin. J2 axis \|y\| 219.0 |
+| arm skin starting at the flank (turret collar) | a round collar coaxial with J1, r1 (J1 drum + ~5; r 72.5 on the lymb), for 15 mm off the flank, then the neck into the J2 drum (2026-12-18, was a 146 x 149 rounded slab) |
 
 **Drum radius to clear inside the torso:**
-- r 85.1 for \|y\| 87..128 (the adapter, open corners since v10.4);
-- r 85 for 128..134 (the foot, v10.4);
-- r 60 for 134..187 (the can).
+- r 85 for \|y\| 87..93.4 (the foot);
+- r 60 for 93.4..145.6 (the can).
+- The upper 3 of the foot's 8 bolts (r 72) sit above the side plate's top (z 467; J1 axis z 434.3): rose adds an ear there.
 
 v10.4: the adapter's corners are open (walls 110 wide), so it stays within r 85.1, and the foot shrank from Ø180 to **Ø170 (r 85)**, bolts on r 72. Everything in the corner is now inside rose's r 88 (pass 2/3, |y| 87..134) with ≥ 2.9 mm to spare. Rose's pass-2 fan box (x -83..-73, |y| 112..152, z 414..454) overlapped the old Ø180 foot (r 73..90 at |y| 128..134); pass 3 has no fan.
 
@@ -100,7 +101,7 @@ The time is from a one-node transient: the whole RS04 at 850 J/K behind its 0.49
 
 - **Why not the torso:** a torso-owned cap is static, so it would have to clear the whole swept envelope above (r 162 about J1, out to |y| 418). That forces either a huge dome or a slot for the arm.
 - **Why the arm:** an arm-owned cap only has to clear J2's own swing. It does, by construction: the coaxial seam is r 69.5 about J2, and the cap stops where the seam circle starts.
-- **What rose shapes:** the torso's sloped top and shoulder corner, ending at the flank (|y| 186.6), with
+- **What rose shapes:** the torso's sloped top and shoulder corner, ending at the flank (|y| 145.6), with
   - ≥ 5 mm to the swept envelope (`interface/j1j2_envelope_l.stl`) everywhere outboard of the flank;
   - inboard of the flank, ≥ 5 mm to the J1 corner contents in section 1 (r 85 / 85 / 60).
 - **Arm side (done in v10.4):** the turret shell's top continues rose's crown fillet at the rest pose: z 511.3 at the flank (|y| 186.6), 508.3 at |y| 190, ≈ 504 at |y| 202, then flat at ≈ 503.5 into the J2 puck (top 502.8). Pre-lift frame.

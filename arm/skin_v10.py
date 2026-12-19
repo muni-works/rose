@@ -797,8 +797,12 @@ def skin_parts():
     else:            # v10.6 body (range wins): the shoulder line runs the first 15 mm off the flank, then the turret drops to the neck
         prof = [(zo, -r1, r1), (ztop, -(r1 - 3.0), r1 - 4.0), (zo + 15.0, -(Rp['J2'] + 1.3), wn), (zo + 25.0, -wn, wn), (zs, -wn, wn)]
     st = [(z_, hy2 + (4.0 if k == 0 else 2.0), (xb - xt) / 2, (xb + xt) / 2) for k, (z_, xt, xb) in enumerate(prof)]
-    if 'tube' in ID and F.PEDESTAL:   # the J1 skirt is a round collar continuing the base drum (no rounded-square ledge); the
-        zc = st[2][0]                  # neck above it is the turret
+    if 'tube' in ID and (F.PEDESTAL or os.environ.get('LYMB_ID_BODY_COLLAR', '1') == '1'):
+        # the J1 skirt is a round collar continuing the base drum (no rounded-square ledge); the neck above it is the turret.
+        # 2026-12-18 (rose: "a round turret skin ... reads as a shoulder cuff on the body"): the body mount too - a coaxial
+        # collar r1 (the J1 drum + ~5) off the flank, then the neck (was a 146 x 149 slab). It stops at the desk collar's
+        # 8 mm: at the shoulder line's 15 mm the lymb's upper sleeve met it and J2 couldn't move at all
+        zc = st[2][0] if F.PEDESTAL else min(st[2][0], zo + float(os.environ.get('LYMB_ID_BODY_COLLAR_H', 8.0)))
         collar = Manifold(_mm(cyl([0, 0, zo], [0, 0, zc], r1, 128)))
         if os.environ.get('LYMB_ID_TULIP', '1') == '1':   # the collar's top edge rounded over (no flat lid on the tulip)
             rk = min(EDGE, (zc - zo) * 0.6)
@@ -901,7 +905,7 @@ def skin_parts():
         out.append(('desk-puck', 'base', loc(base, 'base'), 'skin'))
     else:
         # body: J1's face flush on the torso flank as an OPEN graphite ring (r 61.5..66.5, 3 mm deep), the motor's
-        # own face open to air inside it; rose's torso owns the gunmetal bezel round it (trim-j1ring, |y| 186.6)
+        # own face open to air inside it; rose's torso owns the gunmetal bezel round it (trim-j1ring; flank |y| 145.6 since rose 8ef4070)
         rj = F.J1M['d'] / 2 * 1e3 + 6.5
         ring = Manifold(_mm(cyl([0, 0, zo - 3.0], [0, 0, zo - GAP], rj, 128))) - Manifold(_mm(cyl([0, 0, zo - 4], [0, 0, zo], F.J1M['d'] / 2 * 1e3 + 1.5, 128)))
         out.append(('flank-J1', 'base', loc(_tm(ring), 'base'), 'puck'))

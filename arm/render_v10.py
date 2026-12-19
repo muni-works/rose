@@ -122,14 +122,20 @@ BODY_POSES = {
     'j1-90': {1: dict(J1_yaw=90, J2_sho_pitch=-4, J3_upper_roll=90, J4_elbow=0),
               -1: dict(J1_yaw=90, J2_sho_pitch=-4, J3_upper_roll=-90, J4_elbow=0)},
 }
-FLANK_Y = 0.1866      # quad00 full: the chest cover's flank at shoulder height (|y|, m) - J1's face sits flush on it
 SIDE_PLATE_Y = 0.087  # torso side plate outer face
+# 2026-12-18 (rose bf50393 + 8ef4070, Cam's call): no chest adapter - J1's foot bolts straight to the side plate, so the
+# flank is wherever J1's face lands (lymb: |y| 145.6, was 186.6 over the 41 mm adapter; J2 axis |y| 219.0)
+FLANK_Y = None
 
 
 def body_ped_h():
-    """Chest adapter height: J1's output face lands on the flank."""
+    """Chest adapter height: 0 - J1's foot is on the side plate; J1's output face is the flank."""
+    return 0.0
+
+
+def body_flank_y():
     import rose_fork as F
-    return FLANK_Y - SIDE_PLATE_Y - F.T_FOOT - F.J1M['L']
+    return SIDE_PLATE_Y + F.T_FOOT + F.J1M['L']
 
 
 DESK_POSES = {
@@ -158,8 +164,8 @@ CX_MATS = ('[material "cx_shell" %.3f %.3f %.3f 0.0 0.55]\n[material "cx_glass" 
 
 def scene_body2(work, pose, only=None):
     """Two v10.2 arms on the quad00 full humanoid, the cortex (Make colorway) on the neck dock.
-    J1 sinks into the torso's top corner through the chest adapter until its face is flush with the
-    flank; J2 then sits at |y| ~ 260 (the humanoid's own shoulder roll is at 255)."""
+    J1's foot bolts straight to the torso side plate (|y| 87); its face is the flank (|y| 145.6 on the lymb) and J2
+    sits at |y| 219.0 (rose 8ef4070; was 186.6 / ~260 over the old chest adapter)."""
     H = json.load(open(os.path.join(work, 'hum', 'hum.json')))
     hum, mats = [], {}
     for k, v in H['finishes'].items():

@@ -242,7 +242,7 @@ All of the following are **recommendations**, in priority order.
    - Keep the torso's own big radii. Match `EDGE` 3 only on small features.
    - Hold the "one line" habit: as few parting lines as the build allows, each coaxial or hidden.
    - Hard interface, unchanged:
-     - flank at |y| 186.6;
+     - flank at |y| 145.6 (J1's foot on the side plate, no chest adapter: rose 8ef4070; was 186.6);
      - corner clear r 88 (TORSO-INTERFACE §1);
      - >= 5 mm to the J1/J2 swept envelope (`interface/j1j2_envelope_l.stl`, r 162 max);
      - ~10 mm of flank clear round the J1 ring;
