@@ -117,3 +117,19 @@ Fold range comes from a mesh-intersection sweep (forearm about the elbow axis, 5
 - The cost is a one-way elbow: -25..+120 (v10 is +-100). That's standard for humanoid elbows. With J1 yaw the desk
   arm keeps its workspace: it loses the elbow-down postures, not reach.
 - The same crease rule would apply at the shoulder and wrist if they get the same treatment.
+
+## 7. H2 direction, locked motors (2026-12-19, Cam: "lets go the H2 direction" ... "Lock RS03/RS03") - `h2_slim.py`
+
+v11 frame direction: H2-style 7 DoF (J1 yaw / J2 pitch / J3 upper-arm roll / J4 elbow / J5 forearm roll / J6 wrist
+pitch / J7 tool roll). Every motor sits at its joint, and the upper-arm shell wraps J4 into a rounded elbow cap.
+C2's remote elbow drive is shelved. **Locked: J3 = RS03, J4 = RS03** (RobStride only), J5 = RS02, J1/J2 = RS04 as v10.
+
+| J3 / J4 | upper arm depth | mass | payload | limit |
+|---|---|---|---|---|
+| RS04 / RS04 | ~134 mm | 10.29 kg | 1.31 | J2 |
+| **RS03 / RS03** | **~121 mm** | **9.21 kg** | **1.68** | J2 (J3 1.82, J4 2.26, J5 2.25) |
+| RS06 / RS06 | ~102 mm | 8.70 kg | 0.79 | J3 |
+
+Modelled with v10's mass rows and derates. The RS03 continuous rating is 12.5 N m (our estimate; the manual's stall
+table says 13), and the depth is the motor OD + 14 mm. Next: the frame and skin in the real pipeline, with range and
+coverage checks.
