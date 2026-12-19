@@ -34,6 +34,18 @@ def lerp(z, i):
     return {1: cx + (xf - xb) / 2 * g, 2: cx - (xf - xb) / 2 * g, 3: w * g}[i]
 
 
+# jaw + chin are built into the rings (no boolean creases): below UZ0 the half width follows a U (tangent to the
+# cheek at UZ0), below CZc the face follows the R30 chin arc; the loft starts at Z0 above the neck socket
+UZ0, UB, CR, CXc, CZc, Z0 = 40.0, 34.0, 30.0, 12.0, 30.0, 8.0
+UA = _lerp(UZ0, 3)
+_dome = lerp
+def lerp(z, i):
+    v = _dome(z, i)
+    if i == 3 and z < UZ0: v = min(v, UA * math.sqrt(max(0.0, 1 - ((UZ0 - z) / UB) ** 2)))
+    if i == 1 and z < CZc: v = min(v, CXc + math.sqrt(max(0.0, CR * CR - (CZc - z) ** 2)))
+    return v
+
+
 def front_x(z, y):
     """x on the face surface at height z, offset y (front superellipse)"""
     xf, xb, w = lerp(z, 1), lerp(z, 2), lerp(z, 3); cx, a = (xf + xb) / 2, (xf - xb) / 2
@@ -58,7 +70,7 @@ def U(*xs):
 
 # dense rings where the curvature is: interpolate the table every ~4 mm
 zs0 = sorted({round(z, 2) for a, b in zip(P, P[1:]) for z in [a[0] + (b[0] - a[0]) * k / max(1, round((b[0] - a[0]) / 4)) for k in range(max(1, round((b[0] - a[0]) / 4)))]} | {P[-1][0]})
-zs = [z for z in zs0 if z < ZS] + [ZS + (ZT - ZS) * math.sin(math.pi / 2 * k / 20) for k in range(20)] + [ZT - 0.4]
+zs = [Z0, Z0 + 1.5, Z0 + 3.5] + [z for z in zs0 if Z0 + 5 < z < ZS] + [ZS + (ZT - ZS) * math.sin(math.pi / 2 * k / 20) for k in range(20)] + [ZT - 0.4]
 skull = '[loft #[' + ' '.join(ring(z, lerp(z, 1), lerp(z, 2), lerp(z, 3)) for z in zs) + ']]'
 d = 0.5                                                 # skin 0.5 in, for the seam reveal
 skin_in = '[loft #[' + ' '.join(ring(z, lerp(z, 1) - d, lerp(z, 2) + d, lerp(z, 3) - d) for z in zs if z < ZT - 2) + ']]'
@@ -90,7 +102,7 @@ def fx(s): return front_x(PEZ, s * EY)
 eye_cut = U(*[U(xc(5.5, 6.5, 10.9, fx(s) - 2.5, s * EY, PEZ), xc(22.0, 4.0, 4.0, fx(s) - 22.0, s * EY, PEZ)) for s in (1, -1)])
 bez = U(*[f'[difference {xc(3.0, 4.6, 4.6, fx(s) - 5.0, s * EY, PEZ)} {xc(1.2, 6.5, 6.5, fx(s) - 3.7, s * EY, PEZ)}]' for s in (1, -1)])
 plens = U(*[f'[intersection {sph(9.0, fx(s) - 10.5, s * EY, PEZ)} {T(fx(s) - 4.0, s * EY - 6, PEZ - 6, "[cube 3 12 12]")}]' for s in (1, -1)])
-mouth = U(*[xc(9.0, 0.7, 0.7, front_x(z, y) - 6.0, y, z) for z, ys in ((57.4, [-9 + 3 * k for k in range(7)]), (54.8, [-7.5 + 3 * k for k in range(6)])) for y in ys])
+mouth = U(*[xc(9.0, 0.7, 0.7, front_x(z, y) - 6.0, y, z) for z, ys in ((51.0, [-9 + 3 * k for k in range(7)]), (48.4, [-7.5 + 3 * k for k in range(6)])) for y in ys])
 spk = []
 for sg in (1, -1):
     for i in range(-6, 7):
@@ -102,19 +114,10 @@ reveal = f'[intersection [difference {skin_in} {skull}] {T(SEAM - 0.25, -100, -1
 # about the axis (x 4, z PZ - HSZ); cut the swept neck column + drum (-30..60 deg) out of the base, hulled pairwise
 AZ = PZ - HSZ
 def neck_at(a):
-    col = U(T(4.0, 0, -HSZ - 5, f'[cylinder 32.5 {f(HSZ + AZ + 5)}]'), sph(31.0, 4.0, 0, AZ))
+    col = U(T(4.0, 0, -HSZ - 5, f'[cylinder 31.5 {f(HSZ + AZ + 5)}]'), sph(30.0, 4.0, 0, AZ))
     return T(4.0, 0, AZ, f'[rotate 0 {f(-a)} 0 {T(-4.0, 0, -AZ, col)}]')
-ang = [-30, -15, 0, 15, 30, 45, 60]
+ang = [-15, 0, 15, 30, 45, 60]   # nod up 15 (was 30): a wider up-sweep notched the chin
 sock3 = U(*[hull(neck_at(a), neck_at(b)) for a, b in zip(ang, ang[1:])])
 jaw = T(38.0, 0, 0, '[rotate 0 22 0 [translate -300 -150 -100 [cube 400 300 100]]]')
-# chin: the mental tubercle comes up, a R30 arc from the jaw line round into the face (no corner hanging below)
-CR, CXc, CZc = 30.0, 12.0, 30.0
-chin = f'[difference {T(CXc, -100, CZc, f"[rotate -90 0 0 [cylinder {f(CR)} 200]]")} {T(CXc, -100, -20, f"[cube 60 200 {f(CZc + 20)}]")}]'
-# front view: the jaw is a U, not a box. Below z UZ0 keep only an elliptical section (half width UA, bottom at
-# UZ0 - UB) extruded fore-aft, so the jaw corners round from the cheeks down to the chin
-UZ0, UA, UB = 40.0, 47.0, 40.0
-upts = ' '.join(f'{f(UA * math.cos(math.pi * (1 + k / 48)))} {f(UZ0 + UB * math.sin(math.pi * (1 + k / 48)))}' for k in range(49))
-uell = f'[extrude 300 0 0 [sketch -150 0 0 0 1 0 0 0 1 #[[polygon #[{upts} {f(UA)} {f(UZ0 + 1)} {f(-UA)} {f(UZ0 + 1)}]]]]]'
-ucut = f'[difference {uell} {T(-150, -100, -20, f"[cube 300 200 {f(UZ0 + 20)}]")}]'
-jaw = U(jaw, chin, ucut)
+
 print(f'[let s3-plain [difference {U(eye_cut, mouth, jaw, sock3, *spk)} {skull}]]\n[let s3-pbez {bez}]\n[let s3-plens {plens}]')
