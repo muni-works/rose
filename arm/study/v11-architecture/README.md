@@ -137,7 +137,8 @@ coverage checks.
 ## 8. v11 T2 build in the real pipeline (2026-12-19) - `ROSE_ARM=v10 LYMB_V11=1`, `skin_v11.py`, `v11-t2-build.png`
 
 The T2 cup-joint arm (`T2_SPEC.md`) is built behind a flag. Default v10, max, mini and full stay byte-identical. That
-was checked against HEAD's `rose_fork.py` under the same envs, and the v10 skin mesh hashes are unchanged too.
+was checked against HEAD's `rose_fork.py` under the same envs. The v10 skin mesh hashes are unchanged, and the v10 / max
+mass and holds match their baselines (9.83 / 12.41 kg).
 **Every number below is modelled.**
 
 **Frame (`rose_fork.py`, `V11`).** This is the v10 kit frame with these changes:
@@ -145,7 +146,7 @@ was checked against HEAD's `rose_fork.py` under the same envs, and the v10 skin 
 - The J3 cartridge is centred at x 128.
 - The shoulder axis is at 150 mm (+18). This lets the upper's r 71 knob clear a short neck.
 - Single centred J2: no twin, no side turret.
-- The turret towers become r 56 discs inside the knob. They sit on a +-14 neck, which passes the 5 mm knob / saddle gap.
+- The turret towers become r 56 discs inside the knob. They sit on a +-14 neck through the knob / saddle gap. The gap is 5 mm on the centreline, but ~13 mm at the towers' planes (y +-33), where the crowned knob is r ~63.
 
 **Shell (`skin_v11.py`).**
 - Superellipse lofts, n 3.0, on t2_profiles' depth profiles and the spec's widths.
@@ -167,10 +168,17 @@ was checked against HEAD's `rose_fork.py` under the same envs, and the v10 skin 
 The difference is almost all the skin. v11's shell is 0.52 kg lighter than v10's (Al drums, panels, J3 band), and
 its moment about J2 is 0.064 kg m less, which is worth about +0.10 kg at the flange. J3 / J4 drop 0.02 because J5 sits
 45 mm further out than h2_slim assumed (U+115 vs U+70). Note that J2 and J3 now limit almost together.
+The remaining ~0.11 kg of the 0.63 kg mass gap is the real kit frame. It is lighter than h2_slim's patched v10 rows
+(bare 8.10 vs 8.21).
+**Caveat:** the derates are still v10's (`thermal_v10.json`: J3 0.728, J4 0.84, J6 0.846). They assume the Al drums,
+caps and J3 band that the PA12 shell deletes. A v11 thermal run will likely cut J3 / J4 / J6. J3 sits only 0.02 kg
+behind J2, so it may become the limit. Treat 1.78 as optimistic until the thermal run is done.
 
 **Ranges (skin_clash.ranges, each joint alone, skin vs skin).** In fk signs, J2 -180..15, J4 -65..125 and J6 -75..110.
 In the 2D sweep's signs (flexion +) these are shoulder -15..180, elbow -125/+65 and wrist -110/+75. The 2D sweep gave
--18..180, -130/+70 and -110/+76, so the 3D shell holds the side-profile ranges within 5 deg.
+-18..180, -130/+70 and -110/+76, so the 3D shell holds the side-profile ranges within 5 deg (the sweep steps
+5 deg). The shoulder's -180 is the sweep's own cap, not a contact. The rolls (J3, J5, J7) are free through the flat
+seams and were not swept: J5 isn't in skin_clash's limits.
 
 **Motor fits (margin from the motor to the shell's outer surface; a 1.2 mm wall needs >= +1.2):**
 
@@ -182,12 +190,12 @@ In the 2D sweep's signs (flexion +) these are shoulder -15..180, elbow -125/+65 
 | J6 RS02 | wrist knob r 40 x 78 | **-1.5** | the tight one, as the spec said. It needs r ~43 or 84 wide |
 | J7 RS00 | wrist end 62 x 66 | +0.6 | |
 
-**Coverage (cov2).** 777 frame points sit > 1.5 mm outside the shell. They are the kit frame's forks, not the motors
-above:
+**Coverage (cov2).** 777 frame points sit > 1.5 mm outside the shell. That covers the motor misses above (the J3 can alone is
+336) plus the kit frame's forks:
 - The J4 parent knuckle and the upper tube end at x 238 are inside the elbow crease, poking up to 12.5 mm. In T2 the upper's spine has to rise into the cup's back.
 - The forearm / yoke straddle plates (+-41) are wider than the knobs (up to 9 mm).
 - The J7 back plate's square corners poke out (8 mm).
-- The tower is visible through the shoulder's 5 mm saddle gap, as designed.
+- The tower crosses the shoulder's saddle gap (~13 mm at its planes), so the knob needs slots for it.
 
 **Not modelled yet:**
 - The T2 frame proper: child knob holds the motor, single-sided lugs to the output, no forks.
@@ -195,3 +203,7 @@ above:
 - The shell's parting and fastening.
 - The Z_SH +18 on Rose's body mount.
 - Structure-vs-structure range.
+- Seams vs the frame's roll interfaces. The J3 shell seam is at x 95, but J3's output is at x 156, so ~60 mm of
+  `upperd` shell turns round upper-link structure (the J3 can). The J5 seam cuts the J5 can at mid-length (its output
+  is at ~U+136). Either the motors flip or the seams move.
+- A v11 thermal table (the derates above).
