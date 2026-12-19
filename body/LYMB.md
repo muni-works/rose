@@ -73,6 +73,11 @@ The desk pedestal's 41 mm adapter tube is gone: J1 bolts to the side plate, the 
 and the shoulder span from 38 % to 33 % of height (T2 is about 29 %). J1 conducts straight into the side plate.
 Range of motion against the body (checks/lymb-rom.txt): J2 still free to 0; J3 upper-arm roll gives up 20 deg each way
 (left -110..160, was -130..170), the hand meeting the hip and pelvis covers sooner. Standing overlaps unchanged.
+Side plate ear (k1_structure.torso, lymb only): a r 88 disc on the shoulder axis with the foot's 8 x M5 on r 72 at
+45 deg, so every foot bolt lands on plate (lymb: one foot SKU, desk and body). Chest: column_chest, the T2 study's
+wide column (sides 3 % in from the flank, U hem, domed top, a collar round each J1). J2 still free to 0; at +10 deg
+the upper arm now meets the chest harder (60 cc, was 13).
+
 J1's foot plate (r 85, 6.35 mm, |y| 87..93) is not in the check hulls: by hand it pokes 16 cc out of the chest, mostly a
 1 mm sliver past the back wall (x -85 vs -84); and with the side plate topping out at z 467, 3 of its 8 r 72 bolts
 (the upper ones) have no plate under them -- the same footprint the adapter tube had. The side plate needs an ear, or

@@ -177,6 +177,39 @@ def block(x0, x1, y, z0, z1, n=2.8, taper=(1.0, 1.0), dome=0.0, RC=22.0, taper_t
     return hull_rings(rings)
 
 
+def column_chest(zb, z1, zs, yc, xs, wcol, r_collar, rb):
+    """the full's chest (Cam 2026-12-18, T2 study): a rounded column as wide as the shoulders allow -- sides 3 % in from
+    the shoulders to the armpit, a round U hem, a lightly domed top -- and a collar round each shoulder axis. Shoulders /
+    chest = 2.1 (T2 1.9); the old slim taper read as big arms on a thin trunk (3.1)."""
+    sm = lambda u: u * u * (3 - 2 * u)
+    H = z1 - zb; ta = (zs - rb - 10.0 - zb) / H
+    def st(z):
+        t = (z - zb) / H
+        w = yc * (wcol + (1 - wcol) * sm(min(1.0, max(0.0, (t - ta) / (1.0 - ta - 0.10)))))
+        xa, xb = xs[0] * (0.90 + 0.10 * t), xs[1] * (0.86 + 0.14 * sm(min(1.0, t / 0.7)))
+        if t < 0.20:                                                   # the U hem
+            f = 0.38 + 0.62 * math.sqrt(max(0.0, 1 - ((0.20 - t) / 0.20) ** 2)); w *= f; xa *= 0.7 + 0.3 * f; xb *= 0.7 + 0.3 * f
+        if t > 0.84:                                                   # the domed top
+            f = 1.0 - 0.42 * ((t - 0.84) / 0.16) ** 2; w *= f; xa *= 0.6 + 0.4 * f; xb *= 0.6 + 0.4 * f
+        n = 2.6 + 0.6 * min(1.0, 2 * t); k = 96
+        a = np.linspace(0, 2 * np.pi, k, endpoint=False); c, s_ = np.cos(a), np.sin(a)
+        return np.c_[(xa + xb) / 2 + (xb - xa) / 2 * np.sign(c) * np.abs(c) ** (2 / n), w * np.sign(s_) * np.abs(s_) ** (2 / n), np.full(k, z)]
+    R = [st(z) for z in np.linspace(zb, z1, 80)]; k = len(R[0])
+    V = np.vstack(R + [R[0].mean(0)[None], R[-1].mean(0)[None]]); F = []
+    for i in range(len(R) - 1):
+        for j in range(k):
+            a, b, c, d = i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j
+            F += [(a, b, c), (a, c, d)]
+    n0 = len(R) * k
+    for j in range(k):
+        F += [(n0, (j + 1) % k, j), (n0 + 1, (len(R) - 1) * k + j, (len(R) - 1) * k + (j + 1) % k)]
+    m = trimesh.Trimesh(V, np.array(F), process=False)
+    if m.volume < 0:
+        m.invert()
+    body = M_(m) + Manifold.cylinder(2 * yc - 1.2, r_collar, r_collar, 128).rotate((-90.0, 0, 0)).translate((0.0, -yc + 0.6, zs))   # stops 0.6 short of the flank: the turret's face
+    return tm(body)
+
+
 def torso_shell(lo, hi, CH, z0, z_ch, zc1, zs, flank, Rk, r_corner=0.0):
     """the sleek one-piece torso (head language): near-vertical sides that funnel out late to the shoulder line,
     big plan radii and a head-style crown fillet. Piecewise hulls, so the concave flanks survive (export lofts the rings)."""
@@ -545,6 +578,8 @@ def design():
             y_cap, r_corner = 186.6, 85.0 + 3.0
         zc1 = max(zc1, zs + 36.0 * Rk, zs + r_corner - 10.0 * Rk)  # the crown clears it (crown = zc1 + 10)
         chest = torso_shell(lo, hi, KS.CHEST(), z_ch, z_ch + 20.0 * Rk, zc1, zs, y_cap, Rk, r_corner)
+        if KS.V.get('arms'):                                    # the T2 study's column (see column_chest)
+            chest = column_chest(chest.bounds[0][2], chest.bounds[1][2], zs, y_cap, (-97.0, 117.0), 0.97, r_corner, 72.5)
         for t_, sy_ in (('l', 1.0), ('r', -1.0)):                # lymb v10's J1 output face sits flush on the flank: a gunmetal
             r_j1 = dict(out)['cover-shoulderyoke.la'].bounds[1][2] - zs                    # bezel ring frames it, like the arm's pucks
             add(f'trim-j1ring.{t_}', tm(Manifold.cylinder(1.2, r_j1 + 2.0, r_j1 + 2.0, 96).translate((0, 0, -0.6))

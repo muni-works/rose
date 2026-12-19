@@ -495,6 +495,11 @@ def torso(J):
     for s, tag in ((1, 'l'), (-1, 'r')):
         S = L.unary_union([L.circle(sp[0], sp[2], m['back'][0] + 22), Rr(x0, z_d0, x1, max(sp[2], z_d1))]).intersection(L.box(-1e3, -1e3, 1e3, z_d1 if z_d1 > sp[2] else 1e3))
         S = S.difference(holes(m, 'back', (sp[0], sp[2]), 45))
+        if V.get('arms') == 'lymb':                                           # the Lymb Pro's J1 foot (r 85, 8 x M5 on r 72) bolts here:
+            S = L.unary_union([S, L.circle(sp[0], sp[2], 88.0)])              # a round ear over the top deck carries its upper bolts
+            for k_ in range(8):
+                a_ = math.radians(45.0 * k_)                                  # the desk pedestal's foot: one SKU
+                S = S.difference(L.circle(sp[0] + 72.0 * math.cos(a_), sp[2] + 72.0 * math.sin(a_), 2.75))
         if V['name'] == 'mini' and s < 0:                                     # the spine's pass-through (harness), 10 mm
             S = S.difference(L.circle(*PASS_THROUGH(), 10.0))
         out.append((f'torso-side.{tag}', plate(S, 'xz', y_s if s > 0 else -y_s - T)))
