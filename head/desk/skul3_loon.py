@@ -9,7 +9,9 @@ import math
 
 f = lambda v: f'{v:.3f}'
 # side + front silhouette, mini mm: z, front x, back x, half width
-P = [(0, 40, -36, 36), (15, 43, -45, 40), (30, 45, -56, 44), (45, 47, -65, 47), (60, 48, -71, 50), (72, 48.5, -75, 52),
+# foot ring = the tilt module's neck top (56 x 62 superellipse at the yaw axis x 4); chin pulled in, the jaw line
+# runs back to it instead of dropping straight to the foot
+P = [(0, 32, -24, 31), (8, 35, -36, 37), (20, 39, -49, 42), (33, 43.5, -59, 46), (46, 46.5, -66, 49), (60, 48, -71, 50), (72, 48.5, -75, 52),
      (84, 48, -77, 53), (96, 49, -76, 53), (106, 47.5, -72, 52), (118, 43, -65, 48.5), (130, 35, -55, 42),
      (140, 25, -44, 36), (148, 15, -33, 27), (153, 5, -21, 17), (156, -5, -11, 5)]
 PF, PB = 3.0, 2.2                                       # superellipse power: flat face, round back
@@ -71,9 +73,11 @@ print(f'[let s3-head {head}]\n[let s3-lenses {lens}]')
 def xc(h, r0, r1, x0, y, z): return T(x0, y, z, f'[rotate 0 90 0 [cone {f(r0)} {f(r1)} {f(h)}]]')
 def yc(h, r, x, y, z, s): return T(x, y, z, f'[rotate {-90 * s} 0 0 [cylinder {f(r)} {f(h)}]]')
 SEAM, PEZ = 22.0, 88.0
-eye_cut = U(*[xc(6.0, 6.5, 8.5, front_x(PEZ, s * EY) - 3.0, s * EY, PEZ) for s in (1, -1)])
-bez = U(*[f'[difference {xc(1.2, 6.5, 6.5, front_x(PEZ, s * EY) - 3.4, s * EY, PEZ)} {xc(3.0, 4.6, 4.6, front_x(PEZ, s * EY) - 5.0, s * EY, PEZ)}]' for s in (1, -1)])
-plens = U(*[f'[intersection {sph(9.0, front_x(PEZ, s * EY) - 11.0, s * EY, PEZ)} {T(front_x(PEZ, s * EY) - 6, s * EY - 6, PEZ - 6, "[cube 4.5 12 12]")}]' for s in (1, -1)])
+def fx(s): return front_x(PEZ, s * EY)
+# eyes as v2: a 2.5-deep lens socket (Ø13 -> Ø17 at the skin), a Ø8 camera bore, an anodised bezel ring, a lens dome
+eye_cut = U(*[U(xc(5.5, 6.5, 10.9, fx(s) - 2.5, s * EY, PEZ), xc(22.0, 4.0, 4.0, fx(s) - 22.0, s * EY, PEZ)) for s in (1, -1)])
+bez = U(*[f'[difference {xc(3.0, 4.6, 4.6, fx(s) - 5.0, s * EY, PEZ)} {xc(1.2, 6.5, 6.5, fx(s) - 3.7, s * EY, PEZ)}]' for s in (1, -1)])
+plens = U(*[f'[intersection {sph(9.0, fx(s) - 10.5, s * EY, PEZ)} {T(fx(s) - 4.0, s * EY - 6, PEZ - 6, "[cube 3 12 12]")}]' for s in (1, -1)])
 mouth = U(*[xc(9.0, 0.7, 0.7, front_x(z, y) - 6.0, y, z) for z, ys in ((57.4, [-9 + 3 * k for k in range(7)]), (54.8, [-7.5 + 3 * k for k in range(6)])) for y in ys])
 spk = []
 for sg in (1, -1):

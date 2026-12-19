@@ -26,3 +26,10 @@ Render: `renders/skul3-study.png`. The top row is v2, the bottom row is v3. Colu
 ## v3-plain (Cam: "the top row, but with the bottom's shape")
 - The v2 face on the v3 form: bezel-lens eyes, two-row mouth grille, a dot speaker field on each side, and the face seam as a 0.5 reveal at x 22. No brow, nose or ears.
 - Let `s3-plain` (+ `s3-pbez`, `s3-plens`). It is the middle row of `skul3-study.png`.
+
+## iteration 2 (Cam: keep the middle row, drop the bottom, chin in, integrate the neck, row-1 eyes)
+- The foot ring now matches the tilt module's neck top (56 x 62 at the yaw axis), and the jaw runs back to it.
+- Eyes are the v2 socket, bezel and lens dome.
+- The study shows v2 vs v3-plain on the pan/tilt neck, with a fifth view nodded 45° down.
+- s3-head (brow/nose/ears) is still in the file but no longer rendered.
+- Open: the yaw RS00 seat (Ø66) no longer fits inside the narrower foot. Pan likely moves down into the neck, or the foot flares inside.
