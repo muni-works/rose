@@ -56,17 +56,41 @@ the electronics allow, not what the pack sustains. Publish neither as a claim.
 per link → 0.5 W per link at 60 A. mini/head: 0.15 × 8 mm pure Ni (0.69 mΩ; fine at < 10 A). Clad strip
 needs a welder rated for it (kWeld/DC welder class) [unverified]; fallback 2 × 0.2 mm pure Ni.
 **Sense leads**: one per series node, 26 AWG silicone, with a 0.5 A fusible link per lead at the cell end.
-**Fuse**: pack-internal, protects the wiring and connector from a failed-short BMS (FETs welded). Must be
-DC-rated ≥ 58 V and interrupt ≥ 1 kA (2P short is ~650 A). Candidates: Littelfuse MIDI/MEGA 58 V-class or
-100 A (pro) / 150 A (max). **Pick: MIDI-style 58 V bolt-down** — Littelfuse BF1 58V lists 30–200 A, **1 kA interrupt at 58 V dc**; OptiFuse MIDA-100A lists 58 VDC / 1000 A DC [search result pages, 2026-12-16, SOURCES rev C]. 1 kA covers pro (325 A) and max (646 A) with margin; confirm on the part's own datasheet.
-mini: 20 A blade-type 32 V is fine at 8.4 V [est].
+**Fuse** (rev D, datasheet read 2026-12-19): pack-internal, protects the wiring and connector from a failed-short BMS (FETs welded). It is the level-2 backstop, so it has to sit above the BMS peaks and still clear the 325 A (pro) / 646 A (max) short. Needs DC rating ≥ 58 V and interrupt rating ≥ 1 kA. Bolt-down MIDI style, 30 mm centres, M5.
+
+| | pro | max |
+|---|---|---|
+| **primary** | Littelfuse BF1 58V **142.5631.6102** (100 A, M5 two-hole) | Littelfuse BF1 58V **142.5631.6122** (125 A, M5 two-hole) |
+| alternate | OptiFuse MIDA-100A | OptiFuse MIDA-125A |
+| BMS peak it must not nuisance-blow on | 80 A for 100 ms, 60 A for 1 s | 150 A for 100 ms, 100 A for 1 s |
+| cold R / typ. drop | 0.44 mΩ / 70 mV | 0.34 mΩ / 70 mV |
+| typ. I²t | 42,500 A²s | 62,500 A²s |
+| rating at 65 °C ambient | 90 A | 112 A |
+| opening time at the short [interpolated, **not** measured] | 325 A = 325 %: about 0.3–3 s | 646 A = 517 %: about 0.1–1 s |
+
+Why these:
+- **UL.** BF1 is UL Recognized (UL 248 special purpose), which the UL 2271 submission will want. The OptiFuse MIDA datasheet lists agency approvals as N/A, so it is the alternate, not the pick.
+- **Max is 125 A, not 150 A.** The current Littelfuse datasheet says 150 A and 200 A BF1 parts are for short-circuit protection only. A 150 A fuse derates to 113 A anyway. At 125 A the 150 A / 100 ms BMS peak is 120 % of rating, well under the 150 % / 90 s minimum-opening point.
+- **Pro is 100 A, not 80 A.** 80 A would sit at the BMS's own peak, with 66 A allowed at 85 °C.
+- **Interrupt rating.** The BF1 datasheet (rev 05/2026) says 2000 A @ 58 V dc for 40–150 A, but the product page and older datasheet say 1000 A. Design to 1 kA. Both beat the 646 A max short. OptiFuse MIDA datasheet: 1000 A @ 58 VDC.
+- **Slow fuse, fast BMS.** The fuse only opens after the BQ76952 SCD (under 200 µs) and the FETs have failed to. A pro-sized short held for up to 3 s is the fault the cell strips must survive; check it in the §9.2 short test with the FETs bypassed.
+- **Mounting.** 4.5 ± 1 Nm on M5 (BF1) or 2–3 Nm (MIDA). Bolt it to the tinned copper bus lugs, never to the printed case. OptiFuse body is 42 × 12 × 8 mm (1.65 × 0.47 × 0.31 in); the BF1 outline is in the Littelfuse STEP file, not read yet.
+- **mini:** 20 A blade-type 32 V is fine at 8.4 V [est].
+- Price: MIDA-100A $3.21 each at 10+ on Jameco, 1,038 in stock [page, 2026-12-19]. BF1 price not read.
+
 **BMS** (pro/max): **Daly K-series smart BMS** (3–24S, 40/60/100 A, CAN + RS485 + dual UART [page: dalybms.com K-series, 2026-12-16]): 12S 60 A for pro, 12S 100 A for max. CAN 250 kbit/s, 29-bit IDs, host-polled; data IDs 0x90
 pack V/I/SOC, 0x91 cell min/max, 0x92 temps, 0x93 FET state, 0x95 cell V, 0x96 temps, 0x97 balance, 0x98 faults
 [page: powermon daly_can]. Protections OV/UV/charge-OC/discharge-OC/short/temperature; balancing passive
 [unverified current]. **Board dimensions, standby current and peak limits not found — modelled 110 × 66 × 11 mm,
 300 µA** (→ ~350 days 50 %→0 % for pro). Freeze the exact Daly part before UN38.3: a BMS swap later is a new design.
-**mini**: off-the-shelf 2S protection board (OV/UV/OC/short) + BQ34Z100-G1 gauge board [page: TI] on I²C to
-kywy's carrier through 2 signal pins. No CAN (kywy has none on its servo side). **head**: unchanged, its own board.
+**mini** (rev D): off-the-shelf 2S protection board (OV/UV/OC/short) + **BQ34Z100-G1** gauge on I²C to kywy's carrier through a 2-pin JST-GH (SDA, SCL; GND comes through the XT30). No CAN (kywy has none on its servo side).
+- **Why this gauge:** the head pack (rev C) already uses the BQ34Z100-G1 over HDQ, so mini and head share one IC, one P50B golden image and one set of lab work. It supports I²C and HDQ, 2–4 cells and above, Impedance Track, 100 mAh–32 Ah, < 145 µA normal and < 30 µA full sleep, 14-pin TSSOP [page: ti.com/product/BQ34Z100-G1, 2026-12-19]. TI lists a newer drop-in, BQ34Z100-R2, aimed at larger batteries and PbA/NiMH; no gain for 2S Li-ion.
+- **Sense resistor:** 2 mΩ. TI lists charge/discharge to 32 A with standard configuration; mini peaks at 40 A, so scale the current-gain settings and check on the bench [unverified].
+- **Chemistry:** P50B is probably not in TI's chemistry table. Use the closest Li-ion ID, then run one learning cycle (charge, rest, discharge, rest), or run TI's chemistry-matching tool on a P50B discharge log [unverified]. Set terminate voltage to 3.5 V per cell (7.0 V) to match nerv's floor.
+- **Fallback:** Analog Devices MAX17205, ModelGauge m5 EZ: no characterization or learning cycle, native 2S/3S, I²C only, SHA-256 auth, 1k price from $2.79 [page: analog.com, 2026-12-19]. Take it only if the BQ34Z100-G1 learning cycle becomes a time sink. I²C only, so it can't serve the head's HDQ pack.
+- **End state:** hart-bms-lv (BQ76952 + RP2350, BMS.md §2) does SOC in firmware and replaces the gauge board. The BQ34Z100-G1 is the beta stopgap.
+- **Open:** BQ34Z100-G1 price is behind TI login; the module is hand-placed on a small board until then.
+**head**: unchanged, its own board.
 **Precharge**: none in the pack; nerv has its own hot-swap inrush limit [repo]. The ORing board also limits.
 **Switch / ship mode**: BMS FETs off via button (hold 3 s) or CAN; ships in that mode at ~30 % SOC (spares).
 

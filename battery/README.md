@@ -83,7 +83,7 @@ Single-bay robots power down on swap (the cortex head rides through on its own 3
 - **Connector:** one power + signal blind-mate. Signal: CAN H, CAN L, and a short "first-break" sense pin
   so the BMS (and nerv) see a pull before the power blades break. Pro/max: AS150U-class. Mini: XT30-class.
 - **Fuel gauge:** 5 LEDs + press button on the side; the same SOC is on CAN.
-- **Main fuse:** pack-internal fuse sized above BMS peak (pro 150 A class, max 250 A class) [est] as a
+- **Main fuse:** pack-internal MIDI-style fuse (pro 100 A, max 125 A; part numbers in DESIGN.md §3) as a
   backstop to the BMS FETs.
 - **Switch:** BMS soft switch (button / CAN wake) for on/off; no high-current mechanical switch.
   Shipping mode = BMS FETs off; spare ships at storage SOC.
@@ -105,7 +105,7 @@ if the BMS protocol is proprietary, nerv firmware carries a decoder per BMS.
 | Daly smart BMS 7–17S, 40–100 A, CANBUS + BT | pro | CANBUS | $42.80–63.90 | bmsdaly.com, 2026-12-16 [page] |
 | Orion BMS Jr (1–16S, 60 V max) | dev reference: programmable, documented CAN | CAN 2.0B | $460 with CAN, sensor extra | orionbms.com, 2026-12-16 [page] |
 | ENNOID Master-LV + LTC681x | open source, VESC-tool CAN | isolated CAN | orders halted until Jan 2027 | ennoid.me, 2026-12-16 [page] |
-| 2S BMS + BQ34Z100-G1 gauge | mini | none (gauge over I²C to kywy carrier) | gauge IC price behind TI login | ti.com, 2026-12-16 [page] |
+| 2S BMS + BQ34Z100-G1 gauge (2 mΩ shunt, I²C) | mini | none (gauge over I²C to kywy carrier) | gauge IC price behind TI login | ti.com, 2026-12-19 [page] |
 
 Pick: **protos on Daly CAN (pro) and JK PBD6A (max)**, decode both on nerv; **production: the pack
 maker's BMS, with the CAN frame list as a contract deliverable.** JK/Daly peak current, protection

@@ -27,7 +27,7 @@ cells ─┬─ BQ76952 AFE (V/cell, I, 3× NTC, FET drive, balance) ── I²C
        ├─ BQ7718 2nd-level OVP ── blows the 3-terminal chemical fuse (SFH) — no firmware in path
        └─ shunt 0.5 mΩ (hv) / 2 mΩ (lv)
 P− ── CHG FETs ⇄ DSG FETs (back-to-back, common source) ── pack P−
-P+ ── MIDI fuse ── 3-term fuse ── AS150U P+
+P+ ── MIDI fuse (pro BF1 100 A / max BF1 125 A, DESIGN.md §3) ── 3-term fuse ── AS150U P+
 precharge: P-FET + 47 Ω/10 W into robot caps, 50 ms, before DSG on
 RP2350 ── CAN-FD (TCAN1462) ── S1/S2 ; S4 = wake (robot pulls to bus via 100k) ; S3 = first-break sense
 ```
