@@ -165,7 +165,14 @@ TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '1') == '1'
 # shoulder -> waist -> elbow -> forearm swell -> wrist -> tool, set in fractions of each joint's drum radius so it carries
 # to every size and link split. Oval sections (lateral a / fold-plane b); slimmer drum faces. Off by default: v10 unchanged.
 BIO = 'bio' in ID
-if BIO:
+BIO_FLOW = BIO and 'flow' in ID   # v11 (Cam: the wrist "link neatly joining to the joint" across the whole arm): each link grows
+# out of the drum it owns at the drum's full depth (tangent, flush with its faces, from the drum's centre) and tucks in at
+# the next drum's seam; every sleeve then wrapped in its concave envelope - convex, no waists, no ripples (like the wrist)
+BIO_OWN = float(os.environ.get('LYMB_BIO_OWN', 1.0))   # the owned drum's end depth / its radius
+BIO_OWN2 = float(os.environ.get('LYMB_BIO_OWN2', 0.9))   # the same at the shoulder (J2, owned by the upper in flow): 1.0 cost J2 20 deg down, 0.9 -> -160
+BIO_TUCK = float(os.environ.get('LYMB_BIO_TUCK', 0.0))   # how far (mm) a tuck end runs on past its seam into the drum:
+# all the way (saddle horns) cost J4 / J6 45 deg of fold - the horns meet the owning link's full-depth corners
+if BIO and not BIO_FLOW:
     ID.discard('hull')   # the bone's waist is the point; the hull would fill it
 if BIO and 'LYMB_ID_CIRCLE' not in os.environ:
     TUBE_CIRCLE = False
@@ -522,16 +529,21 @@ def skin_parts():
         g = lambda k, d: float(os.environ.get('LYMB_BIO_' + k, d))
         E = g('END', 0.95)
         c = [(R2 + GAP, E * R2), (0.30 * U, g('DELT', 0.92) * R2), (U - R4 - GAP - 35.0, g('WAIST', 0.80) * R4),
-             (U - R4 - GAP, g('EL_IN', 0.88) * R4), (U + R4 + GAP, E * R4), (U + R4 + GAP + 25.0, g('SWELL', 0.95) * R4)]
+             (U - R4 - GAP, g('EL_IN', 0.88) * R4), (U + R4 + GAP, (BIO_OWN if BIO_FLOW else E) * R4), (U + R4 + GAP + 25.0, g('SWELL', 0.95) * R4)]
+        if BIO_FLOW:
+            c += [(U, BIO_OWN * R4), (0.0, BIO_OWN2 * R2)]
+            c = [(x_, (BIO_OWN2 * R2 if x_ == R2 + GAP else y_)) for x_, y_ in c]
         if NJ6_:
             c += [(xt, float(os.environ.get('LYMB_ID_TOOL_R', 33.0)))]
         else:
             R6 = Rp['J6']
-            c += [(Wm - R6 - GAP, g('WR', 0.9) * R6), (Wm + R6 + GAP, E * R6), (xt, g('TIP', 0.8) * R6)]
+            c += [(Wm - R6 - GAP, g('WR', 0.9) * R6), (Wm + R6 + GAP, (BIO_OWN if BIO_FLOW else E) * R6), (xt, g('TIP', 0.8) * R6)]
+            if BIO_FLOW:
+                c += [(Wm, BIO_OWN * R6)]
         from scipy.interpolate import PchipInterpolator
         xs_, ys_ = zip(*sorted(c))
         return float(PchipInterpolator(xs_, ys_)(min(max(x, xs_[0]), xs_[-1])))
-    def bio_st(P_, lo, hi, seams_, cw_in=False, step=6.0):
+    def bio_st(P_, lo, hi, seams_, cw_in=False, step=6.0, xhi=None):
         """Stations seam to seam (lo..hi): max(the structure's need, the drawn bone); need is the floor."""
         n_ = max(4, int((hi - lo) / step) + 1)
         raw = np.array([r for r in need(P_, 0, lo, hi, n_, seams=seams_)], float)
@@ -540,8 +552,8 @@ def skin_parts():
             raw[:, k_] = np.maximum(raw[:, k_], uniform_filter1d(maximum_filter1d(raw[:, k_], 5, mode='nearest'), 3, mode='nearest'))
         out_ = []
         for s_, a_, b_, _ in raw:
-            d_ = bio_d(s_)
-            aa = max(a_, BIO_KA * d_ * DRUM_WD / float(os.environ.get('LYMB_BIO_END', 0.95)))
+            d_ = bio_d(s_ if xhi is None else min(s_, xhi))   # flow: the tuck end holds its seam section into the drum
+            aa = max(a_, BIO_KA * d_ * DRUM_WD / (BIO_OWN if BIO_FLOW else float(os.environ.get('LYMB_BIO_END', 0.95))))
             bb = max(b_, BIO_KB * d_)
             # the upper's inner face stays on its structure over the shoulder only (the J2 sweep past the turret), easing out by J3
             tw_ = min(1.0, max(0.0, (X3 - s_) / 40.0)) if cw_in else 0.0
@@ -594,7 +606,8 @@ def skin_parts():
         st = flare(st, [(Rp['J2'] + GAP, FMAX * Rp['J2'], 1), (U - Rp['J4'] - GAP, FMAX * Rp['J4'], -1)])
     hyd = lambda j: DRUM_WD * Rp[j]   # the tube drums' face half width (the sleeves never set it wider)
     if BIO:
-        st = bio_st(P, Rp['J2'] + GAP - 2.0, U - Rp['J4'] - GAP + 2.0, [seam('J2'), seam('J4')], cw_in=True)
+        st = (bio_st(P, 0.0, U - Rp['J4'] - GAP + 2.0 + BIO_TUCK, [seam('J2'), seam('J4')], cw_in=True, xhi=U - Rp['J4'] - GAP) if BIO_FLOW else
+              bio_st(P, Rp['J2'] + GAP - 2.0, U - Rp['J4'] - GAP + 2.0, [seam('J2'), seam('J4')], cw_in=True))
     if ROOTS and 'tube' in ID and not BIO:
         st = roots(st, [(U - Rp['J4'] - GAP, -1, hyd('J4'), Rp['J4'])])   # J2: the cup holds the drum there
     if FINISH and 'tube' in ID and os.environ.get('LYMB_ID_J2SADDLE', '1') == '1':
@@ -682,7 +695,8 @@ def skin_parts():
         stf = sorted(inner(U, e4) + ends + vis + inner(e6, Wm))
     fj = ('J4',) if NJ6 else ('J4', 'J6')
     if BIO:   # seam to seam (J4 -> J6, or J4 -> the tool lip on the mini)
-        stf = bio_st(P, U + Rp['J4'] + GAP - 2.0, (xt + 3.0 if NJ6 else Wm - Rp['J6'] - GAP + 2.0), [seam(j) for j in fj])
+        stf = (bio_st(P, U, (xt + 3.0 if NJ6 else Wm - Rp['J6'] - GAP + 2.0 + BIO_TUCK), [seam(j) for j in fj], xhi=(None if NJ6 else Wm - Rp['J6'] - GAP)) if BIO_FLOW else
+               bio_st(P, U + Rp['J4'] + GAP - 2.0, (xt + 3.0 if NJ6 else Wm - Rp['J6'] - GAP + 2.0), [seam(j) for j in fj]))
     if 'flare' in ID and not NJ6:
         stf = flare(stf, [(U + Rp['J4'] + GAP, FMAX * Rp['J4'], 1), (Wm - Rp['J6'] - GAP, FMAX * Rp['J6'], -1)])
     if ROOTS and 'tube' in ID and not BIO:
@@ -756,7 +770,7 @@ def skin_parts():
                 best = max(best, np.abs(V[near, 1]).max())
         return best
     Rp_near = {0.0: Rp['J2'] + GAP, U: Rp['J4'] + GAP, Wm: Rp['J6'] + GAP}
-    for j, owner, ms in (('J2', 'turret', (ua,)), ('J4', 'fore', (ua, fa))) + (() if NJ6 else (('J6', 'wrist', (fa, wa)),)):
+    for j, owner, ms in (('J2', 'upper' if BIO_FLOW else 'turret', (ua,)), ('J4', 'fore', (ua, fa))) + (() if NJ6 else (('J6', 'wrist', (fa, wa)),)):
         hy = half_w_at(J[j][0], *ms)
         if 'sleek' in ID or 'mono' in ID:   # the drum covers the structure at its joint whatever the sleeves' width (slim
             # sleeves narrowed J2's drum past the shoulder plates)

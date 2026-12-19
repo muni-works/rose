@@ -53,3 +53,17 @@ drums still dominate. The 265/235 frame is not re-cut (fab_bones not run).
   barrel (LYMB_BIO_BAND half-width). In white it is the one that reads as one object; in black it changes little.
 - Both: skin range -175..5 / +-95 / +-90, coverage clean, J2 hold 1.56 kg (mass 9.85 kg). Material swap only, so
   mass unchanged; the band is not in the mass roll-up (~10 g).
+
+## Mock 3 (2026-12-19, Cam: the wrist's "link neatly joining to the joint" across the whole arm): `LYMB_ID=tube,bio,hide,flow`
+
+`v11-flow.png`: v10 (left) vs flow (right), 3/4 and side, white and black.
+
+- Each link grows out of the drum it owns at the drum's depth from the drum's centre (tangent, sides flush with the
+  drum faces): upper from J2 (the upper now owns the J2 drum; LYMB_BIO_OWN2 0.9), forearm from J4, wrist from J6
+  (LYMB_BIO_OWN 1.0). Each tucks in at the next drum's seam. Every sleeve wrapped in its concave envelope (hull):
+  convex, no waists, no ripples.
+- Tried: tuck ends carried into the drum (saddle horns, LYMB_BIO_TUCK) - J4 / J6 fell to +-40 (the horns meet the
+  owning link's full-depth corners); OWN2 1.0 cost J2 -145. Kept tuck at the seam, OWN2 0.9.
+- Modelled: skin range J2 -160..5 / J4 +-85 / J6 +-85 (v10 -165..0 / +-100 / +-70); coverage clean;
+  mass 9.88 kg; J2 hold 1.55 kg (v10 1.58).
+- Still off: the upper's tuck end into the elbow reads as a stepped stub in side view - the one join that isn't neat yet.
