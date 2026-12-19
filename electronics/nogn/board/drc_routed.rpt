@@ -1,5 +1,5 @@
 ** Drc report for nogn_routed.kicad_pcb **
-** Created on 2026-12-18T21:33:11-0500 **
+** Created on 2026-12-19T07:24:31-0500 **
 
 ** Found 159 DRC violations **
 [items_not_allowed]: Items not allowed (keepout area)
@@ -597,7 +597,7 @@
     @(78.3500 mm, 36.4900 mm): Reference field of Y30
     @(79.5100 mm, 36.7650 mm): Segment of J20 on B.Silkscreen
 
-** Found 26 unconnected pads **
+** Found 18 unconnected pads **
 [unconnected_items]: Missing connection between items
     Local override; error
     @(46.6400 mm, 21.1200 mm): Pad 5 [+3V3] of U812 on F.Cu
@@ -612,15 +612,11 @@
     @(28.2500 mm, 38.8375 mm): Pad 8 [+5V] of U22 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
-    @(27.9600 mm, 32.3175 mm): Pad 7 [+5V] of U21 on F.Cu
-    @(12.4400 mm, 21.4700 mm): Track [+5V] on F.Cu, length 2.8636 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
     @(14.0500 mm, 31.0000 mm): Pad 1 [CC1] of C70 on F.Cu
     @(26.7050 mm, 21.5700 mm): Pad 28 [CC1] of U12 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
-    @(15.9700 mm, 34.2100 mm): Track [CC2] on B.Cu, length 0.5207 mm
+    @(15.6367 mm, 33.8100 mm): Via [CC2] on F.Cu - B.Cu
     @(26.7050 mm, 21.9700 mm): Pad 29 [CC2] of U12 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
@@ -636,36 +632,12 @@
     @(47.7300 mm, 21.8100 mm): Pad 4 [IMU_INT_1V8] of U704 on B.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
-    @(44.6250 mm, 14.6050 mm): Pad 126 [MUTE_STATUS] of U1 on F.Cu
-    @(51.5600 mm, 21.2900 mm): Pad 2 [MUTE_STATUS] of R111 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(1.8900 mm, 12.1100 mm): Pad 5 [MUTE_SW] of SW1 on B.Cu
-    @(51.5600 mm, 22.3100 mm): Pad 1 [MUTE_SW] of R111 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
     @(24.5100 mm, 41.5400 mm): Pad 1 [P5_BOOT] of C42 on F.Cu
     @(24.6400 mm, 41.2950 mm): Pad 1 [P5_BOOT] of U6 on B.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
     @(27.0400 mm, 42.0200 mm): Pad 14 [P5_SS] of U6 on B.Cu
     @(27.0400 mm, 42.5000 mm): Pad 1 [P5_SS] of C40 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(28.6250 mm, 14.6050 mm): Pad 182 [PCIE1_CLKREQ] of U1 on F.Cu
-    @(56.9500 mm, 5.7250 mm): Pad 53 [PCIE1_CLKREQ] of J701 on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(17.0000 mm, 13.4750 mm): Track [PCIE_CLKREQ] on B.Cu, length 0.0667 mm
-    @(29.1250 mm, 14.6050 mm): Pad 180 [PCIE_CLKREQ] of U1 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(28.2500 mm, 5.7250 mm): Pad 7 [PCIE_RX3_P] of J31 on B.Cu
-    @(34.8750 mm, 6.4050 mm): Pad 157 [PCIE_RX3_P] of U1 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(40.6250 mm, 14.6050 mm): Pad 142 [PCIE_TX1_P] of U1 on F.Cu
-    @(51.4500 mm, 19.9300 mm): Pad 1 [PCIE_TX1_P] of C143 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
     @(30.5550 mm, 21.5700 mm): Pad 17 [PDC_SCL] of U12 on F.Cu
@@ -686,10 +658,6 @@
     Local override; error
     @(58.9000 mm, 48.0000 mm): Pad 25 [RG_RXD1] of U851 on B.Cu
     @(61.5625 mm, 44.2500 mm): Pad 15 [RG_RXD1] of U850 on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(57.5000 mm, 49.9000 mm): Pad 29 [RG_TXCTL] of U851 on B.Cu
-    @(61.5625 mm, 47.2500 mm): Pad 9 [RG_TXCTL] of U850 on B.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
     @(55.5000 mm, 49.9000 mm): Pad 33 [RG_TXD0] of U851 on B.Cu
