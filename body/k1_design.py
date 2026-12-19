@@ -664,7 +664,7 @@ def design():
     if Wl is not None:                                          # 3-DoF waist: the chest starts at the pitch axis, a slim drum below
         z_ch = Wl['pitch'][0][2] - 0.45 * KS.WAIST()['D']
         if Wl.get('diff'):                                      # differential: the chest starts over the pair's drum
-            z_ch = Wl['pitch'][0][2] + 0.35 * KS.WAIST()['D']
+            z_ch = Wl['pitch'][0][2] - 0.10 * KS.WAIST()['D']   # the hem wraps the drum, like ribs over a belly
     if Wl is None:                                              # H2/T2: a chest shell that stops above a narrow dark waist
         z_w1 = z_ab - 2.0                                       # one piece again: from the pelvis line...
         zc1 = zs + 36.0 * Rk                                    # ...up over the shoulder-pitch drums (crown = zc1 + 10)
@@ -730,7 +730,7 @@ def design():
         chest_m = cut_shell(chest_m, cuts)
     if Wl is not None and Wl.get('diff'):                       # the chest rolls and pitches over the yaw stage's drum: one arch
         drum_ = M_(diff_abdomen(KS.Z_D0() + KS.T + 1.0, Wl, KS.WAIST()))
-        chest_m = relief(chest_m, hullof_(sweep_union(drum_, Wl['pitch'][0], [((0, 1.0, 0), -60, 25), ((1.0, 0, 0), -25, 25)], scale=1.03, step=5.0)))
+        chest_m = relief(chest_m, sweep_union(drum_, Wl['pitch'][0], [((0, 1.0, 0), -60, 25), ((1.0, 0, 0), -25, 25)], scale=1.03, step=2.5))   # a close-fitting saddle, not a hull
     elif KS.waist_layout() is not None:                         # the waist-pitch stator plate turns in a thin internal pocket
         Wp_ = KS.waist_layout()['pitch'][0]
         WS_ = dict(KS.waist()); mw_ = KS.WAIST(); rc__ = KS.waist_layout()['roll'][0]
