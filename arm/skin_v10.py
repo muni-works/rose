@@ -159,7 +159,20 @@ EDGE = float(os.environ.get('LYMB_ID_EDGE', 3.0))   # 2026-12-17 (Cam: 1-3): one
 ROOTS = os.environ.get('LYMB_ID_ROOTS', '1') == '1'   # convex width-only bosses where each link meets its drum
 CRADLE = os.environ.get('LYMB_ID_CRADLE', '1') == '1'   # side cheeks cup the shoulder drum on the J1 collar
 FINISH = os.environ.get('LYMB_ID_FINISH', '1') == '1'   # 2026-12-18 (Cam: round-2 1-3): one base line, a crisp J3 groove, dished caps + ring, a finished fork
-TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '1') == '1'   # 2026-12-17 (Cam: "b is best"): round links, small stepped drums; CIRCLE=0 = round-ended ovals (more range)   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
+TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '1') == '1'
+# v11 jam (2026-12-19, Cam: "make the lymb smoother and more biomimetic, like the t2 arms, without losing payload ... new
+# version to jam on"): LYMB_ID=tube,bio. Each visible sleeve section = max(the structure's own need, one drawn taper):
+# shoulder -> waist -> elbow -> forearm swell -> wrist -> tool, set in fractions of each joint's drum radius so it carries
+# to every size and link split. Oval sections (lateral a / fold-plane b); slimmer drum faces. Off by default: v10 unchanged.
+BIO = 'bio' in ID
+if BIO:
+    ID.discard('hull')   # the bone's waist is the point; the hull would fill it
+if BIO and 'LYMB_ID_CIRCLE' not in os.environ:
+    TUBE_CIRCLE = False
+if BIO and 'LYMB_ID_DRUM_WD' not in os.environ:
+    DRUM_WD = float(os.environ.get('LYMB_BIO_DRUM_WD', 0.82))
+BIO_KA = float(os.environ.get('LYMB_BIO_KA', 1.0))   # lateral (along the joint axes): costs no range
+BIO_KB = float(os.environ.get('LYMB_BIO_KB', 1.0))   # fold plane: what the folds sweep   # 2026-12-17 (Cam: "b is best"): round links, small stepped drums; CIRCLE=0 = round-ended ovals (more range)   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
 
 
 def rr_ring(c, v, w, a, b, rc, k=None):
@@ -498,6 +511,41 @@ def skin_parts():
     J = {'J2': np.array([0.0, 0, zs]), 'J4': np.array([U, 0, zs]), 'J6': np.array([Wm, 0, zs])}
     seam = lambda j: (J[j], 1, Rp[j] + GAP)
     out = []
+    NJ6_ = getattr(F, 'NO_J6', False)
+    def bio_d(x):
+        """v11 bio: the drawn fold-plane half-depth at x (mm along the arm) - a bone: each link swells into its drums
+        (end section ~0.95 x the drum) and narrows mid-shaft; the upper full over the deltoid, the forearm just past
+        the elbow. The lateral half-width is this x DRUM_WD / BIO_END, so it meets each drum's face."""
+        R2, R4 = Rp['J2'], Rp['J4']
+        g = lambda k, d: float(os.environ.get('LYMB_BIO_' + k, d))
+        E = g('END', 0.95)
+        c = [(R2 + GAP, E * R2), (0.30 * U, g('DELT', 0.92) * R2), (U - R4 - GAP - 35.0, g('WAIST', 0.80) * R4),
+             (U - R4 - GAP, g('EL_IN', 0.88) * R4), (U + R4 + GAP, E * R4), (U + R4 + GAP + 25.0, g('SWELL', 0.95) * R4)]
+        if NJ6_:
+            c += [(xt, float(os.environ.get('LYMB_ID_TOOL_R', 33.0)))]
+        else:
+            R6 = Rp['J6']
+            c += [(Wm - R6 - GAP, g('WR', 0.9) * R6), (Wm + R6 + GAP, E * R6), (xt, g('TIP', 0.8) * R6)]
+        from scipy.interpolate import PchipInterpolator
+        xs_, ys_ = zip(*sorted(c))
+        return float(PchipInterpolator(xs_, ys_)(min(max(x, xs_[0]), xs_[-1])))
+    def bio_st(P_, lo, hi, seams_, cw_in=False, step=6.0):
+        """Stations seam to seam (lo..hi): max(the structure's need, the drawn bone); need is the floor."""
+        n_ = max(4, int((hi - lo) / step) + 1)
+        raw = np.array([r for r in need(P_, 0, lo, hi, n_, seams=seams_)], float)
+        from scipy.ndimage import maximum_filter1d, uniform_filter1d
+        for k_ in (1, 2):   # the need floor smoothed (a raw station-to-station floor rippled the loft): +-2 stations max, then eased
+            raw[:, k_] = np.maximum(raw[:, k_], uniform_filter1d(maximum_filter1d(raw[:, k_], 5, mode='nearest'), 3, mode='nearest'))
+        out_ = []
+        for s_, a_, b_, _ in raw:
+            d_ = bio_d(s_)
+            aa = max(a_, BIO_KA * d_ * DRUM_WD / float(os.environ.get('LYMB_BIO_END', 0.95)))
+            bb = max(b_, BIO_KB * d_)
+            # the upper's inner face stays on its structure over the shoulder only (the J2 sweep past the turret), easing out by J3
+            tw_ = min(1.0, max(0.0, (X3 - s_) / 40.0)) if cw_in else 0.0
+            cw_ = tw_ * max(0.0, (bb - (b_ + 2.0)) / 2)
+            out_.append((s_, aa, bb - cw_, cw_))
+        return out_
     xr = lambda P, a, b: P[(P[:, 0] >= a) & (P[:, 0] <= b)]
     # ---- upper arm: widest at the deltoid (over J2 / J3), ~0.7 at the elbow
     P = xr(np.concatenate([Pw('upper'), Pw('upperd'), cab]), -80, U + 80)
@@ -543,7 +591,9 @@ def skin_parts():
     if 'flare' in ID:
         st = flare(st, [(Rp['J2'] + GAP, FMAX * Rp['J2'], 1), (U - Rp['J4'] - GAP, FMAX * Rp['J4'], -1)])
     hyd = lambda j: DRUM_WD * Rp[j]   # the tube drums' face half width (the sleeves never set it wider)
-    if ROOTS and 'tube' in ID:
+    if BIO:
+        st = bio_st(P, Rp['J2'] + GAP - 2.0, U - Rp['J4'] - GAP + 2.0, [seam('J2'), seam('J4')], cw_in=True)
+    if ROOTS and 'tube' in ID and not BIO:
         st = roots(st, [(U - Rp['J4'] - GAP, -1, hyd('J4'), Rp['J4'])])   # J2: the cup holds the drum there
     if FINISH and 'tube' in ID and os.environ.get('LYMB_ID_J2SADDLE', '1') == '1':
         # 2026-12-18 (Cam: "an inelegance below the shoulder"): the loft began flat just outside J2's seam circle, so seen
@@ -629,9 +679,11 @@ def skin_parts():
         ends = [r for r in taper(need(P, 0, e4 + 2 * HIDE_IN, e6 - 2 * HIDE_IN, 2, seams=seams_f), a0, b0, FE * a0, FE * b0)]
         stf = sorted(inner(U, e4) + ends + vis + inner(e6, Wm))
     fj = ('J4',) if NJ6 else ('J4', 'J6')
+    if BIO:   # seam to seam (J4 -> J6, or J4 -> the tool lip on the mini)
+        stf = bio_st(P, U + Rp['J4'] + GAP - 2.0, (xt + 3.0 if NJ6 else Wm - Rp['J6'] - GAP + 2.0), [seam(j) for j in fj])
     if 'flare' in ID and not NJ6:
         stf = flare(stf, [(U + Rp['J4'] + GAP, FMAX * Rp['J4'], 1), (Wm - Rp['J6'] - GAP, FMAX * Rp['J6'], -1)])
-    if ROOTS and 'tube' in ID:
+    if ROOTS and 'tube' in ID and not BIO:
         stf = roots(stf, [(U + Rp['J4'] + GAP, 1, hyd('J4'), Rp['J4'])] + ([] if NJ6 else [(Wm - Rp['J6'] - GAP, -1, hyd('J6'), Rp['J6'])]))
     fa = sleeve(stf, origin=(0, 0, zs))
     LOFTS['fore'] = dict(st=stf, kw=dict(origin=(0, 0, zs)), seams=[seam(j) for j in fj])
@@ -654,10 +706,12 @@ def skin_parts():
         P = xr(np.concatenate([Pw('wrist'), cab]), Wm - 60, xt + 3.2)
         req = need(P, 0, Wm, xt + 3.0, 4, seams=[seam('J6')])
         stw = taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2])
+        if BIO:
+            stw = bio_st(P, Wm, xt + 3.0, [seam('J6')])
         if 'flare' in ID:
             stw = flare(stw, [(Wm + Rp['J6'] + GAP, FMAX * Rp['J6'], 1)])
         wrc = float(os.environ.get('LYMB_ID_WRIST_RC', 0.5)) if 'round' in ID else RC
-        if ROOTS and 'tube' in ID:
+        if ROOTS and 'tube' in ID and not BIO:
             stw = roots(stw, [(Wm + Rp['J6'] + GAP, 1, hyd('J6'), Rp['J6'])])
         wa = seam_cut(sleeve(stw, origin=(0, 0, zs), rc_k=wrc, soften='round' in ID or 'mono' in ID or 'tube' in ID), *seam('J6'))
         LOFTS['wrist'] = dict(st=taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), kw=dict(origin=(0, 0, zs)), seams=[seam('J6')],
@@ -1052,11 +1106,18 @@ FASTEN = [
 ]
 
 
+def skin_tag():
+    """v11 jam: a bio skin or a non-default link split keeps its own mass file (never the locked v10's)."""
+    t = '-bio' if 'bio' in set(os.environ.get('LYMB_ID', 'tube').split(',')) else ''
+    return t + ('-' + os.environ['ROSE_ARM_LEN'].replace(',', '-') if t and os.environ.get('ROSE_ARM_LEN') else '')
+
+
 def mass_file():
     """skin_mass_v10.json for the v10 arm in PA12 (as before); otherwise per size and skin."""
     size = os.environ.get('ROSE_ARM', 'full')
     if getattr(F, 'MAX', False):   # 2026-12-18: the lymb max (v10 + twin) keeps its own file - it shared the lymb's
         size = 'v10max'
+    size += skin_tag()
     if getattr(F, 'BONES', False):
         return ('skin_mass_%s_%s_' + ('kit' if getattr(F, 'KIT', False) else 'bones') + '.json') % (size, SKIN)
     return 'skin_mass_v10.json' if (size == 'v10' and SKIN == 'plastic') else 'skin_mass_%s_%s.json' % (size, SKIN)

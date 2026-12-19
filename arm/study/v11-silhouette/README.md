@@ -25,3 +25,20 @@ Findings
 
 Not done: the target is 2D. Lofting it (behind a flag, default off), coverage (cov2), joint ranges (rng) and skin
 mass are the next step.
+
+## Mock 1 (2026-12-19): `LYMB_ID=tube,bio` (skin_v10, default off)
+
+Each link a "bone": seam to seam, max(the structure's need, a drawn depth) that swells into its proximal drum
+(0.95 x drum), narrows mid-shaft, and tapers into the next (0.88-0.9 x drum); oval sections, drum faces 0.82 x radius.
+Knobs: LYMB_BIO_END / DELT / WAIST / EL_IN / SWELL / WR / TIP / KA / KB / DRUM_WD. Mass files: skin_mass_v10-bio*.
+
+| modelled | v10 300/200 | bio 300/200 | bio 265/235 |
+|---|---|---|---|
+| mass | 9.83 kg | 9.85 kg | 9.86 kg |
+| J2 hold (payload) | 1.58 | 1.56 | 1.66 |
+| J4 / J6 / J3 holds | 5.65 / 2.68 / 4.77 | 5.64 / 2.68 / 4.76 | 4.94 / 2.68 / 4.15 |
+| skin range J2 / J4 / J6 | -165..0 / +-100 / +-70 | -175..5 / +-95 / +-90 | -175..5 / +-95 / +-90 |
+| coverage | clean | clean | clean |
+
+Read: links now run continuously joint to joint and the forearm reads as a limb, but the arm is stockier and the
+drums still dominate. The 265/235 frame is not re-cut (fab_bones not run).
