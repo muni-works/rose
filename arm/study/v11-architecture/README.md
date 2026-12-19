@@ -207,3 +207,64 @@ seams and were not swept: J5 isn't in skin_clash's limits.
   `upperd` shell turns round upper-link structure (the J3 can). The J5 seam cuts the J5 can at mid-length (its output
   is at ~U+136). Either the motors flip or the seams move.
 - A v11 thermal table (the derates above).
+
+### 8b. Fits pass (2026-12-19, Cam: "fix the fits so nothing pokes through") - same flag, `v11-t2-build.png` re-rendered
+
+**What changed.** This covers both the shell and the frame. The frame changes are all under `V11`. Default v10, max, mini
+and full are still byte-identical to HEAD, the v10 skin hashes are unchanged, and the v10 / max mass and holds match
+their baselines.
+
+Shell (`skin_v11.py`). The T2_SPEC values are in brackets:
+- **J3 bulge.** The upper arm is 114 wide over x 90..165 [100 -> 93], cosine-eased out over 40 mm each side. The rest of the taper is as before.
+- **Forearm knob.** r 59 x 94 [57 x 88], and its crown flattens to n 4 [3]. The crown eases back to 3 by the neck (66 mm).
+- **Elbow cup.** rI 62 [60].
+- **Wrist knob.** r 44 x 84 [40 x 78], n 4, easing back to 3 just past the waist (55 mm).
+- **Wrist cup.** rI 47 [42]. The step-down holds: shoulder 71 > elbow 59 > wrist 44.
+- **J5 belly.** 46 x 84 [45 x 82].
+- **Wrist end over J7.** 32.5 x 69 [31 x 66].
+- **Every cup and the saddle** are cut by the child's knob grown along its crown, not by a cylinder:
+  - The cups are knob + 3, so the gap is 3 mm at every y and every angle.
+  - The saddle is knob + 5. That is r 76 on the centreline as specced, and 5 mm all across.
+- **Neck.** 50 deep [40], so the tower plates (y +-35) stay inside it.
+
+Frame (`rose_fork.py`, V11 only):
+- **J4 and J6 flipped (T2: "the child knob holds the joint motor").**
+  - The stators now sit in the forearm and wrist knobs.
+  - The child's knuckle bolts to the stator's back, inside the knob.
+  - Each parent gets one riser plate (`v11_riser`): from a wall above the crease (x 215 / 447) up through the cup's back and the 3 mm gap, to a lobe on the output pattern. No straddle forks are left.
+- **Wrist.** One plate from J6's back, through the waist, to a round J7 back flange (it was square).
+- **Roll flanges.** Only as big as their bolt circles need. J3 back 54, J3 / J5 out 22, J5 back 31 (they were 41..56).
+
+**Before / after (all modelled).**
+
+| | before (§8) | after |
+|---|---|---|
+| holds J2 / J3 / J4 / J5 / J6 (kg) | 1.78 / 1.80 / 2.24 / 2.25 / 2.68 | **1.97 / 1.88** / 2.32 / 2.26 / 2.68 |
+| payload (limit) | 1.78 (J2) | **1.88 (J3)** |
+| arm mass | 8.58 kg | **8.20 kg** |
+| shoulder range (2D signs) | -15..180 | -15..180 |
+| elbow | -125/+65 | **-130/+70** |
+| wrist | -110/+75 | -110/**+85** |
+| J3 RS03 margin | -5.6 | **+1.4** |
+| J4 RS03 | -2.7 | **+1.5** |
+| J5 RS02 | +0.6 | **+1.2** |
+| J6 RS02 | -1.5 | **+1.2** |
+| J7 RS00 | +0.6 | **+3.5** |
+| cov2, points > 1.5 mm outside | 777 | **8** |
+| skin mass file (`skin_mass_v10-v11_plastic_kit.json`) | 0.48 kg | 0.51 kg |
+
+Targets: the 2D sweep gave -18..180, -130/+70 and -110/+76.
+- No range is lost. The shoulder is within 3 deg, and the elbow hits the sweep.
+- The wrist gains 9 deg of extension: the flatter, rounder wrist knob sweeps clear longer.
+- The motor margins are measured to the outer surface of the closed shell. Points within 3.5 mm of a roll seam or the J7 ring's slot are skipped: a motor shows through a 3 mm cut by design.
+- J5 and J6 sit exactly at +1.2. There is no spare.
+
+Payload goes up 0.10 kg (1.78 -> 1.88). The frame lost 0.40 kg of plate (the smaller flanges, and the risers replacing kit straddle knuckles). J4's stator moved onto the forearm, but it sits on the J4 axis, so J4 sees no change. J3 is now the limit, on v10's derates (the §8 caveat stands: v11 needs its own thermal table, and J3 has the least margin).
+
+**Left over:**
+- cov2's 8 points are the turret tower crossing the 5 mm saddle gap (<= 2.9 mm). That is the slot the knob needs for the tower, and it is structural.
+- Seams vs roll interfaces are unchanged from §8:
+  - At J3, ~60 mm of `upperd` shell turns round the J3 can.
+  - The J5 seam cuts its can.
+- The risers are drawn as single flat plates. Their tabs, screws and stiffness have not been checked.
+- The RS03 lug-face mounts and the Z_SH +18 on the body mount are still open.

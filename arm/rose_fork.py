@@ -1105,7 +1105,10 @@ def kit_roll(link, m, x, pat, sx, key, ang=0.0, tongue=True):
     into the tube. Returns ([flange(, tongue)], x where the tube starts)."""
     D, t = SCS_TUBE[key]
     x0 = x if sx > 0 else x - KT
-    f = disc(link, 'kitplate', x0, 'x', max(m['d'] / 2 + 0.002, D / 2 + 0.003), KT, pattern(0.0, 0.0, pat, ang) + [kit_slot_hole(D, t)])
+    rf = max(m['d'] / 2 + 0.002, D / 2 + 0.003)
+    if V11:   # v11: the flange only as big as its bolt circle needs (3 mm past the holes), inside the T2 shell
+        rf = max(pat[1] / 2 + pat[2] / 2 + 0.003, D / 2 + 0.003)
+    f = disc(link, 'kitplate', x0, 'x', rf, KT, pattern(0.0, 0.0, pat, ang) + [kit_slot_hole(D, t)])
     xf = x0 + KT if sx > 0 else x0
     return ([f, kit_tongue(link, xf, sx, D, t)] if tongue else [f]), xf
 
@@ -1156,6 +1159,31 @@ def kit_j6_x1():
     return x1
 
 
+def v11_riser(link, xj, yo, xw, key, pts, r_lobe, holes):
+    """v11 (T2): a parent's pitch knuckle that rises into its cup's back. A wall (normal x, xw..xw+KT) on the link's tube
+    and tongue, and a riser plate (KT, normal y, on the child's output face at yo) from the wall up through the cup's back
+    and the 3 mm cup gap to a lobe (r_lobe) on the output pattern - it never enters the open crease below the axis.
+    pts (mm, about the joint): A, H, G below the lobe's back, D, C, B above it. Returns ([riser, wall, tongue], xw)."""
+    D, t = SCS_TUBE[key]
+    h = D / 2 + 0.003
+    m_ = lambda p: (p[0] / 1e3, p[1] / 1e3)
+    A, H, G, Dp, C, B = (m_(p) for p in pts)
+    a0, a1 = math.radians(245), math.radians(115)
+    L0, L1 = (r_lobe * math.cos(a0), r_lobe * math.sin(a0)), (r_lobe * math.cos(a1), r_lobe * math.sin(a1))
+    q = [A, H, G, L0]
+    ol = [('line', q[i], q[i + 1]) for i in range(3)] + [('arc', L0, L1, (0.0, 0.0), True)]
+    q = [L1, Dp, C, B, A]
+    ol += [('line', q[i], q[i + 1]) for i in range(4)]
+    riser = (link, 'kitplate', (xj, yo, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, KT, 0.0), list(holes))
+    y1 = yo + KT
+    wol = [('line', (-h, -h), (y1, -h)), ('line', (y1, -h), (y1, h)), ('line', (y1, h), (-h, h)), ('line', (-h, h), (-h, -h))]
+    wall = (link, 'kitplate', (xw, 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), wol, (KT, 0.0, 0.0), [kit_slot_hole(D, t), circ(0.0, 0.0105, 0.004)])
+    return [riser, wall, kit_tongue(link, xw, -1, D, t)], xw
+
+
+V11_EL_WALL, V11_WR_WALL = 0.215, 0.447   # v11 riser walls (x): above the elbow / wrist creases
+
+
 def kit_frame():
     """Upper arm, forearm, wrist and tool as a kit (ROSE_ARM_FRAME=kit)."""
     P = []
@@ -1183,16 +1211,28 @@ def kit_frame():
     P += motor_prims('upper', J3M, 'x', 0.0, X3_CP + T)
     # ---- upper: J3 output flange, tube, J4 body knuckle
     kr, x0 = kit_roll('upperd', J3M, X3_OUT, J3M['out'], 1, ku, math.pi / 6)
-    kp, x1 = kit_pitch('upperd', J4M, UPPER, EL_BACK, -1, pattern(0.0, 0.0, J4M['back']) + hb(J4M), -1, ku)
-    kp = neck_wall(kp, x0, x1, ku)
-    P += part('j3-out-flange', KP, kr[:1])
-    P += part('j4-face', KP, kp[:1]) + part('j4-wall', KP, kp[1:2])
-    P += kit_span('upperd', 'upper', x0, x1, ku, kr[1], kp[2], screws=(False, True))
-    P += motor_prims('upperd', J4M, 'y', UPPER, EL_BACK)
+    if V11:   # T2: J4's stator in the forearm knob; the upper's riser takes J4's output up through the cup's back
+        kp, x1 = v11_riser('upperd', UPPER, EL_OUT, V11_EL_WALL, ku, [(-80.2, -22.05), (-68.0, 10.0), (-47.0, 10.0), (-28.3, 36.2), (-57.7, 36.0), (-80.2, 22.05)],
+                           0.021, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)])
+        kp = neck_wall(kp, x0, x1, ku)
+        P += part('j3-out-flange', KP, kr[:1])
+        P += part('j4-riser', KP, kp[:1]) + part('j4-wall', KP, kp[1:2])
+        P += kit_span('upperd', 'upper', x0, x1, ku, kr[1], kp[2], screws=(False, True))
+        P += motor_prims('fore', J4M, 'y', UPPER, EL_BACK)
+    else:
+        kp, x1 = kit_pitch('upperd', J4M, UPPER, EL_BACK, -1, pattern(0.0, 0.0, J4M['back']) + hb(J4M), -1, ku)
+        kp = neck_wall(kp, x0, x1, ku)
+        P += part('j3-out-flange', KP, kr[:1])
+        P += part('j4-face', KP, kp[:1]) + part('j4-wall', KP, kp[1:2])
+        P += kit_span('upperd', 'upper', x0, x1, ku, kr[1], kp[2], screws=(False, True))
+        P += motor_prims('upperd', J4M, 'y', UPPER, EL_BACK)
     # ---- forearm: J4 output knuckle, tube, J6 body knuckle
     S = stations()
     x_ep, xt = S['x_ep'], S['xt']
-    k4, x0 = kit_pitch('fore', J4M, UPPER, EL_OUT, 1, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)], 1, kf)
+    if V11:   # the forearm's knuckle bolts to J4's back (its stator), inside the knob
+        k4, x0 = kit_pitch('fore', J4M, UPPER, EL_BACK, -1, pattern(0.0, 0.0, J4M['back']) + hb(J4M), 1, kf)
+    else:
+        k4, x0 = kit_pitch('fore', J4M, UPPER, EL_OUT, 1, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)], 1, kf)
     if NO_J6:   # no wrist pitch: the forearm tube runs from J4's output knuckle into J7's back flange (a roll knuckle)
         kr, x1 = kit_roll('wrist', J7M, x_ep + T, J7M['back'], -1, kf, math.pi / 4)
         k4 = neck_wall(k4, x0, x1, kf)
@@ -1203,7 +1243,11 @@ def kit_frame():
         P += part('tool-disc', 'laser 1/8 5052', [disc('tool', 'sheet', xt, 'x', J7M['d'] / 2 + 0.002, T, pattern(0.0, 0.0, J7M['out'], 0.0))])
         P += part('nub', 'laser 1/2 6061', [Gm.cylinder('tool', 'nub', (xt + T, 0, Z_SH), (xt + T + NUB_L, 0, Z_SH), J7M['d'] / 2 + 0.002)])
         return P
-    kp, x1 = kit_j6_knuckle(kf)
+    if V11:   # T2: J6's stator in the wrist knob; the yoke's riser takes J6's output up through the cup's back
+        kp, x1 = v11_riser('yoke', W, WR_OUT, V11_WR_WALL, kf, [(-48.2, -22.05), (-47.0, 8.0), (-37.4, 6.6), (-21.2, 30.3), (-41.0, 28.7), (-48.2, 22.05)],
+                           0.017, pattern(0.0, 0.0, J6M['out']) + [circ(0.0, 0.0, 0.004)])
+    else:
+        kp, x1 = kit_j6_knuckle(kf)
     if not NO_J5:   # 7 DOF: forearm tube -> J5 back flange | J5 | J5 output flange -> neck -> J6 knuckle (the yoke)
         kb, xb = kit_roll('fore', J5M, S['x_cp'] + T, J5M['back'], -1, kf, math.pi / 4)
         ko, xo = kit_roll('yoke', J5M, S['x5'], J5M['out'], 1, kf, math.pi / 6)
@@ -1213,7 +1257,7 @@ def kit_frame():
         P += part('j5-back-flange', KP, kb[:1]) + part('j5-out-flange', KP, ko[:1])
         P += kit_span('fore', 'forearm', x0, xb, kf, k4[2], kb[1], screws=(True, False))
         P += motor_prims('fore', J5M, 'x', 0.0, S['x_cp'] + T)
-        P += part('j6-face', KP, kp[:1]) + part('j6-wall', KP, kp[1:2])
+        P += part('j6-riser' if V11 else 'j6-face', KP, kp[:1]) + part('j6-wall', KP, kp[1:2])
         P += kit_span('yoke', 'wrist', xo, x1, kf, ko[1], kp[2], screws=(False, True))
     else:
         k4 = neck_wall(k4, x0, x1, kf)
@@ -1221,6 +1265,24 @@ def kit_frame():
         P += part('j4o-face', KP, k4[:1]) + part('j4o-wall', KP, k4[1:2])
         P += part('j6-face', KP, kp[:1]) + part('j6-wall', KP, kp[1:2])
         P += kit_span('fore', 'forearm', x0, x1, kf, k4[2], kp[2], screws=(True, True))
+    if V11:   # the wrist: one plate on J6's back (its stator, in the knob) through the waist to J7's round back flange
+        xe = x_ep + T - KT
+        uE, hE, w_, r6 = (xe + KT - W) * 1e3, 20.0, 17.0, 31.0
+        a = math.radians(60)
+        L0, L1 = (r6 * math.cos(a) / 1e3, r6 * math.sin(a) / 1e3), (r6 * math.cos(a) / 1e3, -r6 * math.sin(a) / 1e3)
+        q = [(uE / 1e3, -hE / 1e3), (uE / 1e3, hE / 1e3), (0.042, w_ / 1e3), L0]
+        ol = [('line', q[i], q[i + 1]) for i in range(3)] + [('arc', L0, L1, (0.0, 0.0), True)]
+        q = [L1, (0.042, -w_ / 1e3), (uE / 1e3, -hE / 1e3)]
+        ol += [('line', q[i], q[i + 1]) for i in range(2)]
+        P += part('j6b-plate', KP, [('wrist', 'kitplate', (W, WR_BACK - KT, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, KT, 0.0),
+                                     pattern(0.0, 0.0, J6M['back']) + [circ(0.0, 0.0, 0.006)])])
+        P += motor_prims('wrist', J6M, 'y', W, WR_BACK)
+        P += part('j7-back-flange', KP, [disc('wrist', 'kitplate', xe, 'x', J7M['d'] / 2 + 0.002, KT, pattern(0.0, 0.0, J7M['back'], math.pi / 4) + [circ(0.0, 0.0, 0.006)])])
+        P += motor_prims('wrist', J7M, 'x', 0.0, x_ep + T)
+        P += part('tool-disc', 'laser 1/8 5052', [disc('tool', 'sheet', xt, 'x', J7M['d'] / 2 + 0.002, T, pattern(0.0, 0.0, J7M['out'], 0.0))])
+        if NUB:
+            P += part('nub', 'laser 1/2 6061', [Gm.cylinder('tool', 'nub', (xt + T, 0, Z_SH), (xt + T + NUB_L, 0, Z_SH), J7M['d'] / 2 + 0.002)])
+        return P
     P += motor_prims('yoke', J6M, 'y', W, WR_BACK)
     # ---- wrist: two plates - a face on J6's output, tabbed into J7's back flange at x_ep
     r6 = J6M['d'] / 2 + 0.002
