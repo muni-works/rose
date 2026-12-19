@@ -98,3 +98,22 @@ It reproduces v10 exactly: 1.58 / 5.65 / 2.68 / 4.77. **Modelled:**
   upper arm's axis. That is a behaviour change to weigh.
 - Cost and BOM: two cranks, two rods, four rod ends and an elbow bearing replace the J3 RS04 with an RS02. It's
   probably a wash or cheaper.
+
+## 6. C2 elbow join (2026-12-19, Cam: "the links to this joint need to be more elegant") - `elbow_join.py`, `c2-elbow-joins.png`
+
+C2's elbow carries no motor (a bearing and the rod rockers), so the joint can take any shape. Massing, modelled.
+Fold range comes from a mesh-intersection sweep (forearm about the elbow axis, 5 deg steps):
+
+| join | look | fold |
+|---|---|---|
+| drum (first massing) | separate knuckle, both links flat-cut short of it: wedge gaps, three objects | +-110 |
+| saddle | knuckle drum the links' own depth and width, both link ends coaxial saddles (constant 1.5 mm gap) | +-40 |
+| round | no drum: the upper's end rounded about the axis at its half-depth (tangent), forearm root a coaxial cup | +-25 |
+| **crease** (30 deg) | round, plus a human elbow's crease: each link's fold side bevelled back from the axis (~60 mm) | **+120 / -25** |
+
+- The geometry rule: two links of half-depth B that fold to an included angle 180-phi meet at B / tan((180-phi)/2)
+  from the axis, whatever the shell does. Full-depth tangent joins can't fold far unless one side gives way.
+  The crease gives way on the inside only, so the outside of the elbow stays tangent and unbroken.
+- The cost is a one-way elbow: -25..+120 (v10 is +-100). That's standard for humanoid elbows. With J1 yaw the desk
+  arm keeps its workspace: it loses the elbow-down postures, not reach.
+- The same crease rule would apply at the shoulder and wrist if they get the same treatment.

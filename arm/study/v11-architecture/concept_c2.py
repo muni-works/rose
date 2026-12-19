@@ -75,11 +75,20 @@ P['ring'] = (pose(band(0.0, 33.6, TL + 2.0, 2.0), TH[2], WR), 'accent')
 P['face'] = (pose(trimesh.creation.cylinder(radius=29.0, height=3.0, sections=96).apply_transform(
     trimesh.transformations.rotation_matrix(np.pi / 2, [0, 1, 0])).apply_translation([TL + 4.5, 0, 0]), TH[2], WR), 'trim')
 
+KIND = os.environ.get('C2_ELBOW')   # elbow_join.py: drum / saddle / round / crease (unset = the first massing)
+if KIND:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import elbow_join as EJ
+    for k in ('upper', 'elbow', 'fore'):
+        P.pop(k, None)
+    for k, (m, mat, own) in EJ.build(KIND, U=U, FO=FO).items():
+        P['ej_' + k] = (pose(m, TH[0] if own == 'upper' else TH[1], EL), mat)
+TAG = os.environ.get('C2_TAG', 'c2')
 lines = []
 for k, (m, mat) in P.items():
-    fn = 'c2-%s.stl' % k
+    fn = '%s-%s.stl' % (TAG, k)
     m.export(os.path.join(D, fn))
-    lines.append('[let c2_%s [import-mesh-scaled 0.001 0.001 0.001 "%s"]]\n[root c2_%s "%s"]' % (k, fn, k, mat))
+    lines.append('[let %s_%s [import-mesh-scaled 0.001 0.001 0.001 "%s"]]\n[root %s_%s "%s"]' % (TAG, k, fn, TAG, k, mat))
 with open(os.path.join(D, 'bio2.loon'), 'a') as f:
     f.write('\n' + '\n'.join(lines) + '\n')
 print('shoulder axis', SH, 'base z', ZB)
