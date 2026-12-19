@@ -1,0 +1,62 @@
+# v11 architecture study: how full-size humanoid arms are built (2026-12-19)
+
+Cam: the v11 skin mocks (bio / tuned / hide / flow / flow+elbow) all look sloppy; the locked v10 is still best.
+Zoom out: how do full-size humanoids build their arms, and what does that say about lymb?
+
+Sources: the web gave joint budgets, not packaging. The architecture reads below are from public product imagery
+and press, not teardowns - **observed, not verified**. Facts with sources are marked.
+
+## 1. Two families
+
+| family | robots | what you see | how it is built |
+|---|---|---|---|
+| **joint modules** | Unitree H1 / G1, Booster T1 / T2, Fourier GR-1, (UR, Z1, lymb v10) | the actuators *are* the joints: round faces at shoulder and elbow, links are connectors between them | one pancake per joint, axis across the arm at pitch joints, motor OD >= the link section |
+| **limbs** | Optimus, Figure 02 / 03, Apollo, NEO, electric Atlas | one shell per limb segment; the elbow reads as a hinge, not a puck | the link is at least as fat as the joint (or the joint is made small); the actuators sit inside the link, or proximal to it |
+
+Arm budgets (sourced): flagships converge on 7 DoF per arm - shoulder pitch / roll / yaw, elbow, wrist
+roll / pitch / yaw ([humanoid.guide](https://humanoid.guide/?p=17826)). Unitree G1 base is 5 (3 shoulder, elbow, wrist
+roll); H1 is 4 ([humanoid.guide](https://humanoid.guide/?p=18118), [unitree.com/h1](https://unitree.com/h1)).
+
+## 2. How the "limb" family gets its look
+
+1. **Section >= joint.** The link shell is as wide and deep as the joint inside it, so the joint never stands proud.
+   The elbow is then just where the shell bends.
+2. **The joint lives inside one link.** The elbow actuator is housed in the upper arm's end, and the forearm
+   attaches beside or around it. A patent puts the elbow and wrist drivers inside the bicep
+   ([Justia 20250042020](https://patents.justia.com/patent/20250042020)). Another has an upper-arm shell that partly
+   houses the drive, plus elbow and forearm shells ([CN118721241A](https://patents.google.com/patent/CN118721241A/en)).
+3. **Mass moves proximal.** Optimus Gen 3 moves the hand actuators into the forearm and drives the fingers by tendon
+   ([humanoid.guide](https://humanoid.guide/?p=17826)). NEO keeps its motors in the torso and forearms on tendons
+   ([corematter](https://corematter.substack.com/p/humanoid-robot-actuators-torque-economics)). Apollo drives its elbow
+   with a linear actuator ([Robot Report](https://www.therobotreport.com/apptronik-releases-humanoid-robot-with-bespoke-linear-actuators/)).
+   RAIPAL uses a crossed four-bar elbow to put the actuator mass proximal ([arXiv 2611.04334](https://arxiv.org/pdf/2611.04334)).
+   A slim distal joint is what lets the elbow and wrist read as hinges.
+4. **Roll joints are ring seams mid-link** (upper-arm yaw, forearm roll), never bulges - lymb's J3 already does this.
+
+## 3. Lymb, worked backward
+
+- lymb's pitch drums are J2 137 / J4 126 / J6 96 mm OD (v10.4 taper). A human elbow is about 80 mm across.
+  The elbow pancake (RS04) is wider than the arm wants to be, so **with a pancake at the elbow, lymb is in the
+  joint-module family by construction.** Lofting a skin between the drums can't change the family. That's why every
+  v11 skin mock read as sausages between pucks, and why v10 - which owns the module look honestly - still wins.
+- So "smoother and human-like" is an architecture change, not a skin change. Three ways, each modelled cost TBD:
+
+| | change | look | payload | cost / risk |
+|---|---|---|---|---|
+| **A. fat limbs** | link sections grow to the drum OD (UR / Kinova tube) | one tube with bends, no proud drums | small skin-mass hit (plastic) | bulky, not human; mostly what `tube` v10 already is |
+| **B. smaller distal joints** | J4 RS04 -> RS03, J6 RS03 -> RS02 | slimmer elbow and wrist | **loses holds** (J4 / J6 torque) | breaks the locked payload - ruled out by the brief |
+| **C. proximal elbow drive** | elbow motor moved up the upper arm (near J3 or the shoulder), driving the elbow by four-bar, belt or rod | a slim hinge elbow (~80-90 mm), the upper arm full at the top, tapering | likely **gains** J2 hold (motor mass moves toward J2) | a new transmission: backlash, stiffness, range (four-bars top out around 150 deg), parts and assembly cost |
+
+- Hand estimate for C (not fig.py): RS04 is 120 mm OD and 1.42 kg. Moving it from the elbow (x 300) to near J3
+  (x ~90) takes 1.42 x 0.21 x 9.81 = 2.9 N m off J2. At ~0.6 m reach that is about +0.5 kg of payload. Less ~0.15
+  for a linkage at mid-span, that's **+0.3-0.5 kg: J2 hold ~1.9-2.0 vs 1.58**. To be modelled before it is believed.
+- C is the only route that both looks like the limb family and keeps payload. It is what Apollo and RAIPAL do,
+  and in spirit what Optimus does for the hand.
+- The same logic could later move J6 (wrist pitch) into the forearm, but that is a second step.
+
+## 4. Proposal
+
+- Keep v10 locked. The v11 skin flags stay in skin_v10 (default off) as a record. Don't carry them forward.
+- If Cam wants v11: model **C** on paper first - a J4 drive placed at the upper arm's J3 end, with a four-bar to
+  the elbow, using RS04 torque through the linkage ratio. Then check J4 range, J4 / J2 holds, and the elbow section
+  that remains. Only then draw a shell.
