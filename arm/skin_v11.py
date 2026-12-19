@@ -1,0 +1,216 @@
+"""lymb v11 skin: T2 cup joints (study/v11-architecture/T2_SPEC.md), RENDER + CHECKS ONLY.
+
+One mono shell. Each link is a loft of superellipse sections (exponent 3) along its own axis, each section spanning
+the side profile's [lo, hi] in depth and w(x) in width (t2_profiles.js, cosine-eased). A link's proximal end is a
+knob: the x = 0 section revolved about the joint axis, so it closes as a disc. Its distal end is a cup round the
+child's knob: cut by one cylinder coaxial with the joint, r = knob + 3 mm, so the 3 mm gap is the same at every angle.
+The cup keeps only the back (120..180 deg about the joint, extensor side, +z) and its lip tapers to a tip over the last
+28 mm; the flexor side (-z) is creased open on a straight line from the cup's foot to the profile's crease point.
+Roll seams are 3 mm flat cuts (J3 at x 95, J5 at x 115 past the elbow). The shoulder knob sits in a +-13 deg saddle
+(r 76) on a short neck over the J1 puck. The orange J7 ring is the one accent; the nub stays metal.
+
+Every number is modelled. Used through skin_v10 when rose_fork.V11 (ROSE_ARM=v10 LYMB_V11=1).
+"""
+import math
+import os
+
+import numpy as np
+import trimesh
+from manifold3d import CrossSection, Manifold, Mesh
+
+import rose_fork as F
+
+N_SE = float(os.environ.get('LYMB_V11_N', 3.0))   # Cam's pick: the default crown, 3.0
+GAP = 3.0        # mm: cup gap round the child knob, and the roll seams
+TIP = 28.0       # mm: the lip tapers to its tip over this
+TIP_T = 1.5      # mm: the lip's tip thickness past the cup surface
+A_TOP = 120.0    # deg: where the cup's lip ends (about the joint, from +x)
+SEG = 160        # around each section / revolve
+RHO, WALL = 1010.0, 0.0012   # PA12 (MJF), 1.2 mm wall over the shell's area (the v10 skin rule)
+
+
+def interp(P):
+    """t2_profiles.js interp(): cosine-eased between knots, flat past the ends. P = [(x mm, v mm)]."""
+    xs = np.array([p[0] for p in P], float)
+    vs = np.array([p[1] for p in P], float)
+
+    def f(x):
+        if x <= xs[0]:
+            return vs[0]
+        if x >= xs[-1]:
+            return vs[-1]
+        i = int(np.searchsorted(xs, x))
+        t = (x - xs[i - 1]) / (xs[i] - xs[i - 1])
+        return vs[i - 1] + (vs[i] - vs[i - 1]) * (1 - math.cos(math.pi * t)) / 2
+    return f
+
+
+def _man(t):
+    if t.volume < 0:
+        t.invert()
+    return Manifold(Mesh(vert_properties=np.asarray(t.vertices, np.float32), tri_verts=np.asarray(t.faces, np.uint32)))
+
+
+def _tm(M):
+    g = M.to_mesh()
+    t = trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts), process=True)
+    t.merge_vertices(digits_vertex=5)
+    ps = t.split(only_watertight=False)              # drop the zero-volume slivers the knob / loft union leaves
+    return max(ps, key=lambda p: abs(p.volume)) if len(ps) > 1 else t
+
+
+def _se(a, b, k=SEG):
+    t = np.linspace(0, 2 * np.pi, k, endpoint=False)
+    c, s = np.cos(t), np.sin(t)
+    return a * np.sign(c) * np.abs(c) ** (2 / N_SE), b * np.sign(s) * np.abs(s) ** (2 / N_SE)
+
+
+def loft(xs, hi, lo, w):
+    """A closed loft along +x: at each x a superellipse, depth [lo(x), hi(x)] in z, width w(x) in y (mm)."""
+    rings = []
+    for x in xs:
+        h, l, ww = hi(x), lo(x), w(x)
+        y, z = _se(ww / 2, (h - l) / 2)
+        rings.append(np.c_[np.full_like(y, x), y, z + (h + l) / 2])
+    k, n = SEG, len(rings)
+    V = np.concatenate(rings + [[[xs[0], 0, (hi(xs[0]) + lo(xs[0])) / 2]], [[xs[-1], 0, (hi(xs[-1]) + lo(xs[-1])) / 2]]])
+    Fc = []
+    for i in range(n - 1):
+        for j in range(k):
+            a, b, c, d = i * k + j, i * k + (j + 1) % k, (i + 1) * k + j, (i + 1) * k + (j + 1) % k
+            Fc += [(a, c, b), (b, c, d)]
+    c0, c1 = n * k, n * k + 1
+    for j in range(k):
+        Fc += [(c0, j, (j + 1) % k), (c1, (n - 1) * k + (j + 1) % k, (n - 1) * k + j)]
+    return _man(trimesh.Trimesh(V, np.array(Fc), process=True))
+
+
+def knob(r0, w0):
+    """The x = 0 section (superellipse r0 x w0/2) revolved about the joint axis (y): a closed disc, x <= 0.5 kept."""
+    y = np.linspace(-w0 / 2, w0 / 2, 81)
+    r = r0 * np.clip(1 - np.abs(2 * y / w0) ** N_SE, 0, 1) ** (1 / N_SE)
+    cs = CrossSection([ccw(np.c_[r, y])])
+    M = Manifold.revolve(cs, SEG).rotate([90, 0, 0])      # revolve axis z -> y
+    return M ^ Manifold.cube([2 * r0 + 1, w0 + 2, 2 * r0 + 2], False).translate([-2 * r0 + 0.5 - 1, -w0 / 2 - 1, -r0 - 1])
+
+
+def ycyl(xc, zc, r, L=600.0):
+    return Manifold.cylinder(L, r, r, SEG * 2, True).rotate([90, 0, 0]).translate([xc, 0, zc])
+
+
+def ccw(poly):
+    p = np.asarray(poly, float)
+    a = np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1])
+    return (p if a > 0 else p[::-1]).tolist()
+
+
+def xz_prism(poly, L=600.0):
+    """A prism along y over an x-z polygon."""
+    poly = ccw(poly)
+    return Manifold.extrude(CrossSection([poly]), L).translate([0, 0, -L / 2]).rotate([90, 0, 0])
+
+
+def box(x0, x1):
+    return Manifold.cube([x1 - x0, 1000.0, 1000.0], False).translate([x0, -500.0, -500.0])
+
+
+def cup_link(top, bot, wid, xe, rI, cx, step=2.0):
+    """t2_profiles link(): knob at 0, cup of inner radius rI about xe, crease from (xe - rI, 0) to (cx, -bot(cx))."""
+    xt = xe + rI * math.cos(math.radians(A_TOP))
+    tip = rI * math.sin(math.radians(A_TOP)) + TIP_T
+
+    def hi(x):
+        h = top(x)
+        if x > xt - TIP:
+            s = (1 - math.cos(math.pi * (x - (xt - TIP)) / TIP)) / 2
+            h = h + (min(h, tip) - h) * s
+        return h
+    lo = lambda x: -bot(min(x, cx))
+    xs = np.unique(np.r_[np.arange(0.0, xt, step), xt])
+    M = loft(xs, hi, lo, wid) + knob(top(0.0), wid(0.0))
+    M = M - ycyl(xe, 0.0, rI)
+    crease = [(cx, -bot(cx)), (xe - rI, 0.0), (xe + rI + 50, 0.0), (xe + rI + 50, -300.0), (cx, -300.0)]
+    return M - xz_prism(crease)
+
+
+def rev_z(prof, zc=0.0):
+    """Revolve an (r, z) profile about the z axis."""
+    return Manifold.revolve(CrossSection([ccw(prof)]), SEG).translate([0, 0, zc])
+
+
+def round_drum(r, z0, z1, e):
+    """A drum about z, r, z0..z1, its top edge rounded e."""
+    a = np.linspace(0, math.pi / 2, 12)
+    prof = [(0.0, z0), (r, z0)] + [(r - e + e * math.cos(t), z1 - e + e * math.sin(t)) for t in a] + [(0.0, z1)]
+    return rev_z(prof)
+
+
+def skin_parts():
+    zs = F.Z_SH * 1e3
+    U, Wx = F.UPPER * 1e3, F.W * 1e3
+    S = F.stations()
+    xt = S['xt'] * 1e3
+    o = lambda l: np.array(F.ORIGIN[l]) * 1e3
+    out = []
+
+    def put(nm, link, M, dx, mat='skin'):
+        m = _tm(M).apply_translation([dx, 0.0, zs] - o(link))
+        out.append((nm, link, m, mat))
+
+    # ---- J1 puck (base) + collar and neck (turret): the saddle r 76 about the shoulder, +-13 deg
+    zo = (F.T_FOOT + F.J1M['L']) * 1e3                     # J1 output face
+    R1 = F.J1M['d'] * 1e3 / 2 + 14.0                        # 74: over the J1 can and its printed ring (r 70)
+    puck = round_drum(R1, F.T_FOOT * 1e3 + 0.2, zo - 1.0, 4.0)
+    out.append(('j1', 'base', _tm(puck).apply_translation(-o('base')), 'skin'))
+    z_col = zs - 86.0                                       # the neck's foot (COL: +-42 at -86)
+    collar = round_drum(R1, zo, z_col, 3.0)
+    ax = interp([(-86.0, 42.0), (-74.0, 17.0)])
+    zz = np.arange(-86.0, -69.9, 1.0)
+    rings = []
+    for z in zz:
+        a, b = _se(ax(z), 40.0)
+        rings.append(np.c_[a, b, np.full_like(a, z)])
+    neck = Manifold.hull_points(np.concatenate(rings).astype(np.float32))   # convex in every section: the hull is the loft
+    neck = (neck - ycyl(0.0, 0.0, 76.0)).translate([0, 0, zs])
+    put_t = _tm(collar + neck).apply_translation(-o('turret'))
+    out.append(('turret', 'turret', put_t, 'skin'))
+
+    # ---- upper arm: knob r 71 at J2, cup rI 60 round the forearm's r 57 knob, seam at J3 x 95
+    ut = interp([(0, 71), (70, 66), (160, 63), (275, 62)])
+    ub = interp([(0, 71), (50, 64), (150, 55), (200, 47)])
+    uw = interp([(0, 100), (275, 93)])
+    M = cup_link(ut, ub, uw, U, 60.0, 200.0)
+    xs3 = float(os.environ.get('LYMB_V11_SEAM3', 95.0))
+    put('upper', 'upper', M ^ box(-200, xs3 - GAP / 2), 0.0)
+    put('upperd', 'upperd', M ^ box(xs3 + GAP / 2, 1000), 0.0)
+
+    # ---- forearm: knob r 57 at J4 (holds J4), belly at J5, cup rI 42 round the wrist's r 40 knob, seam at J5 x 115
+    fr = interp([(0, 57), (66, 40), (115, 45), (160, 38), (180, 40)])
+    fw = interp([(0, 88), (66, 76), (115, 82), (160, 74), (180, 80)])
+    M = cup_link(fr, fr, fw, Wx - U, 42.0, 155.0)
+    xs5 = float(os.environ.get('LYMB_V11_SEAM5', 115.0))
+    put('fore', 'fore', M ^ box(-200, xs5 - GAP / 2), U)
+    put('yoke', 'yoke', M ^ box(xs5 + GAP / 2, 1000), U)
+
+    # ---- wrist: knob r 40 at J6 (holds J6), 27 @ 42, 31 @ 62, on over J7 to the tool flange, then the orange ring
+    wr = interp([(0, 40), (42, 27), (62, 31)])
+    ww = interp([(0, 78), (42, 60), (62, 66)])
+    xe = xt - Wx                                            # the tool flange, past J6
+    xs = np.unique(np.r_[np.arange(0.0, xe - 3.0, 2.0), xe - 3.0])
+    Mw = loft(xs, wr, lambda x: -wr(x), ww) + knob(wr(0.0), ww(0.0))
+    ring = loft(np.array([xe - 2.6, xe - 0.4]), lambda x: wr(x) + 0.4, lambda x: -wr(x) - 0.4, lambda x: ww(x) + 0.8)
+    Mw = Mw - box(xe - 3.0, xe)                             # the ring sits in its own 3 mm; past it the nub is bare metal
+    put('wrist', 'wrist', Mw, Wx)
+    put('ring-J7', 'wrist', ring, Wx, 'accent')
+    return out
+
+
+def skin_mass():
+    """[(link, kg, x_m, name)]: 1.2 mm PA12 over each shell's area (the cup and crease faces are the shell's own
+    surface; the seam faces are counted too, a small over-count) + 2 clips and a magnet pair per part."""
+    rows = []
+    for nm, link, m, mat in skin_parts():
+        c = m.vertices.mean(0) / 1e3 + np.array(F.ORIGIN[link])
+        rows.append((link, RHO * WALL * m.area * 1e-6, float(c[0]), nm))
+        rows.append((link, 4 * 0.0004 + 2 * 0.00064, float(c[0]), 'fastening'))
+    return rows

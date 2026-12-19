@@ -498,6 +498,9 @@ def skin_parts():
     as wide as the sleeves (flush) with a flush gunmetal hub cap. The upper arm is one loft split by a
     1.5 mm gap at J3 with a gunmetal ring in it (over J3's bolt circle). The cable is inside the sleeves.
     """
+    if getattr(F, 'V11', False):   # 2026-12-19: the v11 lymb (T2 cup joints) has its own shell
+        import skin_v11
+        return skin_v11.skin_parts()
     o = lambda l: np.array(F.ORIGIN[l]) * 1e3
     Pw = lambda l: link_points(l) + o(l)
     zs = F.Z_SH * 1e3
@@ -1132,6 +1135,8 @@ FASTEN = [
 def skin_tag():
     """v11 jam: a bio skin or a non-default link split keeps its own mass file (never the locked v10's)."""
     t = '-bio' if 'bio' in set(os.environ.get('LYMB_ID', 'tube').split(',')) else ''
+    if getattr(F, 'V11', False):   # the v11 lymb (T2): its own file
+        t = '-v11'
     return t + ('-' + os.environ['ROSE_ARM_LEN'].replace(',', '-') if t and os.environ.get('ROSE_ARM_LEN') else '')
 
 
@@ -1148,6 +1153,9 @@ def mass_file():
 
 def skin_mass():
     """[(link, kg, x_m)] for the skin (2 mm wall over each part's outer area) + Al panels + gap pad."""
+    if getattr(F, 'V11', False):
+        import skin_v11
+        return skin_v11.skin_mass()
     rows = []
     for nm, link, m, mat in skin_meshes():
         if nm.startswith('disc-'):   # v10.8: counted in its drum's 6061 mass

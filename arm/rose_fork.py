@@ -184,6 +184,16 @@ elif MAX and os.environ.get('LYMB_MAX_J5', '1') == '1':   # 2026-12-18 (Cam: "RS
     os.environ.setdefault('ROSE_ARM_J5_AT', 'mid')          # both necks ~12 mm: room for their T-nut slots
     if not os.environ.get('ROSE_ARM_LEN'):                  # 7 mm from the upper arm to the forearm: same 639 mm reach
         UPPER, FORE = 0.293, 0.207
+# ROSE_ARM=v10 LYMB_V11=1 (2026-12-19, Cam: "that's the one" - study/v11-architecture/T2_SPEC.md): the v11 lymb, T2 cup
+# joints. 7 DoF on the max's layout with a single, centred J2: J1 / J2 RS04, J3 RS03 (cartridge centre x 128), J4 RS03,
+# J5 RS02 (live, centre 115 mm past the elbow, in the forearm belly), J6 RS02, J7 RS00 + nub. The shoulder axis rises to
+# 150 mm so the upper's r 71 knob clears a short neck (saddle r 76) over the J1 puck. Skin: skin_v11.py. v10 / max untouched.
+V11 = SIZE == 'v10' and os.environ.get('LYMB_V11') == '1' and not LYMB_MINI and not TWIN_SH
+if V11:
+    J3M, J4M, J5M, J6M, NO_J5 = RS03, RS03, RS02, RS02, False
+    os.environ.setdefault('ROSE_ARM_J5_AT', '0.115')
+    if not os.environ.get('ROSE_ARM_ZSH'):
+        Z_SH = 0.150
 if os.environ.get('ROSE_ARM_LEN'):         # upper,fore in mm
     UPPER, FORE = (float(v) / 1e3 for v in os.environ['ROSE_ARM_LEN'].split(','))
 JAW = 0.075 if SIZE != 'mini' else 0.050   # jaw length past the gripper motor
@@ -270,6 +280,8 @@ if V10:
     if FRAME == 'kit':   # 2026-12-18 (lymb-mini-body, 175 mm): a short upper arm pulls J3 in toward J2, so a 12 mm neck still fits
         _kt = float(os.environ.get('ROSE_ARM_KIT_T', '0.00483'))   # between J3's output flange and J4's wall (at 175 the neck ran backwards)
         X3_CP = min(X3_CP, UPPER - J4M['d'] / 2 - 0.004 - 2 * _kt - 0.012 - T_PL - J3M['L'])
+    if V11:   # T2_SPEC: the J3 RS03 cartridge centred at x 128 (the shell's J3 seam is at x 95, just behind it)
+        X3_CP = 0.128 - T_PL - J3M['L'] / 2
     X3_OUT = X3_CP + T_PL + J3M['L']        # J3 output face = the distal upper arm's bridge plate
     LINKS = [
         ('base', None, None, None, (0.0, 0.0, 0.0)),
@@ -521,6 +533,8 @@ def stations():
         x5 = kit_j6_x1() - 0.012 - KT
         if os.environ.get('ROSE_ARM_J5_AT') == 'mid':   # centred between J4's output knuckle and J6's knuckle
             x5 = (kit_j4o_x0() + kit_j6_x1() + J5M['L']) / 2
+        elif os.environ.get('ROSE_ARM_J5_AT', '') not in ('', 'mid'):   # v11: the cartridge centre, m past the elbow
+            x5 = UPPER + float(os.environ['ROSE_ARM_J5_AT']) + J5M['L'] / 2
         x_cp = x5 - J5M['L'] - T_PL
     xt = x_ep + T_PL + J7M['L']                     # J7 output face = tool flange
     return dict(x5=x5, x_cp=x_cp, x_ep=x_ep, xt=xt)
@@ -605,6 +619,13 @@ def build():
             zk = -math.sqrt(R_LOBE_SH ** 2 - TOWER_NECK ** 2)
             fl, fr = (-TOWER_NECK, -h_t), (TOWER_NECK, -h_t)
             ol = [None, ('line', fr, (TOWER_NECK, zk)), ('arc', (TOWER_NECK, zk), (-TOWER_NECK, zk), (0.0, 0.0), True), ('line', (-TOWER_NECK, zk), fl)]
+            if V11:   # v11: the tower is a r 56 disc inside the upper's r 71 knob (it grabs only J2's output, r 36 bolts) on
+                # a neck that narrows to +-14 from 80 mm below the axis: it passes the knob / saddle gap (r 71..76, +-13 deg)
+                tn, rt = 0.014, 0.056
+                zk = -math.sqrt(rt ** 2 - tn ** 2)
+                fl, fr = (-0.038, -h_t), (0.038, -h_t)
+                ol = [None, ('line', fr, (tn, -0.080)), ('line', (tn, -0.080), (tn, zk)), ('arc', (tn, zk), (-tn, zk), (0.0, 0.0), True),
+                      ('line', (-tn, zk), (-tn, -0.080)), ('line', (-tn, -0.080), fl)]
         tabs = []
         for tx in tower_tabs_x:
             tabs += [(tx - TAB_L / 2, -h_t), (tx - TAB_L / 2, -h_t - T), (tx + TAB_L / 2, -h_t - T), (tx + TAB_L / 2, -h_t)]
@@ -615,6 +636,8 @@ def build():
         if V10:                                     # short turret: centred between the J2 output pattern and the foot
             dz = (h_t + 0.024) / 2
         holes = [[(it[0],) + tuple((pt[0], pt[1] - dz) if isinstance(pt, tuple) else pt for pt in it[1:]) for it in w] for w in holes]
+        if V11:   # the +-14 neck has no room for the window
+            holes = []
         holes += [circ(0.0, 0.0, 0.009)] if (cb and not TWIN_SH) else pattern(0.0, 0.0, J2M['out'])
         P.append(('turret', 'sheet', (0.0, side * (yc + T / 2), z), (1, 0, 0), (0, 0, 1), ol, (0, -side * T, 0), holes))
     P.append(spacer('turret', 0.0, SH_OUT, J2M['out']))

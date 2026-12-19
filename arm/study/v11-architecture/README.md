@@ -133,3 +133,65 @@ C2's remote elbow drive is shelved. **Locked: J3 = RS03, J4 = RS03** (RobStride 
 Modelled with v10's mass rows and derates. The RS03 continuous rating is 12.5 N m (our estimate; the manual's stall
 table says 13), and the depth is the motor OD + 14 mm. Next: the frame and skin in the real pipeline, with range and
 coverage checks.
+
+## 8. v11 T2 build in the real pipeline (2026-12-19) - `ROSE_ARM=v10 LYMB_V11=1`, `skin_v11.py`, `v11-t2-build.png`
+
+The T2 cup-joint arm (`T2_SPEC.md`) is built behind a flag. Default v10, max, mini and full stay byte-identical. That
+was checked against HEAD's `rose_fork.py` under the same envs, and the v10 skin mesh hashes are unchanged too.
+**Every number below is modelled.**
+
+**Frame (`rose_fork.py`, `V11`).** This is the v10 kit frame with these changes:
+- J3 / J4 RS03, live J5 RS02 (cartridge 115 mm past the elbow), J6 RS02.
+- The J3 cartridge is centred at x 128.
+- The shoulder axis is at 150 mm (+18). This lets the upper's r 71 knob clear a short neck.
+- Single centred J2: no twin, no side turret.
+- The turret towers become r 56 discs inside the knob. They sit on a +-14 neck, which passes the 5 mm knob / saddle gap.
+
+**Shell (`skin_v11.py`).**
+- Superellipse lofts, n 3.0, on t2_profiles' depth profiles and the spec's widths.
+- The knobs are their x = 0 section revolved about the joint, so they close as discs.
+- Cups are one coaxial cylinder cut at r = knob + 3 (elbow 60, wrist 42). The cup keeps only the 120..180 deg back, and the lip tapers to a 1.5 mm tip over 28 mm.
+- The flexor side is creased open on the profile's line.
+- Roll seams are 3 mm cuts at J3 x 95 and J5 x 115.
+- J1 puck r 74. The collar plus neck runs +-42 -> +-17 over 12 mm, with a r 76 saddle (+-13 deg).
+- The orange J7 ring is the one accent. The nub is metal.
+- Mass file: `skin_mass_v10-v11_plastic_kit.json`, 0.48 kg (1.2 mm PA12 + clips). v10's skin is 1.00 kg.
+
+**Holds (fork_checks).** Payload 1.78 kg at 8.58 kg, against h2_slim's 1.68 / 9.21.
+
+| | J2 | J3 | J4 | J5 | J6 | J1 body | mass |
+|---|---|---|---|---|---|---|---|
+| h2_slim (v10 rows patched) | 1.68 | 1.82 | 2.26 | 2.25 | 2.68 | - | 9.21 |
+| v11 build | **1.78** | 1.80 | 2.24 | 2.25 | 2.68 | 1.78 | **8.58** |
+
+The difference is almost all the skin. v11's shell is 0.52 kg lighter than v10's (Al drums, panels, J3 band), and
+its moment about J2 is 0.064 kg m less, which is worth about +0.10 kg at the flange. J3 / J4 drop 0.02 because J5 sits
+45 mm further out than h2_slim assumed (U+115 vs U+70). Note that J2 and J3 now limit almost together.
+
+**Ranges (skin_clash.ranges, each joint alone, skin vs skin).** In fk signs, J2 -180..15, J4 -65..125 and J6 -75..110.
+In the 2D sweep's signs (flexion +) these are shoulder -15..180, elbow -125/+65 and wrist -110/+75. The 2D sweep gave
+-18..180, -130/+70 and -110/+76, so the 3D shell holds the side-profile ranges within 5 deg.
+
+**Motor fits (margin from the motor to the shell's outer surface; a 1.2 mm wall needs >= +1.2):**
+
+| motor | where | margin | note |
+|---|---|---|---|
+| J3 RS03 (107 OD) | upper, x 100..154 | **-5.6** | the spec only checked depth. The arm is 97..100 wide there, and the can + back plate are 107 / 112. This needs ~114 wide over J3 |
+| J4 RS03 | forearm knob r 57 x 88 | **-2.7** | the can's corner at the knob's crowned edge |
+| J5 RS02 | forearm belly 90 x 82 | +0.6 | 0.6 short of the wall |
+| J6 RS02 | wrist knob r 40 x 78 | **-1.5** | the tight one, as the spec said. It needs r ~43 or 84 wide |
+| J7 RS00 | wrist end 62 x 66 | +0.6 | |
+
+**Coverage (cov2).** 777 frame points sit > 1.5 mm outside the shell. They are the kit frame's forks, not the motors
+above:
+- The J4 parent knuckle and the upper tube end at x 238 are inside the elbow crease, poking up to 12.5 mm. In T2 the upper's spine has to rise into the cup's back.
+- The forearm / yoke straddle plates (+-41) are wider than the knobs (up to 9 mm).
+- The J7 back plate's square corners poke out (8 mm).
+- The tower is visible through the shoulder's 5 mm saddle gap, as designed.
+
+**Not modelled yet:**
+- The T2 frame proper: child knob holds the motor, single-sided lugs to the output, no forks.
+- J3 / J4 RS03 lug-face mounts (they are front-mount only; the kit draws the back pattern).
+- The shell's parting and fastening.
+- The Z_SH +18 on Rose's body mount.
+- Structure-vs-structure range.

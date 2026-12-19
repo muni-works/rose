@@ -49,6 +49,7 @@ def masses():
         sz, sk = os.environ.get('ROSE_ARM', 'full'), os.environ.get('LYMB_SKIN', 'plastic')
         sz = 'v10max' if getattr(F, 'MAX', False) else sz   # the lymb max's own skin file (skin_v10.mass_file)
         _t = '-bio' if 'bio' in set(os.environ.get('LYMB_ID', 'tube').split(',')) else ''   # v11 jam (skin_v10.skin_tag)
+        _t = '-v11' if getattr(F, 'V11', False) else _t   # the v11 lymb, T2 shell (skin_v11.py)
         sz += _t + ('-' + os.environ['ROSE_ARM_LEN'].replace(',', '-') if _t and os.environ.get('ROSE_ARM_LEN') else '')
         fn = 'skin_mass_v10.json' if (sz == 'v10' and sk == 'plastic') else 'skin_mass_%s_%s.json' % (sz, sk)
         if getattr(F, 'BONES', False):
