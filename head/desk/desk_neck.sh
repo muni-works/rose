@@ -20,7 +20,6 @@ nk() { # $1 colour, $2 pitch, $3 module lift, $4 skul lift (exploded offsets); m
   echo "[root $(I tm-foot) \"$1\"]"
   echo "[root [translate 0.0 0.0 $3 $(I tm-neck-lo)] \"$1\"]"
   echo "[root [translate 0.0 0.0 $3 $(P $2 "$(I tm-neck-hi)")] \"$1\"] [root [translate 0.0 0.0 $3 $(P $2 "$(I tm-chuk-top)")] \"anod\"]"
-  echo "[root [translate 0.0 0.0 [+ $3 $4] $(P $2 "[translate 0.0 0.0 $RZ $(I el-ring)]")] \"orange\"]"
   for p in egg-crown:$1 egg-face:$1 egg-bezels:anod egg-lenses:lens; do
     echo "[root [translate 0.0 0.0 [+ $3 $4] $(P $2 "[translate -4.0 0.0 $SZ $(I ${p%%:*})]")] \"${p##*:}\"]"; done; }
 nk black 0.0 0.0 0.0 > "$tmp/a.loon"; nk white 0.0 0.0 0.0 > "$tmp/b.loon"; nk black 60.0 0.0 0.0 > "$tmp/c.loon"; nk black 0.0 40.0 60.0 > "$tmp/d.loon"

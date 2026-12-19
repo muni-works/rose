@@ -515,3 +515,12 @@ The tilt only needs about ±25° for looking up, plus a full nod down, so the tu
   - At 60° down the chin clears the desk foot.
 - **Earlier attempt:** a union of the collar swept in 4° steps took more than 12 min to evaluate, so it was dropped.
 - **Renders:** `renders/desk-neck.png` (black, white, 60° nod, exploded) and `renders/neck-skin.png`.
+
+## No collar ring; sticker flat (Cam 2026-12-18)
+
+- **Collar ring:** the orange ring at the neck is removed from the desk and rose renders. The `el-ring` let stays in `egg_loon.py`, unused.
+- **Sticker flat:** the back below the occiput is planed 1.5 mm deep, normal to the shell at z 40. That leaves an oval flat about 25 × 30 mm.
+  - The USB-C slot sits at its lower edge, with sticker room above it for a label or serial.
+  - The USB boss behind keeps the wall thick there.
+  - Render: `renders/sticker-flat.png`.
+- **vcad warnings:** cutting the flat makes vcad log "split_cylindrical_face … returned unsplit" warnings, but the result renders clean.
