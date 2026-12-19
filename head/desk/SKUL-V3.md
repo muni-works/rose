@@ -22,3 +22,7 @@
 - Re-fit the yaw seat, boards and seam into the new form, then scale to full.
 
 Render: `renders/skul3-study.png`. The top row is v2, the bottom row is v3. Columns: front, side, 3/4, back 3/4.
+
+## v3-plain (Cam: "the top row, but with the bottom's shape")
+- The v2 face on the v3 form: bezel-lens eyes, two-row mouth grille, a dot speaker field on each side, and the face seam as a 0.5 reveal at x 22. No brow, nose or ears.
+- Let `s3-plain` (+ `s3-pbez`, `s3-plens`). It is the middle row of `skul3-study.png`.

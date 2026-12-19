@@ -46,6 +46,8 @@ def U(*xs):
 # dense rings where the curvature is: interpolate the table every ~4 mm
 zs = sorted({round(z, 2) for a, b in zip(P, P[1:]) for z in [a[0] + (b[0] - a[0]) * k / max(1, round((b[0] - a[0]) / 4)) for k in range(max(1, round((b[0] - a[0]) / 4)))]} | {P[-1][0]})
 skull = '[loft #[' + ' '.join(ring(z, lerp(z, 1), lerp(z, 2), lerp(z, 3)) for z in zs) + ']]'
+d = 0.5                                                 # skin 0.5 in, for the seam reveal
+skin_in = '[loft #[' + ' '.join(ring(z, lerp(z, 1) - d, lerp(z, 2) + d, lerp(z, 3) - d) for z in zs if z < 154) + ']]'
 
 EY, EZ, BZ = 22.0, 86.0, 98.5                          # eye centre, brow line
 # brow: one soft bar following the face round, ~2.5 mm proud at the middle, fading into the temples
@@ -63,3 +65,21 @@ ears = U(*[stad(8.0, s * 40.0, s * 55.5, s) for s in (1, -1)])
 ear_dish = U(*[stad(5.4, s * 54.3, s * 58.0, s) for s in (1, -1)])
 head = f'[difference {U(sock, ear_dish)} {U(skull, brow, nose, ears)}]'
 print(f'[let s3-head {head}]\n[let s3-lenses {lens}]')
+
+# s3-plain: the v2 face language (no brow / nose / ears) on the v3 form. Flat-lens eyes in a bezel, two-row mouth
+# grille, a dot speaker field each side, the cap/crown seam as a 0.5 reveal ring round the face.
+def xc(h, r0, r1, x0, y, z): return T(x0, y, z, f'[rotate 0 90 0 [cone {f(r0)} {f(r1)} {f(h)}]]')
+def yc(h, r, x, y, z, s): return T(x, y, z, f'[rotate {-90 * s} 0 0 [cylinder {f(r)} {f(h)}]]')
+SEAM, PEZ = 22.0, 88.0
+eye_cut = U(*[xc(6.0, 6.5, 8.5, front_x(PEZ, s * EY) - 3.0, s * EY, PEZ) for s in (1, -1)])
+bez = U(*[f'[difference {xc(1.2, 6.5, 6.5, front_x(PEZ, s * EY) - 3.4, s * EY, PEZ)} {xc(3.0, 4.6, 4.6, front_x(PEZ, s * EY) - 5.0, s * EY, PEZ)}]' for s in (1, -1)])
+plens = U(*[f'[intersection {sph(9.0, front_x(PEZ, s * EY) - 11.0, s * EY, PEZ)} {T(front_x(PEZ, s * EY) - 6, s * EY - 6, PEZ - 6, "[cube 4.5 12 12]")}]' for s in (1, -1)])
+mouth = U(*[xc(9.0, 0.7, 0.7, front_x(z, y) - 6.0, y, z) for z, ys in ((57.4, [-9 + 3 * k for k in range(7)]), (54.8, [-7.5 + 3 * k for k in range(6)])) for y in ys])
+spk = []
+for sg in (1, -1):
+    for i in range(-6, 7):
+        for j in range(-6, 7):
+            u, v = i * 3.2 + (j % 2) * 1.6, j * 2.77
+            if math.hypot(u, v) <= 18.0: spk.append(yc(10.0, 0.7, -10.0 + u, sg * 45.0, 84.0 + v, sg))
+reveal = f'[intersection [difference {skin_in} {skull}] {T(SEAM - 0.25, -100, -1, "[cube 0.5 200 170]")}]'
+print(f'[let s3-plain [difference {U(eye_cut, mouth, reveal, *spk)} {skull}]]\n[let s3-pbez {bez}]\n[let s3-plens {plens}]')
