@@ -49,3 +49,4 @@ Render: `renders/skul3-study.png`. The top row is v2, the bottom row is v3. Colu
 ## iteration 5 (Cam: "the mental tubercle needs to come up, leaving a smooth chin arc")
 - The chin is an R30 arc (axis y at x 12, z 30, head frame) from the jaw line round into the face.
 - Seen: a faint tangent line where the arc meets the face, and small tabs at the jaw corners where the neck socket meets the jaw plane. Fillet both in the shell pass.
+- iteration 6 (Cam sketch: the jaw is a U in front view). Below z 40 the head is trimmed to an elliptical section, half width 47 and bottom at z 0, running fore-aft. The jaw corners now round down to the chin.

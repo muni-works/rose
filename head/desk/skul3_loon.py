@@ -110,5 +110,11 @@ jaw = T(38.0, 0, 0, '[rotate 0 22 0 [translate -300 -150 -100 [cube 400 300 100]
 # chin: the mental tubercle comes up, a R30 arc from the jaw line round into the face (no corner hanging below)
 CR, CXc, CZc = 30.0, 12.0, 30.0
 chin = f'[difference {T(CXc, -100, CZc, f"[rotate -90 0 0 [cylinder {f(CR)} 200]]")} {T(CXc, -100, -20, f"[cube 60 200 {f(CZc + 20)}]")}]'
-jaw = U(jaw, chin)
+# front view: the jaw is a U, not a box. Below z UZ0 keep only an elliptical section (half width UA, bottom at
+# UZ0 - UB) extruded fore-aft, so the jaw corners round from the cheeks down to the chin
+UZ0, UA, UB = 40.0, 47.0, 40.0
+upts = ' '.join(f'{f(UA * math.cos(math.pi * (1 + k / 48)))} {f(UZ0 + UB * math.sin(math.pi * (1 + k / 48)))}' for k in range(49))
+uell = f'[extrude 300 0 0 [sketch -150 0 0 0 1 0 0 0 1 #[[polygon #[{upts} {f(UA)} {f(UZ0 + 1)} {f(-UA)} {f(UZ0 + 1)}]]]]]'
+ucut = f'[difference {uell} {T(-150, -100, -20, f"[cube 300 200 {f(UZ0 + 20)}]")}]'
+jaw = U(jaw, chin, ucut)
 print(f'[let s3-plain [difference {U(eye_cut, mouth, jaw, sock3, *spk)} {skull}]]\n[let s3-pbez {bez}]\n[let s3-plens {plens}]')
