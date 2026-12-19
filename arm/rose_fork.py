@@ -78,15 +78,20 @@ SIZE = os.environ.get('ROSE_ARM', 'full')
 # plus ~35 N axial. RobStride rates no output bearing. Gate: bench the EL05 in hand at 10 N.m (1.25x) of
 # bending for an hour, then check play; if it fails, J1 becomes an RS02 (ROSE_ARM_MOTORS=RS02,...), the same
 # motor that already carries the forearm's bending at the full arm's J3.
-# ROSE_ARM=lymb-mini-body (2026-12-18, Cam via the rose session's board: "simpler: no wrist pitch (361)"): the lymb mini
-# for rose's ~1.0 m mini body. No wrist pitch (J6 is bolted, its drum and yoke gone): J4's output knuckle tubes straight
-# into J7's back flange. 175 mm J2 -> J4, 186 mm J4 -> the nub's face (361). J1 is rose's shoulder pitch and carries
-# the whole arm: an RS03 (an EL05 or RS02 can't hold it). Everything else as the desk mini. ROSE_ARM_LEN's 2nd value
-# is J4 -> the tool face under ROSE_ARM_NO_J6.
+# ROSE_ARM=lymb-mini (2026-12-18, Cam: "there should only be one mini. the body mini is the mini"): the one lymb mini is
+# the arm first drawn for rose's ~1.0 m body (the rose session's board, "simpler: no wrist pitch (361)"). No wrist pitch
+# (J6 bolted, its drum and yoke gone): J4's output knuckle tubes straight into J7's back flange. 175 mm J2 -> J4, 186 mm
+# J4 -> the nub's face (361). J1 is an RS03: it carries the whole arm as rose's shoulder pitch (the desk's yaw too).
+# ROSE_ARM_LEN's 2nd value is J4 -> the tool face under ROSE_ARM_NO_J6. On rose: ROSE_ARM_PEDESTAL=0
+# (ROSE_ARM=lymb-mini-body still works and sets it). ROSE_ARM=lymb-mini-j6 is the retired 6-DOF desk mini (220/150).
 if SIZE == 'lymb-mini-body':
+    os.environ.setdefault('ROSE_ARM_PEDESTAL', '0')
+    SIZE = 'lymb-mini'
+if SIZE == 'lymb-mini':
     for k, v in (('ROSE_ARM_LEN', '175,186'), ('ROSE_ARM_MOTORS', 'RS03,RS02,RS00,RS00,EDU05,EDU05'), ('ROSE_ARM_NO_J6', '1'),
                  ('LYMB_ID_TUBE_M', '2.2')):   # 2.2 mm skin standoff: the 1.2 mm printed wall clears J3's output flange
         os.environ.setdefault(k, v)
+if SIZE == 'lymb-mini-j6':
     SIZE = 'lymb-mini'
 LYMB_MINI = SIZE == 'lymb-mini'
 if LYMB_MINI:
