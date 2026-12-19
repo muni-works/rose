@@ -38,3 +38,10 @@
   - Littelfuse BF1 58V (30–200 A, 1 kA @ 58 V dc): https://www.littelfuse.com/products/fuses/automotive-passenger-car/high-current-fuses/bf1-58v ; OptiFuse MIDA-100A 58 VDC / 1000 A DC: https://www.jameco.com/z/MIDA-100A-OptiFuse-Circuit-Protection-Fuse-MIDI-Style-Bolt-On-58V-100A_2709111.html
   - 2025 Ohio Fire Code (IFC 2021 base, Ch. 12 from IFC 2024), new permit 105.5.53 for Li-ion storage: https://dam.assets.ohio.gov/image/upload/com.ohio.gov/SFM/Code/2025_Significant_Changes_CSI.pdf , https://dam.assets.ohio.gov/image/upload/com.ohio.gov/SFM/Code/IBR_Draft_-_2025_OFC_-_JCARR.pdf
 - still not read: generic UL-listed 50.4 V 5 A charger price, Mean Well NPB price, welders/test gear, Daly dimensions + standby current.
+
+## rev D (2026-12-19)
+- Littelfuse BF1 58V datasheet (rev 05/2026; 150 A and 200 A short-circuit only; 40–150 A 2000 A @ 58 V dc; time-current and derating tables): https://www.littelfuse.com/assetdocs/littelfuse-datasheet-142-bf1-58v?assetguid=837e42d2-ca5a-4d2e-8438-0342b74c753a ; product page (30–200 A, UL Recognized, 1 kA @ 58 V dc): https://www.littelfuse.com/products/fuses/automotive-passenger-car/high-current-fuses/bf1-58v [page]
+- OptiFuse MIDA datasheet rev N (1000 A @ 58 VDC, 2.0–3.0 Nm, opening times): https://www.optifuse.com/optifuse_ecommerce_tools/datasheets/MIDA.pdf ; Jameco MIDA-100A ($3.21 at 10+, agency approvals N/A, 1.65 × 0.47 × 0.31 in): https://www.jameco.com/z/MIDA-100A-OptiFuse-Circuit-Protection-Fuse-MIDI-Style-Bolt-On-58V-100A_2709111.html [page]
+- TI BQ34Z100-G1 product page (I²C + HDQ, 32 A standard config, sleep currents; BQ34Z100-R2 newer): https://www.ti.com/product/BQ34Z100-G1 [page]
+- ADI MAX17205 (ModelGauge m5 EZ, 2S/3S, I²C, from $2.79 at 1k): https://www.analog.com/en/products/max17205.html [page]
+- not read: BQ34Z100-G1 datasheet body (sense range, voltage divider for 2S, chemistry table), MAX17205 datasheet (sense range), BF1 outline drawing.
