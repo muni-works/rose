@@ -33,3 +33,10 @@ Render: `renders/skul3-study.png`. The top row is v2, the bottom row is v3. Colu
 - The study shows v2 vs v3-plain on the pan/tilt neck, with a fifth view nodded 45° down.
 - s3-head (brow/nose/ears) is still in the file but no longer rendered.
 - Open: the yaw RS00 seat (Ø66) no longer fits inside the narrower foot. Pan likely moves down into the neck, or the foot flares inside.
+
+## iteration 3 (Cam: "make the neck more proportionate/shorter by integrating the actuators further into the skull")
+- The v3 head foot is at z 50, down from 85. The EduLite tilt drum (axis z 41.5) and the top chuk now sit inside the skull; the visible neck is about 40 mm instead of about 75.
+- The base widened to wrap the neck like a jaw (76 x 70 at the foot).
+- `s3-plain` cuts a neck socket in the base: the neck column + drum swept from -30 to +60 deg, hulled pairwise.
+- Seen: a notch under the chin where the swept socket breaks the front edge, and faint tessellation cracks on the crown.
+- Open: the pan actuator (the internal RS00 yaw seat) has to move. Options: into the neck below the tilt, or into the skull above the drum.

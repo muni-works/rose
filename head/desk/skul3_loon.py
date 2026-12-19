@@ -5,13 +5,15 @@ Solid outer form only, no shell / seams / internals yet. Mini scale, same frame 
   s3-head    head + brows + nose + ears (one solid)      s3-lenses  the two eyes (camera lenses in sockets)
 Silhouette rules from the human skull (SKUL-V3.md): longer than wide, face is a flat front plane,
 cranium carries back and up past the ears, the brow is the most forward point above the nose."""
-import math
+import math, sys
+
+HSZ, PZ = (float(v) for v in sys.argv[1:3]) if len(sys.argv) > 2 else (50.0, 41.5)   # head foot z, pitch axis z (world)
 
 f = lambda v: f'{v:.3f}'
 # side + front silhouette, mini mm: z, front x, back x, half width
-# foot ring = the tilt module's neck top (56 x 62 superellipse at the yaw axis x 4); chin pulled in, the jaw line
-# runs back to it instead of dropping straight to the foot
-P = [(0, 32, -24, 31), (8, 35, -36, 37), (20, 39, -49, 42), (33, 43.5, -59, 46), (46, 46.5, -66, 49), (60, 48, -71, 50), (72, 48.5, -75, 52),
+# the head sits low over the tilt module: its base wraps the neck column (Ø~60) with a jaw 4-6 mm outside it;
+# the chin stays pulled in, the jaw line runs back into the neck
+P = [(0, 36, -34, 38), (8, 38.5, -42, 41), (20, 41, -51, 44), (33, 43.5, -59, 46), (46, 46.5, -66, 49), (60, 48, -71, 50), (72, 48.5, -75, 52),
      (84, 48, -77, 53), (96, 49, -76, 53), (106, 47.5, -72, 52), (118, 43, -65, 48.5), (130, 35, -55, 42),
      (140, 25, -44, 36), (148, 15, -33, 27), (153, 5, -21, 17), (156, -5, -11, 5)]
 PF, PB = 3.0, 2.2                                       # superellipse power: flat face, round back
@@ -86,4 +88,12 @@ for sg in (1, -1):
             u, v = i * 3.2 + (j % 2) * 1.6, j * 2.77
             if math.hypot(u, v) <= 18.0: spk.append(yc(10.0, 0.7, -10.0 + u, sg * 45.0, 84.0 + v, sg))
 reveal = f'[intersection [difference {skin_in} {skull}] {T(SEAM - 0.25, -100, -1, "[cube 0.5 200 170]")}]'
-print(f'[let s3-plain [difference {U(eye_cut, mouth, reveal, *spk)} {skull}]]\n[let s3-pbez {bez}]\n[let s3-plens {plens}]')
+# neck socket: the tilt drum (pitch axis) lives inside the skull. In the head's frame the fixed neck swings by -pitch
+# about the axis (x 4, z PZ - HSZ); cut the swept neck column + drum (-30..60 deg) out of the base, hulled pairwise
+AZ = PZ - HSZ
+def neck_at(a):
+    col = U(T(4.0, 0, -HSZ - 5, f'[cylinder 32.5 {f(HSZ + AZ + 5)}]'), sph(31.0, 4.0, 0, AZ))
+    return T(4.0, 0, AZ, f'[rotate 0 {f(-a)} 0 {T(-4.0, 0, -AZ, col)}]')
+ang = [-30, -15, 0, 15, 30, 45, 60]
+sock3 = U(*[hull(neck_at(a), neck_at(b)) for a, b in zip(ang, ang[1:])])
+print(f'[let s3-plain [difference {U(eye_cut, mouth, reveal, sock3, *spk)} {skull}]]\n[let s3-pbez {bez}]\n[let s3-plens {plens}]')
