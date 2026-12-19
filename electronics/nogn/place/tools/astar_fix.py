@@ -1,3 +1,4 @@
+import os
 """Hand-fix router for the last open connections: a fine-grid A* per pair.
 
     astar_fix.py board.kicad_pcb drc.json       (KiCad's Python; route.sh runs it last)
@@ -222,18 +223,36 @@ def lay(w, net, path, end_via):
     return made
 
 
-def reroute(t):
-    """Reconnect a ripped track's two ends (same net, same layer at the far end)."""
+def reroute(t, depth=int(os.environ.get('RIP_DEPTH', 2))):
+    """Reconnect a ripped track's ends; if blocked, rip once more (depth) and reroute those too."""
     mid = ((t['a'][0] + t['b'][0]) / 2, (t['a'][1] + t['b'][1]) / 2)
-    if math.dist(t['a'], t['b']) > 2 * WIN - 0.5:
-        return None
-    w = Window(t['net'], mid)
+    span = max(abs(t['a'][0] - t['b'][0]), abs(t['a'][1] - t['b'][1])) / 2 + 2.5
+    w = Window(t['net'], mid, span, 0.1 if span > 3 else GRID)
     si, sj = w.idx(t['a'])
     gi, gj = w.idx(t['b'])
-    for l in SIG:                       # its own ends are its net's: free them
+    for l in SIG:
         w.free[l][sj * w.n + si] = 1
     w.free[t['layer']][gj * w.n + gi] = 1
-    path = search(w, [(si, sj, t['layer'])], lambda i, j, l: (i, j, l) == (gi, gj, t['layer']), rip=False)
+    g = lambda i, j, l: (i, j, l) == (gi, gj, t['layer'])
+    g.target = (gi, gj)
+    path = search(w, [(si, sj, t['layer'])], g, rip=False)
+    if path is None and depth > 0:
+        path = search(w, [(si, sj, t['layer'])], g)
+        if path is None:
+            return None
+        more = [w.by_id[x] for x in {tid for (i, j, l) in path for tid in w.soft[l].get(j * w.n + i, ())}]
+        for m in more:
+            board.Remove(m['obj']); tracks.remove(m)
+        made = lay(w, t['net'], path, False)
+        done = []
+        for m in more:
+            r = reroute(m, depth - 1)
+            if r is None:
+                for o in made + done: board.Remove(o)
+                for mm_ in more: board.Add(mm_['obj']); tracks.append(mm_)
+                return None
+            done += r
+        return made + done
     if path is None:
         return None
     return lay(w, t['net'], path, False)
@@ -278,6 +297,8 @@ for v in report.get('unconnected_items', []):
     # start from a pad (the stranded end); the other item is the goal
     ends.sort(key=lambda e: e[2] is None)
     (da, pa, pda), (db, pb, pdb) = ends
+    if pda is None and 'Via' in da:     # escape via: a pseudo-pad reaching every signal layer
+        pda = dict(net=net, layers=set(SIG), box=(pa[0]-0.05, pa[1]-0.05, pa[0]+0.05, pa[1]+0.05), c=pa, ref='VIA%.1f_%.1f' % pa)
     if pda is None:
         continue
     CLEAR = net_sizes(net)[3]          # width: DRC allows the neck-down (vcad's own HV runs are 0.15 at pins); clearance it enforces

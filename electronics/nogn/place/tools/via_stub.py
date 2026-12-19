@@ -30,6 +30,25 @@ for v in d['unconnected_items']:
     la, lc = layer_of(a['description']), layer_of(c['description'])
     if la is None or lc is None: continue
     pa = pcbnew.VECTOR2I(M(a['pos']['x']), M(a['pos']['y'])); pc = pcbnew.VECTOR2I(M(c['pos']['x']), M(c['pos']['y']))
+    import os
+    if os.environ.get('ESCAPE'):
+        if math.hypot(pa.x-pc.x, pa.y-pc.y) <= M(3): continue
+        net = b.FindNet(a['description'].split('[')[1].split(']')[0]).GetNetCode()
+        for pe, le, de in ((pa, la, a['description']), (pc, lc, c['description'])):
+            if 'Via' in de: continue
+            q0 = None
+            for r in [x*0.2 for x in range(1, 10)]:
+                for k in range(16):
+                    q = pcbnew.VECTOR2I(pe.x+M(r*math.cos(k*math.pi/8)), pe.y+M(r*math.sin(k*math.pi/8)))
+                    if any(hit(pcbnew.SHAPE_CIRCLE(q, VD//2), l, net) for l in cu): continue
+                    if any(t.Type()==pcbnew.PCB_VIA_T and math.hypot(t.GetPosition().x-q.x,t.GetPosition().y-q.y) < M(0.45) for t in b.GetTracks()): continue
+                    if seg(pe, q, le, net): q0 = q; break
+                if q0: break
+            if not q0: print('no escape', de[:50]); continue
+            vi = pcbnew.PCB_VIA(b); vi.SetPosition(q0); vi.SetWidth(pcbnew.F_Cu, VD); vi.SetDrill(VH); vi.SetNetCode(net); b.Add(vi)
+            t = pcbnew.PCB_TRACK(b); t.SetStart(pe); t.SetEnd(q0); t.SetWidth(W); t.SetLayer(le); t.SetNetCode(net); b.Add(t)
+            done += 1; print('escape', de[:50])
+        continue
     if math.hypot(pa.x-pc.x, pa.y-pc.y) > M(3): continue
     net = b.FindNet(a['description'].split('[')[1].split(']')[0]).GetNetCode()
     mx, my = (pa.x+pc.x)//2, (pa.y+pc.y)//2; best = None
