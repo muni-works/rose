@@ -419,6 +419,17 @@ def rounded(m, r, pitch=0.5):
     return tm(M_(out).simplify(0.1))
 
 
+WAIST_BALL = (58.0, 40.0)                                       # radius about the lean centre, and how far below it the dome stops
+
+
+def waist_ball(c, grow=0.0):
+    """the dome atop the waist sleeve: a sphere zone about the lean centre, so the chest's lean turns it in place.
+    Cam 2026-12-19: closes the chest's floor -- you look up into a smooth dome, not the bevel set."""
+    R, h = WAIST_BALL
+    s = Manifold.sphere(R + grow, 128).translate(list(c))
+    return s ^ Manifold.cube([500.0, 500.0, 500.0]).translate([c[0] - 250.0, c[1] - 250.0, c[2] - h + grow - 500.0])
+
+
 def relief(shell, mover):
     """shell minus a neighbour's swept path: the clearance cut a moving joint needs."""
     return tm((M_(shell) - mover).simplify(0.4))                # sweeps leave thousands of facets; 0.4 mm is invisible
@@ -740,6 +751,7 @@ def design():
     if Wl is not None and Wl.get('diff'):                       # the chest rolls and pitches over the yaw stage's drum: one arch
         c_ = Wl['pitch'][0]; z_top = pelvis_top_z()             # the yaw stage as the chest sees it: the pelvis top + the column
         ystage = M_(trimesh.creation.box(bounds=[[-76.0, -84.0, z_top - 60.0], [76.0, 84.0, z_top + 3.0]])) + M_(cyl(np.array([0, 0, (z_top + c_[2] - 8.0) / 2]), [0, 0, 1.0], 25.0, c_[2] - 8.0 - z_top))
+        ystage = ystage + waist_ball(c_, 2.0)                    # the sleeve's ball turns in its own socket
         mw_ = KS.WAIST(); yd = Wl['ym'] + mw_['L'] / 2 + KS.G + KS.T + 4.0; rd = mw_['D'] / 2 + 5.0   # the pair's drum: round about the
         t_ = np.linspace(0, 2 * np.pi, 96, endpoint=False); R_ = []                                   # pitch axis, so pitching never moves it
         for y_ in np.linspace(-yd, yd, 41):
@@ -771,7 +783,8 @@ def design():
               for z_, ky_, kx_ in ((z_d, 1.14, 0.96), (z_d + 0.35 * (rc_[2] - z_d), 1.06, 0.94), (rc_[2], 0.98, 0.92))]   # torso pass: slim, not a bean
         if Wl.get('diff'):                                      # differential: one yaw-stage shell over the pair, no roll barrel or hub
             z_top = pelvis_top_z()                              # the one thing between pelvis and chest: a satin sleeve on the column
-            add('cover-waist', cyl(np.array([0, 0, (z_top + 1.0 + pc_[2] - 30.0) / 2]), [0, 0, 1.0], 22.0, pc_[2] - 30.0 - z_top - 1.0))
+            sl_ = M_(cyl(np.array([0, 0, (z_top + 1.0 + pc_[2] - 42.0) / 2]), [0, 0, 1.0], 22.0, pc_[2] - 42.0 - z_top - 1.0))
+            add('cover-waist', tm(sl_ + (waist_ball(pc_) - Manifold.sphere(WAIST_BALL[0] - 3.0, 128).translate(list(pc_)))))   # sleeve + hollow dome
         elif KS.V.get('arms') == 'lymb':                        # Cam 2026-12-19: the abdomen continues the pelvis (abdomen())
             w_, b_ = abdomen(z_d, rc_, mw)
             add('cover-waist', w_); add('cover-waistroll', b_)
