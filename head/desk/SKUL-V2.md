@@ -496,3 +496,22 @@ Built in `tilt_loon.py`, following arm/skin_v10 with LYMB_ID tube + FINISH.
   - `renders/neck-skin.png`: mini close-up.
   - `renders/skul-rose.png`: updated.
 - **Not yet updated:** `desk_neck.sh` still uses the manifold3d `tilt_module.py` STLs.
+
+## Neck as a neck (Cam 2026-12-18: "more like a neck - it doesn't need to be circular like the lymb")
+
+The tilt only needs about ±25° for looking up, plus a full nod down, so the turned lymb drum gives way to a neck column (`tilt_loon.py`).
+
+- **Column (`tm-neck`):** one loft of soft ovals (superellipse n 2.4).
+  - Mid section (DR+4) × (HL+8); on mini that's about 56 × 62.
+  - Flares +5 into the chuk plate like a trapezius and tapers to the head.
+  - It hides the drum and the fork. The neck grows 12 mm (EXT), so skul sits at 85 on mini and 96 on full.
+- **Split:** an arc concentric with the pitch axis, at r = ra + 0.5.
+  - `tm-neck-hi`, the collar, rides on the yoke. `tm-neck-lo` stays on the base.
+  - The seam reads as a curved jaw line down each side.
+- **Range ("it should be able to look down all the way"):** 60° down and 30° up.
+  - The lower column gives up the throat scoop the collar sweeps through.
+  - In side view a collar edge at radius r starts at acos(AE / r) and nods to acos(AE / r) − N.
+  - That curve is extruded across the neck, so there are no facets. Cam picked the scoop over a bellows.
+  - At 60° down the chin clears the desk foot.
+- **Earlier attempt:** a union of the collar swept in 4° steps took more than 12 min to evaluate, so it was dropped.
+- **Renders:** `renders/desk-neck.png` (black, white, 60° nod, exploded) and `renders/neck-skin.png`.

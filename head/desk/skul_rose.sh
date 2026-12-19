@@ -17,11 +17,11 @@ MAT='[material "skul" 0.07 0.07 0.075 0.0 0.55] [material "orange" 1.0 0.26 0.0 
 STRIP='cortex-\|dock-face\|dock-pogo\|dock-cones\|dock-magnets\|dock-pawl\|dock-release\|head-dock\|head-H1\|cover-dockcollar\|\[use cortex\|-headyaw\|-headpitch\|cover-necksleeve\|trim-neckring\|trim-neckpuck\|cover-headhub\|neck-N0\|neck-N1\|trim-neckbase'
 [ -n "$ARMSRC" ] && STRIP="$STRIP\\|_[lr]a[_\"]"   # rose's own arms, swapped for lymbs (ARMSRC)
 for body in mini full; do
-  case $body in mini) BP=59.2; DROP=50; E=""; PZ=41.5; SZ=73.0;; full) BP=68.35; DROP=79; E="-adult"; PZ=47.0; SZ=84.0;; esac
+  case $body in mini) BP=59.2; DROP=50; E=""; PZ=41.5; SZ=85.0;; full) BP=68.35; DROP=79; E="-adult"; PZ=47.0; SZ=96.0;; esac
   RZ=$(echo "$SZ - 9" | bc)
   D=$(echo "$BP - $PZ - $DROP" | bc)   # bottom chuk lands on the chest top (measured with vcad eval-json: mini 829, full 1522)
   cp -R "$BB/$body/stl" "$tmp/" 2>/dev/null || true
-  PARTS="tm-rx:anod:0 tm-sk-neck:skul:0 tm-sk-drum:skul:0 tm-yoke:skul:0 tm-chuk-top:anod:0 el-ring$E:orange:$RZ egg-crown$E:skul:$SZ egg-face$E:skul:$SZ egg-bezels$E:anod:$SZ egg-lenses$E:lens:$SZ"
+  PARTS="tm-rx:anod:0 tm-neck-lo:skul:0 tm-neck-hi:skul:0 tm-chuk-top:anod:0 el-ring$E:orange:$RZ egg-crown$E:skul:$SZ egg-face$E:skul:$SZ egg-bezels$E:anod:$SZ egg-lenses$E:lens:$SZ"
   { grep -v "$STRIP" "$BB/$body/$body.loon" | sed '/^\[assembly/,$d'; echo "$MAT"; cat "$tmp/lets-$body"
     grep -v "$STRIP" "$BB/$body/$body.loon" | sed -n '/^\[assembly/,$p' > "$tmp/asm"
     awk -v P="$PARTS" -v D="$D" -v T="$tmp/$body" '
