@@ -1,0 +1,27 @@
+# lymb v11 silhouette study (2026-12-19) — jam only, v10 unchanged
+
+Cam: "silhouette study ... just for the arms ... make the lymb smoother and more biomimetic, like the t2 arms,
+without losing payload. Let's not change the current design yet - new version to jam on".
+
+Method (same as rose's T2 body study): front view of a hanging arm (J3 = 90, viewed along J2), shoulder joint to
+wrist joint at equal length, T2 traced over each. Grey line = bare frame + motors, the floor a skin can't go under.
+T2 from the front product photo (one projection only; shoulder cap approximate). lymb figures modelled.
+
+| | T2 | lymb | Max | mini |
+|---|---|---|---|---|
+| elbow, share of shoulder→wrist | 0.53 | 0.60 | 0.59 | 0.48 (to flange) |
+| upper-arm width, % of shoulder→wrist | ~19 | ~24-28 | ~24-28 | ~26 |
+| forearm width | ~15-17 | ~17-22 | ~21-23 | ~19 |
+
+Findings
+- The motors alone are wider than T2 at equal length: T2-thin needs smaller motors, i.e. payload. Not proposed.
+- What the skin can change: steps where sleeves meet drums, the pinched neck above the elbow, the box-ended
+  forearm/wrist blocks. Target (blue): drawn half-widths through PCHIP, >= 3 mm over the frame, tapering
+  shoulder > elbow > wrist (0.72, 0.77), a small forearm swell past the elbow. Silhouette area -3 % (lymb),
+  -6 % (Max), -6 % (mini). Skin only, so motors, holds and payload unchanged (skin mass not yet re-run).
+- Elbow height is the other dial: lymb 265/235 (same reach) puts the elbow at 0.53 like T2 and raises modelled
+  payload, J2 hold 1.58 -> 1.68 kg (J4 5.65 -> 4.94, J3 4.77 -> 4.15, J6 unchanged). Max 270/230: J2 4.16 -> 4.23,
+  min hold (J5 1.97) unchanged. Frame re-cut; not range-checked.
+
+Not done: the target is 2D. Lofting it (behind a flag, default off), coverage (cov2), joint ranges (rng) and skin
+mass are the next step.
