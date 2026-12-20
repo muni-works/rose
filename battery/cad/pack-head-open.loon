@@ -1,0 +1,89 @@
+; hart head pack (skul / nogn, 3S1P Molicel INR-21700-P50B) — open assembly
+; Envelope: 72.0 x 66.0 x 26.0 mm skul bay (head/SPEC.md).
+; Cells: 3 x 21700 (D=21.0, L=70.0) lying flat along X, touching at 21.0 mm Y pitch -> 70.0 x 63.0 x 21.0 mm.
+; BMS: hart-bms-lv rev C (66.0 x 20.0 x 1.6 mm) mounted flat in the 5.0 mm top saddle (z = 21.4..23.0 mm)
+;      with B.Cu (<1.6 mm) nestled in the cell-to-cell valley, F.Cu facing up, J2 JST-GH exiting -Y,
+;      L1 XGL5020 (2.0 mm) at z <= 25.0 mm, and right-angle J3 XT30PW(2+2)-M (5.0 mm) exiting +X flush at bay end.
+
+[material "cell"     0.13 0.22 0.42 0.1 0.45]
+[material "nickel"   0.78 0.78 0.76 0.9 0.28]
+[material "kapton"   0.82 0.52 0.08 0.0 0.35]
+[material "pcb"      0.06 0.06 0.07 0.1 0.45]
+[material "copper"   0.88 0.68 0.30 0.95 0.22]
+[material "ic"       0.12 0.12 0.13 0.05 0.55]
+[material "connector" 0.95 0.76 0.05 0.0 0.38]
+[material "jst"      0.92 0.92 0.90 0.0 0.45]
+[material "led"      0.20 0.95 0.35 0.0 0.25]
+[material "bay"      0.35 0.37 0.40 0.0 0.75]
+
+; 3 x 21700 cells: X in [1.0, 71.0], Y centers at 12.0, 33.0, 54.0 (total Y in [1.5, 64.5] = 63.0 mm), Z center at 10.5 (Z in [0.0, 21.0])
+[let c1 [translate 1.0 12.0 10.5 [rotate 0.0 90.0 0.0 [cylinder 10.5 70.0]]]]
+[let c2 [translate 1.0 33.0 10.5 [rotate 0.0 90.0 0.0 [cylinder 10.5 70.0]]]]
+[let c3 [translate 1.0 54.0 10.5 [rotate 0.0 90.0 0.0 [cylinder 10.5 70.0]]]]
+[let g-cells [union [union c1 c2] c3]]
+
+; 0.15 x 8.0 mm nickel interconnect strips (alternating polarity: c1- at X=1, c1+->c2- at X=71, c2+->c3- at X=1, c3+ at X=71)
+[let ni-a1 [translate 71.05 8.0 6.5  [cube 0.25 29.0 8.0]]]  ; c1+ to c2- series link (+X end)
+[let ni-a2 [translate 71.05 50.0 6.5 [cube 0.25 8.0 14.8]]] ; c3+ (B+) tab folded up toward PCB
+[let ni-b1 [translate 0.70  29.0 6.5 [cube 0.25 29.0 8.0]]]  ; c2+ to c3- series link (-X end)
+[let ni-b2 [translate 0.70  8.0 6.5  [cube 0.25 8.0 14.8]]] ; c1- (B-) tab folded up toward PCB
+[let g-nickel [union [union [union ni-a1 ni-a2] ni-b1] ni-b2]]
+
+; 0.2 mm Kapton + fishpaper insulation barrier over top of cells under B.Cu
+[let g-insul [translate 1.0 21.5 21.05 [cube 68.0 23.0 0.25]]]
+
+; hart-bms-lv rev C PCB: 66.0 x 20.0 x 1.6 mm sitting over the c1-c2 / c2-c3 saddle (X in [2.0, 68.0], Y in [23.0, 43.0], Z in [21.8, 23.4])
+; Note: B.Cu power MOSFETs (<1.6 mm) nest inside the 3.2 mm natural cusped valley between adjacent 21700 cylinders!
+[let g-pcb [translate 2.0 23.0 21.8 [cube 66.0 20.0 1.6]]]
+
+; Key F.Cu silicon & passives (BQ76952, RP2350A, L1 XGL5020 2.0 mm tall -> Z_max = 25.4 mm < 26.0 mm bay ceiling!)
+[let ic-afe  [translate 23.5 34.5 23.4 [cube 7.0 7.0 1.0]]]
+[let ic-mcu  [translate 33.5 34.5 23.4 [cube 7.0 7.0 0.9]]]
+[let ind-l1  [translate 53.9 35.2 23.4 [cube 5.3 5.5 2.0]]]
+[let g-ics   [union [union ic-afe ic-mcu] ind-l1]]
+
+; J2 JST-GH 6-pin R/A (flipped 180 deg in rev C: mouth exits -Y toward cell gap / harness channel)
+[let g-jst   [translate 6.5 39.2 23.4 [cube 10.5 4.2 3.2]]]
+
+; J3 Amass XT30PW(2+2)-M right-angle (5.0 mm tall, exits sideways +X from X=62.2 to X=71.8 inside 72 mm bay!)
+; Sits partially tucked into the end overhang beside cell 2/3 so top stays <= 26.0 mm!
+[let g-xt30  [translate 61.6 23.0 21.0 [cube 10.2 14.0 5.0]]]
+
+; 4-LED SoC edge bar along bottom-right edge next to J3
+[let g-leds  [translate 58.0 23.2 23.4 [cube 7.5 1.8 0.8]]]
+
+; Reference bay frame rails (72.0 x 66.0 x 26.0 mm envelope corner brackets for visual clearance check)
+[let rail-fl [translate 0.0 0.0 0.0 [cube 72.0 1.0 1.0]]]
+[let rail-fr [translate 0.0 65.0 0.0 [cube 72.0 1.0 1.0]]]
+[let rail-tl [translate 0.0 0.0 25.0 [cube 72.0 1.0 1.0]]]
+[let rail-tr [translate 0.0 65.0 25.0 [cube 72.0 1.0 1.0]]]
+[let g-bay   [union [union [union rail-fl rail-fr] rail-tl] rail-tr]]
+
+[assembly
+  #[[part "cells"  g-cells  "cell"]
+    [part "nickel" g-nickel "nickel"]
+    [part "insul"  g-insul  "kapton"]
+    [part "pcb"    g-pcb    "pcb"]
+    [part "ics"    g-ics    "ic"]
+    [part "jst"    g-jst    "jst"]
+    [part "xt30"   g-xt30   "connector"]
+    [part "leds"   g-leds   "led"]
+    [part "bay"    g-bay    "bay"]]
+  #[[instance "cells_i"  "cells"  0.0 0.0 0.0]
+    [instance "nickel_i" "nickel" 0.0 0.0 0.0]
+    [instance "insul_i"  "insul"  0.0 0.0 0.0]
+    [instance "pcb_i"    "pcb"    0.0 0.0 0.0]
+    [instance "ics_i"    "ics"    0.0 0.0 0.0]
+    [instance "jst_i"    "jst"    0.0 0.0 0.0]
+    [instance "xt30_i"   "xt30"   0.0 0.0 0.0]
+    [instance "leds_i"   "leds"   0.0 0.0 0.0]
+    [instance "bay_i"    "bay"    0.0 0.0 0.0]]
+  #[[fixed-joint "f-nickel" "cells_i" 0.0 0.0 0.0 "nickel_i" 0.0 0.0 0.0]
+    [fixed-joint "f-insul"  "cells_i" 0.0 0.0 0.0 "insul_i"  0.0 0.0 0.0]
+    [fixed-joint "f-pcb"    "cells_i" 0.0 0.0 0.0 "pcb_i"    0.0 0.0 0.0]
+    [fixed-joint "f-ics"    "cells_i" 0.0 0.0 0.0 "ics_i"    0.0 0.0 0.0]
+    [fixed-joint "f-jst"    "cells_i" 0.0 0.0 0.0 "jst_i"    0.0 0.0 0.0]
+    [fixed-joint "f-xt30"   "cells_i" 0.0 0.0 0.0 "xt30_i"   0.0 0.0 0.0]
+    [fixed-joint "f-leds"   "cells_i" 0.0 0.0 0.0 "leds_i"   0.0 0.0 0.0]
+    [fixed-joint "f-bay"    "cells_i" 0.0 0.0 0.0 "bay_i"    0.0 0.0 0.0]]
+  "cells_i"]

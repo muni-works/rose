@@ -1,0 +1,255 @@
+;; hart-bms-hv rev A — Unified 12S Smart BMS for pro (12S1P 60A) & max (12S2P 100A) as loon.
+;;
+;; Envelope: 110 x 66 mm 4-layer heavy-copper PCB (drop-in for Daly K-series pocket in pack-pro / pack-max).
+;; Architecture:
+;;   - Level-1 AFE: TI BQ7695202PFBR (12S: VC0..VC11 + VC16, I2C+CRC, REG1=3.3V, REG2=5V for B0505S)
+;;   - Level-2 OVP: TI BQ7721602PWR (single-IC 3-16S secondary OVP 4.325V / 1s -> hardware CFETOFF + FUSE_DRV)
+;;   - Power stage: High-side back-to-back 100V IPT015N10N5 TOLL bank (2+2 pro / 4+4 max) + PDSG soft-precharge
+;;   - Shunt:       1x 1.0 mOhm 2512 Kelvin (pro) / 2x 1.0 mOhm parallel = 0.5 mOhm (max)
+;;   - MCU:         RP2350A (QFN-60) + W25Q32JVSSIQ 4 MB QSPI flight recorder (shared hart-bms-fw stack)
+;;   - Comms:       TI ISO1042DWVR 5 kVrms isolated CAN FD + Mornsun B0505S-1WR3 isolated 5V supply
+;;   - External:    Amass AS150U (2+4): P+, P-, CAN_H, CAN_L, S3 First-Break Sense, S4 CAN_GND/Wake
+;;
+;; Build:
+;;   ./build.sh  (uses vcad export -> hart_bms_hv.kicad_sch, zero Python)
+
+[let R0402 "Resistor_SMD:R_0402_1005Metric"]
+[let R0603 "Resistor_SMD:R_0603_1608Metric"]
+[let R0805 "Resistor_SMD:R_0805_2012Metric"]
+[let R1206 "Resistor_SMD:R_1206_3216Metric"]
+[let R2512 "Resistor_SMD:R_2512_6332Metric"]
+[let C0402 "Capacitor_SMD:C_0402_1005Metric"]
+[let C0603 "Capacitor_SMD:C_0603_1608Metric"]
+[let C0805 "Capacitor_SMD:C_0805_2012Metric"]
+[let TOLL  "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1"]
+
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+[let r [fn [ref val a b] [part ref "Device:R" val R0402 #["1" a "2" b]]]]
+[let rfp [fn [ref val fp a b] [part ref "Device:R" val fp #["1" a "2" b]]]]
+[let c [fn [ref val a b] [part ref "Device:C" val C0402 #["1" a "2" b]]]]
+[let cfp [fn [ref val fp a b] [part ref "Device:C" val fp #["1" a "2" b]]]]
+[let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
+
+;; ============================================================================
+;; 1. 12S POWER ENTRY (EXTERNAL BF1 FUSE), KELVIN SHUNTS, BALANCE HARNESS
+;; ============================================================================
+
+;; Heavy M5 lug pads from 12S P50B stack (B+ enters via external Littelfuse BF1 100A pro / 125A max)
+[part "J1" "Connector_Generic:Conn_01x02" "M5 Power Lugs (B+_FUSED / B-)" "MountingHole:MountingHole_5.3mm_M5_Pad"
+  #["1" "B_FUSED" "2" "B_NEG"]]
+
+;; 13-pin JST-GH / PH cell sense harness B0..B12 + 2x pack NTC beads
+[part "J2" "Connector_Generic:Conn_01x15" "12S Balance B0..B12 + Pack NTCs" "Connector_JST:JST_GH_SM15B-GHS-TB_1x15-1MP_P1.25mm_Horizontal"
+  #["1" "B_NEG" "2" "TAP_1" "3" "TAP_2" "4" "TAP_3" "5" "TAP_4" "6" "TAP_5"
+    "7" "TAP_6" "8" "TAP_7" "9" "TAP_8" "10" "TAP_9" "11" "TAP_10" "12" "TAP_11"
+    "13" "TAP_12" "14" "AFE_TS1" "15" "AFE_TS3"]]
+
+;; Low-side Kelvin current shunts: R2 (1.0 mOhm 2512) FIT on pro & max; R3 (1.0 mOhm 2512) FIT on max (0.5 mOhm), DNP on pro
+[rfp "R2" "1mOhm 3W 1% (FIT pro+max)" R2512 "B_NEG" "PACK_NEG"]
+[rfp "R3" "1mOhm 3W 1% (FIT max / DNP pro)" R2512 "B_NEG" "PACK_NEG"]
+;; Kelvin differential filter to BQ76952 SRP/SRN
+[r "R4" "100" "B_NEG"    "AFE_SRP"]
+[r "R5" "100" "PACK_NEG" "AFE_SRN"]
+[cfp "C1" "100n 50V" C0603 "AFE_SRP" "AFE_SRN"]
+[cfp "C2" "100n 50V" C0603 "AFE_SRP" "B_NEG"]
+[cfp "C3" "100n 50V" C0603 "AFE_SRN" "B_NEG"]
+
+;; ============================================================================
+;; 2. LEVEL-1 AFE: TI BQ7695202PFBR (12S: VC0..VC11 + VC16; VC12..15 -> VC11)
+;; ============================================================================
+
+;; 12S cell input RC filters (20 Ohm 0805 for external/internal balance current + 220 nF 100 V diff caps)
+[rfp "R10" "20" R0805 "B_NEG"  "VC0"]
+[rfp "R11" "20" R0805 "TAP_1"  "VC1"]
+[rfp "R12" "20" R0805 "TAP_2"  "VC2"]
+[rfp "R13" "20" R0805 "TAP_3"  "VC3"]
+[rfp "R14" "20" R0805 "TAP_4"  "VC4"]
+[rfp "R15" "20" R0805 "TAP_5"  "VC5"]
+[rfp "R16" "20" R0805 "TAP_6"  "VC6"]
+[rfp "R17" "20" R0805 "TAP_7"  "VC7"]
+[rfp "R18" "20" R0805 "TAP_8"  "VC8"]
+[rfp "R19" "20" R0805 "TAP_9"  "VC9"]
+[rfp "R20" "20" R0805 "TAP_10" "VC10"]
+[rfp "R21" "20" R0805 "TAP_11" "VC11"]
+[rfp "R22" "20" R0805 "TAP_12" "VC16"]
+
+[cfp "C10" "220n 25V" C0603 "VC1"  "VC0"]
+[cfp "C11" "220n 25V" C0603 "VC2"  "VC1"]
+[cfp "C12" "220n 25V" C0603 "VC3"  "VC2"]
+[cfp "C13" "220n 25V" C0603 "VC4"  "VC3"]
+[cfp "C14" "220n 25V" C0603 "VC5"  "VC4"]
+[cfp "C15" "220n 25V" C0603 "VC6"  "VC5"]
+[cfp "C16" "220n 25V" C0603 "VC7"  "VC6"]
+[cfp "C17" "220n 25V" C0603 "VC8"  "VC7"]
+[cfp "C18" "220n 25V" C0603 "VC9"  "VC8"]
+[cfp "C19" "220n 25V" C0603 "VC10" "VC9"]
+[cfp "C20" "220n 25V" C0603 "VC11" "VC10"]
+[cfp "C21" "220n 25V" C0603 "VC16" "VC11"]
+
+;; BAT supply filter + charge pump + BREG NPN pre-regulator (handles 50.4 V stack -> 5.5 V REGIN -> REG1 3.3V / REG2 5.0V)
+[rfp "R23" "100" R0805 "B_FUSED" "AFE_BAT"]
+[cfp "C22" "1u 100V" C0805 "AFE_BAT" "B_NEG"]
+[cfp "C23" "470n 25V" C0603 "AFE_CP1" "AFE_BAT"]
+[cfp "C24" "220n 10V" C0402 "AFE_REG18" "B_NEG"]
+[cfp "C25" "1u 10V" C0402 "+3V3" "B_NEG"]
+[cfp "C26" "1u 10V" C0402 "+5V_AFE" "B_NEG"]
+[part "Q10" "Transistor_BJT:MMBT5551L" "MMBT5551L 160V (BREG)" "Package_TO_SOT_SMD:SOT-23"
+  #["1" "AFE_BREG" "2" "AFE_REGIN" "3" "AFE_BAT"]]
+[cfp "C27" "1u 16V" C0603 "AFE_REGIN" "B_NEG"]
+
+;; BQ7695202PFBR (VCell Mode = 0x87FF for 12S: VC12..15 strapped to VC11)
+[part "U1" "hart_bms:BQ76952" "BQ7695202PFBR" "Package_QFP:TQFP-48_7x7mm_P0.5mm"
+  #["16" "VC0"  "15" "VC1"  "14" "VC2"  "13" "VC3"
+    "12" "VC4"  "11" "VC5"  "10" "VC6"  "9"  "VC7"
+    "8"  "VC8"  "7"  "VC9"  "6"  "VC10" "5"  "VC11"
+    "4"  "VC11" "3"  "VC11" "2"  "VC11" "1"  "VC11"
+    "48" "VC16" "47" "AFE_BAT" "46" "AFE_CP1"
+    "17" "B_NEG" "18" "AFE_SRP" "20" "AFE_SRN"
+    "21" "AFE_TS1" "22" "AFE_TS2_WAKE" "23" "AFE_TS3"
+    "24" "AFE_REG18" "25" "AFE_ALERT" "26" "I2C_SCL" "27" "I2C_SDA"
+    "29" "SEC_OVP_TRIP" "30" "S3_DFETOFF" "33" "AFE_RST_SHUT"
+    "34" "+5V_AFE" "35" "+3V3" "36" "AFE_REGIN" "37" "AFE_BREG"
+    "38" "AFE_FUSE_OUT" "39" "AFE_PDSG" "41" "AFE_LD" "42" "AFE_PACK"
+    "43" "AFE_DSG" "45" "AFE_CHG"]]
+
+;; Pack/LD voltage sense resistors (100 V rated) + MOSFET-bank NTC on board
+[rfp "R24" "10k" R0805 "PACK_POS" "AFE_PACK"]
+[rfp "R25" "10k" R0805 "PACK_POS" "AFE_LD"]
+[part "TH1" "Device:Thermistor_NTC" "10k 103AT FET-bank NTC" R0603 #["1" "AFE_TS3" "2" "B_NEG"]]
+
+;; ============================================================================
+;; 3. LEVEL-2 SINGLE-IC HARDWARE OVP: TI BQ7721602PWR (4.325 V / 1 s)
+;; ============================================================================
+
+[rfp "R26" "1k" R0805 "B_FUSED" "SEC_VDD"]
+[cfp "C28" "100n 100V" C0805 "SEC_VDD" "B_NEG"]
+[cfp "C29" "100n 10V" C0402 "SEC_CD" "B_NEG"]
+[cfp "C30" "100n 10V" C0402 "SEC_CT" "B_NEG"]
+
+[part "U2" "hart_bms_hv:BQ77216" "BQ7721602PWR (4.325V/1s)" "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
+  #["17" "VC0"  "16" "VC1"  "15" "VC2"  "14" "VC3"
+    "13" "VC4"  "12" "VC5"  "11" "VC6"  "10" "VC7"
+    "9"  "VC8"  "8"  "VC9"  "7"  "VC10" "6"  "VC11"
+    "5"  "VC11" "4"  "VC11" "3"  "VC11" "2"  "VC11"
+    "1"  "VC16" "18" "B_NEG" "23" "SEC_VDD"
+    "21" "SEC_CD" "22" "SEC_CT"
+    "19" "SEC_OVP_TRIP" "20" "SEC_UVP_OUT"]]
+
+;; ============================================================================
+;; 4. HIGH-SIDE 100 V BACK-TO-BACK MOSFET BANK (2+2 PRO / 4+4 MAX) + PDSG
+;; ============================================================================
+
+;; Common-drain high-side bank: B_FUSED -> CHG FETs (Q1..Q4) -> FET_MID -> DSG FETs (Q5..Q8) -> PACK_POS
+;; pro populates Q1,Q2,Q5,Q6 (60A / 150A pk); max populates all Q1..Q8 (100A / 250A pk)
+;; IPT015N10N5 TOLL: pin 1 = Gate, pins 2..7 = Source, pin 8 = Drain (tab)
+[part "Q1" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (CHG1 FIT)" TOLL #["1" "CHG_G1" "2" "B_FUSED" "3" "FET_MID"]]
+[part "Q2" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (CHG2 FIT)" TOLL #["1" "CHG_G2" "2" "B_FUSED" "3" "FET_MID"]]
+[part "Q3" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (CHG3 max)" TOLL #["1" "CHG_G3" "2" "B_FUSED" "3" "FET_MID"]]
+[part "Q4" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (CHG4 max)" TOLL #["1" "CHG_G4" "2" "B_FUSED" "3" "FET_MID"]]
+
+[part "Q5" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (DSG1 FIT)" TOLL #["1" "DSG_G1" "2" "PACK_POS" "3" "FET_MID"]]
+[part "Q6" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (DSG2 FIT)" TOLL #["1" "DSG_G2" "2" "PACK_POS" "3" "FET_MID"]]
+[part "Q7" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (DSG3 max)" TOLL #["1" "DSG_G3" "2" "PACK_POS" "3" "FET_MID"]]
+[part "Q8" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (DSG4 max)" TOLL #["1" "DSG_G4" "2" "PACK_POS" "3" "FET_MID"]]
+
+;; Individual gate damping resistors (prevent parallel TOLL ringing) + bleeders
+[r "R30" "100" "AFE_CHG" "CHG_G1"]
+[r "R31" "100" "AFE_CHG" "CHG_G2"]
+[r "R32" "100" "AFE_CHG" "CHG_G3"]
+[r "R33" "100" "AFE_CHG" "CHG_G4"]
+[r "R34" "100" "AFE_DSG" "DSG_G1"]
+[r "R35" "100" "AFE_DSG" "DSG_G2"]
+[r "R36" "100" "AFE_DSG" "DSG_G3"]
+[r "R37" "100" "AFE_DSG" "DSG_G4"]
+[r "R38" "10M" "AFE_CHG" "B_FUSED"]
+[r "R39" "10M" "AFE_DSG" "PACK_POS"]
+
+;; Soft precharge path (BQ76952 PDSG -> 100 V NFET Q9 + 33 Ohm 5 W pulse resistor -> PACK_POS)
+[part "Q9" "Transistor_FET:Q_NMOS_GSD" "BSZ110N08NS5 80V (PDSG)" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["1" "AFE_PDSG" "2" "PDSG_RES" "3" "FET_MID"]]
+[rfp "R40" "33 5W pulse" R2512 "PDSG_RES" "PACK_POS"]
+
+;; Inductive flyback TVS clamp across PACK_POS / PACK_NEG (60 V standoff for 12S 50.4 V + 60 V nerv ceiling)
+[part "D1" "Device:D_TVS" "SMDJ58A 58V 3kW TVS" "Diode_SMD:D_SMC" #["1" "PACK_POS" "2" "PACK_NEG"]]
+
+;; ============================================================================
+;; 5. MCU: RP2350A + W25Q32JVSSIQ FLIGHT RECORDER + 4-LED UI + SW1 WAKE
+;; ============================================================================
+
+[r "R41" "4.7k" "+3V3" "I2C_SDA"]
+[r "R42" "4.7k" "+3V3" "I2C_SCL"]
+[r "R43" "10k"  "+3V3" "AFE_ALERT"]
+[r "R44" "10k"  "AFE_RST_SHUT" "B_NEG"]
+
+[part "U3" "hart_bms:RP2350A" "RP2350A" "Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm"
+  #["2"  "I2C_SDA"      "3"  "I2C_SCL"
+    "4"  "CAN_TX"       "5"  "CAN_RX"
+    "7"  "AFE_ALERT"    "8"  "AFE_RST_SHUT"
+    "9"  "S3_DFETOFF"   "10" "SEC_OVP_TRIP"
+    "33" "LED_SOC1"     "34" "LED_SOC2"
+    "35" "LED_SOC3"     "36" "LED_SOC4"
+    "37" "BTN_SENSE"
+    "60" "QSPI_SS" "56" "QSPI_SCLK" "57" "QSPI_SD0" "59" "QSPI_SD1" "58" "QSPI_SD2" "55" "QSPI_SD3"
+    "45" "SWCLK" "46" "SWDIO" "47" "MCU_RUN"
+    "1"  "+3V3" "11" "+3V3" "22" "+3V3" "38" "+3V3" "48" "+3V3" "50" "+3V3"
+    "23" "+1V1" "52" "+1V1"
+    "61" "B_NEG"]]
+
+[part "U4" "Memory_Flash:W25Q32JVSS" "W25Q32JVSSIQ" "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm"
+  #["1" "QSPI_SS" "2" "QSPI_SD1" "3" "QSPI_SD2" "4" "B_NEG" "5" "QSPI_SD0" "6" "QSPI_SCLK" "7" "QSPI_SD3" "8" "+3V3"]]
+
+;; Tactile button SW1 (wake TS2 + MCU BTN_SENSE) + 4-LED SoC edge bar + 6-pin SWD pogo pads
+[part "SW1" "Switch:SW_Push" "B3U-1000P Wake/SoC/Ship" "Button_Switch_SMD:SW_SPST_B3U-1000P" #["1" "WAKE_BTN" "2" "B_NEG"]]
+[r "R45" "1k"  "AFE_TS2_WAKE" "WAKE_BTN"]
+[r "R46" "10k" "WAKE_BTN" "BTN_SENSE"]
+
+[r "R47" "1k" "LED_SOC1" "LED1_R"]
+[r "R48" "1k" "LED_SOC2" "LED2_R"]
+[r "R49" "1k" "LED_SOC3" "LED3_R"]
+[r "R50" "1k" "LED_SOC4" "LED4_R"]
+[part "D2" "Device:LED" "green 25% / fault" "LED_SMD:LED_0603_1608Metric" #["2" "LED1_R" "1" "B_NEG"]]
+[part "D3" "Device:LED" "green 50%"         "LED_SMD:LED_0603_1608Metric" #["2" "LED2_R" "1" "B_NEG"]]
+[part "D4" "Device:LED" "green 75%"         "LED_SMD:LED_0603_1608Metric" #["2" "LED3_R" "1" "B_NEG"]]
+[part "D5" "Device:LED" "green 100%"        "LED_SMD:LED_0603_1608Metric" #["2" "LED4_R" "1" "B_NEG"]]
+
+[part "J4" "Connector_Generic:Conn_01x06" "SWD + RUN + BOOTSEL Pogo" "Connector_PinHeader_1.27mm:PinHeader_1x06_P1.27mm_Vertical"
+  #["1" "+3V3" "2" "B_NEG" "3" "SWCLK" "4" "SWDIO" "5" "MCU_RUN" "6" "QSPI_SS"]]
+
+;; ============================================================================
+;; 6. 5 kVrms ISOLATED CAN FD + AMASS AS150U (2+4) EXTERNAL PACK CONNECTOR
+;; ============================================================================
+
+;; Mornsun B0505S-1WR3: isolated 5V from BQ76952 REG2 (+5V_AFE / B_NEG) -> +5V_ISO / CAN_GND
+[part "U6" "hart_bms_hv:B0505S_1WR3" "B0505S-1WR3 (1W iso 5V)" "Converter_DCDC:Converter_DCDC_Mornsun_B05xxS-1WR3_THT"
+  #["1" "B_NEG" "2" "+5V_AFE" "3" "CAN_GND" "4" "+5V_ISO"]]
+[cfp "C31" "4.7u 16V" C0603 "+5V_AFE" "B_NEG"]
+[cfp "C32" "4.7u 16V" C0603 "+5V_ISO" "CAN_GND"]
+
+;; TI ISO1042DWVR: 5 kVrms reinforced isolated CAN FD transceiver (pack side 3.3V, bus side 5V_ISO)
+[part "U5" "hart_bms_hv:ISO1042DWVR" "ISO1042DWVR 5kV CAN-FD" "Package_SO:SOIC-8W_5.3x5.3mm_P1.27mm"
+  #["1" "+3V3" "2" "CAN_RX" "3" "CAN_TX" "4" "B_NEG"
+    "5" "CAN_GND" "6" "CAN_L" "7" "CAN_H" "8" "+5V_ISO"]]
+[cfp "C33" "100n 16V" C0402 "+3V3" "B_NEG"]
+[cfp "C34" "100n 16V" C0402 "+5V_ISO" "CAN_GND"]
+;; Split 120 Ohm CAN termination (optional DNP jumper if mid-bus) + ESD clamp
+[r "R51" "60.4" "CAN_H" "CAN_SPLIT"]
+[r "R52" "60.4" "CAN_SPLIT" "CAN_L"]
+[cfp "C35" "4.7n 50V" C0603 "CAN_SPLIT" "CAN_GND"]
+
+;; First-break hot-plug interlock on AS150U S3 (pulled low by mated robot plug; floats high on unplug -> DFETOFF)
+[r "R53" "10k" "+3V3" "S3_DFETOFF"]
+
+;; Amass AS150U (2+4) external pack receptacle:
+;;   1=PACK_POS (P+), 2=PACK_NEG (P-), 3=CAN_H, 4=CAN_L, 5=S3_DFETOFF (first-break), 6=CAN_GND
+[part "J3" "Connector_Generic:Conn_01x06" "Amass AS150U (2+4) P+/P-/CAN/S3/GND" "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Horizontal"
+  #["1" "PACK_POS" "2" "PACK_NEG" "3" "CAN_H" "4" "CAN_L" "5" "S3_DFETOFF" "6" "CAN_GND"]]
+
+[flag "PF1" "B_FUSED"]
+[flag "PF2" "B_NEG"]
+[flag "PF3" "PACK_POS"]
+[flag "PF4" "PACK_NEG"]
+[flag "PF5" "+3V3"]
+[flag "PF6" "+5V_ISO"]
+[flag "PF7" "CAN_GND"]
