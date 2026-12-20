@@ -92,6 +92,7 @@ fn main() {
     let args: Vec<_> = std::env::args().collect();
     let size = args[1].parse().unwrap();
     let spp = args[2].parse().unwrap();
+    let orbit = args.get(3).is_some_and(|a| a == "orbit");
     for (idx, tag) in ["a", "b", "c", "d"].iter().enumerate() {
         let twist = idx < 2;
         let open = idx % 2 == 1;
@@ -155,8 +156,14 @@ fn main() {
             tube(&mut metal, [-73.736, -14., 106.], 1, 3., 28., 0.);
         }
         for s in [-1., 1.] {
-            tube(&mut metal, [44., s * 19., 88.], 0, 8., 4., 4.5);
-            tube(&mut dark, [44., s * 19., 88.], 0, 4.5, 4.2, 0.);
+            tube(&mut metal, [43., s * 22., 88.], 0, 7., 5.1, 4.5);
+            tube(&mut dark, [43., s * 22., 88.], 0, 4.5, 5.25, 0.);
+        }
+        for (z, n) in [(51., 7), (48.4, 6)] {
+            for i in 0..n {
+                let y = 3. * (i as f64 - (n - 1) as f64 / 2.);
+                tube(&mut dark, [45., y, z], 0, 0.7, 2.2, 0.);
+            }
         }
         for j in -6..=6 {
             for i in -6..=6 {
@@ -179,6 +186,10 @@ fn main() {
                     + (y_at(&w[1]) - y_at(&w[0])) * (z - w[0][0][2]) / (w[1][0][2] - w[0][0][2]);
                 let mut dots = vec![];
                 tube(&mut dots, [x, y - 0.45, z], 1, 0.71, 0.65, 0.);
+                dark.extend(
+                    dots.iter()
+                        .map(|&[x, y, z]| pose([x, -y, z], twist, twist && open && x < -6.)),
+                );
                 dark.extend(
                     dots.into_iter()
                         .map(|p| pose(p, twist, twist && open && x < -6.)),
@@ -221,12 +232,17 @@ fn main() {
             0.,
             if idx == 3 { 88. } else { 53. },
         );
+        let at = if orbit && open {
+            Point3::new(-43., 0., 86.)
+        } else {
+            at
+        };
         let scene = Scene {
             objects,
             lights: studio_rig(at, 145.),
             env: Environment::constant([0.58, 0.61, 0.65]),
             sun: None,
-            ground: Some(Ground {
+            ground: (!orbit).then_some(Ground {
                 z: -50.1,
                 material: Pbr {
                     base_color: [0.54, 0.56, 0.59],
@@ -236,13 +252,38 @@ fn main() {
             }),
             splats: None,
         };
-        for angle in [90, if open { 120 } else { 150 }] {
-            let a = (angle as f64).to_radians();
+        let views = if orbit {
+            (0..90)
+                .map(|i| (i, i as f64 * 4., 12.))
+                .chain((0..31).map(|i| (90 + i, 120., (90. - 4. * i as f64).min(89.99))))
+                .collect::<Vec<_>>()
+        } else {
+            [90, if open { 120 } else { 150 }]
+                .map(|a| (a, a as f64, 13.77))
+                .to_vec()
+        };
+        for (frame, angle, elev) in views {
+            let a = angle.to_radians();
+            let (s, c) = elev.to_radians().sin_cos();
+            let name = if orbit {
+                format!("orbit/{tag}-{frame:03}.rgba")
+            } else {
+                format!("{tag}-{frame}.rgba")
+            };
+            if orbit && std::path::Path::new(&name).exists() {
+                continue;
+            }
             let cam = Camera::look_at(
-                at + Vec3::new(a.cos(), a.sin(), 0.245) * 980.,
+                at + Vec3::new(c * a.cos(), c * a.sin(), s) * 1009.,
                 at,
                 Vec3::new(0., 0., 1.),
-                if idx == 3 { 19. } else { 16. },
+                if orbit && open {
+                    21.
+                } else if idx == 3 {
+                    19.
+                } else {
+                    16.
+                },
             );
             let film = render(
                 &scene,
@@ -251,11 +292,10 @@ fn main() {
                 size,
                 &PathTraceOptions {
                     spp,
-                    max_depth: 4,
+                    max_depth: if orbit { 3 } else { 4 },
                     ..Default::default()
                 },
             );
-            let name = format!("{tag}-{angle}.rgba");
             std::fs::write(&name, film.to_srgb8(0.82, false)).unwrap();
             eprintln!("{name}");
         }
