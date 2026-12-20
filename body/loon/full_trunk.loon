@@ -11,11 +11,12 @@
 ;     └── r_hip_roll  (x, -48..24 deg)  -> r_hip (bracket + hip-pitch drum)
 
 ; Material registrations (top-level in entry module)
-[material "satin_black" 0.09 0.094 0.106 0.10 0.55]
-[material "waist_ball"  0.06 0.064 0.072 0.20 0.42]
-[material "gunmetal"    0.20 0.21  0.23  0.75 0.35]
-[material "motor_dark"  0.14 0.15  0.17  0.60 0.40]
-[material "aluminium"   0.78 0.80  0.82  0.88 0.28]
+[material "satin_black"   0.071 0.071 0.075 0.00 0.55]
+[material "waist_ball"    0.052 0.055 0.062 0.22 0.42]
+[material "gunmetal"      0.200 0.210 0.230 0.75 0.35]
+[material "motor_dark"    0.140 0.150 0.170 0.60 0.40]
+[material "aluminium"     0.780 0.800 0.820 0.88 0.28]
+[material "accent_orange" 1.000 0.144 0.000 0.00 0.35]
 
 [use params [
   WAIST_YAW_Z WAIST_LEAN_Z
@@ -30,7 +31,7 @@
   cover-waist motor-waist-yaw motor-waist-lean-l motor-waist-lean-r
 ]]
 [use torso [
-  cover-chest trim-j1ring-l trim-j1ring-r trim-neck-bezel
+  cover-chest trim-j1ring-l trim-j1ring-r trim-neck-bezel trim-chuk-ring
 ]]
 
 ; Shift parts into each link's local joint frame (origin = parent joint pivot)
@@ -55,6 +56,7 @@
     [part "trim-j1ring-l"     [in-waist-lean trim-j1ring-l] "gunmetal"]
     [part "trim-j1ring-r"     [in-waist-lean trim-j1ring-r] "gunmetal"]
     [part "trim-neck-bezel"   [in-waist-lean trim-neck-bezel] "gunmetal"]
+    [part "trim-chuk-ring"    [in-waist-lean trim-chuk-ring] "accent_orange"]
     [part "rs04-waistlean-l"  [in-waist-lean motor-waist-lean-l] "motor_dark"]
     [part "rs04-waistlean-r"  [in-waist-lean motor-waist-lean-r] "motor_dark"]
 
@@ -76,6 +78,7 @@
     [instance "j1ring_l_i"     "trim-j1ring-l"    0.0 0.0 0.0]
     [instance "j1ring_r_i"     "trim-j1ring-r"    0.0 0.0 0.0]
     [instance "neck_bezel_i"   "trim-neck-bezel"  0.0 0.0 0.0]
+    [instance "chuk_ring_i"    "trim-chuk-ring"   0.0 0.0 0.0]
     [instance "waistlean_l_i"  "rs04-waistlean-l" 0.0 0.0 0.0]
     [instance "waistlean_r_i"  "rs04-waistlean-r" 0.0 0.0 0.0]
 
@@ -96,6 +99,7 @@
     [fixed-joint "fix_j1ring_l"     "chest_i" 0.0 0.0 0.0 "j1ring_l_i"    0.0 0.0 0.0]
     [fixed-joint "fix_j1ring_r"     "chest_i" 0.0 0.0 0.0 "j1ring_r_i"    0.0 0.0 0.0]
     [fixed-joint "fix_neck_bezel"   "chest_i" 0.0 0.0 0.0 "neck_bezel_i"  0.0 0.0 0.0]
+    [fixed-joint "fix_chuk_ring"    "chest_i" 0.0 0.0 0.0 "chuk_ring_i"   0.0 0.0 0.0]
     [fixed-joint "fix_waistlean_l"  "chest_i" 0.0 0.0 0.0 "waistlean_l_i" 0.0 0.0 0.0]
     [fixed-joint "fix_waistlean_r"  "chest_i" 0.0 0.0 0.0 "waistlean_r_i" 0.0 0.0 0.0]
 
