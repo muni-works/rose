@@ -40,29 +40,31 @@
     [range 0 [+ n_rings 1]]]]
   [loft rings]]]
 
-; ---- 1. Upper Thigh (Hip Yaw circular Ø128 mm seam -> Hip Pitch drum) ----
+; ---- 1. Upper Thigh (Hip Yaw circular Ø128 mm seam -> rounded trochanter cap / Hip Pitch drum) ----
 [let leg-upper-thigh-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
   [let z_bot [+ LEG_HIP_YAW_Z [/ LEG_SEAM_GAP 2.0]]]
-  [let z_top [+ HIP_PITCH_Z 66.0]]
-  [let n_rings 24]
+  [let z_top [+ HIP_PITCH_Z 63.0]]
+  [let n_rings 28]
   [let rings [map [fn [i]
     [let u [/ [* 1.0 i] n_rings]]
     [let z [+ z_bot [* u [- z_top z_bot]]]]
     [let s [smoothstep u]]
-    [let s_cap [if [> u 0.72]
+    ; Smooth spherical trochanter crown over the upper 40% (echoing shoulder deltoid caps)
+    [let s_cap [if [> u 0.58]
       [do
-        [let v [/ [- u 0.72] 0.28]]
-        [sqrt [max2 0.06 [- 1.0 [* v v]]]]]
+        [let v [/ [- u 0.58] 0.42]]
+        [sqrt [max2 0.04 [- 1.0 [* v v]]]]]
       1.0]]
-    [let ax [* [+ 64.0 [* 8.0 s]] s_cap]]
-    [let ay [* [+ 64.0 [* -1.0 s]] [+ 0.55 [* 0.45 s_cap]]]]
-    [let n  [+ 2.0 [* 1.0 s]]]
+    [let ax [* [+ 64.0 [* 6.0 s]] s_cap]]
+    [let ay [* [+ 64.0 [* -2.0 s]] [+ 0.25 [* 0.75 s_cap]]]]
+    ; Round superellipse at both yaw seam and trochanter crown (no flat boxy lid)
+    [let n  [+ 2.0 [* 0.35 [sin [* PI u]]]]]
     [superellipse-sketch-z z 0.0 yc ax ay n 44]]
     [range 0 [+ n_rings 1]]]]
   [let shaft [loft rings]]
-  ; Sculpted hip-pitch drum tucking cleanly under the pelvis hip skirt (echoing lymb J1)
-  [let hip_drum [pitch-knob-y 0.0 [- yc [* sy 5.0]] [+ HIP_PITCH_Z 4.0] 63.0 60.0 60.0 3.0]]
+  ; Rounded hip-pitch drum tucked cleanly inside the trochanter crown
+  [let hip_drum [pitch-knob-y 0.0 [- yc [* sy 4.0]] HIP_PITCH_Z 60.5 58.5 57.0 2.1]]
   [union shaft hip_drum]]]
 
 ; ---- 2. Lower Thigh (Knee Pitch knob + rear popliteal pit -> Hip Yaw Ø128 mm seam) ----

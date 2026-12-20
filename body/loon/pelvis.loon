@@ -19,46 +19,49 @@
 ; ---- Pelvis outer envelope ----
 ; Encloses:
 ;   - Waist-yaw RS04: r=60 at (0, 0, 60.7), z in [34.6, 86.8]  -> needs |x|,|y| >= 64 at z=60..90
-;   - Hip-roll RS04s: r=60 at (8.5, +-64, -51.1), x in [-17.6, 34.6], |y| up to 124, z down to -111.1
-;     + 6 mm structural/skin wrap -> |y| = 132 over the hip cans, x in [-70, +74], z in [-117, 94.15].
-; Drawn smoothly in from the hip bulge (z = -51) to a narrow, round-crowned waist neck at PELVIS_TOP_Z,
-; matching the torso's superellipse form language (n = 2.6).
+;   - Hip-roll RS04s: r=60 at (8.5, +-62, -29.0), |y| up to 122, z down to -89.0
+; Sculpted athletic V-cut brief (peaking at iliac crest z ~ -12 mm, tapering cleanly inward
+; below so no pointy outer fins hang off the wheel arches), subtle rear glute fullness in
+; side profile, and a crowned top dish (z up to PELVIS_TOP_Z + 8 mm) hugging the waist collar.
 [let pelvis-blank [fn []
-  [let z_bot [- HIP_ROLL_Z RS04_R 6.0]]          ; -117.09
-  [let z_top PELVIS_TOP_Z]                       ;   94.15
-  [let x_lo -70.0]
-  [let x_hi  74.0]
-  [let cx [/ [+ x_lo x_hi] 2.0]]                 ; 2.0
-  [let hx_base [/ [- x_hi x_lo] 2.0]]            ; 72.0
-  [let hy_base 136.0]                            ; 272 mm pelvis breadth (cleanly hugs wheel arch without sharp outer fins)
-  [let hy_top [max2 82.0 [* CHEST_W 0.62]]]      ; ~90.65 (meets the waist cleanly)
-  [let hx_top 66.0]                              ; clears waist-yaw RS04 (r=60) + 6 mm wall
-  [let r_bot [+ RS04_R 4.0]]                     ; 64.0 bottom round-off concentric with hip-roll cans
-  [let n_rings 28]
+  [let z_bot [- HIP_ROLL_Z RS04_R 6.0]]          ; -95.0
+  [let z_top PELVIS_TOP_Z]                       ;  94.15 (soft crowned rim; 0.8 mm coaxial yaw seam below waist collar)
+  [let z_crest [+ HIP_ROLL_Z 17.0]]              ; -12.0 (anatomical iliac crest peak)
+  [let hy_base 127.0]                            ; 254 mm breadth (5 mm over RS04 cans, no bell flare)
+  [let hy_top 82.0]                              ; clean athletic waist taper
+  [let r_bot [- z_crest z_bot]]                  ; 83.0 smooth V-cut brief taper below crest
+  [let n_rings 30]
   [let rings [map [fn [i]
-    [let u [+ 0.01 [* 0.98 [/ [* 1.0 i] n_rings]]]]
+    [let u [+ 0.01 [* 0.985 [/ [* 1.0 i] n_rings]]]]
     [let z [+ z_bot [* u [- z_top z_bot]]]]
-    ; Bottom hemisphere round-off below HIP_ROLL_Z
-    [let f_bot [if [< z HIP_ROLL_Z]
+    ; Athletic V-cut round-off below iliac crest (eliminates bell flare and sharp wheel-arch tips)
+    [let f_bot [if [< z z_crest]
       [do
-        [let v [clamp [/ [- HIP_ROLL_Z z] r_bot] 0.0 0.99]]
+        [let v [clamp [/ [- z_crest z] r_bot] 0.0 0.99]]
         [sqrt [max2 0.02 [- 1.0 [* v v]]]]]
       1.0]]
-    ; Smooth hip-to-waist taper above HIP_ROLL_Z
-    [let s_up [if [> z HIP_ROLL_Z]
-      [smoothstep [/ [- z HIP_ROLL_Z] [- z_top HIP_ROLL_Z]]]
+    ; Smooth iliac-crest-to-waist taper above z_crest
+    [let s_up [if [> z z_crest]
+      [smoothstep [/ [- z z_crest] [- z_top z_crest]]]
       0.0]]
-    ; Gentle top crown bevel over the top 10 mm so the pelvis top reads soft, not razor-edged
-    [let f_top [if [> z [- z_top 10.0]]
+    ; Generous crowned roll-in over the top 20 mm so the pelvis top reads soft and sculpted, not flat
+    [let f_top [if [> z [- z_top 20.0]]
       [do
-        [let v [/ [- z [- z_top 10.0]] 10.0]]
-        [- 1.0 [* 0.08 v v]]]
+        [let v [/ [- z [- z_top 20.0]] 20.0]]
+        [- 1.0 [* 0.16 v v]]]
       1.0]]
+    ; Subtle rear glute fullness around z = -55..+25 mm for natural side-profile stance
+    [let glute_u [clamp [/ [+ z 58.0] 96.0] 0.0 1.0]]
+    [let glute_bell [* [sin [* PI glute_u]] [sin [* PI glute_u]]]]
+    [let x_lo_raw [+ -68.0 [* -10.5 glute_bell] [* 4.0 s_up]]]
+    [let x_hi_raw [+  70.0 [* -6.0 s_up]]]
+    [let x_lo [* x_lo_raw [+ 0.65 [* 0.35 f_bot]] f_top]]
+    [let x_hi [* x_hi_raw [+ 0.65 [* 0.35 f_bot]] f_top]]
+    [let cx [/ [+ x_lo x_hi] 2.0]]
+    [let hx [/ [- x_hi x_lo] 2.0]]
     [let hy_mid [+ hy_base [* s_up [- hy_top hy_base]]]]
-    [let hx_mid [+ hx_base [* s_up [- hx_top hx_base]]]]
-    [let hy [* hy_mid [+ 0.42 [* 0.58 f_bot]] f_top]]
-    [let hx [* hx_mid [+ 0.68 [* 0.32 f_bot]] f_top]]
-    [let n [+ 2.5 [* 0.3 s_up]]]
+    [let hy [* hy_mid [+ 0.38 [* 0.62 f_bot]] f_top]]
+    [let n [+ 2.45 [* 0.25 s_up]]]
     [superellipse-sketch-z z cx 0.0 hx hy n 56]]
     [range 0 [+ n_rings 1]]]]
   [loft rings]]]

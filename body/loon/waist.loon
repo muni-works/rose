@@ -17,15 +17,15 @@
 
 ; Lower collar bridging pelvis top (z = PELVIS_TOP_Z = 94.15) smoothly up into the lower
 ; hemisphere of the concentric dome (z = 132), with a subtle chamfered cuff at the base
-; (z = 94.95..103) to hide the yaw seam while staying inside the dome tangent for full roll/pitch.
+; to hide the yaw seam while staying inside the dome tangent for full roll/pitch.
 [let waist-collar-k [fn [grow nr k]
   [let rings [map [fn [i]
     [let u [/ [* 1.0 i] nr]]
     [let z [+ [+ PELVIS_TOP_Z 0.8] [* u 37.2]]]
     [let s [smoothstep u]]
-    [let cuff [* 4.5 [- 1.0 [smoothstep [/ u 0.24]]]]]
-    [let ax [+ [+ 48.0 grow cuff] [* s [- [+ 53.0 grow] [+ 48.0 grow]]]]]
-    [let ay [+ [+ 54.0 grow cuff] [* s [- [+ 53.0 grow] [+ 54.0 grow]]]]]
+    [let cuff [* 4.5 [- 1.0 [smoothstep [/ u 0.25]]]]]
+    [let ax [+ [+ 50.0 grow cuff] [* s [- [+ 54.0 grow] [+ 50.0 grow]]]]]
+    [let ay [+ [+ 56.0 grow cuff] [* s [- [+ 54.0 grow] [+ 56.0 grow]]]]]
     [let n  [+ 2.3 [* s [- 2.0 2.3]]]]
     [superellipse-sketch-z z 0.0 0.0 ax ay n k]]
     [range 0 [+ nr 1]]]]
@@ -39,15 +39,12 @@
 [let waist-dome-solid [fn [grow]
   [let r [+ WAIST_DOME_R grow]]
   [let sph [pipe [sphere r] [translate 0.0 0.0 WAIST_LEAN_Z]]]
-  ; Cap top at WAIST_LEAN_Z - 26 (= 172.15) and trim lateral flanks |y| <= 56 + grow above z=138
-  ; so the dome clears the lean-pair RS04 cans (|y| >= 58) at all roll/pitch angles.
   [let z_clip [pipe [cube 400.0 400.0 400.0] [translate -200.0 -200.0 [- [- WAIST_LEAN_Z 26.0] 400.0]]]]
-  [let y_half [+ 54.0 grow]]
+  [let y_half [+ 66.0 grow]]
   [let y_clip [pipe [cube 400.0 [* 2.0 y_half] 400.0] [translate -200.0 [- 0.0 y_half] [- WAIST_LEAN_Z 200.0]]]]
   [intersection [intersection sph z_clip] y_clip]]]
 
-; 8-sided planar prism clearance cuts (0 and +-25 deg roll) for the two lean-pair RS04 motors
-; (matches the circular r=60 motor envelope without phantom square corners biting the dome cheek).
+; 8-sided planar prism clearance cuts (0 and +-25 deg roll) for the two lean-pair RS04 motors.
 [let motor-lean-prism [fn [sy deg]
   [let r_clr 68.0]
   [let y0 [if [> sy 0.0] 56.0 -156.0]]
@@ -73,7 +70,7 @@
 
 ; Sculpted pelvis-top clearance envelope used to carve the chest-floor lean clearance.
 [let waist-pelvis-cap [fn []
-  [let z_top [+ PELVIS_TOP_Z 4.0]]
+  [let z_top [+ PELVIS_TOP_Z 5.5]]
   [let z_bot [- PELVIS_TOP_Z 34.0]]
   [let nr 6]
   [let rings [map [fn [i]
@@ -84,9 +81,9 @@
         [let v [/ [- u 0.55] 0.45]]
         [sqrt [max2 0.12 [- 1.0 [* v v]]]]]
       1.0]]
-    [let ax [* 69.0 [+ 0.42 [* 0.58 crown]]]]
-    [let ay [* 86.0 [+ 0.42 [* 0.58 crown]]]]
-    [superellipse-sketch-z z 2.0 0.0 ax ay 2.4 24]]
+    [let ax [* 66.0 [+ 0.42 [* 0.58 crown]]]]
+    [let ay [* 84.0 [+ 0.42 [* 0.58 crown]]]]
+    [superellipse-sketch-z z -1.0 0.0 ax ay 2.4 24]]
     [range 0 [+ nr 1]]]]
   [loft rings]]]
 
