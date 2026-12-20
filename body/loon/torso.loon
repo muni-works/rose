@@ -1,0 +1,145 @@
+; torso.loon -- parametric full chest (column_chest + smooth shoulder yoke + J1 bores/bezels
+; + waist-pair drum + curved-side 45 deg forward-lean chest-floor notch).
+; All coordinates in world frame (mm, x fore, y left, z up).
+
+[use params [
+  PI min2 max2 clamp smoothstep
+  superellipse-sketch-z superellipse-sketch-y
+  WAIST_LEAN_Z WAIST_DRUM_Y WAIST_DRUM_R
+  WAIST_ROLL_LO WAIST_ROLL_HI WAIST_PITCH_LO WAIST_PITCH_HI
+  SHOULDER_Z FLANK_Y J1_BORE_R J1_OPEN_R J1_BEZEL_R R_COLLAR
+  CHEST_ZB CHEST_Z1 CHEST_X0 CHEST_X1 CHEST_WCOL CHEST_RB
+]]
+[use waist [waist-pelvis-cap waist-col-tool waist-ball-solid]]
+
+; ---- Column chest loft (from k1_design.column_chest) ----
+; Rounded column with a U-hem at the bottom, lightly domed top, and subtle taper from armpit to shoulders.
+[let column-chest-body [fn []
+  [let H [- CHEST_Z1 CHEST_ZB]]
+  [let ta [/ [- [- SHOULDER_Z CHEST_RB 10.0] CHEST_ZB] H]]
+  [let n_rings 32]
+  [let rings [map [fn [i]
+    ; Avoid exact degenerate poles at t=0, t=1
+    [let t [+ 0.01 [* 0.98 [/ [* 1.0 i] n_rings]]]]
+    [let z [+ CHEST_ZB [* t H]]]
+    [let w_base [* FLANK_Y [+ CHEST_WCOL [* [- 1.0 CHEST_WCOL] [smoothstep [/ [- t ta] [- 0.90 ta]]]]]]]
+    [let xa_base [* CHEST_X0 [+ 0.90 [* 0.10 t]]]]
+    [let xb_base [* CHEST_X1 [+ 0.86 [* 0.14 [smoothstep [/ t 0.70]]]]]]
+    ; U-hem at bottom (t < 0.20)
+    [let f_bot [if [< t 0.20]
+      [do
+        [let v [/ [- 0.20 t] 0.20]]
+        [+ 0.38 [* 0.62 [sqrt [max2 0.0 [- 1.0 [* v v]]]]]]]
+      1.0]]
+    ; Domed top (t > 0.84)
+    [let f_top [if [> t 0.84]
+      [do
+        [let v [/ [- t 0.84] 0.16]]
+        [- 1.0 [* 0.42 v v]]]
+      1.0]]
+    [let f_w [* f_bot f_top]]
+    [let f_x [* [+ 0.70 [* 0.30 f_bot]] [+ 0.60 [* 0.40 f_top]]]]
+    [let w [* w_base f_w]]
+    [let xa [* xa_base f_x]]
+    [let xb [* xb_base f_x]]
+    [let cx [/ [+ xa xb] 2.0]]
+    [let ax [/ [- xb xa] 2.0]]
+    [let n [+ 2.6 [* 0.6 [min2 1.0 [* 2.0 t]]]]]
+    [superellipse-sketch-z z cx 0.0 ax w n 48]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+; ---- Smooth shoulder yoke ----
+; Hull over the upper chest + shoulder collars so the round J1 drums blend seamlessly into the chest.
+[let chest-with-yoke [fn []
+  [let col [column-chest-body]]
+  [let collars [pipe [cylinder R_COLLAR [- [* 2.0 FLANK_Y] 1.2]]
+    [rotate -90.0 0.0 0.0]
+    [translate 0.0 [+ [- 0.0 FLANK_Y] 0.6] SHOULDER_Z]]]
+  [let zc [- SHOULDER_Z R_COLLAR 25.0]]
+  [let top_clip [pipe [cube 1000.0 1000.0 1000.0] [translate -500.0 -500.0 zc]]]
+  [let top_slice [intersection col top_clip]]
+  [let yoke [hull top_slice collars]]
+  [union col yoke]]]
+
+; ---- Waist-pair drum (coaxial with pitch axis at WAIST_LEAN_Z) ----
+; Round about Y with 12 mm rounded ends, so pitching never moves its silhouette.
+[let waist-pair-drum [fn []
+  [let n_rings 18]
+  [let rings [map [fn [i]
+    [let u [- [* 2.0 [/ [* 1.0 i] n_rings]] 1.0]]
+    [let y [* u WAIST_DRUM_Y]]
+    [let ay [if [< y 0.0] [- 0.0 y] y]]
+    [let e [max2 0.0 [- ay [- WAIST_DRUM_Y 12.0]]]]
+    [let r [if [> e 0.0]
+      [+ [- WAIST_DRUM_R 12.0] [sqrt [max2 1.0 [- 144.0 [* e e]]]]]
+      WAIST_DRUM_R]]
+    [superellipse-sketch-y y 0.0 WAIST_LEAN_Z r r 2.0 40]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+; ---- J1 shoulder bores & bezel inlay pockets ----
+[let j1-side-cut [fn [sy]
+  ; sy = +1 (left), -1 (right)
+  [let rot_x [* -90.0 sy]]
+  [let pocket [pipe [cylinder [+ J1_BEZEL_R 2.05] 1.3]
+    [rotate rot_x 0.0 0.0]
+    [translate 0.0 [* sy [- FLANK_Y 1.25]] SHOULDER_Z]]]
+  [let open [pipe [cylinder J1_OPEN_R 54.0]
+    [rotate rot_x 0.0 0.0]
+    [translate 0.0 [* sy [- FLANK_Y 53.0]] SHOULDER_Z]]]
+  [let bore [pipe [cylinder J1_BORE_R 43.0]
+    [rotate rot_x 0.0 0.0]
+    [translate 0.0 [* sy [- FLANK_Y 53.0]] SHOULDER_Z]]]
+  [union [union pocket open] bore]]]
+
+; ---- Inlaid gunmetal J1 bezels ----
+[let trim-j1ring-side [fn [sy]
+  [let rot_x [* -90.0 sy]]
+  [let outer [pipe [cylinder [+ J1_BEZEL_R 2.0] 1.2] [translate 0.0 0.0 -0.6]]]
+  [let inner [pipe [cylinder [- J1_BEZEL_R 3.0] 2.0] [translate 0.0 0.0 -1.0]]]
+  [pipe [difference outer inner]
+    [rotate rot_x 0.0 0.0]
+    [translate 0.0 [* sy [- FLANK_Y 0.6]] SHOULDER_Z]]]]
+
+[let trim-j1ring-l [trim-j1ring-side  1.0]]
+[let trim-j1ring-r [trim-j1ring-side -1.0]]
+
+; ---- Curved-side chest floor clearance notch ----
+; Rotates the round-crowned pelvis-top envelope + column about WAIST_LEAN_Z over
+; roll [-25..25] and pitch [-45..25] (forward lean +45 deg = yaw-stage at -45 deg in chest frame).
+; Uses overlapping convex-hull pitch sectors so the carved notch has smooth, curved walls
+; and evaluates in <1 s instead of hundreds of stepped mesh booleans.
+[let rot-about-waist [fn [roll_deg pitch_deg s]
+  [pipe s
+    [translate 0.0 0.0 [- 0.0 WAIST_LEAN_Z]]
+    [rotate roll_deg 0.0 0.0]
+    [rotate 0.0 pitch_deg 0.0]
+    [translate 0.0 0.0 WAIST_LEAN_Z]]]]
+
+[let notch-sector [fn [tool p0 p1]
+  [hull
+    [rot-about-waist WAIST_ROLL_LO p0 tool]
+    [rot-about-waist 0.0           p0 tool]
+    [rot-about-waist WAIST_ROLL_HI p0 tool]
+    [rot-about-waist WAIST_ROLL_LO p1 tool]
+    [rot-about-waist 0.0           p1 tool]
+    [rot-about-waist WAIST_ROLL_HI p1 tool]]]]
+
+[let chest-notch-cut [fn []
+  [let cap [waist-pelvis-cap]]
+  [let col [waist-col-tool]]
+  [let cap_sweep
+    [union
+      [union [notch-sector cap -45.0 -22.5] [notch-sector cap -22.5 0.0]]
+      [notch-sector cap 0.0 25.0]]]
+  [let col_sweep
+    [union [notch-sector col -45.0 -10.0] [notch-sector col -10.0 25.0]]]
+  [union [union cap_sweep col_sweep] [waist-ball-solid 2.5]]]]
+
+; ---- Final carved chest shell ----
+[let cover-chest
+  [pipe [union [chest-with-yoke] [waist-pair-drum]]
+    [difference [j1-side-cut  1.0]]
+    [difference [j1-side-cut -1.0]]
+    [difference [chest-notch-cut]]]]

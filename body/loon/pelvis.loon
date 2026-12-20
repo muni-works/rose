@@ -1,0 +1,142 @@
+; pelvis.loon -- sculpted pelvis shell for rose full, in the same superellipse design language
+; as the torso, fully enclosing the waist-yaw RS04 and both hip-roll RS04 actuators.
+;
+; Factored so `finish-pelvis` wraps `pelvis-carved` in one place: once vcad adds a native
+; volumetric/seam edge-smoothing primitive (`[smooth-edges r s]`), swap the body of
+; `finish-pelvis` to `[intersection [smooth-edges 7.0 s] s]` with zero structural edits.
+
+[use params [
+  PI min2 max2 clamp smoothstep
+  superellipse-sketch-z annular-arch-x
+  RS04_D RS04_R RS04_L RS04_HL RS04_OUT_R PLATE_T GAP
+  CHEST_W PELVIS_TOP_Z
+  HIP_ROLL_X HIP_ROLL_Y HIP_ROLL_Z
+  HIP_PITCH_X HIP_PITCH_Y HIP_PITCH_Z
+  HIP_DRUM_R HIP_ROLL_LO HIP_ROLL_HI HIP_PITCH_LO HIP_PITCH_HI
+  rs04-can-x
+]]
+
+; ---- Pelvis outer envelope ----
+; Encloses:
+;   - Waist-yaw RS04: r=60 at (0, 0, 60.7), z in [34.6, 86.8]  -> needs |x|,|y| >= 64 at z=60..90
+;   - Hip-roll RS04s: r=60 at (8.5, +-64, -51.1), x in [-17.6, 34.6], |y| up to 124, z down to -111.1
+;     + 6 mm structural/skin wrap -> |y| = 132 over the hip cans, x in [-70, +74], z in [-117, 94.15].
+; Drawn smoothly in from the hip bulge (z = -51) to a narrow, round-crowned waist neck at PELVIS_TOP_Z,
+; matching the torso's superellipse form language (n = 2.6).
+[let pelvis-blank [fn []
+  [let z_bot [- HIP_ROLL_Z RS04_R 6.0]]          ; -117.09
+  [let z_top PELVIS_TOP_Z]                       ;   94.15
+  [let x_lo -70.0]
+  [let x_hi  74.0]
+  [let cx [/ [+ x_lo x_hi] 2.0]]                 ; 2.0
+  [let hx_base [/ [- x_hi x_lo] 2.0]]            ; 72.0
+  [let hy_base [+ HIP_ROLL_Y RS04_R 8.0]]        ; 132.0 (fully covers the hip-roll RS04 outer cheeks)
+  [let hy_top [max2 82.0 [* CHEST_W 0.62]]]      ; ~90.65 (meets the waist cleanly)
+  [let hx_top 66.0]                              ; clears waist-yaw RS04 (r=60) + 6 mm wall
+  [let r_bot [+ RS04_R 4.0]]                     ; 64.0 bottom round-off concentric with hip-roll cans
+  [let n_rings 28]
+  [let rings [map [fn [i]
+    [let u [+ 0.01 [* 0.98 [/ [* 1.0 i] n_rings]]]]
+    [let z [+ z_bot [* u [- z_top z_bot]]]]
+    ; Bottom hemisphere round-off below HIP_ROLL_Z
+    [let f_bot [if [< z HIP_ROLL_Z]
+      [do
+        [let v [clamp [/ [- HIP_ROLL_Z z] r_bot] 0.0 0.99]]
+        [sqrt [max2 0.02 [- 1.0 [* v v]]]]]
+      1.0]]
+    ; Smooth hip-to-waist taper above HIP_ROLL_Z
+    [let s_up [if [> z HIP_ROLL_Z]
+      [smoothstep [/ [- z HIP_ROLL_Z] [- z_top HIP_ROLL_Z]]]
+      0.0]]
+    ; Gentle top crown bevel over the top 10 mm so the pelvis top reads soft, not razor-edged
+    [let f_top [if [> z [- z_top 10.0]]
+      [do
+        [let v [/ [- z [- z_top 10.0]] 10.0]]
+        [- 1.0 [* 0.08 v v]]]
+      1.0]]
+    [let hy_mid [+ hy_base [* s_up [- hy_top hy_base]]]]
+    [let hx_mid [+ hx_base [* s_up [- hx_top hx_base]]]]
+    [let hy [* hy_mid [+ 0.42 [* 0.58 f_bot]] f_top]]
+    [let hx [* hx_mid [+ 0.68 [* 0.32 f_bot]] f_top]]
+    [let n [+ 2.5 [* 0.3 s_up]]]
+    [superellipse-sketch-z z cx 0.0 hx hy n 56]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+; ---- Reference hip-roll bracket + hip-pitch drum (used both for clearance cuts & assembly) ----
+; Two-piece L-bracket: aft arm stays behind the hip-roll RS04 (x in [-32.6, -18.6]) out to r=72,
+; then steps forward to the hip-pitch drum at (HIP_PITCH_X, sy * HIP_PITCH_Y, HIP_PITCH_Z).
+[let hip-bracket-side [fn [sy]
+  [let x0 [- HIP_ROLL_X RS04_HL 15.0]]          ; -32.585
+  [let p_hub [pipe [cylinder 20.0 13.0]
+    [rotate 0.0 90.0 0.0]
+    [translate x0 [* sy HIP_ROLL_Y] HIP_ROLL_Z]]]
+  ; Mid-elbow at r = 82 mm along the arm direction (sy*42.0, -70.5) from hip-roll centre
+  [let p_elbow [pipe [cylinder 15.0 13.0]
+    [rotate 0.0 90.0 0.0]
+    [translate x0 [* sy [+ HIP_ROLL_Y 42.0]] [- HIP_ROLL_Z 70.5]]]]
+  [let arm_aft [hull p_hub p_elbow]]
+  ; Lower foot stepping from aft elbow forward to the hip-pitch drum centre (outside r=66)
+  [let p_foot [pipe [cylinder 15.0 34.0]
+    [rotate 0.0 90.0 0.0]
+    [translate [- HIP_PITCH_X 26.0] [* sy HIP_PITCH_Y] [+ HIP_PITCH_Z 35.0]]]]
+  [union arm_aft [hull p_elbow p_foot]]]]
+
+[let hip-drum-side [fn [sy]
+  [let rot_x [* -90.0 sy]]
+  [pipe [cylinder HIP_DRUM_R [+ RS04_L 18.0]]
+    [rotate rot_x 0.0 0.0]
+    [translate HIP_PITCH_X [* sy [- HIP_PITCH_Y [+ RS04_HL 9.0]]] HIP_PITCH_Z]]]]
+
+; ---- Clearance cuts into the pelvis ----
+
+; 1. Coaxial wheel arch for the hip-pitch drum swinging in hip roll [-24..48 deg].
+;    Hugs the hip-roll RS04 at r0=60.5 (leaving the RS04 covered everywhere above/fore/aft)
+;    while giving the hip-pitch drum a clean round wheel arch across the full roll range.
+[let hip-drum-arch-cut [fn [sy]
+  [let r0 [+ RS04_R 0.5]]     ; 60.5 mm: clears hip-pitch drum inner edge (r=60.9) while keeping RS04 covered
+  [let r1 205.0]
+  [if [> sy 0.0]
+    [annular-arch-x -90.0 90.0 HIP_ROLL_Y HIP_ROLL_Z r0 r1 [- -66.0 52.0] [+ -66.0 78.0] 36]
+    [annular-arch-x -90.0 90.0 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z r0 r1 [- -114.0 78.0] [+ -114.0 52.0] 36]]]]
+
+; 2. Swept hip-roll bracket pocket (exact annular sector behind the hip-roll RS04 aft face
+;    x <= HIP_ROLL_X - RS04_HL - 0.5 = -18.085, plus lower clearance outside r=60.5,
+;    so the bracket swings cleanly over [-24..48 deg] while keeping the RS04 can fully covered).
+[let hip-bracket-slot-cut [fn [sy]
+  [let x_aft [- HIP_ROLL_X RS04_HL 0.5]]        ; -18.085 (stops cleanly behind the RS04 aft face)
+  [let x_back -44.0]
+  [let hub_cut [pipe [cylinder 34.0 [- x_aft x_back]]
+    [rotate 0.0 90.0 0.0]
+    [translate x_back [* sy HIP_ROLL_Y] HIP_ROLL_Z]]]
+  [let sector [if [> sy 0.0]
+    [annular-arch-x x_back x_aft HIP_ROLL_Y HIP_ROLL_Z 14.0 140.0 [- -59.0 75.0] [+ -59.0 100.0] 32]
+    [annular-arch-x x_back x_aft [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 14.0 140.0 [- -121.0 100.0] [+ -121.0 75.0] 32]]]
+  [let lower_sector [if [> sy 0.0]
+    [annular-arch-x -44.0 20.0 HIP_ROLL_Y HIP_ROLL_Z 60.5 145.0 [- -59.0 60.0] [+ -59.0 85.0] 32]
+    [annular-arch-x -44.0 20.0 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 60.5 145.0 [- -121.0 85.0] [+ -121.0 60.0] 32]]]
+  [union [union hub_cut sector] lower_sector]]]
+
+; 3. Waist-yaw output disc recess at the pelvis top (flush opening for the yaw column).
+[let yaw-disc-cut
+  [pipe [cylinder [+ RS04_OUT_R 12.0] 40.0]
+    [translate 0.0 0.0 [- PELVIS_TOP_Z 4.0]]]]
+
+; ---- Carved pelvis + single-point smooth-edges hook ----
+[let pelvis-carved
+  [pipe [pelvis-blank]
+    [difference [hip-drum-arch-cut  1.0]]
+    [difference [hip-drum-arch-cut -1.0]]
+    [difference [hip-bracket-slot-cut  1.0]]
+    [difference [hip-bracket-slot-cut -1.0]]
+    [difference yaw-disc-cut]]]
+
+; Post-processing hook for vcad's upcoming volumetric/seam edge-smoothing primitive.
+; TODO(vcad): replace body with `[intersection [smooth-edges 7.0 s] s]` once available.
+[let finish-pelvis [fn [s] s]]
+
+[let cover-pelvis [finish-pelvis pelvis-carved]]
+
+; ---- Hip-roll actuators (world frame) ----
+[let motor-hip-roll-l [pipe [rs04-can-x] [translate HIP_ROLL_X HIP_ROLL_Y HIP_ROLL_Z]]]
+[let motor-hip-roll-r [pipe [rs04-can-x] [translate HIP_ROLL_X [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z]]]
