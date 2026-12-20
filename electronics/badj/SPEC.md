@@ -22,7 +22,7 @@ Status: Option A locked by Cam & `nerv` (2026-12-20, `nerv` PR #11 frozen). Pend
 
 ## Open architectural choice: merge into `nerv` vs. keep `badj` separate
 
-- **Keep `badj` separate (current HAT baseline):** preserves protective black top shield over `nerv`'s 48 V stage, works regardless of `nerv` mounting depth, and stays a clean 4-wire I2C display node (`0x42`) that can be replaced independently.
+- **Keep `badj` separate (current HAT baseline):** preserves protective black top shield over `nerv`'s 48 V stage, works regardless of `nerv` mounting depth, and stays a clean 4-wire I2C display node (`0x3C`) that can be replaced independently.
 - **Merge into `nerv`:** deletes `STM32G031K8T6`, `AP2112K-3.3`, `J1`, `J2`, and ESD arrays — leaving only `FH12-24S-0.5SH(55)` + SSD1680 boost passives on `nerv`. Only viable if `nerv` sits directly behind the rear shell cutout (panel FPC tail is ~14 mm).
 
 ## 8-pin interface (signed off by `nerv`, 2026-12-20)
@@ -30,13 +30,13 @@ Status: Option A locked by Cam & `nerv` (2026-12-20, `nerv` PR #11 frozen). Pend
 | Pin | Signal | Direction | Voltage | Notes |
 |---|---|---|---|---|
 | 1 | `GND` | Power return | 0 V | Adjacent to Pin 2 for bench shunt |
-| 2 | `STOP_NC` | klik → nerv | 3.3 V (`R90` 100k on nerv) | Hardware-direct NC loop (`JP_STOP` service-bay shunt/switch; future wireless e-stop relay in series on `nerv`) |
-| 3 | `BTN_PWR` | klik → nerv | 3.3 V (`R65` 10k on nerv) | Hardware-direct momentary active-low (`SW_PWR` inside service bay) |
-| 4 | `+5V` | nerv → klik | ~4.6–4.8 V (after OR-diode) | LM5164 via `D4` PMEG3020EJ or USB_VBUS via `D5`; total draw ≤ 150 mA (E-Ink refresh ~15–20 mA peak) |
+| 2 | `STOP_NC` | badj → nerv | 3.3 V (`R90` 100k on nerv) | Hardware-direct NC loop (`JP_STOP` service-bay shunt/switch; future wireless e-stop relay in series on `nerv`) |
+| 3 | `BTN_PWR` | badj → nerv | 3.3 V (`R65` 10k on nerv) | Hardware-direct momentary active-low (`SW_PWR` inside service bay) |
+| 4 | `+5V` | nerv → badj | ~4.6–4.8 V (after OR-diode) | LM5164 via `D4` PMEG3020EJ or USB_VBUS via `D5`; total draw ≤ 150 mA (E-Ink refresh ~15–20 mA peak) |
 | 5 | `I2C_SDA` | bidir | 3.3 V (`R30` 2.2k on nerv) | Leave pull-up **DNP** on `badj`. MCU target addr `0x3C` (avoids `0x40` INA228 and `0x50–0x57` 24AA02E48T) |
-| 6 | `I2C_SCL` | nerv → klik | 3.3 V (`R29` 2.2k on nerv) | Leave pull-up **DNP** on `badj` |
-| 7 | `PANEL_INT` | klik → nerv | 3.3 V OD (`R66` 10k on nerv) | Optional/unused while exterior buttons are removed |
-| 8 | `ARM_STAT` | nerv → klik | 3.3 V (`R68` 330 Ω on nerv) | Optional hardware-direct telemetry line |
+| 6 | `I2C_SCL` | nerv → badj | 3.3 V (`R29` 2.2k on nerv) | Leave pull-up **DNP** on `badj` |
+| 7 | `PANEL_INT` | badj → nerv | 3.3 V OD (`R66` 10k on nerv) | Optional/unused while exterior buttons are removed |
+| 8 | `ARM_STAT` | nerv → badj | 3.3 V (`R68` 330 Ω on nerv) | Optional hardware-direct telemetry line |
 
 ## Mechanical datums (if kept separate)
 
