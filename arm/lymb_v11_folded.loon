@@ -37,6 +37,7 @@
 [material "motor_can"     0.075 0.078 0.085 0.72 0.34]  ; RobStride actuator cans
 [material "motor_boss"    0.340 0.355 0.375 0.85 0.32]
 [material "bolt_steel"    0.920 0.930 0.950 0.95 0.18]  ; stainless SHCS heads
+[material "insert_brass"  0.950 0.680 0.180 0.92 0.25]  ; M2.5 brass heat-set inserts & M3 PEM nuts
 [material "pa12_cutaway"  0.840 0.840 0.832 0.00 0.55]  ; back-half PA12 clamshell (y >= 0)
 [material "accent_orange" 1.000 0.144 0.000 0.00 0.35]
 [material "desk"          0.140 0.142 0.148 0.00 0.65]
@@ -303,6 +304,41 @@
 [let sh-wr-in  [loft #[[arm-sec 498.0 -42.5 42.5 81.0] [arm-sec 550.0 -29.0 29.0 62.0] [arm-sec 608.0 -30.0 30.0 64.2]]]]
 [let shell-wr  [difference [union sh-wr-in front-cut] sh-wr-out]]
 
+; ------------------------------------------------------------------ 9. SHELL-TO-FRAME BOSSES & M2.5 INSERTS ----
+; Each clamshell half locates into 2x Ø4.5 mm neutral-axis holes in the 5052-H32 C-channel web.
+; One recessed M2.5 SHCS from the +Y (service) half passes through the web into a brass M2.5 heat-set
+; insert in the -Y (hero) half — zero visible screws on the hero side, zero extra mounting brackets.
+[let boss-pa  [fn [x y0 z len] [cyl-y x y0 z 4.0 len]]]   ; Ø8 mm integral PA12 standoff boss
+[let ins-m25  [fn [x y0 z]     [cyl-y x y0 z 2.2 5.0]]]   ; M2.5 brass heat-set insert (Ø4.4 x 5 mm)
+[let scr-m25  [fn [x y0 z len] [cyl-y x y0 z 1.3 len]]]   ; M2.5 SHCS shank passing through C-channel web
+
+[let sh-boss-up [union [boss-pa 44.0 -24.0 z-sh 70.0] [boss-pa 76.0 -24.0 z-sh 76.0]]]
+[let sh-ins-up  [union [ins-m25 44.0 -30.0 z-sh]      [ins-m25 76.0 -30.0 z-sh]]]
+[let sh-scr-up  [union [scr-m25 44.0 -29.0 z-sh 76.0] [scr-m25 76.0 -29.0 z-sh 82.0]]]
+
+[let sh-boss-ud [union [boss-pa 224.0 0.0 178.5 44.0] [boss-pa 254.0 0.0 178.5 44.0]]]
+[let sh-ins-ud  [union [ins-m25 224.0 27.0 178.5]     [ins-m25 254.0 27.0 178.5]]]
+[let sh-scr-ud  [union [scr-m25 224.0 28.0 178.5 18.0] [scr-m25 254.0 28.0 178.5 18.0]]]
+
+[let sh-boss-fp [union [boss-pa 336.0 -24.0 z-sh 61.0] [boss-pa 364.0 -24.0 z-sh 59.0]]]
+[let sh-ins-fp  [union [ins-m25 336.0 -30.0 z-sh]      [ins-m25 364.0 -30.0 z-sh]]]
+[let sh-scr-fp  [union [scr-m25 336.0 -29.0 z-sh 67.0] [scr-m25 364.0 -29.0 z-sh 65.0]]]
+
+[let sh-boss-yk [union [boss-pa 456.0 0.0 169.0 36.0] [boss-pa 470.0 0.0 169.0 37.0]]]
+[let sh-ins-yk  [union [ins-m25 456.0 17.5 169.0]     [ins-m25 470.0 17.5 169.0]]]
+[let sh-scr-yk  [union [scr-m25 456.0 18.0 169.0 19.0] [scr-m25 470.0 18.0 169.0 20.0]]]
+
+[let sh-boss-wr [union [boss-pa 526.0 -18.7 z-sh 53.0] [boss-pa 544.0 -18.7 z-sh 49.0]]]
+[let sh-ins-wr  [union [ins-m25 526.0 -24.5 z-sh]      [ins-m25 544.0 -24.5 z-sh]]]
+[let sh-scr-wr  [union [scr-m25 526.0 -23.5 z-sh 58.0] [scr-m25 544.0 -23.5 z-sh 54.0]]]
+
+; Base hat-channel 4x M3 PEM/clinch nuts (2 per side leg) for split base shroud
+[let sh-ins-base
+  [union [cyl-x -58.5 -36.0 -22.0 3.0 3.5]
+         [union [cyl-x -58.5  36.0 -22.0 3.0 3.5]
+                [union [cyl-x  55.0 -36.0 -22.0 3.0 3.5]
+                       [cyl-x  55.0  36.0 -22.0 3.0 3.5]]]]]
+
 ; ------------------------------------------------------------------ forward kinematics ----
 [let pivot [fn [xc rx ry rz obj]
   [translate xc 0.0 z-sh [rotate rx ry rz [translate [- 0.0 xc] 0.0 [- 0.0 z-sh] obj]]]]]
@@ -347,11 +383,22 @@
    [part "bolts-yoke"   [xf-j5 yoke-bolts]                        "bolt_steel"]
    [part "bolts-wrist"  [xf-j6 wrist-bolts]                       "bolt_steel"]
    [part "ring-j7"      [xf-j6 ring-j7]                           "accent_orange"]
-   [part "sh-up"        [xf-j2 shell-up]                          "pa12_cutaway"]
-   [part "sh-ud"        [xf-j3 shell-ud]                          "pa12_cutaway"]
-   [part "sh-fp"        [xf-j4 shell-fp]                          "pa12_cutaway"]
-   [part "sh-yk"        [xf-j5 shell-yk]                          "pa12_cutaway"]
-   [part "sh-wr"        [xf-j6 shell-wr]                          "pa12_cutaway"]
+   [part "sh-up"        [xf-j2 [union shell-up sh-boss-up]]       "pa12_cutaway"]
+   [part "sh-ud"        [xf-j3 [union shell-ud sh-boss-ud]]       "pa12_cutaway"]
+   [part "sh-fp"        [xf-j4 [union shell-fp sh-boss-fp]]       "pa12_cutaway"]
+   [part "sh-yk"        [xf-j5 [union shell-yk sh-boss-yk]]       "pa12_cutaway"]
+   [part "sh-wr"        [xf-j6 [union shell-wr sh-boss-wr]]       "pa12_cutaway"]
+   [part "ins-base"     [translate 0.0 0.0 lift-z sh-ins-base]    "insert_brass"]
+   [part "ins-up"       [xf-j2 sh-ins-up]                         "insert_brass"]
+   [part "ins-ud"       [xf-j3 sh-ins-ud]                         "insert_brass"]
+   [part "ins-fp"       [xf-j4 sh-ins-fp]                         "insert_brass"]
+   [part "ins-yk"       [xf-j5 sh-ins-yk]                         "insert_brass"]
+   [part "ins-wr"       [xf-j6 sh-ins-wr]                         "insert_brass"]
+   [part "scr-up"       [xf-j2 sh-scr-up]                         "bolt_steel"]
+   [part "scr-ud"       [xf-j3 sh-scr-ud]                         "bolt_steel"]
+   [part "scr-fp"       [xf-j4 sh-scr-fp]                         "bolt_steel"]
+   [part "scr-yk"       [xf-j5 sh-scr-yk]                         "bolt_steel"]
+   [part "scr-wr"       [xf-j6 sh-scr-wr]                         "bolt_steel"]
    [part "desk"         p-desk                                    "desk"]]
  #[[instance "al-base_i"      "al-base"      0.0 0.0 0.0]
    [instance "al-turret_i"    "al-turret"    0.0 0.0 0.0]
@@ -388,6 +435,17 @@
    [instance "sh-fp_i"        "sh-fp"        0.0 0.0 0.0]
    [instance "sh-yk_i"        "sh-yk"        0.0 0.0 0.0]
    [instance "sh-wr_i"        "sh-wr"        0.0 0.0 0.0]
+   [instance "ins-base_i"     "ins-base"     0.0 0.0 0.0]
+   [instance "ins-up_i"       "ins-up"       0.0 0.0 0.0]
+   [instance "ins-ud_i"       "ins-ud"       0.0 0.0 0.0]
+   [instance "ins-fp_i"       "ins-fp"       0.0 0.0 0.0]
+   [instance "ins-yk_i"       "ins-yk"       0.0 0.0 0.0]
+   [instance "ins-wr_i"       "ins-wr"       0.0 0.0 0.0]
+   [instance "scr-up_i"       "scr-up"       0.0 0.0 0.0]
+   [instance "scr-ud_i"       "scr-ud"       0.0 0.0 0.0]
+   [instance "scr-fp_i"       "scr-fp"       0.0 0.0 0.0]
+   [instance "scr-yk_i"       "scr-yk"       0.0 0.0 0.0]
+   [instance "scr-wr_i"       "scr-wr"       0.0 0.0 0.0]
    [instance "desk_i"         "desk"         0.0 0.0 0.0]]
  #[[fixed-joint "f01" "al-base_i" 0.0 0.0 0.0 "al-turret_i"    0.0 0.0 0.0]
    [fixed-joint "f02" "al-base_i" 0.0 0.0 0.0 "al-upper_i"     0.0 0.0 0.0]
@@ -423,5 +481,16 @@
    [fixed-joint "f32" "al-base_i" 0.0 0.0 0.0 "sh-fp_i"        0.0 0.0 0.0]
    [fixed-joint "f33" "al-base_i" 0.0 0.0 0.0 "sh-yk_i"        0.0 0.0 0.0]
    [fixed-joint "f34" "al-base_i" 0.0 0.0 0.0 "sh-wr_i"        0.0 0.0 0.0]
-   [fixed-joint "f35" "al-base_i" 0.0 0.0 0.0 "desk_i"         0.0 0.0 0.0]]
+   [fixed-joint "f35" "al-base_i" 0.0 0.0 0.0 "ins-base_i"     0.0 0.0 0.0]
+   [fixed-joint "f36" "al-base_i" 0.0 0.0 0.0 "ins-up_i"       0.0 0.0 0.0]
+   [fixed-joint "f37" "al-base_i" 0.0 0.0 0.0 "ins-ud_i"       0.0 0.0 0.0]
+   [fixed-joint "f38" "al-base_i" 0.0 0.0 0.0 "ins-fp_i"       0.0 0.0 0.0]
+   [fixed-joint "f39" "al-base_i" 0.0 0.0 0.0 "ins-yk_i"       0.0 0.0 0.0]
+   [fixed-joint "f40" "al-base_i" 0.0 0.0 0.0 "ins-wr_i"       0.0 0.0 0.0]
+   [fixed-joint "f41" "al-base_i" 0.0 0.0 0.0 "scr-up_i"       0.0 0.0 0.0]
+   [fixed-joint "f42" "al-base_i" 0.0 0.0 0.0 "scr-ud_i"       0.0 0.0 0.0]
+   [fixed-joint "f43" "al-base_i" 0.0 0.0 0.0 "scr-fp_i"       0.0 0.0 0.0]
+   [fixed-joint "f44" "al-base_i" 0.0 0.0 0.0 "scr-yk_i"       0.0 0.0 0.0]
+   [fixed-joint "f45" "al-base_i" 0.0 0.0 0.0 "scr-wr_i"       0.0 0.0 0.0]
+   [fixed-joint "f46" "al-base_i" 0.0 0.0 0.0 "desk_i"         0.0 0.0 0.0]]
  "al-base_i"]

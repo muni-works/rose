@@ -65,11 +65,27 @@ Every structural screw threads directly into a RobStride motor body/output or th
 | C15 | J7 RS00 back -> wrist | M3x8 SHCS | 4 | Ø38 mm | 4.8 mm | 1.2 N·m |
 | C16 | J7 RS00 output -> ISO-50 flange | M3x10 FHCS | 6 | Ø27 mm | 6.0 mm | 1.2 N·m |
 | C17 | Tool -> ISO-50 flange | M6x12 SHCS | 4 | Ø50 mm | 6.5 mm | 8.0 N·m |
-| C18 | PA12 clamshell parting seams | M2.5x8 BHCS + heat-set | 16 + 16 | Shell tabs | 4.5 mm | 0.5 N·m |
+| C18 | Base PA12 collar -> base hat legs | M3x8 BHCS + M3 PEM clinch nuts | 4 + 4 | 2x/leg (`z=18, 34`) | 4.8 mm | 0.8 N·m |
+| C19 | Link clamshells -> 5052 C-channel webs | M2.5x14 SHCS + brass heat-set inserts | 10 + 10 | 2x/web (Ø4.5 mm neutral-axis holes) | 5.5 mm | 0.5 N·m |
 
-**Consolidated BOM (only 5 screw sizes, 114 total hardware pieces, ~195 g):**
+**Consolidated BOM (only 5 screw sizes, 118 total hardware pieces, ~205 g):**
 - `M6x16 SHCS` (4) + `M6x12 SHCS` (4)
 - `M5x12 SHCS` (8)
-- `M4x10 SHCS` (66) — single common length across J1–J4 & J6!
-- `M3x8 SHCS` (14) + `M3x10 FHCS` (6)
-- `M2.5x8 BHCS` (16) + `M2.5 brass heat-set inserts` (16)
+- `M4x10 SHCS` (66) — single common length across J1–J4 & J6
+- `M3x8 SHCS` (14) + `M3x10 FHCS` (6) + `M3x8 BHCS` (4) + `M3 PEM clinch nuts` (4)
+- `M2.5x14 SHCS` (10) + `M2.5x4.6 brass heat-set inserts` (10)
+
+## 6. Shell-to-Frame Attachment & Assembly Sequence
+
+Every PA12 clamshell half (`-Y` hero shell + `+Y` service shell) clamps directly across the 5052-H32 C-channel web with **zero extra mounting brackets and zero visible fasteners on the hero (`-Y`) side**:
+
+- **Through-web boss capture (all 5 moving link shells — upper prox, upper dist, forearm, yoke, wrist):** Each 5052-H32 C-channel web has 2 laser-cut `Ø4.5 mm` locating holes on its neutral axis (zero bending-stress penalty). Integral `Ø8 mm` PA12 standoff bosses grown on the inside of the `-Y` hero shell carry `M2.5x4.6 mm` brass heat-set inserts (`M2.5` Ruthex/CNC Kitchen) and register cleanly into the `Ø4.5 mm` web holes. Matching counterbored bosses on the `+Y` service shell close over the web and clamp both halves to the aluminum frame via `M2.5x14 SHCS` screws entering only from the `+Y` service side.
+- **Base collar:** 4x `M3` PEM/clinch nuts (`CLS-M3-2`) pressed into the two vertical legs of the base hat-channel (2 per leg at `z = 18, 34 mm`). The base PA12 skirt slips over the legs and fastens with 4x `M3x8 BHCS`.
+- **Serviceability & order of operations:** Because the PA12 shells are strictly non-structural, the entire arm is assembled, wired, powered, and CAN-tested as an open skeleton before any shell goes on, and any single link shell comes off with 2 screws for field service:
+  1. **Press PEM nuts & heat-set inserts** (bench prep): press 4x M3 PEM nuts into base hat legs; press 10x M2.5 brass heat-set inserts into the 5 `-Y` hero PA12 shell halves.
+  2. **Assemble structural skeleton (base -> tip):**
+     - Bolt J1 RS03 stator to base hat-channel (`C2`, 8x M4x10).
+     - Bolt J1->J2 turret U-bracket to J1 output (`C3`, 6x M4x10); drop J2 RS04 into turret (`C4`, 10x M4x10 + `C5`, 4x M4x10).
+     - Chain `upper_prox` (`C6/C7`) -> J3 -> `upper_dist` (`C8/C9`) -> J4 -> `fore_prox` (`C10/C11`) -> J5 -> `fore_yoke` (`C12/C13`) -> J6 -> `wrist` (`C14/C15`) -> J7 -> ISO-50 tool flange (`C16`, 6x M3x10 FHCS). All motor bolts have full open hex-key access before shells are installed.
+  3. **Route CAN + 48V harness & bench test:** Snake power/CAN harness up through the `Ø60 mm` base bore and along the inside of the C-channel troughs (zip-tie slots laser-cut in web), leaving 1-turn service loops across roll joints J1/J3/J5/J7. Power on, enumerate all 7 CAN IDs, and verify zero offsets and full-range motion.
+  4. **Close PA12 clamshells:** Place each `-Y` hero shell half so its bosses locate in the `Ø4.5 mm` web holes, close the matching `+Y` service half, and tighten 2x `M2.5x14 SHCS` per link (10 screws total) + 4x `M3x8 BHCS` on the base collar.
