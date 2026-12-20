@@ -8,7 +8,7 @@
 ;   Hip Pitch (Z = -172.09) -> Upper Thigh (n=3 knob -> Ø128 circular Hip Yaw seam at Z = -310)
 ;   -> Lower Thigh (Ø128 circular -> n=3 Knee Pitch knob at Z = -527, patella +X / popliteal pit -X)
 ;   -> Shin / Calf (n=3 knee clevis -> athletic calf swell -> Ø80 ankle collar at Z = -828 + orange ring)
-;   -> Ankle Pitch/Roll knob (Z = -882) -> Sculpted Foot (sole Z = -942, 235 mm long, 96 mm wide).
+;   -> Ankle Pitch/Roll knob (Z = -882) -> Sculpted Foot (sole Z = -942, 270 mm long, 112 mm wide).
 
 [use params [
   PI min2 max2 clamp smoothstep
@@ -150,39 +150,39 @@
   [let knob [pitch-knob-y 0.0 yc LEG_ANKLE_Z 41.0 38.0 40.0 3.0]]
   [union col knob]]]
 
-; ---- 6. Sculpted Humanoid Foot (upper PA12 shell + gunmetal sole pad) ----
+; ---- 6. Sculpted Humanoid Foot (upper PA12 shell + gunmetal sole pad, 270 x 112 mm) ----
 [let leg-foot-upper-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
-  [let z0 [+ LEG_SOLE_Z 9.0]]     ; -933 mm (sits on top of 9 mm sole pad)
-  [let z1 [- LEG_ANKLE_Z 8.0]]    ; -890 mm (ankle bridge)
+  [let z0 [+ LEG_SOLE_Z 10.5]]    ; -931.5 mm (sits on top of 11 mm sole pad)
+  [let z1 [- LEG_ANKLE_Z 5.0]]    ; -887 mm (ankle bridge)
   [let n_rings 18]
   [let rings [map [fn [i]
     [let u [/ [* 1.0 i] n_rings]]
     [let z [+ z0 [* u [- z1 z0]]]]
     [let s [smoothstep u]]
-    ; Smooth instep ramp from full toe box (+154..-66) at sole to ankle bridge (+46..-50) at top
-    [let x_aft  [+ -66.0 [* 16.0 s]]]
-    [let x_fore [+ 154.0 [* -108.0 [smoothstep [clamp [* 1.15 u] 0.0 1.0]]]]]
+    ; Smooth athletic instep ramp from full 270 mm toe box (+190..-80) to ankle bridge (+48..-52)
+    [let x_aft  [+ -80.0 [* 28.0 s]]]
+    [let x_fore [+ 190.0 [* -142.0 [smoothstep [clamp [* 1.12 u] 0.0 1.0]]]]]
     [let cx [/ [+ x_aft x_fore] 2.0]]
     [let ax [/ [- x_fore x_aft] 2.0]]
-    [let ay [+ 48.0 [* -8.0 s]]]
+    [let ay [+ 56.0 [* -12.0 s]]]
     [let n  [+ 3.2 [* -0.5 s]]]
     [superellipse-sketch-z z cx yc ax ay n 44]]
     [range 0 [+ n_rings 1]]]]
   [let shell [loft rings]]
   ; Clean ankle socket recess on top of foot bridge
-  [let sock [pipe [cylinder 42.5 92.0]
+  [let sock [pipe [cylinder 43.0 96.0]
     [rotate -90.0 0.0 0.0]
-    [translate 0.0 [- yc 46.0] LEG_ANKLE_Z]]]
+    [translate 0.0 [- yc 48.0] LEG_ANKLE_Z]]]
   [pipe shell [difference sock]]]]
 
 [let leg-foot-sole-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
   [let z0 LEG_SOLE_Z]
-  [let z1 [+ LEG_SOLE_Z 9.5]]
+  [let z1 [+ LEG_SOLE_Z 11.0]]
   [let rings #[
-    [superellipse-sketch-z z0  44.0 yc 108.0 46.0 3.0 44]
-    [superellipse-sketch-z z1  44.0 yc 110.0 48.0 3.2 44]
+    [superellipse-sketch-z z0  55.0 yc 133.0 54.0 3.0 44]
+    [superellipse-sketch-z z1  55.0 yc 135.0 56.0 3.2 44]
   ]]
   [loft rings]]]
 
