@@ -1,0 +1,5 @@
+;; chuk3_spigot_plug.loon — press-fit Ø16 spigot insert for flat-bed tool plate (print-ready on z=0)
+;; 1.0 mm bottom flange (r=9.5) + 5.0 mm shaft inside plate + 1.4 mm protruding spigot (r=7.75, C=0.25)
+[let flange [cylinder 9.5 1.0]]
+[let shaft  [translate 0 0 0.5 [cylinder 7.75 6.9]]]
+[union flange shaft]
