@@ -63,20 +63,24 @@
 [let column-chest-body [fn []
   [column-chest-body-cfg 43.0 36.0 1.0 1.0]]]
 
-; ---- Rounded seam-free shoulder collar boss (for narrow_trap variant) ----
-; Matches the J1 bezel outer radius (73.8 mm) right at the flank (|y| = 145.0) and rolls
-; smoothly inward over 10 mm so the hull into the upper loft has no sharp vertical shoulder rim.
+; ---- Rounded seam-free shoulder collar boss ----
+; Matches the J1 bezel outer radius (J1_BEZEL_R + 2.3 mm) right at the flank (|y| = 145.0)
+; and rolls smoothly inward over 10 mm so the hull into the upper loft has no sharp vertical rim.
 [let rounded-shoulder-collars [fn []
   [let y_end [- FLANK_Y 0.6]]
+  [let r0 [+ J1_BEZEL_R 2.3]]
+  [let r1 [+ J1_BEZEL_R 3.9]]
+  [let r2 [+ J1_BEZEL_R 4.7]]
+  [let r3 [+ J1_BEZEL_R 2.5]]
   [let profile #[
-    #[[- 0.0 y_end]        73.8]
-    #[[- 0.0 [- y_end 2.0]] 75.4]
-    #[[- 0.0 [- y_end 6.0]] 76.2]
-    #[[- 0.0 [- y_end 13.0]] 74.0]
-    #[[- y_end 13.0]        74.0]
-    #[[- y_end 6.0]         76.2]
-    #[[- y_end 2.0]         75.4]
-    #[y_end                 73.8]
+    #[[- 0.0 y_end]         r0]
+    #[[- 0.0 [- y_end 2.0]] r1]
+    #[[- 0.0 [- y_end 6.0]] r2]
+    #[[- 0.0 [- y_end 13.0]] r3]
+    #[[- y_end 13.0]         r3]
+    #[[- y_end 6.0]          r2]
+    #[[- y_end 2.0]          r1]
+    #[y_end                  r0]
   ]]
   [let rings [map [fn [p]
     [let y [nth p 0]]
@@ -173,7 +177,7 @@
 [let chest-with-yoke-low-clavicle [fn []
   [let col [column-chest-low]]
   [let collars [rounded-shoulder-collars]]
-  [let zc [- SHOULDER_Z 76.5 20.0]]
+  [let zc [- SHOULDER_Z [+ J1_BEZEL_R 5.0] 20.0]]
   [let top_clip [pipe [cube 1000.0 1000.0 1000.0] [translate -500.0 -500.0 zc]]]
   [let top_slice [intersection col top_clip]]
   [let yoke [hull top_slice collars]]

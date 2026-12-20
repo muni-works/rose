@@ -58,15 +58,15 @@
 [let WAIST_PITCH_LO -25.0]
 [let WAIST_PITCH_HI  45.0]              ; forward lean capped at 45 deg (40 deg needed)
 
-; ---- Torso / shoulder layout (lymb full) ----
-[let SHOULDER_Z 434.26]                 ; world Z of J1 shoulder-pitch axis
-[let FLANK_Y 145.6]                     ; |y| of J1 output face = chest flank
+; ---- Torso / shoulder layout (lymb full slimmed v11, RS03 J1 flank R = 53 mm) ----
+[let SHOULDER_Z 448.0]                  ; world Z of J1 axis (deltoid top = 448+54 = 502 mm, level with clavicle)
+[let FLANK_Y 145.6]                     ; |y| of J1 output face = chest flank (291.2 mm chest -> ~460 mm bideltoid)
 [let PLATE_Y 87.0]                      ; |y| of torso side plate outer face
-[let J1_DRUM_R 70.0]                    ; lymb J1 fixed drum skin radius
-[let J1_BORE_R 71.0]                    ; behind-flank clearance bore (+1 mm)
-[let J1_OPEN_R 67.5]                    ; flank breathing opening
-[let J1_BEZEL_R 71.5]                   ; shoulder yoke reference radius for bezel
-[let R_COLLAR 88.0]                     ; max(drum_r, 85) + 3
+[let J1_DRUM_R 53.0]                    ; lymb slimmed v11 J1 stalk radius (Ø106 mm OD, RS03 Ø98 BCD)
+[let J1_BORE_R 54.0]                    ; behind-flank clearance bore (+1 mm)
+[let J1_OPEN_R 50.5]                    ; flank breathing opening
+[let J1_BEZEL_R 53.0]                   ; shoulder yoke reference radius for bezel
+[let R_COLLAR 74.0]                     ; shoulder collar crown reference above SHOULDER_Z
 [let CHEST_ZB [- WAIST_LEAN_Z [* 0.55 RS04_D]]]          ; 132.148
 [let CHEST_Z1 [+ SHOULDER_Z R_COLLAR]]                   ; 522.26 (shoulder collar crown)
 [let CLAVICLE_Z 520.0]                                   ; low clavicle crown (+15.7 mm above 504.3 mm deltoid top)
