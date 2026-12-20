@@ -16,7 +16,7 @@
 [let C0402 "Capacitor_SMD:C_0402_1005Metric"]
 [let C0603 "Capacitor_SMD:C_0603_1608Metric"]
 [let C0805 "Capacitor_SMD:C_0805_2012Metric"]
-[let SOD323 "Diode_SMD:D_SOD-323"]
+[let SOD123 "Diode_SMD:D_SOD-123"]
 
 [let part [fn [ref lib val fp pins]
   #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
@@ -29,6 +29,14 @@
 ;; ==== mating connectors: J1 (remote GH-8) & J2 (locked B.Cu 2x4 stacker to nerv J7) ====
 [part "J1" "Connector_Generic_MountingPin:Conn_01x08_MountingPin" "SM08B-GHS-TB (remote GH-8)" "Connector_JST:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
   #["1" "GND" "2" "STOP_NC" "3" "BTN_PWR" "4" "+5V" "5" "I2C_SDA" "6" "I2C_SCL" "7" "PANEL_INT" "8" "ARM_STAT" "MP" "GND"]]
+
+;; ESD TVS arrays on J1 remote harness (TI TPD4E05U06DQAR, USON-10 flow-through)
+[part "U5" "Power_Protection:TPD4E05U06DQA" "TPD4E05U06DQAR" "Package_SON:USON-10_2.5x1.0mm_P0.5mm"
+  #["1" "STOP_NC" "2" "BTN_PWR" "3" "GND" "4" "+5V" "5" "I2C_SDA"
+    "6" "I2C_SDA" "7" "+5V" "8" "GND" "9" "BTN_PWR" "10" "STOP_NC"]]
+[part "U6" "Power_Protection:TPD4E05U06DQA" "TPD4E05U06DQAR" "Package_SON:USON-10_2.5x1.0mm_P0.5mm"
+  #["1" "I2C_SCL" "2" "PANEL_INT" "3" "GND" "4" "ARM_STAT" "5" "GND"
+    "6" "GND" "7" "ARM_STAT" "8" "GND" "9" "PANEL_INT" "10" "I2C_SCL"]]
 
 [part "J2" "Connector_Generic:Conn_02x04_Odd_Even" "TSW-204-07-G-D (mates nerv J7)" "Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Vertical"
   #["1" "GND" "2" "STOP_NC" "3" "BTN_PWR" "4" "+5V" "5" "I2C_SDA" "6" "I2C_SCL" "7" "PANEL_INT" "8" "ARM_STAT"]]
@@ -79,11 +87,11 @@
   #["1" "EPD_GDR" "2" "EPD_RESE" "3" "EPD_SW"]]
 [part "R1" "Device:R" "2.2 1% (RESE)" R0603 #["1" "EPD_RESE" "2" "GND"]]
 [part "R3" "Device:R" "10k" R0402 #["1" "EPD_GDR" "2" "GND"]]
-[part "L1" "Device:L" "47uH 0.5A (CDRH2D18/PNR3015)" "Inductor_SMD:L_0805_2012Metric"
+[part "L1" "Device:L" "47uH 0.5A (CDRH2D18/PNR3015)" "Inductor_SMD:L_Changjiang_FNR3015S"
   #["1" "+3V3" "2" "EPD_SW"]]
-[part "D1" "Device:D_Schottky" "MBR0530T1G (boost)" SOD323 #["1" "EPD_PREVGH" "2" "EPD_SW"]]
-[part "D2" "Device:D_Schottky" "MBR0530T1G (charge pump)" SOD323 #["1" "EPD_C_MID" "2" "EPD_PREVGL"]]
-[part "D3" "Device:D_Schottky" "MBR0530T1G (clamp)" SOD323 #["1" "GND" "2" "EPD_C_MID"]]
+[part "D1" "Device:D_Schottky" "MBR0530T1G (boost)" SOD123 #["1" "EPD_PREVGH" "2" "EPD_SW"]]
+[part "D2" "Device:D_Schottky" "MBR0530T1G (charge pump)" SOD123 #["1" "EPD_C_MID" "2" "EPD_PREVGL"]]
+[part "D3" "Device:D_Schottky" "MBR0530T1G (clamp)" SOD123 #["1" "GND" "2" "EPD_C_MID"]]
 
 [cfp "C3" "1u 50V" C0603 "EPD_SW" "EPD_C_MID"]
 [cfp "C4" "1u 50V" C0603 "EPD_PREVGH" "GND"]
@@ -112,8 +120,10 @@
 [EcadPlace "H3" 3.50 52.50 0.0]
 [EcadPlace "H4" 81.50 52.50 0.0]
 
-;; Remote GH-8 harness receptacle (top edge, clear of key slot & J2)
+;; Remote GH-8 harness receptacle (top edge, clear of key slot & J2) + ESD TVS arrays
 [EcadPlace "J1" 52.00 3.80 180.0]
+[EcadPlaceBack "U5" 49.00 9.80 0.0]
+[EcadPlaceBack "U6" 55.50 9.80 0.0]
 
 ;; Locked stacking header J2 on B.Cu (mates nerv J7 at Pin 1 = (73.50, 9.00))
 [EcadPlaceBack "J2" 73.50 9.00 90.0]
@@ -136,15 +146,15 @@
 
 ;; E-Ink FPC socket + SSD1680 boost network on B.Cu (left edge, panel wraps from F.Cu)
 [EcadPlaceBack "J3" 12.00 28.00 90.0]
-[EcadPlaceBack "Q1" 19.00 10.50 0.0]
-[EcadPlaceBack "R1" 24.50 10.50 0.0]
-[EcadPlaceBack "R3" 24.50 13.50 0.0]
-[EcadPlaceBack "L1" 19.00 15.00 0.0]
-[EcadPlaceBack "D1" 24.50 17.50 0.0]
-[EcadPlaceBack "D2" 19.00 19.00 0.0]
-[EcadPlaceBack "D3" 29.00 15.00 0.0]
-[EcadPlaceBack "C3" 29.00 10.50 0.0]
-[EcadPlaceBack "C4" 29.00 19.00 0.0]
+[EcadPlaceBack "Q1" 19.00 9.00 0.0]
+[EcadPlaceBack "R1" 25.50 9.00 0.0]
+[EcadPlaceBack "R3" 25.50 12.20 0.0]
+[EcadPlaceBack "L1" 19.00 13.60 0.0]
+[EcadPlaceBack "D1" 26.00 16.50 0.0]
+[EcadPlaceBack "D2" 19.50 18.50 0.0]
+[EcadPlaceBack "D3" 31.50 14.00 0.0]
+[EcadPlaceBack "C3" 31.50 9.00 0.0]
+[EcadPlaceBack "C4" 31.50 19.50 0.0]
 [EcadPlaceBack "C5" 19.00 39.50 0.0]
 [EcadPlaceBack "C6" 24.50 35.50 0.0]
 [EcadPlaceBack "C7" 29.50 39.50 0.0]
