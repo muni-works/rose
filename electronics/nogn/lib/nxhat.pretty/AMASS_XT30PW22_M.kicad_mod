@@ -1,0 +1,18 @@
+(footprint "AMASS_XT30PW22_M"
+  (version 20241229)
+  (generator "gen_lib.py")
+  (layer "F.Cu")
+  (descr "Amass XT30PW(2+2)-M.G, 1 VBUS 2 GND 3 CAN_H 4 CAN_L (torc A24 map); mating face at -x")
+  (attr smd)
+  (property "Reference" "REF**" (at 0 -9.30 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+  (property "Value" "AMASS_XT30PW22_M" (at 0 9.30 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+  (fp_rect (start -11.730 -3.500) (end 0.800 12.000) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))
+  (fp_rect (start -12.230 -4.000) (end 1.300 12.500) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))
+  (fp_circle (center -6.600 -7.800) (end -6.450 -7.800) (stroke (width 0.15) (type solid)) (fill yes) (layer "F.SilkS"))
+  (pad "1" thru_hole circle (at 0.000 0.000) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask"))
+  (pad "2" thru_hole circle (at 0.000 5.000) (size 3.200 3.200) (drill 1.900) (layers "*.Cu" "*.Mask"))
+  (pad "3" thru_hole circle (at -1.230 8.850) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask"))
+  (pad "4" thru_hole circle (at -3.230 8.850) (size 1.600 1.600) (drill 1.000) (layers "*.Cu" "*.Mask"))
+  (model "${KIPRJMOD}/../lib/nxhat.3dshapes/XT30PW-M.step"
+    (offset (xyz -8.5 -2.5 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+)

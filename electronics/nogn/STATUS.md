@@ -1,0 +1,24 @@
+# nogn status
+
+8-layer Jetson Orin NX head carrier board (`85 x 56 mm`, `electronics/nogn/`). Forked from `nx-hat` on 2026-12-17 (`nogn.loon`); legacy Python scripts and intermediate routing snapshots have been removed in favor of the pure `vcad` / Loon / Rust stack (`PORT_PLAN.md`).
+
+## Current state
+
+- **Schematic & libraries (`nogn.loon`, `nogn.kicad_sch`, `lib/nxhat.pretty/`)**:
+  - Added datasheet-verified `LAN7801` exposed-pad footprint (`Microchip_QFN-64-1EP_9x9mm_P0.5mm_EP6.1x6.1mm`) and updated `TPS26631` eFuse divider/limit values (`R807`, `R808`).
+  - Split `M2_M_Key_2230` and `M2_E_Key_2230` courtyards around the connectors (`COURTYARD_CLEANUP.md`).
+  - Swapped `Q800` (`BSS138` -> Nexperia `NX3008NBK`, 1.8 V gate margin) and `D808` (`SMAJ58A` -> `SMAJ51A`, clamps below `TPS26631` 75 V 10 ms abs max while clearing 55 V `torc` regen).
+- **Layout (`board/nogn_routed.kicad_pcb`)**:
+  - 8-layer stackup (`F.Cu`, `In1.Cu` GND, `In2.Cu`, `In3.Cu`, `In4.Cu` GND, `In5.Cu`, `In6.Cu`, `B.Cu`), 339 footprints, 1,805 pads, 3,900 trace segments, 1,116 vias.
+  - Refreshed `J31`, `J701`, and `U850` footprints on board and resolved 6 `U850` copper hits.
+  - Routed all 268/268 nets with 0 hard DRC errors, 0 unstitched pads, 0 `SameNetBypass`, and 0 dangling trace endpoints.
+  - Moved `C55` out of `J810` keepout (`(38.87, 2.70)` rot 270° / KiCad 90°), jogged `PCIE_RX0_P`, routed `+3V3_M2` around keepout, and stitched `C55.2` with a blind `F.Cu–In1.Cu` GND via (0 hits in `J810`/`J811` keepouts).
+  - Stripped stale pre-routing `In1.Cu`/`In4.Cu` `filled_polygon` caches so KiCad refills cleanly on `B` and `vcad fab-prep` pours fresh copper planes.
+- **Verification**:
+  - `vcad fab-prep --skip-routing --skip-prune --skip-svg` (zero waivers): `0` route-attributable violations, `connectivity: complete`, 33-file fab package (fresh `In1_Cu.gbr`/`In4_Cu.gbr`, 5 span-split drill files, BOM, PnP).
+
+## Open calls before fab release
+
+- Via-in-pad (filled + capped) fab cost vs blind-via stackup.
+- Final KiCad visual inspection pass before committing generated fab outputs.
+- Optional BOM consolidation: `Q30` and `Q790` (`BSS138` on 1.8 V gates) can take the same `NX3008NBK` drop-in swap.

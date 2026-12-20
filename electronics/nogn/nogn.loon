@@ -1,0 +1,979 @@
+;; nerv NX hat v0.1 (also the skul/cortex head carrier) - the circuit as loon.
+;;
+;; Every part is a KiCad library symbol [EcadSymbol ref "Library:Symbol" value footprint x y rot];
+;; parts KiCad lacks are in lib/nxhat.kicad_sym (lib/gen_syms.py, pins from the TI datasheets).
+;; Connectivity is data: [EcadConn net "REF.PIN"]. Build: ./build.sh. Notes: DESIGN.md, OPEN.md.
+;;
+;; Stuffing: blocks between ";; @head-only" / ";; @nerv-only" and ";; @end" are DNP in the other
+;; variant (stuff.py, VARIANTS.md). Everything else is fitted in both.
+
+[let R0402 "Resistor_SMD:R_0402_1005Metric"]
+[let R0603 "Resistor_SMD:R_0603_1608Metric"]   ;; 75 V working: anything on VWIDE / dock / VBAT
+[let C0402 "Capacitor_SMD:C_0402_1005Metric"]
+[let C0603 "Capacitor_SMD:C_0603_1608Metric"]
+[let C0805 "Capacitor_SMD:C_0805_2012Metric"]
+[let C1206 "Capacitor_SMD:C_1206_3216Metric"]
+[let C1210 "Capacitor_SMD:C_1210_3225Metric"]
+[let R2512 "Resistor_SMD:R_2512_6332Metric"]
+[let SON8 "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
+[let D123 "Diode_SMD:D_SOD-123"]
+
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+[let r [fn [ref val a b] [part ref "Device:R" val R0402 #["1" a "2" b]]]]
+[let c [fn [ref val a b] [part ref "Device:C" val C0402 #["1" a "2" b]]]]
+[let cfp [fn [ref val fp a b] [part ref "Device:C" val fp #["1" a "2" b]]]]
+[let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
+
+;; ======================================================================= module
+[part "U1" "nxhat:SODIMM260_ORIN" "Jetson Orin Nano/NX module (BYO)" "nxhat:SODIMM-260_Jetson_P3768bound"
+  #["1" "GND" "102" "GND" "107" "GND" "113" "GND" "119" "GND" "125" "GND"
+    "129" "GND" "13" "GND" "132" "GND" "135" "GND" "138" "GND" "14" "GND"
+    "141" "GND" "144" "GND" "146" "GND" "147" "GND" "152" "GND" "153" "GND"
+    "158" "GND" "159" "GND" "164" "GND" "165" "GND" "170" "GND" "171" "GND"
+    "176" "GND" "177" "GND" "19" "GND" "2" "GND" "20" "GND" "200" "GND"
+    "201" "GND" "208" "FAN_TACH" "214" "FORCE_REC" "231" "GND" "237" "POWER_EN" "241" "GND"
+    "242" "GND" "243" "GND" "244" "GND" "245" "GND" "246" "GND" "247" "GND"
+    "248" "GND" "249" "GND" "25" "GND" "250" "GND" "251" "+5V_MOD" "252" "+5V_MOD"
+    "253" "+5V_MOD" "254" "+5V_MOD" "255" "+5V_MOD" "256" "+5V_MOD" "257" "+5V_MOD" "258" "+5V_MOD"
+    "259" "+5V_MOD" "26" "GND" "260" "+5V_MOD" "31" "GND" "32" "GND" "37" "GND"
+    "38" "GND" "43" "GND" "44" "GND" "49" "GND" "50" "GND" "55" "GND"
+    "56" "GND" "61" "GND" "62" "GND" "67" "GND" "68" "GND" "7" "GND"
+    "73" "GND" "74" "GND" "79" "GND" "8" "GND" "80" "GND" "85" "GND"
+    "86" "GND" "9" "CAM0_CK_N" "11" "CAM0_CK_P" "16" "CAM0_D1_N" "18" "CAM0_D1_P" "213" "CAM0_SCL" "215" "CAM0_SDA" "22" "CAM1_D0_N"
+    "24" "CAM1_D0_P" "28" "CAM1_CK_N" "30" "CAM1_CK_P" "34" "CAM1_D1_N" "36" "CAM1_D1_P" "4" "CAM0_D0_N"
+    "6" "CAM0_D0_P" "189" "PD_SCL" "191" "PD_SDA" "193" "I2S_DOUT" "197" "I2S_FS"
+    "236" "DBG_TX" "238" "DBG_RX" "199" "I2S_SCLK" "109" "USBC_DN" "111" "USBC_DP" "115" "HUB_UP_DN" "117" "HUB_UP_DP"
+    "131" "PCIE_RX0_N" "133" "PCIE_RX0_P" "134" "PCIE_TX0_N" "136" "PCIE_TX0_P" "137" "PCIE_RX1_N" "139" "PCIE_RX1_P"
+    "140" "PCIE_TX1_N" "142" "PCIE_TX1_P" "148" "PCIE_TX2_N" "149" "PCIE_RX2_N" "150" "PCIE_TX2_P" "151" "PCIE_RX2_P"
+    "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
+    "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_RUN_1V8"
+    "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "PWR_HOLD" "128" "PD_IRQ"
+    "206" "FAN_PWM_1V8" "211" "HDQ_1V8"
+    "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
+    "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
+[r "R1" "100k" "POWER_EN" "GND"]
+[part "J1" "Connector_Generic:Conn_01x02" "force recovery (short to enter)" "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical"
+  #["1" "FORCE_REC" "2" "GND"]]
+[flag "PF1" "GND"]
+[flag "PF2" "+5V_MOD"]
+
+;; wake: any system power (VSYS_OR: pack on, USB-C PD or chuk 48 V) OR the 12 V buck up (DOCK_PGOOD) OR module hold -> POWER_EN
+[part "D1" "Device:D_Schottky" "BAT54" D123
+  #["2" "VSYS_OK" "1" "POWER_EN"]]
+[r "R3" "100k" "VSYS_OR" "VSYS_OK"]
+[r "R4" "39k" "VSYS_OK" "GND"]   ;; 12.6 V -> 3.5 V, 9 V -> 2.5 V
+[part "D2" "Device:D_Schottky" "BAT54" D123
+  #["2" "DOCK_PGOOD" "1" "POWER_EN"]]
+[part "D3" "Device:D_Schottky" "BAT54" D123
+  #["2" "PWR_HOLD3" "1" "POWER_EN"]]
+[part "U2" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 PWR_HOLD 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+1V8" "2" "PWR_HOLD" "3" "GND" "4" "PWR_HOLD3" "5" "+3V3"]]
+[r "R2" "100k" "PWR_HOLD" "GND"]
+[c "C1" "100n" "+1V8" "GND"]
+[c "C2" "100n" "+3V3" "GND"]
+
+;; ======================================================================= wide buck 9-58 V -> 12 V, LM5145
+;; SNVSAI4B: fsw 300 kHz (Eq 3: RRT = 1e4/300 = 33.2k); UVLO on 10 V / off 9 V (Eq 1-2: RUV1 = 1 V/10 uA
+;; = 100k, RUV2 = 100k*1.2/(10-1.2) = 13.7k); VOUT = 0.8*(1+140k/10k) = 12.0 V; L 15 uH -> dIL 2.1 A
+;; at 58 V; ILIM RDS(on) mode Eq 6: (7 A - 1.06 A)*12.1 mR/200 uA = 357R, CILIM = 6 ns/357R = 18p;
+;; SS 47n -> 3.8 ms; comp network est (verify with the LM5145 quickstart calculator). See DESIGN.md.
+;; Below ~13 V in it runs in dropout: V12 follows VWIDE minus drop.
+[part "U3" "nxhat:LM5145" "LM5145RGYR" "Package_DFN_QFN:Texas_RGY_R-PVQFN-N20_EP2.05x3.05mm_ThermalVias"
+  #["20" "VWIDE" "1" "WB_UVLO" "2" "WB_RT" "3" "WB_SS" "4" "WB_COMP" "5" "WB_FB" "8" "GND"
+    "17" "WB_BST" "18" "WB_HO" "19" "WB_SW" "13" "WB_LO" "11" "WB_ILIM" "14" "WB_VCC" "10" "DOCK_PGOOD"
+    "6" "GND" "12" "GND" "21" "GND"]]
+[part "R10" "Device:R" "100k" R0603
+  #["1" "VWIDE" "2" "WB_UVLO"]]
+[r "R11" "13.7k" "WB_UVLO" "GND"]
+[r "R12" "33.2k" "WB_RT" "GND"]
+[c "C10" "47n" "WB_SS" "GND"]
+[r "R13" "140k" "V12" "WB_FB"]
+[r "R14" "10k" "WB_FB" "GND"]
+;; Type-III comp, COMP.md (SNVSAI4B Eq 15-16, Table 9-4): fc ~33 kHz, PM ~62 deg
+[r "R15" "63.4k" "WB_COMP" "WB_CZ"]
+[c "C11" "1.2n C0G" "WB_CZ" "WB_FB"]
+[c "C12" "15p C0G" "WB_COMP" "WB_FB"]
+[r "R18" "5.23k" "V12" "WB_RC3"]
+[c "C28" "270p C0G" "WB_RC3" "WB_FB"]
+[cfp "C27" "22u 25V X5R" C1210 "V12" "GND"]
+[cfp "C792" "22u 25V X5R" C1210 "V12" "GND"]
+[cfp "C13" "100n 25V" C0603 "WB_BST" "WB_SW"]
+[cfp "C14" "1u 25V" C0603 "WB_VCC" "GND"]
+[r "R16" "357" "WB_ILIM" "WB_SW"]
+[c "C15" "18p" "WB_ILIM" "GND"]
+[r "R17" "10k" "+3V3" "DOCK_PGOOD"]
+[part "Q1" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V HS" SON8
+  #["4" "WB_HO" "5" "VWIDE" "1" "WB_SW" "2" "WB_SW" "3" "WB_SW"]]
+[part "Q2" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V LS" SON8
+  #["4" "WB_LO" "5" "WB_SW" "1" "GND" "2" "GND" "3" "GND"]]
+[part "L1" "Device:L" "10u XAL7070-103 (Isat ~10 A, verify ripple / raise fsw)" "Inductor_SMD:L_Coilcraft_XAL7070-XXX"
+  #["1" "WB_SW" "2" "V12"]]
+[cfp "C16" "2.2u 100V" C1210 "VWIDE" "GND"]
+[cfp "C17" "2.2u 100V" C1210 "VWIDE" "GND"]
+[cfp "C18" "2.2u 100V" C1210 "VWIDE" "GND"]
+[cfp "C19" "4.7u 100V X7S" C1210 "VWIDE" "GND"]
+[cfp "C793" "4.7u 100V X7S" C1210 "VWIDE" "GND"]
+[cfp "C20" "22u 25V" C1210 "V12" "GND"]
+[cfp "C21" "22u 25V" C1210 "V12" "GND"]
+[cfp "C22" "22u 25V" C1210 "V12" "GND"]
+[cfp "C23" "22u 25V" C1210 "V12" "GND"]
+[flag "PF3" "VWIDE"]
+[flag "PF4" "V12"]
+
+;; ideal-diode OR: V12 (dock / nerv VBAT) and charger VSYS -> VSYS_OR. LM74700 (SNOSD17), N-FET source on ANODE.
+[part "U4" "Power_Management:LM74700" "LM74700QDBVRQ1" "Package_TO_SOT_SMD:SOT-23-6"
+  #["6" "V12" "4" "VSYS_OR" "5" "OR1_G" "3" "V12" "1" "OR1_CAP" "2" "GND"]]
+[c "C24" "100n" "OR1_CAP" "V12"]
+[part "Q3" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "OR1_G" "1" "V12" "2" "V12" "3" "V12" "5" "VSYS_OR"]]
+[cfp "C25" "22u 25V" C1210 "VSYS_OR" "GND"]
+[cfp "C26" "22u 25V" C1210 "VSYS_OR" "GND"]
+[flag "PF5" "VSYS_OR"]
+
+;; ======================================================================= rails from VSYS_OR (9-12.6 V)
+;; TPS56C215 (SLVSD05): VREF 0.6 V; MODE RM_H 82k / RM_L 51k = DCM, ILIM, 800 kHz (Table 6-3);
+;; EN divider 100k/22k -> on above ~6.7 V; SS 22n. +5V_MOD feeds VDD_IN (5 V: safe for Nano and NX).
+[part "U5" "nxhat:TPS56C215" "TPS56C215RNNR 5V0 VDD_IN" "Package_DFN_QFN:Texas_RNN0018A"
+  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "M5_EN" "14" "M5_SS" "18" "M5_MODE" "13" "M5_FB" "12" "GND"
+    "1" "M5_BOOT" "6" "M5_SW" "7" "M5_SW" "17" "M5_VREG" "16" "M5_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
+[r "R20" "100k" "VSYS_OR" "M5_EN"]
+[r "R21" "22k" "M5_EN" "GND"]
+[c "C30" "22n" "M5_SS" "GND"]
+[r "R22" "82k" "M5_VREG" "M5_MODE"]
+[r "R23" "51k" "M5_MODE" "GND"]
+[cfp "C31" "4.7u" C0603 "M5_VREG" "GND"]
+[c "C32" "100n" "M5_BOOT" "M5_SW"]
+[r "R24" "73.2k" "+5V_MOD" "M5_FB"]
+[r "R25" "10k" "M5_FB" "GND"]
+[r "R26" "100k" "+5V_MOD" "M5_PG"]
+[part "L2" "Device:L" "1.5u 12A (XAL6030-152 class)" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
+  #["1" "M5_SW" "2" "+5V_MOD"]]
+[cfp "C33" "10u 25V" C1206 "VSYS_OR" "GND"]
+[cfp "C34" "10u 25V" C1206 "VSYS_OR" "GND"]
+[cfp "C35" "47u 10V" C1210 "+5V_MOD" "GND"]
+[cfp "C36" "47u 10V" C1210 "+5V_MOD" "GND"]
+[cfp "C37" "47u 10V" C1210 "+5V_MOD" "GND"]
+
+[part "U6" "nxhat:TPS56C215" "TPS56C215RNNR 5V0 periph" "Package_DFN_QFN:Texas_RNN0018A"
+  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "P5_EN" "14" "P5_SS" "18" "P5_MODE" "13" "P5_FB" "12" "GND"
+    "1" "P5_BOOT" "6" "P5_SW" "7" "P5_SW" "17" "P5_VREG" "16" "P5_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
+[r "R30" "100k" "VSYS_OR" "P5_EN"]
+[r "R31" "22k" "P5_EN" "GND"]
+[c "C40" "22n" "P5_SS" "GND"]
+[r "R32" "82k" "P5_VREG" "P5_MODE"]
+[r "R33" "51k" "P5_MODE" "GND"]
+[cfp "C41" "4.7u" C0603 "P5_VREG" "GND"]
+[c "C42" "100n" "P5_BOOT" "P5_SW"]
+[r "R34" "73.2k" "+5V" "P5_FB"]
+[r "R35" "10k" "P5_FB" "GND"]
+[r "R36" "100k" "+5V" "P5_PG"]
+[part "L3" "Device:L" "1.5u 12A" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
+  #["1" "P5_SW" "2" "+5V"]]
+[cfp "C43" "10u 25V" C1206 "VSYS_OR" "GND"]
+[cfp "C44" "47u 10V" C1210 "+5V" "GND"]
+[cfp "C45" "47u 10V" C1210 "+5V" "GND"]
+[flag "PF6" "+5V"]
+
+[part "U7" "nxhat:TPS56C215" "TPS56C215RNNR 3V3 M.2" "Package_DFN_QFN:Texas_RNN0018A"
+  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "M2_EN" "14" "M2_SS" "18" "M2_MODE" "13" "M2_FB" "12" "GND"
+    "1" "M2_BOOT" "6" "M2_SW" "7" "M2_SW" "17" "M2_VREG" "16" "M2_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
+[r "R40" "100k" "VSYS_OR" "M2_EN"]
+[r "R41" "22k" "M2_EN" "GND"]
+[c "C50" "22n" "M2_SS" "GND"]
+[r "R42" "82k" "M2_VREG" "M2_MODE"]
+[r "R43" "51k" "M2_MODE" "GND"]
+[cfp "C51" "4.7u" C0603 "M2_VREG" "GND"]
+[c "C52" "100n" "M2_BOOT" "M2_SW"]
+[r "R44" "45.3k" "+3V3_M2" "M2_FB"]
+[r "R45" "10k" "M2_FB" "GND"]
+[r "R46" "100k" "+3V3_M2" "M2_PG"]
+[part "L4" "Device:L" "1u 12A" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
+  #["1" "M2_SW" "2" "+3V3_M2"]]
+[cfp "C53" "10u 25V" C1206 "VSYS_OR" "GND"]
+[cfp "C54" "47u 10V" C1210 "+3V3_M2" "GND"]
+[cfp "C55" "47u 10V" C1210 "+3V3_M2" "GND"]
+[flag "PF7" "+3V3_M2"]
+
+;; +3V3 logic: TPS629210 (SLVSGE0B) from +5V, MODE low = auto PFM, external FB: 0.6*(1+453k/100k) = 3.32 V
+[part "U8" "nxhat:TPS629210" "TPS629210DRLR" "Package_TO_SOT_SMD:SOT-583-8"
+  #["6" "+5V" "7" "L33_EN" "8" "GND" "5" "GND" "4" "L33_SW" "3" "+3V3" "1" "L33_FB" "2" "L33_PG"]]
+[r "R50" "100k" "+5V" "L33_EN"]
+[r "R51" "453k" "+3V3" "L33_FB"]
+[r "R52" "100k" "L33_FB" "GND"]
+[r "R53" "100k" "+3V3" "L33_PG"]
+[part "L5" "Device:L" "0.47u 2A" "Inductor_SMD:L_0805_2012Metric"
+  #["1" "L33_SW" "2" "+3V3"]]
+[cfp "C60" "10u 10V" C0603 "+5V" "GND"]
+[cfp "C61" "22u 6.3V" C0805 "+3V3" "GND"]
+[cfp "C62" "22u 6.3V" C0805 "+3V3" "GND"]
+[flag "PF8" "+3V3"]
+
+;; +1V8 for the module-side IO of the translators, mute status, fan tach
+[part "U9" "Regulator_Linear:AP2112K-1.8" "AP2112K-1.8" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "+3V3" "3" "+3V3" "2" "GND" "5" "+1V8"]]
+[c "C63" "1u" "+3V3" "GND"]
+[c "C64" "1u" "+1V8" "GND"]
+
+;; ======================================================================= head power: USB-C PD, charger, pack protector
+;; USB-C sink, TPS25751D (SLVSH93A). AlwaysEnableSink boot (Table 8-6: ADCIN1 = 7 tie LDO_3V3, ADCIN2 = 5 tie
+;; LDO_1V5, I2C index #1): sink path on at once, PD from the EEPROM patch on I2Cc. The module, not the PD
+;; controller, manages the BQ25713 (one I2C master on I2C1). Config spec: TPS25751_CONFIG.md.
+[part "J11" "Connector:USB_C_Receptacle_USB2.0_16P" "USB-C PD in (20 V / 5 A, e-marked cable for 100 W)" "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+  #["A4" "VBUS_C" "A9" "VBUS_C" "B4" "VBUS_C" "B9" "VBUS_C" "A1" "GND" "A12" "GND" "B1" "GND" "B12" "GND" "S1" "GND"
+    "A5" "CC1" "B5" "CC2" "A6" "USBC_DP" "B6" "USBC_DP" "A7" "USBC_DN" "B7" "USBC_DN"]]
+[part "D12" "Device:D_TVS" "SMBJ24A" "Diode_SMD:D_SMB"
+  #["1" "GND" "2" "VBUS_C"]]
+[part "U11" "Power_Protection:USBLC6-2SC6" "USBLC6-2SC6 USB-C data" "Package_TO_SOT_SMD:SOT-23-6"
+  #["1" "USBC_DP" "6" "USBC_DP" "3" "USBC_DN" "4" "USBC_DN" "2" "GND" "5" "VBUS_C"]]
+;; KiCad's REF0038A land merges pins 20-22, 23-25, 32-33, 34-35; EP 39 = GND, EP 40 = DRAIN (SLVSH93A 10.2)
+[part "U12" "nxhat:TPS25751D" "TPS25751DREFR" "Package_DFN_QFN:Texas_REF0038A_WQFN-38-2EP_6x4mm_P0.4"
+    #["23" "VBUS_C" "28" "CC1" "29" "CC2" "26" "GND" "27" "GND" "39" "GND" "40" "PD_DRAIN"
+    "38" "+3V3" "34" "GND" "32" "PD_VBUS5" "2" "PD_3V3" "3" "PD_1V5" "1" "PD_3V3" "4" "PD_1V5"
+    "20" "VBUS_PD" "15" "PD_DRAIN" "30" "PD_DRAIN"
+    "9" "PD_SCL" "8" "PD_SDA" "10" "PD_IRQ" "17" "PDC_SCL" "16" "PDC_SDA" "18" "PDC_IRQ"
+    "5" "GND" "6" "GND" "7" "GND" "19" "GND" "36" "GND" "37" "GND" "13" "GND"
+    "11" "GND" "12" "GND" "14" "GND" "31" "GND"]]
+[c "C70" "330p" "CC1" "GND"]
+[c "C71" "330p" "CC2" "GND"]
+[cfp "C72" "10u 6.3V" C0603 "PD_3V3" "GND"]
+[cfp "C73" "10u 6.3V" C0603 "PD_1V5" "GND"]
+[cfp "C74" "1u 25V" C0603 "PD_VBUS5" "GND"]
+[cfp "C75" "10u 35V" C1206 "VBUS_C" "GND"]
+[cfp "C76" "10u 35V" C1206 "VBUS_PD" "GND"]
+;; PPHV bulk 47 uF nominal (SLVSH93A 6.4)
+[cfp "C98" "22u 35V X5R" C1210 "VBUS_PD" "GND"]
+[cfp "C791" "22u 35V X5R" C1210 "VBUS_PD" "GND"]
+[c "C77" "100n" "+3V3" "GND"]
+[cfp "C99" "10u 6.3V" C0603 "+3V3" "GND"]
+[r "R60" "2.2k" "+3V3" "PD_SCL"]
+[r "R61" "2.2k" "+3V3" "PD_SDA"]
+[r "R62" "10k" "+1V8" "PD_IRQ"]
+[r "R63" "2.2k" "PD_3V3" "PDC_SCL"]
+[r "R64" "2.2k" "PD_3V3" "PDC_SDA"]
+[r "R65" "10k" "PD_3V3" "PDC_IRQ"]
+[part "U13" "Memory_EEPROM:24LC02" "24LC512 (64 KB PD patch, I2C 0x50)" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+  #["1" "GND" "2" "GND" "3" "GND" "4" "GND" "8" "PD_3V3" "5" "PDC_SDA" "6" "PDC_SCL" "7" "GND"]]
+[c "C78" "100n" "PD_3V3" "GND"]
+[flag "PF10" "VBUS_C"]
+[flag "PF11" "VBUS_PD"]
+
+;; Head battery is a smart pack (Cam 2026-12-17): charger + protector live in the pack (skul). nogn only
+;; (1) offers a charge source CHG_VIN = ideal-diode OR of USB-C PD (VBUS_PD) and PoE 12 V (V12), up to 2 A on a
+;; JST-PH, and (2) takes the pack's protected output VBAT into VSYS_OR through an ideal diode. Pack talks SMBus on
+;; Pack rev C (hart SKUL-PACK.md): XT30(2+2) pin 1 VBAT, 2 GND, S1 PACK_CHG in (<= 2 A), S2 HDQ (BQ34Z100-G1, 3.3 V,
+;; 10k pull-up here). HDQ -> module GPIO09 (pin 211) through a BSS138 open-drain shifter. Pack wakes on S1 or its button.
+[part "U17" "Power_Management:LM74700" "LM74700QDBVRQ1 PD->CHG" "Package_TO_SOT_SMD:SOT-23-6"
+  #["6" "VBUS_PD" "4" "CHG_VIN" "5" "OR3_G" "3" "VBUS_PD" "1" "OR3_CAP" "2" "GND"]]
+[part "Q18" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "OR3_G" "1" "VBUS_PD" "2" "VBUS_PD" "3" "VBUS_PD" "5" "CHG_VIN"]]
+[part "U18" "Power_Management:LM74700" "LM74700QDBVRQ1 dock->CHG" "Package_TO_SOT_SMD:SOT-23-6"
+  #["6" "V12" "4" "CHG_VIN" "5" "OR4_G" "3" "V12" "1" "OR4_CAP" "2" "GND"]]
+[part "Q19" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "OR4_G" "1" "V12" "2" "V12" "3" "V12" "5" "CHG_VIN"]]
+[c "C94" "100n" "OR3_CAP" "VBUS_PD"]
+[c "C95" "100n" "OR4_CAP" "V12"]
+[cfp "C96" "10u 35V" C1206 "CHG_VIN" "GND"]
+[flag "PF16" "CHG_VIN"]
+[part "F1" "Device:Polyfuse" "2A hold, 24V" "Fuse:Fuse_1812_4532Metric" #["1" "CHG_VIN" "2" "PACK_CHG"]]
+[part "J12" "Connector_Generic:Conn_01x04" "smart pack: XT30PW(2+2) VBAT GND PACK_CHG HDQ (S1 rating at 2 A: verify)" "nxhat:AMASS_XT30PW22_M"
+  #["1" "VBAT" "2" "GND" "3" "PACK_CHG" "4" "PACK_HDQ"]]
+[part "Q790" "Transistor_FET:BSS138" "BSS138 HDQ 1.8 <-> 3.3 V" "Package_TO_SOT_SMD:SOT-23" #["1" "+1V8" "2" "HDQ_1V8" "3" "PACK_HDQ"]]
+[r "R796" "10k" "PACK_HDQ" "+3V3"]
+[r "R797" "10k" "HDQ_1V8" "+1V8"]
+[part "D17" "Device:D_TVS" "SMBJ15A" "Diode_SMD:D_SMB" #["1" "GND" "2" "VBAT"]]
+;; pack VBAT -> VSYS_OR ideal diode
+[part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "Package_TO_SOT_SMD:SOT-23-6"
+  #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "VBAT" "1" "OR2_CAP" "2" "GND"]]
+[part "Q15" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["4" "OR2_G" "1" "VBAT" "2" "VBAT" "3" "VBAT" "5" "VSYS_OR"]]
+[c "C790" "100n" "OR2_CAP" "VBAT"]
+[flag "PF14" "VBAT"]
+;; ======================================================================= head peripherals
+;; mic mute: DPDT slide. Pole A drives the TPS22918 ON (XVF3800 power), no GPIO in the path.
+;; Pole B reports to a module GPIO through 1k (read-only status). Muted = unpowered.
+[part "SW1" "nxhat:SW_DPDT" "mic mute DPDT slide" "Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN"
+  #["2" "MIC_ON" "1" "+3V3" "5" "MUTE_SW" "4" "GND" "6" "+1V8"]]
+[r "R110" "100k" "MIC_ON" "GND"]
+[r "R111" "1k" "MUTE_SW" "MUTE_STATUS"]
+[part "U20" "nxhat:TPS22918" "TPS22918DBVR" "Package_TO_SOT_SMD:SOT-23-6"
+  #["1" "+5V" "3" "MIC_ON" "2" "GND" "6" "MIC_5V" "5" "MIC_5V"]]
+[c "C110" "1u" "+5V" "GND"]
+[cfp "C111" "1u" C0402 "MIC_5V" "GND"]
+[part "J20" "Connector_Generic:Conn_01x04" "XVF3800 mic array USB (5V D- D+ GND)" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
+  #["1" "MIC_5V" "2" "XVF_DN" "3" "XVF_DP" "4" "GND"]]
+
+;; 2 x MAX98357A I2S class-D. SD_MODE: 100k from 5 V over the internal 100k = 2.5 V -> left;
+;; 300k -> 1.25 V -> right (MAX98357A SD_MODE table). GAIN_SLOT open = 9 dB.
+[part "U21" "Audio:MAX98357A" "MAX98357AETE+ (left)" "Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm"
+  #["1" "I2S_DOUT" "16" "I2S_SCLK" "14" "I2S_FS" "4" "AMPL_SD" "11" "GND" "15" "GND" "3" "GND" "7" "+5V" "8" "+5V" "17" "GND"
+    "9" "SPKL_P" "10" "SPKL_N"]]
+[r "R112" "100k" "+5V" "AMPL_SD"]
+[cfp "C112" "10u 10V" C0603 "+5V" "GND"]
+[c "C113" "100n" "+5V" "GND"]
+[part "J21" "Connector_Generic:Conn_01x04" "speakers L+R (L+ L- R+ R-), GH 1 A/pin: 2x 3 W into 4 R = 0.87 A rms" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
+  #["1" "SPKL_P" "2" "SPKL_N" "3" "SPKR_P" "4" "SPKR_N"]]
+[part "U22" "Audio:MAX98357A" "MAX98357AETE+ (right)" "Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm"
+  #["1" "I2S_DOUT" "16" "I2S_SCLK" "14" "I2S_FS" "4" "AMPR_SD" "11" "GND" "15" "GND" "3" "GND" "7" "+5V" "8" "+5V" "17" "GND"
+    "9" "SPKR_P" "10" "SPKR_N"]]
+[r "R113" "300k" "+5V" "AMPR_SD"]
+[cfp "C114" "10u 10V" C0603 "+5V" "GND"]
+[c "C115" "100n" "+5V" "GND"]
+;; ======================================================================= common peripherals
+;; fan: 4-pin PWM. Module PWM is 1.8 V push-pull, the fan pulls PWM up to 5 V inside: BSS138 open drain
+;; (inverted; software inverts). Tach is open collector -> 10k to +1V8.
+[part "J30" "Connector_Generic:Conn_01x04" "fan 4-pin (GND 5V TACH PWM)" "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
+  #["1" "GND" "2" "+5V" "3" "FAN_TACH" "4" "FAN_PWM"]]
+[part "Q30" "Transistor_FET:BSS138" "BSS138" "Package_TO_SOT_SMD:SOT-23"
+  #["1" "FAN_PWM_1V8" "2" "GND" "3" "FAN_PWM"]]
+[r "R120" "100k" "FAN_PWM_1V8" "GND"]
+[r "R121" "10k" "+1V8" "FAN_TACH"]
+
+;; USB2514B hub: up = module USB1; DN1 XVF3800, DN2 disabled (no display), DN3 LAN7801 (neck 100BASE-T1), DN4 disabled
+;; (DP/DM strapped to 3V3 = port disable). CFG_SEL straps low = default config.
+[part "U30" "Interface_USB:USB2514B_Bi" "USB2514B/M2" "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm"
+  #["27" "HUB_VBUSDET" "30" "HUB_UP_DN" "31" "HUB_UP_DP" "26" "HUB_RST" "11" "GND" "35" "HUB_RBIAS"
+    "33" "HUB_XI" "32" "HUB_XO" "34" "HUB_PLL" "14" "HUB_CR" "24" "HUB_CFG0" "22" "HUB_CFG1" "28" "HUB_LP" "25" "HUB_CFG2"
+    "5" "+3V3" "10" "+3V3" "29" "+3V3" "36" "+3V3" "37" "GND" "15" "+3V3" "23" "+3V3"
+    "1" "XVF_DN" "2" "XVF_DP" "3" "+3V3" "4" "+3V3" "6" "LAN_USB_DN" "7" "LAN_USB_DP" "8" "+3V3" "9" "+3V3"
+    "13" "HUB_OCS" "17" "HUB_OCS" "19" "HUB_OCS" "21" "HUB_OCS"]]
+[r "R130" "10k" "+3V3" "HUB_VBUSDET"]
+[r "R131" "10k" "+3V3" "HUB_RST"]
+[c "C130" "100n" "HUB_RST" "GND"]
+[r "R132" "12k 1%" "HUB_RBIAS" "GND"]
+[c "C131" "1u" "HUB_PLL" "GND"]
+[c "C132" "1u" "HUB_CR" "GND"]
+[r "R133" "10k" "HUB_CFG0" "GND"]
+[r "R134" "10k" "HUB_CFG1" "GND"]
+[r "R135" "10k" "HUB_CFG2" "GND"]
+[r "R136" "10k" "+3V3" "HUB_LP"]
+[r "R137" "10k" "+3V3" "HUB_OCS"]
+;; Y30/C133/C134: 18 pF crystal with 18p caps matches the Microchip EVB-USB2514B BOM (datasheet C = 2(CL-C0)-Cs with Cs incl. the XTAL pin)
+[part "Y30" "Device:Crystal_GND24" "24MHz 18pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+  #["1" "HUB_XI" "3" "HUB_XO" "2" "GND" "4" "GND"]]
+[c "C133" "18p" "HUB_XI" "GND"]
+[c "C134" "18p" "HUB_XO" "GND"]
+[c "C135" "100n" "+3V3" "GND"]
+[c "C136" "100n" "+3V3" "GND"]
+[cfp "C137" "4.7u" C0603 "+3V3" "GND"]
+
+;; M.2 M-key 2242, PCIe x4 (PCIE0). Module TX -> 220n -> M.2 PER (card RX); M.2 PET -> module RX.
+[part "J31" "Connector:Bus_M.2_Socket_M" "M.2 M-key 2230 NVMe" "nxhat:M2_M_Key_2230"
+  #["47" "PCIE_TXC0_N" "49" "PCIE_TXC0_P" "35" "PCIE_TXC1_N" "37" "PCIE_TXC1_P" "23" "PCIE_TXC2_N" "25" "PCIE_TXC2_P"
+    "11" "PCIE_TXC3_N" "13" "PCIE_TXC3_P" "41" "PCIE_RX0_N" "43" "PCIE_RX0_P" "29" "PCIE_RX1_N" "31" "PCIE_RX1_P"
+    "17" "PCIE_RX2_N" "19" "PCIE_RX2_P" "5" "PCIE_RX3_N" "7" "PCIE_RX3_P" "53" "PCIE_CLK_N" "55" "PCIE_CLK_P"
+    "50" "PCIE_RST" "52" "PCIE_CLKREQ" "54" "PCIE_WAKE"
+    "2" "+3V3_M2" "4" "+3V3_M2" "12" "+3V3_M2" "14" "+3V3_M2" "16" "+3V3_M2" "18" "+3V3_M2" "70" "+3V3_M2" "72" "+3V3_M2" "74" "+3V3_M2"
+    "1" "GND" "3" "GND" "9" "GND" "15" "GND" "21" "GND" "27" "GND" "33" "GND" "39" "GND" "45" "GND" "51" "GND" "57" "GND"
+    "71" "GND" "73" "GND" "75" "GND" "69" "GND"]]
+[c "C140" "220n" "PCIE_TX0_N" "PCIE_TXC0_N"]
+[c "C141" "220n" "PCIE_TX0_P" "PCIE_TXC0_P"]
+[c "C142" "220n" "PCIE_TX1_N" "PCIE_TXC1_N"]
+[c "C143" "220n" "PCIE_TX1_P" "PCIE_TXC1_P"]
+[c "C144" "220n" "PCIE_TX2_N" "PCIE_TXC2_N"]
+[c "C145" "220n" "PCIE_TX2_P" "PCIE_TXC2_P"]
+[c "C146" "220n" "PCIE_TX3_N" "PCIE_TXC3_N"]
+[c "C147" "220n" "PCIE_TX3_P" "PCIE_TXC3_P"]
+[r "R140" "10k" "+3V3_M2" "PCIE_CLKREQ"]
+[r "R141" "10k" "+3V3_M2" "PCIE_WAKE"]
+[cfp "C148" "22u 6.3V" C0805 "+3V3_M2" "GND"]
+[c "C149" "100n" "+3V3_M2" "GND"]
+
+;; @display (pro / max only: DNP on mini, the RK1 drives DP only, RK1_CHECK.md)
+;; debug console: RK3588 UART2_M0 (kore: PMUIO2 3.3 V; ROM/U-Boot/kernel console) on SO-DIMM 236 TX / 238 RX
+;; on a 3-pad 1.27 mm header for a standard 3.3 V USB-serial lead. Boot logs without HDMI.
+[part "J35" "Connector_Generic:Conn_01x03" "debug UART 3.3 V (TX RX GND)" "Connector_PinHeader_1.27mm:PinHeader_1x03_P1.27mm_Vertical_SMD_Pin1Left"
+  #["1" "DBG_TX" "2" "DBG_RX" "3" "GND"]]
+;; no display (skul v2, Cam 2026-12-18): HDMI J34 + aux removed; debug video over USB-C (device-mode net/serial) or Wi-Fi.
+;; ======================================================================= nogn additions (2026-12-17)
+
+;; Wi-Fi: M.2 2230 E-key on PCIE1 x1 (pins 167-175, 182/183). Intel AX210 (BT over USB not wired: BT unused).
+;; Module TX -> 220n -> card PER; card PET -> module RX.
+[part "J701" "Connector:Bus_M.2_Socket_E" "M.2 E-key 2230 Wi-Fi (AX210)" "nxhat:M2_E_Key_2230"
+  #["41" "PCIE1_TXC_P" "43" "PCIE1_TXC_N" "35" "PCIE1_RX_P" "37" "PCIE1_RX_N" "47" "PCIE1_CLK_P" "49" "PCIE1_CLK_N"
+    "52" "PCIE1_RST" "53" "PCIE1_CLKREQ" "55" "PCIE_WAKE" "56" "WIFI_WDIS1" "54" "WIFI_WDIS2"
+    "2" "+3V3_M2" "4" "+3V3_M2" "72" "+3V3_M2" "74" "+3V3_M2"
+    "1" "GND" "7" "GND" "18" "GND" "33" "GND" "39" "GND" "45" "GND" "51" "GND" "57" "GND" "63" "GND" "69" "GND" "75" "GND"]]
+[c "C700" "220n" "PCIE1_TX_P" "PCIE1_TXC_P"]
+[c "C701" "220n" "PCIE1_TX_N" "PCIE1_TXC_N"]
+[cfp "C702" "22u" C0805 "+3V3_M2" "GND"]
+[c "C703" "100n" "+3V3_M2" "GND"]
+[r "R701" "10k" "+3V3_M2" "WIFI_WDIS1"]   ;; radios on
+[r "R702" "10k" "+3V3_M2" "WIFI_WDIS2"]
+
+;; RTC: no coin cell (Cam 2026-12-17). PMIC_BBAT from VSYS_OR through a 2 uA LDO, so the RTC runs while the
+;; smart pack is connected; a shipped/flat pack loses time and NTP resyncs at boot.
+[part "U706" "Regulator_Linear:MCP1703Ax-300xxTT" "MCP1703A-3002E/TT 3.0 V, 16 V in, 2 uA Iq" "Package_TO_SOT_SMD:SOT-23"
+  #["3" "VSYS_OR" "1" "GND" "2" "PMIC_BBAT"]]
+[c "C794" "1u 25V" "VSYS_OR" "GND"]
+[c "C795" "1u" "PMIC_BBAT" "GND"]
+
+;; I2C1 (PD_SCL/PD_SDA, 3.3 V OD, module pull-ups) also carries the head sensors.
+;; addresses: TPS25751 0x20, BQ25713 0x6B, IMU 0x6A (SA0 low), ALS 0x29, ID EEPROM 0x50.
+;; IMU between the eyes: ISM330DHCX, INT1 (data ready) -> module GPIO02 through the level shifter below.
+[part "U701" "Sensor_Motion:ISM330DHCX" "ISM330DHCX" "Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y"
+  #["13" "PD_SCL" "14" "PD_SDA" "1" "IMU_SA0" "12" "+3V3" "4" "IMU_INT" "8" "+3V3" "5" "+3V3" "6" "GND" "7" "GND"]]
+[c "C704" "100n" "+3V3" "GND"]
+[r "R703" "10k" "IMU_SA0" "GND"]   ;; SA0 low = 0x6A
+[c "C705" "100n" "+3V3" "GND"]
+;; ambient light, top edge
+[part "U702" "Sensor_Optical:LTR-303ALS-01" "LTR-303ALS-01" "OptoDevice:Lite-On_LTR-303ALS-01"
+  #["4" "PD_SCL" "6" "PD_SDA" "1" "+3V3" "3" "GND" "5" "ALS_INT"]]
+[c "C706" "1u" "+3V3" "GND"]
+[r "R700" "10k" "+3V3" "ALS_INT"]
+;; board ID (SN, revision, calibration)
+[part "U703" "Memory_EEPROM:24LC02" "24AA02 board ID" "Package_SO:TSSOP-8_4.4x3mm_P0.65mm"
+  #["1" "GND" "2" "GND" "3" "GND" "4" "GND" "5" "PD_SDA" "6" "PD_SCL" "7" "GND" "8" "+3V3"]]
+[c "C707" "100n" "+3V3" "GND"]
+;; 3V3 -> 1V8 for the sensor interrupts (module GPIOs are 1.8 V CMOS)
+[part "U704" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 IMU INT 3V3->1V8" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+3V3" "2" "IMU_INT" "3" "GND" "4" "IMU_INT_1V8" "5" "+1V8"]]
+[part "U705" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 ALS INT 3V3->1V8" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+3V3" "2" "ALS_INT" "3" "GND" "4" "ALS_INT_1V8" "5" "+1V8"]]
+[c "C708" "100n" "+1V8" "GND"]
+
+
+;; ======================================================================= neck: chuk mount (Cam 2026-12-18)
+;; The head rides the chuk tool mount (gryp, arm/tool/gen_chuk*.py). chuk pogo pins land on a separate contact PCB
+;; in the neck; it reaches nogn on one GH-10. Standard chuk set: 48V, GND (both doubled: GH 1 A/pin, head ~1 A),
+;; CANH/CANL (CAN-FD), EN (mate-last). Head additions asked of gryp: T1_P/T1_N (100BASE-T1, 100R pair) and ESTOP.
+;; No PoE, no RJ45: the module's GbE MDI pins are unused. Head wakes when 48 V appears.
+[part "J800" "Connector_Generic:Conn_01x10" "neck: chuk head plate (48V 48V GND GND CANH CANL EN ESTOP T1_P T1_N)" "Connector_JST:JST_GH_SM10B-GHS-TB_1x10-1MP_P1.25mm_Horizontal"
+  #["1" "CHUK_48V" "2" "CHUK_48V" "3" "GND" "4" "GND" "5" "CANH" "6" "CANL" "7" "CHUK_EN" "8" "ESTOP" "9" "T1_P" "10" "T1_N"]]
+;; SMAJ51A (D_SMA): Vrwm=51 V, Vbr=56.7-62.7 V clears 12S pack (50.4 V) and torc brake band (52.5-55 V),
+;; Vc<=73 V at Port 5 IOC (2.5 A) stays under TPS26631 75 V 10 ms transient abs max (full 4.9 A 10/1000us surge
+;; reaches 82.4 V; hard <67 V DC clamp at high surge would need an SMC foldback TVS like SMDJ51CA-N on rev B).
+[part "D808" "Device:D_TVS" "SMAJ51A" "Diode_SMD:D_SMA" #["1" "GND" "2" "CHUK_48V"]]
+[cfp "C804" "100n 100V" C0603 "CHUK_48V" "GND"]
+;; 60 V eFuse, TPS26631 (SLVSDG2, auto-retry): IN CHUK_48V -> OUT VWIDE (feeds the LM5145 as before).
+;; EN from chuk (mate-last) drives SHDN: off until the plate is fully seated. UVLO on ~36 V (1.2 V ref:
+;; 300k/10.2k), OVP ~59 V (470k/9.76k), limit ~1.5 A. ILIM/dVdT/IMON/PGTH values: verify vs SLVSDG2 (OPEN).
+;; No reverse-blocking FET (B_GATE/DRV open): VWIDE has no other source; check LM5145 back-boost at shutdown (OPEN).
+[part "U800" "Power_Management:TPS26631RGE" "TPS26631RGER 60V 6A eFuse" "Package_DFN_QFN:Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm_ThermalVias"
+  #["1" "CHUK_48V" "2" "CHUK_48V" "5" "CHUK_48V" "17" "VWIDE" "18" "VWIDE" "6" "EF_UVLO" "7" "EF_OVP" "12" "EF_SHDN"
+    "11" "GND" "9" "EF_DVDT" "10" "EF_ILIM" "13" "EF_IMON" "14" "EF_FLT" "15" "EF_PGTH" "16" "DOCK_PGOOD" "8" "GND" "25" "GND"]]
+[r "R801" "300k" "CHUK_48V" "EF_UVLO"]
+[r "R802" "10.2k 1%" "EF_UVLO" "GND"]
+[r "R803" "470k" "CHUK_48V" "EF_OVP"]
+[r "R804" "9.76k 1%" "EF_OVP" "GND"]
+[r "R805" "10k" "CHUK_EN" "EF_SHDN"]
+[r "R806" "100k" "EF_SHDN" "GND"]   ;; open EN = off
+[c "C805" "22n" "EF_DVDT" "GND"]   ;; inrush slope: t = 20.8e3 x 48 V x 22n = 22 ms (SLVSE94 Eq 2; C min 10 nF)
+[r "R807" "12k 1%" "EF_ILIM" "GND"]   ;; I_OL = 18 / R(kohm) A (SLVSE94 Table 6.5: 3k 6 A, 9k 2 A, 30k 0.6 A): 12k = 1.5 A; TPS26631 pulses 2x I_OL
+[r "R808" "10k" "EF_IMON" "GND"]   ;; IMON is a test point only: 27.9 uA/A x 10k = 0.28 V/A (V max 4 V, R min 1k)
+[r "R809" "10k" "+3V3" "EF_FLT"]
+[r "R830" "300k" "VWIDE" "EF_PGTH"]
+[r "R831" "10.2k 1%" "EF_PGTH" "GND"]
+;; CAN-FD: MCP2562FD (pin-compatible with the MCP2562 symbol), VIO 1.8 V: kore CAN pads are in 1.8 V banks (kore 2026-12-18;
+;; CAN2_M0 balls AH26 RX / AH25 TX, kore 399c993). STBY low = always on. Split termination 2x 60.4R + 4.7n: fitted: the head is the far end (nerv terminates its end, 2026-12-18).
+[part "U801" "Interface_CAN_LIN:MCP2562-E-SN" "MCP2562FD-E/SN" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+  #["1" "CAN_TX" "4" "CAN_RX" "5" "+1V8" "8" "CAN_STBY" "3" "+5V" "2" "GND" "7" "CANH" "6" "CANL"]]
+[r "R833" "10k" "CAN_STBY" "GND"]
+[c "C806" "100n" "+5V" "GND"]
+[c "C807" "100n" "+1V8" "GND"]
+[r "R834" "60.4R 1%" "CANH" "CAN_SPLIT"]
+[r "R835" "60.4R 1%" "CAN_SPLIT" "CANL"]
+[c "C808" "4.7n" "CAN_SPLIT" "GND"]
+;; ESTOP: the torso pulls ESTOP up (+3V3 / 10k on nerv); high = stop. The head holds it low to run: open contact,
+;; unpowered head or a crashed module (GPIO00 low by its pull-down) all read as stop. NX3008NBK (SOT-23, 1=G 2=S 3=D,
+;; 30 V, 400 mA, 2 kV ESD) is spec'd at Vgs=1.8 V (Rds(on) 2.0R typ / 2.8R max @ 10 mA).
+[part "Q800" "Transistor_FET:BSS138" "NX3008NBK ESTOP run" "Package_TO_SOT_SMD:SOT-23" #["1" "ESTOP_RUN_1V8" "2" "GND" "3" "ESTOP"]]
+[r "R836" "100k" "ESTOP_RUN_1V8" "GND"]
+;; 100BASE-T1 neck link: hub DN3 -> LAN7801 USB-Ethernet (DS00002123F; Linux lan78xx) -> RGMII 3.3 V ->
+;; DP83TC812S (SNLS654D) -> MDI -> GH-10 T1_P/T1_N. USB3 pins unused (hub is USB2: falls back to HS, ~100 Mbit/s is
+;; all T1 carries). No EEPROM: driver default/random MAC (OTP or a 93C66 later if a fixed MAC is wanted).
+;; LAN7801: VDDVARIO = 3.3 V (DS note: may tie to the 3.3 V supply), internal 1.2 V switcher 3.3uH + 10u,
+;; CLK125 generated internally (HW_CFG.CLK125_EN, set by lan78xx) so the pin is pulled down. DUPLEX tied high.
+[part "U850" "nxhat:LAN7801" "LAN7801-I/9JX" "nxhat:Microchip_QFN-64-1EP_9x9mm_P0.5mm_EP6.1x6.1mm"
+  #["38" "LAN_USB_DP" "39" "LAN_USB_DN" "29" "+3V3" "47" "LAN_RST" "52" "LAN_XI" "53" "LAN_XO" "49" "LAN_RBIAS"
+    "1" "LAN_REXT" "2" "LAN_RFILT" "46" "GND" "19" "LAN_CLK125" "33" "+3V3" "55" "T1_MDIO" "56" "T1_MDC"
+    "31" "T1_INT" "32" "T1_RST" "8" "RG_TXD0" "6" "RG_TXD1" "5" "RG_TXD2" "4" "RG_TXD3" "9" "RG_TXCTL" "10" "RG_TXC_S"
+    "14" "RG_RXD0" "15" "RG_RXD1" "16" "RG_RXD2" "17" "RG_RXD3" "13" "RG_RXCTL" "12" "RG_RXC"
+    "3" "+3V3" "7" "+3V3" "11" "+3V3" "18" "+3V3" "27" "+3V3" "48" "+3V3" "51" "+3V3" "50" "+3V3" "64" "+3V3" "21" "+3V3"
+    "63" "LAN_V25" "20" "LAN_SW" "22" "+1V2_LAN" "28" "+1V2_LAN" "54" "+1V2_LAN" "37" "+1V2_LAN" "42" "+1V2_LAN" "62" "+1V2_LAN" "65" "GND"]]
+[r "R860" "10k" "+3V3" "LAN_RST"]
+[c "C860" "100n" "LAN_RST" "GND"]
+[r "R861" "12k 1%" "LAN_RBIAS" "GND"]
+[r "R862" "2k 1%" "LAN_REXT" "GND"]
+[c "C861" "1u" "LAN_RFILT" "GND"]
+[c "C862" "1u" "LAN_V25" "GND"]
+[r "R863" "10k" "LAN_CLK125" "GND"]
+[part "L850" "Device:L" "3.3u 1A (LAN7801 switcher)" "Inductor_SMD:L_0805_2012Metric" #["1" "LAN_SW" "2" "+1V2_LAN"]]
+[cfp "C863" "10u" C0603 "+1V2_LAN" "GND"]
+[c "C864" "100n" "+1V2_LAN" "GND"]
+[c "C865" "100n" "+1V2_LAN" "GND"]
+[cfp "C866" "10u" C0603 "+3V3" "GND"]
+[c "C867" "100n" "+3V3" "GND"]
+[c "C868" "100n" "+3V3" "GND"]
+[c "C869" "100n" "+3V3" "GND"]
+[part "Y850" "Device:Crystal_GND24" "25MHz 10pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+  #["1" "LAN_XI" "3" "LAN_XO" "2" "GND" "4" "GND"]]
+[c "C870" "12p" "LAN_XI" "GND"]
+[c "C871" "12p" "LAN_XO" "GND"]
+;; RGMII source-series 22R on both clocks
+[r "R864" "22R" "RG_TXC_S" "RG_TXC"]
+[r "R865" "22R" "RG_RXC_S" "RG_RXC"]
+;; DP83TC812S: all rails 3.3 V. Straps (Table 7-20/7-24): MAC[2:0]=100 RGMII align (RX_D2 2.49k up to VDDMAC,
+;; RX_D1/RX_D0 open); MS open = T1 follower (nerv end = leader, to agree); AUTO open = autonomous link-up;
+;; PHY_AD open = 0. Pin 9 tied to pin 21 with 2.2u + 100n (SNLS654D Table 5-1 note). XI via 100R (crystal).
+[part "U851" "nxhat:DP83TC812S" "DP83TC812S-Q1" "nxhat:Texas_RHA0036_VQFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm"
+  #["29" "RG_TXCTL" "33" "RG_TXD0" "32" "RG_TXD1" "31" "RG_TXD2" "30" "RG_TXD3" "28" "RG_TXC"
+    "26" "RG_RXD0" "25" "RG_RXD1" "24" "RG_RXD2" "23" "RG_RXD3" "15" "RG_RXCTL" "27" "RG_RXC_S"
+    "5" "T1_XI" "4" "T1_XO" "36" "T1_MDIO" "1" "T1_MDC" "3" "T1_RST" "2" "T1_INT"
+    "12" "T1_TRD_P" "13" "T1_TRD_M" "8" "T1_WAKE" "10" "T1_INH"
+    "11" "+3V3" "7" "+3V3" "34" "+3V3" "22" "+3V3" "21" "T1_P21" "9" "T1_P21" "17" "GND" "18" "GND" "37" "GND"]]
+[r "R866" "2.49k 1%" "+3V3" "RG_RXD2"]
+[r "R867" "2.2k" "+3V3" "T1_MDIO"]
+[r "R868" "10k" "+3V3" "T1_INT"]
+[r "R869" "10k" "T1_WAKE" "GND"]
+[r "R877" "10k" "T1_INH" "GND"]
+[part "Y851" "Device:Crystal_GND24" "25MHz 10pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+  #["1" "T1_XI_X" "3" "T1_XO" "2" "GND" "4" "GND"]]
+[r "R878" "100R" "T1_XI" "T1_XI_X"]
+[c "C872" "12p" "T1_XI_X" "GND"]
+[c "C873" "12p" "T1_XO" "GND"]
+[cfp "C874" "2.2u" C0603 "T1_P21" "GND"]
+[c "C875" "100n" "T1_P21" "GND"]
+[c "C876" "470n" "+3V3" "GND"]
+[c "C877" "10n" "+3V3" "GND"]
+[c "C878" "470n" "+3V3" "GND"]
+[c "C879" "10n" "+3V3" "GND"]
+[c "C880" "100n" "+3V3" "GND"]
+;; MDI (Table 9-1 values; topology per 9.2.1.1, verify vs SNLA389): 100n DC block -> CMC 200uH (DLW32MH201) ->
+;; GH-10; 1k 1% each line to a common node, 4.7n to GND, 100k ESD shunt. No metal under the CMC.
+[c "C881" "100n" "T1_TRD_P" "T1_MP"]
+[c "C882" "100n" "T1_TRD_M" "T1_MN"]
+[part "L851" "nxhat:CMC_4" "DLW32MH201XK2" "nxhat:CMC_Murata_DLW32MH" #["1" "T1_MP" "2" "T1_MN" "4" "T1_P" "3" "T1_N"]]
+[r "R879" "1k 1%" "T1_P" "T1_CM"]
+[r "R880" "1k 1%" "T1_N" "T1_CM"]
+[c "C883" "4.7n" "T1_CM" "GND"]
+[r "R881" "100k" "T1_CM" "GND"]
+[flag "PF850" "+1V2_LAN"]
+
+;; ======================================================================= GMSL2 eyes
+;; MAX9296A dual GMSL2 deserializer (19-100424). Eye A (link A) -> CSI port A x2 -> module CAM0 (CSI0/CSI1 clock,
+;; the devkit cam0 mapping); eye B -> port B x2 -> CAM1 (CSI2). 2 lanes per eye is enough for AR0234 1080p60.
+;; VDD18 +1V8, VTERM 1.2 V, VDD fed 1.2 V and the internal 1.0 V regulator enabled over I2C (REG_ENABLE, REG_MNL);
+;; VDDIO 3.3 V so control I2C sits straight on CAM_I2C (3.3 V OD, 2.2k on the module). 7-bit address from CFG0.
+[part "U810" "nxhat:MAX9296A" "MAX9296AGTM/V+" "Package_DFN_QFN:TQFN-48-1EP_7x7mm_P0.5mm_EP5.1x5.1mm_ThermalVias"
+  #["17" "SIOA_P" "18" "SIOA_N" "6" "SIOB_P" "5" "SIOB_N" "1" "DESER_PWDN" "4" "DESER_CFG0" "8" "DESER_CFG1" "9" "DESER_ERRB"
+    "10" "CAM0_SDA" "11" "CAM0_SCL" "27" "CAM_FSYNC" "12" "DESER_X1" "13" "DESER_X2" "15" "DESER_XRES"
+    "7" "+1V8" "16" "+1V8" "19" "DESER_CAPVDD" "20" "+1V2_SER" "23" "+1V2_SER" "24" "+3V3" "49" "GND"
+    "31" "CAM0_D0_P" "32" "CAM0_D0_N" "35" "CAM0_D1_P" "36" "CAM0_D1_N" "33" "CAM0_CK_P" "34" "CAM0_CK_N"
+    "37" "CAM1_D0_P" "38" "CAM1_D0_N" "41" "CAM1_D1_P" "42" "CAM1_D1_N" "39" "CAM1_CK_P" "40" "CAM1_CK_N"]]
+[r "R810" "402R 1%" "DESER_XRES" "GND"]
+[c "C810" "1u" "DESER_CAPVDD" "GND"]
+[r "R811" "10k" "+3V3" "DESER_ERRB"]
+;; CFG straps: divider values per the MAX9296A CFG table (I2C address, GMSL2 6 Gbps, coax) [set at review]
+[r "R812" "TBD" "+3V3" "DESER_CFG0"]
+[r "R813" "TBD" "DESER_CFG0" "GND"]
+[r "R814" "TBD" "+3V3" "DESER_CFG1"]
+[r "R815" "TBD" "DESER_CFG1" "GND"]
+[part "Y810" "Device:Crystal_GND24" "25MHz 10pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+  #["1" "DESER_X1" "3" "DESER_X2" "2" "GND" "4" "GND"]]
+[c "C811" "12p" "DESER_X1" "GND"]
+[c "C812" "12p" "DESER_X2" "GND"]
+[c "C813" "100n" "+1V8" "GND"]
+[c "C814" "100n" "+1V8" "GND"]
+[c "C815" "100n" "+1V2_SER" "GND"]
+[c "C816" "100n" "+3V3" "GND"]
+[cfp "C817" "10u" C0603 "+1V2_SER" "GND"]
+;; 1.2 V for VDD (internal regulator) + VTERM
+[part "U811" "Regulator_Linear:TLV75712PDBV" "TLV75712PDBVR" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "+1V8" "3" "+1V8" "2" "GND" "5" "+1V2_SER"]]
+[c "C818" "1u" "+1V8" "GND"]
+[c "C819" "1u" "+1V2_SER" "GND"]
+;; module 1.8 V GPIOs -> 3.3 V deser inputs
+[part "U812" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 PWDNB 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+1V8" "2" "DESER_PWDN_1V8" "3" "GND" "4" "DESER_PWDN" "5" "+3V3"]]
+[part "U813" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 FSYNC 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+1V8" "2" "CAM_FSYNC_1V8" "3" "GND" "4" "CAM_FSYNC" "5" "+3V3"]]
+[r "R816" "100k" "DESER_PWDN_1V8" "GND"]
+
+;; camera power over coax: V12 -> TPS22810 (on by module GPIO, 1.8 V logic OK) -> CAM_PWR -> PoC filter per link.
+;; The privacy LED is lit by CAM_PWR itself; PRIV_LED_1V8 reads it back (divider). Software cannot run the eyes dark.
+[part "U814" "Power_Management:TPS22810DBV" "TPS22810DBVR" "Package_TO_SOT_SMD:SOT-23-6"
+  #["1" "V12" "2" "GND" "3" "CAM_PWR_EN" "4" "CAM_CT" "5" "CAM_PWR" "6" "CAM_PWR"]]   ;; QOD to VOUT: quick output discharge on
+[r "R817" "100k" "DESER_PWDN_1V8" "CAM_PWR_EN"]   ;; cameras power with the deserializer
+[c "C820" "1n" "CAM_CT" "GND"]
+[c "C821" "1u 25V" "V12" "GND"]
+[cfp "C822" "10u 25V" C0805 "CAM_PWR" "GND"]
+[part "D810" "Device:LED" "privacy LED (red)" "LED_SMD:LED_0603_1608Metric" #["2" "CAM_PWR" "1" "PRIV_K"]]
+[part "R818" "Device:R" "4.7k" R0603 #["1" "PRIV_K" "2" "GND"]]
+[r "R819" "100k" "CAM_PWR" "PRIV_LED_1V8"]
+[r "R820" "15k" "PRIV_LED_1V8" "GND"]
+;; per link: coax centre -> 100n AC to SIOx_P; SIOx_N 100n + 49.9R to GND; PoC: CAM_PWR -> 2 inductors -> centre
+;; (values per ADI PoC guidance for 6 Gbps [verify]).
+[part "J810" "Connector:Conn_Coaxial" "eye L micro-coax U.FL-R-SMT-1 (MHF I class, 6 GHz)" "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"
+  #["1" "COAXA" "2" "GND"]]
+[c "C823" "100n" "COAXA" "SIOA_P"]
+[c "C824" "100n" "SIOA_N" "SIOA_T"]
+[r "R821" "49.9R 1%" "SIOA_T" "GND"]
+[part "L810" "Device:L" "4.7uH (PoC)" "Inductor_SMD:L_0805_2012Metric" #["1" "COAXA" "2" "POCA"]]
+[part "L811" "Device:L" "100uH (PoC)" "Inductor_SMD:L_1210_3225Metric" #["1" "POCA" "2" "CAM_PWR"]]
+[part "J811" "Connector:Conn_Coaxial" "eye R micro-coax U.FL-R-SMT-1 (MHF I class, 6 GHz)" "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"
+  #["1" "COAXB" "2" "GND"]]
+[c "C825" "100n" "COAXB" "SIOB_P"]
+[c "C826" "100n" "SIOB_N" "SIOB_T"]
+[r "R822" "49.9R 1%" "SIOB_T" "GND"]
+[part "L812" "Device:L" "4.7uH (PoC)" "Inductor_SMD:L_0805_2012Metric" #["1" "COAXB" "2" "POCB"]]
+[part "L813" "Device:L" "100uH (PoC)" "Inductor_SMD:L_1210_3225Metric" #["1" "POCB" "2" "CAM_PWR"]]
+
+;; ======================================================================= mechanical
+;; 85 x 56 standard (../STANDARD.md): 4x M3 at (3.5,3.5) (81.5,3.5) (3.5,52.5) (81.5,52.5), pads to GND.
+[part "H1" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
+[part "H2" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
+[part "H3" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
+[part "H4" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
+;; module standoffs: positions follow the SO-DIMM footprint (set at placement)
+[part "H5" "Mechanical:MountingHole_Pad" "module standoff" "MountingHole:MountingHole_2.7mm_M2.5_Pad_Via" #["1" "GND"]]
+[part "H6" "Mechanical:MountingHole_Pad" "module standoff" "MountingHole:MountingHole_2.7mm_M2.5_Pad_Via" #["1" "GND"]]
+;; placement: not yet (new 85 x 56 outline; stackup is this board's call)
+
+;; ---- placement (place/place.py)
+;; board 85 x 56 mm (../STANDARD.md), 8 layers [stackup TBD]
+[EcadBoard 0.0 0.0 85.0 56.0 0.6 1.6 8.0]
+[EcadRules 0.1 0.1 0.45 0.2 0.3 0.25]
+[EcadPour "GND" "In1.Cu"]
+[EcadPour "GND" "In4.Cu"]
+[EcadPlace "C1" 57.53 1.37 0.0]
+[EcadPlace "C2" 59.93 1.37 0.0]
+[EcadPlaceBack "C10" 24.82 36.46 270.0]
+[EcadPlace "C11" 41.12 33.05 270.0]
+[EcadPlace "C12" 41.77 35.14 0.0]
+[EcadPlaceBack "C13" 37.85 40.19 270.0]
+[EcadPlaceBack "C14" 35.00 40.08 0.0]
+[EcadPlaceBack "C15" 38.50 37.82 0.0]
+[EcadPlace "C16" 14.28 2.49 0.0]
+[EcadPlace "C17" 19.30 2.49 0.0]
+[EcadPlace "C18" 24.31 2.49 0.0]
+[EcadPlace "C19" 29.32 2.49 0.0]
+[EcadPlaceBack "C20" 10.88 22.51 270.0]
+[EcadPlaceBack "C21" 11.51 26.92 0.0]
+[EcadPlaceBack "C22" 12.53 30.55 0.0]
+[EcadPlace "C23" 11.04 29.62 270.0]
+[EcadPlaceBack "C24" 31.25 43.00 270.0]
+[EcadPlaceBack "C25" 29.61 46.98 270.0]
+[EcadPlace "C26" 31.23 47.88 0.0]
+[EcadPlaceBack "C27" 12.86 34.29 0.0]
+[EcadPlace "C28" 42.68 33.06 270.0]
+[EcadPlaceBack "C30" 4.58 45.94 0.0]
+[EcadPlace "C31" 1.32 36.60 270.0]
+[EcadPlace "C32" 1.16 43.42 270.0]
+[EcadPlaceBack "C33" 24.98 50.07 270.0]
+[EcadPlace "C34" 25.90 51.97 270.0]
+[EcadPlace "C35" 33.35 40.04 0.0]
+[EcadPlace "C36" 31.14 44.02 0.0]
+[EcadPlace "C37" 38.53 38.07 0.0]
+[EcadPlace "C40" 27.04 42.02 270.0]
+[EcadPlace "C41" 29.32 50.74 0.0]
+[EcadPlace "C42" 24.99 41.54 0.0]
+[EcadPlaceBack "C43" 29.15 53.40 0.0]
+[EcadPlace "C44" 45.72 27.69 270.0]
+[EcadPlaceBack "C45" 44.73 27.69 270.0]
+[EcadPlaceBack "C50" 54.62 17.47 0.0]
+[EcadPlace "C51" 49.34 25.64 0.0]
+[EcadPlaceBack "C52" 51.22 22.09 0.0]
+[EcadPlace "C53" 53.78 24.67 0.0]
+[EcadPlaceBack "C54" 28.71 18.30 0.0]
+[EcadPlace "C55" 38.87 2.70 270.0]
+[EcadPlace "C60" 1.85 21.21 270.0]
+[EcadPlaceBack "C61" 16.68 31.44 270.0]
+[EcadPlaceBack "C62" 13.64 42.04 0.0]
+[EcadPlace "C63" 48.81 27.56 0.0]
+[EcadPlaceBack "C64" 49.49 27.89 0.0]
+[EcadPlace "C70" 14.05 30.52 270.0]
+[EcadPlaceBack "C71" 16.65 34.41 0.0]
+[EcadPlaceBack "C72" 37.08 43.13 0.0]
+[EcadPlaceBack "C73" 42.73 38.07 0.0]
+[EcadPlace "C74" 37.70 42.42 0.0]
+[EcadPlaceBack "C75" 48.15 31.27 270.0]
+[EcadPlace "C76" 42.09 41.62 0.0]
+[EcadPlaceBack "C77" 22.65 27.52 270.0]
+[EcadPlace "C78" 10.01 26.06 0.0]
+[EcadPlaceBack "C94" 39.90 41.71 0.0]
+[EcadPlaceBack "C95" 16.52 41.92 270.0]
+[EcadPlace "C96" 47.07 36.97 270.0]
+[EcadPlace "C98" 38.53 45.29 0.0]
+[EcadPlaceBack "C99" 41.24 40.02 0.0]
+[EcadPlace "C110" 55.88 32.45 0.0]
+[EcadPlace "C111" 57.66 31.98 270.0]
+[EcadPlaceBack "C112" 42.34 42.64 270.0]
+[EcadPlace "C113" 34.98 45.71 270.0]
+[EcadPlace "C114" 34.38 50.73 0.0]
+[EcadPlace "C115" 36.71 47.81 0.0]
+[EcadPlace "C130" 74.23 33.93 0.0]
+[EcadPlace "C131" 74.92 37.44 270.0]
+[EcadPlace "C132" 69.79 36.87 0.0]
+[EcadPlace "C133" 73.55 36.19 270.0]
+[EcadPlace "C134" 75.43 35.39 0.0]
+[EcadPlace "C135" 70.76 39.79 0.0]
+[EcadPlace "C136" 73.18 39.21 270.0]
+[EcadPlace "C137" 68.16 39.24 270.0]
+[EcadPlaceBack "C140" 32.35 18.52 0.0]
+[EcadPlace "C141" 36.30 23.34 270.0]
+[EcadPlaceBack "C142" 45.06 3.79 0.0]
+[EcadPlace "C143" 51.93 19.93 0.0]
+[EcadPlace "C144" 49.49 23.95 0.0]
+[EcadPlaceBack "C145" 47.67 25.47 0.0]
+[EcadPlaceBack "C146" 44.86 24.45 0.0]
+[EcadPlaceBack "C147" 24.42 27.16 0.0]
+[EcadPlace "C148" 49.58 21.10 270.0]
+[EcadPlaceBack "C149" 32.55 17.07 0.0]
+[EcadPlaceBack "C700" 13.44 21.45 270.0]
+[EcadPlaceBack "C701" 38.33 1.45 270.0]
+[EcadPlaceBack "C702" 52.20 18.86 270.0]
+[EcadPlaceBack "C703" 34.92 10.73 0.0]
+[EcadPlaceBack "C704" 44.17 39.83 0.0]
+[EcadPlaceBack "C705" 46.45 39.58 0.0]
+[EcadPlace "C706" 49.03 33.21 270.0]
+[EcadPlace "C707" 48.82 29.06 0.0]
+[EcadPlace "C708" 36.65 49.13 0.0]
+[EcadPlace "C790" 23.10 54.86 0.0]
+[EcadPlaceBack "C791" 46.93 36.60 0.0]
+[EcadPlace "C792" 12.62 34.06 0.0]
+[EcadPlace "C793" 34.33 2.49 0.0]
+[EcadPlaceBack "C794" 56.23 19.18 0.0]
+[EcadPlace "C795" 53.51 21.47 0.0]
+[EcadPlaceBack "C804" 51.84 33.32 0.0]
+[EcadPlace "C805" 52.77 27.11 0.0]
+[EcadPlace "C806" 49.56 34.98 0.0]
+[EcadPlace "C807" 49.68 36.45 0.0]
+[EcadPlace "C808" 2.12 9.77 270.0]
+[EcadPlaceBack "C810" 68.10 27.43 0.0]
+[EcadPlaceBack "C811" 62.75 25.80 270.0]
+[EcadPlaceBack "C812" 63.19 27.78 0.0]
+[EcadPlace "C813" 61.36 24.09 270.0]
+[EcadPlaceBack "C814" 65.80 28.94 0.0]
+[EcadPlaceBack "C815" 69.20 28.94 0.0]
+[EcadPlaceBack "C816" 70.06 26.42 270.0]
+[EcadPlace "C817" 71.93 26.59 270.0]
+[EcadPlaceBack "C818" 66.92 30.76 0.0]
+[EcadPlace "C819" 71.20 28.94 0.0]
+[EcadPlaceBack "C820" 36.38 44.72 0.0]
+[EcadPlace "C821" 42.42 43.83 0.0]
+[EcadPlaceBack "C822" 43.48 46.89 270.0]
+[EcadPlaceBack "C823" 65.44 27.35 0.0]
+[EcadPlace "C824" 64.02 28.99 270.0]
+[EcadPlaceBack "C825" 62.00 23.23 0.0]
+[EcadPlace "C826" 61.38 21.55 270.0]
+[EcadPlace "C860" 69.59 52.56 0.0]
+[EcadPlace "C861" 61.06 49.88 270.0]
+[EcadPlace "C862" 63.00 52.37 0.0]
+[EcadPlace "C863" 65.94 40.98 270.0]
+[EcadPlace "C864" 67.57 42.34 270.0]
+[EcadPlace "C865" 70.82 45.41 270.0]
+[EcadPlace "C866" 71.88 43.07 0.0]
+[EcadPlace "C867" 61.19 47.32 270.0]
+[EcadPlace "C868" 64.33 41.99 270.0]
+[EcadPlace "C869" 68.91 42.25 270.0]
+[EcadPlace "C870" 67.75 52.80 270.0]
+[EcadPlace "C871" 65.89 52.67 270.0]
+[EcadPlaceBack "C872" 45.37 44.41 270.0]
+[EcadPlace "C873" 52.85 47.07 270.0]
+[EcadPlaceBack "C874" 49.76 42.33 270.0]
+[EcadPlace "C875" 59.00 45.50 270.0]
+[EcadPlace "C876" 55.50 49.62 0.0]
+[EcadPlace "C877" 53.21 44.55 270.0]
+[EcadPlace "C878" 59.25 47.62 0.0]
+[EcadPlace "C879" 55.38 51.12 0.0]
+[EcadPlace "C880" 51.87 44.70 270.0]
+[EcadPlace "C881" 55.50 44.10 0.0]
+[EcadPlace "C882" 54.65 42.29 270.0]
+[EcadPlaceBack "C883" 39.92 47.12 0.0]
+[EcadPlaceBack "D1" 44.17 12.87 0.0]
+[EcadPlaceBack "D2" 46.00 8.65 270.0]
+[EcadPlace "D3" 49.83 2.58 0.0]
+[EcadPlace "D12" 13.53 39.04 0.0]
+[EcadPlace "D17" 17.51 50.80 270.0]
+[EcadPlaceBack "D808" 40.97 28.01 270.0]
+[EcadPlaceBack "D810" 32.27 34.64 270.0]
+[EcadPlaceBack "F1" 14.06 38.44 0.0]
+[EcadPlace "H1" 3.50 3.50 0.0]
+[EcadPlace "H2" 81.50 3.50 0.0]
+[EcadPlace "H3" 3.50 52.50 0.0]
+[EcadPlace "H4" 81.50 52.50 0.0]
+[EcadPlace "H5" 10.70 52.00 0.0]
+[EcadPlace "H6" 74.30 51.70 0.0]
+[EcadPlace "J1" 44.55 2.09 270.0]
+[EcadPlaceBack "J11" 4.68 34.50 270.0]
+[EcadPlaceBack "J12" 19.00 44.80 270.0]
+[EcadPlaceBack "J20" 79.77 41.00 90.0]
+[EcadPlace "J21" 5.23 44.00 90.0]
+[EcadPlaceBack "J30" 34.78 23.55 270.0]
+[EcadPlaceBack "J31" 20.50 9.50 180.0]
+[EcadPlaceBack "J35" 36.32 6.29 270.0]
+[EcadPlaceBack "J701" 60.70 9.50 180.0]
+[EcadPlaceBack "J800" 40.60 52.50 180.0]
+[EcadPlaceBack "J810" 41.39 3.00 0.0]
+[EcadPlaceBack "J811" 41.65 8.44 0.0]
+[EcadPlace "L1" 19.70 32.14 270.0]
+[EcadPlaceBack "L2" 5.20 20.86 270.0]
+[EcadPlace "L3" 15.24 22.89 270.0]
+[EcadPlaceBack "L4" 37.53 15.20 270.0]
+[EcadPlace "L5" 9.38 1.50 0.0]
+[EcadPlace "L810" 1.74 15.28 270.0]
+[EcadPlaceBack "L811" 11.60 18.10 0.0]
+[EcadPlaceBack "L812" 35.72 1.35 0.0]
+[EcadPlaceBack "L813" 15.92 20.03 270.0]
+[EcadPlace "L850" 62.70 54.17 0.0]
+[EcadPlaceBack "L851" 34.96 47.21 0.0]
+[EcadPlaceBack "Q1" 36.75 30.22 270.0]
+[EcadPlaceBack "Q2" 36.63 34.80 0.0]
+[EcadPlace "Q3" 22.70 23.91 270.0]
+[EcadPlace "Q15" 24.81 46.29 0.0]
+[EcadPlaceBack "Q18" 18.21 25.70 0.0]
+[EcadPlaceBack "Q19" 21.72 32.01 0.0]
+[EcadPlace "Q30" 38.23 33.60 0.0]
+[EcadPlaceBack "Q790" 25.50 45.25 0.0]
+[EcadPlace "Q800" 46.18 32.52 0.0]
+[EcadPlaceBack "R1" 6.61 8.40 270.0]
+[EcadPlace "R2" 60.46 3.03 0.0]
+[EcadPlaceBack "R3" 39.96 19.70 0.0]
+[EcadPlace "R4" 36.67 20.99 270.0]
+[EcadPlace "R10" 43.07 38.12 0.0]
+[EcadPlace "R11" 42.46 36.49 0.0]
+[EcadPlace "R12" 29.45 41.41 0.0]
+[EcadPlace "R13" 42.38 45.53 0.0]
+[EcadPlace "R14" 37.13 40.71 0.0]
+[EcadPlaceBack "R15" 40.41 36.13 0.0]
+[EcadPlaceBack "R16" 40.34 37.96 270.0]
+[EcadPlace "R17" 55.36 22.00 270.0]
+[EcadPlace "R18" 45.54 40.73 270.0]
+[EcadPlaceBack "R20" 2.94 47.33 0.0]
+[EcadPlaceBack "R21" 7.33 42.53 0.0]
+[EcadPlaceBack "R22" 2.31 45.94 0.0]
+[EcadPlace "R23" 1.05 46.00 270.0]
+[EcadPlaceBack "R24" 7.63 40.94 0.0]
+[EcadPlaceBack "R25" 9.96 42.50 0.0]
+[EcadPlace "R26" 1.12 39.97 270.0]
+[EcadPlaceBack "R30" 32.73 44.00 270.0]
+[EcadPlaceBack "R31" 34.04 42.02 0.0]
+[EcadPlaceBack "R32" 29.01 43.49 0.0]
+[EcadPlaceBack "R33" 27.03 49.77 270.0]
+[EcadPlaceBack "R34" 34.25 44.01 270.0]
+[EcadPlace "R35" 34.89 43.51 0.0]
+[EcadPlaceBack "R36" 28.63 50.64 270.0]
+[EcadPlaceBack "R40" 47.56 27.30 270.0]
+[EcadPlaceBack "R41" 49.96 26.56 0.0]
+[EcadPlaceBack "R42" 50.78 24.38 270.0]
+[EcadPlaceBack "R43" 52.70 24.87 0.0]
+[EcadPlaceBack "R44" 54.13 20.32 270.0]
+[EcadPlace "R45" 54.35 19.86 0.0]
+[EcadPlaceBack "R46" 53.05 22.64 270.0]
+[EcadPlace "R50" 1.60 26.55 0.0]
+[EcadPlace "R51" 1.36 28.53 270.0]
+[EcadPlace "R52" 1.49 24.55 270.0]
+[EcadPlace "R53" 1.62 31.05 270.0]
+[EcadPlace "R60" 50.77 27.71 270.0]
+[EcadPlace "R61" 49.45 31.19 0.0]
+[EcadPlace "R62" 44.38 35.10 0.0]
+[EcadPlace "R63" 9.39 33.33 270.0]
+[EcadPlace "R64" 1.65 12.57 0.0]
+[EcadPlaceBack "R65" 42.84 36.43 0.0]
+[EcadPlace "R110" 55.63 30.12 270.0]
+[EcadPlace "R111" 51.56 21.80 270.0]
+[EcadPlace "R112" 34.49 48.20 270.0]
+[EcadPlace "R113" 31.80 50.92 270.0]
+[EcadPlaceBack "R120" 13.48 23.84 270.0]
+[EcadPlace "R121" 14.23 27.94 270.0]
+[EcadPlaceBack "R130" 72.96 32.39 0.0]
+[EcadPlace "R131" 73.47 32.46 0.0]
+[EcadPlace "R132" 75.17 39.37 0.0]
+[EcadPlace "R133" 71.58 32.97 270.0]
+[EcadPlaceBack "R134" 71.10 31.51 270.0]
+[EcadPlaceBack "R135" 74.80 31.38 270.0]
+[EcadPlaceBack "R136" 76.87 31.25 0.0]
+[EcadPlace "R137" 69.75 33.67 0.0]
+[EcadPlaceBack "R140" 16.32 16.84 0.0]
+[EcadPlace "R141" 10.61 3.40 0.0]
+[EcadPlaceBack "R700" 41.12 45.62 0.0]
+[EcadPlaceBack "R701" 37.18 10.77 0.0]
+[EcadPlaceBack "R702" 45.80 5.40 0.0]
+[EcadPlaceBack "R703" 44.75 41.33 0.0]
+[EcadPlaceBack "R796" 30.71 50.15 0.0]
+[EcadPlaceBack "R797" 6.23 11.56 270.0]
+[EcadPlaceBack "R801" 50.38 29.73 270.0]
+[EcadPlaceBack "R802" 52.18 29.76 0.0]
+[EcadPlace "R803" 51.11 29.58 0.0]
+[EcadPlace "R804" 53.45 29.04 0.0]
+[EcadPlaceBack "R805" 51.84 27.39 270.0]
+[EcadPlaceBack "R806" 53.78 27.01 0.0]
+[EcadPlace "R807" 52.41 30.97 0.0]
+[EcadPlace "R808" 55.04 26.81 0.0]
+[EcadPlaceBack "R809" 54.61 23.49 270.0]
+[EcadPlace "R810" 62.52 28.99 270.0]
+[EcadPlace "R811" 60.82 25.94 0.0]
+[EcadPlaceBack "R812" 62.14 21.73 0.0]
+[EcadPlaceBack "R813" 62.38 19.81 270.0]
+[EcadPlace "R814" 59.51 24.49 0.0]
+[EcadPlaceBack "R815" 61.38 25.41 270.0]
+[EcadPlace "R816" 57.08 23.76 270.0]
+[EcadPlace "R817" 45.41 43.01 270.0]
+[EcadPlaceBack "R818" 35.19 38.17 0.0]
+[EcadPlace "R819" 39.35 47.88 0.0]
+[EcadPlaceBack "R820" 6.63 14.35 270.0]
+[EcadPlace "R821" 1.50 7.86 0.0]
+[EcadPlace "R822" 8.33 3.42 0.0]
+[EcadPlace "R830" 50.86 32.56 0.0]
+[EcadPlaceBack "R831" 51.12 31.72 0.0]
+[EcadPlace "R833" 53.42 32.39 0.0]
+[EcadPlace "R834" 52.03 34.06 0.0]
+[EcadPlace "R835" 51.46 36.16 270.0]
+[EcadPlace "R836" 57.89 3.59 0.0]
+[EcadPlace "R860" 69.20 54.55 270.0]
+[EcadPlaceBack "R861" 67.20 55.02 0.0]
+[EcadPlace "R862" 60.70 51.75 0.0]
+[EcadPlaceBack "R863" 64.95 39.44 270.0]
+[EcadPlace "R864" 58.25 50.33 270.0]
+[EcadPlace "R865" 60.85 44.95 270.0]
+[EcadPlace "R866" 58.65 43.51 0.0]
+[EcadPlace "R867" 53.00 49.90 0.0]
+[EcadPlace "R868" 50.71 49.25 0.0]
+[EcadPlace "R869" 50.37 44.26 270.0]
+[EcadPlace "R877" 53.15 42.29 270.0]
+[EcadPlace "R878" 51.12 47.25 270.0]
+[EcadPlaceBack "R879" 37.99 47.42 270.0]
+[EcadPlaceBack "R880" 38.66 45.37 0.0]
+[EcadPlaceBack "R881" 39.90 44.02 0.0]
+[EcadPlaceBack "SW1" 3.09 12.11 270.0]
+[EcadPlace "U1" 42.50 18.43 90.0]
+[EcadPlace "U2" 54.48 2.02 0.0]
+[EcadPlace "U3" 33.22 30.33 0.0]
+[EcadPlaceBack "U4" 30.81 39.62 270.0]
+[EcadPlaceBack "U5" 3.57 42.81 0.0]
+[EcadPlaceBack "U6" 26.29 40.37 0.0]
+[EcadPlaceBack "U7" 44.03 17.22 270.0]
+[EcadPlaceBack "U8" 2.36 26.30 0.0]
+[EcadPlaceBack "U9" 44.47 21.73 0.0]
+[EcadPlaceBack "U11" 6.60 26.52 0.0]
+[EcadPlace "U12" 28.63 23.17 270.0]
+[EcadPlaceBack "U13" 21.71 19.23 0.0]
+[EcadPlace "U15" 22.30 51.70 270.0]
+[EcadPlaceBack "U17" 28.32 29.27 270.0]
+[EcadPlaceBack "U18" 24.46 24.17 0.0]
+[EcadPlaceBack "U20" 56.52 31.50 0.0]
+[EcadPlace "U21" 27.71 30.88 0.0]
+[EcadPlace "U22" 27.50 37.40 0.0]
+[EcadPlaceBack "U30" 72.23 36.87 270.0]
+[EcadPlaceBack "U701" 40.96 33.67 0.0]
+[EcadPlaceBack "U702" 44.41 32.81 270.0]
+[EcadPlace "U703" 33.45 23.26 270.0]
+[EcadPlaceBack "U704" 48.38 22.76 270.0]
+[EcadPlaceBack "U705" 28.24 34.89 0.0]
+[EcadPlaceBack "U706" 48.87 18.18 0.0]
+[EcadPlace "U800" 40.18 22.46 270.0]
+[EcadPlace "U801" 39.86 28.52 0.0]
+[EcadPlace "U810" 66.44 23.48 0.0]
+[EcadPlace "U811" 67.56 29.89 0.0]
+[EcadPlace "U812" 45.69 21.77 0.0]
+[EcadPlace "U813" 58.75 20.78 0.0]
+[EcadPlace "U814" 33.06 35.63 270.0]
+[EcadPlaceBack "U850" 66.00 47.50 0.0]
+[EcadPlaceBack "U851" 56.00 47.00 0.0]
+[EcadPlaceBack "Y30" 78.35 33.94 0.0]
+[EcadPlaceBack "Y810" 73.83 27.08 0.0]
+[EcadPlace "Y850" 80.18 46.11 0.0]
+[EcadPlaceBack "Y851" 48.33 46.00 0.0]
+;; ---- end placement
