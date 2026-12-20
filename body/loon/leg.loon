@@ -16,11 +16,11 @@
   HIP_PITCH_Y HIP_PITCH_Z HIP_DRUM_R
 ]]
 
-; ---- Leg layout constants (mm, world frame) ----
-[let LEG_HIP_YAW_Z   -310.0]   ; circular Ø110 mm hip-yaw roll seam
-[let LEG_KNEE_Z      -527.0]   ; knee pitch axis (355 mm thigh)
-[let LEG_ANKLE_COL_Z -828.0]   ; circular Ø76 mm lower-shin / ankle collar
-[let LEG_ANKLE_Z     -882.0]   ; ankle pitch/roll axis (355 mm shin)
+; ---- Leg layout constants (mm, world frame — Option C raised knee stack) ----
+[let LEG_HIP_YAW_Z   -288.0]   ; circular Ø128 mm hip-yaw roll seam
+[let LEG_KNEE_Z      -474.0]   ; knee pitch axis (468 mm off ground, matching Unitree H2 470 mm)
+[let LEG_ANKLE_COL_Z -828.0]   ; circular Ø80 mm lower-shin / ankle collar
+[let LEG_ANKLE_Z     -882.0]   ; ankle pitch/roll axis (408 mm shin, matching ANSUR II 418 mm)
 [let LEG_SOLE_Z      -942.0]   ; ground plane (1731 mm total height to skul v3 crown)
 [let LEG_SEAM_GAP       2.4]   ; crisp lymb-style recessed reveal between links
 

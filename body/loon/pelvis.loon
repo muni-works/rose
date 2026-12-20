@@ -30,7 +30,7 @@
   [let x_hi  74.0]
   [let cx [/ [+ x_lo x_hi] 2.0]]                 ; 2.0
   [let hx_base [/ [- x_hi x_lo] 2.0]]            ; 72.0
-  [let hy_base [+ HIP_ROLL_Y RS04_R 8.0]]        ; 132.0 (fully covers the hip-roll RS04 outer cheeks)
+  [let hy_base 136.0]                            ; 272 mm pelvis breadth (cleanly hugs wheel arch without sharp outer fins)
   [let hy_top [max2 82.0 [* CHEST_W 0.62]]]      ; ~90.65 (meets the waist cleanly)
   [let hx_top 66.0]                              ; clears waist-yaw RS04 (r=60) + 6 mm wall
   [let r_bot [+ RS04_R 4.0]]                     ; 64.0 bottom round-off concentric with hip-roll cans
@@ -71,10 +71,10 @@
   [let p_hub [pipe [cylinder 20.0 13.0]
     [rotate 0.0 90.0 0.0]
     [translate x0 [* sy HIP_ROLL_Y] HIP_ROLL_Z]]]
-  ; Mid-elbow at r = 82 mm along the arm direction (sy*42.0, -70.5) from hip-roll centre
+  ; Mid-elbow at r = 81.5 mm along the arm direction (sy*32.0, -75.0) from hip-roll centre
   [let p_elbow [pipe [cylinder 15.0 13.0]
     [rotate 0.0 90.0 0.0]
-    [translate x0 [* sy [+ HIP_ROLL_Y 42.0]] [- HIP_ROLL_Z 70.5]]]]
+    [translate x0 [* sy [+ HIP_ROLL_Y 32.0]] [- HIP_ROLL_Z 75.0]]]]
   [let arm_aft [hull p_hub p_elbow]]
   ; Lower foot stepping from aft elbow forward to the hip-pitch drum centre (outside r=66)
   [let p_foot [pipe [cylinder 15.0 34.0]
@@ -84,9 +84,9 @@
 
 [let hip-drum-side [fn [sy]
   [let rot_x [* -90.0 sy]]
-  [pipe [cylinder HIP_DRUM_R [+ RS04_L 18.0]]
+  [pipe [cylinder HIP_DRUM_R [+ RS04_L 6.0]]
     [rotate rot_x 0.0 0.0]
-    [translate HIP_PITCH_X [* sy [- HIP_PITCH_Y [+ RS04_HL 9.0]]] HIP_PITCH_Z]]]]
+    [translate HIP_PITCH_X [* sy [- HIP_PITCH_Y [+ RS04_HL 3.0]]] HIP_PITCH_Z]]]]
 
 ; ---- Clearance cuts into the pelvis ----
 
@@ -94,11 +94,11 @@
 ;    Hugs the hip-roll RS04 at r0=60.5 (leaving the RS04 covered everywhere above/fore/aft)
 ;    while giving the hip-pitch drum a clean round wheel arch across the full roll range.
 [let hip-drum-arch-cut [fn [sy]
-  [let r0 [+ RS04_R 0.5]]     ; 60.5 mm: clears hip-pitch drum inner edge (r=60.9) while keeping RS04 covered
+  [let r0 [+ RS04_R 0.5]]     ; 60.5 mm: clears hip-pitch drum inner edge (r=61.8) while keeping RS04 covered
   [let r1 205.0]
   [if [> sy 0.0]
-    [annular-arch-x -90.0 90.0 HIP_ROLL_Y HIP_ROLL_Z r0 r1 [- -66.0 52.0] [+ -66.0 78.0] 36]
-    [annular-arch-x -90.0 90.0 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z r0 r1 [- -114.0 78.0] [+ -114.0 52.0] 36]]]]
+    [annular-arch-x -90.0 90.0 HIP_ROLL_Y HIP_ROLL_Z r0 r1 [- -70.0 54.0] [+ -70.0 62.0] 36]
+    [annular-arch-x -90.0 90.0 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z r0 r1 [- -110.0 62.0] [+ -110.0 54.0] 36]]]]
 
 ; 2. Swept hip-roll bracket pocket (exact annular sector behind the hip-roll RS04 aft face
 ;    x <= HIP_ROLL_X - RS04_HL - 0.5 = -18.085, plus lower clearance outside r=60.5,
@@ -110,11 +110,11 @@
     [rotate 0.0 90.0 0.0]
     [translate x_back [* sy HIP_ROLL_Y] HIP_ROLL_Z]]]
   [let sector [if [> sy 0.0]
-    [annular-arch-x x_back x_aft HIP_ROLL_Y HIP_ROLL_Z 14.0 140.0 [- -59.0 75.0] [+ -59.0 100.0] 32]
-    [annular-arch-x x_back x_aft [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 14.0 140.0 [- -121.0 100.0] [+ -121.0 75.0] 32]]]
+    [annular-arch-x x_back x_aft HIP_ROLL_Y HIP_ROLL_Z 14.0 140.0 [- -67.0 75.0] [+ -67.0 100.0] 32]
+    [annular-arch-x x_back x_aft [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 14.0 140.0 [- -113.0 100.0] [+ -113.0 75.0] 32]]]
   [let lower_sector [if [> sy 0.0]
-    [annular-arch-x -44.0 20.0 HIP_ROLL_Y HIP_ROLL_Z 60.5 145.0 [- -59.0 60.0] [+ -59.0 85.0] 32]
-    [annular-arch-x -44.0 20.0 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 60.5 145.0 [- -121.0 85.0] [+ -121.0 60.0] 32]]]
+    [annular-arch-x -44.0 20.0 HIP_ROLL_Y HIP_ROLL_Z 60.5 145.0 [- -67.0 60.0] [+ -67.0 85.0] 32]
+    [annular-arch-x -44.0 20.0 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 60.5 145.0 [- -113.0 85.0] [+ -113.0 60.0] 32]]]
   [union [union hub_cut sector] lower_sector]]]
 
 ; 3. Waist-yaw output disc recess at the pelvis top (flush opening for the yaw column).

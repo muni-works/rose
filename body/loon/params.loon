@@ -86,13 +86,13 @@
 [let NECK_OPEN_R CHUK_BORE_R]
 [let NECK_BEZEL_R CHUK_OD_R]
 
-; ---- Hip layout (world frame, full) ----
+; ---- Hip layout (world frame, full — Option C flush pelvis + raised hip/knee stack) ----
 [let HIP_ROLL_X [* 5.0 R]]              ; 8.515
-[let HIP_ROLL_Y [+ RS04_R 4.0]]         ; 64.0
-[let HIP_ROLL_Z [* -30.0 R]]            ; -51.090
+[let HIP_ROLL_Y [+ RS04_R 2.0]]         ; 62.0 (4 mm medial gap between L/R hip-roll RS04 cans)
+[let HIP_ROLL_Z -29.0]                  ; 913 mm off ground (matches ANSUR II trochanter 905 mm; +3.6 mm clear of waist-yaw RS04)
 [let HIP_PITCH_X 0.0]
-[let HIP_PITCH_Y 117.835]
-[let HIP_PITCH_Z [- HIP_ROLL_Z RS04_D GAP]]              ; -172.090
+[let HIP_PITCH_Y 106.0]                 ; 212 mm stance pitch -> 340 mm outer thighs, 84 mm medial thigh gap
+[let HIP_PITCH_Z -152.0]                ; 790 mm off ground (clears hip-roll RS04 at r = 61.8 mm > 60.5 mm across full roll)
 [let HIP_DRUM_R [+ RS04_R 3.0]]         ; 63.0
 [let HIP_ROLL_LO -24.0]
 [let HIP_ROLL_HI  48.0]
