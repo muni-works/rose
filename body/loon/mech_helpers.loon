@@ -109,9 +109,9 @@
 [let M_RS02_OUT_BCD 12.0]
 
 ; ---- Muni confirmed electronics tier envelopes (2026-12-20 CoS map) ----
-; torc mini: $79, 40 mm round 4L 2 oz (wrists, neck, skul)
-; torc pro:  $139, 60 mm round 4L 2 oz (shoulders, elbows, lymb, rana)
-; torc max:  $199, 66 mm round (60-72 mm class) 4 oz Cu/MCPCB (hips, knees, ankles)
+; torc mini: $79, 40 mm round 4L 2 oz (wrists, neck, skul) — provisional 4x M2.5 Ø32 BCD (+/-45/+/-135 deg)
+; torc pro:  $139, 60 mm round 4L 2 oz (shoulders, elbows, lymb, rana) — A2.4 spec 4x M2.5 Ø48 BCD (+/-28/+/-152 deg)
+; torc max:  $199, 66 mm round (60-72 mm class) 4 oz Cu/MCPCB (hips, knees, ankles) — provisional 4x M3 Ø55 BCD (+/-28/+/-152 deg)
 [let torc-disc-x [fn [x0 cy cz r]
   [cyl-x32 x0 cy cz r 9.0]]]
 [let torc-disc-y [fn [cx y0 cz r]
@@ -122,3 +122,34 @@
 [let TORC_MINI_R 20.0]
 [let TORC_PRO_R  30.0]
 [let TORC_MAX_R  33.0]
+
+[let TORC_MINI_BCD 16.0]
+[let TORC_PRO_BCD  24.0]
+[let TORC_MAX_BCD  27.5]
+
+; Mounting hole tables (cos/sin at A2.4 +/-28 deg & +/-152 deg, and symmetric +/-45/+/-135 deg)
+[let TORC_PTS_28 #[#[ 0.883  0.469] #[ 0.883 -0.469] #[-0.883  0.469] #[-0.883 -0.469]]]
+[let TORC_PTS_45 #[#[ 0.707  0.707] #[ 0.707 -0.707] #[-0.707  0.707] #[-0.707 -0.707]]]
+
+[let torc-standoffs-x [fn [x0 cy cz r_bcd h pts]
+  [bcd-x-at x0 cy cz r_bcd 2.8 h pts]]]
+[let torc-standoffs-y [fn [cx y0 cz r_bcd h pts]
+  [bcd-y-at cx y0 cz r_bcd 2.8 h pts]]]
+[let torc-standoffs-z [fn [cx cy z0 r_bcd h pts]
+  [bcd-z-at cx cy z0 r_bcd 2.8 h pts]]]
+
+; ---- Ankle differential pushrod hardware (crank arm + M6 spherical rod end / heim joint) ----
+; 28 mm c-to-c CNC 7075-T6 crank arm along +X (dir = +1.0) or -X (dir = -1.0), thickness = t along Y.
+[let crank-arm-y [fn [cx y0 cz len dir t]
+  [let x_tip [+ cx [* dir len]]]
+  [let hub [cyl-y32 cx y0 cz 15.0 t]]
+  [let tip [cyl-y32 x_tip y0 cz 8.0 t]]
+  [hull hub tip]]]
+
+; M6 spherical rod end (heim joint): Ø16 mm housing x 7 mm wide along Y, Ø12 mm shank collar on Z.
+[let heim-joint-y [fn [cx y0 cz dir_z]
+  [let body [cyl-y32 cx [- y0 3.5] cz 8.0 7.0]]
+  [let bore [cyl-y cx [- y0 4.5] cz 3.2 9.0]]
+  [let shank [cyl-z cx y0 [if [> dir_z 0.0] [+ cz 6.0] [- cz 14.0]] 5.0 8.0]]
+  [union [difference bore body] shank]]]
+

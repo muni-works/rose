@@ -15,6 +15,8 @@
   P4 P6 P8 P10 bcd-x-at bcd-y-at bcd-z-at
   M_RS04_STATOR_BCD M_RS03_R M_RS03_CAN M_RS03_BOSS_R M_RS03_BOSS_L M_RS03_STATOR_BCD
   torc-disc-x torc-disc-y TORC_PRO_R TORC_MINI_R
+  TORC_PRO_BCD TORC_MINI_BCD TORC_PTS_28 TORC_PTS_45
+  torc-standoffs-x torc-standoffs-z
 ]]
 
 ; Helper: tilt a shoulder feature downward by J1_CANT_DEG about flank pivot (0, sy*FLANK_Y, SHOULDER_Z).
@@ -110,7 +112,18 @@
 ; ---- 4. Muni internal payload bays (hart 14S + nerv mainboard + dual torc pro + neck torc mini) ----
 [let hart-battery [bx -28.0 -52.0 268.0 52.0 52.0 382.0]]           ; 80 x 104 x 114 mm (~0.95 L 14S pack)
 [let nerv-board   [bx -58.0 -48.0 286.0 -40.0 48.0 386.0]]          ; 96 x 100 x 18 mm compute stack on spine
-[let torso-torc-l [torc-disc-x -28.0  38.0 432.0 TORC_PRO_R]]      ; torc pro (60 mm) left shoulder
-[let torso-torc-r [torc-disc-x -28.0 -38.0 432.0 TORC_PRO_R]]      ; torc pro (60 mm) right shoulder
-[let neck-torc    [cyl-z32 NECK_X 0.0 492.0 TORC_MINI_R 9.0]]       ; torc mini (40 mm) neck/skul
+; Dual torc pro (60 mm, A2.4 4x M2.5 @ Ø48 BCD +/-28/+/-152 deg) bolted flat to torso-spine (x=-60.825) on 6.825 mm standoffs
+[let TORSO_TORC_X -54.0]
+[let torso-torc-l [torc-disc-x TORSO_TORC_X  38.0 432.0 TORC_PRO_R]]
+[let torso-torc-r [torc-disc-x TORSO_TORC_X -38.0 432.0 TORC_PRO_R]]
+; torc mini (40 mm, 4x M2.5 @ Ø32 BCD +/-45/+/-135 deg) suspended under cnc-neck-flange (z=510.5) on 9.5 mm standoffs
+[let neck-torc    [cyl-z32 NECK_X 0.0 492.0 TORC_MINI_R 9.0]]
 [let torso-torc-bay [union [union torso-torc-l torso-torc-r] neck-torc]]
+[let torso-torc-standoffs [fold-u #[
+  [torc-standoffs-x [- SPINE_X0 [- 0.0 SHEET_T]]  38.0 432.0 TORC_PRO_BCD 6.825 TORC_PTS_28]
+  [torc-standoffs-x [- SPINE_X0 [- 0.0 SHEET_T]] -38.0 432.0 TORC_PRO_BCD 6.825 TORC_PTS_28]
+  [torc-standoffs-z NECK_X 0.0 501.0 TORC_MINI_BCD 9.5 TORC_PTS_45]]]]
+[let torso-torc-bolts [fold-u #[
+  [bcd-x-at [+ TORSO_TORC_X 9.0]  38.0 432.0 TORC_PRO_BCD 2.4 2.5 TORC_PTS_28]
+  [bcd-x-at [+ TORSO_TORC_X 9.0] -38.0 432.0 TORC_PRO_BCD 2.4 2.5 TORC_PTS_28]
+  [bcd-z-at NECK_X 0.0 489.5 TORC_MINI_BCD 2.4 2.5 TORC_PTS_45]]]]

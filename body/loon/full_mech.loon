@@ -19,6 +19,7 @@
 [material "torc_pcb"      0.060 0.062 0.070 0.18 0.42]  ; black Muni torc boards
 [material "hart_pack"     0.120 0.200 0.320 0.25 0.45]  ; hart 14S battery bay
 [material "nerv_pcb"      0.055 0.260 0.160 0.20 0.40]  ; nerv main compute board
+[material "brass_stand"   0.820 0.670 0.300 0.90 0.26]  ; brass/Al hex PCB standoffs
 
 [use mech_helpers [bx]]
 [use pelvis [cover-pelvis motor-hip-roll-l motor-hip-roll-r]]
@@ -33,14 +34,14 @@
   pelvis-chassis pelvis-chassis-bolts
   waist-turret waist-turret-bolts
   hip-cnc-arm-side hip-roll-bolt-l hip-roll-bolt-r
-  pelvis-torc-bay
+  pelvis-torc-bay pelvis-torc-standoffs pelvis-torc-bolts
 ]]
 [use torso_mech [
   torso-spine torso-spine-bolts
   j1-can-side j1-boss-side shoulder-bridge shoulder-cross-bar
   shoulder-bolts-l shoulder-bolts-r
   neck-chuk-flange
-  hart-battery nerv-board torso-torc-bay
+  hart-battery nerv-board torso-torc-bay torso-torc-standoffs torso-torc-bolts
 ]]
 [use leg_mech [
   leg-m-hippitch-can leg-m-hippitch-boss
@@ -48,8 +49,8 @@
   leg-m-knee-can leg-m-knee-boss
   leg-m-ankle-pair leg-m-ankle-bosses
   thigh-upper-c-side thigh-lower-c-side shin-c-side
-  shin-pushrods-side ankle-yoke-side foot-frame-side
-  leg-torc-bay-side leg-bolts-side
+  shin-cranks-side shin-heims-side shin-pushrods-side ankle-yoke-side foot-frame-side
+  leg-torc-bay-side leg-torc-standoffs-side leg-torc-bolts-side leg-bolts-side
 ]]
 
 ; ---- Cutaway clips (show locked PA12 shells behind/around the exposed 5052-H32 frame) ----
@@ -89,7 +90,11 @@
     [part "cnc-ankle-yoke-l"    [ankle-yoke-side  1.0]     "al6061"]
     [part "cnc-ankle-yoke-r"    [ankle-yoke-side -1.0]     "al6061"]
 
-    ; --- 7075-T6 ankle differential pushrods ---
+    ; --- 7075-T6 ankle differential crank arms, M6 spherical rod ends & pushrods ---
+    [part "cranks-l"            [shin-cranks-side  1.0]    "al6061"]
+    [part "cranks-r"            [shin-cranks-side -1.0]    "al6061"]
+    [part "heims-l"             [shin-heims-side  1.0]     "bolt_steel"]
+    [part "heims-r"             [shin-heims-side -1.0]     "bolt_steel"]
     [part "rods-l"              [shin-pushrods-side  1.0]  "pushrod"]
     [part "rods-r"              [shin-pushrods-side -1.0]  "pushrod"]
 
@@ -137,9 +142,17 @@
     [part "hart-14s"            hart-battery               "hart_pack"]
     [part "nerv-core"           nerv-board                 "nerv_pcb"]
     [part "torc-pelvis"         pelvis-torc-bay            "torc_pcb"]
+    [part "torc-st-pelvis"      pelvis-torc-standoffs      "brass_stand"]
+    [part "torc-bt-pelvis"      pelvis-torc-bolts          "bolt_steel"]
     [part "torc-torso"          torso-torc-bay             "torc_pcb"]
+    [part "torc-st-torso"       torso-torc-standoffs       "brass_stand"]
+    [part "torc-bt-torso"       torso-torc-bolts           "bolt_steel"]
     [part "torc-leg-l"          [leg-torc-bay-side  1.0]   "torc_pcb"]
     [part "torc-leg-r"          [leg-torc-bay-side -1.0]   "torc_pcb"]
+    [part "torc-st-leg-l"       [leg-torc-standoffs-side  1.0] "brass_stand"]
+    [part "torc-st-leg-r"       [leg-torc-standoffs-side -1.0] "brass_stand"]
+    [part "torc-bt-leg-l"       [leg-torc-bolts-side  1.0] "bolt_steel"]
+    [part "torc-bt-leg-r"       [leg-torc-bolts-side -1.0] "bolt_steel"]
 
     ; --- Locked PA12 outer shell cutaways (left half trunk, rear half left leg) ---
     [part "sh-pelvis"           sh-pelvis                  "pa12_cutaway"]
@@ -173,6 +186,10 @@
     [instance "cnc-neck-flange_i"    "cnc-neck-flange"    0.0 0.0 0.0]
     [instance "cnc-ankle-yoke-l_i"   "cnc-ankle-yoke-l"   0.0 0.0 0.0]
     [instance "cnc-ankle-yoke-r_i"   "cnc-ankle-yoke-r"   0.0 0.0 0.0]
+    [instance "cranks-l_i"           "cranks-l"           0.0 0.0 0.0]
+    [instance "cranks-r_i"           "cranks-r"           0.0 0.0 0.0]
+    [instance "heims-l_i"            "heims-l"            0.0 0.0 0.0]
+    [instance "heims-r_i"            "heims-r"            0.0 0.0 0.0]
     [instance "rods-l_i"             "rods-l"             0.0 0.0 0.0]
     [instance "rods-r_i"             "rods-r"             0.0 0.0 0.0]
     [instance "m-waistyaw_i"         "m-waistyaw"         0.0 0.0 0.0]
@@ -212,9 +229,17 @@
     [instance "hart-14s_i"           "hart-14s"           0.0 0.0 0.0]
     [instance "nerv-core_i"          "nerv-core"          0.0 0.0 0.0]
     [instance "torc-pelvis_i"        "torc-pelvis"        0.0 0.0 0.0]
+    [instance "torc-st-pelvis_i"     "torc-st-pelvis"     0.0 0.0 0.0]
+    [instance "torc-bt-pelvis_i"     "torc-bt-pelvis"     0.0 0.0 0.0]
     [instance "torc-torso_i"         "torc-torso"         0.0 0.0 0.0]
+    [instance "torc-st-torso_i"      "torc-st-torso"      0.0 0.0 0.0]
+    [instance "torc-bt-torso_i"      "torc-bt-torso"      0.0 0.0 0.0]
     [instance "torc-leg-l_i"         "torc-leg-l"         0.0 0.0 0.0]
     [instance "torc-leg-r_i"         "torc-leg-r"         0.0 0.0 0.0]
+    [instance "torc-st-leg-l_i"      "torc-st-leg-l"      0.0 0.0 0.0]
+    [instance "torc-st-leg-r_i"      "torc-st-leg-r"      0.0 0.0 0.0]
+    [instance "torc-bt-leg-l_i"      "torc-bt-leg-l"      0.0 0.0 0.0]
+    [instance "torc-bt-leg-r_i"      "torc-bt-leg-r"      0.0 0.0 0.0]
     [instance "sh-pelvis_i"          "sh-pelvis"          0.0 0.0 0.0]
     [instance "sh-waist_i"           "sh-waist"           0.0 0.0 0.0]
     [instance "sh-chest_i"           "sh-chest"           0.0 0.0 0.0]
@@ -245,6 +270,10 @@
     [fixed-joint "j17" "al-pelvis-chassis_i" 0.0 0.0 0.0 "cnc-ankle-yoke-r_i"   0.0 0.0 0.0]
     [fixed-joint "j18" "al-pelvis-chassis_i" 0.0 0.0 0.0 "rods-l_i"             0.0 0.0 0.0]
     [fixed-joint "j19" "al-pelvis-chassis_i" 0.0 0.0 0.0 "rods-r_i"             0.0 0.0 0.0]
+    [fixed-joint "j69" "al-pelvis-chassis_i" 0.0 0.0 0.0 "cranks-l_i"           0.0 0.0 0.0]
+    [fixed-joint "j70" "al-pelvis-chassis_i" 0.0 0.0 0.0 "cranks-r_i"           0.0 0.0 0.0]
+    [fixed-joint "j71" "al-pelvis-chassis_i" 0.0 0.0 0.0 "heims-l_i"            0.0 0.0 0.0]
+    [fixed-joint "j72" "al-pelvis-chassis_i" 0.0 0.0 0.0 "heims-r_i"            0.0 0.0 0.0]
     [fixed-joint "j20" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-waistyaw_i"         0.0 0.0 0.0]
     [fixed-joint "j21" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-waistlean-l_i"      0.0 0.0 0.0]
     [fixed-joint "j22" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-waistlean-r_i"      0.0 0.0 0.0]
@@ -294,5 +323,13 @@
     [fixed-joint "j66" "al-pelvis-chassis_i" 0.0 0.0 0.0 "trim-chuk_i"          0.0 0.0 0.0]
     [fixed-joint "j67" "al-pelvis-chassis_i" 0.0 0.0 0.0 "trim-ank-l_i"         0.0 0.0 0.0]
     [fixed-joint "j68" "al-pelvis-chassis_i" 0.0 0.0 0.0 "trim-ank-r_i"         0.0 0.0 0.0]
+    [fixed-joint "j73" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-st-pelvis_i"     0.0 0.0 0.0]
+    [fixed-joint "j74" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-bt-pelvis_i"     0.0 0.0 0.0]
+    [fixed-joint "j75" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-st-torso_i"      0.0 0.0 0.0]
+    [fixed-joint "j76" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-bt-torso_i"      0.0 0.0 0.0]
+    [fixed-joint "j77" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-st-leg-l_i"      0.0 0.0 0.0]
+    [fixed-joint "j78" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-st-leg-r_i"      0.0 0.0 0.0]
+    [fixed-joint "j79" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-bt-leg-l_i"      0.0 0.0 0.0]
+    [fixed-joint "j80" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-bt-leg-r_i"      0.0 0.0 0.0]
   ]
   "al-pelvis-chassis_i"]

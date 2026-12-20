@@ -17,14 +17,19 @@
   M_RS04_R M_RS04_CAN M_RS04_BOSS_R M_RS04_BOSS_L M_RS04_OUT_BCD
   M_RS03_R M_RS03_CAN M_RS03_BOSS_R M_RS03_BOSS_L M_RS03_STATOR_BCD M_RS03_OUT_BCD
   M_RS02_R M_RS02_CAN M_RS02_BOSS_R M_RS02_BOSS_L M_RS02_STATOR_BCD
-  torc-disc-x torc-disc-y TORC_MAX_R
+  torc-disc-x torc-disc-y TORC_MAX_R TORC_MAX_BCD TORC_PTS_28 torc-standoffs-y
+  crank-arm-y heim-joint-y
 ]]
 
 ; ---- Shared leg-side actuator placement (sy = +1 left, -1 right) ----
 [let ANK_MOT_Z1 -580.0]   ; upper calf RS02 (in calf swell, ax=63.8, ay=55.7)
 [let ANK_MOT_Z2 -666.0]   ; lower calf RS02 (86 mm pitch > 78.4 mm OD)
 [let ANK_MOT_X1   -6.0]
-[let ANK_MOT_X2   -4.0]
+[let ANK_MOT_X2    4.0]   ; mirrored offset so both crank arms are identical 28 mm parts
+[let CRANK_LEN    28.0]   ; fore rod at x = +22.0, aft rod at x = -24.0
+[let ANK_ROD_X1 [+ ANK_MOT_X1 CRANK_LEN]]    ; +22.0
+[let ANK_ROD_X2 [- ANK_MOT_X2 CRANK_LEN]]    ; -24.0
+[let ANK_YOKE_Z [- LEG_ANKLE_Z 9.0]]         ; -891.0 lower heim pivot height
 
 ; Hip-pitch RS04: centred at (0, sy*106, -152), output face outboard at |y| = 132.1
 [let leg-m-hippitch-can [fn [sy]
@@ -166,22 +171,70 @@
   [let ank_ear [cyl-y32 0.0 y_chk_in LEG_ANKLE_Z 18.0 SHEET_T]]
   [fold-u #[knee_hub web_up web_lo fl_f fl_r fl_lo_f fl_lo_r rs02_stand1 rs02_stand2 ank_ear]]]]
 
-; Dual 7075-T6 pushrods linking calf RS02 crank arms down to the foot plate
+; Dual 7075-T6 crank arms (identical 28 mm c-to-c, 8 mm thick, bolted outboard of RS02 bosses)
+[let shin-cranks-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y_cr [if [> sy 0.0] [+ yc RS02_HL] [- yc [+ RS02_HL 8.0]]]]
+  [union
+    [crank-arm-y ANK_MOT_X1 y_cr ANK_MOT_Z1 CRANK_LEN  1.0 8.0]
+    [crank-arm-y ANK_MOT_X2 y_cr ANK_MOT_Z2 CRANK_LEN -1.0 8.0]]]]
+
+; 4x M6 spherical rod ends (heim joints) per leg: 2 at crank tips + 2 at ankle yoke lower clevises
+[let shin-heims-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y_rod [+ yc [* sy 24.2]]]
+  [fold-u #[
+    [heim-joint-y ANK_ROD_X1 y_rod ANK_MOT_Z1 -1.0]
+    [heim-joint-y ANK_ROD_X2 y_rod ANK_MOT_Z2 -1.0]
+    [heim-joint-y ANK_ROD_X1 y_rod ANK_YOKE_Z  1.0]
+    [heim-joint-y ANK_ROD_X2 y_rod ANK_YOKE_Z  1.0]]]]]
+
+; Dual Ø8 mm 7075-T6 pushrods + hex jam collars exact center-to-center between upper & lower heims
 [let shin-pushrods-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
-  [let rod_f [cyl-z32  22.0 [+ yc [* sy 26.0]] [- LEG_ANKLE_Z 28.0] 4.0 [- ANK_MOT_Z1 [- LEG_ANKLE_Z 28.0]]]]
-  [let rod_r [cyl-z32 -22.0 [+ yc [* sy 26.0]] [- LEG_ANKLE_Z 28.0] 4.0 [- ANK_MOT_Z2 [- LEG_ANKLE_Z 28.0]]]]
-  [union rod_f rod_r]]]
+  [let y_rod [+ yc [* sy 24.2]]]
+  [let z_lo [+ ANK_YOKE_Z 12.0]]
+  [let l1 [- [- ANK_MOT_Z1 12.0] z_lo]]
+  [let l2 [- [- ANK_MOT_Z2 12.0] z_lo]]
+  [let rod_f [cyl-z32 ANK_ROD_X1 y_rod z_lo 4.0 l1]]
+  [let rod_r [cyl-z32 ANK_ROD_X2 y_rod z_lo 4.0 l2]]
+  [let col_f [union [cyl-z ANK_ROD_X1 y_rod z_lo 6.0 6.0]
+                    [cyl-z ANK_ROD_X1 y_rod [- ANK_MOT_Z1 18.0] 6.0 6.0]]]
+  [let col_r [union [cyl-z ANK_ROD_X2 y_rod z_lo 6.0 6.0]
+                    [cyl-z ANK_ROD_X2 y_rod [- ANK_MOT_Z2 18.0] 6.0 6.0]]]
+  [fold-u #[rod_f rod_r col_f col_r]]]]
 
-; ---- 4. CNC 6061-T6 ankle pitch/roll universal yoke ----
+; ---- 4. CNC 6061-T6 pocketed ankle pitch/roll universal yoke ----
+; Hollowed U-clevis (6 mm walls, central weight-relief bores along X & Z, Ø20 Y-pitch pin, Ø14 X-roll axle,
+; and outboard pushrod clevis lugs meeting the lower M6 heim joints directly). Drops mass ~55% vs solid block.
 [let ankle-yoke-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
-  [let blk [bx -22.0 [- yc 26.0] [- LEG_ANKLE_Z 34.0] 22.0 [+ yc 26.0] [+ LEG_ANKLE_Z 18.0]]]
+  [let z0 [- LEG_ANKLE_Z 28.0]]                        ; -910.0
+  [let z1 [+ LEG_ANKLE_Z 16.0]]                        ; -866.0
+  [let outer [bx -24.0 [- yc 26.0] z0 24.0 [+ yc 26.0] z1]]
+  ; Deep central pocket carving hollow U-clevis (leaves 6 mm side/bottom walls)
+  [let cav_mid [bx -16.0 [- yc 19.0] [+ z0 7.0] 16.0 [+ yc 19.0] [+ z1 1.0]]]
+  ; Transverse X weight-relief windows through fore/aft walls
+  [let bore_x [cyl-x32 -26.0 yc [- LEG_ANKLE_Z 10.0] 11.0 52.0]]
+  ; Vertical Z lightening bore in base floor
+  [let bore_z [cyl-z32 0.0 yc [- z0 1.0] 10.0 9.0]]
+  ; Hollow upper chamfer pocket outside the pitch pin ears
+  [let top_notch [union
+    [bx -25.0 [- yc 27.0] [- LEG_ANKLE_Z 2.0] -12.0 [+ yc 27.0] [+ z1 1.0]]
+    [bx  12.0 [- yc 27.0] [- LEG_ANKLE_Z 2.0]  25.0 [+ yc 27.0] [+ z1 1.0]]]]
+  [let body [difference [fold-u #[cav_mid bore_x bore_z top_notch]] outer]]
+  ; Orthogonal universal joint pins (Y pitch + X roll)
   [let pin_y [cyl-y32 0.0 [- yc 34.0] LEG_ANKLE_Z 10.0 68.0]]
-  [union blk pin_y]]]
+  [let pin_x [cyl-x32 -28.0 yc [- LEG_ANKLE_Z 10.0] 7.0 56.0]]
+  ; Pushrod clevis lugs reaching straight into the two lower M6 heim eyes
+  [let y_lug_lo [if [> sy 0.0] [+ yc 18.0] [- yc 31.0]]]
+  [let lug_f [cyl-y32 ANK_ROD_X1 y_lug_lo ANK_YOKE_Z 7.5 13.0]]
+  [let lug_r [cyl-y32 ANK_ROD_X2 y_lug_lo ANK_YOKE_Z 7.5 13.0]]
+  [fold-u #[body pin_y pin_x lug_f lug_r]]]]
 
 ; ---- 5. Foot folded 3.175 mm 5052-H32 hat-channel chassis ----
-; Sits inside the locked 270 x 112 mm Option C foot directly on top of the 11 mm TPU sole pad!
+; Sits inside the locked 270 x 112 mm Option C foot directly on top of the 11 mm TPU sole pad,
+; with folded upright clevis tabs tying straight up into the ankle yoke roll axle & pushrod line.
 [let foot-frame-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
   [let z_sole [+ LEG_SOLE_Z 11.0]]                    ; -931.0 (top of sole pad)
@@ -191,16 +244,37 @@
   [let bend_r [qbend-x -64.0 226.0 [+ yc 38.0] [+ z_sole R_OUT]  1.0 -1.0]]
   [let rail_l [bx -52.0 [- yc [+ 38.0 R_OUT]] [+ z_sole R_OUT] 62.0 [- yc [+ 38.0 R_IN]] z_top]]
   [let rail_r [bx -52.0 [+ yc [+ 38.0 R_IN]] [+ z_sole R_OUT] 62.0 [+ yc [+ 38.0 R_OUT]] z_top]]
-  [fold-u #[base bend_l bend_r rail_l rail_r]]]]
+  ; Upright pushrod anchor tabs rising to ANK_YOKE_Z on the outboard side
+  [let y_tab [if [> sy 0.0] [+ yc 28.5] [- yc 31.675]]]
+  [let tab_f [bx [- ANK_ROD_X1 7.0] y_tab z_sole [+ ANK_ROD_X1 7.0] [+ y_tab SHEET_T] [+ ANK_YOKE_Z 6.0]]]
+  [let tab_r [bx [- ANK_ROD_X2 7.0] y_tab z_sole [+ ANK_ROD_X2 7.0] [+ y_tab SHEET_T] [+ ANK_YOKE_Z 6.0]]]
+  [fold-u #[base bend_l bend_r rail_l rail_r tab_f tab_r]]]]
 
 ; ---- 6. Leg torc max controller bays (bolted flat on the inner C-channel webs!) ----
+; 66 mm OD x 9 mm MCPCB stack on 4x M3 hex standoffs @ Ø55 BCD (+/-28/+/-152 deg).
 [let leg-torc-bay-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
   [let y_th [if [> sy 0.0] [- yc [- KNEE_HL 4.0]] [+ yc [- KNEE_HL 13.0]]]]
   [let y_sh [if [> sy 0.0] [+ yc [- KNEE_HL 12.0]] [- yc [- KNEE_HL 3.0]]]]
-  [let t_thigh [torc-disc-y 0.0 y_th -368.0 TORC_MAX_R]]   ; flush against thigh-lower-c inner web
-  [let t_shin  [torc-disc-y 0.0 y_sh -755.0 TORC_MAX_R]]   ; flush against shin-c inner web
+  [let t_thigh [torc-disc-y 0.0 y_th -368.0 TORC_MAX_R]]   ; 4.0 mm off thigh-lower-c web
+  [let t_shin  [torc-disc-y 0.0 y_sh -755.0 TORC_MAX_R]]   ; 3.0 mm off shin-c web
   [union t_thigh t_shin]]]
+
+[let leg-torc-standoffs-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y_th_st [if [> sy 0.0] [- yc KNEE_HL] [+ yc [- KNEE_HL 4.0]]]]
+  [let y_sh_st [if [> sy 0.0] [+ yc [- KNEE_HL 3.0]] [- yc KNEE_HL]]]
+  [union
+    [torc-standoffs-y 0.0 y_th_st -368.0 TORC_MAX_BCD 4.0 TORC_PTS_28]
+    [torc-standoffs-y 0.0 y_sh_st -755.0 TORC_MAX_BCD 3.0 TORC_PTS_28]]]]
+
+[let leg-torc-bolts-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y_th_b [if [> sy 0.0] [- yc [- KNEE_HL 13.0]] [+ yc [- KNEE_HL 16.0]]]]
+  [let y_sh_b [if [> sy 0.0] [+ yc [- KNEE_HL 15.0]] [- yc [- KNEE_HL 12.0]]]]
+  [union
+    [bcd-y-at 0.0 y_th_b -368.0 TORC_MAX_BCD 2.8 3.0 TORC_PTS_28]
+    [bcd-y-at 0.0 y_sh_b -755.0 TORC_MAX_BCD 2.8 3.0 TORC_PTS_28]]]]
 
 ; ---- 7. Fastener clusters per leg (incl. dual RS02 calf mounts) ----
 [let leg-bolts-side [fn [sy]

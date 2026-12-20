@@ -12,7 +12,7 @@
   qbend-x qbend-y qbend-z fold-u
   P4 P6 P8 P10 bcd-x-at bcd-y-at bcd-z-at
   M_RS04_STATOR_BCD M_RS04_OUT_BCD
-  torc-disc-x TORC_MAX_R
+  torc-disc-x TORC_MAX_R TORC_MAX_BCD TORC_PTS_28 torc-standoffs-x
 ]]
 
 ; ---- 1. Pelvis chassis (1 single folded 3.175 mm 5052-H32 part!) ----
@@ -41,14 +41,20 @@
   [let ear_r [difference
     [cyl-x [- x_blk 1.0] [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 18.0 [+ SHEET_T 2.0]]
     [cyl-x32 x_blk [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 58.5 SHEET_T]]]
-  ; Trim outer box slightly to leave neat vertical web + full stator ears
+  ; Trim outer box slightly to leave neat vertical web + full stator ears.
+  ; Relieve outer upper bulkhead corners above z=28.25 over hip-roll RS04 crowns (|y| in [44, 68]).
+  [let corner_rel [union
+    [bx x_blk  44.0 [- z_deck R_IN] [+ x_blk SHEET_T]  69.0 z_top]
+    [bx x_blk -69.0 [- z_deck R_IN] [+ x_blk SHEET_T] -44.0 z_top]]]
   [let web_trim [difference
-    [union [cyl-x [- x_blk 1.0] HIP_ROLL_Y HIP_ROLL_Z 18.0 [+ SHEET_T 2.0]]
-           [cyl-x [- x_blk 1.0] [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 18.0 [+ SHEET_T 2.0]]]
+    [union corner_rel
+           [union [cyl-x [- x_blk 1.0] HIP_ROLL_Y HIP_ROLL_Z 18.0 [+ SHEET_T 2.0]]
+                  [cyl-x [- x_blk 1.0] [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 18.0 [+ SHEET_T 2.0]]]]
     [union [bx x_blk -68.0 z_bot [+ x_blk SHEET_T] 68.0 [- z_deck R_IN]]
            [union ear_l ear_r]]]]
-  ; Bend 1: top horizontal waist-yaw deck (90 deg aft from front bulkhead)
-  [let top_bend [qbend-y [- x_blk R_IN] -68.0 136.0 [- z_deck R_IN] 1.0 1.0]]
+  ; Bend 1: top horizontal waist-yaw deck — 88 mm wide center bridge (y in [-44, +44]) completely clears
+  ; BOTH hip-roll RS04 outer crowns (z=31.0 hits |y|>=44.1 at z=28.25), leaving zero bend interference!
+  [let top_bend [qbend-y [- x_blk R_IN] -44.0 88.0 [- z_deck R_IN] 1.0 1.0]]
   [let top_deck [difference
     [cyl-z 0.0 0.0 [- z_deck 1.0] 18.0 [+ SHEET_T 2.0]]
     [union [bx -32.0 -68.0 z_deck [- x_blk R_IN] 68.0 z_top]
@@ -56,9 +62,9 @@
   ; Bend 2: bottom forward stiffening shelf (90 deg +X forming a rigid C-section under the electronics bay)
   [let bot_bend [qbend-y [+ x_blk R_OUT] -68.0 136.0 z_bot -1.0 -1.0]]
   [let bot_shelf [bx [+ x_blk R_OUT] -68.0 [- z_bot R_OUT] 54.5 68.0 [- z_bot R_IN]]]
-  ; Two narrow lower gusset tabs joining the central bridge under the top deck (zero hip-roll clash)
+  ; Central bridge joining top_bend straight into waist-yaw deck (clear of hip-roll RS04 at z=31.423)
   [let top_ears [union
-    [bx -5.0 -68.0 z_deck [- x_blk R_IN] 68.0 z_top]
+    [bx -5.0 -44.0 z_deck [- x_blk R_IN] 44.0 z_top]
     top_deck]]
   [fold-u #[web_trim top_bend top_ears bot_bend bot_shelf]]]]
 
@@ -114,10 +120,17 @@
   arm]]
 
 ; ---- 4. Dual torc max controllers mounted on pelvis-chassis front face ----
-; 66 mm OD x 9 mm MCPCB stack, mounted on 6 mm hex standoffs in front of x = 37.79 mm.
-[let pelvis-torc-l [torc-disc-x [+ PELVIS_X_BLK SHEET_T 4.0]  36.0 -26.0 TORC_MAX_R]]
-[let pelvis-torc-r [torc-disc-x [+ PELVIS_X_BLK SHEET_T 4.0] -36.0 -26.0 TORC_MAX_R]]
+; 66 mm OD x 9 mm MCPCB stack, mounted on 4x M3 hex standoffs (4.0 mm) @ Ø55 BCD (+/-28/+/-152 deg).
+[let PELVIS_TORC_X [+ PELVIS_X_BLK SHEET_T 4.0]]
+[let pelvis-torc-l [torc-disc-x PELVIS_TORC_X  36.0 -26.0 TORC_MAX_R]]
+[let pelvis-torc-r [torc-disc-x PELVIS_TORC_X -36.0 -26.0 TORC_MAX_R]]
 [let pelvis-torc-bay [union pelvis-torc-l pelvis-torc-r]]
+[let pelvis-torc-standoffs [union
+  [torc-standoffs-x [+ PELVIS_X_BLK SHEET_T]  36.0 -26.0 TORC_MAX_BCD 4.0 TORC_PTS_28]
+  [torc-standoffs-x [+ PELVIS_X_BLK SHEET_T] -36.0 -26.0 TORC_MAX_BCD 4.0 TORC_PTS_28]]]
+[let pelvis-torc-bolts [union
+  [bcd-x-at [+ PELVIS_TORC_X 9.0]  36.0 -26.0 TORC_MAX_BCD 2.8 3.0 TORC_PTS_28]
+  [bcd-x-at [+ PELVIS_TORC_X 9.0] -36.0 -26.0 TORC_MAX_BCD 2.8 3.0 TORC_PTS_28]]]
 
 ; Also provide a clean cross-tie bushing between hip-roll outer faces for visualization
 [let hip-roll-bolt-l [bcd-x-at [- HIP_ROLL_X RS04_HL 16.0] HIP_ROLL_Y HIP_ROLL_Z M_RS04_OUT_BCD 4.25 4.5 P8]]

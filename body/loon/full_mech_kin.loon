@@ -1,0 +1,256 @@
+; full_mech_kin.loon -- kinematic assembly of rose's full folded 5052-H32 skeleton + actuators
+; + electronics + full locked PA12 shells, wired with real revolute joints for `vcad check-joint-range`.
+; Every solid stays a separate part attached via fixed-joint so evaluation is instant (zero giant booleans).
+
+[use params [
+  WAIST_YAW_Z WAIST_LEAN_Z
+  WAIST_YAW_LO WAIST_YAW_HI WAIST_ROLL_LO WAIST_ROLL_HI WAIST_PITCH_LO WAIST_PITCH_HI
+  HIP_ROLL_X HIP_ROLL_Y HIP_ROLL_Z HIP_ROLL_LO HIP_ROLL_HI
+  HIP_PITCH_X HIP_PITCH_Y HIP_PITCH_Z HIP_PITCH_LO HIP_PITCH_HI
+]]
+[use pelvis [cover-pelvis motor-hip-roll-l motor-hip-roll-r]]
+[use waist  [cover-waist motor-waist-yaw motor-waist-lean-l motor-waist-lean-r]]
+[use torso  [cover-chest]]
+[use leg [
+  LEG_HIP_YAW_Z LEG_KNEE_Z LEG_ANKLE_Z
+  leg-upper-thigh-l leg-upper-thigh-r leg-lower-thigh-l leg-lower-thigh-r
+  leg-shin-l leg-shin-r leg-foot-upper-l leg-foot-upper-r leg-foot-sole-l leg-foot-sole-r
+]]
+[use pelvis_mech [pelvis-chassis waist-turret hip-cnc-arm-side pelvis-torc-bay]]
+[use torso_mech [
+  torso-spine j1-can-side shoulder-bridge shoulder-cross-bar
+  neck-chuk-flange hart-battery nerv-board torso-torc-bay
+]]
+[use leg_mech [
+  leg-m-hippitch-can leg-m-hipyaw-can leg-m-knee-can leg-m-ankle-pair
+  thigh-upper-c-side thigh-lower-c-side shin-c-side
+  shin-cranks-side shin-heims-side shin-pushrods-side ankle-yoke-side foot-frame-side
+  leg-torc-bay-side
+]]
+
+[let at [fn [ox oy oz s] [translate [- 0.0 ox] [- 0.0 oy] [- 0.0 oz] s]]]
+[let gimbal-hub [sphere 4.0]]
+
+[assembly
+  #[
+    ; --- Pelvis (root, world frame) ---
+    [part "p_chassis"  pelvis-chassis                                        "aluminium"]
+    [part "p_torc"     pelvis-torc-bay                                       "motor_dark"]
+    [part "p_wy_m"     motor-waist-yaw                                       "motor_dark"]
+    [part "p_hrl_m"    motor-hip-roll-l                                      "motor_dark"]
+    [part "p_hrr_m"    motor-hip-roll-r                                      "motor_dark"]
+    [part "p_shell"    cover-pelvis                                          "satin_black"]
+
+    ; --- Waist-yaw link (origin: 0, 0, WAIST_YAW_Z) ---
+    [part "w_turret"   [at 0.0 0.0 WAIST_YAW_Z waist-turret]                 "aluminium"]
+    [part "w_lean_l"   [at 0.0 0.0 WAIST_YAW_Z motor-waist-lean-l]           "motor_dark"]
+    [part "w_lean_r"   [at 0.0 0.0 WAIST_YAW_Z motor-waist-lean-r]           "motor_dark"]
+    [part "w_shell"    [at 0.0 0.0 WAIST_YAW_Z cover-waist]                  "satin_black"]
+
+    ; --- Virtual waist roll/pitch gimbal hub ---
+    [part "g_hub"      gimbal-hub                                            "gunmetal"]
+
+    ; --- Torso link (origin: 0, 0, WAIST_LEAN_Z) ---
+    [part "t_spine"    [at 0.0 0.0 WAIST_LEAN_Z torso-spine]                 "aluminium"]
+    [part "t_shbr"     [at 0.0 0.0 WAIST_LEAN_Z shoulder-bridge]             "aluminium"]
+    [part "t_xbar"     [at 0.0 0.0 WAIST_LEAN_Z shoulder-cross-bar]          "aluminium"]
+    [part "t_j1l"      [at 0.0 0.0 WAIST_LEAN_Z [j1-can-side  1.0]]          "motor_dark"]
+    [part "t_j1r"      [at 0.0 0.0 WAIST_LEAN_Z [j1-can-side -1.0]]          "motor_dark"]
+    [part "t_hart"     [at 0.0 0.0 WAIST_LEAN_Z hart-battery]                "motor_dark"]
+    [part "t_nerv"     [at 0.0 0.0 WAIST_LEAN_Z nerv-board]                  "motor_dark"]
+    [part "t_torc"     [at 0.0 0.0 WAIST_LEAN_Z torso-torc-bay]              "motor_dark"]
+    [part "t_nkfl"     [at 0.0 0.0 WAIST_LEAN_Z neck-chuk-flange]            "gunmetal"]
+    [part "t_shell"    [at 0.0 0.0 WAIST_LEAN_Z cover-chest]                 "satin_black"]
+
+    ; --- Left leg links ---
+    [part "l_hr_arm"   [at HIP_ROLL_X HIP_ROLL_Y HIP_ROLL_Z [hip-cnc-arm-side 1.0]]     "gunmetal"]
+    [part "l_hp_m"     [at HIP_ROLL_X HIP_ROLL_Y HIP_ROLL_Z [leg-m-hippitch-can 1.0]]   "motor_dark"]
+    [part "l_tu_c"     [at HIP_PITCH_X HIP_PITCH_Y HIP_PITCH_Z [thigh-upper-c-side 1.0]] "aluminium"]
+    [part "l_hy_m"     [at HIP_PITCH_X HIP_PITCH_Y HIP_PITCH_Z [leg-m-hipyaw-can 1.0]]   "motor_dark"]
+    [part "l_tu_sh"    [at HIP_PITCH_X HIP_PITCH_Y HIP_PITCH_Z leg-upper-thigh-l]        "satin_black"]
+    [part "l_tl_c"     [at 0.0 HIP_PITCH_Y LEG_HIP_YAW_Z [thigh-lower-c-side 1.0]]       "aluminium"]
+    [part "l_kn_m"     [at 0.0 HIP_PITCH_Y LEG_HIP_YAW_Z [leg-m-knee-can 1.0]]           "motor_dark"]
+    [part "l_tl_sh"    [at 0.0 HIP_PITCH_Y LEG_HIP_YAW_Z leg-lower-thigh-l]              "satin_black"]
+    [part "l_torc"     [at 0.0 HIP_PITCH_Y LEG_HIP_YAW_Z [leg-torc-bay-side 1.0]]        "motor_dark"]
+    [part "l_sh_c"     [at 0.0 HIP_PITCH_Y LEG_KNEE_Z [shin-c-side 1.0]]                 "aluminium"]
+    [part "l_ank_m"    [at 0.0 HIP_PITCH_Y LEG_KNEE_Z [leg-m-ankle-pair 1.0]]            "motor_dark"]
+    [part "l_crank"    [at 0.0 HIP_PITCH_Y LEG_KNEE_Z [shin-cranks-side 1.0]]            "gunmetal"]
+    [part "l_heim"     [at 0.0 HIP_PITCH_Y LEG_KNEE_Z [shin-heims-side 1.0]]             "gunmetal"]
+    [part "l_rod"      [at 0.0 HIP_PITCH_Y LEG_KNEE_Z [shin-pushrods-side 1.0]]          "aluminium"]
+    [part "l_sh_sh"    [at 0.0 HIP_PITCH_Y LEG_KNEE_Z leg-shin-l]                        "satin_black"]
+    [part "l_yk"       [at 0.0 HIP_PITCH_Y LEG_ANKLE_Z [ankle-yoke-side 1.0]]           "gunmetal"]
+    [part "l_ft_c"     [at 0.0 HIP_PITCH_Y LEG_ANKLE_Z [foot-frame-side 1.0]]           "aluminium"]
+    [part "l_ft_up"    [at 0.0 HIP_PITCH_Y LEG_ANKLE_Z leg-foot-upper-l]                 "satin_black"]
+    [part "l_ft_so"    [at 0.0 HIP_PITCH_Y LEG_ANKLE_Z leg-foot-sole-l]                  "satin_black"]
+
+    ; --- Right leg links ---
+    [part "r_hr_arm"   [at HIP_ROLL_X [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z [hip-cnc-arm-side -1.0]]       "gunmetal"]
+    [part "r_hp_m"     [at HIP_ROLL_X [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z [leg-m-hippitch-can -1.0]]     "motor_dark"]
+    [part "r_tu_c"     [at HIP_PITCH_X [- 0.0 HIP_PITCH_Y] HIP_PITCH_Z [thigh-upper-c-side -1.0]]   "aluminium"]
+    [part "r_hy_m"     [at HIP_PITCH_X [- 0.0 HIP_PITCH_Y] HIP_PITCH_Z [leg-m-hipyaw-can -1.0]]     "motor_dark"]
+    [part "r_tu_sh"    [at HIP_PITCH_X [- 0.0 HIP_PITCH_Y] HIP_PITCH_Z leg-upper-thigh-r]            "satin_black"]
+    [part "r_tl_c"     [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_HIP_YAW_Z [thigh-lower-c-side -1.0]]         "aluminium"]
+    [part "r_kn_m"     [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_HIP_YAW_Z [leg-m-knee-can -1.0]]             "motor_dark"]
+    [part "r_tl_sh"    [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_HIP_YAW_Z leg-lower-thigh-r]                  "satin_black"]
+    [part "r_torc"     [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_HIP_YAW_Z [leg-torc-bay-side -1.0]]          "motor_dark"]
+    [part "r_sh_c"     [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_KNEE_Z [shin-c-side -1.0]]                   "aluminium"]
+    [part "r_ank_m"    [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_KNEE_Z [leg-m-ankle-pair -1.0]]              "motor_dark"]
+    [part "r_crank"    [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_KNEE_Z [shin-cranks-side -1.0]]              "gunmetal"]
+    [part "r_heim"     [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_KNEE_Z [shin-heims-side -1.0]]               "gunmetal"]
+    [part "r_rod"      [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_KNEE_Z [shin-pushrods-side -1.0]]            "aluminium"]
+    [part "r_sh_sh"    [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_KNEE_Z leg-shin-r]                            "satin_black"]
+    [part "r_yk"       [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_ANKLE_Z [ankle-yoke-side -1.0]]             "gunmetal"]
+    [part "r_ft_c"     [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_ANKLE_Z [foot-frame-side -1.0]]             "aluminium"]
+    [part "r_ft_up"    [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_ANKLE_Z leg-foot-upper-r]                     "satin_black"]
+    [part "r_ft_so"    [at 0.0 [- 0.0 HIP_PITCH_Y] LEG_ANKLE_Z leg-foot-sole-r]                      "satin_black"]
+  ]
+  #[
+    [instance "p_chassis_i" "p_chassis" 0.0 0.0 0.0]
+    [instance "p_torc_i"    "p_torc"    0.0 0.0 0.0]
+    [instance "p_wy_m_i"    "p_wy_m"    0.0 0.0 0.0]
+    [instance "p_hrl_m_i"   "p_hrl_m"   0.0 0.0 0.0]
+    [instance "p_hrr_m_i"   "p_hrr_m"   0.0 0.0 0.0]
+    [instance "p_shell_i"   "p_shell"   0.0 0.0 0.0]
+
+    [instance "w_turret_i"  "w_turret"  0.0 0.0 0.0]
+    [instance "w_lean_l_i"  "w_lean_l"  0.0 0.0 0.0]
+    [instance "w_lean_r_i"  "w_lean_r"  0.0 0.0 0.0]
+    [instance "w_shell_i"   "w_shell"   0.0 0.0 0.0]
+    [instance "g_hub_i"     "g_hub"     0.0 0.0 0.0]
+
+    [instance "t_spine_i"   "t_spine"   0.0 0.0 0.0]
+    [instance "t_shbr_i"    "t_shbr"    0.0 0.0 0.0]
+    [instance "t_xbar_i"    "t_xbar"    0.0 0.0 0.0]
+    [instance "t_j1l_i"     "t_j1l"     0.0 0.0 0.0]
+    [instance "t_j1r_i"     "t_j1r"     0.0 0.0 0.0]
+    [instance "t_hart_i"    "t_hart"    0.0 0.0 0.0]
+    [instance "t_nerv_i"    "t_nerv"    0.0 0.0 0.0]
+    [instance "t_torc_i"    "t_torc"    0.0 0.0 0.0]
+    [instance "t_nkfl_i"    "t_nkfl"    0.0 0.0 0.0]
+    [instance "t_shell_i"   "t_shell"   0.0 0.0 0.0]
+
+    [instance "l_hr_arm_i"  "l_hr_arm"  0.0 0.0 0.0]
+    [instance "l_hp_m_i"    "l_hp_m"    0.0 0.0 0.0]
+    [instance "l_tu_c_i"    "l_tu_c"    0.0 0.0 0.0]
+    [instance "l_hy_m_i"    "l_hy_m"    0.0 0.0 0.0]
+    [instance "l_tu_sh_i"   "l_tu_sh"   0.0 0.0 0.0]
+    [instance "l_tl_c_i"    "l_tl_c"    0.0 0.0 0.0]
+    [instance "l_kn_m_i"    "l_kn_m"    0.0 0.0 0.0]
+    [instance "l_tl_sh_i"   "l_tl_sh"   0.0 0.0 0.0]
+    [instance "l_torc_i"    "l_torc"    0.0 0.0 0.0]
+    [instance "l_sh_c_i"    "l_sh_c"    0.0 0.0 0.0]
+    [instance "l_ank_m_i"   "l_ank_m"   0.0 0.0 0.0]
+    [instance "l_crank_i"   "l_crank"   0.0 0.0 0.0]
+    [instance "l_heim_i"    "l_heim"    0.0 0.0 0.0]
+    [instance "l_rod_i"     "l_rod"     0.0 0.0 0.0]
+    [instance "l_sh_sh_i"   "l_sh_sh"   0.0 0.0 0.0]
+    [instance "l_yk_i"      "l_yk"      0.0 0.0 0.0]
+    [instance "l_ft_c_i"    "l_ft_c"    0.0 0.0 0.0]
+    [instance "l_ft_up_i"   "l_ft_up"   0.0 0.0 0.0]
+    [instance "l_ft_so_i"   "l_ft_so"   0.0 0.0 0.0]
+
+    [instance "r_hr_arm_i"  "r_hr_arm"  0.0 0.0 0.0]
+    [instance "r_hp_m_i"    "r_hp_m"    0.0 0.0 0.0]
+    [instance "r_tu_c_i"    "r_tu_c"    0.0 0.0 0.0]
+    [instance "r_hy_m_i"    "r_hy_m"    0.0 0.0 0.0]
+    [instance "r_tu_sh_i"   "r_tu_sh"   0.0 0.0 0.0]
+    [instance "r_tl_c_i"    "r_tl_c"    0.0 0.0 0.0]
+    [instance "r_kn_m_i"    "r_kn_m"    0.0 0.0 0.0]
+    [instance "r_tl_sh_i"   "r_tl_sh"   0.0 0.0 0.0]
+    [instance "r_torc_i"    "r_torc"    0.0 0.0 0.0]
+    [instance "r_sh_c_i"    "r_sh_c"    0.0 0.0 0.0]
+    [instance "r_ank_m_i"   "r_ank_m"   0.0 0.0 0.0]
+    [instance "r_crank_i"   "r_crank"   0.0 0.0 0.0]
+    [instance "r_heim_i"    "r_heim"    0.0 0.0 0.0]
+    [instance "r_rod_i"     "r_rod"     0.0 0.0 0.0]
+    [instance "r_sh_sh_i"   "r_sh_sh"   0.0 0.0 0.0]
+    [instance "r_yk_i"      "r_yk"      0.0 0.0 0.0]
+    [instance "r_ft_c_i"    "r_ft_c"    0.0 0.0 0.0]
+    [instance "r_ft_up_i"   "r_ft_up"   0.0 0.0 0.0]
+    [instance "r_ft_so_i"   "r_ft_so"   0.0 0.0 0.0]
+  ]
+  #[
+    [fixed-joint "fp1" "p_chassis_i" 0.0 0.0 0.0 "p_torc_i"  0.0 0.0 0.0]
+    [fixed-joint "fp2" "p_chassis_i" 0.0 0.0 0.0 "p_wy_m_i"  0.0 0.0 0.0]
+    [fixed-joint "fp3" "p_chassis_i" 0.0 0.0 0.0 "p_hrl_m_i" 0.0 0.0 0.0]
+    [fixed-joint "fp4" "p_chassis_i" 0.0 0.0 0.0 "p_hrr_m_i" 0.0 0.0 0.0]
+    [fixed-joint "fp5" "p_chassis_i" 0.0 0.0 0.0 "p_shell_i" 0.0 0.0 0.0]
+
+    ; Waist 3-DOF
+    [revolute-joint "waist_yaw"   0.0 0.0 1.0 WAIST_YAW_LO   WAIST_YAW_HI
+      "p_chassis_i" 0.0 0.0 WAIST_YAW_Z "w_turret_i" 0.0 0.0 0.0]
+    [fixed-joint "fw1" "w_turret_i" 0.0 0.0 0.0 "w_lean_l_i" 0.0 0.0 0.0]
+    [fixed-joint "fw2" "w_turret_i" 0.0 0.0 0.0 "w_lean_r_i" 0.0 0.0 0.0]
+    [fixed-joint "fw3" "w_turret_i" 0.0 0.0 0.0 "w_shell_i"  0.0 0.0 0.0]
+
+    [revolute-joint "waist_roll"  1.0 0.0 0.0 WAIST_ROLL_LO  WAIST_ROLL_HI
+      "w_turret_i" 0.0 0.0 [- WAIST_LEAN_Z WAIST_YAW_Z] "g_hub_i" 0.0 0.0 0.0]
+    [revolute-joint "waist_pitch" 0.0 1.0 0.0 WAIST_PITCH_LO WAIST_PITCH_HI
+      "g_hub_i" 0.0 0.0 0.0 "t_spine_i" 0.0 0.0 0.0]
+    [fixed-joint "ft1" "t_spine_i" 0.0 0.0 0.0 "t_shbr_i"  0.0 0.0 0.0]
+    [fixed-joint "ft2" "t_spine_i" 0.0 0.0 0.0 "t_xbar_i"  0.0 0.0 0.0]
+    [fixed-joint "ft3" "t_spine_i" 0.0 0.0 0.0 "t_j1l_i"   0.0 0.0 0.0]
+    [fixed-joint "ft4" "t_spine_i" 0.0 0.0 0.0 "t_j1r_i"   0.0 0.0 0.0]
+    [fixed-joint "ft5" "t_spine_i" 0.0 0.0 0.0 "t_hart_i"  0.0 0.0 0.0]
+    [fixed-joint "ft6" "t_spine_i" 0.0 0.0 0.0 "t_nerv_i"  0.0 0.0 0.0]
+    [fixed-joint "ft7" "t_spine_i" 0.0 0.0 0.0 "t_torc_i"  0.0 0.0 0.0]
+    [fixed-joint "ft8" "t_spine_i" 0.0 0.0 0.0 "t_nkfl_i"  0.0 0.0 0.0]
+    [fixed-joint "ft9" "t_spine_i" 0.0 0.0 0.0 "t_shell_i" 0.0 0.0 0.0]
+
+    ; Left leg 6-DOF
+    [revolute-joint "l_hip_roll"    1.0 0.0 0.0 HIP_ROLL_LO  HIP_ROLL_HI
+      "p_chassis_i" HIP_ROLL_X HIP_ROLL_Y HIP_ROLL_Z "l_hr_arm_i" 0.0 0.0 0.0]
+    [fixed-joint "fl1" "l_hr_arm_i" 0.0 0.0 0.0 "l_hp_m_i" 0.0 0.0 0.0]
+    [revolute-joint "l_hip_pitch"   0.0 1.0 0.0 HIP_PITCH_LO HIP_PITCH_HI
+      "l_hr_arm_i" [- HIP_PITCH_X HIP_ROLL_X] [- HIP_PITCH_Y HIP_ROLL_Y] [- HIP_PITCH_Z HIP_ROLL_Z]
+      "l_tu_c_i" 0.0 0.0 0.0]
+    [fixed-joint "fl2" "l_tu_c_i" 0.0 0.0 0.0 "l_hy_m_i"  0.0 0.0 0.0]
+    [fixed-joint "fl3" "l_tu_c_i" 0.0 0.0 0.0 "l_tu_sh_i" 0.0 0.0 0.0]
+    [revolute-joint "l_hip_yaw"     0.0 0.0 1.0 -45.0 45.0
+      "l_tu_c_i" 0.0 0.0 [- LEG_HIP_YAW_Z HIP_PITCH_Z] "l_tl_c_i" 0.0 0.0 0.0]
+    [fixed-joint "fl4" "l_tl_c_i" 0.0 0.0 0.0 "l_kn_m_i"  0.0 0.0 0.0]
+    [fixed-joint "fl5" "l_tl_c_i" 0.0 0.0 0.0 "l_tl_sh_i" 0.0 0.0 0.0]
+    [fixed-joint "fl6" "l_tl_c_i" 0.0 0.0 0.0 "l_torc_i"  0.0 0.0 0.0]
+    [revolute-joint "l_knee"        0.0 1.0 0.0 0.0 130.0
+      "l_tl_c_i" 0.0 0.0 [- LEG_KNEE_Z LEG_HIP_YAW_Z] "l_sh_c_i" 0.0 0.0 0.0]
+    [fixed-joint "fl7"  "l_sh_c_i" 0.0 0.0 0.0 "l_ank_m_i" 0.0 0.0 0.0]
+    [fixed-joint "fl8"  "l_sh_c_i" 0.0 0.0 0.0 "l_crank_i" 0.0 0.0 0.0]
+    [fixed-joint "fl9"  "l_sh_c_i" 0.0 0.0 0.0 "l_heim_i"  0.0 0.0 0.0]
+    [fixed-joint "fl10" "l_sh_c_i" 0.0 0.0 0.0 "l_rod_i"   0.0 0.0 0.0]
+    [fixed-joint "fl11" "l_sh_c_i" 0.0 0.0 0.0 "l_sh_sh_i" 0.0 0.0 0.0]
+    [revolute-joint "l_ankle_pitch" 0.0 1.0 0.0 -35.0 35.0
+      "l_sh_c_i" 0.0 0.0 [- LEG_ANKLE_Z LEG_KNEE_Z] "l_yk_i" 0.0 0.0 0.0]
+    [revolute-joint "l_ankle_roll"  1.0 0.0 0.0 -20.0 20.0
+      "l_yk_i" 0.0 0.0 0.0 "l_ft_c_i" 0.0 0.0 0.0]
+    [fixed-joint "fl12" "l_ft_c_i" 0.0 0.0 0.0 "l_ft_up_i" 0.0 0.0 0.0]
+    [fixed-joint "fl13" "l_ft_c_i" 0.0 0.0 0.0 "l_ft_so_i" 0.0 0.0 0.0]
+
+    ; Right leg 6-DOF
+    [revolute-joint "r_hip_roll"    1.0 0.0 0.0 [- 0.0 HIP_ROLL_HI] [- 0.0 HIP_ROLL_LO]
+      "p_chassis_i" HIP_ROLL_X [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z "r_hr_arm_i" 0.0 0.0 0.0]
+    [fixed-joint "fr1" "r_hr_arm_i" 0.0 0.0 0.0 "r_hp_m_i" 0.0 0.0 0.0]
+    [revolute-joint "r_hip_pitch"   0.0 1.0 0.0 HIP_PITCH_LO HIP_PITCH_HI
+      "r_hr_arm_i" [- HIP_PITCH_X HIP_ROLL_X] [- [- 0.0 HIP_PITCH_Y] [- 0.0 HIP_ROLL_Y]] [- HIP_PITCH_Z HIP_ROLL_Z]
+      "r_tu_c_i" 0.0 0.0 0.0]
+    [fixed-joint "fr2" "r_tu_c_i" 0.0 0.0 0.0 "r_hy_m_i"  0.0 0.0 0.0]
+    [fixed-joint "fr3" "r_tu_c_i" 0.0 0.0 0.0 "r_tu_sh_i" 0.0 0.0 0.0]
+    [revolute-joint "r_hip_yaw"     0.0 0.0 1.0 -45.0 45.0
+      "r_tu_c_i" 0.0 0.0 [- LEG_HIP_YAW_Z HIP_PITCH_Z] "r_tl_c_i" 0.0 0.0 0.0]
+    [fixed-joint "fr4" "r_tl_c_i" 0.0 0.0 0.0 "r_kn_m_i"  0.0 0.0 0.0]
+    [fixed-joint "fr5" "r_tl_c_i" 0.0 0.0 0.0 "r_tl_sh_i" 0.0 0.0 0.0]
+    [fixed-joint "fr6" "r_tl_c_i" 0.0 0.0 0.0 "r_torc_i"  0.0 0.0 0.0]
+    [revolute-joint "r_knee"        0.0 1.0 0.0 0.0 130.0
+      "r_tl_c_i" 0.0 0.0 [- LEG_KNEE_Z LEG_HIP_YAW_Z] "r_sh_c_i" 0.0 0.0 0.0]
+    [fixed-joint "fr7"  "r_sh_c_i" 0.0 0.0 0.0 "r_ank_m_i" 0.0 0.0 0.0]
+    [fixed-joint "fr8"  "r_sh_c_i" 0.0 0.0 0.0 "r_crank_i" 0.0 0.0 0.0]
+    [fixed-joint "fr9"  "r_sh_c_i" 0.0 0.0 0.0 "r_heim_i"  0.0 0.0 0.0]
+    [fixed-joint "fr10" "r_sh_c_i" 0.0 0.0 0.0 "r_rod_i"   0.0 0.0 0.0]
+    [fixed-joint "fr11" "r_sh_c_i" 0.0 0.0 0.0 "r_sh_sh_i" 0.0 0.0 0.0]
+    [revolute-joint "r_ankle_pitch" 0.0 1.0 0.0 -35.0 35.0
+      "r_sh_c_i" 0.0 0.0 [- LEG_ANKLE_Z LEG_KNEE_Z] "r_yk_i" 0.0 0.0 0.0]
+    [revolute-joint "r_ankle_roll"  1.0 0.0 0.0 -20.0 20.0
+      "r_yk_i" 0.0 0.0 0.0 "r_ft_c_i" 0.0 0.0 0.0]
+    [fixed-joint "fr12" "r_ft_c_i" 0.0 0.0 0.0 "r_ft_up_i" 0.0 0.0 0.0]
+    [fixed-joint "fr13" "r_ft_c_i" 0.0 0.0 0.0 "r_ft_so_i" 0.0 0.0 0.0]
+  ]
+  "p_chassis_i"]

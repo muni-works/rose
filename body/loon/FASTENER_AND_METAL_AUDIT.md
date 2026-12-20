@@ -1,0 +1,120 @@
+# rose (body / compute) — Folded Sheet-Metal & Fastener Audit
+
+**Native Loon models:** `body/loon/full_mech.loon` (cutaway skeleton + hardware) and `body/loon/full_mech_kin.loon` (15-DOF kinematic assembly verified with `vcad check-joint-range`).
+**Locked shells:** Option D solid rear pelvis + low-clavicle pec-ledge torso + Option C legs (`35b8b86`, untouched).
+
+## 1. Architecture Summary
+
+| Metric | Legacy Flat Plates (`body/fab/`) | Folded C-Channel Skeleton (`body/loon/`) | Delta |
+| --- | --- | --- | --- |
+| Sheet-metal parts | 31 flat plates (48 pcs, router-cut) | **13 bent parts** (single gauge: `3.175 mm` 5052-H32) + 7 CNC billet/crank parts | **-35 sheet pcs** |
+| Plate-to-plate tab/slot joints | T-slot/bracket clusters | **0** (continuous bent sheet, zero welds) | Eliminated |
+| Folded 5052-H32 mass (measured) | — | **3,174.2 g** (13 parts) | Single stock sheet |
+| CNC 6061-T6 mass (measured) | — | **887.5 g** (hip arms, neck flange, pocketed ankle yokes, 4× crank arms) | Ankle yoke -45.5% |
+| 7075-T6 pushrods + jam collars | — | **146.3 g** (4× Ø8 mm rods + collars) | — |
+| Total structural aluminum | — | **4,207.9 g** (`rho`: 2.68 / 2.70 / 2.81 g/cm³) | Excl. `lymb` & `skul` |
+| M6 steel heim joints (8 pcs) | — | **107.4 g** (`rho`: 7.85 g/cm³) | — |
+| `torc` controller fleet (body only) | — | **6× `max` ($1,194) + 2× `pro` ($278) + 1× `mini` ($79) = $1,551** | Confirmed 2026-12-20 map |
+
+## 2. Press-Brake Standard & Bend Allowance (`K = 0.44`)
+
+Matches `lymb/arm/lymb_v11_folded.loon` verbatim (SendCutSend / OSHCut standard tooling):
+
+- **Alloy / gauge:** `3.175 mm` (0.125") **5052-H32** aluminum (`rho = 2.68 g/cm³`).
+- **Bend geometry:** `R_in = 3.175 mm` (1t), `R_out = 6.350 mm` (2t), `K = 0.44`.
+- **90° bend allowance:** `BA = (π/2) × (R_in + K·t) = (π/2) × 4.572 = 7.182 mm/bend`.
+- **90° bend deduction:** `BD = 2 × (R_in + t) - BA = 12.700 - 7.182 = 5.518 mm/bend`.
+- **Stiffening flanges:** 14–16 mm inward/outward C-channel return flanges on thighs, shins, and upper torso spine resist buckling and torsion without welds.
+
+## 3. Structural Metal Parts List (Measured `vcad eval-json`)
+
+| # | Part (`full_mech.loon`) | Material / Process | Bends | Volume (cm³) | Mass (g) | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `al-pelvis-chassis` | 3.175 mm 5052-H32 | 2× 90° | 121.01 | **324.3** | 88 mm center bridge (`y ∈ [-44,+44]`) clears hip-roll RS04 crowns at `z=+31.0`; dual `torc max` front face |
+| 2 | `al-waist-turret` | 3.175 mm 5052-H32 | 2× 90° | 78.17 | **209.5** | Bolts to waist-yaw RS04 output (`Ø36 BCD`), carries Ø20 gimbal axle |
+| 3 | `al-torso-spine` | 3.175 mm 5052-H32 | 4× 90° | 238.47 | **639.1** | U-channel spanning both waist-lean RS04 stators; 2× Ø38 cable cutouts; 16 mm upper flanges |
+| 4 | `al-shoulder-bridge` | 3.175 mm 5052-H32 | 2× 90° | 87.13 | **233.5** | L/R 10°-canted J1 RS03 stator cheeks (`J1_STATOR_Y = ±89.0`, `56.6 mm` stack) |
+| 5 | `al-shoulder-xbar` | 3.175 mm 5052-H32 | 1× 90° | 19.63 | **52.6** | Upper spine cross-tie bar under neck chuk |
+| 6 | `al-thigh-up-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 50.22 / 50.26 | **134.6 / 134.7** | Hip-pitch RS04 output → hip-yaw RS03 stator bulkhead; 14 mm flanges |
+| 7 | `al-thigh-lo-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 74.25 / 74.25 | **199.0 / 199.0** | Hip-yaw RS03 output → knee RS03 stator cheek; `torc max` standoffs on web |
+| 8 | `al-shin-l/r` | 3.175 mm 5052-H32 | 4× 90° ea | 115.07 / 115.07 | **308.4 / 308.4** | Knee RS03 output → ankle ear; 14 mm flanges; internal RS02 standoffs; `torc max` web |
+| 9 | `al-foot-l/r` | 3.175 mm 5052-H32 | 2× 90° ea | 80.41 / 80.41 | **215.5 / 215.5** | Hat-channel on 11 mm TPU sole pad; folded upright pushrod anchor tabs |
+| 10 | `cnc-hip-arm-l/r` | 10 mm 6061-T6 CNC | 0 | 73.33 / 73.00 | **198.0 / 197.1** | Stays billet inside Option D solid rear wall (`x ≤ -34.5`); aft pocketed web |
+| 11 | `cnc-neck-flange` | 6.5 mm 6061-T6 CNC | 0 | 11.70 | **31.6** | Female `chuk` collar plate; suspends `torc mini` on 9.5 mm standoffs |
+| 12 | `cnc-ankle-yoke-l/r` | 6061-T6 CNC pocketed | 0 | 67.52 / 67.52 | **182.3 / 182.3** | Down from `334.8 g` solid (**-45.5%, -305 g pair**); hollow U-clevis + Ø20 Y / Ø14 X pins + clevis lugs |
+| 13 | `cranks-l/r` (2 ea) | 8 mm 6061-T6 CNC | 0 | 17.81 / 17.81 | **48.1 / 48.1** | Identical 28 mm c-to-c mirror crank arms (`x = +22.0` fore / `-24.0` aft) |
+| 14 | `rods-l/r` (2 ea) | Ø8 mm 7075-T6 shaft | 0 | 26.01 / 26.01 | **73.1 / 73.1** | Center-to-center pushrods + hex jam collars between upper & lower heims |
+| 15 | `heims-l/r` (4 ea) | Steel M6 rod ends | 0 | 6.84 / 6.84 | **53.7 / 53.7** | 8 total across both ankles (`Ø16 × 7 mm` eye, Ø6.35 ball) |
+
+**Subtotal structural Al (items 1–14): `4,207.9 g`** (`3,174.2 g` folded 5052-H32 + `887.5 g` CNC 6061-T6 + `146.3 g` 7075-T6 pushrods).
+
+## 4. Actuators & `torc` Controller Allocation
+
+Confirmed `torc` ladder (2026-12-20 CoS directive):
+- **`torc mini` ($79):** 40 mm round 4L 2 oz, 15 A cont / 30 A peak — provisional **4× M2.5 `Ø32 mm` BCD** (±45°/±135°).
+- **`torc pro` ($139):** 60 mm round 4L 2 oz, 35 A cont / 80 A peak — **A2.4 measured 4× M2.5 `Ø48 mm` BCD** (±28°/±152°).
+- **`torc max` ($199):** 66 mm round (60–72 mm class) 4 oz Cu/MCPCB, 75 A cont / 140 A peak — provisional **4× M3 `Ø55 mm` BCD** (±28°/±152°).
+
+| Subsystem | Joint / Actuator | Motor | Qty | Controller | Standoff Mount |
+| --- | --- | --- | --- | --- | --- |
+| Pelvis | Waist yaw | RS04 (Ø120×52.2) | 1 | `torc max` ×2 (shared pelvis front) | 4× M3 (`4.0 mm` standoffs) on `pelvis-chassis` |
+| Pelvis | Hip roll L/R | RS04 | 2 | *(paired above)* | *(4× M3, `Ø55 BCD`)* |
+| Waist | Waist lean diff L/R | RS04 | 2 | *(shared pelvis / spine)* | — |
+| Torso | Shoulder J1 L/R (`lymb` mount) | RS03 (Ø107×56.6) | 2 | `torc pro` ×2 | 4× M2.5 (`6.825 mm` standoffs) on `torso-spine` (`x = -54.0`) |
+| Torso | Neck / `skul` | — (in `skul`) | — | `torc mini` ×1 | 4× M2.5 (`9.5 mm` standoffs) under `cnc-neck-flange` |
+| Legs | Hip pitch L/R | RS04 | 2 | `torc max` ×2 (thigh web) | 4× M3 (`4.0 mm` standoffs) on `thigh-lower-c` |
+| Legs | Hip yaw L/R | RS03 | 2 | *(paired above)* | — |
+| Legs | Knee pitch L/R | RS03 | 2 | `torc max` ×2 (shin web) | 4× M3 (`3.0 mm` standoffs) on `shin-c` |
+| Legs | Ankle diff L/R (calf pair) | RS02 (Ø78.4×41.5) | 4 | *(paired above)* | Internal `rs02_stand` into `shin-c` |
+
+### Knee & Hip-Yaw RS03 vs. RS04 Sizing Note
+- **Current fit:** `RS03` (`Ø107 OD`, `13 N·m` cont / `60 N·m` peak) fits cleanly inside the locked Option C `Ø128` thigh (`10.5 mm` radial wall margin) and `r = 57.5 mm` knee drum.
+- **Static squat check (~28–32 kg total humanoid mass, ~15 kg per leg standing / ~24 kg single-leg peak):** at 45° knee bend (`~0.24 m` CoM lever), static holding torque is ~`35 N·m` total (**~`17.5 N·m`/knee** double-leg, **~`35 N·m`** single-leg stance) — **above RS03 continuous (`13 N·m`)** though within RS03 peak (`60 N·m`).
+- **Recommendation before cutting final leg shells:** Keep `RS03` for hip yaw (low gravity moment) and **verify knee thermal duty or widen the knee drum to `r = 65 mm` for `RS04` (or dual-gear/belted reduction)** if sustained deep-squat / heavy-dynamic locomotion is required.
+- **`lymb` J1 flank datum:** `lymb v11` (`e82c47b`) uses `55.0 mm` stalk (`Ø106 OD`) vs `torso_mech.loon`'s `56.6 mm` RS03 stack (`1.6 mm` nominal recess on the torso shoulder cheek).
+
+## 5. Fastener BOM (Body Skeleton + `torc` Mounts)
+
+| Conn | Interface | Fastener | Qty | BCD / Pattern | Torque |
+| --- | --- | --- | --- | --- | --- |
+| F1 | Hip-roll RS04 stators → `pelvis-chassis` | M4×10 SHCS | 20 | 2× 10 @ Ø106 | 2.8 N·m |
+| F2 | Waist-yaw RS04 stator → `pelvis-chassis` deck | M4×10 SHCS | 10 | 10 @ Ø106 | 2.8 N·m |
+| F3 | Waist-yaw RS04 output → `waist-turret` | M5×12 SHCS | 8 | 8 @ Ø36 | 5.5 N·m |
+| F4 | Hip-roll RS04 outputs → `cnc-hip-arm-l/r` | M5×16 SHCS | 16 | 2× 8 @ Ø36 | 5.5 N·m |
+| F5 | Waist-lean RS04 stators → `torso-spine` | M4×10 SHCS | 20 | 2× 10 @ Ø106 | 2.8 N·m |
+| F6 | J1 RS03 stators → `shoulder-bridge` | M4×10 SHCS | 16 | 2× 8 @ Ø98 | 2.8 N·m |
+| F7 | Hip-pitch RS04 outputs → `thigh-upper-c` | M5×12 SHCS | 16 | 2× 8 @ Ø36 | 5.5 N·m |
+| F8 | Hip-yaw RS03 stators → `thigh-upper-c` | M4×10 SHCS | 16 | 2× 8 @ Ø98 | 2.8 N·m |
+| F9 | Hip-yaw RS03 outputs → `thigh-lower-c` | M4×10 SHCS | 12 | 2× 6 @ Ø30.36 | 2.8 N·m |
+| F10 | Knee RS03 stators → `thigh-lower-c` | M4×10 SHCS | 16 | 2× 8 @ Ø98 | 2.8 N·m |
+| F11 | Knee RS03 outputs → `shin-c` | M4×10 SHCS | 12 | 2× 6 @ Ø30.36 | 2.8 N·m |
+| F12 | Calf RS02 stators → `shin-c` standoffs | M4×16 SHCS | 16 | 4× 4 @ Ø52 | 2.8 N·m |
+| F13 | Calf RS02 outputs → crank arms | M4×14 SHCS | 24 | 4× 6 @ Ø24 | 2.8 N·m |
+| F14 | Heim joints (M6 spherical) → cranks & foot tabs | M6×20 SHCS + nylon locknut | 8 + 8 | 4/leg | 8.0 N·m |
+| F15 | `torc max` (6×) → pelvis/thigh/shin webs | M3×10 hex standoff + M3×14 SHCS | 24 + 24 | Ø55 BCD (±28°/±152°) | 1.0 N·m |
+| F16 | `torc pro` (2×) → `torso-spine` | M2.5×6.8 standoff + M2.5×14 SHCS | 8 + 8 | Ø48 BCD (±28°/±152°, A2.4) | 0.6 N·m |
+| F17 | `torc mini` (1×) → `cnc-neck-flange` | M2.5×9.5 standoff + M2.5×14 SHCS | 4 + 4 | Ø32 BCD (±45°/±135°) | 0.6 N·m |
+
+**Consolidated screw & hardware total:** `268` fasteners + `36` standoffs (`M4×10`: 122, `M4×14/16`: 40, `M5×12/16`: 40, `M6×20` + locknuts: 16, `M3` set: 48, `M2.5` set: 24).
+
+## 6. Kinematic Joint-Range Sweep (`vcad check-joint-range --chain`)
+
+Run on `body/loon/full_mech_kin.loon` (folded skeleton + actuators + electronics + full locked PA12 shells; `--step 5..10`, `--resolution 2..3 mm`):
+
+| Joint | Limits (deg) | Free Range (deg) | Status / First Hit |
+| --- | --- | --- | --- |
+| `waist_yaw` | `-90..+90` | **`-90..+90`** | PASS |
+| `waist_roll` | `-25..+25` | **`-25..+25`** | PASS |
+| `waist_pitch` | `-25..+45` | **`-25..+45`** | PASS |
+| `l_hip_roll` / `r_hip_roll` | `-24..+48` / `-48..+24` | **`-24..+48` / `-48..+24`** | PASS (Option D rear wall clears full roll) |
+| `l_hip_yaw` / `r_hip_yaw` | `-45..+45` | **`-45..+45`** | PASS |
+| `l_ankle_pitch` / `r_ankle_pitch` | `-35..+35` | **`-35..+35`** | PASS |
+| `l_ankle_roll` / `r_ankle_roll` | `-20..+20` | **`-20..+20`** | PASS |
+| `l_hip_pitch` / `r_hip_pitch` | `-110..+50` | **`-30..+50` (L) / `-95..+50` (R)** | `l_tu_sh ↔ l_hr_arm` (`228 mm³` graze at `-35°`); pelvis shell hit at **`-100°`** (`2.9 cm³`) |
+| `l_knee` / `r_knee` | `0..+130` | **`0..+65`** | **`sh_sh ↔ tl_sh`** shell pinch at `+70°` (`44 cm³`); metal skeleton clears to `+130°` |
+
+### Open Items Before Cutting Metal
+1. **Popliteal recess on `leg.loon`:** Deepen the rear lower-thigh / upper-calf relief slightly so the outer PA12 shells match the skeleton's full `+130°` knee bend (currently pinches at `+65°`).
+2. **Upper-thigh inner chamfer & pelvis front lip:** Small `228 mm³` lip graze at `l_hip_pitch = -35°` against `cnc-hip-arm` fillet and `2.9 cm³` graze against pelvis front cup at `-100°` deep squat.
+3. **Knee torque confirmation:** Decide whether to keep `RS03` (fits locked shell) or step knee to `RS04` (`r = 65 mm` drum) before ordering bent leg stock.
+4. **Provisional `torc max` / `torc mini` hole patterns:** Lock exact BCD once `torc max` and `torc mini` PCBs leave concept layout (only `torc pro` A2.4 is measured today).
