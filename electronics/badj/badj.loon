@@ -1,0 +1,156 @@
+;; badj (85 x 56 mm, 2-layer) — recessed matte 2.13" BWR E-Ink badge for Rose.
+;; Option A locked with nerv PR #11 (2026-12-20): separate HAT on 15.0 mm M3 standoffs
+;; or remote GH-8 carrier via J1. Zero exterior controls; hidden service-bay JP_STOP & SW_PWR.
+;; Spec: SPEC.md, ../STANDARD.md. Core parts: BOM.md.
+;;
+;; Net invariants:
+;; - J2 (B.Cu 2x4 stacking header) matches nerv J7 pin-for-pin when aligned to H1-H4.
+;; - J1 (F.Cu JST GH-8) wired 1:1 with J2 for remote shell mounting.
+;; - STOP_NC (Pin 2) and BTN_PWR (Pin 3) bypass U1 completely (100% hardware-direct).
+;; - I2C1 pull-ups live on nerv (R29/R30 2.2k); NO pull-ups populated on badj.
+;; - U1 (STM32G031K8T6) I2C target address: 0x3C (avoids nerv 0x40 INA228, 0x50-0x57 EEPROM).
+;; - B.Cu keepout: keep clear of tall parts over nerv J1 XT90 (~12 mm), C7 (10.5 mm), J11 RJ45 (~13-14 mm).
+
+[let R0402 "Resistor_SMD:R_0402_1005Metric"]
+[let R0603 "Resistor_SMD:R_0603_1608Metric"]
+[let C0402 "Capacitor_SMD:C_0402_1005Metric"]
+[let C0603 "Capacitor_SMD:C_0603_1608Metric"]
+[let C0805 "Capacitor_SMD:C_0805_2012Metric"]
+[let SOD323 "Diode_SMD:D_SOD-323"]
+
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+[let r [fn [ref val a b] [part ref "Device:R" val R0402 #["1" a "2" b]]]]
+[let c [fn [ref val a b] [part ref "Device:C" val C0402 #["1" a "2" b]]]]
+[let cfp [fn [ref val fp a b] [part ref "Device:C" val fp #["1" a "2" b]]]]
+[let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
+
+;; ==== mating connectors: J1 (remote GH-8) & J2 (locked B.Cu 2x4 stacker to nerv J7) ====
+[part "J1" "Connector_Generic_MountingPin:Conn_01x08_MountingPin" "SM08B-GHS-TB (remote GH-8)" "Connector_JST:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
+  #["1" "GND" "2" "STOP_NC" "3" "BTN_PWR" "4" "+5V" "5" "I2C_SDA" "6" "I2C_SCL" "7" "PANEL_INT" "8" "ARM_STAT" "MP" "GND"]]
+
+[part "J2" "Connector_Generic:Conn_02x04_Odd_Even" "TSW-204-07-G-D (mates nerv J7)" "Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Vertical"
+  #["1" "GND" "2" "STOP_NC" "3" "BTN_PWR" "4" "+5V" "5" "I2C_SDA" "6" "I2C_SCL" "7" "PANEL_INT" "8" "ARM_STAT"]]
+
+[flag "PF1" "GND"]
+[flag "PF2" "+5V"]
+
+;; ==== hidden service-bay controls (passive, bypass U1 completely) ====
+[part "JP_STOP" "Connector_Generic:Conn_01x02" "JP_STOP (service-bay NC shunt)" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+  #["1" "GND" "2" "STOP_NC"]]
+[part "SW_PWR" "Switch:SW_Push" "SW_PWR (service-bay tack)" "Button_Switch_SMD:SW_SPST_EVQP7A"
+  #["1" "BTN_PWR" "2" "GND"]]
+[c "C11" "100n" "BTN_PWR" "GND"]
+
+;; ==== power: +5V (~4.6-4.8 V from nerv OR-diode) -> +3V3 via AP2112K-3.3 ====
+[part "U2" "Regulator_Linear:AP2112K-3.3" "AP2112K-3.3TRG1" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "+5V" "2" "GND" "3" "+5V" "4" "NC_U2_4" "5" "+3V3"]]
+[cfp "C1" "1u 10V" C0603 "+5V" "GND"]
+[cfp "C2" "1u 10V" C0603 "+3V3" "GND"]
+
+;; ==== MCU: STM32G031K8T6 (LQFP-32, internal 64 MHz RC, I2C1 target 0x3C -> SPI1 E-Ink) ====
+;; Pull-ups for I2C_SDA / I2C_SCL / PANEL_INT live on nerv (do NOT populate here).
+[part "U1" "MCU_ST_STM32G0:STM32G031K8Tx" "STM32G031K8T6 (I2C 0x3C)" "Package_QFP:LQFP-32_7x7mm_P0.8mm"
+  #["4" "+3V3" "5" "GND" "6" "NRST"
+    "7" "EPD_BUSY" "8" "EPD_RST" "9" "EPD_DC" "10" "EPD_CS"
+    "11" "EPD_SCK" "12" "NC_U1_12" "13" "EPD_MOSI"
+    "14" "ARM_STAT" "15" "PANEL_INT"
+    "24" "SWDIO" "25" "SWCLK"
+    "26" "I2C_SCL" "27" "I2C_SDA"]]
+[c "C12" "100n" "+3V3" "GND"]
+[c "C13" "4.7u" "+3V3" "GND"]
+[c "C14" "100n" "NRST" "GND"]
+[r "R2" "10k" "+3V3" "NRST"]
+
+;; SWD flash/debug header (internal only)
+[part "J4" "Connector_Generic:Conn_01x04" "SWD (internal)" "Connector_PinHeader_1.27mm:PinHeader_1x04_P1.27mm_Vertical"
+  #["1" "+3V3" "2" "SWDIO" "3" "SWCLK" "4" "GND"]]
+
+;; ==== 2.13" BWR E-Ink panel (GDEY0213Z98, SSD1680) + 24-pin 0.5 mm FPC socket ====
+;; Standard Good Display SSD1680 reference boost network (verify pin-by-pin vs GDEY0213Z98 PDF before fab).
+[part "J3" "Connector_Generic_MountingPin:Conn_01x24_MountingPin" "FH12-24S-0.5SH(55) (GDEY0213Z98)" "Connector_FFC-FPC:Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal"
+  #["1" "NC_J3_1" "2" "EPD_GDR" "3" "EPD_RESE" "4" "EPD_VGL" "5" "EPD_VGH" "6" "EPD_TSCL"
+    "7" "EPD_TSDA" "8" "GND" "9" "EPD_BUSY" "10" "EPD_RST" "11" "EPD_DC" "12" "EPD_CS"
+    "13" "EPD_SCK" "14" "EPD_MOSI" "15" "+3V3" "16" "+3V3" "17" "GND" "18" "EPD_VDD"
+    "19" "EPD_VPP" "20" "EPD_VSH1" "21" "EPD_PREVGH" "22" "EPD_VSH2" "23" "EPD_PREVGL" "24" "EPD_VCOM" "MP" "GND"]]
+
+[part "Q1" "Transistor_FET:2N7002" "DMG2302UK (boost FET, OPEN)" "Package_TO_SOT_SMD:SOT-23"
+  #["1" "EPD_GDR" "2" "EPD_RESE" "3" "EPD_SW"]]
+[part "R1" "Device:R" "0.47 1% (sense)" R0603 #["1" "EPD_RESE" "2" "GND"]]
+[part "R3" "Device:R" "10k" R0402 #["1" "EPD_GDR" "2" "GND"]]
+[part "L1" "Device:L" "47uH 0.5A (boost, OPEN)" "Inductor_SMD:L_0805_2012Metric"
+  #["1" "+3V3" "2" "EPD_SW"]]
+[part "D1" "Device:D_Schottky" "MBR0530 (boost)" SOD323 #["1" "EPD_PREVGH" "2" "EPD_SW"]]
+[part "D2" "Device:D_Schottky" "MBR0530 (charge pump)" SOD323 #["1" "EPD_C_MID" "2" "EPD_PREVGL"]]
+[part "D3" "Device:D_Schottky" "MBR0530 (clamp)" SOD323 #["1" "GND" "2" "EPD_C_MID"]]
+
+[cfp "C3" "1u 50V" C0603 "EPD_SW" "EPD_C_MID"]
+[cfp "C4" "1u 50V" C0603 "EPD_PREVGH" "GND"]
+[cfp "C5" "1u 50V" C0603 "EPD_PREVGL" "GND"]
+[cfp "C6" "1u 25V" C0603 "EPD_VGH" "GND"]
+[cfp "C7" "1u 25V" C0603 "EPD_VGL" "GND"]
+[cfp "C8" "1u 25V" C0603 "EPD_VSH1" "GND"]
+[cfp "C9" "1u 25V" C0603 "EPD_VSH2" "GND"]
+[cfp "C10" "1u 25V" C0603 "EPD_VCOM" "GND"]
+[cfp "C15" "1u 10V" C0603 "EPD_VDD" "GND"]
+[cfp "C16" "1u 10V" C0603 "EPD_VPP" "GND"]
+[cfp "C17" "100n" C0402 "+3V3" "GND"]
+
+;; ==== mounting holes (match STANDARD.md & nerv H1-H4) ====
+[part "H1" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
+[part "H2" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
+[part "H3" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
+[part "H4" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
+
+;; ==== board outline (85 x 56 mm, 2-layer, 1.6 mm matte black) ====
+[EcadBoard 0.0 0.0 85.0 56.0 2.0 1.6 4.0]
+
+;; ==== locked placement (F.Cu = display face, B.Cu = MCU/power/J2 facing nerv) ====
+[EcadPlace "H1" 3.50 3.50 0.0]
+[EcadPlace "H2" 81.50 3.50 0.0]
+[EcadPlace "H3" 3.50 52.50 0.0]
+[EcadPlace "H4" 81.50 52.50 0.0]
+
+;; Remote GH-8 harness receptacle (top edge, clear of key slot & J2)
+[EcadPlace "J1" 52.00 3.80 180.0]
+
+;; Locked stacking header J2 on B.Cu (mates nerv J7 at Pin 1 = (73.50, 9.00))
+[EcadPlaceBack "J2" 73.50 9.00 90.0]
+
+;; Service-bay internal controls (bottom edge, clear of E-Ink window)
+[EcadPlaceBack "JP_STOP" 68.00 47.00 0.0]
+[EcadPlaceBack "SW_PWR" 56.00 46.50 0.0]
+[EcadPlaceBack "C11" 56.00 41.50 0.0]
+
+;; Power, MCU, and SWD on B.Cu (centered-left, keeping J1/J11/C7 keepout clear)
+[EcadPlaceBack "U2" 64.00 22.00 0.0]
+[EcadPlaceBack "C1" 64.00 18.50 0.0]
+[EcadPlaceBack "C2" 64.00 25.50 0.0]
+[EcadPlaceBack "U1" 42.50 28.00 270.0]
+[EcadPlaceBack "C12" 35.00 25.00 0.0]
+[EcadPlaceBack "C13" 35.00 29.00 0.0]
+[EcadPlaceBack "C14" 35.00 33.00 0.0]
+[EcadPlaceBack "R2" 35.00 36.50 0.0]
+[EcadPlaceBack "J4" 42.50 47.00 90.0]
+
+;; E-Ink FPC socket + SSD1680 boost network on B.Cu (left edge, panel wraps from F.Cu)
+[EcadPlaceBack "J3" 11.00 28.00 90.0]
+[EcadPlaceBack "Q1" 19.00 10.50 0.0]
+[EcadPlaceBack "R1" 24.50 10.50 0.0]
+[EcadPlaceBack "R3" 24.50 13.50 0.0]
+[EcadPlaceBack "L1" 19.00 15.00 0.0]
+[EcadPlaceBack "D1" 24.50 17.50 0.0]
+[EcadPlaceBack "D2" 19.00 19.00 0.0]
+[EcadPlaceBack "D3" 29.00 15.00 0.0]
+[EcadPlaceBack "C3" 29.00 10.50 0.0]
+[EcadPlaceBack "C4" 29.00 19.00 0.0]
+[EcadPlaceBack "C5" 19.00 39.50 0.0]
+[EcadPlaceBack "C6" 17.50 24.25 0.0]
+[EcadPlaceBack "C7" 29.50 39.50 0.0]
+[EcadPlaceBack "C8" 19.00 44.00 0.0]
+[EcadPlaceBack "C9" 24.50 44.00 0.0]
+[EcadPlaceBack "C10" 29.50 44.00 0.0]
+[EcadPlaceBack "C15" 14.00 10.50 0.0]
+[EcadPlaceBack "C16" 14.00 14.50 0.0]
+[EcadPlaceBack "C17" 42.50 19.50 0.0]
