@@ -349,6 +349,7 @@
 [r "R135" "10k" "HUB_CFG2" "GND"]
 [r "R136" "10k" "+3V3" "HUB_LP"]
 [r "R137" "10k" "+3V3" "HUB_OCS"]
+;; Y30/C133/C134: 18 pF crystal with 18p caps matches the Microchip EVB-USB2514B BOM (datasheet C = 2(CL-C0)-Cs with Cs incl. the XTAL pin)
 [part "Y30" "Device:Crystal_GND24" "24MHz 18pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
   #["1" "HUB_XI" "3" "HUB_XO" "2" "GND" "4" "GND"]]
 [c "C133" "18p" "HUB_XI" "GND"]
@@ -455,9 +456,9 @@
 [r "R804" "9.76k 1%" "EF_OVP" "GND"]
 [r "R805" "10k" "CHUK_EN" "EF_SHDN"]
 [r "R806" "100k" "EF_SHDN" "GND"]   ;; open EN = off
-[c "C805" "22n" "EF_DVDT" "GND"]   ;; inrush slope (verify)
-[r "R807" "TBD 1.5A" "EF_ILIM" "GND"]
-[r "R808" "TBD" "EF_IMON" "GND"]
+[c "C805" "22n" "EF_DVDT" "GND"]   ;; inrush slope: t = 20.8e3 x 48 V x 22n = 22 ms (SLVSE94 Eq 2; C min 10 nF)
+[r "R807" "12k 1%" "EF_ILIM" "GND"]   ;; I_OL = 18 / R(kohm) A (SLVSE94 Table 6.5: 3k 6 A, 9k 2 A, 30k 0.6 A): 12k = 1.5 A; TPS26631 pulses 2x I_OL
+[r "R808" "10k" "EF_IMON" "GND"]   ;; IMON is a test point only: 27.9 uA/A x 10k = 0.28 V/A (V max 4 V, R min 1k)
 [r "R809" "10k" "+3V3" "EF_FLT"]
 [r "R830" "300k" "VWIDE" "EF_PGTH"]
 [r "R831" "10.2k 1%" "EF_PGTH" "GND"]
@@ -481,7 +482,7 @@
 ;; all T1 carries). No EEPROM: driver default/random MAC (OTP or a 93C66 later if a fixed MAC is wanted).
 ;; LAN7801: VDDVARIO = 3.3 V (DS note: may tie to the 3.3 V supply), internal 1.2 V switcher 3.3uH + 10u,
 ;; CLK125 generated internally (HW_CFG.CLK125_EN, set by lan78xx) so the pin is pulled down. DUPLEX tied high.
-[part "U850" "nxhat:LAN7801" "LAN7801-I/9JX" "Package_DFN_QFN:QFN-64-1EP_9x9mm_P0.5mm_EP7.3x7.3mm_ThermalVias"
+[part "U850" "nxhat:LAN7801" "LAN7801-I/9JX" "nxhat:Microchip_QFN-64-1EP_9x9mm_P0.5mm_EP6.1x6.1mm"
   #["38" "LAN_USB_DP" "39" "LAN_USB_DN" "29" "+3V3" "47" "LAN_RST" "52" "LAN_XI" "53" "LAN_XO" "49" "LAN_RBIAS"
     "1" "LAN_REXT" "2" "LAN_RFILT" "46" "GND" "19" "LAN_CLK125" "33" "+3V3" "55" "T1_MDIO" "56" "T1_MDC"
     "31" "T1_INT" "32" "T1_RST" "8" "RG_TXD0" "6" "RG_TXD1" "5" "RG_TXD2" "4" "RG_TXD3" "9" "RG_TXCTL" "10" "RG_TXC_S"

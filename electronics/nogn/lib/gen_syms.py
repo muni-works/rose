@@ -66,7 +66,7 @@ SYMS = {
    '9|TO_PIN21|p|R 19|DNC|nc|R 20|DNC|nc|R')),
  'CMC_4': ('2-line common-mode choke, Murata DLW32MH201XK2 (windings 1-4, 2-3: verify)', 'nxhat:CMC_Murata_DLW32MH', pins(
    '1|A1|p|L 2|B1|p|L 4|A2|p|R 3|B2|p|R')),
- 'LAN7801': ('DS00002123F Table 3-1/3-2 (64-SQFN 9x9; EP size not in text: verify vs Fig 16-2)', 'Package_DFN_QFN:QFN-64-1EP_9x9mm_P0.5mm_EP7.3x7.3mm_ThermalVias', pins(
+ 'LAN7801': ('DS00002123F Table 3-1/3-2 (64-SQFN 9x9; EP 6.0x6.0, land 6.10 per DS00002123J Fig 16-2/16-3)', 'nxhat:Microchip_QFN-64-1EP_9x9mm_P0.5mm_EP6.1x6.1mm', pins(
    '38|USB2_DP|b|L 39|USB2_DM|b|L 40|USB3_TXDP|o|L 41|USB3_TXDM|o|L 43|USB3_RXDP|i|L 44|USB3_RXDM|i|L 29|VBUS_DET|i|L 47|~{RESET}/PME_CLEAR|i|L '
    '52|XI|i|L 53|XO|o|L 49|USBRBIAS|p|L 1|REF_REXT|p|L 2|REF_FILT|p|L 46|TEST|i|L 30|~{SUSPEND}|o|L 45|~{PME}/GPIO6|b|L 36|PME_MODE/GPIO5|b|L 35|GPIO4|b|L '
    '23|EECS/GPIO0|b|L 24|EEDI/GPIO1|b|L 25|EEDO/GPIO2|b|L 26|EECLK/GPIO3|b|L 57|TDI/GPIO7|b|L 58|TCK/GPIO8|b|L 59|TMS/GPIO9|b|L 60|TDO/GPIO10|b|L 34|NC|nc|L '
