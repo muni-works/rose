@@ -1,0 +1,9 @@
+[package]
+name = "hart-bms-fw"
+version = "0.2.0"
+edition = "2021"
+description = "RP2350A flight-recorder BMS core firmware for hart-bms-lv (3S1P Molicel P50B)"
+
+[lib]
+name = "hart_bms_fw"
+path = "src/lib.rs"
