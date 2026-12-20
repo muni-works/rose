@@ -1,0 +1,290 @@
+; lymb_v11 -- native vcad/Loon model of the slimmed lymb v11 7-DOF humanoid/desk arm (zero Python).
+;
+; Proportioned to match the finalized full-size rose torso (291 mm armpit chest, ANSUR II 50th% adult human):
+;   Actuator stack: J1 RS03 / J2 RS03 / J3 RS02 / J4 RS02 / J5 RS00 / J6 RS00 / J7 RS00 (~3.26 kg moving)
+;   Frame (mechanical zero, pose-desk = false): J1 axis on +Z (outward flank on rose), arm stretched along +X (down on rose).
+;     J1 yaw / flank (0,     0, 0..55)    RS03, bezel / stalk OD Ø106 mm (R = 53.0 mm; rose flank datum)
+;     J2 sho pitch   (0,     0, 135)      RS03, superellipse n=3 knob Ø108 mm (r 54) x w 88
+;     J3 upper roll  (130.0, 0, 135)      RS02, circular Ø90 mm roll seam at x = 130.0 (zero step at any roll angle)
+;     J4 elbow       (260.0, 0, 135)      RS02, clocked -90 deg at q-j3=0: rounded knob on +Y (-X world, back),
+;                                         concave pit on -Y (+X world, front), fuller Ø88 x 86 mm knob; +q-j4 bends forward
+;     J5 fore roll   (395.0, 0, 135)      RS00, circular Ø70 mm roll seam at x = 395.0 (zero step at any roll angle)
+;     J6 wrist       (455.0, 0, 135)      RS00, fuller Ø68 x 68 mm knob, cup cut r 36.5
+;     J7 tool roll   (540.0, 0, 135)      RS00, Ø60 mm chuk, Muni orange ring + ISO-50 flange & CAN/24V pocket
+;
+; Set `pose-desk` to false for zero-pose rose torso integration; true renders the sculpted desk-ready stance.
+
+; ------------------------------------------------------------------ config & pose ----
+[let pose-desk true]
+[let colorway  "dark"]                                  ; "dark" (satin graphite PA12) or "white" (matte PA12 white)
+[let q-j1 [if pose-desk -25.0 0.0]]
+[let q-j2 [if pose-desk -50.0 0.0]]
+[let q-j3 [if pose-desk 110.0 0.0]]                     ; 0 deg = humanoid zero (back elbow, front pit); 110 deg = desk stance
+[let q-j4 [if pose-desk 100.0 0.0]]                     ; positive flexion bends forward into the elbow pit
+[let q-j5 0.0]
+[let q-j6 [if pose-desk -45.0 0.0]]
+
+; ------------------------------------------------------------------ materials (linear RGB) ----
+[let is-white [= colorway "white"]]
+[material "pa12_skin"     [if is-white 0.840 0.071] [if is-white 0.840 0.071] [if is-white 0.832 0.075] 0.00 0.55]
+[material "al6061_raw"    0.580 0.590 0.610 0.88 0.30]  ; machined 6061-T6 ISO-50 tool flange
+[material "accent_orange" 1.000 0.144 0.000 0.00 0.35]  ; Muni orange #ff6a00 (linear) J7 accent ring
+[material "gold_pins"     0.980 0.740 0.250 1.00 0.25]  ; gold-plated 4-pin CAN + 24V contacts
+[material "desk"          [if is-white 0.140 0.860] [if is-white 0.142 0.860] [if is-white 0.148 0.855] 0.00 0.65]
+
+; ------------------------------------------------------------------ dimensions (mm) ----
+[let z-sh   135.0]
+[let x-el   260.0]
+[let x-wr   455.0]
+[let x-fl   540.0]
+[let xs3    130.0]
+[let xs5    395.0]
+[let lift-z [if pose-desk 45.0 0.0]]                    ; puts tulip base floor at z = 0 on desk
+
+; ------------------------------------------------------------------ trig & superellipse tables ----
+[let CS  #[1.000000 0.991445 0.965926 0.923880 0.866025 0.793353 0.707107 0.608761 0.500000 0.382683 0.258819 0.130526 0.000000]]
+[let SE3 #[1.000000 0.994289 0.977153 0.948591 0.908560 0.856982 0.793701 0.718393 0.629961 0.526681 0.405480 0.257282 0.000000]]
+
+[let bx    [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let cyl-x [fn [x0 y z r len] [translate x0 y z [rotate 0.0 90.0 0.0 [cylinder-n r len 48]]]]]
+[let cyl-y [fn [x y0 z r len] [translate x y0 z [rotate -90.0 0.0 0.0 [cylinder-n r len 48]]]]]
+[let cyl-z [fn [x y z0 r len] [translate x y z0 [cylinder-n r len 48]]]]
+
+; ------------------------------------------------------------------ sketch builders ----
+[let se-segs [fn [cz hy hz]
+  [let pu [fn [sx k fwd] [* sx hy [nth SE3 [if fwd k [- 12 k]]]]]]
+  [let pv [fn [sy k fwd] [+ cz [* sy hz [nth SE3 [if fwd [- 12 k] k]]]]]]
+  [let q [fn [sx sy fwd]
+    [map [fn [k] [line [pu sx k fwd] [pv sy k fwd] [pu sx [+ k 1] fwd] [pv sy [+ k 1] fwd]]] [range 0 12]]]]
+  [flatten #[
+    [q  1.0  1.0 true]
+    [q -1.0  1.0 false]
+    [q -1.0 -1.0 true]
+    [q  1.0 -1.0 false]]]]]
+
+[let circ-segs [fn [r]
+  [let pu [fn [sx k fwd] [* sx r [nth CS [if fwd k [- 12 k]]]]]]
+  [let pv [fn [sy k fwd] [* sy r [nth CS [if fwd [- 12 k] k]]]]]
+  [let q [fn [sx sy fwd]
+    [map [fn [k] [line [pu sx k fwd] [pv sy k fwd] [pu sx [+ k 1] fwd] [pv sy [+ k 1] fwd]]] [range 0 12]]]]
+  [flatten #[
+    [q  1.0  1.0 true]
+    [q -1.0  1.0 false]
+    [q -1.0 -1.0 true]
+    [q  1.0 -1.0 false]]]]]
+
+[let arm-sec [fn [x z-lo z-hi w]
+  [let cz [/ [+ z-lo z-hi] 2.0]]
+  [let hz [/ [- z-hi z-lo] 2.0]]
+  [let hy [/ w 2.0]]
+  [sketch x 0.0 z-sh 0.0 1.0 0.0 0.0 0.0 1.0 [se-segs cz hy hz]]]]
+
+; Perfectly circular y-z section at x, centered on arm axis (0, z-sh), radius r (zero step at roll seams)
+[let circ-x-sec [fn [x r]
+  [sketch x 0.0 z-sh 0.0 1.0 0.0 0.0 0.0 1.0 [circ-segs r]]]]
+
+[let xy-sec [fn [z ax ay]
+  [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 [se-segs 0.0 ax ay]]]]
+
+[let circ-z-sec [fn [z r]
+  [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 [circ-segs r]]]]
+
+[let circ-y-sec [fn [xc y r]
+  [sketch xc y z-sh 1.0 0.0 0.0 0.0 0.0 1.0 [circ-segs r]]]]
+
+; Sculpted n=3 superellipse-revolved knob along y at (xc, 0, z-sh), radius r, width w
+[let knob-se [fn [xc r w]
+  [let hw [/ w 2.0]]
+  [loft #[
+    [circ-y-sec xc [* -1.0 hw]      [* r 0.28]]
+    [circ-y-sec xc [* -0.994289 hw] [* r 0.405480]]
+    [circ-y-sec xc [* -0.977153 hw] [* r 0.526681]]
+    [circ-y-sec xc [* -0.948591 hw] [* r 0.629961]]
+    [circ-y-sec xc [* -0.908560 hw] [* r 0.718393]]
+    [circ-y-sec xc [* -0.856982 hw] [* r 0.793701]]
+    [circ-y-sec xc [* -0.793701 hw] [* r 0.856982]]
+    [circ-y-sec xc [* -0.718393 hw] [* r 0.908560]]
+    [circ-y-sec xc [* -0.629961 hw] [* r 0.948591]]
+    [circ-y-sec xc [* -0.526681 hw] [* r 0.977153]]
+    [circ-y-sec xc [* -0.350000 hw] [* r 0.994289]]
+    [circ-y-sec xc  0.0             r]
+    [circ-y-sec xc [*  0.350000 hw] [* r 0.994289]]
+    [circ-y-sec xc [*  0.526681 hw] [* r 0.977153]]
+    [circ-y-sec xc [*  0.629961 hw] [* r 0.948591]]
+    [circ-y-sec xc [*  0.718393 hw] [* r 0.908560]]
+    [circ-y-sec xc [*  0.793701 hw] [* r 0.856982]]
+    [circ-y-sec xc [*  0.856982 hw] [* r 0.793701]]
+    [circ-y-sec xc [*  0.908560 hw] [* r 0.718393]]
+    [circ-y-sec xc [*  0.948591 hw] [* r 0.629961]]
+    [circ-y-sec xc [*  0.977153 hw] [* r 0.526681]]
+    [circ-y-sec xc [*  0.994289 hw] [* r 0.405480]]
+    [circ-y-sec xc hw               [* r 0.28]]]]]]
+
+[let cup-cut [fn [xc r w gap]
+  [knob-se xc [+ r gap] [+ w [* 2.0 gap]]]]]
+
+; ------------------------------------------------------------------ 1. J1 BASE PEDESTAL (RS03, Ø106 mm neck) ----
+[let j1-base
+  [loft #[
+    [circ-z-sec -45.0 74.0]
+    [circ-z-sec -40.0 72.5]
+    [circ-z-sec -30.0 64.0]
+    [circ-z-sec -14.0 56.5]
+    [circ-z-sec   6.0 54.0]
+    [circ-z-sec  30.0 53.5]
+    [circ-z-sec  46.0 53.0]
+    [circ-z-sec  52.0 50.5]
+    [circ-z-sec  55.0 47.0]]]]
+
+; ------------------------------------------------------------------ 2. J1->J2 TURRET SADDLE (Ø106 mm bezel -> Ø108x88 J2 cup) ----
+[let tur-stalk
+  [loft #[
+    [circ-z-sec  56.5 47.0]
+    [circ-z-sec  62.0 50.5]
+    [circ-z-sec  72.0 53.0]
+    [xy-sec      88.0 51.0 45.0]
+    [xy-sec     108.0 50.5 44.5]
+    [xy-sec     126.0 49.5 44.0]]]]
+[let turret-saddle
+  [difference [cup-cut 0.0 54.0 88.0 2.5] tur-stalk]]
+
+; ------------------------------------------------------------------ 3. UPPER ARM PROXIMAL (J2->J3, Ø108x88 -> circular Ø90 mm J3 seam) ----
+[let upper-prox-loft
+  [loft #[
+    [arm-sec     0.0 -54.0 54.0 88.0]
+    [arm-sec    32.0 -51.0 51.0 89.5]
+    [arm-sec    68.0 -47.5 47.5 90.0]
+    [arm-sec   102.0 -45.5 45.5 90.0]
+    [circ-x-sec 126.5 45.0]
+    [circ-x-sec 127.8 44.4]
+    [circ-x-sec 128.5 43.4]]]]
+[let upper-prox [union upper-prox-loft [knob-se 0.0 54.0 88.0]]]
+
+; ------------------------------------------------------------------ 4. UPPER ARM DISTAL (J3->J4, circular Ø90 -> fuller Ø88x86 elbow cup) ----
+[let upper-dist-loft
+  [loft #[
+    [circ-x-sec 131.5 43.4]
+    [circ-x-sec 132.2 44.4]
+    [circ-x-sec 133.5 45.0]
+    [arm-sec    165.0 -44.0 45.5 89.0]
+    [arm-sec    188.0 -35.0 45.0 88.0]
+    [arm-sec    206.0 -18.0 44.5 87.0]
+    [arm-sec    218.0   0.0 44.0 86.5]
+    [arm-sec    236.0   0.0 43.0 86.0]
+    [arm-sec    252.0   0.0 41.0 86.0]]]]
+[let upper-dist-raw
+  [difference [union [cup-cut x-el 44.0 86.0 2.5]
+                     [bx 218.0 -65.0 0.0 330.0 65.0 z-sh]]
+              upper-dist-loft]]
+
+; ------------------------------------------------------------------ 5. FOREARM PROXIMAL (J4->J5, Ø88x86 -> circular Ø70 mm J5 seam) ----
+[let fore-prox-loft
+  [loft #[
+    [arm-sec    260.0 -44.0 44.0 86.0]
+    [arm-sec    285.0 -41.0 41.0 82.0]
+    [arm-sec    312.0 -38.0 38.0 77.5]
+    [arm-sec    342.0 -36.0 36.0 73.5]
+    [arm-sec    372.0 -35.2 35.2 71.0]
+    [circ-x-sec 391.5 35.0]
+    [circ-x-sec 392.8 34.4]
+    [circ-x-sec 393.5 33.4]]]]
+[let fore-prox-raw [union fore-prox-loft [knob-se x-el 44.0 86.0]]]
+
+; ------------------------------------------------------------------ 6. FOREARM YOKE (J5->J6, circular Ø70 -> fuller Ø68x68 wrist cup) ----
+[let fore-yoke-loft
+  [loft #[
+    [circ-x-sec 396.5 33.4]
+    [circ-x-sec 397.2 34.4]
+    [circ-x-sec 398.5 35.0]
+    [arm-sec    410.0 -26.0 34.5 69.5]
+    [arm-sec    422.0 -10.0 34.5 69.0]
+    [arm-sec    432.0   0.0 34.0 68.5]
+    [arm-sec    446.0   0.0 32.5 68.0]]]]
+[let fore-yoke-raw
+  [difference [union [cup-cut x-wr 34.0 68.0 2.5]
+                     [bx 432.0 -55.0 0.0 510.0 55.0 z-sh]]
+              fore-yoke-loft]]
+
+; ------------------------------------------------------------------ 7. WRIST & J7 CHUK (J6->J7, Ø68x68 -> Ø60 mm) ----
+[let wrist-loft
+  [loft #[
+    [arm-sec    455.0 -34.0 34.0 68.0]
+    [arm-sec    480.0 -32.5 32.5 65.0]
+    [arm-sec    505.0 -31.0 31.0 62.0]
+    [circ-x-sec 529.0 30.0]]]]
+[let wrist-raw [union wrist-loft [knob-se x-wr 34.0 68.0]]]
+
+; J7 Muni orange accent ring + machined 6061-T6 ISO-50 flange + 4 gold CAN/24V pins
+[let ring-j7-raw [cyl-x 529.0 0.0 z-sh 30.5 4.5]]
+[let j7-flange-raw [do
+  [let disc   [cyl-x 533.5 0.0 z-sh 29.0 6.5]]
+  [let pocket [bx 537.5 -10.0 [+ z-sh 10.0] 541.0 10.0 [+ z-sh 20.0]]]
+  [difference pocket disc]]]
+
+[let j7-pins-raw
+  [union
+    [union [cyl-x 537.5 -6.0 [+ z-sh 15.0] 1.0 2.2] [cyl-x 537.5 -2.0 [+ z-sh 15.0] 1.0 2.2]]
+    [union [cyl-x 537.5  2.0 [+ z-sh 15.0] 1.0 2.2] [cyl-x 537.5  6.0 [+ z-sh 15.0] 1.0 2.2]]]]
+
+; ------------------------------------------------------------------ kinematic chain ----
+; Clock J3->J4 by -90 deg about +X at mechanical zero so q-j3 = 0 has:
+;   - rounded elbow knob pointing along +Y (-X world, backward on rose)
+;   - concave elbow pit facing -Y (+X world, forward on rose)
+;   - positive q-j4 flexion bending forward into the pit
+[let pivot [fn [cx rx ry rz o]
+  [translate cx 0.0 z-sh [rotate rx ry rz [translate [- 0.0 cx] 0.0 [- 0.0 z-sh] o]]]]]
+
+[let xf-j1 [fn [o] [translate 0.0 0.0 lift-z [rotate 0.0 0.0 q-j1 o]]]]
+[let xf-j2 [fn [o] [xf-j1 [pivot 0.0  0.0  q-j2 0.0 o]]]]
+[let xf-j3 [fn [o] [xf-j2 [pivot xs3  [- q-j3 90.0] 0.0 0.0 o]]]]
+[let xf-j4 [fn [o] [xf-j3 [pivot x-el 0.0  q-j4 0.0 o]]]]
+[let xf-j5 [fn [o] [xf-j4 [pivot xs5  q-j5 0.0  0.0 o]]]]
+[let xf-j6 [fn [o] [xf-j5 [pivot x-wr 0.0  q-j6 0.0 o]]]]
+
+[let p-base    [translate 0.0 0.0 lift-z j1-base]]
+[let p-turret  [xf-j1 turret-saddle]]
+[let p-uprox   [xf-j2 upper-prox]]
+[let p-udist   [xf-j3 upper-dist-raw]]
+[let p-fprox   [xf-j4 fore-prox-raw]]
+[let p-fyoke   [xf-j5 fore-yoke-raw]]
+[let p-wrist   [xf-j6 wrist-raw]]
+[let p-ring    [xf-j6 ring-j7-raw]]
+[let p-flange  [xf-j6 j7-flange-raw]]
+[let p-pins    [xf-j6 j7-pins-raw]]
+[let p-desk    [bx -300.0 -380.0 -30.0 500.0 380.0 0.0]]
+
+; ------------------------------------------------------------------ assembly ----
+[assembly
+ #[[part "j1-base"       p-base   "pa12_skin"]
+   [part "turret-saddle" p-turret "pa12_skin"]
+   [part "upper-prox"    p-uprox  "pa12_skin"]
+   [part "upper-dist"    p-udist  "pa12_skin"]
+   [part "fore-prox"     p-fprox  "pa12_skin"]
+   [part "fore-yoke"     p-fyoke  "pa12_skin"]
+   [part "wrist-shell"   p-wrist  "pa12_skin"]
+   [part "ring-j7"       p-ring   "accent_orange"]
+   [part "j7-flange"     p-flange "al6061_raw"]
+   [part "j7-pins"       p-pins   "gold_pins"]
+   [part "desk"          p-desk   "desk"]]
+ #[[instance "j1-base_i"       "j1-base"       0.0 0.0 0.0]
+   [instance "turret-saddle_i" "turret-saddle" 0.0 0.0 0.0]
+   [instance "upper-prox_i"    "upper-prox"    0.0 0.0 0.0]
+   [instance "upper-dist_i"    "upper-dist"    0.0 0.0 0.0]
+   [instance "fore-prox_i"     "fore-prox"     0.0 0.0 0.0]
+   [instance "fore-yoke_i"     "fore-yoke"     0.0 0.0 0.0]
+   [instance "wrist-shell_i"   "wrist-shell"   0.0 0.0 0.0]
+   [instance "ring-j7_i"       "ring-j7"       0.0 0.0 0.0]
+   [instance "j7-flange_i"     "j7-flange"     0.0 0.0 0.0]
+   [instance "j7-pins_i"       "j7-pins"       0.0 0.0 0.0]
+   [instance "desk_i"          "desk"          0.0 0.0 0.0]]
+ #[[fixed-joint "f_turret" "j1-base_i" 0.0 0.0 0.0 "turret-saddle_i" 0.0 0.0 0.0]
+   [fixed-joint "f_uprox"  "j1-base_i" 0.0 0.0 0.0 "upper-prox_i"    0.0 0.0 0.0]
+   [fixed-joint "f_udist"  "j1-base_i" 0.0 0.0 0.0 "upper-dist_i"    0.0 0.0 0.0]
+   [fixed-joint "f_fprox"  "j1-base_i" 0.0 0.0 0.0 "fore-prox_i"     0.0 0.0 0.0]
+   [fixed-joint "f_fyoke"  "j1-base_i" 0.0 0.0 0.0 "fore-yoke_i"     0.0 0.0 0.0]
+   [fixed-joint "f_wrist"  "j1-base_i" 0.0 0.0 0.0 "wrist-shell_i"   0.0 0.0 0.0]
+   [fixed-joint "f_ring"   "j1-base_i" 0.0 0.0 0.0 "ring-j7_i"       0.0 0.0 0.0]
+   [fixed-joint "f_flange" "j1-base_i" 0.0 0.0 0.0 "j7-flange_i"     0.0 0.0 0.0]
+   [fixed-joint "f_pins"   "j1-base_i" 0.0 0.0 0.0 "j7-pins_i"       0.0 0.0 0.0]
+   [fixed-joint "f_desk"   "j1-base_i" 0.0 0.0 0.0 "desk_i"          0.0 0.0 0.0]]
+ "j1-base_i"]

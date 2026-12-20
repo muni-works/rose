@@ -159,7 +159,30 @@ EDGE = float(os.environ.get('LYMB_ID_EDGE', 3.0))   # 2026-12-17 (Cam: 1-3): one
 ROOTS = os.environ.get('LYMB_ID_ROOTS', '1') == '1'   # convex width-only bosses where each link meets its drum
 CRADLE = os.environ.get('LYMB_ID_CRADLE', '1') == '1'   # side cheeks cup the shoulder drum on the J1 collar
 FINISH = os.environ.get('LYMB_ID_FINISH', '1') == '1'   # 2026-12-18 (Cam: round-2 1-3): one base line, a crisp J3 groove, dished caps + ring, a finished fork
-TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '1') == '1'   # 2026-12-17 (Cam: "b is best"): round links, small stepped drums; CIRCLE=0 = round-ended ovals (more range)   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
+TUBE_CIRCLE = os.environ.get('LYMB_ID_CIRCLE', '1') == '1'
+# v11 jam (2026-12-19, Cam: "make the lymb smoother and more biomimetic, like the t2 arms, without losing payload ... new
+# version to jam on"): LYMB_ID=tube,bio. Each visible sleeve section = max(the structure's own need, one drawn taper):
+# shoulder -> waist -> elbow -> forearm swell -> wrist -> tool, set in fractions of each joint's drum radius so it carries
+# to every size and link split. Oval sections (lateral a / fold-plane b); slimmer drum faces. Off by default: v10 unchanged.
+BIO = 'bio' in ID
+BIO_FLOW = BIO and 'flow' in ID   # v11 (Cam: the wrist "link neatly joining to the joint" across the whole arm): each link grows
+# out of the drum it owns at the drum's full depth (tangent, flush with its faces, from the drum's centre) and tucks in at
+# the next drum's seam; every sleeve then wrapped in its concave envelope - convex, no waists, no ripples (like the wrist)
+BIO_OWN = float(os.environ.get('LYMB_BIO_OWN', 1.0))   # the owned drum's end depth / its radius
+BIO_OWN2 = float(os.environ.get('LYMB_BIO_OWN2', 0.9))   # the same at the shoulder (J2, owned by the upper in flow): 1.0 cost J2 20 deg down, 0.9 -> -160
+BIO_ELB = BIO_FLOW and 'elbow' in ID   # flow + elbow: the upper owns J4 too - it grows into the elbow, the forearm tucks in
+BIO_TUCK = float(os.environ.get('LYMB_BIO_TUCK', 0.0))   # how far (mm) a tuck end runs on past its seam into the drum:
+# all the way (saddle horns) cost J4 / J6 45 deg of fold - the horns meet the owning link's full-depth corners
+if BIO and not BIO_FLOW:
+    ID.discard('hull')   # the bone's waist is the point; the hull would fill it
+if BIO and 'LYMB_ID_CIRCLE' not in os.environ:
+    TUBE_CIRCLE = False
+if BIO and 'LYMB_ID_DRUM_WD' not in os.environ:
+    DRUM_WD = float(os.environ.get('LYMB_BIO_DRUM_WD', 0.82))
+BIO_HIDE = BIO and 'hide' in ID   # v11 jam (Cam: "both"): the drums in the links' colour, only a thin dark band round each barrel
+BIO_BAND = float(os.environ.get('LYMB_BIO_BAND', 5.0))   # that band's half-width (mm)
+BIO_KA = float(os.environ.get('LYMB_BIO_KA', 1.0))   # lateral (along the joint axes): costs no range
+BIO_KB = float(os.environ.get('LYMB_BIO_KB', 1.0))   # fold plane: what the folds sweep   # 2026-12-17 (Cam: "b is best"): round links, small stepped drums; CIRCLE=0 = round-ended ovals (more range)   # tube: 1 = true circles (UR); 0 = ovals (fully rounded, each section keeps its own width / depth)
 
 
 def rr_ring(c, v, w, a, b, rc, k=None):
@@ -475,6 +498,9 @@ def skin_parts():
     as wide as the sleeves (flush) with a flush gunmetal hub cap. The upper arm is one loft split by a
     1.5 mm gap at J3 with a gunmetal ring in it (over J3's bolt circle). The cable is inside the sleeves.
     """
+    if getattr(F, 'V11', False):   # 2026-12-19: the v11 lymb (T2 cup joints) has its own shell
+        import skin_v11
+        return skin_v11.skin_parts()
     o = lambda l: np.array(F.ORIGIN[l]) * 1e3
     Pw = lambda l: link_points(l) + o(l)
     zs = F.Z_SH * 1e3
@@ -498,6 +524,47 @@ def skin_parts():
     J = {'J2': np.array([0.0, 0, zs]), 'J4': np.array([U, 0, zs]), 'J6': np.array([Wm, 0, zs])}
     seam = lambda j: (J[j], 1, Rp[j] + GAP)
     out = []
+    NJ6_ = getattr(F, 'NO_J6', False)
+    def bio_d(x):
+        """v11 bio: the drawn fold-plane half-depth at x (mm along the arm) - a bone: each link swells into its drums
+        (end section ~0.95 x the drum) and narrows mid-shaft; the upper full over the deltoid, the forearm just past
+        the elbow. The lateral half-width is this x DRUM_WD / BIO_END, so it meets each drum's face."""
+        R2, R4 = Rp['J2'], Rp['J4']
+        g = lambda k, d: float(os.environ.get('LYMB_BIO_' + k, d))
+        E = g('END', 0.95)
+        c = [(R2 + GAP, E * R2), (0.30 * U, g('DELT', 0.92) * R2), (U - R4 - GAP - 35.0, g('WAIST', 0.80) * R4),
+             (U - R4 - GAP, (BIO_OWN if BIO_ELB else g('EL_IN', 0.88)) * R4),
+             (U + R4 + GAP, (g('EL_IN', 0.88) if BIO_ELB else (BIO_OWN if BIO_FLOW else E)) * R4), (U + R4 + GAP + 25.0, g('SWELL', 0.95) * R4)]
+        if BIO_FLOW:
+            c += [(U, BIO_OWN * R4), (0.0, BIO_OWN2 * R2)]
+            c = [(x_, (BIO_OWN2 * R2 if x_ == R2 + GAP else y_)) for x_, y_ in c]
+        if NJ6_:
+            c += [(xt, float(os.environ.get('LYMB_ID_TOOL_R', 33.0)))]
+        else:
+            R6 = Rp['J6']
+            c += [(Wm - R6 - GAP, g('WR', 0.9) * R6), (Wm + R6 + GAP, (BIO_OWN if BIO_FLOW else E) * R6), (xt, g('TIP', 0.8) * R6)]
+            if BIO_FLOW:
+                c += [(Wm, BIO_OWN * R6)]
+        from scipy.interpolate import PchipInterpolator
+        xs_, ys_ = zip(*sorted(c))
+        return float(PchipInterpolator(xs_, ys_)(min(max(x, xs_[0]), xs_[-1])))
+    def bio_st(P_, lo, hi, seams_, cw_in=False, step=6.0, xhi=None):
+        """Stations seam to seam (lo..hi): max(the structure's need, the drawn bone); need is the floor."""
+        n_ = max(4, int((hi - lo) / step) + 1)
+        raw = np.array([r for r in need(P_, 0, lo, hi, n_, seams=seams_)], float)
+        from scipy.ndimage import maximum_filter1d, uniform_filter1d
+        for k_ in (1, 2):   # the need floor smoothed (a raw station-to-station floor rippled the loft): +-2 stations max, then eased
+            raw[:, k_] = np.maximum(raw[:, k_], uniform_filter1d(maximum_filter1d(raw[:, k_], 5, mode='nearest'), 3, mode='nearest'))
+        out_ = []
+        for s_, a_, b_, _ in raw:
+            d_ = bio_d(s_ if xhi is None else min(s_, xhi))   # flow: the tuck end holds its seam section into the drum
+            aa = max(a_, BIO_KA * d_ * DRUM_WD / (BIO_OWN if BIO_FLOW else float(os.environ.get('LYMB_BIO_END', 0.95))))
+            bb = max(b_, BIO_KB * d_)
+            # the upper's inner face stays on its structure over the shoulder only (the J2 sweep past the turret), easing out by J3
+            tw_ = min(1.0, max(0.0, (X3 - s_) / 40.0)) if cw_in else 0.0
+            cw_ = tw_ * max(0.0, (bb - (b_ + 2.0)) / 2)
+            out_.append((s_, aa, bb - cw_, cw_))
+        return out_
     xr = lambda P, a, b: P[(P[:, 0] >= a) & (P[:, 0] <= b)]
     # ---- upper arm: widest at the deltoid (over J2 / J3), ~0.7 at the elbow
     P = xr(np.concatenate([Pw('upper'), Pw('upperd'), cab]), -80, U + 80)
@@ -543,7 +610,11 @@ def skin_parts():
     if 'flare' in ID:
         st = flare(st, [(Rp['J2'] + GAP, FMAX * Rp['J2'], 1), (U - Rp['J4'] - GAP, FMAX * Rp['J4'], -1)])
     hyd = lambda j: DRUM_WD * Rp[j]   # the tube drums' face half width (the sleeves never set it wider)
-    if ROOTS and 'tube' in ID:
+    if BIO:
+        st = (bio_st(P, 0.0, U, [seam('J2'), seam('J4')], cw_in=True) if BIO_ELB else
+              bio_st(P, 0.0, U - Rp['J4'] - GAP + 2.0 + BIO_TUCK, [seam('J2'), seam('J4')], cw_in=True, xhi=U - Rp['J4'] - GAP) if BIO_FLOW else
+              bio_st(P, Rp['J2'] + GAP - 2.0, U - Rp['J4'] - GAP + 2.0, [seam('J2'), seam('J4')], cw_in=True))
+    if ROOTS and 'tube' in ID and not BIO:
         st = roots(st, [(U - Rp['J4'] - GAP, -1, hyd('J4'), Rp['J4'])])   # J2: the cup holds the drum there
     if FINISH and 'tube' in ID and os.environ.get('LYMB_ID_J2SADDLE', '1') == '1':
         # 2026-12-18 (Cam: "an inelegance below the shoulder"): the loft began flat just outside J2's seam circle, so seen
@@ -591,8 +662,13 @@ def skin_parts():
     if 'mono' not in ID and 'sleek' not in ID:
         out.append(('ring-J3', 'upperd', loc(band(ua, 0, X3, width=0.8, grow=-0.6), 'upperd'), 'trim'))
     # ---- forearm: slimmer than the upper arm, tapering to the wrist
-    P = xr(np.concatenate([Pw('fore'), Pw('yoke'), cab]), U - 80, Wm + 60)
-    req = need(P, 0, U, Wm, 5, seams=[seam('J4'), seam('J6')])
+    NJ6 = getattr(F, 'NO_J6', False)   # 2026-12-18 lymb-mini-body: no wrist pitch - one forearm sleeve from J4 to the tool lip
+    if NJ6:
+        P = xr(np.concatenate([Pw('fore'), Pw('yoke'), Pw('wrist'), cab]), U - 80, xt + 3.2)
+        req = need(P, 0, U, xt + 3.0, 6, seams=[seam('J4')])
+    else:
+        P = xr(np.concatenate([Pw('fore'), Pw('yoke'), cab]), U - 80, Wm + 60)
+        req = need(P, 0, U, Wm, 5, seams=[seam('J4'), seam('J6')])
     a0, b0 = max(r[1] for r in req[:2]), max(r[2] for r in req[:2])
     FK = float(os.environ.get('LYMB_ID_FORE_K', 1.0))
     if FK > 0 and 'tube' in ID:   # 2026-12-17 (Cam: "make the middle link a bit larger so it looks more like a human arm"):
@@ -603,8 +679,18 @@ def skin_parts():
         else:   # ovals: match the width only; the fold-plane depth stays as thin as the structure allows
             a0 = max(a0, FK * ue)
     FE = float(os.environ.get('LYMB_ID_FORE_END', 0.9))   # wrist end / elbow end of the forearm taper
-    stf = taper(req, a0, b0, FE * a0, (FE if 'tube' in ID else 0.7) * b0)
-    if 'tube' in ID and os.environ.get('LYMB_ID_HIDE', '1') == '1':
+    if NJ6:   # it tapers to LYMB_ID_TOOL_R at the lip (rose's board: r 33), never inside its structure
+        rt = float(os.environ.get('LYMB_ID_TOOL_R', 33.0))
+        stf = taper(req, a0, b0, rt, rt)
+    else:
+        stf = taper(req, a0, b0, FE * a0, (FE if 'tube' in ID else 0.7) * b0)
+    if NJ6 and 'tube' in ID and os.environ.get('LYMB_ID_HIDE', '1') == '1':
+        e4 = U + Rp['J4'] - HIDE_IN
+        seams_f = [seam('J4')]
+        inner = lambda s0, s1: [(s, a, b, 0.0) for s, a, b, _ in need(P, 0, s0, s1, 3, seams=seams_f)]
+        vis = [r for r in stf if r[0] > e4 + 2 * HIDE_IN]
+        stf = sorted(inner(U, e4) + vis)
+    elif 'tube' in ID and os.environ.get('LYMB_ID_HIDE', '1') == '1':
         # 2026-12-17 (Cam: iterate from B, small stepped drums): inside each drum the forearm is hidden, so there it only
         # needs to clear its own structure - that slack is what folds into the next link. Full section only where it shows.
         e4, e6 = U + Rp['J4'] - HIDE_IN, Wm - Rp['J6'] + HIDE_IN
@@ -613,28 +699,46 @@ def skin_parts():
         vis = [r for r in stf if e4 + 2 * HIDE_IN < r[0] < e6 - 2 * HIDE_IN]
         ends = [r for r in taper(need(P, 0, e4 + 2 * HIDE_IN, e6 - 2 * HIDE_IN, 2, seams=seams_f), a0, b0, FE * a0, FE * b0)]
         stf = sorted(inner(U, e4) + ends + vis + inner(e6, Wm))
-    if 'flare' in ID:
+    fj = ('J4',) if NJ6 else ('J4', 'J6')
+    if BIO:   # seam to seam (J4 -> J6, or J4 -> the tool lip on the mini)
+        stf = (bio_st(P, (U + Rp['J4'] + GAP - 2.0 if BIO_ELB else U), (xt + 3.0 if NJ6 else Wm - Rp['J6'] - GAP + 2.0 + BIO_TUCK), [seam(j) for j in fj], xhi=(None if NJ6 else Wm - Rp['J6'] - GAP)) if BIO_FLOW else
+               bio_st(P, U + Rp['J4'] + GAP - 2.0, (xt + 3.0 if NJ6 else Wm - Rp['J6'] - GAP + 2.0), [seam(j) for j in fj]))
+    if 'flare' in ID and not NJ6:
         stf = flare(stf, [(U + Rp['J4'] + GAP, FMAX * Rp['J4'], 1), (Wm - Rp['J6'] - GAP, FMAX * Rp['J6'], -1)])
-    if ROOTS and 'tube' in ID:
-        stf = roots(stf, [(U + Rp['J4'] + GAP, 1, hyd('J4'), Rp['J4']), (Wm - Rp['J6'] - GAP, -1, hyd('J6'), Rp['J6'])])
+    if ROOTS and 'tube' in ID and not BIO:
+        stf = roots(stf, [(U + Rp['J4'] + GAP, 1, hyd('J4'), Rp['J4'])] + ([] if NJ6 else [(Wm - Rp['J6'] - GAP, -1, hyd('J6'), Rp['J6'])]))
     fa = sleeve(stf, origin=(0, 0, zs))
-    LOFTS['fore'] = dict(st=stf, kw=dict(origin=(0, 0, zs)), seams=[seam('J4'), seam('J6')])
-    for j in ('J4', 'J6'):
+    LOFTS['fore'] = dict(st=stf, kw=dict(origin=(0, 0, zs)), seams=[seam(j) for j in fj])
+    for j in fj:
         fa = seam_cut(fa, *seam(j))
-    out.append(('fore', 'fore', loc(fa.copy(), 'fore'), 'skin'))
+    J5L = not NJ6 and not F.NO_J5   # 2026-12-18 (Cam: "Yes, model J5 RS03"): a live forearm roll - the forearm sleeve parts at
+    if J5L:                          # J5's output face like the upper's at J3 (1.5 mm gap), the distal half ('fored') on the yoke
+        X5 = S['x5'] * 1e3
+        LOFTS['fore']['split'] = X5
+        out += [('fore', 'fore', loc(halves(fa, 0, X5 - 0.75)[0], 'fore'), 'skin'),
+                ('fored', 'yoke', loc(halves(fa, 0, X5 + 0.75)[1], 'yoke'), 'skin')]
+        out.append(('ring-J5', 'yoke', loc(band(fa, 0, X5, width=0.8, grow=-0.6), 'yoke'), 'trim'))
+    elif not NJ6:
+        out.append(('fore', 'fore', loc(fa.copy(), 'fore'), 'skin'))
     # ---- wrist: J6 to the tool flange; the one neon ring at J7
-    P = xr(np.concatenate([Pw('wrist'), cab]), Wm - 60, xt + 3.2)
-    req = need(P, 0, Wm, xt + 3.0, 4, seams=[seam('J6')])
-    stw = taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2])
-    if 'flare' in ID:
-        stw = flare(stw, [(Wm + Rp['J6'] + GAP, FMAX * Rp['J6'], 1)])
-    wrc = float(os.environ.get('LYMB_ID_WRIST_RC', 0.5)) if 'round' in ID else RC
-    if ROOTS and 'tube' in ID:
-        stw = roots(stw, [(Wm + Rp['J6'] + GAP, 1, hyd('J6'), Rp['J6'])])
-    wa = seam_cut(sleeve(stw, origin=(0, 0, zs), rc_k=wrc, soften='round' in ID or 'mono' in ID or 'tube' in ID), *seam('J6'))
-    LOFTS['wrist'] = dict(st=taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), kw=dict(origin=(0, 0, zs)), seams=[seam('J6')],
-                          grid=((S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0))
-    wv = wa.copy() if V108 else perforate(wa, (S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0, zs)[0]   # v10.8: sealed
+    if NJ6:   # the forearm is the wrist: the lip and ring go on it
+        wa = fa
+        wv = fa.copy()
+    else:
+        P = xr(np.concatenate([Pw('wrist'), cab]), Wm - 60, xt + 3.2)
+        req = need(P, 0, Wm, xt + 3.0, 4, seams=[seam('J6')])
+        stw = taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2])
+        if BIO:
+            stw = bio_st(P, Wm, xt + 3.0, [seam('J6')])
+        if 'flare' in ID:
+            stw = flare(stw, [(Wm + Rp['J6'] + GAP, FMAX * Rp['J6'], 1)])
+        wrc = float(os.environ.get('LYMB_ID_WRIST_RC', 0.5)) if 'round' in ID else RC
+        if ROOTS and 'tube' in ID and not BIO:
+            stw = roots(stw, [(Wm + Rp['J6'] + GAP, 1, hyd('J6'), Rp['J6'])])
+        wa = seam_cut(sleeve(stw, origin=(0, 0, zs), rc_k=wrc, soften='round' in ID or 'mono' in ID or 'tube' in ID), *seam('J6'))
+        LOFTS['wrist'] = dict(st=taper(req, req[1][1], req[1][2], req[-1][1], req[-1][2]), kw=dict(origin=(0, 0, zs)), seams=[seam('J6')],
+                              grid=((S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0))
+        wv = wa.copy() if V108 else perforate(wa, (S['x_ep'] + F.T_PL) * 1e3 + 4.0, S['xt'] * 1e3 - 8.0, zs)[0]   # v10.8: sealed
     if FINISH and 'tube' in ID and F.NUB:
         # 2026-12-18 (Cam: round-3 1): a finished tool end - the wrist sleeve carries on past J7 as a turned lip round the
         # nub, ending 1.5 mm behind the nub's face in a 45 deg chamfer: the nub reads as a recessed face, not a bare puck.
@@ -658,7 +762,7 @@ def skin_parts():
                 lip.invert()
             wv = _tm(Manifold(_mm(wv)) + Manifold(_mm(lip)))
             LOFTS['_lip'] = dict(x0=x0, x1=x1, re=rl, rb=rb_, ch=ch)
-    out.append(('wrist', 'wrist', loc(wv, 'wrist'), 'skin'))
+    out.append(('fore', 'fore', loc(wv, 'fore'), 'skin') if NJ6 else ('wrist', 'wrist', loc(wv, 'wrist'), 'skin'))
     c = np.array([xt, 0, zs])
     out.append(('ring-J7', 'wrist', loc(band(wa, 0, xt - 3.0, width=2.0, grow=0.4), 'wrist'), 'accent'))   # flush in the sleeve's own section
     # ---- pucks, flush with the widest sleeve that meets them, flush gunmetal hub caps
@@ -672,7 +776,7 @@ def skin_parts():
                 best = max(best, np.abs(V[near, 1]).max())
         return best
     Rp_near = {0.0: Rp['J2'] + GAP, U: Rp['J4'] + GAP, Wm: Rp['J6'] + GAP}
-    for j, owner, ms in (('J2', 'turret', (ua,)), ('J4', 'fore', (ua, fa)), ('J6', 'wrist', (fa, wa))):
+    for j, owner, ms in (('J2', 'upper' if BIO_FLOW else 'turret', (ua,)), ('J4', 'upperd' if BIO_ELB else 'fore', (ua, fa))) + (() if NJ6 else (('J6', 'wrist', (fa, wa)),)):
         hy = half_w_at(J[j][0], *ms)
         if 'sleek' in ID or 'mono' in ID:   # the drum covers the structure at its joint whatever the sleeves' width (slim
             # sleeves narrowed J2's drum past the shoulder plates)
@@ -701,8 +805,12 @@ def skin_parts():
                 a1 = c + d_ * (Rp[j] + 1.0) + [0, yy, 0]
                 holes.append(Manifold.cylinder(float(np.linalg.norm(a1 - a0)), 0.65, 0.65, 8).transform(_frame_to(a0, a1)))
         if 'soft' in ID:
-            dr, eyes = soft_drum(c, hy, Rp[j], eye='noeye' not in ID)
-            out.append(('puck-' + j, owner, loc(dr, owner), 'skin' if 'mono' in ID else ('joint' if j in CAPS_ONLY else 'drum')))
+            dr, eyes = soft_drum(c, hy, Rp[j], eye='noeye' not in ID and not BIO_HIDE)
+            out.append(('puck-' + j, owner, loc(dr, owner), 'skin' if ('mono' in ID or BIO_HIDE) else ('joint' if j in CAPS_ONLY else 'drum')))
+            if BIO_HIDE:   # the joint reads as a thin dark band round the barrel, proud 0.3 mm, the links run over the rest
+                bd = Manifold(_mm(cyl(c - [0, BIO_BAND, 0], c + [0, BIO_BAND, 0], Rp[j] + 0.3, 160))) - \
+                    Manifold(_mm(cyl(c - [0, BIO_BAND + 1, 0], c + [0, BIO_BAND + 1, 0], Rp[j] - 1.5, 160)))
+                out.append(('band-' + j, owner, loc(_tm(bd), owner), 'drum'))
             if FINISH and 'tube' in ID:   # the cap ring: an annulus in the bottom half of each groove (the top 0.3 mm stays a
                 rg_ = Rp[j] - EDGE - 2.0   # shadow line whatever its colour)
                 for sg in (-1, 1):
@@ -769,14 +877,21 @@ def skin_parts():
     else:            # v10.6 body (range wins): the shoulder line runs the first 15 mm off the flank, then the turret drops to the neck
         prof = [(zo, -r1, r1), (ztop, -(r1 - 3.0), r1 - 4.0), (zo + 15.0, -(Rp['J2'] + 1.3), wn), (zo + 25.0, -wn, wn), (zs, -wn, wn)]
     st = [(z_, hy2 + (4.0 if k == 0 else 2.0), (xb - xt) / 2, (xb + xt) / 2) for k, (z_, xt, xb) in enumerate(prof)]
-    if 'tube' in ID and F.PEDESTAL:   # the J1 skirt is a round collar continuing the base drum (no rounded-square ledge); the
-        zc = st[2][0]                  # neck above it is the turret
+    if 'tube' in ID and (F.PEDESTAL or os.environ.get('LYMB_ID_BODY_COLLAR', '1') == '1'):
+        # the J1 skirt is a round collar continuing the base drum (no rounded-square ledge); the neck above it is the turret.
+        # 2026-12-18 (rose: "a round turret skin ... reads as a shoulder cuff on the body"): the body mount too - a coaxial
+        # collar r1 (the J1 drum + ~5) off the flank, then the neck (was a 146 x 149 slab). It stops at the desk collar's
+        # 8 mm: at the shoulder line's 15 mm the lymb's upper sleeve met it and J2 couldn't move at all
+        zc = st[2][0] if F.PEDESTAL else min(st[2][0], zo + float(os.environ.get('LYMB_ID_BODY_COLLAR_H', 8.0)))
         collar = Manifold(_mm(cyl([0, 0, zo], [0, 0, zc], r1, 128)))
         if os.environ.get('LYMB_ID_TULIP', '1') == '1':   # the collar's top edge rounded over (no flat lid on the tulip)
             rk = min(EDGE, (zc - zo) * 0.6)
             cp = [(0.0, zo), (r1, zo), (r1, zc - rk)] + [(r1 - rk + rk * math.cos(math.radians(t)), zc - rk + rk * math.sin(math.radians(t))) for t in np.linspace(0, 90, 8)][1:] + [(0.0, zc)]
             collar = Manifold(_mm(trimesh.creation.revolve(np.array(cp), sections=160)))
-        neck = sleeve([(zc - 0.5,) + tuple(st[2][1:])] + st[2:], u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=float(os.environ.get('LYMB_ID_NECK_RC', 0.7)), soften=False)   # rounder ends (1.0 bares the mini's J2 plates)
+        # 2026-12-18 print: the hollowed neck (1.2 wall) cut 0.2 mm into the tower plates' edges - the neck grows 1.5 mm
+        # across the arm (y) only, so nothing that swings in x-z sees it
+        nst = [(s_, a_ + float(os.environ.get('LYMB_ID_NECK_GROW', 1.5)), b_ + (1.0 if k == 0 else 0.0), c_) for k, (s_, a_, b_, c_) in enumerate(st[2:])]   # and 1 mm along x at its foot only (0.05 mm there), clear of the J2 swing
+        neck = sleeve([(zc - 0.5,) + tuple(nst[0][1:])] + nst, u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=float(os.environ.get('LYMB_ID_NECK_RC', 0.7)), soften=False)   # rounder ends (1.0 bares the mini's J2 plates)
         tu = seam_cut(_tm(collar + Manifold(_mm(neck))), *seam('J2'))
     else:
         tu = seam_cut(sleeve(st, u=(0, 0, 1), v=(0, 1, 0), w=(1, 0, 0), rc_k=0.42, soften='tube' not in ID), *seam('J2'))
@@ -838,8 +953,9 @@ def skin_parts():
         elif cup.volume() > 1.0:
             out.append(('cradle-J2', 'turret', loc(_tm(cup), 'turret'), 'skin'))
     # ---- J1: desk - a graphite drum growing out of one calm base puck; body - a flush disc on the flank
+    # (2026-12-18: rb >= the pedestal base plate's rim + 1.2 wall + 0.8, for the hollowed print)
     if F.PEDESTAL and 'base' in ID:
-        ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3, 10.0
+        ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0, F.PED_RB * 1e3 + 2.0), F.T_FOOT * 1e3, 10.0
         zt = zo - GAP
         Rc = min(16.0, max(4.0, rb - rr - r1 - 1.0), (zt - top) * 0.6)
         prof = ([(0.0, -ph), (rb, -ph)]
@@ -851,8 +967,8 @@ def skin_parts():
         # 2026-12-17 (Cam: "make the base more elegant like the links"): the foot and the J1 drum are one turned form -
         # the foot's wall sweeps up in one S-curve (smoothstep: tangent to the foot below, to the J1 collar above) into the
         # J1 seam, the only line on the base. Never inside r1 (the J1 drum's own radius) or rb (the pedestal plate's).
-        ph, rb, top = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3
-        zt, rr = zo - GAP, EDGE
+        ph, rb, top = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0, F.PED_RB * 1e3 + 2.0 + EDGE), F.T_FOOT * 1e3
+        zt, rr = zo - GAP, EDGE   # (+ EDGE: the bottom roundover sits level with the base plate's rim)
         z0 = top - float(os.environ.get('LYMB_ID_TULIP_DROP', 6.0))   # the sweep starts just below the plate's top face
         prof = [(0.0, -ph), (rb - rr, -ph)] + [(rb - rr + rr * math.sin(math.radians(t)), -ph + rr - rr * math.cos(math.radians(t))) for t in np.linspace(0, 90, 8)]
         for t in np.linspace(0.0, 1.0, 40):
@@ -862,14 +978,14 @@ def skin_parts():
         out.append(('desk-puck', 'base', loc(trimesh.creation.revolve(np.array(prof), sections=160), 'base'), 'skin'))
     elif F.PEDESTAL:
         out.append(('drum-J1', 'base', loc(cyl([0, 0, F.T_FOOT * 1e3], [0, 0, zo - GAP], r1, 128), 'base'), 'puck'))
-        ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0), F.T_FOOT * 1e3, 14.0
+        ph, rb, top, rr = F.PED_H * 1e3, max(r1 + 8.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0, F.PED_RB * 1e3 + 2.0), F.T_FOOT * 1e3, 14.0
         prof = [(0.0, -ph), (rb, -ph)] + [(rb - rr + rr * math.cos(math.radians(t)), top - rr + rr * math.sin(math.radians(t)))
                                           for t in np.linspace(0, 90, 12)] + [(0.0, top)]
         base = trimesh.creation.revolve(np.array(prof), sections=128)
         out.append(('desk-puck', 'base', loc(base, 'base'), 'skin'))
     else:
         # body: J1's face flush on the torso flank as an OPEN graphite ring (r 61.5..66.5, 3 mm deep), the motor's
-        # own face open to air inside it; rose's torso owns the gunmetal bezel round it (trim-j1ring, |y| 186.6)
+        # own face open to air inside it; rose's torso owns the gunmetal bezel round it (trim-j1ring; flank |y| 145.6 since rose 8ef4070)
         rj = F.J1M['d'] / 2 * 1e3 + 6.5
         ring = Manifold(_mm(cyl([0, 0, zo - 3.0], [0, 0, zo - GAP], rj, 128))) - Manifold(_mm(cyl([0, 0, zo - 4], [0, 0, zo], F.J1M['d'] / 2 * 1e3 + 1.5, 128)))
         out.append(('flank-J1', 'base', loc(_tm(ring), 'base'), 'puck'))
@@ -895,7 +1011,7 @@ def skin_parts():
             out[iu] = (nm_, l_, loc(_tm(uw - sw), l_), mat_)
     if os.environ.get('LYMB_SEAM_PREVIEW') == 'y0':   # render-only: the split-halves option's parting line (y = 0, 0.7 mm)
         slab = Manifold.cube([4000.0, 0.7, 4000.0]).translate([-2000.0, -0.35, -2000.0])
-        out = [(nm, l, _tm(Manifold(_mm(m)) - slab) if nm in ('upper', 'upperd', 'fore', 'wrist', 'turret') else m, mat) for nm, l, m, mat in out]
+        out = [(nm, l, _tm(Manifold(_mm(m)) - slab) if nm in ('upper', 'upperd', 'fore', 'fored', 'wrist', 'turret') else m, mat) for nm, l, m, mat in out]
     if (FINISH and 'tube' in ID and os.environ.get('LYMB_ID_SLIT', '1') == '1') or os.environ.get('LYMB_SEAM_PREVIEW') == 'slit':
         # 2026-12-18 (Cam: B' - "B, if we can easily take it apart in field"): each link sleeve is one part split along one
         # line on its inner face (y = 0, arm -z), closed by a lap and magnets; it springs open and comes off sideways.
@@ -909,7 +1025,7 @@ def skin_parts():
             core = w.translate([0.0, 0.0, -zs_]).scale([1.0, k, k]).translate([0.0, 0.0, zs_])
             cut = Manifold.cube([4000.0, 0.5, 2000.0]).translate([-2000.0, -0.25, zs_ - 2000.0]) - core
             return loc(_tm(w - cut), l)
-        out = [(nm, l, slit(nm, l, m) if nm in ('upper', 'upperd', 'fore', 'wrist') else m, mat) for nm, l, m, mat in out]
+        out = [(nm, l, slit(nm, l, m) if nm in ('upper', 'upperd', 'fore', 'fored', 'wrist') else m, mat) for nm, l, m, mat in out]
     return out
 
 
@@ -999,7 +1115,7 @@ def _panels():   # (link, x0, x1 in mm world-zero, panel h mm, qty): flank panel
 PANELS = [] if getattr(F, 'BONES', False) else _panels()   # bones: no holder plates to panel over
 PANEL_T, PAD_T, RHO_PAD = 0.0006, 0.00025, 3000.0   # 0.6 mm 5052 panel on a 0.25 mm gap pad
 PANEL_FILL = 0.6      # v10.4: each panel windowed over its holder plate's own windows (40 % out; the plate isn't there either)
-WALL_THIN = {k: 0.0009 if SKIN == 'plastic' else 0.0008 for k in ('upper', 'upperd', 'fore', 'wrist', 'puck-J4', 'puck-J6')}   # v10.4: arm sleeves + distal rings 0.9 mm (MJF PA12, ribbed)
+WALL_THIN = {k: 0.0009 if SKIN == 'plastic' else 0.0008 for k in ('upper', 'upperd', 'fore', 'fored', 'wrist', 'puck-J4', 'puck-J6')}   # v10.4: arm sleeves + distal rings 0.9 mm (MJF PA12, ribbed)
 # v10.4 fastening, no new plate holes (FASTENING in V10.4.md): per part (link, kg, where)
 FASTEN = [
     # sleeve halves: 2 printed C-clips per half snap over the holder plates' straight top / bottom edges
@@ -1016,11 +1132,20 @@ FASTEN = [
 ]
 
 
+def skin_tag():
+    """v11 jam: a bio skin or a non-default link split keeps its own mass file (never the locked v10's)."""
+    t = '-bio' if 'bio' in set(os.environ.get('LYMB_ID', 'tube').split(',')) else ''
+    if getattr(F, 'V11', False):   # the v11 lymb (T2): its own file
+        t = '-v11'
+    return t + ('-' + os.environ['ROSE_ARM_LEN'].replace(',', '-') if t and os.environ.get('ROSE_ARM_LEN') else '')
+
+
 def mass_file():
     """skin_mass_v10.json for the v10 arm in PA12 (as before); otherwise per size and skin."""
     size = os.environ.get('ROSE_ARM', 'full')
     if getattr(F, 'MAX', False):   # 2026-12-18: the lymb max (v10 + twin) keeps its own file - it shared the lymb's
         size = 'v10max'
+    size += skin_tag()
     if getattr(F, 'BONES', False):
         return ('skin_mass_%s_%s_' + ('kit' if getattr(F, 'KIT', False) else 'bones') + '.json') % (size, SKIN)
     return 'skin_mass_v10.json' if (size == 'v10' and SKIN == 'plastic') else 'skin_mass_%s_%s.json' % (size, SKIN)
@@ -1028,6 +1153,9 @@ def mass_file():
 
 def skin_mass():
     """[(link, kg, x_m)] for the skin (2 mm wall over each part's outer area) + Al panels + gap pad."""
+    if getattr(F, 'V11', False):
+        import skin_v11
+        return skin_v11.skin_mass()
     rows = []
     for nm, link, m, mat in skin_meshes():
         if nm.startswith('disc-'):   # v10.8: counted in its drum's 6061 mass

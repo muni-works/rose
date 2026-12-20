@@ -48,6 +48,9 @@ def masses():
         import json
         sz, sk = os.environ.get('ROSE_ARM', 'full'), os.environ.get('LYMB_SKIN', 'plastic')
         sz = 'v10max' if getattr(F, 'MAX', False) else sz   # the lymb max's own skin file (skin_v10.mass_file)
+        _t = '-bio' if 'bio' in set(os.environ.get('LYMB_ID', 'tube').split(',')) else ''   # v11 jam (skin_v10.skin_tag)
+        _t = '-v11' if getattr(F, 'V11', False) else _t   # the v11 lymb, T2 shell (skin_v11.py)
+        sz += _t + ('-' + os.environ['ROSE_ARM_LEN'].replace(',', '-') if _t and os.environ.get('ROSE_ARM_LEN') else '')
         fn = 'skin_mass_v10.json' if (sz == 'v10' and sk == 'plastic') else 'skin_mass_%s_%s.json' % (sz, sk)
         if getattr(F, 'BONES', False):
             fn = ('skin_mass_%s_%s_' + ('kit' if getattr(F, 'KIT', False) else 'bones') + '.json') % (sz, sk)
@@ -100,7 +103,7 @@ def derate(j):
     if not F.V10:
         return 1.0
     import json
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'thermal_max.json' if getattr(F, 'MAX', False) else 'thermal_lymb-mini.json' if getattr(F, 'LYMB_MINI', False) else 'thermal_v10.json')
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'thermal_v11.json' if getattr(F, 'V11', False) else 'thermal_max.json' if getattr(F, 'MAX', False) else 'thermal_lymb-mini.json' if getattr(F, 'LYMB_MINI', False) else 'thermal_v10.json')
     return json.load(open(f)).get(j, 1.0) if os.path.exists(f) else 1.0
 
 
@@ -109,13 +112,18 @@ def holds():
     J1 (when it is the humanoid's shoulder pitch) are the worst pose: the load's lever about their axis."""
     R = lambda j, m: F.RATING[id(m)][1] * (2 if (j == 'J2' and F.TWIN_SH) else 1)   # by joint: J4 may share J2's motor type
     out = {}
-    for j, x0, m in (('J2', 0.0, F.J2M), ('J4', F.UPPER, F.J4M), ('J6', F.W, F.J6M)):
+    for j, x0, m in (('J2', 0.0, F.J2M), ('J4', F.UPPER, F.J4M)) + ((('J6', F.W, F.J6M),) if not getattr(F, 'NO_J6', False) else ()):
         out[j] = (R(j, m) * derate(j) - moment(x0, 0.0)) / (G * (flange_x() - x0))
     if F.V10:
         # J3 rolls the elbow: with the upper arm level and the forearm swung out level to the side, the
         # forearm + hand moment about the upper-arm axis is exactly the elbow's load
         out['J3'] = (F.RATING[id(F.J3M)][1] * derate('J3') - moment(F.UPPER, 0.0)) / (G * (flange_x() - F.UPPER))
-        out['J1 body'] = out['J2']     # J1 as the humanoid's shoulder pitch: the whole arm, same lever as J2
+        # J1 as the humanoid's shoulder pitch: the whole arm, same lever as J2, on J1's own motor (2026-12-18: this was
+        # out['J2'], which gave the mini's EL05 J1 the twin RS02's rating - rose's session caught it)
+        if not getattr(F, 'NO_J5', True):   # J5 (forearm roll) with the wrist pitched 90: the hand's moment about the
+            # forearm axis is J6's own load; derated as J3 (the other roll cartridge inside a sleeve)
+            out['J5'] = (F.RATING[id(F.J5M)][1] * derate('J3') - moment(F.W, 0.0)) / (G * (flange_x() - F.W))
+        out['J1 body'] = (F.RATING[id(F.J1M)][1] * derate('J1') - moment(0.0, 0.0)) / (G * flange_x())
     return out
 
 

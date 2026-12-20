@@ -78,6 +78,21 @@ SIZE = os.environ.get('ROSE_ARM', 'full')
 # plus ~35 N axial. RobStride rates no output bearing. Gate: bench the EL05 in hand at 10 N.m (1.25x) of
 # bending for an hour, then check play; if it fails, J1 becomes an RS02 (ROSE_ARM_MOTORS=RS02,...), the same
 # motor that already carries the forearm's bending at the full arm's J3.
+# ROSE_ARM=lymb-mini (2026-12-18, Cam: "there should only be one mini. the body mini is the mini"): the one lymb mini is
+# the arm first drawn for rose's ~1.0 m body (the rose session's board, "simpler: no wrist pitch (361)"). No wrist pitch
+# (J6 bolted, its drum and yoke gone): J4's output knuckle tubes straight into J7's back flange. 175 mm J2 -> J4, 186 mm
+# J4 -> the nub's face (361). J1 is an RS03: it carries the whole arm as rose's shoulder pitch (the desk's yaw too).
+# ROSE_ARM_LEN's 2nd value is J4 -> the tool face under ROSE_ARM_NO_J6. On rose: ROSE_ARM_PEDESTAL=0
+# (ROSE_ARM=lymb-mini-body still works and sets it). ROSE_ARM=lymb-mini-j6 is the retired 6-DOF desk mini (220/150).
+if SIZE == 'lymb-mini-body':
+    os.environ.setdefault('ROSE_ARM_PEDESTAL', '0')
+    SIZE = 'lymb-mini'
+if SIZE == 'lymb-mini':
+    for k, v in (('ROSE_ARM_LEN', '175,186'), ('ROSE_ARM_MOTORS', 'RS03,RS02,RS00,RS00,EDU05,EDU05'), ('ROSE_ARM_NO_J6', '1'),
+                 ('LYMB_ID_TUBE_M', '2.2')):   # 2.2 mm skin standoff: the 1.2 mm printed wall clears J3's output flange
+        os.environ.setdefault(k, v)
+if SIZE == 'lymb-mini-j6':
+    SIZE = 'lymb-mini'
 LYMB_MINI = SIZE == 'lymb-mini'
 if LYMB_MINI:
     for k, v in (('ROSE_ARM_LEN', '220,150'), ('ROSE_ARM_TWIN_SH', '1'), ('ROSE_ARM_J3', 'RS02'),
@@ -160,6 +175,25 @@ if SIZE == 'v10' and not LYMB_MINI and not os.environ.get('ROSE_ARM_MOTORS') and
     # RS02, forearm swung out level to the side: max -0.23 kg, pro 0.17 kg (below its 1 kg rating); straight out never loads J3
     J3M = RS04
 NO_J5 = os.environ.get('ROSE_ARM_NO_J5', '1' if SIZE in ('mini', 'v10') else '0') == '1'
+# ROSE_ARM_J5=RS03 (2026-12-18, Cam: "Yes, model J5 RS03" - a 7th DOF for the max): a live forearm roll on that motor. In
+# the kit frame the forearm tube ends in J5's back flange; J5's output flange necks into J6's knuckle (the yoke).
+if os.environ.get('ROSE_ARM_J5'):
+    J5M, NO_J5 = globals()[os.environ['ROSE_ARM_J5']], False
+elif MAX and os.environ.get('LYMB_MAX_J5', '1') == '1':   # 2026-12-18 (Cam: "RS02 at J5"): the max is 7 DOF - an RS02 forearm
+    J5M, NO_J5 = RS02, False                                # roll, centred in the forearm (LYMB_MAX_J5=0: the 6-DOF max)
+    os.environ.setdefault('ROSE_ARM_J5_AT', 'mid')          # both necks ~12 mm: room for their T-nut slots
+    if not os.environ.get('ROSE_ARM_LEN'):                  # 7 mm from the upper arm to the forearm: same 639 mm reach
+        UPPER, FORE = 0.293, 0.207
+# ROSE_ARM=v10 LYMB_V11=1 (2026-12-19, Cam: "that's the one" - study/v11-architecture/T2_SPEC.md): the v11 lymb, T2 cup
+# joints. 7 DoF on the max's layout with a single, centred J2: J1 / J2 RS04, J3 RS03 (cartridge centre x 128), J4 RS03,
+# J5 RS02 (live, centre 115 mm past the elbow, in the forearm belly), J6 RS02, J7 RS00 + nub. The shoulder axis rises to
+# 150 mm so the upper's r 71 knob clears a short neck (saddle r 76) over the J1 puck. Skin: skin_v11.py. v10 / max untouched.
+V11 = SIZE == 'v10' and os.environ.get('LYMB_V11') == '1' and not LYMB_MINI and not TWIN_SH
+if V11:
+    J3M, J4M, J5M, J6M, NO_J5 = RS03, RS03, RS02, RS02, False
+    os.environ.setdefault('ROSE_ARM_J5_AT', '0.115')
+    if not os.environ.get('ROSE_ARM_ZSH'):
+        Z_SH = 0.150
 if os.environ.get('ROSE_ARM_LEN'):         # upper,fore in mm
     UPPER, FORE = (float(v) / 1e3 for v in os.environ['ROSE_ARM_LEN'].split(','))
 JAW = 0.075 if SIZE != 'mini' else 0.050   # jaw length past the gripper motor
@@ -167,6 +201,10 @@ JAW = 0.075 if SIZE != 'mini' else 0.050   # jaw length past the gripper motor
 NUB = os.environ.get('ROSE_ARM_TOOL', 'gripper') == 'nub'
 NUB_L = 0.012
 W = UPPER + FORE      # wrist centre x
+NO_J6 = os.environ.get('ROSE_ARM_NO_J6') == '1'
+if NO_J6:   # no wrist pitch: FORE is J4 -> the nub's face; W is J7's back flange (the far face J7 bolts to)
+    assert NUB, 'ROSE_ARM_NO_J6 is built for the nub tool'
+    W = UPPER + FORE - NUB_L - 2 * T_PL - J7M['L']
 R_LOBE6 = RS06['d'] / 2 + 0.006
 R_LOBE_SH = J2M['d'] / 2 + 0.006     # shoulder lobe
 R_LOBE_EL = J4M['d'] / 2 + 0.006     # elbow lobe
@@ -239,6 +277,11 @@ LINKS = [  # name, joint, parent, axis, origin
     ('tool', 'J7_tool_roll', 'wrist', (1, 0, 0), (W + 0.040, 0.0, Z_SH)),
 ]
 if V10:
+    if FRAME == 'kit':   # 2026-12-18 (lymb-mini-body, 175 mm): a short upper arm pulls J3 in toward J2, so a 12 mm neck still fits
+        _kt = float(os.environ.get('ROSE_ARM_KIT_T', '0.00483'))   # between J3's output flange and J4's wall (at 175 the neck ran backwards)
+        X3_CP = min(X3_CP, UPPER - J4M['d'] / 2 - 0.004 - 2 * _kt - 0.012 - T_PL - J3M['L'])
+    if V11:   # T2_SPEC: the J3 RS03 cartridge centred at x 128 (the shell's J3 seam is at x 95, just behind it)
+        X3_CP = 0.128 - T_PL - J3M['L'] / 2
     X3_OUT = X3_CP + T_PL + J3M['L']        # J3 output face = the distal upper arm's bridge plate
     LINKS = [
         ('base', None, None, None, (0.0, 0.0, 0.0)),
@@ -261,7 +304,7 @@ def fk(q):
             continue
         Rp, tp = T[parent]
         t = add(mv(Rp, sub(o, ORIGIN[parent])), tp)
-        a = 0.0 if (NO_J5 and joint == 'J5_fore_roll') else q.get(joint, 0.0)   # J5 is a bolted joint then
+        a = 0.0 if ((NO_J5 and joint == 'J5_fore_roll') or (NO_J6 and joint == 'J6_wrist_pitch')) else q.get(joint, 0.0)   # bolted joints
         T[name] = (mm_(Rp, rot(axis, a)), t)
     return T
 
@@ -484,6 +527,15 @@ def stations():
     if NO_J5:                                       # one end plate: forearm plates on one face, J6 holders on the other
         x5 = x_cp = W - R_LOBE6W - 0.012
     x_ep = W + R_LOBE6W + (0.010 if V10 else 0.028)   # wrist end plate, J7 back-mounted on its far face (v10.4: 18 mm closer)
+    if NO_J6:
+        x5 = x_cp = x_ep = W
+    if KIT and not NO_J5 and not NO_J6:   # kit: J5's output flange 12 mm (a neck) short of J6's knuckle tube end
+        x5 = kit_j6_x1() - 0.012 - KT
+        if os.environ.get('ROSE_ARM_J5_AT') == 'mid':   # centred between J4's output knuckle and J6's knuckle
+            x5 = (kit_j4o_x0() + kit_j6_x1() + J5M['L']) / 2
+        elif os.environ.get('ROSE_ARM_J5_AT', '') not in ('', 'mid'):   # v11: the cartridge centre, m past the elbow
+            x5 = UPPER + float(os.environ['ROSE_ARM_J5_AT']) + J5M['L'] / 2
+        x_cp = x5 - J5M['L'] - T_PL
     xt = x_ep + T_PL + J7M['L']                     # J7 output face = tool flange
     return dict(x5=x5, x_cp=x_cp, x_ep=x_ep, xt=xt)
 
@@ -526,7 +578,10 @@ def build():
     z = Z_SH
     T = T_PL
     # ---- base: 6 mm foot, the yaw RS04 back-mounted on it, printed cassette collar
-    foot_holes = pattern(0.0, 0.0, J1M['back']) + [circ(0.0, 0.0, 0.040)] + \
+    # cable bore under J1: r 40, or inside the motor's back bolt circle with a 4 mm web (2026-12-18: the mini's EL05
+    # back pattern, bc 38.5, sat inside the r 40 bore - its J1 bolts had no metal)
+    r_bore = min(0.040, J1M['back'][1] / 2 - J1M['back'][2] / 2 - 0.004)
+    foot_holes = pattern(0.0, 0.0, J1M['back']) + [circ(0.0, 0.0, r_bore)] + \
         [circ(R_FOOT_BOLTS * math.cos(a), R_FOOT_BOLTS * math.sin(a), 0.0033) for a in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4)]
     if PEDESTAL:
         foot_holes += foot_slots()
@@ -542,6 +597,8 @@ def build():
     rd = J1M['d'] / 2 + 0.010
     # lymb-mini: a small yaw motor under a wide (twin) shoulder - the disc grows to carry the tower plates' tabs
     rd = max(rd, math.hypot(SH_CA + T, TAB_L / 2 + 0.012) + 1.5 * T + 0.0005)
+    if V10:   # the v10 towers' tabs sit at +-22 mm: keep 1.5 T of rim past their slots' outer corners (2026-12-18: 2.5 mm on the mini)
+        rd = max(rd, math.hypot(max(SH_CA, SH_CB) + T + 0.0001, 0.022 + TAB_L / 2) + 1.5 * T + 0.0005)
     ks = rd / 0.070                                 # turret features scale with the disc (1.0 on the full arm)
     tx_max = math.sqrt((rd - 1.5 * T - 0.0005) ** 2 - (SH_CA + T) ** 2) - TAB_L / 2 - 0.001   # slot corners keep a rim web
     tower_tabs_x = (-min(0.040 * ks, tx_max), min(0.040 * ks, tx_max))
@@ -562,6 +619,13 @@ def build():
             zk = -math.sqrt(R_LOBE_SH ** 2 - TOWER_NECK ** 2)
             fl, fr = (-TOWER_NECK, -h_t), (TOWER_NECK, -h_t)
             ol = [None, ('line', fr, (TOWER_NECK, zk)), ('arc', (TOWER_NECK, zk), (-TOWER_NECK, zk), (0.0, 0.0), True), ('line', (-TOWER_NECK, zk), fl)]
+            if V11:   # v11: the tower is a r 56 disc inside the upper's r 71 knob (it grabs only J2's output, r 36 bolts) on
+                # a neck that narrows to +-14 from 80 mm below the axis: it passes the knob / saddle gap (r 71..76, +-13 deg)
+                tn, rt = 0.014, 0.056
+                zk = -math.sqrt(rt ** 2 - tn ** 2)
+                fl, fr = (-0.038, -h_t), (0.038, -h_t)
+                ol = [None, ('line', fr, (tn, -0.080)), ('line', (tn, -0.080), (tn, zk)), ('arc', (tn, zk), (-tn, zk), (0.0, 0.0), True),
+                      ('line', (-tn, zk), (-tn, -0.080)), ('line', (-tn, -0.080), fl)]
         tabs = []
         for tx in tower_tabs_x:
             tabs += [(tx - TAB_L / 2, -h_t), (tx - TAB_L / 2, -h_t - T), (tx + TAB_L / 2, -h_t - T), (tx + TAB_L / 2, -h_t)]
@@ -572,6 +636,8 @@ def build():
         if V10:                                     # short turret: centred between the J2 output pattern and the foot
             dz = (h_t + 0.024) / 2
         holes = [[(it[0],) + tuple((pt[0], pt[1] - dz) if isinstance(pt, tuple) else pt for pt in it[1:]) for it in w] for w in holes]
+        if V11:   # the +-14 neck has no room for the window
+            holes = []
         holes += [circ(0.0, 0.0, 0.009)] if (cb and not TWIN_SH) else pattern(0.0, 0.0, J2M['out'])
         P.append(('turret', 'sheet', (0.0, side * (yc + T / 2), z), (1, 0, 0), (0, 0, 1), ol, (0, -side * T, 0), holes))
     P.append(spacer('turret', 0.0, SH_OUT, J2M['out']))
@@ -661,6 +727,9 @@ def upper_v10():
     return P
 
 
+PED_RB = 0.094   # the desk pedestal's round base plate (v10.2); the desk puck's skin clears it (skin_v10)
+
+
 def pedestal():
     """Desk pedestal under the foot (v10): a square tube of four 3 mm plates, tabbed up through the
     1/4" foot and down through a 3 mm base plate that bolts to the table. Fixed - part of 'base'.
@@ -695,7 +764,7 @@ def pedestal():
     slots = [rect(sx * c, tx, T + 0.0002, SLOT_L) for sx in (1, -1) for tx in tabs] + \
             [rect(tx, sy * c, SLOT_L, T + 0.0002) for sy in (1, -1) for tx in tabs]
     bolts = [circ(0.084 * math.cos(a), 0.084 * math.sin(a), 0.0033) for a in (0.0, math.pi / 2, math.pi, 3 * math.pi / 2)]
-    Rb = 0.094                                   # v10.2: round, inside the desk puck
+    Rb = PED_RB                                  # v10.2: round, inside the desk puck
     P.append(('base', 'base', (0.0, 0.0, -H - T), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0),
               [('arc', (Rb, 0.0), (-Rb, 0.0), (0.0, 0.0), True), ('arc', (-Rb, 0.0), (Rb, 0.0), (0.0, 0.0), True)],
               (0.0, 0.0, T), slots + bolts + [circ(0.0, 0.0, 0.040)]))
@@ -966,30 +1035,39 @@ def kit_pitch(link, m, xj, yface, side, holes, sx, key, web=None):
         zs = neck_screw_z(D, t)
         forbid = [(-hw / 2, hw / 2), (0.0105 - 0.004, 0.0105 + 0.004), (-zs - 0.00225, -zs + 0.00225)]
     CORNER.append((link, vs))
-    tabs = _pick_tabs(h, forbid)
+    if web:   # 2026-12-18: the web's tabs are open notches at the wall's top and bottom edges, 3 mm clear of its holes
+        top = max(f[1] for f in forbid if f[0] > 0) + 0.003
+        bot = min(f[0] for f in forbid if f[1] < 0) - 0.003
+        tabs = [(-h, min(bot, -h + 0.008)), (max(top, h - 0.008), h)]
+        assert tabs[0][1] - tabs[0][0] >= 0.0039 and tabs[1][1] - tabs[1][0] >= 0.0039, ('web tabs too short', tabs)
+    else:
+        tabs = _pick_tabs(h, forbid)
     # face outline, in (u along sx from the joint, v = z): up the wall end with the tabs (and the T-slot), back over the lobe
     end = []
     for a_, b_ in tabs:
         end.append(('tab', a_, b_))
     if vs is not None:
         end.append(('slot', vs - s_, vs + s_))
-    pts = [(Lw, -h)]
-    for kind, a_, b_ in sorted(end, key=lambda e: e[1]):
+    pts = [(Lw, -h)] if not web else [(L, -h), (L, tabs[0][1]), (Lw, tabs[0][1]), (Lw, tabs[1][0]), (L, tabs[1][0]), (L, h)]
+    for kind, a_, b_ in ([] if web else sorted(end, key=lambda e: e[1])):
         if kind == 'tab':
             pts += [(Lw, a_), (L, a_), (L, b_), (Lw, b_)]
         else:
             v0 = vs
             pts += [(Lw, v0 - s_), (Lw - na, v0 - s_), (Lw - na, v0 - n_), (Lw - nb, v0 - n_), (Lw - nb, v0 - s_), (Lw - c_, v0 - s_),
                     (Lw - c_, v0 + s_), (Lw - nb, v0 + s_), (Lw - nb, v0 + n_), (Lw - na, v0 + n_), (Lw - na, v0 + s_), (Lw, v0 + s_)]
-    pts += [(Lw, h)]
+    if not web:
+        pts += [(Lw, h)]
     ol = [('line', pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
-    ol += [('line', (Lw, h), tt), ('arc', tt, (tt[0], -tt[1]), (0.0, 0.0), True), ('line', (tt[0], -tt[1]), (Lw, -h))]
+    ol += [('line', pts[-1], tt), ('arc', tt, (tt[0], -tt[1]), (0.0, 0.0), True), ('line', (tt[0], -tt[1]), pts[0])]
     face = (link, 'kitplate', (xj, ya, Z_SH), (sx, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, yb - ya, 0.0), list(holes))
     wh = [kit_slot_hole(D, t), circ(0.0, 0.0105, 0.004)]
-    if web:   # the web sits mid-wall: closed slots
-        wa, wb = ya - 0.003, h
-        wol = [('line', (wa, -h), (wb, -h)), ('line', (wb, -h), (wb, h)), ('line', (wb, h), (wa, h)), ('line', (wa, h), (wa, -h))]
-        wh += [rect(yc, (a_ + b_) / 2, (yb - ya) + 0.0002, (b_ - a_) + 0.0002) for a_, b_ in tabs]
+    if web:   # the web sits mid-wall: the wall spans both sides of it, notched top and bottom for the web's tabs
+        wa, wb, g = -h, h, 0.0001
+        n0, n1 = ya - g, yb + g
+        pe = [(wa, -h), (n0, -h), (n0, tabs[0][1] + g), (n1, tabs[0][1] + g), (n1, -h), (wb, -h),
+              (wb, h), (n1, h), (n1, tabs[1][0] - g), (n0, tabs[1][0] - g), (n0, h), (wa, h)]
+        wol = [('line', pe[i], pe[(i + 1) % len(pe)]) for i in range(len(pe))]
     else:     # the face is flush with the wall's edge: the tabs sit in notches open to that edge (a finger joint), so the wall keeps its size
         g = 0.0001
         wa, wb = (-h, yb) if ya > 0 else (ya, h)
@@ -1027,7 +1105,10 @@ def kit_roll(link, m, x, pat, sx, key, ang=0.0, tongue=True):
     into the tube. Returns ([flange(, tongue)], x where the tube starts)."""
     D, t = SCS_TUBE[key]
     x0 = x if sx > 0 else x - KT
-    f = disc(link, 'kitplate', x0, 'x', max(m['d'] / 2 + 0.002, D / 2 + 0.003), KT, pattern(0.0, 0.0, pat, ang) + [kit_slot_hole(D, t)])
+    rf = max(m['d'] / 2 + 0.002, D / 2 + 0.003)
+    if V11:   # v11: the flange only as big as its bolt circle needs (3 mm past the holes), inside the T2 shell
+        rf = max(pat[1] / 2 + pat[2] / 2 + 0.003, D / 2 + 0.003)
+    f = disc(link, 'kitplate', x0, 'x', rf, KT, pattern(0.0, 0.0, pat, ang) + [kit_slot_hole(D, t)])
     xf = x0 + KT if sx > 0 else x0
     return ([f, kit_tongue(link, xf, sx, D, t)] if tongue else [f]), xf
 
@@ -1038,7 +1119,7 @@ def is_neck(a, b):
 
 def neck_wall(kp, a, b, key):
     """Give a kit_pitch wall the neck's T-nut screw hole when the span a..b is a neck."""
-    if is_neck(a, b):
+    if is_neck(a, b) and abs(b - a) >= 0.014:
         D, t = SCS_TUBE[key]
         w = kp[1]
         kp[1] = w[:7] + (w[7] + [circ(0.0, -neck_screw_z(D, t), 0.00225)],)
@@ -1053,6 +1134,55 @@ def kit_span(link, name, a, b, key, ta, tb, screws=(False, False)):
         return part(name + '-neck', KP, [kit_tongue(link, min(a, b), 1, D, t, L=abs(b - a), neck=True, screws=screws)])
     return (part(name + '-tongue-a', KP, [ta]) + part(name + '-tongue-b', KP, [tb])
             + part(name + '-tube', 'tube', [tube_seg(link, key, a, b)]))
+
+
+def kit_j6_knuckle(kf):
+    """J6's body knuckle on the yoke: ([face, wall, tongue], x where its tube starts)."""
+    if J6M.get('front_mount'):   # RS03: the face plate on the lug ring round the pilot (see RS03)
+        return kit_pitch('yoke', J6M, W, WR_OUT - J6M['nose_L'], 1, pattern(0.0, 0.0, J6M['front'], math.pi / 8) + [circ(0.0, 0.0, J6M['nose_d'] / 2 + 0.0015)], -1, kf)
+    return kit_pitch('yoke', J6M, W, WR_BACK, -1, pattern(0.0, 0.0, J6M['back']) + [circ(0.0, 0.0, min(0.010, bhole(J6M)))], -1, kf)
+
+
+def kit_j4o_x0():
+    """x where J4's output knuckle tube starts (no side effects on CORNER)."""
+    n = len(CORNER)
+    x0 = kit_pitch('fore', J4M, UPPER, EL_OUT, 1, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)], 1, bones_tubes()[1])[1]
+    del CORNER[n:]
+    return x0
+
+
+def kit_j6_x1():
+    """x where J6's knuckle tube starts (no side effects on CORNER)."""
+    n = len(CORNER)
+    x1 = kit_j6_knuckle(bones_tubes()[1])[1]
+    del CORNER[n:]
+    return x1
+
+
+def v11_riser(link, xj, yo, xw, key, pts, r_lobe, holes, z_lo=None):
+    """v11 (T2): a parent's pitch knuckle that rises into its cup's back. A wall (normal x, xw..xw+KT) on the link's tube
+    and tongue, and a riser plate (KT, normal y, on the child's output face at yo) from the wall up through the cup's back
+    and the 3 mm cup gap to a lobe (r_lobe) on the output pattern - it never enters the open crease below the axis.
+    pts (mm, about the joint): A, H, G below the lobe's back, D, C, B above it. Returns ([riser, wall, tongue], xw)."""
+    D, t = SCS_TUBE[key]
+    h = D / 2 + 0.003
+    zl = -h if z_lo is None else z_lo
+    m_ = lambda p: (p[0] / 1e3, p[1] / 1e3)
+    A, H, G, Dp, C, B = (m_(p) for p in pts)
+    a0, a1 = math.radians(245), math.radians(115)
+    L0, L1 = (r_lobe * math.cos(a0), r_lobe * math.sin(a0)), (r_lobe * math.cos(a1), r_lobe * math.sin(a1))
+    q = [A, H, G, L0]
+    ol = [('line', q[i], q[i + 1]) for i in range(3)] + [('arc', L0, L1, (0.0, 0.0), True)]
+    q = [L1, Dp, C, B, A]
+    ol += [('line', q[i], q[i + 1]) for i in range(4)]
+    riser = (link, 'kitplate', (xj, yo, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, KT, 0.0), list(holes))
+    y1 = yo + KT
+    wol = [('line', (-h, zl), (y1, zl)), ('line', (y1, zl), (y1, h)), ('line', (y1, h), (-h, h)), ('line', (-h, h), (-h, zl))]
+    wall = (link, 'kitplate', (xw, 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), wol, (KT, 0.0, 0.0), [kit_slot_hole(D, t), circ(0.0, 0.0105, 0.004)])
+    return [riser, wall, kit_tongue(link, xw, -1, D, t)], xw
+
+
+V11_EL_WALL, V11_WR_WALL = 0.205, 0.443   # v11 riser walls (x): clear of the lifted underside at elbow & wrist
 
 
 def kit_frame():
@@ -1082,26 +1212,78 @@ def kit_frame():
     P += motor_prims('upper', J3M, 'x', 0.0, X3_CP + T)
     # ---- upper: J3 output flange, tube, J4 body knuckle
     kr, x0 = kit_roll('upperd', J3M, X3_OUT, J3M['out'], 1, ku, math.pi / 6)
-    kp, x1 = kit_pitch('upperd', J4M, UPPER, EL_BACK, -1, pattern(0.0, 0.0, J4M['back']) + hb(J4M), -1, ku)
-    kp = neck_wall(kp, x0, x1, ku)
-    P += part('j3-out-flange', KP, kr[:1])
-    P += part('j4-face', KP, kp[:1]) + part('j4-wall', KP, kp[1:2])
-    P += kit_span('upperd', 'upper', x0, x1, ku, kr[1], kp[2], screws=(False, True))
-    P += motor_prims('upperd', J4M, 'y', UPPER, EL_BACK)
+    if V11:   # T2: J4's stator in the forearm knob; the upper's riser takes J4's output up through the cup's back
+        kp, x1 = v11_riser('upperd', UPPER, EL_OUT, V11_EL_WALL, ku, [(-90.2, -22.05), (-68.0, 10.0), (-47.0, 10.0), (-28.3, 36.2), (-57.7, 36.0), (-90.2, 22.05)],
+                           0.021, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)])
+        kp = neck_wall(kp, x0, x1, ku)
+        P += part('j3-out-flange', KP, kr[:1])
+        P += part('j4-riser', KP, kp[:1]) + part('j4-wall', KP, kp[1:2])
+        P += kit_span('upperd', 'upper', x0, x1, ku, kr[1], kp[2], screws=(False, True))
+        P += motor_prims('fore', J4M, 'y', UPPER, EL_BACK)
+    else:
+        kp, x1 = kit_pitch('upperd', J4M, UPPER, EL_BACK, -1, pattern(0.0, 0.0, J4M['back']) + hb(J4M), -1, ku)
+        kp = neck_wall(kp, x0, x1, ku)
+        P += part('j3-out-flange', KP, kr[:1])
+        P += part('j4-face', KP, kp[:1]) + part('j4-wall', KP, kp[1:2])
+        P += kit_span('upperd', 'upper', x0, x1, ku, kr[1], kp[2], screws=(False, True))
+        P += motor_prims('upperd', J4M, 'y', UPPER, EL_BACK)
     # ---- forearm: J4 output knuckle, tube, J6 body knuckle
     S = stations()
     x_ep, xt = S['x_ep'], S['xt']
-    k4, x0 = kit_pitch('fore', J4M, UPPER, EL_OUT, 1, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)], 1, kf)
-    if J6M.get('front_mount'):   # RS03: the face plate on the lug ring round the pilot (see RS03)
-        kp, x1 = kit_pitch('yoke', J6M, W, WR_OUT - J6M['nose_L'], 1, pattern(0.0, 0.0, J6M['front'], math.pi / 8) + [circ(0.0, 0.0, J6M['nose_d'] / 2 + 0.0015)], -1, kf)
+    if V11:   # the forearm's knuckle bolts to J4's back (its stator), inside the knob
+        k4, x0 = kit_pitch('fore', J4M, UPPER, EL_BACK, -1, pattern(0.0, 0.0, J4M['back']) + hb(J4M), 1, kf)
     else:
-        kp, x1 = kit_pitch('yoke', J6M, W, WR_BACK, -1, pattern(0.0, 0.0, J6M['back']) + [circ(0.0, 0.0, min(0.010, bhole(J6M)))], -1, kf)
-    k4 = neck_wall(k4, x0, x1, kf)
-    kp = neck_wall(kp, x0, x1, kf)
-    P += part('j4o-face', KP, k4[:1]) + part('j4o-wall', KP, k4[1:2])
-    t4 = k4[2]
-    P += part('j6-face', KP, kp[:1]) + part('j6-wall', KP, kp[1:2])
-    P += kit_span('fore', 'forearm', x0, x1, kf, t4, kp[2], screws=(True, True))
+        k4, x0 = kit_pitch('fore', J4M, UPPER, EL_OUT, 1, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)], 1, kf)
+    if NO_J6:   # no wrist pitch: the forearm tube runs from J4's output knuckle into J7's back flange (a roll knuckle)
+        kr, x1 = kit_roll('wrist', J7M, x_ep + T, J7M['back'], -1, kf, math.pi / 4)
+        k4 = neck_wall(k4, x0, x1, kf)
+        P += part('j4o-face', KP, k4[:1]) + part('j4o-wall', KP, k4[1:2])
+        P += part('j7-back-flange', KP, kr[:1])
+        P += kit_span('fore', 'forearm', x0, x1, kf, k4[2], kr[1], screws=(True, False))
+        P += motor_prims('wrist', J7M, 'x', 0.0, x_ep + T)
+        P += part('tool-disc', 'laser 1/8 5052', [disc('tool', 'sheet', xt, 'x', J7M['d'] / 2 + 0.002, T, pattern(0.0, 0.0, J7M['out'], 0.0))])
+        P += part('nub', 'laser 1/2 6061', [Gm.cylinder('tool', 'nub', (xt + T, 0, Z_SH), (xt + T + NUB_L, 0, Z_SH), J7M['d'] / 2 + 0.002)])
+        return P
+    if V11:   # T2: J6's stator in the wrist knob; the yoke's riser takes J6's output up through the cup's back
+        kp, x1 = v11_riser('yoke', W, WR_OUT, V11_WR_WALL, kf, [(-52.2, -10.5), (-47.0, 8.0), (-37.4, 6.6), (-21.2, 30.3), (-41.0, 28.7), (-52.2, 22.05)],
+                           0.017, pattern(0.0, 0.0, J6M['out']) + [circ(0.0, 0.0, 0.004)], z_lo=-0.0105)
+    else:
+        kp, x1 = kit_j6_knuckle(kf)
+    if not NO_J5:   # 7 DOF: forearm tube -> J5 back flange | J5 | J5 output flange -> neck -> J6 knuckle (the yoke)
+        kb, xb = kit_roll('fore', J5M, S['x_cp'] + T, J5M['back'], -1, kf, math.pi / 4)
+        ko, xo = kit_roll('yoke', J5M, S['x5'], J5M['out'], 1, kf, math.pi / 6)
+        k4 = neck_wall(k4, x0, xb, kf)
+        kp = neck_wall(kp, xo, x1, kf)
+        P += part('j4o-face', KP, k4[:1]) + part('j4o-wall', KP, k4[1:2])
+        P += part('j5-back-flange', KP, kb[:1]) + part('j5-out-flange', KP, ko[:1])
+        P += kit_span('fore', 'forearm', x0, xb, kf, k4[2], kb[1], screws=(True, False))
+        P += motor_prims('fore', J5M, 'x', 0.0, S['x_cp'] + T)
+        P += part('j6-riser' if V11 else 'j6-face', KP, kp[:1]) + part('j6-wall', KP, kp[1:2])
+        P += kit_span('yoke', 'wrist', xo, x1, kf, ko[1], kp[2], screws=(False, abs(x1 - xo) >= 0.014))
+    else:
+        k4 = neck_wall(k4, x0, x1, kf)
+        kp = neck_wall(kp, x0, x1, kf)
+        P += part('j4o-face', KP, k4[:1]) + part('j4o-wall', KP, k4[1:2])
+        P += part('j6-face', KP, kp[:1]) + part('j6-wall', KP, kp[1:2])
+        P += kit_span('fore', 'forearm', x0, x1, kf, k4[2], kp[2], screws=(True, True))
+    if V11:   # the wrist: one plate on J6's back (its stator, in the knob) through the waist to J7's round back flange
+        xe = x_ep + T - KT
+        uE, hE, w_, r6 = (xe + KT - W) * 1e3, 20.0, 17.0, 31.0
+        a = math.radians(60)
+        L0, L1 = (r6 * math.cos(a) / 1e3, r6 * math.sin(a) / 1e3), (r6 * math.cos(a) / 1e3, -r6 * math.sin(a) / 1e3)
+        q = [(uE / 1e3, -hE / 1e3), (uE / 1e3, hE / 1e3), (0.042, w_ / 1e3), L0]
+        ol = [('line', q[i], q[i + 1]) for i in range(3)] + [('arc', L0, L1, (0.0, 0.0), True)]
+        q = [L1, (0.042, -w_ / 1e3), (uE / 1e3, -hE / 1e3)]
+        ol += [('line', q[i], q[i + 1]) for i in range(2)]
+        P += part('j6b-plate', KP, [('wrist', 'kitplate', (W, WR_BACK - KT, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, KT, 0.0),
+                                     pattern(0.0, 0.0, J6M['back']) + [circ(0.0, 0.0, 0.006)])])
+        P += motor_prims('wrist', J6M, 'y', W, WR_BACK)
+        P += part('j7-back-flange', KP, [disc('wrist', 'kitplate', xe, 'x', J7M['d'] / 2 + 0.002, KT, pattern(0.0, 0.0, J7M['back'], math.pi / 4) + [circ(0.0, 0.0, 0.006)])])
+        P += motor_prims('wrist', J7M, 'x', 0.0, x_ep + T)
+        P += part('tool-disc', 'laser 1/8 5052', [disc('tool', 'sheet', xt, 'x', J7M['d'] / 2 + 0.002, T, pattern(0.0, 0.0, J7M['out'], 0.0))])
+        if NUB:
+            P += part('nub', 'laser 1/2 6061', [Gm.cylinder('tool', 'nub', (xt + T, 0, Z_SH), (xt + T + NUB_L, 0, Z_SH), J7M['d'] / 2 + 0.002)])
+        return P
     P += motor_prims('yoke', J6M, 'y', W, WR_BACK)
     # ---- wrist: two plates - a face on J6's output, tabbed into J7's back flange at x_ep
     r6 = J6M['d'] / 2 + 0.002
