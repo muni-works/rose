@@ -1,0 +1,370 @@
+;; hart-bms-lv rev A — 3S smart battery management board (head pack + mini) as loon.
+;;
+;; Architecture (BMS.md + SKUL-PACK.md rev D, Cam decision 2026-12-19):
+;;   - Level 1 AFE: TI BQ7695202PFBR (3S, I2C+CRC, REG1=3.3V default, high-side 1+1 NFETs)
+;;   - Level 2 OVP: TI BQ771806DPJR (4.35 V hardware OVP -> 3-term chemical fuse SFH-1212A, no FW in path)
+;;   - MCU:         RP2350A (QFN-60) + W25Q32JVSS 4 MB QSPI flash (Rust/Embassy, HDQ on head / I2C on mini)
+;;   - Charger:     TI BQ25713RSNR 4-switch buck-boost (5-20 V in, 2 A limit, 12.45 V target; fitted on head, DNP on mini)
+;;   - Interface:   XT30PW(2+2) matching nogn J12 (1=VBAT_OUT, 2=GND, S1=PACK_CHG, S2=PACK_HDQ)
+;;
+;; Render:
+;;   VCAD_KICAD_SYMBOLS="$(pwd)/lib:/home/cam/fanout/kicad-symbols" vcad export hart_bms_lv.loon hart_bms_lv.kicad_sch
+
+[let R0402 "Resistor_SMD:R_0402_1005Metric"]
+[let R0603 "Resistor_SMD:R_0603_1608Metric"]
+[let R0805 "Resistor_SMD:R_0805_2012Metric"]
+[let R1206 "Resistor_SMD:R_1206_3216Metric"]
+[let R2512 "Resistor_SMD:R_2512_6332Metric"]
+[let C0402 "Capacitor_SMD:C_0402_1005Metric"]
+[let C0603 "Capacitor_SMD:C_0603_1608Metric"]
+[let C0805 "Capacitor_SMD:C_0805_2012Metric"]
+[let F0805 "Fuse:Fuse_0805_2012Metric"]
+[let SON56 "Package_TO_SOT_SMD:TDSON-8-1"]
+
+;; helper: part + flat pin-net list #["pin" "net" ...]
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+[let r [fn [ref val a b] [part ref "Device:R" val R0402 #["1" a "2" b]]]]
+[let rfp [fn [ref val fp a b] [part ref "Device:R" val fp #["1" a "2" b]]]]
+[let c [fn [ref val a b] [part ref "Device:C" val C0402 #["1" a "2" b]]]]
+[let cfp [fn [ref val fp a b] [part ref "Device:C" val fp #["1" a "2" b]]]]
+[let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
+
+
+;; ============================================================================
+;; 1. CELL STACK ENTRY, MAIN FUSE, 3-TERM CHEMICAL FUSE, SHUNT
+;; ============================================================================
+
+;; Heavy nickel-tab solder pads from 3S1P Molicel P50B stack
+[part "J1" "Connector_Generic:Conn_01x02" "Cell stack power pads (B+ / B-)" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+  #["1" "CELL_P" "2" "B_NEG"]]
+
+;; Kelvin sense taps + middle-cell (c2) NTC bead (JST-GH 6-pin or solder tabs)
+[part "J2" "Connector_Generic:Conn_01x06" "Cell taps B0..B3 + middle-cell 10k 103AT NTC" "Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal"
+  #["1" "B_NEG" "2" "TAP_B1" "3" "TAP_B2" "4" "TAP_B3" "5" "AFE_TS1" "6" "B_NEG"]]
+
+;; 0.5 A tap fuses (SKUL-PACK.md §4: pinched tap wire cannot become a short)
+[part "F2" "Device:Fuse" "0.5A 32V tap fuse" F0805 #["1" "TAP_B1" "2" "B1_F"]]
+[part "F3" "Device:Fuse" "0.5A 32V tap fuse" F0805 #["1" "TAP_B2" "2" "B2_F"]]
+[part "F4" "Device:Fuse" "0.5A 32V tap fuse" F0805 #["1" "TAP_B3" "2" "B3_F"]]
+
+;; Primary 10 A SMD fuse (Littelfuse 0456010 / NANO2 2410, 125 V)
+[part "F1" "Device:Fuse" "10A 125V (0456010)" "Fuse:Fuse_Littelfuse-NANO2-451_453"
+  #["1" "CELL_P" "2" "B_FUSED"]]
+
+;; Level-2 permanent 3-terminal chemical fuse (Dexerials SFH-1212A, 12 A)
+;; Blown by BQ771806 hardware OVP (4.35 V) OR BQ76952 PF FUSE pin — no firmware required
+[part "F5" "hart_bms:SFH_3TermFuse" "SFH-1212A 12A 3-term" "Fuse:Fuse_2920_7451Metric"
+  #["1" "B_FUSED" "2" "B_PROT" "3" "SFH_HTR"]]
+
+;; Heater low-side N-FET returns directly to B_NEG so level-2 OVP still blows F5 if PACK- opens
+[part "Q8" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V (SFH heater)" SON56
+  #["4" "FUSE_GATE" "5" "SFH_HTR" "1" "B_NEG" "2" "B_NEG" "3" "B_NEG"]]
+[r "R1" "100k" "FUSE_GATE" "B_NEG"]
+[part "D5" "Device:D_Schottky" "BAT54 (OVP->SFH)" "Diode_SMD:D_SOD-323" #["2" "OVP_OUT" "1" "FUSE_GATE"]]
+[part "D6" "Device:D_Schottky" "BAT54 (AFE->SFH)" "Diode_SMD:D_SOD-323" #["2" "AFE_FUSE_R" "1" "FUSE_GATE"]]
+
+;; 2 mOhm 1% 50ppm 2 W current sense shunt (BMS.md §3 lv): B_NEG (cell-) <-> GND (pack-)
+;; At 2 mOhm: ±200 mV CC range = ±100 A; OCD1 20 mV = 10 A, OCD2 40 mV = 20 A, SCD 80 mV = 40 A
+[rfp "R2" "2m 1% 2W 50ppm" R2512 "B_NEG" "GND"]
+
+[flag "PF1" "CELL_P"]
+[flag "PF2" "B_NEG"]
+[flag "PF3" "GND"]
+
+
+;; ============================================================================
+;; 2. LEVEL-2 HARDWARE OVP: TI BQ771806DPJR (4.35 V / 3 s, CMOS ACTIVE HIGH)
+;; ============================================================================
+
+;; 3S wiring per BQ7718 SLUSAX1L Figure 9-10: V3, V4, V5 shorted to Cell 3+
+[part "U2" "hart_bms:BQ7718" "BQ771806DPJR (4.35V OVP)" "Package_SON:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm"
+  #["1" "OVP_VDD" "2" "OVP_V3" "3" "OVP_V3" "4" "OVP_V3" "5" "OVP_V2" "6" "OVP_V1" "7" "B_NEG" "8" "OVP_OUT"]]
+
+[r "R3" "100" "B3_F" "OVP_VDD"]
+[c "C1" "100n 25V" "OVP_VDD" "B_NEG"]
+[flag "PF8" "OVP_VDD"]
+[r "R4" "1k" "B1_F" "OVP_V1"]
+[c "C2" "100n 25V" "OVP_V1" "B_NEG"]
+[r "R5" "1k" "B2_F" "OVP_V2"]
+[c "C3" "100n 25V" "OVP_V2" "OVP_V1"]
+[r "R6" "1k" "B3_F" "OVP_V3"]
+[c "C4" "100n 25V" "OVP_V3" "OVP_V2"]
+
+
+;; ============================================================================
+;; 3. LEVEL-1 AFE & PROTECTION FETS: TI BQ7695202PFBR (I2C + CRC + REG1=3.3V)
+;; ============================================================================
+
+;; 3S cell mapping per BQ76952 SLUSE13B Table 16-3:
+;;   Cell 1 = VC1-VC0, Cell 2 = VC2-VC1, unused VC3..VC15 shorted to VC2, Cell 3 = VC16-VC15
+[part "U1" "hart_bms:BQ76952" "BQ7695202PFBR" "Package_QFP:TQFP-48_7x7mm_P0.5mm"
+  #["48" "AFE_VC16"
+    "1"  "AFE_VC2" "2"  "AFE_VC2" "3"  "AFE_VC2" "4"  "AFE_VC2" "5"  "AFE_VC2"
+    "6"  "AFE_VC2" "7"  "AFE_VC2" "8"  "AFE_VC2" "9"  "AFE_VC2" "10" "AFE_VC2"
+    "11" "AFE_VC2" "12" "AFE_VC2" "13" "AFE_VC2" "14" "AFE_VC2"
+    "15" "AFE_VC1" "16" "AFE_VC0"
+    "17" "B_NEG"   "18" "AFE_SRP" "20" "AFE_SRN"
+    "21" "AFE_TS1" "22" "AFE_TS2_WAKE" "23" "AFE_TS3"
+    "24" "AFE_REG18" "25" "AFE_ALERT" "26" "I2C_SCL" "27" "I2C_SDA"
+    "28" "B_NEG"   "29" "AFE_CFETOFF" "30" "AFE_DFETOFF" "31" "B_NEG" "32" "B_NEG"
+    "33" "AFE_RST_SHUT" "35" "+3V3" "36" "AFE_REGIN" "37" "AFE_BREG"
+    "38" "AFE_FUSE" "41" "AFE_LD" "42" "AFE_PACK"
+    "43" "AFE_DSG" "45" "AFE_CHG" "46" "AFE_CP1" "47" "AFE_BAT"]]
+
+;; Cell voltage filter network (20 Ohm 0603 allows 50 mA internal passive balancing)
+[rfp "R7"  "20" R0603 "B_NEG" "AFE_VC0"]
+[c   "C5"  "220n 25V" "AFE_VC0" "B_NEG"]
+[rfp "R8"  "20" R0603 "B1_F"  "AFE_VC1"]
+[c   "C6"  "220n 25V" "AFE_VC1" "AFE_VC0"]
+[rfp "R9"  "20" R0603 "B2_F"  "AFE_VC2"]
+[c   "C7"  "220n 25V" "AFE_VC2" "AFE_VC1"]
+[rfp "R10" "20" R0603 "B3_F"  "AFE_VC16"]
+[c   "C8"  "220n 25V" "AFE_VC16" "AFE_VC2"]
+
+;; AFE BAT supply filter + reverse-block diode + charge pump cap + REG18 cap
+[part "D3" "Device:D_Schottky" "BAT54" "Diode_SMD:D_SOD-323" #["2" "B_PROT" "1" "AFE_BAT_R"]]
+[rfp "R11" "100" R0603 "AFE_BAT_R" "AFE_BAT"]
+[cfp "C9"  "1u 25V" C0603 "AFE_BAT" "B_NEG"]
+[flag "PF9" "AFE_BAT"]
+[cfp "C10" "470n 25V" C0603 "AFE_CP1" "AFE_BAT"]
+[cfp "C11" "2.2u 10V" C0603 "AFE_REG18" "B_NEG"]
+
+;; REG0 external NPN preregulator -> REGIN -> REG1 (3.3 V, 45 mA, auto-off in SHUTDOWN)
+[part "D4" "Device:D_Schottky" "BAT54" "Diode_SMD:D_SOD-323" #["2" "B_PROT" "1" "BREG_COL"]]
+[part "Q10" "Transistor_BJT:MMBT5551L" "MMBT5551L 160V NPN" "Package_TO_SOT_SMD:SOT-23"
+  #["1" "AFE_BREG" "2" "AFE_REGIN" "3" "BREG_COL"]]
+[r "R12" "10M" "AFE_BREG" "B_NEG"]
+[c "C12" "100n 25V" "AFE_REGIN" "B_NEG"]
+[cfp "C13" "2.2u 10V" C0603 "+3V3" "B_NEG"]
+
+;; Current sense differential + common-mode RC filter (BQ76952 §18.1)
+[r "R13" "100" "B_NEG" "AFE_SRP"]
+[r "R14" "100" "GND"   "AFE_SRN"]
+[c "C14" "100n" "AFE_SRP" "AFE_SRN"]
+[c "C15" "100n" "AFE_SRP" "B_NEG"]
+[c "C16" "100n" "AFE_SRN" "B_NEG"]
+
+;; FUSE pin current-limit resistor (≤2 mA per SLUSE13B footnote 2)
+[r "R15" "1k" "AFE_FUSE" "AFE_FUSE_R"]
+
+;; On-board FET/charger-zone NTC on TS3 (10k 103AT)
+[part "TH1" "Device:Thermistor_NTC" "10k 103AT (FET plane)" R0402 #["1" "AFE_TS3" "2" "B_NEG"]]
+
+;; High-side back-to-back protection N-FETs (common-drain per BQ76952 Figure 16-2)
+;; Q1 (CHG) blocks charge into B_PROT when off; Q2 (DSG) blocks discharge to VBAT_OUT when off
+[part "Q1" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V 3.6mR (CHG)" SON56
+  #["4" "CHG_G" "5" "FET_MID" "1" "B_PROT" "2" "B_PROT" "3" "B_PROT"]]
+[part "Q2" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V 3.6mR (DSG)" SON56
+  #["4" "DSG_G" "5" "FET_MID" "1" "VBAT_OUT" "2" "VBAT_OUT" "3" "VBAT_OUT"]]
+[r "R16" "1k"  "AFE_CHG" "CHG_G"]
+[r "R17" "10M" "CHG_G"   "B_PROT"]
+[r "R18" "1k"  "AFE_DSG" "DSG_G"]
+[r "R19" "10M" "DSG_G"   "VBAT_OUT"]
+
+;; PACK and LD sensing (10 kOhm series resistors to VBAT_OUT)
+[r "R20" "10k" "VBAT_OUT" "AFE_PACK"]
+[r "R21" "10k" "VBAT_OUT" "AFE_LD"]
+
+;; Pack output TVS + bulk decoupling
+[part "D1" "Device:D_TVS" "SMBJ15A" "Diode_SMD:D_SMB" #["1" "VBAT_OUT" "2" "GND"]]
+[cfp "C17" "10u 25V" C0805 "VBAT_OUT" "GND"]
+[flag "PF5" "VBAT_OUT"]
+
+;; Ship-mode / wake network on TS2:
+;;   1) Tactile button SW1 pulls TS2 low (wakes BQ76952 from SHUTDOWN; also sensed by RP2350A GPIO10 for long-press ship)
+;;   2) AC-coupled pulse from PACK_CHG plug-in triggers Q9 for ~100 ms to wake pack without holding TS2 low
+[part "SW1" "Switch:SW_Push" "Ship / Wake button" "Button_Switch_SMD:SW_SPST_TL3342"
+  #["1" "WAKE_BTN" "2" "B_NEG"]]
+[r "R22" "1k" "AFE_TS2_WAKE" "WAKE_BTN"]
+[r "R23" "10k" "WAKE_BTN" "BTN_SENSE"]
+[part "Q9" "Transistor_FET:BSS138" "BSS138 (S1 plug-in wake)" "Package_TO_SOT_SMD:SOT-23"
+  #["1" "WAKE_G" "2" "B_NEG" "3" "AFE_TS2_WAKE"]]
+[cfp "C18" "100n 35V" C0603 "PACK_CHG" "WAKE_AC"]
+[r "R24" "10k" "WAKE_AC" "WAKE_G"]
+[r "R25" "1M"  "WAKE_G" "GND"]
+[part "D7" "Device:D_Zener" "5.1V BZT52C5V1" "Diode_SMD:D_SOD-323" #["1" "WAKE_G" "2" "GND"]]
+
+;; AFE control pull-ups / pull-downs
+[r "R26" "4.7k" "+3V3" "I2C_SDA"]
+[r "R27" "4.7k" "+3V3" "I2C_SCL"]
+[r "R28" "10k"  "+3V3" "AFE_ALERT"]
+[r "R29" "10k"  "AFE_RST_SHUT" "GND"]
+
+
+;; ============================================================================
+;; 4. MCU CORE: RP2350A (QFN-60) + W25Q32JVSS 4 MB FLASH + 12 MHz XTAL + SWD
+;; ============================================================================
+
+[part "U3" "hart_bms:RP2350A" "RP2350A" "Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm"
+  #["1"  "+3V3" "11" "+3V3" "20" "+3V3" "30" "+3V3" "38" "+3V3" "45" "+3V3"
+    "44" "+3V3" "53" "+3V3" "54" "+3V3" "46" "+3V3" "49" "+3V3"
+    "48" "VREG_LX" "50" "+1V1" "47" "GND"
+    "6"  "+1V1" "23" "+1V1" "39" "+1V1" "61" "GND"
+    "21" "XTAL_XIN" "22" "XTAL_XOUT" "26" "MCU_RUN"
+    "24" "SWCLK" "25" "SWDIO"
+    "60" "QSPI_SS" "56" "QSPI_SCLK" "57" "QSPI_SD0" "59" "QSPI_SD1" "58" "QSPI_SD2" "55" "QSPI_SD3"
+    "2"  "I2C_SDA"     "3"  "I2C_SCL"
+    "4"  "EXT_SDA_HDQ" "5"  "EXT_SCL"
+    "7"  "AFE_ALERT"   "8"  "AFE_RST_SHUT"
+    "9"  "AFE_CFETOFF" "10" "AFE_DFETOFF"
+    "12" "CHG_OK"      "13" "CHG_PROCHOT"
+    "14" "BTN_SENSE"   "15" "LED_STAT"
+    "40" "CHG_IBAT_ADC"]]
+
+;; Internal 1.1 V core buck regulator (RP2350 datasheet: 3.3 uH + 22 uF)
+[part "L2" "Device:L" "3.3u 1A (core buck)" "Inductor_SMD:L_0805_2012Metric" #["1" "VREG_LX" "2" "+1V1"]]
+[cfp "C19" "22u 6.3V" C0603 "+1V1" "GND"]
+[c   "C20" "100n" "+1V1" "GND"]
+[c   "C21" "100n" "+1V1" "GND"]
+[c   "C22" "100n" "+1V1" "GND"]
+[flag "PF6" "+1V1"]
+
+;; +3V3 MCU decoupling (VREG_VIN 1 uF + per-bank 100 nF)
+[c "C23" "1u"   "+3V3" "GND"]
+[c "C24" "100n" "+3V3" "GND"]
+[c "C25" "100n" "+3V3" "GND"]
+[c "C26" "100n" "+3V3" "GND"]
+[c "C27" "100n" "+3V3" "GND"]
+[c "C28" "100n" "+3V3" "GND"]
+[c "C29" "100n" "+3V3" "GND"]
+[c "C30" "100n" "+3V3" "GND"]
+
+;; 12 MHz crystal (ABM8-12.000MHZ-B2-T, 3225)
+[part "Y1" "Device:Crystal_GND24" "12MHz" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+  #["1" "XTAL_XIN" "3" "XTAL_XOUT_R" "2" "GND" "4" "GND"]]
+[r "R30" "1k" "XTAL_XOUT" "XTAL_XOUT_R"]
+[c "C31" "15p" "XTAL_XIN" "GND"]
+[c "C32" "15p" "XTAL_XOUT_R" "GND"]
+
+;; 4 MB QSPI NOR Flash (W25Q32JVSSIQ) + BOOTSEL button
+[part "U4" "Memory_Flash:W25Q32JVSS" "W25Q32JVSSIQ 4MB" "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm"
+  #["1" "QSPI_SS" "2" "QSPI_SD1" "3" "QSPI_SD2" "4" "GND" "5" "QSPI_SD0" "6" "QSPI_SCLK" "7" "QSPI_SD3" "8" "+3V3"]]
+[c "C33" "100n" "+3V3" "GND"]
+[r "R31" "10k" "+3V3" "QSPI_SS"]
+[r "R32" "1k"  "QSPI_SS" "BOOTSEL_BTN"]
+[part "SW2" "Switch:SW_Push" "BOOTSEL" "Button_Switch_SMD:SW_SPST_TL3342"
+  #["1" "BOOTSEL_BTN" "2" "GND"]]
+
+;; Reset + status LED + 6-pin SWD/BOOTSEL debug header
+[r "R33" "10k" "+3V3" "MCU_RUN"]
+[c "C34" "100n" "MCU_RUN" "GND"]
+[r "R34" "1k" "LED_STAT" "LED_STAT_R"]
+[part "D8" "Device:LED" "green status" "LED_SMD:LED_0603_1608Metric" #["2" "LED_STAT_R" "1" "GND"]]
+
+[part "J4" "Connector_Generic:Conn_01x06" "SWD + BOOTSEL debug (pads/JST-SH)" "Connector_JST:JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal"
+  #["1" "+3V3" "2" "GND" "3" "SWCLK" "4" "SWDIO" "5" "MCU_RUN" "6" "BOOTSEL_BTN"]]
+
+
+;; ============================================================================
+;; 5. EXTERNAL PACK INTERFACE (HEAD XT30PW 2+2 + OPTIONAL MINI I2C HEADER)
+;; ============================================================================
+
+;; Head pack rev C connector matching nogn J12:
+;;   1 = VBAT_OUT (protected, 9-12.6 V, <=5 A)
+;;   2 = GND
+;;   3 (S1) = PACK_CHG in (5-20 V, <=2 A, nogn 2 A polyfuse)
+;;   4 (S2) = PACK_HDQ (3.3 V single-wire, 10k pull-up on nogn)
+[part "J3" "Connector_Generic:Conn_01x04" "XT30PW(2+2) VBAT GND PACK_CHG HDQ" "art:AMASS_XT30PB_2+2_M"
+  #["1" "VBAT_OUT" "2" "GND" "3" "PACK_CHG" "4" "PACK_HDQ"]]
+[flag "PF7" "PACK_CHG"]
+
+;; HDQ ESD protection + series resistor to RP2350A GPIO2 (open-drain / PIO HDQ)
+[r "R35" "100" "PACK_HDQ" "EXT_SDA_HDQ"]
+[part "D9" "Device:D_TVS" "PESD5V0S1BL" "Diode_SMD:D_SOD-882" #["1" "PACK_HDQ" "2" "GND"]]
+
+;; Optional 2-pin JST-GH I2C header for hart mini (DNP on head pack)
+[part "J5" "Connector_Generic:Conn_01x02" "Mini I2C (DNP on head)" "Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal"
+  #["1" "EXT_SDA_HDQ" "2" "EXT_SCL"]]
+
+
+;; ============================================================================
+;; 6. HEAD-ONLY CHARGER BLOCK: TI BQ25713RSNR (5-20 V -> 12.45 V, 2 A IN)
+;;    Fitted on head pack; DNP on mini pack. Feeds VBAT_OUT (through AFE FETs!).
+;; ============================================================================
+
+[part "U5" "hart_bms:BQ25713" "BQ25713RSNR (DNP mini)" "Package_DFN_QFN:Texas_RSN_WQFN-32-1EP_4x4mm_P0.4mm_EP2.8x2.8mm_ThermalVias"
+  #["1"  "CHG_VBUS_PIN" "2"  "CHG_ACN"  "3"  "CHG_ACP"
+    "4"  "CHG_OK"       "5"  "GND"      "6"  "CHG_ILIM"
+    "7"  "CHG_VDDA"     "8"  "CHG_IADPT" "9" "CHG_IBAT_ADC"
+    "11" "CHG_PROCHOT"  "12" "I2C_SDA"  "13" "I2C_SCL"
+    "14" "GND"          "16" "CHG_COMP1" "17" "CHG_COMP2"
+    "18" "CHG_CELL_CFG" "19" "CHG_SRN_PIN" "20" "CHG_SRP_PIN"
+    "21" "CHG_BATDRV"   "22" "CHG_VSYS" "23" "CHG_SW2"
+    "24" "CHG_HIDRV2"   "25" "CHG_BTST2" "26" "CHG_LODRV2"
+    "27" "GND"          "28" "CHG_REGN" "29" "CHG_LODRV1"
+    "30" "CHG_BTST1"    "31" "CHG_HIDRV1" "32" "CHG_SW1"
+    "33" "GND"]]
+
+;; Input TVS, VBUS filter (1 Ohm + 470 nF), RAC 10 mOhm input sense + ACP/ACN filter
+[part "D2" "Device:D_TVS" "SMBJ24A" "Diode_SMD:D_SMB" #["1" "PACK_CHG" "2" "GND"]]
+[r "R36" "1" "PACK_CHG" "CHG_VBUS_PIN"]
+[cfp "C35" "470n 35V" C0603 "CHG_VBUS_PIN" "GND"]
+[flag "PF10" "CHG_VBUS_PIN"]
+[rfp "R37" "10m 1% 1W (RAC)" R1206 "PACK_CHG" "CHG_VBUS_F"]
+[r "R38" "10" "PACK_CHG"   "CHG_ACP"]
+[r "R39" "10" "CHG_VBUS_F" "CHG_ACN"]
+[c "C36" "33n 35V" "CHG_ACP" "GND"]
+[c "C37" "33n 35V" "CHG_ACN" "GND"]
+[cfp "C38" "10u 35V" C0805 "CHG_VBUS_F" "GND"]
+[cfp "C39" "10u 35V" C0805 "CHG_VBUS_F" "GND"]
+[cfp "C40" "1u 35V"  C0603 "CHG_VBUS_F" "GND"]
+[c   "C41" "10n 35V" "CHG_VBUS_F" "GND"]
+
+;; REGN (6 V gate-drive LDO) + VDDA (10 Ohm + 1 uF)
+[cfp "C42" "2.2u 16V" C0603 "CHG_REGN" "GND"]
+[r   "R40" "10" "CHG_REGN" "CHG_VDDA"]
+[cfp "C43" "1u 16V" C0603 "CHG_VDDA" "GND"]
+
+;; ILIM_HIZ: V = 1.0 + 40 * 2.0 A * 0.010 = 1.80 V -> 232k / 100k from 6 V VDDA (1.807 V = 2.02 A)
+[r "R41" "232k" "CHG_VDDA" "CHG_ILIM"]
+[r "R42" "100k" "CHG_ILIM" "GND"]
+
+;; CELL_BATPRESZ: 55% of VDDA = 3S setting -> 82k / 100k (54.95%)
+[r "R43" "82k"  "CHG_VDDA" "CHG_CELL_CFG"]
+[r "R44" "100k" "CHG_CELL_CFG" "GND"]
+
+;; IADPT: 137 kOhm sets 2.2 uH inductance parameter per SLUSD83C Table 7-1; IBAT filter cap
+[r "R45" "137k" "CHG_IADPT" "GND"]
+[c "C44" "100p" "CHG_IADPT" "GND"]
+[c "C45" "100p" "CHG_IBAT_ADC" "GND"]
+
+;; COMP1 / COMP2 loop compensation per SLUSD83C Figure 10-1
+[r "R46" "40.2k" "CHG_COMP1" "CHG_COMP1_RC"]
+[c "C46" "1.8n"  "CHG_COMP1_RC" "GND"]
+[c "C47" "33p"   "CHG_COMP1" "GND"]
+[r "R47" "10k"   "CHG_COMP2" "CHG_COMP2_RC"]
+[c "C48" "680p"  "CHG_COMP2_RC" "GND"]
+[c "C49" "15p"   "CHG_COMP2" "GND"]
+
+;; Status open-drain pull-ups
+[r "R48" "10k" "+3V3" "CHG_OK"]
+[r "R49" "10k" "+3V3" "CHG_PROCHOT"]
+
+;; 4-switch buck-boost power stage: Q3/Q4 (buck), L1 (2.2 uH), Q5/Q6 (boost)
+[part "Q3" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A (buck HS)" SON56
+  #["4" "CHG_HIDRV1" "5" "CHG_VBUS_F" "1" "CHG_SW1" "2" "CHG_SW1" "3" "CHG_SW1"]]
+[part "Q4" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A (buck LS)" SON56
+  #["4" "CHG_LODRV1" "5" "CHG_SW1" "1" "GND" "2" "GND" "3" "GND"]]
+[part "Q5" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A (boost LS)" SON56
+  #["4" "CHG_LODRV2" "5" "CHG_SW2" "1" "GND" "2" "GND" "3" "GND"]]
+[part "Q6" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A (boost HS)" SON56
+  #["4" "CHG_HIDRV2" "5" "CHG_VSYS" "1" "CHG_SW2" "2" "CHG_SW2" "3" "CHG_SW2"]]
+
+[part "L1" "Device:L" "2.2u 8A (IHLP2525CZER2R2M01)" "Inductor_SMD:L_Bourns_SRN6045TA"
+  #["1" "CHG_SW1" "2" "CHG_SW2"]]
+[c "C50" "47n 25V" "CHG_BTST1" "CHG_SW1"]
+[c "C51" "47n 25V" "CHG_BTST2" "CHG_SW2"]
+
+;; Output filter + RSR 10 mOhm charge sense + BATFET P-FET -> VBAT_OUT
+[cfp "C52" "22u 25V" C0805 "CHG_VSYS" "GND"]
+[cfp "C53" "22u 25V" C0805 "CHG_VSYS" "GND"]
+[rfp "R50" "10m 1% 1W (RSR)" R1206 "CHG_VSYS" "CHG_SRN"]
+[r "R51" "10" "CHG_VSYS" "CHG_SRP_PIN"]
+[r "R52" "10" "CHG_SRN"  "CHG_SRN_PIN"]
+[c "C54" "100n 25V" "CHG_SRP_PIN" "CHG_SRN_PIN"]
+[c "C55" "100n 25V" "CHG_SRP_PIN" "GND"]
+[c "C56" "100n 25V" "CHG_SRN_PIN" "GND"]
+[part "Q7" "Transistor_FET:AO3401A" "AO3401A 30V 4A P-FET (BATFET)" "Package_TO_SOT_SMD:SOT-23"
+  #["1" "CHG_BATDRV" "2" "CHG_SRN" "3" "VBAT_OUT"]]
