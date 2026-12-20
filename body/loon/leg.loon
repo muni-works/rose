@@ -40,32 +40,31 @@
     [range 0 [+ n_rings 1]]]]
   [loft rings]]]
 
-; ---- 1. Upper Thigh (Hip Yaw circular Ø128 mm seam -> rounded trochanter cap / Hip Pitch drum) ----
+; ---- 1. Upper Thigh (Hip Yaw circular Ø128 mm seam -> single seamless trochanter dome) ----
+; Built as one continuous C2 loft with zero intersecting cylinder boolean, eliminating the diagonal
+; V-creases on the rear and front of the upper thigh while preserving full hip-pitch clearance.
 [let leg-upper-thigh-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
   [let z_bot [+ LEG_HIP_YAW_Z [/ LEG_SEAM_GAP 2.0]]]
   [let z_top [+ HIP_PITCH_Z 63.0]]
-  [let n_rings 28]
+  [let n_rings 36]
   [let rings [map [fn [i]
     [let u [/ [* 1.0 i] n_rings]]
     [let z [+ z_bot [* u [- z_top z_bot]]]]
     [let s [smoothstep u]]
-    ; Smooth spherical trochanter crown over the upper 40% (echoing shoulder deltoid caps)
-    [let s_cap [if [> u 0.58]
+    ; Smooth spherical trochanter crown over the upper 44% (echoing shoulder deltoid caps)
+    [let s_cap [if [> u 0.56]
       [do
-        [let v [/ [- u 0.58] 0.42]]
-        [sqrt [max2 0.04 [- 1.0 [* v v]]]]]
+        [let v [/ [- u 0.56] 0.44]]
+        [sqrt [max2 0.05 [- 1.0 [* v v]]]]]
       1.0]]
-    [let ax [* [+ 64.0 [* 6.0 s]] s_cap]]
-    [let ay [* [+ 64.0 [* -2.0 s]] [+ 0.25 [* 0.75 s_cap]]]]
-    ; Round superellipse at both yaw seam and trochanter crown (no flat boxy lid)
-    [let n  [+ 2.0 [* 0.35 [sin [* PI u]]]]]
-    [superellipse-sketch-z z 0.0 yc ax ay n 44]]
+    [let ax [* [+ 64.0 [* 4.0 s]] [+ 0.14 [* 0.86 s_cap]]]]
+    [let ay [* [+ 64.0 [* -1.0 s]] [+ 0.28 [* 0.72 s_cap]]]]
+    ; Pure circular/elliptical loft (n=2.0 -> 2.08 -> 2.0) for mirror-smooth wrap highlights
+    [let n  [+ 2.0 [* 0.08 [sin [* PI u]]]]]
+    [superellipse-sketch-z z 0.0 yc ax ay n 56]]
     [range 0 [+ n_rings 1]]]]
-  [let shaft [loft rings]]
-  ; Rounded hip-pitch drum tucked cleanly inside the trochanter crown
-  [let hip_drum [pitch-knob-y 0.0 [- yc [* sy 4.0]] HIP_PITCH_Z 60.5 58.5 57.0 2.1]]
-  [union shaft hip_drum]]]
+  [loft rings]]]
 
 ; ---- 2. Lower Thigh (Knee Pitch knob + rear popliteal pit -> Hip Yaw Ø128 mm seam) ----
 ; Built strictly bottom-to-top (z_bot -> z_top, increasing Z).

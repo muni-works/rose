@@ -1,5 +1,7 @@
-; pelvis.loon -- sculpted pelvis shell for rose full, in the same superellipse design language
-; as the torso, fully enclosing the waist-yaw RS04 and both hip-roll RS04 actuators.
+; pelvis.loon -- Option D unbroken solid rear pelvis shell for rose full.
+; The hip-roll brackets only sweep in the YZ plane inside x in [-32.6, -19.6], so the entire rear
+; wall (x <= -34.5) stays completely solid and seamless across full -24..+48 deg roll (zero butt seam
+; or rear pinch points). Uses a single C2-smooth quintic-blended loft with zero mid-back creases.
 ;
 ; Factored so `finish-pelvis` wraps `pelvis-carved` in one place: once vcad adds a native
 ; volumetric/seam edge-smoothing primitive (`[smooth-edges r s]`), swap the body of
@@ -16,75 +18,67 @@
   rs04-can-x
 ]]
 
-; ---- Pelvis outer envelope ----
+; C2 quintic smoothstep for crease-free curvature transitions
+[let s5 [fn [u]
+  [let t [clamp u 0.0 1.0]]
+  [* t t t [+ 10.0 [* t [- [* 6.0 t] 15.0]]]]]]
+
+; ---- Pelvis outer envelope (single C2-smooth continuous sculpt) ----
 ; Encloses:
-;   - Waist-yaw RS04: r=60 at (0, 0, 60.7), z in [34.6, 86.8]  -> needs |x|,|y| >= 64 at z=60..90
-;   - Hip-roll RS04s: r=60 at (8.5, +-62, -29.0), |y| up to 122, z down to -89.0
-; Sculpted athletic V-cut brief (peaking at iliac crest z ~ -12 mm, tapering cleanly inward
-; below so no pointy outer fins hang off the wheel arches), subtle rear glute fullness in
-; side profile, and a crowned top dish (z up to PELVIS_TOP_Z + 8 mm) hugging the waist collar.
+;   - Waist-yaw RS04: r=60 at (0, 0, 60.7), z in [34.6, 86.8]  -> |x|,|y| >= 64 at z=60..90
+;   - Hip-roll RS04s: r=60 at (8.5, +-62, -29.0), |y| <= 122, z in [-89.0, 31.0]
 [let pelvis-blank [fn []
   [let z_bot [- HIP_ROLL_Z RS04_R 6.0]]          ; -95.0
-  [let z_top PELVIS_TOP_Z]                       ;  94.15 (soft crowned rim; 0.8 mm coaxial yaw seam below waist collar)
-  [let z_crest [+ HIP_ROLL_Z 17.0]]              ; -12.0 (anatomical iliac crest peak)
-  [let hy_base 132.0]                            ; 264 mm breadth (fully encloses r=60 RS04 stators at x=+34.6)
-  [let hy_top 82.0]                              ; clean athletic waist taper
-  [let r_bot [- z_crest z_bot]]                  ; 83.0 smooth V-cut brief taper below crest
-  [let n_rings 30]
+  [let z_top PELVIS_TOP_Z]                       ;  94.15
+  [let hy_base 128.5]                            ; trim athletic breadth hugging RS04 stators (no side eaves)
+  [let hy_top 80.0]                              ; clean athletic waist taper meeting waist collar
+  [let n_rings 48]
   [let rings [map [fn [i]
-    [let u [+ 0.01 [* 0.985 [/ [* 1.0 i] n_rings]]]]
+    [let u [+ 0.008 [* 0.986 [/ [* 1.0 i] n_rings]]]]
     [let z [+ z_bot [* u [- z_top z_bot]]]]
-    ; Athletic V-cut round-off below iliac crest (eliminates bell flare and sharp wheel-arch tips)
-    [let f_bot [if [< z z_crest]
-      [do
-        [let v [clamp [/ [- z_crest z] r_bot] 0.0 0.99]]
-        [sqrt [max2 0.02 [- 1.0 [* v v]]]]]
+    ; Continuous lower elliptical cup (no sharp z_crest bump or crisp bottom slab)
+    [let b [clamp [/ [- -12.0 z] 83.0] 0.0 0.995]]
+    [let f_bot [if [< z -12.0]
+      [sqrt [max2 0.03 [- 1.0 [* b b]]]]
       1.0]]
-    ; Smooth iliac-crest-to-waist taper above z_crest
-    [let s_up [if [> z z_crest]
-      [smoothstep [/ [- z z_crest] [- z_top z_crest]]]
-      0.0]]
-    ; Generous crowned roll-in over the top 20 mm so the pelvis top reads soft and sculpted, not flat
+    ; Single broad C2 taper running smoothly from z=-36 all the way up to waist
+    [let s_up [s5 [/ [- z -36.0] [- z_top -36.0]]]]
+    ; Soft rolled lip at the very top (top 20 mm) blending cleanly into waist collar
     [let f_top [if [> z [- z_top 20.0]]
       [do
         [let v [/ [- z [- z_top 20.0]] 20.0]]
-        [- 1.0 [* 0.16 v v]]]
+        [- 1.0 [* 0.12 v v]]]
       1.0]]
-    ; Subtle rear glute fullness tucked flush with the chamfered coaxial hip-roll drums
-    ; (x_lo ~ -61 at z=-29 -> flush with drum bevel cap; swells to -66.5 at z >= 34 to enclose waist-yaw RS04)
-    [let glute_u [clamp [/ [+ z 62.0] 100.0] 0.0 1.0]]
-    [let glute_bell [* [sin [* PI glute_u]] [sin [* PI glute_u]]]]
-    [let waist_u [smoothstep [/ [- z 4.0] 30.0]]]
-    [let x_lo_raw [+ -57.0 [* -5.5 glute_bell] [* -9.5 waist_u]]]
-    [let x_hi_raw [+  72.0 [* -8.0 s_up]]]
-    [let x_lo [* x_lo_raw [+ 0.68 [* 0.32 f_bot]] f_top]]
-    [let x_hi [* x_hi_raw [+ 0.68 [* 0.32 f_bot]] f_top]]
+    ; Single monotonic rear & front sweep (no stacked rear_bell / waist_u inflection ridge)
+    [let x_lo_raw [+ -57.5 [* -9.5 [s5 [/ [- z -55.0] 120.0]]]]]
+    [let x_hi_raw [+  73.0 [* -6.5 s_up]]]
+    [let x_lo [* x_lo_raw [+ 0.72 [* 0.28 f_bot]] f_top]]
+    [let x_hi [* x_hi_raw [+ 0.70 [* 0.30 f_bot]] f_top]]
     [let cx [/ [+ x_lo x_hi] 2.0]]
     [let hx [/ [- x_hi x_lo] 2.0]]
     [let hy_mid [+ hy_base [* s_up [- hy_top hy_base]]]]
-    [let hy [* hy_mid [+ 0.50 [* 0.50 f_bot]] f_top]]
-    [let n [+ 3.40 [* -0.70 s_up]]]
-    [superellipse-sketch-z z cx 0.0 hx hy n 56]]
+    [let hy [* hy_mid [+ 0.55 [* 0.45 f_bot]] f_top]]
+    ; Superellipse 3.40 -> 2.45 keeps x=-34.5 rear lip flush with the motor cheek (zero side wings)
+    [let n [+ 3.40 [* -0.95 s_up]]]
+    [superellipse-sketch-z z cx 0.0 hx hy n 72]]
     [range 0 [+ n_rings 1]]]]
   [loft rings]]]
 
 ; ---- Reference hip-roll bracket + hip-pitch drum (used both for clearance cuts & assembly) ----
-; Two-piece L-bracket: aft arm stays behind the hip-roll RS04 (x in [-32.6, -18.6]) out to r=72,
-; then steps forward to the hip-pitch drum at (HIP_PITCH_X, sy * HIP_PITCH_Y, HIP_PITCH_Z).
+; Aft arm stays strictly inside x in [-32.6, -19.6], tucked inside the rounded hip-cover fairing
+; so raw bracket corners never peek below the shell even at full hip abduction.
 [let hip-bracket-side [fn [sy]
   [let x0 [- HIP_ROLL_X RS04_HL 15.0]]          ; -32.585
-  [let p_hub [pipe [cylinder 20.0 13.0]
+  [let p_hub [pipe [cylinder 18.0 13.0]
     [rotate 0.0 90.0 0.0]
     [translate x0 [* sy HIP_ROLL_Y] HIP_ROLL_Z]]]
-  ; Mid-elbow at r = 81.5 mm along the arm direction (sy*32.0, -75.0) from hip-roll centre
-  [let p_elbow [pipe [cylinder 15.0 13.0]
+  [let p_elbow [pipe [cylinder 12.5 13.0]
     [rotate 0.0 90.0 0.0]
     [translate x0 [* sy [+ HIP_ROLL_Y 32.0]] [- HIP_ROLL_Z 75.0]]]]
   [let arm_aft [hull p_hub p_elbow]]
-  ; Lower foot stepping from aft elbow forward to the hip-pitch drum centre (outside r=66)
-  [let p_foot [pipe [cylinder 15.0 34.0]
+  [let p_foot [pipe [cylinder 12.5 30.0]
     [rotate 0.0 90.0 0.0]
-    [translate [- HIP_PITCH_X 26.0] [* sy HIP_PITCH_Y] [+ HIP_PITCH_Z 35.0]]]]
+    [translate [- HIP_PITCH_X 25.0] [* sy HIP_PITCH_Y] [+ HIP_PITCH_Z 35.0]]]]
   [union arm_aft [hull p_elbow p_foot]]]]
 
 [let hip-drum-side [fn [sy]
@@ -93,104 +87,64 @@
     [rotate rot_x 0.0 0.0]
     [translate HIP_PITCH_X [* sy [- HIP_PITCH_Y [+ RS04_HL 3.0]]] HIP_PITCH_Z]]]]
 
-; ---- Helper: flush flat-crowned coaxial hip-roll drum along +X (bottom-to-top Z loft) ----
-; Outer surface is strictly circular r = 56.0 mm at the coaxial pelvis seam (x = -46..-18.8)
-; matching a r = 58.5 mm pelvis socket (constant 2.5 mm reveal + solid 7.0 mm center spine).
-; Finishes in a sleek chamfered lymb-style flat-crowned cap flush with the pelvis at x = -58.5.
-[let hip-roll-drum-side [fn [sy]
-  [let yc [* sy HIP_ROLL_Y]]
-  [let z_rings #[
-    #[-58.5 22.0]
-    #[-58.0 34.0]
-    #[-56.8 44.0]
-    #[-54.5 51.0]
-    #[-51.0 54.8]
-    #[-46.0 56.0]
-    #[-18.8 56.0]
-  ]]
-  [let rings [map [fn [p]
-    [let x [nth p 0]]
-    [let r [nth p 1]]
-    [superellipse-sketch-z x 0.0 0.0 r r 2.0 44]]
-    z_rings]]
-  [pipe [loft rings]
-    [rotate 0.0 90.0 0.0]
-    [translate 0.0 yc HIP_ROLL_Z]]]]
-
-; ---- Sculpted closed hip-to-thigh tendon fairing (moves with hip_brk_*_i) ----
-; Matches lymb_v11 industrial design: flat-crowned coaxial hip-roll drum nested inside the
-; pelvis socket (constant 2.5 mm seam) + sleek rounded capsule fairing wrapping the entire
-; hip-roll bracket smoothly down into a coaxial cup over the rounded thigh trochanter crown.
+; ---- Option D rounded hidden tendon fairing (moves with hip_brk_*_i, NO rear drum!) ----
+; Lives strictly forward of x = -34.0 so the solid rear pelvis shell stays completely unbroken.
+; Fully wraps the hip-roll bracket elbow and blends softly into the seamless thigh trochanter crown.
 [let hip-cover-side [fn [sy]
   [let yc [* sy HIP_ROLL_Y]]
   [let yt [* sy HIP_PITCH_Y]]
-  [let drum [hip-roll-drum-side sy]]
-  ; Rounded tendon fairing hugging p_hub -> p_elbow -> p_foot (no flat boxy wedge slab)
-  [let s_hub [pipe [sphere 28.0]
-    [scale 0.72 1.0 1.0]
-    [translate -31.5 yc HIP_ROLL_Z]]]
-  [let s_mid [pipe [sphere 23.0]
-    [scale 0.66 1.0 1.0]
-    [translate -32.0 [* sy [+ HIP_ROLL_Y 32.0]] [- HIP_ROLL_Z 70.0]]]]
-  [let s_foot [pipe [sphere 22.0]
-    [scale 1.25 0.90 0.90]
+  [let s_hub [pipe [sphere 22.5]
+    [scale 0.30 1.0 1.0]
+    [translate -26.1 yc HIP_ROLL_Z]]]
+  [let s_mid [pipe [sphere 21.0]
+    [scale 0.35 1.0 1.0]
+    [translate -26.1 [* sy [+ HIP_ROLL_Y 32.0]] [- HIP_ROLL_Z 72.0]]]]
+  [let s_foot [pipe [sphere 23.0]
+    [scale 1.05 0.90 0.90]
     [translate -9.0 yt [+ HIP_PITCH_Z 36.0]]]]
-  ; Coaxial saddle cup capping the top of the thigh trochanter knob (constant 2.5 mm pitch gap)
   [let thigh_cup_cut [pipe [cylinder 63.0 130.0]
     [rotate -90.0 0.0 0.0]
     [translate HIP_PITCH_X [- yt 65.0] HIP_PITCH_Z]]]
-  ; Coaxial keep-out cylinder around the stationary hip-roll RS04 stator (r = 61.0 mm, x >= -18.8)
   [let rs04_clr_cut [pipe [cylinder 61.0 80.0]
     [rotate 0.0 90.0 0.0]
     [translate -18.8 yc HIP_ROLL_Z]]]
-  [let raw_bridge [union [hull s_hub s_mid] [hull s_mid s_foot]]]
-  [let bridge [pipe raw_bridge
+  [pipe [union [hull s_hub s_mid] [hull s_mid s_foot]]
     [difference thigh_cup_cut]
-    [difference rs04_clr_cut]]]
-  [union drum bridge]]]
+    [difference rs04_clr_cut]]]]
 
-; ---- Clearance cuts into the pelvis ----
-
-; 1. Coaxial rear circular cup sockets for the rotating hip-roll drums (r = 58.5 mm,
-;    constant 2.5 mm coaxial seam across the full -24..+48 deg roll range, leaving a
-;    solid 7.0 mm vertical center spine between left and right sockets at y = 0).
-;    Stops cleanly at x = -18.2 (0.6 mm aft of the stationary hip-roll RS04 stator face).
-[let hip-rear-cup-cut [fn [sy]
-  [let yc [* sy HIP_ROLL_Y]]
-  [pipe [cylinder 58.5 82.0]
-    [rotate 0.0 90.0 0.0]
-    [translate -100.2 yc HIP_ROLL_Z]]]]
-
-; 2. Clean lower-rear exit trim strictly below the drum equator so NO overhanging butt flaps
-;    dangle below the coaxial drums while keeping the upper brief wrap continuous and tight.
-;    No front/outer stator cutout needed -- the entire front and side of the pelvis stay closed.
-;    Clipped to each side's half-space (sy * y >= 0) so left/right cuts never cross the midline.
-[let hip-drum-arch-cut [fn [sy]
+; ---- Hidden internal clearance pocket (NEVER pierces the rear wall x <= -34.5!) ----
+; Stepped concentric radii keep the full -24..+48 deg arm swing free while minimizing any
+; upper-flank notch on the outer pelvis cheeks.
+[let hip-internal-slot-cut [fn [sy]
   [let half_y [if [> sy 0.0]
     [pipe [cube 300.0 300.0 400.0] [translate -150.0 0.0 -250.0]]
     [pipe [cube 300.0 300.0 400.0] [translate -150.0 -300.0 -250.0]]]]
-  [let rear_exit [intersection half_y [if [> sy 0.0]
-    [annular-arch-x -100.0 -18.2 HIP_ROLL_Y HIP_ROLL_Z 58.5 210.0 -150.0 -2.0 36]
-    [annular-arch-x -100.0 -18.2 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 58.5 210.0 -178.0 -30.0 36]]]]
-  ; Bottom-only sweep relief for hip-pitch drum across full -24..+48 deg roll (r0 = 60.5 > 60 RS04
-  ; stator, stops at x = +34 so front cheek stays uncut, aligned at -2/-178 deg with rear_exit).
+  [let yc [if [> sy 0.0] HIP_ROLL_Y [- 0.0 HIP_ROLL_Y]]]
+  [let hub_pocket [pipe [cylinder 36.0 16.5]
+    [rotate 0.0 90.0 0.0]
+    [translate -34.5 yc HIP_ROLL_Z]]]
+  [let brk_mid_pocket [intersection half_y [if [> sy 0.0]
+    [annular-arch-x -34.5 -18.2 HIP_ROLL_Y HIP_ROLL_Z 34.0 62.0 -132.0 20.0 32]
+    [annular-arch-x -34.5 -18.2 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 34.0 62.0 -200.0 -48.0 32]]]]
+  [let brk_outer_pocket [intersection half_y [if [> sy 0.0]
+    [annular-arch-x -34.5 -18.2 HIP_ROLL_Y HIP_ROLL_Z 60.0 210.0 -112.0 2.0 36]
+    [annular-arch-x -34.5 -18.2 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 60.0 210.0 -182.0 -68.0 36]]]]
   [let drum_bot_clr [intersection half_y [if [> sy 0.0]
-    [annular-arch-x -18.4 34.0 HIP_ROLL_Y HIP_ROLL_Z 60.5 210.0 -115.0 -2.0 32]
-    [annular-arch-x -18.4 34.0 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 60.5 210.0 -178.0 -65.0 32]]]]
-  [union rear_exit drum_bot_clr]]]
+    [annular-arch-x -18.4 34.0 HIP_ROLL_Y HIP_ROLL_Z 60.5 210.0 -112.0 -2.0 32]
+    [annular-arch-x -18.4 34.0 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 60.5 210.0 -178.0 -68.0 32]]]]
+  [union [union hub_pocket brk_mid_pocket] [union brk_outer_pocket drum_bot_clr]]]]
 
-; 3. Waist-yaw output disc recess at the pelvis top (flush opening for the yaw column).
+; Waist-yaw output disc recess at the pelvis top (flush opening for the yaw column).
 [let yaw-disc-cut
   [pipe [cylinder [+ RS04_OUT_R 12.0] 40.0]
     [translate 0.0 0.0 [- PELVIS_TOP_Z 4.0]]]]
 
 ; ---- Carved pelvis + single-point smooth-edges hook ----
-; Union disjoint left/right cuts into one clean pass for fast CSG.
 [let pelvis-carved [do
-  [let l_cuts [union [hip-rear-cup-cut  1.0] [hip-drum-arch-cut  1.0]]]
-  [let r_cuts [union [hip-rear-cup-cut -1.0] [hip-drum-arch-cut -1.0]]]
+  [let l_cut [hip-internal-slot-cut  1.0]]
+  [let r_cut [hip-internal-slot-cut -1.0]]
   [pipe [pelvis-blank]
-    [difference [union l_cuts r_cuts]]
+    [difference [union l_cut r_cut]]
     [difference yaw-disc-cut]]]]
 
 ; Post-processing hook for vcad's upcoming volumetric/seam edge-smoothing primitive.
