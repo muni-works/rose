@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "nerv")(type "KiCad")(uri "${KIPRJMOD}/../nerv.pretty")(options "")(descr "nerv custom footprints"))
+)

@@ -1,0 +1,43 @@
+# nerv: spinal cord (spec, updated 2026-12-20)
+
+Replaces nerv v0.3 (`electronics/limb-controller/v03`, retired). Outline, holes and art: [../STANDARD.md](../STANDARD.md).
+No compute module: the brain is [nogn](../nogn/SPEC.md), reached over 100BASE-T1 + CAN-FD through the neck chuk (Cam 2026-12-18; was PoE). Companion operator panel HAT is `klik` (85 × 56 mm, stacking directly over `nerv`).
+
+## Job
+Power entry and distribution, safety (hardware stop, reflexes, limp/hold while nogn is away), the actuator CAN buses, and the head's fused 48 V feed.
+
+## Outline & Stackup
+- **85 × 56 mm** credit-card form factor (shares M3 corner mounting holes `H1`–`H4` with `klik` HAT at 4 mm corner radii; 15.0 mm M3 standoffs, 14.0 mm fallback).
+- **8-layer JLCPCB controlled-impedance stackup (`JLC08161H-3313`, 1.6 mm):** `F.Cu` (35 µm) / PP-3313 (0.099 mm, εr 4.05) / `In1.Cu` (`GND` plane, 15.2 µm) / Core (0.200 mm, εr 4.6) / `In2.Cu` (signal, 15.2 µm) / PP-2116 (0.200 mm, εr 4.16) / `In3.Cu` (`VBUS48` plane, 15.2 µm) / Core (0.450 mm, εr 4.6) / `In4.Cu` (`+3V3` plane, 15.2 µm) / PP-2116 (0.200 mm, εr 4.16) / `In5.Cu` (signal, 15.2 µm) / Core (0.200 mm, εr 4.6) / `In6.Cu` (signal, 15.2 µm) / PP-3313 (0.099 mm, εr 4.05) / `B.Cu` (35 µm). Finish: matte-black solder mask, ENIG.
+- **JLCPCB 8L DRC rules (`nerv_card_fin.kicad_pro`):** min track/clearance 0.10 mm, min via 0.35 mm / 0.15 mm drill (0.10 mm annular ring), min hole-to-hole 0.254 mm, min hole clearance 0.19 mm, HV netclass clearance 0.20 mm (outer HV copper pours kept ≥ 0.52 mm).
+
+## Connectors & Operator Panel (`klik` v0.1 HAT)
+- **Battery input (`J1`):** `XT90PW(2+2)-M` on `F.Cu` (pinout verified against `hart`: Pin 1 `+48V / VIN_RAW`, Pin 2 `GND`, Pin 3 `HART_CANH` [0.65 mm hole], Pin 4 `HART_CANL` [4.65 mm hole]). Input fuse `F1` (`0456040.DR`, 40 A) placed at `(42.93, 24.00)` mm with > 1.0 mm mechanical clearance to `J1`.
+- **Actuator ports (`J11`–`J14`):** 4× `XT30PW(2+2)-M` on left/right edges (pinout verified against `torc`: Pin 1 `VBUS48`, Pin 2 `GND`, Pin 3 `CAN_H`, Pin 4 `CAN_L`).
+- **Neck port (`J15`):** JST GH-10 (`48V, 48V, GND, GND, CANH, CANL, EN, ESTOP, T1_P, T1_N`) mirroring `nogn`, fed via Port 5 (10 mΩ shunt, 2.5 A IOC / 5 A ISC).
+- **USB-C (`J3`):** logic-only +5 V bench/flashing/black-box supply (OR'd with buck `+5V` via Schottky diodes `D4`/`D5`).
+- **Aux I/O (`J4`):** JST GH-8 on `B.Cu`, oriented outward toward the board edge (confirmed low-profile height ~2.9 mm on back side, clear of chassis ribs).
+- **SWD (`J6`):** Tag-Connect `TC2030-IDC-NL` on `F.Cu`, silkscreened `"TC2030 SWD (front)"`.
+- **Parallel `klik` v0.1 HAT stacking header (`J7`) & cable header (`J5`):**
+  - `J7`: Samtec `ESW-104-12-x-D` (2×4 2.54 mm THT vertical female, 11.05 mm body, 1.00 mm drill / 1.45 mm pad) on `F.Cu`, horizontal 4 columns (`+X`) × 2 rows (`+Y`), Pin 1 at `(73.50, 9.00)` mm. Wired 1:1 in parallel with `J5` (`PANEL` JST GH-8) so either a stacked `klik` HAT or a cabled panel works identically.
+  - **Cam-approved `klik` v0.1 pinout (`J5` Pins 1–8 / `J7` Pins 1–8):**
+    1. `GND` (Pin 1)
+    2. `STOP_NC` (Pin 2) — **normally-closed fail-safe** (closed to `GND` = RUN; open/unplugged = STOP). Inverted via `Q7` (`2N7002`) + `R90` (`100k` pull-up to `+3V3`) → `STOP_PRE`. Bench shunt across Pins 1–2 (`SHUNT 1-2 / RUN w/o klik` in silkscreen) allows running `nerv` standalone without `klik`.
+    3. `BTN_PWR` (Pin 3) — passive bypass of `klik` MCU.
+    4. `+5V` (Pin 4) — ~4.7 V after `D4`/`D5` Schottky OR-diode (~500 mA headroom from `LM5164`).
+    5. `I2C_SDA` (Pin 5) — shared I²C bus (`R30` 2.2 kΩ pull-up on `nerv`; existing `nerv` addresses: `0x40` INA228, `0x50` 24AA02E48).
+    6. `I2C_SCL` (Pin 6) — shared I²C bus (`R29` 2.2 kΩ pull-up on `nerv`).
+    7. `PANEL_INT` (Pin 7) — interrupt to STM32H723 pin 78 (`R66` 10 kΩ pull-up).
+    8. `ARM_STAT` (Pin 8) — **hardware-direct passive bypass** of `klik` MCU, driven from `U4` (`SN74AUP1G74`) Pin 3 (`STOP_QN`) through `R68` (`330 Ω`).
+
+## Power & Safety Notes
+- Pack in: 12S `hart` (36–50.4 V) or any third-party 48 V source with no CAN (bench supply).
+- Input chain: `F1` (40 A fuse) → `U1` ideal-diode controller (`LM74700` in rev A; see TVS/voltage-rating note below) + `Q1` → `RS1` / `U2` (`INA228` V/I/energy) → `TPS48111` input hot-swap → `In3.Cu` `VBUS48` plane → 5× `TPS48111` per-port eFuses (`P1_SRC`–`P5_SRC` and `P1_SH`–`P5_SH` high-current copper pours + multi-via stitching).
+- **Review finding — `LM74700` (65 V abs max) vs `SMBJ58A` (93.6 V clamp):** Under a full-rated 58 V TVS surge, `SMBJ58A` clamps at 93.6 V, which exceeds `LM74700QDBVRQ1`'s 65 V abs max. Recommended fix before rev B fab: replace `U1` with TI `LM5050-1-Q1` (100 V abs max, https://www.ti.com/product/LM5050-1) + `BAV21` or tighten TVS clamp (`SMDJ48A` / `SMBJ51A`) if brake voltage allows. Rev A schematic and PCB stay synchronized with `nerv.loon` (`LM74700` + `SMBJ58A`) with this flagged as a pre-fab BOM/rev-B item.
+- Hardware STOP latch (`U4` `SN74AUP1G74`): cuts whole-bus hot-swap EN (`D9`) and all 5 port ENs with zero firmware in the path; `STOP_NC` fail-safe trips automatically if `klik` is unplugged or a cable breaks.
+
+## Control
+- STM32H723: Ethernet MAC with PTP (RMII to `DP83TC812S-Q1` 100BASE-T1 leader), 5× CAN (4 limbs + neck; 1 Mbit/s classic CAN, 120 Ω on board), `hart` CAN on `J1` signal pins (250 kbit/s Daly protocol, optional), onboard IMU, W25Q128JV black-box flash, ELRS receiver (`M1`).
+
+## Fab
+Conformal coat (keep out of connectors/buttons/J7/J6). XT30PW(2+2) consigned to CircuitHub (Cam handles it). No upload, quote, or order without Cam's go.
