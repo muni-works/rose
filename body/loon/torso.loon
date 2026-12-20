@@ -13,74 +13,66 @@
 ]]
 [use waist [waist-pelvis-cap waist-collar-tool waist-socket-cut]]
 
-; ---- Column chest loft (from k1_design.column_chest) ----
-; Rounded column with a U-hem at the bottom, lightly domed top, and subtle taper from armpit to shoulders.
+; ---- Continuous chest-to-collar loft ----
+; Single continuous loft from the U-hem bottom (CHEST_ZB) through the armpit and chest
+; crown all the way up to the circular neck collar at CHEST_NECK_Z (560.26), eliminating
+; any seam between the upper chest and trapezius transition.
 [let column-chest-body [fn []
-  [let H [- CHEST_Z1 CHEST_ZB]]
-  [let ta [/ [- [- SHOULDER_Z CHEST_RB 10.0] CHEST_ZB] H]]
-  [let n_rings 32]
+  [let H_col [- CHEST_Z1 CHEST_ZB]]
+  [let z_arm [- SHOULDER_Z CHEST_RB 10.0]]
+  [let ta [/ [- z_arm CHEST_ZB] H_col]]
+  [let z_top CHEST_NECK_Z]
+  [let H_tot [- z_top CHEST_ZB]]
+  [let n_rings 48]
   [let rings [map [fn [i]
-    ; Avoid exact degenerate poles at t=0, t=1
-    [let t [+ 0.01 [* 0.98 [/ [* 1.0 i] n_rings]]]]
-    [let z [+ CHEST_ZB [* t H]]]
-    [let w_base [* FLANK_Y [+ CHEST_WCOL [* [- 1.0 CHEST_WCOL] [smoothstep [/ [- t ta] [- 0.90 ta]]]]]]]
-    [let xa_base [* CHEST_X0 [+ 0.90 [* 0.10 t]]]]
-    [let xb_base [* CHEST_X1 [+ 0.86 [* 0.14 [smoothstep [/ t 0.70]]]]]]
+    ; Avoid exact degenerate pole at bottom (u=0); land cleanly on z_top at i=n_rings
+    [let u [+ 0.008 [* 0.992 [/ [* 1.0 i] n_rings]]]]
+    [let z [+ CHEST_ZB [* u H_tot]]]
+    [let t [/ [- z CHEST_ZB] H_col]]
+    [let tc [clamp t 0.0 1.0]]
+    ; Base torso width & fore/aft depth below shoulder axis
+    [let w_col [* FLANK_Y [+ CHEST_WCOL [* [- 1.0 CHEST_WCOL] [smoothstep [/ [- tc ta] [- 0.90 ta]]]]]]]
+    [let xa_col [* CHEST_X0 [+ 0.90 [* 0.10 tc]]]]
+    [let xb_col [* CHEST_X1 [+ 0.86 [* 0.14 [smoothstep [/ tc 0.70]]]]]]
     ; U-hem at bottom (t < 0.20)
     [let f_bot [if [< t 0.20]
       [do
         [let v [/ [- 0.20 t] 0.20]]
         [+ 0.38 [* 0.62 [sqrt [max2 0.0 [- 1.0 [* v v]]]]]]]
       1.0]]
-    ; Domed top (t > 0.84)
-    [let f_top [if [> t 0.84]
-      [do
-        [let v [/ [- t 0.84] 0.16]]
-        [- 1.0 [* 0.42 v v]]]
-      1.0]]
-    [let f_w [* f_bot f_top]]
-    [let f_x [* [+ 0.70 [* 0.30 f_bot]] [+ 0.60 [* 0.40 f_top]]]]
-    [let w [* w_base f_w]]
-    [let xa [* xa_base f_x]]
-    [let xb [* xb_base f_x]]
-    [let cx [/ [+ xa xb] 2.0]]
-    [let ax [/ [- xb xa] 2.0]]
-    [let n [+ 2.6 [* 0.6 [min2 1.0 [* 2.0 t]]]]]
+    [let w_lo  [* w_col f_bot]]
+    [let xa_lo [* xa_col [+ 0.70 [* 0.30 f_bot]]]]
+    [let xb_lo [* xb_col [+ 0.70 [* 0.30 f_bot]]]]
+    [let cx_lo [/ [+ xa_lo xb_lo] 2.0]]
+    [let ax_lo [/ [- xb_lo xa_lo] 2.0]]
+    [let n_lo  [+ 2.6 [* 0.6 [min2 1.0 [* 2.0 tc]]]]]
+    ; Continuous upper sweep from shoulder axis (SHOULDER_Z) to circular neck collar (CHEST_NECK_Z)
+    ; Fore/aft depth (ax) starts tapering smoothly from SHOULDER_Z; width (w) holds through the
+    ; J1 shoulder zone and sweeps smoothly into the Ø86 mm (R=43) circular chuk collar.
+    [let sx [smoothstep [/ [- z SHOULDER_Z] [- z_top SHOULDER_Z]]]]
+    [let sy [smoothstep [/ [- z [+ SHOULDER_Z 36.0]] [- z_top [+ SHOULDER_Z 36.0]]]]]
+    [let cx [+ cx_lo [* sx [- NECK_X cx_lo]]]]
+    [let ax [+ ax_lo [* sx [- 43.0 ax_lo]]]]
+    [let w  [+ w_lo  [* sy [- 43.0 w_lo]]]]
+    [let n  [+ n_lo  [* sx [- 2.0  n_lo]]]]
     [superellipse-sketch-z z cx 0.0 ax w n 48]]
     [range 0 [+ n_rings 1]]]]
   [loft rings]]]
 
-; ---- Sculpted trapezius / clavicle shoulder loft ----
-; Eliminates the flat tabletop at CHEST_Z1 by sweeping continuously from the full
-; shoulder-collar crown (z = 512, ay = 144) up into a circular neck collar at CHEST_NECK_Z (560.26).
-[let shoulder-trap-loft [fn []
-  [let z0 [- CHEST_Z1 10.0]]
-  [let z1 CHEST_NECK_Z]
-  [let n_rings 20]
-  [let rings [map [fn [i]
-    [let u [/ [* 1.0 i] n_rings]]
-    [let z [+ z0 [* u [- z1 z0]]]]
-    [let s [smoothstep u]]
-    ; Keep full width across the shoulder crest (u < 0.2), then sweep diagonally into the neck collar
-    [let ay [+ 144.0 [* s [- 43.0 144.0]]]]
-    [let ax [+ 94.0  [* s [- 43.0 94.0]]]]
-    [let n  [+ 2.8   [* s [- 2.0  2.8]]]]
-    [superellipse-sketch-z z NECK_X 0.0 ax ay n 48]]
-    [range 0 [+ n_rings 1]]]]
-  [loft rings]]]
-
 ; ---- Smooth shoulder yoke ----
-; Hull over the upper chest + shoulder collars, united with the sculpted trapezius loft.
+; Single continuous hull from the armpit over the J1 shoulder collar bosses (R=77.5, +4 mm
+; proud of the J1 bezel) all the way up to the circular neck collar, with no horizontal seam.
 [let chest-with-yoke [fn []
   [let col [column-chest-body]]
-  [let collars [pipe [cylinder R_COLLAR [- [* 2.0 FLANK_Y] 1.2]]
+  [let r_yoke 77.5]
+  [let collars [pipe [cylinder r_yoke [- [* 2.0 FLANK_Y] 1.2]]
     [rotate -90.0 0.0 0.0]
     [translate 0.0 [+ [- 0.0 FLANK_Y] 0.6] SHOULDER_Z]]]
-  [let zc [- SHOULDER_Z R_COLLAR 25.0]]
+  [let zc [- SHOULDER_Z r_yoke 20.0]]
   [let top_clip [pipe [cube 1000.0 1000.0 1000.0] [translate -500.0 -500.0 zc]]]
   [let top_slice [intersection col top_clip]]
   [let yoke [hull top_slice collars]]
-  [union [union col yoke] [shoulder-trap-loft]]]]
+  [union col yoke]]]
 
 ; ---- Waist-pair drum (coaxial with pitch axis at WAIST_LEAN_Z) ----
 ; Round about Y with 12 mm rounded ends, so pitching never moves its silhouette.
