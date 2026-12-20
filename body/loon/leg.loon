@@ -21,7 +21,7 @@
 [let LEG_KNEE_Z      -474.0]   ; knee pitch axis (468 mm off ground, matching Unitree H2 470 mm)
 [let LEG_ANKLE_COL_Z -828.0]   ; circular Ø80 mm lower-shin / ankle collar
 [let LEG_ANKLE_Z     -882.0]   ; ankle pitch/roll axis (408 mm shin, matching ANSUR II 418 mm)
-[let LEG_SOLE_Z      -942.0]   ; ground plane (1731 mm total height to skul v3 crown)
+[let LEG_SOLE_Z      -942.0]   ; ground plane (1731 mm total height to skul pro crown)
 [let LEG_SEAM_GAP       2.4]   ; crisp lymb-style recessed reveal between links
 
 ; ---- Helper: sculpted n=3 cylindrical pitch knob along Y (increasing Y for outward normals) ----
@@ -79,6 +79,7 @@
     [let d [- 1.0 u]]
     [let z [+ z_bot [* u [- z_top z_bot]]]]
     [let s [smoothstep d]]
+    [let h [smoothstep [/ [- d 0.22] 0.60]]]
     [let quad_swell [* 5.5 [sin [* PI u]]]]
     ; Rounded lower knee dome (u < 0.22)
     [let s_bot [if [< u 0.22]
@@ -86,27 +87,26 @@
         [let v [/ [- 0.22 u] 0.22]]
         [sqrt [max2 0.10 [- 1.0 [* v v]]]]]
       1.0]]
-    [let ax [* [+ 64.0 [* -7.0 s] quad_swell] s_bot]]
-    [let ay [* [+ 64.0 [* -9.0 s]] [+ 0.68 [* 0.32 s_bot]]]]
-    ; Subtle forward patella fullness near knee (+6 mm on +X)
-    [let cx [* 6.0 [smoothstep [/ [- d 0.48] 0.52]]]]
+    [let ax [* [+ 64.0 [* -14.0 h] quad_swell] s_bot]]
+    [let ay [* [+ 64.0 [* -8.0 s]] [+ 0.68 [* 0.32 s_bot]]]]
+    ; Smooth hamstring-to-popliteal forward curve (+X) keeping patella flush & RS03 (r=53.5) covered
+    [let cx [* 8.0 h]]
     ; Exact circular Ø128 mm (n=2.0) at hip-yaw seam (u=1) -> sculpted n=3.0 at knee (u=0)
     [let n  [+ 2.0 [* 1.0 [smoothstep [/ d 0.65]]]]]
     [superellipse-sketch-z z cx yc ax ay n 44]]
     [range 0 [+ n_rings 1]]]]
-  [let body [loft rings]]
-  ; Concave popliteal knee pit on -X (aft) behind/below knee axis so knee flexes cleanly backward
-  [let pit_cyl [pipe [cylinder 46.0 144.0]
+  ; Coaxial r=55.5 knee barrel keeps RS03 (r=53.5) fully enclosed with a uniform 2 mm wrap reveal
+  [let knee_drum [pipe [cylinder 55.5 78.0]
     [rotate -90.0 0.0 0.0]
-    [translate -48.0 [- yc 72.0] [- LEG_KNEE_Z 37.0]]]]
-  [pipe body [difference pit_cyl]]]]
+    [translate 0.0 [- yc 39.0] LEG_KNEE_Z]]]
+  [union [loft rings] knee_drum]]]
 
 ; ---- 3. Shin / Calf (Ø80 mm circular ankle collar -> athletic calf swell -> Knee clevis) ----
 ; Built strictly bottom-to-top (z_bot -> z_top, increasing Z).
 [let leg-shin-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
   [let z_bot [+ LEG_ANKLE_COL_Z 1.0]]
-  [let z_top [+ LEG_KNEE_Z 16.0]]
+  [let z_top [+ LEG_KNEE_Z 10.0]]
   [let n_rings 32]
   [let rings [map [fn [i]
     ; u = 0 at ankle collar, u = 1 at knee top; d = 1 - u runs top-down
@@ -123,18 +123,19 @@
     [let calf_u [clamp [/ [- d 0.08] 0.55] 0.0 1.0]]
     [let calf_bell [* [sin [* PI calf_u]] [sin [* PI calf_u]]]]
     [let taper [smoothstep [/ [- d 0.10] 0.90]]]
-    [let ax [* [+ 56.0 [* -16.0 taper] [* 11.0 calf_bell]] s_top]]
+    [let rear_tuck [smoothstep [/ [- u 0.72] 0.28]]]
+    [let ax [* [+ 56.0 [* -16.0 taper] [* 11.0 calf_bell] [* -11.0 rear_tuck]] s_top]]
     [let ay [* [+ 54.0 [* -14.0 taper] [* 4.5 calf_bell]] [+ 0.70 [* 0.30 s_top]]]]
-    [let cx [* -8.5 calf_bell]]
+    [let cx [+ [* -8.5 calf_bell] [* 10.0 rear_tuck]]]
     ; Exact circular Ø80 mm (R=40, n=2.0) at ankle collar (u=0) -> sculpted n=3.0 at upper shin
     [let n  [+ 2.0 [* 1.0 [smoothstep [/ u 0.45]]]]]
     [superellipse-sketch-z z cx yc ax ay n 44]]
     [range 0 [+ n_rings 1]]]]
   [let body [loft rings]]
-  ; Crisp full-wrap lymb-style knee socket reveal around the thigh knee drum
+  ; Coaxial knee socket reveal wrapping smoothly around the lower-thigh knee drum
   [let knee_cut [pipe [cylinder 57.5 144.0]
     [rotate -90.0 0.0 0.0]
-    [translate 4.0 [- yc 72.0] [+ LEG_KNEE_Z 6.0]]]]
+    [translate 0.0 [- yc 72.0] LEG_KNEE_Z]]]
   [pipe body [difference knee_cut]]]]
 
 ; ---- 4. Muni Orange Ankle Accent Ring (echoing neck & wrist chuk rings) ----

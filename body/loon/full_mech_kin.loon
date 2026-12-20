@@ -2,6 +2,11 @@
 ; + electronics + full locked PA12 shells, wired with real revolute joints for `vcad check-joint-range`.
 ; Every solid stays a separate part attached via fixed-joint so evaluation is instant (zero giant booleans).
 
+[material "satin_black"   0.071 0.071 0.075 0.00 0.55]
+[material "gunmetal"      0.200 0.210 0.230 0.75 0.35]
+[material "motor_dark"    0.140 0.150 0.170 0.60 0.40]
+[material "aluminium"     0.780 0.800 0.820 0.88 0.28]
+
 [use params [
   WAIST_YAW_Z WAIST_LEAN_Z
   WAIST_YAW_LO WAIST_YAW_HI WAIST_ROLL_LO WAIST_ROLL_HI WAIST_PITCH_LO WAIST_PITCH_HI

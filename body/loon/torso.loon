@@ -173,8 +173,8 @@
   [loft rings]]]
 
 ; ---- Concave-flared anatomical neck base (Z = 510 -> CHEST_NECK_Z = 536 mm) ----
-; Cubic concave trumpet flare from wide clavicle (R_y = 74 mm) into Ø92 mm (R = 46 mm)
-; mid-neck at CHEST_NECK_Z, matching human / Booster T2 / Unitree H2 curvature.
+; Cubic concave trumpet flare from wide clavicle into Ø78 -> Ø72 -> Ø78 mm (R = 39 mm ends)
+; collar at CHEST_NECK_Z, matching skul pro and human / Booster T2 / Unitree H2 curvature.
 [let concave-neck-flare [fn []
   [let z0 [- CLAVICLE_Z 10.0]]
   [let z1 CHEST_NECK_Z]
