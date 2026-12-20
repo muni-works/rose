@@ -85,7 +85,7 @@ struct Via {
     x: f64, y: f64, size: f64, drill: f64, net: usize,
 }
 struct Zone {
-    net: usize, layer: usize, pts: Vec<(f64, f64)>,
+    net: usize, layer: usize, pts: Vec<(f64, f64)>, fills: Vec<(f64, f64, f64, f64)>,
 }
 
 fn dist_pt_seg(px: f64, py: f64, x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
@@ -237,7 +237,28 @@ fn main() {
                         }
                     }
                 }
-                zones.push(Zone { net, layer, pts });
+                let mut fills = Vec::new();
+                for sub in item.as_list().unwrap() {
+                    if sub.tag() == Some("filled_polygon") {
+                        if let Some(pts_node) = sub.find("pts") {
+                            let mut fx0 = f64::MAX; let mut fx1 = f64::MIN;
+                            let mut fy0 = f64::MAX; let mut fy1 = f64::MIN;
+                            let mut cnt = 0usize;
+                            for pt in pts_node {
+                                if pt.tag() == Some("xy") {
+                                    let pl = pt.as_list().unwrap();
+                                    let x = f64_at(pl, 1);
+                                    let y = f64_at(pl, 2);
+                                    fx0 = fx0.min(x); fx1 = fx1.max(x);
+                                    fy0 = fy0.min(y); fy1 = fy1.max(y);
+                                    cnt += 1;
+                                }
+                            }
+                            if cnt >= 3 { fills.push((fx0, fy0, fx1, fy1)); }
+                        }
+                    }
+                }
+                zones.push(Zone { net, layer, pts, fills });
             }
             _ => {}
         }
@@ -455,7 +476,7 @@ fn main() {
         let outer_col = if is_back { (74, 158, 235) } else { (225, 82, 72) };
         let pour_col = if is_back { (45, 115, 195) } else { (185, 58, 52) };
 
-        // High-current outer copper pours (translucent hatched look)
+        // High-current outer copper pours (actual clearance-respecting filled polygons)
         for z in &zones {
             if z.layer != outer_layer || z.pts.len() < 4 { continue; }
             let mut minx = f64::MAX; let mut maxx = f64::MIN;
@@ -464,7 +485,13 @@ fn main() {
                 minx = minx.min(x); maxx = maxx.max(x);
                 miny = miny.min(y); maxy = maxy.max(y);
             }
-            draw_rect(&mut buf, minx, miny, maxx, maxy, pour_col, 0.32);
+            if z.fills.is_empty() {
+                draw_rect(&mut buf, minx, miny, maxx, maxy, pour_col, 0.32);
+            } else {
+                for &(fx0, fy0, fx1, fy1) in &z.fills {
+                    draw_rect(&mut buf, fx0, fy0, fx1, fy1, pour_col, 0.45);
+                }
+            }
             // Zone outline
             draw_rect(&mut buf, minx, miny, maxx, miny + 0.08, pour_col, 0.9);
             draw_rect(&mut buf, minx, maxy - 0.08, maxx, maxy, pour_col, 0.9);

@@ -276,6 +276,17 @@ impl Board {
     }
 }
 
+fn dist_seg_rect(s: &Seg, p: &Pad) -> f64 {
+    let mut best = f64::MAX;
+    for k in 0..=8 {
+        let t = k as f64 / 8.0;
+        let x = s.x1 + (s.x2 - s.x1) * t;
+        let y = s.y1 + (s.y2 - s.y1) * t;
+        best = best.min(dist_pt_rect(x, y, p.x, p.y, p.hx, p.hy));
+    }
+    best
+}
+
 fn route_4layer(
     board: &Board,
     net: usize,
@@ -284,10 +295,119 @@ fn route_4layer(
     trace_w: f64,
     clr: f64,
     avoid_pads: &[(f64, f64)],
-) -> Option<(Vec<Seg>, Vec<Via>)> {
+) -> Result<(Vec<Seg>, Vec<Via>), (f64, f64, f64, f64)> {
     let half_w = trace_w * 0.5;
     let via_d = 0.40;
     let via_drill = 0.20;
+    let vr = via_d * 0.5;
+    let hr = via_drill * 0.5;
+
+    // Pre-rasterize obstacle masks for O(1) A* neighbor & via lookups
+    let plane = GX * GY;
+    let mut blk_pt = vec![0u8; NLAYERS * plane];
+    let mut blk_via = vec![0u8; plane];
+    let edge_pt = 0.25 + half_w;
+    let edge_via = 0.25 + vr;
+    let gx_min_p = (edge_pt / GRID_MM).ceil() as usize;
+    let gx_max_p = ((BOARD_W - edge_pt) / GRID_MM).floor() as usize;
+    let gy_min_p = (edge_pt / GRID_MM).ceil() as usize;
+    let gy_max_p = ((BOARD_H - edge_pt) / GRID_MM).floor() as usize;
+    let gx_min_v = (edge_via / GRID_MM).ceil() as usize;
+    let gx_max_v = ((BOARD_W - edge_via) / GRID_MM).floor() as usize;
+    let gy_min_v = (edge_via / GRID_MM).ceil() as usize;
+    let gy_max_v = ((BOARD_H - edge_via) / GRID_MM).floor() as usize;
+
+    for gy in 0..GY {
+        for gx in 0..GX {
+            let p_oob = gx < gx_min_p || gx > gx_max_p || gy < gy_min_p || gy > gy_max_p;
+            let v_oob = gx < gx_min_v || gx > gx_max_v || gy < gy_min_v || gy > gy_max_v;
+            if p_oob {
+                for l in 0..NLAYERS { blk_pt[l * plane + gy * GX + gx] = 1; }
+            }
+            if v_oob { blk_via[gy * GX + gx] = 1; }
+        }
+    }
+    let mark_box = |x0: f64, x1: f64, y0: f64, y1: f64| -> (usize, usize, usize, usize) {
+        let ix0 = (x0 / GRID_MM).floor().max(0.0) as usize;
+        let ix1 = ((x1 / GRID_MM).ceil() as usize).min(GX - 1);
+        let iy0 = (y0 / GRID_MM).floor().max(0.0) as usize;
+        let iy1 = ((y1 / GRID_MM).ceil() as usize).min(GY - 1);
+        (ix0, ix1, iy0, iy1)
+    };
+    for p in &board.pads {
+        if p.net == net { continue; }
+        let m_pt = half_w + clr;
+        let m_h = if p.drill > 0.0 { p.drill * 0.5 + half_w + 0.095 } else { 0.0 };
+        let m_v = vr + clr;
+        let m_vh = if p.drill > 0.0 { hr + p.drill * 0.5 + 0.155 } else { 0.0 };
+        let rmax = (p.hx.max(p.hy) + m_v).max(m_vh).max(m_h);
+        let (ix0, ix1, iy0, iy1) = mark_box(p.x - rmax, p.x + rmax, p.y - rmax, p.y + rmax);
+        for gy in iy0..=iy1 {
+            let wy = gy as f64 * GRID_MM;
+            for gx in ix0..=ix1 {
+                let wx = gx as f64 * GRID_MM;
+                let dr = dist_pt_rect(wx, wy, p.x, p.y, p.hx, p.hy);
+                let dc = if p.drill > 0.0 { (wx - p.x).hypot(wy - p.y) } else { f64::MAX };
+                if dr < m_pt {
+                    for l in 0..NLAYERS {
+                        if p.layers[l] { blk_pt[l * plane + gy * GX + gx] = 1; }
+                    }
+                }
+                if dc < m_h {
+                    for l in 0..NLAYERS { blk_pt[l * plane + gy * GX + gx] = 1; }
+                }
+                if dr < m_v || dc < m_vh {
+                    blk_via[gy * GX + gx] = 1;
+                }
+            }
+        }
+    }
+    for s in &board.segs {
+        if s.net == net { continue; }
+        let m_pt = half_w + s.width * 0.5 + clr;
+        let m_v = (vr + s.width * 0.5 + clr).max(hr + s.width * 0.5 + 0.095);
+        let m_pt2 = m_pt * m_pt;
+        let m_v2 = m_v * m_v;
+        let rmax = m_pt.max(m_v);
+        let (ix0, ix1, iy0, iy1) = mark_box(
+            s.x1.min(s.x2) - rmax, s.x1.max(s.x2) + rmax,
+            s.y1.min(s.y2) - rmax, s.y1.max(s.y2) + rmax,
+        );
+        for gy in iy0..=iy1 {
+            let wy = gy as f64 * GRID_MM;
+            for gx in ix0..=ix1 {
+                let wx = gx as f64 * GRID_MM;
+                let d2 = dist_pt_seg_sq(wx, wy, s.x1, s.y1, s.x2, s.y2);
+                if d2 < m_pt2 { blk_pt[s.layer * plane + gy * GX + gx] = 1; }
+                if d2 < m_v2 { blk_via[gy * GX + gx] = 1; }
+            }
+        }
+    }
+    for v in &board.vias {
+        if v.net == net { continue; }
+        let m_pt = (half_w + v.size * 0.5 + clr).max(half_w + v.drill * 0.5 + 0.095);
+        let m_v = (vr + v.size * 0.5 + clr).max(hr + v.drill * 0.5 + 0.155);
+        let rmax = m_pt.max(m_v);
+        let (ix0, ix1, iy0, iy1) = mark_box(v.x - rmax, v.x + rmax, v.y - rmax, v.y + rmax);
+        for gy in iy0..=iy1 {
+            let wy = gy as f64 * GRID_MM;
+            for gx in ix0..=ix1 {
+                let wx = gx as f64 * GRID_MM;
+                let d = (wx - v.x).hypot(wy - v.y);
+                if d < m_pt {
+                    for l in 0..NLAYERS { blk_pt[l * plane + gy * GX + gx] = 1; }
+                }
+                if d < m_v { blk_via[gy * GX + gx] = 1; }
+            }
+        }
+    }
+    // Same-net vias allow free layer transition
+    for v in &board.vias {
+        if v.net != net { continue; }
+        let gx = (v.x / GRID_MM).round() as usize;
+        let gy = (v.y / GRID_MM).round() as usize;
+        if gx < GX && gy < GY { blk_via[gy * GX + gx] = 0; }
+    }
 
     let mut src_nodes: Vec<(u32, f64, f64, usize)> = Vec::new();
     let mut tgt_set: HashMap<u32, (f64, f64, usize)> = HashMap::new();
@@ -331,7 +451,7 @@ fn route_4layer(
 
     if src_nodes.is_empty() || tgt_set.is_empty() {
         println!("  empty endpoints: src={} tgt={}", src_nodes.len(), tgt_set.len());
-        return None;
+        return Err((0.0, 0.0, 0.0, 0.0));
     }
 
     let tgt_pts: Vec<(usize, usize)> = tgt_set.keys().map(|&n| {
@@ -382,7 +502,7 @@ fn route_4layer(
             break;
         }
         exp += 1;
-        if exp > 80_000 {
+        if exp > 1_000_000 {
             break;
         }
         let (l, gx, gy) = decode(node);
@@ -396,15 +516,19 @@ fn route_4layer(
             if nx < 1 || nx >= (GX - 1) as isize || ny < 1 || ny >= (GY - 1) as isize {
                 continue;
             }
+            let nnode = encode(l, nx as usize, ny as usize);
+            if blk_pt[nnode as usize] != 0 {
+                continue;
+            }
             let nwx = nx as f64 * GRID_MM;
             let nwy = ny as f64 * GRID_MM;
-            if !board.point_ok(nwx, nwy, l, net, half_w, clr) {
-                continue;
+            if dx != 0 && dy != 0 {
+                let c1 = encode(l, nx as usize, gy) as usize;
+                let c2 = encode(l, gx, ny as usize) as usize;
+                if (blk_pt[c1] != 0 || blk_pt[c2] != 0) && !board.point_ok((wx + nwx) * 0.5, (wy + nwy) * 0.5, l, net, half_w, clr) {
+                    continue;
+                }
             }
-            if dx != 0 && dy != 0 && !board.point_ok((wx + nwx) * 0.5, (wy + nwy) * 0.5, l, net, half_w, clr) {
-                continue;
-            }
-            let nnode = encode(l, nx as usize, ny as usize);
             let mut extra = 0u32;
             if l == 0 && !avoid_pads.is_empty() {
                 for &(ax, ay) in avoid_pads {
@@ -421,8 +545,7 @@ fn route_4layer(
             }
         }
 
-        let same_net_via = board.vias.iter().any(|v| v.net == net && (v.x - wx).hypot(v.y - wy) < 0.06);
-        if same_net_via || board.via_ok(wx, wy, net, via_d, via_drill, clr) {
+        if blk_via[gy * GX + gx] == 0 {
             for nl in 0..NLAYERS {
                 if nl == l {
                     continue;
@@ -444,22 +567,25 @@ fn route_4layer(
         }
     }
 
-    if goal.is_none() {
-        let mut bx = (f64::INFINITY, f64::NEG_INFINITY, f64::INFINITY, f64::NEG_INFINITY);
-        let mut layers_hit = [0usize; 4];
-        for (idx, &gs) in g_score.iter().enumerate() {
-            if gs < u32::MAX {
-                let (l, gx, gy) = decode(idx as u32);
-                layers_hit[l] += 1;
-                let wx = gx as f64 * GRID_MM;
-                let wy = gy as f64 * GRID_MM;
-                bx.0 = bx.0.min(wx); bx.1 = bx.1.max(wx);
-                bx.2 = bx.2.min(wy); bx.3 = bx.3.max(wy);
+    let gnode = match goal {
+        Some(g) => g,
+        None => {
+            let mut bx = (f64::INFINITY, f64::NEG_INFINITY, f64::INFINITY, f64::NEG_INFINITY);
+            let mut layers_hit = [0usize; 4];
+            for (idx, &gs) in g_score.iter().enumerate() {
+                if gs < u32::MAX {
+                    let (l, gx, gy) = decode(idx as u32);
+                    layers_hit[l] += 1;
+                    let wx = gx as f64 * GRID_MM;
+                    let wy = gy as f64 * GRID_MM;
+                    bx.0 = bx.0.min(wx); bx.1 = bx.1.max(wx);
+                    bx.2 = bx.2.min(wy); bx.3 = bx.3.max(wy);
+                }
             }
+            println!("  [dbg] net={} exp={} (src={} tgt={}) box=({:.2}..{:.2},{:.2}..{:.2}) L={:?}", net, exp, src_nodes.len(), tgt_set.len(), bx.0, bx.1, bx.2, bx.3, layers_hit);
+            return Err(bx);
         }
-        println!("  [dbg] net={} exp={} (src={} tgt={}) box=({:.2}..{:.2},{:.2}..{:.2}) L={:?}", net, exp, src_nodes.len(), tgt_set.len(), bx.0, bx.1, bx.2, bx.3, layers_hit);
-    }
-    let gnode = goal?;
+    };
     let mut path = Vec::new();
     let mut cur = gnode;
     while cur != u32::MAX {
@@ -533,7 +659,7 @@ fn route_4layer(
             segs.push(Seg { x1: wx, y1: wy, x2: ax, y2: ay, width: trace_w, layer: al, net });
         }
     }
-    Some((segs, vias))
+    Ok((segs, vias))
 }
 
 fn main() {
@@ -654,14 +780,7 @@ fn main() {
         if a.net != gnd_net {
             for p in &board.pads {
                 if p.net == a.net || !p.layers[a.layer] { continue; }
-                let dx1 = (a.x1 - p.x).abs() - p.hx;
-                let dy1 = (a.y1 - p.y).abs() - p.hy;
-                let d1 = dx1.max(0.0).hypot(dy1.max(0.0));
-                let dx2 = (a.x2 - p.x).abs() - p.hx;
-                let dy2 = (a.y2 - p.y).abs() - p.hy;
-                let d2 = dx2.max(0.0).hypot(dy2.max(0.0));
-                let dm = dist_pt_seg_sq(p.x, p.y, a.x1, a.y1, a.x2, a.y2).sqrt() - p.hx.min(p.hy);
-                if d1.min(d2).min(dm) - a.width * 0.5 <= 0.0 {
+                if dist_seg_rect(a, p) - a.width * 0.5 <= 0.0 {
                     bad_seg_idx.insert(i);
                 }
             }
@@ -794,55 +913,80 @@ fn main() {
                     }
                 }
                 let (ia, ib, pi, pj, _) = best_pair;
-                let src = islands[ia].1.clone();
-                let tgt = islands[ib].1.clone();
-                let pad_a = islands[ia].0[pi].clone();
-                let pad_b = islands[ib].0[pj].clone();
+                let (mut src, mut tgt) = (islands[ia].1.clone(), islands[ib].1.clone());
+                let (mut pad_a, mut pad_b) = (islands[ia].0[pi].clone(), islands[ib].0[pj].clone());
+                if src.len() > tgt.len() {
+                    std::mem::swap(&mut src, &mut tgt);
+                    std::mem::swap(&mut pad_a, &mut pad_b);
+                }
                 println!("[Pass {}] Routing {} ({} islands, d={:.2} mm)...", pass, target_name, islands.len(), best_pair.4);
-                if let Some((rs, rv)) = route_4layer(&board, net, &src, &tgt, 0.090, 0.088, &[]) {
-                    let in1_cnt = rs.iter().filter(|s| s.layer == 1).count();
-                    println!("[OK DIRECT] {} (+{} segs [{} on In1.Cu], +{} vias)", target_name, rs.len(), in1_cnt, rv.len());
-                    board.segs.extend(rs);
-                    board.vias.extend(rv);
-                    continue;
+                let mut pocket = match route_4layer(&board, net, &src, &tgt, 0.090, 0.088, &[]) {
+                    Ok((rs, rv)) => {
+                        let in1_cnt = rs.iter().filter(|s| s.layer == 1).count();
+                        println!("[OK DIRECT] {} (+{} segs [{} on In1.Cu], +{} vias)", target_name, rs.len(), in1_cnt, rv.len());
+                        board.segs.extend(rs);
+                        board.vias.extend(rv);
+                        continue;
+                    }
+                    Err(bx) => bx,
+                };
+                // If forward search expanded a large area (>8 mm wide), check the reverse end to see if THAT end is tightly boxed in!
+                if (pocket.1 - pocket.0) > 8.0 {
+                    if let Err(rbx) = route_4layer(&board, net, &tgt, &src, 0.090, 0.088, &[]) {
+                        if (rbx.1 - rbx.0) < (pocket.1 - pocket.0) {
+                            pocket = rbx;
+                            std::mem::swap(&mut src, &mut tgt);
+                            std::mem::swap(&mut pad_a, &mut pad_b);
+                        }
+                    }
                 }
                 let npads = [&pad_a, &pad_b];
+                let (bx0, bx1, by0, by1) = if pocket.0.is_finite() && (pocket.1 - pocket.0) < 8.0 {
+                    (pocket.0 - 0.65, pocket.1 + 0.65, pocket.2 - 0.65, pocket.3 + 0.65)
+                } else {
+                    (pad_a.x.min(pad_b.x) - 1.5, pad_a.x.max(pad_b.x) + 1.5, pad_a.y.min(pad_b.y) - 1.5, pad_a.y.max(pad_b.y) + 1.5)
+                };
 
-        // Find segments near EITHER pad that may be boxing in the escape
-        let mut nearby: Vec<(f64, usize)> = Vec::new();
-        for (si, s) in board.segs.iter().enumerate() {
-            if s.net == net || s.net == gnd_net {
-                continue;
-            }
-            let d0 = dist_pt_seg_sq(npads[0].x, npads[0].y, s.x1, s.y1, s.x2, s.y2).sqrt();
-            let d1 = dist_pt_seg_sq(npads[1].x, npads[1].y, s.x1, s.y1, s.x2, s.y2).sqrt();
-            let d = d0.min(d1);
-            if d < 1.5 {
-                nearby.push((d, si));
+        // Find all non-GND segments and vias bordering the boxed-in pocket
+        let mut net_score: HashMap<usize, usize> = HashMap::new();
+        for s in &board.segs {
+            if s.net == net || s.net == gnd_net { continue; }
+            let sx0 = s.x1.min(s.x2); let sx1 = s.x1.max(s.x2);
+            let sy0 = s.y1.min(s.y2); let sy1 = s.y1.max(s.y2);
+            if sx1 >= bx0 && sx0 <= bx1 && sy1 >= by0 && sy0 <= by1 {
+                *net_score.entry(s.net).or_default() += 2;
             }
         }
-        nearby.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+        for v in &board.vias {
+            if v.net == net || v.net == gnd_net { continue; }
+            if v.x >= bx0 && v.x <= bx1 && v.y >= by0 && v.y <= by1 {
+                *net_score.entry(v.net).or_default() += 3;
+            }
+        }
+        let mut ranked: Vec<(usize, usize)> = net_score.into_iter().collect();
+        ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
 
         let mut solved = false;
-        let mut victim_nets: Vec<usize> = Vec::new();
-        for &(_, si) in &nearby {
-            let vn = board.segs[si].net;
-            if !victim_nets.contains(&vn) {
-                victim_nets.push(vn);
-            }
-        }
+        let victim_nets: Vec<usize> = ranked.into_iter().map(|(n, _)| n).collect();
 
         let mut subsets: Vec<Vec<usize>> = Vec::new();
-        for &v in &victim_nets {
+        for &v in victim_nets.iter().take(10) {
             subsets.push(vec![v]);
         }
-        for i in 0..victim_nets.len().min(6) {
-            for j in (i + 1)..victim_nets.len().min(6) {
+        for i in 0..victim_nets.len().min(7) {
+            for j in (i + 1)..victim_nets.len().min(7) {
                 subsets.push(vec![victim_nets[i], victim_nets[j]]);
             }
         }
-        subsets.truncate(16);
-        println!("  victim_nets={:?}", &victim_nets[..victim_nets.len().min(8)]);
+        for i in 0..victim_nets.len().min(4) {
+            for j in (i + 1)..victim_nets.len().min(4) {
+                for k in (j + 1)..victim_nets.len().min(4) {
+                    subsets.push(vec![victim_nets[i], victim_nets[j], victim_nets[k]]);
+                }
+            }
+        }
+        subsets.truncate(28);
+        println!("  pocket=({:.2}..{:.2},{:.2}..{:.2}) victims={:?}", bx0, bx1, by0, by1, &victim_nets[..victim_nets.len().min(10)]);
 
         for rip_vias in [false, true] {
         if solved { break; }
@@ -851,11 +995,14 @@ fn main() {
             let orig_vias = board.vias.clone();
             let mut ripped: Vec<(usize, Seg)> = Vec::new();
             let mut kept_segs: Vec<Seg> = Vec::new();
+            let (rx0, rx1, ry0, ry1) = (bx0 - 0.5, bx1 + 0.5, by0 - 0.5, by1 + 0.5);
             for (si, s) in board.segs.iter().enumerate() {
                 if sub.contains(&s.net) {
+                    let sx0 = s.x1.min(s.x2); let sx1 = s.x1.max(s.x2);
+                    let sy0 = s.y1.min(s.y2); let sy1 = s.y1.max(s.y2);
                     let d0 = dist_pt_seg_sq(npads[0].x, npads[0].y, s.x1, s.y1, s.x2, s.y2).sqrt();
                     let d1 = dist_pt_seg_sq(npads[1].x, npads[1].y, s.x1, s.y1, s.x2, s.y2).sqrt();
-                    if d0.min(d1) < 1.5 {
+                    if (sx1 >= rx0 && sx0 <= rx1 && sy1 >= ry0 && sy0 <= ry1) || d0.min(d1) < 1.5 {
                         ripped.push((si, s.clone()));
                         continue;
                     }
@@ -867,13 +1014,13 @@ fn main() {
                 if rip_vias && sub.contains(&v.net) {
                     let d0 = (v.x - npads[0].x).hypot(v.y - npads[0].y);
                     let d1 = (v.x - npads[1].x).hypot(v.y - npads[1].y);
-                    if d0.min(d1) < 1.6 {
+                    if (v.x >= rx0 && v.x <= rx1 && v.y >= ry0 && v.y <= ry1) || d0.min(d1) < 1.6 {
                         continue;
                     }
                 }
                 kept_vias.push(v.clone());
             }
-            if ripped.is_empty() {
+            if ripped.is_empty() && kept_vias.len() == orig_vias.len() {
                 continue;
             }
             board.segs = kept_segs;
@@ -884,7 +1031,7 @@ fn main() {
                 .filter(|p| sub.contains(&p.net))
                 .map(|p| (p.x, p.y))
                 .collect();
-            if let Some((rs, rv)) = route_4layer(&board, net, &src, &tgt, 0.090, 0.088, &avoid_pads) {
+            if let Ok((rs, rv)) = route_4layer(&board, net, &src, &tgt, 0.090, 0.088, &avoid_pads) {
                 for s in &rs {
                     board.segs.push(s.clone());
                 }
@@ -981,7 +1128,7 @@ fn main() {
                         if a.len() > b.len() {
                             std::mem::swap(&mut a, &mut b);
                         }
-                        if let Some((vs, vv)) = route_4layer(&board, vn, &a, &b, 0.090, 0.088, &[]) {
+                        if let Ok((vs, vv)) = route_4layer(&board, vn, &a, &b, 0.090, 0.088, &[]) {
                             for s in &vs {
                                 board.segs.push(s.clone());
                                 v_added_s.push(s.clone());
