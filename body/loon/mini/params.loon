@@ -81,19 +81,19 @@
 [let HIP_DRUM_R [+ RS06_R 2.5]]         ; 46.5 mm
 
 ; ---- Torso / shoulder layout (lymb mini RS03 J1, 10 deg canted flank) ----
-[let SHOULDER_Z 205.0]                  ; RS03 flank pivot (z in [151.5, 258.5]; +85.5 mm bay below J1)
+[let SHOULDER_Z 206.0]                  ; RS03 flank pivot (z in [152.5, 259.5]; +86.5 mm bay below J1)
 [let J1_CANT_DEG 10.0]                  ; downward cant so shoulders drop naturally & arms hang vertical
-[let FLANK_Y 116.0]                     ; 232 mm chest width (~360 mm bideltoid w/ lymb mini)
+[let FLANK_Y 120.0]                     ; 240 mm chest width (~370 mm bideltoid w/ lymb mini)
 [let J1_DRUM_R 53.5]                    ; lymb mini RS03 OD/2 (8x M4 Ø98 BCD)
 [let J1_BORE_R 54.5]                    ; +1 mm radial clearance behind flank
 [let J1_OPEN_R 50.5]                    ; flank breathing opening
 [let J1_BEZEL_R 54.0]
 [let CHEST_ZB 78.0]                     ; sculpted lower torso hem wrapping waist reveal collar
-[let CLAVICLE_Z 272.0]                  ; low-clavicle pec-ledge crown (+13.5 mm over RS03)
-[let CHEST_NECK_Z 288.0]                ; top of concave neck flare meeting skul mini collar
+[let CLAVICLE_Z 272.0]                  ; low-clavicle pec-ledge crown (+12.5 mm over RS03)
+[let CHEST_NECK_Z 294.0]                ; top of concave neck flare meeting skul mini collar (~22 mm neck)
 [let CHEST_X0 -66.0]
 [let CHEST_X1  74.0]
-[let CHEST_WCOL 0.85]                   ; subtle ~15% rib-to-waist taper (194 mm -> 228 mm)
+[let CHEST_WCOL 0.72]                   ; athletic ~28% V-taper (173 mm lower ribs -> 240 mm chest)
 [let CHEST_RB 48.0]
 
 ; ---- skul mini neck interface (synced to skul/head/desk/SKUL.md) ----

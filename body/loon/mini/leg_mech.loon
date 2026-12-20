@@ -53,8 +53,8 @@
   [let ankle_yoke [pipe y_outer [difference pocket_x] [difference pocket_y]]]
 
   ; ---- 4. Dual calf RS00 cranks + M6 steel heims + 7075 pushrods + jam collars ----
-  [let z_m1 -380.0] [let x_m1 -4.0]
-  [let z_m2 -444.0] [let x_m2  4.0]
+  [let z_m1 -402.0] [let x_m1 -2.0]
+  [let z_m2 -466.0] [let x_m2  2.0]
   [let crk_1 [hull [cyl-y x_m1 [- yc 28.0] z_m1 7.0 5.0] [cyl-y [- x_m1 22.0] [- yc 28.0] z_m1 6.0 5.0]]]
   [let crk_2 [hull [cyl-y x_m2 [+ yc 23.0] z_m2 7.0 5.0] [cyl-y [- x_m2 22.0] [+ yc 23.0] z_m2 6.0 5.0]]]
   [let heim_1t [cyl-y [- x_m1 22.0] [- yc 32.0] z_m1 5.5 7.0]]
@@ -67,7 +67,7 @@
   [let jam_2 [cyl-z [- x_m2 22.0] [+ yc 22.0] [+ LEG_ANKLE_Z 20.0] 5.2 6.0]]
 
   ; ---- 5. Folded foot sole plate + twin ankle clevis gussets (5052-H32, zero floating foot!) ----
-  [let foot_base [bx -40.0 [- yc 30.0] [+ LEG_SOLE_Z 12.0] 98.0 [+ yc 30.0] [+ LEG_SOLE_Z 12.0 T]]]
+  [let foot_base [bx -34.0 [- yc 28.0] [+ LEG_SOLE_Z 12.0] 86.0 [+ yc 28.0] [+ LEG_SOLE_Z 12.0 T]]]
   [let gus_l [bx -18.0 [+ yc 20.0] [+ LEG_SOLE_Z 12.0 T] 18.0 [+ yc 20.0 T] [- LEG_ANKLE_Z 10.0]]]
   [let gus_r [bx -18.0 [- yc 20.0 T] [+ LEG_SOLE_Z 12.0 T] 18.0 [- yc 20.0] [- LEG_ANKLE_Z 10.0]]]
   [let foot_plate [fold-u #[foot_base gus_l gus_r]]]
@@ -84,10 +84,10 @@
   [let y_out_m  [* sy [+ HIP_PITCH_Y 23.0]]]
   [let torc_hp  [torc-disc-y 0.0 [+ y_out_t [* sy 6.0]] HIP_PITCH_Z TORC_PRO_R]]
   [let torc_kn  [torc-disc-y 0.0 [+ y_out_t [* sy 6.0]] LEG_KNEE_Z TORC_PRO_R]]
-  [let torc_ank [torc-disc-y 0.0 [+ y_out_m [* sy 6.0]] -412.0 TORC_MINI_R]]
+  [let torc_ank [torc-disc-y 0.0 [+ y_out_m [* sy 6.0]] -434.0 TORC_MINI_R]]
   [let st_hp    [torc-standoffs-y 0.0 [if [> sy 0.0] y_out_t [- y_out_t 6.0]] HIP_PITCH_Z TORC_PRO_BCD 6.0 TORC_PTS_28]]
   [let st_kn    [torc-standoffs-y 0.0 [if [> sy 0.0] y_out_t [- y_out_t 6.0]] LEG_KNEE_Z TORC_PRO_BCD 6.0 TORC_PTS_28]]
-  [let st_ank   [torc-standoffs-y 0.0 [if [> sy 0.0] y_out_m [- y_out_m 6.0]] -412.0 TORC_MINI_BCD 6.0 TORC_PTS_45]]
+  [let st_ank   [torc-standoffs-y 0.0 [if [> sy 0.0] y_out_m [- y_out_m 6.0]] -434.0 TORC_MINI_BCD 6.0 TORC_PTS_45]]
 
   #[
     thigh_ch shin_ch ankle_yoke foot_plate

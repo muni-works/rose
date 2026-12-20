@@ -14,11 +14,13 @@
 [material "gunmetal"      0.200 0.210 0.230 0.75 0.35]
 [material "accent_orange" 1.000 0.144 0.000 0.00 0.35]
 
-; Minimal skul mini silhouette stub (Ø64 neck collar + seated ~106 mm head dome, zero scale quirk)
+; Proportional skul mini silhouette stub (Ø64 neck collar + smooth 146.6 mm ovoid -> ~1058 mm total)
 [let skul-mini-stub
   [union
-    [pipe [cylinder 32.0 34.0] [translate NECK_X 0.0 [- CHEST_NECK_Z 2.0]]]
-    [pipe [sphere 53.0] [translate [+ NECK_X 4.0] 0.0 [+ CHEST_NECK_Z 66.0]]]]]
+    [pipe [cylinder 32.0 30.0] [translate NECK_X 0.0 [- CHEST_NECK_Z 2.0]]]
+    [hull
+      [pipe [sphere 53.0] [translate [+ NECK_X 4.0] 0.0 [+ CHEST_NECK_Z 55.0]]]
+      [pipe [sphere 53.0] [translate [+ NECK_X 4.0] 0.0 [+ CHEST_NECK_Z 93.6]]]]]]
 
 [assembly
   #[

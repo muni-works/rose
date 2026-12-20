@@ -17,8 +17,8 @@
 [let pelvis-blank [fn []
   [let z_bot [- HIP_ROLL_Z RS06_R 5.0]]          ; -79.0
   [let z_top PELVIS_TOP_Z]                       ;  66.0
-  [let hy_base 95.5]                             ; sleek athletic width hugging RS06 stators (|y| <= 92)
-  [let hy_top 58.0]                              ; tight waist taper meeting waist yaw collar
+  [let hy_base 92.5]                             ; sleek athletic hip width (clears RS06 |y|<=92)
+  [let hy_top 85.0]                              ; clean athletic meet with waist (no pear pinch!)
   [let n_rings 42]
   [let rings [map [fn [i]
     [let u [+ 0.008 [* 0.986 [/ [* 1.0 i] n_rings]]]]
@@ -28,10 +28,10 @@
       [sqrt [max2 0.04 [- 1.0 [* b b]]]]
       1.0]]
     [let s_up [s5 [/ [- z -22.0] [- z_top -22.0]]]]
-    [let f_top [if [> z [- z_top 14.0]]
+    [let f_top [if [> z [- z_top 8.0]]
       [do
-        [let v [/ [- z [- z_top 14.0]] 14.0]]
-        [- 1.0 [* 0.10 v v]]]
+        [let v [/ [- z [- z_top 8.0]] 8.0]]
+        [- 1.0 [* 0.03 v v]]]
       1.0]]
     [let x_lo_raw [+ -51.5 [* -5.5 [s5 [/ [- z -44.0] 96.0]]]]]
     [let x_hi_raw [+  54.0 [* -6.0 s_up]]]
