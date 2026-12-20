@@ -6,10 +6,16 @@
 //! - `ui`: `SW1` 1-button + 4-LED edge fuel-gauge state machine (`D8`, `D10`–`D12`)
 //! - `hdq`: `PACK_HDQ` single-wire telemetry frame encoder/decoder with SMBus CRC-8
 
+pub mod board;
+pub mod bq25713;
+pub mod bq76952;
+pub mod controller;
+pub mod hal;
 pub mod hdq;
 pub mod recorder;
 pub mod rint;
 pub mod ui;
+pub mod w25q32;
 
 /// Hardware fault bitmask mirrored from BQ76952 Safety Status A/B + BQ25713 PROCHOT.
 #[derive(Copy, Clone, Debug, Default, Eq, PartialEq)]
