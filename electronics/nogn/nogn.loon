@@ -441,7 +441,10 @@
 ;; No PoE, no RJ45: the module's GbE MDI pins are unused. Head wakes when 48 V appears.
 [part "J800" "Connector_Generic:Conn_01x10" "neck: chuk head plate (48V 48V GND GND CANH CANL EN ESTOP T1_P T1_N)" "Connector_JST:JST_GH_SM10B-GHS-TB_1x10-1MP_P1.25mm_Horizontal"
   #["1" "CHUK_48V" "2" "CHUK_48V" "3" "GND" "4" "GND" "5" "CANH" "6" "CANL" "7" "CHUK_EN" "8" "ESTOP" "9" "T1_P" "10" "T1_N"]]
-[part "D808" "Device:D_TVS" "SMAJ58A" "Diode_SMD:D_SMA" #["1" "GND" "2" "CHUK_48V"]]
+;; SMAJ51A (D_SMA): Vrwm=51 V, Vbr=56.7-62.7 V clears 12S pack (50.4 V) and torc brake band (52.5-55 V),
+;; Vc<=73 V at Port 5 IOC (2.5 A) stays under TPS26631 75 V 10 ms transient abs max (full 4.9 A 10/1000us surge
+;; reaches 82.4 V; hard <67 V DC clamp at high surge would need an SMC foldback TVS like SMDJ51CA-N on rev B).
+[part "D808" "Device:D_TVS" "SMAJ51A" "Diode_SMD:D_SMA" #["1" "GND" "2" "CHUK_48V"]]
 [cfp "C804" "100n 100V" C0603 "CHUK_48V" "GND"]
 ;; 60 V eFuse, TPS26631 (SLVSDG2, auto-retry): IN CHUK_48V -> OUT VWIDE (feeds the LM5145 as before).
 ;; EN from chuk (mate-last) drives SHDN: off until the plate is fully seated. UVLO on ~36 V (1.2 V ref:
@@ -472,10 +475,10 @@
 [r "R834" "60.4R 1%" "CANH" "CAN_SPLIT"]
 [r "R835" "60.4R 1%" "CAN_SPLIT" "CANL"]
 [c "C808" "4.7n" "CAN_SPLIT" "GND"]
-;; ESTOP: the torso pulls ESTOP up; high = stop. The head holds it low to run: open contact, unpowered head or a
-;; crashed module (GPIO00 low by its pull-down) all read as stop. BSS138 at a 1.8 V gate is marginal: swap to a
-;; 1.5 V-rated FET (OPEN).
-[part "Q800" "Transistor_FET:BSS138" "BSS138 ESTOP run" "Package_TO_SOT_SMD:SOT-23" #["1" "ESTOP_RUN_1V8" "2" "GND" "3" "ESTOP"]]
+;; ESTOP: the torso pulls ESTOP up (+3V3 / 10k on nerv); high = stop. The head holds it low to run: open contact,
+;; unpowered head or a crashed module (GPIO00 low by its pull-down) all read as stop. NX3008NBK (SOT-23, 1=G 2=S 3=D,
+;; 30 V, 400 mA, 2 kV ESD) is spec'd at Vgs=1.8 V (Rds(on) 2.0R typ / 2.8R max @ 10 mA).
+[part "Q800" "Transistor_FET:BSS138" "NX3008NBK ESTOP run" "Package_TO_SOT_SMD:SOT-23" #["1" "ESTOP_RUN_1V8" "2" "GND" "3" "ESTOP"]]
 [r "R836" "100k" "ESTOP_RUN_1V8" "GND"]
 ;; 100BASE-T1 neck link: hub DN3 -> LAN7801 USB-Ethernet (DS00002123F; Linux lan78xx) -> RGMII 3.3 V ->
 ;; DP83TC812S (SNLS654D) -> MDI -> GH-10 T1_P/T1_N. USB3 pins unused (hub is USB2: falls back to HS, ~100 Mbit/s is
@@ -674,7 +677,7 @@
 [EcadPlaceBack "C52" 51.22 22.09 0.0]
 [EcadPlace "C53" 53.78 24.67 0.0]
 [EcadPlaceBack "C54" 28.71 18.30 0.0]
-[EcadPlace "C55" 40.38 2.39 0.0]
+[EcadPlace "C55" 38.87 2.70 270.0]
 [EcadPlace "C60" 1.85 21.21 270.0]
 [EcadPlaceBack "C61" 16.68 31.44 270.0]
 [EcadPlaceBack "C62" 13.64 42.04 0.0]

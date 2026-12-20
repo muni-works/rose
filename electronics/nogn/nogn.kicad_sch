@@ -36728,7 +36728,7 @@
 					)
 				)
 			)
-			(property "Value" "SMAJ58A"
+			(property "Value" "SMAJ51A"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -39552,7 +39552,7 @@
 					)
 				)
 			)
-			(property "Value" "BSS138 ESTOP run"
+			(property "Value" "NX3008NBK ESTOP run"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -66021,7 +66021,7 @@
 				)
 			)
 		)
-		(property "Value" "SMAJ58A"
+		(property "Value" "SMAJ51A"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -67164,7 +67164,7 @@
 				)
 			)
 		)
-		(property "Value" "BSS138 ESTOP run"
+		(property "Value" "NX3008NBK ESTOP run"
 			(at 0 -3.81 0)
 			(effects
 				(font
