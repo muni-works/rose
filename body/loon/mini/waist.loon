@@ -1,0 +1,32 @@
+; waist.loon -- 1-DOF RS02 waist-yaw reveal collar for rose mini v2.
+; Bridges PELVIS_TOP_Z (66.0) cleanly into the lower chest skirt (CHEST_ZB = 78.0)
+; with a crisp recessed reveal seam + subtle Muni orange accent ring.
+
+[use params [
+  smoothstep
+  superellipse-sketch-z
+  RS02_R RS02_L PELVIS_TOP_Z WAIST_TOP_Z WAIST_YAW_Z
+  rs02-can-z
+]]
+
+; Outer yaw collar sleeve (clean superellipse waist transition)
+[let cover-waist [do
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] 10.0]]
+    [let z [+ [- PELVIS_TOP_Z 1.0] [* u [+ [- WAIST_TOP_Z PELVIS_TOP_Z] 4.0]]]]
+    [let s [smoothstep u]]
+    [let waist_dip [* -3.0 [sin [* 3.141592653589793 u]]]]
+    [let ax [+ 43.0 [* 4.0 s] waist_dip]]
+    [let ay [+ 53.0 [* 4.0 s] waist_dip]]
+    [let n  [+ 2.40 [* -0.15 s]]]
+    [superellipse-sketch-z z 0.0 0.0 ax ay n 40]]
+    [range 0 11]]]
+  [loft rings]]]
+
+; Crisp Muni orange reveal ring at waist yaw seam (z = 74 mm)
+[let waist-accent-ring
+  [difference
+    [pipe [cylinder 40.0 2.0] [translate 0.0 0.0 73.0]]
+    [pipe [cylinder 47.0 2.4] [translate 0.0 0.0 72.8]]]]
+
+[let motor-waist-yaw [pipe [rs02-can-z] [translate 0.0 0.0 WAIST_YAW_Z]]]

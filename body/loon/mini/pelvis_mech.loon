@@ -1,0 +1,97 @@
+; pelvis_mech.loon -- folded 3.175 mm 5052-H32 pelvis skeleton + CNC 6061 hip arms for rose mini v2.
+; Single-gauge press-brake construction (R_in = 1t, K = 0.44) inside Option D solid rear pelvis.
+; Carries:
+;   - 2x hip-roll RS06 (Ø88 x 64) at (+5.0, +-48.0, -30.0), 8 mm medial gap
+;   - 1x waist-yaw RS02 (Ø78.5 x 41.5) at (0, 0, +38.0) on folded upper bridge deck
+;   - 2x CNC 6061-T6 hip-roll arms sweeping strictly inside x in [-35.5, -26.5]
+;   - 3x torc pro (60 mm, A2.4 Ø48 BCD) on brass hex standoffs
+
+[use params [
+  RS06_R RS06_L RS06_HL RS02_R RS02_L RS02_HL
+  HIP_ROLL_X HIP_ROLL_Y HIP_ROLL_Z HIP_PITCH_X HIP_PITCH_Y HIP_PITCH_Z
+  WAIST_YAW_Z PELVIS_TOP_Z
+]]
+[use mech_helpers [
+  SHEET_T R_IN R_OUT
+  bx cyl-x cyl-y cyl-z cyl-x32 cyl-y32 cyl-z32 qbend-x qbend-y qbend-z fold-u
+  P4 P6 P8 bcd-x-at bcd-y-at bcd-z-at
+  M_RS06_STATOR_BCD M_RS06_OUT_BCD M_RS02_STATOR_BCD M_RS02_OUT_BCD
+  TORC_PRO_R TORC_PRO_BCD TORC_PTS_28
+  torc-disc-x torc-disc-z torc-standoffs-x torc-standoffs-z
+]]
+
+[let T SHEET_T]
+
+; ---- 1. Folded 5052-H32 pelvis main C-channel chassis ----
+; Front bulkhead web carries both hip-roll RS06 stators (x = +37..+40.2), bent 90 deg aft
+; into top deck (z = +14.0..+17.2) supporting waist-yaw RS02, plus central bend relief.
+[let pelvis-chassis-folded [do
+  [let x_f [+ HIP_ROLL_X RS06_HL]]              ; +37.0 (front face of hip-roll RS06)
+  [let x_b -22.0]
+  [let y0 -92.0] [let y1 92.0]
+  [let z_d [+ HIP_ROLL_Z RS06_R]]               ; +14.0 (RS06 top)
+  [let z_bot [- HIP_ROLL_Z 28.0]]               ; -58.0
+  [let web_f [bx x_f y0 z_bot [+ x_f T] y1 z_d]]
+  [let flange_top [bx x_b y0 z_d [+ x_f [- 0.0 R_IN]] [+ 0.0 34.0] [+ z_d T]]]
+  [let flange_top_r [bx x_b -34.0 z_d [+ x_f [- 0.0 R_IN]] y1 [+ z_d T]]]
+  ; Split upper deck with central 36 mm wire pass-through notch & bend relief
+  [let deck_l [bx x_b 18.0 z_d [+ x_f [- 0.0 R_IN]] y1 [+ z_d T]]]
+  [let deck_r [bx x_b y0 z_d [+ x_f [- 0.0 R_IN]] -18.0 [+ z_d T]]]
+  [let deck_mid [bx -12.0 -18.0 z_d [+ x_f [- 0.0 R_IN]] 18.0 [+ z_d T]]]
+  [let bend_l [qbend-y [- x_f R_IN] 18.0 74.0 [- z_d R_IN] 1.0 1.0]]
+  [let bend_r [qbend-y [- x_f R_IN] -92.0 74.0 [- z_d R_IN] 1.0 1.0]]
+  [let bore_l [cyl-x [- x_f 1.0] HIP_ROLL_Y HIP_ROLL_Z 14.0 [+ T 2.0]]]
+  [let bore_r [cyl-x [- x_f 1.0] [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 14.0 [+ T 2.0]]]
+  [let bore_yaw [cyl-z 0.0 0.0 [- z_d 1.0] 16.0 [+ T 2.0]]]
+  [pipe [fold-u #[web_f deck_l deck_r deck_mid bend_l bend_r]]
+    [difference bore_l] [difference bore_r] [difference bore_yaw]]]]
+
+; ---- 2. Folded 5052-H32 waist-yaw RS02 bridge cap ----
+[let pelvis-yaw-cap-folded [do
+  [let z_t [+ WAIST_YAW_Z RS02_HL]]             ; 58.75
+  [let top_plate [bx -42.0 -44.0 z_t 42.0 44.0 [+ z_t T]]]
+  [let leg_l [bx -36.0 44.0 17.25 36.0 [+ 44.0 T] [- z_t R_IN]]]
+  [let leg_r [bx -36.0 [- -44.0 T] 17.25 36.0 -44.0 [- z_t R_IN]]]
+  [let bend_l [qbend-x -36.0 72.0 [- 44.0 R_IN] [- z_t R_IN] 1.0 1.0]]
+  [let bend_r [qbend-x -36.0 72.0 [+ -44.0 R_IN] [- z_t R_IN] -1.0 1.0]]
+  [let bore_z [cyl-z 0.0 0.0 [- z_t 1.0] 13.0 [+ T 2.0]]]
+  [pipe [fold-u #[top_plate leg_l leg_r bend_l bend_r]]
+    [difference bore_z]]]]
+
+; ---- 3. CNC 6061-T6 hip-roll arms (strictly inside x in [-35.5, -26.5] for Option D rear!) ----
+[let cnc-hip-arm-side [fn [sy]
+  [let x0 -35.5] [let thick 9.0]
+  [let hub [cyl-x32 x0 [* sy HIP_ROLL_Y] HIP_ROLL_Z 21.0 thick]]
+  [let elbow [cyl-x32 x0 [* sy [+ HIP_ROLL_Y 26.0]] [- HIP_ROLL_Z 60.0] 12.0 thick]]
+  [let yt [* sy HIP_PITCH_Y]]
+  [let foot [bx -35.5 [- yt 10.0] [+ HIP_PITCH_Z 38.0]
+                 -23.0 [+ yt 10.0] [+ HIP_PITCH_Z 48.0]]]
+  [let arm_main [hull hub elbow]]
+  [let arm_foot [hull elbow [cyl-x32 x0 [* sy HIP_PITCH_Y] [+ HIP_PITCH_Z 42.0] 10.5 thick]]]
+  [difference
+    [cyl-x [- x0 1.0] [* sy HIP_ROLL_Y] HIP_ROLL_Z 8.0 [+ thick 2.0]]
+    [fold-u #[arm_main arm_foot foot]]]]]
+
+; ---- 4. Actuators & bolts ----
+[let act-hr-l [cyl-x32 [- HIP_ROLL_X RS06_HL] HIP_ROLL_Y HIP_ROLL_Z RS06_R RS06_L]]
+[let act-hr-r [cyl-x32 [- HIP_ROLL_X RS06_HL] [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z RS06_R RS06_L]]
+[let act-wy   [cyl-z32 0.0 0.0 [- WAIST_YAW_Z RS02_HL] RS02_R RS02_L]]
+
+; ---- 5. Electronics: 2x hip torc pro (front bulkhead) + 1x waist torc pro (rear deck) ----
+[let torc-hr-l [torc-disc-x [+ HIP_ROLL_X RS06_HL T 6.0] HIP_ROLL_Y HIP_ROLL_Z TORC_PRO_R]]
+[let torc-hr-r [torc-disc-x [+ HIP_ROLL_X RS06_HL T 6.0] [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z TORC_PRO_R]]
+[let torc-wy   [torc-disc-z 0.0 0.0 [+ WAIST_YAW_Z RS02_HL T 6.0] TORC_PRO_R]]
+
+[let st-hr-l [torc-standoffs-x [+ HIP_ROLL_X RS06_HL T] HIP_ROLL_Y HIP_ROLL_Z TORC_PRO_BCD 6.0 TORC_PTS_28]]
+[let st-hr-r [torc-standoffs-x [+ HIP_ROLL_X RS06_HL T] [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z TORC_PRO_BCD 6.0 TORC_PTS_28]]
+[let st-wy   [torc-standoffs-z 0.0 0.0 [+ WAIST_YAW_Z RS02_HL T] TORC_PRO_BCD 6.0 TORC_PTS_28]]
+
+[let scr-pelvis [fold-u #[
+  [bcd-x-at [+ HIP_ROLL_X RS06_HL T] HIP_ROLL_Y HIP_ROLL_Z M_RS06_STATOR_BCD 2.8 3.2 P8]
+  [bcd-x-at [+ HIP_ROLL_X RS06_HL T] [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z M_RS06_STATOR_BCD 2.8 3.2 P8]
+  [bcd-x-at -38.5 HIP_ROLL_Y HIP_ROLL_Z M_RS06_OUT_BCD 2.8 3.2 P8]
+  [bcd-x-at -38.5 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z M_RS06_OUT_BCD 2.8 3.2 P8]
+  [bcd-z-at 0.0 0.0 [+ WAIST_YAW_Z RS02_HL T] M_RS02_OUT_BCD 3.2 3.5 P6]]]]
+
+[let cnc-hip-arm-l [cnc-hip-arm-side  1.0]]
+[let cnc-hip-arm-r [cnc-hip-arm-side -1.0]]

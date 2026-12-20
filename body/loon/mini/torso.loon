@@ -1,0 +1,145 @@
+; torso.loon -- low-clavicle pec-ledge torso for rose mini v2.
+; Ports rose full's sculpted advances to K1-class ~1.03 m scale:
+;   - Subtle ~15% rib-to-waist taper (CHEST_WCOL = 0.85)
+;   - Low clavicle / pec-ledge crown (CLAVICLE_Z = 266.0)
+;   - 10 deg downward-canted J1 bezels sized for lymb mini RS03 (Ø100 x 55 mm)
+;   - Concave hourglass neck flare synced to skul mini (Ø64 -> Ø59.6 -> Ø64 mm)
+;   - Signature recessed Muni orange chuk ring
+
+[use params [
+  PI min2 max2 clamp smoothstep s5
+  superellipse-sketch-z superellipse-sketch-y
+  SHOULDER_Z J1_CANT_DEG FLANK_Y J1_BORE_R J1_OPEN_R J1_BEZEL_R
+  CHEST_ZB CLAVICLE_Z CHEST_NECK_Z CHEST_X0 CHEST_X1 CHEST_WCOL CHEST_RB
+  NECK_X NECK_COLLAR_R NECK_WAIST_R CHUK_BORE_R CHUK_OD_R CHUK_RING_R CHUK_DEPTH
+  WAIST_TOP_Z
+]]
+
+; Helper: tilt a shoulder feature downward by J1_CANT_DEG about its flank pivot.
+[let cant-at-flank [fn [sy s]
+  [let py [* sy FLANK_Y]]
+  [pipe s
+    [translate 0.0 [- 0.0 py] [- 0.0 SHOULDER_Z]]
+    [rotate [* -1.0 sy J1_CANT_DEG] 0.0 0.0]
+    [translate 0.0 py SHOULDER_Z]]]]
+
+; ---- Main continuous chest loft (CHEST_ZB = 78 -> CLAVICLE_Z = 266) ----
+[let chest-body [fn []
+  [let H [- CLAVICLE_Z CHEST_ZB]]
+  [let z_arm [- SHOULDER_Z CHEST_RB 8.0]]
+  [let ta [/ [- z_arm CHEST_ZB] H]]
+  [let n_rings 46]
+  [let rings [map [fn [i]
+    [let u [+ 0.008 [* 0.992 [/ [* 1.0 i] n_rings]]]]
+    [let z [+ CHEST_ZB [* u H]]]
+    ; Subtle rib-to-waist taper rising into athletic pec breadth below J1 bezel
+    [let t_lat [smoothstep [/ [- u ta] [- 0.86 ta]]]]
+    [let w_base [* FLANK_Y [+ CHEST_WCOL [* [- 1.0 CHEST_WCOL] t_lat]]]]
+    ; Pec-ledge swell peaking just below shoulder axis, then rolling sharply to clavicle
+    [let pec_u [clamp [/ [- u 0.34] 0.56] 0.0 1.0]]
+    [let pec_bell [* [sin [* PI pec_u]] [sin [* PI pec_u]]]]
+    [let xb_raw [+ [* CHEST_X1 [+ 0.84 [* 0.16 [smoothstep [/ u 0.65]]]]] [* 7.0 pec_bell]]]
+    [let xa_raw [* CHEST_X0 [+ 0.86 [* 0.14 u]]]]
+    ; Rounded lower torso skirt above waist reveal
+    [let f_bot [if [< u 0.14]
+      [do
+        [let v [/ [- 0.14 u] 0.14]]
+        [+ 0.64 [* 0.36 [sqrt [max2 0.0 [- 1.0 [* v v]]]]]]]
+      1.0]]
+    ; Low-clavicle dome roll-off across top 22%
+    [let f_top [if [> u 0.78]
+      [do
+        [let v [/ [- u 0.78] 0.22]]
+        [sqrt [max2 0.14 [- 1.0 [* v v]]]]]
+      1.0]]
+    [let cx [/ [+ xa_raw xb_raw] 2.0]]
+    [let ax [* [/ [- xb_raw xa_raw] 2.0] [+ 0.74 [* 0.26 f_bot]] [+ 0.42 [* 0.58 f_top]]]]
+    [let w  [* w_base [+ 0.72 [* 0.28 f_bot]] [+ 0.38 [* 0.62 f_top]]]]
+    [let n  [+ 2.55 [* 0.65 [smoothstep [/ u 0.55]]] [* -0.55 [s5 [/ [- u 0.76] 0.24]]]]]
+    [superellipse-sketch-z z cx 0.0 ax w n 56]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+; ---- Rounded canted shoulder collar bosses (seamless hull into chest flank) ----
+[let shoulder-collar-side [fn [sy]
+  [let y_end [- FLANK_Y 0.5]]
+  [let r0 [+ J1_BEZEL_R 1.8]]
+  [let r1 [+ J1_BEZEL_R 3.2]]
+  [let r2 [+ J1_BEZEL_R 3.8]]
+  [let r3 [+ J1_BEZEL_R 2.0]]
+  [let profile [if [> sy 0.0]
+    #[#[[- y_end 15.0] r3] #[[- y_end 5.0] r2] #[[- y_end 1.8] r1] #[y_end r0]]
+    #[#[[- 0.0 y_end] r0] #[[- 0.0 [- y_end 1.8]] r1] #[[- 0.0 [- y_end 5.0]] r2] #[[- 0.0 [- y_end 15.0]] r3]]]]
+  [let rings [map [fn [p]
+    [superellipse-sketch-y [nth p 0] 0.0 SHOULDER_Z [nth p 1] [nth p 1] 2.0 44]]
+    profile]]
+  [cant-at-flank sy [loft rings]]]]
+
+; ---- Concave hourglass neck flare (synced to skul mini Ø64 -> Ø59.6 -> Ø64 collar) ----
+[let neck-flare [fn []
+  [let z0 [- CLAVICLE_Z 18.0]]
+  [let z1 CHEST_NECK_Z]
+  [let nr 16]
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] nr]]
+    [let z [+ z0 [* u [- z1 z0]]]]
+    ; Wide flared base blending into clavicle -> Ø59.6 mm concave waist -> Ø64.0 mm top lip
+    [let r_base 46.0]
+    [let flare_in [* [- r_base NECK_COLLAR_R] [pow [max2 0.0 [- 1.0 u]] 2.2]]]
+    [let waist_dip [* [- NECK_COLLAR_R NECK_WAIST_R] [sin [* PI [clamp [/ [- u 0.25] 0.75] 0.0 1.0]]]]]
+    [let r [- [+ NECK_COLLAR_R flare_in] waist_dip]]
+    [superellipse-sketch-z z NECK_X 0.0 r r 2.0 44]]
+    [range 0 [+ nr 1]]]]
+  [loft rings]]]
+
+; ---- Canted J1 bezel trims (for lymb mini RS03 mount) ----
+[let j1-bezel-side [fn [sy]
+  [let y0 [if [> sy 0.0] [- FLANK_Y 3.0] [- [- 0.0 FLANK_Y] 1.0]]]
+  [let ring [difference
+    [pipe [cylinder J1_OPEN_R 4.5] [rotate -90.0 0.0 0.0] [translate 0.0 y0 SHOULDER_Z]]
+    [pipe [cylinder [+ J1_BEZEL_R 1.8] 4.0] [rotate -90.0 0.0 0.0] [translate 0.0 y0 SHOULDER_Z]]]]
+  [cant-at-flank sy ring]]]
+
+; ---- J1 bore cuts (shallow outer recess so shoulder roof stays 100% solid!) ----
+[let j1-bore-cut [fn [sy]
+  [let y0 [if [> sy 0.0] [- FLANK_Y 38.0] [- [- 0.0 FLANK_Y] 4.0]]]
+  [cant-at-flank sy
+    [pipe [cylinder J1_BORE_R 42.0] [rotate -90.0 0.0 0.0] [translate 0.0 y0 SHOULDER_Z]]]]]
+
+; ---- Final carved mini chest shell ----
+[let cover-chest [do
+  [let col [chest-body]]
+  [let sh_l [shoulder-collar-side  1.0]]
+  [let sh_r [shoulder-collar-side -1.0]]
+  ; Fast crease-free shoulder yoke band (hull of compact 24-pt torso slices + canted collars)
+  [let band_lo [superellipse-sketch-z [- SHOULDER_Z 54.0] 4.0 0.0 66.0 [* FLANK_Y 0.90] 2.8 24]]
+  [let band_hi [superellipse-sketch-z [+ SHOULDER_Z 50.0] 2.0 0.0 60.0 86.0 2.5 24]]
+  [let core_band [loft #[band_lo band_hi]]]
+  [let yoke_l [hull core_band sh_l]]
+  [let yoke_r [hull core_band sh_r]]
+  ; Smooth low-clavicle crown bridge sealing any pinhole above the canted J1 bore
+  [let crown_cap [loft #[
+    [superellipse-sketch-z [- CLAVICLE_Z 18.0] 2.0 0.0 58.0 96.0 2.6 24]
+    [superellipse-sketch-z [- CLAVICLE_Z  4.0] 2.0 0.0 50.0 80.0 2.4 24]]]]
+  [let raw [union [union [union col [neck-flare]] crown_cap] [union yoke_l yoke_r]]]
+  [let waist_cut [pipe [cylinder 44.0 24.0] [translate 0.0 0.0 [- CHEST_ZB 14.0]]]]
+  [let chuk_cut [pipe [cylinder CHUK_BORE_R [+ CHUK_DEPTH 20.0]] [translate NECK_X 0.0 [- CHEST_NECK_Z CHUK_DEPTH]]]]
+  [pipe raw
+    [difference [j1-bore-cut  1.0]]
+    [difference [j1-bore-cut -1.0]]
+    [difference waist_cut]
+    [difference chuk_cut]]]]
+
+[let bezel-j1-l [j1-bezel-side  1.0]]
+[let bezel-j1-r [j1-bezel-side -1.0]]
+
+; Machined gunmetal chuk collar & signature Muni orange accent ring at skul mini seam
+[let chuk-collar
+  [difference
+    [pipe [cylinder CHUK_BORE_R 12.2] [translate NECK_X 0.0 [- CHEST_NECK_Z 12.0]]]
+    [pipe [cylinder CHUK_OD_R   12.0] [translate NECK_X 0.0 [- CHEST_NECK_Z 12.0]]]]]
+
+[let chuk-accent-ring
+  [difference
+    [pipe [cylinder [- CHUK_RING_R 1.4] 2.2] [translate NECK_X 0.0 [- CHEST_NECK_Z 1.0]]]
+    [pipe [cylinder CHUK_RING_R         2.0] [translate NECK_X 0.0 [- CHEST_NECK_Z 1.0]]]]]

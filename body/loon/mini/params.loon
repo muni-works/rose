@@ -1,0 +1,147 @@
+; params.loon -- shared rose mini v2 parameters, materials, and geometry helpers.
+; Frame: pelvis world frame, x fore, y left, z up, mm, degrees.
+; Pure parametric Loon source for vcad (no Python / STL intermediaries).
+;
+; Actuator baseline (K1-class ~1.03 m humanoid on real RobStride envelopes):
+;   - Hip roll / hip pitch / knee: RS06 (Ø88.0 x 64.0 mm, 36 N·m peak, 0.621 kg)
+;   - Hip yaw / waist yaw:         RS02 (Ø78.5 x 41.5 mm, 17 N·m peak, 0.380 kg)
+;   - Dual calf ankle actuators:   RS00 (Ø57.0 x 51.0 mm, 14 N·m peak, 0.310 kg)
+;   - Shoulder J1 flank (lymb mini): RS03 (Ø100 x 55 mm, 8x M4 Ø98 BCD)
+;   - Neck / head interface:       skul mini (127.2 x 106.0 x 146.6 mm, Ø64->Ø59.6->Ø64 collar, torc mini)
+
+; ---- Materials ----
+[material "satin_black"   0.071 0.071 0.075 0.00 0.55]  ; MJF PA12 satin dark graphite (mind colorway)
+[material "gunmetal"      0.200 0.210 0.230 0.75 0.35]
+[material "motor_dark"    0.140 0.150 0.170 0.60 0.40]
+[material "aluminium"     0.780 0.800 0.820 0.88 0.28]
+[material "accent_orange" 1.000 0.144 0.000 0.00 0.35]  ; Muni orange #ff6a00 chuk ring
+
+; ---- Math helpers ----
+[let PI 3.141592653589793]
+[let DEG2RAD [/ PI 180.0]]
+[let min2 [fn [a b] [if [< a b] a b]]]
+[let max2 [fn [a b] [if [> a b] a b]]]
+[let clamp [fn [v lo hi] [min2 hi [max2 lo v]]]]
+[let absv [fn [v] [if [< v 0.0] [- 0.0 v] v]]]
+[let sgn [fn [v] [if [< v 0.0] -1.0 1.0]]]
+[let spow [fn [v e] [* [sgn v] [pow [max2 1e-9 [absv v]] e]]]]
+[let smoothstep [fn [u]
+  [let t [clamp u 0.0 1.0]]
+  [* t t [- 3.0 [* 2.0 t]]]]]
+[let s5 [fn [u]
+  [let t [clamp u 0.0 1.0]]
+  [* t t t [+ 10.0 [* t [- [* 6.0 t] 15.0]]]]]]
+
+; ---- Sheet-metal stock (single gauge across entire rose mini folded skeleton) ----
+[let PLATE_T 3.175]                     ; 1/8" 5052-H32
+[let GAP 1.0]
+
+; ---- Real RobStride envelopes (mm) ----
+[let RS06_D 88.0]
+[let RS06_R 44.0]
+[let RS06_L 64.0]
+[let RS06_HL 32.0]
+[let RS06_OUT_R 18.0]                   ; 8x M3 @ Ø36 BCD
+
+[let RS02_D 78.5]
+[let RS02_R 39.25]
+[let RS02_L 41.5]
+[let RS02_HL 20.75]
+[let RS02_OUT_R 12.0]                   ; 6x M4 @ Ø24 BCD
+
+[let RS00_D 57.0]
+[let RS00_R 28.5]
+[let RS00_L 51.0]
+[let RS00_HL 25.5]
+[let RS00_OUT_R 13.5]                   ; 6x M3 @ Ø27 BCD
+
+[let RS03_R 53.5]                       ; lymb mini J1 RS03 (Ø107 x 56.6 mm, 8x M4 Ø98 BCD)
+[let RS03_L 56.6]
+
+; ---- Pelvis & 1-DOF RS02 waist-yaw Z stack ----
+[let HIP_ROLL_X 5.0]                    ; exact K1 mini hip-roll fore offset
+[let HIP_ROLL_Y 48.0]                   ; 8.0 mm medial gap between L/R RS06 cans (96 - 88)
+[let HIP_ROLL_Z -30.0]                  ; RS06 occupies z in [-74.0, +14.0]
+[let WAIST_YAW_Z 38.0]                  ; RS02 occupies z in [17.25, 58.75] (+3.25 mm clear over HR)
+[let PELVIS_TOP_Z 66.0]                 ; top of pelvis deck / waist reveal collar
+[let WAIST_TOP_Z 84.0]                  ; bottom of chest skirt (18 mm waist reveal gap)
+
+; ---- Joint limits (deg, K1-inspired + Option D solid rear pelvis) ----
+[let WAIST_YAW_LO -90.0]
+[let WAIST_YAW_HI  90.0]
+[let HIP_ROLL_LO -24.0]
+[let HIP_ROLL_HI  48.0]
+[let HIP_PITCH_LO -110.0]
+[let HIP_PITCH_HI   50.0]
+
+; ---- Hip / leg anchor (pelvis world frame) ----
+[let HIP_PITCH_X 0.0]
+[let HIP_PITCH_Y 84.0]                  ; 168 mm stance pitch (clears RS06 + folded arm)
+[let HIP_PITCH_Z -126.0]                ; RS06 z in [-170, -82] (+8.0 mm clear below HR!)
+[let HIP_DRUM_R [+ RS06_R 2.5]]         ; 46.5 mm
+
+; ---- Torso / shoulder layout (lymb mini RS03 J1, 10 deg canted flank) ----
+[let SHOULDER_Z 205.0]                  ; RS03 flank pivot (z in [151.5, 258.5]; +85.5 mm bay below J1)
+[let J1_CANT_DEG 10.0]                  ; downward cant so shoulders drop naturally & arms hang vertical
+[let FLANK_Y 116.0]                     ; 232 mm chest width (~360 mm bideltoid w/ lymb mini)
+[let J1_DRUM_R 53.5]                    ; lymb mini RS03 OD/2 (8x M4 Ø98 BCD)
+[let J1_BORE_R 54.5]                    ; +1 mm radial clearance behind flank
+[let J1_OPEN_R 50.5]                    ; flank breathing opening
+[let J1_BEZEL_R 54.0]
+[let CHEST_ZB 78.0]                     ; sculpted lower torso hem wrapping waist reveal collar
+[let CLAVICLE_Z 272.0]                  ; low-clavicle pec-ledge crown (+13.5 mm over RS03)
+[let CHEST_NECK_Z 288.0]                ; top of concave neck flare meeting skul mini collar
+[let CHEST_X0 -66.0]
+[let CHEST_X1  74.0]
+[let CHEST_WCOL 0.85]                   ; subtle ~15% rib-to-waist taper (194 mm -> 228 mm)
+[let CHEST_RB 48.0]
+
+; ---- skul mini neck interface (synced to skul/head/desk/SKUL.md) ----
+; Unified PA12 collar: Ø64 -> Ø59.6 -> Ø64 mm, torc mini ($79, 40 mm round).
+[let NECK_X 4.0]                        ; subtle fore offset matching rose/skul convention
+[let NECK_COLLAR_R 32.0]                ; Ø64 mm ends -> Ø59.6 mm concave waist
+[let NECK_WAIST_R 29.8]                 ; Ø59.6 mm center waist
+[let CHUK_BORE_R 23.0]                  ; Ø46 mm bore (fits torc mini + harness pass-through)
+[let CHUK_OD_R 27.0]                    ; machined gunmetal chuk ring outer radius
+[let CHUK_RING_R 32.7]                  ; signature Muni orange ring (+0.7 mm proud of Ø64 collar)
+[let CHUK_DEPTH 14.0]
+
+; ---- Geometry helpers ----
+[let superellipse-pts [fn [cx cy ax ay n k]
+  [let step [/ [* 2.0 PI] k]]
+  [let e [/ 2.0 n]]
+  [flatten [map [fn [i]
+    [let a [* i step]]
+    #[[+ cx [* ax [spow [cos a] e]]] [+ cy [* ay [spow [sin a] e]]]]]
+    [range 0 k]]]]]
+
+[let superellipse-sketch-z [fn [z cx cy ax ay n k]
+  [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0
+    #[[polygon [superellipse-pts cx cy ax ay n k]]]]]]
+
+[let superellipse-sketch-y [fn [y cx cz ax az n k]
+  [sketch 0.0 y 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+    #[[polygon [superellipse-pts cx cz ax az n k]]]]]]
+
+; Annular wedge swept along X (x0..x1), centred at (cy, cz), r0..r1, deg0..deg1.
+[let annular-arch-x [fn [x0 x1 cy cz r0 r1 deg0 deg1 segs]
+  [let step [/ [- deg1 deg0] segs]]
+  [let outer [map [fn [i]
+    [let a [* [+ deg0 [* i step]] DEG2RAD]]
+    #[[+ cy [* r1 [cos a]]] [+ cz [* r1 [sin a]]]]]
+    [range 0 [+ segs 1]]]]
+  [let inner [map [fn [i]
+    [let j [- segs i]]
+    [let a [* [+ deg0 [* j step]] DEG2RAD]]
+    #[[+ cy [* r0 [cos a]]] [+ cz [* r0 [sin a]]]]]
+    [range 0 [+ segs 1]]]]
+  [let pts [flatten [concat outer inner]]]
+  [let s0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon pts]]]]
+  [let s1 [sketch x1 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon pts]]]]
+  [loft #[s0 s1]]]]
+
+; Actuator cylinder helpers (real envelopes)
+[let rs06-can-x [fn [] [pipe [cylinder RS06_R RS06_L] [rotate 0.0 90.0 0.0] [translate [- 0.0 RS06_HL] 0.0 0.0]]]]
+[let rs06-can-y [fn [] [pipe [cylinder RS06_R RS06_L] [rotate -90.0 0.0 0.0] [translate 0.0 [- 0.0 RS06_HL] 0.0]]]]
+[let rs02-can-z [fn [] [pipe [cylinder RS02_R RS02_L] [translate 0.0 0.0 [- 0.0 RS02_HL]]]]]
+[let rs00-can-y [fn [] [pipe [cylinder RS00_R RS00_L] [rotate -90.0 0.0 0.0] [translate 0.0 [- 0.0 RS00_HL] 0.0]]]]

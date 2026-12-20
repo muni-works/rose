@@ -1,0 +1,158 @@
+; leg.loon -- sculpted Option C legs for rose mini v2 (K1-class ~1.03 m humanoid).
+; Ports every rose full leg advance to real RS06 / RS02 / RS00 envelopes:
+;   - Smooth C2 trochanter dome (zero diagonal V-creases)
+;   - Circular Ø98 mm hip-yaw reveal seam (Z = -196.0)
+;   - Smooth hamstring-to-popliteal forward curve (+X) + coaxial r = 46.0 mm knee barrel
+;     inside r = 48.0 mm shin socket (2.0 mm wrap reveal, RS06 r = 44 fully covered!)
+;   - Sculpted athletic calf swell -> circular Ø62 mm ankle collar + Muni orange ring
+;   - Proportional K1-class sculpted foot (190 mm long, 84 mm wide, sole Z = -598.0)
+
+[use params [
+  PI min2 max2 clamp smoothstep s5
+  superellipse-sketch-z superellipse-sketch-y
+  HIP_PITCH_Y HIP_PITCH_Z HIP_DRUM_R
+]]
+
+; ---- Leg layout constants (mm, pelvis world frame) ----
+[let LEG_HIP_YAW_Z   -196.0]   ; circular Ø98 mm hip-yaw roll seam (RS02)
+[let LEG_KNEE_Z      -292.0]   ; knee pitch axis (RS06, 306 mm off ground)
+[let LEG_ANKLE_COL_Z -512.0]   ; circular Ø62 mm lower-shin / ankle collar
+[let LEG_ANKLE_Z     -552.0]   ; ankle pitch/roll axis
+[let LEG_SOLE_Z      -598.0]   ; ground plane (1026.6 mm total height to skul mini crown)
+[let LEG_SEAM_GAP       2.0]   ; crisp lymb-style recessed reveal between links
+
+; ---- 1. Upper Thigh (Hip Yaw Ø98 mm seam -> seamless trochanter dome) ----
+[let leg-upper-thigh-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let z_bot [+ LEG_HIP_YAW_Z [/ LEG_SEAM_GAP 2.0]]]
+  [let z_top [+ HIP_PITCH_Z HIP_DRUM_R 2.5]]
+  [let n_rings 30]
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] n_rings]]
+    [let z [+ z_bot [* u [- z_top z_bot]]]]
+    [let s [smoothstep u]]
+    [let s_cap [if [> u 0.72]
+      [do
+        [let v [/ [- u 0.72] 0.28]]
+        [sqrt [max2 0.12 [- 1.0 [* v v]]]]]
+      1.0]]
+    [let ax [* [+ 50.5 [* 2.0 s]] [+ 0.26 [* 0.74 s_cap]]]]
+    [let ay [* [+ 50.5 [* 1.0 s]] [+ 0.50 [* 0.50 s_cap]]]]
+    [let n  [+ 2.35 [* 0.12 [sin [* PI u]]]]]
+    [superellipse-sketch-z z 0.0 yc ax ay n 48]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+; ---- 2. Lower Thigh (smooth hamstring loft + coaxial r=46.0 knee drum) ----
+[let leg-lower-thigh-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let z_bot [- LEG_KNEE_Z 36.0]]
+  [let z_top [- LEG_HIP_YAW_Z [/ LEG_SEAM_GAP 2.0]]]
+  [let n_rings 24]
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] n_rings]]
+    [let d [- 1.0 u]]
+    [let z [+ z_bot [* u [- z_top z_bot]]]]
+    [let s [smoothstep d]]
+    [let h [smoothstep d]]
+    [let quad_swell [* 2.5 [sin [* PI u]]]]
+    [let s_bot [if [< u 0.18]
+      [do
+        [let v [/ [- 0.18 u] 0.18]]
+        [sqrt [max2 0.18 [- 1.0 [* v v]]]]]
+      1.0]]
+    [let ax [* [+ 49.0 [* -8.0 h] quad_swell] s_bot]]
+    [let ay [* [+ 49.0 [* -4.0 s]] [+ 0.76 [* 0.24 s_bot]]]]
+    ; Continuous smooth hamstring-to-popliteal curve (+X) with zero mid-thigh bulge
+    [let cx [* 8.5 [sin [* PI u]]]]
+    [let n  [+ 2.0 [* 0.65 [smoothstep [/ d 0.70]]]]]
+    [superellipse-sketch-z z cx yc ax ay n 40]]
+    [range 0 [+ n_rings 1]]]]
+  ; Coaxial r=47.0 mm x 84 mm knee barrel covers RS06 (r=44 x 64) completely with 1.5 mm wrap reveal
+  [let knee_drum [pipe [cylinder 47.0 84.0]
+    [rotate -90.0 0.0 0.0]
+    [translate 0.0 [- yc 42.0] LEG_KNEE_Z]]]
+  [union [loft rings] knee_drum]]]
+
+; ---- 3. Shin / Calf (Ø62 mm ankle collar -> calf swell -> coaxial knee socket) ----
+[let leg-shin-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let z_bot [+ LEG_ANKLE_COL_Z 1.0]]
+  [let z_top [+ LEG_KNEE_Z 8.0]]
+  [let n_rings 28]
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] n_rings]]
+    [let d [- 1.0 u]]
+    [let z [+ z_bot [* u [- z_top z_bot]]]]
+    [let s_top [if [> u 0.88]
+      [do
+        [let v [/ [- u 0.88] 0.12]]
+        [sqrt [max2 0.18 [- 1.0 [* v v]]]]]
+      1.0]]
+    [let calf_u [clamp [/ [- d 0.08] 0.55] 0.0 1.0]]
+    [let calf_bell [* [sin [* PI calf_u]] [sin [* PI calf_u]]]]
+    [let taper [smoothstep [/ [- d 0.10] 0.90]]]
+    [let rear_tuck [smoothstep [/ [- u 0.66] 0.34]]]
+    [let ax [* [+ 46.5 [* -12.0 taper] [* 10.0 calf_bell] [* -7.0 rear_tuck]] s_top]]
+    [let ay [* [+ 47.5 [* -12.5 taper] [* 5.5 calf_bell]] [+ 0.80 [* 0.20 s_top]]]]
+    [let cx [+ [* -5.5 calf_bell] [* 8.0 rear_tuck]]]
+    [let n  [+ 2.25 [* 0.85 [smoothstep [/ u 0.45]]]]]
+    [superellipse-sketch-z z cx yc ax ay n 40]]
+    [range 0 [+ n_rings 1]]]]
+  [let body [loft rings]]
+  [let knee_cut [pipe [cylinder 48.5 120.0]
+    [rotate -90.0 0.0 0.0]
+    [translate 0.0 [- yc 60.0] LEG_KNEE_Z]]]
+  [pipe body [difference knee_cut]]]]
+
+; ---- 4. Ankle collar + sculpted ankle knob + sculpted foot (190 mm long, 84 mm wide, sole Z = -598) ----
+[let leg-ankle-knob-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let z_bot [- LEG_ANKLE_Z 18.0]]
+  [let z_top [- LEG_ANKLE_COL_Z 1.0]]
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] 10.0]]
+    [let z [+ z_bot [* u [- z_top z_bot]]]]
+    [let r [+ 31.5 [* -1.5 [sin [* PI u]]]]]
+    [superellipse-sketch-z z 0.0 yc r [* r 0.96] 2.25 32]]
+    [range 0 11]]]
+  [loft rings]]]
+
+[let leg-ankle-ring-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [difference
+    [pipe [cylinder 28.0 2.4] [translate 0.0 yc [- LEG_ANKLE_COL_Z 1.2]]]
+    [pipe [cylinder 32.0 2.0] [translate 0.0 yc [- LEG_ANKLE_COL_Z 1.0]]]]]]
+
+[let leg-foot-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let z_sole LEG_SOLE_Z]
+  [let z_top  [- LEG_ANKLE_Z 8.0]]
+  [let n_rings 14]
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] n_rings]]
+    [let z [+ z_sole [* u [- z_top z_sole]]]]
+    [let s [smoothstep u]]
+    [let x_lo [+ -52.0 [* 24.0 s]]]
+    [let x_hi [+ 138.0 [* -96.0 s]]]
+    [let cx [/ [+ x_lo x_hi] 2.0]]
+    [let hx [/ [- x_hi x_lo] 2.0]]
+    [let hy [+ 42.0 [* -14.0 s]]]
+    [let n  [+ 3.2 [* -0.9 s]]]
+    [superellipse-sketch-z z cx yc hx hy n 36]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+; ---- Exported leg shells ----
+[let cover-thigh-u-l [leg-upper-thigh-side  1.0]]
+[let cover-thigh-u-r [leg-upper-thigh-side -1.0]]
+[let cover-thigh-l-l [leg-lower-thigh-side  1.0]]
+[let cover-thigh-l-r [leg-lower-thigh-side -1.0]]
+[let cover-shin-l    [leg-shin-side         1.0]]
+[let cover-shin-r    [leg-shin-side        -1.0]]
+[let cover-ankle-l   [leg-ankle-knob-side   1.0]]
+[let cover-ankle-r   [leg-ankle-knob-side  -1.0]]
+[let ring-ankle-l    [leg-ankle-ring-side   1.0]]
+[let ring-ankle-r    [leg-ankle-ring-side  -1.0]]
+[let cover-foot-l    [leg-foot-side         1.0]]
+[let cover-foot-r    [leg-foot-side        -1.0]]
