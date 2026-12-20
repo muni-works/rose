@@ -1,7 +1,8 @@
 (kicad_symbol_lib
-	(version 20231120)
+	(version 20241209)
 	(generator "vcad")
-	(symbol "J1"
+	(generator_version "0.1")
+		(symbol "J1"
 			(pin_numbers
 				(hide no)
 			)
@@ -133,7 +134,7 @@
 				)
 			)
 		)
-	(symbol "F1"
+		(symbol "F1"
 			(pin_numbers
 				(hide no)
 			)
@@ -229,7 +230,7 @@
 				)
 			)
 		)
-	(symbol "D1"
+		(symbol "D1"
 			(pin_numbers
 				(hide no)
 			)
@@ -247,7 +248,7 @@
 					)
 				)
 			)
-			(property "Value" "SMBJ58A"
+			(property "Value" "SMBJ58CA (bidirectional 58V TVS)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -342,7 +343,7 @@
 				)
 			)
 		)
-	(symbol "C1"
+		(symbol "C1"
 			(pin_numbers
 				(hide no)
 			)
@@ -453,7 +454,7 @@
 				)
 			)
 		)
-	(symbol "U1"
+		(symbol "U1"
 			(pin_numbers
 				(hide no)
 			)
@@ -471,7 +472,7 @@
 					)
 				)
 			)
-			(property "Value" "LM74700QDBVRQ1 (reverse polarity)"
+			(property "Value" "LM5050Q1MK-1/NOPB (100V ideal diode)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -499,7 +500,7 @@
 			)
 			(symbol "U1_0_1"
 				(rectangle
-					(start -11.43 8.89)
+					(start -6.35 8.89)
 					(end 6.35 -8.89)
 					(stroke
 						(width 0.254)
@@ -511,17 +512,17 @@
 				)
 			)
 			(symbol "U1_1_1"
-				(pin passive line
-					(at -12.7 -2.54 0)
+				(pin input line
+					(at -7.62 2.54 0)
 					(length 2.54)
-					(name "VCAP"
+					(name "IN"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "1"
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -530,9 +531,9 @@
 					)
 				)
 				(pin input line
-					(at -12.7 -5.08 0)
+					(at -7.62 -2.54 0)
 					(length 2.54)
-					(name "EN"
+					(name "OFF"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -540,24 +541,6 @@
 						)
 					)
 					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at -7.62 10.16 270)
-					(length 2.54)
-					(name "ANODE"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -602,16 +585,34 @@
 					)
 				)
 				(pin input line
-					(at 7.62 10.16 180)
+					(at 7.62 2.54 180)
 					(length 2.54)
-					(name "CATHODE"
+					(name "OUT"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "4"
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 0 180)
+					(length 2.54)
+					(name "VS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -621,7 +622,7 @@
 				)
 			)
 		)
-	(symbol "C2"
+		(symbol "C2"
 			(pin_numbers
 				(hide no)
 			)
@@ -639,7 +640,7 @@
 					)
 				)
 			)
-			(property "Value" "100n"
+			(property "Value" "100n 100V X7R (VS bypass)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -647,7 +648,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -732,7 +733,7 @@
 				)
 			)
 		)
-	(symbol "R1"
+		(symbol "R1"
 			(pin_numbers
 				(hide no)
 			)
@@ -750,7 +751,7 @@
 					)
 				)
 			)
-			(property "Value" "100k"
+			(property "Value" "100 (VS filter)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -835,7 +836,120 @@
 				)
 			)
 		)
-	(symbol "Q1"
+		(symbol "D10"
+			(pin_numbers
+				(hide no)
+			)
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "REF"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "BAV21WS (250V rev-pol GND block)"
+				(at 0 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Diode_SMD:D_SOD-323"
+				(at 0 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 -7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "D10_0_1"
+				(polyline
+					(pts
+						(xy -1.27 1.27)
+						(xy -1.27 -1.27)
+						(xy 1.27 0)
+						(xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27)
+						(xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "D10_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "Q1"
 			(pin_numbers
 				(hide no)
 			)
@@ -988,7 +1102,7 @@
 				)
 			)
 		)
-	(symbol "PF1"
+		(symbol "PF1"
 			(pin_numbers
 				(hide no)
 			)
@@ -1066,7 +1180,7 @@
 				)
 			)
 		)
-	(symbol "PF2"
+		(symbol "PF2"
 			(pin_numbers
 				(hide no)
 			)
@@ -1144,7 +1258,7 @@
 				)
 			)
 		)
-	(symbol "PF14"
+		(symbol "PF14"
 			(pin_numbers
 				(hide no)
 			)
@@ -1222,7 +1336,7 @@
 				)
 			)
 		)
-	(symbol "PF15"
+		(symbol "PF15"
 			(pin_numbers
 				(hide no)
 			)
@@ -1300,7 +1414,7 @@
 				)
 			)
 		)
-	(symbol "RS1"
+		(symbol "PF16"
 			(pin_numbers
 				(hide no)
 			)
@@ -1318,7 +1432,85 @@
 					)
 				)
 			)
-			(property "Value" "0.5m 4-term (WSK2512R0005FEA)"
+			(property "Value" "PWR_FLAG"
+				(at 0 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 -7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "PF16_0_1"
+				(rectangle
+					(start -5.08 2.54)
+					(end 5.08 -2.54)
+					(stroke
+						(width 0.254)
+						(type solid)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "PF16_1_1"
+				(pin power_out line
+					(at -7.62 0 0)
+					(length 2.54)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "RS1"
+			(pin_numbers
+				(hide no)
+			)
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "REF"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "0.5m 4-term (WSK25120L500FEA)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -1432,7 +1624,7 @@
 				)
 			)
 		)
-	(symbol "U2"
+		(symbol "U2"
 			(pin_numbers
 				(hide no)
 			)
@@ -1834,7 +2026,7 @@
 				)
 			)
 		)
-	(symbol "R2"
+		(symbol "R2"
 			(pin_numbers
 				(hide no)
 			)
@@ -1937,7 +2129,7 @@
 				)
 			)
 		)
-	(symbol "R3"
+		(symbol "R3"
 			(pin_numbers
 				(hide no)
 			)
@@ -2040,7 +2232,7 @@
 				)
 			)
 		)
-	(symbol "R4"
+		(symbol "R4"
 			(pin_numbers
 				(hide no)
 			)
@@ -2143,7 +2335,7 @@
 				)
 			)
 		)
-	(symbol "C3"
+		(symbol "C3"
 			(pin_numbers
 				(hide no)
 			)
@@ -2254,7 +2446,7 @@
 				)
 			)
 		)
-	(symbol "R5"
+		(symbol "R5"
 			(pin_numbers
 				(hide no)
 			)
@@ -2357,7 +2549,7 @@
 				)
 			)
 		)
-	(symbol "C4"
+		(symbol "C4"
 			(pin_numbers
 				(hide no)
 			)
@@ -2468,7 +2660,7 @@
 				)
 			)
 		)
-	(symbol "C5"
+		(symbol "C5"
 			(pin_numbers
 				(hide no)
 			)
@@ -2579,7 +2771,7 @@
 				)
 			)
 		)
-	(symbol "R6"
+		(symbol "R6"
 			(pin_numbers
 				(hide no)
 			)
@@ -2682,7 +2874,7 @@
 				)
 			)
 		)
-	(symbol "R7"
+		(symbol "R7"
 			(pin_numbers
 				(hide no)
 			)
@@ -2785,7 +2977,7 @@
 				)
 			)
 		)
-	(symbol "R8"
+		(symbol "R8"
 			(pin_numbers
 				(hide no)
 			)
@@ -2888,7 +3080,7 @@
 				)
 			)
 		)
-	(symbol "R9"
+		(symbol "R9"
 			(pin_numbers
 				(hide no)
 			)
@@ -2991,7 +3183,7 @@
 				)
 			)
 		)
-	(symbol "Q2"
+		(symbol "Q2"
 			(pin_numbers
 				(hide no)
 			)
@@ -3144,7 +3336,7 @@
 				)
 			)
 		)
-	(symbol "Q3"
+		(symbol "Q3"
 			(pin_numbers
 				(hide no)
 			)
@@ -3297,7 +3489,7 @@
 				)
 			)
 		)
-	(symbol "Q4"
+		(symbol "Q4"
 			(pin_numbers
 				(hide no)
 			)
@@ -3315,7 +3507,7 @@
 					)
 				)
 			)
-			(property "Value" "100V N-FET LFPAK56, pre-charge (MPN OPEN)"
+			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (pre-charge)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -3447,7 +3639,7 @@
 				)
 			)
 		)
-	(symbol "R10"
+		(symbol "R10"
 			(pin_numbers
 				(hide no)
 			)
@@ -3465,7 +3657,7 @@
 					)
 				)
 			)
-			(property "Value" "47 2512 pulse (pre-charge)"
+			(property "Value" "47 2512 pulse (CRCW251247R0FKEGHP)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -3550,7 +3742,7 @@
 				)
 			)
 		)
-	(symbol "Q5"
+		(symbol "Q5"
 			(pin_numbers
 				(hide no)
 			)
@@ -3703,7 +3895,7 @@
 				)
 			)
 		)
-	(symbol "R11"
+		(symbol "R11"
 			(pin_numbers
 				(hide no)
 			)
@@ -3806,7 +3998,7 @@
 				)
 			)
 		)
-	(symbol "R12"
+		(symbol "R12"
 			(pin_numbers
 				(hide no)
 			)
@@ -3909,7 +4101,7 @@
 				)
 			)
 		)
-	(symbol "Q10"
+		(symbol "Q10"
 			(pin_numbers
 				(hide no)
 			)
@@ -4062,7 +4254,7 @@
 				)
 			)
 		)
-	(symbol "R75"
+		(symbol "R75"
 			(pin_numbers
 				(hide no)
 			)
@@ -4165,7 +4357,7 @@
 				)
 			)
 		)
-	(symbol "D9"
+		(symbol "D9"
 			(pin_numbers
 				(hide no)
 			)
@@ -4278,7 +4470,7 @@
 				)
 			)
 		)
-	(symbol "R13"
+		(symbol "R13"
 			(pin_numbers
 				(hide no)
 			)
@@ -4381,7 +4573,7 @@
 				)
 			)
 		)
-	(symbol "PF3"
+		(symbol "PF3"
 			(pin_numbers
 				(hide no)
 			)
@@ -4459,7 +4651,7 @@
 				)
 			)
 		)
-	(symbol "U3"
+		(symbol "U3"
 			(pin_numbers
 				(hide no)
 			)
@@ -4699,7 +4891,7 @@
 				)
 			)
 		)
-	(symbol "R14"
+		(symbol "R14"
 			(pin_numbers
 				(hide no)
 			)
@@ -4802,7 +4994,7 @@
 				)
 			)
 		)
-	(symbol "D2"
+		(symbol "D2"
 			(pin_numbers
 				(hide no)
 			)
@@ -4915,7 +5107,7 @@
 				)
 			)
 		)
-	(symbol "C6"
+		(symbol "C6"
 			(pin_numbers
 				(hide no)
 			)
@@ -5026,7 +5218,7 @@
 				)
 			)
 		)
-	(symbol "R15"
+		(symbol "R15"
 			(pin_numbers
 				(hide no)
 			)
@@ -5129,7 +5321,7 @@
 				)
 			)
 		)
-	(symbol "D3"
+		(symbol "D3"
 			(pin_numbers
 				(hide no)
 			)
@@ -5242,7 +5434,7 @@
 				)
 			)
 		)
-	(symbol "C7"
+		(symbol "C7"
 			(pin_numbers
 				(hide no)
 			)
@@ -5260,7 +5452,7 @@
 					)
 				)
 			)
-			(property "Value" "100u 100V alu (EEH-ZA2A101P class, OPEN)"
+			(property "Value" "47u 100V alu (EEE-FK2A470SL)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -5378,7 +5570,7 @@
 				)
 			)
 		)
-	(symbol "C8"
+		(symbol "C8"
 			(pin_numbers
 				(hide no)
 			)
@@ -5489,7 +5681,7 @@
 				)
 			)
 		)
-	(symbol "C9"
+		(symbol "C9"
 			(pin_numbers
 				(hide no)
 			)
@@ -5600,7 +5792,7 @@
 				)
 			)
 		)
-	(symbol "RS11"
+		(symbol "RS11"
 			(pin_numbers
 				(hide no)
 			)
@@ -5618,7 +5810,7 @@
 					)
 				)
 			)
-			(property "Value" "2m 4-term (WSK2512R0020FEA)"
+			(property "Value" "2m 4-term (WSK25122L000FEA)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -5732,7 +5924,7 @@
 				)
 			)
 		)
-	(symbol "U11"
+		(symbol "U11"
 			(pin_numbers
 				(hide no)
 			)
@@ -6134,7 +6326,7 @@
 				)
 			)
 		)
-	(symbol "R300"
+		(symbol "R300"
 			(pin_numbers
 				(hide no)
 			)
@@ -6237,7 +6429,7 @@
 				)
 			)
 		)
-	(symbol "R301"
+		(symbol "R301"
 			(pin_numbers
 				(hide no)
 			)
@@ -6340,7 +6532,7 @@
 				)
 			)
 		)
-	(symbol "R302"
+		(symbol "R302"
 			(pin_numbers
 				(hide no)
 			)
@@ -6443,7 +6635,7 @@
 				)
 			)
 		)
-	(symbol "C300"
+		(symbol "C300"
 			(pin_numbers
 				(hide no)
 			)
@@ -6554,7 +6746,7 @@
 				)
 			)
 		)
-	(symbol "R303"
+		(symbol "R303"
 			(pin_numbers
 				(hide no)
 			)
@@ -6657,7 +6849,7 @@
 				)
 			)
 		)
-	(symbol "C301"
+		(symbol "C301"
 			(pin_numbers
 				(hide no)
 			)
@@ -6768,7 +6960,7 @@
 				)
 			)
 		)
-	(symbol "C302"
+		(symbol "C302"
 			(pin_numbers
 				(hide no)
 			)
@@ -6879,7 +7071,7 @@
 				)
 			)
 		)
-	(symbol "R304"
+		(symbol "R304"
 			(pin_numbers
 				(hide no)
 			)
@@ -6982,7 +7174,7 @@
 				)
 			)
 		)
-	(symbol "R305"
+		(symbol "R305"
 			(pin_numbers
 				(hide no)
 			)
@@ -7085,7 +7277,7 @@
 				)
 			)
 		)
-	(symbol "Q11"
+		(symbol "Q11"
 			(pin_numbers
 				(hide no)
 			)
@@ -7103,7 +7295,7 @@
 					)
 				)
 			)
-			(property "Value" "100V <=6mR N-FET LFPAK56, FET A (MPN OPEN)"
+			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET A)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -7235,7 +7427,7 @@
 				)
 			)
 		)
-	(symbol "Q21"
+		(symbol "Q21"
 			(pin_numbers
 				(hide no)
 			)
@@ -7253,7 +7445,7 @@
 					)
 				)
 			)
-			(property "Value" "100V <=6mR N-FET LFPAK56, FET B (MPN OPEN)"
+			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -7385,7 +7577,7 @@
 				)
 			)
 		)
-	(symbol "R306"
+		(symbol "R306"
 			(pin_numbers
 				(hide no)
 			)
@@ -7488,7 +7680,7 @@
 				)
 			)
 		)
-	(symbol "R307"
+		(symbol "R307"
 			(pin_numbers
 				(hide no)
 			)
@@ -7591,7 +7783,7 @@
 				)
 			)
 		)
-	(symbol "R308"
+		(symbol "R308"
 			(pin_numbers
 				(hide no)
 			)
@@ -7694,7 +7886,7 @@
 				)
 			)
 		)
-	(symbol "D11"
+		(symbol "D11"
 			(pin_numbers
 				(hide no)
 			)
@@ -7807,7 +7999,7 @@
 				)
 			)
 		)
-	(symbol "C303"
+		(symbol "C303"
 			(pin_numbers
 				(hide no)
 			)
@@ -7918,7 +8110,7 @@
 				)
 			)
 		)
-	(symbol "D21"
+		(symbol "D21"
 			(pin_numbers
 				(hide no)
 			)
@@ -8032,7 +8224,7 @@
 				)
 			)
 		)
-	(symbol "R210"
+		(symbol "R210"
 			(pin_numbers
 				(hide no)
 			)
@@ -8135,7 +8327,7 @@
 				)
 			)
 		)
-	(symbol "Q31"
+		(symbol "Q31"
 			(pin_numbers
 				(hide no)
 			)
@@ -8288,7 +8480,7 @@
 				)
 			)
 		)
-	(symbol "RS12"
+		(symbol "RS12"
 			(pin_numbers
 				(hide no)
 			)
@@ -8306,7 +8498,7 @@
 					)
 				)
 			)
-			(property "Value" "2m 4-term (WSK2512R0020FEA)"
+			(property "Value" "2m 4-term (WSK25122L000FEA)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -8420,7 +8612,7 @@
 				)
 			)
 		)
-	(symbol "U12"
+		(symbol "U12"
 			(pin_numbers
 				(hide no)
 			)
@@ -8822,7 +9014,7 @@
 				)
 			)
 		)
-	(symbol "R400"
+		(symbol "R400"
 			(pin_numbers
 				(hide no)
 			)
@@ -8925,7 +9117,7 @@
 				)
 			)
 		)
-	(symbol "R401"
+		(symbol "R401"
 			(pin_numbers
 				(hide no)
 			)
@@ -9028,7 +9220,7 @@
 				)
 			)
 		)
-	(symbol "R402"
+		(symbol "R402"
 			(pin_numbers
 				(hide no)
 			)
@@ -9131,7 +9323,7 @@
 				)
 			)
 		)
-	(symbol "C400"
+		(symbol "C400"
 			(pin_numbers
 				(hide no)
 			)
@@ -9242,7 +9434,7 @@
 				)
 			)
 		)
-	(symbol "R403"
+		(symbol "R403"
 			(pin_numbers
 				(hide no)
 			)
@@ -9345,7 +9537,7 @@
 				)
 			)
 		)
-	(symbol "C401"
+		(symbol "C401"
 			(pin_numbers
 				(hide no)
 			)
@@ -9456,7 +9648,7 @@
 				)
 			)
 		)
-	(symbol "C402"
+		(symbol "C402"
 			(pin_numbers
 				(hide no)
 			)
@@ -9567,7 +9759,7 @@
 				)
 			)
 		)
-	(symbol "R404"
+		(symbol "R404"
 			(pin_numbers
 				(hide no)
 			)
@@ -9670,7 +9862,7 @@
 				)
 			)
 		)
-	(symbol "R405"
+		(symbol "R405"
 			(pin_numbers
 				(hide no)
 			)
@@ -9773,7 +9965,7 @@
 				)
 			)
 		)
-	(symbol "Q12"
+		(symbol "Q12"
 			(pin_numbers
 				(hide no)
 			)
@@ -9791,7 +9983,7 @@
 					)
 				)
 			)
-			(property "Value" "100V <=6mR N-FET LFPAK56, FET A (MPN OPEN)"
+			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET A)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -9923,7 +10115,7 @@
 				)
 			)
 		)
-	(symbol "Q22"
+		(symbol "Q22"
 			(pin_numbers
 				(hide no)
 			)
@@ -9941,7 +10133,7 @@
 					)
 				)
 			)
-			(property "Value" "100V <=6mR N-FET LFPAK56, FET B (MPN OPEN)"
+			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -10073,7 +10265,7 @@
 				)
 			)
 		)
-	(symbol "R406"
+		(symbol "R406"
 			(pin_numbers
 				(hide no)
 			)
@@ -10176,7 +10368,7 @@
 				)
 			)
 		)
-	(symbol "R407"
+		(symbol "R407"
 			(pin_numbers
 				(hide no)
 			)
@@ -10279,7 +10471,7 @@
 				)
 			)
 		)
-	(symbol "R408"
+		(symbol "R408"
 			(pin_numbers
 				(hide no)
 			)
@@ -10382,7 +10574,7 @@
 				)
 			)
 		)
-	(symbol "D12"
+		(symbol "D12"
 			(pin_numbers
 				(hide no)
 			)
@@ -10495,7 +10687,7 @@
 				)
 			)
 		)
-	(symbol "C403"
+		(symbol "C403"
 			(pin_numbers
 				(hide no)
 			)
@@ -10606,7 +10798,7 @@
 				)
 			)
 		)
-	(symbol "D22"
+		(symbol "D22"
 			(pin_numbers
 				(hide no)
 			)
@@ -10720,7 +10912,7 @@
 				)
 			)
 		)
-	(symbol "R310"
+		(symbol "R310"
 			(pin_numbers
 				(hide no)
 			)
@@ -10823,7 +11015,7 @@
 				)
 			)
 		)
-	(symbol "Q32"
+		(symbol "Q32"
 			(pin_numbers
 				(hide no)
 			)
@@ -10976,7 +11168,7 @@
 				)
 			)
 		)
-	(symbol "RS13"
+		(symbol "RS13"
 			(pin_numbers
 				(hide no)
 			)
@@ -10994,7 +11186,7 @@
 					)
 				)
 			)
-			(property "Value" "2m 4-term (WSK2512R0020FEA)"
+			(property "Value" "2m 4-term (WSK25122L000FEA)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -11108,7 +11300,7 @@
 				)
 			)
 		)
-	(symbol "U13"
+		(symbol "U13"
 			(pin_numbers
 				(hide no)
 			)
@@ -11510,7 +11702,7 @@
 				)
 			)
 		)
-	(symbol "R500"
+		(symbol "R500"
 			(pin_numbers
 				(hide no)
 			)
@@ -11613,7 +11805,7 @@
 				)
 			)
 		)
-	(symbol "R501"
+		(symbol "R501"
 			(pin_numbers
 				(hide no)
 			)
@@ -11716,7 +11908,7 @@
 				)
 			)
 		)
-	(symbol "R502"
+		(symbol "R502"
 			(pin_numbers
 				(hide no)
 			)
@@ -11819,7 +12011,7 @@
 				)
 			)
 		)
-	(symbol "C500"
+		(symbol "C500"
 			(pin_numbers
 				(hide no)
 			)
@@ -11930,7 +12122,7 @@
 				)
 			)
 		)
-	(symbol "R503"
+		(symbol "R503"
 			(pin_numbers
 				(hide no)
 			)
@@ -12033,7 +12225,7 @@
 				)
 			)
 		)
-	(symbol "C501"
+		(symbol "C501"
 			(pin_numbers
 				(hide no)
 			)
@@ -12144,7 +12336,7 @@
 				)
 			)
 		)
-	(symbol "C502"
+		(symbol "C502"
 			(pin_numbers
 				(hide no)
 			)
@@ -12255,7 +12447,7 @@
 				)
 			)
 		)
-	(symbol "R504"
+		(symbol "R504"
 			(pin_numbers
 				(hide no)
 			)
@@ -12358,7 +12550,7 @@
 				)
 			)
 		)
-	(symbol "R505"
+		(symbol "R505"
 			(pin_numbers
 				(hide no)
 			)
@@ -12461,7 +12653,7 @@
 				)
 			)
 		)
-	(symbol "Q13"
+		(symbol "Q13"
 			(pin_numbers
 				(hide no)
 			)
@@ -12479,7 +12671,7 @@
 					)
 				)
 			)
-			(property "Value" "100V <=6mR N-FET LFPAK56, FET A (MPN OPEN)"
+			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET A)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -12611,7 +12803,7 @@
 				)
 			)
 		)
-	(symbol "Q23"
+		(symbol "Q23"
 			(pin_numbers
 				(hide no)
 			)
@@ -12629,7 +12821,7 @@
 					)
 				)
 			)
-			(property "Value" "100V <=6mR N-FET LFPAK56, FET B (MPN OPEN)"
+			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -12761,7 +12953,7 @@
 				)
 			)
 		)
-	(symbol "R506"
+		(symbol "R506"
 			(pin_numbers
 				(hide no)
 			)
@@ -12864,7 +13056,7 @@
 				)
 			)
 		)
-	(symbol "R507"
+		(symbol "R507"
 			(pin_numbers
 				(hide no)
 			)
@@ -12967,7 +13159,7 @@
 				)
 			)
 		)
-	(symbol "R508"
+		(symbol "R508"
 			(pin_numbers
 				(hide no)
 			)
@@ -13070,7 +13262,7 @@
 				)
 			)
 		)
-	(symbol "D13"
+		(symbol "D13"
 			(pin_numbers
 				(hide no)
 			)
@@ -13183,7 +13375,7 @@
 				)
 			)
 		)
-	(symbol "C503"
+		(symbol "C503"
 			(pin_numbers
 				(hide no)
 			)
@@ -13294,7 +13486,7 @@
 				)
 			)
 		)
-	(symbol "D23"
+		(symbol "D23"
 			(pin_numbers
 				(hide no)
 			)
@@ -13408,7 +13600,7 @@
 				)
 			)
 		)
-	(symbol "R410"
+		(symbol "R410"
 			(pin_numbers
 				(hide no)
 			)
@@ -13511,7 +13703,7 @@
 				)
 			)
 		)
-	(symbol "Q33"
+		(symbol "Q33"
 			(pin_numbers
 				(hide no)
 			)
@@ -13664,7 +13856,7 @@
 				)
 			)
 		)
-	(symbol "RS14"
+		(symbol "RS14"
 			(pin_numbers
 				(hide no)
 			)
@@ -13682,7 +13874,7 @@
 					)
 				)
 			)
-			(property "Value" "2m 4-term (WSK2512R0020FEA)"
+			(property "Value" "2m 4-term (WSK25122L000FEA)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -13796,7 +13988,7 @@
 				)
 			)
 		)
-	(symbol "U14"
+		(symbol "U14"
 			(pin_numbers
 				(hide no)
 			)
@@ -14198,7 +14390,7 @@
 				)
 			)
 		)
-	(symbol "R600"
+		(symbol "R600"
 			(pin_numbers
 				(hide no)
 			)
@@ -14301,7 +14493,7 @@
 				)
 			)
 		)
-	(symbol "R601"
+		(symbol "R601"
 			(pin_numbers
 				(hide no)
 			)
@@ -14404,7 +14596,7 @@
 				)
 			)
 		)
-	(symbol "R602"
+		(symbol "R602"
 			(pin_numbers
 				(hide no)
 			)
@@ -14507,7 +14699,7 @@
 				)
 			)
 		)
-	(symbol "C600"
+		(symbol "C600"
 			(pin_numbers
 				(hide no)
 			)
@@ -14618,7 +14810,7 @@
 				)
 			)
 		)
-	(symbol "R603"
+		(symbol "R603"
 			(pin_numbers
 				(hide no)
 			)
@@ -14721,7 +14913,7 @@
 				)
 			)
 		)
-	(symbol "C601"
+		(symbol "C601"
 			(pin_numbers
 				(hide no)
 			)
@@ -14832,7 +15024,7 @@
 				)
 			)
 		)
-	(symbol "C602"
+		(symbol "C602"
 			(pin_numbers
 				(hide no)
 			)
@@ -14943,7 +15135,7 @@
 				)
 			)
 		)
-	(symbol "R604"
+		(symbol "R604"
 			(pin_numbers
 				(hide no)
 			)
@@ -15046,7 +15238,7 @@
 				)
 			)
 		)
-	(symbol "R605"
+		(symbol "R605"
 			(pin_numbers
 				(hide no)
 			)
@@ -15149,7 +15341,7 @@
 				)
 			)
 		)
-	(symbol "Q14"
+		(symbol "Q14"
 			(pin_numbers
 				(hide no)
 			)
@@ -15167,7 +15359,7 @@
 					)
 				)
 			)
-			(property "Value" "100V <=6mR N-FET LFPAK56, FET A (MPN OPEN)"
+			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET A)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -15299,7 +15491,7 @@
 				)
 			)
 		)
-	(symbol "Q24"
+		(symbol "Q24"
 			(pin_numbers
 				(hide no)
 			)
@@ -15317,7 +15509,7 @@
 					)
 				)
 			)
-			(property "Value" "100V <=6mR N-FET LFPAK56, FET B (MPN OPEN)"
+			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -15449,7 +15641,7 @@
 				)
 			)
 		)
-	(symbol "R606"
+		(symbol "R606"
 			(pin_numbers
 				(hide no)
 			)
@@ -15552,7 +15744,7 @@
 				)
 			)
 		)
-	(symbol "R607"
+		(symbol "R607"
 			(pin_numbers
 				(hide no)
 			)
@@ -15655,7 +15847,7 @@
 				)
 			)
 		)
-	(symbol "R608"
+		(symbol "R608"
 			(pin_numbers
 				(hide no)
 			)
@@ -15758,7 +15950,7 @@
 				)
 			)
 		)
-	(symbol "D14"
+		(symbol "D14"
 			(pin_numbers
 				(hide no)
 			)
@@ -15871,7 +16063,7 @@
 				)
 			)
 		)
-	(symbol "C603"
+		(symbol "C603"
 			(pin_numbers
 				(hide no)
 			)
@@ -15982,7 +16174,7 @@
 				)
 			)
 		)
-	(symbol "D24"
+		(symbol "D24"
 			(pin_numbers
 				(hide no)
 			)
@@ -16096,7 +16288,7 @@
 				)
 			)
 		)
-	(symbol "R510"
+		(symbol "R510"
 			(pin_numbers
 				(hide no)
 			)
@@ -16199,7 +16391,7 @@
 				)
 			)
 		)
-	(symbol "Q34"
+		(symbol "Q34"
 			(pin_numbers
 				(hide no)
 			)
@@ -16352,7 +16544,7 @@
 				)
 			)
 		)
-	(symbol "RS15"
+		(symbol "RS15"
 			(pin_numbers
 				(hide no)
 			)
@@ -16484,7 +16676,7 @@
 				)
 			)
 		)
-	(symbol "U15"
+		(symbol "U15"
 			(pin_numbers
 				(hide no)
 			)
@@ -16886,7 +17078,7 @@
 				)
 			)
 		)
-	(symbol "R700"
+		(symbol "R700"
 			(pin_numbers
 				(hide no)
 			)
@@ -16989,7 +17181,7 @@
 				)
 			)
 		)
-	(symbol "R701"
+		(symbol "R701"
 			(pin_numbers
 				(hide no)
 			)
@@ -17092,7 +17284,7 @@
 				)
 			)
 		)
-	(symbol "R702"
+		(symbol "R702"
 			(pin_numbers
 				(hide no)
 			)
@@ -17195,7 +17387,7 @@
 				)
 			)
 		)
-	(symbol "C700"
+		(symbol "C700"
 			(pin_numbers
 				(hide no)
 			)
@@ -17306,7 +17498,7 @@
 				)
 			)
 		)
-	(symbol "R703"
+		(symbol "R703"
 			(pin_numbers
 				(hide no)
 			)
@@ -17409,7 +17601,7 @@
 				)
 			)
 		)
-	(symbol "C701"
+		(symbol "C701"
 			(pin_numbers
 				(hide no)
 			)
@@ -17520,7 +17712,7 @@
 				)
 			)
 		)
-	(symbol "C702"
+		(symbol "C702"
 			(pin_numbers
 				(hide no)
 			)
@@ -17631,7 +17823,7 @@
 				)
 			)
 		)
-	(symbol "R704"
+		(symbol "R704"
 			(pin_numbers
 				(hide no)
 			)
@@ -17734,7 +17926,7 @@
 				)
 			)
 		)
-	(symbol "R705"
+		(symbol "R705"
 			(pin_numbers
 				(hide no)
 			)
@@ -17837,7 +18029,7 @@
 				)
 			)
 		)
-	(symbol "Q15"
+		(symbol "Q15"
 			(pin_numbers
 				(hide no)
 			)
@@ -17855,7 +18047,7 @@
 					)
 				)
 			)
-			(property "Value" "100V <=6mR N-FET LFPAK56, FET A (MPN OPEN)"
+			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET A)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -17987,7 +18179,7 @@
 				)
 			)
 		)
-	(symbol "Q25"
+		(symbol "Q25"
 			(pin_numbers
 				(hide no)
 			)
@@ -18005,7 +18197,7 @@
 					)
 				)
 			)
-			(property "Value" "100V <=6mR N-FET LFPAK56, FET B (MPN OPEN)"
+			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -18137,7 +18329,7 @@
 				)
 			)
 		)
-	(symbol "R706"
+		(symbol "R706"
 			(pin_numbers
 				(hide no)
 			)
@@ -18240,7 +18432,7 @@
 				)
 			)
 		)
-	(symbol "R707"
+		(symbol "R707"
 			(pin_numbers
 				(hide no)
 			)
@@ -18343,7 +18535,7 @@
 				)
 			)
 		)
-	(symbol "R708"
+		(symbol "R708"
 			(pin_numbers
 				(hide no)
 			)
@@ -18446,7 +18638,7 @@
 				)
 			)
 		)
-	(symbol "D15"
+		(symbol "D15"
 			(pin_numbers
 				(hide no)
 			)
@@ -18559,7 +18751,7 @@
 				)
 			)
 		)
-	(symbol "C703"
+		(symbol "C703"
 			(pin_numbers
 				(hide no)
 			)
@@ -18670,7 +18862,7 @@
 				)
 			)
 		)
-	(symbol "D25"
+		(symbol "D25"
 			(pin_numbers
 				(hide no)
 			)
@@ -18784,7 +18976,7 @@
 				)
 			)
 		)
-	(symbol "R610"
+		(symbol "R610"
 			(pin_numbers
 				(hide no)
 			)
@@ -18887,7 +19079,7 @@
 				)
 			)
 		)
-	(symbol "Q35"
+		(symbol "Q35"
 			(pin_numbers
 				(hide no)
 			)
@@ -19040,7 +19232,7 @@
 				)
 			)
 		)
-	(symbol "J11"
+		(symbol "J11"
 			(pin_numbers
 				(hide no)
 			)
@@ -19172,7 +19364,7 @@
 				)
 			)
 		)
-	(symbol "J12"
+		(symbol "J12"
 			(pin_numbers
 				(hide no)
 			)
@@ -19304,7 +19496,7 @@
 				)
 			)
 		)
-	(symbol "J13"
+		(symbol "J13"
 			(pin_numbers
 				(hide no)
 			)
@@ -19436,7 +19628,7 @@
 				)
 			)
 		)
-	(symbol "J14"
+		(symbol "J14"
 			(pin_numbers
 				(hide no)
 			)
@@ -19568,7 +19760,7 @@
 				)
 			)
 		)
-	(symbol "J15"
+		(symbol "J15"
 			(pin_numbers
 				(hide no)
 			)
@@ -19826,7 +20018,7 @@
 				)
 			)
 		)
-	(symbol "R80"
+		(symbol "R80"
 			(pin_numbers
 				(hide no)
 			)
@@ -19929,7 +20121,7 @@
 				)
 			)
 		)
-	(symbol "R81"
+		(symbol "R81"
 			(pin_numbers
 				(hide no)
 			)
@@ -20032,7 +20224,7 @@
 				)
 			)
 		)
-	(symbol "R82"
+		(symbol "R82"
 			(pin_numbers
 				(hide no)
 			)
@@ -20135,7 +20327,7 @@
 				)
 			)
 		)
-	(symbol "R83"
+		(symbol "R83"
 			(pin_numbers
 				(hide no)
 			)
@@ -20238,7 +20430,7 @@
 				)
 			)
 		)
-	(symbol "D40"
+		(symbol "D40"
 			(pin_numbers
 				(hide no)
 			)
@@ -20352,7 +20544,7 @@
 				)
 			)
 		)
-	(symbol "R16"
+		(symbol "R16"
 			(pin_numbers
 				(hide no)
 			)
@@ -20455,7 +20647,7 @@
 				)
 			)
 		)
-	(symbol "U4"
+		(symbol "U4"
 			(pin_numbers
 				(hide no)
 			)
@@ -20659,7 +20851,7 @@
 				)
 			)
 		)
-	(symbol "C10"
+		(symbol "C10"
 			(pin_numbers
 				(hide no)
 			)
@@ -20770,7 +20962,7 @@
 				)
 			)
 		)
-	(symbol "R17"
+		(symbol "R17"
 			(pin_numbers
 				(hide no)
 			)
@@ -20873,7 +21065,7 @@
 				)
 			)
 		)
-	(symbol "C11"
+		(symbol "C11"
 			(pin_numbers
 				(hide no)
 			)
@@ -20984,7 +21176,7 @@
 				)
 			)
 		)
-	(symbol "R18"
+		(symbol "R18"
 			(pin_numbers
 				(hide no)
 			)
@@ -21087,7 +21279,7 @@
 				)
 			)
 		)
-	(symbol "Q6"
+		(symbol "Q6"
 			(pin_numbers
 				(hide no)
 			)
@@ -21240,7 +21432,7 @@
 				)
 			)
 		)
-	(symbol "R19"
+		(symbol "R19"
 			(pin_numbers
 				(hide no)
 			)
@@ -21343,7 +21535,7 @@
 				)
 			)
 		)
-	(symbol "FB1"
+		(symbol "FB1"
 			(pin_numbers
 				(hide no)
 			)
@@ -21439,7 +21631,7 @@
 				)
 			)
 		)
-	(symbol "PF4"
+		(symbol "PF4"
 			(pin_numbers
 				(hide no)
 			)
@@ -21517,7 +21709,7 @@
 				)
 			)
 		)
-	(symbol "C12"
+		(symbol "C12"
 			(pin_numbers
 				(hide no)
 			)
@@ -21628,7 +21820,7 @@
 				)
 			)
 		)
-	(symbol "U5"
+		(symbol "U5"
 			(pin_numbers
 				(hide no)
 			)
@@ -21850,7 +22042,7 @@
 				)
 			)
 		)
-	(symbol "R20"
+		(symbol "R20"
 			(pin_numbers
 				(hide no)
 			)
@@ -21953,7 +22145,7 @@
 				)
 			)
 		)
-	(symbol "R21"
+		(symbol "R21"
 			(pin_numbers
 				(hide no)
 			)
@@ -22056,7 +22248,7 @@
 				)
 			)
 		)
-	(symbol "R22"
+		(symbol "R22"
 			(pin_numbers
 				(hide no)
 			)
@@ -22159,7 +22351,7 @@
 				)
 			)
 		)
-	(symbol "C13"
+		(symbol "C13"
 			(pin_numbers
 				(hide no)
 			)
@@ -22270,7 +22462,7 @@
 				)
 			)
 		)
-	(symbol "L1"
+		(symbol "L1"
 			(pin_numbers
 				(hide no)
 			)
@@ -22403,7 +22595,7 @@
 				)
 			)
 		)
-	(symbol "R23"
+		(symbol "R23"
 			(pin_numbers
 				(hide no)
 			)
@@ -22506,7 +22698,7 @@
 				)
 			)
 		)
-	(symbol "R24"
+		(symbol "R24"
 			(pin_numbers
 				(hide no)
 			)
@@ -22609,7 +22801,7 @@
 				)
 			)
 		)
-	(symbol "R25"
+		(symbol "R25"
 			(pin_numbers
 				(hide no)
 			)
@@ -22712,7 +22904,7 @@
 				)
 			)
 		)
-	(symbol "C14"
+		(symbol "C14"
 			(pin_numbers
 				(hide no)
 			)
@@ -22823,7 +23015,7 @@
 				)
 			)
 		)
-	(symbol "PF5"
+		(symbol "PF5"
 			(pin_numbers
 				(hide no)
 			)
@@ -22901,7 +23093,7 @@
 				)
 			)
 		)
-	(symbol "D4"
+		(symbol "D4"
 			(pin_numbers
 				(hide no)
 			)
@@ -23014,7 +23206,7 @@
 				)
 			)
 		)
-	(symbol "D5"
+		(symbol "D5"
 			(pin_numbers
 				(hide no)
 			)
@@ -23127,7 +23319,7 @@
 				)
 			)
 		)
-	(symbol "C15"
+		(symbol "C15"
 			(pin_numbers
 				(hide no)
 			)
@@ -23238,7 +23430,7 @@
 				)
 			)
 		)
-	(symbol "PF6"
+		(symbol "PF6"
 			(pin_numbers
 				(hide no)
 			)
@@ -23316,7 +23508,7 @@
 				)
 			)
 		)
-	(symbol "U6"
+		(symbol "U6"
 			(pin_numbers
 				(hide no)
 			)
@@ -23466,7 +23658,7 @@
 				)
 			)
 		)
-	(symbol "L2"
+		(symbol "L2"
 			(pin_numbers
 				(hide no)
 			)
@@ -23484,7 +23676,7 @@
 					)
 				)
 			)
-			(property "Value" "2.2u 2A"
+			(property "Value" "2.2u 2.2A (DFE252012P-2R2M=P2)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -23599,7 +23791,7 @@
 				)
 			)
 		)
-	(symbol "R26"
+		(symbol "R26"
 			(pin_numbers
 				(hide no)
 			)
@@ -23702,7 +23894,7 @@
 				)
 			)
 		)
-	(symbol "R27"
+		(symbol "R27"
 			(pin_numbers
 				(hide no)
 			)
@@ -23805,7 +23997,7 @@
 				)
 			)
 		)
-	(symbol "C16"
+		(symbol "C16"
 			(pin_numbers
 				(hide no)
 			)
@@ -23916,7 +24108,7 @@
 				)
 			)
 		)
-	(symbol "C17"
+		(symbol "C17"
 			(pin_numbers
 				(hide no)
 			)
@@ -24027,7 +24219,7 @@
 				)
 			)
 		)
-	(symbol "C18"
+		(symbol "C18"
 			(pin_numbers
 				(hide no)
 			)
@@ -24138,7 +24330,7 @@
 				)
 			)
 		)
-	(symbol "PF7"
+		(symbol "PF7"
 			(pin_numbers
 				(hide no)
 			)
@@ -24216,7 +24408,7 @@
 				)
 			)
 		)
-	(symbol "U7"
+		(symbol "U7"
 			(pin_numbers
 				(hide no)
 			)
@@ -26076,7 +26268,7 @@
 				)
 			)
 		)
-	(symbol "C19"
+		(symbol "C19"
 			(pin_numbers
 				(hide no)
 			)
@@ -26187,7 +26379,7 @@
 				)
 			)
 		)
-	(symbol "C20"
+		(symbol "C20"
 			(pin_numbers
 				(hide no)
 			)
@@ -26298,7 +26490,7 @@
 				)
 			)
 		)
-	(symbol "C21"
+		(symbol "C21"
 			(pin_numbers
 				(hide no)
 			)
@@ -26409,7 +26601,7 @@
 				)
 			)
 		)
-	(symbol "C22"
+		(symbol "C22"
 			(pin_numbers
 				(hide no)
 			)
@@ -26520,7 +26712,7 @@
 				)
 			)
 		)
-	(symbol "C23"
+		(symbol "C23"
 			(pin_numbers
 				(hide no)
 			)
@@ -26631,7 +26823,7 @@
 				)
 			)
 		)
-	(symbol "C24"
+		(symbol "C24"
 			(pin_numbers
 				(hide no)
 			)
@@ -26742,7 +26934,7 @@
 				)
 			)
 		)
-	(symbol "FB2"
+		(symbol "FB2"
 			(pin_numbers
 				(hide no)
 			)
@@ -26838,7 +27030,7 @@
 				)
 			)
 		)
-	(symbol "C25"
+		(symbol "C25"
 			(pin_numbers
 				(hide no)
 			)
@@ -26949,7 +27141,7 @@
 				)
 			)
 		)
-	(symbol "C26"
+		(symbol "C26"
 			(pin_numbers
 				(hide no)
 			)
@@ -27060,7 +27252,7 @@
 				)
 			)
 		)
-	(symbol "PF8"
+		(symbol "PF8"
 			(pin_numbers
 				(hide no)
 			)
@@ -27138,7 +27330,7 @@
 				)
 			)
 		)
-	(symbol "C27"
+		(symbol "C27"
 			(pin_numbers
 				(hide no)
 			)
@@ -27249,7 +27441,7 @@
 				)
 			)
 		)
-	(symbol "C28"
+		(symbol "C28"
 			(pin_numbers
 				(hide no)
 			)
@@ -27360,7 +27552,7 @@
 				)
 			)
 		)
-	(symbol "C29"
+		(symbol "C29"
 			(pin_numbers
 				(hide no)
 			)
@@ -27471,7 +27663,7 @@
 				)
 			)
 		)
-	(symbol "R28"
+		(symbol "R28"
 			(pin_numbers
 				(hide no)
 			)
@@ -27574,7 +27766,7 @@
 				)
 			)
 		)
-	(symbol "Y1"
+		(symbol "Y1"
 			(pin_numbers
 				(hide no)
 			)
@@ -27706,7 +27898,7 @@
 				)
 			)
 		)
-	(symbol "C30"
+		(symbol "C30"
 			(pin_numbers
 				(hide no)
 			)
@@ -27817,7 +28009,7 @@
 				)
 			)
 		)
-	(symbol "C31"
+		(symbol "C31"
 			(pin_numbers
 				(hide no)
 			)
@@ -27928,7 +28120,7 @@
 				)
 			)
 		)
-	(symbol "R29"
+		(symbol "R29"
 			(pin_numbers
 				(hide no)
 			)
@@ -28031,7 +28223,7 @@
 				)
 			)
 		)
-	(symbol "R30"
+		(symbol "R30"
 			(pin_numbers
 				(hide no)
 			)
@@ -28134,7 +28326,7 @@
 				)
 			)
 		)
-	(symbol "J6"
+		(symbol "J6"
 			(pin_numbers
 				(hide no)
 			)
@@ -28302,7 +28494,7 @@
 				)
 			)
 		)
-	(symbol "U8"
+		(symbol "U8"
 			(pin_numbers
 				(hide no)
 			)
@@ -28506,7 +28698,7 @@
 				)
 			)
 		)
-	(symbol "U9"
+		(symbol "U9"
 			(pin_numbers
 				(hide no)
 			)
@@ -28710,7 +28902,7 @@
 				)
 			)
 		)
-	(symbol "U17"
+		(symbol "U17"
 			(pin_numbers
 				(hide no)
 			)
@@ -28914,7 +29106,7 @@
 				)
 			)
 		)
-	(symbol "C32"
+		(symbol "C32"
 			(pin_numbers
 				(hide no)
 			)
@@ -29025,7 +29217,7 @@
 				)
 			)
 		)
-	(symbol "C33"
+		(symbol "C33"
 			(pin_numbers
 				(hide no)
 			)
@@ -29136,7 +29328,7 @@
 				)
 			)
 		)
-	(symbol "C34"
+		(symbol "C34"
 			(pin_numbers
 				(hide no)
 			)
@@ -29247,7 +29439,7 @@
 				)
 			)
 		)
-	(symbol "R31"
+		(symbol "R31"
 			(pin_numbers
 				(hide no)
 			)
@@ -29350,7 +29542,7 @@
 				)
 			)
 		)
-	(symbol "U18"
+		(symbol "U18"
 			(pin_numbers
 				(hide no)
 			)
@@ -29914,7 +30106,7 @@
 				)
 			)
 		)
-	(symbol "Y4"
+		(symbol "Y4"
 			(pin_numbers
 				(hide no)
 			)
@@ -30046,7 +30238,7 @@
 				)
 			)
 		)
-	(symbol "CY4A"
+		(symbol "CY4A"
 			(pin_numbers
 				(hide no)
 			)
@@ -30142,7 +30334,7 @@
 				)
 			)
 		)
-	(symbol "CY4B"
+		(symbol "CY4B"
 			(pin_numbers
 				(hide no)
 			)
@@ -30238,7 +30430,7 @@
 				)
 			)
 		)
-	(symbol "U19"
+		(symbol "U19"
 			(pin_numbers
 				(hide no)
 			)
@@ -30802,7 +30994,7 @@
 				)
 			)
 		)
-	(symbol "Y5"
+		(symbol "Y5"
 			(pin_numbers
 				(hide no)
 			)
@@ -30934,7 +31126,7 @@
 				)
 			)
 		)
-	(symbol "CY5A"
+		(symbol "CY5A"
 			(pin_numbers
 				(hide no)
 			)
@@ -31030,7 +31222,7 @@
 				)
 			)
 		)
-	(symbol "CY5B"
+		(symbol "CY5B"
 			(pin_numbers
 				(hide no)
 			)
@@ -31126,7 +31318,7 @@
 				)
 			)
 		)
-	(symbol "U20"
+		(symbol "U20"
 			(pin_numbers
 				(hide no)
 			)
@@ -31690,7 +31882,7 @@
 				)
 			)
 		)
-	(symbol "Y6"
+		(symbol "Y6"
 			(pin_numbers
 				(hide no)
 			)
@@ -31822,7 +32014,7 @@
 				)
 			)
 		)
-	(symbol "CY6A"
+		(symbol "CY6A"
 			(pin_numbers
 				(hide no)
 			)
@@ -31918,7 +32110,7 @@
 				)
 			)
 		)
-	(symbol "CY6B"
+		(symbol "CY6B"
 			(pin_numbers
 				(hide no)
 			)
@@ -32014,7 +32206,7 @@
 				)
 			)
 		)
-	(symbol "C35"
+		(symbol "C35"
 			(pin_numbers
 				(hide no)
 			)
@@ -32125,7 +32317,7 @@
 				)
 			)
 		)
-	(symbol "C36"
+		(symbol "C36"
 			(pin_numbers
 				(hide no)
 			)
@@ -32236,7 +32428,7 @@
 				)
 			)
 		)
-	(symbol "C37"
+		(symbol "C37"
 			(pin_numbers
 				(hide no)
 			)
@@ -32347,7 +32539,7 @@
 				)
 			)
 		)
-	(symbol "C38"
+		(symbol "C38"
 			(pin_numbers
 				(hide no)
 			)
@@ -32458,7 +32650,7 @@
 				)
 			)
 		)
-	(symbol "C39"
+		(symbol "C39"
 			(pin_numbers
 				(hide no)
 			)
@@ -32569,7 +32761,7 @@
 				)
 			)
 		)
-	(symbol "C40"
+		(symbol "C40"
 			(pin_numbers
 				(hide no)
 			)
@@ -32680,7 +32872,7 @@
 				)
 			)
 		)
-	(symbol "R32"
+		(symbol "R32"
 			(pin_numbers
 				(hide no)
 			)
@@ -32783,7 +32975,7 @@
 				)
 			)
 		)
-	(symbol "R33"
+		(symbol "R33"
 			(pin_numbers
 				(hide no)
 			)
@@ -32886,7 +33078,7 @@
 				)
 			)
 		)
-	(symbol "R34"
+		(symbol "R34"
 			(pin_numbers
 				(hide no)
 			)
@@ -32989,7 +33181,7 @@
 				)
 			)
 		)
-	(symbol "R35"
+		(symbol "R35"
 			(pin_numbers
 				(hide no)
 			)
@@ -33092,7 +33284,7 @@
 				)
 			)
 		)
-	(symbol "R36"
+		(symbol "R36"
 			(pin_numbers
 				(hide no)
 			)
@@ -33195,7 +33387,7 @@
 				)
 			)
 		)
-	(symbol "D6"
+		(symbol "D6"
 			(pin_numbers
 				(hide no)
 			)
@@ -33309,7 +33501,7 @@
 				)
 			)
 		)
-	(symbol "U21"
+		(symbol "U21"
 			(pin_numbers
 				(hide no)
 			)
@@ -34035,7 +34227,7 @@
 				)
 			)
 		)
-	(symbol "Y2"
+		(symbol "Y2"
 			(pin_numbers
 				(hide no)
 			)
@@ -34167,7 +34359,7 @@
 				)
 			)
 		)
-	(symbol "R37"
+		(symbol "R37"
 			(pin_numbers
 				(hide no)
 			)
@@ -34270,7 +34462,7 @@
 				)
 			)
 		)
-	(symbol "C41"
+		(symbol "C41"
 			(pin_numbers
 				(hide no)
 			)
@@ -34381,7 +34573,7 @@
 				)
 			)
 		)
-	(symbol "C42"
+		(symbol "C42"
 			(pin_numbers
 				(hide no)
 			)
@@ -34492,7 +34684,7 @@
 				)
 			)
 		)
-	(symbol "FB3"
+		(symbol "FB3"
 			(pin_numbers
 				(hide no)
 			)
@@ -34510,7 +34702,7 @@
 					)
 				)
 			)
-			(property "Value" "1k@100MHz (BLM18KG601SH1D class)"
+			(property "Value" "1k@100MHz (BLM18AG102SN1D)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -34588,7 +34780,7 @@
 				)
 			)
 		)
-	(symbol "C43"
+		(symbol "C43"
 			(pin_numbers
 				(hide no)
 			)
@@ -34699,7 +34891,7 @@
 				)
 			)
 		)
-	(symbol "C44"
+		(symbol "C44"
 			(pin_numbers
 				(hide no)
 			)
@@ -34810,7 +35002,7 @@
 				)
 			)
 		)
-	(symbol "FB4"
+		(symbol "FB4"
 			(pin_numbers
 				(hide no)
 			)
@@ -34828,7 +35020,7 @@
 					)
 				)
 			)
-			(property "Value" "1k@100MHz (BLM18KG601SH1D class)"
+			(property "Value" "1k@100MHz (BLM18AG102SN1D)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -34906,7 +35098,7 @@
 				)
 			)
 		)
-	(symbol "C45"
+		(symbol "C45"
 			(pin_numbers
 				(hide no)
 			)
@@ -35017,7 +35209,7 @@
 				)
 			)
 		)
-	(symbol "C46"
+		(symbol "C46"
 			(pin_numbers
 				(hide no)
 			)
@@ -35128,7 +35320,7 @@
 				)
 			)
 		)
-	(symbol "C83"
+		(symbol "C83"
 			(pin_numbers
 				(hide no)
 			)
@@ -35239,7 +35431,7 @@
 				)
 			)
 		)
-	(symbol "FB5"
+		(symbol "FB5"
 			(pin_numbers
 				(hide no)
 			)
@@ -35257,7 +35449,7 @@
 					)
 				)
 			)
-			(property "Value" "0R / 1k@100MHz (VSLEEP)"
+			(property "Value" "1k@100MHz (BLM18AG102SN1D)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -35335,7 +35527,7 @@
 				)
 			)
 		)
-	(symbol "C47"
+		(symbol "C47"
 			(pin_numbers
 				(hide no)
 			)
@@ -35446,7 +35638,7 @@
 				)
 			)
 		)
-	(symbol "C84"
+		(symbol "C84"
 			(pin_numbers
 				(hide no)
 			)
@@ -35557,7 +35749,7 @@
 				)
 			)
 		)
-	(symbol "C85"
+		(symbol "C85"
 			(pin_numbers
 				(hide no)
 			)
@@ -35668,7 +35860,7 @@
 				)
 			)
 		)
-	(symbol "R38"
+		(symbol "R38"
 			(pin_numbers
 				(hide no)
 			)
@@ -35771,7 +35963,7 @@
 				)
 			)
 		)
-	(symbol "R39"
+		(symbol "R39"
 			(pin_numbers
 				(hide no)
 			)
@@ -35874,7 +36066,7 @@
 				)
 			)
 		)
-	(symbol "C48"
+		(symbol "C48"
 			(pin_numbers
 				(hide no)
 			)
@@ -35985,7 +36177,7 @@
 				)
 			)
 		)
-	(symbol "R40"
+		(symbol "R40"
 			(pin_numbers
 				(hide no)
 			)
@@ -36088,7 +36280,7 @@
 				)
 			)
 		)
-	(symbol "R41"
+		(symbol "R41"
 			(pin_numbers
 				(hide no)
 			)
@@ -36191,7 +36383,7 @@
 				)
 			)
 		)
-	(symbol "R42"
+		(symbol "R42"
 			(pin_numbers
 				(hide no)
 			)
@@ -36294,7 +36486,7 @@
 				)
 			)
 		)
-	(symbol "R43"
+		(symbol "R43"
 			(pin_numbers
 				(hide no)
 			)
@@ -36397,7 +36589,7 @@
 				)
 			)
 		)
-	(symbol "C86"
+		(symbol "C86"
 			(pin_numbers
 				(hide no)
 			)
@@ -36508,7 +36700,7 @@
 				)
 			)
 		)
-	(symbol "C87"
+		(symbol "C87"
 			(pin_numbers
 				(hide no)
 			)
@@ -36619,7 +36811,7 @@
 				)
 			)
 		)
-	(symbol "L4"
+		(symbol "L4"
 			(pin_numbers
 				(hide no)
 			)
@@ -36637,7 +36829,7 @@
 					)
 				)
 			)
-			(property "Value" "DLW43MH201XK2L 200uH CMC (pinout OPEN)"
+			(property "Value" "DLW43MH201XK2L 200uH CMC"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -36751,7 +36943,7 @@
 				)
 			)
 		)
-	(symbol "R44"
+		(symbol "R44"
 			(pin_numbers
 				(hide no)
 			)
@@ -36854,7 +37046,7 @@
 				)
 			)
 		)
-	(symbol "R45"
+		(symbol "R45"
 			(pin_numbers
 				(hide no)
 			)
@@ -36957,7 +37149,7 @@
 				)
 			)
 		)
-	(symbol "C88"
+		(symbol "C88"
 			(pin_numbers
 				(hide no)
 			)
@@ -37068,7 +37260,7 @@
 				)
 			)
 		)
-	(symbol "R46"
+		(symbol "R46"
 			(pin_numbers
 				(hide no)
 			)
@@ -37171,7 +37363,7 @@
 				)
 			)
 		)
-	(symbol "PF9"
+		(symbol "PF9"
 			(pin_numbers
 				(hide no)
 			)
@@ -37249,7 +37441,7 @@
 				)
 			)
 		)
-	(symbol "PF12"
+		(symbol "PF12"
 			(pin_numbers
 				(hide no)
 			)
@@ -37327,7 +37519,7 @@
 				)
 			)
 		)
-	(symbol "PF13"
+		(symbol "PF13"
 			(pin_numbers
 				(hide no)
 			)
@@ -37405,7 +37597,7 @@
 				)
 			)
 		)
-	(symbol "PF10"
+		(symbol "PF10"
 			(pin_numbers
 				(hide no)
 			)
@@ -37483,7 +37675,7 @@
 				)
 			)
 		)
-	(symbol "J3"
+		(symbol "J3"
 			(pin_numbers
 				(hide no)
 			)
@@ -37849,7 +38041,7 @@
 				)
 			)
 		)
-	(symbol "R61"
+		(symbol "R61"
 			(pin_numbers
 				(hide no)
 			)
@@ -37952,7 +38144,7 @@
 				)
 			)
 		)
-	(symbol "R62"
+		(symbol "R62"
 			(pin_numbers
 				(hide no)
 			)
@@ -38055,7 +38247,7 @@
 				)
 			)
 		)
-	(symbol "U24"
+		(symbol "U24"
 			(pin_numbers
 				(hide no)
 			)
@@ -38223,7 +38415,7 @@
 				)
 			)
 		)
-	(symbol "C66"
+		(symbol "C66"
 			(pin_numbers
 				(hide no)
 			)
@@ -38334,7 +38526,7 @@
 				)
 			)
 		)
-	(symbol "PF11"
+		(symbol "PF11"
 			(pin_numbers
 				(hide no)
 			)
@@ -38412,7 +38604,7 @@
 				)
 			)
 		)
-	(symbol "U25"
+		(symbol "U25"
 			(pin_numbers
 				(hide no)
 			)
@@ -38430,7 +38622,7 @@
 					)
 				)
 			)
-			(property "Value" "W25Q128JVSIQ (16 MB black box; 512 Mbit option OPEN)"
+			(property "Value" "W25Q128JVSIQ (16 MB black box)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -38616,7 +38808,7 @@
 				)
 			)
 		)
-	(symbol "C67"
+		(symbol "C67"
 			(pin_numbers
 				(hide no)
 			)
@@ -38727,7 +38919,7 @@
 				)
 			)
 		)
-	(symbol "R63"
+		(symbol "R63"
 			(pin_numbers
 				(hide no)
 			)
@@ -38830,7 +39022,7 @@
 				)
 			)
 		)
-	(symbol "U26"
+		(symbol "U26"
 			(pin_numbers
 				(hide no)
 			)
@@ -39142,7 +39334,7 @@
 				)
 			)
 		)
-	(symbol "R72"
+		(symbol "R72"
 			(pin_numbers
 				(hide no)
 			)
@@ -39245,7 +39437,7 @@
 				)
 			)
 		)
-	(symbol "C68"
+		(symbol "C68"
 			(pin_numbers
 				(hide no)
 			)
@@ -39356,7 +39548,7 @@
 				)
 			)
 		)
-	(symbol "C69"
+		(symbol "C69"
 			(pin_numbers
 				(hide no)
 			)
@@ -39467,7 +39659,7 @@
 				)
 			)
 		)
-	(symbol "R64"
+		(symbol "R64"
 			(pin_numbers
 				(hide no)
 			)
@@ -39570,7 +39762,7 @@
 				)
 			)
 		)
-	(symbol "U27"
+		(symbol "U27"
 			(pin_numbers
 				(hide no)
 			)
@@ -39720,7 +39912,7 @@
 				)
 			)
 		)
-	(symbol "C70"
+		(symbol "C70"
 			(pin_numbers
 				(hide no)
 			)
@@ -39831,7 +40023,7 @@
 				)
 			)
 		)
-	(symbol "J5"
+		(symbol "J5"
 			(pin_numbers
 				(hide no)
 			)
@@ -40053,7 +40245,7 @@
 				)
 			)
 		)
-	(symbol "J7"
+		(symbol "J7"
 			(pin_numbers
 				(hide no)
 			)
@@ -40257,7 +40449,7 @@
 				)
 			)
 		)
-	(symbol "Q7"
+		(symbol "Q7"
 			(pin_numbers
 				(hide no)
 			)
@@ -40410,7 +40602,7 @@
 				)
 			)
 		)
-	(symbol "R90"
+		(symbol "R90"
 			(pin_numbers
 				(hide no)
 			)
@@ -40513,7 +40705,7 @@
 				)
 			)
 		)
-	(symbol "R65"
+		(symbol "R65"
 			(pin_numbers
 				(hide no)
 			)
@@ -40616,7 +40808,7 @@
 				)
 			)
 		)
-	(symbol "R66"
+		(symbol "R66"
 			(pin_numbers
 				(hide no)
 			)
@@ -40719,7 +40911,7 @@
 				)
 			)
 		)
-	(symbol "R68"
+		(symbol "R68"
 			(pin_numbers
 				(hide no)
 			)
@@ -40822,7 +41014,7 @@
 				)
 			)
 		)
-	(symbol "J4"
+		(symbol "J4"
 			(pin_numbers
 				(hide no)
 			)
@@ -40954,7 +41146,7 @@
 				)
 			)
 		)
-	(symbol "H1"
+		(symbol "H1"
 			(pin_numbers
 				(hide no)
 			)
@@ -41032,7 +41224,7 @@
 				)
 			)
 		)
-	(symbol "H2"
+		(symbol "H2"
 			(pin_numbers
 				(hide no)
 			)
@@ -41110,7 +41302,7 @@
 				)
 			)
 		)
-	(symbol "H3"
+		(symbol "H3"
 			(pin_numbers
 				(hide no)
 			)
@@ -41188,7 +41380,7 @@
 				)
 			)
 		)
-	(symbol "H4"
+		(symbol "H4"
 			(pin_numbers
 				(hide no)
 			)
@@ -41266,4 +41458,4 @@
 				)
 			)
 		)
-)
+	)

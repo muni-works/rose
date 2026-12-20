@@ -130,7 +130,7 @@
 	(net 63 "I2C_SDA")
 	(net 64 "ID_EN")
 	(net 65 "ID_G")
-	(net 66 "ID_VCAP")
+	(net 66 "ID_VS")
 	(net 67 "IMU_CS")
 	(net 68 "IMU_INT")
 	(net 69 "IMU_SDO")
@@ -306,6 +306,7 @@
 	(net 239 "Y6_OSC2")
 	(net 240 "STOP_NC")
 	(net 241 "ARM_STAT")
+	(net 242 "ID_GND")
 	(net_class "Default" ""
 		(clearance 0.10)
 		(trace_width 0.15)
@@ -861,51 +862,7 @@
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
-	(footprint "Capacitor_SMD:C_0402_1005Metric"
-		(layer "F.Cu")
-		(uuid "00000000-0000-0000-0000-000000000022")
-		(at 21.6 2.5 270)
-		(property "Reference" "C2"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(uuid "00000000-0000-0000-0000-000000000023")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Value" "100n"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(uuid "00000000-0000-0000-0000-000000000024")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
-		(tags "capacitor")
-		(attr smd)
-		(fp_line (start -0.107836 -0.36) (end 0.107836 -0.36) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
-		(fp_line (start -0.107836 0.36) (end 0.107836 0.36) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
-		(fp_line (start -0.91 -0.46) (end 0.91 -0.46) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))
-		(fp_line (start -0.91 0.46) (end -0.91 -0.46) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))
-		(fp_line (start 0.91 -0.46) (end 0.91 0.46) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))
-		(fp_line (start 0.91 0.46) (end -0.91 0.46) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))
-		(fp_line (start -0.5 -0.25) (end 0.5 -0.25) (stroke (width 0.1) (type solid)) (layer "F.Fab"))
-		(fp_line (start -0.5 0.25) (end -0.5 -0.25) (stroke (width 0.1) (type solid)) (layer "F.Fab"))
-		(fp_line (start 0.5 -0.25) (end 0.5 0.25) (stroke (width 0.1) (type solid)) (layer "F.Fab"))
-		(fp_line (start 0.5 0.25) (end -0.5 0.25) (stroke (width 0.1) (type solid)) (layer "F.Fab"))
-		(fp_text user "${REFERENCE}" (at 0 0 0) (layer "F.Fab") (effects (font (size 0.25 0.25) (thickness 0.04))))
-		(pad "1" smd roundrect (at -0.48 0 270) (size 0.56 0.62) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.25) (net 66 "ID_VCAP"))
-		(pad "2" smd roundrect (at 0.48 0 270) (size 0.56 0.62) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.25) (net 231 "VIN_F"))
-		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
-	)
+
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "B.Cu")
 		(uuid "00000000-0000-0000-0000-000000000025")
@@ -3376,7 +3333,7 @@
 				)
 			)
 		)
-		(property "Value" "100u 100V alu (EEH-ZA2A101P class, OPEN)"
+		(property "Value" "47u 100V alu (EEE-FK2A470SL)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-0000000000c6")
@@ -4339,7 +4296,7 @@
 			)
 			(hide yes)
 		)
-		(property "Value" "SMBJ58A"
+		(property "Value" "SMBJ58CA"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-000000000102")
@@ -5509,7 +5466,7 @@
 				)
 			)
 		)
-		(property "Value" "1k@100MHz (BLM18KG601SH1D class)"
+		(property "Value" "1000R@100MHz 0603 (BLM18AG102SN1D)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-000000000141")
@@ -5554,7 +5511,7 @@
 				)
 			)
 		)
-		(property "Value" "1k@100MHz (BLM18KG601SH1D class)"
+		(property "Value" "1000R@100MHz 0603 (BLM18AG102SN1D)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-000000000144")
@@ -5601,7 +5558,7 @@
 				)
 			)
 		)
-		(property "Value" "0R / 1k@100MHz (VSLEEP)"
+		(property "Value" "1000R@100MHz 0603 (BLM18AG102SN1D)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-000000000147")
@@ -6390,7 +6347,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "2.2u 2A"
+		(property "Value" "2.2uH 3.5A (DFE252012P-2R2M=P2)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-000000000177")
@@ -6439,7 +6396,7 @@
 			)
 			(hide yes)
 		)
-		(property "Value" "DLW43MH201XK2L 200uH CMC (pinout OPEN)"
+		(property "Value" "DLW43MH201XK2L 200uH CMC"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-00000000017a")
@@ -6475,8 +6432,8 @@
 		(fp_text user "${REFERENCE}" (at 0 0 270) (layer "B.Fab") (uuid "176f58b0-bb47-41ed-ba58-60d076c0af7f") (effects (font (size 1 1) (thickness 0.15)) (justify mirror)))
 		(pad "1" smd roundrect (at -0.865 1.84) (size 1.15 1) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.05) (net 211 "T1_DP"))
 		(pad "2" smd roundrect (at -0.865 -1.84) (size 1.15 1) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.05) (net 213 "T1_P"))
-		(pad "3" smd roundrect (at 0.865 -1.84) (size 1.15 1) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.05) (net 210 "T1_DM"))
-		(pad "4" smd roundrect (at 0.865 1.84) (size 1.15 1) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.05) (net 212 "T1_N"))
+		(pad "3" smd roundrect (at 0.865 -1.84) (size 1.15 1) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.05) (net 212 "T1_N"))
+		(pad "4" smd roundrect (at 0.865 1.84) (size 1.15 1) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.05) (net 210 "T1_DM"))
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_CommonModeChoke_Coilcraft_1812CAN.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
@@ -6653,7 +6610,7 @@
 				)
 			)
 		)
-		(property "Value" "100V <=6mR N-FET LFPAK56, FET A (MPN OPEN)"
+		(property "Value" "PSMN5R5-100YSF"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-000000000183")
@@ -6733,7 +6690,7 @@
 				)
 			)
 		)
-		(property "Value" "100V <=6mR N-FET LFPAK56, FET A (MPN OPEN)"
+		(property "Value" "PSMN5R5-100YSF"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-000000000186")
@@ -6813,7 +6770,7 @@
 				)
 			)
 		)
-		(property "Value" "100V <=6mR N-FET LFPAK56, FET A (MPN OPEN)"
+		(property "Value" "PSMN5R5-100YSF"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-000000000189")
@@ -6893,7 +6850,7 @@
 				)
 			)
 		)
-		(property "Value" "100V <=6mR N-FET LFPAK56, FET A (MPN OPEN)"
+		(property "Value" "PSMN5R5-100YSF"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-00000000018c")
@@ -6973,7 +6930,7 @@
 				)
 			)
 		)
-		(property "Value" "100V <=6mR N-FET LFPAK56, FET A (MPN OPEN)"
+		(property "Value" "PSMN5R5-100YSF"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-00000000018f")
@@ -7153,7 +7110,7 @@
 				)
 			)
 		)
-		(property "Value" "100V <=6mR N-FET LFPAK56, FET B (MPN OPEN)"
+		(property "Value" "PSMN5R5-100YSF"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-000000000195")
@@ -7233,7 +7190,7 @@
 				)
 			)
 		)
-		(property "Value" "100V <=6mR N-FET LFPAK56, FET B (MPN OPEN)"
+		(property "Value" "PSMN5R5-100YSF"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-000000000198")
@@ -7313,7 +7270,7 @@
 				)
 			)
 		)
-		(property "Value" "100V <=6mR N-FET LFPAK56, FET B (MPN OPEN)"
+		(property "Value" "PSMN5R5-100YSF"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-00000000019b")
@@ -7393,7 +7350,7 @@
 				)
 			)
 		)
-		(property "Value" "100V <=6mR N-FET LFPAK56, FET B (MPN OPEN)"
+		(property "Value" "PSMN5R5-100YSF"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-00000000019e")
@@ -7473,7 +7430,7 @@
 				)
 			)
 		)
-		(property "Value" "100V <=6mR N-FET LFPAK56, FET B (MPN OPEN)"
+		(property "Value" "PSMN5R5-100YSF"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-0000000001a1")
@@ -7949,7 +7906,7 @@
 				)
 			)
 		)
-		(property "Value" "100V N-FET LFPAK56, pre-charge (MPN OPEN)"
+		(property "Value" "PSMN5R5-100YSF"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-0000000001b6")
@@ -8139,7 +8096,7 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "B.Cu")
 		(uuid "00000000-0000-0000-0000-0000000001bd")
-		(at 38.3 7.3)
+		(at 39.85 7.3)
 		(property "Reference" "R1"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -8151,7 +8108,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "100R 1% 0603"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-0000000001bf")
@@ -8178,8 +8135,8 @@
 		(fp_line (start 0.8 0.4125) (end 0.8 -0.4125) (stroke (width 0.1) (type solid)) (layer "B.Fab"))
 		(fp_line (start 0.8 -0.4125) (end -0.8 -0.4125) (stroke (width 0.1) (type solid)) (layer "B.Fab"))
 		(fp_text user "${REFERENCE}" (at 0 0 0) (layer "B.Fab") (effects (font (size 0.4 0.4) (thickness 0.06)) (justify mirror)))
-		(pad "1" smd roundrect (at -0.825 0) (size 0.8 0.95) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 231 "VIN_F"))
-		(pad "2" smd roundrect (at 0.825 0) (size 0.8 0.95) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 64 "ID_EN"))
+		(pad "1" smd roundrect (at -0.825 0) (size 0.8 0.95) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 66 "ID_VS"))
+		(pad "2" smd roundrect (at 0.825 0) (size 0.8 0.95) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 229 "VIN"))
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
@@ -8198,7 +8155,7 @@
 				)
 			)
 		)
-		(property "Value" "47 2512 pulse (pre-charge)"
+		(property "Value" "47R 1W 2512 (CRCW251247R0FKEGHP)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-0000000001c2")
@@ -13203,7 +13160,7 @@
 				)
 			)
 		)
-		(property "Value" "0.5m 4-term (WSK2512R0005FEA)"
+		(property "Value" "0.5m 1% 3W 4T (WSK25120L500FEA)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-00000000030f")
@@ -13260,7 +13217,7 @@
 				)
 			)
 		)
-		(property "Value" "2m 4-term (WSK2512R0020FEA)"
+		(property "Value" "2m 1% 3W 4T (WSK25122L000FEA)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-000000000312")
@@ -13319,7 +13276,7 @@
 			)
 			(hide yes)
 		)
-		(property "Value" "2m 4-term (WSK2512R0020FEA)"
+		(property "Value" "2m 1% 3W 4T (WSK25122L000FEA)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-000000000315")
@@ -13378,7 +13335,7 @@
 				)
 			)
 		)
-		(property "Value" "2m 4-term (WSK2512R0020FEA)"
+		(property "Value" "2m 1% 3W 4T (WSK25122L000FEA)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-000000000318")
@@ -13435,7 +13392,7 @@
 				)
 			)
 		)
-		(property "Value" "2m 4-term (WSK2512R0020FEA)"
+		(property "Value" "2m 1% 3W 4T (WSK25122L000FEA)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-00000000031b")
@@ -13555,7 +13512,7 @@
 			)
 			(hide yes)
 		)
-		(property "Value" "LM74700QDBVRQ1 (reverse polarity)"
+		(property "Value" "LM5050Q1MK-1/NOPB"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-000000000321")
@@ -13594,15 +13551,118 @@
 		(fp_line (start 0.8 1.45) (end 0.8 -1.45) (stroke (width 0.1) (type solid)) (layer "B.Fab"))
 		(fp_line (start 0.8 -1.45) (end -0.8 -1.45) (stroke (width 0.1) (type solid)) (layer "B.Fab"))
 		(fp_text user "${REFERENCE}" (at 0 0 0) (layer "B.Fab") (effects (font (size 0.4 0.4) (thickness 0.06)) (justify mirror)))
-		(pad "1" smd roundrect (at -1.1375 0.95) (size 1.325 0.6) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 66 "ID_VCAP"))
-		(pad "2" smd roundrect (at -1.1375 0) (size 1.325 0.6) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 40 "GND"))
-		(pad "3" smd roundrect (at -1.1375 -0.95) (size 1.325 0.6) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 64 "ID_EN"))
-		(pad "4" smd roundrect (at 1.1375 -0.95) (size 1.325 0.6) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 229 "VIN"))
+		(pad "1" smd roundrect (at -1.1375 0.95) (size 1.325 0.6) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 66 "ID_VS"))
+		(pad "2" smd roundrect (at -1.1375 0) (size 1.325 0.6) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 242 "ID_GND"))
+		(pad "3" smd roundrect (at -1.1375 -0.95) (size 1.325 0.6) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 242 "ID_GND"))
+		(pad "4" smd roundrect (at 1.1375 -0.95) (size 1.325 0.6) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 231 "VIN_F"))
 		(pad "5" smd roundrect (at 1.1375 0) (size 1.325 0.6) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 65 "ID_G"))
-		(pad "6" smd roundrect (at 1.1375 0.95) (size 1.325 0.6) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 231 "VIN_F"))
+		(pad "6" smd roundrect (at 1.1375 0.95) (size 1.325 0.6) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 229 "VIN"))
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 	)
+	(footprint "Capacitor_SMD:C_0603_1608Metric"
+		(layer "B.Cu")
+		(uuid "f0000000-0000-4000-8000-00000000c200")
+		(at 21.8 1.85 180)
+		(property "Reference" "C2"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "00000000-0000-0000-0000-00000000003b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "100n 100V X7R 0603"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(uuid "00000000-0000-0000-0000-00000000003c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(layer "B.Cu")
+		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
+		(tags "capacitor")
+		(attr smd)
+		(fp_line (start -0.14058 0.51) (end 0.14058 0.51) (stroke (width 0.12) (type solid)) (layer "B.SilkS"))
+		(fp_line (start -0.14058 -0.51) (end 0.14058 -0.51) (stroke (width 0.12) (type solid)) (layer "B.SilkS"))
+		(fp_line (start -1.48 0.73) (end 1.48 0.73) (stroke (width 0.05) (type solid)) (layer "B.CrtYd"))
+		(fp_line (start -1.48 -0.73) (end -1.48 0.73) (stroke (width 0.05) (type solid)) (layer "B.CrtYd"))
+		(fp_line (start 1.48 0.73) (end 1.48 -0.73) (stroke (width 0.05) (type solid)) (layer "B.CrtYd"))
+		(fp_line (start 1.48 -0.73) (end -1.48 -0.73) (stroke (width 0.05) (type solid)) (layer "B.CrtYd"))
+		(fp_line (start -0.8 0.4) (end 0.8 0.4) (stroke (width 0.1) (type solid)) (layer "B.Fab"))
+		(fp_line (start -0.8 -0.4) (end -0.8 0.4) (stroke (width 0.1) (type solid)) (layer "B.Fab"))
+		(fp_line (start 0.8 0.4) (end 0.8 -0.4) (stroke (width 0.1) (type solid)) (layer "B.Fab"))
+		(fp_line (start 0.8 -0.4) (end -0.8 -0.4) (stroke (width 0.1) (type solid)) (layer "B.Fab"))
+		(fp_text user "${REFERENCE}" (at 0 0 0) (layer "B.Fab") (effects (font (size 0.4 0.4) (thickness 0.06)) (justify mirror)))
+		(pad "1" smd roundrect (at -0.775 0 180) (size 0.9 0.95) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 66 "ID_VS"))
+		(pad "2" smd roundrect (at 0.775 0 180) (size 0.9 0.95) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 40 "GND"))
+		(embedded_fonts no)
+		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+	)
+	(footprint "Diode_SMD:D_SOD-323"
+		(layer "B.Cu")
+		(uuid "f0000000-0000-4000-8000-0000d100000a")
+		(at 46.4 1.65 180)
+		(property "Reference" "D10"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(uuid "f0000000-0000-4000-8000-0000d100000b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+			(hide yes)
+		)
+		(property "Value" "BAV21WS-7-F"
+			(at 0 0 0)
+			(layer "B.Fab")
+			(uuid "f0000000-0000-4000-8000-0000d100000c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(layer "B.Cu")
+		(descr "SOD-323")
+		(tags "SOD-323")
+		(property "Datasheet" "" (at 0 0 0) (unlocked yes) (layer "B.Fab") (hide yes) (uuid "f0000000-0000-4000-8000-0000d100000d") (effects (font (size 1.27 1.27) (thickness 0.15)) (justify mirror)))
+		(property "Description" "" (at 0 0 0) (unlocked yes) (layer "B.Fab") (hide yes) (uuid "f0000000-0000-4000-8000-0000d100000e") (effects (font (size 1.27 1.27) (thickness 0.15)) (justify mirror)))
+		(attr smd)
+		(fp_line (start -1.6 0.95) (end -1.6 -0.95) (stroke (width 0.05) (type solid)) (layer "B.CrtYd") (uuid "f0000000-0000-4000-8000-0000d100000f"))
+		(fp_line (start -1.6 0.95) (end 1.6 0.95) (stroke (width 0.05) (type solid)) (layer "B.CrtYd") (uuid "f0000000-0000-4000-8000-0000d1000010"))
+		(fp_line (start -1.6 -0.95) (end 1.6 -0.95) (stroke (width 0.05) (type solid)) (layer "B.CrtYd") (uuid "f0000000-0000-4000-8000-0000d1000011"))
+		(fp_line (start 1.6 0.95) (end 1.6 -0.95) (stroke (width 0.05) (type solid)) (layer "B.CrtYd") (uuid "f0000000-0000-4000-8000-0000d1000012"))
+		(fp_line (start -0.9 0.7) (end 0.9 0.7) (stroke (width 0.1) (type solid)) (layer "B.Fab") (uuid "f0000000-0000-4000-8000-0000d1000013"))
+		(fp_line (start -0.9 -0.7) (end -0.9 0.7) (stroke (width 0.1) (type solid)) (layer "B.Fab") (uuid "f0000000-0000-4000-8000-0000d1000014"))
+		(fp_line (start -0.3 0.35) (end -0.3 -0.35) (stroke (width 0.1) (type solid)) (layer "B.Fab") (uuid "f0000000-0000-4000-8000-0000d1000015"))
+		(fp_line (start -0.3 0) (end -0.5 0) (stroke (width 0.1) (type solid)) (layer "B.Fab") (uuid "f0000000-0000-4000-8000-0000d1000016"))
+		(fp_line (start -0.3 0) (end 0.2 0.35) (stroke (width 0.1) (type solid)) (layer "B.Fab") (uuid "f0000000-0000-4000-8000-0000d1000017"))
+		(fp_line (start 0.2 0.35) (end 0.2 -0.35) (stroke (width 0.1) (type solid)) (layer "B.Fab") (uuid "f0000000-0000-4000-8000-0000d1000018"))
+		(fp_line (start 0.2 0) (end 0.45 0) (stroke (width 0.1) (type solid)) (layer "B.Fab") (uuid "f0000000-0000-4000-8000-0000d1000019"))
+		(fp_line (start 0.2 -0.35) (end -0.3 0) (stroke (width 0.1) (type solid)) (layer "B.Fab") (uuid "f0000000-0000-4000-8000-0000d100001a"))
+		(fp_line (start 0.9 0.7) (end 0.9 -0.7) (stroke (width 0.1) (type solid)) (layer "B.Fab") (uuid "f0000000-0000-4000-8000-0000d100001b"))
+		(fp_line (start 0.9 -0.7) (end -0.9 -0.7) (stroke (width 0.1) (type solid)) (layer "B.Fab") (uuid "f0000000-0000-4000-8000-0000d100001c"))
+		(fp_text user "${REFERENCE}" (at 0 1.85 0) (layer "B.Fab") (uuid "f0000000-0000-4000-8000-0000d100001d") (effects (font (size 1 1) (thickness 0.15)) (justify mirror)))
+		(pad "1" smd roundrect (at -1.05 0 180) (size 0.6 0.45) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 40 "GND"))
+		(pad "2" smd roundrect (at 1.05 0 180) (size 0.6 0.45) (layers "B.Cu" "B.Mask" "B.Paste") (roundrect_rratio 0.25) (net 242 "ID_GND"))
+		(embedded_fonts no)
+		(model "${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+	)
+
 	(footprint "nerv:TI_DGX0019A_VSSOP-19"
 		(layer "B.Cu")
 		(uuid "00000000-0000-0000-0000-000000000322")
@@ -14511,7 +14571,7 @@
 			)
 			(hide yes)
 		)
-		(property "Value" "W25Q128JVSIQ (16 MB black box; 512 Mbit option OPEN)"
+		(property "Value" "W25Q128JVSIQ"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-000000000348")
@@ -18002,14 +18062,7 @@
 		(net 52)
 		(uuid "00000000-0000-0000-0000-0000000004a7")
 	)
-	(segment
-		(start 27.6 1.29)
-		(end 48.3 1.29)
-		(width 0.15)
-		(layer "B.Cu")
-		(net 52)
-		(uuid "00000000-0000-0000-0000-0000000004a8")
-	)
+
 	(segment
 		(start 48.3 1.29)
 		(end 49.8 2.79)
@@ -20238,14 +20291,7 @@
 		(net 14)
 		(uuid "00000000-0000-0000-0000-00000000064e")
 	)
-	(segment
-		(start 21.9 2.32)
-		(end 22.7 2.32)
-		(width 0.15)
-		(layer "F.Cu")
-		(net 66)
-		(uuid "00000000-0000-0000-0000-00000000064f")
-	)
+
 	(segment
 		(start 22.7 2.32)
 		(end 23.7 3.22)
@@ -20310,30 +20356,9 @@
 		(net 66)
 		(uuid "00000000-0000-0000-0000-000000000657")
 	)
-	(segment
-		(start 38.4 3.82)
-		(end 39.6 5.02)
-		(width 0.15)
-		(layer "In5.Cu")
-		(net 66)
-		(uuid "00000000-0000-0000-0000-000000000658")
-	)
-	(segment
-		(start 39.6 5.02)
-		(end 42.4 5.02)
-		(width 0.15)
-		(layer "In5.Cu")
-		(net 66)
-		(uuid "00000000-0000-0000-0000-000000000659")
-	)
-	(segment
-		(start 42.4 5.02)
-		(end 42 5.02)
-		(width 0.15)
-		(layer "B.Cu")
-		(net 66)
-		(uuid "00000000-0000-0000-0000-00000000065a")
-	)
+
+
+
 	(segment
 		(start 34.931066 6.893934)
 		(end 38.125 2.8)
@@ -23292,20 +23317,13 @@
 		(net 210)
 		(uuid "00000000-0000-0000-0000-00000000086a")
 	)
-	(segment
-		(start 72.88 50.8)
-		(end 71.58 49.6)
-		(width 0.15)
-		(layer "In5.Cu")
-		(net 210)
-		(uuid "00000000-0000-0000-0000-00000000086b")
-	)
+
 	(segment
 		(start 71.58 49.6)
 		(end 71.08 48.4)
 		(width 0.15)
 		(layer "B.Cu")
-		(net 210)
+		(net 212)
 		(uuid "00000000-0000-0000-0000-00000000086c")
 	)
 	(segment
@@ -23908,30 +23926,9 @@
 		(net 148)
 		(uuid "00000000-0000-0000-0000-0000000008bc")
 	)
-	(segment
-		(start 70.84 49.5)
-		(end 71.29 50.1)
-		(width 0.15)
-		(layer "F.Cu")
-		(net 148)
-		(uuid "00000000-0000-0000-0000-0000000008bd")
-	)
-	(segment
-		(start 71.29 50.1)
-		(end 72.79 50.1)
-		(width 0.15)
-		(layer "F.Cu")
-		(net 148)
-		(uuid "00000000-0000-0000-0000-0000000008be")
-	)
-	(segment
-		(start 72.79 50.1)
-		(end 73.760711 49.129289)
-		(width 0.15)
-		(layer "F.Cu")
-		(net 148)
-		(uuid "00000000-0000-0000-0000-0000000008bf")
-	)
+
+
+
 	(segment
 		(start 73.760711 49.129289)
 		(end 73.69 50.1)
@@ -24997,14 +24994,7 @@
 		(net 225)
 		(uuid "00000000-0000-0000-0000-00000000094c")
 	)
-	(segment
-		(start 41.3625 3.8)
-		(end 42.4875 3.8)
-		(width 0.15)
-		(layer "B.Cu")
-		(net 40)
-		(uuid "00000000-0000-0000-0000-00000000094d")
-	)
+
 	(segment
 		(start 15.8 19.75)
 		(end 14 19.75)
@@ -26375,14 +26365,7 @@
 		(net 14)
 		(uuid "00000000-0000-0000-0000-000000000a15")
 	)
-	(segment
-		(start 21.9 2.32)
-		(end 21.6 2.02)
-		(width 0.15)
-		(layer "F.Cu")
-		(net 66)
-		(uuid "00000000-0000-0000-0000-000000000a16")
-	)
+
 	(segment
 		(start 40.525 3.1)
 		(end 41.3 3.65)
@@ -29976,22 +29959,8 @@
 		(net 203)
 		(uuid "00000000-0000-0000-0000-000000000cd2")
 	)
-	(segment
-		(start 70.425 51.25)
-		(end 71.025 51.85)
-		(width 0.15)
-		(layer "F.Cu")
-		(net 212)
-		(uuid "00000000-0000-0000-0000-000000000cd6")
-	)
-	(segment
-		(start 70.725 51.85)
-		(end 69.525 54.55)
-		(width 0.15)
-		(layer "F.Cu")
-		(net 212)
-		(uuid "00000000-0000-0000-0000-000000000cd7")
-	)
+
+
 	(segment
 		(start 69.525 54.55)
 		(end 57.825 55.15)
@@ -30024,14 +29993,7 @@
 		(net 212)
 		(uuid "00000000-0000-0000-0000-000000000cdb")
 	)
-	(segment
-		(start 70.425 51.25)
-		(end 70.125 50.35)
-		(width 0.15)
-		(layer "F.Cu")
-		(net 212)
-		(uuid "00000000-0000-0000-0000-000000000cdc")
-	)
+
 	(segment
 		(start 15.25 8.21)
 		(end 15.55 8.51)
@@ -30424,14 +30386,7 @@
 		(net 230)
 		(uuid "00000000-0000-0000-0000-000000000d38")
 	)
-	(segment
-		(start 37.9 7.75)
-		(end 37.475 7.3)
-		(width 0.8)
-		(layer "B.Cu")
-		(net 231)
-		(uuid "00000000-0000-0000-0000-000000000d3a")
-	)
+
 	(segment
 		(start 44.125 6)
 		(end 43.125 7)
@@ -31489,10 +31444,10 @@
 	)
 	(via
 		(at 42.4 5.02)
-		(size 0.45)
-		(drill 0.25)
+		(size 0.35)
+		(drill 0.15)
 		(layers "F.Cu" "B.Cu")
-		(net 66)
+		(net 229)
 		(uuid "00000000-0000-0000-0000-000000000e0d")
 	)
 	(via
@@ -32417,7 +32372,7 @@
 		(size 0.45)
 		(drill 0.25)
 		(layers "F.Cu" "B.Cu")
-		(net 210)
+		(net 212)
 		(uuid "00000000-0000-0000-0000-000000000eaf")
 	)
 	(via
@@ -34036,14 +33991,7 @@
 		(net 225)
 		(uuid "00000000-0000-0000-0000-000000000f86")
 	)
-	(via
-		(at 42.4875 3.8)
-		(size 0.45)
-		(drill 0.25)
-		(layers "F.Cu" "B.Cu")
-		(net 40)
-		(uuid "00000000-0000-0000-0000-000000000f87")
-	)
+
 	(via
 		(at 14 19.75)
 		(size 0.45)
@@ -35617,7 +35565,7 @@
 		(size 0.45)
 		(drill 0.25)
 		(layers "F.Cu" "B.Cu")
-		(net 212)
+		(net 210)
 		(uuid "00000000-0000-0000-0000-0000000010a2")
 	)
 	(via
@@ -64739,38 +64687,10 @@
 		)
 	)
 	(embedded_fonts no)
-	(segment
-		(start 43.637500 4.750000)
-		(end 43.400000 5.000000)
-		(width 0.11)
-		(layer "B.Cu")
-		(net 231)
-		(uuid "99990003-0000-4000-8000-000000000001")
-	)
-	(segment
-		(start 43.400000 5.000000)
-		(end 43.900000 5.000000)
-		(width 0.11)
-		(layer "F.Cu")
-		(net 231)
-		(uuid "99990003-0000-4000-8000-000000000002")
-	)
-	(segment
-		(start 43.900000 5.000000)
-		(end 44.125000 5.000000)
-		(width 0.11)
-		(layer "F.Cu")
-		(net 231)
-		(uuid "99990003-0000-4000-8000-000000000003")
-	)
-	(segment
-		(start 70.725000 51.850000)
-		(end 70.425000 51.250000)
-		(width 0.11)
-		(layer "F.Cu")
-		(net 212)
-		(uuid "99990003-0000-4000-8000-000000000004")
-	)
+
+
+
+
 	(segment
 		(start 64.800000 38.250000)
 		(end 65.100000 38.300000)
@@ -66593,60 +66513,18 @@
 		(net 229)
 		(uuid "99990003-0000-4000-8000-00000000016e")
 	)
-	(segment
-		(start 41.200000 5.300000)
-		(end 42.100000 4.400000)
-		(width 0.11)
-		(layer "In6.Cu")
-		(net 229)
-		(uuid "99990003-0000-4000-8000-00000000016f")
-	)
-	(segment
-		(start 42.100000 4.400000)
-		(end 42.500000 4.400000)
-		(width 0.11)
-		(layer "In6.Cu")
-		(net 229)
-		(uuid "99990003-0000-4000-8000-000000000170")
-	)
-	(segment
-		(start 42.500000 4.400000)
-		(end 42.600000 4.300000)
-		(width 0.11)
-		(layer "In6.Cu")
-		(net 229)
-		(uuid "99990003-0000-4000-8000-000000000171")
-	)
-	(segment
-		(start 42.600000 4.300000)
-		(end 42.800000 4.300000)
-		(width 0.11)
-		(layer "In6.Cu")
-		(net 229)
-		(uuid "99990003-0000-4000-8000-000000000172")
-	)
-	(segment
-		(start 42.800000 4.300000)
-		(end 43.400000 3.700000)
-		(width 0.11)
-		(layer "In6.Cu")
-		(net 229)
-		(uuid "99990003-0000-4000-8000-000000000173")
-	)
-	(segment
-		(start 43.400000 3.700000)
-		(end 43.400000 3.000000)
-		(width 0.11)
-		(layer "In6.Cu")
-		(net 229)
-		(uuid "99990003-0000-4000-8000-000000000174")
-	)
+
+
+
+
+
+
 	(segment
 		(start 43.400000 3.000000)
 		(end 43.637500 2.850000)
 		(width 0.11)
 		(layer "B.Cu")
-		(net 229)
+		(net 231)
 		(uuid "99990003-0000-4000-8000-000000000175")
 	)
 	(segment
@@ -66824,52 +66702,17 @@
 	
 	
 	
-	(segment
-		(start 39.125000 7.300000)
-		(end 39.200000 7.100000)
-		(width 0.11)
-		(layer "B.Cu")
-		(net 64)
-		(uuid "99990003-0000-4000-8000-0000000001b5")
-	)
-	(segment
-		(start 39.200000 7.100000)
-		(end 40.100000 6.200000)
-		(width 0.11)
-		(layer "B.Cu")
-		(net 64)
-		(uuid "99990003-0000-4000-8000-0000000001b6")
-	)
-	(segment
-		(start 40.100000 6.200000)
-		(end 40.100000 6.100000)
-		(width 0.11)
-		(layer "B.Cu")
-		(net 64)
-		(uuid "99990003-0000-4000-8000-0000000001b7")
-	)
-	(segment
-		(start 40.100000 6.100000)
-		(end 40.200000 6.000000)
-		(width 0.11)
-		(layer "B.Cu")
-		(net 64)
-		(uuid "99990003-0000-4000-8000-0000000001b8")
-	)
-	(segment
-		(start 40.200000 6.000000)
-		(end 40.200000 5.800000)
-		(width 0.11)
-		(layer "B.Cu")
-		(net 64)
-		(uuid "99990003-0000-4000-8000-0000000001b9")
-	)
+
+
+
+
+
 	(segment
 		(start 40.200000 5.800000)
 		(end 40.300000 5.700000)
 		(width 0.11)
 		(layer "F.Cu")
-		(net 64)
+		(net 66)
 		(uuid "99990003-0000-4000-8000-0000000001ba")
 	)
 	(segment
@@ -66877,7 +66720,7 @@
 		(end 40.300000 4.700000)
 		(width 0.11)
 		(layer "F.Cu")
-		(net 64)
+		(net 66)
 		(uuid "99990003-0000-4000-8000-0000000001bb")
 	)
 	(segment
@@ -66885,7 +66728,7 @@
 		(end 40.400000 4.600000)
 		(width 0.11)
 		(layer "F.Cu")
-		(net 64)
+		(net 66)
 		(uuid "99990003-0000-4000-8000-0000000001bc")
 	)
 	(segment
@@ -66893,7 +66736,7 @@
 		(end 40.400000 4.400000)
 		(width 0.11)
 		(layer "F.Cu")
-		(net 64)
+		(net 66)
 		(uuid "99990003-0000-4000-8000-0000000001bd")
 	)
 	(segment
@@ -66901,7 +66744,7 @@
 		(end 40.300000 4.300000)
 		(width 0.11)
 		(layer "F.Cu")
-		(net 64)
+		(net 66)
 		(uuid "99990003-0000-4000-8000-0000000001be")
 	)
 	(segment
@@ -66909,7 +66752,7 @@
 		(end 40.300000 3.700000)
 		(width 0.11)
 		(layer "F.Cu")
-		(net 64)
+		(net 66)
 		(uuid "99990003-0000-4000-8000-0000000001bf")
 	)
 	(segment
@@ -66917,33 +66760,12 @@
 		(end 40.200000 3.600000)
 		(width 0.11)
 		(layer "F.Cu")
-		(net 64)
+		(net 66)
 		(uuid "99990003-0000-4000-8000-0000000001c0")
 	)
-	(segment
-		(start 40.200000 3.600000)
-		(end 40.800000 3.000000)
-		(width 0.11)
-		(layer "B.Cu")
-		(net 64)
-		(uuid "99990003-0000-4000-8000-0000000001c1")
-	)
-	(segment
-		(start 40.800000 3.000000)
-		(end 41.200000 3.000000)
-		(width 0.11)
-		(layer "B.Cu")
-		(net 64)
-		(uuid "99990003-0000-4000-8000-0000000001c2")
-	)
-	(segment
-		(start 41.200000 3.000000)
-		(end 41.362500 2.850000)
-		(width 0.11)
-		(layer "B.Cu")
-		(net 64)
-		(uuid "99990003-0000-4000-8000-0000000001c3")
-	)
+
+
+
 	(segment
 		(start 31.300000 5.500000)
 		(end 31.400000 5.500000)
@@ -75936,14 +75758,7 @@
 		(net 231)
 		(uuid "99990003-0000-4000-8000-000000000809")
 	)
-	(segment
-		(start 37.300000 7.100000)
-		(end 37.475000 7.300000)
-		(width 0.11)
-		(layer "B.Cu")
-		(net 231)
-		(uuid "99990003-0000-4000-8000-00000000080a")
-	)
+
 	
 	
 	
@@ -77782,14 +77597,7 @@
 		(net 124)
 		(uuid "99990003-0000-4000-8000-000000000973")
 	)
-	(via
-		(at 43.400000 5.000000)
-		(size 0.35)
-		(drill 0.15)
-		(layers "F.Cu" "B.Cu")
-		(net 231)
-		(uuid "99990004-0000-4000-8000-000000000974")
-	)
+
 	(via
 		(at 66.000000 39.000000)
 		(size 0.35)
@@ -77988,7 +77796,7 @@
 		(size 0.35)
 		(drill 0.15)
 		(layers "F.Cu" "B.Cu")
-		(net 229)
+		(net 231)
 		(uuid "99990004-0000-4000-8000-000000000995")
 	)
 	(via
@@ -77996,7 +77804,7 @@
 		(size 0.35)
 		(drill 0.15)
 		(layers "F.Cu" "B.Cu")
-		(net 64)
+		(net 66)
 		(uuid "99990004-0000-4000-8000-000000000998")
 	)
 	(via
@@ -78004,7 +77812,7 @@
 		(size 0.35)
 		(drill 0.15)
 		(layers "F.Cu" "B.Cu")
-		(net 64)
+		(net 66)
 		(uuid "99990004-0000-4000-8000-000000000999")
 	)
 	(via
@@ -113903,54 +113711,12 @@
 		(net 50)
 		(uuid "6b277e16-0003-4000-8000-000000000080")
 	)
-	(segment
-		(start 41.650000 8.250000)
-		(end 40.600000 7.200000)
-		(width 0.1100)
-		(layer "B.Cu")
-		(net 50)
-		(uuid "6b277e16-0003-4000-8000-000000000081")
-	)
-	(segment
-		(start 40.600000 7.200000)
-		(end 40.300000 7.200000)
-		(width 0.1100)
-		(layer "B.Cu")
-		(net 50)
-		(uuid "6b277e16-0003-4000-8000-000000000082")
-	)
-	(segment
-		(start 40.300000 7.200000)
-		(end 39.700000 7.800000)
-		(width 0.1100)
-		(layer "B.Cu")
-		(net 50)
-		(uuid "6b277e16-0003-4000-8000-000000000083")
-	)
-	(segment
-		(start 39.700000 7.800000)
-		(end 39.700000 7.850000)
-		(width 0.1100)
-		(layer "B.Cu")
-		(net 50)
-		(uuid "6b277e16-0003-4000-8000-000000000084")
-	)
-	(segment
-		(start 39.700000 7.850000)
-		(end 39.600000 7.950000)
-		(width 0.1100)
-		(layer "B.Cu")
-		(net 50)
-		(uuid "6b277e16-0003-4000-8000-000000000085")
-	)
-	(segment
-		(start 39.600000 7.950000)
-		(end 38.650000 7.950000)
-		(width 0.1100)
-		(layer "B.Cu")
-		(net 50)
-		(uuid "6b277e16-0003-4000-8000-000000000086")
-	)
+
+
+
+
+
+
 	(segment
 		(start 38.650000 7.950000)
 		(end 38.250000 8.350000)
@@ -141201,5 +140967,357 @@
 				(xy 57.7937 46.6733)
 			)
 		)
+	)
+	(segment
+		(start 72.8800 50.8000)
+		(end 71.8300 51.8500)
+		(width 0.15)
+		(layer "In5.Cu")
+		(net 210)
+		(uuid "f1000000-0000-4000-8000-000000000001")
+	)
+	(segment
+		(start 71.8300 51.8500)
+		(end 71.0250 51.8500)
+		(width 0.15)
+		(layer "In5.Cu")
+		(net 210)
+		(uuid "f1000000-0000-4000-8000-000000000002")
+	)
+	(segment
+		(start 70.1250 50.3500)
+		(end 70.8300 50.3500)
+		(width 0.15)
+		(layer "F.Cu")
+		(net 212)
+		(uuid "f1000000-0000-4000-8000-000000000003")
+	)
+	(segment
+		(start 70.8300 50.3500)
+		(end 71.5800 49.6000)
+		(width 0.15)
+		(layer "F.Cu")
+		(net 212)
+		(uuid "f1000000-0000-4000-8000-000000000004")
+	)
+	(segment
+		(start 70.1250 50.3500)
+		(end 70.1250 51.8500)
+		(width 0.15)
+		(layer "F.Cu")
+		(net 212)
+		(uuid "f1000000-0000-4000-8000-000000000005")
+	)
+	(segment
+		(start 70.1250 51.8500)
+		(end 69.5250 54.5500)
+		(width 0.15)
+		(layer "F.Cu")
+		(net 212)
+		(uuid "f1000000-0000-4000-8000-000000000006")
+	)
+	(segment
+		(start 70.8400 49.5000)
+		(end 71.5000 48.3500)
+		(width 0.15)
+		(layer "In2.Cu")
+		(net 148)
+		(uuid "f1000000-0000-4000-8000-000000000007")
+	)
+	(segment
+		(start 71.5000 48.3500)
+		(end 73.1500 48.3500)
+		(width 0.15)
+		(layer "In2.Cu")
+		(net 148)
+		(uuid "f1000000-0000-4000-8000-000000000008")
+	)
+	(segment
+		(start 73.1500 48.3500)
+		(end 73.7607 49.1293)
+		(width 0.15)
+		(layer "In2.Cu")
+		(net 148)
+		(uuid "f1000000-0000-4000-8000-000000000009")
+	)
+	(segment
+		(start 43.4000 3.0000)
+		(end 43.4000 3.6000)
+		(width 0.20)
+		(layer "F.Cu")
+		(net 231)
+		(uuid "f1000000-0000-4000-8000-000000000010")
+	)
+	(segment
+		(start 43.4000 3.6000)
+		(end 44.1250 4.3250)
+		(width 0.20)
+		(layer "F.Cu")
+		(net 231)
+		(uuid "f1000000-0000-4000-8000-000000000011")
+	)
+	(segment
+		(start 44.1250 4.3250)
+		(end 44.1250 5.0000)
+		(width 0.20)
+		(layer "F.Cu")
+		(net 231)
+		(uuid "f1000000-0000-4000-8000-000000000012")
+	)
+	(segment
+		(start 43.6380 4.7500)
+		(end 42.6700 4.7500)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 229)
+		(uuid "f1000000-0000-4000-8000-000000000013")
+	)
+	(segment
+		(start 42.6700 4.7500)
+		(end 42.4000 5.0200)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 229)
+		(uuid "f1000000-0000-4000-8000-000000000014")
+	)
+	(segment
+		(start 41.2000 5.3000)
+		(end 41.4800 5.0200)
+		(width 0.15)
+		(layer "In6.Cu")
+		(net 229)
+		(uuid "f1000000-0000-4000-8000-000000000015")
+	)
+	(segment
+		(start 41.4800 5.0200)
+		(end 42.4000 5.0200)
+		(width 0.15)
+		(layer "In6.Cu")
+		(net 229)
+		(uuid "f1000000-0000-4000-8000-000000000016")
+	)
+	(segment
+		(start 37.3000 7.1000)
+		(end 37.9000 7.7500)
+		(width 0.20)
+		(layer "B.Cu")
+		(net 231)
+		(uuid "f1000000-0000-4000-8000-000000000017")
+	)
+	(segment
+		(start 38.6500 7.9500)
+		(end 38.9500 8.2500)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 50)
+		(uuid "f1000000-0000-4000-8000-000000000018")
+	)
+	(segment
+		(start 38.9500 8.2500)
+		(end 41.6500 8.2500)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 50)
+		(uuid "f1000000-0000-4000-8000-000000000019")
+	)
+	(segment
+		(start 40.6750 7.3000)
+		(end 40.6000 6.4000)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 229)
+		(uuid "f1000000-0000-4000-8000-000000000020")
+	)
+	(segment
+		(start 39.0250 7.3000)
+		(end 39.6000 6.7250)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 66)
+		(uuid "f1000000-0000-4000-8000-000000000021")
+	)
+	(segment
+		(start 39.6000 6.7250)
+		(end 39.6000 6.4000)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 66)
+		(uuid "f1000000-0000-4000-8000-000000000022")
+	)
+	(segment
+		(start 39.6000 6.4000)
+		(end 40.2000 5.8000)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 66)
+		(uuid "f1000000-0000-4000-8000-000000000023")
+	)
+	(segment
+		(start 40.2000 3.6000)
+		(end 40.5000 3.9000)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 66)
+		(uuid "f1000000-0000-4000-8000-000000000024")
+	)
+	(segment
+		(start 40.5000 3.9000)
+		(end 40.5000 4.7500)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 66)
+		(uuid "f1000000-0000-4000-8000-000000000025")
+	)
+	(segment
+		(start 40.5000 4.7500)
+		(end 41.3620 4.7500)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 66)
+		(uuid "f1000000-0000-4000-8000-000000000026")
+	)
+	(segment
+		(start 38.4000 3.8200)
+		(end 38.6500 4.0500)
+		(width 0.15)
+		(layer "In5.Cu")
+		(net 66)
+		(uuid "f1000000-0000-4000-8000-000000000027")
+	)
+	(segment
+		(start 38.6500 4.0500)
+		(end 39.7500 4.0500)
+		(width 0.15)
+		(layer "In5.Cu")
+		(net 66)
+		(uuid "f1000000-0000-4000-8000-000000000028")
+	)
+	(segment
+		(start 39.7500 4.0500)
+		(end 40.2000 3.6000)
+		(width 0.15)
+		(layer "In5.Cu")
+		(net 66)
+		(uuid "f1000000-0000-4000-8000-000000000044")
+	)
+	(segment
+		(start 22.5750 1.8500)
+		(end 22.7000 2.3200)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 66)
+		(uuid "f1000000-0000-4000-8000-000000000029")
+	)
+	(segment
+		(start 21.0250 1.8500)
+		(end 21.7000 2.5750)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 40)
+		(uuid "f1000000-0000-4000-8000-000000000030")
+	)
+	(segment
+		(start 21.7000 2.5750)
+		(end 22.1800 3.2000)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 40)
+		(uuid "f1000000-0000-4000-8000-000000000031")
+	)
+	(segment
+		(start 27.6000 1.2900)
+		(end 44.6000 1.2900)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 52)
+		(uuid "f1000000-0000-4000-8000-000000000032")
+	)
+	(segment
+		(start 44.6000 1.2900)
+		(end 44.8400 1.0500)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 52)
+		(uuid "f1000000-0000-4000-8000-000000000033")
+	)
+	(segment
+		(start 44.8400 1.0500)
+		(end 47.8000 1.0500)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 52)
+		(uuid "f1000000-0000-4000-8000-000000000034")
+	)
+	(segment
+		(start 47.8000 1.0500)
+		(end 48.0400 1.2900)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 52)
+		(uuid "f1000000-0000-4000-8000-000000000035")
+	)
+	(segment
+		(start 48.0400 1.2900)
+		(end 48.3000 1.2900)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 52)
+		(uuid "f1000000-0000-4000-8000-000000000036")
+	)
+	(segment
+		(start 41.3620 3.8000)
+		(end 41.3620 2.8500)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 242)
+		(uuid "f1000000-0000-4000-8000-000000000037")
+	)
+	(segment
+		(start 41.3620 2.8500)
+		(end 41.3620 1.6500)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 242)
+		(uuid "f1000000-0000-4000-8000-000000000038")
+	)
+	(segment
+		(start 41.3620 1.6500)
+		(end 45.3500 1.6500)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 242)
+		(uuid "f1000000-0000-4000-8000-000000000039")
+	)
+	(segment
+		(start 47.4500 1.6500)
+		(end 47.5500 1.7500)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 40)
+		(uuid "f1000000-0000-4000-8000-000000000040")
+	)
+	(segment
+		(start 47.5500 1.7500)
+		(end 47.5500 2.9500)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 40)
+		(uuid "f1000000-0000-4000-8000-000000000041")
+	)
+	(segment
+		(start 47.5500 2.9500)
+		(end 48.0000 3.4000)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 40)
+		(uuid "f1000000-0000-4000-8000-000000000042")
+	)
+	(segment
+		(start 48.0000 3.4000)
+		(end 48.3750 3.4000)
+		(width 0.15)
+		(layer "B.Cu")
+		(net 40)
+		(uuid "f1000000-0000-4000-8000-000000000043")
 	)
 )

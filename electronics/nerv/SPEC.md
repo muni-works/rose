@@ -16,7 +16,7 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 - **Actuator ports (`J11`–`J14`):** 4× `XT30PW(2+2)-M` on left/right edges (pinout verified against `torc`: Pin 1 `VBUS48`, Pin 2 `GND`, Pin 3 `CAN_H`, Pin 4 `CAN_L`).
 - **Neck port (`J15`):** JST GH-10 (`48V, 48V, GND, GND, CANH, CANL, EN, ESTOP, T1_P, T1_N`) mirroring `nogn`, fed via Port 5 (10 mΩ shunt, 2.5 A IOC / 5 A ISC).
 - **USB-C (`J3`):** logic-only +5 V bench/flashing/black-box supply (OR'd with buck `+5V` via Schottky diodes `D4`/`D5`).
-- **Aux I/O (`J4`):** JST GH-8 on `B.Cu`, oriented outward toward the board edge (confirmed low-profile height ~2.9 mm on back side, clear of chassis ribs).
+- **Aux I/O (`J4`):** JST GH-4 (`SM04B-GHS-TB`) on `B.Cu` (`+5V, GND, UART4_TX, UART4_RX`), oriented outward toward the board edge (low-profile height ~2.9 mm on back side, clear of chassis ribs; suitable for an external ELRS or telemetry receiver).
 - **SWD (`J6`):** Tag-Connect `TC2030-IDC-NL` on `F.Cu`, silkscreened `"TC2030 SWD (front)"`.
 - **Parallel `klik` v0.1 HAT stacking header (`J7`) & cable header (`J5`):**
   - `J7`: Samtec `ESW-104-12-x-D` (2×4 2.54 mm THT vertical female, 11.05 mm body, 1.00 mm drill / 1.45 mm pad) on `F.Cu`, horizontal 4 columns (`+X`) × 2 rows (`+Y`), Pin 1 at `(73.50, 9.00)` mm. Wired 1:1 in parallel with `J5` (`PANEL` JST GH-8) so either a stacked `klik` HAT or a cabled panel works identically.
@@ -32,12 +32,11 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 
 ## Power & Safety Notes
 - Pack in: 12S `hart` (36–50.4 V) or any third-party 48 V source with no CAN (bench supply).
-- Input chain: `F1` (40 A fuse) → `U1` ideal-diode controller (`LM74700` in rev A; see TVS/voltage-rating note below) + `Q1` → `RS1` / `U2` (`INA228` V/I/energy) → `TPS48111` input hot-swap → `In3.Cu` `VBUS48` plane → 5× `TPS48111` per-port eFuses (`P1_SRC`–`P5_SRC` and `P1_SH`–`P5_SH` high-current copper pours + multi-via stitching).
-- **Review finding — `LM74700` (65 V abs max) vs `SMBJ58A` (93.6 V clamp):** Under a full-rated 58 V TVS surge, `SMBJ58A` clamps at 93.6 V, which exceeds `LM74700QDBVRQ1`'s 65 V abs max. Recommended fix before rev B fab: replace `U1` with TI `LM5050-1-Q1` (100 V abs max, https://www.ti.com/product/LM5050-1) + `BAV21` or tighten TVS clamp (`SMDJ48A` / `SMBJ51A`) if brake voltage allows. Rev A schematic and PCB stay synchronized with `nerv.loon` (`LM74700` + `SMBJ58A`) with this flagged as a pre-fab BOM/rev-B item.
+- Input chain: `F1` (40 A fuse) → `D1` (`SMBJ58CA` bidirectional 58 V TVS, ±93.6 V clamp) → `U1` (`LM5050Q1MK-1/NOPB`, 100 V abs max ideal-diode controller, `R1` 100 Ω + `C2` 100 nF 100 V `VS` RC filter, `D10` `BAV21WS-7-F` 250 V reverse-polarity GND blocking diode) + `Q1` (`IPT015N10N5`) → `RS1` (`WSK25120L500FEA`) / `U2` (`INA228` V/I/energy) → `TPS48111` input hot-swap (`Q2`/`Q3` + pre-charge `Q4` `PSMN5R5-100YSF` / `R10` `CRCW251247R0FKEGHP`) → `In3.Cu` `VBUS48` plane (`C7` `47 µF 100 V` `EEE-FK2A470SL` bulk aluminum electrolytic, Ø8 × 10.2 mm) → 5× `TPS48111` per-port eFuses (`Q11`–`Q15`/`Q21`–`Q25` `PSMN5R5-100YSF`, `RS11`–`RS14` `WSK25122L000FEA`, `RS15` `WSK2512R0100FEA`, `P1_SRC`–`P5_SRC` and `P1_SH`–`P5_SH` high-current copper pours + multi-via stitching).
 - Hardware STOP latch (`U4` `SN74AUP1G74`): cuts whole-bus hot-swap EN (`D9`) and all 5 port ENs with zero firmware in the path; `STOP_NC` fail-safe trips automatically if `klik` is unplugged or a cable breaks.
 
 ## Control
-- STM32H723: Ethernet MAC with PTP (RMII to `DP83TC812S-Q1` 100BASE-T1 leader), 5× CAN (4 limbs + neck; 1 Mbit/s classic CAN, 120 Ω on board), `hart` CAN on `J1` signal pins (250 kbit/s Daly protocol, optional), onboard IMU, W25Q128JV black-box flash, ELRS receiver (`M1`).
+- STM32H723: Ethernet MAC with PTP (RMII to `DP83TC812S-Q1` 100BASE-T1 leader, `L4` `DLW43MH201XK2L` CMC verified Pins 1–2 / 4–3), 5× CAN (4 limbs + neck; 1 Mbit/s classic CAN, 120 Ω on board), `hart` CAN on `J1` signal pins (250 kbit/s Daly protocol, optional), onboard IMU (`BMI088`), `W25Q128JVSIQ` black-box flash, external receiver/telemetry via `J4` UART4 (onboard ELRS module `M1` omitted on rev A1).
 
 ## Fab
 Conformal coat (keep out of connectors/buttons/J7/J6). XT30PW(2+2) consigned to CircuitHub (Cam handles it). No upload, quote, or order without Cam's go.
