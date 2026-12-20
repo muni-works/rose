@@ -80,6 +80,14 @@
 [let HIP_PITCH_Z -126.0]                ; RS06 z in [-170, -82] (+8.0 mm clear below HR!)
 [let HIP_DRUM_R [+ RS06_R 2.5]]         ; 46.5 mm
 
+; ---- Calf differential ankle stack (Option B: tightened RS00 Ø57x51, knee-cleared) ----
+[let CALF_AM1_X -1.0]
+[let CALF_AM1_Z -424.0]                 ; top z = -395.5 (3.0 mm clear below r=48.5 knee cut @ -392.5)
+[let CALF_AM2_X  1.0]
+[let CALF_AM2_Z -486.0]                 ; bottom z = -514.5 (5.0 mm gap to am1, 17.5 mm above ankle collar)
+[let CALF_TORC_X 27.5]                  ; front-face X-normal torc mini (Ø40 x 8.5 mm -> x in [27.5, 36.0])
+[let CALF_TORC_Z -455.0]                ; centered between am1 & am2
+
 ; ---- Torso / shoulder layout (lymb mini RS03 J1, 10 deg canted flank) ----
 [let SHOULDER_Z 206.0]                  ; RS03 flank pivot (z in [152.5, 259.5]; +86.5 mm bay below J1)
 [let J1_CANT_DEG 10.0]                  ; downward cant so shoulders drop naturally & arms hang vertical

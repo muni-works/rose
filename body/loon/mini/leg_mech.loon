@@ -4,11 +4,12 @@
 ;   - Hip pitch: RS06 (Ø88 x 64) at (0, +-84, -126)
 ;   - Hip yaw:   RS02 (Ø78.5 x 41.5) at (0, +-84, -196)
 ;   - Knee:      RS06 (Ø88 x 64) at (0, +-84, -292)
-;   - Ankle:     2x RS00 (Ø57 x 51) stacked in calf at z = -380 / -444 -> rods to ankle yoke
+;   - Ankle:     2x RS00 (Ø57 x 51) knee-cleared in calf at z = -424 / -486 -> rods to ankle yoke
 
 [use params [
   RS06_R RS06_L RS06_HL RS02_R RS02_L RS02_HL RS00_R RS00_L RS00_HL
   HIP_PITCH_Y HIP_PITCH_Z
+  CALF_AM1_X CALF_AM1_Z CALF_AM2_X CALF_AM2_Z CALF_TORC_X CALF_TORC_Z
 ]]
 [use leg [LEG_HIP_YAW_Z LEG_KNEE_Z LEG_ANKLE_Z LEG_SOLE_Z]]
 [use mech_helpers [
@@ -17,7 +18,7 @@
   P4 P6 P8 bcd-y-at bcd-z-at
   M_RS06_STATOR_BCD M_RS02_STATOR_BCD M_RS00_STATOR_BCD
   TORC_PRO_R TORC_PRO_BCD TORC_MINI_R TORC_MINI_BCD TORC_PTS_28 TORC_PTS_45
-  torc-disc-y torc-standoffs-y
+  torc-disc-x torc-disc-y torc-standoffs-x torc-standoffs-y
 ]]
 
 [let T SHEET_T]
@@ -39,11 +40,11 @@
                          26.0 [if [> sy 0.0] [- yc 34.8] [+ yc 38.0]] [- LEG_HIP_YAW_Z 20.825]]]
   [let thigh_ch [fold-u #[thigh_plate thigh_fl_f thigh_fl_b thigh_low_cap thigh_low_f thigh_low_b thigh_low_web]]]
 
-  ; ---- 2. Folded shin C-channel (tucked completely inside sculpted PA12 calf) ----
-  [let shin_web [bx -21.0 [if [> sy 0.0] [+ yc 24.0] [- yc 27.175]] [+ LEG_ANKLE_Z 14.0]
-                    21.0 [if [> sy 0.0] [+ yc 27.175] [- yc 24.0]] [- LEG_KNEE_Z 20.0]]]
-  [let shin_fl_f [bx 21.0 [- yc 20.0] [+ LEG_ANKLE_Z 16.0] [+ 21.0 T] [+ yc 20.0] [- LEG_KNEE_Z 34.0]]]
-  [let shin_fl_b [bx [- -21.0 T] [- yc 20.0] [+ LEG_ANKLE_Z 16.0] -21.0 [+ yc 20.0] [- LEG_KNEE_Z 34.0]]]
+  ; ---- 2. Folded shin C-channel (tightened Option B, tucked inside 80.2 x 85.5 mm calf) ----
+  [let shin_web [bx -19.0 [if [> sy 0.0] [+ yc 25.5] [- yc 28.675]] [+ LEG_ANKLE_Z 20.0]
+                    19.0 [if [> sy 0.0] [+ yc 28.675] [- yc 25.5]] [- LEG_KNEE_Z 20.0]]]
+  [let shin_fl_f [bx 19.0 [- yc 18.0] [+ LEG_ANKLE_Z 20.0] [+ 19.0 T] [+ yc 18.0] [- LEG_KNEE_Z 34.0]]]
+  [let shin_fl_b [bx [- -19.0 T] [- yc 18.0] [+ LEG_ANKLE_Z 20.0] -19.0 [+ yc 18.0] [- LEG_KNEE_Z 34.0]]]
   [let shin_ch [fold-u #[shin_web shin_fl_f shin_fl_b]]]
 
   ; ---- 3. Pocketed CNC 6061-T6 ankle yoke (weight-relieved cross-yoke, zero wasted mass) ----
@@ -52,19 +53,19 @@
   [let pocket_y [bx -12.0 [- yc 26.0] [- LEG_ANKLE_Z 6.0] 12.0 [+ yc 26.0] [+ LEG_ANKLE_Z 8.0]]]
   [let ankle_yoke [pipe y_outer [difference pocket_x] [difference pocket_y]]]
 
-  ; ---- 4. Dual calf RS00 cranks + M6 steel heims + 7075 pushrods + jam collars ----
-  [let z_m1 -402.0] [let x_m1 -2.0]
-  [let z_m2 -466.0] [let x_m2  2.0]
-  [let crk_1 [hull [cyl-y x_m1 [- yc 28.0] z_m1 7.0 5.0] [cyl-y [- x_m1 22.0] [- yc 28.0] z_m1 6.0 5.0]]]
-  [let crk_2 [hull [cyl-y x_m2 [+ yc 23.0] z_m2 7.0 5.0] [cyl-y [- x_m2 22.0] [+ yc 23.0] z_m2 6.0 5.0]]]
-  [let heim_1t [cyl-y [- x_m1 22.0] [- yc 32.0] z_m1 5.5 7.0]]
-  [let heim_2t [cyl-y [- x_m2 22.0] [+ yc 25.0] z_m2 5.5 7.0]]
-  [let heim_1b [cyl-y -20.0 [- yc 26.0] [+ LEG_ANKLE_Z 6.0] 5.5 7.0]]
-  [let heim_2b [cyl-y -20.0 [+ yc 19.0] [+ LEG_ANKLE_Z 6.0] 5.5 7.0]]
-  [let rod_1 [cyl-z [- x_m1 22.0] [- yc 26.0] [+ LEG_ANKLE_Z 6.0] 3.2 [- z_m1 [+ LEG_ANKLE_Z 6.0]]]]
-  [let rod_2 [cyl-z [- x_m2 22.0] [+ yc 22.0] [+ LEG_ANKLE_Z 6.0] 3.2 [- z_m2 [+ LEG_ANKLE_Z 6.0]]]]
-  [let jam_1 [cyl-z [- x_m1 22.0] [- yc 26.0] [+ LEG_ANKLE_Z 20.0] 5.2 6.0]]
-  [let jam_2 [cyl-z [- x_m2 22.0] [+ yc 22.0] [+ LEG_ANKLE_Z 20.0] 5.2 6.0]]
+  ; ---- 4. Dual knee-cleared calf RS00 cranks + M6 steel heims + 7075 pushrods + jam collars ----
+  [let z_m1 CALF_AM1_Z] [let x_m1 CALF_AM1_X]
+  [let z_m2 CALF_AM2_Z] [let x_m2 CALF_AM2_X]
+  [let crk_1 [hull [cyl-y x_m1 [- yc 28.0] z_m1 6.5 4.5] [cyl-y -22.0 [- yc 28.0] z_m1 5.5 4.5]]]
+  [let crk_2 [hull [cyl-y x_m2 [+ yc 23.5] z_m2 6.5 4.5] [cyl-y -22.0 [+ yc 23.5] z_m2 5.5 4.5]]]
+  [let heim_1t [cyl-y -22.0 [- yc 31.5] z_m1 5.2 6.5]]
+  [let heim_2t [cyl-y -22.0 [+ yc 25.0] z_m2 5.2 6.5]]
+  [let heim_1b [cyl-y -20.0 [- yc 26.0] [+ LEG_ANKLE_Z 6.0] 5.2 6.5]]
+  [let heim_2b [cyl-y -20.0 [+ yc 19.5] [+ LEG_ANKLE_Z 6.0] 5.2 6.5]]
+  [let rod_1 [cyl-z -22.0 [- yc 26.0] [+ LEG_ANKLE_Z 6.0] 3.0 [- z_m1 [+ LEG_ANKLE_Z 6.0]]]]
+  [let rod_2 [cyl-z -22.0 [+ yc 22.0] [+ LEG_ANKLE_Z 6.0] 3.0 [- z_m2 [+ LEG_ANKLE_Z 6.0]]]]
+  [let jam_1 [cyl-z -22.0 [- yc 26.0] [+ LEG_ANKLE_Z 20.0] 5.0 6.0]]
+  [let jam_2 [cyl-z -22.0 [+ yc 22.0] [+ LEG_ANKLE_Z 20.0] 5.0 6.0]]
 
   ; ---- 5. Folded foot sole plate + twin ankle clevis gussets (5052-H32, zero floating foot!) ----
   [let foot_base [bx -34.0 [- yc 28.0] [+ LEG_SOLE_Z 12.0] 86.0 [+ yc 28.0] [+ LEG_SOLE_Z 12.0 T]]]
@@ -79,15 +80,15 @@
   [let act_am1 [cyl-y32 x_m1 [- yc RS00_HL] z_m1 RS00_R RS00_L]]
   [let act_am2 [cyl-y32 x_m2 [- yc RS00_HL] z_m2 RS00_R RS00_L]]
 
-  ; ---- 7. torc boards (2x torc pro @ hip/knee + 1x torc mini @ dual calf RS00) + brass standoffs ----
+  ; ---- 7. torc boards (2x torc pro @ hip/knee + 1x front-face torc mini @ dual calf RS00) + brass standoffs ----
   [let y_out_t  [* sy [+ HIP_PITCH_Y RS06_HL]]]
-  [let y_out_m  [* sy [+ HIP_PITCH_Y 23.0]]]
+  [let x_fl_out [+ 19.0 T]]
   [let torc_hp  [torc-disc-y 0.0 [+ y_out_t [* sy 6.0]] HIP_PITCH_Z TORC_PRO_R]]
   [let torc_kn  [torc-disc-y 0.0 [+ y_out_t [* sy 6.0]] LEG_KNEE_Z TORC_PRO_R]]
-  [let torc_ank [torc-disc-y 0.0 [+ y_out_m [* sy 6.0]] -434.0 TORC_MINI_R]]
+  [let torc_ank [torc-disc-x CALF_TORC_X yc CALF_TORC_Z TORC_MINI_R]]
   [let st_hp    [torc-standoffs-y 0.0 [if [> sy 0.0] y_out_t [- y_out_t 6.0]] HIP_PITCH_Z TORC_PRO_BCD 6.0 TORC_PTS_28]]
   [let st_kn    [torc-standoffs-y 0.0 [if [> sy 0.0] y_out_t [- y_out_t 6.0]] LEG_KNEE_Z TORC_PRO_BCD 6.0 TORC_PTS_28]]
-  [let st_ank   [torc-standoffs-y 0.0 [if [> sy 0.0] y_out_m [- y_out_m 6.0]] -434.0 TORC_MINI_BCD 6.0 TORC_PTS_45]]
+  [let st_ank   [torc-standoffs-x x_fl_out yc CALF_TORC_Z TORC_MINI_BCD [- CALF_TORC_X x_fl_out] TORC_PTS_45]]
 
   #[
     thigh_ch shin_ch ankle_yoke foot_plate
