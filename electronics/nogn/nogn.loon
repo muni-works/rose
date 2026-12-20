@@ -632,7 +632,7 @@
 ;; placement: not yet (new 85 x 56 outline; stackup is this board's call)
 
 ;; ---- placement (place/place.py)
-;; board 85 x 56 mm (../STANDARD.md), 8 layers [stackup TBD]
+;; board 85 x 56 mm (../STANDARD.md), 8 layers (JLC08161H-3313, 1.6 mm, TH + free POFV)
 [EcadBoard 0.0 0.0 85.0 56.0 0.6 1.6 8.0]
 [EcadRules 0.1 0.1 0.45 0.2 0.3 0.25]
 [EcadPour "GND" "In1.Cu"]
