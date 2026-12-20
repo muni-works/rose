@@ -157,3 +157,34 @@ nogn has no edge room left for a JST-PH charge lead, so everything goes through 
 - The BQ25713 dissipates about 1–1.5 W at 2 A in [est]. Put the charger and inductor at the end of the board away from the NTC cell.
 - Keep the NTC on the middle cell.
 - Derate charge to 1 A if the NTC reads over 45 °C.
+
+## Rev D: schematic pre-check (hart, 2026-12-19) — blocker before drawing
+
+Datasheets read for the three rev C parts (TI BQ77915 SLUSCU0L, BQ25713 SLUSD83C, BQ34Z100-G1 SLUSBZ5D; full PDFs pulled from ti.com 2026-12-19). Nothing drawn yet.
+
+### Blocker: the BQ25713 needs an I²C host, and the pack has none
+
+- BQ25713 is an I²C-programmed charger. `ChargeCurrent()` resets to zero at power-up and again on any watchdog timeout (default 175 s), so with no host it never charges [datasheet §9.3.10.1, REG0x03/02].
+- Rev C's only pack interface is HDQ from the BQ34Z100-G1. Nothing in the pack can write BQ25713 registers.
+- BQ25713 is also an NVDC power-path charger (VSYS, BATDRV, 4 external FETs, ACP/ACN input sense, COMP1/COMP2 network). Rev C wants a plain charger into the cells and a separate protected VBAT out. Most of the power path would go unused.
+
+Options (Cam's call):
+
+| | option | adds | cost |
+|---|---|---|---|
+| A | **BQ24610 stand-alone buck charger** (3S, resistor-set 4.15 V/cell = 12.45 V, no host) | 24-pin QFN, 2 FETs, inductor, thermistor, 5–28 V in [BQ24610 datasheet SLUS892D] | **Input must exceed pack voltage by headroom: ~14 V min, so PACK_CHG becomes 15–20 V, not 5–20 V.** Works because nogn's PD sink asks for 20 V (CORTEX.md); a 5 V USB source would not charge |
+| B | Small MCU on the pack that programs BQ25713 and bridges to HDQ | MCU + firmware in the pack | keeps 5–20 V in; most parts; firmware to certify |
+| C | Jump to hart-bms-lv now (BQ76952 + RP2350 + BQ25713, BMS.md §2) | the planned end state | delays the beta; needs the lv board spin |
+
+Recommendation: A for the ~10 beta packs. Same cells and connector. B and C stay as the later path through hart-bms-lv. Needs skul or nogn to confirm PACK_CHG is always a 20 V PD contract.
+
+### Other facts the schematic will use
+
+- **BQ77915 is TSSOP-24, not 20.** Pins: VDD 1, AVDD 2, VC5..VC0 3–8, VSS 9, SRP 10, SRN 11, DSG 12, CHG 13, LD 14, LPWR 15, CBI 16, OCDP 17, TS 18, VTB 19, CCFG 20, CBO 21, PRES 22, CTRC 23, CTRD 24.
+- **Variant: BQ7791500PWR.** OV 4200 mV / 1 s / 200 mV hyst; UV 2900 mV / 1 s; open-wire 100 nA; OTC 45 °C, OTD 65 °C, UTC 0 °C, UTD −10 °C; balancing starts at 3.8 V; load removal recovery [Table 6-1/6-2]. Fits P50B. The pack charges to 4.15 V (rev B), under the 4.20 V OV.
+- **3S config:** CCFG to VSS = 3 cells. Short unused VC5 and VC4 to the highest used cell input VC3. Cells on VC0–VC3.
+- **Current trips at RSNS = 5 mΩ [reading of Table 6-1 columns, confirm before ordering]:** OCD1 60 mV = 12 A / 180 ms; OCD2 180 mV = 36 A / 60 ms; SCD 120 mV = 24 A / 0.96 ms; OCC 60 mV = 12 A. The 10 A fuse sits under the OCD1 trip. Load: 4 A plus 2 A charge.
+- **Reference values (datasheet §8.3):** RVDD 1 kΩ, CVDD 1 µF, RIN 33 Ω + CIN 1 µF with internal balancing, RDSG 4.5 kΩ, RCHG 1 kΩ, RGS 1 MΩ gate-source each, RLD 470 kΩ, RTS 10 kΩ 103AT, RTS_PU 10 kΩ to VTB. Low-side FETs in the PACK− leg, RSNS next to B−, LD through RLD to PACK−.
+- **Hibernate wake:** PRES floating = hibernate (4.5 s). Drive PRES high through a resistor from PACK+ or the charge input to wake (10 ms). That fits "wake on S1 voltage or the button". Hibernate is 2 µA, but all protection is off in it.
+- **BQ34Z100-G1 (TSSOP-14):** P2 1, VEN 2, P1 3, BAT 4, CE 5, REGIN 6, REG25 7, VSS 8, SRP 9, SRN 10, P6/TS 11, P5/HDQ 12, P4/SCL 13, P3/SDA 14. REGIN and BAT are limited to 5.5 V, so the pack needs a 3.3 V LDO from VBAT for REGIN, and a resistor divider (switched by VEN) from the 3S stack to BAT. HDQ is open-drain to 5.5 V, so nogn's 3.3 V 10 k pull-up works.
+- **Gauge sense:** the gauge can share the 5 mΩ RSNS with the BQ77915; at 5 mΩ ±125 mV covers 25 A.
