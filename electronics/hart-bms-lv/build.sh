@@ -4,8 +4,9 @@ set -e
 cd "$(dirname "$0")"
 VCAD=${VCAD:-/home/cam/fanout/target/release/vcad}
 KICAD_SYMS=${KICAD_SYMS:-/home/cam/fanout/kicad-symbols}
+KICAD_FPS=${KICAD_FPS:-/home/cam/fanout/kicad-footprints}
 
-# vcad takes a single VCAD_KICAD_SYMBOLS dir; stage standard libs + local hart_bms.kicad_sym in /tmp
+# vcad takes a single dir for VCAD_KICAD_SYMBOLS and VCAD_KICAD_FOOTPRINTS; stage std + local libs in /tmp
 SYM_STAGE="${TMPDIR:-/tmp}/hart-bms-lv-syms"
 rm -rf "$SYM_STAGE"
 mkdir -p "$SYM_STAGE"
@@ -14,8 +15,17 @@ if [ -d "$KICAD_SYMS" ]; then
 fi
 ln -sf "$(pwd)/lib"/*.kicad_sym "$SYM_STAGE"/
 
+FP_STAGE="${TMPDIR:-/tmp}/hart-bms-lv-fps"
+rm -rf "$FP_STAGE"
+mkdir -p "$FP_STAGE"
+if [ -d "$KICAD_FPS" ]; then
+  ln -s "$KICAD_FPS"/*.pretty "$FP_STAGE"/
+fi
+ln -s "$(cd ../limb-controller && pwd)/art.pretty" "$FP_STAGE"/
+ln -s "$(pwd)/lib/hart_bms.pretty" "$FP_STAGE"/
+
 export VCAD_KICAD_SYMBOLS="$SYM_STAGE"
-export VCAD_KICAD_FOOTPRINTS="$(cd ../limb-controller && pwd)${VCAD_KICAD_FOOTPRINTS:+:$VCAD_KICAD_FOOTPRINTS}"
+export VCAD_KICAD_FOOTPRINTS="$FP_STAGE"
 
 "$VCAD" export hart_bms_lv.loon hart_bms_lv.kicad_sch
 
