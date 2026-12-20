@@ -24,4 +24,8 @@ place.py already models J31/J701 as a socket body (-13..13 x -9..6.45) plus a LO
 Open question for Cam: ok to change the courtyard definition in the two M.2 footprints (they are vcad/nxhat-owned), or prefer per-rule waivers in the KiCad DRC rules?
 
 ## Status
-Courtyard change applied (uncommitted) in lib/nxhat.pretty/M2_M_Key_2230 and M2_E_Key_2230: courtyard is now the socket body (-13..13 x -9..6.45) plus the standoff (-3..3 x 27..33); the card envelope stays on F.Fab. Not verified: no DRC run possible on mew, and the board still embeds the old footprints until updated from the library.
+Courtyard change applied in `lib/nxhat.pretty/M2_M_Key_2230` and `M2_E_Key_2230`: courtyard is now the socket body (`-13..13 x -9..6.45`) plus the standoff (`-2.75..2.75 x 27.25..32.75`, 0.25 mm margin around the 5x5 mm pad so J701 clears U850); the card envelope stays on `F.Fab`.
+Updated `J31`, `J701`, and `U850` (and synced `R807`/`R808` values) in `board/nogn_routed.kicad_pcb` and `board/nogn_hand.kicad_pcb`.
+Exact multi-polygon courtyard check shows J31 (`38 -> 0`) and J701 (`42 -> 0`) overlaps cleared, leaving only U1 vs H1/H2 (2).
+Note: `vcad` DRC (`courtyard_bounds`) collapses multi-shape courtyards into a single AABB and ignores `fp_line`s in current HEAD (`101 -> 30` in HEAD `drc_json`; `147 -> 147` in the older CLI binary).
+Swapping U850 onto the already-routed board exposed 6 copper DRC errors under/at U850; all 6 are now fixed in `board/nogn_routed.kicad_pcb` and `board/nogn_hand.kicad_pcb` (dropped redundant blind GND via `(66.375, 47.5)` + stubs, rerouted `T1_INT` around the 3x3 thermal vias on `In5.Cu` via `y = 45.0`, nudged `RG_RXD3` and `RG_TXC_S` B.Cu pad exits). `vcad` DRC is back to 0 shorts, 0 clearance, 0 hole-to-hole, 0 unstitched pads, 18 unconnected nets (unchanged).
