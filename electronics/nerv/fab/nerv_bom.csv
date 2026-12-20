@@ -1,10 +1,11 @@
 RefDes,Qty,Value,Footprint,Manufacturer,MPN,Alternates,Mount,Sourcing,Side,Notes
 "C1,C8,C9,C12,C303,C403,C503,C603,C703",9,2.2uF 100V X7R 1210,C_1210_3225Metric,Murata,GRM32ER72A225KA35L,,SMT,Turnkey,bottom/top,48V bus decoupling MLCC (X7R exceeds X7S spec)
-"C2,C6,C10,C19,C20,C21,C22,C23,C26,C29,C32,C33,C34,C35,C36,C37,C38,C39,C40,C47,C48,C67,C68,C69,C70,C85",26,100nF 16V X7R 0402,C_0402_1005Metric,Murata,GRM155R71C104KA88D,,SMT,Turnkey,bottom/top,Logic decoupling
+"C6,C10,C19,C20,C21,C22,C23,C26,C29,C32,C33,C34,C35,C36,C37,C38,C39,C40,C47,C48,C67,C68,C69,C70,C85",25,100nF 16V X7R 0402,C_0402_1005Metric,Murata,GRM155R71C104KA88D,,SMT,Turnkey,bottom/top,Logic decoupling
+C2,1,100nF 100V X7R 0603,C_0603_1608Metric,Murata,GRM188R72A104KA35D,TDK C1608X7S2A104K080AB,SMT,Turnkey,bottom,"LM5050-1 VS bypass capacitor (100V rated, TI SNVS629)"
 C3,1,33uF 10V X5R 0805,C_0805_2012Metric,TDK,C2012X5R1A336M125AC,,SMT,Turnkey,top,Main eFuse CTMR (0.48s)
 "C4,C301,C401,C501,C601,C701",6,1nF 50V X7R 0402,C_0402_1005Metric,Murata,GRM155R71H102KA01D,,SMT,Turnkey,bottom/top,TPS48111 filter
 "C5,C302,C402,C502,C602,C702",6,1uF 25V X7R 0603,C_0603_1608Metric,Murata,GCM188R71E105KA64D,Murata GRM188R71E105KA12D,SMT,Turnkey,bottom/top,TPS48111 BST charge-pump caps
-C7,1,47uF 100V Alu Elec 10x10.2mm,CP_Elec_10x10.5,Panasonic,EEE-FK2A470SL,Nichicon UUX2A470MNL1GS; Panasonic EEH-ZA1K470P (80V hybrid),SMT,Turnkey,top,BOM FIX: 100uF 100V does not exist in 10x10.5mm (EEH-ZA maxes at 80V); 47uF 100V fits footprint
+C7,1,47uF 100V Alu Elec 10x10.2mm,CP_Elec_10x10.5,Panasonic,EEE-FK2A470SL,Nichicon UUX2A470MNL1GS; Panasonic EEH-ZA1K470P (80V hybrid),SMT,Turnkey,top,"48V bus bulk aluminum electrolytic (47uF 100V, 8x10.2mm / 10x10.5mm pad)"
 "C11,C25",2,1uF 10V X5R 0402,C_0402_1005Metric,Murata,GRM155R61A105KE15D,,SMT,Turnkey,top,Power-on stop / decoupling
 C13,1,2.2nF 50V X7R 0402,C_0402_1005Metric,Murata,GRM155R71H222KA01D,,SMT,Turnkey,top,LM5164 soft-start / filter
 "C14,C15,C18",3,22uF 10V X5R 0805,C_0805_2012Metric,Murata,GRM21BR61A226ME51L,,SMT,Turnkey,bottom/top,5V / 3.3V buck output bulk
@@ -17,7 +18,9 @@ C17,1,10uF 16V X5R 0805,C_0805_2012Metric,Murata,GRM21BR61C106KE15L,,SMT,Turnkey
 "C86,C87",2,100nF 50V X7R 0402,C_0402_1005Metric,Murata,GRM155R71H104KE14D,Murata GCM155R71H104KE02D,SMT,Turnkey,bottom/top,100BASE-T1 MDI DC-blocking caps (50V rated)
 C88,1,4.7nF 100V X7R 0603,C_0603_1608Metric,Murata,GRM188R72A472KA01D,Murata GCM188R72A472KA37D,SMT,Turnkey,bottom,100BASE-T1 MDI common-mode termination cap (100V)
 "C300,C400,C500,C600,C700",5,15uF 16V X5R 0805,C_0805_2012Metric,TDK,C2012X5R1C156M125AC,TDK C2012X5R1E156M125AC (25V),SMT,Turnkey,bottom,Port eFuse CTMR (0.22s); 16V rated for better DC-bias headroom
-"D1,D3",2,SMBJ58A 58V TVS SMB,D_SMB,Littelfuse,SMBJ58A,Bourns SMBJ58A,SMT,Turnkey,bottom,48V input/bus TVS (93.6V clamp; see U1 LM74700 rev-B note)
+D1,1,SMBJ58CA 58V Bi-Dir TVS SMB,D_SMB,Littelfuse,SMBJ58CA,Bourns SMBJ58CA,SMT,Turnkey,bottom,48V input bidirectional TVS (+/-93.6V clamp; survives reverse battery polarity)
+D3,1,SMBJ58A 58V Uni-Dir TVS SMB,D_SMB,Littelfuse,SMBJ58A,Bourns SMBJ58A,SMT,Turnkey,bottom,"48V protected bus unidirectional TVS (93.6V clamp, downstream of Q1/U1)"
+D10,1,BAV21WS 250V Switching Diode SOD-323,D_SOD-323,Diodes Incorporated,BAV21WS-7-F,Vishay BAV21WS-E3-08,SMT,Turnkey,bottom,"LM5050-1 GND reverse-polarity blocking diode (250V, TI SNVS629)"
 D2,1,75V Zener SOT-23,SOT-23,Nexperia,"BZX84-C75,215",Nexperia BZX84-C75-QR,SMT,Turnkey,bottom,INA228 VBUS overvoltage clamp
 "D4,D5",2,30V 2A Schottky SOD-323,D_SOD-323,Nexperia,"PMEG3020EJ,115",,SMT,Turnkey,bottom/top,+5V ORing diodes (buck / USB-C)
 "D6,D21,D22,D23,D24,D25,D40",7,CAN-FD 24V ESD TVS SOT-23,SOT-23,Nexperia,PESD2CANFD24LT-QR,Nexperia PESD2CANFD24LT-Q,SMT,Turnkey,bottom/top,Bidirectional CAN-FD / neck ESTOP ESD protection
@@ -35,12 +38,13 @@ J7,1,2x4 2.54mm Elevated Female Header,PinSocket_2x04_P2.54mm_Vertical,Samtec,ES
 J15,1,JST GH 10-pin Horizontal,JST_GH_SM10B-GHS-TB_1x10-1MP_P1.25mm_Horizontal,JST,SM10B-GHS-TB(LF)(SN),,SMT,Turnkey,top,"Neck harness to nogn (100BASE-T1, CAN-FD, 48V, EN, ESTOP); keep conformal coat out"
 L1,1,47uH 1.2A Shielded Inductor,L_Bourns_SRN6045TA,Bourns,SRN6045TA-470M,,SMT,Turnkey,bottom,48V->5V buck inductor (LM5164)
 L2,1,2.2uH 2.2A 1008 Inductor,L_1008_2520Metric,Murata,DFE252012P-2R2M=P2,Murata DFE252012F-2R2M=P2,SMT,Turnkey,bottom,"5V->3.3V buck inductor (TLV62569), 2.5x2.0x1.2mm, 3.0A Isat"
-L4,1,200uH 100BASE-T1 CMC 1812,L_CommonModeChoke_Coilcraft_1812CAN,Murata,DLW43MH201XK2L,Coilcraft 1812CAN-201X,SMT,Turnkey,bottom,BLOCKING PRE-FAB HOLD: Pin 3 & Pin 4 swapped on nerv_card_fin.kicad_pcb (1-2 / 4-3 windings); fix PCB before fab
+L4,1,200uH 100BASE-T1 CMC 1812,L_CommonModeChoke_Coilcraft_1812CAN,Murata,DLW43MH201XK2L,Coilcraft 1812CAN-201X,SMT,Turnkey,bottom,100BASE-T1 200uH CMC (Murata DLW43MH201XK2L Pin 1-2 / 4-3 windings verified on PCB)
 "Q1,Q2,Q3",3,100V 1.5mR N-FET TOLL,Infineon_PG-HSOF-8-1,Infineon,IPT015N10N5ATMA1,,SMT,Turnkey,top,Main bus ideal diode & parallel pass FETs (PG-HSOF-8-1)
 "Q4,Q11,Q12,Q13,Q14,Q15,Q21,Q22,Q23,Q24,Q25",11,100V 5.6mR N-FET LFPAK56,LFPAK56,Nexperia,PSMN5R5-100YSF,Nexperia PSMN4R8-100YSE; Nexperia PSMN3R9-100YSF,SMT,Turnkey,top,Pre-charge (Q4) & back-to-back port eFuse FETs (SOT669 LFPAK56)
 "Q5,Q31,Q32,Q33,Q34,Q35",6,MMBT3904 NPN SOT-23,SOT-23,onsemi,MMBT3904LT1G,"Nexperia PMBT3904,215",SMT,Turnkey,bottom/top,TPS48111 remote thermal diode (base-collector shorted)
 "Q6,Q7,Q10",3,2N7002 60V N-FET SOT-23,SOT-23,Nexperia,"2N7002,215",onsemi 2N7002LT1G,SMT,Turnkey,bottom/top,"STOP kill (Q6), NC fail-safe inverter (Q7), bus cut (Q10)"
-"R1,R20",2,100k 1% 0603,R_0603_1608Metric,Yageo,RC0603FR-07100KL,,SMT,Turnkey,bottom,High-voltage divider / 0603 clearance
+R1,1,100R 1% 0603,R_0603_1608Metric,Yageo,RC0603FR-07100RL,Vishay CRCW0603100RFKEA,SMT,Turnkey,bottom,"LM5050-1 VS RC filter resistor (100R, TI SNVS629)"
+R20,1,100k 1% 0603,R_0603_1608Metric,Yageo,RC0603FR-07100KL,,SMT,Turnkey,bottom,High-voltage divider / 0603 clearance
 "R2,R37,R300,R400,R500,R600,R700",7,100R 1% 0402,R_0402_1005Metric,Yageo,RC0402FR-07100RL,,SMT,Turnkey,bottom/top,1% thick-film 0402
 R3,1,2.1k 1% 0402,R_0402_1005Metric,Yageo,RC0402FR-072K1L,,SMT,Turnkey,bottom,1% thick-film 0402
 R4,1,75k 1% 0402,R_0402_1005Metric,Yageo,RC0402FR-0775KL,,SMT,Turnkey,bottom,1% thick-film 0402
@@ -71,7 +75,7 @@ R702,1,47.5k 1% 0402,R_0402_1005Metric,Yageo,RC0402FR-0747K5L,,SMT,Turnkey,botto
 RS1,1,0.5mR 1% 4-Term Shunt 2512,R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm,Vishay Dale,WSK25120L500FEA,,SMT,Turnkey,top,Fixed Vishay L-code (<10mR); main 48V bus Kelvin shunt
 "RS11,RS12,RS13,RS14",4,2mR 1% 4-Term Shunt 2512,R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm,Vishay Dale,WSK25122L000FEA,,SMT,Turnkey,bottom/top,Fixed Vishay L-code (<10mR); Port 1-4 eFuse Kelvin shunts
 RS15,1,10mR 1% 4-Term Shunt 2512,R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm,Vishay Dale,WSK2512R0100FEA,,SMT,Turnkey,bottom,Neck 48V eFuse Kelvin shunt
-U1,1,LM74700-Q1 Ideal Diode Ctrl,SOT-23-6,Texas Instruments,LM74700QDBVRQ1,,SMT,Turnkey,bottom,65V abs max (rev-B planned move to LM5050-1-Q1 100V)
+U1,1,LM5050-1-Q1 100V Ideal Diode Ctrl,SOT-23-6,Texas Instruments,LM5050Q1MK-1/NOPB,Texas Instruments LM5050MK-1/NOPB,SMT,Turnkey,bottom,100V abs max ideal-diode controller (clears SMBJ58CA 93.6V clamp; paired with D10 BAV21WS)
 "U2,U11,U12,U13,U14,U15",6,TPS48111-Q1 Smart eFuse Ctrl,TI_DGX0019A_VSSOP-19,Texas Instruments,TPS48111QDGXRQ1,,SMT,Turnkey,bottom,100V smart high-side controller (1x main + 5x ports)
 U3,1,INA228 85V 20-bit I2C Monitor,VSSOP-10_3x3mm_P0.5mm,Texas Instruments,INA228AIDGSR,,SMT,Turnkey,bottom,Main bus current/voltage/power monitor
 U4,1,SN74AUP1G74 D Flip-Flop,VSSOP-8_2.3x2mm_P0.5mm,Texas Instruments,SN74AUP1G74DCUR,,SMT,Turnkey,bottom,Hardware STOP/PWR latch

@@ -1,13 +1,16 @@
 ** Drc report for nerv_card_fin.kicad_pcb **
-** Created on 2026-12-20T17:51:33+0000 **
+** Created on 2026-12-20T19:09:40+0000 **
 
-** Found 10 DRC violations **
+** Found 14 DRC violations **
 [track_dangling]: Track has unconnected end
     Local override; warning
     @(54.5500 mm, 34.0000 mm): Track [GND] on B.Cu, length 0.4500 mm
 [track_dangling]: Track has unconnected end
     Local override; warning
     @(59.5000 mm, 24.0500 mm): Track [+3V3] on B.Cu, length 0.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(21.6000 mm, 2.9800 mm): Track [VIN_F] on F.Cu, length 0.1562 mm
 [track_dangling]: Track has unconnected end
     Local override; warning
     @(43.4000 mm, 22.2000 mm): Track [VIN] on F.Cu, length 1.8385 mm
@@ -29,6 +32,15 @@
 [track_dangling]: Track has unconnected end
     Local override; warning
     @(36.6000 mm, 8.7000 mm): Track [PANEL_INT] on F.Cu, length 0.4000 mm
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(47.5000 mm, 1.1500 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(45.0000 mm, 1.1500 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(22.5000 mm, 1.1500 mm): Segment of NERV_SILK_BACK on B.Silkscreen
 [copper_sliver]: Copper sliver (F.Cu)
     Local override; warning
 

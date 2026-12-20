@@ -42,20 +42,24 @@
   #["1" "VIN_RAW" "2" "GND" "3" "HART_CANH" "4" "HART_CANL"]]
 [part "F1" "Device:Fuse" "Littelfuse 0456040.DR 40A 72VDC very fast (600A @ 60VDC)" "nerv:Fuse_Littelfuse_456_40A"
   #["1" "VIN_RAW" "2" "VIN_F"]]
-;; SMBJ58A: 64.4 V min breakdown, clear of torc's 52.5-55 V brake band. Clamp 93.6 V vs LM74700 65 V abs max: OPEN.
-[part "D1" "Device:D_TVS" "SMBJ58A" "Diode_SMD:D_SMB"
+;; SMBJ58CA: bidirectional 58 V TVS (64.4 V min breakdown, clear of torc's 52.5-55 V brake band, 93.6 V clamp).
+;; Bidirectional prevents blowing F1 under -48 V reverse polarity; LM5050-1-Q1 + BAV21WS GND diode are 100 V / 250 V rated.
+[part "D1" "Device:D_TVS" "SMBJ58CA (bidirectional 58V TVS)" "Diode_SMD:D_SMB"
   #["1" "VIN_F" "2" "GND"]]
 [cfp "C1" "2.2u 100V X7S" C1210 "VIN_F" "GND"]
-[part "U1" "Power_Management:LM74700" "LM74700QDBVRQ1 (reverse polarity)" "Package_TO_SOT_SMD:SOT-23-6"
-  #["6" "VIN_F" "4" "VIN" "5" "ID_G" "1" "ID_VCAP" "3" "ID_EN" "2" "GND"]]
-[c "C2" "100n" "ID_VCAP" "VIN_F"]
-[rhv "R1" "100k" "VIN_F" "ID_EN"]
+[part "U1" "Power_Management:LM5050-1" "LM5050Q1MK-1/NOPB (100V ideal diode)" "Package_TO_SOT_SMD:SOT-23-6"
+  #["1" "ID_VS" "2" "ID_GND" "3" "ID_GND" "4" "VIN_F" "5" "ID_G" "6" "VIN"]]
+[cfp "C2" "100n 100V X7R (VS bypass)" C0603 "ID_VS" "GND"]
+[rhv "R1" "100 (VS filter)" "ID_VS" "VIN"]
+[part "D10" "Device:D" "BAV21WS (250V rev-pol GND block)" SOD323
+  #["1" "GND" "2" "ID_GND"]]
 [part "Q1" "Transistor_FET:IPT015N10N5" "IPT015N10N5 100V 1.5mR (ideal diode)" TOLL
   #["1" "ID_G" "2" "VIN_F" "3" "VIN"]]
 [flag "PF1" "VIN_RAW"]
 [flag "PF2" "GND"]
 [flag "PF14" "VIN_F"]
 [flag "PF15" "VIN"]
+[flag "PF16" "ID_GND"]
 
 
 ;; ==== hot-swap: TPS48111-Q1 breaker into VBUS48, shunt shared with the INA228 ====
@@ -63,7 +67,7 @@
 ;; CTMR 33u: tOC = 1.2 V x 33u / 82 uA = 0.48 s (hart's 50 A peaks pass). ISC 80 A instant: RISCP 2.1k.
 ;; EN/UVLO: 30 V on (1.0 V threshold, SLUSEE5E Table 5-1): 470k / 16.2k. Inrush: G drives a 47 R pre-charge path.
 
-[part "RS1" "Device:R_Shunt" "0.5m 4-term (WSK2512R0005FEA)" SHUNT
+[part "RS1" "Device:R_Shunt" "0.5m 4-term (WSK25120L500FEA)" SHUNT
   #["1" "VIN" "4" "VIN_S" "2" "HS_SNSP" "3" "HS_SNSN"]]
 [part "U2" "nerv:TPS48111Q1" "TPS48111QDGXRQ1 (input)" "nerv:TI_DGX0019A_VSSOP-19"
   #["20" "VIN" "18" "HS_CSP" "17" "HS_SNSN" "19" "HS_ISCP" "1" "HS_EN" "2" "+3V3" "3" "+3V3" "4" "HS_FLT_T" "5" "PORT_FLT" "6" "GND" "7" "HS_IMON" "8" "HS_IWRN" "9" "HS_TMR" "10" "HS_DIODE" "11" "HS_PCG" "12" "HS_BST" "13" "VBUS48" "14" "HS_PD" "15" "HS_PU"]]
@@ -82,9 +86,9 @@
   #["1" "Q2_G" "2" "VBUS48" "3" "VIN_S"]]
 [part "Q3" "Transistor_FET:IPT015N10N5" "IPT015N10N5 100V 1.5mR (parallel)" TOLL
   #["1" "Q3_G" "2" "VBUS48" "3" "VIN_S"]]
-[part "Q4" "nerv:NMOS_LFPAK56" "100V N-FET LFPAK56, pre-charge (MPN OPEN)" LFPAK
+[part "Q4" "nerv:NMOS_LFPAK56" "PSMN5R5-100YSF 100V 5.6mR (pre-charge)" LFPAK
   #["4" "HS_PCG" "1" "PC_S" "2" "PC_S" "3" "PC_S" "5" "VIN_S"]]
-[part "R10" "Device:R" "47 2512 pulse (pre-charge)" R2512
+[part "R10" "Device:R" "47 2512 pulse (CRCW251247R0FKEGHP)" R2512
   #["1" "PC_S" "2" "VBUS48"]]
 [part "Q5" "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
   #["1" "HS_DIODE" "3" "HS_DIODE" "2" "GND"]]
@@ -112,7 +116,7 @@
 [r "R15" "10k" "+3V3" "INA_ALERT"]
 [part "D3" "Device:D_TVS" "SMBJ58A (bus)" "Diode_SMD:D_SMB"
   #["1" "VBUS48" "2" "GND"]]
-[part "C7" "Device:C_Polarized" "100u 100V alu (EEH-ZA2A101P class, OPEN)" "Capacitor_SMD:CP_Elec_10x10.5"
+[part "C7" "Device:C_Polarized" "47u 100V alu (EEE-FK2A470SL)" "Capacitor_SMD:CP_Elec_10x10.5"
   #["1" "VBUS48" "2" "GND"]]
 [cfp "C8" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
 [cfp "C9" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
@@ -143,9 +147,9 @@
     [cfp [str "C" [+ 102 k]] "1u 25V (CBST)" C0603 [str p "_BST"] [str p "_SRC"]]
     [r [str "R" [+ 104 k]] "10 (PU)" [str p "_PU"] [str p "_GB"]]
     [r [str "R" [+ 105 k]] "10 (PD)" [str p "_PD"] [str p "_GB"]]
-    [part [str "Q" [+ 10 n]] "nerv:NMOS_LFPAK56" "100V <=6mR N-FET LFPAK56, FET A (MPN OPEN)" LFPAK
+    [part [str "Q" [+ 10 n]] "nerv:NMOS_LFPAK56" "PSMN5R5-100YSF 100V 5.6mR (FET A)" LFPAK
        #["4" [str p "_GB"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_SH"]]]
-    [part [str "Q" [+ 20 n]] "nerv:NMOS_LFPAK56" "100V <=6mR N-FET LFPAK56, FET B (MPN OPEN)" LFPAK
+    [part [str "Q" [+ 20 n]] "nerv:NMOS_LFPAK56" "PSMN5R5-100YSF 100V 5.6mR (FET B)" LFPAK
        #["4" [str p "_GB"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_OUT"]]]
     [r [str "R" [+ 106 k]] "10k" "+3V3" [str p "_FLTT"]]
     [r [str "R" [+ 107 k]] "10k (EN pull-down)" [str p "_EN"] "GND"]
@@ -158,7 +162,7 @@
     [r [str "R" [+ 10 k]] "120 (CAN term)" [str p "_CANH"] [str p "_CANL"]]
     [part [str "Q" [+ 30 n]] "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
        #["1" [str p "_DIODE"] "3" [str p "_DIODE"] "2" "GND"]]]]]
-[let LIMB #["2m 4-term (WSK2512R0020FEA)" "30.1k (RIWRN, 20 A)" "3.16k (RISCP, 30 A)"]]
+[let LIMB #["2m 4-term (WSK25122L000FEA)" "30.1k (RIWRN, 20 A)" "3.16k (RISCP, 30 A)"]]
 [port 1 "P1" "U11" 200 [nth LIMB 0] [nth LIMB 1] [nth LIMB 2]]
 [port 2 "P2" "U12" 300 [nth LIMB 0] [nth LIMB 1] [nth LIMB 2]]
 [port 3 "P3" "U13" 400 [nth LIMB 0] [nth LIMB 1] [nth LIMB 2]]
@@ -236,7 +240,7 @@
 [flag "PF6" "+5V"]
 [part "U6" "Regulator_Switching:TLV62569DBV" "TLV62569DBVR 5 V -> 3.3 V 2 A" "Package_TO_SOT_SMD:SOT-23-5"
   #["4" "+5V" "1" "+5V" "2" "GND" "3" "BK2_SW" "5" "BK2_FB"]]
-[part "L2" "Device:L" "2.2u 2A" "Inductor_SMD:L_1008_2520Metric"
+[part "L2" "Device:L" "2.2u 2.2A (DFE252012P-2R2M=P2)" "Inductor_SMD:L_1008_2520Metric"
   #["1" "BK2_SW" "2" "+3V3"]]
 [r "R26" "100k" "+3V3" "BK2_FB"]
 [r "R27" "22.1k" "BK2_FB" "GND"]
@@ -343,7 +347,7 @@
 ;; from its 25 MHz crystal (100 R series on XI) and drives the 50 MHz RMII clock on RX_D3 to the H723 REF_CLK.
 ;; T1: Leader (LED_0 pulled up 2.49k); nogn is the follower. Autonomous (LED_1 default). PHY address 0 (defaults).
 ;; WAKE tied to VSLEEP (always awake, no TC-10). INH open. Pin 9 to pin 21, 2.2u + 100n (DP83TC815 provision).
-;; MDI per Table 9-1: 100n DC blocking, 200 uH CMC (DLW43MH201XK2L; land = Coilcraft 1812CAN, pinout OPEN),
+;; MDI per Table 9-1: 100n DC blocking, 200 uH CMC (DLW43MH201XK2L; land = Coilcraft 1812CAN, windings 1-2 & 4-3 parallel),
 ;; 1k 1% CM termination to 4.7n MDI coupling, 100k ESD shunt. Layout: no copper under the CMC (top + next layer).
 
 [part "U21" "nerv:DP83TC812" "DP83TC812SRHARQ1" "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVias"
@@ -357,16 +361,16 @@
 [r "R37" "100 (XI series)" "PHY_XI" "PHY_XIR"]
 [c "C41" "10p" "PHY_XI" "GND"]
 [c "C42" "10p" "PHY_XO" "GND"]
-[part "FB3" "Device:FerriteBead_Small" "1k@100MHz (BLM18KG601SH1D class)" "Inductor_SMD:L_0603_1608Metric"
+[part "FB3" "Device:FerriteBead_Small" "1k@100MHz (BLM18AG102SN1D)" "Inductor_SMD:L_0603_1608Metric"
   #["1" "+3V3" "2" "PHY_VDDA"]]
 [c "C43" "470n" "PHY_VDDA" "GND"]
 [c "C44" "10n" "PHY_VDDA" "GND"]
-[part "FB4" "Device:FerriteBead_Small" "1k@100MHz (BLM18KG601SH1D class)" "Inductor_SMD:L_0603_1608Metric"
+[part "FB4" "Device:FerriteBead_Small" "1k@100MHz (BLM18AG102SN1D)" "Inductor_SMD:L_0603_1608Metric"
   #["1" "+3V3" "2" "PHY_VDDIO"]]
 [c "C45" "470n (VDDMAC)" "PHY_VDDIO" "GND"]
 [c "C46" "10n (VDDMAC)" "PHY_VDDIO" "GND"]
 [c "C83" "10n (VDDIO)" "PHY_VDDIO" "GND"]
-[part "FB5" "Device:FerriteBead_Small" "0R / 1k@100MHz (VSLEEP)" "Inductor_SMD:L_0603_1608Metric"
+[part "FB5" "Device:FerriteBead_Small" "1k@100MHz (BLM18AG102SN1D)" "Inductor_SMD:L_0603_1608Metric"
   #["1" "+3V3" "2" "PHY_VSLEEP"]]
 [c "C47" "100n (VSLEEP)" "PHY_VSLEEP" "GND"]
 [cfp "C84" "2.2u 10V" C0603 "PHY_P21" "GND"]
@@ -380,8 +384,8 @@
 [r "R43" "10k" "+3V3" "PHY_INT"]
 [c "C86" "100n 50V (DC block)" "PHY_TRDP" "T1_DP"]
 [c "C87" "100n 50V (DC block)" "PHY_TRDM" "T1_DM"]
-[part "L4" "Filter:Choke_CommonMode_FerriteCore_1234" "DLW43MH201XK2L 200uH CMC (pinout OPEN)" "Inductor_SMD:L_CommonModeChoke_Coilcraft_1812CAN"
-  #["1" "T1_DP" "2" "T1_P" "3" "T1_DM" "4" "T1_N"]]
+[part "L4" "Filter:Choke_CommonMode_FerriteCore_1234" "DLW43MH201XK2L 200uH CMC" "Inductor_SMD:L_CommonModeChoke_Coilcraft_1812CAN"
+  #["1" "T1_DP" "2" "T1_P" "3" "T1_N" "4" "T1_DM"]]
 [part "R44" "Device:R" "1k 1% (CM term)" R0402 #["1" "T1_P" "2" "T1_CM"]]
 [part "R45" "Device:R" "1k 1% (CM term)" R0402 #["1" "T1_N" "2" "T1_CM"]]
 [cfp "C88" "4.7n 100V (MDI coupling)" C0603 "T1_CM" "GND"]
@@ -407,7 +411,7 @@
 
 ;; ==== black box (64 Mbit+ flash, USB mass storage), IMU, board ID ====
 
-[part "U25" "Memory_Flash:W25Q128JVS" "W25Q128JVSIQ (16 MB black box; 512 Mbit option OPEN)" "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm"
+[part "U25" "Memory_Flash:W25Q128JVS" "W25Q128JVSIQ (16 MB black box)" "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm"
   #["1" "FL_CS" "6" "FL_SCK" "5" "FL_MOSI" "2" "FL_MISO" "3" "+3V3" "7" "+3V3" "8" "+3V3" "4" "GND"]]
 [c "C67" "100n" "+3V3" "GND"]
 [r "R63" "10k" "+3V3" "FL_CS"]
@@ -497,7 +501,7 @@
 [EcadPlaceBack "C17" 52.40 33.70 90.0]
 [EcadPlaceBack "C18" 52.90 22.00 90.0]
 [EcadPlace "C19" 4.70 28.00 0.0]
-[EcadPlace "C2" 21.60 2.50 90.0]
+[EcadPlaceBack "C2" 21.80 1.85 180.0]
 [EcadPlaceBack "C20" 6.50 28.00 0.0]
 [EcadPlaceBack "C21" 10.30 9.40 0.0]
 [EcadPlace "C22" 11.30 10.00 0.0]
@@ -589,6 +593,7 @@
 [EcadPlaceBack "D5" 15.90 7.00 0.0]
 [EcadPlaceBack "D6" 27.80 33.50 90.0]
 [EcadPlaceBack "D9" 34.60 7.20 0.0]
+[EcadPlaceBack "D10" 46.40 1.65 180.0]
 [EcadPlace "F1" 42.93 24.00 0.0]
 [EcadPlace "FB1" 34.10 25.10 90.0]
 [EcadPlaceBack "FB2" 58.50 30.80 0.0]
@@ -637,7 +642,7 @@
 [EcadPlace "Q4" 28.50 24.50 0.0]
 [EcadPlaceBack "Q5" 79.50 14.80 0.0]
 [EcadPlaceBack "Q6" 29.30 2.90 0.0]
-[EcadPlaceBack "R1" 38.30 7.30 0.0]
+[EcadPlaceBack "R1" 39.85 7.30 0.0]
 [EcadPlace "R10" 28.50 31.70 90.0]
 [EcadPlaceBack "R11" 43.00 7.50 0.0]
 [EcadPlace "R12" 66.40 6.60 90.0]
