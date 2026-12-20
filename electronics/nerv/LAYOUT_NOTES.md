@@ -1,0 +1,68 @@
+# nerv (85x56): layout notes and lessons carried over
+
+These are lessons from nerv v0.3 (`../limb-controller/v03`, retired) and nx-hat. Apply them from the first placement.
+
+## Routing lessons (do not repeat)
+- **Run the generator once, then hand-finish.** On v0.3, every re-run or scripted rip-up made things worse: 78 → 144+ opens, and both rounds were rolled back. Cam's rule is no router scripts after the first pass.
+- **Batch auto-route passes made things worse.** Close the last opens one at a time with the hand tools (lay.py, spot.py).
+- **Pad escape is the real limit, not layer count.** Going 6 → 8 layers on v0.3 moved routing from 84.7% to 85.1%, and the inner layers carried only about 1/3 of the outer-layer copper. Leave every fine-pitch pin room to drop a via. Don't stack ICs back-to-back under fine-pitch parts, and budget the back side to about 50% full, not 70%.
+- **Via-in-pad for power: 0.4/0.2 mm, filled and capped (VIPPO), through vias only.** Cam signed this off. Reuse nx-hat `powervia.py` and `escape.py` for power via-in-pad and plane escapes.
+- **Split power planes on inner layers** (nx-hat In3/In4/In6 style). Stitch the islands; don't route power as tracks.
+- **No 0.1 mm tracks on plane nets.** Rip them up and connect through vias to the plane instead.
+- **Power net classes must be in the loon before the first route.** v0.3 routed everything at 0.15 mm until the EcadClass lines went in. Board-level 48 V clearance is 0.2 mm: 0.3 mm violates 0.5 mm-pitch IC pins.
+- **Keep the 48 V side compact and on one side of the board.** Logic stays clear of it, so it isn't walled in by passives.
+- **DNP blocks still cost routing room.** Leave out what isn't needed rather than placing it DNP.
+- **Fab:** CircuitHub, 1 oz on all layers (3 mil min), USB 90 ohm and Ethernet 100 ohm differential.
+
+## Stackup
+8 layers, 1.6 mm, 1 oz, through vias only (Cam, 2026-12-18; was 6):
+- F sig / In1 GND / In2 sig / In3 power split (VBUS48, VPSE54) / In4 +3V3 / In5 sig / In6 sig / B sig + GND.
+- Why: at 6 layers the router put 271 signal traces on In3 and cut the 48 V plane apart. 8 layers keeps In3 a clean plane.
+
+## Floorplan (u right, v down, mm)
+- **Top edge**, from STANDARD/SPEC: USB-C 7–16, buttons 17–37, LEDs 38–51, STOP 52–60, RJ45 61–77. The PoE PSE + 54 V boost sits right under the RJ45, at u 60–80 and v 6–25, with its heat pad on the back.
+- **Bottom edge port wall:** XT90 pack in, then 5× XT30.
+  - The input chain (fuse, ideal diode/eFuse, INA228, TVS, bulk) sits above the XT90.
+  - Each port's eFuse sits directly above its own XT30.
+  - The 48 V bus runs along v ≈ 38–48 on In3 + F.
+- **Centre:** STM32H723 at about (42, 26), with the IMU next to it. The CAN transceivers sit in a row between the MCU and the ports. Black-box flash and the board-ID EEPROM are on the back.
+- **Mount holes:** keep 5.2 mm clear at the four corners. The key slot is centred on the top edge, at u ≈ 40.5–44.5, between the LEDs and STOP.
+
+## XT30PW(2+2)-M.G footprint (Amass spec, read 2026-12-17)
+- **Power pins:** 2× Ø1.90 mm, 5.00 mm apart.
+- **Signal pins:** 2× 0.60 mm square, 3.85 mm past the inner power pin (8.85 from pin 1). They are stacked **perpendicular** to the power row, 1.23 and 3.23 mm from the hole row toward the mating face (2.00 mm apart). The hole row sits 11.73 mm behind the mating face.
+- **Body:** 15.50 × 12.53 × 5.20 mm, solder legs 1.9 mm.
+- **Ratings:** 15 A rated, 30 A for 1 min, 500 V DC, creepage 1.5 mm, 100 mating cycles.
+- **Drills:** signal 1.0 mm, pad 1.3 mm (torc A24 found 0.8 mm was under the pin diagonal). Power 1.9 mm, pad 3.2 mm.
+- **The Amass spec has no pin numbers or +/−, H/L labels.** nerv uses **torc's map**, so the cable is straight-through. Source: muni `hardware/torc/source/torc_a24_place.rs:256`, A24 netlist.
+
+| pad | position (origin pin 1, +y toward the signals) | net |
+|---|---|---|
+| 1 | power, (0, 0), far from the signals | VBUS48 |
+| 2 | power, (0, 5.0), next to the signals | GND |
+| 3 | signal, 1.23 from the hole row (rear) | CAN_H |
+| 4 | signal, 3.23 from the hole row (toward the face) | CAN_L |
+
+  torc's own source flags the 1.23/3.23 offsets as read from an ambiguous dimension. **Meter-check a mated pair before the first fab.** If torc changes, nerv must follow.
+
+## XT90PW(2+2)-M.G.Y footprint (Amass spec, LCSC C3040694, read 2026-12-17)
+- **Body:** 27.60 × 20.80 × 10.20 mm, legs 2.8 mm. This is the 2.8 mm leg variant, which settles the SPEC's "2.8 vs 3.3" question.
+- **Rating:** power 30 A rated / 60 A for 1 min, signal 3 A, 500 V DC, creepage 1.5 mm.
+- **Land:**
+  - 2× Ø3.80 power holes 10.90 apart, 0.65 mm from the board-edge datum.
+  - 2× Ø1.80 signal holes on the centreline between them, at 4.65 and 9.40 mm behind the power row (stacked in depth, like the XT30).
+  - 2× 1.50 × 0.6 slotted holding tabs, 18.90 apart, 15.20 back.
+- **Polarity:** the housing is moulded with **+ and −**. Seen from the mating face, + is at the top and − at the bottom in the drawing, so the board footprint must put VIN on the + pin.
+- **Signal pins:** no H/L labels. They carry hart CAN (250 kbit/s). Proposed map, matching the XT30 rule (CAN_H at the rear, CAN_L toward the face): the 0.65 mm hole is CAN_H and the 4.65 mm hole is CAN_L (holes corrected from the Amass spec 2026-12-17; they were 4.65/9.40). **Confirm against hart's XT90 harness**: it's open, and a swap only kills hart CAN, which is optional by spec.
+
+## Open before layout
+- hart XT90 (2+2) signal-pin H/L: check against hart's harness.
+- Meter-check the XT30 (2+2) signal-pin offsets on a real part, shared with torc.
+
+## Finish and silkscreen (spine look, Cam 2026-12-17)
+- Matte black solder mask, white silkscreen, ENIG (gold). `place/finish.py` stamps these into the board's stackup.
+- Reference designators go on Fab only; the white silk carries only the art from `lib/gen_art.py`:
+  - port legends (L ARM, L LEG, R ARM, R LEG, NECK, PACK 48V, HEAD PoE, USB, PWR MODE PAIR, STOP)
+  - a ▲+ key at the 48 V pin of every XT30/XT90
+  - the back: a "nerv" logotype in exposed ENIG copper with no net, plus a version tag; `place/place.py` reserves the clear patch for it
+- The exposed copper strip along the spine is not done: the centre is full of the 48 V parts. It could go along the back once the 48 V pours are drawn (there is no room on the front).

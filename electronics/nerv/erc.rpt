@@ -1,0 +1,21 @@
+ERC report (2026-12-20T17:51:31+0000, Encoding UTF8)
+
+***** Sheet /
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(200.66 mm, 41.91 mm): Symbol U26 Pin 2 [SDx, Bidirectional, Line]
+    @(223.52 mm, 34.29 mm): Symbol PF2 Pin 1 [Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(45.72 mm, 209.55 mm): Symbol U21 Pin 8 [WAKE, Bidirectional, Line]
+    @(182.88 mm, 359.41 mm): Symbol PF13 Pin 1 [Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(320.04 mm, 46.99 mm): Symbol U25 Pin 3 [~{WP}/IO_{2}, Bidirectional, Line]
+    @(223.52 mm, 52.07 mm): Symbol PF7 Pin 1 [Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(320.04 mm, 49.53 mm): Symbol U25 Pin 7 [~{HOLD}/~{RESET}/IO_{3}, Bidirectional, Line]
+    @(223.52 mm, 52.07 mm): Symbol PF7 Pin 1 [Power output, Line]
+
+ ** ERC messages: 4  Errors 0  Warnings 4
