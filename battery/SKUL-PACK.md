@@ -176,7 +176,7 @@ Options (Cam's call):
 | B | Small MCU on the pack that programs BQ25713 and bridges to HDQ | MCU + firmware in the pack | keeps 5–20 V in; most parts; firmware to certify |
 | C | Jump to hart-bms-lv now (BQ76952 + RP2350 + BQ25713, BMS.md §2) | the planned end state | delays the beta; needs the lv board spin |
 
-Recommendation: A for the ~10 beta packs. Same cells and connector. B and C stay as the later path through hart-bms-lv. Needs skul or nogn to confirm PACK_CHG is always a 20 V PD contract.
+**Decision (Cam, 2026-12-19): C.** The head pack rev C board becomes hart-bms-lv (BQ76952 + RP2350 + BQ25713 block); the BQ77915 + BQ34Z100 + BQ25713-without-host path is dropped, so the BQ77915/BQ34Z100 notes below are reference only. Original recommendation, not taken: A for the ~10 beta packs. Same cells and connector. B and C stay as the later path through hart-bms-lv. Needs skul or nogn to confirm PACK_CHG is always a 20 V PD contract.
 
 ### Other facts the schematic will use
 
