@@ -71,6 +71,7 @@
 [let CHEST_Z1 [+ SHOULDER_Z R_COLLAR]]                   ; 522.26 (shoulder collar crown)
 [let CHEST_TRAP_H 38.0]                                  ; sculpted trapezius/clavicle rise above shoulder crown
 [let CHEST_NECK_Z [+ CHEST_Z1 CHEST_TRAP_H]]             ; 560.26 (top of lofted neck collar / chuk seat)
+[let SHOULDER_VARIANT "narrow_trap"]                     ; "standard" | "narrow_trap" (seam-free rounded cap + narrower trap slope)
 [let CHEST_X0 -101.0]                                    ; +4 mm rear wall over waist-socket sphere (eliminates rear pinhole)
 [let CHEST_X1 117.0]
 [let CHEST_WCOL 0.97]
