@@ -1,7 +1,7 @@
-# hart-bms-lv (rev A) — 3S smart battery management board
+# hart-bms-lv (rev B) — 3S smart battery management board
 
-Schematic source: `hart_bms_lv.loon` (exported to `hart_bms_lv.kicad_sch` via `vcad`, 155 parts, 105 nets).
-Custom symbols: `lib/hart_bms.kicad_sym` (hand-authored, verified pin-for-pin against TI and Raspberry Pi datasheets).
+Schematic & placement source: `hart_bms_lv.loon` (exported to `hart_bms_lv.kicad_sch` via `vcad`, 167 parts, 111 nets; 66 × 20 mm 4-layer PCB `hart_bms_lv.kicad_pcb`).
+Custom symbols & footprints: `lib/hart_bms.kicad_sym` and `lib/hart_bms.pretty/` (`SFH_1212A`, `WeldTab_21700_3x1.5mm`).
 
 ## Scope and build options
 
@@ -41,11 +41,19 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
      - `COMP1`/`COMP2` network per SLUSD83C Fig 10-1.
    - RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (derated to 1 A above 45 °C on `TS1` middle-cell NTC), and services the BQ25713 watchdog.
 
+5. **Rev B physical, electrical, and firmware upgrades:**
+   - **Zero-wire 21700 structural top-cap:** 4 perimeter SMD weld-tab pads (`TP_B0`–`TP_B3`, `hart_bms:WeldTab_21700_3x1.5mm`) on `B_NEG`, `TAP_B1`, `TAP_B2`, `CELL_P` allow direct nickel-strip spot-welding onto the PCB while retaining `J1`/`J2` as wired fallback.
+   - **2 oz outer / 1 oz inner 4-layer stackup:** Solid `In1.Cu` GND plane, high-current `F.Cu`/`B.Cu` copper pours on `B_NEG`, `B_FUSED`, `B_PROT`, `FET_MID`, `VBAT_OUT`, `CHG_VSYS`, `CHG_SW1`, `CHG_SW2`, `F.Mask` solder-mask relief bars over the main 10 A discharge busbars for reflowed copper busbar / heavy solder fillet, widened gate-drive traces (up to 0.25 mm), thermal/power via farms under `U5`, `U3`, and power pours, and a stitched `F.Cu` GND guard ring around `Y1`.
+   - **One-button 4-LED edge fuel-gauge bar:** `D8`, `D10`–`D12` + `R34`, `R53`–`R55` on `RP2350A` `GPIO11`–`GPIO14` along the bottom-right edge next to `J3`. Short tap on `SW1` shows 4-segment SoC; 3 s hold enters BQ76952 `SHUTDOWN` ship mode; active faults blink deterministic fault codes on `D8`.
+   - **Flight-recorder BMS firmware (`firmware/`):** `#![no_std]` Rust crate `hart-bms-fw` with 100 ms pre-trigger fault ring buffer + CRC-32 `W25Q32` 4 KiB flash sector codec (`recorder`), online per-cell DC internal resistance estimator \(R_{\text{int}} = \Delta V / \Delta I\) and remaining burst-power calculation (`rint`), 1-button 4-LED UI state machine (`ui`), and SMBus CRC-8 `PACK_HDQ` telemetry frame codec (`hdq`). Verified with `cargo test --manifest-path firmware/Cargo.toml`.
+
 ## Build and verification
 
 ```sh
 ./build.sh
+cargo test --manifest-path firmware/Cargo.toml
 ```
 
-- Uses `vcad export hart_bms_lv.loon hart_bms_lv.kicad_sch` (no Python).
+- Uses `vcad export hart_bms_lv.loon hart_bms_lv.kicad_sch` and `vcad route` + `tools/hart-route` (Rust, no Python).
+- `tools/hart-route/` contains the reusable Rust 3-layer transactional rip-up/reroute finisher, gate-drive widener, thermal/power via-farm stitcher, `Y1` guard-ring generator, `F.Mask` busbar relief emitter, and independent DRC + PPM renderer — structured to fold directly into `vcad-ecad-pcb` when `vcad/main` is ready.
 - **Tooling note (Python migration flag):** Legacy board folders (`limb-controller/`, `brain/`) still run `netcheck.py` (Python) and KiCad CLI (`kicad-cli sch erc`) for netlist/ERC checks. `build.sh` does not add new Python; netlist checking and ERC should move into `vcad` (Rust) as native subcommands.

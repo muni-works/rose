@@ -1,11 +1,14 @@
-;; hart-bms-lv rev A — 3S smart battery management board (head pack + mini) as loon.
+;; hart-bms-lv rev B — 3S smart battery management board (head pack + mini) as loon.
 ;;
-;; Architecture (BMS.md + SKUL-PACK.md rev D, Cam decision 2026-12-19):
+;; Architecture (BMS.md + SKUL-PACK.md rev D, Cam decision 2026-12-19, Rev B upgrades 2026-12-20):
 ;;   - Level 1 AFE: TI BQ7695202PFBR (3S, I2C+CRC, REG1=3.3V default, high-side 1+1 NFETs)
 ;;   - Level 2 OVP: TI BQ771806DPJR (4.35 V hardware OVP -> 3-term chemical fuse SFH-1212A, no FW in path)
 ;;   - MCU:         RP2350A (QFN-60) + W25Q32JVSS 4 MB QSPI flash (Rust/Embassy, HDQ on head / I2C on mini)
 ;;   - Charger:     TI BQ25713RSNR 4-switch buck-boost (5-20 V in, 2 A limit, 12.45 V target; fitted on head, DNP on mini)
 ;;   - Interface:   XT30PW(2+2) matching nogn J12 (1=VBAT_OUT, 2=GND, S1=PACK_CHG, S2=PACK_HDQ)
+;;   - Rev B:       2 oz outer / 1 oz inner stackup, 4 direct-weld 21700 cell-tab pads (TP_B0..TP_B3),
+;;                  4-LED edge fuel-gauge bar (D8, D10..D12 on GPIO11..GPIO14), Kelvin shunt pairs,
+;;                  100% unbroken In1.Cu GND plane, F.Mask busbar relief bars, thermal via farms.
 ;;
 ;; Render:
 ;;   VCAD_KICAD_SYMBOLS="$(pwd)/lib:/home/cam/fanout/kicad-symbols" vcad export hart_bms_lv.loon hart_bms_lv.kicad_sch
@@ -36,9 +39,15 @@
 ;; 1. CELL STACK ENTRY, MAIN FUSE, 3-TERM CHEMICAL FUSE, SHUNT
 ;; ============================================================================
 
-;; Heavy nickel-tab solder pads from 3S1P Molicel P50B stack
+;; Heavy nickel-tab solder pads from 3S1P Molicel P50B stack (wired fallback)
 [part "J1" "Connector_Generic:Conn_01x02" "Cell stack power pads (B+ / B-)" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
   #["1" "CELL_P" "2" "B_NEG"]]
+
+;; Direct-weld copper-nickel top-cap cell-tab pads for zero-wire 3S1P 21700 assembly
+[part "TP_B0" "Connector:TestPoint" "B0 (Cell1- weld tab)" "hart_bms:WeldTab_21700_3x1.5mm" #["1" "B_NEG"]]
+[part "TP_B1" "Connector:TestPoint" "B1 (Cell1+/2- weld tab)" "hart_bms:WeldTab_21700_3x1.5mm" #["1" "TAP_B1"]]
+[part "TP_B2" "Connector:TestPoint" "B2 (Cell2+/3- weld tab)" "hart_bms:WeldTab_21700_3x1.5mm" #["1" "TAP_B2"]]
+[part "TP_B3" "Connector:TestPoint" "B3 (Cell3+ weld tab)" "hart_bms:WeldTab_21700_3x1.5mm" #["1" "CELL_P"]]
 
 ;; Kelvin sense taps + middle-cell (c2) NTC bead (JST-GH 6-pin or solder tabs)
 [part "J2" "Connector_Generic:Conn_01x06" "Cell taps B0..B3 + middle-cell 10k 103AT NTC" "Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal"
@@ -211,6 +220,8 @@
     "9"  "AFE_CFETOFF" "10" "AFE_DFETOFF"
     "12" "CHG_OK"      "13" "CHG_PROCHOT"
     "14" "BTN_SENSE"   "15" "LED_STAT"
+    "16" "LED_SOC2"    "17" "LED_SOC3"
+    "18" "LED_SOC4"
     "40" "CHG_IBAT_ADC"]]
 
 ;; Internal 1.1 V core buck regulator (RP2350 datasheet: 3.3 uH + 22 uF)
@@ -247,11 +258,17 @@
 [part "SW2" "Switch:SW_Push" "BOOTSEL" "Button_Switch_SMD:SW_SPST_TL3342"
   #["1" "BOOTSEL_BTN" "2" "GND"]]
 
-;; Reset + status LED + 6-pin SWD/BOOTSEL debug header
+;; Reset + 4-LED edge fuel-gauge bar (SW1 tap = SoC/health, hold = ship mode) + 6-pin SWD/BOOTSEL
 [r "R33" "10k" "+3V3" "MCU_RUN"]
 [c "C34" "100n" "MCU_RUN" "GND"]
 [r "R34" "1k" "LED_STAT" "LED_STAT_R"]
-[part "D8" "Device:LED" "green status" "LED_SMD:LED_0603_1608Metric" #["2" "LED_STAT_R" "1" "GND"]]
+[part "D8"  "Device:LED" "green 25% / status" "LED_SMD:LED_0603_1608Metric" #["2" "LED_STAT_R" "1" "GND"]]
+[r "R53" "1k" "LED_SOC2" "LED_SOC2_R"]
+[part "D10" "Device:LED" "green 50%"          "LED_SMD:LED_0603_1608Metric" #["2" "LED_SOC2_R" "1" "GND"]]
+[r "R54" "1k" "LED_SOC3" "LED_SOC3_R"]
+[part "D11" "Device:LED" "green 75%"          "LED_SMD:LED_0603_1608Metric" #["2" "LED_SOC3_R" "1" "GND"]]
+[r "R55" "1k" "LED_SOC4" "LED_SOC4_R"]
+[part "D12" "Device:LED" "green 100%"         "LED_SMD:LED_0603_1608Metric" #["2" "LED_SOC4_R" "1" "GND"]]
 
 [part "J4" "Connector_Generic:Conn_01x06" "SWD + BOOTSEL debug (pads/JST-SH)" "Connector_JST:JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal"
   #["1" "+3V3" "2" "GND" "3" "SWCLK" "4" "SWDIO" "5" "MCU_RUN" "6" "BOOTSEL_BTN"]]
@@ -384,6 +401,12 @@
 [EcadPlace "J1"  2.60 12.50   0.0]
 [EcadPlace "J3" 62.20 14.35 270.0]
 
+;; ---- Direct-weld 21700 cell-tab pads (perimeter F.Cu, zero-wire top-cap option)
+[EcadPlace "TP_B0"  3.00  1.15   0.0]
+[EcadPlace "TP_B1" 20.00  1.15   0.0]
+[EcadPlace "TP_B2" 54.60  1.05   0.0]
+[EcadPlace "TP_B3"  3.00 18.85   0.0]
+
 ;; ---- Front side (F.Cu): Zone A — Cell entry, fuses, shunt, Level-2 OVP
 [EcadPlace "J2"  7.00  3.80   0.0]
 [EcadPlace "F2"  3.20  8.10   0.0]
@@ -421,8 +444,16 @@
 [EcadPlace "Y1"  42.00  3.20   0.0]
 [EcadPlace "L2"  41.80  6.80   0.0]
 [EcadPlace "C19" 41.80  9.00   0.0]
-[EcadPlace "D8"  42.20 11.20   0.0]
-[EcadPlace "R34" 42.20 13.00   0.0]
+
+;; ---- Front side (F.Cu): 4-LED edge fuel-gauge bar (bottom-right edge next to XT30)
+[EcadPlace "R34" 57.60 17.85   0.0]
+[EcadPlace "R53" 59.80 17.85   0.0]
+[EcadPlace "R54" 62.00 17.85   0.0]
+[EcadPlace "R55" 64.20 17.85   0.0]
+[EcadPlace "D8"  57.60 19.05   0.0]
+[EcadPlace "D10" 59.80 19.05   0.0]
+[EcadPlace "D11" 62.00 19.05   0.0]
+[EcadPlace "D12" 64.20 19.05   0.0]
 
 ;; ---- Front side (F.Cu): Zone D — Head-only charger (BQ25713 + L1 + shunts + bulk)
 ;; U5 thermal vias land in B.Cu [45.4..48.2] x [15.1..17.9]; keep B.Cu clear there.
