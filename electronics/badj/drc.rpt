@@ -1,0 +1,18 @@
+** Drc report for badj.kicad_pcb **
+** Created on 2026-12-20T18:13:25+0000 **
+
+** Found 0 DRC violations **
+
+** Found 2 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(9.1500 mm, 28.2500 mm): Pad 13 [EPD_SCK] of J3 on B.Cu
+    @(38.3250 mm, 29.2000 mm): Pad 11 [EPD_SCK] of U1 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(12.4000 mm, 20.3500 mm): Pad MP [GND] of J3 on B.Cu
+    @(9.7500 mm, 29.3500 mm): Track [GND] on In2.Cu, length 3.6125 mm
+
+** Found 0 Footprint errors **
+
+** End of Report **
