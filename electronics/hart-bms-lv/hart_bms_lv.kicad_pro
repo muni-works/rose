@@ -11,7 +11,7 @@
       "rule_severities": {},
       "rules": {
         "min_clearance": 0.09,
-        "min_copper_edge_clearance": 0.25,
+        "min_copper_edge_clearance": 0.3,
         "min_hole_clearance": 0.09,
         "min_hole_to_hole": 0.15,
         "min_through_hole_diameter": 0.2,

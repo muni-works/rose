@@ -1171,14 +1171,16 @@ fn route_net_clean(idx: &mut SpatialIndex, net: usize, gnd_net: usize) -> (bool,
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let in_path = args
-        .get(1)
-        .map(|s| s.as_str())
+    let post_only = args.iter().any(|a| a == "--post-only");
+    let pos_args: Vec<&str> = args.iter().skip(1).filter(|a| !a.starts_with("--")).map(|s| s.as_str()).collect();
+    let in_path = pos_args
+        .first()
+        .copied()
         .unwrap_or("electronics/hart-bms-lv/hart_bms_lv_revb_base.kicad_pcb");
-    let out_path = args
-        .get(2)
-        .map(|s| s.as_str())
-        .unwrap_or("electronics/hart-bms-lv/hart_bms_lv.kicad_pcb");
+    let out_path = pos_args
+        .get(1)
+        .copied()
+        .unwrap_or(in_path);
     let raw = fs::read_to_string(in_path).expect("read kicad_pcb");
     let root = parse_sexp(&raw);
     let top = root.as_list().expect("root list");
@@ -1316,6 +1318,7 @@ fn main() {
         .collect();
     nets_to_check.sort();
 
+    if !post_only {
     // Pass 1: clean routing (no rip-up)
     for &net in &nets_to_check {
         let islands = compute_islands(&idx, net);
@@ -1642,6 +1645,7 @@ fn main() {
         }
     }
 
+    } // end if !post_only
     // Final count of remaining disconnected non-GND nets
     let mut final_unrouted = 0usize;
     for &net in &nets_to_check {
@@ -2017,7 +2021,7 @@ fn main() {
     // F.Mask solder-mask relief bars over high-current 2 oz F.Cu busbars
     // (exposes copper for optional reflowed 0.5 mm copper busbar or heavy solder fillet)
     let mask_reliefs: &[(&str, f64, f64, f64, f64)] = &[
-        ("B_NEG",    1.8,  2.2,  4.4,  6.2),
+        ("B_NEG",    1.8,  6.2,  4.4,  9.2),
         ("B_PROT",  18.8, 17.8, 22.0, 18.9),
         ("FET_MID", 26.2, 17.8, 30.2, 18.9),
         ("VBAT_OUT",34.8, 17.8, 38.0, 18.9),

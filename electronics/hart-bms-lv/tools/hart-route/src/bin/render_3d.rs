@@ -466,8 +466,9 @@ impl FpXform {
         Self { fx, fy, cs: rad.cos(), sn: rad.sin(), is_back }
     }
     fn pt(&self, lx: f64, ly: f64, lz: f64) -> Vec3 {
-        let kx = self.fx + lx * self.cs - ly * self.sn;
-        let ky = self.fy + lx * self.sn + ly * self.cs;
+        let ly_m = if self.is_back { -ly } else { ly };
+        let kx = self.fx + lx * self.cs - ly_m * self.sn;
+        let ky = self.fy + lx * self.sn + ly_m * self.cs;
         let z = if self.is_back { -BOARD_T * 0.5 - lz } else { BOARD_T * 0.5 + lz };
         Vec3::new(kx, BOARD_H - ky, z)
     }
@@ -475,8 +476,9 @@ impl FpXform {
         let c = self.pt(cx, cy, cz);
         // Local +X in world: (cs, -sn, 0) because ky -> BOARD_H - ky flips Y
         let u = Vec3::new(self.cs, -self.sn, 0.0).norm();
-        // Local +Y in world: (-sn, -cs, 0)
-        let v = Vec3::new(-self.sn, -self.cs, 0.0).norm();
+        // Local +Y in world (mirrored on B.Cu to match KiCad back-side footprint mirror)
+        let v_sign = if self.is_back { -1.0 } else { 1.0 };
+        let v = Vec3::new(-self.sn * v_sign, -self.cs * v_sign, 0.0).norm();
         let w = if self.is_back { Vec3::new(0.0, 0.0, -1.0) } else { Vec3::new(0.0, 0.0, 1.0) };
         prims.push(Prim::Obb {
             c,
@@ -539,7 +541,31 @@ fn add_gull_wing_lead(xf: &FpXform, prims: &mut Vec<Prim>, px: f64, py: f64, dir
 }
 
 fn build_component(fp_name: &str, refdes: &str, xf: &FpXform, prims: &mut Vec<Prim>) {
-    if fp_name.contains("AMASS_XT30PB_2+2_M") {
+    if fp_name.contains("AMASS_XT30PW_2+2_M") {
+        // Right-angle AMASS XT30PW(2+2)-M: low-profile 5.0 mm tall, yellow shroud exits sideways (+ly -> +X board edge)
+        let cx = 4.35;
+        // Solid rear base block over THT pins (ly in [-2.6, 2.6], z in [0, 5.0])
+        xf.add_box(prims, cx, 0.0, 2.5, 14.0, 5.2, 5.0, MAT_XT30_YELLOW);
+        // Horizontal mating shroud extending outward along +ly (ly in [2.6, 9.0], open mouth at ly=9.0!)
+        xf.add_box(prims, cx, 5.8, 0.45, 14.0, 6.4, 0.9, MAT_XT30_YELLOW); // bottom wall
+        xf.add_box(prims, cx, 5.8, 4.55, 14.0, 6.4, 0.9, MAT_XT30_YELLOW); // top wall
+        xf.add_box(prims, -2.15, 5.8, 2.5, 1.0, 6.4, 5.0, MAT_XT30_YELLOW); // left side wall
+        xf.add_box(prims, 10.85, 5.8, 2.5, 1.0, 6.4, 5.0, MAT_XT30_YELLOW); // right side wall
+        xf.add_box(prims, 6.95, 5.5, 2.5, 0.85, 5.8, 4.2, MAT_XT30_YELLOW); // power/signal divider
+        // 2x 2.0 mm machined gold bullet pins exiting horizontally along +ly
+        xf.add_cyl(prims, 0.0, 1.8, 2.5, 0.0, 8.3, 2.5, 0.98, MAT_GOLD);
+        xf.add_cyl(prims, 5.0, 1.8, 2.5, 5.0, 8.3, 2.5, 0.98, MAT_GOLD);
+        // Vertical THT legs + bottom solder fillets
+        xf.add_cyl(prims, 0.0, 0.0, -2.2, 0.0, 0.0, 2.5, 0.80, MAT_GOLD);
+        xf.add_cyl(prims, 5.0, 0.0, -2.2, 5.0, 0.0, 2.5, 0.80, MAT_GOLD);
+        xf.add_cyl(prims, 0.0, 0.0, -1.65, 0.0, 0.0, -2.25, 1.25, MAT_TIN_LEAD);
+        xf.add_cyl(prims, 5.0, 0.0, -1.65, 5.0, 0.0, -2.25, 1.25, MAT_TIN_LEAD);
+        // 2x horizontal gold signal pins inside right cavity + THT tails
+        xf.add_cyl(prims, 8.75, 1.8, 1.6, 8.75, 7.6, 1.6, 0.38, MAT_GOLD);
+        xf.add_cyl(prims, 8.75, 1.8, 3.4, 8.75, 7.6, 3.4, 0.38, MAT_GOLD);
+        xf.add_cyl(prims, 8.75, -1.0, -2.0, 8.75, -1.0, 1.6, 0.38, MAT_GOLD);
+        xf.add_cyl(prims, 8.75, 1.0, -2.0, 8.75, 1.0, 3.4, 0.38, MAT_GOLD);
+    } else if fp_name.contains("AMASS_XT30PB_2+2_M") {
         // Yellow PA66 housing: x in [-2.65, 11.35], y in [-2.6, 2.6], height 9.2 mm
         let cx = 4.35;
         // Solid base
@@ -632,6 +658,13 @@ fn build_component(fp_name: &str, refdes: &str, xf: &FpXform, prims: &mut Vec<Pr
             let p = (k as f64 - 1.5) * 1.27;
             xf.add_box(prims, -2.75, p, 0.16, 0.55, 0.52, 0.28, MAT_TIN_LEAD);
         }
+    } else if fp_name.contains("L_Coilcraft_XAL5020") {
+        // 5.3 x 5.5 x 2.0 mm low-profile molded composite power inductor
+        xf.add_box(prims, 0.0, 0.0, 0.92, 5.28, 5.48, 1.84, MAT_FERRITE);
+        xf.add_box(prims, 0.0, 0.0, 1.92, 4.92, 5.12, 0.16, MAT_FERRITE);
+        xf.add_box(prims, 0.0, 0.0, 2.01, 2.6, 0.42, 0.02, MAT_IC_MARK);
+        xf.add_box(prims, -2.50, 0.0, 0.28, 0.65, 2.8, 0.56, MAT_TIN_LEAD);
+        xf.add_box(prims, 2.50, 0.0, 0.28, 0.65, 2.8, 0.56, MAT_TIN_LEAD);
     } else if fp_name.contains("L_Bourns_SRN6045TA") {
         // 6.0x6.0x4.5 mm shielded power inductor
         xf.add_box(prims, 0.0, 0.0, 2.10, 6.0, 6.0, 4.0, MAT_FERRITE);
@@ -702,10 +735,23 @@ fn build_component(fp_name: &str, refdes: &str, xf: &FpXform, prims: &mut Vec<Pr
             let px = (k as f64 - 0.5) * 1.25;
             xf.add_box(prims, px, 0.2, 1.9, 0.32, 2.8, 0.32, MAT_GOLD);
         }
+    } else if fp_name.contains("PowerPad_1x02") {
+        // Flat high-current SMD nickel-strip weld pads (0.12 mm raised nickel/gold pad, zero overhang)
+        xf.add_box(prims, 0.0, 0.0, 0.06, 2.4, 2.0, 0.12, MAT_NICKEL);
+        xf.add_box(prims, 0.0, 3.0, 0.06, 2.4, 2.0, 0.12, MAT_NICKEL);
+    } else if fp_name.contains("SWD_Pogo_1x06") || fp_name.contains("PinHeader_1x02_P1.27mm") {
+        // Flat ENIG pogo pads / DNP 1.27 mm SMD pads — already drawn cleanly on the PCB copper/gold map!
     } else if fp_name.contains("PinHeader_1x02") {
         xf.add_box(prims, 0.0, 1.27, 1.27, 2.54, 5.08, 2.54, MAT_HEADER_BLACK);
         xf.add_box(prims, 0.0, 0.0, 3.2, 0.64, 0.64, 10.4, MAT_GOLD);
         xf.add_box(prims, 0.0, 2.54, 3.2, 0.64, 0.64, 10.4, MAT_GOLD);
+    } else if fp_name.contains("SW_SPST_B3U-1000P") {
+        // Omron B3U-1000P ultra-miniature 3.0 x 2.5 x 1.6 mm top-actuated tactile switch
+        xf.add_box(prims, 0.0, 0.0, 0.55, 3.0, 2.5, 1.10, MAT_HEADER_BLACK);
+        xf.add_box(prims, 0.0, 0.0, 1.14, 2.8, 2.3, 0.10, MAT_STEEL);
+        xf.add_cyl(prims, 0.0, 0.0, 1.18, 0.0, 0.0, 1.60, 0.72, MAT_CERAMIC_WHITE);
+        xf.add_box(prims, -1.75, 0.0, 0.14, 0.55, 1.10, 0.26, MAT_TIN_LEAD);
+        xf.add_box(prims, 1.75, 0.0, 0.14, 0.55, 1.10, 0.26, MAT_TIN_LEAD);
     } else if fp_name.contains("SW_SPST_TL3342") {
         // Low-profile tactile switch
         xf.add_box(prims, 0.0, 0.0, 0.55, 5.2, 5.2, 1.0, MAT_HEADER_BLACK);

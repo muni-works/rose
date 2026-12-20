@@ -502,7 +502,7 @@ fn route_4layer(
             break;
         }
         exp += 1;
-        if exp > 1_000_000 {
+        if exp > 3_000_000 {
             break;
         }
         let (l, gx, gy) = decode(node);
@@ -773,26 +773,65 @@ fn main() {
                     .min(dist_pt_seg_sq(b.x1, b.y1, a.x1, a.y1, a.x2, a.y2).sqrt())
                     .min(dist_pt_seg_sq(b.x2, b.y2, a.x1, a.y1, a.x2, a.y2).sqrt())
             };
-            if d - (a.width + b.width) * 0.5 <= 0.0 {
+            if d - (a.width + b.width) * 0.5 < 0.089 {
                 if a.net != gnd_net { bad_seg_idx.insert(i); } else { bad_seg_idx.insert(j); }
             }
         }
         if a.net != gnd_net {
             for p in &board.pads {
                 if p.net == a.net || !p.layers[a.layer] { continue; }
-                if dist_seg_rect(a, p) - a.width * 0.5 <= 0.0 {
+                if dist_seg_rect(a, p) - a.width * 0.5 < 0.089 {
                     bad_seg_idx.insert(i);
                 }
             }
         }
     }
     if !bad_seg_idx.is_empty() {
-        println!("Stripped {} shorting segments before 4-layer finish", bad_seg_idx.len());
+        println!("Stripped {} shorting/clearance segments before 4-layer finish", bad_seg_idx.len());
         let mut kept = Vec::with_capacity(board.segs.len());
         for (i, s) in board.segs.into_iter().enumerate() {
             if !bad_seg_idx.contains(&i) { kept.push(s); }
         }
         board.segs = kept;
+    }
+
+    // Step 1b: Strip any conflicting GND vias (e.g. from vcad blind-pad stitch) that violate clearance
+    let mut bad_via_idx: HashSet<usize> = HashSet::new();
+    for (vi, v) in board.vias.iter().enumerate() {
+        if v.net != gnd_net { continue; }
+        let vr = v.size * 0.5;
+        let mut bad = false;
+        for p in &board.pads {
+            if p.net == gnd_net { continue; }
+            let dx = (v.x - p.x).abs() - p.hx;
+            let dy = (v.y - p.y).abs() - p.hy;
+            if dx.max(0.0).hypot(dy.max(0.0)) - vr < 0.090 { bad = true; break; }
+        }
+        if !bad {
+            for s in &board.segs {
+                if s.net == gnd_net { continue; }
+                if dist_pt_seg_sq(v.x, v.y, s.x1, s.y1, s.x2, s.y2).sqrt() - vr - s.width * 0.5 < 0.090 {
+                    bad = true; break;
+                }
+            }
+        }
+        if !bad {
+            for (vj, v2) in board.vias.iter().enumerate() {
+                if vj == vi || v2.net == gnd_net { continue; }
+                if (v.x - v2.x).hypot(v.y - v2.y) - vr - v2.size * 0.5 < 0.090 {
+                    bad = true; break;
+                }
+            }
+        }
+        if bad { bad_via_idx.insert(vi); }
+    }
+    if !bad_via_idx.is_empty() {
+        println!("Stripped {} conflicting GND vias before 4-layer finish", bad_via_idx.len());
+        let mut kept = Vec::with_capacity(board.vias.len());
+        for (i, v) in board.vias.into_iter().enumerate() {
+            if !bad_via_idx.contains(&i) { kept.push(v); }
+        }
+        board.vias = kept;
     }
 
     let mk_pts_fn = |p: &Pad| -> Vec<(usize, f64, f64)> {
@@ -920,7 +959,7 @@ fn main() {
                     std::mem::swap(&mut pad_a, &mut pad_b);
                 }
                 println!("[Pass {}] Routing {} ({} islands, d={:.2} mm)...", pass, target_name, islands.len(), best_pair.4);
-                let mut pocket = match route_4layer(&board, net, &src, &tgt, 0.090, 0.088, &[]) {
+                let mut pocket = match route_4layer(&board, net, &src, &tgt, 0.090, 0.090, &[]) {
                     Ok((rs, rv)) => {
                         let in1_cnt = rs.iter().filter(|s| s.layer == 1).count();
                         println!("[OK DIRECT] {} (+{} segs [{} on In1.Cu], +{} vias)", target_name, rs.len(), in1_cnt, rv.len());
@@ -930,36 +969,46 @@ fn main() {
                     }
                     Err(bx) => bx,
                 };
-                // If forward search expanded a large area (>8 mm wide), check the reverse end to see if THAT end is tightly boxed in!
-                if (pocket.1 - pocket.0) > 8.0 {
-                    if let Err(rbx) = route_4layer(&board, net, &tgt, &src, 0.090, 0.088, &[]) {
-                        if (rbx.1 - rbx.0) < (pocket.1 - pocket.0) {
-                            pocket = rbx;
-                            std::mem::swap(&mut src, &mut tgt);
-                            std::mem::swap(&mut pad_a, &mut pad_b);
-                        }
+                // Also inspect reverse pocket from tgt -> src so we know if BOTH ends are boxed in!
+                let mut rev_pocket: Option<(f64, f64, f64, f64)> = None;
+                if let Err(rbx) = route_4layer(&board, net, &tgt, &src, 0.090, 0.090, &[]) {
+                    if (rbx.1 - rbx.0) < 8.0 {
+                        rev_pocket = Some(rbx);
+                    }
+                    if (pocket.1 - pocket.0) > 8.0 && (rbx.1 - rbx.0) < (pocket.1 - pocket.0) {
+                        pocket = rbx;
+                        std::mem::swap(&mut src, &mut tgt);
+                        std::mem::swap(&mut pad_a, &mut pad_b);
+                        rev_pocket = None;
                     }
                 }
                 let npads = [&pad_a, &pad_b];
                 let (bx0, bx1, by0, by1) = if pocket.0.is_finite() && (pocket.1 - pocket.0) < 8.0 {
-                    (pocket.0 - 0.65, pocket.1 + 0.65, pocket.2 - 0.65, pocket.3 + 0.65)
+                    (pocket.0 - 0.85, pocket.1 + 0.85, pocket.2 - 0.85, pocket.3 + 0.85)
                 } else {
-                    (pad_a.x.min(pad_b.x) - 1.5, pad_a.x.max(pad_b.x) + 1.5, pad_a.y.min(pad_b.y) - 1.5, pad_a.y.max(pad_b.y) + 1.5)
+                    (pad_a.x.min(pad_b.x) - 1.8, pad_a.x.max(pad_b.x) + 1.8, pad_a.y.min(pad_b.y) - 1.8, pad_a.y.max(pad_b.y) + 1.8)
                 };
 
-        // Find all non-GND segments and vias bordering the boxed-in pocket
+        // Find all non-GND segments and vias bordering the boxed-in pocket(s)
+        let in_pockets = |x0: f64, x1: f64, y0: f64, y1: f64| -> bool {
+            let hit1 = x1 >= bx0 && x0 <= bx1 && y1 >= by0 && y0 <= by1;
+            let hit2 = if let Some(rp) = rev_pocket {
+                x1 >= rp.0 - 0.85 && x0 <= rp.1 + 0.85 && y1 >= rp.2 - 0.85 && y0 <= rp.3 + 0.85
+            } else { false };
+            hit1 || hit2
+        };
         let mut net_score: HashMap<usize, usize> = HashMap::new();
         for s in &board.segs {
             if s.net == net || s.net == gnd_net { continue; }
             let sx0 = s.x1.min(s.x2); let sx1 = s.x1.max(s.x2);
             let sy0 = s.y1.min(s.y2); let sy1 = s.y1.max(s.y2);
-            if sx1 >= bx0 && sx0 <= bx1 && sy1 >= by0 && sy0 <= by1 {
+            if in_pockets(sx0, sx1, sy0, sy1) {
                 *net_score.entry(s.net).or_default() += 2;
             }
         }
         for v in &board.vias {
             if v.net == net || v.net == gnd_net { continue; }
-            if v.x >= bx0 && v.x <= bx1 && v.y >= by0 && v.y <= by1 {
+            if in_pockets(v.x, v.x, v.y, v.y) {
                 *net_score.entry(v.net).or_default() += 3;
             }
         }
@@ -970,39 +1019,53 @@ fn main() {
         let victim_nets: Vec<usize> = ranked.into_iter().map(|(n, _)| n).collect();
 
         let mut subsets: Vec<Vec<usize>> = Vec::new();
-        for &v in victim_nets.iter().take(10) {
+        for &v in victim_nets.iter().take(12) {
             subsets.push(vec![v]);
         }
-        for i in 0..victim_nets.len().min(7) {
-            for j in (i + 1)..victim_nets.len().min(7) {
+        for i in 0..victim_nets.len().min(8) {
+            for j in (i + 1)..victim_nets.len().min(8) {
                 subsets.push(vec![victim_nets[i], victim_nets[j]]);
             }
         }
-        for i in 0..victim_nets.len().min(4) {
-            for j in (i + 1)..victim_nets.len().min(4) {
-                for k in (j + 1)..victim_nets.len().min(4) {
+        for i in 0..victim_nets.len().min(5) {
+            for j in (i + 1)..victim_nets.len().min(5) {
+                for k in (j + 1)..victim_nets.len().min(5) {
                     subsets.push(vec![victim_nets[i], victim_nets[j], victim_nets[k]]);
                 }
             }
         }
-        subsets.truncate(28);
+        subsets.truncate(45);
+        // Full-pocket wall-breaker: lift all 4..8 parallel traces blocking a QFN edge at once
+        for k in [4usize, 6, 8] {
+            if victim_nets.len() >= k {
+                subsets.push(victim_nets[..k].to_vec());
+            }
+        }
         println!("  pocket=({:.2}..{:.2},{:.2}..{:.2}) victims={:?}", bx0, bx1, by0, by1, &victim_nets[..victim_nets.len().min(10)]);
 
-        for rip_vias in [false, true] {
+        for &(rip_vias, rip_pad) in &[(false, 0.5_f64), (true, 0.5), (true, 2.8)] {
         if solved { break; }
         for sub in &subsets {
             let orig_segs = board.segs.clone();
             let orig_vias = board.vias.clone();
             let mut ripped: Vec<(usize, Seg)> = Vec::new();
             let mut kept_segs: Vec<Seg> = Vec::new();
-            let (rx0, rx1, ry0, ry1) = (bx0 - 0.5, bx1 + 0.5, by0 - 0.5, by1 + 0.5);
+            let (rx0, rx1, ry0, ry1) = (bx0 - rip_pad, bx1 + rip_pad, by0 - rip_pad, by1 + rip_pad);
+            let in_rip = |x0: f64, x1: f64, y0: f64, y1: f64| -> bool {
+                let h1 = x1 >= rx0 && x0 <= rx1 && y1 >= ry0 && y0 <= ry1;
+                let h2 = if let Some(rp) = rev_pocket {
+                    x1 >= rp.0 - 0.85 - rip_pad && x0 <= rp.1 + 0.85 + rip_pad
+                        && y1 >= rp.2 - 0.85 - rip_pad && y0 <= rp.3 + 0.85 + rip_pad
+                } else { false };
+                h1 || h2
+            };
             for (si, s) in board.segs.iter().enumerate() {
                 if sub.contains(&s.net) {
                     let sx0 = s.x1.min(s.x2); let sx1 = s.x1.max(s.x2);
                     let sy0 = s.y1.min(s.y2); let sy1 = s.y1.max(s.y2);
                     let d0 = dist_pt_seg_sq(npads[0].x, npads[0].y, s.x1, s.y1, s.x2, s.y2).sqrt();
                     let d1 = dist_pt_seg_sq(npads[1].x, npads[1].y, s.x1, s.y1, s.x2, s.y2).sqrt();
-                    if (sx1 >= rx0 && sx0 <= rx1 && sy1 >= ry0 && sy0 <= ry1) || d0.min(d1) < 1.5 {
+                    if in_rip(sx0, sx1, sy0, sy1) || d0.min(d1) < 1.5 {
                         ripped.push((si, s.clone()));
                         continue;
                     }
@@ -1014,7 +1077,7 @@ fn main() {
                 if rip_vias && sub.contains(&v.net) {
                     let d0 = (v.x - npads[0].x).hypot(v.y - npads[0].y);
                     let d1 = (v.x - npads[1].x).hypot(v.y - npads[1].y);
-                    if (v.x >= rx0 && v.x <= rx1 && v.y >= ry0 && v.y <= ry1) || d0.min(d1) < 1.6 {
+                    if in_rip(v.x, v.x, v.y, v.y) || d0.min(d1) < 1.6 {
                         continue;
                     }
                 }
@@ -1031,7 +1094,7 @@ fn main() {
                 .filter(|p| sub.contains(&p.net))
                 .map(|p| (p.x, p.y))
                 .collect();
-            if let Ok((rs, rv)) = route_4layer(&board, net, &src, &tgt, 0.090, 0.088, &avoid_pads) {
+            if let Ok((rs, rv)) = route_4layer(&board, net, &src, &tgt, 0.090, 0.090, &avoid_pads) {
                 for s in &rs {
                     board.segs.push(s.clone());
                 }
@@ -1128,7 +1191,7 @@ fn main() {
                         if a.len() > b.len() {
                             std::mem::swap(&mut a, &mut b);
                         }
-                        if let Ok((vs, vv)) = route_4layer(&board, vn, &a, &b, 0.090, 0.088, &[]) {
+                        if let Ok((vs, vv)) = route_4layer(&board, vn, &a, &b, 0.090, 0.090, &[]) {
                             for s in &vs {
                                 board.segs.push(s.clone());
                                 v_added_s.push(s.clone());

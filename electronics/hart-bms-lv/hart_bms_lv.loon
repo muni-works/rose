@@ -40,7 +40,7 @@
 ;; ============================================================================
 
 ;; Heavy nickel-tab solder pads from 3S1P Molicel P50B stack (wired fallback)
-[part "J1" "Connector_Generic:Conn_01x02" "Cell stack power pads (B+ / B-)" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+[part "J1" "Connector_Generic:Conn_01x02" "Cell stack power pads (B+ / B-)" "hart_bms:PowerPad_1x02_P3.0mm"
   #["1" "CELL_P" "2" "B_NEG"]]
 
 ;; Direct-weld copper-nickel top-cap cell-tab pads for zero-wire 3S1P 21700 assembly
@@ -184,7 +184,7 @@
 ;; Ship-mode / wake network on TS2:
 ;;   1) Tactile button SW1 pulls TS2 low (wakes BQ76952 from SHUTDOWN; also sensed by RP2350A GPIO10 for long-press ship)
 ;;   2) AC-coupled pulse from PACK_CHG plug-in triggers Q9 for ~100 ms to wake pack without holding TS2 low
-[part "SW1" "Switch:SW_Push" "Ship / Wake button" "Button_Switch_SMD:SW_SPST_TL3342"
+[part "SW1" "Switch:SW_Push" "Ship / Wake button" "Button_Switch_SMD:SW_SPST_B3U-1000P"
   #["1" "WAKE_BTN" "2" "B_NEG"]]
 [r "R22" "1k" "AFE_TS2_WAKE" "WAKE_BTN"]
 [r "R23" "10k" "WAKE_BTN" "BTN_SENSE"]
@@ -218,10 +218,10 @@
     "4"  "EXT_SDA_HDQ" "5"  "EXT_SCL"
     "7"  "AFE_ALERT"   "8"  "AFE_RST_SHUT"
     "9"  "AFE_CFETOFF" "10" "AFE_DFETOFF"
-    "12" "CHG_OK"      "13" "CHG_PROCHOT"
-    "14" "BTN_SENSE"   "15" "LED_STAT"
-    "16" "LED_SOC2"    "17" "LED_SOC3"
-    "18" "LED_SOC4"
+    "31" "CHG_OK"      "32" "CHG_PROCHOT"
+    "33" "LED_STAT"    "34" "LED_SOC2"
+    "35" "LED_SOC3"    "36" "LED_SOC4"
+    "37" "BTN_SENSE"
     "40" "CHG_IBAT_ADC"]]
 
 ;; Internal 1.1 V core buck regulator (RP2350 datasheet: 3.3 uH + 22 uF)
@@ -255,7 +255,7 @@
 [c "C33" "100n" "+3V3" "GND"]
 [r "R31" "10k" "+3V3" "QSPI_SS"]
 [r "R32" "1k"  "QSPI_SS" "BOOTSEL_BTN"]
-[part "SW2" "Switch:SW_Push" "BOOTSEL" "Button_Switch_SMD:SW_SPST_TL3342"
+[part "SW2" "Switch:SW_Push" "BOOTSEL" "Button_Switch_SMD:SW_SPST_B3U-1000P"
   #["1" "BOOTSEL_BTN" "2" "GND"]]
 
 ;; Reset + 4-LED edge fuel-gauge bar (SW1 tap = SoC/health, hold = ship mode) + 6-pin SWD/BOOTSEL
@@ -270,7 +270,7 @@
 [r "R55" "1k" "LED_SOC4" "LED_SOC4_R"]
 [part "D12" "Device:LED" "green 100%"         "LED_SMD:LED_0603_1608Metric" #["2" "LED_SOC4_R" "1" "GND"]]
 
-[part "J4" "Connector_Generic:Conn_01x06" "SWD + BOOTSEL debug (pads/JST-SH)" "Connector_JST:JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal"
+[part "J4" "Connector_Generic:Conn_01x06" "SWD + BOOTSEL pogo pads" "hart_bms:SWD_Pogo_1x06_P1.27mm"
   #["1" "+3V3" "2" "GND" "3" "SWCLK" "4" "SWDIO" "5" "MCU_RUN" "6" "BOOTSEL_BTN"]]
 
 
@@ -283,7 +283,7 @@
 ;;   2 = GND
 ;;   3 (S1) = PACK_CHG in (5-20 V, <=2 A, nogn 2 A polyfuse)
 ;;   4 (S2) = PACK_HDQ (3.3 V single-wire, 10k pull-up on nogn)
-[part "J3" "Connector_Generic:Conn_01x04" "XT30PW(2+2) VBAT GND PACK_CHG HDQ" "art:AMASS_XT30PB_2+2_M"
+[part "J3" "Connector_Generic:Conn_01x04" "XT30PW(2+2) VBAT GND PACK_CHG HDQ" "hart_bms:AMASS_XT30PW_2+2_M"
   #["1" "VBAT_OUT" "2" "GND" "3" "PACK_CHG" "4" "PACK_HDQ"]]
 [flag "PF7" "PACK_CHG"]
 
@@ -292,7 +292,7 @@
 [part "D9" "Device:D_TVS" "PESD5V0S1BL" "Diode_SMD:D_SOD-882" #["1" "PACK_HDQ" "2" "GND"]]
 
 ;; Optional 2-pin JST-GH I2C header for hart mini (DNP on head pack)
-[part "J5" "Connector_Generic:Conn_01x02" "Mini I2C (DNP on head)" "Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal"
+[part "J5" "Connector_Generic:Conn_01x02" "Mini I2C (DNP on head)" "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical_SMD_Pin1Left"
   #["1" "EXT_SDA_HDQ" "2" "EXT_SCL"]]
 
 
@@ -369,7 +369,7 @@
 [part "Q6" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A (boost HS)" SON56
   #["4" "CHG_HIDRV2" "5" "CHG_VSYS" "1" "CHG_SW2" "2" "CHG_SW2" "3" "CHG_SW2"]]
 
-[part "L1" "Device:L" "2.2u 8A (IHLP2525CZER2R2M01)" "Inductor_SMD:L_Bourns_SRN6045TA"
+[part "L1" "Device:L" "2.2u 9.6A 2mm (XAL5020-222ME)" "Inductor_SMD:L_Coilcraft_XAL5020-XXX"
   #["1" "CHG_SW1" "2" "CHG_SW2"]]
 [c "C50" "47n 25V" "CHG_BTST1" "CHG_SW1"]
 [c "C51" "47n 25V" "CHG_BTST2" "CHG_SW2"]
@@ -397,18 +397,19 @@
 ;; Copper pours: solid GND plane on In1.Cu; In2.Cu open for signals + synthesized IPC-2221 power pours
 [EcadPour "GND" "In1.Cu"]
 
-;; ---- Through-hole connectors (occupy both F.Cu and B.Cu)
-[EcadPlace "J1"  2.60 12.50   0.0]
+;; ---- Power & external connectors (Rev C low-profile Z-stack)
+[EcadPlace "J1"  2.40 11.20   0.0]
 [EcadPlace "J3" 62.20 14.35 270.0]
 
-;; ---- Direct-weld 21700 cell-tab pads (perimeter F.Cu, zero-wire top-cap option)
-[EcadPlace "TP_B0"  3.00  1.15   0.0]
+;; ---- Direct-weld 21700 cell-tab pads (aligned to 3S1P C1/C2/C3 geometry)
+[EcadPlace "TP_B0"  2.40 18.85   0.0]
 [EcadPlace "TP_B1" 20.00  1.15   0.0]
-[EcadPlace "TP_B2" 54.60  1.05   0.0]
-[EcadPlace "TP_B3"  3.00 18.85   0.0]
+[EcadPlace "TP_B2" 43.80  1.15   0.0]
+[EcadPlace "TP_B3" 54.60  1.05   0.0]
 
 ;; ---- Front side (F.Cu): Zone A — Cell entry, fuses, shunt, Level-2 OVP
-[EcadPlace "J2"  7.00  3.80   0.0]
+[EcadPlace "J2"  8.00  2.50 180.0]
+[EcadPlace "SW2" 3.20 16.00   0.0]
 [EcadPlace "F2"  3.20  8.10   0.0]
 [EcadPlace "F3"  7.20  8.10   0.0]
 [EcadPlace "F4" 11.20  8.10   0.0]
@@ -439,8 +440,10 @@
 [EcadPlace "D1"  38.50 16.50   0.0]
 [EcadPlace "C17" 38.50 12.40   0.0]
 
-;; ---- Front side (F.Cu): Zone C — MCU Core (RP2350A + XTAL + core buck)
-[EcadPlace "U3"  35.00  5.40   0.0]
+;; ---- Front side (F.Cu): Zone C — MCU Core (RP2350A + XTAL + core buck + F.Cu SWD/button)
+[EcadPlace "U3"  35.00  5.00   0.0]
+[EcadPlace "J4"  26.20  1.15   0.0]
+[EcadPlace "SW1" 41.80 12.40  90.0]
 [EcadPlace "Y1"  42.00  3.20   0.0]
 [EcadPlace "L2"  41.80  6.80   0.0]
 [EcadPlace "C19" 41.80  9.00   0.0]
@@ -486,12 +489,9 @@
 [EcadPlace "R43" 47.00 12.60   0.0]
 [EcadPlace "R44" 49.40 12.60   0.0]
 
-;; ---- Back side (B.Cu): Major ICs, FETs, switches, headers
+;; ---- Back side (B.Cu): Flat low-profile power FETs + flash + DNP mini pads (<=1.75 mm)
 [EcadPlaceBack "J5"   8.20  4.20   0.0]
-[EcadPlaceBack "SW1" 17.00  4.20   0.0]
 [EcadPlaceBack "Q8"  15.50 15.80   0.0]
-[EcadPlaceBack "J4"  27.20  4.20   0.0]
-[EcadPlaceBack "SW2" 24.50 15.80   0.0]
 [EcadPlaceBack "U4"  37.80  4.20   0.0]
 [EcadPlaceBack "Q3"  46.80  4.20   0.0]
 [EcadPlaceBack "Q4"  46.80 10.60   0.0]
