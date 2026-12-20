@@ -25,7 +25,7 @@
 ]]
 [use pelvis [
   cover-pelvis motor-hip-roll-l motor-hip-roll-r
-  hip-bracket-side hip-drum-side
+  hip-bracket-side hip-drum-side hip-cover-side
 ]]
 [use waist [
   cover-waist motor-waist-yaw motor-waist-lean-l motor-waist-lean-r
@@ -61,8 +61,10 @@
     [part "rs04-waistlean-r"  [in-waist-lean motor-waist-lean-r] "motor_dark"]
 
     [part "hip-bracket-l"     [in-hip-roll  1.0 [hip-bracket-side  1.0]] "aluminium"]
+    [part "hip-cover-l"       [in-hip-roll  1.0 [hip-cover-side    1.0]] "satin_black"]
     [part "hip-drum-l"        [in-hip-roll  1.0 [hip-drum-side     1.0]] "satin_black"]
     [part "hip-bracket-r"     [in-hip-roll -1.0 [hip-bracket-side -1.0]] "aluminium"]
+    [part "hip-cover-r"       [in-hip-roll -1.0 [hip-cover-side   -1.0]] "satin_black"]
     [part "hip-drum-r"        [in-hip-roll -1.0 [hip-drum-side    -1.0]] "satin_black"]
   ]
   #[
@@ -83,8 +85,10 @@
     [instance "waistlean_r_i"  "rs04-waistlean-r" 0.0 0.0 0.0]
 
     [instance "hip_brk_l_i"    "hip-bracket-l"    0.0 0.0 0.0]
+    [instance "hip_cov_l_i"    "hip-cover-l"      0.0 0.0 0.0]
     [instance "hip_drum_l_i"   "hip-drum-l"       0.0 0.0 0.0]
     [instance "hip_brk_r_i"    "hip-bracket-r"    0.0 0.0 0.0]
+    [instance "hip_cov_r_i"    "hip-cover-r"      0.0 0.0 0.0]
     [instance "hip_drum_r_i"   "hip-drum-r"       0.0 0.0 0.0]
   ]
   #[
@@ -105,10 +109,12 @@
 
     [revolute-joint "l_hip_roll" 1.0 0.0 0.0 HIP_ROLL_LO HIP_ROLL_HI
       "pelvis_i" HIP_ROLL_X HIP_ROLL_Y HIP_ROLL_Z "hip_brk_l_i" 0.0 0.0 0.0]
+    [fixed-joint "fix_hip_cov_l"  "hip_brk_l_i" 0.0 0.0 0.0 "hip_cov_l_i"  0.0 0.0 0.0]
     [fixed-joint "fix_hip_drum_l" "hip_brk_l_i" 0.0 0.0 0.0 "hip_drum_l_i" 0.0 0.0 0.0]
 
     [revolute-joint "r_hip_roll" 1.0 0.0 0.0 [- 0.0 HIP_ROLL_HI] [- 0.0 HIP_ROLL_LO]
       "pelvis_i" HIP_ROLL_X [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z "hip_brk_r_i" 0.0 0.0 0.0]
+    [fixed-joint "fix_hip_cov_r"  "hip_brk_r_i" 0.0 0.0 0.0 "hip_cov_r_i"  0.0 0.0 0.0]
     [fixed-joint "fix_hip_drum_r" "hip_brk_r_i" 0.0 0.0 0.0 "hip_drum_r_i" 0.0 0.0 0.0]
   ]
   "pelvis_i"]
