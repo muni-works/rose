@@ -72,6 +72,9 @@
 [let CHEST_X1 117.0]
 [let CHEST_WCOL 0.97]
 [let CHEST_RB 72.5]
+[let NECK_X 8.0]                        ; fore offset of neck mount on chest top deck
+[let NECK_OPEN_R 32.0]                  ; recessed neck pass-through bore (fits Ø63 skul neck)
+[let NECK_BEZEL_R 38.0]                 ; outer radius of inlaid gunmetal neck bezel ring
 
 ; ---- Hip layout (world frame, full) ----
 [let HIP_ROLL_X [* 5.0 R]]              ; 8.515

@@ -4,7 +4,7 @@
 
 [use params [
   PI min2 max2 clamp smoothstep
-  superellipse-sketch-z
+  superellipse-sketch-z superellipse-sketch-y
   RS04_R RS04_L RS04_HL
   WAIST_YAW_Z PELVIS_TOP_Z WAIST_LEAN_Z WAIST_YM
   rs04-can-z rs04-can-y
@@ -16,21 +16,22 @@
 [let WAIST_SOCKET_GAP 3.5]
 
 ; Lower collar bridging pelvis top (z = PELVIS_TOP_Z = 94.15) smoothly up into the lower
-; hemisphere of the concentric dome (z = 132). Stays tucked inside the dome tangent (r=55 at z=132)
-; so the chest hem clears it across the full +-25 deg roll / -25..45 deg pitch range.
+; hemisphere of the concentric dome (z = 132), with a subtle chamfered cuff at the base
+; (z = 94.95..103) to hide the yaw seam while staying inside the dome tangent for full roll/pitch.
 [let waist-collar-k [fn [grow nr k]
   [let rings [map [fn [i]
     [let u [/ [* 1.0 i] nr]]
     [let z [+ [+ PELVIS_TOP_Z 0.8] [* u 37.2]]]
     [let s [smoothstep u]]
-    [let ax [+ [+ 48.0 grow] [* s [- [+ 53.0 grow] [+ 48.0 grow]]]]]
-    [let ay [+ [+ 54.0 grow] [* s [- [+ 53.0 grow] [+ 54.0 grow]]]]]
+    [let cuff [* 4.5 [- 1.0 [smoothstep [/ u 0.24]]]]]
+    [let ax [+ [+ 48.0 grow cuff] [* s [- [+ 53.0 grow] [+ 48.0 grow]]]]]
+    [let ay [+ [+ 54.0 grow cuff] [* s [- [+ 53.0 grow] [+ 54.0 grow]]]]]
     [let n  [+ 2.3 [* s [- 2.0 2.3]]]]
     [superellipse-sketch-z z 0.0 0.0 ax ay n k]]
     [range 0 [+ nr 1]]]]
   [loft rings]]]
 
-[let waist-collar [fn [grow] [waist-collar-k grow 8 36]]]
+[let waist-collar [fn [grow] [waist-collar-k grow 10 36]]]
 [let waist-collar-tool [fn [grow] [waist-collar-k grow 4 18]]]
 
 ; Concentric spherical dome solid (capped below the lean-pair RS04 inner faces |y| >= 58,
@@ -45,14 +46,16 @@
   [let y_clip [pipe [cube 400.0 [* 2.0 y_half] 400.0] [translate -200.0 [- 0.0 y_half] [- WAIST_LEAN_Z 200.0]]]]
   [intersection [intersection sph z_clip] y_clip]]]
 
-; Planar +-25 deg roll clearance cuts for the two lean-pair RS04 motors (hidden inside the chest)
-; so the hollow dome clears both actuators across the full waist_roll range with clean planar faces.
-[let motor-lean-clear [fn [sy]
-  [let y0 [if [> sy 0.0] 55.0 -205.0]]
-  [let ang [if [> sy 0.0] -25.0 25.0]]
-  [let box0 [pipe [cube 136.0 150.0 128.0] [translate -68.0 y0 -64.0]]]
-  [let box1 [pipe box0 [rotate ang 0.0 0.0]]]
-  [pipe [union box0 box1] [translate 0.0 0.0 WAIST_LEAN_Z]]]]
+; 8-sided planar prism clearance cuts (0 and +-25 deg roll) for the two lean-pair RS04 motors
+; (matches the circular r=60 motor envelope without phantom square corners biting the dome cheek).
+[let motor-lean-prism [fn [sy deg]
+  [let r_clr 68.0]
+  [let y0 [if [> sy 0.0] 56.0 -156.0]]
+  [let y1 [if [> sy 0.0] 156.0 -56.0]]
+  [pipe [loft #[[superellipse-sketch-y y0 0.0 0.0 r_clr r_clr 2.0 8]
+                [superellipse-sketch-y y1 0.0 0.0 r_clr r_clr 2.0 8]]]
+    [rotate deg 0.0 0.0]
+    [translate 0.0 0.0 WAIST_LEAN_Z]]]]
 
 ; Hollow 2-piece clamshell waist fairing (dome + tight lower collar, 3 mm wall)
 [let cover-waist [do
@@ -61,8 +64,12 @@
   [let inner_bore [pipe [cylinder 36.0 120.0] [translate 0.0 0.0 [- PELVIS_TOP_Z 10.0]]]]
   [pipe outer
     [difference [union inner_sph inner_bore]]
-    [difference [motor-lean-clear  1.0]]
-    [difference [motor-lean-clear -1.0]]]]]
+    [difference [motor-lean-prism  1.0   0.0]]
+    [difference [motor-lean-prism  1.0 -12.5]]
+    [difference [motor-lean-prism  1.0 -25.0]]
+    [difference [motor-lean-prism -1.0   0.0]]
+    [difference [motor-lean-prism -1.0  12.5]]
+    [difference [motor-lean-prism -1.0  25.0]]]]]
 
 ; Sculpted pelvis-top clearance envelope used to carve the chest-floor lean clearance.
 [let waist-pelvis-cap [fn []

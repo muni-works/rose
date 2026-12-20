@@ -9,6 +9,7 @@
   WAIST_ROLL_LO WAIST_ROLL_HI WAIST_PITCH_LO WAIST_PITCH_HI
   SHOULDER_Z FLANK_Y J1_BORE_R J1_OPEN_R J1_BEZEL_R R_COLLAR
   CHEST_ZB CHEST_Z1 CHEST_X0 CHEST_X1 CHEST_WCOL CHEST_RB
+  NECK_X NECK_OPEN_R NECK_BEZEL_R
 ]]
 [use waist [waist-pelvis-cap waist-collar-tool waist-socket-cut]]
 
@@ -106,6 +107,17 @@
 [let trim-j1ring-l [trim-j1ring-side  1.0]]
 [let trim-j1ring-r [trim-j1ring-side -1.0]]
 
+; ---- Recessed neck mount pocket & inlaid gunmetal neck bezel on chest top deck ----
+[let neck-pocket-cut [fn []
+  [let bore   [pipe [cylinder NECK_OPEN_R 24.0] [translate NECK_X 0.0 [- CHEST_Z1 22.0]]]]
+  [let recess [pipe [cylinder [+ NECK_BEZEL_R 0.4] 6.0] [translate NECK_X 0.0 [- CHEST_Z1 5.0]]]]
+  [union bore recess]]]
+
+[let trim-neck-bezel [do
+  [let outer [pipe [cylinder NECK_BEZEL_R 4.0] [translate NECK_X 0.0 [- CHEST_Z1 5.0]]]]
+  [let inner [pipe [cylinder NECK_OPEN_R 8.0]  [translate NECK_X 0.0 [- CHEST_Z1 7.0]]]]
+  [pipe outer [difference inner]]]]
+
 ; ---- Curved-side chest floor clearance notch ----
 ; Rotates the round-crowned pelvis-top envelope + column about WAIST_LEAN_Z over
 ; roll [-25..25] and pitch [-45..25] (forward lean +45 deg = yaw-stage at -45 deg in chest frame).
@@ -145,4 +157,5 @@
   [pipe [union [chest-with-yoke] [waist-pair-drum]]
     [difference [j1-side-cut  1.0]]
     [difference [j1-side-cut -1.0]]
+    [difference [neck-pocket-cut]]
     [difference [chest-notch-cut]]]]

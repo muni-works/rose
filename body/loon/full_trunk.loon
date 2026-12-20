@@ -30,7 +30,7 @@
   cover-waist motor-waist-yaw motor-waist-lean-l motor-waist-lean-r
 ]]
 [use torso [
-  cover-chest trim-j1ring-l trim-j1ring-r
+  cover-chest trim-j1ring-l trim-j1ring-r trim-neck-bezel
 ]]
 
 ; Shift parts into each link's local joint frame (origin = parent joint pivot)
@@ -54,6 +54,7 @@
     [part "cover-chest"       [in-waist-lean cover-chest] "satin_black"]
     [part "trim-j1ring-l"     [in-waist-lean trim-j1ring-l] "gunmetal"]
     [part "trim-j1ring-r"     [in-waist-lean trim-j1ring-r] "gunmetal"]
+    [part "trim-neck-bezel"   [in-waist-lean trim-neck-bezel] "gunmetal"]
     [part "rs04-waistlean-l"  [in-waist-lean motor-waist-lean-l] "motor_dark"]
     [part "rs04-waistlean-r"  [in-waist-lean motor-waist-lean-r] "motor_dark"]
 
@@ -74,6 +75,7 @@
     [instance "chest_i"        "cover-chest"      0.0 0.0 0.0]
     [instance "j1ring_l_i"     "trim-j1ring-l"    0.0 0.0 0.0]
     [instance "j1ring_r_i"     "trim-j1ring-r"    0.0 0.0 0.0]
+    [instance "neck_bezel_i"   "trim-neck-bezel"  0.0 0.0 0.0]
     [instance "waistlean_l_i"  "rs04-waistlean-l" 0.0 0.0 0.0]
     [instance "waistlean_r_i"  "rs04-waistlean-r" 0.0 0.0 0.0]
 
@@ -93,6 +95,7 @@
 
     [fixed-joint "fix_j1ring_l"     "chest_i" 0.0 0.0 0.0 "j1ring_l_i"    0.0 0.0 0.0]
     [fixed-joint "fix_j1ring_r"     "chest_i" 0.0 0.0 0.0 "j1ring_r_i"    0.0 0.0 0.0]
+    [fixed-joint "fix_neck_bezel"   "chest_i" 0.0 0.0 0.0 "neck_bezel_i"  0.0 0.0 0.0]
     [fixed-joint "fix_waistlean_l"  "chest_i" 0.0 0.0 0.0 "waistlean_l_i" 0.0 0.0 0.0]
     [fixed-joint "fix_waistlean_r"  "chest_i" 0.0 0.0 0.0 "waistlean_r_i" 0.0 0.0 0.0]
 
