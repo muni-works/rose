@@ -31,7 +31,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+			(property "Footprint" "hart_bms:PowerPad_1x02_P3.0mm"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -8015,7 +8015,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
+			(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -12991,7 +12991,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
+			(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -14269,7 +14269,7 @@
 					)
 				)
 			)
-			(property "Value" "SWD + BOOTSEL debug (pads/JST-SH)"
+			(property "Value" "SWD + BOOTSEL pogo pads"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -14277,7 +14277,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Connector_JST:JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal"
+			(property "Footprint" "hart_bms:SWD_Pogo_1x06_P1.27mm"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -14445,7 +14445,7 @@
 					)
 				)
 			)
-			(property "Footprint" "art:AMASS_XT30PB_2+2_M"
+			(property "Footprint" "hart_bms:AMASS_XT30PW_2+2_M"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -14871,7 +14871,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal"
+			(property "Footprint" "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical_SMD_Pin1Left"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -19511,7 +19511,7 @@
 					)
 				)
 			)
-			(property "Value" "2.2u 8A (IHLP2525CZER2R2M01)"
+			(property "Value" "2.2u 9.6A 2mm (XAL5020-222ME)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -19519,7 +19519,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Inductor_SMD:L_Bourns_SRN6045TA"
+			(property "Footprint" "Inductor_SMD:L_Coilcraft_XAL5020-XXX"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -20890,7 +20890,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+		(property "Footprint" "hart_bms:PowerPad_1x02_P3.0mm"
 			(at 0 0 0)
 			(effects
 				(font
@@ -24277,7 +24277,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P"
 			(at 0 0 0)
 			(effects
 				(font
@@ -26158,7 +26158,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_SPST_TL3342"
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P"
 			(at 0 0 0)
 			(effects
 				(font
@@ -26678,7 +26678,7 @@
 				)
 			)
 		)
-		(property "Value" "SWD + BOOTSEL debug (pads/JST-SH)"
+		(property "Value" "SWD + BOOTSEL pogo pads"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -26686,7 +26686,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal"
+		(property "Footprint" "hart_bms:SWD_Pogo_1x06_P1.27mm"
 			(at 0 0 0)
 			(effects
 				(font
@@ -26746,7 +26746,7 @@
 				)
 			)
 		)
-		(property "Footprint" "art:AMASS_XT30PB_2+2_M"
+		(property "Footprint" "hart_bms:AMASS_XT30PW_2+2_M"
 			(at 0 0 0)
 			(effects
 				(font
@@ -26941,7 +26941,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal"
+		(property "Footprint" "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical_SMD_Pin1Left"
 			(at 0 0 0)
 			(effects
 				(font
@@ -28835,7 +28835,7 @@
 				)
 			)
 		)
-		(property "Value" "2.2u 8A (IHLP2525CZER2R2M01)"
+		(property "Value" "2.2u 9.6A 2mm (XAL5020-222ME)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -28843,7 +28843,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Bourns_SRN6045TA"
+		(property "Footprint" "Inductor_SMD:L_Coilcraft_XAL5020-XXX"
 			(at 0 0 0)
 			(effects
 				(font
@@ -32319,8 +32319,8 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 59.69)
-			(xy 63.5 59.69)
+			(xy 60.96 97.79)
+			(xy 63.5 97.79)
 		)
 		(stroke
 			(width 0)
@@ -32330,7 +32330,7 @@
 	)
 	(global_label "BTN_SENSE"
 		(shape input)
-		(at 63.5 59.69 0)
+		(at 63.5 97.79 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -34188,8 +34188,8 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 54.61)
-			(xy 63.5 54.61)
+			(xy 60.96 82.55)
+			(xy 63.5 82.55)
 		)
 		(stroke
 			(width 0)
@@ -34199,7 +34199,7 @@
 	)
 	(global_label "CHG_OK"
 		(shape input)
-		(at 63.5 54.61 0)
+		(at 63.5 82.55 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -34251,8 +34251,8 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 57.15)
-			(xy 63.5 57.15)
+			(xy 60.96 85.09)
+			(xy 63.5 85.09)
 		)
 		(stroke
 			(width 0)
@@ -34262,7 +34262,7 @@
 	)
 	(global_label "CHG_PROCHOT"
 		(shape input)
-		(at 63.5 57.15 0)
+		(at 63.5 85.09 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -37296,8 +37296,8 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 64.77)
-			(xy 63.5 64.77)
+			(xy 60.96 90.17)
+			(xy 63.5 90.17)
 		)
 		(stroke
 			(width 0)
@@ -37307,7 +37307,7 @@
 	)
 	(global_label "LED_SOC2"
 		(shape input)
-		(at 63.5 64.77 0)
+		(at 63.5 90.17 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -37380,8 +37380,8 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 67.31)
-			(xy 63.5 67.31)
+			(xy 60.96 92.71)
+			(xy 63.5 92.71)
 		)
 		(stroke
 			(width 0)
@@ -37391,7 +37391,7 @@
 	)
 	(global_label "LED_SOC3"
 		(shape input)
-		(at 63.5 67.31 0)
+		(at 63.5 92.71 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -37464,8 +37464,8 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 69.85)
-			(xy 63.5 69.85)
+			(xy 60.96 95.25)
+			(xy 63.5 95.25)
 		)
 		(stroke
 			(width 0)
@@ -37475,7 +37475,7 @@
 	)
 	(global_label "LED_SOC4"
 		(shape input)
-		(at 63.5 69.85 0)
+		(at 63.5 95.25 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -37548,8 +37548,8 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 62.23)
-			(xy 63.5 62.23)
+			(xy 60.96 87.63)
+			(xy 63.5 87.63)
 		)
 		(stroke
 			(width 0)
@@ -37559,7 +37559,7 @@
 	)
 	(global_label "LED_STAT"
 		(shape input)
-		(at 63.5 62.23 0)
+		(at 63.5 87.63 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -39654,47 +39654,47 @@
 		(uuid "00000000-0000-0000-0000-00000000067d")
 	)
 	(no_connect
-		(at 60.96 72.39)
+		(at 60.96 54.61)
 		(uuid "00000000-0000-0000-0000-00000000067e")
 	)
 	(no_connect
-		(at 60.96 74.93)
+		(at 60.96 57.15)
 		(uuid "00000000-0000-0000-0000-00000000067f")
 	)
 	(no_connect
-		(at 60.96 77.47)
+		(at 60.96 59.69)
 		(uuid "00000000-0000-0000-0000-000000000680")
 	)
 	(no_connect
-		(at 60.96 80.01)
+		(at 60.96 62.23)
 		(uuid "00000000-0000-0000-0000-000000000681")
 	)
 	(no_connect
-		(at 60.96 82.55)
+		(at 60.96 64.77)
 		(uuid "00000000-0000-0000-0000-000000000682")
 	)
 	(no_connect
-		(at 60.96 85.09)
+		(at 60.96 67.31)
 		(uuid "00000000-0000-0000-0000-000000000683")
 	)
 	(no_connect
-		(at 60.96 87.63)
+		(at 60.96 69.85)
 		(uuid "00000000-0000-0000-0000-000000000684")
 	)
 	(no_connect
-		(at 60.96 90.17)
+		(at 60.96 72.39)
 		(uuid "00000000-0000-0000-0000-000000000685")
 	)
 	(no_connect
-		(at 60.96 92.71)
+		(at 60.96 74.93)
 		(uuid "00000000-0000-0000-0000-000000000686")
 	)
 	(no_connect
-		(at 60.96 95.25)
+		(at 60.96 77.47)
 		(uuid "00000000-0000-0000-0000-000000000687")
 	)
 	(no_connect
-		(at 60.96 97.79)
+		(at 60.96 80.01)
 		(uuid "00000000-0000-0000-0000-000000000688")
 	)
 	(no_connect

@@ -376,12 +376,22 @@ fn main() {
         for s in &segs {
             if s.net == v.net { continue; }
             let gap = dist_pt_seg(v.x, v.y, s.x1, s.y1, s.x2, s.y2) - (v.size + s.width) * 0.5;
-            if gap <= 0.0 { shorts += 1; } else if gap < min_clr { via_seg_err += 1; }
+            if gap <= 0.0 {
+                shorts += 1;
+                if shorts <= 10 {
+                    println!("  [SHORT via-seg] L{} via={} vs seg={} gap={:.4} at ({:.2},{:.2})", s.layer, net_names.get(&v.net).map(|s| s.as_str()).unwrap_or("?"), net_names.get(&s.net).map(|s| s.as_str()).unwrap_or("?"), gap, v.x, v.y);
+                }
+            } else if gap < min_clr { via_seg_err += 1; }
         }
         for p in &pads {
             if p.net == v.net { continue; }
             let gap = dist_pt_rect(v.x, v.y, p.x, p.y, p.hx, p.hy) - v.size * 0.5;
-            if gap <= 0.0 { shorts += 1; } else if gap < min_clr { via_pad_err += 1; }
+            if gap <= 0.0 {
+                shorts += 1;
+                if shorts <= 10 {
+                    println!("  [SHORT via-pad] via={} vs pad={} gap={:.4} at ({:.2},{:.2})", net_names.get(&v.net).map(|s| s.as_str()).unwrap_or("?"), net_names.get(&p.net).map(|s| s.as_str()).unwrap_or("?"), gap, v.x, v.y);
+                }
+            } else if gap < min_clr { via_pad_err += 1; }
         }
         for v2 in &vias[(vi + 1)..] {
             if v2.net == v.net { continue; }
