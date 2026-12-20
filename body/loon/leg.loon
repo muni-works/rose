@@ -5,9 +5,9 @@
 ; All Z-lofts run strictly bottom-to-top (increasing Z) for outward-facing manifold normals.
 ;
 ; Kinematic chain per leg (sy = +1 left, -1 right, leg centre plane y = sy * HIP_PITCH_Y):
-;   Hip Pitch (Z = -172.09) -> Upper Thigh (n=3 knob -> Ø110 circular Hip Yaw seam at Z = -310)
-;   -> Lower Thigh (Ø110 circular -> n=3 Knee Pitch knob at Z = -527, patella +X / popliteal pit -X)
-;   -> Shin / Calf (n=3 knee clevis -> athletic calf swell -> Ø76 ankle collar at Z = -828 + orange ring)
+;   Hip Pitch (Z = -172.09) -> Upper Thigh (n=3 knob -> Ø128 circular Hip Yaw seam at Z = -310)
+;   -> Lower Thigh (Ø128 circular -> n=3 Knee Pitch knob at Z = -527, patella +X / popliteal pit -X)
+;   -> Shin / Calf (n=3 knee clevis -> athletic calf swell -> Ø80 ankle collar at Z = -828 + orange ring)
 ;   -> Ankle Pitch/Roll knob (Z = -882) -> Sculpted Foot (sole Z = -942, 235 mm long, 96 mm wide).
 
 [use params [
@@ -40,11 +40,11 @@
     [range 0 [+ n_rings 1]]]]
   [loft rings]]]
 
-; ---- 1. Upper Thigh (Hip Yaw circular Ø110 mm seam -> Hip Pitch drum) ----
+; ---- 1. Upper Thigh (Hip Yaw circular Ø128 mm seam -> Hip Pitch drum) ----
 [let leg-upper-thigh-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
   [let z_bot [+ LEG_HIP_YAW_Z [/ LEG_SEAM_GAP 2.0]]]
-  [let z_top [+ HIP_PITCH_Z 64.0]]
+  [let z_top [+ HIP_PITCH_Z 66.0]]
   [let n_rings 24]
   [let rings [map [fn [i]
     [let u [/ [* 1.0 i] n_rings]]
@@ -55,21 +55,21 @@
         [let v [/ [- u 0.72] 0.28]]
         [sqrt [max2 0.06 [- 1.0 [* v v]]]]]
       1.0]]
-    [let ax [* [+ 55.0 [* 8.0 s]] s_cap]]
-    [let ay [* [+ 55.0 [* -1.0 s]] [+ 0.55 [* 0.45 s_cap]]]]
+    [let ax [* [+ 64.0 [* 8.0 s]] s_cap]]
+    [let ay [* [+ 64.0 [* -1.0 s]] [+ 0.55 [* 0.45 s_cap]]]]
     [let n  [+ 2.0 [* 1.0 s]]]
     [superellipse-sketch-z z 0.0 yc ax ay n 44]]
     [range 0 [+ n_rings 1]]]]
   [let shaft [loft rings]]
   ; Sculpted hip-pitch drum tucking cleanly under the pelvis hip skirt (echoing lymb J1)
-  [let hip_drum [pitch-knob-y 0.0 [- yc [* sy 6.0]] [+ HIP_PITCH_Z 4.0] 54.0 54.0 52.0 3.0]]
+  [let hip_drum [pitch-knob-y 0.0 [- yc [* sy 5.0]] [+ HIP_PITCH_Z 4.0] 63.0 60.0 60.0 3.0]]
   [union shaft hip_drum]]]
 
-; ---- 2. Lower Thigh (Knee Pitch knob + rear popliteal pit -> Hip Yaw Ø110 mm seam) ----
+; ---- 2. Lower Thigh (Knee Pitch knob + rear popliteal pit -> Hip Yaw Ø128 mm seam) ----
 ; Built strictly bottom-to-top (z_bot -> z_top, increasing Z).
 [let leg-lower-thigh-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
-  [let z_bot [- LEG_KNEE_Z 42.0]]
+  [let z_bot [- LEG_KNEE_Z 44.0]]
   [let z_top [- LEG_HIP_YAW_Z [/ LEG_SEAM_GAP 2.0]]]
   [let n_rings 28]
   [let rings [map [fn [i]
@@ -85,22 +85,22 @@
         [let v [/ [- 0.22 u] 0.22]]
         [sqrt [max2 0.10 [- 1.0 [* v v]]]]]
       1.0]]
-    [let ax [* [+ 55.0 [* -3.0 s] quad_swell] s_bot]]
-    [let ay [* [+ 55.0 [* -5.0 s]] [+ 0.68 [* 0.32 s_bot]]]]
+    [let ax [* [+ 64.0 [* -7.0 s] quad_swell] s_bot]]
+    [let ay [* [+ 64.0 [* -9.0 s]] [+ 0.68 [* 0.32 s_bot]]]]
     ; Subtle forward patella fullness near knee (+6 mm on +X)
     [let cx [* 6.0 [smoothstep [/ [- d 0.48] 0.52]]]]
-    ; Exact circular Ø110 mm (n=2.0) at hip-yaw seam (u=1) -> sculpted n=3.0 at knee (u=0)
+    ; Exact circular Ø128 mm (n=2.0) at hip-yaw seam (u=1) -> sculpted n=3.0 at knee (u=0)
     [let n  [+ 2.0 [* 1.0 [smoothstep [/ d 0.65]]]]]
     [superellipse-sketch-z z cx yc ax ay n 44]]
     [range 0 [+ n_rings 1]]]]
   [let body [loft rings]]
   ; Concave popliteal knee pit on -X (aft) behind/below knee axis so knee flexes cleanly backward
-  [let pit_cyl [pipe [cylinder 44.0 130.0]
+  [let pit_cyl [pipe [cylinder 46.0 144.0]
     [rotate -90.0 0.0 0.0]
-    [translate -46.0 [- yc 65.0] [- LEG_KNEE_Z 36.0]]]]
+    [translate -48.0 [- yc 72.0] [- LEG_KNEE_Z 37.0]]]]
   [pipe body [difference pit_cyl]]]]
 
-; ---- 3. Shin / Calf (Ø76 mm circular ankle collar -> athletic calf swell -> Knee clevis) ----
+; ---- 3. Shin / Calf (Ø80 mm circular ankle collar -> athletic calf swell -> Knee clevis) ----
 ; Built strictly bottom-to-top (z_bot -> z_top, increasing Z).
 [let leg-shin-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
@@ -122,32 +122,32 @@
     [let calf_u [clamp [/ [- d 0.08] 0.55] 0.0 1.0]]
     [let calf_bell [* [sin [* PI calf_u]] [sin [* PI calf_u]]]]
     [let taper [smoothstep [/ [- d 0.10] 0.90]]]
-    [let ax [* [+ 52.0 [* -14.0 taper] [* 10.0 calf_bell]] s_top]]
-    [let ay [* [+ 49.0 [* -11.0 taper] [* 4.0 calf_bell]] [+ 0.70 [* 0.30 s_top]]]]
-    [let cx [* -8.0 calf_bell]]
-    ; Exact circular Ø76 mm (R=38, n=2.0) at ankle collar (u=0) -> sculpted n=3.0 at upper shin
+    [let ax [* [+ 56.0 [* -16.0 taper] [* 11.0 calf_bell]] s_top]]
+    [let ay [* [+ 54.0 [* -14.0 taper] [* 4.5 calf_bell]] [+ 0.70 [* 0.30 s_top]]]]
+    [let cx [* -8.5 calf_bell]]
+    ; Exact circular Ø80 mm (R=40, n=2.0) at ankle collar (u=0) -> sculpted n=3.0 at upper shin
     [let n  [+ 2.0 [* 1.0 [smoothstep [/ u 0.45]]]]]
     [superellipse-sketch-z z cx yc ax ay n 44]]
     [range 0 [+ n_rings 1]]]]
   [let body [loft rings]]
   ; Crisp full-wrap lymb-style knee socket reveal around the thigh knee drum
-  [let knee_cut [pipe [cylinder 53.5 130.0]
+  [let knee_cut [pipe [cylinder 57.5 144.0]
     [rotate -90.0 0.0 0.0]
-    [translate 4.0 [- yc 65.0] [+ LEG_KNEE_Z 6.0]]]]
+    [translate 4.0 [- yc 72.0] [+ LEG_KNEE_Z 6.0]]]]
   [pipe body [difference knee_cut]]]]
 
 ; ---- 4. Muni Orange Ankle Accent Ring (echoing neck & wrist chuk rings) ----
 [let leg-ankle-ring-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
-  [pipe [cylinder 39.2 4.0]
+  [pipe [cylinder 41.2 4.0]
     [translate 0.0 yc [- LEG_ANKLE_COL_Z 4.0]]]]]
 
 ; ---- 5. Ankle Pitch/Roll Yoke Knob (Z = -834 -> -906) ----
 [let leg-ankle-knob-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
-  [let col [pipe [cylinder 37.5 48.0]
+  [let col [pipe [cylinder 39.5 48.0]
     [translate 0.0 yc [- LEG_ANKLE_Z 2.0]]]]
-  [let knob [pitch-knob-y 0.0 yc LEG_ANKLE_Z 40.0 38.0 39.0 3.0]]
+  [let knob [pitch-knob-y 0.0 yc LEG_ANKLE_Z 41.0 38.0 40.0 3.0]]
   [union col knob]]]
 
 ; ---- 6. Sculpted Humanoid Foot (upper PA12 shell + gunmetal sole pad) ----
