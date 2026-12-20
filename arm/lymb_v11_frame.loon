@@ -1,0 +1,253 @@
+; lymb_v11_frame -- native vcad/Loon internal 6061-T6 frame, RobStride actuators, and cutaway clamshell (zero Python).
+;
+; Coordinates match the verified zero-interference v11 skeleton (arm/rose_fork.py, 0 interferences across 207 poses):
+;   J1 RS04 (base)      d=120, z=6.3..58.6
+;   J2 RS04 (shoulder)  d=120, y=-24.0..28.2 at (0, 0, 150)
+;   J3 RS03 (upper)     d=107, x=99.7..156.3
+;   J4 RS03 (elbow)     d=107, y=-24.0..32.6 at (300, 0, 150)
+;   J5 RS02 (forearm)   d=78.5, x=394.2..435.7
+;   J6 RS02 (wrist)     d=78.5, y=-18.7..22.8 at (500, 0, 150)
+;   J7 RS00 (tool)      d=57, x=558.4..609.4
+;
+; Uses 4.83 mm (3/16 in) 6061-T6 waterjet/CNC kitplates, risers, and webs with M4/M2.5 fasteners.
+; Set `show-shell` to true to render the back half (y >= 0) of the PA12 clamshell behind the frame.
+
+; ------------------------------------------------------------------ config & pose ----
+[let pose-desk  true]
+[let show-shell true]
+[let q-j1 [if pose-desk -25.0 0.0]]
+[let q-j2 [if pose-desk -50.0 0.0]]
+[let q-j3 [if pose-desk  20.0 0.0]]
+[let q-j4 [if pose-desk 100.0 0.0]]
+[let q-j5 0.0]
+[let q-j6 [if pose-desk -45.0 0.0]]
+
+; ------------------------------------------------------------------ materials ----
+[material "al6061"        0.720 0.735 0.755 0.90 0.28]  ; 4.83 mm 6061-T6 structural kitplates & risers
+[material "motor_can"     0.075 0.078 0.085 0.72 0.34]  ; black-anodized RobStride stator cans
+[material "motor_boss"    0.420 0.435 0.455 0.88 0.30]  ; machined steel/Al output flanges
+[material "pa12_cutaway"  0.840 0.840 0.832 0.00 0.55]  ; back-half PA12 clamshell (y >= 0)
+[material "accent_orange" 1.000 0.144 0.000 0.00 0.35]  ; Muni orange J7 ring
+[material "cable_dark"    0.030 0.032 0.036 0.05 0.65]  ; internal 24 V + CAN silicone harness
+[material "desk"          0.140 0.142 0.148 0.00 0.65]  ; studio desk slab
+
+; ------------------------------------------------------------------ dimensions (mm) ----
+[let z-sh   150.0]
+[let x-el   300.0]
+[let x-wr   500.0]
+[let x-fl   609.43]
+[let xs3    156.3]
+[let xs5    436.0]
+[let lift-z [if pose-desk 45.0 0.0]]
+
+; ------------------------------------------------------------------ primitives & helpers ----
+[let bx    [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let cyl-x [fn [x0 y z r len] [translate x0 y z [rotate 0.0 90.0 0.0 [cylinder-n r len 48]]]]]
+[let cyl-y [fn [x y0 z r len] [translate x y0 z [rotate -90.0 0.0 0.0 [cylinder-n r len 48]]]]]
+[let cyl-z [fn [x y z0 r len] [translate x y z0 [cylinder-n r len 48]]]]
+
+; ------------------------------------------------------------------ base + J1 RS04 + turret ----
+[let base-plates
+  [union [cyl-z 0.0 0.0 -45.0 94.0 3.2]                 ; bottom pedestal foot plate
+         [union [cyl-z 0.0 0.0 0.0 85.0 6.35]           ; J1 motor mounting deck
+                [union [bx -65.0 -65.0 -41.8 -55.0 -55.0 0.0]
+                       [union [bx  55.0 -65.0 -41.8  65.0 -55.0 0.0]
+                              [union [bx -65.0  55.0 -41.8 -55.0  65.0 0.0]
+                                     [bx  55.0  55.0 -41.8  65.0  65.0 0.0]]]]]]]
+[let j1-can   [cyl-z 0.0 0.0 6.35 60.0 39.05]]
+[let j1-boss  [cyl-z 0.0 0.0 45.4 49.0 13.15]]
+
+; Turret deck + twin 4.83 mm shoulder towers at y = +-35 mm (straddling J2 RS04)
+[let turret-frame
+  [union [cyl-z 0.0 0.0 58.55 70.0 4.83]
+         [union [bx -26.0 -37.4 63.38 26.0 -32.6 150.0]
+                [union [bx -26.0  32.6 63.38 26.0  37.4 150.0]
+                       [union [cyl-y 0.0 -37.4 z-sh 26.0 4.83]
+                              [cyl-y 0.0  32.6 z-sh 26.0 4.83]]]]]]
+
+; ------------------------------------------------------------------ upper arm (J2 RS04 + J3 RS03) ----
+[let j2-can   [cyl-y 0.0 -24.0 z-sh 60.0 39.0]]
+[let j2-boss  [cyl-y 0.0  15.0 z-sh 49.0 13.2]]
+[let j3-can   [cyl-x 99.7  0.0 z-sh 53.5 54.1]]
+[let j3-boss  [cyl-x 153.8 0.0 z-sh 35.0 2.5]]
+
+[let upper-frame
+  [union [union [cyl-y 0.0 -28.8 z-sh 61.5 4.83]       ; J2 rounded side kitplate (#15)
+                [bx 0.0 -28.8 128.0 68.8 -24.0 172.0]]
+         [union [bx 64.0 -28.8 128.0 68.8 22.1 172.0]  ; J2->J3 riser wall (#16)
+                [union [bx 64.0 -2.4 132.6 99.7 2.4 167.4] ; central stiffening web (#20)
+                       [cyl-x 94.9 0.0 z-sh 54.0 4.83]]]]] ; J3 circular mount bulkhead (#19)
+
+; Upper distal (J3 output -> J4 elbow tower, pulled back to V11_EL_WALL = 205 mm)
+[let upperd-frame
+  [union [bx 156.3 -22.1 128.2 161.1 22.1 171.8]        ; J3 output flange plate (#23)
+         [union [bx 156.3  -2.4 132.6 209.8  2.4 167.4] ; central neck web (#26)
+                [union [bx 205.0 -22.1 128.0 209.8 37.4 172.0] ; V11 elbow wall (#25)
+                       [union [bx 209.8 32.6 128.0 300.0 37.4 186.2] ; elbow cheek riser (#24)
+                              [cyl-y x-el 32.6 z-sh 24.0 4.83]]]]]]
+
+; ------------------------------------------------------------------ forearm (J4 RS03 + J5 RS02) ----
+[let j4-can   [cyl-y x-el -24.0 z-sh 53.5 54.1]]
+[let j4-boss  [cyl-y x-el  30.1 z-sh 35.0 2.5]]
+[let j5-can   [cyl-x 394.2 0.0 z-sh 39.2 13.6]]
+[let j5-boss  [cyl-x 407.8 0.0 z-sh 32.5 27.95]]
+
+[let fore-frame
+  [union [union [cyl-y x-el -28.8 z-sh 55.0 4.83]      ; J4 rounded side kitplate (#29)
+                [bx x-el -28.8 128.0 362.3 -24.0 172.0]]
+         [union [bx 357.5 -28.8 128.0 362.3 22.1 172.0] ; J4->J5 riser wall (#30)
+                [union [bx 357.5 -2.4 132.6 394.2 2.4 167.4] ; central web (#33)
+                       [cyl-x 389.4 0.0 z-sh 36.0 4.83]]]]] ; J5 circular mount bulkhead (#31)
+
+; Forearm yoke (J5 output -> J6 wrist cheek, V11_WR_WALL = 443 mm, z_lo = -10.5)
+[let yoke-frame
+  [union [bx 435.75 -22.1 128.2 440.58 22.1 171.8]      ; J5 output plate (#32)
+         [union [bx 435.75 -2.4 132.6 447.83  2.4 167.4] ; short yoke neck (#38, no T-nut overlap)
+                [union [bx 443.0 -22.1 139.5 447.83 27.7 172.0] ; V11 wrist wall (#37)
+                       [union [bx 447.8 22.8 133.0 500.0 27.7 180.3] ; wrist cheek riser (#36)
+                              [cyl-y x-wr 22.8 z-sh 18.0 4.83]]]]]]
+
+; ------------------------------------------------------------------ wrist (J6 RS02 + J7 RS00) ----
+[let j6-can   [cyl-y x-wr -18.7 z-sh 39.2 13.5]]
+[let j6-boss  [cyl-y x-wr  -5.2 z-sh 32.5 28.0]]
+[let j7-can   [cyl-x 558.4  0.0 z-sh 28.5 50.0]]
+[let j7-boss  [cyl-x 608.4  0.0 z-sh 17.5 1.03]]
+
+[let wrist-frame
+  [union [union [cyl-y x-wr -23.5 z-sh 38.0 4.83]      ; J6 rounded side kitplate (#39)
+                [bx x-wr -23.5 128.0 558.4 -18.7 172.0]]
+         [cyl-x 553.6 0.0 z-sh 29.5 4.83]]]           ; J7 circular mount bulkhead (#42)
+
+; ISO-50 tool flange + orange ring
+[let j7-flange [cyl-x x-fl 0.0 z-sh 31.0 6.5]]
+[let ring-j7   [cyl-x 606.8 0.0 z-sh 33.0 2.2]]
+
+; Internal 24 V + CAN harness spine
+[let harness-upper [cyl-x 60.0  18.0 132.0 3.2 145.0]]
+[let harness-fore  [cyl-x 340.0 16.0 136.0 2.8 110.0]]
+[let harness-wrist [cyl-x 520.0 12.0 140.0 2.4  50.0]]
+
+; ------------------------------------------------------------------ cutaway back-half clamshell (y >= 0) ----
+; 1.2 mm nominal PA12 shell hollowed & split at y = 0 to expose the internal frame + actuators
+[let CS  #[1.000000 0.991445 0.965926 0.923880 0.866025 0.793353 0.707107 0.608761 0.500000 0.382683 0.258819 0.130526 0.000000]]
+[let SE3 #[1.000000 0.994289 0.977153 0.948591 0.908560 0.856982 0.793701 0.718393 0.629961 0.526681 0.405480 0.257282 0.000000]]
+[let se-segs [fn [cz hy hz]
+  [let pu [fn [sx k fwd] [* sx hy [nth SE3 [if fwd k [- 12 k]]]]]]
+  [let pv [fn [sy k fwd] [+ cz [* sy hz [nth SE3 [if fwd [- 12 k] k]]]]]]
+  [let q [fn [sx sy fwd]
+    [map [fn [k] [line [pu sx k fwd] [pv sy k fwd] [pu sx [+ k 1] fwd] [pv sy [+ k 1] fwd]]] [range 0 12]]]]
+  [flatten #[[q 1.0 1.0 true] [q -1.0 1.0 false] [q -1.0 -1.0 true] [q 1.0 -1.0 false]]]]]
+[let arm-sec [fn [x z-lo z-hi w]
+  [sketch x 0.0 z-sh 0.0 1.0 0.0 0.0 0.0 1.0 [se-segs [/ [+ z-lo z-hi] 2.0] [/ w 2.0] [/ [- z-hi z-lo] 2.0]]]]]
+
+; Hollowed 1.2 mm back-half (y >= 0) shells for upper, forearm, wrist
+[let front-cut [bx -120.0 -120.0 -60.0 700.0 0.0 320.0]]
+[let sh-upper-out
+  [loft #[[arm-sec 0.0 -71.0 71.0 100.0] [arm-sec 50.0 -64.0 67.5 98.7] [arm-sec 90.0 -60.0 65.2 114.0] [arm-sec 154.0 -54.5 63.2 114.0]]]]
+[let sh-upper-in
+  [loft #[[arm-sec -2.0 -68.5 68.5 95.0] [arm-sec 50.0 -61.5 65.0 93.7] [arm-sec 90.0 -57.5 62.7 109.0] [arm-sec 156.0 -52.0 60.7 109.0]]]]
+[let shell-upper-back [difference [union sh-upper-in front-cut] sh-upper-out]]
+
+[let sh-fore-out
+  [loft #[[arm-sec 300.0 -59.0 59.0 94.0] [arm-sec 366.0 -40.0 40.0 76.0] [arm-sec 415.0 -46.0 46.0 84.0] [arm-sec 434.0 -43.5 43.5 81.0]]]]
+[let sh-fore-in
+  [loft #[[arm-sec 298.0 -56.5 56.5 89.0] [arm-sec 366.0 -37.5 37.5 71.0] [arm-sec 415.0 -43.5 43.5 79.0] [arm-sec 436.0 -41.0 41.0 76.0]]]]
+[let shell-fore-back [difference [union sh-fore-in front-cut] sh-fore-out]]
+
+[let sh-wrist-out
+  [loft #[[arm-sec 500.0 -44.0 44.0 84.0] [arm-sec 550.0 -30.5 30.5 65.0] [arm-sec 606.0 -32.5 32.5 69.0]]]]
+[let sh-wrist-in
+  [loft #[[arm-sec 498.0 -41.5 41.5 79.0] [arm-sec 550.0 -28.0 28.0 60.0] [arm-sec 608.0 -30.0 30.0 64.0]]]]
+[let shell-wrist-back [difference [union sh-wrist-in front-cut] sh-wrist-out]]
+
+; ------------------------------------------------------------------ forward kinematics ----
+[let pivot [fn [xc rx ry rz obj]
+  [translate xc 0.0 z-sh [rotate rx ry rz [translate [- 0.0 xc] 0.0 [- 0.0 z-sh] obj]]]]]
+
+[let xf-j1 [fn [o] [translate 0.0 0.0 lift-z [rotate 0.0 0.0 q-j1 o]]]]
+[let xf-j2 [fn [o] [xf-j1 [pivot 0.0  0.0  q-j2 0.0 o]]]]
+[let xf-j3 [fn [o] [xf-j2 [pivot xs3  q-j3 0.0  0.0 o]]]]
+[let xf-j4 [fn [o] [xf-j3 [pivot x-el 0.0  q-j4 0.0 o]]]]
+[let xf-j5 [fn [o] [xf-j4 [pivot xs5  q-j5 0.0  0.0 o]]]]
+[let xf-j6 [fn [o] [xf-j5 [pivot x-wr 0.0  q-j6 0.0 o]]]]
+
+; Grouped posed bodies by material
+[let p-al-base   [translate 0.0 0.0 lift-z base-plates]]
+[let p-al-turret [xf-j1 turret-frame]]
+[let p-al-upper  [xf-j2 upper-frame]]
+[let p-al-upperd [xf-j3 upperd-frame]]
+[let p-al-fore   [xf-j4 fore-frame]]
+[let p-al-yoke   [xf-j5 yoke-frame]]
+[let p-al-wrist  [xf-j6 wrist-frame]]
+[let p-al-flange [xf-j6 j7-flange]]
+[let all-cans
+  [union [translate 0.0 0.0 lift-z j1-can]
+         [union [xf-j2 j2-can]
+                [union [xf-j2 j3-can]
+                       [union [xf-j4 j4-can]
+                              [union [xf-j4 j5-can]
+                                     [union [xf-j6 j6-can]
+                                            [xf-j6 j7-can]]]]]]]]
+[let all-bosses
+  [union [translate 0.0 0.0 lift-z j1-boss]
+         [union [xf-j2 j2-boss]
+                [union [xf-j2 j3-boss]
+                       [union [xf-j4 j4-boss]
+                              [union [xf-j4 j5-boss]
+                                     [union [xf-j6 j6-boss]
+                                            [xf-j6 j7-boss]]]]]]]]
+[let all-cables
+  [union [xf-j2 harness-upper]
+         [union [xf-j4 harness-fore]
+                [xf-j6 harness-wrist]]]]
+[let all-shell
+  [union [xf-j2 shell-upper-back]
+         [union [xf-j4 shell-fore-back]
+                [xf-j6 shell-wrist-back]]]]
+[let p-ring [xf-j6 ring-j7]]
+[let p-desk [bx -330.0 -420.0 -30.0 570.0 420.0 0.0]]
+
+; ------------------------------------------------------------------ assembly ----
+[assembly
+ #[[part "al-base"     p-al-base   "al6061"]
+   [part "al-turret"   p-al-turret "al6061"]
+   [part "al-upper"    p-al-upper  "al6061"]
+   [part "al-upperd"   p-al-upperd "al6061"]
+   [part "al-fore"     p-al-fore   "al6061"]
+   [part "al-yoke"     p-al-yoke   "al6061"]
+   [part "al-wrist"    p-al-wrist  "al6061"]
+   [part "al-flange"   p-al-flange "al6061"]
+   [part "motor-cans"  all-cans    "motor_can"]
+   [part "motor-boss"  all-bosses  "motor_boss"]
+   [part "harness"     all-cables  "cable_dark"]
+   [part "shell-back"  all-shell   "pa12_cutaway"]
+   [part "ring-j7"     p-ring      "accent_orange"]
+   [part "desk"        p-desk      "desk"]]
+ #[[instance "al-base_i"    "al-base"    0.0 0.0 0.0]
+   [instance "al-turret_i"  "al-turret"  0.0 0.0 0.0]
+   [instance "al-upper_i"   "al-upper"   0.0 0.0 0.0]
+   [instance "al-upperd_i"  "al-upperd"  0.0 0.0 0.0]
+   [instance "al-fore_i"    "al-fore"    0.0 0.0 0.0]
+   [instance "al-yoke_i"    "al-yoke"    0.0 0.0 0.0]
+   [instance "al-wrist_i"   "al-wrist"   0.0 0.0 0.0]
+   [instance "al-flange_i"  "al-flange"  0.0 0.0 0.0]
+   [instance "motor-cans_i" "motor-cans" 0.0 0.0 0.0]
+   [instance "motor-boss_i" "motor-boss" 0.0 0.0 0.0]
+   [instance "harness_i"    "harness"    0.0 0.0 0.0]
+   [instance "shell-back_i" "shell-back" 0.0 0.0 0.0]
+   [instance "ring-j7_i"    "ring-j7"    0.0 0.0 0.0]
+   [instance "desk_i"       "desk"       0.0 0.0 0.0]]
+ #[[fixed-joint "f_tur"   "al-base_i" 0.0 0.0 0.0 "al-turret_i"  0.0 0.0 0.0]
+   [fixed-joint "f_up"    "al-base_i" 0.0 0.0 0.0 "al-upper_i"   0.0 0.0 0.0]
+   [fixed-joint "f_upd"   "al-base_i" 0.0 0.0 0.0 "al-upperd_i"  0.0 0.0 0.0]
+   [fixed-joint "f_for"   "al-base_i" 0.0 0.0 0.0 "al-fore_i"    0.0 0.0 0.0]
+   [fixed-joint "f_yok"   "al-base_i" 0.0 0.0 0.0 "al-yoke_i"    0.0 0.0 0.0]
+   [fixed-joint "f_wri"   "al-base_i" 0.0 0.0 0.0 "al-wrist_i"   0.0 0.0 0.0]
+   [fixed-joint "f_flg"   "al-base_i" 0.0 0.0 0.0 "al-flange_i"  0.0 0.0 0.0]
+   [fixed-joint "f_cans"  "al-base_i" 0.0 0.0 0.0 "motor-cans_i" 0.0 0.0 0.0]
+   [fixed-joint "f_boss"  "al-base_i" 0.0 0.0 0.0 "motor-boss_i" 0.0 0.0 0.0]
+   [fixed-joint "f_cab"   "al-base_i" 0.0 0.0 0.0 "harness_i"    0.0 0.0 0.0]
+   [fixed-joint "f_sh"    "al-base_i" 0.0 0.0 0.0 "shell-back_i" 0.0 0.0 0.0]
+   [fixed-joint "f_ring"  "al-base_i" 0.0 0.0 0.0 "ring-j7_i"    0.0 0.0 0.0]
+   [fixed-joint "f_desk"  "al-base_i" 0.0 0.0 0.0 "desk_i"       0.0 0.0 0.0]]
+ "al-base_i"]
