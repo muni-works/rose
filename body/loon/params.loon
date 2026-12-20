@@ -79,7 +79,7 @@
 [let CHEST_RB 72.5]
 [let NECK_X 4.0]                        ; fore offset of chuk / neck mount on collar (synced with skul pro)
 [let NECK_COLLAR_R 39.0]                ; Ø78 mm ends -> Ø72 mm concave waist (51% of skul pro head width, locked with skul)
-[let CHUK_BORE_R 29.5]                  ; female chuk bore (fits Ø58.6 mm male chuk-tool)
+[let CHUK_BORE_R 30.0]                  ; Ø60.0 mm female chuk bore (1.0 mm radial clearance over skul pro Ø58.0 mm column)
 [let CHUK_OD_R 34.0]                    ; machined gunmetal chuk housing outer radius
 [let CHUK_RING_R 39.8]                  ; signature Muni orange chuk seam ring (+0.8 mm proud of Ø78 mm collar)
 [let CHUK_DEPTH 18.0]                   ; recessed chuk pocket depth below CHEST_NECK_Z
