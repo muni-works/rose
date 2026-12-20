@@ -1,0 +1,268 @@
+; hart-head hard shell & full mechanical assembly parts (3S1P P50B + hart-bms-lv rev C)
+; Single source of truth for printable STLs (case-base.stl, case-lid.stl) and assembly views
+; (closed, exploded, cutaway).
+;
+; Outer envelope: 81.0 x 69.0 x 30.0 mm (R_plan = 5.0 mm, 1.8 mm uniform walls, zero-support FDM/MJF)
+;   - Bottom tub (case-base): Z = 0.0 .. 18.0 mm + internal pilot tongue Z = 18.0 .. 19.6 mm (inset 1.95..2.95)
+;                             + +X XT30 lower closure sill Z = 18.0 .. 22.0 mm
+;   - Belt-line shadow seam:  Z = 18.0 .. 18.5 mm (0.5 mm crisp dark architectural reveal around perimeter)
+;   - Top lid (case-lid):     Z = 18.5 .. 30.0 mm (slips directly over base pilot tongue; +X U-notch for XT30
+;                             opens to the parting seam so lid prints upside-down on Z=30 with ZERO supports)
+;   - Fasteners:              4 x M2x20 socket screws from underside into 4 x M2 brass heat-set inserts
+;                             at (3.1, 5.0), (3.1, 64.0), (77.9, 5.0), (77.9, 64.0) -- clear of all cells
+;   - Internal core:          3 x 21700 P50B (X=5.5..75.5, Y_c=13.5/34.5/55.5, Z_c=12.0)
+;   - BMS PCB:                hart-bms-lv rev C (66.0 x 20.0 x 1.6 mm, X=10.0..76.0, Y=24.5..44.5, Z=23.1..24.7)
+;                             Exact KiCad -> 3D map: X = 10.0 + kx, Y = 44.5 - ky
+;
+; CMF (Muni "One Flame", head/CMF.md + battery/DESIGN.md):
+;   - Shell: matte satin black PA12 MJF / PC-ABS (#121213)
+;   - Accent: Power Amber (#ffd400) ONLY on functional touchpoints (tactile wake button + -X polarity key)
+;   - Trim: brushed dark anodized crown spec plate, smoked lightpipe + 4 green LEDs, white Gore PTFE vent
+
+; ---- exact manifold rounded-rectangle extrusion helpers ----
+[let CS #[1.000000 0.965926 0.866025 0.707107 0.500000 0.258819 0.000000]]
+
+[let rr-segs [fn [cu cv a b r]
+  [let ua [- [+ cu a] r]] [let ub [+ [- cu a] r]]
+  [let va [- [+ cv b] r]] [let vb [+ [- cv b] r]]
+  [let pu [fn [ox sx k fwd] [+ ox [* sx r [nth CS [if fwd k [- 6 k]]]]]]]
+  [let pv [fn [oy sy k fwd] [+ oy [* sy r [nth CS [if fwd [- 6 k] k]]]]]]
+  [let q [fn [ox oy sx sy fwd]
+    [map [fn [k] [line [pu ox sx k fwd] [pv oy sy k fwd] [pu ox sx [+ k 1] fwd] [pv oy sy [+ k 1] fwd]]] [range 0 6]]]]
+  [flatten #[
+    #[[line [+ cu a] vb [+ cu a] va]] [q ua va 1.0 1.0 true]
+    #[[line ua [+ cv b] ub [+ cv b]]] [q ub va -1.0 1.0 false]
+    #[[line [- cu a] va [- cu a] vb]] [q ub vb -1.0 -1.0 true]
+    #[[line ub [- cv b] ua [- cv b]]] [q ua vb 1.0 -1.0 false]]]]]
+
+[let bx [fn [x0 y0 z0 x1 y1 z1]
+  [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+
+; Master shell dimensions
+[let L 81.0] [let W 69.0] [let H 30.0]
+[let CX 40.5] [let CY 34.5]
+[let R-plan 5.0]
+[let Wall 1.8]
+[let Z-split 18.0]
+[let Z-gap   0.5]
+[let Z-lid0  [+ Z-split Z-gap]]
+
+; Exact manifold vertical rounded-rect prism at z0..z0+h, inset d from outer envelope
+[let rbox [fn [z0 h d]
+  [let r [max #[[- R-plan d] 1.0]]]
+  [let sk [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 [rr-segs CX CY [- CX d] [- CY d] r]]]
+  [extrude 0.0 0.0 h sk]]]
+
+; ---- 4 corner boss coordinates (clear of cells X=5.5..75.5 and inside R_plan=5.0) ----
+[let bosses #[#[3.1 5.0] #[3.1 64.0] #[77.9 5.0] #[77.9 64.0]]]
+[let union-all [fn [xs]
+  [fold [nth xs 0] [fn [acc item] [union acc item]] [slice xs 1 [len xs]]]]]
+
+; ============================================================================
+; 1. BOTTOM SHELL (case-base.stl) -- prints flat on Z=0 with ZERO supports
+; ============================================================================
+[let base-outer   [rbox 0.0 Z-split 0.0]]
+[let base-cavity  [rbox 1.5 [+ Z-split 1.0] Wall]]
+[let base-tub     [difference base-cavity base-outer]]
+
+; Internal stepped pilot tongue (Z=16.8..19.5, inset 1.95..2.95 mm -> slips directly inside lid Wall=1.8 with 0.15 mm clearance)
+; Overlaps 1.2 mm into base wall via thickened shelf (Z=16.8..18.0, inset 1.4..2.95) for 100% solid manifold join
+[let shelf-out    [rbox 16.5 1.5 1.2]]
+[let shelf-in     [rbox 16.3 2.0 2.95]]
+[let base-shelf   [difference shelf-in shelf-out]]
+[let tongue-out   [rbox 17.5 2.0 1.95]]
+[let tongue-in    [rbox 17.3 2.4 2.95]]
+[let tongue-raw   [union base-shelf [difference tongue-in tongue-out]]]
+; Clear tongue around +X XT30 lower sill and 4 corner bosses
+[let tongue-cut-xt [bx 76.5 22.0 16.0 82.0 38.5 20.5]]
+[let tongue-boss-cuts [union-all [map [fn [b]
+  [translate [nth b 0] [nth b 1] 16.0 [cylinder 2.6 4.5]]] bosses]]]
+[let base-tongue  [difference [union tongue-cut-xt tongue-boss-cuts] tongue-raw]]
+
+; +X lower closure sill (Z=17.5..22.0, inset 0.4 mm behind outer face so the 0.5 mm belt-line shadow reveal reads cleanly)
+[let base-xt-sill [bx [- L Wall] 23.0 17.5 [- L 0.4] 37.4 22.0]]
+
+; Internal transverse cell cradle ribs at X=18.0, 40.5, 63.0 capped at Z=7.4 mm (wide 2.8 mm valley crests, zero thin spikes)
+[let rib-xs #[18.0 40.5 63.0]]
+[let rib-raw [union-all [map [fn [rx]
+  [bx [- rx 1.0] 1.4 1.2 [+ rx 1.0] [- W 1.4] 7.4]] rib-xs]]]
+[let cell-cut-1 [translate 4.0 13.5 12.0 [rotate 0.0 90.0 0.0 [cylinder 10.65 73.0]]]]
+[let cell-cut-2 [translate 4.0 34.5 12.0 [rotate 0.0 90.0 0.0 [cylinder 10.65 73.0]]]]
+[let cell-cut-3 [translate 4.0 55.5 12.0 [rotate 0.0 90.0 0.0 [cylinder 10.65 73.0]]]]
+[let cell-cuts  [union [union cell-cut-1 cell-cut-2] cell-cut-3]]
+[let base-ribs  [difference cell-cuts rib-raw]]
+
+; 4 corner M2 screw bosses (solid cylinders Z=1.0..18.0, Ø2.2 mm M2 clearance bore + Ø3.8 mm bottom socket counterbore < 4 mm bridge)
+[let base-boss-solids [union-all [map [fn [b]
+  [translate [nth b 0] [nth b 1] 1.0 [cylinder 2.15 [- Z-split 1.0]]]] bosses]]]
+[let base-screw-bores [union-all [map [fn [b]
+  [union
+    [translate [nth b 0] [nth b 1] -0.5 [cylinder 1.15 [+ Z-split 1.5]]]
+    [translate [nth b 0] [nth b 1] -0.2 [cylinder 1.90 2.0]]]] bosses]]]
+
+; Functional exterior features on base (all support-free for Z-up printing):
+;  - Functional Ø2.0 mm Gore PTFE vent breather hole on -Y wall (X=14.0, Z=10.0) -- adhesive vent disc mounts flush over hole
+[let vent-pocket [translate 14.0 -0.2 10.0 [rotate -90.0 0.0 0.0 [cylinder 1.0 2.4]]]]
+;  - Thinned 1.1 mm burst-relief recess on +Y wall (X=24..57, Z=6.5..13.5, 0.35 mm shallow step)
+[let relief-cut  [bx 24.0 [- W 0.35] 6.5 57.0 [+ W 0.4] 13.5]]
+;  - Two narrow 3.2 mm underside bay guide datum grooves (< 4.0 mm bridge limit, zero supports!)
+[let rail-cut-1  [bx 12.0 13.0 -0.2 69.0 16.2 0.6]]
+[let rail-cut-2  [bx 12.0 52.8 -0.2 69.0 56.0 0.6]]
+;  - Shallow -X end latch keeper recess (X=0..0.35, Y=25.5..43.5, Z=10.0..15.0) for Power Amber key insert
+[let latch-cut   [bx -0.3 25.5 10.0 0.35 43.5 15.0]]
+
+[let base-cuts   [union-all #[base-screw-bores vent-pocket relief-cut rail-cut-1 rail-cut-2 latch-cut]]]
+[let g-case-base [difference base-cuts [union-all #[base-tub base-tongue base-xt-sill base-ribs base-boss-solids]]]]
+
+; ============================================================================
+; 2. TOP LID (case-lid.stl) -- prints upside-down flat on Z=30 crown, ZERO supports
+; ============================================================================
+[let lid-outer   [rbox Z-lid0 [- H Z-lid0] 0.0]]
+[let lid-cavity  [rbox [- Z-lid0 0.6] [- [- H 1.8] [- Z-lid0 0.6]] Wall]]
+[let lid-cap     [difference lid-cavity lid-outer]]
+
+; 4 internal M2 brass heat-set insert bosses (Z=18.7..28.8 -> overlaps cleanly into roof, non-coplanar with Z=18.5 rim)
+[let lid-boss-solids [union-all [map [fn [b]
+  [translate [nth b 0] [nth b 1] [+ Z-lid0 0.2] [cylinder 2.25 [- [- H 1.2] [+ Z-lid0 0.2]]]]] bosses]]]
+[let lid-insert-bores [union-all [map [fn [b]
+  [translate [nth b 0] [nth b 1] [- Z-lid0 0.4] [cylinder 1.6 6.8]]] bosses]]]
+
+; Internal PCB hold-down compression ribs clamping bare PCB edges at Z=24.85 (overlaps cleanly into roof, clear of all ICs)
+[let pcb-rib-1 [bx 20.5 24.8 24.85 22.5 27.6 [- H 1.2]]]
+[let pcb-rib-2 [bx 58.5 41.4 24.85 60.5 44.2 [- H 1.2]]]
+[let lid-pcb-ribs [union pcb-rib-1 pcb-rib-2]]
+
+; Functional lid cutouts aligned to exact hart-bms-lv rev C footprints (X = 10+kx, Y = 44.5-ky):
+;  - +X XT30PW(2+2)-M U-notch opening cleanly down to the Z=18.5 parting seam (prints upside-down with ZERO bridges!)
+[let xt-notch   [bx 77.5 23.0 18.0 82.0 37.4 27.4]]
+;  - Top tactile wake button bore over SW1 (kx=41.8, ky=12.4 -> X=51.8, Y=32.1)
+[let btn-bore   [translate 51.8 32.1 26.5 [cylinder 2.7 4.2]]]
+;  - Top 4-LED SoC fuel gauge window over D8/D10/D11/D12 (X=67.6..74.2, Y=25.45)
+[let led-slot   [bx 66.2 24.2 26.5 75.6 26.7 30.8]]
+;  - Subtle -X polarity/pull accent U-notch (opens down to Z=18.5 -> zero bridge!)
+[let accent-cut [bx -0.3 25.5 18.0 0.7 43.5 24.5]]
+
+; Apply subtractions sequentially against clean BRep solid (avoids overlapping multi-tool coplanar artifacts)
+[let lid-solid  [union [union lid-cap lid-boss-solids] lid-pcb-ribs]]
+[let g-case-lid [difference accent-cut [difference led-slot [difference btn-bore [difference xt-notch [difference lid-insert-bores lid-solid]]]]]]
+
+; ============================================================================
+; 3. EXTERIOR TRIM, ACCENTS & FASTENERS
+; ============================================================================
+; Power Amber (#ffd400) flush tactile wake/SoC button cap + internal plunger touching SW1 (Z=25.3)
+[let btn-cap    [translate 51.8 32.1 29.55 [cylinder 2.55 0.65]]]
+[let btn-stem   [translate 51.8 32.1 25.35 [cylinder 1.4  4.3]]]
+[let btn-flange [translate 51.8 32.1 27.4  [cylinder 3.2  0.7]]]
+[let g-button   [union [union btn-cap btn-stem] btn-flange]]
+
+; Power Amber (#ffd400) functional polarity/release accent keys on -X end (base + lid aligned across shadow seam)
+[let key-base   [bx 0.0 25.8 10.2 0.8 43.2 14.8]]
+[let key-lid    [bx 0.0 25.8 19.0 0.8 43.2 24.2]]
+[let g-accent   [union key-base key-lid]]
+
+; Smoked polycarbonate 4-LED lightpipe frame + 4 crisp green LED pips
+[let g-lp-frame [bx 66.3 24.3 28.0 75.5 26.6 30.05]]
+[let g-lp-pips  [union-all [map [fn [lx] [translate lx 25.45 29.5 [cylinder 0.55 0.65]]] #[67.6 69.8 72.0 74.2]]]]
+
+; White Gore Ø8 mm adhesive PTFE pressure-equalization disc mounted flush on -Y exterior wall over Ø2 mm breather
+[let g-vent     [translate 14.0 -0.35 10.0 [rotate -90.0 0.0 0.0 [cylinder 3.9 0.38]]]]
+
+; Brushed dark anodized aluminum laser-etched spec nameplate applied on flat crown (0.3 mm thin)
+[let g-plate    [bx 11.0 19.0 30.0 42.0 50.0 30.3]]
+
+; 4 x M2x4 knurled brass heat-set inserts seated inside lid bosses
+[let g-inserts  [union-all [map [fn [b]
+  [difference
+    [translate [nth b 0] [nth b 1] 18.4 [cylinder 0.9 4.5]]
+    [translate [nth b 0] [nth b 1] 18.6 [cylinder 1.55 4.0]]]] bosses]]]
+
+; 4 x M2x20 stainless/black-oxide socket cap screws entering from underside into lid brass inserts
+[let g-screws   [union-all [map [fn [b]
+  [union
+    [translate [nth b 0] [nth b 1] 0.05 [cylinder 1.8 1.75]]
+    [translate [nth b 0] [nth b 1] 1.75 [cylinder 1.0 19.5]]]] bosses]]]
+
+; ============================================================================
+; 4. INTERNAL 3S1P P50B CELL CORE + COMPLETE ZERO-FLOATING INTERCONNECTS
+; ============================================================================
+; 3 x 21700 Molicel P50B: X=5.5..75.5, Y_c=13.5, 34.5, 55.5, Z_c=12.0 (Z=1.5..22.5)
+[let c1 [translate 5.5 13.5 12.0 [rotate 0.0 90.0 0.0 [cylinder 10.5 70.0]]]]
+[let c2 [translate 5.5 34.5 12.0 [rotate 0.0 90.0 0.0 [cylinder 10.5 70.0]]]]
+[let c3 [translate 5.5 55.5 12.0 [rotate 0.0 90.0 0.0 [cylinder 10.5 70.0]]]]
+[let g-cells [union [union c1 c2] c3]]
+
+; 0.25 x 8.0 mm pure nickel bridges + folded B+ (c3+) and B- (c1- -> J1 B_NEG) tabs
+[let ni-b1-link [bx 75.55 9.5  8.0 75.80 38.5 16.0]]
+[let ni-b3-vert [bx 75.55 51.5 8.0   75.80 59.5 22.80]]
+[let ni-b3-fold [bx 67.5  51.5 22.55 75.80 59.5 22.80]]
+[let ni-b2-link [bx 5.20  30.5 8.0 5.45  59.5 16.0]]
+[let ni-b0-vert [bx 5.20  9.5  8.0   5.45  17.5 22.80]]
+[let ni-b0-flat [bx 5.20  9.5  22.55 13.8  24.7 22.80]]
+[let ni-b0-step [bx 11.0  24.45 22.55 13.8 24.70 25.00]]
+[let ni-b0-land [bx 11.0  24.45 24.75 13.8 32.0  25.00]]
+[let g-nickel [union-all #[ni-b1-link ni-b3-vert ni-b3-fold ni-b2-link ni-b0-vert ni-b0-flat ni-b0-step ni-b0-land]]]
+
+; Kapton + fishpaper insulation barriers under PCB, B+ land, and B- tab
+[let ins-main [bx 6.0  23.0 22.55 74.5 46.0 23.05]]
+[let ins-c3   [bx 66.0 48.5 22.40 75.5 61.5 22.58]]
+[let ins-c1   [bx 5.3  8.0  22.40 14.5 23.5 22.58]]
+[let g-insul  [union [union ins-main ins-c3] ins-c1]]
+
+; 16 AWG red silicone B+ return lead from c3+ folded land along c2/c3 valley (Y=47.0) to J1 CELL_P (X=12.4, Y=34.3)
+[let bplus-e1   [translate 69.5 47.0 23.6 [rotate -90.0 0.0 0.0 [cylinder 1.1 8.5]]]]
+[let bplus-run  [translate 12.4 47.0 23.6 [rotate 0.0 90.0 0.0  [cylinder 1.1 57.5]]]]
+[let bplus-up   [translate 12.4 47.0 23.6 [cylinder 1.1 1.6]]]
+[let bplus-land [translate 12.4 34.3 25.1 [rotate -90.0 0.0 0.0 [cylinder 1.1 13.0]]]]
+[let g-bplus    [union-all #[bplus-e1 bplus-run bplus-up bplus-land]]]
+
+; 26 AWG balance sense leads into J2 JST-GH (X=17.0, Y=42.0, Z=25.8)
+[let b1-rise [translate 75.2 24.0 12.5 [cylinder 0.5 9.8]]]
+[let b1-run  [translate 16.0 24.0 22.1 [rotate 0.0 90.0 0.0 [cylinder 0.5 59.5]]]]
+[let b1-up   [translate 16.0 24.0 22.1 [cylinder 0.5 3.6]]]
+[let b1-in   [translate 16.0 24.0 25.6 [rotate -90.0 0.0 0.0 [cylinder 0.5 18.5]]]]
+[let g-sense-b1 [union-all #[b1-rise b1-run b1-up b1-in]]]
+
+[let b2-rise [translate 5.6  45.0 15.0 [cylinder 0.5 11.0]]]
+[let b2-run  [translate 5.6  45.0 25.8 [rotate 0.0 90.0 0.0 [cylinder 0.5 12.5]]]]
+[let b2-in   [translate 18.0 42.2 25.8 [rotate -90.0 0.0 0.0 [cylinder 0.5 3.0]]]]
+[let g-sense-b2 [union-all #[b2-rise b2-run b2-in]]]
+
+[let ntc-bead [bx 38.0 45.2 22.0 40.6 47.2 23.4]]
+[let ntc-run  [translate 20.0 45.5 22.5 [rotate 0.0 90.0 0.0 [cylinder 0.45 18.5]]]]
+[let ntc-up   [translate 20.0 45.5 22.5 [cylinder 0.45 3.4]]]
+[let ntc-in   [translate 20.0 42.2 25.8 [rotate -90.0 0.0 0.0 [cylinder 0.45 3.5]]]]
+[let g-ntc    [union-all #[ntc-bead ntc-run ntc-up ntc-in]]]
+
+; ============================================================================
+; 5. POPULATED hart-bms-lv rev C PCB (66.0 x 20.0 x 1.6 mm)
+;    X = 10.0 + kx, Y = 44.5 - ky, Z = 23.1 .. 24.7 mm
+; ============================================================================
+[let g-pcb [bx 10.0 24.5 23.1 76.0 44.5 24.7]]
+
+[let pad-j1p [bx 11.1 33.2 24.71 13.7 35.4 24.79]]
+[let pad-j1n [bx 11.1 30.2 24.71 13.7 32.4 24.79]]
+[let pad-b1  [bx 28.5 42.8 24.71 31.5 44.3 24.79]]
+[let pad-b2  [bx 52.3 42.8 24.71 55.3 44.3 24.79]]
+[let pad-b3  [bx 63.1 42.8 24.71 66.1 44.3 24.79]]
+[let g-pads  [union-all #[pad-j1p pad-j1n pad-b1 pad-b2 pad-b3]]]
+
+[let ic-u1   [bx 30.0 34.8 24.7 37.0 41.8 25.7]]
+[let ic-u3   [bx 40.5 36.0 24.7 47.5 43.0 25.6]]
+[let ic-u5   [bx 53.8 26.0 24.7 57.8 30.0 25.5]]
+[let ind-l1  [bx 60.9 36.7 24.7 66.2 42.2 26.7]]
+[let fuse-f1 [bx 15.0 26.7 24.7 21.1 29.3 27.2]]
+[let sw-sw1  [bx 50.3 30.8 24.7 53.3 33.4 25.4]]
+[let g-ics   [union-all #[ic-u1 ic-u3 ic-u5 ind-l1 fuse-f1 sw-sw1]]]
+
+[let g-jst   [bx 13.5 40.0 24.7 24.0 44.2 27.7]]
+
+[let xt-body [bx 70.5 23.2 22.2 80.7 37.2 27.2]]
+[let xt-cave [bx 76.2 24.2 23.0 81.0 36.2 26.4]]
+[let g-xt30  [difference xt-cave xt-body]]
+[let xt-p1   [translate 76.0 27.2 24.7 [rotate 0.0 90.0 0.0 [cylinder 0.95 4.2]]]]
+[let xt-p2   [translate 76.0 33.2 24.7 [rotate 0.0 90.0 0.0 [cylinder 0.95 4.2]]]]
+[let xt-s1   [translate 76.0 29.5 24.7 [rotate 0.0 90.0 0.0 [cylinder 0.45 3.6]]]]
+[let xt-s2   [translate 76.0 31.0 24.7 [rotate 0.0 90.0 0.0 [cylinder 0.45 3.6]]]]
+[let g-xt-pins [union-all #[xt-p1 xt-p2 xt-s1 xt-s2]]]
+
+[let g-leds  [union-all [map [fn [lx] [bx [- lx 0.8] 24.95 24.7 [+ lx 0.8] 25.95 25.4]] #[67.6 69.8 72.0 74.2]]]]
