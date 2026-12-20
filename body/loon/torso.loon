@@ -126,7 +126,7 @@
   [let ta [/ [- z_arm CHEST_ZB] H_col]]
   [let z_top CLAVICLE_Z]
   [let H_tot [- z_top CHEST_ZB]]
-  [let n_rings 46]
+  [let n_rings 32]
   [let rings [map [fn [i]
     [let u [+ 0.008 [* 0.992 [/ [* 1.0 i] n_rings]]]]
     [let z [+ CHEST_ZB [* u H_tot]]]
@@ -137,7 +137,11 @@
     [let s_rib [smoothstep [/ [- tc 0.16] [- 0.56 0.16]]]]
     [let w_col [* FLANK_Y [+ CHEST_WCOL [* [- 1.0 CHEST_WCOL] s_rib]]]]
     [let xa_col [* CHEST_X0 [+ 0.93 [* 0.07 s_rib]]]]
-    [let xb_col [* CHEST_X1 [+ 0.84 [* 0.16 [smoothstep [/ tc 0.68]]]]]]
+    ; Front chest contour: swells subtly into a sculpted pec crest around z_pec = SHOULDER_Z - 8 (430 mm)
+    [let z_pec [- SHOULDER_Z 8.0]]
+    [let xb_base [* CHEST_X1 [+ 0.84 [* 0.16 [smoothstep [/ tc 0.68]]]]]]
+    [let pec_swell [* 4.5 [smoothstep [/ [- z 330.0] [- z_pec 330.0]]]]]
+    [let xb_col [+ xb_base pec_swell]]
     ; U-hem at bottom (t < 0.20)
     [let f_bot [if [< t 0.20]
       [do
@@ -147,16 +151,21 @@
     [let w_lo  [* w_col f_bot]]
     [let xa_lo [* xa_col [+ 0.70 [* 0.30 f_bot]]]]
     [let xb_lo [* xb_col [+ 0.70 [* 0.30 f_bot]]]]
-    [let cx_lo [/ [+ xa_lo xb_lo] 2.0]]
-    [let ax_lo [/ [- xb_lo xa_lo] 2.0]]
     [let n_lo  [+ 2.6 [* 0.6 [min2 1.0 [* 2.0 tc]]]]]
-    ; Gentle clavicle roll-off above SHOULDER_Z + 44 (z = 478..520)
-    [let s_top [smoothstep [/ [- z [+ SHOULDER_Z 44.0]] [- z_top [+ SHOULDER_Z 44.0]]]]]
-    [let cx [+ cx_lo [* s_top [- NECK_X cx_lo]]]]
-    [let ax [+ ax_lo [* s_top [- 66.0 ax_lo]]]]
-    [let w  [+ w_lo  [* s_top [- 74.0 w_lo]]]]
-    [let n  [+ n_lo  [* s_top [- 2.2  n_lo]]]]
-    [superellipse-sketch-z z cx 0.0 ax w n 48]]
+    ; Lower pec-ledge break on front (z = 430 -> 520 mm) reminiscent of Booster K1's angled upper chest,
+    ; while back (z = 472 -> 520 mm) and flanks (z = 478 -> 520 mm) stay full through the J1 shoulder bezel.
+    [let s_front [smoothstep [/ [- z z_pec] [- z_top z_pec]]]]
+    [let s_back  [smoothstep [/ [- z [+ SHOULDER_Z 34.0]] [- z_top [+ SHOULDER_Z 34.0]]]]]
+    [let s_lat   [smoothstep [/ [- z [+ SHOULDER_Z 40.0]] [- z_top [+ SHOULDER_Z 40.0]]]]]
+    [let xb_top [+ NECK_X 58.0]]
+    [let xa_top [- NECK_X 58.0]]
+    [let xb [+ xb_lo [* s_front [- xb_top xb_lo]]]]
+    [let xa [+ xa_lo [* s_back  [- xa_top xa_lo]]]]
+    [let cx [/ [+ xa xb] 2.0]]
+    [let ax [/ [- xb xa] 2.0]]
+    [let w  [+ w_lo  [* s_lat [- 74.0 w_lo]]]]
+    [let n  [+ n_lo  [* s_front [- 2.2 n_lo]]]]
+    [superellipse-sketch-z z cx 0.0 ax w n 36]]
     [range 0 [+ n_rings 1]]]]
   [loft rings]]]
 
