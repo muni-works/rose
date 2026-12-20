@@ -68,32 +68,32 @@
   #["1" "+3V3" "2" "SWDIO" "3" "SWCLK" "4" "GND"]]
 
 ;; ==== 2.13" BWR E-Ink panel (GDEY0213Z98, SSD1680) + 24-pin 0.5 mm FPC socket ====
-;; Standard Good Display SSD1680 reference boost network (verify pin-by-pin vs GDEY0213Z98 PDF before fab).
+;; Verified pin-by-pin vs GDEY0213Z98 datasheet Section 5 (BS1=L -> 4-wire SPI).
 [part "J3" "Connector_Generic_MountingPin:Conn_01x24_MountingPin" "FH12-24S-0.5SH(55) (GDEY0213Z98)" "Connector_FFC-FPC:Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal"
-  #["1" "NC_J3_1" "2" "EPD_GDR" "3" "EPD_RESE" "4" "EPD_VGL" "5" "EPD_VGH" "6" "EPD_TSCL"
+  #["1" "NC_J3_1" "2" "EPD_GDR" "3" "EPD_RESE" "4" "NC_J3_4" "5" "EPD_VSH2" "6" "EPD_TSCL"
     "7" "EPD_TSDA" "8" "GND" "9" "EPD_BUSY" "10" "EPD_RST" "11" "EPD_DC" "12" "EPD_CS"
     "13" "EPD_SCK" "14" "EPD_MOSI" "15" "+3V3" "16" "+3V3" "17" "GND" "18" "EPD_VDD"
-    "19" "EPD_VPP" "20" "EPD_VSH1" "21" "EPD_PREVGH" "22" "EPD_VSH2" "23" "EPD_PREVGL" "24" "EPD_VCOM" "MP" "GND"]]
+    "19" "EPD_VPP" "20" "EPD_VSH1" "21" "EPD_PREVGH" "22" "EPD_VSL" "23" "EPD_PREVGL" "24" "EPD_VCOM" "MP" "GND"]]
 
-[part "Q1" "Transistor_FET:2N7002" "DMG2302UK (boost FET, OPEN)" "Package_TO_SOT_SMD:SOT-23"
+[part "Q1" "Transistor_FET:2N7002" "AO3400A (boost FET)" "Package_TO_SOT_SMD:SOT-23"
   #["1" "EPD_GDR" "2" "EPD_RESE" "3" "EPD_SW"]]
-[part "R1" "Device:R" "0.47 1% (sense)" R0603 #["1" "EPD_RESE" "2" "GND"]]
+[part "R1" "Device:R" "2.2 1% (RESE)" R0603 #["1" "EPD_RESE" "2" "GND"]]
 [part "R3" "Device:R" "10k" R0402 #["1" "EPD_GDR" "2" "GND"]]
-[part "L1" "Device:L" "47uH 0.5A (boost, OPEN)" "Inductor_SMD:L_0805_2012Metric"
+[part "L1" "Device:L" "47uH 0.5A (CDRH2D18/PNR3015)" "Inductor_SMD:L_0805_2012Metric"
   #["1" "+3V3" "2" "EPD_SW"]]
-[part "D1" "Device:D_Schottky" "MBR0530 (boost)" SOD323 #["1" "EPD_PREVGH" "2" "EPD_SW"]]
-[part "D2" "Device:D_Schottky" "MBR0530 (charge pump)" SOD323 #["1" "EPD_C_MID" "2" "EPD_PREVGL"]]
-[part "D3" "Device:D_Schottky" "MBR0530 (clamp)" SOD323 #["1" "GND" "2" "EPD_C_MID"]]
+[part "D1" "Device:D_Schottky" "MBR0530T1G (boost)" SOD323 #["1" "EPD_PREVGH" "2" "EPD_SW"]]
+[part "D2" "Device:D_Schottky" "MBR0530T1G (charge pump)" SOD323 #["1" "EPD_C_MID" "2" "EPD_PREVGL"]]
+[part "D3" "Device:D_Schottky" "MBR0530T1G (clamp)" SOD323 #["1" "GND" "2" "EPD_C_MID"]]
 
 [cfp "C3" "1u 50V" C0603 "EPD_SW" "EPD_C_MID"]
 [cfp "C4" "1u 50V" C0603 "EPD_PREVGH" "GND"]
 [cfp "C5" "1u 50V" C0603 "EPD_PREVGL" "GND"]
-[cfp "C6" "1u 25V" C0603 "EPD_VGH" "GND"]
-[cfp "C7" "1u 25V" C0603 "EPD_VGL" "GND"]
+[cfp "C6" "1u 25V" C0603 "EPD_VSL" "GND"]
+[cfp "C7" "1u 25V" C0603 "EPD_VSH2" "GND"]
 [cfp "C8" "1u 25V" C0603 "EPD_VSH1" "GND"]
-[cfp "C9" "1u 25V" C0603 "EPD_VSH2" "GND"]
-[cfp "C10" "1u 25V" C0603 "EPD_VCOM" "GND"]
-[cfp "C15" "1u 10V" C0603 "EPD_VDD" "GND"]
+[cfp "C9" "1u 25V" C0603 "EPD_VDD" "GND"]
+[cfp "C10" "1u 25V X7R" C0603 "EPD_VCOM" "GND"]
+[cfp "C15" "1u 10V" C0603 "+3V3" "GND"]
 [cfp "C16" "1u 10V" C0603 "EPD_VPP" "GND"]
 [cfp "C17" "100n" C0402 "+3V3" "GND"]
 
@@ -127,15 +127,15 @@
 [EcadPlaceBack "U2" 64.00 22.00 0.0]
 [EcadPlaceBack "C1" 64.00 18.50 0.0]
 [EcadPlaceBack "C2" 64.00 25.50 0.0]
-[EcadPlaceBack "U1" 42.50 28.00 270.0]
+[EcadPlaceBack "U1" 44.50 28.00 270.0]
 [EcadPlaceBack "C12" 35.00 25.00 0.0]
-[EcadPlaceBack "C13" 35.00 29.00 0.0]
+[EcadPlaceBack "C13" 33.50 29.00 0.0]
 [EcadPlaceBack "C14" 35.00 33.00 0.0]
 [EcadPlaceBack "R2" 35.00 36.50 0.0]
 [EcadPlaceBack "J4" 42.50 47.00 90.0]
 
 ;; E-Ink FPC socket + SSD1680 boost network on B.Cu (left edge, panel wraps from F.Cu)
-[EcadPlaceBack "J3" 11.00 28.00 90.0]
+[EcadPlaceBack "J3" 12.00 28.00 90.0]
 [EcadPlaceBack "Q1" 19.00 10.50 0.0]
 [EcadPlaceBack "R1" 24.50 10.50 0.0]
 [EcadPlaceBack "R3" 24.50 13.50 0.0]
@@ -146,11 +146,11 @@
 [EcadPlaceBack "C3" 29.00 10.50 0.0]
 [EcadPlaceBack "C4" 29.00 19.00 0.0]
 [EcadPlaceBack "C5" 19.00 39.50 0.0]
-[EcadPlaceBack "C6" 17.50 24.25 0.0]
+[EcadPlaceBack "C6" 24.50 35.50 0.0]
 [EcadPlaceBack "C7" 29.50 39.50 0.0]
 [EcadPlaceBack "C8" 19.00 44.00 0.0]
 [EcadPlaceBack "C9" 24.50 44.00 0.0]
 [EcadPlaceBack "C10" 29.50 44.00 0.0]
 [EcadPlaceBack "C15" 14.00 10.50 0.0]
-[EcadPlaceBack "C16" 14.00 14.50 0.0]
-[EcadPlaceBack "C17" 42.50 19.50 0.0]
+[EcadPlaceBack "C16" 14.00 16.50 0.0]
+[EcadPlaceBack "C17" 44.50 18.50 0.0]
