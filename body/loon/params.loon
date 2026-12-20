@@ -69,17 +69,18 @@
 [let R_COLLAR 88.0]                     ; max(drum_r, 85) + 3
 [let CHEST_ZB [- WAIST_LEAN_Z [* 0.55 RS04_D]]]          ; 132.148
 [let CHEST_Z1 [+ SHOULDER_Z R_COLLAR]]                   ; 522.26 (shoulder collar crown)
-[let CHEST_TRAP_H 38.0]                                  ; sculpted trapezius/clavicle rise above shoulder crown
-[let CHEST_NECK_Z [+ CHEST_Z1 CHEST_TRAP_H]]             ; 560.26 (top of lofted neck collar / chuk seat)
-[let SHOULDER_VARIANT "narrow_trap"]                     ; "standard" | "narrow_trap" (seam-free rounded cap + narrower trap slope)
+[let CLAVICLE_Z 520.0]                                   ; low clavicle crown (+15.7 mm above 504.3 mm deltoid top)
+[let CHEST_NECK_Z 536.0]                                 ; top of concave neck flare / chuk seat (54 mm exposed neck to skul v3 chin)
+[let SHOULDER_VARIANT "low_clavicle"]                    ; "low_clavicle" | "narrow_trap" | "standard"
 [let CHEST_X0 -101.0]                                    ; +4 mm rear wall over waist-socket sphere (eliminates rear pinhole)
 [let CHEST_X1 117.0]
-[let CHEST_WCOL 0.97]
+[let CHEST_WCOL 0.86]                                    ; subtle ~14% rib-to-waist taper (250 mm lower ribs -> 291 mm below J1 bezel)
 [let CHEST_RB 72.5]
-[let NECK_X 8.0]                        ; fore offset of chuk / neck mount on lofted collar
+[let NECK_X 8.0]                        ; fore offset of chuk / neck mount on collar
+[let NECK_COLLAR_R 46.0]                ; Ø92 mm circular mid-neck (60% of skul v3 153.7 mm head width)
 [let CHUK_BORE_R 29.5]                  ; female chuk bore (fits Ø58.6 mm male chuk-tool)
 [let CHUK_OD_R 34.0]                    ; machined gunmetal chuk housing outer radius
-[let CHUK_RING_R 36.0]                  ; signature Muni orange chuk accent ring outer radius
+[let CHUK_RING_R 47.0]                  ; signature Muni orange chuk seam ring (+1.0 mm proud of Ø92 mm collar)
 [let CHUK_DEPTH 18.0]                   ; recessed chuk pocket depth below CHEST_NECK_Z
 [let NECK_OPEN_R CHUK_BORE_R]
 [let NECK_BEZEL_R CHUK_OD_R]
