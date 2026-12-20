@@ -1,0 +1,374 @@
+; lymb_v11_folded -- folded 3.175 mm (1/8") 5052-H32 aluminum C-channel skeleton (zero welds, zero T-slots).
+;
+; Baseline folded architecture:
+;   - Actuators stepped down where torque budget allows:
+;       J1: RS03 (was RS04; desk yaw, -540 g, 8x M4 Ø98 stator, 6x M4 Ø30.36 output)
+;       J2: RS04 (shoulder pitch, 10x M4 Ø106 stator, 8x M5 Ø36 output)
+;       J3: RS03 (upper-arm roll, 8x M4 Ø98 front lugs, 6x M4 Ø30.36 output)
+;       J4: RS03 (elbow pitch, 8x M4 Ø98 front lugs, 6x M4 Ø30.36 output)
+;       J5: RS00 (was RS02; forearm roll, -70 g moving, 4x M3 Ø38 back, 6x M3 Ø27 output)
+;       J6: RS02 (wrist pitch, 4x M4 Ø52 back, 6x M4 Ø24 output)
+;       J7: RS00 (tool roll, 4x M3 Ø38 back, 6x M3 FHCS Ø27 -> 6.5 mm CNC ISO-50 flange)
+;   - 7 single-piece laser-cut + CNC-press-brake folded 3.175 mm 5052-H32 parts (R_in = 3.2 mm, R_out = 6.375 mm):
+;       1. Base hat-channel (116x116 mm top deck for J1 RS03 Ø98 BCD + 45 mm legs + desk feet)
+;       2. J1->J2 Turret U-bracket (48 mm wide base for J1 RS03 Ø30.36 BCD, bent 90 deg up into J2 cheeks)
+;       3. J2->J3 Upper proximal C-channel L-bracket (with 10 mm top/bottom stiffening return flanges)
+;       4. J3->J4 Upper distal C-channel L-bracket (with 10 mm top/bottom stiffening return flanges)
+;       5. J4->J5 Forearm C-channel L-bracket (with 10 mm top/bottom stiffening return flanges)
+;       6. J5->J6 Yoke C-channel L-bracket (with 9 mm top/bottom stiffening return flanges)
+;       7. J6->J7 Wrist C-channel L-bracket (with 8 mm top/bottom stiffening return flanges)
+;   - 1 CNC-milled 6.5 mm 6061-T6 ISO-50 tool flange on J7.
+;
+; Zero welds, zero T-slot captive nuts. Every fastener threads directly into a RobStride actuator or the desk.
+
+; ------------------------------------------------------------------ config & pose ----
+[let pose-desk true]
+[let q-j1 [if pose-desk -25.0 0.0]]
+[let q-j2 [if pose-desk -50.0 0.0]]
+[let q-j3 [if pose-desk  20.0 0.0]]
+[let q-j4 [if pose-desk 100.0 0.0]]
+[let q-j5 0.0]
+[let q-j6 [if pose-desk -45.0 0.0]]
+
+; ------------------------------------------------------------------ materials ----
+[material "al5052"        0.745 0.760 0.780 0.88 0.28]  ; 3.175 mm (1/8") bent 5052-H32 aluminum
+[material "al6061"        0.675 0.695 0.720 0.92 0.22]  ; 6.5 mm CNC 6061-T6 ISO-50 flange
+[material "motor_can"     0.075 0.078 0.085 0.72 0.34]  ; RobStride actuator cans
+[material "motor_boss"    0.340 0.355 0.375 0.85 0.32]
+[material "bolt_steel"    0.920 0.930 0.950 0.95 0.18]  ; stainless SHCS heads
+[material "accent_orange" 1.000 0.144 0.000 0.00 0.35]
+[material "desk"          0.140 0.142 0.148 0.00 0.65]
+
+; ------------------------------------------------------------------ dimensions (mm) ----
+[let t      3.175]  ; 1/8" 5052-H32 sheet gauge
+[let r-in   3.175]  ; 1t inside press-brake bend radius
+[let r-out  6.350]  ; 2t outside bend radius
+[let z-sh   150.0]
+[let x-el   300.0]
+[let x-wr   500.0]
+[let x-fl   609.43]
+[let xs3    156.3]
+[let xs5    436.0]
+[let lift-z [if pose-desk 45.0 0.0]]
+
+; ------------------------------------------------------------------ primitives & bend helpers ----
+[let bx      [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let cyl-x   [fn [x0 y z r len] [translate x0 y z [rotate 0.0 90.0 0.0 [cylinder-n r len 16]]]]]
+[let cyl-y   [fn [x y0 z r len] [translate x y0 z [rotate -90.0 0.0 0.0 [cylinder-n r len 16]]]]]
+[let cyl-z   [fn [x y z0 r len] [translate x y z0 [cylinder-n r len 16]]]]
+[let cyl-x32 [fn [x0 y z r len] [translate x0 y z [rotate 0.0 90.0 0.0 [cylinder-n r len 36]]]]]
+[let cyl-y32 [fn [x y0 z r len] [translate x y0 z [rotate -90.0 0.0 0.0 [cylinder-n r len 36]]]]]
+[let cyl-z32 [fn [x y z0 r len] [translate x y z0 [cylinder-n r len 36]]]]
+
+; Exact 90-deg hollow quarter-tube press-brake bends (R_in = 3.175, R_out = 6.35, wall = 3.175 mm)
+[let qbend-x [fn [x0 len cy cz sy sz]
+  [intersection
+    [difference [cyl-x [- x0 0.5] cy cz r-in [+ len 1.0]] [cyl-x x0 cy cz r-out len]]
+    [bx [- x0 1.0] [if [< sy 0.0] [- cy r-out] cy] [if [< sz 0.0] [- cz r-out] cz]
+        [+ x0 [+ len 1.0]] [if [< sy 0.0] cy [+ cy r-out]] [if [< sz 0.0] cz [+ cz r-out]]]]]]
+[let qbend-y [fn [cx y0 len cz sx sz]
+  [intersection
+    [difference [cyl-y cx [- y0 0.5] cz r-in [+ len 1.0]] [cyl-y cx y0 cz r-out len]]
+    [bx [if [< sx 0.0] [- cx r-out] cx] [- y0 1.0] [if [< sz 0.0] [- cz r-out] cz]
+        [if [< sx 0.0] cx [+ cx r-out]] [+ y0 [+ len 1.0]] [if [< sz 0.0] cz [+ cz r-out]]]]]]
+[let qbend-z [fn [cx cy z0 len sx sy]
+  [intersection
+    [difference [cyl-z cx cy [- z0 0.5] r-in [+ len 1.0]] [cyl-z cx cy z0 r-out len]]
+    [bx [if [< sx 0.0] [- cx r-out] cx] [if [< sy 0.0] [- cy r-out] cy] [- z0 1.0]
+        [if [< sx 0.0] cx [+ cx r-out]] [if [< sy 0.0] cy [+ cy r-out]] [+ z0 [+ len 1.0]]]]]]
+
+[let P4  #[#[ 1.000  0.000] #[ 0.000  1.000] #[-1.000  0.000] #[ 0.000 -1.000]]]
+[let P6  #[#[ 1.000  0.000] #[ 0.500  0.866] #[-0.500  0.866] #[-1.000  0.000] #[-0.500 -0.866] #[ 0.500 -0.866]]]
+[let P8  #[#[ 1.000  0.000] #[ 0.707  0.707] #[ 0.000  1.000] #[-0.707  0.707] #[-1.000  0.000] #[-0.707 -0.707] #[ 0.000 -1.000] #[ 0.707 -0.707]]]
+[let P10 #[#[ 1.000  0.000] #[ 0.809  0.588] #[ 0.309  0.951] #[-0.309  0.951] #[-0.809  0.588]
+           #[-1.000  0.000] #[-0.809 -0.588] #[-0.309 -0.951] #[ 0.309 -0.951] #[ 0.809 -0.588]]]
+
+[let fold-u [fn [lst]
+  [fold [nth lst 0] [fn [acc item] [union acc item]] [slice lst 1 [len lst]]]]]
+[let bcd-x [fn [x0 r-bcd r-hd h-hd pts]
+  [fold-u [map [fn [p] [cyl-x x0 [* r-bcd [nth p 0]] [+ z-sh [* r-bcd [nth p 1]]] r-hd h-hd]] pts]]]]
+[let bcd-y [fn [xc y0 r-bcd r-hd h-hd pts]
+  [fold-u [map [fn [p] [cyl-y [+ xc [* r-bcd [nth p 0]]] y0 [+ z-sh [* r-bcd [nth p 1]]] r-hd h-hd]] pts]]]]
+[let bcd-z [fn [z0 r-bcd r-hd h-hd pts]
+  [fold-u [map [fn [p] [cyl-z [* r-bcd [nth p 0]] [* r-bcd [nth p 1]] z0 r-hd h-hd]] pts]]]]
+
+; ------------------------------------------------------------------ 1. BASE HAT-CHANNEL + J1 RS03 ----
+; Sized for J1 RS03 (Ø107 body, Ø98 BCD 8x M4) -> compact 116x116 mm top deck with 3.2 mm bends
+[let base-hat
+  [union
+    [difference [cyl-z32 0.0 0.0 -1.0 30.0 8.0]
+                [bx -51.65 -58.0 0.0 51.65 58.0 t]]           ; top deck flat
+    [union
+      [qbend-y -51.65 -58.0 116.0 -3.175 -1.0  1.0]                      ; -X top bend (R_out=6.35)
+      [union
+        [qbend-y  51.65 -58.0 116.0 -3.175  1.0  1.0]                    ; +X top bend
+        [union
+          [bx -58.0 -58.0 -38.65 -54.825 58.0 -3.175]         ; -X leg
+          [union
+            [bx  54.825 -58.0 -38.65  58.0 58.0 -3.175]       ; +X leg
+            [union
+              [qbend-y -61.175 -58.0 116.0 -38.65  1.0 -1.0]             ; -X foot bend
+              [union
+                [qbend-y  61.175 -58.0 116.0 -38.65 -1.0 -1.0]           ; +X foot bend
+                [union
+                  [bx -86.0 -58.0 -45.0 -61.175 58.0 -41.825] ; -X desk foot
+                  [bx  61.175 -58.0 -45.0  86.0 58.0 -41.825]]]]]]]]]] ; +X desk foot
+
+[let base-bolts
+  [union [cyl-z -74.0  42.0 -41.825 5.0 6.0]                  ; 4x M6 desk bolts
+         [union [cyl-z -74.0 -42.0 -41.825 5.0 6.0]
+                [union [cyl-z  74.0  42.0 -41.825 5.0 6.0]
+                       [union [cyl-z  74.0 -42.0 -41.825 5.0 6.0]
+                              [bcd-z -4.0 49.0 3.5 4.0 P8]]]]]] ; 8x M4 J1 RS03 stator (BCD 98)
+
+; J1 stepped down to RS03 (Ø107 mm, 54.1 mm can + 2.5 mm output boss = 56.6 mm stack)
+[let j1-can  [cyl-z32 0.0 0.0 t 53.5 54.1]]
+[let j1-boss [cyl-z32 0.0 0.0 [+ t 54.1] 35.0 2.5]]
+
+; ------------------------------------------------------------------ 2. TURRET U-BRACKET (1 folded part!) ----
+; Compact 48 mm wide strip covering J1 RS03 Ø30.36 BCD (6x M4), bent 90 deg up into J2 RS04 cheeks!
+[let z-tur [+ t 56.6]]
+[let turret-u
+  [union
+    [bx -24.0 -29.45 z-tur 24.0 29.45 [+ z-tur t]]            ; flat U-base (48 mm wide)
+    [union
+      [qbend-x -24.0 48.0 -29.45 [+ z-tur r-out] -1.0 -1.0]              ; -Y bend heel
+      [union
+        [qbend-x -24.0 48.0  29.45 [+ z-tur r-out]  1.0 -1.0]            ; +Y bend heel
+        [union
+          [bx -24.0 -35.8 [+ z-tur r-out] 24.0 -32.625 z-sh]  ; -Y cheek stem
+          [union
+            [bx -24.0  32.625 [+ z-tur r-out] 24.0 35.8 z-sh] ; +Y cheek stem
+            [union
+              [cyl-y32 0.0 -35.8 z-sh 61.5 t]                 ; -Y J2 RS04 Ø106 BCD ear
+              [cyl-y32 0.0  32.625 z-sh 26.0 t]]]]]]]]        ; +Y J2 rear ear
+
+[let turret-bolts
+  [union [bcd-z [+ z-tur t] 15.18 3.5 4.0 P6]                 ; 6x M4 J1 RS03 output (BCD 30.36)
+         [union [bcd-y 0.0 -39.8 53.0 3.5 4.0 P10]            ; 10x M4 J2 RS04 stator (BCD 106)
+                [bcd-y 0.0  35.8 16.0 3.5 4.0 P4]]]]          ; 4x M4 J2 rear support
+
+; ------------------------------------------------------------------ 3. UPPER PROXIMAL C-CHANNEL L-BRACKET ----
+; J2 RS04 output (-Y) -> J3 RS03 front bulkhead, with 10 mm top & bottom bent return flanges!
+[let j2-can  [cyl-y32 0.0 -24.0 z-sh 60.0 39.0]]
+[let j2-boss [cyl-y32 0.0  15.0 z-sh 49.0 13.2]]
+[let j3-can  [cyl-x32 99.7  0.0 z-sh 53.5 54.1]]
+[let j3-boss [cyl-x32 153.8 0.0 z-sh 35.0 2.5]]
+
+[let bh-j3 [difference [cyl-x32 94.0 0.0 z-sh 32.0 8.0]
+                       [cyl-x32 [- 99.7 t] 0.0 z-sh 54.5 t]]] ; Ø64 center bore bulkhead
+[let upper-l
+  [union
+    [cyl-y32 0.0 -27.175 z-sh 28.0 t]                         ; J2 output hub (covers Ø36 BCD)
+    [union
+      [bx 0.0 -27.175 126.0 93.35 -24.0 174.0]                ; -Y cheek web (48 mm tall)
+      [union
+        [qbend-z 93.35 -20.825 126.0 48.0  1.0 -1.0]                     ; 90-deg bend into J3 bulkhead
+        [union
+          [bx 34.0 -27.175 170.825 88.0 -14.0 174.0]          ; TOP 10 mm C-channel stiffening flange
+          [union
+            [bx 34.0 -27.175 126.0 88.0 -14.0 129.175]        ; BOTTOM 10 mm C-channel stiffening flange
+            bh-j3]]]]]]
+
+[let upper-bolts
+  [union [bcd-y 0.0 -32.175 18.0 4.25 5.0 P8]                 ; 8x M5 J2 RS04 output (BCD 36)
+         [bcd-x 92.525 49.0 3.5 4.0 P8]]]                     ; 8x M4 J3 RS03 front lugs (BCD 98)
+
+; ------------------------------------------------------------------ 4. UPPER DISTAL C-CHANNEL L-BRACKET ----
+; J3 RS03 output -> J4 RS03 elbow cheek (+Y), with 10 mm top & bottom stiffening return flanges!
+[let upperd-l
+  [union
+    [bx 156.3 -23.0 127.0 [+ 156.3 t] 29.45 173.0]            ; J3 output flange (covers Ø30.36 BCD)
+    [union
+      [qbend-z [+ 156.3 r-out] 29.45 127.0 46.0 -1.0  1.0]               ; 90-deg bend into +Y cheek
+      [union
+        [bx [+ 156.3 r-out] 32.625 127.0 x-el 35.8 173.0]     ; +Y cheek web (46 mm tall)
+        [union
+          [bx 172.0 22.0 169.825 246.0 35.8 173.0]            ; TOP 10 mm C-channel stiffening flange
+          [union
+            [bx 172.0 22.0 127.0 246.0 35.8 130.175]          ; BOTTOM 10 mm C-channel stiffening flange
+            [cyl-y32 x-el 32.625 z-sh 54.5 t]]]]]]]           ; J4 RS03 Ø98 BCD ear
+
+[let upperd-bolts
+  [union [bcd-x [+ 156.3 t] 15.18 3.5 4.0 P6]                 ; 6x M4 J3 RS03 output (BCD 30.36)
+         [bcd-y x-el 35.8 49.0 3.5 4.0 P8]]]                  ; 8x M4 J4 RS03 front lugs (BCD 98)
+
+; ------------------------------------------------------------------ 5. FOREARM C-CHANNEL L-BRACKET + J5 RS00 ----
+; J4 RS03 output (-Y) -> J5 RS00 back plate (Ø38 BCD, 4x M3; stepped down from RS02!)
+[let j4-can  [cyl-y32 x-el -24.0 z-sh 53.5 54.1]]
+[let j4-boss [cyl-y32 x-el  30.1 z-sh 35.0 2.5]]
+; J5 RS00: Ø57 mm, 50.0 mm can + 1.03 mm output boss -> starts at x = 384.7, boss ends at 435.75
+[let j5-can  [cyl-x32 384.7 0.0 z-sh 28.5 50.0]]
+[let j5-boss [cyl-x32 434.7 0.0 z-sh 17.5 1.05]]
+
+[let fore-l
+  [union
+    [cyl-y32 x-el -27.175 z-sh 24.0 t]                        ; J4 output hub (covers Ø30.36 BCD)
+    [union
+      [bx x-el -27.175 128.0 378.35 -24.0 172.0]              ; -Y cheek web (44 mm tall)
+      [union
+        [qbend-z 378.35 -20.825 128.0 44.0  1.0 -1.0]                    ; 90-deg bend into J5 back plate
+        [union
+          [bx 328.0 -27.175 168.825 372.0 -14.0 172.0]        ; TOP 10 mm C-channel stiffening flange
+          [union
+            [bx 328.0 -27.175 128.0 372.0 -14.0 131.175]      ; BOTTOM 10 mm C-channel stiffening flange
+            [bx [- 384.7 t] -24.0 126.0 384.7 24.0 174.0]]]]]]] ; J5 RS00 Ø38 back plate (48x48 mm)
+
+[let fore-bolts
+  [union [bcd-y x-el -31.175 15.18 3.5 4.0 P6]                ; 6x M4 J4 RS03 output (BCD 30.36)
+         [bcd-x [- 384.7 [+ t 3.0]] 19.0 2.75 3.0 P4]]]       ; 4x M3 J5 RS00 back (BCD 38)
+
+; ------------------------------------------------------------------ 6. YOKE C-CHANNEL L-BRACKET ----
+; J5 RS00 output (Ø27 BCD, 6x M3) -> J6 RS02 wrist cheek (+Y, Ø52 BCD), with 9 mm stiffening flanges!
+[let yoke-l
+  [union
+    [bx 435.75 -20.0 130.0 [+ 435.75 t] 19.65 170.0]          ; J5 output tab (covers Ø27 BCD)
+    [union
+      [qbend-z [+ 435.75 r-out] 19.65 130.0 40.0 -1.0  1.0]              ; 90-deg bend into +Y cheek
+      [union
+        [bx [+ 435.75 r-out] 22.825 130.0 x-wr 26.0 170.0]    ; +Y cheek web (40 mm tall)
+        [union
+          [bx 448.0 14.0 166.825 474.0 26.0 170.0]            ; TOP 9 mm C-channel stiffening flange
+          [union
+            [bx 448.0 14.0 130.0 474.0 26.0 133.175]          ; BOTTOM 9 mm C-channel stiffening flange
+            [cyl-y32 x-wr 22.825 z-sh 33.0 t]]]]]]]           ; J6 RS02 Ø52 BCD ear
+
+[let yoke-bolts
+  [union [bcd-x [+ 435.75 t] 13.5 2.75 3.0 P6]                ; 6x M3 J5 RS00 output (BCD 27)
+         [bcd-y x-wr 26.0 26.0 3.5 4.0 P4]]]                  ; 4x M4 J6 RS02 back (BCD 52)
+
+; ------------------------------------------------------------------ 7. WRIST C-CHANNEL L-BRACKET + ISO-50 ----
+; J6 RS02 output (-Y) -> J7 RS00 back plate (Ø38 BCD), with 8 mm stiffening flanges!
+[let j6-can  [cyl-y32 x-wr -18.7 z-sh 39.2 13.5]]
+[let j6-boss [cyl-y32 x-wr  -5.2 z-sh 32.5 28.0]]
+[let j7-can  [cyl-x32 558.4  0.0 z-sh 28.5 50.0]]
+[let j7-boss [cyl-x32 608.4  0.0 z-sh 17.5 1.03]]
+
+[let wrist-l
+  [union
+    [cyl-y32 x-wr -21.875 z-sh 20.0 t]                        ; J6 output hub (covers Ø24 BCD)
+    [union
+      [bx x-wr -21.875 132.0 552.05 -18.7 168.0]              ; -Y cheek web (36 mm tall)
+      [union
+        [qbend-z 552.05 -15.525 132.0 36.0  1.0 -1.0]                    ; 90-deg bend into J7 back plate
+        [union
+          [bx 522.0 -21.875 164.825 546.0 -10.7 168.0]        ; TOP 8 mm C-channel stiffening flange
+          [union
+            [bx 522.0 -21.875 132.0 546.0 -10.7 135.175]      ; BOTTOM 8 mm C-channel stiffening flange
+            [bx [- 558.4 t] -24.0 126.0 558.4 24.0 174.0]]]]]]] ; J7 RS00 Ø38 back plate (48x48 mm)
+
+[let j7-flange [cyl-x32 x-fl 0.0 z-sh 31.0 6.5]]              ; 6.5 mm CNC 6061-T6 ISO-50 flange
+[let ring-j7   [cyl-x32 606.8 0.0 z-sh 33.0 2.2]]
+[let wrist-bolts
+  [union [bcd-y x-wr -25.875 12.0 3.5 4.0 P6]                 ; 6x M4 J6 RS02 output (BCD 24)
+         [union [bcd-x [- 558.4 [+ t 3.0]] 19.0 2.75 3.0 P4]  ; 4x M3 J7 RS00 back (BCD 38)
+                [union [bcd-x 615.9 13.5 2.75 1.2 P6]         ; 6x M3 FHCS J7 output (BCD 27)
+                       [bcd-x 615.9 25.0 5.0  4.5 P4]]]]]     ; 4x M6 ISO-50 tool bolts (BCD 50)
+
+; ------------------------------------------------------------------ forward kinematics ----
+[let pivot [fn [xc rx ry rz obj]
+  [translate xc 0.0 z-sh [rotate rx ry rz [translate [- 0.0 xc] 0.0 [- 0.0 z-sh] obj]]]]]
+
+[let xf-j1 [fn [o] [translate 0.0 0.0 lift-z [rotate 0.0 0.0 q-j1 o]]]]
+[let xf-j2 [fn [o] [xf-j1 [pivot 0.0  0.0  q-j2 0.0 o]]]]
+[let xf-j3 [fn [o] [xf-j2 [pivot xs3  q-j3 0.0  0.0 o]]]]
+[let xf-j4 [fn [o] [xf-j3 [pivot x-el 0.0  q-j4 0.0 o]]]]
+[let xf-j5 [fn [o] [xf-j4 [pivot xs5  q-j5 0.0  0.0 o]]]]
+[let xf-j6 [fn [o] [xf-j5 [pivot x-wr 0.0  q-j6 0.0 o]]]]
+
+[let p-desk [bx -330.0 -420.0 -30.0 570.0 420.0 0.0]]
+
+[assembly
+ #[[part "al-base"      [translate 0.0 0.0 lift-z base-hat]       "al5052"]
+   [part "al-turret"    [xf-j1 turret-u]                          "al5052"]
+   [part "al-upper"     [xf-j2 upper-l]                           "al5052"]
+   [part "al-upperd"    [xf-j3 upperd-l]                          "al5052"]
+   [part "al-fore"      [xf-j4 fore-l]                            "al5052"]
+   [part "al-yoke"      [xf-j5 yoke-l]                            "al5052"]
+   [part "al-wrist"     [xf-j6 wrist-l]                           "al5052"]
+   [part "al-flange"    [xf-j6 j7-flange]                         "al6061"]
+   [part "can-j1"       [translate 0.0 0.0 lift-z j1-can]         "motor_can"]
+   [part "can-j2"       [xf-j2 j2-can]                            "motor_can"]
+   [part "can-j3"       [xf-j2 j3-can]                            "motor_can"]
+   [part "can-j4"       [xf-j4 j4-can]                            "motor_can"]
+   [part "can-j5"       [xf-j4 j5-can]                            "motor_can"]
+   [part "can-j6"       [xf-j6 j6-can]                            "motor_can"]
+   [part "can-j7"       [xf-j6 j7-can]                            "motor_can"]
+   [part "boss-j1"      [translate 0.0 0.0 lift-z j1-boss]        "motor_boss"]
+   [part "boss-j2"      [xf-j2 j2-boss]                           "motor_boss"]
+   [part "boss-j3"      [xf-j2 j3-boss]                           "motor_boss"]
+   [part "boss-j4"      [xf-j4 j4-boss]                           "motor_boss"]
+   [part "boss-j5"      [xf-j4 j5-boss]                           "motor_boss"]
+   [part "boss-j6"      [xf-j6 j6-boss]                           "motor_boss"]
+   [part "boss-j7"      [xf-j6 j7-boss]                           "motor_boss"]
+   [part "bolts-base"   [translate 0.0 0.0 lift-z base-bolts]     "bolt_steel"]
+   [part "bolts-turret" [xf-j1 turret-bolts]                      "bolt_steel"]
+   [part "bolts-upper"  [xf-j2 upper-bolts]                       "bolt_steel"]
+   [part "bolts-upperd" [xf-j3 upperd-bolts]                      "bolt_steel"]
+   [part "bolts-fore"   [xf-j4 fore-bolts]                        "bolt_steel"]
+   [part "bolts-yoke"   [xf-j5 yoke-bolts]                        "bolt_steel"]
+   [part "bolts-wrist"  [xf-j6 wrist-bolts]                       "bolt_steel"]
+   [part "ring-j7"      [xf-j6 ring-j7]                           "accent_orange"]
+   [part "desk"         p-desk                                    "desk"]]
+ #[[instance "al-base_i"      "al-base"      0.0 0.0 0.0]
+   [instance "al-turret_i"    "al-turret"    0.0 0.0 0.0]
+   [instance "al-upper_i"     "al-upper"     0.0 0.0 0.0]
+   [instance "al-upperd_i"    "al-upperd"    0.0 0.0 0.0]
+   [instance "al-fore_i"      "al-fore"      0.0 0.0 0.0]
+   [instance "al-yoke_i"      "al-yoke"      0.0 0.0 0.0]
+   [instance "al-wrist_i"     "al-wrist"     0.0 0.0 0.0]
+   [instance "al-flange_i"    "al-flange"    0.0 0.0 0.0]
+   [instance "can-j1_i"       "can-j1"       0.0 0.0 0.0]
+   [instance "can-j2_i"       "can-j2"       0.0 0.0 0.0]
+   [instance "can-j3_i"       "can-j3"       0.0 0.0 0.0]
+   [instance "can-j4_i"       "can-j4"       0.0 0.0 0.0]
+   [instance "can-j5_i"       "can-j5"       0.0 0.0 0.0]
+   [instance "can-j6_i"       "can-j6"       0.0 0.0 0.0]
+   [instance "can-j7_i"       "can-j7"       0.0 0.0 0.0]
+   [instance "boss-j1_i"      "boss-j1"      0.0 0.0 0.0]
+   [instance "boss-j2_i"      "boss-j2"      0.0 0.0 0.0]
+   [instance "boss-j3_i"      "boss-j3"      0.0 0.0 0.0]
+   [instance "boss-j4_i"      "boss-j4"      0.0 0.0 0.0]
+   [instance "boss-j5_i"      "boss-j5"      0.0 0.0 0.0]
+   [instance "boss-j6_i"      "boss-j6"      0.0 0.0 0.0]
+   [instance "boss-j7_i"      "boss-j7"      0.0 0.0 0.0]
+   [instance "bolts-base_i"   "bolts-base"   0.0 0.0 0.0]
+   [instance "bolts-turret_i" "bolts-turret" 0.0 0.0 0.0]
+   [instance "bolts-upper_i"  "bolts-upper"  0.0 0.0 0.0]
+   [instance "bolts-upperd_i" "bolts-upperd" 0.0 0.0 0.0]
+   [instance "bolts-fore_i"   "bolts-fore"   0.0 0.0 0.0]
+   [instance "bolts-yoke_i"   "bolts-yoke"   0.0 0.0 0.0]
+   [instance "bolts-wrist_i"  "bolts-wrist"  0.0 0.0 0.0]
+   [instance "ring-j7_i"      "ring-j7"      0.0 0.0 0.0]
+   [instance "desk_i"         "desk"         0.0 0.0 0.0]]
+ #[[fixed-joint "f01" "al-base_i" 0.0 0.0 0.0 "al-turret_i"    0.0 0.0 0.0]
+   [fixed-joint "f02" "al-base_i" 0.0 0.0 0.0 "al-upper_i"     0.0 0.0 0.0]
+   [fixed-joint "f03" "al-base_i" 0.0 0.0 0.0 "al-upperd_i"    0.0 0.0 0.0]
+   [fixed-joint "f04" "al-base_i" 0.0 0.0 0.0 "al-fore_i"      0.0 0.0 0.0]
+   [fixed-joint "f05" "al-base_i" 0.0 0.0 0.0 "al-yoke_i"      0.0 0.0 0.0]
+   [fixed-joint "f06" "al-base_i" 0.0 0.0 0.0 "al-wrist_i"     0.0 0.0 0.0]
+   [fixed-joint "f07" "al-base_i" 0.0 0.0 0.0 "al-flange_i"    0.0 0.0 0.0]
+   [fixed-joint "f08" "al-base_i" 0.0 0.0 0.0 "can-j1_i"       0.0 0.0 0.0]
+   [fixed-joint "f09" "al-base_i" 0.0 0.0 0.0 "can-j2_i"       0.0 0.0 0.0]
+   [fixed-joint "f10" "al-base_i" 0.0 0.0 0.0 "can-j3_i"       0.0 0.0 0.0]
+   [fixed-joint "f11" "al-base_i" 0.0 0.0 0.0 "can-j4_i"       0.0 0.0 0.0]
+   [fixed-joint "f12" "al-base_i" 0.0 0.0 0.0 "can-j5_i"       0.0 0.0 0.0]
+   [fixed-joint "f13" "al-base_i" 0.0 0.0 0.0 "can-j6_i"       0.0 0.0 0.0]
+   [fixed-joint "f14" "al-base_i" 0.0 0.0 0.0 "can-j7_i"       0.0 0.0 0.0]
+   [fixed-joint "f15" "al-base_i" 0.0 0.0 0.0 "boss-j1_i"      0.0 0.0 0.0]
+   [fixed-joint "f16" "al-base_i" 0.0 0.0 0.0 "boss-j2_i"      0.0 0.0 0.0]
+   [fixed-joint "f17" "al-base_i" 0.0 0.0 0.0 "boss-j3_i"      0.0 0.0 0.0]
+   [fixed-joint "f18" "al-base_i" 0.0 0.0 0.0 "boss-j4_i"      0.0 0.0 0.0]
+   [fixed-joint "f19" "al-base_i" 0.0 0.0 0.0 "boss-j5_i"      0.0 0.0 0.0]
+   [fixed-joint "f20" "al-base_i" 0.0 0.0 0.0 "boss-j6_i"      0.0 0.0 0.0]
+   [fixed-joint "f21" "al-base_i" 0.0 0.0 0.0 "boss-j7_i"      0.0 0.0 0.0]
+   [fixed-joint "f22" "al-base_i" 0.0 0.0 0.0 "bolts-base_i"   0.0 0.0 0.0]
+   [fixed-joint "f23" "al-base_i" 0.0 0.0 0.0 "bolts-turret_i" 0.0 0.0 0.0]
+   [fixed-joint "f24" "al-base_i" 0.0 0.0 0.0 "bolts-upper_i"  0.0 0.0 0.0]
+   [fixed-joint "f25" "al-base_i" 0.0 0.0 0.0 "bolts-upperd_i" 0.0 0.0 0.0]
+   [fixed-joint "f26" "al-base_i" 0.0 0.0 0.0 "bolts-fore_i"   0.0 0.0 0.0]
+   [fixed-joint "f27" "al-base_i" 0.0 0.0 0.0 "bolts-yoke_i"   0.0 0.0 0.0]
+   [fixed-joint "f28" "al-base_i" 0.0 0.0 0.0 "bolts-wrist_i"  0.0 0.0 0.0]
+   [fixed-joint "f29" "al-base_i" 0.0 0.0 0.0 "ring-j7_i"      0.0 0.0 0.0]
+   [fixed-joint "f30" "al-base_i" 0.0 0.0 0.0 "desk_i"         0.0 0.0 0.0]]
+ "al-base_i"]

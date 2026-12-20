@@ -1,0 +1,336 @@
+; lymb_v11_fasteners -- screw-level native vcad/Loon model of all v11 mechanical connections (zero Python).
+;
+; Models the optimized single-gauge (4.83 mm 6061-T6) structural skeleton + every mechanical fastener:
+;   - 4x M6x45 Al hex standoffs + 8x M6x16 SHCS (desk pedestal, replacing 4 heavy sheet walls)
+;   - J1/J2 RS04: 10x M4x12 stator BCD 106 mm, 8x M5x14 output BCD 36 mm
+;   - J3/J4 RS03: 8x M4x12 front-mount stator BCD 98 mm, 6x M4x12 output BCD 30.36 mm (J3 bulkhead lightened Ø64 bore)
+;   - J5/J6 RS02: 4x M4x12 stator BCD 52 mm, 6x M4x10 output BCD 24 mm (merged #32/#37 yoke joint, no #38!)
+;   - J7 RS00:    4x M3x10 stator BCD 38 mm, 6x M3x10 FHCS output BCD 27 mm -> 6.5 mm CNC ISO-50 flange
+;   - All 90-deg 4.83 mm 6061 tab-and-slot joints: M4x16 SHCS + captive DIN 562 M4 square nuts (gold/brass highlight)
+;
+; Color coding for inspection:
+;   al6061       = bright machined 6061-T6 (all 4.83 mm single-gauge sheet + 6.5 mm J7 flange)
+;   motor_can    = matte black RobStride cans
+;   bolt_steel   = bright stainless M3/M4/M5/M6 SHCS heads
+;   nut_brass    = gold/brass DIN 562 M4 captive T-slot nuts & M2.5 shell inserts
+;   accent       = Muni orange J7 ring
+
+; ------------------------------------------------------------------ config & pose ----
+[let pose-desk true]
+[let q-j1 [if pose-desk -25.0 0.0]]
+[let q-j2 [if pose-desk -50.0 0.0]]
+[let q-j3 [if pose-desk  20.0 0.0]]
+[let q-j4 [if pose-desk 100.0 0.0]]
+[let q-j5 0.0]
+[let q-j6 [if pose-desk -45.0 0.0]]
+
+; ------------------------------------------------------------------ materials ----
+[material "al6061"        0.720 0.735 0.755 0.90 0.28]
+[material "motor_can"     0.075 0.078 0.085 0.72 0.34]
+[material "motor_boss"    0.340 0.355 0.375 0.85 0.32]
+[material "bolt_steel"    0.920 0.930 0.950 0.95 0.18]  ; stainless SHCS socket heads
+[material "nut_brass"     0.950 0.680 0.180 0.92 0.25]  ; DIN 562 captive square nuts & M6 standoffs
+[material "accent_orange" 1.000 0.144 0.000 0.00 0.35]
+[material "desk"          0.140 0.142 0.148 0.00 0.65]
+
+; ------------------------------------------------------------------ dimensions (mm) ----
+[let z-sh   150.0]
+[let x-el   300.0]
+[let x-wr   500.0]
+[let x-fl   609.43]
+[let xs3    156.3]
+[let xs5    436.0]
+[let lift-z [if pose-desk 45.0 0.0]]
+
+; ------------------------------------------------------------------ primitives & bolt helpers ----
+[let bx    [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let cyl-x [fn [x0 y z r len] [translate x0 y z [rotate 0.0 90.0 0.0 [cylinder-n r len 16]]]]]
+[let cyl-y [fn [x y0 z r len] [translate x y0 z [rotate -90.0 0.0 0.0 [cylinder-n r len 16]]]]]
+[let cyl-z [fn [x y z0 r len] [translate x y z0 [cylinder-n r len 16]]]]
+[let cyl-x32 [fn [x0 y z r len] [translate x0 y z [rotate 0.0 90.0 0.0 [cylinder-n r len 36]]]]]
+[let cyl-y32 [fn [x y0 z r len] [translate x y0 z [rotate -90.0 0.0 0.0 [cylinder-n r len 36]]]]]
+[let cyl-z32 [fn [x y z0 r len] [translate x y z0 [cylinder-n r len 36]]]]
+
+; Precomputed unit-circle (cos, sin) tables for 4, 6, 8, 10 bolt patterns
+[let P4  #[#[ 1.000  0.000] #[ 0.000  1.000] #[-1.000  0.000] #[ 0.000 -1.000]]]
+[let P6  #[#[ 1.000  0.000] #[ 0.500  0.866] #[-0.500  0.866] #[-1.000  0.000] #[-0.500 -0.866] #[ 0.500 -0.866]]]
+[let P8  #[#[ 1.000  0.000] #[ 0.707  0.707] #[ 0.000  1.000] #[-0.707  0.707] #[-1.000  0.000] #[-0.707 -0.707] #[ 0.000 -1.000] #[ 0.707 -0.707]]]
+[let P10 #[#[ 1.000  0.000] #[ 0.809  0.588] #[ 0.309  0.951] #[-0.309  0.951] #[-0.809  0.588]
+           #[-1.000  0.000] #[-0.809 -0.588] #[-0.309 -0.951] #[ 0.309 -0.951] #[ 0.809 -0.588]]]
+
+; Bolt circle generators (SHCS head + shank) along X, Y, Z axes
+[let fold-u [fn [lst]
+  [fold [nth lst 0] [fn [acc item] [union acc item]] [slice lst 1 [len lst]]]]]
+
+[let bcd-x [fn [x0 r-bcd r-hd h-hd pts]
+  [fold-u [map [fn [p] [cyl-x x0 [* r-bcd [nth p 0]] [+ z-sh [* r-bcd [nth p 1]]] r-hd h-hd]] pts]]]]
+[let bcd-y [fn [xc y0 r-bcd r-hd h-hd pts]
+  [fold-u [map [fn [p] [cyl-y [+ xc [* r-bcd [nth p 0]]] y0 [+ z-sh [* r-bcd [nth p 1]]] r-hd h-hd]] pts]]]]
+[let bcd-z [fn [z0 r-bcd r-hd h-hd pts]
+  [fold-u [map [fn [p] [cyl-z [* r-bcd [nth p 0]] [* r-bcd [nth p 1]] z0 r-hd h-hd]] pts]]]]
+
+; DIN 562 M4 captive square nut (7 x 7 x 2.2 mm) + M4x16 SHCS head pair
+[let sq-nut [fn [cx cy cz] [bx [- cx 3.5] [- cy 3.5] [- cz 1.1] [+ cx 3.5] [+ cy 3.5] [+ cz 1.1]]]]
+
+; ------------------------------------------------------------------ 1. BASE + PEDESTAL (single-gauge 4.83 mm + 4x M6 standoffs) ----
+[let base-al
+  [union [difference [cyl-z32 0.0 0.0 -46.0 54.0 8.0] [cyl-z32 0.0 0.0 -45.0 94.0 4.83]]  ; lightened bottom ring
+         [difference [cyl-z32 0.0 0.0  -1.0 34.0 8.0] [cyl-z32 0.0 0.0   0.0 85.0 4.83]]]] ; J1 deck (4.83 mm)
+[let base-standoffs
+  [union [cyl-z  65.0  65.0 -40.17 6.0 40.17]
+         [union [cyl-z -65.0  65.0 -40.17 6.0 40.17]
+                [union [cyl-z  65.0 -65.0 -40.17 6.0 40.17]
+                       [cyl-z -65.0 -65.0 -40.17 6.0 40.17]]]]]
+[let base-bolts
+  [union [cyl-z  65.0  65.0 4.83 5.0 6.0]               ; 4x M6x16 SHCS top heads
+         [union [cyl-z -65.0  65.0 4.83 5.0 6.0]
+                [union [cyl-z  65.0 -65.0 4.83 5.0 6.0]
+                       [union [cyl-z -65.0 -65.0 4.83 5.0 6.0]
+                              [bcd-z -4.0 53.0 3.5 4.0 P10]]]]]] ; C2: 10x M4x12 J1 stator back (BCD 106)
+[let j1-can  [cyl-z32 0.0 0.0 4.83 60.0 39.0]]
+[let j1-boss [cyl-z32 0.0 0.0 43.83 49.0 14.72]]
+
+; ------------------------------------------------------------------ 2. TURRET + TOWERS (4.83 mm) ----
+[let turret-al
+  [union [cyl-z32 0.0 0.0 58.55 70.0 4.83]
+         [union [bx -26.0 -37.4 63.38 26.0 -32.6 150.0]
+                [union [bx -26.0  32.6 63.38 26.0  37.4 150.0]
+                       [union [cyl-y32 0.0 -37.4 z-sh 26.0 4.83]
+                              [cyl-y32 0.0  32.6 z-sh 26.0 4.83]]]]]]
+[let turret-bolts
+  [union [bcd-z 63.38 18.0 4.25 5.0 P8]                 ; C3: 8x M5x14 J1 output (BCD 36)
+         [union [bcd-y 0.0 -41.4 53.0 3.5 4.0 P10]      ; C5: 10x M4x12 J2 stator front (BCD 106)
+                [bcd-y 0.0  37.4 16.0 3.5 4.0 P4]]]]    ; C6: 4x M4x12 J2 rear support
+[let turret-nuts
+  [union [sq-nut  18.0 -35.0 70.0]
+         [union [sq-nut -18.0 -35.0 70.0]
+                [union [sq-nut  18.0  35.0 70.0]
+                       [sq-nut -18.0  35.0 70.0]]]]]    ; C4: 4x DIN 562 M4 captive nuts in tower roots
+
+; ------------------------------------------------------------------ 3. UPPER PROXIMAL (J2 output -> J3 RS03, lightened #19) ----
+[let j2-can  [cyl-y32 0.0 -24.0 z-sh 60.0 39.0]]
+[let j2-boss [cyl-y32 0.0  15.0 z-sh 49.0 13.2]]
+[let j3-can  [cyl-x32 99.7  0.0 z-sh 53.5 54.1]]
+[let j3-boss [cyl-x32 153.8 0.0 z-sh 35.0 2.5]]
+
+; Lightened J3 bulkhead #19: Ø64 mm center cable bore saves 50 g of moving metal!
+[let bh-j3 [difference [cyl-x32 93.0 0.0 z-sh 32.0 9.0] [cyl-x32 94.9 0.0 z-sh 54.0 4.83]]]
+[let upper-al
+  [union [union [cyl-y32 0.0 -28.8 z-sh 61.5 4.83]
+                [bx 0.0 -28.8 128.0 68.8 -24.0 172.0]]
+         [union [bx 64.0 -28.8 128.0 68.8 22.1 172.0]
+                [union [bx 64.0 -2.4 132.6 99.7 2.4 167.4]
+                       bh-j3]]]]
+[let upper-bolts
+  [union [bcd-y 0.0 -33.8 18.0 4.25 5.0 P8]             ; C7: 8x M5x14 J2 output (BCD 36)
+         [union [bcd-x 90.9 49.0 3.5 4.0 P8]            ; C9: 8x M4x12 J3 RS03 front lugs (BCD 98)
+                [union [cyl-x 60.0 0.0 162.0 3.5 4.0]   ; C8: T-slot M4x16 heads
+                       [cyl-x 60.0 0.0 138.0 3.5 4.0]]]]]
+[let upper-nuts
+  [union [sq-nut 72.0 0.0 162.0]
+         [union [sq-nut 72.0 0.0 138.0]
+                [union [sq-nut 89.0 0.0 162.0]
+                       [sq-nut 89.0 0.0 138.0]]]]]      ; C8: 4x DIN 562 M4 captive nuts in #20 web
+
+; ------------------------------------------------------------------ 4. UPPER DISTAL (J3 output -> V11 elbow cheek) ----
+[let upperd-al
+  [union [bx 156.3 -22.1 128.2 161.1 22.1 171.8]
+         [union [bx 156.3 -2.4 132.6 209.8 2.4 167.4]
+                [union [bx 205.0 -22.1 128.0 209.8 37.4 172.0]
+                       [union [bx 209.8 32.6 128.0 300.0 37.4 186.2]
+                              [cyl-y32 x-el 32.6 z-sh 24.0 4.83]]]]]]
+[let upperd-bolts
+  [union [bcd-x 161.1 15.18 3.5 4.0 P6]                 ; C10: 6x M4x12 J3 output (BCD 30.36)
+         [union [bcd-y x-el 37.4 49.0 3.5 4.0 P8]       ; C12: 8x M4x12 J4 RS03 front lugs (BCD 98)
+                [union [cyl-x 209.8 0.0 162.0 3.5 4.0]
+                       [cyl-x 209.8 0.0 138.0 3.5 4.0]]]]]
+[let upperd-nuts
+  [union [sq-nut 168.0 0.0 162.0]
+         [union [sq-nut 168.0 0.0 138.0]
+                [union [sq-nut 198.0 0.0 162.0]
+                       [sq-nut 198.0 0.0 138.0]]]]]     ; C11: DIN 562 M4 captive nuts
+
+; ------------------------------------------------------------------ 5. FOREARM PROXIMAL (J4 output -> J5 RS02) ----
+[let j4-can  [cyl-y32 x-el -24.0 z-sh 53.5 54.1]]
+[let j4-boss [cyl-y32 x-el  30.1 z-sh 35.0 2.5]]
+[let j5-can  [cyl-x32 394.2 0.0 z-sh 39.2 13.6]]
+[let j5-boss [cyl-x32 407.8 0.0 z-sh 32.5 27.95]]
+
+[let fore-al
+  [union [union [cyl-y32 x-el -28.8 z-sh 55.0 4.83]
+                [bx x-el -28.8 128.0 362.3 -24.0 172.0]]
+         [union [bx 357.5 -28.8 128.0 362.3 22.1 172.0]
+                [union [bx 357.5 -2.4 132.6 394.2 2.4 167.4]
+                       [cyl-x32 389.4 0.0 z-sh 36.0 4.83]]]]]
+[let fore-bolts
+  [union [bcd-y x-el -32.8 15.18 3.5 4.0 P6]            ; C13: 6x M4x12 J4 output (BCD 30.36)
+         [bcd-x 385.4 26.0 3.5 4.0 P4]]]                ; C15: 4x M4x12 J5 RS02 back (BCD 52)
+[let fore-nuts
+  [union [sq-nut 366.0 0.0 162.0]
+         [union [sq-nut 366.0 0.0 138.0]
+                [union [sq-nut 384.0 0.0 162.0]
+                       [sq-nut 384.0 0.0 138.0]]]]]     ; C14: DIN 562 M4 captive nuts
+
+; ------------------------------------------------------------------ 6. YOKE (v11 merged #32/#37 at x=440.6, no #38!) ----
+[let yoke-al
+  [union [bx 435.75 -22.1 128.2 440.58 22.1 171.8]      ; #32 J5 output plate
+         [union [bx 440.58 -22.1 139.5 445.41 27.7 172.0] ; #37 merged directly against #32 (no 2.4 mm gap!)
+                [union [bx 445.41 22.8 133.0 500.0 27.7 180.3]
+                       [cyl-y32 x-wr 22.8 z-sh 18.0 4.83]]]]]
+[let yoke-bolts
+  [union [bcd-x 445.41 12.0 3.5 4.0 P6]                 ; C16: 6x M4x10 J5 output (BCD 24)
+         [bcd-y x-wr 27.7 26.0 3.5 4.0 P4]]]            ; C18: 4x M4x12 J6 RS02 back (BCD 52)
+[let yoke-nuts
+  [union [sq-nut 452.0 25.2 162.0]
+         [sq-nut 452.0 25.2 145.0]]]                    ; C17: #37 -> #36 captive nuts
+
+; ------------------------------------------------------------------ 7. WRIST + ISO-50 TOOL FLANGE ----
+[let j6-can  [cyl-y32 x-wr -18.7 z-sh 39.2 13.5]]
+[let j6-boss [cyl-y32 x-wr  -5.2 z-sh 32.5 28.0]]
+[let j7-can  [cyl-x32 558.4  0.0 z-sh 28.5 50.0]]
+[let j7-boss [cyl-x32 608.4  0.0 z-sh 17.5 1.03]]
+
+[let wrist-al
+  [union [union [cyl-y32 x-wr -23.5 z-sh 38.0 4.83]
+                [bx x-wr -23.5 128.0 558.4 -18.7 172.0]]
+         [cyl-x32 553.6 0.0 z-sh 29.5 4.83]]]
+[let j7-flange [cyl-x32 x-fl 0.0 z-sh 31.0 6.5]]        ; 6.5 mm CNC 6061-T6 ISO-50 flange
+[let ring-j7   [cyl-x32 606.8 0.0 z-sh 33.0 2.2]]
+[let wrist-bolts
+  [union [bcd-y x-wr -27.5 12.0 3.5 4.0 P6]             ; C19: 6x M4x10 J6 output (BCD 24)
+         [union [bcd-x 550.6 19.0 2.75 3.0 P4]          ; C21: 4x M3x10 J7 RS00 back (BCD 38)
+                [union [bcd-x 615.9 13.5 2.75 1.2 P6]   ; C22: 6x M3x10 FHCS J7 output (BCD 27)
+                       [bcd-x 615.9 25.0 5.0  4.5 P4]]]]] ; C23: 4x M6 ISO-50 tool bolts (BCD 50)
+[let wrist-nuts
+  [union [sq-nut 548.0 -21.1 162.0]
+         [sq-nut 548.0 -21.1 138.0]]]                   ; C20: #39 -> #42 captive nuts
+
+; ------------------------------------------------------------------ forward kinematics ----
+[let pivot [fn [xc rx ry rz obj]
+  [translate xc 0.0 z-sh [rotate rx ry rz [translate [- 0.0 xc] 0.0 [- 0.0 z-sh] obj]]]]]
+
+[let xf-j1 [fn [o] [translate 0.0 0.0 lift-z [rotate 0.0 0.0 q-j1 o]]]]
+[let xf-j2 [fn [o] [xf-j1 [pivot 0.0  0.0  q-j2 0.0 o]]]]
+[let xf-j3 [fn [o] [xf-j2 [pivot xs3  q-j3 0.0  0.0 o]]]]
+[let xf-j4 [fn [o] [xf-j3 [pivot x-el 0.0  q-j4 0.0 o]]]]
+[let xf-j5 [fn [o] [xf-j4 [pivot xs5  q-j5 0.0  0.0 o]]]]
+[let xf-j6 [fn [o] [xf-j5 [pivot x-wr 0.0  q-j6 0.0 o]]]]
+
+; Posed per-link parts (separate parts = fast BRep evaluation!)
+[let p-desk [bx -330.0 -420.0 -30.0 570.0 420.0 0.0]]
+
+[assembly
+ #[[part "al-base"      [translate 0.0 0.0 lift-z base-al]        "al6061"]
+   [part "al-turret"    [xf-j1 turret-al]                         "al6061"]
+   [part "al-upper"     [xf-j2 upper-al]                          "al6061"]
+   [part "al-upperd"    [xf-j3 upperd-al]                         "al6061"]
+   [part "al-fore"      [xf-j4 fore-al]                           "al6061"]
+   [part "al-yoke"      [xf-j5 yoke-al]                           "al6061"]
+   [part "al-wrist"     [xf-j6 wrist-al]                          "al6061"]
+   [part "al-flange"    [xf-j6 j7-flange]                         "al6061"]
+   [part "can-j1"       [translate 0.0 0.0 lift-z j1-can]         "motor_can"]
+   [part "can-j2"       [xf-j2 j2-can]                            "motor_can"]
+   [part "can-j3"       [xf-j2 j3-can]                            "motor_can"]
+   [part "can-j4"       [xf-j4 j4-can]                            "motor_can"]
+   [part "can-j5"       [xf-j4 j5-can]                            "motor_can"]
+   [part "can-j6"       [xf-j6 j6-can]                            "motor_can"]
+   [part "can-j7"       [xf-j6 j7-can]                            "motor_can"]
+   [part "boss-j1"      [translate 0.0 0.0 lift-z j1-boss]        "motor_boss"]
+   [part "boss-j2"      [xf-j2 j2-boss]                           "motor_boss"]
+   [part "boss-j3"      [xf-j2 j3-boss]                           "motor_boss"]
+   [part "boss-j4"      [xf-j4 j4-boss]                           "motor_boss"]
+   [part "boss-j5"      [xf-j4 j5-boss]                           "motor_boss"]
+   [part "boss-j6"      [xf-j6 j6-boss]                           "motor_boss"]
+   [part "boss-j7"      [xf-j6 j7-boss]                           "motor_boss"]
+   [part "bolts-base"   [translate 0.0 0.0 lift-z base-bolts]     "bolt_steel"]
+   [part "bolts-turret" [xf-j1 turret-bolts]                      "bolt_steel"]
+   [part "bolts-upper"  [xf-j2 upper-bolts]                       "bolt_steel"]
+   [part "bolts-upperd" [xf-j3 upperd-bolts]                      "bolt_steel"]
+   [part "bolts-fore"   [xf-j4 fore-bolts]                        "bolt_steel"]
+   [part "bolts-yoke"   [xf-j5 yoke-bolts]                        "bolt_steel"]
+   [part "bolts-wrist"  [xf-j6 wrist-bolts]                       "bolt_steel"]
+   [part "nuts-base"    [translate 0.0 0.0 lift-z base-standoffs] "nut_brass"]
+   [part "nuts-turret"  [xf-j1 turret-nuts]                       "nut_brass"]
+   [part "nuts-upper"   [xf-j2 upper-nuts]                        "nut_brass"]
+   [part "nuts-upperd"  [xf-j3 upperd-nuts]                       "nut_brass"]
+   [part "nuts-fore"    [xf-j4 fore-nuts]                         "nut_brass"]
+   [part "nuts-yoke"    [xf-j5 yoke-nuts]                         "nut_brass"]
+   [part "nuts-wrist"   [xf-j6 wrist-nuts]                        "nut_brass"]
+   [part "ring-j7"      [xf-j6 ring-j7]                           "accent_orange"]
+   [part "desk"         p-desk                                    "desk"]]
+ #[[instance "al-base_i"      "al-base"      0.0 0.0 0.0]
+   [instance "al-turret_i"    "al-turret"    0.0 0.0 0.0]
+   [instance "al-upper_i"     "al-upper"     0.0 0.0 0.0]
+   [instance "al-upperd_i"    "al-upperd"    0.0 0.0 0.0]
+   [instance "al-fore_i"      "al-fore"      0.0 0.0 0.0]
+   [instance "al-yoke_i"      "al-yoke"      0.0 0.0 0.0]
+   [instance "al-wrist_i"     "al-wrist"     0.0 0.0 0.0]
+   [instance "al-flange_i"    "al-flange"    0.0 0.0 0.0]
+   [instance "can-j1_i"       "can-j1"       0.0 0.0 0.0]
+   [instance "can-j2_i"       "can-j2"       0.0 0.0 0.0]
+   [instance "can-j3_i"       "can-j3"       0.0 0.0 0.0]
+   [instance "can-j4_i"       "can-j4"       0.0 0.0 0.0]
+   [instance "can-j5_i"       "can-j5"       0.0 0.0 0.0]
+   [instance "can-j6_i"       "can-j6"       0.0 0.0 0.0]
+   [instance "can-j7_i"       "can-j7"       0.0 0.0 0.0]
+   [instance "boss-j1_i"      "boss-j1"      0.0 0.0 0.0]
+   [instance "boss-j2_i"      "boss-j2"      0.0 0.0 0.0]
+   [instance "boss-j3_i"      "boss-j3"      0.0 0.0 0.0]
+   [instance "boss-j4_i"      "boss-j4"      0.0 0.0 0.0]
+   [instance "boss-j5_i"      "boss-j5"      0.0 0.0 0.0]
+   [instance "boss-j6_i"      "boss-j6"      0.0 0.0 0.0]
+   [instance "boss-j7_i"      "boss-j7"      0.0 0.0 0.0]
+   [instance "bolts-base_i"   "bolts-base"   0.0 0.0 0.0]
+   [instance "bolts-turret_i" "bolts-turret" 0.0 0.0 0.0]
+   [instance "bolts-upper_i"  "bolts-upper"  0.0 0.0 0.0]
+   [instance "bolts-upperd_i" "bolts-upperd" 0.0 0.0 0.0]
+   [instance "bolts-fore_i"   "bolts-fore"   0.0 0.0 0.0]
+   [instance "bolts-yoke_i"   "bolts-yoke"   0.0 0.0 0.0]
+   [instance "bolts-wrist_i"  "bolts-wrist"  0.0 0.0 0.0]
+   [instance "nuts-base_i"    "nuts-base"    0.0 0.0 0.0]
+   [instance "nuts-turret_i"  "nuts-turret"  0.0 0.0 0.0]
+   [instance "nuts-upper_i"   "nuts-upper"   0.0 0.0 0.0]
+   [instance "nuts-upperd_i"  "nuts-upperd"  0.0 0.0 0.0]
+   [instance "nuts-fore_i"    "nuts-fore"    0.0 0.0 0.0]
+   [instance "nuts-yoke_i"    "nuts-yoke"    0.0 0.0 0.0]
+   [instance "nuts-wrist_i"   "nuts-wrist"   0.0 0.0 0.0]
+   [instance "ring-j7_i"      "ring-j7"      0.0 0.0 0.0]
+   [instance "desk_i"         "desk"         0.0 0.0 0.0]]
+ #[[fixed-joint "f01" "al-base_i" 0.0 0.0 0.0 "al-turret_i"    0.0 0.0 0.0]
+   [fixed-joint "f02" "al-base_i" 0.0 0.0 0.0 "al-upper_i"     0.0 0.0 0.0]
+   [fixed-joint "f03" "al-base_i" 0.0 0.0 0.0 "al-upperd_i"    0.0 0.0 0.0]
+   [fixed-joint "f04" "al-base_i" 0.0 0.0 0.0 "al-fore_i"      0.0 0.0 0.0]
+   [fixed-joint "f05" "al-base_i" 0.0 0.0 0.0 "al-yoke_i"      0.0 0.0 0.0]
+   [fixed-joint "f06" "al-base_i" 0.0 0.0 0.0 "al-wrist_i"     0.0 0.0 0.0]
+   [fixed-joint "f07" "al-base_i" 0.0 0.0 0.0 "al-flange_i"    0.0 0.0 0.0]
+   [fixed-joint "f08" "al-base_i" 0.0 0.0 0.0 "can-j1_i"       0.0 0.0 0.0]
+   [fixed-joint "f09" "al-base_i" 0.0 0.0 0.0 "can-j2_i"       0.0 0.0 0.0]
+   [fixed-joint "f10" "al-base_i" 0.0 0.0 0.0 "can-j3_i"       0.0 0.0 0.0]
+   [fixed-joint "f11" "al-base_i" 0.0 0.0 0.0 "can-j4_i"       0.0 0.0 0.0]
+   [fixed-joint "f12" "al-base_i" 0.0 0.0 0.0 "can-j5_i"       0.0 0.0 0.0]
+   [fixed-joint "f13" "al-base_i" 0.0 0.0 0.0 "can-j6_i"       0.0 0.0 0.0]
+   [fixed-joint "f14" "al-base_i" 0.0 0.0 0.0 "can-j7_i"       0.0 0.0 0.0]
+   [fixed-joint "f15" "al-base_i" 0.0 0.0 0.0 "boss-j1_i"      0.0 0.0 0.0]
+   [fixed-joint "f16" "al-base_i" 0.0 0.0 0.0 "boss-j2_i"      0.0 0.0 0.0]
+   [fixed-joint "f17" "al-base_i" 0.0 0.0 0.0 "boss-j3_i"      0.0 0.0 0.0]
+   [fixed-joint "f18" "al-base_i" 0.0 0.0 0.0 "boss-j4_i"      0.0 0.0 0.0]
+   [fixed-joint "f19" "al-base_i" 0.0 0.0 0.0 "boss-j5_i"      0.0 0.0 0.0]
+   [fixed-joint "f20" "al-base_i" 0.0 0.0 0.0 "boss-j6_i"      0.0 0.0 0.0]
+   [fixed-joint "f21" "al-base_i" 0.0 0.0 0.0 "boss-j7_i"      0.0 0.0 0.0]
+   [fixed-joint "f22" "al-base_i" 0.0 0.0 0.0 "bolts-base_i"   0.0 0.0 0.0]
+   [fixed-joint "f23" "al-base_i" 0.0 0.0 0.0 "bolts-turret_i" 0.0 0.0 0.0]
+   [fixed-joint "f24" "al-base_i" 0.0 0.0 0.0 "bolts-upper_i"  0.0 0.0 0.0]
+   [fixed-joint "f25" "al-base_i" 0.0 0.0 0.0 "bolts-upperd_i" 0.0 0.0 0.0]
+   [fixed-joint "f26" "al-base_i" 0.0 0.0 0.0 "bolts-fore_i"   0.0 0.0 0.0]
+   [fixed-joint "f27" "al-base_i" 0.0 0.0 0.0 "bolts-yoke_i"   0.0 0.0 0.0]
+   [fixed-joint "f28" "al-base_i" 0.0 0.0 0.0 "bolts-wrist_i"  0.0 0.0 0.0]
+   [fixed-joint "f29" "al-base_i" 0.0 0.0 0.0 "nuts-base_i"    0.0 0.0 0.0]
+   [fixed-joint "f30" "al-base_i" 0.0 0.0 0.0 "nuts-turret_i"  0.0 0.0 0.0]
+   [fixed-joint "f31" "al-base_i" 0.0 0.0 0.0 "nuts-upper_i"   0.0 0.0 0.0]
+   [fixed-joint "f32" "al-base_i" 0.0 0.0 0.0 "nuts-upperd_i"  0.0 0.0 0.0]
+   [fixed-joint "f33" "al-base_i" 0.0 0.0 0.0 "nuts-fore_i"    0.0 0.0 0.0]
+   [fixed-joint "f34" "al-base_i" 0.0 0.0 0.0 "nuts-yoke_i"    0.0 0.0 0.0]
+   [fixed-joint "f35" "al-base_i" 0.0 0.0 0.0 "nuts-wrist_i"   0.0 0.0 0.0]
+   [fixed-joint "f36" "al-base_i" 0.0 0.0 0.0 "ring-j7_i"      0.0 0.0 0.0]
+   [fixed-joint "f37" "al-base_i" 0.0 0.0 0.0 "desk_i"         0.0 0.0 0.0]]
+ "al-base_i"]
