@@ -1,0 +1,298 @@
+; full_mech.loon -- full-size rose internal mechanical architecture cutaway assembly.
+; Combines the locked Option D pelvis + low-clavicle torso + Option C leg outer envelopes
+; (cut away as light PA12 clamshell halves, matching lymb_v11_folded.loon) with:
+;   - 3.175 mm (1/8") folded 5052-H32 aluminum skeleton (zero welds, zero T-slot joints)
+;   - CNC 6061-T6 compact hubs (hip-roll->pitch arms, ankle yokes, neck chuk flange)
+;   - RobStride actuators (RS04 / RS03 / RS02) + stainless bolt circles
+;   - Confirmed Muni electronics bays (hart 14S, nerv mainboard, torc max/pro/mini)
+
+; ---- Materials (matching lymb_v11_folded.loon industrial palette) ----
+[material "al5052"        0.745 0.760 0.780 0.88 0.28]  ; 3.175 mm bent 5052-H32 sheet metal
+[material "al6061"        0.540 0.565 0.600 0.92 0.22]  ; CNC 6061-T6 billet hubs
+[material "motor_can"     0.075 0.078 0.085 0.72 0.34]  ; RobStride stator cans
+[material "motor_boss"    0.340 0.355 0.375 0.85 0.32]  ; output flanges
+[material "bolt_steel"    0.920 0.930 0.950 0.95 0.18]  ; stainless SHCS heads
+[material "pushrod"       0.800 0.820 0.840 0.92 0.20]  ; 7075-T6 ankle pushrods
+[material "pa12_cutaway"  0.840 0.840 0.832 0.00 0.55]  ; locked PA12 outer shell cutaway
+[material "satin_black"   0.071 0.071 0.075 0.00 0.55]  ; sole pad / dark trim
+[material "accent_orange" 1.000 0.144 0.000 0.00 0.35]  ; Muni orange chuk / ankle rings
+[material "torc_pcb"      0.060 0.062 0.070 0.18 0.42]  ; black Muni torc boards
+[material "hart_pack"     0.120 0.200 0.320 0.25 0.45]  ; hart 14S battery bay
+[material "nerv_pcb"      0.055 0.260 0.160 0.20 0.40]  ; nerv main compute board
+
+[use mech_helpers [bx]]
+[use pelvis [cover-pelvis motor-hip-roll-l motor-hip-roll-r]]
+[use waist  [cover-waist motor-waist-yaw motor-waist-lean-l motor-waist-lean-r]]
+[use torso  [cover-chest trim-j1ring-l trim-j1ring-r trim-neck-bezel trim-chuk-ring]]
+[use leg [
+  leg-upper-thigh-l leg-lower-thigh-l leg-shin-l
+  leg-ankle-ring-l leg-ankle-ring-r
+  leg-ankle-knob-l leg-foot-upper-l leg-foot-sole-l leg-foot-sole-r
+]]
+[use pelvis_mech [
+  pelvis-chassis pelvis-chassis-bolts
+  waist-turret waist-turret-bolts
+  hip-cnc-arm-side hip-roll-bolt-l hip-roll-bolt-r
+  pelvis-torc-bay
+]]
+[use torso_mech [
+  torso-spine torso-spine-bolts
+  j1-can-side j1-boss-side shoulder-bridge shoulder-cross-bar
+  shoulder-bolts-l shoulder-bolts-r
+  neck-chuk-flange
+  hart-battery nerv-board torso-torc-bay
+]]
+[use leg_mech [
+  leg-m-hippitch-can leg-m-hippitch-boss
+  leg-m-hipyaw-can leg-m-hipyaw-boss
+  leg-m-knee-can leg-m-knee-boss
+  leg-m-ankle-pair leg-m-ankle-bosses
+  thigh-upper-c-side thigh-lower-c-side shin-c-side
+  shin-pushrods-side ankle-yoke-side foot-frame-side
+  leg-torc-bay-side leg-bolts-side
+]]
+
+; ---- Cutaway clips (show locked PA12 shells behind/around the exposed 5052-H32 frame) ----
+[let trunk_front_cut [bx -400.0 -400.0 -160.0 400.0 0.0 700.0]]  ; keeps left half (y >= 0)
+[let leg_front_cut   [bx 0.0 0.0 -1000.0 300.0 300.0 0.0]]       ; keeps rear half (x <= 0) on L leg
+
+[let sh-pelvis [difference trunk_front_cut cover-pelvis]]
+[let sh-waist  [difference trunk_front_cut cover-waist]]
+[let sh-chest  [difference trunk_front_cut cover-chest]]
+
+[let sh-leg-l [difference leg_front_cut
+  [union
+    [union leg-upper-thigh-l leg-lower-thigh-l]
+    [union leg-shin-l leg-foot-upper-l]]]]
+
+[assembly
+  #[
+    ; --- Folded 3.175 mm 5052-H32 aluminum skeleton (zero welds, zero T-slots) ---
+    [part "al-pelvis-chassis"   pelvis-chassis             "al5052"]
+    [part "al-waist-turret"     waist-turret               "al5052"]
+    [part "al-torso-spine"      torso-spine                "al5052"]
+    [part "al-shoulder-bridge"  shoulder-bridge            "al5052"]
+    [part "al-shoulder-xbar"    shoulder-cross-bar         "al5052"]
+    [part "al-thigh-up-l"       [thigh-upper-c-side  1.0]  "al5052"]
+    [part "al-thigh-up-r"       [thigh-upper-c-side -1.0]  "al5052"]
+    [part "al-thigh-lo-l"       [thigh-lower-c-side  1.0]  "al5052"]
+    [part "al-thigh-lo-r"       [thigh-lower-c-side -1.0]  "al5052"]
+    [part "al-shin-l"           [shin-c-side  1.0]         "al5052"]
+    [part "al-shin-r"           [shin-c-side -1.0]         "al5052"]
+    [part "al-foot-l"           [foot-frame-side  1.0]     "al5052"]
+    [part "al-foot-r"           [foot-frame-side -1.0]     "al5052"]
+
+    ; --- CNC 6061-T6 compact billet hubs (only where bend radius / high moment requires) ---
+    [part "cnc-hip-arm-l"       [hip-cnc-arm-side  1.0]    "al6061"]
+    [part "cnc-hip-arm-r"       [hip-cnc-arm-side -1.0]    "al6061"]
+    [part "cnc-neck-flange"     neck-chuk-flange           "al6061"]
+    [part "cnc-ankle-yoke-l"    [ankle-yoke-side  1.0]     "al6061"]
+    [part "cnc-ankle-yoke-r"    [ankle-yoke-side -1.0]     "al6061"]
+
+    ; --- 7075-T6 ankle differential pushrods ---
+    [part "rods-l"              [shin-pushrods-side  1.0]  "pushrod"]
+    [part "rods-r"              [shin-pushrods-side -1.0]  "pushrod"]
+
+    ; --- RobStride actuator cans ---
+    [part "m-waistyaw"          motor-waist-yaw            "motor_can"]
+    [part "m-waistlean-l"       motor-waist-lean-l         "motor_can"]
+    [part "m-waistlean-r"       motor-waist-lean-r         "motor_can"]
+    [part "m-hiproll-l"         motor-hip-roll-l           "motor_can"]
+    [part "m-hiproll-r"         motor-hip-roll-r           "motor_can"]
+    [part "m-j1-l"              [j1-can-side  1.0]         "motor_can"]
+    [part "m-j1-r"              [j1-can-side -1.0]         "motor_can"]
+    [part "m-hippitch-l"        [leg-m-hippitch-can  1.0]  "motor_can"]
+    [part "m-hippitch-r"        [leg-m-hippitch-can -1.0]  "motor_can"]
+    [part "m-hipyaw-l"          [leg-m-hipyaw-can  1.0]    "motor_can"]
+    [part "m-hipyaw-r"          [leg-m-hipyaw-can -1.0]    "motor_can"]
+    [part "m-knee-l"            [leg-m-knee-can  1.0]      "motor_can"]
+    [part "m-knee-r"            [leg-m-knee-can -1.0]      "motor_can"]
+    [part "m-ankle-l"           [leg-m-ankle-pair  1.0]    "motor_can"]
+    [part "m-ankle-r"           [leg-m-ankle-pair -1.0]    "motor_can"]
+
+    ; --- Actuator output bosses ---
+    [part "b-j1-l"              [j1-boss-side  1.0]        "motor_boss"]
+    [part "b-j1-r"              [j1-boss-side -1.0]        "motor_boss"]
+    [part "b-hippitch-l"        [leg-m-hippitch-boss  1.0] "motor_boss"]
+    [part "b-hippitch-r"        [leg-m-hippitch-boss -1.0] "motor_boss"]
+    [part "b-hipyaw-l"          [leg-m-hipyaw-boss  1.0]   "motor_boss"]
+    [part "b-hipyaw-r"          [leg-m-hipyaw-boss -1.0]   "motor_boss"]
+    [part "b-knee-l"            [leg-m-knee-boss  1.0]     "motor_boss"]
+    [part "b-knee-r"            [leg-m-knee-boss -1.0]     "motor_boss"]
+    [part "b-ankle-l"           [leg-m-ankle-bosses  1.0]  "motor_boss"]
+    [part "b-ankle-r"           [leg-m-ankle-bosses -1.0]  "motor_boss"]
+
+    ; --- Stainless bolt-circle hardware ---
+    [part "bolts-pelvis"        pelvis-chassis-bolts       "bolt_steel"]
+    [part "bolts-turret"        waist-turret-bolts         "bolt_steel"]
+    [part "bolts-hiproll-l"     hip-roll-bolt-l            "bolt_steel"]
+    [part "bolts-hiproll-r"     hip-roll-bolt-r            "bolt_steel"]
+    [part "bolts-spine"         torso-spine-bolts          "bolt_steel"]
+    [part "bolts-sh-l"          shoulder-bolts-l           "bolt_steel"]
+    [part "bolts-sh-r"          shoulder-bolts-r           "bolt_steel"]
+    [part "bolts-leg-l"         [leg-bolts-side  1.0]      "bolt_steel"]
+    [part "bolts-leg-r"         [leg-bolts-side -1.0]      "bolt_steel"]
+
+    ; --- Muni confirmed electronics bays (hart / nerv / torc max/pro/mini) ---
+    [part "hart-14s"            hart-battery               "hart_pack"]
+    [part "nerv-core"           nerv-board                 "nerv_pcb"]
+    [part "torc-pelvis"         pelvis-torc-bay            "torc_pcb"]
+    [part "torc-torso"          torso-torc-bay             "torc_pcb"]
+    [part "torc-leg-l"          [leg-torc-bay-side  1.0]   "torc_pcb"]
+    [part "torc-leg-r"          [leg-torc-bay-side -1.0]   "torc_pcb"]
+
+    ; --- Locked PA12 outer shell cutaways (left half trunk, rear half left leg) ---
+    [part "sh-pelvis"           sh-pelvis                  "pa12_cutaway"]
+    [part "sh-waist"            sh-waist                   "pa12_cutaway"]
+    [part "sh-chest"            sh-chest                   "pa12_cutaway"]
+    [part "sh-leg-l"            sh-leg-l                   "pa12_cutaway"]
+    [part "sole-l"              leg-foot-sole-l            "satin_black"]
+    [part "sole-r"              leg-foot-sole-r            "satin_black"]
+
+    ; --- Signature Muni orange chuk & ankle accent rings ---
+    [part "trim-chuk"           trim-chuk-ring             "accent_orange"]
+    [part "trim-ank-l"          leg-ankle-ring-l           "accent_orange"]
+    [part "trim-ank-r"          leg-ankle-ring-r           "accent_orange"]
+  ]
+  #[
+    [instance "al-pelvis-chassis_i"  "al-pelvis-chassis"  0.0 0.0 0.0]
+    [instance "al-waist-turret_i"    "al-waist-turret"    0.0 0.0 0.0]
+    [instance "al-torso-spine_i"     "al-torso-spine"     0.0 0.0 0.0]
+    [instance "al-shoulder-bridge_i" "al-shoulder-bridge" 0.0 0.0 0.0]
+    [instance "al-shoulder-xbar_i"   "al-shoulder-xbar"   0.0 0.0 0.0]
+    [instance "al-thigh-up-l_i"      "al-thigh-up-l"      0.0 0.0 0.0]
+    [instance "al-thigh-up-r_i"      "al-thigh-up-r"      0.0 0.0 0.0]
+    [instance "al-thigh-lo-l_i"      "al-thigh-lo-l"      0.0 0.0 0.0]
+    [instance "al-thigh-lo-r_i"      "al-thigh-lo-r"      0.0 0.0 0.0]
+    [instance "al-shin-l_i"          "al-shin-l"          0.0 0.0 0.0]
+    [instance "al-shin-r_i"          "al-shin-r"          0.0 0.0 0.0]
+    [instance "al-foot-l_i"          "al-foot-l"          0.0 0.0 0.0]
+    [instance "al-foot-r_i"          "al-foot-r"          0.0 0.0 0.0]
+    [instance "cnc-hip-arm-l_i"      "cnc-hip-arm-l"      0.0 0.0 0.0]
+    [instance "cnc-hip-arm-r_i"      "cnc-hip-arm-r"      0.0 0.0 0.0]
+    [instance "cnc-neck-flange_i"    "cnc-neck-flange"    0.0 0.0 0.0]
+    [instance "cnc-ankle-yoke-l_i"   "cnc-ankle-yoke-l"   0.0 0.0 0.0]
+    [instance "cnc-ankle-yoke-r_i"   "cnc-ankle-yoke-r"   0.0 0.0 0.0]
+    [instance "rods-l_i"             "rods-l"             0.0 0.0 0.0]
+    [instance "rods-r_i"             "rods-r"             0.0 0.0 0.0]
+    [instance "m-waistyaw_i"         "m-waistyaw"         0.0 0.0 0.0]
+    [instance "m-waistlean-l_i"      "m-waistlean-l"      0.0 0.0 0.0]
+    [instance "m-waistlean-r_i"      "m-waistlean-r"      0.0 0.0 0.0]
+    [instance "m-hiproll-l_i"        "m-hiproll-l"        0.0 0.0 0.0]
+    [instance "m-hiproll-r_i"        "m-hiproll-r"        0.0 0.0 0.0]
+    [instance "m-j1-l_i"             "m-j1-l"             0.0 0.0 0.0]
+    [instance "m-j1-r_i"             "m-j1-r"             0.0 0.0 0.0]
+    [instance "m-hippitch-l_i"       "m-hippitch-l"       0.0 0.0 0.0]
+    [instance "m-hippitch-r_i"       "m-hippitch-r"       0.0 0.0 0.0]
+    [instance "m-hipyaw-l_i"         "m-hipyaw-l"         0.0 0.0 0.0]
+    [instance "m-hipyaw-r_i"         "m-hipyaw-r"         0.0 0.0 0.0]
+    [instance "m-knee-l_i"           "m-knee-l"           0.0 0.0 0.0]
+    [instance "m-knee-r_i"           "m-knee-r"           0.0 0.0 0.0]
+    [instance "m-ankle-l_i"          "m-ankle-l"          0.0 0.0 0.0]
+    [instance "m-ankle-r_i"          "m-ankle-r"          0.0 0.0 0.0]
+    [instance "b-j1-l_i"             "b-j1-l"             0.0 0.0 0.0]
+    [instance "b-j1-r_i"             "b-j1-r"             0.0 0.0 0.0]
+    [instance "b-hippitch-l_i"       "b-hippitch-l"       0.0 0.0 0.0]
+    [instance "b-hippitch-r_i"       "b-hippitch-r"       0.0 0.0 0.0]
+    [instance "b-hipyaw-l_i"         "b-hipyaw-l"         0.0 0.0 0.0]
+    [instance "b-hipyaw-r_i"         "b-hipyaw-r"         0.0 0.0 0.0]
+    [instance "b-knee-l_i"           "b-knee-l"           0.0 0.0 0.0]
+    [instance "b-knee-r_i"           "b-knee-r"           0.0 0.0 0.0]
+    [instance "b-ankle-l_i"          "b-ankle-l"          0.0 0.0 0.0]
+    [instance "b-ankle-r_i"          "b-ankle-r"          0.0 0.0 0.0]
+    [instance "bolts-pelvis_i"       "bolts-pelvis"       0.0 0.0 0.0]
+    [instance "bolts-turret_i"       "bolts-turret"       0.0 0.0 0.0]
+    [instance "bolts-hiproll-l_i"    "bolts-hiproll-l"    0.0 0.0 0.0]
+    [instance "bolts-hiproll-r_i"    "bolts-hiproll-r"    0.0 0.0 0.0]
+    [instance "bolts-spine_i"        "bolts-spine"        0.0 0.0 0.0]
+    [instance "bolts-sh-l_i"         "bolts-sh-l"         0.0 0.0 0.0]
+    [instance "bolts-sh-r_i"         "bolts-sh-r"         0.0 0.0 0.0]
+    [instance "bolts-leg-l_i"        "bolts-leg-l"        0.0 0.0 0.0]
+    [instance "bolts-leg-r_i"        "bolts-leg-r"        0.0 0.0 0.0]
+    [instance "hart-14s_i"           "hart-14s"           0.0 0.0 0.0]
+    [instance "nerv-core_i"          "nerv-core"          0.0 0.0 0.0]
+    [instance "torc-pelvis_i"        "torc-pelvis"        0.0 0.0 0.0]
+    [instance "torc-torso_i"         "torc-torso"         0.0 0.0 0.0]
+    [instance "torc-leg-l_i"         "torc-leg-l"         0.0 0.0 0.0]
+    [instance "torc-leg-r_i"         "torc-leg-r"         0.0 0.0 0.0]
+    [instance "sh-pelvis_i"          "sh-pelvis"          0.0 0.0 0.0]
+    [instance "sh-waist_i"           "sh-waist"           0.0 0.0 0.0]
+    [instance "sh-chest_i"           "sh-chest"           0.0 0.0 0.0]
+    [instance "sh-leg-l_i"           "sh-leg-l"           0.0 0.0 0.0]
+    [instance "sole-l_i"             "sole-l"             0.0 0.0 0.0]
+    [instance "sole-r_i"             "sole-r"             0.0 0.0 0.0]
+    [instance "trim-chuk_i"          "trim-chuk"          0.0 0.0 0.0]
+    [instance "trim-ank-l_i"         "trim-ank-l"         0.0 0.0 0.0]
+    [instance "trim-ank-r_i"         "trim-ank-r"         0.0 0.0 0.0]
+  ]
+  #[
+    [fixed-joint "j01" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-waist-turret_i"    0.0 0.0 0.0]
+    [fixed-joint "j02" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-torso-spine_i"     0.0 0.0 0.0]
+    [fixed-joint "j03" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-shoulder-bridge_i" 0.0 0.0 0.0]
+    [fixed-joint "j04" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-shoulder-xbar_i"   0.0 0.0 0.0]
+    [fixed-joint "j05" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-thigh-up-l_i"      0.0 0.0 0.0]
+    [fixed-joint "j06" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-thigh-up-r_i"      0.0 0.0 0.0]
+    [fixed-joint "j07" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-thigh-lo-l_i"      0.0 0.0 0.0]
+    [fixed-joint "j08" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-thigh-lo-r_i"      0.0 0.0 0.0]
+    [fixed-joint "j09" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-shin-l_i"          0.0 0.0 0.0]
+    [fixed-joint "j10" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-shin-r_i"          0.0 0.0 0.0]
+    [fixed-joint "j11" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-foot-l_i"          0.0 0.0 0.0]
+    [fixed-joint "j12" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-foot-r_i"          0.0 0.0 0.0]
+    [fixed-joint "j13" "al-pelvis-chassis_i" 0.0 0.0 0.0 "cnc-hip-arm-l_i"      0.0 0.0 0.0]
+    [fixed-joint "j14" "al-pelvis-chassis_i" 0.0 0.0 0.0 "cnc-hip-arm-r_i"      0.0 0.0 0.0]
+    [fixed-joint "j15" "al-pelvis-chassis_i" 0.0 0.0 0.0 "cnc-neck-flange_i"    0.0 0.0 0.0]
+    [fixed-joint "j16" "al-pelvis-chassis_i" 0.0 0.0 0.0 "cnc-ankle-yoke-l_i"   0.0 0.0 0.0]
+    [fixed-joint "j17" "al-pelvis-chassis_i" 0.0 0.0 0.0 "cnc-ankle-yoke-r_i"   0.0 0.0 0.0]
+    [fixed-joint "j18" "al-pelvis-chassis_i" 0.0 0.0 0.0 "rods-l_i"             0.0 0.0 0.0]
+    [fixed-joint "j19" "al-pelvis-chassis_i" 0.0 0.0 0.0 "rods-r_i"             0.0 0.0 0.0]
+    [fixed-joint "j20" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-waistyaw_i"         0.0 0.0 0.0]
+    [fixed-joint "j21" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-waistlean-l_i"      0.0 0.0 0.0]
+    [fixed-joint "j22" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-waistlean-r_i"      0.0 0.0 0.0]
+    [fixed-joint "j23" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-hiproll-l_i"        0.0 0.0 0.0]
+    [fixed-joint "j24" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-hiproll-r_i"        0.0 0.0 0.0]
+    [fixed-joint "j25" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-j1-l_i"             0.0 0.0 0.0]
+    [fixed-joint "j26" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-j1-r_i"             0.0 0.0 0.0]
+    [fixed-joint "j27" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-hippitch-l_i"       0.0 0.0 0.0]
+    [fixed-joint "j28" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-hippitch-r_i"       0.0 0.0 0.0]
+    [fixed-joint "j29" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-hipyaw-l_i"         0.0 0.0 0.0]
+    [fixed-joint "j30" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-hipyaw-r_i"         0.0 0.0 0.0]
+    [fixed-joint "j31" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-knee-l_i"           0.0 0.0 0.0]
+    [fixed-joint "j32" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-knee-r_i"           0.0 0.0 0.0]
+    [fixed-joint "j33" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-ankle-l_i"          0.0 0.0 0.0]
+    [fixed-joint "j34" "al-pelvis-chassis_i" 0.0 0.0 0.0 "m-ankle-r_i"          0.0 0.0 0.0]
+    [fixed-joint "j35" "al-pelvis-chassis_i" 0.0 0.0 0.0 "b-j1-l_i"             0.0 0.0 0.0]
+    [fixed-joint "j36" "al-pelvis-chassis_i" 0.0 0.0 0.0 "b-j1-r_i"             0.0 0.0 0.0]
+    [fixed-joint "j37" "al-pelvis-chassis_i" 0.0 0.0 0.0 "b-hippitch-l_i"       0.0 0.0 0.0]
+    [fixed-joint "j38" "al-pelvis-chassis_i" 0.0 0.0 0.0 "b-hippitch-r_i"       0.0 0.0 0.0]
+    [fixed-joint "j39" "al-pelvis-chassis_i" 0.0 0.0 0.0 "b-hipyaw-l_i"         0.0 0.0 0.0]
+    [fixed-joint "j40" "al-pelvis-chassis_i" 0.0 0.0 0.0 "b-hipyaw-r_i"         0.0 0.0 0.0]
+    [fixed-joint "j41" "al-pelvis-chassis_i" 0.0 0.0 0.0 "b-knee-l_i"           0.0 0.0 0.0]
+    [fixed-joint "j42" "al-pelvis-chassis_i" 0.0 0.0 0.0 "b-knee-r_i"           0.0 0.0 0.0]
+    [fixed-joint "j43" "al-pelvis-chassis_i" 0.0 0.0 0.0 "b-ankle-l_i"          0.0 0.0 0.0]
+    [fixed-joint "j44" "al-pelvis-chassis_i" 0.0 0.0 0.0 "b-ankle-r_i"          0.0 0.0 0.0]
+    [fixed-joint "j45" "al-pelvis-chassis_i" 0.0 0.0 0.0 "bolts-pelvis_i"       0.0 0.0 0.0]
+    [fixed-joint "j46" "al-pelvis-chassis_i" 0.0 0.0 0.0 "bolts-turret_i"       0.0 0.0 0.0]
+    [fixed-joint "j47" "al-pelvis-chassis_i" 0.0 0.0 0.0 "bolts-hiproll-l_i"    0.0 0.0 0.0]
+    [fixed-joint "j48" "al-pelvis-chassis_i" 0.0 0.0 0.0 "bolts-hiproll-r_i"    0.0 0.0 0.0]
+    [fixed-joint "j49" "al-pelvis-chassis_i" 0.0 0.0 0.0 "bolts-spine_i"        0.0 0.0 0.0]
+    [fixed-joint "j50" "al-pelvis-chassis_i" 0.0 0.0 0.0 "bolts-sh-l_i"         0.0 0.0 0.0]
+    [fixed-joint "j51" "al-pelvis-chassis_i" 0.0 0.0 0.0 "bolts-sh-r_i"         0.0 0.0 0.0]
+    [fixed-joint "j52" "al-pelvis-chassis_i" 0.0 0.0 0.0 "bolts-leg-l_i"        0.0 0.0 0.0]
+    [fixed-joint "j53" "al-pelvis-chassis_i" 0.0 0.0 0.0 "bolts-leg-r_i"        0.0 0.0 0.0]
+    [fixed-joint "j54" "al-pelvis-chassis_i" 0.0 0.0 0.0 "hart-14s_i"           0.0 0.0 0.0]
+    [fixed-joint "j55" "al-pelvis-chassis_i" 0.0 0.0 0.0 "nerv-core_i"          0.0 0.0 0.0]
+    [fixed-joint "j56" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-pelvis_i"        0.0 0.0 0.0]
+    [fixed-joint "j57" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-torso_i"         0.0 0.0 0.0]
+    [fixed-joint "j58" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-leg-l_i"         0.0 0.0 0.0]
+    [fixed-joint "j59" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-leg-r_i"         0.0 0.0 0.0]
+    [fixed-joint "j60" "al-pelvis-chassis_i" 0.0 0.0 0.0 "sh-pelvis_i"          0.0 0.0 0.0]
+    [fixed-joint "j61" "al-pelvis-chassis_i" 0.0 0.0 0.0 "sh-waist_i"           0.0 0.0 0.0]
+    [fixed-joint "j62" "al-pelvis-chassis_i" 0.0 0.0 0.0 "sh-chest_i"           0.0 0.0 0.0]
+    [fixed-joint "j63" "al-pelvis-chassis_i" 0.0 0.0 0.0 "sh-leg-l_i"           0.0 0.0 0.0]
+    [fixed-joint "j64" "al-pelvis-chassis_i" 0.0 0.0 0.0 "sole-l_i"             0.0 0.0 0.0]
+    [fixed-joint "j65" "al-pelvis-chassis_i" 0.0 0.0 0.0 "sole-r_i"             0.0 0.0 0.0]
+    [fixed-joint "j66" "al-pelvis-chassis_i" 0.0 0.0 0.0 "trim-chuk_i"          0.0 0.0 0.0]
+    [fixed-joint "j67" "al-pelvis-chassis_i" 0.0 0.0 0.0 "trim-ank-l_i"         0.0 0.0 0.0]
+    [fixed-joint "j68" "al-pelvis-chassis_i" 0.0 0.0 0.0 "trim-ank-r_i"         0.0 0.0 0.0]
+  ]
+  "al-pelvis-chassis_i"]

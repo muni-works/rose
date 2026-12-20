@@ -1,0 +1,116 @@
+; torso_mech.loon -- folded 3.175 mm 5052-H32 torso spine, 10-deg canted shoulder-bridge
+; (mounting lymb J1 RS03 stators), 6.5 mm CNC 6061-T6 neck chuk flange, and hart/nerv/torc bays.
+; Fits strictly inside the locked low-clavicle pec-ledge torso shell.
+
+[use params [
+  RS04_R RS04_L RS04_HL
+  WAIST_LEAN_Z WAIST_YF WAIST_YM
+  SHOULDER_Z J1_CANT_DEG FLANK_Y
+  CLAVICLE_Z CHEST_NECK_Z NECK_X CHUK_BORE_R CHUK_OD_R CHUK_DEPTH
+]]
+[use mech_helpers [
+  SHEET_T R_IN R_OUT
+  bx cyl-x cyl-y cyl-z cyl-x32 cyl-y32 cyl-z32
+  qbend-x qbend-y qbend-z fold-u
+  P4 P6 P8 P10 bcd-x-at bcd-y-at bcd-z-at
+  M_RS04_STATOR_BCD M_RS03_R M_RS03_CAN M_RS03_BOSS_R M_RS03_BOSS_L M_RS03_STATOR_BCD
+  torc-disc-x torc-disc-y TORC_PRO_R TORC_MINI_R
+]]
+
+; Helper: tilt a shoulder feature downward by J1_CANT_DEG about flank pivot (0, sy*FLANK_Y, SHOULDER_Z).
+[let cant-j1 [fn [sy s]
+  [let py [* sy FLANK_Y]]
+  [pipe s
+    [translate 0.0 [- 0.0 py] [- 0.0 SHOULDER_Z]]
+    [rotate [* -1.0 sy J1_CANT_DEG] 0.0 0.0]
+    [translate 0.0 py SHOULDER_Z]]]]
+
+; ---- 1. Torso spine (1 single folded 3.175 mm 5052-H32 U-channel!) ----
+; Rear vertical spine web at x in [-64.0, -60.825] bends 90 deg forward at |y| = 110.2 mm
+; directly onto BOTH waist-lean RS04 outer stator faces (10x M4 Ø106 BCD each), rising up
+; to z = 472 mm where it supports the canted shoulder bridge and neck chuk gussets.
+[let WAIST_Y_OUT [+ WAIST_YF RS04_L]]               ; 110.20 (outer stator face of lean-pair RS04s)
+[let SPINE_X0 -64.0]                                 ; fits >= 20 mm inside rear PA12 shell
+
+[let torso-spine [do
+  [let y_stator WAIST_Y_OUT]
+  [let x_back SPINE_X0]
+  [let x_in [+ x_back SHEET_T]]                      ; -60.825
+  [let y_bend_c [+ y_stator [- 0.0 R_IN]]]           ; 107.025 (outer face at 110.2 + 3.175 = 113.375)
+  ; Central spine plate (tapers cleanly from y=+-107 at waist up to y=+-72 at upper back)
+  [let spine_lower [bx x_back [- 0.0 y_bend_c] 198.15 x_in y_bend_c 268.0]]
+  [let spine_upper [bx x_back -78.0 268.0 x_in 78.0 468.0]]
+  ; Lightening cutouts along central spine web (2x Ø38 cable pass-throughs)
+  [let spine_holes [union
+    [cyl-x [- x_back 1.0] 0.0 308.0 19.0 [+ SHEET_T 2.0]]
+    [cyl-x [- x_back 1.0] 0.0 388.0 19.0 [+ SHEET_T 2.0]]]]
+  [let spine_web [difference spine_holes [union spine_lower spine_upper]]]
+  ; 90-deg bends along +-Y outer edges into waist-lean RS04 stator cheeks
+  [let bend_l [qbend-z [+ x_back R_OUT] y_bend_c 198.15 69.85 -1.0  1.0]]
+  [let bend_r [qbend-z [+ x_back R_OUT] [- 0.0 y_bend_c] 198.15 69.85 -1.0 -1.0]]
+  ; Side cheek extensions down to waist-lean RS04 stator faces (r = 58.5 mm around WAIST_LEAN_Z)
+  [let cheek_l_raw [union
+    [bx [+ x_back R_OUT] y_stator 198.15 40.0 [+ y_stator SHEET_T] 268.0]
+    [cyl-y32 0.0 y_stator WAIST_LEAN_Z 58.5 SHEET_T]]]
+  [let cheek_r_raw [union
+    [bx [+ x_back R_OUT] [- 0.0 [+ y_stator SHEET_T]] 198.15 40.0 [- 0.0 y_stator] 268.0]
+    [cyl-y32 0.0 [- 0.0 [+ y_stator SHEET_T]] WAIST_LEAN_Z 58.5 SHEET_T]]]
+  [let bore_l [cyl-y 0.0 [- y_stator 1.0] WAIST_LEAN_Z 18.0 [+ SHEET_T 2.0]]]
+  [let bore_r [cyl-y 0.0 [- 0.0 [+ y_stator SHEET_T 1.0]] WAIST_LEAN_Z 18.0 [+ SHEET_T 2.0]]]
+  ; Stiffening side return flanges along the upper spine web (16 mm forward return)
+  [let flange_l [bx x_in 74.825 268.0 -44.0 78.0 468.0]]
+  [let flange_r [bx x_in -78.0 268.0 -44.0 -74.825 468.0]]
+  [fold-u #[spine_web bend_l bend_r
+            [difference bore_l cheek_l_raw]
+            [difference bore_r cheek_r_raw]
+            flange_l flange_r]]]]
+
+[let torso-spine-bolts [union
+  [bcd-y-at 0.0 [+ WAIST_Y_OUT SHEET_T] WAIST_LEAN_Z M_RS04_STATOR_BCD 3.5 4.0 P10]
+  [bcd-y-at 0.0 [- 0.0 [+ WAIST_Y_OUT SHEET_T 4.0]] WAIST_LEAN_Z M_RS04_STATOR_BCD 3.5 4.0 P10]]]
+
+; ---- 2. J1 RS03 shoulder actuators & folded canted shoulder cheeks ----
+; J1 output sits flush at y = +-FLANK_Y (145.6), RS03 total stack = 56.6 mm (54.1 can + 2.5 boss)
+; -> stator cheek inner face sits at y = +-(145.6 - 56.6) = +-89.0 mm (before 10-deg cant!).
+[let J1_STATOR_Y [- FLANK_Y 56.6]]                   ; 89.0 mm
+
+[let j1-can-side [fn [sy]
+  [let y0 [if [> sy 0.0] J1_STATOR_Y [- 0.0 [- FLANK_Y 2.5]]]]
+  [cant-j1 sy [cyl-y32 0.0 y0 SHOULDER_Z M_RS03_R M_RS03_CAN]]]]
+
+[let j1-boss-side [fn [sy]
+  [let y0 [if [> sy 0.0] [- FLANK_Y 2.5] [- 0.0 FLANK_Y]]]
+  [cant-j1 sy [cyl-y32 0.0 y0 SHOULDER_Z M_RS03_BOSS_R M_RS03_BOSS_L]]]]
+
+; Canted 3.175 mm 5052-H32 shoulder cheek bracket (L-profile bolted to torso spine rear web!)
+[let shoulder-cheek-side [fn [sy]
+  [let y_in  [if [> sy 0.0] [- J1_STATOR_Y SHEET_T] [- 0.0 J1_STATOR_Y]]]
+  [let y_out [if [> sy 0.0] J1_STATOR_Y [- 0.0 [- J1_STATOR_Y SHEET_T]]]]
+  [let ear [difference
+    [cyl-y 0.0 [- y_in 1.0] SHOULDER_Z 18.0 [+ SHEET_T 2.0]]
+    [cyl-y32 0.0 y_in SHOULDER_Z 55.0 SHEET_T]]]
+  [let stem [bx [- SPINE_X0 0.0] y_in 396.0 0.0 y_out 476.0]]
+  [let tie  [bx [- SPINE_X0 0.0] [if [> sy 0.0] 74.0 y_in] 396.0 [+ SPINE_X0 12.0] [if [> sy 0.0] y_out -74.0] 476.0]]
+  [cant-j1 sy [fold-u #[ear stem tie]]]]]
+
+[let shoulder-bridge [union [shoulder-cheek-side 1.0] [shoulder-cheek-side -1.0]]]
+[let shoulder-bolts-l [cant-j1  1.0 [bcd-y-at 0.0 [- J1_STATOR_Y SHEET_T 4.0] SHOULDER_Z M_RS03_STATOR_BCD 3.5 4.0 P8]]]
+[let shoulder-bolts-r [cant-j1 -1.0 [bcd-y-at 0.0 [+ [- 0.0 J1_STATOR_Y] SHEET_T] SHOULDER_Z M_RS03_STATOR_BCD 3.5 4.0 P8]]]
+
+; Horizontal cross-tie brace (folded C-channel bar linking upper torso spine under neck chuk)
+[let shoulder-cross-bar [union
+  [bx [- SPINE_X0 -3.175] -84.0 468.0 -40.0 84.0 [+ 468.0 SHEET_T]]
+  [bx -43.175 -84.0 452.0 -40.0 84.0 468.0]]]
+
+; ---- 3. CNC 6061-T6 neck chuk flange (6.5 mm machined plate) ----
+[let neck-chuk-flange [difference
+  [cyl-z32 NECK_X 0.0 [- CHEST_NECK_Z CHUK_DEPTH 7.5] CHUK_BORE_R 9.0]
+  [cyl-z32 NECK_X 0.0 [- CHEST_NECK_Z CHUK_DEPTH 6.5] [+ CHUK_OD_R 4.0] 6.5]]]
+
+; ---- 4. Muni internal payload bays (hart 14S + nerv mainboard + dual torc pro + neck torc mini) ----
+[let hart-battery [bx -28.0 -52.0 268.0 52.0 52.0 382.0]]           ; 80 x 104 x 114 mm (~0.95 L 14S pack)
+[let nerv-board   [bx -58.0 -48.0 286.0 -40.0 48.0 386.0]]          ; 96 x 100 x 18 mm compute stack on spine
+[let torso-torc-l [torc-disc-x -28.0  38.0 432.0 TORC_PRO_R]]      ; torc pro (60 mm) left shoulder
+[let torso-torc-r [torc-disc-x -28.0 -38.0 432.0 TORC_PRO_R]]      ; torc pro (60 mm) right shoulder
+[let neck-torc    [cyl-z32 NECK_X 0.0 492.0 TORC_MINI_R 9.0]]       ; torc mini (40 mm) neck/skul
+[let torso-torc-bay [union [union torso-torc-l torso-torc-r] neck-torc]]

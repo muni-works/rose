@@ -1,0 +1,219 @@
+; leg_mech.loon -- folded 3.175 mm 5052-H32 leg C-channel skeleton (thigh upper, thigh lower,
+; shin w/ stacked dual RS02 ankle differential pair + 7075 pushrods, CNC ankle yoke, foot hat-channel)
+; and torc max controller bays. Mirrors lymb_v11_folded.loon inside the locked Option C leg shells.
+
+[use params [
+  RS04_R RS04_L RS04_HL
+  HIP_PITCH_X HIP_PITCH_Y HIP_PITCH_Z
+]]
+[use leg [
+  LEG_HIP_YAW_Z LEG_KNEE_Z LEG_ANKLE_COL_Z LEG_ANKLE_Z LEG_SOLE_Z
+]]
+[use mech_helpers [
+  SHEET_T R_IN R_OUT
+  bx cyl-x cyl-y cyl-z cyl-x32 cyl-y32 cyl-z32
+  qbend-x qbend-y qbend-z fold-u
+  P4 P6 P8 P10 bcd-x-at bcd-y-at bcd-z-at
+  M_RS04_R M_RS04_CAN M_RS04_BOSS_R M_RS04_BOSS_L M_RS04_OUT_BCD
+  M_RS03_R M_RS03_CAN M_RS03_BOSS_R M_RS03_BOSS_L M_RS03_STATOR_BCD M_RS03_OUT_BCD
+  M_RS02_R M_RS02_CAN M_RS02_BOSS_R M_RS02_BOSS_L M_RS02_STATOR_BCD
+  torc-disc-x torc-disc-y TORC_MAX_R
+]]
+
+; ---- Shared leg-side actuator placement (sy = +1 left, -1 right) ----
+[let ANK_MOT_Z1 -580.0]   ; upper calf RS02 (in calf swell, ax=63.8, ay=55.7)
+[let ANK_MOT_Z2 -666.0]   ; lower calf RS02 (86 mm pitch > 78.4 mm OD)
+[let ANK_MOT_X1   -6.0]
+[let ANK_MOT_X2   -4.0]
+
+; Hip-pitch RS04: centred at (0, sy*106, -152), output face outboard at |y| = 132.1
+[let leg-m-hippitch-can [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y0 [if [> sy 0.0] [- yc RS04_HL] [- yc [- RS04_HL M_RS04_BOSS_L]]]]
+  [cyl-y32 HIP_PITCH_X y0 HIP_PITCH_Z M_RS04_R M_RS04_CAN]]]
+[let leg-m-hippitch-boss [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y0 [if [> sy 0.0] [+ yc [- RS04_HL M_RS04_BOSS_L]] [- yc RS04_HL]]]
+  [cyl-y32 HIP_PITCH_X y0 HIP_PITCH_Z M_RS04_BOSS_R M_RS04_BOSS_L]]]
+
+; Hip-yaw RS03 (Ø107 OD, fits Ø128 upper thigh w/ 10.5 mm wall margin): z in [-283.6, -229.5], boss down to -286.1
+[let HY_Z_BOT [- LEG_HIP_YAW_Z -1.9]]   ; -286.1 (boss bottom)
+[let HY_Z_TOP [+ HY_Z_BOT 56.6]]       ; -229.5 (stator top)
+[let leg-m-hipyaw-can [fn [sy]
+  [cyl-z32 0.0 [* sy HIP_PITCH_Y] [+ HY_Z_BOT M_RS03_BOSS_L] M_RS03_R M_RS03_CAN]]]
+[let leg-m-hipyaw-boss [fn [sy]
+  [cyl-z32 0.0 [* sy HIP_PITCH_Y] HY_Z_BOT M_RS03_BOSS_R M_RS03_BOSS_L]]]
+
+; Knee pitch RS03 (Ø107 OD, fits knee_cut r=57.5; note full dynamic load may upsize to RS04): output outboard
+[let KNEE_HL 28.3]                      ; 56.6 / 2
+[let leg-m-knee-can [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y0 [if [> sy 0.0] [- yc KNEE_HL] [- yc [- KNEE_HL M_RS03_BOSS_L]]]]
+  [cyl-y32 0.0 y0 LEG_KNEE_Z M_RS03_R M_RS03_CAN]]]
+[let leg-m-knee-boss [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y0 [if [> sy 0.0] [+ yc [- KNEE_HL M_RS03_BOSS_L]] [- yc KNEE_HL]]]
+  [cyl-y32 0.0 y0 LEG_KNEE_Z M_RS03_BOSS_R M_RS03_BOSS_L]]]
+
+; Dual calf RS02 ankle differential actuators (stacked vertically in calf swell, crank faces outboard)
+[let RS02_HL 20.75]                     ; 41.5 / 2
+[let leg-m-ankle-pair [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y0_can [if [> sy 0.0] [- yc RS02_HL] [- yc [- RS02_HL M_RS02_BOSS_L]]]]
+  [union
+    [cyl-y32 ANK_MOT_X1 y0_can ANK_MOT_Z1 M_RS02_R M_RS02_CAN]
+    [cyl-y32 ANK_MOT_X2 y0_can ANK_MOT_Z2 M_RS02_R M_RS02_CAN]]]]
+
+[let leg-m-ankle-bosses [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y0_b [if [> sy 0.0] [+ yc [- RS02_HL M_RS02_BOSS_L]] [- yc RS02_HL]]]
+  [union
+    [cyl-y32 ANK_MOT_X1 y0_b ANK_MOT_Z1 M_RS02_BOSS_R M_RS02_BOSS_L]
+    [cyl-y32 ANK_MOT_X2 y0_b ANK_MOT_Z2 M_RS02_BOSS_R M_RS02_BOSS_L]]]]
+
+; ---- 1. Upper Thigh folded 3.175 mm 5052-H32 C-channel ----
+; Hip-pitch RS04 output (|y| = 132.1) -> 90-deg bend -> hip-yaw RS03 stator bulkhead (z = -229.5..-226.3)
+[let thigh-upper-c-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y_chk_in  [if [> sy 0.0] [+ yc RS04_HL] [- yc [+ RS04_HL SHEET_T]]]]
+  [let y_chk_out [+ y_chk_in SHEET_T]]
+  [let z_bh HY_Z_TOP]                                ; -229.5 (top of hip-yaw RS03 stator)
+  ; Circular hip-pitch output hub (covers Ø36 BCD)
+  [let hub [difference
+    [cyl-y 0.0 [- y_chk_in 1.0] HIP_PITCH_Z 12.0 [+ SHEET_T 2.0]]
+    [cyl-y32 0.0 y_chk_in HIP_PITCH_Z 34.0 SHEET_T]]]
+  ; Vertical cheek web down to bend heel (z = -223.15)
+  [let web [bx -30.0 y_chk_in [+ z_bh R_OUT] 30.0 y_chk_out HIP_PITCH_Z]]
+  ; Front & rear 14 mm C-channel stiffening return flanges (bent inward toward leg centre)
+  [let fl_f [if [> sy 0.0]
+    [bx  26.825 [- y_chk_in 14.0] -218.0 30.0 y_chk_out -174.0]
+    [bx  26.825 y_chk_in -218.0 30.0 [+ y_chk_out 14.0] -174.0]]]
+  [let fl_r [if [> sy 0.0]
+    [bx -30.0 [- y_chk_in 14.0] -218.0 -26.825 y_chk_out -174.0]
+    [bx -30.0 y_chk_in -218.0 -26.825 [+ y_chk_out 14.0] -174.0]]]
+  ; 90-deg press-brake bend into horizontal hip-yaw bulkhead
+  [let bend_y [if [> sy 0.0] y_chk_in y_chk_out]]
+  [let bend [qbend-x -30.0 60.0 bend_y [+ z_bh R_OUT] sy -1.0]]
+  ; Horizontal bulkhead disc carrying hip-yaw RS03 stator (8x M4 Ø98 BCD + Ø34 cable bore)
+  [let bh_plate [difference
+    [cyl-z 0.0 yc [- z_bh 1.0] 17.0 [+ SHEET_T 2.0]]
+    [union
+      [cyl-z32 0.0 yc z_bh 54.5 SHEET_T]
+      [if [> sy 0.0]
+        [bx -30.0 yc z_bh 30.0 bend_y [+ z_bh SHEET_T]]
+        [bx -30.0 bend_y z_bh 30.0 yc [+ z_bh SHEET_T]]]]]]
+  [fold-u #[hub web fl_f fl_r bend bh_plate]]]]
+
+; ---- 2. Lower Thigh folded 3.175 mm 5052-H32 C-channel ----
+; Hip-yaw RS03 output (z = -289.3..-286.1) -> 90-deg bend -> inboard knee RS03 stator cheek (|y| = 77.7)
+[let thigh-lower-c-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y_chk_out [if [> sy 0.0] [- yc KNEE_HL] [+ yc [+ KNEE_HL SHEET_T]]]]   ; faces knee stator
+  [let y_chk_in  [- y_chk_out SHEET_T]]
+  [let z_top HY_Z_BOT]                                                        ; -286.1
+  ; Horizontal top disc on hip-yaw output (6x M4 Ø30.36 BCD)
+  [let top_tab [union
+    [cyl-z32 0.0 yc [- z_top SHEET_T] 28.0 SHEET_T]
+    [if [> sy 0.0]
+      [bx -30.0 [+ y_chk_in R_OUT] [- z_top SHEET_T] 30.0 yc z_top]
+      [bx -30.0 yc [- z_top SHEET_T] 30.0 [- y_chk_out R_OUT] z_top]]]]
+  ; 90-deg press-brake bend down into vertical inboard cheek
+  [let bend_y [if [> sy 0.0] [+ y_chk_in R_OUT] [- y_chk_out R_OUT]]]
+  [let bend [qbend-x -30.0 60.0 bend_y [- z_top R_OUT] [- 0.0 sy] 1.0]]
+  ; Vertical inboard web down to knee axis (60 mm wide spine)
+  [let web [bx -30.0 y_chk_in LEG_KNEE_Z 30.0 [+ y_chk_in SHEET_T] [- z_top R_OUT]]]
+  ; Front & rear 14 mm C-channel stiffening return flanges (bent outward around thigh interior)
+  [let fl_f [if [> sy 0.0]
+    [bx  26.825 y_chk_in -430.0 30.0 [+ y_chk_in SHEET_T 14.0] -304.0]
+    [bx  26.825 [- y_chk_in 14.0] -430.0 30.0 [+ y_chk_in SHEET_T] -304.0]]]
+  [let fl_r [if [> sy 0.0]
+    [bx -30.0 y_chk_in -430.0 -26.825 [+ y_chk_in SHEET_T 14.0] -304.0]
+    [bx -30.0 [- y_chk_in 14.0] -430.0 -26.825 [+ y_chk_in SHEET_T] -304.0]]]
+  ; Circular knee RS03 stator cheek (8x M4 Ø98 BCD + Ø34 cable bore)
+  [let ear [difference
+    [cyl-y 0.0 [- y_chk_in 1.0] LEG_KNEE_Z 17.0 [+ SHEET_T 2.0]]
+    [cyl-y32 0.0 y_chk_in LEG_KNEE_Z 54.5 SHEET_T]]]
+  [fold-u #[top_tab bend web fl_f fl_r ear]]]]
+
+; ---- 3. Shin folded 3.175 mm 5052-H32 C-channel + dual 7075 pushrods ----
+; Knee RS03 output outboard cheek (|y| = 134.3..137.5) running down to ankle yoke ears,
+; with front/rear 14 mm stiffening flanges & internal stator mount collars for both RS02s.
+[let shin-c-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y_chk_in  [if [> sy 0.0] [+ yc KNEE_HL] [- yc [+ KNEE_HL SHEET_T]]]]
+  [let y_chk_out [+ y_chk_in SHEET_T]]
+  [let y_fl_lo   [if [> sy 0.0] [- y_chk_in 14.0] y_chk_in]]
+  [let y_fl_hi   [if [> sy 0.0] y_chk_out [+ y_chk_out 14.0]]]
+  ; Knee output circular hub
+  [let knee_hub [difference
+    [cyl-y 0.0 [- y_chk_in 1.0] LEG_KNEE_Z 12.0 [+ SHEET_T 2.0]]
+    [cyl-y32 0.0 y_chk_in LEG_KNEE_Z 34.0 SHEET_T]]]
+  ; Tapered vertical shin cheek spanning knee -> calf -> ankle yoke
+  [let web_up [bx -26.0 y_chk_in -720.0 26.0 y_chk_out LEG_KNEE_Z]]
+  [let web_lo [bx -18.0 y_chk_in LEG_ANKLE_Z 18.0 y_chk_out -720.0]]
+  ; Front & rear 14 mm C-channel return flanges (critical for shin column buckling!)
+  [let fl_f [bx  22.825 y_fl_lo -710.0 26.0 y_fl_hi -525.0]]
+  [let fl_r [bx -26.0   y_fl_lo -710.0 -22.825 y_fl_hi -525.0]]
+  ; Lower shin stiffening box tabs at ankle collar
+  [let fl_lo_f [bx  14.825 y_fl_lo -840.0 18.0 y_fl_hi -726.0]]
+  [let fl_lo_r [bx -18.0   y_fl_lo -840.0 -14.825 y_fl_hi -726.0]]
+  ; Internal standoffs bridging RS02 motor faces (|y|=126.75) flush into shin-c cheek (|y|=134.3)
+  [let y_st [if [> sy 0.0] [+ yc RS02_HL] [- yc KNEE_HL]]]
+  [let st_len [- KNEE_HL RS02_HL]]
+  [let rs02_stand1 [cyl-y32 ANK_MOT_X1 y_st ANK_MOT_Z1 22.0 st_len]]
+  [let rs02_stand2 [cyl-y32 ANK_MOT_X2 y_st ANK_MOT_Z2 22.0 st_len]]
+  ; Outboard ankle pivot ear
+  [let ank_ear [cyl-y32 0.0 y_chk_in LEG_ANKLE_Z 18.0 SHEET_T]]
+  [fold-u #[knee_hub web_up web_lo fl_f fl_r fl_lo_f fl_lo_r rs02_stand1 rs02_stand2 ank_ear]]]]
+
+; Dual 7075-T6 pushrods linking calf RS02 crank arms down to the foot plate
+[let shin-pushrods-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let rod_f [cyl-z32  22.0 [+ yc [* sy 26.0]] [- LEG_ANKLE_Z 28.0] 4.0 [- ANK_MOT_Z1 [- LEG_ANKLE_Z 28.0]]]]
+  [let rod_r [cyl-z32 -22.0 [+ yc [* sy 26.0]] [- LEG_ANKLE_Z 28.0] 4.0 [- ANK_MOT_Z2 [- LEG_ANKLE_Z 28.0]]]]
+  [union rod_f rod_r]]]
+
+; ---- 4. CNC 6061-T6 ankle pitch/roll universal yoke ----
+[let ankle-yoke-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let blk [bx -22.0 [- yc 26.0] [- LEG_ANKLE_Z 34.0] 22.0 [+ yc 26.0] [+ LEG_ANKLE_Z 18.0]]]
+  [let pin_y [cyl-y32 0.0 [- yc 34.0] LEG_ANKLE_Z 10.0 68.0]]
+  [union blk pin_y]]]
+
+; ---- 5. Foot folded 3.175 mm 5052-H32 hat-channel chassis ----
+; Sits inside the locked 270 x 112 mm Option C foot directly on top of the 11 mm TPU sole pad!
+[let foot-frame-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let z_sole [+ LEG_SOLE_Z 11.0]]                    ; -931.0 (top of sole pad)
+  [let z_top  [+ z_sole 22.0]]                        ; -909.0 (clears ankle bridge)
+  [let base   [bx -64.0 [- yc 38.0] z_sole 162.0 [+ yc 38.0] [+ z_sole SHEET_T]]]
+  [let bend_l [qbend-x -64.0 226.0 [- yc 38.0] [+ z_sole R_OUT] -1.0 -1.0]]
+  [let bend_r [qbend-x -64.0 226.0 [+ yc 38.0] [+ z_sole R_OUT]  1.0 -1.0]]
+  [let rail_l [bx -52.0 [- yc [+ 38.0 R_OUT]] [+ z_sole R_OUT] 62.0 [- yc [+ 38.0 R_IN]] z_top]]
+  [let rail_r [bx -52.0 [+ yc [+ 38.0 R_IN]] [+ z_sole R_OUT] 62.0 [+ yc [+ 38.0 R_OUT]] z_top]]
+  [fold-u #[base bend_l bend_r rail_l rail_r]]]]
+
+; ---- 6. Leg torc max controller bays (bolted flat on the inner C-channel webs!) ----
+[let leg-torc-bay-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y_th [if [> sy 0.0] [- yc [- KNEE_HL 4.0]] [+ yc [- KNEE_HL 13.0]]]]
+  [let y_sh [if [> sy 0.0] [+ yc [- KNEE_HL 12.0]] [- yc [- KNEE_HL 3.0]]]]
+  [let t_thigh [torc-disc-y 0.0 y_th -368.0 TORC_MAX_R]]   ; flush against thigh-lower-c inner web
+  [let t_shin  [torc-disc-y 0.0 y_sh -755.0 TORC_MAX_R]]   ; flush against shin-c inner web
+  [union t_thigh t_shin]]]
+
+; ---- 7. Fastener clusters per leg (incl. dual RS02 calf mounts) ----
+[let leg-bolts-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let y_hp_out [if [> sy 0.0] [+ yc RS04_HL SHEET_T] [- yc [+ RS04_HL SHEET_T 4.5]]]]
+  [let y_kn_in  [if [> sy 0.0] [- yc KNEE_HL SHEET_T 4.0] [+ yc [+ KNEE_HL SHEET_T]]]]
+  [let y_kn_out [if [> sy 0.0] [+ yc KNEE_HL SHEET_T] [- yc [+ KNEE_HL SHEET_T 4.0]]]]
+  [fold-u #[
+    [bcd-y-at 0.0 y_hp_out HIP_PITCH_Z M_RS04_OUT_BCD 4.25 4.5 P8]        ; 8x M5 hip-pitch output
+    [bcd-z-at 0.0 yc [+ HY_Z_TOP SHEET_T] M_RS03_STATOR_BCD 3.5 4.0 P8]   ; 8x M4 hip-yaw stator
+    [bcd-z-at 0.0 yc [- HY_Z_BOT SHEET_T 4.0] M_RS03_OUT_BCD 3.5 4.0 P6]  ; 6x M4 hip-yaw output
+    [bcd-y-at 0.0 y_kn_in LEG_KNEE_Z M_RS03_STATOR_BCD 3.5 4.0 P8]        ; 8x M4 knee stator
+    [bcd-y-at 0.0 y_kn_out LEG_KNEE_Z M_RS03_OUT_BCD 3.5 4.0 P6]          ; 6x M4 knee output
+    [bcd-y-at ANK_MOT_X1 y_kn_out ANK_MOT_Z1 M_RS02_STATOR_BCD 3.5 4.0 P4] ; 4x M4 upper RS02
+    [bcd-y-at ANK_MOT_X2 y_kn_out ANK_MOT_Z2 M_RS02_STATOR_BCD 3.5 4.0 P4] ; 4x M4 lower RS02
+  ]]]]
