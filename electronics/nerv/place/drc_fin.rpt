@@ -1,31 +1,7 @@
-** Drc report for nerv_fin.kicad_pcb **
-** Created on 2026-12-18T17:04:49-0500 **
+** Drc report for nerv_imp.kicad_pcb **
+** Created on 2026-12-20T03:22:37+0000 **
 
-** Found 45 DRC violations **
-[track_dangling]: Track has unconnected end
-    Local override; warning
-    @(31.6300 mm, 46.8300 mm): Track [P2_EN] on B.Cu, length 2.5601 mm
-[track_dangling]: Track has unconnected end
-    Local override; warning
-    @(84.1450 mm, 58.0200 mm): Track [P4_BST] on F.Cu, length 0.1500 mm
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; warning
-    @(84.7450 mm, 58.6700 mm): Via [P4_BST] on F.Cu - B.Cu
-[track_dangling]: Track has unconnected end
-    Local override; warning
-    @(30.4693 mm, 41.4407 mm): Track [STOP_KILL] on In6.Cu, length 5.8397 mm
-[clearance]: Clearance violation (netclass 'Default' clearance 0.1500 mm; actual 0.0000 mm)
-    Rule: netclass 'Default'; error
-    @(78.1000 mm, 6.9250 mm): Track [CANX5_CS] on B.Cu, length 16.9709 mm
-    @(92.0000 mm, 8.0000 mm): Footprint text of ART_LOGO (nerv)
-[zones_intersect]: Copper zones intersect (intersecting zones must have distinct priorities)
-    Local override; error
-    @(118.0000 mm, 0.0000 mm): Zone [GND] on B.Cu, priority 0
-    @(0.4000 mm, 0.4000 mm): Zone [GND] on B.Cu, priority 0
-[silk_edge_clearance]: Silkscreen clipped by board edge
-    Rule: board setup constraints silk; warning
-    @(118.0000 mm, 75.0000 mm): Segment on Edge.Cuts
-    @(42.8000 mm, 75.0000 mm): Circle of J1 on F.Silkscreen
+** Found 29 DRC violations **
 [lib_footprint_issues]: The current configuration does not include the footprint library 'nerv'.
     Local override; warning
     @(54.0000 mm, 33.3000 mm): Footprint F1
@@ -61,7 +37,7 @@
     @(85.5000 mm, 59.8000 mm): Footprint U14
 [lib_footprint_issues]: The current configuration does not include the footprint library 'nerv'.
     Local override; warning
-    @(29.5000 mm, 30.0000 mm): Footprint ART_LARM
+    @(6.5000 mm, 29.5000 mm): Footprint ART_LARM
 [lib_footprint_issues]: The current configuration does not include the footprint library 'nerv'.
     Local override; warning
     @(22.0000 mm, 69.5000 mm): Footprint ART_LLEG
@@ -113,154 +89,8 @@
 [lib_footprint_issues]: The current configuration does not include the footprint library 'nerv'.
     Local override; warning
     @(72.5000 mm, 49.0000 mm): Footprint U15
-[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; zone min spoke count 2; actual 1)
-    Local override; error
-    @(0.4000 mm, 0.4000 mm): Zone [GND] on B.Cu, priority 0
-    @(50.2450 mm, 22.5950 mm): Pad 2 [GND] of U9 on B.Cu
-[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; zone min spoke count 2; actual 1)
-    Local override; error
-    @(118.0000 mm, 0.0000 mm): Zone [GND] on B.Cu, priority 0
-    @(50.2450 mm, 22.5950 mm): Pad 2 [GND] of U9 on B.Cu
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(63.8400 mm, 41.0800 mm): Circle of U2 on F.Silkscreen
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(32.4000 mm, 40.4500 mm): Circle of U11 on F.Silkscreen
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(32.4000 mm, 57.2500 mm): Circle of U12 on F.Silkscreen
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(87.6000 mm, 45.5500 mm): Circle of U13 on F.Silkscreen
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(87.6000 mm, 62.3500 mm): Circle of U14 on F.Silkscreen
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; warning
-    @(70.4000 mm, 51.5500 mm): Circle of U15 on B.Silkscreen
-[solder_mask_bridge]: Rear solder mask aperture bridges items with different nets
-    Rule: board setup solder mask min width; error
-    @(92.0000 mm, 8.0000 mm): Footprint text of ART_LOGO (nerv)
-    @(78.1000 mm, 6.9250 mm): Track [CANX5_CS] on B.Cu, length 16.9709 mm
 
-** Found 29 unconnected pads **
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(38.3350 mm, 20.8225 mm): Pad 3 [+3V3] of U25 on B.Cu
-    @(38.5600 mm, 18.3800 mm): Track [+3V3] on B.Cu, length 3.3563 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(25.3300 mm, 5.6700 mm): Track [BTN_MODE] on F.Cu, length 0.5360 mm
-    @(25.3300 mm, 5.6700 mm): Track [BTN_MODE] on B.Cu, length 0.6000 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(20.8300 mm, 5.6700 mm): Track [BTN_PWR] on B.Cu, length 0.9000 mm
-    @(31.5000 mm, 12.3250 mm): Pad 77 [BTN_PWR] of U7 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(31.0596 mm, 13.6200 mm): Track [CANX4_CS] on F.Cu, length 0.3000 mm
-    @(104.0000 mm, 19.5500 mm): Pad 25 [CANX4_CS] of U18 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(21.5000 mm, 12.3250 mm): Pad 97 [CANXH_CS] of U7 on F.Cu
-    @(19.7700 mm, 14.0100 mm): Pad 2 [CANXH_CS] of R35 on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(80.0000 mm, 19.5500 mm): Pad 25 [CANXH_CS] of U20 on F.Cu
-    @(21.5000 mm, 12.3250 mm): Pad 97 [CANXH_CS] of U7 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(89.5500 mm, 21.5000 mm): Pad 3 [CANX_INT] of U19 on F.Cu
-    @(101.5500 mm, 21.5000 mm): Pad 3 [CANX_INT] of U18 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(77.5500 mm, 21.5000 mm): Pad 3 [CANX_INT] of U20 on F.Cu
-    @(89.5500 mm, 21.5000 mm): Pad 3 [CANX_INT] of U19 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(28.8600 mm, 13.4100 mm): Track [CANX_INT] on B.Cu, length 0.6000 mm
-    @(77.5500 mm, 21.5000 mm): Pad 3 [CANX_INT] of U20 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(21.1900 mm, 30.6725 mm): Pad 29 [ETH_TXEN] of U21 on F.Cu
-    @(30.5000 mm, 27.6750 mm): Pad 47 [ETH_TXEN] of U7 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(33.6750 mm, 25.0000 mm): Pad 53 [FL_MISO] of U7 on F.Cu
-    @(37.0650 mm, 20.8225 mm): Pad 2 [FL_MISO] of U25 on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(62.5400 mm, 45.3800 mm): Pad 18 [HS_CSP] of U2 on F.Cu
-    @(62.6100 mm, 45.8100 mm): Pad 2 [HS_CSP] of R2 on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(65.1900 mm, 34.6000 mm): Track [HS_SNSN] on In6.Cu, length 6.9000 mm
-    @(37.0600 mm, 18.3800 mm): Pad 9 [HS_SNSN] of U3 on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(36.5600 mm, 18.3800 mm): Pad 10 [HS_SNSP] of U3 on B.Cu
-    @(59.6100 mm, 37.2900 mm): Track [HS_SNSP] on F.Cu, length 0.8154 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(25.2239 mm, 45.4361 mm): Track [P2_EN] on F.Cu, length 0.6000 mm
-    @(30.7664 mm, 44.3936 mm): Track [P2_EN] on In3.Cu, length 5.9987 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(18.3250 mm, 16.0000 mm): Pad 5 [P2_ENM] of U7 on F.Cu
-    @(29.3400 mm, 31.7900 mm): Pad 1 [P2_ENM] of R408 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(30.5100 mm, 57.1300 mm): Track [P2_SRC] on In2.Cu, length 6.0000 mm
-    @(35.0704 mm, 61.2303 mm): Via [P2_SRC] on F.Cu - B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(83.3000 mm, 41.7500 mm): Pad 13 [P3_SRC] of U13 on F.Cu
-    @(87.7950 mm, 47.3700 mm): Track [P3_SRC] on F.Cu, length 2.8561 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(81.0450 mm, 59.0700 mm): Track [P4_BST] on In5.Cu, length 3.7216 mm
-    @(84.1450 mm, 58.0200 mm): Track [P4_BST] on F.Cu, length 0.1500 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(60.1100 mm, 26.4200 mm): Track [PC_S] on F.Cu, length 0.4122 mm
-    @(60.3900 mm, 26.1175 mm): Pad 1 [PC_S] of R10 on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(76.1000 mm, 18.9400 mm): Track [SPI_MISO] on B.Cu, length 0.4243 mm
-    @(22.0000 mm, 27.6750 mm): Pad 30 [SPI_MISO] of U7 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(105.0000 mm, 19.5500 mm): Pad 23 [SPI_MOSI] of U18 on F.Cu
-    @(93.0000 mm, 19.6500 mm): Track [SPI_MOSI] on F.Cu, length 0.1000 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(36.0200 mm, 48.1900 mm): Track [STOP_KILL] on F.Cu, length 5.3075 mm
-    @(30.8400 mm, 41.0700 mm): Track [STOP_KILL] on In6.Cu, length 1.8000 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(35.1545 mm, 35.8846 mm): Track [VBUS48] on In2.Cu, length 4.4513 mm
-    @(36.7000 mm, 40.7500 mm): Track [VBUS48] on F.Cu, length 1.6000 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(60.0400 mm, 45.3800 mm): Pad 13 [VBUS48] of U2 on F.Cu
-    @(60.2850 mm, 45.5900 mm): Track [VBUS48] on B.Cu, length 1.4000 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(31.5150 mm, 52.1650 mm): Via [VBUS48] on F.Cu - B.Cu
-    @(36.7000 mm, 57.5500 mm): Pad 20 [VBUS48] of U12 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(74.7000 mm, 51.2500 mm): Pad 20 [VBUS48] of U15 on B.Cu
-    @(83.3000 mm, 45.2500 mm): Track [VBUS48] on F.Cu, length 0.6000 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(43.6150 mm, 41.7600 mm): Track [VIN_BUCK] on B.Cu, length 0.8774 mm
-    @(40.1300 mm, 45.0450 mm): Pad 2 [VIN_BUCK] of FB1 on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(89.5500 mm, 22.5000 mm): Pad 5 [Y5_OSC1] of U19 on F.Cu
-    @(89.4900 mm, 21.6600 mm): Track [Y5_OSC1] on B.Cu, length 1.6000 mm
+** Found 0 unconnected pads **
 
 ** Found 0 Footprint errors **
 
