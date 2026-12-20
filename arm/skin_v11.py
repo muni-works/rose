@@ -156,7 +156,7 @@ def box(x0, x1):
     return Manifold.cube([x1 - x0, 1000.0, 1000.0], False).translate([x0, -500.0, -500.0])
 
 
-def cup_link(top, bot, wid, xe, child, cx, nf=None, step=2.0):
+def cup_link(top, bot, wid, xe, child, cx, nf=None, step=2.0, xa_min=None):
     """t2_profiles link(): knob at 0, cup round the child's knob (child = (r0, w0, n)) about xe, 3 mm clear on its crown,
     crease from the cup's foot (xe - rI, 0) to (cx, -bot(cx)). rI = the child's r0 + 3."""
     rI = child[0] + GAP
@@ -169,11 +169,18 @@ def cup_link(top, bot, wid, xe, child, cx, nf=None, step=2.0):
             s = (1 - math.cos(math.pi * (x - (xt - TIP)) / TIP)) / 2
             h = h + (min(h, tip) - h) * s
         return h
-    lo = lambda x: -bot(min(x, cx))
-    xs = np.unique(np.r_[np.arange(0.0, xt, step), xt])
+    # v11 polish: the underside lifts to the cup's foot on a cosine ease INSIDE the loft (every section stays a superellipse),
+    # so the rise is one smooth belly at every y - a planar cut would leave pointed horns where it meets the rounded sides
+    xb = xe - rI
+    xa = min(cx, xb - 20.0)          # the rise is at least 20 mm long
+    if xa_min is not None:
+        xa = max(xa, xa_min)         # ...but never starts before the roll seam: the part on the far side of it must not be lifted more than its neighbour
+    lift = lambda x: 0.0 if x <= xa else 1.0 if x >= xb else (1 - math.cos(math.pi * (x - xa) / (xb - xa))) / 2
+    lo = lambda x: -bot(min(x, cx)) * (1 - lift(x))
+    xs = np.unique(np.r_[np.arange(0.0, xt, step), np.linspace(xa, xb, 11), xt])
     M = loft(xs, hi, lo, wid, nf) + knob(top(0.0), wid(0.0), nf(0.0) if nf else None)
     M = M - knob_cut(xe, *child)
-    crease = [(cx, -bot(cx)), (xe - rI, 0.0), (xe + rI + 50, 0.0), (xe + rI + 50, -300.0), (cx, -300.0)]
+    crease = [(xb, 0.0), (xe + rI + 50, 0.0), (xe + rI + 50, -300.0), (xb, -300.0)]
     return M - xz_prism(crease)
 
 
@@ -257,7 +264,16 @@ def skin_parts():
     # ---- J1 puck (base) + collar and neck (turret): the saddle r 76 about the shoulder, +-13 deg
     zo = (F.T_FOOT + F.J1M['L']) * 1e3                     # J1 output face
     R1 = F.J1M['d'] * 1e3 / 2 + 14.0                        # 74: over the J1 can and its printed ring (r 70)
-    puck = round_drum(R1, F.T_FOOT * 1e3 + 0.2, zo - 1.0, 4.0)
+    # v11 polish: the puck is a tulip - the pedestal's wall sweeps up from its plate rim into the J1 drum, no cage showing
+    ph, top, rr = F.PED_H * 1e3, F.T_FOOT * 1e3, 4.0
+    rb = max(R1 + 4.0, math.hypot(F.PED_S / 2, F.PED_S / 2) * 1e3 + 3.0, F.PED_RB * 1e3 + 5.0)
+    zt, z0 = zo - 1.0, top - 6.0
+    prof = [(0.0, -ph), (rb - rr, -ph)] + [(rb - rr + rr * math.sin(math.radians(a)), -ph + rr - rr * math.cos(math.radians(a))) for a in np.linspace(0, 90, 8)]
+    for t in np.linspace(0.0, 1.0, 40):
+        e = t * t * (3 - 2 * t)
+        prof.append((rb - (rb - R1) * e, z0 + (zt - rr - z0) * t))
+    prof += [(R1 - rr + rr * math.cos(math.radians(a)), zt - rr + rr * math.sin(math.radians(a))) for a in np.linspace(0, 90, 10)] + [(0.0, zt)]
+    puck = rev_z(prof)
     out.append(('j1', 'base', rounded(_tm(puck), ROUND).apply_translation(-o('base')), 'skin'))
     z_col = zs - 86.0                                       # the neck's foot (COL: +-42 at -86)
     collar = round_drum(R1, zo, z_col, 3.0)
@@ -278,21 +294,21 @@ def skin_parts():
     uw0 = interp([(0, 100), (275, 93)])
     uw = lambda x: uw0(x) + (BULGE_W - uw0(x)) * bump(x, 90.0, 165.0, 40.0)   # v11 fits: the J3 RS03 bulge, 114 over x 90..165
     M = cup_link(ut, ub, uw, U, FORE_KNOB, 200.0)
-    xs3 = float(os.environ.get('LYMB_V11_SEAM3', 95.0))
+    xs3 = float(os.environ.get('LYMB_V11_SEAM3', 156.3))
     put('upper', 'upper', M ^ box(-200, xs3 - GAP / 2), 0.0)
     put('upperd', 'upperd', M ^ box(xs3 + GAP / 2, 1000), 0.0)
 
     # ---- forearm: knob r 59 at J4 (holds J4), belly at J5, cup rI 47 round the wrist's r 44 knob, seam at J5 x 115
     fr = interp([(0, FORE_KNOB[0]), (66, 40), (115, BELLY[0]), (160, 38), (180, 40)])
     fw = interp([(0, FORE_KNOB[1]), (66, 76), (115, BELLY[1]), (160, 74), (180, 80)])
-    M = cup_link(fr, fr, fw, Wx - U, WRIST_KNOB, 155.0, n_blend(FORE_KNOB[2], FORE_NL))
-    xs5 = float(os.environ.get('LYMB_V11_SEAM5', 115.0))
+    xs5 = float(os.environ.get('LYMB_V11_SEAM5', 136.0))
+    M = cup_link(fr, fr, fw, Wx - U, WRIST_KNOB, 155.0, n_blend(FORE_KNOB[2], FORE_NL), xa_min=xs5 + GAP / 2 + 1.5)
     put('fore', 'fore', M ^ box(-200, xs5 - GAP / 2), U)
     put('yoke', 'yoke', M ^ box(xs5 + GAP / 2, 1000), U)
 
     # ---- wrist: knob r 40 at J6 (holds J6), 27 @ 42, 31 @ 62, on over J7 to the tool flange, then the orange ring
-    wr = interp([(0, WRIST_KNOB[0]), (42, 27), (62, WR_END[0])])
-    ww = interp([(0, WRIST_KNOB[1]), (42, 60), (62, WR_END[1])])
+    wr = interp([(0, WRIST_KNOB[0]), (30, 35), (50, 30.5), (70, WR_END[0])])   # v11 polish: the waist eases in over 48 mm, no pinch
+    ww = interp([(0, WRIST_KNOB[1]), (30, 72), (50, 65), (70, WR_END[1])])
     nw = n_blend(WRIST_KNOB[2], WRIST_NL)
     xe = xt - Wx                                            # the tool flange, past J6
     xs = np.unique(np.r_[np.arange(0.0, xe - 3.0, 2.0), xe - 3.0])

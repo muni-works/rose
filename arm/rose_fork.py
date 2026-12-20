@@ -1119,7 +1119,7 @@ def is_neck(a, b):
 
 def neck_wall(kp, a, b, key):
     """Give a kit_pitch wall the neck's T-nut screw hole when the span a..b is a neck."""
-    if is_neck(a, b):
+    if is_neck(a, b) and abs(b - a) >= 0.014:
         D, t = SCS_TUBE[key]
         w = kp[1]
         kp[1] = w[:7] + (w[7] + [circ(0.0, -neck_screw_z(D, t), 0.00225)],)
@@ -1159,13 +1159,14 @@ def kit_j6_x1():
     return x1
 
 
-def v11_riser(link, xj, yo, xw, key, pts, r_lobe, holes):
+def v11_riser(link, xj, yo, xw, key, pts, r_lobe, holes, z_lo=None):
     """v11 (T2): a parent's pitch knuckle that rises into its cup's back. A wall (normal x, xw..xw+KT) on the link's tube
     and tongue, and a riser plate (KT, normal y, on the child's output face at yo) from the wall up through the cup's back
     and the 3 mm cup gap to a lobe (r_lobe) on the output pattern - it never enters the open crease below the axis.
     pts (mm, about the joint): A, H, G below the lobe's back, D, C, B above it. Returns ([riser, wall, tongue], xw)."""
     D, t = SCS_TUBE[key]
     h = D / 2 + 0.003
+    zl = -h if z_lo is None else z_lo
     m_ = lambda p: (p[0] / 1e3, p[1] / 1e3)
     A, H, G, Dp, C, B = (m_(p) for p in pts)
     a0, a1 = math.radians(245), math.radians(115)
@@ -1176,12 +1177,12 @@ def v11_riser(link, xj, yo, xw, key, pts, r_lobe, holes):
     ol += [('line', q[i], q[i + 1]) for i in range(4)]
     riser = (link, 'kitplate', (xj, yo, Z_SH), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), ol, (0.0, KT, 0.0), list(holes))
     y1 = yo + KT
-    wol = [('line', (-h, -h), (y1, -h)), ('line', (y1, -h), (y1, h)), ('line', (y1, h), (-h, h)), ('line', (-h, h), (-h, -h))]
+    wol = [('line', (-h, zl), (y1, zl)), ('line', (y1, zl), (y1, h)), ('line', (y1, h), (-h, h)), ('line', (-h, h), (-h, zl))]
     wall = (link, 'kitplate', (xw, 0.0, Z_SH), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), wol, (KT, 0.0, 0.0), [kit_slot_hole(D, t), circ(0.0, 0.0105, 0.004)])
     return [riser, wall, kit_tongue(link, xw, -1, D, t)], xw
 
 
-V11_EL_WALL, V11_WR_WALL = 0.215, 0.447   # v11 riser walls (x): above the elbow / wrist creases
+V11_EL_WALL, V11_WR_WALL = 0.205, 0.443   # v11 riser walls (x): clear of the lifted underside at elbow & wrist
 
 
 def kit_frame():
@@ -1212,7 +1213,7 @@ def kit_frame():
     # ---- upper: J3 output flange, tube, J4 body knuckle
     kr, x0 = kit_roll('upperd', J3M, X3_OUT, J3M['out'], 1, ku, math.pi / 6)
     if V11:   # T2: J4's stator in the forearm knob; the upper's riser takes J4's output up through the cup's back
-        kp, x1 = v11_riser('upperd', UPPER, EL_OUT, V11_EL_WALL, ku, [(-80.2, -22.05), (-68.0, 10.0), (-47.0, 10.0), (-28.3, 36.2), (-57.7, 36.0), (-80.2, 22.05)],
+        kp, x1 = v11_riser('upperd', UPPER, EL_OUT, V11_EL_WALL, ku, [(-90.2, -22.05), (-68.0, 10.0), (-47.0, 10.0), (-28.3, 36.2), (-57.7, 36.0), (-90.2, 22.05)],
                            0.021, pattern(0.0, 0.0, J4M['out']) + [circ(0.0, 0.0, 0.006)])
         kp = neck_wall(kp, x0, x1, ku)
         P += part('j3-out-flange', KP, kr[:1])
@@ -1244,8 +1245,8 @@ def kit_frame():
         P += part('nub', 'laser 1/2 6061', [Gm.cylinder('tool', 'nub', (xt + T, 0, Z_SH), (xt + T + NUB_L, 0, Z_SH), J7M['d'] / 2 + 0.002)])
         return P
     if V11:   # T2: J6's stator in the wrist knob; the yoke's riser takes J6's output up through the cup's back
-        kp, x1 = v11_riser('yoke', W, WR_OUT, V11_WR_WALL, kf, [(-48.2, -22.05), (-47.0, 8.0), (-37.4, 6.6), (-21.2, 30.3), (-41.0, 28.7), (-48.2, 22.05)],
-                           0.017, pattern(0.0, 0.0, J6M['out']) + [circ(0.0, 0.0, 0.004)])
+        kp, x1 = v11_riser('yoke', W, WR_OUT, V11_WR_WALL, kf, [(-52.2, -10.5), (-47.0, 8.0), (-37.4, 6.6), (-21.2, 30.3), (-41.0, 28.7), (-52.2, 22.05)],
+                           0.017, pattern(0.0, 0.0, J6M['out']) + [circ(0.0, 0.0, 0.004)], z_lo=-0.0105)
     else:
         kp, x1 = kit_j6_knuckle(kf)
     if not NO_J5:   # 7 DOF: forearm tube -> J5 back flange | J5 | J5 output flange -> neck -> J6 knuckle (the yoke)
@@ -1258,7 +1259,7 @@ def kit_frame():
         P += kit_span('fore', 'forearm', x0, xb, kf, k4[2], kb[1], screws=(True, False))
         P += motor_prims('fore', J5M, 'x', 0.0, S['x_cp'] + T)
         P += part('j6-riser' if V11 else 'j6-face', KP, kp[:1]) + part('j6-wall', KP, kp[1:2])
-        P += kit_span('yoke', 'wrist', xo, x1, kf, ko[1], kp[2], screws=(False, True))
+        P += kit_span('yoke', 'wrist', xo, x1, kf, ko[1], kp[2], screws=(False, abs(x1 - xo) >= 0.014))
     else:
         k4 = neck_wall(k4, x0, x1, kf)
         kp = neck_wall(kp, x0, x1, kf)
