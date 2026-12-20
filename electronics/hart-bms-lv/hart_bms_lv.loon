@@ -373,16 +373,12 @@
 ;; ============================================================================
 ;; 7. BOARD OUTLINE (66 x 20 mm), STACKUP, POURS, AND DOUBLE-SIDED PLACEMENT
 ;; ============================================================================
-;; 4-layer 1.6 mm FR-4: F.Cu (sig/pwr) / In1.Cu (GND) / In2.Cu (split pwr) / B.Cu (sig/pwr)
+;; 4-layer 1.6 mm FR-4: F.Cu (sig/pwr) / In1.Cu (GND) / In2.Cu (sig + high-current pours) / B.Cu (sig/pwr)
 [EcadBoard 0.0 0.0 66.0 20.0 1.0 1.6 4.0]
-[EcadRules 0.127 0.127 0.45 0.20 0.30 0.15]
+[EcadRules 0.09 0.09 0.40 0.20 0.30 0.15]
 
-;; Copper pours
+;; Copper pours: solid GND plane on In1.Cu; In2.Cu open for signals + synthesized IPC-2221 power pours
 [EcadPour "GND" "In1.Cu"]
-[EcadPourRect "B_NEG"    "In2.Cu"  0.5  0.5 28.0 19.5 1.0]
-[EcadPourRect "VBAT_OUT" "In2.Cu" 28.5 12.0 65.5 19.5 1.0]
-[EcadPourRect "+3V3"     "In2.Cu" 28.5  0.5 46.0 11.5 1.0]
-[EcadPourRect "CHG_VSYS" "In2.Cu" 46.5  0.5 65.5 11.5 1.0]
 
 ;; ---- Through-hole connectors (occupy both F.Cu and B.Cu)
 [EcadPlace "J1"  2.60 12.50   0.0]

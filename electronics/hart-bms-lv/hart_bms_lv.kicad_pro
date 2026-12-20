@@ -10,14 +10,14 @@
       },
       "rule_severities": {},
       "rules": {
-        "min_clearance": 0.127,
+        "min_clearance": 0.09,
         "min_copper_edge_clearance": 0.3,
-        "min_hole_clearance": 0.127,
+        "min_hole_clearance": 0.09,
         "min_hole_to_hole": 0.15,
         "min_through_hole_diameter": 0.2,
-        "min_track_width": 0.127,
+        "min_track_width": 0.09,
         "min_via_annular_width": 0.1,
-        "min_via_diameter": 0.45
+        "min_via_diameter": 0.4
       },
       "track_widths": [],
       "via_dimensions": []
@@ -41,16 +41,16 @@
     "classes": [
       {
         "bus_width": 12,
-        "clearance": 0.127,
+        "clearance": 0.09,
         "line_style": 0,
-        "microvia_diameter": 0.45,
+        "microvia_diameter": 0.4,
         "microvia_drill": 0.2,
         "name": "Default",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.127,
-        "via_diameter": 0.45,
+        "track_width": 0.09,
+        "via_diameter": 0.4,
         "via_drill": 0.2,
         "wire_width": 6
       }
