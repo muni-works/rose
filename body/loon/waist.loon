@@ -1,69 +1,92 @@
-; waist.loon -- H2-style differential waist for rose full.
-; Yaw RS04 sits inside the pelvis top; a slim satin column + hollow spherical dome crosses the gap;
-; the roll+pitch lean pair rides in the chest floor about WAIST_LEAN_Z.
+; waist.loon -- H2-style differential waist with concentric ball-in-socket fairing for rose full.
+; Yaw RS04 sits inside the pelvis top; a hollow spherical dome centred on WAIST_LEAN_Z
+; + tight flared collar bridges the pelvis top cleanly into the chest floor (no exposed stick).
 
 [use params [
-  PI smoothstep clamp superellipse-sketch-z
+  PI min2 max2 clamp smoothstep
+  superellipse-sketch-z
   RS04_R RS04_L RS04_HL
   WAIST_YAW_Z PELVIS_TOP_Z WAIST_LEAN_Z WAIST_YM
-  WAIST_BALL_R WAIST_BALL_H WAIST_SLEEVE_R
   rs04-can-z rs04-can-y
 ]]
 
-; Solid spherical dome zone about the lean centre (0, 0, WAIST_LEAN_Z) with extra radius `grow`.
-; Closes the chest floor so looking up into the waist reveals a smooth dome, not bevels.
-[let waist-ball-solid [fn [grow]
-  [let r [+ WAIST_BALL_R grow]]
-  [let z_cap [+ [- WAIST_LEAN_Z WAIST_BALL_H] grow]]
+; Concentric ball-in-socket fairing parameters (centred on WAIST_LEAN_Z = 198.148)
+[let WAIST_DOME_R 86.0]
+[let WAIST_DOME_WALL 3.0]
+[let WAIST_SOCKET_GAP 3.5]
+
+; Lower collar bridging pelvis top (z = PELVIS_TOP_Z = 94.15) smoothly up into the lower
+; hemisphere of the concentric dome (z = 132). Stays tucked inside the dome tangent (r=55 at z=132)
+; so the chest hem clears it across the full +-25 deg roll / -25..45 deg pitch range.
+[let waist-collar-k [fn [grow nr k]
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] nr]]
+    [let z [+ [+ PELVIS_TOP_Z 0.8] [* u 37.2]]]
+    [let s [smoothstep u]]
+    [let ax [+ [+ 48.0 grow] [* s [- [+ 53.0 grow] [+ 48.0 grow]]]]]
+    [let ay [+ [+ 54.0 grow] [* s [- [+ 53.0 grow] [+ 54.0 grow]]]]]
+    [let n  [+ 2.3 [* s [- 2.0 2.3]]]]
+    [superellipse-sketch-z z 0.0 0.0 ax ay n k]]
+    [range 0 [+ nr 1]]]]
+  [loft rings]]]
+
+[let waist-collar [fn [grow] [waist-collar-k grow 8 36]]]
+[let waist-collar-tool [fn [grow] [waist-collar-k grow 4 18]]]
+
+; Concentric spherical dome solid (capped below the lean-pair RS04 inner faces |y| >= 58,
+; and open on top inside the chest so it clears the internal gimbal & bevels).
+[let waist-dome-solid [fn [grow]
+  [let r [+ WAIST_DOME_R grow]]
   [let sph [pipe [sphere r] [translate 0.0 0.0 WAIST_LEAN_Z]]]
-  [let clip [pipe [cube 500.0 500.0 500.0] [translate -250.0 -250.0 [- z_cap 500.0]]]]
-  [intersection sph clip]]]
+  ; Cap top at WAIST_LEAN_Z - 26 (= 172.15) and trim lateral flanks |y| <= 56 + grow above z=138
+  ; so the dome clears the lean-pair RS04 cans (|y| >= 58) at all roll/pitch angles.
+  [let z_clip [pipe [cube 400.0 400.0 400.0] [translate -200.0 -200.0 [- [- WAIST_LEAN_Z 26.0] 400.0]]]]
+  [let y_half [+ 54.0 grow]]
+  [let y_clip [pipe [cube 400.0 [* 2.0 y_half] 400.0] [translate -200.0 [- 0.0 y_half] [- WAIST_LEAN_Z 200.0]]]]
+  [intersection [intersection sph z_clip] y_clip]]]
 
-; Hollow waist dome (3 mm wall) atop the slim column sleeve.
-[let waist-dome [fn []
-  [let outer [waist-ball-solid 0.0]]
-  [let inner [pipe [sphere [- WAIST_BALL_R 3.0]] [translate 0.0 0.0 WAIST_LEAN_Z]]]
-  [difference outer inner]]]
+; Planar +-25 deg roll clearance cuts for the two lean-pair RS04 motors (hidden inside the chest)
+; so the hollow dome clears both actuators across the full waist_roll range with clean planar faces.
+[let motor-lean-clear [fn [sy]
+  [let y0 [if [> sy 0.0] 55.0 -205.0]]
+  [let ang [if [> sy 0.0] -25.0 25.0]]
+  [let box0 [pipe [cube 136.0 150.0 128.0] [translate -68.0 y0 -64.0]]]
+  [let box1 [pipe box0 [rotate ang 0.0 0.0]]]
+  [pipe [union box0 box1] [translate 0.0 0.0 WAIST_LEAN_Z]]]]
 
-; Slim satin sleeve on the waist column (pelvis top + 1 mm up into the dome).
-[let waist-sleeve [fn []
-  [let z0 [+ PELVIS_TOP_Z 1.0]]
-  [let z1 [- WAIST_LEAN_Z 42.0]]
-  [pipe [cylinder WAIST_SLEEVE_R [- z1 z0]]
-    [translate 0.0 0.0 z0]]]]
+; Hollow 2-piece clamshell waist fairing (dome + tight lower collar, 3 mm wall)
+[let cover-waist [do
+  [let outer [union [waist-dome-solid 0.0] [waist-collar 0.0]]]
+  [let inner_sph [pipe [sphere [- WAIST_DOME_R WAIST_DOME_WALL]] [translate 0.0 0.0 WAIST_LEAN_Z]]]
+  [let inner_bore [pipe [cylinder 36.0 120.0] [translate 0.0 0.0 [- PELVIS_TOP_Z 10.0]]]]
+  [pipe outer
+    [difference [union inner_sph inner_bore]]
+    [difference [motor-lean-clear  1.0]]
+    [difference [motor-lean-clear -1.0]]]]]
 
-; Complete yaw-stage cover: column sleeve + hollow dome (expressed in yaw-stage / world frame).
-[let cover-waist [union [waist-sleeve] [waist-dome]]]
-
-; Sculpted pelvis-top clearance envelope used to carve the chest-floor notch.
-; Replaces k1_design.py's sharp rectangular box (which left straight notch sides) with a
-; round-crowned superellipse loft matching the actual pelvis top + 3 mm clearance,
-; so sweeping it in roll/pitch carves a smooth, arched, curved-side notch in the chest floor.
+; Sculpted pelvis-top clearance envelope used to carve the chest-floor lean clearance.
 [let waist-pelvis-cap [fn []
   [let z_top [+ PELVIS_TOP_Z 4.0]]
-  [let z_bot [- PELVIS_TOP_Z 36.0]]
+  [let z_bot [- PELVIS_TOP_Z 34.0]]
   [let nr 6]
   [let rings [map [fn [i]
     [let u [/ [* 1.0 i] nr]]
     [let z [+ z_bot [* u [- z_top z_bot]]]]
-    ; Round crown over the top 40% of the envelope so the notch sides curve smoothly inward
-    [let crown [if [> u 0.60]
+    [let crown [if [> u 0.55]
       [do
-        [let v [/ [- u 0.60] 0.40]]
-        [sqrt [max2 0.10 [- 1.0 [* v v]]]]]
+        [let v [/ [- u 0.55] 0.45]]
+        [sqrt [max2 0.12 [- 1.0 [* v v]]]]]
       1.0]]
-    [let ax [* 69.0 [+ 0.40 [* 0.60 crown]]]]
-    [let ay [* 86.0 [+ 0.40 [* 0.60 crown]]]]
+    [let ax [* 69.0 [+ 0.42 [* 0.58 crown]]]]
+    [let ay [* 86.0 [+ 0.42 [* 0.58 crown]]]]
     [superellipse-sketch-z z 2.0 0.0 ax ay 2.4 24]]
     [range 0 [+ nr 1]]]]
   [loft rings]]]
 
-[let waist-col-tool [fn []
-  [pipe [cylinder 27.0 [- [- WAIST_LEAN_Z 8.0] PELVIS_TOP_Z]]
-    [translate 0.0 0.0 PELVIS_TOP_Z]]]]
-
-[let waist-notch-tool [fn []
-  [union [union [waist-pelvis-cap] [waist-col-tool]] [waist-ball-solid 2.5]]]]
+; Concentric spherical socket cut in the chest floor (R = WAIST_DOME_R + WAIST_SOCKET_GAP)
+[let waist-socket-cut [fn []
+  [pipe [sphere [+ WAIST_DOME_R WAIST_SOCKET_GAP]]
+    [translate 0.0 0.0 WAIST_LEAN_Z]]]]
 
 ; ---- Actuators ----
 [let motor-waist-yaw [pipe [rs04-can-z] [translate 0.0 0.0 WAIST_YAW_Z]]]

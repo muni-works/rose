@@ -10,7 +10,7 @@
   SHOULDER_Z FLANK_Y J1_BORE_R J1_OPEN_R J1_BEZEL_R R_COLLAR
   CHEST_ZB CHEST_Z1 CHEST_X0 CHEST_X1 CHEST_WCOL CHEST_RB
 ]]
-[use waist [waist-pelvis-cap waist-col-tool waist-ball-solid]]
+[use waist [waist-pelvis-cap waist-collar-tool waist-socket-cut]]
 
 ; ---- Column chest loft (from k1_design.column_chest) ----
 ; Rounded column with a U-hem at the bottom, lightly domed top, and subtle taper from armpit to shoulders.
@@ -98,7 +98,8 @@
   [let rot_x [* -90.0 sy]]
   [let outer [pipe [cylinder [+ J1_BEZEL_R 2.0] 1.2] [translate 0.0 0.0 -0.6]]]
   [let inner [pipe [cylinder [- J1_BEZEL_R 3.0] 2.0] [translate 0.0 0.0 -1.0]]]
-  [pipe [difference outer inner]
+  [pipe outer
+    [difference inner]
     [rotate rot_x 0.0 0.0]
     [translate 0.0 [* sy [- FLANK_Y 0.6]] SHOULDER_Z]]]]
 
@@ -128,14 +129,16 @@
 
 [let chest-notch-cut [fn []
   [let cap [waist-pelvis-cap]]
-  [let col [waist-col-tool]]
+  [let col [waist-collar-tool 5.0]]
   [let cap_sweep
     [union
-      [union [notch-sector cap -45.0 -22.5] [notch-sector cap -22.5 0.0]]
-      [notch-sector cap 0.0 25.0]]]
+      [union [notch-sector cap -45.0 -30.0] [notch-sector cap -30.0 -15.0]]
+      [union [notch-sector cap -15.0 0.0]   [notch-sector cap 0.0 25.0]]]]
   [let col_sweep
-    [union [notch-sector col -45.0 -10.0] [notch-sector col -10.0 25.0]]]
-  [union [union cap_sweep col_sweep] [waist-ball-solid 2.5]]]]
+    [union
+      [union [notch-sector col -45.0 -30.0] [notch-sector col -30.0 -15.0]]
+      [union [notch-sector col -15.0 0.0]   [notch-sector col 0.0 25.0]]]]
+  [union [union cap_sweep col_sweep] [waist-socket-cut]]]]
 
 ; ---- Final carved chest shell ----
 [let cover-chest

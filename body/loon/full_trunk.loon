@@ -12,6 +12,7 @@
 
 ; Material registrations (top-level in entry module)
 [material "satin_black" 0.09 0.094 0.106 0.10 0.55]
+[material "waist_ball"  0.06 0.064 0.072 0.20 0.42]
 [material "gunmetal"    0.20 0.21  0.23  0.75 0.35]
 [material "motor_dark"  0.14 0.15  0.17  0.60 0.40]
 [material "aluminium"   0.78 0.80  0.82  0.88 0.28]
@@ -47,7 +48,7 @@
     [part "rs04-hiproll-l"    motor-hip-roll-l "motor_dark"]
     [part "rs04-hiproll-r"    motor-hip-roll-r "motor_dark"]
 
-    [part "cover-waist"       [in-waist-yaw cover-waist] "satin_black"]
+    [part "cover-waist"       [in-waist-yaw cover-waist] "waist_ball"]
     [part "waist-gimbal"      waist-gimbal "gunmetal"]
 
     [part "cover-chest"       [in-waist-lean cover-chest] "satin_black"]
