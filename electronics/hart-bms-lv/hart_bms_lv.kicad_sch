@@ -679,7 +679,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Fuse:Fuse_2920_7451Metric"
+			(property "Footprint" "hart_bms:SFH_1212A"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -20146,7 +20146,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_2920_7451Metric"
+		(property "Footprint" "hart_bms:SFH_1212A"
 			(at 0 0 0)
 			(effects
 				(font

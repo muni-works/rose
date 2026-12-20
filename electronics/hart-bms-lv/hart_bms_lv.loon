@@ -55,7 +55,7 @@
 
 ;; Level-2 permanent 3-terminal chemical fuse (Dexerials SFH-1212A, 12 A)
 ;; Blown by BQ771806 hardware OVP (4.35 V) OR BQ76952 PF FUSE pin — no firmware required
-[part "F5" "hart_bms:SFH_3TermFuse" "SFH-1212A 12A 3-term" "Fuse:Fuse_2920_7451Metric"
+[part "F5" "hart_bms:SFH_3TermFuse" "SFH-1212A 12A 3-term" "hart_bms:SFH_1212A"
   #["1" "B_FUSED" "2" "B_PROT" "3" "SFH_HTR"]]
 
 ;; Heater low-side N-FET returns directly to B_NEG so level-2 OVP still blows F5 if PACK- opens
@@ -368,3 +368,197 @@
 [c "C56" "100n 25V" "CHG_SRN_PIN" "GND"]
 [part "Q7" "Transistor_FET:AO3401A" "AO3401A 30V 4A P-FET (BATFET)" "Package_TO_SOT_SMD:SOT-23"
   #["1" "CHG_BATDRV" "2" "CHG_SRN" "3" "VBAT_OUT"]]
+
+
+;; ============================================================================
+;; 7. BOARD OUTLINE (66 x 20 mm), STACKUP, POURS, AND DOUBLE-SIDED PLACEMENT
+;; ============================================================================
+;; 4-layer 1.6 mm FR-4: F.Cu (sig/pwr) / In1.Cu (GND) / In2.Cu (split pwr) / B.Cu (sig/pwr)
+[EcadBoard 0.0 0.0 66.0 20.0 1.0 1.6 4.0]
+[EcadRules 0.127 0.127 0.45 0.20 0.30 0.15]
+
+;; Copper pours
+[EcadPour "GND" "In1.Cu"]
+[EcadPourRect "B_NEG"    "In2.Cu"  0.5  0.5 28.0 19.5 1.0]
+[EcadPourRect "VBAT_OUT" "In2.Cu" 28.5 12.0 65.5 19.5 1.0]
+[EcadPourRect "+3V3"     "In2.Cu" 28.5  0.5 46.0 11.5 1.0]
+[EcadPourRect "CHG_VSYS" "In2.Cu" 46.5  0.5 65.5 11.5 1.0]
+
+;; ---- Through-hole connectors (occupy both F.Cu and B.Cu)
+[EcadPlace "J1"  2.60 12.50   0.0]
+[EcadPlace "J3" 62.20 14.35 270.0]
+
+;; ---- Front side (F.Cu): Zone A — Cell entry, fuses, shunt, Level-2 OVP
+[EcadPlace "J2"  7.00  3.80   0.0]
+[EcadPlace "F2"  3.20  8.10   0.0]
+[EcadPlace "F3"  7.20  8.10   0.0]
+[EcadPlace "F4" 11.20  8.10   0.0]
+[EcadPlace "R2"  9.00 11.20   0.0]
+[EcadPlace "F1"  9.00 16.50   0.0]
+[EcadPlace "F5" 16.20 16.50   0.0]
+[EcadPlace "U2" 15.80  3.20   0.0]
+[EcadPlace "R3" 14.60  6.00   0.0]
+[EcadPlace "C1" 17.20  6.00   0.0]
+[EcadPlace "R4" 14.60  7.60   0.0]
+[EcadPlace "C2" 17.20  7.60   0.0]
+[EcadPlace "R5" 14.60  9.20   0.0]
+[EcadPlace "C3" 17.20  9.20   0.0]
+[EcadPlace "R6" 14.60 10.80   0.0]
+[EcadPlace "C4" 17.20 10.80   0.0]
+[EcadPlace "R1" 15.80 12.60   0.0]
+
+;; ---- Front side (F.Cu): Zone B — Level-1 AFE (BQ76952) + CHG/DSG FETs
+[EcadPlace "U1"  24.50  6.20   0.0]
+[EcadPlace "Q1"  23.50 16.20   0.0]
+[EcadPlace "Q2"  31.20 16.20   0.0]
+[EcadPlace "TH1" 27.35 12.40   0.0]
+[EcadPlace "R15" 21.00 12.40   0.0]
+[EcadPlace "R16" 23.80 12.40   0.0]
+[EcadPlace "R17" 30.50 12.40   0.0]
+[EcadPlace "R18" 33.00 12.40   0.0]
+[EcadPlace "R19" 35.40 12.40   0.0]
+[EcadPlace "D1"  38.50 16.50   0.0]
+[EcadPlace "C17" 38.50 12.40   0.0]
+
+;; ---- Front side (F.Cu): Zone C — MCU Core (RP2350A + XTAL + core buck)
+[EcadPlace "U3"  35.00  5.40   0.0]
+[EcadPlace "Y1"  42.00  3.20   0.0]
+[EcadPlace "L2"  41.80  6.80   0.0]
+[EcadPlace "C19" 41.80  9.00   0.0]
+[EcadPlace "D8"  42.20 11.20   0.0]
+[EcadPlace "R34" 42.20 13.00   0.0]
+
+;; ---- Front side (F.Cu): Zone D — Head-only charger (BQ25713 + L1 + shunts + bulk)
+;; U5 thermal vias land in B.Cu [45.4..48.2] x [15.1..17.9]; keep B.Cu clear there.
+[EcadPlace "U5"  46.80 16.50   0.0]
+[EcadPlace "R37" 47.20  2.40   0.0]
+[EcadPlace "R50" 47.20  4.80   0.0]
+[EcadPlace "L1"  54.60  5.00   0.0]
+[EcadPlace "D2"  54.00 16.50   0.0]
+[EcadPlace "C38" 53.00 10.10   0.0]
+[EcadPlace "C39" 56.60 10.10   0.0]
+[EcadPlace "C52" 53.00 12.50   0.0]
+[EcadPlace "C53" 56.60 12.50   0.0]
+[EcadPlace "D9"  62.60  1.40   0.0]
+[EcadPlace "R35" 60.20  1.40   0.0]
+[EcadPlace "C46" 38.50 10.50   0.0]
+;; Charger compensation / setting / sense-filter 0402s above U5 (F.Cu X=44.4..49.6, Y=7.0..12.8)
+[EcadPlace "C54" 44.60  7.00   0.0]
+[EcadPlace "C55" 47.00  7.00   0.0]
+[EcadPlace "C56" 49.40  7.00   0.0]
+[EcadPlace "R36" 44.60  8.40   0.0]
+[EcadPlace "R38" 47.00  8.40   0.0]
+[EcadPlace "R39" 49.40  8.40   0.0]
+[EcadPlace "C36" 44.60  9.80   0.0]
+[EcadPlace "C37" 47.00  9.80   0.0]
+[EcadPlace "C50" 49.40  9.80   0.0]
+[EcadPlace "C51" 44.60 11.20   0.0]
+[EcadPlace "R41" 47.00 11.20   0.0]
+[EcadPlace "R42" 49.40 11.20   0.0]
+[EcadPlace "R40" 44.60 12.60   0.0]
+[EcadPlace "R43" 47.00 12.60   0.0]
+[EcadPlace "R44" 49.40 12.60   0.0]
+
+;; ---- Back side (B.Cu): Major ICs, FETs, switches, headers
+[EcadPlaceBack "J5"   8.20  4.20   0.0]
+[EcadPlaceBack "SW1" 17.00  4.20   0.0]
+[EcadPlaceBack "Q8"  15.50 15.80   0.0]
+[EcadPlaceBack "J4"  27.20  4.20   0.0]
+[EcadPlaceBack "SW2" 24.50 15.80   0.0]
+[EcadPlaceBack "U4"  37.80  4.20   0.0]
+[EcadPlaceBack "Q3"  46.80  4.20   0.0]
+[EcadPlaceBack "Q4"  46.80 10.60   0.0]
+[EcadPlaceBack "Q5"  54.60  4.20   0.0]
+[EcadPlaceBack "Q6"  54.60 10.60   0.0]
+
+;; ---- Back side (B.Cu): Corridor B1 — Cell balance/filter Rs & Cs + OR diodes (X=5.0..11.2, Y=8.2..19.0)
+[EcadPlaceBack "R7"   6.40  8.80   0.0]
+[EcadPlaceBack "C5"   9.40  8.80   0.0]
+[EcadPlaceBack "R8"   6.40 10.60   0.0]
+[EcadPlaceBack "C6"   9.40 10.60   0.0]
+[EcadPlaceBack "R9"   6.40 12.40   0.0]
+[EcadPlaceBack "C7"   9.40 12.40   0.0]
+[EcadPlaceBack "R10"  6.40 14.20   0.0]
+[EcadPlaceBack "C8"   9.40 14.20   0.0]
+[EcadPlaceBack "D5"   6.60 16.40   0.0]
+[EcadPlaceBack "D6"   9.80 16.40   0.0]
+[EcadPlaceBack "R11"  6.40 18.40   0.0]
+[EcadPlaceBack "C9"   9.40 18.40   0.0]
+
+;; ---- Back side (B.Cu): Corridor B2 — AFE regulators, wake, I2C pullups (X=12.2..28.8, Y=8.0..12.2)
+[EcadPlaceBack "Q10" 12.90 10.10   0.0]
+[EcadPlaceBack "Q9"  17.20 10.10   0.0]
+[EcadPlaceBack "D3"  21.60  8.80   0.0]
+[EcadPlaceBack "D4"  21.60 10.80   0.0]
+[EcadPlaceBack "D7"  25.00  8.80   0.0]
+[EcadPlaceBack "C10" 25.00 10.80   0.0]
+[EcadPlaceBack "C11" 28.40  8.80   0.0]
+[EcadPlaceBack "C13" 28.40 10.80   0.0]
+
+;; ---- Back side (B.Cu): Corridor B3 — AFE & MCU decoupling + XTAL/SWD passives (X=29.8..42.5, Y=7.8..19.2)
+[EcadPlaceBack "C18" 31.70  8.80   0.0]
+[EcadPlaceBack "R12" 34.20  8.60   0.0]
+[EcadPlaceBack "C12" 36.20  8.60   0.0]
+[EcadPlaceBack "R13" 38.60  8.60   0.0]
+[EcadPlaceBack "R14" 41.00  8.60   0.0]
+
+[EcadPlaceBack "C14" 31.00 10.20   0.0]
+[EcadPlaceBack "C15" 33.40 10.20   0.0]
+[EcadPlaceBack "C16" 35.80 10.20   0.0]
+[EcadPlaceBack "R20" 38.20 10.20   0.0]
+[EcadPlaceBack "R21" 40.60 10.20   0.0]
+
+[EcadPlaceBack "R22" 31.00 11.70   0.0]
+[EcadPlaceBack "R23" 33.40 11.70   0.0]
+[EcadPlaceBack "R24" 35.80 11.70   0.0]
+[EcadPlaceBack "R25" 38.20 11.70   0.0]
+[EcadPlaceBack "R26" 40.60 11.70   0.0]
+
+[EcadPlaceBack "R27" 31.00 13.20   0.0]
+[EcadPlaceBack "R28" 33.40 13.20   0.0]
+[EcadPlaceBack "R29" 35.80 13.20   0.0]
+[EcadPlaceBack "C20" 38.40 13.20   0.0]
+[EcadPlaceBack "C21" 41.20 13.20   0.0]
+
+[EcadPlaceBack "C22" 31.20 14.80   0.0]
+[EcadPlaceBack "C23" 33.80 14.80   0.0]
+[EcadPlaceBack "C24" 36.20 14.80   0.0]
+[EcadPlaceBack "C25" 38.60 14.80   0.0]
+[EcadPlaceBack "C26" 41.00 14.80   0.0]
+
+[EcadPlaceBack "C27" 31.00 16.30   0.0]
+[EcadPlaceBack "C28" 33.40 16.30   0.0]
+[EcadPlaceBack "C29" 35.80 16.30   0.0]
+[EcadPlaceBack "C30" 38.20 16.30   0.0]
+[EcadPlaceBack "R30" 40.60 16.30   0.0]
+
+[EcadPlaceBack "C31" 31.00 17.80   0.0]
+[EcadPlaceBack "C32" 33.40 17.80   0.0]
+[EcadPlaceBack "C33" 35.80 17.80   0.0]
+[EcadPlaceBack "R31" 38.20 17.80   0.0]
+[EcadPlaceBack "R32" 40.60 17.80   0.0]
+
+[EcadPlaceBack "R33" 31.00 19.10   0.0]
+[EcadPlaceBack "C34" 33.40 19.10   0.0]
+
+;; ---- Back side (B.Cu): Corridor B4 — Charger BATFET & passives (keeps [45.0..48.6]x[14.7..18.3] clear for U5 thermal vias)
+[EcadPlaceBack "Q7"  51.40 15.60   0.0]
+[EcadPlaceBack "C35" 55.80 14.50   0.0]
+[EcadPlaceBack "C40" 55.80 16.30   0.0]
+[EcadPlaceBack "C41" 55.80 18.10   0.0]
+[EcadPlaceBack "C42" 51.40 18.60   0.0]
+[EcadPlaceBack "C43" 43.90 14.50   0.0]
+
+[EcadPlaceBack "R45" 43.20 16.30   0.0]
+[EcadPlaceBack "C44" 43.20 17.70   0.0]
+[EcadPlaceBack "C45" 58.20 14.50  90.0]
+[EcadPlaceBack "R46" 58.20 16.80  90.0]
+[EcadPlaceBack "C47" 45.60 19.10   0.0]
+
+[EcadPlaceBack "R47" 36.20 19.10   0.0]
+[EcadPlaceBack "C48" 38.60 19.10   0.0]
+[EcadPlaceBack "C49" 41.00 19.10   0.0]
+[EcadPlaceBack "R48" 43.40 19.10   0.0]
+[EcadPlaceBack "R49" 48.00 19.10   0.0]
+[EcadPlaceBack "R51" 54.00 19.10   0.0]
+[EcadPlaceBack "R52" 56.20 19.10   0.0]
