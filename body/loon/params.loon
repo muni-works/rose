@@ -59,7 +59,8 @@
 [let WAIST_PITCH_HI  45.0]              ; forward lean capped at 45 deg (40 deg needed)
 
 ; ---- Torso / shoulder layout (lymb full slimmed v11, RS03 J1 flank R = 53 mm) ----
-[let SHOULDER_Z 435.0]                  ; world Z of J1 axis (deltoid top = 435+54 = 489 mm, de-shrugged under clavicle)
+[let SHOULDER_Z 438.0]                  ; world Z of J1 flank pivot (with 10 deg cant -> deltoid top ~486 mm, de-shrugged)
+[let J1_CANT_DEG 10.0]                  ; downward cant of J1 shoulder axis (deg) so shoulders slope naturally & arms hang vertical
 [let FLANK_Y 145.6]                     ; |y| of J1 output face = chest flank (291.2 mm chest -> ~460 mm bideltoid)
 [let PLATE_Y 87.0]                      ; |y| of torso side plate outer face
 [let J1_DRUM_R 53.0]                    ; lymb slimmed v11 J1 stalk radius (Ø106 mm OD, RS03 Ø98 BCD)

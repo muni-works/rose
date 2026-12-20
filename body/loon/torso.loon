@@ -7,7 +7,7 @@
   superellipse-sketch-z superellipse-sketch-y
   WAIST_LEAN_Z WAIST_DRUM_Y WAIST_DRUM_R
   WAIST_ROLL_LO WAIST_ROLL_HI WAIST_PITCH_LO WAIST_PITCH_HI
-  SHOULDER_Z FLANK_Y J1_BORE_R J1_OPEN_R J1_BEZEL_R R_COLLAR
+  SHOULDER_Z J1_CANT_DEG FLANK_Y J1_BORE_R J1_OPEN_R J1_BEZEL_R R_COLLAR
   CHEST_ZB CHEST_Z1 CLAVICLE_Z CHEST_NECK_Z CHEST_X0 CHEST_X1 CHEST_WCOL CHEST_RB
   SHOULDER_VARIANT
   NECK_X NECK_COLLAR_R CHUK_BORE_R CHUK_OD_R CHUK_RING_R CHUK_DEPTH
@@ -63,31 +63,35 @@
 [let column-chest-body [fn []
   [column-chest-body-cfg 43.0 36.0 1.0 1.0]]]
 
-; ---- Rounded seam-free shoulder collar boss ----
-; Matches the J1 bezel outer radius (J1_BEZEL_R + 2.3 mm) right at the flank (|y| = 145.0)
-; and rolls smoothly inward over 10 mm so the hull into the upper loft has no sharp vertical rim.
-[let rounded-shoulder-collars [fn []
+; Helper: tilt a shoulder feature downward by J1_CANT_DEG about its flank pivot (0, sy*FLANK_Y, SHOULDER_Z).
+[let cant-at-flank [fn [sy s]
+  [let py [* sy FLANK_Y]]
+  [pipe s
+    [translate 0.0 [- 0.0 py] [- 0.0 SHOULDER_Z]]
+    [rotate [* -1.0 sy J1_CANT_DEG] 0.0 0.0]
+    [translate 0.0 py SHOULDER_Z]]]]
+
+; ---- Rounded seam-free canted shoulder collar bosses ----
+; Matches the J1 bezel outer radius (J1_BEZEL_R + 2.3 mm) right at the canted flank
+; and rolls smoothly inward over 13 mm so the hull into the upper loft has no sharp vertical rim.
+[let rounded-shoulder-collar-side [fn [sy]
   [let y_end [- FLANK_Y 0.6]]
   [let r0 [+ J1_BEZEL_R 2.3]]
   [let r1 [+ J1_BEZEL_R 3.9]]
   [let r2 [+ J1_BEZEL_R 4.7]]
   [let r3 [+ J1_BEZEL_R 2.5]]
-  [let profile #[
-    #[[- 0.0 y_end]         r0]
-    #[[- 0.0 [- y_end 2.0]] r1]
-    #[[- 0.0 [- y_end 6.0]] r2]
-    #[[- 0.0 [- y_end 13.0]] r3]
-    #[[- y_end 13.0]         r3]
-    #[[- y_end 6.0]          r2]
-    #[[- y_end 2.0]          r1]
-    #[y_end                  r0]
-  ]]
+  [let profile [if [> sy 0.0]
+    #[#[[- y_end 18.0] r3] #[[- y_end 6.0] r2] #[[- y_end 2.0] r1] #[y_end r0]]
+    #[#[[- 0.0 y_end] r0] #[[- 0.0 [- y_end 2.0]] r1] #[[- 0.0 [- y_end 6.0]] r2] #[[- 0.0 [- y_end 18.0]] r3]]]]
   [let rings [map [fn [p]
     [let y [nth p 0]]
     [let r [nth p 1]]
     [superellipse-sketch-y y 0.0 SHOULDER_Z r r 2.0 48]]
     profile]]
-  [loft rings]]]
+  [cant-at-flank sy [loft rings]]]]
+
+[let rounded-shoulder-collars [fn []
+  [union [rounded-shoulder-collar-side 1.0] [rounded-shoulder-collar-side -1.0]]]]
 
 ; ---- Smooth shoulder yoke variants ----
 ; "standard": 43 mm collar, r_yoke = 77.5 mm straight cylinder hull.
@@ -206,7 +210,7 @@
     [range 0 [+ n_rings 1]]]]
   [loft rings]]]
 
-; ---- J1 shoulder bores & bezel inlay pockets ----
+; ---- J1 shoulder bores & bezel inlay pockets (canted downward by J1_CANT_DEG) ----
 [let j1-side-cut [fn [sy]
   ; sy = +1 (left), -1 (right)
   [let rot_x [* -90.0 sy]]
@@ -219,17 +223,18 @@
   [let bore [pipe [cylinder J1_BORE_R 43.0]
     [rotate rot_x 0.0 0.0]
     [translate 0.0 [* sy [- FLANK_Y 53.0]] SHOULDER_Z]]]
-  [union [union pocket open] bore]]]
+  [cant-at-flank sy [union [union pocket open] bore]]]]
 
-; ---- Inlaid gunmetal J1 bezels ----
+; ---- Inlaid gunmetal J1 bezels (canted downward by J1_CANT_DEG) ----
 [let trim-j1ring-side [fn [sy]
   [let rot_x [* -90.0 sy]]
   [let outer [pipe [cylinder [+ J1_BEZEL_R 2.0] 1.2] [translate 0.0 0.0 -0.6]]]
   [let inner [pipe [cylinder [- J1_BEZEL_R 3.0] 2.0] [translate 0.0 0.0 -1.0]]]
-  [pipe outer
-    [difference inner]
-    [rotate rot_x 0.0 0.0]
-    [translate 0.0 [* sy [- FLANK_Y 0.6]] SHOULDER_Z]]]]
+  [cant-at-flank sy
+    [pipe outer
+      [difference inner]
+      [rotate rot_x 0.0 0.0]
+      [translate 0.0 [* sy [- FLANK_Y 0.6]] SHOULDER_Z]]]]]
 
 [let trim-j1ring-l [trim-j1ring-side  1.0]]
 [let trim-j1ring-r [trim-j1ring-side -1.0]]
