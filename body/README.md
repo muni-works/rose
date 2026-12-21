@@ -17,6 +17,7 @@ The scripts form one flat Python package: run them from this folder.
 | `quad.py`, `leg.py`, `body.py` | Actuator data and the leg geometry the humanoid was built from (they began as a quadruped leg). |
 | `k1.py`, `k1_teardown.py` | Booster K1 reference: its URDF and meshes, read from `~/Developer/booster_assets`. |
 | `vcad_export.py` | Exports mini and full to vcad as loon assemblies, in [`vcad/`](vcad). |
+| `lymb_arms.py`, `lymb_check.py`, `lymb_rom.py` | The full body's arms are two Lymb Pros from [`../arm`](../arm): placement, masses and shoulder / waist loads, and the arm sweep against the body. See [`LYMB.md`](LYMB.md). |
 | `rom_mini.py` | Range-of-motion sweeps: where each joint first collides. |
 | `harness_check.py` | Every cable run clears every part, at rest and across head motion. |
 | `hand_grasp.py`, `duet.py`, `walk_keys.py` | Hand closing on a can, the two-arm bench duet, and a walk animation from a K1 hardware trace. |

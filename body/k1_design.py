@@ -4,6 +4,7 @@ than the joints, a swell for thigh / calf / forearm), the hip pitch-roll-yaw clu
 our own chest + pelvis blocks with the accent waist, an egg helmet with a visor band, shoes, mittens.
 K1 frame: x fore, y left, z up (mm). Joint positions + axes from the K1 URDF (arms lowered)."""
 import math
+import os
 import numpy as np
 import k1_structure as KS, trimesh
 from manifold3d import CrossSection, FillRule, Manifold, Mesh, OpType, JoinType
@@ -176,6 +177,157 @@ def block(x0, x1, y, z0, z1, n=2.8, taper=(1.0, 1.0), dome=0.0, RC=22.0, taper_t
     return hull_rings(rings)
 
 
+def column_chest(zb, z1, zs, yc, xs, wcol, r_collar, rb):
+    """the full's chest (Cam 2026-12-18, T2 study): a rounded column as wide as the shoulders allow -- sides 3 % in from
+    the shoulders to the armpit, a round U hem, a lightly domed top -- and a collar round each shoulder axis. Shoulders /
+    chest = 2.1 (T2 1.9); the old slim taper read as big arms on a thin trunk (3.1)."""
+    sm = lambda u: u * u * (3 - 2 * u)
+    H = z1 - zb; ta = (zs - rb - 10.0 - zb) / H
+    def st(z):
+        t = (z - zb) / H
+        w = yc * (wcol + (1 - wcol) * sm(min(1.0, max(0.0, (t - ta) / (1.0 - ta - 0.10)))))
+        xa, xb = xs[0] * (0.90 + 0.10 * t), xs[1] * (0.86 + 0.14 * sm(min(1.0, t / 0.7)))
+        if t < 0.20:                                                   # the U hem
+            f = 0.38 + 0.62 * math.sqrt(max(0.0, 1 - ((0.20 - t) / 0.20) ** 2)); w *= f; xa *= 0.7 + 0.3 * f; xb *= 0.7 + 0.3 * f
+        if t > 0.84:                                                   # the domed top
+            f = 1.0 - 0.42 * ((t - 0.84) / 0.16) ** 2; w *= f; xa *= 0.6 + 0.4 * f; xb *= 0.6 + 0.4 * f
+        n = 2.6 + 0.6 * min(1.0, 2 * t); k = 96
+        a = np.linspace(0, 2 * np.pi, k, endpoint=False); c, s_ = np.cos(a), np.sin(a)
+        return np.c_[(xa + xb) / 2 + (xb - xa) / 2 * np.sign(c) * np.abs(c) ** (2 / n), w * np.sign(s_) * np.abs(s_) ** (2 / n), np.full(k, z)]
+    R = [st(z) for z in np.linspace(zb, z1, 80)]; k = len(R[0])
+    V = np.vstack(R + [R[0].mean(0)[None], R[-1].mean(0)[None]]); F = []
+    for i in range(len(R) - 1):
+        for j in range(k):
+            a, b, c, d = i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j
+            F += [(a, b, c), (a, c, d)]
+    n0 = len(R) * k
+    for j in range(k):
+        F += [(n0, (j + 1) % k, j), (n0 + 1, (len(R) - 1) * k + j, (len(R) - 1) * k + (j + 1) % k)]
+    m = trimesh.Trimesh(V, np.array(F), process=False)
+    if m.volume < 0:
+        m.invert()
+    col = M_(m)
+    collars = Manifold.cylinder(2 * yc - 1.2, r_collar, r_collar, 128).rotate((-90.0, 0, 0)).translate((0.0, -yc + 0.6, zs))   # stops 0.6 short of the flank: the turret's face
+    # Cam 2026-12-19: no actuator circles on the back -- the shoulders are one hull over the collars and the column's top,
+    # so the round J1 drums disappear into a smooth yoke
+    zc = zs - r_collar - 25.0
+    top = col ^ Manifold.cube([1e3, 1e3, 1e3]).translate([-500.0, -500.0, zc])
+    yoke = Manifold.hull_points(np.concatenate([np.asarray((top + collars).to_mesh().vert_properties)[:, :3]]).astype(np.float32))
+    return tm(col + yoke)
+
+
+def ring_loft(R):
+    """closed mesh through equal-length rings (bottom to top), capped."""
+    k = len(R[0]); V = np.vstack(list(R) + [R[0].mean(0)[None], R[-1].mean(0)[None]]); F = []
+    for i in range(len(R) - 1):
+        for j in range(k):
+            a, b, c, d = i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j
+            F += [(a, b, c), (a, c, d)]
+    n0 = len(R) * k
+    for j in range(k):
+        F += [(n0, (j + 1) % k, j), (n0 + 1, (len(R) - 1) * k + j, (len(R) - 1) * k + (j + 1) % k)]
+    m = trimesh.Trimesh(V, np.array(F), process=False)
+    if m.volume < 0:
+        m.invert()
+    return m
+
+
+R_BARREL, X_BARREL = 84.0, 42.0                                 # lymb full: the roll barrel, r about the roll axis and half-length
+
+
+def roll_barrel(rc):
+    """the waist-roll barrel as a body of revolution about the roll axis (x): r 84 -- it clears the W2 bracket's swing
+    (r 78) and meets the abdomen's top -- with 8 mm round ends. Rolling never changes its shape."""
+    xs = np.linspace(-X_BARREL, X_BARREL, 41); t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+    R = []
+    for x in xs:
+        e = max(0.0, abs(x) - (X_BARREL - 8.0)); r = R_BARREL - 8.0 + math.sqrt(max(64.0 - e * e, 0.0)) if e else R_BARREL
+        R.append(np.c_[np.full(96, rc[0] + x), rc[1] + r * np.cos(t), rc[2] + r * np.sin(t)])
+    return ring_loft(R)
+
+
+def abdomen(z0, rc, mw, n=2.6):
+    """Cam 2026-12-19: the full's waist as one form with the pelvis. The yaw shell starts on the pelvis top's own outline
+    (x 64, y 82), draws in a little at the yaw can's top, and rises into the roll barrel: at the roll axis it is the
+    barrel's width (+1.5 mm lip), so from the front the pelvis, waist and barrel read as one smooth column. Its depth
+    stays over the yaw can (r 60) and closes to the barrel's length above it."""
+    sm = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1.0, max(0.0, u)))
+    zs = np.linspace(z0, rc[2], 40); t = np.linspace(0, 2 * np.pi, 96, endpoint=False); c, s_ = np.cos(t), np.sin(t)
+    R = []
+    for z in zs:
+        u = (z - z0) / (rc[2] - z0)
+        y = 82.0 - 8.0 * math.sin(math.pi * min(1.0, u / 0.75)) * (1 - sm((u - 0.5) / 0.5)) + (R_BARREL + 1.5 - 82.0) * sm((u - 0.45) / 0.55)
+        y = max(y, math.sqrt(max(81.0 ** 2 - (rc[2] - z) ** 2, 0.0)))          # the W2 bracket's roll swing (r 78) + 3
+        x = 64.0 - (64.0 - X_BARREL) * sm((z - 92.0) / (rc[2] - 92.0))        # over the yaw can (to z 87), then the barrel's length
+        R.append(np.c_[x * np.sign(c) * np.abs(c) ** (2 / n), y * np.sign(s_) * np.abs(s_) ** (2 / n), np.full(96, z)])
+    w = M_(ring_loft(R)) - M_(roll_barrel(rc))                 # the barrel sits in it, coaxial
+    hub = Manifold.cylinder(2 * 82.0, mw['D'] / 2 + 12.0, mw['D'] / 2 + 12.0, 128).rotate((90.0, 0, 0)).translate((0.0, 82.0, rc[2] + mw['D'] + 12.0))
+    b = M_(roll_barrel(rc)) - hub                              # under the chest's pitch hub: 2 mm clear of it
+    return tm(w), tm(b)
+
+
+def pelvis_top_z():
+    """the H2-style waist: the pelvis top sits just over the yaw can (its output disc turns flush in it)."""
+    W = KS.waist_layout(); m = KS.WAIST()
+    return W['yaw'][0][2] + m['L'] / 2 + KS.G + KS.T
+
+
+def diff_abdomen(z0, W, mw, n=2.6):
+    """the differential waist's yaw shell: from the pelvis top's outline (x 64, y 82) out to the pair's width at the lean
+    centre, then a drum about y over the pair (r D/2 + 5, 10 mm round ends). It turns in yaw only, so it is the one shape the
+    chest has to clear as it rolls and pitches."""
+    c = W['pitch'][0]; yw = W['ym'] + mw['L'] / 2 + KS.G + KS.T + 4.0; r = mw['D'] / 2 + 7.0
+    sm = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1.0, max(0.0, u)))
+    zs = np.linspace(z0, c[2], 30); t = np.linspace(0, 2 * np.pi, 96, endpoint=False); co, si = np.cos(t), np.sin(t)
+    R = []
+    for z in zs:
+        u, uy = sm((z - z0) / (c[2] - z0)), sm((z - z0) / (0.45 * (c[2] - z0)))       # out to the pair's width by the W0 plate
+        x, y = 64.0 + (r - 64.0) * u, 82.0 + (yw - 82.0) * uy
+        R.append(np.c_[x * np.sign(co) * np.abs(co) ** (2 / n), y * np.sign(si) * np.abs(si) ** (2 / n), np.full(96, z)])
+    ys = np.linspace(-yw, yw, 41); D_ = []
+    for y in ys:
+        e = max(0.0, abs(y) - (yw - 10.0)); rr = r - 10.0 + math.sqrt(max(100.0 - e * e, 0.0)) if e else r
+        D_.append(np.c_[c[0] + rr * co, np.full(96, y), c[2] + rr * si])
+    return tm(M_(ring_loft(R)) + M_(ring_loft(D_)))
+
+
+def elegant_pelvis(pel, r=7.0, h=1.0, keep=0.5):
+    """Cam 2026-12-19: the carved pelvis, smoothed. The leg-sweep, bracket and drum cuts leave sharp scoops; blur the
+    solid (gaussian, sigma r mm on an h mm grid) and re-surface it, so every cut edge rolls over into one soft,
+    biomimetic form. keep > 0.5 erodes slightly: the smoothing rounds edges in, never out into the legs' sweeps."""
+    from scipy.ndimage import gaussian_filter
+    from skimage.measure import marching_cubes
+    m = tm(pel); lo = m.bounds[0] - 4 * r; hi = m.bounds[1] + 4 * r
+    ax = [np.arange(lo[k], hi[k] + h, h) for k in range(3)]
+    import shapely
+    from shapely.geometry import Polygon as P_
+    X, Y = np.meshgrid(ax[0], ax[1], indexing='ij')
+    occ = np.zeros((len(ax[0]), len(ax[1]), len(ax[2])), np.float32)
+    for k, z in enumerate(ax[2]):                              # occupancy, slice by slice (even-odd over the section loops)
+        for p_ in pel.slice(float(z)).to_polygons():
+            if len(p_) > 2:
+                occ[:, :, k] = np.logical_xor(occ[:, :, k] > 0, shapely.contains_xy(P_(np.asarray(p_)), X, Y))
+    fld = gaussian_filter(occ, r / h)
+    for st in (2, 3, 4):                                    # resurface on a coarser grid: under vcad_export's 20k-face limit, past
+        v, f, _, _ = marching_cubes(fld[::st, ::st, ::st], keep, spacing=(h * st,) * 3)   # which it snaps vertices to 0.8 mm
+        if len(f) < 60000:
+            break
+    out = trimesh.Trimesh(v + lo, f[:, ::-1], process=True)
+    if out.volume < 0:
+        out.invert()
+    trimesh.smoothing.filter_taubin(out, lamb=0.5, nu=-0.53, iterations=30)
+    sm_ = M_(out) ^ pel                                      # never past the carved shell: the legs, brackets and drums keep their room
+    grow = (M_(out) - pel).volume() / 1e3                          # where the blur filled a cut back in
+    if os.environ.get('ROSE_PELVIS_DEBUG'):
+        print('elegant_pelvis: %d tris, %.1f cc past the carved shell' % (sm_.num_tri(), grow))
+        from scipy.ndimage import distance_transform_edt
+        d = distance_transform_edt(occ < 0.5) * h; gv = np.asarray((M_(out) - pel).to_mesh().vert_properties)[:, :3]
+        ij = np.clip(np.round((gv - lo) / h).astype(int), 0, np.array(occ.shape) - 1)
+        dd = d[ij[:, 0], ij[:, 1], ij[:, 2]]; print('  depth past the cuts: p50 %.1f p95 %.1f max %.1f mm' % (np.median(dd), np.percentile(dd, 95), dd.max()), 'deepest >3 mm at', gv[dd > 3].round(0).tolist()[:8])
+    m_ = tm(sm_); m_.metadata['smooth'] = True                # vcad_export: keep the mesh, no 0.8 mm vertex grid
+    return M_(m_), m_
+
+
 def torso_shell(lo, hi, CH, z0, z_ch, zc1, zs, flank, Rk, r_corner=0.0):
     """the sleek one-piece torso (head language): near-vertical sides that funnel out late to the shoulder line,
     big plan radii and a head-style crown fillet. Piecewise hulls, so the concave flanks survive (export lofts the rings)."""
@@ -190,6 +342,8 @@ def torso_shell(lo, hi, CH, z0, z_ch, zc1, zs, flank, Rk, r_corner=0.0):
         lean = KS.V.get('torso_lean', 0.0) * ss(zs - 30.0 * Rk, zc1 + 10.0 * Rk, z)   # front + back lean in toward the top
         xm, h = (x0 + x1) / 2, (x1 - x0) / 2
         d0, d1 = KS.SHELL_DEPTH.get(KS.V['name'], (1.0, 1.0))
+        if KS.V.get('arms') == 'lymb-mini':                    # the chest corner houses J1 (RS03, Ø107): full depth at the shoulder
+            d1 = 1.0
         h *= d0 + (d1 - d0) * u                               # shallower front to back: thin at the waist, fuller chest
         return xm, CH * k, h * (1 - lean)
     rf = 18.0 * Rk                                              # crown fillet (torso pass: crisper planes, not a pillow)
@@ -265,6 +419,17 @@ def rounded(m, r, pitch=0.5):
     return tm(M_(out).simplify(0.1))
 
 
+WAIST_BALL = (58.0, 40.0)                                       # radius about the lean centre, and how far below it the dome stops
+
+
+def waist_ball(c, grow=0.0):
+    """the dome atop the waist sleeve: a sphere zone about the lean centre, so the chest's lean turns it in place.
+    Cam 2026-12-19: closes the chest's floor -- you look up into a smooth dome, not the bevel set."""
+    R, h = WAIST_BALL
+    s = Manifold.sphere(R + grow, 128).translate(list(c))
+    return s ^ Manifold.cube([500.0, 500.0, 500.0]).translate([c[0] - 250.0, c[1] - 250.0, c[2] - h + grow - 500.0])
+
+
 def relief(shell, mover):
     """shell minus a neighbour's swept path: the clearance cut a moving joint needs."""
     return tm((M_(shell) - mover).simplify(0.4))                # sweeps leave thousands of facets; 0.4 mm is invisible
@@ -288,6 +453,9 @@ def design():
             rc_ = lay['roll'][0]; Lr_ = KS.BIG()['L'] + 12.0
             pod = tm(M_(pod) - Manifold.cylinder(Lr_, KS.BIG()['D'] / 2 + 1.5, KS.BIG()['D'] / 2 + 1.5, 96).rotate([0, 90, 0]).translate([rc_[0] - Lr_ / 2, rc_[1], rc_[2]]))
         add(f'cover-hip.{tag}l', pod)
+        if KS.V.get('waist_diff'):                             # the roll can shows in the pelvis's drum arch: a sleeve
+            rc_ = lay['roll'][0]; mb = KS.BIG(); xf = rc_[0] + mb['L'] / 2          # that turns with the leg (coaxial: it never rubs)
+            add(f'cover-hip.{tag}lface', cyl(np.array([xf - mb['L'] / 2 - 0.5, rc_[1], rc_[2]]), [1.0, 0, 0], mb['D'] / 2 + 3.0, mb['L'] + 2.0))
         add(f'puck-hip.{tag}l', cp)
         add(f'cover-hipyaw.{tag}l', Hy)
         z_pb, z_yt = pod.bounds[0][2], lay['yaw'][0][2] + Ly / 2
@@ -515,24 +683,43 @@ def design():
     Wl = KS.waist_layout()
     if Wl is not None:                                          # 3-DoF waist: the chest starts at the pitch axis, a slim drum below
         z_ch = Wl['pitch'][0][2] - 0.45 * KS.WAIST()['D']
+        if Wl.get('diff'):                                      # differential: the chest starts over the pair's drum
+            z_ch = Wl['pitch'][0][2] - 0.55 * KS.WAIST()['D']   # the H2 way: the pair rides in the chest's floor
     if Wl is None:                                              # H2/T2: a chest shell that stops above a narrow dark waist
         z_w1 = z_ab - 2.0                                       # one piece again: from the pelvis line...
         zc1 = zs + 36.0 * Rk                                    # ...up over the shoulder-pitch drums (crown = zc1 + 10)
         y_cap = dict(out)['cover-shoulderyoke.la'].bounds[1][1] + 2.0 if KS.V['name'] == 'mini' else 1.10 * KS.CHEST()   # top corners just over the shoulder drums (tiny: its arms swing too close)
-        chest = torso_shell(lo, hi, KS.CHEST(), z_w1, max(z_ch, z_w1 + 20.0 * Rk), zc1, zs, y_cap, Rk)
+        if KS.V.get('arms'):                                    # lymb mini: J1 on the side plate, its face = the flank
+            import lymb_arms
+            y_cap = lymb_arms.flank(J)
+            r_corner_ = lymb_arms.drum_r() + 3.0                # as on the full: the crown and the armpit clear J1's drum
+            zc1 = max(zc1, zs + r_corner_ - 10.0 * Rk)
+        chest = torso_shell(lo, hi, KS.CHEST(), z_w1, max(z_ch, z_w1 + 20.0 * Rk), zc1, zs, y_cap, Rk, r_corner_ if KS.V.get('arms') else 0.0)
+        if KS.V.get('arms'):                                    # the J1 bore: its fixed drum skin + 1 mm, side plate to flank
+            C_ = Manifold(Mesh(vert_properties=np.asarray(chest.vertices, np.float32), tri_verts=np.asarray(chest.faces, np.uint32)))
+            yp_ = lymb_arms._plate(J)
+            for sy_ in (1.0, -1.0):
+                C_ -= Manifold.cylinder(y_cap - yp_ + 2.0, lymb_arms.drum_r() + 1.5, lymb_arms.drum_r() + 1.5, 96).rotate((-90.0 * sy_, 0, 0)).translate((0.0, sy_ * yp_, zs))
+            chest = tm(C_)
         z_ch = z_w1                                             # (the panel groove spans the chest)
     else:                                                       # full: the same sleek shell, from the waist-pitch hub up
         y_cap = dict(out)['cover-shoulderyoke.la'].bounds[1][1] + 2.0   # the mini's shaping: corners just over the shoulder drums
-        y_cap = 186.6                                           # lymb v10.3 interface: J1's output face = the flank
-        r_corner = 85.0 + 3.0                                   # lymb v10.3: J1 + its chest adapter (120 sq, corners r 85) + skin gap
+        import lymb_arms
+        if KS.V.get('arms'):
+            y_cap = lymb_arms.flank(J)                          # J1's output face = the flank; J1 on the side plate, no adapter
+            r_corner = max(lymb_arms.drum_r(), 85.0) + 3.0      # J1 drum skin and its foot plate (r 85) + skin gap
+        else:                                                   # the body's own arms (lymb_check's comparison)
+            y_cap, r_corner = 186.6, 85.0 + 3.0
         zc1 = max(zc1, zs + 36.0 * Rk, zs + r_corner - 10.0 * Rk)  # the crown clears it (crown = zc1 + 10)
         chest = torso_shell(lo, hi, KS.CHEST(), z_ch, z_ch + 20.0 * Rk, zc1, zs, y_cap, Rk, r_corner)
+        if KS.V.get('arms'):                                    # the T2 study's column (see column_chest)
+            chest = column_chest(chest.bounds[0][2], chest.bounds[1][2], zs, y_cap, (-97.0, 117.0), 0.97, r_corner, 72.5)
         for t_, sy_ in (('l', 1.0), ('r', -1.0)):                # lymb v10's J1 output face sits flush on the flank: a gunmetal
             r_j1 = dict(out)['cover-shoulderyoke.la'].bounds[1][2] - zs                    # bezel ring frames it, like the arm's pucks
             add(f'trim-j1ring.{t_}', tm(Manifold.cylinder(1.2, r_j1 + 2.0, r_j1 + 2.0, 96).translate((0, 0, -0.6))
                                         .__sub__(Manifold.cylinder(2.0, r_j1 - 3.0, r_j1 - 3.0, 96).translate((0, 0, -1.0)))
                                         .rotate((-90.0 * sy_, 0, 0)).translate((0.0, sy_ * (y_cap - 0.6), zs))))   # inlaid flush
-        # J1 cooling (Cam: no fans): J1 conducts into the chest frame through its adapter (gap pad); the arm's open ring on
+        # J1 cooling (Cam: no fans): J1 conducts into the chest frame through its foot (gap pad) on the side plate; the arm's open ring on
         # the J1 face breathes through an opening in the flank, framed by the inlaid gunmetal bezel
         r_j1 = dict(out)['cover-shoulderyoke.la'].bounds[1][2] - zs
         cuts_ = []
@@ -541,6 +728,8 @@ def design():
                          .translate((0.0, sy_ * (y_cap - 1.25), zs)))
             cuts_.append(Manifold.cylinder(54.0, 67.5, 67.5, 128).rotate((-90.0 * sy_, 0, 0))               # the J1 face opening: the arm's
                          .translate((0.0, sy_ * (y_cap - 53.0), zs)))                                          # open ring breathes through it
+            cuts_.append(Manifold.cylinder(43.0, 71.0, 71.0, 128).rotate((-90.0 * sy_, 0, 0))               # behind the flank: the arm's J1 drum
+                         .translate((0.0, sy_ * (y_cap - 53.0), zs)))                                          # skin (r 70, fixed, |y| 134..173) + 1 mm
         C_ = Manifold(Mesh(vert_properties=np.asarray(chest.vertices, np.float32), tri_verts=np.asarray(chest.faces, np.uint32)))
         chest = tm(C_ - Manifold.batch_boolean(cuts_, OpType.Add))
     zc_mid = z_ch + (zc1 - z_ch) * 0.52
@@ -559,10 +748,21 @@ def design():
         if E['estop']:
             cuts.append(('xcyl', [xb, 0.0, E['estop']['z'] * KS.R()], 8.1, 6.0))      # e-stop: 16.2 mm hole in the back
         chest_m = cut_shell(chest_m, cuts)
-    if KS.waist_layout() is not None:                           # the waist-pitch stator plate turns in a thin internal pocket
+    if Wl is not None and Wl.get('diff'):                       # the chest rolls and pitches over the yaw stage's drum: one arch
+        c_ = Wl['pitch'][0]; z_top = pelvis_top_z()             # the yaw stage as the chest sees it: the pelvis top + the column
+        ystage = M_(trimesh.creation.box(bounds=[[-76.0, -84.0, z_top - 60.0], [76.0, 84.0, z_top + 3.0]])) + M_(cyl(np.array([0, 0, (z_top + c_[2] - 8.0) / 2]), [0, 0, 1.0], 25.0, c_[2] - 8.0 - z_top))
+        ystage = ystage + waist_ball(c_, 2.0)                    # the sleeve's ball turns in its own socket
+        mw_ = KS.WAIST(); yd = Wl['ym'] + mw_['L'] / 2 + KS.G + KS.T + 4.0; rd = mw_['D'] / 2 + 5.0   # the pair's drum: round about the
+        t_ = np.linspace(0, 2 * np.pi, 96, endpoint=False); R_ = []                                   # pitch axis, so pitching never moves it
+        for y_ in np.linspace(-yd, yd, 41):
+            e = max(0.0, abs(y_) - (yd - 12.0)); rr = rd - 12.0 + math.sqrt(max(144.0 - e * e, 0.0)) if e else rd
+            R_.append(np.c_[c_[0] + rr * np.cos(t_), np.full(96, y_), c_[2] + rr * np.sin(t_)])
+        chest_m = tm(M_(chest_m) + M_(ring_loft(R_)))
+        chest_m = relief(chest_m, sweep_union(ystage, c_, [((1.0, 0, 0), -25, 25), ((0, 1.0, 0), -45, 25)], scale=1.0, step=2.5))   # the chest's floor: 45 deg forward (need 40)
+    elif KS.waist_layout() is not None:                         # the waist-pitch stator plate turns in a thin internal pocket
         Wp_ = KS.waist_layout()['pitch'][0]
         WS_ = dict(KS.waist()); mw_ = KS.WAIST(); rc__ = KS.waist_layout()['roll'][0]
-        barrel = M_(cyl(rc__, [1.0, 0, 0], mw_['D'] / 2 + 9.0, 2 * (mw_['L'] / 2 + KS.G + KS.T + 4.0)))   # the roll stage the chest pitches over
+        barrel = M_(roll_barrel(rc__)) if KS.V.get('arms') == 'lymb' else M_(cyl(rc__, [1.0, 0, 0], mw_['D'] / 2 + 9.0, 2 * (mw_['L'] / 2 + KS.G + KS.T + 4.0)))   # the roll stage the chest pitches over
         roll_stage = M_(WS_['waist-W3']) + M_(WS_['waist-W2']) + barrel
         chest_m = relief(chest_m, hullof_(sweep_union(roll_stage, Wp_, [((0, 1.0, 0), -65, 35)], scale=1.04, step=5.0)))   # one clean arch under the chest
     if KS.V['name'] == 'mini':                                  # the back pack's opening (140 x 155): the pack face closes it
@@ -581,8 +781,17 @@ def design():
         # roll axis; it turns as one piece on the pelvis top (flat, with a gap), so it needn't be round
         ab = [rrect(np.array([0, 0, z_]), np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), r_d * ky_, r_d * kx_, r_d * 0.5 * min(ky_, kx_), k=14)
               for z_, ky_, kx_ in ((z_d, 1.14, 0.96), (z_d + 0.35 * (rc_[2] - z_d), 1.06, 0.94), (rc_[2], 0.98, 0.92))]   # torso pass: slim, not a bean
-        add('cover-waist', hull_rings(ab))
-        add('cover-waistroll', cyl(rc_, [1.0, 0, 0], mw['D'] / 2 + 9.0, 2 * (mw['L'] / 2 + KS.G + KS.T + 4.0)))   # roll barrel (roll stage)
+        if Wl.get('diff'):                                      # differential: one yaw-stage shell over the pair, no roll barrel or hub
+            z_top = pelvis_top_z()                              # the one thing between pelvis and chest: a satin sleeve on the column
+            sl_ = M_(cyl(np.array([0, 0, (z_top + 1.0 + pc_[2] - 42.0) / 2]), [0, 0, 1.0], 22.0, pc_[2] - 42.0 - z_top - 1.0))
+            add('cover-waist', tm(sl_ + (waist_ball(pc_) - Manifold.sphere(WAIST_BALL[0] - 3.0, 128).translate(list(pc_)))))   # sleeve + hollow dome
+        elif KS.V.get('arms') == 'lymb':                        # Cam 2026-12-19: the abdomen continues the pelvis (abdomen())
+            w_, b_ = abdomen(z_d, rc_, mw)
+            add('cover-waist', w_); add('cover-waistroll', b_)
+        else:
+            add('cover-waist', hull_rings(ab))
+            add('cover-waistroll', cyl(rc_, [1.0, 0, 0], mw['D'] / 2 + 9.0, 2 * (mw['L'] / 2 + KS.G + KS.T + 4.0)))   # roll barrel (roll stage)
+    if Wl is not None and not Wl.get('diff'):
         hub = M_(cyl(pc_, [0, 1.0, 0], mw['D'] / 2 + 10.0, 0.62 * 2 * KS.CHEST() * 0.90)) - \
             sweep_union(M_(WS['waist-W3']), pc_, [((0, 1.0, 0), -65, 65)], scale=1.03, step=5.0)   # W3's pocket, inside the hub
         add('trim-waisthub', tm(hub))                         # gunmetal pitch hub (chest): carries the chest mount
@@ -603,6 +812,8 @@ def design():
     x0, x1 = lo[0] + 10, hi[0] - 12; xm, xh = (x0 + x1) / 2, (x1 - x0) / 2
     xh = max(xh, (max(abs(rl[0] - m06['L'] / 2 - xm), abs(rl[0] + m06['L'] / 2 - xm)) + 5.0) / 0.88)   # deep enough for the roll cans
     z_pt = 14.0 * Rk if KS.waist_layout() is None else KS.Z_D0() + KS.T + 0.5   # waist: the pelvis closes over the deck
+    if KS.waist_layout() is not None and KS.waist_layout().get('diff'):
+        z_pt = pelvis_top_z()                                   # the H2 way: the pelvis closes over the yaw motor
     secs = [rrect(np.array([xm, 0, z_pt]), np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), KS.CHEST() * 0.84, xh, 24.0 * Rk)]   # meets the torso; flares over the hip cans below
     for th in np.linspace(0, np.pi / 2, 7):                     # the cans' lower quadrant, 5 mm proud
         r_ = m06['D'] / 2 + 5.0
@@ -625,7 +836,9 @@ def design():
             bx0, bx1 = min(bx0, -wd), max(bx1, wd)
         bz0, bz1 = rl[2] - m06['D'] / 2 - 4.0, (z_ab - 2.0) if KS.waist_layout() is None else z_pt
         rcp, rfb = 0.46 * min(by, (bx1 - bx0) / 2), m06['D'] / 2 + 4.0     # bottom radius = the cans': concentric, clear of the drums
-        bring = lambda z_, d_, k_=1.0: rrect(np.array([(bx0 + bx1) / 2, 0, z_]), np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), by * k_ - d_, (bx1 - bx0) / 2 - min(d_, 6.0), max(rcp - min(d_, 6.0), 3.0), k=14)
+        oval = lambda c_, a_, b_, n_=2.6, k=72: (lambda t_: np.c_[c_[0] + b_ * np.sign(np.cos(t_)) * np.abs(np.cos(t_)) ** (2 / n_), a_ * np.sign(np.sin(t_)) * np.abs(np.sin(t_)) ** (2 / n_), np.full(k, c_[2])])(np.linspace(0, 2 * np.pi, k, endpoint=False))
+        bring = (lambda z_, d_, k_=1.0: oval(np.array([(bx0 + bx1) / 2, 0, z_]), by * k_ - d_, (bx1 - bx0) / 2 - min(d_, 6.0))) if KS.V.get('arms') == 'lymb' else \
+            lambda z_, d_, k_=1.0: rrect(np.array([(bx0 + bx1) / 2, 0, z_]), np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), by * k_ - d_, (bx1 - bx0) / 2 - min(d_, 6.0), max(rcp - min(d_, 6.0), 3.0), k=14)
         # design pass 2026-10-28: hips, not a box -- widest over the cans, drawing in to meet the waist (plan corners rounder too)
         prs = [bring(bz0 + rfb * (1 - math.sin(th)), rfb * (1 - math.cos(th))) for th in np.linspace(np.pi / 2, 0, 11)] + \
               [bring(rl[2] + 0.5 * (bz1 - rl[2]), 0.0, 0.94), bring(bz1, 0.0, max(0.62, min(0.86, KS.CHEST() * 0.60 / by)))]   # torso pass: its top meets the narrow waist
@@ -650,7 +863,16 @@ def design():
         else:
             pel = pel - roll_arch(got[f'cover-hip.{t}l'], lay['roll'][0], (-24, 48), pel, rmin=m06['D'] / 2 + 7.0)            # the drum: one clean round arch
 
-    add('cover-pelvis', tm(pel))                                # design pass 2026-10-28: a pelvis shell over the hip-roll cans again,
+    for t_ in ('l', 'r'):                                       # the hip-roll face caps sit in round recesses (coaxial: no rubbing)
+        if f'cover-hip.{t_}lface' in got:
+            fb = got[f'cover-hip.{t_}lface'].bounds; rc_ = (fb[0] + fb[1]) / 2; rr_ = (fb[1][2] - fb[0][2]) / 2 + 1.5
+            pel = pel - Manifold.cylinder(fb[1][0] - fb[0][0] + 3.0, rr_, rr_, 128).rotate([0, 90, 0]).translate([fb[0][0] - 1.5, rc_[1], rc_[2]])
+    if KS.waist_layout() is not None and KS.waist_layout().get('diff'):   # the yaw output disc turns flush in the pelvis top
+        W_ = KS.waist_layout(); mw_ = KS.WAIST()
+        pel = pel - Manifold.cylinder(40.0, mw_['out'][0] / 2 + 12.0, mw_['out'][0] / 2 + 12.0, 96).translate((0.0, 0.0, pelvis_top_z() - 4.0))
+    if KS.V.get('arms') == 'lymb':
+        pel, pel_m = elegant_pelvis(pel)
+    add('cover-pelvis', pel_m if KS.V.get('arms') == 'lymb' else tm(pel))                                # design pass 2026-10-28: a pelvis shell over the hip-roll cans again,
                                                                 # so the torso reads as one sculpted body down to the hips
     # ---- neck + head: a graphite neck drum, an egg helmet with a visor band
     Hl = KS.head_layout(J)
@@ -725,7 +947,8 @@ def design():
     hp_ = J['Head_pitch']['p']
     for s in (1, -1):
         add(f'puck-ear.{"l" if s > 0 else "r"}', cyl(np.array([hp_[0], s * (hw - 1.0), hc[2] - hh * 0.02]), [0, 1.0, 0], 17.0, 4.0))
-    return out if JOINT_CAPS else [(n, m) for n, m in out if not n.startswith('puck-')]   # caps off: plain satin drums, like the K1
+    out = out if JOINT_CAPS else [(n, m) for n, m in out if not n.startswith('puck-')]   # caps off: plain satin drums, like the K1
+    return own_arms_off(out)
 
 
 PERM = {0: np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0.]]), 1: np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0.]]), 2: np.eye(3)}
@@ -747,12 +970,23 @@ def clip(plate, shell, wall=2.0):
     return tm(parts[0])                                        # router-cut part = the main body (drops slivers)
 
 
+def own_arms_off(parts):
+    """arms='lymb' (full): the body's own arm parts (.la / .ra) go; lymb_arms places two Lymb Pros instead."""
+    if not KS.V.get('arms'):
+        return parts
+    return [(n, m) for n, m in parts if not n.endswith(('.la', '.ra'))]
+
+
 def structure(out=None):
     """the plate frame clipped inside its shells; motors pass through untouched."""
     out = out or design()
     S = Manifold.batch_boolean([Manifold(Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
                                 for n, m in out if n.split('-')[0] in ('cover', 'puck', 'trim', 'accent')], OpType.Add)
-    return [(n, m if (n.startswith(('rs', 'elec', 'node', 'cover-baffle', 'cortex-', 'dock-')) or 'hipR' in n or 'elbowE2' in n or 'yokeP2' in n or n.startswith(('waist-', 'wrist-', 'torso-rail', 'torso-latch', 'pelvis-deck', 'cable-'))) else clip(m, S)) for n, m in KS.structure()]   # these span a joint's parting gap
+    C = [(n, m if (n.startswith(('rs', 'elec', 'node', 'cover-baffle', 'cortex-', 'dock-')) or 'hipR' in n or 'elbowE2' in n or 'yokeP2' in n or n.startswith(('waist-', 'wrist-', 'torso-rail', 'torso-latch', 'pelvis-deck', 'cable-'))) else clip(m, S)) for n, m in KS.structure()]   # these span a joint's parting gap
+    if KS.V.get('arms'):                                            # rose's arms: two lymbs (lymb_arms.py), pose LYMB_POSE
+        import lymb_arms
+        return own_arms_off(C) + lymb_arms.parts(KS.world()[0], os.environ.get('LYMB_POSE', 'zero'))
+    return C
 
 
 def model():

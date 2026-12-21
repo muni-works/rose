@@ -1,0 +1,9 @@
+zero: 36 arm parts, 2 overlaps
+  lymb-turret.la         x trim-j1ring.l             0.1 cc
+  lymb-turret.ra         x trim-j1ring.r             0.1 cc
+rest: 36 arm parts, 2 overlaps
+  lymb-turret.la         x trim-j1ring.l             0.1 cc
+  lymb-turret.ra         x trim-j1ring.r             0.1 cc
+carry: 36 arm parts, 2 overlaps
+  lymb-turret.la         x trim-j1ring.l             0.1 cc
+  lymb-turret.ra         x trim-j1ring.r             0.1 cc

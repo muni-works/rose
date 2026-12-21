@@ -40,14 +40,14 @@ NEED = {'Hip_Roll': (-10, 40),   # inward -10 (walking ~8): legs 20 mm in, H2/T2
         'Wrist_roll': (-90, 90), 'Wrist_pitch': (-45, 45), 'Wrist_yaw': (-30, 30),
         'Waist_yaw': (-45, 45), 'Waist_roll': (-15, 15), 'Waist_pitch': (-15, 40)}
 WRIST_LIM = {'Wrist_roll': (-150, 150), 'Wrist_pitch': (-45, 45), 'Wrist_yaw': (-30, 30)}   # ours, deg; the U-joint wrist's hand clears the sleeve to exactly this (was +-70 / +-45)
-WAIST_LIM = {'Waist_yaw': (-90, 90), 'Waist_roll': (-25, 25), 'Waist_pitch': (-25, 60)}     # ours (no K1 joint), deg
+WAIST_LIM = {'Waist_yaw': (-90, 90), 'Waist_roll': (-25, 25), 'Waist_pitch': (-25, 45)}     # ours (no K1 joint), deg
 
 
 def toM(m):
     return Manifold(Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
 
 
-CHEST_PRE = ('waist-W4', 'trim-waisthub', 'elec-', 'estop-', 'cover-chest', 'trim-neckbase', 'torso-', 'motor-sp.', 'motor-headyaw', 'trim-j1ring')
+CHEST_PRE = ('waist-W4', 'motor-waistlean', 'trim-waisthub', 'elec-', 'estop-', 'cover-chest', 'trim-neckbase', 'torso-', 'motor-sp.', 'motor-headyaw', 'trim-j1ring')
 
 
 def body_of(name):

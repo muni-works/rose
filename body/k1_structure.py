@@ -25,7 +25,7 @@ G = 1.0                      # assembly gap
 # one design, two sizes. R = layout scale relative to the mini (absolute mm that track the body scale by R;
 # motor- and plate-driven dims are computed from the motors and don't scale)
 VARIANTS = {
-    'mini': dict(scale=100.0 / 94.0, big='rs06', yaw='rs02', arm='rs00', ankle='rs00', head='rs00', arm_out=16.0, ankle_f=(0.42, 0.66), head_z=205.0, flat=1.3, shin_gap=0.0, web_x=-20.0, hub_bore=None, elbow_dz=0.0, foot_drop=0.0, pocket=(40.0, 46.0), lighten=dict(rim=7.0, rib=5.0, pitch=28.0, boss=6.0), leg_in=20.0, torso_lean=0.25),
+    'mini': dict(arms='lymb-mini', scale=100.0 / 94.0, big='rs06', yaw='rs02', arm='rs00', ankle='rs00', head='rs00', arm_out=16.0, ankle_f=(0.42, 0.66), head_z=205.0, flat=1.3, shin_gap=0.0, web_x=-20.0, hub_bore=None, elbow_dz=0.0, foot_drop=0.0, pocket=(40.0, 46.0), lighten=dict(rim=7.0, rib=5.0, pitch=28.0, boss=6.0), leg_in=20.0, torso_lean=0.25),
     'tiny': dict(scale=0.75, big='rs00', yaw='rs00', arm='rs00', ankle='rs00', head='rs00', arm_out=30.0, ankle_f=None, head_z=None, flat=1.6, shin_gap=6.4, web_x=None, hub_bore=22.0, elbow_dz=-20.0, foot_drop=14.0, pocket=(44.0, 50.0)),
     # tiny: upper arm 20 mm longer (forearm shorter) so the elbow folds past the RS00 rotation drum; foot 14 mm deeper so the
     # low ankle drum clears the sole in roll
@@ -33,9 +33,9 @@ VARIANTS = {
     # full: the 2 m humanoid (Booster T2 / Unitree H2 class) in the mini's design language. RobStride for now (rana
     # in v2): the RS04 (120 N.m) is the largest they make, so the legs are torque-short (hip/knee need ~530 N.m at
     # 2 m, full/SIZING.md) -- this is a packaging/kinematics/look model until the rana actuators exist.
-    'full': dict(scale=170.3 / 94.0, big='rs04', yaw='rs04', arm='rs04', ankle='rs04', head='rs02', arm_out=32.0,
+    'full': dict(arms='lymb', scale=170.3 / 94.0, big='rs04', yaw='rs04', arm='rs04', ankle='rs04', head='rs02', arm_out=32.0,
                  ankle_f=None, head_z=395.5, flat=1.3, shin_gap=6.4, web_x=None, hub_bore=None, elbow_dz=0.0,
-                 foot_drop=0.0, pocket=(68.0, 79.0), plate_t=6.35, waist='rs04', waist_dz=100.0, wrist='rs00', wrist_ujoint=True, ky=0.85, trunk_kx=0.88, leg_in=30.0, torso_lean=0.25),
+                 foot_drop=0.0, pocket=(68.0, 79.0), plate_t=6.35, waist='rs04', waist_dz=100.0, waist_diff=True, wrist='rs00', wrist_ujoint=True, ky=0.85, trunk_kx=0.88, leg_in=30.0, torso_lean=0.25),
 }
 V = dict(VARIANTS['mini'], name='mini')
 
@@ -84,6 +84,12 @@ def waist_layout():
     zy = Z_D0() + T + G + m['L'] / 2                                       # yaw stator on the pelvis deck
     zr = zy + m['L'] / 2 + G + T + G + m['D'] / 2                          # roll can on the yaw output plate
     zp = zr + m['D'] / 2 + 12.0 + m['D'] / 2                               # pitch can above the roll (12 mm: the W2/W3 corner)
+    if V.get('waist_diff'):                                                # Cam 2026-12-19, the H2 way: yaw in the pelvis top; roll + pitch
+        c = np.array([0.0, 0, zr + 43.0])                                  # on one centre, driven by two RS04s that ride in the chest's
+        rb = 34.0                                                          # floor (1:1 bevels against one fixed on the yaw output: same way =
+        return dict(yaw=(np.array([0.0, 0, zy]), np.array([0, 0, 1.0])), roll=(c, np.array([1.0, 0, 0])), pitch=(c, np.array([0, 1.0, 0])),
+                    diff=True, rb=rb, yi=rb + 4.0, yf=58.0, ym=58.0 + m['L'] / 2,   # yf: the pair's faces, wide of the column rolled 25 deg   # pitch, opposite = roll). Only a slim column crosses the gap.
+                    z_cd=zp + m['D'] / 2 + G)                              # Centre +43: the pair clears the pelvis top rolled 25 deg
     return dict(yaw=(np.array([0.0, 0, zy]), np.array([0, 0, 1.0])), roll=(np.array([0.0, 0, zr]), np.array([1.0, 0, 0])),
                 pitch=(np.array([0.0, 0, zp]), np.array([0, 1.0, 0])))
 
@@ -205,6 +211,8 @@ def ujoint_wrist(W, mw, s, tag, z_r0, tip):
 def Z_CD():
     """the chest's bottom deck: on the waist pitch output when there's a waist, else the one torso deck."""
     W = waist_layout()
+    if W is not None and W.get('z_cd'):
+        return W['z_cd']
     return Z_D0() if W is None else W['pitch'][0][2] + WAIST()['D'] / 2 + G
 
 
@@ -214,6 +222,8 @@ def waist():
     if W is None:
         return []
     m, mn = WAIST(), V['waist']
+    if W.get('diff'):
+        return waist_diff(W, m, mn)
     yc, rc, pc = W['yaw'][0], W['roll'][0], W['pitch'][0]
     out = [(f'{mn}-waist{k}', motor(W[k][0], W[k][1], mn)) for k in ('yaw', 'roll', 'pitch')]
     yh = m['D'] / 2 + 8.0
@@ -234,6 +244,38 @@ def waist():
     y_w4 = m['L'] / 2 + G                                                 # pitch output (+y), up to the chest deck
     W4 = L.unary_union([L.circle(pc[0], pc[2], m['out'][0] + 30), Rr(pc[0] - 30.0, pc[2], pc[0] + 30.0, Z_CD())])
     out.append(('waist-W4', plate(W4.difference(holes(m, 'out', (pc[0], pc[2]))), 'xz', y_w4)))
+    return out
+
+
+def _bevel(c, ax, r, h=16.0):
+    """a bevel gear as its pitch cone's frustum: big end r at c, apex along ax."""
+    g = trimesh.creation.cone(radius=r, height=2 * h, sections=48).slice_plane([0, 0, h], [0, 0, -1], cap=True)
+    g.apply_transform(trimesh.geometry.align_vectors([0, 0, 1.0], np.asarray(ax, float)))
+    return g.apply_translation(c)
+
+
+def waist_diff(W, m, mn):
+    """the H2-style waist: pelvis deck -> yaw (inside the pelvis) -> W0 (its output disc, flush in the pelvis top) -> the
+    column up to the cross, with the fixed output bevel (axis x) -> W3 (the carrier: rolls about x on the column, the chest
+    pitches on it about y) -> the chest: W4 plates (+-y) carry the pair ('waistlean.l/r', outputs in) and their input bevels,
+    up to the chest deck. Nothing but the column crosses between the pelvis and the chest."""
+    yc, c = W['yaw'][0], W['roll'][0]
+    rb, yi, ym = W['rb'], W['yi'], W['ym']
+    out = [(f'{mn}-waistyaw', motor(yc, W['yaw'][1], mn))]
+    r_drum = math.hypot(m['L'] / 2 + G + T + 2.0, m['D'] / 2) + 4.0
+    out.append(('pelvis-deck', plate(L.circle(yc[0], yc[1], 2 * r_drum).difference(holes(m, 'back', (yc[0], yc[1]), 45)), 'xy', Z_D0())))
+    z_w0 = yc[2] + m['L'] / 2 + G
+    out.append(('waist-W0', plate(L.circle(yc[0], yc[1], m['out'][0] / 2 + 10.0).difference(holes(m, 'out', (yc[0], yc[1]))), 'xy', z_w0)))
+    out.append(('waist-W0col', trimesh.creation.cylinder(radius=18.0, segment=[[0, 0, z_w0 + T], c - [0, 0, 12.0]], sections=48)))
+    out.append(('waist-W0bevel', _bevel(c + np.array([rb - 6.0, 0, 0]), [-1.0, 0, 0], rb * 0.9)))
+    out.append(('waist-W3', trimesh.creation.cylinder(radius=10.0, segment=[c - [0, yi - 2.0, 0], c + [0, yi - 2.0, 0]], sections=32)))
+    yo = ym + m['L'] / 2 + G                                              # the pair's stator plates (|y|), up to the chest deck
+    for t_, s in (('l', 1), ('r', -1)):
+        out.append((f'{mn}-waistlean.{t_}', motor(c + np.array([0, s * ym, 0]), [0, -s, 0], mn)))
+        W4 = L.unary_union([L.circle(c[0], c[2], m['back'][0] / 2 + 14), Rr(-40.0, c[2], 40.0, Z_CD())])
+        out.append((f'waist-W4.{t_}', plate(W4.difference(holes(m, 'back', (c[0], c[2]), 45)), 'xz', yo if s > 0 else -yo - T)))
+        out.append((f'waist-W4bevel.{t_}', _bevel(c + np.array([0, s * (yi - 8.0), 0]), [0, -s, 0], rb)))
+        out.append((f'waist-W4shaft.{t_}', trimesh.creation.cylinder(radius=10.0, segment=[c + [0, s * (yi - 8.0), 0], c + [0, s * W['yf'], 0]], sections=32)))
     return out
 
 
@@ -495,6 +537,11 @@ def torso(J):
     for s, tag in ((1, 'l'), (-1, 'r')):
         S = L.unary_union([L.circle(sp[0], sp[2], m['back'][0] + 22), Rr(x0, z_d0, x1, max(sp[2], z_d1))]).intersection(L.box(-1e3, -1e3, 1e3, z_d1 if z_d1 > sp[2] else 1e3))
         S = S.difference(holes(m, 'back', (sp[0], sp[2]), 45))
+        if V.get('arms') == 'lymb':                                           # the Lymb Pro's J1 foot (r 85, 8 x M5 on r 72) bolts here:
+            S = L.unary_union([S, L.circle(sp[0], sp[2], 88.0)])              # a round ear over the top deck carries its upper bolts
+            for k_ in range(8):
+                a_ = math.radians(45.0 * k_)                                  # the desk pedestal's foot: one SKU
+                S = S.difference(L.circle(sp[0] + 72.0 * math.cos(a_), sp[2] + 72.0 * math.sin(a_), 2.75))
         if V['name'] == 'mini' and s < 0:                                     # the spine's pass-through (harness), 10 mm
             S = S.difference(L.circle(*PASS_THROUGH(), 10.0))
         out.append((f'torso-side.{tag}', plate(S, 'xz', y_s if s > 0 else -y_s - T)))
