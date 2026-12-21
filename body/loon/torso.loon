@@ -1,0 +1,315 @@
+; torso.loon -- parametric full chest (column_chest + smooth shoulder yoke + J1 bores/bezels
+; + waist-pair drum + curved-side 45 deg forward-lean chest-floor notch).
+; All coordinates in world frame (mm, x fore, y left, z up).
+
+[use params [
+  PI min2 max2 clamp smoothstep
+  superellipse-sketch-z superellipse-sketch-y
+  WAIST_LEAN_Z WAIST_DRUM_Y WAIST_DRUM_R
+  WAIST_ROLL_LO WAIST_ROLL_HI WAIST_PITCH_LO WAIST_PITCH_HI
+  SHOULDER_Z J1_CANT_DEG FLANK_Y J1_BORE_R J1_OPEN_R J1_BEZEL_R R_COLLAR
+  CHEST_ZB CHEST_Z1 CLAVICLE_Z CHEST_NECK_Z CHEST_X0 CHEST_X1 CHEST_WCOL CHEST_RB
+  SHOULDER_VARIANT
+  NECK_X NECK_COLLAR_R CHUK_BORE_R CHUK_OD_R CHUK_RING_R CHUK_DEPTH
+]]
+[use waist [waist-pelvis-cap waist-collar-tool waist-socket-cut]]
+
+; ---- Continuous chest-to-collar loft ----
+; Single continuous loft from the U-hem bottom (CHEST_ZB) through the armpit and chest
+; crown all the way up to the circular neck collar at CHEST_NECK_Z (560.26).
+; Parameterized by collar radius, width-taper start height above SHOULDER_Z, and taper power.
+[let column-chest-body-cfg [fn [collar_r y_taper_dz y_pow x_pow]
+  [let H_col [- CHEST_Z1 CHEST_ZB]]
+  [let z_arm [- SHOULDER_Z CHEST_RB 10.0]]
+  [let ta [/ [- z_arm CHEST_ZB] H_col]]
+  [let z_top CHEST_NECK_Z]
+  [let H_tot [- z_top CHEST_ZB]]
+  [let n_rings 52]
+  [let rings [map [fn [i]
+    ; Avoid exact degenerate pole at bottom (u=0); land cleanly on z_top at i=n_rings
+    [let u [+ 0.008 [* 0.992 [/ [* 1.0 i] n_rings]]]]
+    [let z [+ CHEST_ZB [* u H_tot]]]
+    [let t [/ [- z CHEST_ZB] H_col]]
+    [let tc [clamp t 0.0 1.0]]
+    ; Base torso width & fore/aft depth below shoulder axis
+    [let w_col [* FLANK_Y [+ CHEST_WCOL [* [- 1.0 CHEST_WCOL] [smoothstep [/ [- tc ta] [- 0.90 ta]]]]]]]
+    [let xa_col [* CHEST_X0 [+ 0.90 [* 0.10 tc]]]]
+    [let xb_col [* CHEST_X1 [+ 0.86 [* 0.14 [smoothstep [/ tc 0.70]]]]]]
+    ; U-hem at bottom (t < 0.20)
+    [let f_bot [if [< t 0.20]
+      [do
+        [let v [/ [- 0.20 t] 0.20]]
+        [+ 0.38 [* 0.62 [sqrt [max2 0.0 [- 1.0 [* v v]]]]]]]
+      1.0]]
+    [let w_lo  [* w_col f_bot]]
+    [let xa_lo [* xa_col [+ 0.70 [* 0.30 f_bot]]]]
+    [let xb_lo [* xb_col [+ 0.70 [* 0.30 f_bot]]]]
+    [let cx_lo [/ [+ xa_lo xb_lo] 2.0]]
+    [let ax_lo [/ [- xb_lo xa_lo] 2.0]]
+    [let n_lo  [+ 2.6 [* 0.6 [min2 1.0 [* 2.0 tc]]]]]
+    ; Continuous upper sweep from shoulder axis (SHOULDER_Z) to circular neck collar (CHEST_NECK_Z)
+    [let sx_raw [smoothstep [/ [- z SHOULDER_Z] [- z_top SHOULDER_Z]]]]
+    [let sy_raw [smoothstep [/ [- z [+ SHOULDER_Z y_taper_dz]] [- z_top [+ SHOULDER_Z y_taper_dz]]]]]
+    [let sx [pow [max2 0.0 sx_raw] x_pow]]
+    [let sy [pow [max2 0.0 sy_raw] y_pow]]
+    [let cx [+ cx_lo [* sx [- NECK_X cx_lo]]]]
+    [let ax [+ ax_lo [* sx [- collar_r ax_lo]]]]
+    [let w  [+ w_lo  [* sy [- collar_r w_lo]]]]
+    [let n  [+ n_lo  [* sx [- 2.0      n_lo]]]]
+    [superellipse-sketch-z z cx 0.0 ax w n 48]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+[let column-chest-body [fn []
+  [column-chest-body-cfg 43.0 36.0 1.0 1.0]]]
+
+; Helper: tilt a shoulder feature downward by J1_CANT_DEG about its flank pivot (0, sy*FLANK_Y, SHOULDER_Z).
+[let cant-at-flank [fn [sy s]
+  [let py [* sy FLANK_Y]]
+  [pipe s
+    [translate 0.0 [- 0.0 py] [- 0.0 SHOULDER_Z]]
+    [rotate [* -1.0 sy J1_CANT_DEG] 0.0 0.0]
+    [translate 0.0 py SHOULDER_Z]]]]
+
+; ---- Rounded seam-free canted shoulder collar bosses ----
+; Matches the J1 bezel outer radius (J1_BEZEL_R + 2.3 mm) right at the canted flank
+; and rolls smoothly inward over 13 mm so the hull into the upper loft has no sharp vertical rim.
+[let rounded-shoulder-collar-side [fn [sy]
+  [let y_end [- FLANK_Y 0.6]]
+  [let r0 [+ J1_BEZEL_R 2.3]]
+  [let r1 [+ J1_BEZEL_R 3.9]]
+  [let r2 [+ J1_BEZEL_R 4.7]]
+  [let r3 [+ J1_BEZEL_R 2.5]]
+  [let profile [if [> sy 0.0]
+    #[#[[- y_end 18.0] r3] #[[- y_end 6.0] r2] #[[- y_end 2.0] r1] #[y_end r0]]
+    #[#[[- 0.0 y_end] r0] #[[- 0.0 [- y_end 2.0]] r1] #[[- 0.0 [- y_end 6.0]] r2] #[[- 0.0 [- y_end 18.0]] r3]]]]
+  [let rings [map [fn [p]
+    [let y [nth p 0]]
+    [let r [nth p 1]]
+    [superellipse-sketch-y y 0.0 SHOULDER_Z r r 2.0 48]]
+    profile]]
+  [cant-at-flank sy [loft rings]]]]
+
+[let rounded-shoulder-collars [fn []
+  [union [rounded-shoulder-collar-side 1.0] [rounded-shoulder-collar-side -1.0]]]]
+
+; ---- Smooth shoulder yoke variants ----
+; "standard": 43 mm collar, r_yoke = 77.5 mm straight cylinder hull.
+; "narrow_trap": seam-free rounded shoulder caps + steeper, narrower 39 mm collar trap slope.
+[let chest-with-yoke-standard [fn []
+  [let col [column-chest-body]]
+  [let r_yoke 77.5]
+  [let collars [pipe [cylinder r_yoke [- [* 2.0 FLANK_Y] 1.2]]
+    [rotate -90.0 0.0 0.0]
+    [translate 0.0 [+ [- 0.0 FLANK_Y] 0.6] SHOULDER_Z]]]
+  [let zc [- SHOULDER_Z r_yoke 20.0]]
+  [let top_clip [pipe [cube 1000.0 1000.0 1000.0] [translate -500.0 -500.0 zc]]]
+  [let top_slice [intersection col top_clip]]
+  [let yoke [hull top_slice collars]]
+  [union col yoke]]]
+
+[let chest-with-yoke-narrow-trap [fn []
+  [let col [column-chest-body-cfg 39.0 14.0 0.82 0.90]]
+  [let collars [rounded-shoulder-collars]]
+  [let zc [- SHOULDER_Z 76.5 20.0]]
+  [let top_clip [pipe [cube 1000.0 1000.0 1000.0] [translate -500.0 -500.0 zc]]]
+  [let top_slice [intersection col top_clip]]
+  [let yoke [hull top_slice collars]]
+  [union col yoke]]]
+
+; ---- Low-clavicle tapered chest loft (CHEST_ZB -> CLAVICLE_Z = 520 mm) ----
+; Subtle ~14% rib-to-waist V-taper, G2-smooth Booster K1-inspired pec-to-clavicle blend,
+; and anatomical S-curve spine (gentle lumbar hollow + upper-back scapula fullness).
+[let column-chest-low [fn []
+  [let H_col [- CHEST_Z1 CHEST_ZB]]
+  [let z_arm [- SHOULDER_Z CHEST_RB 10.0]]
+  [let ta [/ [- z_arm CHEST_ZB] H_col]]
+  [let z_top CLAVICLE_Z]
+  [let H_tot [- z_top CHEST_ZB]]
+  [let n_rings 32]
+  [let rings [map [fn [i]
+    [let u [+ 0.008 [* 0.992 [/ [* 1.0 i] n_rings]]]]
+    [let z [+ CHEST_ZB [* u H_tot]]]
+    [let t [/ [- z CHEST_ZB] H_col]]
+    [let tc [clamp t 0.0 1.0]]
+    ; Smooth rib-to-waist V-taper from waist drum (t ~ 0.16) up to below J1 bezel (t ~ 0.56)
+    [let s_rib [smoothstep [/ [- tc 0.16] [- 0.56 0.16]]]]
+    [let w_col [* FLANK_Y [+ CHEST_WCOL [* [- 1.0 CHEST_WCOL] s_rib]]]]
+    ; Anatomical S-curve back: gentle lumbar hollow around z=200..340 mm + scapula fullness around z=360..470 mm
+    [let lumbar_u [clamp [/ [- z 190.0] 165.0] 0.0 1.0]]
+    [let lumbar_in [* 10.5 [sin [* PI lumbar_u]] [sin [* PI lumbar_u]]]]
+    [let scap_u [clamp [/ [- z 340.0] 155.0] 0.0 1.0]]
+    [let scap_out [* -5.5 [sin [* PI scap_u]] [sin [* PI scap_u]]]]
+    [let xa_col [+ [* CHEST_X0 [+ 0.92 [* 0.08 s_rib]]] lumbar_in scap_out]]
+    ; Front chest contour: trim lower abdomen rolling into a smooth G2 bell-curve pec crest (no sharp crease)
+    [let xb_base [* CHEST_X1 [+ 0.80 [* 0.19 [smoothstep [/ tc 0.72]]]]]]
+    [let pec_u [clamp [/ [- z 315.0] 175.0] 0.0 1.0]]
+    [let pec_bell [* 7.5 [sin [* PI pec_u]] [sin [* PI pec_u]]]]
+    [let xb_col [+ xb_base pec_bell]]
+    ; Smooth lower torso skirt wrapping around the waist socket sphere (t < 0.22)
+    [let f_bot [if [< t 0.22]
+      [do
+        [let v [/ [- 0.22 t] 0.22]]
+        [+ 0.44 [* 0.56 [sqrt [max2 0.0 [- 1.0 [* v v]]]]]]]
+      1.0]]
+    [let w_lo  [* w_col f_bot]]
+    [let xa_lo [* xa_col [+ 0.76 [* 0.24 f_bot]]]]
+    [let xb_lo [* xb_col [+ 0.76 [* 0.24 f_bot]]]]
+    [let n_lo  [+ 2.55 [* 0.55 [min2 1.0 [* 2.0 tc]]]]]
+    ; G2-continuous upper-chest roll from pec crest (z = 420 -> 520 mm) into clavicle
+    [let s_front [smoothstep [/ [- z 420.0] [- z_top 420.0]]]]
+    [let s_back  [smoothstep [/ [- z [+ SHOULDER_Z 30.0]] [- z_top [+ SHOULDER_Z 30.0]]]]]
+    [let s_lat   [smoothstep [/ [- z [+ SHOULDER_Z 38.0]] [- z_top [+ SHOULDER_Z 38.0]]]]]
+    [let xb_top [+ NECK_X 56.0]]
+    [let xa_top [- NECK_X 56.0]]
+    [let xb [+ xb_lo [* s_front [- xb_top xb_lo]]]]
+    [let xa [+ xa_lo [* s_back  [- xa_top xa_lo]]]]
+    [let cx [/ [+ xa xb] 2.0]]
+    [let ax [/ [- xb xa] 2.0]]
+    [let w  [+ w_lo  [* s_lat [- 74.0 w_lo]]]]
+    [let n  [+ n_lo  [* s_front [- 2.15 n_lo]]]]
+    [superellipse-sketch-z z cx 0.0 ax w n 36]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+; ---- Concave-flared anatomical neck base (Z = 510 -> CHEST_NECK_Z = 536 mm) ----
+; Cubic concave trumpet flare from wide clavicle into Ø78 -> Ø72 -> Ø78 mm (R = 39 mm ends)
+; collar at CHEST_NECK_Z, matching skul pro and human / Booster T2 / Unitree H2 curvature.
+[let concave-neck-flare [fn []
+  [let z0 [- CLAVICLE_Z 10.0]]
+  [let z1 CHEST_NECK_Z]
+  [let n_rings 18]
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] n_rings]]
+    [let z [+ z0 [* u [- z1 z0]]]]
+    [let inv [- 1.0 u]]
+    [let f [* inv inv inv]]
+    [let ay [+ NECK_COLLAR_R [* 28.0 f]]]
+    [let ax [+ NECK_COLLAR_R [* 22.0 f]]]
+    [superellipse-sketch-z z NECK_X 0.0 ax ay 2.0 48]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+[let chest-with-yoke-low-clavicle [fn []
+  [let col [column-chest-low]]
+  [let collars [rounded-shoulder-collars]]
+  [let zc [- SHOULDER_Z [+ J1_BEZEL_R 5.0] 20.0]]
+  [let top_clip [pipe [cube 1000.0 1000.0 1000.0] [translate -500.0 -500.0 zc]]]
+  [let top_slice [intersection col top_clip]]
+  [let yoke [hull top_slice collars]]
+  [union [union col yoke] [concave-neck-flare]]]]
+
+[let chest-with-yoke [fn []
+  [if [= SHOULDER_VARIANT "low_clavicle"]
+    [chest-with-yoke-low-clavicle]
+    [if [= SHOULDER_VARIANT "narrow_trap"]
+      [chest-with-yoke-narrow-trap]
+      [chest-with-yoke-standard]]]]]
+
+; ---- Waist-pair drum (coaxial with pitch axis at WAIST_LEAN_Z) ----
+; Round about Y with 12 mm rounded ends, so pitching never moves its silhouette.
+[let waist-pair-drum [fn []
+  [let n_rings 18]
+  [let rings [map [fn [i]
+    [let u [- [* 2.0 [/ [* 1.0 i] n_rings]] 1.0]]
+    [let y [* u WAIST_DRUM_Y]]
+    [let ay [if [< y 0.0] [- 0.0 y] y]]
+    [let e [max2 0.0 [- ay [- WAIST_DRUM_Y 12.0]]]]
+    [let r [if [> e 0.0]
+      [+ [- WAIST_DRUM_R 12.0] [sqrt [max2 1.0 [- 144.0 [* e e]]]]]
+      WAIST_DRUM_R]]
+    [superellipse-sketch-y y 0.0 WAIST_LEAN_Z r r 2.0 40]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+; ---- J1 shoulder bores & bezel inlay pockets (canted downward by J1_CANT_DEG) ----
+[let j1-side-cut [fn [sy]
+  ; sy = +1 (left), -1 (right)
+  [let rot_x [* -90.0 sy]]
+  [let pocket [pipe [cylinder [+ J1_BEZEL_R 2.05] 1.3]
+    [rotate rot_x 0.0 0.0]
+    [translate 0.0 [* sy [- FLANK_Y 1.25]] SHOULDER_Z]]]
+  [let open [pipe [cylinder J1_OPEN_R 54.0]
+    [rotate rot_x 0.0 0.0]
+    [translate 0.0 [* sy [- FLANK_Y 53.0]] SHOULDER_Z]]]
+  [let bore [pipe [cylinder J1_BORE_R 43.0]
+    [rotate rot_x 0.0 0.0]
+    [translate 0.0 [* sy [- FLANK_Y 53.0]] SHOULDER_Z]]]
+  [cant-at-flank sy [union [union pocket open] bore]]]]
+
+; ---- Inlaid gunmetal J1 bezels (canted downward by J1_CANT_DEG) ----
+[let trim-j1ring-side [fn [sy]
+  [let rot_x [* -90.0 sy]]
+  [let outer [pipe [cylinder [+ J1_BEZEL_R 2.0] 1.2] [translate 0.0 0.0 -0.6]]]
+  [let inner [pipe [cylinder [- J1_BEZEL_R 3.0] 2.0] [translate 0.0 0.0 -1.0]]]
+  [cant-at-flank sy
+    [pipe outer
+      [difference inner]
+      [rotate rot_x 0.0 0.0]
+      [translate 0.0 [* sy [- FLANK_Y 0.6]] SHOULDER_Z]]]]]
+
+[let trim-j1ring-l [trim-j1ring-side  1.0]]
+[let trim-j1ring-r [trim-j1ring-side -1.0]]
+
+; ---- Recessed female chuk dock & Muni orange chuk seam ring on neck collar ----
+[let neck-pocket-cut [fn []
+  [let bore   [pipe [cylinder CHUK_BORE_R [+ CHUK_DEPTH 14.0]]
+    [translate NECK_X 0.0 [- CHEST_NECK_Z [+ CHUK_DEPTH 12.0]]]]]
+  [let recess [pipe [cylinder [+ CHUK_OD_R 0.4] 6.0]
+    [translate NECK_X 0.0 [- CHEST_NECK_Z 4.5]]]]
+  [union bore recess]]]
+
+[let trim-neck-bezel [do
+  [let outer [pipe [cylinder CHUK_OD_R CHUK_DEPTH]
+    [translate NECK_X 0.0 [- CHEST_NECK_Z CHUK_DEPTH]]]]
+  [let inner [pipe [cylinder CHUK_BORE_R [+ CHUK_DEPTH 4.0]]
+    [translate NECK_X 0.0 [- CHEST_NECK_Z [+ CHUK_DEPTH 2.0]]]]]
+  [pipe outer [difference inner]]]]
+
+[let trim-chuk-ring [do
+  [let outer [pipe [cylinder CHUK_RING_R 3.2]
+    [translate NECK_X 0.0 [- CHEST_NECK_Z 3.0]]]]
+  [let inner [pipe [cylinder [- NECK_COLLAR_R 2.5] 6.0]
+    [translate NECK_X 0.0 [- CHEST_NECK_Z 4.0]]]]
+  [pipe outer [difference inner]]]]
+
+; ---- Curved-side chest floor clearance notch ----
+; Rotates the round-crowned pelvis-top envelope + column about WAIST_LEAN_Z over
+; roll [-25..25] and pitch [-45..25] (forward lean +45 deg = yaw-stage at -45 deg in chest frame).
+; Uses overlapping convex-hull pitch sectors so the carved notch has smooth, curved walls
+; and evaluates in <1 s instead of hundreds of stepped mesh booleans.
+[let rot-about-waist [fn [roll_deg pitch_deg s]
+  [pipe s
+    [translate 0.0 0.0 [- 0.0 WAIST_LEAN_Z]]
+    [rotate roll_deg 0.0 0.0]
+    [rotate 0.0 pitch_deg 0.0]
+    [translate 0.0 0.0 WAIST_LEAN_Z]]]]
+
+[let notch-sector [fn [tool p0 p1]
+  [hull
+    [rot-about-waist WAIST_ROLL_LO p0 tool]
+    [rot-about-waist 0.0           p0 tool]
+    [rot-about-waist WAIST_ROLL_HI p0 tool]
+    [rot-about-waist WAIST_ROLL_LO p1 tool]
+    [rot-about-waist 0.0           p1 tool]
+    [rot-about-waist WAIST_ROLL_HI p1 tool]]]]
+
+; Subtract each pitch sector directly (with 0.5 deg overlap) to avoid coplanar union traps.
+[let subtract-notch-sweeps [fn [tool body]
+  [pipe body
+    [difference [notch-sector tool -45.0 -29.5]]
+    [difference [notch-sector tool -30.5 -14.5]]
+    [difference [notch-sector tool -15.5   0.5]]
+    [difference [notch-sector tool  -0.5  25.0]]]]]
+
+; ---- Final carved chest shell ----
+; J1 L/R, neck pocket, and waist socket are spatially disjoint -> union them once for fast CSG.
+[let cover-chest [do
+  [let disjoint_cuts
+    [union
+      [union [j1-side-cut 1.0] [j1-side-cut -1.0]]
+      [union [neck-pocket-cut] [waist-socket-cut]]]]
+  [pipe [union [chest-with-yoke] [waist-pair-drum]]
+    [difference disjoint_cuts]
+    [subtract-notch-sweeps [waist-pelvis-cap]]
+    [subtract-notch-sweeps [waist-collar-tool 5.0]]]]]

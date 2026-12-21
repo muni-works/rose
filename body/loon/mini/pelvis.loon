@@ -1,0 +1,115 @@
+; pelvis.loon -- Option D unbroken solid rear pelvis shell for rose mini v2.
+; Hip-roll RS06 cans sit at (+5.0, +-48.0, -30.0) (x in [-27.0, +37.0], y in [4.0, 92.0]).
+; Rear hip-roll bracket arm sweeps strictly inside x in [-35.5, -26.5], so the entire rear
+; wall (x <= -37.0) stays solid and seamless across full -24..+48 deg roll (zero butt seam).
+
+[use params [
+  PI min2 max2 clamp smoothstep s5 spow
+  annular-arch-x
+  RS06_R RS06_L RS06_HL RS02_OUT_R
+  PELVIS_TOP_Z
+  HIP_ROLL_X HIP_ROLL_Y HIP_ROLL_Z
+  HIP_PITCH_X HIP_PITCH_Y HIP_PITCH_Z
+  HIP_DRUM_R
+]]
+
+; Asymmetric superellipse so the rear half (-x) holds fuller corners (n_rear) around the
+; internal hip-roll bracket pocket while the front half (+x) stays sleek Option C (n_front).
+[let asym-superellipse-z [fn [z cx cy ax ay nf nr k]
+  [let step [/ [* 2.0 PI] k]]
+  [let pts [flatten [map [fn [i]
+    [let a [* i step]]
+    [let ca [cos a]] [let sa [sin a]]
+    [let n [if [< ca 0.0] nr nf]]
+    [let e [/ 2.0 n]]
+    #[[+ cx [* ax [spow ca e]]] [+ cy [* ay [spow sa e]]]]]
+    [range 0 k]]]]
+  [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon pts]]]]]
+
+; ---- Pelvis outer envelope (Option C architectural taper + rounded bottom cup) ----
+[let pelvis-blank [fn []
+  [let z_bot [- HIP_ROLL_Z RS06_R 1.0]]          ; -75.0 (tangent to drum_bot_clr, zero center drop tab)
+  [let z_top PELVIS_TOP_Z]                       ;  66.0
+  [let hy_base 92.6]                             ; sleek athletic hip width (clears RS06 |y|<=92)
+  [let hy_top 74.5]                              ; straight-taper architectural top meeting chest hem
+  [let n_rings 46]
+  [let rings [map [fn [i]
+    [let u [+ 0.002 [* 0.992 [/ [* 1.0 i] n_rings]]]]
+    [let z [+ z_bot [* u [- z_top z_bot]]]]
+    [let b [clamp [/ [- -30.0 z] 45.0] 0.0 0.996]]
+    [let f_bot [if [< z -30.0]
+      [sqrt [max2 0.01 [- 1.0 [* b b]]]]
+      1.0]]
+    [let t_lin [clamp [/ [- z -10.0] [- z_top -10.0]] 0.0 1.0]]
+    [let s_up_raw [s5 t_lin]]
+    [let s_up [+ [* 0.65 t_lin] [* 0.35 s_up_raw]]]
+    [let f_top [if [> z [- z_top 6.0]]
+      [do
+        [let v [/ [- z [- z_top 6.0]] 6.0]]
+        [- 1.0 [* 0.015 v v]]]
+      1.0]]
+    [let x_lo_raw [+ -43.5 [* -1.0 [s5 [/ [- z -34.0] 96.0]]]]]
+    [let x_hi_raw [+  44.5 [* -3.5 s_up_raw]]]
+    ; Keep rear wall aft of x=-35.8 across the hip-roll bracket pocket (zero rear cheek cutout)
+    [let x_lo [* x_lo_raw [+ 0.90 [* 0.10 f_bot]] f_top]]
+    [let x_hi [* x_hi_raw [+ 0.52 [* 0.48 f_bot]] f_top]]
+    [let cx [/ [+ x_lo x_hi] 2.0]]
+    [let hx [/ [- x_hi x_lo] 2.0]]
+    [let hy_mid [+ hy_base [* s_up [- hy_top hy_base]]]]
+    [let hy [* hy_mid [+ 0.52 [* 0.48 f_bot]] f_top]]
+    [let nf [+ 3.60 [* -0.90 s_up_raw]]]
+    [let s_bk [- 1.0 [s5 [/ [- z -22.0] 60.0]]]]
+    [let nr [+ nf [* 4.4 s_bk]]]
+    [asym-superellipse-z z cx 0.0 hx hy nf nr 64]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+; ---- Hip-roll bracket clearance + Option D rounded tendon fairing (compact fast hull, no scale!) ----
+[let hip-cover-side [fn [sy]
+  [let yc [* sy HIP_ROLL_Y]]
+  [let yt [* sy HIP_PITCH_Y]]
+  [let s_hub  [pipe [sphere 14.0] [translate -31.0 yc HIP_ROLL_Z]]]
+  [let s_mid  [pipe [sphere 13.0] [translate -31.0 [* sy [+ HIP_ROLL_Y 26.0]] [- HIP_ROLL_Z 60.0]]]]
+  [let s_foot [pipe [sphere 14.0] [translate -14.0 yt [+ HIP_PITCH_Z 34.0]]]]
+  [let raw_arm [union [hull s_hub s_mid] [hull s_mid s_foot]]]
+  [let clip_x [pipe [cube 18.0 240.0 240.0] [translate -39.5 [if [> sy 0.0] 0.0 -240.0] -180.0]]]
+  [let arm_slim [intersection clip_x raw_arm]]
+  [let thigh_cup_cut [pipe [cylinder HIP_DRUM_R 98.0]
+    [rotate -90.0 0.0 0.0]
+    [translate HIP_PITCH_X [- yt 49.0] HIP_PITCH_Z]]]
+  [pipe arm_slim [difference thigh_cup_cut]]]]
+
+; ---- Hidden internal slot cut (NEVER pierces rear wall x <= -37.0 OR lower cheek!) ----
+[let hip-internal-slot-cut [fn [sy]
+  [let half_y [if [> sy 0.0]
+    [pipe [cube 240.0 240.0 300.0] [translate -120.0 0.0 -200.0]]
+    [pipe [cube 240.0 240.0 300.0] [translate -120.0 -240.0 -200.0]]]]
+  [let yc [if [> sy 0.0] HIP_ROLL_Y [- 0.0 HIP_ROLL_Y]]]
+  [let hub_pocket [pipe [cylinder 26.0 10.5]
+    [rotate 0.0 90.0 0.0]
+    [translate -36.0 yc HIP_ROLL_Z]]]
+  [let brk_mid_pocket [intersection half_y [if [> sy 0.0]
+    [annular-arch-x -35.8 -25.5 HIP_ROLL_Y HIP_ROLL_Z 26.0 46.0 -128.0 16.0 28]
+    [annular-arch-x -35.8 -25.5 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 26.0 46.0 -196.0 -52.0 28]]]]
+  [let brk_outer_pocket [intersection half_y [if [> sy 0.0]
+    [annular-arch-x -35.8 -25.5 HIP_ROLL_Y HIP_ROLL_Z 44.5 140.0 -108.0 -6.0 32]
+    [annular-arch-x -35.8 -25.5 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 44.5 140.0 -174.0 -72.0 32]]]]
+  [let drum_bot_clr [intersection half_y [if [> sy 0.0]
+    [annular-arch-x -26.0 40.0 HIP_ROLL_Y HIP_ROLL_Z 45.0 140.0 -108.0 -6.0 28]
+    [annular-arch-x -26.0 40.0 [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z 45.0 140.0 -174.0 -72.0 28]]]]
+  [union [union hub_pocket brk_mid_pocket] [union brk_outer_pocket drum_bot_clr]]]]
+
+; Waist-yaw RS02 output disc recess at pelvis top
+[let yaw-disc-cut
+  [pipe [cylinder [+ RS02_OUT_R 10.0] 24.0]
+    [translate 0.0 0.0 [- PELVIS_TOP_Z 4.0]]]]
+
+; Final Option D carved mini pelvis shell
+[let cover-pelvis
+  [pipe [pelvis-blank]
+    [difference [hip-internal-slot-cut  1.0]]
+    [difference [hip-internal-slot-cut -1.0]]
+    [difference yaw-disc-cut]]]
+
+[let cover-hip-l [hip-cover-side  1.0]]
+[let cover-hip-r [hip-cover-side -1.0]]

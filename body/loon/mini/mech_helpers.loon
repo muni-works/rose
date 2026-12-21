@@ -1,0 +1,92 @@
+; mech_helpers.loon -- shared 3.175 mm (1/8") 5052-H32 bent sheet-metal primitives,
+; bolt circles, RobStride envelopes (RS06 / RS02 / RS00 / RS03), and Muni torc bays for rose mini v2.
+; Press-brake spec: R_in = 3.175 mm (1t), R_out = 6.350 mm (2t), K = 0.44 (BA = 7.182, BD = 5.518).
+; Pure parametric Loon source for vcad (no Python / STL intermediaries).
+
+[use params [PI DEG2RAD]]
+
+[let SHEET_T 3.175]
+[let R_IN    3.175]
+[let R_OUT   6.350]
+[let K_BEND  0.44]
+
+[let bx [fn [x0 y0 z0 x1 y1 z1]
+  [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+
+[let cyl-x [fn [x0 y z r len]
+  [translate x0 y z [rotate 0.0 90.0 0.0 [cylinder-n r len 16]]]]]
+[let cyl-y [fn [x y0 z r len]
+  [translate x y0 z [rotate -90.0 0.0 0.0 [cylinder-n r len 16]]]]]
+[let cyl-z [fn [x y z0 r len]
+  [translate x y z0 [cylinder-n r len 16]]]]
+
+[let cyl-x32 [fn [x0 y z r len]
+  [translate x0 y z [rotate 0.0 90.0 0.0 [cylinder-n r len 32]]]]]
+[let cyl-y32 [fn [x y0 z r len]
+  [translate x y0 z [rotate -90.0 0.0 0.0 [cylinder-n r len 32]]]]]
+[let cyl-z32 [fn [x y z0 r len]
+  [translate x y z0 [cylinder-n r len 32]]]]
+
+[let qbend-x [fn [x0 len cy cz sy sz]
+  [intersection
+    [difference [cyl-x [- x0 0.5] cy cz R_IN [+ len 1.0]] [cyl-x x0 cy cz R_OUT len]]
+    [bx [- x0 1.0]
+        [if [< sy 0.0] [- cy R_OUT] cy]
+        [if [< sz 0.0] [- cz R_OUT] cz]
+        [+ x0 [+ len 1.0]]
+        [if [< sy 0.0] cy [+ cy R_OUT]]
+        [if [< sz 0.0] cz [+ cz R_OUT]]]]]]
+
+[let qbend-y [fn [cx y0 len cz sx sz]
+  [intersection
+    [difference [cyl-y cx [- y0 0.5] cz R_IN [+ len 1.0]] [cyl-y cx y0 cz R_OUT len]]
+    [bx [if [< sx 0.0] [- cx R_OUT] cx]
+        [- y0 1.0]
+        [if [< sz 0.0] [- cz R_OUT] cz]
+        [if [< sx 0.0] cx [+ cx R_OUT]]
+        [+ y0 [+ len 1.0]]
+        [if [< sz 0.0] cz [+ cz R_OUT]]]]]]
+
+[let qbend-z [fn [cx cy z0 len sx sy]
+  [intersection
+    [difference [cyl-z cx cy [- z0 0.5] R_IN [+ len 1.0]] [cyl-z cx cy z0 R_OUT len]]
+    [bx [if [< sx 0.0] [- cx R_OUT] cx]
+        [if [< sy 0.0] [- cy R_OUT] cy]
+        [- z0 1.0]
+        [if [< sx 0.0] cx [+ cx R_OUT]]
+        [if [< sy 0.0] cy [+ cy R_OUT]]
+        [+ z0 [+ len 1.0]]]]]]
+
+[let fold-u [fn [lst]
+  [fold [nth lst 0] [fn [acc item] [union acc item]] [slice lst 1 [len lst]]]]]
+
+[let P4 #[#[ 1.000  0.000] #[ 0.000  1.000] #[-1.000  0.000] #[ 0.000 -1.000]]]
+[let P6 #[#[ 1.000  0.000] #[ 0.500  0.866] #[-0.500  0.866] #[-1.000  0.000] #[-0.500 -0.866] #[ 0.500 -0.866]]]
+[let P8 #[#[ 1.000  0.000] #[ 0.707  0.707] #[ 0.000  1.000] #[-0.707  0.707] #[-1.000  0.000] #[-0.707 -0.707] #[ 0.000 -1.000] #[ 0.707 -0.707]]]
+
+[let bcd-x-at [fn [x0 cy cz r_bcd r_hd h_hd pts]
+  [fold-u [map [fn [p] [cyl-x x0 [+ cy [* r_bcd [nth p 0]]] [+ cz [* r_bcd [nth p 1]]] r_hd h_hd]] pts]]]]
+[let bcd-y-at [fn [cx y0 cz r_bcd r_hd h_hd pts]
+  [fold-u [map [fn [p] [cyl-y [+ cx [* r_bcd [nth p 0]]] y0 [+ cz [* r_bcd [nth p 1]]] r_hd h_hd]] pts]]]]
+[let bcd-z-at [fn [cx cy z0 r_bcd r_hd h_hd pts]
+  [fold-u [map [fn [p] [cyl-z [+ cx [* r_bcd [nth p 0]]] [+ cy [* r_bcd [nth p 1]]] z0 r_hd h_hd]] pts]]]]
+
+; ---- Real RobStride actuator envelopes (mm) ----
+[let M_RS06_R 44.0] [let M_RS06_L 64.0] [let M_RS06_STATOR_BCD 30.0] [let M_RS06_OUT_BCD 18.0]
+[let M_RS03_R 53.5] [let M_RS03_L 56.6] [let M_RS03_STATOR_BCD 49.0] [let M_RS03_OUT_BCD 15.18]
+[let M_RS02_R 39.25] [let M_RS02_L 41.5] [let M_RS02_STATOR_BCD 26.0] [let M_RS02_OUT_BCD 12.0]
+[let M_RS00_R 28.5] [let M_RS00_L 51.0] [let M_RS00_STATOR_BCD 19.0] [let M_RS00_OUT_BCD 13.5]
+
+; ---- Muni torc electronics envelopes (mini v2 fleet: 6x pro + 3x mini = $1,071 body-only) ----
+[let TORC_MINI_R 20.0] [let TORC_MINI_BCD 16.0]
+[let TORC_PRO_R  30.0] [let TORC_PRO_BCD  24.0]
+[let TORC_PTS_28 #[#[ 0.883  0.469] #[ 0.883 -0.469] #[-0.883  0.469] #[-0.883 -0.469]]]
+[let TORC_PTS_45 #[#[ 0.707  0.707] #[ 0.707 -0.707] #[-0.707  0.707] #[-0.707 -0.707]]]
+
+[let torc-disc-x [fn [x0 cy cz r] [cyl-x32 x0 cy cz r 8.5]]]
+[let torc-disc-y [fn [cx y0 cz r] [cyl-y32 cx y0 cz r 8.5]]]
+[let torc-disc-z [fn [cx cy z0 r] [cyl-z32 cx cy z0 r 8.5]]]
+
+[let torc-standoffs-x [fn [x0 cy cz r_bcd h pts] [bcd-x-at x0 cy cz r_bcd 2.6 h pts]]]
+[let torc-standoffs-y [fn [cx y0 cz r_bcd h pts] [bcd-y-at cx y0 cz r_bcd 2.6 h pts]]]
+[let torc-standoffs-z [fn [cx cy z0 r_bcd h pts] [bcd-z-at cx cy z0 r_bcd 2.6 h pts]]]

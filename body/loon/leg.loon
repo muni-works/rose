@@ -1,0 +1,205 @@
+; leg.loon -- parametric full-size rose legs in lymb v11 sculpted industrial design language.
+; Frame: pelvis world frame, x fore, y left, z up, mm, degrees.
+; Pure parametric Loon source for vcad (no Python / STL intermediaries).
+;
+; All Z-lofts run strictly bottom-to-top (increasing Z) for outward-facing manifold normals.
+;
+; Kinematic chain per leg (sy = +1 left, -1 right, leg centre plane y = sy * HIP_PITCH_Y):
+;   Hip Pitch (Z = -172.09) -> Upper Thigh (n=3 knob -> Ø128 circular Hip Yaw seam at Z = -310)
+;   -> Lower Thigh (Ø128 circular -> n=3 Knee Pitch knob at Z = -527, patella +X / popliteal pit -X)
+;   -> Shin / Calf (n=3 knee clevis -> athletic calf swell -> Ø80 ankle collar at Z = -828 + orange ring)
+;   -> Ankle Pitch/Roll knob (Z = -882) -> Sculpted Foot (sole Z = -942, 270 mm long, 112 mm wide).
+
+[use params [
+  PI min2 max2 clamp smoothstep
+  superellipse-sketch-z superellipse-sketch-y
+  HIP_PITCH_Y HIP_PITCH_Z HIP_DRUM_R
+]]
+
+; ---- Leg layout constants (mm, world frame — Option C raised knee stack) ----
+[let LEG_HIP_YAW_Z   -288.0]   ; circular Ø128 mm hip-yaw roll seam
+[let LEG_KNEE_Z      -474.0]   ; knee pitch axis (468 mm off ground, matching Unitree H2 470 mm)
+[let LEG_ANKLE_COL_Z -828.0]   ; circular Ø80 mm lower-shin / ankle collar
+[let LEG_ANKLE_Z     -882.0]   ; ankle pitch/roll axis (408 mm shin, matching ANSUR II 418 mm)
+[let LEG_SOLE_Z      -942.0]   ; ground plane (1731 mm total height to skul pro crown)
+[let LEG_SEAM_GAP       2.4]   ; crisp lymb-style recessed reveal between links
+
+; ---- Helper: sculpted n=3 cylindrical pitch knob along Y (increasing Y for outward normals) ----
+[let pitch-knob-y [fn [cx cy cz rx rz hy n]
+  [let n_rings 16]
+  [let r_edge 14.0]
+  [let rings [map [fn [i]
+    [let u [- [* 2.0 [/ [* 1.0 i] n_rings]] 1.0]]
+    [let y [+ cy [* u hy]]]
+    [let ay [* [if [< u 0.0] [- 0.0 u] u] hy]]
+    [let e [max2 0.0 [- ay [- hy r_edge]]]]
+    [let f [if [> e 0.0]
+      [+ 0.72 [* 0.28 [sqrt [max2 0.0 [- 1.0 [/ [* e e] [* r_edge r_edge]]]]]]]
+      1.0]]
+    [superellipse-sketch-y y cx cz [* rx f] [* rz f] n 40]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+; ---- 1. Upper Thigh (Hip Yaw circular Ø128 mm seam -> single seamless trochanter dome) ----
+; Built as one continuous C2 loft with zero intersecting cylinder boolean, eliminating the diagonal
+; V-creases on the rear and front of the upper thigh while preserving full hip-pitch clearance.
+[let leg-upper-thigh-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let z_bot [+ LEG_HIP_YAW_Z [/ LEG_SEAM_GAP 2.0]]]
+  [let z_top [+ HIP_PITCH_Z 63.0]]
+  [let n_rings 36]
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] n_rings]]
+    [let z [+ z_bot [* u [- z_top z_bot]]]]
+    [let s [smoothstep u]]
+    ; Smooth spherical trochanter crown over the upper 44% (echoing shoulder deltoid caps)
+    [let s_cap [if [> u 0.56]
+      [do
+        [let v [/ [- u 0.56] 0.44]]
+        [sqrt [max2 0.05 [- 1.0 [* v v]]]]]
+      1.0]]
+    [let ax [* [+ 64.0 [* 4.0 s]] [+ 0.14 [* 0.86 s_cap]]]]
+    [let ay [* [+ 64.0 [* -1.0 s]] [+ 0.28 [* 0.72 s_cap]]]]
+    ; Pure circular/elliptical loft (n=2.0 -> 2.08 -> 2.0) for mirror-smooth wrap highlights
+    [let n  [+ 2.0 [* 0.08 [sin [* PI u]]]]]
+    [superellipse-sketch-z z 0.0 yc ax ay n 56]]
+    [range 0 [+ n_rings 1]]]]
+  [loft rings]]]
+
+; ---- 2. Lower Thigh (Knee Pitch knob + rear popliteal pit -> Hip Yaw Ø128 mm seam) ----
+; Built strictly bottom-to-top (z_bot -> z_top, increasing Z).
+[let leg-lower-thigh-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let z_bot [- LEG_KNEE_Z 44.0]]
+  [let z_top [- LEG_HIP_YAW_Z [/ LEG_SEAM_GAP 2.0]]]
+  [let n_rings 28]
+  [let rings [map [fn [i]
+    ; u = 0 at knee bottom, u = 1 at hip-yaw seam; d = 1 - u runs top-down
+    [let u [/ [* 1.0 i] n_rings]]
+    [let d [- 1.0 u]]
+    [let z [+ z_bot [* u [- z_top z_bot]]]]
+    [let s [smoothstep d]]
+    [let h [smoothstep [/ [- d 0.22] 0.60]]]
+    [let quad_swell [* 5.5 [sin [* PI u]]]]
+    ; Rounded lower knee dome (u < 0.22)
+    [let s_bot [if [< u 0.22]
+      [do
+        [let v [/ [- 0.22 u] 0.22]]
+        [sqrt [max2 0.10 [- 1.0 [* v v]]]]]
+      1.0]]
+    [let ax [* [+ 64.0 [* -14.0 h] quad_swell] s_bot]]
+    [let ay [* [+ 64.0 [* -8.0 s]] [+ 0.68 [* 0.32 s_bot]]]]
+    ; Smooth hamstring-to-popliteal forward curve (+X) keeping patella flush & RS03 (r=53.5) covered
+    [let cx [* 8.0 h]]
+    ; Exact circular Ø128 mm (n=2.0) at hip-yaw seam (u=1) -> sculpted n=3.0 at knee (u=0)
+    [let n  [+ 2.0 [* 1.0 [smoothstep [/ d 0.65]]]]]
+    [superellipse-sketch-z z cx yc ax ay n 44]]
+    [range 0 [+ n_rings 1]]]]
+  ; Coaxial r=55.5 knee barrel keeps RS03 (r=53.5) fully enclosed with a uniform 2 mm wrap reveal
+  [let knee_drum [pipe [cylinder 55.5 78.0]
+    [rotate -90.0 0.0 0.0]
+    [translate 0.0 [- yc 39.0] LEG_KNEE_Z]]]
+  [union [loft rings] knee_drum]]]
+
+; ---- 3. Shin / Calf (Ø80 mm circular ankle collar -> athletic calf swell -> Knee clevis) ----
+; Built strictly bottom-to-top (z_bot -> z_top, increasing Z).
+[let leg-shin-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let z_bot [+ LEG_ANKLE_COL_Z 1.0]]
+  [let z_top [+ LEG_KNEE_Z 10.0]]
+  [let n_rings 32]
+  [let rings [map [fn [i]
+    ; u = 0 at ankle collar, u = 1 at knee top; d = 1 - u runs top-down
+    [let u [/ [* 1.0 i] n_rings]]
+    [let d [- 1.0 u]]
+    [let z [+ z_bot [* u [- z_top z_bot]]]]
+    ; Rounded knee clevis crown (u > 0.88)
+    [let s_top [if [> u 0.88]
+      [do
+        [let v [/ [- u 0.88] 0.12]]
+        [sqrt [max2 0.18 [- 1.0 [* v v]]]]]
+      1.0]]
+    ; Athletic gastrocnemius calf swell peaking around d ~ 0.30 (aft shift cx < 0)
+    [let calf_u [clamp [/ [- d 0.08] 0.55] 0.0 1.0]]
+    [let calf_bell [* [sin [* PI calf_u]] [sin [* PI calf_u]]]]
+    [let taper [smoothstep [/ [- d 0.10] 0.90]]]
+    [let rear_tuck [smoothstep [/ [- u 0.72] 0.28]]]
+    [let ax [* [+ 56.0 [* -16.0 taper] [* 11.0 calf_bell] [* -11.0 rear_tuck]] s_top]]
+    [let ay [* [+ 54.0 [* -14.0 taper] [* 4.5 calf_bell]] [+ 0.70 [* 0.30 s_top]]]]
+    [let cx [+ [* -8.5 calf_bell] [* 10.0 rear_tuck]]]
+    ; Exact circular Ø80 mm (R=40, n=2.0) at ankle collar (u=0) -> sculpted n=3.0 at upper shin
+    [let n  [+ 2.0 [* 1.0 [smoothstep [/ u 0.45]]]]]
+    [superellipse-sketch-z z cx yc ax ay n 44]]
+    [range 0 [+ n_rings 1]]]]
+  [let body [loft rings]]
+  ; Coaxial knee socket reveal wrapping smoothly around the lower-thigh knee drum
+  [let knee_cut [pipe [cylinder 57.5 144.0]
+    [rotate -90.0 0.0 0.0]
+    [translate 0.0 [- yc 72.0] LEG_KNEE_Z]]]
+  [pipe body [difference knee_cut]]]]
+
+; ---- 4. Muni Orange Ankle Accent Ring (echoing neck & wrist chuk rings) ----
+[let leg-ankle-ring-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [pipe [cylinder 41.2 4.0]
+    [translate 0.0 yc [- LEG_ANKLE_COL_Z 4.0]]]]]
+
+; ---- 5. Ankle Pitch/Roll Yoke Knob (Z = -834 -> -906) ----
+[let leg-ankle-knob-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let col [pipe [cylinder 39.5 48.0]
+    [translate 0.0 yc [- LEG_ANKLE_Z 2.0]]]]
+  [let knob [pitch-knob-y 0.0 yc LEG_ANKLE_Z 41.0 38.0 40.0 3.0]]
+  [union col knob]]]
+
+; ---- 6. Sculpted Humanoid Foot (upper PA12 shell + gunmetal sole pad, 270 x 112 mm) ----
+[let leg-foot-upper-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let z0 [+ LEG_SOLE_Z 10.5]]    ; -931.5 mm (sits on top of 11 mm sole pad)
+  [let z1 [- LEG_ANKLE_Z 5.0]]    ; -887 mm (ankle bridge)
+  [let n_rings 18]
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] n_rings]]
+    [let z [+ z0 [* u [- z1 z0]]]]
+    [let s [smoothstep u]]
+    ; Smooth athletic instep ramp from full 270 mm toe box (+190..-80) to ankle bridge (+48..-52)
+    [let x_aft  [+ -80.0 [* 28.0 s]]]
+    [let x_fore [+ 190.0 [* -142.0 [smoothstep [clamp [* 1.12 u] 0.0 1.0]]]]]
+    [let cx [/ [+ x_aft x_fore] 2.0]]
+    [let ax [/ [- x_fore x_aft] 2.0]]
+    [let ay [+ 56.0 [* -12.0 s]]]
+    [let n  [+ 3.2 [* -0.5 s]]]
+    [superellipse-sketch-z z cx yc ax ay n 44]]
+    [range 0 [+ n_rings 1]]]]
+  [let shell [loft rings]]
+  ; Clean ankle socket recess on top of foot bridge
+  [let sock [pipe [cylinder 43.0 96.0]
+    [rotate -90.0 0.0 0.0]
+    [translate 0.0 [- yc 48.0] LEG_ANKLE_Z]]]
+  [pipe shell [difference sock]]]]
+
+[let leg-foot-sole-side [fn [sy]
+  [let yc [* sy HIP_PITCH_Y]]
+  [let z0 LEG_SOLE_Z]
+  [let z1 [+ LEG_SOLE_Z 11.0]]
+  [let rings #[
+    [superellipse-sketch-z z0  55.0 yc 133.0 54.0 3.0 44]
+    [superellipse-sketch-z z1  55.0 yc 135.0 56.0 3.2 44]
+  ]]
+  [loft rings]]]
+
+; ---- Named left / right exports ----
+[let leg-upper-thigh-l [leg-upper-thigh-side  1.0]]
+[let leg-upper-thigh-r [leg-upper-thigh-side -1.0]]
+[let leg-lower-thigh-l [leg-lower-thigh-side  1.0]]
+[let leg-lower-thigh-r [leg-lower-thigh-side -1.0]]
+[let leg-shin-l        [leg-shin-side         1.0]]
+[let leg-shin-r        [leg-shin-side        -1.0]]
+[let leg-ankle-ring-l  [leg-ankle-ring-side   1.0]]
+[let leg-ankle-ring-r  [leg-ankle-ring-side  -1.0]]
+[let leg-ankle-knob-l  [leg-ankle-knob-side   1.0]]
+[let leg-ankle-knob-r  [leg-ankle-knob-side  -1.0]]
+[let leg-foot-upper-l  [leg-foot-upper-side   1.0]]
+[let leg-foot-upper-r  [leg-foot-upper-side  -1.0]]
+[let leg-foot-sole-l   [leg-foot-sole-side    1.0]]
+[let leg-foot-sole-r   [leg-foot-sole-side   -1.0]]

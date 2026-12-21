@@ -1,0 +1,120 @@
+; full_trunk.loon -- jointed assembly of rose full's native-Loon pelvis, H2 waist, and torso.
+; Validates clearances and joint limits via `vcad eval-json`, `vcad check-joint-range`,
+; and `vcad render --photoreal`.
+;
+; Joint tree:
+;   pelvis (grounded)
+;     ├── waist_yaw   (z, -90..90 deg)  -> waist_stage (column sleeve + hollow dome)
+;     │     └── waist_roll  (x, -25..25 deg) -> waist_roll_carrier
+;     │           └── waist_pitch (y, -25..45 deg) -> torso (chest + bezels + lean-pair RS04s)
+;     ├── l_hip_roll  (x, -24..48 deg)  -> l_hip (bracket + hip-pitch drum)
+;     └── r_hip_roll  (x, -48..24 deg)  -> r_hip (bracket + hip-pitch drum)
+
+; Material registrations (top-level in entry module)
+[material "satin_black"   0.071 0.071 0.075 0.00 0.55]
+[material "waist_ball"    0.052 0.055 0.062 0.22 0.42]
+[material "gunmetal"      0.200 0.210 0.230 0.75 0.35]
+[material "motor_dark"    0.140 0.150 0.170 0.60 0.40]
+[material "aluminium"     0.780 0.800 0.820 0.88 0.28]
+[material "accent_orange" 1.000 0.144 0.000 0.00 0.35]
+
+[use params [
+  WAIST_YAW_Z WAIST_LEAN_Z
+  WAIST_YAW_LO WAIST_YAW_HI WAIST_ROLL_LO WAIST_ROLL_HI WAIST_PITCH_LO WAIST_PITCH_HI
+  HIP_ROLL_X HIP_ROLL_Y HIP_ROLL_Z HIP_ROLL_LO HIP_ROLL_HI
+]]
+[use pelvis [
+  cover-pelvis motor-hip-roll-l motor-hip-roll-r
+  hip-bracket-side hip-drum-side hip-cover-side
+]]
+[use waist [
+  cover-waist motor-waist-yaw motor-waist-lean-l motor-waist-lean-r
+]]
+[use torso [
+  cover-chest trim-j1ring-l trim-j1ring-r trim-neck-bezel trim-chuk-ring
+]]
+
+; Shift parts into each link's local joint frame (origin = parent joint pivot)
+[let in-waist-yaw [fn [s] [translate 0.0 0.0 [- 0.0 WAIST_YAW_Z] s]]]
+[let in-waist-lean [fn [s] [translate 0.0 0.0 [- 0.0 WAIST_LEAN_Z] s]]]
+[let in-hip-roll [fn [sy s] [translate [- 0.0 HIP_ROLL_X] [- 0.0 [* sy HIP_ROLL_Y]] [- 0.0 HIP_ROLL_Z] s]]]
+
+; Virtual gimbal carrier between waist_roll and waist_pitch (coincident H2 lean centre)
+[let waist-gimbal [pipe [sphere 8.0]]]
+
+[assembly
+  #[
+    [part "cover-pelvis"      cover-pelvis "satin_black"]
+    [part "rs04-waistyaw"     motor-waist-yaw "motor_dark"]
+    [part "rs04-hiproll-l"    motor-hip-roll-l "motor_dark"]
+    [part "rs04-hiproll-r"    motor-hip-roll-r "motor_dark"]
+
+    [part "cover-waist"       [in-waist-yaw cover-waist] "waist_ball"]
+    [part "waist-gimbal"      waist-gimbal "gunmetal"]
+
+    [part "cover-chest"       [in-waist-lean cover-chest] "satin_black"]
+    [part "trim-j1ring-l"     [in-waist-lean trim-j1ring-l] "gunmetal"]
+    [part "trim-j1ring-r"     [in-waist-lean trim-j1ring-r] "gunmetal"]
+    [part "trim-neck-bezel"   [in-waist-lean trim-neck-bezel] "gunmetal"]
+    [part "trim-chuk-ring"    [in-waist-lean trim-chuk-ring] "accent_orange"]
+    [part "rs04-waistlean-l"  [in-waist-lean motor-waist-lean-l] "motor_dark"]
+    [part "rs04-waistlean-r"  [in-waist-lean motor-waist-lean-r] "motor_dark"]
+
+    [part "hip-bracket-l"     [in-hip-roll  1.0 [hip-bracket-side  1.0]] "aluminium"]
+    [part "hip-cover-l"       [in-hip-roll  1.0 [hip-cover-side    1.0]] "satin_black"]
+    [part "hip-drum-l"        [in-hip-roll  1.0 [hip-drum-side     1.0]] "satin_black"]
+    [part "hip-bracket-r"     [in-hip-roll -1.0 [hip-bracket-side -1.0]] "aluminium"]
+    [part "hip-cover-r"       [in-hip-roll -1.0 [hip-cover-side   -1.0]] "satin_black"]
+    [part "hip-drum-r"        [in-hip-roll -1.0 [hip-drum-side    -1.0]] "satin_black"]
+  ]
+  #[
+    [instance "pelvis_i"       "cover-pelvis"     0.0 0.0 0.0]
+    [instance "waistyaw_m_i"   "rs04-waistyaw"    0.0 0.0 0.0]
+    [instance "hiproll_l_m_i"  "rs04-hiproll-l"   0.0 0.0 0.0]
+    [instance "hiproll_r_m_i"  "rs04-hiproll-r"   0.0 0.0 0.0]
+
+    [instance "waist_i"        "cover-waist"      0.0 0.0 0.0]
+    [instance "gimbal_i"       "waist-gimbal"     0.0 0.0 0.0]
+
+    [instance "chest_i"        "cover-chest"      0.0 0.0 0.0]
+    [instance "j1ring_l_i"     "trim-j1ring-l"    0.0 0.0 0.0]
+    [instance "j1ring_r_i"     "trim-j1ring-r"    0.0 0.0 0.0]
+    [instance "neck_bezel_i"   "trim-neck-bezel"  0.0 0.0 0.0]
+    [instance "chuk_ring_i"    "trim-chuk-ring"   0.0 0.0 0.0]
+    [instance "waistlean_l_i"  "rs04-waistlean-l" 0.0 0.0 0.0]
+    [instance "waistlean_r_i"  "rs04-waistlean-r" 0.0 0.0 0.0]
+
+    [instance "hip_brk_l_i"    "hip-bracket-l"    0.0 0.0 0.0]
+    [instance "hip_cov_l_i"    "hip-cover-l"      0.0 0.0 0.0]
+    [instance "hip_drum_l_i"   "hip-drum-l"       0.0 0.0 0.0]
+    [instance "hip_brk_r_i"    "hip-bracket-r"    0.0 0.0 0.0]
+    [instance "hip_cov_r_i"    "hip-cover-r"      0.0 0.0 0.0]
+    [instance "hip_drum_r_i"   "hip-drum-r"       0.0 0.0 0.0]
+  ]
+  #[
+    [fixed-joint "fix_waistyaw_m"   "pelvis_i" 0.0 0.0 0.0 "waistyaw_m_i"  0.0 0.0 0.0]
+    [fixed-joint "fix_hiproll_l_m"  "pelvis_i" 0.0 0.0 0.0 "hiproll_l_m_i" 0.0 0.0 0.0]
+    [fixed-joint "fix_hiproll_r_m"  "pelvis_i" 0.0 0.0 0.0 "hiproll_r_m_i" 0.0 0.0 0.0]
+
+    [revolute-joint "waist_yaw"   0.0 0.0 1.0 WAIST_YAW_LO   WAIST_YAW_HI   "pelvis_i" 0.0 0.0 WAIST_YAW_Z "waist_i"  0.0 0.0 0.0]
+    [revolute-joint "waist_roll"  1.0 0.0 0.0 WAIST_ROLL_LO  WAIST_ROLL_HI  "waist_i"  0.0 0.0 [- WAIST_LEAN_Z WAIST_YAW_Z] "gimbal_i" 0.0 0.0 0.0]
+    [revolute-joint "waist_pitch" 0.0 1.0 0.0 WAIST_PITCH_LO WAIST_PITCH_HI "gimbal_i" 0.0 0.0 0.0 "chest_i" 0.0 0.0 0.0]
+
+    [fixed-joint "fix_j1ring_l"     "chest_i" 0.0 0.0 0.0 "j1ring_l_i"    0.0 0.0 0.0]
+    [fixed-joint "fix_j1ring_r"     "chest_i" 0.0 0.0 0.0 "j1ring_r_i"    0.0 0.0 0.0]
+    [fixed-joint "fix_neck_bezel"   "chest_i" 0.0 0.0 0.0 "neck_bezel_i"  0.0 0.0 0.0]
+    [fixed-joint "fix_chuk_ring"    "chest_i" 0.0 0.0 0.0 "chuk_ring_i"   0.0 0.0 0.0]
+    [fixed-joint "fix_waistlean_l"  "chest_i" 0.0 0.0 0.0 "waistlean_l_i" 0.0 0.0 0.0]
+    [fixed-joint "fix_waistlean_r"  "chest_i" 0.0 0.0 0.0 "waistlean_r_i" 0.0 0.0 0.0]
+
+    [revolute-joint "l_hip_roll" 1.0 0.0 0.0 HIP_ROLL_LO HIP_ROLL_HI
+      "pelvis_i" HIP_ROLL_X HIP_ROLL_Y HIP_ROLL_Z "hip_brk_l_i" 0.0 0.0 0.0]
+    [fixed-joint "fix_hip_cov_l"  "hip_brk_l_i" 0.0 0.0 0.0 "hip_cov_l_i"  0.0 0.0 0.0]
+    [fixed-joint "fix_hip_drum_l" "hip_brk_l_i" 0.0 0.0 0.0 "hip_drum_l_i" 0.0 0.0 0.0]
+
+    [revolute-joint "r_hip_roll" 1.0 0.0 0.0 [- 0.0 HIP_ROLL_HI] [- 0.0 HIP_ROLL_LO]
+      "pelvis_i" HIP_ROLL_X [- 0.0 HIP_ROLL_Y] HIP_ROLL_Z "hip_brk_r_i" 0.0 0.0 0.0]
+    [fixed-joint "fix_hip_cov_r"  "hip_brk_r_i" 0.0 0.0 0.0 "hip_cov_r_i"  0.0 0.0 0.0]
+    [fixed-joint "fix_hip_drum_r" "hip_brk_r_i" 0.0 0.0 0.0 "hip_drum_r_i" 0.0 0.0 0.0]
+  ]
+  "pelvis_i"]
