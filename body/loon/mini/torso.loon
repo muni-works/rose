@@ -42,14 +42,14 @@
     [let w_col [* FLANK_Y [+ CHEST_WCOL [* [- 1.0 CHEST_WCOL] s_rib]]]]
     ; Anatomical S-curve back: gentle lumbar hollow (z ~ 105..185) + scapula fullness (z ~ 180..254)
     [let lumbar_u [clamp [/ [- z 105.0] 82.0] 0.0 1.0]]
-    [let lumbar_in [* 6.0 [sin [* PI lumbar_u]] [sin [* PI lumbar_u]]]]
+    [let lumbar_in [* 3.5 [sin [* PI lumbar_u]] [sin [* PI lumbar_u]]]]
     [let scap_u [clamp [/ [- z 180.0] 76.0] 0.0 1.0]]
-    [let scap_out [* -4.2 [sin [* PI scap_u]] [sin [* PI scap_u]]]]
+    [let scap_out [* -2.2 [sin [* PI scap_u]] [sin [* PI scap_u]]]]
     [let xa_col [+ [* CHEST_X0 [+ 0.90 [* 0.10 s_rib]]] lumbar_in scap_out]]
     ; Front contour: trim abdomen rolling into a smooth G2 bell-curve pec crest
     [let xb_base [* CHEST_X1 [+ 0.80 [* 0.18 [smoothstep [/ u 0.65]]]]]]
     [let pec_u [clamp [/ [- z 165.0] 88.0] 0.0 1.0]]
-    [let pec_bell [* 6.5 [sin [* PI pec_u]] [sin [* PI pec_u]]]]
+    [let pec_bell [* 2.2 [sin [* PI pec_u]] [sin [* PI pec_u]]]]
     [let xb_col [+ xb_base pec_bell]]
     ; Smooth lower torso skirt wrapping around waist reveal collar
     [let f_bot [if [< u 0.21]
@@ -65,8 +65,8 @@
     [let s_front [smoothstep [/ [- z 222.0] [- TRAP_TOP_Z 222.0]]]]
     [let s_back  [smoothstep [/ [- z 234.0] [- TRAP_TOP_Z 234.0]]]]
     [let s_lat   [smoothstep [/ [- z 228.0] [- TRAP_TOP_Z 228.0]]]]
-    [let xb_top [+ NECK_X 42.0]]
-    [let xa_top [- NECK_X 42.0]]
+    [let xb_top [+ NECK_X 38.0]]
+    [let xa_top [- NECK_X 38.0]]
     [let xb [+ xb_lo [* s_front [- xb_top xb_lo]]]]
     [let xa [+ xa_lo [* s_back  [- xa_top xa_lo]]]]
     [let cx [/ [+ xa xb] 2.0]]
@@ -77,7 +77,7 @@
     [range 0 [+ n_rings 1]]]]
   [loft rings]]]
 
-; ---- Rounded canted shoulder collar bosses (tight to RS03 + 2.5 mm wall for flush arm blend) ----
+; ---- Rounded canted shoulder collar bosses (tight to RS02 + 2.5 mm wall for flush arm blend) ----
 [let shoulder-collar-side [fn [sy]
   [let y_end [- FLANK_Y 0.5]]
   [let r0 [+ J1_BEZEL_R 0.6]]
@@ -109,7 +109,7 @@
     [range 0 [+ nr 1]]]]
   [loft rings]]]
 
-; ---- Canted J1 bezel trims (for lymb mini RS03 mount) ----
+; ---- Canted J1 bezel trims (for lymb mini RS02 mount) ----
 [let j1-bezel-side [fn [sy]
   [let y0 [if [> sy 0.0] [- FLANK_Y 3.0] [- [- 0.0 FLANK_Y] 1.0]]]
   [let ring [difference

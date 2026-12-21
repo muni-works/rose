@@ -18,7 +18,7 @@
   [let z_bot [- HIP_ROLL_Z RS06_R 5.0]]          ; -79.0
   [let z_top PELVIS_TOP_Z]                       ;  66.0
   [let hy_base 92.5]                             ; sleek athletic hip width (clears RS06 |y|<=92)
-  [let hy_top 85.0]                              ; clean athletic meet with waist (no pear pinch!)
+  [let hy_top 72.0]                              ; lean athletic meet with recessed waist collar
   [let n_rings 42]
   [let rings [map [fn [i]
     [let u [+ 0.008 [* 0.986 [/ [* 1.0 i] n_rings]]]]
@@ -33,15 +33,15 @@
         [let v [/ [- z [- z_top 8.0]] 8.0]]
         [- 1.0 [* 0.03 v v]]]
       1.0]]
-    [let x_lo_raw [+ -51.5 [* -5.5 [s5 [/ [- z -44.0] 96.0]]]]]
-    [let x_hi_raw [+  54.0 [* -6.0 s_up]]]
+    [let x_lo_raw [+ -42.5 [* -4.0 [s5 [/ [- z -44.0] 96.0]]]]]
+    [let x_hi_raw [+  44.5 [* -5.0 s_up]]]
     [let x_lo [* x_lo_raw [+ 0.80 [* 0.20 f_bot]] f_top]]
     [let x_hi [* x_hi_raw [+ 0.72 [* 0.28 f_bot]] f_top]]
     [let cx [/ [+ x_lo x_hi] 2.0]]
     [let hx [/ [- x_hi x_lo] 2.0]]
     [let hy_mid [+ hy_base [* s_up [- hy_top hy_base]]]]
     [let hy [* hy_mid [+ 0.62 [* 0.38 f_bot]] f_top]]
-    [let n [+ 3.30 [* -0.90 s_up]]]
+    [let n [+ 2.70 [* -0.50 s_up]]]
     [superellipse-sketch-z z cx 0.0 hx hy n 64]]
     [range 0 [+ n_rings 1]]]]
   [loft rings]]]

@@ -15,10 +15,9 @@
     [let u [/ [* 1.0 i] 10.0]]
     [let z [+ [- PELVIS_TOP_Z 1.0] [* u [+ [- WAIST_TOP_Z PELVIS_TOP_Z] 4.0]]]]
     [let s [smoothstep u]]
-    [let waist_dip [* -2.0 [sin [* 3.141592653589793 u]]]]
-    [let ax [+ 47.0 [* 3.0 s] waist_dip]]
-    [let ay [+ 75.5 [* 3.5 s] waist_dip]]
-    [let n  [+ 2.55 [* -0.15 s]]]
+    [let ax [+ 43.0 [* 1.5 s]]]
+    [let ay [+ 60.0 [* 3.0 s]]]
+    [let n  [+ 2.45 [* -0.15 s]]]
     [superellipse-sketch-z z 0.0 0.0 ax ay n 40]]
     [range 0 11]]]
   [loft rings]]]
@@ -27,10 +26,10 @@
 [let waist-accent-ring
   [difference
     [loft #[
-      [superellipse-sketch-z 72.8 0.0 0.0 42.5 70.5 2.45 40]
-      [superellipse-sketch-z 75.2 0.0 0.0 42.5 70.5 2.45 40]]]
+      [superellipse-sketch-z 72.8 0.0 0.0 38.0 56.0 2.35 40]
+      [superellipse-sketch-z 75.2 0.0 0.0 38.0 56.0 2.35 40]]]
     [loft #[
-      [superellipse-sketch-z 73.0 0.0 0.0 47.8 76.6 2.45 40]
-      [superellipse-sketch-z 75.0 0.0 0.0 47.8 76.6 2.45 40]]]]]
+      [superellipse-sketch-z 73.0 0.0 0.0 43.8 61.8 2.35 40]
+      [superellipse-sketch-z 75.0 0.0 0.0 43.8 61.8 2.35 40]]]]]
 
 [let motor-waist-yaw [pipe [rs02-can-z] [translate 0.0 0.0 WAIST_YAW_Z]]]

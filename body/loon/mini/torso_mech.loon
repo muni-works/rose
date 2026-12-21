@@ -3,7 +3,7 @@
 ;   - Twin folded side rails (y = +-58.0, leaving 112 mm clear width for hart / nerv bay!)
 ;   - Folded lower waist deck (z = 84.0) + upper neck deck (z = 264.0)
 ;   - CNC 6061-T6 spider-tabbed neck flange (open Ø46 bore + 4 inward tabs catching torc mini flush!)
-;   - 2x lymb mini RS03 J1 flank sockets (canted 10 deg) + torc mini neck controller on brass standoffs
+;   - 2x lymb mini RS02 J1 flank sockets (canted 10 deg, flush on ±58 rails) + torc mini neck controller on brass standoffs
 ;   - Compact hart mini battery pack & nerv compute board in central torso bay (z in [92, 160])
 
 [use params [
@@ -14,7 +14,7 @@
   SHEET_T R_IN R_OUT
   bx cyl-x cyl-y cyl-z cyl-x32 cyl-y32 cyl-z32 qbend-x qbend-y qbend-z fold-u
   P4 P6 P8 bcd-y-at bcd-z-at
-  M_RS03_R M_RS03_L M_RS03_STATOR_BCD
+  M_RS02_R M_RS02_L M_RS02_STATOR_BCD
   TORC_MINI_R TORC_MINI_BCD TORC_PTS_45
   torc-disc-z torc-standoffs-z
 ]]
@@ -78,9 +78,9 @@
 [let torc-neck [torc-disc-z NECK_X 0.0 [- CHEST_NECK_Z 22.5] TORC_MINI_R]]
 [let st-neck   [torc-standoffs-z NECK_X 0.0 [- CHEST_NECK_Z 22.0] TORC_MINI_BCD 8.0 TORC_PTS_45]]
 
-; ---- 5. Canted lymb mini RS03 flank motor references (8x M4 Ø98 BCD) ----
-[let act-j1-l [cant-at-flank  1.0 [cyl-y32 0.0 [- FLANK_Y M_RS03_L] SHOULDER_Z M_RS03_R M_RS03_L]]]
-[let act-j1-r [cant-at-flank -1.0 [cyl-y32 0.0 [- 0.0 FLANK_Y] SHOULDER_Z M_RS03_R M_RS03_L]]]
+; ---- 5. Canted lymb mini RS02 flank motor references (Ø78.5 x 41.5 mm, flush outside ±58 rail) ----
+[let act-j1-l [cant-at-flank  1.0 [cyl-y32 0.0 [- FLANK_Y M_RS02_L] SHOULDER_Z M_RS02_R M_RS02_L]]]
+[let act-j1-r [cant-at-flank -1.0 [cyl-y32 0.0 [- 0.0 FLANK_Y] SHOULDER_Z M_RS02_R M_RS02_L]]]
 
 ; ---- 6. Compact hart mini battery & nerv compute reference bays ----
 [let bay-hart [bx -36.0 -42.0 [+ WAIST_TOP_Z 10.0] 24.0 42.0 [+ WAIST_TOP_Z 56.0]]]

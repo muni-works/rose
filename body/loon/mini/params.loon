@@ -6,7 +6,7 @@
 ;   - Hip roll / hip pitch / knee: RS06 (Ø88.0 x 64.0 mm, 36 N·m peak, 0.621 kg)
 ;   - Hip yaw / waist yaw:         RS02 (Ø78.5 x 41.5 mm, 17 N·m peak, 0.380 kg)
 ;   - Dual calf ankle actuators:   RS00 (Ø57.0 x 51.0 mm, 14 N·m peak, 0.310 kg)
-;   - Shoulder J1 flank (lymb mini): RS03 (Ø100 x 55 mm, 8x M4 Ø98 BCD)
+;   - Shoulder J1 flank (lymb mini): RS02 (Ø78.5 x 41.5 mm, 17 N·m peak, 0.380 kg, 6x M4 @ Ø52 BCD)
 ;   - Neck / head interface:       skul mini (127.2 x 106.0 x 146.6 mm, Ø64->Ø59.6->Ø64 collar, torc mini)
 
 ; ---- Materials ----
@@ -88,20 +88,20 @@
 [let CALF_TORC_X 27.5]                  ; front-face X-normal torc mini (Ø40 x 8.5 mm -> x in [27.5, 36.0])
 [let CALF_TORC_Z -427.0]                ; centered between am1 & am2
 
-; ---- Torso / shoulder layout (lymb mini RS03 J1, 10 deg canted flank) ----
-[let SHOULDER_Z 206.0]                  ; RS03 flank pivot (z in [152.5, 259.5]; +86.5 mm bay below J1)
+; ---- Torso / shoulder layout (lymb mini RS02 J1, 10 deg canted flank) ----
+[let SHOULDER_Z 206.0]                  ; RS02 flank pivot (z in [166.75, 245.25]; +82.75 mm bay below J1)
 [let J1_CANT_DEG 10.0]                  ; downward cant so shoulders drop naturally & arms hang vertical
-[let FLANK_Y 120.0]                     ; 240 mm chest width (~370 mm bideltoid w/ lymb mini)
-[let J1_DRUM_R 53.5]                    ; lymb mini RS03 OD/2 (8x M4 Ø98 BCD)
-[let J1_BORE_R 54.5]                    ; +1 mm radial clearance behind flank
-[let J1_OPEN_R 50.5]                    ; flank breathing opening
-[let J1_BEZEL_R 54.0]
+[let FLANK_Y 99.5]                      ; 199 mm flank-to-flank (~212 mm chest outer, flush on ±58 rail + 41.5 RS02)
+[let J1_DRUM_R 39.3]                    ; lymb mini RS02 OD/2 (Ø78.5 nominal +0.05 boolean guard)
+[let J1_BORE_R 40.3]                    ; +1.05 mm radial clearance behind flank
+[let J1_OPEN_R 36.3]                    ; flank breathing opening
+[let J1_BEZEL_R 39.8]
 [let CHEST_ZB 78.0]                     ; sculpted lower torso hem wrapping waist reveal collar
-[let CLAVICLE_Z 272.0]                  ; low-clavicle pec-ledge crown (+12.5 mm over RS03)
+[let CLAVICLE_Z 272.0]                  ; low-clavicle pec-ledge crown (+26.75 mm over RS02)
 [let CHEST_NECK_Z 294.0]                ; top of concave neck flare meeting skul mini collar (~22 mm neck)
-[let CHEST_X0 -66.0]
-[let CHEST_X1  74.0]
-[let CHEST_WCOL 0.72]                   ; athletic ~28% V-taper (173 mm lower ribs -> 240 mm chest)
+[let CHEST_X0 -54.0]
+[let CHEST_X1  58.0]
+[let CHEST_WCOL 0.76]                   ; calm lean V-taper (151 mm lower ribs -> 212 mm chest outer)
 [let CHEST_RB 48.0]
 
 ; ---- skul mini neck interface (synced to skul/head/desk/SKUL.md) ----
