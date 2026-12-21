@@ -1,4 +1,4 @@
-;; hart-bms-lv rev B — 3S smart battery management board (head pack + mini) as loon.
+;; hart-bms-lv rev C — 3S smart battery management board (head pack + mini) as loon.
 ;;
 ;; Architecture (BMS.md + SKUL-PACK.md rev D, Cam decision 2026-12-19, Rev B upgrades 2026-12-20):
 ;;   - Level 1 AFE: TI BQ7695202PFBR (3S, I2C+CRC, REG1=3.3V default, high-side 1+1 NFETs)

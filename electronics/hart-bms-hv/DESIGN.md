@@ -1,6 +1,8 @@
 # hart-bms-hv — Unified 12S Smart BMS (`pro` 12S1P & `max` 12S2P)
 
-One `110 x 66 mm` 4-layer heavy-copper PCB serving both high-voltage Muni pack tiers as a drop-in replacement for the placeholder Daly K-series pocket in `battery/cad/pack-pro-open.loon` and `battery/cad/pack-max-open.loon`.
+Status: **schematic only** (`hart_bms_hv.loon` and exported `hart_bms_hv.kicad_sch`). There is no PCB layout, routing, fab package, or firmware variant yet; the 110 × 66 mm board and stackup below are design targets, not a placed board.
+
+Target: one `110 x 66 mm` 4-layer heavy-copper PCB serving both high-voltage Muni pack tiers, sized as a drop-in replacement for the placeholder Daly K-series pocket in `battery/cad/pack-pro-open.loon` and `battery/cad/pack-max-open.loon`.
 
 ## Variant split (`pro` vs `max`)
 
@@ -21,7 +23,7 @@ One `110 x 66 mm` 4-layer heavy-copper PCB serving both high-voltage Muni pack t
 - **MCU & Flight Recorder (`U3` `RP2350A` + `U4` `W25Q32JVSSIQ`):** Shared Rust `#![no_std]` codebase with `hart-bms-lv` (1 kHz pre/post-trigger fault ring buffer to QSPI NOR flash, online per-cell DC \(R_{\text{int}}\), 1-button `SW1` + 4-LED SoC bar).
 - **Isolated CAN FD (`U5` `ISO1042DWVR` + `U6` `B0505S-1WR3`):** 5 kVrms reinforced galvanic isolation between pack negative (`B_NEG`) and robot CAN ground (`CAN_GND` on `AS150U` `S4`). Prevents ground-loop fault currents through the CAN harness if the pack low-side/high-side opens under load.
 - **First-Break Hot-Plug Interlock (`AS150U` `S3`):** Short-pin `S3` breaks before main power blades separate on unplug, asserting `RP2350A` GPIO + `BQ76952` `DFETOFF` so MOSFETs interrupt load current in <100 us before mechanical contact separation (zero arc pitting).
-- **Muni §5 Dynamic Regen / Charge-Limit Contract:** `hart-bms-hv` broadcasts `max_charge_current_a` and `max_discharge_current_a` over isolated CAN at 20 Hz (`0 A` regen when max cell >= 4.18 V or pack temp outside `-20..55 C`). `nerv` enforces the motor torque/regen limit on `torc` and enables its active brake-chopper resistor when regen exceeds the advertised charge limit.
+- **Muni §5 Dynamic Regen / Charge-Limit Contract:** `hart-bms-hv` broadcasts `max_charge_current_a` and `max_discharge_current_a` over isolated CAN at 20 Hz (`0 A` regen when max cell >= 4.18 V or pack temp outside `-20..55 C`). `nerv` enforces the motor torque/regen limit on `torc` and enables its active brake-chopper resistor when regen exceeds the advertised charge limit. *Open for Cam: this 20 Hz rate conflicts with the 50 Hz stated in `battery/BMS.md` §5; unresolved.*
 
 ## Stackup & thermal target (`110 x 66 mm`)
 - **4-layer FR-4 (1.6 mm), 3 oz outer (`F.Cu` / `B.Cu`), 2 oz inner (`In1.Cu` / `In2.Cu`)** or **2 oz 4-layer + soldered 1.5 mm Cu busbars** over the `B_FUSED -> FET_MID -> PACK_P` spine and `B_NEG -> PACK_N` return.

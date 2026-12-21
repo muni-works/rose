@@ -2,7 +2,8 @@
 
 Requested by the skul session 2026-12-16. Cells (3S1P P50B) locked by Cam; protector BQ77915, charger BQ25713 on the NX hat
 (skul's picks). Design only: nothing ordered, built or tested. Tags: [page] SOURCES.md, [est], [unverified].
-Files: `fab/skul.py` → `fab/skul/strips.dxf` (nickel), `fab/skul/jig.stl` (glue/weld jig).
+Status: revision history through rev D; current board is `electronics/hart-bms-lv`, see below.
+Files: `fab/skul/strips.dxf` (nickel), `fab/skul/jig.stl` (source `cad/skul-weld-jig.loon`), `fab/skul/case-base.stl`, `fab/skul/case-lid.stl`. Python generator removed under the no-Python rule; artifacts kept.
 
 ## 1. Fit: the envelope is 1–1.5 mm short in length
 
@@ -21,7 +22,7 @@ Cells flat, side by side along y (c1, c2, c3 at y = 0, 21, 42), axes along x, al
 - end A (+x): link **N1** c1(+) → c2(−); **B+** tab on c3(+)
 - end B (−x): link **N2** c2(+) → c3(−); **B−** tab on c1(−)
 - nickel: 0.15 × 8 mm pure Ni, 2 links + 2 lead tabs, each with a sense tab (`fab/skul/strips.dxf`). 4 A through 0.69 mΩ per link
-  is ~11 mW: pure Ni is plenty [design.py].
+  is ~11 mW: pure Ni is plenty [out/design.txt].
 - B+ leaves at +x, B− at −x: run the B− lead back along the 2 mm side gap (y > 63), inside the heat shrink.
 
 ## 3. Protector (BMS) — on the NX hat, not in the pack

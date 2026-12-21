@@ -19,9 +19,9 @@ pitch: A sealed, latching battery for Frog max and Rose. One connector carries p
 image_caption: A render of a study model. No battery has been made.
 specs:
   configuration: {value: "12S2P, 21700 Li-ion (Molicel P50B)", kind: derived, source: battery/README.md}
-  energy_wh: {value: 432, kind: derived, source: battery/sizing.py, conditions: "nameplate, cell rating x count"}
-  voltage_nominal_v: {value: 43.2, kind: derived, source: battery/sizing.py}
-  mass_kg: {value: 2.23, kind: derived, source: battery/sizing.py, conditions: estimate}
+  energy_wh: {value: 432, kind: derived, source: battery/out/sizing.json, conditions: "nameplate, cell rating x count"}
+  voltage_nominal_v: {value: 43.2, kind: derived, source: battery/out/sizing.json}
+  mass_kg: {value: 2.23, kind: derived, source: battery/out/sizing.json, conditions: estimate}
 images:
   - {path: battery/renders/render-max-closed.png, caption: "hart max (render of a study model)"}
 must_not_claim: [runtime, cycle life, charge time, UN38.3 passed, UL/IEC/CE certified, safe, IP rating, air or mail shipping, hot swap]

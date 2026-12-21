@@ -56,7 +56,7 @@ RP2350 ── CAN-FD (TCAN1462) ── S1/S2 ; S4 = wake (robot pulls to bus via
 
 The pack never surprises the bus.
 
-1. **Advertise the limit.** The pack broadcasts `charge_limit_A` at 50 Hz, derived from SOC, cell V, temperature and FET state. Robots must cap regen to it. This replaces the fixed 5/10 A caps in nerv firmware.
+1. **Advertise the limit.** The pack broadcasts `charge_limit_A` at 50 Hz, derived from SOC, cell V, temperature and FET state. Robots must cap regen to it. This replaces the fixed 5/10 A caps in nerv firmware. *Open for Cam: this 50 Hz rate conflicts with the 20 Hz stated in `electronics/hart-bms-hv/DESIGN.md`; unresolved.*
 2. **Give a warning first.** Before any planned charge-path opening (OV approach, temperature, cold), the pack sets `charge_limit_A = 0` and `regen_ending = true`, then waits 500 ms before turning CHG off. The robot brakes or derates during that window.
 3. **Fail safe on unplanned events** (short, AFE hard fault). These can't be warned about. The robot-side clamp (nerv brake / TVS) is still needed, sized for full regen. hart reduces how often the clamp is used; it doesn't remove the need for it. **The clamp belongs on nerv/limbic, which own the motors.** nogn drives no motors; it has an SMAJ58A + 59 V eFuse on its 48 V input and only reads hart-can.
 4. **Allow regen at full charge.** In robot mode the pack charges to 4.15 V. From 4.15 to 4.20 V the pack accepts regen bursts up to 1C for up to 2 s, which absorbs most downhill and e-stop energy, then warns as in step 2.

@@ -1,21 +1,21 @@
 # hart — the muni battery line: hart mini / hart pro / hart max
 
-> **rev B (2026-12-16):** detailed design in `DESIGN.md` (picks taken, one cell SKU = P50B, Daly CAN BMS,
-> Cleveland build), Cleveland line in `BUILD.md`, `BOM.csv`, CAD `cad/gen.py`, renders `renders/render-*-{closed,open}.png`.
-> Where DESIGN.md differs from this file (cell, costs, mini 36 Wh, brick sizes), DESIGN.md wins.
+> **rev D (2026-12-20):** detailed design in `DESIGN.md`, own BMS in `BMS.md` (`electronics/hart-bms-lv` for head/mini,
+> `hart-bms-hv` schematic for pro/max), head pack in `SKUL-PACK.md`, Cleveland line in `BUILD.md`, `BOM.csv`, CAD sources in
+> `cad/*.loon`, renders `renders/render-*-{closed,open,fab}.png`. Where DESIGN.md differs from this file, DESIGN.md wins.
 
 Design and investigation only. Nothing ordered, quoted, built or tested. No pack exists.
 Every figure is tagged: **[repo]** read from a repo file, **[page]** read from a vendor or regulator page
 (URL + date in `SOURCES.md`), **[est]** an estimate, **[unverified]** from memory or a search snippet.
-Numbers come from `sizing.py` (output: `out/sizing.txt`, `out/sizing.json`).
+Numbers: `out/sizing.txt` and `out/sizing.json`.
 
 ## 1. The packs
 
 | | mini | pro | max |
 |---|---|---|---|
 | configuration | 2S1P | 12S1P | 12S2P |
-| cell | Molicel P45B 21700 (4.5 Ah, 45 A) [page] | Molicel P50B 21700 (5.0 Ah, 60 A) [unverified] | P50B, 24 cells |
-| energy (nameplate) | 32 Wh | 216 Wh | 432 Wh |
+| cell | Molicel P50B 21700 (5.0 Ah, 60 A) [page] | Molicel P50B 21700 (5.0 Ah, 60 A) [page] | P50B, 24 cells |
+| energy (nameplate) | 36 Wh | 216 Wh | 432 Wh |
 | mass | 0.24 kg [est] | 1.24 kg [est] | 2.23 kg [est] |
 | nominal / max / cutoff | 7.2 / 8.4 / 7.0 V (3.5 V/cell, see 2) | 43.2 / 50.4 / 36.0 V | 43.2 / 50.4 / 36.0 V |
 | continuous (BMS-limited) | 20 A | 60 A | 100 A |
@@ -40,7 +40,7 @@ hiwonder.com/products/lx-225 (the page itself returned 429) and RobotShop [unver
 
 | robot | pack | count | Wh | stand W | walk W | stand h | walk h | peak A (pack) | source |
 |---|---|---|---|---|---|---|---|---|---|
-| kywy | mini | 1 | 32 | 12 | 30 | 2.3 | 0.9 | 38 | [est] |
+| kywy | mini | 1 | 36 | 12 | 30 | 2.5 | 1.0 | 38 | [est] |
 | frog mini | pro | 1 | 216 | 59 | 108 | 3.1 | 1.7 | 38 | W [repo] frog/out/sizing.json @bfa4723; peak [est] |
 | frog pro | pro | 1 | 216 | 59 | 120 | 3.1 | 1.5 | 51 | same |
 | frog max | max | 1 (or 2 pro) | 432 | 85 | 214 | 4.3 | 1.7 | 76 | same |
@@ -87,8 +87,8 @@ Single-bay robots power down on swap (the cortex head rides through on its own 3
   backstop to the BMS FETs.
 - **Switch:** BMS soft switch (button / CAN wake) for on/off; no high-current mechanical switch.
   Shipping mode = BMS FETs off; spare ships at storage SOC.
-- **Renders:** `renders/render-mini.png`, `renders/render-pro.png`, `renders/render-max.png` — renders of
-  a study model (`cad/brick*.loon`, vcad-render-bin, same toolchain as frog/head). Not a design release.
+- **Renders:** `renders/render-{mini,pro,max}-{closed,open,fab}.png` — renders of the study/fab CAD
+  (`cad/pack-*.loon`). Not a design release.
 
 ## 4. BMS
 
@@ -105,11 +105,11 @@ if the BMS protocol is proprietary, nerv firmware carries a decoder per BMS.
 | Daly smart BMS 7–17S, 40–100 A, CANBUS + BT | pro | CANBUS | $42.80–63.90 | bmsdaly.com, 2026-12-16 [page] |
 | Orion BMS Jr (1–16S, 60 V max) | dev reference: programmable, documented CAN | CAN 2.0B | $460 with CAN, sensor extra | orionbms.com, 2026-12-16 [page] |
 | ENNOID Master-LV + LTC681x | open source, VESC-tool CAN | isolated CAN | orders halted until Jan 2027 | ennoid.me, 2026-12-16 [page] |
-| 2S BMS + BQ34Z100-G1 gauge (2 mΩ shunt, I²C) | mini | none (gauge over I²C to kywy carrier) | gauge IC price behind TI login | ti.com, 2026-12-19 [page] |
+| 2S BMS + BQ34Z100-G1 gauge (2 mΩ shunt, I²C) | mini | none (gauge over I²C to kywy carrier) | gauge IC price behind TI login | ti.com, 2026-12-19 [page]; superseded by hart-bms-lv mini variant |
 
-Pick: **protos on Daly CAN (pro) and JK PBD6A (max)**, decode both on nerv; **production: the pack
-maker's BMS, with the CAN frame list as a contract deliverable.** JK/Daly peak current, protection
-thresholds, sleep current and CAN protocol docs were not on the pages read: unknown.
+Pick (superseded 2026-12-18/19): **own BMS in `BMS.md`** — `hart-bms-lv` rev C for head and mini (fab package in
+`electronics/hart-bms-lv/fab/`), `hart-bms-hv` schematic for pro/max (no layout/fab yet). Daly/JK remain bench
+bridges only; regen contract and hart-can v0 are in `BMS.md` §5–6.
 
 ## 5. Chargers (no price page could be read; all [unverified])
 
@@ -141,7 +141,7 @@ Any charger must be set to stop at 50.4 V (or 49.8 V in robot mode) and must not
 
 | pack | spare, ground | with robot, ground | air |
 |---|---|---|---|
-| mini 32 Wh | (c), USPS ok | (c) | cargo only / 30 % SOC rules |
+| mini 36 Wh | (c), USPS ok | (c) | cargo only / 30 % SOC rules |
 | pro 216 Wh | (c)(1)(iv) highway only, not USPS | same | Section I, cargo only |
 | max 432 Wh | Class 9 full | Class 9 (UN3481) | Section I, cargo only |
 
@@ -160,7 +160,7 @@ if UL 2271 is asked for; a lawyer for maker indemnity and change control.
 |---|---|---|---|
 | cells, qty 1 | 2 × $15.95 = $32 [page: batteriesinaflash P45B] | 12 × $15.95 = $191 [page, P45B price used as proxy] | 24 × $15.95 = $383 |
 | cells, 100 packs | 2 × $14.00 = $28 [page, 120+ tier] | $168 | $336 |
-| BMS | $8 [est] | $43–64 [page, Daly] | $114–174 [page, JK] |
+| BMS | hart-bms-lv ~$11–15 [est, BMS.md §8] | hart-bms-hv ~$26 [est] | hart-bms-hv ~$26 [est] |
 | enclosure, connector, fuse, gauge, wiring | $30 → $12 [est] | $80 → $35 [est] | $100 → $45 [est] |
 | build labour / pack maker margin | $50 → $10 [est] | $120 → $30 [est] | $150 → $40 [est] |
 | UN38.3 amortised over 100 [est] | $100 | $100 | $100 |
@@ -201,4 +201,4 @@ mini needs ~76 × 44 × 23, or mini uses 18650s (~20 Wh) instead.
 - **D4** mini: 2S 21700 (grow kywy's bay) or 2S 18650 (fits today); nerv floor 7 V vs 6 V
 - **D5** pack maker's design as-is vs muni-specific brick (owns a new UN38.3)
 - **D6** spare prices and whether max is sold as a spare at all
-- **D7** BMS: off-the-shelf CAN (decoder on nerv) vs require a documented protocol from the maker
+- **D7** BMS: off-the-shelf CAN vs own BMS — resolved to own BMS (`BMS.md`); `hart-bms-hv` layout still open

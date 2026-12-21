@@ -1,7 +1,7 @@
 # hart — battery line detailed design (rev B, 2026-12-16). Name: Cam 2026-12-16; trademark and domain not checked.
 
 Study design. Nothing built, ordered or tested. Tags: [page] SOURCES.md, [repo], [est], [unverified].
-Numbers: `sizing.py` → `out/sizing.txt`, `design.py` → `out/design.txt`, CAD `cad/gen.py` → `cad/pack-*.loon`.
+Numbers: `out/sizing.txt`, `out/design.txt`; CAD sources: `cad/pack-*.loon`.
 
 ## 0. Picks taken (Cam 2026-12-16: "go with all your recommendations"). Each is a default, Cam to confirm.
 
@@ -15,6 +15,8 @@ Numbers: `sizing.py` → `out/sizing.txt`, `design.py` → `out/design.txt`, CAD
 | D5 | **muni builds packs in Cleveland** (read of "factory will be in cleveland"): muni is the manufacturer and owns UN38.3 per design. Reverses the pack-maker start |
 | D6 | spares: mini $79, pro $349, max $649, only with or after a robot, US ground only |
 | D7 | **off-the-shelf CAN BMS** for pro/max: Daly smart BMS + CAN (protocol publicly documented [page]); decoder on nerv |
+
+Superseded 2026-12-18/19: own BMS design in `BMS.md`; head and mini use `hart-bms-lv` rev C (`electronics/hart-bms-lv`), pro/max target `hart-bms-hv` (schematic only, no layout/fab). Daly/JK remain bench bridges.
 
 ## 1. Cell: why 21700, why P50B
 
@@ -78,12 +80,12 @@ Why these:
 - **mini:** 20 A blade-type 32 V is fine at 8.4 V [est].
 - Price: MIDA-100A $3.21 each at 10+ on Jameco, 1,038 in stock [page, 2026-12-19]. BF1 price not read.
 
-**BMS** (pro/max): **Daly K-series smart BMS** (3–24S, 40/60/100 A, CAN + RS485 + dual UART [page: dalybms.com K-series, 2026-12-16]): 12S 60 A for pro, 12S 100 A for max. CAN 250 kbit/s, 29-bit IDs, host-polled; data IDs 0x90
+**BMS** (pro/max): historical pick, superseded by own BMS (`BMS.md`; `hart-bms-hv` schematic for pro/max, no layout yet). Original rev B/C pick: **Daly K-series smart BMS** (3–24S, 40/60/100 A, CAN + RS485 + dual UART [page: dalybms.com K-series, 2026-12-16]): 12S 60 A for pro, 12S 100 A for max. CAN 250 kbit/s, 29-bit IDs, host-polled; data IDs 0x90
 pack V/I/SOC, 0x91 cell min/max, 0x92 temps, 0x93 FET state, 0x95 cell V, 0x96 temps, 0x97 balance, 0x98 faults
 [page: powermon daly_can]. Protections OV/UV/charge-OC/discharge-OC/short/temperature; balancing passive
 [unverified current]. **Board dimensions, standby current and peak limits not found — modelled 110 × 66 × 11 mm,
 300 µA** (→ ~350 days 50 %→0 % for pro). Freeze the exact Daly part before UN38.3: a BMS swap later is a new design.
-**mini** (rev D): off-the-shelf 2S protection board (OV/UV/OC/short) + **BQ34Z100-G1** gauge on I²C to kywy's carrier through a 2-pin JST-GH (SDA, SCL; GND comes through the XT30). No CAN (kywy has none on its servo side).
+**mini** (rev D; superseded by `hart-bms-lv` mini variant, BMS.md): off-the-shelf 2S protection board (OV/UV/OC/short) + **BQ34Z100-G1** gauge on I²C to kywy's carrier through a 2-pin JST-GH (SDA, SCL; GND comes through the XT30). No CAN (kywy has none on its servo side).
 - **Why this gauge:** the head pack (rev C) already uses the BQ34Z100-G1 over HDQ, so mini and head share one IC, one P50B golden image and one set of lab work. It supports I²C and HDQ, 2–4 cells and above, Impedance Track, 100 mAh–32 Ah, < 145 µA normal and < 30 µA full sleep, 14-pin TSSOP [page: ti.com/product/BQ34Z100-G1, 2026-12-19]. TI lists a newer drop-in, BQ34Z100-R2, aimed at larger batteries and PbA/NiMH; no gain for 2S Li-ion.
 - **Sense resistor:** 2 mΩ. TI lists charge/discharge to 32 A with standard configuration; mini peaks at 40 A, so scale the current-gain settings and check on the bench [unverified].
 - **Chemistry:** P50B is probably not in TI's chemistry table. Use the closest Li-ion ID, then run one learning cycle (charge, rest, discharge, rest), or run TI's chemistry-matching tool on a P50B discharge log [unverified]. Set terminate voltage to 3.5 V per cell (7.0 V) to match nerv's floor.
