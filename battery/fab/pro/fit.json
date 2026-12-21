@@ -1,0 +1,23 @@
+{
+ "pack": "pro",
+ "outer_mm": [
+  178.0,
+  88.0,
+  73.0
+ ],
+ "split_z": 59.0,
+ "series": 12,
+ "parallel": 1,
+ "cells": 12,
+ "holders": [
+  "a",
+  "b"
+ ],
+ "fits_P1S": true,
+ "clash_cm3": {
+  "base": 0.0,
+  "lid": 0.0
+ },
+ "base_vol_cm3": 129.6,
+ "lid_vol_cm3": 60.5
+}

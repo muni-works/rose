@@ -1,0 +1,34 @@
+# hart-bms-lv rev C — Fabrication & Assembly Package
+
+Generated directly from `hart_bms_lv.kicad_pcb` via pure-Rust `fab_export` (RS-274X Gerbers, Excellon 2 drill, variant BOM/CPL).
+
+## Board & JLCPCB stackup settings
+- **Dimensions:** `66.0 x 20.0 mm` (single PCB or 5-up V-score/mouse-bite panel)
+- **Layers:** 4 (`F.Cu`, `In1.Cu` GND plane, `In2.Cu` signal/power, `B.Cu`)
+- **Thickness:** `1.6 mm` (`JLC04161H-3313` or equivalent 4L FR-4 TG155)
+- **Copper weight:** **2 oz outer (`F.Cu` / `B.Cu`), 1 oz inner (`In1.Cu` / `In2.Cu`)**
+- **Surface finish:** **ENIG-RoHS** (required for QFN-60 0.4 mm pitch `U3`, `J4` SWD pogo pads, and `TP_B0..B3` weld tabs)
+- **Solder mask / Silkscreen:** Matte Black / White (Muni board family standard)
+- **Min trace / space:** `0.10 / 0.10 mm` (`4 / 4 mil`), min via drill `0.25 mm` (`0.45 mm` pad)
+- **Verify before upload:** Spot-check `hart_bms_lv_revc_gerbers.zip` in JLCPCB Gerber Viewer, confirming the 4 `F.Mask` busbar relief bars over `B_NEG`, `B_FUSED`, `FET_MID`, and `VBAT_OUT` appear exposed for reflowed busbar/heavy solder fillet.
+
+## Assembly variants (`head` vs `mini`)
+
+| Variant | Target Pack | Cells | Placed Parts | Charger (`U5`, `Q3`–`Q7`, `L1`, etc.) | Primary Fuse (`F1`) | External Bus |
+|---|---|---|---|---|---|---|
+| **`head`** (`head/BOM_head.csv`, `head/CPL_head.csv`) | `skul` head pack | 3S1P P50B | 151 FIT, 7 DNP/pad | **FIT** (`BQ25713`, 20 V PD -> 12.45 V / 2 A) | `0453010.MR` (10 A 125 V NANO2) | `J3` XT30PW(2+2) S1=`PACK_CHG`, S2=`PACK_HDQ` (`J5` DNP) |
+| **`mini`** (`mini/BOM_mini.csv`, `mini/CPL_mini.csv`) | `kywy` mini brick | 2S1P P50B | 104 FIT, 54 DNP/pad | **DNP** (kywy carrier charges externally) | `0456020.ER` (20 A 125 V NANO2) | `J3` XT30 power + `J5` 2-pin I2C (`EXT_SDA_HDQ`, `EXT_SCL`) **FIT** |
+
+Note for `mini` 2S bring-up: on a 2S1P stack, tie `TAP_B2` to `TAP_B1` at `J2` (or jump `VC2` to `VC1` and `BQ7718` `V3` to `V2`) per TI SLUSE13B Table 16-3 (2S cell strap) and set BQ76952 `VCell Mode = 0x8003` (cells 1 and 16 active).
+
+## Verified sourcing & BOM catches (checked 2026-12-20)
+- **`U1` (`BQ7695202PFBR`):** JLCPCB `C3038665` / DigiKey `296-BQ7695202PFBRCT-ND`. Must be the `-02` suffix (I2C + CRC + `REG1 = 3.3 V` enabled by default); base `BQ76952PFBR` (`C2862742`, 7,745 in stock) ships with `REG1` disabled and cannot boot `U3` without external 3.3 V OTP programming first.
+- **`L1` (2.2 uH, 2.0 mm height):** Coilcraft `XAL5020` tops out at 1.2 uH (`XAL5020-122MEC`). Populate **`XGL5020-222MEC`** (Coilcraft direct, $2.55 ea, exact same `5.3 x 5.5 x 2.0 mm` footprint, 2.2 uH, 16.3 mOhm, 7.6 A Isat, 10.7 A Irms) or **TDK `SPM5020T-2R2M-LR`** (`5.4 x 5.1 x 2.0 mm`, 2.2 uH, 7.0 A Isat, in stock at DigiKey & Mouser) so `R45 = 137 kOhm` stays exact.
+- **`U5` (`BQ25713RSNR`):** LCSC `C2878935` (2,822 in stock, $5.45) / DigiKey `296-50953-1-ND`.
+- **`U3` (`RP2350A`):** LCSC `C42411118` (~5,338 in stock, ~$1.65).
+- **`U4` (`W25Q32JVSSIQ`):** LCSC `C179173` (10,924 in stock, $0.25).
+- **`J3` (`XT30PW(2+2)-M.G.B`):** LCSC `C19268030` (49,202 in stock, $0.62); mating wire plug `XT30(2+2)-F.G.B` is LCSC `C19268028` ($0.38).
+- **`J2` (`SM06B-GHS-TB(LF)(SN)`):** LCSC `C133065`.
+- **`SW1`, `SW2` (`B3U-1000P`):** LCSC `C231329` (79,030 in stock, $0.16).
+- **`F5` (`SFH-1212A`):** Dexerials/Sony Chemicals 12 A 3-terminal chemical fuse (7.4–13.8 V heater operating range covers both 2S `mini` and 3S `head`); hand-populate or consign to assembly house.
+- **`Q1`–`Q6` (`CSD17578Q5A`):** Active at TI/DigiKey (`296-48512-1-ND`); if assembling turnkey at JLCPCB without consignment, `AON6512` / `SIR880DP` in 5x6 DFN-8 are pin-compatible 30 V alternatives.

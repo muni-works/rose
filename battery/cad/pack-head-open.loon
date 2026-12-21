@@ -1,0 +1,161 @@
+; hart head pack (skul / nogn, 3S1P Molicel INR-21700-P50B) — open assembly
+; Envelope: 72.0 x 66.0 x 26.0 mm skul bay (head/SPEC.md).
+; Cells: 3 x 21700 (D=21.0, L=70.0) lying flat along X, touching at 21.0 mm Y pitch -> 70.0 x 63.0 x 21.0 mm.
+; BMS: hart-bms-lv rev C (66.0 x 20.0 x 1.6 mm) mounted flat in the 5.0 mm top saddle (X=2..68, Y=23..43, Z=21.8..23.4)
+;      with F.Cu facing up, J1 (CELL_P / B_NEG) at X=4.4 (-X end), J2 JST-GH at X=10.0 (+Y edge),
+;      L1 XGL5020 (2.0 mm) at Z <= 25.4 mm, and right-angle J3 XT30PW(2+2)-M exiting +X flush at X=71.8.
+;
+; Complete 3S1P electrical interconnect (zero floating leads):
+;   - c1- (B-, -X end): nickel tab folds 90 deg over c1 onto J1 pin 2 (B_NEG) at (X=4.4, Y=29.8, Z=23.5)
+;   - c1+ -> c2- (B1, +X end): nickel series bridge; 26 AWG yellow sense wire runs in c1/c2 valley to J2 (X=10, Y=40.5)
+;   - c2+ -> c3- (B2, -X end): nickel series bridge; short 26 AWG sense lead taps straight into J2
+;   - c3+ (B+, +X end): nickel tab folds 90 deg onto 16 AWG red silicone lead tucked in the c2/c3 valley
+;     from X=70.8 all the way to J1 pin 1 (CELL_P) at (X=4.4, Y=32.8, Z=23.5)
+
+[material "cell"      0.13 0.22 0.42 0.1 0.45]
+[material "nickel"    0.78 0.78 0.76 0.9 0.28]
+[material "kapton"    0.82 0.52 0.08 0.0 0.35]
+[material "pcb"       0.06 0.06 0.07 0.1 0.45]
+[material "gold"      0.92 0.74 0.28 0.95 0.22]
+[material "ic"        0.12 0.12 0.13 0.05 0.55]
+[material "connector" 0.95 0.76 0.05 0.0 0.38]
+[material "jst"       0.92 0.92 0.90 0.0 0.45]
+[material "led"       0.20 0.95 0.35 0.0 0.25]
+[material "wire_red"  0.78 0.12 0.10 0.0 0.45]
+[material "wire_blk"  0.10 0.10 0.11 0.0 0.50]
+[material "wire_yel"  0.88 0.68 0.12 0.0 0.45]
+[material "wire_wht"  0.85 0.85 0.82 0.0 0.45]
+[material "bay"       0.35 0.37 0.40 0.0 0.75]
+
+; 3 x 21700 cells: X in [1.0, 71.0], Y centers at 12.0, 33.0, 54.0, Z in [0.0, 21.0]
+[let c1 [translate 1.0 12.0 10.5 [rotate 0.0 90.0 0.0 [cylinder 10.5 70.0]]]]
+[let c2 [translate 1.0 33.0 10.5 [rotate 0.0 90.0 0.0 [cylinder 10.5 70.0]]]]
+[let c3 [translate 1.0 54.0 10.5 [rotate 0.0 90.0 0.0 [cylinder 10.5 70.0]]]]
+[let g-cells [union [union c1 c2] c3]]
+
+; 0.15 x 8.0 mm pure nickel strips (series bridges + folded B+ and B- end tabs)
+; +X end: c1+ -> c2- series bridge (B1)
+[let ni-b1-link [translate 71.05 8.0 6.5 [cube 0.25 29.0 8.0]]]
+; +X end: c3+ (B+) vertical riser + 90-deg folded solder land on top of c3 (where 16 AWG red B+ wire solders)
+[let ni-b3-vert [translate 71.05 50.0 6.5  [cube 0.25 8.0 14.8]]]
+[let ni-b3-fold [translate 63.0  50.0 21.05 [cube 8.3  8.0 0.25]]]
+; -X end: c2+ -> c3- series bridge (B2)
+[let ni-b2-link [translate 0.70  29.0 6.5 [cube 0.25 29.0 8.0]]]
+; -X end: c1- (B-) vertical riser flush on cell end -> folds flat on c1 top (Z=21.05) -> steps cleanly up onto J1 B_NEG pad (X=4.4, Y=29.8, Z=23.45)
+[let ni-b0-vert [translate 0.70  8.0 6.5   [cube 0.25 8.0 14.8]]]
+[let ni-b0-flat [translate 0.70  8.0 21.05 [cube 4.5  15.2 0.25]]]
+[let ni-b0-step [translate 2.80 22.95 21.05 [cube 3.0 0.25 2.65]]]
+[let ni-b0-land [translate 2.80 22.95 23.45 [cube 3.0 7.6  0.25]]]
+[let g-nickel [union [union [union [union [union [union [union ni-b1-link ni-b3-vert] ni-b3-fold] ni-b2-link] ni-b0-vert] ni-b0-flat] ni-b0-step] ni-b0-land]]
+
+; 0.2 mm Kapton insulation barrier under PCB + Kapton pads under B+ (c3) and B- (c1) folded tabs
+[let ins-main [translate 1.2  21.5 21.05 [cube 68.2 23.0 0.25]]]
+[let ins-c3   [translate 61.5 47.0 20.90 [cube 9.5  13.0 0.18]]]
+[let ins-c1   [translate 0.8  6.5  20.90 [cube 6.0  15.5 0.18]]]
+[let g-insul  [union [union ins-main ins-c3] ins-c1]]
+
+; 16 AWG red silicone B+ return lead (OD 2.2 mm) from c3+ folded nickel land (X=66, Y=54, Z=22.1)
+; curving into the c2/c3 top valley (Y=45.5, Z=21.2), running along X to X=4.4, and landing on J1 CELL_P pad (X=4.4, Y=33.2, Z=23.6)
+[let bplus-end1 [translate 64.5 45.5 22.1 [rotate -90.0 0.0 0.0 [cylinder 1.1 9.0]]]]
+[let bplus-run  [translate 4.4  45.5 22.1 [rotate 0.0 90.0 0.0  [cylinder 1.1 60.5]]]]
+[let bplus-turn [translate 4.4  32.8 23.7 [rotate -90.0 0.0 0.0 [cylinder 1.1 13.0]]]]
+[let bplus-drop [translate 4.4  45.5 22.1 [cylinder 1.1 1.8]]]
+[let g-bplus    [union [union [union bplus-end1 bplus-run] bplus-turn] bplus-drop]]
+
+; 26 AWG balance sense leads (OD 1.0 mm) landing directly into J2 JST-GH 6-pin header (X=10.0, Y=41.5, Z=24.6):
+; Yellow B1 sense wire: from +X c1+/c2- bridge (X=70.8, Y=22.5, Z=20.4) along c1/c2 valley to X=10.0, then over PCB edge into J2
+[let b1-rise [translate 70.6 22.5 11.0 [cylinder 0.5 9.8]]]
+[let b1-run  [translate 9.0  22.5 20.6 [rotate 0.0 90.0 0.0 [cylinder 0.5 61.8]]] ]
+[let b1-j2   [translate 9.0  22.5 20.6 [cylinder 0.5 3.6]]]
+[let b1-in   [translate 9.0  22.5 24.1 [rotate -90.0 0.0 0.0 [cylinder 0.5 19.0]]]]
+[let g-sense-b1 [union [union [union b1-rise b1-run] b1-j2] b1-in]]
+
+; White B2 sense wire: short tap from -X c2+/c3- bridge (X=1.0, Y=43.5, Z=14.0) up into J2 (X=11.2, Y=41.5, Z=24.4)
+[let b2-rise [translate 1.1  43.5 13.5 [cylinder 0.5 11.0]]]
+[let b2-run  [translate 1.1  43.5 24.4 [rotate 0.0 90.0 0.0 [cylinder 0.5 10.5]]]]
+[let b2-in   [translate 11.5 41.2 24.4 [rotate -90.0 0.0 0.0 [cylinder 0.5 2.5]]]]
+[let g-sense-b2 [union [union b2-rise b2-run] b2-in]]
+
+; Black middle-cell NTC bead + twisted lead in c2/c3 valley (X=33.0, Y=43.5, Z=20.5) into J2 pins 5-6 (X=13.5, Y=41.5)
+[let ntc-bead [translate 33.0 43.8 20.6 [cube 2.6 2.0 1.4]]]
+[let ntc-run  [translate 13.5 43.8 21.0 [rotate 0.0 90.0 0.0 [cylinder 0.45 20.0]]]]
+[let ntc-up   [translate 13.5 43.8 21.0 [cylinder 0.45 3.5]]]
+[let ntc-in   [translate 13.5 41.2 24.4 [rotate -90.0 0.0 0.0 [cylinder 0.45 2.8]]]]
+[let g-ntc    [union [union [union ntc-bead ntc-run] ntc-up] ntc-in]]
+
+; hart-bms-lv rev C PCB: 66.0 x 20.0 x 1.6 mm (X=2..68, Y=23..43, Z=21.8..23.4)
+[let g-pcb [translate 2.0 23.0 21.8 [cube 66.0 20.0 1.6]]]
+
+; ENIG gold J1 power pads (X=4.4, Y=30.0 & 33.0) + TP_B0..B3 pads on F.Cu
+[let pad-j1p [translate 3.2 32.0 23.41 [cube 2.6 2.2 0.08]]]
+[let pad-j1n [translate 3.2 28.8 23.41 [cube 2.6 2.2 0.08]]]
+[let pad-b1  [translate 20.5 41.3 23.41 [cube 3.0 1.5 0.08]]]
+[let pad-b2  [translate 44.3 41.3 23.41 [cube 3.0 1.5 0.08]]]
+[let pad-b3  [translate 55.1 41.3 23.41 [cube 3.0 1.5 0.08]]]
+[let g-pads  [union [union [union [union pad-j1p pad-j1n] pad-b1] pad-b2] pad-b3]]
+
+; Key F.Cu silicon & passives (BQ76952, RP2350A, L1 XGL5020 2.0 mm tall -> Z_max = 25.4 mm < 26.0 mm bay ceiling)
+[let ic-afe  [translate 23.5 34.5 23.4 [cube 7.0 7.0 1.0]]]
+[let ic-mcu  [translate 33.5 34.5 23.4 [cube 7.0 7.0 0.9]]]
+[let ind-l1  [translate 53.9 35.2 23.4 [cube 5.3 5.5 2.0]]]
+[let g-ics   [union [union ic-afe ic-mcu] ind-l1]]
+
+; J2 JST-GH 6-pin R/A at X=10.0, Y=40.5 (rev C mouth facing +Y toward c2/c3 valley)
+[let g-jst   [translate 6.5 38.8 23.4 [cube 10.5 4.2 3.0]]]
+
+; J3 Amass XT30PW(2+2)-M right-angle (5.0 mm tall, exits +X flush at X=71.8 inside 72 mm bay)
+[let g-xt30  [translate 61.6 23.0 21.0 [cube 10.2 14.0 5.0]]]
+
+; 4-LED SoC edge bar along bottom-right edge next to J3
+[let g-leds  [translate 58.0 23.2 23.4 [cube 7.5 1.8 0.8]]]
+
+; Reference skul bay envelope corner rails (72.0 x 66.0 x 26.0 mm)
+[let rail-fl [translate 0.0 0.0  0.0  [cube 72.0 0.8 0.8]]]
+[let rail-fr [translate 0.0 65.2 0.0  [cube 72.0 0.8 0.8]]]
+[let rail-tl [translate 0.0 0.0  25.2 [cube 72.0 0.8 0.8]]]
+[let rail-tr [translate 0.0 65.2 25.2 [cube 72.0 0.8 0.8]]]
+[let g-bay   [union [union [union rail-fl rail-fr] rail-tl] rail-tr]]
+
+[assembly
+  #[[part "cells"    g-cells    "cell"]
+    [part "nickel"   g-nickel   "nickel"]
+    [part "insul"    g-insul    "kapton"]
+    [part "bplus"    g-bplus    "wire_red"]
+    [part "sense_b1" g-sense-b1 "wire_yel"]
+    [part "sense_b2" g-sense-b2 "wire_wht"]
+    [part "ntc"      g-ntc      "wire_blk"]
+    [part "pcb"      g-pcb      "pcb"]
+    [part "pads"     g-pads     "gold"]
+    [part "ics"      g-ics      "ic"]
+    [part "jst"      g-jst      "jst"]
+    [part "xt30"     g-xt30     "connector"]
+    [part "leds"     g-leds     "led"]
+    [part "bay"      g-bay      "bay"]]
+  #[[instance "cells_i"    "cells"    0.0 0.0 0.0]
+    [instance "nickel_i"   "nickel"   0.0 0.0 0.0]
+    [instance "insul_i"    "insul"    0.0 0.0 0.0]
+    [instance "bplus_i"    "bplus"    0.0 0.0 0.0]
+    [instance "sense_b1_i" "sense_b1" 0.0 0.0 0.0]
+    [instance "sense_b2_i" "sense_b2" 0.0 0.0 0.0]
+    [instance "ntc_i"      "ntc"      0.0 0.0 0.0]
+    [instance "pcb_i"      "pcb"      0.0 0.0 0.0]
+    [instance "pads_i"     "pads"     0.0 0.0 0.0]
+    [instance "ics_i"      "ics"      0.0 0.0 0.0]
+    [instance "jst_i"      "jst"      0.0 0.0 0.0]
+    [instance "xt30_i"     "xt30"     0.0 0.0 0.0]
+    [instance "leds_i"     "leds"     0.0 0.0 0.0]
+    [instance "bay_i"      "bay"      0.0 0.0 0.0]]
+  #[[fixed-joint "f-nickel"   "cells_i" 0.0 0.0 0.0 "nickel_i"   0.0 0.0 0.0]
+    [fixed-joint "f-insul"    "cells_i" 0.0 0.0 0.0 "insul_i"    0.0 0.0 0.0]
+    [fixed-joint "f-bplus"    "cells_i" 0.0 0.0 0.0 "bplus_i"    0.0 0.0 0.0]
+    [fixed-joint "f-sense_b1" "cells_i" 0.0 0.0 0.0 "sense_b1_i" 0.0 0.0 0.0]
+    [fixed-joint "f-sense_b2" "cells_i" 0.0 0.0 0.0 "sense_b2_i" 0.0 0.0 0.0]
+    [fixed-joint "f-ntc"      "cells_i" 0.0 0.0 0.0 "ntc_i"      0.0 0.0 0.0]
+    [fixed-joint "f-pcb"      "cells_i" 0.0 0.0 0.0 "pcb_i"      0.0 0.0 0.0]
+    [fixed-joint "f-pads"     "cells_i" 0.0 0.0 0.0 "pads_i"     0.0 0.0 0.0]
+    [fixed-joint "f-ics"      "cells_i" 0.0 0.0 0.0 "ics_i"      0.0 0.0 0.0]
+    [fixed-joint "f-jst"      "cells_i" 0.0 0.0 0.0 "jst_i"      0.0 0.0 0.0]
+    [fixed-joint "f-xt30"     "cells_i" 0.0 0.0 0.0 "xt30_i"     0.0 0.0 0.0]
+    [fixed-joint "f-leds"     "cells_i" 0.0 0.0 0.0 "leds_i"     0.0 0.0 0.0]
+    [fixed-joint "f-bay"      "cells_i" 0.0 0.0 0.0 "bay_i"      0.0 0.0 0.0]]
+  "cells_i"]

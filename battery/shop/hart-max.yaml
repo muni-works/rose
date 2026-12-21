@@ -1,0 +1,27 @@
+# DRAFT for shop.muni.works (rose battery/README.md). Not in muni-shop, not schema-checked. Unbuilt: no pack exists.
+# Name: hart (Cam, 2026-12-16, via a side chat). Trademark and domain NOT checked: do not publish the name until they are.
+# Claims: nameplate energy only (cell x count). No runtime, cycle life, certification or shipping-by-air claims.
+# Price is a proposal (README section 7), Cam's call. Spares only with or after a robot, US ground only.
+sku: hart-max
+category: power
+name: Hart max
+family: hart
+line: Battery brick
+summary: The hart max battery, 12S2P 21700 Li-ion (Molicel P50B), 432 Wh nameplate. For Frog max and Rose. In design; not for sale yet.
+status: in_design
+price: null   # PROPOSED $649 (README section 7), not locked
+deposit_pct: null
+lead_time_weeks: null
+ships_to: [US]
+shipping_usd: null
+shipping_note: US ground only.
+pitch: A sealed, latching battery for Frog max and Rose. One connector carries power and CAN, so the robot reads charge and faults. A fuse and a battery management board are inside. No pack has been built yet.
+image_caption: A render of a study model. No battery has been made.
+specs:
+  configuration: {value: "12S2P, 21700 Li-ion (Molicel P50B)", kind: derived, source: battery/README.md}
+  energy_wh: {value: 432, kind: derived, source: battery/out/sizing.json, conditions: "nameplate, cell rating x count"}
+  voltage_nominal_v: {value: 43.2, kind: derived, source: battery/out/sizing.json}
+  mass_kg: {value: 2.23, kind: derived, source: battery/out/sizing.json, conditions: estimate}
+images:
+  - {path: battery/renders/render-max-closed.png, caption: "hart max (render of a study model)"}
+must_not_claim: [runtime, cycle life, charge time, UN38.3 passed, UL/IEC/CE certified, safe, IP rating, air or mail shipping, hot swap]
