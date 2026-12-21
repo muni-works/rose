@@ -1,0 +1,266 @@
+; leg_r8.loon -- frog r8 leg, first pass. Body/loon mini leg language, one leg, zero pose.
+; Frame: leg-local, x fore, y left, z up, mm. Hip pitch axis at z = 0, knee at -THIGH, paw centre at
+; -(THIGH+SHIN). Left and right legs are the same solid mirrored in y, so no sy argument.
+;
+; Provenance of the language (copied constants, not a runtime dependency):
+;   rose body/loon/mini/leg.loon   shell = lofted superellipse rings, coaxial knee barrel in a shin
+;                                  socket, ankle collar + orange ring, no Python
+;   rose body/loon/mini/params.loon  superellipse helpers, material numbers, actuator envelopes
+;   rose body/loon/mini/mech_helpers.loon  SHEET_T / R_IN / K (not used yet; folded chassis is next)
+;
+; frog numbers: FROG.md pro row -- thigh = shin = 200 mm; hip RS06, knee RS06 via four-bar.
+; NOT modelled yet: ab/ad (it lives in the body corner), skin slit, hip drum caps, and the
+; shells as walls (every mechanism part here overlaps a solid shell loft by construction). The folded 5052 channels are modelled as separate aluminium parts
+; inside the covers; bend radii are not modelled (plates butt at the fold line) and the shells are still
+; solid lofts, so shell and channel overlap by construction until the covers become real walls.
+
+[material "satin_black"   0.071 0.071 0.075 0.00 0.55]
+[material "accent_orange" 1.000 0.144 0.000 0.00 0.35]
+[material "aluminium"     0.780 0.800 0.820 0.88 0.28]
+[material "steel"         0.560 0.570 0.580 0.90 0.30]
+
+[let PI 3.141592653589793]
+
+; ---- bent 5052-H32 sheet spec, same numbers as rose mech_helpers.loon ----
+[let SHEET_T 3.175]
+[let R_IN    3.175]
+[let R_OUT   6.350]
+[let K_BEND  0.44]
+[let DENS_5052 0.00268]              ; g/mm3, 5052-H32
+
+; ---- math helpers (same body as params.loon) ----
+[let min2 [fn [a b] [if [< a b] a b]]]
+[let max2 [fn [a b] [if [> a b] a b]]]
+[let clamp [fn [v lo hi] [min2 hi [max2 lo v]]]]
+[let absv [fn [v] [if [< v 0.0] [- 0.0 v] v]]]
+[let sgn [fn [v] [if [< v 0.0] -1.0 1.0]]]
+[let spow [fn [v e] [* [sgn v] [pow [max2 1e-9 [absv v]] e]]]]
+[let smoothstep [fn [u]
+  [let t [clamp u 0.0 1.0]]
+  [* t t [- 3.0 [* 2.0 t]]]]]
+
+; ---- frog pro leg ----
+[let THIGH 200.0]
+[let SHIN  200.0]
+[let HIP_Z 0.0]
+[let KNEE_Z [- 0.0 THIGH]]
+[let PAW_Z [- 0.0 [+ THIGH SHIN]]]
+
+[let RS06_R 44.0]
+[let RS06_L 64.0]
+[let DRUM_R [+ RS06_R 2.5]]          ; 46.5, 2.5 mm wall over the can
+[let DRUM_W 72.0]                    ; 64 + 2 x 4; width >= 0.9 x dia (0.774 -> widened to keep the rule)
+[let SOCKET_R [+ DRUM_R 2.0]]        ; 48.5 shin socket reveal
+[let REVEAL 2.0]                     ; crisp lymb-style gap between a cover and the drum
+
+; ---- axis-aligned box from two corners (rose mech_helpers bx), used for the folded plates ----
+[let bx [fn [x0 y0 z0 x1 y1 z1]
+  [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+
+; ---- C-channel extruded along z, web aft, opening fore (+x), symmetric in y so a leg and its
+; y-mirror are the same solid: web thin in x, two flanges thin in y at +/- half_w ----
+[let c-chan-x [fn [z0 z1 half_w depth t]
+  [let xw [- 0.0 [/ depth 2.0]]]
+  [let xf [/ depth 2.0]]
+  [let web  [bx xw [- 0.0 half_w] z0 [+ xw t] half_w z1]]
+  [let fl_p [bx xw [- half_w t] z0 xf half_w z1]]
+  [let fl_m [bx xw [- 0.0 half_w] z0 xf [+ [- 0.0 half_w] t] z1]]
+  [union web [union fl_p fl_m]]]]
+
+; ---- superellipse ring sketch, copied from params.loon (n <= 4, 40-48 segments) ----
+[let superellipse-pts [fn [cx cy ax ay n k]
+  [let step [/ [* 2.0 PI] k]]
+  [let e [/ 2.0 n]]
+  [flatten [map [fn [i]
+    [let a [* i step]]
+    #[[+ cx [* ax [spow [cos a] e]]] [+ cy [* ay [spow [sin a] e]]]]]
+    [range 0 k]]]]]
+
+[let superellipse-sketch-z [fn [z cx cy ax ay n k]
+  [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0
+    #[[polygon [superellipse-pts cx cy ax ay n k]]]]]]
+
+; ---- thigh: cover between the hip drum and the knee drum, knee barrel on its lower end ----
+[let thigh-cover
+  [do
+  [let z_bot [+ KNEE_Z DRUM_R REVEAL]]      ; -151.5
+  [let z_top [- HIP_Z DRUM_R REVEAL]]       ; -48.5
+  [let n_rings 16]
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] n_rings]]
+    [let d [- 1.0 u]]
+    [let z [+ z_bot [* u [- z_top z_bot]]]]
+    [let s [smoothstep u]]
+    ; soft ends so the loft meets the drums instead of a flat cap
+    [let end_bot [if [< u 0.18]
+      [do
+        [let v [/ [- 0.18 u] 0.18]]
+        [sqrt [max2 0.18 [- 1.0 [* v v]]]]]
+      1.0]]
+    [let end_top [if [> u 0.82]
+      [do
+        [let v [/ [- u 0.82] 0.18]]
+        [sqrt [max2 0.18 [- 1.0 [* v v]]]]]
+      1.0]]
+    [let ax [* [+ 40.0 [* 2.0 s]] [* end_bot end_top]]]
+    [let ay [* [+ 34.0 [* 1.0 s]] [* end_bot end_top]]]
+    [superellipse-sketch-z z 0.0 0.0 ax ay 2.30 40]]
+    [range 0 [+ n_rings 1]]]]
+  [let knee_drum [pipe [cylinder DRUM_R DRUM_W] [rotate -90.0 0.0 0.0]
+    [translate 0.0 [- 0.0 [/ DRUM_W 2.0]] KNEE_Z]]]
+  [union [loft rings] knee_drum]]]
+
+; ---- shin: cover from the paw collar up to the knee socket, cut by a coaxial socket ----
+[let shin-cover
+  [do
+  [let z_bot [+ PAW_Z 22.0]]                 ; -378, leaves the paw visible
+  [let z_top [+ KNEE_Z 8.0]]                 ; -192, shin laps over the knee drum
+  [let n_rings 18]
+  [let rings [map [fn [i]
+    [let u [/ [* 1.0 i] n_rings]]
+    [let d [- 1.0 u]]
+    [let z [+ z_bot [* u [- z_top z_bot]]]]
+    [let s_top [if [> u 0.86]
+      [do
+        [let v [/ [- u 0.86] 0.14]]
+        [sqrt [max2 0.18 [- 1.0 [* v v]]]]]
+      1.0]]
+    [let taper [smoothstep [/ d 1.0]]]
+    [let ax [* [+ 38.0 [* -4.0 taper]] s_top]]
+    [let ay [* [+ 32.0 [* -4.0 taper]] s_top]]
+    [superellipse-sketch-z z 0.0 0.0 ax ay 2.35 44]]
+    [range 0 [+ n_rings 1]]]]
+  [let body [loft rings]]
+  [let socket [pipe [cylinder SOCKET_R 120.0] [rotate -90.0 0.0 0.0]
+    [translate 0.0 -60.0 KNEE_Z]]]
+  ; loon difference is [difference removed stock]: socket first, body second
+  [difference socket body]]]
+
+; ---- paw: a ball, frogged from the humanoid foot ----
+[let paw [pipe [sphere 28.0] [translate 0.0 0.0 PAW_Z]]]
+
+; ---- one accent per leg, a band on the paw ball at its equator, +0.7 mm proud ----
+; ball is r 28 at z = PAW_Z; band 27.40 .. 28.70 embeds 0.6 into the ball and stands 0.7 proud
+[let ankle_ring
+  [difference
+    [pipe [cylinder 27.40 2.4] [translate 0.0 0.0 [- PAW_Z 1.2]]]
+    [pipe [cylinder 28.70 2.4] [translate 0.0 0.0 [- PAW_Z 1.2]]]]]
+
+; ---- folded 5052 C-channels inside the covers (no bends modelled, no fastener holes yet) ----
+; thigh: runs the full cover, section 26 x 12, corner test against the end rings clears the loft
+[let thigh_chan [c-chan-x [- 0.0 151.5] [- 0.0 48.5] 13.0 12.0 SHEET_T]]
+; shin: stops 0.5 mm under the knee seat at |x| = 6 (seat is z = -248.02 there), runs to 1 mm off the cap
+[let shin_chan  [c-chan-x [- 0.0 377.0] [- 0.0 248.5] 15.0 12.0 SHEET_T]]
+
+; ---- four-bar knee drive, inside the thigh and knee shells ----
+; design of record: frog/legu.py. CR = 38 hip crank, CR2 = 45 shin lobe, lobe sits 10 deg aft of
+; the shin line, knee interior stops 40..138 deg (legu hop stops). Coupler length comes from the
+; stance closure in legu with the crank drawn parallel to the lobe:
+;   th = -38.7, kq = 102.5, K = (-125.1, -156.3), d = (sin 208.8, -cos 208.8)
+;   P2 - P1 = K + (CR2 - CR) d = (-128.5, -150.2) -> ROD_L 197.6
+; Pose built here: the MECHANISM's most extended knee (interior 138), not the straight shells.
+; The shells are drawn with the shin in line with the thigh (interior 180) and legu cannot reach
+; that: at interior 180 the lobe points 10 deg aft of vertical, |P2| = 155.9 and closure needs a
+; coupler of at most 193.9 (dead centre), i.e. the design rod is 3.7 mm too long to close there.
+; So the shells' pose is unreachable -> shin-side shells need re-posing (42 deg at this stop,
+; 77.5 deg at stance) before this is a real assembly.
+[let CR    38.0]
+[let CR2   45.0]
+[let ROD_L 197.6]
+[let LOBE_DEG -10.0]
+[let KNEE_INT_STOP_HI 138.0]
+[let D2R 0.017453292519943295]
+
+; shin angle off the thigh at that stop, and the lobe direction in the thigh frame
+[let SHIN_REL [- 180.0 KNEE_INT_STOP_HI]]                       ; 42
+[let A_LOBE [* D2R [+ [+ 180.0 LOBE_DEG] SHIN_REL]]]            ; 212 deg from straight down
+[let P2X [* CR2 [sin A_LOBE]]]                                  ; -23.85
+[let P2Z [+ KNEE_Z [* CR2 [- 0.0 [cos A_LOBE]]]]]               ; -161.84
+[let DIST [sqrt [+ [* P2X P2X] [* P2Z P2Z]]]]                   ; 163.6 hip to lobe pin
+
+; circle-circle: hip circle r = CR, lobe circle r = ROD_L, take the +side branch
+[let APROJ [/ [+ [- [* CR CR] [* ROD_L ROD_L]] [* DIST DIST]] [* 2.0 DIST]]]
+[let HH [sqrt [max2 0.0 [- [* CR CR] [* APROJ APROJ]]]]]
+[let P1X [+ [* APROJ [/ P2X DIST]] [* HH [/ [- 0.0 P2Z] DIST]]]]   ; 23.2 crank pin
+[let P1Z [+ [* APROJ [/ P2Z DIST]] [* HH [/ P2X DIST]]]]           ; 30.1
+
+; y stack, inboard to outboard: crank plate 4.0, rod eyes 14.5, tube centre 19.5, lobe plate 26.0
+; bands cleared against the thigh channel (y +/- 13, z -151.5 .. -48.5)
+[let CRANK_Y 4.0]
+[let LOBE_Y  26.0]
+[let HEIM_Y  14.5]
+[let HEIM_W  10.0]
+[let HEIM_R  12.0]     ; rod end OD 24
+[let HEIM_BORE 4.1]    ; 8.2 bore over the 8 pin
+[let PIN_R   4.0]
+[let PLATE_T 6.35]     ; 2 x 3.175 plate
+[let ROD_R   6.0]      ; coupler tube OD 12
+[let TUBE_IN 12.5]     ; tube stops short of each eye centre
+[let TUBE_Y  [+ HEIM_Y [/ HEIM_W 2.0]]]
+
+; cylinder on the y axis, base at y0, same convention as cyl-y in rose mech_helpers
+[let cyl-y [fn [x y0 z r len]
+  [translate x y0 z [rotate -90.0 0.0 0.0 [cylinder r len]]]]]
+
+[let knee_crank [hull [cyl-y 0.0 CRANK_Y 0.0 15.0 PLATE_T]
+                     [cyl-y P1X CRANK_Y P1Z 9.0 PLATE_T]]]
+[let shin_lobe  [hull [cyl-y 0.0 LOBE_Y KNEE_Z 15.0 PLATE_T]
+                     [cyl-y P2X LOBE_Y P2Z 12.0 PLATE_T]]]
+
+[let heim_p1 [difference [cyl-y P1X HEIM_Y P1Z HEIM_BORE HEIM_W]
+                         [cyl-y P1X HEIM_Y P1Z HEIM_R HEIM_W]]]
+[let heim_p2 [difference [cyl-y P2X HEIM_Y P2Z HEIM_BORE HEIM_W]
+                         [cyl-y P2X HEIM_Y P2Z HEIM_R HEIM_W]]]
+[let rod_ends [union heim_p1 heim_p2]]
+
+; coupler tube: capsule between the two eyes, inset so it does not plug the pin bores
+[let DX [- P2X P1X]]
+[let DZ [- P2Z P1Z]]
+[let ROD_ACT [sqrt [+ [* DX DX] [* DZ DZ]]]]
+[let pushrod
+  [hull
+    [pipe [sphere ROD_R] [translate
+      [+ P1X [* TUBE_IN [/ DX ROD_ACT]]] TUBE_Y [+ P1Z [* TUBE_IN [/ DZ ROD_ACT]]]]]
+    [pipe [sphere ROD_R] [translate
+      [- P2X [* TUBE_IN [/ DX ROD_ACT]]] TUBE_Y [- P2Z [* TUBE_IN [/ DZ ROD_ACT]]]]]]]
+
+[let crank_pin [cyl-y P1X 3.0   P1Z PIN_R 23.0]]   ; through crank plate + rod eye
+[let lobe_pin  [cyl-y P2X 14.0  P2Z PIN_R 19.0]]   ; through rod eye + lobe plate
+
+; ---- hip drum, the hip pitch can, visible as a finished part ----
+[let hip_drum [pipe [cylinder DRUM_R DRUM_W] [rotate -90.0 0.0 0.0]
+  [translate 0.0 [- 0.0 [/ DRUM_W 2.0]] HIP_Z]]]
+
+[assembly
+  #[
+    [part "hip_drum"   hip_drum    "satin_black"]
+    [part "thigh"      thigh-cover "satin_black"]
+    [part "shin"       shin-cover  "satin_black"]
+    [part "paw"        paw         "satin_black"]
+    [part "ankle_ring" ankle_ring  "accent_orange"]
+    [part "thigh_chan" thigh_chan  "aluminium"]
+    [part "shin_chan"  shin_chan   "aluminium"]
+    [part "knee_crank" knee_crank "aluminium"]
+    [part "shin_lobe"  shin_lobe  "aluminium"]
+    [part "pushrod"    pushrod    "aluminium"]
+    [part "rod_ends"   rod_ends   "steel"]
+    [part "crank_pin"  crank_pin  "steel"]
+    [part "lobe_pin"   lobe_pin   "steel"]
+  ]
+  #[
+    [instance "hip_drum_i"   "hip_drum"   0.0 0.0 0.0]
+    [instance "thigh_i"      "thigh"      0.0 0.0 0.0]
+    [instance "shin_i"       "shin"       0.0 0.0 0.0]
+    [instance "paw_i"        "paw"        0.0 0.0 0.0]
+    [instance "ankle_ring_i" "ankle_ring" 0.0 0.0 0.0]
+    [instance "thigh_chan_i" "thigh_chan" 0.0 0.0 0.0]
+    [instance "shin_chan_i"  "shin_chan"  0.0 0.0 0.0]
+    [instance "knee_crank_i" "knee_crank" 0.0 0.0 0.0]
+    [instance "shin_lobe_i"  "shin_lobe"  0.0 0.0 0.0]
+    [instance "pushrod_i"    "pushrod"    0.0 0.0 0.0]
+    [instance "rod_ends_i"   "rod_ends"   0.0 0.0 0.0]
+    [instance "crank_pin_i"  "crank_pin"  0.0 0.0 0.0]
+    [instance "lobe_pin_i"   "lobe_pin"   0.0 0.0 0.0]
+  ]
+  #[]
+  "hip_drum_i"]
