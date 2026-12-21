@@ -15,13 +15,13 @@
 
 ; ---- Leg layout constants (mm, pelvis world frame) ----
 ; Proportioned to athletic humanoid / Booster K1 / rose full ratios:
-;   thigh = 218 mm (-126 -> -344), shin = 228 mm (-344 -> -572) -> thigh/shin = 0.96
-;   sole = -618 mm -> ~1058 mm total height to skul mini crown (7.2 heads tall)
-[let LEG_HIP_YAW_Z   -206.0]   ; circular Ø94 mm hip-yaw roll seam (RS02)
-[let LEG_KNEE_Z      -344.0]   ; knee pitch axis (RS06, 274 mm off ground; thigh=218, shin=228)
-[let LEG_ANKLE_COL_Z -532.0]   ; circular Ø58 mm lower-shin / ankle collar
-[let LEG_ANKLE_Z     -572.0]   ; ankle pitch/roll axis (46 mm ankle height)
-[let LEG_SOLE_Z      -618.0]   ; ground plane
+;   thigh = 190 mm (-126 -> -316), shin = 218 mm (-316 -> -534) -> thigh/shin = 0.87
+;   sole = -572 mm -> ~1015 mm total height to skul mini crown (59.2% of rose full)
+[let LEG_HIP_YAW_Z   -196.0]   ; circular Ø83 mm hip-yaw roll seam (RS02)
+[let LEG_KNEE_Z      -316.0]   ; knee pitch axis (RS06, 256 mm off ground; thigh=190, shin=218)
+[let LEG_ANKLE_COL_Z -496.0]   ; circular Ø58 mm lower-shin / ankle collar
+[let LEG_ANKLE_Z     -534.0]   ; ankle pitch/roll axis (38 mm ankle height)
+[let LEG_SOLE_Z      -572.0]   ; ground plane
 [let LEG_SEAM_GAP       2.0]   ; crisp lymb-style recessed reveal between links
 
 ; ---- 1. Upper Thigh (Hip Yaw seam -> seamless trochanter dome) ----
@@ -34,13 +34,13 @@
     [let u [/ [* 1.0 i] n_rings]]
     [let z [+ z_bot [* u [- z_top z_bot]]]]
     [let s [smoothstep u]]
-    [let s_cap [if [> u 0.78]
+    [let s_cap [if [> u 0.52]
       [do
-        [let v [/ [- u 0.78] 0.22]]
-        [sqrt [max2 0.18 [- 1.0 [* v v]]]]]
+        [let v [/ [- u 0.52] 0.48]]
+        [sqrt [max2 0.14 [- 1.0 [* v v]]]]]
       1.0]]
-    [let ax [* [+ 49.5 [* 1.5 s]] [+ 0.34 [* 0.66 s_cap]]]]
-    [let ay [* [+ 49.5 [* 1.5 s]] [+ 0.62 [* 0.38 s_cap]]]]
+    [let ax [* [+ 47.0 [* 1.5 s]] [+ 0.28 [* 0.72 s_cap]]]]
+    [let ay [* [+ 41.0 [* 1.0 s]] [+ 0.36 [* 0.64 s_cap]]]]
     [let n  [+ 2.35 [* 0.12 [sin [* PI u]]]]]
     [superellipse-sketch-z z 0.0 yc ax ay n 48]]
     [range 0 [+ n_rings 1]]]]
@@ -64,20 +64,20 @@
         [let v [/ [- 0.16 u] 0.16]]
         [sqrt [max2 0.20 [- 1.0 [* v v]]]]]
       1.0]]
-    [let ax [* [+ 47.5 [* -7.0 h] quad_swell] s_bot]]
-    [let ay [* [+ 47.0 [* -6.0 s]] [+ 0.78 [* 0.22 s_bot]]]]
+    [let ax [* [+ 46.5 [* -6.0 h] quad_swell] s_bot]]
+    [let ay [* [+ 40.5 [* -4.5 s]] [+ 0.78 [* 0.22 s_bot]]]]
     ; Continuous smooth hamstring-to-popliteal curve (+X)
     [let cx [* 7.5 [sin [* PI u]]]]
     [let n  [+ 2.0 [* 0.65 [smoothstep [/ d 0.70]]]]]
     [superellipse-sketch-z z cx yc ax ay n 40]]
     [range 0 [+ n_rings 1]]]]
-  ; Coaxial r=47.0 mm x 82 mm knee barrel covers RS06 (r=44 x 64) completely with 1.5 mm wrap reveal
-  [let knee_drum [pipe [cylinder 47.0 82.0]
+  ; Coaxial r=46.5 mm x 72 mm knee barrel covers RS06 (r=44 x 64) completely with 4 mm/side wall
+  [let knee_drum [pipe [cylinder 46.5 72.0]
     [rotate -90.0 0.0 0.0]
-    [translate 0.0 [- yc 41.0] LEG_KNEE_Z]]]
+    [translate 0.0 [- yc 36.0] LEG_KNEE_Z]]]
   [union [loft rings] knee_drum]]]
 
-; ---- 3. Shin / Calf (Option B: sleek 80.2 x 85.5 mm calf over knee-cleared RS00 pair) ----
+; ---- 3. Shin / Calf (Option B: sleek 74.6 x 85.5 mm calf over knee-cleared RS00 pair) ----
 [let leg-shin-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
   [let z_bot [+ LEG_ANKLE_COL_Z 1.0]]
@@ -97,7 +97,7 @@
     [let taper [smoothstep [/ [- d 0.18] 0.82]]]
     [let rear_tuck [smoothstep [/ [- u 0.72] 0.28]]]
     [let ax [* [+ 39.5 [* -3.0 taper] [* 4.5 calf_bell] [* -4.0 rear_tuck]] s_top]]
-    [let ay [* [+ 39.0 [* -5.0 taper] [* 3.0 calf_bell]] [+ 0.84 [* 0.16 s_top]]]]
+    [let ay [* [+ 36.5 [* -4.5 taper] [* 2.5 calf_bell]] [+ 0.84 [* 0.16 s_top]]]]
     [let cx [+ [* -2.5 calf_bell] [* 5.5 rear_tuck]]]
     [let n  [+ 2.35 [* 0.85 [smoothstep [/ u 0.40]]]]]
     [superellipse-sketch-z z cx yc ax ay n 44]]
@@ -136,11 +136,11 @@
     [let u [/ [* 1.0 i] n_rings]]
     [let z [+ z_sole [* u [- z_top z_sole]]]]
     [let s [smoothstep u]]
-    [let x_lo [+ -44.0 [* 18.0 s]]]
-    [let x_hi [+ 118.0 [* -80.0 s]]]
+    [let x_lo [+ -40.0 [* 16.0 s]]]
+    [let x_hi [+ 106.0 [* -70.0 s]]]
     [let cx [/ [+ x_lo x_hi] 2.0]]
     [let hx [/ [- x_hi x_lo] 2.0]]
-    [let hy [+ 38.0 [* -12.0 s]]]
+    [let hy [+ 34.0 [* -10.0 s]]]
     [let n  [+ 3.2 [* -0.9 s]]]
     [superellipse-sketch-z z cx yc hx hy n 36]]
     [range 0 [+ n_rings 1]]]]

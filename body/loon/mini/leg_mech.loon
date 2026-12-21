@@ -1,10 +1,10 @@
 ; leg_mech.loon -- folded 3.175 mm 5052-H32 leg skeleton, pocketed CNC 6061 ankle yokes,
 ; RS00 calf cranks + M6 steel heims + 7075 pushrods + jam collars for rose mini v2.
 ; Actuators per leg:
-;   - Hip pitch: RS06 (Ø88 x 64) at (0, +-84, -126)
-;   - Hip yaw:   RS02 (Ø78.5 x 41.5) at (0, +-84, -196)
-;   - Knee:      RS06 (Ø88 x 64) at (0, +-84, -292)
-;   - Ankle:     2x RS00 (Ø57 x 51) knee-cleared in calf at z = -424 / -486 -> rods to ankle yoke
+;   - Hip pitch: RS06 (Ø88 x 64) at (0, +-79, -126)
+;   - Hip yaw:   RS02 (Ø78.5 x 41.5) at (0, +-79, -196)
+;   - Knee:      RS06 (Ø88 x 64) at (0, +-79, -316)
+;   - Ankle:     2x RS00 (Ø57 x 51) knee-cleared in calf at z = -396 / -458 -> rods to ankle yoke
 
 [use params [
   RS06_R RS06_L RS06_HL RS02_R RS02_L RS02_HL RS00_R RS00_L RS00_HL
@@ -83,8 +83,8 @@
   ; ---- 7. torc boards (2x torc pro @ hip/knee + 1x front-face torc mini @ dual calf RS00) + brass standoffs ----
   [let y_out_t  [* sy [+ HIP_PITCH_Y RS06_HL]]]
   [let x_fl_out [+ 19.0 T]]
-  [let torc_hp  [torc-disc-y 0.0 [+ y_out_t [* sy 6.0]] HIP_PITCH_Z TORC_PRO_R]]
-  [let torc_kn  [torc-disc-y 0.0 [+ y_out_t [* sy 6.0]] LEG_KNEE_Z TORC_PRO_R]]
+  [let torc_hp  [torc-disc-y 0.0 [if [> sy 0.0] [+ y_out_t 6.0] [- y_out_t 14.5]] HIP_PITCH_Z TORC_PRO_R]]
+  [let torc_kn  [torc-disc-y 0.0 [if [> sy 0.0] [+ y_out_t 6.0] [- y_out_t 14.5]] LEG_KNEE_Z TORC_PRO_R]]
   [let torc_ank [torc-disc-x CALF_TORC_X yc CALF_TORC_Z TORC_MINI_R]]
   [let st_hp    [torc-standoffs-y 0.0 [if [> sy 0.0] y_out_t [- y_out_t 6.0]] HIP_PITCH_Z TORC_PRO_BCD 6.0 TORC_PTS_28]]
   [let st_kn    [torc-standoffs-y 0.0 [if [> sy 0.0] y_out_t [- y_out_t 6.0]] LEG_KNEE_Z TORC_PRO_BCD 6.0 TORC_PTS_28]]
