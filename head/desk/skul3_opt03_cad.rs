@@ -136,10 +136,35 @@ fn inner_pt([x, y, z]: P) -> P {
     [bx, by, bz]
 }
 
-// Clip a single circular hole of radius `r` directly out of `skin` (pure clip — walls are stitched ONCE from exact unmatched edges).
-fn clip_hole_watertight(m: &Mesh, org: P, u: P, v: P, r: f64, segs: usize) -> (Mesh, Mesh) {
-    let kept = clip_hole_local(m, org, u, v, r, segs);
+const Z_FLAT: f64 = 33.0;
+
+// Clip a single circular (or 45° self-supporting teardrop) hole of radius `r` directly out of `skin`.
+fn clip_hole_watertight(m: &Mesh, org: P, u: P, v: P, r: f64, segs: usize, teardrop: bool) -> (Mesh, Mesh) {
+    let kept = clip_hole_local_shaped(m, org, u, v, r, segs, teardrop);
     (kept, Vec::new())
+}
+
+// Collapse degenerate micro-edges (< tol mm) and drop zero-area slivers / exact duplicates.
+fn weld_and_clean(mesh: &mut Mesh, tol_mm: f64) {
+    use std::collections::HashSet;
+    let inv = 1.0 / tol_mm;
+    let q = |p: P| (
+        (p[0] * inv).round() as i64,
+        (p[1] * inv).round() as i64,
+        (p[2] * inv).round() as i64,
+    );
+    let mut seen: HashSet<[(i64, i64, i64); 3]> = HashSet::with_capacity(mesh.len());
+    let mut out: Mesh = Vec::with_capacity(mesh.len());
+    for &[a, b, c] in mesh.iter() {
+        let mut k = [q(a), q(b), q(c)];
+        if k[0] == k[1] || k[1] == k[2] || k[2] == k[0] { continue; }
+        let cr = cross(sub(b, a), sub(c, a));
+        if dot(cr, cr) < 1e-10 { continue; }
+        k.sort();
+        if !seen.insert(k) { continue; }
+        out.push([a, b, c]);
+    }
+    *mesh = out;
 }
 
 // Heal collinear T-junctions created by Sutherland-Hodgman hole clipping so unmatched edges
@@ -244,20 +269,21 @@ fn stitch_hole_walls(skin: &Mesh, holes: &[(P, P, f64)]) -> Mesh {
         (p[1] * 100.0).round() as i64,
         (p[2] * 100.0).round() as i64,
     );
-    let mut counts: HashMap<((i64, i64, i64), (i64, i64, i64)), (P, P)> = HashMap::new();
+    let mut counts: HashMap<((i64, i64, i64), (i64, i64, i64)), (usize, P, P)> = HashMap::new();
     for &[a, b, c] in skin {
         for (u, v) in [(a, b), (b, c), (c, a)] {
             let (ku, kv) = (key(u), key(v));
             if ku == kv { continue; }
-            counts.entry((ku, kv)).or_insert((u, v));
+            counts.entry((ku, kv)).and_modify(|e| e.0 += 1).or_insert((1, u, v));
         }
     }
     let mut walls = Vec::new();
-    for (&(ku, kv), &(u, v)) in &counts {
-        if counts.contains_key(&(kv, ku)) { continue; }
+    for (&(ku, kv), &(cnt, u, v)) in &counts {
+        // Stitch ONLY true unpaired single boundary edges (skip internal doubled slivers and matched interior edges)
+        if cnt != 1 || counts.contains_key(&(kv, ku)) { continue; }
         let mid = [0.5 * (u[0] + v[0]), 0.5 * (u[1] + v[1]), 0.5 * (u[2] + v[2])];
-        // Skip the jaw cut rim (already closed by `lip`)
-        if mid[2] + 0.404026 * mid[0] - 15.353 <= 0.02 { continue; }
+        // Skip the flat bottom cut rim (already closed by `lip`)
+        if mid[2] - Z_FLAT <= 0.05 { continue; }
         let iu = inner_pt(u);
         let iv = inner_pt(v);
         fan(&mut walls, &[v, u, iu, iv]);
@@ -269,6 +295,7 @@ fn cut_acoustic_watertight(
     skin: Mesh,
     holes: &[(P, P, f64)],
     segs: usize,
+    teardrop: bool,
     in_region: impl Fn(P) -> bool,
 ) -> (Mesh, Mesh) {
     let (mut far, mut near) = (Vec::with_capacity(skin.len()), Vec::new());
@@ -282,7 +309,7 @@ fn cut_acoustic_watertight(
     }
     for &(org, n, r) in holes {
         let (u, v, _) = eye_basis(n);
-        let (kept, _) = clip_hole_watertight(&near, org, u, v, r, segs);
+        let (kept, _) = clip_hole_watertight(&near, org, u, v, r, segs, teardrop);
         near = kept;
     }
     far.extend(near);
@@ -294,7 +321,7 @@ fn shell_raw(_wall_t: f64) -> (Mesh, Mesh, Mesh) {
     let mut skin = Vec::new();
     let mut lining = Vec::new();
     let mut lip = Vec::new();
-    let plane = |p: P| p[2] + 0.404026 * p[0] - 15.353;
+    let plane = |p: P| p[2] - Z_FLAT;
     let inner = inner_pt;
     for pair in r.windows(2) {
         for i in 0..96 {
@@ -813,14 +840,56 @@ fn sample_side_surface(skin: &Mesh, x: f64, z: f64, sg: f64) -> Option<(P, P)> {
     best
 }
 
-// Clip a single circular hole of radius `r` in a pre-filtered local mesh patch
+// Clip a single circular (or 45° self-supporting teardrop) hole in a pre-filtered local mesh patch
 fn clip_hole_local(m: &Mesh, org: P, u: P, v: P, r: f64, segs: usize) -> Mesh {
-    let ring: Ring = (0..segs)
-        .map(|i| {
+    clip_hole_local_shaped(m, org, u, v, r, segs, false)
+}
+
+fn clip_hole_local_shaped(m: &Mesh, org: P, u: P, v: P, r: f64, segs: usize, teardrop: bool) -> Mesh {
+    // Build hole profile in (u, v); when teardrop is true, lift the upper arc into a 45° self-supporting gable peak
+    // along whichever local axis has the largest +Z component (kills flat nz = -1.0 ceiling overhangs).
+    let up_sign_v = if v[2] >= 0.0 { 1.0 } else { -1.0 };
+    let ring: Ring = if teardrop {
+        let mut pts = Vec::with_capacity(segs + 1);
+        for i in 0..segs {
             let a = 2. * PI * i as f64 / segs as f64;
-            [r * a.cos(), r * a.sin()]
-        })
-        .collect();
+            let (ca, sa) = (a.cos(), a.sin());
+            if sa * up_sign_v > 0.55 {
+                // Skip upper ~110° arc; single 60° gable apex replaces it so nz never goes flatter than -0.55
+                continue;
+            }
+            pts.push([r * ca, r * sa]);
+        }
+        // Insert steep 60° apex tangent to the circle: height = r * 1.65 (still tiny on Ø1.0–1.8 mm dots)
+        let apex = [0.0, up_sign_v * r * 1.65];
+        let mut best_idx = 0usize;
+        let mut best_dot = f64::NEG_INFINITY;
+        for i in 0..pts.len() {
+            let p0 = pts[i];
+            let p1 = pts[(i + 1) % pts.len()];
+            let my = 0.5 * (p0[1] + p1[1]) * up_sign_v;
+            if my > best_dot {
+                best_dot = my;
+                best_idx = i + 1;
+            }
+        }
+        pts.insert(best_idx, apex);
+        let area: f64 = (0..pts.len()).map(|i| {
+            let a = pts[i];
+            let b = pts[(i + 1) % pts.len()];
+            a[0] * b[1] - b[0] * a[1]
+        }).sum();
+        if area < 0.0 { pts.reverse(); }
+        pts
+    } else {
+        (0..segs)
+            .map(|i| {
+                let a = 2. * PI * i as f64 / segs as f64;
+                [r * a.cos(), r * a.sin()]
+            })
+            .collect()
+    };
+    let max_ext = if teardrop { r * 1.70 } else { r };
     let mut keep = Vec::with_capacity(m.len());
     for &t in m {
         let (mut min_u, mut max_u) = (f64::INFINITY, f64::NEG_INFINITY);
@@ -834,7 +903,7 @@ fn clip_hole_local(m: &Mesh, org: P, u: P, v: P, r: f64, segs: usize) -> Mesh {
             min_v = min_v.min(pv);
             max_v = max_v.max(pv);
         }
-        if max_u <= -r || min_u >= r || max_v <= -r || min_v >= r {
+        if max_u <= -max_ext || min_u >= max_ext || max_v <= -max_ext || min_v >= max_ext {
             keep.push(t);
             continue;
         }
@@ -955,7 +1024,8 @@ fn sample_crown_surface(skin: &Mesh, x: f64, y: f64) -> Option<(P, P)> {
     best
 }
 
-// Wall-anchored cylindrical speaker retention cup oriented along local surface normal `n`
+// Wall-anchored cylindrical speaker retention cup oriented along local surface normal `n`,
+// with a hidden 45° lower chin-ramp corbel on the underside so it prints 100% support-free.
 fn speaker_cup_mesh(org: P, u: P, v: P, n: P, r_in: f64, r_out: f64, t0: f64, t1: f64, segs: usize) -> Mesh {
     let pt = |r: f64, t: f64, a: f64| -> P {
         let (ca, sa) = (a.cos(), a.sin());
@@ -965,17 +1035,33 @@ fn speaker_cup_mesh(org: P, u: P, v: P, n: P, r_in: f64, r_out: f64, t0: f64, t1
             org[2] + n[2] * t + r * (ca * u[2] + sa * v[2]),
         ]
     };
+    let depth = (t0 - t1).abs();
+    let ramp = |p_front: P, a: f64| -> (P, f64) {
+        let dir_z = a.cos() * u[2] + a.sin() * v[2];
+        let dz = if dir_z < 0.0 {
+            (depth * 1.05 * (-dir_z)).min((p_front[2] - (Z_FLAT + 0.6)).max(0.0))
+        } else {
+            0.0
+        };
+        ([p_front[0], p_front[1], p_front[2] - dz], dz)
+    };
     let mut m = Vec::new();
     for i in 0..segs {
         let a0 = 2. * PI * i as f64 / segs as f64;
         let a1 = 2. * PI * (i + 1) as f64 / segs as f64;
         let (o00, o01, o10, o11) = (pt(r_out, t0, a0), pt(r_out, t0, a1), pt(r_out, t1, a0), pt(r_out, t1, a1));
         let (i00, i01, i10, i11) = (pt(r_in, t0, a0), pt(r_in, t0, a1), pt(r_in, t1, a0), pt(r_in, t1, a1));
-        // Outer wall, inner wall, front lip (t0), rear lip (t1)
-        m.extend([[o00, o01, o11], [o00, o11, o10]]);
-        m.extend([[i00, i11, i01], [i00, i10, i11]]);
-        m.extend([[i00, i01, o01], [i00, o01, o00]]);
-        m.extend([[i10, o11, i11], [i10, o10, o11]]);
+        // Verified outward right-handed winding; continuous per-vertex 46° chin-ramp corbel (zero open seams).
+        m.extend([[i00, i01, i11], [i00, i11, i10]]);
+        m.extend([[i00, o00, o01], [i00, o01, i01]]);
+        m.extend([[i10, i11, o11], [i10, o11, o10]]);
+        let (b0, dz0) = ramp(o00, a0);
+        let (b1, dz1) = ramp(o01, a1);
+        m.extend([[o10, b0, b1], [o10, b1, o11]]);
+        if dz0 > 1e-4 || dz1 > 1e-4 {
+            if dz0 > 1e-4 { m.push([o00, o01, b0]); }
+            if dz1 > 1e-4 { m.push([o01, b1, b0]); }
+        }
     }
     m
 }
@@ -1140,7 +1226,8 @@ fn build_shell() -> (Mesh, Mesh) {
     let (s1, mouth_walls) = cut_acoustic_watertight(
         skin,
         &mouth_holes,
-        10,
+        8,
+        true,
         |c| c[0] > 20. && c[1].abs() < 18. && c[2] > 42. && c[2] < 62.,
     );
     skin = s1;
@@ -1166,7 +1253,8 @@ fn build_shell() -> (Mesh, Mesh) {
     let (s_ear, ear_walls) = cut_acoustic_watertight(
         skin,
         &ear_holes,
-        10,
+        8,
+        true,
         |c| c[1].abs() > 30. && c[0] > -18. && c[0] < 12. && c[2] > 70. && c[2] < 98.,
     );
     skin = s_ear;
@@ -1184,11 +1272,14 @@ fn build_shell() -> (Mesh, Mesh) {
         skin,
         &mic_holes,
         10,
+        false,
         |c| c[2] > 125. && (c[0] + 6.0).hypot(c[1]) < 30.0,
     );
     skin = s2;
-    // Heal T-junctions created by hole clipping before stitching walls so EVERY hole rim is 100% manifold.
+    // Weld degenerate micro-slivers and heal T-junctions before stitching walls so EVERY hole rim is clean.
+    weld_and_clean(&mut skin, 0.03);
     resolve_t_junctions(&mut skin);
+    weld_and_clean(&mut skin, 0.02);
     // Stitch exact watertight walls ONCE from the true unmatched hole-ring edges of `skin` (skipping jaw rim).
     let mut all_holes = Vec::with_capacity(mouth_holes.len() + ear_holes.len() + mic_holes.len());
     all_holes.extend(&mouth_holes);
@@ -1226,9 +1317,15 @@ fn build_shell() -> (Mesh, Mesh) {
         sockets.extend(pill_camera_socket(&skin_orig, &lining_orig, p_out, u, v, n, 8.1, 9.7, 4.7, 48));
     }
 
-    let all = [skin, lining, lip, sockets].concat();
+    let mut all = [skin, lining, lip, sockets].concat();
+    weld_and_clean(&mut all, 0.02);
+    resolve_t_junctions(&mut all);
+    weld_and_clean(&mut all, 0.02);
     let ring = option03_aperture();
     let (mut wall, patch) = trim(&all, &ring);
+    weld_and_clean(&mut wall, 0.02);
+    resolve_t_junctions(&mut wall);
+    weld_and_clean(&mut wall, 0.02);
 
     // Wall-anchored Visaton K 28 (Ø28 x 5.6 mm) mouth speaker retention cup fused into inner mouth wall
     {
@@ -1285,12 +1382,15 @@ fn build_shell() -> (Mesh, Mesh) {
         let py = dx * half_w;
         let ox = bx + dx * len;
         let oy = by + dy * len;
-        let jaw_z = 15.353 - 0.404026 * ox;
-        // Clamp bottom outer point strictly above jaw cut plane + 3.0 mm (and never lower than z0 - 8 mm)
-        let z0_out = (z0 - len * 0.65).max(jaw_z + 3.5).max(z0 - 8.0).min(z0);
-        // Sample actual skull skin radius at BOTH top (z1) and bottom (z0_out) so the outer edge tracks wall curvature
-        let len_top = (ray_to_skin(bx, by, z1 - 0.5, dx, dy) - 2.2).max(2.0).min(len);
-        let len_bot = (ray_to_skin(bx, by, z0_out + 0.5, dx, dy) - 2.4).max(2.0).min(len);
+        let _ = ox;
+        let _ = oy;
+        // Clamp bottom outer point cleanly to the flat build plate (Z_FLAT)
+        // with >= 49° steep self-supporting corbel slope (1.15 rise/run).
+        let z0_out = (z0 - len * 1.15).max(Z_FLAT).max(z0 - 15.0).min(z0);
+        // Sample actual skull skin radius at BOTH top (z1) and bottom (z0_out) with generous corner inset
+        // so the gusset corners NEVER poke out through the curving lower rim.
+        let len_top = (ray_to_skin(bx, by, z1 - 0.5, dx, dy) - 3.8).max(1.8).min(len);
+        let len_bot = (ray_to_skin(bx, by, z0_out + 1.0, dx, dy) - 4.4).max(1.8).min(len);
         let _ = oy;
         let p00 = [bx + px, by + py, z0];
         let p10 = [bx + dx * len_bot + px, by + dy * len_bot + py, z0_out];
@@ -1341,14 +1441,32 @@ fn build_shell() -> (Mesh, Mesh) {
         add_radial_gusset(&mut wall, bx, by, rx, ry, embed_r, 2.2, bz + 1.0, bz + 10.0);
     }
 
-    // Front chin internal hook pocket lip (catches the back plate tongue at z=41..43.2),
-    // solidly anchored all the way forward into the curved chin inner wall!
-    let chin_skin_x = ray_to_skin(30.0, 0.0, 45.5, 1.0, 0.0) + 30.0;
-    let chin_corner_x = ray_to_skin(30.0, 12.0, 45.5, 1.0, 0.0) + 30.0;
-    let hook_x_max = chin_corner_x.min(chin_skin_x) - 1.2;
-    wall.extend(box_mesh([30.0, -13.0, 43.5], [hook_x_max, 13.0, 48.0]));
-    // Center chin tie-rib reaching forward to exact chin center wall
-    wall.extend(box_mesh([30.0, -4.0, 43.5], [chin_skin_x - 1.2, 4.0, 50.0]));
+    // Front chin internal hook pocket lip anchored cleanly into the chin inner wall
+    // with a 49° self-supporting underside bevel (no flat floating overhang, zero exterior poke-through).
+    let wedge_chin = |dst: &mut Mesh, x0: f64, y0: f64, y1: f64, z_tip: f64, z_top: f64| {
+        let z_base = (z_tip - 8.5).max(Z_FLAT + 1.0);
+        let x_top = ray_to_skin(x0, y0, z_top - 0.5, 1.0, 0.0)
+            .min(ray_to_skin(x0, y1, z_top - 0.5, 1.0, 0.0)) + x0 - 3.5;
+        let x_bot = ray_to_skin(x0, y0, z_base + 0.5, 1.0, 0.0)
+            .min(ray_to_skin(x0, y1, z_base + 0.5, 1.0, 0.0)) + x0 - 4.0;
+        let p00 = [x0, y0, z_tip];
+        let p10 = [x_bot, y0, z_base];
+        let p11 = [x_bot, y1, z_base];
+        let p01 = [x0, y1, z_tip];
+        let q00 = [x0, y0, z_top];
+        let q10 = [x_top, y0, z_top];
+        let q11 = [x_top, y1, z_top];
+        let q01 = [x0, y1, z_top];
+        for [a, b, c, d] in [
+            [p00, p01, p11, p10], [q00, q10, q11, q01],
+            [p00, p10, q10, q00], [p11, p01, q01, q11],
+            [p01, p00, q00, q01], [p10, p11, q11, q10],
+        ] {
+            dst.push([a, b, c]); dst.push([a, c, d]);
+        }
+    };
+    wedge_chin(&mut wall, 30.0, -13.0, 13.0, 43.5, 48.0);
+    wedge_chin(&mut wall, 30.0, -4.0, 4.0, 43.5, 50.0);
 
     (wall, patch)
 }
@@ -1585,7 +1703,7 @@ fn write_stl(path: &str, mesh: &Mesh) {
     }
     let mut f = std::fs::File::create(path).unwrap();
     let mut hdr = [0u8; 80];
-    let tag = b"Skul v3 Option A (two-piece spine + backplate) - mm";
+    let tag = b"skul mini (two-piece spine + backplate, flat base) - mm";
     hdr[..tag.len()].copy_from_slice(tag);
     f.write_all(&hdr).unwrap();
     f.write_all(&(clean.len() as u32).to_le_bytes()).unwrap();

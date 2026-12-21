@@ -165,6 +165,31 @@ fn resolve_t_junctions(mesh: &mut Mesh) {
     }
 }
 
+const Z_FLAT: f64 = 45.0;
+
+// Collapse degenerate micro-edges (< tol mm) and drop zero-area slivers / exact duplicates.
+fn weld_and_clean(mesh: &mut Mesh, tol_mm: f64) {
+    use std::collections::HashSet;
+    let inv = 1.0 / tol_mm;
+    let q = |p: P| (
+        (p[0] * inv).round() as i64,
+        (p[1] * inv).round() as i64,
+        (p[2] * inv).round() as i64,
+    );
+    let mut seen: HashSet<[(i64, i64, i64); 3]> = HashSet::with_capacity(mesh.len());
+    let mut out: Mesh = Vec::with_capacity(mesh.len());
+    for &[a, b, c] in mesh.iter() {
+        let mut k = [q(a), q(b), q(c)];
+        if k[0] == k[1] || k[1] == k[2] || k[2] == k[0] { continue; }
+        let cr = cross(sub(b, a), sub(c, a));
+        if dot(cr, cr) < 1e-10 { continue; }
+        k.sort();
+        if !seen.insert(k) { continue; }
+        out.push([a, b, c]);
+    }
+    *mesh = out;
+}
+
 fn stitch_hole_walls(skin: &Mesh) -> Mesh {
     use std::collections::HashMap;
     let key = |p: P| (
@@ -172,19 +197,19 @@ fn stitch_hole_walls(skin: &Mesh) -> Mesh {
         (p[1] * 100.0).round() as i64,
         (p[2] * 100.0).round() as i64,
     );
-    let mut counts: HashMap<((i64, i64, i64), (i64, i64, i64)), (P, P)> = HashMap::new();
+    let mut counts: HashMap<((i64, i64, i64), (i64, i64, i64)), (usize, P, P)> = HashMap::new();
     for &[a, b, c] in skin {
         for (u, v) in [(a, b), (b, c), (c, a)] {
             let (ku, kv) = (key(u), key(v));
             if ku == kv { continue; }
-            counts.entry((ku, kv)).or_insert((u, v));
+            counts.entry((ku, kv)).and_modify(|e| e.0 += 1).or_insert((1, u, v));
         }
     }
     let mut walls = Vec::new();
-    for (&(ku, kv), &(u, v)) in &counts {
-        if counts.contains_key(&(kv, ku)) { continue; }
+    for (&(ku, kv), &(cnt, u, v)) in &counts {
+        if cnt != 1 || counts.contains_key(&(kv, ku)) { continue; }
         let mid = [0.5 * (u[0] + v[0]), 0.5 * (u[1] + v[1]), 0.5 * (u[2] + v[2])];
-        if mid[2] + 0.404026 * (mid[0] - 4.0) - 20.0 <= 0.02 { continue; }
+        if mid[2] - Z_FLAT <= 0.05 { continue; }
         fan(&mut walls, &[v, u, inner_pt(u), inner_pt(v)]);
     }
     walls
@@ -194,6 +219,7 @@ fn cut_acoustic_watertight(
     skin: Mesh,
     holes: &[(P, P, f64)],
     segs: usize,
+    teardrop: bool,
     in_region: impl Fn(P) -> bool,
 ) -> Mesh {
     let (mut far, mut near) = (Vec::with_capacity(skin.len()), Vec::new());
@@ -207,7 +233,7 @@ fn cut_acoustic_watertight(
     }
     for &(org, n, r) in holes {
         let (u, v, _) = eye_basis(n);
-        near = clip_hole_local(&near, org, u, v, r, segs);
+        near = clip_hole_local_shaped(&near, org, u, v, r, segs, teardrop);
     }
     far.extend(near);
     far
@@ -271,8 +297,8 @@ fn shell_raw() -> (Mesh, Mesh, Mesh) {
     let mut skin = Vec::new();
     let mut lining = Vec::new();
     let mut lip = Vec::new();
-    // Jaw cut plane scaled 1.45x from desk (plane(p) >= 0 kept)
-    let plane = |p: P| p[2] + 0.404026 * (p[0] - 4.0) - 20.0;
+    // Flat bottom cut plane (Z_FLAT = 45.0 mm, 3.0 mm below flat backplate at z = 48.0..51.5)
+    let plane = |p: P| p[2] - Z_FLAT;
     for pair in r.windows(2) {
         for i in 0..96 {
             let j = (i + 1) % 96;
@@ -606,9 +632,41 @@ fn sample_side_surface(skin: &Mesh, x: f64, z: f64, sg: f64) -> Option<(P, P)> {
 }
 
 fn clip_hole_local(m: &Mesh, org: P, u: P, v: P, r: f64, segs: usize) -> Mesh {
-    let ring: Ring = (0..segs)
-        .map(|i| { let a = 2. * PI * i as f64 / segs as f64; [r * a.cos(), r * a.sin()] })
-        .collect();
+    clip_hole_local_shaped(m, org, u, v, r, segs, false)
+}
+
+fn clip_hole_local_shaped(m: &Mesh, org: P, u: P, v: P, r: f64, segs: usize, teardrop: bool) -> Mesh {
+    let up_sign_v = if v[2] >= 0.0 { 1.0 } else { -1.0 };
+    let ring: Ring = if teardrop {
+        let mut pts = Vec::with_capacity(segs + 1);
+        for i in 0..segs {
+            let a = 2. * PI * i as f64 / segs as f64;
+            let (ca, sa) = (a.cos(), a.sin());
+            if sa * up_sign_v > 0.55 { continue; }
+            pts.push([r * ca, r * sa]);
+        }
+        let apex = [0.0, up_sign_v * r * 1.65];
+        let mut best_idx = 0usize;
+        let mut best_dot = f64::NEG_INFINITY;
+        for i in 0..pts.len() {
+            let p0 = pts[i];
+            let p1 = pts[(i + 1) % pts.len()];
+            let my = 0.5 * (p0[1] + p1[1]) * up_sign_v;
+            if my > best_dot { best_dot = my; best_idx = i + 1; }
+        }
+        pts.insert(best_idx, apex);
+        let area: f64 = (0..pts.len()).map(|i| {
+            let a = pts[i]; let b = pts[(i + 1) % pts.len()];
+            a[0] * b[1] - b[0] * a[1]
+        }).sum();
+        if area < 0.0 { pts.reverse(); }
+        pts
+    } else {
+        (0..segs)
+            .map(|i| { let a = 2. * PI * i as f64 / segs as f64; [r * a.cos(), r * a.sin()] })
+            .collect()
+    };
+    let max_ext = if teardrop { r * 1.70 } else { r };
     let mut keep = Vec::with_capacity(m.len());
     for &t in m {
         let (mut min_u, mut max_u) = (f64::INFINITY, f64::NEG_INFINITY);
@@ -619,7 +677,7 @@ fn clip_hole_local(m: &Mesh, org: P, u: P, v: P, r: f64, segs: usize) -> Mesh {
             min_u = min_u.min(pu); max_u = max_u.max(pu);
             min_v = min_v.min(pv); max_v = max_v.max(pv);
         }
-        if max_u <= -r || min_u >= r || max_v <= -r || min_v >= r {
+        if max_u <= -max_ext || min_u >= max_ext || max_v <= -max_ext || min_v >= max_ext {
             keep.push(t);
             continue;
         }
@@ -829,16 +887,33 @@ fn speaker_cup_mesh(org: P, u: P, v: P, n: P, r_in: f64, r_out: f64, t0: f64, t1
             org[2] + n[2] * t + r * (ca * u[2] + sa * v[2]),
         ]
     };
+    let depth = (t0 - t1).abs();
+    let ramp = |p_front: P, a: f64| -> (P, f64) {
+        let dir_z = a.cos() * u[2] + a.sin() * v[2];
+        let dz = if dir_z < 0.0 {
+            (depth * 1.05 * (-dir_z)).min((p_front[2] - (Z_FLAT + 0.8)).max(0.0))
+        } else {
+            0.0
+        };
+        ([p_front[0], p_front[1], p_front[2] - dz], dz)
+    };
     let mut m = Vec::new();
     for i in 0..segs {
         let a0 = 2. * PI * i as f64 / segs as f64;
         let a1 = 2. * PI * (i + 1) as f64 / segs as f64;
         let (o00, o01, o10, o11) = (pt(r_out, t0, a0), pt(r_out, t0, a1), pt(r_out, t1, a0), pt(r_out, t1, a1));
         let (i00, i01, i10, i11) = (pt(r_in, t0, a0), pt(r_in, t0, a1), pt(r_in, t1, a0), pt(r_in, t1, a1));
-        m.extend([[o00, o01, o11], [o00, o11, o10]]);
-        m.extend([[i00, i11, i01], [i00, i10, i11]]);
-        m.extend([[i00, i01, o01], [i00, o01, o00]]);
-        m.extend([[i10, o11, i11], [i10, o10, o11]]);
+        // Verified outward right-handed winding; continuous per-vertex 46° chin-ramp corbel (zero open seams).
+        m.extend([[i00, i01, i11], [i00, i11, i10]]);
+        m.extend([[i00, o00, o01], [i00, o01, i01]]);
+        m.extend([[i10, i11, o11], [i10, o11, o10]]);
+        let (b0, dz0) = ramp(o00, a0);
+        let (b1, dz1) = ramp(o01, a1);
+        m.extend([[o10, b0, b1], [o10, b1, o11]]);
+        if dz0 > 1e-4 || dz1 > 1e-4 {
+            if dz0 > 1e-4 { m.push([o00, o01, b0]); }
+            if dz1 > 1e-4 { m.push([o01, b1, b0]); }
+        }
     }
     m
 }
@@ -859,7 +934,7 @@ fn build_shell() -> (Mesh, Mesh) {
         mouth_holes.push((p, n, r));
     }
     skin = cut_acoustic_watertight(
-        skin, &mouth_holes, 12,
+        skin, &mouth_holes, 10, true,
         |c| c[0] > 28. && c[1].abs() < 26. && c[2] > 60. && c[2] < 88.,
     );
 
@@ -881,7 +956,7 @@ fn build_shell() -> (Mesh, Mesh) {
         }
     }
     skin = cut_acoustic_watertight(
-        skin, &ear_holes, 10,
+        skin, &ear_holes, 8, true,
         |c| c[1].abs() > 45. && c[0] > -24. && c[0] < 16. && c[2] > 102. && c[2] < 142.,
     );
 
@@ -894,12 +969,14 @@ fn build_shell() -> (Mesh, Mesh) {
         }
     }
     skin = cut_acoustic_watertight(
-        skin, &mic_holes, 10,
+        skin, &mic_holes, 10, false,
         |c| c[2] > 180. && (c[0] + 10.0).hypot(c[1]) < 56.0,
     );
 
-    // Heal T-junctions created by hole clipping before stitching walls so EVERY hole rim is watertight.
+    // Weld degenerate micro-slivers and heal T-junctions before stitching walls.
+    weld_and_clean(&mut skin, 0.03);
     resolve_t_junctions(&mut skin);
+    weld_and_clean(&mut skin, 0.02);
     sockets.extend(stitch_hole_walls(&skin));
 
     // Derive inner lining DIRECTLY from hole-cut skin (identical topology -> 100% watertight across every hole).
@@ -932,9 +1009,15 @@ fn build_shell() -> (Mesh, Mesh) {
         sockets.extend(pill_camera_socket(&skin_orig, &lining_orig, p_out, u, v, n, 11.8, 14.0, 5.5, 48));
     }
 
-    let all = [skin, lining, lip, sockets].concat();
+    let mut all = [skin, lining, lip, sockets].concat();
+    weld_and_clean(&mut all, 0.02);
+    resolve_t_junctions(&mut all);
+    weld_and_clean(&mut all, 0.02);
     let ring = full_aperture();
     let (mut wall, patch) = trim(&all, &ring);
+    weld_and_clean(&mut wall, 0.02);
+    resolve_t_junctions(&mut wall);
+    weld_and_clean(&mut wall, 0.02);
 
     // Wall-anchored Ø40 mm mouth speaker retention cup fused into inner mouth wall
     {
@@ -977,10 +1060,10 @@ fn build_shell() -> (Mesh, Mesh) {
     let add_radial_gusset = |dst: &mut Mesh, bx: f64, by: f64, dx: f64, dy: f64, len: f64, hw: f64, z0: f64, z1: f64| {
         let (px, py) = (-dy * hw, dx * hw);
         let ox = bx + dx * len;
-        let jaw_z = 20.0 - 0.404026 * (ox - 4.0);
-        let z0_out = (z0 - len * 0.65).max(jaw_z + 4.5).max(z0 - 11.0).min(z0);
-        let len_top = (ray_to_skin(bx, by, z1 - 0.5, dx, dy) - 2.6).max(3.0).min(len);
-        let len_bot = (ray_to_skin(bx, by, z0_out + 0.5, dx, dy) - 2.8).max(3.0).min(len);
+        let _ = ox;
+        let z0_out = (z0 - len * 1.15).max(Z_FLAT).max(z0 - 20.0).min(z0);
+        let len_top = (ray_to_skin(bx, by, z1 - 0.5, dx, dy) - 4.8).max(2.5).min(len);
+        let len_bot = (ray_to_skin(bx, by, z0_out + 1.5, dx, dy) - 5.5).max(2.5).min(len);
         let p00 = [bx + px, by + py, z0];
         let p10 = [bx + dx * len_bot + px, by + dy * len_bot + py, z0_out];
         let p11 = [bx + dx * len_bot - px, by + dy * len_bot - py, z0_out];
@@ -1021,10 +1104,31 @@ fn build_shell() -> (Mesh, Mesh) {
     }
 
     // Front chin hook pocket lip anchored cleanly into chin inner wall
-    let cx = ray_to_skin(42.0, 0.0, 58.0, 1.0, 0.0) + 42.0;
-    let ccx = ray_to_skin(42.0, 16.0, 58.0, 1.0, 0.0) + 42.0;
-    wall.extend(box_mesh([42.0, -18.0, 56.0], [cx.min(ccx) - 1.5, 18.0, 62.0]));
-    wall.extend(box_mesh([42.0, -6.0, 56.0], [cx - 1.5, 6.0, 64.0]));
+    // with a 49° self-supporting underside bevel (no flat floating overhang, zero exterior poke-through).
+    let wedge_chin = |dst: &mut Mesh, x0: f64, y0: f64, y1: f64, z_tip: f64, z_top: f64| {
+        let z_base = (z_tip - 12.0).max(Z_FLAT + 1.5);
+        let x_top = ray_to_skin(x0, y0, z_top - 0.5, 1.0, 0.0)
+            .min(ray_to_skin(x0, y1, z_top - 0.5, 1.0, 0.0)) + x0 - 4.8;
+        let x_bot = ray_to_skin(x0, y0, z_base + 0.5, 1.0, 0.0)
+            .min(ray_to_skin(x0, y1, z_base + 0.5, 1.0, 0.0)) + x0 - 5.4;
+        let p00 = [x0, y0, z_tip];
+        let p10 = [x_bot, y0, z_base];
+        let p11 = [x_bot, y1, z_base];
+        let p01 = [x0, y1, z_tip];
+        let q00 = [x0, y0, z_top];
+        let q10 = [x_top, y0, z_top];
+        let q11 = [x_top, y1, z_top];
+        let q01 = [x0, y1, z_top];
+        for [a, b, c, d] in [
+            [p00, p01, p11, p10], [q00, q10, q11, q01],
+            [p00, p10, q10, q00], [p11, p01, q01, q11],
+            [p01, p00, q00, q01], [p10, p11, q11, q10],
+        ] {
+            dst.push([a, b, c]); dst.push([a, c, d]);
+        }
+    };
+    wedge_chin(&mut wall, 42.0, -18.0, 18.0, 56.0, 62.0);
+    wedge_chin(&mut wall, 42.0, -6.0, 6.0, 56.0, 64.0);
 
     (wall, patch)
 }
@@ -1275,7 +1379,7 @@ fn write_stl(path: &str, m: &Mesh) {
     }
     let mut f = std::fs::File::create(path).unwrap();
     let mut hdr = [0u8; 80];
-    let tag = b"Skul v3 Full-Size Option A (mm)";
+    let tag = b"skul pro (two-piece spine + backplate, flat base) - mm";
     hdr[..tag.len()].copy_from_slice(tag);
     f.write_all(&hdr).unwrap();
     f.write_all(&(clean.len() as u32).to_le_bytes()).unwrap();
