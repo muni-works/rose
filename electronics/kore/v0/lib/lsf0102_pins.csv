@@ -1,0 +1,10 @@
+# TI SDLS972B Table 4-1 (DCU VSSOP-8)
+pin,name
+1,GND
+2,VREF_A
+3,A1
+4,A2
+5,B2
+6,B1
+7,VREF_B
+8,EN

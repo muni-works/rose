@@ -1,0 +1,10 @@
+# Haoyu HYM8563 datasheet (LCSC C155754) pin table; same as PCF8563/BM8563
+pin,name
+1,OSCI
+2,OSCO
+3,INT
+4,VSS
+5,SDA
+6,SCL
+7,CLKOUT
+8,VDD

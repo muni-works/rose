@@ -1,0 +1,1 @@
+{"name": "Micron_TFBGA-315_12.4x15mm", "descr": "LPDDR5 315-ball TFBGA 12.4x15.0 mm [S Micron]; pitch 0.8 (cols) x 0.65 (rows) [E: 15x0.8 and 21x0.65 fit the 12.4x15 body, read Fig.14 before layout]", "px": 0.8, "py": 0.65, "pad": 0.30, "w": 12.4, "h": 15.0}
