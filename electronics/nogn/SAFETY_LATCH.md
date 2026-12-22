@@ -89,24 +89,26 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 
 **Three failed starts, not ten, since 2026-12-22.** The coordinator allowed ten as provisional: "until audit and multisim have checked the short that only conducts above about 20 V and `Q44`'s safe area. If either isn't shown harmless, it goes back to 3." audit has checked the first and doesn't accept it as harmless. The number is one named value, `STARTS` in `tools/latch_rules.rs`. **The price:** a neck contact that is loose for half a minute can lock a healthy head until service has looked at it.
 
-**Now the question goes in steps up to the full voltage of the neck** (audit's idea, coordinator's yes to one more FET, 2026-12-22). After the clean 8 ms pulse `Q44` closes until `VWIDE` is at 20 V, then 25, 30 and so on up to the neck voltage, at the top three times more, 4, 8 and 12 ms longer. Each time it opens, and `VWIDE` has to hold: 0.5 V lost at most after 3 ms, 7 % after 40 ms. One repeat, then a failed start.
+**Now the question goes in steps up to the full voltage of the neck** (audit's idea, coordinator's yes to one more FET, 2026-12-22). After the clean 8 ms pulse `Q44` closes until `VWIDE` is at 20 V, then 25, 30 and so on up to the neck voltage, at the top three times more, 4, 8 and 12 ms longer. Each time it opens, and `VWIDE` has to hold: 0.5 V lost at most after 3 ms, 7 % after 40 ms. A fall ends it at once: a failed start. Only "held, but never got there" is repeated once.
 
 - **`Q76` holds the converter off meanwhile** (`WB_HOLD`, PA7). `U32`'s own block ends at 2.5 V across `Q44`.
 - **It never waits for a voltage longer than the gate needs.** Without that a short that holds `VWIDE` just under the target drew up to 35 J in the model.
 - **The dividers for 48 V and `VWIDE` are both 0.1 %,** so the two readings are about 0.5 % apart **[C]**.
 - **12 V gone while 48 V is there:** after 10 ms `Q44` opens and the question starts again, with a pack too. Before, a 26 Ω short that came up while running drew 130 W for up to 4 s, about 520 J.
-- Costs a good start about 1.2 s. If `VWIDE` is still charged, up to 3.5 s more.
+- **A neck voltage that moves says nothing** (audit, 2026-12-22). Moved by more than 0.3 V during a step: open, same step again. After 8 of them or 5 s: "supply not steady", open for 20 s, then 40, 80 and so on up to 10 minutes. **Not counted,** but the tenth round in a row is: a short could move the neck itself. In the model good parts never failed with the neck sagging by up to 6 V. **At 5 sags a second or more they don't get through,** the head then waits. How steady the neck really is has to be measured (bench row 124).
+- **Cut off in the middle by a bad contact:** not counted. From the fourth time on the same growing pauses, 15 in the first hour in the model. The number is reported.
+- Costs a good start about 1.5 s, 1.8 s with a sagging neck. If `VWIDE` is still charged, up to 3.5 s more.
 
 Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V never comes, a thinned set of corners **[C]**:
 
 | The short conducts above | Found before the full closing | Heat in the short, worst | Highest power |
 |---|---|---|---|
 | 10 to 26 V | always | 0.16 J | 42 W |
-| 30 to 45 V | always | 0.6 J | 109 W |
-| 48 to 59.5 V | always | 0.6 J | 128 W |
+| 30 to 45 V | always | 0.5 J | 109 W |
+| 48 to 59.5 V | always | 0.8 J | 128 W |
 | 60.5 V, half a volt under the neck's | 83 of 104 | **2.0 J** | 37 W |
 
-**What's left:** a short that starts to conduct within the last half volt under the neck voltage of that moment.
+**What's left:** a short that starts to conduct within the last half volt under the neck voltage of that moment: 2 J, acceptable to the audit on paper. **If the neck sags during the question and rises later, that half volt becomes the size of the sag:** in the model 12 of 1,440 such cases got to the full closing, 2.1 J at most in 20 s.
 
 **`Q76` itself broken:**
 
@@ -114,7 +116,7 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 - **Open:** the converter starts during a step, `V12` moves, `Q44` opens at once, `V12` 6.2 V at most in the model. Three times, then blocked like a shorted `Q1`. The service text names it too.
 - `WB_HOLD` stuck low is the same as open. Stuck high is the same as shorted.
 
-**`Q44`'s safe area, read by the audit:** 28 W at 58 V is 0.48 A. TI's typical curve gives about 0.57 A for 10 ms at a case of 85 °C, so **about 1.2 times.** Condition: no closing with the board over 85 °C at `Q44`. multisim runs the 15 Ω case hot. The steps are new since then, audit hasn't read them.
+**`Q44`'s safe area, read by the audit:** 28 W at 58 V is 0.48 A. TI's typical curve gives about 0.57 A for 10 ms at a case of 85 °C, so **about 1.2 times.** Condition: no closing with the board over 85 °C at `Q44`. For the steps up to 61 V the audit counts 1.1 to 1.2 times. multisim runs the 15 Ω case and the worst step hot, several in a row.
 
 **What's near these parts if one burns through:**
 
@@ -132,17 +134,43 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 - `Q44` stuck on is found at every start (trip test) and stops the start. Nothing on this board can then take the voltage away.
 - **First line, no part here (nerv, on paper, two rules in its program):** over 90 W for 50 ms, or more than 0.3 A while the head reports "48 V held off" or says nothing at all: port 5 off, and it stays off. nerv measures both itself, so it doesn't matter whether our 3.3 V is there.
 - **Not enough alone:** both are one program in one processor. A lower fixed limit in hardware can't tell the fault from a healthy head: 2.2 A is what a head draws at 33 V.
-- **Second line, wanted by the coordinator, not drawn:** pull `SEAT1` to ground, in hardware. nerv answered two things that need a decision first: **the neck motors go limp with it** (port 6), and **port 5 comes back as soon as `SEAT1` is let go.** What it would have to look like:
-  - Supplied from the 48 V in front of `Q44`, so it works without 12 V, 3.3 V and `U36`.
-  - Acts when nerv wants the head on, `U32` is told to be off, and `VWIDE` doesn't fall 6 V below the neck voltage. That for 0.5 to 0.9 s. On a normal switch-off `VWIDE` has fallen that far after 0.41 s at the latest (33 V, 19 µF) **[C]**.
-  - Possible false alarms: a broken part in this circuit itself, or `VWIDE` fed from somewhere. Not counted out yet.
+- **Second line, in hardware: ordered by the coordinator for the first version of both boards** (2026-12-22, hart wants it before any cells). **Proposed below, not drawn:** nerv has to agree, multisim checks the 1 s, audit reads it, then it's drawn.
 - **Test at every start** (nerv agrees): nerv switches port 5 off, sees it fall under 10 V, the head confirms. It has to come before the computer starts, because a head without a pack loses its supply.
+
+#### Proposal: the head asks nerv to cut its port, in hardware
+
+**Signal: `SEAT1` to ground.** nerv's `U33` then opens port 5 without its processor, and `U43` keeps it off after `SEAT1` is let go (nerv, from the drawing). A broken wire reads as "head not seated", so port off. Port 6 goes with it: **the neck goes limp,** accepted by the coordinator. **I didn't find a simpler signal that spares the neck motors:** on `EN` a broken wire would look like "all good".
+
+**When:** `Q44` is told to be open, the neck has more than about 28 V, and `VWIDE` still stands over 85 % of it. All that for 0.6 to 0.9 s without a gap.
+
+| Part | Job |
+|---|---|
+| `U57`, LM2901B, four comparators | 1: `VWIDE` against 48 V. 2: 48 V over 28 V. 3: `SW_UV` low, so `Q44` is told to be open. 4: the timer |
+| two dividers, 2 × 475k with 32.4k and 27.4k | they meet at `VWIDE` = 0.85 × 48 V |
+| 10 V zener behind 2 × 6.2k from `V48F` | its own supply, in front of `Q44`. No 12 V, no 3.3 V, no `U36` |
+| 845k and 1 µF | the time. Comparators 1 to 3 hold it empty |
+| `Q77`, BSS123, 100 V, 10k at its gate, 1k at its drain | pulls `SEAT1` down |
+| 100 nF and 1M at the gate, behind a diode | keeps pulling for 58 ms or more after the 48 V has gone. nerv needs 10 |
+| 3.3 V zener in the gate's path | `Q77` stays off while the supply comes up |
+
+- **With `Q1` burning and 3.3 V gone** it still works: without `RUN_OK`, `Q46` pulls `SW_UV` low, fed from the 48 V.
+- **In the model** (`tools/stuck_model.rs`, 1,296 corners): trips after 581 to 929 ms, 30 to 61 V, with 15 Ω behind it or nothing, also with the neck sagging by 4 V. nerv's cut comes on top: 0.16 ms, about 5 ms on today's drawing.
+- **No trip in the model:** normal opening from any voltage, neck sagging or falling 10 %, plug pulled, port 5 off, 48 V back after 0.1 to 2 s, bouncing contact, `Q1Probe`'s steps, normal running.
+- **False trip only through a broken part:** `U57` itself, or its timer. While `Q44` is told to be closed comparator 3 holds the timer empty. How likely that is I haven't calculated. The robot then goes into its sit for "head power lost".
+- **Heat:** 0.05 to 0.2 W in the two 6.2k, always.
+- **`Q77` stuck on:** the head never gets 48 V. **Leaking:** `SEAT1` moves by 3 mV per µA; onsemi's 60 µA is for 125 °C and 100 V.
+- **Not covered:** `Q44` only half shorted with a hard short behind it. `VWIDE` then stays low and `Q44` itself gets hot. Only nerv's current limit sees that (audit).
+- **To nerv it looks like gas** (`SEAT1` at 0 V, `SEAT2` good). Same reaction, so that's fine.
+
+**Test at every start, before port 6 is on, so the neck can't drop.** nerv switches port 5 on with `EN` low. `U36` sees 48 V without `EN` for 0.3 s, after at least 1 s without 48 V, and lifts comparator 1's input from its spare pin 17 through a diode and 1k. The real timer, output and `Q77` then run, and nerv has to see port 5 fall within 1.2 s by itself. After that nerv switches it on again with `EN` high. Didn't fall: no start, message. Only the upper divider on `VWIDE` isn't in that test. **Doesn't work without nerv's program,** and needs nerv's yes.
+
+**Port 5 off because nerv cut it** looks like a pulled plug here, so it isn't counted as a failed start. That's only fine because the port stays off until a person has looked (audit).
 
 **Blocked means:** `Q44` stays open. With a pack the head runs on from it, says "`Q1`, `U3`, `C905` or `Q76`, service needed" and can't charge. Without one it's off. **Nothing a user can do ends it:** not the button, not the plug, not time, not a power cut (300,000 events in the model, a third cut in the middle).
 
-**Service clears it without a pack,** in this order: head off its neck and pack, `Q1`, `U3` and `C905` checked, ohms measured from `VWIDE` to `WB_SW`. 10 kΩ or more: write that figure with a programmer on `TP1` to `TP3` (`Log::service`). Less isn't accepted, and nothing is written if nothing is blocked. The next start asks again by itself, so a wrong figure only leads to the next block. The same step ends the three failed starts. The programmer's tool isn't written.
+**Service clears it without a pack,** in this order: head off its neck and pack, `Q1`, `U3` and `C905` checked, ohms measured from `VWIDE` to `WB_SW`. 10 kΩ or more: write that figure with a programmer on `TP1` to `TP3` (`Log::service`). Less isn't accepted, and nothing is written if nothing is blocked. The next start asks again by itself, so a wrong figure only leads to the next block. The same step ends the three failed starts. **With only one or two on the count it does nothing:** those go away after six minutes of good running. The programmer's tool isn't written.
 
-**A head that's off says why: `D70`,** yellow, blinks while 48 V is there: 1 waiting (pause, or robot battery too low), 2 three failed starts, 3 over-voltage, 4 `Q1` shorted, 5 another reason. It hangs on `L48_OUT`, so it can't empty `C890`. Place: under the service cover, within about 10 mm of `D58`, a thin wall between them (skul, not drawn yet). While it flashes and shortly after, the program ignores "hot": it shares `TEST_HOT1`, which pulls the comparator's input (audit). Without 48 V it's dark. nerv only sees that the head doesn't answer.
+**A head that's off says why: `D70`,** yellow, blinks while 48 V is there: 1 waiting (pause, or robot battery too low), 2 three failed starts, 3 over-voltage, 4 `Q1` shorted, 5 another reason. It hangs on `L48_OUT`, so it can't empty `C890`. **It has to be visible from outside without opening anything** (coordinator, 2026-12-22): a clear light guide, about 3 mm, sealed, flush with the shell (skul). So `D70` goes to the back edge of the board, low, in the new placement. While it flashes and shortly after, the program ignores "hot": it shares `TEST_HOT1`, which pulls the comparator's input (audit). Without 48 V it's dark. nerv only sees that the head doesn't answer.
 
 **Failed starts that could be a loose contact: three (above), with a pause of 5 and 10 s between them.** With a higher limit the pause goes on doubling, up to 10 minutes. Only without a pack. After a power cut the same pause runs again from its beginning.
 
@@ -153,7 +181,7 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
   - `U36` reads the plug's enable contact on a pin of its own (PA8, `R1150`). Open, or 48 V under 29.8 V, within half a second of the failure: the contact, not counted.
   - After any drop, any jump of over 3 V or an open enable contact, a head without a pack waits until the supply has been steady for **3 s.** That goes for every plugging in as well.
   - Supply steady and nothing holds behind the switch: counted. Unclear, such as a break too short to read: counted.
-- **What the user has to know after the lock:** with a pack the head says it. Without one it can't speak, and nerv has only a printed label with seven codes. Proposed for the head's code: "Head doesn't start. Look at the yellow light at the back of the head. One flash: push the neck plug in firmly and wait. Two or four: it needs service." kore decides whether it fits.
+- **What the user has to know after the lock:** with a pack the head says it. Without one it can't speak, and nerv has only a printed label with seven codes. kore's label has the text for it (rose#229). **The neck plug is never pushed in or pulled with 48 V on it.**
 - **A pulled plug isn't counted,** except when `U36` itself loses its supply or resets in the middle of a start.
 
 ### The pack's button

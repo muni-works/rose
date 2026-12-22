@@ -1,5 +1,7 @@
 # Battery swap: how the head switches itself off
 
+**This is for service. Moving a running head from robot to robot is something else (Cam, 2026-12-22), see [PEDESTAL.md](PEDESTAL.md).**
+
 **A plan. No software exists, nothing is tested.** Whoever writes the head's software builds from this page. Until then the pack's own button is the way (coordinator, 2026-12-22).
 
 **The idea:** everything is dead before anyone lifts the head. The neck's 48 V goes off first, then the computer, then the pack. Order from hart and nerv, 2026-12-22.
@@ -38,7 +40,7 @@ No fresh data, output off, or a stop is active: the head can't run without the n
 | From, to | What | Details |
 |---|---|---|
 | head to nerv | "battery swap wanted" | bit 3 in the pack message (`HEAD_POWER.md`) |
-| nerv to head | `0x011` (provisional), every 100 ms, 8 bytes | byte 0: bit 0 sit finished, 1 motors off, 2 support confirmed, 3 neck below 10 V, 4 port 5 held off for a swap, 5 neck didn't fall within 3 s. Bytes 1-2 port 5 power in 0.1 W, 3-4 voltage in 10 mV, then version, sequence, checksum. nerv counts 50 ms per µF plus 0.1 s, the head has 19.5 µF at most, so about 1.1 s. nerv calls it a fault after 3 s |
+| nerv to head | `0x011` (provisional), every 100 ms, 8 bytes | byte 0: bit 0 sit finished, 1 motors off, 2 support confirmed, 3 neck below 10 V, 4 port 5 held off for a swap, 5 neck didn't fall within 5 s. Bytes 1-2 port 5 power in 0.1 W, 3-4 voltage in 10 mV, then version, sequence, checksum. nerv counts 50 ms per µF plus 0.1 s, the head has 19.5 µF at most, so about 1.1 s. nerv calls it a fault after 5 s (was 3): with the new checks the voltage can take up to 3.5 s if the converter is off |
 | head to pack | `0x5C`, `0x01`, counter, CRC-8 over the first three | 9600 baud, 5 to 30 ms after the end of the pack's frame, once per frame, counter goes up each time. The pack acts on **two** matching messages within 1 s (hart) |
 | head to pack | the same with `0x00` | cancels |
 | pack to head | state bit 2, "accepted" | byte 26 of the 29-byte frame, every 100 ms |
