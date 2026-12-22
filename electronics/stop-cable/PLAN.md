@@ -67,7 +67,9 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 
 **Contact 1 and contact 2 both shorted make the button useless.** That's why the press test is required.
 
-**nerv's 5 V faults** (nerv's commit 51fb01c0, calculated, not measured). **audit hasn't confirmed them yet. This blocks drawing.** The full table is in nerv's FIRMWARE.md. **With a USB cable plugged into nerv, a lost 5 V doesn't stop the robot,** because the board keeps running on USB (audit). Pressing the button still opens both contacts. **Decided:** nerv refuses to arm while USB power is present. Plugged in while running: warning and controlled sit. nerv has yet to confirm that it can detect USB.
+**nerv's 5 V faults** (nerv's commit 51fb01c0, calculated, not measured). **audit hasn't confirmed them yet. This blocks drawing.** The full table is in nerv's FIRMWARE.md. **With a USB cable plugged into nerv, a lost 5 V doesn't stop the robot,** because the board keeps running on USB (audit). Pressing the button still opens both contacts. **Decided:** nerv refuses to arm while USB power is present. Plugged in while running: warning and controlled sit. nerv can detect it.
+
+**Coming with nerv's next commit:** contact 2 is fed from the converter's own 5 V, ahead of the USB changeover. A lost 5 V then stops the robot through latch 2 even with a USB cable in. The voltages above stay the same, as long as both 5 V feeds stay between 4.75 and 5.1 V. With contact 1's feed on USB at up to 5.5 V, shorted loops still give at most 0.82 V on STOP2_NC, below latch 2's 0.89 V.
 
 | 5 V supply | Without pressing | Button pressed |
 |---|---|---|

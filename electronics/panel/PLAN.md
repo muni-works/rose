@@ -38,10 +38,23 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Press test due, from 3.5 hours | light unchanged | two beeps every 5 minutes |
 | Sitting soon | yellow, blinking | slow beeps |
 | Last 20 s before power is cut | red, fast blink | fast beeps |
-| Fault | red, blink count gives the reason | three beeps |
+| Fault, or arming refused | red, **one long blink, then 1 to 6 short ones,** pause. The count gives the reason | three beeps |
 | No contact with nerv | red, one short flash every 2 s | none |
 
-**USB cable plugged into nerv:** no arming, and the reason must be clear (decided). The panel has no display, so it gets its own code: **red, 2 blinks, pause** (proposed). A printed label beside the light lists the codes in words, "2 = USB cable plugged in". The head also says it aloud, once its speaker works.
+**USB cable plugged into nerv:** no arming, and the reason must be clear (decided). The panel has no display, so every reason has a code. A printed label beside the light lists them in words. The head also gets the reason as a message and says it aloud, once its speaker works.
+
+| Short blinks | On the label | Reasons (nerv's list) |
+|---|---|---|
+| 1 | Stop button | press test missing or older than 4 hours, a contact open, R188 shorted, foreign voltage, latch or backup timer test failed |
+| 2 | USB cable plugged in | USB power seen |
+| 3 | Battery | too high, too low, too cold, battery warning, breaker tripped, precharge failed |
+| 4 | Brake | board silent or unplugged, channel failed, limb diode shorted or open |
+| 5 | Wiring or motor | frame reading, port tripped, neck, CAN timeout, motor or torc missing, current limits |
+| 6 | Panel or cooling | its 3.3 V, fan, too hot, temperature sensor |
+| no light at all | Panel | no 5 V, or panel dead |
+| one short flash every 2 s, no long blink | No contact with nerv | cable, or nerv not running |
+
+**The long blink first** keeps the codes apart from "Stopped" (two short flashes) and "No contact" (one short flash) without having to see the colour. If several reasons apply, the lowest number shows first.
 
 Every state has its own pattern, so nobody has to tell colours apart. Brightness and look go to Cam as a picture.
 
@@ -113,7 +126,7 @@ Agreed with the coordinator. None of it is written yet.
 
 **Mine**
 - [ ] Button type
-- [ ] List of all blink codes with nerv, for the printed label
+- [ ] nerv's yes to the long blink before each code
 - [ ] 3.3 V regulator with a current limit of at most 150 mA
 - [ ] The fan chip's highest supply voltage, and whether it pulls the bus or the fan's control wire down when it has no supply
 - [ ] Temperature sensor type, within 1 C with its lead and self-heating
