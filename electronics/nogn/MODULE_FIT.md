@@ -145,13 +145,15 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 
 | Board plug | Contacts | Goes to |
 |---|---|---|
-| Neck power, 2.00 mm, 8-way | 3 × 48 V, 3 × GND, SEAT2 return, 1 spare | 12-way Micro-Fit |
-| Neck signals, 1.50 mm, 12-way or smaller | CAN, `CHUK_EN`, ESTOP, SEAT1, SEAT2, T1, grounds | the same Micro-Fit |
+| Neck power, 2.00 mm, 8-way, **rating unconfirmed** | in order: 48 V, 48 V, 48 V, empty, GND, GND, GND, SEAT2 | 12-way Micro-Fit, 43020-1201 preferred |
+| Neck signals, 1.50 mm, 12-way or smaller | CAN, `CHUK_EN`, ESTOP, SEAT1, T1, grounds | the same Micro-Fit |
 | Battery, 2.00 mm, 10-way | 4 × VBAT, 4 × GND, HDQ, 1 spare | pack plug, 6-way Mini-Fit proposed by hart |
 | Charge, 2.00 mm, 4-way | 3 × charge, 1 × GND | the same pack plug |
 
-- The SEAT2 return joins GND only in the lead. A loose neck power plug opens SEAT2, and nerv's hardware switches off.
-- Not settled: Molex's hot ratings at 4, 8 and 10 circuits, the coordinator's yes to the 8-way, hart's yes to the 10 + 4 split, and the Micro-Fit's mated length.
+- **SEAT2 runs through the power plug to `R839`, 10 kΩ to GND.** nerv's hardware accepts 1.50 to 1.90 V, and 10 kΩ gives 1.65 V. A loose plug or broken wire reads 3.3 V and a short to GND reads 0 V. Either one switches off ports 5 and 6 without firmware. Agreed with nerv; calculated, not bench tested.
+- **"48 V good" in the heartbeat: 1 = good, 0 = gone.** nerv also treats 100 ms without a valid heartbeat as gone. On this board, module pin 127 is the other way round: low = good, high = gone.
+- **nerv's port 5:** 51.6 V steady; design for 60 V. Short peak not calculated: assume up to 100 V for a few µs. `U800` is rated lower than that, so this has to be settled before the board is built.
+- Not settled: Molex's hot ratings at 4, 8 and 10 circuits, the fit in the head, hart's yes to the 10 + 4 split, and the Micro-Fit's mated length.
 
 skul's two round battery legs run along both long edges of the back. Tall parts there have to stay between y 4.9 and 51.1 mm. Both connectors break that where they are now.
 
