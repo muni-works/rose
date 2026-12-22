@@ -49,11 +49,20 @@ for (const [n, M] of [['robot on its side + 2 N m', (G1 + 2) * 1.0 + W * (JOINT 
 for (const [n, F, z] of [['highest pins, centre hit', HIGH / (0.121 - JOINT), 0.121], ['highest pins, low hit', HIGH / (0.045 - JOINT), 0.045], ['jammed, 10 g', JAM, 0.121]]) { const M = F * (z - 0.01) / 2 * 1000; console.log(`${n.padEnd(26)} legs ${f(M / (4 * 14 ** 2 / 6), 0)} and ${f(M / (3 * 12 ** 2 / 6), 0)} MPa; worst bearing ${f(F * (z + 0.022) / 0.012 + F / 2, 0)} N`) }
 // Leaf spring 17-7PH 0.75 x 4, about 14.8 mm between its end lands, pressed in the middle
 for (const d of [0.3, 0.35, 0.6]) console.log(`leaf pressed ${d} mm: ${(48 * 200000 * (4 * 0.75 ** 3 / 12) * d / 14.8 ** 3).toFixed(0)} N each, ${(6 * 200000 * 0.75 * d / 14.8 ** 2).toFixed(0)} MPa`)
-// Tether: folded strap in the middle of the pin joint. Its stitching tears at TEAR over STROKE, then the strap itself holds.
-const TEAR = 650, STROKE = 0.03, BODY = 57 * g, STIFF = 6.7e5 // N, m, N, N/m (nylon strap, guess)
-console.log(`strap tears at ${TEAR} N: stops the head from ${f(Math.sqrt(2 * (TEAR - W) * STROKE / HEAVY), 1)} m/s; 2 m/s uses ${(HEAVY * 2 / (TEAR - W) * 1000).toFixed(0)} mm. Head tipping on the cup's edge: ${f(TEAR * 0.025, 1)} N m at the joint, claws up to ${f(TEAR * 0.025 / (0.045 - JOINT) * (0.045 - CLAWS), 1)}, flange ${f(TEAR * 0.025 / (0.045 - JOINT) * (0.045 - SEAT), 1)}`)
-console.log(`robot lifted by the head: ${BODY.toFixed(0)} N hanging. Pins break at ${(6 * F1 * 0.86).toFixed(0)} N or more`)
-for (const v of [0.3, 0.5]) { const left = Math.max(0, 57 * v * v / 2 - (TEAR - BODY) * STROKE); console.log(`  dropping at ${v} m/s when they break: ${left ? 'stitching used up, strap sees ' + (BODY + Math.sqrt(BODY ** 2 + 2 * STIFF * left)).toFixed(0) + ' N' : 'stops within ' + (57 * v * v / 2 / (TEAR - BODY) * 1000).toFixed(0) + ' mm'}`) }
+// Tether: folded strap in the middle of the pin joint. Its stitching tears in two steps, then the strap itself holds.
+const T1 = 400, S1 = 0.02, T2 = 900, S2 = 0.02, BODY = 60 * g, STIFF = 6.7e5 // N, m, N, m, N, N/m (nylon strap, guess)
+const tip = T => T * 0.025 / (0.045 - JOINT) // sideways force low on the head that keeps tearing it, head tipping on the cup's edge
+for (const [n, T] of [['strap, first step', T1], ['strap, second step', T2]]) { const M = tip(T) * (0.045 - CLAWS); console.log(`${n} ${T} N, hit low on the head: claws ${f(M, 1)} N m, disc at the holes ${f(145 * M / CLAW * KT, 0)} MPa, lugs ${f(lug(M), 0)}, screw ${f(screw(M), 0)} N, bearing ${f(tip(T) * 0.067 / 0.012 + tip(T) / 2, 0)} N, flange ${f(tip(T) * (0.045 - SEAT), 1)} N m`) }
+const e1 = (T1 - W) * S1, e2 = (T2 - W) * S2
+console.log(`head caught by the first step alone up to ${f(Math.sqrt(2 * e1 / HEAVY), 1)} m/s, by both up to ${f(Math.sqrt(2 * (e1 + e2) / HEAVY), 1)} m/s`)
+const PIN = F1 * 0.86, PULL = 6 * PIN, off = N => (PIN - N / 6) * 3 * 0.0214 / N * 1000
+console.log(`robot lifted by the head, 60 kg: ${BODY.toFixed(0)} N. Weakest pins: ${PULL.toFixed(0)} N if the pull is exactly central, but only ${f(off(BODY), 1)} mm off centre breaks them; at 1.2 times the weight ${f(off(BODY * 1.2), 1)} mm`)
+for (const v of [0, 0.25, 0.5]) { const left = 30 * v * v + (BODY - T1) * S1, d = left / (T2 - BODY); console.log(`  body dropping at ${v} m/s when they break: ${d <= S2 ? 'stops after ' + ((S1 + d) * 1000).toFixed(0) + ' mm' : 'stitching used up, strap sees ' + (BODY + Math.sqrt(BODY ** 2 + 2 * STIFF * (left - (T2 - BODY) * S2))).toFixed(0) + ' N'}`) }
+// Limp neck sinking onto a finger. Hand stiffness 75 N/mm and the head's inertia at the chin; peak = steady + sqrt(steady^2 + k m v^2)
+const ME = HEAVY * (R * R + 0.4 * 0.09 ** 2) / CHIN ** 2, FS = 19
+for (const d of [0, 5, 10, 20, 40]) { const v = d * rad * CHIN; console.log(`limp head sinking at ${d} deg/s: peak ${(FS + Math.sqrt(FS * FS + 75000 * ME * v * v)).toFixed(0)} N on a finger (steady ${FS})`) }
+// 48 V contact: 0906 pins pressed 0.5 mm, opposite pins of each SEAT line, head tipping on the edge at r 20
+const w = 2 / 0.1165, open = 0.6 / 20; console.log(`both SEAT lines open by ${(open / rad).toFixed(1)} deg of tip. Head at 2 m/s: ${(open / w * 1000).toFixed(1)} ms, 48 V off by ${(open / w * 1000 + 5).toFixed(1)} ms, wires pulled ${((open + w * 0.005) * 48).toFixed(1)} mm of 100`)
 // Stops: motor at full torque by fault, plus a head arriving at 5 rad/s. Rubber pads 1.1 and 2 mm
 const IN = HEAVY * (R * R + 0.4 * 0.09 ** 2)
 console.log(`tilt stop: RS00 at 14 N m gives ${(14 / 0.023).toFixed(0)} N, finger ${(14 / 0.023 * 6 * 6 / (3 * 100)).toFixed(0)} MPa; head at 5 rad/s carries ${f(IN * 25 / 2)} J. Turn stop: EL05 at 6 N m gives ${(6 / 0.03).toFixed(0)} N`)

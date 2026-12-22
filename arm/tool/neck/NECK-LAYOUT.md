@@ -37,7 +37,7 @@ Grey is fixed, blue turns with the head, orange tilts with it. Gold is bearings 
 
 **Tight or not known:**
 - **The EL05's plug has only 10 mm.** The collar is 34 mm from the centre and the motor 23. The plug and its bent wires have to stay inside 33. I found no maker's drawing, so measure a real plug first. If it doesn't fit, solder a short lead or widen the collar.
-- **The bearings are near their limit in a hard knock:** about 1.9 kN when the strongest pins break, 2.4 kN while the tether tears. Resellers list about 2.7 kN. The next size up doesn't fit beside the wires. A jammed head would give 3.2 kN, so the joint is now a cone that can't jam. The bench has to prove that.
+- **The bearings are near their limit in a hard knock:** about 1.9 kN when the strongest pins break, 1.5 kN while the strap tears at its first step, 3.4 kN at its second. Resellers list about 2.7 kN. The next size up doesn't fit beside the wires. A jammed head would give 3.2 kN, so the joint is now a cone that can't jam. The bench has to prove that.
 - Leg bending is at most about 200 MPa in the jammed case (6061 yields at 276).
 
 ## Fingers
@@ -93,8 +93,9 @@ Leftover torque in N·m, body upright. Minus tips the head back:
 
 **Holding the head when the body leans.** After STOP a leaning body leaves up to 1.1 N·m, about 19 N at the chin. The cheap way comes first:
 - **On a normal stop, nerv puts the tilt motor in damping mode,** then cuts its power once the head has settled, or after 1.0 s. At the worst lean the head sinks about 13° in that second.
-- **The E-stop button cuts the power at once.** nerv's board can't delay it, so the neck goes limp straight away.
-- After that only the RS00's own drag slows the head. RobStride describes a damping force with the power off, without a number. **The bench decides whether that's enough.**
+- **The E-stop button cuts the power at once.** No delay will be added (coordinator, 2026-12-22), so the neck goes limp straight away.
+- After that only the RS00's own drag slows the head. RobStride describes a damping force with the power off, without a number. **The bench decides whether that's enough.** If not, the fix has to work without power or firmware.
+- **How fast may it sink? About 10° a second.** Then the peak on a finger is about 39 N, our limit. Just letting go with a finger already in the gap gives about 38 N, twice the steady 19. At 20° a second it's 42, at 40° a second 51. This assumes a hand stiffness of 75 N/mm, which I remember from ISO/TS 15066 and haven't checked.
 - **Brake space stays reserved and swept:** 18 x 24 x 24 mm up and forward of the motor, with a jaw on a 36 mm rim. No bought brake fits it, and no brake is being designed.
 
 ## Stops
@@ -125,21 +126,33 @@ Rubber pads first, then metal. All are on the parts that turn, so they act befor
 - **Aluminium pins get tired,** so they need replacing on a schedule. How often isn't worked out.
 
 **Then a strap in the middle of the joint takes over.** It ties the tube below the pins to the post above them. Both turn together, so it never twists, and it has almost no slack.
-- **Its stitching tears at a steady 650 N over 30 mm.** That stops a 2.6 kg head moving at up to about 3.8 m/s. After that the strap itself holds, 5 kN or more.
+- **Its stitching tears in two steps:** 400 N over 20 mm, then 900 N over 20 mm. After that the strap itself holds, 5 kN or more.
+- **The first step catches the usual knock:** a 2.6 kg head at up to about 2.4 m/s, with less load on everything behind it than the pins give. Both steps together reach about 4.4 m/s, but the second one can damage the chuk.
+- **The second step is for lifting:** 400 N is less than the robot weighs, so without it the body would drop onto the end of the strap.
 - The strap and its stitching aren't designed or tested. The space for them is drawn, 17 x 18 x 19 mm.
 - **The turning tube has a metal lip under the bearing housing,** so a pull on the strap can't drag it out through the bearings.
-- **48 V has to go off first:** both SEAT lines run through a small contact at that joint, and nerv cuts the power within 5 ms. That contact isn't drawn.
-- **The wires need about 100 mm of slack,** not 60, because the head can tip right over while it hangs. Where to store it isn't drawn.
+- **48 V goes off first.** Four spring pins (Mill-Max 0906) in the post press on gold pads on the tube. Each SEAT line crosses through two pins on opposite sides, so tipping any way by about 2° opens both lines. With nerv's 5 ms the power is off about 7 ms after the pins break, when the wires have moved about 6 mm. Drawn, not tested. No wires sit below the joint for it.
+- **100 mm of spare wire** lies folded against the back of the RS00, under a cover that has to let go when pulled. The space is drawn and swept, the cover isn't.
 - **It doesn't cover the robot falling over** onto its head.
 
 ## Nobody should lift the robot by its head
-**For the build docs and a label on the robot: "Do not lift by the head."** People will do it anyway, so this is what should happen with a 57 kg robot:
+**For the build docs and a label on the robot: "Do not lift by the head."** People will do it anyway, so this is what should happen with a 60 kg robot (590 N):
 
-1. **Steady lift:** 560 N hangs on the pins, which hold about 780 N or more. Nothing breaks.
-2. **A jerk breaks the pins:** the 48 V goes off. The strap tears slowly at 650 N, more than the robot weighs, so the body sinks up to 30 mm and stops.
-3. **A hard jerk uses up the stitching:** at 0.5 m/s the strap then sees about 3 kN. It must still hold. Parts may be damaged, and the neck has to be rebuilt.
+1. **The pins probably break, even in a gentle lift.** They hold about 780 N or more, but only if the pull runs exactly through the middle of the neck. With the weakest pins, 3 mm off centre is enough. Pins strong enough for a normal grip would let a knock overload the chuk.
+2. **The 48 V goes off, and the strap lets the body down by about 32 to 38 mm** and holds it.
+3. **A hard jerk, 0.5 m/s, uses up the stitching.** The strap then sees about 3.3 kN. Only the strap and its two anchors have to survive that, because nobody can hold on to it.
 
-**Only the strap is planned for step 3.** Checked roughly for 3 kN: nothing else yet. rose's flange, my chuk and motor screws, and skul's bottom plate all have to carry it once without letting go. If the shell comes off in someone's hands first, the robot drops, whatever the neck does.
+**The whole path, from skul's shell to rose's flange, has to hold 1.2 kN steadily** (coordinator).
+
+| part | at 1.2 kN |
+|---|---|
+| skul's shell and plate | not shown yet. skul plans metal from the feet to the spine plate |
+| RS00's output bearing | about 600 N. **RobStride gives no rating, so pull-test it** |
+| small bearing on the other side (6800) | about 600 N. Close to its rating, about 0.8 kN from memory |
+| tube lip and claws | fine by hand formula, about 30 and 130 MPa |
+| rose's flange | rose sizes it |
+
+A hoist needs its own point on the torso. rose has been asked where.
 
 ## What was checked
 - 56 poses each, 1 mm grid: real motor bodies, `skul3_full_rose` head and collar, rose's neck curve (z 510 to 536), torso pocket, nogn, today's battery cells.
@@ -148,9 +161,9 @@ Rubber pads first, then metal. All are on the parts that turn, so they act befor
 - skul swept its whole pro shell in tilt against the round collar: with the top at z 10 it cleared by only 0.5 mm at 45° down, so option 1's collar now stops at z 5, which leaves about 5.5 mm. The 56 poses for option 1 were run at z 10; lowering the collar only removes material, and I repeated 3 poses at 45°.
 - **Proposed limits: tilt -20 to 45°, yaw ±57°.** The firmware stops 2° earlier.
 
-- 56 poses each for options 1 and 2 with the brackets, springs, bearings, plugs, wires, stops, tether and brake space above, and the closed pack. Driven past the limits, the stops touch.
+- 56 poses each for options 1 and 2 with the brackets, springs, bearings, plugs, wires, stops, tether, 48 V break contact, spare wire and brake space above, and the closed pack. Driven past the limits, the stops touch.
 
-**Not modelled, so no option is proven free of clashes yet:** the 48 V break contact, the extra wire slack, the Micro-Fit clamp, the cooling parts, steps between poses, and any bracket for option 3. Screw heads are assumed flush. rose's shoulders sit below z 510, more than 60 mm under the head, and aren't in the sweep.
+**Not modelled, so no option is proven free of clashes yet:** the Micro-Fit clamp, the cooling parts, steps between poses, and any bracket for option 3. Screw heads are assumed flush. rose's shoulders sit below z 510, more than 60 mm under the head, and aren't in the sweep.
 
 **The mini needs a different neck.** Its battery sits where the tilt motor would go.
 
@@ -162,21 +175,22 @@ The head has never been weighed. skul estimates 2.15 kg with cooling and asks fo
 | robot on its side, motor pushing | 6 N·m | about 7 N·m |
 | strongest pins, hit at the head's centre | 19 N·m | 20 N·m |
 | strongest pins, hit low on the head | 30 N·m | 32 N·m |
-| **strap tearing, hit low on the head** | **39 N·m** | **41 N·m** |
+| strap, first step (400 N), hit low on the head | 24 N·m | 25 N·m |
+| **strap, second step (900 N), hit low on the head** | **53 N·m** | **57 N·m** |
 | only if the cone jams, 10 g | 44 N·m | 45 N·m |
 
 **rose agrees the order (pins first) and plans the flange for about 60 N·m.**
 
 **The claws and the head plate will be 7075-T6** (yields at about 500 MPa; 6061 at 276).
 
-| highest local stress, MPa | normal, 6 N·m | 2 g | strongest pins, low hit | strap tearing, low hit | jammed, 10 g |
+| highest local stress, MPa | normal, 6 N·m | 2 g | strongest pins, low hit | strap, first step | strap, second step |
 |---|---|---|---|---|---|
-| disc, at the edge of the contact holes | 73 | 100 | 343 | 437 | 499 |
-| claws | 53 | 73 | 253 | 322 | 367 |
-| lugs on the head plate | 55 | 76 | 260 | 332 | 378 |
-| worst of 4 M3 flange screws at r 27.5 | 116 N | 160 N | 549 N | 700 N | 798 N |
+| disc, at the edge of the contact holes | 73 | 100 | **343** | 269 | 606 |
+| claws | 53 | 73 | 253 | 198 | 446 |
+| lugs on the head plate | 55 | 76 | 260 | 204 | 459 |
+| worst of 4 M3 flange screws at r 27.5 | 116 N | 160 N | 549 N | 431 N | 970 N |
 
-- **The margin at the holes is thin:** 437 of 500 MPa. Either the strap tears at a lower force or the disc gets thicker around the holes. **A proper stress simulation decides, and the chuk isn't settled before that.**
+- **The pins now set the worst normal case: 343 of 500 MPa at the holes.** Above about 2.4 m/s the strap's second step can bend the metal around the holes. If the cone jams at 10 g, they see 499. **A proper stress simulation decides, and the chuk isn't settled before that.**
 - The screws are fine: an M3 holds more than 2,000 N. rose's tabs can take them. **One of the four, at 22°, runs into the latch button's bore,** so that tab has to be about 16 mm wide or the button has to move.
 - **The leaf springs would be ruined by a knock.** Seated they see about 1,230 MPa. The claws let them bend twice as far, to about 2,500, and the steel yields near 1,500. Fix: make the relief under them 0.35 mm deep instead of 0.6. Not drawn yet.
 - These are hand formulas on simple shapes, with a factor of 2.6 at the holes.

@@ -104,7 +104,7 @@
 [let tube [yaw [difference [rotate 0 0 PLUG_A [box 10.0 -7.5 -13.0 40.0 7.5 -1.0]] [union [union yaw-teeth [union [ring 23.4 25.0 -33.4 -1.0] [ring 23.4 26.6 -35.4 -33.4]]] [union [cyl 25.0 -1.0 2.0] [difference [translate 0 0 1.9 [cone 20.1 23.1 5.2]] [cyl 25.0 1.5 7.0]]]]]]]  ; bolted to the EL05's back, 4x M3; window for its plug
 [let on-axis [fn [s] [translate 0 0 AX [rotate 90 0 0 s]]]]
 ; Brake rim: r 36 from 3 deg below to 83 deg above straight ahead, so the head-side jaw stays on it from -20 to 45
-[let half-y [fn [a s] [intersection [rotate 0 0 a [box -60.0 0.0 0.0 60.0 60.0 60.0]] s]]]
+[let half-y [fn [a s] [intersection [rotate 0 0 a [box -60.0 0.0 -60.0 60.0 60.0 60.0]] s]]]
 [let rim [on-axis [half-y -3.0 [half-y -97.0 [ring 28.0 36.0 25.5 29.5]]]]]
 ; Tilt stop: a finger on the right arm, pointing back and up, between two lugs on the post. Rubber pads (1.1 mm) touch at -20 and 45, metal about 3 deg later
 [let lug-at [fn [a] [on-axis [rotate 0 0 a [box 21.0 -3.0 29.0 25.0 3.0 33.3]]]]]
@@ -136,3 +136,9 @@
 ;; Tether: a folded strap through the middle of the pin joint, from the tube's cap (below the pins) to a box on the post (above them).
 ;; Its stitching tears at a steady force, then the strap holds. Both ends turn together, so nothing twists.
 [let tether [yaw [union [box -13.0 -9.0 10.1 4.0 9.0 29.0] [cyl 5.0 2.1 10.1]]]]
+;; Contact that cuts 48 V: four Mill-Max 0906 pins in the post's cone press on two gold pads on the tube's cap. Each SEAT line goes
+;; down one pin, across a pad and up the pin on the opposite side, so tipping any way opens both lines. No wires below the joint.
+[let SEAT_PTS #[#[10.0 7.0] #[-7.0 -10.5] #[10.0 -7.0] #[-7.0 10.5]]]
+[let seat-contacts [yaw [fold [cyl 0.1 5.0 5.1] [fn [a p] [union a [translate [nth p 0] [nth p 1] 2.0 [union [cylinder 0.55 1.2] [translate 0 0 1.0 [cylinder 0.8 6.9]]]]]] SEAT_PTS]]]
+;; 100 mm of spare wire: one fold of the 6 mm bundle against the back of the RS00, under a cover that lets go when pulled
+[let wire-slack [yaw [on-axis [half-y 95.0 [half-y 8.0 [ring 29.0 35.5 -11.5 20.0]]]]]]
