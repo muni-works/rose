@@ -57,7 +57,7 @@ A mechanical product is the same without the copper file: `params.loon`, one Loo
 
 ## When is an output "the same"?
 
-First test: rebuilt with the pinned vcad commit, the bytes are identical. That is the normal case, and it already holds for our schematics and kywy's STLs.
+First test: rebuilt with the pinned vcad commit, the bytes are identical. That is the normal case, and it already holds for our schematics and kywy's STLs. That says nothing about the shape being right.
 
 When the vcad commit changes, bytes may change, so we compare meaning. All of these must hold:
 
