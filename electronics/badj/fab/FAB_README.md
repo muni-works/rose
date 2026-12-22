@@ -8,11 +8,11 @@ Generated from `electronics/badj/badj.loon`, `electronics/badj/badj.kicad_sch`, 
 
 ## Verification & Pre-Fab Audit Status
 
-- **KiCad 9.0.3 ERC (`electronics/badj/erc.rpt`):** `0 errors`, `56 benign warnings` (`41` `vcad` symbol-library configuration notes, `8` `pin_to_pin` unspecified/passive pins, `6` `global_label_dangling`, `1` `no_connect_connected`).
+- **KiCad 9.0.3 ERC (`electronics/badj/erc.rpt`):** `0 errors`, `55 benign warnings` (`41` `vcad` symbol-library configuration notes, `8` `pin_to_pin` unspecified/passive pins, `5` `global_label_dangling`, `1` `no_connect_connected`).
 - **KiCad 9.0.3 DRC (`electronics/badj/drc.rpt`, `--severity-error`):** `0 DRC violations`, `0 unconnected pads`, `0 footprint errors`. With `--severity-all` and the KiCad libraries configured: `26 benign warnings` (`17` silkscreen text heights below the 0.8 mm default, `5` silkscreen overlaps, `4` silkscreen clipped by solder mask), all on the decorative badge art and labels.
-- **Schematic parity (`--schematic-parity`):** `23 benign warnings`: `17` single-pin no-connect net conflicts (`16` unmapped `U1` GPIO pads plus `U2.4` NC), `2` `PWR_FLAG` symbols without footprints (`PF1`, `PF2`), and `4` `H1–H4` BOM-exclude attribute mismatches.
-- **Loon ↔ PCB parity:** `39 / 39` footprints, `39 / 39` values, `39 / 39` placements, and `146 / 146` connected pins match, with `0` mismatches (`16` unmapped `U1` pads carry no net).
-- **Loon ↔ schematic parity:** `39 / 39` symbols, values and footprints match; `35 / 36` named nets match exactly. `NC_U2_4` (single-pin net on the `U2.4` no-connect pin) is exported by KiCad as `unconnected-(U2-NC-Pad4)`; the `16` unmapped `U1` pins are likewise `unconnected-*`.
+- **Schematic parity (`--schematic-parity`):** `24 benign warnings`: `18` single-pin no-connect net conflicts (`17` unused `U1` GPIO pads plus `U2.4` NC), `2` `PWR_FLAG` symbols without footprints (`PF1`, `PF2`), and `4` `H1–H4` BOM-exclude attribute mismatches.
+- **Loon ↔ PCB parity:** `39 / 39` footprints, `39 / 39` values, `39 / 39` placements, and `145 / 145` connected pins match, with `0` mismatches (`17` unused `U1` pads carry no net).
+- **Loon ↔ schematic parity:** `39 / 39` symbols, values and footprints match; `34 / 35` named nets match exactly. `NC_U2_4` (single-pin net on the `U2.4` no-connect pin) is exported by KiCad as `unconnected-(U2-NC-Pad4)`; the `17` unused `U1` pins are likewise `unconnected-*`.
 - **BOM-to-POS parity:** `35 / 35` placed refs match `badj_pos.csv` (`19` grouped BOM lines; `4` NP mounting holes `H1–H4`; `1` off-board module `DS1`). `Qty` sums to `35`; every populated line has an MPN.
 - **POS ↔ CPL parity:** `35 / 35` rows match position, layer and rotation (`badj_cpl_jlcpcb.csv`).
 - **CPL rotation checks:** `14 / 14` checked parts (`J1–J3`, `U1`, `U2`, `U5`, `U6`, `Q1`, `L1`, `D1–D3`, `JP_STOP`, `SW_PWR`) match the PCB footprint rotation and side; pin-1 datums below.
@@ -20,9 +20,37 @@ Generated from `electronics/badj/badj.loon`, `electronics/badj/badj.kicad_sch`, 
 - **E-Ink FPC:** `J3` pinout matches `GDEY0213Z98` datasheet Section 5 (`1 NC`, `2 GDR`, `3 RESE`, `4 NC`, `5 VSH2`, `6 TSCL`, `7 TSDA`, `8 BS1 = GND` for 4-wire SPI, `9 BUSY`, `10 RES#`, `11 D/C#`, `12 CS#`, `13 SCL`, `14 SDA`, `15 VDDIO`, `16 VCI`, `17 VSS`, `18 VDD`, `19 VPP`, `20 VSH1`, `21 VGH`, `22 VSL`, `23 VGL`, `24 VCOM`).
 - **ESD arrays (`TPD4E05U06DQAR`, 4 flow-through channels, 5.5 V working):** `U5` protects `STOP_NC` (pins 1/10), `BTN_PWR` (2/9), `+5V` (4/7), `I2C_SDA` (5/6); `U6` protects `I2C_SCL` (1/10), `PANEL_INT` (2/9), `ARM_STAT` (4/7), channel 4 (5/6) grounded; `GND` on pins 3/8. `PWR_FLAG` nets `GND` and `+5V`.
 
+### `U1` pin map (`STM32G031K8T6`, LQFP-32)
+
+The alternate functions below were checked against ST DS12992 Rev 4 (Figure 7 LQFP32 pinout; Table 13 Port A and Table 14 Port B AF maps), and cross-checked against the CubeMX-derived `stm32-data` record for `STM32G031K8`. The display SPI uses the `SPI1` hardware peripheral, and the host bus uses the `I2C1` hardware peripheral as a target at `0x3C`. `I2C1` was chosen over `I2C2` because only `I2C1` supports wakeup from Stop mode on an address match (DS12992 Table 8, I2C implementation).
+
+| Pin | Port | Net | Function | AF | Notes |
+| ---: | --- | --- | --- | :---: | --- |
+| 4 | VDD/VDDA | `+3V3` | supply | — | `C12`, `C13`, `C17` |
+| 5 | VSS/VSSA | `GND` | supply | — | |
+| 6 | PF2-NRST | `NRST` | reset | — | `R2` 10k pull-up, `C14` 100n |
+| 7 | PA0 | `EPD_BUSY` | GPIO in | — | |
+| 8 | PA1 | `EPD_RST` | GPIO out | — | |
+| 9 | PA2 | `EPD_DC` | GPIO out | — | |
+| 10 | PA3 | `EPD_CS` | GPIO out | — | software NSS (CS held across command and data) |
+| 12 | PA5 | `EPD_SCK` | `SPI1_SCK` | AF0 | |
+| 13 | PA6 | `ARM_STAT` | GPIO | — | `SPI1_MISO` AF is left unused (SPI1 runs transmit-only or half-duplex on MOSI) |
+| 14 | PA7 | `EPD_MOSI` | `SPI1_MOSI` | AF0 | `BIDIMODE` half-duplex allows reading SSD1680 registers on the same line |
+| 15 | PB0 | `PANEL_INT` | GPIO | — | pull-up on nerv |
+| 24 | PA13 | `SWDIO` | `SWDIO` | AF0 | `J4` pin 2 |
+| 25 | PA14-BOOT0 | `SWCLK` | `SWCLK` | AF0 | `J4` pin 3, unchanged; the BOOT0 function is used only if the boot-selector option bit enables it (DS12992 §3.5) |
+| 30 | PB6 | `I2C_SCL` | `I2C1_SCL` | AF6 | pull-up on nerv |
+| 31 | PB7 | `I2C_SDA` | `I2C1_SDA` | AF6 | pull-up on nerv |
+
+Bonus: PB6/PB7 are also the ST system bootloader's I2C pins (DS12992 §3.5, AN2606), so `U1` can be reflashed from nerv over `J2` with no SWD connection.
+
+Unused pins (no net): 1 PB9, 2 PC14-OSC32_IN, 3 PC15-OSC32_OUT, 11 PA4, 16 PB1, 17 PB2, 18 PA8, 19 PA9, 20 PC6, 21 PA10, 22 PA11 [PA9], 23 PA12 [PA10], 26 PA15, 27 PB3, 28 PB4, 29 PB5, 32 PB8. No LSE crystal is fitted and PC14/PC15 are left free. Firmware should configure the unused pins as analog inputs.
+
+Change from the 2026-12-21 package (the previous map was not on hardware SPI or I2C AF pins): `EPD_SCK` PA4 (11) → PA5 (12); `EPD_MOSI` PA6 (13) → PA7 (14); `ARM_STAT` PA7 (14) → PA6 (13); `I2C_SCL` PA15 (26) → PB6 (30); `I2C_SDA` PB3 (27) → PB7 (31). Only the copper at `U1` changed (B.Cu stubs at pads 12–14 and 30, `ARM_STAT` via-in-pad on pad 13, `I2C_SDA` via-in-pad on pad 31, `I2C_SCL`/`I2C_SDA` extended on `In2.Cu`). Placement, BOM, POS and CPL are unchanged.
+
 ### Open pre-fab findings (not fab-blocking)
 
-- **`U1` MCU pin-mux needs confirmation before firmware bring-up.** `U1` is an `STM32G031K8T6` (LQFP-32). `EPD_SCK` is on `PA4` (pin 11) and `EPD_MOSI` is on `PA6` (pin 13); on this part `SPI1_SCK` is `PA5` (pin 12, currently `NC_U1_12`) and `SPI1_MOSI` is `PA7` (pin 14, currently `ARM_STAT`). `I2C_SCL` on `PA15` (pin 26) and `I2C_SDA` on `PB3` (pin 27) are not `I2C1`/`I2C2` alternate-function pins (`I2C1` is available on `PA9`/`PA10`, `PB6`/`PB7`, `PB8`/`PB9`; `I2C2` on `PA11`/`PA12`). No firmware exists in the repo to confirm a bit-banged plan. This does not block bare-board fabrication but blocks hardware SPI/I2C bring-up; a change requires a schematic and PCB re-route.
+- **Open vias in `U1` pads.** 7 vias (0.45 mm / 0.25 mm) sit inside `U1` LQFP pads 4 (×2), 6, 13, 15, 25 and 31. The pin-mux change kept the same count: the old via-in-pads on pads 14 and 27 moved to 13 and 31. Untented open vias can wick solder away from 0.8 mm-pitch joints, so ask the fab for filled and capped vias (IPC-4761 Type VII) on this board, or plan an AOI/X-ray check on `U1`.
 - **Orange silkscreen (`#FF6600`) is non-standard.** Confirm CM capability before ordering; white silkscreen is the functional fallback.
 - **`C10` (`VCOM`) bias margin.** The selected `GCM188R71E105KA64D` (`1 µF 25 V X7R 0603`) must hold `>0.25 µF` effective at 18 V DC bias per the SSD1680 reference requirement; confirm with the vendor DC-bias tool.
 - **Outline note.** The routed board is an 85.0 × 56.0 mm rounded rectangle with 2.0 mm corner radius and no key slot, matching the `nerv` outline. `electronics/STANDARD.md` is not present in this repository; `SPEC.md` was updated to the actual v0.1 outline. A key-slot requirement would be a mechanical change.
