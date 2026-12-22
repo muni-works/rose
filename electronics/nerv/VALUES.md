@@ -401,6 +401,14 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
   - A shorted direct diode at port 5: neither port arms (audit). While running nothing switches off and an open seat still works; the next start shows it.
   - Stays hidden: an open direct diode, one shorted 2.2k, a shorted diode at the processor pin (harmful only with wrong firmware on top).
   - **Intended:** a seat break alone no longer restarts port 6's 150 ms wait. A head stop still does (`Q47` empties `C179`).
+- **Gate PNP `Q70`/`Q80`, two sheets read** (2026-12-22; BC857C is too weak, audit). Neither gives a hot leakage or a base current limit.
+
+  | | Voltage | Collector | Peak | Gain | Leakage at 25 °C | Package |
+  |---|---|---|---|---|---|---|
+  | **ROHM 2SAR552P5, proposed** | 30 V | 3 A | 6 A, 10 ms | 200 at 0.5 A | 1.0 uA at 30 V | SOT-89 |
+  | ST 2STR2160 (DS5868 rev. 4) | 60 V | 1 A | 2 A, under 5 ms | 45 at 1 A | 0.1 uA at 60 V | SOT-23 |
+
+  ROHM's safe-area curve allows about 2 A at 12 V for 1 ms, read off the figure. ST's part has no room above the 2 A wanted. **Hot leakage has to be measured** at 125 °C and about 13 V, at least 5 parts. With the floating supply of 1 mA it hardly matters, but it counts into the 50 uA for the fallback.
 - **Three figures, don't mix them** (2026-12-22): as drawn today up to about 4.5 to 5 ms for both ports; with the fix and today's fast filter 0.12 to 0.16 ms; with the slower seat check on top about 3.3 ms, a maximum audit has withdrawn until the fix is drawn. **All three mean current gone, not voltage gone:** `R101`/`R102` take about 100 ms to bring port 5 under 10 V, and port 6 keeps whatever the neck motors' capacitors hold (not measured).
 - **Seat open to current gone, with the fix, worst parts by hand:** filter 72 us (10 nF C0G; X7R 87), `U33` 5, 470k at EN 26 with 50 pF (not in TI's sheet, measure), chip 6, gate 1, cable 10. **About 0.12 ms, up to 0.16.**
 - **Only the 48 V pins open** (there are two in parallel): the head's 16 uF empties and is refilled when the contact closes. Port 5 trips when it has dropped by about 2 to 2.5 V: after about 0.05 to 0.1 ms at 48 to 20 W. It latches off. From about 1 ms on the 16 uF is empty and the peak could reach about 140 A.
