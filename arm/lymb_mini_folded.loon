@@ -216,7 +216,8 @@
      [union [cyl-y32 x-el y5 z-sh 23.0 t6]
      [union [bx x-el y5 [- z-sh h5] 285.0 [+ y5 t6] [+ z-sh h5]] [bx 285.0 y5 [- z-sh hb5] xb5 [+ y5 t6] [+ z-sh hb5]]]]]]
   [let back [difference
-     [at-j7 [holes EL05_BACK_PTS 3.4 -52.0 10.0]]
+     [union [at-j7 [holes EL05_BACK_PTS 3.4 -52.0 10.0]]
+            [bx [- [- x7b t6] 1.0] [- y5 ri6] [- z-sh hb5] [+ x7b 1.0] 30.0 [+ z-sh hb5]]]                       ; the disc stops where the bend starts
      [union [bx [- x7b t6] 0.0 [- z-sh hb5] x7b [- y5 ri6] [+ z-sh hb5]]
      [intersection [bx [- x7b t6] -23.0 100.0 x7b 18.0 170.0] [cyl-x32 [- x7b t6] 0.0 z-sh 23.0 t6]]]]]
   [let notch [union [bx [- x7b 8.0] 8.7 [+ z-sh hb5] [+ x7b 1.0] 30.0 [+ z-sh 10.6]] [bx [- x7b 8.0] 8.7 [- z-sh 10.6] [+ x7b 1.0] 30.0 [- z-sh hb5]]]]
