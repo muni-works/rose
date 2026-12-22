@@ -44,9 +44,9 @@
 ;; Two more places. They may stay empty only if multisim shows clear room below nerv's 57 V with two capacitors, and nerv agrees.
 [part "J10" "Connector_Generic:Conn_01x02" "capacitor 3: 470u 100V 100ZLH470MEFC16X31.5" WIRE2 #["1" "BRK_BUS" "2" "GND"]]
 [part "J11" "Connector_Generic:Conn_01x02" "capacitor 4: 470u 100V 100ZLH470MEFC16X31.5" WIRE2 #["1" "BRK_BUS" "2" "GND"]]
-;; Fast edges, and damping of the wires to J8 and J9: four strings of 0.22 ohm and two ceramics. The 0.22 ohm are needed: without them the
+;; Fast edges, and damping of the wires to J8 and J9: four strings of 0.15 ohm and two ceramics. The 0.15 ohm are needed: without them the
 ;; wires and the ceramics ring and the deciders chatter. Two in series, so one shorted ceramic doesn't short the bus.
-[map [fn [n] [part [str "R9" n] "Device:R" "0.22 1% pulse type (damping)" R1206 #["1" "BRK_BUS" "2" [str "HF_A" n]]]] #[1 2 3 4]]
+[map [fn [n] [part [str "R9" n] "Device:R" "0.15 1% pulse type (damping)" R1206 #["1" "BRK_BUS" "2" [str "HF_A" n]]]] #[1 2 3 4]]
 [map [fn [n] [part [str "C9" n] "Device:C" "4.7u 100V X7S (string, upper)" C1210 #["1" [str "HF_A" n] "2" [str "HF_M" n]]]] #[1 2 3 4]]
 [map [fn [n] [part [str "C8" n] "Device:C" "4.7u 100V X7S (string, lower)" C1210 #["1" [str "HF_M" n] "2" "GND"]]] #[1 2 3 4]]
 [flag "#FLG1" "BRK_BUS"]
@@ -111,9 +111,9 @@
     [part [str "Q" m 0] "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V 4mR" Q5B #["4" [str k "Y_G"] "1" [str k "_SH"] "2" [str k "_SH"] "3" [str k "_SH"] "5" [str k "_D"]]]
     ;; resistor off the board: pad 1 = behind X, pad 2 = to the choke
     [part [str "J" n] "Connector_Generic:Conn_01x02" "resistor wires 2 mm2: 2x TT WDBR1/2-4R7KLW in parallel" "Connector_Wire:SolderWire-2sqmm_1x02_P7.8mm_D2mm_OD3.9mm_Relief" #["1" [str k "_P"] "2" [str k "_RD"]]]
-    ;; keeps a hard short at the pads under the 400 A of the switches until Y opens. PART OPEN, and the board depends on it: without it 1,400 A flow. No part before the maker's
-    ;; curve is in hand and shows at least 0.2 uH at 310 A.
-    [part [str "L" n] "Device:L" "1u powder core, at least 0.2u left at 310A, 6 mm high at most (part open, candidate XAL1060-102)" "Inductor_SMD:L_Coilcraft_XAL1060-XXX" #["1" [str k "_RD"] "2" [str k "_D"]]]
+    ;; keeps a hard short at the pads under the 400 A of the switches until Y opens: about 330 A at 0.2 uH. PART OPEN, and the board depends on it: without it 1,400 A flow.
+    ;; Air core, so nothing saturates. No copper under it on any layer, shunt and sense wires 15 mm away, encoders 50 mm. One measured on the finished board.
+    [part [str "L" n] "Device:L" "220n air core, 0.2 to 0.25u as built, Coilcraft 2222SQ-221 (sheet missing; glue along its length)" "Inductor_SMD:L_Coilcraft_2222SQ-221" #["1" [str k "_RD"] "2" [str k "_D"]]]
     ;; freewheel path of choke and wires. Two in series: one shorted diode then doesn't connect the bus straight to the switches. The two 47k
     ;; share the voltage, so during a test the point between them sits near half the bus. At 0 V or at the bus, one of the two is shorted.
     [part [str "D" n 5] "Device:D_Schottky_AAK" "FSV20100V 100V 20A (freewheel, 1 of 2)" "Package_TO_SOT_SMD:TO-277A" #["1" [str k "_D"] "2" [str k "_D"] "3" [str k "_F"]]]
@@ -134,13 +134,17 @@
       #["4" [str k "_CS"] "3" [str k "_CR"] "1" [str k "_OC"] "6" [str k "Y_12"] "2" "GND" "5" "GND"]]
     [c [str "C" n 21] "100n 25V" [str k "Y_12"] "GND"]
     [part [str "D" n 6] "Diode:1N4148WS" "1N4148WS (latch)" "Diode_SMD:D_SOD-323" #["2" [str k "_OC"] "1" [str k "_OCK"]]]
-    ;; Zener in the latch: it can only hold from about 6 V of supply up. TI promises the comparator's output from 3.3 V only (SNOSD50A, tSTART),
+    ;; Zener in the latch: it can only hold from about 9 to 9.5 V of supply up (audit). TI promises the comparator's output from 3.3 V only (SNOSD50A, tSTART),
     ;; so a wrong output while the supply rises can't leave the channel dead.
     [part [str "D" n 9] "Device:D_Zener" "BZT52C6V2 6.2V (no latch while the supply rises)" "Diode_SMD:D_SOD-123" #["1" [str k "_OCK"] "2" [str k "_OCZ"]]]
     [r [str "R" n 23] "33k (latch)" [str k "_OCZ"] [str k "_CS"]]
     [part [str "Q" n 5] "Transistor_FET:2N7002" "2N7002 (gate of Y off)" "Package_TO_SOT_SMD:SOT-23" #["1" [str k "_OC"] "2" "GND" "3" [str k "Y_G"]]]
-    [r [str "R" n 24] "300k" [str k "_OC"] [str k "_OCL"]]
-    [r [str "R" n 25] "100k (3.0 V: shutdown pin takes 5.5 V at most)" [str k "_OCL"] "GND"]
+    ;; 3.0 V for the shutdown pin of Y's comparator, which takes 5.5. Two in series, two in parallel: any ONE of them shorted or open gives 4.96 V at most.
+    ;; With single resistors it was the full 12 V, hidden until a hard short (audit).
+    [r [str "R" n 24] "150k 1% (1 of 2 in series)" [str k "_OC"] [str k "_OCP"]]
+    [r [str "R" n 48] "150k 1% (2 of 2 in series)" [str k "_OCP"] [str k "_OCL"]]
+    [r [str "R" n 25] "200k 1% (1 of 2 in parallel)" [str k "_OCL"] "GND"]
+    [r [str "R" n 49] "200k 1% (2 of 2 in parallel)" [str k "_OCL"] "GND"]
     ;; what U20 sees at rest: 94k (R n37, R n38) hold the resistor at about 0.8 of the bus. At the bus: X stuck on. At 0: ground touched or Y stuck on.
     ;; Only the plus end at 0: resistor or its wires open. 54 V = 1.9 V.
     ;; Two in series each: one shorted resistor then puts 3.8 V on U20 at 56 V. A pin that measures takes 4 V (ST DS13867, table 21, note 3).
@@ -190,6 +194,8 @@
 [r "R21" "10k 1% (light sensor: 60 us at most)" "LIVE" "GND"]
 ;; Light shorted to the output pin: up to 5.4 mA from the bus. D5 leads it into the clamped 2.85 V, else 18 V would stand on U20.
 [part "D5" "Diode:1N4148WS" "1N4148WS (light shorted to its output)" "Diode_SMD:D_SOD-323" #["2" "LIVE" "1" "+2V85"]]
+;; U20 reads LIVE through 47k: its pin failing low can't blind the cut-off (audit)
+[r "R26" "47k 1% (U20 can't hold LIVE down)" "LIVE" "LIVEM"]
 [r "R22" "820k 1% (0.7 s)" "LIVE" "CUT_C"]
 [cfp "C18" "1u 25V X7R (0.7 s)" C0805 "CUT_C" "GND"]
 [r "R23" "1M 1%" "+2V85" "CUT_R"]
@@ -215,7 +221,7 @@
 [part "U20" "MCU_ST_STM32C0:STM32C031K6Tx" "STM32C031K6T6" "Package_QFP:LQFP-32_7x7mm_P0.8mm"
   #["4" "+2V85" "5" "GND" "6" "NRST"
     "7" "S1M" "8" "S2M" "9" "SGM" "10" "A_SHM" "11" "B_SHM" "12" "BUSM" "13" "A_DM" "14" "B_DM" "15" "A_PM" "16" "B_PM" "17" "A_NTM" "18" "B_NTM"
-    "19" "A_OCM" "20" "AMP_ON" "21" "B_OCM" "22" "A_FM" "23" "B_FM" "3" "LIVE" "26" "CUT_T" "24" "SWDIO" "25" "SWCLK"
+    "19" "A_OCM" "20" "AMP_ON" "21" "B_OCM" "22" "A_FM" "23" "B_FM" "3" "LIVEM" "26" "CUT_T" "24" "SWDIO" "25" "SWCLK"
     "27" "AX_T" "28" "AY_T" "29" "BX_T" "30" "BY_T"
     "31" "TEST_M" "32" "STAT_M" "1" "OK_M"]]
 [c "C13" "100n 50V" "+2V85" "GND"]

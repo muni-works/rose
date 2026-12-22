@@ -360,17 +360,26 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 **Never plug J1 in while nerv is live.** nerv's J17 is live as soon as the pack is connected, even with every port off. So: pack unplugged **and** brake bus measured below 5 V. With the bus arriving at once, the deciders say "on" for about 1.5 ms with only 3.3 to 4.7 V on the gates (audit). The empty capacitors would also short nerv's bus. With nerv's precharge neither happens.
 
-## After multisim's run: changes collected so far
+## After multisim's run: what is drawn and what is still open
 
-`brake.loon` stays as it is until then. None of these is drawn. **Blocking (coordinator): nobody signs before the first row, R324, R325, R524 and R525, is in.**
+**multisim's search at 1,000 W is in (2026-12-22, predicted, 250 sets of tolerances per case, `9d20d95f`).** Highest voltage at nerv's port, one of four capacitors open, the others old, -10 C:
 
-| Change | Why |
+| | port | with nerv's 20 uF open too | motor |
+|---|---|---|---|
+| Before the changes | 56.53 V | **57.30 V, over 57** | 56.9 / 58.3 V |
+| **With all changes and capacitors under the start limit** | **55.96 V** | 56.11 V | 56.2 / 57.2 V |
+
+**The lower capacitor resistance does it, not the 0.15 ohm or the coil:** without it the changed board gives the same 56.53 V. So the start block at 0.165 ohm per capacitor (58 %) is part of the protection, and it only exists once the firmware does. 250 sets don't prove the worst case, so our own higher figures stay (56.1 and 56.5 V). Not run yet: nothing brakes at all, a short at the pads, false trips.
+
+**Drawn in `brake.loon` on 2026-12-22, audit hasn't read it yet: every row except the brake plug.** Only these connections differ from before: A_OCL and B_OCL with two resistors more each, U20 pin 3 behind R26.
+
+| Change (drawn, except the brake plug) | Why |
 |---|---|
-| **R324, R524: two 150k in series. R325, R525: two 200k in parallel** | found by audit: with 300k shorted or 100k open the shutdown pin of Y's comparator gets 12 V once the short-circuit latch trips, it takes 5.5. U20 gets the same 12 V through 1M. Hidden until a hard short, so it takes two faults. With the change one failed resistor gives 4.96 V at most, 3.0 V in normal use. **U20 must read A_OCM and B_OCM as plain inputs without pull resistors,** never with its converter (4 V at most then) |
-| **47k between `LIVE` and U20's pin 3** | audit: that pin failing low blinds the cut-off at once. With 47k it can't. Failing high it only lifts `LIVE` to 0.5 V, the cut-off trips from 1.58 V on: one single failure less that drops the robot |
+| **R324, R524: two 150k in series (R324 + R348, R524 + R548). R325, R525: two 200k in parallel (R325, R349, R525, R549)** | found by audit: with 300k shorted or 100k open the shutdown pin of Y's comparator gets 12 V once the short-circuit latch trips, it takes 5.5. U20 gets the same 12 V through 1M. Hidden until a hard short, so it takes two faults. With the change one failed resistor gives 4.96 V at most, 3.0 V in normal use. **U20 must read A_OCM and B_OCM as plain inputs without pull resistors,** never with its converter (4 V at most then) |
+| **47k between `LIVE` and U20's pin 3 (R26)** | audit: that pin failing low blinds the cut-off at once. With 47k it can't. Failing high it only lifts `LIVE` to 0.5 V, the cut-off trips from 1.58 V on: one single failure less that drops the robot |
 | R91 to R94: 0.15 instead of 0.22 ohm | margin to 57 V |
-| Air coil instead of the powder core | conditions below |
-| **Two plus and two ground contacts, each with its own 2 mohm and amplifier** | one open contact ends all braking |
+| Air coil instead of the powder core: L3, L5 = Coilcraft 2222SQ-221. **Sheet missing** | conditions below |
+| **NOT DRAWN: two plus and two ground contacts, each with its own 2 mohm and amplifier.** Needs an amplifier for 93.6 V, four measuring inputs that U20 doesn't have, and nerv's place for the two plugs (waits for the chest). **Until then this board isn't complete and nobody signs it** | one open contact ends all braking |
 | Comment at D39, D59 | the latch holds from about 9 to 9.5 V of supply up, not 6 (audit) |
 
 **Air coil, audit's conditions:** at least 0.2 uH as built, one measured on the finished board. No copper under it on any layer, distance to the metal plate. The 3 nH of the shunt include what the coil couples into the sense wires: 1 nH adds about 15 mV, and with the wrong direction it delays the trip. About 330 A at 0.2 uH, the switch's 400 A are reached near 0.17 uH. **Distances count from the coil's centre,** and the fields of both coils add up at each shunt. **Metal above and below takes little** (`plate.ts`): with rose's 10 mm aluminium neck plate 2.5 mm above the board's 8 mm and the battery's case 3 mm below it about 1 %, with a plate 1 mm above the coil about 2 %, with copper right under the coil up to 5 %. So no copper under it, and 1 mm of air above is enough. With 5 % part tolerance (assumed) and 3 % for metal, 220 nH leave about 203. To be measured with everything mounted. A 270 nH type of the same series would leave more room (about 280 A calculated), if its height fits. Peaks with 0.2 to 0.25 uH are no higher (56.5 V with one capacitor open, 56.7 V new).
@@ -683,7 +692,7 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 |---|---|
 | Polarity | 0 backwards, 19 diodes undecided |
 | Supply parts | 0 wrong, 5 of 21 chips partly checked, 16 without a rule |
-| Voltage (`brake.volts.json`) | **2 over: U42 and U62, shutdown pin** (audit's finding, to be fixed, see "After multisim's run"). **27 parts not checked by the program** (55 before 2026-12-22, see below). **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
+| Voltage (`brake.volts.json`) | **0 over** (U42 and U62 were, fixed 2026-12-22). **27 parts not checked by the program** (55 before 2026-12-22, see below). **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
 | Bridges (`brake.bridges.json`) | 38 of 38 answered by the designer. U37 and U57 aren't listed since both their pins sit behind 10k: see the table of failures. audit agreed by name on 2026-12-22 (`25963a7e`) to U37, U57, R346, R347, R546 and R547. **That is void if R21, D5, D1, R1, R2 or one of these 10k change, or if anything else feeds the 2.85 V.** U20, the diodes, J7 and the capacitors: see the table of failures |
 
 **The 27 that are left:**

@@ -143,8 +143,8 @@
   },
   "A_OCM": {
    "high": 3.1,
-   "fault": 12.4,
-   "why": "shutdown net through 1M, same fault: 12 V"
+   "fault": 4.96,
+   "why": "shutdown net through 1M, same fault"
   },
   "A_NTM": {
    "high": 2.93,
@@ -318,8 +318,8 @@
   },
   "A_OCL": {
    "high": 3.1,
-   "fault": 12.4,
-   "why": "a quarter of the comparator output; 300k shorted or 100k open and the short-circuit latch tripped: the full 12 V (audit, 2026-12-22)"
+   "fault": 4.96,
+   "why": "a quarter of the comparator output; one of R n24, n48, n25, n49 failed: 4.96 V at most"
   },
   "A_NTC": {
    "high": 2.93,
@@ -523,8 +523,8 @@
   },
   "B_OCM": {
    "high": 3.1,
-   "fault": 12.4,
-   "why": "shutdown net through 1M, same fault: 12 V"
+   "fault": 4.96,
+   "why": "shutdown net through 1M, same fault"
   },
   "B_NTM": {
    "high": 2.93,
@@ -698,8 +698,8 @@
   },
   "B_OCL": {
    "high": 3.1,
-   "fault": 12.4,
-   "why": "a quarter of the comparator output; 300k shorted or 100k open and the short-circuit latch tripped: the full 12 V (audit, 2026-12-22)"
+   "fault": 4.96,
+   "why": "a quarter of the comparator output; one of R n24, n48, n25, n49 failed: 4.96 V at most"
   },
   "B_NTC": {
    "high": 2.93,
@@ -1025,6 +1025,21 @@
    "high": 1.1,
    "fault": 3.5,
    "why": "BRK_S through 100k over 68k"
+  },
+  "A_OCP": {
+   "high": 7.8,
+   "fault": 12.4,
+   "why": "between the two 150k. Fault: the first one shorted"
+  },
+  "B_OCP": {
+   "high": 7.8,
+   "fault": 12.4,
+   "why": "between the two 150k. Fault: the first one shorted"
+  },
+  "LIVEM": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "LIVE through 47k"
   }
  },
  "between": [
