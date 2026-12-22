@@ -36,3 +36,12 @@
 **Limits of this check:** some listed pins only sense a voltage or don't need their own capacitor, such as `U11`, `U4`, `U15`, `U17` and `U18`. One capacitor can be counted for several pins. The module, FETs and connectors aren't in the first table.
 
 **Limits proposed for the next layout:** 2 mm for small bypass and internal supply capacitors, 3 mm for crystals to their capacitors and chip, and 3 mm for each leg of a converter's input loop. Any exception gets a written reason.
+
+## Rules for the new placement
+
+Agreed with the coordinator on 2026-12-22. The circuits and their pin checks come first.
+
+1. **Placed first, because they can't bend:** the 260-pin socket, the camera and SSD pairs, and the converter input loops.
+2. **Reserved from the start:** the fan and its supply, and the temperature sensor's corner with its slot.
+3. **The limits above are pass rules.** If something doesn't fit, report what would have to be dropped. Don't stretch a limit.
+4. **To show before the real board changes:** a picture, these distances, and every fast signal pair whose length or layer changed.

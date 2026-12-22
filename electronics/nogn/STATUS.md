@@ -1,5 +1,7 @@
 # nogn status
 
+**Do not build:** everything in `board/` is out of date and has a serious layout fault. See [board/DO_NOT_BUILD.md](board/DO_NOT_BUILD.md).
+
 8-layer Jetson Orin NX head carrier board (`85 x 56 mm`, `electronics/nogn/`). Forked from `nx-hat` on 2026-12-17 (`nogn.loon`); legacy Python scripts and intermediate routing snapshots have been removed in favor of the pure `vcad` / Loon / Rust stack (`PORT_PLAN.md`).
 
 ## Current state
