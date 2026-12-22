@@ -1027,3 +1027,9 @@ Both chest gaps for a whole hand, tolerance 3.3 (with rose's skin). Needed after
 |---|---:|---:|---:|---:|
 | Chin, 35 down | 30, 27 | 32, 29 | 50 | 56 / 116 N |
 | Back, 22.5 back | 28.4, 25.1 | 30 to 32, 27 to 29 | 57 | 49 / 102 N |
+
+**The friction ring counts as unproven (coordinator, 22 December).** Nothing that depends on it is settled, also not the locked nod.
+
+**Lowering the balance point, ways gone through by hand:** counterweight about 660 g, no. Moving the computer down 8 mm gains about 2 of the 24 kg mm needed, no. The cell below the nod axis, under the turn motor: the block is 79 long, so it would end about 133 below the skin, where the body pack begins (133.5), no; lying it is wider than the 50 to 60 mm free there. The cell out of the head: about 0.22 Nm, yes. **Other way round:** if no spot is left where a falling head can squeeze anything (longer neck and a proven cover), the fall itself is no longer the danger for fingers and hands. Hart and audit have to judge that.
+
+**Arm against head (rose, by capsules):** upper arm and elbow stay 68 mm away. The forearm gets within 25 mm only when raised above about 90 degrees with the elbow well bent. Hand not included. A soft edge inside the head's shape has no room (3 mm of shell, parts behind it); 10 mm outside would change the look. Proposal: the soft layer goes on the forearm.
