@@ -50,6 +50,14 @@ From the P28A sheet's discharge curves at 2.8 A, compared with its curve at 23 �
 - **Resistance the head expects:** the warning level for an aged pack has to be set again after measuring.
 - **Nothing else.** The voltage limits, 57 °C cut-off, 10 A limit and 0 to 45 °C charging window all stay inside the P28A's sheet. So does the 2 A charge current: its standard is 2.8 A.
 
+## Temperature and charging, for skul's room table
+
+- **The maker's limits** are 0 to 60 °C for charging and −40 to 60 °C for use, both as ambient temperature. **45 °C is our own limit.** Charging stops at 45 and starts again only at 40.
+- **Sensor error around 45 to 50 °C: about ±1 °C** for sensor and chip together, by hand: sensor 1 % and 1 % B-value (0.5 to 0.6 °C), the chip's pull-up drift (0.3 °C), the rest rounding. How well the sensor touches the cell isn't in that and isn't measured. **Use 2 °C.** The pack uses the hottest of its three readings.
+- **Heat from charging at 2 A:** cells 0.4 W new, 0.5 W aged (30 and 45 mΩ each), and about 1.5 to 2.5 W in the charger (24 W out at an assumed 90 to 94 %). By hand, not measured.
+- **On the neck** the head runs from nogn's 12.0 V rail, not from the cells, once the pack has fallen to about 12.0 V (nogn). Above that the cells still carry it.
+- **On USB-C** everything goes through the pack. The charger gives 2 A at most and the cells the rest: at 47 W about 2.3 A instead of 4.3 A, so 0.5 W of heat instead of 1.7 W (new cells). With charging paused the cells carry it all.
+
 ## Measuring a cell
 
 Needs: 3 cells of each type, an electronic load with separate sense wires, a voltmeter that shows 1 mV, a thermocouple, and a warm box. Do it on a surface that can't burn, with someone present. Stop at 60 °C on the cell or 2.8 V.
@@ -72,4 +80,4 @@ Send skul the highest R long of the three cells at 35 to 40 °C. For an aged fig
 
 ## Sources
 
-[P28A product data sheet](https://www.rosebatteries.com/hubfs/INR18650P28A-V2-80093.pdf) · Tests: [35E](https://lygte-info.dk/review/batteries2012/Samsung%20INR18650-35E%203500mAh%20(Pink)%20UK.html), [30Q](https://lygte-info.dk/review/batteries2012/Samsung%20INR18650-30Q%203000mAh%20(Pink)%20UK.html), [VTC6](https://lygte-info.dk/review/batteries2012/Sony%20US18650VTC6%203000mAh%20(Green)%20UK.html), [P28A](https://lygte-info.dk/review/batteries2012/Molicel%20INR18650-P28A%202800mAh%20(Gray)%20UK.html) · [VTC6 limits, reseller](https://www.18650batterystore.com/collections/sony-murata-18650-batteries/products/sony-vtc6)
+[P28A product data sheet](https://www.rosebatteries.com/hubfs/INR18650P28A-V2-80093.pdf) · [103AT sensor](https://static.rapidonline.com/pdf/30167_v2.pdf) · Tests: [35E](https://lygte-info.dk/review/batteries2012/Samsung%20INR18650-35E%203500mAh%20(Pink)%20UK.html), [30Q](https://lygte-info.dk/review/batteries2012/Samsung%20INR18650-30Q%203000mAh%20(Pink)%20UK.html), [VTC6](https://lygte-info.dk/review/batteries2012/Sony%20US18650VTC6%203000mAh%20(Green)%20UK.html), [P28A](https://lygte-info.dk/review/batteries2012/Molicel%20INR18650-P28A%202800mAh%20(Gray)%20UK.html) · [VTC6 limits, reseller](https://www.18650batterystore.com/collections/sony-murata-18650-batteries/products/sony-vtc6)

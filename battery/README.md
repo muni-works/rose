@@ -193,16 +193,26 @@ Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against 
 ## User instructions must say
 - **Charge an empty pack within a month.** Left longer, its own electronics can drain the cells until the
   pack is dead for good. Worked out by hand, not measured (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`, "Storage").
-- **Swapping the head pack, by a trained person** (planned steps; nothing built, steps 2 and 4 don't exist yet):
-  1. Take the base off. Unplug the neck and USB-C. The head keeps running on its pack.
-  2. Choose "battery swap" on the head. It shuts down and switches the pack off. Check that it's dark.
-  3. Undo the two front screws and lift the inside out.
-  4. Tap the pack's button. All four lights blinking slowly together mean: off, safe to unplug.
-  5. **Handle the plug as live all the same.** Press the latch and pull on the housings, not on the wires.
-  6. Put the new pack in, plug it in until the latch clicks, and close the head.
-  7. Connect the neck. That wakes the pack, also if you put the old one back.
+- **Swapping the head pack, by a trained person** (planned; nothing built, steps 3 and 7 don't exist yet, and neither does the pack's fastening):
+  1. Support the robot. Unplug USB-C. Take the head off the neck and lay it upside down in a soft ring. How it comes off is still open with gryp. The head keeps running on its pack.
+  2. Undo the four base screws and take the base off.
+  3. Choose "battery swap" on the head. It shuts down and switches the pack off, 30 seconds at most. Check that it's dark.
+  4. Undo the two front screws.
+  5. Lift the inside out and open the fan's plug on the way.
+  6. Lay the inside on its side on a soft cloth.
+  7. Tap the pack's button. All four lights blinking slowly together mean: off. **Still handle the plug as live.**
+  8. Press the latch and pull on the housings, not on the wires. Take the pack out.
+  9. Put the new pack in. Plug it in until the latch clicks, and put the plug back in its cradle.
+  10. Put the inside back with the fan plugged in, then the two front screws, the base and its four screws. Only then turn the head upright.
+  11. Connect the neck. That wakes the pack, also if you put the old one back, unless it stopped itself (next point).
+- **After a short, an overcurrent or a heat stop the pack stays off and doesn't charge** until someone has opened the head, looked inside and pressed the pack's button. The head runs from the neck meanwhile and says why its battery is off. Unplug the neck and USB-C before opening. Look for:
+  - **Short or overcurrent:** a pinched or bare wire, a loose or crooked plug, dark or melted spots on the plug or a board, a loose screw or metal chip, water.
+  - **Heat:** a blocked or dead fan, blocked air openings, a loose sensor wire on a cell.
+  - **Every time:** a pack that's swollen, dented, wet, leaking, smells sweet or burnt, or is still hot after half an hour.
+  - **Found something on the pack, its plug or its wires: don't press the button.** Unplug the pack only if it's cool and undamaged at the plug. Mark it "don't use" and keep it away from anything that burns. **Smoke, hissing or a pack getting hotter: leave it, get away and call the fire service.**
+  - **Found the cause elsewhere and fixed it, or found nothing:** short press on the button. If it stops again, don't press again; swap the pack and have the head checked.
 - **If the head won't switch off:** wait 10 seconds after unplugging the neck and USB-C. If it's still on, swap the pack
-  anyway, from step 3, and expect the plug to be live. Never cut the wires or open the pack. Mark that pack "don't use" and keep it away from anything that burns.
+  anyway, from step 4, and expect the plug to be live. Never cut the wires or open the pack. Mark that pack "don't use" and keep it away from anything that burns.
 
 ## Unknowns
 P50B continuous/charge ratings and price from a page; JK/Daly CAN protocol, peaks, sleep current;

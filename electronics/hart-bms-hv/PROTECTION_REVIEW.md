@@ -188,14 +188,31 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 - **Switching a pack off for a swap: today only with the button on the pack's own board,** 3 s, which nobody can reach with the head closed. The LEDs are on that board too and dark in normal use, so dark doesn't mean off. A tap on the button of a pack that's off wakes it.
   - **Agreed with the Coordinator (2026-12-22), not built:** the head tells the pack over the data line to switch off, as a deliberate "battery swap" action, never at a normal shutdown. That needs two-way data on both sides.
   - **Back on:** charge voltage wakes the pack, so connecting the neck is enough, also with the head closed. The button does it while the head is open. **Exception:** after a heat stop, a short or an overcurrent the pack stays off until someone presses the button, and for that the head has to be opened.
+  - **After such a stop nogn doesn't charge the pack either** (Coordinator, 2026-12-22). The pack enforces it itself: rose#142, tested only in simulation. nogn sees `stop` with `0x80` set and offers no charge and no wake pulses. When it has forgotten that, after losing power, one try is harmless: the pack answers with the stop and takes nothing.
+  - **Open:** a stopped pack keeps its processor running and drains slowly. Planned: it switches itself off after an hour. The reason is in flash.
   - **"Off" shown on the pack:** the firmware notes the swap in flash. A tap then wakes only the processor, the FETs stay off, and once the output measures below 1 V all four LEDs blink slowly together for 5 s: off, safe to unplug. Then it goes back to sleep. A 3 s press or charge voltage starts it normally and clears the note.
   - **The plug still counts as live every time** (Coordinator's rule): dark is not proof. At most 12.6 V, recessed sockets on the pack's half, a latch, and `F1` behind it make that acceptable for a trained person.
+  - **Button and LEDs (skul, 2026-12-22):** on the top face of the pack box, front half, +y side (x −15 to 0, y 8 to 33, z 127), button sunk so nothing presses it by accident. The final layout has to put them there. Leads about 75 mm on the pack and 95 mm on nogn, not fixed yet.
   - **Firmware dead:** the AFE's own watchdog opens the FETs after 5 s, if the firmware had set it up; not bench-tested. If the head stays on, or the AFE or a FET is broken, unplug it live and take the pack out of use. **On the bench:** unplug under the head's full load, several times, and look at the contacts.
 - **If nogn's supply puts up to 26 V on the pack's plus contact (nogn's 12 V converter shorted; by hand, not simulated):**
   - **For a few µs:** no damage expected. `D1` starts to conduct at 16.7 to 18.5 V and takes about 25 A at 24.4 V, the cells take the rest. The charger's pins allow 30 V, `Q14` 30 V, `C17` 25 V.
   - **If it stays:** the pack opens its charge FET after about 0.1 s above 5 A, or 0.25 s with a cell too full. The cells are then protected, but until then hundreds of amps could flow into them and `F1` probably opens. **The plus contact itself stays connected to `D1` and the charger chip.** `D1` overheats, and usually fails short.
   - **So nogn's board has to be back below 15 V within 1 ms by itself: an order condition for nogn** (Coordinator), also with our pack unplugged, asleep or its FETs off.
 - The pack doesn't send data yet, so none of this is tested.
+
+**Message format, proposed to nogn (2026-12-22). Not agreed, not built.**
+- **Pack to head,** every 100 ms: today's 27 bytes plus one `state` byte before the checksum, first byte `0xA8`.
+
+  | bit of `state` | meaning |
+  |---|---|
+  | 0 | asks for charge |
+  | 1 | low cell, charging |
+  | 2 | battery swap accepted, switching off |
+
+  Bits 0 and 1 are never set while `stop` has `0x80` or a dead cell is reported.
+- **Head to pack,** 4 bytes: `0x5C`, command, counter, the same CRC-8. Command 1 is "battery swap", command 0 cancels it. The head sends only from 5 to 40 ms after a valid frame from the pack has ended, so the two never talk at once. Without frames it sends nothing.
+- **The pack acts only on two valid frames with the same command and different counters within 1 s.** Then it sets bit 2, waits until the current has been under 0.1 A for 1 s, or 30 s at most, and switches off. Losing the head's frames after that changes nothing.
+- **nogn offers charge only with a valid frame no older than 1 s,** `stop` without `0x80`, no dead cell and bit 0 set. Waking a silent pack is the exception.
 - **If it does become 8 contacts** and charge touches "plugged in": nogn's charge switch cuts off after about 2 ms, with its 3.15 A fuse behind it (nogn's calculation). Our contact and its ground wire have to carry 3.15 A for longer than that.
 - **A second small plug for signals** only if one of these two fails. It makes the space problem worse.
 
