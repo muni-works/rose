@@ -8,6 +8,7 @@
    - every input it needs is fresh: at most 20 ms old, right checksum, sequence moved on
    - its own timing holds
    - its commands were handed to the CAN bus, and the bus took the previous ones
+   - **Every motion target to nerv carries a counter and a checksum,** also while the robot stands still (nerv, 2026-12-22, proposed). 50 ms without a valid new one count as "head gone", even with a good heartbeat on CAN. A healthy head may never leave gaps anywhere near that: bench row 111.
 2. **No other thread, timer or program may raise the counter** or drive the ESTOP toggle.
 3. **Nothing in the loop can wait for storage, logging, network, or another program.**
 4. **After the start the loop doesn't need the disk any more.** It runs on with the disk dead, pulled or full.

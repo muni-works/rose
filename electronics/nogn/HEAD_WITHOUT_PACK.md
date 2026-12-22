@@ -69,7 +69,7 @@ Loads **[E]**, converters at 93 % **[E]**, sum **[C]** (`HEAD_POWER.md`). True i
 - **It only uses 44 % of what's stored,** because the voltage may only fall from 12 to 9 V. A small converter behind it that works down to 6 V would use 75 % and save about 40 % of the volume. That's one more part that can fail.
 - **At 47 W about 5.6 A flow.** Small capacitors lose too much voltage at that; the maker's figures decide the final size.
 - **It covers a break in the neck only.** If the body's 48 V is gone, the legs have no power either.
-- **Better first: make the break unlikely.** Two contacts for each pole, and a count of breaks from the shake test. That decides whether 1 s or 5 s is needed.
+- **Better first: make the break unlikely.** Two contacts for each pole, and a count of breaks from the shake test. That decides whether 1 s or 5 s is needed. Plan: [NECK_CONTACT_TEST.md](NECK_CONTACT_TEST.md).
 
 - **It also needs** a charging limiter, voltage balancing for each capacitor and an ideal diode into the 12 V rail, so `Q15` and `U15` or something like them stay.
 - **Voltage drop inside the capacitors isn't in the table.** With 10 F parts at 4 to 6 A it may cost about 1 V **[E]**, so the size may grow.

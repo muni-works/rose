@@ -57,4 +57,6 @@ Values from IPC-2221C table 6-1, second-hand, still to be compared with the stan
 - **`leaks`, `between`, `R1088`** and the 2512 size of `R838`, `R839`: read by the audit at `082a1ebb`, right.
 - **`U51`, for the converter table** (row in rose#215): shorted, not fitted today. 5.1 V at `U811`'s input, stays; `U811` holds 1.2 V or switches off when hot; takes 6.5 V in use, 7.0 V at most (TI SBVS282A, page 4). +1V8 isn't touched as long as `R1089` is out. Cameras lost at worst.
 - **`U811` is a TPS7A91 now** (`SAFETY_LATCH.md`): read by the audit at `1e6732e5`, right. `U9` shorted gives 2.19 V at its input.
+- **`U52`, new:** switch for `U851` alone, with `R1096`, `C984`, `C985`; `C860` is 2.2 µF now.
+- **`U26`, new land** `Texas_DGN0008B_HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.88x1.98mm`: KiCad's had the smaller centre pad of another TI package (DGN0008D). Needs a record.
 - **`tools/fit_check.ts`:** `R1089` and `R1090` never both fitted, read from the parts list.

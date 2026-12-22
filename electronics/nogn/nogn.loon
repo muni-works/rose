@@ -829,7 +829,7 @@
 ;; Latch supply LATCH_3V (SAFETY_LATCH.md): stays up when the converters are latched off. Two small regulators, joined by D22; either one is enough.
 ;; U26 TPS7A4001 (SBVS162), 7-100 V, 105 V abs max, from V48F, behind the clamps and before the switch; R882/C886 filter the short spike. 1.173 x (1 + 23.7k/11.5k) = 3.59 V.
 ;; FB divider 102 uA: TI wants 10 uA or more for stability with no load, the rest is for D25.
-[part "U26" "nxhat:TPS7A4001" "TPS7A4001DGNR" "Package_SO:HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.57x1.89mm"
+[part "U26" "nxhat:TPS7A4001" "TPS7A4001DGNR" "nxhat:Texas_DGN0008B_HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.88x1.98mm"
   #["8" "L48_IN" "5" "L48_IN" "4" "GND" "9" "GND" "1" "L48_OUT" "2" "L48_FB"]]
 ;; OUT may be at most 0.3 V over IN and U26 has no reverse protection (audit). D24 keeps the 48 V net from pulling IN down; D25 discharges
 ;; OUT into IN at the end. D25's hot leakage goes into the divider, 102 uA, so it can't lift OUT.
@@ -1094,7 +1094,7 @@
     "3" "+3V3_S2" "7" "+3V3_S2" "11" "+3V3_S2" "18" "+3V3_S2" "27" "+3V3_S2" "48" "+3V3_S2" "51" "+3V3_S2" "50" "+3V3_S2" "64" "+3V3_S2" "21" "+3V3_S2"
     "63" "LAN_V25" "20" "LAN_SW" "22" "+1V2_LAN" "28" "+1V2_LAN" "54" "+1V2_LAN" "37" "+1V2_LAN" "42" "+1V2_LAN" "62" "+1V2_LAN" "65" "GND"]]
 [r "R860" "10k" "+3V3_S2" "LAN_RST"]
-[c "C860" "100n 16V" "LAN_RST" "GND"]
+[c "C860" "2.2u 10V" "LAN_RST" "GND"]   ;; 22 ms: U850 may not drive U851's pins before U52 has switched on (3 ms at most)
 [r "R861" "12k 1%" "LAN_RBIAS" "GND"]
 [r "R862" "2k 1%" "LAN_REXT" "GND"]
 [c "C861" "1u 10V" "LAN_RFILT" "GND"]
@@ -1115,6 +1115,15 @@
 ;; RGMII source-series 22R on both clocks
 [r "R864" "22R" "RG_TXC_S" "RG_TXC"]
 [r "R865" "22R" "RG_RXC_S" "RG_RXC"]
+;; U851 alone behind a small switch (coordinator, 2026-12-22): damaged by 48 V on the pair but not fully shorted, it could take 1.9 W for as long as the head is on, and U37 sits beside it.
+;; TPS2553-1 (SLVS841G): limits at 110 to 150 mA with 210k, off for good after 3 to 11 ms. U851 needs 84 mA at most in RGMII, reset and standby less (SNLS654D). Its 5.8 uF fill in 0.9 ms even if it takes the full 84 mA from 0 V on.
+;; Off: FAULT holds U850 in reset, so it stops driving U851's dead pins and the program sees the adapter go. Only a restart of the head brings it back.
+[part "U52" "nxhat:TPS2553" "TPS2553DBVR-1" "Package_TO_SOT_SMD:SOT-23-6"
+  #["1" "+3V3_S2" "2" "GND" "3" "+3V3_S2" "4" "LAN_RST" "5" "T1_ILIM" "6" "T1_3V3"]]
+[r "R1096" "210k 1%" "T1_ILIM" "GND"]
+[c "C984" "100n 16V" "+3V3_S2" "GND"]
+[cfp "C985" "4.7u 10V X7R" C0603 "T1_3V3" "GND"]   ;; not more: 22 uF could need over 3 ms to fill and trip U52
+[flag "PF852" "T1_3V3"]
 ;; DP83TC812S: all rails 3.3 V. Straps (Table 7-20/7-24): MAC[2:0]=100 RGMII align (RX_D2 2.49k up to VDDMAC,
 ;; RX_D1/RX_D0 open); MS open = T1 follower (nerv end = leader, to agree); AUTO open = autonomous link-up;
 ;; PHY_AD open = 0. Pin 9 tied to pin 21 with 2.2u + 100n (SNLS654D Table 5-1 note). XI via 100R (crystal).
@@ -1123,10 +1132,10 @@
     "26" "RG_RXD0" "25" "RG_RXD1" "24" "RG_RXD2" "23" "RG_RXD3" "15" "RG_RXCTL" "27" "RG_RXC_S"
     "5" "T1_XI" "4" "T1_XO" "36" "T1_MDIO" "1" "T1_MDC" "3" "T1_RST" "2" "T1_INT"
     "12" "T1_TRD_P" "13" "T1_TRD_M" "8" "T1_WAKE" "10" "T1_INH"
-    "11" "+3V3_S2" "7" "+3V3_S2" "34" "T1_VIO" "22" "T1_VIO" "21" "T1_P21" "9" "T1_P21" "17" "GND" "18" "GND" "37" "GND"]]
-[r "R866" "2.49k 1%" "+3V3_S2" "RG_RXD2"]
-[r "R867" "2.2k" "+3V3_S2" "T1_MDIO"]
-[r "R868" "10k" "+3V3_S2" "T1_INT"]
+    "11" "T1_3V3" "7" "T1_3V3" "34" "T1_VIO" "22" "T1_VIO" "21" "T1_P21" "9" "T1_P21" "17" "GND" "18" "GND" "37" "GND"]]
+[r "R866" "2.49k 1%" "T1_3V3" "RG_RXD2"]
+[r "R867" "2.2k" "T1_3V3" "T1_MDIO"]
+[r "R868" "10k" "T1_3V3" "T1_INT"]
 [r "R869" "10k" "T1_WAKE" "GND"]
 [r "R877" "10k" "T1_INH" "GND"]
 [part "Y851" "Device:Crystal_GND24" "25MHz 10pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
@@ -1137,10 +1146,10 @@
 [cfp "C874" "2.2u 10V" C0603 "T1_P21" "GND"]
 [c "C875" "100n 16V" "T1_P21" "GND"]
 ;; U851's supply pins, TI table 6-1: C876 and C877 at VDDA (11), C880 at VSLEEP (7). VDDIO (34) and VDDMAC (22) share FB1: C878 and C879 at 22, C910 at 34.
-[c "C876" "470n 16V" "+3V3_S2" "GND"]
-[c "C877" "10n 50V" "+3V3_S2" "GND"]
-[c "C880" "100n 16V" "+3V3_S2" "GND"]
-[part "FB1" "Device:FerriteBead" "BLM18PG121SN1D 120R at 100 MHz, 2 A" "Inductor_SMD:L_0603_1608Metric" #["1" "+3V3_S2" "2" "T1_VIO"]]
+[c "C876" "470n 16V" "T1_3V3" "GND"]
+[c "C877" "10n 50V" "T1_3V3" "GND"]
+[c "C880" "100n 16V" "T1_3V3" "GND"]
+[part "FB1" "Device:FerriteBead" "BLM18PG121SN1D 120R at 100 MHz, 2 A" "Inductor_SMD:L_0603_1608Metric" #["1" "T1_3V3" "2" "T1_VIO"]]
 [c "C878" "470n 16V" "T1_VIO" "GND"]
 [c "C879" "10n 50V" "T1_VIO" "GND"]
 [c "C910" "10n 50V" "T1_VIO" "GND"]
@@ -1152,7 +1161,8 @@
 ;; 48 V touching a wire of the pair: C881/C882 block it once charged, but the step pushes 8 to 10 uC through, 1 A for 14 us or up to about 17 A for 1 us if L851 saturates [E]. D52 takes that pulse only, so it never gets warm.
 ;; ESDS312 (SLVSEG9C): 25 A 8/20 us, 5.6 V at 12 A, 6.5 V at 25 A (typical), 4.5 pF. Between the capacitors and U851, close to U851. U851's MDI pins take 4 V (TI), so this helps but doesn't prove that U851 survives. Part, pins and snapback checked by the audit 2026-12-22.
 [part "D52" "nxhat:ESDS312" "ESDS312DBVR" "Package_TO_SOT_SMD:SOT-23-5" #["1" "GND" "2" "GND" "3" "GND" "4" "T1_TRD_P" "5" "T1_TRD_M"]]
-;; C958, C959: if U851 dies and passes the pulse on, 10 uC may lift +3V3_S2 by 0.4 V at most, U37 takes 4.0 V. That needs 25 uF real: about 10 are there, so 15 from these two, 34 % of their value at 3.3 V.
+;; C958, C959: U52's switch conducts both ways for the first 2 to 7 ms, so the pulse still reaches +3V3_S2.
+;; If U851 dies and passes the pulse on, 10 uC may lift +3V3_S2 by 0.4 V at most, U37 takes 4.0 V. That needs 25 uF real: about 10 are there, so 15 from these two, 34 % of their value at 3.3 V.
 ;; Two because Murata's curve isn't read yet (site refuses automated access). One is enough if it keeps 15 uF.
 [cfp "C958" "GCM21BD70J226ME36L 22u 6.3V X7T" C0805 "+3V3_S2" "GND"]
 [cfp "C959" "GCM21BD70J226ME36L 22u 6.3V X7T" C0805 "+3V3_S2" "GND"]
@@ -2751,6 +2761,10 @@
 [EcadPlace "C979" 200.00 -600.00 0.0]
 [EcadPlace "C980" 210.00 -600.00 0.0]
 [EcadPlace "R1088" -150.00 -615.00 0.0]
+[EcadPlace "U52" 20.00 -615.00 0.0]
+[EcadPlace "R1096" 30.00 -615.00 0.0]
+[EcadPlace "C984" 40.00 -615.00 0.0]
+[EcadPlace "C985" 50.00 -615.00 0.0]
 [EcadPlace "R1089" -140.00 -615.00 0.0]
 [EcadPlace "R1090" -130.00 -615.00 0.0]
 [EcadPlace "U51" -120.00 -615.00 0.0]
