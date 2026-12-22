@@ -71,13 +71,18 @@ For the controller, when the current has to come down or the arm is jammed (coor
 **The pose** is the arm hanging straight, 10° outward from vertical, because rose's mini shoulder is drawn tilted down by 10°. It takes about 0.6 N·m at each J2 motor and 0.5 at J4.
 - **Clearance:** about 40 mm to rose's drawn body with the legs straight down, using a 100 to 110 mm thick round envelope for the arm and gripper. That model's chest is about to change, so check it again.
 - **Legs:** a leg rolled 15° outward still clears by about 22 mm. **At about 20° it touches.** Limit the hip roll, or move the arm further out.
-- **In rose's deep squat** (hips 101°, knees 124°, trunk leaning 20° forward, shoulder about 540 mm up) **use J2 = −45° instead, before a planned squat starts.** For a sit that starts at once, see below. At −20° the arm clears the leg by about 57 mm, but the empty gripper ends only about 43 mm above the floor, and an object sticking out 50 mm touches it. At −45° it's about 108 mm empty and 69 mm with that object, and the leg is about 160 mm away. Each J2 motor then needs about 2 N·m, within its holding limit.
-- **If the arm loses power in the squat, it may touch the floor.** The calculated gap is only about 24 mm with an empty gripper, and a held object can hit. Nothing may rely on that gap.
+- **(For the withdrawn path, to be rerun: see "When the robot sits down at once".)** **In rose's deep squat** (hips 101°, knees 124°, trunk leaning 20° forward, shoulder about 540 mm up) **use J2 = −45° instead, before a planned squat starts.** For a sit that starts at once, see below. At −20° the arm clears the leg by about 57 mm, but the empty gripper ends only about 43 mm above the floor, and an object sticking out 50 mm touches it. At −45° it's about 108 mm empty and 69 mm with that object, and the leg is about 160 mm away. Each J2 motor then needs about 2 N·m, within its holding limit.
+- **(Same: withdrawn path, to be rerun.)** **If the arm loses power in the squat, it may touch the floor.** The calculated gap is only about 24 mm with an empty gripper, and a held object can hit. Nothing may rely on that gap.
 - **If the new shoulder isn't tilted,** the same angles put the arm 20° out. It still clears by about 44 mm, and each J2 motor needs about 1.1 N·m.
 - **Don't use J2 = 0°.** With the tilted shoulder it swings the hand into the hip.
 - **The way there isn't checked.** Move J2 outward first, then lower J1, then straighten J3 and J4. An arm bent across the chest can still hit the body.
 
 ## When the robot sits down at once
+> **THE FIGURES BELOW ARE FOR THE WITHDRAWN PATH, TO BE RERUN (2026-12-22).** Rose withdrew the 1.8 s squat they were calculated with and is looking for a new sitting pose.
+> The mini's chest is also planned 30 mm deeper than the body used here.
+> - **Still in force:** the rule, and the 1.5 m keep-clear distance.
+> - **Not to be relied on until the rerun:** the pose counts, the list of poses to avoid and what clears outside it, and the clearances in the squat. Hand speed and reach also used this path. Keep avoiding the listed poses meanwhile; there may be others.
+
 **The rule (coordinator, 2026-12-22):**
 1. J2 moves outward to −45° and the elbow (J4) straightens to 0° in the same move, starting together with the legs. J1 and J3 stay where they are. Both arms, also when the robot sits without its head.
    - **0.6 s** at the normal torque limits.
