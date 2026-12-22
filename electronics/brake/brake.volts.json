@@ -226,15 +226,15 @@
    "fault": 15.8,
    "why": "hold, behind a diode"
   },
-  "A_L1": {
-   "high": 57,
+  "A_LK": {
+   "high": 58.5,
    "fault": 93.6,
    "short": {
     "seconds": 0.001,
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "between the resistors of the light"
+   "why": "light, minus side: 10k from the drain"
   },
   "A_L": {
    "high": 57,
@@ -606,15 +606,15 @@
    "fault": 15.8,
    "why": "hold, behind a diode"
   },
-  "B_L1": {
-   "high": 57,
+  "B_LK": {
+   "high": 58.5,
    "fault": 93.6,
    "short": {
     "seconds": 0.001,
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "between the resistors of the light"
+   "why": "light, minus side: 10k from the drain"
   },
   "B_L": {
    "high": 57,
@@ -1058,13 +1058,13 @@
   },
   {
    "a": "A_L",
-   "b": "A_D",
+   "b": "A_LK",
    "high": 1.4,
    "fault": 1.4,
    "why": "light"
   },
   {
-   "a": "A_D",
+   "a": "A_LK",
    "b": "A_L",
    "high": 1,
    "fault": 1,
@@ -1100,13 +1100,13 @@
   },
   {
    "a": "B_L",
-   "b": "B_D",
+   "b": "B_LK",
    "high": 1.4,
    "fault": 1.4,
    "why": "light"
   },
   {
-   "a": "B_D",
+   "a": "B_LK",
    "b": "B_L",
    "high": 1,
    "fault": 1,

@@ -70,16 +70,17 @@ Before, this meant 1.1 kW without end beside the battery: rail +11 K per second.
 1. **Wires that can't get there:** short, insulated twice, fixed at both ends. Checked at every assembly.
 2. **Switch X ends it by itself.** At rest a touch only draws 0.6 mA. During a fall it draws brake current until the bus is below the threshold and 2 ms are over, about 2 J. No program, nothing from nerv.
 3. **If X is stuck on as well (second failure):** a light in U37/U57 is on only while a resistor carries voltage. After about 0.7 s (0.50 to 0.89) U21 pulls `BRK_CUT` low, and nerv stops both latches. No program. The longest fall is 0.23 s. **Rail +10 K** until nerv is off: from 50 C that just reaches the limit of 60. X stuck on alone is harmless, and U20 sees it all the time.
-   - **The timer counts how long a resistor is live, so it counts energy, not pulses.** Worst of 24 random sets of parts per power, also with one capacitor open or one channel dead (`cutoff.ts`):
+   - **The timer counts how long a resistor is live, so it counts energy, not pulses.** Worst of 96 random sets of parts per power (four seeds), also with one capacitor open or one channel dead (`cutoff.ts`):
 
-     | Braking | Sensor lets go within 30 us | 60 us |
-     |---|---|---|
-     | up to 250 W | for ever | for ever up to about 200 W, 250 W for 1.4 s |
-     | 400 W | 1.2 s, 500 J | 0.63 s, **250 J** |
-     | 500 W | 0.79 s, 395 J | 0.51 s, 256 J |
-     | 750 W | 0.54 s, 400 J | 0.50 s, 370 J |
+     | Braking | Sensor lets go within 30 us | 45 us | 60 us |
+     |---|---|---|---|
+     | 250 W | for ever | for ever | 1.4 s, 350 J |
+     | 300 W | for ever | 1.3 s, 390 J | 0.88 s, 264 J |
+     | 400 W | 1.2 s, 494 J | 0.76 s, 304 J | 0.57 s, **226 J** |
+     | 500 W | 0.75 s, 373 J | 0.53 s, **266 J** | 0.50 s, 248 J |
+     | 750 W | 0.54 s, 400 J | 0.50 s, 370 J | 0.50 s, 370 J |
 
-   - **So at least 250 J pass, in any split, at any power** (rose's wish: 170 J plus half), and rose's catching steps (400 W for 0.1 s, every 0.3 s) come nowhere near it.
+   - **So at least about 225 J pass, in any split, at any power.** rose's wish of 250 J needs a sensor within 45 us. The hardest fall has 170 J, and rose's catching steps (400 W for 0.1 s, every 0.3 s) come nowhere near it.
    - **The sensor is TI's ISOM8110:** 9 us to let go plus 4 to 21 us of storage at 10k and below (SLLSFS9G, typical, no maximum). **60 us is the limit, to be measured hot and cold before the first run.** The TLP185 is out: its sheet couldn't be had.
 
 | Way | Ends 1.1 kW after | Cost |
@@ -199,7 +200,8 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | **D311 or D511 open** | the gate of X gets more than the 20 V it takes and breaks: that channel is dead or X is stuck on. Y still decides | self-test, or at rest |
 | Cut-off trips wrongly | **robot falls.** Needs one failed part: a stuck light, U21, Q1 or C18 open. **Accepted by nerv on 2026-12-22 for everything in the overhead support only.** For walking without it the coordinator decides | nerv, before arming |
 | One of the two 10k in front of the light shorted | 5.4 mA through the light (50 allowed), 0.29 W in the other 10k, an 0805, for as long as the resistor is live. Fine for a fall (audit) | not found |
-| Light sensor slower than 60 us | less than 250 J pass, at 150 us only about 100 J | bench, before the first run |
+| Light broken through to its output (U37, U57) | from either pin at most 5.4 mA through 10k. Into the 2.85 V supply directly or through D5, D1 holds 3.0 V (15 mA allowed). `LIVE` stays high, `BRK_CUT` trips: **robot falls** | self-test |
+| Light sensor slower than 60 us | less than 225 J pass, at 150 us only about 100 J | bench, before the first run |
 | Test amplifiers' supply gone | both channels lose their test reading at once | self-test: both failed |
 | Ground of J1 open | before arming 0.27 V across R16. While running, D2 and D3 carry the current through J2, **for one event.** S5BC: 100 A for 8.3 ms, 1.15 V at 5 A (Diodes DS16007) | U20, before arming |
 | **Plus of J1 open while running** | the board lives on its capacitors, nothing brakes | **firmware rule:** bus and `BRK_S1`/`BRK_S2` more than 2 V apart for 50 ms while a port is on, then `BRK_OK` stops |
@@ -235,7 +237,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | Polarity | 0 backwards, 19 diodes undecided |
 | Supply parts | 0 wrong, 5 of 21 chips partly checked, 16 without a rule |
 | Voltage (`brake.volts.json`) | 0 over, **55 parts not checked,** mostly without a rating in the shared list. **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
-| Bridges (`brake.bridges.json`) | 40 of 40 answered by the designer. U20, the diodes, J7 and the capacitors: see the table of failures |
+| Bridges (`brake.bridges.json`) | 38 of 38 answered by the designer. U37 and U57 aren't listed since both their pins sit behind 10k: see the table of failures. U20, the diodes, J7 and the capacitors: see the table of failures |
 
 ```
 VCAD_KICAD_SYMBOLS=<KiCad symbols + lib> VCAD_KICAD_FOOTPRINTS=<KiCad footprints + lib> vcad export brake.loon brake.vcad --no-cache

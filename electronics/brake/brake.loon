@@ -153,10 +153,12 @@
     [r [str "R" n 29] "36k 1%" [str k "_PM"] "GND"]
     [c [str "C" n 23] "47p 50V" [str k "_PM"] "GND"]
     ;; is the resistor carrying voltage? Only then the light in U n7 is on. See the cut-off below.
-    [rfp [str "R" n 46] "10k 1% (1 of 2)" R0805 [str k "_P"] [str k "_L1"]]
-    [rfp [str "R" n 47] "10k 1% (2 of 2)" R0805 [str k "_L1"] [str k "_L"]]
-    [part [str "D" n 12] "Diode:1N4148WS" "1N4148WS (reverse voltage)" "Diode_SMD:D_SOD-323" #["1" [str k "_L"] "2" [str k "_D"]]]
-    [part [str "U" n 7] "Isolator:PC817" "ISOM8110DFGR (resistor live)" "Package_SO:SO-4_4.4x3.9mm_P2.54mm" #["1" [str k "_L"] "2" [str k "_D"] "4" "+2V85" "3" "LIVE"]]
+    ;; One 10k on EACH side of the light: Y's drain stands at the full bus while Y is off, so a light breaking through to its output from either pin must be limited
+    ;; (audit). At most 5.4 mA then, D1 takes 15.
+    [rfp [str "R" n 46] "10k 1% (light, plus side)" R0805 [str k "_P"] [str k "_L"]]
+    [rfp [str "R" n 47] "10k 1% (light, minus side)" R0805 [str k "_LK"] [str k "_D"]]
+    [part [str "D" n 12] "Diode:1N4148WS" "1N4148WS (reverse voltage)" "Diode_SMD:D_SOD-323" #["1" [str k "_L"] "2" [str k "_LK"]]]
+    [part [str "U" n 7] "Isolator:PC817" "ISOM8110DFGR (resistor live)" "Package_SO:SO-4_4.4x3.9mm_P2.54mm" #["1" [str k "_L"] "2" [str k "_LK"] "4" "+2V85" "3" "LIVE"]]
     ;; current during the test, x 20: 21 A = 0.85 V. Half of it means one of the two parallel resistors is open. U20 switches this supply on for the test.
     [r [str "R" n 32] "10 (edges)" [str k "_CSP"] [str k "_CSF"]]
     [c [str "C" n 26] "100n 50V" [str k "_CSF"] "GND"]
@@ -183,10 +185,10 @@
 ;; ==== cut-off without a program ====
 ;; A resistor may be live for a fall (0.23 s at most), never for longer. LIVE is high while either resistor carries voltage. After about 0.7 s
 ;; of that U21 pulls BRK_CUT low and nerv stops both latches (its J18 pin 5, pulled up on nerv's side). U20 isn't needed for it.
-;; It counts the time a resistor is live, so energy: up to 250 W for ever and at least 250 J at any power pass, if the light sensor lets go within
-;; 60 us (cutoff.ts). TI gives about 13 to 29 us, typical (SLLSFS9G). To be measured hot and cold.
+;; It counts the time a resistor is live, so energy: at least about 225 J pass at any power if the light sensor lets go within
+;; 60 us, 265 J within 45 us (cutoff.ts, four seeds). TI gives about 13 to 29 us, typical (SLLSFS9G). To be measured hot and cold.
 [r "R21" "10k 1% (light sensor: 60 us at most)" "LIVE" "GND"]
-;; Light shorted to the output pin: up to 2.7 mA from the bus. D5 leads it into the clamped 2.85 V, else 18 V would stand on U20.
+;; Light shorted to the output pin: up to 5.4 mA from the bus. D5 leads it into the clamped 2.85 V, else 18 V would stand on U20.
 [part "D5" "Diode:1N4148WS" "1N4148WS (light shorted to its output)" "Diode_SMD:D_SOD-323" #["2" "LIVE" "1" "+2V85"]]
 [r "R22" "820k 1% (0.7 s)" "LIVE" "CUT_C"]
 [cfp "C18" "1u 25V X7R (0.7 s)" C0805 "CUT_C" "GND"]

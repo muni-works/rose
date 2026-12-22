@@ -119,25 +119,18 @@
   "why": "the second 499k still limits: 3.8 V at 56 V on U20's pin, which takes 4 V while it measures. U20 reads twice the voltage and reports the channel as failed"
  },
  "R346": {
-  "value": "10k 1% (1 of 2)",
-  "ends": "A_P (1) | A_L1 (2)",
+  "value": "10k 1% (light, plus side)",
+  "ends": "A_P (1) | A_L (2)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "the second 10k still limits: 5.5 mA through the light, it takes 50 mA (TI). Nothing changes"
+  "why": "the other 10k still limits: 5.4 mA through the light, it takes 50 mA (TI), and 0.29 W in the other 10k while the resistor is live. If the light broke through to its output as well, that would be two failures"
  },
  "R347": {
-  "value": "10k 1% (2 of 2)",
-  "ends": "A_L (2) | A_L1 (1)",
+  "value": "10k 1% (light, minus side)",
+  "ends": "A_D (2) | A_LK (1)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "the first 10k still limits: 5.5 mA through the light, it takes 50 mA (TI). Nothing changes"
- },
- "U37": {
-  "value": "ISOM8110DFGR (resistor live)",
-  "ends": "A_D (2), A_L (1) | +2V85 (4), LIVE (3)",
-  "by": "kore worker (Claude Opus 5.6)",
-  "safe": true,
-  "why": "light shorted to the output side: at most 2.7 mA from the bus through 20k. To the collector: into the 2.85 V supply, D1 holds 3.0 V (15 mA allowed). To the emitter: D5 leads it into the same supply, LIVE stays below 3.8 V. LIVE stays high and BRK_CUT stops nerv while the robot runs: it falls, as with every stuck light. Before a start the test finds it"
+  "why": "the other 10k still limits: 5.4 mA through the light, it takes 50 mA (TI), and 0.29 W in the other 10k while the resistor is live. If the light broke through to its output as well, that would be two failures"
  },
  "U36": {
   "value": "INA180A1IDBVR (test current)",
@@ -238,25 +231,18 @@
   "why": "the second 499k still limits: 3.8 V at 56 V on U20's pin, which takes 4 V while it measures. U20 reads twice the voltage and reports the channel as failed"
  },
  "R546": {
-  "value": "10k 1% (1 of 2)",
-  "ends": "B_P (1) | B_L1 (2)",
+  "value": "10k 1% (light, plus side)",
+  "ends": "B_P (1) | B_L (2)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "the second 10k still limits: 5.5 mA through the light, it takes 50 mA (TI). Nothing changes"
+  "why": "the other 10k still limits: 5.4 mA through the light, it takes 50 mA (TI), and 0.29 W in the other 10k while the resistor is live. If the light broke through to its output as well, that would be two failures"
  },
  "R547": {
-  "value": "10k 1% (2 of 2)",
-  "ends": "B_L (2) | B_L1 (1)",
+  "value": "10k 1% (light, minus side)",
+  "ends": "B_D (2) | B_LK (1)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "the first 10k still limits: 5.5 mA through the light, it takes 50 mA (TI). Nothing changes"
- },
- "U57": {
-  "value": "ISOM8110DFGR (resistor live)",
-  "ends": "B_D (2), B_L (1) | +2V85 (4), LIVE (3)",
-  "by": "kore worker (Claude Opus 5.6)",
-  "safe": true,
-  "why": "light shorted to the output side: at most 2.7 mA from the bus through 20k. To the collector: into the 2.85 V supply, D1 holds 3.0 V (15 mA allowed). To the emitter: D5 leads it into the same supply, LIVE stays below 3.8 V. LIVE stays high and BRK_CUT stops nerv while the robot runs: it falls, as with every stuck light. Before a start the test finds it"
+  "why": "the other 10k still limits: 5.4 mA through the light, it takes 50 mA (TI), and 0.29 W in the other 10k while the resistor is live. If the light broke through to its output as well, that would be two failures"
  },
  "U56": {
   "value": "INA180A1IDBVR (test current)",
