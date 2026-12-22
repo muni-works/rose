@@ -37,6 +37,14 @@ test("a diode that blocks is a bridge; one without pin names passes both ways", 
   assert.deepEqual(refs(board(two("D9", "BAV21", "Device:D", "VIN", "STOP_KILL", ["K", "A"]))), ["D9"]);
   assert.deepEqual(refs(board(two("D9", "BAT54C", "Diode:BAT54C", "VIN", "X"), two("R1", "1k", "Device:R", "X", "SIG"))), ["R1"]);
 });
+test("two separate diodes in one part: each passes the voltage on to its own cathode only", () => {
+  // The part itself is listed as soon as one half has the voltage and the other doesn't: melted, it joins them.
+  const dual = (nets: [string, string, string, string]): [string, string, string, Pins] => ["D131", "BAS21DW", "nerv:BAS21DW", [["1", "A1", nets[0]], ["6", "K1", nets[1]], ["4", "A2", nets[2]], ["3", "K2", nets[3]]]];
+  const after = [two("R1", "1k", "Device:R", "M1", "SIG"), two("R2", "1k", "Device:R", "M2", "SIG")];
+  assert.deepEqual(refs(board(dual(["VIN", "M1", "VIN", "M2"]), ...after)), ["R1", "R2"]);
+  assert.deepEqual(refs(board(dual(["VIN", "M1", "GND", "M2"]), ...after)), ["D131", "R1"]);
+  assert.deepEqual(refs(board(dual(["M1", "VIN", "M2", "VIN"]), ...after)), ["D131"]);
+});
 test("a switch's gate is a logic net: a shorted gate puts the drain's voltage on it", () => assert.deepEqual(refs(board(fet("Q46", "VIN", "RUN_OK", "GND"))), ["Q46"]));
 test("a resistor whose value can't be read passes the voltage on", () => {
   assert.deepEqual(refs(board(two("R1", "see note", "Device:R", "VIN", "X"), two("R2", "1k", "Device:R", "X", "SIG"))), ["R2"]);
