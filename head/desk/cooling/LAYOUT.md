@@ -973,3 +973,19 @@ Gap between the stem's wall (r 17) and the head at the hard ends:
 **Gas slot with its ends turned backwards (hart: 20 mm to the outlet is not enough with the head on its back).** By hand: middle half covered leaves 7.4 cm2 of slot (2 x 46 x 8 mm). Turning the last 30 mm a side by 45 degrees leaves 6.0, less than the 6.4 needed. With those 30 mm 10 wide instead of 8 it is 6.8. The turn itself costs pressure too, not counted. So: 45 degrees and 10 mm at the ends, closed wall between gas way and outlet, hot test on its back decides. Slightly visible, ask the coordinator before Cam sees it.
 
 **Nod not enabled: two ways, Cam's call through the coordinator.** Resting on the front stop without power (simple, looks down), or a brake that holds the head level (looks ahead, an extra part, not confirmed by gryp).
+
+**New neck, settled on paper with gryp and rose (22 December): turn motor 24 mm deeper.** Motor's edge r 25 up to 4 over the skin, cap r 17 up to 8, stem r 10 from there to the 30 mm holder, nod axis 64, 47 visible, desk base 54, skin hole 82. Lock about 43 deep, 7.0 mm of air to the shoulder motors by gryp, 7.5 by rose, 5 needed. Nothing drawn in 3D or measured. Section at both hard ends: `neck-section.svg`.
+
+Smallest gap over the nod 22.5 back to 35 down, with the distance from the nod axis (`newneck.rs`, tolerances not taken off):
+
+| Round from the front | 0 | 30 | 60 | 90 | 120 | 150 | 180 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| To the motor's edge, gap / axis | 28 / 44 | 28 / 42 | 31 / 32 | 42 / 19 | 36 / 30 | 34 / 36 | 34 / 38 |
+| To the cap | 25 / 38 | 25 / 37 | 30 / 31 | 39 / 18 | 34 / 28 | 31 / 33 | 30 / 33 |
+| To the stem, up to 30 over the skin | 5 / 32 | 7 / 31 | 13 / 23 | 17 / 17 | 14 / 21 | 12 / 28 | 11 / 28 |
+
+- The stem's wedge closes further above 30, down to about 0. Only the soft cover keeps fingers out there and at the bars.
+- **Back of the head to the chest:** 28.4 less 3.3 (rose counts 1.5 for the skin) is 25.1. Hardly any reserve.
+- **Whole hand at the two chest gaps:** 25 to 28 mm is not enough, the cover does not reach there. Open.
+- **Friction ring (gryp), always on, set to 0.6 Nm, 0.4 at least, 0.8 at most:** holds the head level without power, no parked pose needed. **It fits on the right (`ring.rs`)** as 3 mm more beside bearing 7 and loop 5: out to y -37, 4.7 mm to the outside, 3 of it shell, 1.7 of air.
+- **Key switch and button (hart, not decided):** nothing fits in the middle of the back, 4 to 7 mm to the computer. At the rear sides, x -50 to -42, z 60 to 90: right 19 to 23 mm from the outside to the parts, left 8 to 12, both with 3 mm of shell. About 95 mm apart.
