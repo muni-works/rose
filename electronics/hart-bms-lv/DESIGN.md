@@ -8,7 +8,7 @@
 > - `VBAT_OUT` from `Q2` to `J3` runs through one 0.09 mm inner track: 273 mΩ, or 27 W at 10 A (calculated, 20 °C). Its pour doesn't join that path.
 > - `VBAT_OUT` and `CHG_VSYS` pours overlap on `F.Cu` at equal priority (7.4 mm²), so fill order decides which net gets the copper. KiCad's DRC doesn't report it.
 > - The chemical fuse `F5` is wired wrong. On the SFH-1212A the fuse runs between terminals 2 and 4 (the long sides) and the heater ends at terminal 3 (a short side). Our footprint puts pack current through the short sides, so through the heater, and ties both fuse ends to the heater driver.
-> - The firmware is a library; no program for the board exists. It now sets and reads back cell overvoltage (4.20 V), charge temperature (0 to 45 °C) and the host watchdog, and keeps the FETs off if a setting doesn't hold. Overcurrent, undervoltage, the `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still off, and short circuit is still at its factory 10 mV (5 A).
+> - The firmware is a library; no program for the board exists. It sets and reads back cell overvoltage and undervoltage, overcurrent, short circuit, charge temperature and the host watchdog, and keeps the FETs off if a setting doesn't hold. **Overcurrent, undervoltage and the short-circuit level have only been tested against a simulated chip: don't order until they pass on hardware.** The `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still unused.
 > - Charging stays off (head): the backup overvoltage chip blows the pack fuse for good. The rules that keep a cell away from it are in the firmware library (`firmware/tests/charge_safety.rs`) and pass against a simulated chip only. They have to pass on a real pack first. The charge line also needs its pack-end fuse (0453004.MR, not in the loon yet).
 > - The Gerber zip carries the shorts: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
 >
@@ -36,7 +36,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
 
 2. **Current sense (`R2` = 2 mΩ, 1%, 50 ppm, 2 W, 2512):**
    - BQ76952 coulomb counter ±200 mV range covers ±100 A.
-   - OTP trip targets: `OCD1` 20 mV = 10 A (1 s), `OCD2` 40 mV = 20 A (100 ms), `SCD` 80 mV = 40 A (<200 µs), `OCC` 10 mV = 5 A.
+   - Trip levels, set by firmware at every start and not burned into OTP: `OCD3` 10 A (1 s; `OCD1` stops at 0.43 s), `OCD2` 40 mV = 20 A (100 ms), `SCD` 80 mV = 40 A (30 µs), `OCC` 10 mV = 5 A (100 ms), `CUV` 2.985 V (1 s).
    - RP2350A returns to `GND` (pack side of `R2`), so MCU quiescent current is tracked by the coulomb counter; at 5 A head load the `GND`–`B_NEG` offset is 10 mV (negligible for 3.3 V I²C/HDQ).
 
 3. **MCU and power (`U3`: `RP2350A` QFN-60 + `U4`: `W25Q32JVSSIQ` 4 MB flash):**

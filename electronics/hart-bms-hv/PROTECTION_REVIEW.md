@@ -22,9 +22,9 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | 10 | HV | logic supply: `Q10` drops about 45 V linearly in a SOT-23, and the isolated CAN supply draws from `REG2` (45 mA) | about 2 W at 45 mA; overheats, then CAN and MCU drop out | fixed in the loon, not simulated: LM5164 buck (`U7`) feeds `REGIN` and the CAN part |
 | 11 | LV | `F5` footprint: fuse runs between terminals 2 and 4, heater ends at 3. Ours feeds pack current through 1 and 3 and ties 2 and 4 to the heater driver | pack current flows through the heater | open, LV rework |
 | 12 | LV | `TAP_B3` reaches the board only through `J2` pin 4, not weld tab `TP_B3` | with weld tabs and no `J2` harness, the backup overvoltage chip has no supply | open, LV rework |
-| 13 | LV | firmware writes only the cell count and `FET_ENABLE` | overcurrent, undervoltage, temperature, watchdog, `CFETOFF`/`DFETOFF` and AFE fuse output all off; short-circuit trip at its factory 10 mV (5 A) | partly fixed in the library: cell overvoltage, charge temperature and watchdog. Still open: overcurrent, undervoltage, short-circuit level, `CFETOFF`/`DFETOFF`, AFE fuse output |
+| 13 | LV | firmware writes only the cell count and `FET_ENABLE` | overcurrent, undervoltage, temperature, watchdog, `CFETOFF`/`DFETOFF` and AFE fuse output all off; short-circuit trip at its factory 10 mV (5 A) | partly fixed in the library: cell overvoltage, charge temperature, watchdog, and now overcurrent, undervoltage and short circuit (below). Those three stay on the do-not-order list until they pass on hardware. Still open: `CFETOFF`/`DFETOFF`, AFE fuse output |
 | 14 | LV | firmware sends `FET_ENABLE`, which toggles | an MCU restart without an AFE restart switches normal FET control off | fixed in the library, tested against a simulated chip |
-| 15 | LV | `DESIGN.md` gives `OCD1` a 1 s delay; its maximum is about 0.43 s | 1 s tier must use `OCD3` | open, doc and firmware |
+| 15 | LV | `DESIGN.md` gives `OCD1` a 1 s delay; its maximum is about 0.43 s | 1 s tier must use `OCD3` | fixed in the doc and the library |
 | 16 | LV | no gate clamps; FET limit 20 V, worst case about 24 V if the output collapses | gate stress in a short | open, LV rework |
 | 17 | HV | `S3` (unplug sense) must be pulled to P− by the robot plug. nerv's connector doesn't do this | hart stays off, which is the safe side, but the pair won't work | decided: `S3` and `S4` are joined to P− inside the robot-side AS150U plug, no wire to nerv |
 | 18 | HV | `S3` went straight to the AFE and RP2350. If the P− contact opens before `S3`, that pin rises to pack voltage | both chips damaged | fixed in the loon: `R98` 10 kΩ and `D24` |
@@ -45,13 +45,13 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | highest cell at 4.17 V | stops; starts again under 4.10 V |
 | charger | 12.45 V (12.448 V in its steps), set and read back before any current |
 | before starting | every condition has held for 1 s |
-| settings | all 18 read back at start and every 10 s; a wrong one keeps both FETs off |
+| settings | all 36 read back at start and every 10 s; a wrong one keeps both FETs off |
 | firmware dead for 5 s | the AFE opens both FETs. **The head loses power** |
 | AFE can't be read | charging stops at once; the FETs stay as they are |
 
 The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/tests/charge_safety.rs`. All 15 rule tests fail on the firmware before this change.
 
-**Fuse at the pack end of `PACK_CHG`:** Littelfuse 0453004.MR, 4 A, breaks 300 A at 32 V DC (Littelfuse sheet, 12/19/13), against about 150 A for a back-feed and at most about 290 A for a direct short of three new cells (by hand). It opens within 5 s at 8 A. With 25 % off for continuous use and an assumed 10 % for heat it holds 2.7 A, against our 1.95 A input limit. It goes between the lead and everything else on that line, `D2` included.
+**Fuse at the pack end of `PACK_CHG`:** Littelfuse 0453004.MR, 4 A, against about 150 A for a back-feed and at most about 290 A for a direct short of three new cells (by hand). Littelfuse's 451/453 sheet (12/19/13) gives the 2 to 5 A parts three breaking ratings: 50 A at 125 V, **1,000 A at 75 V DC** and 300 A at 32 V DC. At 12.6 V we rely on the 75 V line, 3.4 times the worst short; it's odd that the 32 V line is lower, so get Littelfuse to confirm it before the fuse is final. It opens within 5 s at 8 A. Read off the sheet's curve, heat takes 4 % at 70 °C and 5 % at 85 °C. With the usual 25 % margin it holds 2.9 A at 70 °C, against our input limit, now 1.8 A (nogn's eFuse can latch off from 2.31 A). It goes between the lead and everything else on that line, `D2` included.
 
 | wire | protected by |
 |---|---|
@@ -223,6 +223,27 @@ Approved by the Coordinator on 2026-12-22 for packs whose lead ends in nerv's XT
 
 **Every pack is fixed at the 30 A setting** (Coordinator, 2026-12-22), until the full's connector is designed. The higher pro and max settings in the table further up are not to be used on a robot. Nothing goes into the AFE's one-time memory, on any part, before it has been bench-tested.
 
+### Discharge protection of the head pack
+
+In the firmware library and tested against a simulated chip only. **On the do-not-order list until it has passed on hardware.** `F1` (10 A) and `F5` stay behind it.
+
+| rule | value |
+|---|---|
+| overcurrent | 10 A for 1 s (`OCD3`); 20 A for 0.1 s (`OCD2`) |
+| short circuit | 40 A (80 mV across 2 mΩ) for 30 µs |
+| overcurrent while charging | 5 A for 0.1 s; also stops the charger |
+| undervoltage | 2.985 V a cell for 1 s. Back on at 3.49 V, so a resting empty cell doesn't switch the head on and off |
+| after an overcurrent | stays off until a charger feeds the pack for 15 s, or someone taps the button |
+| after a short circuit | stays off until someone taps the button, and no charging until then |
+| cell under 2.8 V for 10 s, no adapter | the pack switches itself off, before its own electronics drain the cell to 2.0 V |
+
+- **Undervoltage and overcurrent no longer block charging.** With the first version of the charging rules, an empty pack could never have been charged again.
+- **The button needs one more setting.** The AFE holds an overcurrent until it sees +200 mA of charge, latch or not. That level is now -100 mA, so only the latch holds it, and the button works without a charger.
+- Tests: `firmware/tests/discharge_safety.rs`. 13 of 15 fail on the firmware before this change; the other two guard against going too far.
+- **To check on the bench:** the latches hold for as long as nobody resets them; the FETs survive 40 A for 30 µs and a dead short; plugging in doesn't trip it. nogn estimates 55 to 140 A for 8 to 21 µs into its 85 µF if the pack is already on, so the margin is thin. Until measured: plug in with the pack asleep.
+- **For the LV rework:** a precharge FET and resistor on the AFE's `PDSG` pin, so the output comes up gently. Slowing the main FET's gate instead would slow the short-circuit turn-off.
+- The parked 2S pack has placeholder levels. Its 20 A can't be set in `OCD3` with this calibration, which stops at 16.4 A.
+
 ### What the robots draw
 
 rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings, ±30 %, nothing measured. Pack at 36 V, the worst case.
@@ -253,6 +274,30 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - Calculated with 157, 243 and 723 mΩ for the pack (13, 20 and 60 mΩ a cell). The cold figure is a guess and has to be measured. Under 0 °C there is no figure: don't walk on it until there is.
 - **At rest, not under load.** At 55 A a new pack drops 8.6 V.
 - In service the pack works this out from its own measured resistance and sends it as `discharge_limit_A`. The table is for simulation, and as the fallback.
+
+**Too low to walk (proposal, to agree with rose).** The mini keeps the single 12S1P pack, decided 2026-12-22. It sheds load instead of tripping the pack: arms first, about 470 W of rose's worst case, then what rose picks. Under these levels it doesn't walk: it sits or goes to a safe pose while it still can.
+
+| aged pack | start sitting down | must be sitting by |
+|---|---|---|
+| 10 °C or more | **42 V at rest** (3.50 V a cell; 1,280 W for up to 1 s) | 40 V (1,010 W) |
+| 0 to 10 °C (guess) | **46 V at rest** (3.83 V a cell; about 610 W) | 44 V (about 520 W) |
+| under 0 °C | doesn't walk | – |
+
+- Walking takes about 400 W, 520 W at +30 %. Keeping 2.7 V a cell under 520 W needs 36.3 V at rest when aged and 44.0 V when cold. The rest is reserve for sitting down; rose has to say what that takes.
+- At 42 V the pack can't cover a full stumble (2.3 kW), and not at 50 V either once aged. That is what the load shedding is for.
+- **Run time counts only down to these levels.** From typical curves for this kind of cell, not ours, 3.50 V is about 10 to 15 % charge left, so the 29 minutes become roughly 25. Cold, 3.83 V is about half the charge, so about half the time. The P50B's own curve has to be measured.
+
+**Supercapacitors for the missing 0.3 s peak: dropped.** By hand, with Maxwell 2.7 V 100 F cells (12 mΩ, 21 g):
+
+| | 20 in series: 5 F, 0.24 Ω |
+|---|---|
+| mass, volume | about 420 g and 510 cm³, about 35 % of the 1.2 kg pack |
+| price | about $120 to 200 in cells |
+| effect | holds the pack to 30 to 43 A in a 2.3 kW stumble, but the bus falls to 32 V from 42 V |
+| inrush | needs its own charging circuit: hours through our 1.5 kΩ precharge, about 50 s at 5 A |
+| short circuit | adds about 210 A, on the robot's side of the pack's FETs, where the pack can't switch it off |
+
+1 F would be smaller, but with 1 Ω the bus collapses at 42 V, and even with low resistance the pack still peaks at 42 to 70 A.
 
 **Coming back after a trip** takes a deliberate action: a charger, or a reset asked for by a person at the pack. Never an automatic retry, and never over CAN. The AFE recovers by itself only when it sees charging current.
 
