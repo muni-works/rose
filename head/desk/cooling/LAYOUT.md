@@ -582,3 +582,11 @@ Fans compared first (`layouts.rs`; dirty filter, a quarter less air, worse path;
 - **No fan fits yet.** No room for 40 x 40 x 20, 60 x 60 x 15 or 60 x 60 x 25; 40 x 40 x 10 only in a few places away from the heatsink.
 - Not checked: gas path (its opening comes nearer to the motor's coil, by hand about 41 mm at the edge, hart asks for 45), wires, frame, screws, rest position without power, pinching, motor heat.
 - Two Noctua NF-A4x20 blowing straight along the fins (`noctua.rs`) are weak: with 20 mm fins 33 C room at 36 W with a dirty filter, 21 C in the pessimistic sum.
+
+**Cam picked the low base (A), 22 December, night:** "A is great! let's slim the pedestal just a bit on it, and have a usb-c in the back. consider also that skul will own the neck, and we'll need a similar chuk on top of the torsos". Drawn as neck 47, base 23 high and 124 across, USB-C at the back at half height. Sketch only.
+
+- The neck belongs to skul: the chuk sits under the neck, the same one on the desk base and on the torsos. The turn motor (EL05) reaches about 17 mm below the chuk's face into the base or torso. gryp and rose have to check that.
+- **Smaller nod motor.** It only holds about 0.15 Nm, the EL05 1.1. With motor and bracket inside r 18 to 20 round the nod axis and 48 long, a **60 x 60 x 15 fan lies flat between motor and cells** (`flatfan.rs`): x -33 to 27, z 79 to 94, 1 mm all round at r 18, 0.5 at r 20, none at r 22. The back does not grow with 12 mm fins. No such motor is picked. No brushes, because of the cells' gas.
+- **Air (`flatair.rs`), Noctua NF-A6x15, 20 dB(A) at full speed:** in through the opening round the neck, which faces down, out under the back edge. Room limits at 36 W: 36 C clean, 34 C dirty filter, 24 C pessimistic. At 47 W 30 / 27 / 15. In a 30 C room 43 W dirty, 29 W pessimistic. The way from the fan round the board to the fins is not drawn, its loss is a guess.
+- Computer in the desk base: dropped for now. The cameras' cables would be too long for a plain link (15 to 30 cm by web sources) and would have to pass two joints and the chuk; the converters needed add parts. It would also be a second product inside.
+- Heat down the post on the robot: by hand 2 to 4 W, because it has to cross two joints. Dropped.
