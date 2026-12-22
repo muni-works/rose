@@ -1,9 +1,10 @@
 // Checks that every via, trace and copper area laid by hand in the Loon is in the final board file, and that the fab files
 // hold the board's vias and traces. `vcad route` and `vcad fab-prep` can delete hand-laid copper, and KiCad's DRC doesn't notice
-// while the net stays connected.
+// while the net stays connected. It also finds vias on copper of another net, which KiCad hides by giving the via that net.
 //
 //   vcad export board.loon board.vcad --no-cache
 //   node shared/copper-check/copper.ts board.vcad board.kicad_pcb [--fab DIR] [--signal NET]... [--finished] [--json]
+//   node shared/copper-check/copper.ts board.vcad [--json]     only the vias on foreign copper, from the Loon alone
 //
 // Exit 0: all there. 1: something is missing, shortened or changed. 64: nothing could be compared.
 import { readFileSync, readdirSync } from "node:fs";
@@ -14,9 +15,14 @@ export type Point = { x: number; y: number };
 export type Via = { position: Point; diameter: number; drill: number; startLayer: string; endLayer: string; net: string };
 export type Trace = { start: Point; end: Point; width: number; layer: string; net: string };
 export type Zone = { outline: Point[]; layer: string; net: string; priority?: number };
-export type Copper = { vias: Via[]; traces: Trace[]; zones: (Zone & { filled: boolean })[]; parts: Map<string, Point>; layers: string[]; arcs: number };
+export type Pad = { name: string; net: string; layers: string[]; centre: Point; shapes: Shape[]; unread: string[] };
+/** Copper as a point, a line or a filled polygon with a rounded edge of `grow`. */
+export type Shape = { points: Point[]; filled: boolean; grow: number };
+export type Copper = { vias: Via[]; traces: Trace[]; pads: Pad[]; zones: (Zone & { filled: boolean })[]; parts: Map<string, Point>; layers: string[]; arcs: number };
 /** changed: in the right place with another size, layer, net or outline. shortened: only part of the trace is left. unfilled: the area is right but has no copper in it. */
 export type Status = "missing" | "shortened" | "changed" | "unfilled" | "kept";
+/** A via on copper of another net. KiCad can give such a via the other net, and then its DRC counts no short. */
+export type Touch = { via: Via; other: string; net: string };
 export type Row = { kind: "via" | "trace" | "area"; net: string; at: string; status: Status; why: string };
 export type Hole = Point & { size: number };
 export type Stroke = { layer: string; width: number; start: Point; end: Point };
@@ -47,6 +53,39 @@ const point = (s: Sexp, name: string): Point => {
 };
 const plain = (layer: string) => layer.replace(".", "");
 
+const turn = (p: Point, degrees: number): Point => {
+  const [c, s] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
+  return { x: p.x * c + p.y * s, y: p.y * c - p.x * s };
+};
+const add = (a: Point, b: Point): Point => ({ x: a.x + b.x, y: a.y + b.y });
+const rectangle = (w: number, h: number, corner: number): Shape => {
+  const [x, y] = [Math.max(0, w / 2 - corner), Math.max(0, h / 2 - corner)];
+  return { points: [{ x: -x, y: -y }, { x, y: -y }, { x, y }, { x: -x, y }], filled: true, grow: corner };
+};
+const xy = (s: Sexp, name: string) => lists(lists(s, name)[0] ?? [], "xy").map((p) => ({ x: +p[1], y: +p[2] }));
+
+/** Copper of a pad, in the pad's own axes. Chamfers and trapezoids count as full rectangles, so they can only report too much. */
+const padShapes = (pad: Sexp[]): { shapes: Shape[]; unread: string[] } => {
+  const [w, h] = args(pad, "size").map(Number);
+  const small = Math.min(w, h);
+  const plainShape = (kind: Sexp) =>
+    kind === "circle" ? rectangle(w, w, w / 2) : kind === "oval" ? rectangle(w, h, small / 2) : kind === "roundrect" ? rectangle(w, h, small * +(args(pad, "roundrect_rratio")[0] ?? 0)) : rectangle(w, h, 0);
+  if (pad[3] !== "custom") return { shapes: [plainShape(pad[3])], unread: ["circle", "oval", "roundrect", "rect", "trapezoid"].includes(pad[3] as string) ? [] : [String(pad[3])] };
+  const shapes = [plainShape(args(lists(pad, "options")[0] ?? [], "anchor")[0])];
+  const unread: string[] = [];
+  for (const item of (lists(pad, "primitives")[0] ?? []).slice(1) as Sexp[][]) {
+    const half = +(args(item, "width")[0] ?? 0) / 2;
+    if (item[0] === "gr_poly") shapes.push({ points: xy(item, "pts"), filled: true, grow: half });
+    else if (item[0] === "gr_line") shapes.push({ points: [point(item, "start"), point(item, "end")], filled: false, grow: half });
+    else if (item[0] === "gr_circle") shapes.push({ points: [point(item, "center")], filled: false, grow: gap(point(item, "center"), point(item, "end")) + half });
+    else if (item[0] === "gr_rect") {
+      const [a, b] = [point(item, "start"), point(item, "end")];
+      shapes.push({ points: [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }], filled: true, grow: half });
+    } else unread.push(String(item[0]));
+  }
+  return { shapes, unread };
+};
+
 export const readBoard = (text: string): Copper => {
   const pcb = parseSexp(text)[0];
   const names = new Map(lists(pcb, "net").map((n) => [n[1], n[2]] as [string, string]));
@@ -55,7 +94,22 @@ export const readBoard = (text: string): Copper => {
   const ref = (f: Sexp) => lists(f, "property").find((p) => p[1] === "Reference")?.[2] as string;
   const copper = (lists(pcb, "layers")[0] ?? []).filter((l): l is string[] => Array.isArray(l) && /\.Cu$/.test(l[1] as string));
   const inner = copper.map((l) => l[1]).filter((l) => l.startsWith("In")).sort((a, b) => parseInt(a.slice(2)) - parseInt(b.slice(2)));
+  const on = (names: string[]) => names.flatMap((l) => (l === "F&B.Cu" ? ["F.Cu", "B.Cu"] : l === "*.Cu" ? copper.map((c) => c[1]) : [l])).filter((l) => /\.Cu$/.test(l)).map(plain);
   return {
+    pads: lists(pcb, "footprint").flatMap((f) => {
+      const [fx, fy, turned = 0] = args(f, "at").map(Number);
+      return lists(f, "pad").flatMap((pad): Pad[] => {
+        const [px, py, angle = 0] = args(pad, "at").map(Number);
+        const centre = add({ x: fx, y: fy }, turn({ x: px, y: py }, turned));
+        const [ox = 0, oy = 0] = args(lists(pad, "drill")[0] ?? [], "offset").map(Number);
+        const { shapes, unread } = padShapes(pad);
+        // A pad's angle in the file already includes the part's.
+        const place = (p: Point) => add(centre, turn(add(p, { x: ox, y: oy }), angle));
+        const layers = on(args(pad, "layers"));
+        if (!layers.length || pad[2] === "np_thru_hole") return [];
+        return [{ name: `${ref(f)} pad ${pad[1]}`, net: net(pad), layers, centre, shapes: shapes.map((s) => ({ ...s, points: s.points.map(place) })), unread }];
+      });
+    }),
     vias: lists(pcb, "via").map((v) => {
       const [startLayer, endLayer] = args(v, "layers").map(plain);
       return { position: point(v, "at"), diameter: +args(v, "size")[0], drill: +args(v, "drill")[0], startLayer, endLayer, net: net(v) };
@@ -173,6 +227,61 @@ export const check = (loon: { vias: Via[]; traces: Trace[]; zones?: Zone[] }, bo
   }),
 ];
 
+const toLine = (p: Point, a: Point, b: Point) => {
+  const length = gap(a, b);
+  const along = length ? Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / length ** 2)) : 0;
+  return gap(p, { x: a.x + along * (b.x - a.x), y: a.y + along * (b.y - a.y) });
+};
+const inside = (p: Point, o: Point[]) => o.reduce((is, a, i) => {
+  const b = o[(i + 1) % o.length];
+  return a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x ? !is : is;
+}, false);
+/** From a point to the copper's edge, 0 or less inside it. */
+const away = (p: Point, { points, filled, grow }: Shape) =>
+  (filled && inside(p, points) ? 0 : Math.min(...points.map((a, i) => toLine(p, a, points[(i + 1) % points.length])))) - grow;
+
+/**
+ * Vias whose copper overlaps a pad, trace or via of another net. The net is the Loon's; only a via the Loon doesn't have is taken from the board,
+ * and there KiCad may already have hidden the short.
+ */
+export const touching = (loon: Via[], board: Copper): Touch[] => {
+  const drawn = (v: Via) => loon.some((l) => gap(l.position, v.position) <= PLACE);
+  const vias = once([...loon, ...board.vias.filter((v) => !drawn(v))], (v) => `${show(v.position)} ${v.net} ${v.startLayer} ${v.endLayer}`);
+  const span = (v: Via) => {
+    const [a, b] = [v.startLayer, v.endLayer].map((l) => board.layers.indexOf(l)).sort((x, y) => x - y);
+    return board.layers.slice(Math.max(0, a), b + 1);
+  };
+  return vias.flatMap((via, i) => {
+    const layers = span(via);
+    const meets = (distance: number) => distance < via.diameter / 2 - 1e-4;
+    const at = via.position;
+    return [
+      ...board.pads.filter((p) => p.net !== via.net && p.layers.some((l) => layers.includes(l)) && p.shapes.some((s) => meets(away(at, s)))).map((p) => ({ via, other: p.name, net: p.net })),
+      ...board.traces.filter((t) => t.net !== via.net && layers.includes(t.layer) && meets(toLine(at, t.start, t.end) - t.width / 2)).map((t) => ({ via, other: `trace ${show(t.start)} to ${show(t.end)} ${t.layer}`, net: t.net })),
+      ...vias.slice(i + 1).filter((v) => v.net !== via.net && span(v).some((l) => layers.includes(l)) && meets(gap(at, v.position) - v.diameter / 2)).map((v) => ({ via, other: `via ${show(v.position)}`, net: v.net })),
+    ];
+  });
+};
+
+type LoonPad = { number: string; padType: string; shape: { type: string; diameter?: number; width?: number; height?: number; cornerRatio?: number; vertices?: Point[] }; position: Point; rotation?: number; net?: string; layers: string[] };
+type LoonPcb = { footprints: { ref: string; position: Point; rotation?: number; pads: LoonPad[] }[]; vias: Via[]; traces: Trace[]; stackup: { layers: { layer?: string }[] } };
+/** The Loon's own pads and traces as a board, so vias can be checked before there is a KiCad file. Angles run the other way than in KiCad's file. */
+export const loonBoard = (pcb: LoonPcb): Copper => {
+  const layers = [...new Set(pcb.footprints.flatMap((f) => f.pads.flatMap((p) => p.layers)).concat(pcb.vias.flatMap((v) => [v.startLayer, v.endLayer]), pcb.traces.map((t) => t.layer)))].filter((l) => /^In\d+Cu$/.test(l));
+  return {
+    vias: [], traces: pcb.traces, zones: [], arcs: 0,
+    layers: ["FCu", ...layers.sort((a, b) => parseInt(a.slice(2)) - parseInt(b.slice(2))), "BCu"],
+    parts: new Map(pcb.footprints.map((f) => [f.ref, f.position])),
+    pads: pcb.footprints.flatMap((f) => f.pads.filter((p) => p.layers.some((l) => /Cu$/.test(l)) && p.padType !== "NPTH").map((p): Pad => {
+      const { type, diameter = 0, width: w = diameter, height: h = diameter, cornerRatio = 0, vertices } = p.shape;
+      const centre = add(f.position, turn(p.position, -(f.rotation ?? 0)));
+      const shape: Shape = vertices ? { points: vertices, filled: true, grow: 0 } : rectangle(w, h, type === "Circle" || type === "Oval" ? Math.min(w, h) / 2 : type === "RoundRect" ? Math.min(w, h) * cornerRatio : 0);
+      const known = vertices || ["Circle", "Oval", "RoundRect", "Rect"].includes(type);
+      return { name: `${f.ref} pad ${p.number}`, net: p.net ?? "", layers: p.layers, centre, shapes: [{ ...shape, points: shape.points.map((q) => add(centre, turn(q, -((f.rotation ?? 0) + (p.rotation ?? 0))))) }], unread: known ? [] : [type] };
+    })),
+  };
+};
+
 /** Holes of an Excellon file as KiCad writes it: decimal, y upwards. */
 export const readDrill = (text: string): Hole[] => {
   const scale = /^INCH/m.test(text) ? 25.4 : 1;
@@ -234,12 +343,30 @@ const main = (argv: string[]) => {
   const finished = argv.includes("--finished");
   const [loonFile, boardFile] = argv.filter((a, i) => !a.startsWith("--") && !["--fab", "--signal"].includes(argv[i - 1]));
   const unknown = argv.filter((a, i) => a.startsWith("--") && !["--fab", "--signal", "--finished", "--json"].includes(a) || (["--fab", "--signal"].includes(a) && (argv[i + 1] ?? "--").startsWith("--")));
-  if (!loonFile || !boardFile || unknown.length) {
+  if (!loonFile || unknown.length || (!boardFile && (fab || finished || signal.length))) {
     if (unknown.length) console.error(`${unknown.join(", ")}: no such option, or nothing after it`);
-    console.error("usage: node copper.ts board.vcad board.kicad_pcb [--fab DIR] [--signal NET]... [--finished] [--json]");
+    console.error("usage: node copper.ts board.vcad board.kicad_pcb [--fab DIR] [--signal NET]... [--finished] [--json]\n       node copper.ts board.vcad [--json]   only vias on copper of another net, before there is a KiCad board");
     return 64;
   }
   const loon = JSON.parse(readFileSync(loonFile, "utf8")).pcb;
+  const say = (s: Touch) => console.log(`SHORT     via   ${s.via.net.padEnd(16)} ${show(s.via.position)}  on ${s.other}, net ${s.net || "none"}`);
+  if (!boardFile) {
+    const only = loon?.footprints?.length ? loonBoard(loon) : undefined;
+    if (!only?.pads.length || !loon.vias.length) {
+      console.error("the Loon has no pads or no vias in it, so nothing was compared");
+      return 64;
+    }
+    const found = touching(loon.vias, only);
+    const odd = only.pads.filter((p) => p.unread.length).map((p) => p.name);
+    if (argv.includes("--json")) console.log(JSON.stringify({ shorts: found, unread: odd }, null, 1));
+    else {
+      found.forEach(say);
+      console.log(`Vias on copper of another net: ${found.length}, of ${loon.vias.length} vias, against ${only.pads.length} pads and ${loon.traces.length} traces of the Loon`);
+      if (odd.length) console.log(`Pads with a shape this check can't read: ${odd.join(", ")}`);
+      console.log("Not covered: the board file. Without one, nothing says that the hand-laid copper is still there");
+    }
+    return found.length ? 1 : 0;
+  }
   const board = readBoard(readFileSync(boardFile, "utf8"));
   if (!loon?.footprints?.length || !board.parts.size) {
     console.error("one of the files has no parts in it, so nothing was compared");
@@ -261,8 +388,11 @@ const main = (argv: string[]) => {
   const extra = onlyOnBoard(hand.zones, board);
   const power = finished ? [] : extra.filter((z) => !signal.includes(z.net));
   const bad = rows.filter((r) => r.status !== "kept");
-  if (argv.includes("--json")) console.log(JSON.stringify({ rows, moved, extra, power, lost }, null, 1));
+  const shorts = touching(loon.vias, board);
+  const unread = board.pads.filter((p) => p.unread.length);
+  if (argv.includes("--json")) console.log(JSON.stringify({ rows, shorts, moved, extra, power, lost, unread: unread.map((p) => p.name) }, null, 1));
   else {
+    shorts.forEach(say);
     for (const r of bad) console.log(`${r.status.toUpperCase().padEnd(10)}${r.kind.padEnd(6)}${r.net.padEnd(16)} ${r.at}  ${r.why}`);
     console.log("\nnet              vias kept   traces kept   areas kept");
     for (const net of [...new Set(rows.map((r) => r.net))].sort()) {
@@ -276,13 +406,15 @@ const main = (argv: string[]) => {
       const of = (s: Status) => rows.filter((r) => r.kind === kind && r.status === s).length;
       console.log(`${kind}s laid by hand: ${rows.filter((r) => r.kind === kind).length}. kept ${of("kept")}, changed ${of("changed")}, shortened ${of("shortened")}, missing ${of("missing")}${kind === "area" ? `, not filled ${of("unfilled")}` : ""}`);
     }
+    console.log(`Vias on copper of another net: ${shorts.length}, of ${loon.vias.length} vias in the Loon and ${board.vias.length} on the board`);
     for (const z of power) console.log(`ONLY ON THE BOARD  ${z.net.padEnd(16)} ${extent(z.outline)} ${z.layer}`);
     if (extra.length) console.log(`Areas only on the board, not in the Loon: ${extra.length}, on ${[...new Set(extra.map((z) => z.net))].sort().join(", ")}. ${power.length ? `${power.length} fail: draw them in the Loon` : `Listed only (${finished ? "--finished" : "all given with --signal"})`}`);
     console.log(`Parts of the Loon that are elsewhere on the board or not on it: ${moved.length} of ${loon.footprints.length}${moved.length ? ". The board wasn't made from this Loon" : ""}`);
     if (lost) console.log(`Fab files: ${lost.vias.length} of the board's ${board.vias.length} vias missing, ${lost.traces.length} of its ${board.traces.length} traces missing (their origin is ${show(from)} on the board)`);
+    if (unread.length) console.log(`Pads with a shape this check can't read in full: ${unread.map((p) => `${p.name} (${[...new Set(p.unread)].join(", ")})`).join("; ")}`);
     console.log(`Not covered: how much of each area is really filled, areas in the fab files, keepouts (${loon.keepouts?.length ?? 0} in the Loon), ${board.arcs} curved traces${fab ? "" : ", the fab files (no --fab)"}`);
   }
-  return bad.length || power.length || lost?.vias.length || lost?.traces.length ? 1 : 0;
+  return shorts.length || bad.length || power.length || lost?.vias.length || lost?.traces.length ? 1 : 0;
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main(process.argv.slice(2));
