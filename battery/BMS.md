@@ -162,7 +162,7 @@ The pack never surprises the bus.
     | current | 24.9 / 25.0 A | 27.1 / 27.5 A |
     | 30.7 V reached at | 45 / 38 A | 33 / 29 A |
 
-    **900 W for 0.2 s, the new limit:** set B aged ends at 30.8 V and 29.2 A, new at 31.5 V. That's the edge, nothing more fits. **Both arms jamming during the sit without lowered arm limits (rose: 36.2 A, 1,160 W) doesn't fit:** 26.6 V with set B aged. So nerv has to lower the arms' torque limits before anything moves.
+    **900 W for 0.2 s, the new limit:** set B aged ends at 30.7 V and 29.3 A, new at 31.4 V. **No margin left there;** with set B the head's own cells carry a dip like that, which is why it's allowed. Set A stays at 33.9 V or more. **Both arms jamming during the sit without lowered arm limits (rose: 36.2 A, 1,160 W) doesn't fit:** 26.6 V with set B aged. So nerv has to lower the arms' torque limits before anything moves.
 
     30.7 V is where the head's input switch may let go. B was 0.5 V lower before, and an aged pack would have ended at 30.6 V. None of the pack's stops trips: the first needs 27 A for 4.9 s.
   - **Under 10 °C this doesn't hold.** With the guessed 723 mΩ even a full pack gives only about 630 W at 30.7 V. So under 10 °C: no walking, **no getting up and no load on the arms,** and `sit_now` if it gets that cold while standing. Until the resistance is measured in the cold.
