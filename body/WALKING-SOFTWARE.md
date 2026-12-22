@@ -58,7 +58,7 @@ Hip pitch, yaw, knee and ankle still have to be swept again with the redrawn fra
   3. The pack must be able to give 1,000 W for 2 s: at rest 41.3 V new and warm, 44.0 V aged or at 10 °C (hart, calculated). Below 10 °C stay seated.
   4. **Limit the torque from the start:** each leg under 14 A, all motors under 28 A, at the measured voltage. Stopping or sinking doesn't help in time, because holding the weight takes most of the current.
   5. If nerv still measures more for 0.1 s, lower the limits step by step. nerv's limits: all motors 29 A for 0.3 s, one leg 14.5 A for 0.6 s, at least 35 V.
-- **Pack reserve while walking:** 1,300 W for 0.3 s and 1,000 W for 1 s. If either is missing, finish the step and sit down. By hart's calculation that's 40.5 V at rest new and warm, 44.4 V aged or at 10 °C. **Not final:** nerv has to confirm 33 V at the input for the 0.3 s, and the coordinator has to accept the limits.
+- **Pack reserve while walking:** 1,300 W for 0.3 s and 1,000 W for 1 s. If either is missing, finish the step and sit down. By hart's calculation that's **42.1 V at rest new and warm, 45.8 V aged or at 10 °C.** If nogn confirms that the head copes with a dip to 33 V, it becomes 40.5 and 44.4 V. The coordinator still has to accept the limits.
 - **Ankles:** two motors drive pitch and roll together through rods. As drawn, pitch gets about 0.82 of the motors' torque. This linkage will be redrawn.
 
 ## What the controller must guard, for the whole robot
