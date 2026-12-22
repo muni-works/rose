@@ -1,0 +1,30 @@
+# Does everything fit in chest E? No.
+
+**On paper only. DO NOT MAKE.** Drawn sizes and assumed tolerances, nothing measured. `fit.ts` holds every part as a box with its tolerance, the outside as Cam picked it (within 0.5 mm), and the shoulder motors in their real, stepped shape, tilted. The tolerances (0.3 to 1.0 mm per part and side: size, bend, joint, play) are added up, not averaged. Overlaps with the rails and the neck plate where a plug has to pass through are marked `hole`: those openings aren't drawn.
+
+`node fit.ts today 0 0 0 drawn`, then `node fit.ts [today|barrier] [deeper] [wider] [shoulders out, each] [moved|drawn]`
+
+| | Battery without barriers, 86 x 83 x 122 | With 5 mm barriers, 95 x 97.5 x 122 |
+|---|---|---|
+| **Stays inside E's skin** | yes, by 0.3 mm at the lower back corners. Its plug doesn't, by 2 mm. **Nothing left for tolerances or to crush** | **no:** the pack stands 8 mm out of the back, its plug 10 |
+| Deeper by, so that nothing touches | 4 mm | 20 mm |
+| Deeper by, with 5 mm to crush behind the pack | 8 mm | 24 mm |
+| Wider | not for the pack itself | about 4 to 5 mm, and the pack's plug needs a new place |
+
+**122 mm is the pack's fixed height.**
+
+## What clashes, whatever the battery's version
+1. **Shoulder motors.** They tilt by 10 degrees, so the lower edge of the back comes to y 53.0 (lymb, from the maker's drawing), not 58 as the old plan's straight boxes said. It goes through the rail, 1 mm into the blower's box, and leaves 1.0 mm to the pack on the right. A motor that can get hot shouldn't sit that close to the cells.
+   - **3 mm further out on each side:** 4 mm to the pack, 2 to the blower, and the rail still needs an opening.
+   - **6 mm further out:** 7 mm to the pack, and the rail can stay closed.
+   - Both show from the front. Moving the pack to the left doesn't help: only 5 mm lie between it and the blower.
+2. **Blower against nerv's waist plug:** 4 mm in the same place. E's pack sits 15 mm further back than in the old plan and pushed everything together lengthwise.
+3. **The frame hasn't followed the pack.** The front plate now stands at x 28 to 30, but the strip over the pack and the brake board are still drawn at the old place, so the plate runs into the board and nerv's upper plugs into the strip. Moved back with the plate, the strip runs into the first two capacitors by 11 mm at most. So frame and brake board need one new drawing together.
+
+## The extra requests
+| Request | Result |
+|---|---|
+| Brake board, full 8 mm, pack at 122 | fits in height, with nothing to spare: 1.2 mm to the strip and 1.3 to the neck plate, both used up by tolerances |
+| Capacitors 3 and 4, single, outside the right rail | room to the skin and rail. Capacitor 4 is 0.7 mm from the shoulder motor, so it needs the motor further out or a new place |
+| Cover over the resistor plates | fits: about 8 mm to the skin. A loose plate that has reached 180 C holds little heat: all four together would warm a 0.5 mm steel cover by about 30 K. By hand, plates taken as ceramic |
+| Rail with openings for the capacitors | **not calculated.** The rail has to be redrawn for the motors first |

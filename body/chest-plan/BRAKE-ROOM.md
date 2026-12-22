@@ -1,6 +1,8 @@
 # Room for the brake board's big parts in chest E
 
-**On paper only. DO NOT MAKE.** Found by searching the drawn chest E with the pack at 124 mm high and the brake board above it, 8 mm thick. Nothing is measured, and no part is chosen. Positions in mm: x forward, y left, z up from the waist's zero.
+**On paper only. DO NOT MAKE.** The whole chest checked at once, with all tolerances: [`FIT.md`](FIT.md). Capacitors 3 and 4 are needed now (kore), and number 4 is too close to the shoulder motor.
+
+ Found by searching the drawn chest E with the pack at 124 mm high and the brake board above it, 8 mm thick. Nothing is measured, and no part is chosen. Positions in mm: x forward, y left, z up from the waist's zero.
 
 | Part | Place | Fits |
 |---|---|---|

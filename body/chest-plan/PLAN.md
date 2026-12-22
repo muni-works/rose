@@ -1,6 +1,6 @@
 # Mini chest, option A (33 mm deeper): space plan
 
-**Out of date in its outer shape: Cam rejected option A (and B) on 2026-12-22.** **Cam picked shape E.** In it the pack is its own hatch, see [`CARTRIDGE.md`](CARTRIDGE.md).
+**Out of date in its outer shape: Cam rejected option A (and B) on 2026-12-22.** **Cam picked shape E.** In it the pack is its own hatch, see [`CARTRIDGE.md`](CARTRIDGE.md). **Not everything fits in E: [`FIT.md`](FIT.md).**
 Part sizes, strength, air and heat below still hold. Positions along x, the rear hatch and the chest wall don't.
 
 Boxes on paper. **Do not make anything from this.** Positions are good to about 2 mm, and several part heights are still guesses.

@@ -6,7 +6,7 @@
 ## How it's built up, from outside in
 1. **Skin plate,** about 114 x 126 mm, 3 mm. It rests on the back edges of both side rails, so a fall on the back goes into the rails. The rails need a lip for that, since only about 1 to 2 mm overlap now.
 2. **5 to 6 mm of free space** to be crushed.
-3. **The pack's case,** at most 118 (perhaps 124) x 86 x 80 mm, 1.25 kg without the skin (hart, estimate). It takes 100 N and a 1 mm dent, no more.
+3. **The pack's case,** now planned as 122 x 86 x 83 mm (122 is fixed), 1.25 kg without the skin (hart, estimate). It takes 100 N and a 1 mm dent, no more.
 4. **Soft stop at the front** that touches only the edges of the case.
 
 ## Guided, latched, sealed
@@ -31,7 +31,9 @@ Pushing in runs the other way round, and the pack first charges the robot's capa
 **The cells stand upright** (decided with hart, 2026-12-22), so they burst up or down, not toward the front. That keeps the chest at about the depth of the sketch. hart still has to try whether the pack's board fits.
 
 - **Way out:** the space above and the space below the cells both lead straight back, each to its own field in the skin, about 82 mm wide. The gas then has to be turned down, away from a person standing behind.
-- **Free area per end:** 11.5 cm2 with a case 118 mm high (14 mm of space), 14 cm2 with 124 mm (17 mm). hart's planning figure for one cell is 14.
+- **Free area per end:** 11.5 cm2 with a case 118 mm high (14 mm of space), 13 with 122 mm (16 mm), 14 with 124 mm (17 mm). hart's planning figure for one cell is 14, and 27 for the worst case, which no height here reaches. The gas test decides.
+- **Cells:** twelve, in four staggered rows of three, 23.6 mm apart in a row and 18.6 from row to row (hart). That takes 80 mm inside and 83 outside, **3 mm more than before.** The cells almost touch. **If the gas test asks for barriers between them, the pack gets bigger again.**
+- **Both leads from the cells to the board cross the lower gas space.** Each needs a steel tube with an insulating lining, or a ceramic one, tight at the plate. The gas test has to show that they don't short.
 - **Kept out of it:** nerv in front, the blowers on the left and the brake board above. The case is closed on those sides. The wall toward the pack's own board has to be metal or mineral, and no cable runs through the gas space.
 - **A gas test has to prove** that one full cell, once at the top and once at the bottom, opens the field, stays under the pressure below, doesn't set off its neighbour and sends no flame toward nerv, the blowers or a person.
 
@@ -44,7 +46,7 @@ Pushing in runs the other way round, and the pack first charges the robot's capa
 | Case side, 118 x 80 | 4.7, 2.1 mm | 6.2, 0.4 mm | 11, 0.2 mm |
 
 - **The walls don't break, but printed ones bend too far:** a seal opens, and there are only 1 to 2 mm around the case. Plastic also gets soft in hot gas. **So every wall that sees gas should be metal, 1.5 to 2 mm.** A 2 mm sheet behind the skin weighs about 80 g.
-- **Around the pack's board the walls are 1.5 mm** (agreed with hart), so 83 x 77 mm are free inside for the 80 x 74 board. 2 mm would leave nothing for insulation. The leads come off on the right, seen from the front, with a clamp within 15 mm of the solder joint.
+- **Around the pack's board the walls are 1.5 mm** (agreed with hart), so 83 x 80 mm are free inside for the 80 x 74 board. It lies flat at the bottom, parts down, button toward the back, 1.5 mm from the front wall. The leads come off on the right, seen from the front, with a clamp within 15 mm of the solder joint.
 - **Not included:** the holes for the two fields, which weaken the skin, and heat.
 - **Latch:** the gas pushes the skin out with 215 N, 430 N doubled. The planned 1 kN covers that.
 - **Seal:** has to stay closed while the skin moves by about 0.4 mm. The two fields must open well before 0.15 bar.

@@ -5,14 +5,14 @@
 [use params [PI DEG2RAD spow smoothstep clamp max2 min2 absv]]
 
 ; ---- The one value to change: extra depth of the chest, 0 to 20. Half goes to the front, half to the back.
-[pub let EXTRA 0.0]
+[pub let EXTRA 0.0]              ; outer depth on top of what Cam picked. Only Cam changes it
 [pub let HALF [/ EXTRA 2.0]]
 
 ; ---- Battery (hart): outside of the case, without the skin
 [pub let PACK_FRONT [+ 27.0 HALF]]
-[pub let PACK_DEPTH [+ 80.0 EXTRA]]
+[pub let PACK_DEPTH 83.0]             ; hart, twelve upright cells. 80 in the sketch Cam saw. 97.5 (and 95 wide) with a barrier between the cells
 [pub let PACK_Y0 -52.0] [pub let PACK_Y1 34.0]
-[pub let PACK_Z0 90.0]  [pub let PACK_Z1 208.0]
+[pub let PACK_Z0 90.0]  [pub let PACK_HEIGHT 122.0] [pub let PACK_Z1 [+ PACK_Z0 PACK_HEIGHT]]   ; 122 fixed, the brake board needs its 8 mm
 
 ; ---- Shoulder: sleeve that hides the end stop (lymb)
 [pub let SHOULDER_Y 99.5] [pub let SHOULDER_ZE 206.0] [pub let CANT 10.0]
