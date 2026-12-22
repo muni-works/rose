@@ -193,6 +193,16 @@ Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against 
 ## User instructions must say
 - **Charge an empty pack within a month.** Left longer, its own electronics can drain the cells until the
   pack is dead for good. Worked out by hand, not measured (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`, "Storage").
+- **Swapping the head pack** (planned steps; nothing built, step 3 doesn't exist yet):
+  1. Take the base off. Unplug the neck and USB-C. The head keeps running on its pack.
+  2. Don't tap the pack's button: a tap wakes a pack that's off.
+  3. Tell the head to switch off for a battery swap. It shuts down, then switches the pack off. All lights go out.
+  4. Undo the two front screws and lift the inside out.
+  5. **Treat the plug as live even when everything is dark.** Press the latch, pull on the housings, not on the wires.
+  6. Put the new pack in, plug it in until the latch clicks, and close the head.
+  7. Connect the neck. That wakes the new pack.
+- **If the head won't switch off:** wait 10 seconds after unplugging the neck and USB-C. If it's still on, swap the pack
+  anyway, with step 5. Never cut the wires or open the pack. Mark that pack "don't use" and keep it away from anything that burns.
 
 ## Unknowns
 P50B continuous/charge ratings and price from a page; JK/Daly CAN protocol, peaks, sleep current;

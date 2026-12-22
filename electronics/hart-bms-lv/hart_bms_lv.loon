@@ -433,8 +433,13 @@
 [rfp "R50" "10m 1% 1W (RSR)" R1206 "CHG_BAT" "VBAT_OUT"]
 ;; In a short the output dips below ground. Q13 and Q14 then stop conducting, so the charger's pins stay above 0 V.
 ;; D22 and D23 keep the two pins within 0.5 V of each other, because the two FETs don't let go at the same voltage.
-[part "Q13" "Transistor_FET:Q_PMOS_GSD" "AO3407A 30V P-ch (SRP above 0 V)" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "CHG_SRP_S" "3" "CHG_BAT"]]
-[part "Q14" "Transistor_FET:Q_PMOS_GSD" "AO3407A 30V P-ch (SRN above 0 V)" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "CHG_SRN_S" "3" "VBAT_OUT"]]
+[part "Q13" "Transistor_FET:Q_PMOS_GSD" "AO3407A 30V P-ch (SRP above 0 V)" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_SR_G" "2" "CHG_SRP_S" "3" "CHG_BAT"]]
+[part "Q14" "Transistor_FET:Q_PMOS_GSD" "AO3407A 30V P-ch (SRN above 0 V)" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_SR_G" "2" "CHG_SRN_S" "3" "VBAT_OUT"]]
+;; Q13 and Q14 allow 20 V gate to source and the output can reach 18.4 V (multisim). D24, D25 and R61 keep it under 16 V.
+;; R61 stays small: the gates have to be back at GND before the output goes below it.
+[r "R61" "220" "CHG_SR_G" "GND"]
+[part "D24" "Device:D_Zener" "13V 2% BZT52B13S (Q13 gate clamp)" "Diode_SMD:D_SOD-323" #["1" "CHG_SRP_S" "2" "CHG_SR_G"]]
+[part "D25" "Device:D_Zener" "13V 2% BZT52B13S (Q14 gate clamp)" "Diode_SMD:D_SOD-323" #["1" "CHG_SRN_S" "2" "CHG_SR_G"]]
 [r "R51" "10" "CHG_SRP_S" "CHG_SRP_PIN"]
 [r "R52" "10" "CHG_SRN_S" "CHG_SRN_PIN"]
 [part "D22" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "CHG_SRP_PIN" "1" "CHG_SRN_PIN"]]
@@ -478,7 +483,7 @@
 ;; Looked at: gates, sense taps behind 0.5 A fuses, logic, small supplies.
 [let not-power #[
   "+1V1" "+3V3" "AFE_BREG" "AFE_REG1" "AFE_REGIN" "LDO_IN" "AFE_TS1" "AFE_TS2_WAKE" "AFE_TS_LEG1" "AFE_TS_LEG2" "B1_F" "B2_F" "B3_F" "BOOTSEL_BTN" "BREG_COL"
-  "CHG_BATDRV" "CHG_G" "CHG_HIDRV1" "CHG_HIDRV2" "CHG_LODRV1" "CHG_LODRV2" "CHG_SRP_S" "CHG_SRN_S" "DSG_DRV" "DSG_G" "DSG_GB" "EXT_SCL" "EXT_SDA_HDQ" "FUSE_GATE"
+  "CHG_BATDRV" "CHG_G" "CHG_HIDRV1" "CHG_HIDRV2" "CHG_LODRV1" "CHG_LODRV2" "CHG_SRP_S" "CHG_SRN_S" "CHG_SR_G" "DSG_DRV" "DSG_G" "DSG_GB" "EXT_SCL" "EXT_SDA_HDQ" "FUSE_GATE"
   "MCU_RUN" "PACK_HDQ" "SWCLK" "SWDIO" "TAP_B1" "TAP_B2" "TAP_B3" "VREG_AVDD" "VREG_LX" "WAKE_G"
 ]]
 
@@ -488,7 +493,7 @@
   #["R2"  "every current limit: 2 mOhm shunt"]
   #["R58" "processor supply off in shutdown"] #["R59" "spikes at the processor supply's input, with C60"]
   #["R13" "short-circuit delay, with C14"] #["R14" "same"] #["C14" "same"]
-  #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"] #["R60" "same"]
+  #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"] #["R60" "same"] #["R61" "how fast the charger pins let go in a short"]
   #["R3"  "backup overvoltage chip's supply"] #["R4" "its reading"] #["R5" "same"] #["R6" "same"]
   #["R1"  "chemical fuse stays unblown when nothing drives it"] #["R15" "AFE's FUSE pin current"]
   #["R20" "PACK pin current below B-"] #["R21" "LD pin, same"]

@@ -149,7 +149,8 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 | Amass LCB30 for plus and minus, plus a small plug for charge and data | 17.1 × 38.4 mm; the plug half alone is 12.2 mm thick with its latch, so nothing to spare; mated thickness, wires and the second plug not checked | one each, 20 A on 14 AWG at 30 K rise (Amass) | no spare. The second plug needs its own place |
 | XT30(2+2), skul's suggestion | probably | – | **ruled out:** the 48 V limb leads fit it, and it has no latch |
 
-- **Another place in the head:** asked skul.
+- **Place found and accepted (Coordinator, 2026-12-22): the 6-way Ultra-Fit lies on top of the pack box, under the dome.** Nano-Fit and LCB30 are off the table unless this fails. It can only be opened with the inside lifted out. Pack lead about 60 mm, head lead about 80 mm, both held by clips that move with the spine (skul, calculated).
+- **12.7 mm of straight wire** is Molex's general recommendation, not a hard limit: it may be adjusted for the wire (search extract of 1723230003, document not read). skul has 6 mm on the front half. Until the document is read and a crimped sample holds with that bend, it's open.
 - **The rule for any plug:** nothing from the 48 V side fits into the head pack, and nothing from the head pack into the 48 V side.
 
 **A lost spare (any plug with two contacts per pole).** With one minus contact open, charging and the head keep working: the other one carries at most 5 A, less while charging. **Nobody notices.** The total rises by about 5 mΩ out of 65, less than cold cells or ageing add, so the wear measurement can't be relied on for it.
@@ -170,6 +171,9 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 - **Who checks the data:** nogn proposes its heartbeat chip (own watchdog, off when blank), with the module's own signal needed as well. Fine with us. It may only listen on the line, so it doesn't upset the plug test.
 - **Exception, accepted by the Coordinator (2026-12-22): nogn's charge contact stays live for a moment after an unplug.** The rule is otherwise no live contacts on that half. Why it's accepted: unplugging while charging can't be prevented, and the time and current are limited. Only with all of this:
   - **Fast stop:** when the charge current drops to nearly zero, full charge ends within 10 ms, in hardware or in the heartbeat chip. The 1 s data timeout stays as a second, independent stop. Afterwards only the 20 mA pulses.
+    - **Start (Coordinator):** until current is seen, nogn offers at most 0.5 A. Full charge only after that. No current within 1 s: stop.
+    - Our charger needs no more than that to start: 21.6 µF fill in about 1 ms at 0.5 A, and the converter starts 150 ms after the voltage arrives (TI). **Our firmware isn't ready for it:** it can take up to 10 s to set the charger again after the voltage comes back, and then asks for up to 1.8 A at once. To change: react to `CHG_OK` within 0.5 s, keep to 0.4 A for the first 3 s, then rise.
+    - **An empty pack draws too little to be seen.** It gets 256 mA below the low-cell limit, about 0.1 A at 20 V (by hand), and nogn can't tell anything below 0.1 to 0.2 A from zero. Proposed: while the pack's data says "low cell, charging", nogn stays at 0.5 A and doesn't stop for missing current; the 1 s data timeout still stops it.
     - It can only act once charge current has flowed. While our charger is still starting there is none, so an unplug in that moment is left to the 1 s timeout. No current within a set time also stops the charge; that time follows from our charger's start, not measured yet.
     - A full pack looks the same as an unplugged one. That's no fault: back to low power, no pulses while valid data arrives, and a new start only when the pack asks for charge again.
   - **Out of reach:** no finger and no flat metal edge gets to the contact. The pack's half is live all the time, so it gets the sockets and nogn's half gets the pins. In the Ultra-Fit each pin sits in its own small opening in the housing; how deep still has to be read.
@@ -178,8 +182,16 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 - **Places, so that charge never sits beside plus** (20 V on nogn's supply input would destroy it):
   - Two rows of 3: top plus, minus, charge; bottom plus, minus, data. Charge touches only minus and data.
   - One row of 6: plus, plus, minus, charge, minus, data. Charge touches only minus.
-- **Our `D9` would burn if charge touches data.** It's a small 5 V clamp straight on the contact, in front of `R35`. **To change with the final plug:** `R35` first, then `D9`, so at most about 15 mA flows. `R35` then takes 0.23 W and needs a bigger size than now. nogn's data input needs the same check.
-- **Switching a pack off by hand:** unplug the neck and USB-C first, or the pulses wake it again. nogn puts that in the service steps.
+- **nogn's side is right:** its 1 kΩ (0.25 W) already sits in front of its clamp.
+- **Our `D9` would burn if charge touches data.** It's a small 5 V clamp straight on the contact, in front of `R35`. **To change with the final plug:** `R35` first, then `D9`, so at most about 15 mA flows. `R35` then takes 0.23 W and needs a bigger size than now.
+- **Switching a pack off for a swap: today only with the button on the pack's own board,** 3 s, which nobody can reach with the head closed. The LEDs are on that board too and dark in normal use, so dark doesn't mean off. A tap on the button of a pack that's off wakes it.
+  - **Proposed:** the head asks the pack over the data line to switch off, which needs two-way data on both sides. The pack then shuts down, and nothing but the button or charge voltage wakes it. Neck and USB-C have to be out first. The head goes dark as the sign.
+  - **Dark is not proof.** So the plug counts as live every time: at most 12.6 V, sockets on the pack's half, a latch, and `F1` behind it. It has to be safe to unplug live.
+  - **Firmware dead:** the AFE's own watchdog opens the FETs after 5 s, if the firmware had set it up; not bench-tested. If the head stays on, or the AFE or a FET is broken, unplug it live and take the pack out of use.
+- **If nogn's supply puts up to 26 V on the pack's plus contact (nogn's 12 V converter shorted; by hand, not simulated):**
+  - **For a few µs:** no damage expected. `D1` starts to conduct at 16.7 to 18.5 V and takes about 25 A at 24.4 V, the cells take the rest. The charger's pins allow 30 V, `Q14` 30 V, `C17` 25 V.
+  - **If it stays:** the pack opens its charge FET after about 0.1 s above 5 A, or 0.25 s with a cell too full. The cells are then protected, but until then hundreds of amps could flow into them and `F1` probably opens. **The plus contact itself stays connected to `D1` and the charger chip.** `D1` overheats, and usually fails short.
+  - So the pack can't be the protection. nogn has to be back below 15 V within 1 ms.
 - The pack doesn't send data yet, so none of this is tested.
 - **If it does become 8 contacts** and charge touches "plugged in": nogn's charge switch cuts off after about 2 ms, with its 3.15 A fuse behind it (nogn's calculation). Our contact and its ground wire have to carry 3.15 A for longer than that.
 - **A second small plug for signals** only if one of these two fails. It makes the space problem worse.
@@ -823,7 +835,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | output, highest | 18.4 V | 25 V |
 
   Not in that model: `U7` with `R59`/`C60`, `F5`, `D3`, `D4`, `Q6`, and the insides of `U1` and `U5`.
-- **`Q13`, `Q14` allow 20 V between gate and source** (audit), and the output reached 18.4 V. Still to show: the highest output voltage when a load is cut off. A zener with a 10 kΩ gate resistor would protect them, but it also slows their turn-off to several µs, and that turn-off is what keeps the charger's pins above −0.3 V in a short.
+- **`Q13`, `Q14` allow 20 V between gate and source** (audit), and the output reached 18.4 V. **Fixed in the loon, not simulated:** `D24`, `D25` (13 V, 2 %) from gate to source and one `R61` (220 Ω) from both gates to GND. By hand at most about 14.5 V, with 24 V on the output and the zeners hot (Coordinator's limit: 16 V). `R61` is small so the gates are back at GND in about 0.3 µs, long before the output goes below it.
 - **The precharge also protects the head's board:** its battery FET (`Q15` there) allows 132 A, and a start without precharge pushes up to 202 A through it (nogn). nogn is looking for a stronger one.
 - **Goes together with** the precharge and the AFE's fastest trip in the firmware. Neither is done: the firmware still sets 30 µs. With the new filter and 30 µs the short has not been simulated, so **no board without both.**
 - **Not known:** the leakage of `D17`/`D18` at 12.6 V. They sit on the cells all the time, so it counts in storage. Littelfuse's sheet wouldn't download.
@@ -855,11 +867,28 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
   **It doesn't meet both lines, so on paper it isn't enough.** Its narrower threshold spread shares the current better, which only a run can show. Asked multisim.
 - **Or show that the AFE isn't late.** TI gives 0.6 µs typical and no maximum. Under about 1 µs, 47 nF passes with today's FET (0.66 when not late, 0.73 at 2 µs late). It takes a BQ76952 evaluation board, several chips and temperature. A measurement of a few chips is no guarantee for all of them.
-- **Or a hardware trip that doesn't wait for the AFE:** a comparator on the shunt that pulls the gate line down and latches. An idea only, not drawn or simulated.
+- **Or a hardware trip that doesn't wait for the AFE:** decided if the FET fails its run (Coordinator). Sketch below.
 - **Helps, but doesn't replace it:** a stronger freewheel path takes the junction from 143 to 123 °C and raises the voltage to 87 V, against our 90 V limit.
 - The real delay goes on the bench list for the first board, behind a current-limited or fused supply.
 - **Joining the cells at −20 °C:** `PACK` and `LD` reach −0.39 and −0.40 V for 0.1 µs, behind 10 kΩ. The clamp's bias isn't up yet at that moment. Accepted as it is, but outside TI's −0.3 V.
 - **multisim hasn't approved HV yet:** its pin check doesn't know `U9`.
+
+### HV pro: sketch of a hardware short trip
+
+On paper only, no part numbers, nothing simulated or drawn (2026-12-22).
+
+| step | how |
+|---|---|
+| sense | its own RC filter (7 µs to start with) from both shunts, not shared with the AFE's |
+| compare | a comparator with a fixed reference, supplied from the pack's 5 V. First guess 200 A (100 mV), 180 to 220 A with tolerances: above the AFE's own trip (160 A, 136 to 184), the limb short (105 A at 7 µs, 118 A with 2 nH) and nerv's 128 A |
+| remember | its own latch, separate from the overvoltage latch. **It powers up as "tripped"** |
+| switch off | pulls the discharge gate stage down through its own transistor, much harder than `LAT_N`'s 470 kΩ, and takes the AFE off the stage through `Q21`. Discharge FETs only |
+| reset | a pulse from the processor after a person pressed the button, through a capacitor, so a processor pin stuck high can't hold the latch open |
+
+- **A dead comparator is noticed at start:** the processor feeds a test voltage into the comparator's input, reads that the latch set, and only then resets it. No trip in the test, no start. A fault later on shows at the next start; the AFE is still there as the second trip.
+- **How fast, by hand at 68 mΩ and 0.3 µH:** 200 A after about 1.5 µs, seen behind the filter after about 6 µs, FETs off at about 6.5 µs and 560 A, against 720 A with a late AFE. multisim's 0.66 for 7 µs and an AFE that isn't late trips at 160 A, so 200 A comes out somewhat worse. **0.7 may need a shorter filter or a lower trip.**
+- **For multisim:** filter 4 to 10 µs, trip 170 to 220 A, sense loop 0 to 2 nH, against the short, the limb short and nerv's higher trip.
+- **To check when drawn:** the comparator's inputs at 1 V and more in a short, false trips when the cells are joined, and every new part between pack voltage and logic in the bridge check.
 
 ## Storage
 
