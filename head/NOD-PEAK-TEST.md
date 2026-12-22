@@ -20,9 +20,9 @@ All of them, in every single run. An average of runs doesn't count.
 ## Needed first
 
 - The real nod motor with its drive, on the real supply path: same capacitors, wires and cut-off board as in the robot. Stored energy after the cut-off is part of the hit.
-- Two clutches: one set to the highest slip torque the drawing allows, one blocked solid.
+- Two clutches: one adjustable and set to the highest slip torque the drawing allows, one blocked solid. The clutch isn't drawn yet.
 - The head's real outer surfaces, new and aged, on a dummy with the inertia of the **heaviest** head we'd fit. The calculations used 0.0056 kg·m². Weigh and swing the real head to check that.
-- One agreed set of limits from gryp and nerv. Working figures: nod at 60°/s, speed cut-off at 70°/s, never above 80. The current limit is still open.
+- The agreed limits (gryp, nerv, hart, nogn, 2026-12-22): nod at 60°/s, speed cut-off at 70°/s, never above 80. Motor supply 45 W at most, tolerance included, open within 0.3 ms, stays off.
 - The coordinator's approval to power it.
 
 ## The measuring finger
@@ -32,23 +32,26 @@ All of them, in every single run. An average of runs doesn't count.
 - A finger-sized tip on a spring of 75 N/mm, on a force sensor. The 75 N/mm is the hand's value in ISO/TS 15066, quoted by [this paper](https://arxiv.org/pdf/2203.02706). **We haven't read the standard itself. Check the value and the pad on the tip there before building.**
 - Sensor range at least 200 N, sampled at 10 kHz or faster, nothing filtered out below 1 kHz. The raw peak counts.
 - On the same clock: motor current and supply voltage at 100 kHz or faster, head angle, and the cut-off's signal.
-- **Check the finger before and after each day:** 2 kg and 4 kg resting on it, then 200 g dropped from 20 mm. The force added up from contact to peak has to match the weight's momentum, about 0.125 N·s, within 10 %. The larger error of these checks is the measuring error in pass mark 1.
+- **Check the finger before and after each day:** 2 kg and 4 kg resting on it, then 200 g dropped from 20 mm. The force added up from contact to peak has to match the weight's momentum, about 0.125 N·s, within 10 %. Count only up to the peak: the weight bounces, and the whole hit would give up to twice that. The larger error of these checks is the measuring error in pass mark 1.
 
 ## Runs
 
-**Where:** every spot on the head a finger can reach, at least the closest one to the nod axis, the farthest one, and the hardest surface. Both nod directions.
+**E is expected to fail with the shape drawn so far** (gryp, by hand): about 58 N at 55 mm from the axis with a stuck clutch, 45 N with a healthy one. So the neck needs a new shape before this test is worth running.
+
+**Where:** every spot on the head a finger can reach, at least the closest one to the nod axis (never under 27 mm, those are closed off), the farthest one, and the hardest surface. Both nod directions.
 
 | | Clutch | What happens | Counts for |
 |---|---|---|---|
 | A | highest slip torque | normal nod at 60°/s meets the finger | mark 1 |
 | B | highest slip torque | program demands full torque and speed | marks 1, 2, 4 |
 | C | blocked solid | the same | marks 1, 2, 4 |
+| E | both | **slow pressing:** finger already touching, torque raised slowly to just under the limit, held for 10 s | marks 1, 4 |
 | D | highest slip torque | normal nodding for 2 hours, no finger | mark 3 |
 
 - **B and C start from different places:** with the finger already touching, then 1°, 5° and 20° away, and from the far stop.
 - **Supply at its lowest, normal and highest voltage.**
-- **At -10 °C, at room temperature, and at the hottest the neck gets.** With new and with aged surfaces.
-- First find the worst combination with 3 runs each. Then **10 runs at the worst one,** for A, B and C.
+- **At -10 °C, at room temperature, and at the hottest the neck gets.** With new and with aged surfaces. Rig, motor and finger all go into the chamber, and the finger is checked at each temperature.
+- First find the worst combination with 3 runs each. Then **10 runs at the worst one,** for A, B, C and E.
 - Start with low torque and raise it step by step. **Stop at the first reading over 40 N:** that's already the answer.
 
 **No person's finger, ever, not even as a last check.** The rig stands behind a guard, and everyone stays out of the head's reach while the motor has power. A separate switch cuts the supply by hand.
