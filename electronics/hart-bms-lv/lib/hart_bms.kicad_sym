@@ -207,7 +207,7 @@
   )
 
   (symbol "SFH_3TermFuse" (exclude_from_sim no) (in_bom yes) (on_board yes)
-    (property "Reference" "F" (at 0 6.35 0) (effects (font (size 1.27 1.27))))
+    (property "Reference" "F" (at 5.08 5.08 0) (effects (font (size 1.27 1.27))))
     (property "Value" "SFH-1212A 12A 3-term" (at 0 -6.35 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Fuse:Fuse_2920_7451Metric" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "https://www.dexerials.jp/en/products/surface-mounted-type-fuse/" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
@@ -215,9 +215,10 @@
       (rectangle (start -5.08 3.81) (end 5.08 -3.81) (stroke (width 0.254) (type default)) (fill (type background)))
     )
     (symbol "SFH_3TermFuse_1_1"
-      (pin passive line (at -7.62 0 0) (length 2.54) (name "IN" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
-      (pin passive line (at 7.62 0 180) (length 2.54) (name "OUT" (effects (font (size 1.0 1.0)))) (number "2" (effects (font (size 1.0 1.0)))))
-      (pin passive line (at 0 -6.35 90) (length 2.54) (name "HTR" (effects (font (size 1.0 1.0)))) (number "3" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at -7.62 0 0) (length 2.54) (name "FUSE" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 7.62 0 180) (length 2.54) (name "FUSE" (effects (font (size 1.0 1.0)))) (number "3" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 0 -6.35 90) (length 2.54) (name "HTR" (effects (font (size 1.0 1.0)))) (number "4" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 0 6.35 270) (length 2.54) (name "MID" (effects (font (size 1.0 1.0)))) (number "2" (effects (font (size 1.0 1.0)))))
     )
   )
 )

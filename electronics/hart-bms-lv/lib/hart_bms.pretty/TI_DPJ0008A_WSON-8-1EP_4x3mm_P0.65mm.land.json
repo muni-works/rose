@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "8ab21ec7b87188c7ae61fbf2a354a0083532915d00c58e57d90f819a0e40ecce",
+  "part": "TI BQ771800DPJR",
+  "drawing": "TI 4218853/A, land pattern, SLUSAX1L page 26",
+  "date": "2026-12-22",
+  "drawn_by": "hart worker (Claude agent)",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}
