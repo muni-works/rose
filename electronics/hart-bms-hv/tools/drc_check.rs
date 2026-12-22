@@ -81,6 +81,7 @@ struct Pad {
     // primitive bboxes (world frame). Empty `parts` + no `radius` = the rect above.
     radius: Option<f64>,
     parts: Vec<(f64, f64, f64, f64)>,
+    fp: usize,
 }
 struct Seg {
     x1: f64, y1: f64, x2: f64, y2: f64, width: f64, layer: usize, net: usize,
@@ -154,6 +155,27 @@ fn dist_seg_rect(s: &Seg, p: &Pad) -> f64 {
     if p.parts.is_empty() { return dist_seg_box(s, p.x, p.y, p.hx, p.hy); }
     p.parts.iter().map(|&(x, y, hx, hy)| dist_seg_box(s, x, y, hx, hy)).fold(f64::MAX, f64::min)
 }
+// Axis-aligned box (centre, half sizes) of a zone outline.
+fn zone_box(z: &Zone) -> (f64, f64, f64, f64) {
+    let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
+    for &(x, y) in &z.pts { x0 = x0.min(x); x1 = x1.max(x); y0 = y0.min(y); y1 = y1.max(y); }
+    ((x0 + x1) * 0.5, (y0 + y1) * 0.5, (x1 - x0) * 0.5, (y1 - y0) * 0.5)
+}
+fn pad_boxes(p: &Pad) -> Vec<(f64, f64, f64, f64)> {
+    if p.parts.is_empty() { vec![(p.x, p.y, p.hx, p.hy)] } else { p.parts.clone() }
+}
+// Edge-to-edge distance between two pads (round pads exact, others as their boxes).
+fn pad_pad_dist(a: &Pad, b: &Pad) -> f64 {
+    if let Some(r) = a.radius { return dist_pt_pad(a.x, a.y, b) - r; }
+    if let Some(r) = b.radius { return dist_pt_pad(b.x, b.y, a) - r; }
+    let mut best = f64::MAX;
+    for (ax, ay, ahx, ahy) in pad_boxes(a) { for (bx, by, bhx, bhy) in pad_boxes(b) {
+        let dx = ((ax - bx).abs() - ahx - bhx).max(0.0);
+        let dy = ((ay - by).abs() - ahy - bhy).max(0.0);
+        best = best.min(dx.hypot(dy));
+    } }
+    best
+}
 fn dist_pt_pad(px: f64, py: f64, p: &Pad) -> f64 {
     if let Some(r) = p.radius { return ((px - p.x).hypot(py - p.y) - r).max(0.0); }
     if p.parts.is_empty() { return dist_pt_rect(px, py, p.x, p.y, p.hx, p.hy); }
@@ -173,6 +195,7 @@ fn main() {
     let mut segs: Vec<Seg> = Vec::new();
     let mut vias: Vec<Via> = Vec::new();
     let mut zones: Vec<Zone> = Vec::new();
+    let mut fp_idx = 0usize;
 
     for item in top {
         match item.tag() {
@@ -184,6 +207,7 @@ fn main() {
                 name_to_net.insert(name, id);
             }
             Some("footprint") => {
+                fp_idx += 1;
                 let l = item.as_list().unwrap();
                 let fp_at = item.find("at").unwrap();
                 let fx = f64_at(fp_at, 1);
@@ -248,7 +272,7 @@ fn main() {
                             }
                         }
                     }
-                    pads.push(Pad { x: bx, y: by, hx, hy, net, layers, drill, radius, parts });
+                    pads.push(Pad { x: bx, y: by, hx, hy, net, layers, drill, radius, parts, fp: fp_idx });
                 }
             }
             Some("segment") => {
@@ -346,7 +370,10 @@ fn main() {
         let np = npads.len();
         let ns = nsegs.len();
         let nv = nvias.len();
-        let mut uf: Vec<usize> = (0..(np + ns + nv)).collect();
+        // Same-net zones (rule-area outlines; the fill is assumed whole, see the fragment check).
+        let nzones: Vec<usize> = zones.iter().enumerate().filter(|(_, z)| z.net == net && z.pts.len() >= 3).map(|(i, _)| i).collect();
+        let nz = nzones.len();
+        let mut uf: Vec<usize> = (0..(np + ns + nv + nz)).collect();
         fn find(uf: &mut [usize], mut x: usize) -> usize {
             while uf[x] != x { uf[x] = uf[uf[x]]; x = uf[x]; }
             x
@@ -385,6 +412,28 @@ fn main() {
                 }
             }
         }
+        for zi in 0..nz {
+            let z = &zones[nzones[zi]];
+            let (cx, cy, hx, hy) = zone_box(z);
+            let zn = np + ns + nv + zi;
+            for p in 0..np {
+                let pad = &pads[npads[p]];
+                if pad.layers[z.layer] && pad_boxes(pad).iter().any(|&(x, y, ph, pv)| (x - cx).abs() <= ph + hx && (y - cy).abs() <= pv + hy) { union(&mut uf, p, zn); }
+            }
+            for i in 0..ns {
+                let s = &segs[nsegs[i]];
+                if s.layer == z.layer && dist_seg_box(s, cx, cy, hx, hy) <= s.width * 0.5 { union(&mut uf, np + i, zn); }
+            }
+            for v in 0..nv {
+                let via = &vias[nvias[v]];
+                if via.layers[z.layer] && dist_pt_rect(via.x, via.y, cx, cy, hx, hy) <= via.size * 0.5 { union(&mut uf, np + ns + v, zn); }
+            }
+            for zj in (zi + 1)..nz {
+                let z2 = &zones[nzones[zj]];
+                let (c2x, c2y, h2x, h2y) = zone_box(z2);
+                if z2.layer == z.layer && (cx - c2x).abs() < hx + h2x - 0.1 && (cy - c2y).abs() < hy + h2y - 0.1 { union(&mut uf, zn, np + ns + nv + zj); }
+            }
+        }
         let mut roots: HashSet<usize> = HashSet::new();
         for p in 0..np { roots.insert(find(&mut uf, p)); }
         if roots.len() > 1 {
@@ -414,7 +463,8 @@ fn main() {
                 && dist_pt_seg(ex, ey, t.x1, t.y1, t.x2, t.y2) <= tol + t.width * 0.5);
             let on_pad = pads.iter().any(|p| p.net == s.net && p.layers[s.layer] && dist_pt_pad(ex, ey, p) <= tol);
             let on_via = vias.iter().any(|v| v.net == s.net && v.layers[s.layer] && (v.x - ex).hypot(v.y - ey) <= v.size * 0.5 + 0.01);
-            if !(on_seg || on_pad || on_via) {
+            let on_zone = zones.iter().any(|z| z.net == s.net && z.layer == s.layer && z.pts.len() >= 3 && { let (cx, cy, hx, hy) = zone_box(z); dist_pt_rect(ex, ey, cx, cy, hx, hy) <= tol });
+            if !(on_seg || on_pad || on_via || on_zone) {
                 *dangling.entry(s.net).or_default() += 1;
                 if std::env::var_os("DRC_VERBOSE").is_some() {
                     println!("      dangling {} L{} at ({:.3},{:.3})", net_names.get(&s.net).map(|x| x.as_str()).unwrap_or("?"), s.layer, ex, ey);
@@ -498,10 +548,38 @@ fn main() {
         }
     }
 
+    // Pad-to-pad clearance between different nets on a shared copper layer (pads of one
+    // footprint are the footprint author's call and are skipped).
+    let mut pad_pad_err = 0usize;
+    for i in 0..pads.len() {
+        for j in (i + 1)..pads.len() {
+            let (a, b) = (&pads[i], &pads[j]);
+            if a.fp == b.fp || a.net == b.net || !(0..4).any(|k| a.layers[k] && b.layers[k]) { continue; }
+            if (a.x - b.x).abs() > a.hx + b.hx + 1.0 || (a.y - b.y).abs() > a.hy + b.hy + 1.0 { continue; }
+            let gap = pad_pad_dist(a, b);
+            if gap <= 0.0 { shorts += 1; println!("  [SHORT pad-pad] {} vs {} at ({:.2},{:.2})", net_names.get(&a.net).map(|s| s.as_str()).unwrap_or("?"), net_names.get(&b.net).map(|s| s.as_str()).unwrap_or("?"), a.x, a.y); }
+            else if gap < min_clr { pad_pad_err += 1; println!("  [CLR pad-pad] {} vs {} gap={:.4} at ({:.2},{:.2})", net_names.get(&a.net).map(|s| s.as_str()).unwrap_or("?"), net_names.get(&b.net).map(|s| s.as_str()).unwrap_or("?"), gap, a.x, a.y); }
+        }
+    }
+    println!("DRC Pad-pad clearance violations: {}", pad_pad_err);
     println!(
         "DRC Clearances: shorts={}, seg-seg={}, seg-pad={}, via-seg={}, via-pad={}, via-via={}",
         shorts, seg_seg_err, seg_pad_err, via_seg_err, via_pad_err, via_via_err
     );
+    // Zone fragmentation risk: other-net tracks or vias inside a partial (non-plane) zone
+    // outline cut its fill. Whole-board planes are skipped (vias there just get antipads).
+    let mut frag = 0usize;
+    for z in zones.iter().filter(|z| z.pts.len() >= 3) {
+        let (cx, cy, hx, hy) = zone_box(z);
+        if hx * hy * 4.0 > 0.5 * BOARD_W * BOARD_H { continue; }
+        let s_in = segs.iter().filter(|s| s.layer == z.layer && s.net != z.net && dist_seg_box(s, cx, cy, hx, hy) < s.width * 0.5).count();
+        let v_in = vias.iter().filter(|v| v.layers[z.layer] && v.net != z.net && dist_pt_rect(v.x, v.y, cx, cy, hx, hy) < v.size * 0.5).count();
+        if s_in + v_in > 0 {
+            frag += s_in + v_in;
+            println!("  [ZONE-CUT] {} L{} box ({:.2},{:.2})-({:.2},{:.2}): {} foreign tracks, {} foreign vias", net_names.get(&z.net).map(|s| s.as_str()).unwrap_or("?"), z.layer, cx - hx, cy - hy, cx + hx, cy + hy, s_in, v_in);
+        }
+    }
+    println!("DRC Zone cuts (foreign copper inside partial pours): {}", frag);
     let in1_segs = segs.iter().filter(|s| s.layer == 1).count();
     let fcu_segs = segs.iter().filter(|s| s.layer == 0).count();
     let in2_segs = segs.iter().filter(|s| s.layer == 2).count();

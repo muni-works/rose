@@ -15,7 +15,7 @@ The Daly K-series boards stay on the prototype packs until a hart BMS passes the
 
 | variant | packs | cells | FETs | continuous / peak | interface |
 |---|---|---|---|---|---|
-| hart-bms-hv | pro, max | 12S | 4+4 low-side, back-to-back | 60 A / 150 A for 1 s (max); pro same board, lower fuse | CAN-FD + AS150U |
+| hart-bms-hv | pro, max | 12S | 4+4 low-side, back-to-back | 60 A / 150 A for 1 s (max); pro same board, lower fuse | isolated classic CAN 250 kbit/s + AS150U |
 | hart-bms-lv | mini, head | 2–3S | 1+1 | 10 A / 20 A | HDQ/I²C + XT30 (head: nogn rev C pinout) |
 
 Both variants use the same AFE, MCU and firmware, with different build options. The head pack's charger (BQ25713) stays a separate block on hart-bms-lv. It is fitted only on head boards.
@@ -29,7 +29,7 @@ cells ─┬─ BQ76952 AFE (V/cell, I, 3× NTC, FET drive, balance) ── I²C
 P− ── CHG FETs ⇄ DSG FETs (back-to-back, common source) ── pack P−
 P+ ── MIDI fuse (pro BF1 100 A / max BF1 125 A, DESIGN.md §3) ── 3-term fuse ── AS150U P+
 precharge: P-FET + 47 Ω/10 W into robot caps, 50 ms, before DSG on
-RP2350 ── CAN-FD (TCAN1462) ── S1/S2 ; S4 = wake (robot pulls to bus via 100k) ; S3 = first-break sense
+RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/s to nerv ; S3 = first-break sense ; S4 = CAN_GND
 ```
 
 - **AFE:** BQ76952. It covers 3–16S, has a built-in coulomb counter, and drives the CHG/DSG FETs directly, with hardware OV/UV/OC/SC protection that does not depend on the MCU. Short-circuit trip is under 200 µs [TI datasheet class].
@@ -56,7 +56,10 @@ RP2350 ── CAN-FD (TCAN1462) ── S1/S2 ; S4 = wake (robot pulls to bus via
 
 The pack never surprises the bus.
 
-1. **Advertise the limit.** The pack broadcasts `charge_limit_A` at 50 Hz, derived from SOC, cell V, temperature and FET state. Robots must cap regen to it. This replaces the fixed 5/10 A caps in nerv firmware. *Open for Cam: this 50 Hz rate conflicts with the 20 Hz stated in `electronics/hart-bms-hv/DESIGN.md`; unresolved.*
+1. **Advertise the limit.** The pack broadcasts `charge_limit_A` at 20 Hz (every 50 ms), derived from SOC, cell V, temperature and FET state. Robots must cap regen to it. This replaces the fixed 5/10 A caps in nerv firmware. *Locked by Cam 2026-12-22.* 20 Hz is fast enough because:
+   - torc treats the relayed limit as stale after 100 ms, so one lost frame is tolerated and two in a row clamp regen to 0.
+   - The inputs that drive the limit (cell V, temperature) refresh about once per second in the BQ76952.
+   - The 500 ms warning in step 2 dwarfs a 50 ms frame period.
 2. **Give a warning first.** Before any planned charge-path opening (OV approach, temperature, cold), the pack sets `charge_limit_A = 0` and `regen_ending = true`, then waits 500 ms before turning CHG off. The robot brakes or derates during that window.
 3. **Fail safe on unplanned events** (short, AFE hard fault). These can't be warned about. The robot-side clamp (nerv brake / TVS) is still needed, sized for full regen. hart reduces how often the clamp is used; it doesn't remove the need for it. **The clamp belongs on nerv/limbic, which own the motors.** nogn drives no motors; it has an SMAJ58A + 59 V eFuse on its 48 V input and only reads hart-can.
 4. **Allow regen at full charge.** In robot mode the pack charges to 4.15 V. From 4.15 to 4.20 V the pack accepts regen bursts up to 1C for up to 2 s, which absorbs most downhill and e-stop energy, then warns as in step 2.
@@ -64,14 +67,19 @@ The pack never surprises the bus.
 
 ## 6. CAN protocol (hart-can v0)
 
-- CAN-FD, 1 Mbit/s data phase, 500 kbit/s arbitration. Same bus X as nerv. 11-bit IDs in the hart block 0x300–0x37F; pack index n = 0..3 (two-bay robots use 0/1).
+- **Classic CAN 2.0B, 250 kbit/s, 8-byte frames, 11-bit IDs** in the hart block 0x300–0x37F; pack index n = 0..3 (two-bay robots use 0/1). *Locked by Cam 2026-12-22.*
+  - **Its own bus.** It runs from nerv's hart port (`J1` signal pins, MCP251863 `U20`) to the pack(s). It is not one of nerv's 1 Mbit/s limb buses. nerv relays the limit to torc (§12).
+  - **Why classic and not FD:** hart-bms-hv's MCU is an RP2350, which has no CAN controller. Its CAN runs on PIO, and the PIO CAN implementations that exist (can2040-class) are classic CAN 2.0 only. Everything else on the link can do classic: nerv's MCP251863 (CAN-FD controller, also classic) and the pack's ISO1042 transceiver (FD-capable). 250 kbit/s is what nerv (`nerv.loon`, SPEC) and torc (`a25-concept.md`) already document for hart.
+  - **Bus load:** about 5 kbit/s per pack, so under 5% of the bus with two packs.
+  - **Moving to FD later:** this needs a CAN-FD controller on hart (e.g. an MCP251863 on SPI, the same part nerv uses). nerv's hardware wouldn't change.
 - Messages:
 
 | ID | period | contents |
 |---|---|---|
-| 0x300+n | 20 ms | pack_V, pack_I, charge_limit_A, discharge_limit_A, flags (regen_ending, chg_on, dsg_on, precharging, fault) |
+| 0x300+n | 50 ms (20 Hz) | one 8-byte frame: pack_V u16 (mV), pack_I i16 (10 mA), charge_limit_A u8 (0.5 A), discharge_limit_A u8 (1 A), flags u8 (regen_ending, chg_on, dsg_on, precharging, fault), rolling counter u8 (freshness for the nerv → torc relay) |
 | 0x310+n | 100 ms | SOC %, SOH %, temps (cell min/max, FET), cycle count |
-| 0x320+n | 500 ms | cell V min/max + index; full cell array in FD frames (12 × u16) |
+| 0x320+n | 500 ms | cell V min/max + index |
+| 0x350+4n+k | 500 ms | full cell array, k = 0..2: cells 4k..4k+3 as u16 mV (12S in 3 classic frames) |
 | 0x330+n | on event | fault code, latched faults, timestamp |
 | 0x340+n | on request | identity: serial, hw rev, fw version, capacity, auth challenge/response |
 | 0x370+n | robot → pack | commands: ship mode, robot/storage charge target, clear fault (only if no hard fault), wake ack |
@@ -95,12 +103,12 @@ The pack never surprises the bus.
 | BQ76952 | $3.50 | $3.50 |
 | BQ7718 + 3-term fuse | $3.00 | $2.00 (fuse only on head) |
 | RP2350 + flash | $1.50 | $1.50 |
-| CAN-FD transceiver | $1.00 | — |
+| isolated CAN transceiver (ISO1042) + iso 5 V | $3.50 | — |
 | FETs | $8.00 (8×) | $1.00 |
 | shunt, precharge, NTCs, passives | $3.00 | $1.00 |
 | PCB (4-layer, 2 oz; hv 2 oz outer) + assembly | $6.00 | $2.50 |
 | BQ25713 charger block (head only) | — | +$4.00 |
-| **total** | **~$26** | **~$11 (~$15 head)** |
+| **total** | **~$28** | **~$11 (~$15 head)** |
 
 Against the Daly (~$40–60 qty 1), the BOM saves about $15–30 per pro/max pack. NRE is much bigger: about 3 board spins plus abuse testing, roughly $15–25k in parts, boards and lab time [est]. Certification is extra; see §10.
 
