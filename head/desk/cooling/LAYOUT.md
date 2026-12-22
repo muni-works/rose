@@ -363,3 +363,11 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 **Room for gryp's slip ring:** cage r 24.4 at z 38.7 to 41.4 agreed, 24.6 proposed. Nothing below z 38.7 there: chip disc r 27.0, z 37.5 to 37.8.
 
 **Head board, upper edge, module side:** KiCad x 79 to 84, y 6 to 42 stays free for nogn's test points, the text "ORIN NX ONLY" and its red light. Upper board holder only at y below 5 and above 51. The light is checked before closing, with a 300 mm service extension for fan and sensors.
+
+**Pro, three cells (3S1P, coordinator, 22 Dec), plain boxes, 1.5 mm on the way in:** cells along y, axes at z 122, x -19, 4 and 27 (23 mm apart, hart). Case x -31.5 to 39.5, y -38 to 38 (39 also works, 40 doesn't), z 109 to 135.5. hart's board above it, x -13 to 22.5, y -33.25 to 33.25, z 136 to 149.5. nogn's second board stays at z 150 to 162. The space of the old upright cells stays free. Open: where hot gas goes if a cell vents, on both heads; the ends point to the sides at y about 39 on the pro, keep that free.
+
+**Fan and sensor cable (nogn):** each air sensor gets its own return wire, not shared with the fan's ground, so four wires plus the fan's; same for the 300 mm service extension. Head stays off during the light check: check both plugs of the extension first. Plug type and pin order come from nogn, don't order plugs yet.
+
+**No live cells in any head, mini or pro (coordinator, 22 Dec), until the way out for hot gas is settled.** Prints and dummy cells for fitting are fine. hart gets flow and area from published tests, with a range and the worst case; nobody of us burns cells. To draw on paper: two ways out, back and down, each for 2 cm2 per side and for three times that. None towards the face, the neck cables or the head board; check where the jet goes when somebody stands behind; the head's fan must not pull the gas through the electronics; a barrier between the cells belongs to it. Case limits of the pack, also in a fall: 100 N and 1 mm of dent.
+
+**Rubber pads on the base under the titanium strips, idea, being calculated:** they carry the frame, not the pack. Candidate: BISCO HT-6240 solid silicone, 40 +-5 Shore A, up to 3.2 mm thick, -55 to +200 C, compression set 7 % after 70 h at 150 C and 25 % squeeze (Rogers data sheet). No second screw at the rear corners: no room outwards or inwards.
