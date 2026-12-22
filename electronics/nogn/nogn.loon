@@ -553,7 +553,8 @@
 [r "R805" "10k 1%" "CHUK_EN" "SW_EN"]
 [r "R806" "47k 1%" "SW_EN" "GND"]
 [c "C809" "22n X7R" "SW_EN" "GND"]
-[part "Q45" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_EN" "2" "GND" "3" "SW_OFF"]]
+[part "Q45" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_EN" "2" "SW_RUN" "3" "SW_OFF"]]
+[part "Q53" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "RUN_OK" "2" "GND" "3" "SW_RUN"]]   ;; no RUN_OK = Q46 on = 48 V switch off
 [part "R910" "Device:R" "1M 1%" R0805 #["1" "V48F" "2" "SW_OFF"]]
 [r "R911" "75k 1%" "SW_OFF" "GND"]
 [part "Q46" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_OFF" "2" "GND" "3" "SW_UV"]]
@@ -620,11 +621,20 @@
 [r "R893" "10k" "TEMP_3V" "TEMP_OK"]
 ;; Under 1.6 V U28's output lets go and would read "cool" (audit). U33 holds TEMP_OK low until TEMP_3V has been over 2.25 V for 0.2 s; valid from 1.1 V.
 [part "U33" "Power_Supervisor:TPS3839DBZ" "TLV803ZDBZR 2.25 V, open drain" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "TEMP_OK" "3" "TEMP_3V"]]
-;; Q40 feeds SYS_EN's divider only while TEMP_OK is high. The latch's RUN goes in series with Q41 later.
+;; The latch's "run" (SAFETY_LATCH.md): RUN_WAVE has to be a square wave of about 1 kHz from LATCH_3V. C911 and D34 pump it into C912. RUN_OK reaches 1.8 V or more
+;; and falls within about 0.2 s once the wave stops. A single edge gives 0.35 V at most, too little for Q52 and Q53. Latch chip blank, missing, hung or stuck: off.
+;; RUN_WAVE has one pin until the latch chip is drawn. So as drawn the head can't start, on purpose.
+[c "C911" "47n X7R" "RUN_WAVE" "RUN_PUMP"]
+[part "D34" "Diode:BAT54S" "BAT54S" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "RUN_OK" "3" "RUN_PUMP"]]
+[c "C912" "470n X7R" "RUN_OK" "GND"]
+[r "R930" "220k" "RUN_OK" "GND"]
+[r "R931" "100k" "RUN_WAVE" "GND"]
+;; Q40 feeds SYS_EN's divider only while TEMP_OK is high and RUN_OK is there.
 [part "Q40" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "SYS_PU_G" "2" "VSYS_OR" "3" "SYS_PU"]]
 [r "R894" "220k" "VSYS_OR" "SYS_PU_G"]
 [r "R895" "100k" "SYS_PU_G" "SYS_PU_D"]
-[part "Q41" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_G" "2" "GND" "3" "SYS_PU_D"]]
+[part "Q41" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_G" "2" "SYS_RUN" "3" "SYS_PU_D"]]
+[part "Q52" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "RUN_OK" "2" "GND" "3" "SYS_RUN"]]   ;; no RUN_OK = Q40 off = SYS_EN low: module, U6, U7 off
 [r "R927" "100k 1%" "TEMP_OK" "TEMP_G"]   ;; half of TEMP_OK: under 1.1 V, where U33 isn't specified, Q41 stays off
 [r "R928" "100k 1%" "TEMP_G" "GND"]   ;; gate at least 1.33 V when cool; 1 uA of gate leakage moves it by 0.05 V
 ;; Fan timer (SAFETY_LATCH.md), from +5V, so it only runs while the module can. A blocked fan twitches, so single pulses must not count:
@@ -889,6 +899,7 @@
   #["R899" "fan timer, 40.4 to 52.7 s"] #["R900" "same"] #["C897" "same"]
   #["R901" "fan cut's delay and filter"] #["C899" "same"]
   #["R837" "ESTOP current if the neck GND opens"]
+  #["C911" "level of the latch's run signal"] #["R930" "how fast run ends when the wave stops"] #["C912" "same, and that one edge can't start the head"] #["R931" "run input low without a latch chip"]
   #["R836" "ESTOP off when nothing drives it"] #["R873" "same"]
   #["R872" "how long ESTOP stays at run without a toggle"] #["C884" "same"]
   #["R816" "cameras off when nothing drives them"]
@@ -1714,6 +1725,13 @@
 [EcadPlace "R912" -30.00 -190.00 0.0]
 [EcadPlace "J12" -65.00 -190.00 0.0]
 [EcadPlace "R929" -65.00 -205.00 0.0]
+[EcadPlace "C911" -160.00 -245.00 0.0]
+[EcadPlace "D34" -154.00 -245.00 0.0]
+[EcadPlace "C912" -148.00 -245.00 0.0]
+[EcadPlace "R930" -142.00 -245.00 0.0]
+[EcadPlace "R931" -136.00 -245.00 0.0]
+[EcadPlace "Q52" -130.00 -245.00 0.0]
+[EcadPlace "Q53" -124.00 -245.00 0.0]
 [EcadPlace "FB1" -45.00 -205.00 0.0]
 [EcadPlace "C910" -40.00 -205.00 0.0]
 [EcadPlace "D33" -58.00 -205.00 0.0]
