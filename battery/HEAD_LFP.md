@@ -189,6 +189,11 @@ Every limit made for the old cells, from the library on main. **All new values a
 - **"Fully off", also with a hung program (nogn's proposal, accepted):** the button held for 2 s drives `RST_SHUT`. After 1 s more the AFE opens the switches and cuts our 3.3 V (TI SLUSE13B, 12.6).
   - The button may only give `TS2` a short pulse, and bouncing on release mustn't wake it. `LD` has to be under about 0.8 V, so the body goes off first.
   - **Its light needs no program:** an LED from 3.3 V to the button's line. Lit while somebody holds the button, dark when the 3.3 V are gone. Text: "Hold until the light goes out."
+- **nogn's board waits for this button after a possibly shorted `Q1` on its side** (`e4b95def`, 2026-12-22): it holds its 48 V switch open, kept in flash, until the pack was off for 1 s and is on again. No charging until then. **Open, proposed to nogn:**
+  - **After each start of our program the output stays off for at least 1.5 s.**
+  - **Gap 1: with a cell under about 2.63 V at rest our output stays off,** so nogn's hold never clears and the pack can never be charged. Over 2.7 V the button works, in between for about 10 s.
+  - **Gap 2: off and on isn't always a person.** A watchdog restart (three at most without 10 clean minutes) or a wake-up by voltage at the contact looks the same.
+  - **Proposal: the pack reports "started by button" on the data line,** with a running number and checksum, also when it's too low for output. nogn clears only on that. Still to find out: whether the program can tell a very short tap from a wake-up by voltage.
 - **What if nobody presses it:**
 
   | what hangs | what happens | cells |
