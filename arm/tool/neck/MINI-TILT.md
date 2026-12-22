@@ -300,7 +300,7 @@ A plan. Only the latch and its lever are drawn (`mini_lock.loon`). Without tools
 | from 85 | hold only | 0.4 N·m below 81 |
 | from 95 | off | hold only below 81 |
 
-  - **Until the bench shows that `limit_torque` can be lowered while the motor is enabled:** slower from 80 °C, hold only from 85, off at 90. The manual doesn't say.
+  - **Until the bench shows that `limit_torque` can be lowered while the motor is enabled:** slower from 80 °C, hold only from 85, off at 90. The manual doesn't say. The limit then still stands at 1.0 N·m, so from 80 °C the head gives way instead: if the motor reports more than 0.4 N·m in one direction for 0.5 s (guess), its target follows the push, up to the soft stop at 50°. nerv switches that on only after the reported torque and its sign have been checked against a scale.
   - **After every restart** it starts at 0.4 N·m and 1 rad/s. The limit also counts when the tilt sensor is missing. Normal limits come after three fresh readings in a row below 70 °C. nerv writes the limits and the 30 ms CAN timeout and reads them back before every enable; the motor forgets them without power.
   - **In case the sensor sticks,** nerv also estimates the heat from the current, starting at 80 °C. Until that has cooled down, full torque is allowed only for a budget of 3 (N·m)² x s per start: 3 s at 1.0 N·m, 9 K more in the winding, 18 at worst (by hand from the maker's overload table). If the turn and tilt motors both read below 45 °C and within 15 K of each other, and the last long run showed that the reading moves with the load, the estimate starts at the reading instead.
   - **Off means the friction ring doesn't help:** it only holds the nod. The turn is held by the motor's own friction, see below.
