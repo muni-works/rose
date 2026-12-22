@@ -626,7 +626,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 | 6 | Bus voltage climbs | keep both gains, stop the targets: a joint that stands still returns nothing. Then slow sit. **Never less damping, never a lower torque limit:** both return more (brake) | as rows 7, 7b | nothing yet |
 | 7 | Leans too far to be caught | - | damping only, at least the values below. **Falls** | falls, 7 starts |
 | 7b | Half step or on one leg, for any reason in this table except 3b and 4b | - | **finish the step and stand still, without the head** (coordinator: a requirement), then the slow sit. rose makes the motion, nerv runs it from its own store with its own tilt sensor. From any point in a step, also with a brake fault. **Doesn't exist yet: open fault, the robot falls today** | nothing yet. Damping and the crouch both topple |
-| 8 | nerv's own tilt sensor silent or frozen, head still sending | **crouch over 2 s by joint angles alone,** stays powered until a person holds the robot, 60 s at most | **falls:** finishing the step needs the sensor | 4 of 4 starts with the feet side by side, if it begins within 0.1 s. The squat without the sensor: only 104 of 210 |
+| 8 | nerv's own tilt sensor missing ([when](#when-the-tilt-sensor-counts-as-missing)), head still sending | **all motors off at once, as long as the robot is under the overhead support** (audit 2026-12-22). Also in a sit that's already running, if its path needs the sensor. *For walking without the support the crouch stays in the plan:* over 2 s by joint angles alone, powered until a person holds the robot, 60 s at most. Needs many more starts, pushes included, and audit looks again | off at once too | drop from standing: 48 falls, lowest knee 130 mm. From a sit: not covered. Crouch: 4 of 4 starts with the feet side by side, if it begins within 0.1 s; under the support it would sink into the strap halfway, not simulated |
 | 9 | Head silent or dark | slow sit | as row 7b | as row 5 |
 
 #### When a leg motor counts as failed
@@ -648,6 +648,14 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **To measure (audit's pass mark):** over at least 30 minutes of the hardest motion we have, a healthy motor never misses more than two answers in a row. Three or more: find and fix the cause first, don't raise the five.
 - **Limp or jammed but still answering: a second way that doesn't need to know the motor** (audit): **`U26`.** The trunk leans further or tips faster than it ever does in the planned motion: everything off. *Limits open,* from rose: largest lean and tilt rate in good runs, pushes included, and how early a limp or jammed joint goes past them. Both this and the angle check per joint are wanted.
 - **The gap may stay open only for tests on the support, never for walking without it.** Until one of the two is there and tested, **the person with the stop button is the only one who notices.**
+
+#### When the tilt sensor counts as missing
+*Limit from audit 2026-12-22, details proposed by nerv; not written, not measured.* nerv reads `U26` every 5 ms. **One bad reading is never enough: six in a row, 30 ms, then off,** all motors told to stop after 35 ms at most. One good reading starts the count again. Until then nerv goes on with the last good turn rate.
+- **Missing:** no answer, or the wrong chip number.
+- **Frozen:** the sensor's own time counter (ISM330DHCX) hasn't moved on. Or it has, but all six raw values are exactly the same as before: a working sensor always has some noise, also when the robot stands still.
+- **Impossible:** a value at the end of its range, or the lean has jumped by more than the measured turn rate allows. *Limits open:* a hard footstep or a push must not count, so they come from bench readings.
+- nerv stores which of the three it was, before the motors go off. No arming until a person has cleared it.
+- **To measure:** at least 30 minutes of the hardest motion we have, never more than two bad readings in a row, as for the motors (*pass mark proposed*). And once with the robot standing still, that six equal readings in a row never happen.
 
 **Gains** (rose's, at the joint; N·m/rad and N·m·s/rad):
 
