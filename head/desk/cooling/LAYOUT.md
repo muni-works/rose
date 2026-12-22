@@ -865,3 +865,19 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - **The rear hard end at 25.5 degrees is what 47 mm rests on.** Mechanical, fixed.
 - **Arm against head:** an arm that comes up from the side or across the body can reach the head, no neck height prevents that. Needs the arm's real poses (rose) and a keep-out space round the head. The head sweeps the space in `env.rs`.
 - **Hot chest air is a requirement now (coordinator):** the head throttles or switches off by itself, on a report from the chest or by its own sensor in the inlet.
+
+**48 V in head and neck: two nets, see [`electronics/BUS_VOLTAGE.md`](https://github.com/muni-works/rose/blob/main/electronics/BUS_VOLTAGE.md).**
+
+- **Head boards hang on `VIN_F`** (nerv's port 5, pack side): 50.4 V full, 58.1 V lasting in a pack fault, 95 V for 20 us.
+- **Both neck motors, and everything in front of them in the head (nogn's motor switch, hart's current limit), hang on `VBUS48`** (port 6, motor side): up to 57.6 V in strong braking, 64 to 94 V with a dead brake board, no guaranteed end, 94 only as long as nerv's clamps live. So the wires in the neck carry both nets, kept apart.
+- Which row each part is rated for: nogn, hart and gryp say so for theirs, nothing stated yet.
+
+**When the nod clutch slips (`slip.rs`, by hand, inertia about 0.0055 kg m2, 0.5 Nm per g):** it keeps pulling with its slip torque, so a good one gives a nudge, not a drop.
+
+| Slips at | 3 g, 20 ms | 4 g, 20 ms | 6 g, 20 ms | 4 g, 50 ms |
+|---:|---|---|---|---|
+| 1.8 Nm | nothing | 1 deg | 6 deg | 9 deg, crown 0.5 m/s |
+| 1.0 Nm | 4 deg | 8 deg | 21 deg | 49 deg, crown 1.2 m/s |
+
+- A clutch that holds nothing any more: the head falls onto its front stop, crown about 0.6 m/s.
+- The motor's own sensor does not see a slip. Only an angle sensor on the head's side does, compared with the motor's. **So that sensor is a must.**
