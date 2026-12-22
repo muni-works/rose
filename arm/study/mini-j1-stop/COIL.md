@@ -55,6 +55,22 @@ The first version kept −65° and +175°. It had only 0.5° left in the worst d
 - **Wear:** guessed at 100 falls with 10 swings each, about 1,000 hits at up to 57 % of the assumed strength. That should be fine; there's no fatigue data behind it yet. Replace the spring after any hit on the solid end.
 - **Not in the model:** the tilt from the legs sitting at different heights, coils rubbing on each other, stress where the legs bend off, how fast the hit is.
 
+## Heights
+From J1's front face outward, with a 4 mm plate. Rough, nothing is drawn.
+
+| | mm |
+|---|---:|
+| plate (rose, planning value) | 0 to 4 |
+| coil | 4.5 to 24.9 |
+| cover | to 26.9 |
+| part 2's two floors, turning | 27.4 to 33.7 |
+| J1 screw heads | to 37.7 |
+| J2's shell starts | 45.5 |
+
+- **Plate screws: 9 × M3×10, countersunk.** They reach 6 mm into threads that are 8 mm deep. Raised heads would sit under the sleeve's foot. M3×12 would touch the bottom.
+- **Output screws: M4×35** through the hub reach 5.3 mm into threads at least 7 mm deep.
+- **4 mm isn't final:** rose's sum covers the post only, about 96 MPa against 193. The sleeve, the arm's weight, the slot and the way to the side rails are still missing.
+
 ## Forces for the fixed plate
 Highest values, at ±10 % and dry.
 
@@ -86,7 +102,9 @@ J1 turns 295° between its solid ends and has no bore, so the wires need a coil.
 - **It fits up to a band 2.5 mm thick,** with 13 % spare length and about 0.35 m of cable. At 3 mm only 6 % is left.
 - **So it needs thin-walled wire.** 16 AWG with ETFE insulation, M22759/32, is 1.73 mm thick ([NASA parts list](https://nepp.nasa.gov/npsl/Wire/22759/22759_32.htm)). Ordinary silicone wire of that size is about 3 mm. The band is then about 9 mm wide: two 48 V wires, two CAN wires, one bonding wire.
 - **Tightest bend: about 16 mm radius,** 9 times that wire's diameter. Nothing I found says this wire is made for constant bending. **It needs a flex test over the full 295° before anyone relies on it.**
-- **Way in:** through a slot in J1's plate, from about 31 mm radius to beside the motor. **Way out:** through part 2's floor, beside the hub.
+- **Way in:** a slot in J1's plate, 12 mm wide, from 31 to 45 mm radius at +90° (forward). The wires lie flush in it and go back beside the motor into the chest. **Way out:** through part 2's floor, beside the hub.
+- **Connector in use: at +30°,** front and low, the same on both arms. The RS02's second one ends up at −150° and stays empty. Rose checked the space with a guessed plug size.
+- **Not every gap between the nine screws is free.** Seen from the output side, counterclockwise from a connector, those at 40, 160 and 280° have a pin hole in the middle. The slot uses 240° on one arm and 120° on the other.
 - The sleeve and hub get a smooth plastic lining. No 48 V wire touches metal. The sleeve also keeps a broken spring away from the wires.
 
 **Outside the cover the same band is bigger than first thought:** about 176 mm across at 2 mm thickness and 187 at 3 mm. An earlier estimate of 170 left out the thickness of the wound layers.
@@ -103,7 +121,7 @@ J1 turns 295° between its solid ends and has no bore, so the wires need a coil.
 The arm can take about 1 J, so only the middle row survives, just. The ±25 % is a guess, and a straight-line force is kinder than real urethane. A slipping ring behind it would make it work, but that has to be reset by hand after every fall.
 
 ## Still open
-- **The cable band inside the sleeve:** flex test, wire choice, and the slot in J1's plate. See above.
-- **Room under J2's shell:** about 8 mm over the J1 screw heads and 12 mm beside them, for a 7.5 mm cable.
+- **The cable band inside the sleeve:** flex test and wire choice.
+- **Room under J2's shell:** 7.8 mm over the J1 screw heads and 11.8 mm beside them. The flat band fits; a round 7.5 mm bundle would only fit beside the heads.
 - **Elbow:** bent toward the shoulder it meets the cover at about 120°, or 110° with J2 10° inward (rose, simple shapes). J4 needs a software limit there.
 - J1's plate, posts and side-load limit; who can make the spring, and its price.
