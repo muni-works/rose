@@ -73,6 +73,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
   - **Version: 4 N (3 to 5 N), KSC44x with 70SH actuator.** It clicks after 0.75 mm, 0.5 to 1.0 mm. Silver is KSC441; gold would be KSC443 with LFG. The maker says not every combination exists, so the exact number is open. The sheet gives neither the total travel nor the largest force it may take.
   - **Place:** at the end of the board, between the two M2.5 screws there, about 12 mm from each.
   - **Depth is tight.** If the 8 mm include the board, a 1.6 mm board leaves 1.2 mm for gap and stem, a 1.0 mm board 1.8 mm. The hard stop has to allow the gap plus at least 1.0 mm of travel.
+  - **Flatter, if the depth isn't there: KSC2,** 3.5 mm high, same sheet and gold limits. The 3.5 N version (KSC241, 2.6 to 4.4 N) clicks after 0.3 to 0.7 mm. Even with a 1.6 mm board inside the 8 mm that leaves 2.9 mm. Decided by the coordinator: a flatter button before a thinner cap.
 - **Fan chip EMC2301 or EMC2302-2** ([sheet](https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/EMC2301-2-3-5-Data-Sheet-DS20006532A.pdf)):
   - **4 V at most on its supply.** A regulator shorted through destroys it.
   - Without supply its bus pins draw at most 5 uA, so it doesn't pull nerv's bus down.
@@ -110,7 +111,7 @@ Decided: these six codes and no display. The "what to do" texts are proposed. If
 
 Every state has its own pattern, so nobody has to tell colours apart. Brightness and look go to Cam as a picture.
 
-**Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS."
+**Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS." This text stays until nerv has shown on the hardware that a short press can't do it.
 
 ## Every single fault
 | Fault | What happens |
@@ -147,7 +148,7 @@ Agreed with the coordinator. None of it is written yet.
 | Sensor | Arms down, warning | Controlled sit, 10 s later | Why |
 |---|---|---|---|
 | 1, air at the neck | 45 C | 48 C | gryp's tilt motor allows 50 C air. rose expects 38 to 40 C there in a 35 C room |
-| 2, on the neck plate | 65 C | 70 C | the plate may reach 75 C |
+| 2, on the neck plate, **counted 1.3 C too warm** | 65 C, a reading of 63.7 C | 70 C, a reading of 68.7 C | the plate may reach 75 C |
 
 - **A missing or shorted sensor counts as too hot.** The fan's speed signal stays the first warning, because the air sensor notices a dead fan late.
 - **Why 10 s:** walking without a fan, the chest air takes roughly 2 to 7 minutes from 43 to 50 C. rose has checked the sum. With loaded RS02 arms held out it's about half a minute, and air near the hot rails could pass 50 C almost at once. So the 10 s must not be stretched.
@@ -180,7 +181,8 @@ Agreed with the coordinator. None of it is written yet.
 - [x] Button type: C&K KSC4 with gold contacts
 - [ ] Exact button part number in gold, its total travel and largest force: not in the sheet
 - [ ] Whether the 8 mm include the board, and the board's thickness (with rose)
-- [ ] Whether the button switches the robot off, and after how long a press (nerv)
+- [x] Switching off: press and hold. A short press must never cut the power while motors are enabled (coordinator)
+- [ ] The hold time, and where the hardware's own forced-off begins (nerv). The printed text has to match
 - [ ] Peak at J5 and at the fan with these capacitors, on the bench as the second step of nerv's test 15
 - [x] Capacitor types and heights: KEMET T520, 33 + 22 uF and 2 x 22 uF, 10 %
 - [ ] Their loss over the years at 5 V and chest temperature
