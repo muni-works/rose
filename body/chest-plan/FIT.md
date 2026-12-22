@@ -10,6 +10,7 @@
 | Deeper by, so that nothing touches | 4 mm | 20 mm |
 | Deeper by, with 5 mm to crush behind the pack | 8 mm | 24 mm |
 | Wider | not for the pack itself | about 4 to 5 mm, and the pack's plug needs a new place |
+| Each shoulder further out, rail closed | 7 mm | about 10 mm, because the rails move apart too |
 
 **122 mm is the pack's fixed height.**
 
