@@ -484,3 +484,35 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 | 26 wide, 25 deep | x 58 | x 50 |
 
 Simple boxes. Not in it: the bend of the cable behind the camera, the inner frame, the view past the face.
+
+**Fan, openings, filter, battery for the next head (22 Dec, `fans.rs`). Goal: 47 W, 30 C room, dusty. 20 W module, 12 mm fins. Replaces "Air needed" above. Calculated, nothing measured, nothing ordered.**
+
+Opening in mm2, the same again for the way out. First figure: foam with four times its clean resistance. Second: on top of that a quarter less air and the worse path, for what the sum leaves out.
+
+| Fan | From the maker or a dealer: flow, pressure, noise, power | 47 W | 36 W |
+| --- | --- | --- | --- |
+| Today: Sunon 50 x 10 | 6.5 l/s, 37 Pa, 31 dB(A), 0.8 W | 1,120 to 2,320 | 760 to 1,320 |
+| A Noctua NF-A6x25, 60 x 25 | 8.1 l/s, 21 Pa, 19 dB(A), 1.0 W | 1,510 to 3,630 | 1,010 to 1,810 |
+| B Sunon MF60151V1, 60 x 15 | 12.5 l/s, 45 Pa, 34 dB(A), 1.3 to 1.8 W | 880 to 1,510 | 640 to 1,030 |
+| **C Same Sky CFM-6025BG-150, 60 x 25** | 10.1 l/s, 75 Pa, 35 dB(A), about 1.3 W | **680 to 1,130** | 500 to 790 |
+
+- **Proposal: C with 1,300 mm2 in and 1,300 out.** Holds 47 W up to 32 C in the harsh sum. It gives 2.7 to 3.2 l/s at 44 to 45 Pa. For 36 W in a 25 C room 53 to 58 % of its speed is enough there, by the usual rule about 23 dB(A), without the air's own noise. At full speed 35.
+- **B is the thinner choice:** 10 mm less depth than C, needs 1,500 mm2, about 26 dB(A) at 1,300 mm2 in the same case.
+- C is 15 mm deeper than today's fan and 10 mm wider and taller. Its data come from a search summary of the maker's page; the curve itself wasn't read. Speed signal and speed control have to be checked with nogn: the exact version isn't picked.
+- **Small openings cost most.** Today's two sums differ (`heat20.rs` had 850 in, 700 out and 900 of foam), that's why today's fan looks better here.
+- **Filter:** foam with 2,000 mm2 or more, in a frame that comes out from outside without tools. C at 47 W with 1,500 mm2 of openings on the good path: with foam at 4, 8 and 16 times its clean resistance the limit is 40, 38, 35 C at 2,000 mm2, but 35, 29, 21 C at 1,000. How fast it clogs in a home isn't known, bench test. No filter means the fins clog, and those need the head open.
+- The head notices a full filter by warmer air at the fan at the same power and speed, says so, and slows down.
+- **Peaks:** the difference between 47 and 36 W is mostly speakers, SSD and Wi-Fi. In the harsh sum with B at 1,300 mm2 the head takes 47 W for about 1 to 2.5 min after steady 36 W in a 30 C room (inner parts 120 to 300 J/K, a guess). So a peak can't be stored for long. C at 1,300 holds it for good.
+- **Slow down instead of bigger openings:** speakers first (about 5 W), then the module. By air temperature at the fan, not after minutes on the cells. Steps have to be redone.
+
+**On the head's own battery.** hart's cells, full to 20 % charge, no cooling counted. Limit 48 C on the cell. The cells start 7 to 8 K over the room, at 2.2 l/s.
+
+| Load at the pack | New cells: warmest room | Aged cells: warmest room | Aged, 30 C room: time to 48 C |
+| --- | --- | --- | --- |
+| 47 W | 29 C | 23 C | 5 min of 7 |
+| 36 W | 31 | 27 | 8 of 10 |
+| 30 W | 33 | 30 | all 12 |
+
+- **This is the harder limit, and a bigger fan hardly helps:** the heat is made inside the cells. So on battery: 30 W, from the first second if the room is warm. nogn's speakers go off without the 48 V anyway, which gives 36 W.
+- The pack adds up to 5 W of its own heat (aged, 47 W) to the head's air. That isn't in the table.
+- "Aged" is twice the resistance, assumed (hart).
