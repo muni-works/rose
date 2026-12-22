@@ -241,8 +241,19 @@ In the firmware library and tested against a simulated chip only. **On the do-no
 - **The button needs one more setting.** The AFE holds an overcurrent until it sees +200 mA of charge, latch or not. That level is now -100 mA, so only the latch holds it, and the button works without a charger.
 - Tests: `firmware/tests/discharge_safety.rs`. 13 of 15 fail on the firmware before this change; the other two guard against going too far.
 - **To check on the bench:** the latches hold for as long as nobody resets them; the FETs survive 40 A for 30 µs and a dead short; starting up doesn't trip it. nogn estimates a peak of 55 to 140 A into its empty 85 µF, above 40 A for 8 to 21 µs. That happens at every cold start, whether the plug or `Q2` closes the circuit, so the margin is thin. Plugging in with the pack asleep only avoids the spark.
-- **For the LV rework:** a precharge FET and resistor on the AFE's `PDSG` pin, so the output comes up gently (about 0.13 A at 100 Ω). End it on voltage only, never on the chip's timer, which turns the main FET on into a low bus. Firmware gives up after 0.75 s and stays off until the button. The chip checks the voltage every 250 ms, so nogn holds its converters off for at least 1 s. Slowing the main FET's gate instead would slow the short-circuit turn-off.
+- **For the LV rework:** a precharge FET and resistor on the AFE's `PDSG` pin, so the output comes up gently (about 0.13 A at 100 Ω). The finish rule is below. Slowing the main FET's gate instead would slow the short-circuit turn-off.
 - The parked 2S pack has placeholder levels. Its 20 A can't be set in `OCD3` with this calibration, which stops at 16.4 A.
+
+**Precharge finish rule, agreed with nogn in principle.** On paper: not in the loon, the netlist or the firmware.
+
+1. The pack feeds the output through the precharge FET and about 100 Ω. The main FET stays open.
+2. **The main FET closes only when the output is within 0.5 V of the pack.** The AFE checks this every 250 ms, so it normally closes within about 0.5 s.
+3. **The AFE's own precharge timer is set to 0 (none), read back like every other setting.** When that timer runs out it closes the main FET whatever the output voltage is. If the setting can't be confirmed, both FETs stay off.
+4. After 0.75 s without reaching 0.5 V, the firmware opens everything, reports a precharge fault, and stays off until someone taps the button. No automatic retry.
+5. If the firmware is dead, the watchdog opens everything after 5 s. The resistor has to survive that into a dead short (about 1.6 W at 100 Ω).
+6. nogn holds its converters off for at least 1 s after the rail appears, at the lowest tolerance, and draws under about 4 mA until then.
+
+**It must never close into a rail that didn't rise.** Bench test: a shorted output, a 100 Ω load, and firmware stopped during precharge. The main FET must stay open in all three.
 
 ### What the robots draw
 
@@ -302,6 +313,10 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 1 F would be smaller, but with 1 Ω the bus collapses at 42 V, and even with low resistance the pack still peaks at 42 to 70 A.
 
 **Coming back after a trip** takes a deliberate action: a charger, or a reset asked for by a person at the pack. Never an automatic retry, and never over CAN. The AFE recovers by itself only when it sees charging current.
+
+## HV short circuit: fails as drawn
+
+multisim, 2026-12-22, via the coordinator, on the circuit of 49a372a: in a 1,200 A short, a single slow FET ends up with about 750 A, roughly three times over its limit curve. **The re-route stays on hold** until the turn-off circuit passes from an 85 °C start, with margin and with one slow FET, and Cam has answered on the lugs. multisim's change set goes here first, on paper.
 
 ## Custom symbols and footprints
 
