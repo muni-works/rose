@@ -1,5 +1,12 @@
 # Arm controller board - design v0.1 (2026-10-13)
 
+> **DO NOT ORDER, superseded by [nerv](../nerv/SPEC.md) (2026-12-22).** Keep this folder: `brain/` builds with its footprints and scripts.
+> - **What nerv replaces:** `nerv/SPEC.md` names only v0.3, the unmerged next revision of this board. The board in this folder is the version before v0.3, so it is superseded through v0.3.
+> - **The power path can't carry its current.** The pours on `VIN`, `VBUS_SW` and `VBUS` are joined only by 0.15 mm tracks, good for about 1.4 A even on 2 oz copper (IPC-2221, 20 °C rise, calculated). This design calls for 10 A continuous and 40 A peak.
+> - From the input to the arm connector `J5`, the copper alone is about 51 mΩ (calculated, 2 oz): 5 W at 10 A. `Q1` to `R14` alone is 30 mΩ, 48 W at 40 A.
+> - **Copper weight mismatch:** the board file says 1 oz outer copper, and this design needs 2 oz. At 1 oz the limits are lower.
+> - KiCad 10.0.9 DRC (zones refilled) shows 0 shorts and 0 unconnected. That checks connection, not current.
+
 **Schematic:** `arm_controller.loon` is the circuit, written in loon, and it is the source.
 `./build.sh` exports it with vcad to `arm_controller.kicad_sch`. It then checks that every pin is
 on its loon net with no merges (`netcheck.py`), runs KiCad ERC (0 errors), and plots
