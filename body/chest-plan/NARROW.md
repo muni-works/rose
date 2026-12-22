@@ -78,7 +78,7 @@ Heights from the chuk's top face, up is plus.
 | Chin at its lowest, every nod | about +27 mm | skul |
 | Weight above the chuk | about 1.3 kg, of it 0.95 nodding | skul, estimate |
 | Balance of the nodding part | 8 mm behind the neck axis, 26 above the nod axis | skul, estimate |
-| Chuk, ring you see | about 66 mm across, 78 if the contacts don't fit inside the ring | gryp, estimate |
+| Chuk, ring you see | about 70 mm across with the neck's bearing in it (66 without), 78 if the contacts don't fit inside the ring | gryp, estimate |
 | Chuk's fixed half in torso or base | about 78 mm across with screws and latch, from 0 to about -20 mm | gryp, estimate |
 | Screws of the fixed half | 6x M3 on about r 36, may move to front and back only | gryp, estimate |
 | Turn motor's lower end | about -22 mm with a DM-J3507 (proposed), -28 with the EL05, plus about 3 for wires | gryp, estimate |
@@ -91,10 +91,28 @@ Heights from the chuk's top face, up is plus.
 
 **Chuk, first figures (gryp, by hand, nothing drawn or tested):**
 - **Width against the shoulders is open.** 78 mm across is more than the 50 mm plus 7 of air on each side. If the shoulder motors reach that high, screws and latch have to go to the front and back, and even the 66 mm ring may be too wide.
-- **A motor can pass through the middle, but not the EL05 as it is:** its plug sticks out to r 33, right where the chuk's ring goes. The Damiao DM-J3507 (48 V version, 46 x 37.9 mm, 150 g) has no plug sticking out of its side. **A candidate only** (coordinator): its limit is 54 V, and if braking can push the bus above that, it's out or needs its own protection. nerv finds out. Shops list the 48 V version at about $130 to 195 (search results from 2026-12-22, stock not confirmed). Nothing is ordered.
-- **In a 20 g fall the worst of the three lugs carries about 470 N:** 380 from the 25 Nm, 85 from a straight pull of 255 N at the same time, with all 1.3 kg above the chuk. That's 41 MPa in the lug and 72 in the wall beside it. **Safety factor against bending for good: about 7 in 7075, 3.7 in 6061** (yield taken as 500 and 270 MPa, no stress peaks at corners counted). A printed chuk isn't enough. The worst screw gets about 145 N from the 25 Nm, so the plate under it needs metal or proper inserts.
-- **The 20 g are a guess. Rose's fall numbers are needed before anything is drawn,** then this gets calculated again, with the latch: it has to stop the head's half from turning, about 5 Nm if the head's weight and the motor's peak push the same way.
-- **The turn motor must not carry those 25 Nm.** The maker gives no rating for its output bearing. The neck needs its own bearing round the post: with two bearings 12 mm apart, each one gets about 2,100 N. Room for that isn't in the neck yet.
+- **Turn motor, open.** All three are 46 mm across and have CAN:
+
+  | | EL05 | RS05 | Damiao DM-J3507, 48 V |
+  |---|---|---|---|
+  | Highest voltage (makers' manuals) | **60 V** | **60 V** | 54 V |
+  | Rated / peak | 1.8 / 6 Nm | 1.6 / 5.5 Nm | 0.8 / 3 Nm |
+  | Length, mass | 44 mm, 242 g | 44 mm, 191 g | 37.9 mm, 150 g |
+  | Lower end below the chuk's top face | about -28 mm | about -28 mm | about -22 mm |
+  | Plug | out of the side, to about r 33 | same type | none out of the side |
+
+  The leg ports can reach 56.7 V while braking (brake, by calculation). If the head's port can too, the DM-J3507 only works with its own protection. **Then the RS05 is my first choice.** Its plug would need a pocket under one of the three lugs, where it turns along with the neck when locking. That isn't drawn, and the base would need about 33 mm of height instead of 28. In the torso it's about 31 mm deep, 1 more than reserved. Nothing is ordered.
+- **Lock in a fall, all 1.3 kg above the chuk, side pull and straight pull both counted in full. 7075, never printed** (coordinator). By hand, yield 500 MPa:
+
+  | | Worst lug at 20 g | Factor at 20 g | Bends for good at | Same, halved for corners and uneven contact |
+  |---|---:|---:|---:|---:|
+  | All three lugs carry | 495 N | 6.5 | 130 g | **65 g** |
+  | One lug doesn't carry | 1,204 N | 2.7 | 53 g | **27 g** |
+
+- **Latch:** has to stop about 5 Nm of turning at 20 g, 13 at 100 g (head 8 mm off the middle plus 3 Nm from the motor). That presses on its tooth with 24 and 63 MPa, so it isn't the weak spot. Whether it can jump out in a jolt isn't calculated for the new size.
+- **Screws into the torso, one of them not holding:** worst screw 304 N at 20 g with six all round, 609 N with four at front and back. The steel isn't the limit, the thread in the torso is. If it holds 500 N (a guess for an insert in plastic), six are good to 33 g, four only to 16 g. **So the screws need metal under them.**
+- **The 20 g are a guess.** Rose's fall numbers are needed before anything is drawn, then this gets compared with them.
+- **The neck gets its own bearing, no fall load goes through the motor's** (coordinator). **Proposal: one crossed roller bearing round the motor, inside the chuk's depth, so the neck gets no taller.** 50 x 66 x 8 mm, 80 g, for example THK RA5008. The cover turns in it as a 1 mm aluminium tube round the fixed motor (r 24 to 25), 13 MPa at 25 Nm. By hand the bearing sees about 1.25 kN at 20 g. THK gives 7.19 kN as the lowest static rating of this series, so the factor is at least 5.7. It makes the ring about 4 mm wider. Its own data sheet and price still have to be looked up. Two thin ball bearings (50 x 62 x 6) side by side aren't enough.
 - **Wires:** 16 contacts, as planned before: 48 V and ground for the head, both again for the neck motors, CAN, the network pair, two seat contacts, EN and STOP. The nod motor needs no contacts of its own, it shares the turn motor's supply and CAN. nerv has to confirm that.
 - **Above the chuk only flat strips fit past the motor,** and the turn needs a coil about 5 mm high above it. That's why the motor sits lower than the -17 mm in skul's sketch, and the desk base gets about 28 mm of height instead of 23 (coordinator).
 - **Seeing whether it's locked:** a mark that lines up only in the locked position, and power only comes on once it's locked. **The contacts never open or close under 48 V** (coordinator): the seat contacts switch it off before the power contacts part. Not drawn.
