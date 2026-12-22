@@ -4,7 +4,7 @@
 ; The lever sits in a slot of the frame. Motor housing -> six M3 -> frame -> lever -> output: the torque never leaves these parts.
 ; Frame, lever and disc are glass-fibre epoxy (G10), so hardly any heat leaves through them. Only heat-plate cools the motor.
 [use shared.robstride [holes ring-pts]]
-[let th  3.0]                    ; both heat plates' thickness. STAND-INS: the ankle's mounting isn't decided (rose, 2026-12-22)
+[let th  4.0]                    ; both heat plates, 6061. 4 thick like the shin rose plans (2026-12-22, not drawn yet)
 [let hx 45.0] [let hy 42.5]      ; large one 90 x 85, RobStride's own test plate
 [let ts 12.7]                    ; frame
 [let zs [+ th ts]]               ; frame's front
@@ -22,7 +22,7 @@
 [let heat-pl [fn [hx hy] [difference [union [cz 18.5 -1.0 [+ th 1.0]] [union [holes front 3.4 -1.0 [+ th 2.0]] [holes loc 3.0 -1.0 [+ th 2.0]]]]
                             [bx [- 0.0 hx] [- 0.0 hy] 0.0 hx hy th]]]]
 [let heat-plate [heat-pl hx hy]]
-; small one 60 x 60, rose's guess at one ankle motor's share of the shin. Swapped for the large one
+; small one 60 x 60, one ankle motor's share of rose's planned shin, without its turned edges. Swapped for the large one
 [let heat-plate-small [heat-pl 30.0 30.0]]
 ; frame: bore for the lever's middle, slot for its arms, six M3 heads sunk 6.5
 [let frame [difference [union [union [cz 20.0 [- th 1.0] [+ zs 1.0]] [bx -48.0 -8.0 [- th 1.0] 48.0 8.0 [+ zs 1.0]]]
