@@ -28,7 +28,7 @@
 [let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
 
 ;; ======================================================================= module
-[part "U1" "nxhat:SODIMM260_ORIN" "Jetson Orin Nano/NX module (BYO)" "nxhat:SODIMM-260_Jetson_P3768bound"
+[part "U1" "nxhat:SODIMM260_ORIN" "TE 2309411-1, 8.0 mm socket for a Jetson Orin Nano/NX module (BYO)" "nxhat:SODIMM-260_Jetson_P3768bound"
   #["1" "GND" "102" "GND" "107" "GND" "113" "GND" "119" "GND" "125" "GND"
     "129" "GND" "13" "GND" "132" "GND" "135" "GND" "138" "GND" "14" "GND"
     "141" "GND" "144" "GND" "146" "GND" "147" "GND" "152" "GND" "153" "GND"
@@ -626,7 +626,7 @@
 [cfp "C137" "4.7u 10V" C0603 "+3V3" "GND"]
 
 ;; M.2 M-key 2242, PCIe x4 (PCIE0). Module TX -> 220n -> M.2 PER (card RX); M.2 PET -> module RX.
-[part "J31" "Connector:Bus_M.2_Socket_M" "M.2 M-key 2230 NVMe" "nxhat:M2_M_Key_2230"
+[part "J31" "Connector:Bus_M.2_Socket_M" "TE 1-2199230-6, M.2 M-key 2230 NVMe" "nxhat:M2_M_Key_2230"
   #["47" "PCIE_TXC0_N" "49" "PCIE_TXC0_P" "35" "PCIE_TXC1_N" "37" "PCIE_TXC1_P" "23" "PCIE_TXC2_N" "25" "PCIE_TXC2_P"
     "11" "PCIE_TXC3_N" "13" "PCIE_TXC3_P" "41" "PCIE_RX0_N" "43" "PCIE_RX0_P" "29" "PCIE_RX1_N" "31" "PCIE_RX1_P"
     "17" "PCIE_RX2_N" "19" "PCIE_RX2_P" "5" "PCIE_RX3_N" "7" "PCIE_RX3_P" "53" "PCIE_CLK_N" "55" "PCIE_CLK_P"
@@ -657,7 +657,7 @@
 
 ;; Wi-Fi: M.2 2230 E-key on PCIE1 x1 (pins 167-175, 182/183). Intel AX210 (BT over USB not wired: BT unused).
 ;; Module TX -> 220n -> card PER; card PET -> module RX.
-[part "J701" "Connector:Bus_M.2_Socket_E" "M.2 E-key 2230 Wi-Fi (AX210)" "nxhat:M2_E_Key_2230"
+[part "J701" "Connector:Bus_M.2_Socket_E" "TE 2199230-4, M.2 E-key 2230 Wi-Fi (AX210)" "nxhat:M2_E_Key_2230"
   #["41" "PCIE1_TXC_P" "43" "PCIE1_TXC_N" "35" "PCIE1_RX_P" "37" "PCIE1_RX_N" "47" "PCIE1_CLK_P" "49" "PCIE1_CLK_N"
     "52" "PCIE1_RST" "53" "PCIE1_CLKREQ" "55" "PCIE_WAKE" "56" "WIFI_WDIS1" "54" "WIFI_WDIS2"
     "2" "+3V3_M2" "4" "+3V3_M2" "72" "+3V3_M2" "74" "+3V3_M2"

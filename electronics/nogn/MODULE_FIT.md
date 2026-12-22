@@ -11,6 +11,12 @@
 | 5.2 mm | 2309409-1 | 2.57 mm | 4.0 mm | thousands, about $1.70 |
 | 4.0 mm | 2309407-1 | 1.37 mm | 5.2 mm | listed |
 
+**Chosen 2026-12-22, not stock-checked live:**
+- **`U1`: TE 2309411-1,** 260 pins, standard type, 8.0 mm (TE's page). skul's mini has room for it, not for 9.2 mm. **Its land isn't confirmed:** TE's customer drawing 2309411, revision 5, still has to be compared. `L1` as drawn, about 7 mm, doesn't fit under the module.
+- **`J31`: TE 1-2199230-6,** M.2 key M, 4.2 mm (TE's page). The land was drawn for it, not compared yet.
+- **`J701`: TE 2199230-4,** M.2 key E, same family and height (TE's page). The land was made from the key M one, not compared yet.
+- TE's pages say "Active" and also "not currently available", and show no stock. A distributor's live stock decides before any order.
+
 - **NVIDIA allows other heights** and says to change the standoffs to match **[D]**. It gives no minimum.
 - **Not known:** how far parts stick out under the module. That decides the lowest usable socket.
 - **Land pattern: not confirmed for 8.0 mm. Don't place it yet** (audit). TE's drawing for the 9.2 mm part matches our pins, key gap and peg holes, but not the two hold-down pads. TE's are 2.0 x 3.5 mm, 75.5 mm apart, and not level with each other. Ours are 3.5 x 4.6 mm, 67.6 mm apart. The 8.0 mm part could follow either, so keep the space for both free, out to 38.75 mm from the centre.
