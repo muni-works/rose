@@ -76,7 +76,7 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
 - **Decided for the first mini: two quiet 5 V blowers,** Same Sky CBM-5015BF-035-293 or alike, about 3 CFM together at 32 dB(A) (coordinator, 2026-12-22). All on paper, nothing measured or ordered.
   - **Safe speed is full speed,** also with a cut cable, a shorted signal wire or a silent head. Not checked yet: what the blower does when its control wire is shorted to minus.
   - **Each has its own current limit.** A shorted one must not pull down the 5 V of nerv's processor.
-  - **Same mounting and plug as the stronger 5 V pair,** so that one can replace it. nerv is asked what a 5 V supply for 0.6 A costs from the start.
+  - **Same mounting and plug as the stronger 5 V pair,** so that one can replace it.
   - **One dead means: sit and cool down.** Rough sums; sitting counts 12 W, with the leg motors off:
 
     | One blower dead | At the neck, 30 / 35 C room | Leaving the chest walking, 30 C room | Leaving the chest seated, 30 C room |
@@ -85,8 +85,10 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
     | light flap on each outlet, 1.7 CFM | 35 / 40 C | 51 to 64 C | 38 to 43 C |
 
     So the robot may finish its step and then sits, with or without flaps. That's below the 2 CFM gryp asks for at the neck, but the neck's air stays under 45 C.
-  - **If a blower's speed signal is gone, nerv lowers the arms after 5 s and sits 10 s later** (nerv's plan). With both dead while walking in a 35 C room, the air at the neck passes 50 C after roughly 1 to 4 minutes; in a 30 C room after 2 to 9.
-  - **Supply still open:** nerv's 5 V and its limit for the panel (0.355 A at the lowest) are too small for two of them at 0.14 A each. One real blower has to be measured first: running, start and blocked current, control wire open and shorted.
+  - **What nerv does when a blower's speed signal is gone** (proposed, in nerv's firmware text, not programmed):
+    - One dead: the other to full speed, arms down, warning, no new walking, finish the step, feet side by side, sit within 1 minute, sooner at a temperature limit. One blower can't carry the chest while standing for long.
+    - Both dead: arms down after 5 s, sit 10 s later. While walking, the air at the neck passes 50 C after roughly 1 to 4 minutes in a 35 C room, 2 to 9 in a 30 C room.
+  - **Supply: nerv's 5 V is too small today.** On its next board a stronger chip with the same pins (LM5012) covers even the stronger pair; audit has to check the 5 V again. One real blower has to be measured first: running, start and blocked current, control wire open and shorted.
   - **Neck plate, rough, with 5.9 W from a moving neck** (gryp: motor 4, its board 0.86, brake board 1) or 1.9 W from a still one. Limit 75 C:
 
     | Walking | 35 C room, 2 CFM | 35 C room, 3 CFM | 30 C room, 3 CFM |

@@ -91,6 +91,10 @@ On a test piece with the real parts: bare plate, 1 mm2 wire, crimped lug, toothe
 **Pass:** lug to plate 3 milliohm or less, chuk ring 10 or less, housing to plate under 100. None may rise by more than a fifth, and nothing is burnt, welded or loose. The 3 milliohm, the fifth and the three repeats are lymb's proposals.
 
 ## 8. Whole robot, under the overhead support
+**A separate way to cut the pack, for all first tests** (required by the coordinator). A switch or pull-out plug in the pack lead, outside the robot, within reach of a person who does nothing else. It has to break the full current at 58 V DC, not just carry it. Before each session: pull it once with a small load and check that the motors lose power. The robot's own stop button doesn't replace it. **This goes for every test on this page that uses a pack.**
+
+- **For choosing the part later:** 40 A lasting (nerv's fuse), 58 V DC. A dead short can reach several hundred amps, but the fuse has to break that, not the switch. An ordinary battery plug isn't rated for being pulled under load.
+
 **Not before a stop button on a cable exists,** used from outside the 1.5 m circle. Test it first, with the motors unloaded: press it, and also pull its plug. Both must stop the robot.
 
 - **Before 48 V goes into the robot: is all its metal joined?** Motors and bearings don't count as a contact between two parts.
