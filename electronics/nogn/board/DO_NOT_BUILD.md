@@ -11,6 +11,7 @@ The next board gets a new placement. Until it exists and passes its checks, nogn
 
 ## What also blocks an order of the next board
 
+- **Coating is required,** see [ORDER_NOTES.md](ORDER_NOTES.md). No coating chosen yet.
 - **Waits on hart:** the pack must stay off after an empty cut until its button or a charger. PR #124, merged as `8c8e6459`. Not yet tested on a real pack.
 - **`J11`'s shield pad is called `SH` in KiCad 10.0.9's libraries,** `S1` in the older copy used so far (audit). Change the pin in `nogn.loon` together with the libraries, otherwise the export stops.
 - **TE's drawing 2199230** (Cam's list): socket tolerance, chip side and screw of the SSD aren't checked.

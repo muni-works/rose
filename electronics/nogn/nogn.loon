@@ -96,7 +96,7 @@
 ;; at 58 V; ILIM RDS(on) mode Eq 6: (7 A - 1.06 A)*12.1 mR/200 uA = 357R, CILIM = 6 ns/357R = 18p;
 ;; SS 47n -> 3.8 ms; comp network est (verify with the LM5145 quickstart calculator). See DESIGN.md.
 ;; Below ~13 V in it runs in dropout: V12 follows VWIDE minus drop.
-[part "U3" "nxhat:LM5145" "LM5145RGYR" "Package_DFN_QFN:Texas_RGY_R-PVQFN-N20_EP2.05x3.05mm_ThermalVias"
+[part "U3" "nxhat:LM5145" "LM5145RGYR" "nxhat:Texas_RGY0020B_VQFN-20_3.5x4.5mm_EP1.7x2.7mm_ThermalVias"
   #["20" "VWIDE" "1" "WB_UVLO" "2" "WB_RT" "3" "WB_SS" "4" "WB_COMP" "5" "WB_FB" "8" "GND"
     "17" "WB_BST" "18" "WB_HO" "19" "WB_SW" "13" "WB_LO" "11" "WB_ILIM" "14" "WB_VCC" "10" "DOCK_PGOOD"
     "6" "GND" "12" "GND" "21" "GND"]]

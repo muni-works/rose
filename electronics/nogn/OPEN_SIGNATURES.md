@@ -11,11 +11,11 @@ Values from IPC-2221C table 6-1, second-hand, still to be compared with the stan
 | class `HV48`, **signed**, void from 101 V | 0.3 mm | 100 V | 32 nets, outer layers under solder mask |
 | class `HVSIG`, **signed** | 0.3 mm | 86 V | 27 nets, the same |
 | own pads of the slope capacitors `C820`, `C840`, `C854`, `C972`, **signed**; again if `U19` or `U48` changes | 0.40 mm | 33 V | slope pin to ground, chip at its own limit |
-| `U3`, **not signed** | 0.26 mm | **54 V all the time,** 86 V for 10 µs | `VWIDE` to the ground pad, 48 V jumping at the plug. A shorted `U3` puts 54 V on its small pins |
-| `U32`, **not signed** | 0.20 mm | **54 V all the time,** 86 V for 10 µs | `V48F` to `SW_UV`, `VWIDE` to `WB_UVLO` |
+| `U3`, row pins only | 0.26 mm | 14 V, 54 V with a dead `U3` | **the 48 V pins and the ground pad have 0.5 mm now,** on a new land. The rule leaves them out |
+| `U32`, coated | 0.20 mm | **54 V all the time,** 86 V for 10 µs | `V48F` to `SW_UV`, `VWIDE` to `WB_UVLO`. Coating approved by the coordinator |
 | `Q1`, `Q2`, **signed** | 0.14 mm | 14 V, 54 V with a dead `U3` | gate to source |
 | `U26`, **signed** | 0.15 mm | 0 V | two empty pads between two pads on the same net, `L48_IN` |
-| `U4`, `U15`, `U17`, `U18` | **0.40 mm,** was 0.35 | 43 V at `U17`, 36.5 V at the others | charge pump pin to ground. Pads 0.55 mm wide now, own land `SOT-23-6_Pad0.55`, needs a record. 36 V in normal use at `U17` with USB-C at 20 V |
+| `U4`, `U15`, `U17`, `U18`, **signed** up to 50 V | **0.40 mm,** was 0.35 | 43 V at `U17`, 36.5 V at the others | charge pump pin to ground. Pads 0.55 mm wide now, own land `SOT-23-6_Pad0.55`, record by kore. 36 V in normal use at `U17` with USB-C at 20 V |
 | `U19`, `U48`, `U814`, **not signed** | 0.20 mm | 33 V | slope pin to ground, 26 V in normal use |
 | `U24`, **not signed** | 0.26 mm | 31.5 V | slope pin to ground, 22.6 V in normal use |
 | `J60`, **won't be signed** | 0.20 mm | 54 V, 3.4 V in normal use | `CHUK_EN` beside ground, 48 V wire touching it in the neck. Gets an empty contact on each side |
@@ -25,11 +25,14 @@ Values from IPC-2221C table 6-1, second-hand, still to be compared with the stan
 | | Rating | Between neighbouring pins |
 |---|---|---|
 | `U32`, LM5069 (TI SNVS452G, page 4) **[D]** | VIN, SENSE, OUT, PGD, GATE, UVLO to ground 100 V, OVLO 7 V, VIN to SENSE ±0.3 V | **not given.** The land on page 37 has the same 0.20 mm gaps as ours |
-| `U3`, LM5145 (TI SNVSAI4B, page 6) **[D]** | VIN, SW, ILIM, EN to ground 105 V, BST 115 V | **not given.** TI's pads are 0.25 mm wide, ours 0.24 (page 65) |
+| `U3`, LM5145 (TI SNVSAI4B, page 6) **[D]** | VIN, SW, ILIM, EN to ground 105 V, BST 115 V | **not given.** Our land was wrong: KiCad's is TI's older RGY0020A with a 2.05 × 3.05 mm centre pad. This chip is RGY0020B with 1.7 × 2.7 mm (pages 64 and 65) |
 
 - **Pairs with 48 V all the time:** `U32` pins 2-3 and 9-8; `U3` pin 20 and, while switching, the `WB_SW`, `WB_BST`, `WB_HO` and `WB_ILIM` pads against the ground pad and their neighbours.
 - **Solder mask between the pads:** in our file a web of 0.20 mm is left at `U32`, 0.26 mm at `U3`. TI says it depends on the board factory. **Not asked, not guaranteed.** The audit doesn't count it: 0.5 mm for bare pads.
-- **So coating, or other chips.** Coating needs the coordinator's approval for each part by name, with the conditions of rose#213. The audit has asked for `U3`, `U32`, `U19`, `U48`, `U814` and `U24`. **No approval, no placement with these chips.** `U19` and `U48` may change anyway with the USB-C answer.
+- **Coordinator, 2026-12-22: coating allowed** for `U3`, `U32`, `U19`, `U48`, `U814` and `U24`, on the conditions of rose#213, one signed line each. What it needs is in `board/ORDER_NOTES.md`.
+  - **`U32`: fits.** Its leads are outside, so the coating can be checked under UV.
+  - **`U3`: not needed any more,** see the new land.
+  - **`U19`, `U48`, `U814`, `U24`: open.** They have no leads. The narrow gap runs on under the chip, and nobody can check there whether the coating got in. **My proposal for the audit:** they see at most 26 V in normal use and pass 30 V only in a fault that the cuts end within milliseconds. Is 0.20 mm enough for that? If not, they need another chip or a proof with a cut-open sample.
 
 ## 2. Parts still over in the voltage check
 
@@ -53,5 +56,5 @@ Values from IPC-2221C table 6-1, second-hand, still to be compared with the stan
 - **`U9`, `U50`** with TPS7A91 and the capacitors on +3V3: read by the audit at `8b380a47`, right on paper.
 - **`leaks`, `between`, `R1088`** and the 2512 size of `R838`, `R839`: read by the audit at `082a1ebb`, right.
 - **`U51`, for the converter table** (row in rose#215): shorted, not fitted today. 5.1 V at `U811`'s input, stays; `U811` holds 1.2 V or switches off when hot; takes 6.5 V in use, 7.0 V at most (TI SBVS282A, page 4). +1V8 isn't touched as long as `R1089` is out. Cameras lost at worst.
-- **`U811` is a TPS7A91 now, new for the audit** (`SAFETY_LATCH.md`): `R1094`, `R1095`, `C983`, `C817`, `C818`. `U9` shorted gives 2.19 V at its input.
+- **`U811` is a TPS7A91 now** (`SAFETY_LATCH.md`): read by the audit at `1e6732e5`, right. `U9` shorted gives 2.19 V at its input.
 - **`tools/fit_check.ts`:** `R1089` and `R1090` never both fitted, read from the parts list.

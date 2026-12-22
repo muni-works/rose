@@ -11,8 +11,9 @@
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.Parent == 'C820' || A.Parent == 'C840' || A.Parent == 'C854' || A.Parent == 'C972')")
   (constraint clearance (min 0.4mm)))
 # Chips and one connector whose own pads are closer than that. Each rule only reaches the named parts' own pads. Open until signed by name, reasons in nogn.signed.json.
+# U3: only between the small pins of its two rows. Pads 1, 11, 20 and 21 (48 V all the time, or ground beside it) keep 0.5 mm.
 (rule "U3 pads"
-  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.Parent == 'U3')")
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && A.Parent == 'U3' && A.Pad_Number != '1' && B.Pad_Number != '1' && A.Pad_Number != '11' && B.Pad_Number != '11' && A.Pad_Number != '20' && B.Pad_Number != '20' && A.Pad_Number != '21' && B.Pad_Number != '21'")
   (constraint clearance (min 0.26mm)))
 (rule "U32 pads"
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.Parent == 'U32')")

@@ -15,13 +15,17 @@ const fittedInLoon = (text: string): Set<string> =>
       .map((m) => m[2]),
   );
 
+// "R1088-R1091" names all four
+const range = (all: string, letters: string, from: string, to: string): string =>
+  +to < +from || +to - +from > 999 ? all : Array.from({ length: +to - +from + 1 }, (_, i) => letters + (+from + i)).join(" ");
+
 // A line with a DNP mark counts as not fitted. Lines may name several parts.
 const fittedInList = (text: string): Set<string> =>
   new Set(
     text
       .split(/\r?\n/)
       .filter((l) => !/\b(DNP|DNF|do not (fit|place))\b/i.test(l))
-      .flatMap((l) => l.match(/\b[A-Z]{1,3}\d+\b/g) ?? []),
+      .flatMap((l) => l.replace(/\b([A-Z]{1,3})(\d+)\s*(?:-|–|\.\.|to)\s*\1(\d+)\b/g, range).match(/\b[A-Z]{1,3}\d+\b/g) ?? []),
   );
 
 export const faults = (fitted: Set<string>): string[] => {

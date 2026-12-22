@@ -9,7 +9,7 @@ For the one-page table of hart, skul and nogn (coordinator, 2026-12-22). hart's 
 - **The board runs from the neck alone today.** Any brief break in the neck then restarts the computer.
 - **Clean shutdown: 470 J for 13 s, 720 J for 20 s.** That's five capacitors of about 110 to 180 F, too big for this board.
 - **A small buffer for 1 s is enough to save files,** about 36 J, five capacitors of about 10 F. The system then has to stand a hard switch-off. It has to today as well, because the pack can cut off without warning.
-- **About 124 of 763 parts and 10 cm² of part area could go,** if USB-C stays for data only. The buffer takes some of that back.
+- **About 124 of 763 parts and 10 cm² of part area could go,** if USB-C stays for data only. Nothing is dropped until it's decided. The buffer takes some of that back.
 - **If cells stay: three LFP cells in series fit the board better than four.**
 
 ## 1. Load
@@ -53,6 +53,24 @@ Loads **[E]**, converters at 93 % **[E]**, sum **[C]** (`HEAD_POWER.md`). True i
 | 13 s at 36 W | 470 J | 23 F | 115 F | about 110 cm³ |
 | 20 s at 36 W | 720 J | 35 F | 175 F | about 160 cm³ |
 
+**A longer buffer, to carry the robot over a break in the neck while walking** (coordinator). At 47 W, the most while walking:
+
+| Break bridged | Energy | Five in series, each | Size [E] | Weight [E] | What the robot can do in it |
+|---|---|---|---|---|---|
+| 1 s | 47 J | 11 F | 15 to 20 cm³ | 20 g | save, report. **It doesn't walk on** |
+| 3 s | 141 J | 34 F | 35 cm³ | 45 g | a bouncing contact, no more |
+| **5 s** | 235 J | 57 F | 55 cm³ | 70 g | finish the step, stand, save |
+| 10 s | 470 J | 115 F | 110 cm³ | 130 g | same time as today's rule for "48 V back, may go on" |
+| 15 s | 705 J | 172 F | 160 cm³ | 200 g | a whole sit, about 13 s |
+
+- **I'd take 5 s:** walking stops at once when the neck breaks, and nerv does the sit. How long finishing a step takes isn't measured, that's rose's figure.
+- **10 s is already about twice the volume of the mini's three P28A cells** (about 50 cm³), and about as big as the whole pack with its case (110 cm³, hart).
+- **After a break it has to fill up again:** 235 J take about 25 s at 10 W. No walking until then.
+- **It only uses 44 % of what's stored,** because the voltage may only fall from 12 to 9 V. A small converter behind it that works down to 6 V would use 75 % and save about 40 % of the volume. That's one more part that can fail.
+- **At 47 W about 5.6 A flow.** Small capacitors lose too much voltage at that; the maker's figures decide the final size.
+- **It covers a break in the neck only.** If the body's 48 V is gone, the legs have no power either.
+- **Better first: make the break unlikely.** Two contacts for each pole, and a count of breaks from the shake test. That decides whether 1 s or 5 s is needed.
+
 - **It also needs** a charging limiter, voltage balancing for each capacitor and an ideal diode into the 12 V rail, so `Q15` and `U15` or something like them stay.
 - **Voltage drop inside the capacitors isn't in the table.** With 10 F parts at 4 to 6 A it may cost about 1 V **[E]**, so the size may grow.
 - **Not harmless either:** their liquid can burn, there's just much less energy in them. Most are rated to 65 °C, and heat ages them. No type chosen, no sheet read.
@@ -92,4 +110,4 @@ The charger sits in hart's pack and is set to 12.45 V. Our board only feeds it.
 
 ## My view
 
-**C with a 1 s buffer, if the neck passes a contact test** (vibration, worn pins, 3 A, breaks counted). Two contacts for each pole, a stop that nerv finishes without the head, and a restart that's been timed come first. If the neck fails the test, **B with three LFP cells** is the next best for this board. Hot gas and room are for hart and skul to judge.
+**C with a 5 s buffer if the robot has to walk without help, or 1 s while it's on the overhead support, and only if the neck passes a contact test** (vibration, worn pins, 3 A, breaks counted). Two contacts for each pole, a stop that nerv finishes without the head, and a restart that's been timed come first. If the neck fails the test, **B with three LFP cells** is the next best for this board. Hot gas and room are for hart and skul to judge.
