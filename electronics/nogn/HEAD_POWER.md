@@ -700,6 +700,12 @@ hart's list: `battery/HEAD_ONE_CELL.md` part 0 (`b89acb29` on #221). On paper, t
 | Off within | 1 s | 2.6 s | 6 s | 13 s | 26 s |
 
 - **Start test:** a small transistor opens the chain at its far end, and `U36` reads the cold resistance. It may take turns with the test for a stuck `Q44`: a dead one is found after two starts at most.
+- **Not drawn yet, two facts are missing (2026-12-22):**
+  - **The sensor's sheet.** Shops list TDK's B59641A (0603) with 470 Ω ± 50 % cold and trip types in 10 K steps. Not confirmed, TDK's site refuses automated access. Needed: resistance at the trip temperature, how far it dips before it rises, the voltage allowed across it.
+  - **The hottest normal case at each of the four parts.** The only figure is `Q1` at 115 °C at 34 W, and that table isn't final ([MODULE_FIT.md](MODULE_FIT.md)). 15 K on top would be 130 °C. The type gets chosen once the 20 W mode is measured.
+- **One shorted sensor out of four can't be seen as "too low" [C].** At ± 50 % a cold chain of four has 940 to 2,820 Ω, one of three 705 to 2,115. The ranges overlap, so a fixed limit only finds the whole chain shorted. A sensor shorted by itself would leave its part without cover, and nobody would notice. **Two ways out, for the audit to choose:**
+  - `U36` keeps the cold value from the bench and compares at every start, at the same board temperature. Needs `U36`'s program, but only for finding it, not for cutting.
+  - a chain and a limit of its own for each part. Finds it in hardware, costs more comparators.
 
 **One wire to hart's output switch, only for the version with the cell:** as a loop. hart's board feeds it from the cell, through a second PTC chain here and back, and reads "on" only while the voltage comes back.
 - Wire broken or parts hot: off, also with the 48 V gone **and with nerv's `EN` low.**
