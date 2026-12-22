@@ -313,7 +313,7 @@ Asked by hart for a lock of the head's nod (`battery/HEAD_LFP.md` 6b). Read from
 | Head taken off, seat open | within about 5 ms, in hardware |
 | Overload or short | overload after about 0.22 s, a short at once |
 | Planned head swap | by the program, before the head is released |
-| **Controlled sit, also after a fault** | **stays on, on purpose:** during the whole sit and up to 2 minutes after. Unless the head has stopped it, see above |
+| **Controlled sit, also after a fault** | **stays on, on purpose:** during the whole sit and up to 2 minutes after. Unless the head has stopped it, see above, or "nod locked" is missing 1 s after the sit began |
 | **Power button held 3 s** | off right after "motors off" (hart agrees), by the program. nerv itself stays on |
 | Pack unplugged or off | falls with the bus, off below 26 to 28 V |
 | Both port transistors shorted | **never,** until the main breaker opens |
@@ -324,7 +324,8 @@ Asked by hart for a lock of the head's nod (`battery/HEAD_LFP.md` 6b). Read from
 ### Nod locked by default (hart, coordinator)
 Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). **The lock doesn't hang on port 6's power alone** (coordinator 2026-12-22). nerv's part, *not written*:
 - **"Sit has begun": `0x013` byte 4, bit 3** (*proposed*, nogn to confirm). Sent at once at the start of every controlled sit, also one ordered by a fault, then in every message until a person arms again. The head's program then locks the nod. A program may lock, never unlock.
-- **Backup without the head's program:** port 6 below 30 V locks in hardware. After a sit that's up to 2 minutes later, on the stop button at once.
+- **No "nod locked" within 1 s of "sit has begun": port 6 off at once,** not after 2 minutes (hart, audit; `9d4d0053`). For nerv that works from the start of the sit: a locked nod has no motor power either, so the only extra loss is the turn motor. *Condition:* rose checks that a loose turn axis and a head held by the friction ring alone don't upset the sit. Head silent: the same 1 s.
+- **Backup without any program:** port 6 below 30 V locks in hardware, on the stop button at once.
 - **No arming before the head has reported "nod locked" at least once since port 6 was last on.** That finds a dead detector and a motor turned by hand that holds port 6 up. It isn't "locked at the moment of arming", because a person may enable the nod just before, while port 6 is still dead.
 
 ### Nod too fast: cut-off in hardware (coordinator 2026-12-22, with gryp; for audit)
