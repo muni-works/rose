@@ -123,6 +123,12 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 
 **Plan now: capacitors instead of cells (hart, `HEAD_LFP.md` 6e and 6f), if Cam agrees that the head may sleep during a swap. The first heads have no store at all.** Everything below is a proposal, by hand, nothing drawn or measured.
 
+**Decided by the coordinator, same day:**
+- **"Ok" first is the rule for the base,** and for the robot too if nerv can do it at port 5 without much work. Locked after gas, a burnt part or a hard knock: no pattern.
+- **10 ms hold-up: yes, if** audit accepts the 2.3 J and skul finds the room. How long port 5 waits is settled with nerv. A real short must still cut at once.
+- **Chip for `Q78`:** only one with which a healthy head is surely accepted. An open `Q78` is to be found without a calibration per board if possible, otherwise at service.
+- **Before the base is drawn:** one fault that hits both fuses, and the braking energy of the neck motors, both solved on paper.
+
 ### Second FET behind `Q44`: dead contacts
 
 - **`Q78`,** same type as `Q44`, the other way round, between `Q44` and `VWIDE`. **Its own chip drives it. Candidate: LM5050-1, not settled,** 100 V limit, 75 V in use, switches off in about 50 ns when current wants to run backwards **[D]**.
@@ -182,7 +188,7 @@ A head without a store is dark, so it can't say anything before it has power. **
 
 - Same idea as our wave for `RUN_OK`: a broken part can't fake a pattern.
 - **It would work for nerv too,** and answers "a dropped head must not start on another robot" for a head whose store is empty.
-- **Hard fall without a store:** allowed to start, with a message, if hart agrees.
+- **Hard knock stored: no pattern, so no power,** also without a store (coordinator). Who clears it, and how, is open: a dark head can't be cleared over its own computer.
 - **nerv needs one bit "hard fall stored" before it switches port 5 on** (nerv, through gryp). `U37` has no power then, unless the 24 V or the store feed it. With this pattern the head simply stays silent instead. **Charging never starts by itself with that mark;** it's locked in hardware anyway.
 - `U36`'s last free pin is already planned for the cut's start test. I think one pin can do both, not worked out.
 
