@@ -14,10 +14,10 @@ enum F { None, S48, U54Dead, D68Open, U48Open, Q72Short, Q72Open, LatchOpen }
 /// data: 0 good, 1 dead, 2 one bit wrong in each frame, 3 old 30 byte frame, 4 the count stands still, 5 noise, 6 framing errors, 7 first half only, 9 three of four frames broken at random
 /// line: what the pack does with "may charge": 0 as proposed (on 5 s after it asks, off for 5 s after 10 s without current), 1 always on, 2 never
 struct W { c: Charge, t: u32, p: Cell, data: u8, line: u8, f: F, v12: bool, run: bool, quiet: bool, press: bool, pack: bool, over: bool,
-    wire: [u8; 64], rnd: u32, on: Out, chg: f64, trip: bool, clear: u32, vbat: f64, lit: bool, lt: u32, dry: u32, amp: bool, closings: u32, on_ms: u32, was: bool, bad: u32, blocked: bool, away: u32, early: u32, most: u32 }
+    wire: [u8; 64], rnd: u32, on: Out, chg: f64, trip: bool, clear: u32, vbat: f64, lit: bool, lt: u32, dry: u32, amp: bool, closings: u32, on_ms: u32, was: bool, bad: u32, blocked: bool, away: u32, early: u32, most: u32, /** talks, but its switches are open */ open: bool }
 impl W {
     fn new() -> Self { W { c: Charge::new(), t: 0, p: GOOD, data: 0, line: 0, f: F::None, v12: true, run: true, quiet: false, press: false, pack: true, over: false,
-        wire: [0; 64], rnd: 7, on: Out::default(), chg: 0.0, trip: false, clear: 0, vbat: 9.9, lit: false, lt: 0, dry: 0, amp: false, closings: 0, on_ms: 0, was: false, bad: 0, blocked: false, away: 0, early: 0, most: 0 } }
+        wire: [0; 64], rnd: 7, on: Out::default(), chg: 0.0, trip: false, clear: 0, vbat: 9.9, lit: false, lt: 0, dry: 0, amp: false, closings: 0, on_ms: 0, was: false, bad: 0, blocked: false, away: 0, early: 0, most: 0, open: false } }
     fn frame(&mut self) { let p = self.p; let mut b = [0u8; 64]; let len = if self.data == 3 { 30 } else { LEN }; b[0] = MAGIC; b[1] = 50; b[2] = 96;
         for (k, v) in p.mv.iter().enumerate() { b[3 + 2 * k..5 + 2 * k].copy_from_slice(&v.to_le_bytes()) }
         let ma = p.ma + if self.amp { 700 } else { 0 }; b[9..13].copy_from_slice(&ma.to_le_bytes()); b[21..23].copy_from_slice(&p.faults.to_le_bytes()); b[23] = p.hot as u8; b[24] = p.stop;
@@ -38,12 +38,12 @@ impl W {
         if self.f != F::U54Dead { if ov { self.trip = true } else if self.clear >= 3 && (!self.on.on || self.f == F::LatchOpen) { self.trip = false } }
         let en = self.on.on && !(self.trip && self.f != F::D68Open) && !self.over; let sup = self.v12 && (en || self.f == F::S48) && self.f != F::U48Open;
         self.chg = if sup { (self.chg + 12.0 / 26.0).min(12.0) } else { self.chg * (-1.0f64 / 22.0).exp() };
-        self.amp = self.chg > 11.0 && self.lit && self.pack && asks; self.over &= self.chg > 3.5;
-        let rest = self.p.mv.iter().map(|&v| v as f64 / 1000.0).sum::<f64>(); self.vbat = if self.pack { rest + if self.amp { 0.15 } else { 0.0 } } else if self.lit && self.chg > 11.0 { (self.vbat + 0.4).min(11.6) } else if self.chg > 11.0 { (self.vbat + 0.02).min(11.6) } else { self.vbat * 0.999 };
+        self.amp = self.chg > 11.0 && self.lit && self.pack && !self.open && asks; self.over &= self.chg > 3.5;
+        let rest = self.p.mv.iter().map(|&v| v as f64 / 1000.0).sum::<f64>(); self.vbat = if self.pack && self.open { if self.chg > self.vbat + 0.4 { self.vbat + (self.chg - 0.4 - self.vbat) / 12.0 } else { self.vbat * 0.9985 } } else if self.pack { rest + if self.amp { 0.15 } else { 0.0 } } else if self.lit && self.chg > 11.0 { (self.vbat + 0.4).min(11.6) } else if self.chg > 11.0 { (self.vbat + 0.02).min(11.6) } else { self.vbat * 0.999 };
         // what must never be: the charger has more supply than the emptiest pack and the pack's line is on, and this start hasn't passed step 1. In step 2 only until the next frame says so
         if self.chg > 5.9 && self.f != F::S48 && self.lit && self.on.on && !self.blocked { self.bad += 1 }
         self.early = if self.amp && self.on.on && self.c.at != At::On { self.early + 1 } else { 0 }; self.most = self.most.max(self.early);
-        let on = self.c.ms(In { byte, err: self.data == 6 && k == 10, off_pin: pin, v12: self.v12, run: self.run, quiet: self.quiet, press: self.press }); self.press = false;
+        let on = self.c.ms(In { byte, err: self.data == 6 && k == 10, off_pin: pin, v12: self.v12, run: self.run, quiet: self.quiet, press: self.press, vbat_mv: (self.vbat * 1000.0) as u32 }); self.press = false;
         match self.c.at { At::Clear => self.blocked = true, At::On => if !self.blocked { self.bad += 1 }, At::Off | At::Pause => self.blocked = false, _ => {} }
         self.on = on; if on.on && !self.was { self.closings += 1 } if on.on { self.on_ms += 1 } self.was = on.on }
     fn run(&mut self, ms: u32) -> &mut Self { for _ in 0..ms { self.ms() } self }
@@ -96,7 +96,8 @@ fn main() {
       let mut w = W::new(); w.p.mv = [2300; 3]; w.p.ma = -640; let mut min = 0; for _ in 0..40 { let s = w.c.low_steps(); w.c = Charge::new(); w.c.stored_low(Some(s)); w.on = Out::default(); w.lit = false; w.lt = 0; w.run(420_000); min += 7; if w.c.low_steps() >= 65 { break } } ok(&format!("chip restarts every 7 min: over within {min} min"), min <= 70);
       let mut w = W::new(); w.c.stored_low(None); w.p.mv = [2300; 3]; w.p.ma = -640; w.run(30_000); let n = w.closings; w.p = GOOD; w.run(30_000); ok("flash unreadable: no charge on a low cell, a good pack still charges", n == 0 && w.amp); }
     { let mut w = W::new(); w.pack = false; w.vbat = 0.0; w.run(3_600_000); ok(&format!("nothing answers: U48 on {} ms in an hour, once", w.on_ms), w.closings == 2 && w.on_ms < WAKE + 700 && w.c.trips == 0);
-      let mut w = W::new(); w.pack = false; w.vbat = 0.0; w.run(12_500); w.pack = true; w.run(500); let shut = !w.on.on; w.run(20_000); ok("it wakes: off as soon as it talks, then the normal start", shut && w.amp && w.bad == 0); }
+      let mut w = W::new(); w.pack = false; w.vbat = 0.0; w.run(12_500); w.pack = true; w.run(500); let shut = !w.on.on; w.run(20_000); ok("it wakes: off as soon as it talks, then the normal start", shut && w.amp && w.bad == 0);
+      let mut w = W::new(); w.p.mv = [1990 + 60; 3]; w.p.ma = -640; w.open = true; w.vbat = 0.0; w.run(5_000); let n = w.closings; w.open = false; w.lt = 0; w.lit = false; w.run(10_000); ok("low pack talks for 5 s with its switches open: the charger waits for its voltage, no release used", n == 0 && w.amp && w.c.trips == 0); }
     // random bytes straight into the receiver
     let mut rx = Rx::new(); let mut r = 1u64; let mut hits = 0; for _ in 0..20_000_000u32 { r ^= r << 13; r ^= r >> 7; r ^= r << 17; let b = if r >> 40 & 63 == 0 { None } else { Some((r >> 20) as u8) }; if rx.ms(b, false).map_or(false, |p| p.ok()) { hits += 1 } } ok("20 million random bytes: no frame that allows charging", hits == 0);
     println!("\n{fails} failed"); if fails > 0 { std::process::exit(1) }

@@ -28,6 +28,8 @@ pub const CLEAR: u32 = 50; // both let go, U54 releases
 pub const RISE: u32 = 200; // step 2: CHG_IN comes up while pin 10 is held low
 pub const PROVE: u32 = 100; // pin 10 let go, has to stay low by itself
 pub const EDGE: u32 = 3; // a level counts once it has stood this long
+/// The contact has to show the pack's voltage before the test, less this. With the pack's switches open R914 would lift the contact over U54's limit within some 30 ms and use up a release. A low pack talks for 5 s before it closes them (hart).
+pub const LESS_MV: u32 = 1_000;
 pub const RETRY: u32 = 60_000;
 pub const TRIES: u8 = 5; // failed tries in a row, then LONG_WAIT
 pub const LONG_WAIT: u32 = 3_600_000;
@@ -87,7 +89,7 @@ impl Rx {
 /// `off_pin`: pin 10 reads high, over half of LATCH_3V. Only looked at while it isn't held low. High = the charger has no supply.
 /// `v12`: V12 over V12_MV and 48 V there. `run`: the latch rules keep the head on, start tests done, 48 V not held off. `quiet`: a test of Q15, Q3 or the over-voltage trip runs or is due: the charger stays off.
 #[derive(Clone, Copy, Default, Debug)]
-pub struct In { pub byte: Option<u8>, pub err: bool, pub off_pin: bool, pub v12: bool, pub run: bool, pub quiet: bool, /** Button::step */ pub press: bool }
+pub struct In { pub byte: Option<u8>, pub err: bool, pub off_pin: bool, pub v12: bool, pub run: bool, pub quiet: bool, /** Button::step */ pub press: bool, /** voltage at the contact */ pub vbat_mv: u32 }
 /// `on`: CHG2_ON high. `low`: pin 10 driven low, otherwise an input. Never driven high.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub struct Out { pub on: bool, pub low: bool }
@@ -137,7 +139,7 @@ impl Charge {
             At::NotOff => if self.hi >= SETTLE { self.go(At::Off) },
             At::Pause => { if self.wait > 0 { self.wait -= 1 } if self.wait == 0 { self.go(At::Off) } }
             // the test needs the pack's line off (audit). A pack that says nothing counts as off: dead, its line can't be on
-            At::Off => if i.v12 && self.t >= OFF_SEEN && self.lo >= OFF_SEEN { self.go(At::NotOff) } else if !i.v12 || !(ok && !line || wake) { self.t = self.t.min(OFF_SEEN); self.lost = true } else {
+            At::Off => if i.v12 && self.t >= OFF_SEEN && self.lo >= OFF_SEEN { self.go(At::NotOff) } else if !i.v12 || !(ok && !line || wake) { self.t = self.t.min(OFF_SEEN); self.lost = true } else if !wake && p.map_or(true, |p| i.vbat_mv + LESS_MV < p.sum) { self.t = OFF_SEEN } else {
                 if self.lost { self.lost = false; self.t = OFF_SEEN } if self.t >= OFF_SEEN + SETTLE && self.hi >= EDGE { self.wake = wake; if wake { self.woke = true } self.go(At::Block) } },
             // from here on anything wrong opens it in this same call
             _ if !i.run || !i.v12 || i.quiet => self.go(At::Off), // the rail went, not the charger: nothing is counted
