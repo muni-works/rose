@@ -29,6 +29,7 @@
 - Film from two sides, one of them fast (1,000 pictures a second), and a heat camera.
 - Weight before and after. The gas from the single cells: amount, CO, H2, HF.
 - **Head pack, if a head with cells is ever to be near people (2026-12-22, `HEAD_LFP.md` 6b in #221): HF, CO and the other poisonous gases at a face 0.5 m away,** in front, beside, behind and above, sitting and standing height. Closed room of a stated size, no ventilation, fan on and off, with and without the spark. A method made for HF, gas-washing bottles as a second one.
+- **Inside the chest too, for a head with a cell (Coordinator, 2026-12-22).** The chest sucks in air right under the head, and a slow, cold leak sinks without any flame or alarm. First with the harmless test gas: motor, brake board, body pack and blowers, blowers at full speed and off, **under 1.1 % everywhere.** Then with a real cell in the whole head on a chest with working blowers.
 
 ## Pass and fail
 
