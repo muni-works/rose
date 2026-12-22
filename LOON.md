@@ -138,8 +138,8 @@ Found by searching rose and torc. Private repos list their own. "Checked" means 
 | `arm/fab.py` | fork-arm DXFs and cut nests | no |
 | `arm/export_skin_stl.py`, `skin_print.py`, `skin_print_kit.py` | arm skin STLs | no |
 | `arm/tool/fab4.py`, `gryp3.py` | gripper laser DXFs, jaw and reference STLs | no |
-| `body/fab/make.py` | mini body plates (DXF, nested sheets), printed shells (STL) | no; the Loon body is a separate design |
-| `body/vcad_export.py` | body STLs, some of them open, and generated Loon | no |
+| `body/fab/make.py` | mini body plates (DXF, nested sheets), printed shells (STL). **Superseded by `body/loon/`, do not make** | no; the Loon body is a separate design |
+| `body/vcad_export.py` | body STLs, some of them open, and generated Loon. **Superseded by `body/loon/`, do not make** | no |
 | `head/desk/skul3_opt03_cad.rs`, `skul3_full_cad.rs` | skul shell, spine, backplate and cap STLs, triangle by triangle; reads only the loft from Loon | no |
 | `head/node_print.py`, `node_3mf.py` | node head STLs and 3MFs | no |
 | `head/print_build.py`, `head/print/make_3mf.py` | cortex print STLs, rebuilt from the Loon's boolean tree in another kernel; plate 3MFs | it follows the Loon tree, but the result isn't compared |

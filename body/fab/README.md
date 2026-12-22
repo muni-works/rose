@@ -1,5 +1,26 @@
 # mini v1 fab package
 
+> **SUPERSEDED: do not make anything in `plates/` or `shells/`.** Cam's rule is that Loon is the source for everything we make, so the real rose bodies are [`../loon/mini/`](../loon/mini) (mini) and [`../loon/`](../loon) (full). `make.py` draws an older, different body in Python. The files stay for reference.
+>
+> **The Loon bodies aren't ready to make either.** Their motor mounts and chest shells carry their own do-not-make notices. Nothing here is a stand-in while those are fixed.
+>
+> The cortex rows below point to `head/`, not to this body. See [`head/fab/cortex/README.md`](../../head/fab/cortex/README.md) for those.
+
+## What this package has that the Loon bodies still lack
+
+Read from the Loon files on 2026-12-22; nothing was re-exported.
+
+| Here | In the Loon bodies |
+|---|---|
+| Cut files: one DXF per plate, nested sheets, cut list | None. The metal is folded, so it needs flat patterns with bend lines |
+| Print files: 2 mm skins, split to fit a P1S | No print files or print splits. The mini chest is drawn solid and still has to be hollowed |
+| Separate TPU 95A soles for the mini | Full has a sole pad part. Mini has a one-piece foot |
+| Holes cut in the skin where a cable runs through (`make.py`) | No cable runs. A few pass-through holes only |
+| Cable clearance check (`harness_check.py`) | None. The joint sweeps don't include cables |
+| A buying list (`BOM.csv`) | Fastener and motor tables in the two `FASTENER_AND_METAL_AUDIT.md` files, not a buying list |
+
+Neither body has a way to fasten its shells: no bosses, laps or screws are modelled in this package, and none were found in the Loon.
+
 > **Do not cut the plates: the RS02 and RS06 bolt patterns are wrong.** The plates were drawn for RS02 4x M4 on Ø52 (back) and RS06 8x M3 on Ø60 (back) and Ø36 (output), 64 mm long. RobStride's manuals show no such patterns: RS02 mounts by 9x M3 on Ø73 on the front (p.7); RS06 by 8x M3 on Ø82 on the front, output 6x M4 on Ø24, 49 mm body (p.8). This affects every plate that holds an RS02 or RS06 (hips, hip yaw, knees).
 
 **Status: package only. Nothing has been ordered. Cam approves the design before anything is cut.**
