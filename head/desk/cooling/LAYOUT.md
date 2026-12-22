@@ -1225,7 +1225,7 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - **Outermost point (`reach.mjs`, chin 12):** 107 from the nod axis, 74 from the turning axis with the head level, 89 at 19 back.
 - **Round neck top, r 40 about the nod axis, floor opening at r 42 (same file, one section front to back):** the gap is the same at every nod: 2.0 at 42 out, 5.7 at 46, 9.4 at 49 (chin), 17.0 at 57, 24.7 at 65. **Nothing closes.** Between about 44 and 65 it is neither under 4 nor over 25, but constant: audit is asked. Sides, tolerance and room inside (r 42 below the axis) open.
 
-## Shell step 2 with grille ears (2026-12-22, sketch, Cam has not picked an ear yet)
+## Shell step 2 with grille ears (2026-12-22, Cam picked the upright oval, sketch, nothing measured)
 
 Cam chose smooth cheeks plus one upright seam, no round side cover, and asked for grille holes as ears. Source: `headears.rs` (`./ear out.bin 0.9 2 <1 round | 2 upright oval | 3 lying oval>`). The front jaw corners are rounded as well.
 
@@ -1237,3 +1237,13 @@ Cam chose smooth cheeks plus one upright seam, no round side cover, and asked fo
 The earlier table (constant gap at every nod) follows a point on the head. A finger rests on the neck, so a nearer part of a flat floor moves over it. audit, by hand: 17 mm shrinks to about 9 after 5 to 10 degrees, and to 2 at the edge of the opening. The round shoulder (r 40) stays, but the flat floor beside it does not pass.
 
 Next: make the floor near the shoulder round about the nod axis too, gap at most 4 mm until there is more than 25 mm of space, sides included. Fallback only if that spoils the look: circles of 8, 12, 16 and 20 mm must see at least 65 degrees of opening everywhere, plus audit's other conditions.
+
+### Ears: decided shape, not an air inlet (2026-12-22)
+
+Cam: "upright oval". Centre x -14, z 100, about 19 wide and 37 tall.
+
+**The ears cannot be planned as air inlet while a cell is in the head.** hart's rule: no inlet on a side face with the gas opening. The slot runs round the back to x -10 and the ear covers about x -23 to -5, so they overlap along x. This replaces the idea above that ear holes could take over from the old ring.
+
+- Proposal, open with hart and nogn: the ear holes are closed behind, with at most sealed microphones there.
+- Inlet: back to the slots in the underside, facing down. The earlier 15 cm2 (8 under the chin, 7 beside the neck) has to be counted again: the longer chin may add room, the round floor near the neck takes some away.
+- Warm air outlet with a cell: decided earlier as x 10 and further forward along the sides, not the back step. So the back step does not solve it either. No hidden place in the new shell yet. Idea, not checked: the upright seam near x 17 as a narrow slot.
