@@ -81,7 +81,7 @@ Until this is measured, no design may count on the drive limiting what it return
 - **Chest air, both quiet 5 V blowers, before the chest cover is final:** in a printed chest with foam filter, outlet and the neck's wires in, 31 W of heaters and the head's fan running.
   - **Flow and noise of the pair,** with the head straight, looking up 20 degrees and turned to both sides. Expected about 3 CFM and 32 dB(A) at 1 m; only an estimate until there's a maker's sheet. **Pass:** at least 2.5 CFM and at most 35 dB(A). Under 2.5, ask the coordinator.
   - **Air at the neck: at most 10 C above the room.** Both inlets, chest and head, stay within 1 C of the room.
-  - **One blower stopped,** with and without the flaps: flow, and air at the neck and leaving the chest. Then both stopped: how fast the chest warms up.
+  - **One blower stopped,** with and without the flaps: flow, and air at the neck and leaving the chest. Then both stopped: how fast the chest warms up. One sensor beside nerv, above the battery plug, where the panel's power board goes.
   - **Control wire open, shorted to minus and shorted to plus:** the blower must run at full speed each time. Also start current, current when blocked, and whether it starts again by itself.
 - **Heated box for nerv's board, before the breaker is final.** No board of ours, no motor. A fake board, 80 x 110 mm, with 11 resistors: 6 W at 12.1 V, 1.1 W of it on the breaker's 40 x 25 mm. In a cardboard channel, 11 mm of air in front and 10 behind, with the air arriving at the breaker first.
   - **Air:** 3 CFM and 2 CFM, each all in front and split front and back. Measured by the time a 30 litre bag takes to fill: 21 and 32 s.

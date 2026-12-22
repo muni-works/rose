@@ -5,7 +5,7 @@
 | | Planned |
 |---|---|
 | Torso | **shoulders 65 mm higher, neck plate 85 mm higher,** legs unchanged |
-| Height | **about 1.06 m** with skul's neck (1.01 today) |
+| Height | **1.06 m** with a 47 mm neck, 1.08 with a 65 mm one (1.01 today). Without the extra 20 mm at the neck plate 1.04 and 1.06 |
 | Shoulder motor's face | 78.5 mm from the middle, above the battery |
 | From there to the upper arm's axis | **71 mm** (89 before), same motors. 63 has no tolerance at all (lymb) |
 | Across the shoulders | **about 383 mm** |
@@ -17,7 +17,8 @@
 2. Shoulder: motors, bearing, cable loop over the full range. Open, lymb.
 3. Chest: gas path, cooling air, nerv's board, brake board. Open.
 4. Arm against the body: first result below.
-5. Sitting down and getting up with the new widths. Not started.
+5. Sitting down and getting up with the new widths: first result below. **It gets worse, the movement needs work.**
+6. **Frame round the shoulder motors: not laid out yet.** The side rails as drawn run straight through the motors' new place.
 
 ## Arm against the body, first result
 Script `narrow.ts`. Simple shapes, no tolerances, hand counted as wide as the forearm. "Limp" is an arm hanging straight down.
@@ -46,10 +47,11 @@ From lymb, calculated, nothing laid out (`arm/study/arm-range/README.md`, #218).
 **The first stop fits in its new shape** (lymb: calculated and simulated, wire not confirmed by a spring maker; script `torso_height.ts`): a flat ring round the shoulder motor's face, 130 mm across, from 7 mm behind the face to 13.5 in front, then a disc to 16.5. The first shape, 125 across and 28 deep, would have needed a torso 86 mm longer (script `stop_room.ts`, older numbers).
 
 - **Air to the battery: about 11.6 mm.** hart wants at least 10 in every direction, only metal there, no wires, plugs or plastic. That leaves 1.6 for tolerances.
-- **The disc must not be visible** (coordinator). The chest's skin closes over it, 19.5 mm out from the motor's face, with a hole of about 84 mm for the arm. The chest gets about 218 mm wide and 140 deep at the shoulders and stays 188 by 134 below.
+- **The disc must not be visible** (coordinator). The chest's skin closes over it, 19.5 mm out from the motor's face, with a hole of about 84 mm for the arm. The chest gets about 218 mm wide at the shoulders and stays 188 below. It's about 150 mm deep, so about 8 mm are left in front of and behind the skin's circle for rounding.
 - **The neck plate goes up 20 mm more than the shoulders,** otherwise they look shrugged in the first sketch. The shoulder's top is then about 17 mm above the neck plate, the head's underside at 44. Cam hasn't seen it yet.
 - **Loads on the plate** (lymb): 50 N.m of tilting for the first tests, 105 for an unbraked fall from overhead, about 800 N at the lug 50 mm from the axis. Not calculated yet with screws, cable slot and frame.
-- The chest's plate gets a step, 7 mm lower under the ring. Strength not calculated.
+- The chest's plate gets a step, 7 mm lower under the ring. Strength not calculated. lymb's own figures assume it's held all round, so with a few posts they don't count.
+- **Posts instead of side rails:** in front of and behind each motor, 43 mm or more forward and back. The motor's body reaches 39.3 mm, its plugs point straight out on opposite sides and may be turned. Screw heads under the ring (42.5 to 65 mm from the axis) have to be flush, further out they're free. The ring's lug, about 55 mm out with 800 N, should sit near a post.
 - Springs only in front of and behind the motor lose 30 degrees of range or more, so that's out (lymb).
 - **In a fall the hand hits the thigh before the stop has caught the arm:** the spring gives up to 10 degrees, about 7.5 mm at the hand per degree. Plan: padding on thigh and hand, rest at 2.5 degrees outward. From 60 degrees, unbraked, 0.35 kg: 2.0 m/s and 4 J (lymb). With 500 N the padding gets squeezed 16 mm, so about 24 mm of foam, for example 12 on each side. Not laid out. It protects the robot, not a finger in between.
 - **Cable:** a flat spiral for J1 covers the full range by its length. For J2 115 degrees outward works on paper, as a flat spiral on one side. That makes the shoulder about 108 mm deep. J2's stop becomes a C-shaped ring round the cable on the same side (lymb, by hand). Arm straight up and further inward: about 14 mm to a head that looks ahead, but a turned head would be hit. That needs a software rule.
@@ -75,6 +77,33 @@ Script `torso_height.ts`. hart's wanted height, from the pack's top up, under th
 - **Nothing is left over for a bigger gas opening** at the pack's top.
 - **The upper gas opening blows out right below the shoulders:** no cable, motor or burnable skin behind or above it, and a steel lip that turns the gas backwards (hart).
 - **Brake resistors stay on the left rail.** The shoulder motor is now about 50 mm above them instead of 6.
+
+## Neck plate at 80 Nm
+By hand: 6061, 10 mm thick, 76 mm hole, held left and right at y +-57, gryp's legs at r 42 front and back. No screw holes, peaks at corners or soft supports counted.
+
+| Plate, front to back | Highest stress | Factor to bending for good | If one leg takes everything |
+|---|---:|---:|---:|
+| 87 mm, as drawn | up to 300 MPa | **0.8, doesn't hold** | 0.6 |
+| 108 mm | up to 100 MPa | 2.4 | 1.6 |
+| **116 mm (planned)** | up to 80 MPa | **3** | 2 |
+
+- **Only with the plate 20 mm higher than the shoulders' own lift.** Otherwise it's level with the shoulder motors, and beside the 76 mm hole only about 3 mm are free on each side.
+- Even then the shoulder motors end only 0.3 mm under it. It needs a pocket of about 4 mm there, within about 18 mm forward and back. The strips that carry the load start further out, at the posts. If that doesn't work out, the plate gets thicker on top at that spot.
+- No wire runs between the ring and a shoulder motor, and 3 mm stay there in the worst position (hart).
+
+## Sitting down and getting up, first result
+Same random starts for both bodies, 2 N.m of friction in every joint. `BODY=narrow node squat.ts 911 35 '{"fr":2}'`, seeds 911 to 913. Chest 0.35 kg heavier, a guess.
+
+| | Sits | Falls forward |
+|---|---:|---:|
+| Today's body | 103 of 105 | 0 |
+| **New body, same movement** | **94 of 105** | **6** |
+| New body, stronger tilt correction (0.7 instead of 0.5) | 94 of 105 | 2 |
+
+**The weight sits higher, so it tips forward more easily.** Getting up from sitting: 18 of 20 stand, the other 2 hadn't sat down properly before. Those used a neck 20 mm lower and weren't repeated with today's body.
+
+## Panel power board (kore, #231)
+34 mm high, up to 37 wide, 13 deep, upright beside nerv, above the battery plug. Not further left than y 58, not above z 231 with its plugs. A 1 mm steel plate between it and the battery plug, wider than the board all round. Air has to be able to rise past it. By my guess the air there reaches 85 C with both blowers stopped. Open (audit): which distance or sheet is enough if a part on it stays hot.
 
 ## Rear hatch
 **Condition (kore):** whoever unplugs the USB cable must not be able to reach anything with 48 V, with the battery still plugged in. So the socket sits in the hatch's outer face or has a closed wall behind it. Not laid out.
