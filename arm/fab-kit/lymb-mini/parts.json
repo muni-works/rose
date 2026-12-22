@@ -9,6 +9,7 @@
    89.3
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
   ]
  },
@@ -21,7 +22,9 @@
    44.1,
    44.1
   ],
-  "flags": []
+  "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER"
+  ]
  },
  {
   "part": "j3-back-flange",
@@ -32,7 +35,9 @@
    82.5,
    82.5
   ],
-  "flags": []
+  "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER"
+  ]
  },
  {
   "part": "shoulder-neck",
@@ -44,6 +49,7 @@
    36.1
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
   ]
  },
@@ -57,6 +63,7 @@
    82.5
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
   ]
  },
@@ -69,7 +76,9 @@
    61.0,
    67.8
   ],
-  "flags": []
+  "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER"
+  ]
  },
  {
   "part": "j4-wall",
@@ -81,6 +90,7 @@
    54.3
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
   ]
  },
@@ -94,6 +104,8 @@
    34.8
   ],
   "flags": [
+   "DO NOT MAKE from the STEP or the DXF: the T-nut slot cuts the end off as a loose piece; see ../README.md",
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
   ]
  },
@@ -107,6 +119,7 @@
    67.8
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
   ]
  },
@@ -119,7 +132,9 @@
    44.1,
    58.5
   ],
-  "flags": []
+  "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER"
+  ]
  },
  {
   "part": "j7-back-flange",
@@ -131,6 +146,7 @@
    50.0
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
   ]
  },
@@ -143,7 +159,9 @@
    34.8,
    38.1
   ],
-  "flags": []
+  "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER"
+  ]
  },
  {
   "part": "forearm-tongue-b",
@@ -155,6 +173,7 @@
    38.1
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
   ]
  },
@@ -168,6 +187,7 @@
    84.7
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "DO NOT MAKE: wrong geometry in export - the STEP has no cross-holes, and treat its tab slots as wrong (vcad, 2026-12-22); see ../README.md"
   ]
  },
@@ -180,7 +200,9 @@
    50.0,
    50.0
   ],
-  "flags": []
+  "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER"
+  ]
  },
  {
   "part": "nub",
@@ -191,7 +213,9 @@
    50.0,
    50.0
   ],
-  "flags": []
+  "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER"
+  ]
  },
  {
   "part": "foot",
@@ -203,6 +227,7 @@
    170.0
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
   ],
   "base": true
@@ -217,6 +242,7 @@
    127.0
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md",
    "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
   ],
@@ -232,6 +258,7 @@
    114.3
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
   ],
   "base": true
@@ -245,7 +272,9 @@
    43.0,
    43.0
   ],
-  "flags": [],
+  "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER"
+  ],
   "base": true
  },
  {
@@ -258,6 +287,7 @@
    110.0
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
   ],
   "base": true
@@ -271,7 +301,9 @@
    188.0,
    188.0
   ],
-  "flags": [],
+  "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER"
+  ],
   "base": true
  }
 ]

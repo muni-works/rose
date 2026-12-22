@@ -1,5 +1,7 @@
 # fab-bones: the billet frame, superseded by `../fab-kit/`
 
+> **`lymb-mini/` IS SUPERSEDED by the folded frame (Cam, 2026-12-22). DO NOT ORDER.** See `../build/MINI-BUILD.md`. Files kept for reference.
+
 > **DO NOT MAKE these from their STEP: wrong geometry in export (2026-12-22).**
 >
 > | STEP | what's wrong |
