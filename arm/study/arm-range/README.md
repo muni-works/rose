@@ -177,10 +177,13 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 ## Narrow shoulder: where the end stops go
 **Cam likes this direction (2026-12-22). A check with simple sums: nothing drawn, no tolerances.** Mini with the mix above, J1's face 78.5 mm from the middle, J1's face to J2's axis 63 to 71 mm instead of 89.
 
-**J1's stop has a place: a coil around J1's motor, inside the chest.** The bracket outside the chest carries a lug that reaches back over the motor's edge.
-- **Room it needs:** about 125 mm across, from the face to about 28 mm behind it. Behind that about 95 mm for the plugs, to 41.5.
-- **The motor then sits in a cup:** a 4 mm plate at its front, a short tube around it, and the chest's plate about 25 mm behind the face. Its strength isn't calculated.
-- **Wire about 7 × 7 mm,** 1.6 turns, 47.5 mm mean radius, about 0.2 kg. 750 MPa at 25° and 36 N·m, against 1,320 allowed. That's far more relaxed than the coil in the [present plan](../mini-j1-stop/HIDDEN.md). Range as planned there, −75 to +180°.
+**J1's stop: a flat ring, half in front of the motor's face.** The first idea, a coil 28 mm deep behind the face, hits the battery (rose). This one goes around the cable layer instead.
+- **Room it needs:** 120 mm across. It reaches **7 mm behind J1's face** and 13.5 mm in front of it. Rose's check allows 126 mm down to 8 mm behind the face, also beside the battery's barrier.
+- **Wire 8.5 mm radial × 4.75 along the axis,** three layers, 1.6 turns, 45 mm mean radius, about 0.15 kg. It stands on edge, so a spring maker has to say whether that can be wound.
+- **It catches the unbraked fall with 0.35 kg:** simulated with its own torque curve, it turns by up to about 24 of 27°, the arm feels up to 34 N·m, the wire about 1,000 MPa, 1,110 at the hard end. Allowed are 1,320.
+- **The chest's plate gets a step:** level with the output inside 41 mm radius, about 7 mm lower under the ring. Its strength isn't calculated.
+- The bracket's disc grows to about 116 mm and stands about 20 mm in front of the face. **It can show at the shoulder,** so the chest's skin has to come up around it. Range as planned, −75 to +180°.
+- **Straight springs only in front of and behind the motor don't work for full range.** They take up so much of the circle that about 30° or more are lost.
 
 **J2's stop stays where it is,** below the motors where the upper arm begins. The shorter shoulder doesn't touch it. It fits as a 10° spring with 46 N·m at its end. The far end needs a second one, not laid out.
 
@@ -193,9 +196,45 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 
 - **J1's coil takes all of it,** also without braking.
 - **J2's stop doesn't take an unbraked fall from overhead.** That was so before, and there's no room for a larger one. So above 60° outward it still depends on the RS02's brake test.
-- **The hand hits the thigh before J2's stop has done its work.** The spring gives by up to 10°, and one degree is about 7.5 mm at the hand. If the limp arm is to rest at −12.5°, the thigh cover and hand need padding, or the arm has to rest further out.
 
-**Cable:** a flat spiral of four wires side by side between chest and bracket, 9 mm high, 16 to 38 mm from J1's axis, about two turns. By the lengths it covers the whole 315° between J1's hard ends. Bending life not tested. **J2's cable for 120° is still unsolved,** as before.
+**The hand hits the thigh before J2's stop has done its work.** The arm rests at −12.5°, but the spring gives by up to 10°, and one degree is about 7.5 mm at the hand. Simulated where the arm would touch the thigh, J1 within 8° of hanging, 18 falls per case:
+
+| fall | | speed of the hand toward the thigh | energy of the arm | with the motors' own rotation, roughly |
+|---|---|---:|---:|---:|
+| from at most 60° outward, no braking | 0.35 kg | 2.0 m/s | 3.1 J | **4 J** |
+| | empty | 2.2 | 2.5 | 3.5 |
+| from overhead, no braking | 0.35 kg | 3.6 | 7.8 | **10** |
+| | empty | 4.5 | 5.4 | 7.5 |
+| from overhead, a quarter of the braking | 0.35 kg | 2.6 | 3.6 | 4.5 |
+| from anywhere, braking as calculated | 0.35 kg | 1.9 | 1.8 | **2** |
+
+What padding has to be squeezed to bring that down to a given force, if it pushes back evenly harder (foam about 1.5 times as thick):
+
+| energy | 300 N | 500 N | 1,000 N |
+|---|---:|---:|---:|
+| 2 J | 13 mm | 8 | 4 |
+| 4 J | 27 | 16 | 8 |
+| 10 J | 67 | 40 | 20 |
+
+- **Take 4 J for the first tests,** as long as the 60° limit holds.
+- **There's hardly any gap for it:** at 71 mm a hanging arm just touches the thigh. So the padding has to sit inside the thigh's cover or the hand's.
+- What force the thigh cover, the hand and the gripper take isn't known.
+
+**J1's cable:** a flat spiral of four wires side by side between chest and bracket, 9 mm high, 16 to 36 mm from J1's axis, about two turns. By its length it covers the whole 315° between J1's hard ends, with about 10 % to spare. Bending life not tested.
+
+**J2's cable: 115° outward works, by its length even 170°.** A flat spiral on one side of the shoulder, between part 2's cheek and part 3's side plate, around the motor's output:
+
+| | |
+|---|---|
+| space | 20 to 40 mm radius, about 7 mm wide |
+| wires | four side by side, 1.5 turns, bent to 20 mm at the tightest |
+| spare length | about 38 % for 115° with both stops, about 20 % for 170° |
+
+- **It costs about 7 mm of depth:** the shoulder becomes about 86 × 107 instead of 86 × 100. It doesn't get wider.
+- **J2's stop then has to sit on the other side only.** Both together don't fit on one side. One spring has to do the work of two, and it twists the arm. **Not laid out, so this is the open point now.**
+- A loose loop below the motors was tried first: too tight, no shape found that bends gently enough.
+- **J2's plugs only fit toward the chest.** On the far side they'd stick out about 6 mm past the cover.
+- **More than 115° isn't a cable question.** Beyond that the arm can hit the chest when J1 points up or back. For the K1's full range J2's far stop would have to depend on J1. With a fixed stop it's 115°.
 
 | J1's face to J2's axis | mm |
 |---|---:|
