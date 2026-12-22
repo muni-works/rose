@@ -91,6 +91,19 @@ Parts with the charger inputs, the plugs that replace what moves out, and 15 (es
 - If the tab areas can be used after all, it's 170 more.
 - Whether 84.4 % can be reached again only a trial placement shows.
 
+**Trial placement (2026-12-22, 88.5 x 80, two transistors, tab areas lost, nothing routed).** Every part of today's Loon without `Q59`, the panel's 5 V and the USB socket, plus stand-ins for the charger inputs and the new plugs: 823 parts and the extra clamps. Checked with a second script for overlaps, holes, tabs and edges.
+
+| Extra SMC clamps | all in all | every part has a place | parts further from their chip than wanted |
+|---|---|---|---|
+| **4** | **8** | yes | 24 to 25 |
+| 5 | 9 | yes | 28 |
+| 6 | 10 | yes, one of two runs left `U49` out | 38, among them gate and supply parts of `U2` and port 7 |
+
+- **8 is what the board carries sensibly, 10 is the most that was squeezed in.** Beyond 8 the small parts pay for it.
+- **They aren't close to the breaker:** 14 mm from `Q1` for one, 17.6 to 20 mm from `F1` for the others (pad to pad), because `U7` sits behind `Q1` to `Q3`. They need their own wide `VIN_F` and GND areas. How much that costs in voltage: multisim.
+- **Left over:** `U3` overlaps `D79` and `U7` at its old place and needs a new one close to `RS1`; `U33` touches two capacitors. `F1` to `Q1`/`Q2`: 0.1 mm of courtyard, as before.
+- The spare area is used up by the four clamps. Whether it can be routed is open. The places are not in Loon.
+
 **Charger inputs, *proposed* (hart and audit, 2026-12-22; don't draw for good, hart's switch board isn't designed):**
 - **Two paths with opposite levels** (audit): in a crushed cable both signal wires have the same level, so at least one path blocks.
   - **Path A:** hart's output joins it to nerv's 3.3 V while no charger is there. Free = high, load resistor to GND. Blocks latch 1.

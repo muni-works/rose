@@ -309,7 +309,7 @@ Without its own pack the head goes dark when the neck opens, and a controlled si
 | Byte | Content |
 |---|---|
 | 0 | bit 0: sit finished. Bit 1: motors off. Bit 2: a person confirmed the support. Bit 3: neck below 10 V. Bit 4: port 5 held off for a swap. Bit 5: neck didn't fall below 10 V within 3 s. Bit 6: pack test running, port 5 off. Bit 7: getting up or walking, or about to: keep charging off. Set on request (`0x012`), at least 1 s before the first movement, and **kept until "sit finished" or "motors off"**, even if the request goes missing (*proposed*) |
-| 1-2 | bits 0-9: port 5 power in 0.1 W (up to 102.3 W; higher values are sent as 1023). **Bit 15 of the 16-bit value: the legs have power** (nogn, *proposed*). 1 only if `VBUS48` behind the breaker reads above 36 V, both STOP latches are set to run, and leg ports are switched on with their measured outputs near `VBUS48`. Any missing or old reading: 0. **Bit 14: nerv can't measure the leg ports** (nogn): always 1 on the boards up to now. The head treats it like "no power" and shuts down cleanly, but logs the right reason. Bits 10-13: 0, free |
+| 1-2 | bits 0-9: port 5 power in 0.1 W (up to 102.3 W; higher values are sent as 1023). **Bit 15 of the 16-bit value: the legs have power** (nogn, *proposed*). 1 only if `VBUS48` behind the breaker reads above 36 V, both STOP latches are set to run, and leg ports are switched on with their measured outputs near `VBUS48`. Any missing or old reading: 0. **Bit 14: nerv can't measure the leg ports** (nogn): always 1 on the boards up to now. The head treats it like "no power" and shuts down cleanly, but logs the right reason. **Bits 10-11: the movement nerv runs itself:** 0 none, 1 running, 2 stopped halfway, 3 getting up finished. "Sit finished" stays byte 0, bit 0. Bits 12-13: 0, free |
 | 3-4 | port 5 voltage in 10 mV |
 | 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
 
@@ -318,7 +318,8 @@ Without its own pack the head goes dark when the neck opens, and a controlled si
 | Byte | Content |
 |---|---|
 | 0 | bit 0: squatting. Bit 1: wants to get up or walk, set until the robot sits again. **Bit 2: arm blocked, don't sit** (rose, nogn, *proposed*). Others 0 |
-| 1-4 | 0, free |
+| 1 | **word for the rise and the sit** (agreed with nogn, *proposed*): 0 nothing, 1 get up, 2 go on, 3 stop, 4 sit; anything else counts as 0. A new word is sent at once, then every 100 ms |
+| 2-4 | 0, free |
 | 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
 
 Missing for 300 ms, wrong checksum or sequence standing still: "wants to get up or walk" counts as no, so no getting up and no new step. "Squatting" counts as unknown, so nerv holds the arm still.
@@ -348,10 +349,16 @@ nerv switches port 5 off for a while, so that the head runs on its pack and can 
 - **After a restart of nerv** port 5 may come back sooner than that. If the head then stays dark, the one restart pulse is for that. A second try only when a person asks for it.
 - No fault message. If the voltage doesn't come back: "neck supply doesn't come back", stay off.
 
-**Service state for writing a new system into the head** (nogn, *proposed*; not decided by the coordinator, not tested). That can take up to an hour (nogn's guess) without a heartbeat, and the restart pulse would interrupt it.
-- **While on:** port 5 stays on, no restart pulse, no "head doesn't start", **no arming**. Too much current, SEAT open and the voltage limits still switch port 5 off.
-- **Start:** only at the robot, by a person, with motors off, both latches stopped and "a person confirmed the support". Proposed: hold the power button while switching the pack on and for 10 s after. With kore: its own light pattern.
-- **End:** the same button held for 10 s, or the pack switched off and on. It is never stored.
+**Service state for writing a new system into the head** (nogn, kore; coordinator agreed 2026-12-22; not tested). That can take up to an hour (nogn's guess) without a heartbeat, and the restart pulse would interrupt it.
+- **Start:** the button's contact, read through the panel (`0x20`), is pressed in every fresh reading from the first valid one until 10 s after power-up. Failed readings before the panel has its 5 V don't count. No panel, no service state. A shorted `BTN_PWR` wire doesn't start it. A stuck contact does, and the robot doesn't move: that's the safe side.
+- **A hold only counts as "switch off" or for arming after the button has been seen released once since power-up.** Letting go before 10 s: normal start, the press doesn't count for anything.
+- **While on:** port 5 stays on, no restart pulse, no "head doesn't start", no "support the robot", no warning for the backup timer's last 20 s. A 3 s hold does nothing. Too much current, SEAT open and the voltage limits still switch port 5 off. Battery and heat faults still show their code. Blowers stay at full speed as for any silent head.
+- **No arming, also in hardware:** nerv holds `ARM_HOLD` high, which keeps latch 1 stopped, and never drives `STOP_CLR`. A dead processor doesn't arm either.
+- **End:** only by switching the pack off. It is never stored.
+- **Panel (kore's proposal, accepted):** white steady while held; in the state white with two short gaps every 3 s, two beeps at the start, then two short beeps every 30 s.
+- **If nerv restarts during a write:** it comes back normally with motors off. The hold-over latch (next board) keeps the ports as they are for about 200 ms, so a quick restart doesn't cut the head's 48 V; a slower one, or a second within a minute, does. **After every restart that wasn't a power-up, nerv gives no restart pulse until it has seen a heartbeat:** it only shows "Head doesn't start". So the write goes on if nerv was fast enough. Boards up to now have no hold-over: there the head loses power. A half-written head can then be written again by a person with the recovery button (nogn, from NVIDIA's design, not tested).
+
+**"Module has no power: wrong module or fault"** (nogn): shown instead when the heartbeat arrives but its bit 4 ("module supply good") is 0.
 
 **"Head doesn't start, look at the light inside":** both seat contacts closed, 48 V on, and no heartbeat after the 20 s and the one pulse. Never during a swap or a pack test.
 
@@ -389,6 +396,13 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 **Charger plugged in while armed** (hart, *proposed*): no new walk, sit, both latches stopped, then tell hart "motors blocked" (CAN message with running number and checksum; hart treats it as not blocked when missing for 300 ms). Only if both latches read stopped, `VBUS48` is near 0 V and every motor port reads near 0 V. After unplugging, a person arms again. **Rules for "motors blocked"** (coordinator): only from nerv's own readings (sit finished, both latches stopped, motor supply off), never because the sit command went out. After a restart it starts at "not blocked". Every 100 ms, identifier `0x378` to all packs (hart, *proposed*, `battery/BMS.md`).
 
 **Getting up** (rose, simulated): 3 to 5 s, never faster. Never command a joint past its end stop.
+
+**nerv runs the rise and the sit itself** (rose 2026-12-22, *proposed*, nothing programmed or tested):
+- **The head sends no joint angles for them.** It only says "get up", "go on", "stop" or "sit". nerv plays the stored path and corrects the ankles with its own tilt sensor, as on the way back down. Angles from the head that arrive during this time are ignored and logged.
+- **"Go on" must keep arriving.** The heartbeat shows a dead head within 50 ms. The word itself is in `0x012` (byte 1, *proposed*, being agreed with nogn), which comes every 100 ms: missing for 300 ms, back down the same path. So a wrong head can stop the rise, but not tip the robot over.
+- **"Get up" counts only from sitting, and only after a 0 before it.** During the rise 0 or an unknown value counts as a missing "go on". "Arm blocked" beats "sit". What "stop" does halfway: open, with rose.
+- **Why:** in rose's simulation wrong angles for 200 ms during the rise, plus a push of 10 N, made 42 to 60 of 100 runs fall. Even 5° is too much, so a limit on the size of the error doesn't help.
+- **Open:** walking. There the angles have to come from the head. Which message carries the four words: with nogn. The path itself comes from rose and is checked with a checksum before every rise.
 
 **Head goes silent while getting up** (rose, simulated only: 176 of 180 runs end sitting, none falls; `body/sit/SIT.md`):
 1. **Before every rise:** store the joint angles the robot sits at. The path up (hip, knee, ankle angles) is stored in nerv, next to the squat.
