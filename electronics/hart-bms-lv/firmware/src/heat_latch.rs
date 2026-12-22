@@ -40,6 +40,9 @@ pub enum StopReason {
     Unknown = 6,
     /// A cell went flat below 2.0 V. Permanent: replace the pack.
     DeadCell = 7,
+    /// A short on the output. The pack chip holds this and the next one, so they are never written to flash.
+    ShortCircuit = 8,
+    Overcurrent = 9,
 }
 
 impl StopReason {

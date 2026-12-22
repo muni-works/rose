@@ -164,6 +164,8 @@ pub struct BmsController {
     last_save_ms: Option<u32>,
     /// The stop a person restarted from, and when.
     restarted: Option<(StopReason, u32)>,
+    /// The short or overcurrent trip the chip is holding.
+    tripped: Option<StopReason>,
     /// Start of a button press that began with a trip latched or the pack stopped.
     reset_press: Option<u32>,
     btn_was_down: bool,
@@ -204,6 +206,7 @@ impl BmsController {
             low_at_setup: false,
             last_save_ms: None,
             restarted: None,
+            tripped: None,
             reset_press: None,
             // A button already down when the firmware starts is not a new press.
             btn_was_down: true,
@@ -354,9 +357,23 @@ impl BmsController {
             && r.die_dc < RESTART_DIE_DC
     }
 
-    /// What the head is told about the last heat stop.
+    /// Remember a trip past the button press that clears it: the head has no power until then, so it can't read the flag.
+    fn note_trip(&mut self, now_ms: u32, faults: FaultFlags) {
+        if faults.contains(FaultFlags::SCD) {
+            self.tripped = Some(StopReason::ShortCircuit);
+        } else if faults.intersects(LATCHED_TRIPS) {
+            self.tripped = self.tripped.or(Some(StopReason::Overcurrent));
+        } else if let Some(reason) = self.tripped.take() {
+            self.restarted = Some((reason, now_ms));
+        }
+    }
+
+    /// What the head is told about why the pack last switched off.
     fn stop_code(&self) -> u8 {
         if let Some(reason) = self.heat.stop() {
+            return reason as u8 | STOP_ACTIVE;
+        }
+        if let Some(reason) = self.tripped {
             return reason as u8 | STOP_ACTIVE;
         }
         self.restarted.map_or(0, |(reason, _)| reason as u8)
@@ -569,6 +586,7 @@ impl BmsController {
         if self.chip_fresh && now_ms.wrapping_sub(*self.fresh_since.get_or_insert(now_ms)) >= FET_WAIT_MS {
             self.chip_fresh = false;
         }
+        self.note_trip(now_ms, reading.faults);
         self.note_heat_stop(&reading);
         self.confirm_dead_cell(now_ms, &reading);
         self.hold_heat_stop(now_ms, bus, flash);
