@@ -128,6 +128,75 @@
 
 **No torque without power, so the head must not fall:** gryp's spring does that. **Without the spring this split isn't allowed.**
 
+## Clutch stuck and program wrong: is 1.5 ms possible, and enough? (audit, 2026-12-22)
+
+By hand with [`tools/desk_cutoff_model.rs`](tools/desk_cutoff_model.rs), nothing measured. 300 µF at 20 V assumed, the motor with the most torque per watt, no loss in the gears. The worst program found among those tried, not proven to be the worst there is: it presses at just under the trip speed, then asks for everything.
+
+**Possible: yes on paper,** if noticing and switching take 0.8 ms at most.
+
+| Part | Time | Where from |
+|---|---|---|
+| filter behind the rate sensor, 1,000 Hz | 0.16 ms | calculated |
+| delay inside the sensor | 0.1 to 0.3 ms | **guess, its sheet hasn't been read** |
+| comparator and latch | 0.02 ms | guess |
+| both switches open | 0.05 ms | guess |
+| capacitors emptied through 0.3 Ω | 0.1 ms to a third, 0.2 to a tenth | calculated, leads and plug not included |
+| current in the winding | 0.3 ms to a third, 0.9 to a twentieth | from RobStride's EL05 sheet: 0.813 mH, 2.72 Ω. The RS05 manual gives neither |
+
+- **Noticed and switched after 0.4 to 0.8 ms acts like full torque for about 1 to 1.6 ms.** The last twentieth is gone after about 1.5 to 1.9 ms.
+- **A sensor with 160 Hz (CRM100/200) is out:** 1 ms for its filter alone.
+- With 0.8 ms the filter may go down to about 400 Hz, if knocks at the housing make it trip.
+
+**Enough: for turning yes, for the nod at 40 mm no.** Highest speed, and force on a finger of 20 / 75 N per mm:
+
+| Clutch stuck | 1.5 ms | 2 ms | 3 ms |
+|---|---|---|---|
+| turn 0.0026 kg·m², 74 mm | 141°/s, 22 / **34** N | 157, 22 / 38 | 183, 23 / **44** |
+| turn 0.0041, 74 mm | 101, 22 / 34 | 111, 22 / 34 | 129, 22 / 39 |
+| nod 0.0056, 40 mm | 99, 33 / **44** | 106, 33 / 44 | 117, 33 / 44 |
+| nod 0.01, 40 mm | 72, 33 / **45** | 75, 33 / 45 | 82, 33 / 45 |
+| nod 0.0056, crown, 100 mm | 98, 20 / 36 | 105, 20 / 39 | 116, 23 / 43 |
+| nod 0.01, crown, 100 mm | 71, 21 / 35 | 75, 21 / 37 | 81, 21 / 40 |
+| *turn 0.0026, clutch 0.63 Nm* | 51, 12 / 15 | 58, 12 / 15 | 72, 12 / 17 |
+| *turn 0.0041, clutch 0.63 Nm* | 43, 13 / 17 | 48, 13 / 17 | 56, 13 / 17 |
+
+- **At the nod no cut-off by speed helps.** The program can press slowly with the capacitors, always under the trip speed. That alone gives 42 N at 40 mm, 31 when turning.
+- **What helps there is less energy in the motor's capacitors.** On 75 N per mm, 1.5 ms:
+
+| Motor's capacitors | 300 µF | 250 | 200 | 150 | 100 |
+|---|---|---|---|---|---|
+| nod, 40 mm, 20 V | 44 to 45 N | 43 to 44 | 41 to 42 | **38 to 40** | 36 to 38 |
+| nod, 40 mm, 16 V | 40 to 42 N | 39 to 40 | 37 to 39 | 36 to 37 | 33 to 35 |
+
+- **So the first thing to know is the real capacitor.** That's part A of the bench procedure (row 138), without power. **300 µF is only a guess.** Row 139 measures the time.
+- 16 V leaves only 1 V over RobStride's lower limit.
+- The other ways: nothing that closes on a finger nearer than about 45 to 50 mm at the nod, a softer cover (at 20 N per mm it's 33 N), or a second clutch.
+
+## Angle sensor behind the clutch (hart, 2026-12-22, checked, not drawn)
+
+**Candidate: TI TMAG5170** (SBASAF4, September 2021), 8 pins, 2.3 to 5.5 V, 3.4 mA, SPI. It measures the field in three directions and works out the angle. TI's example: 2.1° at worst over temperature, about 1° after adjusting. Magnet, play and stray fields come on top.
+
+- **Nod: fits on paper.** Chip about 1.1 mm, board 0.8, gap 1.0: 2.9 of gryp's 3.5 mm, if the magnet sits flush in the axle's end. Tolerances not added up.
+- **Turn: can't be said on paper.** The steel 1 to 2 mm beside the ring bends the field. The part that stays the same in every position can be taken out with a table. The part that comes from the motor's own magnets turning can't. Row 140. Otherwise a resistance track, or a printed code read by light. Steel doesn't disturb either.
+- **A chip with a magnet field sensor can't tell the magnet from another field.** It has no protection against stray fields.
+- **Pins:** three shared wires and one more for each chip, 5 of `U37`'s 15 spare ones. Six wires to each chip.
+
+| Fault | Who notices |
+|---|---|
+| wire broken, chip dead, message damaged | checksum on every message, or no answer |
+| value frozen | the chip's counter (3 bits) stands still |
+| Hall element or converter wrong | the chip's own tests, if switched on |
+| magnet lost or far away | the chip gives the field's strength too, the program has to compare it |
+| **magnet turned or loose, other magnet nearby** | **only a comparison:** stop, rate sensor, motor |
+
+**What gets past both checks (stop, and rate sensor while moving):**
+1. **The magnet slips while the head stands still.** With power on it shows as a jump without movement, if the program looks for that. With power off only the next run to a stop finds it. **So after a start it's not "known" before the slip test.** The sensor only allows a slow, short way there.
+2. **An error smaller than the tolerance,** about 2 to 3° with 0.7° of play in the stops. A guess.
+3. **A field that's right at one stop and wrong in between.** Checking both stops finds more of these, not all.
+4. **A slow creep under what the rate sensor sees.** Motor and angle then drift apart: clutch or magnet, that can't be told apart. Both count as "slipped".
+
+**Seeing a slip against the motor's angle:** from about 3 to 5° on, a guess. Play in the gears isn't known.
+
 ## First to be measured, before anybody draws
 
 On one motor, Cam's EL05 for a first look, the RS05 for the figures that count. [BENCH.md](BENCH.md) row 138.

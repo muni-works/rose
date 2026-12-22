@@ -86,7 +86,11 @@ Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3
 - **After a slip nothing in the neck moves by motor until the position has been found again** (coordinator). After every start it's "not known": the clutch can slip without power too.
 - **`0x016` byte 3:** bits 0-1 nod, bits 2-3 turn: 0 not known, 1 known, 2 slipped, 3 not used. Today's 0 means "not known", so an old program is on the safe side.
 - **This chip only opens the nod's switches.** The turn motor hangs on port 6 without a switch here. nerv holds it, or takes port 6 away.
-- **It needs a small angle sensor behind each clutch.** A rate sensor misses a slow slip, and says nothing about where the head is after a start. gryp has the place still open.
+- **How the position is found is open** (hart puts two ways side by side, the audit decides): an angle sensor behind each clutch, or a slow run to both stops. See [DESK_NECK_LIMIT.md](DESK_NECK_LIMIT.md).
+- **A slip, seen without that sensor** (audit): motor reports movement, rate sensor doesn't, for over 0.5 s at a speed it can clearly see: motor off. **Known gap: a slower slip isn't noticed.** The head then looks in a slightly wrong direction. The clutch still limits the force.
+- **Byte 3 bits 4-5: slip test running,** bit 4 nod, bit 5 turn (nerv). While set, "slipped" on that axis doesn't make nerv switch port 6 off. nerv takes it only during a start test a person has enabled. When it goes back to 0, the same message has to say "known", otherwise the test has failed. **At most 20 s for the nod, 45 s for turning, provisional:** the way to both stops at about 10°/s, not timed.
+- **Turning is held by nerv** (nerv, audit). Port 6 is off after every start and only comes on once a person has enabled the test. Nod first, with the turn motor not enabled, then turning.
+- **`0x015`:** an angle that isn't valid is sent as `0x7FFF`.
 
 ## Times
 
