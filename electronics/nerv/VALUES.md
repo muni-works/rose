@@ -17,6 +17,24 @@
 | Voltage too high | **Arming blocked above 51.8 V (51.2-52.4 V). Head port off above 54.8 V (54.1-55.4 V)** (`U37`, `U38`) | Read on the pack side, so regen can't trigger it |
 | TVS | **SMBJ58A** (64.4 V min breakdown) | Doesn't conduct in the brake band. Check the clamp (93.6 V) against every 48 V part's abs max: TPS48111 100 V, INA228 85 V (**fails, needs a series R / zener on its VBUS pin**), LM5155 / TPS23881 TBD |
 
+## Input breaker: when are two transistors enough? (written 2026-12-22, before multisim's run, agreed with multisim)
+
+The limits are fixed here first, so that the result can't move them. `Q2` and `Q3` are enough only if **every** line passes. Otherwise the panel's 5 V moves to its own board and `Q59` gets fitted (coordinator).
+
+| Case | Conditions | Limit |
+|---|---|---|
+| **Stalled robot getting up** | 28 A for 5 s must not trip it (rose's limit). For heat: 40 A lasting, board at 85 °C (rose's design case). One transistor with the sheet's highest on-resistance, the other with its typical one | junction at 125 °C at most (sheet: 175) |
+| **Worst short while running** | dead short behind the breaker, straight after the stalled case. Pack at 54.8 and 58.1 V. Trip 99.7 to 128 A plus 4.6 us, chip delay 1.0 to 1.6 us. Lead 0.3, 0.6, 1.0 and 2 uH, each with 30, 42 and 84 mohm. Gate thresholds 2.2 and 3.8 V, both ways round | each transistor **at 0.7 of its safe area at most,** taken at the junction temperature from the first line. Matched pairs as a separate line |
+| **Voltage in that short** | as above | drain to source and `VIN_F` at 90 V at most (sheet: 100), no avalanche |
+| **Short at the moment of closing** | bus already shorted when the breaker closes | 0.7 as above |
+| **Cold** | board at -20 °C | 0.7 as above |
+| **One clamp or gate part at its worst tolerance** | `D72` at its highest and lowest voltage | all lines still pass |
+
+- **The 0.7 is the margin.** A result of 0.69 passes, 0.71 doesn't. No rounding, no "most cases".
+- Everything about the transistor comes from its maker's sheet. What the sheet doesn't give is taken at the bad end and named in the result.
+- A case the run can't cover is named and counts as failed until it is covered.
+- Known before the run (multisim, IPT015N10N5, 85 °C): **0.84 at 0.3 uH/30 mohm with `D72` at 78 V. That fails.** So two of today's type aren't enough; it takes a type with more safe area or a lower opening current.
+
 ## Battery lead and the breaker's voltage spike (mini, 2026-12-22, *proposed*)
 - **Pack, pack lead, panel plug and the lead to `J1`: 1.0 uH at most in total.** With 0.3 uH assumed for the pack and its plugs (hart to confirm), that leaves about **500 mm of lead in all**, plus and minus side by side or twisted (0.06-0.12 uH per 100 mm, calculated). Target at most 80 V at `VIN_F` when `Q2`/`Q3` open a dead short.
 - `D1` + `D79` (5.0SMDJ54CA) take part of the energy and `D72` (SMF58A) turns `Q2`/`Q3` partly on above that. By hand estimate one FET alone reaches 0.33-0.75 of its safe area from 85 °C; up to 0.90 if the clamps are twice as resistive as assumed. **multisim has to confirm it.**

@@ -55,6 +55,15 @@ These are lessons from nerv v0.3 (`../limb-controller/v03`, retired) and nx-hat.
 - **Polarity:** the housing is moulded with **+ and −**. Seen from the mating face, + is at the top and − at the bottom in the drawing, so the board footprint must put VIN on the + pin.
 - **Signal pins:** no H/L labels on the part. Agreed with hart 2026-12-22: the 0.65 mm hole (rear, the contact farther from the board) is CAN_L, and the 4.65 mm hole (toward the mating face, the contact nearer the board) is CAN_H. Same rule as the XT30. No CAN ground pin: hart joins its CAN ground to P- in the pack plug.
 
+## Next board: outline, holes and tabs (agreed with rose 2026-12-22, not placed yet)
+
+- **Outline:** 88.5 x 78 mm. Holes: `H1` 3.5/3.5, `H2` 85/3.5, `H3` 3.5/58.5, `H4` 85/58.5.
+- **At every hole, front and back:** an 8 mm circle stays free of parts. The screw comes from the front, so the driver needs that circle clear all the way forward: no plug or cable leans over a hole.
+- **Copper around the holes:** bare 58 V pads outside 9 mm (`H1`, `H2`), other copper outside 7.2 mm. The spacer is round, 6 mm.
+- **Under the tabs (the 12 x 12 mm at each hole):** signal parts up to 2 mm tall only. No 58 V pads and no 58 V tracks on the surface.
+- **Air gap to the tab: at least 3 mm always stays**, the insulating sheet not counted. As planned it is 5.5 mm (7.5 mm spacer minus a 2 mm part); up to 2.5 mm is rose's allowance for tolerances and bending in a fall. **Open:** the side rail's movement in a fall isn't calculated. If it needs more, rose changes the tab, not this board.
+- **Room:** 10 mm behind the board, 11 mm in front (hard limit), 25 mm beside it for plugs and cable bends.
+
 ## Open before layout
 - hart XT90 (2+2) signal-pin H/L: check against hart's harness.
 - Meter-check the XT30 (2+2) signal-pin offsets on a real part, shared with torc.
