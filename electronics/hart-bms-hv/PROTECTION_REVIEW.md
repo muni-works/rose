@@ -1386,7 +1386,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 - **Our own trip, if it works** (195 to 207 A, only drawn, not on the board yet): open after about 8 µs and 730 A at worst with 0.3 µH and 50 mΩ, about 22 µs and 300 A with 3 µH and 65 mΩ. By hand, 2 µs for the gates assumed. With 3 µs for the gates and the slowest comparator about 10.5 µs and 830 A (audit).
 
 **Plug opens for a moment under load and closes again:**
-- **nerv's surge of 284 A (300 µs break, 28 A, 300 µF) can set off our own trip:** through its 4 µs filter about 200 to 220 A arrive if the surge dies away in 27 to 40 µs (90 mΩ and 300 µF), and it acts from 193 A. **The AFE's own trip can go too:** 150 to 170 A arrive behind its 15 µs filter, and it acts from 136 A. Then the pack stays off until the whole start-up test. 206 A only trips if it dies away slower than about 0.25 ms; 75 to 96 A don't. **To simulate with nerv's real curves.**
+- **nerv's surge of 284 A (300 µs break, 28 A, 300 µF) trips the pack,** its surge of 206 A probably doesn't; figures from nerv's real curves further down. Then the pack stays off until the whole start-up test. 75 to 96 A don't trip it.
 - **Signal contacts open as well for more than 0.28 to 0.39 ms: `S3B` switches the pack off for good.** No surge then, but the robot falls.
 - **Gap found, fix chosen ("Off stays off" below): `S3` has no filter.** It goes straight to the AFE's `DFETOFF`. TI gives no time for that pin, and says the AFE switches the FETs on again by itself once the pin is back (SLUUBY2B 6.5). **So a short break of `S3` alone could make our own pack open under load and close again, onto an empty bus and without precharge: just the surge nerv is worried about.** Fix in `NEXT_LAYOUT.md`.
 
@@ -1409,8 +1409,8 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 | lasts | lowest | highest | which one is lowest |
 |---|---|---|---|
 | 2 µs | 255 A | not sure to trip | own trip |
-| 3 µs | 235 A | 630 A | own trip |
-| 5 µs | 215 A | 350 A | own trip |
+| 3 µs | 235 A | 695 A | own trip |
+| 5 µs | 215 A | 370 A | own trip |
 | 10 µs | 199 A | 235 A | own trip |
 | 20 µs | 162 A | 209 A | AFE short circuit |
 | 30 µs | 147 A | 207 A | AFE short circuit |
@@ -1424,7 +1424,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 | 5 to 6 s | 27 A | 45 A at 5 s, 29 A from 6.1 s on | AFE, 28 A step |
 
 - **Corrected after audit's reading (2026-12-22):** the lowest values up to 50 µs count the shunts' inductance (2 nH each at most) and no longer the comparator's delay. They're for a current that jumps at once; real leads are slower, so multisim's curves count in the end. The AFE's times of 99 and 425 ms are nominal, TI gives no tolerance.
-- Up to 90 ms from 28 A before, from 1 s on from 26 A before (lowest) or 0 (highest). The own trip and the overload stop are only drawn; the AFE's settings are planned. Filter tolerance of the AFE ± 10 % and its delay of up to 15 µs are assumed, TI gives no maximum.
+- Up to 90 ms from 28 A before, from 1 s on from 26 A before (lowest) or 0 (highest). The highest at 3 and 5 µs also count from 0 (audit; from 28 A 630 and 350). The own trip and the overload stop are only drawn; the AFE's settings are planned. Filter tolerance of the AFE ± 10 % and its delay of up to 15 µs are assumed, TI gives no maximum.
 - **It's also the pack's limit for a sit or a stumble:** the averages count, so several peaks add up.
 - **Coming back by itself:** never, for any of them. Own trip and overload stop latch in hardware, for the AFE's trips that's firmware that doesn't exist yet.
 
@@ -1432,7 +1432,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 
 - **Aim before that (Coordinator):** nothing trips on a stumble or a bounce of the plug, and in a real short nerv's breaker comes first. Better to make the surge smaller than to move our trip up.
 - **For a surge: peaks up to 130 A trip neither, however long they last under 100 ms, if they stay under 70 A after that.** Higher ones depend on how fast they die away.
-- **A dead short right on nerv's bus: with nerv's next breaker nerv opens first** (`electronics/nerv/TRIP_ORDER.md`, nerv's own simulation, not confirmed by multisim). Before that it would have tripped ours as well. nerv's peaks of 169 to 216 A, zero after 3 to 11 µs, put through our filters by hand as a triangle, 0.3 to 2 µH, from up to 64 A: **at most 181 A at our own trip (acts from 193) and 112 A at the AFE (from 136). Only 6 % in hand at 2 µH.**
+- **A dead short right on nerv's bus: either may open first. By hand nerv's next breaker does** (`electronics/nerv/TRIP_ORDER.md`, nerv's own simulation, not confirmed by multisim). Before that it would have tripped ours as well. nerv's peaks of 169 to 216 A, zero after 3 to 11 µs, put through our filters by hand as a triangle, 0.3 to 2 µH, from up to 64 A: **at most 181 A at our own trip (acts from 193) and 112 A at the AFE (from 136). Only 6 % in hand at 2 µH.**
 - **6 % is too thin to rely on (Coordinator, 2026-12-22). Until multisim confirms it, the pack may trip first, or both may.** What the robot does then:
   - **The legs lose power either way,** because a dead short on the bus also ends with nerv's breaker open. A standing or walking robot falls. So the order doesn't decide whether it falls, and until this is confirmed it stays in the overhead support.
   - **What's different if the pack trips:** all 48 V are gone, nerv's own supply too. nerv can't report or store anything any more, the brake has no supply from the pack, and a head without cells goes dark.
@@ -1442,7 +1442,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 
   | break | peak | at our own trip, 193 to 207 A | at the AFE, 136 to 184 A | pack |
   |---|---|---|---|---|
-  | 100 µs, no motor capacitors, 28 A | 206 A | 158 to 174 A | 109 to 111 A | stays on, 10 % in hand |
+  | 100 µs, no motor capacitors, 28 A | 206 A | 158 to 174 A | 109 to 111 A | **probably stays on,** 10 % between two hand sums |
   | 300 µs, 300 µF, 28 A | 284 A | 263 to 272 A | 229 to 230 A | **trips for sure** if nerv doesn't cut the surge short |
 - **So the plug decides, not the trips:** nerv asks for no break over 10 µs and at least 300 µF on the bus (`UPRIGHT_TRIAL.md`).
 - **Inductance:** nerv's planned fuse is tested with a time constant of up to 50 µs (nerv, from the maker's sheet). At our lowest 60 mΩ that's 3 µH for the whole loop. **Goal 2.5 µH: at most 1 µH for the pack up to its plug, 1.5 for the rest.** Assumed, to be measured on the first pack.
