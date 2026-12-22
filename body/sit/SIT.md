@@ -26,6 +26,26 @@ So walking stays under an overhead support that can carry the whole robot, and n
 | Load on each end stop at rest, hip / knee / ankle | about 11 / 12 / 7 N.m, by hand calculation |
 | Needs | **nerv's own tilt sensor,** for a small correction at the ankles |
 
+### Required since 22 December (coordinator)
+- **Forward falls: 0 of 105, mark met.** Narrow body, hip stop 95 degrees, neck plate +110, heavy head, 2 N.m of friction. **Sitting: 102 of 105, the aim of 103 missed by one.** All three others stay upright. Script `slowrun.ts`:
+
+  | Start | Misses the strict rule because | Floor |
+  |---|---|---|
+  | 911, no. 33 | still sliding slowly sideways, 7.7 mm in the last 5 s; left foot tipped 4.2 degrees, right ankle rolled 6.0 | 2.8 degrees |
+  | 912, no. 18 | right hip roll creeps 0.25 degrees in 5 s, 0.2 are allowed | 2.9 |
+  | 913, no. 25 | still, but the right ankle is rolled 5.7 degrees, 5 are allowed | 2.3 |
+- **The slow sit, about 8 s on the way down.** Not 2.8 s: with little friction the robot arrives with too much speed and tips forward.
+- **End stops at hip, knee and ankle within +-1 degree of the drawn angle,** and left and right within 1 degree of each other (rose). With ankle stops 4 degrees apart a robot tipped over sideways without friction. By lymb: about 0.5 degrees is possible with milled stops directly between the leg parts, never through the motor's screws. Shims for setting, both legs measured against each other. No rubber.
+- **Balance damping on the way down: 0.05 s, NOT 0.1 s. Don't put it back.**
+
+  | Ankle correction per tilt rate | What it did, zero friction, seed 964, start 0 |
+  |---:|---|
+  | 0.1 s (old, still in the older tables here) | shook, the body tilted at up to 474 degrees/s, **fell back** |
+  | **0.05 s (new)** | 68 degrees/s, no shaking, stays up |
+  | 0.03 s | fell forward |
+
+  The getting-up program shook at 3 Hz with 0.1 s as well, below 0.7 N.m of friction.
+
 ### Holding without power and without friction (first result, sketch)
 > **It holds without power, but it is NOT safe to leave alone. A push of 20 N, a light push from a person, tips it forward or back on a 3 degree slope. A sitting robot is never left free.**
 

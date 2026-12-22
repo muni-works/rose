@@ -232,6 +232,22 @@ A finished module, 53 x 34 x 26.5 mm, in a closed, earthed metal tray with a min
 - **The steel front post can't carry that heat:** 8 x 4.5 mm passes it on with about 14 K/W by hand, even in both directions. An aluminium tab, about 25 x 4 mm, up to the neck plate would do about 2 to 3. But that metal isn't as cool as the air: for walking I expect 45 to 55 C near the shoulder motors, a guess.
 - It stays outside nerv's air guide, so its heat never reaches nerv first.
 
+## Places for the panel and kore's two trays, neck plate at +110
+Script `places.ts`: boxes, nominal sizes, against pack, shield, boards, posts, shoulder motors, skin and gryp's leaning lock with its free zone. **All three fit together, on paper.** This replaces the older place at the front, which nerv's bigger board and the deeper neck motor have taken.
+
+| Part | Place | Least room |
+|---|---|---|
+| **Tray 1, module,** 30 x 44 x 61 outside | **lying flat behind the neck, over the brake board's rear edge:** x -69 to -25, y -33 to 28, z 243 to 273 | 2.0 mm, to the way for the jammed bolt |
+| **Tray 2, board,** 41 x 31 x 14 | **upright in front of the neck, left:** x 45 to 59, y 6 to 37, z 252 to 293 | 12.7 mm |
+| **Panel with the button,** 60 x 30 x 8 | **on the back wall, upper left, standing upright:** y 30 to 60, z 234 to 294 | 1.5 mm, to the skin |
+| nerv, 90 x 110 | front, y -55 to 35, z 121 to 231 | 19 mm to the left front post |
+| Brake board | over the shield, z 232.5 to 240.5 | 2.5 mm to tray 1 |
+
+- **The panel has to stand upright.** Lying, as planned before, it doesn't fit beside tray 1.
+- **Way for the jammed bolt (gryp):** 15 mm wide from the rear hatch to the middle, z 275 to 290, right above tray 1. A pull wire is enough.
+- **No cross strip at the back at z 268 to 276.** The posts' strength is worked out without it.
+- **Not settled:** heat of tray 1 (brake board below, shoulder motors beside it), its metal so close over the brake board, cables, and how the trays are held. 2 mm is as much as the worst tolerances use up.
+
 ## Heat at the neck plate
 By hand. While walking 45 to 55 C, a guess, because the shoulder motors heat the same metal.
 - **At most 55 C in normal use and 65 in a fault** (hart, for the head's battery). kore's module switches itself off before 65, without the main computer, and measures at the plate. The motors need a limit of their own for the same 65.

@@ -37,7 +37,7 @@ Highest simulated pull with the allowed strap 1,279 N, times 1.29 for what the s
 - With the absorber the pull stays at 600 N, but the parts keep their 1,650 N: the absorber may be missing or already used.
 
 ## The frame
-- **Floor: flat and level, checked by a person before each session** (proposal). A 1 m straightedge over the whole area: no edge, rug or cable over 2 mm, slope 1 degree at most. The robot can't check that well enough itself. In the simulation a sit without power failed with 5 mm under one heel on a 3 degree slope ([`sit/SIT.md`](sit/SIT.md)).
+- **Floor: flat and level, checked by a person before each session.** The one wording is box 7 in [`../PRE_SESSION.md`](../PRE_SESSION.md). Why: [`sit/SIT.md`](sit/SIT.md).
 - **Fixed point about 1.8 m above the floor:** the lifting points are at about 0.8 m, plus 1.0 m of strap. A longer strap swings further.
 - **0.8 m clear in every direction** from the point below the anchor, at every height. The body swings up to 0.32 m and the arms stick out. Anything closer gets padding: 50 mm of foam at least, also on the posts behind and beside.
 - **Tipping:** the strap pulls at up to 17 degrees from vertical, so up to about 375 N sideways at the top and 1,220 N down.

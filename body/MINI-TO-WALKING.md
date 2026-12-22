@@ -46,7 +46,7 @@ Until the robot is proven to get down safely when its head computer dies, **it w
 | 1 | **Pelvis frame** `pelvis-chassis` | redrawn as a flat 3/8" plate, see [`PELVIS.md`](loon/mini/PELVIS.md) | review, a measured motor, vcad |
 | 1 | **Waist motor bracket** `pelvis-yaw-cap` | redrawn, now milled; pads for the brake resistors still missing | the same, and nerv's resistor part |
 | 1 | **Hip arms** x2 `cnc-hip-arm` | redrawn; inside corner still to be rounded | the same; no usable STEP file yet |
-| 2 | **Shin frames** x2 | three loose pieces; stops 20 mm below the knee axis, so it can't reach the knee motor; no ankle motor holes | us |
+| 2 | **Shin frames** x2 | three loose pieces; stops 20 mm below the knee axis, so it can't reach the knee motor; no ankle motor holes. **Planned, not drawn:** one plate per shin, 4 mm, both RS00 on it by their front (6 x M3 on 50 mm), one above the other, 62 mm apart; edges turned over about 15 mm toward the motors only, 66 mm clear between them if bent (5052-H32), 60 if milled (6061). Strength not calculated | us |
 | 2 | **Ankle yokes** x2, **cranks** x4 | no bearings, pins or holes | us |
 | 2 | **Foot plates** x2 | no ankle pin holes, no sole | us |
 | 2 | **Ankle rods, collars, rod ends** | the rods look usable; the rod ends are bought, not made | the cranks and yokes |
