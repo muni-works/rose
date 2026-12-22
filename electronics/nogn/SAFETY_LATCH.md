@@ -198,6 +198,15 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 - **`R1151` and `R1152` take 1 W each:** one shorted, the other carries 0.41 W at 54 V and 0.49 W at 58 V for good (audit).
 - **The 27.8 V are really about 26.2 to 29.5 V,** because `D71` is 9.4 to 10.6 V. With `U57` at 1.6 mA the rail sags under about 28 V and the limit sags with it, so **the cut may stay active down to about 23 V** (audit, on paper). No harm seen in that. multisim runs 20 to 30 V with `U57` at 0.8 and 1.6 mA.
 - **`Q79`'s gate may leak 10 µA at 20 V** (Diodes), its sheet says nothing at 2.5 V. 1 µA at `SW_UV` moves the switch-off by 0.07 V of neck, 10 µA by 0.7 V (audit). [BENCH.md](BENCH.md) row 135.
+- **Static at the neck's bare contacts (audit, 2026-12-22).** The BSS123N is class 0, under 250 V (Infineon, page 1), and hangs on `SEAT2` through only 1k.
+  - **`SEAT2`: `D76`, SMBJ58CA, both ways.** Lets 58 V through for good, conducts from 64.4 V, 93.6 V at 6.4 A (Vishay 88392) **[D]**. In front of the 1k, so `Q77` then sees tens of mA for some 100 ns **[C]**.
+  - **Not one-way:** with the neck's ground open and 48 V there it would push the head's supply into the seat wire.
+  - **nerv's window:** 1 µA moves `SEAT2` by 5 mV, there's room for 30 µA. The sheet gives 1 µA at 58 V and 25 °C, the wire has 1.65 V. **Its filter:** about 250 pF, read from a curve, adds about 1 µs to 220 **[C]**. nerv has to agree.
+  - **`ESTOP`: no clamp, on purpose.** `Q800` is protected to 1 kV (Diodes) behind 2.2k, so static can break it, and `Q59` in series with it. **But a clamp to ground that shorts would read as "run" at nerv,** a single fault that takes the head's stop away. Without one, static at a head that's off can short both FETs, and the start test looks at each of them before nerv may arm. If the audit wants a clamp: two in series, SMBJ30CA, so one shorted doesn't pull the line down.
+  - **`SEAT1`: nothing needed today,** only a resistor hangs on it. Once `U37` reads it: 100k or more and a clamp in front of the pin.
+  - **`CHUK_EN`: nothing needed.** 10k, then 22 nF and `D62`. Even if static jumps over the 10k, 8 kV from 150 pF only charge the 22 nF to about 55 V, and `D62` holds that down **[C]**.
+  - **CAN:** the TCAN1042HGV takes 15 kV unpowered at its bus pins (TI). **Ethernet:** 100 nF and `D52`.
+  - **`D76` shorted:** `SEAT2` at 0 V, port 5 off and locked. **Open:** nobody notices, then it's as without it.
 - **Pins checked by the audit (`bbeed9b8`), circuit not signed.** Placement waits for multisim's run from the netlist.
 - **Start test:** `U36` pin 17 over `D75` and 1k. Program not written.
 - `U57`'s open outputs leak 0.1 µA each at most (TI), too little to move the timer.

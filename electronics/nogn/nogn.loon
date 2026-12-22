@@ -762,6 +762,8 @@
 [r "R1169" "10k" "CUT_GH" "CUT_G"]
 [part "Q77" "Transistor_FET:BSS123" "BSS123NH6327XTSA1" "Package_TO_SOT_SMD:SOT-23" #["1" "CUT_G" "2" "GND" "3" "CUT_SEAT"]]
 [part "R1170" "Device:R" "1k 1% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "SEAT2" "2" "CUT_SEAT"]]
+;; Static at the bare contact (audit): Q77 is class 0, under 250 V. Both ways, not one-way: with the neck ground open and 48 V there, a one-way part would push the head's supply into the seat wire. Before R1170, close to the contact.
+[part "D76" "Device:D_TVS" "SMBJ58CA" "Diode_SMD:D_SMB" #["1" "SEAT2" "2" "GND"]]
 ;; SW_ASK_N: low only while SW_UV and RUN_OK both say "closed". 6.0 to 7.3 V otherwise
 [r "R1171" "100k 1%" "CUT_10V" "SW_ASK_N"]
 [r "R1172" "220k 1%" "SW_ASK_N" "GND"]
@@ -2755,6 +2757,7 @@
 [EcadPlace "R1161" -70.00 -920.00 0.0]
 [EcadPlace "R1162" -60.00 -920.00 0.0]
 [EcadPlace "R1163" -50.00 -920.00 0.0]
+[EcadPlace "D76" -40.00 -920.00 0.0]
 [EcadPlace "R1164" -260.00 -932.00 0.0]
 [EcadPlace "U57" -250.00 -932.00 0.0]
 [EcadPlace "R1165" -240.00 -932.00 0.0]
