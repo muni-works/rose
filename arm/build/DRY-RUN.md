@@ -11,6 +11,7 @@ During `teach.py`, `hand()` stands in for Cam's hands and holds the ball in the 
 
 ```bash
 cd arm/build/measure
+LYMB_SIM=1 uv run --with python-can python sim_bus.py        # tests of the CAN timeout and the hold prompts
 LYMB_SIM=1 uv run --with python-can python bringup.py scan
 yes "" | LYMB_SIM=1 SIM_LOAD_KG=0 uv run --with python-can python teach.py --load 0
 yes "" | LYMB_SIM=1 SIM_LOAD_KG=1 uv run --with python-can python teach.py --load 1.0
@@ -19,6 +20,8 @@ LYMB_SIM=1 SIM_LOAD_KG=1.27 uv run --with python-can python hold.py --load 1.27 
 ```
 
 ## Results (v10.2 model)
+
+> **The tool-point gate no longer passes in the simulator** (seen 2026-12-22): 18.3 mm RMS. `poses.csv` is 17 to 18 mm off the current arm model. Regenerate it before using the gate.
 
 | script | result |
 |---|---|
@@ -37,7 +40,7 @@ LYMB_SIM=1 SIM_LOAD_KG=1.27 uv run --with python-can python hold.py --load 1.27 
 5. **The rig's weights were too light.** 35 N·m at 270 mm needs 13.2 kg, and the purchase list had 10 kg. It now lists 14 kg (+$15).
 
 ## What can't be checked without hardware
-- The CAN timeout: the scripts don't set it and the simulator doesn't have it. See [MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md).
+- How a real motor's CAN timeout behaves. The simulator has one, with two assumptions: see [MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md).
 - CAN framing against real firmware.
 - The RobStride adapter vs a candleLight adapter.
 - Sign conventions and zeroing on real motors.
