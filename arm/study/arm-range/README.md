@@ -174,6 +174,41 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 - **Outward about 115°, not 125.** This goes for today's arm too: a 10° soft stop has to end at −135°, because beyond that the arm can hit the chest.
 - Parts 3 and 4 have to be redrawn for the RS00's screw circles, and their strength calculated again.
 
+## Narrow shoulder: where the end stops go
+**Cam likes this direction (2026-12-22). A check with simple sums: nothing drawn, no tolerances.** Mini with the mix above, J1's face 78.5 mm from the middle, J1's face to J2's axis 63 to 71 mm instead of 89.
+
+**J1's stop has a place: a coil around J1's motor, inside the chest.** The bracket outside the chest carries a lug that reaches back over the motor's edge.
+- **Room it needs:** about 125 mm across, from the face to about 28 mm behind it. Behind that about 95 mm for the plugs, to 41.5.
+- **The motor then sits in a cup:** a 4 mm plate at its front, a short tube around it, and the chest's plate about 25 mm behind the face. Its strength isn't calculated.
+- **Wire about 7 × 7 mm,** 1.6 turns, 47.5 mm mean radius, about 0.2 kg. 750 MPa at 25° and 36 N·m, against 1,320 allowed. That's far more relaxed than the coil in the [present plan](../mini-j1-stop/HIDDEN.md). Range as planned there, −75 to +180°.
+
+**J2's stop stays where it is,** below the motors where the upper arm begins. The shorter shoulder doesn't touch it. It fits as a 10° spring with 46 N·m at its end. The far end needs a second one, not laid out.
+
+| limp arm, no braking, worst pose | J1's stop | J2's stop |
+|---|---:|---:|
+| empty | 13 N·m | 41 N·m, about 5 J |
+| **0.35 kg** | **17, up to 31 in the stricter sum (36 in the spring), about 8 J** | **58 to 69, up to 105 in the stricter sum, about 9 J** |
+| 0.35 kg, from at most 60° outward | | 25, about 2.5 J |
+| 0.35 kg, a quarter of the calculated braking | | 34, up to 50 |
+
+- **J1's coil takes all of it,** also without braking.
+- **J2's stop doesn't take an unbraked fall from overhead.** That was so before, and there's no room for a larger one. So above 60° outward it still depends on the RS02's brake test.
+- **The hand hits the thigh before J2's stop has done its work.** The spring gives by up to 10°, and one degree is about 7.5 mm at the hand. If the limp arm is to rest at −12.5°, the thigh cover and hand need padding, or the arm has to rest further out.
+
+**Cable:** a flat spiral of four wires side by side between chest and bracket, 9 mm high, 16 to 38 mm from J1's axis, about two turns. By the lengths it covers the whole 315° between J1's hard ends. Bending life not tested. **J2's cable for 120° is still unsolved,** as before.
+
+| J1's face to J2's axis | mm |
+|---|---:|
+| motor's front plate, level with the output | 4 |
+| cable | 9 |
+| air | 0.5 |
+| bracket | 6 |
+| cover and air | 4.5 |
+| J2's motor, radius | 39.3 |
+| **sum, no tolerance at all** | **63.3** |
+
+**So 71 is the better figure.** The 8 mm go into tolerances, a stiffer bracket and the cable.
+
 ## If the slim arm is picked: one motor at J2
 **Cam likes it best, if the shoulders can move closer to the body (2026-12-22). Nothing drawn.** One RS06 at J2 instead of two RS02, and an RS00 at J3. With no second motor as a backup, J2's stop has to catch an unbraked fall from overhead with 0.35 kg by itself. Calculated, 36 falls per set and design, upright body:
 
