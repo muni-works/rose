@@ -313,7 +313,7 @@ If one of these capacitors shorts, the ideal diode chip behind it has no gate vo
     - *No pack in:* the chip doesn't hold the switch open in a dip. `U32` decides alone, down to 28.9 V.
   - **The 58 W are enforced, not only expected:**
     - *Charging:* `U36` cuts it by itself under a reading of 37 V. No Orin needed.
-    - *Orin:* **the 20 W mode is the normal state, from the first second of a start.** That's 47 W at most for the whole head. The 40 W mode has to be earned: `U36`'s 48 V reading, fresh within 1 s, over 37 V for 10 s, and the robot not standing or walking. If one of these goes, or the program that watches them stops, the mode goes back to 20 W and is read back. Within the mode the module holds the limit itself.
+    - *Orin:* **the 20 W mode is the normal state, from the first second of a start.** That's 47 W at most for the whole head. The 40 W mode has to be earned: `U36`'s 48 V reading, fresh within 1 s, over 37 V for 10 s, and **the robot sitting with its leg motors off** (rose, 2026-12-22: no change of mode while the motors are on, back to 20 W before getting up). If one of these goes, or the program that watches them stops, the mode goes back to 20 W and is read back. Within the mode the module holds the limit itself.
     - *If the mode limit fails anyway:* 75 W at the plug and 32 V are 2.35 A, over `U32`'s lowest limit of 2.2 A. It may then switch off, the pack takes over, and `U36` lets it on again three times at most. Without a pack the head goes off.
     - *To measure on a real module:* 47 W in the 20 W mode, and how long the change takes. 3 s at most are planned, bench row 115.
   - **No on-off loop:** after an opening the plug has to rise by at least 2.1 V before the latch chip lets `U32` on again. At most 2.1 A stop flowing, so the path to the robot's pack would need 1 Ω to do that by itself. nerv gives up to 0.5 V of loss, about 0.3 Ω. Gaps that short that the chip doesn't see them leave 0.85 V, or 0.4 Ω.
@@ -340,7 +340,7 @@ Calculated for the mini's P28A with guessed resistances for aged cells, nothing 
 - **nerv measures it at port 5** (coordinator), ±5 % by calculation, and decides "no new step" itself: over **48 W** there for 5 s, as a 1 s average. That's 47 W at the pack, divided by 93 % for our converter, less nerv's 5 %. The 20 W mode draws up to 47.4 W there.
 - With the neck gone, the pack's own current reading counts.
 
-**Open requirement, no owner yet (coordinator):** the walking work must run in the 20 W mode, measured on a real module, before the robot walks without the overhead support. If it needs 25 W, charging, cameras or speakers have to be held back while walking.
+**Expected, not measured (rose, 2026-12-22, by hand):** 20 W is enough for the walking loop. About 1 of every 5 ms on one reserved core, nothing on the GPU. There's no walking policy for the mini yet. What speech, cameras and the arms need isn't known; they may slow down or stop while walking. **The requirement stays (coordinator):** the walking work must run in the 20 W mode, measured on a real module, before the robot walks without the overhead support. If it needs 25 W, charging, cameras or speakers have to be held back while walking.
 
 ### Second charging stop
 
@@ -605,7 +605,7 @@ Lowest cell voltage at rest **[C]**, a full cell has about 4.18 V. Not even the 
 Conditions that touch the head. The robot neither walks nor sits without the support until they're met. The full list for the robot is in `electronics/panel/PLAN.md` and nerv's `STATUS.md`.
 
 - **A warning that still sounds with the robot's pack or its lead gone and the head muted** (coordinator, 2026-12-22). First idea: a buzzer on the panel board with its own capacitor or small battery. The board stays within 38 × 38 mm. **Test: pull the pack's lead, and it must be heard** (bench row 102). Not drawn.
-- The walking work runs in the 20 W mode, measured on a real module (above, no owner yet).
+- The walking work runs in the 20 W mode, measured on a real module (above, bench row 96).
 - "No pack, no walking" is programmed and tested on both sides (above).
 - nerv's board measures the leg ports, so "legs have power" can be trusted.
 - An arm that meets resistance during the sit: nerv knows it and doesn't sit against it, also after the head has gone silent (rose, nerv).
