@@ -1135,3 +1135,17 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - **Lock (gryp):** must get flatter for all three, looks possible, not drawn. Lugs and claws under the motor, about 3 to 13 over the desk, neck's bearing round the motor's lower end at 14 to 20. In 2b and 2c that shows as a flush round inset about 70 across in the disc. The latch's tab needs a spot in the disc's top or edge. The same lock has to fit rose's chest.
 - **Round joint under the head:** half width 37.5 instead of 41.5, so it ends inside the head's side wall. The 27 mm rule at its ends has to be checked again.
 - Sideways gap at 27 down 0.6 mm, so still no powered nod with people in reach.
+
+**Three necks on the robot, front and side, shown to Cam (22 December), who is concerned about the robot look.** skul's view: from the side the pinch under the head is the weak spot. Proposed, waiting for Cam: 2a with the neck 10 to 15 lower in the chest (rose has to check the room) and about 20 down instead of 27.
+
+**Does the flat disc tip? (audit, `tip.mjs`, by hand, nothing weighed.)** Solid steel, 20 thick, less the lock's opening and the board's pocket. Standing edge 10 inside the rim, as a closed ring. Balance point of the nodding part 17.7 behind the neck's middle at 13 back, 12.8 in front at 27 down, turned to the worst side. Crown 205 over the desk.
+
+| Disc | Disc weighs | Worst push at the crown, light / expected / heavy head | Cable pulled straight up at the rim |
+|---|---:|---:|---:|
+| 184 across | 3.1 kg | 15.1 / 15.8 / 16.9 N | 18 N |
+| 200 across | 3.8 kg | 19.8 / 20.6 / 21.8 N | 21 N |
+| 204 across | 4.0 kg | 21.1 / 22.0 / 23.1 N | 22 N |
+
+- **The 19 N in Cam's picture was too kind:** level head, 1.5 kg for head and neck, no pocket for the board. The goal of 20 N is skul's own, no standard behind it.
+- The light head is the worst case. The disc is solid steel already, so a plate inside gains nothing: only a wider or thicker disc helps.
+- Four single feet instead of a ring would make it tip earlier. Cable pulled sideways at the disc: it slides at about 20 N (friction 0.5 guessed) and does not tip. Moving head, nudges and a 2c neck are not in it.
