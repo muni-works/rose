@@ -361,6 +361,19 @@ fn main() {
         println!("  [FAB] {} micro/blind vias (HDI) - not on a standard through-via 4L stackup", n_micro);
     }
 
+    // A zone only counts as connecting copper if no other-net track or via sits inside it.
+    // This tool does not compute fills, so a pour that routing cuts up may be in pieces.
+    let solid: Vec<bool> = zones.iter().map(|z| {
+        if z.pts.len() < 3 { return false; }
+        let (cx, cy, hx, hy) = zone_box(z);
+        let ok = !segs.iter().any(|s| s.layer == z.layer && s.net != z.net && dist_seg_box(s, cx, cy, hx, hy) < s.width * 0.5)
+            && !vias.iter().any(|v| v.layers[z.layer] && v.net != z.net && dist_pt_rect(v.x, v.y, cx, cy, hx, hy) < v.size * 0.5);
+        if !ok && z.net != gnd_net {
+            println!("  [NOTE] {} pour on L{} is cut by other nets: not counted as a connection", net_names.get(&z.net).map(|s| s.as_str()).unwrap_or("?"), z.layer);
+        }
+        ok
+    }).collect();
+
     // 1. Connectivity check on all non-GND nets
     let mut nets_with_pads: HashSet<usize> = HashSet::new();
     for p in &pads {
@@ -376,7 +389,7 @@ fn main() {
         let ns = nsegs.len();
         let nv = nvias.len();
         // Same-net zones (rule-area outlines; the fill is assumed whole, see the fragment check).
-        let nzones: Vec<usize> = zones.iter().enumerate().filter(|(_, z)| z.net == net && z.pts.len() >= 3).map(|(i, _)| i).collect();
+        let nzones: Vec<usize> = zones.iter().enumerate().filter(|(i, z)| z.net == net && solid[*i]).map(|(i, _)| i).collect();
         let nz = nzones.len();
         let mut uf: Vec<usize> = (0..(np + ns + nv + nz)).collect();
         fn find(uf: &mut [usize], mut x: usize) -> usize {
@@ -479,7 +492,7 @@ fn main() {
                 && dist_pt_seg(ex, ey, t.x1, t.y1, t.x2, t.y2) <= tol + t.width * 0.5);
             let on_pad = pads.iter().any(|p| p.net == s.net && p.layers[s.layer] && dist_pt_pad(ex, ey, p) <= tol);
             let on_via = vias.iter().any(|v| v.net == s.net && v.layers[s.layer] && (v.x - ex).hypot(v.y - ey) <= v.size * 0.5 + 0.01);
-            let on_zone = zones.iter().any(|z| z.net == s.net && z.layer == s.layer && z.pts.len() >= 3 && { let (cx, cy, hx, hy) = zone_box(z); dist_pt_rect(ex, ey, cx, cy, hx, hy) <= tol });
+            let on_zone = zones.iter().zip(&solid).any(|(z, &ok)| ok && z.net == s.net && z.layer == s.layer && { let (cx, cy, hx, hy) = zone_box(z); dist_pt_rect(ex, ey, cx, cy, hx, hy) <= tol });
             if !(on_seg || on_pad || on_via || on_zone) && snap_out.is_some() {
                 // nearest same-net copper on this layer: (miss, point just inside it)
                 let inset = 0.01;
@@ -669,6 +682,23 @@ fn main() {
         "DRC Clearances: shorts={}, seg-seg={}, seg-pad={}, via-seg={}, via-pad={}, via-via={}",
         shorts, seg_seg_err, seg_pad_err, via_seg_err, via_pad_err, via_via_err
     );
+    // Drill-to-drill spacing, any net. JLCPCB minimums (capabilities page, read 2026-12-22):
+    // 0.20 mm hole edge to hole edge for vias, 0.45 mm between component pad holes.
+    let mut hole_err = 0usize;
+    let holes: Vec<(f64, f64, f64, Option<usize>)> = vias.iter().map(|v| (v.x, v.y, v.drill, None))
+        .chain(pads.iter().filter(|p| p.drill > 0.0).map(|p| (p.x, p.y, p.drill, Some(p.fp)))).collect();
+    for (i, a) in holes.iter().enumerate() {
+        for b in &holes[i + 1..] {
+            if a.3.is_some() && a.3 == b.3 { continue; } // same footprint: the part maker's pattern
+            let min = if a.3.is_some() && b.3.is_some() { 0.45 } else { 0.20 };
+            let gap = (a.0 - b.0).hypot(a.1 - b.1) - (a.2 + b.2) * 0.5;
+            if gap < min - 0.0005 {
+                hole_err += 1;
+                println!("  [HOLE] ({:.3},{:.3}) vs ({:.3},{:.3}) gap={:.3} < {:.2}", a.0, a.1, b.0, b.1, gap, min);
+            }
+        }
+    }
+    println!("DRC Hole-to-hole violations: {}", hole_err);
     // Zone fragmentation risk: other-net tracks or vias inside a partial (non-plane) zone
     // outline cut its fill. Whole-board planes are skipped (vias there just get antipads).
     let mut frag = 0usize;
@@ -824,4 +854,9 @@ fn main() {
     render_side(false, "/tmp/hart_bms_hv_final_front.ppm");
     render_side(true, "/tmp/hart_bms_hv_final_back.ppm");
     println!("Rendered Front & Back PPMs ({}x{})", img_w, img_h);
+    // Exit 1 on any finding so build.sh can gate on it. A DRC_SNAP run reports on its input, so it never fails.
+    let findings = unconn_links + dl.iter().map(|x| x.1).sum::<usize>() + pad_pad_err + shorts + seg_seg_err + seg_pad_err
+        + via_seg_err + via_pad_err + via_via_err + hole_err + frag + n_micro;
+    println!("DRC RESULT: {} ({} findings)", if findings == 0 { "PASS" } else { "FAIL" }, findings);
+    if findings > 0 && snap_out.is_none() { std::process::exit(1); }
 }

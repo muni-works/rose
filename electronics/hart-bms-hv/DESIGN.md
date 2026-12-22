@@ -1,6 +1,6 @@
 # hart-bms-hv — Unified 12S Smart BMS (`pro` 12S1P & `max` 12S2P)
 
-Status: **draft layout, DRC-clean, not fab-ready.** `hart_bms_hv.loon` holds schematic + placement (125 footprints on 110 × 66 mm). `hart_bms_hv.kicad_pcb` is a vcad `route` plus a checked end-snap pass. See [Layout status](#layout-status-draft) for what still blocks fab. No fab package and no firmware variant yet.
+Status: **draft layout, not fab-ready.** `hart_bms_hv.loon` holds schematic + placement (125 footprints on 110 × 66 mm). `hart_bms_hv.kicad_pcb` is a vcad `route` plus a checked end-snap pass; it still has 7 hole-spacing violations. See [Layout status](#layout-status-draft) for what still blocks fab. No fab package and no firmware variant yet.
 
 Target: one `110 x 66 mm` 4-layer PCB with soldered busbars serving both high-voltage Muni pack tiers, sized as a drop-in replacement for the placeholder Daly K-series pocket in `battery/cad/pack-pro-open.loon` and `battery/cad/pack-max-open.loon`.
 
@@ -63,17 +63,17 @@ Checks, re-run 2026-12-22 on `hart_bms_hv.kicad_pcb`:
   - **Dangling track ends:** 0.
   - **Zone cuts:** 0. No foreign track or via inside a power pour.
   - **Vias:** 354 through vias, 0 microvias or blind vias.
-- **vcad `drc_json` cross-check:** 0 short / clearance. It also reports the items below; none is a copper error in KiCad:
+  - **Hole to hole: 7 violations.** Seven router-placed via pairs sit 0.15-0.18 mm apart, hole edge to hole edge. JLCPCB needs 0.20 mm. The `EcadRules` value was 0.15 mm by mistake; it is now 0.25 mm, and the board has not been re-routed to it yet.
+- **vcad `drc_json` cross-check:** 0 short / clearance. It also reports the items below. Only `HoleToHole` is a real fault:
   - 2 `UnconnectedNet` (`B_FUSED`, `PACK_POS`). This is a vcad import artifact: `kicad2json` drops the zones' solid `connect_pads`, so its fill puts thermal-relief voids around the busbar land pads and shaves the finger pours off the bars. KiCad fills them solid, and the file carries no fills.
-  - 8 `HoleToHole` under 0.25 mm. These are router-placed via pairs (mostly `B_NEG` plane taps) 0.15–0.2 mm apart, edge to edge.
+  - 8 `HoleToHole` under 0.25 mm. Seven are the real violations above; the eighth is at 0.200 mm.
   - 13 `CourtyardOverlap`, all pre-existing: the `R10..R22` cell-filter column at 1.8 mm pitch (0.1 mm) and `C45`/`C46` against `Y1` (0.01 mm).
 
 How the board is built:
 1. `vcad route hart_bms_hv.loon out.kicad_pcb` with a vcad main build (`~/fanout/target-main`, ≥ vcad #1301; the Dec-18 `~/fanout/target` build emits microvias without `--blind-vias`, see `repro/microvia_through_only.loon`). vcad #1320 (track-end landing) takes the raw route from 8 dangling ends to 2.
 2. `DRC_SNAP=hart_bms_hv.kicad_pcb drc_check out.kicad_pcb B_NEG`. This is a workaround for the writer's track-end offsets (`repro/track_end_off_pad.loon`). It moves only track ends whose round cap already overlaps same-net copper (by at most half a track width), or trims an end that overshoots a same-net via or crossing back to it. It never adds copper. Re-run the checker on the output to confirm clearance.
 
-Build and run the checker:
-`rustc --edition 2021 -O -o /tmp/drc_check tools/drc_check.rs && /tmp/drc_check hart_bms_hv.kicad_pcb [PLANE_NET=B_NEG]`
+Run the checker with `./build.sh check [board.kicad_pcb] [PLANE_NET]` (defaults: this board, `B_NEG`). It compiles `tools/drc_check.rs` from source into a hash-named binary, so it can't be stale. It exits 1 on any finding. Don't copy or reuse `/tmp/drc_check*`. A pour that other nets' copper cuts into does not count as a connection, because the tool doesn't compute fills.
 Set `DRC_VERBOSE=1` to list islands and dangling ends (with how far each end misses).
 
 Still open before fab:

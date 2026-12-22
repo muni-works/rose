@@ -28,7 +28,7 @@
 ;;   VCAD_KICAD_FOOTPRINTS=/tmp/hart-bms-hv-fps VCAD_KICAD_SYMBOLS=/tmp/hart-bms-hv-syms \
 ;;     vcad route pour_pad_in_keepout.loon /tmp/pk.kicad_pcb
 ;;   grep -c '(at 27 12.5)' /tmp/pk.kicad_pcb     # expect the via to survive
-;;   DRC_VERBOSE=1 drc_check /tmp/pk.kicad_pcb    # expect 0 open links (../tools/drc_check.rs)
+;;   DRC_VERBOSE=1 ../build.sh check /tmp/pk.kicad_pcb    # expect 0 open links
 
 [let R0603 "Resistor_SMD:R_0603_1608Metric"]
 [let part [fn [ref lib val fp pins]

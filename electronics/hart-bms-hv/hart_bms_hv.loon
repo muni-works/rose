@@ -293,7 +293,8 @@
 ;;   F.Cu  power pours + busbar lands + signal, In1.Cu solid B_NEG reference plane,
 ;;   In2.Cu signals, B.Cu FET_MID heat spreader + signal
 [EcadBoard 0.0 0.0 110.0 66.0 2.0 1.6 4.0]
-[EcadRules 0.09 0.09 0.40 0.20 0.30 0.15]
+;; last value is hole edge to hole edge: JLCPCB minimum is 0.20 mm for vias, 0.25 leaves margin
+[EcadRules 0.09 0.09 0.40 0.20 0.30 0.25]
 
 ;; Solid pack-negative reference plane on In1.Cu
 [EcadPour "B_NEG" "In1.Cu"]

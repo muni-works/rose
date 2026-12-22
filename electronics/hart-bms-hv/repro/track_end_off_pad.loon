@@ -28,8 +28,7 @@
 ;; Run:
 ;;   VCAD_KICAD_FOOTPRINTS=<kicad-footprints dir> vcad route track_end_off_pad.loon /tmp/te.kicad_pcb
 ;; Check (hart's DRC tool, flags every end not on same-net copper):
-;;   rustc --edition 2021 -O -o /tmp/drc_check ../tools/drc_check.rs
-;;   DRC_VERBOSE=1 /tmp/drc_check /tmp/te.kicad_pcb    # expect "Dangling track ends: 0"
+;;   DRC_VERBOSE=1 ../build.sh check /tmp/te.kicad_pcb    # expect "Dangling track ends: 0"
 
 [let TOLL "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1"]
 [let part [fn [ref lib val fp pins]
