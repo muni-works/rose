@@ -1,5 +1,5 @@
 //! Speed and force when a neck motor's program goes wrong and the slip clutch is stuck. By hand figures, nothing measured.
-//! rustc -O -o /tmp/cutoff tools/desk_cutoff_model.rs && /tmp/cutoff   (about 25 s of CPU)
+//! rustc -O -o /tmp/cutoff tools/desk_cutoff_model.rs && /tmp/cutoff   (about 25 s of CPU; `any`: turning with any program, about 15 s; `c`: only the capacitors)
 //! Question (audit, 2026-12-22): does it stay under 40 N if the torque is gone 1.5 ms after the trip speed, instead of 3?
 //! Worst program found among these, not proven to be the worst of all: holds the head just under the trip speed against the finger for as long as it likes, then asks for one constant torque.
 //! `Whole`: full torque up to the end of the time, then nothing. Finger: a spring. Gears lose nothing. The rotor's own 0.00094 kg m^2 left out.
@@ -39,7 +39,42 @@ fn worst(a: Axis, uf: f64, end: End) -> (f64, f64, f64) {
             for g in 0..=24 { hit(0.0005 * g as f64, 0.0); } hit(3e-2, 0.0); for f in 1..=20 { hit(0.0, 2.0 * f as f64); } } }
     o
 }
+/// Any program: 16 pieces of torque with their own lengths, both directions, start speed and distance to the finger free. Clutch stuck.
+/// The trip counts in both directions. After `d` s torque and supply are gone for good.
+/// Gives (highest force, of those: force when touched while the motor still pushes after the trip).
+fn play(a: Axis, uf: f64, k: f64, d: f64, g: &[f64; 34], dt: f64) -> (f64, f64) {
+    let e0 = 0.5e-6 * uf * 400.0; let speed = a.trip * DEG;
+    let (mut x, mut w, mut e, mut s, mut since) = (-g[33].abs(), g[32].max(-1.0).min(0.999) * speed, e0, 0.0f64, -1.0f64);
+    let (mut i, mut left, mut f, mut touched, mut late) = (0usize, g[16].abs(), 0.0f64, false, false);
+    while s < 0.06 { s += dt; left -= dt; while left <= 0.0 && i < 15 { i += 1; left += g[16 + i].abs() + 1e-6; }
+        if since < 0.0 && w.abs() >= speed { since = 0.0 } else if since >= 0.0 { since += dt }
+        let on = since < d; let mut t = g[i].max(-TOP).min(TOP);
+        if !on { t = 0.0 } else { let need = BEST * t * t + t * w; if e <= 0.0 && need > a.p { let m = ((w * w + 4.0 * BEST * a.p).sqrt() - w) / (2.0 * BEST); t = t.min(m).max(-m); } e = (e - (BEST * t * t + t * w - a.p) * dt).min(e0).max(0.0); }
+        let n = k * x.max(0.0) * a.r; if n > 0.0 && !touched { touched = true; late = since >= 0.0 && on; } if n <= 0.0 { touched = false; }
+        w += (t + a.g - n * a.r) / a.j * dt; x += w * dt; f = f.max(n); if !on && w <= 0.0 { break; } }
+    (f, if late { f } else { 0.0 })
+}
+/// Random search with small steps from several starts. Finds bad programs, proves nothing.
+fn search(a: Axis, uf: f64, k: f64, d: f64, must_be_late: bool) -> f64 {
+    let mut z = 88172645463325252u64; let mut rnd = || { z ^= z << 13; z ^= z >> 7; z ^= z << 17; (z >> 11) as f64 / (1u64 << 53) as f64 };
+    let mut best = 0.0f64;
+    for n in 0..12 { let mut g = [0.0; 34]; for i in 0..16 { g[i] = 3.0 * rnd() * if n % 3 == 2 && i % 2 == 1 { -1.0 } else { 1.0 }; g[16 + i] = 3e-3 * rnd(); } g[32] = 0.99; g[33] = if n % 2 == 0 { 0.0 } else { 0.01 * rnd() };
+        if n >= 4 { let all = 6e-3 + 1.8e-3 * (n - 4) as f64; for i in 0..16 { g[i] = (k * a.r * a.r * 0.93 * a.trip * DEG * all * (i as f64 + 0.5) / 16.0).min(TOP); g[16 + i] = all / 16.0; } g[32] = 0.93; g[33] = 0.0; } // slow press
+        let score = |g: &[f64; 34], dt: f64| { let (f, l) = play(a, uf, k, d, g, dt); if must_be_late { l } else { f } };
+        let mut now = score(&g, 1e-5);
+        for step in 0..2500 { let mut h = g; let size = if step < 1200 { 1.0 } else { 0.2 }; for _ in 0..1 + (rnd() * 4.0) as usize { let i = (rnd() * 34.0) as usize; let u = (2.0 * rnd() - 1.0) * size; h[i] += u * if i < 16 { 1.5 } else if i < 32 { 1.5e-3 } else if i == 32 { 0.5 } else { 3e-3 }; }
+            let v = score(&h, 1e-5); if v >= now { now = v; g = h; } }
+        best = best.max(score(&g, 2.5e-6)); }
+    best
+}
 fn main() {
+    if std::env::args().nth(1).map_or(false, |x| x == "any") { let case = |j, r| Axis { j, r, trip: 30.0, p: 1.23, g: 0.0, most: 99.0 };
+        println!("turning, clutch stuck, 300 uF at 20 V, any program, 75 N per mm. N: gone after 1.5 / 2 / 3 ms; 1.5 ms and touched between trip and cut-off; 1.5 ms at 20 N per mm:");
+        let hands: Vec<_> = [(0.0026, 0.074), (0.0041, 0.074), (0.0026, 0.045), (0.0041, 0.045)].iter().map(|&(j, r)| std::thread::spawn(move || { let a = case(j, r); let q = |k, d, l| search(a, 300.0, k, d, l);
+            format!("  {j}, {:.0} mm: {:.0} / {:.0} / {:.0}; {:.0}; {:.0}", r * 1e3, q(75e3, 1.5e-3, false), q(75e3, 2e-3, false), q(75e3, 3e-3, false), q(75e3, 1.5e-3, true), q(20e3, 1.5e-3, false)) })).collect();
+        for h in hands { println!("{}", h.join().unwrap()); }
+        println!("the simple programs, 1.5 ms, 20 / 75 N per mm; slow pressing alone:"); for (j, r) in [(0.0026, 0.074), (0.0041, 0.074), (0.0026, 0.045), (0.0041, 0.045)] { let a = case(j, r); let o = worst(a, 300.0, End::Whole(1.5e-3)); let mut m = 0.0; for f in 1..=60 { if one(a, 300.0, 75e3, End::Whole(0.0), 0.0, f as f64, 0.1).1 > 0.0 { m = f as f64; } } println!("  {j}, {:.0} mm: {:.0} / {:.0}; {:.0}", r * 1e3, o.1, o.2, m); }
+        return; }
     let free = 99.0; let turn = |j, most| Axis { j, r: 0.074, trip: 30.0, p: 1.23, g: 0.0, most }; let nod = |j, r| Axis { j, r, trip: 25.0, p: 1.5, g: 0.1, most: free };
     let axes = [("turn 0.0026, 74 mm, stuck", turn(0.0026, free)), ("turn 0.0041, 74 mm, stuck", turn(0.0041, free)), ("turn 0.0026, clutch 0.63", turn(0.0026, 0.63)), ("turn 0.0041, clutch 0.63", turn(0.0041, 0.63)),
         ("nod 0.0056, 40 mm, stuck", nod(0.0056, 0.04)), ("nod 0.01, 40 mm, stuck", nod(0.01, 0.04)), ("nod 0.0056, crown 100 mm, stuck", nod(0.0056, 0.1)), ("nod 0.01, crown 100 mm, stuck", nod(0.01, 0.1))];
@@ -48,6 +83,6 @@ fn main() {
         for (n, a) in axes { print!("  {n}:"); for d in [1.5e-3, 2e-3, 3e-3] { let o = worst(a, uf, End::Whole(d)); print!("  {:.0}, {:.0}/{:.0} |", o.0, o.1, o.2); }
             for d in [0.4e-3, 0.8e-3, 1.3e-3] { let o = worst(a, uf, End::Real(d, 1e-4, 3e-4)); print!("  noticed {} ms: {:.0}, {:.0}/{:.0} |", d * 1e3, o.0, o.1, o.2); } println!(); } }
     println!("how large may the motor's capacitors be, clutch stuck, torque whole for 1.5 ms? N on 75 N per mm at 300 / 250 / 200 / 150 / 100 uF, then the same at 16 V:");
-    for (n, a) in [axes[0], axes[1], axes[4], axes[5]] { print!("  {n}:"); for v in [20.0f64, 16.0] { for uf in [300.0, 250.0, 200.0, 150.0, 100.0] { print!(" {:.0}", worst(a, uf * v * v / 400.0, End::Whole(1.5e-3)).2); } print!(" |"); } println!(); }
+    for (n, a) in [axes[0], axes[1], axes[4], axes[5], ("turn 0.0026, 45 mm, stuck", Axis { r: 0.045, ..axes[0].1 }), ("turn 0.0041, 45 mm, stuck", Axis { r: 0.045, ..axes[1].1 })] { print!("  {n}:"); for v in [20.0f64, 16.0] { for uf in [300.0, 250.0, 200.0, 150.0, 100.0] { print!(" {:.0}", worst(a, uf * v * v / 400.0, End::Whole(1.5e-3)).2); } print!(" |"); } println!(); }
     println!("nothing trips at all, no burst, 300 uF: only pressing at under the trip speed, N:"); for (n, a) in axes { let mut m = [0.0f64; 2]; for (i, &k) in [20e3, 75e3].iter().enumerate() { for f in 1..=60 { if one(a, 300.0, k, End::Whole(0.0), 0.0, f as f64, 0.1).1 > 0.0 { m[i] = f as f64; } } } println!("  {n}: {:.0} / {:.0}", m[0], m[1]); }
 }

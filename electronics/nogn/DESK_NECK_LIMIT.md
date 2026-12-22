@@ -172,11 +172,31 @@ By hand with [`tools/desk_cutoff_model.rs`](tools/desk_cutoff_model.rs), nothing
 - 16 V leaves only 1 V over RobStride's lower limit.
 - The other ways: nothing that closes on a finger nearer than about 45 to 50 mm at the nod, a softer cover (at 20 N per mm it's 33 N), or a second clutch.
 
+**Turning, checked again with any program (audit's question):** 16 pieces of torque in both directions, own lengths, any start and distance to the finger, searched at random and from a slow press. Finger of 75 N per mm, 300 µF.
+
+| Turning, clutch stuck | gone after 1.5 ms | 2 ms | 3 ms | 1.5 ms, touched between trip and cut-off |
+|---|---|---|---|---|
+| 0.0026, 74 mm | **34 N** | 38 | 45 | 34 |
+| 0.0041, 74 mm | **34 N** | 34 | 40 | 31 |
+| 0.0026, 45 mm | **40 N** | 40 | 45 | 34 |
+| 0.0041, 45 mm | **41 N** | 41 | 41 | 31 |
+
+- Each figure is the higher one of this search and the simple programs above. For 45 mm at 2 and 3 ms only this search and the simple programs at 1.5 ms were run.
+- **A hit just before the cut-off is in there,** with the motor still pushing. The audit's higher sum has the push going on for good, that would need the cut-off to fail.
+- **At 45 mm the slow press alone gives 38 N,** so 40 isn't held there with 300 µF. With 250 µF it's 38 to 39, with 150 it's 33 to 34. The capacitor decides here too.
+- A random search finds bad programs, it doesn't prove there's no worse one.
+
+**Decided (audit): no exception for the nod.** First the capacitor gets measured. About 100 µF or less: fits. More: first the shape, nothing that closes on a finger within 50 mm of the nod axis, with a lower voltage if the motor starts on 16 V. A second clutch last. A soft cover alone doesn't count. **Until then nothing more on paper.**
+
 ## Angle sensor behind the clutch (hart, 2026-12-22, checked, not drawn)
+
+**Decided (audit): TMAG5170 for the nod may be drawn, once its place is settled with gryp. For turning a sensor too, the kind after row 140, until then the turn motor stays unplugged. No limit in hardware may depend on the angle.**
 
 **Candidate: TI TMAG5170** (SBASAF4, September 2021), 8 pins, 2.3 to 5.5 V, 3.4 mA, SPI. It measures the field in three directions and works out the angle. TI's example: 2.1° at worst over temperature, about 1° after adjusting. Magnet, play and stray fields come on top.
 
-- **Nod: fits on paper.** Chip about 1.1 mm, board 0.8, gap 1.0: 2.9 of gryp's 3.5 mm, if the magnet sits flush in the axle's end. Tolerances not added up.
+- **Nod: fits on paper.** Chip about 1.1 mm, board 0.8, gap 1.0: 2.9 of gryp's 3.5 mm, if the magnet sits flush in the axle's end. gryp's tolerances: 0.85 mm at worst with the board on the head's shell, that doesn't fit. **Board screwed to the nod's bearing holder: 0.55, fits into the 0.6 left.**
+- **Gap:** a magnet of 6 × 2.5 mm gives about 180 to 110 mT at 0.45 to 1.55 mm **[C]**, inside the A2 version's 300 mT range. The angle comes from the ratio of two directions, so the gap itself hardly changes it. The chip's own depth, up to about 0.7 mm, comes on top. Being off-centre costs more, not calculated. The magnet may not sit in magnetic steel.
+- **Plausible at the stop: ±2° nod, ±3° turn** (gryp, proposed). The chip's part at the nod is 2.1° at worst unadjusted, so it has to be adjusted to about 1°. Then 1° is left for magnet, play and rubber.
 - **Turn: can't be said on paper.** The steel 1 to 2 mm beside the ring bends the field. The part that stays the same in every position can be taken out with a table. The part that comes from the motor's own magnets turning can't. Row 140. Otherwise a resistance track, or a printed code read by light. Steel doesn't disturb either.
 - **A chip with a magnet field sensor can't tell the magnet from another field.** It has no protection against stray fields.
 - **Pins:** three shared wires and one more for each chip, 5 of `U37`'s 15 spare ones. Six wires to each chip.
