@@ -78,6 +78,8 @@ impl PackUi {
             } else if faults.contains(FaultFlags::SCD)
                 || faults.contains(FaultFlags::OCD1)
                 || faults.contains(FaultFlags::OCD2)
+                || faults.contains(FaultFlags::OCD3)
+                || faults.contains(FaultFlags::OCC)
             {
                 3
             } else {

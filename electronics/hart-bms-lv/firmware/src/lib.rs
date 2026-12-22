@@ -17,7 +17,7 @@ pub mod rint;
 pub mod ui;
 pub mod w25q32;
 
-/// Hardware fault bitmask mirrored from BQ76952 Safety Status A/B + BQ25713 PROCHOT.
+/// Hardware fault bitmask mirrored from BQ76952 Safety Status A/B/C + BQ25713 PROCHOT.
 #[derive(Copy, Clone, Debug, Default, Eq, PartialEq)]
 pub struct FaultFlags(pub u16);
 
@@ -31,6 +31,9 @@ impl FaultFlags {
     pub const OTP: Self = Self(1 << 5);
     pub const UTP: Self = Self(1 << 6);
     pub const PF_FUSE: Self = Self(1 << 7);
+    pub const OCD3: Self = Self(1 << 8);
+    /// Overcurrent while charging.
+    pub const OCC: Self = Self(1 << 9);
 
     #[inline]
     pub const fn is_empty(self) -> bool {
@@ -40,6 +43,11 @@ impl FaultFlags {
     #[inline]
     pub const fn contains(self, other: Self) -> bool {
         (self.0 & other.0) == other.0
+    }
+
+    #[inline]
+    pub const fn intersects(self, other: Self) -> bool {
+        (self.0 & other.0) != 0
     }
 
     #[inline]

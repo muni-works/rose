@@ -1,0 +1,173 @@
+//! One test per charging rule for the head pack. Each failed on the firmware before 2026-12-22,
+//! except the two that guard the rules themselves: `healthy_pack_charges` and `one_bus_error_...`.
+
+mod common;
+use common::*;
+
+/// BQ771800 backup, lowest trip at 0-60 degC. It blows the pack fuse for good.
+const BACKUP_LOWEST_MV: f32 = 4276.0;
+/// BQ76952 overvoltage tolerance at 0-60 degC.
+const COV_TOLERANCE_MV: f32 = 15.0;
+const HEALTHY: [u16; 3] = [3700, 3705, 3702];
+
+#[test]
+fn healthy_pack_charges() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(20_000);
+    assert!(r.sim.fets_on());
+    assert!((1900..=2000).contains(&r.sim.charge_ma()), "{} mA", r.sim.charge_ma());
+}
+
+#[test]
+fn stop_charge_acts_before_the_backup_fuse() {
+    let r = Rig::new(HEALTHY).boot();
+    let highest = r.sim.dm8(COV_THRESHOLD) as f32 * 50.6 + COV_TOLERANCE_MV;
+    assert!(highest + 25.0 <= BACKUP_LOWEST_MV, "stop-charge can act as late as {highest} mV");
+    assert!(r.sim.dm8(ENABLED_A) & 0x08 != 0 && r.sim.dm8(CHG_FET_A) & 0x08 != 0);
+    assert!(r.sim.dm16(COV_DELAY) as f32 * 3.3 < 1000.0, "the backup waits 4 s");
+}
+
+#[test]
+fn unconfirmed_stop_charge_keeps_the_pack_off() {
+    let mut r = Rig::new(HEALTHY);
+    r.sim.stuck_dm = Some(COV_THRESHOLD);
+    let mut r = r.boot();
+    assert_eq!(r.run(20_000), 0);
+    assert!(!r.sim.fets_on());
+}
+
+#[test]
+fn nothing_charges_before_the_first_check() {
+    let mut r = Rig::new(HEALTHY).boot();
+    assert_eq!(r.sim.charge_ma(), 0);
+    assert_eq!(r.run(500), 0);
+}
+
+#[test]
+fn no_charge_outside_0_to_45_degrees() {
+    for t in [-15, -2, 47, 54] {
+        let mut r = Rig::new(HEALTHY);
+        r.sim.set_cell_temp(t);
+        let mut r = r.boot();
+        assert_eq!(r.run(20_000), 0, "charged at {t} degC");
+    }
+}
+
+#[test]
+fn charge_stops_at_once_when_a_cell_gets_hot() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(12_000);
+    assert!(r.sim.charge_ma() > 0);
+    r.sim.set_cell_temp(50);
+    r.run(20);
+    assert_eq!(r.sim.charge_ma(), 0);
+}
+
+#[test]
+fn deeply_discharged_cell_is_refused() {
+    let mut r = Rig::new([3600, 1900, 3600]).boot();
+    assert_eq!(r.run(20_000), 0);
+    // The cell drifting back up doesn't make it healthy.
+    r.sim.cells[1] = 2300;
+    assert_eq!(r.run(20_000), 0);
+}
+
+#[test]
+fn low_cell_charges_slowly() {
+    let mut r = Rig::new([3400, 2600, 3400]).boot();
+    let peak = r.run(20_000);
+    assert!(peak > 0 && peak <= 256, "{peak} mA");
+}
+
+#[test]
+fn unconfirmed_charger_voltage_means_no_charge() {
+    let r = Rig::new(HEALTHY).boot();
+    assert!((12_440..=12_450).contains(&r.sim.chg[&0x04]));
+
+    let mut r = Rig::new(HEALTHY);
+    r.sim.stuck_chg = Some(0x04); // stays at the chip's default 12.592 V
+    let mut r = r.boot();
+    assert_eq!(r.run(20_000), 0);
+}
+
+#[test]
+fn charge_stops_near_full_on_the_highest_cell() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(12_000);
+    r.sim.cells = [4100, 4172, 4100];
+    r.run(20);
+    assert_eq!(r.sim.charge_ma(), 0);
+}
+
+#[test]
+fn dead_firmware_opens_the_fets() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(2_000);
+    assert!(r.sim.fets_on());
+    r.sim.silence(10);
+    assert!(!r.sim.fets_on(), "the charger's own 128 mA can still reach the cells");
+}
+
+#[test]
+fn charger_wake_up_charge_is_switched_off() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(11_000);
+    assert_eq!(r.sim.chg[&0x30] & 1, 0);
+    // A charger that lost power comes back with it on.
+    r.sim.chg.insert(0x30, 0x0211);
+    r.run(11_000);
+    assert_eq!(r.sim.chg[&0x30] & 1, 0);
+}
+
+#[test]
+fn firmware_restart_keeps_the_fets_on() {
+    let r = Rig::new(HEALTHY).boot();
+    assert!(r.sim.fets_on());
+    let r = r.boot(); // restarts without a pack chip reset
+    assert!(r.sim.fets_on());
+}
+
+#[test]
+fn pack_chip_reset_is_noticed_and_set_up_again() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(12_000);
+    r.sim.afe_reset();
+    r.run(15_000);
+    assert!(r.sim.dm8(COV_THRESHOLD) < 86, "charging on factory settings");
+    assert!(r.sim.fets_on());
+}
+
+#[test]
+fn lost_pack_chip_stops_the_charge() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(12_000);
+    assert!(r.sim.charge_ma() > 0);
+    r.sim.afe_dead = true;
+    r.run(20);
+    assert_eq!(r.sim.charge_ma(), 0);
+}
+
+#[test]
+fn lasting_fault_is_logged_once() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(200);
+    r.sim.safety_b = 0x01; // too cold to charge, for a long time
+    r.run(5_000);
+    assert_eq!(r.fw.flash_log().written_total(), 1);
+}
+
+/// Not a rule from before: guards the re-check itself.
+#[test]
+fn one_bus_error_does_not_switch_the_head_off() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(12_000);
+    r.sim.afe_dead = true;
+    r.run(1);
+    r.sim.afe_dead = false;
+    for _ in 0..3_000 {
+        r.run(1);
+        assert!(r.sim.fets_on());
+        assert_eq!(r.sim.config_updates, 1);
+    }
+    assert!(r.sim.charge_ma() > 0, "charging resumes");
+}
