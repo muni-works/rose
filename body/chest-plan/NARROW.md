@@ -32,6 +32,24 @@ Script `narrow.ts`. Simple shapes, no tolerances, hand counted as wide as the fo
 - **Fingers can get pinched:** 15 mm between upper arm and chest is less than the 25 mm we ask for elsewhere. Either about 20 mm more in total width, or a soft or closed gap there. Open.
 - **Not counted yet:** legs moving outward, a real gripper, thick clothes on the arm, twisting the upper arm near the chest, the arm while sitting.
 
+## Above the battery, first result
+Script `above_pack.ts`. Nothing has a tolerance yet, except 1.5 mm between board and motor. Heights from the pack's top.
+
+| | mm |
+|---|---:|
+| Shoulder motor's lowest point over the pack's edge | 14 |
+| Same, nearer the middle (up to 44 mm to the side) | 22 to 24 |
+| Neck motor's space ends at | 48 |
+| Free under the brake board, lying flat, 80 mm across and 8 high | 13 |
+
+- **hart wants 15 mm of empty air over the pack, at least 10,** and over that a closed steel sheet with mineral board. With the brake board there, that's **about 5 to 8 mm too little** (sheet and board guessed at 3 to 6). Either the torso gets that much longer (60 to 63 instead of 55), or the brake board goes elsewhere. Open.
+- The board can't stand upright behind the shoulder motors: it is 68 mm high there and only about 50 are free.
+- **Nothing is left over for a bigger gas opening** at the pack's top.
+- **The upper gas opening blows out right below the shoulders:** no cable, motor or burnable skin behind or above it, and a steel lip that turns the gas backwards (hart).
+- **Brake resistors stay on the left rail.** The shoulder motor is now about 50 mm above them instead of 6.
+
+**Battery plug, latch and frame (coordinator, hart):** in a shake and drop test no signal contact opens for more than 0.1 ms and no power contact for more than 20 microseconds, also with worn contacts, dust and moisture. Frame and latch carry the pack's whole weight, never the contacts. The robot's half of the plug floats and moves with the pack.
+
 ## Top of the torso, one shared interface (draft: skul neck, gryp chuk, rose torso)
 Heights from the chuk's top face, up is plus.
 
