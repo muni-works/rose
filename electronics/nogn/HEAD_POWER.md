@@ -245,12 +245,18 @@ The line carries up to 2 A at 5 to 20 V.
 - **Charging is off in hardware.** A resistor holds the enable pin low and nothing that could drive it is fitted. `R847` would hand control to the module, and `D19`, `R844` and `R845` would let USB-C start a charge. **Fit none of them until hart's pack firmware runs on its board.**
 - **After a trip** it stays off until the enable pin goes below 0.45 V or the input to 0 V.
 - **Agreed with hart:** the pack charger's hardware limit is 1.8 to 2.2 A, so the eFuse must not limit below 2.3 A. Firmware sets the charger to 1.8 A.
-- **If `U19` fails shorted:** `F1` is a Littelfuse 0453004.MR, 4 A, the same part as hart's pack-end fuse. By hart's reading it opens within 5 s at 8 A and breaks 300 A at 32 V DC. Its derating at 70 °C isn't read yet.
+- **If `U19` fails shorted:** `F1` is a Littelfuse 0453004.MR, 4 A, the same part as hart's pack-end fuse. It opens within 5 s at 8 A and breaks 300 A at 32 V DC **[D]**. At 70 °C it carries about 2.9 A continuously, with the usual 25 % margin. That covers hart's 2.2 A, but only just matches the eFuse's highest limit.
 - **The `PACK_CHG` pin is good for about 3 A.** hart can't confirm 8 A for 60 s: Amass doesn't state a signal pin rating.
 - **The lead, fed from the pack,** is protected by hart's pack-end fuse. It is approved but not drawn yet.
 - **Surges:** `D12` is a TVS2200 on USB-C, which TI names for `U12`. It clamps at 27.7 V at most at 24 A and 28 V at 40 A (27 °C) **[D]**. `U12` and `U19` are rated 28 V, so there is no margin at 40 A, and it can slightly exceed 28 V when hot (28.35 V at 35 A, 125 °C).
 - **Nothing we expect on USB-C reaches 40 A [E].** Plugging in applies 5 V: with 1 µH of cable into 10 µF that is about 16 A at most, and it flows into the capacitors. The step to 20 V is ramped by the charger. Unplugging at 5 A leaves about 12 µJ in the cable, under 1 V on the capacitors. A mains surge through a bad charger isn't covered.
 - **`D12` doesn't protect the 12 V path.** See the `V12` risk in [BUCK_12V.md](BUCK_12V.md).
+
+### Losing head pack power
+
+- **The head can lose power with no warning.** hart's pack opens on overcurrent, short circuit, a cell near 3.0 V, or 5 s after its firmware stops. **Software must save state as it goes, not at shutdown.**
+- **Inrush into this board:** 85 µF nominal sits behind `J12`. A sudden 12.6 V connection to discharged capacitors could peak at 55 to 140 A, above 40 A for 8 to 21 µs **[E]**. That is too close to hart's planned 40 A for 30 µs.
+- **It can also ring to 13 to 21 V [E],** ignoring the clamp `D17`. So the pack should ramp its output over about 1 ms, which cuts the inrush to about 1 A.
 
 ## Sources
 

@@ -277,13 +277,14 @@
 [c "C95" "100n" "OR4_CAP" "V12"]
 [cfp "C96" "10u 35V" C1206 "CHG_VIN" "GND"]
 [flag "PF16" "CHG_VIN"]
-;; Charge switch: TPS259474L eFuse (TI SLVSFC9C, RPW), circuit breaker, latches off on overcurrent, blocks reverse current.
+;; Charge switch: TPS259474L eFuse (TI SLVSFC9C, RPW), circuit breaker, blocks reverse current. Latches off on overcurrent up to
+;; about 2x the limit, after 1.1-3.2 ms. A harder short trips in under 500 ns, retries in current limit, and latches when it overheats.
 ;; Limit with 1.27k 1%: about 2.31-2.89 A (audit, from I x R = 2970-3630; TI has no 1.27k row). hart's charger draws up to 2.2 A.
 ;; OVLO 180k/10k: 22.1-23.7 V (abs max 28 V). To clear a latch, EN must go below 0.45 V or CHG_VIN to 0 V.
 ;; CHARGING IS OFF IN HARDWARE: R843 holds EN low and nothing that drives EN is fitted. Fit nothing until hart's pack firmware runs.
 ;;   module control later: fit R847. USB-C turn-on with the module off: fit D19, R844, R845 instead (about 13-14 V).
-;; F1 backs up U19 if it fails shorted: 4 A, opens in 5 s at 8 A, breaks 300 A at 32 V DC (Littelfuse sheet, as read by hart; 70 C
-;; derating not read). Same part as hart's pack-end fuse, which protects the lead from the pack side.
+;; F1 backs up U19 if it fails shorted: 4 A, opens in 5 s at 8 A, breaks 300 A at 32 V DC (Littelfuse 451/453). About 2.9 A
+;; continuous at 70 C with the usual 25 % margin (curve read by hart and the audit). Keep it away from U19's heat. Same part as hart's pack-end fuse, which protects the lead from the pack side.
 [part "U19" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
   #["1" "CHG_EN" "2" "CHG_OVLO" "3" "CHG_PG_1V8" "4" "CHG_PGTH" "5" "CHG_VIN" "6" "CHG_SW" "7" "CHG_DVDT" "8" "GND" "9" "CHG_ILM" "10" "CHG_ITMR"]]
 [part "F1" "Device:Fuse" "0453004.MR 4A" "Fuse:Fuse_Littelfuse-NANO2-451_453" #["1" "CHG_SW" "2" "PACK_CHG"]]
@@ -293,7 +294,7 @@
 [r "R843" "10k 1%" "CHG_EN" "GND"]
 [r "R844" "33k 1% DNP" "VBUS_PD" "CHG_PDSNS"]
 [r "R845" "5.9k 1% DNP" "CHG_PDSNS" "GND"]
-[r "R846" "10k" "+1V8" "CHG_PG_1V8"]
+[r "R846" "100k" "+1V8" "CHG_PG_1V8"]   ;; small on purpose: unpowered, U19 can't pull PG fully low. Ignore PG unless a charge source is present
 [r "R847" "0R DNP" "CHG_ON_1V8" "CHG_EN"]
 [r "R848" "100k 1%" "CHG_SW" "CHG_PGTH"]   ;; PG high above about 10.4 V out
 [r "R849" "13k 1%" "CHG_PGTH" "GND"]
