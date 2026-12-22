@@ -49,12 +49,20 @@ BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
 **So only 0.2 V are left to nerv's 57 V, not 1.1 V. The coordinator doesn't sign below 1 V.** The highest row comes from both channels letting go in the same instant: up to 47 A stop at once, and 0.055 to 0.065 ohm sit in front of the ceramics. With real switching edges (60 to 200 ns) it is 56.6 V.
 
 - **Counted in:** tolerance, drift and offset of the four deciders, delays, capacitance, resistance, 20 to 60 nH to each capacitor, 0.75 V for nerv's diode.
-- **The cable to nerv (added 2026-12-22, `node peaks.ts SEED TRIES ROW nH uF`, calculated, up to 3 seeds, time step checked):** the numbers above leave it out. With 5 to 15 mohm and the current already flowing, highest voltage at the ports:
-  - Capacitance on the motors' side **100 uF or more:** 56.8 V with four new capacitors, 56.7 V with one open, old, -10 C, even with 0.8 uH of cable (limb and brake cable together).
-  - **20 uF:** 56.8 and 56.7 V up to 0.2 uH, 57.1 V with 0.4.
-  - **Only the 2.2 uF on nerv's port:** one open, old, -10 C gives 57.0 V at 0.1 uH, **up to 58.2 V at 0.2 and 58.6 V at 0.4: over the limit.** Four new ones stay at 56.7.
-  - **So this is a condition:** at least 100 uF of motor capacitors on every port that brakes, measured on the real motors. Otherwise capacitors have to go on nerv's side. rose's 120 to 200 mm are about 0.1 to 0.2 uH (estimate), so keep the cables short and plus beside minus.
-  - Not in it: limb cable and brake cable as two separate parts with the port between them, and the changes planned after multisim's run.
+- **With both cables (`chain.ts`, 2026-12-22, calculated, not simulated by multisim or measured):** limb cable 0.3 to 0.8 uH, nerv's port, diode, brake cable 0.1 to 0.2 uH. The motor counts as only 1 uF, because nobody has measured one. 1000 W, one of four capacitors open, the others old, -10 C, highest voltage at nerv's ports:
+
+  | | as drawn | with the planned changes |
+  |---|---|---|
+  | nothing added at nerv | **57.6 V, over the limit** | 56.5 V |
+  | about 20 uF real value added at the port | 56.6 V | **56.1 V, 0.9 V of margin** |
+
+  - Planned changes: R91-R94 0.15 ohm, air coil, and **no start above 0.165 ohm per capacitor.** Nearly all of the gain comes from that start block: with old capacitors in the cold the robot doesn't start.
+  - With the planned changes and 20 uF: four old at -10 C 55.8 V, four new at 20 C 55.3 V. The motors' own terminals see up to 57.5 V, they report a fault at 60.
+  - The added capacitor may have up to 2 ohm (old, cold): port still 56.1 V. **Fixed plan (coordinator, 2026-12-22): it goes on nerv's braking ports, if there is space and the port switches take the inrush.** The motors' own capacitance is extra margin only.
+  - The same 20 uF once at nerv's brake sockets instead of at every port gives the same 56.1 V. But one shorted capacitor there takes down the brake bus and with it all limbs, at a port only that limb.
+  - 3 to 7 seeds for the main cases, finer time step checked. A longer run of 3 ms (fewer tries) gave nothing higher.
+  - An earlier, simpler version with one cable (`peaks.ts ROW nH uF`) gave up to 58.6 V without added capacitance.
+- **nerv's port 6 (turn motor of the neck) sees the braking voltage too:** it hangs on `VBUS48`, and a limb port that is switched on conducts both ways. Braking only starts at 53.3 to 54.6 V at the ports, so **more than 54 V is normal in any strong braking,** with the peaks above on top. Port 5 (head) hangs on the pack's side behind nerv's ideal diode and D45 and doesn't see it.
 - **Not counted in:** voltage steps from the motors' own switching, a tolerance of the 57 V themselves. Above them come the motors: they report a fault at 60 V.
 
 **What brings 1 V** (`margin.ts`, 220 to 300 tries per value, one seed; for after multisim's run, nothing changed yet):
