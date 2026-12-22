@@ -1,0 +1,38 @@
+; internals.loon -- what has to share the inside of the egg, in the fab.loon egg frame.
+; Printed parts come from fab.loon. Everything else is an envelope with its source noted.
+
+[use params [SERVO_X SERVO_Y SERVO_CASE SERVO_SPAN HEAD_R BODY_RX BODY_RZ BODY_TILT NECK_LEN ellipsoid]]
+[use fab [fbox fcyl USB_Z]]
+
+; Hip yaw servos stand in the hip frame pockets with the output shaft down, because the leg
+; hangs below the frame. ASSUMED height: case bottom 4 mm under the plate.
+[let hip-servo [fn [sy]
+  [fbox SERVO_X SERVO_Y SERVO_CASE -4.0 [* sy 34.0] [+ -28.0 [* 0.5 SERVO_CASE]]]]]
+
+; Space the hip roll bracket and servo sweep as the leg yaws, from the frame down to the opening.
+[let leg-sweep [fn [sy] [fcyl 52.0 30.0 -4.0 [* sy 34.0] -54.0 0.0 0.0 0.0]]]
+
+; Neck pivot and head, placed as in model.loon in-head.
+[let NECK_X [* BODY_RX 0.62]]
+[let NECK_Z [* BODY_RZ 0.38]]
+; Neck pitch servo: shafts along y on the pivot, case hanging down. Shaft is 10 mm from the case end.
+[let neck-servo [fn []
+  [fbox SERVO_Y SERVO_SPAN SERVO_X NECK_X 0.0 [- NECK_Z [- [* 0.5 SERVO_X] 10.0]]]]]
+; Head at neutral only, no motion: the most lenient case.
+[let head [fn []
+  [translate [+ NECK_X 10.0] 0.0 [+ NECK_Z NECK_LEN]
+    [rotate 0.0 [- 0.0 BODY_TILT] 0.0
+      [ellipsoid [* HEAD_R 1.1] [* HEAD_R 0.95] [* HEAD_R 0.92] 0.0 0.0 0.0]]]]]
+
+; Panel-mount USB-C extension behind the belly slot: SparkFun CAB-15455, drawing ACCA-2517
+; (flange 26.4 x 8, body 32 long), plus 10 mm for the cable to turn.
+[let usb-cable [fn [] [fbox 42.0 26.4 8.0 -73.0 0.0 USB_Z]]]
+
+; ---- what has to be packed: envelopes, long side first ----
+; hart mini case: battery/fab/mini/fit.json
+[let battery [fn [x y z] [fbox 84.0 88.0 37.0 x y z]]]
+; nerv LV: a TARGET outline. No such board exists; electronics/nerv is 85 x 56 mm and 36-50 V only.
+[let nerv [fn [x y z] [fbox 110.0 46.0 8.0 x y z]]]
+; nogn mini as planned here (100 x 79). electronics/nogn is now 85 x 56 mm.
+[let nogn [fn [x y z] [fbox 100.0 79.0 22.0 x y z]]]
+[let speaker [fn [x y z] [fbox 28.0 28.0 8.0 x y z]]]
