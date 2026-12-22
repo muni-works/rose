@@ -191,6 +191,16 @@ The sit move starts without warning and is over in about the time it takes to re
 - **Why:** if the power goes, the arm falls and the hand may let go. Calculated without braking, 0.35 kg then lands up to 1.7 m from the shoulder with the arm at most 60° outward, and up to 2.2 m from higher up. With braking as calculated it's about 0.8 m. Bouncing and rolling aren't counted.
 - **In tests the load is also tied to the arm with a short cord,** and it's soft or unbreakable.
 - **The rule ends only when both are measured:** the [brake test](BRAKE-TEST.md) has passed for the motor that's really used at J2, and it's known whether the gripper holds on without power.
+- **Until it's measured, assume the gripper lets go** (gryp, 2026-12-22). Nothing in it locks, only friction is left: an estimated 1.1 to 3 times the weight of 0.35 kg. The falling arm pulls harder than that. Largest jolt at the hand, gravity included, simulated in 24 falls per case:
+
+  | fall with 0.35 kg | jolt | pull on the load |
+  |---|---:|---:|
+  | from at most 60° outward, no braking | 8 g | 26 N |
+  | from any pose, no braking | 16 g | 56 N |
+  | from at most 60° outward, braking as calculated | 2.2 g | 8 N |
+  | from any pose, braking as calculated | 4 g | 13 N |
+
+  Hits against the body or the floor aren't in it, and they can be harder.
 - The 1.5 m from the feet stays for empty hands. Where both apply, the larger distance counts.
 
 **Poses to avoid while walking and before a planned sit:** hand low and elbow bent toward the middle of the body. That's all three together:
