@@ -1,17 +1,24 @@
-;; Short mini neck: lock and catch ring in the torso. DRAWING ONLY, DO NOT MAKE: plain round shapes, no gaps between the lugs, no latch, bolt, threads or wires.
+;; Short mini neck: lock and catch ring in the torso. DRAWING ONLY, DO NOT MAKE: plain round shapes, no gaps between the lugs, no springs, coil winding, threads or wires.
 ;; z = 0 is the chuk's top face, up is +z, x is to the side, y to the front. Figures: body/chest-plan/NARROW.md, "Short neck, sizes for drawing".
 ;; In a hard fall the lock leans about the near edge of the lip and the far side squeezes the crush ring. The lip and its legs stand still.
 [let LEAN 0.0]          ; deg, 10.8 is the ring's limit
-[let FRONT 0.0]         ; 0 leans to the side (+x), 1 to the front (+y)
-[let CUT 0.0]           ; 1 cuts everything open along the x axis for the picture
+[let FRONT 0.0]         ; 0 leans to the side (+x), 1 to the front (+y), -1 to the back, where the latch is
+[let TURN 0.0]          ; head's half turned out of the lock, deg. It comes off at 45
+[let PRESS 0.0]         ; latch pressed down, mm. 3 is its stop
+[let BOLT 1.0]          ; 1 while the pads are live: the coil holds it up. 0 without voltage: a spring pulls it down
+[let CUT 0.0]           ; for pictures: 1 cuts everything open along the x axis, 2 along the y axis, through latch and bolt
 [let tube [fn [r0 r1 z0 z1] [difference [translate 0 0 [- z0 1.0] [cylinder r0 [+ [- z1 z0] 2.0]]] [translate 0 0 z0 [cylinder r1 [- z1 z0]]]]]]
 [let disc [fn [r z0 z1] [translate 0 0 z0 [cylinder r [- z1 z0]]]]]
 [let box [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
-[let show [fn [s] [if [> CUT 0.5] [difference [box -90.0 -90.0 -90.0 90.0 0.0 90.0] s] s]]]
+[let show [fn [s] [if [> CUT 1.5] [difference [box 0.0 -90.0 -90.0 90.0 90.0 90.0] s] [if [> CUT 0.5] [difference [box -90.0 -90.0 -90.0 90.0 0.0 90.0] s] s]]]]
 [let PX 33.0]  [let PZ -20.0]
 [let leaning [fn [s] [if [> LEAN 0.01] [rotate 0 0 [* 90.0 FRONT] [translate PX 0 PZ [rotate 0 LEAN 0 [translate [- 0.0 PX] 0 [- 0.0 PZ] s]]]] s]]]
 ;; ---- comes off with the head
-[let head-half [union [tube 33.0 35.0 -9.5 0.0] [union [tube 24.0 33.0 -10.5 -9.5] [union [tube 24.0 25.5 -21.0 -10.5] [union [tube 25.5 31.0 -16.8 -13.6] [disc 25.5 -22.5 -21.0]]]]]]
+[let turned [fn [s] [if [> TURN 0.01] [rotate 0 0 TURN s] s]]]
+[let BOLT-Y 17.0]
+[let head-round [union [tube 33.0 35.0 -9.5 0.0] [union [tube 24.0 33.0 -10.5 -9.5] [union [tube 24.0 25.5 -21.0 -10.5] [union [tube 25.5 31.0 -16.8 -13.6] [disc 25.5 -22.5 -21.0]]]]]]
+;; notch for the latch in the ring's lower edge at the back, hole for the bolt in the floor
+[let head-half [turned [difference [box -5.2 -36.0 -9.6 5.2 -32.0 -6.7] [difference [translate 0 BOLT-Y -23.0 [cylinder 2.7 3.0]] head-round]]]]
 [let bearing [tube 25.0 33.0 -9.5 -1.5]]
 [let turning [union [tube 24.0 25.0 -9.4 14.0] [disc 23.9 -8.0 -6.0]]]
 [let motor-nod [translate 11.25 0 2.7 [cylinder 11.0 47.3]]]
@@ -21,12 +28,20 @@
 ;; No board below the motors: with one there the pins sit 7 mm deeper and the inner tube gets too wide to lean inside the lip
 [let coil [tube 6.0 23.0 -20.5 -15.5]]
 ;; ---- the torso's half of the lock, leans too. Claw rim above the lugs, floor, tube down through the lip, flange under the crush ring
-[let torso-half [union [tube 31.4 33.0 -20.0 -10.6] [union [tube 26.0 33.0 -13.4 -10.6] [union [tube 26.0 33.0 -20.0 -17.0] [union [tube 26.0 27.5 -24.0 -20.0] [union [tube 23.5 27.5 -26.0 -23.5] [union [tube 23.5 25.0 -45.2 -26.0] [tube 23.5 30.5 -45.2 -41.2]]]]]]]]
-[let pins [disc 23.3 -29.1 -22.6]]
-;; ---- stands still: lip with two legs, neck plate with a hole 77 across. Its top is 4 mm under the chuk's face, so the ring stands proud (skul)
-[let leg [union [box -12.0 37.5 -28.0 12.0 46.0 -14.0] [difference [disc 30.0 -29.0 -19.0] [box -12.0 25.0 -28.0 12.0 38.0 -20.0]]]]
+[let torso-round [union [tube 31.4 33.0 -20.0 -10.6] [union [tube 26.0 33.0 -13.4 -10.6] [union [tube 26.0 33.0 -20.0 -17.0] [union [tube 26.0 27.5 -24.0 -20.0] [union [tube 23.5 27.5 -26.0 -23.5] [union [tube 23.5 25.0 -45.2 -26.0] [tube 23.5 30.5 -45.2 -41.2]]]]]]]]
+;; two cheeks at the back guide the latch
+[let cheek [box 6.3 -36.8 -19.9 9.0 -31.0 -11.0]]
+[let torso-half [union torso-round [difference [disc 32.2 -21.0 -10.0] [union cheek [translate -15.3 0 0 cheek]]]]]
+;; latch: one steel piece that slides straight down. Its tongue sits in the notch, its tab ends level with the ring's top
+[let latch [translate 0 0 [- 0.0 PRESS] [difference [disc 33.2 -20.0 1.0] [union [box -5.0 -35.0 -16.0 5.0 -32.5 -7.0] [union [box -6.0 -37.3 -12.0 6.0 -35.3 0.0] [box -5.0 -35.5 -12.0 5.0 -34.5 -10.2]]]]]]
+;; bolt under the head's floor, with room for its coil in the empty tube below the pins
+[let bolt [translate 0 BOLT-Y [- [* 2.0 BOLT] 2.0] [translate 0 0 -30.0 [cylinder 2.5 8.8]]]]
+[let bolt-coil [box -7.0 10.0 -44.0 7.0 21.0 -32.2]]
+[let pins [difference [translate 0 BOLT-Y -30.0 [cylinder 2.7 9.0]] [disc 23.3 -29.1 -22.6]]]
+;; ---- stands still: lip with two legs, neck plate with a hole 77 across. Its top is 4 mm under the chuk's face, so the ring stands proud (skul). A notch at the back leaves room for the latch while leaning
+[let leg [union [box -12.0 38.5 -28.0 12.0 48.0 -14.0] [difference [disc 30.0 -29.0 -19.0] [box -12.0 25.0 -28.0 12.0 39.0 -20.0]]]]
 [let lip [union [tube 28.0 33.0 -28.0 -20.0] [union leg [rotate 0 0 180.0 leg]]]]
-[let plate [difference [disc 38.5 -15.0 -3.0] [box -60.0 -58.0 -14.0 60.0 58.0 -4.0]]]
+[let plate [difference [box -10.0 -42.0 -15.0 10.0 -30.0 -3.0] [difference [disc 38.5 -15.0 -3.0] [box -60.0 -58.0 -14.0 60.0 58.0 -4.0]]]]
 [let crush [tube 28.4 30.4 -41.2 -28.0]]
 ;; ---- nearest metal of the shoulder motors, from rose's box check, 4 mm lower because the chuk stands proud
 [let shoulder [union [box 41.0 -18.0 -24.0 60.0 18.0 -18.4] [union [box 39.0 -18.0 -34.0 60.0 18.0 -24.0] [box 38.0 -18.0 -49.0 60.0 18.0 -34.0]]]]
@@ -46,6 +61,9 @@
 [root [show [leaning coil]] "gold"]
 [root [show [leaning torso-half]] "gold"]
 [root [show [leaning pins]] "pale"]
+[root [show [leaning latch]] "red"]
+[root [show [leaning bolt]] "red"]
+[root [show [leaning bolt-coil]] "dark"]
 [root [show lip] "red"]
 [root [show plate] "pale"]
 [root [show shoulder] "dark"]
