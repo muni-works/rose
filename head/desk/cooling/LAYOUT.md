@@ -244,6 +244,7 @@ The one-piece base can't come off over gryp's ball (r 35, hole r 31.5), so it ge
 - The neck wires cross the hole's edge about 30 mm away from the seam.
 - **Joining:** below the shell, between 12.0 mm down (front posts) and 13.6 mm down (gryp's worst case), with a straight sideways push. Then up as one. Needs a stop or mark at 13 mm.
 - **Coil clamp** on the spine, not on the base: an arm down from the spine's lower ring, at most to r 31. gryp's bundle: four strips on edge, 1.2 thick, 4.6 high, r 27.9 to 29.1, z 33.1 to 37.7. I asked for the end on the -y side at the wire guide instead of the back. Open: the strips have to turn upwards across their wide side.
+- **Coil end, gryp's new leg** (sketch): at x 4 to 8.6 straight up to about z 38.5, outwards under the yaw motor, then up at y -30.7 to -31.9. Clamp on the leg at z 33 to 37, from above. The spine's lower ring needs a notch at x 3 to 9.6. The neck plug may move onto gryp's board, -y first, the old battery plug space on +y as fallback; nogn is asked. Keep both spaces free.
 
 ## Opening the mini, with the rear screws shared
 
