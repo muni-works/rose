@@ -122,7 +122,7 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | Part | What it has to do |
 |---|---|
 | Coils | 5 × Coilcraft XAL7070-103MEC (10 µH, drawn), 5 × XAL7030-472MEC (4.7 µH, planned) |
-| Lab supply | 30 V, current limit 0.1 A, charges the bank through 1 kΩ. **Unplugged for the pulse** |
+| Lab supply | current limit 0.1 A, through 47 Ω, set so that the bank reads 30 V. It may stay connected: if the transistor sticks, it adds only 0.1 A |
 | Bank | 2 × 1000 µF, 63 V, low resistance, plus 4 × 4.7 µF, 100 V ceramic right at the circuit |
 | Resistor | 0.1 Ω, low inductance, must take 1 J in one pulse. **With 30 V it holds the current to about 250 A, even if the transistor stays on** |
 | Transistor | CSD19532Q5B, the same as `Q44`: 100 V, 400 A pulsed **[D]**. With a gate driver chip, on a small copper board |
@@ -145,6 +145,6 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 
 **Safety**
 - 30 V isn't dangerous to touch, but the bank holds about 0.9 J and can throw hot metal. Safety glasses, a clear cover over the circuit, no rings or metal watch.
-- **A 1 kΩ, 2 W resistor stays across the bank for good.** Measure under 1 V before touching anything. It takes about 7 s.
+- **A 1 kΩ, 2 W resistor stays across the bank for good.** Switch the supply off and measure under 1 V before touching anything. It takes about 7 s.
 - Trigger from outside the cover. Nobody reaches in while the bank is charged.
 - Coils out of the oven only with gloves. No robot battery anywhere in this test.
