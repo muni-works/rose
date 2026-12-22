@@ -83,7 +83,7 @@ nerv plans a trip at 14.9 to 16.5 A after about 1.6 s, 0.85 s at the earliest. I
 
 So with 30 % more it can trip. A stumble stays above 32 A for 0.3 s, with a guessed load.
 
-**So the robot only gets up calmly for now.** With 1.2x load, 30 % more for the legs, 54 W for head and nerv without charging, 20 W for idle motors and 60 W for arms and waist, rising in 2 s:
+**So the robot only gets up calmly for now.** With 1.2x load, 30 % more for the legs, 54 W for head and nerv without charging, 20 W for idle motors (up to 18 mA each by the manual would make it about 27 W) and 60 W for arms and waist, rising in 2 s:
 
 | | Whole robot | One leg at 35 V | All motors at 35 V |
 |---|---:|---:|---:|

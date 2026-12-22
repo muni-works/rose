@@ -18,6 +18,8 @@
 
 ## Safety: walk only under an overhead support
 Until the robot is proven to get down safely when its head computer dies, **it walks only under an overhead support that can carry its whole weight.** What that support has to do: [`SUPPORT.md`](SUPPORT.md).
+- **If the head stops in mid-step, the robot falls.** nerv can then only hold or damp the joints; the stored squat needs both feet side by side. The support has to catch it.
+- **This stays so until a way to get down from mid-step is proven.** An idea to simulate later: a short fixed routine on nerv that puts the swinging foot down, brings the feet side by side and then sits, using only what nerv measures itself. Nothing of it exists yet.
 - **The lifting point isn't drawn.** It has to be on the torso frame, for the mini and the full body. It waits for the chest layout.
 - **Never lift the robot by its head.** The neck is made to come apart.
 
