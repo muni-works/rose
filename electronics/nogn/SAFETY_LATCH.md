@@ -186,9 +186,31 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 - `U24`'s "good" pin goes straight to the module's `POWER_EN`, `U19`'s to a module input: a dead chip there can kill the module, not the protections.
 - **`U24` shorted through (2026-12-22):** `Q64` now holds `POWER_EN` low whenever `SYS_PU` is missing, so heat or the latch still stops the module. It only pulls to 0 V, so it suits any input voltage. That low means "off" is to be confirmed with NVIDIA's sheet. A shorted `Q65` or a dead `Q64` isn't noticed in operation.
 - `U12` shorted with a USB-C supply plugged in: up to 20 V on +3V3. That can kill both CAN chips and the heartbeat chip. nerv then sees silence and must stop on silence alone.
-- `U6` shorted: 12.6 V on +5V. `U8` takes 17 V, so +3V3 survives, but both CAN chips don't. Silence again.
+- `U6` shorted: `U45` cuts +5V off (next section). +3V3 goes with it. Silence, ESTOP to stop.
 - **In both cases the ESTOP wire goes to "stop" too,** since 2026-12-22: `Q59` only stays on while the heartbeat chip sends 20 kHz (`C935`, `D43`). A dead chip or a steady voltage on its pin can't hold it. What's left is a `Q59` that is itself shorted; the start test finds that. So nerv's stop no longer rests on its program alone.
 - 48 V on the ESTOP wire kills `Q800` and `R837`. nerv's stop doesn't depend on them, and the start test finds a stuck `Q800`.
+
+## 12 V on the 5 V or 3.3 V rail
+
+**Drawn 2026-12-22, not measured, not read by the audit.** If `U6` or `U7` shorts from input to output, or its coil shorts, up to 13.6 V would reach +5V or the SSD's 3.3 V. Now a TPS259474L sits behind each converter: `U45` and `U46`.
+
+| | `U45`, +5V | `U46`, +3V3_M2 |
+|---|---|---|
+| opens at **[C]** | 5.50 to 5.69 V | 3.55 to 3.67 V |
+| current limit | 2.7 to 3.35 A **[C]**, load 2.2 A at most | 3.96 to 4.84 A **[D]**, load about 3 A |
+| rail's peak, worst corner, switch needs 1.2 µs (TI, typical) **[C]** | 6.0 V | 3.9 V |
+| the same with 3 µs | 6.8 V | 4.9 V |
+| the same with 5 µs | 7.6 V | 6.1 V |
+
+- **Nothing keeps burning:** the switch opens, stays open while the fault is there, and limits the current before that. TI gives no maximum for its time. Bench row 86 measures it. The fan timer takes 7 V, so 3 µs is the limit there. The loudspeaker chips' limit is about 6 V [E, sheet not readable here]; they may die first.
+- **Why behind the converter:** in front of it, the input capacitors alone could lift +5V to about 7 V **[C]**.
+- **The output capacitors are 25 V parts now,** three of 22 µF each, because this side rings up to about 22 V in the fault **[C]**.
+- **Heat and latch cuts reach the rails directly:** `SYS_EN` also switches `U45` and `U46`.
+- **After a single false trip** they may stay off until `SYS_EN` was low once.
+- **Cost at 3 A:** up to 0.14 V on the SSD's 3.3 V. In the worst case 3.12 V are left, M.2 asks for 3.135 V. The 3 A are an estimate.
+- **USB-C chip `U12`:** its 3.3 V supply comes through `D54`. If USB-C's 20 V gets onto that pin, it stops there. `U12` dies. If it then shorts 20 V to ground, only the charger limits the current.
+
+The peaks come from my own short calculation, not from multisim.
 
 ## 48 V on the 12 V rail
 

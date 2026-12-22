@@ -229,32 +229,58 @@
 [flag "PF18" "VMOD_SW"]
 [part "U6" "nxhat:LMR51440" "LMR51440SDRRR 5V0 periph" "nxhat:Texas_DRR0012G_WSON-12_3x3mm"
   #["10" "VSYS_OR" "11" "VSYS_OR" "12" "VSYS_OR" "9" "EN_P5" "6" "GND" "8" "GND" "13" "GND" "1" "P5_SW" "2" "P5_SW" "3" "P5_SW" "4" "P5_BOOT" "7" "P5_FB"]]   ;; PG open: TI allows it
-[r "R34" "100k 1%" "+5V" "P5_FB"]
+[r "R34" "100k 1%" "P5_OUT" "P5_FB"]
 [r "R35" "19.1k 1%" "P5_FB" "GND"]
-[r "R36" "1k" "+5V" "P5_FF"]
+[r "R36" "1k" "P5_OUT" "P5_FF"]
 [c "C40" "22p 50V C0G" "P5_FF" "P5_FB"]
 [c "C42" "100n 16V" "P5_BOOT" "P5_SW"]
 [part "L3" "Device:L" "3.3u XAL6030-332" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
-  #["1" "P5_SW" "2" "+5V"]]
+  #["1" "P5_SW" "2" "P5_OUT"]]
 [cfp "C43" "4.7u 50V X7R" C1206 "VSYS_OR" "GND"]
 [c "C41" "100n 50V X7R" "VSYS_OR" "GND"]
-[cfp "C44" "47u 10V" C1210 "+5V" "GND"]
-[cfp "C45" "47u 10V" C1210 "+5V" "GND"]
+[cfp "C44" "22u 25V X5R" C1210 "P5_OUT" "GND"]
+[cfp "C45" "22u 25V X5R" C1210 "P5_OUT" "GND"]
+[cfp "C966" "22u 25V X5R" C1210 "P5_OUT" "GND"]   ;; 25 V: with U6 shorted this side rings up to 22 V [C]
+;; Cut for the main board's 5 V and 3.3 V M.2 (coordinator: "nothing burns, because the current is limited until the power is cut"). If U6 or U7 shorts from VIN to SW, or the coil shorts, up to 13.6 V comes out here.
+;; U45 opens at 5.50 to 5.69 V, U46 at 3.55 to 3.67 V [C], after 1.2 us (TI, typical, no maximum given: bench row 86). They stay open while the fault is there, because the voltage in front doesn't fall. Two other ways to open: over the current limit for 1.8 ms, and at once from twice the limit.
+;; Feedback stays in front of the switch: behind it, an open switch would drive the converter to full voltage. SYS_EN also switches them, so both cuts reach +5V even if U6 no longer listens.
+;; They can stay open after a single false trip, because release (5.00 to 5.19 V, 3.23 to 3.35 V) lies around the normal voltage. Then the head is off until SYS_EN was low once. Accepted: that's the safe side.
+[part "U45" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
+  #["1" "F5_EN" "2" "F5_OV" "3" "F5_PG_NC" "4" "GND" "5" "P5_OUT" "6" "+5V" "7" "F5_DVDT" "8" "GND" "9" "F5_ILIM" "10" "F5_ITMR"]]
+[r "R1044" "47k" "SYS_EN" "F5_EN"]
+[c "C960" "10n 50V" "F5_EN" "GND"]
+[r "R1045" "36.5k 0.1%" "P5_OUT" "F5_OV"]
+[r "R1046" "10k 0.1%" "F5_OV" "GND"]
+[r "R1047" "1.1k 1%" "F5_ILIM" "GND"]
+[c "C961" "1n 50V C0G" "F5_DVDT" "GND"]
+[c "C962" "2.2n 50V" "F5_ITMR" "GND"]
+;; 1.1k: about 2.7 to 3.35 A [C], the load is 2.2 A at most
 [flag "PF6" "+5V"]
 
 [part "U7" "nxhat:LMR51440" "LMR51440SDRRR 3V3 M.2" "nxhat:Texas_DRR0012G_WSON-12_3x3mm"
   #["10" "VSYS_OR" "11" "VSYS_OR" "12" "VSYS_OR" "9" "EN_M2" "6" "GND" "8" "GND" "13" "GND" "1" "M2_SW" "2" "M2_SW" "3" "M2_SW" "4" "M2_BOOT" "7" "M2_FB"]]   ;; PG open: TI allows it
-[r "R44" "100k 1%" "+3V3_M2" "M2_FB"]
+[r "R44" "100k 1%" "M2_OUT" "M2_FB"]
 [r "R45" "31.6k 1%" "M2_FB" "GND"]
-[r "R46" "1k" "+3V3_M2" "M2_FF"]
+[r "R46" "1k" "M2_OUT" "M2_FF"]
 [c "C50" "22p 50V C0G" "M2_FF" "M2_FB"]
 [c "C52" "100n 16V" "M2_BOOT" "M2_SW"]
 [part "L4" "Device:L" "2.2u XAL6030-222" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
-  #["1" "M2_SW" "2" "+3V3_M2"]]
+  #["1" "M2_SW" "2" "M2_OUT"]]
 [cfp "C53" "4.7u 50V X7R" C1206 "VSYS_OR" "GND"]
 [c "C51" "100n 50V X7R" "VSYS_OR" "GND"]
-[cfp "C54" "47u 10V" C1210 "+3V3_M2" "GND"]
-[cfp "C55" "47u 10V" C1210 "+3V3_M2" "GND"]
+[cfp "C54" "22u 25V X5R" C1210 "M2_OUT" "GND"]
+[cfp "C55" "22u 25V X5R" C1210 "M2_OUT" "GND"]
+[cfp "C967" "22u 25V X5R" C1210 "M2_OUT" "GND"]
+[part "U46" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
+  #["1" "FM_EN" "2" "FM_OV" "3" "FM_PG_NC" "4" "GND" "5" "M2_OUT" "6" "+3V3_M2" "7" "FM_DVDT" "8" "GND" "9" "FM_ILIM" "10" "FM_ITMR"]]
+[r "R1048" "47k" "SYS_EN" "FM_EN"]
+[c "C963" "10n 50V" "FM_EN" "GND"]
+[r "R1049" "20k 0.1%" "M2_OUT" "FM_OV"]
+[r "R1050" "10k 0.1%" "FM_OV" "GND"]
+[r "R1051" "750R 1%" "FM_ILIM" "GND"]
+[c "C964" "1n 50V C0G" "FM_DVDT" "GND"]
+[c "C965" "2.2n 50V" "FM_ITMR" "GND"]
+;; 750R: 3.96 to 4.84 A (TI's table), the load is about 3 A. Costs up to 0.14 V at 3 A and 45 mOhm hot: 3.19 V left of 3.33, 3.12 V with every tolerance, M.2 asks for 3.135
 [flag "PF7" "+3V3_M2"]
 
 ;; +3V3 logic: TPS629210 (SLVSGE0B) from +5V, MODE low = auto PFM, external FB: 0.6*(1+453k/100k) = 3.32 V
@@ -299,7 +325,7 @@
 ;; KiCad's REF0038A land merges pins 20-22, 23-25, 32-33, 34-35; EP 39 = GND, EP 40 = DRAIN (SLVSH93A 10.2)
 [part "U12" "nxhat:TPS25751D" "TPS25751DREFR" "Package_DFN_QFN:Texas_REF0038A_WQFN-38-2EP_6x4mm_P0.4"
     #["23" "VBUS_C" "28" "CC1" "29" "CC2" "26" "GND" "27" "GND" "39" "GND" "40" "PD_DRAIN"
-    "38" "+3V3" "34" "GND" "32" "PD_VBUS5" "2" "PD_3V3" "3" "PD_1V5" "1" "PD_3V3" "4" "PD_1V5"
+    "38" "PD_VIN3" "34" "GND" "32" "PD_VBUS5" "2" "PD_3V3" "3" "PD_1V5" "1" "PD_3V3" "4" "PD_1V5"
     "20" "VBUS_PD" "15" "PD_DRAIN" "30" "PD_DRAIN"
     "9" "PD_SCL" "8" "PD_SDA" "10" "PD_IRQ" "17" "PDC_SCL" "16" "PDC_SDA" "18" "PDC_IRQ"
     "5" "GND" "6" "GND" "7" "GND" "19" "GND" "36" "GND" "37" "GND" "13" "GND"
@@ -314,8 +340,10 @@
 ;; PPHV bulk 47 uF nominal (SLVSH93A 6.4)
 [cfp "C98" "22u 35V X5R" C1210 "VBUS_PD" "GND"]
 [cfp "C791" "22u 35V X5R" C1210 "VBUS_PD" "GND"]
-[c "C77" "100n 16V" "+3V3" "GND"]
-[cfp "C99" "10u 6.3V" C0603 "+3V3" "GND"]
+;; U12's supply through D54: with 20 V shorted onto U12's pin 38, only U12 and the parts on its own PD_3V3 (U11, U13) see it, not +3V3. U12 needs 3.0 V, draws 6 mA plus about 8 mA for U13 and the pull-ups: 0.2 V in D54 leaves about 3.1 V [E], bench row 87.
+[part "D54" "Device:D_Schottky" "STPS3L60U" "Diode_SMD:D_SMB" #["1" "PD_VIN3" "2" "+3V3"]]
+[c "C77" "100n 50V X7R" "PD_VIN3" "GND"]
+[cfp "C99" "10u 35V" C1206 "PD_VIN3" "GND"]
 [r "R60" "2.2k" "+3V3" "PD_SCL"]
 [r "R61" "2.2k" "+3V3" "PD_SDA"]
 [r "R62" "10k" "+1V8" "PD_IRQ"]
@@ -418,7 +446,7 @@
 [c "C947" "100n 50V" "+5V" "GND"]
 [c "C948" "1u 10V" "+5V_S2" "GND"]
 [part "U44" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
-  #["1" "S2_EN3" "2" "S2_OVLO3" "3" "S2_PG3_NC" "4" "GND" "5" "+3V3" "6" "+3V3_S2" "7" "S2_DVDT3" "8" "GND" "9" "S2_ILIM3" "10" "S2_ITMR3"]]
+  #["1" "S2_EN3" "2" "S2_OVLO3" "3" "S2_PG3_NC" "4" "GND" "5" "+3V3" "6" "S2_3V3A" "7" "S2_DVDT3" "8" "GND" "9" "S2_ILIM3" "10" "S2_ITMR3"]]
 [r "R1030" "100k 1%" "+3V3" "S2_EN3"]
 [r "R1031" "75k 1%" "S2_EN3" "GND"]
 [r "R1032" "20k 0.1%" "+3V3" "S2_OVLO3"]
@@ -427,7 +455,9 @@
 [c "C954" "2.2n 50V" "S2_ITMR3" "GND"]
 [r "R1016" "6.65k 1%" "S2_ILIM3" "GND"]
 [c "C949" "100n 50V" "+3V3" "GND"]
-[c "C950" "1u 10V" "+3V3_S2" "GND"]
+[c "C950" "1u 10V" "S2_3V3A" "GND"]
+;; U8 shorted, 5.1 V in: +3V3_S2 stays under 4.0 V even if U44 needs 5 us, 3.73 V at worst with C958 and C959 (multisim). Without this resistor 4.09 V. 44 mV at 0.2 A.
+[part "R1052" "Device:R" "0.22R 1% 0.25W" "Resistor_SMD:R_0805_2012Metric" #["1" "S2_3V3A" "2" "+3V3_S2"]]
 [part "R1017" "Device:R" "15R 5% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "+1V8" "2" "+1V8_S2"]]   ;; 0.12 A and 0.22 W into a short; 30 mV at the 2 mA the level shifters need
 [r "R1018" "100k" "+1V8_S2" "CAN_TX"]   ;; second board: an open contact reads "nothing to send"
 [r "R1019" "100k" "+1V8" "CAN_RX"]   ;; main board: an open contact reads "bus quiet"
@@ -1829,7 +1859,7 @@
 [EcadPlace "C95" -35.00 -205.00 0.0]   ;; parked: larger than before
 [EcadPlace "C96" 47.07 36.97 270.0]
 [EcadPlace "C98" 43.50 37.25 180.0]
-[EcadPlaceBack "C99" 41.24 40.02 0.0]
+[EcadPlace "C99" 280.00 -510.00 0.0]   ;; parked: 1206 now, too large for the old spot
 [EcadPlace "C110" 55.88 32.45 0.0]
 [EcadPlace "C111" 57.66 31.98 270.0]
 [EcadPlace "C112" 45.25 41.50 90.0]
@@ -2465,4 +2495,24 @@
 [EcadPlace "D53" 50.00 -510.00 0.0]
 [EcadPlace "R1043" 60.00 -510.00 0.0]
 [EcadPlace "C959" 70.00 -510.00 0.0]
+[EcadPlace "U45" 80.00 -510.00 0.0]
+[EcadPlace "R1044" 90.00 -510.00 0.0]
+[EcadPlace "C960" 100.00 -510.00 0.0]
+[EcadPlace "R1045" 110.00 -510.00 0.0]
+[EcadPlace "R1046" 120.00 -510.00 0.0]
+[EcadPlace "R1047" 130.00 -510.00 0.0]
+[EcadPlace "C961" 140.00 -510.00 0.0]
+[EcadPlace "C962" 150.00 -510.00 0.0]
+[EcadPlace "U46" 160.00 -510.00 0.0]
+[EcadPlace "R1048" 170.00 -510.00 0.0]
+[EcadPlace "C963" 180.00 -510.00 0.0]
+[EcadPlace "R1049" 190.00 -510.00 0.0]
+[EcadPlace "R1050" 200.00 -510.00 0.0]
+[EcadPlace "R1051" 210.00 -510.00 0.0]
+[EcadPlace "C964" 220.00 -510.00 0.0]
+[EcadPlace "C965" 230.00 -510.00 0.0]
+[EcadPlace "C966" 240.00 -510.00 0.0]
+[EcadPlace "C967" 250.00 -510.00 0.0]
+[EcadPlace "R1052" 260.00 -510.00 0.0]
+[EcadPlace "D54" 270.00 -510.00 0.0]
 ;; ---- end placement

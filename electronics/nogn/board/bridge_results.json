@@ -32,7 +32,7 @@
   "ends": "VWIDE (VIN), WB_SW (SW) | DOCK_PGOOD (PGOOD), WB_BST (BST), WB_COMP (COMP), WB_FB (FB), WB_HO (HO), WB_ILIM (ILIM), WB_LO (LO), WB_RT (RT), WB_SS (SS/TRK), WB_UVLO (EN/UVLO), WB_VCC (VCC)",
   "by": "nogn",
   "safe": false,
-  "why": "48 V then reaches V12: D39 and D47 hold it to 21.5 V at worst (multisim, simulated before this was drawn), U42 trips the latch Q60/Q61, which opens Q44 and keeps it open. 48 V on DOCK_PGOOD stops at R976 and Q801. All parts on V12 and VSYS_OR take 28 V or more now. Not safe until multisim has run the circuit as drawn."
+  "why": "48 V then reaches V12: D39 and D47 hold it to 18.2 V at worst (multisim, as drawn). Q44 opens through the latch Q60/Q61, or through U32's own timer after about 5 ms when the latch does not set, and stays off. 48 V on DOCK_PGOOD stops at R976 and Q801. All parts on V12 and VSYS_OR take 28 V or more now. multisim has run it as drawn. Not accepted by the audit yet."
  },
  "R10": {
   "value": "100k",
@@ -74,7 +74,7 @@
   "ends": "VWIDE (D), WB_SW (S) | WB_HO (G)",
   "by": "nogn",
   "safe": false,
-  "why": "48 V then reaches V12: D39 and D47 hold it to 21.5 V at worst (multisim, simulated before this was drawn), U42 trips the latch Q60/Q61, which opens Q44 and keeps it open. Gate to drain shorted kills U3, same result. Not safe until multisim has run the circuit as drawn."
+  "why": "48 V then reaches V12: D39 and D47 hold it to 18.2 V at worst (multisim, as drawn). Q44 opens through the latch Q60/Q61, or through U32's own timer after about 5 ms when the latch does not set, and stays off. Gate to drain shorted kills U3, same result. multisim has run it as drawn. Not accepted by the audit yet."
  },
  "Q2": {
   "value": "CSD19537Q3 100V LS",
@@ -207,7 +207,21 @@
   "ends": "P5_SW (SW), VSYS_OR (VIN) | EN_P5 (EN), P5_BOOT (BOOT), P5_FB (FB)",
   "by": "nogn",
   "safe": false,
-  "why": "VIN to EN is covered: R985 lets SYS_EN rise to 0.57 V only. VIN to SW: 12.6 V on +5V, both CAN chips die, U8 takes it. Power cuts work. U37 should end run when it can no longer send (bus-off rule), not shown for a dead CAN chip. The 26 V fault is fine now, U6 takes 38 V."
+  "why": "VIN to SW, or L3 shorted as well: up to 13.6 V in front of U45. U45 opens at 5.50 to 5.69 V, or at twice its current limit, and stays open: +5V reaches about 6.0 V at worst with TI's typical 1.2 us, 6.8 V with 3 us [C]. Then +5V is gone and ESTOP goes to stop. VIN to EN: SYS_EN rises to 0.57 V only, and U45 still switches off. Drawn, not accepted by the audit yet, U45's time not measured (bench row 86)."
+ },
+ "R34": {
+  "value": "100k 1%",
+  "ends": "P5_OUT (~) | P5_FB (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "5 V on U6's FB pin, which reads it as too high: U6 stops, +5V gone, ESTOP to stop."
+ },
+ "R36": {
+  "value": "1k",
+  "ends": "P5_OUT (~) | P5_FF (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Only damps the loop. C40 keeps DC away from FB."
  },
  "C42": {
   "value": "100n 16V",
@@ -216,19 +230,40 @@
   "safe": true,
   "why": "U6 can't turn its upper FET on, +5V missing. CAN silent, U8 without input, +3V3 gone, so U37 stops and ESTOP goes to stop."
  },
- "L3": {
-  "value": "3.3u XAL6030-332",
-  "ends": "P5_SW (1) | +5V (2)",
+ "U45": {
+  "value": "TPS259474LRPWR",
+  "ends": "P5_OUT (IN) | +5V (OUT), F5_DVDT (DVDT), F5_EN (EN/UVLO), F5_ILIM (ILM), F5_ITMR (ITIMER), F5_OV (OVLO), F5_PG_NC (PG)",
   "by": "nogn",
-  "safe": false,
-  "why": "The full VSYS_OR, up to 12.6 V, on +5V: U6 limits its current through the coil, and a shorted coil doesn't limit it (audit). So the same as U6 shorted from VIN to SW."
+  "safe": true,
+  "why": "IN to OUT: +5V as normal, the cut is lost. Hidden, matters only together with a dead U6. U43 still protects the second board then. IN to OVLO: 5 V on a pin for 6.5 V, it opens."
+ },
+ "R1045": {
+  "value": "36.5k 0.1%",
+  "ends": "P5_OUT (~) | F5_OV (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "5 V on U45's OVLO pin, which takes 6.5 V: it opens, +5V gone, ESTOP to stop."
  },
  "U7": {
   "value": "LMR51440SDRRR 3V3 M.2",
   "ends": "M2_SW (SW), VSYS_OR (VIN) | EN_M2 (EN), M2_BOOT (BOOT), M2_FB (FB)",
   "by": "nogn",
   "safe": false,
-  "why": "VIN to EN is covered by R986. VIN to SW: 12.6 V on the SSD and through it into the module. Both die, both cuts work. The 26 V fault is fine now, U7 takes 38 V."
+  "why": "VIN to SW, or L4 shorted as well: up to 13.6 V in front of U46. U46 opens at 3.55 to 3.67 V and stays open: +3V3_M2 reaches 3.9 V at worst with TI's typical 1.2 us, 4.9 V with 3 us [C]. The SSD may die at 3 us, nothing keeps feeding it. VIN to EN is covered as with U6. Drawn, not accepted by the audit yet, U46's time not measured (bench row 86)."
+ },
+ "R44": {
+  "value": "100k 1%",
+  "ends": "M2_OUT (~) | M2_FB (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "3.3 V on U7's FB pin: U7 stops, no SSD supply."
+ },
+ "R46": {
+  "value": "1k",
+  "ends": "M2_OUT (~) | M2_FF (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Only damps the loop. C50 keeps DC away from FB."
  },
  "C52": {
   "value": "100n 16V",
@@ -237,12 +272,19 @@
   "safe": true,
   "why": "U7 can't turn on, no SSD supply."
  },
- "L4": {
-  "value": "2.2u XAL6030-222",
-  "ends": "M2_SW (1) | +3V3_M2 (2)",
+ "U46": {
+  "value": "TPS259474LRPWR",
+  "ends": "M2_OUT (IN) | +3V3_M2 (OUT), FM_DVDT (DVDT), FM_EN (EN/UVLO), FM_ILIM (ILM), FM_ITMR (ITIMER), FM_OV (OVLO), FM_PG_NC (PG)",
   "by": "nogn",
-  "safe": false,
-  "why": "The full VSYS_OR, up to 12.6 V, on +3V3_M2: the same as U7 shorted from VIN to SW."
+  "safe": true,
+  "why": "IN to OUT: +3V3_M2 as normal, the cut is lost. Hidden, matters only together with a dead U7. IN to OVLO: it opens."
+ },
+ "R1049": {
+  "value": "20k 0.1%",
+  "ends": "M2_OUT (~) | FM_OV (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "3.3 V on U46's OVLO pin, which takes 6.5 V: it opens, no SSD supply."
  },
  "J11": {
   "value": "USB-C PD in (20 V / 5 A, e-marked cable for 100 W)",
@@ -253,10 +295,10 @@
  },
  "U12": {
   "value": "TPS25751DREFR",
-  "ends": "PD_DRAIN (DRAIN, DRAIN_PAD), VBUS_C (VBUS_IN), VBUS_PD (PPHV) | +3V3 (VIN_3V3), CC1 (CC1), CC2 (CC2), PDC_IRQ (~{I2Cc_IRQ}), PDC_SCL (I2Cc_SCL), PDC_SDA (I2Cc_SDA), PD_1V5 (ADCIN2, LDO_1V5), PD_3V3 (ADCIN1, LDO_3V3), PD_IRQ (~{I2Ct_IRQ}), PD_SCL (I2Ct_SCL), PD_SDA (I2Ct_SDA), PD_VBUS5 (VBUS)",
+  "ends": "PD_DRAIN (DRAIN, DRAIN_PAD), VBUS_C (VBUS_IN), VBUS_PD (PPHV) | CC1 (CC1), CC2 (CC2), PDC_IRQ (~{I2Cc_IRQ}), PDC_SCL (I2Cc_SCL), PDC_SDA (I2Cc_SDA), PD_1V5 (ADCIN2, LDO_1V5), PD_3V3 (ADCIN1, LDO_3V3), PD_IRQ (~{I2Ct_IRQ}), PD_SCL (I2Ct_SCL), PD_SDA (I2Ct_SDA), PD_VBUS5 (VBUS), PD_VIN3 (VIN_3V3)",
   "by": "nogn",
   "safe": false,
-  "why": "20 V on +3V3 kills U37, both CAN chips and U9. It probably also gets onto +5V, backwards through U8, and so to the fan timer, a 7 V part (audit). The temperature cut has its own supply. Power cuts don't depend on +3V3. ESTOP goes to stop, because Q59 needs 20 kHz. +1V8 may rise too. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V."
+  "why": "20 V on its own 3.3 V pin stops at D54 (60 V Schottky), +3V3 only gets its leakage. U12 dies, and U11 and U13 on PD_3V3 with it, all three only serve USB-C. A dead U12 may short USB-C's 20 V to ground: only the charger limits that, to 5 A or a little more. Its data pins to the module's I2C bus sit behind 2.2k to +3V3. Drawn, not accepted by the audit yet."
  },
  "U17": {
   "value": "LM74700QDBVRQ1 PD->CHG",
@@ -536,7 +578,7 @@
   "ends": "CAM_PWR (OUT), V12 (IN) | CAM_DVDT (DVDT), CAM_ILM (ILM), CAM_ITMR (ITIMER), CAM_OVLO (OVLO), CAM_PG_NC (PG), CAM_PWR_EN (EN/UVLO)",
   "by": "nogn",
   "safe": false,
-  "why": "V12 on the camera supply is normal, the LED shows it. V12 on EN goes through R817, 100k, about 0.1 mA towards the module side, and R816 takes most of it. The part takes 28 V, V12 reaches 21.5 V in its worst fault. OVLO opens it at 14.2 to 15.25 V. Not accepted by the audit until multisim has run the circuit as drawn: V12 counts as 28.8 V until then."
+  "why": "V12 on the camera supply is normal, the LED shows it. V12 on EN goes through R817, 100k, about 0.1 mA towards the module side, and R816 takes most of it. The part takes 28 V, V12 reaches 18.2 V in its worst fault (multisim, as drawn). OVLO opens it at 14.2 to 15.25 V. The audit has compared the 28 V with 18.3 V, but not accepted the whole row yet."
  },
  "R1009": {
   "value": "56.2k 1%",
