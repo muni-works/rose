@@ -2,6 +2,8 @@
 
 **Working basis (coordinator, 2026-12-22). The paper work on the split stops here, [BENCH.md](BENCH.md) row 138 decides.**
 
+**hart, gryp and nogn agree on the split. The audit reads it next. One point is open: [the cut-off is too slow by itself](#answers-from-2026-12-22-evening).**
+
 **Proposal, on paper, 2026-12-22. By hand and with [`tools/desk_neck_model.rs`](tools/desk_neck_model.rs), nothing measured. Nothing gets drawn before hart, gryp and nogn agree on one split and the audit has read it.** For the desk only. On the robot nobody is within reach of a powered neck.
 
 **Goal (audit, `DECISIONS.md` on #261, `b565727e`):** 40°/s at most, held by hardware, on both axes. Turning may go to 60 if it pushes with 10 N at most. Steady push 15 N at most on paper, peak 40 N at most, measured. At the nod axis 0.6 Nm at most when the nearest closing spot is at 40 mm, 0.8 from 53 mm. Turning about 1 Nm. The push is gone within 0.5 s. Without power the head doesn't fall. All of it also with a hung program.
@@ -84,6 +86,31 @@
 4. **Low voltage:** at a fixed current the power falls with it, so less force. Too low: the motor lets go, so the head has to stay up without it. **Too high:** at 24 V 10 % more torque than at 20, above that the base's cut-out. **One limit shorted:** the second one in series still holds. **The base's 6 W alone wouldn't:** 49 N at 60 mm turning. The start test checks each limit alone.
 
 **With the head fully balanced** 1 W at the nod gives 14 N steady and 39 N peak at 40 mm. Half balanced 45 N at 40 mm and 39 at 53. Not balanced it doesn't fit at either. All of it hangs on the assumptions above.
+
+## Answers from 2026-12-22, evening
+
+**Decided by the audit:** the head's weight counts in the push. One failed part may lift one limit if a second one holds by itself, they share no part, supply or signal, and every start tests each alone. **Never over 50°/s, everything included,** better a trip at 30, final only once the real head is weighed and swung. **48 V is out for the desk.** Turning: outermost point at 74 mm (skul), so 1.1 Nm at 40°/s at most, 0.7 at 60.
+
+**gryp takes:** centring spring that carries the whole weight (at most about 0.1 Nm left over), slip clutch at the nod, 0.26 to 0.50 Nm, places for the sensors, end stops for turning. **hart:** what the base's supply has to do: 20 V, clamp at about 22, off over 24, 6 W, which also has to start both motors. **nogn:** two limits in series per axis, cut-off, the base's circuit. An upright head weighs in with only 0.18 Nm at 20° (hart), not 0.32.
+
+**Open: the cut-off is too slow by itself.** The tables above only count from the moment it acts. Until then a program that has gone wrong can put the motor's own capacitors into the head. Worst program, 300 µF at 20 V, then emptied with 1 ms **[C]**:
+
+| Highest speed, head of 0.01 / 0.0056 kg·m² | noticed after 1 ms | 3 ms | 5 ms |
+|---|---|---|---|
+| nod, trip at 22°/s, no clutch | 50 / 71 | 67 / 101 | 80 / 122 |
+| nod, trip at 22°/s, clutch 0.5 Nm | 33 / 42 | 40 / 54 | 47 / 66 |
+| turn, trip at 30°/s, no clutch | 57 / 78 | 74 / 108 | 88 / 130 |
+| turn, trip at 30°/s, clutch 0.7 Nm | 42 / 51 | 50 / 66 | 58 / 80 |
+
+- **Without a clutch neither axis stays under 50.** With one the nod does if the cut-off notices within about 1 ms, or within 5 ms if the head is as heavy as 0.01.
+- **So turning probably needs a clutch as well,** or the audit judges it by the peak force alone. That's for gryp and the audit.
+- What decides it: the motor's capacitors (row 138) and the head's real inertia.
+
+**gryp's nod, 0.34 Nm at the winding:** 0.8 W at 20°/s, 0.9 at 40, plus electronics. Cold and stuck that gives 0.49 to 0.53 Nm, up to 0.66 with 0.5 W of doubt about the electronics. The clutch then holds it at 0.50.
+
+**The 20 V supply fails and lets 48 V through:** the base's separate cut-out opens over 24 V. My limits let through so little that a motor's 300 µF take several ms to get from 20 to 24 V. If the cut-out fails too, the head switches both motors off by itself: seat says desk, supply over 24 V. To be shown on the bench with the converter shorted.
+
+**No torque without power, so the head must not fall:** gryp's spring does that. **Without the spring this split isn't allowed.**
 
 ## First to be measured, before anybody draws
 
