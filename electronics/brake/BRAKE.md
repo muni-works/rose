@@ -262,10 +262,26 @@ On paper only, goes into the circuit after multisim's run. **Two plus and two gr
 - **While walking** a contact that opens stays unnoticed until the next braking. The other one carries everything until then, so ending braking takes two failed contacts.
 - `BRK_STAT` 72 % (nerv's choice): one contact open. Finish the step, sit, no new start. A failed channel goes first and sends its own value.
 - **When (nerv):** after the start code and 5 s of beeps the ports come on, then this test, then the motors. If it fails, all ports go off. The rest of the self-test runs earlier with the ports off.
-- **How U20 tells the two tests apart (proposal to nerv):** by the length of the pulse on `BRK_TEST`, about 10 ms for the self-test, about 50 ms for the plug test. nerv enables the motors only after it has seen 20 % and then 35 % following the long pulse.
+- **How U20 tells the two tests apart (agreed with nerv, 2026-12-22, not written yet):** by the length of the pulse on `BRK_TEST`, about 10 ms for the self-test, about 50 ms for the plug test, at least 2 s apart. nerv enables the motors only after it has seen 20 % and then a fresh 35 % following the long pulse.
+  - U20 measures the length first, so the test starts when the line goes low again. *Proposed limits:* 5 to 20 ms = self-test, 35 to 70 ms = plug test.
+  - **High for more than 100 ms = stuck line (nerv's rule):** no test and no 35 %. U20 sends 20 % for as long as it lasts, and after it until a valid test has passed. Failed channel, 72, 8 and 90 % go first.
+  - Any other length: no test, and no 35 % until a valid test has passed.
 - **Open:** the amplifiers on the plus side have to take the full bus, 93.6 V for a short time (no part chosen, no sheet read); U20 needs four more measuring inputs, and it has none free; whether it catches 0.2 ms cleanly.
 
-**audit's reading (2026-12-22): no single contact and no single part on this board ends braking. One thing still could: a single 2x2 plug at nerv.** If its latch breaks or it isn't pushed in fully, all four contacts can go together, also after a good test. Help: a latch that is visibly closed, the cable fixed close to the plug, a pull test at assembly. Two separate plugs would solve it. **Decided (coordinator, 2026-12-22): one secured plug is accepted in the overhead support only. Free walking needs two separate plugs at nerv.** nerv plans the space for both from the start.
+**audit's reading (2026-12-22): no single contact and no single part on this board ends braking. One thing still could: a single 2x2 plug at nerv.** If its latch breaks or it isn't pushed in fully, all four contacts can go together, also after a good test. Help: a latch that is visibly closed, the cable fixed close to the plug, a pull test at assembly. Two separate plugs would solve it. **Decided (coordinator, 2026-12-22): both XT30 at nerv from the first build on, in the overhead support too. nerv doesn't start if either is missing or open.** Each cable has its own clip, so one loose clip can't free both plugs. The shaking test in the support checks the clips.
+
+**Can a brake plug be swapped with another 48 V plug? (read from the circuits and parts lists 2026-12-22, not tried with real plugs)** The sockets on both boards are female, so a brake cable is male at both ends. nerv's limb ports and the RobStride motors are male, so limb cables are female at both ends.
+
+| Swap | What happens |
+|---|---|
+| The two brake plugs with each other | nothing: same bus, same contacts |
+| Brake cable into a limb port or a motor | doesn't fit, both male |
+| Limb cable into a brake socket | doesn't fit, both female |
+| Brake cable into the **loose end of a limb cable** | **may fit** (Amass: the 2+2 type fits other XT30). + meets + if both cables are wired right. The motor on it gets the brake bus but no CAN, or the brake board hangs on a limb port. Either way a motor is missing on CAN or a brake contact is open: **no start** |
+| Battery, neck, waist | doesn't fit: XT90 and Molex Nano-Fit |
+
+- **This needs nerv to enable no motor until every motor on its list has answered.** Asked nerv to write it down.
+- **A brake cable pulled at one end has live pins at the other:** from this board's capacitors, or from nerv's precharge (2.35k) whenever the pack is plugged in. So only with the pack unplugged and the bus below 5 V. Turning the sockets round would be worse: the brake cable would then fit limb ports and motors.
 
 **What the test has to do as well (audit):**
 - compare the sum of a pair with what the bus's rise calls for, and plus with ground, so equal faults on both contacts show
@@ -324,9 +340,11 @@ For work in the overhead support. **Not usable yet: the board, the plug and the 
 
 | | Check | Checked by, date |
 |---|---|---|
-| [ ] | Both brake plugs at nerv pushed in fully (with a single plug: **latch visibly closed**) | |
+| [ ] | Brake cables measured before they are plugged in: + to +, - to -, no short | |
+| [ ] | Both brake plugs at nerv pushed in fully, **each with its own clip** | |
+| [ ] | No loose limb cable end near the brake plugs (they may fit each other) | |
 | [ ] | **Pull test** on each plug with its clip closed: it doesn't move (force open) | |
-| [ ] | Cable **fixed right beside the plug**, no pull on the contacts | |
+| [ ] | Each cable **fixed right beside its plug**, no pull on the contacts | |
 | [ ] | Both XT30 on the brake board fully in, cables fixed | |
 | [ ] | Four wires of the same length and size | |
 | [ ] | Resistor wires insulated twice, fixed at both ends, nowhere near bare metal | |
@@ -344,7 +362,7 @@ For work in the overhead support. **Not usable yet: the board, the plug and the 
 
 nerv keeps the full list (`electronics/nerv/STATUS.md`).
 
-- **Two separate brake plugs at nerv, both fitted.** One plug isn't accepted (coordinator, 2026-12-22)
+- Both brake plugs at nerv fitted, as from the first build on, and their clips have passed the shaking test in the support (coordinator, 2026-12-22)
 - Cam's decision about the single failures that drop the robot, see the table above
 - A check of the plug contacts while standing with the motors on: today test pulses are forbidden then. Looked at again with audit once the board has been measured in the support (coordinator)
 
