@@ -813,3 +813,14 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - **Weight with and without a cell, by hand, steel 1.0 mm:** tray about 120 g, gas way about 80, cell 40. Of the 200 g of steel about 100 come from going from 0.5 to 1.0 mm. A head without a cell only needs none of it for safety. Open with the coordinator: carry it in both, so fall and balance figures hold for both, or leave it out and test that head on its own.
 - **Head swap and the nod motor's plug:** both neck motors come off with the head, the swap only opens the contacts at the lock. The nod motor's plug is opened for service only.
 - **Nod motor's electrical power is open.** The 1.1 A at 48 V (53 W) is withdrawn by gryp, too low for a stuck motor. Do not use it.
+
+**Weight of the new head (`mass3.rs`), with the nod motor, without turn motor, neck tube, holder and lock (gryp). Partly guessed, nothing weighed:**
+
+| | Expected | Range | Balance point over the chest's skin | Part that nods | Holding the nod, at most |
+|---|---:|---|---:|---:|---:|
+| **First heads:** tray, gas way, block or cell | **1,160 g** | 880 to 1,490 | 99 mm | 920 g | 0.21 Nm |
+| **If the cell is dropped for good** | **920 g** | 690 to 1,170 | 90 mm | 680 g | 0.12 Nm |
+
+- **Coordinator, 22 December:** tray, gas way and block stay in all first heads, cell or not, so there is one head to test. If Cam rules the cell out for good, all 240 g come out in one change.
+- **The nod motor's 1.1 A does not count.** Whoever used it has to use gryp's new figure.
+- **Gas way, audit's rule now as a pressure:** middle half or any half covered, never over 0.2 bar in the bad case, everything round it holds twice what it can get to. Needs an acting area of 4.2 cm2, about 4 are there by estimate. Walls: 300 C at full pressure under 1 s, 600 C in front of the cell's ends for 30 s with hardly any. About 1.1 mm plain or 1.0 with beads (hart, strength at 300 C to be looked up). Cold test of tray, seams and glands at about 1 bar. Air test without a cell: blow in at the cell's place, pressure against flow.
