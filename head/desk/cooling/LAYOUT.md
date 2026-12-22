@@ -348,3 +348,5 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 **Weight (`minimass2.rs`):** 1.09 kg expected, 0.92 to 1.30, balance point x -10, y -1, z 84. gryp and rose design with 1.30 until parts are weighed.
 
 **USB-C, recovery pinhole, microphone switch:** Cam decides from `portpic.rs`'s picture. Assumed until then: back, z 49, USB-C at y 0, pinhole y -13, switch y +30.
+
+**Pack, offered to hart (22 Dec, `putin2.rs` logic with the exported mesh, plain boxes):** middle cell at x 0.5 instead of 0.1; leg ends at z 41.5, so 1.7 mm to the base, about 0.4 in the worst case. The box may grow forwards to x 10 at y -27 to 30, z 117 to 126.5: still 1.5 mm on the way in. Longer at +y by 1 mm leaves 1.2, by 2 mm less than 1.0. Upwards no, plug from z 128.
