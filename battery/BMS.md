@@ -104,11 +104,11 @@ The pack never surprises the bus.
 |---|---|---|
 | empty, or the weakest cell low | `discharge_limit_A` falls for minutes, then `sit_now` | **60 s or more** |
 | cells too hot | a 5-minute heat warning, then `sit_now` at 48 °C | **60 s or more,** then off at 50 °C (Coordinator). From 55 °C at once |
-| pack's processor hung | its messages stop. nerv counts 300 ms | **20 s at least, under 24 s** (decided, once lymb has confirmed the arms' time; was 40 s) |
+| pack's processor hung | its messages stop. nerv counts 300 ms | **20 s at least, under 24 s** (decided; was 40 s). The robot's worst case is 14 to 16 s, by lymb's and nerv's estimates |
 | more than 28 A | `overload`, within about 0.5 s | **about 4 s, from the 28 A on.** Going under 27 A cancels it |
 | average over 60 s too high | `overload` at 27 A | off at 28 A, depends on the load |
 
-- **60 s is provisional:** it has to be at least 1.5 times putting a load down plus sitting. lymb and rose are giving those times. 60 s at 15 A cost about 5 % of the charge.
+- **60 s is provisional:** it has to be at least 1.5 times putting a load down plus sitting, so 21 to 24 s. **Decided: 10 s after the warning both arms are down, load put down or not,** then the robot sits. The gripper may let go if there's nowhere to put it, hand as low as it gets, never over a person. 60 s at 15 A cost about 5 % of the charge.
 - **During the 60 s the pack goes on allowing 23 A for 4 s and 15 A otherwise,** so the robot can sit (nerv: 21 to 23 A at the peak). Only then the limit goes to 0 and the FETs open. If the robot reports that it sits, sooner.
 - **For overload no warning can be long enough to sit.** The answer to it is less current, within 3 s.
 
@@ -116,7 +116,7 @@ The pack never surprises the bus.
 
 **Drawing**
 - **26 A for as long as it likes, at most 4 s above it, at most 1 s above 38 A, never more than 55 A.** Less when empty, old or cold.
-- **New: the limit keeps nerv's input at 35 V or more,** and at 33 V for 0.3 s only after the bench test nerv and nogn asked for. The table in `PROTECTION_REVIEW.md` ("Falling limit") allows 2.7 V a cell, so **31.9 V** at nerv, too low for nerv and the head. It stays only as the cells' own limit.
+- **New: the limit keeps nerv's input at 35 V or more.** Later 33 V, see "Two sets of levels" below. The table in `PROTECTION_REVIEW.md` ("Falling limit") allows 2.7 V a cell, so **31.9 V** at nerv, too low for nerv and the head. It stays only as the cells' own limit.
 
   | pack at rest | new, warm (157 mΩ) | aged, 10 °C or more (243 mΩ) | 0 to 10 °C (723 mΩ, a guess): no walking |
   |---|---|---|---|
@@ -131,7 +131,7 @@ The pack never surprises the bus.
   (rest voltage − 35 V) / (1.15 × resistance + 10 mΩ for lead, FETs and fuse). 157 and 723 mΩ are 13 and 60 a cell, 243 is 20.
 - **So `sit_now` comes while the sit's 23 A are still possible:** at 39.8 V at rest new and 42.1 V aged, half a volt of it for the 60 s (estimate). That replaces 36.0 and 38.0 V as the point where the robot has to be sitting. Walking stops at 42.1 and 45.8 V as before.
 - **No limit from the pack (no message):** nerv may go on with its last value for 300 ms, then sit with at most 23 A in all, so about 19 A for the motors. **24 A isn't safe then:** an aged pack at 42 V only allows 24 A in all.
-- **Lowest voltage at nerv's input with a healthy pack and the robot inside its limit: 35 V, later 33 V for 0.3 s.** Aged, cold and nearly empty too, because the limit falls instead. **At the pack's own plug a few tenths more.** If the measured resistance is off by more than the 15 %, lower: 31.9 V is the floor the cells set.
+- **Lowest voltage at nerv's input with a healthy pack and the robot inside its limit: 35 V, later 33 V and 32 V while sitting down.** Aged, cold and nearly empty too, because the limit falls instead. **At the pack's own plug a few tenths more.** If the measured resistance is off by more than the 15 %, lower: 31.9 V is the floor the cells set.
 
 - **What sitting earlier costs, read off the public P50B curve, ±3 points:**
 
@@ -140,7 +140,20 @@ The pack never surprises the bus.
   | new, 39.8 instead of 36.0 V | 24 % | 9 % | **15 % of a charge** |
   | aged, 42.1 instead of 38.0 V | 39 % | 17 % | **22 %** |
 
-  **Walking loses nothing by it,** because it stops at 42.1 and 45.8 V anyway. Standing and arm work lose it. The walking limits themselves already contain the 35 V: with 33 V for stumbles walking gains about 3 minutes (20 to 23 new, 9 to 12 aged). nerv is asked where the 35 V come from.
+  **Walking loses nothing by it,** because it stops at 42.1 and 45.8 V anyway. Standing and arm work lose it. The walking limits themselves already contain the 35 V: with 33 V walking gains about 3 minutes (20 to 23 new, 9 to 12 aged).
+- **Two sets of levels (Coordinator, 2026-12-22).** Only a head without charged cells needs the 35 V (nerv). With charged cells in the head nerv takes 33 V walking and getting up, 32 V sitting down.
+
+  | pack at rest | set A: 35 V | set B: 33 V, sitting 32 V |
+  |---|---|---|
+  | `sit_now`, new / aged | 39.8 / 42.1 V | **36.9 / 39.2 V** |
+  | walking stops | 42.1 / 45.8 V | 40.1 / 43.8 V |
+  | getting up allowed from | 41.3 / 44.0 V | 39.3 / 42.0 V |
+  | charge left at `sit_now` | 24 / 39 % | about 13 / 22 % |
+  | **cost for standing and arm work, against 36.0 / 38.0 V** | 15 / 22 % of a charge | **about 4 / 5 %** |
+
+  - **A is the start and the fallback.** B counts only after nerv's bench row 82 has passed, and only while nerv tells the pack that the head's cells can carry it. Message missing for 1 s, cells empty, cold or not there: A. *Proposed:* one bit in 0x370, with a running number.
+  - **If the head's cells drop out while the pack is already between the two sets,** `sit_now` comes at once. The head may then go dark during the sit, and nerv sits the robot down alone. That takes two things at once, an almost empty pack and a failed head pack.
+  - B stays above the cells' own floor (31.9 V at nerv), by 0.1 V only while sitting. So B needs the pack's real resistance measured first.
 - **When normal walking reaches 48 °C, by hand:** 11 A warms the cells by 1.0 to 1.3 K a minute new, 1.6 to 1.9 aged. With cells at room temperature at the start, a whole walk down to the voltage limit (20 min new, 9 aged) fits **up to about 22 to 28 °C new and 31 to 34 °C aged.** Above that heat ends the walk first. A pack that comes warm off the charger has less.
 
 **Charging back (braking)**
