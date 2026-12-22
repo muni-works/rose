@@ -10,7 +10,7 @@ Status: design stage, unbuilt. The STLs/3MFs generated on `mew` are **not** prin
 
 | Spec | `skul mini` | `skul pro` |
 | --- | --- | --- |
-| Role | Desk agent head (`1.0×`) | Full-size Rose humanoid head (`1.45×`) |
+| Role | Head for the desk and for the mini body (`1.0×`); body neck joint not settled | Full-size Rose humanoid head (`1.45×`) |
 | Shell envelope (W × D × H) | `127.2 × 106.0 × 123.9 mm` (flat base `z = 33.0`) | `184.5 × 153.8 × 182.5 mm` (flat base `z = 45.0`) |
 | IPD | `44.0 mm` | `64.0 mm` |
 | Camera bore (now) | `Ø9.4 mm` | `Ø11.0 mm` |
