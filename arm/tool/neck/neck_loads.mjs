@@ -30,10 +30,10 @@ console.log(`turn motor, robot on its side: ${f(gravity(HEAVY, 45))} N m; body l
 const CLAW = 33, SEAM = -0.027, SEAT = -0.057, CLAWS = -0.051, JOINT = 0.0045 // skul z of each plane (m); torso z = skul z + 563 mm
 const HITS = [['at its centre', 0.121], ['low on the head', 0.045]], W = HEAVY * g
 console.log(`knock on the claws: ${f(W * (0.121 - CLAWS))} N m per g, 6061 claws yield at ${f(CLAW / (W * (0.121 - CLAWS)), 1)} g`)
-// Shear pins: 6 radial pins, 1.6 mm, 1100-H14 aluminium, single shear at r 23 mm. A side knock loads them along the neck axis.
+// Shear pins: 6 radial pins, 1.6 mm, 1100-H14 aluminium, single shear at r 21.4 mm (30 deg cone). A side knock loads them along the neck axis.
 // 75 MPa shear and +/-14 % are handbook-type values, not measured. Weakest direction M = 3 r F, strongest 3 r F / cos 30.
-const F1 = 75 * Math.PI * 0.64, MID = 3 * 0.023 * F1, LOW = MID * 0.86, HIGH = MID * 1.14 / Math.cos(30 * rad)
-console.log(`shear pins: ${F1.toFixed(0)} N each; bending ${f(MID, 1)} N m, lowest ${f(LOW, 1)}, highest ${f(HIGH, 1)}; straight pull ${(6 * F1 * 0.86).toFixed(0)} N lowest; twist ${f(6 * 0.023 * F1 * 0.86, 1)} N m lowest`)
+const F1 = 75 * Math.PI * 0.64, MID = 3 * 0.0214 * F1, LOW = MID * 0.86, HIGH = MID * 1.14 / Math.cos(30 * rad)
+console.log(`shear pins: ${F1.toFixed(0)} N each; bending ${f(MID, 1)} N m, lowest ${f(LOW, 1)}, highest ${f(HIGH, 1)}; straight pull ${(6 * F1 * 0.86).toFixed(0)} N lowest; twist ${f(6 * 0.0214 * F1 * 0.86, 1)} N m lowest`)
 const G1 = W * (0.121 - JOINT)
 console.log(`they see ${f(G1)} N m per g sideways: let go at ${f(LOW / G1, 1)} to ${f(HIGH / G1, 1)} g. Robot on its side with the motor at 2 N m: ${f(G1 + 2)} N m; 2 g: ${f(2 * G1)}; 5 g shaking: ${f(5 * G1)}`)
 for (const [n, z] of HITS) { const F = HIGH / (z - JOINT); console.log(`highest pins, hit ${n}: ${F.toFixed(0)} N sideways; seam ${f(F * (z - SEAM), 1)}, claws ${f(F * (z - CLAWS), 1)}, flange ${f(F * (z - SEAT), 1)} N m`) }
@@ -49,5 +49,11 @@ for (const [n, M] of [['robot on its side + 2 N m', (G1 + 2) * 1.0 + W * (JOINT 
 for (const [n, F, z] of [['highest pins, centre hit', HIGH / (0.121 - JOINT), 0.121], ['highest pins, low hit', HIGH / (0.045 - JOINT), 0.045], ['jammed, 10 g', JAM, 0.121]]) { const M = F * (z - 0.01) / 2 * 1000; console.log(`${n.padEnd(26)} legs ${f(M / (4 * 14 ** 2 / 6), 0)} and ${f(M / (3 * 12 ** 2 / 6), 0)} MPa; worst bearing ${f(F * (z + 0.022) / 0.012 + F / 2, 0)} N`) }
 // Leaf spring 17-7PH 0.75 x 4, about 14.8 mm between its end lands, pressed in the middle
 for (const d of [0.3, 0.35, 0.6]) console.log(`leaf pressed ${d} mm: ${(48 * 200000 * (4 * 0.75 ** 3 / 12) * d / 14.8 ** 3).toFixed(0)} N each, ${(6 * 200000 * 0.75 * d / 14.8 ** 2).toFixed(0)} MPa`)
-// Tether: 30 mm of slack, head already moving at v when the pins let go, stops over x (straight-line stretch)
-for (const v of [0, 2]) { const E = x => HEAVY * (v * v / 2 + g * (0.03 + x)); console.log(`tether, ${v} m/s: ${f(E(0.02), 1)} J, ${(2 * E(0.02) / 0.02).toFixed(0)} N if it stretches 20 mm, ${(Math.sqrt(2 * E(0) * 5.5e5)).toFixed(0)} N in 100 mm of 1.5 mm steel rope`) }
+// Tether: folded strap in the middle of the pin joint. Its stitching tears at TEAR over STROKE, then the strap itself holds.
+const TEAR = 650, STROKE = 0.03, BODY = 57 * g, STIFF = 6.7e5 // N, m, N, N/m (nylon strap, guess)
+console.log(`strap tears at ${TEAR} N: stops the head from ${f(Math.sqrt(2 * (TEAR - W) * STROKE / HEAVY), 1)} m/s; 2 m/s uses ${(HEAVY * 2 / (TEAR - W) * 1000).toFixed(0)} mm. Head tipping on the cup's edge: ${f(TEAR * 0.025, 1)} N m at the joint, claws up to ${f(TEAR * 0.025 / (0.045 - JOINT) * (0.045 - CLAWS), 1)}, flange ${f(TEAR * 0.025 / (0.045 - JOINT) * (0.045 - SEAT), 1)}`)
+console.log(`robot lifted by the head: ${BODY.toFixed(0)} N hanging. Pins break at ${(6 * F1 * 0.86).toFixed(0)} N or more`)
+for (const v of [0.3, 0.5]) { const left = Math.max(0, 57 * v * v / 2 - (TEAR - BODY) * STROKE); console.log(`  dropping at ${v} m/s when they break: ${left ? 'stitching used up, strap sees ' + (BODY + Math.sqrt(BODY ** 2 + 2 * STIFF * left)).toFixed(0) + ' N' : 'stops within ' + (57 * v * v / 2 / (TEAR - BODY) * 1000).toFixed(0) + ' mm'}`) }
+// Stops: motor at full torque by fault, plus a head arriving at 5 rad/s. Rubber pads 1.1 and 2 mm
+const IN = HEAVY * (R * R + 0.4 * 0.09 ** 2)
+console.log(`tilt stop: RS00 at 14 N m gives ${(14 / 0.023).toFixed(0)} N, finger ${(14 / 0.023 * 6 * 6 / (3 * 100)).toFixed(0)} MPa; head at 5 rad/s carries ${f(IN * 25 / 2)} J. Turn stop: EL05 at 6 N m gives ${(6 / 0.03).toFixed(0)} N`)

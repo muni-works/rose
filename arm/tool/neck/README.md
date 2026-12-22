@@ -145,3 +145,7 @@ Rerun with `node neck_motion.mjs 12` (seat 12 mm deeper). It needs `VCAD`, and `
 - Bench test: `CONTACT-TEST.md`. Not run.
 - Not drawn: screws to the flange, leaf springs, wire strain relief.
 - Rose mini isn't covered: its neck bore is Ø46.
+
+## For the build docs
+- **Do not lift the robot by its head.** Put this on a label too. What happens if someone does: [NECK-LAYOUT.md](NECK-LAYOUT.md#nobody-should-lift-the-robot-by-its-head).
+- What to measure and test first: [BENCH.md](BENCH.md).
