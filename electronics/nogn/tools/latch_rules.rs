@@ -425,8 +425,8 @@ pub fn sw_hold(c: &Chip, q: &Q1Probe, close: bool) -> bool { !close || c.held() 
 /// An open CHUK_EN looks like NoRail and counts too, a good run takes it back. A healthy head on an almost empty robot isn't counted: it doesn't start under START48_MV, and after a dip under STEADY_MV nothing counts until 48 V was over V48_MV again.
 /// **Written before Q44 closes** (coordinator: a reset must not give new tries): Try first, then Failed or Void. A Try still open after a reset counts as failed, see Log::ops. Without a readable Try Q44 stays open, see Log::trying.
 /// Cleared under STARTS by PROOF of running on 48 V: that is the converter's proof, and it takes back a contact flicker the reading didn't see. At STARTS only by service, somebody has to look at the board. The pack's button clears nothing here.
-/// **Provisional until audit and multisim have checked the short that only conducts above about 20 V and Q44's safe area. If either isn't shown harmless, it goes back to 3** (coordinator, 2026-12-22). Everything takes the number from here.
-pub const STARTS: u8 = 10;
+/// **Three since 2026-12-22.** The coordinator allowed ten only if the short that conducts above about 20 V and Q44's safe area are shown harmless. The first isn't (audit). Everything takes the number from here.
+pub const STARTS: u8 = 3;
 pub const VOID: u32 = 1_000; // V12 has stood this long: the start worked
 pub const PROOF: u32 = 360_000; // running this long on 48 V clears it: failures further apart are fewer than ten an hour anyway (audit)
 pub const STEADY_MV: u32 = 29_800; // U32 switches off at 28.9 V at the latest, the reading is 3 % off: over this Q44 stays on (audit)
