@@ -51,7 +51,7 @@ max 139 × 81 × 168 mm. These replace the DESIGN.md / shop-draft sizes for the 
 | item | qty for 2 + 2 of each pack | note |
 |---|---|---|
 | Molicel P50B | 2·(2+12+24)+10 spare = 86 | matched lots |
-| hart-bms-lv rev C PCBA (head/mini) | 5 + 5 | JLCPCB; head charger fitted, mini DNP |
+| hart-bms-lv rev C PCBA (head/mini) | 5 + 5 | **DO NOT ORDER, on fab hold (see `electronics/hart-bms-lv/fab/FAB_README.md`)**; JLCPCB; head charger fitted, mini DNP |
 | hart-bms-hv (pro/max) | — | schematic only; no layout or fab yet |
 | Amass AS150U pairs | 8 | |
 | MIDI 58 V 100 A / 150 A + holders | 3 / 3 | |

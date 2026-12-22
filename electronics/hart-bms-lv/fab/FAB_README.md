@@ -1,5 +1,13 @@
 # hart-bms-lv rev C — Fabrication & Assembly Package
 
+> **DO NOT ORDER hart-bms-lv rev C, either variant (head or mini). On fab hold since 2026-12-22.**
+> **Safety issue, not just a dead board:** the SWD pad row `J4` sits on top of `U1`'s pins and shorts the pins that drive the protection FETs: `AFE_CHG` to `+3V3` and `AFE_DSG` to `GND`. `AFE_FUSE`, which fires the backup chemical fuse, is shorted to `SWDIO`. Pack protection can't be trusted. Don't connect cells to a board built from these files.
+> - KiCad 10.0.9 DRC (zones refilled) finds 14 shorts, all between overlapping pads: seven are `J4` on `U1`; the rest are `J1`/`SW2`, `R37` and `Y1` on `TP_B2`, `R34`/`D2`, and `D8`/`D10`/`D11`/`D12`. It also finds 65 unconnected items, 15 courtyard overlaps, 15 hole-to-hole errors, 4 copper-to-edge errors and 3 clearance errors (`J4` on unused `U1` pins).
+> - `CELL_P` carries the full pack current from the cells to `F1` (10 A fuse on head, 20 A on mini), but it has no pour: only ten 0.09 mm tracks and 5 vias. Its inner-layer sections suit about 0.3 A (IPC-2221, 20 °C rise, 1 oz, calculated).
+> - The Gerber zip carries the shorts: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
+>
+> Lift this only when the placement and power copper are fixed in the loon, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
+
 Generated directly from `hart_bms_lv.kicad_pcb` via pure-Rust `fab_export` (RS-274X Gerbers, Excellon 2 drill, variant BOM/CPL).
 
 ## Board & JLCPCB stackup settings
