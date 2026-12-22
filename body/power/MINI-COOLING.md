@@ -127,7 +127,7 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
 - Slots: 5 mm wide at most, with a lip and a coarse filter, and nothing live straight below. Closed at the back, where the head's warm air comes out.
 
 - **temperature ends the walk, not the clock** (hart, by hand, 11 A): about 20 minutes (14 to 30) with a new pack. An aged one walks only about 9 (6 to 15), because its charge runs out first. A warm pack may have to wait one to two hours, so it must be swappable from outside. No opening for that is drawn yet
-- insulated foil on the rail's side of the gap keeps heat off the pack. Standing for an hour in a 30 C room: rail about 41 to 48 C, air around the pack 33 to 40 C (rough sums)
+- an insulated film, stuck down all round, on the rail's side of the gap keeps heat off the pack. No loose metal foil: next to a pack that is a short waiting to happen. Standing for an hour in a 30 C room: rail about 41 to 48 C, air around the pack 33 to 40 C (rough sums)
 - **the pack doesn't touch a rail:** the rails are warmer than the pack may get. A gap or insulation there. The blowers' air takes off only a few degrees during a walk: about 0.2 to 0.3 W per degree from the cells to the air, and even perfect contact inside the pack would stay under 0.5 (rough sums)
 - it stays off the pack; the outlet doesn't blow on the pack, on a person's hands, or back toward the inlet
 - slots small enough to keep fingers and loose screws out, and nothing that drips in from above

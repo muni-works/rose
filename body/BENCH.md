@@ -80,6 +80,7 @@ Until this is measured, no design may count on the drive limiting what it return
   - **One blower stopped,** with and without the flaps: flow, and air at the neck and leaving the chest. Then both stopped: how fast the chest warms up.
   - **Control wire open, shorted to minus and shorted to plus:** the blower must run at full speed each time. Also start current, current when blocked, and whether it starts again by itself.
 - **RS06, and every other motor type: current it draws when enabled and commanded to zero,** at 36, 48 and 50 V, and at 5 to 10 V. nerv uses it to notice a hidden fault in a port. We plan with 18 mA. For the RS06 that's a guess; we haven't found the figure in a public manual.
+- **Every motor type on 58 V through 2.2 kilohm** (at most 27 mA), output free and then turned by hand: it must neither move nor hold. A double fault in nerv's port test could leave that on a plug after a stop
 
 Keep clear of the line of pull and wear eye protection: parts can fly when something breaks. Details: `arm/tool/neck/BENCH.md`, pull request #70.
 
