@@ -576,7 +576,7 @@ Asked by nerv and audit, 22 December. Simulated with the narrow body and the fin
 
 Pushes above about 0.4 m/s mostly topple it, in a held step some from 0.16.
 
-**Starting limits, just outside that:** a leg joint 6 degrees off its target for 50 ms, OR the trunk 8.5 degrees off its planned lean or 7 sideways, OR a tilt rate over 70 forward, 47 back, 36 sideways.
+**Starting limits, just outside that (proposal, audit hasn't confirmed them):** a leg joint 6 degrees off its target for 50 ms, OR the trunk 8.5 degrees off its planned lean or 7 sideways, OR a tilt rate over 70 forward, 47 back, 36 sideways.
 
 **One leg joint fails** (counted with nearly the same limits, set separately for each of the three cases; held steps that fell by themselves left out):
 
@@ -592,7 +592,7 @@ Pushes above about 0.4 m/s mostly topple it, in a held step some from 0.16.
 | Sitting down, **knee jammed** | **8 of 8** | 0.7 | 0.9 | 172 / 691 |
 | Sitting down, ankle jammed | 3 of 8 | 1.0 | **2.5** | 187 / 788 |
 
-- **Good runs and falls don't overlap:** every fall after a fault went past both, and the lowest knee was still 168 mm up. Whether the support then still catches it with 60 mm to spare isn't simulated: those drops started upright, not already falling.
+- **Good runs and falls don't overlap:** every fall after a fault went past both, and the lowest knee was still 168 mm up. Whether the support still catches it then: next table.
 - **The joint error is earlier than the tilt in most cases.** Use both, either one switches off.
 - **What neither sees: a limp or jammed joint that doesn't topple the robot within 3 s,** most of them while it stands still.
 - A limp knee grows by 5 to 6 degrees in 0.2 to 0.3 s, a jammed one while sitting down by 7 to 11 in 0.8 s.
@@ -611,6 +611,18 @@ Pushes above about 0.4 m/s mostly topple it, in a held step some from 0.16.
 - **2 degrees is the smallest useful size** (4 at the knee). At 1 the twist drowns in friction.
 - **The robot stayed up in all 12 healthy runs and all 24 with a jammed joint** at 2 degrees, at most 5 degrees off its planned lean.
 - **It doesn't find a limp joint:** the other leg moves it along, by 0.1 to 6.6 degrees where the robot stayed up. In 3 of 24 runs with a limp joint the robot toppled. **So the strap is tight during the check,** and a limp joint has to be found by the motor's own torque (nerv).
+
+**Does the support still catch it when it's already falling as the motors go off?** Same faults, the starting limits above, motors off 20 ms later, joint friction 0.3 N.m before and none after. Hinged bow, 50 mm of slack measured in the pose at the moment of the fault. Half the runs switch off by tilt only. Only runs where a limit was passed:
+
+| | Drops | Latest switch-off | Lowest knee | Under 60 mm | Highest pull | Head at least |
+|---|---:|---:|---:|---:|---:|---:|
+| Standing, knee or ankle limp | 26 | 3.2 s | 137 mm | 0 | 967 N | 797 mm up |
+| Held step, knee or ankle limp | 14 | 3.3 s | 131 mm | 0 | 742 N | 788 |
+| **Sitting down, knee limp or hip, knee or ankle jammed** | 62 | 3.3 s | **28 mm** | **11** | 933 N | 717 |
+
+- **Standing and in a held step: still caught, with room.** Nothing touched the floor.
+- **Sitting down: nothing touched either, but the 60 mm aren't kept.** So a slow sit stays a squat test with its own written procedure and a dummy head, as in [`../SUPPORT.md`](../SUPPORT.md).
+- Three of the twelve held steps had fallen by themselves before the fault and are left out: standing still with one foot in front isn't stable for long without steps.
 
 The scripts aren't in the repo yet.
 
