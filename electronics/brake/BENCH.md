@@ -10,6 +10,30 @@ Written before any hardware is here, so that it can be run the day a motor is on
 
 **Needs no power, so it can come before both: friction of the leg joints** (hart's wish too: cold, warm, new and after some running). Steps and limits are in `body/BENCH.md`, section 2, step 4, not here. No pose may rely on it (coordinator).
 
+## Which of the two RS00 is the sacrificial one
+
+**Motor B. Both get a label before anything else, and it stays on.**
+
+| | A, **the one we need** | B, **the one we chose to risk** |
+|---|---|---|
+| Friction test, no power | yes | yes |
+| Test 1, temperature | only after B has passed and audit has seen B's results | **first** |
+| Test 2, 60 V | drives, on its own supply, never above 48 V | **under test, the only one that sees 60 V** |
+| Afterwards | ankle tests, robot | bench only, even if it still runs |
+
+**Which one becomes B:** the one with a visible or audible defect. Without a difference, the one with the higher serial number. Decided before the first test and written down here: A = ______, B = ______.
+
+## What the supplies have to do
+
+| For | Needs |
+|---|---|
+| Test 1 | one supply, 48 V, 2 A, adjustable current limit |
+| Test of the load box | **70 V** at 0.2 A, adjustable |
+| Test 2, motor under test | 48 V with a 3 A limit; up to 62 V for step 4 |
+| Test 2, drive motor | a second, separate 48 V supply with an adjustable limit: 4 A for the RS00 pair, 10 A for RS02 and RS06 |
+
+**The cheapest way to all of it: two of the same adjustable bench supply, 0 to 60 V, 5 A, whose outputs are isolated and which the maker allows in series.** Separate for test 2, in series for the 70 V and the 62 V. For RS02 and RS06 the drive's supply needs 10 A, that can wait. If one adjustable 60 V supply is already there, one more like it is enough. *Not looked up which model, nothing asked, nothing bought.*
+
 ## Test 1: is the reported temperature real?
 
 **Cam has two RS00 and no spares. Every limit here is set so that the motor survives even if the reported temperature is wrong or doesn't move at all.** Rewritten on 2026-12-22 after audit: the first version could have taken the hottest winding to 160-200 C. **Not to be run until audit has passed this version.**
@@ -70,7 +94,7 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 ### How it's held
 
 - **A second motor as the drive, no falling weight** (agreed with lymb and rose, `arm/build/BRAKE-TEST.md` at `9327ab81`). With a weight it would land with 40 to 144 J at the very moment the test succeeds. Two motors face to face, bolted by their front faces to one stiff plate, outputs joined by a coupling. Nothing falls when the tested motor goes limp. The torques cancel out inside the plate, so nothing pulls on the bench. The plate itself is clamped to the bench in two places.
-- **Plate, screws and coupling hold twice the highest torque:** 14 N.m for the RS00 pair, 22 for RS02, 34 for RS06. lymb designs them: two plates face to face with four spacers, a coupling that forgives a small offset. Nothing is drawn yet.
+- **Plate, screws and coupling hold twice the highest torque:** 14 N.m for the RS00 pair, 22 for RS02, 34 for RS06. Drawn by lymb on paper, provisional: `arm/build/bench/`, `48de4148` on `claude/j1-rs02`. Two plates face to face with four spacers, a coupling that forgives a small offset.
 - **A closed cover over both motors and the coupling,** screwed on. It has to hold a broken coupling and a bursting capacitor. The box and the wiring sit under their own metal lid.
 
 | Under test | Drive | Highest torque | Comes back at 3 / 7.6 / 13 rad/s | Drive's supply takes at most |
@@ -86,13 +110,15 @@ Damping to set in the tested motor, the one that returns the most: RS00 0.54 N.m
 
 - **The motor under test hangs on its own supply:** 48 V, **limit 3 A,** a fuse, and a 10 A 100 V diode in the plus lead, so that nothing gets back into the supply. That stands for `Q1`.
 - **If the drive doesn't switch off, the [load box](LOAD-BOX.md) takes it.** Highest bus voltage 64.6 V, 68.6 if one of its channels is dead. It then cuts the drive motor's supply by itself. **No test without the box, and none without its own test passed that day.**
-- **The drive motor has a second, separate supply:** 48 V, limit 4 A for the RS00 pair, 10 A for the others. **Never the robot's battery,** it can't be limited. In speed mode with a speed limit of 14 rad/s: in torque mode it would run away as soon as the tested motor goes limp.
+- **The drive motor has a second, separate supply:** 48 V, limit 4 A for the RS00 pair, 10 A for the others. **Never the robot's battery,** it can't be limited. In speed mode: in torque mode it would run away as soon as the tested motor goes limp.
+- **Limits in the drive motor, all set and read back before every run** (lymb): speed `0x7017` = 1 rad/s above the test speed, 14 at most. Torque `0x700B` = the table's value. Timeout `0x7028` = 2000, that's 100 ms, **off by default.** Run time 1 s in the program.
+- **If all of that fails, the drive keeps pushing up to about 220 W.** That gets cut with the switch, not waited out. The box takes it for 3 s and longer.
 - **To stop, the drive motor goes limp. It isn't braked,** or it feeds back into its own supply.
 - Bus capacitor: 50 uF in all for RS00, RS02 and EL05, 150 for RS06. The motor's own capacitance counts and is measured first, unpowered.
 
 ### Who stands where
 
-- **One switch cuts both supplies' outputs, within reach of the person running it.** Pressed once before every run to see that it works. The box stays connected to the motor, with or without the switch.
+- **One switch cuts both supplies' outputs, within reach of the person running it.** The drive motor's is the one that counts. Pressed once before every run to see that it works. The box stays connected to the motor and needs no supply: as long as the motor feeds the bus, the box works. When the shaft stands still, the bus empties by itself.
 - **Nobody in the plane in which coupling and motors turn, all the way round,** also above. The person running it sits in line with the shaft, behind the drive motor, at least 2 m away, with the closed cover between. Eye protection.
 - A second person at the same place, with nothing to do but watch and press the switch.
 - Nobody reaches under the cover until both supplies are off **and unplugged,** the shaft stands still and the bus is below 5 V on a meter.
@@ -118,7 +144,7 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 
 1. Write down type, serial number, **firmware version** and the overvoltage setting, if it can be read.
 2. Test the box, all seven steps (`LOAD-BOX.md`). Then connect the motor and check the joint.
-3. Cover on, everyone in place, switch tried.
+3. Cover on, everyone in place. **Switch and timeout tried at 3 rad/s, box at 54 V:** once cut the supplies with the switch, once stop the commands. The shaft has to stop both times.
 4. Shaft at rest, motor enabled at zero torque: raise its supply slowly from 48 to 61 V, box held at 64 V. **That needs longer than the 0.5 s window, so this step uses channel 2 alone,** with the jumper. Note the voltage at which it reports the fault. Back to 48 V, **jumper out, step 2 of the box test again.**
 5. 3 rad/s, box at 54 V. The bus settles at 54 V, everything runs evenly. Stop after 1 s.
 6. The same, and once the speed is steady, the 64 V window. The bus climbs from 54 to 60. Record for 10 s, commands keep coming. Then the drive motor goes limp.

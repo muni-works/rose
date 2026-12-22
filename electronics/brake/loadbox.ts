@@ -10,7 +10,7 @@ const run = (P: number, C: number, chs: Ch[], V0 = 54, ms = 40) => { let v = V0,
       if (q.s) { i -= v / c.r; heat[n] += v * v / c.r * DT } })
     v += i / C * DT; if (v > pk) pk = v; if (v > 200) break }
   return { pk, kHz: sw / 2 / ms, W: heat.map(h => h / ms * 1e3) } }
-for (const [m, P, C] of [["RS00", 46, 50e-6], ["RS02", 85, 50e-6], ["RS06, RS02 as the drive", 146, 150e-6], ["RS06, worst", 162, 150e-6], ["RS06, no added capacitor", 162, 20e-6]] as [string, number, number][]) {
+for (const [m, P, C] of [["RS00", 46, 50e-6], ["RS02", 85, 50e-6], ["RS06, RS02 as the drive", 146, 150e-6], ["RS06, worst", 162, 150e-6], ["RS06, no added capacitor", 162, 20e-6], ["upper bound, all of the drive's power", 221, 150e-6]] as [string, number, number][]) {
   const a = (dead1: boolean, r1 = 10, k = 1 + TOL) => run(P, C, [{ on: 64 * k, r: r1, dead: dead1 }, { on: 68 * k, r: 10 }])
   const ok = a(false), half = a(false, 20), d = a(true), none = Math.sqrt(54 ** 2 + 2 * P * .01 / C)
   console.log(`${m}: ${P} W, ${(C * 1e6).toFixed(0)} uF: peak ${ok.pk.toFixed(1)} V at ${ok.kHz.toFixed(0)} kHz, ${ok.W[0].toFixed(0)} W | one resistor open ${half.pk.toFixed(1)} V | channel 1 dead ${d.pk.toFixed(1)} V | no box, 10 ms: ${none.toFixed(0)} V`) }
