@@ -98,10 +98,10 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 **Ring data**
 - **Allowed range: 0.77 to 1.03 N·m.** Below that a good spring no longer holds the head at 45° lean.
 - **Wear (estimate):** two linings of 10 to 15 mm radius, pressed with about 240 N. 2,000 nods of 30° a day for 5 years make about 24 km. For the 1.4 ring that was 0.01 to 0.2 mm, here about a third less. A wave spring takes that up. **Needs a life test.**
-- **It fits: drawn with its bearing and arm, no clashes** from 20° back to 38° down (`node neck_mini_ring.mjs`, seven angles, 0.25 mm grid). The ball is now r 35 instead of 34, and the chest's edge 1.2 mm thick instead of 2.2. **So the neck stays 74 mm wide.** rose hasn't agreed to the thinner edge yet.
+- **It fits: drawn with its bearing and arm, no clashes** from 20° back to 38° down (`node neck_mini_ring.mjs`, seven angles, 0.25 mm grid). The ball is now r 35 instead of 34. **So the neck is 76 mm wide, not 74:** rose keeps the chest's edge 2.2 mm thick, because the head hits it in a knock.
 - **Tolerances:** the smallest gap is 1.35 mm, at the balance spring's pin; the motor's corners have 1.7. All errors at their worst add up to about 0.5 mm, likely 0.2: milling, motor outline, screws, bearing play, the ball's split, heat and a hard knock. These are guesses; nobody has measured a motor.
 - **The ball is one piece again.** In the r 35 drawing its shell and disc no longer touched. The clash check can't see that, so the script now also checks that the ball hangs together (68 g in aluminium).
-- **Getting skul's base off:** its hole (r 31.5) doesn't pass over the ball. It can come down 15.2 mm exactly, about 13.6 with tolerances, at every tilt. skul's screw posts need 13. Split in two halves, it then comes off sideways past ball, strips and chuk, checked with a plain ring in place of skul's real shape. Each mm more hole radius gives about 2 mm more. skul is still checking whether halves are stiff enough.
+- **Getting skul's base off:** its hole (r 31.5) doesn't pass over the ball. It can come down 15.2 mm exactly, about 13.6 with tolerances, at every tilt. skul shortens the front screw posts by 2 mm, so 12 is enough. Split in two halves, it then comes off sideways past ball, strips and chuk, checked with a plain ring in place of skul's real shape. The halves have to be joined round the neck between 12 and 13.6 mm down, and only by pushing them straight together sideways. skul is still working on their stiffness at the rear.
 
 ![Friction ring, cut two ways](mini_ring.png)
 
@@ -130,28 +130,38 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 
 **Rules for the strips**
 - Copper in the middle of the strip's thickness. No vias, joints or changes of width in the part that moves.
-- **A tear must switch the power off before it reaches the 48 V.** A thin trace along both edges carries a SEAT line, so a tear from the edge opens it first. nerv hasn't been asked yet.
+- **A tear must switch the power off before it reaches the 48 V.** One SEAT loop runs up one edge and down the other, with GND between it and the 48 V, so a crushed strip can't feed 48 V into SEAT. An open SEAT switches the head's 48 V off in well under 1 ms (nerv's estimate).
+- **The turn motor's supply runs in the same strip,** because that motor sits above the tilt axis. It's a separate supply (nerv's port 6) that SEAT doesn't switch off directly. **nerv has to solve that before a tear is safe.** Until this round I had left these wires out of the strips.
+- Order across the power strip: SEAT, GND, head's 48 V, turn motor's 48 V, GND, SEAT. The turn motor's two CAN wires go in the signal strip.
 - The inside of the ball gets an insulating film where the strips run, so a torn strip can't touch metal.
-- **The ball needs a known voltage.** Bearings don't conduct reliably, so one trace in the signal strip ties it to the robot's metal frame. What the frame itself is tied to is nerv's call.
-- Both strips must come out from below, through the ball's opening, without removing the motor. The clamps for that aren't drawn.
+- **The ball needs a known voltage.** Bearings don't conduct reliably, so one trace in the signal strip ties it to the robot's metal frame. The frame is tied to pack minus at one place only, on nerv, through a high resistance (coordinator). So the trace must not touch GND in the strip or at either plug. If 48 V touches the ball, hardly any current flows and nerv sees it.
+- **A broken trace goes unnoticed.** Service check: measure from the ball to the frame's metal, under 10 ohms. The head's own metal has to be tied to the frame too, or be fully covered.
+
+**Clamps, and swapping a strip**
+- Each strip goes round a 1.5 mm rod at the ball's lower edge. Two M1.6 screws from outside hold the rod.
+- At the bottom each strip plugs into a small board on the bracket's foot, at the top into one on the ball. The coil is soldered to the upper board.
+- **On paper a strip comes out with the motor in place:** head off at the chuk, base off, both plugs open, rod out, then pull the strip down through its slot. Both ends and the screws can be reached from the side. The pulling out itself isn't checked, only the space it sits in.
+- **The coil can't be swapped like that.** For it the turn motor's hub has to come off the ball.
+- The connectors are only boxes, 3.7 to 4.7 mm deep and 2 mm high. No part chosen; it has to carry 3.9 A for the head plus the turn motor, at 75 °C.
+
 
 **How many nods?** No maker's figure for this shape. The fold has r 3.8 mm, the most the space allows, about 25 times the strip's 0.15 mm. Design guides disagree: [one](https://jlcpcb.com/blog/flexible-pcb-bend-radius) asks for 100 times for constant movement, [another](https://resources.altium.com/p/dynamic-flex-vs-static-flex) for about 10. The copper stretches by about 0.16 % at each pass. **Target: 4 million nods** (2,000 a day for 5 years). It needs a life test, and the strip should be a part that can be swapped.
 
-**Not drawn yet:** the clamps, the change from tilt strip to turning coil, and the joint to nogn's plug.
+**Not drawn yet:** the clamp for the coil's outer end (on skul's spine, at the back) and the way from there to nogn's plug.
 
 ## How hot does it get outside, and with a plate at 85 °C?
 - **Plate at 85 °C (rose's worst case):** the head stays up without a time limit **only because the ring holds it.** If the motor held 25° of lean itself, its winding would reach 105 to 116 °C and its case 99, both over our limits. For that the plate may be at most 69 to 80 °C.
 - Upright, the head could then only be moving 14 to 25 % of the time. At 75 °C it's 23 to 42 %. **75 °C at our plate is now a limit rose has to meet** (coordinator).
-- **The motor's maker allows 50 °C around it at most** (EL05 manual 260713). Our 60 °C is already over that. **Needed at the neck: 45 °C, never above 50.** The fan's fresh air should reach our plate and neck first.
+- **The motor's maker allows 50 °C around it at most** (EL05 manual 260713). Our 60 °C is already over that. **Needed at the neck: 45 °C, never above 50.** The fan's fresh air reaches our plate and neck first. rose calculates 40 °C in a 35 °C room with 2 CFM of real flow past the neck, 44 with 1 CFM. No fan or duct is drawn, and **rose can't promise the 75 °C plate yet.**
 - **Outside of the ball, with plate and air at those limits** (rough estimate):
 
 | | limit | as drawn | insulated motor output | and shiny inside |
 |---|---|---|---|---|
 | normal day: motor 55 °C, room 25 °C | 48 °C | 49 | **43** | 38 |
-| worst case: motor 75 °C, room 35 °C | 60 °C, brief touch | 67 | **59, just** | **52** |
+| worst case: motor 75 °C, room 35 °C | 54 °C, brief touch | 67 | 59 | **52** |
 
-- **So both are needed:** the insulated output and the shiny inside.
-- **60 °C is only safe for about 2.5 seconds** on bare metal; at 10 seconds the limit is about 54 °C, at 1 minute 51, at 10 minutes 48. Read from the curve in [CENELEC Guide 29](https://boss.cenelec.eu/media/Guides/CLC/29_cenelecguide29.pdf), which covers the same question as ISO 13732-1; I haven't seen the ISO's own figures. Paint adds little: from 1 minute on, coated metal has the same limits. **A better worst-case limit would be 54 °C.**
+- **So both are needed:** the insulated output and the shiny inside. 2 °C of margin on rough numbers isn't much, **so a test piece has to be measured before the design is final.**
+- **60 °C is only safe for about 2.5 seconds** on bare metal; at 10 seconds the limit is about 54 °C, at 1 minute 51, at 10 minutes 48. Read from the curve in [CENELEC Guide 29](https://boss.cenelec.eu/media/Guides/CLC/29_cenelecguide29.pdf), which covers the same question as ISO 13732-1; I haven't seen the ISO's own figures. Paint adds little: from 1 minute on, coated metal has the same limits. **So the worst-case limit is 54 °C, not 60** (coordinator).
 - Above the limit the head stops moving and the robot says the neck is hot.
 
 ## Break pins: target
