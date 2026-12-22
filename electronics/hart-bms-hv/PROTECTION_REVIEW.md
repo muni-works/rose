@@ -448,7 +448,10 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 **Pro stays on two 100 V FETs (Coordinator, 2026-12-22).** The rerun on the frozen engine passes: 0.46–0.67 of the limit curve, at most 83 V and 111 °C, 0.3 to 2 µH. Still predicted, and subject to the engine's planted-fault test. Four FETs hardly help (0.46–0.63), because the slow one takes nearly all the current anyway. The 150 V parts switch faster, which pushes the voltage up.
 - **Trip:** 160 A, the AFE's fastest setting, filter as drawn (15 µs).
 - **All four changes are needed.** Without the freewheel diode 1.95; without the three extra clamps 98 V; with only the new trip 2.18.
-- **Freewheel diode:** multisim's frozen engine gives at most 417 A and 5.8 A²s on pro, a rough triangle up to 250 µs long. Max isn't run; 900 A is a cautious figure until then.
+- **Run again with `D25`'s own figures on this netlist (multisim, `b7bcee5`, 2026-12-22).** 85 °C start, slowest FET, trip 15 % high, 0.3 and 1.0 µH loop, 2 to 10 nH in the diode's leads. Predicted only: a pass approves nothing.
+  - **Pro passes every case with one `D25`:** 271 to 391 A in the diode, `Q5` at most 136 °C and 78 V. Without lead inductance 416 A and 1.72 V, the upper limit.
+  - **Max fails.** One diode: 10 of 12 cases. Two in parallel: passes at 1 µH (89.4 V against a 90 V limit), fails at 0.3 µH, where 900 A flows before the chip turns off. Next to try: the smaller sense filter. It also fails the plug-in run (0.84 against 0.8).
+  - **Layout:** keep `D25`'s loop as short as possible. From 2 to 10 nH costs up to 19 °C at `Q5`.
   - **Candidate: ST STPST80H100-Y,** 100 V, 80 A, surface mount (HU3PAK, cooled from the top). Rated 900 A for 10 ms, about 4,000 A²s, so nearly 700 times the pulse. ST's thermal model gives about 12 K of heating.
   - **Its voltage drop at 417 A is about 1.7 V,** from ST's own line (0.47 V + 3 mΩ), which is meant for normal currents, so this is stretched well past the sheet's data. multisim assumed 0.7 V + 3 mΩ, 1.95 V, so the real part should be slightly better. To be run with the real figures and the package's inductance.
   - On max, one would drop about 3.2 V at 900 A; two in parallel about 1.8 V if they share evenly.
@@ -511,16 +514,35 @@ First reader: the hart worker, 2026-12-22. Read from KiCad 10.0.9's netlist of t
 | **Sense side** | each shunt has its own pair: `R4` on `SH2_P`, `R5` on `SH2_N`, `R57` on `SH3_P`, `R58` on `SH3_N`. With `R5` on the wrong side every trip level would double | the shunt's pads 1 and 4 carry the current, 2 and 3 sense; pad 2 sits next to pad 1 | right. The footprint waits for an exact shunt part |
 | **Gate clamps** | band to the gate: `D8`, `D9`. Band to the source: `D6`, `D29` (P-channel) | KiCad pin 1 = band; 16 V against 20 V allowed and 13 V at most from the AFE | right |
 | **Rail clamps** | band to plus: `D1`, `D21`–`D23`, `D26`–`D28`. `D25`: band to P+, anode to P− | one-way parts drawn with KiCad's two-way symbol, so **the schematic doesn't show the direction. Read the silkscreen on the board** | right in the netlist |
-| **Pin clamps** | band to the pin: `D11`, `D12`, `D17`, `D18`. `D24`: 1 = B−, 2 = +3.3 V, 3 = the pin | KiCad's BAT54S pins | right |
+| **Pin clamps** | band to the pin: `D11`, `D12`, `D17`, `D18` (one-way TVS since the fix). `D24`: 1 = B−, 2 = +3.3 V, 3 = the pin | KiCad's BAT54S pins | right |
 | **AFE outputs** | `DSG` 43 → `Q21` → `R78` → `Q5`–`Q8`. `CHG` 45 → `R77` → `Q1`–`Q4`. `PDSG` 39 → `R60` → `Q9` | SLUSE13B table 6-1 | right |
 | **FET direction** | charge FETs: source on B+. Discharge FETs: source on P+. Drains joined | IPT015N10N5; pads 1 gate, 2 source, 3 tab | right |
 | **`COUT` divider** | `R74` = `R75` = 22 kΩ: half | `CFETOFF` allows 6 V. TI gives `COUT` at least 6 V, so at least 3 V here, but **no maximum**; 12 V would be too much | right by the "6 V" name; measure it |
 | **Latch divider** | `R88` 470 kΩ, `R89` 30 kΩ: 3.0 V at 50.4 V, 4.9 V at the 82.4 V clamp | RP2350: 5 V tolerant when powered | right |
 | **5 V feedback** | `R92` 316 kΩ, `R93` 100 kΩ: 4.99 V | LM5164: 1.2 V reference | right |
-| **`PACK`, `LD`, `DSG` pins in a spike** | 10 kΩ and 68 V zeners; for `DSG` 1 kΩ and a 75 V zener | 85 V limit, P+ up to 93.6 V | `PACK`, `LD` right. **`DSG` open:** at 1 kΩ the zener takes up to about 11 mA and the pin may come close to 82 V. The zener's sheet is unread |
+| **`PACK`, `LD`, `DSG` pins in a spike** | 10 kΩ and 68 V zeners; for `DSG` 1 kΩ and a 75 V zener | 85 V limit, P+ up to 93.6 V | `PACK`, `LD` right. **`DSG` failed, now fixed:** `D18` is an SMF60A instead of the 75 V zener, see below |
 | **Supply feeds** | AFE: `D7`, `R23` 100 Ω. Buck: `D10`, `R90` **4.7 Ω, not kΩ**. Backup chip: `R26` 300 Ω. 5 V → `REGIN` and `BREG` | about 0.25 V lost in `R90` at full load; 85 V limit on the AFE and backup chip against the 82.4 V clamp | right, with only 2.6 V to spare |
-| **Unplug line `S3`** | 10 kΩ, then `D24` into +3.3 V | if P− opens first, about 5 mA flows into +3.3 V | **open:** a sleeping board may use less than that, so +3.3 V could rise past the RP2350's 3.63 V. It needs a clamp on +3.3 V or another place to send the current |
+| **Unplug line `S3`** | 10 kΩ, then `Q23` (gate on +3.3 V, source on the chips' pin), then `D24` | pack voltage on `S3` when P− opens first | **failed, now fixed** with `Q23`, see below |
 | **XT30(2+2), head pack side and robot** | which contact is +, and the CAN_L / CAN_H order | Amass's sheets and photos have no marks; + follows from the shell's shape | **needs a meter on a real mated pair before any order.** The Coordinator will ask Cam once the plugs are here |
+
+### The two rows that failed (calculated 2026-12-22, fixed in the loon, not simulated or tested)
+
+**`DSG` pin (`U1.43`) in a long spike.** P+ at `D1`'s 93.6 V limit, worst part tolerances, 1 kΩ in `R78`. The pin allows 85 V.
+
+| clamp `D18` | pin, board at 25 °C | pin, board at 85 °C | lowest clamp voltage at −20 °C |
+|---|---|---|---|
+| BZX384-C75 (before) | 81.3 V | **85.1 V: fails** | 66.8 V |
+| **SMF60A (now)** | 73.9 V | 78.3 V | 63.7 V |
+
+- In normal use the pin reaches at most 63.4 V (a full pack plus the driver's 13 V maximum), so the new clamp stays off. At −20 °C that leaves only 0.3 V.
+- The SMF60A's temperature drift isn't in its sheet; 0.1 % per °C is assumed. Its figures come from a sheet at DigiKey that names no maker, the zener's from distributors. **Before ordering, choose a maker and read its own sheet.**
+- multisim's short-circuit runs reach 66.7 V at most. They don't include a long overvoltage on the bus, which is the case above.
+- `D17` on the charge side can stay: that rail is clamped at 82.4 V.
+
+**`S3` into +3.3 V.** Before: 4.7 mA at 50.4 V, 9 mA at the 93.6 V limit. The regulator can't take current in, and the sleeping RP2350 uses well under 0.1 mA, so +3.3 V passes the RP2350's 3.63 V limit in about 0.2 ms (multisim's figure, same result). `R98` also ran at 0.22 W, several times what its size takes.
+- **Now:** with pack voltage on `S3`, `Q23` turns off. Only its leakage is left: 1 µA at 25 °C, 60 µA at 125 °C (onsemi).
+- **Plugged in:** `Q23` needs 2 V at most and gets 3.3 V, so `S3` reads about 0.3 V, as before.
+- **If `Q23` fails shorted,** the old problem is back.
 
 ## Custom symbols and footprints
 

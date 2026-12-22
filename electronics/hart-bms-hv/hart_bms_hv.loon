@@ -247,10 +247,11 @@
 ;; rv is 4.7k on the charge side, 1k on the discharge side (short circuit). It also limits the current into the zener that
 ;; holds the AFE pin under its 85 V limit when the rail spikes. At 1k an AFE_DSG stuck high could push 11 mA,
 ;; more than Q14 is sure to sink, so on that side Q21 cuts the AFE off while the latch is set (below).
+;; The discharge side also needs the tighter clamp SMF60A: at 1k the 75 V zener lets the pin reach 85 V when hot.
 ;; pin is the AFE's output, sw what feeds rv: the same net on the charge side.
 ;; Qlat ties drv to the source when LAT_N goes low; its diode keeps the LAT_N branches apart.
 [let D323 "Diode_SMD:D_SOD-323"] [let SOT23 "Package_TO_SOT_SMD:SOT-23"]
-[let gate [fn [pin sw drv gb src off pd rs rv dn qf ql rb rp dl dz]
+[let gate [fn [pin sw drv gb src off pd rs rv dn qf ql rb rp dl dz zv zf]
   #[[r rs rv sw drv]
     [part dn "Device:D" "1N4148WS 75V 0.15A (gate on)" D323 #["2" drv "1" gb]]
     [part qf "Transistor_BJT:Q_PNP_BEC" "FMMT593 100V 1A PNP (gate off)" SOT23 #["1" drv "2" gb "3" src]]
@@ -258,9 +259,9 @@
     [r rb "100k" drv off]
     [r rp "470k" off pd]
     [part dl "Device:D" "BAS21 200V 0.2A" D323 #["2" pd "1" "LAT_N"]]
-    [part dz "Device:D_Zener" "BZX384-C75 75V (AFE pin clamp)" D323 #["1" pin "2" "B_NEG"]]]]]
-[gate "AFE_CHG" "AFE_CHG" "CHG_DRV" "CHG_GB" "B_FUSED"  "CHG_OFF" "CHG_PD" "R77" "4.7k" "D13" "Q11" "Q13" "R79" "R81" "D15" "D17"]
-[gate "AFE_DSG" "DSG_SW"  "DSG_DRV" "DSG_GB" "PACK_POS" "DSG_OFF" "DSG_PD" "R78" "1k" "D14" "Q12" "Q14" "R80" "R82" "D16" "D18"]
+    [part dz "Device:D_Zener" zv zf #["1" pin "2" "B_NEG"]]]]]
+[gate "AFE_CHG" "AFE_CHG" "CHG_DRV" "CHG_GB" "B_FUSED"  "CHG_OFF" "CHG_PD" "R77" "4.7k" "D13" "Q11" "Q13" "R79" "R81" "D15" "D17" "BZX384-C75 75V (AFE pin clamp)" D323]
+[gate "AFE_DSG" "DSG_SW"  "DSG_DRV" "DSG_GB" "PACK_POS" "DSG_OFF" "DSG_PD" "R78" "1k" "D14" "Q12" "Q14" "R80" "R82" "D16" "D18" "SMF60A 60V 200W TVS (AFE_DSG clamp)" "Diode_SMD:D_SMF"]
 ;; Q21 is on while AFE_DSG is above P+. When LAT_N goes low, Q22 ties Q21's gate to its source and takes AFE_DSG off the
 ;; gate stage, so an output stuck high can't hold the discharge FETs on. If Q21 fails open the FETs stay off.
 [part "Q21" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (AFE_DSG cut-off)" SOT23 #["1" "DSG_SWG" "2" "AFE_DSG" "3" "DSG_SW"]]
@@ -410,9 +411,11 @@
 [cfp "C35" "4.7n 50V" C0603 "CAN_SPLIT" "CAN_GND"]
 
 ;; First-break hot-plug interlock on AS150U S3: joined to P- inside the robot-side plug, floats high on unplug -> DFETOFF.
-;; If the P- contact opens first, S3 rises to pack voltage: R98 limits that to 5 mA into D24.
+;; If the P- contact opens first, S3 rises to pack voltage. Q23 then turns off (its gate sits at +3.3 V), so nothing flows
+;; into +3.3 V, which a sleeping board couldn't use up. Plugged in, Q23 is on and S3 pulls the pin low. R98 and D24 are backup.
 [r "R53" "100k"  "+3V3" "S3_DFETOFF"]
-[r "R98" "10k"  "S3_PIN" "S3_DFETOFF"]
+[r "R98" "10k"  "S3_PIN" "S3_Q"]
+[part "Q23" "Transistor_FET:Q_NMOS_GSD" "BSS123 100V 0.17A (S3 cut-off)" SOT23 #["1" "+3V3" "2" "S3_DFETOFF" "3" "S3_Q"]]
 [part "D24" "Diode:BAT54S" "BAT54S (S3 clamp)" SOT23 #["1" "B_NEG" "2" "+3V3" "3" "S3_DFETOFF"]]
 
 ;; Amass AS150U (2+4) external pack receptacle is cable-mounted (pigtail). Its P+ / P- leads ring-lug
@@ -449,7 +452,7 @@
   #["+5V"      0.6 "L2.2" "Q17.2"]
   #["+5V_CAN"  0.4 "Q17.3" "U5.9"]
   #["BUCK_SW"  1.0 "U7.8" "L2.1"]
-  #["PDSG_RES" 0.1 "Q9.2" "R40.1"]
+  #["PDSG_RES" 0.1 "Q9.3" "R40.1"]
 ]]
 ;; Looked at. The first five carry the pack current in the bars: `./build.sh power` checks those. The rest are gates,
 ;; sense taps, logic and small supplies.
@@ -457,7 +460,7 @@
   "B_FUSED" "FET_MID" "PACK_POS" "B_NEG" "PACK_NEG"
   "+1V1" "+3V3" "AFE_TS1" "AFE_TS3" "CAN_GND" "CAN_H" "CAN_L" "CAN_PG" "CAN_PGD" "CAN_PWR_EN" "CHG_G1" "CHG_G2"
   "CHG_G3" "CHG_G4" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "LAT_B" "LAT_HOLD" "LAT_N" "LAT_PB" "MCU_RUN" "PDSG_G"
-  "QSPI_SS" "S3_PIN" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
+  "QSPI_SS" "S3_DFETOFF" "S3_PIN" "S3_Q" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
   "TAP_7" "TAP_8" "TAP_9" "VREG_LX"
   "AFE_DSG" "CHG_DRV" "CHG_GB" "CHG_OFF" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_SW" "DSG_SWB" "DSG_SWG"
 ]]
