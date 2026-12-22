@@ -836,6 +836,15 @@ Until 2026-12-22 a limb port could carry almost 20 A forever, but its XT30 plug 
 - At 15-16 A forever the two FETs make about 3-4.5 W and the plug is just above its rating. The 10 A average over 10 s (task 9a) stays firmware's job.
 - Getting up on one leg alone would hold more than 16 A for up to 1.6 s: forbidden (rose; it also needs more torque than the knee has).
 
+## Arm near a head: at most 0.1 m/s
+**Requirement** (coordinator 2026-12-22; the value is lymb's, calculated, not tested; `arm/build/MINI-POWER.md`, "Near a head"). *Not written.* No point of the arm, hand or load moves faster than 0.1 m/s near a head.
+- **nerv does the sum itself,** it doesn't trust the head for it: for each joint, speed x largest distance to anything it moves, hand and load included, all added up. The distances are a fixed table from lymb for the straight arm, with the largest load.
+- **Applied to the commands and to the measured speeds.** A target that would go over 0.1 is slowed down, all joints of the arm by the same factor. Measured over 0.12 (*proposed*) in three answers in a row: hold, report.
+- **Where:** within 0.2 m of the robot's own head, and slow before it gets there. For the start *proposed:* a zone in joint angles from lymb instead of a distance calculated live. **As long as somebody may be within reach: everywhere.** How nerv is told that isn't decided. Not told = somebody may be there.
+- **A speed missing or old, table missing, limit not confirmed:** the arm doesn't move there.
+- **It's a program.** Nothing in hardware limits the arm's speed.
+- **Pressing isn't solved** (lymb works on it). Noticing a touch by position error or current takes about 20 to 40 ms from the program, by estimate: three answers at 5 to 10 ms each and one command. At 0.1 m/s that's 2 to 4 mm. How small a force shows above friction and an unknown load isn't known. So lower torque limits have to come first, a stop at the touch second.
+
 ## List of joints (torc drives, not the mini)
 **nerv owns it** (coordinator 2026-12-22), nogn brings the message to a person. Needed before any session with torc drives, *nothing written*. What a drive sends: ecto/torc PR #24, `firmware/torc-a27/REPORTS.md`.
 
