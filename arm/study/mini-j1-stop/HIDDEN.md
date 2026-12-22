@@ -235,7 +235,7 @@ For a limp fall with 0.35 kg, soft stop in place. **Block-model sums, about ±20
 
 **Where a hand can get caught when the limp arm swings back to −145°:** between the upper arm and the back of the chest, neck or head, between the arm and the support's frame or straps, and inside the folding elbow.
 
-**Keep-clear stays at 1.5 m on rose and 1 m on the bench.** The arm now also comes up behind the robot, so nobody stands there.
+**Keep-clear stays at 1.5 m on rose and 1 m on the bench with an empty hand, and [2.5 m from the shoulder](../../build/MINI-POWER.md#something-in-the-hand-25-m) with anything in it.** The arm now also comes up behind the robot, so nobody stands there.
 
 ## Not covered
 A robot that is falling over, the arm folding sideways at J2 and J3, a broken spring, and hits on something else during the swing. The elbow was simulated in one plane, with its own stop at 110°. The motor's rotor inertia is still a guess.

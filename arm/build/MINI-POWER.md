@@ -105,7 +105,7 @@ For the controller, when the current has to come down or the arm is jammed (coor
    - **How to notice it (proposed, not written or tested):** three readings in a row are each more than 5° behind the planned path, 20 to 30 ms at nerv's 100 Hz. For J1 swinging 90° in 1 s that takes about 60 to 110 ms in most of the swing, and up to 180 ms at the start. Then up to 7 ms until the stop is out to all motors of that arm (nerv, calculated). Add the time the motor needs to let go, which nobody has measured.
    - **J2's two motors disagree during a sit: the same, the whole arm goes limp** (coordinator, 2026-12-22). Outside a sit see [below](#if-j2s-two-motors-disagree).
    - **It stays limp until a person enables the robot again.** nerv sends that arm no commands until then.
-   - **It drops what it holds.** That is acceptable only because the hands are empty and nobody is within 1.5 m. So there are no handovers for now.
+   - **It drops what it holds.** That is acceptable only because the hands are empty and nobody is within 1.5 m (2.5 m with [something in the hand](#something-in-the-hand-25-m)). So there are no handovers for now.
    - **Outside the sit a jammed arm holds where it is,** because a limp arm drops what it carries and falls.
 5. **The robot sits down only with the upper arms hanging or up to 30° forward, and nothing in the hands** (coordinator, 2026-12-22).
 
@@ -130,7 +130,7 @@ For the controller, when the current has to come down or the arm is jammed (coor
 ### When the battery pack warns that it will switch off
 **Decided (coordinator, 2026-12-22). Not written, not tested.** The pack switches off 20 s after its last message.
 1. **Both arms go down at the same time and are down within 10 s,** load put down or not. Then the robot sits.
-2. **Nowhere to put the load: the gripper may open,** with the hand as low as it gets. Never above head height, never over a person's lap or feet, and only with the 1.5 m kept clear.
+2. **Nowhere to put the load: the gripper may open,** with the hand as low as it gets. Never above head height, never over a person's lap or feet, and only with [2.5 m kept clear](#something-in-the-hand-25-m).
 3. **First tests only with light, unbreakable things.**
 4. **A jammed arm stops pushing and only holds,** within 0.2 s.
 
@@ -169,7 +169,7 @@ For the controller, when the current has to come down or the arm is jammed (coor
 - Once the arm hangs: off, and no enable before a person has checked it.
 
 ### Keep clear: the arm is a hazard during this move
-**Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The circle moves with the robot. The same goes for an arm that is raised or propped up without power: it can still fall and swing.
+**Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** That's for empty hands; with something in the hand it's [2.5 m](#something-in-the-hand-25-m). The circle moves with the robot. The same goes for an arm that is raised or propped up without power: it can still fall and swing.
 
 **A hand can get crushed** between the upper arm and the back of the chest, neck or head, between the arm and the support's frame or straps, and inside the folding elbow. With the [planned end stop](../study/mini-j1-stop/HIDDEN.md) a limp arm also swings up behind the body, as far as −145°.
 
@@ -183,8 +183,15 @@ The sit move starts without warning and is over in about the time it takes to re
 | where an object lands if the gripper lets go mid-move | up to 1.0 m | up to 0.85 m |
 
 - **Sideways is worst:** the hand reaches up to 0.69 m out to each side, and up to 0.64 m in front.
-- **A falling robot reaches further:** about 1.3 m with an arm straight up, from the shoulder height plus the arm. That and the flying object set the 1.5 m; the rest is margin, and a guess.
+- **A falling robot reaches further:** about 1.3 m with an arm straight up, from the shoulder height plus the arm. That sets the 1.5 m; the rest is margin, and a guess.
 - **Not counted:** an object that bounces or rolls, a robot that slides or steps while falling, objects longer than 50 mm past the gripper.
+
+#### Something in the hand: 2.5 m
+**Nobody within 2.5 m of the shoulder whenever something is in the hand, at any arm height** (coordinator, 2026-12-22). On the robot and on the bench.
+- **Why:** if the power goes, the arm falls and the hand may let go. Calculated without braking, 0.35 kg then lands up to 1.7 m from the shoulder with the arm at most 60° outward, and up to 2.2 m from higher up. With braking as calculated it's about 0.8 m. Bouncing and rolling aren't counted.
+- **In tests the load is also tied to the arm with a short cord,** and it's soft or unbreakable.
+- **The rule ends only when both are measured:** the [brake test](BRAKE-TEST.md) has passed for the motor that's really used at J2, and it's known whether the gripper holds on without power.
+- The 1.5 m from the feet stays for empty hands. Where both apply, the larger distance counts.
 
 **Poses to avoid while walking and before a planned sit:** hand low and elbow bent toward the middle of the body. That's all three together:
 - J1 below 45°

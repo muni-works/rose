@@ -12,7 +12,7 @@
 
 ## Keeping it safe
 - **A closed box or cage around drum, cord and weight,** 1 m high, open only at the back for the camera behind clear plastic. A cord that snaps stays inside.
-- **Nobody within 1.5 m while the weight hangs.** Eye protection. No hand, hair or sleeve near the drum. Never catch the weight.
+- **Nobody within 2.5 m while the weight hangs.** Eye protection. No hand, hair or sleeve near the drum. Never catch the weight.
 - Hang the weight with the pin in and the drum blocked by a second pin. Take the second pin out last, from outside.
 - **Small weight first:** 0.5 kg, then 1, 2, 4.1 kg. Go up only after the smaller one did what the table says. **If the weight isn't clearly slowed at 1 kg, stop there.** That already answers the question.
 - Stop if the clamp moves, the cord rubs or the motor smells or gets hotter than 60 °C.
@@ -51,6 +51,27 @@ Settled speed, read over the last 0.2 m:
 - **If a alone passes,** no relay is needed. The RS00 manual (4.2.5) promises "a certain damping force" when an unpowered motor is turned fast, but no speed or figure.
 - At 4.4 rad/s the shorted motor turns about 18 W into heat for less than a second.
 - Repeat with the motor cold, at 10 °C, and with the RS00 before J4 counts as covered.
+
+## If J2 gets one RS06 instead of two RS02
+**Only if Cam picks the slim arm. Not bought.** Passing with an RS02 says nothing about an RS06, so it needs its own test. **It's the same purchase as the friction test of rose's leg motor, one RS06 for both.**
+
+- Same runs, same rules, same order. **Its one motor has to do the work of two, so the full weight is 8.2 kg on the 100 mm drum (8 N·m).** That lands with 40 J, so 200 mm of foam or sand. The clamp has to take 8 N·m and 80 N, check it with twice that.
+- Weights: 0.5, 1, 2, 4.1, then 8.2 kg. If 2 kg isn't clearly slowed, stop there.
+- **Other screws:** 8 × M3 on 82 mm in front, 8.5 mm deep. The drum sits on 6 × M4 on 24 mm, 6 mm deep. Output and fixed ring are flush, so the drum needs a spacer no wider than 37 mm.
+- **Only runs a and b for now.** a2 as well if there's a supply. For c and d the falling weight feeds back up to about 56 W, more than the two resistors above take, so nerv has to size that first.
+
+| weight | torque | as calculated | still accepted |
+|---|---:|---:|---:|
+| 2 kg | 2.0 N·m | about 2.2 rad/s | up to 2.9 |
+| 4.1 kg | 4.0 | 3.0 | 4.3 |
+| **8.2 kg** | **8.0** | **4.5** (0.45 m/s of cord) | **7** |
+
+"As calculated" is weaker here than for the RS02: the RS06's winding figures come from the leg calculation, not from a measurement.
+
+**Price and plug, public pages, 2026-12-22. Nothing ordered, nobody asked:**
+- [Seeed](https://www.seeedstudio.com/Robostride-06-Actuator-p-6668.html): $210 plus shipping, one XT30(2+2) cable included. The page doesn't say whether it's in stock.
+- [Robotics Center](https://www.roboticscenter.ai/store/product/robstride-06/): $312 plus about $67 shipping, in stock, 1 to 3 weeks. Cable not mentioned.
+- Plug: XT30PB(2+2)-M on the motor, XT30(2+2)-F on the cable (RS06 manual, 2.3). The same as on the RS02.
 
 ## Can it be decided without a motor?
 **No.** Read 2026-12-22: RobStride's manuals and product page say nothing about reverse-polarity protection at the input or give a braking figure, and a search found no teardown and no measurement by anyone. The manuals do name the power transistors, and six plain transistors would let current back through. What sits between them and the plug isn't shown.

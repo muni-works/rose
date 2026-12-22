@@ -143,7 +143,34 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 - **Moving slowly above the shoulder doesn't help in a fall.** Starting at 0.5 or 2.5 rad/s gives 2.6 and 2.7 m/s. **It helps a lot while the motors have power:** at 0.5 rad/s the hand moves at about 0.24 m/s with about 0.03 J, at 2.5 rad/s at 1.2 m/s with about 0.7 J.
 - **A soft hand and forearm help most, but it takes a lot.** Foam has to be about 1.5 times as thick as it's squeezed, so 35 mm for the empty hand. 130 N is the limit for forehead and skull in ISO/TS 15066, for steady pressing, as quoted in [a paper](https://arxiv.org/pdf/2311.13814); the face gets 65 N, so twice the foam. I haven't read the standard itself. The sum assumes that all the energy goes into the foam and that it pushes back evenly harder.
 - **All three together still aren't enough next to a head.** What would be: a brake that holds, or never raising a hand above a person's reach zone.
-- **So:** a raised arm only with nobody within 1.5 m. Near people the hand stays below shoulder height, even once the test has passed. How low is safe isn't calculated.
+- **So:** a raised arm only with nobody within 1.5 m, or [2.5 m with something in the hand](../../build/MINI-POWER.md#something-in-the-hand-25-m). Near people the hand stays below shoulder height, even once the test has passed. How low is safe isn't calculated.
+
+## If the slim arm is picked: one motor at J2
+**Not decided, nothing drawn.** One RS06 at J2 instead of two RS02, and an RS00 at J3. With no second motor as a backup, J2's stop has to catch an unbraked fall from overhead with 0.35 kg by itself. Calculated, 36 falls per set and design, upright body:
+
+| J2's stop, each end | arm feels, 3D | arm feels, stricter sum |
+|---|---:|---:|
+| 10° soft, no preload, 140 N·m at its end | 75 N·m | 86 to 93 |
+| 10°, half preloaded, 100 at its end | 65 | 72 |
+| **15°, preloaded to 34, 85 at its end** | **54** | **53 to 64** |
+| 20°, preloaded to 24, 60 at its end | 43 | 45 to 48 |
+
+- **Proposal: 15°, preloaded.** 20° is softer but starts at −13° and would push on a hanging arm.
+- **The price is a bit of range.** Inward it's soft from −8 to +7°, so J2's software limit goes from −4 to −9°. The arm still hangs straight down (−10°). Outward it's soft from −136 to −151° if the 125° are to stay, and nobody has checked that there's room for that.
+- **The springs get large:** about 1.25 kN per side, one spring of roughly 22 mm across and 55 mm long. **Two of those per end don't obviously fit into a 95 × 71 mm shoulder.** That may make it larger, or both ends have to share one pair.
+- **The planned milled parts are too thin for comfort:** part 4 yields at 73 to 78 N·m, against up to 64. With 1.5 in hand it takes 96:
+
+| milled 6061-T6 | planned | for the unbraked fall | yields at | more weight than planned |
+|---|---|---|---:|---:|
+| part 3 | 3.6 mm | 4 mm | about 100, scaled | about 20 g, scaled |
+| part 4, J3 / J4 | 9.6 / 8 mm | 12.7 / 11 mm | 106 | 50 g |
+| part 5, J4 / J7 | 7.2 / 6.35 mm | 8.5 / 8 mm | 119 | 23 g |
+
+  Still today's shapes and today's screw circles, ±20 %. The slim arm gets new ones, so this has to be done again.
+- **The weakest point is probably the RS00 at J3, not the aluminium.** Its bearing gets roughly 55 N·m of tilting load in that fall, estimated, and RobStride gives no limit. The same goes for J1's RS02 with up to 64. **Test both before the arm goes above 60° outward: 70 and 80 N·m (1.25 times), 20 times each.**
+- **J3's output screws, 6 × M3 on 27 mm,** get about 1.4 kN each, roughly half of what a class 8.8 screw takes. The motor's 5 mm of thread isn't checked. J1's 6 × M4 get 1.8 kN, about a third.
+- **Not calculated:** part 2 and J1's plate. Both would be new parts anyway.
+- **With braking as calculated all of this shrinks to about 10 N·m at the stop.** But it only counts once the [RS06's own brake test](../../build/BRAKE-TEST.md#if-j2-gets-one-rs06-instead-of-two-rs02) has passed, and the stop has to hold without it.
 
 ## Before the arm goes above the present limit
 1. The bench test above, passed.
