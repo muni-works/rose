@@ -20,6 +20,8 @@ The next board gets a new placement. Until it exists and passes its checks, nogn
 - **No `vcad route` or `vcad fab-prep` until vcad's via fix is merged** (audit): both can delete hand-placed vias. After every route: `shared/copper-check` (rose#128).
 - The temperature sensors' limits, until bench rows 25 and 34 are done.
 
+- **The hardware temperature cut measures the wrong air.** The board sits in front of the heatsink: about 44 °C there when the fan gets 57.5 °C (skul, calculated, 30 °C room, full power). `TH1` has to move behind the fan, on a cable.
+
 ## Protections that are only planned
 
 None of these is in the netlist or the software. Each one is drawn and checked, or dropped by the coordinator, before an order.
@@ -47,5 +49,6 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 | `R20` as two resistors | one short puts 12.6 V on three EN pins (6.5 and 7 V) | audit's answer |
 | `R905` as two resistors | one short puts 48 V on `U32`'s over-voltage pin (7 V) | audit's answer |
 | Schottky diode in series with `Q19` | `U18` or `Q19` shorted: USB-C's 20 V on `V12`, up to 100 W into `D39` | audit, coordinator. Limiting USB-C to 15 V instead leaves too little power |
-| Digital temperature sensor beside `TH1` | the air steps are 1 °C apart; the latch chip reads `TH1` only to about 3.7 °C | drawing, place from skul |
+| `TH1` and a second thermistor for the air steps on a cable behind the fan, with protection against 12 V from the fan's plug | heat that the board doesn't see | skul: place, plug, size. Then drawing |
+| Lower clamp and exact trip point, 13.3 to 13.6 V, on the 12 V rail | the parts rated for 20 V | multisim: 19.5 V or less with all tolerances. Otherwise higher-rated parts |
 | "Battery swap" message to the pack | pack can't be switched off with the head closed | program, wiring to the data line |

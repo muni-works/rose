@@ -324,7 +324,7 @@ skul's table, 2026-12-22, replaces 46 and 48 °C. Hottest cell as hart reports i
 **What charging can and can't cover [C].** hart limits the pack's charging input to 1.8 A.
 
 - **On the 48 V feed,** `PACK_CHG` is about 12 V, so charging takes about 21 W. The head itself runs from `V12`, not through the pack.
-- **But the pack still drains to about 12.0 V.** `V12` is 12.0 V and a full pack is 12.6 V, so the pack carries the head until it falls to match. Raising `V12` to about 13 V would stop that. To decide with the new converter.
+- **But the pack still drains to about 12.0 V.** `V12` is 12.0 V and a full pack is 12.6 V, so the pack carries the head until it falls to match. Raising `V12` to about 13 V would stop that. **It stays at 12 V** (coordinator's rule: protection wins). With tolerance and a load step, 12 V peaks at about 12.7 V and 13 V at about 13.7 V **[C, by hand]**; the fault latch is to trip from 13.3 V.
 - **On USB-C alone,** `PACK_CHG` is up to 20 V, about 36 W, and everything the head uses goes through the pack. That covers about 15 W mode. At 25 W mode the pack drains.
 
 - **Until both changes exist:** plug the pack in asleep, then press its button. That avoids sparking at the plug, but not the inrush, which comes when the pack's FET turns on.
