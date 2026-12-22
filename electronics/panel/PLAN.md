@@ -2,7 +2,7 @@
 
 **Before each session with a robot:** [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md).
 
-**Nothing is drawn, bought or measured. Do not order.** A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. Drawing starts when Cam has picked the chest and nerv has drawn the panel's own converter.
+**The schematic is drawn (2026-12-22): [`panel.loon`](panel.loon), with the gas block. No layout, no outline, nothing bought or measured. Do not order.** audit and nerv still have to check the pins. A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. The layout waits for the chest and for rose's places.
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
 
@@ -15,7 +15,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 ## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 99c75334)
 | Pin | Signal | Used here |
 |---|---|---|
-| 1 | +5V, limited by nerv to about 0.4 A | yes |
+| 1 | +5V, limited by nerv to about 0.4 A | **no, left open.** The 5 V come from the panel supply over `J1`; the two are never joined |
 | 2, 5 | GND | yes |
 | 3, 4 | SDA, SCL, nerv's pull-ups | yes, no pull-ups here |
 | 6 | ARM_STAT on today's nerv; **gas on the next nerv board** (on paper) | **today no, leave it open:** it's low while stopped, and the gas latch would read every stop as gas. Later yes, see "Gas" |
@@ -251,6 +251,40 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 **Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.15 C at 3.3 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C, less at its 60 C.
 
+## What nerv reads and writes
+**From `panel.loon`, for nerv's firmware.** Bus addresses: output chip 0x20, fan chip 0x2F, measuring chip 0x48.
+
+| Port | Meaning | Port | Meaning |
+|---|---|---|---|
+| P00 | button contact, low = pressed | P10 | gas latch, high = set |
+| P01, P02, P03 | red, green, blue, high = on | P11 | blower A's limiter, low = fault |
+| P04 | sounder, high = on | P12 | blower B's limiter, low = fault |
+| P05 | blower A, high = **off** | P13, P14 | which board, see below |
+| P06 | blower B, high = **off** | P15, P16, P17 | free, make them outputs at low |
+| P07 | set the gas latch, high = gas | | |
+
+**Which board** (nerv asked that a missing strap reads as neither):
+
+| P13 | P14 | |
+|---|---|---|
+| low | high | gas block fitted |
+| high | low | no gas block |
+| high | high | **neither: no arming** (resistor missing or broken) |
+| low | low | **neither: no arming** |
+
+**Measuring chip:** input 0 sensor 1, input 1 sensor 2, input 2 the 3.3 V, input 3 depends on the board:
+
+| Input 3 | With gas block (half the gas wire) | Without (half the 5 V) |
+|---|---|---|
+| healthy | 0.7 to 0.9 V | 2.3 to 2.7 V |
+| **5 V too high,** for 1 s | above 0.92 and below 2.0 V | above 2.78 V |
+| gas | 0 to 0.1 V | never |
+| broken | 2.0 V and more: wire open, no arming | below 2.25 V: 5 V too low |
+
+Without the gas block one resistor (`R42`) does that. It lets nerv see the first robot's 5 V drift before the supply cuts off.
+
+**After "no contact" the output chip is reset:** all ports are inputs again, light and sounder off, blowers on. nerv has to write everything anew. The timer runs on every falling edge of the clock wire, also when nerv talks to someone else on that bus.
+
 ## Where the grounds meet
 **This is the only place for it.** The panel's supply is isolated: battery ground `GND48` on one side, the panel's ground `GND5` on the other.
 
@@ -261,7 +295,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 - Both ground pins of `J5` open: nerv can't read the panel, "panel lost", the robot sits.
 
 ## Gas: the blowers stop and stay off
-**Decided by the coordinator, 2026-12-22. The circuit is on paper only: not drawn, not checked by audit.**
+**Decided by the coordinator, 2026-12-22. Drawn, never built.**
 
 **Gas goes before "no contact means full speed".** Blowing during a cell event drives hot gas through the chest and out at a person's height, which is what the whole gas design is there to prevent. Overheating from stopped blowers is slow and the thermal cuts catch it. Gas is fast and nothing else catches it.
 
@@ -276,18 +310,37 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 **It needs nerv's next board.** On today's nerv wire 6 carries something else and stays unconnected here. **So: no cell in a head on a robot with today's nerv** (decided by the coordinator, 2026-12-22).
 
-**Circuit, 20 small parts. Audit has passed it on paper (`f5b9a7c1`), it may be drawn.** Not drawn yet. All of it runs on the panel's 5 V, so it works with the 3.3 V gone:
+**Circuit, 20 small parts. Audit has passed it on paper (`f5b9a7c1`). Drawn in `panel.loon`; the pins still have to be checked.** All of it runs on the panel's 5 V, so it works with the 3.3 V gone:
 
 | Part | Count |
 |---|---:|
 | Flip-flop SN74LVC1G74 and its capacitor. `D` to 5 V, `CLK` to ground: they may not float, and a stray clock edge then sets "gas" | 2 |
 | Reset chip TLV809K33 and its capacitor: "no gas" at power-up | 2 |
 | Double transistor at the set input: one half for nerv's program, one for the wire | 1 |
-| Gate of the program's half: series resistor, capacitor against short pulses, resistor to ground (chip reset or dead = not set) | 3 |
+| Gate of the program's half: series resistor, capacitor against short pulses, the resistor to ground (chip reset or dead = not set) is always fitted | 2 |
 | Pull-up at the set input, 4.7k at most | 1 |
 | Double transistor: pulls the enable of both fan limiters down, beside nerv's own two | 1 |
 | Wire 6: 20k pull-up to 5 V, filter 120k and 0.47 uF, comparator TLV1701 with its capacitor, two resistors for its limit, pull-up at its output | 8 |
-| Divider to the measuring chip, 100k and 100k | 2 |
+| To the measuring chip, to the output chip and the strap: one resistor each | 3 |
+
+### Why the gas block has 20 parts
+**None of them is a spare. All or nothing: never leave one out.** It grew from 14 to 20 because of these findings:
+
+| Part in `panel.loon` | What it's for | Whose finding |
+|---|---|---|
+| `U301`, `C301` | the latch: blowers stay off when nerv falls silent or the signal goes away | coordinator: "no contact" would have switched them back on |
+| `U301` pins 1 and 2 to ground and 5 V | no floating inputs; a stray edge sets "gas", never clears it | audit |
+| `U302`, `C302` | clears the latch at power-up, hard edge, longer than the filter | audit: a resistor and capacitor were too slow for the flip-flop and could end before the filter |
+| `R301` | latch input high, at most 4.7k | audit: edge |
+| `Q301` first half, `R302`, `C303` (and `R5`, always fitted) | nerv's program sets it; short pulses and a dead chip don't | first design |
+| `Q301` second half, `R307` | makes the comparator's slow edge fast | TI's limit of 5 ns per volt, found while checking audit's points |
+| `Q302` | pulls both blowers' enable pins down, beside nerv's own transistor | first design: must work without the output chip |
+| `R303` | wire 6 to 5 V, not 3.3 V | audit: a dead 3.3 V looked like gas |
+| `R304`, `C304` | gas counts after 27 to 67 ms | nerv and audit: short pulses, plugging in |
+| `U303`, `C305`, `R305`, `R306` | reads the wire's 1.6 V level safely | nerv and audit: healthy is only about 1.6 V, a transistor alone would depend on temperature |
+| `R310` (and `R41`, always fitted) | nerv sees a broken wire and doesn't arm | audit |
+| `R308` (and `R6`, always fitted) | nerv sees whether the latch is set or stuck | coordinator, with the bigger output chip |
+| `R309` | tells nerv that the block is fitted | drawing: the same input means something different without the block |
 
 **It takes one output, and that would have been the last one.** Counted from this plan, the TCA6408A then has all 8 in use: three colours, sounder, contact, two blowers, gas. So the board gets the next size up, see "Output chip" below.
 
@@ -328,10 +381,10 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 - Set, falling: through the transistor, fast. The comparator alone would be too slow, about 50 ns per volt.
 - **Set, rising again, is slower than allowed,** through the pull-up. At that moment the latch is set already, so a slip could only set it again. Audit agrees, with a pull-up of 4.7k or less and a short trace.
 
-**Voltage:** in lasting use the 5 V are at most 5.25 V, the flip-flop's limit is 5.5. In a fault up to 6.2 V, its absolute limit and the reset chip's are 6.5. That's only 0.3 V to spare, and above the reset chip's 6 V for normal use. The comparator takes 36 V.
-- **There's no time limit on that by itself.** The supply's 5 V chip only starts holding back somewhere between 5.25 and 6.2 V, and below that it passes everything on without getting hot. A module that gives 6 V would do so until the pack is off.
-- **nerv can see it, without a part:** the gas wire's reading follows the 5 V. **Above 0.92 V and below 2 V means "5 V too high",** that's about 5.6 to 5.8 V. *Proposed to nerv:* sit, report, no new start. A person then switches the pack off. Audit accepts the 6.2 V only for a short time, so it has to judge whether that's short enough.
-- Only robots with the gas circuit have that reading. Without it these chips aren't fitted either, but the blowers (5.5 V at most) would still see it unnoticed.
+**Voltage:** the supply gives at most 5.31 V in lasting use and cuts off by itself at 5.49 to 5.70 V, see "5 V too high" in [`../panel-power/PLAN.md`](../panel-power/PLAN.md). The flip-flop is specified to 5.5 V, 6.5 V absolute like the reset chip. The comparator takes 36 V.
+- **From 5.5 to 5.7 V nothing cuts off.** Audit accepts that for the flip-flop. For the blowers it's above the maker's highest voltage: written down here, accepted by audit up to 5.8 V before the cut-off existed.
+- **nerv's reading is the second pair of eyes,** after 1 s: "5 V too high", sit, no new start. A badly corroded plug (1.6 kohm or more) reads the same on boards with the gas block, so its message names both causes.
+- **The end doesn't hang on nerv:** it can't switch this supply off, the supply does it itself.
 
 **Reading the latch back doesn't show a dead double transistor at the two enables.** Only the service check does, because a person looks at the blowers there.
 
@@ -372,7 +425,7 @@ Agreed with the coordinator. None of it is written yet.
 - **No audible warning when head and panel are both gone.** Accepted for now, because the robot only walks with the overhead support and a person at the stop button.
 - The head's speaker warning needs nogn, which isn't built yet.
 
-## Needed before drawing
+## Needed before drawing, now before layout
 **From nerv**
 - [x] Commit with J5: pins, plug part number, 5 V limiter (0.4 A), bus buffer
 - [x] 0.3 A running and up to 0.37 A at start in nerv's 5 V budget. nerv measures it on the bench

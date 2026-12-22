@@ -1,0 +1,222 @@
+;; front panel: power button, light, sounder, two chest blowers, two temperature sensors, gas latch.
+;; Plan, sums, fault table and "which part came from which finding": PLAN.md. SCHEMATIC ONLY: no layout, no outline, nothing ordered.
+;; "OPEN" in a value = type, value or land not confirmed. Build: ./build.sh
+;;
+;; ****  GAS BLOCK: every part numbered 301 or higher, "GAS ONLY" in its value.                                  ****
+;; ****  Fitted only on a robot with a cell in its head, and only with nerv's next board. NOT on the first robot. ****
+;; ****  Parts with "NO GAS" in the value are the opposite: fitted only when the gas block is not.                ****
+;;
+;; Supplies: +5V from the panel supply (J1), +3V3 made here for the chips and sensors only.
+;; GND is the supply's GND5. It meets the battery ground on nerv, through J2 pins 2 and 5, and nowhere else.
+
+[let R0402 "Resistor_SMD:R_0402_1005Metric"]
+[let R0603 "Resistor_SMD:R_0603_1608Metric"]
+[let C0402 "Capacitor_SMD:C_0402_1005Metric"]
+[let C0603 "Capacitor_SMD:C_0603_1608Metric"]
+[let C0805 "Capacitor_SMD:C_0805_2012Metric"]
+[let C1206 "Capacitor_SMD:C_1206_3216Metric"]
+[let SOT23 "Package_TO_SOT_SMD:SOT-23"]
+[let SOT363 "Package_TO_SOT_SMD:SOT-363_SC-70-6"]
+;; Symbols in one drawn piece on purpose (dual transistors, U3): do not swap them for KiCad's own two-piece ones.
+[let NN "panel:BSS138DW"]
+[let TANT33 "Capacitor_Tantalum_SMD:CP_EIA-3528-12_Kemet-T"]
+[let TANT22 "Capacitor_Tantalum_SMD:CP_EIA-3216-18_Kemet-A"]
+
+;; a part and its connections; pins is flat: #["pin" "net" "pin" "net" ...]
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+[let r [fn [ref val fp a b] [part ref "Device:R" val fp #["1" a "2" b]]]]
+[let c [fn [ref val fp a b] [part ref "Device:C" val fp #["1" a "2" b]]]]
+[let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
+
+
+;; ==== 5 V in, from the panel supply's J4 ====
+[part "J1" "Connector_Generic:Conn_01x04" "Molex Nano-Fit 105313-xx04 (5 V from the panel supply) OPEN" "Connector_Molex:Molex_Nano-Fit_105313-xx04_1x04_P2.50mm_Horizontal"
+  #["1" "+5V" "2" "+5V" "3" "GND" "4" "GND"]]
+[flag "PF1" "+5V"]
+[flag "PF2" "GND"]
+[part "C1" "Device:C_Polarized" "33u 10V 10% T520T336" TANT33 #["1" "+5V" "2" "GND"]]
+[part "C2" "Device:C_Polarized" "22u 10V 10% T520A226" TANT22 #["1" "+5V" "2" "GND"]]
+
+
+;; ==== cable to nerv's J5 ====
+;; Pin 1 is nerv's own limited 5 V: left open, the 5 V come from J1. Never join the two.
+;; Pin 6 goes to the gas block only. On a board without it the wire ends here, as today's nerv needs it.
+;; Pin 7 (PANEL_INT) stays open: beside the button wire its pulses could look like presses. No pull-ups on SDA and SCL, nerv has them.
+[part "J2" "Connector_Generic_MountingPin:Conn_01x08_MountingPin" "JST SM08B-GHS-TB (nerv J5)" "Connector_JST:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
+  #["2" "GND" "3" "SDA" "4" "SCL" "5" "GND" "6" "GAS_WIRE" "8" "BTN_PWR" "MP" "GND"]]
+
+
+;; ==== 3.3 V for chips and sensors ====
+;; R1 holds a shorted regulator or 3.3 V to 76 mA: 0.39 W at 5.1 V.
+[r "R1" "68 1% 0.75W (limits a short)" "Resistor_SMD:R_2010_5025Metric" "+5V" "REG_IN"]
+[part "U1" "panel:TPS709" "TPS70933DBVR" "Package_TO_SOT_SMD:SOT-23-5" #["1" "REG_IN" "2" "GND" "3" "REG_IN" "5" "+3V3"]]
+[flag "PF3" "REG_IN"]
+[c "C3" "2.2u 25V X7R (U1 input)" C0805 "REG_IN" "GND"]
+[c "C4" "4.7u 16V X7R (U1 output)" C0805 "+3V3" "GND"]
+
+
+;; ==== power button ====
+;; Pressed: nerv's wire at about 0.53 V through R2 and D1. D1 keeps this board's 3.3 V off the wire.
+;; R4: a chip without supply can't pull the contact down.
+[r "R2" "1k 1% (button wire)" R0402 "BTN_PWR" "BTN_D"]
+[part "D1" "Device:D_Schottky" "BAT54WS (button wire) OPEN" "Diode_SMD:D_SOD-323" #["1" "CONTACT" "2" "BTN_D"]]
+[part "SW1" "Switch:SW_Push" "C&K KSC2 gold, 3.5 N OPEN" "" #["1" "CONTACT" "2" "GND"]]
+[r "R3" "220k 1% (contact pull-up)" R0402 "CONTACT" "+3V3"]
+[r "R4" "220k 1% (contact to U2)" R0402 "CONTACT" "P_CONTACT"]
+
+
+;; ==== output chip, address 0x20 ====
+;; All ports are inputs after a reset, so every load needs its own resistor to its safe state.
+;; P00 contact (low = pressed)   P01 red  P02 green  P03 blue  P04 sounder  P05 blower A off  P06 blower B off  P07 set gas
+;; P10 gas latch (high = set)    P11 fault A  P12 fault B (low = fault)     P15 to P17 free
+;; P13 and P14 say which board this is: low/high = gas block fitted, high/low = no gas block. Both high (a resistor missing or broken)
+;; or both low = neither: nerv does not arm.
+[part "U2" "panel:TCA6416A" "TCA6416APWR (0x20)" "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
+  #["2" "+3V3" "3" "ALIVE" "4" "P_CONTACT" "5" "P_RED" "6" "P_GREEN" "7" "P_BLUE" "8" "P_SND" "9" "P_AOFF" "10" "P_BOFF" "11" "P_GAS"
+    "12" "GND" "13" "P_LATCH" "14" "P_FLTA" "15" "P_FLTB" "16" "P_IS_GAS" "17" "P_NO_GAS" "18" "P_X5" "19" "P_X6" "20" "P_X7"
+    "21" "GND" "22" "SCL" "23" "SDA" "24" "+3V3"]]
+[c "C5" "100n 25V X7R (U2)" C0402 "+3V3" "GND"]
+[c "C6" "100n 25V X7R (U2)" C0402 "+3V3" "GND"]
+;; Free ports may not float. Also the gate resistors of the second light at the front, if it comes (plug OPEN, not drawn).
+[r "R43" "100k 1% (free port)" R0402 "P_X5" "GND"]
+[r "R44" "100k 1% (free port)" R0402 "P_X6" "GND"]
+[r "R45" "100k 1% (free port)" R0402 "P_X7" "GND"]
+;; These four are always fitted. Without the gas block they keep the ports from floating.
+[r "R5" "100k 1% (set gas off)" R0402 "P_GAS" "GND"]
+[r "R6" "100k 1% (gas latch read-back)" R0402 "P_LATCH" "GND"]
+[r "R7" "100k 1% (which board)" R0402 "P_IS_GAS" "+3V3"]
+[r "R46" "100k 1% (which board)" R0402 "P_NO_GAS" "+3V3"]
+[r "R30" "10k 1% (tells nerv: no gas block) NO GAS" R0402 "P_NO_GAS" "GND"]
+
+
+;; ==== no contact with nerv ====
+;; Every falling edge of SCL restarts U3: 0.65 to 1.4 s by hand. Then U2 is reset and U4 flashes red. nerv talks every 0.5 s at most.
+[part "U3" "panel:SN74LVC1G123" "SN74LVC1G123DCUR (1 s)" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
+  #["1" "SCL" "2" "+3V3" "3" "+3V3" "4" "GND" "5" "ALIVE" "6" "T_C" "7" "T_RC" "8" "+3V3"]]
+[r "R8" "1M 1% (1 s)" R0402 "+3V3" "T_RC"]
+[c "C7" "1u 16V X7R 10% (1 s)" C0603 "T_RC" "T_C"]
+[c "C8" "100n 25V X7R (U3)" C0402 "+3V3" "GND"]
+;; U4: C9 empties through R9 (dark, about 1.8 s) and fills through R10 and D2 (flash, about 0.1 s).
+;; While nerv talks, ALIVE holds C9 full through D2's other half: output low, no flash.
+[part "U4" "panel:SN74LVC1G132" "SN74LVC1G132DBVR (red flash)" "Package_TO_SOT_SMD:SOT-23-5" #["1" "F_C" "2" "+3V3" "3" "GND" "4" "F_OUT" "5" "+3V3"]]
+[c "C9" "3.3u 16V X7R (red flash)" C0805 "F_C" "GND"]
+[r "R9" "1M 1% (flash: dark time)" R0402 "F_OUT" "F_C"]
+[r "R10" "68k 1% (flash: light time)" R0402 "F_OUT" "F_D"]
+[part "D2" "Diode:BAV70" "BAV70 (hold, flash)" SOT23 #["1" "ALIVE" "2" "F_D" "3" "F_C"]]
+[c "C10" "100n 25V X7R (U4)" C0402 "+3V3" "GND"]
+
+
+;; ==== light and sounder, on 5 V ====
+;; BSS138DW and not 2N7002: it has to be on with 3.3 V at the gate. Q1's second half is the flash, beside the red port, so it works with U2 in reset.
+[part "D3" "Device:LED_RGBA" "RGB, common anode OPEN (Cam: brightness)" "" #["1" "L_RED" "2" "L_GREEN" "3" "L_BLUE" "4" "+5V"]]
+[r "R11" "330 1% (red) OPEN" R0603 "L_RED" "D_RED"]
+[r "R12" "180 1% (green) OPEN" R0603 "L_GREEN" "D_GREEN"]
+[r "R13" "180 1% (blue) OPEN" R0603 "L_BLUE" "D_BLUE"]
+[part "Q1" NN "BSS138DW (red, red flash)" SOT363 #["1" "GND" "2" "P_RED" "6" "D_RED" "4" "GND" "5" "F_OUT" "3" "D_RED"]]
+[part "Q2" NN "BSS138DW (green, blue)" SOT363 #["1" "GND" "2" "P_GREEN" "6" "D_GREEN" "4" "GND" "5" "P_BLUE" "3" "D_BLUE"]]
+[r "R14" "100k 1% (red off)" R0402 "P_RED" "GND"]
+[r "R15" "100k 1% (green off)" R0402 "P_GREEN" "GND"]
+[r "R16" "100k 1% (blue off)" R0402 "P_BLUE" "GND"]
+[part "LS1" "Device:Buzzer" "PUI SMI-1027-TW-5V-R OPEN" "" #["1" "+5V" "2" "D_SND"]]
+[part "Q3" "Transistor_FET:Q_NMOS_GSD" "BSS138 (sounder)" SOT23 #["1" "P_SND" "2" "GND" "3" "D_SND"]]
+[r "R17" "100k 1% (sounder off)" R0402 "P_SND" "GND"]
+[part "D4" "Device:D" "1N4148W (sounder's coil) OPEN" "Diode_SMD:D_SOD-123" #["1" "+5V" "2" "D_SND"]]
+
+
+;; ==== blower supply: one limiter each, 0.150 to 0.204 A, on by itself ====
+;; Off only by Q4 (nerv's program) or Q302 (gas latch), both side by side at the enable pins.
+[part "U6" "panel:TPS2553" "TPS2553DBVR (blower A)" "Package_TO_SOT_SMD:SOT-23-6" #["1" "+5V" "2" "GND" "3" "EN_A" "4" "P_FLTA" "5" "ILIM_A" "6" "+5V_A"]]
+[c "C11" "1u 16V X7R (U6)" C0603 "+5V" "GND"]
+[r "R18" "154k 1% (blower A limit)" R0402 "ILIM_A" "GND"]
+[r "R19" "100k 1% (blower A on)" R0402 "+5V" "EN_A"]
+[r "R20" "10k 1% (fault A)" R0402 "+3V3" "P_FLTA"]
+[part "C12" "Device:C_Polarized" "22u 10V 10% T520A226 (blower A)" TANT22 #["1" "+5V_A" "2" "GND"]]
+[part "U7" "panel:TPS2553" "TPS2553DBVR (blower B)" "Package_TO_SOT_SMD:SOT-23-6" #["1" "+5V" "2" "GND" "3" "EN_B" "4" "P_FLTB" "5" "ILIM_B" "6" "+5V_B"]]
+[c "C13" "1u 16V X7R (U7)" C0603 "+5V" "GND"]
+[r "R21" "154k 1% (blower B limit)" R0402 "ILIM_B" "GND"]
+[r "R22" "10k 1% (fault B)" R0402 "+3V3" "P_FLTB"]
+[part "C14" "Device:C_Polarized" "22u 10V 10% T520A226 (blower B)" TANT22 #["1" "+5V_B" "2" "GND"]]
+;; B starts 0.6 to 1.3 s after A. R24 lets Q4 and Q302 pull EN_B down against the full C15.
+[r "R23" "470k 1% (blower B later)" R0402 "+5V" "DLY_B"]
+[c "C15" "10u 16V X7R (blower B later)" C1206 "DLY_B" "GND"]
+[r "R24" "10k 1% (blower B later)" R0402 "DLY_B" "EN_B"]
+[part "Q4" NN "BSS138DW (blower A off, B off)" SOT363 #["1" "GND" "2" "P_AOFF" "6" "EN_A" "4" "GND" "5" "P_BOFF" "3" "EN_B"]]
+[r "R25" "100k 1% (blower A stays on)" R0402 "P_AOFF" "GND"]
+[r "R26" "100k 1% (blower B stays on)" R0402 "P_BOFF" "GND"]
+
+
+;; ==== blower speed and control, fan chip address 0x2F ====
+;; Speed signals pulled up to 3.3 V, never 5 V: without supply the chip takes 3.6 V there.
+;; Q5 does not invert: chip high or silent = blower high = full speed. Without 3.3 V it is off and R31, R32 hold the blower high.
+[part "U5" "Driver_Motor:EMC2302-x-AIZL" "EMC2302-2-AIZL (0x2F)" "Package_SO:MSOP-10_3x3mm_P0.5mm"
+  #["1" "SDA" "2" "SCL" "3" "+3V3" "4" "GND" "5" "PWM_A" "6" "TACH_A" "7" "PWM_B" "8" "TACH_B" "9" "FAN_CLK"]]
+[c "C16" "100n 25V X7R (U5)" C0402 "+3V3" "GND"]
+[r "R27" "10k 1% (clock pin unused)" R0402 "FAN_CLK" "GND"]
+[r "R28" "10k 1% (control A, chip side)" R0402 "+3V3" "PWM_A"]
+[r "R29" "10k 1% (control B, chip side)" R0402 "+3V3" "PWM_B"]
+[part "Q5" NN "BSS138DW (control A, B)" SOT363 #["1" "PWM_A" "2" "+3V3" "6" "CTL_A" "4" "PWM_B" "5" "+3V3" "3" "CTL_B"]]
+[r "R31" "10k 1% (control A high)" R0402 "+5V" "CTL_A"]
+[r "R32" "10k 1% (control B high)" R0402 "+5V" "CTL_B"]
+[r "R33" "1k 1% (control A wire)" R0402 "CTL_A" "J_CTL_A"]
+[r "R34" "1k 1% (control B wire)" R0402 "CTL_B" "J_CTL_B"]
+[r "R35" "10k 1% (speed A)" R0402 "+3V3" "TACH_A"]
+[r "R36" "10k 1% (speed B)" R0402 "+3V3" "TACH_B"]
+[r "R37" "1k 1% (speed A wire)" R0402 "TACH_A" "J_TACH_A"]
+[r "R38" "1k 1% (speed B wire)" R0402 "TACH_B" "J_TACH_B"]
+[part "J3" "Connector_Generic:Conn_01x04" "blower A: 5 V, ground, speed, control OPEN" "" #["1" "+5V_A" "2" "GND" "3" "J_TACH_A" "4" "J_CTL_A"]]
+[part "J4" "Connector_Generic:Conn_01x04" "blower B: 5 V, ground, speed, control OPEN" "" #["1" "+5V_B" "2" "GND" "3" "J_TACH_B" "4" "J_CTL_B"]]
+
+
+;; ==== measuring chip, address 0x48: sensor 1, sensor 2, 3.3 V, and gas wire or 5 V ====
+[part "U8" "panel:TLA2024" "TLA2024IRUGR (0x48), land OPEN" ""
+  #["1" "GND" "3" "GND" "4" "NTC_1" "5" "NTC_2" "6" "+3V3" "7" "AIN_GAS" "8" "+3V3" "9" "SDA" "10" "SCL"]]
+[c "C17" "100n 25V X7R (U8)" C0402 "+3V3" "GND"]
+[part "J5" "Connector_Generic:Conn_01x02" "sensor 1, air at the neck, NTCLE413E2103F102L OPEN" "" #["1" "NTC_1" "2" "GND"]]
+[part "J6" "Connector_Generic:Conn_01x02" "sensor 2, neck plate, NTCLE413E2103F102L OPEN" "" #["1" "NTC_2" "2" "GND"]]
+[r "R39" "10k 0.1% (sensor 1)" R0402 "+3V3" "NTC_1"]
+[r "R40" "10k 0.1% (sensor 2)" R0402 "+3V3" "NTC_2"]
+[c "C18" "100n 25V X7R (sensor 1)" C0402 "NTC_1" "GND"]
+[c "C19" "100n 25V X7R (sensor 2)" C0402 "NTC_2" "GND"]
+;; Fourth input: half of the gas wire (R310, gas block) OR half of the 5 V (R42). Fit exactly one of the two.
+[r "R41" "100k 1% (fourth input, lower half)" R0402 "AIN_GAS" "GND"]
+[r "R42" "100k 1% (5 V to the fourth input) NO GAS" R0402 "+5V" "AIN_GAS"]
+[c "C20" "100n 25V X7R (fourth input)" C0402 "AIN_GAS" "GND"]
+
+
+;; ************************************************************************************************
+;; ****  GAS BLOCK, FITTED ONLY WHEN NEEDED: a cell in the head AND nerv's next board.          ****
+;; ****  Not on the first robot. All or nothing: never fit a part of it. No spare parts in here: ****
+;; ****  PLAN.md, "Why the gas block has 20 parts", names the finding behind each one.          ****
+;; ************************************************************************************************
+;; It all runs on the 5 V, so it works without the 3.3 V. Gas stops both blowers until the pack was off.
+
+;; the latch: PRE# low = gas, Q high. CLR# low = no gas, only at power-up.
+[part "U301" "panel:SN74LVC1G74" "SN74LVC1G74DCUR (gas latch) GAS ONLY" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
+  #["1" "GND" "2" "+5V" "4" "GND" "5" "GAS_Q" "6" "GAS_CLR" "7" "GAS_SET" "8" "+5V"]]
+[c "C301" "100n 25V X7R (U301) GAS ONLY" C0402 "+5V" "GND"]
+[part "U302" "panel:TLV809" "TLV809K33DBZR (no gas at power-up) GAS ONLY" SOT23 #["1" "GND" "2" "GAS_CLR" "3" "+5V"]]
+[c "C302" "100n 25V X7R (U302) GAS ONLY" C0402 "+5V" "GND"]
+;; At most 4.7k and a short trace: the edge.
+[r "R301" "4.7k 1% (latch input high) GAS ONLY" R0402 "+5V" "GAS_SET"]
+[part "Q301" NN "BSS138DW (set by program, set by wire) GAS ONLY" SOT363 #["1" "GND" "2" "GAS_PG" "6" "GAS_SET" "4" "GND" "5" "GAS_WG" "3" "GAS_SET"]]
+;; by nerv's program, U2 P07. Its resistor to ground is R5, always fitted.
+[r "R302" "10k 1% (program: short pulses) GAS ONLY" R0402 "P_GAS" "GAS_PG"]
+[c "C303" "100n 25V X7R (program: short pulses) GAS ONLY" C0402 "GAS_PG" "GND"]
+;; both blowers off, beside Q4
+[part "Q302" NN "BSS138DW (both blowers off) GAS ONLY" SOT363 #["1" "GND" "2" "GAS_Q" "6" "EN_A" "4" "GND" "5" "GAS_Q" "3" "EN_B"]]
+;; wire 6 from nerv: about 1.6 V = healthy, 0 = gas, near 5 V = wire broken. Gas counts after 27 to 67 ms.
+[r "R303" "20k 1% (wire 6 pull-up) GAS ONLY" R0402 "+5V" "GAS_WIRE"]
+[r "R304" "120k 1% (wire 6 filter) GAS ONLY" R0402 "GAS_WIRE" "GAS_F"]
+[c "C304" "470n 16V X7R 10% (wire 6 filter) GAS ONLY" C0603 "GAS_F" "GND"]
+;; Output lets go at gas, R307 turns Q301 on. A dead one that lets go looks like gas, on purpose.
+[part "U303" "panel:TLV1701" "TLV1701AIDBVR (wire 6) GAS ONLY" "Package_TO_SOT_SMD:SOT-23-5" #["1" "GAS_REF" "2" "GND" "3" "GAS_F" "4" "GAS_WG" "5" "+5V"]]
+[c "C305" "100n 25V X7R (U303) GAS ONLY" C0402 "+5V" "GND"]
+[r "R305" "100k 1% (limit, 16 % of the 5 V) GAS ONLY" R0402 "+5V" "GAS_REF"]
+[r "R306" "19.1k 1% (limit, 16 % of the 5 V) GAS ONLY" R0402 "GAS_REF" "GND"]
+[r "R307" "10k 1% (U303 output) GAS ONLY" R0402 "+5V" "GAS_WG"]
+;; what nerv reads
+[r "R310" "100k 1% (gas wire to the fourth input) GAS ONLY" R0402 "GAS_WIRE" "AIN_GAS"]
+[r "R308" "68k 1% (latch to U2) GAS ONLY" R0402 "GAS_Q" "P_LATCH"]
+[r "R309" "10k 1% (tells nerv: gas block fitted) GAS ONLY" R0402 "P_IS_GAS" "GND"]

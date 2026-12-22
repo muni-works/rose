@@ -5,20 +5,22 @@
 **Overdue, and you need the robot today? Then do the check now.** The steps are below and need no lab:
 
 - **Heat switch:** the robot in its support and access to the plug in the module's tray. Two waits of 10 minutes, so plan at least half an hour.
+- **5 V cut-off:** done together with the heat switch, while the protection board's tray is open anyway. Needs the test lead with two buttons.
 - **Gas latch:** the robot in its support. Nothing is opened.
 - Passed: write it in the list, and the session can start. Failed: the part named in the step is swapped and the check done again.
 - **Nobody there who may open the robot, or the service function is missing: no session.**
 
 This is point 1 of [`../PRE_SESSION.md`](../PRE_SESSION.md).
 
-Both checks look for a protection part that has died without any sign in use. The boards are on paper so far, so nobody has tried these steps yet.
+All of them look for a protection part that has died without any sign in use. The boards are on paper so far, so nobody has tried these steps yet.
 
 | Check | Finds | Applies to | Due |
 |---|---|---|---|
 | **Heat switch** | the panel supply's switch-off by heat is dead | every robot with the panel supply | first power-up of a board, after every opening of one of its two trays, every 3 months |
+| **5 V cut-off** | one of the panel supply's two cut-offs for too much voltage is dead, or it doesn't stay off | every robot with the panel supply | together with the heat switch |
 | **Gas latch** | the blowers would start again during gas | only robots with a cell in the head | before first use, after any work on the panel, every 3 months |
 
-For both: robot in its support, motors never armed. **The person who opens the robot unplugs the battery first and waits 10 minutes.**
+For all: robot in its support, motors never armed. **The person who opens the robot unplugs the battery first and waits 10 minutes.**
 
 ## Heat switch: is Q4 shorted, is Q5 dead?
 
@@ -31,6 +33,22 @@ For both: robot in its support, motors never armed. **The person who opens the r
 **What this doesn't show:** whether a thermal fuse would open when hot. That can't be tested without using it up. Each tray therefore has two. It also doesn't show whether D1 is open; that only matters in a surge of 95 V.
 
 **If a wire of the fuses touched ground:** replace all four thermal fuses as well (audit).
+
+## 5 V cut-off: do both chips cut off, and does it stay off?
+
+**The test lead:** a three-pin plug, about 50 cm of cable, two buttons. It only touches the 5 V side.
+
+1. Switch the robot off, unplug the battery, wait 10 minutes. Plug the test lead into `J6` of the protection board and lead it out. **Nobody reaches into the tray from here on: there are up to 58 V in it.**
+2. Plug the battery in, switch on, don't arm. The panel lights up as usual.
+3. Hold button 1 for 2 seconds. **The panel has to go dark, and stay dark for 10 seconds after you let go.**
+4. Switch off, wait 15 seconds, switch on. The panel lights up again.
+5. The same with button 2. **Dark, and it stays dark.**
+6. Switch off, unplug the battery, wait 10 minutes, take the test lead out, close the tray. Plug in, switch on: the panel lights up.
+
+- **It stays lit while a button is held:** that chip's cut-off is dead (or the lead is broken). Swap the protection board, don't use the robot.
+- **It lights up again after letting go:** the stay-off is dead. Swap the protection board.
+
+**What this doesn't show:** the exact voltage at which it cuts off. That's measured once on the bench before a board goes in.
 
 ## Gas latch: do the blowers stay off?
 
@@ -55,10 +73,10 @@ For both: robot in its support, motors never armed. **The person who opens the r
 
 ## After "5 V too high": what gets replaced
 
-The panel supply cuts its 5 V off by itself above about 5.5 V and stays off until the pack was off. nerv then reports "panel lost", or "5 V too high" if it still caught it. **Don't just switch on again and carry on.**
+The panel supply cuts its 5 V off by itself above 5.5 to 5.7 V and stays off until the pack was off. nerv then reports "panel lost", or "5 V too high" if it still caught it. **Don't just switch on again and carry on.**
 
 1. Switch the pack off. Look at the panel cable's plug at both ends: a badly corroded contact gives nerv the same "5 V too high" reading.
-2. Measure the module's 5 V at its wires, on the bench. Above 5.35 V, or if it can't be measured: **replace the module, its protection board and the panel board together** (audit). Parts on the panel may have been above their limits.
+2. Measure the module's 5 V at its wires, on the bench. Above 5.35 V, or if it can't be measured: **replace the module and its protection board** (audit). **The panel board too,** unless a measurement shows that never more than 5.5 V got through. Normally there is none, so it gets replaced.
 3. A dark panel with a healthy module and a healthy plug: look for a short in the panel or its cable. That also makes the supply stay off.
 
 ## List
