@@ -1,0 +1,59 @@
+OVERLAPS (mm)
+  -2.0 4 blower, lower  |  11 nerv, back plugs J20 J4 J18
+  -2.0 4 blower, lower  |  13 waist cable down from J20
+  -2.0 5 blower, upper  |  11 nerv, back plugs J20 J4 J18
+  -2.0 6 air into both blowers  |  11 nerv, back plugs J20 J4 J18
+  -2.0 6 air into both blowers  |  13 waist cable down from J20
+  -1.0 11 nerv, back plugs J20 J4 J18  |  29 battery lead forward, over the blowers
+
+GAPS UNDER 3 mm
+   0.0 19 neck wires, down through the plate and out to the left  |  34 air in: front slots, plate edge, blowers
+   0.3 20 brake board 80 x 70 x 14, open in the middle  |  23 side rail, right
+   0.5 1 pack (hart), 118 x 86 x 80  |  14 charge socket, 28 x 28 x 30
+   0.5 3 bend of the pack lead, over the top into the slot  |  20 brake board 80 x 70 x 14, open in the middle
+   0.5 20 brake board 80 x 70 x 14, open in the middle  |  34 air in: front slots, plate edge, blowers
+   0.5 21 brake board, both plugs at the front edge  |  34 air in: front slots, plate edge, blowers
+   0.8 4 blower, lower  |  22 side rail, left
+   0.8 5 blower, upper  |  22 side rail, left
+   0.8 19 neck wires, down through the plate and out to the left  |  22 side rail, left
+   0.8 22 side rail, left  |  34 air in: front slots, plate edge, blowers
+   1.0 2 pack plug pair, at the rear of the side slot  |  4 blower, lower
+   1.0 2 pack plug pair, at the rear of the side slot  |  5 blower, upper
+   1.0 2 pack plug pair, at the rear of the side slot  |  6 air into both blowers
+   1.0 3 bend of the pack lead, over the top into the slot  |  5 blower, upper
+   1.0 3 bend of the pack lead, over the top into the slot  |  6 air into both blowers
+   1.0 5 blower, upper  |  29 battery lead forward, over the blowers
+   1.0 7 nerv 88.5 x 80, with 10 mm behind and 11 in front  |  14 charge socket, 28 x 28 x 30
+   1.0 7 nerv 88.5 x 80, with 10 mm behind and 11 in front  |  23 side rail, right
+   1.0 9 nerv, upper motor plugs J13 J14  |  21 brake board, both plugs at the front edge
+   1.0 15 power panel (kore), 8 mm with plugs  |  16 stop socket and plate (kore)
+   1.0 16 stop socket and plate (kore)  |  21 brake board, both plugs at the front edge
+   1.0 20 brake board 80 x 70 x 14, open in the middle  |  28 USB-C socket on a cable, inside the rear hatch
+   1.3 2 pack plug pair, at the rear of the side slot  |  22 side rail, left
+   1.3 3 bend of the pack lead, over the top into the slot  |  22 side rail, left
+   1.5 1 pack (hart), 118 x 86 x 80  |  2 pack plug pair, at the rear of the side slot
+   1.5 19 neck wires, down through the plate and out to the left  |  29 battery lead forward, over the blowers
+   1.5 29 battery lead forward, over the blowers  |  34 air in: front slots, plate edge, blowers
+   1.6 10 nerv, battery plug with bend  |  11 nerv, back plugs J20 J4 J18
+   1.8 22 side rail, left  |  29 battery lead forward, over the blowers
+   2.0 7 nerv 88.5 x 80, with 10 mm behind and 11 in front  |  21 brake board, both plugs at the front edge
+   2.0 7 nerv 88.5 x 80, with 10 mm behind and 11 in front  |  34 air in: front slots, plate edge, blowers
+   2.0 22 side rail, left  |  30 battery lead down to its nerv plug
+   2.0 24 panel and blower board, 38 x 38 x 12, upright  |  30 battery lead down to its nerv plug
+   2.0 24 panel and blower board, 38 x 38 x 12, upright  |  34 air in: front slots, plate edge, blowers
+   2.0 25 plugs of 24, on the top edge  |  34 air in: front slots, plate edge, blowers
+   2.2 6 air into both blowers  |  29 battery lead forward, over the blowers
+   2.8 1 pack (hart), 118 x 86 x 80  |  23 side rail, right
+
+CHEST WALL (front corners may get 6 mm fuller)
+  1 pack (hart), 118 x 86 x 80: back -1.0 (y -52 z 90)
+  2 pack plug pair, at the rear of the side slot: back -1.0 (y 51.5 z 90)
+  7 nerv 88.5 x 80, with 10 mm behind and 11 in front: front 2.8 (y -56 z 121)
+  10 nerv, battery plug with bend: front 0.5 (y 74 z 152)
+  12 nerv, right-hand plugs J3 J5: front -5.3 (y -71 z 133)
+  14 charge socket, 28 x 28 x 30: front 2.3 (y 28 z 92)
+  15 power panel (kore), 8 mm with plugs: front 0.1 (y -53 z 192)
+  16 stop socket and plate (kore): front 0.4 (y 54 z 185)
+  27 leads of 26, to the left: front -0.8 (y 62 z 120)
+
+IN THE WAY WHEN THE PACK COMES OUT AT THE BACK
