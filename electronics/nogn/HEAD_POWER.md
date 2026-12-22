@@ -333,7 +333,7 @@ Calculated for the mini's P28A with guessed resistances for aged cells, nothing 
 
 **Not good enough yet (hart): both switches are the same type behind the same clamp,** and the pack's charge switch doesn't protect the contact. It goes straight to the charger chip (30 V at most) and to `D2`, which overheats above about 21 V. **Accepted by the coordinator, not drawn: `U48` becomes a TPS26600.** To be drawn after Cam's answer on USB-C. 62 V **[D]**, so a surge that kills `U19` leaves it alive. Its limit is 2.11 to 2.35 A **[D]**, so the highest current falls from 2.89 to 2.35 A. It has its own over-voltage input. It costs about 17 mm² more, about 120 in all with routing, accepted.
 - **Cut-off voltage:** without USB-C charging 14.3 to 15.5 V would do for both switches. With USB-C at 20 V no cut-off fits between 21.0 V (20 V + 5 %) and hart's 21 V. **Then the head asks for 15 V at most** (coordinator), and nothing may ever let 20 V reach hart's 21 V limit.
-- **Its switch-off pin works the other way round:** left open, TI's part holds SHDN at 2.0 to 3.4 V, which is **on** **[D]**. Off needs under 0.76 V with 10 µA out of the pin. So the pull-down decides everything there, see the table below.
+- **Its switch-off pin works the other way round:** left open, TI's part holds SHDN at 2.0 to 3.4 V, which is **on** **[D]**. Off needs under 0.55 V at worst, with 10 µA out of the pin **[D]**. So the pull-down decides everything there, see the table below.
 
 **Rules for `U36`'s program:**
 - **Own limits:** each cell 2.0 to 4.2 V, 0 to 45 °C, 2.5 A into the pack at most, 0.6 A with a cell under 3.0 V, no fault bit but "undervoltage". The pack stops at the same or tighter values by itself.
