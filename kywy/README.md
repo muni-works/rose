@@ -1,5 +1,19 @@
 # kywy
 
+> ## Parked 2026-12-22 (Cam)
+>
+> **Approved direction:** a low-voltage (2S) body board plus a smaller pack case. Neither is started. Requirements: [LOW-VOLTAGE.md](LOW-VOLTAGE.md).
+>
+> **Printable for looks only:** egg cap, egg belly, head front and back, bill, eyes, feet. **Don't print** the hip frame, U-bracket or links: their servo holes aren't confirmed.
+>
+> **Blockers:**
+> - The current pack case and nogn don't both fit in the egg.
+> - Nothing on kywy charges the pack, and no 2S body board exists.
+> - The head overlaps the egg and the cap has no opening. Two options are in [HEAD-OPTIONS.md](HEAD-OPTIONS.md).
+> - The LX-225 horn screw size is unknown.
+>
+> **Next step on resuming:** Cam picks a head option, since it sets the room inside. Then rerun `tools/packsearch.rs` with that head and the 76 × 44 × 23 mm pack, and only then fix the body board outline.
+
 *Formerly "bubi", a blue-footed-booby concept. That design was dropped for kywy, and its files are only in git history (before this branch's rename commit).*
 
 A kiwi-congruent desk biped: an egg on legs with a long bill. Design stage only. Every image is a render; nothing is built or ordered.
