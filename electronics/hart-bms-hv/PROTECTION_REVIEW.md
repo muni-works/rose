@@ -275,17 +275,19 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - **At rest, not under load.** At 55 A a new pack drops 8.6 V.
 - In service the pack works this out from its own measured resistance and sends it as `discharge_limit_A`. The table is for simulation, and as the fallback.
 
-**Too low to walk (proposal, to agree with rose).** The mini keeps the single 12S1P pack, decided 2026-12-22. It sheds load instead of tripping the pack: arms first, about 470 W of rose's worst case, then what rose picks. Under these levels it doesn't walk: it sits or goes to a safe pose while it still can.
+**Too low to walk (agreed with rose in outline, 2026-12-22).** The mini keeps the single 12S1P pack. It sheds load instead of tripping the pack: arms first (about 470 W of rose's worst case), then the waist, the lighter leg, and the loaded leg last. Whether it may walk depends on the power the pack can give for 1 s, so one rule covers cold and old packs.
 
-| aged pack | start sitting down | must be sitting by |
-|---|---|---|
-| 10 °C or more | **42 V at rest** (3.50 V a cell; 1,280 W for up to 1 s) | 40 V (1,010 W) |
-| 0 to 10 °C (guess) | **46 V at rest** (3.83 V a cell; about 610 W) | 44 V (about 520 W) |
-| under 0 °C | doesn't walk | – |
+| pack can give for 1 s | at rest, new, warm | at rest, aged, 10 °C or more | what the mini does |
+|---|---|---|---|
+| 1,300 W or more | 38.7 V and up | 42.2 V and up | walks |
+| under 1,300 W, **or under 10 % charge** | 38.7 V | 42.2 V | stops walking and starts to sit down |
+| under 750 W | 36.0 V | 38.0 V | must already be sitting, leg motors off |
 
-- Walking takes about 400 W, 520 W at +30 %. Keeping 2.7 V a cell under 520 W needs 36.3 V at rest when aged and 44.0 V when cold. The rest is reserve for sitting down; rose has to say what that takes.
-- At 42 V the pack can't cover a full stumble (2.3 kW), and not at 50 V either once aged. That is what the load shedding is for.
-- **Run time counts only down to these levels.** From typical curves for this kind of cell, not ours, 3.50 V is about 10 to 15 % charge left, so the 29 minutes become roughly 25. Cold, 3.83 V is about half the charge, so about half the time. The P50B's own curve has to be measured.
+- 1,300 W is rose's figure (±30 %): walking averages 406 W with 606 W over the worst second, and sitting down takes up to about 500 W.
+- **The 10 % floor is ours, for new packs.** They still give 1,300 W when almost empty, where the voltage falls so fast that little is left for sitting down.
+- **Cold: it doesn't walk.** At 0 to 10 °C (a guess, 723 mΩ) even a full pack gives only about 790 W, so it needs a warm pack or a measurement that says otherwise. Under 0 °C there is no figure.
+- The pack should send this as `discharge_power_1s_W`, next to `discharge_limit_A`. **Not written yet, there is no HV firmware.** If the message stops, the robot treats it as 0 W and sits.
+- **Run time counts only down to these levels:** about 24 minutes new and 19 aged (80 % of its capacity left), instead of 29. That uses 80 % of the charge, rose's guess. Typical curves for this kind of cell suggest 85 to 90 % at 42 V, but the P50B's own curve has to be measured.
 
 **Supercapacitors for the missing 0.3 s peak: dropped.** By hand, with Maxwell 2.7 V 100 F cells (12 mΩ, 21 g):
 
