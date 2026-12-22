@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 import { RATINGS, type Limit, type Rating } from "./ratings.ts";
 
 export type Pin = { number: string; name?: string };
-export type Part = { ref: string; value: string; footprintId?: string; pins: Pin[]; properties?: { lib_id?: string } };
+export type Part = { ref: string; value: string; footprintId?: string; pins: Pin[] };
 export type Schematic = { components: Part[]; nets: Record<string, string[]> };
 /** The highest voltage to ground in normal use and in a fault, and the lowest it can be meanwhile (0 when left out). */
 export type Volts = { high: number; fault: number; low?: number; why: string };
@@ -87,7 +87,6 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
   const left: Record<string, number> = {};
   let lowPins = 0;
   const rows = sch.components.flatMap((part): Row[] => {
-    const symbol = part.properties?.lib_id ?? "";
     const on = part.pins.flatMap((p) => {
       const net = netOf.get(`${part.ref}.${p.number}`);
       return net ? [{ name: p.name || p.number, net }] : [];
@@ -120,7 +119,7 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
       return done();
     }
 
-    if (/^(J|P|BB|CN)\d/.test(part.ref) || /^Connector/.test(symbol)) {
+    if (/^(J|P|BB|CN)\d/.test(part.ref)) {
       const live = [...new Set(on.map((p) => p.net))].filter((n) => !ground(n));
       const limit = rating?.limits[0];
       for (const net of live) {
