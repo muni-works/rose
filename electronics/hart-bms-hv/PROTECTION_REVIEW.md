@@ -1381,7 +1381,18 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 
 - **nerv's fuse has to take 840 A, not 775,** because the rule below allows packs down to 60 mΩ. A fuse for 1,000 A then has **16 %** in hand (audit). At 50 mΩ it would have none.
 - **Rule (Coordinator, 2026-12-22): a pack under 60 mΩ, warm and full, isn't used on nerv.**
-  - **It carries the voltage limit too (multisim, 2026-12-22):** at 50 mΩ and −10 or −20 °C, 11 rows reach 90.0 to 92.7 V, over our 90 V; from 60 mΩ up none does. So it isn't only `Q5`'s heat that rests on this measurement. From multisim's rerun of all rows, reported through the Coordinator; its file isn't in rose#95 yet as of `e93babae`.
+  - **It carries the voltage limit too, but only with about 5 nH in `D25`'s path** (multisim, 2026-12-22, predicted, rose#95 `ab1a61e8`, `hv_240_rerun_counts.txt`). All 240 rows assumed 5 nH from `PACK_NEG` through `D25` to `PACK_POS`. 13 go over our 90 V, up to 92.7, all at 50 mΩ and cold. No `Q5` share is over 0.70, at 60 mΩ and up at most 0.62.
+    - **With 10 or 20 nH, 60 mΩ isn't enough in the cold.** `Q5`/`Q6`, 0.3 µH, `c908f2a8`, figures from multisim's message:
+
+      | loop | 5 nH | 10 nH | 20 nH |
+      |---|---|---|---|
+      | 60 mΩ, −20 °C | 88.6 V | **90.1 V** | **91.4 V** |
+      | 60 mΩ, −10 °C | 88.1 V | 89.6 V | **90.9 V** |
+      | 70 mΩ, −20 °C | 85.8 V | 87.2 V | 88.4 V |
+
+    - The shares don't change. The transistors are rated 100 V: the margin is gone, not the part. **Whether the rule becomes 70 mΩ is audit's decision.**
+    - **What our layout gives: nothing yet, `D25` isn't placed.** By hand, a guess: the part alone is 19 mm across, so 20 to 30 mm of path. About 5 nH only with return copper right under it, 10 to 20 nH without. Plan with 10 until the copper is drawn.
+    - **Open:** the way from `Q5`/`Q6` to the place next to `D1`, where the Loon wants `D25`, is about 50 to 60 mm of bar on today's board. Its inductance adds to the transistors' voltage in the same way. Asked multisim whether the model has it.
   - **It's the fast resistance that counts:** the real part **at 1 kHz only.** The first millisecond of a pulse already has part of the slow one in it and makes a pack look safe (audit). Not the value after seconds (12.8 mΩ a cell, DC, on the sheet): that's about twice as high and makes a pack look safe. **The 775 A are based on the fast one,** the sheet's AC figure. The sheet doesn't name its frequency; 1 kHz is usual.
   - Measured at the pack's plug, four-wire, output on, no load, full, the cells at 40 °C or more. **40 °C isn't the warmest case** (audit): one pack of each kind is also measured at 55 °C, where the program switches off, and the difference is added to the 60 mΩ. **The reading minus the tester's error has to be 60 mΩ or more.** The tester has to stand 50.4 V.
   - Every single pack, before its first use on nerv, and again after any change of cells.
