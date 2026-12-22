@@ -183,9 +183,11 @@ The Coordinator decided that the pack backs up the lead when it ends in nerv's X
 The last row needs nerv's firmware limit and its breaker to have both failed. Reading "under 80 °C" as a rise, the 60 A for 1 min rating itself only holds up to about 40 °C.
 
 **Order.** nerv acts first; the pack is the last resort, because **its trip drops the robot**.
-- nerv's breaker opens after about 0.48 s above about 32 A, and at once at about 80 A (up to 90 A).
-- On max the pack's fast tier starts above that. On pro it doesn't: above 59 A the pack can open first. The P50B is rated 60 A with no pulse rating, so nerv has to keep peaks under 59 A on pro.
-- Between 27 A and nerv's 32 A only nerv's firmware is in the way: it must not stay above 27 A for more than 4 s. That firmware isn't written.
+- **About 4 A bypasses nerv's breaker** (the head's port and nerv's own logic; nerv, 2026-12-22). The pack and the connector carry that on top of what the breaker sees.
+- nerv's breaker opens after about 0.48 s above about 32 A, so up to about 36 A at the pack. It opens at once at about 80 A (up to 90 A), so up to about 94 A at the pack.
+- **Max:** the fast tier starts at 94.5 A, so nerv is first, with almost nothing to spare.
+- **Pro:** with nerv's 80 A trip the pack can open first. One resistor on nerv would lower that trip to about 49 A (43–55 A), at most 59 A at the pack against our lowest 59.1 A: again no margin. It would also cut the motors at any peak above about 43 A, so nerv waits for rose's peak current. The P50B is rated 60 A with no pulse rating.
+- **From 27 A to about 36 A only nerv's firmware is in the way.** nerv reads the total to about ±0.6 A (its estimate) and the pack can trip from 27.0 A, so nerv's limit has to be **26 A**, for at most 4 s above it. That firmware isn't written. If it gets this wrong, the pack opens and the robot falls.
 
 **Average.** A load that dips below 28 A restarts the 5 s timer. So nerv's firmware and ours both have to track a running average of I² over 60 s: nerv limits at 25 A rms, the pack warns at 27 A and opens at 28 A. The pack also warns when the 5 s timer starts, which leaves about 3 s.
 
