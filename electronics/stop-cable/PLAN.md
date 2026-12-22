@@ -155,7 +155,7 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [x] Can it tell STOP2_NC above 3.8 V from below 3.7 V (R188 shorted): yes, calculated, with 1 % dividers, on PE9
 - [ ] Press test after power-up and after 4 hours in FIRMWARE.md
 - [ ] Foreign voltage on STOP2_NC: does a limit of about 5.2 V hold with the real tolerance of the reading? Without foreign voltage at most 5.0 V, with it at least 5.4 V (48 V through 10k)
-- [ ] The 5.2 V reading corrected with the 2.5 V reference (U37). Only about 4 % of room either way
+- [ ] The 5.2 V reading corrected with the 2.5 V reference (U37). Only about 4 % of room either way. If that's still too little: only a warning, no sit (decided)
 - [ ] 10 nF from frame to ground, and the high-resistance tie itself, in a commit. R175, R176 and C185 unchanged
 - [ ] How long a reading must last before nerv acts, for foreign voltage and for R188 shorted. Proposed: 0.2 s, fine for audit
 - [ ] Maker's part number of the plug, and which wire thickness it takes
