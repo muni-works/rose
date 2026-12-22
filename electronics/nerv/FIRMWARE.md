@@ -268,7 +268,8 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
     - **`U33` is split:** `SEAT1`'s window clears ports 5 and 6, `SEAT2`'s only port 5. So the neck motors stay on. `P5_OVN` has to reach both. With the head off both wires are open and both ports go off as before.
     - **New latch:** `SEAT2` under about 0.6 V for 20 ms sets it, and it holds `P5_EN` low. The processor can read it but not clear it. Port 5 itself is already off after the seat filter (3.3 ms at most with nogn's slower one).
     - **Cleared only by hand.** Proposed: by unplugging the pack, and then the lock in flash still asks for the person's action. A small button on nerv is the other way.
-    - **Broken wire = port off, without the lock.** It comes back only with a new edge on `P5_ENM`.
+    - **Broken `SEAT2` wire can't pass unnoticed** (coordinator's condition): it reads as "not seated". No start, and while running port 5 goes off too, without the lock. It comes back only with a new edge on `P5_ENM`.
+    - **Must work with the processor hung or wrong** (coordinator's condition): window, latch and the pull on `P5_EN` are all without firmware.
     - **Side effect:** for port 6 only `SEAT1` counts then, one wire instead of two. gryp's bolt wire sits in `SEAT2`, so a torn bolt no longer stops the neck motors in hardware. audit has to accept that, or the neck goes limp as in the first version.
     - **Start test:** port 5 off, the head pulls `SEAT2` for less than 10 ms, nerv sees it. How the latch itself is tested without clearing it by program is open.
     - `SEAT1` at 0 V with `SEAT2` good still means gas: both ports off.
@@ -602,6 +603,15 @@ Until 2026-12-22 a limb port could carry almost 20 A forever, but its XT30 plug 
 - **Order when it gets tight:** both arms, waist, the leg with less load, the carrying leg last.
 - **29-bit mode only.** Checked at every start, otherwise no arming. In the 11-bit mode the frames would collide with torc's.
 - **J2 speed** (coordinator, lymb): both J2 motors in position mode CSP, `limit_spd` (`0x7017`) = 2.5 rad/s, like J1. Write and read back at every start and after any motor restart, before anything is enabled. One silent or different: enable none. A motor that reports "not enabled" while running has lost its limits: treat it as a new start. J2's range is -60 to -4° at the joint (0 = at right angles to J1's axis, minus = outward). Its two motors turn in opposite directions: one stored sign each, set after a jog on the real arm; without it no enable. **The two must agree** (lymb 2026-12-22, *proposed*, both numbers adjustable until the gears' play is measured on the first arm): report from 1° apart, fault from 2°, three readings in a row. At start-up a fault means no enable. While running: hold and report, never switch off, because the arm would fall. Each motor then holds the angle it reads itself, so the two don't push against each other. **During a sit** the whole arm goes limp instead, with the same mark as a blocked arm (coordinator 2026-12-22). **Outside a sit** (lymb, *proposed*): hold for at most 2 s, in mid-step until both feet are down, then nerv lowers the arm itself: J1 to 0° at 1.5 rad/s at most, J4 straight, both J2 motors by the same amount from their own readings at 0.3 rad/s to -10°, within 10 s. Past 3° apart on the way: J2 stops and holds, J1 goes on. Then the arm is off until a person has checked it. nerv ignores the head's targets for that arm meanwhile. **J2 stopped:** hold and wait for a person, report again after 5 minutes; limp only if a J2 motor gets above 90 °C (about 6 W each at 60° outward, calculated). **One of the two clearly wrong** (its reading jumps, the other stays smooth and on the path): that motor gets no torque at once, the other lowers the arm alone (up to 5.6 N·m, 6 allowed). Not clear which one: both hold. Both zeros are set in the same pose with the arm assembled.
+- **J1 angle limit for the first tests** (coordinator, lymb 2026-12-22, `arm/build/MINI-BUILD.md`; *not written*). J1: 0° hanging, plus = forward.
+  - **Default +60° and 1.5 rad/s.** +90° and 2.5 rad/s only after a person has set "spring fitted" on purpose, stored per arm. Unreadable = +60°.
+  - **Lower limit: none is written down yet.** lymb has to give a number. Until then no J1 is enabled.
+  - Limit missing, angle unknown or sign not checked on the real arm: that arm isn't enabled.
+  - Every target is cut to the limit before it goes out. **Already past it:** only targets that lead back are accepted, never further out.
+  - Beyond the limit by more than 3° while running (*proposed*): hold, report, then lower the arm slowly.
+  - **Lean over 20°** (nerv's own `U26`) for 0.1 s: J1 may not go above +60° and comes back below it slowly (*proposed*). A normal sit leans about 20° too, but there J1 is at 0°. Sensor silent or wrong: same as leaning.
+  - **0.35 kg in the hand:** nerv has no sensor for it. It stays a rule for people.
+  - All of this ends when the program hangs. It doesn't replace the stop.
 - **Low voltage:** RS00 and RS02 are specified from 24 V, RS06 from 15 V, fault at 12 V.
 
 For torc, all *proposed*:
@@ -690,7 +700,7 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
 4. **Restart in 50 ms** with damping commands only: no torque step.
 5. **`limit_spd` (`0x7017`)** in operation control mode, and damping past 7.6 rad/s at several Kd values: torque and bus power.
 6. **Unpowered motor on a live CAN bus,** and what voltage its CAN pins take.
-7. **Input capacitance** of each motor type.
+7. **Input capacitance** of each motor type, and of each complete limb at its plug. The label's 10 minutes (kore), the port's switch-on and the 300 uF on the bus depend on it.
 8. **XT30(2+2)** at 35 A for 0.3 s, repeated. **Reversed battery** at -50 V, current-limited.
 9. **E-stop:** press the button and time every port and `VBUS48` down to zero, hot and cold, then again with one part failed at a time (`Q7`, `U5`, `U58`, `Q6`, `Q52`, `U4`, `U48`, `D9`, `D82`, `D83`, each contact shorted, the cable grounded). No release may restart anything.
 10. **CAN timeout (100 ms) on a loaded bus:** it must never trip in normal running.
@@ -746,6 +756,7 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
     4. **Zero run:** motor enabled, no weight, at 1, 2 and 3 rad/s. Its own consumption is subtracted.
     5. **Runs:** 2.3, 4.6 and 6.9 kg (1.1, 2.3 and 3.4 N·m), each lowered at 1, 2 and 3 rad/s, five times. All once with a cold motor (room temperature) and once above 60 °C. The cold one counts: it loses less.
     6. **Pass mark, set beforehand,** from rose's assumed losses (0.377 W per (N·m)², gear 85 %). Returned power, average over the steady part, at most:
+37. **Freewheel diodes at the breaker's current** (coordinator; **before the breaker is drawn**): one string of two FSV20100V. A charged capacitor (some mF, 30 to 60 V) through a 2 mohm shunt and a transistor, one pulse of about 20 us, scope on the string's own pads. 50, 75, 112, 150 and 225 A, at -10, 25 and 125 °C, five strings, single pulses with a pause. **Pass at 75 A: at most 4.5 V at every temperature.** 225 A gives the number for one string alone (assumed 11.5 V).
 
        | Load | 1 rad/s | 2 rad/s | 3 rad/s |
        |---|---|---|---|

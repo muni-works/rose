@@ -222,8 +222,8 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
       | **four strings, one clamp missing** | **88.4** | **87.5** | 0.61 |
 
       - **More clamps don't help with an open string:** 18 give 91.2 V, 22 still 90.0 at 60 mohm. The freewheel path decides.
-      - **Proposal: 14 clamps and four strings of two FSV20100V** instead of two. The room for four more diodes isn't checked.
-      - **Weak point:** the drop per string at 56 to 225 A is a straight line through 11.5 V at 225 A. The maker has no curve that far. Measure it with a pulse, hot and cold, before drawing.
+      - **Proposal: 14 clamps and four strings of two FSV20100V** instead of two. **Agreed by the coordinator as the plan** once multisim confirms it with one string open, hot and cold. Room for the four more diodes: same placement study as brake's capacitors.
+      - **Weak point:** the drop per string at 56 to 225 A is a straight line through 11.5 V at 225 A. The maker has no curve that far. Measure it with a pulse, hot and cold, before drawing (`FIRMWARE.md`, bench test 37).
       - Lead up to 2.5 uH was run at 60 mohm (worst stays at 0.3 uH). Two faults at once weren't run for this version. multisim has to confirm all of it.
     - **Schottky from base to emitter of each strike PNP** (audit): without it the 100 nF pushes the base 2.5 to 4.2 V above the emitter when the comparator goes back; the part allows 5. It also recharges the capacitor for the next strike.
     - **Fuse conditions:** one pack only, 60 mohm or more (1 kHz reading), at most **840 A**, at most **2.5 uH for the whole loop: 1 uH in the pack up to its plug, 1.5 for the rest** (hart). Not measured.
@@ -234,10 +234,24 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
     - **Head off:** both seat wires open, `U33` and `U43` switch port 5 off without the program. `D41` open defeats that.
     - **After unplugging the pack:** once off, 22.7k and 2.2 uF: 5 V after about 0.12 s, 0.15 with tolerances. The logic dies first and takes `P5_EN` with it, within some seconds at most (estimated; the bus capacitors can feed the logic down to 27 V).
     - **From the brake board:** `D50` blocks, port 5 has no diode to `BRK_BUS`. Only with `D50` shorted, through 2.35k. From the motor bus: `Q1` blocks, only with `Q1` shorted.
-    - **10 minutes for the rest of nerv:** a limb port empties through 47k beside 210k, so 10 minutes reach 5 V up to about 6.5 mF of motor capacitors, with the 47k open up to about 1.2 mF. The motors' capacitance isn't measured. The bus itself: 20k and less, about 2 minutes for 2 mF. The second board isn't drawn; it needs a bleed resistor.
+    - **10 minutes for the rest of nerv:** a limb port empties through 47k beside 210k, so 10 minutes reach 5 V up to about 6.5 mF of motor capacitors, with the 47k open up to about 1.2 mF. The motors' capacitance isn't measured. The bus itself: 20k and less, about 2 minutes for 2 mF. The second board isn't drawn; it needs a bleed resistor, kore proposes two of 220k side by side, and a TPS2553-1 for `U56`, which stays off after a short until its supply is switched off and on.
   - **20 uF real at P1-P4, P6 and P7** (brake `e1bf07de`, coordinator; *not drawn*): about 47 uF, 100 V aluminium each, so the 57 V doesn't depend on the motors' capacitance. The same type as `C7` is 10 x 10 x 10.2 mm, under the 11 mm.
+    - **brake's newer proposal (`bcba0a35`, calculated, the coordinator hasn't agreed yet): only the two leg ports,** about 235 mm². A port without one stays at 56.0 V with up to 75 % of the 1000 W, 56.5 V with all of it. Then ports 6 and 7 get nothing extra.
+      - **Which ports are the legs isn't fixed anywhere, and all four plugs are the same.** *Proposed:* fix it once rose has the cable routes (port 1 shares its CAN with the waist, so it's planned as an arm), different labels, and at every start each motor's number has to answer on its own port. A leg on the wrong port: no arming. That check is firmware.
+      - An arm or the waist alone can't return more than 750 W by rose's figure, because that is the ceiling for the whole robot (`POWER.md`).
     - **Room: about 700 mm² for six.** Only the placement on 80 x 110 mm shows whether it fits.
-    - **Inrush, by hand:** `R?04` (10k) into the 22 nF gives about 36 V/ms, so 50 V in about 1.4 ms and **1.7 A for the 47 uF alone**, about 60 mJ in the transistor (76 at 57 V). The table's "110 uF at 0.5 A, 11 ms" doesn't fit those parts: it would be about 4 A. **Check all six ports against the transistors' safe area with the motors' real capacitance; ports 6 and 7 have the small BSZ146.** A slower ramp is the likely way out.
+    - **Inrush as drawn is too fast** (by hand, TI SLUSEE5E equation 3: 0.63 x 12 V / (R x 22 nF); old table value of 0.5 A in 11 ms was wrong). New capacitor at its largest (56 uF) plus the motors, 50.4 V:
+
+      | Motors on the port | 10k, as drawn: 1.5 ms | 47k: 6.9 ms | **100k: 15 ms** |
+      |---|---|---|---|
+      | none | 1.9 A, 97 W at first | 0.4 A, 21 W | **0.2 A, 10 W** |
+      | 100 uF | 5.4 A, 270 W | 1.1 A, 57 W | **0.5 A, 27 W** |
+      | 300 uF | 12 A, 617 W | 2.6 A, 131 W | **1.2 A, 62 W** |
+
+      - **Port 6 with 10k** comes close to its own trip (6.1 A at the lowest) at 100 uF of motors and trips above about 120. So 10k is out for ports 6 and 7, and likely for the limbs.
+      - **Proposed: `R?04` from 10k to 100k at P1-P4, P6 and P7,** TI's own starting value. Switching off isn't touched, it goes through PD.
+      - **Not passed yet:** 100k still has to be held against the safe-area curves of BSZ146N10LS5 and PSMN5R5-100YSF. Neither sheet is here. The motors' capacitance isn't measured either.
+      - **Side effect:** into a resistive fault the transistor heats about ten times as long. The port test before each switch-on has to find such a fault first (25 mA, it sees anything under about 200 ohm).
     - **Emptying below 5 V:** about 5 s per port (47k beside 210k; port 7 has only the 47k, 6 s). Port test and start wait must allow for it.
     - **Sensor see-through, after audit:** if the sensor sees only half of the transistor's own rise, 100 °C is too high (126 inside). **Then hardware 95, sit 80, warning 70 °C, and the target at 11 A is 55.** That holds until the distance is measured. From 80 to 95 °C: about 17 s at a lasting 32 A (`U2` cuts after 0.7 s anyway), 1.5 to 2 minutes at 11 A with dead blowers. Two estimates of heat capacity are behind that.
     - **Strike parts, after audit:** base of the PNP through 100 nF, so a comparator that sticks on ends the strike by itself; a PNP that shorts puts 4 to 5 W into the 680 ohm, which becomes a fusible type. 15 V Zener at the strike transistor's gate. 1 uF from the comparator's plus to its own minus. PNP emitter straight on the pack side of the shunt. **Hot leakage of FDC86244 isn't in its sheet: measure several at 125 °C before drawing,** under 40 uA for all loads on the gate supply.
@@ -332,7 +346,7 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 
 | Port | Continuous | Peak (blanked) | Hard trip | Inrush |
 |---|---|---|---|---|
-| 1-4 | **10 A** average, 17 A for 0.6 s | 35 A for 0.3 s; above 16 A (14.9-16.5 A) it opens after 1.6 s (0.85 s at the low end), *proposed 2026-12-22* | 44 A (39-50 A) instant | ~110 µF at 0.5 A → ~11 ms |
+| 1-4 | **10 A** average, 17 A for 0.6 s | 35 A for 0.3 s; above 16 A (14.9-16.5 A) it opens after 1.6 s (0.85 s at the low end), *proposed 2026-12-22* | 44 A (39-50 A) instant | as drawn 110 µF at about 4 A in 1.5 ms; with 100k 0.4 A in 15 ms, *proposed*, see "20 uF real" |
 | 5 (neck) | **3 A** | 3.7 A typ for ≥ 0.14 s | 8 A instant | nogn's own eFuse |
 
 - The limb numbers match torc's chain rating.
