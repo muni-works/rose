@@ -159,6 +159,28 @@ Every limit made for the old cells, from the library on main. **All new values a
 | In the message | counted charge, "enough for a sit" | yes, both |
 | Button to the outside | two wires to a slot | yes, **three:** button, ground, and 3.3 V for its light |
 
+- **17.4 V left standing at the plus contact (Coordinator accepts it for longer than 5 ms, up to 3 mJ, only with the 48 V off).** For the LFP board, so without today's charger. From the sheets and the drawing at `efea8388`, by hand, not simulated or measured. *For audit.* **All parts but one take 17.4 V for good. The exception is our clamp `D1`: it takes the 3 mJ, but not 17.4 V from a source that keeps feeding.**
+
+  | part at the contact | sees at 17.4 V | allowed |
+  |---|---|---|
+  | **`D1` SMBJ15A** | made for 15 V for good; starts to conduct at 16.7 to 18.5 V, lower when cold | **3 mJ is no problem** (about 0.6 J in 1 ms). **Fed for good it can overheat** |
+  | `C17` | 17.4 V | 25 V for good, the lowest of the rest |
+  | `Q2` off, `Q1` behind its body diode | up to 17.4 V, also with a dead pack at 0 V | 40 V [name] |
+  | `Q11` | 17.4 V | 40 V [name] |
+  | `U1`: PACK and LD through 10 kΩ, DSG | 17.4 V | 80 V in use, 85 V at most [sheet] |
+  | `D14`, `D15`, `D21` | 17.4 V | 250 V [name] |
+  | `Q12`; gate of `Q2` | the gate follows through `D20`, so under 1 V between them | 100 V; 20 V |
+  | `Q19`, gate to source | up to 17.4 V for a moment while plugging in | 20 V |
+  | `R72`, `R82`, then `Q15`'s gate and `U9` pin 6 | 13.4 V; 17.4 V with `R73` open, about 15 V with `R72` shorted | 20 V; 18 V in use |
+  | `R75`, once `Q15` is on | about 3.6 mA, 0.06 W | 0.1 W |
+  | `J3` | 17.4 V | 500 V test voltage |
+
+  The "may charge" contact and the gas wire don't see this voltage. A short between two contacts isn't covered here.
+  - **Plugging in, pack asleep or off:** `Q1` keeps it from the cells. `C17` charges from what's left at the contact, so the voltage only goes down. It can wake the pack (LD, from 0.8 to 2.25 V) and turn on `Q15`, which holds both FETs off. Safe, but the pack may be awake until it switches itself off again.
+  - **Switching on, or closing the FETs for charging:** the leftover 3 mJ, about 20 µF, would go into the cells in some 10 µs, by hand up to about 60 A. The parts take that; the AFE's short trip could react to the ringing. **New rule for the firmware: don't close the FETs while the contact stands above 11.5 V.** Normal is 10.72 V at most, nogn's own stop is at 11.05. Still above after 10 s: stay off and report.
+  - **Charging itself starts with the FETs already closed.** Then the cells hold the contact, and 17.4 V can't stand there.
+  - **Today's drawn board isn't covered:** its charger pins (`Q13`, `Q14`) take the voltage, but `R61` would get 0.09 W for good, too much for its size. It goes with the charger.
+  - **Void if** `D1`, `C17` or the FET types change, or anything new is joined to `VBAT_OUT`.
 - **Charger fault (agreed with nogn):** at worst 15.3 V at our output, with two faults on nogn's side.
   - `Q1` blocks it, 40 V type. The AFE opens it at 3.69 V per cell without our program. If `Q1` is shorted, `U2` blows `F5` at 3.85 V. **None of the three needs nogn's board or a program.**
   - Program hung: both switches open, by the heartbeat within 0.6 s (drawn, not simulated), by the AFE after 5 s.
