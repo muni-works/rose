@@ -43,9 +43,9 @@ From lymb, calculated, nothing laid out (`arm/study/arm-range/README.md`, #218).
 | Place | a coil around the shoulder motor, inside the chest | below the motors, where the upper arm begins |
 | Good enough? | yes, if it fits | **up to 60 degrees outward.** Above that only after the brake test |
 
-**The first stop fits in its new shape** (lymb: calculated and simulated, wire not confirmed by a spring maker; script `torso_height.ts`): a flat ring round the shoulder motor's face, 126 to 128 mm across, from 7 mm behind the face to 13.5 in front, then a disc to 16.5. The first shape, 125 across and 28 deep, would have needed a torso 86 mm longer (script `stop_room.ts`, older numbers).
+**The first stop fits in its new shape** (lymb: calculated and simulated, wire not confirmed by a spring maker; script `torso_height.ts`): a flat ring round the shoulder motor's face, 130 mm across, from 7 mm behind the face to 13.5 in front, then a disc to 16.5. The first shape, 125 across and 28 deep, would have needed a torso 86 mm longer (script `stop_room.ts`, older numbers).
 
-- **Air to the battery: about 11.7 mm.** hart wants at least 10 in every direction, only metal there, no wires, plugs or plastic. That leaves 1.7 for tolerances.
+- **Air to the battery: about 11.6 mm.** hart wants at least 10 in every direction, only metal there, no wires, plugs or plastic. That leaves 1.6 for tolerances.
 - **The disc must not be visible** (coordinator). The chest's skin closes over it, 19.5 mm out from the motor's face, with a hole of about 84 mm for the arm. The chest gets about 218 mm wide and 140 deep at the shoulders and stays 188 by 134 below.
 - **The neck plate goes up 20 mm more than the shoulders,** otherwise they look shrugged in the first sketch. The shoulder's top is then about 17 mm above the neck plate, the head's underside at 44. Cam hasn't seen it yet.
 - **Loads on the plate** (lymb): 50 N.m of tilting for the first tests, 105 for an unbraked fall from overhead, about 800 N at the lug 50 mm from the axis. Not calculated yet with screws, cable slot and frame.
@@ -75,6 +75,9 @@ Script `torso_height.ts`. hart's wanted height, from the pack's top up, under th
 - **Nothing is left over for a bigger gas opening** at the pack's top.
 - **The upper gas opening blows out right below the shoulders:** no cable, motor or burnable skin behind or above it, and a steel lip that turns the gas backwards (hart).
 - **Brake resistors stay on the left rail.** The shoulder motor is now about 50 mm above them instead of 6.
+
+## Rear hatch
+**Condition (kore):** whoever unplugs the USB cable must not be able to reach anything with 48 V, with the battery still plugged in. So the socket sits in the hatch's outer face or has a closed wall behind it. Not laid out.
 
 ## nerv's board, first result
 nerv asks for **80 x 110 mm** (88.5 high before), the same thickness, and about 50 mm to the side for the battery plug. The sums here are for 5 W. **nerv now plans with 6 W,** maybe 5 after savings, and by hand gets 81 C at the breaker with air only in front, 72 with air behind too (more than 3 CFM). Both get tested. All sums by hand, +-50 %, nothing measured.
@@ -111,7 +114,8 @@ Heights from the chuk's top face, up is plus.
 | Balance of the nodding part | 8 mm behind the neck axis, 26 above the nod axis | skul, estimate |
 | Chuk, ring you see | about 70 mm across with the neck's bearing in it (66 without), 78 if the contacts don't fit inside the ring | gryp, estimate |
 | Chuk's fixed half in torso or base | within r 33 to the sides, up to r 39 at front and back for screws and latch, 0 to about -20 mm | rose's limit, gryp |
-| Screws of the fixed half | front and back only, four to six M3, into metal | gryp, estimate |
+| Screws of the fixed half | four M4 on r 36, 30 degrees to each side of front and back: x +-31, y +-18 mm. Into aluminium | gryp, first proposal |
+| Force on the worst screw | about 1,100 N at 80 Nm, 1,950 N if one of the four doesn't hold | gryp, by hand |
 | Turn motor's lower end | about -28 mm with an EL05 or RS05, plus about 3 for wires | gryp, estimate |
 | Lock | latch and claws in torso or base, the neck has only lugs and flat pads. Holds without power | gryp |
 | Wires below the chuk | come out at the back, about r 27, -20 to -28 mm | rose, gryp |
@@ -121,7 +125,7 @@ Heights from the chuk's top face, up is plus.
 | Does the neck motor block the gas path or a barrier? | **open** | hart |
 
 **Chuk, first figures (gryp, by hand, nothing drawn or tested):**
-- **Width, against rose's box check (71 mm shoulder, 5 mm of air). These are the numbers with the neck plate at +65. At +85, as planned now, each is 7 mm more:** round parts may be about 69 mm across in the top 10 mm, 66 down to -20, 62 down to -30. Bearing housing 69 to 70, lugs and claws 65 to 66, contacts and motor below that 62. **So it fits on paper, with nothing to spare,** and only with screws and latch at front and back. The contacts have to fit inside the ring. If they don't, the round shape is out.
+- **Width, against rose's box check (71 mm shoulder, 5 mm of air):** round parts may be about 69 mm across in the top 10 mm, 66 down to -20, 62 down to -30. With the neck plate 20 mm higher (rose's proposal, Cam hasn't seen it) it's 76, 73 and 69. Mine are 69 to 70, 65 to 66 and 62. **So with the higher plate about 3 mm are left on each side, without it nothing.** Only with screws and latch at front and back, and with the contacts inside the ring.
 - **Turn motor: RS05 first, EL05 as fallback, the Damiao DM-J3507 is out.** The neck motors are on nerv's port 6, on the same bus as the legs. That reaches 56.1 to 57.6 V in strong braking (brake, calculated). The DM-J3507 allows 54, the two others 60 and report overvoltage there (makers' manuals), so about 2.4 V are left.
   - RS05: 1.6 Nm rated, 5.5 peak, 191 g. EL05: 1.8 / 6 Nm, 242 g. Both 46 mm across, 44 long, with the same plug.
   - **The plug sticks out to about r 33.** It needs a pocket under one of the lugs, where it turns along when locking. Not drawn. At that depth the round parts may only reach r 31, so the pocket has to end up at the front or back once locked.
@@ -136,13 +140,13 @@ Heights from the chuk's top face, up is plus.
 - **Latch:** has to stop about 5 Nm of turning at 20 g, 13 at 100 g (head 8 mm off the middle plus 3 Nm from the motor). That presses on its tooth with 24 and 63 MPa, so it isn't the weak spot. Whether it can jump out in a jolt isn't calculated for the new size.
 - **Screws into the torso, one of them not holding:** worst screw 304 N at 20 g with six all round, 609 N with four at front and back. The steel isn't the limit, the thread in the torso is. If it holds 500 N (a guess for an insert in plastic), six are good to 33 g, four only to 16 g. **So the screws need metal under them.**
 - **A real fall is far worse than 20 g.** rose, by hand: the torso's top hits at about 4.6 m/s, 109 g on average if the contact gives by 10 mm, 36 g at 30 mm. **So a cheap part breaks first, and a catch keeps the head on** (coordinator: yes, on paper).
-  - **Where:** between the neck's bearing and the lock, on the head's side. The lock stays shut. Broken part and catch are one piece, so nobody can leave the catch off. It's swapped with the head taken off at the chuk, from below.
+  - **Where (new proposal): in the torso, between the neck plate and the lock's fixed half,** not in the neck. Then the desk base doesn't get deeper for it, and the used-up ring stays with the robot that fell. With the head off it's swapped from above, by the four screws.
   - **Breaks at 20 to 25 Nm** (skul wants it near 25): about 125 to 155 N pulled sideways at the crown, or 16 to 20 g. A fast nod is far below that, 100 N at the crown is 16 Nm, a 10 g stumble (a guess) about 12.5. **A hand leaning very hard on the head sideways can still break it.** That's the price for protecting the lock.
   - **What a breaking part takes out:** next to nothing. Pins that shear take about 0.6 of the 13.8 J the head brings at 4.6 m/s, 4 %. A ring that bends at 22 Nm through 10 degrees takes 3.8 J, 28 %. The rest has to go into the catch, and it needs travel for that: stopping hard on a solid lip would break the lock instead.
   - **So one closed ring that gives instead of breaking (proposal, replaces the straps):** a one-piece metal ring all round the joint that starts to bend at 20 to 25 Nm and gets stiffer up to about 80. Inside it a full flange sits behind a closed lip. So after the ring has given, the head is held all round by solid metal, whichever way it leans, and nothing can fail one after the other.
   - **At 4.6 m/s:** the head leans about 16 degrees, the joint opens by 15 mm on one side, the crown moves about 44 mm. At 2 m/s it's about 5 degrees. The ring stays bent, so the lean shows it's used up.
-  - **The price: up to 80 Nm on lock, screws and torso** instead of 25. In 7075 the lock has a factor of 2.0 with all lugs and **0.8 with one lug not carrying, which isn't enough. Hardened stainless (17-4PH) would have 4.7 and 2.0.** The worst screw gets about 1,100 N with four at front and back, 1,950 N with one of them out: into metal only, better M4. rose has to say whether the torso's top takes 80 Nm.
-  - **Room:** about 15 mm of travel plus lip and flange. Round cable coil and driver board there are only about 12 mm of height. **So it doesn't fit yet as it is.** Every bit of padding on head or chest shortens it.
+  - **The price: up to 80 Nm on lock, screws and torso** instead of 25. In 7075 the lock has a factor of 2.0 with all lugs and **0.8 with one lug not carrying, which isn't enough. Hardened stainless (17-4PH) would have 4.7 and 2.0.** The worst screw gets about 1,100 N with four at front and back, 1,950 N with one of them out: into metal only, better M4. rose plans 10 mm of aluminium there, its strength isn't calculated yet.
+  - **Room:** about 15 mm of travel plus lip and flange, so about 20 mm below the lock. That makes about 40 mm of depth in the torso, 23 to 26 of it round the motor only. rose has said 35 are fine, 40 fit too, 66 mm across down to -40, with 5 mm of air to the shoulder motors (rose, box check, neck plate at +85). Every bit of padding on head or chest shortens it.
   - **Power:** a thin seat wire across the joint tears within the first few millimetres and switches off the same way as an open lock. The other wires need about 20 mm of slack there, so they carry no load.
   - **A broken one shows:** the head leans, and the torn seat wire stops the next start.
   - Proven only by breaking real ones on the bench.
