@@ -79,7 +79,7 @@ Coordinator's rules, 2026-12-22. **Drawn, pin check still to come.** nerv and ro
 | 18 PA8 | `HB_RUN` | second ESTOP switch, `Q59` | `R963` low: stop |
 | 1 PB9, 32 PB8, 29 PB5 | `HB_CTX`, `HB_CRX`, `HB_STBY` | own CAN transceiver `U40` | `R972` high: bus quiet |
 | 26 PA15 | `HB_COUNT` | the control loop's counter, serial from module pin 203 through `U38` | input |
-| 7 PA0 | `HB_ESTOP` | reads the ESTOP line itself | input |
+| 7 PA0 | `HB_ESTOP` | reads the ESTOP line itself through 470 kΩ (nerv pulls up with 33 kΩ) | input |
 | 8 PA1, 16 PB1, 17 PB2 | module's ESTOP toggle, 48 V good, module supply | measured | input |
 | 15 PB0 | `HB_LATCH` | the latch chip's report, through `U39` | input |
 | 2 PC14 | `HB_CLK` | 24 MHz, ±50 ppm, from `Y37` | input |
@@ -98,7 +98,7 @@ Coordinator's rules, 2026-12-22. **Drawn, pin check still to come.** nerv and ro
 
 A stuck switch is never cleared by itself. It gives at most 2 ms (step 2) or about 60 to 90 ms (step 3) of "run".
 
-**Fixed minimum, not to be shortened: nerv enables motors only after 150 ms of unbroken "run", at every tolerance of its timer.** Without that, a stuck switch on this board could enable them during the test. Waits on nerv's confirmation and the same line in nerv's documents.
+**Fixed minimum, not to be shortened: nerv enables motors only after 150 ms of unbroken "run", at every tolerance of its timer.** Without that, a stuck switch on this board could enable them during the test. nerv confirmed 150 ms as a fixed minimum (2026-12-22). Its port 6 could have enabled after 97 ms and is being changed to at least 210 ms; not committed there yet. For the limb ports it's a firmware rule.
 
 **Requirement for rose's software:** the module starts its ESTOP toggle only when this chip's CAN message says it waits for it (state bit 7) or that the test has passed (bit 1), and stops it when neither is set. **Toggling too early only refuses the start:** the chip keeps waiting, or reports a fault. The model starts the toggling at every millisecond from 0 to 400, with three rates and four lengths: never "run" before the test has passed, line low for 1 ms at most.
 
@@ -117,7 +117,7 @@ A stuck switch is never cleared by itself. It gives at most 2 ms (step 2) or abo
 
 **Message, 8 bytes:** counter (2), quiet time in ms (2, stops at 65535), state (1), bus-off count (1), own sequence (1), checksum (1).
 
-**For nerv to set:** the lowest identifier on the neck bus. **For the module's software:** no identifier below it, and at most 50 % bus load. Proposed, nerv and rose to confirm. **Nothing in hardware enforces the 50 %,** only the module's software. The real protection is the lowest identifier: the heartbeat then waits for one frame at most, even on a full bus. If the module sends with the same or a lower identifier by mistake, that protection is gone, and nerv sees missing or wrong messages, which mean stop.
+**Identifier: standard 11-bit `0x000`,** for this message alone (nerv). RobStride's 29-bit frames of type 0 start with zeros too and would win against `0x001`. **For the module's software:** no identifier below it, and at most 50 % bus load. Proposed, nerv agrees, rose to confirm. **Nothing in hardware enforces the 50 %,** only the module's software. The real protection is the lowest identifier: the heartbeat then waits for one frame at most, even on a full bus. If the module sends with the same or a lower identifier by mistake, that protection is gone, and nerv sees missing or wrong messages, which mean stop.
 
 ## Temperature cut
 

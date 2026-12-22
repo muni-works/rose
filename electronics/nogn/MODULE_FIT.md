@@ -185,7 +185,7 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 
 ## Moving `J12` and `J800`
 
-**Battery and charge leads are soldered to the board (coordinator, 2026-12-22).** `J12` and `J13` go away; the netlist still shows them. The conditions:
+**Battery and charge leads are soldered to the board (coordinator, 2026-12-22).** Drawn as `J14`, 6 × 20 AWG and 2 × 24 AWG, in place of `J12` and `J13`. The conditions:
 
 - a strain relief that holds without any load on the solder joint, and wires supported close to it so they don't flex there
 - plus and minus unmistakable, on the board and by wire colour
@@ -195,8 +195,8 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 **Way out on the mini (skul, checked against the shell):**
 
 - One row of holes at y 6 to 28, 22 mm. At y 0 to 6 the shell is too low.
-- The wires leave on the module side, then go up and over the top edge towards the spine. Behind the board only about 2 mm is left, too tight for an 18 AWG bend.
-- At most 5 mm above the edge (1.0 mm to the shell), and past x 85 within 1.8 mm of the board on the module side.
+- **skul's route was the module side, over the top edge. That doesn't fit:** the socket's body and arms reach x 82.5 there once the module has moved. **Proposed instead: soldered flat on the back.** That corner is empty. Nothing bends at the joint, the wires take about 1.6 mm of the 3.4 mm, and the only bend is outside the edge, towards the clip. Waits on skul.
+- At most 5 mm above the edge (1.0 mm to the shell). With 20 AWG, 1.27 mm thick, that leaves an inside radius of up to 3.7 mm, about 3 times the wire. 18 AWG at 1.5 mm inside would be once its thickness. Usual harness practice is 10 times, so no wire gets there: they are bent once, clipped, and never moved again.
 - **Clip** on the spine's top edge, 6 mm behind the board, at y 6 to 26. skul adds it. No second row of holes.
 - **120 mm per wire** to the loose plug, at z 92.
 - Not checked on the pro.

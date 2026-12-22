@@ -6,7 +6,7 @@ Nothing here has been measured. "Expected" is calculated unless marked as a gues
 
 ## Before first power, on every board
 
-1. **Meter in diode mode, board unpowered, nothing plugged in.** Measure each supply input to ground in both directions: 48 V (`J800`), pack (`J12` VBAT), charge contact, USB-C VBUS. Red on the supply, black on ground: no short, and no steady 0.3 to 0.8 V. Leads swapped: one diode drop is normal.
+1. **Meter in diode mode, board unpowered, nothing plugged in.** Measure each supply input to ground in both directions: 48 V (`J800`), pack (`J14`, plus), charge contact, USB-C VBUS. Red on the supply, black on ground: no short, and no steady 0.3 to 0.8 V. Leads swapped: one diode drop is normal.
 2. If red on the supply reads like a diode, a clamp or FET is in backwards. **Don't power it.**
 3. First power on a current-limited supply, 100 mA, one input at a time, through the keyed lead.
 
@@ -63,4 +63,5 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 45 | Heartbeat spacing at nerv with the module sending at full allowed load | 10 ms, up to 0.3 ms late | never over 12 ms |
 | 46 | Control loop halted under full load | stop 40 ms after the last counter | under 50 ms at nerv, message included |
 | 47 | Module toggles ESTOP before the heartbeat chip asks for it | start refused | never "run" |
+| 49 | Each soldered pack wire pulled with 20 N at the clip (skul) | nothing moves | joint doesn't move |
 | 48 | Path resistance to the pack, 8 starts, then 10 and 20 mΩ added in the lead | 27 mΩ, then +10 and +20 | within 5 mΩ, at the same pack temperature |

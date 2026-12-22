@@ -298,7 +298,7 @@
 ;; OVLO 180k/10k: 22.1-23.7 V (abs max 28 V). To clear a latch, EN must go below 0.45 V or CHG_VIN to 0 V.
 ;; CHARGING IS OFF IN HARDWARE: R847 and R913 aren't fitted. Fit them only after hart's pack firmware has been tested on a real pack.
 ;; Interlock (MODULE_FIT.md): U34 gives CHG_ALIVE only while the pack's 10-way is in AND the module keeps toggling CHG_TOG (every 20 ms or faster).
-;; If CHG_TOG is stuck high, plugging the pack in gives one CHG_ALIVE pulse of about 61 ms, no more (audit). A short from J12 pin 9 to pin 8 reads as "plugged in"; the toggle is still needed.
+;; If CHG_TOG is stuck high, plugging the pack in gives one CHG_ALIVE pulse of about 61 ms, no more (audit). A short from the PACK_IN wire to GND reads as "plugged in"; the toggle is still needed.
 ;; CHG_ALIVE alone: wake current through R914. CHG_ALIVE and CHG_ON_1V8: U35 turns U19 on, full charge. Module off, hung or in reset: neither.
 ;; F1 backs up U19 if it fails shorted: Littelfuse 885, breaks 1,500 A at 125 V DC (coordinator, hart). 3.15 A: 2.27 A at 70 C, carries
 ;; 3.9 A for 1 h or more and 6.3 A for 2 min (hart; not read here). Size the copper for 6.3 A. Keep it away from U19's heat. Same part as hart's pack-end fuse, which protects the lead from the pack side.
@@ -319,12 +319,10 @@
 [cfp "C843" "1u 35V" C0603 "CHG_SW" "GND"]
 [part "D18" "Device:D_Schottky" "B5819W" "Diode_SMD:D_SOD-123" #["1" "CHG_SW" "2" "GND"]]   ;; clamps OUT below GND at turn-off
 [flag "PF17" "CHG_SW"]
-;; Pack leads (MODULE_FIT.md): J12 battery, J13 charge, Pico-Lock 2.00 mm. Rating unconfirmed until Molex's table is read. Ground sits between VBAT and the signals.
-[part "J12" "Connector_Generic_MountingPin:Conn_01x10_MountingPin" "Pico-Lock 2.00 10-way: head battery" "Connector_Molex:Molex_Pico-Lock_205338-0010_1x10-1MP_P2.00mm_Horizontal"
-  #["1" "VBAT" "2" "VBAT" "3" "VBAT" "4" "VBAT" "5" "GND" "6" "GND" "7" "GND" "8" "GND" "9" "PACK_IN" "10" "PACK_HDQ" "MP" "GND"]]
-[part "J13" "Connector_Generic_MountingPin:Conn_01x04_MountingPin" "Pico-Lock 2.00 4-way: pack charge" "Connector_Molex:Molex_Pico-Lock_205338-0004_1x04-1MP_P2.00mm_Horizontal"
-  #["1" "PACK_CHG" "2" "PACK_CHG" "3" "PACK_CHG" "4" "GND" "MP" "GND"]]
-;; "Plugged in": PACK_IN is tied to GND in the 10-way's lead. Open = high = Q49 on = U34 held clear, at once. D31 keeps pack voltage on the contact out of Q49's gate.
+;; Pack leads, soldered (MODULE_FIT.md). Wires lie flat on the back and leave over the x 85 edge, so nothing bends at the joint. GND sits between VBAT, charge and the signals.
+[part "J14" "Connector_Generic:Conn_01x08" "pack leads: 1-2 VBAT, 3-4 GND, 5 charge, 6 GND, 7 plugged in, 8 data" "nxhat:Wire_Lap_6x20AWG_2x24AWG"
+  #["1" "VBAT" "2" "VBAT" "3" "GND" "4" "GND" "5" "PACK_CHG" "6" "GND" "7" "PACK_IN" "8" "PACK_HDQ"]]
+;; "Plugged in": PACK_IN is tied to GND in the loose pack plug. Open = high = Q49 on = U34 held clear, at once. D31 keeps pack voltage on the contact out of Q49's gate.
 [r "R915" "10k" "PACK_IN" "PACK_IN_N"]
 [r "R916" "100k 1%" "+1V8" "PACK_IN_N"]
 [part "D31" "Device:D_Zener" "BZT52C5V1, leakage 2 uA max at 2 V" D123 #["1" "PACK_IN_N" "2" "GND"]]
@@ -763,10 +761,11 @@
 ;; Second ESTOP switch. HB_RUN high = run. The torso pulls ESTOP up, high = stop.
 [part "Q59" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "HB_RUN" "2" "GND" "3" "ESTOP_LOW"]]
 [r "R963" "100k" "HB_RUN" "GND"]
-;; Reads the ESTOP line itself. D35 and R965 keep 48 V on the wire away from the chip.
-[r "R965" "100k 1%" "ESTOP" "HB_ESTOP"]
-[part "D35" "Diode:BAT54S" "BAT54S" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "+3V3" "3" "HB_ESTOP"]]
-[c "C928" "1n" "HB_ESTOP" "GND"]
+;; Reads the ESTOP line itself. D35 and R965 keep 48 V on the wire away from the chip. nerv pulls up with 33k (R82): with the head off 470k leaves the line at 2.96-3.1 V, nerv's limit is 2.31 V.
+;; D35 is a silicon diode for its low leakage: a BAT54S could pull the pin down through 470k when hot.
+[r "R965" "470k 1%" "ESTOP" "HB_ESTOP"]
+[part "D35" "Diode:BAT54S" "BAV199" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "+3V3" "3" "HB_ESTOP"]]
+[c "C928" "100p" "HB_ESTOP" "GND"]   ;; 0.05 ms, the start test reads a low within 2 ms
 ;; 1.8 V signals that change slowly are measured, so they need no level shifter
 [r "R966" "10k" "ESTOP_TOG" "HB_TOG"]
 [r "R967" "10k" "DOCK_OFF" "HB_48V"]   ;; low = 48 V good
@@ -1837,7 +1836,7 @@
 [EcadPlace "U31" -164.00 -120.00 0.0]
 [EcadPlace "U33" -176.00 -120.00 0.0]
 [EcadPlace "R912" -30.00 -190.00 0.0]
-[EcadPlace "J12" -65.00 -190.00 0.0]
+[EcadPlace "J14" -65.00 -190.00 0.0]
 [EcadPlace "R929" -65.00 -205.00 0.0]
 [EcadPlace "C911" -160.00 -245.00 0.0]
 [EcadPlace "D34" -154.00 -245.00 0.0]
@@ -1935,7 +1934,6 @@
 [EcadPlace "FB1" -45.00 -205.00 0.0]
 [EcadPlace "C910" -40.00 -205.00 0.0]
 [EcadPlace "D33" -58.00 -205.00 0.0]
-[EcadPlace "J13" -100.00 -190.00 0.0]
 [EcadPlace "R915" -30.00 -215.00 0.0]
 [EcadPlace "R916" -44.00 -215.00 0.0]
 [EcadPlace "D31" -58.00 -215.00 0.0]
