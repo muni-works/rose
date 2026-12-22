@@ -1,6 +1,11 @@
 # hart-bms-hv — Unified 12S Smart BMS (`pro` 12S1P & `max` 12S2P)
 
 > **SAFETY: do not build from this schematic.** The precharge FET `Q9` is the wrong type. The BQ76952 `PDSG` pin drives a high-side **P-channel** FET: it sits at pack voltage when off and about 8.4 V below it when on (datasheet SLUSE13B). `Q9` is an N-channel part, so after any trip (short circuit, overcurrent, undervoltage, unplug) it can keep conducting and leave the pack output live through `R40` with the main FETs off. `R40` (33 Ω, 5 W) would then see up to about 77 W into a shorted output.
+> The review found more faults on `main`:
+> - The second-level overvoltage chip `U2` (BQ77216) is drawn with the wrong pin numbers: supply, ground, cell inputs and output all land on the wrong pins. **There is no working backup overvoltage protection.**
+> - `U5` (ISO1042) has `TXD` and `RXD` swapped, so CAN can't work.
+> - `C24` on the BQ76952's `REG18` pin is 220 nF; the datasheet minimum is 1.8 µF.
+>
 > The fix (100 V P-channel FET, gate-source resistor, about 1.5 kΩ `R40`) and a full pin-by-pin protection review are in progress on PR #36. Until that merges, nothing on `main` for this board is safe to order or assemble.
 
 Status: **schematic only** (`hart_bms_hv.loon` and exported `hart_bms_hv.kicad_sch`). There is no PCB layout, routing, fab package, or firmware variant yet; the 110 × 66 mm board and stackup below are design targets, not a placed board.
