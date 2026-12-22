@@ -269,6 +269,17 @@ The one-piece base can't come off over gryp's ball (r 35, hole r 31.5), so it ge
 - Ridges 1.5 mm high for the dust foam, on the two ties and at the rear.
 - **Outside against the approved files (`outside.rs`):** closed skin within 0.1 mm. More only at faults in the old files: a step of up to 0.5 mm at the chin's lower edge, and the old back plate sticking 1 to 3 mm out through the cap at the rear corners. Beside the outer rear screws the base is cut differently, 6 mm deep, 5 mm2 each. The small round holes have the shape from #62.
 - Head around the neck's axis: 0.0021 kg m2 at 1.39 kg, the balance point 14 mm behind it (`spin.rs`). Lowest point inside r 44 round the neck at 38 degrees down: 4.3 mm above the tilt axis (`neckring.rs`). rose relies on the underside at z 33: tell rose before it ever comes lower.
+- **One screw missing (`basehalves.rs`, final files, all runs settled).** Pull across the printed layers in MPa, goal at most 10, screws without play / with 0.4 mm of play. Pushes are 50 N upwards on 10 x 10 mm. PC at 60 C, elastic, calculated:
+
+| Missing | Rear end | Rear edge, side | Middle of the rear part | Beside the chin | Fall, 150 g |
+| --- | --- | --- | --- | --- | --- |
+| none | 1.4 | 1.1 | 5.5 | 8.2 | 1.1 |
+| outer rear | 1.5 / 1.5 | 1.3 / 4.7 | 7.7 / 7.9 | - / 8.8 | 4.7 |
+| second rear | 1.7 / 8.1 | 1.3 / 2.9 | 5.4 / 5.8 | - / 8.2 | 1.2 |
+| front | - | - | 5.5 / 5.7 | **9.1 / 7.8** | 7.2 |
+
+- "-" is not run: a missing front screw hardly changes the middle of the rear part, so the rear end was left out. Highest is 9.1, close to the goal. With a front screw missing the half gives 2.8 to 3.4 mm beside the chin, so it shows. Where the loose half presses on its post, a small spot reaches 46 MPa in all directions together. The 10 MPa itself needs a printed test piece.
+- **Turn motor with the fan stopped (`fanmotor.rs`, EL05, rough):** air 57 C at the cut in a 30 C room, 62 at 35 C, above 50 for about 7 and 14 min. The bare case gains 2 to 5 C, at most 72. In normal use the motor sits by the intake, about 4 to 8 C above the room. Not measured, cage not included.
 
 ## Opening the mini, with the rear screws shared
 
