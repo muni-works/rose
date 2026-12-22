@@ -116,7 +116,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
   - **Held for 3 s:** switch off. Feet side by side, controlled sit, "sit finished", motors off, then the head shuts itself down. At 3 s the light blinks yellow as for "Sitting soon", with one longer beep, then slow beeps. Letting go before 3 s cancels it.
   - **Not able to sit** (feet not side by side, fallen): hold and call for help, never a power cut.
   - **No hard cut after 10 s.** Whoever needs the power off at once uses the stop button. nerv itself stays on until the pack is unplugged or switched off.
-- **Backup timer (about 60 s, `R172`):** starts when the head asks for a stop or goes silent on `ESTOP`. It then cuts ports 1-4, 6 and 7 whatever the firmware does. Warn with sound and light for the last 20 s: nerv has no room for a sounder, so it goes on the panel (`J5`). If head and panel are both gone there is **no audible warning**: to be solved before walking without the support. Test it at start: armed, ports off, `STOP_Q` must fall by itself.
+- **Backup timer (about 60 s, `R172`):** starts when the head asks for a stop or goes silent on `ESTOP`. It then cuts ports 1-4, 6 and 7 whatever the firmware does. It listens to the `ESTOP` wire, not to the CAN pair: with only the data line open it starts when the head shuts down. *Proposed* (nogn): the panel's warning "support the robot" starts at once when the head goes silent or a sit isn't finished after 30 s. Warn with sound and light for the last 20 s: nerv has no room for a sounder, so it goes on the panel (`J5`). If head and panel are both gone there is **no audible warning**: to be solved before walking without the support. Test it at start: armed, ports off, `STOP_Q` must fall by itself.
 - **Watchdog:** toggle `WD_KICK` from the control loop, never from a free-running timer output. After a trip its output stays low 140-280 ms, and the first kick must come within 71 ms of release or the board resets forever.
 - **Too much current on a port** (coordinator 2026-12-22), three layers. (1) rose's controller acts first, at 5 A averaged over 10 s on the left arm. (2) nerv is the backstop at 10 A averaged over 10 s: command that port's motors to stop moving, go slowly to the stored low-torque pose, tell the head. Never RobStride's stop frame, which lets the arm fall. Lower the limits only if the current stays too high. If the arm doesn't move, hold and report. Still too high after a short fixed time, or a motor doesn't follow: port off. (3) The port breaker never waits for either.
 - **Mini arm low-torque pose** (lymb, calculated): J1 0, J2 -20 (outward), J3 0, J4 0 degrees. In the squat J2 -45 instead, never -20: the hand would touch the floor.
@@ -160,7 +160,8 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
   The 3.3 V converter is counted with 88 % efficiency (assumed). Test 21 measures it. A HAT on `J7` gets nothing until then.
 - **Processor clock: 400 MHz at most (VOS1), from power-up on.** After a reset it runs at 64 MHz by itself; no code, bootloader included, may set more than 400. **Requirement:** once the firmware exists, show with worst-case times that the control loops, CAN and the safety checks have time to spare at 400 MHz.
 - **Noise at 295 kHz:** compare the current and stop readings with the converter at light and full load before relying on their limits.
-- **Hidden faults: nothing notices them.** `U58` shorted, `R293` shorted or `R292` open: the cut-off is gone and the robot runs as before. The processor can't test it, because the test switches the processor off. **A person checks it:** robot disarmed, bridge `TP1` to `TP2`; every light on 5 V must go out. *Proposed:* at first power-up, every 3 months, and after any 5 V fault.
+- **Hidden faults: nothing notices them.** `U58` shorted, `R293` shorted or `R292` open: the cut-off is gone and the robot runs as before. The processor can't test it, because the test switches the processor off. **A person checks it:** robot disarmed, bridge `TP1` to `TP2`; every light on 5 V must go out. *Proposed:* at first power-up, every 3 months, and after any 5 V fault. **Afterwards 5 V usually stays off until the pack is disconnected and connected again** (audit): the OVLO input lets go at 4.82 to 5.00 V, and `U5` makes 4.91 to 5.07 V. Same after a short overvoltage, and for `U64` with `TP5`. That's safe and stays so.
+- **`U37` shorted from input to output** (audit, `CONVERTER_FAULTS.md`): `HV_REF` goes from 2.5 to 5 V. The arming lock above 51.8 V and port 5's cut-off at 54.8 V are gone, and **nothing notices it today.** Next board (*proposed, not drawn*): the readback chip for the charger inputs becomes one with measuring inputs (like `U65`) and also reads `HV_REF` through a divider, at start **and while running** (coordinator). Off at start: no arming. Off while running: report it, no re-arming. The window follows from the tolerances, including the 3.3 V's (audit: 2.45 to 2.55 V would be too tight). An open divider or a dead chip counts as "off". audit accepts the 3.3 V as the comparison. The processor and `U65` have no free input. About 7 mm² more. For the boards up to now: a person measures `HV_REF` at first power-up and at every 5 V test.
 - `F3` is Bel `0685F1250` (C1F, 1.25 A, 63 V DC, breaks 50 A at 63 V DC, melts at 0.023 A2s). With `R200` and the fuse's own 0.21 ohm the fault stays near 35-42 A. Charging `C12` and `C186` takes at most 0.004 A2s.
 - After a trip, +5V returns only once the converter side has fallen below 4.8 V: switch the pack off and on.
 - **USB power present (`USB_SEEN`, PC7, high): refuse to arm and say why. Plugged in while running: warning and controlled sit** (coordinator 2026-12-22). 10k / 15k from the USB plug, 2.6-3.3 V. High for 50 ms counts; it also sees a charger that never talks.
@@ -186,6 +187,8 @@ The metal frame is tied to pack minus **only on nerv**: 1.41 Mohm to minus, 0.94
 - **Hidden ties, one owner each:** motor housings (**nerv, bench**; the RS00, RS02, RS03 and EL05 manuals don't say), USB-C shell `J3` and the klik HAT's holes (nerv), Ethernet, camera, speaker and compute module (nogn), stop cable shield and panel (kore), pack case (hart), neck parts (gryp). The frame plan isn't finished until every motor type has been measured.
 
 ## Panel (kore)
+- **Blowers off when a cell vents** (rose, hart, coordinator; *proposed*): when the pack reports a cell or heat fault, or its messages have been missing for 1 s, nerv sets both blowers to 0 over I2C, by itself, without the head. The robot sits as for a silent pack. This beats "full speed when the head is silent". **Limits:** it is firmware. If nerv or the I2C bus is dead, the fan chip's watchdog runs the blowers at full speed. In hardware it would take a 48 V switch for the second board on nerv, which would also darken the panel: not drawn, for the coordinator to decide.
+- **Air at nerv's edge** (rose; next board, not drawn): second TMP102, away from the hot parts. *Proposed:* warning and no new walk from 52 °C, controlled sit from 55 °C. No reading counts as too hot.
 - I2C behind `U57`: `0x20` buttons and lights, `0x2F` fan (not final), `0x48` temperatures (reserved). Read at least every 0.5 s.
 - **Panel's own 5 V converter** (next board): dead, shorted or missing, the stop button still stops and the robot still sits. The warning light may be off then, but nerv must report it.
 - **Panel lost** (no answer for 2 s): at once arms down, no new movements, warning. Controlled sit 10 s later.
@@ -226,10 +229,13 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   |---|---|---|
   | below 80 °C | 1.0 N·m, 3 rad/s | |
   | from 80 °C | 0.4 N·m, 1 rad/s | normal below 70 °C, starting from the head's real position |
-  | from 90 °C | holds only | 0.4 N·m below 83 °C |
-  | from 95 °C | limp, warning on the panel | holds only below 83 °C |
+  | from 85 °C (head battery above it, skul: motor case at most 75 °C) | holds only: the target angle stays still | 0.4 N·m below 81 °C |
+  | from 95 °C | limp, warning on the panel | holds only below 81 °C |
 
-  - **Until the bench shows that a new `limit_torque` acts while the motor is enabled in CSP: limp from 90 °C,** back below 83 °C at 0.4 N·m. The manual doesn't say whether it does.
+  - **Until the bench shows that a new `limit_torque` acts while the motor is enabled in CSP: 0.4 N·m isn't available on the move. Then: slower (1 rad/s) from 80 °C, holds only from 85, limp from 90,** back to holding only below 81 °C. The manual doesn't say whether it does. Holding needs no new `limit_torque`, nerv just keeps sending the same angle. The motor may then still use up to 1.0 N·m to hold.
+  - **Give way instead of pushing back** (gryp, *proposed*; only while the limit can't be lowered with the motor enabled): from 80 °C, reported torque above 0.4 N·m for 0.5 s in one direction: target angle = current angle, never past the soft stop at 50°. Moved by more than 10° in total: tell the head the real angle. 0.5 s and 10° are gryp's guesses. A missing reading doesn't count as "no push". **Only switched on once the bench has compared the reported torque and its sign with a scale;** until then limp at 90 °C has to do. Why: at 1.0 N·m against a steady push the winding goes from 85 to 90 °C in about 2 s, and an hour of pushing brings the case to 77 to 78 °C (gryp, by hand).
+  - In the harsh case it alternates between turning and holding every few minutes. That's intended (gryp).
+  - The heat estimate counts for 85 °C just like the reading.
   - The 0.4 N·m also applies when the tilt sensor is missing (skul).
   - Reading missing or not plausible (outside -20 to 120 °C, or a jump of more than 10 °C) five times in a row: 0.4 N·m at once, limp after 1 s.
   - **Heat estimate against a stuck sensor** (gryp, by hand from the EL05 manual 260713, page 10): the winding heats 72 K above the case per (N·m)², time constant 24 s up, 90 s down. The case: about an hour. When the motor isn't turning, count the heat 1.4 times, because one phase carries it all. Estimate far above the reading counts as hot.
@@ -266,6 +272,15 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Low pack:** start the sit while the pack can still pay for it: 2 s of sitting plus 60 s of crouch is about 4 Wh. The voltage for that is to be agreed with hart.
 - A bus that fails completely: its motors stop on their own 100 ms timeout. One missing motor: the others keep damping.
 
+## Fallen: stays off until a person has checked it (coordinator 2026-12-22, mini; details *proposed*, nothing tested)
+- **Who notices:** nerv, with its own motion sensor `U26`.
+  - **Tilted more than 60° for 0.5 s,** in any direction. That's the one to rely on: a normal sit leans about 20° (rose).
+  - **Knock or free fall** as a second sign: only logged with a warning until the bench has shown what walking, sitting down and being lifted look like. No threshold yet.
+  - Sensor silent or frozen for 0.5 s: no new arming, but no "fallen" mark. The robot sits by the usual rules.
+- **What happens:** first the mark goes to flash, in an area kept erased for it so that it takes well under a millisecond (*to be measured*). Then the motors go off: ports off and both STOP latches stopped. If writing fails, the motors go off anyway.
+- **Reset:** the mark survives a power cut. Switching off and on, the power button or a message from the head don't clear it. Only a person does, by a deliberate step at the robot (which one: open, with kore).
+- **What it doesn't catch:** a fall that ends below 60°, for example onto the knees. A dead processor doesn't notice a fall either, but then nothing arms again by itself.
+
 ## No pack, no walking (coordinator 2026-12-22; message agreed with nogn)
 Without its own pack the head goes dark when the neck opens, and a controlled sit only works with the feet side by side.
 - **Message from the head's computer, every 100 ms, 8 bytes,** separate from the heartbeat. Identifier `0x010` (*provisional*, to be checked against the motors' frames).
@@ -294,20 +309,27 @@ Without its own pack the head goes dark when the neck opens, and a controlled si
 | Byte | Content |
 |---|---|
 | 0 | bit 0: sit finished. Bit 1: motors off. Bit 2: a person confirmed the support. Bit 3: neck below 10 V. Bit 4: port 5 held off for a swap. Bit 5: neck didn't fall below 10 V within 3 s. Bit 6: pack test running, port 5 off. Bit 7: getting up or walking, or about to: keep charging off. Set on request (`0x012`), at least 1 s before the first movement, and **kept until "sit finished" or "motors off"**, even if the request goes missing (*proposed*) |
-| 1-2 / 3-4 | port 5 power in 0.1 W / voltage in 10 mV |
+| 1-2 | bits 0-9: port 5 power in 0.1 W (up to 102.3 W; higher values are sent as 1023). **Bit 15 of the 16-bit value: the legs have power** (nogn, *proposed*). 1 only if `VBUS48` behind the breaker reads above 36 V, both STOP latches are set to run, and leg ports are switched on with their measured outputs near `VBUS48`. Any missing or old reading: 0. **Bit 14: nerv can't measure the leg ports** (nogn): always 1 on the boards up to now. The head treats it like "no power" and shuts down cleanly, but logs the right reason. Bits 10-13: 0, free |
+| 3-4 | port 5 voltage in 10 mV |
 | 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
 
 **Message from the walking software, every 100 ms, 8 bytes,** identifier `0x012` (*provisional, proposed*). Not part of the heartbeat, because a separate chip on the head builds that one:
 
 | Byte | Content |
 |---|---|
-| 0 | bit 0: squatting. Bit 1: wants to get up or walk, set until the robot sits again. Others 0 |
+| 0 | bit 0: squatting. Bit 1: wants to get up or walk, set until the robot sits again. **Bit 2: arm blocked, don't sit** (rose, nogn, *proposed*). Others 0 |
 | 1-4 | 0, free |
 | 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
 
 Missing for 300 ms, wrong checksum or sequence standing still: "wants to get up or walk" counts as no, so no getting up and no new step. "Squatting" counts as unknown, so nerv holds the arm still.
 
+**"Arm blocked, don't sit"** (*proposed*, not simulated): nerv keeps the last valid value when the head goes silent, also through its own restart as long as it has power. While it is set, nerv starts no sit of its own: it holds and calls for help. Only a valid message with the bit at 0, or a person, clears it. If nerv doesn't know the value after a restart, it counts as set. **No arming until a valid `0x012` has arrived** (nogn). **Unsolved:** the backup timer still cuts the legs of a standing robot 60 to 69 s later. For now the overhead support covers that.
+
 **"Sit finished" clears in the same message in which bit 7 comes on** (nogn), so never both at once. It comes back only after a new sit has ended and the request in `0x012` is gone.
+
+**Two cases:** nerv's own supply (`F3`) taps the pack side of the breaker. **Breaker open, pack still there:** nerv keeps sending, bit 15 is 0. **Pack or battery lead gone:** nerv goes silent. Nothing is designed to guarantee a last message. The head must treat silence as "legs without power". Until the output readings of the leg ports exist (next board), bit 15 stays 0 (*proposed*).
+
+**Panel warning "support the robot" while the head runs on its own pack** (nogn; the coordinator decides): the panel hangs on the pack side too (`F4`). It can warn when the breaker or port 5 is off, but it is dark when the pack or its lead is gone.
 
 "Sit finished" doesn't mean "motors off": the crouch still needs power. The head's own shutdown waits for "sit finished", 30 s at most.
 
@@ -325,6 +347,11 @@ nerv switches port 5 off for a while, so that the head runs on its pack and can 
 - **No heartbeat for 2 s: port 5 on.** No walking. **Port 5 stays off for at least 2 s in every pack test,** also when the head clears the bit early: nogn's latch chip only accepts a supply that was gone for 1 s.
 - **After a restart of nerv** port 5 may come back sooner than that. If the head then stays dark, the one restart pulse is for that. A second try only when a person asks for it.
 - No fault message. If the voltage doesn't come back: "neck supply doesn't come back", stay off.
+
+**Service state for writing a new system into the head** (nogn, *proposed*; not decided by the coordinator, not tested). That can take up to an hour (nogn's guess) without a heartbeat, and the restart pulse would interrupt it.
+- **While on:** port 5 stays on, no restart pulse, no "head doesn't start", **no arming**. Too much current, SEAT open and the voltage limits still switch port 5 off.
+- **Start:** only at the robot, by a person, with motors off, both latches stopped and "a person confirmed the support". Proposed: hold the power button while switching the pack on and for 10 s after. With kore: its own light pattern.
+- **End:** the same button held for 10 s, or the pack switched off and on. It is never stored.
 
 **"Head doesn't start, look at the light inside":** both seat contacts closed, 48 V on, and no heartbeat after the 20 s and the one pulse. Never during a swap or a pack test.
 
@@ -368,7 +395,7 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 2. **Head silent for 50 ms:** nerv takes over, brakes over 0.3 s, then goes back down the same path to the stored angles: 2.8 s from the top, less from lower down, at least 1.2 s. It corrects the ankles with its own tilt sensor.
 3. **Hold 0.4 s, then motors off.** From the last good head message to motors off: about 3.6 s.
 4. **Power for at least 4 s, counted from the last good head message** (coordinator), not from the moment nerv notices. Noticing takes 50 ms, the last leg motor's first command about 58 ms (calculated), rose allows 0.3 s. nerv must not switch off at 4 s: the motors stay powered until the sit is finished. Only the backup timer ends it in hardware, 60 s after the head goes silent at the earliest.
-5. **After a free fall onto the shoulder** without the overhead support: stay off until a person has checked the gap between board and frame (rose).
+5. **After any fall the robot stays off until a person has checked it** (coordinator, mini), see "Fallen" below.
 - Current in the simulation: 9.5 A per leg, 19 A in all. The limits stay at 14 and 28 A.
 - **Not tried:** a head that sends wrong commands before it goes silent, a push at the same time, feet not side by side. So this too only under the overhead support.
 
@@ -422,6 +449,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
    - **Requirement for the brake board:** read every port's output, the waist port included, and report any that has voltage while it's switched off. nerv then refuses to arm.
    - The second transistor of a port (blocks backfeed) stuck on isn't found by either.
    - **Port test (next board; drawn, not signed by audit, not simulated).** `U65` (ADS7128, I2C address `0x10`) reads ports 1-4, 6, 7 on AIN0-AIN5, port 5 on `P5_VSM`. `PT_ON` (AIN7) switches a small test current on, at most 27 mA for all motor ports together. The order:
+     0. **`PT_ON` is never high for longer than 200 ms (*proposed*), whatever happens** (condition from audit for `R385`/`R406`): a hardware timer in the processor starts before `PT_ON` goes high and switches it off again, also when a reading fails or the I2C bus hangs. **Gap:** `PT_ON` is an output of `U65`. If the processor hangs in that time, it stays high until the watchdog's restart writes `U65` anew. The restart must do that first.
      1. **While stopped, `PT_ON` low:** every motor port must read near 0 V. Otherwise wait for it to empty, then fault.
      2. **Still stopped, `PT_ON` high:** the motor ports must **stay** near 0 V, because the stop line blocks the source. Any voltage: a switch of the source is stuck, no arming.
      3. **Port 5, before it is switched on:** `PT_ON` high, it must rise at a plausible speed. Twice as fast = `R385` or `R406` shorted: no arming (audit). It has its own branch, which a stop doesn't switch off.
@@ -511,6 +539,6 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
     - **Both source switches bridged:** the motor must neither move nor hold, also when it gets a command on CAN (audit). Measure voltage and current at the plug; expected at most the pack's voltage and 27 mA.
     - **A resistor of 100, 250, 500 and 1000 ohm on each port:** note which ones the test refuses at 36 and at 58 V.
 33. **Nod near its ends** (gryp): force on a finger dummy, first touch and held, robot upright and leaning, ring new and worn. Below 50 N.
-34. **Battery plug `J1`:** measure a real mated plug with its cable and bend from the board edge (coordinator). Planned: 50 mm.
+34. **Battery plug `J1`:** measure a real mated plug with its cable and bend from the board edge (coordinator). Planned: 50 mm. Same for the waist plug `J20` (height behind the board; distributor figure 7.0 mm, rose has room for 7), `J4` and `J18` (4.3 mm, distributor).
 
 **"Cold" in this list means -10 C or colder, measured at `Q7`.** This is the coordinator's working number (2026-12-22) until Cam says where the robots will be used. An ordinary freezer at about -18 C is enough. Seal the board in a bag with a drying agent, and let it dry before anyone powers it in warm air. It's only the test temperature for the stop electronics and doesn't allow walking in the cold: the pack's 10 C limit stays.

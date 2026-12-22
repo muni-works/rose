@@ -37,6 +37,7 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 ## Power & Safety Notes
 - Pack in: 12S `hart` (36–50.4 V) or any third-party 48 V source with no CAN (bench supply).
 - Input chain: `F1` (40 A fuse) → `D1` (`SMBJ58CA` bidirectional 58 V TVS, ±93.6 V clamp) → `U1` (`LM5050Q1MK-1/NOPB`, 100 V abs max ideal-diode controller, `R1` 100 Ω + `C2` 100 nF 100 V `VS` RC filter, `D10` `BAV21WS-7-F` 250 V reverse-polarity GND blocking diode) + `Q1` (`IPT015N10N5`) → `RS1` (`WSK25121L000FEA`, 1 mΩ since rev A3) / `U2` (`INA228` V/I/energy) → `TPS48111` input hot-swap (`Q2`/`Q3` + pre-charge `Q4` `PSMN5R5-100YSF` / `R10` `CRGP2512F47R`) → `In3.Cu` `VBUS48` plane (`C7` `47 µF 100 V` `RVT2A470M1010` bulk aluminum electrolytic, 10 × 10.2 mm) → 5× `TPS48111` per-port eFuses (`Q11`–`Q15`/`Q21`–`Q25` `PSMN5R5-100YSF`, `RS11`–`RS14` `WSK25122L000FEA`, `RS15` `WSK2512R0250FEA`, `P1_SRC`–`P5_SRC` and `P1_SH`–`P5_SH` high-current copper pours + multi-via stitching).
+- **klik must not have a button that looks like a stop** (coordinator 2026-12-22, condition from audit) if its contact doesn't stop the robot. The stop button is the one on `J4`. Pin 2 is still wired as approved by Cam; removing it isn't decided.
 - Hardware STOP latch (`U4` `SN74AUP1G74`): cuts whole-bus hot-swap EN (`D9`) and all 5 port ENs with zero firmware in the path; `STOP_NC` fail-safe trips automatically if `klik` is unplugged or a cable breaks.
 
 ## Control

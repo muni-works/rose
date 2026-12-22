@@ -211,6 +211,8 @@ Agreed with the coordinator. None of it is written yet.
 ## To be solved before walking without the support
 - **The new power button circuit on nerv,** so that a press can't stop the robot while the motors are enabled (signed on paper, `11e4c4d8`): shown on the bench, test 30.
 - **No audible warning when head and panel are both gone.** Accepted for now, because the robot only walks with the overhead support and a person at the stop button.
+- **A warning that still sounds with the robot's pack or its lead gone and the head muted** (coordinator 2026-12-22, also needed for sitting without the support). The panel is dark then. First idea (nogn): a buzzer on the second board with its own capacitor or small battery. Test: pull the pack's lead, it must be heard.
+- **A standing robot with a blocked arm and a silent head:** nerv holds, but its backup timer still cuts the legs after 60 to 69 s.
 - The head's speaker warning needs nogn, which isn't built yet.
 
 ## Needed before drawing

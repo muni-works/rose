@@ -554,7 +554,7 @@
  },
  "R384": {
   "value": "1.1k 2512 2W (port test current)",
-  "ends": "PT_BUS (2) | PT_M (1)",
+  "ends": "PT_M (1) | PT_BUS (2)",
   "by": "audit (Claude Opus 5.6)",
   "safe": true,
   "why": "As R355."
@@ -667,8 +667,8 @@
  "R385": {
   "value": "4.99k 1% 0805 0.5W (port 5 test current, 1 of 2)",
   "ends": "PT_D (1) | PT_D5 (2)",
-  "by": "",
+  "by": "audit (Claude Opus 5.6)",
   "safe": true,
-  "why": "R406 (4.99k) is left: about 12 mA into port 5 at 58 V while the test is on, 0.7 W in R406 for that time. Port 5 rises twice as fast, which the test takes as a fault: no arming. No logic on these nets."
+  "why": "R406 (4.99k) is left: about 12 mA into port 5 at 58 V while the test is on, 0.7 W in R406 for that time. Port 5 rises twice as fast, which the test takes as a fault: no arming. No logic on these nets. Condition: the firmware limits how long PT_ON stays high, also when the reading fails."
  }
 }

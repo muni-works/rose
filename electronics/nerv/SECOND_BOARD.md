@@ -30,6 +30,12 @@
 - **klik header `J7` stays on nerv.** Its lines can't run over a board with 48 V. audit sees nothing that gets less safe without its stop contact, if no klik board has a button that looks like a stop. Leaving klik out completely would save 101 mm² with `Q51`, `R178`, `R179`; not planned.
 - **Ethernet stays.** No safety function uses it (nogn). Leaving it out would be Cam's decision.
 
+## Room for a buzzer (coordinator, nogn; not designed)
+
+It must still sound with the pack or its lead gone. It needs its own capacitor or small battery. The parts take one side of about 34 x 34 mm out of 38 x 38, so there's little room on that side and the rest is on the back. The 12 mm height is the likely limit.
+
+Place (rose): upright, left of nerv, above the battery plug. **Both plugs on the top edge,** 15 mm for plug and bend.
+
 ## Open
 
 - Which parts get too hot without blowers, and how fast (kore, skul, rose).

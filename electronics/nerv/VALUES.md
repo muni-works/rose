@@ -35,6 +35,18 @@ The limits are fixed here first, so that the result can't move them. `Q2` and `Q
 - A case the run can't cover is named and counts as failed until it is covered.
 - Known before the run (multisim, IPT015N10N5, 85 °C): **0.84 at 0.3 uH/30 mohm with `D72` at 78 V. That fails.** So two of today's type aren't enough; it takes a type with more safe area or a lower opening current.
 
+**Result (multisim 2026-12-22, `e8e02a8`, predicted): not passed, neither with two nor with three.** Of 24 combinations of lead and pack voltage, at the worst thresholds:
+
+| `D72` | two | three |
+|---|---|---|
+| 58 V | 0 of 24 | 0 of 24 |
+| 64 V | 2 of 24 | 2 of 24 |
+| 70 V | 3 of 24 | 3 of 24 |
+
+- **Why the third doesn't help:** the transistor with the lowest threshold carries nearly all the current while it opens. The sheet allows 2.2 to 3.8 V. Matched thresholds aren't something we may rely on (coordinator).
+- **Decided (coordinator):** two transistors, `Q59` goes, room for at least twice today's input clamps. `D72`, `C166` and the transistor type stay open. If nothing passes, the circuit changes, not the limits above.
+- **In the works:** more clamps, shorter trip delay (multisim). What would trip it by mistake: nobody has measured the motors' current ripple. Closing `Q2`/`Q3` with 2 V left can draw up to 67 A for a moment (2 V / 30 mohm, by hand).
+
 ## Battery lead and the breaker's voltage spike (mini, 2026-12-22, *proposed*)
 - **Pack, pack lead, panel plug and the lead to `J1`: 1.0 uH at most in total.** With 0.3 uH assumed for the pack and its plugs (hart to confirm), that leaves about **500 mm of lead in all**, plus and minus side by side or twisted (0.06-0.12 uH per 100 mm, calculated). Target at most 80 V at `VIN_F` when `Q2`/`Q3` open a dead short.
 - `D1` + `D79` (5.0SMDJ54CA) take part of the energy and `D72` (SMF58A) turns `Q2`/`Q3` partly on above that. By hand estimate one FET alone reaches 0.33-0.75 of its safe area from 85 °C; up to 0.90 if the clamps are twice as resistive as assumed. **multisim has to confirm it.**
