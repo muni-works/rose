@@ -140,7 +140,7 @@
 [rfp "R90" "4.7" "Resistor_SMD:R_1206_3216Metric" "BUCK_D" "BUCK_VIN"]
 [cfp "C61" "2.2u 100V X7R" "Capacitor_SMD:C_1210_3225Metric" "BUCK_VIN" "B_NEG"]
 [cfp "C62" "2.2u 100V X7R" "Capacitor_SMD:C_1210_3225Metric" "BUCK_VIN" "B_NEG"]
-[part "U7" "Regulator_Switching:LM5164DDA" "LM5164DDAR 100V buck (5V)" "Package_SO:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm_ThermalVias"
+[part "U7" "Regulator_Switching:LM5164DDA" "LM5164DDAR 100V buck (5V)" "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias"
   #["1" "B_NEG" "2" "BUCK_VIN" "3" "BUCK_VIN" "4" "BUCK_RON" "5" "BUCK_FB" "7" "BUCK_BST" "8" "BUCK_SW" "9" "B_NEG"]]
 [r "R91" "41.2k 1%" "BUCK_RON" "B_NEG"]
 [c "C64" "2.2n 50V X7R" "BUCK_BST" "BUCK_SW"]
@@ -375,7 +375,7 @@
 [r "R96" "10k" "CAN_PG" "CAN_PGD"]
 [part "Q18" "Transistor_FET:Q_NMOS_GSD" "2N7002 (CAN supply on)" SOT23 #["1" "CAN_PWR_EN" "2" "B_NEG" "3" "CAN_PGD"]]
 [r "R97" "100k" "CAN_PWR_EN" "B_NEG"]
-[part "U5" "Interface_CAN_LIN:ISOW1044" "ISOW1044DFMR 5kV CAN + supply" "Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm"
+[part "U5" "Interface_CAN_LIN:ISOW1044" "ISOW1044DFMR 5kV CAN + supply" "hart_bms_hv:TI_DFM0020A_SOIC-20W_8.1mm"
   #["1" "+3V3" "2" "B_NEG" "3" "CAN_TX" "4" "B_NEG" "5" "CAN_RX" "6" "B_NEG" "9" "+5V_CAN" "10" "B_NEG"
     "11" "CAN_GND" "12" "+5V_ISO" "13" "+5V_ISO" "15" "CAN_GND" "16" "CAN_GND" "17" "CAN_GND"
     "18" "CAN_L" "19" "CAN_H" "20" "+5V_ISO"]]
@@ -425,6 +425,24 @@
 [EcadClass "KELVIN" 0.15 0.09 0.40 0.20]
 [map [fn [n] [EcadInClass n "PACK"]] #["B_FUSED" "FET_MID" "PACK_POS" "PACK_NEG" "PDSG_RES"]]
 [EcadInClass "B_NEG" "RETURN"]
+;; What each power net has to carry, checked on the filled board by `./build.sh fill`: net, amps, then the pads that
+;; must be joined by copper wide enough for it (IPC-2221, 30 K).
+[let power-copper-oz #[1.0 2.0 2.0 1.0]]
+[let power-nets #[
+  #["+5V"      0.6 "L2.2" "Q17.2"]
+  #["+5V_CAN"  0.4 "Q17.3" "U5.9"]
+  #["BUCK_SW"  1.0 "U7.8" "L2.1"]
+  #["PDSG_RES" 0.1 "Q9.2" "R40.1"]
+]]
+;; Looked at. The first five carry the pack current in the bars: `./build.sh power` checks those. The rest are gates,
+;; sense taps, logic and small supplies.
+[let not-power #[
+  "B_FUSED" "FET_MID" "PACK_POS" "B_NEG" "PACK_NEG"
+  "+1V1" "+3V3" "AFE_TS1" "AFE_TS3" "CAN_GND" "CAN_H" "CAN_L" "CAN_PG" "CAN_PGD" "CAN_PWR_EN" "CHG_G1" "CHG_G2"
+  "CHG_G3" "CHG_G4" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "LAT_B" "LAT_HOLD" "LAT_N" "LAT_PB" "MCU_RUN" "PDSG_G"
+  "QSPI_SS" "S3_PIN" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
+  "TAP_7" "TAP_8" "TAP_9" "VREG_LX"
+]]
 [map [fn [n] [EcadInClass n "KELVIN"]] #["SH2_P" "SH2_N" "SH3_P" "SH3_N" "AFE_SRP" "AFE_SRN"]]
 
 ;; Solid pack-negative reference plane on In1.Cu

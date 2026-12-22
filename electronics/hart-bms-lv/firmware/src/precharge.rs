@@ -17,9 +17,11 @@ pub const HEAD: Rule = Rule { delta_10mv: 50, limit_ms: 750 };
 pub const BODY: Rule = Rule { delta_10mv: 250, limit_ms: 2_000 };
 
 impl Rule {
-    /// BQ76952 data memory (SLUUBY2B Table 13-37): `(address, value, bytes)`. Timeout off, close on voltage.
-    pub const fn settings(&self) -> [(u16, u16, usize); 2] {
-        [(0x930E, 0, 1), (0x930F, self.delta_10mv, 1)]
+    /// BQ76952 data memory (SLUUBY2B Table 13-37): `(address, value, bytes)`.
+    /// FET Options: TI's default 0x0D plus PDSG_EN (bit 4). Without it the chip skips precharge and closes at once.
+    /// Then its timeout off, and close on voltage.
+    pub const fn settings(&self) -> [(u16, u16, usize); 3] {
+        [(0x9308, 0x1D, 1), (0x930E, 0, 1), (0x930F, self.delta_10mv, 1)]
     }
 }
 

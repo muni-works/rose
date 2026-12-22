@@ -7,6 +7,8 @@ const R40: f64 = 1_500.0;
 
 /// The chip's precharge as TI describes it: closes on voltage (checked every 250 ms), or on its own timeout if one is set.
 struct Bench {
+    /// PDSG_EN. Off, the chip closes the main FETs straight away.
+    enabled: bool,
     timeout_ms: u32,
     delta: f64,
     uf: f64,
@@ -21,7 +23,7 @@ impl Bench {
     fn new(uf: f64, stall: Option<f64>) -> Self {
         let set = BODY.settings();
         let at = |a| set.iter().find(|s| s.0 == a).unwrap().1;
-        Self { timeout_ms: at(0x930E) as u32 * 10, delta: at(0x930F) as f64 / 100.0, uf, stall, bus: 0.0, on_ms: 0, closed_at: None }
+        Self { enabled: at(0x9308) & 0x10 != 0, timeout_ms: at(0x930E) as u32 * 10, delta: at(0x930F) as f64 / 100.0, uf, stall, bus: 0.0, on_ms: 0, closed_at: None }
     }
 
     /// One millisecond.
@@ -35,7 +37,7 @@ impl Bench {
         self.bus = self.stall.map_or(self.bus, |v| self.bus.min(v));
         let by_voltage = self.on_ms % 250 == 0 && self.bus >= PACK - self.delta;
         let by_timer = self.timeout_ms > 0 && self.on_ms >= self.timeout_ms;
-        if self.closed_at.is_none() && (by_voltage || by_timer) {
+        if self.closed_at.is_none() && (!self.enabled || by_voltage || by_timer) {
             self.closed_at = Some(self.bus);
         }
         self.closed_at.is_some()
@@ -94,8 +96,10 @@ fn giving_up_ends_only_by_a_deliberate_start_after_the_off_time() {
 #[test]
 fn neither_board_uses_the_chips_timer() {
     for r in [HEAD, BODY] {
-        assert_eq!(r.settings()[0], (0x930E, 0, 1));
-        assert!(r.settings()[1].1 > 0 && r.settings()[1].1 <= 255, "one byte, and 0 would turn the voltage check off");
+        let [fet_options, timeout, delta] = r.settings();
+        assert_eq!(fet_options, (0x9308, 0x1D, 1), "precharge on, the rest as TI ships it");
+        assert_eq!(timeout, (0x930E, 0, 1));
+        assert!(delta.1 > 0 && delta.1 <= 255, "one byte, and 0 would turn the voltage check off");
     }
 }
 
@@ -105,5 +109,14 @@ fn bench_catches_a_chip_timer_left_on() {
     let mut b = Bench::new(55.0, Some(6.0));
     b.timeout_ms = 500;
     run(&mut b, started(), OFF_MS, 1_000);
+    assert!(b.closed_at.is_some_and(|v| v < PACK - 2.5));
+}
+
+/// Same, with precharge never switched on (PDSG_EN, off as shipped).
+#[test]
+fn bench_catches_precharge_left_off() {
+    let mut b = Bench::new(55.0, None);
+    b.enabled = false;
+    run(&mut b, started(), OFF_MS, 10);
     assert!(b.closed_at.is_some_and(|v| v < PACK - 2.5));
 }

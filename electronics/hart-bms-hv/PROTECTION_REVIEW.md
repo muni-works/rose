@@ -71,7 +71,20 @@ The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/te
   | connector signal pin | Amass's XT30(2+2) sheet rates only the power pins (15 A). The bigger XT90(2+2)'s signal pins are rated 3 A | **not shown, probably fails** |
   | lead | 26 AWG: about 8.5 W/m, too hot. 22 AWG: about 3.4 W/m, roughly 40 K | needs 22 AWG or thicker |
 
-  **Better: the 3.15 A version of the same fuse.** Same 1,500 A at 125 V DC, 2.27 A continuous at 70 °C against 1.8 A, and at most 6.3 A for 2 minutes. That still doesn't clear the pin. Bench test on a mated pair: 4 A for an hour, then 6.3 A for 2 minutes, with a thermocouple on the pin.
+  **Agreed: the 3.15 A version of the same fuse.** Its own row in the sheet (02/05/18): **1,500 A at 125 V DC**, 4.2 times 355 A; 19.6 mΩ. It carries 3.15 × 0.96 (curve at 70 °C, read by eye) × 0.75 (usual margin) = 2.27 A, against 1.8 A. It may pass 3.9 A for an hour or more and 6.3 A for up to 2 minutes. The part number still has to be read from the sheet's ordering table.
+
+  nogn (2026-12-22): from its 12 V rail a second fault can draw about 7 A, 8 to 9 A with tolerance; from USB-C, 5 A or more. So the fuse is what limits it.
+
+  **The signal pin isn't relied on.** Ways to a rated contact, for nogn to choose from:
+
+  | way | for | against |
+  |---|---|---|
+  | **a second, plain XT30 for the charge line** | power contacts rated 15 A; nothing else changes | needs room at nogn's edge and in the lead |
+  | charge through the main power pins | no extra contact | output and input share a line: nogn has to switch between feeding the pack and being fed by it, and a pack fault takes both |
+  | two signal pins, the fuse sized for one | same connector | still no rating for one pin, and the data line loses its contact |
+
+  I prefer the first.
+
 - **`F1` has the same problem.** The 0453010 is rated 300 A at 32 V DC, against 338 A; it needs at least 510 A. It also carries only about 7.5 A continuously. **Candidate: Littelfuse SMD Autofuse, 15 A (317 series),** 1,000 A at 18 V DC, 3.0 times; about 11 A continuous. Its ratings come from search extracts of the 09/24/2024 sheet, and the 15 A row, its size and its curves are unread. 18 V is enough on the cell side, but not on `PACK_CHG`, which can be up to 20 V.
 - **Parked 2S pack:** about 273 A by the same sum, so at least 410 A before un-parking.
 - **The FETs opening first never counts,** and neither do leads or connectors. All short-circuit figures here use the AC resistance. HV's already did: 610 and 1,200 A.
@@ -168,7 +181,7 @@ Still to do: run this in the circuit simulator, and measure it on the first boar
 
 **Rule: close on voltage only.** The AFE's timer is 0 (none) and it closes within 2.5 V of the pack, checked every 250 ms. After 2 s without that, the firmware opens everything, reports it, and stays off until a deliberate start, at least 1 s later. The earlier 500 ms timer would have closed the main FETs into a low bus.
 
-The rule and its tests are in `hart-bms-lv/firmware/src/precharge.rs`: a bus that never rises (0, 6 and 40 V), one that rises slowly (up to 300 µF), one that is too slow, and a planted timer that the test must catch. Simulated only; no HV firmware exists to use it yet.
+The rule and its tests are in `hart-bms-lv/firmware/src/precharge.rs`: a bus that never rises (0, 6 and 40 V), one that rises slowly (up to 300 µF), one that is too slow, and a planted timer and a precharge that was never switched on (`PDSG_EN`), both of which the test must catch. Simulated only; no HV firmware exists to use it yet.
 
 **It will probably give up with nerv attached.** nerv's 5 V converter starts at about 6 V on the bus. 1.5 kΩ can deliver at most 0.42 W, so if nerv's logic draws more than that the bus stalls low. Raising that converter's start voltage to about 30 V (nerv's `R21`) would fix it.
 
@@ -403,18 +416,30 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 |---|---|---|
 | nerv's input breaker, latest start | 94 A, steady | 94 A |
 | one limb shorted (nerv's rough model) | up to 140 A, 3 to 5 µs after the short | 84 to 96 A |
-| nerv's own bus shorted, breaker opens 3 µs after 94 A | 154 to 382 A (2 to 0.3 µH) | 55 to 85 A |
+| nerv's own bus shorted, current off within 4 µs of 94 A | 238 A at 1 µH, 435 A at 0.3 µH | 68 A, 99 A |
+| same, 5.4 µs (nerv's sense capacitor as drawn, 1 nF) | 279 A, 489 A | 85 A, **132 A: too close** |
 
-| pro setting | lowest real trip | against 96 A | current when the AFE trips, 610 A short at 1 µH / 0.3 µH, highest real trip |
+| pro setting | lowest real trip | against 99 A | current when the AFE trips, 610 A short at 1 µH / 0.3 µH, highest real trip |
 |---|---|---|---|
-| 120 A, no delay | 102 A | 6 %: **too close** | 408 / 541 A |
-| **160 A, no delay, filter as it is** | **136 A** | **42 %** | 450 / 566 A |
-| 160 A, 15 µs | 136 A | 42 % | 549 / 599 A |
-| 160 A, no delay, filter a third (47 nF) | 136 A | 26 % (limb short seen as 108 A) | 380 / 511 A |
+| 120 A, no delay | 102 A | 3 %: **too close** | 408 / 541 A |
+| **160 A, no delay, filter as it is** | **136 A** | **37 %** | 450 / 566 A |
+| 160 A, 15 µs | 136 A | 37 % | 549 / 599 A |
+| 160 A, no delay, filter halved (47 nF) | 136 A | none: a short on nerv's bus reads 159 A | 380 / 511 A |
 
-- **On paper pro can meet both: 160 A, the AFE's fastest setting, filter untouched.** The filter is the delay: at 140 A it takes at least about 68 µs to trip, and at 200 A about 19 µs, against nerv's 5 µs.
-- **The price is current.** The FETs must turn off about 450 A at 1 µH, and up to 570 A with a short, stiff cable. So the 150 V FETs have to pass at that, not at 200 A.
-- **Max, 200 A, same settings:** 604 / 881 A when the AFE trips. If one FET can't take that, max gets a lower limit.
+- **Accepted as the design to simulate (Coordinator): 160 A, the AFE's fastest setting, filter untouched, four 150 V discharge FETs.** It passes only if multisim's joint run passes at 570 A from 85 °C with one slow FET.
+- **Two conditions:** nerv's breaker is off within 4 µs (nerv plans 220 to 470 pF), and a limb short stays near 140 A at the pack. At 210 A the AFE sees up to 125 A, which leaves 9 %, not 25 %.
+- **The filter can't be made smaller.** The filter is the delay: at 140 A it takes at least about 68 µs to trip, and at 200 A about 19 µs, against nerv's 5 µs.
+- **The price is current.** The FETs must turn off about 450 A at 1 µH, and up to 570 A with a short, stiff cable.
+- **Max, 200 A, same settings:** 604 / 881 A when the AFE trips. If one FET can't take that, the choices are:
+
+  | choice | current when the AFE trips | price |
+  |---|---|---|
+  | lower trip, 160 A | 549 A at 1 µH, 823 A at 0.3 µH | hardly helps: the current rises too fast |
+  | more inductance, 2 µH in all | 480 A | the clamps have to absorb about 230 mJ instead of 180, and the voltage spike gets worse; 1 µH is roughly 1 to 2 m more cable (estimate) or a coil that carries the full current |
+  | **split the pack into two pro halves, each with its own FETs and trip** | **450 A per half, 566 A at 0.3 µH, the same as pro** | a second board or a second set of FETs, shunt and AFE, and a rule for joining halves at different voltages |
+
+  Splitting is the only one that really solves it, by reusing pro. multisim first finds the highest current max survives.
+- **Four FETs don't slow the turn-off on paper:** each has its own gate resistor, and four 150 V parts hold 276 nC (344 at most) against 338 nC typical for today's two 100 V parts on pro. multisim checks it.
 - **Not settled:** nerv's spikes and the pack-side inductance are estimates, and the AFE's fastest delay is only given at two overdrives (8 µs at 3 mV, 0.6 µs at 25 mV); in between is our interpolation. FET turn-off comes on top.
 - **Slower overloads** stay with `OCD1` and `OCD2`, as now.
 
@@ -428,7 +453,7 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 | 60 A | for ever (nothing allows it) | 156 °C, 12 W | 81 °C, 4.1 W |
 
 - The short times assume a 25 s warm-up of the spot around the FET, also a guess. The board has to be measured.
-- **Two in parallel is what pro already has. I'd fit four:** the places exist, it costs two more FETs, and the heat drops by more than half. For the short circuit only one FET counts either way.
+- **Two in parallel is what pro has. Four are to be fitted (accepted for the simulation):** the places exist, it costs two more FETs, and the heat drops by more than half. For the short circuit only one FET counts either way.
 
 **Charge side stays at 100 V.** It only blocks when the charge FETs are off and P+ is above the pack.
 
@@ -454,8 +479,8 @@ Every symbol and footprint we drew, on both boards, against the maker's datashee
 | BQ76952 | both | symbol | matches, 48 pins | TI SLUSE13B |
 | RP2350A | both | symbol | matches, 60 pins + pad | RP2350 datasheet, figure 2 |
 | BQ77216 | HV | symbol | was wrong; corrected here. Second check by the Loon audit, 2026-12-22: all 24 pins match, and the BQ7721603 has the same pins | TI SLUSE36L |
-| ISOW1044DFMR | HV | KiCad library symbol and `SOIC-20W_7.5x12.8mm_P1.27mm` | symbol's 20 pins match. Replaces ISO1042 and B0505S. Land not compared with TI's drawing | TI SLLSFF7B |
-| LM5164DDAR | HV | KiCad library symbol and `HSOP-8-1EP` with thermal vias | 8 pins and pad match. Land not compared with TI's drawing | TI SNVSAU4D |
+| ISOW1044DFMR | HV | KiCad library symbol, our footprint `TI_DFM0020A_SOIC-20W_8.1mm` | symbol's 20 pins match. Land now drawn from TI's: 8.1 mm between the rows, KiCad's had 7.25. Record in `lib/U5_ISOW1044_pins.md`, **waiting for a second check** | TI SLLSFF7B |
+| LM5164DDAR | HV | KiCad library symbol and `Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias` | 8 pins and pad match. Land changed to TI's size (2.95 × 4.9 mm pad, 2.71 × 3.4 mm opening) after the Loon audit | TI SNVSAU4D |
 | R_2512_Kelvin | HV | footprint | not checked against the shunt's datasheet: no exact shunt part chosen | – |
 | M5_Lug, Busbar_BB1..BB4 | HV | footprint | our own metalwork, no datasheet; being redrawn with the lug layout | – |
 | Fab_Note, HV_Power_Keepouts | HV | footprint | no pins | – |
