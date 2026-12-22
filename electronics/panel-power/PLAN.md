@@ -1,6 +1,6 @@
 # Panel power supply (on paper, 2026-12-22)
 
-**Decided (coordinator): a finished module in a metal tray.** Next to it a small protection board, **version B: with crowbar and second limiter** (coordinator, 2026-12-22). The larger version audit had accepted before is in the history (`ec8f045c`). **Source after audit's yes, layout only once rose has fixed the place.**
+**Decided (coordinator): a finished module in a metal tray.** Next to it a small protection board with crowbar and second limiter. **Its 48 V side becomes version C below, once nerv agrees** (coordinator, 2026-12-22); `panel_power.loon` still shows the older one with the voltage holder. The larger version audit had accepted before is in the history (`ec8f045c`). **Source after audit's yes, layout only once rose has fixed the place.**
 
 ## What it does
 
@@ -243,7 +243,7 @@ Temperatures are the final ones; the tray gets there within a few minutes, so 12
 
 **Draw nothing until brake and nerv have answered (coordinator).** If they can't end it, B stays, and the panel stays lit at no extra cost in parts.
 
-### Version C: take the 48 V from the pack's side of nerv's ideal diode (audit's proposal, *not decided*)
+### Version C: take the 48 V from the pack's side of nerv's ideal diode (chosen by the coordinator, if nerv agrees)
 
 `F4` hangs on `VIN` today, where the 94 V appear. `VIN_F` is the pack's side of nerv's `Q1`. In nerv's circuit `Q1` passes current from `VIN_F` to `VIN` and blocks the way back (checked by audit, and by me in nerv's source). The head's port already hangs there. **So the lasting 94 V don't get here, and the panel stays lit with its warning.**
 
@@ -258,7 +258,18 @@ Temperatures are the final ones; the tray gets there within a few minutes, so 12
 - **The new diode sits ahead of the clamp,** or the clamp would conduct with a reversed pack.
 - **The clamp and the 7.5 V zener diode stay** for the 95 V, 20 us surge. By hand the clamp then takes up to 4 A and 6 mJ, and the chip's gate sees up to 88 V.
 - **94 V only come back with three things at once:** brake board dead, `Q1` shorted and the pack's breaker open. As long as the pack is connected it holds the voltage.
-- **The price:** when the pack or its breaker goes, the panel is dark at once, without the second or so that `VIN` still holds.
+- **THE PRICE: if the pack itself is the fault, the panel goes dark at once, with no beep and no light.** That covers the pack's breaker opening, a dead pack, a loose or pulled plug. On `VIN` it would have stayed on for about a second longer. The head has no speaker yet, so nobody nearby gets a warning in that case.
+- **Conditions (coordinator):** nerv agrees explicitly and says what else hangs on `VIN_F` and whether this load changes anything there. The 0.315 A fuse's own sheet states when it opens and what it does between 1 and 2 times its rating. If there is no such part, back to the coordinator before B. 3 K/W to rose's metal stays. **Drawing starts once nerv agrees.**
+
+**Worst real load in C,** with up to 0.9 V for the new diode, 4.7 ohm in `R339` and 1.5 ohm for the fuse (both guessed high until the parts are chosen). Lowest limit 0.165 A:
+
+| Panel | 45 V | 33 V | 30 V | 27.8 V |
+|---|---|---|---|---|
+| Both blowers starting or stuck, 0.48 A | 0.07 A | 0.10 | 0.11 | 0.12 |
+| The same with lights and chips at 0.12 A | 0.08 | 0.11 | 0.13 | **0.14** |
+| 5 V chip at its top, 0.69 A | 0.11 | 0.15 | 0.16 | **0.18** |
+
+So the worst real load keeps about 18 % at 27.8 V. A faulty panel that draws 0.69 A for good can trip the limiter below about 30 V, as in the other versions.
 
 **Half-shorted part in C,** by hand, 2.5 K/W to the metal, metal and air at 55 °C. A real tray of 1 to 1.5 mm aluminium with its board stores about 15 to 25 J/K, not 80. The plastic warms more slowly than the tray, that helps:
 
