@@ -5,6 +5,9 @@
 const CUT: f64 = 2.985; // V, any cell, for 1 s (hart's pack)
 const STEP_W: f64 = 47.0; // worst case for the mini (skul, through hart)
 const I_STEP: f64 = STEP_W / (3.0 * CUT); // 5.25 A
+const I_TOP: f64 = 7.8; // A, highest possible with the 20 W mode not read back, or already above I_STEP (hart, 2026-12-22)
+const TOP_W: f64 = 70.0; // the load behind it
+const FRAMES: u32 = 3; // low frames in a row, one every 0.1 s, before the shutdown starts
 const RESERVE: f64 = 0.10; // V per cell on top of the cut after a step
 const CAP_AH: f64 = 2.7;
 const STOP_S: f64 = 80.0; // sit, shut down, spare
@@ -25,7 +28,7 @@ fn soc_at(v: f64) -> f64 { let (mut a, mut b) = (0.0, 1.0); for _ in 0..50 { let
 
 /// What the pack's frame says. None: missing, stale or failed its check.
 #[derive(Clone, Copy)]
-struct Frame { v: [f64; 3], i: f64, r: [f64; 3], updates: u32, temp: Option<f64> }
+struct Frame { v: [f64; 3], i: f64, r: [f64; 3], updates: u32, temp: Option<f64>, mode_ok: bool }
 
 /// Resistance the rule uses for one cell.
 fn r_used(f: &Frame, k: usize) -> f64 {
@@ -37,8 +40,10 @@ fn r_used(f: &Frame, k: usize) -> f64 {
 }
 /// Limit for one cell at rest.
 fn limit(f: &Frame, k: usize) -> f64 { CUT + RESERVE + I_STEP * r_used(f, k) }
-/// Stop if any cell, corrected for current, is at its limit. A step of the rest of I_STEP must still fit.
-fn stop(f: &Frame) -> bool { (0..3).any(|k| f.v[k] < CUT + RESERVE + (I_STEP - f.i).max(0.0) * r_used(f, k)) }
+/// Highest current the head can still reach without asking, peaks included.
+fn top(f: &Frame) -> f64 { if f.mode_ok && f.i <= I_STEP { I_STEP } else { I_TOP } }
+/// Low if any cell, corrected for current, is at its limit. A step up to `top` must still fit.
+fn stop(f: &Frame) -> bool { (0..3).any(|k| f.v[k] < CUT + RESERVE + (top(f) - f.i).max(0.0) * r_used(f, k)) }
 
 struct Pack { soc: f64, r: [f64; 3], temp: f64 }
 impl Pack {
@@ -46,18 +51,20 @@ impl Pack {
 }
 struct Out { tripped: bool, rest_at_stop: f64, soc: f64, min_v: f64 }
 /// Discharge at `w` until the rule fires, then a worst-case step, 80 s at `stop_w`, and a second step at the end.
-fn run(mut p: Pack, w: f64, stop_w: f64, shown: impl Fn(&Pack) -> (Option<[f64; 3]>, u32, Option<f64>)) -> Out {
-    let (mut t_stop, mut low, mut min_v, mut at) = (-1.0, 0.0, 9.9f64, (0.0, 0.0));
+fn run(p: Pack, w: f64, stop_w: f64, shown: impl Fn(&Pack) -> (Option<[f64; 3]>, u32, Option<f64>)) -> Out { run_mode(p, w, stop_w, STEP_W, true, shown) }
+fn run_mode(mut p: Pack, w: f64, stop_w: f64, step_w: f64, mode_ok: bool, shown: impl Fn(&Pack) -> (Option<[f64; 3]>, u32, Option<f64>)) -> Out {
+    let (mut t_stop, mut low, mut min_v, mut at, mut frames) = (-1.0, 0.0, 9.9f64, (0.0, 0.0), 0);
     loop {
-        let load = if t_stop < 0.0 { w } else if t_stop < 2.0 || t_stop > STOP_S - 2.0 { STEP_W } else { stop_w };
+        let load = if t_stop < 0.0 { w } else if t_stop < 2.0 || t_stop > STOP_S - 2.0 { step_w } else { stop_w };
         let i = p.amps(load); let v = [0, 1, 2].map(|k| rest(p.soc) - i * p.r[k]);
         let m = v.iter().cloned().fold(9.9, f64::min); min_v = min_v.min(m);
         low = if m < CUT { low + DT } else { 0.0 };
         if low >= 1.0 { return Out { tripped: true, rest_at_stop: at.0, soc: at.1, min_v } }
         if t_stop < 0.0 {
             let (r, updates, temp) = shown(&p);
-            let f = Frame { v, i, r: r.unwrap_or([0.0; 3]), updates: if r.is_some() { updates } else { 0 }, temp };
-            if stop(&f) { t_stop = 0.0; at = (rest(p.soc), p.soc); }
+            let f = Frame { v, i, r: r.unwrap_or([0.0; 3]), updates: if r.is_some() { updates } else { 0 }, temp, mode_ok };
+            frames = if stop(&f) { frames + 1 } else { 0 };
+            if frames >= FRAMES { t_stop = 0.0; at = (rest(p.soc), p.soc); }
         } else { t_stop += DT; if t_stop >= STOP_S { return Out { tripped: false, rest_at_stop: at.0, soc: at.1, min_v } } }
         p.soc -= i * DT / 3600.0 / CAP_AH; if p.soc <= 0.0 { return Out { tripped: true, rest_at_stop: at.0, soc: at.1, min_v } }
     }
@@ -91,11 +98,17 @@ fn main() {
     show("new firmware, 8 measurements, weak pack 90 mOhm, warm", run(full([0.090; 3], 23.0), s, 30.0, |p| (Some(p.r), 8, Some(p.temp))), true);
     show("new firmware, reads 10 % low, weak pack 90 mOhm, warm", run(full([0.090; 3], 23.0), s, 30.0, |_| (Some([0.081; 3]), 8, Some(23.0))), true);
     show("new firmware, only 7 measurements, reads 15, weak pack 90 mOhm", run(full([0.090; 3], 23.0), s, 30.0, |p| (Some([0.015; 3]), 7, Some(p.temp))), true);
+    println!("mode not read back, steps to 70 W, shutdown at 58 W:");
+    for (wn, w) in [("20 W", 20.0), ("36 W", 36.0), ("58 W", 58.0)] {
+        for (pn, r, temp) in [("aged, warm", 0.045, 23.0), ("aged, 10 C", 0.071, 10.0), ("aged, 0 C, first minutes", 0.120, 0.0), ("aged, -10 C", 0.187, -10.0), ("aged, -20 C", 0.253, -20.0)] {
+            show(&format!("{wn}, {pn}, {:.0} mOhm", r * 1000.0), run_mode(full([r; 3], temp), w, 58.0, TOP_W, false, true_r), temp > -5.0); // colder: a full aged pack can't carry 70 W, no level helps, only the lowest mode from boot
+        }
+    }
     println!("known limits, expected to fail:");
     show("weak pack 90 mOhm, warm, reads 15 with a high count", run(full([0.090; 3], 23.0), s, 30.0, |p| (Some([0.015; 3]), 20, Some(p.temp))), false);
     show("temperature reads 23 C, really 0 C, resistance reads 15, really 120", run(full([0.120; 3], 0.0), s, 30.0, |_| (Some([0.015; 3]), 20, Some(23.0))), false);
     println!("limit at rest, lowest cell: warm aged {:.2}, 0 C {:.2}, -10 C {:.2}, unknown 3.60 V; 3.30 V is {:.0} % left, 3.60 V {:.0} %",
-        CUT + RESERVE + I_STEP * R_WARM, limit(&Frame { v: [0.0; 3], i: 0.0, r: [0.09; 3], updates: 9, temp: Some(0.0) }, 0),
-        limit(&Frame { v: [0.0; 3], i: 0.0, r: [0.14; 3], updates: 9, temp: Some(-10.0) }, 0), soc_at(3.30) * 100.0, soc_at(3.6) * 100.0);
+        CUT + RESERVE + I_STEP * R_WARM, limit(&Frame { v: [0.0; 3], i: 0.0, r: [0.09; 3], updates: 9, temp: Some(0.0), mode_ok: true }, 0),
+        limit(&Frame { v: [0.0; 3], i: 0.0, r: [0.14; 3], updates: 9, temp: Some(-10.0), mode_ok: true }, 0), soc_at(3.30) * 100.0, soc_at(3.6) * 100.0);
     println!("\n{fails} unexpected"); std::process::exit((fails > 0) as i32);
 }

@@ -143,7 +143,7 @@ What it gives **[C]**, from `tools/low_battery_model.rs` (over 25 cases). The ch
 | Aged, 0 °C, first minutes | 3.71 V | about 51 % |
 | Aged, −10 °C | 4.07 V | about 87 % |
 
-Each run ends with a 47 W step, 80 s at 30 W and a second step. The lowest cell stays at 3.02 V or more.
+Each run ends with a 47 W step, 80 s at 30 W and a second step. The lowest cell stays at 3.02 V or more. That's with the 20 W mode read back; without it see `HEAD_POWER.md`.
 
 **It fails in two cases:** a weak pack that reports a low resistance with a high count, and temperature and resistance both reading wrong at 0 °C. Then the pack cuts off without a clean shutdown, and the head reports "stopped without a clean shutdown" at the next start. The software marks a clean shutdown on disk as its last step; no mark means it wasn't clean. hart agrees to the rule (2026-12-22).
 
