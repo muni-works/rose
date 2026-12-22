@@ -62,8 +62,19 @@
 
 ;; POWER_EN: the module starts once U24's output is fully up. U24's PG (open drain) holds POWER_EN low until then, as NVIDIA
 ;; asks (DG-10931 6.1). R3/R4 with R1 and the module's own 100k: 2.5 V at 8 V in, 4.0 V at 12.6 V. The module's threshold isn't in the
-;; design guide: check it in the data sheet. SHUTDOWN_REQ* and the latch will also pull POWER_EN low (SAFETY_LATCH.md, not here yet).
-[r "R3" "22k 1%" "VMOD" "POWER_EN"]
+;; design guide: check it in the data sheet. The latch pulls it low too, see Q64.
+[r "R3" "11k 1%" "VMOD" "PWREN_A"]
+[r "R1021" "11k 1%" "PWREN_A" "POWER_EN"]   ;; pair with R3: one shorted would give 6.4 V at 12.6 V, D50 holds that to about 5 V at 0.6 mA
+[part "D50" "Device:D_Zener" "BZT52C4V7" D123 #["1" "POWER_EN" "2" "GND"]]
+;; Second way to stop the module (coordinator): U24 shorted through keeps VMOD up past the temperature cut, but not past this. Q64 holds POWER_EN low from VSYS_OR
+;; until SYS_PU is there; Q65 then releases it. No SYS_PU = hot, latch says off, or either switch open. Only pulls to 0 V, so it fits a 1.8, 3.3 or 5 V input.
+;; That low means "off" is still to be confirmed with NVIDIA's data sheet. Gates: 3.1 V at 12.6 V, 5.3 V at 21.5 V, FDV301N takes 8 V.
+[part "Q64" "Transistor_FET:BSS138" "FDV301N holds POWER_EN low" "Package_TO_SOT_SMD:SOT-23" #["1" "PWREN_OFF" "2" "GND" "3" "POWER_EN"]]
+[r "R1022" "1M 1%" "VSYS_OR" "PWREN_OFF"]
+[r "R1023" "330k 1%" "PWREN_OFF" "GND"]
+[part "Q65" "Transistor_FET:BSS138" "FDV301N releases it" "Package_TO_SOT_SMD:SOT-23" #["1" "PWREN_ON" "2" "GND" "3" "PWREN_OFF"]]
+[r "R1024" "1M 1%" "SYS_PU" "PWREN_ON"]
+[r "R1025" "330k 1%" "PWREN_ON" "GND"]
 [r "R4" "13k 1%" "POWER_EN" "GND"]
 
 ;; ======================================================================= wide buck 9-58 V -> 12 V, LM5145
@@ -2368,4 +2379,12 @@
 [EcadPlace "R1018" -40.00 -490.00 0.0]
 [EcadPlace "R1019" -30.00 -490.00 0.0]
 [EcadPlace "R1020" -20.00 -490.00 0.0]
+[EcadPlace "R1021" -10.00 -490.00 0.0]
+[EcadPlace "D50" 0.00 -490.00 0.0]
+[EcadPlace "Q64" 10.00 -490.00 0.0]
+[EcadPlace "Q65" 20.00 -490.00 0.0]
+[EcadPlace "R1022" 30.00 -490.00 0.0]
+[EcadPlace "R1023" 40.00 -490.00 0.0]
+[EcadPlace "R1024" 50.00 -490.00 0.0]
+[EcadPlace "R1025" 60.00 -490.00 0.0]
 ;; ---- end placement

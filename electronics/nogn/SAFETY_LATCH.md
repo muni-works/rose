@@ -177,6 +177,7 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 
 - `U24` shorted through: the module keeps its supply past both cuts. The latch chip sees and reports it, but can't stop it. The pack and nerv's 48 V are the next level.
 - `U24`'s "good" pin goes straight to the module's `POWER_EN`, `U19`'s to a module input: a dead chip there can kill the module, not the protections.
+- **`U24` shorted through (2026-12-22):** `Q64` now holds `POWER_EN` low whenever `SYS_PU` is missing, so heat or the latch still stops the module. It only pulls to 0 V, so it suits any input voltage. That low means "off" is to be confirmed with NVIDIA's sheet. A shorted `Q65` or a dead `Q64` isn't noticed in operation.
 - `U12` shorted with a USB-C supply plugged in: up to 20 V on +3V3. That can kill both CAN chips and the heartbeat chip. nerv then sees silence and must stop on silence alone.
 - `U6` shorted: 12.6 V on +5V. `U8` takes 17 V, so +3V3 survives, but both CAN chips don't. Silence again.
 - **In both cases the ESTOP wire goes to "stop" too,** since 2026-12-22: `Q59` only stays on while the heartbeat chip sends 20 kHz (`C935`, `D43`). A dead chip or a steady voltage on its pin can't hold it. What's left is a `Q59` that is itself shorted; the start test finds that. So nerv's stop no longer rests on its program alone.

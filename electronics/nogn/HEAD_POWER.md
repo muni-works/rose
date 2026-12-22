@@ -249,6 +249,20 @@ Everything is switched off before the head is lifted: see [SWAP.md](SWAP.md).
 - **R** goes by the coldest cell: 71 mΩ at 10 °C, 2 mΩ less for each degree, 45 mΩ from 23 °C up. If the pack measures more, its figure counts, the worst of the three cells.
 - **No walking without a measured value,** or with one more than 30 % over the rule's: above 92 mΩ at 10 °C, above 58 mΩ from 23 °C (coordinator). `rint_updates` 0 means not measured. The 98 mΩ in `MODULE_FIT.md` stay for the shutdown rule only.
 - **Measuring needs load steps on the pack alone** (hart): charging paused, load steady within 150 mA for 1 s, then at least 1 A more or less, steady for 1.5 s. On the neck the pack carries nothing, so nerv has to switch port 5 off for it. **Only while the robot is on its support or sitting, never standing:** the head hangs on a pack nobody has measured yet. Sequence in `MODULE_FIT.md`, four steps up and down, 8 readings, about 20 s. **Not shown yet:** whether the computer's load can be held that steady (bench row 74).
+
+### Test before the first walk (proposed 2026-12-22 with hart and nerv, nothing programmed)
+
+**Only with "motors off" and "support confirmed" from nerv,** cells at 10 °C or more, lowest cell above the "start walking" level, and the pack reporting "can take over the head now".
+
+1. **Pack.** Charging paused. The head sets bit 7 in its message, nerv switches port 5 off. The head waits for "neck below 10 V", about 1.1 s.
+2. One load step of 2 A up and back down, four times, 2.5 s each: 8 readings in 20 s. **Two levels only, never a staircase:** four steps of 2 A on top of each other would be about 100 W more. Stay under 47 W at the pack.
+3. The head clears bit 7, nerv switches port 5 on. After 40 s it does so in any case.
+4. **48 V switch.** The pack has just carried the head, so this is the safe moment. 5 s after the neck is back, nerv takes `HEAD_EN` low for 2 s with port 5 on. `U32` has to open `Q44`, and `DOCK_OFF` has to say "48 V gone" within 0.5 s. **Still "48 V good" after 1 s: `Q44` or its drive is stuck on,** no walking. It works because `U32` judges by the voltage across `Q44` (over 2.5 V, TI SNVS452G), not by its own command. It doesn't find a `Q44` that only leaks.
+
+- **If the head goes dark in step 1:** nerv has to leave port 5 off for **at least 2 s**, then on. The latch chip only accepts a supply that was gone for 1 s; back sooner, it stays off (tried in the latch rules with a sagging pack, 0.15 and 0.5 s: off; 1.5 s and more: starts). One of the three retries is used, unless 48 V was away for 10 s.
+- **From 48 V at the plug to a supplied module:** 1.8 to 4 s if the latch chip kept running, 3.4 to 6 s with a new start test **[C]**. Then the computer boots, not measured.
+- **If the pack fails in step 4,** the latch chip sees 48 V at the plug all the time, reads a fault and stays off. nerv's 12 s pulse brings it back.
+- **The head must not read the missing 48 V as a fault during the test.** The hardware doesn't: with a pack the latch chip keeps running, and the heartbeat chip only reports "48 V good", it doesn't stop on it. rose's software has to do the same and keep its ESTOP toggle going.
 - **No walking with the coldest cell under 10 °C.** Today's frame carries only the hottest: take that minus 7 °C until hart's next frame (`0xA9`, 30 bytes) carries the coldest.
 - **No walking while the pack can't take over at once.** From 45 °C its charge switch opens, and the neck dropping out then costs another 0.7 to 1 V for up to 250 ms, which switches the module off (`U23`). So: no walking from 44 °C reported until it's back at 42. The next frame has a bit for it, state bit 3, "can take over the head now". No bit, no walking.
 

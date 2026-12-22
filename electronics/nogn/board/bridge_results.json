@@ -7,11 +7,25 @@
   "why": "VMOD on one of its signal pins kills the module, which can neither hold ESTOP at run (Q59 needs U37) nor stop the temperature cut or the latch chip. U36 hangs on it only through 1M (R953) and U37 through U38 to U40. A dying chip can then lift a logic supply. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V."
  },
  "R3": {
-  "value": "22k 1%",
-  "ends": "VMOD (~) | POWER_EN (~)",
+  "value": "11k 1%",
+  "ends": "VMOD (~) | PWREN_A (~)",
   "by": "nogn",
   "safe": false,
-  "why": "12.6 V on POWER_EN: kills the module, and U24's PG pin takes 7 V. A damaged U24 may stay on, and nothing can stop that until the planned FET on POWER_EN."
+  "why": "In series with R1021. One shorted: D50 holds POWER_EN near 5 V at 0.6 mA. U24's PG pin takes 7 V. Not safe until NVIDIA's sheet says what the module's pin takes."
+ },
+ "R1022": {
+  "value": "1M 1%",
+  "ends": "VSYS_OR (~) | PWREN_OFF (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "VSYS_OR on Q64's gate: over 8 V it breaks. Held low or dead short, the module stays off; dead open, only the second way to stop it is lost, U24 still opens."
+ },
+ "R1024": {
+  "value": "1M 1%",
+  "ends": "SYS_PU (~) | PWREN_ON (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "SYS_PU on Q65's gate: over 8 V it breaks. Then Q64 either holds the module off or can no longer stop it; U24 still opens."
  },
  "U3": {
   "value": "LM5145RGYR",
@@ -172,7 +186,7 @@
   "ends": "VMOD_SW (OUT), VSYS_OR (IN, IN (Pad 1)) | EN_MOD (EN/UVLO), MOD_DVDT (dVdt/BGATE), MOD_ILIM (ILIM), MOD_IMON (IMON), MOD_ITMR (ITIMER), MOD_OVLO (OVLO), POWER_EN (PG)",
   "by": "nogn",
   "safe": false,
-  "why": "VIN to OUT: the module stays on past both cuts. The latch chip sees and reports it. VIN to PG kills the module. Needs the planned FET on POWER_EN, waits for NVIDIA's sheet."
+  "why": "VIN to OUT: the module's supply stays on past both cuts, but Q64 now pulls POWER_EN low. The latch chip sees and reports it. Not safe until NVIDIA's sheet confirms that low stops the module. VIN to PG kills the module."
  },
  "R854": {
   "value": "56.2k 0.1%",
