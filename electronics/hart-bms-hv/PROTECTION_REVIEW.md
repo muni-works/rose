@@ -22,7 +22,7 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | 10 | HV | logic supply: `Q10` drops about 45 V linearly in a SOT-23, and the isolated CAN supply draws from `REG2` (45 mA) | about 2 W at 45 mA; overheats, then CAN and MCU drop out | fixed in the loon, not simulated: LM5164 buck (`U7`) feeds `REGIN` and the CAN part |
 | 11 | LV | `F5` footprint: fuse runs between terminals 2 and 4, heater ends at 3. Ours feeds pack current through 1 and 3 and ties 2 and 4 to the heater driver | pack current flows through the heater | open, LV rework |
 | 12 | LV | `TAP_B3` reaches the board only through `J2` pin 4, not weld tab `TP_B3` | with weld tabs and no `J2` harness, the backup overvoltage chip has no supply | open, LV rework |
-| 13 | LV | firmware writes only the cell count and `FET_ENABLE` | overcurrent, undervoltage, temperature, watchdog, `CFETOFF`/`DFETOFF` and AFE fuse output all off; short-circuit trip at its factory 10 mV (5 A) | partly fixed in the library: cell overvoltage, charge temperature, watchdog, and now overcurrent, undervoltage and short circuit (below). Those three stay on the do-not-order list until they pass on hardware. Still open: overtemperature while discharging, `CFETOFF`/`DFETOFF`, AFE fuse output |
+| 13 | LV | firmware writes only the cell count and `FET_ENABLE` | overcurrent, undervoltage, temperature, watchdog, `CFETOFF`/`DFETOFF` and AFE fuse output all off; short-circuit trip at its factory 10 mV (5 A) | partly fixed in the library: cell overvoltage, charge temperature, watchdog, and now overcurrent, undervoltage and short circuit (below). Those three stay on the do-not-order list until they pass on hardware. Overtemperature while discharging is in #89. Still open: `CFETOFF`/`DFETOFF`, AFE fuse output |
 | 14 | LV | firmware sends `FET_ENABLE`, which toggles | an MCU restart without an AFE restart switches normal FET control off | fixed in the library, tested against a simulated chip |
 | 15 | LV | `DESIGN.md` gives `OCD1` a 1 s delay; its maximum is about 0.43 s | 1 s tier must use `OCD3` | fixed in the doc and the library |
 | 16 | LV | no gate clamps; FET limit 20 V, worst case about 24 V if the output collapses | gate stress in a short | open, LV rework |
@@ -51,7 +51,19 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 
 The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/tests/charge_safety.rs`. All 15 rule tests fail on the firmware before this change.
 
-**Fuse at the pack end of `PACK_CHG`:** Littelfuse 0453004.MR, 4 A, against about 150 A for a back-feed and at most about 290 A for a direct short of three new cells (by hand). Littelfuse's 451/453 sheet (12/19/13) gives the 2 to 5 A parts three breaking ratings: 50 A at 125 V, **1,000 A at 75 V DC** and 300 A at 32 V DC. At a 12.6 V pack both the 75 V and the 32 V line apply, and both are above 290 A. **Check before ordering:** why the 32 V line is lower than the 75 V one, because it leaves only 10 A of margin. It opens within 5 s at 8 A. Read off the sheet's curve, heat takes 4 % at 70 °C and 5 % at 85 °C. With the usual 25 % margin it holds 2.9 A at 70 °C, against our input limit, now 1.8 A (nogn's eFuse can latch off from 2.31 A). It goes between the lead and everything else on that line, `D2` included.
+**Fuse at the pack end of `PACK_CHG`: not settled, do not order.** It goes between the lead and everything else on that line, `D2` included. The first choice was Littelfuse 0453004.MR (4 A). It carries enough: 2.88 A continuous at 70 °C (96 % by the curve, less the usual 25 %), against 1.8 A at any pack voltage, because the charger limits its input current. Its breaking rating is the problem: 300 A at 32 V DC, and a 75 V line that says 1,000 A in the 2013 sheet and 10,000 A in the 2021 one.
+
+**Short-circuit currents, new cells at 12.6 V.** The earlier 290 A was too low as a worst case. In the first milliseconds the P50B's AC impedance counts, 6.5 mΩ typical, not the 12.8 mΩ DC figure (both from its public data sheet). By hand, no connector or wiring resistance counted:
+
+| short | resistances, mΩ | total | current |
+|---|---|---|---|
+| back through the charger, `Q6` shorted | cells 19.5, `F1` 5.6, `F5` 3, `Q1`+`Q2` 7.2, `R50` 10, `Q6` 3.6, `L1` 15 (assumed), `R37` 10, new fuse 16, shunt 2; two diode drops | 92 | 120 A |
+| **a cell wire touching `PACK_CHG` inside the pack, and the lead shorted** (two faults) | cells 19.5, new fuse 16 | 35.5 | **355 A** |
+| the pack's main output shorted | cells 19.5, `F1` 5.6, `F5` 3, `Q1`+`Q2` 7.2, shunt 2 | 37.3 | **338 A** |
+
+- **The new fuse needs at least 530 A at 12.6 V DC or more** (1.5 times 355 A). No 4 A surface-mount part found reaches that.
+- **Candidate: Littelfuse MINI blade fuse, 4 A (297 series),** 1,000 A at 32 V DC, 2.8 times. Body about 10.9 × 3.8 × 8.8 mm. These figures are from search results; Littelfuse refuses downloads here, so the sheet, its heat curve and its opening times are unread.
+- **New: `F1` has the same problem.** The 0453010 is rated 300 A at 32 V DC, and a shorted output gives about 338 A if the FETs don't open first. A 10 A fuse also carries only about 7.5 A continuously by the 25 % rule. The MINI series would cover it too.
 
 | wire | protected by |
 |---|---|
@@ -242,17 +254,18 @@ In the firmware library and tested against a simulated chip only. **On the do-no
 - Tests: `firmware/tests/discharge_safety.rs`. 13 of 15 fail on the firmware before this change; the other two guard against going too far.
 - **To check on the bench:** the latches hold for as long as nobody resets them; the FETs survive 40 A for 30 µs and a dead short; starting up doesn't trip it. nogn estimates a peak of 55 to 140 A into its empty 85 µF, above 40 A for 8 to 21 µs. That happens at every cold start, whether the plug or `Q2` closes the circuit, so the margin is thin. Plugging in with the pack asleep only avoids the spark.
 - **For the LV rework:** a precharge FET and resistor on the AFE's `PDSG` pin, so the output comes up gently (about 0.13 A at 100 Ω). The finish rule is below. Slowing the main FET's gate instead would slow the short-circuit turn-off.
-- **Not set up yet: overtemperature while discharging.** The pack keeps feeding the head however hot the cells get. Samsung gives 60 °C at the cell for the 35E (from copies of its sheet); the P50B limit has to be looked up.
-- The parked 2S pack has placeholder levels. Its 20 A can't be set in `OCD3` with this calibration, which stops at 16.4 A.
+- **Too hot, or a broken sensor (#89):** a warning to the head at 52 °C (FETs 70 °C), then the chip cuts off at 57 °C (FETs 80 °C) after 20 s. A missing cell sensor cuts off after 60 s. Simulated chip only.
+- **Latch, on the bench:** a short has to stay off for well over 30 s, both with the load still attached and after it is removed. TI's manual doesn't settle it.
+- **Blocks un-parking the 2S pack:** its 1 s limit stops at 16.4 A, below its 20 A rating, and the current reading clips there too. Fix: set DA Configuration (0x9303) to 10 mA units and rescale both.
 
-**Precharge finish rule, agreed with nogn in principle.** On paper: not in the loon, the netlist or the firmware.
+**Precharge finish rule, agreed with nogn.** On paper: not in the loon, the netlist or the firmware.
 
 1. The pack feeds the output through the precharge FET and about 100 Ω. The main FET stays open.
 2. **The main FET closes only when the output is within 0.5 V of the pack.** The AFE checks this every 250 ms, so it normally closes within about 0.5 s.
 3. **The AFE's own precharge timer is set to 0 (none), read back like every other setting.** When that timer runs out it closes the main FET whatever the output voltage is. If the setting can't be confirmed, both FETs stay off.
-4. After 0.75 s without reaching 0.5 V, the firmware opens everything, reports a precharge fault, and stays off until someone taps the button. No automatic retry.
+4. After 0.75 s without reaching 0.5 V, the firmware opens everything, reports a precharge fault, and stays off until someone taps the button. No automatic retry, and at least 1 s off before any reclose, so nogn's delay can start again from zero.
 5. If the firmware is dead, the watchdog opens everything after 5 s. The resistor has to survive that into a dead short (about 1.6 W at 100 Ω).
-6. nogn holds its converters off for at least 1 s after the rail appears, at the lowest tolerance, and draws under about 4 mA until then.
+6. nogn holds its converters off for at least 1.1 s after the rail appears (TPS3760, 1.9 s typical), and draws under 1 mA until then (calculated).
 
 **It must never close into a rail that didn't rise.** Bench test: a shorted output, a 100 Ω load, and firmware stopped during precharge. The main FET must stay open in all three.
 
@@ -297,6 +310,7 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 
 - 1,300 W is rose's figure (±30 %): walking averages 406 W with 606 W over the worst second, and sitting down takes up to about 500 W.
 - **The 10 % floor is ours, for new packs.** They still give 1,300 W when almost empty, where the voltage falls so fast that little is left for sitting down.
+- **Do not walk below 10 °C cell temperature.** Provisional and calculated. The pack reports its lowest and highest cell temperature (0x310), and the body enforces it. If that message is missing, it doesn't walk.
 - **Product limit: the mini doesn't walk on a pack at 0 to 10 °C.** Even a full one gives only about 790 W. This rests on a guessed 723 mΩ, so cell resistance at 0, 10 and 25 °C is an early bench test (`battery/BMS.md` §9). Under 0 °C there is no figure.
 - The pack should send this as `discharge_power_1s_W`, next to `discharge_limit_A`. **Not written yet, there is no HV firmware.** If the message stops, the robot treats it as 0 W and sits.
 - **Run time counts only down to these levels:** about 24 minutes new and 19 aged (80 % of its capacity left), instead of 29. That uses 80 % of the charge, rose's guess. Typical curves for this kind of cell suggest 85 to 90 % at 42 V, but the P50B's own curve has to be measured.
@@ -329,7 +343,21 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 
 ## HV short circuit: fails as drawn
 
-multisim, 2026-12-22, via the coordinator, on the circuit of 49a372a: in a 1,200 A short, a single slow FET ends up with about 750 A, roughly three times over its limit curve. **The re-route stays on hold** until the turn-off circuit passes from an 85 °C start, with margin and with one slow FET, and Cam has answered on the lugs. multisim's change set goes here first, on paper.
+multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet. **The re-route stays on hold** until the turn-off circuit passes from an 85 °C start with margin and one slow FET, and Cam has answered on the lugs. **Nothing below is in the loon.**
+
+| one slow FET | junction (limit 175 °C) | times over the limit curve |
+|---|---|---|
+| max as drawn, 25 °C | 189 °C | 2.9 |
+| max as drawn, 85 °C | 260 °C | 5.8 |
+| pro as drawn, 85 °C | 193–214 °C | 1.9–4.2 |
+| max with the four changes, 85 °C | 117–166 °C | 0.66–**1.63: still fails** |
+| pro with the four changes, 85 °C | 106 °C | 0.55 |
+
+- **Why:** the slow FET turns off last and takes all 748 A. Then the load's inductance pulls P+ below the AFE's ground, so the AFE can't pull the gates down and the FETs stay half on.
+- **The four changes, only together:** a strong freewheel diode from P− to P+; `R34`–`R37` 47 → 4.7 Ω; `R78` 4.7 kΩ → 1 kΩ; six SMDJ51A instead of three. The FETs then reach 96–99.6 V of their 100 V.
+- **To try next: a faster trip.** The AFE's `SCD` delay can go from 15 µs to none (comparator only). `R4`/`R5`/`R57`/`R58` with `C1`–`C3` add roughly another 10–15 µs time constant, so the current keeps rising before the AFE sees it.
+- **The overvoltage latch leaves the discharge FETs half on** when the AFE output is stuck high: 2.4–3.7 V on the gates, and one FET past 300 °C within 60 ms. The latch has to disconnect the AFE from the gate drive instead of fighting it. Opening only the charge FETs is no way out: the robot's current would run through their body diodes, about 90 W at 100 A.
+- **At plug-in the discharge gates float up to about 2.5 V.** `R39` at 10 MΩ is too weak; 1 MΩ or lower to be simulated.
 
 ## Custom symbols and footprints
 
