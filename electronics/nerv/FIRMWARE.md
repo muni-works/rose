@@ -253,6 +253,8 @@ Without its own pack the head goes dark when the neck opens, and a controlled si
 
 Missing for 300 ms, wrong checksum or sequence standing still: "wants to get up or walk" counts as no, so no getting up and no new step. "Squatting" counts as unknown, so nerv holds the arm still.
 
+**"Sit finished" clears in the same message in which bit 7 comes on** (nogn), so never both at once. It comes back only after a new sit has ended and the request in `0x012` is gone.
+
 "Sit finished" doesn't mean "motors off": the crouch still needs power. The head's own shutdown waits for "sit finished", 30 s at most.
 
 ## Battery swap (with nogn and hart; the full sequence is in `electronics/nogn/SWAP.md`) *proposed*
