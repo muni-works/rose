@@ -99,7 +99,15 @@ nerv's calculation at 1 A, hot, with 10 mV taken off for copper (estimated, not 
 - **What fails first as the 5 V drops:** noticing a shorted R188. That's only reliable above 4.72 V on contact 2's feed, 0.11 V below its lowest value. The stop itself isn't affected.
 - **False stops while walking: not settled.** The latches leave over 1.4 V of room, down to about 3.3 V. While running, latch 2 only trips below 1.2 V on STOP2_NC. But nerv's firmware also stops when a contact reads open, and its limit for that isn't in FIRMWARE.md yet. This only counts once the number is there.
 - **Check at every press test:** while the button is held, nerv also reads STOP_NC, which shows the 5 V, and refuses to arm if it's too low. Normal is at least 4.51 V. At 4.5 V supply it reads 4.27 to 4.38 V, at 4.0 V 3.78 to 3.90 V. **Limit 4.3 V on the wire, 1.77 V at the pin, accepted by audit.** With 65 mV of error at the pin it always refuses below about 4.25 V and never at the lowest healthy value. It only checks that the 5 V is healthy. In between, down from 4.72 V, a shorted R188 could still be missed, until nerv has the ratio below.
-- **Shorted R188 by ratio, from audit:** STOP2_NC closed divided by STOP_NC pressed, limit 0.77. Healthy gives up to 0.71, contact 2 shorted up to about 0.75, R188 shorted at least 0.845, all before reading errors. Works above 4.25 V. **nerv still has to show its reading errors and commit it.** The panel shows code 5.
+- **Shorted R188 by ratio, from audit:** STOP2_NC closed divided by STOP_NC pressed, limit 0.77. Works above 4.25 V. **nerv still has to show its reading errors and commit it.**
+
+| | Before reading errors | With the most error audit allows |
+|---|---|---|
+| Healthy | up to 0.71 | up to 0.757 |
+| Contact 2 shorted | up to 0.76 | up to 0.81 |
+| R188 shorted | at least 0.845 | at least 0.80 |
+
+- **The order matters,** because the last two overlap. First the press test: if STOP2_NC doesn't open when pressed, it's contact 2. Only if both contacts open properly does a ratio above 0.77 mean R188. Neither fault may arm. The panel shows code 5.
 
 ## Why a fuse
 A fusible resistor was the first choice. At 1 to 2 W, a weak contact to 48 V, the NFR25 would run 240 to 480 C above its surroundings by its sheet (240 K/W) and might never open. The 62 mA fuse opens within 5 s at 124 mA. At about 1 A its melting value (0.00019 A2s) gives well under 1 ms. The resistor then sees at most about 0.7 W and the clamp about 0.9 W.
