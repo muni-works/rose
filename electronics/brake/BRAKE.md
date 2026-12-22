@@ -382,9 +382,50 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 **Self-test, step 6, after it (audit):** U20 pulls `CUT_T` low for about 1 us, makes it an input without pull resistors and reads it within a few microseconds. High means D4 is shorted: no arming. Read time to be confirmed on the bench, hot too.
 
+## Can the 94 V be ended at the source? (brake and nerv, for the coordinator, 2026-12-22)
+
+**Draft by brake, nerv hasn't confirmed it yet.** From nerv's circuit at `64f4594c` and by hand. Nothing simulated, nothing measured.
+
+**Short answer: with today's parts no. The bus behind nerv's `Q1` can't be held below 60 V once this board is gone. But the pack's side of `Q1` never sees it, so the panel and the head don't have to be built for it.**
+
+**1. State it once, by net, not for the whole robot:**
+
+| Where | With the brake board dead | What hangs there |
+|---|---|---|
+| `VIN_RAW`, `VIN_F` (ahead of `Q1`) | **the pack's voltage,** at most 58.1 V in a pack fault. Separately, 95 V for 20 us when the breaker opens a short | `F1`, `F2`, the head (port 5). **The panel's `F4`, once it moves here (kore's version C)** |
+| `VIN`, `VIN_S`, `VBUS48`, `BRK_BUS`, motor ports 1-4, 6, 7 | **64 to 94 V, no guaranteed end** | `F3`, the breaker, every motor drive, this board |
+
+- `Q1` passes current from the pack to the bus only. The left column's voltage gets ahead of it only with three faults at once: brake gone, `Q1` shorted, and the pack's own breaker open (kore). With `Q1` shorted alone the pack holds the voltage.
+- **`F1` (72 V) is fine where it is.** `F3` (63 V) isn't: nerv swaps it for a 125 V type. It should stay on `VIN`, so that nerv keeps running for a moment when the pack goes.
+- Opening nerv's breaker doesn't end it: the body diodes of `Q2`/`Q3` still lead from the bus to `VIN`.
+
+**2. 94 V isn't a safe upper end either.** It's the clamp diodes' voltage at their rated pulse. An SMBJ58A takes about 0.6 J in 1 ms, a fall returns up to 170 J. After that they fail: normally short (breaker opens, robot limp), but nobody guarantees it. If one fails open, nothing on paper holds the voltage. **So "built for 94 V" covers short events on the bus side, not a fall.**
+
+**3. What could end it:**
+
+| | Below 60 V and held? | Known end? |
+|---|---|---|
+| Clamp diodes | no, they start at 64 V | no, 25 or more for one fall |
+| Thyristor that shorts the bus | no, it can only trip above about 70 V | yes, about 70 V plus its delay. Robot limp |
+| **Third brake channel inside nerv** | **about 60 V, the only way.** 2.35 ohm takes 1.5 kW at 60 V, as much as the worst fall in the model | yes, as long as it works. It needs its own test at every start |
+| Drives switch themselves off at 60 V | no, a short peak above it: 61 to 82 V, a guess | yes, if the bench shows it. All joints limp |
+
+The third channel isn't free: about 6 cm2 and a resistor's heat, and **the 6 cm2 only fit if nerv becomes 90 x 110 mm instead of 80 x 110.** So that size has to stay possible until the bench test has passed. It has to sit between this board's 56.1 V peak and 60 V, and react within about 4 us at 1000 W with only nerv's 25 uF, 18 us with the four planned port capacitors. Not designed.
+
+**4. Does the bench test at 60 V settle it? It decides whether the third channel is needed, but it doesn't remove the bus side's rating.** Per motor type it has to show:
+
+- at which voltage the bridge switches off, how fast, and how high the bus still goes, with this board unplugged and the smallest capacitance
+- that it **stays** off. A drive that comes back by itself makes a new peak each time
+- the same at the highest speed of a fall, 13 rad/s. A switched-off motor returns nothing below 33 to 50 rad/s
+- which firmware was on the drive. A different version means testing again
+
+Passed for all types: a peak of known height and length, so a condition with an end. Failed for one: the third channel gets built.
+
+**Proposal:** kore draws version C on `VIN_F` and doesn't wait for the bench. The bus side stays "64 to 94 V, no guaranteed end" until the bench has spoken. **No run outside the support before that.**
+
 ## Brake gone and a stumble: last resort (for the coordinator, 2026-12-22)
 
-**Decided (coordinator, 2026-12-22): way 1 is the plan, way 4 only the fallback.** nerv hasn't agreed yet. Calculated (`selfbrake.ts`, motor data from rose's `regen.ts`), nothing measured.
+**Decided (coordinator, 2026-12-22): way 1 is the plan, way 4 only the fallback.** nerv agreed on 2026-12-22, nothing is programmed. Calculated (`selfbrake.ts`, motor data from rose's `regen.ts`), nothing measured.
 
 **What the motors do at 60 V.** The manuals only say that they report overvoltage at 60 V. What the bridge does then isn't stated (nerv). If it switches off, a motor returns nothing below its no-load speed (33 to 50 rad/s), so the bus stops rising. **nerv's 64 to 94 V are the range in which its clamp diodes hold (SMBJ58A), so they need energy that still comes.** Two sources: the time until the drives react (at 1000 W 60 V are reached after about 0.5 ms with this board's capacitors, after less than 0.1 ms with both plugs open), and what the windings still hold. With 0.05 to 0.2 J (guess) that gives 61 to 62 V with this board connected, 66 to 82 V without. So a short spike, not a lasting state, **if the drives really switch off.** The price: all joints go limp at once and the robot falls.
 
@@ -415,14 +456,14 @@ So two of them can stay hidden while walking. **Test pulses while standing with 
 
 - Only in the support until the board has been measured there.
 - A pulse right before each walk starts. Failed or missing: no walk, sit down.
-- A stated longest time a fault can stay hidden. **5 minutes, accepted by audit,** a choice, not calculated (nerv hasn't answered). Each pulse has to show both channels and each plug contact by itself. It finds an open contact, not a bad one. So a pulse at least every 5 minutes while standing, and a walk ends after 5 minutes at the latest: stand, pulse, walk on. A real braking in which both channels and all contacts were seen good counts as well.
+- A stated longest time a fault can stay hidden. **5 minutes, accepted by audit,** a choice, not calculated. nerv agreed and starts ending a walk at 4.5 minutes. Each pulse has to show both channels and each plug contact by itself. It finds an open contact, not a bad one. So a pulse at least every 5 minutes while standing, and a walk ends after 5 minutes at the latest: stand, pulse, walk on. A real braking in which both channels and all contacts were seen good counts as well.
 
 **audit's conditions for no extra hardware (2026-12-22):**
 
 - 1 rad/s is out. The 0.25 rad/s were replaced by the rule below.
 - nerv's own load on `VIN` measured at its lowest, and at least twice what comes back. The ceiling at 0.25 rad/s is 0.7 W (audit agrees, the 2.75 W are off).
 - multisim runs a push and a fall with this board dead: energy into the clamps on `VBUS48`, and does one fail short? **I expect the fall to fail:** up to 170 J, and an SMBJ58A is rated for about 0.6 J in 1 ms. It only works out if the drives switch off at 60 V. If not, audit wants something in hardware (way 4).
-- Everything on `VBUS48` and `VIN` takes 94 V lasting. nerv replaces `F3` and `F4`.
+- Everything on `VBUS48` and `VIN` takes 94 V lasting. nerv replaces `F3`; `F4` moves to `VIN_F` if nerv agrees, see "Can the 94 V be ended at the source?".
 - Both separate plugs in the first version. With today's single plug audit doesn't accept it.
 - Bench, in the support: this board unplugged, sit at 0.25 rad/s, highest voltage on `VBUS48` recorded.
 
@@ -437,7 +478,10 @@ So two of them can stay hidden while walking. **Test pulses while standing with 
 - What the slow sit needs = its root mean square torque squared x its length x 0.29 / 1,260 J for the RS06. Example: 12 N.m over 14 s needs 47 %.
 - **End the walk at that value plus 10 points** (accepted by the coordinator, here 57 %). No new walk below it either. Final value after rose's runs, own values for RS02 and RS00.
 - A missing or implausible temperature counts as 0 %.
-- **Which temperature: the motor reports its winding temperature with every answer** (type 2 frame; gryp, from the manual, EL05). The drive cuts out at 145 C, a calculated value (lymb), and goes limp. The winding is class B, 130 C, **so the limit here is 120 C** (as in lymb's `MINI-POWER.md`). **Not settled:** whether the leg motors report the same, whether it's measured or calculated by the drive, and how far it lags. The rule only counts once the bench has compared it with the winding's resistance, from cold and during a fast rise.
+- **Which temperature: not settled, and the whole rule hangs on it** (lymb, from RobStride's English manuals 260713). The normal answer carries only a "current temperature"; winding or board, measured or calculated isn't stated there. In the chapter on another protocol the same value is called winding temperature. Separately readable: `motorTemp` 0x3006 (the motor's own sensor, its place not stated), `mcuTemp` 0x3005, `boardTemp` 0x301F.
+  - **Two cut-offs:** one calculated per phase from current and sensor (winding limit 145 C; that it trips exactly there isn't stated), one from the sensor: RS00 145 C, RS02 135 C, RS06 135 or 145 C, its manual contradicts itself, so 135.
+  - The winding is class B, 130 C, **so the limit here is 120 C** (as in lymb's `MINI-POWER.md`).
+  - Standing still, one phase gets 1.414 times the heat. The sensor probably lags behind it in a short overload (lymb's conclusion). **If the bench shows a long lag, this rule doesn't work as written and needs another trigger** (coordinator), for example torque squared added up over time by nerv.
 
 **Does any of this need the head's computer? (coordinator, 2026-12-22)**
 
@@ -454,24 +498,26 @@ nerv's backup timer cuts the legs 60 s after the head goes dark at the earliest.
 
 A joint's speed isn't the limit, 0.25 rad/s was only a stand-in. The sit may be shaped: slow where much comes back, faster where the robot is low and little does.
 
-**Budget 1, the bus** (`slowsit.ts`, calculated): nerv's own load takes about 5 W. What comes back above that lifts the bus from 50.4 to 57 V with only
+**Budget 1, the bus** (`slowsit.ts`, calculated): nerv's own load takes 1.5 W at its lowest (nerv's estimate, before that 5 W; not measured). What comes back above that lifts the bus from 50.4 to 57 V with only
 
 | | Energy | 10 W back lasts |
 |---|---|---|
-| this board unplugged, only C7, old and cold (25 uF) | 9 mJ | 2 ms |
-| the same with 20 uF at each limb port | 37 mJ | 7 ms |
-| this board connected but dead | 530 mJ | 106 ms |
+| this board unplugged, only C7, old and cold (25 uF) | 9 mJ | 1 ms |
+| the same with 20 uF at each limb port | 37 mJ | 4 ms |
+| this board connected but dead | 530 mJ | 62 ms |
 
-**KNOWN WEAKNESS: with this board unplugged there is almost no margin.** 10 W coming back for 2 ms are enough to reach 57 V. The motors' own capacitance comes on top, it isn't known.
+**KNOWN WEAKNESS: with this board unplugged there is almost no margin.** 10 W coming back for 1 ms are enough to reach 57 V. The motors' own capacitance comes on top, it isn't known.
 
-**What margin would cost (number only, no part planned):** every 100 uF real value takes 35 mJ, so 7 ms more at 10 W.
+**audit's "at least twice what comes back" now means 0.75 W at most, lasting.** The ceiling at 0.25 rad/s is 0.7 W, so that just fits. **If the panel moves to `VIN_F` (version C), its share drops out of the load on `VIN`,** and the 1.5 W may shrink. nerv has to say by how much.
+
+**What margin would cost (number only, no part planned):** every 100 uF real value takes 35 mJ, so 4 ms more at 10 W.
 
 | Added on nerv's side of the brake plugs | Energy up to 57 V | 10 W back lasts |
 |---|---|---|
-| nothing | 9 mJ | 2 ms |
-| 100 uF real | 44 mJ | 9 ms |
-| 300 uF real, one like the four here (470 uF, 100 V, old and cold) | 115 mJ | 23 ms |
-| 1,400 uF real, about five of them | 500 mJ | 100 ms |
+| nothing | 9 mJ | 1 ms |
+| 100 uF real | 44 mJ | 5 ms |
+| 300 uF real, one like the four here (470 uF, 100 V, old and cold) | 115 mJ | 14 ms |
+| 1,400 uF real, about five of them | 500 mJ | 59 ms |
 
 - It only helps on nerv's side of the plugs. The best place electrically is `BRK_BUS`: slowly precharged there, and still connected after a stop. On `VBUS48` it would be cut off after a stop and would slow nerv's precharge.
 - **The catch:** if it shorts, all limbs lose their supply. So it needs its own fuse or two in series. And 16 x 32 mm doesn't fit under nerv's 11 mm of height, so it would have to sit elsewhere on short wires. No safe place is known.
@@ -496,9 +542,20 @@ The table above uses the lasting torque standing still (8 N.m) for the walk too.
 | 7.3 N.m (30 % less) | more than 2 h | 52 min |
 | 10.5 N.m | **11 min** | **2.4 min** |
 | 11.1 N.m (highest recording) | 6 min | 1.6 min |
-| 13.7 N.m (30 % more) | 1.1 min | 0.5 min |
+| **13.7 N.m (30 % more)** | **1.1 min** | **0.5 min** |
 
-From a cold start each time, after that the motor has to cool down. Hip roll ends the walk later than the knee (23 to 39 min, 4 to 8 with the worse mounting). **So the slow sit still fits on paper, but only after short walks.** Rough model, nothing measured. The mounting in the leg and rose's +-30 % decide it.
+From a cold start each time, after that the motor has to cool down. Hip roll ends the walk later than the knee (23 to 39 min, 4 to 8 with the worse mounting). **So the slow sit still fits on paper, but only after short walks.** Rough model, nothing measured. The mounting in the leg and rose's +-30 % decide it. **rose expects the covered thigh to cool worse than the maker's plate, so the right-hand column is the likelier one.**
+
+**Range instead of one number (coordinator, rose `5398a4c1`): it depends on how the robot walks.** Same method, RS02 and RS00 with the tables lymb read from the English manuals:
+
+| Joint, walking | sit needs | as the maker's plate | 15 % worse |
+|---|---|---|---|
+| Knee RS06, 5 to 11 N.m | 33 % | over 2 h to 6.5 min | over 2 h to 1.7 min |
+| Hip roll RS06, 7 to 12 N.m | almost 0 | over 2 h to 29 min | over 2 h to 5 min |
+| Hip yaw RS02, 2.2 to 7.4 N.m | 7 % | over 2 h to 28 min | over 2 h to 7 min |
+| **Ankle RS00, 3.4 to 5.2 N.m** | 18 % | over 2 h to **4 min** | over 2 h to **1.4 min** |
+
+**So hip roll has the higher torque, but the ankle and the knee run out first,** because the sit needs nothing from hip roll. With the ankle a small change counts a lot: at 5 N.m 11 minutes, at 5.2 only 4. **The bench needs a warm RS00 too, not only an RS06.**
 
 **In a warm leg it gets much tighter** (audit's point: the maker's 8 N.m hold on a 130 x 155 mm aluminium plate). Highest torque, root mean square over any 15 s:
 
@@ -512,6 +569,7 @@ The other windows are in `slowsit.ts`. **When nerv has to end the walk:** a sit 
 
 **These tables are the figure most likely to be wrong.** They rest on two points of the maker's table, the maker's heat sink, and an assumed law for the warm start. A second model by audit allows a little more (13.7 instead of 12 N.m over 14 s after 6 N.m). The motor in the leg cools worse or better, nobody knows. **What settles it, one RS06 on the bench, mounted as in the leg:**
 
+0. **First of all, before any sit (coordinator): is the reported temperature real?** Read the reported value, `motorTemp`, `mcuTemp` and `boardTemp` together, against the winding's resistance: cold, at a steady warm state, and during a fast rise standing still (17 N.m, 15 s at most from cold). Result: which value it is, how far off, how many seconds late. RS02 and RS00 too.
 1. Hold the walking torque (rose's root mean square for the knee) until the temperature no longer rises.
 2. Straight after that, the torque of the slow sit for its whole length.
 3. Record: the temperature the motor reports itself, a thermometer on the case, and the winding's resistance right before and after. **The case alone isn't enough:** in 14 s the winding gets hot long before the case does.
@@ -521,7 +579,7 @@ The other windows are in `slowsit.ts`. **When nerv has to end the walk:** a sit 
 
 **Four numbers decide it (coordinator), once rose's 280 runs are in:** how many sit, how many fall, the highest bus voltage, the worst motor temperature from a warm start.
 
-**Which reaction in which case: one place only, nerv's table in `electronics/nerv/FIRMWARE.md`** (audit and coordinator, 2026-12-22; not there yet when this was written). rose simulates each row. Here is only what each kind of reaction does to the bus **with the brake gone.** With a working brake all of them are fine up to 1000 W.
+**Which reaction in which case: one place only, nerv's table in `electronics/nerv/FIRMWARE.md`** ("Which reaction in which case", there since `64f4594c`; audit and coordinator, 2026-12-22). rose simulates each row. Here is only what each kind of reaction does to the bus **with the brake gone.** With a working brake all of them are fine up to 1000 W.
 
 | Reaction | Comes back | Bus below 57 V |
 |---|---|---|
@@ -532,6 +590,15 @@ The other windows are in `slowsit.ts`. **When nerv has to end the walk:** a sit 
 | Holding still | nothing | yes |
 | Limp, drive off | nothing below the no-load speed (33 to 50 rad/s) | yes, but the robot falls |
 
+**nerv's rows checked for returned energy with the brake gone** (brake, 2026-12-22, by hand from the table above, table as of `64f4594c`):
+
+| Row | Bus below 57 V |
+|---|---|
+| 1 too fast, 2 processor back within 50 ms, 3 stop by program, 4 arm or waist fails, 5 brake dead, 6 bus climbs, 9 head silent: standing | yes on paper, **if the damping above stays on top the whole time and the torque limit isn't lowered.** Holding torque against the motion adds to the damping, so it returns no more. Rows 1 and 2 only up to the speeds above |
+| 3b stop button | yes, limp. **The row should say: if a motor doesn't go limp, it isn't covered** |
+| 4b leg fails, 7 leans too far, 7b until it exists | **no.** The robot falls, up to 1.5 kW at 13 rad/s |
+| 8 tilt sensor silent, crouch over 2 s | **not shown.** Seven times faster than the slow sit. rose's bus sum has to include it |
+
 **DAMPING ALONE DOESN'T WORK. It topples the robot every time, please don't propose it again** (rose, simulated, within about 1.6 s). A knee with 20 N.m would sink at nearly 5 rad/s. **So: normal position control, slowly, with the damping always on top.** While a joint sinks, both brake together, the torque is at least the damping torque, and nothing comes back. Only when the control pushes the other way at that moment, for example after a push, a little can.
 
 - rose's controller has at least these values already: RS06 5, RS02 3 to 5, ankles 6.7 per joint (two RS00).
@@ -541,10 +608,9 @@ The other windows are in `slowsit.ts`. **When nerv has to end the walk:** a sit 
 
 **Way 1 only counts once (coordinator):**
 
-- nerv agrees
 - a bench test for each motor type shows (a) from which damping on nothing comes back, over speed and temperature, (b) what the drive really does at overvoltage and how fast, (c) how hot the winding gets over one full slow sit
 
-nerv keeps 6 cm2 free for way 4 and doesn't fill it. **If the bench shows that the drives keep feeding at 60 V, way 4 gets built** (audit and coordinator, 2026-12-22). nerv's two 63 V fuses stay audit's question.
+**Room for way 4: none reserved.** The 6 cm2 only fit on a 90 x 110 mm nerv, not on 80 x 110 (nerv, 2026-12-22; the coordinator decides). **If the bench shows that the drives keep feeding at 60 V, way 4 gets built** (audit and coordinator, 2026-12-22). 
 
 ## Checklist: assembly and before every run
 
