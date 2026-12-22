@@ -349,6 +349,7 @@ export function run(robot, start) {
   const touched = {}
   const range = { low: null, high: null }
   const pushed = {}
+  const turn = { sit: 0, rise: 0 } // fastest the body tilts while powered, degrees/s
   mj.mj_forward(m, d)
   const height0 = pelvisHeight()
   const meter = powerMeter(m, d, { NAMES, KIND, qi, vi, ai, stiffness, damping, torqueLimit, setTorqueRange, rise })
@@ -391,14 +392,37 @@ export function run(robot, start) {
   }
 
   // rise.tilt = { from, kind, by }: from that time on (s into the rise) the tilt sensor is "frozen", "jump"s by so many degrees, or nerv "ignore"s it
+  // noticed: so many seconds later nerv stops using it. check = { deg, s }: nerv stops using it once it disagrees with both legs by deg for s seconds
   let frozen = null
+  let ignoredFrom = Infinity
   const tiltReading = (since) => {
     const now = { lean: leanNow() + start.imu * DEG, rate: d.qvel[4] + start.rb * DEG, ignored: false }
     const fault = rise.tilt
+    if (since >= ignoredFrom) return { ...now, ignored: true }
     if (!fault || since < fault.from) return now
+    if (fault.noticed !== undefined && since >= fault.from + fault.noticed) return { ...now, ignored: true }
     if (fault.kind === 'frozen') return (frozen ??= now)
     if (fault.kind === 'jump') return { ...now, lean: now.lean + fault.by * DEG }
     return { ...now, ignored: true }
+  }
+
+  // With both feet flat, the leg angles say how far the trunk leans. The leg that agrees better counts, so one tipped foot is no fault.
+  const windows = [0.02, 0.05, 0.1].map((s) => ({ s, recent: [], most: 0 }))
+  let disagreeSince = null
+  const compareWithLegs = (since, lean) => {
+    const gaps = ['l', 'r'].map((side) => Math.abs(lean + q[qAdr(side + 'pitch')] + q[qAdr(side + 'knee')] + q[qAdr(side + 'apitch')]) / DEG)
+    const gap = Math.min(...gaps)
+    for (const w of windows) {
+      w.recent.push([since, gap])
+      while (since - w.recent[0][0] > w.s) w.recent.shift()
+      if (since >= w.s) w.most = Math.max(w.most, Math.min(...w.recent.map((g) => g[1])))
+    }
+    const check = rise.tilt?.check
+    if (!check || gap <= check.deg) disagreeSince = null
+    else {
+      disagreeSince ??= since
+      if (since - disagreeSince >= check.s) ignoredFrom = Math.min(ignoredFrom, since)
+    }
   }
 
   // rise.stuck = { from, joint }: that joint jams. result.behind = when a leg joint was first 10 degrees behind its path for 50 ms
@@ -431,6 +455,7 @@ export function run(robot, start) {
     const errorKept = Math.max(back, 1 - smooth(since / 0.6))
     const poseKept = Math.max(back, 1 - smooth(since / 1))
     const sensor = tiltReading(since)
+    if (!sensor.ignored) compareWithLegs(since, sensor.lean)
     const error = sensor.lean + (pose.h + pose.k + pose.a) - from.error * errorKept
     const ankleMax = (rise.ankleMax ?? Infinity) * DEG
     const balance = sensor.ignored ? 0 : clamp(0.5 * error + (rise.gd ?? 0.05) * sensor.rate, -ankleMax, ankleMax)
@@ -511,6 +536,10 @@ export function run(robot, start) {
     }
     if (rise && !rising && !risen && t >= tRise) beginRise()
     if (rising && fresh) riseStep(t)
+    if (fresh && (powered || rising)) {
+      const phase = rising ? 'rise' : 'sit'
+      turn[phase] = Math.max(turn[phase], Math.hypot(d.qvel[3], d.qvel[4]) / DEG)
+    }
     if (start.push && pushStep(t)) break
     mj.mj_step(m, d)
 
@@ -567,11 +596,13 @@ export function run(robot, start) {
     speed,
     margin: balanceMargin(m, d, geom('lfoot'), pelvisPos, leftFoot, rightFoot),
   }
-  const result = { end, pushed, rose: rising || risen, brokenOff: risen, top: plan?.top, fell: fallSide(end) }
+  const result = { end, pushed, turn, rose: rising || risen, brokenOff: risen, top: plan?.top, fell: fallSide(end) }
   if (rise) {
     const feet = footXY()
     Object.assign(result, meter.result(), load.result(), {
       behind,
+      legGap: windows.map((w) => w.most), // most the tilt sensor disagreed with both legs for 0.02, 0.05 and 0.1 s, degrees
+      ignoredFrom,
       up: (pelvisHeight() - height0) * 1e3,
       slip: from ? Math.max(...feet.map((p, i) => Math.hypot(p[0] - from.feet[i][0], p[1] - from.feet[i][1]))) * 1e3 : 0,
       kg: m.body_mass.reduce((a, b) => a + b, 0),

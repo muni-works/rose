@@ -273,7 +273,7 @@ Each run sits down first (2 N.m of joint friction), stays 3 s without power, the
 - **Not tried:** a rise in 2 or 5 s, less friction, feet not side by side.
 
 #### The head sends wrong angles first, and somebody pushes
-**Wrong angles from the head can tip the robot over within 50 ms.** So nerv shouldn't pass them on unchecked while it gets up. Proposed to nerv: it runs the stored rise itself, and the head
+**Wrong angles from the head can tip the robot over within 50 ms.** So nerv shouldn't pass them on unchecked while it gets up. Agreed: nerv runs the stored rise and sit itself, and the head
 only says "get up" and "go on". For walking that doesn't help, because there the angles have to come from the head.
 
 Same script with `'{"wrong":"random","s":0.05,"size":30,"push":10}'`: 20 random starts, stopped after 10, 30, 50, 70 and 90 % of the rise, so 100 runs per row. A push of 10 N for 1 s from a random
@@ -294,6 +294,44 @@ direction starts within a second after the head goes silent. "Random" means ever
 - **A limit on the size of the error isn't enough:** even 5 degrees tip it over sometimes.
 - "Other": mostly a foot tilted by more than 3 degrees, or not quite at rest yet.
 - Six passed runs were redrawn around the moment the head stops, ten more at the end; all of them really sit.
+
+#### The tilt sensor freezes or lies
+**nerv has to notice a bad tilt sensor within about 50 ms and then stop correcting the ankles.** The path alone is mostly good enough to sit down again. A limit on the correction doesn't help.
+
+Same 100 runs per row, with the 10 N push. The sensor goes wrong at the moment the head stops. The ankle correction is limited to 10 degrees unless noted. "Other" as above.
+
+| Tilt sensor | Ends sitting | Fell | Other |
+|---|---:|---:|---:|
+| works | 86 | **0** | 14 |
+| frozen | 32 | 62 | 6 |
+| off by 20 degrees | 16 | 77 | 7 |
+| off by 20 degrees, correction limited to 5 degrees | 32 | 65 | 3 |
+| off by 20 degrees, no limit | 16 | 77 | 7 |
+| **not used from that moment on** | 79 | **9** | 12 |
+| frozen, not used after 50 ms | 78 | 11 | 11 |
+| off by 20 degrees, not used after 200 ms: too late | 18 | 79 | 3 |
+| off by 20 degrees, noticed by the leg check below | 78 | 10 | 12 |
+| frozen, only the leg check | 72 | 18 | 10 |
+| off by 4 degrees, which the leg check often misses | 88 | 3 | 9 |
+
+**How nerv can notice it:**
+1. **The same reading for 50 ms:** frozen (nerv's own idea). A real sensor always has a little noise.
+2. **A jump faster than the body can turn.** In 20 rises it turned at up to 48 degrees/s, 54 with a 10 N push, and up to 77 while sitting down. 150 would leave room.
+3. **The leg check:** with both feet flat, minus (hip + knee + ankle) is the forward lean. Compare it with the sensor, for the leg that agrees better. More than 5 degrees off for 50 ms = fault. A working sensor
+   was never more than 2.9 off for that long, so there was no false alarm in 100 runs. It only sees forward and back, and not with a foot in the air. So it doesn't help while walking.
+
+Ten passed runs were redrawn, five without the sensor and five with the leg check; all go down normally. The model has no sensor noise and no joint measuring errors beyond the sensor's fixed offset, so nerv has to set the limits again on the real robot.
+
+#### A leg joint jams on the way up
+**There is no way down then.** Left hip, knee or ankle jammed at 20, 40 and 60 % of the rise, 12 starts each, no push, `stuck.ts`:
+
+| nerv | Fell, of 108 |
+|---|---:|
+| does nothing | 96 |
+| notices it (10 degrees behind the path for 50 ms), brakes and goes back down | 102 |
+
+- Noticing it took 0.1 to 0.8 s. The jammed joint can't go back, so going back down pulls the robot over as well.
+- **That's a case for the support** (agreed with the coordinator). Checking the joints before each rise lowers the odds, but doesn't solve it.
 
 #### The path up, for nerv
 Rise in 3 s. Hip negative = thigh forward, knee positive = bent, ankle negative = toes up, in degrees. Between the rows it runs smoothly.

@@ -81,9 +81,42 @@ the right rail, the waist deck and the neck plate's front edge. A flat plate can
 By hand, at 1.8 kN sideways: about 10 MPa in the plate, 19 beside its opening at the top, and it buckles only at about 240. It weighs about 75 g, plus about 12 g for the flange below.
 With the top held at the neck plate, the rail itself would take about 2.5 kN. **That isn't the figure for the chest,** because of what isn't calculated:
 
-- the screws, and the joints at deck and neck plate
 - the plate sits at the front, so the chest also twists: about 0.7 kN forward in one rail and backward in the other
-- the waist: 1.8 kN at the shoulder is about 220 N·m at the waist deck. That may well be the next weakest place
+- the joints and the waist: next section. **The waist is the weak place, not the rails**
+
+#### Joints and waist
+
+`waist.ts`, by hand, steady loads; the bracket in a block model. **1.8 kN sideways isn't a fall load. It's the figure all these places are compared at.** At the shoulder it makes 220 N·m at
+the waist deck and about 260 at the waist motor.
+
+| Place | At 1.8 kN sideways | Verdict |
+|---|---|---|
+| Rail to deck and to neck plate, 4x M4 each | 450 N per screw | fine |
+| Front plate's lower corners, 4x M4 each | 640 N per screw, about 3,100 until the hole gives way | fine |
+| **Waist deck, 3.2 mm sheet as drawn** | about 850 MPa even with a bearing below it, 1,500 without | **fails, already at 0.9 kN.** Needs about 7 mm, milled |
+| Waist motor's six M4 | 3.9 kN on the worst screw, a 12.9 screw holds 8.5 | the screws hold |
+| **Waist motor's own bearing** | gets all 260 N·m, and 130 at 0.9 kN | **unknown: the maker gives no rating** |
+| Waist bracket, sideways | margin 1.1 | just holds |
+| **Waist bracket, push from front or back** | margin 0.4, so it bends from about 0.7 kN | **weakest place found.** With gussets and thicker walls (+56 g) about 0.8 kN |
+
+**Proposal: the waist gets its own bearing** on top of the bracket, and the motor only turns. A crossed roller bearing, because one of them takes tilt, push and weight together.
+
+| Bearing | Safety at 0.9 / 1.8 kN | Weight | Room |
+|---|---:|---:|---|
+| **60 x 76 x 8** | 1.9 / 0.9 | 90 g | just fits inside today's waist cover: 38 mm radius plus a 3 mm seat, the cover is 43 outside at the front |
+| 70 x 86 x 8 | 2.3 / 1.2 | 100 g | the cover would have to grow by about 5 mm at the front and back. That's a visible change, so it would go to Cam |
+
+- **My pick is the smaller one.** Safety below 1 means dents in the bearing, not that it breaks, and after a fall a person checks the robot anyway.
+- Ratings are from sellers' pages ([60](https://www.lily-bearing.com/products/ra6008c/), [70](https://www.lily-bearing.com/products/ra7008c/)), not from a maker's data sheet.
+- The bearing's seat is milled into the bracket. The motor's nine flat screws go in first, then the bearing over them.
+- **Motor and bearing mustn't fight each other:** between them goes a part that turns stiffly but gives in tilt and height, such as a thin disc. Not drawn.
+- The 19 mm between bracket and deck are enough for bearing, clamp ring and disc on paper. Clamp ring and its screws have no place yet.
+- It also closes part of the 18 mm gap at the waist where fingers could get in.
+- **Weight: very roughly 0.3 kg more** (bearing 90 g, seat and clamps about 60, thicker deck about 100, bracket about 55). That uses up more than half of what is left before 25 kg.
+- **Front and back stay open.** In a fall forward the chest's lower edge or the head may hit first, not the shoulders. So this needs the drop test before more metal goes in.
+- The bracket model gives a margin of 1.54 for the old load, where `PELVIS.md` has 1.6. With wider supports at the screws it gives 2.3, so its figures depend on how firmly the screws hold.
+
+**So the figure to count on stays 0.9 kN sideways, and only once deck and bearing are done as above. From front or back it's about 0.7 kN.**
 
 **It also solves other things:** it shields the pack from nerv's screws and the charge socket. nerv's four holes sit on one plate, so they can't move against each
 other, and no tabs or cross strips are needed. It ends at y 34, because the blowers reach further forward than the plate, and it has an opening at the top for
@@ -109,10 +142,22 @@ So the frame has to keep everything off it.
 
 **Proposal for the side: the front plate gets a flange, 20 x 2 mm, folded back over the front of the pack from rail to rail** (box 43, x 24 to 44, z 208.5 to 210.5). It sits almost at the
 height of the shoulder motor's axis (206) and passes the push on to the other rail. Because plate and flange form an angle, it hardly bends: `flange.ts`, by hand, at the 4.4 kN average
-of a free fall about 230 MPa in 6061-T6, which yields at 276, and less than 0.1 mm of movement. The peak of a fall is higher and unknown. The plate has to be 2 mm thick then instead of 1.5.
+of a free fall about 230 MPa in 6061-T6, which yields at 276, and less than 0.1 mm of movement. The plate has to be 2 mm thick then instead of 1.5.
+
+**That isn't a pass. The flange is not proven until the drop test:** 4.4 kN is an average, and the peak is unknown. More thickness and a stronger alloy cost almost nothing here:
+
+| Flange | Gives way at | |
+|---|---:|---|
+| 2 mm, 6061-T6 | 5.1 kN | buckles |
+| 2 mm, 7075-T6 | 5.1 kN | buckles as well, so the alloy alone doesn't help |
+| 2.5 mm, 6061-T6 | 6.3 kN | yields |
+| **2.5 mm, 7075-T6** | **9.7 kN** | buckles. **Proposed:** about 3 g more, 1 mm left above the pack |
+
+A rib along the free edge would help more, but there is no height for it above the pack or below the brake board. 7075-T6 can't be folded this tightly either, and it needs a coating against rust.
 
 - A flat steel strut in the same layer was tried first and dropped: 20 x 2.5 mm with 1 mm of bow yields at 2 to 3 kN and would move up into the brake board.
-- 0.5 mm above the pack, 1.5 once hart lowers the lid by 1 mm there; 1 mm below the brake board. Insulated on both sides. The board needs an underside without parts, pins or 58 V copper there.
+- 1.5 mm above the pack from x 24 to 42, because hart has lowered the lid by 1 mm there (rule for the pack's drawing, from rail to rail, no screws or labels). From x 42 to 44 only 0.5 mm. **The insulation goes all the way
+  to the edge at x 44** and round the ends. 1 mm below the brake board. Insulated on both sides. The board needs an underside without parts, pins or 58 V copper there.
 - Near the left rail only the flat flange is left, because the battery lead and the air pass there. By hand that's enough.
 - Folding 6061-T6 this tightly can crack it. So it's milled, or two parts screwed together. Not decided.
 - hart wants 5 mm left between frame and pack after bending. **That doesn't fit: there are only 2.8 mm to begin with.**
@@ -175,9 +220,13 @@ temperature really rises, not by a fixed value. **A sensor that gives no reading
 
 - The hatch has its own vent that opens under slight pressure, without any signal. It points down rather than straight back, away from people. The lid itself must stay on.
 - The 3 mm behind the pack stay free of cables and anything flammable. The gas mustn't reach the blowers or the boards, so the pack's space needs a seal toward them. Not drawn.
-- The blowers stop when the pack reports a fault or falls silent, by nerv or in hardware, not only by the head. nerv can do it in its firmware: fault reported, or no message for 1 s. If nerv itself is dead, they run at full speed;
-  only a separate 48 V switch would cover that, and it would darken the panel too. Not decided. A cell that vents quietly is missed that way: the pack has no gas or
+- The blowers stop when the pack reports a fault or falls silent, by nerv or in hardware, not only by the head. nerv can do it in its firmware: fault reported, or no message for 1 s. If nerv itself is dead, they run at full speed.
+  **Accepted for the first mini, only under the support and with a person next to it** (coordinator). No separate 48 V switch for now. See below. A cell that vents quietly is missed that way: the pack has no gas or
   pressure sensor.
 - The size is open, because the maker's public sheet has no figures for the gas (hart).
 
 Not in the plan: the shoulder plates, screws, brackets for the two small boards, how the hatch is held, and the wires from nerv to the shoulders.
+
+**When nerv is dead and the blowers run on:** both together draw about 2 W from the pack. A full pack (216 Wh) would feed them for about 100 hours, an aged one for less. Whatever else is still on empties it sooner. At the
+end the pack's own cut-off switches everything off (hart). So an empty pack is no danger by itself, but until then **the blowers keep moving air past a pack that may be venting.** The person next to the robot has to disconnect
+the pack. **Open before the robot runs without the support.**

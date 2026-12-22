@@ -31,6 +31,10 @@ Until the robot is proven to get down safely when its head computer dies, **it w
 5. **An answer for the battery switching itself off in mid-step.** Any one of a dozen or so small parts in the pack's new protection can do that when it fails, without a warning (hart, from audit). Then the robot falls, whatever the software does.
 6. A way to sit down with the arms forward or something in the hands. For now it sits only with the upper arms hanging or up to 30 degrees forward and nothing in the hands (coordinator).
 7. An answer for a robot left standing: nerv's timer cuts the legs 60 to 69 s after the head goes silent, also when the robot can't sit because an arm is blocked.
+8. **A jammed leg joint has no way down.** In 108 simulated rises with a hip, knee or ankle jammed it fell in 96 when nerv did nothing, and in 102 when nerv noticed the joint and went back down. For now the support catches that.
+9. **An answer for wrong angles from the head while walking.** For getting up and sitting down nerv uses its own stored path. For walking the angles have to come from the head, and 50 ms of wrong ones can tip it over.
+10. **Blowers that stop when nerv is dead.** They run on then, also past a venting battery. Accepted for the first mini under the support, with a person next to it (coordinator).
+11. **A waist that holds.** The waist deck as drawn fails, the waist motor's bearing has no rating, and the bracket bends from about 0.7 kN from front or back. See [`chest-plan/PLAN.md`](chest-plan/PLAN.md), "Joints and waist".
 
 **With or without the support: after a fall the robot stays off until a person has checked it.** nerv is to notice the fall and hold it off. nerv's plan: tilted more than 60 degrees for 0.5 s, kept through a power cut, cleared only by a person. Not programmed. A fall that ends below 60 degrees, such as onto the knees, isn't noticed.
 
