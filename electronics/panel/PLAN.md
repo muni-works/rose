@@ -20,7 +20,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Function | How | Part |
 |---|---|---|
 | Power button | pulls nerv's wire down through 1k and a diode | **C&K KSC2 with gold contacts (code LFG),** soldered to the board, see below |
-| Button cross-check | the output chip senses the contact itself, so a shorted cable wire can't imitate a press | diode, 100k, one input |
+| Button cross-check | the output chip senses the contact itself, so a shorted cable wire can't imitate a press. **100k in series ahead of the chip's input,** so a chip without supply can't pull the button's wire down | diode, 100k pull-up to the panel's 3.3 V, 100k in series, one input |
 | Light, sounder | set by nerv through an output chip, address 0x20 | TCA6408A; PUI SMI-1027 |
 | No contact with nerv | a timer resets the output chip after about 1 s, and an oscillator flashes red | SN74LVC1G123, SN74LVC1G132 (planned) |
 | Fan | fan chip, address 0x2F; full speed after 4 s without messages, once nerv has turned that on | EMC2302-2 |
@@ -39,15 +39,27 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Both blowers starting or stuck, both at their limiters | up to 0.48 A |
 | Capacitors charging when the 5 V arrives (99 uF, at most 109 uF; nerv allows 120 uF) | up to nerv's full limit |
 
-- **nerv's limit has to go up.** Today (R263 66.5k) it limits from 0.35 A up, so one shorted blower could take this whole board down. **Proposed to nerv: 44.2k, 0.53 to 0.66 A,** about 10 % above the highest 0.48 A. Accepted by the coordinator on paper, audit checks it. nerv: right by calculation, but **not with today's converter,** so R263 stays 66.5k for now and the two blowers can't run on it yet.
+- **nerv's limit has to go up.** Today (R263 66.5k) it limits from 0.35 A up, so one shorted blower could take this whole board down. **Proposed to nerv: 44.2k, 0.53 to 0.66 A,** about 10 % above the highest 0.48 A. Accepted by the coordinator on paper, audit checks it. nerv: right by calculation, but **not with today's converter,** so R263 stays 66.5k on today's board and the two blowers can't run on it.
   - **What the limits include:** TI's lowest and highest values over temperature and between chips, plus 1 % for the resistors.
   - **What they don't include:** the 0.07 A for lights, sounder and chips is an estimate without a tolerance. It may grow to about 0.12 A before the two limits meet. To be added up from the sheets once the lights are chosen, then measured.
-- **nerv's converter has to deliver more** than today's 1.04 A: at least 1.08 A for the 20 % reserve the coordinator wants, and 1.21 A so that a short in this board's cable can't pull down nerv's whole 5 V. The coordinator wants it designed for the 1.21 A, or for 1.73 A if one bigger part covers that with little extra area.
-- **nerv recommends a second small 5 V converter only for this board. Not decided, the coordinator decides.** A short here then can't touch the processor's 5 V, and the main converter keeps its signed calculations. It needs its own protection so that 48 V never reaches this board, and the board space is tight. From this board's side: at least 0.58 A for the chosen pair (0.48 A plus 20 %), 1.07 A for the stronger pair (0.89 A plus 20 %). If it comes, nerv's limit, the highest voltage and the start-up below have to be redone.
-- **A second light at the front** isn't in these sums.
-- **The stronger blower pair (0.30 A each) would need changes:** limiters 73.2k (0.32 to 0.41 A), up to 0.89 A for this board, nerv's converter at least 1.73 A. The single 5 V pin of J5 has to be checked for that.
+- **A second small 5 V converter on nerv, only for this board and its blowers. Decided by the coordinator, not drawn, not signed.** A short here then can't pull down the processor's 5 V. nerv plans to start it after the main 5 V. The stop contacts and the power button must not depend on it. nerv sizes it for the stronger pair if that costs at most about 30 mm² more, otherwise 0.6 A.
+- **This board fits both sizes. The limits follow the blowers fitted, not the converter:**
 
-**Highest voltage on the 5 V.** If nerv's converter shorts, up to 5.61 V can reach the panel for some microseconds. nerv asks that every part takes 6 V.
+| | Quiet pair (decided) | Stronger pair (0.30 A each) |
+|---|---|---|
+| Limiter per blower on this board | 154k, 0.150 to 0.204 A | 73.2k, 0.32 to 0.41 A |
+| This board, running / both limiters at work | 0.35 / 0.48 A | 0.67 / 0.89 A |
+| Converter, with 20 % reserve | at least 0.58 A | at least 1.07 A |
+| nerv's limit for this board (R263) | 44.2k, 0.53 to 0.66 A | 24.3k, 0.98 to 1.16 A, calculated, new |
+| Works on the 0.6 A converter | yes | **no** |
+
+  - **With the quiet pair R263 stays 44.2k on the bigger converter too.** Changing to the stronger pair means changing R263 and both limiters together.
+  - **A dead short in the cable** can draw up to R263's highest value, more than either converter size promises. Then this board loses its 5 V, nothing else does. nerv has to check that the converter survives that and comes back.
+  - **More than 0.66 A through the single 5 V pin of J5** has to be checked against JST's sheet before the stronger pair is used.
+- **A second light at the front** isn't in these sums.
+- **Still to be redone for the new converter:** highest voltage and start-up below. nerv sends its figures.
+
+**Highest voltage on the 5 V.** Asked of the new converter: **4.5 to 5.5 V at the blowers in lasting use,** and under 6 V in a fault, only briefly. More than 5.5 V for long is outside the blower's range. The figures below are for today's converter: if it shorts, up to 5.61 V can reach the panel for some microseconds.
 
 | Part on the 5 V | Maker's limit |
 |---|---|
@@ -127,10 +139,30 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 **Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS." This text stays until audit has signed nerv's new button circuit and the bench has shown it.
 
+## When this board's 5 V is missing
+| What | Without 5 V |
+|---|---|
+| Light | **dark.** The red "no contact" flash is dark too, it needs the 5 V |
+| Sounder | **silent.** No "Sitting soon" beeps and no beeps in the last 20 s |
+| Blowers | stop |
+| Temperature sensors | no readings |
+| Stop button | **works as before.** Its contacts have their own plug J4 and run on nerv's main 5 V |
+| Power button | its wire hangs on nerv's 3.3 V, so holding it for 3 s still sits down and switches off. **Arming is refused,** because nerv can't check the contact |
+
+- **While running:** nerv counts it as "panel lost" after 2 s. Arms down, no new movements, controlled sit 10 s later. This board can't warn, so **the warning has to come from the head.** Its speaker isn't built yet: until then the only sign is the dark light and the robot sitting down. So a person watches it, under the overhead support.
+- **If the 5 V comes back:** the board starts with lights and sounder off, and the red flash runs until nerv has written all settings again. Proposed: a sit that has started is finished anyway.
+- **At start:** no light at all means "Switch off. Check the panel's cable", printed on the label.
+- **Too low, not gone:** the 3.3 V reading below 3.0 V or a slow blower reports it.
+
+**Can this board disturb the power button's wire?** Calculated, not measured:
+- **Without 5 V, yes, as planned until now.** The output chip's inputs conduct into its own dead supply (TI's sheet allows a clamp current above VCCP). That could pull the wire to about 0.7 to 1.4 V. U50 may count anything from 0.84 to 1.16 V down as pressed. **The 100k in series fixes it:** the wire stays at 2.5 V or more, and U50 needs at most 1.87 V (TI, both at 3.0 V).
+- **5 V too high or on the 3.3 V: no.** The diode blocks. If the diode is shorted as well, the wire rises by about 0.2 V.
+- **Bench:** panel plugged in without 5 V, hot and cold, button released and pressed: the wire must read released, then pressed.
+
 ## Every single fault
 | Fault | What happens |
 |---|---|
-| +5V open or shorted to ground | light, sounder and **fan off.** nerv treats it as "panel lost" |
+| +5V open or shorted to ground | light, sounder and **fan off.** nerv treats it as "panel lost". See above |
 | One GND open | not noticed, the other carries it |
 | 3.3 V regulator dead or its output shorted | light and sounder dark, no red flash. "Panel lost". The 68 ohm resistor ahead of it holds a shorted output to about 76 mA, so the fan keeps enough. Fan at full speed, if it does that with an open control wire |
 | 3.3 V too low | nerv reads it on the measuring chip's third input: below 3.0 V counts as "panel lost". Too low for the bus: also "panel lost" |
@@ -184,8 +216,9 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] 0.53 V on BTN_PWR while pressed: checked against U50's sheet
 - [x] The firmware duties above in FIRMWARE.md (99c75334)
 
-- [ ] R263 for this board's limit, 44.2k proposed, start-up checked again
-- [ ] Second converter for this board, or a bigger main one (at least 1.21 A): coordinator decides
+- [ ] R263 for this board's limit: 44.2k with the quiet pair, 24.3k only with the stronger one. Start-up checked again
+- [x] Second converter only for this board (coordinator)
+- [ ] Its size, highest voltage in use and in a fault, current limit and start-up order
 
 **From audit**
 - [ ] A shorted blower, a shorted plug or a broken return wire must not disturb the power button, the stop contacts or the lights
