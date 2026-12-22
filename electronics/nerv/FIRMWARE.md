@@ -680,7 +680,9 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
       - **Until gryp's turning clutch (at most 0.63 N·m) and end stops are fitted and tested, the turn motor is unplugged whenever port 6 has power** (audit 2026-12-22). Not enabling it isn't enough. The clutch and the stops are what's left if the program is wrong.
         - A person unplugs it with port 6 off and ticks that before every powered test with port 6.
         - nerv expects no answer from it then. **If the turn motor answers although it should be unplugged: port 6 off and reported.** Only an extra check; a silent motor is no proof that it's unplugged.
-        - *To check (gryp, nogn):* it must be possible to unplug it alone, without cutting power, data or bus termination to the nod motor.
+        - **Unplugging it alone: planned yes, wiring not drawn yet** (gryp 2026-12-22). One plug per motor with power and CAN; power goes from nogn's switches separately to the nod and to the turn. gryp makes that a condition for the wiring.
+        - **CAN termination: already at both ends on the boards,** 120 ohm on nerv (`pcan 5`) and 2 x 60.4 ohm on nogn (`R834`, `R835` in `nogn.loon`). So none in a motor or on a motor's branch, and both motors only on short branches. *To check:* whether the motors have one inside.
+        - **For the first tests don't fit the turn motor's cable at all** (gryp): the plug sits inside the neck. A loose plug can carry voltage, so otherwise it needs an insulating cap and has to be fixed in place.
       - **After a restart of nerv or the head the position is unknown,** even if a valid message comes right away. Only the head's start test changes that.
       - **A repeated old message counts as missing:** the sequence has to move on, otherwise the 150 ms keep running.
       - **Only port 6 goes off.** The leg ports stay as they are, and a silent head doesn't stop a sit that's already running.
