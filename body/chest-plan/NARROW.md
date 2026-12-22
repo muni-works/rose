@@ -278,6 +278,26 @@ skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. *
 - **Foot 77 mm across, sunk 10 and leaning 15 degrees, needs about 88 in the plate and 84 in the skin** (80 and 82 today). That weakens the plate, by scaling to a factor of about 1.6 to 2.1. The latch at r 46 would be 2 mm from the hole's edge. **With the foot at most 70 across below the skin today's 80 stay.**
 - Posts 28 mm or more away, trays 15, coil and cable up to r 15 down to 65 mm.
 
+### Longer chin (skul's sketch, Cam hasn't chosen)
+Neck 2a's successor, one long curve, 57 mm visible, standing on the skin. skul's bent mesh against the chest skin, head turned 0 to 90 degrees, points good to about 1 mm. **A whole hand needs 40.3 mm: 37 for the hand and 3.3 of tolerance.** Smallest distance from head to chest:
+
+| Nod | Chin as before | **12 mm longer** | 18 mm longer |
+|---|---:|---:|---:|
+| 15 down | 50.6 | 45.3 | 40.2 |
+| 18 down | 49.4 | 43.0 | 38.0 |
+| **20 down** | 48.7 | **41.5** | **36.6, too little** |
+| 21 down | 48.3 | 40.8 | 35.9 |
+| 22 down | 47.9 | 40.1, too little | 35.2 |
+| 35 down, the old stop | 40.3 | 32.0 | 27.9 |
+| 18 back | 41.8 | 41.8 | 41.8 |
+| 20 back | 40.2 | 40.2 | 40.2 |
+
+- **12 mm fits with the front stop at 20 degrees at most,** 1.2 mm to spare. The rear stop goes to 19: at 20 it's exactly at the limit.
+- **18 mm would need the front stop at about 14.**
+- The 3 mm of extra skin planned at the shoulder caps don't change that.
+- If the hand has to count as 40 instead of 37, 43.3 are needed: front stop about 17, rear stop about 16 (estimated).
+- The gap between chin and neck isn't part of this.
+
 ## Places for the panel and kore's two trays, neck plate at +110
 Script `places.ts`: boxes, nominal sizes, against pack, shield, boards, posts, shoulder motors, skin and gryp's leaning lock with its free zone. **All three fit together, on paper.** This replaces the older place at the front, which nerv's bigger board and the deeper neck motor have taken.
 
