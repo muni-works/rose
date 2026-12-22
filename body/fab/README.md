@@ -21,6 +21,9 @@ python harness_check.py     # cables clear everything; service loop lengths
 
 ## What to make
 
+**The STEP files of the cortex tub, floor, sled and grilles are faceted and for viewing only: don't machine or slice from them.** See
+[`head/fab/cortex/README.md`](../../head/fab/cortex/README.md).
+
 | What | Files | Make it | Qty |
 |---|---|---|---|
 | Frame plates | [`plates/sheet-1..4.dxf`](plates) nested, [`plates/parts/*.dxf`](plates/parts) one each, [`plates/cutlist.csv`](plates/cutlist.csv) | 1/8" (3.2 mm) 5052-H32 on the Anolex 4040 (390 × 390 sheets, 6 mm edge, 8 mm webs). Layer `CUT` = through-cut, `NOTE` = labels (don't cut). Units mm, true size. | 4 sheets, 31 distinct plates, 48 pieces |
