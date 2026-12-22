@@ -1,0 +1,229 @@
+//! nerv brake for the mini, and a limb port opening into a short. Every number is predicted.
+use std::collections::BTreeMap;
+use vcad_ecad_sim::circuit::power::{ClampModel, PowerDevice, SwitchModel};
+use vcad_ecad_sim::circuit::{Circuit, CircuitEnv, Device};
+
+type A = BTreeMap<String, String>;
+
+fn brake(n: &dyn Fn(&str, f64) -> f64) {
+    let (regen, limbs) = (n("i", 14.0), n("limbs", 1.0) as usize);
+    let (c, esr, lb, rb) = (n("c", 1000.0) * 1e-6, n("esr", 9.0) * 1e-3, n("lb", 0.2) * 1e-6, n("rb", 3.0) * 1e-3);
+    let (cm, cp) = (n("cm", 20.0) * 1e-6, n("cp", 1.1) * 1e-6);
+    let (on, band, delay, tau) = (n("on", 53.2), n("band", 0.6), n("delay", 2.0) * 1e-6, n("tau", 0.1) * 1e-6);
+    let (res, lr, step, span) = (n("res", 1.65), n("lr", 0.0) * 1e-6, n("step", 20.0) * 1e-9, n("span", 4.0) * 1e-3);
+    let (ceramic, spike) = (n("mlcc", 0.0) * 1e-6, n("spike", 0.0));
+    let mut k = Circuit::new();
+    let (q, b, x, d) = (k.node(), k.node(), k.node(), k.node());
+    let mut charged = vec![];
+    let mut ports = vec![];
+    let v0 = on - band;
+    for _ in 0..limbs {
+        let (m, me, y, p) = (k.node(), k.node(), k.node(), k.node());
+        k.add(Device::ISource { p: m, n: 0, i: regen / limbs as f64 });
+        k.add(Device::Resistor { p: m, n: me, r: 5e-3 });
+        charged.push((k.add(Device::Capacitor { p: me, n: 0, c: cm }), v0));
+        k.add(Device::Inductor { p: m, n: y, l: n("lc", 0.8) * 1e-6 });
+        k.add(Device::Resistor { p: y, n: p, r: 32e-3 });
+        charged.push((k.add(Device::Capacitor { p, n: 0, c: cp }), v0));
+        // FSV20100V: 0.66 V at 20 A.
+        k.add(Device::Power(PowerDevice::Clamp { a: p, k: q, model: ClampModel::rectifier(0.42, 0.012) }));
+        ports.push(p);
+    }
+    k.add(Device::Capacitor { p: q, n: 0, c: 1e-9 });
+    let z = k.node();
+    k.add(Device::Inductor { p: q, n: z, l: lb });
+    k.add(Device::Resistor { p: z, n: b, r: rb });
+    k.add(Device::Resistor { p: b, n: x, r: esr });
+    charged.push((k.add(Device::Capacitor { p: x, n: 0, c }), v0 - 0.6));
+    if ceramic > 0.0 { let w = k.node(); k.add(Device::Resistor { p: b, n: w, r: 3e-3 }); charged.push((k.add(Device::Capacitor { p: w, n: 0, c: ceramic }), v0 - 0.6)); }
+    let mut hot = b;
+    if lr > 0.0 { let w = k.node(); k.add(Device::Inductor { p: b, n: w, l: lr }); hot = w; k.add(Device::Power(PowerDevice::Clamp { a: d, k: b, model: ClampModel::rectifier(0.6, 0.02) })); }
+    k.add(Device::Resistor { p: hot, n: d, r: res });
+    let sw = k.add(Device::Power(PowerDevice::Switch { d, s: 0, model: SwitchModel { r_on_25: 0.01, alpha: 0.0, t_j: 25.0, r_off: 1e6, diode: ClampModel::rectifier(1e6, 1.0), on: false } }));
+    let mut e = CircuitEnv::new(k, step);
+    e.set_newton_tolerance(1e-6);
+    for (id, v) in charged { e.precharge(id, v); }
+    let (mut t, mut sense, mut want, mut is) = (0.0, v0, false, false);
+    let mut queue: Vec<(f64, bool)> = vec![];
+    let (mut hi, mut lo, mut edges, mut tb, mut last, mut shortest, mut cap2) = (f64::MIN, f64::MAX, 0u32, f64::MIN, 0.0, f64::MAX, 0.0);
+    let (mut on_time, mut seen, mut edge_at) = (0.0, 0.0, -1.0);
+    while t < span {
+        let o = e.step();
+        t += step;
+        let v = ports.iter().map(|p| o.node_voltages[*p]).fold(f64::MIN, f64::max);
+        // Pick-up on the sense wire for 100 ns after each switching edge.
+        let noise = if t - edge_at < 100e-9 { spike * if is { -1.0 } else { 1.0 } } else { 0.0 };
+        sense += (v + noise - sense) * (step / (tau + step));
+        let w = if sense > on { true } else if sense < on - band { false } else { want };
+        if w != want { want = w; queue.push((t + delay, w)); }
+        while queue.first().is_some_and(|q| q.0 <= t) {
+            let (_, w) = queue.remove(0);
+            if w != is {
+                is = w; e.set_value(sw, w as u8 as f64); e.mark_discontinuity();
+                if t > span * 0.4 { edges += 1; if last > 0.0 { shortest = f64::min(shortest, t - last); } last = t; }
+                edge_at = t;
+            }
+        }
+        if t > span * 0.4 {
+            seen += step; if is { on_time += step; }
+            hi = hi.max(v); lo = lo.min(v); tb = tb.max(o.node_voltages[b]);
+            let ic = (o.node_voltages[b] - o.node_voltages[x]) / esr; cap2 += ic * ic * step;
+        }
+    }
+    println!("{:5.1} kHz  shortest pulse {:6.2} us  duty {:.2}  port {lo:.2}..{hi:.2} V ({:.2} p-p)  brake board max {tb:.2}  cap {:.1} A rms", edges as f64 / 2.0 / seen / 1e3, if shortest < 1.0 { shortest * 1e6 } else { f64::NAN }, on_time / seen, hi - lo, (cap2 / seen).sqrt());
+}
+
+/// The limb port's FETs open while feeding a short at the end of the cable.
+fn port(n: &dyn Fn(&str, f64) -> f64) {
+    let mut k = Circuit::new();
+    let node: Vec<usize> = (0..8).map(|_| k.node()).collect();
+    let (pack, up, out, bulk, port, y) = (node[0], node[1], node[2], node[3], node[4], node[5]);
+    k.add(Device::VSource { p: pack, n: 0, v: 50.4 });
+    k.add(Device::Inductor { p: pack, n: up, l: n("lup", 1.5) * 1e-6 });
+    k.add(Device::Resistor { p: up, n: out, r: 0.045 });
+    k.add(Device::Resistor { p: out, n: bulk, r: n("esr", 350.0) * 1e-3 });
+    let c1 = k.add(Device::Capacitor { p: bulk, n: 0, c: n("bulk", 47.0) * 1e-6 });
+    let c2 = k.add(Device::Capacitor { p: out, n: 0, c: 2e-6 });
+    let diode = ClampModel { v_br: 100.0, i_test: 1e-3, r_br: 0.02, v_f0: 1e6, r_f: 1.0 };
+    let fet = k.add(Device::Power(PowerDevice::Switch { d: out, s: port, model: SwitchModel { r_on_25: 0.013, alpha: 0.0, t_j: 25.0, r_off: 1e6, diode, on: true } }));
+    let c3 = k.add(Device::Capacitor { p: port, n: 0, c: n("cp", 1.1) * 1e-6 });
+    // SMBJ58A: 64.4 V breakdown, 93.6 V at 6.4 A; forward 3.5 V maximum at 35 A.
+    let tvs = k.add(Device::Power(PowerDevice::Clamp { a: 0, k: port, model: ClampModel { r_f: n("rf", 0.08), v_f0: 0.7, ..ClampModel::tvs(64.4, 1e-3, 93.6, 6.4) } }));
+    let lead = k.add(Device::Inductor { p: port, n: y, l: n("l", 0.8) * 1e-6 });
+    let bolt = k.add(Device::Resistor { p: y, n: 0, r: 1e5 });
+    k.add(Device::Resistor { p: node[6], n: 0, r: 1.0 }); k.add(Device::Resistor { p: node[7], n: 0, r: 1.0 });
+    let h = n("step", 2.0) * 1e-9;
+    let mut e = CircuitEnv::new(k, h);
+    e.set_newton_tolerance(1e-6);
+    for c in [c1, c2, c3] { e.precharge(c, 50.4); }
+    for _ in 0..1000 { e.step(); }
+    e.set_value(bolt, n("r", 32.0) * 1e-3 + 1e-3); e.mark_discontinuity();
+    let (trip, wait) = (n("trip", 50.0), n("wait", 2.2) * 1e-6);
+    let (mut over, mut open, mut at, mut low, mut ip, mut i2, mut j) = (None, None, 0.0, 0.0f64, 0.0f64, 0.0, 0.0);
+    for s in 0..(80e-6 / h) as usize {
+        let t = s as f64 * h;
+        let o = e.step();
+        let i = o.device_currents[lead];
+        if over.is_none() && i > trip { over = Some(t); }
+        if open.is_none() && over.is_some_and(|x| t - x >= wait) { open = Some(t); at = i; e.set_value(fet, 0.0); e.mark_discontinuity(); }
+        if open.is_some() { let d = o.device_currents[tvs].max(0.0); let v = o.node_voltages[port]; low = low.min(v); ip = ip.max(d); i2 += d * d * h; j += d * (-v).max(0.0) * h; }
+    }
+    println!("current at opening {at:.0} A, port lowest {low:.1} V, clamp peak {ip:.0} A, {i2:.4} A2s, {:.2} mJ", j * 1e3);
+}
+
+/// Three brake channels with their own thresholds; one may be failed open or shorted.
+fn brake3(n: &dyn Fn(&str, f64) -> f64) {
+    let (regen, c, esr) = (n("i", 28.9), n("c", 1880.0) * 1e-6, n("esr", 4.5) * 1e-3);
+    let (on, stag, band, delay, tau) = (n("on", 52.56), n("stag", 0.0), n("band", 0.6), n("delay", 2.0) * 1e-6, n("tau", 1.0) * 1e-6);
+    let (h, span, open, shorted) = (n("step", 20.0) * 1e-9, n("span", 10.0) * 1e-3, n("open", 0.0) as usize, n("shorted", 0.0) as usize);
+    let mut k = Circuit::new();
+    let (m, me, y, p, q, z, b, x) = (k.node(), k.node(), k.node(), k.node(), k.node(), k.node(), k.node(), k.node());
+    let v0 = on - band;
+    k.add(Device::ISource { p: m, n: 0, i: regen });
+    k.add(Device::Resistor { p: m, n: me, r: 5e-3 });
+    let c1 = k.add(Device::Capacitor { p: me, n: 0, c: n("cm", 20.0) * 1e-6 });
+    // Two arms share the fall, so two cables and two diodes in parallel.
+    k.add(Device::Inductor { p: m, n: y, l: 0.4e-6 });
+    k.add(Device::Resistor { p: y, n: p, r: 21e-3 });
+    let c2 = k.add(Device::Capacitor { p, n: 0, c: 2.2e-6 });
+    k.add(Device::Power(PowerDevice::Clamp { a: p, k: q, model: ClampModel::rectifier(0.42, 0.006) }));
+    k.add(Device::Capacitor { p: q, n: 0, c: 1e-9 });
+    k.add(Device::Inductor { p: q, n: z, l: n("lb", 0.2) * 1e-6 });
+    k.add(Device::Resistor { p: z, n: b, r: 3e-3 });
+    k.add(Device::Resistor { p: b, n: x, r: esr });
+    let c3 = k.add(Device::Capacitor { p: x, n: 0, c });
+    let sw: Vec<usize> = (1..=3).map(|j| {
+        let d = k.node();
+        k.add(Device::Resistor { p: b, n: d, r: if j == open { 1e6 } else { n("res", 2.625) } });
+        k.add(Device::Power(PowerDevice::Switch { d, s: 0, model: SwitchModel { r_on_25: 0.01, alpha: 0.0, t_j: 25.0, r_off: 1e6, diode: ClampModel::rectifier(1e6, 1.0), on: j == shorted } }))
+    }).collect();
+    let mut e = CircuitEnv::new(k, h);
+    e.set_newton_tolerance(1e-6);
+    for (id, v) in [(c1, v0), (c2, v0), (c3, v0 - 0.6)] { e.precharge(id, v); }
+    let (mut t, mut sense, mut hi, mut lo, mut i2, mut seen) = (0.0, v0, f64::MIN, f64::MAX, 0.0, 0.0);
+    let (mut want, mut is, mut on_t, mut edges, mut last, mut shortest) = ([false; 3], [false; 3], [0.0; 3], [0u32; 3], [0.0f64; 3], f64::MAX);
+    let mut queue: Vec<(f64, usize, bool)> = vec![];
+    let mut peak = f64::MIN;
+    while t < span {
+        let o = e.step(); t += h;
+        let v = o.node_voltages[p];
+        sense += (v - sense) * h / (tau + h);
+        for j in 0..3 {
+            let th = on + stag * j as f64;
+            let w = if sense > th { true } else if sense < th - band { false } else { want[j] };
+            if w != want[j] { want[j] = w; queue.push((t + delay, j, w)); }
+        }
+        while queue.first().is_some_and(|q| q.0 <= t) {
+            let (_, j, w) = queue.remove(0);
+            if w != is[j] && j + 1 != shorted { is[j] = w; e.set_value(sw[j], w as u8 as f64); e.mark_discontinuity(); if t > 0.3 * span { edges[j] += 1; shortest = shortest.min(t - last[j]); } last[j] = t; }
+        }
+        peak = peak.max(v);
+        if t > 0.3 * span { seen += h; hi = hi.max(v); lo = lo.min(v); let ic = (o.node_voltages[b] - o.node_voltages[x]) / esr; i2 += ic * ic * h; for j in 0..3 { if is[j] { on_t[j] += h; } } }
+    }
+    println!("port {lo:.2}..{hi:.2} V (first peak {peak:.2})  on-time {:?} %  {:?} kHz  shortest {:.1} us  cap {:.1} A rms", on_t.map(|x| (x / seen * 100.0).round()), edges.map(|x| (x as f64 / 2.0 / seen / 100.0).round() / 10.0), shortest * 1e6, (i2 / seen).sqrt());
+}
+
+/// Pack, nerv's input breaker and limb port in one circuit, with a short on a limb (default) or on nerv's bus.
+fn chain(n: &dyn Fn(&str, f64) -> f64, bus_short: bool) {
+    let (rp, lp) = (n("rp", 84.0) * 1e-3, n("lp", 0.6) * 1e-6);
+    let mut k = Circuit::new();
+    let nn: Vec<usize> = (0..8).map(|_| k.node()).collect();
+    let (pack, a, inp, bus, bulk, port, y, cer) = (nn[0], nn[1], nn[2], nn[3], nn[4], nn[5], nn[6], nn[7]);
+    k.add(Device::VSource { p: pack, n: 0, v: 50.4 });
+    let l1 = k.add(Device::Inductor { p: pack, n: a, l: lp });
+    k.add(Device::Resistor { p: a, n: inp, r: rp });
+    let c0 = k.add(Device::Capacitor { p: inp, n: 0, c: n("cin", 1.0) * 1e-6 });
+    k.add(Device::Power(PowerDevice::Clamp { a: 0, k: inp, model: ClampModel::tvs(64.4, 1e-3, 93.6, 53.0) }));
+    let fet = |r: f64| SwitchModel { r_on_25: r, alpha: 0.0, t_j: 25.0, r_off: 1e6, diode: ClampModel { v_br: 100.0, i_test: 1e-3, r_br: 0.02, v_f0: 1e6, r_f: 1.0 }, on: true };
+    let s1 = k.add(Device::Power(PowerDevice::Switch { d: inp, s: bus, model: fet(4e-3) }));
+    k.add(Device::Resistor { p: bus, n: bulk, r: n("esr", 350.0) * 1e-3 });
+    let c1 = k.add(Device::Capacitor { p: bulk, n: 0, c: 47e-6 });
+    k.add(Device::Resistor { p: bus, n: cer, r: 5e-3 });
+    let c2 = k.add(Device::Capacitor { p: cer, n: 0, c: n("mlcc", 2.2) * 1e-6 });
+    let freewheel = |k: &mut Circuit, x| { k.add(Device::Power(PowerDevice::Clamp { a: 0, k: x, model: ClampModel { r_f: 0.03, v_f0: 0.8, ..ClampModel::tvs(64.4, 1e-3, 93.6, 16.0) } })) };
+    freewheel(&mut k, bus); freewheel(&mut k, port);
+    let s2 = k.add(Device::Power(PowerDevice::Switch { d: bus, s: port, model: fet(13e-3) }));
+    let c3 = k.add(Device::Capacitor { p: port, n: 0, c: 1.1e-6 });
+    let l2 = k.add(Device::Inductor { p: port, n: y, l: n("l", 0.8) * 1e-6 });
+    let bolt = k.add(Device::Resistor { p: y, n: 0, r: 1e5 });
+    let bolt2 = k.add(Device::Resistor { p: bus, n: 0, r: 1e5 });
+    let h = 2e-9;
+    let mut e = CircuitEnv::new(k, h);
+    e.set_newton_tolerance(1e-6);
+    for c in [c0, c1, c2, c3] { e.precharge(c, 50.4); }
+    for _ in 0..500 { e.step(); }
+    if bus_short { e.set_value(bolt2, 2e-3); } else { e.set_value(bolt, 33e-3); }
+    e.mark_discontinuity();
+    let (ptrip, pwait) = (n("ptrip", 50.0), n("pwait", 2.2) * 1e-6);
+    let (itrip, iwait, itau) = (n("itrip", 70.0), n("iwait", 1.8) * 1e-6, n("itau", 4.64) * 1e-6);
+    let (atrip, atau, aq) = (n("atrip", 136.0), n("atau", 15.0) * 1e-6, n("aq", 15e-9)); // V.s of overdrive on 0.5 mohm
+    let (mut pov, mut pop, mut iov, mut iop, mut fi, mut fa, mut acc, mut at) = (None, None, None, None, 0.0, 0.0, 0.0f64, None);
+    let (mut pk, mut fam, mut fim, mut ipo, mut iio, mut t_pk, mut im) = (0.0f64, 0.0f64, 0.0f64, 0.0, 0.0, 0.0, 0.0f64);
+    let mut i2 = 0.0;
+    for s in 0..(n("span", 150.0) * 1e-6 / h) as usize {
+        let t = s as f64 * h;
+        let o = e.step();
+        let i = o.device_currents[l1];
+        let vi = (o.node_voltages[inp] - o.node_voltages[bus]) / 4e-3;
+        let ii = if iop.is_none() { vi } else { 0.0 };
+        if i > pk { pk = i; t_pk = t; }
+        fa += (i - fa) * h / (atau + h); fam = fam.max(fa);
+        fi += (ii - fi) * h / (itau + h); fim = fim.max(fi); im = im.max(ii);
+        i2 += ii * ii * h;
+        acc = (acc + (fa - atrip) * 0.5e-3 * h).max(0.0);
+        if at.is_none() && acc >= aq { at = Some((t, i)); }
+        let ip = o.device_currents[l2];
+        if pov.is_none() && ip > ptrip { pov = Some(t); }
+        if pop.is_none() && pov.is_some_and(|x| t - x >= pwait) { pop = Some(t); ipo = ip; e.set_value(s2, 0.0); e.mark_discontinuity(); }
+        if fi > itrip { iov = iov.or(Some(t)); } else { iov = None; }
+        if iop.is_none() && iov.is_some_and(|x| t - x >= iwait) { iop = Some(t); iio = ii; e.set_value(s1, 0.0); e.mark_discontinuity(); }
+    }
+    let us = |x: Option<f64>| x.map_or("stays".into(), |t| format!("{:.1} us", t * 1e6));
+    println!("port {} ({ipo:.0} A) | input {} ({iio:.0} A; peak {im:.0}, filtered {fim:.0} A) | pack peak {pk:.0} A at {:.1} us, filtered {fam:.0} A = {:.0} % of trip, {}", us(pop), us(iop), t_pk * 1e6, fam / atrip * 100.0, at.map_or("STAYS ON".into(), |(t, i): (f64, f64)| format!("PACK TRIPS {:.1} us at {i:.0} A", t * 1e6)));
+}
+
+fn main() {
+    let a: A = std::env::args().skip(1).map(|x| { let (k, v) = x.split_once('=').expect("key=value"); (k.into(), v.into()) }).collect();
+    let n = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
+    if a.contains_key("three") { brake3(&n) } else if a.contains_key("limb") { chain(&n, false) } else if a.contains_key("bus") { chain(&n, true) } else if a.contains_key("port") { port(&n) } else { brake(&n) }
+}

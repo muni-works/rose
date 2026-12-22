@@ -1,0 +1,11 @@
+[package]
+name = "hart-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[workspace]
+[dependencies]
+serde_json = "1"
+vcad-ecad-sim = { path = "../vcad/crates/vcad-ecad-sim" }
+[profile.release]
+debug = 1
