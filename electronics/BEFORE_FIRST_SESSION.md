@@ -6,6 +6,9 @@
 
 | What | Blocks | Owner | State |
 |---|---|---|---|
+| Stop button on a cable | every session | nerv | plan only ([`PLAN.md`](stop-cable/PLAN.md)) |
+| Overhead support | every session | rose | requirements only, do not make or buy yet ([`SUPPORT.md`](../body/SUPPORT.md)) |
+| Separate battery cut-off outside the robot | every test with a pack | *no owner known to me* | required in [`BENCH.md`](../body/BENCH.md), no part chosen |
 | Service functions A and B for the check "gas latch" | robots with a cell in the head | nerv, firmware | don't exist. Steps are in `SERVICE_CHECKS.md` |
 | How a person clears nerv's gas latch | robots with a cell in the head | nerv | not written |
 | Gas wire on pin 6 | robots with a cell in the head, see the rule above | nerv, next board; kore, panel | on paper |
