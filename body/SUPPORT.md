@@ -5,7 +5,7 @@
 **In short**
 - A frame with a clear 0.8 m around the robot, one fixed point above it, and a **stretchy strap with 50 to 100 mm of slack.**
 - Every single part in the line carries **1,650 N on its own** as its rated load, at the angle it is really pulled.
-- Slow squats: a **winch with its own brake**, cranked from outside the 1.5 m circle while the robot stands still. **Nobody ever holds the robot's weight or lets strap out by hand.**
+- Slow squats: a **winch with its own brake**, cranked from outside the 1.5 m circle while the robot stands still, **hands empty.** **Nobody ever holds the robot's weight or lets strap out by hand.**
 - A second, fixed strap catches the robot if the winch slips.
 
 ## Falls into the strap
@@ -62,7 +62,7 @@ Highest simulated pull with the allowed strap 1,279 N, times 1.29 for what the s
 | Someone holding a rope | **Never** |
 
 **A slow squat goes in steps.** The lifting points sink only 0.23 m in the whole squat, so six steps of about 40 mm are enough:
-1. The robot stands still. Crank out 40 mm, from outside the 1.5 m circle.
+1. The robot stands still, **both hands empty** (with something in a hand the circle is 2.5 m from the shoulder). Crank out 40 mm, from outside the 1.5 m circle.
 2. The robot lowers itself by 40 mm and stops.
 3. Look at the load cell, then repeat.
 

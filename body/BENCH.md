@@ -2,7 +2,7 @@
 
 **The most important number: does every joint have at least 2 N.m of friction when its motor has no power?** The squat that lets the robot sit without power depends on it, and so far it's an assumption ([`sit/SIT.md`](sit/SIT.md)). To pass, the bench has to show 2.5. Limits for each joint: section 2.
 
-**Keep clear:** a motor on the bench needs the distance in its own section. **For a whole robot, nobody stands within 1.5 m of its feet, in any direction, while motors are enabled,** the person with the stop button included.
+**Keep clear:** a motor on the bench needs the distance in its own section. **For a whole robot, nobody stands within 1.5 m of its feet, in any direction, while motors are enabled,** the person with the stop button included. **With anything in a hand, at any arm height: nobody within 2.5 m of that shoulder.** Without power the hand may let go. In tests the load is also tied to the arm with a short cord, and it's soft or unbreakable. Where both distances apply, the larger one counts. Ends only when the brake test has passed for the motor really used at J2 and it's known whether the gripper holds without power (`arm/build/MINI-POWER.md`).
 
 For one RS06, one RS02 and one RS00. **None are bought yet; that is Cam's decision.** No frame part is cut until section 1 is done.
 
@@ -101,7 +101,7 @@ On a test piece with the real parts: bare plate, 1 mm2 wire, crimped lug, toothe
 
 - **For choosing the part later:** 40 A lasting (nerv's fuse), 58 V DC. A dead short can reach several hundred amps, but the fuse has to break that, not the switch. An ordinary battery plug isn't rated for being pulled under load.
 
-**Not before a stop button on a cable exists,** used from outside the 1.5 m circle. Test it first, with the motors unloaded: press it, and also pull its plug. Both must stop the robot.
+**Not before a stop button on a cable exists,** used from outside the 1.5 m circle, or 2.5 m from the shoulder with something in the hand. Test it first, with the motors unloaded: press it, and also pull its plug. Both must stop the robot.
 
 - **Before 48 V goes into the robot: is all its metal joined?** Motors and bearings don't count as a contact between two parts.
   - Rule: every metal part that a person can touch, or that a 48 V wire can chafe on, is joined to the frame by a wire or a screw contact, or insulated from both.
