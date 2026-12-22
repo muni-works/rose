@@ -179,3 +179,49 @@ test("nogn Q62 and U6 on a 12 V rail that reaches 26 V in a fault", () => {
   assert.ok(!status(u6, v).includes("U6 over"));
   assert.ok(status(u6, volts({ RAIL: [12.6, 39] })).includes("U6 over"));
 });
+
+const spike = (change: { high?: number; fault?: number; by?: string; value?: string; seconds?: number; lasting?: number; none?: boolean } = {}) => {
+  const { high = 53.2, fault = 93.6, by = "nerv", value = "2.2u 100V X7S", seconds = 0.001, lasting = 60, none } = change;
+  const file: VoltsFile = { by, nets: { VBUS48: { high, fault, why: "test", ...(none ? {} : { short: { seconds, lasting, worst: "highest tolerance, hot" } }) } } };
+  const sch = board([value.startsWith("SM") ? "J1" : "C8", value, { 1: "VBUS48", 2: "GND" }]);
+  assert.deepEqual(wrong(sch, file), []);
+  return status(sch, file)[0].split(" ")[1];
+};
+
+test("a ceramic capacitor may see its full rating in a signed short fault, and is listed apart", () => {
+  assert.equal(spike(), "short");
+  assert.equal(spike({ seconds: 1, fault: 100, lasting: 80 }), "short", "exactly at each limit");
+  assert.equal(spike({ fault: 80 }), "within", "nothing to list at 80 %");
+});
+
+test("without a time, above 1 s or above the full rating, the capacitor is over", () => {
+  assert.equal(spike({ none: true }), "over");
+  assert.equal(spike({ seconds: 1.1 }), "over");
+  assert.equal(spike({ fault: 100.1 }), "over");
+});
+
+test("a short fault loosens nothing else", () => {
+  assert.equal(spike({ high: 81, lasting: 81 }), "over", "normal use stays at 80 %");
+  assert.equal(spike({ lasting: 80.1 }), "over", "so does a lasting fault behind the short one");
+  assert.equal(spike({ by: "" }), "over", "a draft isn't signed");
+  assert.equal(spike({ value: "SM02B-GHS-TB", high: 38, lasting: 38, fault: 42 }), "over", "a connector stays at 80 %");
+  assert.equal(spike({ value: "100u 80V polymer" }), "over");
+});
+
+test("a short fault between two live nets counts too", () => {
+  const sch = board(["C5", "1u 16V", { 1: "BST", 2: "SRC" }]);
+  const short = { seconds: 0.001, lasting: 12, worst: "test" };
+  const between = (more: object) => [{ a: "BST", b: "SRC", high: 12, fault: 14, why: "test", ...more }, { a: "SRC", b: "BST", high: 0, fault: 1, why: "test" }];
+  const v = volts({ BST: [62, 70], SRC: [50, 58] });
+  assert.deepEqual(status(sch, { ...v, between: between({ short }) }), ["C5 short"]);
+  assert.deepEqual(status(sch, { ...v, between: between({}) }), ["C5 over"]);
+});
+
+test("a short fault that's incomplete is refused", () => {
+  const sch = board(["R1", "1k", { 1: "A", 2: "GND" }]);
+  const refused = (short: object) => wrong(sch, { by: "x", nets: { A: { high: 50, fault: 90, why: "x", short: short as never } } })[0];
+  const good = { seconds: 0.001, lasting: 60, worst: "hot" };
+  assert.equal(refused(good), undefined);
+  for (const bad of [{ seconds: 0 }, { seconds: -1 }, { seconds: undefined }, { seconds: "1" }, { lasting: undefined }, { lasting: 49 }, { lasting: 91 }]) assert.match(refused({ ...good, ...bad }), /needs seconds/, JSON.stringify(bad));
+  assert.match(refused({ ...good, worst: "" }), /worst/);
+});
