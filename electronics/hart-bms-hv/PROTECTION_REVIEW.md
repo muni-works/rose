@@ -1165,7 +1165,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | −10 °C | **over 90 V in 6 of 24 corners, 92.1 V at most** | passes | not run | not run |
   | −20 °C | **over 90 V in 6 of 24 corners, 92.7 V at most** | passes | passes | not run |
 
-  - **Warm, everything passes without an exception.**
+  - **Warm, everything passes without an exception.** *By the count used then. To be run again with audit's count of 2026-12-22, see "a short behind nerv" below.*
   - **Cold, 50 mΩ fails our 90 V limit.** The FETs are rated for 100 V. It happens only with the slow trip and `Q12` at a gain of 100, which is unlikely in the cold; at 20 it passes.
   - A pack with 50 mΩ at −20 °C is unlikely too: cells get more resistance in the cold, and the public sheet's 6.5 mΩ (AC) a cell already makes 78 mΩ for twelve. **Not measured.** **Decided (Coordinator, 2026-12-22):** 60 mΩ is the design limit at −10 °C and below, 50 mΩ when warm. At 0 °C, 55 mΩ is still to be run. The resistance measured before a short test decides, and the temperature is written down with it.
   - `R80` stays: with 1 kΩ it fails by far.
@@ -1395,7 +1395,12 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
   | 87 mΩ, 3 µH | 272 A | 22.8 µs | 5 mJ, 0.25 |
 
   - **840 A is never reached,** the trip is faster: 603 A at most. By hand we had the peak too high and the time too short.
-  - **Not a clear pass at 0.3 µH.** The 0.56 treats the whole energy as one pulse at the highest power. The engine's stricter count gives **1.12 to 1.56 at 85 °C, over the limit,** 0.89 with 2 nH in each shunt, and 0.65 at 25 °C. Our mark is 0.7. At 1 and 3 µH it stays at 0.59 or less. **The stricter count is the working mark until audit says otherwise (Coordinator, 2026-12-22), so this isn't solved.** `Q5` carries the current alone for 6 to 10 µs at up to 79 V; faster gates would help most.
+  - **Not a clear pass at 0.3 µH.** **The 0.56 isn't an energy count (audit, corrected 2026-12-22):** it's the peak current against the chart's 1 µs line, 602 A of 1,790 × 0.6 at 85 °C. A count with the whole energy as one pulse exists too, it came out lower. The engine's stricter count gives **1.12 to 1.56 at 85 °C, over the limit,** 0.89 with 2 nH in each shunt, and 0.65 at 25 °C. Our mark is 0.7. At 1 and 3 µH it stays at 0.59 or less. **So this isn't solved.**
+    - **audit, 2026-12-22, by reading the code and by hand: neither number is right.** The stricter one very likely overstates: it divides all energy so far by the power of the moment, so the last 1 or 2 A become a pulse of 200 to 400 µs, although everything is over after about 15. multisim has to confirm that this is the instant.
+    - **The count that holds: the strict one, but the pulse is never longer than the time that has really passed since the transistor started to carry voltage.** Mark 0.7. audit's upper bound with it: **0.71 at 60 mΩ, 0.66 at 87, 0.67 with 2 nH.** The real value should be lower. **So it may pass today, with little to spare.** 50 mΩ and 0.2 µH aren't in that.
+    - Until multisim has run it, the stricter count stays the working mark and the drawing doesn't change.
+    - **The shares in the earlier HV tables of this page probably come from the peak current too,** by the same sum: 734 A at 50 mΩ and 0.2 µH gives their 0.68. So those passes have to be run again with this count.
+    `Q5` carries the current alone for 6 to 10 µs at up to 79 V; faster gates would help most.
   - **What a faster switch-off costs in voltage** (hart, read from multisim's earlier runs of `9ca51d1f` and `6d7ca4eb`; nothing new simulated). 60 mΩ, trip at 207 A, slowest FET:
 
     | `Q12`'s gain | 0.2 µH, 85 °C | 0.3 µH, 85 °C | highest at −10 and −20 °C |
@@ -1406,8 +1411,10 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
     - **So the slowness is the weak `Q12`, and speed costs 5 to 7 V.** The strong one is already at 89.5 V in the cold, with our mark at 90 and the FETs rated for 100. **There's no room to make every board faster, only to bring the weak ones up to the strong ones.**
     - **Smaller gate resistors are the wrong way:** 4.7 instead of 10 Ω adds 4 to 8 V and saves the weak case only about 0.6 µs (50 mΩ).
     - **The direction to try:** more drive for the weak case, a second `Q12` beside the first or a stronger `Q14`, whose current feeds it. `R34`/`R35` stay at 10 Ω or go up a little, so the strong case doesn't get faster.
-    - **That alone probably isn't enough.** By hand the stricter count then comes to about 0.8 to 0.9, not under 0.7, because the first microseconds carry 600 A either way. That's an estimate from the ratio of the two counts in multisim's short runs.
+    - **That alone probably isn't enough.** By hand the stricter count then comes to about 0.8 to 0.9, not under 0.7, because the first microseconds carry 600 A either way. That's an estimate from the ratio of the two counts in multisim's short runs. **It rests on the count that overstates, so it says little now. The weak `Q12` is tried first (audit).**
     - **What would help more: inductance.** At 1 µH the stricter count passes with today's circuit, 0.53 to 0.59. So a floor of about 1 µH for the loop, next to the ceiling of 2.5. It doesn't help a short right at the pack's own plug unless it sits inside the pack.
+      - **The coil is plan B, not drawn (audit).** 1.05 µH alone breaks our own split of at most 1 µH up to the plug. Only 0.7 fits, and only if the pack's own wiring stays at 0.3 or less. Then the pack's share is used up and nothing is left over: 2.5 µH in all are 42 µs at 60 mΩ and 50 at 50 mΩ, the most nerv's fuse was tested with.
+      - Before it's drawn: the strong `Q12` in the cold with the coil, ringing with nerv's ceramics when plugged in live, the shunt's reading beside it, and how it's held at 600 A. It doesn't help a short ahead of it.
       - **As a coil inside the pack, by hand, nothing drawn: without a core.** Then it can't saturate, at 603 A or any current. Only a coil that keeps its value at 603 A counts (Coordinator).
       - **Size:** 1.05 µH is 8 turns of 6 mm² wire, about 28 mm across and 30 long, 34 g, 2.2 mΩ, 1.7 W at 28 A. 0.7 µH, enough on top of 0.3 in the wiring: about 23 × 30 mm, 27 g, 1.8 mΩ, 1.4 W. **Whether that fits into the 95 × 97.5 × 122 mm is not checked.**
       - **Place: between `PACK_POS` and the plug,** after the FETs and after `D25`. Then `D25` takes the coil's current when the FETs open, and the coil adds little to their voltage. On the cells' side its energy would go into the FETs and clamps.
