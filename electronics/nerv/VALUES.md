@@ -89,8 +89,9 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
 - **Fix, *on paper; audit read it, not signed*:**
   - `D49` to `U44`'s clear pin instead of `C179`; `U53` drives that pin through 2 x 2.2k, `R205` moves to it. Any break `U33` sees then latches port 6.
   - One BAT46WJ each from `SEAT_OK` to `P5_EN` and `P6_EN` as a second path.
-  - Processor pin 42: BAT46WJ from `SEAT_OK` (cathode at the pin) with 47k beside it for reading, `R100` 22k. The pin can only pull low. (4.7k alone doesn't work: `SEAT_OK` stays at 1.8 V, audit.)
-  - **Start test, both ports:** hold `SEAT_OK` low, raise `P5_ENM`, then `P6_ENM`: each port must stay off, also after letting go. Otherwise no arming. It also finds an open `D68` or `D49`.
+  - Processor pin 42: BAT46WJ from `SEAT_OK` (cathode at the pin) with 47k beside it for reading. The pin can only pull low. **`R100` stays 10k:** at 85 °C the two direct diodes could leak about 66 uA at worst (scaled from Diodes' BAT46W, DS30044; Nexperia's BAT46WJ sheet is missing, check before ordering). 22k would leave `SEAT_OK` at 1.85 V, 10k leaves 2.6 V, 2.0 are needed. (4.7k alone doesn't work: `SEAT_OK` stays at 1.8 V, audit.)
+  - **Start test, both ports:** hold `SEAT_OK` low, raise `P5_ENM`, then `P6_ENM`: each port must stay off, also after letting go. Otherwise no arming. It also finds an open `D41`, `D68` or `D49`.
+  - A shorted direct diode at port 5: neither port arms (audit). While running nothing switches off and an open seat still works; the next start shows it.
   - Stays hidden: an open direct diode, one shorted 2.2k, a shorted diode at the processor pin (harmful only with wrong firmware on top).
   - **Intended:** a seat break alone no longer restarts port 6's 150 ms wait. A head stop still does (`Q47` empties `C179`).
 - **Seat open to current gone, with the fix, worst parts by hand:** filter 72 us (10 nF C0G; X7R 87), `U33` 5, 470k at EN 26 with 50 pF (not in TI's sheet, measure), chip 6, gate 1, cable 10. **About 0.12 ms, up to 0.16.**
