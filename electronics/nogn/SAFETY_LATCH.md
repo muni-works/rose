@@ -93,14 +93,15 @@ The microcontrollers on our other boards don't fit: STM32H723 has CAN but measur
 | `R889` or its twin `R960` open | **not hot:** cuts at about 82 °C | was "cool" for good with one resistor, so it's now two |
 | `R891` or its twin `R961` open | **not hot:** cuts at about 65 °C | the same |
 | `U28` output stuck high, or its supply pin's solder joint open | **cool for good** | the output only pulls down |
-| `R890` shorted | **cool for good** | rare for a resistor |
+| `R892` open | hot | cuts and lets go at about 54 °C, may switch on and off; the latch chip stops that |
+| `R890` shorted, or `R892` shorted while cool | **cool for good** | rare for a resistor |
 | `TH1` drifted or badly placed | **wrong by the drift** | nothing here to compare with |
 
-- **The last five are caught by the latch chip with its own second sensor, next section.** After that come the module's own overheating request and the software.
+- **The six bold rows are caught by the latch chip with its own second sensor, next section.** After that come the module's own overheating request and the software.
 
 ## Second sensor, in the latch chip
 
-**Coordinator, 2026-12-22.** `TH2` sits between the module socket and the SSD, away from `TH1` by the fan. Only the latch chip reads it. The chip also reads `TH1` through 1 MΩ, so it can check the comparator. Limits are starting points until the bench has compared both places.
+**Coordinator, 2026-12-22.** `TH2` sits between the module socket and the SSD, away from `TH1` by the fan. Only the latch chip reads it. The chip also reads `TH1` through 470 kΩ, so it can check the comparator. Limits are starting points until the bench has compared both places.
 
 | Rule | Limit | Result |
 |---|---|---|
@@ -116,11 +117,11 @@ The microcontrollers on our other boards don't fit: STM32H723 has CAN but measur
 
 - **A blank chip** has TI's default, bootloader on. It waits there with the head off. `TP1` and `TP2` still program it.
 - **No bootloader activity can look like the wave:** its pins are PA0, PA1, PA22, PA23, and `RUN_WAVE` and `LATCH_EN2` are on others, held low.
-- **A damaged configuration** means the program never starts: off, with no reason visible. A wrong one can lock the chip for good, so program and read back one chip first.
+- **A damaged configuration** means the program never starts: off, with no reason visible. The settings block has its own checksum: write both together. A wrong one closes normal debugging too, so **factory reset over the debug pads stays allowed** (`BOOTCFG3`). Program and read back one chip first.
 
 In the model, with the comparator stuck at "cool", the head goes off at 65 to 66 °C, also with `TH2` 10 °C cooler than `TH1`.
 
-**Order at the extremes [C].** Thermistor 1 % in resistance and 1 % in B, resistors, comparator offset, 50 nA of pin leakage, and 2 % between the chip's supply and the sensors' (after a fixed correction in the program: the two diodes carry different currents, about 0.14 V apart).
+**Order at the extremes [C].** Thermistor 1 % in resistance and 1 % in B, resistors, comparator offset, 100 nA of pin leakage (TI's figure for a pin that is also an analog input, found by the audit) through 470 kΩ, and 2 % between the chip's supply and the sensors' (after a fixed correction in the program: the two diodes carry different currents, about 0.14 V apart).
 
 | | Lowest | Highest |
 |---|---|---|
@@ -128,7 +129,7 @@ In the model, with the comparator stuck at "cool", the head goes off at 65 to 66
 | Chip on `TH1` | 61.4 °C | 68.8 °C |
 | Chip on `TH2` | 64.2 °C | 67.9 °C |
 
-Both chip and comparator read the same `TH1`, so its own error cancels: the chip acts at least 1.9 °C after the comparator. Curves in 1/1000 of `TEMP_3V`, lowest to highest:
+Both chip and comparator read the same `TH1`, so its own error cancels: the chip acts at least 1.9 °C after the comparator, 1.5 °C in the audit's sum. If the program drives that pin by mistake, the comparator's cut moves by −1.1 to +2.0 °C **[C]**. Curves in 1/1000 of `TEMP_3V`, lowest to highest:
 
 | °C | `TSENS` (`TH1`) | `L_TS2` (`TH2`) |
 |---|---|---|
@@ -255,7 +256,7 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 | 2 PA27, 1 PA26, 12 PA16 | 48 V, pack, `VSYS_OR` | measured | dividers |
 | 20 PA25 | `SYS_PU` | start test, measured | divider |
 | 13 PA17 | module supply | yes or no | divider |
-| 17 PA22 | `TSENS` | `TH1` | 1 MΩ in series |
+| 17 PA22 | `TSENS` | `TH1` | 470 kΩ in series |
 | 19 PA24 | `SHUTDOWN_REQ*` | low = request, only while the module's supply is good | divider |
 | 9 PA4 | `FAN_DEAD` | read | divider |
 | 4 PA0 | `LATCH_TX` | version and state to the module's UART1 | open drain, `R942` to 1.8 V |
@@ -280,6 +281,14 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 | good, head was running | starts by the normal rules | latched off, counts as a hardware cut |
 | good, latched off | latched off | latched off |
 | bad | fresh start: both supplies were gone for over 13 s | latched off |
+
+**For the program (audit):**
+
+- `TH1` and `TH2` are measured against the chip's own supply, not its fixed reference. They run from `TEMP_3V`, which moves between 2.8 and 3.1 V with it.
+- When both supplies go, all outputs off and asleep within 20 ms. The wave alone takes about 0.27 mA from `C890` and would cut the memory to about 0.3 s.
+- The digital input of pin 17 is switched off, to keep its leakage low.
+
+**Checked by the audit at f5572573:** `U36`'s 20 pins and supply parts, and the values of the temperature cut. Pins 13, 14, 17 and 20 at 03cd0bf9. `Q41`, `Q52`, `Q53`, `Q55` and `Q56` stay partly checked until the NX3008NBK sheet is here.
 
 ### Two switches in series, tested at every start
 

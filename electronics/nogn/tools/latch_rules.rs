@@ -102,7 +102,8 @@ pub fn is_low(vsys_mv: u32, v48: bool, just_lost: bool) -> bool { !v48 && (vsys_
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Out { pub wave: bool, pub en2: bool, pub hot1: bool, pub hot2: bool }
 pub const OFF: Out = Out { wave: false, en2: false, hot1: false, hot2: false };
-/// Every way off at once, for a second: a stuck part in one chain can't keep SYS_PU up until RUN_OK is empty. Then released, to spare C890.
+/// Every way off at once until RUN_OK is empty (0.3 s at worst), so a stuck part in one chain can't keep SYS_PU up. Then released: the two pins take 58 uA from C890.
+pub const KILL_MS: u32 = 400;
 const KILL: Out = Out { hot1: true, hot2: true, ..OFF };
 
 /// Start test of the two switches in series (Q40, Q54), each step with one thing holding SYS_PU off. Voltage on SYS_PU = that thing doesn't open.
@@ -123,7 +124,7 @@ pub struct Starter { pub at: Start, n: usize, t: u32 }
 impl Starter {
     pub fn new() -> Self { Starter { at: Start::Quiet, n: 0, t: 0 } }
     pub fn ms(&mut self, run: bool, watchdog: bool, sys_pu: bool) -> Out {
-        if self.at == Start::Fault { self.t += 1; return if self.t < 1000 { KILL } else { self.t = 1000; OFF } }
+        if self.at == Start::Fault { self.t += 1; return if self.t < KILL_MS { KILL } else { self.t = KILL_MS; OFF } }
         if !run && self.at != Start::Quiet { *self = Self::new(); return KILL }
         if !run { self.t = 0; return OFF }
         if !watchdog { *self = Self::new(); return OFF }

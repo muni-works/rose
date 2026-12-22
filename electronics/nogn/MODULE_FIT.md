@@ -102,6 +102,18 @@ Whole-head load, steady voltage after a step **[C]**. The resistance covers the 
 - **At 300 mΩ the head reboots in a loop.** `U23` switches off at 7.15 V and the pack recovers to 9 V. Since 2026-12-22 it needs 10.3 V to start again, so that case no longer repeats. The latch chip also blocks it.
 - **The current also exceeds the pack's 5 A** (hart's notes) in every 34 W case above.
 
+### Can a cold, aged pack start the head?
+
+**Yes, once it rests above the start level, 9.9 to 10.7 V [C].** The danger is a drop back under the switch-off level in the first milliseconds. The worst inrush is `U6` and `U7` charging 126 and 138 µF in 2.2 ms, then `U8`; `U24` adds 70 mA. All capacitors 20 % high, 80 % efficiency, 0.5 A already on +5 V, 1.7 ms ramp:
+
+| Pack resistance | Sag, peak about 1 A | Hard case, 1.2 ms ramp |
+|---|---|---|
+| 270 mΩ, 0 °C (hart) | 0.3 V | 0.4 V |
+| 390 mΩ, 0 °C, first minutes (older figure) | 0.4 V | 0.5 V |
+| 570 mΩ, −20 °C (hart) | 0.6 V | 0.8 V |
+
+The sag comes from +5 V rising, and the same +5 V lowers the switch-off level by 0.54 V per volt, so the level falls faster than the pack does. The distance never gets smaller than at the start: 0.5 V typical, 0.3 V in the hard case. Not covered: the module's own load after about 27 ms, when the level is 7.15 V, and a pack whose voltage sinks over seconds. Bench row 41.
+
 ### When the pack runs low
 
 **The rule, for each cell, from the pack's HDQ frame:** start the clean shutdown when
@@ -198,6 +210,8 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
   **Contact getting worse (hart, provisional):** each load step gives the resistance of the whole path. Minus the three cells, about 27 mΩ should be left. Kept per pack; at +10 mΩ warn and lower the load, at +20 mΩ stop using the pack, and an upper limit for the first reading. Needs a measuring chip, not drawn.
   **The pro's pack is limited to 5 A too** (hart), so its 34 W mode can't run on a low pack.
   **Link (agreed with hart 2026-12-22):** serial, 9600 baud, 8N1, idle high, one way from pack to head. One 27-byte frame every 250 ms, the first within 1 s of a wake. "Reply" below means a valid frame. The head never sends.
+  **The pack looks for a head on this line (hart, not drawn yet):** it pulls the line down through 47 kΩ for under 1 ms, at least 5 ms from a frame. The line then drops to about 1.9 V, 1.85 V at worst. `Q790` stays off until the line is near 1.3 V, so the module sees no start bit **[C]**.
+  **Capacitance a pack sees when plugged in:** 67 µF nominal. 23 µF at the lowest (12.6 V, tolerance, temperature, estimate), 81 µF at the highest (nominal plus 20 %, empty).
   1. The 10-way's "plugged in" contact is low (tied to GND in the lead, pulled up on the board). Then the wake current is allowed: 1 kΩ from the 12 to 20 V charge supply, 20 mA at most. 5 V isn't enough through 1 kΩ, so there is no charging from 5 V.
   2. **A valid HDQ reply: full charge within 0.5 s.** An empty pack goes dark after 10 s otherwise.
   3. No reply within 2 s: off, a 10 kΩ bleed takes the line under 0.5 V for 0.6 s, and the next try starts.
