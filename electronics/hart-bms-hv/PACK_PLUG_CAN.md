@@ -1,0 +1,67 @@
+# Pack plug `J1`: pack voltage on the CAN lines
+
+Joint proposal of hart and nerv, version 1 (2026-12-22). **This is the only valid text; messages before it don't count.**
+
+**Status: proposal.** nerv still has to agree to the fuses. After that audit checks it, then the Coordinator decides. Nothing is drawn, simulated or measured. All figures are from the makers' sheets or calculated by hand. `J1` stays "not safe" until audit has read both boards' drawings.
+
+## The problem
+
+- In nerv's XT90PW(2+2) both CAN contacts sit between plus and minus, before nerv's fuse `F1`. A bent pin or something conductive can join plus to a line.
+- hart's stops don't help: a hard short can reach about 200 A before the fast trip, and a few hundred mA never trips anything.
+- nerv's clamp `D6` conducts from 25.5 to 35.5 V. If only one line is bridged and its fuse opens, 4 to 210 mA still flow through hart's 120 Ω terminator into `D6` on the other line. That is up to about 5 W, and often too little to open a fuse. So a fuse in front of the clamp doesn't cover it.
+
+## What the parts have to stand (audit)
+
+- **Up to 58.1 V, lasting: the CAN chips survive.** A full pack is 50.4 V. 58.1 V is the brake voltage if nerv's `Q1` has shorted and hart's FETs are off.
+- **Spikes above a chip's limit may kill it, but safely:** nothing burns, and no pack voltage reaches hart's logic, nerv's CAN controller or the 3.3 V. The peak isn't known. hart's TVS on plus starts at about 64 V and holds up to 93.6 V.
+
+## nerv
+
+| | Proposal |
+|---|---|
+| CAN chip | TCAN1042HGV instead of the TCAN1044AV (`U31`): ±70 V per line and between the lines |
+| Clamp `D6` | removed. Nothing to ground that conducts below 70 V |
+| Dead chip | one small fuse in each line. nerv's ground is pack minus, so nothing else limits the current. Without `D6` a shorted chip draws 0.30 A (36 V) to 0.42 A (50.4 V) through a terminator, enough to open it |
+| Fuse part | open. DC rating above the peak at the plug, breaking current by the maker's sheet, carries the bus current for good. Ask kore, who has searched for small 125 V DC fuses |
+| Terminator `R36` | sized for about 1.2 W for good |
+| Static | 8 kV contact while powered (IEC 61000-4-2), on the chip alone |
+
+## hart
+
+| | Proposal |
+|---|---|
+| Dead chip | **10 kΩ in the CAN ground wire (`J6` pin 4, `S4`), about 10 nF across it.** At 58.1 V: 5.8 mA, at most 0.08 W in the chip and 0.34 W in the resistor, for good |
+| Why not a fuse there | a half-dead chip can draw just under its opening current forever: 6 W with 125 mA. The isolation's limit is 1.8 W at 25 °C and 0.95 W at 85 °C |
+| Only way back | in the Loon, `CAN_GND` goes only to `U5`, its supply capacitors, `C35` and `J6` pin 4. The way through the terminator into nerv is covered by nerv's fuses |
+| CAN chip | **`ISOW1044` stays if multisim confirms it:** ±58 V per line, ±45 V between them. With a line bridged its isolated side floats up with the bus, so it sees the full voltage for about 0.1 ms (estimate) |
+| If multisim doesn't confirm it | `ISO1042`, ±70 V per line and between them, with its own isolated 5 V supply. No supply chosen; the last one was 10 mm tall. TI's isolation limit: 1.79 W at 69.9 °C/W or 1.25 W at 100 °C/W, both at 25 °C, by package |
+| Clamp | none, and none gets added. The Loon's comment that there is one is wrong and gets fixed |
+| Terminators `R51`, `R52` | sized for 0.8 W each for good; 0402 today. Nothing sensitive beside them, because at 0.30 to 0.42 A they may burn open |
+| `C35` | 100 V instead of 50 V |
+| Static | 8 kV contact (IEC 61000-4-2), on the chip alone. It puts about 120 V on the 10 nF |
+
+**Both boards** stop sending after such a fault and don't retry at once. That only saves heat; safety doesn't depend on it.
+
+## Open
+
+1. nerv: a half-dead `U31` that draws less than its fuse needs.
+2. nerv: what a dead `U31` passes to the CAN controller `U20` and the 3.3 V.
+3. If hart's 10 kΩ breaks open, CAN may go on working and nobody notices. That is on the safe side.
+4. The CAN chips' own current above 40 V: TI gives no figure.
+5. Which XT90 contacts mate first. The Amass sheets we have don't say.
+6. Where `S1` to `S4` sit on the AS150U. `S3` and `S4` should go beside minus, because they are joined to it in the plug.
+7. nerv's ports 1 to 4 have the same problem and would get the same change. What the motors' own CAN inputs stand is unknown.
+
+## Before the first build
+
+**multisim:**
+- plus on one line and on both, also with a terminator open
+- half plugged, minus open: nerv's ground can rise towards plus
+- hart's trip opening, a load dropping off, and a stop while a line is bridged
+- braking with `Q1` shorted and hart's FETs off
+- a shorted and a half-dead chip, on each side
+- normal bus levels at 250 kbit/s with hart's 10 kΩ and 10 nF
+
+**Bench:** the same through a current-limited supply, the chips' current at 50 V, and CAN with hart's 10 kΩ open.
+
+Sheets: TI SLLSFF7B (`ISOW1044`), SLLSF09F (`ISO1042`), SLLSES7D and SLLSES9D (TCAN1042HGV), Nexperia PESD2CANFD24LT-Q (2022-07-19).
