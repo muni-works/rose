@@ -48,7 +48,40 @@ The limits are fixed here first, so that the result can't move them. `Q2` and `Q
 - **Why the third doesn't help:** the transistor with the lowest threshold carries nearly all the current while it opens. The sheet allows 2.2 to 3.8 V. Matched thresholds aren't something we may rely on (coordinator).
 - **Decided (coordinator):** two transistors, `Q59` goes, room for at least twice today's input clamps. `D72`, `C166` and the transistor type stay open. If nothing passes, the circuit changes, not the limits above.
 
+### What rests on the 5 nH runs (for audit, 2026-12-22)
+**Every breaker run up to today, multisim's and nerv's own, had 5 nH in the path from the source through the freewheel diodes to ground.** audit has withdrawn every pass based on them. New runs: 10 nH has to pass, 20 is the check. Limits unchanged: 90 V drain to source, 125 °C, share 0.70, `SRC` with 3 V of room to -30.
+
+**How it was sorted:** nerv's private copy of the model, 16 runs, 58.1 V, 14 clamps, `C1` 2 uF, trip 162 A, -10 and 125 °C, 0 and 64 A, at 5, 10 and 20 nH. `SRC` matches multisim's figures within 1 V. Not confirmed by multisim.
+
+**1. Withdrawn, not passed**
+
+| What | Old figure | |
+|---|---|---|
+| Drain to source, all cases | 82.1 to 89.8 V: intact, one string open, one clamp missing, both, two strings open, `C1` 2 uF | goes up with the inductance, 100 V when cold |
+| `SRC` of `U2` | "-26.4 V", hot only | -37 V when cold, even at 5 nH |
+| Share of the transistors, all cases | 0.58 to 0.69 | hot and intact 0.59 at 5 nH, 0.60 at 10, **0.69 at 20.** The old worst cases had 0.66 to 0.69 already |
+| What followed from the share | trip window 132 to 162 A, at most 0.35 us of delay, choke down to 70 %, shorted strike diode 0.61 | the upper end of the window and the delay, not the lower end |
+| Broken gate line | broke earlier (86.6 V, 0.58), at the same moment (exception "A"), strike at each pad (0.62), gate broken at the transistor with hart's trip | all four |
+| Number of clamps and strings | 14 clamps, four strings, "10 still pass", clamps up to 24 mm away | may stay as the plan, isn't shown |
+| `C1` | 2 uF, fitted twice | as above |
+| Bench test 37 | at most 4.5 V at 90 A | the mark comes from these runs. The test also measures only the drop, **not the inductance** |
+| Working layout | strings 0.1 to 12.6 mm from the choke | the places were chosen for the drop, not for the inductance |
+
+**2. Not affected, by these runs:** the freewheel path does nothing until the breaker opens.
+- Highest `VIN`: 83.3 V at 5 nH, 83.4 at 20. So everything that only depends on `VIN` keeps its figures (clamp energy, 100 V parts on `VIN`).
+- When it trips and at what current: the same to 0.01 us and 1 A. So the lower end of the window, 107 A of normal use and `TRIP_ORDER.md` rows 1 to 11 stay. In row 12 only the tripping stays, not "both within their limits".
+- Short in a limb: the breaker stays closed, no current in the freewheel path. So the port chips' supply filter and "motor bus gone" stay as audit decided them.
+- Closing onto a dead short: the breaker never turns on.
+- Heat, losses, `F1`, inrush at the ports, sharing of the bus clamps: no opening breaker in them.
+
+**3. Not known, *asked of multisim*:** everything where the current stops in another way.
+- **An ordinary stop under load** (stop button, latch, 28 and 64 A). `U2` switches off more slowly there, but it happens far more often than a short. Never looked at for `SRC`.
+- hart's trip or `F1` opens while nerv's breaker stays on (`TRIP_ORDER.md` rows 13 and 14).
+- The plug opens for a moment under load (rows 6 to 10): the current figures stay, `SRC` was never read.
+
 ### A new input breaker, *proposed* 2026-12-22 (nothing drawn)
+**Voltage and share figures below are withdrawn, see the list above.**
+
 multisim ran today's circuit with every delay and up to 16 clamps (`bedc22b`): **no version passes everything.** 47-100 pF at `C166` with 6 to 8 clamps passes a short while running, but only because `C1` makes it trip early; closing onto a short fails in all 24 cases; ripple trips it at every delay.
 
 Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.

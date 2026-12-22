@@ -57,7 +57,7 @@
   - **Limb ports:** the 22 nF at the gate keeps the transistors half on when a port opens into a dead short, 6 to 26 times over their safe area (multisim, predicted for the planned part, likely for the drawn one). Switching on into a dead short fails too, at every speed tried. Planned: a resistor at the 22 nF, and a small test current; no port closes fully before that test has passed. The cases left over will be named.
   - **Seat check:** switches the neck ports off too slowly, a short break may not latch, a processor pin can override it, and a hot board with a hung processor may keep port 5 on. Fix on paper, see `VALUES.md`. **Before ordering:** Nexperia's BAT46WJ sheet, leakage at the board's highest temperature.
   - **Neck power pins** (gryp): each has its own pad now, so a dead one can be found at the start. One that dies while running isn't seen until the next start.
-  - **Input breaker, new circuit:** options A and B both failed in simulation (multisim 2026-12-22). A changed A is being simulated, see `VALUES.md`. **No order without a breaker that passes.**
+  - **Input breaker, new circuit:** options A and B both failed in simulation (multisim 2026-12-22). **The later version isn't passed either:** audit withdrew all passes, see `VALUES.md`, "What rests on the 5 nH runs". **No order without a breaker that passes.**
   - **Input breaker:** opening into a dead short exceeds the safe area of `Q2`/`Q3` with a short battery lead (multisim, predicted: up to 1.6 against 0.7 allowed). `D72` holds them half on. Options are with multisim.
   - **`J1` CAN lines:** not safe against pack voltage. An isolated CAN chip is decided for the next round.
 
