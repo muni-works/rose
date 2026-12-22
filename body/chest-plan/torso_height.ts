@@ -37,7 +37,7 @@ for (const extra of [0, 10, 20, 30, 40]) {
   const widest = (from: number, to: number) => { let r = 20; while (r < 60 && air(r + 0.25, from, to) >= 5) r += 0.25; return 2 * r }
   console.log(`   ${extra}: chuk 78: ${f(air(39, -20, 0))}, motor 50: ${f(air(25, -30, 0))} | widest with 5 mm air at 0..-10: ${widest(-10, 0)}, -10..-20: ${widest(-20, -10)}, -20..-30: ${widest(-30, -20)}`)
 }
-const TORSO = 65
+const TORSO = 65 // the neck plate goes 20 higher than that: add 20 to the height and to the space above the battery, see "extra" 20 in 4
 console.log('5. total height with skul\'s neck, chuk level with the plate, torso +65:', 571.5 + 400 + TORSO)
 const z0 = 206 + TORSO + 29.5 - TORSO - 206 // axis under the chuk's top face
 console.log('   shoulder motor\'s highest point over the chuk\'s top face:', f(Math.max(...motor.map((q) => q[2])) - z0), '| nearest to the middle, at that height under/over the face:', [8, 4, 0, -5, -10, -15, -20, -25, -30].map((h) => `${h}: ${f(Math.min(...motor.filter((q) => Math.abs(q[2] - z0 - h) <= 1).map((q) => q[1])))}`).join('  '))
