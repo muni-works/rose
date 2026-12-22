@@ -1,4 +1,4 @@
-;; badj (85 x 56 mm, 2-layer) — recessed matte 2.13" BWR E-Ink badge for Rose.
+;; badj (85 x 56 mm, 4-layer) — recessed matte 2.13" BWR E-Ink badge for Rose.
 ;; Option A locked with nerv PR #11 (2026-12-20): separate HAT on 15.0 mm M3 standoffs
 ;; or remote GH-8 carrier via J1. Zero exterior controls; hidden service-bay JP_STOP & SW_PWR.
 ;; Spec: SPEC.md, ../STANDARD.md. Core parts: BOM.md.
@@ -58,14 +58,16 @@
 [cfp "C2" "1u 10V" C0603 "+3V3" "GND"]
 
 ;; ==== MCU: STM32G031K8T6 (LQFP-32, internal 64 MHz RC, I2C1 target 0x3C -> SPI1 E-Ink) ====
+;; Pin mux (DS12992 AF table): EPD_SCK PA5 = SPI1_SCK AF0, EPD_MOSI PA7 = SPI1_MOSI AF0 (CS on PA3 is
+;; software NSS); I2C_SCL PB6 = I2C1_SCL AF6, I2C_SDA PB7 = I2C1_SDA AF6. PA13/PA14 stay SWD;
+;; PC14/PC15 (LSE) unused; PA14-BOOT0 pin untouched. PA4, PA15, PB3 now unused.
 ;; Pull-ups for I2C_SDA / I2C_SCL / PANEL_INT live on nerv (do NOT populate here).
 [part "U1" "MCU_ST_STM32G0:STM32G031K8Tx" "STM32G031K8T6 (I2C 0x3C)" "Package_QFP:LQFP-32_7x7mm_P0.8mm"
   #["4" "+3V3" "5" "GND" "6" "NRST"
     "7" "EPD_BUSY" "8" "EPD_RST" "9" "EPD_DC" "10" "EPD_CS"
-    "11" "EPD_SCK" "12" "NC_U1_12" "13" "EPD_MOSI"
-    "14" "ARM_STAT" "15" "PANEL_INT"
+    "12" "EPD_SCK" "13" "ARM_STAT" "14" "EPD_MOSI" "15" "PANEL_INT"
     "24" "SWDIO" "25" "SWCLK"
-    "26" "I2C_SCL" "27" "I2C_SDA"]]
+    "30" "I2C_SCL" "31" "I2C_SDA"]]
 [c "C12" "100n" "+3V3" "GND"]
 [c "C13" "4.7u" "+3V3" "GND"]
 [c "C14" "100n" "NRST" "GND"]
@@ -111,7 +113,7 @@
 [part "H3" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
 [part "H4" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
 
-;; ==== board outline (85 x 56 mm, 2-layer, 1.6 mm matte black) ====
+;; ==== board outline (85 x 56 mm, 4-layer, 1.6 mm matte black) ====
 [EcadBoard 0.0 0.0 85.0 56.0 2.0 1.6 4.0]
 
 ;; ==== locked placement (F.Cu = display face, B.Cu = MCU/power/J2 facing nerv) ====
@@ -120,7 +122,7 @@
 [EcadPlace "H3" 3.50 52.50 0.0]
 [EcadPlace "H4" 81.50 52.50 0.0]
 
-;; Remote GH-8 harness receptacle (top edge, clear of key slot & J2) + ESD TVS arrays
+;; Remote GH-8 harness receptacle (top edge, clear of J2) + ESD TVS arrays
 [EcadPlace "J1" 52.00 3.80 180.0]
 [EcadPlaceBack "U5" 49.00 9.80 0.0]
 [EcadPlaceBack "U6" 55.50 9.80 0.0]

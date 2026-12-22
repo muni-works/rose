@@ -1,6 +1,6 @@
 # badj v0.1 specification — recessed matte E-Ink badge (no exterior controls)
 
-Status: Option A locked by Cam & `nerv` (2026-12-20, `nerv` PR #11 frozen). Pending board rename before `.loon` schematic capture. Supersedes v0.1.
+Status: Option A locked by Cam & `nerv` (2026-12-20, `nerv` PR #11 frozen). Board renamed to `badj`; `.loon` schematic capture and routing complete (v0.1, 4-layer).
 
 ## Design
 
@@ -40,7 +40,8 @@ Status: Option A locked by Cam & `nerv` (2026-12-20, `nerv` PR #11 frozen). Pend
 
 ## Mechanical datums (if kept separate)
 
-- Outline: 85.0 × 56.0 mm, 4 mm corner radius, 4 × 2.5 mm key slot on top edge (`STANDARD.md`).
+- Outline: 85.0 × 56.0 mm, 2.0 mm corner radius, no key slot on v0.1.
+- Stackup: 4 layers (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`), 1.6 mm FR-4, 1 oz copper, matte black solder mask, orange silkscreen, ENIG; min trace/clearance 0.15 mm, via 0.45/0.25 mm (`fab/FAB_README.md`).
 - `H1–H4`: M3, Ø3.2 mm drill, Ø5.2 mm GND pad at `(3.5, 3.5)`, `(81.5, 3.5)`, `(3.5, 52.5)`, `(81.5, 52.5)`.
 - Standoffs: 15.0 mm M3 (14.0 mm fallback).
 - **B.Cu keepout:** keep clear of tall parts over `nerv` `J1` XT90 (~12 mm), `C7` (10.5 mm), and `J11` RJ45 magjack (~13–14 mm along top edge).
