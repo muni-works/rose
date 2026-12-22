@@ -10,6 +10,10 @@ const RAILS: [string, number, Rect[]][] = [
   ['today: 5052 bent, both lips inward 14', 193, [[-46, 46, 0, WEB], [-46, -42.825, WEB - 14, 0], [42.825, 46, WEB - 14, 0]]],
   ['same without the rear lip', 193, [[-46, 46, 0, WEB], [42.825, 46, WEB - 14, 0]]],
   ['proposal: 6061-T6 milled, front lip 4 thick, 14 outward', 276, [[-46, 44, 0, WEB], [40, 44, WEB, 14]]],
+  // Chest E: nerv's board needs the right rail to end at x 30 over its whole height. No lip outward there (capacitor 4). Row by row: alone, then with the 2 mm front plate screwed on as its lip.
+  ['chest E, ends at x 30, no lip', 276, [[-46, 30, 0, WEB]]],
+  ['the same, front plate as its lip, 40 mm of it counted', 276, [[-46, 30, 0, WEB], [28, 30, -40, 0]]],
+  ['the same, 5 mm thick', 276, [[-46, 30, 0, 5], [28, 30, -40, 0]]],
 ]
 const section = (rects: Rect[]) => {
   const area = (r: Rect) => (r[1] - r[0]) * (r[3] - r[2])
@@ -26,8 +30,10 @@ const section = (rects: Rect[]) => {
   return { A, cx, cy, Ix, Iy, Ixy }
 }
 const withHole = (rects: Rect[]) => rects.flatMap((r) => (r[0] < -22 && r[1] > 22 ? [[r[0], -22, r[2], r[3]], [22, r[1], r[2], r[3]]] : [r]))
+// node rail.ts closed: without the hole, for a motor that sits 7 mm further out
+const closed = process.argv[2] === 'closed'
 for (const [name, strength, rects] of RAILS) {
-  const cut = withHole(rects)
+  const cut = closed ? rects : withHole(rects)
   const s = section(cut)
   const moment = (below * above) / L // per newton
   let stress = 0
