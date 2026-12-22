@@ -1070,3 +1070,11 @@ So the cell's parts make 0.16 to 0.22 Nm. **Without the cell 0.3 is likely met, 
 | Give at 20 N, lying | 19 / 26 mm | 16 / 21 mm |
 
 Upright 2 to 4 mm of give are enough, lying down no cover does it.
+
+**47 or 55: picture with the coordinator for Cam (22 December).** Desk base 56 for both (gryp): at 55 the motor stays as deep as at 47, stem 8 longer, about 155 MPa. Cam keeps the cell in the head. No figure for the build is drawn before Cam answers. audit: the hand's unit is inches, 37 could be up to about 40.
+
+**Soft cover at 55 (`collar55.rs`), nod axis 72 over the skin, 30 down and 16 back, low collar:** shortest straight length 37.6 in front, 44.4 at the back. Less 2.8 of tolerance, 8 for folds (guess) and 16 for a finger, 10.8 of give are left in front, 7 needed (hart, 15 degrees of lean). At 47 it was about 1. Highest hard part, the cap: 35.9 to the head, 33 after tolerance.
+
+**Closer than 27 mm to the nod axis (bars, stem): idea, not drawn.** A smooth round shield about r 30 round the nod axis, fixed to the stem. The head's floor glides past it with a gap of about 1 mm that never closes, so a finger outside is pushed along but not squeezed. Room by boxes: about 3 mm to the second board, 1 to the SSD. Outside r 30 the soft cover does the rest. The wedge at the stem below the shield stays for the cover.
+
+**Weights, where they come from:** shell 183 and base 23 g from the files' volume (solid). Nod motor 243 from sellers' sheets, does not nod. Tray 120 and gas way 80 from area by hand. Cell about 40 from hart. Everything else guessed: frame 76, head board 66, cameras 40, wires 35, module 35, screws and foam 33, speaker 30, fan and holder 30, heatsink 25, wall 20. Nothing weighed.
