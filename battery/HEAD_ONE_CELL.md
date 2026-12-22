@@ -20,7 +20,7 @@ Coordinator, 2026-12-22. **The head is built so that it works fully without the 
 | start on neck or base | nogn's board has to start from the 48 V alone, with nothing on our contact. Yes by the drawing, bench row 126 shows it |
 
 **So that nobody fits a cell into an empty bay by accident:**
-1. **A block fills the bay,** screwed from inside, marked "no battery, don't open". No loose cell fits beside it. skul agrees (2026-12-22): a closed aluminium box, 25 × 79 × 32 mm, 1.5 mm walls, about 40 g like the cell. **Welded or glued shut for good,** because an 18650 would fit inside it. It touches only the steel, no wire and no other metal.
+1. **A block fills the bay,** screwed from inside, marked "no battery, don't open". No loose cell fits beside it. skul agrees (2026-12-22): a closed aluminium box, 25 × 79 × 32 mm, 1.5 mm walls, about 40 g like the cell. **Welded or glued shut for good,** because an 18650 would fit inside it. It touches only the steel, no wire and no other metal. **Its weight is on purpose, don't save it (Coordinator):** balance and the figures for falls then hold for the head with and without a cell. The weight of our board still has to be added, once it's known.
 2. **Our board, its leads and the plug for them aren't fitted.** Not only unplugged. nogn's pads for us (`J14`) stay unsoldered and covered.
 3. **No holder, no bare 18650 clip,** ever. The later cell comes only as a finished unit with its board and a plug of its own shape. No shop cell fits.
 4. **nogn's `Q15` and its chip `U15` aren't fitted.** So there's no path for our 11 V at all, whatever a program does.
@@ -85,6 +85,7 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
   - **nerv's start test pulls the loop too. That must not make the head dark after a swap,** when it's just been put on a neck and lives from the cell. **Proposal: we only act after about 20 ms, and nerv's test is shorter.** 25 W for 20 ms are half a joule. How long the test is: nogn and nerv.
   - **Arming again:** only with both neck switches at "seated" and the loop whole, by an edge from our processor, so a stuck pin can't hold it armed. Never in the hand.
   - The loop is tested at every start on the neck.
+  - **Must be closed before anybody is shown a swap (Coordinator, 2026-12-22), not only before shipping. Tested by really putting a head on a neck,** not only in the drawing: many times, slowly, fast and crooked, on a robot that's running and on one that's just starting. The head stays on each time, also a minute later. With a cell only after the rule in 6i allows it; before that on the bench with a supply in the cell's place.
 - **The timer starts again each time the current drops below the limit.** A part that burns in pulses can last longer.
 - **A part burning under about 21 W isn't seen here at all.** For that there's only the line with heat sensors on nogn's board. **So it has to be drawn and tested, it's not an extra.**
 - **Overload:** the converter then gives what it can, the voltage sags, nogn's board switches off under 7.15 V.
