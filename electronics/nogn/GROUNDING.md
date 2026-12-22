@@ -16,7 +16,6 @@ Rule (coordinator, 2026-12-22): the robot's metal frame meets pack minus at one 
 | Microphone board | yes, `J20` | its screws need plastic or an insulated hole |
 | Fan and its sensors | fan minus and the sensors' ground | the housing's material isn't checked. Sensors get an insulating cover |
 | Neck plug `J800`, pack plug | GND contacts, plastic housings | yes |
-| Mic switch `SW1` | not checked | lever and case: check the maker's drawing |
 
 **skul's answers, 2026-12-22, from the drawings:**
 

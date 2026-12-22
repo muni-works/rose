@@ -402,7 +402,7 @@ The SSD can only be changed with the board out of the frame. So a new system has
   - **A stuck, dirty or shorted button shows itself:** `D58` lights in the hole as long as the contact is closed and 3.3 V are there. The module then sits silent in recovery mode. No heartbeat and no ESTOP toggle, so the legs stay off.
   - **nerv shows "head doesn't start"** when the head has power but its loop never began to count. This also covers a dead `D58`. In the service state it stays quiet, there `D58` and the computer on the cable show it.
   - `D57` keeps 3.3 V away from the module's 1.8 V pin. The low there is about 0.3 V **[E]**, NVIDIA wants under 0.45 V (DS-10712-001 v0.4, preliminary) **[D]**. `D59` takes static from the pin.
-  - The light must not be mistaken for a microphone or camera light: **blue** (skul), under the USB-C cover, so it only shows with the cover open. Red is the microphone switch and the camera light.
+  - The light must not be mistaken for a microphone or camera light: **blue** (skul), under the USB-C cover, so it only shows with the cover open. Red is the camera light. There's no microphone switch any more (Cam, 2026-12-22).
   - Through-hole legs, so a pin can't push it off. Type is only a candidate: stock and drawing not checked.
   - **skul's first place, ASSUMED until Cam has chosen:** at the back, in the middle, low, about 49 mm height in the head's frame, below the fan. A socket in the wall with a short cable to `J11`. `SW2` and `D58` then sit beside it on the same small board, on three wires: contact, light, ground. The plug for them gets drawn once Cam has chosen.
   - The hole must not look like a microphone or a reset: a small mark, and one cover for hole and USB-C if that works (skul).

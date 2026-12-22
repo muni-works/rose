@@ -126,9 +126,9 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
 - **Gap in both fins at x 7 to 34** (approved), of which x 7 to 7.5 is lost to the screws' wider frame. Its upper end could move out by another 1 to 2 mm, skul would recalculate that.
 - **SSD upright in that gap, checked so far:** socket 4.2 mm (TE's page, nominal) from y 3.5 on, against 4.8. **Not checked, and blocking an order, until TE's drawing is there:** the socket's tolerance, the card with its chips, the screw head and the hole. The screw may move by 1 mm in y.
 - **The SSD can only be changed with the board out of the frame** (skul): behind the board there's no height to tilt the card in. Accepted by the coordinator, if a new system can go in without taking it out (`HEAD_POWER.md`, "New system without taking the SSD out") and preferably without lifting the heatsink. **The heatsink stays on the module (skul):** board, module and heatsink go in and out as one piece, so no new paste and no torque step. That holds only while the heatsink is fixed to board or module alone. **Keep it that way.** Before that, base, battery and the inside with the frame come out of the shell.
-- USB-C and microphone switch: Cam decides from skul's picture. **ASSUMED until then (skul, 2026-12-22):** USB-C and recovery pinhole at the back, in the middle, low, about 49 mm height in the head's frame, 16 mm above the underside, below the fan. A socket in the wall with a short cable to `J11`, so `J11` needn't sit at the edge but stays at KiCad x 0 to 10, near y 28. The button sits in the wall too, the board is about 25 mm away. Microphone switch at the back, low, on the robot's left (small y), with wires.
-  - **For the trial layout: skul's proposal A, ASSUMED.** Head frame / level with KiCad: USB-C y 0, z 49 / x 2.5, y 28. Pinhole y −13, z 49 / x 2.5, y 41. Microphone switch y about +30, z 49 / x 2.5, y about −2. The wall is 25 to 30 mm behind the board. The board gets one plug for USB-C and button and one for the switch, at x 0 to 10. Not drawn.
-  - **Microphone switch on a cable, before drawing it:** five wires (`MIC_ON`, +3.3 V, `MUTE_SW`, +1.8 V, ground), slow signals only. A broken `MIC_ON` wire means microphones off. **Two shorts in the cable matter:** +3.3 V to `MIC_ON` turns the microphones on although the switch says off, so ground goes between them. +3.3 V to +1.8 V would lift the module's pins over 2.3 V, so both supplies need a resistor on the board.
+- **USB-C at the back, low, for service only, under a cover** (skul, 2026-12-22: Cam didn't object). Whether it may also charge isn't answered. USB-C and recovery pinhole at the back, in the middle, low, about 49 mm height in the head's frame, 16 mm above the underside, below the fan. A socket in the wall with a short cable to `J11`, so `J11` needn't sit at the edge but stays at KiCad x 0 to 10, near y 28. The button sits in the wall too, the board is about 25 mm away. **No microphone switch** (Cam, 2026-12-22).
+  - **Place (skul's proposal A).** Head frame / level with KiCad: USB-C y 0, z 49 / x 2.5, y 28. Pinhole y −13, z 49 / x 2.5, y 41.  The wall is 25 to 30 mm behind the board. The board gets one plug for USB-C and button, at x 0 to 10. Not drawn.
+  - **Fan supply, fan plug and the two air sensors: don't place, route or order** until Cam has picked how air gets in and out (skul).
   - **USB-C cable:** USB 2.0 only, 100 mm or less, shielded, data pair twisted **[E]**. Socket shell and shield are the board's ground and may not touch frame, ball or neck.
 - `J12` is gone, see `MODULE_FIT.md`. The pack leads leave over x 85, at y 6 to 28.
 
@@ -138,7 +138,14 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
 
 **`D64`,** the third clamp, needs another SMC place right beside `D39` and `D47`, about 60 mm² **[E]**, on the same copper.
 
-**Keep free beside `U811`:** about 40 mm² for `U51`, `L6`, `C981`, `C982` and `R1089` to `R1093` **[E]**. Place them now, all but `R1089` stay unfitted. `R1089` and `R1090` share the pad at `U811`, so only one can be soldered.
+**Keep free beside `U811`:** about 40 mm² for `U51`, `L6`, `C981`, `C982` and `R1089` to `R1093` **[E]**, confirmed by the coordinator. Place them now, all but `R1089` stay unfitted. `R1089` and `R1090` share the pad at `U811`, so only one can be soldered.
+
+**`U811`** is a TPS7A91 now, 2.5 × 2.5 mm with six vias, `C817` right at its output, `C818` at its input. About 10 mm² more than before **[E]**.
+
+**Mounting pads** (coordinator, 2026-12-22, after a track on such a pad was found on the nx-hat). `U1`, `J20`, `J21`, `J30`, `J31`, `J60`, `J701` and `J11`'s shell tabs are on GND in the source now. `SW2`'s two posts have no pad name and so no net.
+
+- **Tried in KiCad 10.0.9 on a copy:** a +3V3 track from a +3V3 pad onto each of the 22 pads. **All 22 reported as `shorting_items`.** To repeat after the placement.
+- **A trap for everybody who tests this:** a loose track that isn't tied to a pad of its own net gets no report on a GND pad. `kicad-cli` gives it the pad's net when it loads the board. On a pad without a net it is reported. So tie the test track to a real pad. A routed track always is.
 
 **`R838` and `R839`:** 2512 now, about 28 mm² each **[E]**. Nothing within 3 mm; no connector, sensor or electrolytic capacitor within 5 mm.
 

@@ -29,8 +29,9 @@
 [let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
 
 ;; ======================================================================= module
+;; Mounting pads (MP) of U1, J20, J21, J30, J31, J60 and J701 are on GND. Without a net a router may not see them (coordinator, 2026-12-22). SW2's two posts have no pad name and stay without one.
 [part "U1" "nxhat:SODIMM260_ORIN" "TE 2309411-1, 8.0 mm socket for a Jetson Orin NX module (BYO)" "nxhat:SODIMM-260_Jetson_P3768bound"
-  #["1" "GND" "102" "GND" "107" "GND" "113" "GND" "119" "GND" "125" "GND"
+  #["MP" "GND" "1" "GND" "102" "GND" "107" "GND" "113" "GND" "119" "GND" "125" "GND"
     "129" "GND" "13" "GND" "132" "GND" "135" "GND" "138" "GND" "14" "GND"
     "141" "GND" "144" "GND" "146" "GND" "147" "GND" "152" "GND" "153" "GND"
     "158" "GND" "159" "GND" "164" "GND" "165" "GND" "170" "GND" "171" "GND"
@@ -51,7 +52,7 @@
     "140" "PCIE_TX1_N" "142" "PCIE_TX1_P" "148" "PCIE_TX2_N" "149" "PCIE_RX2_N" "150" "PCIE_TX2_P" "151" "PCIE_RX2_P"
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG" "205" "LATCH_TX" "203" "HB_COUNT_1V8" "233" "SHUTDOWN_REQ"
-    "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "DOCK_OFF" "128" "PD_IRQ"
+    "218" "DESER_PWDN_1V8" "127" "DOCK_OFF" "128" "PD_IRQ"
     "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "99" "PACK_TX" "120" "CHG_FAST_1V8" "97" "TRIP_OK_1V8" "130" "CHG_TOG" "228" "CHG_ON_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
     "217" "MODULE_ID" "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
@@ -177,7 +178,7 @@
 [flag "PF4" "V12"]
 
 ;; ideal-diode OR: V12 (dock / nerv VBAT) and charger VSYS -> VSYS_OR. LM74700 (SNOSD17), N-FET source on ANODE.
-[part "U4" "Power_Management:LM74700" "LM74700QDBVRQ1" "Package_TO_SOT_SMD:SOT-23-6"
+[part "U4" "Power_Management:LM74700" "LM74700QDBVRQ1" "nxhat:SOT-23-6_Pad0.55"
   #["6" "V12" "4" "VSYS_OR" "5" "OR1_G" "3" "V12" "1" "OR1_CAP" "2" "GND"]]
 [cfp "C24" "220n 25V X7R" C0603 "OR1_CAP" "V12"]   ;; TI wants 100 nF real (audit)
 [part "Q3" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
@@ -335,7 +336,7 @@
 [c "C970" "2.2n 50V" "F3_ITMR" "GND"]
 [flag "PF8" "+3V3"]
 
-;; +1V8 for the module-side IO of the translators, mute status, fan tach
+;; +1V8 for the module-side IO of the translators, fan tach
 ;; Two in series: the module's 1.8 V pins take 2.3 V at most (NVIDIA DS-10712-001 v0.4, table 27). U9 shorted from IN to OUT leaves U50's 2.12 to 2.19 V, U50 shorted leaves U9 in control.
 ;; A cut like U47 would switch on and off here, because +1V8 falls after it. TPS7A91 (SBVS282A): 1 A, 1 % from -40 to 125 C, at most 200 mV of drop at 1 A.
 ;; No chip with a bias pin here: shorted inside, it would pass 3.3 or 5 V to +1V8 around U50.
@@ -414,11 +415,11 @@
 ;; JST-PH, and (2) takes the pack's protected output VBAT into VSYS_OR through an ideal diode. Pack talks SMBus on
 ;; Pack rev C (hart SKUL-PACK.md): XT30(2+2) pin 1 VBAT, 2 GND, S1 PACK_CHG in (<= 2 A), S2 HDQ (BQ34Z100-G1, 3.3 V,
 ;; 10k pull-up here). HDQ -> module GPIO09 (pin 211) through a FDV301N open-drain shifter. Pack wakes on S1 or its button.
-[part "U17" "Power_Management:LM74700" "LM74700QDBVRQ1 PD->CHG" "Package_TO_SOT_SMD:SOT-23-6"
+[part "U17" "Power_Management:LM74700" "LM74700QDBVRQ1 PD->CHG" "nxhat:SOT-23-6_Pad0.55"
   #["6" "VBUS_PD" "4" "CHG_VIN" "5" "OR3_G" "3" "VBUS_PD" "1" "OR3_CAP" "2" "GND"]]
 [part "Q18" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
   #["4" "OR3_G" "1" "VBUS_PD" "2" "VBUS_PD" "3" "VBUS_PD" "5" "CHG_VIN"]]
-[part "U18" "Power_Management:LM74700" "LM74700QDBVRQ1 dock->CHG" "Package_TO_SOT_SMD:SOT-23-6"
+[part "U18" "Power_Management:LM74700" "LM74700QDBVRQ1 dock->CHG" "nxhat:SOT-23-6_Pad0.55"
   #["6" "V12" "4" "CHG_N12" "5" "OR4_G" "3" "V12" "1" "OR4_CAP" "2" "GND"]]
 [part "Q19" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
   #["4" "OR4_G" "1" "V12" "2" "V12" "3" "V12" "5" "CHG_N12"]]
@@ -582,7 +583,7 @@
 ;;   ;; with 1 k here and 1 k in the pack (hart) a low reaches 0.28 V; with 10 k pull-ups it was 0.73 V, too high for 1.8 V
 [part "D17" "Device:D_Zener" "SMBJ15A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMB" #["1" "VBAT" "2" "GND"]]
 ;; pack VBAT -> VSYS_OR ideal diode
-[part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "Package_TO_SOT_SMD:SOT-23-6"
+[part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "nxhat:SOT-23-6_Pad0.55"
   #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "U15_EN" "1" "OR2_CAP" "2" "GND"]]
 ;; Start test of Q15 (tools/latch_rules.rs, Start::Pack): TEST_HOT2 high turns U15 off through Q62 and loads VSYS_OR with R995 + R998, 2.8 mA. A good Q15 then drops 0.35 to 0.7 V in its body diode, a shorted one nothing.
 ;; EN comes from VSYS_OR, not VBAT: a pack plugged in fills VSYS_OR through the body diode, that turns U15 on. So there is no path from VSYS_OR's 21.5 V to the pack. EN takes 65 V. Q62 stuck on: Q15 stays off, the test sees that too.
@@ -600,19 +601,15 @@
 [cfp "C790" "220n 25V X7R" C0603 "OR2_CAP" "VBAT"]   ;; TI wants 100 nF real (audit)
 [flag "PF14" "VBAT"]
 ;; ======================================================================= head peripherals
-;; mic mute: DPDT slide. Pole A drives U20's ON (XVF3800 power), no GPIO in the path.
-;; Pole B reports to a module GPIO through 1k (read-only status). Muted = unpowered.
-[part "SW1" "nxhat:SW_DPDT" "mic mute DPDT slide" "Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN"
-  #["2" "MIC_ON" "1" "+3V3" "5" "MUTE_SW" "4" "GND" "6" "+1V8"]]
-[r "R110" "100k" "MIC_ON" "GND"]
-[r "R111" "1k" "MUTE_SW" "MUTE_STATUS"]
-;; TPS22810 (SLVSDH0), 20 V, same pins as the TPS22918 used before, which takes only 6 V: a fault in U6 lifts +5V to 6.0 V or more for an instant (audit). A U20 shorted that way would also have switched the muted microphones on. ON needs 1.3 V, gets 3.3 V.
+;; Microphones always on with +3V3: no switch (Cam, 2026-12-22), so nothing mutes them in hardware. R110 holds U20 on.
+[r "R110" "100k" "+3V3" "MIC_ON"]
+;; TPS22810 (SLVSDH0), 20 V, same pins as the TPS22918 used before, which takes only 6 V: a fault in U6 lifts +5V to 6.0 V or more for an instant (audit). ON needs 1.3 V, gets 3.3 V.
 [part "U20" "nxhat:TPS22918" "TPS22810DBVR" "Package_TO_SOT_SMD:SOT-23-6"
   #["1" "+5V" "3" "MIC_ON" "2" "GND" "6" "MIC_5V" "5" "MIC_5V"]]
 [c "C110" "1u 10V" "+5V" "GND"]
 [cfp "C111" "1u 10V" C0402 "MIC_5V" "GND"]
-[part "J20" "Connector_Generic:Conn_01x04" "XVF3800 mic array USB (5V D- D+ GND)" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
-  #["1" "MIC_5V" "2" "XVF_DN" "3" "XVF_DP" "4" "GND"]]
+[part "J20" "Connector_Generic_MountingPin:Conn_01x04_MountingPin" "XVF3800 mic array USB (5V D- D+ GND)" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
+  #["1" "MIC_5V" "2" "XVF_DN" "3" "XVF_DP" "4" "GND" "MP" "GND"]]
 
 ;; 2 x MAX98357A I2S class-D (19-6779 rev 13). SD_MODE from AMP_ON, 1.8 V, over the internal 100k: 2.2k = 1.73 V or more -> left (over 1.5 V);
 ;; 69.8k = 1.00 to 1.13 V -> right (0.825 to 1.245 V). Under 0.08 V = off. GAIN_SLOT open = 9 dB.
@@ -626,8 +623,8 @@
 [r "R112" "2.2k" "AMP_ON" "AMPL_SD"]   ;; also limits the current into the pin while 5 V is missing
 [cfp "C112" "10u 10V" C0603 "+5V" "GND"]
 [c "C113" "100n 16V" "+5V" "GND"]
-[part "J21" "Connector_Generic:Conn_01x04" "speakers L+R (L+ L- R+ R-), GH 1 A/pin: 2x 3 W into 4 R = 0.87 A rms" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
-  #["1" "SPKL_P" "2" "SPKL_N" "3" "SPKR_P" "4" "SPKR_N"]]
+[part "J21" "Connector_Generic_MountingPin:Conn_01x04_MountingPin" "speakers L+R (L+ L- R+ R-), GH 1 A/pin: 2x 3 W into 4 R = 0.87 A rms" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
+  #["1" "SPKL_P" "2" "SPKL_N" "3" "SPKR_P" "4" "SPKR_N" "MP" "GND"]]
 [part "U22" "Audio:MAX98357A" "MAX98357AETE+ (right)" "Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm"
   #["1" "I2S_DOUT" "16" "I2S_SCLK" "14" "I2S_FS" "4" "AMPR_SD" "11" "GND" "15" "GND" "3" "GND" "7" "+5V" "8" "+5V" "17" "GND"
     "9" "SPKR_P" "10" "SPKR_N"]]
@@ -637,8 +634,8 @@
 ;; ======================================================================= common peripherals
 ;; fan: 4-pin PWM. Module PWM is 1.8 V push-pull, the fan pulls PWM up to 5 V inside: FDV301N open drain
 ;; (inverted; software inverts). Tach is open collector -> 10k to +1V8.
-[part "J30" "Connector_Generic:Conn_01x04" "fan 4-pin (GND 5V TACH PWM)" "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
-  #["1" "GND" "2" "+5V" "3" "FAN_TACH" "4" "FAN_PWM"]]
+[part "J30" "Connector_Generic_MountingPin:Conn_01x04_MountingPin" "fan 4-pin (GND 5V TACH PWM)" "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
+  #["1" "GND" "2" "+5V" "3" "FAN_TACH" "4" "FAN_PWM" "MP" "GND"]]
 [part "Q30" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23"
   #["1" "FAN_PWM_1V8" "2" "GND" "3" "FAN_PWM"]]
 [r "R120" "100k" "FAN_PWM_1V8" "GND"]
@@ -673,8 +670,8 @@
 [cfp "C137" "4.7u 10V" C0603 "+3V3" "GND"]
 
 ;; M.2 M-key 2242, PCIe x4 (PCIE0). Module TX -> 220n -> M.2 PER (card RX); M.2 PET -> module RX.
-[part "J31" "Connector:Bus_M.2_Socket_M" "TE 1-2199230-6, M.2 M-key 2230 NVMe" "nxhat:M2_M_Key_2230"
-  #["47" "PCIE_TXC0_N" "49" "PCIE_TXC0_P" "35" "PCIE_TXC1_N" "37" "PCIE_TXC1_P" "23" "PCIE_TXC2_N" "25" "PCIE_TXC2_P"
+[part "J31" "nxhat:Bus_M.2_Socket_M" "TE 1-2199230-6, M.2 M-key 2230 NVMe" "nxhat:M2_M_Key_2230"
+  #["MP" "GND" "47" "PCIE_TXC0_N" "49" "PCIE_TXC0_P" "35" "PCIE_TXC1_N" "37" "PCIE_TXC1_P" "23" "PCIE_TXC2_N" "25" "PCIE_TXC2_P"
     "11" "PCIE_TXC3_N" "13" "PCIE_TXC3_P" "41" "PCIE_RX0_N" "43" "PCIE_RX0_P" "29" "PCIE_RX1_N" "31" "PCIE_RX1_P"
     "17" "PCIE_RX2_N" "19" "PCIE_RX2_P" "5" "PCIE_RX3_N" "7" "PCIE_RX3_P" "53" "PCIE_CLK_N" "55" "PCIE_CLK_P"
     "50" "PCIE_RST" "52" "PCIE_CLKREQ" "54" "PCIE_WAKE"
@@ -704,8 +701,8 @@
 
 ;; Wi-Fi: M.2 2230 E-key on PCIE1 x1 (pins 167-175, 182/183). Intel AX210 (BT over USB not wired: BT unused).
 ;; Module TX -> 220n -> card PER; card PET -> module RX.
-[part "J701" "Connector:Bus_M.2_Socket_E" "TE 2199230-4, M.2 E-key 2230 Wi-Fi (AX210)" "nxhat:M2_E_Key_2230"
-  #["41" "PCIE1_TXC_P" "43" "PCIE1_TXC_N" "35" "PCIE1_RX_P" "37" "PCIE1_RX_N" "47" "PCIE1_CLK_P" "49" "PCIE1_CLK_N"
+[part "J701" "nxhat:Bus_M.2_Socket_E" "TE 2199230-4, M.2 E-key 2230 Wi-Fi (AX210)" "nxhat:M2_E_Key_2230"
+  #["MP" "GND" "41" "PCIE1_TXC_P" "43" "PCIE1_TXC_N" "35" "PCIE1_RX_P" "37" "PCIE1_RX_N" "47" "PCIE1_CLK_P" "49" "PCIE1_CLK_N"
     "52" "PCIE1_RST" "53" "PCIE1_CLKREQ" "55" "PCIE_WAKE" "56" "WIFI_WDIS1" "54" "WIFI_WDIS2"
     "2" "+3V3_M2" "4" "+3V3_M2" "72" "+3V3_M2" "74" "+3V3_M2"
     "1" "GND" "7" "GND" "18" "GND" "33" "GND" "39" "GND" "45" "GND" "51" "GND" "57" "GND" "63" "GND" "69" "GND" "75" "GND"]]
@@ -1055,7 +1052,7 @@
 [part "D43" "Diode:BAT54S" "BAT54S" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "HB_RUN_G" "3" "HB_RUN_P"]]
 [c "C936" "10n 50V" "HB_RUN_G" "GND"]
 [r "R963" "47k" "HB_RUN_G" "GND"]
-;; Reads the ESTOP line itself. D35 and R965 keep 48 V on the wire away from the chip. nerv pulls up with 33k (R82): with the head off 470k leaves the line at 2.96-3.1 V, nerv's limit is 2.31 V.
+;; Reads the ESTOP line itself. D35 and R965 keep 48 V on the wire away from the chip. nerv pulls up with 10k (R82, nerv.loon; 33k was planned): with the head off 470k leaves the line at 2.96 V or more, nerv's limit is 2.31 V. With R1088 on it too, SAFETY_LATCH.md.
 ;; D35 is a silicon diode for its low leakage: a BAT54S could pull the pin down through 470k when hot.
 [part "R965" "Device:R" "470k 1%" R0603 #["1" "ESTOP" "2" "HB_ESTOP"]]
 [part "D35" "Diode:BAT54S" "BAV199" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "+3V3_S2" "3" "HB_ESTOP"]]
@@ -1195,9 +1192,13 @@
 [c "C816" "100n 16V" "+3V3" "GND"]
 [cfp "C817" "10u 10V" C0603 "+1V2_SER" "GND"]
 ;; 1.2 V for VDD (internal regulator) + VTERM
-[part "U811" "Regulator_Linear:TLV75712PDBV" "TLV75712PDBVR" "Package_TO_SOT_SMD:SOT-23-5"
-  #["1" "CAM_LDO_IN" "3" "CAM_LDO_IN" "2" "GND" "5" "+1V2_SER"]]
-;; U811's input: from +1V8 through R1089, or from its own converter U51 through R1090. NEVER BOTH: U51 shorted would put 5 V on +1V8.
+;; Third TPS7A91 (SBVS282A), was a TLV75712: that one needs up to 1.05 V of headroom at 1 A and gets 0.58 V, so about 0.5 A was its end. This one needs 0.2 V at 1 A.
+[part "U811" "nxhat:TPS7A91" "TPS7A9101DSKR 1.20 V" LDO10
+  #["9" "CAM_LDO_IN" "10" "CAM_LDO_IN" "7" "CAM_LDO_IN" "1" "+1V2_SER" "2" "+1V2_SER" "3" "CAM_FB" "8" "CAM_NR" "4" "GND" "5" "GND" "6" "GND" "11" "GND"]]
+[r "R1094" "4.99k 0.1%" "+1V2_SER" "CAM_FB"]   ;; 1.18 to 1.22 V
+[r "R1095" "10k 0.1%" "CAM_FB" "GND"]
+[c "C983" "10n 25V" "CAM_NR" "GND"]
+;; U811's input: from +1V8 through R1089, or from its own converter U51 through R1090. NEVER BOTH: U51 shorted would put 5 V on +1V8. They share a pad, and tools/fit_check.ts reads the parts list.
 ;; U51 and its parts are not fitted. They're for a camera receiver that needs more than U8 can give (SAFETY_LATCH.md). 1.8 V and not 1.2: so U811 still stands between a shorted U51 and the receiver.
 [part "R1089" "Device:R" "0R 1A" R0603 #["1" "+1V8" "2" "CAM_LDO_IN"]]
 [part "R1090" "Device:R" "0R 1A DNP" R0603 #["1" "C18_OUT" "2" "CAM_LDO_IN"]]
@@ -1209,8 +1210,8 @@
 [part "L6" "Device:L" "DFE252012PD-2R2M=P2 2.2u DNP" "Inductor_SMD:L_1008_2520Metric" #["1" "C18_SW" "2" "C18_OUT"]]
 [cfp "C981" "10u 10V DNP" C0603 "+5V" "GND"]
 [cfp "C982" "22u 10V DNP" C0805 "C18_OUT" "GND"]
-[c "C818" "1u 10V" "CAM_LDO_IN" "GND"]
-[c "C819" "1u 10V" "+1V2_SER" "GND"]
+[cfp "C818" "10u 10V" C0603 "CAM_LDO_IN" "GND"]
+[c "C819" "100n 16V" "+1V2_SER" "GND"]   ;; the 10 uF U811 needs is C817, right beside its output
 ;; module 1.8 V GPIOs -> 3.3 V deser inputs
 [part "U812" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 PWDNB 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
   #["1" "+1V8" "2" "DESER_PWDN_1V8" "3" "GND" "4" "DESER_PWDN" "5" "+3V3"]]
@@ -2083,8 +2084,6 @@
 [EcadPlaceBack "C814" 65.80 28.94 0.0]
 [EcadPlaceBack "C815" 69.20 28.94 0.0]
 [EcadPlaceBack "C816" 70.06 26.42 270.0]
-[EcadPlace "C817" 71.93 26.59 270.0]
-[EcadPlaceBack "C818" 66.92 30.76 0.0]
 [EcadPlace "C819" 71.20 28.94 0.0]
 [EcadPlace "C820" 48.75 38.25 90.0]
 [EcadPlaceBack "C821" 42.50 42.25 0.0]
@@ -2500,7 +2499,6 @@
 [EcadPlace "R64" 1.65 12.57 0.0]
 [EcadPlaceBack "R65" 42.84 36.43 0.0]
 [EcadPlace "R110" 55.63 30.12 270.0]
-[EcadPlace "R111" 51.56 21.80 270.0]
 [EcadPlaceBack "R112" 34.25 37.50 270.0]
 [EcadPlace "R113" 31.80 50.92 270.0]
 [EcadPlaceBack "R120" 13.48 23.84 270.0]
@@ -2560,7 +2558,6 @@
 [EcadPlace "R879" 0.00 -600.00 0.0]
 [EcadPlace "R880" 10.00 -600.00 0.0]
 [EcadPlace "R881" -10.00 -600.00 0.0]
-[EcadPlaceBack "SW1" 3.09 12.11 270.0]
 [EcadPlace "U1" 42.50 18.43 90.0]
 [EcadPlace "U3" 34.02 30.33 180.0]
 [EcadPlace "U4" 18.68 23.55 270.0]
@@ -2582,7 +2579,6 @@
 [EcadPlace "U705" 30.00 2.50 0.0]
 [EcadPlace "U801" 39.95 28.52 0.0]
 [EcadPlace "U810" 66.44 23.48 0.0]
-[EcadPlace "U811" 67.56 29.89 0.0]
 [EcadPlace "U812" 45.69 21.77 0.0]
 [EcadPlace "U813" 58.75 20.78 0.0]
 [EcadPlace "U814" 60.00 32.60 270.0]
@@ -2764,6 +2760,12 @@
 [EcadPlace "L6" -80.00 -615.00 0.0]
 [EcadPlace "C981" -70.00 -615.00 0.0]
 [EcadPlace "C982" -60.00 -615.00 0.0]
+[EcadPlace "U811" -50.00 -615.00 0.0]
+[EcadPlace "C817" -40.00 -615.00 0.0]
+[EcadPlace "C818" -30.00 -615.00 0.0]
+[EcadPlace "R1094" -20.00 -615.00 0.0]
+[EcadPlace "R1095" -10.00 -615.00 0.0]
+[EcadPlace "C983" 0.00 -615.00 0.0]
 [EcadPlace "R1076" 100.00 -530.00 0.0]
 [EcadPlace "D56" 110.00 -530.00 0.0]
 [EcadPlace "C976" 120.00 -530.00 0.0]

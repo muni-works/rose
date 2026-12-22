@@ -20,35 +20,35 @@
   },
   "U3 pads": {
    "by": "",
-   "why": "U3: 0.26 mm. Largest difference 86 V: VWIDE to ground, 54 V in normal use, 86 V for 10 us when 48 V jumps at the plug. Pins behind a shorted U3: 54 V, U3 is dead then. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+   "why": "U3: 0.26 mm. Largest difference 86 V: VWIDE to ground, 54 V in normal use, 86 V for 10 us when 48 V jumps at the plug. Pins behind a shorted U3: 54 V, U3 is dead then. 0.5 mm wanted. The audit does not sign it. Only coating would do (0.13 mm between leads), and that has to be approved for this part first"
   },
   "U32 pads": {
    "by": "",
-   "why": "U32: 0.2 mm. Largest difference 86 V: V48F to SW_UV and VWIDE to WB_UVLO, 54 V in normal use, 86 V for 10 us when 48 V jumps at the plug. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+   "why": "U32: 0.2 mm. Largest difference 86 V: V48F to SW_UV and VWIDE to WB_UVLO, 54 V in normal use, 86 V for 10 us when 48 V jumps at the plug. 0.5 mm wanted. The audit does not sign it. Only coating would do (0.13 mm between leads), and that has to be approved for this part first"
   },
   "Q1 and Q2 pads": {
-   "by": "",
-   "why": "Q1, Q2: 0.14 mm. Largest difference 54 V: gate to source, 14 V at most while U3 works. U3 shorted inside: 54 V on the gate, the FET is dead then. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+   "by": "loon-sot",
+   "why": "Q1, Q2: 0.14 mm. Gate to source, 14 V at most while U3 works. 54 V only once U3 is shorted inside, and the FET is lost then anyway"
   },
   "U26 pads": {
-   "by": "",
-   "why": "U26: 0.15 mm. Largest difference 0 V: pads 6 and 7 carry nothing and lie between pads 5 and 8, both on L48_IN. 86 V only if one of the empty pads were grounded. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+   "by": "loon-sot",
+   "why": "U26: 0.15 mm. 0 V: pads 6 and 7 carry nothing and lie between pads 5 and 8, both on L48_IN"
   },
   "ideal diode pads": {
    "by": "",
-   "why": "U4, U15, U17, U18: 0.35 mm. Largest difference 43 V: charge pump pin to ground: U17 36 V in normal use, 43 V at the chip's own limit with USB-C at 28 V; the others 27.6 and 36.5 V. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+   "why": "U4, U15, U17, U18: 0.40 mm with pads 0.55 mm wide (own land, SOT-23-6_Pad0.55). Largest difference 43 V, charge pump pin to ground: U17 36 V in normal use, 43 V at the chip's own limit with USB-C at 28 V; the others 27.6 and 36.5 V. 31 to 50 V needs 0.4 mm, second-hand, not yet compared with the standard. Open: the land needs its record"
   },
   "load switch pads": {
    "by": "",
-   "why": "U19, U48, U814: 0.2 mm. Largest difference 33 V: slope pin to ground, 26 V in normal use, 33 V at most. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+   "why": "U19, U48, U814: 0.2 mm. Largest difference 33 V: slope pin to ground, 26 V in normal use, 33 V at most. 0.4 mm wanted. The audit does not sign it and has asked the coordinator about coating"
   },
   "U24 pads": {
    "by": "",
-   "why": "U24: 0.26 mm. Largest difference 31.5 V: slope pin to ground, 22.6 V in normal use, 31.5 V at most. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+   "why": "U24: 0.26 mm. Largest difference 31.5 V: slope pin to ground, 22.6 V in normal use, 31.5 V at most. 0.4 mm wanted. The audit does not sign it and has asked the coordinator about coating"
   },
   "J60 pads": {
    "by": "",
-   "why": "J60: 0.2 mm. Largest difference 54 V: CHUK_EN to the ground contacts beside it, 3.4 V in normal use. 54 V if a 48 V wire touches CHUK_EN in the neck. Connector type still open. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+   "why": "J60: 0.2 mm. Largest difference 54 V: CHUK_EN to the ground contacts beside it, 3.4 V in normal use. 54 V if a 48 V wire touches CHUK_EN in the neck. Connector type still open. Not to be signed: CHUK_EN gets an empty contact on each side once the connector is chosen"
   }
  }
 }

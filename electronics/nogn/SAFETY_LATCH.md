@@ -213,7 +213,7 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 
 **`U46` and `U47` with room to normal voltage:** the SSD's 3.3 V reaches 3.53 V after a full load drop (audit), the first values opened from 3.55 V. Now 21 kΩ instead of 20, and 0.1 % for the converters' own dividers.
 
-**`U20`, the microphones' switch, is a TPS22810 now:** 20 V **[D]**, same pins. The TPS22918 took 6 V. A shorted one would also have powered the microphones while muted. **Stock unknown:** none at TI, distributors not readable. Second choice with the same pins: TPS22810-Q1 (TPS22810TDBVRQ1), the car version (TI: same pins; ratings to be read before use). No other maker found with these pins.
+**`U20`, the microphones' switch, is a TPS22810 now:** 20 V **[D]**, same pins. The TPS22918 took 6 V. It's always on with +3V3: Cam wants no microphone switch (2026-12-22), so **nothing mutes the microphones in hardware.** **Stock unknown:** none at TI, distributors not readable. Second choice with the same pins: TPS22810-Q1 (TPS22810TDBVRQ1), the car version (TI: same pins; ratings to be read before use). No other maker found with these pins.
 
 **The SSD can't be saved in this fault.** M.2 allows 3.3 V ± 5 %, so 3.465 V at most, and any switch that doesn't open in normal use lets more through. No sheet read so far states an absolute limit. The SSD counts as a part that may die. It holds no safety function.
 
@@ -271,7 +271,15 @@ The table above comes from my own short calculation, multisim's runs came later.
 | `R838`, second board. The whole small board gets about 30 K warmer | about 120 °C | about 100 °C |
 | `R839`, main board | about 80 °C | about 70 °C |
 
-**`U37` is rated for 85 °C around it,** so on the second board this fault may not last. nerv has to take 48 V off when the seat level is wrong; asked. No connector, electrolytic capacitor or sensor within 5 mm of either one. The figures assume about 40 K/W from pad to board and 42 K/W for the second board. Bench row 109.
+**`U37` is rated for 85 °C around it,** so on the second board this fault may not last. **nerv switches the 48 V off, in hardware** (nerv, 2026-12-22, on paper):
+
+- **Trigger:** window comparator `U33` on nerv watches both wires. Good is 0.95 to 1.35 V on `SEAT1` and 1.50 to 1.90 V on `SEAT2`; 48 V leaves the window within a few µs.
+- **Time:** port 5's breaker gets its off signal within about 1 ms, port 6's within about 5 ms, without a program. Neither comes back by itself. nerv stores the fault and blocks arming until a person confirms, also after a power cycle.
+- **`R838` gets 3 to 4 mJ in that time,** no heat to speak of **[C]**.
+- **48 V stays only with a second fault:** a port transistor on nerv failed short, or 48 V from somewhere other than ports 5 and 6. Then the table applies and `U37` runs over its rating.
+- **If that isn't enough** (coordinator decides): a 100 V depletion FET in front of `R838`, gate to ground. It limits the current to about 0.6 mA by itself, 0.04 W **[E]**. No type chosen, no sheet read. Moving `U37` away doesn't help on a board that warms up as a whole.
+
+No connector, electrolytic capacitor or sensor within 5 mm of either one. The figures assume about 40 K/W from pad to board and 42 K/W for the second board. Bench row 109.
 
 **`U851` dying from 48 V on the Ethernet pair, what `U37` sees** (audit). `U851`'s line pins take 4 V and may see more, it's on the same +3V3_S2:
 - **It ends as a short:** `U44` limits at 0.425 to 0.575 A, +3V3_S2 falls. `U37` and both CAN chips lose their supply. The 20 kHz stop, `Q59` opens, ESTOP goes to "stop" and nerv hears nothing. In between `U37` either still works properly or its own brown-out reset holds it.
@@ -279,7 +287,17 @@ The table above comes from my own short calculation, multisim's runs came later.
 - **The jolt lifts the supply:** 100 nF charged to 54 V is 5.4 µC for each wire. Into 59 µF that's 0.09 V, 0.18 V for both. So 3.6 V at most, and 3.8 V if voltage has halved the capacitors **[C]**. `U37` takes 4.0 V. More can't come: the pair only reaches `U851` through these two capacitors. `U44` doesn't help here, the current comes in behind it.
 - **So no part added.** A lost link is on no stop path. Not covered: `C881` or `C882` already shorted, then 48 V stays.
 
-**Still over: 21 parts of 785.** New because honest figures are written now: `U6`, `U7`, `U8`, `U51` and `Q45`, see [OPEN_SIGNATURES.md](OPEN_SIGNATURES.md). `C11`, `C12`, `C28` and the feedback pins of `U9` and `U50` are gone from the list.
+**ESTOP's level with `R965` and `R1088` on it** (audit). nerv pulls up to 3.3 V with `R82`, 10 kΩ in `nerv.loon`; 33 kΩ was planned once. "Stop" needs 70 % of nerv's supply, 2.31 V.
+
+| Load on the wire | `R82` 10 kΩ | `R82` 33 kΩ |
+|---|---|---|
+| `R965` alone, normal at "stop" | 98 % | 93 % |
+| both, 235 kΩ: only with `Q800` on or shorted and `Q59` open | 96 % | 88 % |
+| both, and 5 µA of leakage **[E]** | 95 %, 3.1 V | 83 %, 2.7 V |
+
+"Stop" reads clearly as high in every case **[C]**.
+
+**Still over: 21 parts of 786.** New because honest figures are written now: `U6`, `U7`, `U8`, `U51` and `Q45`, see [OPEN_SIGNATURES.md](OPEN_SIGNATURES.md). `C11`, `C12`, `C28` and the feedback pins of `U9` and `U50` are gone from the list.
 - **"Damage after a dead chip", signed by the audit on 2026-12-22,** all eight rows count: `U3` on `DOCK_PGOOD`, `WB_RT`, `WB_SS` and `WB_COMP`; `U24`, `U8`, `U706`, `U814`. `U3` only with the software rule for "48 V good" and bench row 108.
 - **`U3` on `WB_VCC` with `C14`, and on `WB_FB`: no draft.** Nothing limits the current well: a short inside `U3` can draw up to 150 W without `U32` opening, until `U36` opens the 48 V switch after 4 s at most.
 - **`U3` and `Q2` both shorted:** 48 V flows from `U3`'s gate pin through `Q2`'s broken gate to ground. `U32` opens `Q44` for good within about 5 ms if that draws more than its limit, else `U36` after 4 s. `V12` falls to 0 through `L1` and `Q2`, `Q3` blocks, and the head runs on from its pack, or goes off without one. No high voltage gets onto `V12`: `Q1` would have to short as well.
@@ -298,7 +316,7 @@ For the audit's table `electronics/CONVERTER_FAULTS.md` (rose#195). From the cir
 |---|---|---|---|---|
 | `U706`, clock supply, from `VSYS_OR` | was up to 13.6 V on the module's `PMIC_BBAT`, for good. Now `R1076`, 10 kΩ, lets at most 1.9 mA through at 21.5 V, and `D56`, 4.7 V type, holds 5.2 V or less, cold included **[C]** | the pin 5.5 V (NVIDIA DS-10712-001 v0.4, preliminary) **[D]**, `U706` 30 V, `C795` 50 V now | clock supply too high, the head runs on | **read by the audit at `736796be`, right on paper.** Fits the sheet we have, with 0.3 V to spare. 5.0 V is the clamp's highest value at 5 mA and 25 °C, and it rises by 3.5 mV for each degree colder **[D]** (Diodes DS18004). Only 1.9 mA flow, which lowers it further. **The clock keeps running:** the clamp leaks 3 µA at most at 2 V and 25 °C **[D]**. With 50 µA for the clock the pin still has 2.0 V if heat makes that 44 µA; it needs 1.75 V. The maker gives no leakage for hot, and none for 3 V. Counts once the current sheet confirms the 5.5 V |
 | `U9`, 3.3 to 1.8 V | was 3.3 to 3.8 V, for good. Now `U50` in front makes 2.12 to 2.19 V **[C]** | the module's 1.8 V pins 2.3 V (NVIDIA DS-10712-001 v0.4, preliminary) **[D]**. `U810`: not checked, no public sheet | +1V8 up to 2.19 V, the head runs on | **two other chips since 2026-12-22, to be read again by the audit.** See below |
-| `U811`, 1.8 to 1.2 V, cameras | 1.8 V, stays. 2.19 V if `U9` is shorted too | `U810`: not checked, no public sheet | cameras lost. Neither the power cuts nor ESTOP depend on it | **not stopped. Accepted by the coordinator, 2026-12-22,** on condition that missing cameras count as a fault and end walking (`HEAD_SUPERVISOR.md`) |
+| `U811`, 1.8 to 1.2 V, cameras (TPS7A91 now) | 1.8 V, stays. 2.19 V if `U9` is shorted too | `U810`: not checked, no public sheet | cameras lost. Neither the power cuts nor ESTOP depend on it | **not stopped. Accepted by the coordinator, 2026-12-22,** on condition that missing cameras count as a fault and end walking (`HEAD_SUPERVISOR.md`) |
 | `U41`, 3.3 to 1.8 V, charging | 3.3 V, up to 3.8 V, stays. `D45` doesn't act, it's there for a lifted input | `U34`, `U35` 6.5 V **[D]**. `U19`'s EN sees it only once `R847` is fitted | nothing dies. The module's 1.61 V may no longer count as "high": the sheets want 2.0 V at 3 to 3.6 V. So charging stops, or goes on as commanded. **It can't start or stay on by itself:** without the module's toggle `U34` ends it, both inputs are pulled low | covered on paper |
 | `U26`, 48 V to the latch chip | `D37`: 5.4 V at 5 mA, 5.6 V at most at 8 mA. Behind `D22`/`D23` about 5.3 V **[C]** | latch chip `U36` **4.1 V**, comparator `U28` 7 V, `U33` 6.5 V **[D]** | see below | covered on paper for the temperature cut, **`U36` is lost** |
 | `U27`, pack to the latch chip | `D38`: 6.3 V at most at 18 mA, with its highest resistance of 60 Ω. Behind the diodes about 5.9 V **[C]** | the same. Only 0.6 V left at `U33` | see below | the same |
@@ -321,13 +339,13 @@ For the audit's table `electronics/CONVERTER_FAULTS.md` (rose#195). From the cir
     | pull-ups, `U41`, `U49`, level shifters | 10 | **[E]** |
     | +1V8 without the cameras | 4 | table below |
     | second board: `U851` | 84 | 63 + 21 **[D]** TI SNLS654D |
-    | second board: `U850` at 100 Mbit | 45 | **[E]**, maximum not read |
+    | second board: `U850` | 129 | 425 mW at 3.3 V, its highest, USB 3 included **[D]** Microchip DS00002123H, page 226, table 15-3 (copy at RS). At USB 2 and 100 Mbit typically 33 |
     | second board: `U37` at 64 MHz with its peripherals, `Y37` | 25 | 9.9 **[D]** ST for the core; the rest **[E]** |
     | second board: two CAN chips, logic side | 0.6 | **[D]** TI |
-    | **Sum without the camera receiver** | **about 300** | |
-    | **Left for `U810` and its 1.2 V, up to 80 %** | **about 500** | |
+    | **Sum without the camera receiver** | **about 385** | of that about 40 estimated |
+    | **Left for `U810` and its 1.2 V, up to 80 %** | **about 415** | the deciding figure is the receiver's own, MAX9296A sheet |
 
-    **So a bigger `U8` isn't needed.** `U44` would let the second board take up to 0.575 A, but only in a fault. Then up to 0.28 A is left for the receiver before +3V3 gives in, and that ends in "stop".
+    **So a bigger `U8` isn't needed,** if the receiver stays under that. `U44` would let the second board take up to 0.575 A, but only in a fault. Then up to 0.28 A is left for the receiver before +3V3 gives in, and that ends in "stop".
 
     | On +1V8 | mA | |
     |---|---|---|
@@ -339,9 +357,13 @@ For the audit's table `electronics/CONVERTER_FAULTS.md` (rose#195). From the cir
 
     **The place of `U9` and `U50` no longer waits for the receiver's sheet, the order does** (coordinator): until the sheet or bench row 106 is there.
   - **If the receiver needs more: `U51`, a second TPS629210 from +5V, drawn as "not fitted"** (coordinator, 2026-12-22). It makes 1.8 V for `U811`'s input only. `R1089` feeds `U811` from +1V8 today, `R1090` from `U51`. **Never both fitted,** so the two share a pad on the board. At 0.6 A it takes about 0.25 A from +5V and frees `U8`, `U50` and `U9` of 0.6 A **[E]**. The 1.8 V pins of `U810` stay on +1V8.
-    - **Why 1.8 V and not 1.2 V directly:** with `U51` shorted, `U811` still stands before the receiver and gets 5.1 V, it takes 6 V **[D]**. It would then turn up to 2.3 W into heat at 0.6 A and switch itself off. A 1.2 V converter that shorts would put 5 V into the receiver, and that one touches the module.
-    - `U6` shorted: `U51` sees 6.8 V, it takes 18 V.
+    - **Why 1.8 V and not 1.2 V directly:** with `U51` shorted, `U811` still stands before the receiver and gets 5.1 V. It takes 6.5 V in use and 7.0 V at most **[D]** (TI SBVS282A, page 4), and `U45` cuts +5V at 5.50 to 5.69 V. It would then turn up to 2.3 W into heat at 0.6 A and switch itself off. A 1.2 V converter that shorts would put 5 V into the receiver, and that one touches the module.
+    - `U6` shorted: `U51` sees 6.8 V, it takes 18 V. Shorted as well, a second fault, it passes 6.8 V to `U811` for microseconds: under 7.0 V, but over the 6.5.
+    - **Never both:** besides the shared pad, `node tools/fit_check.ts nogn.loon [parts list.csv]` stops with an error if the parts list has both, none, or only half of `U51`'s parts (audit). Run it on the list that goes to the factory.
     - About 40 mm² with coil and capacitors **[E]**, 10 more than first said.
+  - **`U811` is a third TPS7A91 since 2026-12-22,** was a TLV75712. The old one needs up to 1.05 V between input and output at 1 A **[D]** (TI SBVS322C, page 6) and gets 0.58 V, so about 0.5 A was its end. At that current it would also have reached about 135 °C with TI's 231 K/W (page 5) **[C]**.
+    - Output 1.18 to 1.22 V **[C]**. Needs 0.20 V at 1 A **[D]**, has 0.56 V.
+    - **Heat with 60 °C at the board** **[C]**: 0.27 W and 77 °C at 0.4 A, about what `U8` can spare; 0.67 W and 102 °C at 1 A. The receiver's own maximum isn't known.
   - **Heat, with 60 °C at the board and TI's 62.5 K/W:** `U50` stays under 125 °C up to 0.83 A, `U9` alone with `U50` shorted up to 0.66 A **[C]**. Above that they switch themselves off at some point: no +1V8, so ESTOP goes to stop.
   - **10 µF at each input and output, TI's minimum.** With `C63` 41 µF sit on +3V3 without extra resistance, TI allows 47 for `U8` with this coil. The other 59 µF are on the second board behind `R1052`, 0.22 Ω. **For the audit:** its last sum counted some of those in, 51 µF.
 - **`U36` over 4.1 V may die.** Then its square wave stops and the head goes off (`RUN_OK`, two switches). A dead chip could only keep the head on by still making 0.3 to 1 kHz. The temperature cut works without it.

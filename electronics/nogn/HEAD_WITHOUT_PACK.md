@@ -1,0 +1,95 @@
+# Does the head need its own battery? nogn's part
+
+For the one-page table of hart, skul and nogn (coordinator, 2026-12-22). hart's reason: hot gas from a cell needs about 14 cm² at each end for 5 Ah, about 8 cm² for the mini's P28A (rose#36). **On paper only. The board isn't changed for it.**
+
+**[D]** maker's sheet, **[C]** calculated, **[E]** estimate. **Nothing here is measured.** One board serves mini and pro with the same computer, so the figures are the same for both.
+
+## Short version
+
+- **The board runs from the neck alone today.** Any brief break in the neck then restarts the computer.
+- **Clean shutdown: 470 J for 13 s, 720 J for 20 s.** That's five capacitors of about 110 to 180 F, too big for this board.
+- **A small buffer for 1 s is enough to save files,** about 36 J, five capacitors of about 10 F. The system then has to stand a hard switch-off. It has to today as well, because the pack can cut off without warning.
+- **About 124 of 763 parts and 10 cm² of part area could go,** if USB-C stays for data only. The buffer takes some of that back.
+- **If cells stay: three LFP cells in series fit the board better than four.**
+
+## 1. Load
+
+| At the 48 V input, not charging | Realistic | Worst |
+|---|---|---|
+| Computer in the 15 W mode, taken as "idle" | 30 W | 42 W |
+| 20 W mode, the most while walking (coordinator's rule: 47 W on the 12 V side) | 36 W | 47 W |
+| 40 W mode, standing | 59 W | 71 W |
+| the same with a Wi-Fi peak | | 74 W |
+
+Loads **[E]**, converters at 93 % **[E]**, sum **[C]** (`HEAD_POWER.md`). True idle isn't known. How long a Wi-Fi peak lasts isn't known, nor are the module's own short peaks (bench row 101).
+
+## 2. The neck alone
+
+**By calculation it carries all of it, if the neck is built for 3 A.** Highest load at 36 V: 2.1 A.
+
+| Limit | Value | |
+|---|---|---|
+| nerv's port 5 | 3.45 to 3.9 A | [C] nerv, proposed. Boards of today 1.74 to 1.96 A |
+| Our input switch `U32` | from 2.2 A | [C]. At 34 V that's 58 W for certain with room, 74 W needs about 36 V |
+| Our 12 V converter | designed for 60 W, limits near 84 W | [C]. The 40 W mode's worst case needs 66.5 W, no margin |
+| Contact in the neck | **the open question** | Pins not tested at 3 A. A worn one may be good for only 1 A [E] |
+| Cable, slip ring | gauge and length not chosen; no slip ring in my papers | nerv and gryp |
+
+**A break is worse than a sag:** our capacitors last under 1 ms. The power is back 2.7 s later by the latch rules, then the computer boots. **How long that takes isn't measured.** The pack bridges such breaks today.
+
+## 3. Shutdown
+
+- **"Power is going" to "off": not measured.** Bench row 9 wants under 20 s; our plan uses 13 s.
+- **To "files are safe": about 1 s [E],** if programs save as they go and only the rest has to be written. Not measured.
+- **Shedding load first: yes.** Speakers go off without software, then the 20 W mode: **36 W at 12 V, worst case [C]**. The mode change isn't timed; the rule gives it 3 s. In the first second it may still be 58 W with the speakers and microphones off.
+- **Lowest voltage:** 34 V at the neck plug. On the 12 V side the module wants 8.0 V; I count with 9 V.
+
+**Buffer on the 12 V side,** from 12 to 9 V, 93 %, 30 % lost to age:
+
+| For | Energy | Whole buffer | Five in series, each | Size [E] |
+|---|---|---|---|---|
+| 1 s at 36 W, save files | 36 J | 1.8 F | 9 F | about 15 cm³ |
+| 1 s at 58 W | 58 J | 2.8 F | 14 F | about 20 to 25 cm³ |
+| 13 s at 36 W | 470 J | 23 F | 115 F | about 110 cm³ |
+| 20 s at 36 W | 720 J | 35 F | 175 F | about 160 cm³ |
+
+- **It also needs** a charging limiter, voltage balancing for each capacitor and an ideal diode into the 12 V rail, so `Q15` and `U15` or something like them stay.
+- **Voltage drop inside the capacitors isn't in the table.** With 10 F parts at 4 to 6 A it may cost about 1 V **[E]**, so the size may grow.
+- **Not harmless either:** their liquid can burn, there's just much less energy in them. Most are rated to 65 °C, and heat ages them. No type chosen, no sheet read.
+
+## 4. The board without a pack
+
+**Goes [C], from the netlist, areas from the pads:** charging from USB-C and neck with both switches, `U12` and its memory, `F1`, the pack's leads `J14`, its data wire, the wake-up, the latch chip's second supply `U27`, `Q15` with `U15` if there's no buffer.
+
+**Changes:**
+- **The 19 and 21 V limits at the pack contact go.** The 12 V rail's clamps and the cut-off stay, the module and our own parts still need them.
+- **Start from the neck works today,** from 40 V up at the first start (3.33 V per cell).
+- **The clock loses the time** without power: it hangs on the pack. It needs a coin cell, a capacitor or the network.
+- **Tests with the pack carrying the head** (48 V switch, pack resistance) go. The 48 V switch is then tested only at start.
+- **"No pack, no walking" falls.** Something else has to take its place, see 6.
+- The latch chip's and supervisor's rules for the pack have to be written again.
+
+The pack's 12 V isn't needed anywhere else.
+
+## 5. LFP
+
+| | Fits? |
+|---|---|
+| **3 in series,** 7.5 to 10.95 V | **Yes, most of the range.** Always under our 12 V, so the neck keeps feeding the head. Usable down to about 3 V per cell at rest; below that the module's 8.0 V gets close. The lower voltage means about 10 to 15 % more current |
+| **4 in series,** 10 to 14.6 V | **Not as drawn.** At rest about 13.2 V, more than our 12 V rail: the pack would feed the head on the neck too. 14.6 V is over our switch-off at 13.3 to 13.6 V and may trip the module's cut from 13.5 V |
+
+The charger sits in hart's pack and is set to 12.45 V. Our board only feeds it.
+
+## 6. What gets lost without a pack
+
+| Today with a pack | Who needs it |
+|---|---|
+| **Bridging a break in the neck.** Without it the computer is gone, also in the middle of a step | **The robot while walking. The only big loss** |
+| Bringing a sit to its end, reporting "arm blocked" | nerv runs the sit itself. Without a report it takes the arm as blocked, so a sit after a dead head may not happen. **1 s of buffer is enough to send that message** |
+| Staying on while the body's battery is swapped | Convenience: one restart for each swap |
+| Running off the robot | Nothing in my papers needs it. For service the head can sit on a bench supply |
+| Shutting down cleanly after 48 V is lost | replaced by "saved at any time" |
+
+## My view
+
+**C with a 1 s buffer, if the neck passes a contact test** (vibration, worn pins, 3 A, breaks counted). Two contacts for each pole, a stop that nerv finishes without the head, and a restart that's been timed come first. If the neck fails the test, **B with three LFP cells** is the next best for this board. Hot gas and room are for hart and skul to judge.

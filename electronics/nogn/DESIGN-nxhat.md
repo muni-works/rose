@@ -71,7 +71,7 @@ the BQ25713 CHRG_OK / PROCHOT tell the module when to re-read.
 - On battery the board stays up only while the module holds PWR_HOLD; there is no button by design.
 
 ## Signals
-- Mic mute: SW1 pole A → TPS22810 ON (XVF3800 5 V), no GPIO in the path; pole B → 1 k → GPIO03 (status only).
+- Microphones: always on with +3V3 (`U20`, `R110`). No switch and no hardware mute (Cam, 2026-12-22).
 - E-stop: SN74AUP1T34, nerv 3.3 V → module 1.8 V, one direction only.
 - Hat link: TXS0108E (UART, SPI, sync), GbE MDI0/1 through 100 nF, USB 2 FS via the hub, ID EEPROM owned by nerv.
 - USB2514B: up = module USB1; DN1 XVF3800, DN2 hat, DN3 dock, DN4 disabled. Module USB0 → USB-C (recovery/device).
