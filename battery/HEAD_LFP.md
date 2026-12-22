@@ -401,6 +401,20 @@ Every limit made for the old cells, from the library on main. **All new values a
               - **Where it's enough:** nodding down with 0.74 Nm: 15 N steady from 49 mm out. Turning with 1 Nm: 15 N from 67 mm, 10 N from 100 mm.
               - **The motor's own capacitors are the bigger problem:** 0.16 to 0.47 J at 56 V. That's enough for more than 300°/s after the cut-off. At 24 V it's 0.03 to 0.09 J, still 140 to 240°/s. **So a second contact has to empty them at the same moment, right at the motor.** That's the contact that shorts plus and minus. A lower voltage alone isn't enough, but it helps. The nod motor is made for 15 to 60 V. **Catch:** the nod's memory clears under 30 V, so below about 36 V that has to change for the base.
               - A supply limit works with a hung program and with a stuck clutch. For turning it could replace the clutch on the desk; on the robot the clutch is still needed for stumbling.
+            - **Split for the desk (nogn's proposal, #54 `4f4d4717`, `DESK_NECK_LIMIT.md`; hart agrees, audit and gryp still to answer).** It replaces "the limit sits in the base, one per motor" above:
+
+              | | where |
+              |---|---|
+              | about 20 V for the neck motors, about 6 W at most for both, as a plain current limit | base |
+              | a second, separate cut-out over about 24 V or for too much power for too long, latching | base |
+              | one power limit and one speed cut-off per axis, each empties its motor's capacitors | head, nogn |
+              | the nod's force: clutch, balance springs | gryp |
+
+              - **The base can do its part, on paper:** a small converter, under 1 W of heat, parts about 5 mm high, so it doesn't decide the height of a 22 mm disc. Nothing drawn.
+              - **What comes back needs a clamp at about 22 V, between 20 and 24.** A head going down gives back up to 0.07 J. Without a clamp that lifts 600 µF from 20 to about 25 V, and the cut-out trips in normal use.
+              - **6 W has to start the motors too.** At 20 V that's 0.3 A for both. Whether their electronics start on that isn't known: measured first.
+              - **If a limit in the head fails,** one motor gets the whole 6 W: about 1.25 Nm, 15 N only from 83 mm out. So each limit is tested at every start.
+              - **With the upright weight the nod nearly fits (hart, nogn's method):** 25°, heavy head, lifting takes about 0.9 W, that's 0.48 Nm cold and stuck, 0.60 with 0.5 W of doubt about the electronics. With the weight 0.71 to 0.83 Nm. With half the weight on springs 0.47 to 0.61.
             - **Speed cut-off for turning (audit's question, hart, by hand).** The power limit doesn't replace it: free, the motor gets fast on 4 W too.
               - **It has to measure the head itself, not the motor's own report.** Proposed: a rate sensor with a plain voltage output on the head, a comparator, a latch, no program. One with two axes covers nod and turn. On the desk that works because the base stands still; on the robot the body's own movement would be in it. Whether such a sensor can still be bought isn't checked. The other way is a ring of teeth or magnets on the axis.
               - **Time is short:** with 0.6 Nm a free head gains 7 to 11°/s in 2 ms and 17 to 28 in 5 ms (inertia 0.01 or gryp's 0.0056 kg·m², both guesses).
