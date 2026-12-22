@@ -6,7 +6,7 @@
 //   3. optional rise (start.rise) with nerv's current limits
 //   4. optional head stop during the rise (start.rise.stop): brake, back down the same path, power off again
 // Lengths in m, angles in rad inside, degrees in every input and result. x forward, y to the robot's left, z up.
-import { mj, xml, table } from './sink.ts'
+import { FIXED_ARM, SHAPE, mj, xml, table } from './sink.ts'
 
 const DEG = Math.PI / 180
 const OBJ = mj.mjtObj
@@ -152,10 +152,10 @@ export function buildRobot({ elbows = false } = {}) {
   // the fixed arms become arms with two shoulder joints
   for (const sign of [1, -1]) {
     const side = sign > 0 ? 'l' : 'r'
-    const y = sign * 0.125
+    const y = sign * SHAPE.armY
     x = x.replace(
-      `<geom type="capsule" fromto="0 ${y} .19 0 ${y} -.09" size=".03" mass="3.1" contype="0" conaffinity="0"/>`,
-      `<body name="${side}ar" pos="0 ${y} .206">` +
+      FIXED_ARM(sign),
+      `<body name="${side}ar" pos="0 ${y} ${SHAPE.armZ}">` +
         `<joint name="${side}j1" axis="0 -1 0" range="-100 210"/><joint name="${side}j2" axis="${sign} 0 0" range="-30 170"/>` +
         (elbows ? bentArm(side) : straightArm(side)) +
         '</body>',
