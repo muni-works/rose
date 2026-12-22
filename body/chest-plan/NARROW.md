@@ -278,8 +278,8 @@ skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. *
 - **Foot 77 mm across, sunk 10 and leaning 15 degrees, needs about 88 in the plate and 84 in the skin** (80 and 82 today). That weakens the plate, by scaling to a factor of about 1.6 to 2.1. The latch at r 46 would be 2 mm from the hole's edge. **With the foot at most 70 across below the skin today's 80 stay.**
 - Posts 28 mm or more away, trays 15, coil and cable up to r 15 down to 65 mm.
 
-### Longer chin (skul's sketch, Cam hasn't chosen)
-Neck 2a's successor, one long curve, 57 mm visible, standing on the skin. skul's bent mesh against the chest skin, head turned 0 to 90 degrees, points good to about 1 mm. **A large man's FLAT hand needs 40.3 mm: 37 for the hand and 3.3 of tolerance.** With the thumb or as a fist it needs more. So this gap makes a squeeze less bad, it doesn't make the spot safe (audit). Smallest distance from head to chest:
+### Longer chin (Cam chose 12 mm longer, underside straight and level, 22 December)
+**Working basis, best so far for Cam but not confirmed as final:** neck 2a's successor, one long curve, foot 75 mm across, 57 mm visible, standing on the skin. skul's bent mesh against the chest skin, head turned 0 to 90 degrees, points good to about 1 mm. **A large man's FLAT hand needs 40.3 mm: 37 for the hand and 3.3 of tolerance.** With the thumb or as a fist it needs more. So this gap makes a squeeze less bad, it doesn't make the spot safe (audit). Smallest distance from head to chest:
 
 | Nod | Chin as before | **12 mm longer** | 18 mm longer |
 |---|---:|---:|---:|
@@ -296,7 +296,8 @@ Neck 2a's successor, one long curve, 57 mm visible, standing on the skin. skul's
 - **18 mm would need the front stop at about 14.**
 - The 3 mm of extra skin planned at the shoulder caps don't change that.
 - **Decided (audit): the first robot keeps 20 down and 19 back,** nobody is within reach of its head anyway. **Later, before people may get close: the hand counts as 40, so 43.3 mm on paper, 17 down and 16 back.** Or 20 and 19 stay, if a 40 mm block slides through freely on the real parts with the head pushed against its stop with 50 N. The hard stops are separate parts that can be swapped.
-- **Neck leaning in a hard fall, 12 mm chin,** smallest gap head to chest over all directions: at 20 down 40.8, 39.3 and 37.2 mm with 5, 10 and 15.3 degrees of lean, at 19 back 40.0, 38.6 and 36.9. So the head doesn't hit the chest then.
+- **Neck leaning in a hard fall, 12 mm chin,** smallest gap head to chest over all directions: at 20 down 40.8, 39.3 and 37.2 mm with 5, 10 and 15.3 degrees of lean, at 19 back 40.0, 38.6 and 36.9. So the head doesn't hit the chest then. Enough for the first robot (audit).
+- **Later, before people may get close (audit): the 43.3 mm also have to hold with the neck leaning.** Or it has to be shown that the neck only leans that far in a hard fall and springs back by itself. Today's ring stays bent, so at 17 and 16 this is still open. All of it is repeated with the final shapes of head, neck and chest.
 - The gap between chin and neck isn't part of this.
 
 ## Places for the panel and kore's two trays, neck plate at +110
