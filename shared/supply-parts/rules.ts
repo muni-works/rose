@@ -82,6 +82,7 @@ export const RULES: Rule[] = [
   { chip: /^MCP1703A/, sheet: "Microchip MCP1703A 5.1 and output capacitor section", needs: [cap(/^VO$/, 1, { real, max: 22 })] },
   { chip: /^TPS7A4001/, sheet: "TI TPS7A4001 features: over temperature and tolerance", needs: [cap(/^IN$/, 1, { real }), cap(/^OUT$/, 4.7, { real })] },
   { chip: /^TLV757/, sheet: "TI TLV757P pin table", needs: [cap(/^IN$/, 1), cap(/^OUT$/, 1)] },
+  { chip: /^TPS7A91/, sheet: "TI SBVS282A table 4-1", needs: [cap(/^IN$/, 10), cap(/^OUT$/, 10)] },
   { chip: /^INA228/, sheet: "TI INA228, supply filter", needs: [cap(/^VS$/, 0.1)], person: [NEAR] },
   { chip: /^TMP102/, sheet: "TI TMP102, first page", needs: [cap(/^V\+$|^VCC$|^VDD$/, 0.01)], person: ["a 0.01 uF capacitor close to its supply pin: look at the placement"] },
   { chip: /^(MCP2562FD|TCAN104[24])/, sheet: "Microchip and TI: 0.1 uF at each supply pin", needs: [cap(/^(VDD|VCC)$/, 0.1), cap(/^VIO$/, 0.1)], person: [NEAR] },

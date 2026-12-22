@@ -85,6 +85,8 @@ export const RATINGS: Rating[] = [
   chip(/TPS709/, "TI SBVS186H, July 2021", [/^IN$/, 30, 32], [/^(EN|OUT)$/, 6.5, 7]),
   chip(/TLV757/, "TI SBVS322C, March 2024", [/^(IN|EN)$/, 5.5, 6]),
   chip(/TLV758/, "TI SBVS351D, October 2023", [/^(IN|EN)$/, 6, 6.5], [/^FB$/, undefined, 2], [/^OUT$/, 5.5, 6.5]),
+  // OUT and SS_CTRL may be IN + 0.3 V at most. 7.3 is that with IN at its limit: an output above a lower input has to be read by hand.
+  chip(/TPS7A91/, "TI SBVS282A, September 2026", [/^(IN|EN)$/, 6.5, 7], [/^PG$/, undefined, 7], [/^(FB|NR\/SS)$/, undefined, 3.6], [/^OUT$/, 5.2, 7.3], [/^SS_CTRL$/, undefined, 7.3]),
   chip(/MCP1703A/, "Microchip DS20005122B", [/^VI$/, 16, 18]),
   chip(/AP2112/, "Diodes DS39724 Rev. 2", [/^VIN$/, undefined, 6.5]),
   chip(/REF33/, "TI SBOS392I, April 2026", [/^IN$/, 5.5, 7.5]),
