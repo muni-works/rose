@@ -22,38 +22,31 @@
  },
  "U2": {
   "value": "TPS48111LQDGXRQ1 (input)",
-  "ends": "HS_CSM (CS-), HS_CSP (CS+), HS_VS (VS), VBUS48 (SRC) | HS_BST (BST), HS_DIODE (DIODE), HS_ENP (EN/UVLO), HS_FLT (FLT_I), HS_FLT_T (FLT_T), HS_IMON (IMON), HS_INPC (INP), HS_INP_GC (INP_G), HS_ISCP (ISCP), HS_IWRN (IWRN), HS_PCG (G), HS_PD (PD), HS_PU (PU), HS_TMR (TMR)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "EN: 47k to HS_EN, at most 1.7 mA, led by D82 and D83 into the latch outputs. INP and INP_G: 47k into 2.2k, 4.3 V at 95 V. FLT: D67 and D92 (100 V) block. FLT_T, IMON, IWRN, TMR, DIODE reach no logic. The breaker may stay on: both latches also switch ports 1-4, 6 and 7 off directly."
+  "ends": "HS_CSM (CS-), HS_CSP (CS+), HS_PD (PD), HS_PU (PU), HS_SRC (SRC), HS_VS (VS) | HS_BST (BST), HS_DIODE (DIODE), HS_ENP (EN/UVLO), HS_FLT (FLT_I), HS_FLT_T (FLT_T), HS_IMON (IMON), HS_INPC (INP), HS_INP_GC (INP_G), HS_ISCP (ISCP), HS_IWRN (IWRN), HS_PCG (G), HS_TMR (TMR)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: EN, INP, INP_G, FLT as before: 47k or a 100 V diode each. New: SRC now sits on HS_SRC, ahead of the choke. The breaker may stay on: both latches also switch ports 1-4, 6 and 7 off directly."
  },
  "R3": {
-  "value": "6.81k (RISCP, 114 A)",
+  "value": "12.4k (RISCP, 201 A, backup)",
   "ends": "HS_SNSP (1) | HS_ISCP (2)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Only sets the instant trip. Shorted, the chip trips far too early: port or breaker off."
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Only sets U2's backup trip. Shorted, U2 trips far too early: breaker off. The two fast trips don't use it."
  },
  "C166": {
-  "value": "680p 50V C0G (input trip delay, about 4.6 us with R3 6.81k)",
+  "value": "300p 50V C0G (backup trip delay, 3.7 us with R3 12.4k)",
   "ends": "HS_SNSN (2) | HS_ISCP (1)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Shorted, U2's instant trip is not reliable any more. The 0.44-0.69 s trip and F1 remain. No logic on this net. Nobody notices it."
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, U2's backup trip isn't reliable any more. Both fast trips, the 0.44-0.69 s trip and F1 remain. No logic on this net. Nobody notices it."
  },
  "C5": {
   "value": "1u 25V X7R (CBST; about 77 ms BST start: firmware waits 150 ms)",
-  "ends": "VBUS48 (2) | HS_BST (1)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
- },
- "D72": {
-  "value": "SMF58A (drain-gate clamp, about 0.6 A for 10 us; above D1/D79 so they conduct first)",
-  "ends": "VIN_S (K) | HS_CL (A)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Pack voltage gets onto the breaker's gate and into U2, see U2. The breaker can't open any more; both latches still switch ports 1-4, 6 and 7 off directly."
+  "ends": "HS_SRC (2) | HS_BST (1)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the chip has no gate supply: breaker off. No logic on this net."
  },
  "Q2": {
   "value": "IPT015N10N5 100V 1.5mR",
@@ -510,13 +503,6 @@
   "safe": true,
   "why": "One 30 V Zener (D140) is left: U1's ground then follows 30 V below VIN_F, about 9 mA at 50 V through R320. U1 keeps working from 30 V. No logic on these nets. Nobody notices it."
  },
- "Q59": {
-  "value": "DNP IPT015N10N5 (NOT FITTED, room for a third)",
-  "ends": "VBUS48 (S), VIN_S (D) | Q59_G (G)",
-  "by": "audit (Claude Opus 5.6)",
-  "safe": true,
-  "why": "Not fitted. If it is ever fitted: as Q2 and Q3, and this row has to be read again."
- },
  "Q60": {
   "value": "ZXMP10A13FTA 100V P-FET (port test source)",
   "ends": "PT_D (D), VIN (S) | PT_G (G)",
@@ -670,5 +656,292 @@
   "by": "audit (Claude Opus 5.6)",
   "safe": true,
   "why": "R406 (4.99k) is left: about 12 mA into port 5 at 58 V while the test is on, 0.7 W in R406 for that time. Port 5 rises twice as fast, which the test takes as a fault: no arming. No logic on these nets. Condition: the firmware limits how long PT_ON stays high, also when the reading fails."
+ },
+ "D173": {
+  "value": "MMBD1501A 200V (gate clamp; CANDIDATE, sheet and pin order not read, OPEN 3)",
+  "ends": "Q2_G (K) | Q2_GCK (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Diode shorted: the gate can't rise above the TVS's forward drop, the breaker stays off. No logic."
+ },
+ "R933": {
+  "value": "11M 1% (gate readback, 1 of 2)",
+  "ends": "Q2_G (1) | Q2_RBM (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the other 11 M still stands before the tap: at most 8.9 V behind 0.9 M. Whatever reads the tap isn't drawn yet, so this stays open until it is."
+ },
+ "D183": {
+  "value": "MMBD1501A 200V (gate clamp; CANDIDATE, sheet and pin order not read, OPEN 3)",
+  "ends": "Q3_G (K) | Q3_GCK (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Diode shorted: the gate can't rise above the TVS's forward drop, the breaker stays off. No logic."
+ },
+ "R943": {
+  "value": "11M 1% (gate readback, 1 of 2)",
+  "ends": "Q3_G (1) | Q3_RBM (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the other 11 M still stands before the tap: at most 8.9 V behind 0.9 M. Whatever reads the tap isn't drawn yet, so this stays open until it is."
+ },
+ "R950": {
+  "value": "11M 1% (source readback, 1 of 2)",
+  "ends": "HS_SRC (1) | HS_SRC_RBM (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the other 11 M still stands before the tap: at most 8.9 V behind 0.9 M. Whatever reads the tap isn't drawn yet, so this stays open until it is."
+ },
+ "D191": {
+  "value": "FSV20100V 100V 20A (freewheel, source side)",
+  "ends": "HS_SRC (K) | FW_M0 (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the other diode of the string still blocks. Not noticed. No logic."
+ },
+ "D193": {
+  "value": "FSV20100V 100V 20A (freewheel, source side)",
+  "ends": "HS_SRC (K) | FW_M1 (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the other diode of the string still blocks. Not noticed. No logic."
+ },
+ "D195": {
+  "value": "FSV20100V 100V 20A (freewheel, source side)",
+  "ends": "HS_SRC (K) | FW_M2 (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the other diode of the string still blocks. Not noticed. No logic."
+ },
+ "D197": {
+  "value": "FSV20100V 100V 20A (freewheel, source side)",
+  "ends": "HS_SRC (K) | FW_M3 (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the other diode of the string still blocks. Not noticed. No logic."
+ },
+ "C960": {
+  "value": "1u 25V X7R (fast trip supply)",
+  "ends": "FT1_P (1) | FT1_N (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
+ },
+ "U71": {
+  "value": "LM4040DIM3-5.0 (fast trip supply, 5 V below the shunt)",
+  "ends": "FT1_P (K) | FT1_N (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
+ },
+ "D210": {
+  "value": "BZT52C5V6S (if the 5 V reference opens; comparator takes 7 V)",
+  "ends": "FT1_P (K) | FT1_N (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
+ },
+ "U72": {
+  "value": "LM4050AEM3-2.5 (threshold, below the shunt)",
+  "ends": "HS_SNSP (K) | FT1_R (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
+ },
+ "R964": {
+  "value": "499 0.1% (threshold 145.7 mV, top)",
+  "ends": "HS_SNSP (1) | FT1_TH (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted: this copy trips at once or never, the test before arming finds it. No logic."
+ },
+ "C961": {
+  "value": "100p 50V C0G (threshold)",
+  "ends": "HS_SNSP (1) | FT1_TH (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted: this copy trips at once or never, the test before arming finds it. No logic."
+ },
+ "R966": {
+  "value": "1.00k 1% (filter 0.3 us)",
+  "ends": "HS_SNSN (1) | FT1_IP (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted: this copy trips at once or never, the test before arming finds it. No logic."
+ },
+ "C962": {
+  "value": "300p 50V C0G 5% (filter 0.3 us)",
+  "ends": "HS_SNSP (1) | FT1_IP (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted: this copy trips at once or never, the test before arming finds it. No logic."
+ },
+ "U73": {
+  "value": "TLV3201AIDBVR (fast trip)",
+  "ends": "FT1_P (V+) | FT1_IP (+), FT1_N (V-), FT1_O (1), FT1_TH (-)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
+ },
+ "C963": {
+  "value": "100n 16V (comparator, at its pins)",
+  "ends": "FT1_P (1) | FT1_N (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
+ },
+ "D211": {
+  "value": "BAT46WJ 100V (base recovery)",
+  "ends": "VIN (K) | FT1_B (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the PNP never conducts: this copy is dead, the test before arming finds it. No logic."
+ },
+ "R968": {
+  "value": "10k (PNP off)",
+  "ends": "VIN (2) | FT1_B (1)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the PNP never conducts: this copy is dead, the test before arming finds it. No logic."
+ },
+ "Q84": {
+  "value": "MMBT5401L 150V (strike driver)",
+  "ends": "FT1_C (C), VIN (E) | FT1_B (B)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the strike stays on and this copy's latch stopped: breaker off. 4 to 5 W in the 680 ohm, which has to open. The latch sees 15 V behind 47k at a gate, nothing at its input."
+ },
+ "R969": {
+  "value": "680 1206 FUSIBLE (strike gate; type OPEN)",
+  "ends": "FT1_C (1) | FT1_SG (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the strike gate is driven harder, held by its 15 V Zener. Not noticed. No logic."
+ },
+ "Q74": {
+  "value": "FDC86244 150V (strike; hot leakage OPEN 3)",
+  "ends": "FT1_D (D) | FT1_SG (G)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain to gate shorted: at most the gate drive against 4.7k and the 15 V Zener, breaker off. The latch's transistor sees it behind 47k."
+ },
+ "R975": {
+  "value": "2.2k (carries the test transistor's leakage)",
+  "ends": "HS_SNSP (1) | FT1_TK (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the test has no effect: the test before arming fails. In use nothing changes. The logic side sits behind 47k."
+ },
+ "C980": {
+  "value": "1u 25V X7R (fast trip supply)",
+  "ends": "FT2_P (1) | FT2_N (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
+ },
+ "U74": {
+  "value": "LM4040DIM3-5.0 (fast trip supply, 5 V below the shunt)",
+  "ends": "FT2_P (K) | FT2_N (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
+ },
+ "D220": {
+  "value": "BZT52C5V6S (if the 5 V reference opens; comparator takes 7 V)",
+  "ends": "FT2_P (K) | FT2_N (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
+ },
+ "U75": {
+  "value": "LM4050AEM3-2.5 (threshold, below the shunt)",
+  "ends": "FT2_SP (K) | FT2_R (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
+ },
+ "R984": {
+  "value": "499 0.1% (threshold 145.7 mV, top)",
+  "ends": "FT2_SP (1) | FT2_TH (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted: this copy trips at once or never, the test before arming finds it. No logic."
+ },
+ "C981": {
+  "value": "100p 50V C0G (threshold)",
+  "ends": "FT2_SP (1) | FT2_TH (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted: this copy trips at once or never, the test before arming finds it. No logic."
+ },
+ "R986": {
+  "value": "1.00k 1% (filter 0.3 us)",
+  "ends": "FT2_SN (1) | FT2_IP (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted: this copy trips at once or never, the test before arming finds it. No logic."
+ },
+ "C982": {
+  "value": "300p 50V C0G 5% (filter 0.3 us)",
+  "ends": "FT2_SP (1) | FT2_IP (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted: this copy trips at once or never, the test before arming finds it. No logic."
+ },
+ "U76": {
+  "value": "TLV3201AIDBVR (fast trip)",
+  "ends": "FT2_P (V+) | FT2_IP (+), FT2_N (V-), FT2_O (1), FT2_TH (-)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
+ },
+ "C983": {
+  "value": "100n 16V (comparator, at its pins)",
+  "ends": "FT2_P (1) | FT2_N (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
+ },
+ "D221": {
+  "value": "BAT46WJ 100V (base recovery)",
+  "ends": "VIN_M (K) | FT2_B (A)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the PNP never conducts: this copy is dead, the test before arming finds it. No logic."
+ },
+ "R988": {
+  "value": "10k (PNP off)",
+  "ends": "VIN_M (2) | FT2_B (1)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the PNP never conducts: this copy is dead, the test before arming finds it. No logic."
+ },
+ "Q86": {
+  "value": "MMBT5401L 150V (strike driver)",
+  "ends": "FT2_C (C), VIN_M (E) | FT2_B (B)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the strike stays on and this copy's latch stopped: breaker off. 4 to 5 W in the 680 ohm, which has to open. The latch sees 15 V behind 47k at a gate, nothing at its input."
+ },
+ "R989": {
+  "value": "680 1206 FUSIBLE (strike gate; type OPEN)",
+  "ends": "FT2_C (1) | FT2_SG (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the strike gate is driven harder, held by its 15 V Zener. Not noticed. No logic."
+ },
+ "Q76": {
+  "value": "FDC86244 150V (strike; hot leakage OPEN 3)",
+  "ends": "FT2_D (D) | FT2_SG (G)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain to gate shorted: at most the gate drive against 4.7k and the 15 V Zener, breaker off. The latch's transistor sees it behind 47k."
+ },
+ "R995": {
+  "value": "2.2k (carries the test transistor's leakage)",
+  "ends": "FT2_SP (1) | FT2_TK (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, the test has no effect: the test before arming fails. In use nothing changes. The logic side sits behind 47k."
  }
 }

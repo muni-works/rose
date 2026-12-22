@@ -186,7 +186,7 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
            - **It also breaks our own 90 V limit:** 100 V and avalanche at -10 °C with 10 nH, and at 20 nH at any temperature. At 125 °C and 10 nH 87.7 V without and 94.1 V with the PNP. **All breaker passes above assumed 5 nH and don't hold beyond that.**
            - Without a fix the whole path, source through the diodes to ground and back, may have about 4 nH. **The layout can't promise that** with strings of two diodes. So the circuit has to change, not the limit.
            - A slower PNP (100 or 200 ohm) or a slower strike (47 or 100 ohm) doesn't solve it.
-           - **A fix passes in simulation: a clamp at each gate pad** (multisim 2026-12-22, rose `ab1a61e8`, predicted). From ground to each gate pad a 15 V TVS in series with a 200 V diode. It conducts when the pad is about 17 to 20 V below ground and turns the transistor on a little, so the source can't go lower. **Audit 2026-12-22: this is the fix, and the circuit may be drawn. No routing.** Over all 136 rows with the clamp: `SRC` at worst -25.1 V, at most 88.2 V, share at most 0.62, apart from the line breaking during the short. **Not drawn yet.** Worst values at the clamp's upper tolerance, limits -27 V, 90 V, 0.70:
+           - **A fix passes in simulation: a clamp at each gate pad** (multisim 2026-12-22, rose `ab1a61e8`, predicted). From ground to each gate pad a 15 V TVS in series with a 200 V diode. It conducts when the pad is about 17 to 20 V below ground and turns the transistor on a little, so the source can't go lower. **Audit 2026-12-22: this is the fix, and the circuit may be drawn. No routing.** Over all 136 rows with the clamp: `SRC` at worst -25.1 V, at most 88.2 V, share at most 0.62, apart from the line breaking during the short. **Drawn 2026-12-22,** `nerv.loon`. Worst values at the clamp's upper tolerance, limits -27 V, 90 V, 0.70:
 
              | with the clamp | `SRC` 10 / 20 nH | drain to source | share |
              |---|---|---|---|
@@ -208,7 +208,9 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
                - **BAV21WS is out:** its typical curve gives about 8 uA each at 125 °C and 80 V (Diodes DS30119, fig. 3, read by eye). The guaranteed limit is 15 uA already at 100 °C.
                - BAS21: only 100 uA at 150 °C is guaranteed (onsemi). Out too.
                - **Candidate: MMBD1501A** (onsemi, 200 V, listed as active): 5 uA at 180 V and 150 °C, **seen only in a search extract, the sheet itself isn't here yet.** Two take 10 uA, so 39 of the 40.
-               - **Then only 1 uA is left for the strike transistors, whose hot leakage isn't in their sheet.** So this can't close on paper: measure them at 125 °C (already planned), or take load off elsewhere.
+               - **Audit's rule (2026-12-22): design for 40 uA, at most 50 measured,** as the sum of the highest readings at 125 °C and full voltage, at least 5 parts of each type. TI guarantees 80. The readback taps stay.
+               - **It doesn't close on paper.** 1 uA is left for the strike transistors, whose sheet gives 1 uA at 25 °C and nothing hot. **Two more were missing from this sum:** the PNPs at the pads (BC857: up to 4 uA each at 150 °C and 30 V) and the two hold transistors.
+               - ***Proposed* circuit change (coordinator: no relying on a few measured parts):** a small floating supply of 12 to 14 V above `HS_SRC` feeds `HS_BST` through a low-leakage diode. TI describes exactly that (SLUSEE5E 8.3.1, figure 8-5, 8.1 to 15 V). At least 1 mA, so more than ten times today's 80 uA. The fast trips, holds and clamps don't change, so the simulated cases stay. If it fails, the chip's own supply is still there. **Has to be shown:** never above 15 V, its capacitance to ground at 290 V/us, and a start test that finds it dead. A strike transistor with a guaranteed hot leakage would then close the sum for good. *Part not chosen, not drawn, waits for audit.*
              - Resistance, by hand from two sheet points: about 2.5 ohm for BAV21WS up to 0.2 A, and 0.4 ohm for SMAJ15A (Vishay: 18.5 V at 1 mA, 24.4 V at 16.4 A). About 3 of the 5 ohm. Nothing given for 0.8 A.
              - Failed parts, by reading: TVS shorted does nothing in normal running, but see the run above. Diode shorted: the gate can't rise, the breaker stays off.
          - The shared line reaches the two transistors by two separate tracks.
@@ -373,7 +375,8 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
     - **Emptying below 5 V:** about 5 s per port (47k beside 210k; port 7 has only the 47k, 6 s). Port test and start wait must allow for it.
     - **Sensor see-through, after audit:** if the sensor sees only half of the transistor's own rise, 100 °C is too high (126 inside). **Then hardware 95, sit 80, warning 70 °C, and the target at 11 A is 55.** That holds until the distance is measured. From 80 to 95 °C: about 17 s at a lasting 32 A (`U2` cuts after 0.7 s anyway), 1.5 to 2 minutes at 11 A with dead blowers. Two estimates of heat capacity are behind that.
     - **Strike parts, after audit:** base of the PNP through 100 nF, so a comparator that sticks on ends the strike by itself; a PNP that shorts puts 4 to 5 W into the 680 ohm, which becomes a fusible type. 15 V Zener at the strike transistor's gate. 1 uF from the comparator's plus to its own minus. PNP emitter straight on the pack side of the shunt. **Hot leakage of FDC86244 isn't in its sheet: measure several at 125 °C before drawing,** under 40 uA for all loads on the gate supply.
-    - **Reference: TI REF35, 2.5 V.** 0.05 %, 12 ppm/K to 105 °C: about 0.25 % in all instead of 1 %. The LM4040 is out: 1.5 % over -40 to 125 °C. **Trip window then 132 to 162 A.** Starts in 2 ms, so the copy must hold the gates off until then.
+    - **Reference, corrected while drawing (2026-12-22): TI LM4050-N, A grade, 2.5 V, not the REF35.** The threshold hangs below the shunt's pack side, and the REF35 can only make a voltage above its own ground. LM4050: 0.1 % and 50 ppm/K, so 0.6 % at 125 °C instead of 0.25 (TI's sheet). Nominal trip lowered from 147 to 145.7 A, so the top stays at 162 A. **Window about 130 to 162 A,** by hand. The LM4040 stays out for this, it only makes the 5 V supply.
+    - **Hold, as drawn, by hand:** 6.8 V Zener plus the transistor's threshold gives about 7 to 9 V; 470 pF bring it on in about 0.1 us. 1 M in the DC path puts about 40 uA on the bus while the breaker is off, under 1 V.
     - **Strike diode: onsemi ES1D** (200 V, 30 A surge for 8.3 ms, 7 pF, 15 ns recovery; sheet rev. 5). Fits.
   - **Extra area, estimate:** about 500 mm2 with 10 clamps, 650 with 12. The board is full. Whether it can grow is with rose.
 - **multisim must also show for A:** the choke's real saturation curve at 225 A; ringing against the bus capacitors at plug-in, at a load step and with motors that draw constant power; the ripple case with tolerances and temperature, or a lowest trip of about 150 A; the latch at power-up and with a fading supply (hart's fast trip lost its supply before its latch had set, and closed onto the short again); the freewheel diode open and shorted.
@@ -504,6 +507,20 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
 - The 0.5 mΩ part dissipated half of this (0.45 W at 30 A). Doubling RSNS also doubles the sense-path drop (30 mV at 30 A) and the INA228 signal, which helps resolution.
 
 ## Ports (TPS48111 + back-to-back FETs + shunt)
+**FAIL AS DRAWN when a port opens into a close short (multisim 2026-12-22, rose `ff25c489`, predicted). No motor on any port until it's solved (audit).** 58.1 V, -10 and 125 °C, limb port, 5 / 10 / 20 nH at the port's clamp:
+
+| Short behind | `SRC` lowest, limit -30 V |
+|---|---|
+| 0.05 uH | -49.9 / -59.5 / -69.1 V |
+| 0.2 uH | -32.3 / -39.8 / -52.6 |
+| 0.3 uH | -25.3 / -30.8 / -40.9 |
+| 0.5 uH | -18.2 / -21.9 / -28.6 |
+| none, opening at 16 and 44 A | +0.6 V, fine |
+
+- The first transistor reaches 102 to 109 V below about 0.1 uH, `CS-` -19 V (allowed -1). Ports 6 and 7 about the same.
+- **With a gate clamp as at the breaker:** `SRC` -26.0 V at the limbs, -27.2 at port 6, -27.6 at port 7; at most 87 V; `CS-` still -15.6 V. The first transistor takes up to 10 mJ, not judged against its safe area.
+- **Audit's first choice: a fixed coil per port, behind the port clamp, towards the plug.** At least 0.5 uH left at 200 A. *Being worked out, nothing drawn* until multisim has run 0.5, 0.7 and 1.0 uH.
+
 **Provisional (multisim 2026-12-22): every earlier pass of the port switch-off, the 22 nF and 470 ohm included,** assumed no inductance at the port's clamp and never looked at `SRC` (-30 V). multisim runs it again at 5, 10 and 20 nH. No layout on it. Not affected: the 100 ohm and 1 uF at `VS`, the bus clamps sharing 1.9 kW.
 
 **Does a tripped port come back by itself? As drawn, no** (checked 2026-12-22 against TI SLUSEE5E, 8.3.3.1 to 8.3.3.3). All seven ports have 100k across the timer capacitor (`R309`, `R409`, `R509`, `R609`, `R709`, `R809`, `R909`), which is TI's latch-off. TI says the same works after a short.

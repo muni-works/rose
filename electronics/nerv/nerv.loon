@@ -55,7 +55,10 @@
 [part "D79" "Device:D_TVS" "5.0SMDJ54CA (input clamp 2)" "Diode_SMD:D_SMC" #["1" "VIN_F" "2" "GND"]]
 [part "D1" "Device:D_TVS" "5.0SMDJ54CA (input clamp 1)" "Diode_SMD:D_SMC"
   #["1" "VIN_F" "2" "GND"]]
-[cfp "C1" "2.2u 100V X7S" C1210 "VIN_F" "GND"]
+;; C1 twice (C920): together at least 2 uF at 58 V, cold and aged, is part of the breaker's result (multisim 2026-12-22: with 1 uF left 93.0 V instead of 86.7).
+;; OPEN: read the loss off the maker's curve before ordering. Two of 2.2 uF would not be enough. Types with flexible ends, close to Q2/Q3.
+[cfp "C1" "10u 100V X7S (breaker input, 1 of 2; GRM32EC72A106KE05, bias curve OPEN)" C1210 "VIN_F" "GND"]
+[cfp "C920" "10u 100V X7S (breaker input, 2 of 2; GRM32EC72A106KE05, bias curve OPEN)" C1210 "VIN_F" "GND"]
 [part "U1" "Power_Management:LM5050-1" "LM5050Q1MK-1/NOPB (100V ideal diode)" "Package_TO_SOT_SMD:SOT-23-6"
   #["1" "ID_VS" "2" "ID_GND" "3" "ID_GND" "4" "VIN_F" "5" "ID_G" "6" "ID_OUT"]]
 ;; Reversed pack while VIN is still charged: OUT and VS saw 127 V against U1's ground, 100 allowed. 1k and an 82 V Zener on each pin hold 84 V (multisim 2026-12-22, predicted).
@@ -86,7 +89,12 @@
 [flag "PF16" "ID_GND"]
 
 
-;; ==== hot-swap: TPS48111-Q1 breaker into VBUS48, shunt shared with the INA228 ====
+;; ==== input breaker: TPS48111-Q1, two fast trips, two holds, a clamp at each gate pad, choke and freewheel strings ====
+;; CIRCUIT ONLY (coordinator 2026-12-22): not placed, NOT ROUTED, do not order. Audit accepted the gate clamp and allows drawing, no routing. Everything below about
+;; peaks and shares is multisim's prediction (rose ab1a61e8), nothing is measured. Figures and history: VALUES.md, "A new input breaker".
+;; OPEN 1: multisim run, one gate clamp's TVS shorted. It stays hidden, because its diode blocks. The pad can then not go below about -0.7 V.
+;; OPEN 2: multisim run, a gate line broken well before the short, with the clamps fitted.
+;; OPEN 3: load on U2's gate supply when hot, see at D173 and D183. NO ROUTING before all three are closed.
 ;; Rev A3: RSNS 1 mR (WSK25121L000FEA; the 0.5 mR WSK25120L500FEA has no stock; Cam OK 2026-12-22).
 ;; IOC 32 A: RIWRN = 11.9 x RSET / (RSNS x IOC) = 37.2k -> 37.4k (31.8 A; was 75k at 0.5 mR; VOS_SET OPEN, as v0.3).
 ;; CTMR 33u: tOC = 1.2 V x 33u / 82 uA = 0.48 s (hart's 50 A peaks pass). ISC 80 A instant: SLUSEE5E Eq. 11
@@ -98,9 +106,12 @@
 ;; BST UVLO startup stall and 48.8 W continuous R10 burn on a VBUS48 dead short).
 
 [part "RS1" "Device:R_Shunt" "1m 4-term (WSK25121L000FEA)" SHUNT
-  #["1" "VIN" "4" "VIN_S" "2" "HS_SNSP" "3" "HS_SNSN"]]
+  #["1" "VIN" "4" "VIN_M" "2" "HS_SNSP" "3" "HS_SNSN"]]
+;; Second shunt behind the first: each fast trip measures on its own, so one torn sense pad blinds only one. U2 and U3 stay on RS1. About 1 W more at 32 A.
+[part "RS20" "Device:R_Shunt" "1m 4-term (WSK25121L000FEA, fast trip 2)" SHUNT
+  #["1" "VIN_M" "4" "VIN_S" "2" "FT2_SP" "3" "FT2_SN"]]
 [part "U2" "nerv:TPS48111Q1" "TPS48111LQDGXRQ1 (input)" "nerv:TI_DGX0019A_VSSOP-19"
-  #["20" "HS_VS" "18" "HS_CSP" "17" "HS_CSM" "19" "HS_ISCP" "1" "HS_ENP" "2" "HS_INP_GC" "3" "HS_INPC" "4" "HS_FLT_T" "5" "HS_FLT" "6" "GND" "7" "HS_IMON" "8" "HS_IWRN" "9" "HS_TMR" "10" "HS_DIODE" "11" "HS_PCG" "12" "HS_BST" "13" "VBUS48" "14" "HS_PD" "15" "HS_PU"]]
+  #["20" "HS_VS" "18" "HS_CSP" "17" "HS_CSM" "19" "HS_ISCP" "1" "HS_ENP" "2" "HS_INP_GC" "3" "HS_INPC" "4" "HS_FLT_T" "5" "HS_FLT" "6" "GND" "7" "HS_IMON" "8" "HS_IWRN" "9" "HS_TMR" "10" "HS_DIODE" "11" "HS_PCG" "12" "HS_BST" "13" "HS_SRC" "14" "HS_PD" "15" "HS_PU"]]
 ;; TI's recommended VS filter: 100 ohm and 100 nF hold the VS pin near 8 V/us on a 75 V step (limit 60 V/us). It does nothing for CS+, CS- and ISCP.
 [rhv "R177" "100 (VS filter)" "HS_VS" "VIN"]
 [cfp "C183" "100n 100V X7R (VS filter)" C0603 "HS_VS" "GND"]
@@ -115,9 +126,10 @@
 [r "R76" "2.2k (INP_G default off; a dead U2 gives 2.4 V, 4.2 V at 93.6 V)" "HS_INP_G" "GND"]
 [r "R77" "2.2k (INP default off; a dead U2 gives 2.4 V, 4.2 V at 93.6 V)" "HS_INP" "GND"]
 [r "R2" "100 (RSET)" "HS_SNSP" "HS_CSP"]
-;; ISC 114 A (100-128 A), PROPOSED with C166 680p: a limb short with 55 A already flowing must not open the input. multisim still has to run it with the FET's safe area.
+;; ISC 201 A (176-226 A with TI's 13.7-17.6 uA): only a backup behind the two fast trips, above their 162 A. (15.6 uA x (12.4k + 464)) / 1 mohm, SLUSEE5E Eq. 11.
+;; R257 takes about 2 A off that. multisim's runs used 202 A and 3.7 us for it.
 ;; rose's worst mini stumble is 64 A for 0.3 s at 36 V. Keeping a pro pack below 59 A is firmware's job (FIRMWARE.md).
-[r "R3" "6.81k (RISCP, 114 A)" "HS_SNSP" "HS_ISCP"]
+[r "R3" "12.4k (RISCP, 201 A, backup)" "HS_SNSP" "HS_ISCP"]
 [r "R4" "37.4k (RIWRN, 32 A)" "HS_IWRN" "GND"]
 [cfp "C3" "47u 10V X5R (CTMR, 0.69 s typ, 0.44 s low)" C0805 "HS_TMR" "GND"]
 [r "R163" "100k (latch-off)" "HS_TMR" "GND"]
@@ -125,27 +137,145 @@
 ;; The second half keeps U2 on the shared PORT_FLT line. A port trip does not set STOP.
 [part "D67" "Device:D_Schottky" "BAT46WJ 100V (a dead chip's pack voltage stops here)" SOD323 #["1" "HS_FLT" "2" "STOP_CLR"]]
 [part "D92" "Device:D_Schottky" "BAT46WJ 100V (a dead chip's pack voltage stops here)" SOD323 #["1" "HS_FLT" "2" "PORT_FLT"]]
-;; Delays the input's instant trip so a limb port opens first. multisim 2026-12-22: 1n is the smallest that rides
-;; through a limb short with 30 A already flowing (0.3 uH pack side). Cost: a short on VBUS48 is opened at 259-521 A, 5.4 us after 90 A.
-[c "C166" "680p 50V C0G (input trip delay, about 4.6 us with R3 6.81k)" "HS_ISCP" "HS_SNSN"]
+;; Delay of the backup trip, 3.7 us with R3 as in multisim's runs.
+[c "C166" "300p 50V C0G (backup trip delay, 3.7 us with R3 12.4k)" "HS_ISCP" "HS_SNSN"]
 [r "R5" "2.49k (RIMON)" "HS_IMON" "GND"]
 [c "C4" "1n 50V" "HS_IMON" "GND"]
-[cfp "C5" "1u 25V X7R (CBST; about 77 ms BST start: firmware waits 150 ms)" C0805 "HS_BST" "VBUS48"]
-[r "R6" "10 (PU)" "HS_PU" "HS_G"]
+[cfp "C5" "1u 25V X7R (CBST; about 77 ms BST start: firmware waits 150 ms)" C0805 "HS_BST" "HS_SRC"]
+;; 100 ohm for switching on: until the latches have switched U2 off, it pushes against the holds. Two in series, so one shorted leaves 50.
+[r "R6" "49.9 (PU, 1 of 2)" "HS_PU" "HS_PUM"]
+[r "R920" "49.9 (PU, 2 of 2)" "HS_PUM" "HS_G"]
 [r "R7" "10 (PD)" "HS_PD" "HS_G"]
-;; Active clamp: on a dead short Q2/Q3 open at up to 521 A and the pack-side inductance drove VIN_F to 104-107 V (multisim 2026-12-22, by avalanche).
-;; Above about 71-79 V D72 now lifts the gate through R7, so the FETs hold the node down. PROPOSED: not simulated with the gate circuit yet.
-[part "D72" "Device:D_Zener" "SMF58A (drain-gate clamp, about 0.6 A for 10 us; above D1/D79 so they conduct first)" "Diode_SMD:D_SOD-123F" #["1" "VIN_S" "2" "HS_CL"]]
-[part "D73" "Device:D" "BAV21WS 200V (blocks the gate drive)" SOD323 #["1" "HS_G" "2" "HS_CL"]]
-[r "R8" "2.2" "HS_G" "Q2_G"]
-[r "R9" "2.2" "HS_G" "Q3_G"]
+;; Current path: VIN - RS1 - VIN_M - RS20 - VIN_S - Q2/Q3 - HS_SRC - L10 - VBUS48. HS_SRC swings below ground after every opening under load.
+;; Layout: path from HS_SRC through the strings to ground and back designed for 10 nH, 20 is the check.
+;; U2's PD goes to the shared line. HS_G reaches Q2's and Q3's cells by two SEPARATE tracks, each ending at that cell's PNP base and 1 M.
+;; One cell per transistor (n = 2, 3), all of it within a few mm of the gate pad:
+;;  - two 4.7 ohm in parallel and a diode feed the pad. If the line breaks, the 1 M turns the PNP on and it empties the gate (audit: PNP, 1 M and the doubled resistors stay).
+;;  - 15 V Zener pad to source.
+;;  - GATE CLAMP: ground - TVS - diode - pad. It conducts with the pad 17 to 20 V below ground and turns the transistor on a little, so HS_SRC stays above -27 V
+;;    (U2 allows -30). At most 5 ohm in all including the parts, 0.8 A for some tens of ns (1.2 A if the other cell's clamp is open). No Schottky.
+;; OPEN 1 (shorted TVS) and OPEN 2 (line broken earlier) belong to this cell.
+;; OPEN 3, LOAD ON U2's GATE SUPPLY AT 125 C. TI guarantees 80 uA. Audit 2026-12-22: design for 40, at most 50 measured (at least 5 parts of each type, full voltage).
+;;   Two 1 M: 24 uA. Readback taps: about 5. Two gate clamp diodes: 10, if MMBD1501A holds 5 uA at 180 V and 150 C (NOT READ, no sheet yet). Together 39.
+;;   About 1 uA is left for Q74 and Q76 (FDC86244: 1 uA at 25 C, NO hot figure in the sheet), and nothing for the PNPs (BC857: up to 4 uA each at 150 C and 30 V)
+;;   or the holds Q72 and Q73. SO THIS DOES NOT CLOSE ON PAPER.
+;;   PROPOSED instead of trusting a few measured parts: feed HS_BST from a small floating 12 to 14 V supply through a low-leakage diode (TI SLUSEE5E 8.3.1 and
+;;   figure 8-5 allow 8.1 to 15 V there), at least 1 mA. NOT DRAWN, waits for audit.
+[let gcell [fn [n]
+  [let k [* 10 n]]
+  [let pad [str "Q" n "_G"]] [let ln [str "Q" n "_GL"]] [let ck [str "Q" n "_GCK"]]
+  #[[r [str "R" [+ 910 k]] "4.7 (gate, 1 of 2 in parallel)" "HS_G" ln]
+    [r [str "R" [+ 911 k]] "4.7 (gate, 2 of 2 in parallel)" "HS_G" ln]
+    [part [str "D" [+ 150 k]] "Device:D_Schottky" "BAT46WJ 100V (line to gate pad)" SOD323 #["1" pad "2" ln]]
+    [part [str "Q" [+ 50 k]] "Transistor_BJT:BC857" "BC857C (holds this gate if its line breaks)" "Package_TO_SOT_SMD:SOT-23" #["1" "HS_G" "2" pad "3" "HS_SRC"]]
+    [r [str "R" [+ 912 k]] "1M (broken line = PNP on)" "HS_G" "HS_SRC"]
+    [part [str "D" [+ 151 k]] "Device:D_Zener" "BZT52C15 15V (gate to source)" "Diode_SMD:D_SOD-123" #["1" pad "2" "HS_SRC"]]
+    ;; pin 1 = cathode at ground
+    [part [str "D" [+ 152 k]] "Device:D_Zener" "SMF15A 15V TVS (gate clamp; shorted = hidden, OPEN 1)" "Diode_SMD:D_SOD-123F" #["1" "GND" "2" ck]]
+    [part [str "D" [+ 153 k]] "Diode:BAS21" "MMBD1501A 200V (gate clamp; CANDIDATE, sheet and pin order not read, OPEN 3)" "Package_TO_SOT_SMD:SOT-23" #["1" ck "3" pad]]
+    ;; Readback of this gate: two 11 M in series, never one alone (audit). Reads about 2.6 V healthy at 48 V, 2.1 with the line broken; compared with the other gate and HS_SRC.
+    [rhv [str "R" [+ 913 k]] "11M 1% (gate readback, 1 of 2)" pad [str "Q" n "_RBM"]]
+    [rhv [str "R" [+ 914 k]] "11M 1% (gate readback, 2 of 2)" [str "Q" n "_RBM"] [str "Q" n "_RB"]]
+    [r [str "R" [+ 915 k]] "1M 1% (gate readback)" [str "Q" n "_RB"] "GND"]
+    [c [str "C" [+ 910 k]] "10n 50V X7R (gate readback)" [str "Q" n "_RB"] "GND"]]]]
+[gcell 2]
+[gcell 3]
+[rhv "R950" "11M 1% (source readback, 1 of 2)" "HS_SRC" "HS_SRC_RBM"]
+[rhv "R951" "11M 1% (source readback, 2 of 2)" "HS_SRC_RBM" "HS_SRC_RB"]
+[r "R952" "1M 1% (source readback)" "HS_SRC_RB" "GND"]
+[c "C950" "10n 50V X7R (source readback)" "HS_SRC_RB" "GND"]
+;; Q2_RB, Q3_RB and HS_SRC_RB end here: each needs a buffer with a tiny input current and a channel of the readback chip that comes with the charger inputs. NOT DRAWN.
 [part "Q2" "Transistor_FET:IPT015N10N5" "IPT015N10N5 100V 1.5mR" TOLL
-  #["1" "Q2_G" "2" "VBUS48" "3" "VIN_S"]]
+  #["1" "Q2_G" "2" "HS_SRC" "3" "VIN_S"]]
 [part "Q3" "Transistor_FET:IPT015N10N5" "IPT015N10N5 100V 1.5mR (parallel)" TOLL
-  #["1" "Q3_G" "2" "VBUS48" "3" "VIN_S"]]
-;; ROOM ONLY (coordinator 2026-12-22): third breaker FET, fitted only if multisim's run of the input breaker asks for it.
-[r "R383" "DNP 2.2 (NOT FITTED, only with Q59)" "HS_G" "Q59_G"]
-[part "Q59" "Transistor_FET:IPT015N10N5" "DNP IPT015N10N5 (NOT FITTED, room for a third)" TOLL #["1" "Q59_G" "2" "VBUS48" "3" "VIN_S"]]
+  #["1" "Q3_G" "2" "HS_SRC" "3" "VIN_S"]]
+;; Choke: slows the current in a dead short, so the trip comes in time. Measure each at 1 kHz before fitting; under 70 % the breaker isn't covered (0.60 fails, simulated).
+[part "L10" "Device:L" "1.0u IHLP6767GZER1R0M01 (second source SRP1770TA-1R0M)" "Inductor_SMD:L_Vishay_IHLP-6767" #["1" "HS_SRC" "2" "VBUS48"]]
+[part "R953" "Device:R" "200 1206 pulse (damps the choke, as simulated)" R1206 #["1" "HS_SRC" "2" "VBUS48"]]
+;; Freewheel: four strings of two, each with its own path to ground and to HS_SRC, so one bad joint takes only one. Drop per string to be measured at 90 A (bench test 37).
+[map [fn [i] [let m [str "FW_M" i]]
+  #[[part [str "D" [+ 190 [* 2 i]]] "Device:D_Schottky_AAK" "FSV20100V 100V 20A (freewheel, ground side)" "Package_TO_SOT_SMD:TO-277A" #["1" "GND" "2" "GND" "3" m]]
+    [part [str "D" [+ 191 [* 2 i]]] "Device:D_Schottky_AAK" "FSV20100V 100V 20A (freewheel, source side)" "Package_TO_SOT_SMD:TO-277A" #["1" m "2" m "3" "HS_SRC"]]]]
+  #[0 1 2 3]]
+
+;; ---- two fast trips, each complete in itself: own shunt, supply, reference, comparator, driver, transistor and latch ----
+;; Trip at 145.7 A, 131 to 162 with the errors in VALUES.md: LM4050 A grade 0.1 % and 50 ppm/K (0.6 % at 125 C) instead of the REF35, which can't hang below the shunt.
+;; Highest filtered current in normal use 107 A, only if no motor pulses below 20 kHz.
+;; Everything hangs BELOW the pack side of its own shunt, so nothing here comes from +5V or +3V3. FTn_P is that point behind 10 ohm, FTn_N sits 5 V below it.
+;;  SN falls below SP by 1 mV per amp. 1k and 300 pF: 0.3 us. When IP falls below TH the comparator goes low: PNP on, strike transistor on.
+;;  100 nF in the base ends the strike by itself after 30 to 80 us (by hand), also if the comparator sticks. The latch must have opened U2 by then: about 17 us by hand, 8 for the latch and 9 through HS_EN.
+;; Filter to gate falling: at most 0.35 us was simulated; by hand 0.20 to 0.26.
+;; Test (firmware, one copy at a time, before every arming): FTn_T high pulls the MEASURING input down through D and R, never the threshold. A stuck test line can only trip.
+;;  2.2k to SP keeps a hot, leaking test transistor off the measuring input. 47k: a dead part can't put the pack on the logic.
+;; FT1_T and FT2_T end here: they need two free outputs. NOT DRAWN.
+;; Not covered: shorted strike diode (needs a reading of FTn_D, which would load the gate supply too), shorted turns in L10.
+[let ftrip [fn [n hi sp sn stop]
+  [let b [+ 940 [* 20 n]]] [let q [+ 72 [* 2 n]]] [let d [+ 200 [* 10 n]]]
+  [let nn [fn [x] [str "FT" n "_" x]]]
+  #[[r [str "R" b] "10 (fast trip supply)" hi [nn "P"]]
+    [cfp [str "C" b] "1u 25V X7R (fast trip supply)" C0603 [nn "P"] [nn "N"]]
+    [part [str "U" [+ 68 [* 3 n]]] "Reference_Voltage:LM4040DBZ-5" "LM4040DIM3-5.0 (fast trip supply, 5 V below the shunt)" "Package_TO_SOT_SMD:SOT-23" #["1" [nn "P"] "2" [nn "N"]]]
+    [part [str "D" d] "Device:D_Zener" "BZT52C5V6S (if the 5 V reference opens; comparator takes 7 V)" SOD323 #["1" [nn "P"] "2" [nn "N"]]]
+    [part [str "R" [+ b 1]] "Device:R" "6.8k 0805 0.5W (fast trip supply, 1 of 2)" R0805 #["1" [nn "N"] "2" [nn "NR"]]]
+    [part [str "R" [+ b 2]] "Device:R" "6.8k 0805 0.5W (fast trip supply, 2 of 2)" R0805 #["1" [nn "NR"] "2" "GND"]]
+    [part [str "U" [+ 69 [* 3 n]]] "Reference_Voltage:LM4050xEM3-2.5" "LM4050AEM3-2.5 (threshold, below the shunt)" "Package_TO_SOT_SMD:SOT-23" #["1" sp "2" [nn "R"]]]
+    [r [str "R" [+ b 3]] "3.3k (reference current)" [nn "R"] [nn "N"]]
+    [r [str "R" [+ b 4]] "499 0.1% (threshold 145.7 mV, top)" sp [nn "TH"]]
+    [r [str "R" [+ b 5]] "8.06k 0.1% (threshold, bottom)" [nn "TH"] [nn "R"]]
+    [c [str "C" [+ b 1]] "100p 50V C0G (threshold)" sp [nn "TH"]]
+    [r [str "R" [+ b 6]] "1.00k 1% (filter 0.3 us)" sn [nn "IP"]]
+    [c [str "C" [+ b 2]] "300p 50V C0G 5% (filter 0.3 us)" sp [nn "IP"]]
+    [part [str "U" [+ 70 [* 3 n]]] "Comparator:MCP6561-OT" "TLV3201AIDBVR (fast trip)" "Package_TO_SOT_SMD:SOT-23-5" #["1" [nn "O"] "2" [nn "N"] "3" [nn "IP"] "4" [nn "TH"] "5" [nn "P"]]]
+    [c [str "C" [+ b 3]] "100n 16V (comparator, at its pins)" [nn "P"] [nn "N"]]
+    [r [str "R" [+ b 7]] "330 (PNP base)" [nn "O"] [nn "BC"]]
+    [c [str "C" [+ b 4]] "100n 16V X7R (ends the strike)" [nn "BC"] [nn "B"]]
+    [part [str "D" [+ d 1]] "Device:D_Schottky" "BAT46WJ 100V (base recovery)" SOD323 #["1" hi "2" [nn "B"]]]
+    [r [str "R" [+ b 8]] "10k (PNP off)" [nn "B"] hi]
+    [part [str "Q" [+ q 10]] "Transistor_BJT:MMBTA92" "MMBT5401L 150V (strike driver)" "Package_TO_SOT_SMD:SOT-23" #["1" [nn "B"] "2" hi "3" [nn "C"]]]
+    ;; PNP shorted: 4 to 5 W here at the pack's voltage, so this one has to open.
+    [part [str "R" [+ b 9]] "Device:R" "680 1206 FUSIBLE (strike gate; type OPEN)" R1206 #["1" [nn "C"] "2" [nn "SG"]]]
+    [part [str "D" [+ d 2]] "Device:D_Zener" "BZT52C15 15V (strike gate)" "Diode_SMD:D_SOD-123" #["1" [nn "SG"] "2" "GND"]]
+    [r [str "R" [+ b 10]] "4.7k (strike off)" [nn "SG"] "GND"]
+    [part [str "Q" q] "Transistor_FET:FDC86244" "FDC86244 150V (strike; hot leakage OPEN 3)" "Package_TO_SOT_SMD:SuperSOT-6" #["1" [nn "D"] "2" [nn "D"] "3" [nn "SG"] "4" "GND" "5" [nn "D"] "6" [nn "D"]]]
+    ;; Its own way to each gate pad. A trip with the bus still up also empties the bus through the pad's Zener and these: about 2.4 A for up to 80 us, 9 mJ each.
+    ;; OPEN: pulse rating of both, by hand only.
+    [part [str "R" [+ b 11]] "Device:R" "20 1206 pulse-proof (strike, Q2)" R1206 #["1" "Q2_G" "2" [nn "D2"]]]
+    [part [str "D" [+ d 3]] "Device:D" "ES1D 200V fast (strike, Q2)" "Diode_SMD:D_SMA" #["1" [nn "D"] "2" [nn "D2"]]]
+    [part [str "R" [+ b 12]] "Device:R" "20 1206 pulse-proof (strike, Q3)" R1206 #["1" "Q3_G" "2" [nn "D3"]]]
+    [part [str "D" [+ d 4]] "Device:D" "ES1D 200V fast (strike, Q3)" "Diode_SMD:D_SMA" #["1" [nn "D"] "2" [nn "D3"]]]
+    ;; stops the latch: a transistor, not diodes in a row (0.9 V is the latch's limit)
+    [rhv [str "R" [+ b 13]] "47k (keeps the strike off the latch)" [nn "SG"] [nn "LG"]]
+    [part [str "Q" [+ q 1]] "Transistor_FET:2N7002" "BSS123W 100V (fast trip stops the latch)" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" [nn "LG"] "2" "GND" "3" stop]]
+    ;; test
+    [r [str "R" [+ b 14]] "499 (test)" [nn "TA"] [nn "TK"]]
+    [part [str "D" [+ d 5]] "Device:D" "BAV21WS (test; blocks in normal use)" SOD323 #["1" [nn "TA"] "2" [nn "IP"]]]
+    [r [str "R" [+ b 15]] "2.2k (carries the test transistor's leakage)" sp [nn "TK"]]
+    [rhv [str "R" [+ b 16]] "47k (test)" [nn "TK"] [nn "TD"]]
+    [part [str "Q" [+ q 11]] "Transistor_FET:2N7002" "BSS123W 100V (test)" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" [nn "TG"] "2" "GND" "3" [nn "TD"]]]
+    [r [str "R" [+ b 17]] "47k (test line)" [nn "T"] [nn "TG"]]
+    [r [str "R" [+ b 18]] "100k (no test by default)" [nn "TG"] "GND"]]]]
+;; Copy 1 stops both latches, copy 2 only latch 2, directly.
+[ftrip 1 "VIN" "HS_SNSP" "HS_SNSN" "STOP_BOTH"]
+[ftrip 2 "VIN_M" "FT2_SP" "FT2_SN" "STOP2_CLR"]
+
+;; ---- two holds: more than about 8 V across the breaker keeps the gates off. No supply, no firmware ----
+;; They also refuse to close onto an empty or shorted bus: the bus has to stand above about 85 % of the pack first (precharge).
+;; Zener and gate threshold give about 7 to 9 V. The 470 pF brings the hold on within about 0.1 us (simulated with 0.1 us, by hand, NOT SIMULATED with these parts).
+;; 1 M: with the breaker off about 40 uA flow through it into HS_SRC, under 1 V on the bus with its 20k.
+[let hold [fn [n]
+  [let b [+ 1000 [* 10 n]]] [let q [+ 71 n]] [let d [+ 230 [* 10 n]]]
+  [let nn [fn [x] [str "HD" n "_" x]]]
+  #[[rhv [str "R" b] "1M (hold, from the drain side)" "VIN_S" [nn "Z"]]
+    [cfp [str "C" b] "470p 200V C0G (hold, fast)" C0603 "VIN_S" [nn "Z"]]
+    [part [str "D" d] "Device:D_Zener" "BZT52C6V8 (hold threshold)" "Diode_SMD:D_SOD-123" #["1" [nn "Z"] "2" [nn "G"]]]
+    [part [str "D" [+ d 1]] "Device:D_Zener" "BZT52C8V2 (hold gate, 12 V allowed)" "Diode_SMD:D_SOD-123" #["1" [nn "G"] "2" "HS_SRC"]]
+    [r [str "R" [+ b 1]] "470k (hold off)" [nn "G"] "HS_SRC"]
+    [part [str "Q" q] "Transistor_FET:AO3400A" "AO3400A 30V (hold; hot leakage OPEN 3)" "Package_TO_SOT_SMD:SOT-23" #["1" [nn "G"] "2" "HS_SRC" "3" [nn "D"]]]
+    [r [str "R" [+ b 2]] "4.7 (hold, 5 ohm in all as simulated)" "HS_G" [nn "D"]]]]]
+[hold 1]
+[hold 2]
+;; NOT DRAWN, still required: "on commanded and still more than 8 V across the breaker for 1 to 3 ms stops both latches", the two heat sensors at Q2/Q3, second Q1.
+
 [part "Q4" "nerv:NMOS_LFPAK56" "PSMN5R5-100YSF 100V 5.6mR (pre-charge)" LFPAK
   #["4" "HS_PCG" "1" "PC_S" "2" "PC_S" "3" "PC_S" "5" "VIN_S"]]
 [part "R10" "Device:R" "100 2512 2W pulse (TE CRGP2512F100R; 25 W into a short, TE curve allows about 33 W for 50 ms every 10 s)" R2512
@@ -169,9 +299,11 @@
   #["1" "STOP_KILL" "2" "HS_EN"]]
 ;; FLT_T of U2 and of the port chips stays open: nobody reads it, and a pull-up would carry pack voltage into +3V3 if the chip dies.
 [flag "PF3" "VBUS48"]
-;; Room for breaker option B (coordinator 2026-12-22): two more clamps beside D1 and D79. PROVISIONAL until multisim has run it.
-[part "D90" "Device:D_TVS" "5.0SMDJ54CA (extra input clamp, provisional)" "Diode_SMD:D_SMC" #["1" "VIN_F" "2" "GND"]]
-[part "D91" "Device:D_TVS" "5.0SMDJ54CA (extra input clamp, provisional)" "Diode_SMD:D_SMC" #["1" "VIN_F" "2" "GND"]]
+;; 14 input clamps in all: D1, D79, D90, D91 and these ten. At most 20 nH in series with each (multisim 2026-12-22: 84.3 V at VIN).
+[map [fn [n] [part [str "D" n] "Device:D_TVS" "5.0SMDJ54CA (input clamp)" "Diode_SMD:D_SMC" #["1" "VIN_F" "2" "GND"]]]
+  #[160 161 162 163 164 165 166 167 168 169]]
+[part "D90" "Device:D_TVS" "5.0SMDJ54CA (input clamp)" "Diode_SMD:D_SMC" #["1" "VIN_F" "2" "GND"]]
+[part "D91" "Device:D_TVS" "5.0SMDJ54CA (input clamp)" "Diode_SMD:D_SMC" #["1" "VIN_F" "2" "GND"]]
 
 
 ;; ==== bus monitor, clamp, bulk ====
@@ -2028,12 +2160,10 @@
 [EcadPlaceBack "R708" 16.80 58.40 180.0]
 [EcadPlaceBack "R72" 52.60 28.40 270.0]
 [EcadPlaceBack "R75" 70.80 67.00 0.0]
-[EcadPlace "R8" 48.00 6.00 90.0]
 [EcadPlaceBack "R80" 55.40 38.40 90.0]
 [EcadPlaceBack "R81" 59.60 57.40 270.0]
 [EcadPlaceBack "R82" 61.60 53.80 90.0]
 [EcadPlaceBack "R83" 63.80 63.40 0.0]
-[EcadPlaceBack "R9" 56.60 9.00 0.0]
 [EcadPlace "RS1" 36.52 14.00 90.0]
 [EcadPlace "RS11" 21.95 25.00 90.0]
 [EcadPlaceBack "RS12" 23.60 35.00 90.0]
@@ -2315,8 +2445,6 @@
 [EcadPlaceBack "U46" 58.80 68.60 270.0]
 [EcadPlaceBack "C180" 76.20 64.80 90.0]
 [EcadPlaceBack "R170" 45.60 29.20 180.0]
-[EcadPlaceBack "D72" 61.00 23.60 0.0]
-[EcadPlace "D73" 64.00 16.80 90.0]
 [EcadPlace "C179" 61.60 24.20 0.0]
 [EcadPlace "R168" 55.40 49.20 90.0]
 [EcadPlaceBack "C170" 68.00 8.80 270.0]

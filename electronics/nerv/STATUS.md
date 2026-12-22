@@ -36,6 +36,11 @@
 - **Footprints:** 63 straight from KiCad 10.0.9, 8 own ones compared by kore, records are beside them. **Missing:** `AMASS_XT30PW22_M` (no drawing shows which contact is which: needs a RobStride page or a measured motor plug). That blocks the order.
 - **`J1` spacing:** 2 mm is enough for 58 V and 100 V (audit; TI SDAA268 page 14 from IEC 62477-1, TI SLUP421 slide 17 from IEC 60664-1). **Only without condensation or conductive dirt** (pollution degree 2). With them it would need 2.1 mm and more: the housing has to keep the board dry.
 - **Open:** all three multisim faults, audit's signature for the whole circuit. **Audit allows placing parts, not routing.**
+- **Input breaker drawn (2026-12-22), circuit only: NOT PLACED, NOT ROUTED, NOT SIGNED. Do not order.** 995 parts now. In `nerv.loon`: second shunt `RS20`, two complete fast trips, two holds, a gate cell with clamp and holding PNP per transistor, choke `L10`, four freewheel strings, 14 input clamps, `C1` twice. `D72`, `D73` and the unfitted `Q59` are gone.
+  - **Open before any routing:** multisim's runs with a shorted gate-clamp TVS and with a line broken earlier; the gate supply's load when hot (`VALUES.md`). All three are written beside the parts.
+  - **Drawn by hand, never simulated with these parts:** the fast trip cell, the hold, the test path.
+  - **Ends without a partner:** `FT1_T`, `FT2_T` (test lines) and the three readback taps. **Not drawn:** the 1 to 3 ms stop for a start onto a short, the heat sensors, the second `Q1`, the stronger gate supply.
+  - **Checks:** polarity 0 wrong. No pin on two nets. Voltage check still **not passed:** 318 within, 96 over, 144 not judged, 31 short. Two of the over are new, `U73` and `U76`: the check counts to ground, but they float on their own 5 V. Shorted-part list: 45 new rows, drafts, unsigned.
 - **Not drawn yet: the two inputs that block arming while a charger is plugged in** (with hart; required on this board version, coordinator). They need a plug and about 195 mm², see `LAYOUT_NOTES.md`.
 
 ---

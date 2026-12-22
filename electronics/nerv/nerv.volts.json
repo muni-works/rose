@@ -584,17 +584,8 @@
   "HS_BST": {
    "high": 66,
    "fault": 107,
-   "why": "gate supply, up to 13 V above VBUS48 (between list)"
-  },
-  "HS_CL": {
-   "high": 50.4,
-   "fault": 95,
-   "short": {
-    "seconds": 1e-05,
-    "lasting": 60,
-    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
-   },
-   "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+   "low": -27,
+   "why": "gate supply, up to 13 V above HS_SRC (between list)"
   },
   "HS_CSM": {
    "high": 50.4,
@@ -649,7 +640,8 @@
   "HS_G": {
    "high": 66,
    "fault": 107,
-   "why": "gate supply, up to 13 V above VBUS48 (between list)"
+   "low": -27,
+   "why": "gate supply, up to 13 V above HS_SRC (between list)"
   },
   "HS_IMON": {
    "high": 5,
@@ -709,12 +701,14 @@
   "HS_PD": {
    "high": 66,
    "fault": 107,
-   "why": "gate supply, up to 13 V above VBUS48 (between list)"
+   "low": -27,
+   "why": "gate supply, up to 13 V above HS_SRC (between list)"
   },
   "HS_PU": {
    "high": 66,
    "fault": 107,
-   "why": "gate supply, up to 13 V above VBUS48 (between list)"
+   "low": -27,
+   "why": "gate supply, up to 13 V above HS_SRC (between list)"
   },
   "HS_SNSN": {
    "high": 50.4,
@@ -2624,17 +2618,14 @@
   "Q2_G": {
    "high": 66,
    "fault": 107,
-   "why": "gate supply, up to 13 V above VBUS48 (between list)"
+   "low": -27,
+   "why": "gate supply, up to 13 V above HS_SRC (between list)"
   },
   "Q3_G": {
    "high": 66,
    "fault": 107,
-   "why": "gate supply, up to 13 V above VBUS48 (between list)"
-  },
-  "Q59_G": {
-   "high": 66,
-   "fault": 107,
-   "why": "as Q2_G"
+   "low": -27,
+   "why": "gate supply, up to 13 V above HS_SRC (between list)"
   },
   "SEAT1": {
    "high": 3.4,
@@ -3175,6 +3166,531 @@
    "high": 3.4,
    "fault": 5.1,
    "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "VIN_M": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "between the two shunts, as VIN"
+  },
+  "HS_SRC": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "source node ahead of the choke: as VBUS48, below ground after an opening; -25.1 V at worst with the gate clamps (multisim ab1a61e8, predicted), -27 is the limit audit set",
+   "low": -27
+  },
+  "HS_PUM": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "gate supply, up to 13 V above HS_SRC (between list)"
+  },
+  "Q2_GL": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "gate supply, up to 13 V above HS_SRC (between list)"
+  },
+  "Q3_GL": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "gate supply, up to 13 V above HS_SRC (between list)"
+  },
+  "Q2_GCK": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "between TVS and diode of the gate clamp: at most the gate pad, if the diode is shorted"
+  },
+  "Q2_RBM": {
+   "high": 36,
+   "fault": 107,
+   "why": "middle of the two 11 M; one shorted puts the gate voltage here"
+  },
+  "Q2_RB": {
+   "high": 2.9,
+   "fault": 8.9,
+   "why": "1 M of 23; with one 11 M shorted 1 of 12"
+  },
+  "Q3_GCK": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "between TVS and diode of the gate clamp: at most the gate pad, if the diode is shorted"
+  },
+  "Q3_RBM": {
+   "high": 36,
+   "fault": 107,
+   "why": "middle of the two 11 M; one shorted puts the gate voltage here"
+  },
+  "Q3_RB": {
+   "high": 2.9,
+   "fault": 8.9,
+   "why": "1 M of 23; with one 11 M shorted 1 of 12"
+  },
+  "HS_SRC_RBM": {
+   "high": 28,
+   "fault": 93.6,
+   "why": "as Q2_RBM"
+  },
+  "HS_SRC_RB": {
+   "high": 2.4,
+   "fault": 7.8,
+   "why": "as Q2_RB"
+  },
+  "FW_M0": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "middle of a freewheel string; one diode shorted puts HS_SRC here",
+   "low": -27
+  },
+  "FW_M1": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "middle of a freewheel string; one diode shorted puts HS_SRC here",
+   "low": -27
+  },
+  "FW_M2": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "middle of a freewheel string; one diode shorted puts HS_SRC here",
+   "low": -27
+  },
+  "FW_M3": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "middle of a freewheel string; one diode shorted puts HS_SRC here",
+   "low": -27
+  },
+  "FT2_SP": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "sense pad of RS20"
+  },
+  "FT2_SN": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "sense pad of RS20"
+  },
+  "FT1_P": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT1_N": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT1_NR": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT1_R": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT1_TH": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT1_IP": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT1_O": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT1_BC": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT1_B": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT1_TA": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT1_TK": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT1_TD": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT1_C": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "collector of the strike PNP, at the pack while it conducts"
+  },
+  "FT1_SG": {
+   "high": 0.1,
+   "fault": 16,
+   "why": "held by its 15 V Zener while the PNP conducts"
+  },
+  "FT1_LG": {
+   "high": 0.1,
+   "fault": 16,
+   "why": "FT_SG behind 47k"
+  },
+  "FT1_D": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "strike drain: the gate voltage behind a diode"
+  },
+  "FT1_D2": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "gate pad behind 20 ohm"
+  },
+  "FT1_D3": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "gate pad behind 20 ohm"
+  },
+  "FT1_T": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "FT1_TG": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "FT2_P": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_N": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_NR": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_R": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_TH": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_IP": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_O": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_BC": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_B": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_TA": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_TK": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_TD": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_C": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "collector of the strike PNP, at the pack while it conducts"
+  },
+  "FT2_SG": {
+   "high": 0.1,
+   "fault": 16,
+   "why": "held by its 15 V Zener while the PNP conducts"
+  },
+  "FT2_LG": {
+   "high": 0.1,
+   "fault": 16,
+   "why": "FT_SG behind 47k"
+  },
+  "FT2_D": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "strike drain: the gate voltage behind a diode"
+  },
+  "FT2_D2": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "gate pad behind 20 ohm"
+  },
+  "FT2_D3": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "gate pad behind 20 ohm"
+  },
+  "FT2_T": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "FT2_TG": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "HD1_Z": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "drain side behind 1 M and 470 pF"
+  },
+  "HD1_G": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "hold gate, at most 8.7 V above HS_SRC (between list)"
+  },
+  "HD1_D": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "HS_G behind 4.7 ohm"
+  },
+  "HD2_Z": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "drain side behind 1 M and 470 pF"
+  },
+  "HD2_G": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "hold gate, at most 8.7 V above HS_SRC (between list)"
+  },
+  "HD2_D": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "HS_G behind 4.7 ohm"
   }
  },
  "between": [
@@ -3376,42 +3892,42 @@
   },
   {
    "a": "HS_BST",
-   "b": "VBUS48",
+   "b": "HS_SRC",
    "high": 13,
    "fault": 14,
    "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
   },
   {
    "a": "HS_PU",
-   "b": "VBUS48",
+   "b": "HS_SRC",
    "high": 13,
    "fault": 14,
    "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
   },
   {
    "a": "HS_PD",
-   "b": "VBUS48",
+   "b": "HS_SRC",
    "high": 13,
    "fault": 14,
    "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
   },
   {
    "a": "HS_G",
-   "b": "VBUS48",
+   "b": "HS_SRC",
    "high": 13,
    "fault": 14,
    "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
   },
   {
    "a": "HS_PCG",
-   "b": "VBUS48",
+   "b": "HS_SRC",
    "high": 13,
    "fault": 14,
    "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
   },
   {
    "a": "Q2_G",
-   "b": "VBUS48",
+   "b": "HS_SRC",
    "high": 13,
    "fault": 14,
    "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
@@ -3543,7 +4059,7 @@
    "why": "the bootstrap diode in the chip conducts"
   },
   {
-   "a": "VBUS48",
+   "a": "HS_SRC",
    "b": "HS_BST",
    "high": 0.3,
    "fault": 1,
@@ -3569,6 +4085,643 @@
    "high": 0.1,
    "fault": 8,
    "why": "as the other way round"
+  },
+  {
+   "a": "Q3_G",
+   "b": "HS_SRC",
+   "high": 13,
+   "fault": 16,
+   "why": "gate drive, held by the 15 V Zener"
+  },
+  {
+   "a": "HS_PUM",
+   "b": "HS_SRC",
+   "high": 13,
+   "fault": 16,
+   "why": "gate drive, held by the 15 V Zener"
+  },
+  {
+   "a": "Q2_GL",
+   "b": "HS_SRC",
+   "high": 13,
+   "fault": 16,
+   "why": "gate drive, held by the 15 V Zener"
+  },
+  {
+   "a": "Q3_GL",
+   "b": "HS_SRC",
+   "high": 13,
+   "fault": 16,
+   "why": "gate drive, held by the 15 V Zener"
+  },
+  {
+   "a": "HS_G",
+   "b": "Q2_G",
+   "high": 1,
+   "fault": 16,
+   "why": "one diode drop; the whole gate drive if the line breaks"
+  },
+  {
+   "a": "Q2_G",
+   "b": "HS_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "Q2_GL",
+   "b": "Q2_G",
+   "high": 0.5,
+   "fault": 16,
+   "why": "one diode drop"
+  },
+  {
+   "a": "Q2_G",
+   "b": "Q2_GL",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "Q2_G",
+   "b": "HS_G",
+   "high": 1,
+   "fault": 16,
+   "why": "PNP conducts above one drop"
+  },
+  {
+   "a": "HS_G",
+   "b": "Q3_G",
+   "high": 1,
+   "fault": 16,
+   "why": "one diode drop; the whole gate drive if the line breaks"
+  },
+  {
+   "a": "Q3_G",
+   "b": "HS_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "Q3_GL",
+   "b": "Q3_G",
+   "high": 0.5,
+   "fault": 16,
+   "why": "one diode drop"
+  },
+  {
+   "a": "Q3_G",
+   "b": "Q3_GL",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "Q3_G",
+   "b": "HS_G",
+   "high": 1,
+   "fault": 16,
+   "why": "PNP conducts above one drop"
+  },
+  {
+   "a": "HS_SRC",
+   "b": "FW_M0",
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "one diode of the string; everything if the other is shorted"
+  },
+  {
+   "a": "FW_M0",
+   "b": "HS_SRC",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "HS_SRC",
+   "b": "FW_M1",
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "one diode of the string; everything if the other is shorted"
+  },
+  {
+   "a": "FW_M1",
+   "b": "HS_SRC",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "HS_SRC",
+   "b": "FW_M2",
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "one diode of the string; everything if the other is shorted"
+  },
+  {
+   "a": "FW_M2",
+   "b": "HS_SRC",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "HS_SRC",
+   "b": "FW_M3",
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "one diode of the string; everything if the other is shorted"
+  },
+  {
+   "a": "FW_M3",
+   "b": "HS_SRC",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "VIN_S",
+   "b": "HS_SRC",
+   "high": 50.4,
+   "fault": 90,
+   "why": "drain to source of the breaker; 88.2 V at worst (multisim, predicted), limit 90"
+  },
+  {
+   "a": "FT1_P",
+   "b": "FT1_N",
+   "high": 5.1,
+   "fault": 6,
+   "why": "LM4040 5.0 V; 6.0 V if it opens and the Zener holds"
+  },
+  {
+   "a": "FT1_N",
+   "b": "FT1_P",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "HS_SNSP",
+   "b": "FT1_R",
+   "high": 2.52,
+   "fault": 6,
+   "why": "2.5 V reference; whole supply if it opens"
+  },
+  {
+   "a": "FT1_R",
+   "b": "HS_SNSP",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT1_P",
+   "b": "FT1_O",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT1_O",
+   "b": "FT1_P",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT1_O",
+   "b": "FT1_N",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT1_N",
+   "b": "FT1_O",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT1_IP",
+   "b": "FT1_N",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT1_N",
+   "b": "FT1_IP",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT1_TH",
+   "b": "FT1_N",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT1_N",
+   "b": "FT1_TH",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT1_P",
+   "b": "FT1_IP",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT1_IP",
+   "b": "FT1_P",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT1_P",
+   "b": "FT1_TH",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT1_TH",
+   "b": "FT1_P",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "HS_SNSP",
+   "b": "FT1_TH",
+   "high": 0.5,
+   "fault": 3,
+   "why": "threshold or measured drop"
+  },
+  {
+   "a": "FT1_TH",
+   "b": "HS_SNSP",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "HS_SNSP",
+   "b": "FT1_IP",
+   "high": 0.5,
+   "fault": 3,
+   "why": "threshold or measured drop"
+  },
+  {
+   "a": "FT1_IP",
+   "b": "HS_SNSP",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT1_BC",
+   "b": "FT1_B",
+   "high": 5.1,
+   "fault": 6,
+   "why": "100 nF in the base"
+  },
+  {
+   "a": "FT1_B",
+   "b": "FT1_BC",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "VIN",
+   "b": "FT1_B",
+   "high": 1,
+   "fault": 5,
+   "why": "base to emitter, Schottky the other way"
+  },
+  {
+   "a": "FT1_B",
+   "b": "VIN",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "HS_SNSP",
+   "b": "FT1_TK",
+   "high": 2.8,
+   "fault": 5,
+   "why": "2.2k of 49k"
+  },
+  {
+   "a": "FT1_TK",
+   "b": "HS_SNSP",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT1_IP",
+   "b": "FT1_TA",
+   "high": 2.8,
+   "fault": 5,
+   "why": "test path"
+  },
+  {
+   "a": "FT1_TA",
+   "b": "FT1_IP",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_P",
+   "b": "FT2_N",
+   "high": 5.1,
+   "fault": 6,
+   "why": "LM4040 5.0 V; 6.0 V if it opens and the Zener holds"
+  },
+  {
+   "a": "FT2_N",
+   "b": "FT2_P",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_SP",
+   "b": "FT2_R",
+   "high": 2.52,
+   "fault": 6,
+   "why": "2.5 V reference; whole supply if it opens"
+  },
+  {
+   "a": "FT2_R",
+   "b": "FT2_SP",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_P",
+   "b": "FT2_O",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT2_O",
+   "b": "FT2_P",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_O",
+   "b": "FT2_N",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT2_N",
+   "b": "FT2_O",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_IP",
+   "b": "FT2_N",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT2_N",
+   "b": "FT2_IP",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_TH",
+   "b": "FT2_N",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT2_N",
+   "b": "FT2_TH",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_P",
+   "b": "FT2_IP",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT2_IP",
+   "b": "FT2_P",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_P",
+   "b": "FT2_TH",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT2_TH",
+   "b": "FT2_P",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_SP",
+   "b": "FT2_TH",
+   "high": 0.5,
+   "fault": 3,
+   "why": "threshold or measured drop"
+  },
+  {
+   "a": "FT2_TH",
+   "b": "FT2_SP",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_SP",
+   "b": "FT2_IP",
+   "high": 0.5,
+   "fault": 3,
+   "why": "threshold or measured drop"
+  },
+  {
+   "a": "FT2_IP",
+   "b": "FT2_SP",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_BC",
+   "b": "FT2_B",
+   "high": 5.1,
+   "fault": 6,
+   "why": "100 nF in the base"
+  },
+  {
+   "a": "FT2_B",
+   "b": "FT2_BC",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "VIN_M",
+   "b": "FT2_B",
+   "high": 1,
+   "fault": 5,
+   "why": "base to emitter, Schottky the other way"
+  },
+  {
+   "a": "FT2_B",
+   "b": "VIN_M",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_SP",
+   "b": "FT2_TK",
+   "high": 2.8,
+   "fault": 5,
+   "why": "2.2k of 49k"
+  },
+  {
+   "a": "FT2_TK",
+   "b": "FT2_SP",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_IP",
+   "b": "FT2_TA",
+   "high": 2.8,
+   "fault": 5,
+   "why": "test path"
+  },
+  {
+   "a": "FT2_TA",
+   "b": "FT2_IP",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "HD1_G",
+   "b": "HS_SRC",
+   "high": 8.7,
+   "fault": 9.5,
+   "why": "held by the 8.2 V Zener"
+  },
+  {
+   "a": "HS_SRC",
+   "b": "HD1_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "HD1_D",
+   "b": "HS_SRC",
+   "high": 13,
+   "fault": 16,
+   "why": "gate drive behind 4.7 ohm"
+  },
+  {
+   "a": "HS_SRC",
+   "b": "HD1_D",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "HD1_Z",
+   "b": "HD1_G",
+   "high": 7.2,
+   "fault": 8,
+   "why": "6.8 V Zener"
+  },
+  {
+   "a": "VIN_S",
+   "b": "HD1_Z",
+   "high": 45,
+   "fault": 90,
+   "why": "1 M takes the rest"
+  },
+  {
+   "a": "HD2_G",
+   "b": "HS_SRC",
+   "high": 8.7,
+   "fault": 9.5,
+   "why": "held by the 8.2 V Zener"
+  },
+  {
+   "a": "HS_SRC",
+   "b": "HD2_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "HD2_D",
+   "b": "HS_SRC",
+   "high": 13,
+   "fault": 16,
+   "why": "gate drive behind 4.7 ohm"
+  },
+  {
+   "a": "HS_SRC",
+   "b": "HD2_D",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "HD2_Z",
+   "b": "HD2_G",
+   "high": 7.2,
+   "fault": 8,
+   "why": "6.8 V Zener"
+  },
+  {
+   "a": "VIN_S",
+   "b": "HD2_Z",
+   "high": 45,
+   "fault": 90,
+   "why": "1 M takes the rest"
   }
  ]
 }

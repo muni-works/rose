@@ -46,7 +46,17 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 **Every port and the input latch off after a trip** (coordinator 2026-12-22). Firmware may try again twice, then must stay off and report. Port 6 needs a fresh enable after any loss of head power, head stop or E-stop.
 
 ## Stop path
-**Accepted again (audit 2026-12-22), after reading multisim's gate clamp** (`VALUES.md`, "a clamp at each gate pad"). The share is now 1.43 to 1.54 with 45 °C of rise and 79.6 V. **Audit adds a condition: after every trip the breaker has to show that it can open, before anything is armed again.** *Not written yet.* The conditions below stay.
+**Accepted again (audit 2026-12-22), after reading multisim's gate clamp** (`VALUES.md`, "a clamp at each gate pad"). The share is now 1.43 to 1.54 with 45 °C of rise and 79.6 V. **Audit adds a condition: after every trip the breaker has to show that it can open, before anything is armed again.** See the next list. The conditions below stay.
+
+**After every trip of the input breaker, and before every arming: show that it can open** (*proposed by nerv 2026-12-22, audit has to agree, nothing written or tested*). A person starts it, all ports stay off the whole time. **A failed, missing or implausible reading: no arming, stored in flash, only a person clears it.**
+`Q2` and `Q3` are **in parallel**, not in series. So each one has to block the full voltage, and one shorted transistor alone brings the bus up. That's why step 1 covers both.
+1. **Blocks?** Breaker and precharge off, bus emptied below 5 V. For 2 s the bus must not rise by more than 1.5 V (the holds let about 1 V through). Finds `Q2`, `Q3` or `Q4` shorted.
+2. **Refuses an empty bus?** Breaker commanded on, bus empty: both gate taps stay at the source's level, the bus stays down. Finds both holds dead, not one of them.
+3. **Precharge:** the bus reaches 90 % in its usual time. Too slow or not at all: short or load on the bus.
+4. **Closes?** Both gate taps read about 12 V above the source, within 10 % of each other. Finds a broken gate line.
+5. **Opens?** `FT1_T` high: both gates down within 2 us (needs the planned "gate is on" signal), latches stopped, and the bus falls with its known time. Then the same with `FT2_T`, which stops latch 2 only.
+- **Each test in step 5 stops a latch, so each needs a new press of the start button:** three presses in all. *Audit to decide:* both copies at every start, or both after a trip and in turn otherwise.
+- **Not found:** one of the two transistors open, one hold dead, a shorted strike diode, shorted turns in the choke, a shorted gate-clamp TVS.
 
 **Accepted by judgement, not a pass (coordinator 2026-12-22):** a gate line of the input breaker breaks **in the same microseconds** as a dead short, hot. The transistors' share is then **0.93 to 1.4 against our limit of 0.70** (multisim, predicted), 300 °C and 90 V hold.
 - **Why it's accepted:** the dangerous case is a line that broke minutes or days earlier and then meets a short. That one is refused, and the readback of both gates closes it. Both within the same microseconds is a different order of likelihood.
@@ -508,6 +518,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
     - **`SEAT2` chafed to ground:** port 5 off and locked, neck on. The robot sits at once, then the program switches port 6 off, because a torn bolt isn't seen any more.
     - **Cleared** by unplugging the pack, and flash still asks for the person.
     - **Start test 1, the latch** (audit): 3.3 V comes up, latch clear, ports off. The program pulls the filtered `SEAT2` low for 30 ms, reads "set", raises `P5_ENM` and checks that `P5_EN`, `P5_SB` and `P5_VS` stay low. About 2 s after the 3.3 V came up one pulse from the supply's rise clears it, once. A watchdog reset doesn't. A program that comes too late must not enable port 5.
+    - **After start test 2** (nogn 2026-12-22): `SEAT2` stays low for 78 ms up to about 0.6 s after port 5 has gone off. nerv waits until it has been back in its window for 100 ms, then `HEAD_EN` goes high and port 5 on. Not back after 1.5 s: test failed, no walking. Until then a low `SEAT2` belongs to the test and isn't written to the flash lock.
     - **Start test 2, both boards** (nogn, audit agrees on these conditions): port 5 on with `HEAD_EN` low, the head fakes a stuck `Q44`, `SEAT2` must go low within 1.2 s and port 5 must fall by hardware. The lock is held off while `HEAD_EN` is low. Then port 5 on again with `HEAD_EN` high. **Conditions:** the port goes off all the same; after a fault `HEAD_EN` stays high until the lock has had its second; `SEAT2` low with `HEAD_EN` low outside the test goes into the flash lock. **No answer: no walking.** Price: a program that wrongly leaves `HEAD_EN` low gets no lock, only a cut within 1 s each time.
     - **First heads have no store** (nogn): port 5 off means dark, `HEAD_ESTOP` rises and `Q47` stops port 6 as well. The split only helps once a store is in.
     - At every service once for real: the head asks, port 5 off, latch set, pack unplugged.
