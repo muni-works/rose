@@ -95,6 +95,11 @@ Working cell for the mini: Molicel P28A, 30 mOhm new and 45 mOhm aged. The aged 
 
 **Update, base in halves: 948 mm2 of slots.** 24 C room, 41 W, aged battery, 900 mm2 of foam: cell 46.7 C (step at 47), air at the fan 51.8 (step at 53), module outside 76.5 (target 75, no source). With 75 as a hard limit the room limit at 41 W is 22 C for grille B and 15 for A with 900 mm2 of foam, 24 and 17 with 1,200. So: "about 22 to 24 C for B, 15 to 17 for A, calculated". The lost area is worth 0.3 C, foam that works everywhere about 2 C.
 
+**Foam on ridges, planned.** Foam lifted 1.5 mm off the bars, on ridges along the two ties and the rim, so air spreads under it (`ridge.rs`: 1.1 Pa sideways at the wide seam bar, 1.3 through the foam). Foam then has to be 5 mm thick instead of 6.35. About 1,600 mm2 work. With 948 mm2 of slots, B, 41 W, module target 75: 25 C clean, 24 with dust doubling the foam's resistance, 21 with four times, 16 with eight times. Calculated.
+
+- **How the head notices dust, proposal:** same power and same fan speed, but the air at the fan gets warmer compared with the board. It then asks for cleaning instead of only slowing down.
+- **Cleaning:** vacuum from below through the slots, base stays on. Taking the foam out and washing it needs the base off.
+
 | Case | Battery load | **Slots, 1,224 mm2, dust foam 1,200 mm2 effective: use this** | Old assumption, 1,008 mm2 and 2,700 of foam | Round holes left between the old ribs, 693 mm2 |
 | --- | --- | --- | --- | --- |
 | 15 W mode, everything on, 33 W heat in the head | 41 W | **24 / 24 C** | 26 / 26 C | 24 / 24 C |
@@ -168,7 +173,7 @@ Rule from the coordinator: the robot's metal frame may touch GND only on nerv. I
 
 | Part | State |
 | --- | --- |
-| Heatsink, module standoffs | mini insulated; pro to be checked against the metal strips and through-bolts at the neck, once drawn |
+| Heatsink, module standoffs | mini insulated; pro to be checked against the metal strips and through-bolts at the neck, once drawn. gryp's neck isn't safely tied to the frame yet, don't rely on it |
 | Cameras | open, holder not drawn. Plastic holder, and a cover in front of any metal |
 | Wi-Fi antennas, microphone board | open, not drawn |
 | Speaker | not confirmed: the cup is open at the back, towards the yaw motor. Needs a plastic back |
