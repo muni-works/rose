@@ -233,7 +233,8 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Worn neck strip:** finish the walk, no new start until a person has confirmed the repair. Also when nogn reports a dead half.
 - **Head in 25 W mode** (up to 53 W at the plug, nogn): no walking, over the 48 W limit.
 - **`J17` is live as soon as the pack is connected,** through the precharge. Never plug or unplug the brake board unless the pack is out **and** the brake bus measures below 5 V, about 5 minutes with four capacitors (kore, audit).
-- **Brake board says 5-12 % on `BRK_STAT`** twice in a row (resistor touching ground): all ports off at once.
+- **Brake board says 5-12 % on `BRK_STAT`** twice in a row (resistor touching ground, or U20 not sure): all ports off at once. Switch X stuck on alone comes as a failed channel: finish the step and sit, no new start.
+- **90 % on `BRK_STAT`** (resistor hot, or 30 s of cooling after a fall): a running robot carries on. Longer than 35 s: finish the step and sit. Blocks arming.
 - **30 s before every new arming** (kore 2026-12-22, *not written yet*): after every stop and after every restart of nerv, so the brake board's switches cool down. Its self-test runs before every start, and only "both good" allows arming. A second fall without a stop in between isn't covered by this.
 - **One failed part in the brake board's cut-off can drop the robot while running.** Accepted for work in the overhead support (coordinator); open for free walking, see `STATUS.md`.
 - **Targets from the head** (rose, 40 simulated sits): up to 10 ms late is fine (35 of 40 good), 30 ms late is a fault (3 of 40 fall forward).

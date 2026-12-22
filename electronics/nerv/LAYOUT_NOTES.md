@@ -95,6 +95,8 @@ Parts with the charger inputs, the plugs that replace what moves out, and 15 (es
 
 **Cover in front** (rose 2026-12-22, planned, nothing made): flat sheet 0.5 to 0.8 mm, UL 94 V-0, on spacers at `H1` to `H4`, about 12 mm above the board; rim down to the board except at the plugs; openings of at most 2 mm over the input transistors and port transistors, a closable one over `J6`. Whether enough air gets through has to be measured. `H1` and `H2` must still touch the frame through their screws.
 
+**Trial placement with the seat check, port timers and `BRK_CUT` parts (2026-12-22):** all 870 parts have a place. Overlaps left: `F1`/`Q1` and `F1`/`Q2`. Still too far from their chip: `C400` (36 mm from `U12`), `C152`, `Q96`, `D216`, `R190` and the current-reading capacitors at `U7`, among others. **Room for the changed input breaker is not in it.** Not routed.
+
 **With klik gone (Cam 2026-12-22) and the proposed breaker A** (choke, fast trip, bus check, 4 clamps): all 840 parts have a place, 28 are still too far from their chip. The choke takes `C7`'s place in front. With klik on the board the 1 uH choke found none. The second ADS7128 and the air sensor fit in both cases. The processor can't move: nothing else has room for it.
 
 **Fourth trial, last parts moved by hand (2026-12-22, breaker A, nothing routed):** all 858 parts have a place. No overlaps except the known `F1`/`Q1` and `F1`/`Q2`, which still have to go. `U3` now sits beside its shunt, `C203` at `H1`, the timer capacitor `C3` at `U2`; `D1` moved 3 mm for that, `C7` is in front.

@@ -16,7 +16,7 @@
   - **Two sensors that both have to agree.** Costs: more parts, and one dead sensor would switch the protection off unnoticed until the next self-test. That protection stops about 1.1 kW without end if switch X is stuck on and a resistor touches ground: the rail beside the pack passes 60 °C about a second after that.
 - **Too much current:** above about 39 A in all, or with several limbs below 15 A each, the pack or nerv's breaker may open before the limb's port (hart, rose). Only torque limits help.
 - **Limb port's timer** must empty between two stumble peaks, and rose's 0.3 s for a stumble must be shown.
-- **Two falls without a stop in between:** the brake board's temperature isn't shown for that (kore calculates it).
+- **Several falls without a stop in between** (kore, calculated): with both brake channels good, switch X stays at 111 °C or less. **With one channel dead it gets to 172 °C at the third fall, 150 are allowed.** nerv sits when a dead channel is reported, but falls can come faster.
 
 **Next board, circuit only (2026-12-22): NOT PLACED, NOT ROUTED, NOT SIGNED. Do not order.** `nerv.loon` holds the new circuit, but the placement, copper and outline (85 x 72 mm) in it are still the old ones, and the new parts have no place. The outline will be 88.5 mm high and 80 mm wide (coordinator).
 
@@ -50,6 +50,7 @@
   - **Pack voltage on +3V3** (a dead CAN chip on ports 1-4 or the waist): the stop button may not stop latch 2, because the readback of contact 2 can hold it closed (audit). Requirement (coordinator): the button cuts the legs whatever +3V3 does: 58 V, 0 V or drifting. **Decided, once audit agrees: protect the stop chain itself.** Clamps in pairs wherever one alone decides, separate diodes for `U59`, larger resistors, 60 V types for `Q6` and `Q52`, and a watch for too much voltage on 3.3 V and 5 V that can never block the button. Ports also get 70 V CAN chips and a fuse per line, against heat and fire.
   - **`U1`:** a reversed pack with the bus still charged puts up to 127 V on a 100 V pin (multisim, predicted). Fix with a resistor and a Zener each on two pins is chosen, not drawn. A dead `U1` overheats `Q1` unnoticed; audit withdrew its signature for both rows.
   - **Limb ports:** the 22 nF at the gate keeps the transistors half on when a port opens into a dead short, 6 to 26 times over their safe area (multisim, predicted for the planned part, likely for the drawn one). Switching on into a dead short fails too, at every speed tried. Planned: a resistor at the 22 nF, and a small test current; no port closes fully before that test has passed. The cases left over will be named.
+  - **Input breaker, new circuit:** options A and B both failed in simulation (multisim 2026-12-22). A changed A is being simulated, see `VALUES.md`. **No order without a breaker that passes.**
   - **Input breaker:** opening into a dead short exceeds the safe area of `Q2`/`Q3` with a short battery lead (multisim, predicted: up to 1.6 against 0.7 allowed). `D72` holds them half on. Options are with multisim.
   - **`J1` CAN lines:** not safe against pack voltage. An isolated CAN chip is decided for the next round.
 
