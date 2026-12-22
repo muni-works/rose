@@ -166,7 +166,7 @@
 [part "L2" "Device:L" "47u Isat>1.8A 8x8x4mm" "Inductor_SMD:L_Bourns_SRN8040TA" #["1" "BUCK_SW" "2" "+5V_RAW"]]
 [r "R92" "316k 0.1%" "+5V_RAW" "BUCK_FB"]
 [r "R93" "100k 0.1%" "BUCK_FB" "B_NEG"]
-[r "R94" "220k" "BUCK_SW" "BUCK_RA"]
+[rfp "R94" "220k" R0603 "BUCK_SW" "BUCK_RA"]
 [c "C65" "3.3n 50V X7R" "BUCK_RA" "+5V_RAW"]
 [c "C66" "100p C0G" "BUCK_RA" "BUCK_FB"]
 [map [fn [n] [cfp n "22u 25V X5R CL31A226KAHNNN (sees up to 20 V if U7 shorts)" C1206 "+5V_RAW" "B_NEG"]] #["C67" "C68" "C92" "C93" "C100"]]
@@ -251,7 +251,9 @@
 [sec 9  "R69" "C56" "TAP_9"  "SEC_V8"]
 [sec 10 "R70" "C57" "TAP_10" "SEC_V9"]
 [sec 11 "R71" "C58" "TAP_11" "SEC_V10"]
-[sec 12 "R72" "C59" "TAP_12" "SEC_V11"]
+;; The top tap gets 51.6 V if U2 breaks inside to ground, so 0603.
+[rfp "R72" "1k" R0603 "TAP_12" "SEC_V12"]
+[c "C59" "100n 25V" "SEC_V12" "SEC_V11"]
 [part "U2" "hart_bms_hv:BQ77216" "BQ7721603PWR (4.30V OVP, 2s)" "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
   #["2" "SEC_VDD" "21" "B_NEG" "24" "SEC_TS" "22" "SEC_COUT"
     "20" "SEC_V1" "19" "SEC_V2" "18" "SEC_V3" "17" "SEC_V4" "14" "SEC_V5" "13" "SEC_V6"
@@ -292,12 +294,12 @@
 ;; (R34-R37, R78, D25, six cell-side clamps; multisim, PROTECTION_REVIEW.md).
 ;; R34 and R35 are 10: with 4.7 the own short trip switches Q5 and Q6 off so fast that they see 94.8 V, 90 V allowed. R36 and R37 are
 ;; for max only, where the trip hasn't been run.
-[r "R34" "10" "DSG_GB" "DSG_G1"]
-[r "R35" "10" "DSG_GB" "DSG_G2"]
-[r "R36" "4.7" "DSG_GB" "DSG_G3"]
-[r "R37" "4.7" "DSG_GB" "DSG_G4"]
+[rfp "R34" "10" R0603 "DSG_GB" "DSG_G1"]
+[rfp "R35" "10" R0603 "DSG_GB" "DSG_G2"]
+[rfp "R36" "4.7" R0603 "DSG_GB" "DSG_G3"]
+[rfp "R37" "4.7" R0603 "DSG_GB" "DSG_G4"]
 [r "R38" "10M" "CHG_GB" "B_FUSED"]
-[r "R39" "470k" "DSG_GB" "PACK_POS"]
+[rfp "R39" "470k" R0603 "DSG_GB" "PACK_POS"]
 ;; Gate clamps (SLUSE13B Figure 16-3 D5, D6): the FETs allow 20 V gate to source, and the source can move 50 V in a short
 [part "D8" "Device:D_Zener" "16V BZT52C16S (CHG gate clamp)" "Diode_SMD:D_SOD-323" #["1" "CHG_GB" "2" "B_FUSED"]]
 [part "D9" "Device:D_Zener" "16V BZT52C16S (DSG gate clamp)" "Diode_SMD:D_SOD-323" #["1" "DSG_GB" "2" "PACK_POS"]]
@@ -316,23 +318,23 @@
     [part dn "Device:D" "1N4148WS 75V 0.15A (gate on)" D323 #["2" drv "1" gb]]
     [part qf "Transistor_BJT:Q_PNP_BEC" "FMMT593 100V 1A PNP (gate off)" SOT23 #["1" drv "2" gb "3" src]]
     [part ql "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (latch off)" SOT23 #["1" off "2" drv "3" src]]
-    [r rb "100k" drv off]
-    [r rp "470k" off pd]
+    [rfp rb "100k" R0603 drv off]
+    [rfp rp "470k" R0603 off pd]
     [part dl "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" pd "1" "LAT_N"]]
     [part dz "Device:D_Zener" zv zf #["1" pin "2" "B_NEG"]]]]]
 [gate "AFE_CHG" "AFE_CHG" "CHG_DRV" "CHG_GB" "B_FUSED"  "CHG_OFF" "CHG_PD" "R77" "4.7k" "D13" "Q11" "Q13" "R79" "R81" "D15" "D17" "BZX384-C75 75V (AFE pin clamp)" D323]
 [gate "AFE_DSG" "DSG_SW"  "DSG_DRV" "DSG_GB" "PACK_POS" "DSG_OFF" "DSG_PD" "R78" "1k" "D14" "Q12" "Q14" "R80" "R82" "D16" "D18" "SMF60A 60V 200W TVS (AFE_DSG clamp)" "Diode_SMD:D_SMF"]
 ;; Joining the cells pulls the gates up through the capacitance of the diodes. R107 lets Q12 pull them down again, also with
 ;; 7 pF and warm; R39 alone would have to be so small that it loads the charge pump (multisim, 2026-12-22, simulated).
-[r "R107" "470k" "DSG_DRV" "PACK_POS"]
+[rfp "R107" "470k" R0603 "DSG_DRV" "PACK_POS"]
 ;; Q21 is on while AFE_DSG is above P+. When LAT_N goes low, Q22 ties Q21's gate to its source and takes AFE_DSG off the
 ;; gate stage, so an output stuck high can't hold the discharge FETs on. If Q21 fails open the FETs stay off.
 [part "Q21" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (AFE_DSG cut-off)" SOT23 #["1" "DSG_SWG" "2" "AFE_DSG" "3" "DSG_SW"]]
-[r "R99" "470k" "DSG_SWG" "PACK_POS"]
+[rfp "R99" "470k" R0603 "DSG_SWG" "PACK_POS"]
 [part "D29" "Device:D_Zener" "15V BZT52C15S (Q21 gate clamp)" D323 #["1" "AFE_DSG" "2" "DSG_SWG"]]
 [part "Q22" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (Q21 off)" SOT23 #["1" "DSG_SWB" "2" "AFE_DSG" "3" "DSG_SWG"]]
 [r "R100" "100k" "AFE_DSG" "DSG_SWB"]
-[r "R101" "470k" "DSG_SWB" "DSG_SWPD"]
+[rfp "R101" "470k" R0603 "DSG_SWB" "DSG_SWPD"]
 [part "D30" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "DSG_SWPD" "1" "LAT_N"]]
 
 ;; ---- Backup overvoltage latch. U2 COUT (6 V, 2 s after a cell passes 4.30 V) turns Q15 on; Q15 and Q16 then hold each
@@ -346,13 +348,13 @@
 [part "Q15" "Transistor_BJT:Q_NPN_BEC" "MMBT5551 160V NPN" SOT23 #["1" "LAT_B" "2" "B_NEG" "3" "LAT_N"]]
 [part "Q16" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP" SOT23 #["1" "LAT_PB" "2" "B_FUSED" "3" "LAT_HOLD"]]
 [r "R85" "100k" "B_FUSED" "LAT_PB"]
-[r "R86" "470k" "LAT_PB" "LAT_PD"]
+[rfp "R86" "470k" R0603 "LAT_PB" "LAT_PD"]
 [part "D20" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "LAT_PD" "1" "LAT_N"]]
-[r "R87" "470k" "LAT_HOLD" "LAT_B"]
+[rfp "R87" "470k" R0603 "LAT_HOLD" "LAT_B"]
 ;; Latch state to the RP2350, low = latched. Q24 pulls hard, so erratum E9 can't hold the pin. Its gate gets 5.3 V at 30 V
 ;; and 14.5 V at the 82.4 V clamp (20 V allowed).
-[r "R88" "470k" "LAT_HOLD" "LAT_G"]
-[r "R89" "100k" "LAT_G" "B_NEG"]
+[rfp "R88" "470k" R0603 "LAT_HOLD" "LAT_G"]
+[rfp "R89" "100k" R0603 "LAT_G" "B_NEG"]
 [part "Q24" "Transistor_FET:Q_NMOS_GSD" "2N7002 (latch state)" SOT23 #["1" "LAT_G" "2" "B_NEG" "3" "LAT_SENSE_N"]]
 [r "R103" "10k" "+3V3" "LAT_SENSE_N"]
 [part "TP4" "Connector:TestPoint" "OVP latch clear" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "LAT_B"]]
@@ -399,11 +401,11 @@
 [part "Q28" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (trip latch)" SOT23 #["1" "TRIP_PB" "2" "B_FUSED" "3" "TRIP_HOLD"]]
 [r "R118" "100k" "B_FUSED" "TRIP_PB"]
 [c "C87" "10n 50V" "B_FUSED" "TRIP_PB"]
-[r "R119" "1M" "TRIP_PB" "TRIP_PBD"]
+[rfp "R119" "1M" R0603 "TRIP_PB" "TRIP_PBD"]
 [part "D37" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_PBD" "1" "TRIP_N"]]
-[r "R120" "1M" "TRIP_HOLD" "TRIP_H"]
-[r "R121" "220k" "TRIP_H" "B_NEG"]
-[c "C88" "1n 50V" "TRIP_H" "B_NEG"]
+[rfp "R120" "1M" R0603 "TRIP_HOLD" "TRIP_H"]
+[rfp "R121" "220k" R0603 "TRIP_H" "B_NEG"]
+[cfp "C88" "1n 100V" C0603 "TRIP_H" "B_NEG"]
 ;; State to the processor, low = tripped.
 [part "Q29" "Transistor_FET:Q_NMOS_GSD" "2N7002 (trip state)" SOT23 #["1" "TRIP_H" "2" "B_NEG" "3" "TRIP_SENSE_N"]]
 [r "R122" "10k" "+3V3" "TRIP_SENSE_N"]
@@ -424,15 +426,15 @@
 ;; Takes about 11 uA from the AFE's gate supply. Q35's gate gets 5.9 V at 40 V, 14.9 V at 100 V.
 [part "Q34" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (gate reading)" SOT23 #["1" "GSN_G" "2" "DSG_GB" "3" "GSN_D"]]
 [r "R128" "10k" "PACK_POS" "GSN_G"]
-[r "R129" "4.7M" "GSN_D" "GSN_L"]
-[r "R130" "820k" "GSN_L" "B_NEG"]
+[rfp "R129" "4.7M" R0603 "GSN_D" "GSN_L"]
+[rfp "R130" "820k" R0603 "GSN_L" "B_NEG"]
 [part "Q35" "Transistor_FET:Q_NMOS_GSD" "2N7002 (gate reading)" SOT23 #["1" "GSN_L" "2" "B_NEG" "3" "DSG_SENSE_N"]]
 [r "R131" "10k" "+3V3" "DSG_SENSE_N"]
 ;; Reads whether TRIP_N really gets low, under about 2 V: TRIP_LOW is high then. The gates alone don't show it, because in the self-test P+ is at
 ;; 50 V and even 3.4 V on TRIP_N is low enough there. The firmware has to read it 50 to 100 us after the test trip: earlier there can be a short false
 ;; high, later Q27 pulls TRIP_N down by itself. R135 keeps the base at 3.3 V at rest: without it D39's leakage lifts it far above 5 V.
 [part "Q36" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (TRIP_N reading)" SOT23 #["1" "TRIP_RB" "2" "+3V3" "3" "TRIP_LOW"]]
-[r "R133" "22k" "TRIP_RB" "TRIP_RD"]
+[rfp "R133" "22k" R0603 "TRIP_RB" "TRIP_RD"]
 [r "R135" "47k" "+3V3" "TRIP_RB"]
 [part "D39" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_RD" "1" "TRIP_N"]]
 [r "R134" "4.7k" "TRIP_LOW" "B_NEG"]
@@ -446,14 +448,14 @@
 ;; the latch clear before shutdown, because set it draws 90 uA.
 ;; R147 / R148 take 19 uA for good. Q40's gate gets 5.3 V at 30 V, 14.5 V at the 82.4 V clamp (20 V allowed).
 [rfp "R147" "2.2M" R0805 "B_FUSED" "SUP_G"]
-[r "R148" "470k" "SUP_G" "B_NEG"]
+[rfp "R148" "470k" R0603 "SUP_G" "B_NEG"]
 [part "Q39" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (5 V is there)" SOT23 #["1" "SUP_H" "2" "B_NEG" "3" "SUP_G"]]
 [r "R149" "330k" "+5V" "SUP_H"]
 [r "R150" "470k" "SUP_H" "B_NEG"]
 [c "C98" "1n 50V" "SUP_H" "B_NEG"]
 [part "Q40" "Transistor_FET:Q_NMOS_GSD" "BSS123 100V 0.17A (5 V gone: FETs off)" SOT23 #["1" "SUP_G" "2" "B_NEG" "3" "SUP_N"]]
 [part "D42" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_N" "1" "SUP_N"]]
-[r "R151" "470k" "CHG_OFF" "SUP_CPD"]
+[rfp "R151" "470k" R0603 "CHG_OFF" "SUP_CPD"]
 [part "D43" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "SUP_CPD" "1" "SUP_N"]]
 [r "R152" "4.7k" "RAW_HI" "SUP_OVB"]
 [r "R153" "10k" "SUP_OVB" "B_NEG"]
@@ -612,10 +614,10 @@
 [cfp "C71" "100n 16V (at U6.3)" C0402 "+5V_CAN" "B_NEG"]
 ;; U6 wants 5 to 20 uF on its output, counted at 5 V.
 [cfp "C32" "10u 16V X7R" C0805 "+5V_ISO" "CAN_GND"]
-[cfp "C73" "100n 16V (at U6.14)" C0402 "+5V_ISO" "CAN_GND"]
+[cfp "C73" "100n 16V (at U6.14)" C0603 "+5V_ISO" "CAN_GND"]
 [cfp "C33" "100n 16V (at U5.1)" C0402 "+3V3" "B_NEG"]
-[cfp "C34" "100n 16V (at U5.8)" C0402 "+5V_ISO" "CAN_GND"]
-[cfp "C72" "1u 10V"  C0402 "+5V_ISO" "CAN_GND"]
+[cfp "C34" "100n 16V (at U5.8)" C0603 "+5V_ISO" "CAN_GND"]
+[cfp "C72" "1u 10V" C0603 "+5V_ISO" "CAN_GND"]
 ;; Split 120 Ohm CAN termination (optional DNP jumper if mid-bus). Pack plus sits beside the CAN contacts in the plugs, so a line
 ;; can end up on pack voltage (PACK_PLUG_CAN.md). No clamp on the bus, on purpose: a CAN clamp conducts from about 26 V.
 ;; R51 / R52: 0.8 W each for good. Nothing sensitive beside them.
@@ -632,7 +634,7 @@
 ;; If the P- contact opens first, S3 rises to pack voltage. Q23 then turns off (its gate sits at +3.3 V), so nothing flows
 ;; into +3.3 V, which a sleeping board couldn't use up. Plugged in, Q23 is on and S3 pulls the pin low. R98 and D24 are backup.
 [r "R53" "100k"  "+3V3" "S3_DFETOFF"]
-[r "R98" "4.7k" "S3_PIN" "S3_Q"]
+[rfp "R98" "4.7k" R0603 "S3_PIN" "S3_Q"]
 [part "Q23" "Transistor_FET:Q_NMOS_GSD" "BSS123 100V 0.17A (S3 cut-off)" SOT23 #["1" "+3V3" "2" "S3_DFETOFF" "3" "S3_Q"]]
 [part "D24" "Diode:BAT54S" "BAT54S (S3 clamp)" SOT23 #["1" "B_NEG" "2" "+3V3" "3" "S3_DFETOFF"]]
 
@@ -680,6 +682,19 @@
 ;; Pad to pad in mm, for these classes. `tools/hand_copper.rs --rules` turns it into a KiCad rule. The class value alone only asks for 0.3.
 [let bare-pads 0.5]
 [let bare-pads-classes #["PACK" "HV"]]
+;; Parts whose own two pads may be closer, 0.4 mm: the most one fault can put between THEM is 50 V, whatever they stand at above B-.
+;; Signed by loon-sot (audit), 2026-12-22, for the KiCad 0402's 0.48 mm. The table (IPC-2221C 6-1) is second-hand: compare it with the standard before the first order.
+;; R30-R33, R38 and Q1-Q4: 28 V, a charge FET shorted gate to drain with an empty pack on the charger. R4, R5: under 1 V, but only because both shunts are always fitted;
+;; with one of them left out, an open one would put the whole pack voltage there. R59, R60, R78, R100, R135: 31 to 50 V. The rest: under 31 V.
+;; Not signed, so still at 0.5 mm: Q5-Q8, U1, U2 (coating is being decided).
+[let close-pads 0.4]
+[let close-pads-parts #["R4" "R5" "R30" "R31" "R32" "R33" "R38" "R59" "R60" "R67" "R68" "R69" "R70" "R71" "R77" "R78" "R85" "R100" "R118" "R128" "R135"
+  "C54" "C55" "C56" "C57" "C58" "C59" "C64" "C65" "C66" "C87" "Q1" "Q2" "Q3" "Q4"]]
+;; Neighbours, by their nets: tap resistors side by side, one cell apart. 8.6 V with a tap open, under 50 V with U1 broken inside to ground. Signed the same way.
+;; Not TAP_12 / VC16: 51.6 V, so 0.5 mm.
+[let close-nets-parts #["R16" "R17" "R18" "R19" "R20" "R21" "R4" "R5"]]
+[let close-nets #["TAP_6" "TAP_7" "TAP_7" "TAP_8" "TAP_8" "TAP_9" "TAP_9" "TAP_10" "TAP_10" "TAP_11"
+  "VC6" "VC7" "VC7" "VC8" "VC8" "VC9" "VC9" "VC10" "VC10" "VC11"  "AFE_SRP" "SH2_N"]]
 ;; What each power net has to carry, checked on the filled board by `./build.sh fill`: net, amps, then the pads that
 ;; must be joined by copper wide enough for it (IPC-2221, 30 K).
 [let power-copper-oz #[1.0 2.0 2.0 1.0]]

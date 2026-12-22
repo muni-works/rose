@@ -1566,7 +1566,7 @@ In the loon, not simulated or built.
   - **Start-up test:** the processor opens `U8` for 0.1 ms and has to see its own supply sink against `+3V3_RAW`. No change: the FETs stay off, and the LEDs say why.
   - **Not tested by it, on the hand-check list** (audit):
     - Hold the reset line low for at least 10 s with the pack on: both gates have to go down and stay down. Measure them one at a time, because one side alone can fail.
-    - `C71`, `C72`, `R79`, `R84`: measure each one. They're in pairs, so one bad one shows nowhere else.
+    - `C71`, `C72`: measure each one, one shorted shows nowhere else. `Q19`, `D39`, `R87`, `R89`: pull the AFE's supply down with the pack disarmed, `SUP_OVB` has to rise.
     - `D34` and `R80`: raise `+3V3_RAW` until `Q18` pulls `SUP_H` low, 7.3 V at most. Before `U7`, `U8` and the processor are fitted, because `U7`'s output takes 7 V at most.
   - **AFE dead with its FETs on: the processor stops the heartbeat.** Every way to the gates that the processor had went through the AFE. The firmware on main (rose#206) still drives the older pin `AFE_DEAD` and gets changed in one go later. On this circuit it gives no heartbeat, so the FETs stay off. The times below are for noticing; the heartbeat's own delay comes on top.
 
@@ -1592,11 +1592,18 @@ In the loon, not simulated or built.
     - **And `R11` isn't the only way in:** `VC16` is on the pack through 20 Ω (`R10`).
     - **The cut-off doesn't see it either.** If the broken pin feeds the 3.3 V line from inside the processor, `U8` and `D34` watch the wrong side of it, and the reset line stays high.
     - `F1` is left, and `U1`'s own trips if they still work. Nobody can count on that.
-  - **Heartbeat: both FETs off without either chip (Coordinator, 2026-12-22; drawn, not simulated, not read by audit).** The processor has to keep the pin `HEARTBEAT` moving. If it stands still, the FETs go off. That also catches a program that hangs.
-    - **Circuit:** each edge pumps a little charge through `R83`, `C71`, `C72`, `D36` and `D37` into `C68`. That holds `Q16` on, and `Q16` holds `Q15` off. Without pulses `C68` runs empty through `R79` and `R84`, and `Q15` pulls both gates down through `R74` and `R75`, 2 mA each against the AFE's 0.1 mA. `Q17` holds it from the cells until the heartbeat is back.
-    - **What starts `Q15` is the live output, not the gates.** `R72` and `R82` go to `VBAT_OUT`: from about 2.5 V up it switches, within about 10 ms with a full pack, later with a low output. Half-on FETs are caught too, whatever voltage their gates have. In normal running nothing of it hangs on the gates any more, hot or cold. So the 13 V zeners aren't needed.
-    - **Rule for the firmware:** one edge in each pass of the main loop (1 ms), and only after the checks have run. Never from a timer, PWM, PIO or DMA.
-    - **How long after the last pulse:** about 0.6 to 6 s by hand with `C68` at 2.2 µF. Most of the spread is `Q16`'s threshold (0.8 to 2.0 V at 25 °C). It has to outlast a restart of the processor, which isn't measured, and an erase of the flash (0.4 s, from memory). multisim sets the values.
+  - **Heartbeat: both FETs off without either chip (Coordinator, 2026-12-22; second version, drawn, not simulated, not read by audit).** The processor has to keep the pin `HEARTBEAT` moving. If it stands still, the FETs go off. That also catches a program that hangs.
+    - **Circuit:** each edge pumps a little charge through `R83`, `C71`, `C72`, `D36` and `D37` into `C68`. `U9` (TPS3700), a comparator with its own 0.4 V reference, holds `Q15` off while `C68` stands above 1.0 V. Without pulses `C68` runs empty through `R79` and `R84`, `U9` lets go, and `Q15` pulls both gates down through `R74` and `R75`, 2 mA each against the AFE's 0.1 mA. `Q17` holds it from the cells until the heartbeat is back.
+    - **`U9` lives on the pack,** 1.8 to 18 V through `R86` and `C73`, not on the 3.3 V. With no supply its output is open, so the FETs go off (TI SBVS187G).
+    - **What starts `Q15` is the live output, not the gates:** through `R72` and `R82` from `VBAT_OUT`, from about 2.6 V up. In normal running nothing of it hangs on the gates, hot or cold.
+    - **How long after the last pulse: 0.25 to 0.6 s,** by hand, with the diodes, `C68` (10 %, X7R over temperature), the resistors and TI's threshold all at their limits. The first version had 0.6 to 6 s, because of one transistor's threshold.
+    - **Fast path for half-on FETs (`Q19`, `D39`):** that state comes when the AFE's supply sags and it still drives, so its gates stand too low. TI promises 8 V of gate drive at low supply. As soon as the supply is 5 V or less than that under the pack's, `Q19` sets off `Q18`, `C68` is emptied and the FETs are off within about 10 ms. In normal running the difference is 0.3 to 0.7 V. The zener's knee is soft, so by hand it can act from 2 V on.
+    - **Rules for the firmware:**
+      - One edge in each pass of the main loop (1 ms), and only after the checks have run. Never from a timer, PWM, PIO or DMA.
+      - If `SUP_SENSE_N` goes low, stop the heartbeat at once and store the reason. It must not come back without a fresh start: the FETs would close without precharge.
+      - No flash erase while the output is live, or it has to be shorter than 0.25 s together with everything else.
+      - A restart of the processor has to be shorter than 0.25 s, or it cuts the head off. That's accepted if there's no other way (Coordinator). Not measured: the program for the real chip doesn't exist yet. A restart through the reset line takes 120 to 280 ms by itself, so it usually cuts the head off.
+      - **Real failure or short dip:** after a restart, the reset reason and `SUP_SENSE_N` together tell them apart. No extra part.
     - **One part or the pin fails** (by reading the circuit):
 
       | what | open | shorted |
@@ -1605,33 +1612,30 @@ In the loon, not simulated or built.
       | `R83` | FETs off | harmless |
       | `C71` or `C72` | FETs off | harmless, the other one still blocks. Hand check |
       | `D36` | FETs off: nothing refills | FETs off |
-      | `D37` | FETs off | FETs off: `SUP_H` only swings by about 0.1 V |
-      | `C68` | off sooner after the last pulse, so a restart cuts the head off | FETs off |
-      | `R79` or `R84` | twice as long until off. Hand check | FETs off |
-      | `Q16` | FETs off | **`Q15` can't switch on. The start-up test finds it** |
+      | `D37` | FETs off | FETs off: `SUP_H` only swings by about 0.05 V |
+      | `C68` | off sooner after the last pulse | FETs off |
+      | `R79` | FETs off | shorter time; the start-up test measures it |
+      | `R84` | **`U9` never lets go. The start-up test finds it** | FETs off |
+      | `U9` | a pin open: FETs off, except pin 4. That one, and an output stuck low, the start-up test finds | output to ground: **the start-up test finds it** |
+      | `R86` | FETs off | harmless, less filtering |
+      | `C73` | harmless | FETs off |
       | `Q15` | **can't switch on. The start-up test finds it** | FETs off |
-      | `R72` or `R82` | **`Q15` can't switch on. The start-up test finds it** | harmless, only faster. Two in series, because one alone would put `Q16` straight across the output |
+      | `R72` or `R82` | **`Q15` can't switch on. The start-up test finds it** | harmless, faster. Two in series, because one alone would put `U9`'s output straight on the pack's |
       | `R73` | harmless | `Q15` can't switch on. The start-up test finds it |
-      | `Q17`, `R77`, `D32` | **FETs switch on and off again and again instead of staying off.** The test finds it: `SUP_SENSE_N` has to stay low | `Q17`: `Q15` on, FETs off |
+      | `Q17`, `R77`, `D32` | **FETs switch on and off again and again instead of staying off.** The test finds it: `SUP_SENSE_N` has to stay low | `Q17`: FETs off |
       | `R74`, `D30` / `R75`, `D31` | **that one gate isn't pulled down.** Hand check, one gate at a time | `R74`/`R75`: harmless |
       | `D38` | the test fails: no start | about 20 V from the gates can reach the processor and kill it. Then no heartbeat, FETs off |
+      | `Q19`, `D39`, `R87`, `R89`, `Q18` | **the fast path is gone, the heartbeat stays.** Hand check | `Q19` or `Q18`: FETs off. `D39`: FETs off, or acts too early. `R89`: harmless |
 
-    - **Start-up test:** before the first heartbeat the firmware precharges the output, with the pin held high. `Q15` has to switch on by itself, `SUP_SENSE_N` has to go low and stay low. Only then the heartbeat starts, and it has to go high again. If not: no start, and the LEDs say why. Not written yet, and whether the AFE can precharge this board that way isn't checked.
-    - **A broken `U1` with 12 V on the processor's pins or on the 3.3 V:** a steady voltage doesn't get through `C71` and `C72`. A single jump of 12 V lifts `SUP_H` by about 0.3 V at most, too little for `Q16`. Nothing else leads from the 3.3 V to `SUP_H` any more. **Not covered:** a dying processor whose supply keeps jumping up and down fast. That could pump. For multisim.
-    - **Heat while the FETs are half on, by hand** (output 12.3 V down to 9 V, where the head gives up; assumed, not from nogn):
-
-      | current | `Q1`, through its body diode | `Q2`, at worst |
-      |---|---|---|
-      | 8 A | about 7 W | about 26 W |
-      | 20 A | about 18 W | about 66 W |
-
-      It ends when the heartbeat's time is up, not later. **But several seconds of that is too much for these FETs,** so this isn't solved until multisim has shown the heat over the longest time. A shorter time helps most.
-    - **Storage:** off, the AFE pulls the output to 0 V through 80 kΩ, so nothing starts. The firmware may only shut down once the output is under 1 V. If `Q15` is set anyway, for example with the head's supply still on the plug, it draws about 25 µA from the cells, 0.2 Ah a year, until the next wake-up.
-    - **Costs four more parts than before,** about 10 mm² of outlines: `C71`, `C72`, `D36`, `D37`, `D38`, `R84` and `R85` came, `D28`, `D29` and `D33` went.
-    - **What's lost:** without 3.3 V the FETs used to go off within 35 ms, now it takes the heartbeat's time. The AFE's own trips work meanwhile. In return a short dip of the 3.3 V no longer cuts the head off.
-    - **Voids audit's signature** on this path.
-    - **HV has the same open case:** a broken AFE can kill the processor there too, and the watchdog sits in that AFE. The same heartbeat comes with the storage change, after multisim.
-  - **One part that fails and switches a running head off,** all to the safe side for the battery: `U7`, `U8`, `R59`, `R67` or `Q16` open; `C34`, `Q15` or `Q18` shorted; `U6`; the reset pin on the debug plug; and the heartbeat's parts as in its table.
+    - **Start-up test, before the head draws anything:** the firmware precharges the output, with the pin held high and no heartbeat yet. `SUP_SENSE_N` has to go low and stay low. Then it starts the heartbeat, `SUP_SENSE_N` has to go high; it stops the heartbeat and measures the time until it's low again: 0.2 to 0.7 s, or no start. Not written yet, and whether the AFE can precharge this board that way isn't checked.
+    - **A broken `U1` with 12 V on the processor's pins or on the 3.3 V:** a steady voltage doesn't get through `C71` and `C72`, and a single jump lifts `SUP_H` by about 0.2 V. Nothing else leads from the 3.3 V to it. **A supply that keeps jumping** can hold the FETs on, by hand from about 12 jumps of 12 V per second, or 75 of 3.3 V. The reset chip `U6` allows at most 8 restarts per second, so a processor that keeps restarting isn't enough. multisim gives the rate, audit judges it.
+    - **Heat while the FETs are half on, by hand** (output 12.3 V down to 9 V; assumed, not from nogn): up to about 26 W in `Q2` at 8 A and 66 W at 20 A, in `Q1`'s body diode 7 and 18 W. For about 10 ms instead of seconds. **Limit (Coordinator): off at half the time in which the hottest FET reaches 150 °C from a hot start, at worst tolerance.** multisim gives that time. Until then it isn't solved.
+    - **Not covered by the fast path:** a gate that's too low although the AFE's supply is right, for example a worn-out gate drive inside `U1`. Then only `TH1` is left, and it's slow.
+    - **Storage:** off, the AFE pulls the output to 0 V through 80 kΩ, so nothing starts. `U9` draws 6 µA from the cells all the time, 13 at most: 0.05 to 0.11 Ah a year. The firmware may only shut down once the output is under 1 V. If `Q15` is set anyway, for example with the head's supply still on the plug, it draws about 30 µA more until the next wake-up.
+    - **What's lost:** without 3.3 V the FETs used to go off within 35 ms, now within 0.6 s. The Coordinator accepts up to about 1 s, if audit confirms that nothing else counted on the 35 ms. The AFE's own trips work meanwhile.
+    - **`D38` can't lift `SUP_H`:** if it shorts, the gates' 20 V go to one pin of the processor, and only `C71` and `C72` lead on from there.
+    - **HV has the same open case:** a broken AFE can kill the processor there too, and the watchdog sits in that AFE. The same comes there with the storage change, after multisim.
+  - **One part that fails and switches a running head off,** all to the safe side for the battery: `U7`, `U8`, `R59` or `R67` open; `C34`, `Q15` or `Q18` shorted; `U6`; the reset pin on the debug plug; and the heartbeat's parts as in its table.
   - **A short while the AFE is dead: `F1`'s job.** LV has no short-circuit trip of its own, and the heartbeat is far too slow for it. The UMT-H 10 A opens at the latest after 6 ms at 400 A, 90 ms at 100 A, 0.55 s at 60 A and 1.1 s at 50 A; from 20 A within 2 minutes. Below that nothing opens.
   - **Costs:** 41 parts, about 150 to 200 mm² by estimate, and about 0.6 mA more while awake (22 mA today). The next layout has to find the room.
   - **It doesn't fit the board of today. With skul's extra space it fits one new board, on paper.** 84 % of 66 × 20 mm would be full, about 73 % of the mini's box as it was. skul found room towards the front, over the middle cell (x to 10, y −27 to 30, z 116 to 126.5). That makes one board of 64 × 23.4 mm plus 54 × 9.8 mm, with a side of about 2,010 mm².

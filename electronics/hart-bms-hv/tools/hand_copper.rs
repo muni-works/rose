@@ -110,7 +110,7 @@ fn not_ours(loon: &str, pcb: &str, tsv: &str) -> (usize, Vec<String>) {
 fn rules(loon: &str) -> String {
     let near = |axis: &str, v: f64| format!("A.Position_{axis} > {:.3}mm && A.Position_{axis} < {:.3}mm", v - 0.01, v + 0.01);
     let one = |d: &Via| format!("(rule \"hand-laid via {} {} {}\"\n  (severity ignore)\n  (condition \"A.Type == 'Via' && A.NetName == '{}' && {} && {}\")\n  (constraint disallow via))\n", d.net, d.x, d.y, d.net, near("X", d.x), near("Y", d.y));
-    format!("(version 1)\n# Made from the loon by tools/hand_copper.rs --rules. Don't edit. Silences only keepouts, only for these vias.\n{}{}{}", declared(loon).0.iter().map(one).collect::<String>(), pads_rule(loon), bus_rule(loon))
+    format!("(version 1)\n# Made from the loon by tools/hand_copper.rs --rules. Don't edit. Silences only keepouts, only for these vias.\n{}{}{}{}", declared(loon).0.iter().map(one).collect::<String>(), pads_rule(loon), close_rule(loon), bus_rule(loon))
 }
 
 /// The words after `head`, up to the next `]`.
@@ -126,6 +126,21 @@ fn pads_rule(loon: &str) -> String {
     let any = classes.iter().filter(|c| *c != "#").map(|c| format!("A.NetClass == '{c}' || B.NetClass == '{c}'")).collect::<Vec<_>>().join(" || ");
     assert!(!any.is_empty(), "bare-pads-classes: no classes");
     format!("(rule \"bare pads\"\n  (condition \"A.Type == 'Pad' && B.Type == 'Pad' && ({any})\")\n  (constraint clearance (min {gap}mm)))\n")
+}
+
+/// `[let close-pads 0.4]`: that gap is enough between the two pads of one part named in `close-pads-parts`, and between the parts
+/// of `close-nets-parts` where their nets stand side by side in `close-nets` (pairs). Goes after "bare pads", because KiCad takes the last rule that fits.
+fn close_rule(loon: &str) -> String {
+    let Some(gap) = after(loon, "\n[let close-pads ") else { return String::new() };
+    let gap: f64 = gap[0].parse().expect("close-pads: a number in mm");
+    let list = |head: &str| after(loon, head).unwrap_or_default().into_iter().filter(|c| c != "#").collect::<Vec<_>>();
+    let (parts, nets) = (list("\n[let close-pads-parts "), list("\n[let close-nets "));
+    let beside = list("\n[let close-nets-parts ");
+    assert!(!parts.is_empty() && nets.len() % 2 == 0 && nets.is_empty() == beside.is_empty(), "close-pads: no parts, or a net without its partner");
+    let rule = |name: String, cond: String| format!("(rule \"{name}\"\n  (condition \"A.Type == 'Pad' && B.Type == 'Pad' && {cond}\")\n  (constraint clearance (min {gap}mm)))\n");
+    let any = |i: &str, l: &[String]| format!("({})", l.iter().map(|p| format!("{i}.memberOfFootprint('{p}')")).collect::<Vec<_>>().join(" || "));
+    rule("close pads, one part".into(), format!("A.Parent == B.Parent && {}", any("A", &parts)))
+        + &nets.chunks(2).map(|n| rule(format!("close pads {} {}", n[0], n[1]), format!("{} && {} && ((A.NetName == '{2}' && B.NetName == '{3}') || (A.NetName == '{3}' && B.NetName == '{2}'))", any("A", &beside), any("B", &beside), n[0], n[1]))).collect::<String>()
 }
 
 /// `[let bus-gap 1.4]` and `[let bus-side #["CAN_H" ...]]`: at least that gap between those nets and all others. Two pads of one
@@ -206,6 +221,17 @@ mod tests {
         assert!(r.contains("A.NetName == 'M' && A.Position_X > 0.990mm && A.Position_X < 1.010mm && A.Position_Y > 1.990mm && A.Position_Y < 2.010mm"));
         assert_eq!(r.matches('(').count(), r.matches(')').count());
         assert!(!r.contains("clearance"), "no bus side in this loon");
+    }
+
+    #[test]
+    fn close_pads_only_loosen_what_is_named() {
+        let l = "\n[let bare-pads 0.5]\n[let bare-pads-classes #[\"P\"]]\n[let close-pads 0.4]\n[let close-pads-parts #[\"R1\" \"Q2\"]]\n[let close-nets-parts #[\"R7\" \"R8\"]]\n[let close-nets #[\"A\" \"B\"]]\n[let bus-gap 1.4]\n[let bus-side #[\"H\"]]\n";
+        let r = rules(l);
+        assert!(r.contains("A.Parent == B.Parent && (A.memberOfFootprint('R1') || A.memberOfFootprint('Q2'))\")\n  (constraint clearance (min 0.4mm))"), "{r}");
+        assert!(r.contains("(B.memberOfFootprint('R7') || B.memberOfFootprint('R8')) && ((A.NetName == 'A' && B.NetName == 'B') || (A.NetName == 'B' && B.NetName == 'A'))"), "{r}");
+        assert!(r.find("bare pads") < r.find("close pads") && r.rfind("close pads") < r.find("bus side"), "KiCad takes the last rule that fits");
+        assert_eq!(r.matches('(').count(), r.matches(')').count());
+        assert!(!rules("\n[let bare-pads 0.5]\n[let bare-pads-classes #[\"P\"]]\n").contains("close pads"));
     }
 
     #[test]
