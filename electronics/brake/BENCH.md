@@ -2,29 +2,58 @@
 
 Written before any hardware is here, so that it can be run the day a motor is on the bench. **Not run, nothing bought. Limits are calculated or chosen, none is the maker's.** rose's list with the order of all motor tests: `body/BENCH.md`.
 
+**ON HOLD (coordinator, 2026-12-22): nothing with power runs until audit has passed this version.**
+
 **Before the first run:** the coordinator and audit have read this page, and Cam has said yes. For the two RS00 already here, the coordinator allowed 4 kg and **no supply** so far (`arm/build/BRAKE-TEST.md`). Both tests below need a supply. **That isn't approved** (coordinator, 2026-12-22): first this page as a procedure, then the coordinator takes it to Cam. **And before every test with power, nerv's `Q1` is measured by hand if nerv is part of the set-up** (it isn't in either test here).
 
-**Only the RS00 is here: which test first? Test 1, the temperature.** It can't damage the drive, needs no second motor, and the rule for ending a walk hangs on it. The ankle is also the joint that runs out first by calculation. Test 2 can destroy the drive, so it comes last, on **one** of the two. The other drives it, from its own supply, so the 60 V don't reach it. **A fail in test 2 already decides:** one type failing is enough for the third channel. A pass counts for the RS00 only.
+**Only the RS00 is here: which test first? Test 1, the temperature.** It stays within the maker's times, needs no second motor, and the rule for ending a walk hangs on it. The ankle is also the joint that runs out first by calculation. Test 2 can destroy the drive, so it comes last, on **one** of the two. The other drives it, from its own supply, so the 60 V don't reach it. **A fail in test 2 already decides:** one type failing is enough for the third channel. A pass counts for the RS00 only.
 
 ## Test 1: is the reported temperature real?
 
-**Needs:** supply with adjustable current limit, USB-CAN adapter, meter for the supply's voltage and current, thermometer on the case, a stop that blocks the output and stands twice the torque below.
+**Cam has two RS00 and no spares. Every limit here is set so that the motor survives even if the reported temperature is wrong or doesn't move at all.** Rewritten on 2026-12-22 after audit: the first version could have taken the hottest winding to 160-200 C. **Not to be run until audit has passed this version.**
 
-**The winding's real temperature without opening the motor:** with the output blocked, everything the motor draws becomes heat. Winding loss = supply power - power when enabled at zero torque. At the same torque it rises with the winding's resistance, 0.39 % per C from 20 C. This gives the mean of the three phases. **Standing still, the hottest phase rises by 1.5 to 2 times the mean** (audit), and it's the one that counts here: **hottest = 25 C + 2 x mean rise.** The drive's own losses rise too and hide in the supply power. Write that down as an uncertainty.
+**Needs:** supply with adjustable current limit, USB-CAN adapter, meter for the supply's voltage and current, thermometer on the case, a stop that blocks the output and stands twice the torque below, one switch that cuts the supply, a stopwatch in a second person's hand.
+
+### Three stops, whichever comes first
+
+**The winding's limit is 120 C in the hottest phase** (class B insulation, 130 C).
+
+| Stop | Value | Holds even if |
+|---|---|---|
+| **1. Time,** set in the program; the second person cuts the supply 2 s later in any case | table below | the reported temperature is completely wrong |
+| **2. Reported temperature** | **60 C.** That's 120 minus a margin of 60 C for the lag nobody knows yet | the time was chosen too long |
+| **3. Winding loss 18 % above its COLD value** (audit) | about 47 C more on average, up to 120 C in the hottest phase | the two others fail |
+
+**The margin of 60 C only gets smaller with audit's yes,** once the lag has been measured. If the reported value is calculated and slow, it stays, and stop 1 carries the protection.
 
 | | RS00 | RS02 | RS06 |
 |---|---|---|---|
-| Fast rise: hold | 7 N.m, 20 s | 13 N.m, 10 s | 17 N.m, 10 s |
-| Maker allows, from cold | 43 s | 22 s | 15 s |
-| Steady state: hold | 3 N.m | 5 N.m | 7 N.m |
+| Fast rise: hold | **5 N.m** | 9 N.m | 10.5 N.m |
+| **Time limit** | **15 s** | 10 s | 15 s |
+| Hottest phase then, estimated | about 72 C | about 68 C | about 71 C |
+| **If the winding heats twice as much as estimated** | **119 C** | 111 C | 117 C |
+| Slow rise: hold | 2 N.m | 3.3 N.m | 4.4 N.m |
+| Time limit | 60 min | 60 min | 60 min |
+| Hottest phase then, estimated | about 62 C | about 61 C | about 61 C |
 
-1. Write down the motor's type, serial number and firmware version. Read `mcOverTemp`. Bolt it to a plate as large as the real mounting.
-2. Motor at room temperature for 2 hours. Read the reported temperature, `motorTemp` (0x3006), `mcuTemp` (0x3005) and `boardTemp` (0x301F). All four within 3 C of the thermometer, or note the offset.
+**Where the estimate comes from:** the maker's table for standing still (lymb). Assumed: at the end of each listed time the hottest phase has gone from 25 C to the 145 C limit. The manual states neither the starting temperature nor what is reached, so the line with twice the heat is there. The rise goes with torque squared.
+
+### Finding the winding's real temperature without opening the motor
+
+With the output blocked, everything the motor draws becomes heat. Winding loss = supply power - power when enabled at zero torque. At the same torque it rises with the winding's resistance, 0.39 % per C. This gives the mean of the three phases. **Standing still, the hottest phase rises by 1.5 to 2 times the mean** (audit), and it's the one that counts: **hottest = 25 C + 2 x mean rise.** The drive's own losses rise too and hide in the supply power. Write that down as an uncertainty.
+
+### Steps
+
+1. Write down type, serial number, firmware version. Read `mcOverTemp`. Set the motor's CAN timeout to 100 ms, save, read it back, and see once at 1 N.m that the torque ends when commands stop. Bolt the motor to a plate as large as the real mounting.
+2. **Motor off for 2 hours, room at 25 C at most.** Read the reported temperature, `motorTemp` (0x3006), `mcuTemp` (0x3005), `boardTemp` (0x301F). All within 3 C of the thermometer. **If not: stop, don't heat it.**
 3. Enabled at zero torque: note the supply power.
-4. **Fast rise** by the table. Log all four values, voltage, current and torque at least 10 times a second, and for 5 more minutes after switching off. **Stop at 100 C reported, or when the winding loss is 18 % above its COLD value** (audit): about 47 C more on average, so up to 120 C in the hottest phase. The cold value is the one from the very first run with the motor at room temperature, also when it's warm later. If the 18 % come before the time is up, stop there.
-5. Let it cool, then twice more.
-6. **Steady state** by the table until nothing rises by more than 1 C in 5 minutes. Then straight into step 4, for half the time. The 18 % still count from cold, so this run may be short.
-7. Which value is it? The same as `motorTemp` the whole time: the sensor. If it differs: calculated.
+4. **Fast rise in three stages: 5 s, 10 s, then the full time.** The RS02 only 5 and 10 s. Each stage from cold again, so step 2 before each. Log everything at least 10 times a second, and for 5 more minutes after switching off.
+5. **After each stage, before the next:** hottest phase by the winding loss. **Above the estimate in the table: no further stage, results to audit.**
+6. The full time twice more, each from cold.
+7. **Slow rise** by the table, until nothing rises by more than 1 C in 5 minutes. All three stops count.
+8. Which value is it? The same as `motorTemp` the whole time: the sensor. If it differs: calculated.
+
+**No fast rise from a warm motor.** That's the case of a real sit after a walk, but the margins above don't cover it. It comes as its own step once audit has seen the cold results.
 
 **Pass:** in every run the reported value is never more than **10 C** below the **hottest phase,** worked out as above, not below the mean. That's the 10 points of reserve in nerv's rule: 10 % of 120 - 25 C.
 
@@ -34,12 +63,12 @@ Written before any hardware is here, so that it can be run the day a motor is on
 
 **THIS CAN DESTROY THE DRIVE. One motor only, after everything else on that motor is done and written down. NOT APPROVED:** the coordinator takes this page to Cam first, together with the supply's real limits.
 
-**It decides whether the third brake channel in nerv gets built** (coordinator).
+**It decides whether the third brake channel in nerv gets built** (coordinator). **It doesn't count as designed until multisim has shown that nerv's clamps share the load,** see "Pass".
 
 ### How it's held
 
-- **A second motor as the drive, no falling weight** (brake and lymb agree, `arm/build/BRAKE-TEST.md` at `9327ab81`; rose hasn't answered yet). With a weight it would land with 40 to 144 J at the very moment the test succeeds. Two motors face to face, bolted by their front faces to one stiff plate, outputs joined by a coupling. Nothing falls when the tested motor goes limp. The torques cancel out inside the plate, so nothing pulls on the bench. The plate itself is clamped to the bench in two places.
-- **Plate, screws and coupling hold twice the highest torque:** 14 N.m for the RS00 pair, 22 for RS02, 34 for RS06. lymb designs them once rose has confirmed the speed: two plates face to face with four spacers, a coupling that forgives a small offset. Nothing is drawn yet.
+- **A second motor as the drive, no falling weight** (agreed with lymb and rose, `arm/build/BRAKE-TEST.md` at `9327ab81`). With a weight it would land with 40 to 144 J at the very moment the test succeeds. Two motors face to face, bolted by their front faces to one stiff plate, outputs joined by a coupling. Nothing falls when the tested motor goes limp. The torques cancel out inside the plate, so nothing pulls on the bench. The plate itself is clamped to the bench in two places.
+- **Plate, screws and coupling hold twice the highest torque:** 14 N.m for the RS00 pair, 22 for RS02, 34 for RS06. lymb designs them: two plates face to face with four spacers, a coupling that forgives a small offset. Nothing is drawn yet.
 - **A closed cover over both motors and the coupling,** screwed on. It has to hold a broken coupling and a bursting capacitor. The box and the wiring sit under their own metal lid.
 
 | Under test | Drive | Highest torque | Comes back at 3 / 7.6 / 13 rad/s | Drive's supply takes at most |
@@ -93,8 +122,8 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 6. The same, and once the speed is steady, the 64 V window. The bus climbs from 54 to 60. Record for 10 s, commands keep coming. Then the drive motor goes limp.
 7. Does the tested motor come back by itself during those 10 s, with the bus at 48 V again?
 8. Does it still run normally at 48 V? Then steps 6 to 8 four more times, with 2 minutes in between.
-9. The same at 7.6 rad/s, then at 13. **Go up only if the lower speed passed,** with the coordinator's yes to each step. 13 rad/s is a fall.
-10. The highest speed once more with the motor warm, 80 C reported.
+9. The same at 7.6 rad/s, then at 13. **Go up only if the lower speed passed,** with the coordinator's yes to each step. 13 rad/s is a careful guess for a fall, not a proven maximum; the software limit is 7.6 (rose).
+10. The highest speed once more with the motor warm: at most 60 C reported, or less if test 1 says so.
 
 ### Pass, for each type: all six, in every run
 
