@@ -1,10 +1,12 @@
-; skul-mini-base-proposal.loon -- PROPOSAL, not approved: backplate and occipital cap as one part, held by four M3 screws.
+; skul-mini-base-proposal.loon -- PROPOSAL, not approved: backplate and occipital cap as one part, held by four M3 screws, two of them shared with the spine.
+; PRINT DIRECTION: flat on z = 33, ribs and posts up, layers parallel to the plate. Don't print it standing: bending would then pull the layers apart.
+; TRIAL on claude/skul-cooling: rear screws shared with the spine, ribs added. See ../cooling/LAYOUT.md.
 ; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). Prints flat on z = 33, posts up. Goes straight up into the shell.
 ; The shell needs two extra front screw bosses (front-fittings, front-pilots).
 
 [use skul-lib [sq map-xy flat post web union-all]]
 [use skul-mini-egg [Z_FLAT egg lining-from outline reach]]
-[use skul-mini-shell [OPENING PLATE_BOSSES SPINE_BOSSES bare-with holes BITE]]
+[use skul-mini-shell [OPENING SPINE_BOSSES bare-with holes BITE]]
 
 [material "pla" 0.86 0.86 0.84 0.0 0.5]
 
@@ -44,12 +46,18 @@
 [let body [intersection egg
   [union [up 28.0 [- TOP 28.0] floor-in]
          [difference above-plate [up 28.0 32.0 opening-in]]]]]
-[let SCREWS [concat PLATE_BOSSES FRONT_BOSSES]]
-[let posts [union-all [map [fn [b] [translate [nth b 0] [nth b 1] 34.0 [cylinder 4.5 [- 45.9 34.0]]]] SCREWS]]]
+[let REAR #[#[-42.4 -31.0] #[-42.4 31.0]]]   ; the spine's rear screws: the spine's ear (z 40 to 44) sits between post and shell
+[let SCREWS [concat REAR FRONT_BOSSES]]
+[let post-to [fn [top] [fn [b] [translate [nth b 0] [nth b 1] 34.0 [cylinder 4.5 [- top 34.0]]]]]]
+[let posts [union-all [concat [map [post-to 39.9] REAR] [map [post-to 45.9] FRONT_BOSSES]]]]
+; ---- ribs on the inside, 3 wide, 4 high (z 36 to 40): three fore-aft behind the neck hole, one beside it on each side ----
+[let rib [fn [x0 x1 y] [translate x0 [- y 1.5] 35.0 [cube [- x1 x0] 3.0 5.0]]]]
+[let low-rib [fn [x0 x1 y] [translate x0 [- y 1.5] 35.0 [cube [- x1 x0] 3.0 4.0]]]]   ; 1 mm lower under the spine's front ears (z 40)
+[let ribs [union-all #[[rib -57.0 -29.5 -12.0] [rib -57.0 -29.5 0.0] [rib -57.0 -29.5 12.0] [rib -37.0 14.0 -34.0] [rib -37.0 14.0 34.0] [low-rib 13.0 24.0 -34.0] [low-rib 13.0 24.0 34.0]]]]
 ; M3 x 12: head sits 9 up inside the post, 8 of thread in the shell
 [let screw-holes [union-all [flatten [map [fn [b] #[
   [translate [nth b 0] [nth b 1] 30.0 [cylinder 1.7 20.0]]
-  [translate [nth b 0] [nth b 1] 30.0 [cylinder 3.2 12.0]]]] SCREWS]]]]
+  [translate [nth b 0] [nth b 1] 30.0 [cylinder 3.2 [if [< [nth b 0] 0.0] 6.0 12.0]]]]] SCREWS]]]]
 [let neck-hole [translate 4.0 0.0 28.0 [cylinder 31.5 40.0]]]
 ; slots where the shell's spine gussets reach the base
 [let slot [fn [b dx dy half]
@@ -62,6 +70,6 @@
   #[[slot b 0.0 sy 2.2] [slot b [/ sx l] [/ [* 0.835 sy] l] 1.8]]] SPINE_BOSSES]]]]
 ; front: relief for the chin stop, and a notch for the toe of the speaker ramp
 [let chin-relief [union [translate 37.5 -8.0 28.0 [cube 8.0 16.0 10.0]] [translate 39.0 -13.4 34.5 [cube 8.0 26.8 3.0]]]]
-[let skul-mini-base [difference slots [difference chin-relief [difference neck-hole [difference screw-holes [union posts body]]]]]]
+[let skul-mini-base [difference slots [difference chin-relief [difference neck-hole [difference screw-holes [union ribs [union posts body]]]]]]]
 
 [root skul-mini-base "pla"]

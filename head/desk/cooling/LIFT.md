@@ -32,3 +32,13 @@ The printed post would have about 2.4 times the front load, on guessed strengths
 - **Test of the whole path:** the assembled head, feet, strips, spine and shell, lifted with 1.2 kN and held for a minute. The two front screws together see about 920 N of that, 460 N each.
 - **Before that, one post alone:** one printed post in the final material and print direction, with its wall and web, pulled along the screw. Hold 920 N (twice the 460 N on one front screw) for a minute, then pull until it breaks. Three samples. Repeat one at 60 C.
 - Not covered: how the lifting force gets into the shell, the shell wall itself, ageing, and the mini.
+
+## gryp's new feet
+
+Each foot is now 5 mm metal, x -10 to 26.5, y up to 50, z 48.5 to 53.5, and reaches over the front post. So it replaces my strip.
+
+- One screw goes through foot and spine ear into the front post at (22, +-46). **It should be M4, not M3,** because the post is made for M4.
+- Bolted straight to the post, the foot is much stiffer than the printed plate behind it. Until that's calculated, count the whole **600 N on each front screw**, not 460.
+- With that, no strip is needed to the rear posts. The single-post test goes up to 1,200 N, twice that load. The test of the whole path stays at 1.2 kN.
+- The printed post was estimated at about 1.1 kN, so it probably fails this test. Plan on a metal insert or a through-bolt at the front.
+- Foot and neck wires are in the numbers check of the pro: 1.5 mm to spare.

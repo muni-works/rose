@@ -6,7 +6,7 @@ Calculated, not measured. Positions are in the head frame: +x face, +z crown, ne
 
 - **Mini:** neck plug on the -y side of the yaw motor, battery plug on the +y side. The board's half of each stays fixed on the spine and goes into the shell with it. The other half is pushed on from below, with the base off.
 - **Mini, neck plug (Micro-Fit 43020-1201 stays, positions open until nogn and gryp confirm):** upright. Space x -8 to 11.9, y -41 to -30, z 37 to 92, so 1.0 mm spare in width and 1.3 mm in thickness over 18.85 x 9.65. The latch isn't known yet. The mated pair takes z 57 to 92, and below it is room for the neck wires' bend. The battery plug has the same space on the +y side.
-- **Mini, neck wires to the board:** up from the plug at y -41 to -37.5, then over the battery leg and the board's y 56 edge at board x 69 to 78. hart ends the pack box at y -31 on this side, which gives 67 mm2. With thin-wall wire (nogn: 1.2 mm outside for 7 power wires, 0.9 mm for 10 signal wires, from memory) the wires need about 32 mm2 including room to put them in. Ordinary wire (I took 2.3 and 1.3 mm) needs about 95 and does not fit. The pack box keeps its +y end and long sides open for hart's wires.
+- **Mini, neck wires to the board:** up from the plug at y -41 to -37.5, then over the battery leg and the board's y 56 edge at board x 69 to 78. hart ends the pack box at y -31 on this side, which gives 67 mm2. With thin-wall wire (nogn: up to 1.32 mm outside for 7 power wires in 20 AWG, 0.99 mm for 10 signal wires in 24 AWG, SAE AS22759/32, from the maker's sheet) the wires need about 39 mm2 including room to put them in. Ordinary wire (I took 2.3 and 1.3 mm) needs about 95 and does not fit. The pack box keeps its +y end and long sides open for hart's wires. Keep at least 45 mm2 free, in case the power wires become 1.5 mm. Thin-wall wire only above the plug; through the neck gryp uses flexible fine-stranded wire.
 - **Pro, neck wires:** over the same edge at board x 62 to 85 (z 130 to 153), then down between bulkhead and battery plug, x -44 to -36.5, y -40 to -29, to the plug under the board.
 - **Fan:** its lead has a plug at the fan, on both sizes. Assembly: fan and collar into the shell, spine up to just below its seat, join the fan plug, push home, four spine screws, neck and battery plugs, base. Taking the fan out is the reverse. Open the fan plug before pulling the parts apart, never pull on the wires.
 - **Pro:** battery plug beside the head board on the -y side, x -60 to -45, y -40.5 to -29, z 73 to 128. Neck plug under the board, x -60 to -37, y -5 to 35, z 49 to 67.
@@ -30,15 +30,15 @@ Space per side on the mini for a loose plug pushed up last, from z 37 to 90, wir
 
 Working cell for the mini: Molicel P28A, 30 mOhm new and 45 mOhm aged. The aged figure is a guess, and no cell has been measured. `p28.rs`.
 
-**The one room table for the mini.** No charging, 25% less air, aluminium plate on the yaw motor, middle guesses for the motor's heat. Rounded down.
+**The one room table for the mini. Use the first result column for decisions.** No charging, 25% less air, slow motion without a break, middle guesses for the motor's heat, new / aged battery. Rounded down. `spineplate.rs`.
 
-| Case | Battery load | Air and module allow | Cells allow, new / aged | Room limit, new / aged | Room limit with pauses in slow motion |
+| Case | Battery load | Air and module allow | **No plate: use this** | Only with an aluminium spine | Only with 60 cm2 a side of plate |
 | --- | --- | --- | --- | --- | --- |
-| 15 W mode, everything on, 33 W heat in the head | 41 W | 26 C | 30 / 27 C | **26 / 26 C** | 26 / 26 C |
-| 10 W mode, realistic, 28 W | 36 W | 34 C | 33 / 30 C | **33 / 30 C** | 34 / 32 C |
-| 10 W mode, worst case, 39 W | 47 W | 25 C | 27 / 22 C | **25 / 22 C** | 25 / 24 C |
+| 15 W mode, everything on, 33 W heat in the head | 41 W | 26 C | **26 / 24 C** | 26 / 25 C | 26 / 26 C |
+| 10 W mode, realistic, 28 W | 36 W | 34 C | **30 / 27 C** | 31 / 29 C | 33 / 30 C |
+| 10 W mode, worst case, 39 W | 47 W | 25 C | **24 / 19 C** | 25 / 21 C | 25 / 22 C |
 
-The cells next to the motor count, about 4 C warmer from it in slow motion and 2 C when it only holds. Without the plate it's about 7 C.
+The cells next to the motor count.
 
 Run time at 47 W, from hart, down to nogn's clean shutdown: about 31 min new and 25 aged with the pack's measured resistance, 21 and 17 with nogn's interim limit of 3.60 V per cell.
 
@@ -56,7 +56,7 @@ Run time at 47 W, from hart, down to nogn's clean shutdown: about 31 min new and
 - The guesses matter a lot: kind ones give 37 C for slow motion in a 25 C room, harsh ones 79 C.
 - **45 C can't be promised.** In a 35 C room the air beside the motor is already near 40 C.
 - An insulating sheet in the 1.5 mm gap takes only about a quarter off, because still air already insulates well. Taking the heat away through a metal mounting plate helps more.
-- Aluminium mounting plate: yes. It must give its heat to moving air or to metal in the base, not towards the pack. It needs about 60 cm2 on each side in moving air. Its place isn't drawn yet.
+- **Place for the plate:** a flat one of 60 cm2 a side has none. Best candidate is the spine wall itself in 2 mm aluminium, with the motor bolted to it: 34 cm2 a side between the battery legs, in the air channel. That brings the housing from about 50 to 46 C in a 25 C room, counting the motor side only. The leg holders must stay plastic, so the wall doesn't heat the cells. Not drawn yet.
 - The temperature sensor on the cell next to the motor decides, not the one on the middle cell.
 - Measure one RS00 on the bench before the pack is fixed.
 
@@ -82,6 +82,8 @@ Check every layout, mini and pro, with fan, plugs and cables in place:
 - **The fan is fixed in the shell** and goes in first, alone. The rest slides up in front of it. Mini: x -63 to -53, z 67 to 117. Pro: x -92.5 to -67.5, z 82 to 142. That leaves 2 mm (mini) and 1.5 mm (pro) between fan and cooler, to be closed with a soft lip. How the fan is held isn't drawn yet, and its lead needs a plug.
 - **Mini:** No rear base posts, no chin stop, front spine posts at x 19.5 instead of 16. The one-piece base is a condition, and it's then held at the back by the rear spine screws; the base file still shows its old rear posts. Battery legs at y 33.1 instead of 33.5.
 - **Pro:** rear spine posts at y 48.5 instead of 46. Chin stop, rear base posts and two-piece base stay. The brake space ends at y -39.5 instead of -45, because it has to pass the front spine post.
+
+**Fan holder, mini, idea only:** a frame around fan and soft ring, two screws from below into shell posts under the fan (x -57, y +-17, up to z 66), two pins on top into ledges at z 119 to 124. The whole space x -63 to -53, |y| 25, z 55 to 125 was kept for it in both put-in checks: still 1.5 mm by the mesh.
 
 ## Drip lip
 
@@ -114,6 +116,8 @@ Check every layout, mini and pro, with fan, plugs and cables in place:
 | Strips beside the neck hole, one rib 3 x 4 mm each | 0.7 mm | 13 MPa |
 
 - **So: ribs 3 mm wide and 4 mm high on the inside,** three across the rear and one on each side. ASA gives about 15% more.
-- They reach z 40. The battery legs start at 41.5, so there's 1.5 mm left. Ribs must leave the two plug openings and the neck wires free.
-- The factors for the holes are guesses. Not drawn yet.
+- They reach z 40. The battery legs start at 41.5, so there's 1.5 mm left. In front, under the spine's ears, the side ribs are 1 mm lower. The neck wires cross over the side rib, so their bend starts at z 40, not 37.
+- **Print direction: flat on z 33, ribs up.** It's noted in the Loon file. Bending then runs along the layers. Across the layers there's only 1.2 MPa of shear at the ribs' roots and 1.6 MPa of pull in a front post. Even at 10 MPa across layers (guess, about a fifth of the solid material) that's six times enough. Printed standing up, the rear edge without ribs would fail.
+- The rear screws are shared with the spine: base post, spine ear, shell post. So with the base off, only the two front screws hold the spine.
+- The factors for the holes are guesses. The ribs are drawn in `../loon/skul-mini-base-proposal.loon`, the air holes aren't.
 - The pro isn't covered: there the load goes through metal strips, see `LIFT.md`.
