@@ -83,4 +83,5 @@ All 20 ball names match the top view.
 1. New footprints for U4, memory and module edge. Module edge only from a drawing with dimensions.
 2. Pin 1 mark for U4. The two big chips and the RK860 have one.
 3. Pads for all three ball grids: ask the board house, no maker's figure found.
-4. Then placement, escape, DDR routing, and at U4 the tracks, pours at IN and OUT and thermal vias.
+4. Check that every footprint from KiCad's library is the right one for its part, against the part's datasheet: eMMC, RK806 and the network chip first. So far only their pads are compared with KiCad's library. The parts list may change by then.
+5. Then placement, the escape study, one routing run on the real geometry, and at U4 the tracks, pours at IN and OUT and thermal vias.
