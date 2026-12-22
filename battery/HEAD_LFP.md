@@ -232,6 +232,13 @@ Every limit made for the old cells, from the library on main. **All new values a
 
   **Decided: the charger goes to nogn's board, and two boards sit in the corners** (Coordinator, if skul confirms the space). The whole current stays on the first one: fuses, switches, shunt, AFE, backup, cut-off (about 1,300 mm², 60 % full). The second has processor, memory, lights and button. Between them only a flat cable with 12 to 14 signals, about 0.3 mm thick. The gate and shunt lines must not cross. If it burns, the pack switches off. The second board may be 50 to 60 mm long and has parts on one side only. **By part area, nothing is placed.**
 - **A closed wall between the tunnel and both boards,** steel towards the gas, insulating mineral towards the board. The gas test has to show it.
+- **The same wall towards nogn's board (2026-12-22, by hand, nothing measured or placed).** `Q1`, `Q2` and `Q44` there can burn through: nogn plans with 130 W for 1 s, 130 J. `Q1` and `Q2` sit on its back at x 23.5, y 30 to 35 (nogn's board), `Q44` has no place yet.
+  - **Proposed wall, 2.5 mm: 0.5 mm stainless steel towards the cells, 2 mm mineral board towards nogn's parts.** Closed, no cable hole or seam in front of the three parts.
+  - **3 mm of air between steel and any cell,** held by the cells' holder, also after a fall. The steel touches neither cell nor wrap nor wire.
+  - **9 mm from nogn's parts to the wall.** So 14.5 mm from part to cell. If that doesn't fit, tell us, don't shorten it.
+  - **nogn's figures for the steel (70 °C at 9 mm, 215 at 5) hold if the heat spreads evenly to all sides.** If all of it goes towards the cells it's double, about 135 and 440 °C, without counting the mineral board. A jet of sparks onto one spot isn't in either figure. So 9 mm, not 5.
+  - **What the cells take:** all 130 J in one cell of about 39 g warm it by about 3 °C on average. Only touching or a hot spot is dangerous. **After 10 s it's 1,300 J and about 33 °C, on top of up to 50: too much. So the power has to be gone within about 1 s,** and without a cut no wall is enough.
+  - Without a wall: nogn's 20 mm (35 at 10 s) to every cell, wrap, wire and plastic.
 - **Thickness:** 8.2 mm for the first board, with its 5.4 mm high fuse and 1.0 mm of board. The second about 4 to 5 mm. About 8 mm free behind one end for the thick wires.
 - **Weight:** about 215 g.
 - **The head's look is still open** (skul, 2026-12-22). Side opening for the gas with a light cover, air inlet elsewhere, probably front and low: agreed as a direction, no places or sizes yet.
