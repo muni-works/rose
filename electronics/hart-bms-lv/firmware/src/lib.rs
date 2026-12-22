@@ -12,6 +12,7 @@ pub mod bq76952;
 pub mod controller;
 pub mod hal;
 pub mod hdq;
+pub mod precharge;
 pub mod recorder;
 pub mod rint;
 pub mod ui;

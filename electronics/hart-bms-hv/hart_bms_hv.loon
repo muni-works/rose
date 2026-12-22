@@ -76,7 +76,7 @@
     "7" "TAP_6" "8" "TAP_7" "9" "TAP_8" "10" "TAP_9" "11" "TAP_10" "12" "TAP_11"
     "13" "TAP_12" "14" "AFE_TS1" "15" "AFE_TS3"]]
 
-;; Low-side Kelvin current shunts: R2 (1.0 mOhm 2512) FIT on pro & max; R3 (1.0 mOhm 2512) FIT on max (0.5 mOhm), DNP on pro.
+;; Low-side Kelvin current shunts: R2 and R3 (1.0 mOhm 2512 each) both FIT on pro and max: 0.5 mOhm.
 ;; 1 / 4 = force (pack current), 2 / 3 = sense. The sense nets touch only the shunt terminals, and each
 ;; shunt has its own filter resistors, so AFE_SRP / AFE_SRN see the average of the fitted shunts.
 [let shunt [fn [ref val sp sn] [part ref "Device:R_Shunt" val "hart_bms_hv:R_2512_Kelvin" #["1" "B_NEG" "2" sp "3" sn "4" "PACK_NEG"]]]]

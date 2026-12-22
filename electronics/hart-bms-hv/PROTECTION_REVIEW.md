@@ -62,7 +62,16 @@ The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/te
 | the pack's main output shorted | cells 19.5, `F1` 5.6, `F5` 3, `Q1`+`Q2` 7.2, shunt 2 | 37.3 | **338 A** |
 
 - **The new fuse needs at least 530 A at 12.6 V DC or more** (1.5 times 355 A). No 4 A surface-mount part found reaches that.
-- **Working choice: Littelfuse 0885004.DR, 4 A, surface mount.** Its sheet (02/05/18) gives **1,500 A at 125 V DC, 4.2 times 355 A.** 10.86 × 4.78 × 4.78 mm, 15 mΩ, V-0 body, −40 to 85 °C. The curve reads about 96 % at 70 °C, so 2.9 A continuous after the 25 % rule, against 1.8 A. It's slow: 2 minutes at most at 8 A and 1 s at 40 A. nogn's eFuse is the fast one. A newer sheet (2023) exists and is unread.
+- **Working choice: Littelfuse 0885004.DR, 4 A, surface mount.** Its sheet (02/05/18) gives **1,500 A at 125 V DC, 4.2 times 355 A.** 10.86 × 4.78 × 4.78 mm, 15 mΩ, V-0 body, −40 to 85 °C. The curve reads about 96 % at 70 °C, so 2.9 A continuous after the 25 % rule, against 1.8 A. It's slow: 2 minutes at most at 8 A, and at 5 A it has to hold for at least an hour (see the slow fault below). nogn's eFuse is the fast one. A newer sheet (2023) exists and is unread.
+- **Slow fault, with nogn's eFuse failed: not survived today.** The 4 A fuse may pass 5 A for an hour or more and 8 A for up to 2 minutes, so everything has to carry 8 A.
+
+  | part | at 8 A | result |
+  |---|---|---|
+  | board copper | `PACK_CHG` runs in 0.09 mm tracks, good for about 1 A (IPC-2221, 2 oz outer, 20 K) | **fails.** The rework needs at least 1.4 mm on 2 oz outer copper or 2.7 mm on 1 oz (30 K); 3 mm planned |
+  | connector signal pin | Amass's XT30(2+2) sheet rates only the power pins (15 A). The bigger XT90(2+2)'s signal pins are rated 3 A | **not shown, probably fails** |
+  | lead | 26 AWG: about 8.5 W/m, too hot. 22 AWG: about 3.4 W/m, roughly 40 K | needs 22 AWG or thicker |
+
+  **Better: the 3.15 A version of the same fuse.** Same 1,500 A at 125 V DC, 2.27 A continuous at 70 °C against 1.8 A, and at most 6.3 A for 2 minutes. That still doesn't clear the pin. Bench test on a mated pair: 4 A for an hour, then 6.3 A for 2 minutes, with a thermocouple on the pin.
 - **`F1` has the same problem.** The 0453010 is rated 300 A at 32 V DC, against 338 A; it needs at least 510 A. It also carries only about 7.5 A continuously. **Candidate: Littelfuse SMD Autofuse, 15 A (317 series),** 1,000 A at 18 V DC, 3.0 times; about 11 A continuous. Its ratings come from search extracts of the 09/24/2024 sheet, and the 15 A row, its size and its curves are unread. 18 V is enough on the cell side, but not on `PACK_CHG`, which can be up to 20 V.
 - **Parked 2S pack:** about 273 A by the same sum, so at least 410 A before un-parking.
 - **The FETs opening first never counts,** and neither do leads or connectors. All short-circuit figures here use the AC resistance. HV's already did: 610 and 1,200 A.
@@ -74,7 +83,12 @@ The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/te
 | lead, fed back from the pack | the new pack-end fuse |
 | inside the pack, after the new fuse | the new fuse for current from nogn; `F1` (10 A) for current from the cells |
 
-**Power coming back (proposed to nogn and nerv, not confirmed).** The pack switches itself back on once the cells have cooled to 50 °C. So whenever the head gets power, for any reason, the neck motors stay off (no torque, no homing) until a fresh command arrives. An old or repeated command doesn't count. The head reads the pack's fault bits first and stays in low power while a heat or sensor bit is set.
+**Power coming back (decided by the Coordinator, 2026-12-22; not built).** The pack switches itself back on once the cells have cooled to 50 °C. So whenever the head gets power, for any reason, the neck motors stay off (no torque, no homing) until a fresh command arrives. An old or repeated command doesn't count. The head reads the pack's fault bits first and stays in low power while a heat or sensor bit is set.
+- **nerv** cuts the neck motors' 48 V when the head loses power, and keeps it off until its firmware enables it again. In its source, not built or tested.
+- **nogn** agrees; its part is software and not written.
+- **Still open: the motors must stop when the head goes quiet.** nogn can't guarantee that. It takes a command timeout in the motors and nerv acting on ESTOP.
+
+**Heat, agreed with skul in outline.** From 48 °C at the cell sensor the head lowers its power in steps. At 52 °C (our warning) it goes to its lowest mode and stops moving. At 57 °C we cut off after 20 s. skul puts the hottest cell up to 3 K above the sensor, so 57 °C can mean 60 °C, the cell's limit, with nothing to spare.
 
 ## Pin review
 
@@ -152,11 +166,13 @@ Still to do: run this in the circuit simulator, and measure it on the first boar
 | one torc direct, no nerv | 107 µF | 480 ms |
 | nerv's design ceiling | 1 mF | 4.5 s, longer than the AFE's 2.55 s maximum |
 
-**Being replaced: 500 ms timeout, 2.5 V exit.** The timer closes the main FETs into a low bus, so it has to go (see the HV short circuit section). The AFE checks the exit voltage every 250 ms.
+**Rule: close on voltage only.** The AFE's timer is 0 (none) and it closes within 2.5 V of the pack, checked every 250 ms. After 2 s without that, the firmware opens everything, reports it, and stays off until a deliberate start, at least 1 s later. The earlier 500 ms timer would have closed the main FETs into a low bus.
 
-**It will probably time out with nerv attached.** nerv's 5 V converter starts at about 6 V on the bus. 1.5 kΩ can deliver at most 0.42 W, so if nerv's logic draws more than that the bus stalls low. Raising that converter's start voltage to about 30 V (nerv's `R21`) would fix it.
+The rule and its tests are in `hart-bms-lv/firmware/src/precharge.rs`: a bus that never rises (0, 6 and 40 V), one that rises slowly (up to 300 µF), one that is too slow, and a planted timer that the test must catch. Simulated only; no HV firmware exists to use it yet.
 
-**If it does time out**, the main FETs turn on into a discharged bus:
+**It will probably give up with nerv attached.** nerv's 5 V converter starts at about 6 V on the bus. 1.5 kΩ can deliver at most 0.42 W, so if nerv's logic draws more than that the bus stalls low. Raising that converter's start voltage to about 30 V (nerv's `R21`) would fix it.
+
+**What the old timer would have done,** closing into a discharged bus:
 
 | bus | surge (calculated) | short-circuit trip (120 A pro / 200 A max, 30 µs)? |
 |---|---|---|
@@ -360,7 +376,7 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 
 - **Why:** the slow FET turns off last and takes all 748 A. Then the load's inductance pulls P+ below the AFE's ground, so the AFE can't pull the gates down and the FETs stay half on.
 - **The four changes, only together:** a strong freewheel diode from P− to P+; `R34`–`R37` 47 → 4.7 Ω; `R78` 4.7 kΩ → 1 kΩ; six SMDJ51A instead of three. The FETs then reach 96–99.6 V of their 100 V.
-- **The real board is probably worse than this.** multisim's 664 A at switch-off matches 15 µs alone. The shunt filter (100 Ω per line per shunt, 100 nF, about 10 µs with three shunts) adds about 5 to 7 µs before the AFE sees the trip level: about 800 A on max and 510 A on pro (by hand).
+- **The real board is probably worse than this.** multisim's 664 A at switch-off matches 15 µs alone. The shunt filter (two shunts, 100 Ω per line each, 100 nF across and 100 nF from each side to `B_NEG`: 15 µs) delays the trip further: **about 840 A on max and 530 A on pro** (a small model of ours, 1 µH). Until multisim has run it with the filter, no pass or fail above counts.
 
 **What counts as a pass (Coordinator):** 1,200 A on max and 610 A on pro, 85 °C start, one slow FET, at least 20 % under the limit curve, and no FET above 90 V. The latch must win over any stuck AFE output. If max can't pass, it gets a lower limit.
 
@@ -379,12 +395,53 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 | helps with | less current: about 200 A at the trip instead of 667 A after 15 µs (max) | voltage margin; turns off faster; FETs share better; stays nearer off when a gate floats at 2.5 V |
 | doesn't help with | voltage margin | the energy itself: at 10 µs it takes a third less current |
 
-**Expected answer: both together,** to be simulated. The charge bank can stay at 100 V.
+**Direction (Coordinator, 2026-12-22): both together,** 150 V FETs on the discharge side and a faster trip. To be settled with nerv and multisim before anything is drawn.
 
-**False trips from a faster trip: not shown to be safe yet.** A false trip makes the robot fall, so the 15 µs and the filter stay until this is settled.
-- **Motor current:** nerv's own trip lets up to 94 A through at the pack. Pro trips at 120 A, perhaps from about 102 A with tolerance (15 % assumed). That is only 8 A of room if the delay is gone. Max trips at 200 A, so it has plenty. nerv is asked for its real spikes at 1 to 50 µs.
-- **Precharge:** the main FETs must not close into a low bus. Today's plan has a 500 ms timer that does exactly that, with 320 A on pro and 630 A on max for about 10 µs, which would trip at once. **HV needs the head pack's rule too: chip timer off, close on voltage only, give up and report.** Closing within 2.5 V gives at most about 16 A (pro) or 32 A (max).
-- **Plug-in with the pack on:** depends on what can be hot-plugged. nerv is asked.
+**Trip level and delay.** A limb short has to open nerv's one port and leave the pack on, and there must be 25 % between nerv's worst spike and our lowest real trip. The AFE's trip level is ±15 % (TI).
+
+| | pack current | what the AFE sees after the 15 µs filter |
+|---|---|---|
+| nerv's input breaker, latest start | 94 A, steady | 94 A |
+| one limb shorted (nerv's rough model) | up to 140 A, 3 to 5 µs after the short | 84 to 96 A |
+| nerv's own bus shorted, breaker opens 3 µs after 94 A | 154 to 382 A (2 to 0.3 µH) | 55 to 85 A |
+
+| pro setting | lowest real trip | against 96 A | current when the AFE trips, 610 A short at 1 µH / 0.3 µH, highest real trip |
+|---|---|---|---|
+| 120 A, no delay | 102 A | 6 %: **too close** | 408 / 541 A |
+| **160 A, no delay, filter as it is** | **136 A** | **42 %** | 450 / 566 A |
+| 160 A, 15 µs | 136 A | 42 % | 549 / 599 A |
+| 160 A, no delay, filter a third (47 nF) | 136 A | 26 % (limb short seen as 108 A) | 380 / 511 A |
+
+- **On paper pro can meet both: 160 A, the AFE's fastest setting, filter untouched.** The filter is the delay: at 140 A it takes at least about 68 µs to trip, and at 200 A about 19 µs, against nerv's 5 µs.
+- **The price is current.** The FETs must turn off about 450 A at 1 µH, and up to 570 A with a short, stiff cable. So the 150 V FETs have to pass at that, not at 200 A.
+- **Max, 200 A, same settings:** 604 / 881 A when the AFE trips. If one FET can't take that, max gets a lower limit.
+- **Not settled:** nerv's spikes and the pack-side inductance are estimates, and the AFE's fastest delay is only given at two overdrives (8 µs at 3 mV, 0.6 µs at 25 mV); in between is our interpolation. FET turn-off comes on top.
+- **Slower overloads** stay with `OCD1` and `OCD2`, as now.
+
+**FET temperature on the discharge side, pro, 150 V.** Board under the FETs at 65 °C, 10 K/W from each FET's case into it (a deliberately high guess), one FET taking 20 % more than its share. Resistance rises 1.55 times at 100 °C (sheet).
+
+| pack current | how long | 2 FETs, as fitted | 4 FETs (`Q7`, `Q8` too) |
+|---|---|---|---|
+| 28 A | for ever | 78 °C, 1.8 W | 68 °C, 0.8 W |
+| 60 A | 0.7 s, nerv's own limit | about 80 °C | about 69 °C |
+| 60 A | 6 s, nerv failed, our 28 A tier opens | about 95 °C | about 72 °C |
+| 60 A | for ever (nothing allows it) | 156 °C, 12 W | 81 °C, 4.1 W |
+
+- The short times assume a 25 s warm-up of the spot around the FET, also a guess. The board has to be measured.
+- **Two in parallel is what pro already has. I'd fit four:** the places exist, it costs two more FETs, and the heat drops by more than half. For the short circuit only one FET counts either way.
+
+**Charge side stays at 100 V.** It only blocks when the charge FETs are off and P+ is above the pack.
+
+| case | across the charge FETs |
+|---|---|
+| charger or motor spike, clamp `D1` at its 93.6 V limit, pack at 30.4 V, discharge side on or off (its body diodes conduct this way) | 63 V |
+| same, plus the charge current (28 A) being cut in 0.5 µs through 0.3 µH of pack wiring | about 80 V |
+| the discharge side opening on a short | none: the current runs through the charge FETs' body diodes |
+
+By hand, under the 90 V limit. Below 30.4 V the pack is out of use: at 3 V or less left in it, the first case would pass 90 V. For multisim to confirm. Nothing on today's robot can push current back.
+
+**Plug-in with the pack on.** nerv: head and neck have a seat check; the limb plugs (XT30) and the brake board don't, with about 20 µF assumed behind a limb plug, ramped by the port to about 1 A.
+
 - **The overvoltage latch leaves the discharge FETs half on** when the AFE output is stuck high: 2.4–3.7 V on the gates, and one FET past 300 °C within 60 ms. The latch has to disconnect the AFE from the gate drive instead of fighting it. Opening only the charge FETs is no way out: the robot's current would run through their body diodes, about 90 W at 100 A.
 - **At plug-in the discharge gates float up to about 2.5 V.** `R39` at 10 MΩ is too weak; 1 MΩ or lower to be simulated.
 
