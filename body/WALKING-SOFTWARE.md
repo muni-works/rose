@@ -3,7 +3,7 @@
 Nothing here has been weighed or measured. For the first steps: no covers, head or arms, with weights where they will sit.
 
 ## Weight
-**Train for 24.5 kg and check at 26 kg.** The parts list adds up to 22.3 kg, and the redrawn pelvis is about 0.6 kg heavier than the old one.
+**Train for 24.5 kg and check at 26 kg.** The parts list adds up to 23.6 kg, or 24.6 with the bigger shoulder motors. With those, 25.5 and 27 kg are proposed instead (`mass/MASS.md`).
 
 Positions are in mm from the robot's middle: x forward, y left, z up from the waist's zero, which is 572 mm above the floor when standing straight.
 
@@ -49,10 +49,64 @@ Hip pitch, yaw, knee and ankle still have to be swept again with the redrawn fra
 - **Speed: 7.6 rad/s at most, every joint,** also enforced in each drive. The brake is sized for it.
 - **CAN timeout:** set in every drive and read back before enabling it.
 - **Total pack current under 55 A.** Cut motor power as the voltage falls.
+- **Each leg port: 32 A at most.** Limit the leg's torque so that its calculated power stays under 32 A times the measured pack voltage. nerv's port may open at once from 38.6 A. Stays at 32 A until nerv has new port FETs and peaks have been measured. Reason and cost: [`power/POWER.md`](power/POWER.md).
+- **Whole robot: above 30 A only for 0.3 s at a time.** nerv's input breaker trips above about 32 A, at the earliest after 0.44 s, and then everything drops.
+- **For 5 s after a peak above 30 A: all motors under 28 A, and stop.** The 28 A apply at once when the 0.3 s peak ends, not only when the robot stands. Finish the step, put the feet side by side and stand still. nerv can't rule out that its breaker adds up two peaks close together and cuts the power. With 28 A a second stumble gets about 25 N.m at knee and hip pitch instead of about 30, enough for a knee bend of about 43 degrees instead of 53 (calculated). That's a weaker catch, but the legs keep their power. The 5 s can go once nerv's bench test 22 has measured it.
+- **Getting up, all of this together.** Calculated, not simulated yet, so only with the overhead support taking part of the weight:
+  1. Only from the squat, both feet side by side, in 3 s at most. No rough rise: 1.5x load needs about 1,470 W and trips nerv's breaker.
+  2. Tell nerv first, wait for its bit "keep charging off", then 1 s more. Then port 5 must be below 48 W and the head's pack message must allow walking. Otherwise stay seated. nerv proposed this; the messages aren't written yet.
+  3. The pack must be able to give 1,000 W for 2 s: at rest 41.3 V new and warm, 44.0 V aged or at 10 °C (hart, calculated). Below 10 °C stay seated.
+  4. **Limit the torque from the start:** each leg under 14 A, all motors under 28 A, at the measured voltage. Stopping or sinking doesn't help in time, because holding the weight takes most of the current.
+  5. If nerv still measures more for 0.1 s, lower the limits step by step. nerv's limits: all motors 29 A for 0.3 s, one leg 14.5 A for 0.6 s, at least 35 V.
+- **Pack reserve while walking:** 1,300 W for 0.3 s and 1,000 W for 1 s. If either is missing, finish the step and sit down. By hart's calculation that's **42.1 V at rest new and warm, 45.8 V aged or at 10 °C.** It becomes 40.6 and 44.4 V only after a bench test: the head gets through 100 dips to 33 V each, with a cold, aged head pack. nerv says when it has passed. The coordinator still has to accept the limits.
 - **Ankles:** two motors drive pitch and roll together through rods. As drawn, pitch gets about 0.82 of the motors' torque. This linkage will be redrawn.
 
+## What the controller must guard, for the whole robot
+rose's controller owns this for legs, waist and arms. **None of it is written yet.** Arm limits and how to set them: [`../arm/build/MINI-POWER.md`](../arm/build/MINI-POWER.md). CAN timeout: [`../arm/build/MOTOR-TIMEOUT.md`](../arm/build/MOTOR-TIMEOUT.md).
+
+1. **Before anything is enabled, at every start:** set each motor's torque limit and CAN timeout, and read both back. If any motor is silent or reads back something else, enable none.
+2. **Watch each power port's average current over 10 s,** with nerv's own measurement where there is one. For the left arm port, **act at 5 A.** nerv acts at 10 A, and the port breaker works on its own behind both.
+3. **A missing or old measurement is a fault,** never zero current.
+
+**Why 5 A (calculated, not measured):** normal arm work averages 2.2 A, and a 0.3 s push at 6.2 A adds only about 0.1. A jammed arm at its limits draws 6.5 A and reaches the 5 A average in about 6.5 s. At a steady 15 A, 5 A comes after 2.2 s and nerv's 10 A after 6.1 s, which leaves 3.9 s. At 39 A only 1.3 s is left. **The waist shares this port for now, so arm and waist must not move together** until the waist has its own.
+
+**When it acts, or an arm is jammed:**
+1. Stop moving: hold the arm where it is. This must not wait for anything else.
+2. If the current is still too high 1 s later, lower the torque limits to what holds the arm: J1 8.5, each J2 motor 4.5, J3 4, J4 4, J7 1, gripper 0.6 N.m. All motors stalled at these draw about 3.1 A, +-30 %.
+3. Then go to the low-torque pose: hanging, J2 at -20 degrees, the rest at 0. J2 outward first, then J1, then J3 and J4. **Meanwhile that side's hip rolls outward 15 degrees at most.** Not checked in the squat yet.
+4. If the arm doesn't move, hold and report. Don't push.
+
+**Don't rely on current alone:** 6.5 A could really be 4.6. Also treat a joint that stays off its target for 1 s as a jam. **Never use RobStride's stop command here: the arm falls.** Until the bench shows whether torque drops out while a limit changes, step 2 is a last resort.
+
+## Heartbeat and timing
+nerv starts the stored squat when the control loop is silent for 50 ms with motors enabled. The head's emergency stop does the same. Someone has to enable the robot again afterwards.
+
+- **The loop itself raises a counter,** once per cycle, only after it has read fresh sensor data and sent its commands. No separate timer or thread. A reading older than 20 ms isn't fresh.
+- **Timing budget, a proposal:** one cycle every 5 ms, longest allowed pause 20 ms. The microcontroller passes the counter on every 10 ms, so 50 ms still leaves about 20 ms spare.
+- **To keep pauses that short:** a real-time kernel; the loop on its own processor core with top priority and locked memory; no disk, network, logging or memory allocation inside it. Cameras, speech and the arm policy run on other cores.
+- **The squat only works with both feet side by side, and isn't ready to rely on.** In mid-step it topples, with or without the delay. See [`sit/SIT.md`](sit/SIT.md).
+- **Feet not side by side, or nerv's tilt sensor lost or not plausible: nerv doesn't sit.** It holds every joint stiffly and calls for help. Only the 60 s timer or the stop button switches the motors off.
+- **Then the robot drops into the overhead support,** so the support must hold a full drop, not only steady it. See [`BENCH.md`](BENCH.md), section 8.
+- **A press on the power button while the robot is running may stop it at once. The robot then drops.** The panel and the manual have to say the same.
+- **After a sit starts, power stays on for 4 s.**
+- **"Squatting" and "wants to get up or walk"** go to nerv in their own message, every 100 ms. Proposed by nerv, not programmed; the identifier is provisional.
+  - `0x012`, 8 bytes. Byte 0: bit 0 squatting, bit 1 wants to get up or walk. Bytes 1 to 4 zero. Bytes 5, 6, 7: format version, sequence, checksum.
+  - **Set "squatting" 0.2 s before the legs start to bend, and clear it only when the robot stands again.** Then 100 ms is fast enough.
+  - "Wants to get up or walk" stays set until the robot sits again.
+  - **If the message is missing for 300 ms:** no getting up and no new step, and nerv holds the arm still. If the robot is already moving, nerv keeps the head's charging off until it sits or the motors are off.
+
+nerv plans to send its measurement at 100 Hz, up to 12 ms old, within about 5 % above 3 A. Below 3 A it counts as low, not as zero.
+
+Open: the low-torque pose for legs and waist.
+
 ## Asked of the gait
-- **Turn the hips less.** With option C, hip yaw needs 7.3 N.m on average at 24.5 kg and 7.7 at 26, against 8 when stalled. That is the thinnest margin in the legs.
+- **Requirement: turn the hips less.** With option C, hip yaw needs 7.3 N.m on average at 24.5 kg and 7.7 at 26, against 8 when stalled. That is the thinnest margin in the legs.
 - **Limit hip-yaw motor temperature in software,** with less torque as it warms and a safe stop at the end. The threshold comes from the bench.
 - **Lower leg torque means more time.** 20 % less gives about 30 minutes on a new pack instead of 23.
-- **Walk only under an overhead support** until a safe landing without the head computer is proven.
+- **Walk only under an overhead support.** The stored squat doesn't work in mid-step; that needs real balancing with a tilt sensor.
+- **Hips, knees and ankles get new end stops at 99, 124 and 45 degrees** for that squat.
+- **Carrying pose for the arms, with RS02 shoulders:** upper arm hanging, forearm level and straight forward, not inward. J1 then holds about 2.8 N.m instead of 6.3 and stays much cooler (lymb, calculated). Whether the robot can squat from this pose hasn't been simulated.
+- **Never get up on one leg.** It needs about 41 N.m at the knee, and the motor's peak is 36 (calculated, [`power/POWER.md`](power/POWER.md)).
+- **Arm poses to avoid while walking and before a planned sit:** hand low (J1 below 45 degrees) with the elbow bent 30 degrees or more toward the middle of the body. A rising thigh can catch it. Details: [`../arm/build/MINI-POWER.md`](../arm/build/MINI-POWER.md).
+- **No motor of the whole robot is enabled until a stop button on a cable exists,** for the person standing 1.5 m away. kore and nerv design it.
+- **Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The person with the stop button stands outside it too.
