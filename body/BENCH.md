@@ -23,6 +23,8 @@ All three motors:
 
 ## 2. Under power, normal voltage
 1. **RS06 holding torque near standstill,** bolted to a plate the size of the real one, with temperature over time. The hip yaw needs 7.3 to 7.7 N.m on average, and the maker gives 8 for a stalled motor.
+   - **The same while turning back and forth,** about +-20 degrees once a second, at 6, 8, 10 and 12 N.m rms, until the temperature stands still or reaches the limit. Knee and hip roll need 10 to 12 while walking, +-30 %, see [`power/POWER.md`](power/POWER.md). **This decides how long the mini may walk.**
+   - **From that warm state: one slow sit,** about 10 N.m rms and 15 at most over 14 s. How warm does it get?
 2. Supply power at known torques, and winding resistance, cold and warm.
 3. What the drive does when CAN messages stop, with no load on the output.
 4. **Friction of an unpowered motor, RS06, RS02 and RS00:** torque to start turning and to keep turning, both directions, cold and warm, at several output positions, and again after some hours of running. **The lowest reading counts.**

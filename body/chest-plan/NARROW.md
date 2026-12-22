@@ -119,7 +119,14 @@ Same random starts for both bodies, 2 N.m of friction in every joint. `BODY=narr
 | **Tilt correction 0.6** | **97 of 105** | **2** |
 | Tilt correction 0.7 | 94 of 105 | 3 |
 
-**Still not good enough.** Next: slower, weight lower in the chest, both with the neck 25 mm higher.
+With the neck 25 mm higher and the correction at 0.6:
+
+| | Sits | Falls forward |
+|---|---:|---:|
+| Same speed (2.8 s) | 97 of 105 | 2 |
+| **Slower (3.6 s)** | **99 of 105** | **1** |
+
+**So the higher neck costs nothing here, and slower is better.** Still not the pass mark. Next: slower still, about 12 s, the sit planned for a dead brake board.
 
 **The weight sits higher, so it tips forward more easily.** Getting up from sitting: 18 of 20 stand, the other 2 hadn't sat down properly before. Those used a neck 20 mm lower and weren't repeated with today's body.
 
@@ -237,7 +244,10 @@ Script `frame_posts.ts`, nominal sizes, tolerances below. The side rails stay up
 | nerv's edge to the right front post | 1.5 | 0.6 | **-0.5, touches** |
 | Shoulder plate to the right front post | 1.2 | 0.3 | **-0.8, touches** |
 
-**Lugs for the arm's stop (lymb, new ring from steel plate, coordinator has to agree):** two instead of one, 800 N at one of them at a time. Best places for the posts: upper back and lower front, each about 50 degrees from vertical, so next to a post. By hand the lower front one bends the steel post at about 160 MPa. Not added to the 105 N.m yet.
+**The arm's stop is smaller now (lymb, calculated, agreed on paper): two rings cut from steel plate, 107 mm across** instead of 130, about 22 mm in front of the motor's face and nothing behind it. The shoulder plate is flat, 4 mm. This replaces the 130 mm ring and the stepped plate above. The chest gets about 225 mm wide at the shoulders, and the shoulder line is 11 mm lower. The gap at the arm's knob is 14 mm, so it needs a soft edge.
+- **Two lugs,** upper back and lower front, each about 50 degrees from vertical, next to a post. One at a time: 1,300 N in the worst fall, 1,600 with one ring broken, 2,200 once if both are gone.
+- **All four posts in tempered steel,** 42CrMo4 or similar, about 900 MPa: front 8 x 6 mm (right one at y -59 to -65), back 12 x 5. With 105 N.m of tilting on top and the neck plate at +110: 406, 440 and 507 MPa, factors 2.2, 2.0, 1.8. No peaks at holes counted. The table above still has the older posts.
+- **Not calculated:** joint to the side rails, the rails, the shoulder plate itself.
 
 So nerv's board moves about 1 mm to the left, and lymb takes the plate's lower right corner back to the ring's edge.
 
@@ -271,6 +281,12 @@ A finished module, 53 x 34 x 26.5 mm, in a closed, earthed metal tray with a min
 - **Fixed (coordinator):** its tray is screwed to frame metal with 5 K/W or better, and the plastic next to it is the flame-retardant polycarbonate. The 4 mm bulge in the skin isn't drawn, kore makes the part smaller first.
 - **The steel front post can't carry that heat:** 8 x 4.5 mm passes it on with about 14 K/W by hand, even in both directions. An aluminium tab, about 25 x 4 mm, up to the neck plate would do about 2 to 3. But that metal isn't as cool as the air: for walking I expect 45 to 55 C near the shoulder motors, a guess.
 - It stays outside nerv's air guide, so its heat never reaches nerv first.
+
+## Heat at the neck plate
+By hand. While walking 45 to 55 C, a guess, because the shoulder motors heat the same metal.
+- **At most 55 C in normal use and 65 in a fault** (hart, for the head's battery). kore's module switches itself off before 65, without the main computer, and measures at the plate. The motors need a limit of their own for the same 65.
+- **No surface a person can reach may burn** (requirement). The plate stays covered. Skin lying right on it would get about 52 C at 55. **With 5 mm of foam and a small air gap about 40, and 44 at 65,** in a 30 C room. skul's limit is 45. In a 35 C room about 3 more. The neck's metal ring isn't covered by this.
+- The chest sucks its air in round the neck, so warm air doesn't rise into the head while the blowers run. Those slots aren't drawn for the new neck.
 
 ## Chest air when both blowers are dead
 **Rule (coordinator):** each blower gets its own speed signal, one dead blower is noticed while the other still runs, and with both dead the robot sits within a minute. Skin in ASA, flame-retardant polycarbonate near heat, no PETG in the chest.

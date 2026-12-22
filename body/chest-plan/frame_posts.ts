@@ -15,18 +15,18 @@ const cyl = (r: number, o0: number, o1: number) => {
 const ring = (r0: number, r1: number, o0: number, o1: number) => cyl(r1, o0, o1).filter((p) => { const v = (271 - p[2]) * C + (78.5 - p[1]) * S; return Math.hypot(p[0], v) >= r0 })
 const SHAPES: Record<string, number[][]> = {
   'motor body': [...cyl(39.25, 0, 28), ...cyl(32.5, 28, 41.5)],
-  'shoulder plate (4 thick, lymb)': ring(42.5, 65, 3, 7),
+  'shoulder plate (4 thick, flat, right in front of the face, lymb)': ring(42.5, 60, -4, 0), 'plate ears with the screws': [40, -40].flatMap((v) => [47, -47].flatMap((u) => ring(56, 67, -4, 0).filter((p) => Math.hypot(p[0] - u, (271 - p[2]) * C + (78.5 - p[1]) * S - v) < 8))),
 }
 const gapBox = (a: Box, b: Box) => Math.hypot(...[0, 2, 4].map((k) => Math.max(a[k] - b[k + 1], b[k] - a[k + 1], 0)))
 // parts from fit.ts with the pack's front at x 39, nerv 110 high (its own wish)
 const NEAR: Record<string, Box> = {
   pack: [-58.5, 39, -53.5, 41.5, 90, 212], 'pack plug side': [-60.5, -2, 41.5, 60.5, 96, 186], 'front plate': [40, 42, -58, 34, 84, 215],
-  nerv: [42, 67.1, -56, 24, 121, 231], 'nerv upper plugs': [53.6, 64.6, -42, -8, 231, 256], 'nerv right plugs': [53.6, 64.6, -71, -56, 133, 158],
+  nerv: [42, 67.1, -55, 25, 121, 231], 'nerv upper plugs': [53.6, 64.6, -41, -7, 231, 256], 'nerv right plugs': [53.6, 64.6, -70, -55, 133, 158],
   'nerv battery plug': [53.6, 64.6, 24, 74, 152, 175], 'panel power board': [52, 65, 27, 64, 182, 231], 'brake board': [-42.5, 37.5, -40, 40, 232.5, 240.5],
 }
 const POSTS: Record<string, [Box, number]> = {}
 for (const [n, s] of [['left', 1], ['right', -1]] as [string, number][]) for (const [f, x0, x1] of [['front', 43, 51], ['back', -55, -43]] as [string, number, number][]) {
-  const [a, b] = f === 'front' && s < 0 ? [57.5, 62] : [54, 59] // the right front one passes outside nerv's edge
+  const [a, b] = f === 'front' && s < 0 ? [59, 65] : f === 'front' ? [54, 60] : [54, 59] // the right front one passes outside nerv's edge
   POSTS[`${n} ${f}`] = [[x0, x1, s > 0 ? a : -b, s > 0 ? b : -a, 215, 310.5], s]
 }
 for (const [n, [b, s]] of Object.entries(POSTS)) {
@@ -47,7 +47,7 @@ for (const [n, E, w, t] of [['front, steel 8 x 4.5', 200e3, 8, 4.5], ['back, alu
   const d = (F * a * a * (3 * L - 4 * a)) / (6 * E * I) // both ends free to turn, two loads: the soft case
   console.log(`${n}: gives ${d.toFixed(2)} mm at 105 N.m`)
 }
-for (const [n, g] of [['motor body to every post', 3.8], ['nerv\'s edge to the right front post', 1.5], ['pack to the right back post', 3.0]] as [string, number][]) console.log(`${n}: drawn ${g}, left worst ${(g - sum).toFixed(1)}, usual ${(g - rss).toFixed(1)}`)
+for (const [n, g] of [['motor body to every post', 3.8], ['nerv\'s edge to the right front post', 4], ['pack to the right back post', 3.0]] as [string, number][]) console.log(`${n}: drawn ${g}, left worst ${(g - sum).toFixed(1)}, usual ${(g - rss).toFixed(1)}`)
 // cross strip between left and right posts, right under the motors: free height above hart's shield (212 + 15 + 2.5) and the brake board
 const low = (y: number, x0: number, x1: number) => Math.min(...SHAPES['motor body'].filter((p) => p[1] <= y && p[0] >= x0 && p[0] <= x1).map((p) => p[2]))
 console.log('motor\'s lowest point where a strip passes, x 43 to 51 or -55 to -43:', low(90, 38, 60), '(nothing of the motor is there)')
@@ -58,3 +58,14 @@ for (const [n, x0, x1] of [['front', 43, 51], ['back', -55, -43]] as [string, nu
 }
 // one arm's couple goes into the strip as push or pull: 1310 N; a strip 8 x 4
 console.log('strip 8 x 4 at 1310 N:', (1310 / 32).toFixed(0), 'MPa, buckles at', ((Math.PI ** 2 * 69e3 * ((8 * 4 ** 3) / 12)) / 108 ** 2).toFixed(0), 'N in aluminium')
+
+// lymb's two plate rings, 107 across: 1300 N at one lug in a caught fall, 1500 with one ring broken, 2200 N once if both rings are gone. Lug next to the front post, 16 mm above its lower end; front posts 8 x 6
+for (const F of [1300, 1500, 2200]) { const side = F * Math.cos((50 * Math.PI) / 180), lug = (side * 16 * (95.5 - 16)) / 95.5 / ((6 * 64) / 6), tilt = (656 * 10) / ((8 * 36) / 6); console.log(`front post, lug ${F} N: ${lug.toFixed(0)} MPa, plus tilting 105 N.m ${tilt.toFixed(0)}, together ${(lug + tilt).toFixed(0)}`) }
+// neck plate 25 mm higher (+110): posts end at z 335.5, so the shoulder plate's upper screws and the upper lug sit further from the held end. All four posts in tempered steel, 42CrMo4 or similar, about 900 MPa to bending for good (material sheet, thickness under 16 mm)
+{
+  const L = 120.5, at = (F: number, a: number) => (F * a * (L - a)) / L
+  for (const F of [1300, 1600, 2200]) {
+    const side = F * Math.cos((50 * Math.PI) / 180), front = at(side, 16) / ((6 * 64) / 6) + at(656, 16) / ((8 * 36) / 6), back = at(side, 27) / ((5 * 144) / 6) + at(656, 25) / ((12 * 25) / 6)
+    console.log(`plate +110, lug ${F} N and 105 N.m: front lower ${front.toFixed(0)} MPa, front upper screw alone ${(at(656, 25) / 48).toFixed(0)}, back upper ${back.toFixed(0)}; factor ${(900 / Math.max(front, back)).toFixed(1)}`)
+  }
+}
