@@ -101,6 +101,20 @@ The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/te
 - **nogn** agrees; its part is software and not written.
 - **Still open: the motors must stop when the head goes quiet.** nogn can't guarantee that. It takes a command timeout in the motors and nerv acting on ESTOP.
 
+**After a heat or sensor cut-off: proposed with nogn, waiting for the Coordinator.** The pack stays off until someone presses its button or a charger is plugged in, instead of coming back by itself at 50 °C. nogn's board latches off too, but forgets why once it has no power; the pack still has its cells. Today's firmware lets the chip switch back on by itself.
+
+**What the head can count on from the pack (3S1P P50B).** By hand, nothing measured.
+
+| | new, 25 °C | aged, warm | cold and aged |
+|---|---|---|---|
+| cells | 38 mΩ (12.8 each, DC, half charge) | 60 mΩ (20 each, our allowance) | 180 mΩ (60 each, a guess) |
+| fuse, chemical fuse, FETs, shunt, links, lead, connector | 27 mΩ | 27 mΩ | 30 mΩ |
+| **total at the connector** | **65 mΩ** | **87 mΩ** | **210 mΩ** |
+
+- **Lowest voltage:** it cuts off when a cell is under 2.985 V for 1 s, so 8.96 V at the cells, about 8.8 V at the connector at 6 A. A dip shorter than 1 s can go lower.
+- **Lowest temperature:** the firmware has no cold limit for discharge; the −30 °C cut is only for a missing sensor. Proposed: no high-power mode below 10 °C at the cells until their cold resistance is measured.
+- **Current:** 5 A continuous. The trips are 10 A for 1 s, 20 A for 0.1 s and 40 A for 30 µs. Today's board copper can't carry even the 5 A.
+
 **Heat, agreed with skul in outline.** From 48 °C at the cell sensor the head lowers its power in steps. At 52 °C (our warning) it goes to its lowest mode and stops moving. At 57 °C we cut off after 20 s. skul puts the hottest cell up to 3 K above the sensor, so 57 °C can mean 60 °C, the cell's limit, with nothing to spare.
 
 ## Pin review
@@ -418,7 +432,8 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 
 - multisim gets 10–16 A for the limb short, against our 84–96 A. We include the 64 A already flowing, which is probably most of the difference; to be confirmed.
 - **A short on nerv's own bus doesn't need the 25 %:** nerv's breaker then cuts the whole robot anyway. The limb short does.
-- nerv plans 220 to 470 pF at its sense pin, which gives about 3 to 4 µs.
+- **nerv keeps 1 nF at its sense pin,** so its breaker takes up to 5.4 µs from 94 A (its calculation), 4.3 to 6.9 µs in all (multisim). With 521 A for 6.9 µs on top of 30 to 64 A our AFE reads up to 159 to 184 A, so **the pack may open together with nerv.** At 1 µH (259 A) it stays on. That loses nothing, and the pack's FETs then turn off at most about 521 A, less than the 565 A that passed.
+- A minimum pack cable length would lower these peaks. Not decided.
 
 **Max: not solved.** With the filter as drawn it just meets the mark at a short of 840 A or less. Adding resistance is out (Coordinator).
 - **Next to simulate: 4 × 100 V FETs, 200 A trip, 10 nF filter (1.5 µs).** By our model the FETs then turn off about 340 A at 1 µH and 480 A at 0.3 µH. A shorted limb reads 123 to 129 A against 170 A, 32 % margin. At a 210 A peak it would trip.
