@@ -1,0 +1,251 @@
+//! What the pack tells the head, and "battery swap" from the head (agreed with nogn, 2026-12-22).
+
+mod common;
+use common::*;
+use hart_bms_fw::controller::{REASON_SHOWN_MS, SWAP_MAX_MS, SWAP_QUIET_MS};
+use hart_bms_fw::hdq::{head_frame, HeadCommand, TelemetryFrame, LOW_CELL_CHARGING, STOP_ACTIVE, SWAP_ACCEPTED, WANTS_CHARGE};
+use hart_bms_fw::heat_latch::MAX_SHORTS;
+
+const SCDL: u8 = 1 << 6;
+/// From the start of the pack's frame: 30 ms on the wire, then 5 ms.
+const REPLY_MS: u32 = 36;
+
+fn booted() -> Rig {
+    let mut r = Rig::new([3700, 3705, 3702]);
+    r.io.chg_ok = false;
+    r.sim.pack_ma = -2_000;
+    let mut r = r.boot();
+    r.run(200);
+    r
+}
+
+fn frame(r: &Rig) -> TelemetryFrame {
+    TelemetryFrame::decode(&r.io.last_telem.unwrap()).unwrap()
+}
+
+/// Wait for the pack's next frame, then `after_ms` more, then put these bytes on the line.
+fn send(r: &mut Rig, after_ms: u32, bytes: &[u8]) {
+    let n = r.io.sent_frames;
+    while r.io.sent_frames == n {
+        r.run(1);
+    }
+    r.run(after_ms - 1);
+    r.io.rx.extend(bytes);
+    r.run(1);
+}
+
+fn swap(r: &mut Rig) {
+    for n in [7, 8] {
+        send(r, REPLY_MS, &head_frame(HeadCommand::BatterySwap, n));
+    }
+}
+
+fn accepted(r: &mut Rig) -> bool {
+    r.run(100);
+    frame(r).state & SWAP_ACCEPTED != 0
+}
+
+fn short(r: &mut Rig) {
+    r.sim.safety_c = SCDL;
+    r.sim.trip_held = true;
+    r.run(200);
+}
+
+fn press(r: &mut Rig) {
+    r.run(REASON_SHOWN_MS + 1);
+    r.io.btn = true;
+    r.run(200);
+    r.io.btn = false;
+    r.run(200);
+}
+
+#[test]
+fn swap_waits_until_the_head_is_done() {
+    let mut r = booted();
+    swap(&mut r);
+    assert!(accepted(&mut r));
+    r.run(10_000);
+    assert!(!r.sim.shut_down, "the head still draws 2 A");
+    r.sim.pack_ma = -90;
+    r.run(SWAP_QUIET_MS - 100);
+    r.sim.pack_ma = -500; // one last write
+    r.run(100);
+    r.sim.pack_ma = -90;
+    r.run(SWAP_QUIET_MS - 10);
+    assert!(!r.sim.shut_down);
+    r.run(20);
+    assert!(r.sim.shut_down);
+}
+
+#[test]
+fn swap_happens_after_30_s_whatever_the_head_draws() {
+    let mut r = booted();
+    swap(&mut r);
+    r.run(SWAP_MAX_MS - 10);
+    assert!(!r.sim.shut_down);
+    r.run(20);
+    assert!(r.sim.shut_down);
+}
+
+#[test]
+fn swap_can_be_cancelled() {
+    let mut r = booted();
+    swap(&mut r);
+    for n in [9, 10] {
+        send(&mut r, REPLY_MS, &head_frame(HeadCommand::CancelSwap, n));
+    }
+    assert!(!accepted(&mut r));
+    r.sim.pack_ma = 0;
+    r.run(SWAP_MAX_MS + 1_000);
+    assert!(!r.sim.shut_down);
+}
+
+#[test]
+fn swap_needs_two_good_messages_that_agree() {
+    let good = |n| head_frame(HeadCommand::BatterySwap, n);
+    let mut flipped = good(8);
+    flipped[1] ^= 0x02;
+    let mut bad_crc = good(8);
+    bad_crc[3] ^= 1;
+    for (what, second) in [
+        ("only one", None),
+        ("the same counter: an echo or a repeat", Some(good(7))),
+        ("another command", Some(head_frame(HeadCommand::CancelSwap, 8))),
+        ("an unknown command", Some(flipped)),
+        ("a wrong checksum", Some(bad_crc)),
+    ] {
+        let mut r = booted();
+        send(&mut r, REPLY_MS, &good(7));
+        if let Some(b) = second {
+            send(&mut r, REPLY_MS, &b);
+        }
+        assert!(!accepted(&mut r), "{what}");
+    }
+    let mut r = booted();
+    send(&mut r, REPLY_MS, &head_frame(HeadCommand::CancelSwap, 6));
+    send(&mut r, REPLY_MS, &good(7));
+    assert!(!accepted(&mut r), "the first one said something else");
+    let mut r = booted();
+    send(&mut r, REPLY_MS, &good(7));
+    r.run(1_100);
+    send(&mut r, REPLY_MS, &good(8));
+    assert!(!accepted(&mut r), "too far apart");
+}
+
+/// Outside the head's window it can only be the pack's own frame or noise.
+#[test]
+fn swap_counts_only_in_the_heads_window() {
+    for (after, ok) in [(10, false), (30, false), (36, true), (70, true), (85, false)] {
+        let mut r = booted();
+        for n in [7, 8] {
+            send(&mut r, after, &head_frame(HeadCommand::BatterySwap, n));
+        }
+        assert_eq!(accepted(&mut r), ok, "{after} ms after the start of the frame");
+    }
+}
+
+#[test]
+fn swap_message_may_arrive_byte_by_byte_after_noise() {
+    let mut r = booted();
+    for n in [7, 8] {
+        send(&mut r, REPLY_MS, &[0x5C, 0x00]);
+        for b in head_frame(HeadCommand::BatterySwap, n) {
+            r.io.rx.push_back(b);
+            r.run(1);
+        }
+    }
+    assert!(accepted(&mut r));
+}
+
+#[test]
+fn asks_for_charge_only_when_it_may_be_charged() {
+    let mut r = Rig::new([3700, 3705, 3702]).boot();
+    r.run(5_000);
+    assert_eq!(frame(&r).state, WANTS_CHARGE);
+    r.sim.set_cell_temp(50);
+    r.run(200);
+    assert_eq!(frame(&r).state, 0, "too hot");
+    r.sim.set_cell_temp(25);
+    r.sim.cells = [4180; 3];
+    r.run(200);
+    assert_eq!(frame(&r).state, 0, "full");
+    r.sim.cells = [3700; 3];
+    r.run(5_000);
+    assert!(r.sim.charge_ma() > 0);
+    swap(&mut r);
+    r.run(100);
+    assert_eq!(frame(&r).state, SWAP_ACCEPTED);
+    assert_eq!(r.sim.charge_ma(), 0);
+    let mut r = Rig::new([3700, 3705, 3702]).boot();
+    r.run(5_000);
+    short(&mut r);
+    assert_eq!((frame(&r).state, frame(&r).stop & STOP_ACTIVE), (0, STOP_ACTIVE));
+}
+
+#[test]
+fn says_when_it_charges_a_low_cell() {
+    let mut r = Rig::new([2900, 2950, 2940]);
+    r.io.chg_ok = false;
+    let mut r = r.boot();
+    r.run(3_000);
+    assert_eq!(frame(&r).state, WANTS_CHARGE, "nothing to charge from yet");
+    r.io.chg_ok = true;
+    r.run(3_000);
+    assert_eq!(frame(&r).state, WANTS_CHARGE | LOW_CELL_CHARGING);
+    r.sim.cells = [3100; 3];
+    r.run(3_000);
+    assert_eq!(frame(&r).state, WANTS_CHARGE);
+}
+
+/// A stop that isn't in flash yet comes first: the pack must not switch off and forget it.
+#[test]
+fn swap_does_not_lose_a_stop() {
+    let mut r = booted();
+    r.flash.fail_writes = usize::MAX;
+    short(&mut r);
+    swap(&mut r);
+    r.run(SWAP_MAX_MS + 1_000);
+    assert!(!r.sim.shut_down);
+    r.flash.fail_writes = 0;
+    r.run(2_000);
+    assert!(r.sim.shut_down);
+}
+
+/// Every short in the pack's life counts, also across restarts, hours of good running and an erased record.
+#[test]
+fn total_of_shorts_never_starts_again() {
+    let mut r = booted();
+    for n in 1..=5 {
+        short(&mut r);
+        press(&mut r);
+        assert!(r.sim.fets_on(), "short {n}");
+        assert_eq!(frame(&r).shorts_total, n);
+        r.now += 3_700_000; // an hour of normal running
+        r.run(200);
+        r.restart_firmware();
+        r.run(200);
+        assert_eq!(frame(&r).shorts_total, n, "after a restart");
+    }
+    short(&mut r);
+    press(&mut r);
+    while r.flash.stop_erases < 2 {
+        r.sim.safety_b = 0x20;
+        r.run(20);
+        r.sim.safety_b = 0;
+        press(&mut r);
+    }
+    assert_eq!(frame(&r).shorts_total, 6);
+    r.restart_firmware();
+    r.run(200);
+    assert_eq!(frame(&r).shorts_total, 6, "after erasing");
+    assert_eq!(frame(&r).stop & STOP_ACTIVE, 0);
+    // The one that ends the pack counts once, although it is written twice.
+    for _ in 2..=MAX_SHORTS {
+        short(&mut r);
+        press(&mut r);
+    }
+    assert_eq!(frame(&r).shorts_total, 6 + MAX_SHORTS as u8 - 1);
+    r.restart_firmware();
+    r.run(200);
+    assert_eq!(frame(&r).shorts_total, 6 + MAX_SHORTS as u8 - 1);
+}

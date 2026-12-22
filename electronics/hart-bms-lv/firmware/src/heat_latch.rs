@@ -27,6 +27,8 @@ const RESTARTED: u8 = 0x3C;
 /// The pack ran normally for a while: earlier shorts no longer count.
 const PROVEN: u8 = 0x99;
 const TRIES: usize = 3;
+/// Holds a number instead of a reason: the shorts counted before the record was last erased.
+const TOTAL: u8 = 0x66;
 /// This many shorts without normal running in between, and the pack is off for good.
 pub const MAX_SHORTS: usize = 3;
 
@@ -92,8 +94,16 @@ fn entry(state: u8, reason: StopReason) -> [u8; ENTRY] {
     [b[0], b[1], b[2], crc8_smbus(&b)]
 }
 
+fn total_entry(n: u8) -> [u8; ENTRY] {
+    let b = [MAGIC, TOTAL, n];
+    [b[0], b[1], b[2], crc8_smbus(&b)]
+}
+
 /// The stop an entry stands for, if any.
 fn decode(e: [u8; ENTRY]) -> Option<StopReason> {
+    if e == total_entry(e[2]) {
+        return None;
+    }
     let reason = StopReason::from_code(e[2]).unwrap_or(StopReason::Unknown);
     if e == entry(RESTARTED, reason) || e == entry(PROVEN, reason) {
         return None;
@@ -112,6 +122,8 @@ pub struct HeatLatch {
     unread: bool,
     /// Shorts in the record since the pack last proved itself.
     shorts: usize,
+    /// Shorts in the pack's life.
+    total: u8,
 }
 
 /// What `read_record` finds.
@@ -120,11 +132,12 @@ struct Record {
     /// Only an exact entry counts as final.
     end: Option<StopReason>,
     shorts: usize,
+    total: u8,
 }
 
 impl HeatLatch {
     pub const fn new() -> Self {
-        Self { stop: None, loaded: false, saved: false, next: 0, unread: false, shorts: 0 }
+        Self { stop: None, loaded: false, saved: false, next: 0, unread: false, shorts: 0, total: 0 }
     }
 
     /// The reason the pack must stay off, if it must.
@@ -136,8 +149,8 @@ impl HeatLatch {
         matches!(self.stop, Some(r) if r.is_final())
     }
 
-    pub const fn shorts(&self) -> usize {
-        self.shorts
+    pub const fn shorts_total(&self) -> u8 {
+        self.total
     }
 
     /// The stop still has to be written to flash.
@@ -179,12 +192,13 @@ impl HeatLatch {
         self.unread = false;
         self.next = rec.last.map_or(0, |(i, _)| i + 1);
         self.shorts = rec.shorts;
+        self.total = rec.total;
         rec.end.or_else(|| rec.last.and_then(|(_, e)| decode(e)))
     }
 
     fn read_record<F: NorFlash>(flash: &mut F) -> Result<Record, BusError> {
         const CHUNK: usize = 64;
-        let mut rec = Record { last: None, end: None, shorts: 0 };
+        let mut rec = Record { last: None, end: None, shorts: 0, total: 0 };
         for c in 0..FLASH_SECTOR_BYTES / CHUNK {
             let mut b = [0u8; CHUNK];
             flash.read(STOP_SECTOR + (c * CHUNK) as u32, &mut b)?;
@@ -196,9 +210,13 @@ impl HeatLatch {
                 if e == entry(STOPPED, StopReason::DeadCell) {
                     rec.end = Some(StopReason::DeadCell);
                 } else if e == entry(STOPPED, StopReason::ShortedOften) {
+                    rec.total = rec.total.saturating_add(rec.end.is_none() as u8); // written twice, one short
                     rec.end = rec.end.or(Some(StopReason::ShortedOften));
                 } else if e == entry(STOPPED, StopReason::ShortCircuit) {
                     rec.shorts += 1;
+                    rec.total = rec.total.saturating_add(1);
+                } else if e == total_entry(e[2]) {
+                    rec.total = rec.total.saturating_add(e[2]);
                 } else if e == entry(PROVEN, StopReason::ShortCircuit) {
                     rec.shorts = 0;
                 }
@@ -244,6 +262,7 @@ impl HeatLatch {
         let Some(reason) = self.stop else { return Ok(()) };
         self.append(flash, entry(STOPPED, reason))?;
         self.shorts += (reason == StopReason::ShortCircuit) as usize;
+        self.total = self.total.saturating_add(matches!(reason, StopReason::ShortCircuit | StopReason::ShortedOften) as u8);
         if self.is_final() {
             let _ = self.append(flash, entry(STOPPED, reason)); // a spare, in case one goes bad
         }
@@ -263,6 +282,7 @@ impl HeatLatch {
         if self.next + SPARE_ENTRIES > ENTRIES {
             flash.erase_sector(STOP_SECTOR)?;
             self.next = 0;
+            self.append(flash, total_entry(self.total - self.shorts.min(self.total as usize) as u8))?;
             for _ in 0..self.shorts {
                 self.append(flash, entry(STOPPED, StopReason::ShortCircuit))?;
             }

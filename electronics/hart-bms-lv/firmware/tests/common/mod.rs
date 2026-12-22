@@ -378,11 +378,15 @@ pub struct Io {
     pub rst_shut: bool,
     pub last_telem: Option<[u8; HDQ_FRAME_BYTES]>,
     pub leds: LedBar,
+    /// Bytes on the data line that the firmware hasn't read yet.
+    pub rx: std::collections::VecDeque<u8>,
+    /// Our own bytes come back on the same line.
+    pub sent_frames: usize,
 }
 
 impl Default for Io {
     fn default() -> Self {
-        Self { btn: false, chg_ok: true, rst_shut: false, last_telem: None, leds: LedBar::default() }
+        Self { btn: false, chg_ok: true, rst_shut: false, last_telem: None, leds: LedBar::default(), rx: Default::default(), sent_frames: 0 }
     }
 }
 
@@ -392,7 +396,12 @@ impl BoardIo for Io {
     fn chg_ok(&self) -> bool { self.chg_ok }
     fn set_leds(&mut self, bar: LedBar) { self.leds = bar; }
     fn set_afe_rst_shut(&mut self, asserted: bool) { self.rst_shut = asserted; }
-    fn publish_telemetry(&mut self, frame: &[u8; HDQ_FRAME_BYTES]) { self.last_telem = Some(*frame); }
+    fn publish_telemetry(&mut self, frame: &[u8; HDQ_FRAME_BYTES]) {
+        self.last_telem = Some(*frame);
+        self.sent_frames += 1;
+        self.rx.extend(frame);
+    }
+    fn receive(&mut self) -> Option<u8> { self.rx.pop_front() }
 }
 
 /// Head pack plus its firmware, on a 1 ms clock.
