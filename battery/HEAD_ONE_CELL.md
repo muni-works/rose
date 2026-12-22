@@ -77,8 +77,12 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
     1. Our contacts and nerv's are electrically separate.
     2. A and B disagree on our side, or we and nerv read different things: no start, and the cell gives nothing to the neck. The 28 W in the table go only to the head's own board.
     3. **"Head on a neck" alone never puts the cell's voltage on the neck's pads.** Two stuck switches would leave open pads live.
-  - **How hart meets 3: the cell never feeds the neck at all,** with any switch position. Our board only gives about 11 V to nogn's. **Open, asked nogn:** whether that can get back to the pads through its converter or a shorted part.
-  - **No third contact for nogn (gryp).** As planned above, nogn reads *our* two lines, through 100 kΩ each. The comparison with nerv's reading is then made on nogn's side, from nerv's message. *Asked nogn.*
+  - **How hart meets 3: the cell never feeds the neck at all,** with any switch position. Our board only gives about 11 V to nogn's. **It can't get back to the pads through nogn's board with one part failed (nogn, 2026-12-22, on paper, #54 `b0b693f5`, `HEAD_POWER.md`, "Pack voltage").** `Q1` and `Q44` conduct backwards and don't count. `Q3` and `Q78` block, and both would have to be shorted. Then 7 to 11 V are on the pads, and only our limit holds the current.
+    - Both are tested at every start: `Q78` together with `Q1`, `Q3` by the 12 V rail falling under 3 V while the 48 V are held off. So far only in nogn's models.
+    - **Before a head with a cell: a bench test with each of the two shorted** (nogn).
+    - A hot `Q78` leaks up to 100 µA, about 2 V on open pads.
+  - **No third contact for nogn (gryp).** `U37` reads *our* two lines, through 100 kΩ each, and compares them with nerv's message. No start if A and B disagree, if they don't match nerv for about 0.5 s, or if nerv says nothing. Not programmed, the two inputs aren't drawn, and nogn is asking nerv for the bit.
+  - **A difference only stops the start, it doesn't switch our output off (hart).** While the robot walks, the head keeps its power so it can sit down. The neck gets nothing from us either way.
 
   | the two say | limit |
   |---|---|
