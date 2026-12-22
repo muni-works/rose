@@ -1,0 +1,12 @@
+;; Mini gryp's bent spine, spine_a (spine_b is the same part turned half round). DO NOT MAKE: bend values not confirmed by the shop, see laser/DO-NOT-ORDER-spine.txt.
+;; 5052, 2.032 thick, sharp corner. Replaces the older STL from fab4.py, which ran the wide part down to the foot (z -2.032).
+;; Bend relief on purpose, as in the flat pattern: beside the 10 wide foot the 20 wide part ends at z 4.064, one sheet thickness above the end of the bend. If it came lower, its corners would tear or bulge when bent
+;; vcad export spine_formed.loon spine_formed.stl
+[let T 2.032]
+[let box [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let web [union [box -10.0 [- -25.0 T] [* 2.0 T] 10.0 -25.0 63.1] [box -8.0 [- -25.0 T] 60.0 8.0 -25.0 66.632]]]
+[let foot [union [box -5.0 [- -25.0 T] [- 0.0 T] 5.0 -25.0 10.0] [box -5.0 -26.0 [- 0.0 T] 5.0 -17.125 0.0]]]
+[let slot [box -4.1 -30.0 10.382 4.1 -20.0 12.514]]
+[let hole [translate 0 -19.591 -5.0 [cylinder-n 1.45 10.0 96]]]      ; drilled after bending, not in the pattern
+[material "al" 0.8 0.8 0.82 0.9 0.4]
+[root [difference hole [difference slot [union web foot]]] "al"]

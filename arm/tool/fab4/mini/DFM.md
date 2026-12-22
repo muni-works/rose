@@ -43,6 +43,7 @@
 ### spine (`spine_2.032mm_5052.dxf`)
 - stock 2.03 mm 5052: anodize yes, countersink no, tapping yes (UNCONFIRMED for 5052)
 - flat pattern (est, UNCONFIRMED shop bend data): inside radius 2.03, K 0.45, bend allowance 4.63; foot flange 9.91 outside, 5.84 flat beyond the bend; web flat 61.1
+- bend 90° up, towards the viewer of the DXF; relief beside the foot: the wide part ends one T above the end of the bend, on purpose. **Do not cut until the shop confirms the bend data**
 - RESOLVED: the foot bolt hole (edge 1.93 mm = 0.9 T from the bend tangent, under the usual 2 T + ri) is left out of the flat pattern and match-drilled after bending through the bottom plate hole (ASSEMBLY.md, rack stack step).
 
 ### plate_top (`plate_top_2.032mm_6061.dxf`)
