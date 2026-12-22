@@ -22,7 +22,7 @@ Written by brake, read by rose and audit. **Not run.** (For the agents: the limi
 - A folded towel or foam, and a few wooden blocks
 - For the warm round: a sealable bag, a heater, and a thermometer that can touch the motor's case (kitchen or infrared)
 
-**Maybe to buy, a few dollars:** M3 screws, 14 and 16 mm long, about ten each, with at least 20 washers. The right length depends on your board and bar, see step 3.
+**Maybe to buy, a few dollars:** M3 screws, 14 and 16 mm long, about ten each, with 40 ordinary M3 washers (7 mm across). The right length depends on your board and bar, see step 3.
 
 **Leave everything unplugged and put tape over the motor's open plug,** so that no contact touches metal. A shorted plug makes the motor brake itself, and the number is wrong.
 
@@ -37,14 +37,17 @@ Written by brake, read by rose and audit. **Not run.** (For the agents: the limi
    | **Motor's back** (hole 4 mm deep) | **3.0 mm** | 2.5 mm |
    | **Output** (hole 5 mm deep) | **3.5 mm** | 2.5 mm |
 
-   - **Measure every single screw with the calipers:** put it through the washer and the board or bar, press it on firmly, measure how far the tip sticks out.
+   - **Measure every single screw with the calipers:** put it through everything that will sit between its head and the motor (washer, board or bar, and for the bar the spacer washers from step 6), press it on firmly, measure how far the tip sticks out.
    - **More than the maximum: that screw doesn't go in.** Add a washer and measure again. Less than 2.5 mm: take a longer screw.
    - **If a hole is less deep than expected,** the maximum is its measured depth minus 1.0 mm at the back, minus 1.5 mm at the output. If that leaves less than 2.5 mm: stop and ask.
-   - Tighten by hand, no power tool, just snug, so the washer doesn't sink into the wood. If a screw gets tight before its head touches, take it out.
-   - As a start: 12 mm of board and a 16 mm screw usually need two washers, a 10 mm bar and a 14 mm screw one.
+   - Tighten by hand, no power tool, with a short key, just snug. **Always a washer under the head on wood,** or the head sinks in and the screw reaches deeper than measured. If a screw gets tight before its head touches, take it out.
+   - As a start: 12 mm of board and a 16 mm screw usually need two washers, a 10 mm bar with its spacers a 16 mm screw and one.
 4. **Bar:** one line across the exact middle. On it, two holes 27 mm apart, 13.5 to each side of the centre. At each end one hole exactly **100 mm from the centre.** Lay it across a pencil at the centre line: it has to balance. If not, stick tape on the lighter side.
 5. Drill four 3.4 mm holes on a 38 mm circle into the board and screw the motor's back to it. Clamp the board **upright** to the edge of a table, so that the shaft is level and the bar can swing freely in front of the table.
-6. Screw the bar to the output. Tape a sheet of paper behind it with three lines: level, 15 degrees up, 15 degrees down.
+6. Screw the bar to the output, **with a gap, or it rubs on the housing and you measure that instead:** the output stands only 1 mm in front of it.
+   - On each of the two screws, **four M3 washers between bar and output,** about 2 mm. Ordinary ones, 7 mm across: bigger ones would touch the housing.
+   - **Check: a sheet of paper slides between bar and housing all the way round,** also after turning the bar. If it catches anywhere, add a washer to each screw and measure the screws again.
+   - Then tape a sheet of paper behind it with three lines: level, 15 degrees up, 15 degrees down.
 7. **Stack blocks and the towel so that the bottle hangs at most 5 cm above them,** and a block under the bar stops it at 20 degrees.
 
 ## Keep it safe
