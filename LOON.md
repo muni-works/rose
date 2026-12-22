@@ -122,6 +122,16 @@ The fab package records the KiCad version, the DRC count for each type, the powe
 
 A board's own checker can add to this evidence. It never replaces it: hart-bms-lv's own checker reported 0 shorts, and KiCad finds 14.
 
+**One-way parts get one-way symbols.** A diode, a one-way TVS, an LED or a polarised capacitor is drawn with a symbol that shows its direction: `Device:D_Zener` for an SMBJ15A, never `Device:D_TVS`. Two-way parts (part number ending in CA) keep the two-way symbol. nogn had three input clamps connected backwards, each shorting its supply at power-on, and the two-way symbol hid it.
+
+**Polarity is checked by programs, on every board.** multisim's `hart-check run=clamps` checks the direction of clamps and rectifiers. `shared/polarity-check` checks polarised capacitors, LEDs, clamp chips and symbols, and names each diode a person must read. Neither replaces the other. An undecided part isn't a pass.
+
+**Every check starts from the full part list and says what it left out.** A report names the board's commit, then sorts every part into right, wrong, partly checked and not checked. The last two never count as passes. nogn's backwards clamps passed several reviews because nobody had listed them.
+
+**The coverage list is an order gate.** No board is ordered while a part that carries power, protects something or sits in a stop path is partly checked or not checked. Connectors and test points may be waived, each by name, with who waived it. Resistors, capacitors and coils whose value sets a limit, a time, a voltage or a current are marked in Loon by the board's owner, and each marked value is checked too.
+
+**Supply parts are part of the order gate.** No board is ordered until every chip's supply parts are checked against the maker's sheet: filters, capacitors, coils, and anything else its reference circuit requires. The check starts from the full part list and names the commit. For capacitors, what counts is the capacitance left at the working voltage, so each one that holds up a supply or sets something has a maker's part number. `shared/supply-parts` checks the chips whose sheets have been read, and says "not checked" for the rest. hart's RP2350A had no supply filter and nogn's 3.3 V regulator had a coil a quarter of the right size, and both had passed a pin check.
+
 **Gate-drive check, not built yet.** A pin that drives a FET gate declares the channel it drives (N or P) and its gate voltage when on and off. A FET declares its channel, its maximum gate voltage, and the lowest gate voltage its on-resistance is specified at. The schematic check fails if the channels differ, if the drive is above the maximum or below the specified voltage, or if either side declares nothing. Two known faults make the failing tests: hart's N-channel FET on the BQ76952's PDSG pin, which drives a P-channel, and torc's Q9, driven at 3.3 V but specified from 4.5 V. Loon's part form has no fields for this yet, so until it does, the check is done by hand.
 
 KiCad is moving from 9.0.3 to 10.0.9. Each product names the version it uses. A package already in review keeps the version it was checked with, and gets a 10.0.9 check before any order.
