@@ -125,16 +125,18 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 - Each runs from the chuk up along the motor, folds over in a U and comes back down along the ball. When the head nods, the fold rolls along by a bit over half the angle, like the cable behind a steering wheel. Nothing slides and no slack is left over: the length stays the same within 0.2 mm.
 - For turning the head, the strips stand on edge and wind 1.5 times round the post, 192 mm long and 4.6 mm high, not 8.5. That clears the chest's edge. The outer end sits at -y, beside skul's wire guide. Both ends are cut as an L in the flat strip, so the strip goes up to the guide without a twist or fold. A quarter twist over the 15 to 20 mm there would stretch the edges by 1 to 2 %, too much for copper.
 - **No clashes at seven tilt angles, each with the head turned 57° left, straight and 57° right.** The same check with the round coil finds the clash with the chest's edge.
-- Copper 0.012 mm thick at the fold. Power: 48 V and GND about 9 mm wide each, roughly 0.3 W at 3 A over 10 cm (estimate).
+- Copper 0.012 mm thick at the fold. The conductors' widths and heat are under the rules below.
 - The strips lie on the motor case, so they get as hot as it does. They need polyimide and a 0.3 mm spacer, which is in the drawing.
 
 **Rules for the strips**
 - Copper in the middle of the strip's thickness. No vias, joints or changes of width in the part that moves.
-- **A tear must switch the power off before it reaches the 48 V.** One SEAT loop runs up one edge and down the other, with GND between it and the 48 V, so a crushed strip can't feed 48 V into SEAT. An open SEAT switches the head's 48 V off in well under 1 ms (nerv's estimate).
-- **The turn motor's supply runs in the same strip,** because that motor sits above the tilt axis. It's a separate supply (nerv's port 6) that SEAT doesn't switch off directly. The coordinator has asked nerv to switch it off in hardware too. **Until that's drawn, a torn strip counts as unsafe.** Until this round I had left these wires out of the strips.
-- Order across the power strip: SEAT, GND, head's 48 V, head's 48 V, turn motor's 48 V, GND, SEAT. SEAT is outermost, because a strip starts to tear at its edge. A tear has to cross SEAT and GND before it reaches the 48 V.
-- **Each of the head's two 48 V conductors must carry the full 3 A alone,** if the other fails (nogn); the same goes for GND. At about 3 mm wide and 0.012 thick that's roughly 35 °C above its surroundings, about 15 in normal use (estimate, the turn motor's current is unknown). **At 75 °C that comes to about 110 °C in the fault case.** Needs measuring; thicker copper bends worse.
-- CANH/CANL and T1_P/T1_N each run as a pair. T1 needs 100 ohms, which isn't calculated yet: metal lies close behind the strip, and its distance changes as it rolls. The turn motor's two CAN wires go in the signal strip.
+- **A tear must switch the power off before it reaches the 48 V.** The two SEAT wires run up one edge and down the other, through the 12-way plug to the resistors on nogn's side, with GND between them and the 48 V. **An open SEAT switches off both supplies in hardware,** the head's in about 1 ms, the neck motors' in about 5 (nerv, commit `51fb01c0`, calculated, not tested).
+- **The voltage isn't gone at once:** wait at least 10 seconds before touching the pins (nerv, until measured).
+- **The turn motor's supply runs in the same strip,** because that motor sits above the tilt axis. It's a separate supply, nerv's port 6.
+- Order across the power strip: SEAT, GND, head's 48 V, head's 48 V, GND, turn motor's 48 V, GND, SEAT. SEAT is outermost, because a strip starts to tear at its edge. **The GND in the middle matters:** if a crushed strip joined the two supplies, the head's would keep feeding the neck motors after an emergency stop (nerv).
+- **Heat in the power strip** (estimate, 0.012 mm copper): about 6 °C above its surroundings in normal use. nerv's port 6 lets 5 A through steadily, for both neck motors together. That much through the strip would be 65 °C, too hot at a 75 °C motor. **So the lower board needs a 3 A fuse for the turn motor.** Then it's about 37 °C at most, or 112 °C in all. Needs measuring. Copper of 0.018 mm would run cooler (24) but stretches by 0.24 % instead of 0.16.
+- Each of the head's two 48 V conductors must carry the full 3 A alone, if the other fails (nogn); the same goes for GND.
+- CANH/CANL and T1_P/T1_N each run as a pair. T1 is 100BASE-T1 and needs 100 ohms ±10 % (nogn), which isn't calculated yet: metal lies close behind the strip, and its distance changes as it rolls. If that's too much, the pair gets its own ground layer, which makes the strip stiffer. The turn motor's two CAN wires go in the signal strip.
 - The inside of the ball gets an insulating film where the strips run, so a torn strip can't touch metal.
 - **The ball needs a known voltage.** Bearings don't conduct reliably, so one trace in the signal strip ties it to the robot's metal frame. The frame is tied to pack minus at one place only, on nerv, through a high resistance (coordinator). So the trace must not touch GND in the strip or at either plug. If 48 V touches the ball, hardly any current flows and nerv sees it.
 - **A broken trace goes unnoticed.** Service check: measure from the ball to the frame's metal, under 10 ohms. The head's own metal has to be tied to the frame too, or be fully covered.
@@ -146,10 +148,12 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 - **The coil can't be swapped like that.** For it the turn motor's hub has to come off the ball. The coordinator accepts that if its life test passes with a clear margin. **It has to survive 4 million turns of the head** (guess: 2,000 a day for 5 years), so test to 8 million.
 - The connectors are only boxes, 3.7 to 4.7 mm deep and 2 mm high. No part chosen; it has to carry 3.9 A for the head plus the turn motor, at 75 °C.
 
-
 **How many nods?** No maker's figure for this shape. The fold has r 3.8 mm, the most the space allows, about 25 times the strip's 0.15 mm. Design guides disagree: [one](https://jlcpcb.com/blog/flexible-pcb-bend-radius) asks for 100 times for constant movement, [another](https://resources.altium.com/p/dynamic-flex-vs-static-flex) for about 10. The copper stretches by about 0.16 % at each pass. **Target: 4 million nods** (2,000 a day for 5 years). It needs a life test, and the strip should be a part that can be swapped.
 
-**Not drawn yet:** the clamp for the coil's outer end and a small board there, on skul's spine at -y. Short wires go from that board to a 12-way Micro-Fit plug (nogn), others to the turn motor.
+**Not drawn yet:** the clamp for the coil's outer end and a small board there, on skul's spine at -y. skul has 19.9 x 11 x 55 mm for board and plug together, wire bends included.
+- **Plan:** the 12-way Micro-Fit header sits right on that board, and nogn's loose half becomes a 43025-1200 with female contacts. With the plug open my pins go dead in hardware, because both SEAT wires run through it (nerv). The 10 seconds from above apply here too.
+- **Open: whether it's thin enough.** With a 1.0 mm board there are 10 mm for header, plug and latch, and the solder pins at the back count too. Neither nogn nor I could get at Molex's drawing. Fallback: the same on the +y side, 12.2 mm thick.
+- The turn motor's supply and CAN leave from that board too. Not placed yet.
 
 ## How hot does it get outside, and with a plate at 85 °C?
 - **Plate at 85 °C (rose's worst case):** the head stays up without a time limit **only because the ring holds it.** If the motor held 25° of lean itself, its winding would reach 105 to 116 °C and its case 99, both over our limits. For that the plate may be at most 69 to 80 °C.
@@ -166,12 +170,24 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 - **60 °C is only safe for about 2.5 seconds** on bare metal; at 10 seconds the limit is about 54 °C, at 1 minute 51, at 10 minutes 48. Read from the curve in [CENELEC Guide 29](https://boss.cenelec.eu/media/Guides/CLC/29_cenelecguide29.pdf), which covers the same question as ISO 13732-1; I haven't seen the ISO's own figures. Paint adds little: from 1 minute on, coated metal has the same limits. **So the worst-case limit is 54 °C, not 60** (coordinator).
 - Above the limit the head stops moving and the robot says the neck is hot.
 
-## Break pins: target
-Not designed yet.
-- **They break at 6.3 N·m sideways at the bracket's foot, 5.0 lowest and 7.6 highest.**
-- **Lowest:** 3 g of shaking makes 5.1 N·m there (1.7 N·m per g).
-- **Highest:** the bracket sees about 0.87 of it, 6.6 N·m or 340 MPa. 7075 yields near 500.
-- **The window is narrow.** The pro's pins spread from 8 to 13 around 10, which is too much here. Either the bracket gets thicker under the motor, or the pins have to be more even. Ten-pin test as for the pro.
+## When a knock is too hard: catch and break bolt
+Drawn, not tested. Numbers from `neck_mini_ring.mjs`, strengths are typical values.
+
+**Catch: what still holds the head**
+- **Two soft stainless bands** (1.4301, 4 x 0.25 mm) run over the tilt motor, one near each end, and down to the chuk on both sides. In normal use they're loose by about 1 mm.
+- When the bolt breaks, the head tips a few degrees, then hangs in the bands. **They stretch and so take up the rest of the knock:** about 6 J on one side. A 1.65 kg head brings 3.3 J at 2 m/s and 7.4 at 3 m/s, so 3 m/s is too much for one side alone.
+- **Straight pull:** they start to stretch at 840 N, almost five times the robot's 18 kg, and tear at 2,000 N or more.
+- They go round the bracket. So the head stays on even if the bracket itself breaks.
+- **Weak spots:** the head then hangs on the motor's output bearing, and I know no figure for how much pull that takes. The stretching needs soft strip, not the usual spring-hard one. The bands and the chuk's own strength need a pull test.
+- The robot isn't meant to be used after that. Bolt and bands get replaced.
+
+**Break bolt instead of several pins**
+- **One M3 with a thin neck,** 1.1 mm brass, in the middle of a round pad under the foot. A knock from any side tips the foot over the pad's edge and pulls the neck apart. So the direction no longer matters, which was much of the pro pins' spread.
+- **6.2 N·m, 5.7 to 6.7 at worst** if all bolts come from one tested batch. Wanted: 5.0 to 7.6. The bracket stays as it is, near 300 MPa of about 500.
+- **Tightened to 60 %, the foot stays shut up to 2.2 g of shaking.** Above that it opens a hair and works the neck. Whether it survives 3 g often enough has to be tested; if not, the neck has to be thicker, and with it the bracket.
+- A straight pull breaks it at about 430 N, so lifting the robot by the head slowly (177 N) doesn't.
+- **A broken bolt switches both supplies off:** a thin wire of the SEAT loop runs across the joint and tears, like the pro's tear wire. nerv's firmware will also refuse to start until somebody confirms the repair; that isn't written yet. The wire isn't drawn. Nor are the two short pins that keep the foot from turning and sliding.
+- The wires from the chuk to the lower board need about 20 mm of slack for the tipping. Not drawn either.
 
 **Spring and ring check at every start.** The head nods slowly down and up with the body upright. Half the sum of the two torques is the load, half the difference is the friction. So the ring doesn't fool the spring check, and the same nod finds a worn ring.
 

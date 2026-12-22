@@ -12,9 +12,9 @@
 [let motor [on-y [cyl 23.0 -22.0 22.0]]]
 [let plug [box -6.6 10.0 -33.0 6.6 17.5 -23.0]]                                  ; XT30(2+2), points down
 ;; Aluminium 7075, for the heat: plate 2 mm on the motor's back (4 M3 on r 19.25, sunk flush), a stub for bearing and ring, a foot on the chuk and two gussets beside the plug
-[let bracket [union [union [on-y [cyl 21.9 22.0 24.0]] [on-y [cyl 5.0 23.0 29.4]]]
-  [union [box -14.5 22.0 -37.0 14.5 24.0 -10.0] [union [box -14.5 -12.0 -37.0 14.5 24.0 -34.5]
-    [union [box -14.5 10.0 -35.0 -9.5 23.0 -23.6] [box 9.5 10.0 -35.0 14.5 23.0 -23.6]]]]]]
+[let bracket [difference [union [cyl 1.7 -38.0 -30.0] [cyl 2.8 -36.0 -30.0]] [union [union [on-y [cyl 21.9 22.0 24.0]] [on-y [cyl 5.0 23.0 29.4]]]
+  [union [box -14.5 22.0 -36.5 14.5 24.0 -10.0] [union [union [box -14.5 -14.5 -36.5 14.5 24.0 -34.5] [cyl 14.5 -37.0 -36.5]]
+    [union [box -14.5 10.0 -35.0 -9.5 23.0 -23.6] [box 9.5 10.0 -35.0 14.5 23.0 -23.6]]]]]]]
 [let screw-heads [on-y [ring 16.4 22.05 23.0 24.0]]]                              ; the ring the four sunk heads lie in
 [let bearing [on-y [ring 5.0 7.5 24.2 28.2]]]                                     ; 6700, 10 x 15 x 4
 [let linings [on-y [union [ring 10.0 15.0 24.0 24.8] [ring 10.0 15.0 26.8 27.6]]]]
@@ -25,7 +25,9 @@
 [let balance-spring [on-y [ring 17.5 18.9 -24.6 -22.4]]]
 [let spring-pin [rotate 0 90.0 0 [on-y [translate 20.75 0 -23.2 [cylinder 1.5 1.2]]]]]
 [let rim [ring 35.8 38.0 -4.5 8.5]]                                               ; the chest's edge, 2.2 thick, neck 76 mm wide (rose)
-[let chuk [cyl 30.0 -50.0 -37.0]]
+[let chuk [difference [cyl 1.6 -46.0 -30.0] [cyl 30.0 -50.0 -37.0]]]
+;; Break bolt: one M3 with a thin neck in the middle of the foot's round pad (r 14.5). Any sideways knock tips the foot over the pad's edge and pulls on the neck, the same from every side
+[let break-bolt [union [cyl 2.6 -35.95 -34.6] [union [cyl 1.5 -36.5 -35.9] [union [cyl 0.55 -39.0 -36.4] [cyl 1.5 -45.0 -39.0]]]]]
 ;; Wires past the motor: two flexible printed strips, 20 wide, one behind (signals), one in front (power). From the chuk each runs up along the motor, folds over and comes
 ;; back down along the ball to a clamp near the ball's lower edge. From there it runs, fixed to the ball, up to the top plate. Both ends lie below the fold, so when the head
 ;; nods the fold rolls along by a bit over half the angle and the length stays the same. Angles count from straight up, towards the strip's side, at most 180 apart
@@ -50,6 +52,11 @@
 [let flex-front [u-strip [+ 73.0 [* 0.572 TILT]] [+ 95.0 TILT] [+ 42.5 TILT] -10.0]]
 ;; Lower board on the bracket's foot with a connector for each strip, reached from the side once the head is off
 [let low-board [union [box -14.2 -9.3 -34.45 14.2 9.3 -33.5] [union [box 9.5 -11.0 -34.45 14.2 9.0 -31.5] [box -14.2 -11.0 -34.45 -9.5 9.0 -31.5]]]]
+;; Catch: when the break pins under the foot give way, two soft stainless bands (1.4301, 4 x 0.25) over the motor hold it, and with it the head, to the chuk. They stretch and so take up the knock.
+;; They go round the bracket, so the head stays on even if the bracket breaks. Each end is clamped to the chuk, not to the foot
+[let leg [fn [y0 y1] [union [translate 21.75 y0 -8.0 [rotate 0 9.0 0 [translate 0 0 -29.2 [cube 0.25 4.0 29.2]]]] [box 17.0 y0 -36.95 22.0 y1 -35.0]]]]
+[let band [fn [y0 y1] [union [on-y [intersection [ring 23.1 23.35 y0 y1] [box -60.0 -60.0 -60.0 60.0 8.0 60.0]]] [union [leg y0 y1] [rotate 0 0 180.0 [leg [- 0.0 y1] [- 0.0 y0]]]]]]]
+[let bands [union [band 15.0 19.0] [band -19.0 -15.0]]]
 ;; ---- tilts with the head: aluminium ball r 35, 1.5 thick, 1.0 over the ring. Its lower edges end 10 deg below level in front and 28 behind, so they stay clear of the bracket
 [let S_OUT 35.0]  [let S_IN 33.5]  [let S_POCKET 34.0]  [let S_MID 34.5]
 [let below [fn [a] [rotate 0 a 0 [box -60.0 -60.0 -60.0 60.0 60.0 0.0]]]]
@@ -62,23 +69,26 @@
 [let lugs [fn [a] [at-angle a [union [box -3.5 10.7 28.9 2.0 14.5 31.2] [box -3.5 -14.5 28.9 2.0 -10.7 31.2]]]]]
 [let lug-foot [fn [a] [at-angle a [intersection [sphere S_MID] [union [box -3.5 10.7 28.9 -1.0 14.5 33.0] [box -3.5 -14.5 28.9 -1.0 -10.7 33.0]]]]]]
 [let notch [fn [a] [union [at-angle a [union [box -6.2 -10.6 30.8 9.0 10.6 37.0] [box -0.95 -13.6 31.2 9.0 13.6 37.0]]] [at-angle 42.5 [box -10.0 -10.5 31.2 1.2 10.5 32.1]]]]]
+[let band-slot [fn [a] [at-angle a [union [box 0.0 14.6 20.0 20.0 19.5 40.0] [box 0.0 -19.5 20.0 20.0 -14.6 40.0]]]]]   ; the ball's lower edge ends sooner there, or it would hit the bands at full tilt
+[let band-room [union [union [band-slot 91.0] [rotate 0 0 180.0 [band-slot 108.0]]] [union [box -9.0 14.5 23.0 9.0 19.5 24.5] [box -9.0 -19.5 23.0 9.0 -14.5 24.5]]]]   ; 1.2 mm over the bands instead of 0.7
 [let rod [fn [a] [at-angle a [union [translate 0 0 32.1 [on-y [cyl 0.75 -10.5 10.5]]] [union [box -0.8 10.3 31.25 0.8 13.5 32.2] [box -0.8 -13.5 31.25 0.8 -10.3 32.2]]]]]]
 [let rods [head [both rod]]]
 [let ball-body [union [union shell-cut disc] [union boss [intersection [sphere S_MID] [cyl 25.0 24.0 26.5]]]]]
-[let ball [head [union [difference [both notch] ball-body] [union [both lugs] [both lug-foot]]]]]
+[let ball [head [union [difference [union band-room [both notch]] ball-body] [union [both lugs] [both lug-foot]]]]]
 ;; Upper board on the ball: a connector for each strip, and the coil's inner end soldered on. Reached from the side once the head's base is off
 [let top-board [head [union [intersection [box -16.4 -17.0 26.5 16.4 17.0 27.3] [ring 12.3 17.5 26.55 27.3]] [union [box 12.3 -11.0 27.3 16.0 11.0 29.3] [box -16.0 -11.0 27.3 -12.3 11.0 29.3]]]]]
 ;; Above the ball, tilting with it: post for the turn motor's hub, the head's base plate (hole r 31.5), and the whole ring the wire coil can fill at any yaw up to 57 deg each way
 [let turn-post [head [union [cyl 12.0 26.5 35.4] [cyl 17.0 35.4 38.9]]]]
+[let yaw-motor [head [cyl 28.5 38.95 50.0]]]                ; turn motor's body, skul's measure (z 41.4 there)
 [let head-base [head [ring 31.5 45.0 30.5 33.5]]]
 [let coil-round [head [ring 12.0 29.5 26.7 35.2]]]      ; 12 round wires, 8.5 high, any yaw. Hits the chest's edge past 31 deg down
 [let coil-room [head [ring 12.0 29.5 30.6 35.2]]]       ; all the room the flat strips can use at any yaw
 ;; The coil itself: four strips on edge (head's 48 V, turn motor's 48 V, GND, signals), together 1.2 thick and 4.6 high. Inner end on the post (r 12.9), outer end on the head (r 28.5, at -y, beside skul's wire guide), 1.5 turns at yaw 0, 57 deg more or less when it turns.
-;; Both ends are cut as an L in the flat strip: a leg down to the upper board, a leg up to the guide. So nothing has to twist or fold
+;; Both ends are cut as an L in the flat strip: a leg down to the upper board, a leg up to the guide, which steps outwards under the turn motor. So nothing has to twist or fold
 ;; The length stays at 192 mm, so it lies nearer the post when wound up and further out when unwound
 [let C_TURN [* D2R [+ 540.0 YAW]]]
 [let C_W [- 2.0 [* 3.0 [/ [- [/ 192.0 C_TURN] 12.9] 15.6]]]]
 [let c-r [fn [u] [+ 12.9 [* 15.6 [+ [* C_W [* u u]] [* [- 1.0 C_W] [- [* 2.0 u] [* u u]]]]]]]]
 [let c-seg [fn [i] [let u [/ [* 1.0 i] 108.0]] [rotate 0 0 [/ [* u C_TURN] D2R] [translate [- [c-r u] 0.6] -1.35 30.6 [cube 1.2 2.7 4.6]]]]]
-[let coil-leg [rotate 0 0 [+ 180.0 YAW] [box 27.9 -4.6 30.6 29.1 0.0 44.0]]]
+[let coil-leg [rotate 0 0 [+ 180.0 YAW] [union [box 27.9 -4.6 30.6 29.1 0.0 36.0] [union [box 27.9 -4.6 36.0 31.9 0.0 37.2] [box 30.7 -4.6 36.0 31.9 0.0 46.0]]]]]
 [let coil-flex [head [rotate 0 0 90.0 [union coil-leg [fold [union [c-seg 0] [box 12.35 -2.0 27.35 13.55 2.0 30.7]] [fn [a i] [union a [c-seg i]]] [range 1 109]]]]]]
