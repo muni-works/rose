@@ -213,7 +213,7 @@ For audit. Read from the circuit 2026-12-22, **nothing tested. As drawn the answ
 - **(d) Motor bus gone = both latches stop.** A comparator watches `VBUS48` at about 20 V. When it falls below, one short pulse on `STOP_BOTH`. Only the falling edge counts, so an empty bus before arming blocks nothing. About 11 small parts. In running nothing is lost by it: without the bus the legs have no power anyway.
   - **Requirement (coordinator): "A short at one leg must not drop the whole robot."** (d) only passes once multisim has shown that a dead short at any single port, at the lowest and the highest pack voltage, trips that port and neither of the two latches.
   - **Starting values, *proposed*:** falling 22 V, rising 25 V, so the output edge is fast however slowly the bus falls. Filter about 10 us. By hand the bus takes 20 to 60 us from there to 3 V, a port short should be over in a few.
-  - **All delays count, not only the filter** (audit). By estimate, no comparator chosen: comparator 1 to 5 us, filter 10, emptying `C185` through its diode 2 to 10, latch under 1. **13 to 26 us together, against 20 us in the worst case: not enough margin yet.** Ways out: a shorter filter or a higher threshold, whichever multisim's port short allows. `C11` doesn't add to it: its 470 ohm sits between it and the latch.
+  - **All delays count, not only the filter** (audit). By estimate, no comparator chosen: comparator 1 to 5 us, filter 10, emptying `C185` through its diode 2 to 10, latch under 1. **13 to 26 us together, against 20 us in the worst case: not enough. Goal (audit): the slowest sum is at most half the fastest collapse, so 10 us.** First a shorter filter and a faster emptying of `C185`, then the threshold as high as a single port short allows. `C11` doesn't add to it: its 470 ohm sits between it and the latch.
   - **For multisim** (audit): longest dip in a port short against the fastest collapse of the bus down to 3.1 V, where the port chips forget. If they overlap, raise the threshold: a dip that stays above 3.1 V does no harm. **Also true today: does the tripped port's own chip keep its trip when the short pulls its supply below 2.65 V?** If not, it comes back into the short.
   - **Pulse:** long enough to empty `C11` through 470 ohm and `C185`, coldest and with the largest values.
 
@@ -303,11 +303,30 @@ The metal frame is tied to pack minus **only on nerv**: 1.41 Mohm to minus, 0.94
 ### Pack switches off within a minute
 Announced by the pack (hart). Panel: red, slow blink, **four quick beeps every 3 s,** then the last 20 s as they are (kore, nerv 2026-12-22). One beep per second was taken: button held while running.
 
+### When does port 6 lose its voltage?
+Asked by hart for a lock of the head's nod (`battery/HEAD_LFP.md` 6b). Read from the circuit and calculated, **nothing measured, the motors' capacitance is unknown.**
+
+| Case | Port 6 goes off |
+|---|---|
+| Stop button, or a stop latch for any reason | at once, in hardware (hung processor: after 71 to 142 ms) |
+| Head stop, or its line open | at once, in hardware |
+| Head taken off, seat open | within about 5 ms, in hardware |
+| Overload or short | overload after about 0.22 s, a short at once |
+| Planned head swap | by the program, before the head is released |
+| **Controlled sit, also after a fault** | **stays on, on purpose:** during the whole sit and up to 2 minutes after. Unless the head has stopped it, see above |
+| **Power button held 3 s** | **not fixed yet.** nerv itself stays on. *Proposed:* off right after "motors off" |
+| Pack unplugged or off | falls with the bus, off below 26 to 28 V |
+| Both port transistors shorted | **never,** until the main breaker opens |
+
+- **How fast it falls after that:** only about 32k empty the motors' capacitors. From 54.8 V with 100 uF (assumed): 3.3 s to 20 V, 5.5 s to 10 V. With 300 uF three times as long. The motors' own electronics speed it up while they run, how much isn't known.
+- **Energy fed back:** the port's two transistors block both ways and each limb has its own diode to the brake bus, so other limbs can't lift port 6. A neck motor turned by hand can hold it up while it turns; the voltage follows the speed.
+
 ### Gas from the head
 **Only for a head with a cell. Gas goes before "no contact means full speed"** (coordinator 2026-12-22, kore `00ce9480`, *not written, not drawn*). Once gas has stopped the blowers they stay off until a person unplugs and replugs the pack. The panel has a latch for it.
 - **nerv, on `SEAT1` = gas:** set the panel's gas output and switch both blower supplies off, repeated in every round. Then no full speed because of a silent head and no restarting of a lost blower. Sit down.
 - **Without firmware, *proposed*:** pin 6 of `J5` (today `ARM_STAT`, not used by the panel) carries "`SEAT1` below 0.8 V" directly from the comparator, for as long as it lasts. **nerv needs no memory for it, the panel's latch keeps it.** Low = gas, open = no gas, the pull-up is on the panel, which counts a low after 20 to 80 ms. **Next nerv board only:** today pin 6 is low whenever the robot is stopped, so the panel leaves it unconnected there. **A broken wire reads as "no gas" and nobody notices. That is only acceptable because the program sets the panel's gas output as well, so it takes two faults** (audit). Service check B covers the wire: every 3 months **and every time that plug was opened.**
-  - ***Proposed,* so a broken wire shows** (audit's idea, other levels): pull-up on the panel, an equal pull-down on nerv. **Healthy about 1.65 V, gas near 0, open 3.3 V.** Open = "wire fault": no arming, the blowers keep running. With the pull-down on the panel instead, open would look like gas. **kore agrees (`8f2cb2a1`):** 10k on each side, the level read by the panel's TLA2024, fourth input. The latch reacts near 0 V, by hand below about 0.8 V and moving with temperature; audit still has to read it. nerv's end pulls to 0.2 V at most as the panel sees it, ground lift included (estimate, not calculated for the real cable).
+  - **So that a broken wire shows** (audit's idea; kore `f5b9a7c1`, nerv; *on paper*): 20k to 5 V on the panel, 10k to ground on nerv. **Healthy 1.4 to 1.8 V, gas 0 to 0.2 V, wire open 4.1 to 5 V.** Open = "wire fault": no arming, the blowers keep running. The panel reads half of it with its TLA2024. A comparator with its limit at about 0.8 V sets the latch, after 27 to 67 ms. The pull-up isn't on the panel's 3.3 V, because a dead 3.3 V must not look like gas.
+  - **nerv's end is its own 30 V transistor (NTR4003 type) with a gate pull-down, never a chip's pin,** and nothing else hangs on pin 6; `R68` and `ARM_STAT` go. With the 10k open the pin sees up to 5.25 V, 6.2 V in a fault, also while nerv has no supply.
   - **The program must know which nerv it runs on:** on today's board pin 6 is unconnected at the panel, so "wire fault" is only checked from the next board on. Read from two pins with fixed levels on the next board, *proposed*; anything unknown = no arming.
   - **Named gap: gas while nerv has no 3.3 V isn't covered** (audit).
   - nerv without supply: open. While nerv starts it may be low for a moment, so the panel only counts 20 ms or more.
@@ -478,7 +497,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **What nerv can give rose for 7b** (from the plan, nothing written): a new target to every leg motor every 5 ms, joint angles and speeds from the motors' answers, lean and turn rate from `U26`. No sensor in the feet. The stored path may have a few thousand points, they fit into the processor's own flash. The last valid targets and the phase of the step only if the head sends the phase along: *to be agreed with nogn*.
 - **Asked of rose:** rows 1, 2, 4b, 6 and 7b, each with the slow sit's path, **plus row 8 and 9 with a delay of 0.1 and 0.3 s.**
 - **"Too far to be caught"** (rose, by hand, a parameter): lean + 0.24 s x turn rate, from the balanced stand. **Forward about 5°, backward about 11°.** Sideways no figure yet.
-- **"Feet side by side"** (rose, proposed, guesses until simulated), from hip, knee and ankle angles: feet less than 20 mm apart front to back, less than 5 mm in height, soles parallel within 3°. **And both ankles and knees carry torque,** otherwise a foot may hang in the air. **Checked before every sit:** in rose's simulation the new pose holds with 5 mm under one foot, not reliably with 10.
+- **"Feet side by side"** (rose, proposed, guesses until simulated), from hip, knee and ankle angles: feet less than 20 mm apart front to back, less than 5 mm in height, soles parallel within 3°. **And both ankles and knees carry torque,** otherwise a foot may hang in the air. **Checked before every sit. Provisional limits, not safe ones** (rose, corrected 2026-12-22): 5 mm under the toes or a whole foot held in simulation, but **5 mm under one heel fell on a 3° slope to one side, 1 of 5 cases.** 10 mm isn't reliable. Such an edge tips the foot by about 2 to 6°, so the 3° check only sees part of the cases. rose is looking for limits that cover it, probably 3 mm and 2°.
   - **More than 5 mm** (rose 2026-12-22): one step to a new place, at most twice, then stay standing and call a person. **That step doesn't exist yet,** neither simulated nor programmed. Until it does: no sit by itself, stay standing in the support, call a person.
   - **Exception: if standing isn't safe either, it sits anyway, with the warning.** That is every sit a fault orders (battery nearly empty, too hot, blowers or panel lost, motor fault, head silent). Only sits without a fault wait. In simulation 10 mm under one foot held on a level floor; on a 3° slope it fell in 2 of 4 directions.
 - **Don't store any points of a sit yet:** the hip's end stop probably goes from 99 to 95° (rose, runs going).
