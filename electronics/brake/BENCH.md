@@ -8,6 +8,8 @@ Written before any hardware is here, so that it can be run the day a motor is on
 
 **Only the RS00 is here: which test first? Test 1, the temperature.** It stays within the maker's times, needs no second motor, and the rule for ending a walk hangs on it. The ankle is also the joint that runs out first by calculation. Test 2 can destroy the drive, so it comes last, on **one** of the two. The other drives it, from its own supply, so the 60 V don't reach it. **A fail in test 2 already decides:** one type failing is enough for the third channel. A pass counts for the RS00 only.
 
+**Needs no power, so it can come before both: friction of the leg joints** (hart's wish too: cold, warm, new and after some running). Steps and limits are in `body/BENCH.md`, section 2, step 4, not here. No pose may rely on it (coordinator).
+
 ## Test 1: is the reported temperature real?
 
 **Cam has two RS00 and no spares. Every limit here is set so that the motor survives even if the reported temperature is wrong or doesn't move at all.** Rewritten on 2026-12-22 after audit: the first version could have taken the hottest winding to 160-200 C. **Not to be run until audit has passed this version.**
