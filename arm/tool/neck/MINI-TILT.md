@@ -41,7 +41,7 @@ It uses a motor and bus we already have and leaves the head's insides alone. **I
 - 0.7 mm between the motor's corners and the ball: tight.
 - The 12 wires coil round a post of r 12 between the two motors. skul has r 31.5 free up to z 40 and plans r 29.5 from there to 42.4. The coil is 8.5 mm high and gets 8.9, **which is why the axis sits at z 2.5.** The hub's flange is 3.5 mm thick with six sunk M3 on the turn motor's screw circle; its strength isn't checked.
 
-**The chest's front edge matters.** If the whole front moved out by 25 mm, only 32° down would keep 5 mm. **rose keeps today's slope in front of the neck,** starting 42 mm from its axis, and puts the extra depth lower down. rose checks the 38° when drawing it.
+**The chest's front edge matters.** The chest gets 30 mm deeper. If the whole front moved out flat, already 25 mm of that would mean only 32° down with 5 mm of gap. **rose keeps today's slope in front of the neck,** starting 42 mm from its axis, and puts the extra depth lower down. rose checks the 38° when drawing it.
 
 **Load.** skul's 1.4 kg (their high end) at (-10, 0, 83), plus 0.12 kg of our parts that tilt (estimate). The chuk doesn't tilt in B.
 
@@ -115,7 +115,7 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 
 - **So the motor mustn't hold the head at 45° by itself. The ring does it:** when the head stands still, the motor lets go, watches the tilt angle and catches the head if it creeps. Then holding makes no heat at any lean, and only moving does. This works with the 0.9 and 1.4 rings at every tilt, with 0.6 only at the tilts in the table above.
 - **At 45° lean** the software counts down 30 s. It ends early and stops moving the head if the motor reads 100 °C, and it doesn't start above 85 °C. With the 0.9 ring "balanced position" just means standing still. How far the motor's reading lags behind the winding isn't known: bench test.
-- **nerv's brake board under our plate** would heat the neck by up to about 7 °C per watt. Fine up to 1 W all the time. It also has to leave the wire hole in the plate free, with a way out for the neck wires.
+- **nerv's brake board under our plate** heats the neck by up to about 7 °C per watt, counted in at our plate. nerv's guess is a few watts. With the 0.9 ring, upright, the head may then be moving 31 to 65 % of the time at 0 W, 26 to 54 % at 1 W, **15 to 31 % at 3 W.** Standing still at 3 W the motor case sits at about 81 °C, under the 90 allowed for ASA, if the ring holds. If the motor held 25° of lean itself, it would be about 102 °C: too hot. So 1 W all the time is fine, 3 W costs half the movement. It also has to leave the wire hole in the plate free, with a way out for the neck wires.
 - **B passes at 60 °C only with the ring holding.** That's a new condition.
 - **Path:** motor, bracket, head plate, chuk seat, rose's 10 mm milled plate, both side rails. About 15 K/W by my estimate, 9 together with the neck's own surface.
 
