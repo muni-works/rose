@@ -28,7 +28,11 @@ Red outline: front. Blue: back. Orange: the isolated CAN side. Centres of all ou
 | back (`L2`) | 4.2 mm | 4.2 mm |
 | **total** | **about 14.8 mm, too much** | **about 10 mm** |
 
-That leaves about 4 mm for the plate against hot gas, insulation and the heat pad. **So: soldered leads or flat tabs instead of lugs.** At 30 A that's easy, how it's held against pulling is open.
+That leaves about 4 mm for the plate against hot gas, insulation and the heat pad. **Decided (Coordinator): soldered leads instead of lugs, for the mini.** Conditions:
+- **Strain relief,** so that no movement reaches the solder: the lead is clamped to the case or board within 15 mm of the joint, with a small free bend in between.
+- **Hole and copper for 30 A with margin when hot.** Planned: 12 AWG, a plated hole of 2.6 mm with a pad of 6 mm on both sides, joined to its bar. To check at 85 °C: board copper and joint for 40 A.
+- **48 V with a bent strand in mind:** 3 mm of bare board around each pad to any other net, a sleeve over the joint, and a mask ridge or slot between plus and minus.
+- **Order of work: leads get soldered to the board before the cells are connected.** Goes on the board's print and into the build steps.
 
 ## What isn't good yet
 
@@ -40,6 +44,10 @@ That leaves about 4 mm for the plate against hot gas, insulation and the heat pa
 - Fixing: four free corners of 7 × 7 mm. The leads aren't placed.
 
 **How it was done:** large parts by hand, the rest by a program that shortens the connections, outlines from the footprints of KiCad 10.0.9, 0.2 mm between outlines. The two bars are cut to length. Three starts out of five gave a placement without overlaps, so it isn't a lucky one.
+
+## The big robot's pack: parked
+
+This board can't carry it. It would need: four more transistors (`Q3`, `Q4`, `Q7`, `Q8`) with their gate resistors, longer bars, lugs or thicker leads for 60 to 100 A, about 30 × 28 mm more on the front, and its own short-circuit runs. The 110 × 66 mm board in the loon was meant for both.
 
 ## Next, in this order
 
