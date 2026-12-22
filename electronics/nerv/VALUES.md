@@ -235,11 +235,10 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
     - **After unplugging the pack:** once off, 22.7k and 2.2 uF: 5 V after about 0.12 s, 0.15 with tolerances. The logic dies first and takes `P5_EN` with it, within some seconds at most (estimated; the bus capacitors can feed the logic down to 27 V).
     - **From the brake board:** `D50` blocks, port 5 has no diode to `BRK_BUS`. Only with `D50` shorted, through 2.35k. From the motor bus: `Q1` blocks, only with `Q1` shorted.
     - **10 minutes for the rest of nerv:** a limb port empties through 47k beside 210k, so 10 minutes reach 5 V up to about 6.5 mF of motor capacitors, with the 47k open up to about 1.2 mF. The motors' capacitance isn't measured. The bus itself: 20k and less, about 2 minutes for 2 mF. The second board isn't drawn; it needs a bleed resistor, kore proposes two of 220k side by side, and a TPS2553-1 for `U56`, which stays off after a short until its supply is switched off and on.
-  - **20 uF real at P1-P4, P6 and P7** (brake `e1bf07de`, coordinator; *not drawn*): about 47 uF, 100 V aluminium each, so the 57 V doesn't depend on the motors' capacitance. The same type as `C7` is 10 x 10 x 10.2 mm, under the 11 mm.
-    - **brake's newer proposal (`bcba0a35`, calculated, the coordinator hasn't agreed yet): only the two leg ports,** about 235 mm². A port without one stays at 56.0 V with up to 75 % of the 1000 W, 56.5 V with all of it. Then ports 6 and 7 get nothing extra.
-      - **Which ports are the legs isn't fixed anywhere, and all four plugs are the same.** *Proposed:* fix it once rose has the cable routes (port 1 shares its CAN with the waist, so it's planned as an arm), different labels, and at every start each motor's number has to answer on its own port. A leg on the wrong port: no arming. That check is firmware.
-      - An arm or the waist alone can't return more than 750 W by rose's figure, because that is the ceiling for the whole robot (`POWER.md`).
-    - **Room: about 700 mm² for six.** Only the placement on 80 x 110 mm shows whether it fits.
+  - **20 uF real at P1-P4** (brake `e1bf07de`, coordinator; *not drawn*): about 47 uF, 100 V aluminium each, so the 57 V doesn't depend on the motors' capacitance. The same type as `C7` is 10 x 10 x 10.2 mm, under the 11 mm.
+    - **Decided (coordinator, through brake): one each at the four limb ports P1-P4, none at P6 and P7.** So a leg in the wrong port can't take the bus over 57 V. One failed open: 56.5 V, calculated, accepted.
+    - **If four don't fit:** two at the leg ports only if a leg plug physically can't go into an arm port, so another plug type. A label or a check by program isn't enough.
+    - **Room: about 470 mm² for four.** Only the placement on 80 x 110 mm shows whether it fits.
     - **Inrush as drawn is too fast** (by hand, TI SLUSEE5E equation 3: 0.63 x 12 V / (R x 22 nF); old table value of 0.5 A in 11 ms was wrong). New capacitor at its largest (56 uF) plus the motors, 50.4 V:
 
       | Motors on the port | 10k, as drawn: 1.5 ms | 47k: 6.9 ms | **100k: 15 ms** |
@@ -248,7 +247,7 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
       | 100 uF | 5.4 A, 270 W | 1.1 A, 57 W | **0.5 A, 27 W** |
       | 300 uF | 12 A, 617 W | 2.6 A, 131 W | **1.2 A, 62 W** |
 
-      - **Port 6 with 10k** comes close to its own trip (6.1 A at the lowest) at 100 uF of motors and trips above about 120. So 10k is out for ports 6 and 7, and likely for the limbs.
+      - **Port 6 with 10k** comes close to its own trip (6.1 A at the lowest) at 100 uF of motors and trips above about 120. So 10k is out for port 6 even without a new capacitor, and likely for the limbs.
       - **Proposed: `R?04` from 10k to 100k at P1-P4, P6 and P7,** TI's own starting value. Switching off isn't touched, it goes through PD.
       - **Not passed yet:** 100k still has to be held against the safe-area curves of BSZ146N10LS5 and PSMN5R5-100YSF. Neither sheet is here. The motors' capacitance isn't measured either.
       - **Side effect:** into a resistive fault the transistor heats about ten times as long. The port test before each switch-on has to find such a fault first (25 mA, it sees anything under about 200 ohm).
