@@ -43,6 +43,8 @@ At 50 mm the strap tilts against the trunk by up to 22 degrees sideways and 32 f
 
 **When nerv holds a pose** (audit: at most 60 s, then motors off): a person tightens the strap with the winch from outside the 1.5 m until the load cell shows a pull, then switches off. **If nobody comes, the drop is only covered when standing or in mid-step. Nobody lets the robot drop into the support from a held squat.**
 
+**So for every squat and every slow sit one person stands ready at the winch,** outside the 1.5 m, with the load cell's display in view, and does nothing else. The robot can't read the load cell (nerv), so only that person can tell whether the strap is tight. No person there: no squat. What nerv does if the 60 s run out in a squat is still open, audit decides.
+
 ### So that the head doesn't hit the straps: a hinged bow instead of a bar
 **A spreader bar isn't enough.** With the real head shape, a bar 0.45 m wide leaves about 6 mm. For 50 mm it would have to be 0.9 m wide. The straps would then pull about 50 degrees sideways, with about 2,570 N on one eye, and an M10 eye isn't enough for that.
 
