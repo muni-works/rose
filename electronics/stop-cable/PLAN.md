@@ -18,7 +18,7 @@ Decided by the coordinator, 2026-12-22, for the first runs. The power button is 
 1. **At the stop box:** press stop. While it's pressed, press start once and let go. This is the press test. **Leave stop pressed.** From here on, don't touch the cable's plug. **Plug touched after the press test: start again at step 1.**
 2. **At the robot:** support attached, arms hanging down. Hold the power button for 1 s and let go. This only sets a mark. If stop isn't pressed, nerv refuses.
 3. **Walk out,** look that nobody is inside the distances above, then release stop. Nothing starts.
-4. **Wait for the light, about 3 s. Then hold start for 1 s and let go.**
+4. **Wait for two quick beeps and the blue light, about 3 s. Then hold start for 1 s and let go.** Both repeat until start is pressed (panel, `../panel/PLAN.md`). Only one of them: don't start, press stop.
 5. **The robot beeps, at least 5 s,** while it tests itself. Then the motor ports come on, still without torque, and the last checks run. No beep heard: press stop.
 6. **The first movement is slow.**
 
@@ -81,7 +81,7 @@ From the person to nerv: button box, 10 m cable, breakaway plug at the frame, sl
 
 **On the box:** "STOP. MOTORS OFF AT ONCE. THE ROBOT DROPS INTO THE OVERHEAD SUPPORT. Use only with the support attached. Releasing this does not restart the robot. BUTTON STUCK? PULL THE PLUG."
 
-**Beside the start button:** "NOBODY NEAR THE ROBOT? RELEASE STOP. WAIT FOR THE LIGHT. HOLD START 1 SECOND. NO TONES: PRESS STOP."
+**Beside the start button:** "NOBODY NEAR THE ROBOT? RELEASE STOP. WAIT FOR TWO QUICK BEEPS AND THE BLUE LIGHT. HOLD START 1 SECOND. NO TONES: PRESS STOP."
 
 ## Voltages at nerv, worst case
 From [`tools/levels.ts`](tools/levels.ts): `node --experimental-strip-types levels.ts 5v`. nerv's parts: R90 2.2k, R188 560, R174 1.5k.
@@ -241,6 +241,7 @@ Pressed must read both contacts open, released both closed. nerv checks latch 1 
 - **Strain relief at the robot: 142 N,** twice the plug's highest opening force. The solder joints take none of it.
 - **The cable's jacket ends at the wall.** It's 5.3 mm thick, so it can't lie on a 1 mm board within 5 mm, and it can't make a 40 mm bend in an 8 mm gap. The jacket is clamped at the wall, and only the five thin wires and the shield's lead go on to the board.
 - **Metal cover plate, idea from rose, not drawn:** jacket clamp outside, protection board on two posts inside, screwed over an opening in the wall. Plate, clamp, cable and board come out as one part.
+- **The jacket clamp lies flat on the plate** (agreed with rose 2026-12-22, not drawn): the cable runs along the wall from the start and only the thin wires turn through the plate. Then plate, pad, cable and clamp stick out about 15 mm instead of about 60 (both estimates), which also helps if the robot falls on its back. The exit stays on the back; which way the cable runs is settled in rose's next chest layout.
 - **Opening 44 x 24 mm, plate 46 wide x 44 mm high** (rose, on paper in today's mini chest, strength not calculated). The board comes straight out with the plate.
 - **Screws:** four M3, 36 mm apart sideways, 34 mm in height, into two metal strips inside, above and below the opening.
 - **Place** (y sideways from the robot's middle, z height): opening y 9 to 53, z 195 to 219. The panel ends 2 mm beside it. The plate ends 0.8 mm before the rail.
