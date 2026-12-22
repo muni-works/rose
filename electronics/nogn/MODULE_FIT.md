@@ -355,7 +355,7 @@ Load steps of the 12 V converter, 15 W to 76 W at 37 to 50 V **[C]**: the curren
 
 ### A short at 60 V, FET hot
 
-A capacitor on the gate (10 nF) limits start-up to 17 to 37 mA over 27 to 60 ms. The fault timer (10 nF) runs 0.31 to 0.82 ms.
+A capacitor on the gate (10 nF, 4.7 nF once `Q78` is in: about twice the current in half the time) limits start-up to 17 to 37 mA over 27 to 60 ms. The fault timer (10 nF) runs 0.31 to 0.82 ms.
 
 TI gives the power limit only at 25 mV across the sense resistor: ±6 mV. I set 8 mV and take the whole ±6 mV as error.
 

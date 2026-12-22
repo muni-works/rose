@@ -182,4 +182,22 @@ KiCad 10.0.9 on a copy of `board/nogn_routed.kicad_pcb`, zones refilled, its own
 **None of these vias exists in `nogn.loon`.** That board file is marked do-not-build and gets replaced as a whole. `J31`'s mounting pads are on GND in the source since. **For the new board:**
 - No via on or within 0.1 mm of a pad without a net. A pad only gets a net if the maker's sheet allows it.
 - The source still has close ones of its own, at `Q3`: ground via (14.05, 26.0) 0.065 mm from pad 2, `VSYS_OR` via (11.6, 26.0) 0.074 mm from pad 1. Both have to move, like the ones at `L1` and `J800` above.
-- The fab's own limits for hole to copper have to go into the project file before the DRC that counts.
+- **Before the DRC that counts (vcad manager):** compare the project file with the fab's current page (clearance, hole to copper, via and drill sizes), take vcad's own `(net_class …)` blocks and limits out of a copy, prove that the rules apply, then run it.
+- Compare `J31`'s mounting pads on ground with the connector's sheet.
+- **Fabrication files come from KiCad, never from vcad,** also with a clean DRC.
+
+**The old board file stays as it is** (coordinator), with the mark in the file itself.
+
+## Positions as of 2026-12-22, for skul
+
+| What | Where, KiCad mm |
+|---|---|
+| `Q1`, `Q2` | x 43, y 48 |
+| `Q44` | x 56, y 48 |
+| neck's 48 V wires, soldered with a clamp, back side | x 14 to 24, y 30 to 56. **Conflict:** the SSD's card reaches y 42 at x 9.5 to 31.5, and the wires' block (10 × 14 × 3 mm, y 36 to 50) lies in it from y 36 to 42. The room check didn't compare the two, both are fixed there. So y 43 to 56, not run yet |
+| SSD | upright: socket x 7.5 to 33.5, y 0.5 to 16, card x 9.5 to 31.5 up to y 42 |
+| second board | 48 × 25 or 56 × 25, with 15 × 12 mm for the neck motors' switch: no overlap in 5 of 5 runs, every capacitor within its limit |
+
+**SSD 4.5 mm further up, for skul's guard around the nod axis** (x 0 to 12, y 13 to 43 free of tall parts): one of three runs without overlap, the other two with two small parts slightly over, capacitors as before. Then the socket ends at x 38, in the fin at x 34 to 40, so the gap in the fins has to move too. **12 mm don't fit:** the card would end at x 43.5, where `Q1` and `Q2` are. **`J11` (USB-C, x 0.5 to 9.4, y 29 to 40, 3.2 mm high) stands in the guard's way as well,** and `SW1` in one corner. No decision, Cam picks the neck first.
+
+No tracks in any of these runs. **The nod motor's circuit isn't in there,** it needs about 45 × 25 mm of its own, see [NOD_SUPPLY.md](NOD_SUPPLY.md).

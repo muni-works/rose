@@ -635,10 +635,12 @@ All **[E]**, 93 % for the converters behind the plug.
 - port 6 off and measured empty, before port 5 goes off (gryp, nerv)
 - hart's reading under 18 W for 1 s, once the head runs from the pack
 
-**The switch for the neck motors in the head** (RobStride, both motors; gryp's) needs a signal from here. Proposal: one free pin of `U37`, 3.3 V = closed. **Chip blank, hung or without supply: open,** so the pads of a lifted head are dead and the neck is limp. By program, but checked before anything depends on it.
+**The switch for the neck motors in the head** (RobStride, both motors; gryp's) needs a signal from here. Proposal: one free pin of `U37`, 3.3 V = closed. **Chip blank, hung or without supply: open,** so the pads of a lifted head are dead. **The neck isn't limp from that:** the FET's body diode still feeds the motors while port 6 is on (gryp). Limp comes from port 6 off. By program, but checked before anything depends on it.
 - **gryp's needs (2026-12-22, #234):** 2 A steady, 4 A for a moment, 60 V, blocks from the motors to the pads, and **the seat contact opens it in hardware too.** One switch is enough, nerv still has to agree.
 - **Proposal, not drawn:** one P-channel FET for 100 V, source at the motors, so its body diode points from the pads to them. A zener and a resistor keep its gate, a small 100 V FET pulls it on. No pump needed, and without a signal it's open. **One wire does both:** `U37` lifts it to 3.3 V, and a comparator on `SEAT1` pulls it down under about 1 V. Either one opens it, and nerv can test the second alone by taking `SEAT1` away while `U37` still says "closed".
-- **`SEAT1` low also means gas,** so the neck goes limp then.
+- **`SEAT1` low also means gas.** Then nerv switches port 6 off as well, and that makes the neck limp.
+- **Open with port 6 on:** up to 2 A through the diode, 1.5 to 2 W. `U37` reports it. It hangs on port 6, motor side, see [NOD_SUPPLY.md](NOD_SUPPLY.md) and `electronics/BUS_VOLTAGE.md`.
+- **Test (nerv):** the second `U37` pin pulls the comparator's input down. Before that, nothing may still be on the pads: bit 6 has to read 0.
 - **Place:** not on the main board, that one is full. About 15 × 12 mm **[E]**: the second board grows by about 8 mm, or it gets a small board of its own at the motors' plug. skul and gryp decide. 48 V has to stay 0.5 mm or more from everything else there.
 
 **A pack at about 10 V, 25 W at most in hardware (hart's proposal), on this board:**
@@ -670,7 +672,7 @@ hart's list: `battery/HEAD_ONE_CELL.md` part 0 (`b89acb29` on #221). On paper, t
 | hart asks | This board |
 |---|---|
 | start from 48 V alone, nothing on the pack's contact | yes by the drawing and the latch model, bench row 126 |
-| **heat line from the 48 V alone, cutting in hardware** | **no, not today.** `TH1` switches off the module, 5 and 3.3 V in hardware, but it sits at the fan, and `Q44` then only opens through `U36`'s program. Proposal below |
+| **heat line from the 48 V alone, cutting in hardware** | **no, not today.** `TH1` switches off the module, 5 and 3.3 V in hardware, but it sits at the fan, and `Q44` then only opens through `U36`'s program. **Decided: a must for the first version** (coordinator), below |
 | read `SEAT1` and both neck switches | not drawn. `U37` has the pins, each line through its own resistor |
 | how long the capacitors last | **0.3 to 0.6 ms while walking, 0.7 to 1.7 ms at 15 W [C].** So any open contact means dark, and nerv's port doesn't come back by itself either |
 | planned shutdown, and being pulled without warning | shutdown by button is planned, not programmed. Pulled: bench row 131 |
@@ -681,18 +683,31 @@ hart's list: `battery/HEAD_ONE_CELL.md` part 0 (`b89acb29` on #221). On paper, t
 - **Also lost without a cell:** the computer's clock stops off the neck (no coin cell). It gets the time from the network after every start, so nothing may depend on the date before that.
 - "No pack, no walking" stays, so this version doesn't walk freely. **For that the legs have to sit down without the head.** rose hasn't planned that for walking.
 
-**Heat line at `Q1`, `Q2` and `Q44`, proposal:** three small PTC sensors in series, one right at each part. Hot, or a broken wire: high resistance.
-- **Supply and cut:** the 10 V rail of the `Q44` cut (`U57`), so in front of `Q44` and without 12 V, 3.3 V or `U36`. One more comparator opens `Q44` and pulls `SEAT2` down together. nerv locks, and only a person clears it.
+**Open condition: "a burn with the supply under 22 V".** No cells in a head until hardware ends a burn within 1 s also when my supply is pulled under 22 V at less than about 3.5 A (coordinator, audit). **Today it doesn't.** The 10 V rail is about 7 V at 22 V of neck, 5 V at 20, gone at 15. nerv's hardware only sees 3.5 A and more.
+- **Idea, not calculated through:** `U32` opens a good `Q44` under about 27 V. For a burnt one: a rail that works down to about 8 V, a logic-level FET for `Q77`, and "48 V between 8 and 26 V for 0.3 to 0.5 s" pulls `SEAT2`.
+- **Left over even then:** under about 6 to 8 V nothing here works. That needs nerv.
+
+**Heat line at `Q1`, `Q2`, `Q44` and `Q78`, a must for the first version** (coordinator; the audit says yes with these changes, 2026-12-22). Not drawn.
+- **PTC sensors in series,** each on the back right under its part's tab.
+- **Hot or broken wire: too high. Shorted: too low. Both count all the time,** not only at the start. A second comparator chip beside `U57`, limits as a share of the 10 V rail, resistor and clamp in front, about 10 ms of filter.
+- **It opens `Q44` and pulls `SEAT2` at once,** without the cut's 0.25 s. Without 12 V, 3.3 V or `U36`. nerv locks, only a person clears it. **The desk base has to lock on `SEAT2` too.** `Q77` may be shared if each of the two is tested through it.
 - **It sees a part that burns under 21 W or in pulses,** which no current limit does.
-- Shorted sensors aren't noticed by themselves: a window at start, cold resistance too low = no start.
-- **Open:** trip temperature (the parts run at up to 100 °C, so about 120 to 130 °C **[E]**), how fast it reacts, where exactly the sensors sit. Bench first.
-- **With the cell a second chain of its own** lies in series in hart's loop, see below.
+- **Trips 15 K or more above the hottest normal case,** at 35 °C around it and with an aged fan.
+- **How fast it has to be,** bench row 134, each part alone, also in pulses with half the time on:
+
+| Heat in the part | 130 W | 50 W | 21 W | 10 W | 5 W |
+|---|---|---|---|---|---|
+| Off within | 1 s | 2.6 s | 6 s | 13 s | 26 s |
+
+- **Start test:** a small transistor opens the chain at its far end, and `U36` reads the cold resistance. It may take turns with the test for a stuck `Q44`: a dead one is found after two starts at most.
 
 **One wire to hart's output switch, only for the version with the cell:** as a loop. hart's board feeds it from the cell, through a second PTC chain here and back, and reads "on" only while the voltage comes back.
-- Wire broken or parts hot: off, also with the 48 V gone.
-- My cut pulls the loop to ground through a small FET: off within 1 ms, and hart's board has to store it.
-- **A neck that only loses its supply changes nothing:** the FET stays open and the loop closed. **So my board without any supply doesn't switch the cell off,** that would break the takeover.
-- **nerv's start test pulls it too,** because the real cut runs in it. hart needs a way to arm again after a test.
+- Wire broken or parts hot: off, also with the 48 V gone **and with nerv's `EN` low.**
+- My cut pulls the loop to ground through a small FET. **A second FET in series, driven by `EN`, keeps nerv's start test out of it:** `EN` is low then, so hart's switch stays as it is.
+- **A test of its own once a day (hart):** while the head runs from the neck, `U37` pulls the loop, hart's switch has to go off and arm again.
+- **A neck that only loses its supply changes nothing:** the FET stays open and the loop closed.
+
+**After every seating (nerv, hart, audit):** robot sitting, motors off, start test 2. Not passed: no port 6, no arming. The head lives 5 to 10 s from the cell alone meanwhile. **"You can let go" only once the 48 V really carry the head:** `Q44` closed and `V12` up, both read by `U36`. No full power before that. **Nobody is shown a swap before this is tested by really seating a head,** bench row 133.
 
 ### Before the robot goes without the overhead support
 

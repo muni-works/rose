@@ -153,7 +153,7 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 | `Q78` shorted | **`Q1Probe` finds it at every start,** see below | counts like a shorted `Q1`: failed start, no run. The message has to name `Q78` too |
 | `Q78` open | its body diode carries the current: 0.6 to 0.8 V less behind it, up to 1.6 W | message at service. The two readings are too close together for a test at every start |
 
-- **A shorted `Q78` in `Q1Probe`** (the audit asked what else empties `VWIDE`): `Q44` charges `VWIDE` and opens, then it may lose 0.5 V in 3 ms and 7 % in 40 ms. On it hang 16 µF nominal (`C16` to `C19`, `C793`), 9 to 19 µF counted at 48 V, and only 102k of dividers, `U3` switched off (16 µA) and `Q78`'s 100 µA. `Q76` keeps the 12 V converter off meanwhile, nothing else is connected. **A good board loses 0.2 V and 2.5 V at most, one with a shorted `Q78` 1.1 V and 13 V at least [C]** (`tools/stuck_model.rs`), because the 22k and 10k at `SW_MID` empty it. The probe's own model doesn't have `Q78` in it yet: to do before it's drawn.
+- **A shorted `Q78` in `Q1Probe`** (the audit asked what else empties `VWIDE`): `Q44` charges `VWIDE` and opens, then it may lose 0.5 V in 3 ms and 7 % in 40 ms. On it hang 16 µF nominal (`C16` to `C19`, `C793`), 9 to 19 µF counted at 48 V, and only 102k of dividers, `U3` switched off (16 µA) and `Q78`'s 100 µA. `Q76` keeps the 12 V converter off meanwhile, nothing else is connected. **A good board loses 0.2 V and 2.5 V at most, one with a shorted `Q78` 1.1 V and 13 V at least [C]** (`tools/stuck_model.rs`), because the 22k and 10k at `SW_MID` empty it. **In the probe's own model now (2026-12-22): `C905` has to be 4.7 nF instead of 10,** then good boards always pass and a shorted `Q78` is refused in 576 of 576 cases, after 2 closings and 123 ms at most, without changing a rule. 3.9 and 5.6 nF pass too. An open `Q78` still passes in half the cases, so nothing relies on that.
 - **`SW_MID`,** the point between the two FETs, gets 22k to ground. The cut in [SAFETY_LATCH.md](SAFETY_LATCH.md) measures there.
 - Without a store the check has to finish while `C890` still carries the latch chip, about a second.
 
@@ -264,7 +264,7 @@ A supply gives 48 V within 5 %, so 50.4 V at most: 1.2 V away from the first tri
 
 **Two faults, not covered:** first fuse dead and a supply over 62 V. By the audit's rule that's allowed only if the first is found at the next start, which the test does.
 
-**Second output: two RobStride neck motors, most likely RS05, both coming off with the head (gryp, #234, not final).** By hand, nothing measured. gryp: 1.1 A for the nod at 3 N·m and full speed, 0.2 A for the turn at 1 N·m, so 2.0 A are enough with a torque limit. **After STOP nothing holds the head,** it sinks onto its soft stop.
+**Second output: two RobStride neck motors, most likely RS05, both coming off with the head (gryp, #234, not final).** By hand, nothing measured. gryp's newer figures, upper bounds: holding 0.05 A, typical, 0.1 at most; a fast nod 0.8 to 1.0 A for 0.3 s; stuck at 2 N·m 0.7 to 1.4 A; torque limit failed 5 A for one motor, 10 for both. So 2.0 A are enough, **but that limit has to be hardware.** **After STOP nothing holds the head,** it sinks onto its soft stop.
 
 They sit straight on 48 V and give their braking energy back. The makers' manuals allow 60 V (gryp's page), and neither the supply nor the TPS26600 can take that energy. **So it has to stay on the motor side and be burnt there.**
 
@@ -288,7 +288,15 @@ They sit straight on 48 V and give their braking energy back. The makers' manual
 - **Before the lock opens:** port off, resistor on. Then the motor pads are under 5 V after about 0.1 s, with 300 µF **[E]**. The motors' own capacitance isn't published. **On the robot that's nerv's part, the same pads are live there too.**
 - **Both outputs together:** 1.5 and 2.0 A, 168 W of the supply's 240.
 - **STOP** cuts the motor output only. What the head does then is gryp's.
-- **At the port:** 2.0 A, on the robot nerv allows about 4.8 A. **If a motor asks for more on the base, the voltage falls and the neck gets weak.** So the head's program has to use low speed and torque limits on the base. How it knows it's on a base is open.
+- **At the port:** 2.0 A, on the robot nerv allows about 4.8 A. **If a motor asks for more on the base, the voltage falls and the neck gets weak.** So the head's program has to use low speed and torque limits on the base. How it knows it's on a base: [NOD_SUPPLY.md](NOD_SUPPLY.md), by `SEAT1` at 2.25 V and no nerv. **So the base gets 2.2k to 3.3 V on `SEAT1` instead of 10k** (proposal).
+
+**Open at the second output (audit):**
+- switching on into about 500 µF: 0.58 J, slow ramp of 0.3 to 0.5 s, to show from the TPS2660's sheet
+- the thermal fuse has to break more than 60 V DC
+- a supply between 54 and 55.6 V: the brake resistor runs all the time
+- the brake circuit gets its supply from the motor side
+- how hot the steel gets where a hand can touch it
+- test current with the output off; something has to empty the point in front of the diode for its test
 
 **The common point left is the 3.3 V supply** for chip, windows and latch: too low, everything is off; too high could take both paths along. So the pump path gets its own small regulator, and that one is tested at start too (audit).
 

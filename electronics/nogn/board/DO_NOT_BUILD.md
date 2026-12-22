@@ -1,6 +1,6 @@
 # Do not build or order this board
 
-Marked 2026-12-22 on the coordinator's instruction. It covers every board and fab file in this folder.
+Marked 2026-12-22 on the coordinator's instruction. The old board file carries the mark on both silkscreens and in its title too. It covers every board and fab file in this folder.
 
 - **The 12 V converter's input capacitors are about 30 mm from its FETs.** They should be within 3 mm.
 - 64 of 111 supply pins are over 5 mm from their capacitor. See [PLACEMENT_CHECK.md](../PLACEMENT_CHECK.md).

@@ -174,8 +174,20 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 - **Heat:** 0.03 to 0.28 W in the two 4.7k, always.
 - **`Q77` stuck on:** the head never gets 48 V. **Leaking:** `SEAT2` moves by 5 mV per µA, its window is 1.50 to 1.90 V; onsemi's 60 µA is for 125 °C and 100 V.
 - **Still not covered:** `Q44` half shorted with much less behind it, under about a quarter of its own ohms. 20 Ω and 1 Ω draw 2.8 A, 153 W in `Q44` itself. Only nerv's program sees that (90 W for 50 ms, or 0.3 A while the head says "off"). **`U36` can't help there** (audit): `VWIDE` is only about 3 V then. Two faults, accepted by the audit as a named gap.
-- **Neck motors with a head without a store:** the port goes, the head is dark, `ESTOP` lets go and nerv stops port 6 as well. **So on the first heads the neck goes limp** (audit). The coordinator has accepted a limp neck.
+- **Neck motors with a head without a store:** the port goes, the head is dark, `ESTOP` lets go and nerv stops port 6 as well. **So on the first heads the neck goes limp,** because port 6 is off (audit). The coordinator has accepted a limp neck.
 - **With 48 V gone it has no supply, and needs none:** then the neck feeds nothing. **A part burning from the pack is not its job,** only hart's switches can end that.
+
+**`C905` becomes 4.7 nF with `Q78`** (`tools/q1_probe_model.rs q78`, 0 failed), see [PEDESTAL.md](PEDESTAL.md).
+
+**The heat line shares `Q77`,** see [HEAD_POWER.md](HEAD_POWER.md), "First version".
+
+**multisim's runs (2026-12-22, rose `e93babae`, from the table above, not from a netlist, predicted):**
+- **Stuck `Q44`: cut in 108 of 108,** after 259 to 413 ms, 93 J at most. The 95 were my own figure, hart plans with 130. The named gap (20 Ω with 4 Ω behind) is there.
+- **No false trip in 328 runs. One left: 48 V that rises over 1 s or more.** The 3.3 V zener leaks 5 µA, that's enough for `Q77` with 1M at its gate: `SEAT2` low in 48 of 48. Up to 0.1 s of rise: none.
+- **Change, not run yet: 100k instead of 1M at `Q77`'s gate, 2.2 µF instead of 220 nF.** 5 µA then make 0.5 V, `Q77` needs 0.8. It keeps pulling for 0.15 to 0.24 s with a fresh capacitor and 0.08 to 0.12 with half of it left **[C]**, nerv needs 50 ms. The larger capacitor makes the cut a little later, so the heat comes nearer to the 95 J.
+- `Q78` opens within 0.15 ms, also with `SW_G` stuck high.
+- **Part of the table from now on, as multisim assumed:** the timer is emptied through 1k, 22k pull-up at its output, 100 nF at the 10 V rail, comparator 4 at 2 V, comparator 2 at 27.8 V.
+- **Not simulated:** `U32`'s power limit with `VWIDE` already full.
 
 **Changed in the fourth version (audit):**
 - **`SW_ASK_N` was too low for a BSS123.** onsemi only gives its resistance from 4.5 V, and its threshold goes up to 2.0 V at 25 °C, more in the cold. The old values came down to about 1 V at 28 V of neck, because the 10 V rail sags there with up to 1.6 mA for `U57`. Now 6.0 V or more from 26 V on, with 5 µA leaking out of the two small FETs. So the 6.2k had to become 4.7k too.

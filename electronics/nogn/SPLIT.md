@@ -124,6 +124,8 @@ skul accepts that at the front spot.
 - GND joins the two boards only through the flat cable. **Nothing metal may join them a second time.**
 - **CAN and Ethernet lose their short way to the main ground.** To be checked with gryp and nerv.
 
+**The neck motors' switch comes onto this board** (skul), so 48 × 25 or better 56 × 25 mm. It hangs on port 6, motor side: 0.64 mm of bare distance from everything else, also from the 48 V of port 5. The nod motor's circuit doesn't fit here, see [NOD_SUPPLY.md](NOD_SUPPLY.md).
+
 ## Next
 
 - The audit reads the contact table.
