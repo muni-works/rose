@@ -1526,27 +1526,46 @@ In the loon, not simulated or built.
   - **It comes back after its own test, but not after a real overvoltage.** `U8` lets go only at 3.13 to 3.25 V, under what `U7` gives. `C69` (audit's idea) passes only the edges of the test pulse: the rising one opens `U8`, the falling one pulls its input to 1.01 V or less for at least 0.16 ms, under the 1.076 V at which it lets go (by hand, 3.20 to 3.39 V, pulse 0.08 to 0.15 ms). A processor that dies in between does the same, because its pin falls.
   - **After a real overvoltage it stays off** until the AFE has shut `U7` down and woken it again. So `U7`'s overshoot when the load drops must not reach 3.43 V. To be measured.
   - **AFE's data lines:** at most those 3.58 V, limit 6 V. `D26` also keeps the pack's voltage off `REG1` if `U7` shorts to its enable pin.
-  - **3.3 V gone or too high: both FETs go off without processor or AFE.** `Q15` pulls both gates down about 7 to 19 ms after the reset line drops (by hand, 12.6 and 8.5 V pack; up to 35 ms if only one of the two gates is driven), even against an AFE that keeps driving them: its gate supply gives about 0.1 mA, `R74`/`R75` take 2 mA each. `Q17` holds it from the cells until the 3.3 V is back. If `U8` is shorted as well, `Q18` does it from about 6 V; a zener keeps its base at 0 V until then, so heat alone can't turn it on.
+  - **3.3 V gone or too high: both FETs go off without processor or AFE.** `Q15` pulls both gates down about 7 to 19 ms after the reset line drops (by hand, 12.6 and 8.5 V pack; up to 35 ms if only one of the two gates is driven), even against an AFE that keeps driving them: its gate supply gives about 0.1 mA, `R74`/`R75` take 2 mA each. `Q17` holds it from the cells until the 3.3 V is back. If `U8` is shorted as well, `Q18` does it from 6 to 7 V; a zener keeps its base at 0 V until then, so heat alone can't turn it on.
   - **Storage can't trigger it:** it only starts if the gates are being driven, about 11 V above the pack, while the 3.3 V is missing. Shut down they aren't, so nothing starts, and it draws only leakage from the cells. **Warm, `Q17`'s leakage (0.3 µA is enough) can switch `Q15` on, and that holds itself:** about 12 µA until the next wake-up, about 0.1 Ah a year. To check: that the gates are really down within 7 ms when the AFE shuts down.
   - **Coming back:** `Q15` lets go 6 to 30 ms after the reset line rises. The firmware has to have switched the AFE's outputs off by then. If not, the head gets connected without precharge for a moment.
   - **Start-up test:** the processor opens `U8` for 0.1 ms and has to see its own supply sink against `+3V3_RAW`. No change: the FETs stay off, and the LEDs say why.
   - **Not tested by it, on the hand-check list** (audit):
     - Hold the reset line low for at least 1 s with the pack on: both gates have to go down and stay down. Measure them one at a time, because one side alone can fail.
-    - `Q18` on its own: `+3V3_RAW` above 7 V with `U8` open.
+    - `D34` and `R80`: raise `+3V3_RAW` until `Q18` pulls `SUP_H` low, 7.1 V at most by hand. Before `U7`, `U8` and the processor are fitted, because `U7`'s output takes 7 V at most.
+  - **AFE dead with its FETs on: the processor switches them off (drawn 2026-12-22, one resistor, `R83`; not simulated, and no firmware uses it yet).** Until now it couldn't: every way to the gates went through the AFE. Pin `AFE_DEAD` high turns `Q18` on, and `Q15` opens both FETs in 7 to 35 ms, for as long as the pin stays high.
+
+    | the AFE | how it's noticed | FETs off after |
+    |---|---|---|
+    | has no supply | its `REG1` stops, so `U7` and the 3.3 V go too. The path above does the rest without any processor | well under 1 s (by hand) |
+    | is silent on the bus | no valid answer for 2 s | about 2 s |
+    | answers, but measures nothing new | no new round of measurements for 3 s | about 3 s |
+    | stays on when told to switch off | its FET status, or an output still live, 1 s after the order | about 1 s |
+
+    - **Needed in firmware:** the three rules above, and the reason in flash before anything else, so that a restarted processor raises the pin again at once. The times are proposals.
+    - **A restart of the processor alone doesn't cut the head off:** its pin is low or open then.
+    - **At every start** the firmware can use the pin to test `Q15`, `Q16` and `Q18` with the FETs driven, before the head draws anything. The one-gate-at-a-time check stays with a person.
+    - **If the processor is what failed** and the AFE still works: the AFE's own trips stay, and its watchdog opens the FETs after 5 s without the processor. Lost are the 8 A step, the output check and the messages. Both dead at once isn't covered: then only `F1` is left, and below 20 A nothing opens.
+    - **A pin or `R83` that fails high** switches the head off: the safe side for the battery.
   - **One part that fails and switches a running head off** (audit), all to the safe side for the battery: `U7`, `U8`, `R59`, `R67`, `R79` or `Q16` open; `C68`, `C34`, `Q15` or `Q18` shorted; `U6`; the reset pin on the debug plug.
   - **New: every dip of the 3.3 V below 2.64 V now switches the output off** for at least 120 ms. Before, the AFE kept it on through that.
   - **A short while the AFE is dead: `F1`'s job.** LV has no short-circuit trip of its own, and the path above only acts when the 3.3 V is missing, after 7 to 19 ms. The UMT-H 10 A opens at the latest after 6 ms at 400 A, 90 ms at 100 A, 0.55 s at 60 A and 1.1 s at 50 A; from 20 A within 2 minutes. Below that nothing opens.
   - **Costs:** 41 parts, about 150 to 200 mm² by estimate, and about 0.6 mA more while awake (22 mA today). The next layout has to find the room.
-  - **It isn't shown to fit, and on the board of today it doesn't.** Outlines of all parts from KiCad's footprints, both sides together, with the new `F1` and `F5`:
+  - **It doesn't fit the board of today. With skul's extra space it fits one new board, on paper.** 84 % of 66 × 20 mm would be full, about 73 % of the mini's box as it was. skul found room towards the front, over the middle cell (x to 10, y −27 to 30, z 117 to 126.5). That makes one board of 64 × 23.4 mm plus 54 × 9.8 mm, with a side of about 2,010 mm².
 
-    | board | room, both sides | parts | filled |
+    A script placed all parts (outlines from KiCad 10.0.9's footprints, both sides, new `F1` and `F5`, wire pads instead of the old plug), without overlaps:
+
+    | board | filled | gap between outlines 0.25 mm | 0.5 mm |
     |---|---|---|---|
-    | today's layout, 66 × 20 mm, without the 70 unplaced parts | 2,640 mm² | 1,450 | 55 %, and it has 14 shorts and 65 open connections |
-    | everything on 66 × 20 mm | 2,640 | 2,220 | **84 %: no** |
-    | the mini's box from the inside, 24 × 64.8 mm | 3,110 | 2,220 | **71 %: very unlikely in one board** |
-    | two boards above each other in that box | 6,220 | 2,220 | 36 %, height of 9.8 mm not checked |
+    | without the extra space | 73 % | 11 parts left over | not run |
+    | **with it** | **54 %** | all fit | all fit |
+    | with it, nothing underneath in the extra part | **62 % of the usable area** | all fit | **all fit** |
 
-    Copper for 20 A, vias and plugs aren't in it. This circuit alone is about 185 mm² of the 2,220. Smaller diodes and transistors would save about 120 mm² (estimate).
+    - **The last row is the one to plan with.** `F1` is 5.4 mm tall and sets the height: 0.3 mm insulation, 1.5 mm for parts underneath, a 1.0 mm board and `F1` make 8.2 mm. The box has 8.5 mm inside with 1 mm walls (z 116 to 126.5). In the extra part the floor is 1 mm higher, so nothing goes underneath there.
+    - **The board has to be 1.0 mm thick.** With 1.6 mm it doesn't fit under `F1`'s height.
+    - **Two boards aren't needed for the area,** and one has no plug between the protection and what it protects.
+    - **Not shown:** that it can be routed. Copper for 20 A, vias, fixing points, heat, and room for the wires at their pads aren't in it. That takes a real layout.
+    - **The head of the pro has to take the same outline.** Not checked.
 - **`U7` LM5164**, 100 V buck, 5.0 V, 303 kHz. Feeds the AFE's `REGIN` (which makes 3.3 V) and the CAN part. Replaces `Q10`, which would have run about 2 W in a SOT-23.
 - **Input surge.** `R90` (2.2 Ω) with 4.4 µF is damped against 1 µH of wiring (about 1 Ω would be enough), so plugging in shouldn't ring towards 100 V. `D21..D23` hold the cell side near 82 V. The part's limit is 100 V.
 - **`U5` ISO1042 and `U6` UCC12050** replace the ISOW1044 (2026-12-22): its 45 V between the CAN lines isn't enough if pack voltage gets on one, see `PACK_PLUG_CAN.md`. `U5` is 2.8 mm tall, `U6` 2.65.

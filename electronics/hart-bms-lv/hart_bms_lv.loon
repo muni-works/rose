@@ -225,11 +225,15 @@
 [r "R79" "1M" "MCU_RUN" "SUP_H"]
 [c "C68" "22n" "SUP_H" "GND"]
 [part "D33" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "SUP_H" "1" "MCU_RUN"]]
-;; U7 shorted and U8 shorted too: +3V3_RAW over about 6 V does the same through Q18. The zener keeps Q18's base at 0 V in normal use: with a divider it
+;; U7 shorted and U8 shorted too: +3V3_RAW over 6 to 7 V does the same through Q18. The zener keeps Q18's base at 0 V in normal use: with a divider it
 ;; would turn on by itself at 85 C.
 [part "D34" "Device:D_Zener" "5.6V BZT52C5V6S (+3V3_RAW too high)" "Diode_SMD:D_SOD-323" #["1" "+3V3_RAW" "2" "RAW_HI"]]
 [r "R80" "1k" "RAW_HI" "SUP_OVB"]
 [r "R81" "4.7k" "SUP_OVB" "GND"]
+;; AFE dead with its FETs on (Coordinator, 2026-12-22): the processor sets AFE_DEAD high, Q18 pulls SUP_H low and Q15 opens both FETs without the AFE.
+;; Off by default: while the processor starts or restarts its pin is low or open, so a restart alone doesn't cut the head off. 2.2k and R81 hold it low
+;; against the RP2350's own leakage (erratum E9: 8.2k or less).
+[r "R83" "2.2k" "AFE_DEAD" "SUP_OVB"]
 [part "Q18" "Transistor_BJT:Q_NPN_BEC" "MMBT5551 160V NPN (3.3 V too high)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_OVB" "2" "GND" "3" "SUP_H"]]
 
 ;; Current sense differential + common-mode RC filter (BQ76952 §18.1)
@@ -330,7 +334,7 @@
     "33" "LED_STAT"    "34" "LED_SOC2"
     "35" "LED_SOC3"    "36" "LED_SOC4"
     "37" "BTN_SENSE"
-    "40" "CHG_IBAT_ADC" "12" "CUT_TEST" "41" "CUT_ADC"]]
+    "40" "CHG_IBAT_ADC" "12" "CUT_TEST" "13" "AFE_DEAD" "41" "CUT_ADC"]]
 
 ;; Core regulator from the RP2350 datasheet, 6.3.8 and figure 25: COUT 4.7 uF +-20 % (not more), CIN at least 4.7 uF left at 3.3 V, a second
 ;; 4.7 uF at DVDD pin 23, VREG_AVDD through 33 Ohm and 4.7 uF, and a coil marked for polarity, dot at the output.
@@ -564,7 +568,7 @@
   #["R58" "processor supply off in shutdown"] #["R59" "spikes at the processor supply's input, with C60; fault current if U7 shorts"]
   #["R62" "3.3 V cut-off at 3.5 V"] #["R63" "same"] #["C69" "cut-off lets go after its test"] #["R67" "3.3 V peak while the cut-off opens"] #["R68" "cut-off's start-up test finds R62 open"]
   #["R72" "FETs off without 3.3 V: delay, with C67"] #["R82" "same"] #["C67" "same"] #["R76" "same: holding on"] #["R77" "same"] #["R78" "same"] #["R79" "same: letting go"] #["C68" "same"]
-  #["R74" "same: how hard the gates are pulled down"] #["R75" "same"] #["R80" "FETs off at about 6 V on the 3.3 V line"] #["R81" "same"]
+  #["R74" "same: how hard the gates are pulled down"] #["R75" "same"] #["R80" "FETs off at 6 to 7 V on the 3.3 V line"] #["R81" "same"] #["R83" "FETs off when the AFE is dead"]
   #["R13" "short-circuit delay, with C14"] #["R14" "same"] #["C14" "same"]
   #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"] #["R60" "same"] #["R61" "how fast the charger pins let go in a short"]
   #["R3"  "backup overvoltage chip's supply"] #["R4" "its reading"] #["R5" "same"] #["R6" "same"]
