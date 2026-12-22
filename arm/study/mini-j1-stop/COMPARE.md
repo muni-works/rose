@@ -3,6 +3,8 @@
 **Recommendation: a soft steel spring on each side and no slipping ring (option C).** It is the only one that needs no reset and stays under the limit without depending on friction or oil.
 The price is bounce: the arm swings back up almost as high as it fell from. Nothing here is final until Cam has chosen the chest and the J1 motor.
 
+**Agreed by the coordinator on 2026-12-22:** C, with A as the fallback. The drawing waits for Cam's choices.
+
 **Same test for all:** a limp fall from +170°, 9 J left at the soft stop, and the arm may feel 28 N·m at most. It bends at 42.
 Everything is simulated, with the worst of three loads and no gearbox friction. Nothing has been tested. Prices were read on 2026-12-22, before tax and shipping.
 
@@ -35,10 +37,16 @@ Everything is simulated, with the worst of three loads and no gearbox friction. 
 
 **True for all of them:** a motor still pushing at full torque when it reaches the stop isn't covered. The software has to keep J1 off the stops.
 
+## Rules for drawing C
+- **The spring is captive on a guide rod.** If it breaks it can't fly out, and the pieces still push over most of the travel. That should soften the failure in the table, which assumes the push is gone; work it out when it's drawn.
+- **Size it for low stress,** well inside the spring's rated travel.
+- **Look at it before the arm moves:** the start-up check, or a person's check, covers the spring on both sides.
+- **No damper for now.** The bounce is acceptable for bench work and supervised first tests, with a keep-clear circle (step 0 of [MINI-BUILD.md](../../build/MINI-BUILD.md)). Look at it again after the motor braking test.
+
 ## Does an unpowered motor brake itself?
 **Unknown, so it isn't counted.** The manuals say an unpowered motor gives a damping torque when turned fast, and nothing more. The multisim worker has no measurement either.
 
-**Bench test:** bolt the motor down, put a lever and a known weight on the output, let it fall, and log speed and bus voltage. Up to 10 rad/s, RS02 and RS03, each with the supply terminals open and connected to the bus:
+**Bench test, for rose's bench list; the RS03 when we have one, it isn't in the planned purchase:** bolt the motor down, put a lever and a known weight on the output, let it fall, and log speed and bus voltage. Up to 10 rad/s, RS02 and RS03, each with the supply terminals open and connected to the bus:
 1. Motor unplugged from its driver, for friction alone.
 2. Unpowered, with `damper` = 0, the default.
 3. Powered, after a CAN timeout.
@@ -48,7 +56,7 @@ If it does brake, all the options get easier and C bounces less.
 ## What to do next
 1. Cam chooses the chest and the J1 motor.
 2. rose says whether 35° fits. C needs about 31° plus a margin before its hard end, so 35° suits it too.
-3. Then draw C. Keep A as the fallback if the bounce isn't acceptable.
+3. Then draw C, by the rules above.
 
 ## Sources
 - Springs: [Danly DieMax XL catalogue](https://file.daytonlamina.com/pdf/DS117_DieMax_XL_Springs.pdf) for rates and sizes; Penn Tool for prices of the [Ø25 light springs](https://www.penntoolco.com/danly-diemax-xl-green-light-load-die-springs/), 3 in for A and 5 in for C.
