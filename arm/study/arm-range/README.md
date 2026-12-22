@@ -52,7 +52,7 @@ Booster's zero pose is arms straight out sideways, so 90° is taken off or added
 | joint | goal | in the way today | what changes |
 |---|---|---|---|
 | **J1** | 180° forward (straight up), 75° back | the hidden stop ends at +145° free, 84 mm below straight up | **turn stop and post 40° forward.** Free −80 to +185°, solid −105 to +210°, software −75 to +180°. Same parts, same travel, still hidden |
-| **J2** | 125° outward anywhere, 170° with J1 near 0 | the −60° limit, because a fall bends the arm. There's no stop at the far end | braking when the power is gone, and **a second soft stop just past −135°, or −185 for the option.** Inward stays −4°, about like the K1 |
+| **J2** | 125° outward anywhere, 170° with J1 near 0 | the −60° limit, because a fall bends the arm. There's no stop at the far end | braking when the power is gone, and **a second soft stop that ends at −135°, so it starts at −125° and leaves about 115° outward.** Farther only where the chest isn't in the way (the option with J1 near 0). Inward stays −4°, about like the K1 |
 | **J3** | nothing | cable limits the software to −190 to +90° | nothing |
 | **J4** | 125 / 115° | the shells stop it at 90° | wider openings in the shells. The metal goes to 130 / 120° |
 | **chest E** | | not J1: it turns freely all round, with J2 from hanging to 135° outward (rose, no tolerances, no cables). Beyond 135° the arm can hit the chest when J1 points backward or up | J2's limit depends on J1 in software |
@@ -145,6 +145,35 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 - **All three together still aren't enough next to a head.** What would be: a brake that holds, or never raising a hand above a person's reach zone.
 - **So:** a raised arm only with nobody within 1.5 m, or [2.5 m with something in the hand](../../build/MINI-POWER.md#something-in-the-hand-25-m). Near people the hand stays below shoulder height, even once the test has passed. How low is safe isn't calculated.
 
+## Slim arm with both J2 motors: the better mix
+**Suggested by the coordinator (2026-12-22), rough check, nothing drawn or measured.** Both RS02 stay at J2 under tight covers, only J3 becomes an RS00. The slim upper arm comes from J3 alone.
+
+| | today | **mix** | one RS06 (below) |
+|---|---:|---:|---:|
+| shoulder, across × deep | 104 × 104 mm | **86 × 100** | 95 × 98 |
+| upper arm from the front | 88 | **64** (78 deep at the plug) | 64 |
+| J1's front face to the shoulder's centre | 91.5 | **about 89** | 94 |
+| same, with J1's stop elsewhere (no design) | | about 70 | about 75 |
+| weight per arm | | **about 0.1 kg less** | about 0.15 more |
+| 0.35 kg straight out sideways | for long | **for long** | 1 minute |
+| second motor at J2 | yes | **yes** | no |
+
+- **J3's small bearing is still the weakest point, but gets far less.** It sees about 0.7 of the load at J2's stop:
+
+| fall with 0.35 kg | J2's stop | tilting load on J3's RS00 |
+|---|---:|---:|
+| braking as calculated, any pose | 10 to 14 N·m | **about 10, up to 15 in the stricter sum** |
+| a quarter of it, any pose | 34 | about 24, up to 35 |
+| no braking, from at most 60° outward | 25 | about 17 |
+| no braking, from overhead | 69 to 105 | 48 to 74 |
+
+  RobStride gives no limit. **Test one RS00 with 25 N·m before the first build and 45 before going above 60°,** 20 times each. That's 1.25 times the 60° fall and the stricter sum with a quarter of the braking.
+- **Above 60° it depends on the RS02's brake test,** the same as today's arm.
+- **J3 holds 0.35 kg with the forearm level and turned sideways only just** (2.8 N·m, about what an RS00 holds for long). J4 has that limit already.
+- **J2's present inner stop looks like it fits:** it sits below the motors, where the upper arm begins. The RS00 is 6.5 mm longer than the RS02, which leaves about 16 mm between J2's motors and J3's. Not laid out.
+- **Outward about 115°, not 125.** This goes for today's arm too: a 10° soft stop has to end at −135°, because beyond that the arm can hit the chest.
+- Parts 3 and 4 have to be redrawn for the RS00's screw circles, and their strength calculated again.
+
 ## If the slim arm is picked: one motor at J2
 **Cam likes it best, if the shoulders can move closer to the body (2026-12-22). Nothing drawn.** One RS06 at J2 instead of two RS02, and an RS00 at J3. With no second motor as a backup, J2's stop has to catch an unbraked fall from overhead with 0.35 kg by itself. Calculated, 36 falls per set and design, upright body:
 
@@ -172,8 +201,8 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 | part 5, J4 / J7 | 7.2 / 6.35 mm | 8.5 / 8 mm | 119 | 23 g |
 
   Still today's shapes and today's screw circles, ±20 %. The slim arm gets new ones, so this has to be done again.
-- **The weakest point is probably the RS00 at J3, not the aluminium.** Its bearing gets roughly 60 N·m of tilting load in that fall, estimated, and RobStride gives no limit. The same goes for J1's RS02 with up to 71. **Test both before the arm goes above 60° outward: 75 and 90 N·m (1.25 times), 20 times each.**
-- **J3's output screws, 6 × M3 on 27 mm,** get about 1.5 kN each, roughly half of what a class 8.8 screw takes. The motor's 5 mm of thread isn't checked. J1's 6 × M4 get 2 kN, about 40 %.
+- **The weakest point is probably the RS00 at J3, not the aluminium.** Its bearing gets roughly 50 N·m of tilting load in that fall, estimated, and RobStride gives no limit. The same goes for J1's RS02 with up to 71. **Test both before the arm goes above 60° outward: 65 and 90 N·m (1.25 times), 20 times each.**
+- **J3's output screws, 6 × M3 on 27 mm,** get about 1.2 kN each, about 40 % of what a class 8.8 screw takes. The motor's 5 mm of thread isn't checked. J1's 6 × M4 get 2 kN, about 40 %.
 - **Not calculated:** part 2 and J1's plate. Both would be new parts anyway.
 - **With braking as calculated all of this shrinks to about 10 N·m at the stop.** But it only counts once the [RS06's own brake test](../../build/BRAKE-TEST.md#if-j2-gets-one-rs06-instead-of-two-rs02) has passed, and the stop has to hold without it.
 
