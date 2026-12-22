@@ -45,7 +45,7 @@ Status: Option A locked by Cam & `nerv` (2026-12-20, `nerv` PR #11 frozen). Boar
 - `H1–H4`: M3, Ø3.2 mm drill, Ø5.2 mm GND pad at `(3.5, 3.5)`, `(81.5, 3.5)`, `(3.5, 52.5)`, `(81.5, 52.5)`.
 - Standoffs: 15.0 mm M3 (14.0 mm fallback).
 - **B.Cu keepout:** keep clear of tall parts over `nerv` `J1` XT90 (~12 mm), `C7` (10.5 mm), and `J11` RJ45 magjack (~13–14 mm along top edge).
-- `J2` (`TSW-204-07-x-D`, B.Cu) exact pad coordinates (aligned to `H1–H4`, mates with `nerv` `J7`):
+- `J2` (`TSW-104-07-x-D`, B.Cu) exact pad coordinates (aligned to `H1–H4`, mates with `nerv` `J7`):
   - Pin 1 (`GND`): `(73.50, 9.00)`
   - Pin 2 (`STOP_NC`): `(73.50, 11.54)`
   - Pin 3 (`BTN_PWR`): `(76.04, 9.00)`

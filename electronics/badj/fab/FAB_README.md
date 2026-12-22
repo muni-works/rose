@@ -16,7 +16,7 @@ Generated from `electronics/badj/badj.loon`, `electronics/badj/badj.kicad_sch`, 
 - **BOM-to-POS parity:** `35 / 35` placed refs match `badj_pos.csv` (`19` grouped BOM lines; `4` NP mounting holes `H1–H4`; `1` off-board module `DS1`). `Qty` sums to `35`; every populated line has an MPN.
 - **POS ↔ CPL parity:** `35 / 35` rows match position, layer and rotation (`badj_cpl_jlcpcb.csv`).
 - **CPL rotation checks:** `14 / 14` checked parts (`J1–J3`, `U1`, `U2`, `U5`, `U6`, `Q1`, `L1`, `D1–D3`, `JP_STOP`, `SW_PWR`) match the PCB footprint rotation and side; pin-1 datums below.
-- **Connector mating:** `J2` (`TSW-204-07-G-D`, `B.Cu`) pad coordinates match `nerv` `J7` (`ESW-104-12-x-D`) at pins 1–8 with `0.00 mm` error (`(73.50, 9.00)`, `(73.50, 11.54)`, `(76.04, 9.00)`, `(76.04, 11.54)`, `(78.58, 9.00)`, `(78.58, 11.54)`, `(81.12, 9.00)`, `(81.12, 11.54)`). Pinout matches `nerv` `J5`/`J7` 1:1.
+- **Connector mating:** `J2` (`TSW-104-07-G-D`, `B.Cu`) pad coordinates match `nerv` `J7` (`ESW-104-12-x-D`) at pins 1–8 with `0.00 mm` error (`(73.50, 9.00)`, `(73.50, 11.54)`, `(76.04, 9.00)`, `(76.04, 11.54)`, `(78.58, 9.00)`, `(78.58, 11.54)`, `(81.12, 9.00)`, `(81.12, 11.54)`). Pinout matches `nerv` `J5`/`J7` 1:1.
 - **E-Ink FPC:** `J3` pinout matches `GDEY0213Z98` datasheet Section 5 (`1 NC`, `2 GDR`, `3 RESE`, `4 NC`, `5 VSH2`, `6 TSCL`, `7 TSDA`, `8 BS1 = GND` for 4-wire SPI, `9 BUSY`, `10 RES#`, `11 D/C#`, `12 CS#`, `13 SCL`, `14 SDA`, `15 VDDIO`, `16 VCI`, `17 VSS`, `18 VDD`, `19 VPP`, `20 VSH1`, `21 VGH`, `22 VSL`, `23 VGL`, `24 VCOM`).
 - **ESD arrays (`TPD4E05U06DQAR`, 4 flow-through channels, 5.5 V working):** `U5` protects `STOP_NC` (pins 1/10), `BTN_PWR` (2/9), `+5V` (4/7), `I2C_SDA` (5/6); `U6` protects `I2C_SCL` (1/10), `PANEL_INT` (2/9), `ARM_STAT` (4/7), channel 4 (5/6) grounded; `GND` on pins 3/8. `PWR_FLAG` nets `GND` and `+5V`.
 
@@ -48,7 +48,11 @@ Unused pins (no net): 1 PB9, 2 PC14-OSC32_IN, 3 PC15-OSC32_OUT, 11 PA4, 16 PB1, 
 
 Change from the 2026-12-21 package (the previous map was not on hardware SPI or I2C AF pins): `EPD_SCK` PA4 (11) → PA5 (12); `EPD_MOSI` PA6 (13) → PA7 (14); `ARM_STAT` PA7 (14) → PA6 (13); `I2C_SCL` PA15 (26) → PB6 (30); `I2C_SDA` PB3 (27) → PB7 (31). Only the copper at `U1` changed (B.Cu stubs at pads 12–14 and 30, `ARM_STAT` via-in-pad on pad 13, `I2C_SDA` via-in-pad on pad 31, `I2C_SCL`/`I2C_SDA` extended on `In2.Cu`). Placement, BOM, POS and CPL are unchanged.
 
-### Open pre-fab findings (not fab-blocking)
+### Open pre-fab findings
+
+- **FAB-BLOCKING: the display cable does not reach `J3`.** The `GDEY0213Z98` tail is `14.30 ± 0.3 mm` long, measured from the panel edge (datasheet rev 1.0, section 4 drawing). With the panel in its silkscreen window (left edge at `x = 12.9 mm`), the tail ends about `1.4 mm` past the left board edge, so it cannot wrap to `J3` on `B.Cu`. `J3` also opens toward the board interior (`+x`), while a cable wrapped around the left edge arrives from the other side. Options: turn `J3` to face the left edge and move it and the panel window closer to that edge, or add a 24-pin 0.5 mm FFC extension. Recheck contact side and pin order with either. Not caught by ERC, DRC or the parity checks.
+
+Not fab-blocking:
 
 - **Open vias in `U1` pads.** 7 vias (0.45 mm / 0.25 mm) sit inside `U1` LQFP pads 4 (×2), 6, 13, 15, 25 and 31. The pin-mux change kept the same count: the old via-in-pads on pads 14 and 27 moved to 13 and 31. Untented open vias can wick solder away from 0.8 mm-pitch joints, so ask the fab for filled and capped vias (IPC-4761 Type VII) on this board, or plan an AOI/X-ray check on `U1`.
 - **Orange silkscreen (`#FF6600`) is non-standard.** Confirm CM capability before ordering; white silkscreen is the functional fallback.
@@ -89,7 +93,7 @@ Change from the 2026-12-21 package (the previous map was not on hardware SPI or 
   - **Off-board:** `DS1` `GDEY0213Z98` 2.13" E-Ink panel, mates `J3` via its 24-pin FPC; not in POS/CPL.
 - **Double-sided assembly:** bottom reflow for 31 SMT parts; top reflow for `J1`; selective or hand THT for `J2`, `J4`, `JP_STOP`.
 - **No-Pop footprints (4):** `H1–H4` (M3 mounting holes).
-- **Sourcing:** all 35 PCB parts are turnkey by MPN (`badj_bom_jlcpcb.csv` LCSC column blank). `JP_STOP` requires the `SNT-100-BK-G` 2.54 mm shunt (fitted on bench). `DS1` is an off-board module, ordered separately/consigned.
+- **Sourcing:** all 35 PCB parts are sourced by MPN, and all 19 lines in `badj_bom_jlcpcb.csv` carry an LCSC part number. JLCPCB stock was read on 2026-12-22 and will change: 16 lines in stock (lowest: `J4` 55, `J2` 100, `U2` 234) and 3 at zero (`C3–C5`, `J1`, `J3`). In-stock alternates for those 3 are listed in the file. The capacitors match on value, voltage, dielectric and size; the `J1` and `J3` alternates are other makers' parts whose footprints have not been checked. `JP_STOP` requires the `SNT-100-BK-G` 2.54 mm shunt (fitted on bench). `DS1` is an off-board module, ordered separately/consigned.
 
 ### CPL rotation check (`J1–J3`, `U1`, `U2`, `U5`, `U6`, `Q1`, `L1`, `D1–D3`, `JP_STOP`, `SW_PWR`)
 
@@ -123,7 +127,7 @@ Rotation columns: PCB footprint angle and exported CPL angle (`-90` = `270`). Pi
 | `badj_gerbers.zip` | Complete fabrication archive (19 files): 13 RS-274X Gerbers (`F_Cu`, `In1_Cu`, `In2_Cu`, `B_Cu`, `F/B_Mask`, `F/B_Paste`, `F/B_Silkscreen`, `F/B_Fab`, `Edge_Cuts`), Excellon `PTH.drl` + `NPTH.drl`, Gerber X2 drill maps, `.gbrjob`, and IPC-D-356 netlist `badj.d356` |
 | `badj_bom.csv` | Master BOM (21 lines: 19 populated PCB lines covering 35 parts, 1 NP line `H1–H4`, 1 off-board line `DS1`): RefDes, Qty, Value, Footprint, Manufacturer, MPN, Alternates, Mount, Sourcing, Side, Notes |
 | `badj_bom_circuithub.csv` | CircuitHub-formatted BOM (19 populated lines with Sourcing and Alternates) |
-| `badj_bom_jlcpcb.csv` | JLCPCB-formatted BOM (`Comment, Designator, Footprint, Manufacturer, MPN, LCSC Part #`, 19 populated lines) |
+| `badj_bom_jlcpcb.csv` | JLCPCB-formatted BOM (`Comment, Designator, Footprint, Manufacturer, MPN, LCSC Part #`, JLCPCB library, dated stock and in-stock alternates; 19 populated lines) |
 | `badj_pos.csv` | KiCad position CSV (35 placements, mm, both sides) |
 | `badj_cpl_jlcpcb.csv` | JLCPCB CPL CSV (`Designator, Mid X, Mid Y, Layer, Rotation`, 35 placements) |
 | `badj_assembly_top.pdf` | Cropped black-and-white top assembly (`F.Fab` + `F.Silkscreen` + `Edge.Cuts`) |
@@ -139,7 +143,7 @@ Rotation columns: PCB footprint angle and exported CPL angle (`-90` = `270`). Pi
 - **`U2`:** Diodes Inc. `AP2112K-3.3TRG1` (3.3 V, 600 mA LDO).
 - **`DS1`:** Good Display `GDEY0213Z98` (2.13" 250×122 BWR E-Ink, SSD1680, off-board).
 - **`J1`:** JST `SM08B-GHS-TB(LF)(SN)` (GH-8 horizontal, mates `nerv` J5).
-- **`J2`:** Samtec `TSW-204-07-G-D` (2×4 2.54 mm THT, mates `nerv` J7 `ESW-104-12-x-D`).
+- **`J2`:** Samtec `TSW-104-07-G-D` (2×4 2.54 mm THT, mates `nerv` J7 `ESW-104-12-x-D`; corrected on 2026-12-22 from `TSW-204-07-G-D`, which has 5.08 mm pitch).
 - **`J3`:** Hirose `FH12-24S-0.5SH(55)` (24P 0.5 mm bottom-contact ZIF).
 - **`J4`:** Samtec `FTS-104-01-L-S` (1×4 1.27 mm THT internal SWD).
 - **`JP_STOP`:** Samtec `TSW-102-07-G-S` + `SNT-100-BK-G` shunt (service-bay NC stop).
