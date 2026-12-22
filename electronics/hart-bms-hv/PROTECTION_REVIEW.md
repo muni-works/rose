@@ -1394,22 +1394,33 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
     - The shares don't change. The transistors are rated 100 V: the margin is gone, not the part.
     - **audit's decision, 2026-12-22.** The acceptance of `Q5` at `f35ba09` stays for the load on the transistor, not for the voltage.
       1. 90 V stays.
-      2. Warm and full: at least 60 mΩ, as before. Warm with 10 and 20 nH still has to be run.
-      3. **Cold: at least 70 mΩ at the coldest temperature the pack may be used at.** One pack of each kind is measured as in the warm rule, with the same tester, at 0 °C and at −10 °C (the firmware stops below −10). The reading minus the tester's error has to be 70 mΩ or more.
+      2. Warm and full: at least 60 mΩ, as before, **not proven for 90 V:** warm with the longer loop still has to be run.
+      3. **Cold, provisional until the run with the whole loop: at least 70 mΩ at the coldest temperature the pack may be used at.** One pack of each kind is measured as in the warm rule, with the same tester, at 0 °C and at −10 °C (the firmware stops below −10). The reading minus the tester's error has to be 70 mΩ or more.
       4. **Until that's measured and multisim's runs pass: no powered test on nerv with cells below 20 °C.**
-      5. The loop through `D25` is designed for at most 10 nH, checked at 20.
-    - **Loop through `D25`, worked out from the drawing (hart, by hand, ±50 %).** `D25` itself isn't placed yet; this is for a place at `D1`, by the lugs. The plug and the cable aren't in this loop: `D25` takes over their current. Below everything lies the whole `B_NEG` plane on `In1.Cu`, 0.2 mm down (assumed, the board file doesn't say).
+      5. **`D25` goes right next to `Q5`/`Q6`. The whole loop is designed for at most 10 nH:** from the transistors' output pads through `D25` and back to where their voltage is held. Bar, leads, vias and return count.
+    - **Loop through `D25`, both places (hart, by hand from the drawing, ±50 %).** `D25` isn't placed yet. The plug and the cable aren't in this loop: `D25` takes over their current. Under everything lies the whole `B_NEG` plane on `In1.Cu`, 0.2 to 0.4 mm down (assumed, the board file doesn't say).
 
-      | part of the way | nH |
-      |---|---|
-      | **`D25`, 19 mm across, current up to 3.5 mm above the plane, and its pours** | **5 to 8** |
-      | `BB2` from `Q5`/`Q6`, 50 to 60 mm | 3 to 5 |
-      | the FETs, two and two in parallel | 2 to 3 (assumed) |
-      | shunts `R2`/`R3` | 1 to 2 |
-      | clamps `D21`–`D28`, not placed yet | about 2 (assumed) |
-      | **all of it** | **13 to 20** |
+      ```
+                 Q5     Q6     Q7     Q8                shunts   P- lug
+      x (mm)     33     46     59     72                92-97    104
+                 |      |      |                          |
+      P+ bar  ===+======+======+======+===================+=== P+ lug
+                               B                          A
+      A = by the lugs (planned first)     B = in Q7's place (audit)
+      ```
 
-      **So 10 nH is possible for `D25`'s own path, with little to spare, but not for the whole way round.** The simulation has only the first line as far as we know (asked multisim). Moving `D25` to the FETs saves only the 3 to 5 of the bar.
+      | part of the way | A, by the lugs | B, in `Q7`'s place |
+      |---|---|---|
+      | bar, 4.7 mm wide, `Q6` to `Q5` | 46 to 59 mm: 2 to 5 nH | 13 to 26 mm: 0.6 to 2 nH |
+      | P− copper from the shunts, 10 mm wide | about 5 mm: 0.2 nH | about 30 mm, new: 0.7 to 1.3 nH |
+      | `D25`, 19 mm, up to 3.5 mm above the plane, and its pads | 5 to 8 nH | the same |
+      | FETs (assumed) | 2 to 3 nH | the same |
+      | shunts `R2`/`R3` | 1 to 2 nH | the same |
+      | clamps `D21`–`D28`, not placed (assumed) | about 2 nH | the same |
+      | **all of it** | **12 to 20 nH** | **11 to 18 nH** |
+
+      - **In the way at B:** `D25` is 19 × 14.7 mm. Between the bar and the board's edge only 9 mm are left, with the processor's parts in it. `Q7`'s place is the nearest that fits. It needs the lower part of `Q3`'s place too, a cut in the `FET_MID` copper beside `Q6`, and P− brought 30 mm to the left. `Q3` and `Q7` aren't fitted on pro; max needs them, and max is parked.
+      - **B alone doesn't reach 10 nH,** because `D25` itself is the biggest part. *Proposed to have simulated, nothing decided:* two `D25` in parallel (2.5 to 4 nH instead of 5 to 8), or its anode on `B_NEG` instead of `PACK_NEG`, which takes the shunts and the 30 mm out of the loop. Then the shunts see the current until it has died away.
   - **It's the fast resistance that counts:** the real part **at 1 kHz only.** The first millisecond of a pulse already has part of the slow one in it and makes a pack look safe (audit). Not the value after seconds (12.8 mΩ a cell, DC, on the sheet): that's about twice as high and makes a pack look safe. **The 775 A are based on the fast one,** the sheet's AC figure. The sheet doesn't name its frequency; 1 kHz is usual.
   - Measured at the pack's plug, four-wire, output on, no load, full, the cells at 40 °C or more. **40 °C isn't the warmest case** (audit): one pack of each kind is also measured at 55 °C, where the program switches off, and the difference is added to the 60 mΩ. **The reading minus the tester's error has to be 60 mΩ or more.** The tester has to stand 50.4 V.
   - Every single pack, before its first use on nerv, and again after any change of cells.

@@ -604,7 +604,7 @@
 [part "D1" "Device:D_Zener" "SMDJ58A 58V 3kW TVS" "Diode_SMD:D_SMC" #["1" "PACK_POS" "2" "PACK_NEG"]]
 ;; Freewheel diode, P- to P+: when a short is cut, the load's inductance pulls P+ below P- and would hold the discharge
 ;; FETs half on. Up to 417 A for tens of us on pro (multisim, predicted); max is not run yet. Candidate part. No place yet:
-;; it belongs across the P+ / P- pours next to D1, with short, wide copper.
+;; it goes right next to Q5/Q6 (audit, 2026-12-22), with short, wide copper over the whole B_NEG plane. See PROTECTION_REVIEW.md, "Loop through D25".
 [part "D25" "Device:D" "STPST80H100L2Y 100V 80A Schottky (freewheel)" "hart_bms_hv:ST_HU3PAK" #["1" "PACK_POS" "2" "PACK_NEG"]]
 
 ;; ============================================================================
