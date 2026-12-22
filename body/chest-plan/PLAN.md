@@ -153,6 +153,9 @@ of a free fall about 230 MPa in 6061-T6, which yields at 276, and less than 0.1 
 | 2.5 mm, 6061-T6 | 6.3 kN | yields |
 | **2.5 mm, 7075-T6** | **9.7 kN** | buckles. **Proposed:** about 3 g more, 1 mm left above the pack |
 
+The extra 0.5 mm goes downward, and only over x 24 to 42; from 42 to 44 it stays 2 mm. **Of the 1 mm left there, the insulation may take 0.3 at most (hart). So in the drop test the flange may bend down by 0.7 mm at most,
+measured over the strip,** or it presses on the pack's lid. By hand it moves less than 0.1 mm at 4.4 kN.
+
 A rib along the free edge would help more, but there is no height for it above the pack or below the brake board. 7075-T6 can't be folded this tightly either, and it needs a coating against rust.
 
 - A flat steel strut in the same layer was tried first and dropped: 20 x 2.5 mm with 1 mm of bow yields at 2 to 3 kN and would move up into the brake board.
@@ -227,6 +230,11 @@ temperature really rises, not by a fixed value. **A sensor that gives no reading
 
 Not in the plan: the shoulder plates, screws, brackets for the two small boards, how the hatch is held, and the wires from nerv to the shoulders.
 
-**When nerv is dead and the blowers run on:** both together draw about 2 W from the pack. A full pack (216 Wh) would feed them for about 100 hours, an aged one for less. Whatever else is still on empties it sooner. At the
-end the pack's own cut-off switches everything off (hart). So an empty pack is no danger by itself, but until then **the blowers keep moving air past a pack that may be venting.** The person next to the robot has to disconnect
-the pack. **Open before the robot runs without the support.**
+**When nerv is dead and the blowers run on:** both together draw about 2 W from the pack. That would empty a full one (216 Wh) in about 108 hours, an aged one sooner, and so does whatever else is still on. The pack stays on when
+CAN is silent (hart, decided).
+
+- **The person next to the robot is the only thing that counts for now.** The pack's own cut-off when empty isn't proven: its board isn't built and has no firmware (hart).
+- **Until the pack is off, the blowers keep moving air past a pack that may be venting.**
+- **Switch it off with the pack's button first, then unplug it.** Not the other way round.
+- **Do it the same day and charge the pack.** Don't let it run down: once the cut-off has acted, an aged pack lasts only about 2.5 weeks by calculation before it may never be charged again (hart).
+- **Open before the robot runs without the support.**
