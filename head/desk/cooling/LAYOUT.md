@@ -893,3 +893,29 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - Forward along the sides to in front of x 10: only about 2.6 cm2 per side, half of today's outlet. Costs about 5 C of room temperature and blows near the inlet.
 - **Proposal: outlet stays at the back and gets a flap that is held open by power and closed by a spring,** with a switch that reports it, and a lip under the gas slot. A flap moved by the air alone will not do: the fan pushes with a few hundredths of a newton, less than the flap weighs. Room not checked. Only for the head with a cell.
 - 65 C air: with a cell the head goes off as soon as the robot sits, not after 15 minutes (cell 56 to 58 C, its sheet allows 55 in use).
+
+**Fingers at the neck (`round.rs`, `loop.rs`, boxes and the rendered head, nothing measured, no tolerances taken off). Requirement from audit, hart and the coordinator: 25 mm free everywhere, or a cover that never pushes back with more than 20 N and is not pressed flat at the end of travel. Calculate with 2.5 Nm.**
+
+Smallest gap between head and the turn motor's shoulder (r 25, 28 over the skin), 47 visible, nod -25.5 to 35:
+
+| Round from the front | 0 | 30 | 60 | 90 | 120 | 150 | 180 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Gap, mm | 4 | 4 | 9 | 18 | 11 | 9 | 8 |
+| Distance from the nod axis, mm | 41 | 40 | 31 | 18 | 29 | 37 | 38 |
+| Head level | 19 | 19 | 19 | 19 | 19 | 20 | 20 |
+
+- **47 visible with a base of 30 does not meet it, not even with the head level.** A soft skirt does not save it: with 4 mm between hard parts it is pressed flat, and at full nod its line runs behind the shoulder's edge.
+- Smallest gap if the turn motor sits lower under the nod axis (either a deeper base at 47 visible, or a longer neck):
+
+| Nod | 0 | 5 | 10 | 15 | 20 | 25 mm |
+|---|---:|---:|---:|---:|---:|---:|
+| -25.5 to 35 | 4 | 9 | 14 | 19 | 24 | 29 |
+| -15 to 25 | 9 | 14 | 19 | 24 | 29 | 34 |
+| -10 to 15 | 13 | 18 | 23 | 28 | 33 | 38 |
+
+- So about 24 mm lower for the full nod with 2.8 mm of tolerance: base about 54 at 47 visible. **Still open then:** the wedge between the underside and the slim stem above the motor. It gets narrow at any height and needs a soft skirt with room to stay thick, not checked.
+- Rear hard end at 22.5 instead of 25.5: 28 mm to the chest less 2.8 is 25.2, points good to about 1 mm, so hardly any reserve.
+
+**Wire loop at the nod motor's closed end (`loop.rs`):** a disc r 20 round the nod axis is free from y -22 to -34: 3.4 mm to the 48 V wires on the board, 6.6 to the side's outside, 13.8 to the neck top. At -37 4.7 to the outside, at -40 2.0. The motor's own plug is not in this check.
+
+**Flap at the back outlet (`flap.rs`):** one single flap does not fit. Below the computer there is room for a band 60 wide and at most 6 mm deep and high, 3.6 cm2. About 5 are needed. Narrow slats side by side are an idea, not checked.
