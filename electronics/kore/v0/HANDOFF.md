@@ -8,8 +8,9 @@ cd electronics/kore/v0
 ./build.sh          # gen_kore.py -> kore.loon (OVERWRITES the whole loon)
 python3 place.py    # placement block (decaps under BGAs: decap_plan)
 python3 fanout.py   # ball vias, rail regions, web links, decap vias
+cargo run --release --manifest-path tools/decap-vias/Cargo.toml -- kore.loon <board>.kicad_pcb --write   # fix decap vias; board = any vcad export of this placement
 ```
-Always run place.py then fanout.py after build.sh.
+Always run place.py, fanout.py and then decap-vias after build.sh. fanout.py on its own puts power shorts back into the Loon.
 
 ## Route DDR
 Two binaries:
@@ -57,16 +58,19 @@ Always run DRC with `kore.kicad_pro` and `kore.kicad_dru` beside the board, unde
 | report | board | violations |
 |---|---|---|
 | `drc.rpt` | committed `kore.kicad_pcb` (before the fanout) | 430 (199 are missing footprint libraries in the docker image) |
-| `drc_routed_d0.rpt` | lean D0 `--fast` route, main 510680c3d + vcad#1330 | 1308 (2370 without #1330) |
+| `drc_routed_d0.rpt` | lean D0 `--fast` route, main 510680c3d + vcad#1330, before the decap fix | 1308 (2370 without #1330) |
 
 Both use kicad-cli 9.0.3 with `--severity-all`. Any 199, and the 499 unconnected, is KiCad's report cap and not a count.
 
 - **Zone overlaps, 1062 to 0:** needs vcad#1330 (open), which merges the pour rects when it writes the KiCad file. The Loon rects don't change.
 - **Microvias, fixed:** 627 single-layer microvias (0.25/0.10) failed the 0.40/0.20 through-via rule. `kore.kicad_dru` gives them their own limits.
 - **Deep blind vias, open:** 670 vias at 0.25/0.10 cross 2, 3, 5 or 6 dielectrics (242 / 191 / 8 / 229). A single 0.10 hole that deep is not a normal laser via, and STACKUP.md assumes through-vias plus at most one laser layer. They stay as errors. Either the stackup becomes stacked microvias (more expensive) or the fanout changes.
-- **Real shorts and crossings, open:** three in the decap copper: GND to VDDQ_DDR_S0 near (56.8, 14.3) and (22.2, 14.0), and GND to VDD_CPU_BIG1_S0 near (38.7, 16.6). Two via or pad overlaps: VDD_NPU_S0 to VDDQ near (47.2, 26.1), and GND to VDD_CPU_LIT_S0 at C144. D0B_DQ14 also shorts to D0B_DQ12 and D0B_WCK1_c on In2 in this route. **The power shorts are in the committed `kore.loon`** (written by fanout.py), so every board made from it has them; only the D0B_DQ14 ones come from vcad. `kore.kicad_pcb` is clean because it predates that copper.
+- **Power shorts, fixed in `kore.loon`:** fanout.py's decap copper had six power shorts or crossings (GND to VDDQ_DDR_S0, VDD_CPU_BIG1_S0 and VDD_CPU_LIT_S0; VDD_NPU_S0 to VDDQ_DDR_S0) plus tight clearances. It measured to pad centres only and never compared stubs or vias with each other. `tools/decap-vias` moved 16 of the 354 decap pins. KiCad 10.0.9, zones refilled: 0 `shorting_items` and 0 `tracks_crossing`, on the full Loon and on a D0 `--fast` route.
+- **Clearance errors, 14, from vcad:** the router adds 0.09 mm B.Cu stubs from ball vias that never reach B.Cu, too close to a cap's other pad. None of them is in the Loon. Reported to vcad.
+- **D0B_DQ14 shorts on In2, from vcad:** seen on the old route and gone on the new one, but only because the route changed. The router bug is still open.
 
 ### KiCad 10.0.9 baseline (zones filled)
+These counts are from before the decap fix.
 Fleet decision: check with kicad-cli 10.0.9 and `--refill-zones`, on copies only. Don't commit a board saved by 10; 9.0.3 can't open it.
 
 | board | violations | isolated_copper | via_dangling |
