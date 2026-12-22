@@ -75,8 +75,17 @@
 
 ## Ideas for the last three parts, not checked in the section
 - **Two switches that feel the neck:** in the middle under the motor, between the contacts. They take about 12 % of the area there. A post on the torso's half presses them in the last bit of the turn.
-- **Bolt:** it no longer goes into the head's half, it slides sideways under the latch's tab. While the pads are live the latch can't be pressed. Its coil lies beside the latch, in the disc on the desk and between plate and skin on the robot, where there are about 12 mm above the lip ring's edge. A jammed bolt could then be reached from above. **The catch:** if the latch itself breaks, the bolt no longer holds anything. audit and nerv have to agree.
+- **Bolt:** it no longer goes into the head's half, it slides sideways under the latch's tab. While the pads are live the latch can't be pressed. Its coil lies beside the latch, in the disc on the desk and between plate and skin on the robot, where there are about 12 mm above the lip ring's edge. A jammed bolt could then be reached from above. **The catch:** if the latch itself breaks, the bolt no longer holds anything. See "Conditions for the bolt".
 - **Edge against pulling off:** the slide ring gets put in from above and held by a retaining ring, and the neck's wall has a small step under it. The straight pull of about 800 N is held by the ball bearing anyway, the step only counts if that breaks. No extra height.
+
+## Conditions for the bolt (audit)
+audit says yes for the first robot on the bench, and looks at it again before it walks free. nerv hasn't answered yet.
+1. **A latch that isn't fully up gets noticed.** Switch A feels the latch's tongue, switch B the last bit of the turn. If either is missing: no 48 V on the pads and no start. While running, the head's power goes and the nod stops. Possible on paper: the tongue reaches through a notch in the head's hub.
+2. **Without the latch the head doesn't turn out by itself.** To be tested with the latch taken out, at twice the largest turning load. **Open which load counts:** about 4 Nm with the motor at its normal limit, about 13 with a runaway. Three spring-loaded balls look possible for 4. The latch gets two springs.
+3. **The seat contacts switch off at least 100 ms before the power contacts part, even if one of them sticks closed,** at the fastest turn by hand. **Not shown yet:** with A stuck about 90 ms are left, by estimate.
+4. **Service list:** press the latch with voltage on the pads, it must not move.
+
+If 2 or 3 can't be done, the bolt has to hold the lock itself, and that's a question for Cam.
 
 ## Not solved
 - Whether these three ideas fit, with real parts.
