@@ -52,6 +52,13 @@ ok(all(tree, 'zone').length === 0, 'copper fills present'); ok(all(tree, 'via').
 ok(pads.length === 16 + 8 + 24 + 4, `${pads.length} pads`)
 console.log(bad.length ? `DESIGN CHECK FAILED\n${[...new Set(bad)].slice(0, 20).join('\n')}` : `design check: 16 fingers, 24 header pins, 8 wire holes, ${laid.length} hand-laid traces all there and unchanged, every slide clear`)
 writeFileSync(join(out, 'fp-lib-table'), '(fp_lib_table (version 7) (lib (name "PadBoard")(type "KiCad")(uri "${KIPRJMOD}/PadBoard.pretty")(options "")(descr "")))')
+// The rules come from here, not from the project file: 0.25 mm between nets, 0.8 round 48 V except at the header's pins, tracks 0.3 or wider, 0.5 to the edge
+writeFileSync(join(out, 'pad_board.kicad_dru'), `(version 1)
+(rule all (constraint clearance (min 0.25mm)))
+(rule track (constraint track_width (min 0.3mm)))
+(rule edge (constraint edge_clearance (min 0.5mm)))
+(rule v48 (condition "A.NetName == '48V_*' && A.Type == 'Track' && B.Type == 'Track'") (constraint clearance (min 0.8mm)))
+`)
 execFileSync('docker', ['run', '--rm', '-v', `${out}:/w`, 'kicad/kicad:10.0.9', 'kicad-cli', 'pcb', 'drc', '--refill-zones', '--severity-all', '--format', 'json', '-o', '/w/drc.json', '/w/pad_board.kicad_pcb'], { stdio: 'pipe' })
 const d = JSON.parse(readFileSync(join(out, 'drc.json'), 'utf8')), n = {}
 for (const v of [...d.violations, ...d.unconnected_items.map(v => ({ ...v, type: 'unconnected' }))]) n[`${v.severity} ${v.type}`] = (n[`${v.severity} ${v.type}`] ?? 0) + 1
