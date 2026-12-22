@@ -263,7 +263,7 @@ On paper only, goes into the circuit after multisim's run. **Two plus and two gr
 - `BRK_STAT` 72 % (nerv's choice): one contact open. Finish the step, sit, no new start. A failed channel goes first and sends its own value.
 - **Open:** whether nerv can have the ports on during the test; the amplifiers on the plus side have to take the full bus, 93.6 V for a short time (no part chosen, no sheet read); U20 needs four more measuring inputs, and it has none free; whether it catches 0.2 ms cleanly; a plug at nerv that isn't pushed in fully could open both contacts of a pair, the latch and this test have to cover that.
 
-**audit's reading (2026-12-22): no single contact and no single part on this board ends braking. One thing still can: nerv's one 2x2 plug.** If its latch breaks or it isn't pushed in fully, all four contacts can go together, also after a good test. Help: a latch that is visibly closed, the cable fixed close to the plug, a pull test at assembly. Two separate plugs would solve it. For the coordinator to decide.
+**audit's reading (2026-12-22): no single contact and no single part on this board ends braking. One thing still can: nerv's one 2x2 plug.** If its latch breaks or it isn't pushed in fully, all four contacts can go together, also after a good test. Help: a latch that is visibly closed, the cable fixed close to the plug, a pull test at assembly. Two separate plugs would solve it. **Decided (coordinator, 2026-12-22): one secured plug is accepted in the overhead support only. Free walking needs two separate plugs at nerv.** nerv plans the space for both from the start.
 
 **What the test has to do as well (audit):**
 - compare the sum of a pair with what the bus's rise calls for, and plus with ground, so equal faults on both contacts show
@@ -313,6 +313,38 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 **Air coil, audit's conditions:** at least 0.2 uH as built, one measured on the finished board. No copper under it on any layer, distance to the metal plate. The 3 nH of the shunt include what the coil couples into the sense wires: 1 nH adds about 15 mV, and with the wrong direction it delays the trip. About 330 A at 0.2 uH, the switch's 400 A are reached near 0.17 uH. **Distances count from the coil's centre,** and the fields of both coils add up at each shunt. **Metal above and below takes little** (`plate.ts`): with rose's 10 mm aluminium neck plate 2.5 mm above the board's 8 mm and the battery's case 3 mm below it about 1 %, with a plate 1 mm above the coil about 2 %, with copper right under the coil up to 5 %. So no copper under it, and 1 mm of air above is enough. With 5 % part tolerance (assumed) and 3 % for metal, 220 nH leave about 203. To be measured with everything mounted. A 270 nH type of the same series would leave more room (about 280 A calculated), if its height fits. Peaks with 0.2 to 0.25 uH are no higher (56.5 V with one capacitor open, 56.7 V new).
 
 **Self-test, step 6, after it (audit):** U20 pulls `CUT_T` low for about 1 us, makes it an input without pull resistors and reads it within a few microseconds. High means D4 is shorted: no arming. Read time to be confirmed on the bench, hot too.
+
+## Checklist: assembly and before every run
+
+For work in the overhead support. **Not usable yet: the board, the plug and the firmware don't exist.** One copy per assembly, every line with the name of who checked it.
+
+**At every assembly**, pack unplugged and brake bus measured below 5 V:
+
+| | Check | Checked by, date |
+|---|---|---|
+| [ ] | Brake plug at nerv pushed in, **latch visibly closed** | |
+| [ ] | **Pull test** on that plug: it stays in, the latch stays closed (force from the maker's sheet, open) | |
+| [ ] | Cable **fixed right beside the plug**, no pull on the contacts | |
+| [ ] | Both XT30 on the brake board fully in, cables fixed | |
+| [ ] | Four wires of the same length and size | |
+| [ ] | Resistor wires insulated twice, fixed at both ends, nowhere near bare metal | |
+| [ ] | Resistor plates: locked screws tight, checked by hand | |
+
+**Before every run:**
+
+| | Check | Checked by, date |
+|---|---|---|
+| [ ] | Robot hangs in the overhead support | |
+| [ ] | Latch of the brake plug still closed, looked at | |
+| [ ] | Start test passed: `BRK_STAT` 35 %, all four contacts good | |
+
+## Before free walking (this board's part)
+
+nerv keeps the full list (`electronics/nerv/STATUS.md`).
+
+- **Two separate brake plugs at nerv, both fitted.** One plug isn't accepted (coordinator, 2026-12-22)
+- Cam's decision about the single failures that drop the robot, see the table above
+- A check of the plug contacts while standing with the motors on: today test pulses are forbidden then. Looked at again with audit once the board has been measured in the support (coordinator)
 
 ## For the layout
 
