@@ -2,7 +2,9 @@
 
 2026-12-22, by hart. **Do not order, do not build. Nothing is routed, simulated or measured.** It only answers whether the parts have room, before rose builds a chest around it.
 
-**Result: they do.** All 358 parts of the mini's version fit on 80 × 74 mm with parts on both sides. Front 58 % full, back 28 %. KiCad 10.0.9 finds no overlapping parts, no shorts, and no pads of two parts closer than 0.5 mm where the 48 V rule asks for it. **But the M5 lugs have to go, they're too tall.**
+**Result: they do.** All 358 parts of the mini's version fit on 80 × 74 mm with parts on both sides. Front 60 % full, back 27 %. KiCad 10.0.9 finds no overlapping parts, no shorts, and no pads of two parts closer than 0.5 mm where the 48 V rule asks for it. **Second version, same day: soldered leads instead of the M5 lugs, which are too tall, and three spots corrected by hand.**
+
+**Mistake in the first version, corrected here:** all four transistors were turned the wrong way, their source leads facing away from the bars. The "short current path" I reported wasn't one. Now the sources sit at their bars and the drains face each other in the middle.
 
 ![front](renders/upright-trial-front.png)
 ![back, seen through the board](renders/upright-trial-back.png)
@@ -15,7 +17,7 @@ Red outline: front. Blue: back. Orange: the isolated CAN side. Centres of all ou
 |---|---|---|
 | **Both sides** | fits, with room for tracks | about 70 % of the back is free, but the window behind the transistors has to stay empty |
 | **Large parts** | fit | only the four transistors the mini needs. The other four, for the big robot's pack, have no place here. **So it's a board of its own** |
-| **Current path** | short | plus: lug, 26 mm bar, `Q1`/`Q2`, `Q5`/`Q6`, 56 mm bar, lug. Minus: lug, 7.5 mm bar, both shunts, 7.5 mm bar, lug. All on the front, no part of it through vias |
+| **Current path** | short | plus: lead `J1`, 26 mm bar, `Q1`/`Q2`, `Q5`/`Q6`, 56 mm bar, lead `J3`. Minus: lead `J5` top, 7.5 mm bar, both shunts, 7.5 mm bar, lead `J5` bottom. All on the front, no part of it through vias |
 | **Heat** | small | by hand at 11 A about 0.3 W in the transistors and shunts, at 30 A about 2.2 W, plus under 1 W in copper. A window of 24 × 28 mm behind the transistors is free for a heat pad |
 | **48 V distances** | kept between parts | 0.5 mm between bare pads, 1.4 mm between the CAN side and the pack side. Tracks aren't there yet |
 
@@ -30,20 +32,20 @@ Red outline: front. Blue: back. Orange: the isolated CAN side. Centres of all ou
 
 That leaves about 4 mm for the plate against hot gas, insulation and the heat pad. **Decided (Coordinator): soldered leads instead of lugs, for the mini.** Conditions:
 - **Strain relief,** so that no movement reaches the solder: the lead is clamped to the case or board within 15 mm of the joint, with a small free bend in between.
-- **Hole and copper for 30 A with margin when hot.** Planned: 12 AWG, a plated hole of 2.6 mm with a pad of 6 mm on both sides, joined to its bar. To check at 85 °C: board copper and joint for 40 A.
-- **48 V with a bent strand in mind:** 3 mm of bare board around each pad to any other net, a sleeve over the joint, and a mask ridge or slot between plus and minus.
+- **Hole and copper for 30 A with margin when hot.** Planned: 12 AWG, a plated hole of 3.0 mm with a pad of 6 mm on both sides, joined to its bar. To check at 85 °C: board copper and joint for 40 A.
+- **48 V with a bent strand in mind:** 3 mm of bare board around each pad to any other net (kept in the placement, checked), a sleeve over the joint, and a mask ridge or slot between plus and minus.
 - **Order of work: leads get soldered to the board before the cells are connected.** Goes on the board's print and into the build steps.
 
 ## What isn't good yet
 
-- **`Q2`'s gate resistor sits 19 mm of track away, `Q6`'s 8 mm.** Has to get closer by hand.
-- **The shunts are 47 mm from the measuring chip `U1`,** 40 today. As a pair of its own through the board that should work. multisim has to include it.
-- **The 5 V converter's input capacitors** are spread over 24 mm. Has to be tightened.
+- **Gate resistors: done.** All four sit within 2.5 mm of their gate pin. **The turn-off transistors `Q11` and `Q12` don't yet:** `Q11` is about 14 mm from `Q1`'s gate and 26 from `Q2`'s, `Q12` 5 and 17 mm from `Q5`'s and `Q6`'s. multisim has to say how much track they may have.
+- **The shunts are 43 mm from the measuring chip `U1`,** 40 today. As a pair of its own through the board that should work. multisim has to include it.
+- **The 5 V converter: done.** Both input capacitors sit right at `U7`'s pins 1 and 2 on the same side, the coil beside it.
 - **`U1` and the backup chip `U2` need all 13 cell lines from one plug.** Drawn close together, but the lines cross.
-- **Lights, button and debug plug** aren't placed for hands yet.
-- Fixing: four free corners of 7 × 7 mm. The leads aren't placed.
+- **Lights, button and debug plug: done,** in one row at the bottom edge between the two plugs. Whether the case has an opening there is rose's to say.
+- Fixing: four free corners of 7 × 7 mm. **Leads: `J5` (cells minus, robot minus) and `J3` (robot plus) on the right, seen from the front. `J1` (cells plus) on the left.** So one lead from the cells has to come to the left side.
 
-**How it was done:** large parts by hand, the rest by a program that shortens the connections, outlines from the footprints of KiCad 10.0.9, 0.2 mm between outlines. The two bars are cut to length. Three starts out of five gave a placement without overlaps, so it isn't a lucky one.
+**How it was done:** large parts by hand, the rest by a program that shortens the connections, outlines from the footprints of KiCad 10.0.9, 0.2 mm between outlines. The two bars are cut to length. Two starts out of six gave a placement without overlaps, the other four had one or two parts overlapping. The four large leads leave less spare room than the first version had.
 
 ## The big robot's pack: parked
 
@@ -51,8 +53,8 @@ This board can't carry it. It would need: four more transistors (`Q3`, `Q4`, `Q7
 
 ## Next, in this order
 
-1. rose confirms the inside of the case, with metal walls: **80 × 74 mm of board, 10 mm thick, plus plate and insulation.**
-2. Leads instead of lugs, and the four points above by hand.
+1. *Done:* rose confirmed the case, 83 × 77 mm inside with 1.5 mm metal walls around the board.
+2. *Done:* leads, gate resistors, 5 V converter, lights and button.
 3. multisim: short circuit with the new copper. The old runs don't count here.
 4. Audit. Then the re-route, with the heartbeat and the 3.3 V watch in it.
 

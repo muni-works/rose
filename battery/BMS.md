@@ -162,7 +162,9 @@ The pack never surprises the bus.
     | current | 24.9 / 25.0 A | 27.1 / 27.5 A |
     | 30.7 V reached at | 45 / 38 A | 33 / 29 A |
 
-    **900 W for 0.2 s, the new limit:** set B aged ends at 30.7 V and 29.3 A, new at 31.4 V. **No margin left there;** with set B the head's own cells carry a dip like that, which is why it's allowed. Set A stays at 33.9 V or more. **Both arms jamming during the sit without lowered arm limits (rose: 36.2 A, 1,160 W) doesn't fit:** 26.6 V with set B aged. So nerv has to lower the arms' torque limits before anything moves.
+    **900 W for 0.2 s, the new limit:** set B aged ends at 30.7 V and 29.3 A, new at 31.4 V. **No margin left there;** with set B the head's own cells carry a dip like that, which is why it's allowed. Set A stays at 33.9 V or more. **Both arms jamming during the sit without lowered arm limits (rose: 36.2 A, 1,160 W) doesn't fit:** 26.6 V with set B aged. So nerv lowers the arms' torque limits at the start of the sit and reads them back, 10 to 20 ms (nerv). Then it's about 23.6 A at 32 V. lymb: with the lower limits the arms still get down in 3 to 6 s, simulated.
+
+    **nerv accepts 30.7 V for 0.2 s only with charged cells in the head** (2026-12-22): the head's 48 V switch is at its edge there. Cells empty or missing: 35 V, set A.
 
     30.7 V is where the head's input switch may let go. B was 0.5 V lower before, and an aged pack would have ended at 30.6 V. None of the pack's stops trips: the first needs 27 A for 4.9 s.
   - **Under 10 °C this doesn't hold.** With the guessed 723 mΩ even a full pack gives only about 630 W at 30.7 V. So under 10 °C: no walking, **no getting up and no load on the arms,** and `sit_now` if it gets that cold while standing. Until the resistance is measured in the cold.
@@ -183,6 +185,23 @@ The pack never surprises the bus.
 
 - **The robot should follow within 300 ms.** Frames come every 50 ms. No frame: charging 0 after 100 ms, drawing: sit after 300 ms.
 - **Two new flags in 0x300,** five of its eight are in use. *Proposed:* bit 5 `sit_now`, bit 6 `overload`, bit 7 stays free.
+
+**Open before the robot walks freely (Coordinator, 2026-12-22): the whole robot off instead of one limb**
+- Accepted only while it hangs from its overhead support. nerv opens a limb's port before the pack's earliest trip where it can.
+- **What's left with the planned 35 A stop:** a faulty limb that pulls the total over 31 A. By hand, from 26 A before:
+
+  | total | the pack may open from | nerv's port takes up to 2.4 s |
+  |---|---|---|
+  | 27 to 31 A | 4.9 s | in time |
+  | 33 A | 2.9 s | in time |
+  | 34 A | 2.3 s | **may be too late** |
+  | 36 A | 1.6 s | **may be too late** |
+  | 40 A | 1.0 s | **may be too late** |
+  | 55 A | 0.44 s | **may be too late** |
+
+  **So from about 34 A up.** From 11 A before, walking, the pack waits 2.8 s at 40 A and 1.4 s at 55. How long nerv's port really takes at each current is nerv's to add; the 2.4 s is its worst case.
+- **Two stumbles of 55 A within 3 s, starting from 26 A, trip the pack.** How often that happens in rose's simulation: *asked, number goes here.*
+- **The arms' torque limits have to go down before anything moves.** The Coordinator wants that as a check in nerv's start-up: no confirmed lowering, no start. nerv plans to write and read them back at the start of the sit; the legs don't wait for it. lymb proposes that the low limits always apply. **To settle between them.**
 
 ## 6. CAN protocol (hart-can v0)
 
