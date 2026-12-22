@@ -1,6 +1,6 @@
 # Load box for the 60 V test
 
-It catches the energy if the motor under test doesn't switch off at 60 V. **Paper only: drawn in `loadbox.loon` on 2026-12-22, nothing bought or built, nothing measured. Audit read the circuit on 2026-12-22 at `7338718e`: right, with three changes. They are drawn now, audit still has to pass them.** Numbers from `loadbox.ts` (power and heat), `loadbox-leads.ts` (leads, chatter) and `loadbox-parts.ts` (tolerances, timing).
+It catches the energy if the motor under test doesn't switch off at 60 V. **Paper only: drawn in `loadbox.loon` on 2026-12-22, nothing bought or built, nothing measured. The circuit passed audit on paper on 2026-12-22 at `668b6d02`, the circuit only.** Before anything is bought: the open ratings, fuses, 10 A diode, the clamp's sheet, and Cam's yes. Before it's used: the relay's release time and the box test. Numbers from `loadbox.ts` (power and heat), `loadbox-leads.ts` (leads, chatter) and `loadbox-parts.ts` (tolerances, timing).
 
 **Without it the bus would go past 140 V within 10 ms** (RS00, 46 W on 50 uF). No person and no command is fast enough for that.
 
@@ -98,7 +98,6 @@ The bench supply at 0.2 A, the drive's supply at 48 V. **The drive motor isn't c
 
 ## Open
 
-- **audit has to pass the three changes** (stronger light for the relay, faster relay, S1 empties C21)
 - **Once, after building, before anything else: how long does the relay take to drop?** From Q1 switching off until contacts 13-14 and 23-24 are both open. Pass: under 9 ms, ten times in a row. If not, the signal A_H, B_H has to last longer
 - Not covered by audit: the 43 open ratings (41 when audit read it), clamp, fuses, 10 A diode, the 18 bridge answers. To be closed before anything is bought
 - Sheet of the clamp 1.5KE75CA. Types of the two fuses and the 10 A diode
