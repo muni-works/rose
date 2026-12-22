@@ -231,6 +231,10 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   | back to normal | below 70 °C, starting from the head's real position |
 
   - Reading missing or not plausible (outside -20 to 120 °C, or a jump of more than 10 °C) five times in a row: 0.4 N·m at once, limp after 1 s.
+  - **After any restart of nerv or the motor** (gryp, *proposed*): start at 0.4 N·m and 1 rad/s. Before every enable write `limit_torque` and `limit_spd` and read both back; no match, no enable. The first reading counts at once: from 90 °C no enable (until the bench shows more), no reading counts as hot.
+  - **Normal limits only after three fresh, plausible readings in a row below 70 °C** (about 15 ms). A cold motor needs up to 0.68 N·m to centre the head, so 0.4 is not enough for that.
+  - **Motor restarted by itself:** its answers say "not running", or three answers in a row are missing (about 15 ms). Disable it, forget its limits, start again as above. A restart it reports only once must count too: compare the state in every answer. **Bench:** pull its supply for 1 ms to 1 s and see what it answers.
+  - **The heat estimate starts at the hot end** (as if 80 °C). It may allow normal limits for centring only, for a time gryp still has to give.
   - Stuck sensor: add up current squared with a slow decay; far above the reading counts as hot. Time constant from the bench, on the safe side.
   - **Bench:** does a new `limit_torque` act while the motor is enabled in CSP? The manual doesn't say. **Until shown: limp from 90 °C.**
   - `0x013` to the head every 20 ms: state, real turn and nod angle (layout from nogn, *proposed*).
