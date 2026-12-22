@@ -227,10 +227,10 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 | `U701`, ISM330DHCX | 4.8 V **[D]** | ok | ok |
 | `U9` AP2112K, `U703` 24AA02 | 6.5 V **[D]** | ok | ok |
 | `U20`'s ON pin, `U41`, `U44` | 20 V and more **[D]** | ok | ok |
-| `U702` LTR-303 | 3.8 V **[S]**, supply and data pins | **over** | **over** |
-| `U810` MAX9296A | no public sheet found, maker's site refuses automated access | open | open |
+| `U702` LTR-303 | **not checked.** 3.8 V according to a search result quoting Lite-On's own sheet, which I couldn't open | open | open |
+| `U810` MAX9296A | **not checked,** no public sheet found. Alternative with a public sheet: MAX96716A, also two GMSL2 inputs, not compared yet | open | open |
 
-**None of them has a safety job.** They serve sensors, the cameras, the hub and USB-C. The latch chip and the comparator run from `LATCH_3V` and `TEMP_3V`. The heartbeat chip and both CAN chips sit behind `U44`, which opens at 3.50 to 3.72 V, before `U47`; multisim had 3.73 V there at worst, they take 4.0 V. `U9` survives, so +1V8 stays right until +3V3 is gone. Then ESTOP goes to stop and nerv hears silence. The loudspeaker chips' limit is about 6 V [E, sheet not readable here]; they may die first. **The light sensor may die as well,** and a dead one could block the I²C line it shares.
+**None of them has a safety job.** They serve sensors, the cameras, the hub and USB-C. The latch chip and the comparator run from `LATCH_3V` and `TEMP_3V`. The heartbeat chip and both CAN chips sit behind `U44`, which opens at 3.50 to 3.72 V, before `U47`; multisim had 3.73 V there at worst, they take 4.0 V. `U9` survives, so +1V8 stays right until +3V3 is gone. Then ESTOP goes to stop and nerv hears silence. The loudspeaker chips' limit is about 6 V [E, sheet not readable here]; they may die first. If the light sensor dies, it could block the I²C line it shares.
 - **multisim's own runs** (`9359c4f0`, rose `8d05258`): with `U8` shorted `+3V3` reaches 3.88 V when `U47` opens after 1.2 µs, 4.01 V after 3 µs and 4.14 V after 5 µs, up to 4.29 V with weak capacitors. With `U6` shorted `+5V` reaches 5.90, 6.53 and 7.49 V at worst with 12.6 V in, so 7 V holds up to 3 µs. In front of `U46` 23.6 V at 12.6 V in. The 26.0 V it found need 13.6 V on `V12`, a second fault; the capacitors there are 25 V. **1.2 µs is TI's typical value, so all of it depends on bench row 86.**
 - **Why behind the converter:** in front of it, the input capacitors alone could lift +5V to about 7 V **[C]**.
 - **The output capacitors are 25 V parts now,** three of 22 µF each, because this side rings up to about 22 V in the fault **[C]**.
@@ -258,7 +258,7 @@ The table above comes from my own short calculation, multisim's runs came later.
   | Into the pack, FETs on | 24 to 99 A for up to 16 µs | hart: no damage expected, stay under 150 A |
   | 48 V returns onto the fault | contact 13.99 V at most, 0.9 A into the pack, off by itself within 11 ms, 99 of 99 runs | met |
 
-  **`L1` can't be proven:** the maker's figures end far below 100 A. **Proposed instead: a third clamp, SMC30J13A, beside `D39` and `D47`.** By hand 113 A over three instead of two gives about 0.8 V less **[C]**. multisim is asked for the lowest `L1` it then holds with. Not drawn yet. Costs about 60 mm².
+  **`L1` can't be proven:** the maker's figures end far below 100 A. **Proposed instead: a third clamp, SMC30J13A, beside `D39` and `D47`.** Accepted by the coordinator if multisim's runs hold: lowest `L1`, worst tolerance, hot, **and with one of the three open.** If it holds only with all three intact, it proves nothing against a hidden open clamp. By hand 113 A over three instead of two gives about 0.8 V less **[C]**. multisim is asked for the lowest `L1` it then holds with. Not drawn yet. Costs about 60 mm².
 
   1. The 48 V source is off and stays off without automatic retry, also when 48 V goes and comes back. **Shown for a dead short in `Q15` (table), not yet for 0.1 and 1 Ω, which hart asks for.** After 10 s without 48 V, `Q44` may close again, at most ten times an hour with a pack. hart accepts that if every such closing stays under 15 V, ends by itself and puts 5 A or less into the pack, or more for under 0.1 s. Such a start lifted `V12` to 13.8 V at most in multisim's runs, with everything empty before.
   2. The limits hold over all tolerances, cold and hot. **Not shown** as long as `L1` decides it.

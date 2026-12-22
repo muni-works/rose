@@ -63,7 +63,8 @@
 - Every file, socket and device it needs is open by then. It opens, starts and loads nothing later.
 - No memory allocation, no log call, no system service in the loop.
 - The sit is part of the loop's own program, with its data in memory. So is the request to `U36` for a shutdown.
-- **Open: the graphics part.** If the policy runs there, its driver has to survive a dead disk as well. Unknown until tested. If it doesn't, the policy runs on the processor.
+- **The graphics part may freeze at any time, also after a dead disk, and the loop must not care** (coordinator). The loop never waits for it: it takes the newest finished result if that is fresh enough, otherwise it ends walking with its own simple controller on the processor. No call into the graphics driver from the loop's thread.
+- **If the whole machine hangs, the missing heartbeat stops the robot.**
 
 ## Disk
 
@@ -91,6 +92,7 @@ One missing: the loop ends walking. **A person has to enable again.**
 | | Test | Passes if |
 |---|---|---|
 | 1 | SSD made to fail while the loop runs: driver unbound, then an adapter with a switch in its supply. 20 times each, also while a log is written | no missed count, sit starts within 1.5 s plus the step, head stays on |
+| 1b | **Disk pulled while the robot stands under the support,** motors on, policy running on the graphics part. Then the graphics driver frozen on purpose | the loop keeps counting and sits in order. If the whole machine hangs: `U37` says stop at 40 to 41 ms, nerv acts at 50 ms |
 | 2 | Disk full; file system read-only; a write that hangs for 60 s | the same |
 | 3 | Supervisor killed, stopped, and running wild at full load | end of walking 200 ms later, no missed count |
 | 4 | Loop stopped by a debugger, killed, in an endless loop, sensor plug pulled | no further count in every case; `U37` reports stop at 40 to 41 ms |
@@ -98,11 +100,12 @@ One missing: the loop ends walking. **A person has to enable again.**
 | 6 | Memory filled by another program | that program dies, not the loop |
 | 7 | CAN cable pulled and shorted | count stops, although the loop itself runs |
 
-Tests 1 to 7 first with the motors off, then in the overhead support.
+All tests first with the motors off, then in the overhead support.
 
 ## Open
 
 - **A stop in mid-step still ends in a fall** (accepted for now, walking stays under the support; rose is asked whether nerv could finish a step).
 - Loop, policy and sensors are rose's. rose has to confirm the 20 ms, the split between loop and supervisor, and that the sit can run inside the loop.
 - Which program sends which CAN message (`0x010`, `0x012`) isn't settled. Proposal: only the supervisor's, never the loop's thread.
+- **How the loop sits without the policy:** the simple controller for "finish the step and sit" doesn't exist. rose's to say whether it can.
 - What a dying SSD does to the module's PCIe isn't known. If the module goes down with it, that is a stopped heartbeat, the left column.
