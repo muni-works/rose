@@ -88,8 +88,8 @@ fn charge_starts_again_at_43_degrees_after_a_pause() {
     r.sim.ts1_dk = 2732 + 100;
     assert_eq!(r.run(PAUSE - 100), 0, "cold");
     assert!(r.run(2_000) > 0);
-    // The chip lets go at the same temperature, so it doesn't hold the charge back.
-    assert_eq!(r.sim.dm8(0x929C), 43);
+    // The chip lets go above the firmware's own limit, so it never holds the charge back.
+    assert!(r.sim.dm8(0x929C) > 45 && r.sim.dm8(0x929C) < r.sim.dm8(0x929A));
 }
 
 /// The chip's own temperature stop counts too, when it acts before the firmware has seen more than 45.0 degC.
@@ -273,6 +273,53 @@ fn dead_firmware_opens_the_fets() {
     assert!(r.sim.fets_on());
     r.sim.silence(10);
     assert!(!r.sim.fets_on(), "the charger's own 128 mA can still reach the cells");
+}
+
+/// The chip's own stop is only the backup. Counted on the hottest cell, with the reading 2 degC too low (1 calculated for
+/// the thermistor and its pull-up) and 5 degC between the sensor and the hottest spot (not measured yet).
+#[test]
+fn chip_stops_the_charge_below_the_cells_limit() {
+    const CELL_LIMIT: i16 = 60; // public sheets of the P50B and the P28A: "Ambient Temperature, Charge ... to 60 degC"
+    let r = Rig::new(HEALTHY).boot();
+    assert!(r.sim.chip_stops_charge_at(CELL_LIMIT - 1 - 5 - 2));
+    // It stays clear of the firmware's stop, or the charge FET would open under a walking robot.
+    assert!(!r.sim.chip_stops_charge_at(45 + 5));
+}
+
+/// The firmware dies at 46 degC with the charge still running: the moment before it would have stopped it.
+#[test]
+fn charge_ends_when_the_firmware_dies_at_46_degrees() {
+    let charging = || {
+        let mut r = Rig::new(HEALTHY).boot();
+        r.run(12_000);
+        assert!(r.sim.charge_ma() > 0);
+        r.sim.set_cell_temp(46);
+        assert!(!r.sim.chip_stops_charge_at(46), "the chip's temperature stop doesn't help here");
+        r
+    };
+    // The pack chip opens the FETs, so nothing reaches the cells.
+    let mut r = charging();
+    r.sim.silence(5);
+    assert!(!r.sim.fets_on());
+    // The charger ends it too, without the pack chip's help.
+    let mut r = charging();
+    r.sim.charger_silence(209);
+    assert!(r.sim.charge_ma() > 0, "not by some other way");
+    r.sim.charger_silence(210);
+    assert_eq!(r.sim.charge_ma(), 0);
+    assert!(r.sim.fets_on());
+}
+
+/// While the firmware runs, it stops the charge itself, long before the chip would.
+#[test]
+fn firmware_stops_the_charge_before_the_chip() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(12_000);
+    assert!(r.sim.charge_ma() > 0);
+    r.sim.ts1_dk = 2732 + 451;
+    r.run(20);
+    assert_eq!(r.sim.charge_ma(), 0);
+    assert!(r.sim.fets_on(), "the head keeps running");
 }
 
 #[test]

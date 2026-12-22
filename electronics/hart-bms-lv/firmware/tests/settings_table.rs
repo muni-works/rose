@@ -48,6 +48,8 @@ const MANUAL: &[(u16, &str, usize, bool, i32, i32)] = &[
     (0x9296, "SCDL: Counter Dec Delay", 1, false, 0, 255),
     (0x929A, "OTC: Threshold", 1, true, -40, 120),
     (0x929C, "OTC: Recovery", 1, true, -40, 120),
+    (0x9273, "Protection: Body Diode Threshold", 2, true, 0, 32767),
+    (0x9308, "FET: FET Options", 1, false, 0x00, 0xFF),
     (0x929D, "OTD: Threshold", 1, true, -40, 120),
     (0x929E, "OTD: Delay", 1, false, 0, 255),
     (0x929F, "OTD: Recovery", 1, true, -40, 120),

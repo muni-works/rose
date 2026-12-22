@@ -57,7 +57,7 @@ type Setting = (u16, u16, usize);
 /// Every BQ76952 setting this firmware relies on (addresses: SLUUBY2B Table 13-37).
 /// Discharge levels are for the 2 mOhm shunt and the head pack; the parked 2S pack's still need their own review.
 /// A trip latches: SCD clears itself after 5 s and OCD after 3 s, but their latches (SCDL, OCDL) hold the FETs off.
-const fn settings(p: &PackProfile) -> [Setting; 56] {
+const fn settings(p: &PackProfile) -> [Setting; 58] {
     // The chip is left calibrated for 1 mOhm, so it reads twice the real current.
     let ocd3 = if p.max_discharge_ma > 16_384 { -32_768 } else { -2 * p.max_discharge_ma };
     [
@@ -103,8 +103,14 @@ const fn settings(p: &PackProfile) -> [Setting; 56] {
         (0x9267, 0x56, 1),              // ... on the host watchdog
         (0x926A, 0xE6, 1),              // DSG FET opens on OTD, UTD, OTF, OTINT
         (0x926B, 0xE2, 1),              // DSG FET opens on OCD3, both latches and the host watchdog
-        (0x929A, 45, 1),                // OTC, degC
-        (0x929C, 43, 1),                // OTC recovery
+        // Charging: the firmware stops at 45 degC. This is the backup if it fails, 8 degC below the 60 degC on the cells'
+        // public sheets (P50B, P28A). Another cell: check its sheet first, and go back to 45 until then.
+        (0x929A, 52, 1),                // OTC, degC
+        (0x929C, 48, 1),                // OTC recovery: above 45, so it never holds back a charge the firmware allows
+        // The open charge FET would carry the head's load through its body diode. The chip closes it by itself when the
+        // pack delivers more than this (it reads twice the real current).
+        (0x9308, 0x0D, 1),              // factory value: FETs in series, body diode protection on
+        (0x9273, 50, 2),                // factory value: 25 mA
         (0x92A6, 0, 1),                 // UTC, degC
         (0x92A8, 5, 1),                 // UTC recovery
         // Discharge: the cell's published limit is 60 degC. The long delays give the head time to shut down
