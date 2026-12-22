@@ -1021,9 +1021,12 @@
 [c "C881" "100n 100V" "T1_TRD_P" "T1_MP"]
 [c "C882" "100n 100V" "T1_TRD_M" "T1_MN"]
 ;; 48 V touching a wire of the pair: C881/C882 block it once charged, but the step pushes 8 to 10 uC through, 1 A for 14 us or up to about 17 A for 1 us if L851 saturates [E]. D52 takes that pulse only, so it never gets warm.
-;; ESDS312 (SLVSEG9C): 25 A 8/20 us, 5.6 V at 12 A, 6.5 V at 25 A (typical), 4.5 pF. Between the capacitors and U851, close to U851. U851's MDI pins take 4 V (TI), so this helps but doesn't prove that U851 survives.
+;; ESDS312 (SLVSEG9C): 25 A 8/20 us, 5.6 V at 12 A, 6.5 V at 25 A (typical), 4.5 pF. Between the capacitors and U851, close to U851. U851's MDI pins take 4 V (TI), so this helps but doesn't prove that U851 survives. Part, pins and snapback checked by the audit 2026-12-22.
 [part "D52" "nxhat:ESDS312" "ESDS312DBVR" "Package_TO_SOT_SMD:SOT-23-5" #["1" "GND" "2" "GND" "3" "GND" "4" "T1_TRD_P" "5" "T1_TRD_M"]]
-[cfp "C958" "GCM21BD70J226ME36L 22u 6.3V X7T" C0805 "+3V3_S2" "GND"]   ;; if U851 dies and passes the pulse on: 10 uC into about 10 uF real would lift +3V3_S2 by 1 V, over U37's 4.0 V. With this about 0.4 V [E] (nerv's check)
+;; C958, C959: if U851 dies and passes the pulse on, 10 uC may lift +3V3_S2 by 0.4 V at most, U37 takes 4.0 V. That needs 25 uF real: about 10 are there, so 15 from these two, 34 % of their value at 3.3 V.
+;; Two because Murata's curve isn't read yet (site refuses automated access). One is enough if it keeps 15 uF.
+[cfp "C958" "GCM21BD70J226ME36L 22u 6.3V X7T" C0805 "+3V3_S2" "GND"]
+[cfp "C959" "GCM21BD70J226ME36L 22u 6.3V X7T" C0805 "+3V3_S2" "GND"]
 [part "L851" "nxhat:CMC_4" "DLW32MH201XK2" "nxhat:CMC_Murata_DLW32MH" #["1" "T1_MP" "2" "T1_MN" "4" "T1_P" "3" "T1_N"]]
 [r "R879" "1k 1%" "T1_P" "T1_CM"]
 [r "R880" "1k 1%" "T1_N" "T1_CM"]
@@ -2461,4 +2464,5 @@
 [EcadPlace "C958" 40.00 -510.00 0.0]
 [EcadPlace "D53" 50.00 -510.00 0.0]
 [EcadPlace "R1043" 60.00 -510.00 0.0]
+[EcadPlace "C959" 70.00 -510.00 0.0]
 ;; ---- end placement
