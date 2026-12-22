@@ -1,0 +1,41 @@
+//! What a power limit on the neck motors' supply guarantees on the desk. By hand figures, nothing measured.
+//! rustc -O -o /tmp/desk tools/desk_neck_model.rs && /tmp/desk
+//! Winding: 7 W per (Nm)^2 at 125 C and 10 % high, from 2.72 ohm between two wires (RobStride, by gryp, #234) [D/C].
+//! Head 0.01 kg m^2 and finger 20 N per mm are hart's guesses (HEAD_LFP.md 6b) [E]. Capacitors 300 uF per motor assumed [E].
+//! Worst program: any constant torque up to 5.5 Nm for as long as the energy lasts. The motor uses its capacitors down to 0 V.
+const NOM: f64 = 7.0 / 1.1 / 1.393; // 25 C, nominal
+const COLD: f64 = NOM * 0.9 * 0.941; // 10 C and 10 % low: most torque per watt
+const WARM: f64 = NOM * 1.1 * 1.138; // 60 C and 10 % high: what a real move needs
+const J: f64 = 0.01; const FINGER: f64 = 20e3; const TOP: f64 = 5.5;
+fn stall(p: f64) -> f64 { (p / COLD).sqrt().min(TOP) }
+/// Highest force on a finger at `r`, touched at `w0` rad/s. `e` J in the capacitors, `p` W from the supply, `g` Nm of the head's own weight pushing the same way.
+fn peak(p: f64, e: f64, w0: f64, r: f64, g: f64) -> f64 {
+    let mut worst: f64 = 0.0;
+    for i in 0..=110 {
+        let want = stall(p).max(0.05 * i as f64);
+        let (mut x, mut w, mut e, dt) = (0.0, w0, e, 1e-5);
+        while w > 0.0 {
+            let need = COLD * want * want + want * w;
+            let t = if e > 0.0 { e -= (need - p).max(0.0) * dt; want } else { let b = w; ((b * b + 4.0 * COLD * p).sqrt() - b) / (2.0 * COLD) };
+            w += (t + g - FINGER * x * r) / J * dt; x += w * r * dt; worst = worst.max(FINGER * x);
+        }
+    }
+    worst
+}
+/// Highest speed after the cut-off has opened the supply, only from the capacitors, nothing in the way. `tau` s: how fast a resistor empties them, 0 = none.
+fn after(e0: f64, w0: f64, tau: f64) -> f64 {
+    (1..=110).map(|i| { let t = 0.05 * i as f64; let (mut w, mut e, dt) = (w0, e0, 1e-5);
+        while e > e0 * 1e-4 { e -= (COLD * t * t + t * w) * dt + if tau > 0.0 { 2.0 * e / tau * dt } else { 0.0 }; w += t / J * dt; } w }).fold(0.0, f64::max)
+}
+fn main() {
+    let deg = std::f64::consts::PI / 180.0; let cap = |uf: f64, v: f64| 0.5e-6 * uf * v * v; let w = 40.0 * deg;
+    println!("W per (Nm)^2: cold {COLD:.1}, warm {WARM:.1}");
+    println!("standing still, at most, cold:"); for p in [1.0, 1.5, 2.0, 3.0, 5.0, 6.0, 15.0, 45.0] { println!("  {p:>4} W  {:.2} Nm", stall(p)); }
+    println!("needed at the winding, warm, 40 deg/s, and what that power can do cold and standing still:");
+    for (n, t) in [("turn 0.35 Nm", 0.35), ("nod up, 0.32 weight + 0.1", 0.42), ("nod up, half the weight balanced", 0.26), ("nod up with a 0.4 Nm ring", 0.82)] { let p = WARM * t * t + t * w; println!("  {n}: {p:.1} W -> {:.2} Nm; with 0.5 W of uncertainty in the electronics {:.2}", stall(p), stall(p + 0.5)); }
+    println!("turn, touched at 40 deg/s. N steady / peak at 100 and 60 mm:");
+    for p in [1.5, 3.0] { for (uf, v) in [(0.0, 20.0), (300.0, 20.0), (300.0, 48.0)] { let e = cap(uf, v); println!("  {p} W, {uf} uF {v} V: {:.0}/{:.0}  {:.0}/{:.0}", stall(p) / 0.1, peak(p, e, w, 0.1, 0.0), stall(p) / 0.06, peak(p, e, w, 0.06, 0.0)); } }
+    println!("nod down, weight 0.32 Nm helps. N steady / peak at 80 and 55 mm:");
+    for p in [1.0, 1.5, 2.0, 5.0] { for (uf, v) in [(0.0, 20.0), (300.0, 20.0), (300.0, 48.0)] { let e = cap(uf, v); let s = stall(p) + 0.32; println!("  {p} W, {uf} uF {v} V: {:.0}/{:.0}  {:.0}/{:.0}", s / 0.08, peak(p, e, w, 0.08, 0.32), s / 0.055, peak(p, e, w, 0.055, 0.32)); } }
+    println!("speed after a cut-off at 40 deg/s, from the motor's own 300 uF, deg/s:"); for v in [20.0, 48.0] { println!("  {v} V: nothing empties them {:.0}, emptied with 1 ms {:.0}, 3 ms {:.0}", after(cap(300.0, v), w, 0.0) / deg, after(cap(300.0, v), w, 1e-3) / deg, after(cap(300.0, v), w, 3e-3) / deg); }
+}
