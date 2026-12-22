@@ -148,15 +148,15 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 
 | Short blinks | On the label | What to do, also on the label | Reasons (nerv's list) |
 |---|---|---|---|
-| 1 | Stop button | Check the plug, press stop, do the press test. Still there: switch off, don't use the robot | press test missing or older than 4 hours, a contact open, plug loose (brief openings pile up), R188 shorted, foreign voltage, latch or backup timer test failed |
+| 1 | Stop button | Press stop. Check the stop cable's plug at the support frame, then do the press test. Still there: switch off, don't use the robot | press test missing or older than 4 hours, a contact open, plug loose (brief openings pile up), R188 shorted, foreign voltage, latch or backup timer test failed |
 | 2 | USB cable plugged in | Unplug the USB cable | USB power seen |
 | 3 | Battery | Switch off. Check the battery's charge and temperature before you charge it. Still there: don't use it | too high, too low, too cold, battery warning, breaker tripped, precharge failed |
-| 4 | Brake | Switch off. Check the brake board's two plugs | board silent or unplugged, channel failed, limb diode shorted or open |
-| 5 | Wiring or motor | Switch off. Don't use the robot until the fault is found | nerv's 5 V too low at the press test, frame reading, port tripped, neck, CAN timeout, motor or torc missing, current limits |
-| 6 | Panel or cooling | Let it cool down. Check the fan | its 3.3 V, fan, too hot, temperature sensor |
-| 7 | Head | Writing a new system? Let it finish first. Otherwise switch off and on once. Still there: head needs service | head doesn't start; module has no power (wrong module or fault) |
-| no light at all | Panel | Switch off. Check the panel's cable | no 5 V, or panel dead |
-| one short flash every 2 s, no long blink | No contact with nerv | Switch off. Check the panel's cable | cable, or nerv not running |
+| 4 | Brake | **Robot cold? Leave it in a warm room for 3 hours, then start again.** Not cold, or same code when warm: don't use the robot. Switch off, unplug the battery, wait 10 minutes, have the brake board and its two plugs checked | capacitors too cold or worn (58 % on `BRK_STAT`, only before a start), board silent or unplugged, channel failed, limb diode shorted or open |
+| 5 | Wiring or motor | Switch off. Don't use the robot. Have it checked, battery unplugged first | nerv's 5 V too low at the press test, frame reading, port tripped, neck, CAN timeout, motor or torc missing, current limits |
+| 6 | Panel or cooling | Switch off, let it cool down. Nothing may cover the air openings. Still there: have the fan checked, battery unplugged first | its 3.3 V, fan, too hot, temperature sensor |
+| 7 | Head | Writing a new system? Let it finish first. Otherwise look at the yellow light at the back of the head. **1 flash:** check the robot's battery. Robot in its support, press stop, switch off, unplug the battery, wait 10 minutes. Push the neck plug in firmly, plug the battery in, switch on, wait 1 minute. **Still 1 flash:** service. **2 or more:** service. **No light:** switch off and on once. Still there: service | head doesn't start; module has no power (wrong module or fault) |
+| no light at all | Panel | Is the battery on? Then switch off, don't use the robot. Have the panel's cable checked, battery unplugged first | no 5 V, or panel dead |
+| one short flash every 2 s, no long blink | No contact with nerv | Switch off, don't use the robot. Have the panel's cable checked, battery unplugged first | cable, or nerv not running |
 
 **Switching off, accepted by the coordinator, not programmed:** hold the button for 3 s. The robot puts its feet side by side, sits down, switches the motors off, then the head shuts down. Letting go earlier cancels it. If it can't sit, it holds and calls for help. There's no hard cut after a longer hold; the stop button is there for that. nerv itself stays on until the pack is off. Text next to the button, proposed: "HOLD 3 S TO SIT DOWN AND SWITCH OFF". **Not on the panel before nerv's firmware can do it, or covered until then** (nerv, 2026-12-22).
 
@@ -164,7 +164,13 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 
 **A short press while the motors are enabled must do nothing** (coordinator). nerv has drawn the circuit for it: then a press does nothing, even with a brake board fault or the pack above 51.8 V. **Drawn in nerv `6d532348`, signed by audit on paper (`11e4c4d8`), not tested.** It ignores a press only while both stop latches are armed. On the board as it was before, a press with a brake board fault stops the robot at once and it drops. So until the bench has shown it (nerv's test 30), the robot runs only under the overhead support and the warning stays on the panel.
 
-Decided: these seven codes and no display (code 7: coordinator and nerv, 2026-12-22). **Seven is the limit:** nobody counts further, so anything new shares one of them. Code 7 covers two of nerv's messages, "Head doesn't start" and "Module has no power". For service only: open the head and look at the light inside. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
+**Rule for every text: nobody is sent to a plug or board inside the robot** (coordinator, 2026-12-22). "Switch off" alone doesn't make them safe. The person who checks them unplugs the battery, waits 10 minutes and measures first. The 10 minutes are brake's figure for the brake board. For nerv they're enough by nerv's sum (`VALUES.md`, `99fcb679`), as long as the motors of one limb hold at most about 6.5 mF, or 1.2 mF if that port's bleed resistor is open. The motors aren't measured yet. **Nobody relies on this label before both are measured on the bench: the 10 minutes on the finished robot, and the capacitance of each limb's motors** (coordinator). **The second board, with this panel's converter, needs its own bleed resistor** before the 10 minutes hold there. The user only touches the stop cable's plug at the frame (5 V, with stop pressed) and the USB cable (5 V). rose's condition for the rear hatch: the USB socket sits in its outer face or has a closed wall behind it, so nobody reaches inside. The neck plug in code 7 only after the battery is unplugged and 10 minutes have passed.
+
+**Code 4 shares two things** (brake, nerv): cold or worn capacitors, which aren't a defect at first, and real faults. The computer and the head say "Brake cold or worn: no start". The 3 hours are provisional, for -10 C in a 20 C room (brake, rough guess, to be measured with the finished chest). Trying sooner does no harm, the board just refuses again.
+
+**Code 4 never tells the user to touch the brake board's plugs** (brake, 2026-12-22). Switching off isn't enough: they stay live as long as the battery is plugged in. After that the capacitors hold dangerous voltage for about 4 minutes, and it takes over 5 minutes until they're below 5 V (calculated, not measured). Whoever checks the plugs first measures the brake bus: below 5 V.
+
+Decided: these seven codes and no display (code 7: coordinator and nerv, 2026-12-22). **Seven is the limit:** nobody counts further, so anything new shares one of them. Code 7 covers two of nerv's messages, "Head doesn't start" and "Module has no power". **Code 7 sends the user to the head's own yellow light** (`D70`; nogn agreed to the text 2026-12-22, from circuit and models, not measured), because a head without a pack can't speak. By nogn's plan it flashes once while the head waits, for a loose plug, a pause or a low robot battery, and 2 to 5 times for faults that only service clears. **The neck plug is never pushed in with 48 V on it, and a user never opens the service cover** (coordinator, 2026-12-22). So the light has to be visible from outside: nogn plans a light guide, its place is open. **"Switch off" isn't enough here** (nerv, from the circuit, `99fcb679`): the neck plug stays live with stop pressed, after the 3 s hold, and with the pack switched off if the pack's own switch has failed. One stuck control line on nerv, `P5_EN`, also keeps it live. **1 minute is enough** (nogn): with a real fault all three starts are over after about half a minute. Only an unsteady 48 V keeps it at 1 flash for longer, and that's service too. Following the text doesn't use up a healthy head's three starts. The head's side of the plug is under 5 V within 3 s. **With one part failed (`Q3`), the head's own pack puts 7 to 11 V on the plug** while that pack is on: no metal across its pins. nogn proposes a second switch against it. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
 
 **Service state, for writing a new system into the head** (nogn, nerv; coordinator agreed 2026-12-22; not programmed, not tested). A head that's being written sends no heartbeat, so nerv would restart it. Here nerv leaves it on. nerv owns the rule, see its `FIRMWARE.md` ("Service state").
 - **Start:** motors off, robot on its support. Hold the power button while switching the pack on, until the two beeps. nerv reads the contact through this board: pressed in every fresh reading, from the first valid one until 10 s after power-up. **No panel, no service state.**
@@ -194,7 +200,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 - **While running:** nerv counts it as "panel lost" after 2 s. Arms down, no new movements, controlled sit 10 s later. This board can't warn, so **the warning has to come from the head.** Its speaker isn't built yet: until then the only sign is the dark light and the robot sitting down. So a person watches it, under the overhead support.
 - **If the 5 V comes back:** the board starts with lights and sounder off, and the red flash runs until nerv has written all settings again. A sit that has started is finished anyway (nerv takes that into its firmware notes).
-- **At start:** no light at all means "Switch off. Check the panel's cable", printed on the label.
+- **At start:** no light at all means "Is the battery on? Then switch off, don't use the robot", printed on the label.
 - **Too low, not gone:** the 3.3 V reading below 3.0 V or a slow blower reports it.
 
 **Can this board disturb the power button's wire?** Calculated, not measured:
@@ -265,12 +271,17 @@ Agreed with the coordinator. None of it is written yet.
 - [x] Its size: LM5164, at least 1.04 A, own cut-off (coordinator)
 - [ ] Converter drawn, with highest voltage in use and in a fault, current limit and start-up order
 
+**The second board, with this panel's 5 V converter** (moved off nerv, not drawn)
+- [ ] Bleed resistor on its 48 V side, proposed: two of 220k side by side, so one open one doesn't matter. Then the 10 minutes on the label hold there too
+- [ ] `U56`, the limit for this panel: the TPS2553**-1**, proposed. A shorted panel cable then switches it off after about 7.5 ms, until the pack is off and on again. The plain type gets hot, up to about 3.3 W beside nerv, and tries again and again. nerv can't switch it off there. Charging this board's capacitors takes about 1 ms, so a normal start shouldn't trip it: to be tested, cold too
+
 **From audit**
 - [x] A shorted blower, a shorted plug or a broken return wire doesn't disturb the power button, the stop contacts or the lights: true on paper **with the panel's own converter, not with today's**
 - [ ] The new converter once nerv has drawn it: highest voltage in a fault, start-up, short in this board's cable
 - [x] The resistor ahead of the button sense input, on paper
 - [ ] Lights: the colour choice has to include blue, for the three start signs
 - [ ] Bench: are the start tones and the "press start now" beeps clearly audible at the stop box, chest closed, blowers at full speed? Can nobody mistake the two quick beeps for the long tones? Is the light readable there, from behind and from the side?
+- [ ] Bench, before anyone relies on the label: battery unplugged from a running and from a switched-off robot, then the time until every plug and board is below 5 V, with one bleed resistor open too. And the capacitance of each limb's motors, against the 6.5 mF
 - [ ] Bench: short a blower's plug while it runs. Watch this board's 5 V and 3.3 V, BTN_PWR and the lights. The limiter needs about 2 us, the current is higher until then
 
 **Before an order review**
