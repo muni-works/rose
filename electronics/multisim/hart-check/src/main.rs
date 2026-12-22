@@ -1,16 +1,21 @@
 //! hart-bms-hv power path: short circuit, overvoltage latch. Built from the loon netlist.
 //! Every number it prints is predicted.
+mod clamps;
 mod loon;
+mod lv;
+mod pins;
+mod rules;
 use std::collections::BTreeMap;
 use vcad_ecad_sim::circuit::board::{Board, BoardBuilder};
 use vcad_ecad_sim::circuit::margin::{Recorder, Sample, SoaLine, Stress};
 use vcad_ecad_sim::circuit::power::{ClampModel, MlccModel, PowerDevice, SwitchModel};
+use loon::pin;
 use vcad_ecad_sim::circuit::{BjtModel, Device, MosfetModel, Polarity};
 
 #[derive(Clone)]
 struct Opt {
     max: bool, r: f64, l: f64, cell: f64, pack: f64, delay: f64, tj: f64, slow: bool, beta: f64, r_afe: f64,
-    step: f64, run: String, on: f64, load: f64, tvs: f64, slow_at: String, open: String, count: Option<f64>, vth: f64, fw: f64, extra: f64, leak: f64, hv: bool, level: f64, nf: usize, aq: f64, filt: f64, acc: f64, cut: bool, pull: f64, vfd1: f64, set: BTreeMap<String, f64>, trace: Option<(f64, f64, f64)>,
+    step: f64, run: String, on: f64, load: f64, tvs: f64, slow_at: String, open: String, count: Option<f64>, vth: f64, fw: f64, extra: f64, leak: f64, hv: bool, level: f64, nf: usize, aq: f64, acc: f64, pull: f64, vfd1: f64, dv: f64, dr: f64, dl: f64, dn: f64, lead: f64, old: String, charge: f64, drop: bool, up: f64, s33: std::cell::Cell<usize>, dc: f64, mis: f64, v33: f64, q7: bool, set: BTreeMap<String, f64>, trace: Option<(f64, f64, f64)>,
 }
 
 struct Fet { id: usize, body: usize, d: String, s: String, g: String, soa: Recorder, e: f64, i: f64, v: f64, vlin: f64, w: f64, t_lin: f64, foster: [f64; 5], hot: f64, vgs: (f64, f64), ea: f64, hv: bool }
@@ -35,46 +40,80 @@ fn soa_hv() -> Vec<SoaLine> {
 }
 fn lines(hv: bool) -> Vec<SoaLine> { if hv { soa_hv() } else { soa() } }
 
-struct Sim { b: Board, fets: BTreeMap<String, Fet>, clamps: Vec<(String, usize, String, String, f64, f64, f64)>, bolt: usize, dsg: [usize; 2], chg: [usize; 2], count: usize, t: f64, tj: f64, shunt: f64, peak_i: f64, next: f64, trace: Option<(f64, f64, f64)>, fw: Option<usize>, fw_i: (f64, f64), bad: Vec<String> }
+struct Sim { cold: bool, b: Board, u: Chips, unseen: Vec<String>, charger: usize, clear: usize, pd: [usize; 2],  fets: BTreeMap<String, Fet>, clamps: Vec<(String, usize, String, String, f64, f64, f64)>, bolt: usize, dsg: [usize; 2], chg: [usize; 2], count: usize, t: f64, tj: f64, shunts: Vec<usize>, peak_i: f64, next: f64, trace: Option<(f64, f64, f64)>, bjts: Vec<(String, String, String, bool, f64)>, low: Vec<(&'static str, String, f64, f64)>, fw: Option<usize>, fw_i: (f64, f64), bad: Vec<String> }
+
+/// Nets at the chip pins these runs drive or read, found by pin number, never by net name.
+struct Chips { bat: String, chg: String, dsg: String, ld: String, pack: String, pdsg: String, srp: String, srn: String, cout: String, ovp_afe: String, ovp_mcu: String, lat_mcu: String, buck: String, buck_en: String }
+impl Chips {
+    fn new(p: &[loon::Part]) -> Self {
+        let u1 = |n| pin(p, "U1", n);
+        Chips { bat: u1("47"), chg: u1("45"), dsg: u1("43"), ld: u1("41"), pack: u1("42"), pdsg: u1("39"), srp: u1("18"), srn: u1("20"), ovp_afe: u1("29"),
+            cout: pin(p, "U2", "22"), ovp_mcu: pin(p, "U3", "10"), lat_mcu: pin(p, "U3", "12"), buck: pin(p, "U7", "2"), buck_en: pin(p, "U7", "3") }
+    }
+}
+
+/// Parts the power runs leave out: cell taps, logic, supplies. `run=pins` covers most of them at rest.
+fn quiet(r: &str) -> bool {
+    let n: u32 = r[1..].parse().unwrap_or(0);
+    match r.as_bytes()[0] {
+        b'R' => matches!(n, 10..=22 | 26 | 41..=56 | 61..=73 | 91..=98),
+        b'C' => matches!(n, 10..=21 | 23..=59 | 64..=73),
+        b'D' => matches!(n, 2..=5 | 24),
+        b'Q' => matches!(n, 17 | 18 | 23),
+        b'U' | b'L' | b'F' | b'T' | b'J' | b'Y' | b'S' | b'B' | b'#' => true,
+        _ => false,
+    }
+}
 
 fn build(o: &Opt, parts: &[loon::Part]) -> Sim {
+    let u = Chips::new(parts);
     let mut b = BoardBuilder::new(&[], vec![], "B_NEG").unwrap();
     let mut fets = BTreeMap::new();
     let mut clamps = vec![];
     let diode = |b: &mut BoardBuilder, a: &str, k: &str, m: ClampModel| { let (a, k) = (b.net(a), b.net(k)); b.add(Device::Power(PowerDevice::Clamp { a, k, model: m })) };
     let zener = |v: f64, r: f64| ClampModel { v_br: v, i_test: 2e-3, r_br: r, v_f0: 0.7, r_f: 1.0 };
     let cap = |b: &mut BoardBuilder, p: &str, n: &str, c: f64| { let (p, n) = (b.net(p), b.net(n)); b.add(Device::Capacitor { p, n, c }) };
-    let keep = |r: &str| { // the parts these runs need; the rest of the board is left out
-        let n: u32 = r[1..].parse().unwrap_or(0);
-        match r.as_bytes()[0] { b'R' => matches!(n, 2..=3 | 23 | 25 | 30..=39 | 77..=90), b'C' => matches!(n, 22 | 60..=62), b'D' => matches!(n, 1 | 7..=10 | 12..=23), b'Q' => matches!(n, 1..=8 | 11..=16), _ => false }
-    };
-    let left: Vec<&str> = parts.iter().map(|p| p.refdes.as_str()).filter(|r| matches!(r.as_bytes()[0], b'Q' | b'D' | b'R' | b'C' | b'U' | b'L' | b'F') && !keep(r)).collect();
-    println!("  not modelled, so a fault there cannot be seen: {}", left.join(" "));
-    let mut shunts = 0.0;
+    let keep = |r: &str| !quiet(r);
+    let unseen: Vec<String> = parts.iter().map(|p| p.refdes.clone()).filter(|r| quiet(r) && matches!(r.as_bytes()[0], b'Q' | b'D' | b'R' | b'C' | b'U' | b'L') || o.open == *r).collect();
+    let mut bad: Vec<String> = vec![];
+    let mut shunts = vec![];
+    let mut fw = None;
+    let mut bjts = vec![];
     for p in parts.iter().filter(|p| keep(&p.refdes)) {
         let r = p.refdes.as_str();
-        let pin = |n: &str| p.pins[n].as_str();
+        let pin = |n: &str| p.pins.get(n).map_or("#nowhere", |x| x.as_str());
         if !o.max && ["Q3", "Q4", "R32", "R33"].contains(&r) { continue }
         if o.nf == 2 && ["Q7", "Q8", "R36", "R37"].contains(&r) { continue }
         if o.open == r { continue }
         match r.as_bytes()[0] {
-            b'R' if r == "R2" || r == "R3" => shunts += 1.0 / 1e-3,
+            // Kelvin shunt: 1 and 4 carry the current, 2 and 3 are taps beside them.
+            b'R' if p.pins.contains_key("4") => {
+                let n = ["1", "2", "3", "4"].map(|x| b.net(pin(x)));
+                shunts.push(b.add(Device::Resistor { p: n[0], n: n[3], r: loon::number(&p.value).unwrap_or(1e-3) }));
+                b.add(Device::Resistor { p: n[0], n: n[1], r: 0.01 }); b.add(Device::Resistor { p: n[3], n: n[2], r: 0.01 });
+            }
             b'R' => {
                 let slow = o.slow && r[1..].parse::<u32>().ok() == o.slow_at[1..].parse::<u32>().ok().map(|n| n + 29);
-                let a = if r == "R78" && o.cut { "#cutd" } else { pin("1") };
+                let a = pin("1");
                 let (a, c) = (b.net(a), b.net(pin("2")));
                 b.add(Device::Resistor { p: a, n: c, r: o.set.get(r).copied().unwrap_or_else(|| loon::number(&p.value).unwrap()) * if slow { 2.0 } else { 1.0 } });
             }
-            b'C' => { let c = loon::number(&p.value).unwrap() * if r == "C60" { 1.0 } else { 0.5 }; cap(&mut b, pin("1"), pin("2"), c); }
+            b'C' => { let c = o.set.get(r).copied().unwrap_or_else(|| loon::number(&p.value).unwrap()) * if p.value.contains("100V") { 0.5 } else { 1.0 }; // 100 V ceramics lose about half at 50 V
+ cap(&mut b, pin("1"), pin("2"), c); }
             b'D' => {
                 let v = &p.value;
+                if v.contains("BAS21") && o.old.split(',').any(|x| x == r) { let id = diode(&mut b, pin("2"), pin("1"), ClampModel::rectifier(0.7, 1.5)); clamps.push((r.to_string(), id, pin("2").to_string(), pin("1").to_string(), 0.0, 0.0, 0.0)); continue }
+                if v.contains("BAS21") || v.contains("BAS16") { let id = small_diode(&mut b, pin("2"), pin("1"), o.tj, o.dc, if r == "D33" { o.mis } else { 0.0 }); clamps.push((r.to_string(), id, pin("2").to_string(), pin("1").to_string(), 0.0, 0.0, 0.0)); continue }
                 let m = if v.contains("SMDJ51A") { ClampModel::tvs(56.7 + o.tvs, 1e-3, 82.4 + o.tvs, 60.7) }
                     else if v.contains("SMDJ58A") { ClampModel { r_f: o.vfd1, ..ClampModel::tvs(67.8, 1e-3, 93.6, 32.1) } }
-                    else if v.contains("16V") { zener(16.0, 10.0) } else if v.contains("C75") { zener(75.0, 60.0) } else if v.contains("C68") { zener(68.0, 60.0) }
+                    else if v.contains("16V") { zener(16.0, 10.0) } else if v.contains("15V") { zener(15.0, 30.0) } else if v.contains("STPST80H100") { ClampModel::rectifier(o.dv, o.dr / o.dn) } else if v.contains("C75") { zener(75.0, 60.0) } else if v.contains("SMF60A") { ClampModel::tvs(66.7, 1e-3, 96.8, 2.1) } else if v.contains("C68") { zener(68.0, 60.0) }
                     else if v.contains("4148") { ClampModel::rectifier(0.6, 1.0) } else if v.contains("ES1D") { ClampModel::rectifier(0.7, 0.1) }
-                    else if v.contains("BAS21") { ClampModel::rectifier(0.7, 1.5) } else { panic!("{r} {v}") };
+                    else { bad.push(format!("FAIL {r}: no model for \"{v}\"")); continue };
                 let (k, a) = (pin("1"), pin("2"));
+                // The freewheel diode's leads and traces, which the file cannot give.
+                let k = if v.contains("STPST80H100") { let (x, y) = (b.net("#dl"), b.net(k)); b.add(Device::Inductor { p: x, n: y, l: o.dl / o.dn }); b.add(Device::Resistor { p: x, n: y, r: 100.0 }); "#dl" } else { k };
                 let id = diode(&mut b, a, k, m);
+                if v.contains("STPST80H100") { fw = Some(id); }
                 if v.contains("1N4148") { cap(&mut b, a, k, 3e-12); }
                 clamps.push((r.to_string(), id, a.to_string(), k.to_string(), 0.0, 0.0, 0.0));
             }
@@ -103,9 +142,23 @@ fn build(o: &Opt, parts: &[loon::Part]) -> Sim {
                 b.add(Device::Power(PowerDevice::Mlcc { p: din, n: sn, model: MlccModel { c0: 1e-8, c_inf: 1.5e-9, v_half: 10.0 } }));
                 fets.insert(r.to_string(), Fet { id, body, d: di, s, g: gi, soa: Recorder::new(Stress::Soa { lines: lines(hv) }), e: 0.0, i: 0.0, v: 0.0, vlin: 0.0, w: 0.0, t_lin: 0.0, foster: [0.0; 5], hot: 0.0, vgs: (0.0, 0.0), ea: 0.0, hv });
             }
+            b'Q' if p.value.contains("ZXMP10A13F") => {
+                let (g, s, d) = (pin("1"), pin("2"), pin("3"));
+                let ids = (b.net(d), b.net(g), b.net(s));
+                b.add(Device::Mosfet { d: ids.0, g: ids.1, s: ids.2, model: MosfetModel { kp: 0.14, vt0: -3.0, lambda: 0.0, polarity: Polarity::P } });
+                diode(&mut b, d, s, ClampModel::rectifier(0.7, 0.3));
+                cap(&mut b, g, s, 130e-12); cap(&mut b, g, d, 12e-12);
+            }
+            b'Q' if p.value.contains("2N7002") => {
+                let (g, s, d) = (b.net(pin("1")), b.net(pin("2")), b.net(pin("3")));
+                b.add(Device::Mosfet { d, g, s, model: MosfetModel { kp: 0.2, vt0: 1.8, lambda: 0.0, polarity: Polarity::N } });
+                diode(&mut b, pin("2"), pin("3"), ClampModel::rectifier(0.7, 1.0)); cap(&mut b, pin("1"), pin("2"), 40e-12);
+            }
+            b'Q' if !["FMMT593", "MMBT5401", "MMBT5551"].iter().any(|m| p.value.contains(m)) => bad.push(format!("FAIL {r}: no model for \"{}\"", p.value)),
             b'Q' => {
                 let npn = p.value.contains("NPN");
                 let (bn, e, c) = (pin("1"), pin("2"), pin("3"));
+                bjts.push((r.to_string(), bn.to_string(), e.to_string(), npn, 0.0));
                 let beta = if p.value.contains("FMMT") { o.beta } else { 60.0 };
                 let model = BjtModel { is: if p.value.contains("FMMT") { 1e-13 } else { 1e-14 }, beta_f: beta, beta_r: 2.0, polarity: if npn { Polarity::N } else { Polarity::P } };
                 let ids = (b.net(c), b.net(bn), b.net(e));
@@ -117,46 +170,42 @@ fn build(o: &Opt, parts: &[loon::Part]) -> Sim {
     }
     // Cells, wiring, load.
     let (v0, v1, bf, pp, pn, x) = (b.net("#cells"), b.net("#c1"), b.net("B_FUSED"), b.net("PACK_POS"), b.net("PACK_NEG"), b.net("#l1"));
-    let cells = b.add(Device::VSource { p: v0, n: 0, v: o.pack });
-    let _ = cells;
-    let r_sh = 1.0 / shunts;
+    b.add(Device::VSource { p: v0, n: 0, v: o.pack });
+    let r_sh = 0.5e-3;
     let r_load = (0.12 * o.r).max(1e-3);
     let r_cell = o.r - r_load - r_sh;
     b.add(Device::Resistor { p: v0, n: v1, r: r_cell });
     b.add(Device::Inductor { p: v1, n: bf, l: o.l * o.cell });
     b.add(Device::Inductor { p: pp, n: x, l: (o.l * (1.0 - o.cell)).max(1e-9) });
     let bolt = b.add(Device::Resistor { p: x, n: pn, r: o.load });
-    let y = b.net("#sh");
-    b.add(Device::Resistor { p: pn, n: y, r: r_sh });
-    let shunt = b.add(Device::VSource { p: y, n: 0, v: 0.0 });
-    let mut fw = None;
+    if o.v33 >= 0.0 { let k = b.net("+3V3"); o.s33.set(b.add(Device::VSource { p: k, n: 0, v: if o.up >= 0.0 { 0.0 } else { o.v33 } })); }
+    // A charger on the output, off (1 MOhm) unless a run asks for it.
+    let (cv, ci) = (b.net("#charger"), pp);
+    b.add(Device::VSource { p: cv, n: pn, v: o.pack + 3.0 });
+    let charger = b.add(Device::Resistor { p: cv, n: ci, r: 1e6 });
+    // TP4 to TP5, open until the latch is cleared by hand.
+    let clear = { let (a, c) = (b.net(&pin(parts, "TP4", "1")), b.net(&pin(parts, "TP5", "1"))); b.add(Device::Resistor { p: a, n: c, r: 1e9 }) };
+    // Buck input current, about 1.3 W, and the logic pins that watch the latch.
+    for (net, r) in [(&u.buck, 1.8e3), (&u.buck_en, 1e6), (&u.ovp_afe, 1e6), (&u.ovp_mcu, 1e6), (&u.lat_mcu, 1e6), (&u.srp, 1e7), (&u.srn, 1e7), (&u.pack, 1e6)] { let n = b.net(net); b.add(Device::Resistor { p: n, n: 0, r }); }
     if o.fw > 0.0 { fw = Some(b.add(Device::Power(PowerDevice::Clamp { a: pn, k: pp, model: ClampModel::rectifier(0.7, o.fw) }))); }
     for k in 0..o.extra as usize { let id = diode(&mut b, "B_NEG", "B_FUSED", ClampModel::tvs(56.7 + o.tvs, 1e-3, 82.4 + o.tvs, 60.7)); clamps.push((format!("D21+{k}"), id, "B_NEG".into(), "B_FUSED".into(), 0.0, 0.0, 0.0)); }
-    if o.cut {
-        // Q21 ZXMP10A13F: source on the AFE, body diode carries the turn-off current. Q22 MMBT5401 holds it off from LAT_N.
-        let (s, d, g, pp, bb, ln) = (b.net("AFE_DSG"), b.net("#cutd"), b.net("#cutg"), b.net("PACK_POS"), b.net("#cutb"), b.net("LAT_N"));
-        b.add(Device::Mosfet { d, g, s, model: MosfetModel { kp: 0.14, vt0: -3.0, lambda: 0.0, polarity: Polarity::P } });
-        diode(&mut b, "#cutd", "AFE_DSG", ClampModel::rectifier(0.7, 0.3));
-        cap(&mut b, "#cutg", "AFE_DSG", 130e-12); cap(&mut b, "#cutg", "#cutd", 12e-12); cap(&mut b, "#cutd", "PACK_POS", 12e-12);
-        diode(&mut b, "#cutg", "AFE_DSG", zener(15.0, 30.0));
-        b.add(Device::Resistor { p: g, n: pp, r: 470e3 });
-        b.add(Device::Bjt { c: g, b: bb, e: s, model: BjtModel { is: 1e-14, beta_f: 60.0, beta_r: 2.0, polarity: Polarity::P } });
-        b.add(Device::Resistor { p: bb, n: s, r: 100e3 });
-        let k = b.net("#cutk"); b.add(Device::Resistor { p: bb, n: k, r: 470e3 }); let _ = ln;
-        diode(&mut b, "#cutk", "LAT_N", ClampModel::rectifier(0.7, 1.5));
-    }
     if o.pull > 0.0 { let k = b.net("#pull"); let d = b.net("DSG_DRV"); b.add(Device::Resistor { p: d, n: k, r: o.pull }); diode(&mut b, "#pull", "LAT_N", ClampModel::rectifier(0.7, 1.5)); }
     // AFE. On: BAT + 11 V behind 2.5 k (21 us rise into 20 nF). DSG off: pulls towards VSS until it is below LD.
     // CHG off: towards BAT, 46 us into 20 nF, about 1 k.
     let ideal = |r: f64, on: bool| SwitchModel { r_on_25: r, alpha: 0.0, t_j: 25.0, r_off: o.leak, diode: ClampModel::rectifier(1e6, 1.0), on };
-    let (bat, cp, chg, dsg) = (b.net("AFE_BAT"), b.net("#cp"), b.net("AFE_CHG"), b.net("AFE_DSG"));
+    let (bat, cp, chg, dsg) = (b.net(&u.bat), b.net("#cp"), b.net(&u.chg), b.net(&u.dsg));
     b.add(Device::VSource { p: cp, n: bat, v: o.on });
     let mut sw = |d, s, r, on| b.add(Device::Power(PowerDevice::Switch { d, s, model: ideal(r, on) }));
     let dsg = [sw(cp, dsg, 2500.0, true), sw(dsg, 0, o.r_afe, false)];
     let chg = [sw(cp, chg, 2500.0, true), sw(chg, bat, 1000.0, false)];
-    let sc = b.net("SEC_COUT");
+    // PDSG: 8.4 V below BAT when on, BAT when off.
+    let (pd, pg) = (b.net("#pd"), b.net(&u.pdsg));
+    b.add(Device::VSource { p: bat, n: pd, v: 8.4 });
+    let pd = [b.add(Device::Power(PowerDevice::Switch { d: pg, s: pd, model: ideal(2e3, false) })), b.add(Device::Power(PowerDevice::Switch { d: pg, s: bat, model: ideal(2e3, true) }))];
+    let sc = b.net(&u.cout);
     let count = b.add(Device::VSource { p: sc, n: 0, v: 0.0 });
-    Sim { b: b.build(1e-9), fets, clamps, bolt, dsg, chg, count, t: 0.0, tj: o.tj, shunt: shunt as f64, peak_i: 0.0, next: 0.0, trace: o.trace, fw, fw_i: (0.0, 0.0), bad: vec![] }
+    let (u42, u41, u43) = (u.pack.clone(), u.ld.clone(), u.dsg.clone());
+    Sim { cold: o.up >= 0.0, b: b.build(1e-9), fets, clamps, bolt, dsg, chg, count, t: 0.0, tj: o.tj, shunts, u, unseen, charger, clear, pd, peak_i: 0.0, next: 0.0, trace: o.trace, bjts, low: vec![("U1.42 PACK", u42, 0.0, 0.0), ("U1.41 LD", u41, 0.0, 0.0), ("U1.43 DSG", u43, 0.0, 0.0)], fw, fw_i: (0.0, 0.0), bad }
 }
 
 impl Sim {
@@ -166,7 +215,7 @@ impl Sim {
         self.b.step(h).map_err(|e| format!("{e} (t = {:.3} us)", self.t * 1e6))?;
         self.t += h;
         let cur = self.b.env().observe().device_currents;
-        let total = cur[self.shunt as usize];
+        let total: f64 = -self.shunts.iter().map(|k| cur[*k]).sum::<f64>();
         self.peak_i = self.peak_i.max(total.abs());
         if let Some(f) = self.fw { let i = cur[f].max(0.0); self.fw_i.0 = self.fw_i.0.max(i); self.fw_i.1 += i * i * h; }
         let b = &self.b;
@@ -184,21 +233,23 @@ impl Sim {
             for (x, (r, tau)) in f.foster.iter_mut().zip(if f.hv { ZTH_HV } else { ZTH }) { *x += h * (w.max(0.0) * r - *x) / tau; rise += *x; }
             f.hot = f.hot.max(rise);
         }
+        for q in &mut self.low { let x = v(&q.1); q.2 = q.2.min(x); if x < -0.3 { q.3 += h; } }
+        for q in &mut self.bjts { let x = v(&q.1) - v(&q.2); q.4 = q.4.max(if q.3 { -x } else { x }); }
         for c in &mut self.clamps { let i = -cur[c.1]; let w = i * (v(&c.3) - v(&c.2)); c.4 = c.4.max(w); c.5 += w.max(0.0) * h; c.6 = c.6.max(i.abs()); }
         if let Some((a, z, every)) = self.trace { if self.t >= a && self.t < z && self.t >= self.next { self.next = self.t + every;
             println!("    {:8.2} us  I {total:6.0}  B+ {:5.1}  mid {:5.1}  P+ {:6.1}  AFE_DSG {:5.1}  drv {:5.1}  bus-src {:5.1}  freewheel {:5.0} A  Ich {:?}", self.t * 1e6, v("B_FUSED"), v("FET_MID"), v("PACK_POS"), v("AFE_DSG"), v("DSG_DRV"), v("DSG_GB") - v("PACK_POS"), self.fw.map_or(0.0, |f| cur[f]), self.fets.iter().skip(self.fets.len() / 2).map(|(_, f)| cur[f.id].round()).collect::<Vec<_>>()) } }
         Ok(total)
     }
     fn afe(&mut self, dsg_on: bool, chg_on: bool) {
-        let pull = !dsg_on && self.v("AFE_DSG") > self.v("AFE_LD") - 0.2;
+        let pull = !dsg_on && self.v(&self.u.dsg) > self.v(&self.u.ld) - 0.2;
         let (d, c) = (self.dsg, self.chg);
         self.set(d[0], dsg_on as u8 as f64); self.set(d[1], pull as u8 as f64);
         self.set(c[0], chg_on as u8 as f64); self.set(c[1], !chg_on as u8 as f64);
     }
     fn settle(&mut self, v: f64, live: bool) -> Result<(), String> {
         let g = v + 10.0;
-        let mut n = vec![("#cells", v), ("#c1", v), ("B_FUSED", v), ("AFE_BAT_D", v), ("AFE_BAT", v), ("BUCK_D", v), ("BUCK_VIN", v), ("CHG_OFF", v), ("CHG_PD", v), ("LAT_N", v), ("LAT_PB", v), ("LAT_PD", v)];
-        if live { n.extend([("#cutd", v + 11.0), ("#cutg", v), ("#cutb", v + 11.0), ("#cutk", v + 11.0), ("FET_MID", v), ("PACK_POS", v), ("#l1", v), ("DSG_OFF", v), ("DSG_PD", v), ("AFE_LD", v), ("#cp", v + 11.0), ("AFE_CHG", v + 11.0), ("AFE_DSG", v + 11.0), ("CHG_DRV", g), ("DSG_DRV", g), ("CHG_GB", g), ("DSG_GB", g), ("CHG_G1", g), ("CHG_G2", g), ("CHG_G3", g), ("CHG_G4", g), ("DSG_G1", g), ("DSG_G2", g), ("DSG_G3", g), ("DSG_G4", g)]); }
+        let mut n = vec![("#cells", v), ("#c1", v), ("B_FUSED", v), ("AFE_BAT_D", v), ("AFE_BAT", v), ("BUCK_D", v), ("BUCK_VIN", v), ("CHG_OFF", v), ("CHG_PD", v), ("LAT_N", v), ("LAT_PB", v), ("LAT_PD", v), ("+3V3", 3.3), ("NEG_CLAMP", if self.cold { 0.0 } else { 0.5 })];
+        if live { n.extend([("DSG_SW", v + 11.0), ("DSG_SWG", v), ("DSG_SWB", v + 11.0), ("DSG_SWPD", v + 11.0), ("PDSG_G", v), ("PDSG_RES", v), ("AFE_PACK", v), ("#pd", v - 8.4), ("#charger", v + 3.0), ("FET_MID", v), ("PACK_POS", v), ("#dl", v), ("#l1", v), ("DSG_OFF", v), ("DSG_PD", v), ("AFE_LD", v), ("#cp", v + 11.0), ("AFE_CHG", v + 11.0), ("AFE_DSG", v + 11.0), ("CHG_DRV", g), ("DSG_DRV", g), ("CHG_GB", g), ("DSG_GB", g), ("CHG_G1", g), ("CHG_G2", g), ("CHG_G3", g), ("CHG_G4", g), ("DSG_G1", g), ("DSG_G2", g), ("DSG_G3", g), ("DSG_G4", g)]); }
         let own: Vec<(String, f64)> = if live { (1..=8).flat_map(|k| [(format!("Q{k}#g"), g), (format!("Q{k}#d"), v)]).collect() } else { vec![] };
         n.extend(own.iter().map(|(a, b)| (a.as_str(), *b)));
         self.b.precharge(&n);
@@ -210,10 +261,31 @@ impl Sim {
         self.t = 0.0; self.fw_i = (0.0, 0.0); self.peak_i = 0.0; self.next = 0.0; self.b.restart_recorders();
         for f in self.fets.values_mut() { f.soa = Recorder::new(Stress::Soa { lines: lines(f.hv) }); f.e = 0.0; f.i = 0.0; f.v = 0.0; f.vlin = 0.0; f.w = 0.0; f.t_lin = 0.0; f.foster = [0.0; 5]; f.hot = 0.0; f.vgs = (0.0, 0.0); f.ea = 0.0; }
         for c in &mut self.clamps { c.4 = 0.0; c.5 = 0.0; c.6 = 0.0; }
+        for q in &mut self.bjts { q.4 = 0.0; }
+        for q in &mut self.low { q.2 = 0.0; q.3 = 0.0; }
     }
+    fn need(&mut self, ok: bool, what: String) { if !ok && !self.bad.iter().any(|b| b[5..] == what) { self.bad.push(format!("FAIL {what}")) } }
+    /// What must be true with everything on and current flowing.
+    fn healthy(&mut self, pack: f64, when: &str) {
+        let gates: Vec<(String, f64)> = self.fets.iter().map(|(n, f)| (n.clone(), self.v(&f.g) - self.v(&f.s))).collect();
+        for (n, v) in gates { self.need((9.0..17.0).contains(&v), format!("{n}: gate {v:.1} V over source with the pack on, needs 9 to 17 ({when})")); }
+        let drop = self.v("B_FUSED") - self.v("PACK_POS");
+        self.need(drop.abs() < 0.5, format!("{drop:.2} V lost across the FETs with the pack on, limit 0.5 ({when})"));
+        let bf = self.v("B_FUSED");
+        for (pin, net, lo, hi) in [("U1.47 BAT", self.u.bat.clone(), bf - 2.0, pack + 2.0), ("U7.2 VIN", self.u.buck.clone(), bf - 2.0, pack + 1.0), ("U7.3 EN", self.u.buck_en.clone(), 1.8, 100.0),
+            ("U3.12 latch sense", self.u.lat_mcu.clone(), -0.3, 0.6), ("U3.10 overvoltage", self.u.ovp_mcu.clone(), -0.3, 0.6), ("U1.29 overvoltage", self.u.ovp_afe.clone(), -0.3, 0.6), ("U1.41 LD", self.u.ld.clone(), bf - 2.0, pack + 1.0), ("U1.42 PACK", self.u.pack.clone(), bf - 2.0, pack + 1.0)] {
+            let v = self.v(&net);
+            self.need((lo..=hi).contains(&v), format!("{pin}: {v:.2} V with the pack on, needs {lo:.1} to {hi:.1} ({when})"));
+        }
+        let i = { let c = self.b.env().observe().device_currents; -self.shunts.iter().map(|k| c[*k]).sum::<f64>() };
+        let seen = (self.v(&self.u.srn) - self.v(&self.u.srp)) / 0.5e-3;
+        if i.abs() > 10.0 { self.need((seen / i - 1.0).abs() < 0.05, format!("U1.18/U1.20 read {seen:.1} A while {i:.1} A flows, limit 5 % ({when})")); }
+    }
+    fn dead(&mut self, when: &str) { let v = self.v("PACK_POS") - self.v("PACK_NEG"); self.need(v.abs() < 2.0, format!("P+ is at {v:.1} V when it should be dead ({when})")); }
     fn verdict(&self) -> Result<(), String> {
         for x in &self.bad { println!("  {x}"); }
-        if self.bad.is_empty() { println!("  PASS: every limit this run checks"); Ok(()) } else { Err(format!("{} limits failed", self.bad.len())) }
+        println!("  this run leaves out: {}", self.unseen.join(" "));
+        if self.bad.is_empty() { println!("  PASS for the parts it models"); Ok(()) } else { Err(format!("{} limits failed", self.bad.len())) }
     }
     fn report(&mut self) {
         let rating = |hv: bool| vcad_ecad_sim::circuit::margin::Rating { name: "SOA".into(), stress: Stress::Soa { lines: lines(hv) }, min: None, max: Some(1.0), source: String::new(), needs: vec![] };
@@ -229,8 +301,11 @@ impl Sim {
             lim(n, "junction C", self.tj + f.hot, 175.0);
             println!("  {n}: peak {:5.0} A, {:5.0} A while VDS > 2 V, VDS {:5.1} V, {:7.4} J, {:6.0} W, half on {:6.2} us, SOA {s:5.2}, junction {:4.0} C, VGS {:5.1} to {:4.1} V{}", f.i, f.vlin, f.v, f.e, f.w, f.t_lin * 1e6, self.tj + f.hot, f.vgs.0, f.vgs.1, if f.ea > 0.0 { format!(", AVALANCHE {:.3} J", f.ea) } else { String::new() });
         }
-        for (n, max) in [("AFE_BAT", 85.0), ("AFE_CHG", 85.0), ("AFE_DSG", 85.0), ("AFE_LD", 85.0), ("BUCK_VIN", 100.0)] { match self.b.range(n) { Some((_, b)) => lim(n, "volts", b, max), None => lim(n, "net not found, volts", f64::NAN, max) } }
-        for (n, _, a, k, w, j, i) in &self.clamps { let _ = (a, k, i); let e = if n.starts_with("D2") || n == "D1" { 5.0 } else { 0.05 }; if *j > e { bad.push(format!("FAIL {n}: {j:.3} J absorbed, {w:.0} W peak, limit {e} J (rule of thumb)")) } }
+        for (n, max) in [(self.u.bat.as_str(), 85.0), (&self.u.chg, 85.0), (&self.u.dsg, 85.0), (&self.u.ld, 85.0), (&self.u.pack, 85.0), (&self.u.buck, 100.0), (&self.u.srp, 2.1), (&self.u.srn, 2.1), (&self.u.ovp_afe, 5.5), (&self.u.ovp_mcu, 5.5), (&self.u.lat_mcu, 5.5)] { match self.b.range(n) { Some((_, b)) => lim(n, "volts", b, max), None => lim(n, "net not found, volts", f64::NAN, max) } }
+        for q in &self.bjts { lim(&q.0, "reverse base-emitter V", q.4, 5.0); }
+        for (n, _, a, k, w, j, i) in &self.clamps { let _ = (a, k, i); let e = if n.starts_with("D2") && n != "D29" || n == "D1" { 5.0 } else { 0.05 }; if *j > e { bad.push(format!("FAIL {n}: {j:.3} J absorbed, {w:.0} W peak, limit {e} J (rule of thumb)")) } }
+        for q in &self.low { if q.2 < -0.3 { bad.push(format!("FAIL {}: down to {:.2} V, below -0.3 V for {:.1} us, limit -0.3 (no pin diode in the model)", q.0, q.2, q.3 * 1e6)) } }
+        println!("  lowest: {}", self.low.iter().map(|q| format!("{} {:.2} V, {:.1} us below -0.3", q.0, q.2, q.3 * 1e6)).collect::<Vec<_>>().join("; "));
         self.bad.extend(bad);
         if self.fw.is_some() { println!("  freewheel diode: peak {:.0} A, {:.3} A2s", self.fw_i.0, self.fw_i.1); }
         for c in &self.clamps { if c.4 > 0.3 || c.6 > 0.05 { println!("  {}: peak {:6.1} W, {:.4} J, {:.2} A", c.0, c.4, c.5, c.6); } }
@@ -244,23 +319,70 @@ fn short(o: &Opt, parts: &[loon::Part]) -> Result<(), String> {
     let trip = o.acc * o.level;
     let mut acc = 0.0;
     s.settle(o.pack, true)?;
+    s.healthy(o.pack, "before the short");
     let bolt = s.bolt;
+    // The latch already pulling the gates down when the short lands.
+    if o.lead >= 0.0 { let c = s.count; s.set(c, 6.0); let end = s.t + o.lead; while s.t < end { s.afe(true, true); s.step(50e-9)?; } println!("  latch triggered {:.0} us before the short: gates {:.1} and {:.1} V", o.lead * 1e6, s.v("CHG_GB") - s.v("B_FUSED"), s.v("DSG_GB") - s.v("PACK_POS")); s.reset(); }
+    // The clamp's 47 k and 1 uF are slow: a short soon after +3.3 V comes up, or +3.3 V lost with the short.
+    if o.up >= 0.0 { let k = o.s33.get(); s.set(k, 3.3); let end = s.t + o.up; while s.t < end { s.afe(true, true); s.step(2e-6)?; } println!("  +3.3 V up {:.0} ms before the short: NEG_CLAMP {:.3} V", o.up * 1e3, s.v("NEG_CLAMP")); s.reset(); }
+    if o.drop { s.set(o.s33.get(), 0.0); }
     s.set(bolt, (0.12 * o.r).max(1e-3));
     let (mut over, mut at, mut done) = (None, None, None);
-    let (mut off, mut seen) = (0.0, 0.0);
+    let mut off = 0.0;
     while s.t < 400e-6 {
         let h = o.step * if s.t < 150e-6 { 5e-9 } else { 20e-9 };
         s.afe(at.is_none(), true);
         let i = s.step(h)?;
-        seen += (i - seen) * h / (h + o.filt);
+        // What the AFE compares: its own two pins, after the filter on the board.
+        let seen = (s.v(&s.u.srn) - s.v(&s.u.srp)) / 0.5e-3;
         if over.is_none() && seen > trip { over = Some(s.t); }
         acc = f64::max(acc + (seen - trip) * 0.5e-3 * h, 0.0);
         if at.is_none() && if o.aq > 0.0 { acc >= o.aq } else { over.is_some_and(|t| s.t >= t + o.delay) } { at = Some(s.t); off = i; }
         if at.is_some() && done.is_none() && i < 0.02 * off { done = Some(s.t); }
     }
-    let (t0, t1) = (at.ok_or("never tripped")?, done);
+    if at.is_none() { s.bad.push(format!("FAIL: the AFE never trips; peak {:.0} A", s.peak_i)); s.report(); return s.verdict() }
+    let (t0, t1) = (at.unwrap(), done);
     println!("  trip at {:.1} us, off command at {:.1} us with {off:.0} A; peak {:.0} A; current gone {} after the command", over.unwrap() * 1e6, t0 * 1e6, s.peak_i, t1.map_or("NEVER".into(), |t| format!("{:.2} us", (t - t0) * 1e6)));
     if done.is_none() { s.bad.push("FAIL: the current never stopped".into()) }
+    s.report();
+    // Short removed, 1 kOhm left on the output: it must stay dead.
+    s.set(bolt, 1e3);
+    let end = s.t + 60e-3;
+    while s.t < end { let h = if s.t < 500e-6 { 20e-9 } else { 5e-6 }; s.afe(false, true); s.step(h)?; }
+    s.dead("60 ms after a short-circuit trip");
+    s.verdict()
+}
+
+/// Each AFE output on its own: charge FETs off against a charger, discharge off, precharge on.
+fn trip(o: &Opt, parts: &[loon::Part]) -> Result<(), String> {
+    let mut s = build(o, parts);
+    s.settle(o.pack, true)?;
+    s.healthy(o.pack, "steady");
+    let (bolt, ch, pd) = (s.bolt, s.charger, s.pd);
+    let run = |s: &mut Sim, t: f64, d: bool, c: bool| -> Result<f64, String> { let end = s.t + t; let mut i = 0.0; let t0 = s.t; while s.t < end { s.afe(d, c); i = s.step(if s.t < t0 + 200e-6 { 20e-9 } else { 5e-6 })?; } Ok(i) };
+    // 3 V of charger over 0.2 ohm.
+    s.set(bolt, 1e4); s.set(ch, 0.2);
+    let i = run(&mut s, 5e-3, true, true)?;
+    let seen = (s.v(&s.u.srn) - s.v(&s.u.srp)) / 0.5e-3;
+    println!("  charging {i:.1} A, AFE reads {seen:.1} A");
+    s.need(i < -3.0, format!("charger current is {i:.1} A, should be -3 or more"));
+    s.need((seen / i - 1.0).abs() < 0.05, format!("AFE reads {seen:.1} A of {i:.1} A charging"));
+    let i = run(&mut s, 60e-3, true, false)?;
+    println!("  charge FETs off: {i:.2} A");
+    s.need(i.abs() < 0.1, format!("charge current {i:.2} A flows with the charge FETs commanded off"));
+    s.set(ch, 1e6); s.set(bolt, 1e3);
+    let _ = run(&mut s, 60e-3, false, true)?;
+    println!("  discharge FETs off: P+ {:.2} V", s.v("PACK_POS"));
+    s.dead("discharge FETs commanded off");
+    s.set(pd[1], 0.0); s.set(pd[0], 1.0);
+    let _ = run(&mut s, 60e-3, false, true)?;
+    // Averaged over 5 ms: the AFE model's pull-down hunts around LD, which the pin itself would not do.
+    let v = { let (mut sum, end) = (0.0, s.t + 5e-3); let mut k = 0.0; while s.t < end { s.afe(false, true); s.step(5e-6)?; sum += s.v("PACK_POS"); k += 1.0; } sum / k };
+    println!("  precharge on, 1 kOhm load: P+ {v:.2} V, FET_MID {:.2}, PDSG_G {:.2}, PDSG_RES {:.2}, charge gates {:.1}", s.v("FET_MID"), s.v("PDSG_G"), s.v("PDSG_RES"), s.v("CHG_GB") - s.v("B_FUSED"));
+    s.need((0.34 * o.pack..0.46 * o.pack).contains(&v), format!("precharge puts {v:.1} V on a 1 kOhm load, should be about 20"));
+    s.set(pd[0], 0.0); s.set(pd[1], 1.0);
+    let _ = run(&mut s, 60e-3, false, true)?;
+    s.dead("precharge commanded off");
     s.report();
     s.verdict()
 }
@@ -271,18 +393,24 @@ fn latch(o: &Opt, parts: &[loon::Part]) -> Result<(), String> {
     let go = |s: &mut Sim, t: f64, h: f64| -> Result<(), String> { let end = s.t + t; while s.t < end { s.afe(true, true); s.step(h)?; } Ok(()) };
     let bus = |s: &Sim| format!("CHG bus {:.2} V, DSG bus {:.2} V over source, LAT_N {:.1}, LAT_B {:.2}, P+ {:.1}", s.v("CHG_GB") - s.v("B_FUSED"), s.v("DSG_GB") - s.v("PACK_POS"), s.v("LAT_N"), s.v("LAT_B"), s.v("PACK_POS"));
     println!("  before: {}", bus(&s));
+    s.healthy(o.pack, "before the latch");
     let c = s.count; s.set(c, 6.0);
     let mut t_off = None;
     while s.t < 60e-3 { s.afe(true, true); s.step(if t_off.is_none() { 0.05e-6 } else { 1e-6 } * o.step)?; if t_off.is_none() && s.v("DSG_GB") - s.v("PACK_POS") < 1.5 && s.v("CHG_GB") - s.v("B_FUSED") < 1.5 { t_off = Some(s.t); } if t_off.is_some_and(|t| s.t > t + 3e-3) { break } }
     println!("  6 V on SEC_COUT: both buses under 1.5 V after {}; {}", t_off.map_or("NEVER".into(), |t| format!("{:.2} ms", t * 1e3)), bus(&s));
-    if t_off.is_none() { s.bad.push("FAIL latch: a gate bus stays above 1.5 V".into()) }
+    s.need(t_off.is_some_and(|t| t < 2e-3), format!("latch: a gate bus is above 1.5 V {:.1} ms after the trigger, limit 2", t_off.unwrap_or(s.t) * 1e3));
+    for (pin, net) in [("U3.10", s.u.ovp_mcu.clone()), ("U1.29", s.u.ovp_afe.clone())] { let v = s.v(&net); s.need((2.1..=5.5).contains(&v), format!("{pin}: {v:.2} V while U2 reports overvoltage, needs 2.1 to 5.5")); }
     s.report();
-    for n in ["DSG_DRV", "DSG_GB", "DSG_OFF", "DSG_PD", "AFE_DSG", "#cp", "#cutd", "#cutg", "#cutb", "LAT_N", "PACK_POS", "Q5#g", "FET_MID"] { print!("  {n} {:.2}", s.v(n)); }
-    println!();
     s.set(c, 0.0);
     go(&mut s, 50e-3, 5e-6)?;
     println!("  50 ms after SEC_COUT returns to 0: {}", bus(&s));
     if s.v("CHG_GB") - s.v("B_FUSED") > 1.5 || s.v("DSG_GB") - s.v("PACK_POS") > 1.5 { s.bad.push("FAIL latch: does not hold after SEC_COUT returns to 0".into()) }
+    s.dead("latched");
+    let v = s.v(&s.u.lat_mcu.clone()); s.need((2.0..=3.6).contains(&v), format!("U3.12: latch sense {v:.2} V while latched, needs 2.0 to 3.6"));
+    // Cleared by hand: LAT_B to B-.
+    let clear = s.clear; s.set(clear, 1.0); go(&mut s, 5e-3, 1e-6)?; s.set(clear, 1e9); go(&mut s, 50e-3, 5e-6)?;
+    println!("  latch cleared at TP4: {}", bus(&s));
+    s.healthy(o.pack, "after the latch is cleared");
     s.verdict()
 }
 
@@ -299,21 +427,116 @@ fn plug(o: &Opt, parts: &[loon::Part]) -> Result<(), String> {
     }
     println!("  20 ms after plug-in: LAT_N {:.1}, LAT_B {:.3} (0.6 V latches), P+ {:.2}", s.v("LAT_N"), s.v("LAT_B"), s.v("PACK_POS"));
     if s.v("LAT_B") > 0.4 { s.bad.push("FAIL latch: trips at plug-in".into()) }
+    s.dead("cells just connected, AFE off");
     s.report();
     s.verdict()
+}
+
+/// A slow overvoltage on the output: what U1's pins see. The charge FETs are off, or on with the cells limiting the rise.
+fn ramp(o: &Opt, parts: &[loon::Part]) -> Result<(), String> {
+    for (what, d, c, top, r) in [("charge off, discharge on", true, false, 93.6, 0.01), ("both off", false, false, 93.6, 0.01), ("both on, 93.6 V behind 1 ohm", true, true, 93.6, 1.0)] {
+        let mut s = build(o, parts);
+        s.settle(o.pack, true)?;
+        let (bolt, ch) = (s.bolt, s.charger); s.set(bolt, 1e4);
+        let end = s.t + 20e-3; while s.t < end { s.afe(d, c); s.step(5e-6)?; }
+        let src = s.b.env().circuit().devices.iter().position(|x| matches!(x, Device::VSource { v, .. } if *v == o.pack + 3.0)).unwrap();
+        let v0 = s.v("PACK_POS"); s.b.env().set_value(src, v0); s.set(ch, r);
+        s.reset();
+        while s.t < 80e-3 { let v = v0 + (top - v0) * (s.t / 50e-3).min(1.0); s.b.env().set_value(src, v); s.afe(d, c); s.step(5e-6)?; }
+        let top = |s: &Sim, n: &str| s.b.range(n).map_or(f64::NAN, |x| x.1);
+        let (dsg, chg, bat) = (top(&s, &s.u.dsg), top(&s, &s.u.chg), top(&s, &s.u.bat));
+        println!("  {what}: P+ {:.1} V, B+ {:.1}, BAT {bat:.1}, CP1 {:.1} (BAT + {:.0}), DSG {dsg:.1}, CHG {chg:.1}, LD {:.1}, PACK {:.1}", top(&s, "PACK_POS"), top(&s, "B_FUSED"), bat + o.on, o.on, top(&s, &s.u.ld), top(&s, &s.u.pack));
+        for (n, v) in [("U1.43 DSG", dsg), ("U1.45 CHG", chg), ("U1.46 CP1", bat + o.on), ("U1.41 LD", top(&s, &s.u.ld)), ("U1.42 PACK", top(&s, &s.u.pack))] { if v > 85.0 { println!("  FAIL {n}: {v:.1} V, limit 85 ({what})"); s.bad.push(String::new()); } }
+        if !s.bad.is_empty() { return Err("limits failed".into()) }
+    }
+    println!("  PASS for the parts it models"); Ok(())
+}
+
+/// The standard set, with fixed conditions, so a pass always means the same thing.
+const STANDARD: [(&str, &[&str]); 5] = [
+    ("short", &["tj=85", "acc=1.15", "aq=24"]), ("latch", &["tj=85", "load=0.7"]), ("plug", &["tj=25", "on=0"]), ("trip", &["tj=85"]), ("pins", &[]),
+];
+fn all(a: &BTreeMap<String, String>) -> i32 {
+    let me = std::env::current_exe().unwrap();
+    let r = if a.get("board").is_none_or(|b| b == "max") { "r=0.042" } else { "r=0.084" };
+    let kids: Vec<_> = STANDARD.iter().map(|(n, x)| (n, std::process::Command::new(&me).args(a.iter().filter(|(k, _)| *k != "run").map(|(k, v)| format!("{k}={v}"))).arg(format!("run={n}")).arg(r).args(*x).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped()).spawn().unwrap())).collect();
+    let mut worst = 0;
+    for (n, k) in kids {
+        let out = k.wait_with_output().unwrap();
+        let text = String::from_utf8_lossy(&out.stdout).into_owned();
+        println!("{n}: {}", if out.status.success() { "pass" } else { "FAIL" });
+        for l in text.lines().filter(|l| l.contains("FAIL")) { println!("{l}"); }
+        if !out.status.success() { worst = 1; if !text.contains("FAIL") { println!("  FAIL: stopped without a result: {}", String::from_utf8_lossy(&out.stderr).lines().next().unwrap_or("")); } }
+    }
+    println!("{}", if worst == 0 { "PASS for the parts it models" } else { "FAIL" });
+    println!("NOT CHECKED BY ANY RUN: {NOT_CHECKED}");
+    worst
+}
+/// Kept next to the measured result of the self-test (README).
+const NOT_CHECKED: &str = "firmware settings; what each chip does inside; copper, footprints and placement";
+
+/// Differences between this reader's parts and `vcad export`'s.
+fn against(parts: &[loon::Part], json: &str) -> Vec<String> {
+    let v: serde_json::Value = serde_json::from_str(json).expect("vcad export: JSON");
+    let mut bad = vec![];
+    let s = &v["schematic"];
+    let theirs: std::collections::BTreeSet<String> = s["components"].as_array().into_iter().flatten().filter_map(|c| c["ref"].as_str().map(String::from)).collect();
+    let ours: std::collections::BTreeSet<String> = parts.iter().map(|p| p.refdes.clone()).collect();
+    for r in theirs.difference(&ours) { bad.push(format!("{r} is in vcad's netlist, not here")) }
+    for r in ours.difference(&theirs) { bad.push(format!("{r} is here, not in vcad's netlist")) }
+    let pins: BTreeMap<String, String> = s["nets"].as_object().into_iter().flatten().flat_map(|(n, l)| l.as_array().into_iter().flatten().filter_map(move |c| c.as_str().map(|c| (c.to_string(), n.clone())))).collect();
+    let mine: std::collections::BTreeSet<String> = parts.iter().flat_map(|p| p.pins.keys().map(move |k| format!("{}.{k}", p.refdes))).collect();
+    for (p, net) in &pins { if !mine.contains(p) { bad.push(format!("{p} is on {net} in vcad's netlist, not here")) } }
+    let mut n = 0;
+    for p in parts { for (k, net) in &p.pins { match pins.get(&format!("{}.{k}", p.refdes)) { Some(x) if x == net => n += 1, x => bad.push(format!("{}.{k} is on {net} here, {} in vcad's netlist", p.refdes, x.map_or("nothing", |x| x.as_str()))) } } }
+    println!("  netlist: {} parts and {n} pins agree with vcad's export", ours.intersection(&theirs).count());
+    bad
 }
 
 fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|x| { let (k, v) = x.split_once('=').expect("key=value"); (k.into(), v.into()) }).collect();
     let n = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
     let max = a.get("board").is_none_or(|b| b == "max");
-    let o = Opt { max, r: n("r", if max { 0.042 } else { 0.083 }), l: n("l", 1.0) * 1e-6, cell: n("cell", 0.5), pack: n("pack", 50.4), delay: n("delay", 15.0) * 1e-6, tj: n("tj", 25.0), slow: n("slow", 1.0) > 0.0, beta: n("beta", 100.0), r_afe: n("rafe", 45.0), step: n("step", 1.0), run: a.get("run").cloned().unwrap_or("short".into()), on: n("on", 11.0), load: n("load", 1.0), tvs: n("tvs", 0.0), slow_at: a.get("slow_at").cloned().unwrap_or("Q5".into()), open: a.get("open").cloned().unwrap_or_default(), count: None, vth: n("vth", 3.0), fw: n("fw", 0.0), extra: n("extra", 0.0), leak: n("leak", 1e8), filt: n("filt", 15.0) * 1e-6, hv: n("hv", 0.0) > 0.0, level: n("trip", if max { 200.0 } else { 160.0 }), nf: n("nf", if max { 4.0 } else { 2.0 }) as usize, aq: n("aq", 0.0) * 1e-9, acc: n("acc", 1.0), cut: n("cut", 0.0) > 0.0, pull: n("pull", 0.0), vfd1: n("vfd1", 0.02),
+    let o = Opt { max, r: n("r", if max { 0.042 } else { 0.083 }), l: n("l", 1.0) * 1e-6, cell: n("cell", 0.5), pack: n("pack", 50.4), delay: n("delay", if a.get("run").is_some_and(|r| r == "lv") { 30.0 } else { 15.0 }) * 1e-6, tj: n("tj", 25.0), slow: n("slow", 1.0) > 0.0, beta: n("beta", 100.0), r_afe: n("rafe", 45.0), step: n("step", 1.0), run: a.get("run").cloned().unwrap_or("short".into()), on: n("on", 11.0), load: n("load", 1.0), tvs: n("tvs", 0.0), slow_at: a.get("slow_at").cloned().unwrap_or("Q5".into()), open: a.get("open").cloned().unwrap_or_default(), count: None, vth: n("vth", 3.0), fw: n("fw", 0.0), extra: n("extra", 0.0), leak: n("leak", 1e8), hv: n("hv", 0.0) > 0.0, level: n("trip", if max { 200.0 } else { 160.0 }), nf: n("nf", if max { 4.0 } else { 2.0 }) as usize, aq: n("aq", 0.0) * 1e-9, acc: n("acc", 1.0), pull: n("pull", 0.0), vfd1: n("vfd1", 0.02), dv: n("dv", 0.47), dr: n("dr", 0.003), dl: n("dl", 5.0) * 1e-9, dn: n("dn", 1.0), lead: n("lead", -1.0) * 1e-6, old: a.get("old").cloned().unwrap_or_default(), charge: n("charge", 0.0), drop: n("drop", 0.0) > 0.0, up: n("up", -1.0) * 1e-3, s33: Default::default(), dc: n("dc", 2.0) * 1e-12, mis: n("mis", 0.0) * 1e-3, v33: n("v33", if a.get("run").is_some_and(|r| r == "plug") { 0.0 } else { 3.3 }), q7: n("q7", 1.0) > 0.0,
         set: a.get("set").map_or(BTreeMap::new(), |t| t.split(',').map(|x| { let (k, v) = x.split_once(':').unwrap(); (k.into(), v.parse().unwrap()) }).collect()),
         trace: a.get("trace").map(|t| { let v: Vec<f64> = t.split(',').map(|x| x.parse().unwrap()).collect(); (v[0] * 1e-6, v[1] * 1e-6, v[2] * 1e-6) }) };
     let _ = o.count;
     let src = std::fs::read_to_string(a.get("loon").map_or(concat!(env!("CARGO_MANIFEST_DIR"), "/../../hart-bms-hv/hart_bms_hv.loon"), |s| s)).unwrap();
-    let parts = loon::parts(&src);
+    let (mut parts, mut odd) = loon::read_all(&src);
+    // vcad's own export of the same file, when given: every name, pin and net must agree.
+    if let Some(p) = a.get("vcad") { odd.extend(against(&parts, &std::fs::read_to_string(p).expect("vcad export"))); }
+    // "100n 50V (max: 10n)": the max pack fits the other value.
+    if max { for p in &mut parts { if let Some((_, x)) = p.value.split_once("(max: ") { p.value = x.trim_end_matches(')').to_string() } } }
+    if !odd.is_empty() { for x in odd.iter().take(20) { println!("  FAIL reading the netlist: {x}"); } println!("FAIL: {} problems reading the netlist, so nothing was checked", odd.len()); std::process::exit(1) }
+    // Self-test: fault=REF:open | x100 | d100 | swap:1:2 | net:PIN:NET
+    if let Some(f) = a.get("fault") {
+        let w: Vec<&str> = f.split(':').collect();
+        let k = parts.iter().position(|p| p.refdes == w[0]).expect("fault: no such part");
+        match w[1] {
+            "open" => { parts.remove(k); }
+            m if m[1..].parse::<f64>().is_ok() && (m.starts_with('x') || m.starts_with('d')) => { let f: f64 = m[1..].parse().unwrap(); let x = loon::number(&parts[k].value).expect("fault: no value") * if m.starts_with('x') { f } else { 1.0 / f }; let rest = parts[k].value.split_once(' ').map_or(String::new(), |r| format!(" {}", r.1)); parts[k].value = format!("{x:.15}{rest}"); }
+            "swap" => { let q = &mut parts[k].pins; let (i, j) = (q.get(w[2]).cloned(), q.get(w[3]).cloned()); if let Some(i) = i { q.insert(w[3].into(), i); } else { q.remove(w[3]); } if let Some(j) = j { q.insert(w[2].into(), j); } else { q.remove(w[2]); } }
+            "net" => { parts[k].pins.insert(w[2].into(), w[3].into()); }
+            x => panic!("fault {x}"),
+        }
+    }
+    if o.run == "all" { std::process::exit(all(&a)) }
     println!("{:?}", a);
-    let r = match o.run.as_str() { "short" => short(&o, &parts), "latch" => latch(&o, &parts), "plug" => plug(&o, &parts), "parts" => { for p in &parts { println!("{} {} {:?}", p.refdes, p.value, p.pins) } Ok(()) } x => Err(format!("no run {x}")) };
-    if let Err(e) = r { let over = e.ends_with("limits failed"); println!("  {}{e}", if over { "" } else { "ABORTED: " }); std::process::exit(if over { 1 } else { 2 }) }
+    let known = ["loon", "board", "run", "r", "l", "cell", "pack", "delay", "tj", "slow", "beta", "rafe", "step", "on", "load", "tvs", "slow_at", "open", "vth", "fw", "extra", "leak", "hv", "trip", "nf", "aq", "acc", "pull", "vfd1", "dv", "dr", "dl", "dn", "lead", "old", "charge", "drop", "up", "dc", "mis", "v33", "q7", "set", "trace", "fault", "vcad"];
+    if let Some(k) = a.keys().find(|k| !known.contains(&k.as_str())) { println!("  FAIL: unknown option {k}"); std::process::exit(1) }
+    let changed: Vec<&String> = a.keys().filter(|k| ["open", "set", "fw", "extra", "hv", "nf", "pull", "fault", "dn"].contains(&k.as_str())).collect();
+    if !changed.is_empty() { println!("  NOT THE BOARD AS DRAWN, changed by {changed:?}") }
+    let r = match o.run.as_str() { "short" => short(&o, &parts), "latch" => latch(&o, &parts), "plug" => plug(&o, &parts), "trip" => trip(&o, &parts), "ramp" => ramp(&o, &parts), "lv" => lv::run(&o, &parts), "clamps" => clamps::run(&parts), "pins" => pins::run(&parts, o.pack, o.max), "parts" => { for p in &parts { println!("{} {} {:?}", p.refdes, p.value, p.pins) } Ok(()) } x => Err(format!("no run {x}")) };
+    if let Err(e) = r { println!("  {}{e}", if e.ends_with("limits failed") { "" } else { "FAIL, the solver gave up, so nothing is shown to be right: " }); std::process::exit(1) }
+}
+
+/// BAS21 as an exponential diode: 0.60 V at 1 mA and 25 C, about 115 mV per decade, -2 mV/K, 1 Ohm, 2 pF.
+/// `low` lowers its drop, for a mismatched part. Typical curve; the sheet only limits it at 100 and 200 mA.
+fn small_diode(b: &mut BoardBuilder, a: &str, k: &str, tj: f64, dc: f64, low: f64) -> usize {
+    let n = 1.9 * (tj + 273.15) / 298.15;
+    let is = 1e-3 / ((0.60 - 2e-3 * (tj - 25.0) - low) / (n * 0.025852)).exp();
+    let (x, y, m) = (b.net(a), b.net(k), b.net(&format!("#{a}-{k}")));
+    b.add(Device::Capacitor { p: x, n: y, c: dc });
+    b.add(Device::Resistor { p: m, n: y, r: 1.0 });
+    b.add(Device::Diode { p: x, n: m, model: vcad_ecad_sim::circuit::DiodeModel { is, n } })
 }

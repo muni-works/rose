@@ -6,6 +6,7 @@ version = 4
 name = "hart-check"
 version = "0.1.0"
 dependencies = [
+ "serde_json",
  "vcad-ecad-sim",
 ]
 
