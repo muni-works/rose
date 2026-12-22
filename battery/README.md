@@ -193,24 +193,28 @@ Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against 
 ## User instructions must say
 - **Charge an empty pack within a month.** Left longer, its own electronics can drain the cells until the
   pack is dead for good. Worked out by hand, not measured (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`, "Storage").
-- **Storing a head or a spare pack: charge it fully first, switch it off, and recharge it every 6 months.** By hand, not
-  measured: switched off, the pack's electronics take about 0.7 % a month (LV, P28A). The cells' own loss comes on top; we
-  assume up to 3 % a month. Together that's about a fifth in 6 months. **It has to be switched off:** a head that's only unplugged from the
-  neck runs on its pack until that is empty, and then the one-month limit above counts.
+- **Storing a head or a spare pack: leave it about half full, 60 % on the display, switch it off, and bring it back to
+  60 % every 6 months.** Half full ages the cells less than full. Kept that way it takes about a year until a cell is down
+  to 3.0 V. By hand and partly guessed, see "Storage" there. **It has to be switched off:** a head that's only unplugged
+  from the neck runs on its pack until that is empty, and then the one-month limit above counts.
 - **"USB-C makes the battery last longer. It hardly charges while the head is working."**
 - **"An empty head can't be started from USB-C. Put it on the neck."**
 - **Swapping the head pack, by a trained person** (planned; nothing built, steps 3 and 7 don't exist yet, and neither does the pack's fastening):
-  1. **Order still open (skul, asking gryp):** support the robot and unplug USB-C. Then unplug the neck, take the head off, and undo the four base screws and the base. On the mini the neck's plug can only be reached with the base off.
-  2. Lay the head upside down in a soft ring. **It must not stay upright without its base:** the inside would hang on two small ears. The head keeps running on its pack.
+  1. Take the head off the robot. **Mini, gryp's plan, not tested; the latch, its button and the head's cover aren't drawn yet.** The pro isn't covered. Unplug USB-C first.
+     - The robot sits, arms hanging, motors off. Switch it off and wait 10 seconds for the voltage to fade (nerv's estimate). The head keeps running on its pack.
+     - Turn the head to its stop with flat hands behind the ear holes, without pressing anything. The direction isn't fixed yet.
+     - Press the button deep in the chest's back with a fingertip or a pen, and start turning with the other hand. After about 3 degrees let go of the button and turn the rest, up to 45 degrees, with both hands.
+     - Lift the head straight up, about 1.7 kg, not by the two halves of the base.
+  2. Lay the head upside down in a soft ring and open the base (two halves, four screws). **It must not stay upright without its base:** the inside would hang on two small ears. The head keeps running on its pack.
   3. Choose "battery swap" on the head. It shuts down and switches the pack off, 30 seconds at most. Check that it's dark.
   4. Undo the two front screws.
   5. Lift the inside out and open the fan's plug on the way.
   6. Lay the inside on its side on a soft cloth.
   7. Tap the pack's button. All four lights blinking slowly together mean: off. **Still handle the plug as live.**
-  8. Press the latch and pull on the housings, not on the wires. Take the pack out.
+  8. Unhook the neck wires and fold them aside: today they cross above the battery's leg (skul is trying to move them). Then press the latch and pull on the housings, not on the wires. Take the pack out.
   9. Put the new pack in. Plug it in until the latch clicks, and put the plug back in its cradle.
-  10. Put the inside back with the fan plugged in, then the two front screws, the base and its four screws. Only then turn the head upright.
-  11. Connect the neck. That wakes the pack, also if you put the old one back, unless it stopped itself (next point).
+  10. Hook the neck wires in again. Put the inside back with the fan plugged in, then the two front screws, the base and its four screws. Only then turn the head upright.
+  11. Mini, planned as well: head straight down into the neck, then turn it 45 degrees until the latch clicks. Switch the robot on. It must refuse to move the neck if the lock isn't closed. The neck's supply wakes the pack, also if you put the old one back, unless it stopped itself (next point).
 - **After a short, an overcurrent or a heat stop the pack stays off and doesn't charge** until someone has opened the head, looked inside and pressed the pack's button. The head runs from the neck meanwhile and says why its battery is off. Unplug the neck and USB-C before opening. Look for:
   - **Short or overcurrent:** a pinched or bare wire, a loose or crooked plug, dark or melted spots on the plug or a board, a loose screw or metal chip, water.
   - **Heat:** a blocked or dead fan, blocked air openings, a loose sensor wire on a cell.

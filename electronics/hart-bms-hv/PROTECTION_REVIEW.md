@@ -950,7 +950,11 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | live into 55 µF or more (nerv's hot-swap failed short, or a torc without nerv) | trips | trips. The precharge keeps this from happening in normal use |
 
 - **4 µs isn't final** until the limb short has been run with nerv's final breaker, and the whole thing from this drawing.
-- **The stronger FET, IAUTN10S7N009, as a note:** with this trip 0.52 instead of 0.69, 79 V, 102 °C at the chip. Same package outline as today's TOLL part, but Infineon draws its own land for it (PG-HSOF-8-9, today's is -8-1), so the land has to be compared pad by pad. No price found.
+- **The stronger FET, IAUTN10S7N009: the Coordinator's plan for the pro** (2026-12-22), not in the Loon yet. With this trip 0.52 instead of 0.69, 79 V, 102 °C at the chip (multisim, before it was drawn).
+  - **It goes in once** multisim's run from the drawing, with every tolerance of the filter and the trip level, stays at 0.7 or below. If two on the discharge side are enough, only those two change.
+  - **Then the filter time is chosen again,** for safety against false trips, not for the last bit of stress. The limb short needs its own run.
+  - **Its land fits ours.** Infineon's drawing (PG-HSOF-8-9, datasheet Rev 1.0, page 10) against our `Infineon_PG-HSOF-8-1`: same pin order and pitch, no edge more than 0.4 mm apart, and ours covers all of the package's own pads. Infineon wants the pads defined by the solder mask and a 0.13 mm stencil. Read by whoever drew the board; a second check is still to come.
+  - **Price and stock** on 2026-12-22, one public page: Avnet by the reel, none in stock, 3.97 to 4.53 each, no currency given ([Findchips](https://www.findchips.com/search/IAUTN10S7N009)). Today's IPT009N10NM8 on the same site: also none in stock, 2.48 to 2.83 at Avnet ([Findchips](https://www.findchips.com/search/IPT009N10NM8)). Nothing ordered or asked for.
 - **For the bench:** `Q12`'s gain at 1.5 A, cold; the gates' fall time after a trip; whether `U10` gives a false alert while its supply comes up.
 
 ## Storage
@@ -969,6 +973,16 @@ How long a pack that is switched off can lie, from its own electronics alone. Ad
 | **time to lose 20 % of the charge** | **about 2.3 years** (P28A, 2,800 mAh) | **about 1.2 years** (pro, 5,000 mAh) |
 | time to lose 2 %, about what an emptied pack may have left (our guess) | about 3 months | about 6 weeks |
 
+- **Storing half full** (head pack, P28A). Half ages the cells less than full, and the self-drain allows it:
+
+  | from half full | monthly loss | until a cell is at 3.0 V (about 5 % left) | left after 6 months |
+  |---|---|---|---|
+  | electronics 0.7 %, cells 3 % (**both partly guessed**) | 3.7 % | about 12 months | about 28 % |
+  | the same with cells at 5 % | 5.7 % | about 8 months | about 16 % |
+  | HV pro, cells 3 %, same curve assumed | 4.4 % | about 10 months | about 24 % |
+
+  - **The display isn't the real charge:** the firmware counts evenly from 3.0 to 4.15 V. Half full is 3.67 V on Molicel's public curve (0.56 A, read off the drawing), and that shows as 58 %. "50 %" on the display is really about 35 %, and lasts about 8 months. So the instruction says 60 %.
+  - **So: 60 % on the display, off, back to 60 % every 6 months.** Guessed: the cells' own loss and the clamps' leakage. Not counted: a warm store, or one cell losing faster than the others.
 - **Waking an empty pack from the neck** (rose#156, simulation only): it wakes on a new rise of the charge voltage from below 0.5 V, not on a steady voltage. It sends messages at once, asks for charge, and stays on 10 s without an input. Then 256 mA until every cell is above 3.0 V. Tested with cells from 2.05 V up.
   - **Not after a stop** (short, overcurrent, heat): the pack wakes, says why, takes no charge and needs its button.
   - **Not below 2.0 V in any cell:** dead for good.
