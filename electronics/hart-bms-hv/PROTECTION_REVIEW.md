@@ -121,23 +121,41 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 
 | candidate | for | against |
 |---|---|---|
-| **Molex Ultra-Fit, 6 contacts in two rows, gold** (2 VBAT, 2 GND, 1 charge, 1 data). Cable plug 216945-3006 | latched and keyed; made cable to cable; 12 to 14 A at most per contact; 200 matings for gold terminals (25 for tin). 3.50 mm pitch: PC plugs are 4.20 mm, nogn's 48 V plug 3.00 mm | **still to read:** its figure for 6 loaded contacts, its size (skul's space on the mini, wire bend included: 55 mm long, 19.9 mm wide, 11 mm thick. The head's half may be fixed to the spine), and gold pins for the cable plug |
+| **Molex Ultra-Fit, 6 contacts in two rows, gold** (2 VBAT, 2 GND, 1 charge, 1 data). Cable plug 216945-3006 | latched and keyed; made cable to cable; 12 to 14 A at most per contact; 200 matings for gold terminals (25 for tin). 3.50 mm pitch: PC plugs are 4.20 mm, nogn's 48 V plug 3.00 mm | **too big for skul's space as it stands, see the size table below.** Still to read: its figure for 6 loaded contacts, and gold pins for the cable plug |
 | Molex Mini-Fit, 6 contacts (same split) | latched; 8 A brass or 7 A bronze per contact with 4 to 6 loaded on 18 AWG (PS-5556-001); 100 matings with gold high-current terminals | **a PC graphics-card plug is the same family with 6 contacts** |
 | Amass MR30, 3 contacts | 15 A each, 100 matings, V-0 (Amass sheet) | no contact for the data line; no latch |
 | Molex Micro-Fit | small | 30 matings, tin or gold (PS-43650); nogn's 48 V plug is the same family |
 
-**Asked for by nogn, not agreed yet: 8 contacts.** 2 × plus, 2 × minus, charge, charge ground, data, and "plugged in", which the pack ties to ground. Proposed places in a 2 × 4 plug, so that no battery contact sits beside data or "plugged in":
+**Size of Ultra-Fit, plugged together, cable to cable** (Molex drawings 2169451000-SD and 1722580003):
 
-| | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| top | plus | minus | data | charge ground |
-| bottom | plus | minus | plugged in | charge |
+| | 6 contacts | 8 contacts | skul's space on the mini |
+|---|---|---|---|
+| width, with the 0.8 mm catches on both sides | 13.1 mm | 16.6 mm | 19.9 mm |
+| thickness, with the latch | about 14.4 mm | about 14.4 mm | **11 mm** |
+| length of the housings, with the contact locks | 41.7 mm | 41.7 mm | 55 mm, wire bend included |
+| straight wire needed behind each half | 12.7 mm | 19.1 mm | |
+| **length with both wires** | **67.1 mm** | **79.9 mm** | **55 mm** |
 
-- The live half is the pack's, so it gets the shrouded contacts.
-- If "charge" and "plugged in" touch, the charge line is shorted to ground: its fuse opens, nothing else happens.
-- Size and rating for 8 contacts still have to be read, and it has to fit skul's 55 × 19.9 × 11 mm.
+- The width with catches is our sum. The thickness is Molex's figure for the socket in a board header (14.31 and 14.45 mm); measured off the cable drawing, which isn't to scale, it comes out the same. The wire lengths are from a search extract of Molex's application specification.
+- **Neither fits, whichever way it's turned.** The thinnest way to lay the 6-way is on its side: 13.1 mm thick, 14.4 mm wide. The 8-way needs at least 14.4 mm.
+- So skul has to find about 2 to 3.5 mm more thickness and about 12 mm more length, or the plug changes.
 
-**Fallback if Ultra-Fit is too thick: Molex Nano-Fit, one row of 6, gold** (105307-1206). 17.7 mm wide by RS's listing, 2.50 mm pitch, latched.
+**Asked for by nogn: 8 contacts** (2 × plus, 2 × minus, charge, charge ground, data, "plugged in"). **Our proposal: stay at 6,** with 2 × plus, 2 × minus, charge, data. The spare plus and minus stay (Coordinator, 2026-12-22). By hand, waiting for nogn:
+
+- **Charging needs no ground of its own.** Its 1.8 A comes back through the two minus contacts, against the direction of the head's own current, so they carry less, not more.
+  - Worst case on one minus contact alone: 6.3 A for up to 2 min or 10 A for 1 s, against 12 to 14 A at most.
+  - The ground shifts by about 30 mV at 2 A (some 10 mΩ contact, 4 mΩ lead; both guesses). The data line doesn't notice.
+  - With both minus contacts open, only the data line is left as a return: at most 10 mA at 20 V through its 2 × 1 kΩ. A charge ground would only be a third minus.
+- **"Plugged in" can come from the data line,** with these rules on nogn's side:
+  - No valid data: only pulses of about 20 mA on the charge contact, which also wake an empty pack. Between pulses the line falls below 0.5 V, because the pack wakes on the rising edge only.
+  - Full charge only after valid data has arrived without a gap for a while (proposed: 2 s), and back to pulses when it stops (proposed: 1 s).
+  - Data proves only the data and minus contacts. So the head also compares the pack's reported charge current with its own, and stops if they differ.
+  - **What must not happen:** full charge on an open or half-inserted plug. The latch is what makes it fully inserted; the rules above limit the damage if it isn't.
+- **Open:** a pack someone switched off would be woken by the pulses too, and the pulses put up to 20 V, 20 mA on nogn's open contact, which it wanted dead. The pack doesn't send data yet.
+- **If it does become 8 contacts** and charge touches "plugged in": nogn's charge switch cuts off after about 2 ms, with its 3.15 A fuse behind it (nogn's calculation). Our contact and its ground wire have to carry 3.15 A for longer than that.
+- **A second small plug for signals** only if one of these two fails. It makes the space problem worse.
+
+**Fallback if skul can't find the space: Molex Nano-Fit, one row of 6, gold** (105307-1206). 17.7 mm wide by RS's listing, 2.50 mm pitch, latched.
 - 7.0 A per contact on 20 AWG with all 6 loaded, 30 °C rise; 50 matings in gold (Molex PS-105300).
 - **Molex doesn't allow two contacts to share one load** (its application guide). So one contact each for VBAT and GND at up to 5 A, the unplug contact to GND in the pack's half, and one empty.
 - Thickness not found. The two-row version is 10.0 mm by Avnet's listing, and its board half is bigger.
@@ -787,12 +805,12 @@ How long a pack that is switched off can lie, from its own electronics alone. Ad
 | 5 V buck, always on (TI's maximum), and its feedback | – | about 28 µA |
 | processor's regulator: TI gives 0.15 µA typical and no maximum, **we count 1 µA** | 1 µA | about 0.2 µA |
 | gate resistor `R17` | 1.3 µA | – |
-| cell-side clamps: maker's sheet not read, **we count 10 µA each** | 2: 20 µA | 6: 60 µA |
+| cell-side clamps: **10 µA each is a guess** until the maker's sheet is read | 2: 20 µA | 6: 60 µA |
 | **total, cautious** | **about 27 µA** | **about 95 µA** |
 | **time to lose 20 % of the charge** | **about 2.3 years** (P28A, 2,800 mAh) | **about 1.2 years** (pro, 5,000 mAh) |
 | time to lose 2 %, about what an emptied pack may have left (our guess) | about 3 months | about 6 weeks |
 
-- **So a pack that ran empty has to be charged within a month.** Below 2.0 V a head pack's cell counts as dead for good.
+- **So a pack that ran empty has to be charged within a month.** Below 2.0 V a head pack's cell counts as dead for good. It's in `battery/README.md`, for the user instructions.
 - **The clamps are the biggest part and the least certain one.** HV's work at 50.4 V with a 51 V rating, so near their limit when full, and warm they leak more.
 - **To measure on the first boards:** the current from the cells when switched off, at 25 and 45 °C, full and nearly empty.
 

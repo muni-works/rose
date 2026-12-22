@@ -190,6 +190,10 @@ Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against 
 - "ships by mail" / air shipping; international shipping
 - that a pack exists, has been built or tested
 
+## User instructions must say
+- **Charge an empty pack within a month.** Left longer, its own electronics can drain the cells until the
+  pack is dead for good. Worked out by hand, not measured (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`, "Storage").
+
 ## Unknowns
 P50B continuous/charge ratings and price from a page; JK/Daly CAN protocol, peaks, sleep current;
 charger prices (no page read); connector ratings (Amass pages failed); LX-225 spec from Hiwonder's own page;
