@@ -77,7 +77,7 @@ Coordinator's rules, 2026-12-22. **Drawn, pin check still to come.** nerv and ro
 
 | Pin | Net | Use | Without a program |
 |---|---|---|---|
-| 18 PA8 | `HB_RUN` | second ESTOP switch, `Q59` | `R963` low: stop |
+| 18 PA8 | `HB_RUN` | second ESTOP switch, `Q59`, through a pump: 20 kHz = run | any steady level: stop |
 | 1 PB9, 32 PB8, 29 PB5 | `HB_CTX`, `HB_CRX`, `HB_STBY` | own CAN transceiver `U40` | `R972` high: bus quiet |
 | 26 PA15 | `HB_COUNT` | the control loop's counter, serial from module pin 203 through `U38` | input |
 | 7 PA0 | `HB_ESTOP` | reads the ESTOP line itself through 470 kΩ (nerv pulls up with 33 kΩ) | input |
@@ -164,6 +164,7 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 - `U24`'s "good" pin goes straight to the module's `POWER_EN`, `U19`'s to a module input: a dead chip there can kill the module, not the protections.
 - `U12` shorted with a USB-C supply plugged in: up to 20 V on +3V3. That can kill both CAN chips and the heartbeat chip. nerv then sees silence and must stop on silence alone.
 - `U6` shorted: 12.6 V on +5V. `U8` takes 17 V, so +3V3 survives, but both CAN chips don't. Silence again.
+- **In both cases the ESTOP wire goes to "stop" too,** since 2026-12-22: `Q59` only stays on while the heartbeat chip sends 20 kHz (`C935`, `D43`). A dead chip or a steady voltage on its pin can't hold it. What's left is a `Q59` that is itself shorted; the start test finds that. So nerv's stop no longer rests on its program alone.
 - 48 V on the ESTOP wire kills `Q800` and `R837`. nerv's stop doesn't depend on them, and the start test finds a stuck `Q800`.
 
 ## 48 V on the 12 V rail
