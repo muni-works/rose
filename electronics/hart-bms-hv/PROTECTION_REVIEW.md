@@ -240,8 +240,8 @@ In the firmware library and tested against a simulated chip only. **On the do-no
 - **Undervoltage and overcurrent no longer block charging.** With the first version of the charging rules, an empty pack could never have been charged again.
 - **The button needs one more setting.** The AFE holds an overcurrent until it sees +200 mA of charge, latch or not. That level is now -100 mA, so only the latch holds it, and the button works without a charger.
 - Tests: `firmware/tests/discharge_safety.rs`. 13 of 15 fail on the firmware before this change; the other two guard against going too far.
-- **To check on the bench:** the latches hold for as long as nobody resets them; the FETs survive 40 A for 30 µs and a dead short; plugging in doesn't trip it. nogn estimates 55 to 140 A for 8 to 21 µs into its 85 µF if the pack is already on, so the margin is thin. Until measured: plug in with the pack asleep.
-- **For the LV rework:** a precharge FET and resistor on the AFE's `PDSG` pin, so the output comes up gently. Slowing the main FET's gate instead would slow the short-circuit turn-off.
+- **To check on the bench:** the latches hold for as long as nobody resets them; the FETs survive 40 A for 30 µs and a dead short; starting up doesn't trip it. nogn estimates a peak of 55 to 140 A into its empty 85 µF, above 40 A for 8 to 21 µs. That happens at every cold start, whether the plug or `Q2` closes the circuit, so the margin is thin. Plugging in with the pack asleep only avoids the spark.
+- **For the LV rework:** a precharge FET and resistor on the AFE's `PDSG` pin, so the output comes up gently (about 0.13 A at 100 Ω). End it on voltage only, never on the chip's timer, which turns the main FET on into a low bus. Firmware gives up after 0.75 s and stays off until the button. The chip checks the voltage every 250 ms, so nogn holds its converters off for at least 1 s. Slowing the main FET's gate instead would slow the short-circuit turn-off.
 - The parked 2S pack has placeholder levels. Its 20 A can't be set in `OCD3` with this calibration, which stops at 16.4 A.
 
 ### What the robots draw
