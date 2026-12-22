@@ -50,20 +50,20 @@
 - **The switch opens first and the bolts free the pack at the end, as above.** With the handle low and the bolts at the top there's a rod of about 60 mm or more in between. It must have no play that lets the switch open for 30 ms while walking, and it may not run through an opening.
 - **Both hands don't fit on a handle 95 mm wide.** hart's proposal: a stop in the rail after a few centimetres that also carries the pack. Until there one hand pulls; then the other takes a marked grip on the pack's underside, both hands free the stop, and it comes out. audit accepts one hand pulling and one supporting. **Before the pack moves, the second hand gets something low down to hold,** or it lands on the shoulder.
 - **Pulled low, with the contacts at the left, the pack can jam in its rails.** To try on the printed dummy.
-- **Force to pull it out: about 40 N, not measured.** Contacts 20 to 25 N (search results, no sheet read), friction in the rails about 6 N and the slope while the robot leans forward about 7 N, both with 2 kg assumed. **The seal isn't in it, none is chosen.** Aim: at most 50 N with everything, measured on the dummy. If it doesn't come at that, nobody yanks: something is jammed.
+- **Force to pull it out: about 40 N, not measured.** Contacts 20 to 25 N (search results, no sheet read), friction in the rails about 6 N and the slope while the robot leans forward about 7 N, both with 2 kg assumed. **The seal isn't in it, no material is chosen. It gets pressed at the end of the travel and doesn't rub (rose),** so it pushes the pack outward: that helps the pull, but the bolts have to hold against it without play. It may stick after weeks closed. Aim: at most 50 N with everything, measured on the dummy. If it doesn't come at that, nobody yanks: something is jammed.
 
 **TEST WITH A PRINTED DUMMY (2026-12-22; nothing drawn or made, waits for the handle's shape). No more on paper before it.** Pack weighted to the real weight, rail and handle, trunk leaning 10, 20 and 25° forward, 6° sideways.
 
 | measured | pass |
 |---|---|
 | handle's upper edge and both hands to the nearest gap that can close, head fallen back onto its stop | at least 200 mm, all the way out |
-| hand at the lower gas opening, bare and in a glove | never in front of it |
-| force to pull it out, 10 times, highest value, luggage scale | at most 50 N; the brace is then tested with twice the highest value, at least 100 N |
+| both hands at the lower gas opening, bare and in a glove, also with the pack partly out | never in front of it |
+| force to pull it out, 20 times, without jamming, highest value, luggage scale | at most 50 N; the brace is then tested with twice the highest value, at least 100 N |
 | pulled on purpose at one side | doesn't jam |
 | let go at every point | the pack doesn't drop |
 | latch switch opens, then contacts part; phone at 240 fps, pulled as fast as a person can | at least 100 ms |
 
-**Printed parts slide differently, and plug and seal are missing.** So force and time are measured again on the real part; the dummy can only rule a shape out.
+**One test together with rose** (`CARTRIDGE.md`, #192). Real contacts and seal go in once they're chosen, and the pull is measured again after the seal has been closed for weeks. Until then the dummy can only rule a shape out, because printed parts slide differently. Force and time are measured again on the real part.
 
 **Requirement for plug, latch and frame: no brief breaks (Coordinator, 2026-12-22).** Nothing chosen, nothing tested.
 
