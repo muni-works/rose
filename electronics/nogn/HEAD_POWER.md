@@ -482,9 +482,30 @@ Current from the pack at 9.0 V, worst-case estimates from the load table **[C]**
 | 20 W mode, speakers and microphones off | 36 W | 4.0 A |
 
 - **Order:** speakers and microphones off at once, then the 20 W mode, then read it back. The first step alone gets under 7 A, but with only 0.2 A to spare in a Wi-Fi peak. So the 20 W mode belongs to it.
-- **Speakers off in hardware** do that first step without software (hart asks for it too). Still to be drawn.
-- **If the software does nothing:** 7.4 to 7.8 A stays under hart's 8 A on paper, but these are estimates. Near empty the pack may also go off by its lowest cell. Then the head loses power without warning. The robot must stay safe in that case through nerv, not through this rule.
+- **The speakers go off without software** (coordinator, hart; drawn 2026-12-22, not placed). `Q69`, one small P-FET, feeds both amplifiers' enable pins only while `DOCK_OFF` says the 48 V is good. Microphones stay with the software (1 W).
+  - Without 48 V, without +1.8 V, or with an open `Q69`: silent. The amplifiers are off for certain below 0.08 V at that pin **[D]**, and `Q69`'s leakage makes under 0.05 V at 10 µA **[C]**.
+  - **Quiet at start:** without +1.8 V they are off. After that they stay in standby, outputs open, until the computer sends an audio clock **[D]** (MAX98357A, rev 13). Whether the module sends one while it boots is for the bench.
+  - `Q69` shorted: the speakers aren't muted, the software still has to. It can't fake "48 V good": `R1074` keeps `DOCK_OFF` over 1.4 V **[C]**.
+  - **Consequence: on the pack alone the head can't speak.** "Sit not finished, support the robot" and the other spoken warnings are then silent. The earlier idea, a steady pulse from the software that turns them on again, needs more parts and isn't drawn. **Open, for the coordinator:** who warns the person then, nerv's panel or the head.
+- **If the software does nothing:** without the speakers it's about 6.6 A, 7.0 A in a Wi-Fi peak, but these are estimates. Near empty the pack may also go off by its lowest cell. Then the head loses power without warning. The robot must stay safe in that case through nerv, not through this rule.
 - Charging from `V12` stops by itself, because `V12` is gone.
+
+**Still 7 A or more after 3 s** (coordinator, 2026-12-22). No current reading from the pack for 1 s counts as 7 A or more.
+
+1. **Heavy loads off first, always:** graphics programs, cameras, Wi-Fi, microphones. The control loop runs on the processor and needs none of them. A sit takes 6 to 7 s, 10 s at worst (rose), and hart's 10 s above 8 A have been running since the start, so above 8 A the sit alone would come too late. Above 10 A the pack goes off after 1 s, no software is fast enough.
+2. **Then it depends on the legs. nerv says so, the head doesn't guess:**
+
+| nerv's `0x011` | Meaning | The head |
+|---|---|---|
+| fresh, "legs have power" | only the head lost its feed | sit, stay up until "sit finished", 30 s at most. Then a clean shutdown if the current is still 7 A or more |
+| fresh, "legs have no power" | nothing to sit with | clean shutdown at once |
+| none for 300 ms | whole 48 V gone, or the neck's data line open. **The head can't tell which** | save now, clean shutdown after 1 s without a message. It can't ask for a sit then either. If nerv still has power it does its own sit 50 ms after the head's heartbeat stops |
+
+- **"Legs have power" doesn't exist yet.** `0x011` only carries port 5's own voltage. Asked nerv for it, 2026-12-22. Until it's there, a fresh message without it counts as "no power".
+- Not during a battery swap or a pack test: nerv says so in bits 4 and 6, and the motors are off then.
+- The 30 s are rose's limit for a sit in nerv's list. Asked rose whether they hold here too. The 1 s without a message is my proposal.
+- **The control loop keeps counting until "sit finished".** The heartbeat stops only when the shutdown starts, otherwise nerv would start its own sit in the middle of ours.
+- **Under 7 A again by then: the head stays on** as long as its battery allows, as after any sit ("No pack, no walking"). Reason: a silent head starts nerv's 60 s timer. Then the legs lose power and the crouching robot rolls back. A shutdown at 7 A or more has that same end, so it's only for the overhead support. For the coordinator to confirm.
 
 ### When the pack warns it is hot
 

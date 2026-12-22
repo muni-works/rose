@@ -141,7 +141,7 @@ One missing: the loop ends walking. **A person has to enable again.**
 
 ## When the 48 V goes
 
-The supervisor brings the pack's current below 7 A within 3 s (`HEAD_POWER.md`, "Less load once the 48 V is gone"): speakers and microphones off, 20 W mode, mode read back, current read from the pack's own frame. Still 7 A or more after 3 s: sit down, then a clean shutdown (my proposal). **The control loop doesn't wait for any of it.** Test: bench row 97.
+The supervisor brings the pack's current below 7 A within 3 s (`HEAD_POWER.md`, "Less load once the 48 V is gone"): speakers and microphones off, 20 W mode, mode read back, current read from the pack's own frame. Still 7 A or more after 3 s, or no current reading for 1 s: heavy loads off, then sit or shut down, depending on whether nerv says the legs have power. The table is in `HEAD_POWER.md`. The speakers go off in hardware (`Q69`). **The control loop doesn't wait for any of it.** Test: bench row 97.
 
 ## Tests before the first step
 

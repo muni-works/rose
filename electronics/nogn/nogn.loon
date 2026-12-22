@@ -571,12 +571,16 @@
 [part "J20" "Connector_Generic:Conn_01x04" "XVF3800 mic array USB (5V D- D+ GND)" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
   #["1" "MIC_5V" "2" "XVF_DN" "3" "XVF_DP" "4" "GND"]]
 
-;; 2 x MAX98357A I2S class-D. SD_MODE: 100k from 5 V over the internal 100k = 2.5 V -> left;
-;; 300k -> 1.25 V -> right (MAX98357A SD_MODE table). GAIN_SLOT open = 9 dB.
+;; 2 x MAX98357A I2S class-D (19-6779 rev 13). SD_MODE from AMP_ON, 1.8 V, over the internal 100k: 2.2k = 1.73 V or more -> left (over 1.5 V);
+;; 69.8k = 1.00 to 1.13 V -> right (0.825 to 1.245 V). Under 0.08 V = off. GAIN_SLOT open = 9 dB.
+;; Muted without software when the 48 V goes: DOCK_OFF high = Q69 off = AMP_ON to GND through R1075. +1V8 missing = muted too.
+[part "Q69" "Transistor_FET:BSS84" "DMG2305UX-7 speakers only with 48 V" "Package_TO_SOT_SMD:SOT-23" #["1" "AMP_G" "2" "+1V8" "3" "AMP_ON"]]
+[r "R1074" "100k" "DOCK_OFF" "AMP_G"]   ;; Q69 shorted from gate to drain may not pull DOCK_OFF to "48 V good": it stays over 1.4 V
+[r "R1075" "4.7k" "AMP_ON" "GND"]   ;; 10 uA of leakage in Q69 = 47 mV, under the 80 mV that mean "off" for certain
 [part "U21" "Audio:MAX98357A" "MAX98357AETE+ (left)" "Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm"
   #["1" "I2S_DOUT" "16" "I2S_SCLK" "14" "I2S_FS" "4" "AMPL_SD" "11" "GND" "15" "GND" "3" "GND" "7" "+5V" "8" "+5V" "17" "GND"
     "9" "SPKL_P" "10" "SPKL_N"]]
-[r "R112" "100k" "+5V" "AMPL_SD"]
+[r "R112" "2.2k" "AMP_ON" "AMPL_SD"]   ;; also limits the current into the pin while 5 V is missing
 [cfp "C112" "10u 10V" C0603 "+5V" "GND"]
 [c "C113" "100n 16V" "+5V" "GND"]
 [part "J21" "Connector_Generic:Conn_01x04" "speakers L+R (L+ L- R+ R-), GH 1 A/pin: 2x 3 W into 4 R = 0.87 A rms" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
@@ -584,7 +588,7 @@
 [part "U22" "Audio:MAX98357A" "MAX98357AETE+ (right)" "Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm"
   #["1" "I2S_DOUT" "16" "I2S_SCLK" "14" "I2S_FS" "4" "AMPR_SD" "11" "GND" "15" "GND" "3" "GND" "7" "+5V" "8" "+5V" "17" "GND"
     "9" "SPKR_P" "10" "SPKR_N"]]
-[r "R113" "300k" "+5V" "AMPR_SD"]
+[r "R113" "69.8k 1%" "AMP_ON" "AMPR_SD"]
 [cfp "C114" "10u 10V" C0603 "+5V" "GND"]
 [c "C115" "100n 16V" "+5V" "GND"]
 ;; ======================================================================= common peripherals
@@ -2590,4 +2594,7 @@
 [EcadPlace "Q68" 40.00 -530.00 0.0]
 [EcadPlace "R1060" 50.00 -530.00 0.0]
 [EcadPlace "R1061" 60.00 -530.00 0.0]
+[EcadPlace "Q69" 70.00 -530.00 0.0]
+[EcadPlace "R1074" 80.00 -530.00 0.0]
+[EcadPlace "R1075" 90.00 -530.00 0.0]
 ;; ---- end placement
