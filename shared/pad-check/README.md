@@ -17,7 +17,7 @@ node --test shared/pad-check/pads.test.ts
 
 Needs Node 22.18 or later. It has no dependencies.
 
-- `--footprints` is a folder that holds `LIBRARY.pretty` folders. Give the product's own and KiCad's, from the KiCad version the product names. KiCad changes its footprints between versions, so another version reports differences that aren't mistakes.
+- `--footprints` is a folder that holds `LIBRARY.pretty` folders. Give the product's own and KiCad 10.0.9's. **For the order gate only a run against 10.0.9 counts.** KiCad changes its footprints between versions, so a board made with 9.0.3 can differ without a mistake: a run against 9.0.3 tells the two apart.
 - `--loon` is the Loon, exported with `vcad export board.loon board.vcad --no-cache` at the commit you're checking. With it, each part's footprint name, place, side and turn are compared too. **An order needs it.**
 
 KiCad's own footprints, from the same image as the DRC:
@@ -28,8 +28,8 @@ c=$(docker create kicad/kicad:10.0.9); docker cp $c:/usr/share/kicad/footprints 
 
 | Result | Meaning |
 |---|---|
-| wrong | The pad differs from its source, is missing, or isn't in the source. The line gives both values, in the part's own axes in mm |
-| not checked | No source found, two different sources for one name, or something in the pad this check can't read. Never a pass |
+| wrong | The pad differs from its source, is missing, or isn't in the source. Or the footprint has another number of keepouts than its source. The line gives both values, in the part's own axes in mm |
+| not checked | No source found, two different sources for one name, or something this check can't read, such as a copper area inside a footprint. Never a pass |
 
 Exit code 0: every pad matches. 1: something is wrong or not checked. 64: nothing could be compared, which isn't a pass.
 
@@ -39,5 +39,6 @@ Tolerance: 0.002 mm, and 0.05 degrees for a part's turn.
 
 - The fab files. Export them from the checked board with KiCad, never with vcad.
 - Whether the source footprint fits the real part. That is the pin check's job.
-- Nets, silkscreen, courtyard, and areas and keepouts inside a footprint. It names the footprints that have some.
+- Nets, silkscreen and courtyard.
+- The outline and rules of keepouts inside a footprint. It compares only their number, and names the footprints that have some.
 - Pads on inner layers that KiCad leaves out because nothing connects there.
