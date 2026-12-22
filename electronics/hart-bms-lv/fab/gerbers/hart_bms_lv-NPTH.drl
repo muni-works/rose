@@ -1,9 +1,0 @@
-M48
-; hart-bms-lv rev C — NPTH drill
-FMAT,2
-METRIC,TZ
-%
-G90
-G05
-T0
-M30
