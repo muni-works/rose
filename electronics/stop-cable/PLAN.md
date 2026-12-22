@@ -8,7 +8,7 @@ For a person standing at least 1.5 m from the robot, only with the robot attache
 One latching button with two separate normally-closed contacts, four wires, 5 V, about 2 mA. No chip or firmware anywhere in the button, box, cable or protection board.
 
 - **Contact 1** joins `STOP_NC` to ground. When it opens, latch 1 on nerv stops the robot at once.
-- **Contact 2** joins `STOP2_NC` to the 5 V wire `STOP2_RET`. When it opens, latch 2 stops the robot about 5 to 8 ms later (nerv).
+- **Contact 2** joins `STOP2_NC` to the 5 V wire `STOP2_RET`. When it opens, latch 2 stops the robot about 5 to 8 ms later (nerv; 7 to 8 ms by audit's calculation).
 - **Releasing the button never arms anything.** That takes a new press of the power button.
 
 From the person to nerv: button box, 5 m cable, breakaway plug at the frame, slack, hole in the back wall, protection board, short lead, nerv's 4-pin stop plug.
@@ -67,13 +67,13 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 
 **Contact 1 and contact 2 both shorted make the button useless.** That's why the press test is required.
 
-**nerv's 5 V faults** (nerv's commit 51fb01c0, calculated, not measured). **audit hasn't confirmed them yet. This blocks drawing.** The full table is in nerv's FIRMWARE.md.
+**nerv's 5 V faults** (nerv's commit 51fb01c0, calculated, not measured). **audit hasn't confirmed them yet. This blocks drawing.** The full table is in nerv's FIRMWARE.md. **With a USB cable plugged into nerv, a lost 5 V doesn't stop the robot,** because the board keeps running on USB (audit). Pressing the button still opens both contacts.
 
 | 5 V supply | Without pressing | Button pressed |
 |---|---|---|
 | lost or shorted to ground | latch 2 stops within about 8 ms | already stopped |
 | 3 to 4.5 V | below about 3.5 V both stop, above that the robot runs on | both stop |
-| too high, U5 shorted or its feedback lost | a switch, U58, cuts the 5 V off at 5.30 to 5.48 V, so the robot stops. Peak behind it up to 5.96 V, and the chips there survive 6 V | already stopped |
+| too high, U5 shorted or its feedback lost | a switch, U58, cuts the 5 V off at 5.30 to 5.48 V, so the robot stops. Peak behind it for some microseconds: 5.96 V by nerv's calculation, **not confirmed by audit as the highest value.** The chips there survive 6 V | already stopped |
 | U58 shorted | runs on, **nothing notices that the cut-off is gone** | both stop |
 | U6 shorted, 5 V on the 3.3 V supply | runs on, processor and latch 1 may be destroyed | latch 2 stops, or the watchdog before that |
 | R90 open | runs on, contact 1 blind. **Found by the press test:** STOP_NC stays near 0 V instead of at least 4.51 V | latch 2 stops |
@@ -156,7 +156,7 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [x] Commit 51fb01c0: stop plug J4 with pin order STOP2_RET, STOP_NC, STOP2_NC, GND; R90 2.2k, R174 1.5k, R188 560, all 1 %; no clamp of its own on the three lines
 - [x] Can it tell STOP2_NC above 3.98 V from below 3.57 V (R188 shorted): yes, calculated, on PE9
 - [x] Press test after power-up and after 4 hours in FIRMWARE.md
-- [ ] Foreign voltage on STOP2_NC: limit 2.12 V at the pin, about 5.14 V on the wire. At least 80 mV of room against about 65 mV of error. audit has to accept that
+- [ ] Foreign voltage on STOP2_NC: limit 2.12 V at the pin, about 5.14 V on the wire. On the wire: at most 4.82 V without foreign voltage, at least 5.43 V with 48 V through 10k. At the pin that's at least 80 mV of room against about 65 mV of error. audit has to accept that
 - [x] That reading is corrected with the processor's own calibrated reference. If audit finds too little room: only a warning, no sit (decided)
 - [x] Two 22 nF, 1 kV, in series from frame to ground, and the tie: 1.41 Mohm to minus, 0.94 Mohm to 3.3 V. R175 and R176 10k 0603, C185 470 nF
 - [x] How long a reading must last before nerv acts, for foreign voltage and for R188 shorted: 0.2 s, confirmed by nerv and audit
