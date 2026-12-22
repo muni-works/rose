@@ -21,7 +21,7 @@ From the person to nerv: button box, 5 m cable, breakaway plug at the frame, sla
 | Box resistors | 60 ohm at contact 1, 150 ohm at contact 2 | so a shorted cable reads differently from a closed button |
 | Protection board | in each stop wire a 62 mA fuse (Littelfuse 0451.062, [sheet](https://www.farnell.com/datasheets/1788341.pdf)) and 43 ohm, in the ground wire the same fuse and 16 ohm, one 1SMB5921B clamp per stop wire. Both cables soldered on, plug only at nerv's end. Board and cable are replaced as one part | clamp leakage: at most 50 uA at 5.25 V over temperature. The sheet gives 5 uA at 5.2 V, 25 C |
 
-**The shield** joins the GND wire only on the protection board, on the cable's side of the fuse. It's not connected in the button box. So the ground fuse also covers 48 V on the shield, and a broken GND wire still stops the robot.
+**The shield** joins the GND wire only on the protection board, on the cable's side of the fuse. It's not connected in the button box. In the plug it has its own contact and never touches the plug's metal shell, the cover plate or the support frame. So the ground fuse also covers 48 V on the shield, and a broken GND wire still stops the robot.
 
 **In the cable, the two wires of one contact lie diagonally opposite.** A crush is then more likely to join the two loops, which stops the robot.
 
@@ -53,6 +53,8 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 | 48 V on `STOP2_NC`, through a solid or a weak contact | **can hold contact 2 closed, even after the fuse has opened:** the sheet promises only 10k for an open fuse. That leaves about 6.5 V on `STOP2_NC`, and latch 2 needs less than 0.89 V. Contact 1 still works. **Above about 5.2 V on STOP2_NC, nerv lowers the arms and starts a controlled sit** (decided). Weaker leaks, roughly above 30k, stay hidden until the press test |
 | 48 V on `STOP2_RET` | the clamp holds it, the fuse should open. Pressing then still opens contact 2. **Not proven** |
 | 48 V on the ground wire or the shield | the fuse should open, then it stops. **Not proven** |
+| One stop wire, the GND wire or the shield chafed through to the cover plate | harmless alone, maybe not noticed: the metal frame reaches ground only through nerv's high resistance |
+| 48 V on the cover plate | nerv notices it by the frame's voltage, says the coordinator. nerv hasn't confirmed it for the plate yet |
 | 48 V on the lead between protection board and nerv | **not covered.** Short lead, own sleeve, away from 48 V |
 | Clamp of contact 1 shorted | like contact 1 shorted |
 | Clamp of contact 2 shorted, either wire | stops |
@@ -117,7 +119,8 @@ Pressed must read both contacts open, released both closed. If only one changes,
 - **Opening 44 x 24 mm, proposed.** The board is 20 mm deep and parallel to the plate, so it can't come out through an 8 mm slot.
 - **Board:** 40 x 20 mm, two 2.7 mm holes in the middle of the short sides, 33 mm apart (provisional). Parts face the plate. Board top 5.7 mm from the plate, which leaves 3 mm of air above the tallest part.
 - **Hot parts** at least 3 mm in from the board's edge and from the posts.
-- **Plate insulated from everything,** joined to the robot's ground only through 1 Mohm. Joined directly, a chafed STOP_NC wire would hide contact 1.
+- **Plate joined only to the robot's metal frame,** by a wire or screw contact. No connection to ground here, not even through a resistor: the whole robot has one tie between metal and battery minus, on nerv, where the frame's voltage is measured. A chafed STOP_NC wire then still meets only a high resistance. The board's ground must not touch the posts.
+- **The plug's shell is aluminium,** and its halves connect when mated (ODU). The fixed half sits on the support frame, so the shell belongs to that frame, never to the shield or the robot.
 - **Wires behind the clamp:** 10 mm of slack, rubber or plastic bush, at least 5 mm bend radius (assumed). At most 1.33 mm thick, from the cable's 3.2 mm inner diameter; the 0.8 mm jacket is a retailer's figure.
 
 ## Bench tests before first use on a robot
@@ -143,6 +146,7 @@ Pressed must read both contacts open, released both closed. If only one changes,
 **From rose**
 - [ ] Place for the protection board, 40 x 20 mm and at most 5 mm high, directly behind the cable's hole. The area fits in today's chest
 - [ ] Cover plate with jacket clamp for 142 N, and an opening of 44 x 24 mm
+- [ ] Connection from the cover plate to the metal frame: wire or screw contact, and where
 - [ ] Wall thickness: at least 1.7 mm, to keep 3 mm of air to the battery
 - [ ] How a hand reaches the plug at nerv with the chest closed
 - [ ] Route and length of the lead to nerv
@@ -154,7 +158,7 @@ Pressed must read both contacts open, released both closed. If only one changes,
 
 **Mine**
 - [ ] Measure the cable's single wires: thickness, and bend at 5 mm radius
-- [ ] audit's check of static on the plate with 1 Mohm to ground
+- [ ] audit's check of static on the plate, joined only to the metal frame
 - [ ] ODU: does the plug take a 4.8 mm cable, at what pulling angle does it open, price and minimum order
 - [ ] Pulse rating of the 43 and 16 ohm resistors, and the fuse against static
 - [ ] Clamp leakage over temperature
