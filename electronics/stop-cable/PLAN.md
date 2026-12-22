@@ -16,10 +16,12 @@ From the person to nerv: button box, 5 m cable, breakaway plug at the frame, sla
 | Part | Choice | State |
 |---|---|---|
 | Button in a box | IDEC FB1W-XW1E-BV402MR | [Sheet](https://www.farnell.com/datasheets/2621840.pdf): contacts open if the block comes loose; minimum load 5 V, 1 mA (reference value) |
-| Cable | Canare L-4E5C, 4.8 mm, four wires and shield | no maker's bend radius found; plan 40 mm fixed, 60 mm moving |
-| Plug | ODU AMC NP, break-away, 4 of 6 contacts | [Sheet](https://www.farnell.com/datasheets/3928297.pdf): opens at 58 N +-13. **Cable fit open** |
+| Cable | Canare L-4E5C, 4.8 mm, four wires and shield | [Canare](https://www.canare.co.jp/en/products/cables/index.php?tid=4_001): AWG 26, 13 ohm per 100 m, insulation tested at 500 V AC. No maker's bend radius; plan 40 mm fixed, 60 mm moving |
+| Plug | ODU AMC NP, break-away, 5 of 6 contacts, one for the shield | [Sheet](https://www.farnell.com/datasheets/3928297.pdf): opens at 58 N +-13. **Cable fit open** |
 | Box resistors | 60 ohm at contact 1, 150 ohm at contact 2 | so a shorted cable reads differently from a closed button |
 | Protection board | in each stop wire a 62 mA fuse (Littelfuse 0451.062, [sheet](https://www.farnell.com/datasheets/1788341.pdf)) and 43 ohm, in the ground wire the same fuse and 16 ohm, one 1SMB5921B clamp per stop wire. Both cables soldered on, plug only at nerv's end. Board and cable are replaced as one part | clamp leakage: at most 50 uA at 5.25 V over temperature. The sheet gives 5 uA at 5.2 V, 25 C |
+
+**The shield** joins the GND wire only on the protection board, on the cable's side of the fuse. It's not connected in the button box. So the ground fuse also covers 48 V on the shield, and a broken GND wire still stops the robot.
 
 **In the cable, the two wires of one contact lie diagonally opposite.** A crush is then more likely to join the two loops, which stops the robot.
 
@@ -50,7 +52,7 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 | 48 V on `STOP_NC` | the clamp holds it, the fuse should open in under 1 ms, then it stops. **Not proven** |
 | 48 V on `STOP2_NC`, through a solid or a weak contact | **can hold contact 2 closed, even after the fuse has opened:** the sheet promises only 10k for an open fuse. That leaves about 6.5 V on `STOP2_NC`, and latch 2 needs less than 0.89 V. Contact 1 still works. The press test finds it |
 | 48 V on `STOP2_RET` | the clamp holds it, the fuse should open. Pressing then still opens contact 2. **Not proven** |
-| 48 V on the ground wire | the fuse should open, then it stops. **Not proven** |
+| 48 V on the ground wire or the shield | the fuse should open, then it stops. **Not proven** |
 | 48 V on the lead between protection board and nerv | **not covered.** Short lead, own sleeve, away from 48 V |
 | Clamp of contact 1 shorted | like contact 1 shorted |
 | Clamp of contact 2 shorted, either wire | stops |
@@ -105,13 +107,19 @@ Pressed must read both contacts open, released both closed. If only one changes,
 - **The frame must not tip at 71 N:** 23 to 43 kg of its own weight, depending on height and foot spread.
 
 - **Strain relief at the robot: 142 N,** twice the plug's highest opening force. The solder joints take none of it.
-- **The cable's jacket ends at the wall.** It's 4.8 mm thick, so it can't lie on a 1 mm board within 5 mm, and it can't make a 40 mm bend in an 8 mm gap. The wall clamps the jacket, and only the four thin wires go on to the board.
+- **The cable's jacket ends at the wall.** It's 4.8 mm thick, so it can't lie on a 1 mm board within 5 mm, and it can't make a 40 mm bend in an 8 mm gap. The jacket is clamped at the wall, and only the four thin wires and the shield's lead go on to the board.
+- **Metal cover plate, idea from rose, not drawn:** jacket clamp outside, protection board on two posts inside, screwed over an opening in the wall. Plate, clamp, cable and board come out as one part.
+- **Opening 44 x 24 mm, proposed.** The board is 20 mm deep and parallel to the plate, so it can't come out through an 8 mm slot.
+- **Board:** 40 x 20 mm, two 2.7 mm holes in the middle of the short sides, 33 mm apart (provisional). Parts face the plate. Board top 5.7 mm from the plate, which leaves 3 mm of air above the tallest part.
+- **Hot parts** at least 3 mm in from the board's edge and from the posts.
+- **Plate insulated from everything,** joined to the robot's ground only through 1 Mohm. Joined directly, a chafed STOP_NC wire would hide contact 1.
+- **Wires behind the clamp:** 10 mm of slack, rubber or plastic bush, at least 5 mm bend radius (assumed). At most 1.33 mm thick, from the cable's 3.2 mm inner diameter; the 0.8 mm jacket is a retailer's figure.
 
 ## Bench tests before first use on a robot
 1. **Plug:** 10 pulls each from straight on, 30 degrees left and right, and with the cable on the floor. All must open at 45 to 71 N and the frame may not move. Repeat after many unpluggings.
 2. **48 V:** 50.4 and 60 V on each wire. Press the button with the voltage still connected, and measure the opened fuse's resistance at 60 V. Afterwards check the clamp and nerv's supplies.
 3. **48 V through a weak contact:** just below and just above what opens the fuse. Measure how hot the resistor and the clamp get, and what distance to the printed wall that needs.
-4. **Strain relief:** 142 N on the cable at the wall. Nothing slips and the solder joints stay unloaded.
+4. **Strain relief:** 142 N for 1 minute, straight out, up and sideways. The jacket moves less than 1 mm and the wires stay slack.
 5. **Stop time** for each contact alone.
 6. **Contact resistance** of the real button at 5 V, 2 mA.
 7. **Sideways pull on the robot** from the hanging cable, at rest and swinging.
@@ -127,8 +135,9 @@ Pressed must read both contacts open, released both closed. If only one changes,
 
 **From rose**
 - [ ] Place for the protection board, 40 x 20 mm and at most 5 mm high, directly behind the cable's hole. The area fits in today's chest
-- [ ] Clamp for the cable's jacket at the wall, for 142 N
-- [ ] A hole or slot that lets the whole cable be replaced: either the plug (up to about 12.6 mm) or the board has to pass
+- [ ] Cover plate with jacket clamp for 142 N, and an opening of 44 x 24 mm
+- [ ] Wall thickness: at least 1.7 mm, to keep 3 mm of air to the battery
+- [ ] How a hand reaches the plug at nerv with the chest closed
 - [ ] Route and length of the lead to nerv
 - [ ] Strap length and anchor height, for the slack and the cable's total length
 
@@ -137,7 +146,8 @@ Pressed must read both contacts open, released both closed. If only one changes,
 - [ ] Approval to buy, once the plug's cable fit and the prices are known
 
 **Mine**
-- [ ] Thickness and smallest bend of the cable's four single wires, and the height of their solder joints within the 5 mm
+- [ ] Measure the cable's single wires: thickness, and bend at 5 mm radius
+- [ ] audit's check of static on the plate with 1 Mohm to ground
 - [ ] ODU: does the plug take a 4.8 mm cable, at what pulling angle does it open, price and minimum order
 - [ ] Pulse rating of the 43 and 16 ohm resistors, and the fuse against static
 - [ ] Clamp leakage over temperature
