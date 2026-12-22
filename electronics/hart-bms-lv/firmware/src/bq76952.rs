@@ -56,10 +56,13 @@ type Setting = (u16, u16, usize);
 /// Every BQ76952 setting this firmware relies on (addresses: SLUUBY2B Table 13-37).
 /// Discharge levels are for the 2 mOhm shunt and the head pack; the parked 2S pack's still need their own review.
 /// A trip latches: SCD clears itself after 5 s and OCD after 3 s, but their latches (SCDL, OCDL) hold the FETs off.
-const fn settings(p: &PackProfile) -> [Setting; 55] {
+const fn settings(p: &PackProfile) -> [Setting; 56] {
     // The chip is left calibrated for 1 mOhm, so it reads twice the real current.
     let ocd3 = if p.max_discharge_ma > 16_384 { -32_768 } else { -2 * p.max_discharge_ma };
     [
+        // Factory value without SLEEP. Asleep (below about 20 mA) the chip measures only every 5 s, needs up to 1 s for
+        // fresh values when the load comes back, and keeps the charge FET off.
+        (0x9234, 0x2882, 2),
         (0x925F, 0x0202, 2),            // factory value, plus: a charger clears an overcurrent latch (not a short)
         (0x9275, (p.cell_uvp_mv as u32 * 10 / 506) as u16, 1), // CUV threshold, 50.6 mV steps
         (0x9276, 301, 2),               // CUV delay, 1 s

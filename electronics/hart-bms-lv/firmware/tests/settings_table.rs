@@ -10,6 +10,7 @@ use hart_bms_fw::controller::BmsController;
 const MANUAL: &[(u16, &str, usize, bool, i32, i32)] = &[
     (0x923F, "Shutdown: Shutdown Cell Voltage", 2, true, 0, 32767),
     (0x9243, "Shutdown: Low V Shutdown Delay", 1, false, 0, 63),
+    (0x9234, "Configuration: Power Config", 2, false, 0x0000, 0xFFFF),
     (0x92FD, "Configuration: TS1 Config", 1, false, 0x00, 0xFF),
     (0x92FE, "Configuration: TS2 Config", 1, false, 0x00, 0xFF),
     (0x9301, "Configuration: DCHG Pin Config", 1, false, 0x00, 0xFF),

@@ -258,3 +258,16 @@ fn watchdog_setting_lost_while_running_opens_the_fets() {
         assert!(!r.sim.fets_on(), "{addr:#x}");
     }
 }
+
+/// Asleep, the pack chip measures only every 5 s. Only its SLEEP bit may differ from the factory value.
+#[test]
+fn chip_never_sleeps_while_the_firmware_runs() {
+    let r = Rig::new(HEALTHY).boot();
+    assert_eq!(r.sim.dm16(0x9234), 0x2982 & !0x0100);
+
+    let mut r = Rig::new(HEALTHY);
+    r.sim.stuck_dm = Some(0x9234);
+    let mut r = r.boot();
+    r.run(30_000);
+    assert!(!r.sim.fets_on(), "FETs on although the chip may sleep");
+}
