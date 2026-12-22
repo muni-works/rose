@@ -336,7 +336,7 @@ Every limit made for the old cells, from the library on main. **All new values a
   - Assumed: the cell at 42 °C without the plate, the top of skul's 37 to 42; 100 to 150 cm² facing each other; 0.04 to 0.1 W/K through the neck; the head gives off 0.6 to 1.2 W/K. **The neck's figure is a guess and counts for a lot.**
   - **Limits at the plate: 55 °C for as long as you like, 65 °C in a fault.** Not "until somebody switches off": the power module switches itself off before that. **A condition (Coordinator, 2026-12-22): in hardware or in its own firmware, not through the main computer, and testable on the bench.**
     - **For the panel's sensor on the plate (kore asked, 2026-12-22): 55 °C for a minute, arms down and warning; 60 °C, controlled sit 10 s later.** In place of 65 and 70, so the robot is down before 65. Real plate temperature, so the sensor's 1.3 °C are taken off. rose expects 45 to 55 while walking, so the first one can come on a hot day; rose has to say whether the plate can meet it. **rose, 2026-12-22, a guess until the heated-box test: in a 35 °C room it can't, 50 to 60 °C, more with the arms held out.** Then the arms come down sometimes, and at 60 it sits. Accepted for the first robot, in rooms up to 30 °C, rather than a higher limit.
-    - **The limits belong to the plate, not to kore's module,** because the shoulder motors heat it too. If the module moves away, they stay, and the module keeps its own cut-off.
+    - **The limits belong to the plate, not to kore's module,** because the shoulder motors heat it too. If the module moves away, they stay, and the module keeps its own cut-off. **The panel's sensor 2 stays on the plate, the panel measures it and nerv reads it** (kore, #231).
   - **Requirement (Coordinator): no surface a person can reach may be hot enough to burn,** whatever the cells do. If the plate can get to 65 to 80 °C, it's covered, out of reach or held lower. For rose and skul.
   - **The chest's warm air (rose, 2026-12-22, a plan, not built or tested):** the chest sucks room air in through slots round the neck, front and sides, and lets it out low at one side, under the shoulder. **So with the blowers running the head doesn't get the chest's warm air.** Still open until those slots are drawn for the new neck and the higher plate.
     - **With the blowers dead warm air can rise at the neck.** By hand the chest settles at about 50 °C after sitting down in a 30 °C room and 55 in a 35 °C room, ± 50 % on the warming, so 60 or more is possible. The robot has to sit within a minute. **After that the head and the 48 V have to be switched off too, within about 15 minutes, not depending on the main computer (Coordinator agrees):** air of 50 °C at the head's inlet brings a cell to its cut.
@@ -967,6 +967,8 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
       5. **Shipping a damaged one in the USA (49 CFR 173.185(f)) [35]:** only by road, rail or ship, **never by air,** so no normal parcel. Each one alone in a closed inner packaging that isn't metal, around it padding that doesn't burn, doesn't conduct and soaks up liquid, in a tested outer packaging of the highest class (Packing Group I), marked "Damaged/defective lithium ion battery" in letters of at least 12 mm. A firm for dangerous goods does that, not we.
       6. Elsewhere the UN rules have a similar special provision, 376, and a stricter one for batteries that could still go off. Not read in full.
 
+      **NOT APPROVED. Not to be printed on anything, and nobody is contacted about it. Only Cam decides whether anyone outside is asked (Coordinator, 2026-12-22).**
+
       **Marking on the part, for somebody alone with it (draft; not printed before the trained person has confirmed it):**
 
       > HOT, SMOKE OR SMELL: don't touch. Get out. Call the fire service.
@@ -982,6 +984,8 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
       Without that the answer to a customer is: outside, and ask the local fire service or hazardous-waste office.
 
       **Checks for the panel's "gas" latch: [`electronics/SERVICE_CHECKS.md`](../electronics/SERVICE_CHECKS.md)** (kore, #231).
+
+      **NOT APPROVED. Not to be printed on anything, and nobody is contacted about it. Only Cam decides whether anyone outside is asked (Coordinator, 2026-12-22).**
 
       **What a person does when the panel shows "gas" (kore asked, 2026-12-22; draft, for the same trained person):**
       - **Don't touch the robot, not the pack switch either, and don't wait for it to sit.** Everybody out of the room at once, into the open air. Close the door behind you if that costs no time.
