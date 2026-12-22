@@ -199,12 +199,9 @@ On paper only, do not make, no price asked. [Drawing](bench/fixtures.loon), no o
 **How much work, a guess:** the bearing fixture about a day for someone with a lathe and a mill, the stop's about two. A shop's waiting time comes on top. The stop's own parts are the bigger job and aren't in that.
 
 ### Input capacitance of a motor
-Coordinator, 2026-12-22: at low voltage only, no bench supply. Not done yet.
-- **Best: a capacitance meter** on the motor's plus and minus, everything else unplugged. Short the two pins through 1 kΩ for ten seconds first and check with a meter that nothing is left. Mind plus and minus if the meter asks for it.
-- **Without one:** two AA cells (3 V), 1 kΩ in series, a stopwatch or a logging meter. The time to 63 % of the end voltage in seconds, times 1,000, is the capacitance in µF. Measure the resistor first. If the end voltage stays clearly below 3 V, the drive draws current and the figure is wrong.
-- **Start from 0 V and write down voltage, resistor and time,** so nerv can calculate it again.
-- **Never above 3 V,** so the drive doesn't start up. That it stays off there is my assumption.
-- **The figure may be too high for 48 V, hardly too low:** ceramic capacitors lose capacitance as the voltage rises, electrolytic ones hardly. For choosing the transistors that errs on the safe side.
+Not done yet. **For the two RS00 it becomes a step in `body/FRICTION-TEST.md` (#236),** same motors, same afternoon (coordinator, 2026-12-22). An RS02 later gets the same step.
+- **At 3 V at most, no bench supply:** two AA cells and 10 kΩ, or a capacitance meter. That the drive stays off at 3 V is my assumption. 10 kΩ instead of the 1 kΩ first planned, because that would be too fast to time by hand.
+- **The figure may be too high for 48 V, hardly too low:** ceramic capacitors lose capacitance as the voltage rises, electrolytic ones hardly. For nerv's transistors that's the safe side. **Where the motor's capacitance would help, don't count on it.**
 
 The scripts in `measure/` were written for earlier arms and haven't been checked against this one.
 The kit-frame build plan this replaces is in git history (last at 8f7bb7f).
