@@ -1046,3 +1046,4 @@ Both chest gaps for a whole hand, tolerance 3.3 (with rose's skin). Needed after
 - B at 30 / 16 less 3 of rubber leaves 27 down and 13 up, instead of 32 and 19.
 - **gryp's newest heights at 47 visible:** edge 4, skirt rim 5, collar 6.5, cap 7, base 56 (lid over the motor 3 to 3.5 mm). Rear hard end 20 instead of 22.5 until the neck is chosen, about 27 after tolerance, enough for fingers only.
 - **Overspeed sensor (audit, nerv):** room inside the wire loop, r 8 and 5 deep, 8 if the friction ring has a hole of 17 or more.
+- **Overspeed sensor, told nerv:** magnet, gap, chip and board need about 5.5 mm by hand, 5 are there for certain, 8 with a hole of 17 in the friction ring. Flat cable only. Nearest magnets: nod motor about 10 mm (its stray field to be measured on a real one), fan motor 30 to 35, speaker 50. Steel right beside it: bearing and ring spring.
