@@ -84,18 +84,21 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
   | Bourns | 1.00 uH | 0.87 | 0.66 | 0.21 | 0.07 | 280-310 A |
 
 ### Brief contact breaks at the neck plug (estimate by nerv, not simulated, not measured)
-- **A seat wire open for about 45 us or longer** switches ports 5 and 6 off for good (`SEAT1` 44 us, `SEAT2` 53 us from the filter values). A person has to switch on again.
+- **CORRECTED 2026-12-22: a short seat break may latch neither port.** `D49` ties `C179` (10 uF) to `SEAT_OK` without a resistor and `U33` is only sure to sink 5 mA, so `SEAT_OK` stays up for about 0.5 ms more (typical), **4.5 ms at worst**. The filter alone is 44 us (`SEAT1`) and 53 us (`SEAT2`); the earlier "off for good after 45 us" was wrong.
+- **The processor's pin 42 sits directly on `SEAT_OK`:** set wrongly as a high output it can defeat the seat check.
+- **Fix, *on paper, with audit*:** `D49` to `U44`'s clear pin instead of `C179`; `U53` drives that pin through 2 x 2.2k, `R205` moves to it; one more BAT46WJ from `SEAT_OK` to `P6_EN`; processor pin through 4.7k, `R100` 22k. Start test: hold `SEAT_OK` low, raise `P6_ENM`, port 6 must stay off, also after letting go. Direct diode open or one 2.2k shorted stays hidden.
+- **Seat open to current gone, with the fix, worst parts by hand:** filter 72 us (10 nF C0G; X7R 87), `U33` 5, 470k at EN 26 with 50 pF (not in TI's sheet, measure), chip 6, gate 1, cable 10. **About 0.12 ms, up to 0.16.**
 - **Only the 48 V pins open** (there are two in parallel): the head's 16 uF empties and is refilled when the contact closes. Port 5 trips when it has dropped by about 2 to 2.5 V: after about 0.05 to 0.1 ms at 48 to 20 W. It latches off. From about 1 ms on the 16 uF is empty and the peak could reach about 140 A.
 - **Missing in this estimate** (nogn): `L11` (15 uH, 4.7 ohm beside it) and `U32`, which cuts at 3.6-5.9 A. nogn expects `U32` to open first and port 5 to stay closed. multisim has to show it.
 - **Slower seat check** (coordinator agreed 2026-12-22 on conditions; **audit: times confirmed, circuit not signed until these parts are in; not drawn**):
-  - `C94` 470 nF, `C95` 390 nF, X7R 5 %, at least 25 V. **A break of up to 1.0 ms passes, off after at most 3.3 ms, a hard maximum** (gryp, audit). With 250 mV of ground lift 0.44 ms.
+  - `C94` 470 nF, `C95` 390 nF, X7R 5 %, at least 25 V. **A break of up to 1.0 ms passes, off after at most 3.3 ms** (gryp, audit). **That maximum doesn't hold while `D49` empties `C179` through `SEAT_OK`: add up to about 4.5 ms.** It needs the fix above. With 250 mV of ground lift 0.44 ms.
   - 10k from each capacitor to `U33`'s inputs and a separate 10k to each processor pin: TI doesn't allow the inputs above the chip's own supply. PA4 and PC0 not checked, ST's sheet is missing.
   - `R93`, `R94` each two 11k in series, 0805 0.5 W: one shorted would let 48 V into the 3.3 V unnoticed.
   - BAT46WJ and 1k from `P6_EN` to `P5_ARM`; BAT46WJ and 1k from `P6_CLR` to `P5_ARM`, so that port 6 can't come back by itself after a break just past the limit; `D41` BAT54WS -> BAT46WJ. Firmware: `P6_ENM` low on any `SEAT_OK` low. The second diode shorted: `C179`'s 150 ms delay shrinks to about 10 ms.
   - 48 V on a seat wire: at most 0.14 ms.
   - Breaks add up, recovery takes about 11 ms.
-  - **Time available if the plates tip apart: 0.23 ms at 1 m/s in all** (audit, calculated; 1 m/s is only a round number, gryp expects 0.6-1.1 m/s for the design knock, more in a fall). Filter, latch, chip, gate and the current's fall must all fit in it. At 3 m/s nothing here is in time.
-  - **Port 6 goes through the same lock and takes about 5 ms today,** because `D49` first empties `C179`. The fast version needs a direct path from `SEAT_OK` to `P6_EN`, and port 6 must still never come back by itself after a short break. Not solved yet.
+  - **Time available if the plates tip apart: 0.36 ms at 1 m/s in all** with SEAT 0.3 mm late (gryp's new pads, calculated; with power 0.3 mm early as well a pole can open first in some directions; 1 m/s is only a round number, gryp expects 0.6-1.1 m/s for the design knock, more in a fall). Filter, latch, chip, gate and the current's fall must all fit in it. With the fix that is enough up to roughly 2-3 m/s.
+  - **Port 6 goes through the same lock and takes about 5 ms today,** because `D49` first empties `C179`. See the fix above.
   - `T1` pad under `SEAT2` while turning (about 28-35 degrees): no DC on the pair, `SEAT2` reads about 3.0 V = open. Not mistaken for gas.
   - **Alternative from audit, not decided, now favoured:** port 5 off at once after about 0.05 ms (filter only, the rest isn't added up), latched only after 1 to 3.3 ms. Needs a detector for 48 V ahead of the clamps and a limit on repeats. nogn's contact test decides.
   - **Tear inside the coil or ball:** `SEAT` and 48 V run in the same strip. An arc in series with the load is never seen by the current limits. Open (gryp, audit).

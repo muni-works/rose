@@ -38,7 +38,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 | Head asks for a stop, or its line opens | Neck motors off at once. Ports 1-4 stay on for the damped sink; a backup timer (about 60 s, `R172`) then sets the STOP latch | No |
 | No sign of life from the MCU for 71-142 ms | `U46` sets the STOP latch, opens the input breaker and resets the MCU. Everything stays off until a deliberate arm | No |
 | Low voltage | Hot-swap off at 26.4-28.2 V, logic off at 26.0-28.8 V. hart's 30.4 V trip is hardware too; its 36 V cutoff is firmware that isn't written yet | No |
-| Head not seated, or a torn neck strip | An open `SEAT` holds ports 5 **and 6** off whatever the MCU asks (`U33`, `D41`, `D49`). Port 5's breaker gets its off signal within about 1 ms, port 6's within about 5 ms. Both need a fresh enable. The neck goes limp; gryp's friction ring holds the nod. Port 6 feeds nothing else | No |
+| Head not seated, or a torn neck strip | An open `SEAT` holds ports 5 **and 6** off whatever the MCU asks (`U33`, `D41`, `D49`). Both breakers get their off signal within about 5 ms at worst (corrected 2026-12-22, see `VALUES.md`). Both need a fresh enable. The neck goes limp; gryp's friction ring holds the nod. Port 6 feeds nothing else | No |
 | 5 V supply fails | See "5 V faults" | No |
 | Brake board silent | `BRK_BAD` starts the 60 s backup timer | No |
 | MCU hangs with ports on | **MCU hang: the robot may fall.** Ports stay on. Motors stop on their own CAN timeout, and only if it was set (task 9b). RobStride's timeout stops the motor; it is not a damping mode | Yes, see gaps |
