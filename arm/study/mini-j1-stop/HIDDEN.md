@@ -84,11 +84,31 @@ At ±10 % stiffness, friction 0 to 0.15:
 - **The spring alone covers the fall without power.** No software can.
 - **Until it's fitted, the bench rule stays** ([MINI-BUILD.md](../../build/MINI-BUILD.md), step 0).
 
+## Energy the sleeve has to hold
+- **Up to about 8.4 J are in the spring at the solid end,** at +10 % stiffness. The wire weighs about 0.18 kg.
+- **Size the sleeve for 10 J.** A real break releases part of that, but how much isn't known. Which piece hits where isn't worked out either.
+- If all of it went into half the wire, that piece would fly at about 15 m/s.
+
+## J2 against the sleeve
+Calculated from the model on a 2 mm grid, shells included, one joint at a time:
+
+| J2 | gap between upper arm and sleeve |
+|---|---:|
+| −180 to 0° | 10 mm or more |
+| +5° (inward) | 5 mm |
+| +7° | about 3 mm |
+| +10° | touches, 0.5 mm |
+
+- **J2's software limit inward: +5°.** Before, +10 to +15° was assumed. The poses planned so far use 0° or further out.
+- **Without power, J2 has nothing that stops it there.** A limp arm can fall inward against the sleeve, which is the spring's cover. So either J2 gets its own stop at about +7°, or the sleeve has to take that hit. **Open.**
+- The forearm without a gripper stays clear of the sleeve. With one it isn't checked, so J4's limit from COIL.md stays.
+
 ## Rose's answers (on paper, 2026-12-22)
 - **Swing to −145°: clear of the robot itself,** elbow straight or bent 110° either way, for two of the three new chest shapes. Nearest: chest 34 mm, thighs and pelvis 86, head and neck 92. The shoulder joint keeps about 20 mm to the chest.
 - **Not released for use in the support.** The arm may touch the straps, and the lifting eyes aren't placed yet. The frame needs 0.8 m free on each side.
-- **Plate: 4 mm of 6061-T6** instead of 5052-H32. The top wire end sits higher than rose assumed, about 21 mm above the plate instead of 18. By the same sum that gives about 143 MPa and a margin of 1.9. The full calculation with slot and holes is still to come. Accepted by the coordinator, subject to that calculation.
+- **Plate: 4 mm of 6061-T6** instead of 5052-H32. **The margin is open.** Rose's first sum gave 2.0, but it spread the load over 48 mm, and the post is only about 16 mm wide and pushes about 21 mm above the plate. Rose is calculating it properly, with slot and holes. Accepted by the coordinator, subject to that calculation.
 - **Cable slot:** 12 mm wide, from 25 to 45 mm radius at +90°. The sleeve stands across it: no sleeve screw there, and the post at least 30° away. RobStride's STEP shows the motor's front face flat from 22.5 to 38.7 mm; check it on a real one.
+- **Sleeve: 102 mm is fine, and it's also the spring's cover.** Its wall and material are still open; 2 mm is a placeholder.
 - **Not checked:** an arm folding sideways at J2 or J3, and the third chest shape.
 
 **Where a hand can get caught when the limp arm swings back to −145°:** between the upper arm and the back of the chest, neck or head, between the arm and the support's frame or straps, and inside the folding elbow.
