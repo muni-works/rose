@@ -1,0 +1,24 @@
+below=1 l=0.005 r=0.5 trip=1e9 | 58.1 V | rvs=100 cvs=0.5 | CS- lowest -24.1 V, 1.48 us under -1 V, 150 V/us | VS lowest 32.0 V, 0.00 us under -1 V, 2 V/us | CS+ minus CS- -0.59..0.01 V, 1.03 us over 0.3 V
+below=1 l=0.005 r=0.5 trip=1e9 | 36 V | rvs=100 cvs=0.5 | CS- lowest -16.4 V, 1.37 us under -1 V, 90 V/us | VS lowest 19.8 V, 0.00 us under -1 V, 1 V/us | CS+ minus CS- -0.40..0.01 V, 0.78 us over 0.3 V
+below=1 l=0.005 r=0.5 trip=1e9 | 58.1 V |  | CS- lowest -24.1 V, 1.48 us under -1 V, 150 V/us | VS lowest -24.7 V, 1.48 us under -1 V, 151 V/us | CS+ minus CS- -0.59..0.01 V, 1.03 us over 0.3 V
+below=1 l=0.005 r=0.5 trip=1e9 | 36 V |  | CS- lowest -16.5 V, 1.37 us under -1 V, 90 V/us | VS lowest -16.8 V, 1.37 us under -1 V, 90 V/us | CS+ minus CS- -0.40..0.01 V, 0.78 us over 0.3 V
+below=1 l=0.02 r=3 trip=1e9 | 58.1 V | rvs=100 cvs=0.5 | CS- lowest -15.3 V, 3.14 us under -1 V, 82 V/us | VS lowest 32.8 V, 0.00 us under -1 V, 1 V/us | CS+ minus CS- -0.37..0.01 V, 0.54 us over 0.3 V
+below=1 l=0.02 r=3 trip=1e9 | 36 V | rvs=100 cvs=0.5 | CS- lowest -10.8 V, 2.95 us under -1 V, 47 V/us | VS lowest 20.3 V, 0.00 us under -1 V, 1 V/us | CS+ minus CS- -0.26..0.01 V, 0.00 us over 0.3 V
+below=1 l=0.02 r=3 trip=1e9 | 58.1 V |  | CS- lowest -15.3 V, 3.14 us under -1 V, 82 V/us | VS lowest -15.7 V, 3.14 us under -1 V, 82 V/us | CS+ minus CS- -0.37..0.01 V, 0.54 us over 0.3 V
+below=1 l=0.02 r=3 trip=1e9 | 36 V |  | CS- lowest -10.8 V, 2.96 us under -1 V, 47 V/us | VS lowest -11.0 V, 2.96 us under -1 V, 47 V/us | CS+ minus CS- -0.26..0.01 V, 0.00 us over 0.3 V
+l=0.02 r=3 | 58.1 V | rvs=100 cvs=0.5 | CS- lowest -19.2 V, 0.98 us under -1 V, 332 V/us | VS lowest 54.3 V, 0.00 us under -1 V, 1 V/us | CS+ minus CS- -0.00..1.76 V, 1.87 us over 0.3 V
+l=0.02 r=3 | 36 V | rvs=100 cvs=0.5 | CS- lowest -14.1 V, 0.91 us under -1 V, 203 V/us | VS lowest 33.5 V, 0.00 us under -1 V, 1 V/us | CS+ minus CS- -0.00..1.19 V, 1.76 us over 0.3 V
+l=0.02 r=3 | 58.1 V |  | CS- lowest -19.3 V, 0.98 us under -1 V, 332 V/us | VS lowest -19.3 V, 0.95 us under -1 V, 331 V/us | CS+ minus CS- -0.00..1.76 V, 1.87 us over 0.3 V
+l=0.02 r=3 | 36 V |  | CS- lowest -14.1 V, 0.91 us under -1 V, 203 V/us | VS lowest -14.1 V, 0.89 us under -1 V, 202 V/us | CS+ minus CS- -0.00..1.19 V, 1.76 us over 0.3 V
+l=0.05 | 58.1 V | rvs=100 cvs=0.5 | CS- lowest -15.8 V, 0.77 us under -1 V, 258 V/us | VS lowest 54.4 V, 0.00 us under -1 V, 1 V/us | CS+ minus CS- -0.00..1.36 V, 1.78 us over 0.3 V
+l=0.05 | 36 V | rvs=100 cvs=0.5 | CS- lowest -11.4 V, 0.67 us under -1 V, 168 V/us | VS lowest 33.6 V, 0.00 us under -1 V, 1 V/us | CS+ minus CS- -0.00..0.92 V, 1.63 us over 0.3 V
+l=0.05 | 58.1 V |  | CS- lowest -15.9 V, 0.77 us under -1 V, 258 V/us | VS lowest -15.9 V, 0.73 us under -1 V, 257 V/us | CS+ minus CS- -0.00..1.36 V, 1.78 us over 0.3 V
+l=0.05 | 36 V |  | CS- lowest -11.5 V, 0.67 us under -1 V, 168 V/us | VS lowest -11.5 V, 0.64 us under -1 V, 166 V/us | CS+ minus CS- -0.00..0.92 V, 1.63 us over 0.3 V
+l=0.3 | 58.1 V | rvs=100 cvs=0.5 | CS- lowest 17.1 V, 0.00 us under -1 V, 181 V/us | VS lowest 56.4 V, 0.00 us under -1 V, 1 V/us | CS+ minus CS- -0.00..0.56 V, 1.30 us over 0.3 V
+l=0.3 | 36 V | rvs=100 cvs=0.5 | CS- lowest 10.7 V, 0.00 us under -1 V, 102 V/us | VS lowest 34.9 V, 0.00 us under -1 V, 0 V/us | CS+ minus CS- -0.00..0.38 V, 0.64 us over 0.3 V
+l=0.3 | 58.1 V |  | CS- lowest 17.1 V, 0.00 us under -1 V, 181 V/us | VS lowest 17.1 V, 0.00 us under -1 V, 180 V/us | CS+ minus CS- -0.00..0.56 V, 1.30 us over 0.3 V
+l=0.3 | 36 V |  | CS- lowest 10.7 V, 0.00 us under -1 V, 102 V/us | VS lowest 10.7 V, 0.00 us under -1 V, 101 V/us | CS+ minus CS- -0.00..0.38 V, 0.64 us over 0.3 V
+l=1 | 58.1 V | rvs=100 cvs=0.5 | CS- lowest 37.5 V, 0.00 us under -1 V, 88 V/us | VS lowest 57.2 V, 0.00 us under -1 V, 0 V/us | CS+ minus CS- -0.00..0.24 V, 0.00 us over 0.3 V
+l=1 | 36 V | rvs=100 cvs=0.5 | CS- lowest 21.0 V, 0.00 us under -1 V, 54 V/us | VS lowest 35.2 V, 0.00 us under -1 V, 0 V/us | CS+ minus CS- -0.00..0.19 V, 0.00 us over 0.3 V
+l=1 | 58.1 V |  | CS- lowest 37.5 V, 0.00 us under -1 V, 88 V/us | VS lowest 37.5 V, 0.00 us under -1 V, 87 V/us | CS+ minus CS- -0.00..0.24 V, 0.00 us over 0.3 V
+l=1 | 36 V |  | CS- lowest 21.0 V, 0.00 us under -1 V, 54 V/us | VS lowest 21.0 V, 0.00 us under -1 V, 53 V/us | CS+ minus CS- -0.00..0.19 V, 0.00 us over 0.3 V
