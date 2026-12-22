@@ -197,14 +197,15 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 | Pack | everything | as all of the above |
 
 ### Can a port come up without a person arming it?
-For audit. Read from the circuit 2026-12-22, **nothing tested. As drawn the answer is yes, in three rows.** Ports 1-4, 6 and 7 only; port 5 is meant to stay on. "Off" needs one of: latch 1 stopped (`Q6`), latch 2 stopped (`Q52`), both through `STOP_KILL` and a diode per port. Each latch also opens the input breaker. Both only arm on a fresh press.
+For audit. Read from the circuit 2026-12-22, **nothing tested. As drawn the answer is yes, in five rows.** Ports 1-4, 6 and 7 only; port 5 is meant to stay on. "Off" needs one of: latch 1 stopped (`Q6`), latch 2 stopped (`Q52`), both through `STOP_KILL` and a diode per port. Each latch also opens the input breaker. Both only arm on a fresh press.
 
-**Three additions, *proposed*:**
+**Four additions, *proposed*** (audit 2026-12-22, by reading: (a) and (b) yes on paper; without (d) not enough):
 - **(a) `U35`'s outputs open = both latches stop.** One transistor from `PORT_OEN` to `STOP_BOTH`, about 10 us of filter at its gate: `PORT_OEN` gives a short spike each time the hold starts, and latch 1 would trip on it.
-- **(b) The watchdog stops latch 2 as well.** One diode from `WD_OUT` to `STOP2_CLR`. Today only `D75` to latch 1.
+- **(b) The watchdog stops latch 2 as well.** One diode from `WD_OUT` to `STOP2_CLR`, a 100 V type like `D88` and `D93`, because it joins two supplies. `WD_OUT` then also has to empty `C185`; its low level under that load isn't checked, the STWD100 sheet is missing (audit). Today only `D75` to latch 1.
 - **(c) The shared trip cell** (`VALUES.md`, "Ports"). With (a) it no longer has to stop the latches itself.
+- **(d) Motor bus gone = both latches stop.** A comparator watches `VBUS48` at about 20 V. When it falls below, one short pulse on `STOP_BOTH`. Only the falling edge counts, so an empty bus before arming blocks nothing. About 11 small parts. In running nothing is lost by it: without the bus the legs have no power anyway. *Values, and whether a slow fall still makes the pulse, are open.*
 
-| Event | What holds the ports off | As drawn | With a, b, c |
+| Event | What holds the ports off | As drawn | With a, b, c, d |
 |---|---|---|---|
 | Pack connected | `U52` and `U59` hold both latches stopped, then a press is needed | off | off |
 | 3.3 V dips or fails | `U52` stops both from 2.93 V; `U60` stops latch 2 on its own supply | off | off |
@@ -215,8 +216,10 @@ For audit. Read from the circuit 2026-12-22, **nothing tested. As drawn the answ
 | **Program restarts itself, longer than the 0.2 s hold** | **only the program** | **FAILS** | off (a) |
 | Program restarts itself within the hold | ports never went off. The program may switch them off, not on | program | program |
 | **A port has tripped, program takes its enable low and high** | **only the program** | **FAILS** | off (c) |
+| **After a trip the pack sags below about 27 V and recovers, 3.3 V stays** (audit): the bus collapses, the port chips forget the trip, the breaker closes again by itself | **nothing** | **FAILS** | off (d) |
+| **After a trip the program pulses `BUS_CUT`** (audit): the same | **nothing** | **FAILS** | off (d) |
 
-| One failed part | Together with | What still holds | As drawn | With a, b, c |
+| One failed part | Together with | What still holds | As drawn | With a, b, c, d |
 |---|---|---|---|---|
 | **`U4` stuck at "armed", or `D75` open** | watchdog restart | latch 2 through (b) | **FAILS** | off |
 | `U48` stuck at "armed" | any row above except 5 V with USB | latch 1 | off | off |
@@ -230,13 +233,16 @@ For audit. Read from the circuit 2026-12-22, **nothing tested. As drawn the answ
 | Port switch or port chip shorted | - | the breaker; found by the test of each port at start | off | off |
 | `Q2` or `Q3` shorted | - | each port's own switch | off | off |
 | Start button stuck | - | a latch needs an edge, not a level | off | off |
-| (a) open | program restarts itself | **only the program.** Test at every start: let the hold run out, `STOP_CLR_M` must read low | - | tested |
+| (a) open | program restarts itself | **only the program.** Test **at every shutdown,** ports off, both latches still armed: let the hold run out, both latches must stop, each read by itself (audit: `STOP_CLR_M` shows only latch 1, an open `D93` would stay hidden). At the start both are stopped anyway, so a test there shows nothing. Not passed: stored, no next arming | - | tested |
 | `U41` stuck low | program restarts itself | the same: the hold never ends. Found by measuring the hold time at every start | fails | tested |
-| (c) stuck at "clear" | trip | **only the program.** Its test at every start is still open | - | **open** |
+| (c) stuck at "clear" | trip | **only the program.** Test at every start, latches stopped: the processor pulls the shared fault line low, then changes one enable. It must not come through `U35`, read back at its output (one more input needed). Release the line: now it must come through. **At every shutdown,** ports off, latches still armed: a short pulse on the fault line, the enable must stay frozen until the latches stop. That tests the memory itself | - | tested, *proposed* |
+| (d) dead | trip, then bus gone | **nothing.** At every shutdown: open the breaker with `BUS_CUT`, both latches must stop | - | tested, *proposed* |
 
 **A shorted `Q1` isn't found by anything today.** Head and panel rely on it.
-- **Next board, *proposed*:** `U1` has an input for exactly this (OFF, pin 3, today on its ground). Pulled high for a moment before arming, `Q1` closes and the current goes through its body diode: `VIN` must drop about 0.5 V below `VIN_F`. No drop = shorted, no arming. It also finds one of two parallel ones. Needs a level shift, because `U1`'s ground moves in a spike, and both voltages read to about 0.1 V.
+- **Next board, *proposed*:** `U1` has an input for exactly this (OFF, pin 3, today on its ground). Pulled high for a moment before arming, `Q1` switches off and the current goes through its body diode: `VIN` must drop about 0.5 V below `VIN_F`. No drop = shorted, no arming. It also finds one of two parallel ones. Needs a level shift, because `U1`'s ground moves in a spike, and both voltages read to about 0.1 V.
 - **Until then a person measures it: a required step before every powered test,** see "Required before every powered test" below.
+
+**An enable already high at arming: refuse.**
 
 **Not covered:** a wrong program that switches a port off and on again while a person has armed it and nothing has tripped.
 
@@ -453,6 +459,8 @@ Needed for: chest blowers dead, 48 V off 15 minutes after sitting down. **All of
 5. **Proof:** take the torque away slowly. Any joint moves more than 2°: torque back at once, not sitting.
 
 **In doubt: not sitting.** No timer, legs stay powered, loud warning, a person comes. A crouch held by the motors isn't sitting. The numbers in 4 and 5 are nerv's, rose has to confirm them. Point 5 needs about 2 N·m of friction per joint in simulation, not measured. nerv can switch off its ports and its breaker; the last few watts only the pack can cut.
+
+**The pack's side** (hart, `PROTECTION_REVIEW.md` on #36, `a08ef36c`, not written): nerv says "sitting, breaker open", with counter and checksum, several in a row, and the pack itself has measured under **0.8 A** for 10 s. If nerv is dead: a cell at 50 °C and under 0.8 A for 15 min. Last: 55 °C, whatever the robot does. The pack announces it one minute ahead, nerv passes that on as a warning. **Without enough friction in the joints none of the first two works,** and the robot slumps at 55 °C. *Bench: current with the breaker open (0.2 to 0.3 A estimated) and the lowest while standing (3 A or more estimated).*
 
 ## Fallen: stays off until a person has checked it (coordinator 2026-12-22, mini; details *proposed*, nothing tested)
 - **Who notices:** nerv, with its own motion sensor `U26`.
@@ -826,7 +834,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 - [ ] **The other way round, plus on `VIN`, minus on `VIN_F`:** climbs and ends at "open" or above 1.5 V. Give it 30 s, capacitors charge first. Written down: ____
 - [ ] Near 0 both ways: `Q1` is shorted. **"Open" both ways: `Q1` or a joint is broken.** Either way: no power, board out.
 
-*The voltage ranges are proposed and still have to be checked on a good board.*
+*The voltage ranges are proposed and still have to be checked on a good board.* **audit wants nerv's own start test in before free walking.** Its limit has to follow from the smallest current at that moment, because the diode's drop depends on it.
 
 ## Bench tests before relying on any of this
 One plan, owned by nerv, with lymb, rose and gryp. In this order:
