@@ -1,0 +1,13 @@
+; nerv J11 to J14 to one RS03 or RS04. NOT RELEASED TO BUILD. Open points are in README.md.
+; These motors have separate power and CAN connectors (RS03 manual 261013 p.13, RS04 manual 260713 p.13).
+[use shared.amass [contacts-22 contacts-2 XT30_22_CABLE_F]]
+[let part [fn [ref lib val x y pins]
+  #[[EcadSymbol ref lib val "" x y 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+
+[part "P1" "cables:Amass_22_F" [str XT30_22_CABLE_F ", to nerv J11-J14"] 60.0 60.0
+  [contacts-22 "VBUS48" "GND" "CAN_H" "CAN_L"]]
+[part "P2" "cables:XT30UW_F" "XT30UW-F, to motor power" 120.0 50.0
+  [contacts-2 "VBUS48" "GND"]]
+[part "P3" "cables:GH125_2" "GH 1.25 2-way housing, to motor CAN" 120.0 75.0
+  #["CAN_H" "CAN_H" "CAN_L" "CAN_L"]]
