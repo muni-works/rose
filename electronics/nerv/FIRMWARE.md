@@ -367,7 +367,9 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
     - Second step, only if the first passed: fit `U28` and `U56` alone and measure the peak at `J5` with kore's 100 uF. The panel's fan is only rated for 5.5 V.
     - Then, with the chips fitted: `TP1` to `TP2`. 5 V lost with a USB cable in: breaker and ports 1-4 and 6 must open. Every row of "Each supply alone", dying and coming back.
 16. **Plugs:** `J4`, `J5`, `J18` and `J20` with real parts, forced and turned round.
-17. **Stop readings:** `STOP_R1` and `STOP_R2` in every state of the table, hot and cold, and with 48 V on a wire through kore's lead board.
+17. **Stop readings:** `STOP_R1` and `STOP_R2` in every state of the table, hot and cold, and with 48 V on a wire through kore's lead board. Two cases by name (kore, audit), with nerv's own reading of `STOP_R2` noted each time:
+    - **`R188` shorted, 5 V set to 5.1 V:** at most 4.41 V on the wire, and only the warning, no sit. If nerv's reading comes closer than 16 mV to the 1.90 V limit, that limit becomes a warning only.
+    - **48 V through 10k on `STOP2_NC`,** not only a solid 48 V: at least 5.09 V on the wire, and the sit must come. Repeat with 36 V: at least 4.53 V, and at least the warning.
 18. **Port timer:** walking-like pulses above 16 A (0.15 s on, 0.3 s off) for a minute must not trip a port, nor 17 A for 0.7 s with 1 s pauses, ten times (rose). A steady 17 A must.
 19. **Contact 1 at low 5 V, cold (order gate: before ordering):** contact 2 held closed with a jumper. Lower `+5V` from 4.75 V in small steps until `U52` stops the board by itself (2.87 to 2.99 V on `+3V3`), and open contact 1 at each step. Latch 1 must stop every time. Calculated by audit for 51fb01c0: `Q7`'s gate gets 2.68 V at `+5V` = 2.87 V and needs 1.70 V at -20 C.
 20. **Offset between `U42` and the battery plug's contacts** at 25 A.
