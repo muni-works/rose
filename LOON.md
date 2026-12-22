@@ -115,6 +115,8 @@ The order package records the result of each check, the sampling spacing, the sh
 
 **First remove the spot where a finger can be squeezed. That's a requirement, not one option among several.** At least 25 mm stay free everywhere a finger gets in, in every position up to both hard stops, with play, wear and tolerances taken off. Or a soft cover keeps fingers out and never pushes back with more than the limit above. 25 mm protects fingers, not a hand or a wrist: those spots are listed with their gap and highest force.
 
+**With a child in the room, the mini's nod axis is locked, full stop** (coordinator, 2026-12-22), until there is a neck that's safe for a child's hand. A person locks it before a child comes in. It must not depend on the robot recognising a child: that's a program, and a program is not a guard. It's locked mechanically or without power, and either way the head can't sag onto a finger. How is still open.
+
 A clutch or a motor limit isn't made weaker instead, if that makes a part swing further in a stumble. First case: the mini's head keeps its 1.8 N·m nod clutch, and the squeeze spot under the chin goes.
 
 A clutch limits the motor, not the moving part. So its speed near people needs a limit of its own.
