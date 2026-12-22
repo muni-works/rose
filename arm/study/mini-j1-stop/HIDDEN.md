@@ -173,7 +173,7 @@ Calculated with today's arm and 0.35 kg, worst of straight and loose elbow. **Th
 #### What a stronger arm would cost
 For a limp fall with 0.35 kg, soft stop in place. **Block-model sums, about ±20 %; the numbers still fall a little with a finer mesh.**
 
-**What bends first: part 4 at about 41 N·m,** at the screw holes on J3's output, when J3 is turned by 90°. With J3 straight it's 47. Part 5 follows at about 50 and part 3 at about 49.
+**What bends first: part 4 at about 41 N·m (31 to 37 with more careful figures, see below),** at the screw holes on J3's output, when J3 is turned by 90°. With J3 straight it's 47. Part 5 follows at about 50 and part 3 at about 49.
 
 | | today | **safe from straight out (−90°)** | safe from the highest pose |
 |---|---:|---:|---:|
@@ -186,7 +186,7 @@ For a limp fall with 0.35 kg, soft stop in place. **Block-model sums, about ±20
 | thicker by | | about 3 mm at each part | about 6 mm at each part |
 | J1 holding 0.35 kg straight out | 6.3 N·m | 6.5 | 7.1, of 8.5 allowed |
 
-- **Straight out looks possible.** With today's parts it reaches 35 of 41 N·m, so on paper the arm just survives, without margin.
+- **Straight out looks possible.** Not with today's parts: the arm would feel 35 N·m, and with the more careful figures below it may bend from 31 on.
 - **The highest pose doesn't look sensible.** The spring would have to end at 110 to 130 N·m, three times as strong. Part 2, J1's plate, the screws and the RS02 bearings would have to follow, and RobStride gives no tilting load for those.
 - **9.5 mm sheet can't be bent at SendCutSend:** it stops at 6.35 mm ([bend table](https://sendcutsend.com/bending-calculator/), 2026-12-22). OSH Cut lists bending for it, but gives no radius or flange.
 - **Better: the same shapes milled from 6061-T6.** Calculated with its guaranteed yield of about 240 MPa (35 ksi, from supplier listings), not the typical 276. A fall from straight out needs 60 N·m; the target is 75 (coordinator):
@@ -203,7 +203,7 @@ For a limp fall with 0.35 kg, soft stop in place. **Block-model sums, about ±20
   - **Interchangeable with the bent parts:** same holes, and every face that touches a motor or spacer stays where it is. What changes: the cable at J3 moves about 2 mm toward the elbow, J3's output screws become M4×16 with 4.8 mm of thread, part 4's countersinks go 1.7 mm deeper so that M3×10 stay.
   - **Inner corners: 6 mm radius, 3 mm at least; part 3 keeps its 3.2 mm.** In part 4 the corner sees 40 to 49 MPa and in part 5 43, both less than the screw holes. In part 3 the corner is among the most loaded places, and the 84 N·m include it. **No sharp corners.**
   - **The screw holes decide, and that's where this method is weakest** (±20 %, so 78 could be 62). **Before an arm may go straight out sideways:** load one milled part 4 with 60 N·m sideways, turned by 90° at J3, three times. No lasting bend over 0.1 mm at the end.
-- **The bent 5052 parts look weaker the same way.** The 41 N·m use a typical yield of 193 MPa. OSH Cut lists 179, and the guaranteed value is about 159 (from memory, check it). With a finer mesh part 4 then bends at **31 to 37 N·m**. A fall from −60° brings up to 23, so the 60° rule still holds, with 1.3 to 1.6 in hand instead of 1.8. **Without the soft part, the arm may bend from about −45° on, not −55°.**
+- **The bent 5052 parts look weaker the same way.** The 41 N·m use a typical yield of 193 MPa. OSH Cut lists 179, and the guaranteed value is about 159 (from memory, check it). With a finer mesh part 4 then bends at **31 to 37 N·m**. A fall from −60° brings up to 23, so the 60° rule still holds, with 1.3 to 1.6 in hand instead of 1.8. **Without the soft part, the arm may bend from about −45° on, not −55°.** The same goes for J1's stop: 19 N·m in a limp fall, 25 leaning back 20 to 30°, against 31 to 37.
 - **Room if it's thicker sheet after all:** part 5 at 9.5 mm would stick into the forearm shell by up to about 2 mm, part 4 would come within about 1 mm of the cable, and part 3 at 4.8 mm within about 1 mm of the turret and into the upper shell. So the shoulder would get about 3 mm wider.
 - **Not checked for either way:** bearings, screws and part 2.
 - **An empty arm** feels up to 25 N·m from −80° and 28 from −90°, so it stays within the limit. From the highest pose it bends too (56 to 69).
