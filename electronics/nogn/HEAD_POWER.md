@@ -215,6 +215,37 @@ These figures are for the old eFuse `U800`. The new switch `U32` turns off at 30
 
 `R805`, `R806`, `C809`, `R837`, the 100 V ratings, the 12-way `J800` with its SEAT resistors (`R838`, `R839`) and the new CAN parts (`U801`-`U803`) are in `nogn.loon`, not in `board/nogn_routed.kicad_pcb` or `nogn.kicad_sch`.
 
+### The 48 V contacts after the head is lifted off
+
+Calculated, not measured. For hart's battery swap list, gryp's plug and skul's sleeve.
+
+- **Input capacitors:** 16 µF at up to 54 V, 24 to 28 mJ. They reach the contacts through `Q44`'s body diode. There is no discharge resistor. The dividers, 35 kΩ together, bring it under 12 V in 1.0 s and under 5 V in 1.6 s with capacitors 20 % high. Plan with 3 s.
+- **Pack voltage:** `Q3` blocks it. **With `Q3` shorted, or held on by `U4`, nothing else does:** 11 to 12 V through `L1` and the body diodes of `Q1` and `Q44`, for as long as the pack is on, limited only by the pack.
+- **USB-C:** `Q19` and `D44` both have to fail.
+- So: no bare contacts on the head's half, a sleeve on the wires, and nobody touches the contacts while the head is on.
+
+### Battery swap: everything off before the head is lifted
+
+**Proposed 2026-12-22, hart and nerv still have to agree.**
+
+1. The robot sits or is on its support, nerv confirms that to the head.
+2. A person chooses "battery swap", on the head or in the app.
+3. The head stops charging, sends "battery swap" until the pack reports it accepted, and shuts down.
+4. The pack switches off once it sees under 100 mA for 1 s, after 30 s in any case. If it couldn't switch off by then, the request lapses, the pack charges again and the head may ask again (hart, rose#159, simulated).
+5. nerv switches the neck's 48 V off. Maybe before step 4, if it keeps the pack awake.
+6. The head is dark. Only then is it lifted.
+
+Open: the computer's shutdown time against the 30 s, and how a person sees that the pack is really off.
+
+### No pack, no walking
+
+**Decided by the coordinator, details proposed to nerv 2026-12-22.** Without a pack, a short break in the neck contact turns the head off, and a robot in mid-step then falls.
+
+- nerv allows walking only while the head reports a pack that is in, switched on, not stopped and able to carry the head alone. No message, an old one or an unclear one counts as "no pack".
+- Proposed: every 100 ms, too old after 300 ms, pack data too old after 1 s. Start from 30 % charge, no new step under 20 %. hart hasn't confirmed the two levels.
+- Pack lost while walking: finish the step, feet side by side, controlled sit, no new step. A person has to enable again.
+- Without a pack the head stays under 41 W, by software.
+
 ## Head pack connector `J12`
 
 Agreed with hart: XT30PW(2+2)-M here, female on the pack lead. Looking into `J12` with the board below it:

@@ -28,7 +28,7 @@
 
 - **By the 40 to 50 % free rule, 61 % is just too full and 56 % just fits.** The routed trial has to show it.
 - **Picture:** [main board, USB-C charging in](board/room/latch_stays_main.png).
-- **Second board:** the earlier version with more parts fit 45 × 30 mm, up to 3.4 mm per side. This one has about 40 % less parts' area and wasn't run by itself.
+- **Second board:** the earlier version with more parts fit 45 × 30 mm, up to 3.4 mm per side. This one has 102 parts. By area it also fits **40 × 30 mm**, 45 × 26, 40 × 26 and 36 × 30, with no overlap and every capacitor within its limit. Tracks, mounting holes, the light and the 5 V limiter aren't in that check. Plan: 40 × 30, because skul's cable needs the room at the -y edge.
 
 ## Heat on the second board
 
