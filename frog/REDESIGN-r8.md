@@ -61,16 +61,18 @@ Body volume: the mini body's big radii stay, `EDGE` 3 only on small features, as
 
 ## 4. Port path (no new Python)
 
-All of r8 above is loon-native on rose's side. Frog's CAD is not: `frog.py`, `legu.py`, `sizing.py`,
-`linkage.py`, `fab/make.py`, `clash.py`, `bom.py`, `charts.py` are Python.
+All of r8 above is loon-native on rose's side. Frog's v2 CAD was not: `frog.py`, `legu.py`, `sizing.py`,
+`linkage.py`, `fab/make.py`, `clash.py`, `bom.py`, `charts.py` were Python. They were deleted 2026-12-22; their
+outputs under `frog/out/`, `frog/fab/<v>/` and `frog/BOM.csv` are frozen v2 artifacts (see FROG.md).
 
 1. `frog/leg_r8.loon` and `frog/body_r8.loon`, built on `body/loon/mini/` helpers and params (copied
    constants, not the rose tree at runtime). Joint stations and drum radii come from the existing sizing
    outputs; the model does not re-derive them.
 2. Shell lofts straight from the `torso.loon` / `leg.loon` pattern; no Python skin.
-3. Fab exports (DXF nest, print split, mechanical CSV) from the same loon model, so `fab/make.py` is retired
-   rather than extended.
-4. `sizing.py` / `linkage.py` / `bom.py` are analysis; they stay until ported and get no r8 additions.
+3. Fab exports (DXF nest, print split, mechanical CSV) from the same loon model, replacing the deleted
+   `fab/make.py`.
+4. Sizing, linkage and BOM analysis (was `sizing.py` / `linkage.py` / `bom.py`) gets ported to Rust in `frog/sim`
+   in a follow-up; until then r8 reads the frozen `out/sizing.json`, `out/linkage.json`, `out/bom.json`.
 5. lymb's `skin_v11.py` and `study/v11-silhouette/*.py` are still Python — do not copy the method in; if a
    lymb-style sleeve is ever wanted, re-express it as loon lofts like `torso.loon`.
 
@@ -95,7 +97,7 @@ All of r8 above is loon-native on rose's side. Frog's CAD is not: `frog.py`, `le
 ## 7. Four-bar built into `leg_r8.loon` — and the two things it forces
 
 Parts added (all evaluate, 13/13): `knee_crank` 8.88 cm³, `shin_lobe` 11.37, `pushrod` 20.25,
-`rod_ends` 7.99, `crank_pin` 1.15, `lobe_pin` 0.95. Constants from `legu.py`: CR 38, CR2 45,
+`rod_ends` 7.99, `crank_pin` 1.15, `lobe_pin` 0.95. Constants from v2 `legu.py` (deleted; see git history): CR 38, CR2 45,
 lobe 10° aft of the shin line, knee interior stops 40–138°, coupler 197.6 (stance closure with the
 crank drawn parallel to the lobe: |K + (CR2−CR)·d| at th −38.7, kq 102.5). Positions are solved in
 loon (circle-circle, no baked pin coordinates) at the mechanism's most extended knee, interior 138.

@@ -1,8 +1,8 @@
 //! frog pro in phyz: floating base, 12 revolute joints, paw-ground contact, PD tracking of a scripted
 //! sequence (stand up, flex ab/ad, hip, knee, trot, stand). Writes out/traj.json (30 fps) for the vcad render.
 //!
-//! Geometry and masses from frog/out/pro/geometry.json and frog/sizing.py (pro: RS03 ab/ad, RS06 hip + knee,
-//! 17.5 kg). Joint conventions match legu.py: hip q = thigh angle from straight down (+ = foot forward,
+//! Geometry and masses from frog/out/pro/geometry.json and frog/out/sizing.json (v2, frozen) (pro: RS03 ab/ad, RS06 hip + knee,
+//! 17.5 kg). Joint conventions match v2 legu.py (deleted): hip q = thigh angle from straight down (+ = foot forward,
 //! stance -38.7 deg, knee behind); knee q = 180 - interior angle (stance 77.5 deg, stops 68..144);
 //! ab/ad q + = foot out, both sides.
 use phyz::Simulator;

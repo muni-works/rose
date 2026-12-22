@@ -1,5 +1,6 @@
 #!/bin/sh
-# frog renders (every one a render, not a photo) -> frog/renders/*.png. Run from the repo root after frog.py.
+# frog v2 renders (FROZEN: renders the committed v2 .loon in frog/out; the generator frog.py was deleted).
+# r8 renders will come from the Loon models. Every image is a render, not a photo -> frog/renders/*.png.
 # Same renderer, photoreal style and studio as body/renders/body-node and head/node_render.sh.
 set -e
 V=${VCAD:-vcad}
