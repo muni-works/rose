@@ -222,3 +222,6 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
 16. **Plugs:** `J4`, `J5`, `J18` and `J20` with real parts, forced and turned round.
 17. **Stop readings:** `STOP_R1` and `STOP_R2` in every state of the table, hot and cold, and with 48 V on a wire through kore's lead board.
 18. **Offset between `U42` and the battery plug's contacts** at 25 A.
+19. **Contact 1 at low 5 V, cold (order gate: before ordering):** contact 2 held closed with a jumper. Lower `+5V` from 4.75 V in small steps until `U52` stops the board by itself (2.87 to 2.99 V on `+3V3`), and open contact 1 at each step. Latch 1 must stop every time. Calculated by audit for 51fb01c0: `Q7`'s gate gets 2.68 V at `+5V` = 2.87 V and needs 1.70 V at -20 C.
+
+**"Cold" in this list means -10 C or colder, measured at `Q7`.** This is the coordinator's working number (2026-12-22) until Cam says where the robots will be used. An ordinary freezer at about -18 C is enough. Seal the board in a bag with a drying agent, and let it dry before anyone powers it in warm air. It's only the test temperature for the stop electronics and doesn't allow walking in the cold: the pack's 10 C limit stays.
