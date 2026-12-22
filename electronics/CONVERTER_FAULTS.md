@@ -18,7 +18,7 @@ One row for every converter and regulator on every board. The question is always
 | `U54` latch 2's 3.3 V (shunt, fed through 20 kΩ) | shorted: 0 V, latch 2 stops. Open: `D94` holds 5.1 V nominal | stays | `D94`, 20 kΩ | latch 2's chips, 5.5 V | covered; `D94`'s highest voltage still to be entered |
 | `U37` 2.5 V reference from 5 V | 5 V | stays | nothing | the parts survive | **gap:** `U38` then trips at about twice the voltage. The lock against arming above 51.8 V and the cut-off of port 5 at 54.8 V are gone, and I found nothing that reports it |
 
-## nogn (`05c065d0`; `U3` at `8acf6032`; `U9`, `U811`, `U51` at `082a1ebb`; `U706`, `U26`, `U27` at `3e589bd4`)
+## nogn (`05c065d0`; `U3` at `8acf6032`; `U9` at `082a1ebb`; `U811`, `U51` at `1e6732e5`; `U706`, `U26`, `U27` at `3e589bd4`)
 
 | Converter | Highest on the low side | How long | What stops it | Weakest part there | State |
 |---|---|---|---|---|---|
@@ -31,8 +31,8 @@ One row for every converter and regulator on every board. The question is always
 | `U706` 12 to 3.0 V, clock | 21.5 V ahead of `R1076`, at most 5.2 V at the module's pin | stays | `R1076` (10 kΩ) lets at most 1.9 mA through, `D56` clamps | the module's `PMIC_BBAT` pin, 5.5 V (same sheet) | covered on paper (loon-sot, 2026-12-22). `C795` ahead of `R1076` takes 50 V since `3e589bd4` |
 | `U26` 48 to 3.3 V, latch chip | 5.6 V at `D37`, about 5.3 V behind the diodes | stays | `D37`; `R882` lets about 8 mA through | `U36` (latch chip), 4.1 V; `U33` 6.5 V, `U28` 7 V | `U36` can die. Its square wave then stops and the head goes off; the temperature cut doesn't need it (both read in the circuit by loon-sot). Accepted by the coordinator, 2026-12-22 |
 | `U27` pack to 3.3 V, latch chip | 6.3 V at `D38`, about 5.9 V behind the diodes | stays | `D38`; `R975` lets about 18 mA through | as `U26` | as `U26` |
-| `U811` 1.8 to 1.2 V, camera | 1.8 V, 2.19 V if `U9` is shorted too | stays | nothing | `U810`, limit not known | cameras lost, nothing else depends on it (nogn). Accepted by the coordinator, 2026-12-22, if missing cameras end walking |
-| `U51` 5 to 1.8 V, camera, **not fitted** | 5.1 V at `U811`'s input | stays | nothing; `U811` keeps making 1.2 V or switches off when hot | `U811`, 6 V | covered on paper by nogn while only one of `R1089` and `R1090` is fitted: with both, 5 V reaches +1V8. Cameras lost at worst |
+| `U811` 1.8 to 1.2 V, camera, TPS7A91 | 1.8 V, 2.19 V if `U9` is shorted too | stays | nothing | `U810`, limit not known | cameras lost, nothing else depends on it (nogn). Accepted by the coordinator, 2026-12-22, if missing cameras end walking |
+| `U51` 5 to 1.8 V, camera, **not fitted** | 5.1 V at `U811`'s input | stays | nothing; `U811` keeps making 1.2 V or switches off when hot | `U811`, 6.5 V | covered on paper (loon-sot, 2026-12-22) while only one of `R1089` and `R1090` is fitted: with both, 5 V reaches +1V8. `electronics/nogn/tools/fit_check.ts` has to pass on the parts list that goes out. Cameras lost at worst |
 
 ## hart HV (`c41d6a5c`, new circuit, not placed yet)
 
