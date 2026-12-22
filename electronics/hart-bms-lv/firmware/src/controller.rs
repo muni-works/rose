@@ -105,6 +105,9 @@ pub const PROVEN_MS: u32 = 3_600_000;
 pub const SWAP_IDLE_MA: u32 = 100;
 pub const SWAP_QUIET_MS: u32 = 1_000;
 pub const SWAP_MAX_MS: u32 = 30_000;
+/// A pack that is still awake this long after switching itself off gives up, for example because something outside holds
+/// the chip's wake-up pin. Then it works again as before, and tries again only for a reason that still holds.
+pub const OFF_GIVE_UP_MS: u32 = 30_000;
 /// Undervoltage doesn't block charging: a charge is how an empty pack recovers.
 const CHARGE_BLOCKERS: FaultFlags = FaultFlags::OVP
     .union(LATCHED_TRIPS)
@@ -212,6 +215,8 @@ pub struct BmsController {
     /// When the head asked for a battery swap, and since when it has drawn next to nothing.
     swap_since: Option<u32>,
     swap_quiet_since: Option<u32>,
+    /// Since when the pack has been trying to switch itself off.
+    off_since: Option<u32>,
 }
 
 impl BmsController {
@@ -264,6 +269,7 @@ impl BmsController {
             link: HeadLink::new(),
             swap_since: None,
             swap_quiet_since: None,
+            off_since: None,
         }
     }
 
@@ -590,7 +596,10 @@ impl BmsController {
 
     /// Notes when the temperature stops a charge, and ends the pause after it.
     fn note_charge_temp(&mut self, now_ms: u32, s: &BmsSample) {
-        let outside = s.temp_dc[0] > CHARGE_TEMP_DC.1 || self.coldest_dc < CHARGE_TEMP_DC.0;
+        // The chip measures for itself and may stop the charge first.
+        let outside = s.temp_dc[0] > CHARGE_TEMP_DC.1
+            || self.coldest_dc < CHARGE_TEMP_DC.0
+            || s.faults.intersects(FaultFlags::OTP.union(FaultFlags::UTP));
         if self.charging_ma > 0 && outside {
             self.charge_temp_stop = Some(now_ms);
         } else if self.charge_temp_stop.is_some_and(|t| now_ms.wrapping_sub(t) >= CHARGE_TEMP_PAUSE_MS) {
@@ -842,10 +851,17 @@ impl BmsController {
         self.listen(now_ms, io);
         let told = self.swap_due(&sample) || action == UiAction::EnterShipMode;
         let mut ship_mode_entered = false;
-        if self.should_switch_off(&sample, io.chg_ok(), told) {
-            self.afe.enter_ship_mode(bus)?;
-            io.set_afe_rst_shut(true);
-            ship_mode_entered = true;
+        if self.should_switch_off(&sample, io.chg_ok(), told) || self.off_since.is_some() {
+            if now_ms.wrapping_sub(*self.off_since.get_or_insert(now_ms)) < OFF_GIVE_UP_MS {
+                io.set_afe_rst_shut(true);
+                self.afe.enter_ship_mode(bus)?;
+                ship_mode_entered = true;
+            } else {
+                io.set_afe_rst_shut(false);
+                (self.off_since, self.swap_since, self.swap_quiet_since) = (None, None, None);
+                // The chip may have opened its FETs on the way, so set it up again. That keeps a stopped pack off.
+                self.afe_ready = false;
+            }
         }
 
         // 4) Periodic telemetry frame publish (10 Hz)

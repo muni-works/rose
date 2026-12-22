@@ -3,7 +3,7 @@
 mod common;
 use common::*;
 use hart_bms_fw::controller::CHARGE_TEMP_PAUSE_MS;
-use hart_bms_fw::controller::{REASON_SHOWN_MS, SWAP_MAX_MS, SWAP_QUIET_MS};
+use hart_bms_fw::controller::{OFF_GIVE_UP_MS, REASON_SHOWN_MS, STOP_OFF_MS, SWAP_MAX_MS, SWAP_QUIET_MS};
 use hart_bms_fw::hdq::{head_frame, HeadCommand, TelemetryFrame, LOW_CELL_CHARGING, STOP_ACTIVE, SWAP_ACCEPTED, WANTS_CHARGE};
 use hart_bms_fw::heat_latch::MAX_SHORTS;
 
@@ -86,6 +86,69 @@ fn swap_happens_after_30_s_whatever_the_head_draws() {
     assert!(!r.sim.shut_down);
     r.run(20);
     assert!(r.sim.shut_down);
+}
+
+/// Something outside keeps the chip awake: the pack must not wait for the swap for ever.
+#[test]
+fn swap_lapses_if_the_pack_stays_on() {
+    let mut r = booted();
+    r.sim.pack_ma = 0;
+    r.io.chg_ok = true;
+    r.run(10_000);
+    assert!(r.sim.charge_ma() > 0);
+    swap(&mut r);
+    r.run(SWAP_QUIET_MS + OFF_GIVE_UP_MS - 500);
+    assert!(r.sim.shut_down && r.io.rst_shut, "it tried");
+    assert_eq!(frame(&r).state, SWAP_ACCEPTED);
+    assert_eq!(r.sim.charge_ma(), 0);
+    r.sim.fet_en = false; // it opened its FETs on the way
+    r.run(1_000);
+    r.sim.shut_down = false; // but never went
+    r.run(4_000);
+    assert!(!r.io.rst_shut, "the pin would hold the chip in reset");
+    assert_eq!(frame(&r).state, WANTS_CHARGE);
+    assert!(r.sim.fets_on());
+    r.run(40_000);
+    assert!(r.sim.charge_ma() > 0, "it charges again");
+    assert!(!r.sim.shut_down, "no second try by itself");
+    // The head may ask again.
+    swap(&mut r);
+    r.run(2_000);
+    assert!(r.sim.shut_down);
+}
+
+/// The button asks only once, so the pack has to remember by itself to let go of the pin.
+#[test]
+fn switch_off_by_button_lapses_too() {
+    let mut r = booted();
+    r.io.btn = true;
+    r.run(3_100);
+    r.io.btn = false;
+    r.run(1_000);
+    assert!(r.sim.shut_down && r.io.rst_shut);
+    r.run(OFF_GIVE_UP_MS);
+    r.sim.shut_down = false;
+    r.run(2_000);
+    assert!(!r.io.rst_shut && !r.sim.shut_down);
+    assert!(r.sim.fets_on());
+}
+
+/// The same for a stop: it goes on trying, and the output stays off all the time.
+#[test]
+fn stopped_pack_that_stays_awake_keeps_trying_with_its_output_off() {
+    let mut r = booted();
+    short(&mut r);
+    r.now += STOP_OFF_MS;
+    r.run(1_000);
+    assert!(r.sim.shut_down);
+    for _ in 0..3 {
+        r.sim.shut_down = false;
+        for _ in 0..OFF_GIVE_UP_MS + 1_000 {
+            r.run(1);
+            assert!(!r.sim.fets_on());
+        }
+        assert!(r.sim.shut_down);
+    }
 }
 
 #[test]
