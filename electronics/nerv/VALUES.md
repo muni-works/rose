@@ -10,7 +10,7 @@
 | Item | Value | Why |
 |---|---|---|
 | Fuse | **OPEN, see "F1" below.** Fitted today: Littelfuse `0456040.DR`, 40 A, 72 V, very fast, 600 A at 60 V DC | Last-resort backup only; the hot-swap limits first. Slow-blow is not needed: inrush is about 1 A |
-| Hot-swap limit (`U2`, TPS48111) | **About 32 A after 0.69 s (0.44 s at the low end), 80 A (70-90 A) at once** | Mini: rose's worst stumble is 64 A for 0.3 s at 36 V. Keeping below the pack's own limits is firmware (`FIRMWARE.md`, "Pack limits") |
+| Hot-swap limit (`U2`, TPS48111) | **About 32 A after 0.69 s (0.44 s at the low end), 114 A (100-128 A) at once, *proposed*** | Mini: rose's worst stumble is 64 A for 0.3 s at 36 V. Keeping below the pack's own limits is firmware (`FIRMWARE.md`, "Pack limits") |
 | Inrush | **Pre-charge through `Q4` and `R10` (100 Ω), one ~50 ms pulse per ~10 s (`U34`), then `Q2`/`Q3` turn on with almost no voltage across them** | At most about 0.5 A. `Q2`/`Q3` must never start the bus linearly: at 48 V the IPT015N10N5 is only good for about 1 A for 10 ms (datasheet SOA, 25 °C case), so the old "1 A for 50 ms in the FET" is outside its limits. Ports start one by one behind their own eFuses |
 | UV | **28.9 V on / 27.2 V off** (R11 470k, R12 20.0k). Worst case 27.9-30.0 V on, 26.4-28.2 V off (1 % parts, SLUSEE5E limits) | Below hart's 30.4 V trip |
 | Logic start | **29.5 V on / 27.5 V off** (R20 100k, R21 5.36k). Worst case 28.0-31.0 V on, 26.0-28.8 V off (1 % parts, LM5164 limits) | Holds the logic off until the bus is nearly charged |
@@ -36,7 +36,7 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
 | Item | Value | Working |
 |---|---|---|
 | TPS48111 IWRN (R4) | **37.4k** → 31.8 A | 11.9 × 100 / (0.001 × 32 A) = 37.2k (was 75k) |
-| TPS48111 ISCP (R3) | **4.64k** → 79.6 A | SLUSEE5E Eq. 11: 80 A × 1 mΩ / 15.6 µA − 464 Ω = 4.66k (was 2.1k). I(ISCP) spans 13.7–17.6 µA, so the trip spreads about ±12 % |
+| TPS48111 ISCP (R3) | **6.81k** → 114 A, *proposed, multisim still has to run it with the FET's safe area* | SLUSEE5E Eq. 11 (was 4.64k, 80 A): a limb short with 55 A already flowing must not open the input. I(ISCP) spans 13.7–17.6 µA, so the trip spreads about ±12 % |
 | TPS48111 IMON (R5) | **2.49k** | Keeps 0.9 × RIMON / RSET × RSNS = 22.4 mV/A (was 4.99k, 22.5 mV/A) |
 | INA228 ADCRANGE | **0** (±163.84 mV) | ADCRANGE = 1 is ±40.96 mV = ±41 A, which clips hart's 50 A peaks |
 | INA228 CURRENT_LSB | **160 µA** | ≥ 80 A / 2¹⁹ = 153 µA, rounded up. CURRENT reads to ±83.9 A |

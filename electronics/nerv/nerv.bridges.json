@@ -83,13 +83,6 @@
   "safe": true,
   "why": "R189 (232k) is in series: HS_EN gets 0.41 mA at 95 V, led into the latch outputs by D82 and D83. The undervoltage switch-off moves to about 15 V, so only the pack's own cut-off remains. Nobody notices it."
  },
- "U3": {
-  "value": "INA228AIDGSR",
-  "ends": "HS_SNSN (Vin-), HS_SNSP (Vin+) | INA_AL (~{Alert}), INA_SCL (SCL), INA_SDA (SDA), INA_VBUS (Vbus), INA_VS (VS)",
-  "by": "",
-  "safe": true,
-  "why": "Dead, its pins can carry pack voltage: SDA and SCL stop at Q54 and Q55 (100 V), ALERT ends behind 47k at a pull-up that nobody reads, VS at D103 (100 V). Pack current reading lost."
- },
  "R14": {
   "value": "1k",
   "ends": "VBUS48 (1) | INA_VBUS (2)",
@@ -474,5 +467,19 @@
   "by": "",
   "safe": true,
   "why": "BK1_EN reaches U5's EN (100 V) and Q56 (160 V), and 5.36k R21, which burns open. U5 then starts at any pack voltage."
+ },
+ "R318": {
+  "value": "1k 0.1% (U3 input filter)",
+  "ends": "HS_SNSP (1) | INA_P (2)",
+  "by": "",
+  "safe": true,
+  "why": "Shorted, U3's input loses its filter: at the 95 V spike U3 (85 V) may die. A dead U3 can put pack voltage on its other pins: SDA and SCL stop at Q54 and Q55 (100 V), ALERT ends behind 47k at a pull-up that nobody reads, VS at D103 (100 V). Pack current reading lost."
+ },
+ "R319": {
+  "value": "1k 0.1% (U3 input filter)",
+  "ends": "HS_SNSN (1) | INA_N (2)",
+  "by": "",
+  "safe": true,
+  "why": "Shorted, U3's input loses its filter: at the 95 V spike U3 (85 V) may die. A dead U3 can put pack voltage on its other pins: SDA and SCL stop at Q54 and Q55 (100 V), ALERT ends behind 47k at a pull-up that nobody reads, VS at D103 (100 V). Pack current reading lost."
  }
 }

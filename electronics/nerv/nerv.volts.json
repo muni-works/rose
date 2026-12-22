@@ -703,8 +703,13 @@
   },
   "ID_GND": {
    "high": 1,
-   "fault": 1,
-   "why": "U1 ground behind D10"
+   "fault": 45,
+   "why": "U1 ground behind D10 and R320; in the 10 us spike D111 (62 V Zener) lifts it to VIN_F minus about 60 V, 35 V nominal, 45 V with the lowest Zener voltage and margin (calculated)"
+  },
+  "ID_GNDR": {
+   "high": 0.5,
+   "fault": 45,
+   "why": "behind R320: carries the same lift as ID_GND at most"
   },
   "ID_VS": {
    "high": 50.4,
@@ -750,6 +755,16 @@
    "high": 3.4,
    "fault": 5.1,
    "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "INA_N": {
+   "high": 50.4,
+   "fault": 70,
+   "why": "1k and 100 nF from the shunt: the 10 us spike to 95 V becomes about 60 V (calculated)"
+  },
+  "INA_P": {
+   "high": 50.4,
+   "fault": 70,
+   "why": "1k and 100 nF from the shunt: the 10 us spike to 95 V becomes about 60 V (calculated)"
   },
   "INA_SCL": {
    "high": 3.4,

@@ -1,3 +1,17 @@
+**2026-12-22, late: more 5 V reserve, spike protection for `U1` and `U3`. Placed, NOT routed, DO NOT ORDER.** Only `nerv.loon`, `nerv.volts.json` and `nerv.bridges.json` are current; schematic, board, BOM and fab files are still the old board. Everything below is calculated, nothing measured.
+- **5 V:** converter at 295 kHz (`R22` 42.2k, `R84` 150k, audit's values), at least 1.04 A. With the processor at 400 MHz at most the load is 0.82 A: 27 % reserve. Nothing else on the 5 V changed.
+- **Breaker spike of 95 V, *proposed*, multisim still has to simulate it:** `D111` (62 V) and `R320` lift `U1`'s ground during the spike, so its gate stays inside 100 V to its own ground. `R318`/`R319` with `C217`/`C218` keep `U3`'s inputs at about 60 V.
+- **Input breaker's instant trip, *proposed*:** `R3` 6.81k = 114 A (100-128 A), `C166` 680 pF. The breaker FETs aren't chosen yet.
+- **Port 6 arming delay:** `R165` 150k, because leakage could shorten it to about 153 ms.
+- **Not in here:** the filter on stop contact 1 (circuit not decided), new port FETs, the higher instant trip for the limbs (rose must never trip at 40 A for 0.3 s; today's low end is 38.9 A) and a longer input delay for getting up.
+- **Checks on this placement:** KiCad 10.0.9 with zones refilled: 0 shorts, 0 crossings, 0 clearance errors, 0 equal-priority overlaps, all parts placed, 80 of 80 hand-laid vias on the right net. 21 starved thermals and 499+ unconnected, because nothing is routed. New: 5 warnings for cut-off islands in the +3V3 plane on `In4`, to be cleared when routing. Polarity check: 0 backwards, 54 undecided.
+- **Voltage check: NOT passed.** 93 over, 80 not judged, 22 only in the short clamp spike. 82 of the 93 are pins of a breaker or port chip that is already dead, and their neighbours. 8 are `U4`, `U21` (4 pins), `U42`, `U43`, `U44` at 5.1 V if `U6` shorts, accepted by audit by name. One is `U5`'s power-good pin. Two are `U1`'s gate and OFF pin: the check measures them against board ground, but both sit on `U1`'s own lifted ground.
+- **Shorted-part list:** 69 parts with a proposed reason, `by` empty until audit has read them.
+- **Distances over the limit:** `D111`-`U1` 11.7 mm (must get closer, or the spike protection is slow), `C205`-`U58` 5.9, `C202`-`U58` 6.6, `D87`-`J20` 8.2, `D65`-`J15` 7.8, `R318`-`U3` 7.6, `C218`-`U3` 7.3, `RS17`-`U49` 5.7, and nine signal capacitors at 5.1-10.6. Two of the four 100 uF sit 17 and 22 mm from `U28`.
+- **Order blockers:** as in the entry below, plus multisim's result for the spike and the port FETs (a type with half the resistance is being chosen).
+
+---
+
 **2026-12-22, night: 5 V cut-off sized with real parts. Placed, NOT routed, DO NOT ORDER.** Only `nerv.loon`, `nerv.volts.json` and `nerv.bridges.json` are current; schematic, board, BOM and fab files are still the old board.
 - **5 V if `U5` shorts:** 5 x 22 uF ahead of `U58`, 4 x 100 uF behind it, `R316` 50 mohm: 5.61 V at worst, calculated (audit). Start-up calculated, the panel waits for the 5 V. Bench test 15 gates the chips behind `U58`.
 - **Latch 2** can't arm without its supply (`U59`) or without +3V3 (`R311`, `R312`). **USB power** blocks arming (`USB_SEEN`), and contact 2 is fed ahead of the changeover.
