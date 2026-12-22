@@ -258,13 +258,26 @@ The line carries up to 2 A at 5 to 20 V.
 - **Inrush into this board:** 85 µF nominal sits behind `J12`. A sudden 12.6 V connection to discharged capacitors could peak at 55 to 140 A, above 40 A for 8 to 21 µs **[E]**. That is too close to hart's planned 40 A for 30 µs.
 - **It can also ring to 13 to 21 V [E],** ignoring the clamp `D17`. hart's pack can't ramp its output without slowing its short-circuit turn-off, so that is out.
 - **Instead, hart proposes a precharge** through about 100 Ω: 0.13 A peak, about 40 ms for 85 µF. It needs new parts on the pack.
-- **It doesn't work with this board as drawn.** `U5`, `U6` and `U7` all start at about 6.7 V **[C]**, partway through the precharge, when 100 Ω can supply only about 60 mA. They would pull the rail back down and may keep restarting.
-- **Fix needed here (not in the netlist):** hold all three off until the precharge has finished, about 100 ms after the rail appears, and reset quickly when power drops. Raising their start voltage isn't enough, because they must still run from a 9 V pack.
+- **The converters must stay off during it.** Before this change, `U5`, `U6` and `U7` started at about 6.7 V **[C]**, when 100 Ω can supply only about 60 mA. They would have pulled the rail back down.
+- **Fix, in the netlist but not placed:** `U23`, a TPS3760A015, holds all three off. The delay is 1.18 s at worst, 1.9 s typical and 2.6 s at most **[C]**. They go off again below about 7.1 V, within about 20 µs, and the delay restarts above 7.5 V.
+- **Draw before they start:** under 1 mA **[C]**, against hart's 4 mA limit. Leakage isn't included.
+- **Limit:** the timing capacitor needs 0.1 to 0.2 s with the rail down, or the next delay is short.
+- **Side effects:** starting from 48 V also takes 1 to 3 s longer. The module's wake signal now comes from its own 5 V, so it can't go high before the module has power.
+
+**Agreed with hart** (rose#36, `PROTECTION_REVIEW.md`), on paper only:
+
+1. The pack feeds this rail through a small FET and about 100 Ω, with its main FET open.
+2. The main FET closes only when this rail is within 0.5 V of the pack.
+3. The pack chip's own precharge timer is set to none and read back. If that can't be confirmed, both FETs stay off.
+4. After 0.75 s without reaching 0.5 V, the pack opens everything and stays off until someone taps the button.
+5. If the pack's firmware is dead, its watchdog opens everything after 5 s.
+6. This board draws under 4 mA and starts nothing for at least 1 s.
+
 - **Until both changes exist:** plug the pack in asleep, then press its button. That avoids sparking at the plug, but not the inrush, which comes when the pack's FET turns on.
 
 ## Sources
 
-- TPS2663 eFuse: TI SLVSE94G
+- TPS2663 eFuse: TI SLVSE94G. TPS3760 supervisor: TI SBVS420A
 - P50B cell: <https://cdn.shopify.com/s/files/1/0481/9678/0183/files/Product-Data-Sheet-of-INR-21700-P50B-80122.pdf>
 - XT30PW(2+2)-M: <https://atta.szlcsc.com/upload/public/pdf/source/20240112/A815AE62CB016131F8636555ECBDABF7.pdf>
 - JST PA: <https://www.farnell.com/datasheets/2322787.pdf>; price: <https://au.rs-online.com/web/p/pcb-headers/5128541>

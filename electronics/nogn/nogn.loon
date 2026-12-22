@@ -59,11 +59,11 @@
 [flag "PF1" "GND"]
 [flag "PF2" "+5V_MOD"]
 
-;; wake: any system power (VSYS_OR: pack on, USB-C PD or chuk 48 V) OR the 12 V buck up (DOCK_PGOOD) OR module hold -> POWER_EN
+;; wake: module 5 V up (pack on, USB-C PD or chuk 48 V, after U23's delay) OR the 12 V buck up (DOCK_PGOOD) OR module hold -> POWER_EN
 [part "D1" "Device:D_Schottky" "BAT54" D123
   #["2" "VSYS_OK" "1" "POWER_EN"]]
-[r "R3" "100k" "VSYS_OR" "VSYS_OK"]
-[r "R4" "39k" "VSYS_OK" "GND"]   ;; 12.6 V -> 3.5 V, 9 V -> 2.5 V
+[r "R3" "16.9k" "+5V_MOD" "VSYS_OK"]   ;; from the module's 5 V, not VSYS_OR: no wake until U23 has let U5 start
+[r "R4" "39k" "VSYS_OK" "GND"]   ;; 5.0 V -> 3.5 V
 [part "D2" "Device:D_Schottky" "BAT54" D123
   #["2" "DOCK_PGOOD" "1" "POWER_EN"]]
 [part "D3" "Device:D_Schottky" "BAT54" D123
@@ -133,13 +133,23 @@
 [flag "PF5" "VSYS_OR"]
 
 ;; ======================================================================= rails from VSYS_OR (9-12.6 V)
+;; Hold-off for the head pack's precharge (hart: at least 1 s, under 4 mA until then). TPS3760A015 (SBVS420A): UV,
+;; open drain, 0.8 V sense, 5 % hysteresis. R852/R853: off below 7.1 V, on above 7.5 V, over the converters' own cut-off.
+;; Delay (Eq 1-3): 1.9 s typ; min 1.17 x 877k x 1.15 uF = 1.18 s with C850 10 % low and X7R at -15 %; max 2.6 s.
+;; C850 needs about 5 % of the delay (0.1-0.2 s) with the rail down to discharge, or the next delay is short.
+[part "U23" "nxhat:TPS3760" "TPS3760A015DYYR" "nxhat:Texas_DYY0014A_SOT-23-THIN-14_4.2x2mm_P0.5mm"
+  #["1" "VSYS_OR" "3" "HOLD_SNS" "6" "SYS_EN" "9" "HOLD_CTR" "8" "GND" "13" "GND"]]
+[r "R852" "78.7k 1%" "VSYS_OR" "HOLD_SNS"]
+[r "R853" "10k 1%" "HOLD_SNS" "GND"]
+[cfp "C850" "1.5u 10V X7R" C0603 "HOLD_CTR" "GND"]
+[c "C851" "100n 25V" "VSYS_OR" "GND"]
 ;; TPS56C215 (SLVSD05): VREF 0.6 V; MODE RM_H 82k / RM_L 51k = DCM, ILIM, 800 kHz (Table 6-3);
-;; EN divider 100k/22k -> on above ~6.7 V; SS 22n. +5V_MOD feeds VDD_IN (5 V: safe for Nano and NX).
+;; EN: one net for all three, held low by U23; SS 22n. +5V_MOD feeds VDD_IN (5 V: safe for Nano and NX).
 [part "U5" "nxhat:TPS56C215" "TPS56C215RNNR 5V0 VDD_IN" "Package_DFN_QFN:Texas_RNN0018A"
-  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "M5_EN" "14" "M5_SS" "18" "M5_MODE" "13" "M5_FB" "12" "GND"
+  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "SYS_EN" "14" "M5_SS" "18" "M5_MODE" "13" "M5_FB" "12" "GND"
     "1" "M5_BOOT" "6" "M5_SW" "7" "M5_SW" "17" "M5_VREG" "16" "M5_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
-[r "R20" "100k" "VSYS_OR" "M5_EN"]
-[r "R21" "22k" "M5_EN" "GND"]
+[r "R20" "100k" "VSYS_OR" "SYS_EN"]
+[r "R21" "22k" "SYS_EN" "GND"]   ;; 12.6 V -> 2.3 V plus the three pins' pull-ups; EN abs max 6.5 V
 [c "C30" "22n" "M5_SS" "GND"]
 [r "R22" "82k" "M5_VREG" "M5_MODE"]
 [r "R23" "51k" "M5_MODE" "GND"]
@@ -157,10 +167,8 @@
 [cfp "C37" "47u 10V" C1210 "+5V_MOD" "GND"]
 
 [part "U6" "nxhat:TPS56C215" "TPS56C215RNNR 5V0 periph" "Package_DFN_QFN:Texas_RNN0018A"
-  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "P5_EN" "14" "P5_SS" "18" "P5_MODE" "13" "P5_FB" "12" "GND"
+  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "SYS_EN" "14" "P5_SS" "18" "P5_MODE" "13" "P5_FB" "12" "GND"
     "1" "P5_BOOT" "6" "P5_SW" "7" "P5_SW" "17" "P5_VREG" "16" "P5_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
-[r "R30" "100k" "VSYS_OR" "P5_EN"]
-[r "R31" "22k" "P5_EN" "GND"]
 [c "C40" "22n" "P5_SS" "GND"]
 [r "R32" "82k" "P5_VREG" "P5_MODE"]
 [r "R33" "51k" "P5_MODE" "GND"]
@@ -177,10 +185,8 @@
 [flag "PF6" "+5V"]
 
 [part "U7" "nxhat:TPS56C215" "TPS56C215RNNR 3V3 M.2" "Package_DFN_QFN:Texas_RNN0018A"
-  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "M2_EN" "14" "M2_SS" "18" "M2_MODE" "13" "M2_FB" "12" "GND"
+  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "SYS_EN" "14" "M2_SS" "18" "M2_MODE" "13" "M2_FB" "12" "GND"
     "1" "M2_BOOT" "6" "M2_SW" "7" "M2_SW" "17" "M2_VREG" "16" "M2_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
-[r "R40" "100k" "VSYS_OR" "M2_EN"]
-[r "R41" "22k" "M2_EN" "GND"]
 [c "C50" "22n" "M2_SS" "GND"]
 [r "R42" "82k" "M2_VREG" "M2_MODE"]
 [r "R43" "51k" "M2_MODE" "GND"]
@@ -1431,6 +1437,11 @@
 [EcadPlaceBack "D810" 32.27 34.95 270.0]
 [EcadPlace "F1" -140.00 -10.00 0.0]
 [EcadPlace "U19" -20.00 -10.00 0.0]
+[EcadPlace "U23" -150.00 -10.00 0.0]
+[EcadPlace "R852" -156.00 -10.00 0.0]
+[EcadPlace "R853" -162.00 -10.00 0.0]
+[EcadPlace "C850" -168.00 -10.00 0.0]
+[EcadPlace "C851" -174.00 -10.00 0.0]
 [EcadPlace "R840" -26.00 -10.00 0.0]
 [EcadPlace "R841" -32.00 -10.00 0.0]
 [EcadPlace "R842" -38.00 -10.00 0.0]
@@ -1505,15 +1516,11 @@
 [EcadPlaceBack "R24" 2.40 25.30 0.0]
 [EcadPlaceBack "R25" 2.40 26.30 0.0]
 [EcadPlace "R26" 1.12 39.97 270.0]
-[EcadPlaceBack "R30" 34.50 41.00 180.0]
-[EcadPlaceBack "R31" 34.04 42.02 0.0]
 [EcadPlaceBack "R32" 28.50 50.25 270.0]
 [EcadPlaceBack "R33" 27.03 49.77 270.0]
 [EcadPlaceBack "R34" 28.50 43.75 270.0]
 [EcadPlace "R35" 29.50 43.25 0.0]
 [EcadPlaceBack "R36" 28.50 45.75 270.0]
-[EcadPlaceBack "R40" 47.56 27.30 270.0]
-[EcadPlaceBack "R41" 49.96 26.56 0.0]
 [EcadPlaceBack "R42" 50.78 24.38 270.0]
 [EcadPlaceBack "R43" 52.70 24.87 0.0]
 [EcadPlaceBack "R44" 54.13 20.32 270.0]

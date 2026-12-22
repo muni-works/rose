@@ -1,8 +1,8 @@
 # nogn 12 V converter: carrying 66.5 W
 
-Paper study, 2026-12-22, second version. Nothing here is measured. The netlist still has the old converter. **[D]** datasheet, **[C]** calculated, **[E]** estimate, **[S]** search result, not checked on the seller's page.
+Paper study, 2026-12-22, third version. Nothing here is measured. The netlist still has the old converter. **[D]** datasheet, **[C]** calculated, **[E]** estimate, **[S]** search result, not checked on the seller's page.
 
-**Requirement:** 66.5 W at 12 V, 5.54 A, from 36 to 52.2 V, on a board at 70 °C. Charging isn't included. The 25 W module mode is ruled out.
+**Requirement:** 66.5 W at 12 V, 5.54 A, from 36 to 52.2 V, in a closed head in a 35 °C room. Charging isn't included. The 25 W module mode is ruled out.
 
 ## Today's converter falls short
 
@@ -48,7 +48,9 @@ Options B, C and D also need an XAL7070-682 inductor (6.8 µH) and a current shu
 
 **Layout:** the input capacitors, both FETs and the ground return must form one tight loop, with a ground plane on the next layer. About 1 nH is the target **[E]**. Today's pours need redrawing for this.
 
-## Temperature on our own copper
+## Temperature on our own copper, converter heat only
+
+This compares the options. It leaves out the rest of the board's heat, so the real numbers are worse: see "From room air inwards".
 
 A steady heat model using this board's 8 layers, the pours in `nogn.loon` and their vias. It leaves out signal tracks, other parts' heat and the M.2 card. Check: a 1 in² test board gives 58 °C/W, against TI's 45 typical and 55 maximum, so it reads slightly hot.
 
@@ -62,21 +64,68 @@ A steady heat model using this board's 8 layers, the pours in `nogn.loon` and th
 
 These use still air (10 W/m²K). With gentle airflow (20 W/m²K) the last column is about 124 °C for B, 136 °C for C and 144 °C for D at 400 kHz.
 
-- **The converter's own heat raises the whole board by about 30 °C in still air.** So "70 °C board" has to be defined. That matters as much as the choice of chip.
+- **The converter's own heat raises the whole board by about 30 °C in still air.** Cooling matters as much as the choice of chip.
 - **D passes only on the kinder reading.** It needs more copper, airflow or a path into the head shell.
 - The losses are hand estimates. multisim has been asked to check them.
 
+## From room air inwards
+
+The coordinator dropped "70 °C board" as an input. The basis is now 35 °C room air, a closed head and all of nogn's heat inside.
+
+**Heat in the head [C]**, from the loads in [HEAD_POWER.md](HEAD_POWER.md), without neck motors or pack charging:
+
+| Module mode | Sustained | Worst case | Airflow for a 10 °C air rise, sustained |
+|---|---|---|---|
+| 40 W | 59 W | 71 W | 5.1 L/s |
+| 34 W | 52 W | 64 W | 4.5 L/s |
+| 25 W | 42 W | 53 W | 3.6 L/s |
+| 15 W | 30 W | 42 W | 2.6 L/s |
+
+**Rise above the air at the board [E]**, 40 W mode, option D at 300 kHz, 9.1 W of board heat. The module's own heat into the board is left out:
+
+| | `Q1` | `U5` |
+|---|---|---|
+| Still air, 10 W/m²K | 148 °C | 204 °C |
+| Gentle air, 20 W/m²K | 97 °C | 151 °C |
+| Strong air, 40 W/m²K | 70 °C | 119 °C |
+| Plate with a 2 mm pad over x 2-30, y 17-42, plate at air temperature, still air | 28 °C | 42 °C |
+
+- **`U5`, the module's 5 V converter, may run hotter than the 12 V one.** Its 2.3 W is a guess that needs checking. This wasn't in the earlier versions of this study.
+- **Moving air alone doesn't look like enough at 40 W.** Strong air puts `U5` at 154 °C in a 35 °C room, before the air warms up.
+- **The plate can't be fitted today.** The SSD card covers `Q1` and `Q2` on the back. Either the SSD or the converters have to move.
+- **skul's estimate [E]:** a closed shell with 20 W inside runs about 50 °C above the room on the pro and over 100 °C on the mini. Neither has a fan or a heat path yet.
+- **No converter is signed off until a heat path is agreed with skul.**
+
+## A shorted top FET, in every option
+
+If the top FET fails shorted, 48 V reaches `V12`. The weakest parts on it are `U5`, `U6` and `U7`: 20 V absolute maximum, 17 V recommended **[D]**. Their input follows `V12` through `Q3`.
+
+Calculated peaks from 52.2 V, worst of three inductances and two capacitor cases, tripping at 14.5 V **[C]**:
+
+| Protection | `U800` working | `U800` failed shorted |
+|---|---|---|
+| None | not run for this case | 67 V |
+| Comparator turns `U800` off, 5 µs in all | **23.5 V, fails** | no effect |
+| Comparator and a 1.5 kW 12 V clamp diode | 18.3 V | 23.4 V, fails |
+| **Comparator also shorts `V12` to ground, within 1 µs** | **15.7 V** | **15.7 V** |
+| The same, within 3 µs | 18.1 V | 18.6 V |
+
+- **Turning the eFuse off isn't enough,** even though it opens within 1.5 µs **[D]**. The converter's input capacitors already hold enough charge to push `V12` past 20 V.
+- **Proposal: a crowbar,** a thyristor or FET that shorts `V12`, plus the eFuse turn-off. It must act within about 1 µs, and its peak current is around 300 A for a few µs **[C]**.
+- **It must latch.** `U800` retries by itself, so otherwise it would keep feeding the short.
+- **If `U800` has failed shorted,** the crowbar holds `V12` down until nerv's port 5 trips: about 10 A for a short, or 3.45 to 3.9 A after at least 0.14 s. The crowbar must survive that. **Still to check with nerv:** that this fault always trips port 5.
+- **The head pack isn't shorted.** `Q3` blocks current from `VSYS_OR` back into `V12`, so the head can keep running on its pack.
+- No parts are chosen and nothing is in the netlist. A false trip shuts off 48 V, so the threshold needs checking against load steps.
+
 ## Where this stands
 
-1. **D is the working choice,** at 300 kHz with the IGB110S101. It isn't proven.
-2. **What blocks D:** I couldn't open the LTC7891 datasheet, because Analog Devices' site timed out. Its pins and current limit are unread, so there's no netlist yet. Supply is about 120 controllers.
-3. **B** comes back if TI confirms production and stock.
-4. **Space:** keep today's converter area for D. It is the largest option still standing, but C's 6 × 6 mm chip would need `C17` or `C21` moved.
-5. **Fallback only:** the 34 W module mode. It doesn't fix `Q1`'s heat.
-
-## A separate risk, in every option
-
-If the top FET fails shorted, the 48 V bus reaches `V12`. Nothing on this board stops that: `V12` has no clamp or overvoltage cut-off. It would hit the 5 V and 3.3 V converters, and `U19`, which is rated 28 V. **Proposal:** a comparator on `V12` that turns `U800` off. Its speed and threshold still have to be worked out.
+1. **D is the working choice,** agreed by the coordinator, at 300 kHz with the IGB110S101. It isn't in the netlist and isn't proven.
+2. **What blocks D:** the LTC7891 datasheet. Cam has been asked to download it, and the Vicor PI354x one. Supply is about 120 controllers.
+3. **What blocks sign-off of any option:** the heat path, multisim's check of the losses, and the crowbar.
+4. **Include vias under the top FET.**
+5. **B** comes back if TI confirms production and stock.
+6. **Space:** keep today's converter area for D for now. The heat path may force a move. C's 6 × 6 mm chip would also need `C17` or `C21` moved.
+7. **Fallback only:** the 34 W module mode. It doesn't fix `Q1`'s heat.
 
 ## Sources
 
