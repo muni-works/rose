@@ -47,7 +47,13 @@ Until this is measured, no design may count on the drive limiting what it return
 - **Longest pause of the control loop,** for at least an hour with everything running: cameras, speech, arm policy, logging, network. It must stay under 20 ms; nerv acts at 50.
 - **Air temperature in the chest,** once there is one, with pack and brake working. The neck motor is calculated for 60 C, which is an assumption.
 
-## 6. Bonding contacts: 50 A for half a second. No motor power
+## 6. Neck, from gryp. No motor power
+- **Tilt motor's bearing, pull test:** a real EL05, held by its case, pulled straight at its output with 360 N for one minute. The head hangs on that bearing when both the bolt and the bracket are broken.
+- **Break bolt, shake test:** 5.1 N.m sideways, 10,000 times, on five bolts. **Pass:** none breaks or comes loose.
+
+Keep clear of the line of pull and wear eye protection: parts can fly when something breaks. Details: `arm/tool/neck/BENCH.md`, pull request #70.
+
+## 7. Bonding contacts: 50 A for half a second. No motor power
 On a test piece with the real parts: bare plate, 1 mm2 wire, crimped lug, toothed washer, M3 screw at its real torque. Then the same with 20 AWG, and with the chuk's contact ring locked. **Not connected to any motor, board or battery pack.** Use a supply of a few volts that is limited to 50 A and switches off by itself.
 1. Measure each contact with a four-wire meter: lug to plate, motor housing to plate, chuk ring to ring.
 2. Send 50 A through it for 0.5 s. Let it cool. Do this three times. For the housing, only from housing to plate with the motor unplugged, never through its bearing or connector.
@@ -55,7 +61,7 @@ On a test piece with the real parts: bare plate, 1 mm2 wire, crimped lug, toothe
 
 **Pass:** lug to plate 3 milliohm or less, chuk ring 10 or less, housing to plate under 100. None may rise by more than a fifth, and nothing is burnt, welded or loose. The 3 milliohm, the fifth and the three repeats are lymb's proposals.
 
-## 7. Whole robot, under the overhead support
+## 8. Whole robot, under the overhead support
 **Not before a stop button on a cable exists,** used from outside the 1.5 m circle. Test it first, with the motors unloaded: press it, and also pull its plug. Both must stop the robot.
 
 - **Before 48 V goes into the robot: is all its metal joined?** Motors and bearings don't count as a contact between two parts.

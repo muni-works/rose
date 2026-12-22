@@ -76,8 +76,8 @@ nerv starts the stored squat when the control loop is silent for 50 ms with moto
 - **To keep pauses that short:** a real-time kernel; the loop on its own processor core with top priority and locked memory; no disk, network, logging or memory allocation inside it. Cameras, speech and the arm policy run on other cores.
 - **The squat only works with both feet side by side, and isn't ready to rely on.** In mid-step it topples, with or without the delay. See [`sit/SIT.md`](sit/SIT.md).
 - **Feet not side by side, or nerv's tilt sensor lost or not plausible: nerv doesn't sit.** It holds every joint stiffly and calls for help. Only the 60 s timer or the stop button switches the motors off.
+- **Then the robot drops into the overhead support,** so the support must hold a full drop, not only steady it. See [`BENCH.md`](BENCH.md), section 8.
 - **A press on the power button while the robot is running may stop it at once. The robot then drops.** The panel and the manual have to say the same.
-- **Then the robot drops into the overhead support,** so the support must hold a full drop, not only steady it. See [`BENCH.md`](BENCH.md), section 7.
 - **After a sit starts, power stays on for 4 s.**
 - **"Squatting" yes or no** goes to nerv in every message. If it's missing, nerv holds the arm still.
 
