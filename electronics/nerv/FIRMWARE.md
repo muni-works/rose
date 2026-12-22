@@ -236,7 +236,7 @@ For audit. Read from the circuit 2026-12-22, **nothing tested. As drawn the answ
 
 **A shorted `Q1` isn't found by anything today.** Head and panel rely on it.
 - **Next board, *proposed*:** `U1` has an input for exactly this (OFF, pin 3, today on its ground). Pulled high for a moment before arming, `Q1` closes and the current goes through its body diode: `VIN` must drop about 0.5 V below `VIN_F`. No drop = shorted, no arming. It also finds one of two parallel ones. Needs a level shift, because `U1`'s ground moves in a spike, and both voltages read to about 0.1 V.
-- **Until then, service list:** pack and brake board unplugged, everything below 5 V. Diode tester, plus on `VIN_F`, minus on `VIN`: about 0.5 V. The other way round it must climb to "open" (the capacitors charge first). Near 0 both ways = shorted. At first power-up and every 3 months.
+- **Until then a person measures it: a required step before every powered test,** see "Required before every powered test" below.
 
 **Not covered:** a wrong program that switches a port off and on again while a person has armed it and nothing has tripped.
 
@@ -443,6 +443,16 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **The crouch must stay powered** (150-220 W, about 6 A at 36 V). Without power it rolls back and the head hits at 4.2 m/s. The backup timer cuts after about 60 s. Goal: an end pose that stays put without power.
 - **Low pack:** start the sit while the pack can still pay for it: 2 s of sitting plus 60 s of crouch is about 4 Wh. The voltage for that is to be agreed with hart.
 - A bus that fails completely: its motors stop on their own 100 ms timeout. One missing motor: ["Which reaction in which case"](#which-reaction-in-which-case), rows 4 and 4b.
+
+### Is the robot really sitting? (hart, coordinator 2026-12-22, *proposed, not written*)
+Needed for: chest blowers dead, 48 V off 15 minutes after sitting down. **All of it, read by nerv without the main computer:**
+1. nerv's own sitting motion has reached its end.
+2. Hip, knee and ankle angles of both legs, from the motors, within 4° of rose's end pose (99, 124, 45°).
+3. nerv's own tilt sensor: still, leaning as expected.
+4. For 10 s no joint has moved more than 1°, hardly any current in the legs.
+5. **Proof:** take the torque away slowly. Any joint moves more than 2°: torque back at once, not sitting.
+
+**In doubt: not sitting.** No timer, legs stay powered, loud warning, a person comes. A crouch held by the motors isn't sitting. The numbers in 4 and 5 are nerv's, rose has to confirm them. Point 5 needs about 2 N·m of friction per joint in simulation, not measured. nerv can switch off its ports and its breaker; the last few watts only the pack can cut.
 
 ## Fallen: stays off until a person has checked it (coordinator 2026-12-22, mini; details *proposed*, nothing tested)
 - **Who notices:** nerv, with its own motion sensor `U26`.
@@ -808,6 +818,15 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 - The brake board's two plugs (`J17`, `J18`) must be in before arming. nerv must refuse otherwise.
 - One nerv per max pack. No two max packs in parallel.
 - Never connect or disconnect `J15` with 48 V on.
+
+## Required before every powered test
+**Tick every line, with name and date. One line missing: no power** (coordinator 2026-12-22). Until nerv's own start test for `Q1` exists.
+- [ ] Pack and both brake plugs are unplugged. `VIN_F`, `VIN` and `VBUS48` each measure below 5 V against GND.
+- [ ] Meter on diode test, **plus on `VIN_F` (`F1`, the end toward `Q1`), minus on `VIN` (`F3`, the end toward `Q1`): 0.3 to 0.7 V.** Written down: ____ V
+- [ ] **The other way round, plus on `VIN`, minus on `VIN_F`:** climbs and ends at "open" or above 1.5 V. Give it 30 s, capacitors charge first. Written down: ____
+- [ ] Near 0 both ways: `Q1` is shorted. **"Open" both ways: `Q1` or a joint is broken.** Either way: no power, board out.
+
+*The voltage ranges are proposed and still have to be checked on a good board.*
 
 ## Bench tests before relying on any of this
 One plan, owned by nerv, with lymb, rose and gryp. In this order:
