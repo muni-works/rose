@@ -194,8 +194,8 @@ Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against 
 - **Charge an empty pack within a month.** Left longer, its own electronics can drain the cells until the
   pack is dead for good. Worked out by hand, not measured (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`, "Storage").
 - **Swapping the head pack, by a trained person** (planned; nothing built, steps 3 and 7 don't exist yet, and neither does the pack's fastening):
-  1. Support the robot. Unplug USB-C. Take the head off the neck and lay it upside down in a soft ring. How it comes off is still open with gryp. The head keeps running on its pack.
-  2. Undo the four base screws and take the base off.
+  1. **Order still open (skul, asking gryp):** support the robot and unplug USB-C. Then unplug the neck, take the head off, and undo the four base screws and the base. On the mini the neck's plug can only be reached with the base off.
+  2. Lay the head upside down in a soft ring. **It must not stay upright without its base:** the inside would hang on two small ears. The head keeps running on its pack.
   3. Choose "battery swap" on the head. It shuts down and switches the pack off, 30 seconds at most. Check that it's dark.
   4. Undo the two front screws.
   5. Lift the inside out and open the fan's plug on the way.
