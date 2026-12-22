@@ -43,21 +43,49 @@ At 50 mm the strap tilts against the trunk by up to 22 degrees sideways and 32 f
 
 **When nerv holds a pose** (audit: at most 60 s, then motors off): a person tightens the strap with the winch from outside the 1.5 m until the load cell shows a pull, then switches off. **If nobody comes, the drop is only covered when standing or in mid-step. Nobody lets the robot drop into the support from a held squat.**
 
-**So for every squat and every slow sit one person stands ready at the winch,** outside the 1.5 m, with the load cell's display in view, and does nothing else. The robot can't read the load cell (nerv), so only that person can tell whether the strap is tight. No person there: no squat. What nerv does if the 60 s run out in a squat is still open, audit decides.
+**So for every squat and every slow sit one person stands ready at the winch,** outside the 1.5 m, with the load cell's display in view, and does nothing else. The robot can't read the load cell (nerv), so only that person can tell whether the strap is tight. No person there: no squat. **That person also holds the stop button and watches the legs the whole time, and presses at the first leg that gives way, sticks or shakes.** That holds for every drop, squat and walking test. Until nerv can notice a leg motor that still answers but is limp or jammed, nobody else does.
+
+If nobody acts within 60 s, the motors go off anyway, also in a squat (audit). That drop isn't covered: a knee can hit the floor and break something on the robot. Nobody gets hurt, because nobody is within 1.5 m.
 
 ### So that the head doesn't hit the straps: a hinged bow instead of a bar
 **A spreader bar isn't enough.** With the real head shape, a bar 0.45 m wide leaves about 6 mm. For 50 mm it would have to be 0.9 m wide. The straps would then pull about 50 degrees sideways, with about 2,570 N on one eye, and an M10 eye isn't enough for that.
 
 **Direction, not drawn: a stiff bow over the head, like the handle of a bucket.**
 - **Hinged on a pin at each shoulder,** about 95 mm left and right of the middle. It swings front to back only. The line hangs from its top.
-- **Inside at least 340 mm wide, its top about 290 mm above the chest's skin.** Then the head keeps **57 mm** with the neck leaning 15.3 degrees, at both ends of the nod and at any swing of the bow up to 50 degrees. With the neck upright, 75 mm.
+- **Inside at least 340 mm wide, its top about 290 mm above the chest's skin.** Then the head keeps **57 mm** with the neck leaning 15.3 degrees, at both ends of the nod and at any swing of the bow up to 60 degrees. With the neck upright, 75 mm.
 - **It must not drop onto the head when the line is loose:** a light spring or elastic holds it up.
 - **Each pin alone carries 1,650 N.** A sideways pull adds about 650 N up on one pin and down on the other (by hand).
-- **Open:** how the second strap is fixed, so that it still holds when a pin or the bow breaks. The chest around the pins. A fall with a bow that is stiff sideways: the simulation has a free strap at one point.
+- **The second strap never hangs from the bow or its pins** (audit). It gets two anchor points of its own on the chest, each good for 1,650 N alone, and only light ties that tear off hold it along the bow. **If the bow or a pin breaks, the second strap catches the robot but it can lie against the head.** Straps straight from the shoulders to the frame don't change that: at 20 degrees of tilt they touch the head too (by hand). So after a break the head counts as damaged.
+- **Simulated with a bow that is stiff sideways** (305 mm from pins to top, swings front to back, no weight of its own), no joint friction:
+
+| Start | Slack | Falls | Lowest knee | Highest pull | Highest on one pin | Bow swings | Touches the floor |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Standing, pushed | 50 mm | 48 | 136 mm | 1,057 N | 643 N | 31 degrees | nothing |
+| Mid-step, pushed | 50 mm | 48 | 125 mm | 1,016 N | 603 N | 30 | nothing |
+| On one leg, pushed | 50 mm | 48 | 132 mm | 1,071 N | **831 N** | 28 | nothing |
+| Squat, knees 64 to 80 degrees | tight | 48 | 122 mm | 541 N | 307 N | 18 | nothing |
+
+That's no worse than with the free strap. The pins' 1,650 N stay.
+- **Open:** the chest around the pins and the second strap's points. The bow's weight. What keeps it off the head while the line is loose: the simulation always points it at the anchor.
 
 The drawing has to show at least 50 mm to the head, at both ends of the nod and with the neck leaning. The test asks for 30.
 
 The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
+
+### What the head does with 0.3 m of slack
+**It touches neither the floor nor the frame in any of 288 simulated falls,** plus 48 with the bow. Slack counted from standing, as for the second strap and test 8 below. Pushed at 0.4 m/s from standing, mid-step, one leg and three moments of a moving squat, half of them without joint friction and half with 0.3 to 2 N.m.
+
+| | |
+|---|---|
+| Head's lowest point | **0.50 m above the floor** |
+| Head's outermost point, from the middle | 0.62 m. The frame's free space is 0.8 |
+| Knees | on the floor in 177 of 288 |
+| Hands | on the floor in 4 |
+| Seat | at least 58 mm up |
+
+- **With the free strap the strap lies against the head** in many of them. With the bow it stays 57 mm away or more, up to 60 degrees of swing, and the bow swung 55 at most.
+- **The head counts as free to nod between its stops,** 20 down and 19 back, because its clutch slips on the robot (hart). 84 of these falls repeated with a free head (1.25 kg on 0.26 N.m of friction, by hand from hart): it hits both stops, and the other figures stay the same to within a few mm. Whether the stops survive that is with gryp.
+- **Still only a dummy head, without a battery in it, until audit has read this and the real drops agree.**
 
 ### Test before the first walk
 **Not done. Until it's passed, no walk.** It is step 10 of the first tests below. It needs the written procedure and the yes from Cam and audit like every powered run.
@@ -97,7 +125,7 @@ The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
 | Squat | tight | 141 / 95 mm | 435 / 699 N | **75 mm** | **804 N** |
 | Squat | 10 mm | 130 / 83 mm | 620 / 734 N | **63 mm** | **844 N** |
 
-The limits are 20 mm below the lowest and 15 % above the highest predicted value. **They are predicted again with the real weight, stretch and joint friction before the test.**
+The limits are 20 mm below the lowest and 15 % above the highest predicted value. **That holds only until joint friction is measured** (audit). Then everything is predicted again with the real friction, weight and stretch, before the test, and the limits count from that.
 
 - **Outside those limits the test isn't passed, even if nothing touched:** the simulation is wrong, and all falls run again.
 - A knee too low: less slack, then all of it again. The head too close: a wider or higher bow, then all of it again.

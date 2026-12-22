@@ -579,7 +579,7 @@ This was tried first. Every joint follows a stored table to a crouch over 2 s, k
 - **A half step needs a tilt sensor and real balancing,** or a gait that never leaves the robot where it can't stop.
 
 ## What the model assumes
-- 24.5 kg, with arms and head as fixed weights. Leg masses per link are estimates.
+- 24.5 kg, with arms and head as fixed weights. **On the robot the head nods freely between its stops** (hart, 22 December). A loose neck was tried only in `NECK=0.4`, so the sits are repeated with a free head once friction is measured. Leg masses per link are estimates.
 - Damping only and the powered crouch: joints without gear friction, which would help a little. The squat has the joint friction given in its tables, also while the motors are on. Real motors may respond later.
 - Flat floor, friction 0.8. Halving or doubling the time step changed the two starts checked by less than 0.02 s.
 - Winding heat per torque is from the makers' ratings (`../power/`), not measured.
