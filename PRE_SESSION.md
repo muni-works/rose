@@ -1,4 +1,4 @@
-# Before a session: tick all eleven
+# Before a session: tick all twelve
 
 **For a session with the mini under its overhead support. One box you can't tick: no session.** Owner of this page: kore. Nothing here has been tried on a robot, because none is built yet.
 
@@ -19,7 +19,8 @@ Print it or copy it, one sheet per session.
 - [ ] 8. **Panel:** at the start its lights come on and it beeps.
 - [ ] 9. **Separate battery cut-off** pulled once with a small load: the motors lose power. One person stays at it and does nothing else.
 - [ ] 10. **Stop button:** press test passed. Again after every plugging in and after 4 hours.
-- [ ] 11. **Nobody within 1.5 m of the feet,** in any direction, for as long as the motors are on. That includes the person with the stop button.
+- [ ] 11. **Room at most 30 °C** (rose, for the first robot). Above that the chest gets too warm.
+- [ ] 12. **Nobody within 1.5 m of the feet,** in any direction, for as long as the motors are on. That includes the person with the stop button.
 
 | Date | Robot | `Q1` reading | Minutes walked since the last crack check | At the cut-off | At the stop button |
 |---|---|---|---|---|---|
