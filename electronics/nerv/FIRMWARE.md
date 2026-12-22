@@ -239,9 +239,19 @@ Without its own pack the head goes dark when the neck opens, and a controlled si
 
 | Byte | Content |
 |---|---|
-| 0 | bit 0: sit finished. Bit 1: motors off. Bit 2: a person confirmed the support. Bit 3: neck below 10 V. Bit 4: port 5 held off for a swap. Bit 5: neck didn't fall below 10 V within 3 s. Bit 6: pack test running, port 5 off. Bit 7: getting up or walking, or about to: keep charging off. Set at least 1 s before the first movement (*proposed*) |
+| 0 | bit 0: sit finished. Bit 1: motors off. Bit 2: a person confirmed the support. Bit 3: neck below 10 V. Bit 4: port 5 held off for a swap. Bit 5: neck didn't fall below 10 V within 3 s. Bit 6: pack test running, port 5 off. Bit 7: getting up or walking, or about to: keep charging off. Set on request (`0x012`), at least 1 s before the first movement, and **kept until "sit finished" or "motors off"**, even if the request goes missing (*proposed*) |
 | 1-2 / 3-4 | port 5 power in 0.1 W / voltage in 10 mV |
 | 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
+
+**Message from the walking software, every 100 ms, 8 bytes,** identifier `0x012` (*provisional, proposed*). Not part of the heartbeat, because a separate chip on the head builds that one:
+
+| Byte | Content |
+|---|---|
+| 0 | bit 0: squatting. Bit 1: wants to get up or walk, set until the robot sits again. Others 0 |
+| 1-4 | 0, free |
+| 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
+
+Missing for 300 ms, wrong checksum or sequence standing still: "wants to get up or walk" counts as no, so no getting up and no new step. "Squatting" counts as unknown, so nerv holds the arm still.
 
 "Sit finished" doesn't mean "motors off": the crouch still needs power. The head's own shutdown waits for "sit finished", 30 s at most.
 
@@ -277,7 +287,8 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 - **Total means everything the pack delivers.** The head and nerv's own logic (up to about 4 A) bypass the input breaker and its current sensor, so the limb ports get 51 A at most, less nerv's reading error (about 0.6 A, estimated).
 - **Longer than 0.4 s at a time** (calculated, all tolerances): the input breaker's slow trip starts somewhere from 29.8 A up, a limb port's from 14.9 A. So keep all ports behind the breaker together at or below **29 A** and each limb at or below **14.5 A**. Shorter peaks may go higher. The head and nerv's logic don't count towards the 29 A. **This holds while walking too:** hart's reserve of 1,300 W for 1 s only fits from about 43 V under load; below that, a stumble that long may open the breaker.
 - **Getting up slowly** (rose, on paper, not simulated): 1,000 W for 2 s including 54 W for the head and nerv, each leg at most 12.2 A at 35 V. The breaker allows that down to about 33 V: (1,000 - 54) W / 29 A. **The limit is 35 V under load** at nerv's plug, because the head needs it when it has no charged battery (34 V at its own plug). nerv's own logic and breaker need 30.5 V. One leg may carry at most 55 % of the load at 1.2x (rose). The rough rise (1,470 W, 18.5 A per leg for 0.91 s at 36 V) would trip the breakers and stays off.
-- **Before getting up** (*proposed*): set bit 7 in the status message, wait 1 s, then check that port 5 draws less than 48 W and that the head's bit 7 in byte 1 is clear. Open: how the walking software tells nerv that it wants to get up.
+- **While getting up, rose limits the torque from the start** (knee and hip pitch): each leg under 14 A and all motors under 28 A at the measured voltage. Stopping the rise doesn't lower the current: one leg at 1.2x and 35 V draws 13.0 A rising, 12.1 A standing still and 11.4 A sinking (rose, calculated). Over the limit for 0.1 s: rose lowers the torque limits in steps. If the torque isn't enough, the robot sinks onto its end stops and may tip: **only with the overhead support taking part of the weight** until it's simulated and tested.
+- **Before getting up** (*proposed*, agreed with rose and nogn): the walking software asks with "wants to get up or walk" (message `0x012`). nerv sets bit 7 in its status message. After 1 s the walking software checks that port 5 draws less than 48 W and that the head's pack message allows walking; otherwise the robot stays seated.
 - **If `discharge_limit_A` is missing,** use hart's table with the pack's voltage **at rest**. At 10 C or more: 55 A from 46 V, 48 A at 44 V, 40 A at 42 V, 31 A at 40 V, 23 A at 38 V, 15 A at 36 V. At 0-10 C it's far lower (24 A at 50 V down to 5 A at 36 V). Below 0 C there is no figure: don't walk.
 - **Lower limits in this order** (rose): both arms, waist, the lighter leg, the loaded leg last. Never cut a port and never reduce the head's supply. If nogn doesn't say which foot carries weight, assume it's the leg drawing more current.
 - **A single leg at low pack voltage** needs about a 35 A cap: at 36 V its peak would be 40 A, above the low end of the port's 39-50 A trip.
