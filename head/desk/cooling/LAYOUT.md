@@ -334,3 +334,11 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 - **Bumpers are needed:** about 670 N to the front, 400 to the side, onto the shell. Upper half taken as rigid, shell not calculated yet.
 - **Straight down is open:** the plate under the board can only be 4.1 mm thick and sinks 1.9 mm at its edge. Plan: a stop on the base's bars, 1.0 mm below it.
 - **Gaps (file):** motor stop r 24.0, battery legs 1.83, under the board 1.50, base 0.67, holder over 6, shell 0.50 beside the front screw posts, where it's screwed down.
+
+**Exported file checked to 0.06 mm** (`shapefine.rs`, sha256 158cf11510e0bf50): 4 million points on its surface, none further from the drawn shape.
+
+**Proposed, waiting for the coordinator: two steel strips under the board** (`framestrip.rs`), hard spring stainless steel, 2 x 17 x 26 mm, z 42 to 44, x -46 to -20, |y| 12 to 31. Replaces the stop on the base: at the real load of 355 N the plate sinks 0.9 mm, the stop would sit 0.3 to 1.7 mm away. With strips, a gap in both fins at z 53.5 to 80.5 for the SSD, and a 2.0 mm cage wall: straight down 37 MPa and 10 across the layers, front 11 / 7, side 26 / 11, twist 20 / 8 with one corner at 23. Without strips the gap gives 81 / 35. Steel up to 660 MPa beside the ear.
+
+**Bumpers into the shell** (`shellpush.rs`), pads at z 113 to 121, below the 45 degree slope; shell held at its four posts. Across the layers: 670 N front 13 MPa, back 11, 400 N side 14 with a 32 mm pad (24 with 14 mm). About 1.5 mm of give.
+
+**Battery above the motor:** at 35 C room and 25 W the hottest cell is near 46 C without the motor's new place. By hand, a motor case at 70, 75, 80 C brings it to about 52, 54, 55 C. Aim 70, limit 75.
