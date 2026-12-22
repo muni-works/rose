@@ -31,6 +31,7 @@
 | CO2, hydrogen, hydrocarbons, acrolein | what your method gives without extra effort | list with price if it costs more |
 | **gases with phosphorus and fluorine** (POF3, PF5) | your proposal | a line of its own, with a price |
 | **temperature** | cell in the middle and at both ends, gas 10 mm and 100 mm in front of each end | at least 10 per second |
+| **slow leak before the runaway** | the same gas methods from the first trace of gas on, as a stage of its own: what comes out, how much, for how long, how warm? | mg and litres, apart from the runaway |
 | **time** | first gas, runaway, end of the gas, cell cold | from film and voltage |
 | **flame** | film from two sides, one at 500 pictures a second or more. Which end opens? How long and how far does it burn? **For each run: did it flame, and from when?** HF differs with and without a flame | film files |
 | weight | before and after | to 0.01 g |
