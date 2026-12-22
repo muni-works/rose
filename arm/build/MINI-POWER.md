@@ -126,6 +126,18 @@ For the controller, when the current has to come down or the arm is jammed (coor
 - **Elbow bent straight forward or outward:** always cleared, if the arm moves.
 - **Torque, rough estimate with 0.35 kg:** 1 s needs up to 3.8 N·m at each J2 motor and 3.4 at J4, inside the holding limits. 0.6 s needs up to 5 and 4.5, so it only works at the normal limits.
 
+### When the battery pack warns that it will switch off
+**Decided (coordinator, 2026-12-22). Not written, not tested.** The pack switches off 20 s after its last message.
+1. **Both arms go down at the same time and are down within 10 s,** load put down or not. Then the robot sits.
+2. **Nowhere to put the load: the gripper may open,** with the hand as low as it gets. Never above head height, never over a person's lap or feet, and only with the 1.5 m kept clear.
+3. **First tests only with light, unbreakable things.**
+4. **A jammed arm stops pushing and only holds,** within 0.2 s.
+
+- **Worst case about 14 s** (estimate from the speed limits): 0.3 s until nerv notices, 10 s for the arms, 3.5 s of power for the sit.
+- **Current for both arms at 35 V:** 5.3 A on average while lowering, 10.6 A in peaks, 4.5 A holding, 15.4 A for a moment if both jam. The pack allows 26 A for that moment, and otherwise 23 A for 4 s, then 15 A, for the whole robot. Whether the legs fit in too is open (rose).
+- **Without the head,** nerv can lower the arms along a stored path, but not put anything down.
+- **"Arm blocked, don't sit" only counts while the head is alive.** Once it's silent, the robot sits and a blocked arm goes limp.
+
 ### Keep clear: the arm is a hazard during this move
 **Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The circle moves with the robot. The same goes for an arm that is raised or propped up without power: it can still fall and swing.
 

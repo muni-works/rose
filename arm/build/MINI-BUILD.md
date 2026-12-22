@@ -19,7 +19,7 @@ rose's shoulder without the base (part 1).
 | **Sitting down with the arms further forward than 30°, or with anything in the hands** | the coordinator changes the rule ([MINI-POWER.md](MINI-POWER.md#when-the-robot-sits-down-at-once)) |
 | **J2 more than 5° inward** (toward the body) | never: at 10° the arm touches the cover of J1's spring. **Once J2's [own stop](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop) is fitted, the software limit is −4°** |
 | **An arm more than 60° outward (J2 below −60°), also not in the support** | the arm is strong enough for a limp fall from there ([what that costs](../study/mini-j1-stop/HIDDEN.md#what-a-stronger-arm-would-cost)). **Coordinator's rule for the first tests, 2026-12-22** |
-| **J1's plate in 4 mm 6061-T6: not accepted** | the post has a 30 mm foot that fits, and rose has checked the plate for the sideways hit of a broken spring |
+| **J1's plate in 4 mm 6061-T6: not accepted** | the post has a 30 mm foot that fits (only to one side, to be recalculated), and rose has checked the plate for the sideways hit of a broken spring |
 
 ## 1. Parts
 All are 5052-H32 sheet except the flange. Masses are from the model with holes cut (C).

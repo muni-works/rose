@@ -93,7 +93,7 @@ At ±10 % stiffness, friction 0 to 0.15:
 - **Toward the arm:** nothing yet. Part 2's floor is too narrow. **It gets a round steel disc, about 96 mm across, that turns with the arm and carries the lug** (coordinator, 2026-12-22). It stays hidden inside the sleeve. Gap to the sleeve 1 mm all round, too small for the 6.5 × 8.7 mm wire. The six M4 output screws hold it.
   - **Its thickness has to come out of the hub under it, not go on top.** Then the clamped length stays about 34 mm and M4×40 reach 5.8 mm into the 7 mm of thread. 2 mm on top would leave only 3.8 mm.
   - **Preload:** the long screws stretch about 76 µm at 4 kN, so one more joint that settles by 3 µm (guess) costs about 4 %. That's fine.
-  - **Friction alone doesn't hold the lug's 40 N·m.** Six screws at 2.5 to 4 kN hold 27 to 43 N·m (friction 0.15, guess). So disc and part 2 also need about three 4 mm dowel pins, about 1.1 kN each.
+  - **Friction alone doesn't hold the lug's 40 N·m.** Six screws at 2.5 to 4 kN hold 27 to 43 N·m (friction 0.15, guess). So three 4 mm dowel pins go through part 2 and the disc, about 1.1 kN each. **The RS02's output already has the holes: three of 4.0 mm, 12 mm from the axis, 5.5 mm deep** (RobStride's drawing and STEP). Nothing in the motor gets drilled. About 4 × 40 mm. Measure the holes on the first motor. Accepted on paper (coordinator, 2026-12-22).
   - **Weight:** about 0.1 kg at 2 mm. That may not be in the 0.3 kg above.
 - **Screw joint at the plate:** a step in the plate should take the sideways hit, so that the screws only hold the sleeve down. Screws alone aren't enough: if the sleeve gives by 2 mm, 12 J means about 12 kN at the peak. **Rose has to work out the wall, the step and the screws.**
 
@@ -165,7 +165,7 @@ Calculated with today's arm and 0.35 kg, worst of straight and loose elbow. **Th
 | urethane, 60 °C, aged, second hit | 26 | 61, bends |
 | **soft part missing, metal end only** | **44, bends** | **71, bends** |
 
-- **Take the steel spring.** Its stiffness changes by only a few percent with temperature, it doesn't take a set if it isn't overstressed, and a second hit finds it as it was.
+- **Take the steel spring** (accepted on paper by the coordinator, 2026-12-22). Its stiffness changes by only a few percent with temperature, it doesn't take a set if it isn't overstressed, and a second hit finds it as it was.
 - **It only just fits, on paper:** at 34 mm from J2's axis, one spring per side, 3.2 mm wire, 16 mm outside, 27 mm long, 620 N, about 850 MPa. It ends 1 mm inside the drum. Not checked against part 2's cheek or the cable.
 - **Urethane is the fallback, and only up to 60° outward.**
 - **The metal end keeps the arm off the cover even without the soft part, but it doesn't save the arm:** from about −55° on it bends. So the soft part is checked before each session. The metal end has to take about 0.95 kN per side.
@@ -188,14 +188,25 @@ For a limp fall with 0.35 kg, soft stop in place. **Block-model sums, about ±20
 
 - **Straight out looks possible.** With today's parts it reaches 35 of 41 N·m, so on paper the arm just survives, without margin.
 - **The highest pose doesn't look sensible.** The spring would have to end at 110 to 130 N·m, three times as strong. Part 2, J1's plate, the screws and the RS02 bearings would have to follow, and RobStride gives no tilting load for those.
-- **Not checked for either:** whether 9.5 mm can be bent this narrow, the room at part 4's bend (it has 0.4 mm to spare today), longer screws, shells, bearings.
+- **9.5 mm sheet can't be bent at SendCutSend:** it stops at 6.35 mm ([bend table](https://sendcutsend.com/bending-calculator/), 2026-12-22). OSH Cut lists bending for it, but gives no radius or flange.
+- **Better: the same shapes milled from 6061-T6,** which yields at 276 MPa instead of 193. The holes and the outside stay as they are, so the parts can be swapped later:
+
+| milled 6061-T6 | thickness | yields at | more weight |
+|---|---:|---:|---:|
+| part 3, two pieces | 3.2 mm, as now | about 70 N·m | 0 |
+| part 4 | 7.2 mm instead of 6.35 | about 70 | 15 g |
+| part 5 | 6.35 mm, as now | about 70 | 0 |
+
+  60 N·m are needed for a fall from straight out. **So it costs about 15 g per arm instead of 180, but milling costs more than bending.** No price asked. With part 4 at 7.2 mm the J3 screws still reach 5.2 mm into the thread, and the gaps to motors and cable stay as they are.
+- **Room if it's thicker sheet after all:** part 5 at 9.5 mm would stick into the forearm shell by up to about 2 mm, part 4 would come within about 1 mm of the cable, and part 3 at 4.8 mm within about 1 mm of the turret and into the upper shell. So the shoulder would get about 3 mm wider.
+- **Not checked for either way:** bearings, screws and part 2.
 - **An empty arm** feels up to 25 N·m from −80° and 28 from −90°, so it stays within the limit. From the highest pose it bends too (56 to 69).
 - **The unpowered motor's own braking isn't counted.** RobStride mentions "a certain damping force" for the RS00 and a damping switch for the RS02, but gives no figure.
 
 ## Rose's answers (on paper, 2026-12-22)
 - **Swing to −145°: clear of the robot itself,** elbow straight or bent 110° either way, with the chest Cam picked (E). Nearest: chest 34 mm, thighs and pelvis 86, head and neck 92. The shoulder joint keeps about 20 mm to the chest.
 - **Not released for use in the support.** The arm may touch the straps, and the lifting eyes aren't placed yet. The frame needs 0.8 m free on each side.
-- **Plate: 4 mm of 6061-T6 proposed** instead of 5052-H32. **The post needs a foot 30 mm long:** then the margin is 2.3 to 2.6, with slot and holes (rose, block model). With the bare 16 mm post it's only 1.3 to 1.4. If the foot doesn't fit beside lug and wire ends in the 45°, the plate becomes 5 mm. **Still not accepted:** the sideways hit of a broken spring, about 12 kN, isn't in that sum.
+- **Plate: 4 mm of 6061-T6 proposed** instead of 5052-H32. **The post needs a foot 30 mm long:** then the margin is 2.3 to 2.6, with slot and holes (rose, block model). With the bare 16 mm post it's only 1.3 to 1.4. **It fits only to one side** (by hand): 30 mm take 37° of the 45°, and on one side of the post the lower wire end swings by just above the plate. On the other side the wire end is higher, so the foot can go there if it stays under about 12 mm tall. It clears the lug, which turns further in. Rose's sum had the foot centred, so it needs redoing. Otherwise the plate becomes 5 mm. **Still not accepted:** the sideways hit of a broken spring, about 12 kN, isn't in that sum.
 - **Cable slot:** 12 mm wide, from 25 to 45 mm radius at +90°. The sleeve stands across it: no sleeve screw there, and the post at least 30° away. RobStride's STEP shows the motor's front face flat from 22.5 to 38.7 mm; check it on a real one.
 - **Sleeve: 102 mm is fine, and it's also the spring's cover.** Its wall and material are still open; 2 mm is a placeholder. Rose now plans aluminium.
 - **Chest up to 20 mm deeper** (10 front, 10 back): sleeve, J2 stop and cable slot don't change as long as J1's axis and plate stay where they are. They do, and the swing keeps its 34 mm to the chest, because the closest place is at its side (rose).
