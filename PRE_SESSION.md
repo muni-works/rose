@@ -30,3 +30,5 @@ Print it or copy it, one sheet per session.
 | | | | | | |
 
 **Something goes wrong:** press stop. The robot drops into its support.
+
+**Afterwards:** the robot stays in its support, sitting too. A sitting robot is never left free.
