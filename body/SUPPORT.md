@@ -3,12 +3,45 @@
 **DO NOT MAKE, DO NOT BUY YET.** This page says what the support has to do. Nothing is designed, ordered or tested. All forces are simulated for a 26 kg robot with a rigid frame, or worked out by hand.
 
 **In short**
-- A frame with a clear 0.8 m around the robot, one fixed point above it, and a **stretchy strap with 50 to 100 mm of slack.**
+- A frame with a clear 0.8 m around the robot, one fixed point above it, and a **stretchy strap with at most 50 mm of slack.** It was 50 to 100 before; with the taller, narrow body a knee touches at 100.
 - Every single part in the line carries **1,650 N on its own** as its rated load, at the angle it is really pulled.
 - Slow squats: a **winch with its own brake**, cranked from outside the 1.5 m circle while the robot stands still, **hands empty.** **Nobody ever holds the robot's weight or lets strap out by hand.**
 - A second, fixed strap catches the robot if the winch slips.
 
-## Falls into the strap
+## Drop height, for walking and for holding a pose
+**Setting: at most 50 mm of slack, measured with the robot standing, before every session.** Then the trunk drops by up to 150 mm and a knee stays about 70 mm above the floor. Simulated with the narrow body (26.8 kg, lifting eyes about 0.87 m above the floor, anchor 1.0 m above them), motors off, same seven starts and pushes as below, 168 falls per row. Friction in the joints is a guess.
+
+| Slack | Highest pull | Trunk drops | Lowest knee | Lowest hand | Strap tilts against the trunk, sideways / front to back | Touches the floor |
+|---|---:|---:|---:|---:|---:|---|
+| **50 mm** | 1,107 N | 147 mm | **68 mm** | 237 mm | 14 / 36 degrees | **nothing** |
+| 100 mm | 1,313 N | 228 mm | **0** | 141 mm | 22 / 31 | a knee, twice |
+
+Started from standing or from a step, the lowest knee stays at 129 mm. The 68 mm come from the end of a squat.
+
+**So that the head doesn't hit straps or bar** (by hand, from those angles):
+- **The spreader bar hangs from the anchor at a fixed length,** at least 0.40 m above the lifting eyes when the straps are tight. The slack is in the two straps below it, or the bar drops onto the head.
+- **The straps lean outward by 15 degrees or more,** so the bar is at least 0.45 m wide. That leaves about 25 mm between strap and head in the worst case. **It's tight, and a head that nods or leans in the fall isn't in it.** The test decides.
+- **The strap's stretch is measured:** 25 to 50 mm under 100 kg, the whole line.
+
+**When nerv holds a pose** (audit, 2026-12-22: at most 60 s, then motors off): a person takes up the slack with the winch from outside the 1.5 m, then switches off. If nobody comes, it's the drop above.
+
+### Test before the first walk
+**Not done. Until it's passed, no walk.** It comes as step 10 of the first tests below. It needs the written procedure and the yes from Cam and audit like every powered run.
+- **Robot with a dummy head** of the same size, weight and fixing, both hands empty, padded floor, nobody within 1.5 m. Load cell in the line, two cameras (front and side), a ruler in the picture.
+- **Three poses, held by the motors, then off by the stop button:** standing, one foot a step forward with both feet down, squat with the knees at about 85 degrees.
+- **Each pose with 20 mm of slack first, then three times with 50.**
+
+| | Pass |
+|---|---|
+| Lowest point of both knees | at least 40 mm above the floor, every time |
+| Dummy head to straps, bar and frame | at least 30 mm, every time |
+| Hands, seat | don't touch |
+| Pull | at most 1,300 N |
+| Afterwards | nothing bent, loose or cracked, strap's stretch unchanged |
+
+If a knee gets lower, less slack, then all of it again. If the head gets closer, a wider or higher bar.
+
+## Falls into the strap, old body
 Motors off, pushed at 0.4 m/s in 8 directions, floor friction 0.3 to 2. Seven starts: standing, mid-step (both feet down), on one leg, turning, and 0.9, 1.8 and 2.7 s into the squat. The two walking starts also move forward at 0.3 m/s. 24 falls per start, 168 per row.
 
 | Strap | Slack | Highest pull | Lifting point drops | Swings sideways | What touched the floor |
@@ -38,7 +71,7 @@ Highest simulated pull with the allowed strap 1,279 N, times 1.29 for what the s
 
 ## The frame
 - **Floor: flat and level, checked by a person before each session.** The one wording is box 7 in [`../PRE_SESSION.md`](../PRE_SESSION.md). Why: [`sit/SIT.md`](sit/SIT.md).
-- **Fixed point about 1.8 m above the floor:** the lifting points are at about 0.8 m, plus 1.0 m of strap. A longer strap swings further.
+- **Fixed point about 1.8 m above the floor:** the lifting points are at about 0.8 m, plus 1.0 m of strap. **With the narrow body it's 0.87 m, so about 1.9 m.** A longer strap swings further.
 - **0.8 m clear in every direction** from the point below the anchor, at every height. The body swings up to 0.32 m and the arms stick out. Anything closer gets padding: 50 mm of foam at least, also on the posts behind and beside.
 - **Tipping:** the strap pulls at up to 17 degrees from vertical, so up to about 375 N sideways at the top and 1,220 N down.
 
@@ -78,7 +111,7 @@ Highest simulated pull with the allowed strap 1,279 N, times 1.29 for what the s
 2. The robot lowers itself by 40 mm and stops.
 3. Look at the load cell, then repeat.
 
-The slack stays between 50 and 100 mm, and nobody has to keep pace with the robot.
+The slack stays between 10 and 50 mm, and nobody has to keep pace with the robot.
 
 **If something fails**
 - **The winch jams:** the strap goes tight early and carries the robot. The robot must notice the missing weight or be stopped by the button. Nothing falls.
@@ -96,12 +129,13 @@ Each step only after the one before has passed.
 2. **Drop 26 kg** through 100 mm of slack, five times. Pull at most 1,650 N each time. Worked out by hand: about 1,520 N at 30 kN/m, about 2,530 N with a stiff strap. A dead weight is harder on the strap than the robot.
 3. **Stop button on its cable** tested, as in [`BENCH.md`](BENCH.md), section 8.
 4. **Robot hanging, motors off.** Lift it 50 mm, turn it, let it swing gently. Nothing hits the frame, no wire goes tight, no joint is forced past its stop. **Not simulated:** what the limp legs do to their end stops.
-5. **Standing, 100 mm of slack.** Motors on, then off by the button.
+5. **Standing, 20 mm of slack.** Motors on, then off by the button.
 6. **Slow squats in steps, with most of the weight on the strap.** This needs a soft spring in the line, about 2 kN/m: 180 N then stretches it 90 mm, so the load doesn't jump at every millimetre. The fixed second strap stays beside it.
 7. The same with half the weight, then a quarter, then a loose strap.
 8. **Powered squat at full speed,** loose strap, 0.3 m of slack, padded floor.
 9. **Squat with the power cut at the end,** as the last step. Only after 6 to 8 have passed, several times each.
-10. Walking.
+10. **Drop test before the first walk,** above.
+11. Walking.
 
 After every real fall into the strap: check eyes, strap and frame, and look for cracks in the hip arms. Replace the strap if its stretch has changed.
 
