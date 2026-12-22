@@ -1,3 +1,10 @@
+; !! DO NOT MAKE: pelvis-chassis, waist-turret, hip-cnc-arm. WRONG MOTOR MOUNTS !!
+; RS04: the 13.2 mm step is the rear cover (D94), not the output. The output is on the D120 face. The rear M4 holes (D106,
+;   6 mm deep) sit 13.2 mm in front of the back of the motor, so a flat plate at the back can't reach them.
+;   Output is 9x M5 (6.5 mm deep) + 3 pins on D36 at 30 deg steps, not 8x M5 at 45 deg: only 3 holes line up.
+; Don't cut, print, quote or order these parts. Lift this only when the mounts are redrawn from the shared motor data
+; and checked against the maker's drawings. (RobStride manuals: RS02 p.7, RS03 p.9, RS04 p.9, RS06 p.8, RS00 p.7)
+
 ; pelvis_mech.loon -- folded 3.175 mm 5052-H32 pelvis internal skeleton, waist-yaw turret U-bracket,
 ; CNC 6061-T6 pocketed hip-roll->pitch arms, and dual torc max controller mounts.
 ; Fits strictly inside the locked Option D solid rear pelvis shell (x <= -34.5 untouched).

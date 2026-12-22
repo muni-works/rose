@@ -1,3 +1,13 @@
+; !! DO NOT MAKE: thigh-upper-c, thigh-lower-c, shin-c, calf cranks. WRONG MOTOR MOUNTS !!
+; RS02: the back has no 4x M4 on D52; those are small cover screws. The documented body mount is on the FRONT: 9x M3,
+;   8 mm deep, on D73. In front stands a fixed D43 ring (3.5 mm); only the D29.8 disc inside it turns (4 mm). D78.5 is the front 28 mm, D65 the rear.
+;   The calf standoffs (r22) also land on the turning output, and the cranks overlap the shin plate.
+; RS04: the 13.2 mm step is the rear cover (D94), not the output. The output is on the D120 face. The rear M4 holes (D106,
+;   6 mm deep) sit 13.2 mm in front of the back of the motor, so a flat plate at the back can't reach them.
+;   Output is 9x M5 (6.5 mm deep) + 3 pins on D36 at 30 deg steps, not 8x M5 at 45 deg: only 3 holes line up.
+; Don't cut, print, quote or order these parts. Lift this only when the mounts are redrawn from the shared motor data
+; and checked against the maker's drawings. (RobStride manuals: RS02 p.7, RS03 p.9, RS04 p.9, RS06 p.8, RS00 p.7)
+
 ; leg_mech.loon -- folded 3.175 mm 5052-H32 leg C-channel skeleton (thigh upper, thigh lower,
 ; shin w/ stacked dual RS02 ankle differential pair + 7075 pushrods, CNC ankle yoke, foot hat-channel)
 ; and torc max controller bays. Mirrors lymb_v11_folded.loon inside the locked Option C leg shells.
