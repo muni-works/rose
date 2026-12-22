@@ -141,6 +141,18 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 
 ## Moving `J12` and `J800`
 
+**Replaced by a new plan:** small latching Molex Pico-Lock plugs on the board, with short leads to sturdy plugs elsewhere in the head. The board plugs are opened only to replace the board. The comparison below is kept for its reasons.
+
+| Board plug | Contacts | Goes to |
+|---|---|---|
+| Neck power, 2.00 mm, 8-way | 3 × 48 V, 3 × GND, SEAT2 return, 1 spare | 12-way Micro-Fit |
+| Neck signals, 1.50 mm, 12-way or smaller | CAN, `CHUK_EN`, ESTOP, SEAT1, SEAT2, T1, grounds | the same Micro-Fit |
+| Battery, 2.00 mm, 10-way | 4 × VBAT, 4 × GND, HDQ, 1 spare | pack plug, 6-way Mini-Fit proposed by hart |
+| Charge, 2.00 mm, 4-way | 3 × charge, 1 × GND | the same pack plug |
+
+- The SEAT2 return joins GND only in the lead. A loose neck power plug opens SEAT2, and nerv's hardware switches off.
+- Not settled: Molex's hot ratings at 4, 8 and 10 circuits, the coordinator's yes to the 8-way, hart's yes to the 10 + 4 split, and the Micro-Fit's mated length.
+
 skul's two round battery legs run along both long edges of the back. Tall parts there have to stay between y 4.9 and 51.1 mm. Both connectors break that where they are now.
 
 - **Module side:** no room. The module leaves about 7.5 mm at each end, and `J800` is about 14 mm deep.
