@@ -74,9 +74,11 @@ Script `shape.ts`, new narrow body, hip stop 95 degrees, **zero friction in ever
 - **They carry little at rest:** about 2 N.m sideways and 0.4 against twisting.
 - **The waist needs a small catch as well,** about 3 degrees wide, that acts while the motors are off. Without it the trunk slowly turned, by up to 90 degrees, and 2 of the first 40 random starts fell.
 
-**A real sit with zero friction, then up again.** Script `norest.ts`: random starts, zero friction the whole time, the grooves close as the leg folds, 2 degrees of play, waist catch 3 degrees. The 105 starts of the tables below are running. From the first 22:
-- **21 sat, 1 fell back.** Cause not known yet. Inside the grooves the joints still settle by up to 0.5 degrees in 5 s, so the strict sitting rule further down calls half of them "still moving".
-- **All 21 stood up again under their own power,** at most 19 N.m at the knee and 18 A in all.
+**A real sit with zero friction, then up again, 105 random starts.** Script `norest.ts`, seeds 911 to 913: zero friction the whole time, 8 s on the way down, balance damping 0.05 s, the grooves close as the leg folds, 1 degree of play, waist catch 3 degrees, end stops off by up to 2 degrees.
+- **101 hold, 4 fall:** three sideways (911 no. 14 and 33, 913 no. 34), one forward (913 no. 7). **So it isn't solved.** Those four weren't looked into. An earlier sideways fall came from uneven end stops and held with stops within 1 degree. Whether that covers these isn't known.
+- "Hold" is a looser rule than "sits" further down: no fall, only the feet on the floor, and no joint moves more than 1 degree in the last 5 s. Without friction the joints keep settling slowly inside the grooves.
+- **All 101 stood up again under their own power,** at most 20 N.m at the knee and 17 A in all.
+- **It waits now** for the measured friction and for drawn grooves.
 
 **A block under the feet, zero friction, placed in the pose:** flat floor and 3 degrees of slope in four directions, five cases each.
 
