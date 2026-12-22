@@ -761,7 +761,7 @@ The ranges for small cells are for 50 to 110 mΩ per cell when new, twice that w
   | **18 W at once, in hardware** | about 140 mΩ, ordinary cells do | **about 75 mΩ, a good one. One of today's alone does too** |
 
 - **So nogn's 18 W is worth more than any other step.**
-- **Recommendation: two small cells in series, if (none found yet, see part 5) nogn gets to 18 W at once and the cell has 75 mΩ or less.** Half the gas of the bigger cell in the worst case, about the same energy, and by hand they just go into the chamber skul has room for. They need a converter from about 5 to 7 V up to 10 V.
+- **Recommendation: two small cells in series, if nogn gets to 18 W at once and a cell with 75 mΩ or less turns up. None found yet, see part 5.** Half the gas of the bigger cell in the worst case, about the same energy, and by hand they just go into the chamber skul has room for. They need a converter from about 5 to 7 V up to 10 V.
 - **Without the 18 W, nothing that fits keeps an aged head on when the neck fails.** The legs sit without it anyway, so it would be a swap battery only: the person asks, the head goes to 18 W, then it's lifted.
 - **Second choice: one of today's cells.** It fits and has a sheet, but twice the gas, so the filter has to catch more.
 - Three or six small ones only with a bigger head.
