@@ -2,7 +2,7 @@
 
 **A closed chest gets too hot. It needs a fan and vents, and the pack must not be used in a closed chest at all.** Nothing here is measured; the sums are rough, +-50 %. Fan, slots and air guide aren't drawn yet.
 
-Sized for a 35 C room; the claim is 30 C. The lowest limit of any part counts for the whole robot, the head included.
+**Operating limit for the first mini (coordinator, 2026-12-22): a room of up to 30 C.** Between 30 and 35 C only standing, sitting and short walks. How long, and how long the arms stay out, follows the measured motor temperatures. The sums below use 35 C, to have a margin; they don't promise it. The lowest limit of any part counts for the whole robot, the head included.
 
 ## Heat going in
 | Source | W | From |
@@ -12,7 +12,7 @@ Sized for a 35 C room; the claim is 30 C. The lowest limit of any part counts fo
 | Neck motor, head moving a lot | 4 | gryp |
 | Brake board | 3 | **guess** |
 | **Walking, arms hanging** | **28** | |
-| The motors' own electronics: neck, both J1, waist, 0.86 W each | **+3.4** | up to 18 mA at 48 V by the manual (EL05, RS02), through gryp; planning figure until measured |
+| The motors' own electronics: neck, both J1, waist, 0.86 W each | **+3.4** | up to 18 mA at 48 V by the manual (EL05, RS00, RS02), through gryp; planning figure until measured. For the RS06 the same figure is a **guess** |
 | **Together** | **31** | |
 
 **The tables down to "Limits" still use 28 W.** With 31 W a closed chest ends at about 87 C instead of 82. The blower table under "Air path" uses 31.
@@ -62,7 +62,7 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
 
 - **A 40 mm fan has no place.** A flat blower of about 51 x 52 x 15 mm fits beside the pack, in a 20 mm slot that also holds the pack's plug.
 - **Not confirmed: about 40 to 41 C at the neck in a 35 C room.** That's a rough sum for a bit under 2 CFM, against gryp's limit of 45. gryp asks for at least 2 CFM there, so this blower only just misses or meets it. It stays unconfirmed until there's a maker's sheet and the test in [`../BENCH.md`](../BENCH.md), section 6.
-- **This blower is too weak for carrying.** The tables above assume 5 CFM; the quiet type gives 2.2 with nothing in the way, so less once it's built in. Air leaving the chest in a 35 C room, as rough sums (first number: the walls shed heat like a closed box; second: they shed nothing):
+- **One quiet blower is too weak.** The tables above assume 5 CFM; the quiet type gives 2.2 with nothing in the way, so less once it's built in. Air leaving the chest in a 35 C room, as rough sums (first number: the walls shed heat like a closed box; second: they shed nothing):
 
   | | At 2 CFM | Flow needed to stay at 50 C |
   |---|---:|---:|
@@ -72,12 +72,38 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
 
   In a 30 C room, which is the claim, walking needs 1.8 to 2.9 CFM and the second row 2.8 to 4.0. **Standing is no rest for the chest:** it still takes about 370 W from the pack.
 
-  50 C is the limit for air at the shoulder motors. They sit partway along the path, so they see somewhat less than these numbers. **So the plan stays at 5 CFM, and the blower's type is open again.**
-- **Not decided: which blower.** Options for the coordinator, all on paper, nothing measured or ordered. Flow is with the chest's guessed resistance (20 to 43 Pa at 5 CFM, about half of it from the outlet) and only 5 mm of room in front of the inlet. Noise is for the pair at 1 m, one blower's figure plus 3.
+  50 C is the limit for air at the shoulder motors. They sit partway along the path, so they see somewhat less than these numbers. **5 CFM is no longer a must for the first mini;** the operating limit at the top takes its place.
+- **Decided for the first mini: two quiet 5 V blowers,** Same Sky CBM-5015BF-035-293 or alike, about 3 CFM together at 32 dB(A) (coordinator, 2026-12-22). All on paper, nothing measured or ordered.
+  - **Safe speed is full speed,** also with a cut cable, a shorted signal wire or a silent head. Not checked yet: what the blower does when its control wire is shorted to minus.
+  - **Each has its own current limit.** A shorted one must not pull down the 5 V of nerv's processor.
+  - **Same mounting and plug as the stronger 5 V pair,** so that one can replace it. nerv is asked what a 5 V supply for 0.6 A costs from the start.
+  - **One dead means: sit and cool down.** Rough sums; sitting counts 12 W, with the leg motors off:
+
+    | One blower dead | At the neck, 30 / 35 C room | Leaving the chest walking, 30 C room | Leaving the chest seated, 30 C room |
+    |---|---:|---:|---:|
+    | no flap, about 1 CFM | 39 / 44 C | 57 to 88 C | 40 to 52 C |
+    | light flap on each outlet, 1.7 CFM | 35 / 40 C | 51 to 64 C | 38 to 43 C |
+
+    So the robot may finish its step and then sits, with or without flaps. That's below the 2 CFM gryp asks for at the neck, but the neck's air stays under 45 C.
+  - **If a blower's speed signal is gone, nerv lowers the arms after 5 s and sits 10 s later** (nerv's plan). With both dead while walking in a 35 C room, the air at the neck passes 50 C after roughly 1 to 4 minutes; in a 30 C room after 2 to 9.
+  - **Supply still open:** nerv's 5 V and its limit for the panel (0.355 A at the lowest) are too small for two of them at 0.14 A each. One real blower has to be measured first: running, start and blocked current, control wire open and shorted.
+  - **Neck plate, rough, with 5.9 W from a moving neck** (gryp: motor 4, its board 0.86, brake board 1) or 1.9 W from a still one. Limit 75 C:
+
+    | Walking | 35 C room, 2 CFM | 35 C room, 3 CFM | 30 C room, 3 CFM |
+    |---|---:|---:|---:|
+    | head moving | 59 to 81 C | 54 to 70 C | 49 to 65 C |
+    | head still | 54 to 72 C | 50 to 63 C | 45 to 58 C |
+    | head moving, 0.35 kg in each hand 1 minute out, 4 down | 72 to 107 C | 64 to 90 C | 59 to 85 C |
+
+    So 75 C holds while walking with 3 CFM, but not surely with repeated arm work. The measured motor temperature has to limit that.
+  - **Flaps, to be tried on the bench:** one thin flexible strip per outlet, fixed at its upper edge, each on its own, so one that sticks doesn't block the other. If they stick or rattle, leave them out.
+  - **Outlet 28 cm2 instead of 14** (half of it free) if the shell allows: about 5 % more flow for the quiet pair, 5 to 7 % for the strong one. The rest is limited by the blower itself.
+
+  The options it was chosen from. Flow is with the chest's guessed resistance (20 to 43 Pa at 5 CFM, about half of it from the outlet) and only 5 mm of room in front of the inlet. Noise is for the pair at 1 m, one blower's figure plus 3.
 
   | Option | Flow at most | Noise at most | Flow at skul's 35 dB(A) | New board |
   |---|---:|---:|---:|---|
-  | **Two quiet 5 V, Same Sky CBM-5015BF-035-293-22** (suggested first) | 2.8 to 3.2 CFM | 32 | 2.8 to 3.2 | **none,** if nerv has 0.28 A |
+  | **Two quiet 5 V, Same Sky CBM-5015BF-035-293-22** (chosen) | 2.8 to 3.2 CFM | 32 | 2.8 to 3.2 | **none,** if nerv has 0.28 A |
   | Two stronger 5 V, -055-391-22 | 4.5 to 5.1 | 42 | 3.2 to 3.6 | larger 5 V supply on nerv |
   | Two 12 V, Sunon MF50151V1 | 5.2 to 6.1 | 43 | 3.5 to 4.2 | yes, 48 to 12 V |
   | Two 24 V in series, Sofasco sDB5015V24H | 3.8 to 4.6 | 41 | 2.8 to 3.4 | none, but **no:** the bus can reach 58 V, 29 each, and they allow 27.6 |
@@ -85,13 +111,12 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
 
   - All are about 51 x 52 x 15 mm, so a stronger pair can replace a weaker one later in the same place.
   - No 48 V blower of this size was found.
-  - **With one dead, air runs back through it.** The quiet pair then gives only about 1 CFM, or 1.7 with a light flap on each outlet.
   - Not checked: room for the second one next to the shoulder motor's screws and wires.
 - **Noise, agreed with skul: at most 35 dB(A) at 1 m for the pair** whenever the robot should understand someone. All estimated. A stronger pair would run slower at rest.
   - Louder than that only when the chest is really hot, and quieter again while someone speaks. Temperature always wins. **The robot hears badly then.** The quiet pair never gets that loud.
   - The two run at least 10 % apart in speed, and their tones at least 10 % from the head fan's. They change slowly and together. If the head goes silent, both go to a safe speed; if one fails, the other ignores the noise limit.
-  - Each has its own speed signal and a light flap.
-- **If a control signal is missing or stuck, high or low, the blower runs at its safe speed; it never stops.** No blower current should flow through the panel board (coordinator). **The quiet 5 V pair doesn't meet that yet:** kore's plan feeds it through the panel. Either that's accepted for 5 V, or its two current limits go somewhere else. nerv sets the safe speed when the head is silent. With a blower dead, the motors' temperature limit takes over.
+  - Each has its own speed signal.
+- **If a control signal is missing or stuck, high or low, the blower runs at its safe speed; it never stops.** No current from a 48 V blower board may flow through the panel board. **For the 5 V pair it may** (coordinator): through kore's two current limits, 0.28 A at most in normal use, with its return wire in the same cable. A shorted blower or plug or a broken return wire must not disturb the power button, the stop contacts or the panel's lights; audit checks that. nerv sets the safe speed when the head is silent. With a blower dead, the motors' temperature limit takes over.
 - Needed from the maker's sheet before choosing a type: start current, highest voltage, what it does when blocked, flow against pressure, blade count, speed control.
 - Slots: 5 mm wide at most, with a lip and a coarse filter, and nothing live straight below. Closed at the back, where the head's warm air comes out.
 
