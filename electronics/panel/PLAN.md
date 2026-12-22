@@ -23,7 +23,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | No contact with nerv | a timer resets the output chip after about 1 s, and an oscillator flashes red | SN74LVC1G123, SN74LVC1G132 (planned) |
 | Fan | fan chip, address 0x2F; full speed after 4 s without messages, once nerv has turned that on | EMC2301 |
 | Fan supply | own current limit, always on | TPS2553 |
-| Two temperature sensors on cables | measuring chip, address 0x48 | TLA2024 |
+| Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels | TLA2024; 10k sensors, 1 % in resistance and curve, 22k 0.1 % pull-ups |
 | Second light at the front | plug | open |
 
 **Current:** nerv allows 250 mA running and 350 mA at start. Two Noctua NF-A4x20 5V PWM fans at 0.1 A each would need about 255 mA with light and sounder; nerv accepts 300 mA running for now, but its 5 V budget isn't proven. Two fans also need a two-fan chip and one limiter each.
@@ -61,12 +61,21 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Temperature sensor open or shorted | impossible reading, treated as hot |
 | Sounder or one colour dead | not noticed by nerv. All lights and a beep at every start, and the person checks |
 
+**Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C.
+
 ## What nerv's firmware must do
 Agreed with the coordinator. None of it is written yet.
 - **Talk to the panel at least every 0.5 s.** After any gap, write all settings again and read them back. Turn on the fan chip's continuous watchdog.
 - **Arming:** refused if the panel doesn't answer. Ports turn on only after a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
 - **Panel lost** (no answer for 2 s) **or fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
-- **The temperature sensor alone must be able to trigger the same rule.**
+- **The temperature sensors alone must be able to trigger the sit.** Provisional, from rose, until a real fan has been measured in the chest:
+
+| Sensor | Arms down, warning | Controlled sit, 10 s later | Why |
+|---|---|---|---|
+| 1, air at the neck | 45 C | 48 C | gryp's tilt motor allows 50 C air. rose expects 38 to 40 C there in a 35 C room |
+| 2, on the neck plate | 65 C | 70 C | the plate may reach 75 C |
+
+- **A missing or shorted sensor counts as too hot.** The fan's speed signal stays the first warning, because the air sensor notices a dead fan late.
 - **Why 10 s:** walking without a fan, the chest air takes roughly 2 to 7 minutes from 43 to 50 C. rose has checked the sum. With loaded RS02 arms held out it's about half a minute, and air near the hot rails could pass 50 C almost at once. So the 10 s must not be stretched.
 
 ## To be solved before walking without the support
@@ -84,10 +93,10 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. With the stop cable's board beside it, it moves 21 mm sideways, where there's 8.3 mm
 - [ ] One fan or two, and which one
 - [ ] From a real fan: current at start, and whether it runs at full speed with the control wire open
-- [ ] Type of the temperature sensors and their cable length
+- [ ] Coordinates of both temperature sensors and their lead length
 - [ ] Place and cable for the front light
 - [x] Check of the 2 to 7 minutes and the half minute
-- [ ] Temperature at which the sensor triggers the same rule
+- [x] Temperatures at which the sensors trigger, provisional
 
 **From Cam**
 - [ ] Which chest the mini gets
@@ -95,5 +104,6 @@ Agreed with the coordinator. None of it is written yet.
 
 **Mine**
 - [ ] Button type
+- [ ] Temperature sensor type, within 1 C with its lead and self-heating
 - [ ] Plug heights with cables plugged in, against the 8 mm
 - [ ] Limits of every chip against its sheet, and the two-fan chip's address if needed

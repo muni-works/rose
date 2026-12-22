@@ -19,7 +19,7 @@ From the person to nerv: button box, 5 m cable, breakaway plug at the frame, sla
 | Cable | Canare L-4E5C, 4.8 mm, four wires and shield | no maker's bend radius found; plan 40 mm fixed, 60 mm moving |
 | Plug | ODU AMC NP, break-away, 4 of 6 contacts | [Sheet](https://www.farnell.com/datasheets/3928297.pdf): opens at 58 N +-13. **Cable fit open** |
 | Box resistors | 60 ohm at contact 1, 150 ohm at contact 2 | so a shorted cable reads differently from a closed button |
-| Protection board | in each stop wire a 62 mA fuse (Littelfuse 0451.062, [sheet](https://www.farnell.com/datasheets/1788341.pdf)) and 43 ohm, in the ground wire the same fuse and 16 ohm, one 1SMB5921B clamp per stop wire. Cables soldered on, no connectors | clamp leakage: at most 50 uA at 5.25 V over temperature. The sheet gives 5 uA at 5.2 V, 25 C |
+| Protection board | in each stop wire a 62 mA fuse (Littelfuse 0451.062, [sheet](https://www.farnell.com/datasheets/1788341.pdf)) and 43 ohm, in the ground wire the same fuse and 16 ohm, one 1SMB5921B clamp per stop wire. Both cables soldered on, plug only at nerv's end. Board and cable are replaced as one part | clamp leakage: at most 50 uA at 5.25 V over temperature. The sheet gives 5 uA at 5.2 V, 25 C |
 
 **In the cable, the two wires of one contact lie diagonally opposite.** A crush is then more likely to join the two loops, which stops the robot.
 
@@ -102,13 +102,17 @@ Pressed must read both contacts open, released both closed. If only one changes,
 - **At most 3 N sideways on the robot,** cable weight and swing included. On one foot it tips at about 10 N.
 - **The frame must not tip at 71 N:** 23 to 43 kg of its own weight, depending on height and foot spread.
 
+- **Strain relief at the robot: 142 N,** twice the plug's highest opening force. The solder joints take none of it.
+- **The cable's jacket ends at the wall.** It's 4.8 mm thick, so it can't lie on a 1 mm board within 5 mm, and it can't make a 40 mm bend in an 8 mm gap. The wall clamps the jacket, and only the four thin wires go on to the board.
+
 ## Bench tests before first use on a robot
 1. **Plug:** 10 pulls each from straight on, 30 degrees left and right, and with the cable on the floor. All must open at 45 to 71 N and the frame may not move. Repeat after many unpluggings.
 2. **48 V:** 50.4 and 60 V on each wire. Afterwards check the clamp and nerv's supplies.
-3. **48 V through a weak contact:** just below and just above what opens the fuse. Measure how hot the resistor and the clamp get.
-4. **Stop time** for each contact alone.
-5. **Contact resistance** of the real button at 5 V, 2 mA.
-6. **Sideways pull on the robot** from the hanging cable, at rest and swinging.
+3. **48 V through a weak contact:** just below and just above what opens the fuse. Measure how hot the resistor and the clamp get, and what distance to the printed wall that needs.
+4. **Strain relief:** 142 N on the cable at the wall. Nothing slips and the solder joints stay unloaded.
+5. **Stop time** for each contact alone.
+6. **Contact resistance** of the real button at 5 V, 2 mA.
+7. **Sideways pull on the robot** from the hanging cable, at rest and swinging.
 
 ## Needed before drawing
 **From nerv**
@@ -120,6 +124,8 @@ Pressed must read both contacts open, released both closed. If only one changes,
 
 **From rose**
 - [ ] Place for the protection board, 40 x 20 mm and at most 5 mm high, directly behind the cable's hole. The area fits in today's chest
+- [ ] Clamp for the cable's jacket at the wall, for 142 N
+- [ ] A hole or slot that lets the whole cable be replaced: either the plug (up to about 12.6 mm) or the board has to pass
 - [ ] Route and length of the lead to nerv
 - [ ] Strap length and anchor height, for the slack and the cable's total length
 
@@ -128,6 +134,7 @@ Pressed must read both contacts open, released both closed. If only one changes,
 - [ ] Approval to buy, once the plug's cable fit and the prices are known
 
 **Mine**
+- [ ] Thickness and smallest bend of the cable's four single wires, and the height of their solder joints within the 5 mm
 - [ ] ODU: does the plug take a 4.8 mm cable, at what pulling angle does it open, price and minimum order
 - [ ] Pulse rating of the 43 and 16 ohm resistors, and the fuse against static
 - [ ] Clamp leakage over temperature
