@@ -58,11 +58,11 @@ console.log(`bracket heat path: ${(.016 / (130 * 80e-6) + .011 / (130 * 188e-6) 
 // Break bolt: neck of 1.1 mm in the middle of a round pad r 14.5. Brass near 450 MPa (guess, the neck is set by testing the batch). Spread: strength within one batch, neck +-0.01 mm, where exactly the pad's edge carries
 { const F = Math.PI * .55 ** 2 * 450, M = F * .0145, up = [.05, .018, .02], sum = up.reduce((a, b) => a + b)
   console.log(`break bolt: ${F.toFixed(0)} N, ${M.toFixed(1)} N·m from any side, ${(M * (1 - sum)).toFixed(1)} to ${(M * (1 + sum)).toFixed(1)} at worst (wanted 5.0 to 7.6); tightened to ${(.6 * F).toFixed(0)} N the foot stays shut up to ${(.6 * M).toFixed(1)} N·m, ${(.6 * M / 1.7).toFixed(1)} g; bracket then ${(6e3 * .87 * M * (1 + sum) / (29 * 4)).toFixed(0)} MPa`) }
-// Ball against the chest's edge (hollowed to r 37, ends 8.5 above the ball's middle) at the bolt's highest force, 6.7 N·m. The ball is rigid, so its centre counts, 37 above the foot: sideways and up.
+// Ball against the chest's edge (hollowed to r 37.4, ends 8.5 above the ball's middle) at the bolt's highest force, 6.7 N·m. The ball is rigid, so its centre counts, 37 above the foot: sideways and up.
 // Bracket from the stress tool (0.27 mm at 6.2 N·m, 1 mm cubes), lock rocking 0.15 to 0.25 mm over 46.6, bolt's 1 mm neck stretching 5 to 15 %
 { const top = 13.3 * Math.PI / 180, use = (dx, dz) => Math.atan2(dz, dx) < top ? Math.hypot(dx, dz) : dx * Math.cos(top) + dz * Math.sin(top), tol = .3 + .5 + .1 + .1
   const at = (seat, e) => use(.269 * 6.7 / 6.2 + seat / 46.6 * 37 + e / 14.5 * 37, seat / 46.6 * 23.3 + e)
-  console.log(`ball to chest edge: 2.0 mm; at 6.7 N·m the ball uses ${at(.15, .05).toFixed(2)} to ${at(.25, .15).toFixed(2)}, tolerances ${tol.toFixed(1)} at worst: ${(2 - at(.25, .15) - tol).toFixed(2)} left`) }
+  console.log(`ball to chest edge: 2.4 mm; at 6.7 N·m the ball uses ${at(.15, .05).toFixed(2)} to ${at(.25, .15).toFixed(2)}, tolerances ${tol.toFixed(1)} at worst: ${(2.4 - at(.25, .15) - tol).toFixed(2)} left`) }
 // Tolerance sum, mm: how much closer motor and ball can come. Guesses for ordinary milling; nobody has measured a motor
 const T = { 'ball, milled': .05, 'motor outline (not measured)': .1, 'ball on the output': .05, 'stub on the motor (screws, no dowel)': .1, 'idler bearing play': .02, "play in the motor's output (unknown)": .05, "ball's split": .05, 'heat, 20 K between motor and ball': .01, 'bending in a hard knock, 200 N': .1 }
 const v = Object.values(T); console.log(`tolerances: ${v.reduce((a, b) => a + b).toFixed(2)} mm if all are at their worst, ${Math.hypot(...v).toFixed(2)} mm likely`)

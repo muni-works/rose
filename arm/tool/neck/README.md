@@ -45,6 +45,8 @@ nerv switches it at port 5, so the neck needs no eFuse board. nerv has placed th
 | from 29° | second 48 V pin |
 | 45° | GND, as the head lifts off |
 
+**This order only holds for turning.** If claws, lugs or lock break and the plates tip apart, both 48 V pins can open before SEAT, because both SEAT pins sit on the opposite side. That's so for about a quarter of all directions. Pulled straight apart, nothing is left of SEAT's lead with tolerances. One SEAT pin beside the 48 V pins might fix the tipping; not drawn.
+
 That leaves at least 9.6° between SEAT and the first 48 V pin. nerv guarantees switch-off within 5 ms, so a hand would have to turn faster than about 1,900°/s to beat it. A fast hand is about 450°/s (estimate), or 21 ms.
 
 ## Connectors

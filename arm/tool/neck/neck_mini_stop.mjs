@@ -9,7 +9,7 @@ import { treeSum } from './tree_sum.mjs'
 const { VCAD, CLASH } = process.env, step = process.argv[2] || '0.1', dir = mkdtempSync(join(tmpdir(), 'ministop-'))
 if (!VCAD || !CLASH) throw Error('set VCAD and CLASH')
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'mini_stop.loon'), 'utf8')
-const N = ['post', 'yaw_motor', 'screws', 'keeper', 'strip', 'slip_ring', 'dog', 'pad_a', 'pad_b']
+const N = ['post', 'yaw_motor', 'screws', 'keeper', 'guard', 'strip', 'slip_ring', 'dog', 'pad_a', 'pad_b']
 const asm = `\n[material "a" 0.5 0.5 0.5 0.1 0.5]\n[assembly #[${N.map(n => `[part "${n}" ${n.replace('_', '-')} "a"]`).join('\n')}] #[${N.map(n => `[instance "${n}" "${n}" 0 0 0]`).join(' ')}] #[${N.slice(1).map(n => `[fixed-joint "${n}_m" "post" 0 0 0 "${n}" 0 0 0]`).join(' ')}] "post"]\n`
 const run = (c, a, ok = []) => new Promise((res, rej) => execFile(c, a, { maxBuffer: 1e8 }, (e, o, err) => e && !ok.includes(e.code) ? rej(Error((err || e.message).slice(-900))) : res(o)))
 const set = (s, k, v) => { const a = `[let ${k} 0.0]`; if (!s.includes(a)) throw Error('no ' + a); return s.replace(a, `[let ${k} ${v.toFixed(2)}]`) }
@@ -31,8 +31,8 @@ await Promise.all([0, 1, 2].map(async () => { while (poses.length) await check(p
 const rad = Math.PI / 180, need = { 'motor ignores both limits': .35, 'nerv hangs, motor ignores its speed limit': .42, 'limp head, robot falls on its side': .28 }
 for (const M of [3, 4, 5]) { const p = .55 * M * 7 * rad, k = M * 9 * rad
   console.log(`ring slips at ${M} N·m: pad ${p.toFixed(2)} J + ring ${k.toFixed(2)} = ${(p + k).toFixed(2)} J; ${Object.entries(need).map(([n, e]) => `${n} ${e} J: slips ${Math.max(0, (e - p) / M / rad).toFixed(1)}°, ${(Math.max(0, e) / M / rad).toFixed(1)}° with a pad gone hard`).join('; ')}`) }
-// Pad: 4.1 x 2.85 mm face at r 21.1. Tolerance ring: friction 0.15 at r 17
-{ const F = 3e3 / 21.1, A = 4.1 * 2.85; console.log(`pad: ${F.toFixed(0)} N at 3 N·m, ${(F / A).toFixed(0)} MPa, squeezed ${(7 * rad * 21.1 / (17 * rad * 21.1) * 100).toFixed(0)} %, ${(.55 * F * 7 * rad * 21.1 / (A * 17 * rad * 21.1)).toFixed(1)} J/cm3`) }
+// Pad: 3.8 x 2.45 mm face at r 21.3. Tolerance ring: friction 0.15 at r 17
+{ const F = 3e3 / 21.3, A = 3.8 * 2.45; console.log(`pad: ${F.toFixed(0)} N at 3 N·m, ${(F / A).toFixed(0)} MPa, squeezed ${(7 * rad * 21.3 / (17 * rad * 21.3) * 100).toFixed(0)} %, ${(.55 * F * 7 * rad * 21.3 / (A * 17 * rad * 21.3)).toFixed(1)} J/cm3`) }
 { const N = 4e3 / 17 / .15, area = 2 * 152 * rad * 17 * 1.85; console.log(`strip: ${N.toFixed(0)} N pressing in all for 4 N·m, ${(N / area).toFixed(1)} MPa on average`) }
 { const M = 30, F = M * 1e3 / 15.5 / 2; console.log(`solid end, two teeth, at ${M} N·m: ${F.toFixed(0)} N each, ${(F / (8 * rad * 15.5 * 1.85)).toFixed(0)} MPa shear in the steel tooth, ${(F / (1.8 * 1.85)).toFixed(0)} MPa on the 7075 post`) }
 { for (const M of [3, 5]) console.log(`tips the foot at 38 deg down: ${(M * Math.sin(38 * rad)).toFixed(1)} N·m at ${M}, the bolt breaks from 5.7`) }

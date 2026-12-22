@@ -2,7 +2,7 @@
 //   node neck_mini_pinch.mjs
 const rad = Math.PI / 180, g = 9.81e-3
 // Edge corners (r, z from the tilt axis): in front 1.5 lower, behind full height. Underside of the head's base 30.5 above the axis, hole r 31.5
-const EDGE = { front: [[38.85, 7], [41.4, 2.5]], behind: [[38, 8.5], [41.4, 2.5]] }, U = 30.5, HOLE = 31.5
+const EDGE = { front: [[39.15, 7], [41.4, 2.5]], behind: [[38.4, 8.5], [41.4, 2.5]] }, U = 30.5, HOLE = 31.5
 const seg = (p, [a, b], [c, e]) => { const L = (c - a) ** 2 + (e - b) ** 2, s = Math.max(0, Math.min(1, ((p[0] - a) * (c - a) + (p[1] - b) * (e - b)) / L)), q = [a + s * (c - a), b + s * (e - b)]; return [Math.hypot(p[0] - q[0], p[1] - q[1]), q] }
 // Nearest spot of the underside (from the hole out to r 45) to the edge at d deg towards that side; lever = how far the force's line passes from the axis. bev: bevel on the hole's lower edge
 const spot = (side, d, bev = 0) => { let b = [1e9]; for (let r = HOLE; r <= 45; r += .1) { const u = U + Math.max(0, HOLE + bev - r), x = r * Math.cos(d * rad) + u * Math.sin(d * rad), z = u * Math.cos(d * rad) - r * Math.sin(d * rad), [m, q] = seg([x, z], ...EDGE[side]); if (m < b[0]) { const n = [(x - q[0]) / m, (z - q[1]) / m]; b = [m, Math.abs(x * n[1] - z * n[0]), x, z] } } return b }

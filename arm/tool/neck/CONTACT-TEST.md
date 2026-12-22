@@ -21,13 +21,15 @@ Limits marked (d) come from a datasheet or an agreed circuit. The rest are our c
 | Insulation, 48 V to GND, body and each signal | 0, 5,000, 10,000, before cleaning | 100 V DC | 10 MΩ or more |
 | Wear | 5,000, 10,000 | microscope photos of every tip and pad | no base metal or nickel showing at 5,000 |
 | Opening order | 0, 10,000 | scope on SEAT1, SEAT2 and both 48 V pins; slow, then 10 turns as fast as a person can | SEAT opens first every time, 10 ms or more before the first 48 V pin (nerv needs 5 (d)) |
-| Dropouts | 0, 10,000 | light dummy head (the real one breaks the shear pins at 3 g), 5 g sine, 10-500 Hz, 3 axes, 30 min each, 3 A on power and 0.2 mA on SEAT | no gap over 0.1 ms (nerv's filter is 0.3 (d)) |
-| Bounce while the neck moves | 0, 10,000 | full tilt and yaw at top speed, stopping hard at each end, 2.6 kg on the head side, 30 min, 3 A on power and 0.2 mA on SEAT | no gap over 0.1 ms on any pin |
+| Dropouts | 0, 5,000, 10,000 | light dummy head (the real one breaks the shear pins at 3 g), 5 g sine, 10-500 Hz, 3 axes, 30 min each, 3 A on power and 0.2 mA on SEAT | count every gap from 0.01 ms on every pin, see below |
+| Bounce while the neck moves | 0, 5,000, 10,000 | full tilt and yaw at top speed, stopping hard at each end, 2.6 kg on the head side, 30 min, 3 A on power and 0.2 mA on SEAT | same |
 | Hot run | 0, 10,000 | chuk held at its real temperature, 70 °C until someone measures it, 3 A for 4 h, then again through one 48 V and one GND pin | no pin above 100 °C; resistance still under 40 mΩ |
 
 The bounce check needs a working neck, or a rig that copies its motion.
 
-**Then abuse one set:** 50 turns with 48 V and 3 A left on, as if the interlock had failed. No pass limit. Record arcing, pad damage and resistance.
+**Why from 0.01 ms:** the head's supply goes off about 0.05 ms after both 48 V pins open (nerv, from the drawing, not measured). The head keeps its cells, so the computer stays on, but the walk ends until a person comes (nogn). The limits and the shake test are in nogn's `electronics/nogn/NECK_CONTACT_TEST.md` (#54). **Count SEAT separately, its limit is 1 ms:** nerv is slowing that check down so short breaks don't end a walk (planned). Measure each pin on its own, and also whether both pins of a pole ever open together. Do it at 0, 5,000 and 10,000 cycles.
+
+**Then abuse one set:** 50 turns with 48 V and 3 A left on, as if the interlock had failed. No pass limit. Record arcing, pad damage and resistance. There's no maker's figure for opening under load, so after a head is torn off with the power on, all power pins and pads get replaced.
 
 ## Result
 - **Pass:** all three sets meet every limit, without cleaning or replacing anything.

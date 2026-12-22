@@ -18,9 +18,9 @@ const line = (x, z, P, off = 0) => { let m = 1e9, at = 0; for (let k = 1; k < P.
 const T = P => P.map(([x, z]) => [x, z - AXIS])
 // Round the neck: edge, soft ring, room for the hook. In front, straight across the whole width (wider than the plugs need)
 // The edge is 1.5 lower in front, up to 30 deg either side
-const LOW = T([[36, 292.5], [38.85, 292.5], [41.4, 288], [41.4, 280.5], [43, 280.5], [43, 271.5]])
+const LOW = T([[36.4, 292.5], [39.15, 292.5], [41.4, 288], [41.4, 280.5], [43, 280.5], [43, 271.5]])
 const OLD = T([[36, 294], [37, 294], [37, 282]])        // what neck_mini_tilt.mjs still assumes: thin edge, r 37
-const NECK = T([[36, 294], [38, 294], [41.4, 288], [41.4, 280.5], [43, 280.5], [43, 271.5]])
+const NECK = T([[36.4, 294], [38.4, 294], [41.4, 288], [41.4, 280.5], [43, 280.5], [43, 271.5]])
 const FRONT = { "rose's points for chest A": [[42, 262], [48, 255], [73, 240], [91, 225], [91, 150]], "today's slope carried on": [[42, 262], [48, 255], [59, 210], [59, 150]] }
 const YAWS = [-66, -57, -45, -30, -15, 0, 15, 30, 45, 57, 66]
 const gap = (P, d, neck) => { let b = [1e9]; for (const y of YAWS) for (const p of head) { const [x, Y, z] = move(p, y, d); if (x > 30) { const [m, k] = line(x, z, P, Math.max(0, Math.abs(Y) - 60)); if (m < b[0]) b = [m, 'front, piece ' + k, y, x, Y, z] } const R = Math.hypot(x, Y), N = (q, o = 0) => line(R, z, q, o), a = Math.abs(Math.atan2(Y, x)) / rad, side = R * Math.sin(Math.max(0, Math.min(90, 30 - a)) * rad), r = neck ? N(neck) : a < 30 ? [N(LOW), N(NECK, side)].sort((u, v) => u[0] - v[0])[0] : N(NECK); if (r[0] < b[0]) b = [r[0], 'neck edge', y, x, Y, z] } return b }

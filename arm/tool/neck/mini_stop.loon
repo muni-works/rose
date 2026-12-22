@@ -23,11 +23,12 @@
   [difference pin-holes]
   [difference [circular-pattern 0 0 0 0 0 1 6 360 [rotate 0 0 30.0 [translate 12.0 0 34.0 [cylinder 3.6 4.0]]]]]]]
 [let keeper [ring 16.5 18.6 35.4 35.7]]           ; thin washer that keeps the ring up; how it's held isn't drawn
+[let guard [ring 12.3 27.0 35.05 35.35]]          ; thin plastic disc between the stop and the coil: catches chips and covers the hub screws. Its fixing isn't drawn
 [let strip [both-ways [sector 14.0 166.0 [ring 16.42 17.08 Z0 Z1]]]]
-[let LUG 117.5]  [let LUG-W 10.0]
-[let lug [fn [a0 a1] [sector a0 a1 [ring 18.0 23.2 Z0 38.6]]]]
+[let LUG 117.5]  [let LUG-W 10.0]  [let LUG-TOP 38.2]          ; 0.75 under the motor, or they grind on each other above the coil
+[let lug [fn [a0 a1] [sector a0 a1 [ring 18.0 23.2 Z0 LUG-TOP]]]]
 [let slip-ring [rotate 0 0 SLIP [union [union [ring 17.1 18.9 Z0 Z1] [both-ways [sector -4.0 4.0 [ring 14.6 17.3 Z0 Z1]]]] [union [lug LUG [+ LUG LUG-W]] [lug [- 0.0 [+ LUG LUG-W]] [- 0.0 LUG]]]]]]
 ;; Dog: steel, on three of the eight M3 in the motor's front ring. Pads: polyurethane, about 95 Shore A, 6.3 long
-[let dog [rotate 0 0 YAW [sector -50.0 50.0 [ring 19.1 23.4 Z0 38.9]]]]
-[let pad-a [rotate 0 0 YAW [sector 50.05 [- 66.95 SQ-A] [ring 19.1 23.2 Z0 38.6]]]]
-[let pad-b [rotate 0 0 YAW [sector [- SQ-B 66.95] -50.05 [ring 19.1 23.2 Z0 38.6]]]]
+[let dog [rotate 0 0 YAW [sector -50.0 50.0 [ring 19.4 23.4 Z0 38.9]]]]
+[let pad-a [rotate 0 0 YAW [sector 50.05 [- 66.95 SQ-A] [ring 19.4 23.2 Z0 LUG-TOP]]]]
+[let pad-b [rotate 0 0 YAW [sector [- SQ-B 66.95] -50.05 [ring 19.4 23.2 Z0 LUG-TOP]]]]

@@ -17,16 +17,17 @@
     [difference [on-y [cyl 23.4 0.0 22.0]] [union [box -14.5 10.0 -35.0 -9.5 23.0 -16.0] [box 9.5 10.0 -35.0 14.5 23.0 -16.0]]]]]]]]
 [let screw-heads [on-y [ring 16.4 22.05 23.0 24.0]]]                              ; the ring the four sunk heads lie in
 [let bearing [on-y [ring 5.0 7.5 24.2 28.2]]]                                     ; 6700, 10 x 15 x 4
-[let linings [on-y [union [ring 10.0 15.0 24.0 24.8] [ring 10.0 15.0 26.8 27.6]]]]
-[let press-plate [on-y [ring 10.0 15.0 27.6 28.4]]]                               ; keyed to the cap, doesn't turn
-[let wave-spring [on-y [ring 10.3 13.6 28.4 29.4]]]
+[let WEAR 0.0]                                                                    ; both linings together worn by this much; the spring pushes the plate after them
+[let linings [on-y [union [ring 10.0 15.0 24.0 24.8] [ring 10.0 15.0 26.8 [- 27.6 WEAR]]]]]
+[let press-plate [on-y [ring 10.0 15.0 [- 27.6 WEAR] [- 28.4 WEAR]]]]                               ; keyed to the cap, doesn't turn
+[let wave-spring [on-y [ring 10.3 13.6 [- 28.4 WEAR] 29.4]]]
 [let cap [on-y [cyl 11.8 29.4 30.2]]]                                             ; screwed to the stub, sets the friction
 ;; Balance spring: flat strip 1.4 x 2.2, 0.8 of a turn, from a pin in the motor's front ring to the ball's boss
-[let balance-spring [on-y [ring 17.5 18.9 -24.6 -22.4]]]
-[let spring-pin [rotate 0 90.0 0 [on-y [translate 20.75 0 -23.2 [cylinder 1.5 1.2]]]]]
-;; The chest's edge: neck 76 mm wide, 2.0 thick at the very top, sloping out to 4.4 at 2.5 above the ball's middle (rose; drawn in 0.75 mm steps, never smaller than the slope). Hollowed to r 37 round the ball's middle, so the ball doesn't touch it in a knock;
-;; the opening at the top is r 36. In front the top is 1.5 mm lower, or the turning coil would pass only 0.5 mm above it at 38 deg down
-[let rim [difference [union [union [cyl 37.0 -10.0 0.0] [intersection [cyl 40.0 -0.1 20.0] [sphere 37.0]]] [box 25.0 -20.0 7.0 60.0 20.0 20.0]] [fold [ring 36.0 41.4 -4.5 2.5] [fn [a i] [union a [ring 36.0 [- 41.4 [* 0.425 i]] 2.4 [+ 3.25 [* 0.75 i]]]]] [range 0 8]]]]
+[let balance-spring [on-y [ring 17.5 18.9 -24.9 -22.7]]]
+[let spring-pin [rotate 0 90.0 0 [on-y [translate 20.75 0 -23.5 [cylinder 1.5 1.2]]]]]
+;; The chest's edge: neck 76.8 mm wide, 2.0 thick at the very top, sloping out to 41.4 at 2.5 above the ball's middle (rose; drawn in 0.75 mm steps, never smaller than the slope). Hollowed to r 37.4 round the ball's middle, so the ball doesn't touch it in a knock;
+;; the opening at the top is r 36.4. In front the top is 1.5 mm lower, or the turning coil would pass only 0.5 mm above it at 38 deg down
+[let rim [difference [union [union [cyl 37.4 -10.0 0.0] [intersection [cyl 40.0 -0.1 20.0] [sphere 37.4]]] [box 25.0 -20.0 7.0 60.0 20.0 20.0]] [fold [ring 36.4 41.4 -4.5 2.5] [fn [a i] [union a [ring 36.4 [- 41.4 [* 0.375 i]] 2.4 [+ 3.25 [* 0.75 i]]]]] [range 0 8]]]]
 ;; What else is agreed of the chest (rose), simple shapes: hard ring below the soft one, room for a hook outside it, neck plate, the button's rod outside the chuk (from behind at 225 deg; its height is still open). Everything beyond that isn't drawn yet
 [let hard-ring [difference [rotate 0 0 225.0 [translate 0 0 -40.5 [rotate 0 90.0 0 [cylinder 3.0 60.0]]]] [union [ring 39.0 41.4 -50.0 -5.0] [ring 41.3 43.0 -14.0 -5.0]]]]
 [let neck-plate [cyl 41.4 -60.0 -50.0]]
@@ -68,13 +69,13 @@
 [let below [fn [a] [rotate 0 a 0 [box -60.0 -60.0 -60.0 60.0 60.0 0.0]]]]
 [let shell [difference [intersection [below 10.0] [below -28.0]] [difference [box -40.0 -40.0 26.5 40.0 40.0 40.0] [difference [sphere S_IN] [sphere S_OUT]]]]]
 [let shell-cut [difference [on-y [ring 16.0 22.7 22.5 24.6]] [difference [intersection [sphere S_POCKET] [on-y [cyl 16.0 20.0 40.0]]] shell]]]
-[let disc [intersection [sphere S_MID] [on-y [union [ring 7.5 24.0 24.8 26.8] [ring 7.5 9.5 24.2 28.2]]]]]   ; runs between the linings
+[let disc [intersection [sphere S_MID] [on-y [union [ring 7.5 24.0 24.8 26.8] [ring 7.5 9.5 24.6 28.2]]]]]   ; runs between the linings
 [let boss [intersection [sphere S_MID] [on-y [cyl 16.0 -30.0 -22.0]]]]             ; bolted to the output, 6 M4 on r 12
-;; Nod stop: a 4 mm steel pin in the bracket's plate, straight below the axis on r 18, stands in a curved slot in the disc. It meets the slot's ends at 31.5 deg down and 21.5 back, 1.5 past the software's limits.
+;; Nod stop: a 4 mm steel pin in the bracket's plate, straight below the axis on r 18, stands in a curved slot in the disc. It meets the slot's ends at 31.5 deg down and 21.5 back, 1.5 past the software's limits, and has 0.3 play to each side.
 ;; Below, because the disc carries the head with its upper half; no shell is joined to it there. The four motor screws have to stay clear of the pin
 [let stop-pin [rotate 0 180.0 0 [translate 0 25.4 18.0 [rotate 90 0 0 [translate 0 0 -1.4 [cylinder 2.0 2.8]]]]]]
-[let slot-end [fn [a] [rotate 0 a 0 [translate 0 25.5 18.0 [rotate 90 0 0 [translate 0 0 -2.0 [cylinder 2.1 4.0]]]]]]]
-[let stop-slot [union [sector 148.5 201.5 [on-y [ring 15.9 20.1 23.5 27.5]]] [union [slot-end 148.5] [slot-end 201.5]]]]
+[let slot-end [fn [a] [rotate 0 a 0 [translate 0 25.5 18.0 [rotate 90 0 0 [translate 0 0 -2.0 [cylinder 2.3 4.0]]]]]]]
+[let stop-slot [union [sector 149.45 200.55 [on-y [ring 15.7 20.3 23.5 27.5]]] [union [slot-end 149.45] [slot-end 200.55]]]]
 ;; Clamps: each strip goes once round a 1.5 mm rod in a notch at the ball's lower edge. The rod's flat ends sit on two lugs inside the ball, one M1.6 each, screwed in from outside
 [let both [fn [f] [union [f 95.0] [rotate 0 0 180.0 [f 113.0]]]]]
 [let lugs [fn [a] [at-angle a [union [box -3.5 10.7 28.9 2.0 14.5 31.2] [box -3.5 -14.5 28.9 2.0 -10.7 31.2]]]]]
@@ -92,13 +93,13 @@
 ;; Turn motor, its post and the turn stop are in mini_stop.loon; neck_mini_all.mjs checks everything together
 [let head-base [head [ring 31.5 45.0 30.5 33.5]]]
 [let coil-round [head [ring 12.0 29.5 26.7 35.2]]]      ; 12 round wires, 8.5 high, any yaw. Hits the chest's edge past 31 deg down
-[let coil-room [head [ring 12.0 29.5 30.6 35.2]]]       ; all the room the flat strips can use at any yaw
+[let coil-room [head [ring 12.0 29.5 30.0 34.6]]]       ; all the room the flat strips can use at any yaw
 ;; The coil itself: four strips on edge (head's 48 V, turn motor's 48 V, GND, signals), together 1.2 thick and 4.6 high. Inner end on the post (r 12.9), outer end on the head (r 28.5, at -y, beside skul's wire guide), 1.5 turns at yaw 0, 57 deg more or less when it turns.
 ;; Both ends are cut as an L in the flat strip: a leg down to the upper board, a leg up to the guide, which steps outwards under the turn motor. So nothing has to twist or fold
 ;; The length stays at 192 mm, so it lies nearer the post when wound up and further out when unwound
 [let C_TURN [* D2R [+ 540.0 YAW]]]
 [let C_W [- 2.0 [* 3.0 [/ [- [/ 192.0 C_TURN] 12.9] 15.6]]]]
 [let c-r [fn [u] [+ 12.9 [* 15.6 [+ [* C_W [* u u]] [* [- 1.0 C_W] [- [* 2.0 u] [* u u]]]]]]]]
-[let c-seg [fn [i] [let u [/ [* 1.0 i] 108.0]] [rotate 0 0 [/ [* u C_TURN] D2R] [translate [- [c-r u] 0.6] -1.35 30.6 [cube 1.2 2.7 4.6]]]]]
-[let coil-leg [rotate 0 0 [+ 180.0 YAW] [union [box 27.9 -4.6 30.6 29.1 0.0 36.0] [union [box 27.9 -4.6 36.0 31.9 0.0 37.2] [box 30.7 -4.6 36.0 31.9 0.0 46.0]]]]]
+[let c-seg [fn [i] [let u [/ [* 1.0 i] 108.0]] [rotate 0 0 [/ [* u C_TURN] D2R] [translate [- [c-r u] 0.6] -1.35 30.0 [cube 1.2 2.7 4.6]]]]]
+[let coil-leg [rotate 0 0 [+ 180.0 YAW] [union [box 27.9 -4.6 30.0 29.1 0.0 36.0] [union [box 27.9 -4.6 36.0 31.9 0.0 37.2] [box 30.7 -4.6 36.0 31.9 0.0 46.0]]]]]
 [let coil-flex [head [rotate 0 0 90.0 [union coil-leg [fold [union [c-seg 0] [box 12.35 -2.0 27.35 13.55 2.0 30.7]] [fn [a i] [union a [c-seg i]]] [range 1 109]]]]]]
