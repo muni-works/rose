@@ -29,7 +29,9 @@ Build target for initial bench run: **2x `head` (6 cells) + 2x `mini` (4 cells) 
 ---
 
 ## Cart 2 — JLCPCB + LCSC (`hart-bms-lv` rev C Turnkey PCBA + Connectors)
-Upload `electronics/hart-bms-lv/fab/hart_bms_lv_revc_gerbers.zip` (4L, 1.6 mm, 2 oz outer / 1 oz inner, ENIG, Matte Black) with `fab/head/{BOM_head.csv,CPL_head.csv}` (qty 5) and `fab/mini/{BOM_mini.csv,CPL_mini.csv}` (qty 5).
+> **DO NOT ORDER the `hart-bms-lv` boards (head or mini).** On fab hold since 2026-12-22: the board shorts the protection FET drive pins. See `electronics/hart-bms-lv/fab/FAB_README.md`. Hold the parts in this cart that are only for that board too.
+
+Once the hold is lifted, upload the **newly made** Gerber zip, never the current `hart_bms_lv_revc_gerbers.zip` (4L, 1.6 mm, 2 oz outer / 1 oz inner, ENIG, Matte Black) with the new `fab/head/{BOM_head.csv,CPL_head.csv}` (qty 5) and `fab/mini/{BOM_mini.csv,CPL_mini.csv}` (qty 5).
 
 | Ref | Part | LCSC / MPN | Qty (10 boards) | Est. Unit | Link |
 |---|---|---|---:|---:|---|
