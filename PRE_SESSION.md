@@ -10,10 +10,13 @@ Print it or copy it, one sheet per session.
 - [ ] 3. **No board or part on hold is built in:** parts 3 to 6 of the [hold list](electronics/BEFORE_FIRST_SESSION.md).
 
 **Battery unplugged for at least 10 minutes**
-- [ ] 4. **`Q1` on nerv measured by hand** and the reading written down below. **Shorted: no session.** Nothing in the robot finds this today, only this box does. Falls away once nerv tests it at every start. Why: [`BUS_VOLTAGE.md`](electronics/BUS_VOLTAGE.md). *nerv still has to link the steps here.*
+- [ ] 4. **`Q1` on nerv measured by hand,** both readings written down below. **Both brake plugs unplugged as well.** First check that `VIN_F`, `VIN` and `VBUS48` are each below 5 V.
+  - Meter on diode test, plus on `VIN_F`, minus on `VIN`: **0.3 to 0.7 V.** The other way round, after up to 30 s: **"open" or above 1.5 V.**
+  - **Anything else: no session, board out.** Near 0 both ways means shorted, open both ways means broken. Nothing in the robot finds this today, only this box does.
+  - Where to put the probes: nerv's `FIRMWARE.md`, "Required before every powered test" ([#50](https://github.com/muni-works/rose/pull/50), not on main yet). The voltages still have to be checked on a good board. Why at all: [`BUS_VOLTAGE.md`](electronics/BUS_VOLTAGE.md).
 - [ ] 5. **Hip arms checked for cracks,** if due: after 10 minutes of walking, after 1 hour, then every 5 hours, and after every fall. After a fall or a service also: all metal still joined. Both in [`BENCH.md`](body/BENCH.md), section 8.
 - [ ] 6. **Support:** wheels locked, 0.8 m clear all round, winch strap and second strap on, 50 to 100 mm of slack, no strap touches the head. See [`SUPPORT.md`](body/SUPPORT.md).
-- [ ] 7. **Stop cable plugged in,** hanging free from the frame. Always before the battery.
+- [ ] 7. **Both brake plugs back in. Stop cable plugged in,** hanging free from the frame. Always before the battery.
 
 **Battery in, motors off**
 - [ ] 8. **Panel:** at the start its lights come on and it beeps. **Both blowers move air:** check each one by hand. The robot can't tell from the speed, and if only one of the two is blocked it may never notice.
@@ -22,7 +25,7 @@ Print it or copy it, one sheet per session.
 - [ ] 11. **Room at most 30 °C,** measured. In a warm room the robot may lower its arms and sit down for nothing. **That's annoying, not dangerous.** Let it sit, and treat it as real until someone has read the temperature.
 - [ ] 12. **Nobody within 1.5 m of the feet,** in any direction, for as long as the motors are on. That includes the person with the stop button.
 
-| Date | Robot | `Q1` reading | Minutes walked since the last crack check | At the cut-off | At the stop button |
+| Date | Robot | `Q1`, both readings | Minutes walked since the last crack check | At the cut-off | At the stop button |
 |---|---|---|---|---|---|
 | | | | | | |
 

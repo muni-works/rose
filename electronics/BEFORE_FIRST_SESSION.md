@@ -19,7 +19,7 @@
 | **No real motors on nerv's ports 1-4, 6 and 7** (set by the coordinator, 2026-12-22) | nerv | the port transistors are changed |
 | Reactions to faults ("Which reaction in which case", nerv's `FIRMWARE.md`). Blocks any session with the robot standing | nerv, rose | agreed, and simulated by rose |
 | Test of `Q1` at every start; shorted means no start. **Until then: measure `Q1` by hand before every test with power** ([why](BUS_VOLTAGE.md)) | nerv | drawn, built, tested |
-| Power to the legs only once both blowers report speed | nerv | confirmed and programmed |
+| Power to the legs only once both blowers report speed | nerv | programmed and tested. nerv has confirmed it as a requirement |
 | First service check "heat switch" ([steps](SERVICE_CHECKS.md)) | kore | passed on the built supply |
 
 ## 2. Blocks some sessions
