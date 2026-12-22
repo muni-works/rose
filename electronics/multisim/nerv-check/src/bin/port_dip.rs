@@ -3,6 +3,7 @@
 //! Bus: 47 uF aluminium (series resistance `esr`), 2x 2.2 uF, and 2.2 uF at each other feed. Everything is predicted. SLUSEE5E: supply reset falling 2.65 to 3.1 V; power cycling below it clears the latch.
 //! NOT in the sheet: how short a dip still clears it. So any time under 3.1 V is reported and has to be read as "may forget".
 //! collapse= A: no short; the breaker opens and that constant current empties the bus. c7=0 takes the aluminium capacitor away, extra= uF adds plain capacitance. Prints the time from each level down to 3.1 V.
+//! below=1: the short sits on VBUS48 itself (l=, r=), all ports on. How far below ground do the bus and the port chip's CS- go, how long under -1 V, how steep? SMBJ58A forward: 0.8 V plus rff= ohm (3.5 V at 35 A: 0.077), lcl= nH each: D3, the port's own and nd= more behind the other ports.
 //! rvs=/cvs=/dvs=1 put a resistor or a diode with a capacitor in front of the supply pin (TI recommends 100 ohm and 0.1 to 10 uF).
 use std::collections::BTreeMap;
 use vcad_ecad_sim::circuit::power::{ClampModel, MlccModel, PowerDevice};
@@ -10,7 +11,7 @@ use vcad_ecad_sim::circuit::{Circuit, CircuitEnv, Device, MosfetModel, Polarity}
 
 fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|s| s.split_once('=').map(|(k, v)| (k.into(), v.into())).expect("key=value")).collect();
-    let known = ["vin", "l", "r", "lp", "rp", "lb", "esr", "trip", "delay", "vt", "kp", "ciss", "rpd", "rvs", "cvs", "dvs", "cm", "load", "collapse", "c7", "extra", "step", "trace", "span"];
+    let known = ["vin", "l", "r", "lp", "rp", "lb", "esr", "trip", "delay", "vt", "kp", "ciss", "rpd", "rvs", "cvs", "dvs", "cm", "load", "collapse", "below", "lcl", "rff", "nd", "c7", "extra", "step", "trace", "span"];
     for k in a.keys() { assert!(known.contains(&k.as_str()), "unknown option {k}"); }
     let o = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap()); let vin = o("vin", 50.4);
     let mut k = Circuit::new(); let (s, bus, f, d, src, out, y, gb, gc, ga, gbb, vs, oth, e7) = { let mut n = || k.node(); (n(), n(), n(), n(), n(), n(), n(), n(), n(), n(), n(), n(), n(), n()) };
@@ -43,9 +44,10 @@ fn main() {
     }
     k.add(Device::Resistor { p: gb, n: gc, r: 470.0 }); caps.push((k.add(Device::Capacitor { p: gc, n: 0, c: 22e-9 }), vin + 12.0));
     let bst = k.node(); k.add(Device::VSource { p: bst, n: src, v: 12.0 }); let up = k.add(Device::Resistor { p: bst, n: gb, r: 10e3 }); let dn = k.add(Device::Resistor { p: gb, n: src, r: 1e8 });
-    k.add(Device::Power(PowerDevice::Clamp { a: 0, k: out, model: ClampModel { r_f: 0.02, v_f0: 0.8, ..ClampModel::tvs(64.4, 1e-3, 93.6, 6.4) } }));
-    k.add(Device::Power(PowerDevice::Clamp { a: 0, k: bus, model: ClampModel { r_f: 0.02, v_f0: 0.8, ..ClampModel::tvs(64.4, 1e-3, 93.6, 6.4) } }));
-    k.add(Device::Inductor { p: out, n: y, l: o("l", 0.3) * 1e-6 }); let bolt = k.add(Device::Resistor { p: y, n: 0, r: 1e5 });
+    let below = o("below", 0.0) > 0.0; let fwd = |c: f64| ClampModel { r_f: o("rff", 0.077) / c, v_f0: 0.8, ..ClampModel::tvs(64.4, 1e-3, 93.6, 6.4 * c) };
+    { let mut clamp = |at: usize, c: f64, r: f64| { let (q, w) = (k.node(), k.node()); k.add(Device::Resistor { p: at, n: w, r: r.max(1e-5) }); k.add(Device::Inductor { p: w, n: q, l: o("lcl", 5.0) * 1e-9 / c }); k.add(Device::Power(PowerDevice::Clamp { a: 0, k: q, model: fwd(c) })); };
+      clamp(out, 1.0, 0.0); clamp(bus, 1.0, 0.0); let nd = o("nd", 5.0); if nd > 0.0 { clamp(oth, nd, 0.018 / nd); } }
+    k.add(Device::Inductor { p: if below { bus } else { out }, n: y, l: o("l", 0.3) * 1e-6 }); let bolt = k.add(Device::Resistor { p: y, n: 0, r: 1e5 });
     let h = o("step", 1.0) * 1e-9; let mut e = CircuitEnv::new(k, h); e.set_newton_tolerance(1e-5); for (c, v) in caps { e.precharge(c, v); }
     let fall = o("collapse", 0.0);
     if fall > 0.0 {
@@ -63,6 +65,7 @@ fn main() {
     let (trip, delay) = (o("trip", 50.1), o("delay", 1.6) * 1e-6); let lev = [3.1, 10.0, 15.0, 18.0, 20.0, 22.0, 25.0, 28.0, 30.0, 33.0];
     // Longest unbroken time under each level: bus, then the chip's supply pin.
     let (mut now, mut longest) = ([[0.0f64; 10]; 2], [[0.0f64; 10]; 2]); let (mut lo, mut hi, mut slew) = ([1e9f64; 3], [0.0f64; 2], 0.0f64); let (mut t, mut over, mut open, mut done) = (0.0, None::<f64>, None::<f64>, None::<f64>); let (mut im, mut ip, mut next, mut last) = (0.0f64, 0.0f64, 0.0, f64::NAN);
+    let mut neg = [(9e9f64, 0.0f64, 0.0f64, 0.0f64, f64::NAN); 2];
     while t < o("span", 60.0) * 1e-6 {
         let ob = e.step(); if !ob.converged { println!("FAIL: the solver gave up at {:.2} us", t * 1e6); std::process::exit(1) } t += h;
         let (v, c) = (&ob.node_voltages, &ob.device_currents); let i = c[sh]; im = im.max(i); ip = ip.max(c[lp]);
@@ -70,8 +73,10 @@ fn main() {
         if open.is_some() && done.is_none() && c[ids[0]].abs() < 0.5 { done = Some(t); }
         for (j, x) in [v[bus], v[vs]].into_iter().enumerate() { lo[j] = lo[j].min(x); hi[j] = hi[j].max(x); for q in 0..10 { if x < lev[q] { now[j][q] += h; longest[j][q] = longest[j][q].max(now[j][q]); } else { now[j][q] = 0.0; } } }
         lo[2] = lo[2].min(v[f]); if last.is_finite() { slew = slew.max(((v[f] - last) / h * 1e-6).abs()); } last = v[f];
+        if below { for (q, x) in [v[bus], v[d]].into_iter().enumerate() { let m = &mut neg[q]; if x < m.0 { m.0 = x; m.3 = t; } if x < -1.0 { m.1 += h; } if m.4.is_finite() { m.2 = m.2.max(((x - m.4) / h * 1e-6).abs()); } m.4 = x; } }
         let tr = o("trace", 0.0); if tr > 0.0 && t >= next { next = t + tr * 1e-6; println!("  {:7.2} us  I {i:6.1}  bus {:5.1}  feed {:5.1}  chip {:5.1}  out {:5.1}  G-S {:5.2}", t * 1e6, v[bus], v[f], v[vs], v[out], v[ga] - v[src]); }
     }
+    if below { println!("VBUS48 lowest {:.1} V at {:.2} us, {:.2} us in all under -1 V, {:.0} V/us | CS- lowest {:.1} V at {:.2} us, {:.2} us under -1 V, {:.0} V/us", neg[0].0, neg[0].3 * 1e6, neg[0].1 * 1e6, neg[0].2, neg[1].0, neg[1].3 * 1e6, neg[1].1 * 1e6, neg[1].2); return; }
     let us = |x: f64| x * 1e6; let row = |j: usize| lev.iter().zip(longest[j]).filter(|(_, t)| *t > 0.0).map(|(l, t)| format!("<{l}V {:.2}us", us(t))).collect::<Vec<_>>().join(" ");
     println!("peak {im:.0} A, pack {ip:.0} A, off {} us after the short | bus {:.1}..{:.1} V {} | chip supply {:.1}..{:.1} V {} | feed lowest {:.1} V, {slew:.0} V/us | {}", done.map_or("never".into(), |x| format!("{:.2}", us(x))), lo[0], hi[0], row(0), lo[1], hi[1], row(1), lo[2], if longest[1][0] > 0.0 { "MAY FORGET THE TRIP" } else { "keeps the trip" });
 }

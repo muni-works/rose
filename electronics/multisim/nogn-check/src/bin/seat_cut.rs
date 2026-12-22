@@ -1,6 +1,7 @@
 //! nogn: Q44 stuck on, the head pulls SEAT2 to ground. Built from the part table in SAFETY_LATCH.md and PEDESTAL.md at 304e4c8e (fourth version), NOT from a netlist: it isn't drawn. Predicted, nothing measured.
 //! Real circuit: both dividers, SW_MID, Q78 with its gate network, the 10 V zener supply, timer, the two FETs at SW_ASK_N, output stage and SEAT2. By rule: comparators (open collectors), Q44, U32's gate drive.
 //! ASSUMED, because the table doesn't say: comparators empty the timer through rd= 1k; the timer's output has a pull-up of rp= 22k; 100 nF on the 10 V; comparator 4 at 2 V; comparator 2 at 27.8 V; zl= 48 makes the 3.3 V zener leak 5 uA at 1 V (Vishay, maximum), 28 about 0.05 uA; RUN_OK falls with 0.11 s from 1.8 V.
+//! rg= kohm and cg= nF at Q77's gate: 1M and 220 nF (176 left) in 304e4c8e, 100k and 2.2 uF from a1ec3000 on.
 use std::collections::BTreeMap;
 use vcad_ecad_sim::circuit::board::{Board, BoardBuilder};
 use vcad_ecad_sim::circuit::power::{ClampModel, PowerDevice, SwitchModel};
@@ -11,7 +12,7 @@ fn walk(b: &mut Board, h: f64) -> Result<(), String> { if let Err(e) = b.step(h)
 
 fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|x| { let (k, v) = x.split_once('=').expect("name=value"); (k.into(), v.into()) }).collect();
-    let known = ["run", "v", "rq", "rl", "cw", "cf", "cm", "tj", "tol", "leak", "dirt", "rmid", "bss", "swg", "end", "h", "trace", "rd", "rp", "icc", "slow", "sag", "c10", "vth", "late", "back", "zl", "vt77", "vt78"];
+    let known = ["run", "v", "rq", "rl", "cw", "cf", "cm", "tj", "tol", "leak", "dirt", "rmid", "bss", "swg", "end", "h", "trace", "rd", "rp", "icc", "slow", "sag", "c10", "vth", "late", "back", "zl", "vt77", "vt78", "rg", "cg"];
     for k in a.keys() { assert!(known.contains(&k.as_str()), "unknown option {k}"); }
     let n = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap()); let run = a.get("run").map_or("stuck", |s| s.as_str());
     // stuck: Q44 has rq= ohm left, rl= ohm behind Q78, told to open from the start. open: a good Q44 opens. pull: 48 V goes. back: 48 V away for back= s. bounce: 5 ms on, 15 off. steps: Q1Probe. sag. run: closed all the time. runok: RUN_OK goes, SW_UV stays. rise: 48 V comes up in slow= s. hold: tripped, then 48 V goes.
@@ -49,7 +50,7 @@ fn main() {
     // U32's or Q46's hold on SW_UV when the head itself wants it open.
     let q46 = r!("SW_UV", "GND", 1e9);
     // Output: pull-up, comparator 3, diode, 3.3 V zener, 220 nF and 1M, Q77 (BSS123), SEAT2 as nerv shows it: 1.7 V behind 5k.
-    r!("V10", "OUT", n("rp", 22.0) * 1e3); let o3 = r!("OUT", "GND", 200.0); d!("OUT", "#z", small); d!("G77", "#z", zener(3.3, 5e-3, n("zl", 48.0))); c!("G77", "GND", 220e-9 * 0.8); r!("G77", "GND", 1e6); r!("G77", "#g77", 10e3); c!("#g77", "GND", 30e-12);
+    r!("V10", "OUT", n("rp", 22.0) * 1e3); let o3 = r!("OUT", "GND", 200.0); d!("OUT", "#z", small); d!("G77", "#z", zener(3.3, 5e-3, n("zl", 48.0))); c!("G77", "GND", n("cg", 176.0) * 1e-9); r!("G77", "GND", n("rg", 1000.0) * 1e3); r!("G77", "#g77", 10e3); c!("#g77", "GND", 30e-12);
     m!("#s2", "#g77", "GND", 0.17, n("vt77", 2.0)); r!("#s2", "SEAT2", 1e3); { let k = b.net("#s2v"); b.add(Device::VSource { p: k, n: 0, v: 1.7 }); let y = b.net("SEAT2"); b.add(Device::Resistor { p: k, n: y, r: 5e3 }); } c!("SEAT2", "GND", 10e-9);
     let _ = SwitchModel { r_on_25: 1.0, alpha: 0.0, t_j: 25.0, r_off: 1e9, diode: ClampModel::rectifier(1.0, 1.0), on: false };
     let mut b = b.build(1e-6); let cold = ["rise", "back", "bounce"].contains(&run); let told0 = !bad && run != "open" && run != "sag"; // told to close at the start

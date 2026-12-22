@@ -1,6 +1,7 @@
 //! nerv's proposed input breaker, option A: a choke between the breaker and the bus, a fast trip of its own, a hold from drain-source voltage.
 //! From nerv's description of 2026-12-22, not from a netlist. Every number is predicted.
 //! run=short: the bus is shorted while the breaker carries `load`. run=close: it switches on onto a short, with the bus check failed. run=after: it switches on with the bus at 90 %, shorted `wait` us later. run=ripple: pulsed load, does it trip?
+//! run=stop: no short, U2 alone opens the breaker through rdn= while it carries `load`. run=cut: short, nothing at nerv trips, the pack lead opens within cutus= once cuta= A flow. run=plug: no short, the pack lead opens under `load` for plugus= us, then closes again.
 //! Not modelled: the latch itself (the trip holds for good after the first strike), U52, layout beyond the inductances given as options, the short's own arc.
 use std::collections::BTreeMap;
 use vcad_ecad_sim::circuit::power::{ClampModel, MlccModel, PowerDevice, SatInductor, SwitchModel};
@@ -17,14 +18,15 @@ fn soa(t: f64, v: f64) -> f64 {
 
 fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|x| { let (k, v) = x.split_once('=').expect("name=value"); (k.into(), v.into()) }).collect();
-    let known = ["run", "vin", "lp", "rp", "c1", "tvs", "vbr", "dr", "vz", "rz", "vt1", "vt2", "tj", "tz", "choke", "ltol", "trip", "tau", "td", "rs", "rh", "vh", "th", "fwv", "fw", "lfw", "load", "wait", "r6", "u2", "bolt", "lbus", "cbus", "esr", "resr", "span", "h", "trace", "strike", "dz", "lclamp", "holdoff", "amp", "khz", "mid", "one", "fast", "u2trip", "u2tau", "u2d", "cp", "limb", "ptrip", "pwait", "trip2", "td2", "vh2", "ks", "rg", "gopen", "zf", "stuck", "cm", "resrm", "regen", "far", "lfar", "rdn", "snub", "snubr", "snubl", "sd", "sg", "rsg", "gres", "zp", "b0", "lsh", "rsh", "rgs", "gfloat", "long", "cdist", "sdist", "nhmm", "cpkg", "spkg", "pnp", "bf", "rpc"];
+    let known = ["run", "vin", "lp", "rp", "c1", "tvs", "vbr", "dr", "vz", "rz", "vt1", "vt2", "tj", "tz", "choke", "ltol", "trip", "tau", "td", "rs", "rh", "vh", "th", "fwv", "fw", "lfw", "cuta", "cutus", "plugus", "gck", "gckr", "gckn", "srcc", "srcl", "load", "wait", "r6", "u2", "bolt", "lbus", "cbus", "esr", "resr", "span", "h", "trace", "strike", "dz", "lclamp", "holdoff", "amp", "khz", "mid", "one", "fast", "u2trip", "u2tau", "u2d", "cp", "limb", "ptrip", "pwait", "trip2", "td2", "vh2", "ks", "rg", "gopen", "zf", "stuck", "cm", "resrm", "regen", "far", "lfar", "rdn", "snub", "snubr", "snubl", "sd", "sg", "rsg", "gres", "zp", "b0", "lsh", "rsh", "rgs", "gfloat", "long", "cdist", "sdist", "nhmm", "cpkg", "spkg", "pnp", "bf", "rpc"];
     for k in a.keys() { assert!(known.contains(&k.as_str()), "unknown option {k}"); }
     let n = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
-    let run = a.get("run").map_or("short", |s| s.as_str()); assert!(["short", "close", "after", "ripple", "stuck", "start", "brake"].contains(&run), "run={run}"); let after = run == "after" || run == "start"; let ripple = run == "ripple" || run == "brake" || run == "stuck"; let close = run == "close" || after;
+    let run = a.get("run").map_or("short", |s| s.as_str()); assert!(["short", "close", "after", "ripple", "stuck", "start", "brake", "stop", "cut", "plug"].contains(&run), "run={run}"); let after = run == "after" || run == "start"; let ripple = run == "ripple" || run == "brake" || run == "stuck"; let close = run == "close" || after;
     let (v0, tj, load) = (n("vin", 58.1), n("tj", 95.0), if close { 0.0 } else { n("load", 64.0) });
     let mut k = Circuit::new();
     let [pack, pa, vin, pc, vs, g, gs, bst, src, x, bus, bc, be, m, fa] = std::array::from_fn(|_| k.node());
     k.add(Device::VSource { p: pack, n: 0, v: v0 });
+    let (pack, lead) = { let q = k.node(); let r = k.add(Device::Resistor { p: pack, n: q, r: 1e-4 }); (q, r) };
     // run=brake: Q1 sits in the lead and lets nothing back into the pack; its body diode alone, 0.7 V.
     let pack = if run == "brake" { let q = k.node(); k.add(Device::Power(PowerDevice::Clamp { a: pack, k: q, model: ClampModel::rectifier(0.7, 2e-3) })); q } else { pack };
     let l1 = k.add(Device::Inductor { p: pack, n: pa, l: n("lp", 0.3) * 1e-6 }); k.add(Device::Resistor { p: pa, n: vin, r: n("rp", 30.0) * 1e-3 });
@@ -68,6 +70,11 @@ fn main() {
     }
     // zp=1: a 15 V Zener of its own from every transistor's pad to the source, instead of the common one (set dz=0 with it).
     if n("zp", 0.0) > 0.0 { for &p in &pads { k.add(Device::Power(PowerDevice::Clamp { a: src, k: p, model: ClampModel { v_br: 15.0, i_test: 5e-3, r_br: 3.0, v_f0: 0.7, r_f: 0.1 } })); } }
+    // gck= V: a Zener and a diode from ground to every gate pad: when the source swings below ground, the pad stays at -gck and the transistor itself catches the source. gckr= ohm in series.
+    // gckn= how many pads have one (all by default): 1 = one of them cracked.
+    let gcks: Vec<usize> = if n("gck", 0.0) > 0.0 { pads.iter().take(n("gckn", 9.0) as usize).map(|&p| k.add(Device::Power(PowerDevice::Clamp { a: p, k: 0, model: ClampModel { v_br: n("gck", 0.0) + 0.7, i_test: 5e-3, r_br: n("gckr", 1.0) + 1.0, v_f0: 1e6, r_f: 1.0 } }))).collect() } else { vec![] }; let mut gcki = 0.0f64;
+    // srcc= uF ceramic from the source to ground, srcl= nH in series, 5 mohm.
+    let srcc = if n("srcc", 0.0) > 0.0 { let (x, y) = (k.node(), k.node()); k.add(Device::Inductor { p: src, n: x, l: n("srcl", 1.5) * 1e-9 }); k.add(Device::Resistor { p: x, n: y, r: 5e-3 }); Some(k.add(Device::Power(PowerDevice::Mlcc { p: y, n: 0, model: MlccModel { c0: n("srcc", 0.0) * 1e-6, c_inf: 0.25e-6 * n("srcc", 0.0), v_half: 40.0 } }))) } else { None };
     // D72 with its series diode, drain to gate; the 15 V Zener gate to source, both directions.
     let dz = k.add(Device::Power(PowerDevice::Clamp { a: g, k: vs, model: ClampModel { v_br: n("vz", 71.1) * hot + 0.7, i_test: 1e-3, r_br: n("rz", 10.7) + 0.3, v_f0: 1e6, r_f: 1.0 } }));
     if n("dz", 1.0) > 0.0 { k.add(Device::Power(PowerDevice::Clamp { a: src, k: gs, model: ClampModel { v_br: 15.0, i_test: 5e-3, r_br: 3.0, v_f0: if n("zf", 0.0) > 0.0 { 0.7 } else { 15.0 }, r_f: if n("zf", 0.0) > 0.0 { 0.1 } else { 3.0 } } })); k.add(Device::Resistor { p: gs, n: g, r: 0.1 }); } else { k.add(Device::Resistor { p: gs, n: g, r: 0.1 }); }
@@ -107,14 +114,16 @@ fn main() {
     if limb > 0.0 { k.add(Device::Power(PowerDevice::Clamp { a: 0, k: pn, model: ClampModel { r_f: 0.03, v_f0: 0.8, ..ClampModel::tvs(64.4, 1e-3, 93.6, 16.0) } })); }
     let lb = k.add(Device::Inductor { p: pn, n: m, l: if limb > 0.0 { limb * 1e-6 } else { n("lbus", 5.0) * 1e-9 } }); let bolt = k.add(Device::Resistor { p: m, n: 0, r: if close && !after { n("bolt", 0.5) * 1e-3 } else { 1e4 } });
     let h = n("h", 1.0) * 1e-9; let mut e = CircuitEnv::new(k, h); e.set_newton_tolerance(1e-5);
+    if let Some(c) = srcc { e.precharge(c, if close { 0.0 } else { v0 }); }
     for c in [c1] { e.precharge(c, v0) } for c in [cb, ce, cmot] { e.precharge(c, if after { n("b0", 0.9) * v0 } else if close { 0.0 } else { v0 }) }
     for _ in 0..(150e-6 / h) as usize { e.step(); }
     let (thr, tau, td) = (n("trip", 180.0), n("tau", 0.3) * 1e-6, n("td", 0.35) * 1e-6);
     let fast = a.get("fast").is_none_or(|s| s != "dead"); let (u2t, u2tau, u2d) = (n("u2trip", 202.0), n("u2tau", 3.7) * 1e-6, n("u2d", 1.6) * 1e-6); let (mut f2, mut o2) = (load, None::<f64>);
     let cp = n("cp", 0.0); let (ptrip, pwait) = (n("ptrip", 50.0), n("pwait", 2.2) * 1e-6); let (mut pov, mut pop) = (None::<f64>, None::<f64>); let (mut vlow, mut blow, mut v_at, mut pport) = (1e9f64, 1e9f64, 0.0, 0.0f64);
     let (vh, th, u2) = (n("vh", 8.0), n("th", 0.1) * 1e-6, n("u2", 5.0) * 1e-6);
-    if close { e.set_value(dn, 0.0); e.set_value(up, 1.0); } else if !ripple { e.set_value(bolt, n("bolt", 0.5) * 1e-3); e.set_value(il, 0.0); } e.mark_discontinuity();
+    if close { e.set_value(dn, 0.0); e.set_value(up, 1.0); } else if run == "stop" || run == "plug" {} else if !ripple { e.set_value(bolt, n("bolt", 0.5) * 1e-3); e.set_value(il, 0.0); } e.mark_discontinuity();
     if let Some(x) = left { e.set_value(x, 1e10); e.mark_discontinuity(); }
+    if run == "stop" { e.set_value(up, 0.0); e.set_value(dn, 1.0); } let mut cut_at = if run == "plug" { Some(0.0) } else { None::<f64> }; let mut back = false;
     // long=1: go on after the breaker has opened, and say when each transistor passes 175 and 300 C and with how much energy.
     let long = n("long", 0.0) > 0.0; let mut dead = [[None::<(f64, f64, f64)>; 2]; 2]; let mut en = [0.0f64; 2];
     let (thrs, tds, vhs, ks) = ([thr, n("trip2", 1e9)], [td, n("td2", td * 1e6) * 1e-6], [vh, n("vh2", 1e9)], [1.0, n("ks", 1.0)]);
@@ -128,6 +137,9 @@ fn main() {
     // run=ripple: the load jumps between two values, amp= A apart, khz=, half the time each. mid=1: load= is the average, else the lower value.
     let (amp, half, lo) = (n("amp", 57.0), 0.5e-3 / n("khz", 20.0), load - if n("mid", 0.0) > 0.0 { n("amp", 57.0) / 2.0 } else { 0.0 }); let mut iold = load; let (mut high, mut fm, mut shorted) = (false, 0.0f64, !after);
     while t < n("span", if ripple { 600.0 } else { 80.0 }) * 1e-6 {
+        // The lead opens: its resistance rises evenly in decades, 0.1 mohm to 1 Mohm, within cutus=.
+        if let Some(x) = cut_at { let f = ((t - x) / (n("cutus", 1.0) * 1e-6)).clamp(0.0, 1.0); let over = run == "plug" && t > n("plugus", 1e9) * 1e-6; if over && !back { back = true; e.set_value(lead, 1e-4); e.mark_discontinuity(); } else if !over { e.set_value(lead, 1e-4 * 10f64.powf(10.0 * f)); } }
+        if (run == "stop" || run == "plug") && load > 0.0 { let y = -load * (e.observe().node_voltages[bus] / 5.0).clamp(0.0, 1.0); e.set_value(il, y); }
         if stuck != "" { let y = -load * (e.observe().node_voltages[bus] / 5.0).clamp(0.0, 1.0); e.set_value(il, y); }
         // run=brake: the bus is fed regen= A until it stands at 57 V, then load= A at once.
         else if run == "brake" { let y = e.observe().node_voltages[bus]; if y > 57.0 { high = true; } e.set_value(il, if high { -load } else { n("regen", 14.0) }); }
@@ -137,6 +149,7 @@ fn main() {
         t += h; let (v, c) = (&o.node_voltages, &o.device_currents); let i = c[sh];
         // lsh= nH: the shunt's own inductance; the comparator's filter sees its voltage too.
         let seen = i + if n("lsh", 0.0) > 0.0 && t > 2.5 * h { n("lsh", 0.0) * 1e-9 / 1e-3 * (i - iold) / h } else { 0.0 }; iold = i; f += (seen - f) * h / (tau + h); fm = fm.max(f);
+        if run == "cut" && cut_at.is_none() && i > n("cuta", 577.0) { cut_at = Some(t); }
         for c in 0..2 { if fast && ovr[c].is_none() && (f * ks[c] > thrs[c] || (c == 0 && stuck == "trip")) { ovr[c] = Some(t); over.get_or_insert(t); } }
         f2 += (i - f2) * h / (u2tau + h); if o2.is_none() && f2 > u2t { o2 = Some(t); }
         let mut mark = false;
@@ -155,6 +168,7 @@ fn main() {
         for c in 0..2 { if n("holdoff", 0.0) != 0.0 || (stuck == "hold" && c == 0) { continue }
             if vds > vhs[c] { if t >= *big[c].get_or_insert(t) + th && !held[c] { held[c] = true; e.set_value(holds[c], 1.0); mark = true; } } else { big[c] = None; if held[c] && vds < vhs[c] - 1.0 { held[c] = false; e.set_value(holds[c], 0.0); mark = true; } } }
         if mark { e.mark_discontinuity(); }
+        for &x in &gcks { gcki = gcki.max(-c[x]); }
         pk = pk.max(v[vin]); pi = pi.max(i); psrc = psrc.min(v[src]); pb = pb.max(v[bus]); idz = idz.max(-c[dz]); let wd = (-c[d1] * v[kd]).max(0.0); ed += wd * h; wf = wf.max(wd);
         if let Some(d) = dfw { pf = pf.max(c[d]); ef += (c[d] * -v[fa]).max(0.0) * h; }
         for (y, d) in pe.iter_mut().zip(&each) { let i = (-c[*d]).max(0.0); y.0 = y.0.max(i); y.1 += i * h; } for (y, d) in ps.iter_mut().zip(&strs) { let i = c[*d].max(0.0); y.0 = y.0.max(i); y.1 += i * h; }
@@ -177,6 +191,7 @@ fn main() {
     }
     for (n, x) in [("clamps", &pe), ("strings", &ps)] { if !x.is_empty() { println!("  {n}, peak A / uC:{}", x.iter().map(|y| format!(" {:.0}/{:.0}", y.0, y.1 * 1e6)).collect::<String>()); } }
     let us = |x: Option<f64>| x.map_or("never".into(), |x: f64| format!("{:.2} us", x * 1e6));
+    if !gcks.is_empty() { println!("  gate clamp to ground: at most {gcki:.2} A in one"); }
     println!("SOA below = the highest voltage and the highest current of the whole event taken together, against the safe-area line for its length. It OVERESTIMATES: the two never happen at the same instant. Limit 0.70; 'window' is the smaller count from the real course.");
     println!("trip {} strike {} off {} | shunt peak {pi:.0} A, filtered {fm:.0} A | VIN {pk:.1} V | source lowest {psrc:.1} V | bus {pb:.1} V | gate {gmax:.1} V | D72 {idz:.2} A | clamps {:.1} kW {:.1} mJ | freewheel {pf:.0} A {:.2} mJ | on again {relit:.0} A | lowest before the trip {vlow:.1} V, at the trip {v_at:.1} V, bus lowest {blow:.1} V | port {} {pport:.0} A | highest across the breaker before a trip {vdm:.2} V, VIN_S lowest {vsl:.1} V, strikes {} {}{out}", us(over), us(struck), us(gone), wf / 1e3, ed * 1e3, ef * 1e3, us(pop), us(hit[0]), us(hit[1]));
 }
