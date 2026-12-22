@@ -225,11 +225,13 @@ The pack never surprises the bus.
 | 0x320+n | 500 ms | cell V min/max + index |
 | 0x350+4n+k | 500 ms | full cell array, k = 0..2: cells 4k..4k+3 as u16 mV (12S in 3 classic frames) |
 | 0x330+n | on event | fault code, latched faults, timestamp |
-| 0x360+n | 1 s, and at once after waking | removal check, for nerv's start (agreed on paper with nerv, 2026-12-22): serial number u32, state u8 (0 unknown, 1 removed and checked fine, 2 not removed since the last start, 3 removed and check failed), running number u8, checksum u8, 1 byte free |
+| 0x360+n | 1 s, and at once after waking | removal check, for nerv's start (agreed on paper with nerv, 2026-12-22): serial number u32, state u8 (0 unknown, 1 removed and checked fine, 2 not removed since the last start, 3 removed and check failed), running number u8, checksum u8 (below), 1 byte free (sent as 0, not checked) |
 | 0x340+n | on request | identity: serial, hw rev, fw version, capacity, auth challenge/response |
 | 0x378 | nerv → all packs, 100 ms | "motors blocked": state, running number, checksum. Proposed, see `electronics/hart-bms-hv/CHARGE_SOCKET.md` |
 | 0x370+n | robot → pack | commands: ship mode, robot/storage charge target, clear fault (only if no hard fault), wake ack |
 
+- **Checksum, for 0x360 and 0x378:** CRC-8 as in SMBus, the one the head pack's code already has (`crc8_smbus` in `electronics/hart-bms-lv/firmware/src/hdq.rs`): polynomial 0x07, start 0x00, no reflection, no final XOR. Over the CAN identifier first (2 bytes, low byte first), then all data bytes before the checksum. With the identifier in it, a frame of zeros doesn't pass and one message can't stand in for another. All other messages rely on CAN's own.
+  - Test value for 0x360, serial 0x12345678, state 1, number 5: over `60 03 78 56 34 12 01 05` it's **0x72.** The plain CRC over the text "123456789" is 0xF4.
 - **Heartbeat:** if a robot's 0x370 heartbeat stops for over 1 s while discharging, the pack keeps DSG on (never strand a moving robot) but drops `charge_limit_A` to the safe default.
 - **Auth:** the pack holds an ed25519 key in RP2350 OTP. Robots can verify genuine hart packs, and the robot never refuses to run on an unverified pack (log only).
 - The protocol is documented in this file so firmware sessions can implement it. Encodings: little-endian; V in mV, I in 10 mA signed (+ = discharge), temperature in 0.1 °C.
