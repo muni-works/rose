@@ -1,6 +1,6 @@
 # How hard is an unpowered RS00 to turn?
 
-**The first test on real hardware. No power supply, one afternoon.** The only electricity is two AA cells, in the first step. For the two RS00 already here. Everything you need is on this page.
+**The first test on real hardware. No power supply, one afternoon.** The only electricity is two AA cells, in the last step. For the two RS00 already here. Everything you need is on this page.
 
 **It only answers for the ankle.** The RS00 sits there, two per joint. Hips and knees have other motors, so this says nothing about them.
 
@@ -20,12 +20,12 @@ Written by brake, read by rose and audit. **Not run.** (For the agents: the limi
 - Kitchen or luggage scale that shows 10 or 20 g
 - Calipers, phone, tape, felt pen, a drill with a 3.4 mm bit, a pencil
 - A folded towel or foam, and a few wooden blocks
-- For the battery step: a multimeter, two AA cells in a holder or taped together, a 10 kilohm resistor, a few clip leads
+- For the last step: a multimeter, two AA cells in a holder, a 10 kilohm and a 100 kilohm resistor, thin clip leads or a matching XT30(2+2) cable plug
 - For the warm round: a sealable bag, a heater, and a thermometer that can touch the motor's case (kitchen or infrared). Infrared reads too low on bare metal: stick a piece of matte tape on the case and aim at that
 
 **Maybe to buy, a few dollars:** M3 screws, 16 mm long, about ten, and a few of 14 and 20 mm in case your board or bar is thinner or thicker. 50 ordinary M3 washers (7 mm across). The right length depends on your board and bar, see step 3.
 
-**Leave everything unplugged. After the battery step put tape over the motor's open plug,** so that no contact touches metal. A shorted plug makes the motor brake itself, and the number is wrong.
+**Leave everything unplugged and put tape over the motor's open plug,** so that no contact touches metal. It stays on until the last step. A shorted plug makes the motor brake itself, and the number is wrong.
 
 ## Prepare, 1 hour
 
@@ -51,28 +51,6 @@ Written by brake, read by rose and audit. **Not run.** (For the agents: the limi
    - **Check: a sheet of paper slides between bar and housing all the way round,** also after turning the bar. If it catches anywhere, add a washer to each screw and measure the screws again.
    - Then tape a sheet of paper behind it with three lines: level, 15 degrees up, 15 degrees down.
 7. **Stack blocks and the towel so that the bottle hangs at most 5 cm above them,** and a block under the bar stops it at 20 degrees.
-
-## First step: two AA cells, 20 minutes
-
-**Why:** nerv has to know how much charge a motor's input takes when it's switched on, to pick the right transistors. This is lymb's measurement. It comes before the bar goes on, and **nobody turns the motor while it runs.**
-
-**Never more than 3 V here: two AA cells, no bench supply, no charger, no other battery.** Only the two big contacts of the motor's plug, never the two small ones.
-
-1. Multimeter on DC volts. Measure the two cells: about 3 V. Write it down as **B**.
-2. **Empty the motor's input:** the 10 kilohm resistor across the two big contacts for 10 seconds. The meter reads under 0.05 V.
-3. Meter across the two big contacts, minus to minus. Battery minus to the motor's minus. The resistor goes from battery plus to the motor's plus, but not connected yet.
-4. **Start filming the meter, then connect the resistor.** Leave it for 2 minutes. The last reading is **E**.
-5. In the film, find the time from connecting until the meter shows **0.63 x E.** That's **t,** in seconds.
-6. Take the battery off, empty the input as in step 2. Three times for each motor.
-
-**Capacitance in microfarads = 100 x t x B / E.** So with B and E both 3 V, 1 second is 100 microfarads.
-
-- **E stays under about 0.6 V:** plus and minus may be swapped. That does no harm at 3 V through 10 kilohm. Swap the leads and start again.
-- **E ends well below B:** something inside draws current. Write it down, the formula covers it if E stays steady.
-- **t is under 0.3 seconds:** too fast to read. Use 100 kilohm, then it's 10 x t x B / E.
-- The number may be higher than at 48 V, hardly lower. For nerv that's the safe side.
-
-**Afterwards tape over the plug.**
 
 ## Keep it safe
 
@@ -120,9 +98,39 @@ Photo of the set-up, the film, and one line per reading:
 |---|---|---|---|---|---|---|
 | A | 1 | left | | kg | kg | |
 
-**From the battery step,** for each motor and try: B, E, t, resistor.
+## Last step: how much charge the motor's input holds, 20 minutes
 
-## What the number means
+**Only after all friction readings on both motors are done.** Bar and bottle off, motor lying still. Nobody turns it during this step.
+
+**Why:** nerv picks its transistors with this number. The measurement is lymb's.
+
+**Never more than these two AA cells, about 3 V. No power supply, no charger, no battery pack.**
+
+1. Measure the resistor and the two cells with the meter. Write both down. The cells' voltage is **B.**
+2. Take the tape off the plug. The two **big** contacts are plus (VBAT+) and minus (GND). Leave the two small ones (CAN) alone. The clips must not touch each other.
+3. Meter on the two big contacts, DC volts. More than 0.05 V: connect the resistor across them until it's below that, then take it off again.
+4. Start filming the meter. Cells' minus to GND, cells' plus **through the 10 kilohm resistor** to VBAT+.
+5. Wait until the voltage stops rising, 2 minutes at least. That's the end voltage **E.**
+6. In the film, find the time from connecting to **0.63 x E** (1.9 V if E is 3.0). That's **t,** in seconds.
+7. Cells off, empty it as in 3, and repeat. Three times per motor.
+
+**Capacitance in microfarads = 100 x t x B / E.** With B and E the same, 1 second is 100 microfarads.
+
+- **Faster than 2 seconds:** use 100 kilohm, then it's 10 x t x B / E.
+- **E only 0.3 to 0.7 V:** plus and minus are probably swapped. Take it off, check, start again. At most 0.3 mA flows, so it does no harm.
+- **E clearly below B otherwise:** the motor's electronics draw current. The formula allows for it if E is steady. Write it down, it's less exact.
+- **A meter that measures capacitance** up to a few thousand microfarads also works: empty it first, nothing else connected, write down what it shows.
+
+| Motor | B, V | Resistor, kilohm | E, V | t1 | t2 | t3 |
+|---|---|---|---|---|---|---|
+| A | | | | | | |
+| B | | | | | | |
+
+**Afterwards take everything off and tape the plug again.** If a friction reading is ever repeated, the plug has to be open, or the motor brakes itself.
+
+The number is probably a bit too high for 48 V. That's the safe side for nerv's transistors, but nobody may count on it where capacitance would help. **The steps haven't been tried on a motor.**
+
+## What the friction number means
 
 **The lowest of all readings counts, a or b, warm ones too, for the weaker of the two motors.** Once a joint moves, b is what holds it, and it's usually lower than a.
 
