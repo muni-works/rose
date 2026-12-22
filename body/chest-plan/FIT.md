@@ -14,6 +14,24 @@
 
 **122 mm is the pack's fixed height.**
 
+## Direction since 2026-12-22 (Cam): 24 mm deeper, shoulders 10 mm out
+**Not final.** Cam likes the look of this chest. The exact sizes still need Cam's yes, and nobody places parts to them before that. The 24 mm go half to the front, half to the back. Planned on the pack with barriers.
+
+| After tolerances, mm | 5 wider, shoulders 10 out | **8 wider, shoulders 11 out (proposal)** |
+|---|---|---|
+| Closed rail to shoulder motor | 1.7 | 1.2 |
+| Pack's plug, 44 x 19 x 90, beside the pack | **1.6 short** | 1.2 |
+| Brake board, turned: 68 front to back, 80 across, 8 high, behind the strip | 1.2 | 1.2 |
+| Four single capacitors within 35 mm of it | two fit (1.5 and 1.0), two are 0.3 and 0.5 short | all fit, 0.5 to 2.0 |
+| nerv's battery plug to the skin | 0.4 short | 0.3. The front plate has to move about 1 mm forward for the pack, so nerv plans the plug 1 mm further in |
+
+- **7 mm per shoulder isn't enough with barriers.** The clash is sideways, so more depth doesn't help.
+- **The pack's plug isn't picked.** 19 mm is the room we had, not a real plug. Up to about 20 mm wide and 45 long fits at 8 mm wider. Until hart has a plug, the outer width can't be final.
+- **nerv's board may grow 5 mm upward,** kept free here.
+- **gryp's wires** leave the neck hole at x 5 to 23, y 0 to 54, in the 8 mm under the neck plate, in front of the brake board.
+- Not calculated: the new frame's strength, the left rail's heat, wire paths of the capacitors.
+- `fit.ts` still draws the board, the strip, the capacitors and the pack's plug in their old places, so it reports clashes there. The new places come from a separate search.
+
 ## What clashes, whatever the battery's version
 1. **Shoulder motors.** They tilt by 10 degrees, so the lower edge of the back comes to y 53.0 (lymb, from the maker's drawing), not 58 as the old plan's straight boxes said. It goes through the rail, 1 mm into the blower's box, and leaves 1.0 mm to the pack on the right. A motor that can get hot shouldn't sit that close to the cells.
    - **3 mm further out on each side:** 4 mm to the pack, 2 to the blower, and the rail still needs an opening.
