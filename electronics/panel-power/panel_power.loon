@@ -3,7 +3,7 @@
 ;; "OPEN" in a value = type, value or land not confirmed. Build: ./build.sh
 ;;
 ;; F4 (fuse), the diode against a reversed pack and R339 (4.7 ohm) sit on nerv at VIN_F, ahead of J1.
-;; Net names: +48V_IN (J1) -> +48V_S (behind the shunt) -> +48V_M (module in)
+;; Net names: +48V_IN (J1) -> +48V_P (behind Q4) -> +48V_S (behind the shunt) -> +48V_M (module in)
 ;;            +5V_RAW (module out, crowbar) -> +5V_MID (between the two 5 V chips) -> +5V_PANEL (J4)
 ;; GND48 and GND5 are two grounds. They meet only through R14 and C10. Neither may touch the tray.
 
@@ -36,19 +36,35 @@
 [flag "PF2" "GND48"]
 
 
+;; ==== switch-off by heat: everything on this board and in the module's tray hangs behind Q4 ====
+;; PROPOSED: yes from the coordinator 2026-12-22, audit has not judged it yet.
+;; TF1 and TF2 sit in this tray, TF3 and TF4 in the module's tray, in series on J5's wires. Any of them opens at 89 to 95 C, or its wire breaks: Q4 off for good.
+;; Gate to source: 5.0 V at 27.8 V, 10.5 at 58.1, 17.1 in the 95 V surge (20 allowed).
+;; OPEN: an opened thermal fuse has to keep at least 0.16 Mohm while hot (0.75 V at Q4's gate at 58 V). SCHOTT's drawing has to state it.
+;; A shorted Q4 stays hidden: service check in LAYOUT_NOTES.md, with J5's plug.
+[part "Q4" "Transistor_FET:Q_PMOS_GDS" "DMP10H400SK3 -100V (switch-off by heat) OPEN" DPAK #["1" "TS_G" "2" "+48V_P" "3" "+48V_IN"]]
+[r "R7" "2.2k 1% (Q4 gate to source)" R0603 "TS_G" "+48V_IN"]
+[r "R16" "10k 1% 1206 0.5W (Q4 gate, 0.23 W at 58 V)" R1206 "TS_G" "TF_1"]
+[part "TF1" "Device:Fuse" "SCHOTT SM092A (thermal, this tray, 1 of 2) OPEN" WIRES #["1" "TF_1" "2" "TF_2"]]
+[part "TF2" "Device:Fuse" "SCHOTT SM092A (thermal, this tray, 2 of 2) OPEN" WIRES #["1" "TF_2" "2" "TF_3"]]
+;; Three contacts, the middle one empty: fits neither J1 nor J4.
+[part "J5" "Connector_Generic:Conn_01x03" "Molex Nano-Fit 105313-xx03 (to TF3 and TF4 in series, 2 x SCHOTT SM092A in the module's tray) OPEN" "Connector_Molex:Molex_Nano-Fit_105313-xx03_1x03_P2.50mm_Horizontal"
+  #["1" "TF_3" "3" "GND48"]]
+
+
 ;; ==== clamp, for short surges only ====
 ;; Version C (coordinator, audit, nerv 2026-12-22): the tap sits on nerv's VIN_F, the pack's side of its ideal diode. At most 58.1 V for good,
 ;; 95 V for 20 us. The lasting 94 V of a dead brake board don't get here. The diode against a reversed pack sits beside F4 on nerv.
-[part "D3" "Device:D_TVS" "SMCJ58A (cathode on pad 1)" "Diode_SMD:D_SMC" #["1" "+48V_IN" "2" "GND48"]]
+[part "D3" "Device:D_TVS" "SMCJ58A (cathode on pad 1)" "Diode_SMD:D_SMC" #["1" "+48V_P" "2" "GND48"]]
 
 
 ;; ==== 48 V limiter: off and latched above 0.165 to 0.206 A ====
 ;; 45 to 55 mV over 0.27 ohm. Latch opens only when the supply falls below about 8 V, because EN hangs on VREF.
 [part "U1" "panel_power:TPS2490" "TPS2490DGSR" "Package_SO:VSSOP-10_3x3mm_P0.5mm"
-  #["1" "LIM_EN" "2" "LIM_VREF" "3" "LIM_PROG" "4" "LIM_TMR" "5" "GND48" "7" "+48V_M" "8" "LIM_GATE" "9" "+48V_S" "10" "+48V_IN"]]
-[c "C1" "100n 100V X7R (U1 supply, right at R2)" C0603 "+48V_IN" "GND48"]
+  #["1" "LIM_EN" "2" "LIM_VREF" "3" "LIM_PROG" "4" "LIM_TMR" "5" "GND48" "7" "+48V_M" "8" "LIM_GATE" "9" "+48V_S" "10" "+48V_P"]]
+[c "C1" "100n 100V X7R (U1 supply, right at R2)" C0603 "+48V_P" "GND48"]
 ;; Sense lines short, straight from the pads of R2.
-[r "R2" "0.27 1% 0.25W (current limit)" R1206 "+48V_IN" "+48V_S"]
+[r "R2" "0.27 1% 0.25W (current limit)" R1206 "+48V_P" "+48V_S"]
 ;; Start delay 1.0 to 2.6 s: 1.35 V reached from 4 V. An answer within 0.6 s of nerv's processor start (about 0.3 s after the 48 V) means Q2 is shorted.
 ;; Bench: does VREF run while EN is low? TI only says it is up once the supply is.
 [r "R3" "470k 1% (start delay)" R0402 "LIM_VREF" "LIM_EN"]
@@ -59,13 +75,9 @@
 ;; 4 V at 15 to 34 uA: 11 to 27 ms in the limit, then off for good. PROVISIONAL, same run.
 [c "C3" "100n 16V X7R (time in the limit)" C0402 "LIM_TMR" "GND48"]
 [part "Q2" "Transistor_FET:Q_NMOS_GDS" "FQD12N20L 200V (limiter)" DPAK #["1" "Q2_G" "2" "+48V_S" "3" "+48V_M"]]
-[r "R6" "10 (Q2 gate)" R0402 "LIM_GATE" "TF_A"]
-;; Thermal fuse on the module's case, in the gate wire, soldered in with two wires. Opens once: Q2 off for good.
-;; OPEN: how well it insulates while hot. With 1M, less than about 30 Mohm could keep Q2 half on.
-[part "J5" "Connector_Generic:Conn_01x02" "thermal fuse Microtemp G4 128C (on the module) OPEN" WIRES #["1" "TF_A" "2" "Q2_G"]]
-;; Both on Q2's side of the thermal fuse. D4: gate at most 8 V above the source (audit).
+[r "R6" "10 (Q2 gate)" R0402 "LIM_GATE" "Q2_G"]
+;; D4: gate at most 8 V above the source (audit).
 ;; In the 95 V, 20 us surge U1's gate pin sees up to 88 of its 100 V, by hand. multisim runs that case before any layout.
-[r "R7" "1M (Q2 off when the thermal fuse is open)" R0402 "Q2_G" "+48V_M"]
 [zener "D4" "7.5V SOD-123 (Q2 gate to source) OPEN" "Q2_G" "+48V_M"]
 
 
