@@ -29,6 +29,7 @@ Space per side on the mini for a loose plug pushed up last, from z 37 to 90, wir
 ## Heat
 
 - **Claim: works up to 30 C. Full power to about 24 C, calculated; some heads step down from about 22 C.** Sizing case: a 35 C room at 25 W, safe but not claimed. The head has no room thermometer. It tells the user whenever it reduces power, not that the room is warm.
+- **Open: warm air from the chest.** rose plans a blower whose air goes up past the neck, about 2 CFM. The head's intake is right there and draws only about 2.5 CFM, and all figures here assume room air. If most of it were 5 C warmer than the room, everything in the head would be about 4 C warmer and full power would hold to about 20 C instead of 24. Asked rose for the temperature and another way out for the air.
 - **Steps by the hottest cell** (three sensors: the cell beside the motor in each leg, and the middle one). With nogn and hart, calculated, not measured:
 
 | Hottest cell | Head does | Whole head | Back up at |
