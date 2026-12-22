@@ -78,6 +78,22 @@ Heights from the chuk's top face, up is plus.
 | Chin at its lowest, every nod | about +27 mm | skul |
 | Weight above the chuk | about 1.3 kg, of it 0.95 nodding | skul, estimate |
 | Balance of the nodding part | 8 mm behind the neck axis, 26 above the nod axis | skul, estimate |
-| Chuk: outer size, screws, height, which way the wires go | **open** | gryp |
+| Chuk, ring you see | about 66 mm across, 78 if the contacts don't fit inside the ring | gryp, estimate |
+| Chuk's fixed half in torso or base | about 78 mm across with screws and latch, from 0 to about -20 mm | gryp, estimate |
+| Screws of the fixed half | 6x M3 on about r 36, may move to front and back only | gryp, estimate |
+| Turn motor's lower end | about -22 mm with a DM-J3507 (proposed), -28 with the EL05, plus about 3 for wires | gryp, estimate |
+| Lock | latch and claws in torso or base, the neck has only lugs and flat pads. Holds without power | gryp |
+| Wires below the chuk | come out at about r 27, -20 to -28 mm, direction free | gryp, estimate |
+| Loads in a fall, 20 g | 25 Nm at the chuk, 5 Nm at the nod axis | skul, rough |
+| 100 N pulled | 16 Nm at the chuk (at the crown), 10 Nm at the nod axis (at the chin) | skul, rough |
 | Heat of three motors close together | **open** | rose |
 | Does the neck motor block the gas path or a barrier? | **open** | hart |
+
+**Chuk, first figures (gryp, by hand, nothing drawn or tested):**
+- **Width against the shoulders is open.** 78 mm across is more than the 50 mm plus 7 of air on each side. If the shoulder motors reach that high, screws and latch have to go to the front and back, and even the 66 mm ring may be too wide.
+- **A motor can pass through the middle, but not the EL05 as it is:** its plug sticks out to r 33, right where the chuk's ring goes. The Damiao DM-J3507 (48 V version, 46 x 37.9 mm, 150 g) has no plug sticking out of its side. Its limit is 54 V, nerv has to check that. Price and stock not confirmed.
+- **In a 20 g fall the worst of the three lugs carries about 380 N.** That's 33 MPa in the lug and 59 in the wall beside it, no problem in aluminium. A printed chuk isn't enough for that. The worst screw gets about 145 N, so the plate under it needs metal or proper inserts.
+- **The turn motor must not carry those 25 Nm.** The maker gives no rating for its output bearing. The neck needs its own bearing round the post: with two bearings 12 mm apart, each one gets about 2,100 N. Room for that isn't in the neck yet.
+- **Wires:** 16 contacts, as planned before: 48 V and ground for the head, both again for the neck motors, CAN, the network pair, two seat contacts, EN and STOP. The nod motor needs no contacts of its own, it shares the turn motor's supply and CAN. nerv has to confirm that.
+- **Above the chuk only flat strips fit past the motor,** and the turn needs a coil about 5 mm high above it. That's why the motor sits lower than the -17 mm in skul's sketch, and the desk base needs about 28 mm of height instead of 23, or the neck 5 mm more.
+- **Seeing whether it's locked:** a mark that lines up only in the locked position, and power only comes on once it's locked. Not drawn.
