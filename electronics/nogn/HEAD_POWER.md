@@ -315,25 +315,61 @@ Calculated for the mini's P28A with guessed resistances for aged cells, nothing 
 
 **Open requirement, no owner yet (coordinator):** the walking work must run in the 20 W mode, measured on a real module, before the robot walks without the overhead support. If it needs 25 W, charging, cameras or speakers have to be held back while walking.
 
-### Second charging stop (proposal, not drawn)
+### Second charging stop
 
-The heartbeat chip was to do this. It now sits on the second board, and all 26 contacts of the cable are taken. Proposal: the latch chip `U36` on the main board.
+**Drawn 2026-12-22 (coordinator, audit). Not placed, not read by the audit, its program not written, nothing measured.** Charging stays off in hardware: `R847`, `R913` and now `R1062` aren't fitted.
 
-| | First stop, drawn | Second stop, proposed |
+| | First stop | Second stop |
 |---|---|---|
-| decides | the computer, with pack data it has checked | `U36`, reads the pack's data line itself |
-| signal | toggle through `U34`, "on" through `U35` | level from pin 12 (PA5), pulled low |
+| decides | the computer, with pack data it has checked | the latch chip `U36`, reads the pack's data line itself (`R1073`, pin 5) |
+| signal | toggle through `U34`, "on" through `U35` | level from pin 12, `R1063` holds it low |
 | supply | `CHG_1V8`, from +3V3 | `LATCH_3V` |
-| switches | `U19` | a second TPS259474L ahead of `U19`, in series |
-| computer hangs | toggle stops, off after 0.1 s | goes on checking by itself |
-| shorted switch | `U19` shorted: the second one opens | the second one shorted: `U19` opens |
+| switch | `U19` | `U48`, the same type, ahead of `U19` in series |
+| limit in hardware | 0.43 to 0.58 A, 2.31 to 2.89 A once the computer asks for it (`CHG_FAST_1V8`, `Q68`) | 2.31 to 2.89 A, fixed |
+| program hangs | toggle stops, off after 0.1 s | watchdog resets the chip in 8 ms, its pin lets go, off |
+| shorted switch | `U19` shorted: `U48` opens | `U48` shorted: `U19` opens |
 
-- **`U36` allows charging only with** valid pack data at most 1 s old that ask for it, no `stop`, and current seen. No current for 10 ms: off (hart's condition for the live contact). 65 minutes on a low cell: off. After a `stop` with 0x80 only the pack's button.
-- **Pins:** 5 (PA1) receives on UART1, and `LATCH_TX` on pin 4 uses the same one, so both run at 9600 baud. 10 (PA3) reads a comparator on the new switch's current output: "current flows" over about 0.15 A. 12 (PA5) switches. All three are free today.
-- **0.5 A first:** the new switch starts with `U19`'s limit resistor at the 0.5 A step, and the computer raises it. `U36` has no pin left for that.
-- **What both share:** the pack's data line and its two protection parts, the charge supply, `F1`. A dead data line stops both. A data line can't start both by itself: every frame has a checksum and has to change. The surge clamp `D12` protects both switches from USB-C: over 28 V both could short. That stays with `F1` and the pack's own charge switch.
-- **Test at the start of each charge:** each switch off once, the current has to go to zero.
-- **Cost [E]:** one 2 × 2 mm switch, one comparator, about 12 small parts, 0.09 V at 2 A.
+**Highest current whatever a program does: 2.89 A [C].** hart still has to say whether the pack accepts that at worst.
+
+**Rules for `U36`'s program:**
+- Closed only with valid pack data at most 1 s old that allow charging, no `stop`, and the pack's current, voltage and temperature inside `U36`'s own limits. A wrong checksum, a frame that doesn't change, a dead line, no program: open.
+- No current for 10 ms: open (hart's condition for the live contact). 65 minutes on a low cell: open. After a `stop` with 0x80 only the pack's button.
+- **The charging code can't hold up the shutdown latch:** the latch's rules run first in every pass, the charging step has a fixed length and no waiting. If the pass takes too long, the wave leaves its window and the head goes off.
+
+**"Current flows":** `U49` compares both switches' current outputs with 40 mV: over 0.12 to 0.3 A, or 0.03 to 0.06 A while `U19` is at its 0.5 A step **[C]**. TI gives the output's accuracy only from 0.5 A up. **So the computer goes back to the 0.5 A step before the charge current falls under 0.4 A,** or `U36` stops too early at the end of a charge.
+
+**Test at the start of every charge,** at the 0.5 A step, with a pack that takes current. Neither switch can hide its own fault, because the other one's current output shows it:
+1. Both on: current. Otherwise the sensor or the pack is at fault, no charging.
+2. `U48` off, `U19` on: no current within 10 ms, or `U48` is shorted.
+3. `U48` on, `U19` off: no current within 10 ms, or `U19` is shorted.
+
+A failed test: both off, the head says so, only a person starts it again. **Not found:** a comparator that always says "current". Step 2 and 3 then fail too, so that ends in "off".
+
+**What both share:** the pack's data line with its protection parts, the charge supply, `F1`, `D12` and the switch type. A dead data line stops both. **Over 28 V from USB-C both may short.** Then only `F1` and the pack's own charge switch are left; hart is asked what they take. Without USB-C charging that surge can't happen.
+
+**The wake current** (12 to 20 mA through `R914`) still passes `U48`: a sleeping pack sends no data, so `U36` could never allow it.
+
+**Module pin 120 (CAM1_PWDN) for `CHG_FAST_1V8`:** its state at boot isn't checked. High at boot only means the 2.31 to 2.89 A limit, not that charging starts.
+
+**Space:** 73 mm² of courtyards (measured in the export), about 110 mm² with routing at the usual factor of 1.5 **[E]**. With `U49` in the 2 × 2 mm package and a smaller `Q68` about 58 and 87 mm². Nothing on the board is placed for charging yet, so nothing that is already routed has to move. `U48`, `F1` and `U19` belong in one row at the pack leads, `U49` beside them.
+
+## If the SSD fails
+
+**Assumption: Advantech SQFlash 730-D, M.2 2230 (coordinator, 2026-12-22).** 3.3 V ± 5 %, 1.6 A. It may die if `U7` fails (`SAFETY_LATCH.md`).
+
+- **A short in the SSD:** `U46` limits at 3.96 to 4.84 A **[D]** and opens after about 1.8 ms, or at once from twice that. It stays open. The 12 V side sees at most about 20 W for that time. If `U46` is stuck as well, `U7`'s own current limit is left.
+- **Nothing downstream hangs on that supply:** the latch chip, the comparator, the heartbeat chip, both CAN chips and ESTOP have other supplies.
+- **Not shown:** what a dying SSD does to the module's PCIe pins. If it takes the module down, that is the first row below.
+
+| What the module does then | Who notices | After | Then |
+|---|---|---|---|
+| hangs, resets or its control loop stops | heartbeat chip `U37`: the loop's counter doesn't change | ESTOP to stop at 40 ms, message at about 41 ms | nerv acts at 50 ms, first motor command at about 58 ms (nerv, calculated) |
+| `U37` or the cable gone too | nerv, by silence | 50 ms | the same |
+| control loop runs on from memory, disk gone | **nobody outside the module** | | the head's software has to notice it, finish the step and sit |
+
+- **Nothing on this board is needed for the sit.** nerv plays the stored sit by itself.
+- **But only with the feet side by side and upright.** From a half step or on one leg nerv can only damp, and the robot falls (nerv's `FIRMWARE.md`, rose's simulation). That holds for every way the head can stop, not only for the SSD. So walking stays under the overhead support.
+- **For the head's software (no owner yet):** the control loop runs from locked memory and never waits for the disk. A disk error or a write that takes over 1 s ends walking and starts the normal sit.
 
 ## Head pack connector `J12`
 

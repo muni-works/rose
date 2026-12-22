@@ -67,7 +67,7 @@ impl Chip {
     pub fn hold48(&self) -> bool { self.hold || self.soft || self.capped }
     /// Only the lasting one: message and memory.
     pub fn held(&self) -> bool { self.hold || self.capped }
-    /// Its own text: "48 V came and went ten times in an hour. Running on the battery. Check the neck contacts, then press the pack's button".
+    /// Its own text: "48 V or 12 V came and went ten times in an hour. Running on the battery. Check the neck contacts, then press the pack's button".
     pub fn capped(&self) -> bool { self.capped }
 
     /// The trip test failed: same as above, with its own text, "over-voltage protection failed its test".
@@ -102,7 +102,7 @@ impl Chip {
         if self.kept && backp { self.kept = false; self.why = Why::Memory }
         if self.off && matches!(self.why, Why::Over | Why::NoRail | Why::Starts) { return (false, self.cuts >= 2) }
         for a in self.long.iter_mut() { *a = (*a + STEP).min(HOUR) }
-        if backp { self.capped = false; self.long = [HOUR; TEN] } else if long && i.pack { self.long.rotate_right(1); self.long[0] = 0 } // newest first
+        if backp { self.capped = false; self.long = [HOUR; TEN] } else if long && i.pack { self.long.rotate_right(1); self.long[0] = 0 } // newest first. Converter failures count here too, see below
         if !i.v48 && i.pack && self.long[TEN - 1] < HOUR { self.capped = true } // set while 48 V is away, so there is no eleventh closing
         if long || backp { self.dips = 0; self.hold = false; self.n12 = 0; self.t12 = 0; self.falls = 0 }
         // each return of 48 V closes Q44 once. The count only goes back after V12 was there for SETTLE
@@ -112,7 +112,9 @@ impl Chip {
             // V12 gone while 48 V isn't surely there: Q44 stays open until the reading says "there", so every closing is counted (audit)
             if i.v48 { self.soft &= i.untested } else if !i.v12 { self.soft = true }
             // a converter that starts and fails again (audit, falls.patch): V12 goes after SETTLE while 48 V stays. Shorter ones are in n12 already, and V12 may still be draining when a loose contact returns
-            if self.ok12 >= SETTLE && self.p48 && i.v48 && !i.v12 { self.falls = (self.falls + 1).min(FLICKS) }
+            if self.ok12 >= SETTLE && self.p48 && i.v48 && !i.v12 { self.falls = (self.falls + 1).min(FLICKS);
+                // one that runs over GOOD12 each time clears `falls`: ten in an hour, together with the gaps over LONG, and 48 V stays off at once (coordinator)
+                self.long.rotate_right(1); self.long[0] = 0; if self.long[TEN - 1] < HOUR { self.capped = true } }
             self.ok12 = if i.v48 && i.v12 { (self.ok12 + STEP).min(GOOD12) } else { 0 }; self.t12 = if i.v48 && !i.v12 { self.t12 + STEP } else if !i.v48 || self.ok12 >= SETTLE { 0 } else { self.t12 }; // a converter that keeps restarting for less than SETTLE adds up (audit, t12.patch)
             if self.ok12 >= SETTLE { self.n12 = 0 } if self.ok12 >= GOOD12 { self.falls = 0 }
             if self.falls >= FLICKS || self.n12 >= FLICKS || self.t12 >= DIP_START { self.hold = true }

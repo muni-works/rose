@@ -108,7 +108,7 @@ skul accepts that at the front spot.
 
 **Holder (skul):** two plastic rails on the long edges, z 96 and z 126, 40 mm each. 2 mm free of parts and copper on both sides there, and 5 mm along the middle of the y 22 edge for a clip. Cable connector on the y -18 edge. Signal plug near y -15, about 5 mm above the lower edge, facing the face, 3.4 mm high at most.
 
-**Mini, since 2026-12-22 (skul):** main board 1 mm lower, x_n = z − 46.5. Second board z 94.5 to 124.5, x 12 to 21, y −18 to 22. Both cable connectors have their middle at z 104.5, x_n 58.0. Rails: the lower one z 91.5 to 94.5, the upper one to 126.5. Nothing of the plug or its wires below z 94.5. The full-size head has x_n = z − 68.
+**Mini, since 2026-12-22 (skul):** main board 1 mm lower, x_n = z − 46.5. Second board z 94.5 to 124.5, x 12 to 21, y −18 to 22. Both cable connectors have their middle at z 104.5, x_n 58.0. Rails: the lower one z 91.5 to 94.5, the upper one to 126.5. Nothing of the plug or its wires below z 94.5. **Cable connector: on the +x face if its type and contacts allow it** (skul: the latch can then be reached with the battery in). The signal plug then has to move along the lower edge, clear of the connector. On the battery side the latch can only be reached with the battery out. skul keeps the rail open there on both sides. The full-size head has x_n = z − 68.
 
 ## Bridge results
 

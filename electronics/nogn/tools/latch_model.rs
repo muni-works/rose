@@ -347,6 +347,15 @@ fn main() {
         ok("good Q15: passes and Q44 closes", good); ok("shorted Q15: Q44 never closes, held off and said so", bad); ok("the pulse can't set the over-voltage latch", !latch);
         let mut q = Q15Live::new(); for t in 0..400 { q.ms(true, t > 9, 0, 12_000, 12_000); } ok("a failed test alone keeps Q44 open too", q.at == Live::Bad && q.busy()); }
 
+    println!("\n## Plug stays in, converter runs for more than a minute and fails, again and again");
+    { let run = |pack: bool, life: u32, dead: u32| { let g = In { v48: true, pack, vsys: true, good: true, sdreq_n: true, v12: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..200 { c.step(g); } let (mut at, mut k0, mut was, mut on) = (Vec::<u32>::new(), 0u32, true, true);
+            for k in 0..216_000u32 { let q = on && !c.hold48(); if q && !was { at.push(k); k0 = k } was = q; let v12 = q && (k - k0) % (life + dead) < life; if q && v12 && k > k0 && (k - k0) % (life + dead) == 0 { at.push(k) }
+                let up = pack || v12; on = c.step(In { v12, vsys: up, good: up, ..g }).0; }
+            (at.iter().enumerate().map(|(i, &t)| at[i..].iter().take_while(|&&u| u - t < 72_000).count()).max().unwrap_or(0), at.len(), c.capped(), on) };
+        let mut fine = true; for life in [1_201u32, 1_300, 2_400, 6_000] { for dead in [1u32, 4, 40] { let (n, all, capped, on) = run(true, life, dead); fine &= n <= 10 && capped && on; if dead == 1 { println!("pack in, runs {} s: {n} new starts of the converter in an hour, {all} in three, then held off: {capped}", life / 20) }
+            let (n, _, _, on) = run(false, life, dead); fine &= n == 0 && !on; } } ok("with a pack ten failures an hour, then 48 V held off. Without one the first failure ends it", fine);
+        let (n, _, capped, on) = run(true, 9_000, 1); println!("pack in, runs 450 s: {n} an hour, held off: {capped}"); ok("eight an hour: allowed, as with gaps", n <= 9 && !capped && on); }
+
     println!("\n## Failed starts without a pack, counted in flash");
     { let mut seed = 7u64; let mut rnd = move || { seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17; seed };
         // cut: the power goes during this operation (0, 1, 2), then random bits are done. Returns false if it was cut

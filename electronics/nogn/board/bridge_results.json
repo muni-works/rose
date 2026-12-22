@@ -1,7 +1,7 @@
 {
  "U1": {
   "value": "Jetson Orin Nano/NX module (BYO)",
-  "ends": "VMOD (VDD_IN) | ALS_INT_1V8 (GPIO10), CAM0_CK_N (CSI1_CLK_N), CAM0_CK_P (CSI1_CLK_P), CAM0_D0_N (CSI0_D0_N), CAM0_D0_P (CSI0_D0_P), CAM0_D1_N (CSI0_D1_N), CAM0_D1_P (CSI0_D1_P), CAM0_SCL (CAM_I2C_SCL), CAM0_SDA (CAM_I2C_SDA), CAM1_CK_N (CSI2_CLK_N), CAM1_CK_P (CSI2_CLK_P), CAM1_D0_N (CSI2_D0_N), CAM1_D0_P (CSI2_D0_P), CAM1_D1_N (CSI2_D1_N), CAM1_D1_P (CSI2_D1_P), CAM_FSYNC_1V8 (GPIO01/CLK), CAN_RX (CAN_RX), CAN_TX (CAN_TX), CHG_ON_1V8 (GPIO13/PWM), CHG_PG_1V8 (GPIO14/PWM), CHG_TOG (GPIO06), DBG_RX (UART2_RXD), DBG_TX (UART2_TXD), DESER_PWDN_1V8 (GPIO12/PWM), DOCK_OFF (GPIO04), ESTOP_TOG (USB_VBUS_EN0/GPIO00), FAN_PWM_1V8 (GPIO07/PWM), FAN_TACH (Fan_Tach/GPIO08), FORCE_REC (FORCE_RECOVERY~), HB_COUNT_1V8 (UART1_TXD), HDQ_1V8 (UART0_RXD, GPIO09/AUD_MCLK), HUB_UP_DN (USB1_D_N), HUB_UP_DP (USB1_D_P), I2S_DOUT (I2S0_DOUT), I2S_FS (I2S0_FS), I2S_SCLK (I2S0_SCLK), IMU_INT_1V8 (GPIO02), LATCH_TX (UART1_RXD), MUTE_STATUS (GPIO03), PACK_TX (UART0_TXD), PCIE1_CLKREQ (PCIE1_CLKREQ~), PCIE1_CLK_N (PCIE1_CLK_N), PCIE1_CLK_P (PCIE1_CLK_P), PCIE1_RST (PCIE1_RST~), PCIE1_RX_N (PCIE1_RX0_N), PCIE1_RX_P (PCIE1_RX0_P), PCIE1_TX_N (PCIE1_TX0_N), PCIE1_TX_P (PCIE1_TX0_P), PCIE_CLKREQ (PCIE0_CLKREQ~), PCIE_CLK_N (PCIE0_CLK_N), PCIE_CLK_P (PCIE0_CLK_P), PCIE_RST (PCIE0_RST~), PCIE_RX0_N (PCIE0_RX0_N), PCIE_RX0_P (PCIE0_RX0_P), PCIE_RX1_N (PCIE0_RX1_N), PCIE_RX1_P (PCIE0_RX1_P), PCIE_RX2_N (PCIE0_RX2_N), PCIE_RX2_P (PCIE0_RX2_P), PCIE_RX3_N (PCIE0_RX3_N), PCIE_RX3_P (PCIE0_RX3_P), PCIE_TX0_N (PCIE0_TX0_N), PCIE_TX0_P (PCIE0_TX0_P), PCIE_TX1_N (PCIE0_TX1_N), PCIE_TX1_P (PCIE0_TX1_P), PCIE_TX2_N (PCIE0_TX2_N), PCIE_TX2_P (PCIE0_TX2_P), PCIE_TX3_N (PCIE0_TX3_N), PCIE_TX3_P (PCIE0_TX3_P), PCIE_WAKE (PCIE_WAKE~), PD_IRQ (GPIO05), PD_SCL (I2C1_SCL), PD_SDA (I2C1_SDA), PMIC_BBAT (PMIC_BBAT), POWER_EN (POWER_EN), PRIV_LED_1V8 (GPIO11/CLK), SHUTDOWN_REQ (SHUTDOWN_REQ~), TRIP_OK_1V8 (SPI0_CS1~), USBC_DN (USB0_D_N), USBC_DP (USB0_D_P)",
+  "ends": "VMOD (VDD_IN) | ALS_INT_1V8 (GPIO10), CAM0_CK_N (CSI1_CLK_N), CAM0_CK_P (CSI1_CLK_P), CAM0_D0_N (CSI0_D0_N), CAM0_D0_P (CSI0_D0_P), CAM0_D1_N (CSI0_D1_N), CAM0_D1_P (CSI0_D1_P), CAM0_SCL (CAM_I2C_SCL), CAM0_SDA (CAM_I2C_SDA), CAM1_CK_N (CSI2_CLK_N), CAM1_CK_P (CSI2_CLK_P), CAM1_D0_N (CSI2_D0_N), CAM1_D0_P (CSI2_D0_P), CAM1_D1_N (CSI2_D1_N), CAM1_D1_P (CSI2_D1_P), CAM_FSYNC_1V8 (GPIO01/CLK), CAN_RX (CAN_RX), CAN_TX (CAN_TX), CHG_FAST_1V8 (CAM1_PWDN), CHG_ON_1V8 (GPIO13/PWM), CHG_PG_1V8 (GPIO14/PWM), CHG_TOG (GPIO06), DBG_RX (UART2_RXD), DBG_TX (UART2_TXD), DESER_PWDN_1V8 (GPIO12/PWM), DOCK_OFF (GPIO04), ESTOP_TOG (USB_VBUS_EN0/GPIO00), FAN_PWM_1V8 (GPIO07/PWM), FAN_TACH (Fan_Tach/GPIO08), FORCE_REC (FORCE_RECOVERY~), HB_COUNT_1V8 (UART1_TXD), HDQ_1V8 (UART0_RXD, GPIO09/AUD_MCLK), HUB_UP_DN (USB1_D_N), HUB_UP_DP (USB1_D_P), I2S_DOUT (I2S0_DOUT), I2S_FS (I2S0_FS), I2S_SCLK (I2S0_SCLK), IMU_INT_1V8 (GPIO02), LATCH_TX (UART1_RXD), MUTE_STATUS (GPIO03), PACK_TX (UART0_TXD), PCIE1_CLKREQ (PCIE1_CLKREQ~), PCIE1_CLK_N (PCIE1_CLK_N), PCIE1_CLK_P (PCIE1_CLK_P), PCIE1_RST (PCIE1_RST~), PCIE1_RX_N (PCIE1_RX0_N), PCIE1_RX_P (PCIE1_RX0_P), PCIE1_TX_N (PCIE1_TX0_N), PCIE1_TX_P (PCIE1_TX0_P), PCIE_CLKREQ (PCIE0_CLKREQ~), PCIE_CLK_N (PCIE0_CLK_N), PCIE_CLK_P (PCIE0_CLK_P), PCIE_RST (PCIE0_RST~), PCIE_RX0_N (PCIE0_RX0_N), PCIE_RX0_P (PCIE0_RX0_P), PCIE_RX1_N (PCIE0_RX1_N), PCIE_RX1_P (PCIE0_RX1_P), PCIE_RX2_N (PCIE0_RX2_N), PCIE_RX2_P (PCIE0_RX2_P), PCIE_RX3_N (PCIE0_RX3_N), PCIE_RX3_P (PCIE0_RX3_P), PCIE_TX0_N (PCIE0_TX0_N), PCIE_TX0_P (PCIE0_TX0_P), PCIE_TX1_N (PCIE0_TX1_N), PCIE_TX1_P (PCIE0_TX1_P), PCIE_TX2_N (PCIE0_TX2_N), PCIE_TX2_P (PCIE0_TX2_P), PCIE_TX3_N (PCIE0_TX3_N), PCIE_TX3_P (PCIE0_TX3_P), PCIE_WAKE (PCIE_WAKE~), PD_IRQ (GPIO05), PD_SCL (I2C1_SCL), PD_SDA (I2C1_SDA), PMIC_BBAT (PMIC_BBAT), POWER_EN (POWER_EN), PRIV_LED_1V8 (GPIO11/CLK), SHUTDOWN_REQ (SHUTDOWN_REQ~), TRIP_OK_1V8 (SPI0_CS1~), USBC_DN (USB0_D_N), USBC_DP (USB0_D_P)",
   "by": "nogn",
   "safe": false,
   "why": "VMOD on one of its signal pins kills the module, which can neither hold ESTOP at run (Q59 needs U37) nor stop the temperature cut or the latch chip. U36 hangs on it only through 1M (R953) and U37 through U38 to U40. A dying chip can then lift a logic supply. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V."
@@ -379,14 +379,14 @@
  },
  "U19": {
   "value": "TPS259474LRPWR",
-  "ends": "CHG_SW (OUT), CHG_VIN (IN) | CHG_DVDT (DVDT), CHG_EN (EN/UVLO), CHG_ILM (ILM), CHG_ITMR (ITIMER), CHG_OVLO (OVLO), CHG_PGTH (PGTH), CHG_PG_1V8 (PG)",
+  "ends": "CHG_MID (IN), CHG_SW (OUT) | CHG_DVDT (DVDT), CHG_EN (EN/UVLO), CHG_ILM (ILM), CHG_ITMR (ITIMER), CHG_OVLO (OVLO), CHG_PGTH (PGTH), CHG_PG_1V8 (PG)",
   "by": "nogn",
   "safe": false,
-  "why": "VIN to OUT: the charge contact is live all the time, only F1 limits it. VIN to PG: 20 V on a module input. The coordinator's 10 ms stop doesn't work then. Both power cuts still do."
+  "why": "VIN to OUT: U48 ahead of it now opens, and the test at every charge start finds it. Drawn, its program is not written and the audit has not read it. VIN to PG: 20 V on a module input. Both power cuts still work."
  },
  "R841": {
   "value": "90.9k 1%",
-  "ends": "CHG_VIN (~) | CHG_OVLO_A (~)",
+  "ends": "CHG_MID (~) | CHG_OVLO_A (~)",
   "by": "nogn",
   "safe": true,
   "why": "In series with R992. One shorted: 2.0 V on OVLO at 20 V, U19 opens. The pin takes 6 V."
@@ -397,6 +397,20 @@
   "by": "nogn",
   "safe": true,
   "why": "In series with R993. One shorted: 4.1 V on PGTH at 20 V. Only the \"good\" signal comes too early."
+ },
+ "U48": {
+  "value": "TPS259474LRPWR",
+  "ends": "CHG_MID (OUT), CHG_VIN (IN) | CHG2_DVDT (DVDT), CHG2_EN (EN/UVLO), CHG2_ILM (ILM), CHG2_ITMR (ITIMER), CHG2_OVLO (OVLO), CHG2_PG_NC (PG)",
+  "by": "nogn",
+  "safe": true,
+  "why": "IN to OUT: the second charging stop is lost, U19 still switches. U49 reads U19's current output and shows it in the test at every charge start. IN to a low pin: EN takes 6.5 V, OVLO 6.5 V, the switch dies. CHG2_ON then sees up to 20 V through R1062, 4.7k, if that is fitted: U36 dies, no wave, the head goes off."
+ },
+ "R1064": {
+  "value": "90.9k 1%",
+  "ends": "CHG_VIN (~) | CHG2_OVLO_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R1065. One shorted: 2.0 V on OVLO at 20 V, U48 opens."
  },
  "J14": {
   "value": "pack leads: 1-2 VBAT, 3-4 GND, 5 charge, 6 GND, 7 plugged in, 8 data",
