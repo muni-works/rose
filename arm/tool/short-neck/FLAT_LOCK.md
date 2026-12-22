@@ -5,6 +5,12 @@
 
 **Basis (coordinator, 22 December 2026):** disc 22 mm, neck stands on the chest's skin, 0 mm sunk, skin's hole 84 mm. Lock and catch ring at most 40 mm below the plate's top (rose).
 
+**Newer than the sketch (rose):** the neck plate goes 14 mm lower. With the larger bearing its top is 19.5 mm below the skin's top, right under the lip. Lock, lip, skin and shoulder motors keep their places. Depths on this page still count from the old plate, 4.5 mm below the skin's top.
+- The lip becomes a ring of its own that stands on the plate, screwed on from above, with a gap for the latch. Its shape is open.
+- The flange swings through the plate's 80 mm hole with 1.4 mm of air, about 1.9 if it gets 0.5 mm smaller.
+- The latch needs a notch only in the skin, not in the plate.
+- The neck's foot stays at 75 mm across. At 77 only 0.15 mm would be left to the skin in a hard fall.
+
 **It fits, and neither wires nor latch change the neck's shape.**
 
 | | Result |
@@ -22,7 +28,7 @@
 ## Latch: fits
 - One piece that slides straight down by 2.2 mm. Its tongue stands beside a lug, its tab comes up at r 38.5 to 41.5, right beside the foot, 12 mm wide.
 - **Gap in the lip: 16 mm wide instead of 22,** almost through its full height.
-- **Notch in plate and skin at that spot: out to r 45.5, 16 mm wide,** because the tab leans out to r 44.1.
+- **Notch in the skin at that spot: out to r 45.5, 16 mm wide,** because the tab leans out to r 44.1.
 
 ## Strength in a hard fall
 80 Nm, one of three lugs not carrying, straight pull on top. 17-4PH, 1,000 MPa.
@@ -57,4 +63,3 @@
 - **The two switches that feel the neck (hart):** the lugs' gaps are only 3 mm wide now, the old switches don't fit there.
 - The bolt with its coil, beside the lock in the disc.
 - An edge against pulling off, see above.
-- **rose is reworking the neck plate, so the 40 mm of depth may shrink.** Nothing finer gets drawn until that's settled.
