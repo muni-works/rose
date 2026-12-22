@@ -73,8 +73,9 @@ For the controller, when the current has to come down or the arm is jammed (coor
 Do all of these before the arm and the waist ever share a port:
 1. **Limits after power-off:** write `0x700B`, cut the power, restore it, read it back. Each motor type.
 2. **Do the limits hold** in every control mode we use? One motor against a load, commanded past its limit.
-3. **Supply current of one motor** at a few known torques, holding and moving, cold and warm. This replaces the guesses above.
-4. **Supply current of the whole arm** in fast work, in a stall, and jammed against something solid. Log peak, 1 s and 10 s.
+3. **Change the limit while the motor is enabled and loaded.** Does the torque jump or drop out? The manuals don't say.
+4. **Supply current of one motor** at a few known torques, holding and moving, cold and warm. This replaces the guesses above.
+5. **Supply current of the whole arm** in fast work, in a stall, and jammed against something solid. Log peak, 1 s and 10 s.
 
 ## If the arm loses power while holding 0.35 kg
 This applies on any port: how far, how fast and what it can hit is in [MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md#what-the-arm-does-when-it-fires).
