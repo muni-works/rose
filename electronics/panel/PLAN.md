@@ -4,6 +4,8 @@
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
 
+**For the mini** (coordinator, through nerv, 2026-12-22): klik comes off, so **this is the only place with a power button.** Without this board nobody can arm the robot. It's built as planned here, with light and sounder, not a smaller version. nerv's `J5` and its pins stay as they are.
+
 **Decided for the first mini (coordinator): two quiet 5 V blowers, Same Sky CBM-5015BF-035-293-22,** driven by this board, each with its own limiter. Planned with the maker's 0.14 A each. **They don't run on today's nerv.** nerv first needs a converter only for this board, see below. "Fan" below means one of these blowers.
 
 ## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 99c75334)
@@ -133,7 +135,9 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | no light at all | Panel | Switch off. Check the panel's cable | no 5 V, or panel dead |
 | one short flash every 2 s, no long blink | No contact with nerv | Switch off. Check the panel's cable | cable, or nerv not running |
 
-**Switching off, accepted by the coordinator, not programmed:** hold the button for 3 s. The robot puts its feet side by side, sits down, switches the motors off, then the head shuts down. Letting go earlier cancels it. If it can't sit, it holds and calls for help. There's no hard cut after a longer hold; the stop button is there for that. nerv itself stays on until the pack is off. Printed next to the button, proposed: "HOLD 3 S TO SIT DOWN AND SWITCH OFF".
+**Switching off, accepted by the coordinator, not programmed:** hold the button for 3 s. The robot puts its feet side by side, sits down, switches the motors off, then the head shuts down. Letting go earlier cancels it. If it can't sit, it holds and calls for help. There's no hard cut after a longer hold; the stop button is there for that. nerv itself stays on until the pack is off. Text next to the button, proposed: "HOLD 3 S TO SIT DOWN AND SWITCH OFF". **Not on the panel before nerv's firmware can do it, or covered until then** (nerv, 2026-12-22).
+
+**Until then, "switch off" means, everywhere on this panel and its label:** lower the robot into its support, press stop, then switch off the pack. In that order, because the stop button drops the robot. The label needs this text for the first runs.
 
 **A short press while the motors are enabled must do nothing** (coordinator). nerv has drawn the circuit for it: then a press does nothing, even with a brake board fault or the pack above 51.8 V. **Drawn in nerv `6d532348`, signed by audit on paper (`11e4c4d8`), not tested.** It ignores a press only while both stop latches are armed. On the board as it was before, a press with a brake board fault stops the robot at once and it drops. So until the bench has shown it (nerv's test 30), the robot runs only under the overhead support and the warning stays on the panel.
 
@@ -266,6 +270,7 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] Exact button part number in gold, its total travel and largest force: not in the sheet
 - [x] The 8 mm include the board, 1.6 mm thick (rose)
 - [x] Switching off: press and hold. A short press must never cut the power while motors are enabled (coordinator)
+- [ ] "HOLD 3 S" text: only once nerv's firmware can do it. Until then a label with the three steps for switching off
 - [x] Hold time: 3 s, accepted. No forced-off after a longer hold
 - [ ] Peak at J5 and at the fan with these capacitors, on the bench as the second step of nerv's test 15
 - [x] Capacitor types and heights: KEMET T520, 33 + 22 uF and 2 x 22 uF, 10 %
