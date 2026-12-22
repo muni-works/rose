@@ -1401,7 +1401,32 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 | 400 A | 2.2 to 2.8 µs | 5 to 9 µs |
 | 775 A | 0.9 to 1.2 µs | 2 to 4 µs |
 
-- **Aim (Coordinator):** nothing trips on a stumble or a bounce of the plug, and in a real short nerv's breaker comes first. Better to make the surge smaller than to move our trip up.
+**The pack's part of the shared table with nerv: lowest and highest trip for each duration** (all trips together, by hand). A constant current for that long. **Below the lowest nothing trips, above the highest it surely trips, in between it depends on the board.**
+
+| lasts | lowest | highest | which one is lowest |
+|---|---|---|---|
+| 2 µs | 530 A | not sure to trip | own trip |
+| 3 µs | 370 A | 630 A | own trip |
+| 5 µs | 260 A | 350 A | own trip |
+| 10 µs | 205 A | 235 A | own trip |
+| 20 µs | 168 A | 209 A | AFE short circuit |
+| 30 µs | 149 A | 207 A | AFE short circuit |
+| 50 µs | 139 A | 205 A | AFE short circuit |
+| **0.1 to about 90 ms** | **136 A** | 185 A | AFE short circuit |
+| 0.1 s | 71 A | 89 A | AFE, 80 A step |
+| 0.4 s | 59 A | 77 A | AFE, 68 A step |
+| 1 s | 42 A | 77 A | overload stop |
+| 2 s | 35 A | 77 A | overload stop |
+| 3 s | 33 A | 60 A | overload stop |
+| 5 to 6 s | 27 A | 42 A at 5 s, 29 A from 6.1 s on | AFE, 28 A step |
+
+- Up to 90 ms from 28 A before, from 1 s on from 26 A before (lowest) or 0 (highest). The own trip and the overload stop are only drawn; the AFE's settings are planned. Filter tolerance of the AFE ± 10 % and its delay of up to 15 µs are assumed, TI gives no maximum.
+- **It's also the pack's limit for a sit or a stumble:** the averages count, so several peaks add up.
+- **Coming back by itself:** never, for any of them. Own trip and overload stop latch in hardware, for the AFE's trips that's firmware that doesn't exist yet.
+
+**Order wanted (Coordinator, 2026-12-22):** 1. neither trips on walking, a stumble or a bounce of the plug; 2. a short behind a port switches off only that port; 3. with a dead short on the bus either may open first, both within their limits, neither comes back by itself. The surge gets smaller first; our trip goes up only as a last choice.
+
+- **Aim before that (Coordinator):** nothing trips on a stumble or a bounce of the plug, and in a real short nerv's breaker comes first. Better to make the surge smaller than to move our trip up.
 - **For a surge: peaks up to 130 A trip neither, however long they last under 100 ms, if they stay under 80 A after that.** Higher ones depend on how fast they die away.
 - **A dead short right on nerv's bus trips ours as well,** in a few µs. There no order is possible with these times.
 
