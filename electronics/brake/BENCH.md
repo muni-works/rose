@@ -96,14 +96,16 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 
 ### Steps
 
+0. **The stop:** drawn by lymb on paper, `arm/build/MINI-BUILD.md`, "Stop for the RS00's temperature test", on `claude/j1-rs02`. Audit hasn't read it. The metal plate behind the motor is still a stand-in (90 x 85 x 3.2 mm) until rose gives the ankle's real mounting. The stop's frame costs the plate about a tenth of its cooling (lymb's estimate), so the slow rise reads slightly warm.
 1. Write down type, serial number, firmware version. Read `mcOverTemp`. Set the motor's CAN timeout to 100 ms, save, read it back, and see once at 1 N.m that the torque ends when commands stop. Bolt the motor to a plate as large as the real mounting.
 2. **Motor off for 2 hours, room at 25 C at most.** Read the reported temperature, `motorTemp` (0x3006), `mcuTemp` (0x3005), `boardTemp` (0x301F). All within 3 C of the thermometer. **If not: stop, don't heat it.**
 3. Enabled at zero torque: note the supply power.
-4. **Fast rise in three stages: 5 s, 10 s, then the full time.** The RS02 only 5 and 10 s. Each stage from cold again, so step 2 before each. Log everything at least 10 times a second, and for 5 more minutes after switching off.
+4. **Always the same direction, always from the same position** (lymb): push gently against the stop first, 0.5 N.m, note the output's position, then start. One degree at the output moves the current to another phase, and then another phase gets hottest. **More than 0.1 degree away from the first stage: don't start, move it back.** Log the position all the way through.
+   **Fast rise in three stages: 5 s, 10 s, then the full time.** The RS02 only 5 and 10 s. Each stage from cold again, so step 2 before each. Log everything at least 10 times a second, and for 5 more minutes after switching off.
 5. **After each stage, before the next:** compare the rise of the winding loss with the table per stage. **Above it: no further stage, results to audit.**
 6. The full time twice more, each from cold.
 7. **Slow rise** by the table, until nothing rises by more than 1 C in 5 minutes. All stops count.
-8. Which value is it? The same as `motorTemp` the whole time: the sensor. If it differs: calculated.
+8. Which value is it? The same as `motorTemp` the whole time: the sensor. If it differs: calculated. **Expect both:** the RS00's manual says the drive calculates each phase from its current and the sensor when stalled (260713, p. 9, lymb). It doesn't say which one it sends.
 
 **No fast rise from a warm motor.** That's the case of a real sit after a walk, but the margins above don't cover it. It comes as its own step once audit has seen the cold results.
 
