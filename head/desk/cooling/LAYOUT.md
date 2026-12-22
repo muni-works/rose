@@ -676,3 +676,21 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - Temperature there: by hand about 40 C in a 30 C room at 36 W, up to 50 at 47 W or with a dirty filter. A guess.
 - **`Q44`** 12 to 15 mm above `Q1` and `Q2` (board x about 41) under a wall up to head z 104: not sideways, the SSD is there.
 - **Shock indicator** (gryp, coordinator): 50 g, mechanical, on the head's side of the chuk, seen from outside through a small sealed window at the back.
+
+**Free space as shapes, no cells, 50 x 10 fan in place, `Q44` wall up to z 104 (`space.rs`, `sleeve.rs`, `cans.rs`; boxes).** x front-back, y across, z height; 1 mm to the shell, 1.5 mm to parts:
+
+| Zone | Largest free box |
+|---|---|
+| above the fan, flat | 46 x 86 x 24 (z 106 to 130), 46 x 90 x 18, 62 x 70 x 14, 69 x 74 x 10 |
+| above the fan, upright | 30 x 78 x 47 (z 90 to 137), 32 x 86 x 40 |
+| beside the fan, per side | 53 x 10 x 26 or 18 x 18 x 21 |
+| beside the computer, per side | 15 x 14 x 64 or 23 x 10 x 70 |
+| low at the back, under the edge | nothing 10 mm thick |
+| low in front | 23 x 18 x 18 |
+
+- **Four cans:** bare 22.5 x 50 or 23 x 48 yes, spread out singly. One square sleeve for four (45.5 x 45.5 x 52) misses by 3.1 mm, three upright in a row (24 x 69 x 52) by 0.7. A sleeve for two (24 x 47.5 x 53) fits once.
+- By a stepped row that follows the crown four 22 x 46 cans lie side by side front to back, with nothing left at their ends.
+- **Ten bare 18 x 47 cans** fit, seven of 22.5 x 42.
+- Shock indicator has to sit in the head, 90 to 100 mm above the chuk or more (gryp): flat space z 124 to 138, 62 x 70 x 14 without battery.
+- nogn's two capacitors of 16 x 25 for 10 ms fit above the fan as long as no battery is in, not next to the wall.
+- Base board (nogn): 60 x 40 x 12 or 80 x 30, under 2 W, a button and a light outside.
