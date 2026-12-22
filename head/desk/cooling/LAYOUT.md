@@ -276,18 +276,21 @@ The one-piece base can't come off over gryp's ball (r 35, hole r 31.5), so it ge
 | none | 1.4 | 1.1 | 5.5 | 8.2 | 1.1 |
 | outer rear | 1.5 / 1.5 | 1.3 / 4.7 | 7.7 / 7.9 | - / 8.8 | 4.7 |
 | second rear | 1.7 / 8.1 | 1.3 / 2.9 | 5.4 / 5.8 | - / 8.2 | 1.2 |
-| front | - | - | 5.5 / 5.7 | **9.1 / 7.8** | 7.2 |
+| front | 1.4 / 1.4 | 1.3 / 1.3 | 5.5 / 5.7 | **9.1 / 7.8** | 7.2 |
 
-- "-" is not run: a missing front screw hardly changes the middle of the rear part, so the rear end was left out. Highest is 9.1, close to the goal. With a front screw missing the half gives 2.8 to 3.4 mm beside the chin, so it shows. Where the loose half presses on its post, a small spot reaches 46 MPa in all directions together. The 10 MPa itself needs a printed test piece.
+- "-" is not run. Highest is 9.1, close to the goal. With a front screw missing the half gives 2.8 to 3.4 mm beside the chin, so it shows. Where the loose half presses on its post, a small spot reaches 46 MPa in all directions together. The 10 MPa itself needs a printed test piece.
 - **Turn motor with the fan stopped (`fanmotor.rs`, EL05, rough):** air 57 C at the cut in a 30 C room, 62 at 35 C, above 50 for about 7 and 14 min. The bare case gains 2 to 5 C, at most 72. In normal use the motor sits by the intake, about 4 to 8 C above the room. Not measured, cage not included.
 
 ## Inner frame, mini, with the EL05 as turn motor
 
-Planning basis from the coordinator: EL05, nothing bought. Positions from the maker's 3D model, no real motor measured. Frame not drawn yet.
+Planning basis from the coordinator: EL05, nothing bought. Positions from the maker's 3D model, no real motor measured. Of the frame only the part round the motor is drawn, roughly.
 
 - **Motor:** body r 23, z 41.4 to 85.4. Four M3 in the back on r 19.25 hold it, at 30.5, 120.5, 210.5 and 300.5 degrees from +x towards +y. 9.9 mm of room above it under the middle cell. Fixing for 10 N m, about 130 N per screw. gryp's turn stop sits in front (block at +y, about +-53 degrees).
 - **Motor plug at 67.5 degrees,** z 75 to 80: about 17 mm free outwards over 14 mm of width, up to the camera's guessed space. The two places at the back have 14, the other five 6 or less.
 - **The board goes 1 mm lower,** z 46.5 to 131.5, asked nogn. Its upper corners were the tightest spot, not the motor. To spare on the way in, before print tolerance (`putin2.rs`): 1.5 mm instead of 1.3. With the pack also 1 mm lower and board and pack 1 mm further forward it would be at least 1.7; not needed so far, and it's hart's part too.
+- **Nogn agreed to the lower board.** The second board goes 1 mm lower with it (z 96 to 126), so nothing changes between the two. The pack goes 0.5 mm lower, so the battery legs end at z 115.0 and the 48 V pads start at 115.5. Still 1.5 mm to spare with all that and the motor cage in place, before print tolerance.
+- **Part round the motor, rough** (`skul-mini-motor-cage.loon`, one closed body): cage r 24.0 to 25.4 with 19 windows 4.5 mm wide, a plate on the motor's back, a ring r 24.0 to 26.9 at z 38.7 to 42.4, two front ears. Nothing inside r 23.8 below the motor, for gryp's turn stop. Gaps in the exported file (`meshgap.rs`, `wiremesh.rs`): neck wires 1.0 mm, base 1.8, shell 0.6 beside the ear posts. Missing: battery holder, clips, board rails, rear uprights, a cover for the wide opening at the plug.
+- **The cage makes the motor warmer** (`fanmotor.rs`, guess): with 40 % of its side open 85 % of the bare heat loss is left, closed 75 %. At 1.5 W in a 30 C room the case then has 60 or 63 C instead of 56. With the fan stopped in a 35 C room it reaches at most 76 or 80 C with the harsh guesses, instead of 72.
 
 ## Opening the mini, with the rear screws shared
 

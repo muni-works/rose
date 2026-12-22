@@ -1,0 +1,37 @@
+; skul-mini-motor-cage.loon -- ROUGH, TRIAL, not approved, do not print. The part of the mini's inner frame round the turn motor (EL05).
+; Outer edges are meant to be real, the rest will change: battery holder, cable clips, board rails and the rear uprights are missing.
+; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). Neck axis x 4, y 0. Motor body r 23, z 41.4 to 85.4, goes in from below.
+; Four M3 from above into the motor's back (r 19.25). Kept clear for gryp's turn stop: r 23.8, z 37.9 to 41.4, all the way round.
+
+[use skul-lib [union-all]]
+
+[material "pc" 0.25 0.25 0.27 0.0 0.6]
+
+[let AX 4.0]
+[let BORE 24.0] [let WALL 25.4]                    ; 1 mm of air round the motor
+[let SNUG 23.2]                                    ; the top 7 mm centre it
+[let BACK 85.4] [let TOP 88.4]                     ; plate on the motor's back
+[let RING_R 26.9] [let RING0 38.7] [let RING1 42.4]  ; 1 mm inside the coil leg at -y (r 27.9)
+[let PLUG 67.5]                                    ; motor plug, degrees from +x towards +y
+[let BACKS #[30.5 120.5 210.5 300.5]]
+[let EARS #[-1.0 1.0]]                             ; front ears on the shell's posts at 19.5, +-31
+
+[let cyl [fn [r z0 z1] [translate AX 0 z0 [cylinder-n r [- z1 z0] 144]]]]
+[let at [fn [a part] [translate AX 0 0 [rotate 0 0 a part]]]]
+
+; an arm from the ring to each front ear, z 40 to 44. Direction: 63.4 degrees from the axis
+[let arm [fn [s] [union [at [* s 63.43] [translate 24.6 -4.0 40.0 [cube 10.0 8.0 4.0]]]
+  [translate 19.5 [* s 31.0] 40.0 [cylinder-n 4.2 4.0 48]]]]]
+[let outside [union [union [cyl WALL 41.0 TOP] [cyl RING_R RING0 RING1]] [union [arm -1.0] [arm 1.0]]]]
+[let bored [difference [cyl SNUG 80.0 BACK] [difference [cyl BORE 37.0 81.0] outside]]]
+
+; windows 4.5 wide: air for the motor, no finger. A wider one for the plug
+[let slot [fn [a] [at a [translate 21.0 -2.25 47.0 [cube 8.0 4.5 32.0]]]]]
+[let slots [map [fn [k] [slot [+ PLUG [* 18.0 k]]]] [range 1 20]]]
+[let plug-gap [at PLUG [translate 21.0 -6.0 72.0 [cube 8.0 12.0 9.0]]]]
+[let plate-holes [concat #[[cyl 12.0 84.0 90.0]] [map [fn [a] [at a [translate 19.25 0 84.0 [cylinder-n 1.7 6.0 32]]]] BACKS]]]
+[let ear-holes [map [fn [s] [translate 19.5 [* s 31.0] 39.0 [cylinder-n 1.7 6.0 32]]] EARS]]
+[let cuts [concat slots [concat #[plug-gap] [concat plate-holes ear-holes]]]]
+[let skul-mini-motor-cage [fold bored [fn [p c] [difference c p]] cuts]]
+
+[root skul-mini-motor-cage "pc"]
