@@ -84,7 +84,7 @@ The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
 | Seat | at least 58 mm up |
 
 - **With the free strap the strap lies against the head** in many of them. With the bow it stays 57 mm away or more, up to 60 degrees of swing, and the bow swung 55 at most.
-- **The head counts as free to nod between its stops,** 20 down and 19 back, because its clutch slips on the robot (hart). 84 of these falls repeated with a free head (1.25 kg on 0.26 N.m of friction, by hand from hart): it hits both stops, and the other figures stay the same to within a few mm. Whether the stops survive that is with gryp.
+- **The head counts as free to nod between its stops,** 20 down and 19 back, because its clutch slips on the robot (hart). 84 falls, with 50 mm, tight and with 0.3 m, repeated with a free head (1.25 kg on 0.26 N.m of friction, by hand from hart): it hits both stops, and the other figures stay the same to within a few mm. Whether the stops survive that is with gryp.
 - **Still only a dummy head, without a battery in it, until audit has read this and the real drops agree.**
 
 ### Test before the first walk

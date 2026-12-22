@@ -277,7 +277,12 @@ The skin itself is about 3 mm thick, so the plate is already too high from the h
 - **Foot, with the arm's 105 N.m at the same time:** 160 MPa, right front 210. Factor 4 or more with the posts' steel. The inside corner needs a radius of 3 mm or more, its peak isn't counted.
 - **Screws, by hand:** the foot levers, so each M5 sees about 1,900 N, right front 2,340. In 8.8 that's under half of what a normal tightening gives.
 - **Sideways:** up to 1,060 N per foot in a caught fall, 1,360 once if both stop rings are gone. The pin alone: 108 MPa.
-- **Open:** gryp has to confirm nothing of the lock comes to the screw heads. lymb has to confirm the posts can still go in with the shoulder plates. The posts' lower end at the side rails isn't worked out.
+- **Posts 10 mm thick at the top instead of 6 (after lymb's check):** from z 290 up to the foot, all of it added on the inside (left to y 50, right front to y -55). lymb's upper M4 sits at z 308 to 309 there, so its hole would have cut into the inside corner under the foot. **The hole is blind now, 7 mm deep, 3 mm stay solid.** No motor is in the way: at that height it ends 34 mm forward and back, the posts start at 43.
+- **At that hole, by hand, everything at once** (foot 1,250 N, arm 105 N.m, lug 2,200 N): **factor 3.7, right front 3.1; with a stress peak of 2.2 at the hole (a book value, rough) 2.2 and 1.8.** At 6 mm it would have been 1.6 and 1.3, and under 1 with the peak. The earlier post factors are too good there: they left out the foot.
+- **gryp: nothing of the lock clashes.** lymb: motor and shoulder plate go in and out sideways past posts and feet, 4.3 mm to the posts.
+- **But not with the motor's plug in:** it hits the back post after 8 mm. **So the order is: skin's top and neck plate off, motor in, then its plug from above, then the trays, then the plate.** Whether a hand gets to the plug past the foot has to be tried on a printed model. If not, the wire gets long enough to be plugged in outside.
+- **The neck plate (116 x 114) doesn't fit through the skin's 84 mm hole,** so the skin's top has to come off first. Where that seam goes is open, with skul.
+- **Open:** the posts' lower end at the side rails.
 
 ## Neck 2a, "soft foot", sunk into the chest (by hand and box check, 22 December)
 skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. **Nothing chosen by Cam yet, nothing drawn.** Head shape and chest skin are the renders of 22 December, distances good to about 1 mm.
