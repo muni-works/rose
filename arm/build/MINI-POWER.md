@@ -42,7 +42,7 @@ Do this at every start, whatever the bench says about power-off.
 
 ### Extra rules with an RS03 at J1 (coordinator, 2026-12-22)
 **The motor can reach 60 N·m and the arm bends at about 42, so a wrong or lost limit can damage the arm.** An RS02 peaks at 17 and can't do that by pushing.
-- **Check the limit while running too:** the controller reads `0x700B` back every 0.1 s, not only before every enable. For 7 motors that takes about 2 % of the bus time. **An arm's bus is already nearly full at 500 Hz,** so rose and nerv have to confirm the room.
+- **Check the limit while running too:** the controller reads `0x700B` back every 0.1 s, not only before every enable. For 7 motors that takes about 2 % of the bus time. **An arm's bus is already full at 500 Hz, so run the arms at 200 Hz (proposed).** Rose needs no more than that, with no reading older than 20 ms. 7 motors then take about 45 % of the bus, or 51 % with a waist motor on it as well. nerv still has to confirm.
 - **If it reads wrong:** stop moving, write it again and read it back. If it's still wrong, lower the arm slowly and turn it off.
 - **If a motor is silent,** it can't be lowered: stop the other joints and report it. The CAN timeout and nerv's port are the last step.
 - **The controller caps J1's torque at 14 N·m itself.** That only works if it also works out the torque itself:
@@ -165,7 +165,7 @@ Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measure
   - **The controller lowers the arm by itself, in time,** and keeps it down until the mount is cool again. It doesn't wait for a person.
   - **It must never run into RobStride's cut-off,** because then the arm drops.
   - Not written yet: no controller does this.
-- **Carry things with the elbow bent:** upper arm hanging and forearm level needs only 2.8 N·m at J1, about 6 W instead of 29. [Numbers, and why not a balance spring](../study/mini-j1-balance/README.md).
+- **Carry things with the elbow bent:** upper arm hanging and forearm level needs only 2.8 N·m at J1, about 6 W instead of 29. **J4 is then the limit: at most 10 minutes with the forearm level (proposed),** longer with it 45° up or down. For standing, and walking under the support only: rose hasn't simulated a squat from this pose yet. [Numbers, and why not a balance spring](../study/mini-j1-balance/README.md).
 - **A jammed arm must not keep pushing.** "Hold" means setting the target to where the arm is now, so the motor only carries the weight.
 - **RobStride's own range ends at 50 °C ambient,** so an 85 °C mount is outside what they test.
 - **An RS03 solves this:** RobStride rates it at 13 N·m stalled, on a 215 × 220 mm plate in 25 °C air. At 6.3 N·m it makes about 6 W, and its windings sit only about 20 °C above the mount. It also puts about a fifth of the heat into the chest.

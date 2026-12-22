@@ -35,9 +35,24 @@ The rail temperatures are a straight line through rose's two rough results (57 W
 | upper arm level, forearm straight up or down | 3.6 | 9 W | 34 °C | 62 °C |
 | **upper arm hanging, forearm level** | **2.8** | **6 W** | **21 °C** | **56 °C** |
 
-- In the last pose J4 also carries 2.8 N·m and makes about 10 W, the same as with the arm straight out. That heat goes into the arm, not the rails.
+- Rose's own sum gives about 55 °C for the last pose. Both sums are rough (±50 %), so it isn't safe until measured.
+- **In that pose J4 becomes the limit, not J1.** It also carries 2.8 N·m and makes about 10 W, which stays in the arm. See below.
 - So: carry things with the elbow bent, and reach straight out only for the moment it's needed. The 1-minute rule covers that.
 - These poses still have to be checked against the body and the sudden-sit rule. A forearm held level in front is one of the poses the sit has trouble with if it points inward.
+
+### How long J4 can hold the forearm
+One RS00 with 0.35 kg, in a 35 °C room. Rough: the motor and part 4 as one lump, 10 W/m²K outside, 5 inside a shell, 2 W for its electronics. **Not measured.** Our limit for the windings is 120 °C.
+
+| forearm | J4 | heat in J4 | no shell: windings after long | closed shell: time to 120 °C |
+|---|---:|---:|---:|---:|
+| level | 2.8 N·m | 10 W | 115 °C, almost no margin | **about 30 min** |
+| 45° up or down | 2.0 | 5 W | 81 °C | about 90 min |
+
+- **Proposed until measured: forearm level with 0.35 kg for at most 10 minutes,** starting cool, then let it hang. J4's metal is then at about 60 °C.
+- **For longer, raise or lower the forearm to 45°.** That halves the heat in J1 and J4 alike. In a closed shell even that isn't unlimited.
+- **The elbow needs moving air or openings in the shell** if the arm is to carry things for long. A closed plastic shell keeps the heat in.
+- **Hot to touch:** held for long, the bare metal at the elbow gets well over 60 °C.
+- J4's temperature has to limit this in software, like J1's.
 
 **2. A better heat path from the mount into moving air: useful, but not enough alone.**
 - Straight out with 0.35 kg, the windings sit about 104 °C above the mount. To stay under our 120 °C, the mount would have to stay at 16 °C. **No heat sink does that in a warm room.** It only makes the allowed time longer.
