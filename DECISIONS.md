@@ -74,7 +74,8 @@ Simulated only. Details in `body/sit/SIT.md`, newest state in [#192](https://git
 
 | Date | Decision | Who | Why |
 |---|---|---|---|
-| 2026-12-22 | **Forward falls count as solved:** 0 of 105 random starts. The aim of 103 sitting was missed by one, 102 | Coordinator | the other three stay upright, no difference in safety |
+| 2026-12-22 | **Forward falls count as solved,** 0 of 105 random starts. First accepted with the old, fast settings (2.8 s), where 102 sat | Coordinator | those who missed stayed upright, no difference in safety |
+| 2026-12-22 | **Accepted for now, not a pass: 101 of 105 sit by the strict rule** with the final settings, 8.4 s on the way down. 0 fall, four miss, two of them still move slowly and don't count as at rest. **The aim stays 103,** and the runs are repeated with the measured friction | Coordinator | simulated, rests on a guessed 2 N.m of joint friction |
 | 2026-12-22 | **The sit takes about 8 s on the way down,** not 3 | Coordinator | with little friction a fast one arrives with too much speed and tips forward |
 | 2026-12-22 | **End stops at hip, knee and ankle within ±1° of the drawing** | Coordinator | uneven stops tipped a robot over sideways |
 | 2026-12-22 | **Left and right stops within 1° of each other. The stop sits directly between the two leg parts, never through the motor's screws, no rubber** | rose, with lymb | the difference is what tips it, and screw holes alone allow almost 1° |
