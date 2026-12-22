@@ -119,14 +119,18 @@
 [let leg-hole [fn [sy]
   [fcyl 60.0 19.0 -4.0 [* sy 34.0] [- 0.0 BODY_RZ] 0.0 0.0 0.0]]]
 
-[let usb-slot [fn []
-  [fbox 30.0 13.0 7.0 [+ EGG_OX [- 0.0 BODY_RX] 4.0] 0.0 -14.0]]]
+; Cuts through the belly's back wall. The wall sits at x = -108 to -88 over this height,
+; so the boxes run from x = -115 to -85 to go right through it.
+[let back-cut [fn [w h y z]
+  [fbox 30.0 w h -100.0 y z]]]
 
-[let vent-box [fn [k]
-  [fbox 20.0 3.0 10.0
-    [+ EGG_OX [- 0.0 BODY_RX] 6.0]
-    [* k 7.0]
-    [- [seam-point [+ EGG_OX [- 0.0 BODY_RX]]] 10.0]]]]
+; USB-C: 14 x 8 mm passes the largest overmould the USB-C spec allows (12.35 x 6.5).
+; USB_Z is PROVISIONAL: no board has a connector at this height yet, see fab/README.md.
+[let USB_Z -45.0]
+[let usb-slot [fn [] [back-cut 14.0 8.0 0.0 USB_Z]]]
+
+; Six vents, three each side of the USB slot.
+[let vent [fn [y] [back-cut 3.0 10.0 y USB_Z]]]
 
 [let egg-belly [fn []
   [let m1 [intersection [egg-shell] [half-down]]]
@@ -139,13 +143,12 @@
     [leg-hole 1.0]
     [leg-hole -1.0]
     [usb-slot]
-    [vent-box -3.0]
-    [vent-box -2.0]
-    [vent-box -1.0]
-    [vent-box 0.0]
-    [vent-box 1.0]
-    [vent-box 2.0]
-    [vent-box 3.0]
+    [vent -25.0]
+    [vent -18.0]
+    [vent -11.0]
+    [vent 11.0]
+    [vent 18.0]
+    [vent 25.0]
     m2]]
   m3]]
 

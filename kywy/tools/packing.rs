@@ -218,6 +218,8 @@ fn main() {
         ("carrier", Box3 { ext: [110.0, 46.0, 8.0], at: [-28.0, 0.0, -21.0] }),
         ("cm5", Box3 { ext: [100.0, 79.0, 22.0], at: [-28.0, 0.0, -6.0] }),
         ("speaker", Box3 { ext: [28.0, 28.0, 8.0], at: [-48.0, 0.0, 51.0] }),
+        // PROVISIONAL: USB-C receptacle on its own small board, behind the belly slot (loon/fab.loon USB_Z).
+        ("usb-c", Box3 { ext: [20.0, 18.0, 10.0], at: [-82.0, 0.0, -45.0] }),
     ];
     println!(
         "chosen layout: {}",
