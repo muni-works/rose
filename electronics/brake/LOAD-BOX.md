@@ -31,7 +31,7 @@ Shared: the bus capacitor (50 or 150 uF, 100 V), one SMBJ64A across the bus (con
 
 ## Rules for wiring it
 
-1. **Nothing between the motor under test and the box: no fuse, no switch, no plug that can come off.** Screwed, 0.3 m at most. This is the one place where a single open joint takes both channels away, so it's checked before every run.
+1. **Nothing between the motor under test and the box: no fuse, no switch, no plug that can come off. Each channel has its own plus and minus lead** (audit), screwed, 0.3 m at most, joined as close to the motor's connector as possible. So that connector is the only joint both share. It's checked by hand and meter before every run, and under load in every run: the 64 V signal is only possible once the bus at the motor has settled at 54 V and the light is on.
 2. The fuse and the diode sit in the supply's lead only.
 3. The oscilloscope measures at the motor's terminals, not in the box.
 4. Metal lid. Bus and resistors can't be touched. The capacitor is below 5 V within 10 s of switching off.
@@ -45,7 +45,8 @@ Shared: the bus capacitor (50 or 150 uF, 100 V), one SMBJ64A across the bus (con
 | The same, channel 2 | nothing, channel 1 holds | **only by the box test** |
 | One of two resistors open | still takes 146 W at 54 V, 205 at 64, 231 at 68. **At 54 V too little for the worst RS06 (162 W),** channel 2 then catches it | box test: current |
 | Reference drifts | the wrong threshold | box test |
-| Joint between motor and box open | **NOTHING HOLDS THE BUS.** The drive is probably destroyed, its capacitors can burst | check before every run. The cover has to hold it |
+| One channel's lead open | the other channel holds | box test, light |
+| The motor's connector open | **NOTHING HOLDS THE BUS.** The drive is probably destroyed, its capacitors can burst | check before every run, and at 54 V under load before every 64 V window. The cover has to hold it |
 
 ## Box test before every run, without the motor
 
@@ -55,12 +56,15 @@ Shared: the bus capacitor (50 or 150 uF, 100 V), one SMBJ64A across the bus (con
 4. Channel 1 switched off by a jumper: channel 2 on between 67.5 and 68.5 V. **Take the jumper out, repeat step 2.**
 5. The relay has dropped out in steps 3 and 4. Reset it.
 6. Measure all four resistors: 20 ohm +-5 %.
-7. Joint to the motor: under 20 mohm, pull on each lead by hand.
+7. All four leads to the motor: under 20 mohm, pull on each by hand.
+8. **Supply's voltage limit back to 62 V, checked with a meter, before the motor is connected** (audit).
 
 **This needs a supply that reaches 70 V.** Which one Cam has is still open.
 
 ## Open
 
-- Audit reads this, then it gets drawn in Loon. Nothing before that.
+- audit agrees with the principle (2026-12-22), it isn't passed. Next: read the sheets, draw it in Loon, audit again
+- **Switching on with a channel stuck on:** with a 3 A limit the bus could hang at about 15 V. The drawing has to show that both references and comparators already work there
+- **While the jumper is in, the relay keeps the drive motor's supply off**
 - Sheets for the resistors' short overload, the transistor and the clamp
 - Whether the one-shot for the 64 V window can get stuck. It must have its own check in step 3

@@ -10,6 +10,15 @@ Written before any hardware is here, so that it can be run the day a motor is on
 
 **Needs no power, so it can come before both: friction of the leg joints** (hart's wish too: cold, warm, new and after some running). Steps and limits are in `body/BENCH.md`, section 2, step 4, not here. No pose may rely on it (coordinator).
 
+## What blocks what (kept current, it's the order money gets spent in)
+
+| Order | Test | Has to be there | Blocked by |
+|---|---|---|---|
+| 1 | Friction, RS00 (`body/FRICTION-TEST.md`, #236) | board, bar, bottle, scale | rose's and audit's reading, then Cam |
+| 2 | Temperature, RS00 (test 1) | one supply 48 V 2 A, USB-CAN adapter, exact power meter, stop for 28 N.m | audit's yes to this version, coordinator, Cam |
+| 3 | 60 V, RS00 (test 2) | two supplies (70 V in series), load box, lymb's plate and coupling, oscilloscope | box not drawn, multisim's clamp pulse, part sheets, audit, Cam |
+| 4 | Temperature and 60 V, RS02 and RS06 | the motors, 10 A for the drive's supply | 2 and 3; only if the RS00 has passed test 2 |
+
 ## Which of the two RS00 is the sacrificial one
 
 **Motor B. Both get a label before anything else, and it stays on.**
@@ -38,17 +47,22 @@ Written before any hardware is here, so that it can be run the day a motor is on
 
 **Cam has two RS00 and no spares. Every limit here is set so that the motor survives even if the reported temperature is wrong or doesn't move at all.** Rewritten on 2026-12-22 after audit: the first version could have taken the hottest winding to 160-200 C. **Not to be run until audit has passed this version.**
 
-**Needs:** supply with adjustable current limit, USB-CAN adapter, meter for the supply's voltage and current, thermometer on the case, a stop that blocks the output and stands twice the torque below, one switch that cuts the supply, a stopwatch in a second person's hand.
+**Needs:** supply with adjustable current limit, USB-CAN adapter, meter for the supply's voltage and current, a power meter that shows changes of **0.25 W** (5 mA at 48 V, 10 readings a second), thermometer on the case, **a stop at the output that stands twice the drive's PEAK torque: 28 N.m for the RS00** (audit; a wrong command could give all of it), one switch that cuts the supply, a stopwatch in a second person's hand.
 
-### Three stops, whichever comes first
+### Four stops, whichever comes first, and a torque limit in the drive
+
+**Before every stage: torque limit `0x700B` = 5.5 N.m for the RS00, set, saved, read back** (audit). The stops below protect against heat, this one against a wrong command.
 
 **The winding's limit is 120 C in the hottest phase** (class B insulation, 130 C).
 
 | Stop | Value | Holds even if |
 |---|---|---|
-| **1. Time,** set in the program; the second person cuts the supply 2 s later in any case | table below | the reported temperature is completely wrong |
+| **1. Time,** the program ends the torque | table below | the reported temperature is completely wrong |
 | **2. Reported temperature** | **60 C.** That's 120 minus a margin of 60 C for the lag nobody knows yet | the time was chosen too long |
 | **3. Winding loss 18 % above its COLD value** (audit) | about 47 C more on average, up to 120 C in the hottest phase | the two others fail |
+| **4. The supply's current limit** | **1 A at 48 V** for the RS00. It needs about 26 W at 5 N.m, plus idle | the program and the drive both do something wrong |
+
+**The second person is only the backup:** they cut the supply if the torque is still on 2 s after the time limit. By then the winding could be at about 131 C if it heats twice as much. **So if they had to cut, the run has failed: stop, results to audit.**
 
 **The margin of 60 C only gets smaller with audit's yes,** once the lag has been measured. If the reported value is calculated and slow, it stays, and stop 1 carries the protection.
 
@@ -64,9 +78,21 @@ Written before any hardware is here, so that it can be run the day a motor is on
 
 **Where the estimate comes from:** the maker's table for standing still (lymb). Assumed: at the end of each listed time the hottest phase has gone from 25 C to the 145 C limit. The manual states neither the starting temperature nor what is reached, so the line with twice the heat is there. The rise goes with torque squared.
 
+**Per stage, RS00 at 5 N.m from cold:**
+
+| Stage | Hottest phase, estimated | Winding loss may rise by at most |
+|---|---|---|
+| 5 s | 55 C | 8 % (2 W) |
+| 10 s | 64 C | 10 % (2.6 W) |
+| 15 s | 72 C | 12 % (3.1 W) |
+
+The percentages belong to the estimate with the hottest phase at 1.5 times the mean; at 2 times the mean it's a quarter less. **More than that means it heats faster than thought.** A meter that only shows whole watts can't tell the stages apart.
+
+**Not shown for anything longer or warmer** (audit): the assumption about the maker's table is good enough for these stages only. **RS02 and RS06 each need their own torque and supply limit here before their first run.**
+
 ### Finding the winding's real temperature without opening the motor
 
-With the output blocked, everything the motor draws becomes heat. Winding loss = supply power - power when enabled at zero torque. At the same torque it rises with the winding's resistance, 0.39 % per C. This gives the mean of the three phases. **Standing still, the hottest phase rises by 1.5 to 2 times the mean** (audit), and it's the one that counts: **hottest = 25 C + 2 x mean rise.** The drive's own losses rise too and hide in the supply power. Write that down as an uncertainty.
+With the output blocked, everything the motor draws becomes heat. Winding loss = supply power - power when enabled at zero torque. At the same torque it rises with the winding's resistance, 0.39 % per C. **"Cold value" = the mean from 0.2 to 0.7 s after the torque is steady, in the very first cold stage.** Every percentage on this page counts from that one, for this motor, on every later day too. This gives the mean of the three phases. **Standing still, the hottest phase rises by 1.5 to 2 times the mean** (audit), and it's the one that counts: **hottest = 25 C + 2 x mean rise.** The drive's own losses rise too and hide in the supply power. Write that down as an uncertainty.
 
 ### Steps
 
@@ -74,9 +100,9 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 2. **Motor off for 2 hours, room at 25 C at most.** Read the reported temperature, `motorTemp` (0x3006), `mcuTemp` (0x3005), `boardTemp` (0x301F). All within 3 C of the thermometer. **If not: stop, don't heat it.**
 3. Enabled at zero torque: note the supply power.
 4. **Fast rise in three stages: 5 s, 10 s, then the full time.** The RS02 only 5 and 10 s. Each stage from cold again, so step 2 before each. Log everything at least 10 times a second, and for 5 more minutes after switching off.
-5. **After each stage, before the next:** hottest phase by the winding loss. **Above the estimate in the table: no further stage, results to audit.**
+5. **After each stage, before the next:** compare the rise of the winding loss with the table per stage. **Above it: no further stage, results to audit.**
 6. The full time twice more, each from cold.
-7. **Slow rise** by the table, until nothing rises by more than 1 C in 5 minutes. All three stops count.
+7. **Slow rise** by the table, until nothing rises by more than 1 C in 5 minutes. All stops count.
 8. Which value is it? The same as `motorTemp` the whole time: the sensor. If it differs: calculated.
 
 **No fast rise from a warm motor.** That's the case of a real sit after a walk, but the margins above don't cover it. It comes as its own step once audit has seen the cold results.
@@ -111,6 +137,7 @@ Damping to set in the tested motor, the one that returns the most: RS00 0.54 N.m
 - **The motor under test hangs on its own supply:** 48 V, **limit 3 A,** a fuse, and a 10 A 100 V diode in the plus lead, so that nothing gets back into the supply. That stands for `Q1`.
 - **If the drive doesn't switch off, the [load box](LOAD-BOX.md) takes it.** Highest bus voltage 64.6 V, 68.6 if one of its channels is dead. It then cuts the drive motor's supply by itself. **No test without the box, and none without its own test passed that day.**
 - **The drive motor has a second, separate supply:** 48 V, limit 4 A for the RS00 pair, 10 A for the others. **Never the robot's battery,** it can't be limited. In speed mode: in torque mode it would run away as soon as the tested motor goes limp.
+- **The tested motor gets the same torque limit `0x700B`,** also read back (audit).
 - **Limits in the drive motor, all set and read back before every run** (lymb): speed `0x7017` = 1 rad/s above the test speed, 14 at most. Torque `0x700B` = the table's value. Timeout `0x7028` = 2000, that's 100 ms, **off by default.** Run time 1 s in the program.
 - **If all of that fails, the drive keeps pushing up to about 220 W.** That gets cut with the switch, not waited out. The box takes it for 3 s and longer.
 - **To stop, the drive motor goes limp. It isn't braked,** or it feeds back into its own supply.
@@ -143,10 +170,10 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 **What the manuals say about it** (lymb): fault at 60 V, no tolerance and no delay given, which is also the highest supply the maker allows. Not stated: what the motor does then, and whether it clears by itself. No setting found. The drive's own bus reading: `VBUS`, 0x701C.
 
 1. Write down type, serial number, **firmware version** and the overvoltage setting, if it can be read.
-2. Test the box, all seven steps (`LOAD-BOX.md`). Then connect the motor and check the joint.
+2. Test the box, all steps (`LOAD-BOX.md`). **Then set the supply's voltage limit to 62 V and check it with a meter,** because the box test went up to 70. Only then connect the motor and check the joints.
 3. Cover on, everyone in place. **Switch and timeout tried at 3 rad/s, box at 54 V:** once cut the supplies with the switch, once stop the commands. The shaft has to stop both times.
-4. Shaft at rest, motor enabled at zero torque: raise its supply slowly from 48 to 61 V, box held at 64 V. **That needs longer than the 0.5 s window, so this step uses channel 2 alone,** with the jumper. Note the voltage at which it reports the fault. Back to 48 V, **jumper out, step 2 of the box test again.**
-5. 3 rad/s, box at 54 V. The bus settles at 54 V, everything runs evenly. Stop after 1 s.
+4. Shaft at rest, motor enabled at zero torque: raise its supply slowly from 48 to 61 V, box held at 64 V. **That needs longer than the 0.5 s window, so this step uses channel 2 alone,** with the jumper. Conditions (audit): **drive motor's supply unplugged and locked out by the relay while the jumper is in,** tested motor's supply at 0.5 A at most with its own cut-off at 62 V, steps of 0.1 V above 58. Note the voltage at which it reports the fault. Back to 48 V, **jumper out, step 2 of the box test again.**
+5. 3 rad/s, box at 54 V. The bus settles at 54 V, **measured at the motor's connector,** and the box's light is on. That proves the joint under load. **Without that no 64 V window, in any run** (audit). Stop after 1 s.
 6. The same, and once the speed is steady, the 64 V window. The bus climbs from 54 to 60. Record for 10 s, commands keep coming. Then the drive motor goes limp.
 7. Does the tested motor come back by itself during those 10 s, with the bus at 48 V again?
 8. Does it still run normally at 48 V? Then steps 6 to 8 four more times, with 2 minutes in between.
