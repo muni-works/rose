@@ -175,9 +175,13 @@ Drawn, not tested. Numbers from `neck_mini_ring.mjs`, strengths are typical valu
 
 **Catch: what still holds the head**
 - **Two soft stainless bands** (1.4301, 4 x 0.25 mm) run over the tilt motor, one near each end, and down to the chuk on both sides. In normal use they're loose by about 1 mm.
-- When the bolt breaks, the head tips a few degrees, then hangs in the bands. **They stretch and so take up the rest of the knock:** about 6 J on one side. A 1.65 kg head brings 3.3 J at 2 m/s and 7.4 at 3 m/s, so 3 m/s is too much for one side alone.
+- When the bolt breaks, the head tips about 1°. **Then the ball leans on the chest's edge, which is only 0.8 mm away.** If the edge gives way too, the head hangs in the bands, and they stretch and take up the rest of the knock: about 6 J on one side. A 1.65 kg head brings 3.3 J at 2 m/s.
+- **Designed for a knock of up to 2 m/s from one side** (coordinator, until the test). **A knock at 3 m/s (7.4 J) and a fall of the whole robot aren't covered.**
 - **Straight pull:** they start to stretch at 840 N, almost five times the robot's 18 kg, and tear at 2,000 N or more.
 - They go round the bracket. So the head stays on even if the bracket itself breaks.
+- **Can they be touched?** Not with the head on: they sit inside the ball and below the chest's edge, behind the 0.8 mm gap. With the head off, yes, on the head's side, and the power is off then. They don't count as the bonding path.
+- **They mustn't rub through a strip.** In place there are 5 mm between them. When the head hangs, they can shift against each other further than that. So each band gets rounded edges and an insulating sleeve down its legs. Sleeve not drawn.
+- **The battery's lead can't reach bands or chuk** when the bolt breaks, as long as it stays above skul's base plate: battery, ball, motor and bands' upper part all tip together, and the ball lies in between. skul still has to confirm that the lead is held there.
 - **Weak spots:** the head then hangs on the motor's output bearing, and I know no figure for how much pull that takes. The stretching needs soft strip, not the usual spring-hard one. The bands and the chuk's own strength need a pull test.
 - The robot isn't meant to be used after that. Bolt and bands get replaced.
 
@@ -185,9 +189,23 @@ Drawn, not tested. Numbers from `neck_mini_ring.mjs`, strengths are typical valu
 - **One M3 with a thin neck,** 1.1 mm brass, in the middle of a round pad under the foot. A knock from any side tips the foot over the pad's edge and pulls the neck apart. So the direction no longer matters, which was much of the pro pins' spread.
 - **6.2 N·m, 5.7 to 6.7 at worst** if all bolts come from one tested batch. Wanted: 5.0 to 7.6. The bracket stays as it is, near 300 MPa of about 500.
 - **Tightened to 60 %, the foot stays shut up to 2.2 g of shaking.** Above that it opens a hair and works the neck. Whether it survives 3 g often enough has to be tested; if not, the neck has to be thicker, and with it the bracket.
+- **Open problem: the ball may touch the chest's edge before the bolt breaks.** Near 6 N·m the bracket's thin plate bends by an estimated 0.2 to 1.1 mm at the ball, and the bolt's neck stretches by another 0.4 to 1.1. There's 0.8 mm. Then the chest's printed edge takes part of the knock, and the bolt breaks later than calculated or not at all. At 3 g the ball could already rub. Next step: gussets up to the motor, so the plate can't bend there.
 - A straight pull breaks it at about 430 N, so lifting the robot by the head slowly (177 N) doesn't.
 - **A broken bolt switches both supplies off:** a thin wire of the SEAT loop runs across the joint and tears, like the pro's tear wire. nerv's firmware will also refuse to start until somebody confirms the repair; that isn't written yet. The wire isn't drawn. Nor are the two short pins that keep the foot from turning and sliding.
 - The wires from the chuk to the lower board need about 20 mm of slack for the tipping. Not drawn either.
+
+## Taking the head off for a battery swap
+A plan, nothing drawn. Without tools.
+1. **Robot sits, power off at the switch.** Wait 10 seconds.
+2. **Press the latch and keep it pressed.** The chuk sits about 45 mm below the chest's edge, so its button can't be reached from outside. It needs a push button in the chest's back that moves the latch pin (rose).
+3. **Turn the head by hand.** First it only turns the neck motor, up to its hard stop past 57°. From there the stop carries the turn into the chuk, 45° more. So nothing has to be locked or held. It takes about 2 to 4.5 N·m (estimate). The stop has to take that, and doesn't exist yet.
+4. **Lift it straight up** with both hands, about 1.7 kg.
+5. Turn it over, take off the base halves, swap.
+
+- **The head can't fall when the latch opens:** the claws still hold it for the 45°, and after that the ball stands inside the chest's edge until it's lifted out by more than 45 mm.
+- **Unlocking has to go the same way as one of the stops,** locking the other way. Normal looking around can't open the lock, because the latch is a pin in a hole.
+- **To check:** does the head clear chest and shoulders when it stands about 105° to the side? Is the button only reachable on purpose?
+- **Turn motor's housing:** counts as covered by the plastic head (coordinator), if no finger reaches it with the base off either. Else it gets its own cover. It keeps its trace to the frame, **0.10 ohm at most, to be measured.**
 
 **Spring and ring check at every start.** The head nods slowly down and up with the body upright. Half the sum of the two torques is the load, half the difference is the friction. So the ring doesn't fool the spring check, and the same nod finds a worn ring.
 
