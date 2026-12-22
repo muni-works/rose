@@ -11,14 +11,14 @@
 
 **Above that:** not covered. Which way the limit fails then has to be shown with the chosen parts. Off is the aim, not proven.
 
-**Agreed by hart (2026-12-22, `HEAD_LFP.md` 6b):** 39 W through and 45 W off, slow step 0.26 A minus 2.6 mA per volt, steady 0.1 A for filling, `SEAT1` at 2.25 V on the desk base. hart's part only pulls `SEAT1` to 0 V for gas, doesn't load it otherwise, and reads gas under 0.5 V. **Open:** gryp (clutch check under 39 W with a hot motor), nerv (jumps of port 6, and both switches shorted: then only nerv's port protection is left).
+**Agreed by hart (2026-12-22, `HEAD_LFP.md` 6b):** 39 W through and 45 W off, slow step 0.26 A minus 2.6 mA per volt, steady 0.1 A for filling, `SEAT1` at 2.25 V on the desk base. hart's part only pulls `SEAT1` to 0 V for gas, doesn't load it otherwise, and reads gas under 0.5 V. **gryp agrees to 39 W too:** clutch check about 34 W, the program stays at 38 at most, so about 4 W are left for the motor's electronics, whose draw isn't known. **Open:** nerv (jumps of port 6, and both switches shorted: then only nerv's port protection is left).
 
 **No more refining on paper.** The limit can be drawn once the audit has read it. **The brake contact isn't drawn before the braking test on a motor.** No powered nod near people for now.
 
 **Paused (coordinator, through nerv, 2026-12-22): the nod's protection gets a new shape from skul and the audit.** No sizing of parts for speed cut-off, discharge and brake contact until then. The messages stay valid.
 
 - **Port 6 does jump by more than 1 V per ms** (nerv: the legs take or drop 30 A). So the 45 W step has to leave out what the motor's capacitors take, or tolerate it. Not solved.
-- **nerv would keep discharge and brake contact apart:** otherwise one part carries both. nerv's sum with 4 Ω and 0.65 N·m is about 9 rad/s, 5 with a plain short; mine was 6 to 7 and 3.5 with 1 Ω. **A measurement decides, no third sum.**
+- **nerv would keep discharge and brake contact apart:** otherwise one part carries both. nerv's sum with 4 Ω and 0.65 N·m is about 9 rad/s, 5 with a plain short; mine was 6 to 7 and 3.5 with 1 Ω. **gryp: 4 Ω is too fast,** about 8 rad/s and 175 mJ, the cover takes about 60. With 1 Ω 76 mJ, plain short 52. My figure had too little winding: it's 2.72 Ω between two wires (RobStride, by gryp). **So the brake contact gets its own path with as little resistance as possible, not shared with the 4 Ω.** Drawn only after the motor test (`ROBSTRIDE.md`, #234; gryp sends it to the bench list).
 
 ## The chain
 
@@ -118,7 +118,7 @@
 
 - **Part, as an example of the kind:** a signal relay like Panasonic's TQ2 in SMD: 2 changeover contacts, 2 A, 3 V coil with 0.14 W, about 14 × 9 × 5 to 6 mm **[S]**. With driver and checks about 2.5 cm² **[E]**. **Its sheet hasn't been read.** To look for: voltage across the open contact (94 V in a fault), inrush, and **that a stumble doesn't close the contact by itself.** A closed contact during running shorts port 6.
 - **Closing:** only with both gates low, then after a pause (hart).
-- **One path with the 4 Ω? Yes, that's better.** The resistor stays, a FET switches it on within µs, and the relay's contact lies beside that FET. A relay alone is too slow for the discharge.
+- **One path with the 4 Ω: dropped, it brakes too weakly (gryp), see "Paused" above.** So a head that goes dark is an open question again: the contact may not close onto a full motor line. What was thought: The resistor stays, a FET switches it on within µs, and the relay's contact lies beside that FET. A relay alone is too slow for the discharge.
   - Even onto a full motor line the contact then gets 14 A at 58 V for a few ms, 24 at 94 V, not several hundred. **So a head that goes dark is no longer a problem:** the relay drops by itself, whenever it likes. Whether the contact stands that: its sheet.
   - **Price: 4 Ω brake more weakly.** With 0.65 N·m about 6 to 7 rad/s instead of 3.5 with 1 Ω, by hand **[E]**, 0.8 N·m per A, two diodes, 0.5 to 1 Ω of winding. gryp has to say whether that's enough. If not: a second contact with 1 Ω, closing after a pause.
 - **Before A and B close:** a small test current has to show that the contact is open. Welded: no enable.

@@ -42,7 +42,7 @@ All of these at the same time. One missing: no wave from that same pass on.
 
 - The wave stays off for at least 1 s **and until both memories read "locked".** If one doesn't: fault, no wave until the supply has been off, message "nod can't be locked", nerv takes port 6 away.
 - Then the wave runs again, but **the nod stays locked until a person presses the buttons.**
-- Reported to nerv in `0x016`, every 50 ms and at once on a change: locked or not, read from the memories and from the voltage behind both switches, not from what the program wanted. Plus the reason. *Two additions asked for:* byte 0 bit 5 "I hear nerv right now", and reason 12 "the two memories differ or don't lock".
+- Reported to nerv in `0x016`, every 50 ms and at once on a change: locked or not, read from the memories and from the voltage behind both switches, not from what the program wanted. Plus the reason. Agreed with nerv (`6161d0c1`), with byte 0 bit 5 "I hear nerv right now", and reason 12 "the two memories differ or don't lock", which also sets bit 3.
 
 ## Times
 
@@ -72,6 +72,5 @@ Nod enabled and moving, motor side watched on a scope. **Each 100 times. Locked 
 
 ## Open
 
-- nerv's yes to the two additions in `0x016`.
 - **`HB_COUNT` comes through the same chip `U38` for ESTOP and nod.** Stuck: no counting, so locked.
 - The chip does ESTOP, heartbeat and this. The rule is that a pass takes under 1 ms with everything in it. To measure.
