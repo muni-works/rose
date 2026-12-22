@@ -17,8 +17,8 @@ For the coordinator, 2026-12-22, after Cam's decision: one head with a battery, 
 | Computer in the 20 W mode | 36 W | 47 W |
 | 40 W mode, needs 37 V or more | 59 W | 74 W with a Wi-Fi peak |
 | Charging, once released (0.7 A) | | about 10 W more [C] |
-| Both neck motors | 5 to 17 W [E] | 48 W for two small ones at their peak (24 V, 1 A each, gryp), 60 W reserved |
-| **Together** | **about 45 to 75 W** | **about 145 W** |
+| Both neck motors | 5 to 17 W [E] | RobStride EL05 or RS05 class (Cam, 2026-12-22): 96 W at the base's 2.0 A limit, until gryp has chosen |
+| **Together** | **about 45 to 75 W** | **about 180 W** |
 
 **Voltage:** 48 V, 40 V or more to start without cells, never over 58 V.
 
@@ -48,7 +48,7 @@ For the coordinator, 2026-12-22, after Cam's decision: one head with a battery, 
 6. **Cut within 1 s:** by `SEAT2` to ground (gas is `SEAT1`), as proposed in [SAFETY_LATCH.md](SAFETY_LATCH.md). **Without nerv its two rules in software are missing,** so the base needs its own hardware rule: over about 90 W for 50 ms, head port off.
 7. **Over-voltage cut-off and current limit that survive any one fault in the base,** the USB-C supply included (audit): two switches in series for the head port, each with its own sensing. Not worked out.
 8. **`EN`** 3.3 V through 1k once both seats are good. **`ESTOP`:** 33k to 3.3 V, high or open cuts the motor port. **CAN:** 120 Ω in the base; the head is the other end and the neck motors answer.
-7. **Energy from braking neck motors:** a USB-C supply can't take it back. Needs a capacitor or a brake resistor on the motor port, gryp's figures first.
+7. **Energy from braking neck motors:** a USB-C supply can't take it back. A brake resistor on the motor port burns it, see "Second output".
 
 **No processor needed** if the request chip starts from its own memory. For the test at every start (`EN` low first) a small sequence circuit or a tiny chip is needed. Open.
 
