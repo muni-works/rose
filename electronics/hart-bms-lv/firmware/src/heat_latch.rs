@@ -6,6 +6,7 @@
 //! A dead cell is kept in the same record, but for good: nothing in this firmware clears it. That takes a tool on
 //! the board's debug pads that erases `STOP_SECTOR`, after the cell has been measured or replaced.
 //! A record that can't be read is not a dead cell: it is an `Unknown` stop, which the button clears.
+//! The same goes for a pack that keeps shorting (`MAX_SHORTS`): off for good.
 
 use crate::hal::{BusError, NorFlash};
 use crate::hdq::crc8_smbus;
@@ -23,7 +24,11 @@ const SPARE_ENTRIES: usize = 64;
 const MAGIC: u8 = 0x5A;
 const STOPPED: u8 = 0xC3;
 const RESTARTED: u8 = 0x3C;
+/// The pack ran normally for a while: earlier shorts no longer count.
+const PROVEN: u8 = 0x99;
 const TRIES: usize = 3;
+/// This many shorts without normal running in between, and the pack is off for good.
+pub const MAX_SHORTS: usize = 3;
 
 /// Why the pack stopped.
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -43,6 +48,8 @@ pub enum StopReason {
     /// A short on the output.
     ShortCircuit = 8,
     Overcurrent = 9,
+    /// `MAX_SHORTS` shorts in a row. Permanent, like a dead cell.
+    ShortedOften = 10,
 }
 
 impl StopReason {
@@ -57,6 +64,7 @@ impl StopReason {
             7 => Self::DeadCell,
             8 => Self::ShortCircuit,
             9 => Self::Overcurrent,
+            10 => Self::ShortedOften,
             _ => return None,
         })
     }
@@ -68,9 +76,14 @@ impl StopReason {
         match self {
             Self::Overcurrent => 0,
             Self::ShortCircuit => 1,
-            Self::DeadCell => 3,
+            Self::DeadCell | Self::ShortedOften => 3,
             _ => 2,
         }
+    }
+
+    /// No button clears it: don't use this pack.
+    pub const fn is_final(self) -> bool {
+        matches!(self, Self::DeadCell | Self::ShortedOften)
     }
 }
 
@@ -82,7 +95,7 @@ fn entry(state: u8, reason: StopReason) -> [u8; ENTRY] {
 /// The stop an entry stands for, if any.
 fn decode(e: [u8; ENTRY]) -> Option<StopReason> {
     let reason = StopReason::from_code(e[2]).unwrap_or(StopReason::Unknown);
-    if e == entry(RESTARTED, reason) {
+    if e == entry(RESTARTED, reason) || e == entry(PROVEN, reason) {
         return None;
     }
     Some(if e == entry(STOPPED, reason) { reason } else { StopReason::Unknown })
@@ -97,11 +110,21 @@ pub struct HeatLatch {
     next: usize,
     /// Reading the record failed, so it may hold a dead cell.
     unread: bool,
+    /// Shorts in the record since the pack last proved itself.
+    shorts: usize,
+}
+
+/// What `read_record` finds.
+struct Record {
+    last: Option<(usize, [u8; ENTRY])>,
+    /// Only an exact entry counts as final.
+    end: Option<StopReason>,
+    shorts: usize,
 }
 
 impl HeatLatch {
     pub const fn new() -> Self {
-        Self { stop: None, loaded: false, saved: false, next: 0, unread: false }
+        Self { stop: None, loaded: false, saved: false, next: 0, unread: false, shorts: 0 }
     }
 
     /// The reason the pack must stay off, if it must.
@@ -109,8 +132,12 @@ impl HeatLatch {
         self.stop
     }
 
-    pub const fn is_dead(&self) -> bool {
-        matches!(self.stop, Some(StopReason::DeadCell))
+    pub const fn is_final(&self) -> bool {
+        matches!(self.stop, Some(r) if r.is_final())
+    }
+
+    pub const fn shorts(&self) -> usize {
+        self.shorts
     }
 
     /// The stop still has to be written to flash.
@@ -124,52 +151,66 @@ impl HeatLatch {
             return;
         }
         self.loaded = true;
-        self.saved = true;
         let last = self.scan(flash);
-        if self.stop.is_none() || last == Some(StopReason::DeadCell) {
+        self.saved = !self.unread;
+        if self.stop.is_none() || last.is_some_and(StopReason::is_final) {
             self.stop = last;
         }
     }
 
     /// If the record couldn't be read before, try again: it must not hide a dead cell from the person at the button.
     pub fn read_again<F: NorFlash>(&mut self, flash: &mut F) {
-        if self.unread && self.scan(flash) == Some(StopReason::DeadCell) {
-            self.stop = Some(StopReason::DeadCell);
+        if !self.unread {
+            return;
+        }
+        if let Some(end) = self.scan(flash).filter(|r| r.is_final()) {
+            self.stop = Some(end);
             self.saved = true;
         }
     }
 
     /// The stop the record holds. Finds the free space too.
     fn scan<F: NorFlash>(&mut self, flash: &mut F) -> Option<StopReason> {
-        let Some((last, dead)) = (0..TRIES).find_map(|_| Self::read_record(flash).ok()) else {
+        let Some(rec) = (0..TRIES).find_map(|_| Self::read_record(flash).ok()) else {
             self.unread = true;
             self.next = ENTRIES; // where the free space starts is unknown
             return Some(StopReason::Unknown);
         };
         self.unread = false;
-        self.next = last.map_or(0, |(i, _)| i + 1);
-        if dead { Some(StopReason::DeadCell) } else { last.and_then(|(_, e)| decode(e)) }
+        self.next = rec.last.map_or(0, |(i, _)| i + 1);
+        self.shorts = rec.shorts;
+        rec.end.or_else(|| rec.last.and_then(|(_, e)| decode(e)))
     }
 
-    /// The last entry, and whether any entry says a cell is dead. Only an exact dead-cell entry counts as one.
-    fn read_record<F: NorFlash>(flash: &mut F) -> Result<(Option<(usize, [u8; ENTRY])>, bool), BusError> {
+    fn read_record<F: NorFlash>(flash: &mut F) -> Result<Record, BusError> {
         const CHUNK: usize = 64;
-        let (mut last, mut dead) = (None, false);
+        let mut rec = Record { last: None, end: None, shorts: 0 };
         for c in 0..FLASH_SECTOR_BYTES / CHUNK {
             let mut b = [0u8; CHUNK];
             flash.read(STOP_SECTOR + (c * CHUNK) as u32, &mut b)?;
             for (i, e) in b.chunks_exact(ENTRY).enumerate() {
-                if e != [0xFF; ENTRY] {
-                    last = Some((c * CHUNK / ENTRY + i, [e[0], e[1], e[2], e[3]]));
-                    dead |= e == entry(STOPPED, StopReason::DeadCell);
+                if e == [0xFF; ENTRY] {
+                    continue;
+                }
+                rec.last = Some((c * CHUNK / ENTRY + i, [e[0], e[1], e[2], e[3]]));
+                if e == entry(STOPPED, StopReason::DeadCell) {
+                    rec.end = Some(StopReason::DeadCell);
+                } else if e == entry(STOPPED, StopReason::ShortedOften) {
+                    rec.end = rec.end.or(Some(StopReason::ShortedOften));
+                } else if e == entry(STOPPED, StopReason::ShortCircuit) {
+                    rec.shorts += 1;
+                } else if e == entry(PROVEN, StopReason::ShortCircuit) {
+                    rec.shorts = 0;
                 }
             }
         }
-        Ok((last, dead))
+        Ok(rec)
     }
 
     /// Stop the pack. The first reason stays, unless the new one matters more. `save` puts it in flash.
     pub fn set(&mut self, reason: StopReason) {
+        let again = reason == StopReason::ShortCircuit && self.stop != Some(reason) && self.shorts + 1 >= MAX_SHORTS;
+        let reason = if again { StopReason::ShortedOften } else { reason };
         if self.stop.is_none_or(|old| reason.rank() > old.rank()) {
             self.stop = Some(reason);
             self.saved = false;
@@ -178,20 +219,32 @@ impl HeatLatch {
 
     /// Off for good. Takes the place of any other stop.
     pub fn set_dead(&mut self) {
-        if !self.is_dead() {
+        if !self.is_final() {
             self.stop = Some(StopReason::DeadCell);
             self.saved = false;
         }
     }
 
+    /// Put the stop in flash and read it back. Never erases: losing power between erasing and writing would lose the stop.
+    /// `clear` leaves room, so only a failing flash runs out of it.
     pub fn save<F: NorFlash>(&mut self, flash: &mut F) -> Result<(), BusError> {
-        let Some(reason) = self.stop else { return Ok(()) };
-        if self.next >= ENTRIES {
-            flash.erase_sector(STOP_SECTOR)?;
-            self.next = 0;
+        if self.unread {
+            // It couldn't be read before. If it can now, a stop in it says more than `Unknown`.
+            let found = self.scan(flash);
+            if self.unread {
+                return Err(BusError::InvalidResponse);
+            }
+            let known = self.stop.is_some_and(|s| s.is_final() || s != StopReason::Unknown);
+            if found.is_some_and(StopReason::is_final) || (found.is_some() && !known) {
+                self.stop = found;
+                self.saved = true;
+                return Ok(());
+            }
         }
+        let Some(reason) = self.stop else { return Ok(()) };
         self.append(flash, entry(STOPPED, reason))?;
-        if self.is_dead() && self.next < ENTRIES {
+        self.shorts += (reason == StopReason::ShortCircuit) as usize;
+        if self.is_final() {
             let _ = self.append(flash, entry(STOPPED, reason)); // a spare, in case one goes bad
         }
         self.saved = true;
@@ -200,7 +253,7 @@ impl HeatLatch {
 
     /// Only for a person's deliberate action, and never for a dead cell. If the write fails, the stop is back after the next restart.
     pub fn clear<F: NorFlash>(&mut self, flash: &mut F) -> Result<(), BusError> {
-        if self.is_dead() {
+        if self.is_final() {
             return Ok(());
         }
         let Some(reason) = self.stop.take() else { return Ok(()) };
@@ -210,13 +263,28 @@ impl HeatLatch {
         if self.next + SPARE_ENTRIES > ENTRIES {
             flash.erase_sector(STOP_SECTOR)?;
             self.next = 0;
-            return Ok(());
+            for _ in 0..self.shorts {
+                self.append(flash, entry(STOPPED, StopReason::ShortCircuit))?;
+            }
         }
         self.append(flash, entry(RESTARTED, reason))
     }
 
+    /// The pack has run normally for a while: forget earlier shorts.
+    pub fn prove<F: NorFlash>(&mut self, flash: &mut F) -> Result<(), BusError> {
+        if self.stop.is_some() || self.unread || self.shorts == 0 {
+            return Ok(());
+        }
+        self.append(flash, entry(PROVEN, StopReason::ShortCircuit))?;
+        self.shorts = 0;
+        Ok(())
+    }
+
     /// Write one entry and read it back. A failed one is skipped, never written over.
     fn append<F: NorFlash>(&mut self, flash: &mut F, e: [u8; ENTRY]) -> Result<(), BusError> {
+        if self.next >= ENTRIES {
+            return Err(BusError::OutOfRange);
+        }
         let addr = STOP_SECTOR + (self.next * ENTRY) as u32;
         self.next += 1;
         flash.write_page(addr, &e)?;

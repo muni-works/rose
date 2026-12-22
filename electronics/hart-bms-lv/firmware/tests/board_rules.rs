@@ -4,6 +4,7 @@
 
 mod common;
 use common::*;
+use hart_bms_fw::controller::REASON_SHOWN_MS;
 use hart_bms_fw::bq25713::Bq25713;
 use hart_bms_fw::controller::{BmsController, EMPTY_CUT_MS, FET_WAIT_MS};
 use hart_bms_fw::board::PackVariant;
@@ -20,6 +21,7 @@ fn frame(r: &Rig) -> TelemetryFrame {
 }
 
 fn press(r: &mut Rig) {
+    r.run(REASON_SHOWN_MS + 1);
     r.io.btn = true;
     r.run(100);
     r.io.btn = false;

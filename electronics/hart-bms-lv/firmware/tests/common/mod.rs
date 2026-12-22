@@ -189,7 +189,7 @@ impl Sim {
             (0x3E, 2) => {
                 let s = u16::from_le_bytes([d[0], d[1]]);
                 match s {
-                    0x000F => self.shut_down = true,
+                    0x0010 => self.shut_down = true, // SHUTDOWN, TI SLUUBY2B table 12-22; 0x000F is DEEPSLEEP
                     0x009B | 0x009C => {
                         self.recover_cmds += 1;
                         if self.keeps_trip {
@@ -313,6 +313,8 @@ impl I2cBus for Sim {
 pub struct Flash {
     mem: Vec<u8>,
     pub erases: usize,
+    /// Of those, how often the stop record.
+    pub stop_erases: usize,
     pub fail_reads: bool,
     /// Writes that fail before one works again.
     pub fail_writes: usize,
@@ -320,7 +322,7 @@ pub struct Flash {
 
 impl Flash {
     pub fn new() -> Self {
-        Self { mem: vec![0xFF; 65 * 4096], erases: 0, fail_reads: false, fail_writes: 0 }
+        Self { mem: vec![0xFF; 65 * 4096], erases: 0, stop_erases: 0, fail_reads: false, fail_writes: 0 }
     }
 }
 
@@ -328,6 +330,11 @@ impl Flash {
     /// What the bench tool does over the debug pads.
     pub fn bench_erase(&mut self) {
         self.mem[..4096].fill(0xFF);
+    }
+
+    /// The `i`-th entry of the stop record.
+    pub fn entry(&mut self, i: usize) -> &mut [u8] {
+        &mut self.mem[i * 4..i * 4 + 4]
     }
 
     /// Overwrite the `i`-th entry of the stop record.
@@ -341,6 +348,7 @@ impl NorFlash for Flash {
         let off = (addr - STOP_SECTOR) as usize;
         self.mem[off..off + 4096].fill(0xFF);
         self.erases += 1;
+        self.stop_erases += (off == 0) as usize;
         Ok(())
     }
     fn write_page(&mut self, addr: u32, data: &[u8]) -> Result<(), BusError> {

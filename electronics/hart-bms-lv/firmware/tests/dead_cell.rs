@@ -2,6 +2,7 @@
 
 mod common;
 use common::*;
+use hart_bms_fw::controller::REASON_SHOWN_MS;
 use hart_bms_fw::controller::DEAD_CELL_OFF_MS;
 use hart_bms_fw::hdq::{TelemetryFrame, STOP_ACTIVE};
 use hart_bms_fw::heat_latch::StopReason;
@@ -16,6 +17,7 @@ fn stop(r: &Rig) -> u8 {
 }
 
 fn press(r: &mut Rig) {
+    r.run(REASON_SHOWN_MS + 1);
     r.io.btn = true;
     r.run(200);
     r.io.btn = false;

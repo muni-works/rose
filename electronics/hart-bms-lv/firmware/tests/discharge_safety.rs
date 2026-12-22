@@ -3,6 +3,7 @@
 
 mod common;
 use common::*;
+use hart_bms_fw::controller::REASON_SHOWN_MS;
 use hart_bms_fw::hdq::{TelemetryFrame, STOP_ACTIVE};
 
 const HEALTHY: [u16; 3] = [3700, 3705, 3702];
@@ -107,6 +108,7 @@ fn short_press_clears_a_trip() {
     let mut r = booted();
     r.sim.safety_c = SCDL_C;
     r.run(100);
+    r.run(REASON_SHOWN_MS + 1);
     r.io.btn = true;
     r.run(200);
     assert_eq!(r.sim.recover_cmds, 0, "acts on release, so a long press can still mean ship mode");
@@ -147,6 +149,7 @@ fn overcurrent_or_short_blocks_charging_until_the_button() {
         assert_eq!(r.sim.charge_ma(), 0, "status A {a:#x}, C {c:#x}");
         r.run(60_000);
         assert_eq!(r.sim.charge_ma(), 0);
+        r.run(REASON_SHOWN_MS + 1);
         r.io.btn = true;
         r.run(200);
         r.io.btn = false;
@@ -180,6 +183,7 @@ fn a_trip_survives_a_restart_of_the_chip_and_the_firmware() {
         assert!(!r.sim.fets_on(), "status A {a:#x}, C {c:#x}");
         assert_eq!(r.sim.charge_ma(), 0);
         assert_eq!(TelemetryFrame::decode(&r.io.last_telem.unwrap()).unwrap().stop, why | STOP_ACTIVE, "the head is still told why");
+        r.run(REASON_SHOWN_MS + 1);
         r.io.btn = true;
         r.run(200);
         r.io.btn = false;
@@ -199,6 +203,7 @@ fn button_does_not_end_the_stop_before_the_chip_lets_go() {
     r.sim.trip_held = true;
     r.sim.keeps_trip = true;
     r.run(200);
+    r.run(REASON_SHOWN_MS + 1);
     r.io.btn = true;
     r.run(200);
     r.io.btn = false;
@@ -210,6 +215,7 @@ fn button_does_not_end_the_stop_before_the_chip_lets_go() {
     r.sim.trip_held = false;
     r.run(1_000);
     assert!(!r.sim.fets_on(), "too late: a person has to press again");
+    r.run(REASON_SHOWN_MS + 1);
     r.io.btn = true;
     r.run(200);
     r.io.btn = false;

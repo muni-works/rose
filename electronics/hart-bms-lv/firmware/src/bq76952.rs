@@ -38,7 +38,8 @@ pub mod cmd {
 
 /// Subcommands written to `0x3E` / `0x3F`.
 pub mod subcmd {
-    pub const SHUTDOWN: u16 = 0x000F;
+    /// `0x000F`, one lower, is DEEPSLEEP: the chip stays on.
+    pub const SHUTDOWN: u16 = 0x0010;
     /// Toggles `FET_EN`: read `MANUFACTURING_STATUS` first.
     pub const FET_ENABLE: u16 = 0x0022;
     pub const MANUFACTURING_STATUS: u16 = 0x0057;
