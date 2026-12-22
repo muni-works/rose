@@ -727,12 +727,12 @@
 [part "D74" "Device:D_Zener" "BZT52C15" D123 #["1" "SW_G78" "2" "SW_MID"]]   ;; 13.8 to 15.6 V, the gate takes 20. 12 V would conduct all the time: U32 drives up to 12.6 V
 [part "R1177" "Device:R" "4.7M" R0603 #["1" "SW_G78" "2" "SW_MID"]]
 [part "R1175" "Device:R" "10k 1% 0.5W" "Resistor_SMD:R_1210_3225Metric" #["1" "SW_G78" "2" "SW_G78P"]]   ;; 0.33 W at 58 V with SW_G stuck high, until the cut comes (audit)
-[part "Q81" "Transistor_FET:BSS123" "BSS123, 100 V" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_ASK_G" "2" "GND" "3" "SW_G78P"]]
+[part "Q81" "Transistor_FET:BSS123" "BSS123NH6327XTSA1" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_ASK_G" "2" "GND" "3" "SW_G78P"]]   ;; Infineon, not onsemi: 5 uA at most at 100 V and 150 C (sheet rev 2.3, page 2). onsemi allows 60 at 125 C, U32 only gives 10 (audit)
 [part "R1174" "Device:R" "1M 1%" R0603 #["1" "SW_ASK_N" "2" "SW_ASK_G"]]   ;; Q81 shorted from gate to drain: SW_ASK_N goes to about 10 V, not to 48
 ;; ---- cut for a stuck Q44 (SAFETY_LATCH.md, "Proposal: the head asks nerv to cut its port", fourth version; multisim ab1a61e8, predicted)
 ;; Told to open, over 28 V of neck, SW_MID over 20 % of it for 0.26 to 0.44 s: SEAT2 to ground, nerv cuts port 5 and locks. In front of Q44, without 12 V, 3.3 V or U36's program.
-[part "R1151" "Device:R" "4.7k 1% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "V48F" "2" "CUT_10A"]]
-[part "R1152" "Device:R" "4.7k 1% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "CUT_10A" "2" "CUT_10V"]]
+[part "R1151" "Device:R" "4.7k 1% 1W" "Resistor_SMD:R_2512_6332Metric" #["1" "V48F" "2" "CUT_10A"]]   ;; 1 W: with the other one shorted it carries 0.41 W at 54 V, 0.49 at 58, for good (audit)
+[part "R1152" "Device:R" "4.7k 1% 1W" "Resistor_SMD:R_2512_6332Metric" #["1" "CUT_10A" "2" "CUT_10V"]]
 [part "D71" "Device:D_Zener" "BZT52C10" D123 #["1" "CUT_10V" "2" "GND"]]
 [c "C1000" "100n 50V X7R" "CUT_10V" "GND"]
 [part "R1159" "Device:R" "11k 1%" R0805 #["1" "SW_MID" "2" "SW_MID_A"]]   ;; 22k in two: empties SW_MID, also with Q44 and Q78 leaking 100 uA each. 47k tripped falsely (audit)
@@ -743,12 +743,12 @@
 [part "R1156" "Device:R" "475k 1%" R0805 #["1" "V48F" "2" "CUT_FA"]]
 [part "R1157" "Device:R" "475k 1%" R0805 #["1" "CUT_FA" "2" "CUT_F"]]
 [r "R1158" "23.7k 1%" "CUT_F" "GND"]   ;; equal to CUT_W at SW_MID = 0.20 x 48 V
-;; 6 V for the timer, 2 V for "told to close", 0.68 V = 27.8 V of neck
+;; 6 V for the timer, 2 V for "told to close", 0.68 V = 27.8 V of neck, 26.2 to 29.5 with D71 at 9.4 to 10.6 V. Under about 28 V the rail sags too, so the cut may stay active down to about 23 V (audit)
 [r "R1161" "40.2k 1%" "CUT_10V" "CUT_REF6"]
 [r "R1162" "40.2k 1%" "CUT_REF6" "CUT_REF2"]
 [r "R1163" "13.3k 1%" "CUT_REF2" "CUT_REF07"]
 [r "R1164" "6.81k 1%" "CUT_REF07" "GND"]
-;; outputs 1, 2 and 13 are open collectors and hold the timer empty: SW_MID low, neck under 27.8 V, told to close. 14 is the timer's own.
+;; outputs 1, 2 and 13 are open collectors and hold the timer empty: SW_MID low, neck under about 28 V, told to close. 14 is the timer's own.
 [part "U57" "Comparator:LM2901" "LM2901BIPWR" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
   #["3" "CUT_10V" "12" "GND" "1" "CUT_HOLD" "6" "CUT_F" "7" "CUT_W" "2" "CUT_HOLD" "4" "CUT_REF07" "5" "CUT_F" "13" "CUT_HOLD" "10" "CUT_REF2" "11" "SW_ASK_N" "14" "CUT_OUT" "8" "CUT_REF6" "9" "CUT_T"]]
 [r "R1165" "1k" "CUT_T" "CUT_HOLD"]
@@ -760,7 +760,7 @@
 [cfp "C1002" "2.2u 25V X7R" C0603 "CUT_GH" "GND"]   ;; keeps pulling 78 ms or more after 48 V has gone, nerv needs 50
 [r "R1168" "100k 1%" "CUT_GH" "GND"]   ;; was 1M: the zener's 5 uA tripped it when 48 V rose over 1 s (multisim)
 [r "R1169" "10k" "CUT_GH" "CUT_G"]
-[part "Q77" "Transistor_FET:BSS123" "BSS123, 100 V" "Package_TO_SOT_SMD:SOT-23" #["1" "CUT_G" "2" "GND" "3" "CUT_SEAT"]]
+[part "Q77" "Transistor_FET:BSS123" "BSS123NH6327XTSA1" "Package_TO_SOT_SMD:SOT-23" #["1" "CUT_G" "2" "GND" "3" "CUT_SEAT"]]
 [part "R1170" "Device:R" "1k 1% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "SEAT2" "2" "CUT_SEAT"]]
 ;; SW_ASK_N: low only while SW_UV and RUN_OK both say "closed". 6.0 to 7.3 V otherwise
 [r "R1171" "100k 1%" "CUT_10V" "SW_ASK_N"]

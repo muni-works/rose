@@ -1,7 +1,7 @@
 //! Q44 stuck on: does the proposed circuit pull SEAT2 low within 1 s, and never without a reason? SAFETY_LATCH.md, "Proposal: the head asks nerv to cut its port". Not drawn.
 //! Second version (audit, 2026-12-22): measured at SW_MID between Q44 and Q78, which has its own resistor and falls within ms, so 20 % of 48 V is the limit and the timer can be short.
 //! Run: rustc -O -o /tmp/stuck tools/stuck_model.rs && /tmp/stuck
-//! LM2901B from TI's SLCS006Z [D]: offset 5.5 mV, bias 50 nA. BSS123 from onsemi [D]: threshold 0.8 to 2.0 V. Tolerances of the capacitors are my estimate. Nothing measured.
+//! LM2901B from TI's SLCS006Z [D]: offset 5.5 mV, bias 50 nA. BSS123 from onsemi [D]: threshold 0.8 to 2.0 V; the BSS123N drawn now has 0.8 to 1.8 (Infineon [D]). Tolerances of the capacitors are my estimate. Nothing measured.
 const RA: f64 = 950.0; const RW: f64 = 130.0; const RF: f64 = 23.7; // kiloohm: both dividers, SW_MID and 48 V. Equal at SW_MID = 0.20 x 48 V
 const RB: f64 = 22e3; // SW_MID to ground. 47k was too much for two leaking FETs (audit)
 const PULL: f64 = 10e3; const DIODE: f64 = 0.7; // 10k from Q78's gate to the BSS123, and the zener forward from SW_MID to that gate: a second way to ground while told to open (audit)

@@ -476,11 +476,11 @@
   "why": "Shorted: Q81 empties Q78's gate at once instead of through 10k. The start test still works."
  },
  "R1151": {
-  "value": "4.7k 1% 0.5W",
+  "value": "4.7k 1% 1W",
   "ends": "V48F (~) | CUT_10A (~)",
   "by": "nogn",
   "safe": true,
-  "why": "In series with R1152. One shorted: 10 mA at 58 V through the other, 0.5 W in it and 0.1 W in D71. The rail stays at about 10 V."
+  "why": "In series with R1152. One shorted: 10 mA at 58 V through the other, 0.49 W in a 1 W part, for good, and 0.1 W in D71. The rail stays at about 10 V."
  },
  "R1159": {
   "value": "11k 1%",

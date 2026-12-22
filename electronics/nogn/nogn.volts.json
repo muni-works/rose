@@ -558,7 +558,7 @@
  ],
  "leaks": {
  "D71": "the cut has no supply: a stuck Q44 isn't cut any more and Q78 only follows Q44. The start test finds it, no start",
- "D74": "Q78 stays off and carries the current through its body diode, up to 1.6 W. Q44 is not affected",
+ "D74": "Q44 goes off too: U32 only gives 10 to 22 uA, through R1176 that leaves 1.0 to 2.2 V between SW_G and SW_MID. No 48 V, failed start. While running Q44 may pass through half-on, multisim has to show how long",
  "D72": "5 uA more at Q77's gate path: R1168 holds it at 0.5 V, Q77 needs 0.8",
  "D37": "5 mA more from 48 V through U26, which gives 50 mA. LATCH_3V and TEMP_3V stay up, U26 gets 0.25 W warmer",
  "D38": "5 mA more from the pack through U27, which gives 150 mA. LATCH_3V and TEMP_3V stay up, the pack drains faster in standby. Shows in the standby current",

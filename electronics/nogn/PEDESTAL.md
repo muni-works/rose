@@ -138,12 +138,13 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 | Part | Job |
 |---|---|
 | 100k from `SW_G` to `Q78`'s gate | feeds it |
-| 100 V FET, BSS123, at `SW_ASK_N` through 1M, with **10k, 0.5 W** to `Q78`'s gate | pulls the gate down when "told to open", **also when `SW_G` is stuck high.** Then up to 5.7 mA and 0.33 W at 58 V (audit), until the cut comes |
-| 12 V zener and 4.7M from gate to `SW_MID` | keep the gate within -0.7 and +12 V, and empty it when everything is dead |
+| 100 V FET, **Infineon BSS123N,** at `SW_ASK_N` through 1M, with **10k, 0.5 W** to `Q78`'s gate | pulls the gate down when "told to open", **also when `SW_G` is stuck high.** Then up to 5.7 mA and 0.33 W at 58 V (audit), until the cut comes |
+| 15 V zener and 4.7M from gate to `SW_MID` | keep the gate within -0.7 and +15.6 V (it takes 20), and empty it when everything is dead |
 
 - **So one fault in `U32` or at `SW_G` still can't open the way back,** and the 3 mA of leakage that LM5050-1 brings are gone. What's left is `Q78`'s own leakage, 100 µA hot: `VWIDE` loses 0.2 V in 40 ms, `Q1Probe` allows 7 %.
 - **Off how fast:** well under 1 ms after "told to open" or after the 48 V has fallen under 28 V **[C]**.
-- **The small FET shorted:** `Q78` runs on its body diode, as in the last row below. **Open:** `Q78` only follows `Q44` any more, nobody notices. Tested at service.
+- **The small FET must not leak:** `U32`'s gate gives 10 µA at least, the 4.7M take 2.7. The audit's limit is 5 µA at the hottest board and 67 V. onsemi allows its BSS123 60 µA at 125 °C. **Infineon's BSS123N: 5 µA at most at 100 V and 150 °C** (sheet rev 2.3, page 2) **[D]**.
+- **Small FET shorted, zener shorted, or `Q78` shorted from gate to source: `Q44` goes off too** (audit, corrected). `U32`'s 10 to 22 µA through the 100k leave only 1.0 to 2.2 V between `SW_G` and `SW_MID`. No 48 V behind it, failed start. **Open:** when it happens while running, `Q44` may stay half on for a while. multisim has to show how long. **Small FET open:** `Q78` only follows `Q44` any more, nobody notices. Tested at service.
 - **Finding a broken one, at every start:**
 
 | Broken | How it shows | Then |

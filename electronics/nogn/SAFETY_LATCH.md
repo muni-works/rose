@@ -156,7 +156,7 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 | 365k and 1 µF | the time. Comparators 1, 2 and 4 hold it empty |
 | two small FETs in series, gates at `SW_UV` and `RUN_OK`, 1M in front of the second. They pull `SW_ASK_N` down, **100k to 10 V and 220k to ground** lift it | low **only while both say "closed".** One of them gone is enough to count as "told to open" (audit) |
 | **`SW_ASK_N` also goes to `Q78`** | **opens `Q78` together with `Q44`** (audit), through a small FET of its own, see [PEDESTAL.md](PEDESTAL.md). 6.0 to 7.3 V when high **[C]** |
-| `Q77`, BSS123, 100 V, 10k at its gate, 1k at its drain | pulls `SEAT2` down, to 0.3 V |
+| `Q77`, Infineon BSS123N, 100 V, 10k at its gate, 1k at its drain | pulls `SEAT2` down, to 0.3 V |
 | **2.2 µF and 100k** at the gate, behind a diode (were 220 nF and 1M) | keeps pulling for 78 ms or more after the 48 V has gone, half the capacitance left (multisim). nerv needs 50. **At most about 0.6 s [C]** |
 | 3.3 V zener in the gate's path | `Q77` stays off while the supply comes up |
 
@@ -189,11 +189,16 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 - **Part of the table from now on, as multisim assumed:** the timer is emptied through 1k, 22k pull-up at its output, 100 nF at the 10 V rail, comparator 4 at 2 V, comparator 2 at 27.8 V.
 - **Not simulated:** `U32`'s power limit with `VWIDE` already full.
 
-**Drawn, 2026-12-22, in `nogn.loon`:** `U57`, `Q77` to `Q81`, `D71` to `D75`, `R1151` to `R1179`, `C1000` to `C1002`. Not placed, not routed. **Nothing counts before the audit has checked the pins and multisim has run it from the netlist.** Found while drawing, new against the table above:
+**Drawn, 2026-12-22, in `nogn.loon`:** `U57`, `Q77` to `Q81`, `D71` to `D75`, `R1151` to `R1179`, `C1000` to `C1002`. Not placed, not routed. **Nothing counts before multisim has run it from the netlist and the audit has signed.** Found while drawing, new against the table above:
 - **`Q79`, the small FET at `SW_UV`, is a DMN62D0U, not an FDV301N:** `SW_UV` can reach 8.9 V when one resistor there is shorted, and an FDV301N takes 8 V, and only 0.3 V the other way round.
 - **`D74` at `Q78`'s gate is 15 V, not 12:** `U32` drives up to 12.6 V, a 12 V zener would conduct all the time. The gate takes 20 V.
 - **`D30` moved to `SW_MID`,** because it protects `U32`'s OUT pin.
-- **`D71` open:** the rail goes up to about 46 V, `U57` takes 36 and `Q81`'s gate 20. The cut is lost, the start test finds it.
+- **`D71` open:** the rail goes up to about 46 V, `U57` takes 38 and `Q81`'s gate 20. The cut is lost, the start test finds it. **Accepted by the audit only if that test's program exists and a failed test means no start.**
+- **`Q77` and `Q81` are Infineon's BSS123N,** not onsemi's: 5 µA at most at 100 V and 150 °C, onsemi allows 60 at 125 °C. With that `U32` couldn't hold `Q78`'s gate up (audit, [PEDESTAL.md](PEDESTAL.md)).
+- **`R1151` and `R1152` take 1 W each:** one shorted, the other carries 0.41 W at 54 V and 0.49 W at 58 V for good (audit).
+- **The 27.8 V are really about 26.2 to 29.5 V,** because `D71` is 9.4 to 10.6 V. With `U57` at 1.6 mA the rail sags under about 28 V and the limit sags with it, so **the cut may stay active down to about 23 V** (audit, on paper). No harm seen in that. multisim runs 20 to 30 V with `U57` at 0.8 and 1.6 mA.
+- **`Q79`'s gate may leak 10 µA at 20 V** (Diodes), its sheet says nothing at 2.5 V. 1 µA at `SW_UV` moves the switch-off by 0.07 V of neck, 10 µA by 0.7 V (audit). [BENCH.md](BENCH.md) row 135.
+- **Pins checked by the audit (`bbeed9b8`), circuit not signed.** Placement waits for multisim's run from the netlist.
 - **Start test:** `U36` pin 17 over `D75` and 1k. Program not written.
 - `U57`'s open outputs leak 0.1 µA each at most (TI), too little to move the timer.
 
@@ -209,6 +214,7 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 - `SEAT2` low with `EN` low outside the test: nerv writes its flash lock
 - `EN` broken in the cable: the head starts the test while nerv has `EN` high, nerv locks. The message names the cable
 - nerv tests the lock itself separately
+- **After the test nerv waits until `SEAT2` has been back in its window for 100 ms** before port 5 goes on again, because the head can hold it low for up to 0.6 s. Not back after 1.5 s: failed, no walking. Until then the low `SEAT2` belongs to the test and isn't written to the flash lock, and `HEAD_EN` stays low (nerv, 2026-12-22)
 
 **Port 5 off because nerv cut it** looks like a pulled plug here, so it isn't counted as a failed start. That's only fine because the port stays off until a person has looked (audit).
 
