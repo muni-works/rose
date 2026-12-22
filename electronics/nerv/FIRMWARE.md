@@ -314,18 +314,42 @@ Asked by hart for a lock of the head's nod (`battery/HEAD_LFP.md` 6b). Read from
 | Overload or short | overload after about 0.22 s, a short at once |
 | Planned head swap | by the program, before the head is released |
 | **Controlled sit, also after a fault** | **stays on, on purpose:** during the whole sit and up to 2 minutes after. Unless the head has stopped it, see above |
-| **Power button held 3 s** | **not fixed yet.** nerv itself stays on. *Proposed:* off right after "motors off" |
+| **Power button held 3 s** | off right after "motors off" (hart agrees), by the program. nerv itself stays on |
 | Pack unplugged or off | falls with the bus, off below 26 to 28 V |
 | Both port transistors shorted | **never,** until the main breaker opens |
 
 - **How fast it falls after that:** only about 32k empty the motors' capacitors. From 54.8 V with 100 uF (assumed): 3.3 s to 20 V, 5.5 s to 10 V. With 300 uF three times as long. The motors' own electronics speed it up while they run, how much isn't known.
 - **Energy fed back:** the port's two transistors block both ways and each limb has its own diode to the brake bus, so other limbs can't lift port 6. A neck motor turned by hand can hold it up while it turns; the voltage follows the speed.
 
+### Nod locked by default (hart, coordinator)
+Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). **The lock doesn't hang on port 6's power alone** (coordinator 2026-12-22). nerv's part, *not written*:
+- **"Sit has begun": `0x013` byte 4, bit 3** (*proposed*, nogn to confirm). Sent at once at the start of every controlled sit, also one ordered by a fault, then in every message until a person arms again. The head's program then locks the nod. A program may lock, never unlock.
+- **Backup without the head's program:** port 6 below 30 V locks in hardware. After a sit that's up to 2 minutes later, on the stop button at once.
+- **No arming before the head has reported "nod locked" at least once since port 6 was last on.** That finds a dead detector and a motor turned by hand that holds port 6 up. It isn't "locked at the moment of arming", because a person may enable the nod just before, while port 6 is still dead.
+
+### Nod too fast: cut-off in hardware (coordinator 2026-12-22, with gryp; for audit)
+**Required: no torque about 5 ms after the nod goes over 110° a second, without any program. Until it exists, no powered nodding near adults.** Draft by nerv, by hand, gryp hasn't answered yet:
+- **It sits in the head, not on nerv,** because the desk base has no nerv. Cut at nogn's two switches in front of the nod motor. **Board space on nerv: none.** Built on nerv instead it would take about 1 cm2 and a wire through the neck that doesn't exist: all 12 pins of `J15` are used.
+- **Sensor:** a magnetic encoder at the nod axis, head against neck, on the head's side of the clutch, plain pulses, about 4,000 per turn. At 110°/s one every 0.8 ms. A gyro would also see the body move, the motor's own sensor needs a program.
+- **Trip:** a timer chip compares each gap between pulses with a fixed time. Three short ones in a row = too fast. Then a memory locks the nod until a person enables it again. No pulses while the nod is commanded to move, or a wire open: locked. Tested at every start.
+- **The motor's capacitors go on driving it after the cut.** 100 uF (assumed) hold 0.15 J, the head has only 0.01 J at 110°/s. So a resistor empties them when the switches open, 5 to 10 ohm for a pulse.
+
+| Time from 110°/s, estimated | 100 uF, 10 ohm | 300 uF, 5 ohm |
+|---|---|---|
+| Sensor | 0.3 ms | 0.3 ms |
+| Three pulses | 2.4 | 2.4 |
+| Memory and switches | 0.2 | 0.2 |
+| Capacitors down to 15 V | 1.3 | 1.9 |
+| **Sum** | **4.2** | **4.8** |
+
+- **With a runaway at 2.5 N·m the head gains about 130°/s in 5 ms** (from audit's 9 rad/s in 20 ms). So it reaches about 240°/s before the torque is gone.
+- **Open:** the RS05's real capacitance and the voltage at which its electronics stop, room at the axis, false trips from shaking, tolerance of the timer (about 10 %, so the cut at about 100 and normal nodding below 90), what holds the head after the cut.
+
 ### Gas from the head
 **Only for a head with a cell. Gas goes before "no contact means full speed"** (coordinator 2026-12-22, kore `00ce9480`, *not written, not drawn*). Once gas has stopped the blowers they stay off until a person unplugs and replugs the pack. The panel has a latch for it.
 - **nerv, on `SEAT1` = gas:** set the panel's gas output and switch both blower supplies off, repeated in every round. Then no full speed because of a silent head and no restarting of a lost blower. Sit down.
 - **Without firmware, *proposed*:** pin 6 of `J5` (today `ARM_STAT`, not used by the panel) carries "`SEAT1` below 0.8 V" directly from the comparator, for as long as it lasts. **nerv needs no memory for it, the panel's latch keeps it.** Low = gas, open = no gas, the pull-up is on the panel, which counts a low after 20 to 80 ms. **Next nerv board only:** today pin 6 is low whenever the robot is stopped, so the panel leaves it unconnected there. **A broken wire reads as "no gas" and nobody notices. That is only acceptable because the program sets the panel's gas output as well, so it takes two faults** (audit). Service check B covers the wire: every 3 months **and every time that plug was opened.**
-  - **So that a broken wire shows** (audit's idea; kore `f5b9a7c1`, nerv; *on paper*): 20k to 5 V on the panel, 10k to ground on nerv. **Healthy 1.4 to 1.8 V, gas 0 to 0.2 V, wire open 4.1 to 5 V.** Open = "wire fault": no arming, the blowers keep running. The panel reads half of it with its TLA2024. A comparator with its limit at about 0.8 V sets the latch, after 27 to 67 ms. The pull-up isn't on the panel's 3.3 V, because a dead 3.3 V must not look like gas.
+  - **So that a broken wire shows** (audit's idea; kore `f5b9a7c1`, nerv; *on paper*): 20k to 5 V on the panel, 10k to ground on nerv. **Healthy 1.4 to 1.8 V, gas 0 to 0.2 V, wire open 4.1 to 5 V.** Open = "wire fault": no arming, the blowers keep running. The panel reads half of it with its TLA2024. **The same reading shows the panel's 5 V being too high** (kore `0fa0cf6f`): 0.7 to 0.9 V healthy, **above 0.92 and below 2 V "5 V too high"** (about 5.6 to 5.8 V or more), 2 V and more wire open. In every reading for 0.2 s: sit, report, no new start until a person has switched the pack off. Only on boards with the gas circuit. A comparator with its limit at about 0.8 V sets the latch, after 27 to 67 ms. The pull-up isn't on the panel's 3.3 V, because a dead 3.3 V must not look like gas.
   - **nerv's end is its own 30 V transistor (NTR4003 type) with a gate pull-down, never a chip's pin,** and nothing else hangs on pin 6; `R68` and `ARM_STAT` go. With the 10k open the pin sees up to 5.25 V, 6.2 V in a fault, also while nerv has no supply.
   - **The program must know which nerv it runs on:** on today's board pin 6 is unconnected at the panel, so "wire fault" is only checked from the next board on. Read from two pins with fixed levels on the next board, *proposed*; anything unknown = no arming.
   - **Named gap: gas while nerv has no 3.3 V isn't covered** (audit).
