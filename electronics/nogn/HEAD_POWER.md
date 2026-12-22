@@ -493,6 +493,20 @@ Current from the pack at 9.0 V, worst-case estimates from the load table **[C]**
 - **If the software does nothing:** without the speakers it's about 6.6 A, 7.0 A in a Wi-Fi peak, but these are estimates. Near empty the pack may also go off by its lowest cell. Then the head loses power without warning. The robot must stay safe in that case through nerv, not through this rule.
 - Charging from `V12` stops by itself, because `V12` is gone.
 
+**In the cold 3 s are too long** (hart, 2026-12-22). A cell under 2.985 V switches the pack off after 1 s. 7.8 A pull a cell down by about 0.5 V at 0 °C and 1 V at -20 °C with new cells, more with aged ones. So the load has to be low **before** the 48 V goes.
+
+**Rule, proposed: also on 48 V the head only uses a mode the pack could take over at once.** For the lowest cell, at rest: `cell > 3.085 V + mode's current × resistance`, with the resistance from `MODULE_FIT.md` (aged, a third more below 5 °C).
+
+| Coldest cell | Resistance | 40 W mode, 7.8 A | 47 W at the pack, 5.25 A | 15 W mode without speakers and microphones, 3.4 A |
+|---|---|---|---|---|
+| 23 °C | 45 mΩ | 3.44 V | 3.32 V | 3.24 V |
+| 10 °C | 71 mΩ | 3.64 V | 3.46 V | 3.33 V |
+| 0 °C | 120 mΩ | 4.02 V | 3.71 V | 3.49 V |
+| -10 °C | 187 mΩ | never | 4.07 V | 3.72 V |
+| -20 °C | 253 mΩ | never | never | 3.95 V |
+
+Lowest cell voltage at rest **[C]**, a full cell has about 4.18 V. Not even the 15 W mode fits: the head reports that the pack can't take over (bit 0 of `0x010` off), so no walking, and it says so. The "15 W only below 10 °C" in `MODULE_FIT.md` then holds on 48 V too. hart's pack has no cut-off for cold down to -20 °C, only its chip's at -30 °C for a missing sensor. -20 °C is a design figure, not tested.
+
 **Still 7 A or more after 3 s** (coordinator, 2026-12-22). No current reading from the pack for 1 s counts as 7 A or more.
 
 1. **Heavy loads off first, always:** graphics programs, cameras, Wi-Fi, microphones. The control loop runs on the processor and needs none of them. A sit takes 6 to 7 s, 10 s at worst (rose), and hart's 10 s above 8 A have been running since the start, so above 8 A the sit alone would come too late. Above 10 A the pack goes off after 1 s, no software is fast enough.
