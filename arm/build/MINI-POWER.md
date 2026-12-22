@@ -42,13 +42,23 @@ Do this at every start, whatever the bench says about power-off.
 
 ### Extra rules with an RS03 at J1 (coordinator, 2026-12-22)
 **The motor can reach 60 N·m and the arm bends at about 42, so a wrong or lost limit can damage the arm.** An RS02 peaks at 17 and can't do that by pushing.
-- **Check the limit while running too:** the controller reads `0x700B` back at a fixed interval, not only before every enable. Proposed: every 0.1 s.
-- **If it reads wrong or not at all (proposed):** stop moving, write it again and read it back. If it's still wrong, lower the arm slowly and turn it off.
-- **Also proposed:** the controller caps its own J1 commands at 14 N·m. Then a lost limit alone isn't enough to reach 60.
+- **Check the limit while running too:** the controller reads `0x700B` back every 0.1 s, not only before every enable. For 7 motors that takes about 2 % of the bus time. **An arm's bus is already nearly full at 500 Hz,** so rose and nerv have to confirm the room.
+- **If it reads wrong:** stop moving, write it again and read it back. If it's still wrong, lower the arm slowly and turn it off.
+- **If a motor is silent,** it can't be lowered: stop the other joints and report it. The CAN timeout and nerv's port are the last step.
+- **The controller caps J1's torque at 14 N·m itself.** That only works if it also works out the torque itself:
+  - Our only driver (`measure/robstride.py`) uses operation control. The motor makes the torque: Kp × position error + Kd × speed error + the torque we send (RS03 manual, 4.3.1). With a normal Kp, a cap on the command does nothing if something pushes the arm away. **Then only `0x700B` limits it.**
+  - So J1 needs Kp = 0, a small Kd, and the whole torque sent as the last term, capped at 14.
+  - `limit_cur` (`0x7018`) is listed for the position and speed modes only, so don't count on it here.
+- **Even then, one fault inside the motor can reach 42 N·m:** wrong current sensing or a firmware fault gets past both limits. **So an RS03 needs the slipping clutch (coordinator's rule: no single fault may reach 42).** An RS02 doesn't: it peaks at 17.
 - **14 N·m is for short times only.** RobStride rates the motor at 13 stalled. Holding stays at 8.5.
-- **A mechanical weak point,** if the redesign allows one: see [the J1 stop study](../study/mini-j1-stop/COMPARE.md#j1-pushing-into-its-stop).
+- The clutch is described in [the J1 stop study](../study/mini-j1-stop/COMPARE.md#j1-pushing-into-its-stop). Not drawn.
 - None of this is written yet.
 
+### Not solved, with either motor
+**A controller fault that drives J1 into its end stop can bend the arm, even inside the torque limits.** The stop is sized for a fall, about 9 J. An RS02 at its 10 N·m limit can bring up to about 50 J over the full swing.
+- **Proposed:** a second check, separate from the program that moves the arm, for example in nerv's firmware. It brakes J1 near −60° and +170°, sooner when J1 is fast. Not agreed with nerv yet.
+
+### Average current
 **The controller also watches the 10 s average current.** It lowers the torque limits before the port would open, because an arm jammed at these limits can still draw too much together with the waist. Reducing torque can let the arm sag, so it should first stop moving and go to a pose that needs little torque.
 
 **Not written yet:** neither `measure/robstride.py` nor any controller sets these limits or watches the average.
@@ -155,6 +165,7 @@ Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measure
   - **The controller lowers the arm by itself, in time,** and keeps it down until the mount is cool again. It doesn't wait for a person.
   - **It must never run into RobStride's cut-off,** because then the arm drops.
   - Not written yet: no controller does this.
+- **Carry things with the elbow bent:** upper arm hanging and forearm level needs only 2.8 N·m at J1, about 6 W instead of 29. [Numbers, and why not a balance spring](../study/mini-j1-balance/README.md).
 - **A jammed arm must not keep pushing.** "Hold" means setting the target to where the arm is now, so the motor only carries the weight.
 - **RobStride's own range ends at 50 °C ambient,** so an 85 °C mount is outside what they test.
 - **An RS03 solves this:** RobStride rates it at 13 N·m stalled, on a 215 × 220 mm plate in 25 °C air. At 6.3 N·m it makes about 6 W, and its windings sit only about 20 °C above the mount. It also puts about a fifth of the heat into the chest.
