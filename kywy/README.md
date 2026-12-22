@@ -174,7 +174,7 @@ So the nerv LV stuffing needs a ≤ 110 mm length target, which has been sent to
 
 The prototype print set, sizing and BOM are in `fab/README.md`.
 - **Not ready to print servo-touching parts:** they use placeholder LX-225 hole patterns.
-- **LX-225 is adequate:** the binding case is 27 % of peak with ×2 dynamics.
+- **LX-225 is adequate:** the binding case is 32 % of peak with ×2 dynamics.
 - **BOM ≈ $719 at q1, ≈ $498 at q100.** That's above the $200–400 gateway brief, and the servos are 55 % of it.
 
 ## Price: $999 (LOCKED by Cam, 2026-12-16)
@@ -200,4 +200,4 @@ Lean: **1** if the bigger body is acceptable, because the whole line shares one 
 
 ### Decision: option 1 (Cam, 2026-12-16)
 
-nogn mini goes inside, and the egg grows ×1.2 (radii 110/82/89 mm). kywy now stands about **260 mm** (was 241). The fit was checked in `tools/packing.rs` (chosen layout OK). `tools/sizing.rs`: about 1.84 kg (E), binding case 30 % of LX-225 peak with ×2 dynamics, still adequate. Egg shells still fit a 250 mm bed (cap 218 mm). BOM line: RK1 + nogn carrier replace CM5 (G), so the q100 BOM is now about $600 (G) against the $999 price.
+nogn mini goes inside, and the egg grows ×1.2 (radii 110/82/89 mm). kywy now stands about **260 mm** (was 241). The fit was checked in `tools/packing.rs` (chosen layout OK). `tools/sizing.rs`: about 1.92 kg (E), binding case 32 % of LX-225 peak with ×2 dynamics, still adequate. Egg shells still fit a 250 mm bed (cap 218 mm). BOM line: RK1 + nogn carrier replace CM5 (G), so the q100 BOM is now about $600 (G) against the $999 price.
