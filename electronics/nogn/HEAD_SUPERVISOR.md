@@ -63,8 +63,33 @@
 - Every file, socket and device it needs is open by then. It opens, starts and loads nothing later.
 - No memory allocation, no log call, no system service in the loop.
 - The sit is part of the loop's own program, with its data in memory. So is the request to `U36` for a shutdown.
-- **The graphics part may freeze at any time, also after a dead disk, and the loop must not care** (coordinator). The loop never waits for it: it takes the newest finished result if that is fresh enough, otherwise it ends walking with its own simple controller on the processor. No call into the graphics driver from the loop's thread.
+- **The graphics part may freeze at any time, also after a dead disk, and the loop must not care** (coordinator). The loop never waits for it: it takes the newest finished result if that is fresh enough, otherwise the controller on the processor takes over, see "If the graphics part freezes". No call into the graphics driver from the loop's thread.
 - **If the whole machine hangs, the missing heartbeat stops the robot.**
+
+## If the graphics part freezes
+
+**Requirement (coordinator, 2026-12-22). rose answers whether and how; nothing exists yet.** One of two, the simpler one wins:
+
+- **A: the walking controller runs on the processor.** Then the graphics part isn't needed for walking at all, and the rest of this section falls away. **Preferred.**
+- **B: a small stand-and-sit controller on the processor is always ready,** and takes over when the graphics part stops delivering.
+
+**For B. The numbers are my proposal, for rose to confirm:**
+
+| | |
+|---|---|
+| Runs | all the time, inside the control loop, every 5 ms, on the same inputs. Its output is thrown away until it's needed, so there is nothing to start or load |
+| Takes over | in the first cycle in which the newest walking result is older than 40 ms, or not finite, or outside the limits. So 45 ms after the last good result at the latest **[C]** |
+| Until then | the last good targets stay, the counter goes on |
+| After that | finish the step if one foot is in the air, feet side by side, stand, sit. Never a new step |
+| Way back | none by itself. Only after "sit finished", and a person enables again |
+| Calculating time | under 1 ms at worst, together with everything else in the loop under 5 ms |
+| Counter | goes on as long as this controller has fresh inputs and its commands go out |
+
+- **Inputs it may use:** tilt sensor and gyro, joint angles, speeds and torques from the motors, nerv's status and voltage, foot contact worked out from these. The last good walking result only to know which foot is in the air.
+- **Not allowed:** cameras, anything from the graphics part, disk, network, other programs, memory that has to be requested first.
+- **If one of its inputs is old too,** nothing is left that can steer: the counter stops, and nerv acts at 50 ms.
+- **Test:** graphics driver frozen at 100 different moments of a step, first in simulation, then in the support (bench row 95). Passes if it never falls in simulation, no count is missed and the switch-over takes at most 45 ms.
+- **Not known:** whether a robot in mid-step can be caught at all after 45 ms on old targets. rose has to simulate that first. If it can't, only A is left.
 
 ## Disk
 
@@ -107,5 +132,5 @@ All tests first with the motors off, then in the overhead support.
 - **A stop in mid-step still ends in a fall** (accepted for now, walking stays under the support; rose is asked whether nerv could finish a step).
 - Loop, policy and sensors are rose's. rose has to confirm the 20 ms, the split between loop and supervisor, and that the sit can run inside the loop.
 - Which program sends which CAN message (`0x010`, `0x012`) isn't settled. Proposal: only the supervisor's, never the loop's thread.
-- **How the loop sits without the policy:** the simple controller for "finish the step and sit" doesn't exist. rose's to say whether it can.
+- **Graphics part freezes:** A or B above. rose answers after its work on getting up.
 - What a dying SSD does to the module's PCIe isn't known. If the module goes down with it, that is a stopped heartbeat, the left column.

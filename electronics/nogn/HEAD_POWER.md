@@ -360,7 +360,7 @@ A failed test: both off, the head says so, only a person starts it again. **Also
 | `R843` at `U19` | never charges | the same with `U35`: it drives both ways while `CHG_1V8` is there, otherwise the pin floats. `U48` still switches |
 | pull-down at a TPS26600 | never charges | **blank or hung chip: on** |
 
-**So the new circuit gets two pull-downs in parallel at each switch,** 22 kΩ each at the TPS26600: one alone still gives 0.22 V **[C]**. An open solder joint at SHDN itself means "always on"; the test at every charge start finds that while the program runs. Not drawn yet.
+**So the new circuit gets two pull-downs in parallel at each switch (accepted by the coordinator),** 22 kΩ each at the TPS26600: one alone still gives 0.22 V **[C]**. An open solder joint at SHDN itself means "always on"; the test at every charge start finds that while the program runs. Not drawn yet.
 
 **What both share:** the pack's data line with its protection parts, the charge supply, `F1`, `D12` and the switch type. A dead data line stops both. **Over 28 V from USB-C both may short.** Then only `F1` and the pack's own charge switch are left; hart is asked what they take. Without USB-C charging that surge can't happen.
 
