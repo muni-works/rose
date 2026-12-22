@@ -68,7 +68,11 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
   - Height 1.2 mm for 33 uF (T520T336, 3528-12), about 1.8 mm for 22 uF (T520A226, 3216-18).
   - **Ageing:** the sheet allows 20 % less after 2000 h at full voltage and 85 or 105 C. That would leave 39.6 and 15.8 uF, too little. Here they see half the voltage and far less heat, but the loss there isn't stated.
 - **Sensor: NTCLE413E2103F102L** ([sheet](https://www.vishay.com/docs/29078/ntcle413.pdf)): 0.51 C at 45 C, 0.58 C at 50 C, 0.85 C at 70 C, up to 105 C. Self-heating under 0.1 C with the sheet's 3 mW/K, which is only a guide value. With pull-ups and measuring chip about 0.8 C at 48 C, within the 1 C. At 70 C about 1.2 C.
-- **Button: C&K KSC4, gold** ([sheet](https://www.tti.com/content/dam/ttiinc/manufacturers/c-k-components/products/pdfs/KSC_Series_Datasheet.pdf)): needs at least 0.1 mA and 20 mV, takes 10 mA. nerv's 10k pull-up gives about 0.28 mA. 5.2 mm high, IP67, -40 to 125 C. The silver version needs 1 mA and doesn't fit. **The IP67 is only the switch:** the chest still needs a sealed cap over it, from rose. A panel-mounted one like APEM's IP series is the alternative, but I found no minimum load for it, nor its depth.
+- **Button: C&K KSC4, gold** ([sheet](https://www.tti.com/content/dam/ttiinc/manufacturers/c-k-components/products/pdfs/KSC_Series_Datasheet.pdf)): needs at least 0.1 mA and 20 mV, takes 10 mA. nerv's 10k pull-up gives about 0.28 mA. 5.2 mm high, IP67, -40 to 125 C. The silver version needs 1 mA and doesn't fit.
+  - **The IP67 is only the switch.** rose seals the hole with a soft one-piece cap, its stem above the button, sunk slightly below the wall's outside. Air gap at rest, first guess 0.7 mm. A hard stop takes a strong push instead of the switch. No button screwed into the wall.
+  - **Version: 4 N (3 to 5 N), KSC44x with 70SH actuator.** It clicks after 0.75 mm, 0.5 to 1.0 mm. Silver is KSC441; gold would be KSC443 with LFG. The maker says not every combination exists, so the exact number is open. The sheet gives neither the total travel nor the largest force it may take.
+  - **Place:** at the end of the board, between the two M2.5 screws there, about 12 mm from each.
+  - **Depth is tight.** If the 8 mm include the board, a 1.6 mm board leaves 1.2 mm for gap and stem, a 1.0 mm board 1.8 mm. The hard stop has to allow the gap plus at least 1.0 mm of travel.
 - **Fan chip EMC2301 or EMC2302-2** ([sheet](https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/EMC2301-2-3-5-Data-Sheet-DS20006532A.pdf)):
   - **4 V at most on its supply.** A regulator shorted through destroys it.
   - Without supply its bus pins draw at most 5 uA, so it doesn't pull nerv's bus down.
@@ -174,7 +178,9 @@ Agreed with the coordinator. None of it is written yet.
 
 **Mine**
 - [x] Button type: C&K KSC4 with gold contacts
-- [ ] Exact button part number: force and travel, once rose has the cap
+- [ ] Exact button part number in gold, its total travel and largest force: not in the sheet
+- [ ] Whether the 8 mm include the board, and the board's thickness (with rose)
+- [ ] Whether the button switches the robot off, and after how long a press (nerv)
 - [ ] Peak at J5 and at the fan with these capacitors, on the bench as the second step of nerv's test 15
 - [x] Capacitor types and heights: KEMET T520, 33 + 22 uF and 2 x 22 uF, 10 %
 - [ ] Their loss over the years at 5 V and chest temperature
