@@ -1397,7 +1397,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
       2. Warm and full: at least 60 mΩ, as before, **not proven for 90 V:** warm with the longer loop still has to be run.
       3. **Cold, provisional until the run with the whole loop: at least 70 mΩ at the coldest temperature the pack may be used at.** One pack of each kind is measured as in the warm rule, with the same tester, at 0 °C and at −10 °C (the firmware stops below −10). The reading minus the tester's error has to be 70 mΩ or more.
       4. **Until that's measured and multisim's runs pass: no powered test on nerv with cells below 20 °C.**
-      5. **`D25` goes right next to `Q5`/`Q6`. The whole loop is designed for at most 10 nH:** from the transistors' output pads through `D25` and back to where their voltage is held. Bar, leads, vias and return count.
+      5. **`D25`'s own path at most 10 nH, the whole way round at most 20.** `D25` may go by the lugs. (Replaces "right next to `Q5`/`Q6`, 10 nH for everything" from earlier the same day.)
     - **Loop through `D25`, both places (hart, by hand from the drawing, ±50 %).** `D25` isn't placed yet. The plug and the cable aren't in this loop: `D25` takes over their current. Under everything lies the whole `B_NEG` plane on `In1.Cu`, 0.2 to 0.4 mm down (assumed, the board file doesn't say).
 
       ```
@@ -1406,7 +1406,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
                  |      |      |                          |
       P+ bar  ===+======+======+======+===================+=== P+ lug
                                B                          A
-      A = by the lugs (planned first)     B = in Q7's place (audit)
+      A = by the lugs (chosen)     B = in Q7's place (not used)
       ```
 
       | part of the way | A, by the lugs | B, in `Q7`'s place |
@@ -1419,8 +1419,12 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
       | clamps `D21`–`D28`, not placed (assumed) | about 2 nH | the same |
       | **all of it** | **12 to 20 nH** | **11 to 18 nH** |
 
-      - **In the way at B:** `D25` is 19 × 14.7 mm. Between the bar and the board's edge only 9 mm are left, with the processor's parts in it. `Q7`'s place is the nearest that fits. It needs the lower part of `Q3`'s place too, a cut in the `FET_MID` copper beside `Q6`, and P− brought 30 mm to the left. `Q3` and `Q7` aren't fitted on pro; max needs them, and max is parked.
-      - **B alone doesn't reach 10 nH,** because `D25` itself is the biggest part. *Proposed to have simulated, nothing decided:* two `D25` in parallel (2.5 to 4 nH instead of 5 to 8), or its anode on `B_NEG` instead of `PACK_NEG`, which takes the shunts and the 30 mm out of the loop. Then the shunts see the current until it has died away.
+      - **A is chosen (audit).** B gains only 1 to 2 nH, takes `Q7`'s and part of `Q3`'s place, which max needs, and a cut in the `FET_MID` copper.
+      - **What the re-route has to keep (audit):** `B_NEG` on `In1.Cu` unbroken under the whole bar and `D25`'s pours, plus a few mm on each side: no slot, no row of vias across it, no other net in between. Its distance from `F.Cu`, 0.20 mm (0.15 to 0.30, hart's figures), stands in the Loon and the order notes. `D21`–`D28` are placed together with `D25`.
+      - **What has to pass: the whole way at 20 nH, at most 90 V.** multisim also runs 30, because these figures can be off by half.
+        - Passes at 30: done, no further proof of the inductance.
+        - Passes at 20, not at 30: worked out again from the finished copper before an order, and the first board is checked with a small current step.
+        - Fails at 20: a choice between a second small diode at the transistors, clamps with a lower voltage, and a higher pack limit. Two more ideas from hart, not decided: two `D25` in parallel, or its anode on `B_NEG`; then the shunts see the current until it has died away.
   - **It's the fast resistance that counts:** the real part **at 1 kHz only.** The first millisecond of a pulse already has part of the slow one in it and makes a pack look safe (audit). Not the value after seconds (12.8 mΩ a cell, DC, on the sheet): that's about twice as high and makes a pack look safe. **The 775 A are based on the fast one,** the sheet's AC figure. The sheet doesn't name its frequency; 1 kHz is usual.
   - Measured at the pack's plug, four-wire, output on, no load, full, the cells at 40 °C or more. **40 °C isn't the warmest case** (audit): one pack of each kind is also measured at 55 °C, where the program switches off, and the difference is added to the 60 mΩ. **The reading minus the tester's error has to be 60 mΩ or more.** The tester has to stand 50.4 V.
   - Every single pack, before its first use on nerv, and again after any change of cells.

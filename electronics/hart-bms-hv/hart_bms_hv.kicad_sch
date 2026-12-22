@@ -197,7 +197,7 @@
 					)
 				)
 			)
-			(property "Value" "4L FR-4 1.6mm, finished Cu um: F.Cu=35 In1.Cu=70 In2.Cu=70 B.Cu=35"
+			(property "Value" "4L FR-4 1.6mm, finished Cu um: F.Cu=35 In1.Cu=70 In2.Cu=70 B.Cu=35. F.Cu to In1.Cu 0.20mm, 0.15 to 0.30 allowed"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -57269,7 +57269,7 @@
 				)
 			)
 		)
-		(property "Value" "4L FR-4 1.6mm, finished Cu um: F.Cu=35 In1.Cu=70 In2.Cu=70 B.Cu=35"
+		(property "Value" "4L FR-4 1.6mm, finished Cu um: F.Cu=35 In1.Cu=70 In2.Cu=70 B.Cu=35. F.Cu to In1.Cu 0.20mm, 0.15 to 0.30 allowed"
 			(at 0 -3.81 0)
 			(effects
 				(font

@@ -56,7 +56,7 @@
     [str "Busbar " what ": C110 H02 copper t=" bar-t "mm, strip " strip "mm, M5 eye OD10 ID5.3, overall " len "mm, tinned 5-10um"]
     fp #["1" net]]]]
 [let note [fn [ref txt] [part ref "Mechanical:Housing" txt "hart_bms_hv:Fab_Note" #[]]]]
-[note "FAB1" [str "4L FR-4 1.6mm, finished Cu um: F.Cu=" cu-outer " In1.Cu=" cu-inner " In2.Cu=" cu-inner " B.Cu=" cu-outer]]
+[note "FAB1" [str "4L FR-4 1.6mm, finished Cu um: F.Cu=" cu-outer " In1.Cu=" cu-inner " In2.Cu=" cu-inner " B.Cu=" cu-outer ". F.Cu to In1.Cu 0.20mm, 0.15 to 0.30 allowed"]]
 [note "FAB2" "M5 lugs: ring OD max 10mm, clamped on the bar eye, no solder under the eye. Heat spreader only under Q1-Q8, none within 5mm of any lug"]
 
 ;; Cu busbars cut from sheet carry the pack current (see DESIGN.md "High-current copper"). Each has
@@ -604,7 +604,9 @@
 [part "D1" "Device:D_Zener" "SMDJ58A 58V 3kW TVS" "Diode_SMD:D_SMC" #["1" "PACK_POS" "2" "PACK_NEG"]]
 ;; Freewheel diode, P- to P+: when a short is cut, the load's inductance pulls P+ below P- and would hold the discharge
 ;; FETs half on. Up to 417 A for tens of us on pro (multisim, predicted); max is not run yet. Candidate part. No place yet:
-;; it goes right next to Q5/Q6 (audit, 2026-12-22), with short, wide copper over the whole B_NEG plane. See PROTECTION_REVIEW.md, "Loop through D25".
+;; by the lugs next to D1, with short, wide copper (audit, 2026-12-22). LAYOUT: its own path at most 10 nH, the whole way round (Q5/Q6, BB2, D25,
+;; shunts, D21-D28) at most 20. B_NEG on In1.Cu stays unbroken under BB2 and D25's pours and a few mm beside them: no slot, no row of vias across, no other
+;; net in between. The distance F.Cu to In1.Cu is in FAB1. Place D21-D28 together with D25. See PROTECTION_REVIEW.md, "Loop through D25".
 [part "D25" "Device:D" "STPST80H100L2Y 100V 80A Schottky (freewheel)" "hart_bms_hv:ST_HU3PAK" #["1" "PACK_POS" "2" "PACK_NEG"]]
 
 ;; ============================================================================
