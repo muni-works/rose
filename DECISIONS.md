@@ -12,6 +12,7 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 |---|---|---|---|
 | 2026-12-22 | **The first robot is for adults only, on the bench and under the overhead support.** Anything with children near is not allowed | Cam | keeps the first robot small enough to finish |
 | 2026-12-22 | **Nobody within reach of the head on the robot, in any pose, motors on or off,** until the protection at the neck has passed a real test | Coordinator | without power the head can fall to its stop and squeeze a finger ([`SIT.md`](body/sit/SIT.md)) |
+| 2026-12-22 | **The only exception: taking the head off or pulling the battery.** Motors off, battery off, robot upright in its support, and a block holds the head before anybody reaches near the neck. Until that block exists, nobody takes a head off a robot | audit | a head held only by hands can slip onto fingers |
 | 2026-12-22 | **Nobody within 1.5 m of the feet while motors are enabled,** in any direction, the person with the stop button included. 2.5 m if the robot holds something | Coordinator | a fall or a swing reaches that far ([`BENCH.md`](body/BENCH.md)) |
 | 2026-12-22 | **Nothing gets power without a written procedure and a yes from Cam and from audit** | Cam | nothing has been measured yet |
 | 2026-12-22 | **Highest force on a finger: 40 N with adults, 20 N where children can be near.** The peak counts, not the average. Upper bounds, never targets | Coordinator | pain limit from one study of adults, rest is our own judgement ([`LOON.md`](LOON.md)) |
@@ -31,6 +32,8 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 | 2026-12-22 | **No finger closer than 27 mm to the nod axis,** also when it pushes. A soft cover alone doesn't count there | Coordinator | close to the axis the same torque presses hardest |
 | 2026-12-22 | **A second chip in the head can lock the nod by itself** | Coordinator | one hung program must not keep it moving |
 | 2026-12-22 | **Powered nodding near adults waits for a measured peak force** of 40 N or less, in every run | audit | [#246](https://github.com/muni-works/rose/pull/246) has the test. Parked until the motor exists |
+| 2026-12-22 | **No powered nod with people within reach, on the desk either,** as long as the neck has a gap that closes | audit | the soft cover that was meant to protect it is out |
+| 2026-12-22 | **On the first robot a whole hand doesn't have to fit between head and chest** | audit | nobody is within reach there. It counts again before people may be |
 | 2026-12-22 | **Parked on paper: nod force, friction ring, balance of the head** | Coordinator | only a measurement moves them now |
 | 2026-12-22 | **No battery cells in a head near people, in the hand or charging indoors** until the full gas test has passed | Coordinator | a failing cell gives off toxic gas |
 
@@ -47,6 +50,10 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 |---|---|---|---|
 | 2026-12-22 | **A motor port that has cut off stays off until a person acts** | Coordinator | the fault may still be there |
 | 2026-12-22 | **No single contact may end all braking** | Coordinator | one loose plug must not raise the bus voltage |
+| 2026-12-22 | **All motors together push back at most 0.11 J after 60 V,** until nerv's clamps have been measured | audit | the clamps share only partly, and their limit is read from a graph |
+| 2026-12-22 | **Panel supply: 5.0 V module (THR 10-4811WI), cut-off at 5.29 to 5.49 V.** Its crowbar has to survive 2 hours on the bench | audit | the blowers never see more than 5.5 V for long |
+| 2026-12-22 | **A burning half-on `Q44` on nogn is ended by the heat line,** if the bench shows it within 1 s | audit | the voltage cut can't see that case |
+| 2026-12-22 | **A walk ends while every joint can still take the worst sit.** The slow sit after walking isn't shown yet | audit | one ankle motor may not have enough heat reserve left |
 | 2026-12-22 | **OPEN, no firmware for it: what "damping only" does,** until nerv, brake and rose have one answer in one place | Coordinator | three documents disagree |
 
 ## Safety: parts screwed into motors
