@@ -19,7 +19,7 @@ rose's shoulder without the base (part 1).
 | **Sitting down with the arms further forward than 30°, or with anything in the hands** | the coordinator changes the rule ([MINI-POWER.md](MINI-POWER.md#when-the-robot-sits-down-at-once)) |
 | **J2 more than 5° inward** (toward the body) | never: at 10° the arm touches the cover of J1's spring. **Once J2's [own stop](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop) is fitted, the software limit is −4°** |
 | **An arm more than 60° outward (J2 below −60°), also not in the support** | the arm is strong enough for a limp fall from there ([what that costs](../study/mini-j1-stop/HIDDEN.md#what-a-stronger-arm-would-cost)). **Coordinator's rule for the first tests, 2026-12-22** |
-| **J1's plate in 4 mm 6061-T6: not accepted** | the post has a 30 mm foot that fits (only to one side, to be recalculated), and rose has checked the plate for the sideways hit of a broken spring |
+| **J1's plate, now 5 mm 6061-T6: not accepted** | the coordinator accepts rose's sums ([numbers](../study/mini-j1-stop/HIDDEN.md#roses-answers-on-paper-2026-12-22)) |
 
 ## 1. Parts
 All are 5052-H32 sheet except the flange. Masses are from the model with holes cut (C).
@@ -86,7 +86,7 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
    - Its metal end has to be at **+7.0° ± 0.3°**, measured with a digital angle gauge between part 2's cheek and part 3. 0° is the arm at right angles to J1's axis.
    - Same angle on both side plates: both blocks touch, and a 0.1 mm feeler doesn't go in on either side.
    - At the metal end the arm still has at least 2 mm to the spring's cover. Write down the angle and the shims.
-   - Before each session: the soft part is there and not cracked. Without it a fall from more than about 55° outward bends the arm.
+   - Before each session: the soft part is there and not cracked. Without it a fall from more than about 45° outward can bend the arm.
 7. Harness: one trunk with a short branch to each motor, and slack at J1 to J4 (the motors aren't hollow). CAN is terminated at both ends.
 8. Power up without shells. Check all six motors answer, set zeros, and jog each joint ±10° looking for rubbing.
 9. Shells last.

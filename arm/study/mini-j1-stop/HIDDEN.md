@@ -168,7 +168,7 @@ Calculated with today's arm and 0.35 kg, worst of straight and loose elbow. **Th
 - **Take the steel spring** (accepted on paper by the coordinator, 2026-12-22). Its stiffness changes by only a few percent with temperature, it doesn't take a set if it isn't overstressed, and a second hit finds it as it was.
 - **It only just fits, on paper:** at 34 mm from J2's axis, one spring per side, 3.2 mm wire, 16 mm outside, 27 mm long, 620 N, about 850 MPa. It ends 1 mm inside the drum. Not checked against part 2's cheek or the cable.
 - **Urethane is the fallback, and only up to 60° outward.**
-- **The metal end keeps the arm off the cover even without the soft part, but it doesn't save the arm:** from about −55° on it bends. So the soft part is checked before each session. The metal end has to take about 0.95 kN per side.
+- **The metal end keeps the arm off the cover even without the soft part, but it doesn't save the arm:** from about −45 to −55° on it bends. So the soft part is checked before each session. The metal end has to take about 0.95 kN per side.
 
 #### What a stronger arm would cost
 For a limp fall with 0.35 kg, soft stop in place. **Block-model sums, about ±20 %; the numbers still fall a little with a finer mesh.**
@@ -189,15 +189,21 @@ For a limp fall with 0.35 kg, soft stop in place. **Block-model sums, about ±20
 - **Straight out looks possible.** With today's parts it reaches 35 of 41 N·m, so on paper the arm just survives, without margin.
 - **The highest pose doesn't look sensible.** The spring would have to end at 110 to 130 N·m, three times as strong. Part 2, J1's plate, the screws and the RS02 bearings would have to follow, and RobStride gives no tilting load for those.
 - **9.5 mm sheet can't be bent at SendCutSend:** it stops at 6.35 mm ([bend table](https://sendcutsend.com/bending-calculator/), 2026-12-22). OSH Cut lists bending for it, but gives no radius or flange.
-- **Better: the same shapes milled from 6061-T6,** which yields at 276 MPa instead of 193. The holes and the outside stay as they are, so the parts can be swapped later:
+- **Better: the same shapes milled from 6061-T6.** Calculated with its guaranteed yield of about 240 MPa (35 ksi, from supplier listings), not the typical 276. A fall from straight out needs 60 N·m; the target is 75 (coordinator):
 
-| milled 6061-T6 | thickness | yields at | more weight |
-|---|---:|---:|---:|
-| part 3, two pieces | 3.2 mm, as now | about 70 N·m | 0 |
-| part 4 | 7.2 mm instead of 6.35 | about 70 | 15 g |
-| part 5 | 6.35 mm, as now | about 70 | 0 |
+| milled 6061-T6 | thickness | grows | yields at | more weight |
+|---|---|---|---:|---:|
+| part 3, two pieces | 3.6 mm instead of 3.2 | 0.4 mm outward and toward the elbow | 84 N·m | 19 g |
+| part 4, plate on J3 | 9.6 mm instead of 6.35 | 3.3 mm toward the elbow | **78** | 38 g, both plates |
+| part 4, plate on J4 | 8 mm instead of 6.35 | 1.7 mm outward, away from J4 | | |
+| part 5, plate on J4 | 7.2 mm instead of 6.35 | 0.9 mm outward, toward the forearm shell | 84 | 15 g |
+| **per arm** | | | **78** | **about 70 g** |
 
-  60 N·m are needed for a fall from straight out. **So it costs about 15 g per arm instead of 180, but milling costs more than bending.** No price asked. With part 4 at 7.2 mm the J3 screws still reach 5.2 mm into the thread, and the gaps to motors and cable stay as they are.
+  - **An earlier version said 15 g and 70 N·m. That was too good:** it used the typical strength and too coarse a mesh.
+  - **Interchangeable with the bent parts:** same holes, and every face that touches a motor or spacer stays where it is. What changes: the cable at J3 moves about 2 mm toward the elbow, J3's output screws become M4×16 with 4.8 mm of thread, part 4's countersinks go 1.7 mm deeper so that M3×10 stay.
+  - **Inner corners: 6 mm radius, 3 mm at least; part 3 keeps its 3.2 mm.** In part 4 the corner sees 40 to 49 MPa and in part 5 43, both less than the screw holes. In part 3 the corner is among the most loaded places, and the 84 N·m include it. **No sharp corners.**
+  - **The screw holes decide, and that's where this method is weakest** (±20 %, so 78 could be 62). **Before an arm may go straight out sideways:** load one milled part 4 with 60 N·m sideways, turned by 90° at J3, three times. No lasting bend over 0.1 mm at the end.
+- **The bent 5052 parts look weaker the same way.** The 41 N·m use a typical yield of 193 MPa. OSH Cut lists 179, and the guaranteed value is about 159 (from memory, check it). With a finer mesh part 4 then bends at **31 to 37 N·m**. A fall from −60° brings up to 23, so the 60° rule still holds, with 1.3 to 1.6 in hand instead of 1.8. **Without the soft part, the arm may bend from about −45° on, not −55°.**
 - **Room if it's thicker sheet after all:** part 5 at 9.5 mm would stick into the forearm shell by up to about 2 mm, part 4 would come within about 1 mm of the cable, and part 3 at 4.8 mm within about 1 mm of the turret and into the upper shell. So the shoulder would get about 3 mm wider.
 - **Not checked for either way:** bearings, screws and part 2.
 - **An empty arm** feels up to 25 N·m from −80° and 28 from −90°, so it stays within the limit. From the highest pose it bends too (56 to 69).
@@ -206,7 +212,8 @@ For a limp fall with 0.35 kg, soft stop in place. **Block-model sums, about ±20
 ## Rose's answers (on paper, 2026-12-22)
 - **Swing to −145°: clear of the robot itself,** elbow straight or bent 110° either way, with the chest Cam picked (E). Nearest: chest 34 mm, thighs and pelvis 86, head and neck 92. The shoulder joint keeps about 20 mm to the chest.
 - **Not released for use in the support.** The arm may touch the straps, and the lifting eyes aren't placed yet. The frame needs 0.8 m free on each side.
-- **Plate: 4 mm of 6061-T6 proposed** instead of 5052-H32. **The post needs a foot 30 mm long:** then the margin is 2.3 to 2.6, with slot and holes (rose, block model). With the bare 16 mm post it's only 1.3 to 1.4. **It fits only to one side** (by hand): 30 mm take 37° of the 45°, and on one side of the post the lower wire end swings by just above the plate. On the other side the wire end is higher, so the foot can go there if it stays under about 12 mm tall. It clears the lug, which turns further in. Rose's sum had the foot centred, so it needs redoing. Otherwise the plate becomes 5 mm. **Still not accepted:** the sideways hit of a broken spring, about 12 kN, isn't in that sum.
+- **Plate: 5 mm of 6061-T6 proposed.** It started as 4 mm. **The post needs a foot 30 mm long:** then the margin is 2.3 to 2.6, with slot and holes (rose, block model). With the bare 16 mm post it's only 1.3 to 1.4. **The foot fits only to one side** (by hand): 30 mm take 37° of the 45°, and on one side of the post the lower wire end swings by just above the plate. On the other side the wire end is higher, so the foot can go there if it stays under about 12 mm tall. It clears the lug, which turns further in. **So the plate becomes 5 mm** (rose, 2026-12-22): with the one-sided foot 2.9 at the post, 2.9 for the 12 kN hit, about 1.4 if both come at once. At 4 mm that would be about 1.0. Partly by hand, and the frame behind the plate isn't checked. It weighs about 25 g more per side (estimate). A 2 mm step takes the sideways hit, and the sleeve needs at least 6 screws, none across the slot. **Not accepted yet** (coordinator).
+- **The 5 mm plate takes 1 mm from the space over J1's screw heads:** about 2 mm stay free instead of 3, and tolerances could use all of that. The M4×40 then reach 4.8 mm into the thread. If it doesn't work out, the shoulder gets 1 mm longer.
 - **Cable slot:** 12 mm wide, from 25 to 45 mm radius at +90°. The sleeve stands across it: no sleeve screw there, and the post at least 30° away. RobStride's STEP shows the motor's front face flat from 22.5 to 38.7 mm; check it on a real one.
 - **Sleeve: 102 mm is fine, and it's also the spring's cover.** Its wall and material are still open; 2 mm is a placeholder. Rose now plans aluminium.
 - **Chest up to 20 mm deeper** (10 front, 10 back): sleeve, J2 stop and cable slot don't change as long as J1's axis and plate stay where they are. They do, and the swing keeps its 34 mm to the chest, because the closest place is at its side (rose).
