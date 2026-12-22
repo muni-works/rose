@@ -2,20 +2,22 @@
 
 **kywy is parked. don't print or make any of these parts yet: the exported shapes haven't been checked against the design.**
 
+**`egg_cap` and `egg_belly`: wrong geometry in export, do not make.** Their STLs were removed. Don't export or make them for now.
+
 Everything that bolts to an LX-225 uses placeholder hole patterns. Nothing has been ordered or printed.
 
 Regenerate from `kywy/` with native Loon and vcad (no Python):
-`for p in egg_cap egg_belly hip_frame u_bracket link_thigh link_shin foot head_front head_back bill eye; do vcad export loon/fab-$p.loon fab/stl/$p.stl; done`
+`for p in hip_frame u_bracket link_thigh link_shin foot head_front head_back bill eye; do vcad export loon/fab-$p.loon fab/stl/$p.stl; done`
 Sources: `loon/fab.loon` (parametric parts) and one entry per part `loon/fab-*.loon`. `vcad eval-json loon/fab-<part>.loon` reports bounds, volume and triangle count.
 
 ## Parts (`stl/`, `parts.csv`, plate: `../renders/kywy-fab-plate.png`)
 
-The committed 11-part set (`stl/`, `parts.csv`) is exported from `loon/fab.loon`, passes `tools/stlcheck.rs` and fits a 250 mm bed. The plate render shows the older parts. Solid mass is about 567 g. Slicer infill will cut the thick parts.
+`parts.csv` lists all 11 parts. `stl/` holds nine, without `egg_cap` and `egg_belly`. The nine are exported from `loon/fab.loon`, pass `tools/stlcheck.rs` and fit a 250 mm bed. The plate render shows the older parts. Solid mass of all 11 is about 567 g. Slicer infill will cut the thick parts.
 
 | part | qty | material | notes |
 |---|---:|---|---|
-| egg_cap | 1 | ASA, warm paper | 2.5 mm wall. 4 magnet posts at the seam (6 × 3 mm N52). Lifts off by hand for battery access. |
-| egg_belly | 1 | ASA, warm black | Alignment lip, 4 magnet posts, 2 leg openings, USB-C slot with 3 vents each side at the back (`../renders/kywy-belly-back.png`). |
+| egg_cap | 1 | ASA, warm paper | **wrong geometry in export, do not make.** 2.5 mm wall. 4 magnet posts at the seam (6 × 3 mm N52). Lifts off by hand for battery access. |
+| egg_belly | 1 | ASA, warm black | **wrong geometry in export, do not make.** Alignment lip, 4 magnet posts, 2 leg openings, USB-C slot with 3 vents each side at the back (`../renders/kywy-belly-back.png`). |
 | hip_frame | 1 | PETG | The chassis: hip yaw servo pockets, M3 bosses to the belly. The pack and nerv sit on it. |
 | u_bracket | 7 | PETG | Generic servo U: hip roll/pitch, ankle, neck. **Horn hole size provisional.** |
 | link_thigh / link_shin | 2 + 2 | PETG | Servo cradle + spar + horn plate. **Horn hole size provisional.** |
