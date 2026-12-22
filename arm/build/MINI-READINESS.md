@@ -151,6 +151,7 @@ It needs a different power connector and shoulder mount.
 Not yet. Tried with vcad 510680c3:
 - **Shapes are right, checked by our own evaluator.** Flat faces of parts 3 to 8 are within 0.01 mm of the design in the STLs, curved ones within 0.04 mm. Corner points in the STEPs that export are within 0.01 mm.
 - **Still do-not-make, every part, 3, 4 and 5 included:** vcad can move a face by about 0.23 mm or leave out a slot, and it doesn't always say so. No message doesn't mean a good part. After vcad's fix, export again and measure every hole and slot in the file. Part 6 also prints the suspected warning, "fell back to the mesh boolean".
+- **Newer check, vcad main 96ad2432b (2026-12-22):** the STLs of parts 1 to 6 match the design on 0.29, 0.37 and 0.4 mm grids: no filled or missing hole, no extra or missing piece thicker than about 1 mm. vcad found no doubled flat faces and no open edges. **This doesn't clear them:** a face moved by 0.1 or 0.2 mm could still be missed, and vcad's fixes aren't in.
 - **STEP:** both part 3 brackets, parts 4 and 5 and the spacers export. It refuses part 2 (not retried since) and part 6, with an error.
 - **Flat patterns:** the command line can't write a DXF, and only a sheet-metal base panel can have holes. Don't use the solid-to-flat tool: it unfolded a plain bracket wrongly without an error.
 
