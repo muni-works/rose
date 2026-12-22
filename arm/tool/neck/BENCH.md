@@ -33,8 +33,8 @@ Nothing here has been done. Nothing is ordered.
 | **Mini: friction ring, 0.9 N·m** | torque new and after 2 million nods of 30°, warm and cold | 0.77 to 1.03 N·m the whole time |
 | **Mini: how smooth is it?** | rings of 0.6, 0.9 and 1.4 N·m, slow glances of 1 to 3° on video | choose the strongest one that looks natural |
 | **Mini: how hard is a knock?** | log nerv's motion sensor unfiltered while walking in the support, squatting, getting up and on a gentle push (rose has it on the list too) | sets the knock limit, 2 g until then |
-| **Mini: flexible strips** | three strips folded to r 3.4 mm, rolled through 58° of tilt 4 million times at 85 °C with 3 A on power | none opens, resistance within 10 % |
-| **Mini: ball temperature** | motor case at 65 and 85 °C, one hour, thermocouple on the ball | under 48 °C, else no bare metal there |
+| **Mini: flexible strips** | three strips folded to r 3.8 mm, rolled through 58° of tilt 4 million times at 85 °C with 3 A on power | none opens, resistance within 10 % |
+| **Mini: ball temperature** | motor case at 65 and 85 °C, one hour, thermocouple on the ball | 48 °C or less at 65, 54 at 85 |
 | **Mini: broken spring** | take the spring out, nod from 10 to 38° down at 30° a second | noticed before 25° down |
 | **Mini: motor reading against winding** | hold 0.9 N·m from cold, winding temperature from its resistance | shows how far the reading lags, sets the 100 °C limit |
 | **Chuk leaf springs** | press the lugs down on a scale to a 0.65, 0.75 and 0.85 mm gap, 1,000 locks | 283, 163, 124 N, within 20 %; no lasting bend |

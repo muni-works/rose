@@ -1,5 +1,5 @@
 // Does the 0.9 N·m friction ring fit in the mini's ball? Clash check of mini_ring.loon over the tilt range, and the hand numbers for ring, balance spring, bracket.
-//   VCAD=.. CLASH=.. node neck_mini_ring.mjs [step 0.2] [round: with a coil of round wires instead of flat strips]
+//   VCAD=.. CLASH=.. node neck_mini_ring.mjs [step 0.2] [flex | room | round: which coil] [yaws, e.g. -57,0,57]
 import { execFile } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,18 +9,38 @@ import { treeSum } from './tree_sum.mjs'
 const { VCAD, CLASH } = process.env, step = process.argv[2] || '0.2', dir = mkdtempSync(join(tmpdir(), 'miniring-'))
 if (!VCAD || !CLASH) throw Error('set VCAD and CLASH')
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'mini_ring.loon'), 'utf8')
-const N = ['motor', 'plug', 'bracket', 'screw_heads', 'bearing', 'linings', 'press_plate', 'wave_spring', 'cap', 'balance_spring', 'spring_pin', 'flex_back', 'flex_front', 'rim', 'chuk', 'ball', 'turn_post', 'head_base', process.argv[3] === 'round' ? 'coil_round' : 'coil_flex']
+const N = ['motor', 'plug', 'bracket', 'screw_heads', 'bearing', 'linings', 'press_plate', 'wave_spring', 'cap', 'balance_spring', 'spring_pin', 'flex_back', 'flex_front', 'rim', 'chuk', 'ball', 'turn_post', 'head_base', `coil_${process.argv[3] || 'flex'}`]
 const asm = `\n[material "a" 0.5 0.5 0.5 0.1 0.5]\n[assembly #[${N.map(n => `[part "${n}" ${n.replace('_', '-')} "a"]`).join('\n')}] #[${N.map(n => `[instance "${n}" "${n}" 0 0 0]`).join(' ')}] #[${N.slice(1).map(n => `[fixed-joint "${n}_m" "motor" 0 0 0 "${n}" 0 0 0]`).join(' ')}] "motor"]\n`
 const run = (c, a, ok = []) => new Promise((res, rej) => execFile(c, a, { maxBuffer: 1e8 }, (e, o, err) => e && !ok.includes(e.code) ? rej(Error((err || e.message).slice(-900))) : res(o)))
 const joined = new Set(['screw_heads / bracket', 'bracket / screw_heads']) // the heads lie in the plate
-await Promise.all([-20, -10, 0, 10, 20, 30, 38].map(async t => {
-  const f = join(dir, `t${t}`); writeFileSync(f + '.loon', src.replace('[let TILT 0.0]', `[let TILT ${t.toFixed(1)}]`) + asm)
+const yaws = process.argv[4] ? process.argv[4].split(',').map(Number) : [0]
+for (const y of yaws) await Promise.all([-20, -10, 0, 10, 20, 30, 38].map(async t => {
+  const f = join(dir, `t${t}_${y}`); writeFileSync(f + '.loon', src.replace('[let TILT 0.0]', `[let TILT ${t.toFixed(1)}]`).replace('[let YAW 0.0]', `[let YAW ${y.toFixed(1)}]`) + asm)
   await run(VCAD, ['export', f + '.loon', f + '.vcad'])
   const c = JSON.parse(await run(CLASH, ['--step', step, '--half', '52', '--cell', '0.7', f + '.vcad'], [1])).clashes.filter(c => !joined.has(`${c.a} / ${c.b}`) && c.mm3 > 0)
-  console.log(`tilt ${t}, ${step} mm grid, ${treeSum(f + '.vcad')}: ${c.length ? c.map(c => `${c.a}/${c.b} ${c.mm3} mm3 at ${JSON.stringify(c.min)}..${JSON.stringify(c.max)}`).join('\n   ') : 'no clashes'}`)
+  console.log(`tilt ${t}, yaw ${y}, ${step} mm grid, ${treeSum(f + '.vcad')}: ${c.length ? c.map(c => `${c.a}/${c.b} ${c.mm3} mm3 at ${JSON.stringify(c.min)}..${JSON.stringify(c.max)}`).join('\n   ') : 'no clashes'}`)
 }))
-// Room inside the ball (r 32.5; 33.0 over the ring) at the outer corner of each part: [radius, distance along the axis, ball inside]
-for (const [n, r, y, R] of [['motor', 23, 22, 32.5], ['press plate', 15, 28.4, 33], ['wave spring', 13.6, 29.4, 33], ['cap', 11.8, 30.2, 33], ['balance spring', 18.9, 24.6, 32.5], ['its pin', 22.25, 23.2, 32.5]]) console.log(`${n}: ${(R - Math.hypot(r, y)).toFixed(2)} mm to the ball`)
+// Is the ball one piece? Fill it from the boss on a 0.4 mm grid; the shell, the disc and the top plate all have to be reached
+{ const f = join(dir, 'ball'); writeFileSync(f + '.loon', src.slice(0, src.indexOf('[let turn-post')).replace(/;; Above the ball.*/, '') + '\n[material "a" 0.5 0.5 0.5 0.1 0.5]\n[root ball "a"]\n'); await run(VCAD, ['export', f + '.loon', f + '.vcad'])
+  const doc = JSON.parse(readFileSync(f + '.vcad')), g = Math.PI / 180
+  const solid = i => { const o = doc.nodes[i].op, L = () => solid(o.left), M = () => solid(o.right), C = () => solid(o.child)
+    switch (o.type) {
+      case 'Cylinder': return (x, y, z) => z >= 0 && z <= o.height && x * x + y * y <= o.radius ** 2
+      case 'Sphere': return (x, y, z) => x * x + y * y + z * z <= o.radius ** 2
+      case 'Cube': return (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x <= o.size.x && y <= o.size.y && z <= o.size.z
+      case 'Translate': { const c = C(), t = o.offset; return (x, y, z) => c(x - t.x, y - t.y, z - t.z) }
+      case 'Rotate': { const c = C(), [a, b, e] = [o.angles.x * g, o.angles.y * g, o.angles.z * g], [ca, sa, cb, sb, ce, se] = [a, b, e].flatMap(v => [Math.cos(v), Math.sin(v)]); return (x, y, z) => { const X = x * ce + y * se, Y = y * ce - x * se, Z = X * sb + z * cb; return c(X * cb - z * sb, Y * ca + Z * sa, Z * ca - Y * sa) } }
+      case 'Union': { const a = L(), b = M(); return (x, y, z) => a(x, y, z) || b(x, y, z) }
+      case 'Intersection': { const a = L(), b = M(); return (x, y, z) => a(x, y, z) && b(x, y, z) }
+      case 'Difference': { const a = L(), b = M(); return (x, y, z) => a(x, y, z) && !b(x, y, z) }
+      default: throw Error('unknown shape ' + o.type) } }
+  const inBall = solid(doc.roots[0].root), S = .4, n = 180, at = (i, j, k) => inBall((i - 90) * S + .01, (j - 90) * S + .01, (k - 90) * S + .01), seen = new Uint8Array(n ** 3), id = (i, j, k) => (i * n + j) * n + k, cell = p => p.map(v => Math.round(v / S) + 90)
+  const todo = [cell([0, -25, 0])]; seen[id(...todo[0])] = 1; let reached = 0
+  while (todo.length) { const [i, j, k] = todo.pop(); reached++; for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { const q = [i + a, j + b, k + c]; if (Math.min(...q) < 0 || Math.max(...q) >= n || seen[id(...q)] || !at(...q)) continue; seen[id(...q)] = 1; todo.push(q) } }
+  let all = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) all += at(i, j, k)
+  console.log(`ball: ${reached} of ${all} cells hang together${reached === all ? ', one piece' : ', NOT ONE PIECE'}; ${(all * S ** 3 * 2.8e-3).toFixed(0)} g in aluminium`) }
+// Room inside the ball (r 33.5; 34.0 over the ring) at the outer corner of each part: [radius, distance along the axis, ball inside]
+for (const [n, r, y, R] of [['motor', 23, 22, 33.5], ['press plate', 15, 28.4, 34], ['wave spring', 13.6, 29.4, 34], ['cap', 11.8, 30.2, 34], ['balance spring', 18.9, 24.6, 33.5], ['its pin', 22.25, 23.2, 33.5]]) console.log(`${n}: ${(R - Math.hypot(r, y)).toFixed(2)} mm to the ball`)
 // Ring: two faces, mean radius 12.5
 for (const mu of [.12, .15, .2]) { const F = 900 / (2 * mu * 12.5); console.log(`friction ${mu}: clamp ${F.toFixed(0)} N, ${(F / (Math.PI * 125)).toFixed(2)} MPa on the linings`) }
 // Balance spring 1.08 N·m/rad: strip b wide, 0.8 turn at r 18.2; most torque is 0.54 N·m at 38 deg down
@@ -28,3 +48,11 @@ const b = 2.2, L = .8 * 2 * Math.PI * 18.2, t = Math.cbrt(1080 * 12 * L / (206e3
 // Bracket, 7075: plate 29 x 2 mm just under the motor, sideways bending without the gussets (yields near 500 MPa), and its heat resistance from motor to foot
 for (const M of [1.5, 5, 10]) console.log(`bracket at ${M} N·m sideways: ${(6e3 * M / (29 * 4)).toFixed(0)} MPa`)
 console.log(`bracket heat path: ${(.016 / (130 * 80e-6) + .011 / (130 * 188e-6) + .3).toFixed(1)} K/W (estimate)`)
+// Tolerance sum, mm: how much closer motor and ball can come. Guesses for ordinary milling; nobody has measured a motor
+const T = { 'ball, milled': .05, 'motor outline (not measured)': .1, 'ball on the output': .05, 'stub on the motor (screws, no dowel)': .1, 'idler bearing play': .02, "play in the motor's output (unknown)": .05, "ball's split": .05, 'heat, 20 K between motor and ball': .01, 'bending in a hard knock, 200 N': .1 }
+const v = Object.values(T); console.log(`tolerances: ${v.reduce((a, b) => a + b).toFixed(2)} mm if all are at their worst, ${Math.hypot(...v).toFixed(2)} mm likely`)
+// Turning coil: length, tightest bend and smallest gap between neighbouring turns (strips 0.9 thick together)
+for (const y of [-57, 0, 57]) { const T = (450 + y) * Math.PI / 180, w = 2 - 3 * (161 / T - 12.9) / 15.6, r = u => 12.9 + 15.6 * (w * u * u + (1 - w) * (2 * u - u * u)); let L = 0, gap = 99, hi = 0
+  for (let i = 0; i < 2000; i++) { const u = i / 2000, v = u + 1 / 2000; L += Math.hypot(r(v) - r(u), (r(u) + r(v)) / 2 * T / 2000); hi = Math.max(hi, r(v)); const n = u + 2 * Math.PI / T; if (n <= 1) gap = Math.min(gap, r(n) - r(u) - .9) }
+  console.log(`coil at yaw ${y}: ${L.toFixed(0)} mm long, largest r ${hi.toFixed(1)}, ${gap.toFixed(1)} mm between turns`) }
+for (const t of [-20, 0, 38]) { const l = (f, c) => ((110 - f) * 23.45 + (c - f) * 31.05) * Math.PI / 180; console.log(`tilt ${t}: moving strip behind ${l(72 - .572 * t, 113 - t).toFixed(2)} mm, in front ${l(73 + .572 * t, 95 + t).toFixed(2)} mm (has to stay the same); fold r ${((31.2 - 23.3) / 2 - .15).toFixed(1)}`) }

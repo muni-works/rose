@@ -35,11 +35,11 @@ It uses a motor and bus we already have and leaves the head's insides alone. **I
 ## B in numbers
 `node neck_mini_tilt.mjs <skul checkout>` prints these. Bracket, ball, ring and springs are drawn, without screws. So are the wires past the motor. The turn stage isn't.
 
-**Fit.** Tilt axis at skul z 2.5. A ball cover of r 34 around it, cut off at z 30 where it is r 20.
+**Fit.** Tilt axis at skul z 2.5. A ball of r 35 around it, cut off at z 29 where it is about r 22.
 - 3 mm to the head's base at every tilt and yaw. The ball tilts with the head and doesn't turn with it.
 - Head to chest: 22 mm level, 8 at 35° down, 4.3 at 40°. **38° down keeps 5 mm.** Head outline is skul's, chest shape is an estimate.
-- 0.7 mm between the motor's corners and the ball: tight.
-- The 12 wires coil round a post of r 12 between the two motors. skul has r 31.5 free up to z 40 and plans r 29.5 from there to 42.4. The coil is 8.5 mm high and gets 8.9, **which is why the axis sits at z 2.5.** The hub's flange is 3.5 mm thick with six sunk M3 on the turn motor's screw circle; its strength isn't checked.
+- 1.7 mm between the motor's corners and the ball.
+- The wires coil round a post of r 12 between the two motors. **The figures here are for round wires; flat strips need only 4.6 mm, see below.** skul has r 31.5 free up to z 40 and plans r 29.5 from there to 42.4. The coil is 8.5 mm high and gets 8.9, **which is why the axis sits at z 2.5.** The hub's flange is 3.5 mm thick with six sunk M3 on the turn motor's screw circle; its strength isn't checked.
 
 **The chest's front edge matters.** The chest gets 30 mm deeper. If the whole front moved out flat, already 25 mm of that would mean only 32° down with 5 mm of gap. **rose keeps today's slope in front of the neck,** starting 42 mm from its axis, and puts the extra depth lower down. rose checks the 38° when drawing it.
 
@@ -98,12 +98,15 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 **Ring data**
 - **Allowed range: 0.77 to 1.03 N·m.** Below that a good spring no longer holds the head at 45° lean.
 - **Wear (estimate):** two linings of 10 to 15 mm radius, pressed with about 240 N. 2,000 nods of 30° a day for 5 years make about 24 km. For the 1.4 ring that was 0.01 to 0.2 mm, here about a third less. A wave spring takes that up. **Needs a life test.**
-- **It fits: drawn with its bearing and arm, no clashes** from 20° back to 38° down (`node neck_mini_ring.mjs`, seven angles, 0.2 mm grid). Smallest gaps to the ball: motor 0.7 mm, cap 0.6, clamp spring 0.6, balance spring's pin 0.35. Tight, so the parts need real tolerances before anyone makes them.
+- **It fits: drawn with its bearing and arm, no clashes** from 20° back to 38° down (`node neck_mini_ring.mjs`, seven angles, 0.25 mm grid). The ball is now r 35 instead of 34, and the chest's edge 1.2 mm thick instead of 2.2. **So the neck stays 74 mm wide.** rose hasn't agreed to the thinner edge yet.
+- **Tolerances:** the smallest gap is 1.35 mm, at the balance spring's pin; the motor's corners have 1.7. All errors at their worst add up to about 0.5 mm, likely 0.2: milling, motor outline, screws, bearing play, the ball's split, heat and a hard knock. These are guesses; nobody has measured a motor.
+- **The ball is one piece again.** In the r 35 drawing its shell and disc no longer touched. The clash check can't see that, so the script now also checks that the ball hangs together (68 g in aluminium).
+- **Getting skul's base off:** its hole (r 31.5) doesn't pass over the ball. It can come down 15.2 mm exactly, about 13.6 with tolerances, at every tilt. skul's screw posts need 13. Split in two halves, it then comes off sideways past ball, strips and chuk, checked with a plain ring in place of skul's real shape. Each mm more hole radius gives about 2 mm more. skul is still checking whether halves are stiff enough.
 
 ![Friction ring, cut two ways](mini_ring.png)
 
 **What the drawing changed**
-- **The ball itself carries the head.** There's only 0.7 mm between the motor's corners and the ball, so no separate arm can pass. The ball has to be aluminium, not plastic: 1.5 mm thick, 1.0 over the ring. The 2 mm arm is now a disc inside the ball that runs between the two linings.
+- **The ball itself carries the head.** There's only 1.7 mm between the motor's corners and the ball, so no separate arm can pass. The ball has to be aluminium, not plastic: 1.5 mm thick, 1.0 over the ring. The 2 mm arm is now a disc inside the ball that runs between the two linings.
 - **The clamping force stays inside the stub:** linings, pressure plate, wave spring and cap sit on it. The cap sets the friction. 180 to 300 N, depending on the lining.
 - **Balance spring:** one flat strip, 1.4 x 2.2 mm, 0.8 of a turn on the motor's other side. About 780 MPa at 38° down.
 - **The ball's lower edge** has to end 10° below level in front and 28° behind. Cut off straight, as in the overview pictures, it would hit the bracket.
@@ -119,29 +122,50 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 - Through or beside the tilt axis there's no room: ring and bearing on one side, motor output on the other.
 
 **What fits:** two flexible printed strips, 20 mm wide, signals behind the motor and power in front.
-- Each runs up along the motor, folds over in a U and comes back down along the ball. When the head nods, the fold rolls along by half the angle, like the cable behind a steering wheel. Nothing slides and no slack is left over: the length stays the same within 0.2 mm.
-- For turning the head, the strips stand on edge and wind round the post in a coil 4.6 mm high, not 8.5. That clears the chest's edge. The model keeps the whole ring free that the coil can fill at any turn up to 57° each way; the coil itself isn't drawn.
-- **No clashes at seven tilt angles.** The same check with the round coil finds the clash with the chest's edge.
+- Each runs from the chuk up along the motor, folds over in a U and comes back down along the ball. When the head nods, the fold rolls along by a bit over half the angle, like the cable behind a steering wheel. Nothing slides and no slack is left over: the length stays the same within 0.2 mm.
+- For turning the head, the strips stand on edge and wind 1.25 times round the post, 162 mm long and 4.6 mm high, not 8.5. That clears the chest's edge. Turns never come closer than 7 mm.
+- **No clashes at seven tilt angles, each with the head turned 57° left, straight and 57° right.** The same check with the round coil finds the clash with the chest's edge.
 - Copper 0.012 mm thick at the fold. Power: 48 V and GND about 9 mm wide each, roughly 0.3 W at 3 A over 10 cm (estimate).
 - The strips lie on the motor case, so they get as hot as it does. They need polyimide and a 0.3 mm spacer, which is in the drawing.
 
-**How many nods?** No maker's figure for this shape. The fold has r 3.4 mm, about 22 times the strip's 0.15 mm. Design guides disagree: [one](https://jlcpcb.com/blog/flexible-pcb-bend-radius) asks for 100 times for constant movement, [another](https://resources.altium.com/p/dynamic-flex-vs-static-flex) for about 10. The copper stretches by about 0.18 % at each pass. **Target: 4 million nods** (2,000 a day for 5 years). It needs a life test, and the strip should be a part that can be swapped.
+**Rules for the strips**
+- Copper in the middle of the strip's thickness. No vias, joints or changes of width in the part that moves.
+- **A tear must switch the power off before it reaches the 48 V.** A thin trace along both edges carries a SEAT line, so a tear from the edge opens it first. nerv hasn't been asked yet.
+- The inside of the ball gets an insulating film where the strips run, so a torn strip can't touch metal.
+- **The ball needs a known voltage.** Bearings don't conduct reliably, so one trace in the signal strip ties it to the robot's metal frame. What the frame itself is tied to is nerv's call.
+- Both strips must come out from below, through the ball's opening, without removing the motor. The clamps for that aren't drawn.
 
-**Not drawn yet:** the way from the motor's underside to the chuk, the clamps, the change from tilt strip to turning coil, and the joint to nogn's plug.
+**How many nods?** No maker's figure for this shape. The fold has r 3.8 mm, the most the space allows, about 25 times the strip's 0.15 mm. Design guides disagree: [one](https://jlcpcb.com/blog/flexible-pcb-bend-radius) asks for 100 times for constant movement, [another](https://resources.altium.com/p/dynamic-flex-vs-static-flex) for about 10. The copper stretches by about 0.16 % at each pass. **Target: 4 million nods** (2,000 a day for 5 years). It needs a life test, and the strip should be a part that can be swapped.
+
+**Not drawn yet:** the clamps, the change from tilt strip to turning coil, and the joint to nogn's plug.
 
 ## How hot does it get outside, and with a plate at 85 °C?
 - **Plate at 85 °C (rose's worst case):** the head stays up without a time limit **only because the ring holds it.** If the motor held 25° of lean itself, its winding would reach 105 to 116 °C and its case 99, both over our limits. For that the plate may be at most 69 to 80 °C.
-- Upright, the head could then only be moving 14 to 25 % of the time. At 75 °C it's 23 to 42 %. **Asked rose for 75 °C at most.**
-- **The motor's maker allows 50 °C around it at most** (EL05 manual 260713). Our 60 °C is already over that.
-- **The ball gets too hot to hold in the worst case:** about 56 to 75 °C with the motor at 85 °C in a 35 °C room, 42 to 57 °C with the motor at 65 °C in a 25 °C room (rough estimate). The coordinator's limit is 48.
-- A thin cover hardly lowers that, because the ball sheds so little heat. A plastic washer at the motor's output and a shiny inside help most. In the worst case even both together aren't enough, so the chest has to stay cooler.
+- Upright, the head could then only be moving 14 to 25 % of the time. At 75 °C it's 23 to 42 %. **75 °C at our plate is now a limit rose has to meet** (coordinator).
+- **The motor's maker allows 50 °C around it at most** (EL05 manual 260713). Our 60 °C is already over that. **Needed at the neck: 45 °C, never above 50.** The fan's fresh air should reach our plate and neck first.
+- **Outside of the ball, with plate and air at those limits** (rough estimate):
 
-- Bellows or a wider ball don't keep fingers out of the gap, and a damper strong enough has no room.
+| | limit | as drawn | insulated motor output | and shiny inside |
+|---|---|---|---|---|
+| normal day: motor 55 °C, room 25 °C | 48 °C | 49 | **43** | 38 |
+| worst case: motor 75 °C, room 35 °C | 60 °C, brief touch | 67 | **59, just** | **52** |
+
+- **So both are needed:** the insulated output and the shiny inside.
+- **60 °C is only safe for about 2.5 seconds** on bare metal; at 10 seconds the limit is about 54 °C, at 1 minute 51, at 10 minutes 48. Read from the curve in [CENELEC Guide 29](https://boss.cenelec.eu/media/Guides/CLC/29_cenelecguide29.pdf), which covers the same question as ISO 13732-1; I haven't seen the ISO's own figures. Paint adds little: from 1 minute on, coated metal has the same limits. **A better worst-case limit would be 54 °C.**
+- Above the limit the head stops moving and the robot says the neck is hot.
+
+## Break pins: target
+Not designed yet.
+- **They break at 6.3 N·m sideways at the bracket's foot, 5.0 lowest and 7.6 highest.**
+- **Lowest:** 3 g of shaking makes 5.1 N·m there (1.7 N·m per g).
+- **Highest:** the bracket sees about 0.87 of it, 6.6 N·m or 340 MPa. 7075 yields near 500.
+- **The window is narrow.** The pro's pins spread from 8 to 13 around 10, which is too much here. Either the bracket gets thicker under the motor, or the pins have to be more even. Ten-pin test as for the pro.
 
 **Spring and ring check at every start.** The head nods slowly down and up with the body upright. Half the sum of the two torques is the load, half the difference is the friction. So the ring doesn't fool the spring check, and the same nod finds a worn ring.
 
 **Fingers under power.** The gap runs from 22 to 5 mm. A tilt limit that never closes below 25 mm isn't possible.
 - The motor may push 0.4 N·m more than ring and load need, and closes at 30° a second at most. **Then a finger gets 10 N steady and 25 to 35 N at the first touch.**
+- Bellows or a wider ball don't keep fingers out of the gap, and a damper strong enough has no room.
 - This limit depends on tilt and lean. **nerv can do it:** new value every 10 ms, about 20 ms to react, no closing torque if the tilt or motion sensor is missing. Not written yet.
 - **Torque for nerv's trips:** ring at most 1.03, motor 0.13, load 0.87 (1.11 with a broken spring), plus 0.4: **2.4 N·m, 2.7 with a broken spring.** That's under nerv's 3.0 limit but over the 2.0 trip. After a failed check lean ends at 25°, so 2.5 is the most ever needed. **Proposed: trip at 2.8 for 50 ms, 3.0 stays the limit.** nerv hasn't agreed yet.
 - **The force is only as good as the friction figure.** A ring that lost 0.1 N·m since the last check adds 2.5 N steady. A soft chin edge barely lowers the first touch (22 instead of 25 to 35 N) and nothing after that.
