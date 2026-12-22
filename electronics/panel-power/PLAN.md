@@ -1,6 +1,6 @@
 # Panel power board (one page, on paper, 2026-12-22)
 
-Nothing is drawn or ordered. audit reads this page before anything is drawn. Numbers are from makers' sheets or calculated; nothing is measured.
+Nothing is drawn or ordered. **audit agreed to the Loon source (2026-12-22), not to a layout yet.** Numbers are from makers' sheets or calculated; nothing is measured.
 
 ## What it does
 
@@ -35,9 +35,9 @@ Order of parts: fuse and 10 ohm on nerv → cable → bleed and SMBJ58A → 48 V
 | Fault | What handles it |
 |---|---|
 | Short on the 48 V cable or at this board's input | **`F4` 0.5 A** (Bel 0685F0500) instead of 1.25, **`R339` 10 ohm** instead of 1, flameproof, both on nerv (audit). About 5 A flow in a short |
-| Bad part behind the 48 V limiter, drawing too much | **48 V limiter,** 0.15 to 0.19 A, stays off |
-| Bad part drawing less than that, or a half short behind the module | **Heat switch** next to the module, turns the 48 V limiter off |
-| Module puts out too much | **Crowbar** shorts the output at about 7 to 8 V, so the module goes into its permitted short. Behind it the cut-off at 5.30 to 5.48 V. No 12 V clamp: it would burn at 10 W for good (audit) |
+| Bad part behind the 48 V limiter, drawing too much | **48 V limiter,** 0.485 to 0.615 A, stays off |
+| Bad part drawing less than that, or a half short behind the module | **Heat switch** next to the module, turns the 48 V limiter off **until the 48 V have been gone** |
+| Module puts out too much | **Crowbar** shorts the output at about 7 to 8 V, so the module goes into its permitted short. Behind it the cut-off at 5.30 to 5.48 V. The module may restart and the crowbar fire again, so capacitors ahead of the cut-off take 16 V or more. No 12 V clamp: it would burn at 10 W for good (audit) |
 | Short or overload on the panel side | **TPS2553-1**, 0.53 to 0.66 A. Off after 3 to 11 ms, stays off until its supply has been gone (audit confirmed) |
 | 48 V minus broken | Module goes off, no way back through the panel, because the two minuses don't meet here |
 
@@ -46,28 +46,30 @@ Order of parts: fuse and 10 ohm on nerv → cable → bleed and SMBJ58A → 48 V
 - **Restart after a short:** switch off, wait, switch on. How long: **asked nerv.** The panel's texts get that time.
 - **How nerv switches the panel off and on is open:** `PNL_EN` stays behind on nerv, and no signal may run here.
 
-### Why a 48 V limiter as well as the smaller fuse (*proposed*; audit hasn't read it yet)
+### Why a 48 V limiter as well as the smaller fuse (audit agreed)
 
-The 0.5 A fuse opens for sure, within 5 s, only from 1 A. **Between 0.5 and 1 A, 25 to 50 W can stay for good** (audit).
+The 0.5 A fuse opens for sure, within 5 s, only from 1 A. **Between 0.5 and 1 A, 25 to 50 W could stay for good** (audit).
 
-- **TI LM5069-1** with one 100 V or higher transistor: works to 80 V, takes 100 V for a moment, stays off after a fault. 0.33 ohm gives 0.147 to 0.186 A. It starts at about 30 V, where this board needs at most 0.13 A.
-- **What's left behind it:** at most about 11 W at 58 V. The heat switch ends that. After cooling down the board may start again.
-- **What's left ahead of it:** only the SMBJ58A, a small capacitor, the bleed and the chip itself. For these the 25 to 50 W stay possible. So that capacitor is two in series or one with soft ends, and **no plastic close by: the board sits right above the battery plug.**
-- **The input capacitor, 2.2 uF at most,** sits behind the limiter. Even without it, plugging in uses only about 22 % of what melts the fuse (audit).
-- **Cost:** about 60 to 100 mm², estimated.
-- **Open: here or on nerv at the tap** (rose's idea). audit and nerv decide:
-
-| Limiter | For | Against |
-|---|---|---|
-| **On nerv, behind `F4`** (*kore prefers this if nerv has room*) | the cable and everything on this board get at most 0.19 A, so the 25 to 50 W are gone here | takes nerv's room, and leaves whatever sits ahead of it on nerv. The heat switch can't reach it without a signal, so it acts on the module's Remote pin and doesn't help if the module itself is bad: up to about 11 W stay |
-| **On this board** | the heat switch can turn everything behind it off | 25 to 50 W stay possible in the few parts ahead of it |
+- **TI LM5069-1** with one 100 V or higher transistor: works to 80 V, takes 100 V for a moment, stays off after a fault.
+- **0.1 ohm, not more:** TI's sheet allows no larger resistor. That gives 0.485 to 0.615 A. An earlier version of this page had 0.33 ohm; that was wrong.
+- **So up to about 36 W at 58 V can stay behind it. Only the heat switch ends that.** It pulls the limiter's UVLO pin low, so it also works if the module itself is the bad part. On the module's Remote pin it wouldn't.
+- **The heat switch latches** (audit): off until the 48 V have been gone. Otherwise a bad part heats up again and again with nobody told. UVLO alone would clear the limiter's own latch, so this needs a small latch of its own.
+- **Trip point:** clearly above the warmest normal case, and before anything passes 105 °C. Needs the measured air temperature. The module's case may reach 100 °C at most in use.
+- **It sits on this board, not on nerv** (rose had asked): on nerv the heat switch couldn't reach it without a signal over this board.
+- **Ahead of it,** 25 to 50 W stay possible in very few parts: the SMBJ58A, a small capacitor, the bleed, the chip. A clamp that fails short opens the fuse. The capacitor is two in series or one with soft ends.
+- **Hidden faults:** a shorted transistor or a dead chip in the limiter goes unnoticed, and then the heat switch does nothing either; the fuse remains. A crowbar that never fires is hidden too. **Test at build: limiter, heat switch, crowbar. At service: limiter and heat switch.**
+- **Voltage at the chip** (audit, by hand): about 81 V for a moment with hot clamps, the gate about 94 of its 100 V. TI's lasting range ends at 80 V. nerv's surge figures can still change this.
+- **Power limit:** about 3 W or more at 58 V, because TI wants at least 5 mV across the resistor. The transistor must take that for the whole timer.
+- **Start, to simulate at the lowest battery voltage:** the 2.2 uF must be full before the module draws (1 to 3 ms against about 30, by hand). The module may then draw up to about 0.5 A at 27 V.
+- **Looked for a lower limit:** TI's TPS2490 names no largest resistor, but it's only rated to 85 °C of air. Not enough here.
+- **Cost:** about 60 to 100 mm², estimated, without the heat latch.
 
 ### Short between module and panel limiter
 
 - **Dead short:** Traco allows it for good. Its sheet gives no power or temperature for it, so **there's no number yet.**
-- **Half short is worse** (audit): up to about 11 W for good at the module's own limit (180 % typical). At full 11 W the 48 V limiter should switch off, below that the heat switch.
+- **Half short is worse** (audit): up to about 11 W for good at the module's own limit (180 % typical). Only the heat switch ends that.
 - **So:** the cut-off chip sits right at the module's output, its limit set to about 1 A (0.85 to 1.15 A) instead of nerv's 2, with little copper and capacitance ahead of it.
-- **Bench, before it goes into a robot:** 0 ohm and about 2.5 ohm at the module's output, an hour each, in place, blowers off, at 36 and 58 V, once with the 48 V limiter bridged. Record input power and temperature. **Pass: nothing above 105 °C (audit), the module's case below Traco's 100.** Where the heat switch is needed for that, it's tested too.
+- **Bench, before it goes into a robot:** 0 ohm and about 2.5 ohm at the module's output, an hour each, in place, blowers off, at 36 and 58 V, once with the 48 V limiter bridged. Record input power and temperature. **Pass: nothing above 105 °C (audit), the module's case below Traco's 100.** Then 10, 20 and 35 W of heat at the module's place: the heat switch must act before anything passes 105 °C (audit).
 
 ## Empty within the 10 minutes
 
@@ -98,7 +100,7 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). By nerv's pl
 - **Size:** about 420 mm² of parts, 530 to 570 with the 48 V limiter, surge clamp and crowbar. nerv's estimate was 34 x 34 mm on one side for 520, so **it's tight;** small parts may have to go on the back. Settled only by the layout. **Rose's limit now: 34 mm high, up to about 37 wide.** 2 holes for M2.5.
 - **Height: about 13 mm with the board,** 1 mm more than nerv estimated. **rose agrees** (box check, no tolerances counted). About 10 mm of air then stay to the chest's skin; they stay free, no cables over the module.
 - **Place (rose):** upright, left of nerv, above the battery plug, both plugs on the top edge, 15 mm for plug and bend. The room is 38 mm wide and 53 high. Pushed to the top, 7 mm stay to the battery plug; there rose plans a steel plate of about 1 mm with 3 mm of air on both sides.
-- **Plastic nearby, as drawn today (rose):** chest skin about 9 mm, blowers about 15, nerv's board edge about 3, this board's own plug and cable 0. **Not enough if 25 to 50 W can stay on.** Which distance or sheet is enough for 11 W: audit.
+- **Plastic nearby, as drawn today (rose):** chest skin about 9 mm, blowers about 15, nerv's board edge about 3, this board's own plug and cable 0. **Not enough if 25 to 50 W can stay on.** Up to about 36 W can stay until the heat switch acts. Which distance or sheet is enough: open, audit.
 - **Limits: not further left than y 58, and not above z 231 with the plugs** (rose's coordinates), because the new shoulder spring starts there.
 - **Heat, estimated:** 0.5 to 0.6 W running, about 0.8 W at the panel limiter's highest current, 0.1 W of it in the 48 V limiter. nerv checks it with the blowers stopped. The module's case may reach 100 °C.
 - **Air at the place with both blowers dead: plan with 85 °C** (rose, a guess; up to about 95 right under the shoulder motor if nerv's load steps don't work). No moving air is counted on.
@@ -121,12 +123,13 @@ What the module may give in still air (0.1 m/s), read by eye from Traco's curve 
 - [ ] rose: measure the air at the place, blowers stopped (sensor planned in the chest's bench test)
 - [ ] nerv: both blowers off when both don't turn
 - [ ] Traco's filter for class B uses 4.7 uF capacitors at the input, more than the 2.2 uF planned. Only behind the 48 V limiter, if at all
-- [ ] audit: 48 V limiter and heat switch, crowbar
+- [ ] audit: distance or metal sheet to the plastic nearby
+- [ ] No layout before nerv has confirmed `F4`, `R339` and the surges, and the air temperature is known
 - [ ] Question for Traco, not sent, Cam decides: what does the output do if regulation fails, and how much power does a shorted module draw?
 - [ ] nogn: the head speaks when the panel is gone
 - [ ] Not checked by audit yet: Traco's EMC note, module pinout and land, plugs, heat in place
 - [ ] Does the module disturb the radio or the pack current meter? Input filter after Traco's advice
 - [ ] Buzzer that sounds with the pack gone: not planned here, there may be room on the back
-- [ ] After audit's yes: source in Loon in this folder, then the row for `U63` in `CONVERTER_FAULTS.md` changes
+- [ ] Source in Loon in this folder (next), then audit checks pinout, land and plugs from it, then the row for `U63` in `CONVERTER_FAULTS.md` changes
 
 Sources: Traco TMR 6WI (8 Oct 2026), its characteristic curves (page 11) and EMC note, TEN 8WI; TI TPS2553, TPS25947 (SLVSFC9C), LM5069; nerv's `SECOND_BOARD.md`, `VALUES.md` and `nerv.loon` on `nerv-power-copper`; brake's `BRAKE.md` on `claude/brake-board`.
