@@ -279,7 +279,7 @@ skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. *
 - Posts 28 mm or more away, trays 15, coil and cable up to r 15 down to 65 mm.
 
 ### Longer chin (skul's sketch, Cam hasn't chosen)
-Neck 2a's successor, one long curve, 57 mm visible, standing on the skin. skul's bent mesh against the chest skin, head turned 0 to 90 degrees, points good to about 1 mm. **A whole hand needs 40.3 mm: 37 for the hand and 3.3 of tolerance.** Smallest distance from head to chest:
+Neck 2a's successor, one long curve, 57 mm visible, standing on the skin. skul's bent mesh against the chest skin, head turned 0 to 90 degrees, points good to about 1 mm. **A large man's FLAT hand needs 40.3 mm: 37 for the hand and 3.3 of tolerance.** With the thumb or as a fist it needs more. So this gap makes a squeeze less bad, it doesn't make the spot safe (audit). Smallest distance from head to chest:
 
 | Nod | Chin as before | **12 mm longer** | 18 mm longer |
 |---|---:|---:|---:|
@@ -295,7 +295,8 @@ Neck 2a's successor, one long curve, 57 mm visible, standing on the skin. skul's
 - **12 mm fits with the front stop at 20 degrees at most,** 1.2 mm to spare. The rear stop goes to 19: at 20 it's exactly at the limit.
 - **18 mm would need the front stop at about 14.**
 - The 3 mm of extra skin planned at the shoulder caps don't change that.
-- If the hand has to count as 40 instead of 37, 43.3 are needed: front stop about 17, rear stop about 16 (estimated).
+- **Decided (audit): the first robot keeps 20 down and 19 back,** nobody is within reach of its head anyway. **Later, before people may get close: the hand counts as 40, so 43.3 mm on paper, 17 down and 16 back.** Or 20 and 19 stay, if a 40 mm block slides through freely on the real parts with the head pushed against its stop with 50 N. The hard stops are separate parts that can be swapped.
+- **Neck leaning in a hard fall, 12 mm chin,** smallest gap head to chest over all directions: at 20 down 40.8, 39.3 and 37.2 mm with 5, 10 and 15.3 degrees of lean, at 19 back 40.0, 38.6 and 36.9. So the head doesn't hit the chest then.
 - The gap between chin and neck isn't part of this.
 
 ## Places for the panel and kore's two trays, neck plate at +110
