@@ -489,21 +489,27 @@ Current from the pack at 9.0 V, worst-case estimates from the load table **[C]**
     - **`Q69` and `R1074` both shorted do fake it for the module:** about 0.08 V **[C]**. Nobody notices the first fault by itself, so bench row 99 is to be repeated at every service.
     - **The heartbeat chip still sees it,** if its program takes only under 50 mV as "good". Normal is a few mV. To be written into its program. The module's pin has no such limit.
     - Open: whether the module's pin reads 1.3 V as high. Needs NVIDIA's sheet.
-  - **Consequence: on the pack alone the head can't speak.** "Sit not finished, support the robot" and the other spoken warnings are then silent. **nerv's panel gives the warning** (coordinator, 2026-12-22), by itself, also when the head is dead. So the steady pulse that would turn the speakers on again isn't drawn. The panel is only a plan so far, with a light and a sounder. It runs from nerv's 5 V: **with the robot's pack or its lead gone it's dark too (nerv), and nobody warns.** Open, for the coordinator.
+  - **Consequence: on the pack alone the head can't speak.** "Sit not finished, support the robot" and the other spoken warnings are then silent. **nerv's panel gives the warning** (coordinator, 2026-12-22), by itself, also when the head is dead. So the steady pulse that would turn the speakers on again isn't drawn. The panel is only a plan so far, with a light and a sounder. It runs from nerv's 5 V: **with the robot's pack or its lead gone it's dark too (nerv), and nobody warns.** Accepted while the overhead support is mandatory, see "Before the robot goes without the overhead support".
 - **If the software does nothing:** without the speakers it's about 6.6 A, 7.0 A in a Wi-Fi peak, but these are estimates. Near empty the pack may also go off by its lowest cell. Then the head loses power without warning. The robot must stay safe in that case through nerv, not through this rule.
 - Charging from `V12` stops by itself, because `V12` is gone.
 
 **In the cold 3 s are too long** (hart, 2026-12-22). A cell under 2.985 V switches the pack off after 1 s. 7.8 A pull a cell down by about 0.5 V at 0 °C and 1 V at -20 °C with new cells, more with aged ones. So the load has to be low **before** the 48 V goes.
 
-**Rule, proposed: also on 48 V the head only uses a mode the pack could take over at once.** For the lowest cell, at rest: `cell > 3.085 V + mode's current × resistance`, with the resistance from `MODULE_FIT.md` (aged, a third more below 5 °C).
+**Rule (coordinator, 2026-12-22, not programmed): also on 48 V the head only uses a mode the pack could take over at once.** Under 7 A within 3 s stays as the second line, for when it's warm. For the lowest cell, at rest: `cell > 3.085 V + mode's current × resistance`, with the resistance from `MODULE_FIT.md` (aged, a third more below 5 °C).
 
-| Coldest cell | Resistance | 40 W mode, 7.8 A | 47 W at the pack, 5.25 A | 15 W mode without speakers and microphones, 3.4 A |
+| Coldest cell | Resistance | 40 W mode, 7.8 A | 47 W at the pack, 5.25 A | 15 W mode, 4.0 A |
 |---|---|---|---|---|
-| 23 °C | 45 mΩ | 3.44 V | 3.32 V | 3.24 V |
-| 10 °C | 71 mΩ | 3.64 V | 3.46 V | 3.33 V |
-| 0 °C | 120 mΩ | 4.02 V | 3.71 V | 3.49 V |
-| -10 °C | 187 mΩ | never | 4.07 V | 3.72 V |
-| -20 °C | 253 mΩ | never | never | 3.95 V |
+| 23 °C | 45 mΩ | 3.44 V | 3.32 V | 3.27 V |
+| 10 °C | 71 mΩ | 3.64 V | 3.46 V | 3.37 V |
+| 0 °C | 120 mΩ | 4.02 V | 3.71 V | 3.57 V |
+| -10 °C | 187 mΩ | never | 4.07 V | 3.83 V |
+| -20 °C | 253 mΩ | never | never | 4.10 V |
+
+- **The currents are peaks,** at 9.0 V, worst-case estimates **[C]**: 7.8 A with everything on and a Wi-Fi peak. 5.25 A covers the 20 W mode with that peak. 4.0 A is the 15 W mode with microphones and that peak, speakers off (`Q69`). The module's own short peaks aren't known, bench row 101.
+- **Input:** coldest cell and lowest cell voltage from the pack's frame, corrected to rest: `cell + current × resistance`, current positive when the pack delivers. So charging doesn't make it look fuller. Resistance: the aged table is the default. The pack's own measurement counts only if it's higher.
+- **No valid frame for 1 s: lowest mode,** at once.
+- **Down at once,** as soon as the mode's limit isn't met in two frames in a row. **Up only** with 0.10 V more than the limit for 60 s, one mode at a time. Both figures are my proposal.
+- **From boot in the lowest mode,** set as the module's default. Up only after the pack has reported validly and the rule allows it. **Open:** before the system sets the mode, the module's boot program runs without it. How much it draws then has to be measured (row 101). If it's too much, there's no safe takeover during boot, and the robot isn't allowed to rely on one.
 
 Lowest cell voltage at rest **[C]**, a full cell has about 4.18 V. Not even the 15 W mode fits: the head reports that the pack can't take over (bit 0 of `0x010` off), so no walking, and it says so. The "15 W only below 10 °C" in `MODULE_FIT.md` then holds on 48 V too. hart's pack has no cut-off for cold down to -20 °C, only its chip's at -30 °C for a missing sensor. -20 °C is a design figure, not tested.
 
@@ -519,7 +525,7 @@ Lowest cell voltage at rest **[C]**, a full cell has about 4.18 V. Not even the 
 | none for 300 ms | whole 48 V gone, or the neck's data line open. **The head can't tell which** | save now, clean shutdown after 1 s without a good message. It can't ask for a sit then either. What the legs do: next table |
 
 - **"Legs have power" is bit 15 of the value in bytes 1-2 of `0x011`** (nerv, 2026-12-22, proposed). Port 5's power is only bits 0 to 9 of it now, 1023 = that or more. The bit is 1 only with the bus there behind the breaker, no STOP latch set, and the leg ports on and measured on.
-- **Today's nerv boards can't measure the leg ports, so the bit stays 0 with the legs powered.** The head would then shut down at once, its silence makes nerv sit or damp, and the legs lose power 60 s later. Asked nerv for a second bit, "can't measure". With that one set the head would ask for the sit as if the legs had power, 30 s at most. Until then: only under the overhead support.
+- **"Can't measure" counts as "no power": clean shutdown** (coordinator). **On nerv's boards of today that's always the case,** because they can't measure the leg ports. The legs may well have power then: the head's silence makes nerv sit or damp, and the legs lose power 60 to 69 s later. So only under the overhead support. nerv is asked for a separate bit that says so.
 - Not during a battery swap or a pack test: nerv says so in bits 4 and 6, and the motors are off then.
 - The 30 s are rose's limit for a sit in nerv's list. Asked rose whether they hold here too.
 - **1 s = 10 missed messages in a row,** nerv sends one every 100 ms. Counted from the last good one: right checksum and version, sequence moved on. Every good message starts the count again, so a loose contact with shorter gaps doesn't shut the head down. Once the shutdown has started it's finished, also if messages come back (coordinator: fine on paper).
@@ -536,8 +542,18 @@ Lowest cell voltage at rest **[C]**, a full cell has about 4.18 V. Not even the 
 |---|---|
 | Data line open both ways | nerv misses the head's heartbeat and acts after 50 ms, long before the head's 1 s. **Feet side by side and upright: nerv's own sit. Otherwise: damping,** the joints give way slowly, and the robot falls into the support within 0.6 to 1.6 s |
 | Only nerv's messages to the head missing | nerv still hears the head, nothing changes for 1 s. The heartbeat stops with the head's shutdown, then as above. **So the control loop ends any step and puts the feet side by side as soon as messages are 300 ms late** |
-| nerv itself hangs, legs powered | no commands any more. The motors stop by their own timeout after 100 ms. **Whether they then brake or let go isn't known,** nerv has it on its bench list |
+| nerv itself hangs, legs powered | no commands any more. The motors stop by their own timeout after 100 ms. **Assume they let go** (coordinator) until nerv's bench has measured it |
 | All of them, 60 to 69 s after the head went silent | nerv's backup timer cuts the legs' power, the motors let go. A crouching robot rolls back |
+
+### Before the robot goes without the overhead support
+
+Conditions that touch the head. The robot neither walks nor sits without the support until they're met. The full list for the robot is in `electronics/panel/PLAN.md` and nerv's `STATUS.md`.
+
+- **A warning that still sounds with the robot's pack or its lead gone and the head muted** (coordinator, 2026-12-22). First idea: a buzzer on the panel board with its own capacitor or small battery. The board stays within 38 × 38 mm. **Test: pull the pack's lead, and it must be heard** (bench row 102). Not drawn.
+- The walking work runs in the 20 W mode, measured on a real module (above, no owner yet).
+- "No pack, no walking" is programmed and tested on both sides (above).
+- nerv's board measures the leg ports, so "legs have power" can be trusted.
+- Bench rows 97 to 101 passed.
 
 ### When the pack warns it is hot
 
