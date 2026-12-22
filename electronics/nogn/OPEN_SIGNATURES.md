@@ -17,7 +17,7 @@ Values from IPC-2221C table 6-1, second-hand, still to be compared with the stan
 | `U26`, **signed,** small pins only; the ground pad keeps 0.56 mm | 0.20 mm | 0 V | two empty pads between two pads on the same net, `L48_IN` |
 | `U4`, `U15`, **signed** up to 50 V (`U17` and `U18` are gone) | **0.40 mm,** was 0.35 | 36.5 V | charge pump pin to ground. Pads 0.55 mm wide now, own land `SOT-23-6_Pad0.55`, record by kore. |
 | `U24`, **signed by the audit for 0.25 mm or more, each chip measured** | 0.26 mm | 31.5 V for 10 ms | slope pin to ground, 22.6 V in normal use |
-| `J60`, **won't be signed** | 0.20 mm | 54 V, 3.4 V in normal use | `CHUK_EN` beside ground, 48 V wire touching it in the neck. Gets an empty contact on each side |
+| `J60`, **won't be signed** | 0.20 mm | 54 V, 3.4 V in normal use | `CHUK_EN` beside ground, 48 V wire touching it in the neck. **Has an empty contact on each side since 2026-12-22,** so 0.7 mm to the next copper that carries anything. KiCad still lists the two empty pads |
 
 **`U3` and `U32`: the makers' sheets don't settle it.** The 48 V is there all the time, so no fault argument counts (coordinator).
 

@@ -28,6 +28,7 @@ impl World {
         self.unpowered = if p { 0.0 } else { self.unpowered + DT };
         if self.unpowered > HOLD { self.chip = None } else if p && self.chip.is_none() { self.chip = Some(Chip::new()) }
         let good = self.up > 0.05; // rearm: 48 V or the pack really came back after a second or more without it
+        let press = self.pack && self.absent[1] >= 0.99; // in this model the pack only goes and comes by its button
         for (now, was) in [(self.v48, 0), (self.pack, 1)] { if now { if self.absent[was] >= 0.99 { self.rearm = true } self.absent[was] = 0.0 } else { self.absent[was] += DT } }
         let good_pin = match self.stick { Some((5, v)) => v, _ => good };
         self.nofan = if self.fan_ok || !self.on || (!self.timer && !good_pin) { 0.0 } else { self.nofan + DT };
@@ -35,7 +36,7 @@ impl World {
         let th = |t: f64| if p { Some((t * 10.0) as i16) } else { None };
         let (chip_hot, sensor) = self.heat.step(th(self.temp), if self.open2 { None } else { th(self.temp + self.off2) }, good);
         let fed = self.pack || (self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3); self.down = if fed { 0.0 } else { self.down + DT }; self.sag = (self.sag - DT).max(0.0);
-        let mut i = In { rose: false, testing: false, low48: false, diode: false, untested: false, weak48: false, drop48: !self.v48, v12: self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3, over: self.ov && self.v48, sag: self.sag > 0.0, sensor, vsys: fed || (self.down <= self.lag && self.t > 1.0), v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
+        let mut i = In { press, rose: false, testing: false, low48: false, diode: false, untested: false, weak48: false, drop48: !self.v48, v12: self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3, over: self.ov && self.v48, sag: self.sag > 0.0, sensor, vsys: fed || (self.down <= self.lag && self.t > 1.0), v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
             sdreq_n: !(self.want_off && self.up > 5.0), fan_dead: dead };
         if let (Some((k, v)), true) = (self.stick, self.t > self.stick_at) { stick(&mut i, k, v) }
         let (run, rep) = self.chip.as_mut().map_or((false, false), |c| c.step(i)); self.report = rep;
@@ -166,7 +167,7 @@ fn main() {
             ok("go-ahead: 10 Hz is a yes, also 25 % off", [40, 50, 62].iter().all(|&h| any(&|k| k / h % 2 == 1)));
             let mut g = GoAhead::default(); let mut last = 0; for k in 0..3000u32 { if g.ms(k < 1000 && k / 50 % 2 == 1) { last = k } } ok("go-ahead: ends within 0.1 s of the last change", last >= 950 && last < 1100); }
         { let mut x = TripTest::new(); let mut l = false; for _ in 0..300 { if x.ms(true, 12_300, l).push { l = true } if x.at == Trip::Fall { break } } let o = x.ms(false, 11_000, l); ok("trip test: go-ahead lost in the middle releases the latch at once", l && o.clear && !o.push && x.at == Trip::Wait); }
-        let r = In { v48: true, pack: true, vsys: true, sdreq_n: true, good: true, v12: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } for _ in 0..30 { c.step(In { v12: false, ..r }); } ok("the test's gap in V12 isn't a fault", !c.hold48()); c.trip_fault(); ok("failed trip test: 48 V held off, head runs from the pack", c.step(r).0 && c.hold48()); }
+        let r = In { v48: true, pack: true, vsys: true, sdreq_n: true, good: true, v12: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } for _ in 0..30 { c.step(In { v12: false, ..r }); } ok("the test's gap in V12 isn't a fault", !c.hold48()); c.trip_fault(false); ok("failed trip test: 48 V held off, head runs from the pack", c.step(r).0 && c.hold48()); }
     { // audit, cases3.rs: pack in, converter dead, the neck contact flickers. Every closing of Q44 counts
         let g = In { v48: true, pack: true, vsys: true, sdreq_n: true, good: true, v12: true, ..In::default() };
         let mut most = 0; let mut off = false;
@@ -197,7 +198,7 @@ fn main() {
                 for k in 0..400 { let t = k as f64 * 0.05; let v = if t < d { lo } else { 45.0 }; q = if q { v >= 31.4 } else { v >= 33.9 }; let good = q && up > 1.7; let (v48, low48) = v48_level((v * 1000.0) as u32); let (run, _) = c.step(In { v48, low48, v12: q, vsys: q, good, sag: t < 0.5, ..h }); up = if run { up + 0.05 } else { 0.0 }; lost |= !good; b = lost && good } if b { back += 1 } } back };
             ok("no pack, dip to 30.5 or 31 V for 0.05 to 9 s: head comes back by itself", [30.5, 31.0].iter().all(|&lo| [0.05, 0.3, 0.9, 2.0, 5.0, 9.0].iter().all(|&d| dip(lo, d, 1) == 1)));
             ok("but three times at most", dip(31.0, 0.3, 8) == 3);
-            let mut c = Chip::new(); for _ in 0..200 { c.step(g); } c.trip_fault(); for _ in 0..1200 { c.step(In { v48: false, low48: true, v12: false, ..g }); } c.step(In { v12: false, ..g }); ok("60 s of low 48 V isn't a person: held off stays", c.held());
+            let mut c = Chip::new(); for _ in 0..200 { c.step(g); } c.trip_fault(false); for _ in 0..1200 { c.step(In { v48: false, low48: true, v12: false, ..g }); } c.step(In { v12: false, ..g }); ok("60 s of low 48 V isn't a person: held off stays", c.held());
             ok("aged pack swinging 29 to 33 V, or 34 to 38 V, at any step rate: not held off", (1..20).all(|h| !both(&|k| if k / h % 2 == 0 { 33_000 } else { 29_000 }) && !both(&|k| if k / h % 2 == 0 { 38_000 } else { 34_000 }))); }
         let mut most = 0; for up in [1u32, 2, 5] { for dn in [2u32, 20, 60, 79] { let mut c = Chip::new(); for _ in 0..200 { c.step(g); } let (mut n, mut was) = (0, true); for k in 0..72_000u32 { let v = !c.hold48() && k % (up + dn) >= dn; if v && !was { n += 1 } was = v; c.step(In { v12: v, ..g }); } most = most.max(if c.hold48() { n } else { 99_999 }) } }
         println!("48 V steady, converter restarts by itself for under 0.3 s: at most {most} restarts, then held off"); ok("converter that keeps restarting by itself ends in held off", most <= 50);
@@ -208,11 +209,11 @@ fn main() {
         let d = Chip::boot(c.save(), true); ok("held off survives a reset of the chip", d.hold48());
         for _ in 0..199 { c.step(In { v48: false, v12: false, ..g }); } c.step(In { v12: false, ..g }); ok("48 V away for 9.95 s doesn't release it", c.hold48());
         for _ in 0..200 { c.step(In { v48: false, v12: false, ..g }); } c.step(In { v12: false, ..g }); ok("10 s neither, because 12 V had been up: may be Q1", c.hold48());
-        for _ in 0..30 { c.step(In { pack: false, v48: false, v12: false, ..g }); } c.step(In { v12: false, ..g }); ok("the pack's button does", !c.hold48()); }
+        for _ in 0..30 { c.step(In { pack: false, v48: false, v12: false, ..g }); } c.step(In { v12: false, ..g }); let bare = c.hold48(); c.step(In { v12: false, press: true, ..g }); ok("the pack coming back doesn't, its button does", bare && !c.hold48()); }
     { let r = In { v48: true, vsys: true, sdreq_n: true, good: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } c.step(In { over: true, ..r }); let s = c.store();
         let boot = || { let mut d = Chip::boot([0, 0], true); d.stored(true); d }; let mut d = boot(); let mut any = false; for k in 0..4000u32 { any |= d.step(In { v48: k % 400 > 250, vsys: false, good: false, ..r }).0 }
         ok("stored over-voltage: memory gone, 48 V taken away and back ten times, still off", s && !any && d.why == Why::Over && !d.store());
-        let p = In { v48: false, pack: true, ..r }; let mut d = boot(); let a = (0..100).any(|_| d.step(p).0); for _ in 0..30 { d.step(In { pack: false, vsys: false, good: false, ..p }); } let b = (0..100).any(|_| d.step(p).0); ok("a pack that's just there doesn't get past it, its button does", !a && b);
+        let p = In { v48: false, pack: true, ..r }; let mut d = boot(); let a = (0..100).any(|_| d.step(p).0); for _ in 0..30 { d.step(In { pack: false, vsys: false, good: false, ..p }); } let a = a || (0..100).any(|_| d.step(p).0); d.step(In { press: true, ..p }); let b = (0..100).any(|_| d.step(p).0); ok("a pack that's there or comes back doesn't get past it, its button does", !a && b);
         let mut d = Chip::boot([0, 0], true); d.stored(false); ok("nothing stored: starts", d.step(r).0); }
     println!("\n## Two sensors: comparator stuck at \"cool\"");
     let hot = |f: &dyn Fn(&mut World)| { let mut w = World::new(); f(&mut w); w.v48 = true; w.run(10.0); let a = w.on; for _ in 0..800 { w.temp = (w.temp + 0.005).min(75.0); w.run(0.05); } for _ in 0..600 { w.temp += 0.05; w.run(0.5); } (a, w.hottest, w.on) };
@@ -329,7 +330,7 @@ fn main() {
         for bad in 51..=100u32 { let mut d = Diode::new(); let (mut told, mut t) = (None, 0u32); loop { let (w, k) = d.step(0, 11_000, if rnd(100) < bad { 10_300 } else { 10_950 }); if w { told.get_or_insert(t); } else { told = None } if k { least = least.min(t - told.unwrap()); break } t += STEP; if t > 20_000_000 { break } } }
         println!("cut at the earliest {} ms after the warning", least); ok("stuck FET: sit of up to 60 s and 13 s of shutdown always end before the chip's own cut", !early && least >= 74_000);
         let r = In { pack: true, vsys: true, good: true, sdreq_n: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } c.step(In { diode: true, ..r }); let off = (0..200).all(|_| !c.step(r).0) && c.why == Why::Diode; let d = Chip::boot(c.save(), true); ok("cut: stays off, reason survives a reset", off && d.why == Why::Diode);
-        for _ in 0..30 { c.step(In { pack: false, vsys: false, good: false, ..r }); } ok("the pack's button lets it try again, the start test then says no", c.step(r).0); }
+        for _ in 0..30 { c.step(In { pack: false, vsys: false, good: false, ..r }); } ok("the pack's button lets it try again, the start test then says no", c.step(In { press: true, ..r }).0); }
 
     println!("\n## Q15 tested on every return of 48 V, before Q44 closes");
     { // 1 ms. Pack 9 to 12.6 V, 0.45 to 5 A, 60 uF, reading filter 1.7 ms, dividers up to 0.3 V apart. V12 falls through R994 with 0.26 s. short: ohm across Q15
@@ -338,7 +339,7 @@ fn main() {
             for t in 0..6000u32 { let v48 = t >= gap; let on = closed.is_some(); if on { v12 = 12.3 } else if q3 { v12 = pack - 0.05 } else { v12 *= (-0.001f64 / 0.26).exp() }
                 let drop = if push { f64::min(0.55 + 0.04 * amp, amp * short) } else { 0.01 }; let vsys = pack - 0.02 * amp - drop; low = low.min(vsys); trip |= push && v12 / 13.27 * 0.4 + 0.162 >= 0.4;
                 fs += (vsys + err - fs) / 1.7; fb += (pack - fb) / 1.7; let mv = |v: f64| (v * 1000.0) as u32;
-                push = q.ms(!on && q15_need(true, !v48, v12 >= 9.0), v48, mv(v12), mv(fb), mv(fs)); if q.at == Live::Bad { c.q15_fault() } if q.at == Live::Fed { c.q3_fault() }
+                push = q.ms(!on && q15_need(true, !v48, v12 >= 9.0), v48, true, mv(v12), mv(fb), mv(fs)); if q.at == Live::Bad { c.q15_fault() } if q.at == Live::Fed { c.q3_fault() }
                 if t % 50 == 0 || t == 0 || t == gap { c.step(In { v48, v12: v12 >= 9.0, untested: q.busy(), ..g }); } if v48 && !c.hold48() && closed.is_none() { closed = Some(t - gap) } }
             (closed, trip, low, c.held()) };
         let (mut good, mut bad, mut fed, mut latch, mut late, mut low) = (true, true, true, false, 0, 99.0f64);
@@ -347,14 +348,14 @@ fn main() {
             for r in [0.001, 1e9] { let (c, t, _, h) = go(pack, amp, r, err, gap, true); fed &= c.is_none() && h; latch |= t } } } } }
         println!("good Q15: 48 V back in use {late} ms after its return at the latest, VSYS_OR {:.2} V under the pack for 8 ms", -low);
         ok("good Q15: passes and Q44 closes", good); ok("shorted Q15: Q44 never closes, held off and said so", bad); ok("shorted Q3, Q15 good or shorted: the same, also after 1 ms without 48 V", fed); ok("the pulse can't set the over-voltage latch", !latch);
-        let mut q = Q15Live::new(); for t in 0..400 { q.ms(true, t > 9, 0, 12_000, 12_000); } ok("a failed test alone keeps Q44 open too", q.at == Live::Bad && q.busy()); }
+        let mut q = Q15Live::new(); for t in 0..400 { q.ms(true, t > 9, true, 0, 12_000, 12_000); } ok("a failed test alone keeps Q44 open too", q.at == Live::Bad && q.busy()); }
 
     { // a dip into the band where U32 may open, 27.4 to 28.9 V, or not (audit, cases12.rs). U32 closes by itself 29 ms after 48 V is back
         let (mut untested, mut held, mut back) = (0, true, true); for low in (25_000u32..=29_500).step_by(250) { for ms in [1u32, 10, 40, 60, 80, 120, 300] { for off in [0u32, 17, 49] { for q3 in [false, true] {
             let (mut q, mut c) = (Q15Live::new(), Chip::new()); let g = In { v48: true, pack: true, vsys: true, good: true, sdreq_n: true, v12: true, ..In::default() }; for _ in 0..200 { c.step(g); } let (mut v12, mut push, mut tested, mut open, mut closed, mut mn) = (12.3f64, false, false, false, None, 99_000u32);
             for t in 0..4_000u32 { let mv48 = if t < ms { low } else { 45_000 }; mn = mn.min(mv48); open |= t < ms || c.hold48() || q.busy(); if open && t >= ms + 29 && !c.hold48() && !q.busy() { open = false; if closed.is_none() { closed = Some(tested) } }
                 v12 = if !open { 12.3 } else if q3 { 11.9 } else { v12 * (-0.001f64 / 0.26).exp() }; let is = v12 >= 9.0;
-                push = q.ms(q15_need(true, mv48 < STEADY_MV, is) && (open || mv48 < V48_MV), mv48 >= V48_MV, (v12 * 1000.0) as u32, 12_000, if push { 11_370 } else { 11_950 }); tested |= push; if q.at == Live::Bad { c.q15_fault() } if q.at == Live::Fed { c.q3_fault() }
+                push = q.ms(q15_need(true, mv48 < STEADY_MV, is) && (open || mv48 < V48_MV), mv48 >= V48_MV, true, (v12 * 1000.0) as u32, 12_000, if push { 11_370 } else { 11_950 }); tested |= push; if q.at == Live::Bad { c.q15_fault() } if q.at == Live::Fed { c.q3_fault() }
                 if t % 50 == off { let (v48, low48) = v48_level(mn); c.step(In { v48, low48, drop48: mn < STEADY_MV, v12: is, untested: q.busy(), ..g }); mn = 99_000 } }
             if closed == Some(false) { untested += 1 } if q3 { held &= c.held() && closed.is_none() } else { back &= closed == Some(true) } } } } }
         println!("dips to 28 to 33.25 V: Q44 closed untested {untested} times"); ok("dip into the band: Q15 tested before Q44 closes, whatever U32 did", untested == 0 && back); ok("the same with Q3 shorted: held off", held); }
@@ -362,9 +363,9 @@ fn main() {
     { // good converter and good Q15, contact breaks for a few ms every 3 s, for 10 minutes
         let mut bad = 0; for gap in [1u32, 30, 90, 150] { let (mut q, mut c) = (Q15Live::new(), Chip::new()); let g = In { v48: true, pack: true, vsys: true, good: true, sdreq_n: true, v12: true, ..In::default() }; for _ in 0..200 { c.step(g); } let (mut v12, mut push, mut up) = (12.3f64, false, 999u32);
             for t in 1..600_000u32 { let v48 = t % 3_000 >= gap; let on = v48 && !c.hold48(); up = if on { up + 1 } else { 0 }; if up > 30 { v12 = 12.3 } else { v12 *= (-0.001f64 / 0.26).exp() } let is = v12 >= 9.0;
-                push = q.ms(q15_need(true, !v48, is) && !on, v48, (v12 * 1000.0) as u32, 12_000, if push { 11_400 } else { 11_990 }); if t % 50 == 0 || t % 3_000 == 0 { c.step(In { v48, v12: is, untested: q.busy(), ..g }); } if c.held() { bad += 1; break } } }
+                push = q.ms(q15_need(true, !v48, is) && !on, v48, true, (v12 * 1000.0) as u32, 12_000, if push { 11_400 } else { 11_990 }); if t % 50 == 0 || t % 3_000 == 0 { c.step(In { v48, v12: is, untested: q.busy(), ..g }); } if c.held() { bad += 1; break } } }
         let mut q = Q15Live::new(); let mut c = Chip::new(); let g = In { v48: true, pack: true, vsys: true, good: true, sdreq_n: true, v12: true, ..In::default() }; for _ in 0..200 { c.step(g); } let (mut v12, mut pushed, mut early) = (12.3f64, false, false);
-        for t in 0..400u32 { let m = if t < 20 { 0 } else if t < 50 { 30_500 } else { 48_000 }; let (v48, low48) = v48_level(m); v12 *= (-0.001f64 / 0.26).exp(); let is = v12 >= 9.0; pushed |= q.ms(q15_need(true, m < STEADY_MV, is), v48, (v12 * 1000.0) as u32, 12_000, 11_990); if t % 10 == 0 { c.step(In { v48, low48, v12: is, untested: q.busy(), ..g }); } early |= v48 && !pushed && !c.hold48() }
+        for t in 0..400u32 { let m = if t < 20 { 0 } else if t < 50 { 30_500 } else { 48_000 }; let (v48, low48) = v48_level(m); v12 *= (-0.001f64 / 0.26).exp(); let is = v12 >= 9.0; pushed |= q.ms(q15_need(true, m < STEADY_MV, is), v48, true, (v12 * 1000.0) as u32, 12_000, 11_990); if t % 10 == 0 { c.step(In { v48, low48, v12: is, untested: q.busy(), ..g }); } early |= v48 && !pushed && !c.hold48() }
         ok("48 V gone for 20 ms, then back through 35 V: still tested first", pushed && !early);
         ok("good parts, contact breaks 1 to 150 ms long, 200 times: tested each time, 48 V never held off", bad == 0); }
 
@@ -409,10 +410,10 @@ fn main() {
             let (mut c, mut s) = (Chip::new(), Starts::new()); for k in 0..600u32 { let mv = if k < 10 { 41_000 } else if k < 12 { 28_000 } else { 30_500 }; let (v48, low48) = v48_level(mv); let q = (6..11).contains(&k); let i = In { v48, low48, weak48: mv < START48_MV, vsys: q, v12: q, sdreq_n: true, ..In::default() }; let (r, _) = c.step(i); never &= s.step(r, c.why, &i, mv, if q { 12_000 } else { 0 }, 0) != Note::Failed; }
             ok("healthy head on an almost empty robot, 25 to 32 V: never counted", never); }
         // button and proof
-        let run = |n: u8, pack_at: u32, secs: u32| { let (mut c, mut s) = (Chip::new(), Starts::new()); (0..secs * 20).map(|k| { let i = In { v48: true, v12: true, vsys: true, good: true, sdreq_n: true, pack: k * STEP >= pack_at, ..In::default() }; let (r, _) = c.step(i); s.step(r, c.why, &i, 50_000, 12_000, n) }).any(|x| x == Note::Clear) };
+        let run = |n: u8, pack_at: u32, secs: u32| { let (mut c, mut s) = (Chip::new(), Starts::new()); (0..secs * 20).map(|k| { let i = In { v48: true, v12: true, vsys: true, good: true, sdreq_n: true, pack: k * STEP >= pack_at, press: k * STEP == pack_at, ..In::default() }; let (r, _) = c.step(i); s.step(r, c.why, &i, 50_000, 12_000, n) }).any(|x| x == Note::Clear) };
         ok("six minutes of good running clear nine, not ten", run(9, u32::MAX, 361) && !run(9, u32::MAX, 359) && !run(10, u32::MAX, 600)); ok("the pack's button clears ten", run(10, 5_000, 6));
         let mut c = Chip::boot([0, 0], true); c.ten_failed(); let g = In { v48: true, sdreq_n: true, ..In::default() }; let mut off = (0..2_000).all(|k| !c.step(In { v48: k % 700 > 300, ..g }).0); let d = Chip::boot(c.save(), false); off &= d.why == Why::Starts; ok("ten: 48 V away and back doesn't start it, reason survives a reset", off);
-        c.step(In { pack: true, ..g }); c.step(In { pack: true, ..g }); ok("the pack's button does", c.step(In { pack: true, ..g }).0);
+        c.step(In { pack: true, ..g }); let bare = c.step(In { pack: true, ..g }).0; c.step(In { pack: true, press: true, ..g }); ok("the pack coming back doesn't, its button does", !bare && c.step(In { pack: true, ..g }).0);
         // flash
         let mut f = [[BLANK; WORDS]; 2]; apply(&mut f, Note::None, None, &mut rnd); let mut erases = 0; for k in 0..100_000u32 { let note = if k % 10 == 9 { Note::Clear } else { Note::Failed }; let ops = Log::ops(&f, note); erases += ops.iter().flatten().filter(|o| matches!(o, Op::Erase(_))).count(); apply(&mut f, note, None, &mut rnd); assert_eq!(Log::count(&f) as u32, (k + 1) % 10) } println!("10,000 rounds of nine failures and a clear: {erases} erases over two sectors"); ok("wear: under 5,000 erases of 100,000", erases < 5_000);
         { let mut f = [[BLANK; WORDS]; 2]; apply(&mut f, Note::None, None, &mut rnd); for w in f[0][1..].iter_mut() { *w = 0 } let full = Log::count(&f); let not = Log::ops(&f, Note::Failed) == [None; 3]; apply(&mut f, Note::Clear, None, &mut rnd); let clear = Log::count(&f);
@@ -437,7 +438,7 @@ fn main() {
         let mut b = Chip::new(); for _ in 0..200 { b.step(g); } one(&mut b, 6); let mut b = Chip::boot(b.save(), false); ok("chip resets after six: head off as after any reset", !b.step(g).0);
         let mut n = 0; for _ in 0..12 { for _ in 0..220 { b.step(In { v48: false, v12: false, ..g }); } let mut on = false; for _ in 0..100 { b.step(g); on |= !b.hold48(); } if on { n += 1 } } ok("and the count goes on: four more, not ten", n == 4 && b.capped() && b.step(g).0);
         let d = Chip::boot([0, 0], true); ok("both supplies gone until the memory is lost: count starts again, the pack was off too", !d.capped());
-        for _ in 0..30 { c.step(In { pack: false, ..g }); } c.step(g); ok("the pack's button does", !c.capped() && !c.hold48());
+        for _ in 0..30 { c.step(In { pack: false, ..g }); } c.step(g); let bare = c.capped(); c.step(In { press: true, ..g }); ok("the pack coming back doesn't, its button does", bare && !c.capped() && !c.hold48());
         let mut c = Chip::new(); for _ in 0..200 { c.step(g); } for _ in 0..12 { one(&mut c, 1); for _ in 0..7_600 { c.step(g); } } ok("nine swaps an hour for a while: never held off", !c.capped()); }
     // the same without a pack, by the rules of Chip alone. What stops it is the count in flash, see Starts. keep: how long the chip remembers without any supply, 13 s when hot, longer when cool. up: the rail stands this many steps after each closing, then fails
     for keep in [260u32, u32::MAX] { for up in [0u32, 4, 40, 200] { let mut worst = (0, 0, 0); for away in [201u32, 210, 230, 250, 261, 300] { for on in [2u32, 10, 20, 30, 40, 60, 100, 600] { let mut c = Chip::new(); let (mut n, mut was, mut since, mut gone) = (0, false, 0u32, 0u32);
@@ -453,15 +454,44 @@ fn main() {
                 let (r, _) = c.step(In { v48: !away_now && !low, low48: low && sag == 2, sag: low, rose: close, v12: false, ..g }); runs &= r; let q = r && !away_now && !c.hold48(); close = q && !was; if close { n += 1 } was = q }
             all &= c.hold48() && c.by == Held::Rail && c.store48(); most = most.max(n) } } }
         println!("Q44 closes onto it {most} times at most in an hour of 48 V coming and going"); ok("noticed, held for good, head runs on from the pack", all && runs && most <= 3);
-        let mut c = Chip::new(); for _ in 0..400 { c.step(g); } for _ in 0..100 { c.step(In { v12: false, ..g }); } let s = c.store48(); c.stored48(true);
-        let d = Chip::boot(c.save(), false); ok("survives a reset of the chip", s && d.hold48() && !c.store48());
+        let mut c = Chip::new(); for _ in 0..400 { c.step(g); } for _ in 0..100 { c.step(In { v12: false, ..g }); } let s = c.store48(); let mut d = Chip::boot(c.save(), false); let back = d.hold48() && d.store48(); for _ in 0..210 { d.step(gone); } d.step(In { v12: false, ..g }); c.stored48(true);
+        ok("reset before the flash is written: still marked, and 10 s without 48 V don't end it (audit)", s && back && d.hold48() && !c.store48());
         let boot = || { let mut d = Chip::boot([0, 0], true); d.stored48(true); d };
         let mut d = boot(); let mut shut = true; for k in 0..4000u32 { let v = k % 400 > 250; let (r, _) = d.step(In { v48: v, pack: false, vsys: false, good: false, v12: false, ..g }); shut &= !(r && !d.hold48()) } ok("memory gone, no pack: the next start is blocked too", shut);
         let mut d = boot(); let mut shut = true; for _ in 0..400 { d.step(g); shut &= d.hold48() } ok("memory gone, pack there all along: still blocked, not erased", shut && !d.clear48());
-        let mut d = boot(); for _ in 0..30 { d.step(In { pack: false, ..gone }); } for _ in 0..40 { d.step(gone); } for _ in 0..40 { d.step(g); } let free = !d.hold48(); let early = d.clear48(); for _ in 0..1300 { d.step(g); } ok("the pack's button gets past it; erased only after 60 s of good 12 V", free && !early && d.clear48());
-        let mut d = boot(); for _ in 0..30 { d.step(In { pack: false, ..gone }); } for _ in 0..40 { d.step(gone); } for k in 0..200 { d.step(In { v12: false, rose: k == 0, ..g }); } ok("button pressed with Q1 still shorted: held again", d.hold48() && !d.clear48());
+        let mut d = boot(); for _ in 0..30 { d.step(In { pack: false, ..gone }); } for _ in 0..40 { d.step(gone); } let bare = d.hold48(); d.step(In { press: true, ..gone }); for _ in 0..40 { d.step(g); } let free = bare && !d.hold48(); let early = d.clear48(); for _ in 0..1300 { d.step(g); } ok("the pack's button gets past it; erased only after 60 s of good 12 V", free && !early && d.clear48());
+        let mut d = boot(); for _ in 0..30 { d.step(In { pack: false, ..gone }); } for _ in 0..40 { d.step(gone); } d.step(In { press: true, ..gone }); for k in 0..200 { d.step(In { v12: false, rose: k == 0, ..g }); } ok("button pressed with Q1 still shorted: held again", d.hold48() && !d.clear48());
         let mut c = Chip::new(); for _ in 0..30 { c.step(gone); } for _ in 0..200 { c.step(In { v12: false, ..g }); } let h = c.hold48(); for _ in 0..210 { c.step(gone); } c.step(g); ok("CHUK_EN open from the start, 12 V never came: held, but free again after 10 s", h && !c.store48() && !c.hold48());
-        let mut c = Chip::new(); for _ in 0..400 { c.step(g); } let mut held = false; for _ in 0..30 { for _ in 0..500 { c.step(gone); } for k in 0..8_000 { c.step(In { v12: k > 2, ..g }); held |= c.held() } } ok("healthy head, off and on the neck: never held", !held && !c.store48()); }
+        let mut c = Chip::new(); for _ in 0..400 { c.step(g); } let mut held = false; for _ in 0..30 { for _ in 0..500 { c.step(gone); } for k in 0..8_000 { c.step(In { v12: k > 2, ..g }); held |= c.held() } } ok("healthy head, off and on the neck: never held", !held && !c.store48());
+        // the short takes 48 V away with it, for longer than LONG each time (audit, c20.rs)
+        let mut worst = 0; let mut all = true; for on in [4u32, 10, 40, 78, 82, 200] { for away in [10u32, 100, 199, 202, 400, 1200, 6000] { for rise in [true, false] { let mut c = Chip::new(); for _ in 0..400 { c.step(g); } let (mut n, mut was, mut close) = (0, true, false);
+            for k in 0..72_000u32 { let there = k % (on + away) < on; let (r, _) = c.step(In { v48: there, drop48: !there, rose: close && rise, v12: false, ..g }); all &= r; let q = there && !c.hold48(); close = q && !was; if close { n += 1 } was = q } all &= c.store48(); worst = worst.max(n) } } }
+        println!("short that also takes 48 V away: {worst} more closings at most"); ok("remembered in every pattern, also with V12 itself shorted, head stays on", all && worst <= 3);
+        let mut c = Chip::new(); for _ in 0..400 { c.step(g); } let mut t = TripTest::new(); t.at = Trip::Back; for k in 0..1_100 { t.ms(true, if k < 5 { 11_000 } else { 0 }, true); } c.trip_fault(t.back); ok("shorts when Q44 closes again in the trip test: marked", t.at == Trip::Bad && t.back && c.store48());
+        // one closing per press, with the pack on and with one too low for output. fail: V12 stands this many steps, then goes. port: 48 V goes with it for so many steps
+        let mut most = 0; let mut held = true; for pack in [true, false] { for fail in [0u32, 1, 3, 10, 100, 1_100] { for port in [0u32, 1, 10, 30, 250] { for before in [true, false] { let mut d = Chip::boot([0, 0], true); d.stored48(true); let p = In { pack, vsys: pack, good: pack, v12: false, ..g };
+            for _ in 0..200 { d.step(In { v48: before, ..p }); } let (mut n, mut was, mut since, mut out) = (0, false, 0u32, 0u32); d.step(In { v48: before, press: true, ..p });
+            for _ in 0..40_000 { let v = out == 0; out = out.saturating_sub(1); let up = was && since <= fail; let (r, _) = d.step(In { v48: v, v12: up, rose: was && since == 0, vsys: pack || up, good: pack || (up && since > 34), sag: !v, ..p }); let q = r && v && !d.hold48(); if q && !was { n += 1; since = 0 } else { since += 1 } if q && since == fail + 1 { out = port } was = q }
+            if n > 1 || !d.hold48() { println!("pack {pack}, 12 V for {fail} steps, 48 V away {port}, 48 V before {before}: {n} closings, held {}", d.hold48()) } most = most.max(n); held &= d.hold48() } } } } println!("after a press on a stored hold: {most} closings at most"); ok("one closing per press, then held again", most <= 1 && held);
+        let mut d = Chip::boot([0, 0], true); d.stored48(true); let p = In { pack: false, ..g }; for _ in 0..200 { d.step(In { vsys: false, good: false, v12: false, ..p }); } let off = !d.step(In { vsys: false, good: false, v12: false, ..p }).0; d.step(In { press: true, vsys: false, good: false, v12: false, ..p }); let mut on = true; for k in 0..1_300 { on &= d.step(In { good: k > 40, ..p }).0 } ok("pack too low for output, Q1 good: one press starts the head on the neck, 60 s of 12 V clear the mark", off && on && d.clear48()); }
+    println!("\n## The pack's button, by its message");
+    { let m = |n, button, low| Some(Msg { n, button, low }); let run = |b: &mut Button, m: Option<Msg>, pack: bool, steps: u32| (0..steps).filter(|k| b.step(if k % 2 == 0 { m } else { None }, pack)).count();
+        let mut b = Button::new(Some(7), false); let a = run(&mut b, m(7, true, false), true, 100); let c = run(&mut b, m(8, true, false), false, 50); let d = run(&mut b, m(8, true, false), true, 600); ok("healthy pack: counts once, only after its output is back", a == 0 && c == 0 && d == 1 && b.number() == Some(8));
+        let mut b = Button::new(Some(7), false); run(&mut b, None, true, 9); let x = run(&mut b, m(7, false, false), false, 60) + run(&mut b, m(7, false, false), true, 600) + run(&mut b, m(9, false, false), false, 60) + run(&mut b, m(9, false, false), true, 600); ok("watchdog restart or woken by voltage: never", x == 0);
+        let mut b = Button::new(Some(7), false); let x = run(&mut b, m(8, true, false), true, 600); ok("new number without the voltage going away: no", x == 0);
+        let mut b = Button::new(Some(7), false); let a = run(&mut b, m(8, true, true), true, 100); let c = run(&mut b, m(8, true, true), false, 100); ok("too low for output: the message alone, once, only with no voltage at the contact", a == 0 && c == 1);
+        let mut b = Button::new(None, true); let a = run(&mut b, m(8, true, false), true, 100); run(&mut b, None, false, 60); let c = run(&mut b, m(9, true, false), true, 100); ok("no number stored: the first is only noted, the next press counts", a == 0 && c == 1);
+        let mut b = Button::new(Some(7), true); let a = run(&mut b, m(8, true, false), true, 100); let mut b = Button::new(Some(8), true); let c = run(&mut b, m(8, true, false), true, 100); ok("the press that wakes this chip counts, an old one doesn't", a == 1 && c == 0);
+        let mut b = Button::new(Some(255), false); run(&mut b, None, false, 60); ok("255 to 0", run(&mut b, m(0, true, false), true, 100) == 1);
+        let mut b = Button::new(Some(7), false); run(&mut b, None, false, 60); let mut n = 0; for k in 0..600u32 { n += b.step(m(k as u8, true, k % 3 == 0), true) as u32 } ok("single frames that never agree: no", n == 0);
+        // audit's list. A frame every 100 ms, the button bit for 60 s after a press
+        let mut b = Button::new(Some(7), false); run(&mut b, m(8, true, false), true, 100); b.waits(); let a = run(&mut b, m(8, true, false), true, 1_200) + run(&mut b, None, false, 90) + run(&mut b, m(8, false, false), true, 600); ok("hold set while the pack runs since a press: that press and a watchdog restart don't clear it", a == 0 && b.number() == Some(8));
+        let mut c = Button::new(b.number(), false); let a = run(&mut c, m(8, true, false), true, 600); let mut c = Button::new(b.number(), true); let d = run(&mut c, m(8, true, false), true, 600); ok("nor after a reset of this chip, with or without its supply", a == 0 && d == 0);
+        let mut c = Button::new(None, false); c.waits(); let a = run(&mut c, m(8, true, false), true, 600); ok("no frame before the hold: the first number is only the start", a == 0 && c.number() == Some(8));
+        run(&mut c, None, false, 90); let a = run(&mut c, m(8, true, false), true, 600); run(&mut c, None, false, 90); let d = run(&mut c, m(3, true, false), true, 600); ok("another pack: with the same number one more press, with a smaller one it counts", a == 0 && d == 1);
+        let mut c = Button::new(Some(7), false); run(&mut c, None, false, 90); let mut n = 0; for k in 0..40u32 { n += c.step(if k == 6 { m(200, true, true) } else { m(7, false, false) }, k > 20) as u32 } ok("one broken frame: nothing", n == 0);
+        let mut c = Button::new(Some(7), false); let a = run(&mut c, None, false, 90) + run(&mut c, None, true, 600); ok("no frames: nothing, and it says so", a == 0 && c.silent());
+        ok("pack voltage: 6 and 7 V, and with the charger on only with its message", !pack_there(false, 6_900, false, false) && pack_there(true, 6_100, false, false) && !pack_there(true, 5_900, false, true) && !pack_there(true, 10_650, true, false) && pack_there(true, 10_650, true, true)); }
     println!("\n## Q1 shorted, U32's own timer opens Q44 before U42 sets the latch (multisim, audit), no pack");
     { let g = In { v48: true, vsys: true, good: true, sdreq_n: true, v12: true, ..In::default() }; let dead = In { vsys: false, good: false, v12: false, ..g };
         // 48 V drops with the short, then stands again. again: what each new closing does: 0 = timer again, 1 = V12 creeps up and the latch sets, 2 = 48 V drops every time

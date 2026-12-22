@@ -42,26 +42,26 @@
 
 skul accepts that at the front spot.
 
-## Cable: 26 contacts
+## Cable: 30 contacts
 
-**Flat flex cable, 0.5 mm pitch, 13.5 mm wide, 0.3 mm thick, about 65 to 75 mm long** (length from skul). Smallest bend radius: not from a sheet yet. I assume 3 mm for a fixed bend [E]; skul's bends are 5 and 11 mm.
+**Flat flex cable, 0.5 mm pitch, 15.5 mm wide, 0.3 mm thick, about 65 to 75 mm long** (length from skul). Smallest bend radius: not from a sheet yet. I assume 3 mm for a fixed bend [E]; skul's bends are 5 and 11 mm.
 
-**The loop, drawn:** the latch chip's RUN wave (500 Hz) goes out on contact **25**, is joined to **1** on the second board, and comes back into the charge pump that makes `RUN_OK`. No wave, no `RUN_OK`: module, 5 V, 3.3 V and the 48 V switch stay off, in hardware.
+**The loop, drawn:** the latch chip's RUN wave (500 Hz) goes out on contact **29**, is joined to **1** on the second board, and comes back into the charge pump that makes `RUN_OK`. No wave, no `RUN_OK`: module, 5 V, 3.3 V and the 48 V switch stay off, in hardware.
 
-- **Missing, crooked, shifted or half-plugged cable:** the way is open or grounded. **Mirrored:** 1 meets 26 and 25 meets 2, both ground. With the loop on 1 and 26 it would have closed (audit). The connector also gets contacts on one side only.
+- **Missing, crooked, shifted or half-plugged cable:** the way is open or grounded. **Mirrored:** 1 meets 30, which is ground, and 29 meets 2, which is empty. With the loop on 1 and 30 it would have closed (audit). The connector also gets contacts on one side only.
 - **No stuck receiver can fake it,** because a steady level isn't a wave. So the test at every start that the audit asked for is built in.
 
-**Limiters, drawn:** `U43` for 5 V and `U44` for 3.3 V, 0.425 to 0.575 A **[D]**, and `R1017`, 15 Ω, for 1.8 V, 0.12 A into a short. Everything on the second board hangs on its own nets behind them (`+5V_S2`, `+3V3_S2`, `+1V8_S2`). **The contacts have to take 0.6 A or more;** the connector's type is still open.
+**Limiters, drawn:** `U43` for 5 V and `U44` for 3.3 V, 0.425 to 0.575 A **[D]**, and `R1017`, 15 Ω, for 1.8 V, 0.12 A into a short. Everything on the second board hangs on its own nets behind them (`+5V_S2`, `+3V3_S2`, `+1V8_S2`). **`J60` is a Hirose FH12-30S-0.5SH(55),** contacts at the bottom. One contact takes 0.5 A, 0.35 A when all carry current (Hirose's catalog, read by kore). So 3.3 V has three contacts and 5 V two, since 2026-12-22. **With one 5 V contact open an overload just under `U43`'s limit puts up to 0.575 A on the other,** two faults.
 
 **They also open on over-voltage** (2026-12-22): TPS259474L, 28 V, instead of TPS2553, 7 V. If `U6` fails, up to 12.6 V reaches the main board's 5 V. `U43` opens at 5.84 to 6.24 V, `U44` at 3.50 to 3.72 V **[C]**, in about 1.2 µs **[D]**. So the two CAN chips and the heartbeat chip don't see it and can't block the neck bus for the motors. ESTOP then goes to stop and nerv sees silence. After a short or an over-voltage they may stay off until the supply is cycled. **The main board's own 5 V now has the same cut in front** (`U45`, `SAFETY_LATCH.md`). **`R1052`, 0.22 Ω, sits behind `U44`** (multisim): with `U8` shorted the second board's 3.3 V stays at 3.73 V or less even if `U44` needs 5 µs, 4.09 V without it; `U37` takes 4.0 V. **For the main board's own +3V3** `U47` does the same since 2026-12-22 (`SAFETY_LATCH.md`).
 
 | No. | Net | Driven by | Rests at, resistor on | Open | Shorted to a neighbour | Shifted by one |
 |---|---|---|---|---|---|---|
-| 1 | loop in | second board's bridge | low, main (`R1013`) | no start | to 2: grounded, no start | no start |
-| 2 | GND | | | others carry it | see 1, 3 | no start |
-| 3 | `CHUK_EN` | neck | low, main | 48 V switch off | GND on both sides: off | no start |
-| 4 | GND | | | others carry it | see 3, 5 | no start |
-| 5 | `ESTOP_TOG` | module | low, second | no edges: stop | GND on both sides: stop | no start |
+| 1 | loop in | second board's bridge | low, main (`R1013`) | no start | no neighbour | no start |
+| 2 | empty, so 48 V on `CHUK_EN` keeps its distance | | | | | no start |
+| 3 | `CHUK_EN` | neck | low, main | 48 V switch off | no neighbour | no start |
+| 4 | empty | | | | | no start |
+| 5 | `ESTOP_TOG` | module | low, second | no edges: stop | to 6: stop | no start |
 | 6 | GND | | | others carry it | see 5, 7 | no start |
 | 7 | CAN send | module | high, second (**new resistor**) | module silent | to 6: held low, transceiver's own time limit frees the bus. To 8: each dominant bit holds the whole bus for 1.2 to 3.8 ms, over and over. nerv hears silence: stop (audit) | no start |
 | 8 | CAN receive | second | high, main (**new resistor**) | module hears nothing | to 9: the same | no start |
@@ -75,23 +75,25 @@ skul accepts that at the front spot.
 | 17 | GND | | | others carry it | see 16, 18 | no start |
 | 18 | 1.8 V | main | | `U25` and level shifters dead: stop | to GND: `R1017` limits, main board's 1.8 V holds | no start |
 | 19 | GND | | | others carry it | see 18, 20 | no start |
-| 20 | 5 V | main | | CAN dead: nerv sees silence | to GND: `U43` limits, main board's 5 V holds | no start |
-| 21 | GND | | | others carry it | see 20, 22 | no start |
-| 22, 23 | 3.3 V | main | | one open: harmless. Both: heartbeat dead, stop | to GND: `U44` limits, main board's 3.3 V holds | no start |
-| 24 | GND | | | others carry it | see 23, 25 | no start |
-| 25 | loop out | main, `U36`'s wave through `R1012` | | no start | GND on both sides: no start | no start |
+| 20, 21 | 5 V | main | | one open: harmless. Both: CAN dead, nerv sees silence | to GND: `U43` limits, main board's 5 V holds | no start |
+| 22 | GND | | | others carry it | see 21, 23 | no start |
+| 23 to 25 | 3.3 V | main | | one open: harmless. All: heartbeat dead, stop | to GND: `U44` limits, main board's 3.3 V holds | no start |
 | 26 | GND | | | others carry it | see 25 | no start |
+| 27 | empty, kept for the gas wire | | | | | no start |
+| 28 | GND | | | others carry it | see 29 | no start |
+| 29 | loop out | main, `U36`'s wave through `R1012` | | no start | GND on both sides: no start | no start |
+| 30 | GND | | | others carry it | see 29 | no start |
 
 **Still missing in this table:**
 
-- "Shifted" is only true if the loop really blocks RUN in hardware and the shifted loop can't close over another contact. **1 can land on nothing or on 2 (GND), 25 on 24 or 26 (both GND),** so it stays low both ways.
+- "Shifted" is only true if the loop really blocks RUN in hardware and the shifted loop can't close over another contact. **1 can land on nothing or on 2 (empty), 29 on 28 or 30 (both GND),** so it stays low both ways.
 - **`SEAT2`** isn't on this cable. It stays on the power lead to the main board, with its resistor there. `SEAT1` is on the signal plug of the second board.
 - **Half in:** the loop sits at both ends, so a cable pulled out at either corner opens it. A cable pulled back evenly loses all contacts at nearly the same time.
 
 ## Pulled out while running
 
 1. **The loop opens and drops RUN.** Module, 5 V and 3.3 V go off. `RUN_OK` alone takes 0.12 to 0.3 s, so **all supplies count as live while the cable is being pulled** (audit).
-2. **If ground leaves first,** the second board's ground rises toward 5 V for as long as the supplies hold. Ground has ten contacts and the supplies four, spread between them.
+2. **If ground leaves first,** the second board's ground rises toward 5 V for as long as the supplies hold. Ground has nine contacts and the supplies six, spread between them.
 3. **ESTOP:** the signal plug carries no ground. `Q59` and `Q800` pull ESTOP toward the second board's ground. If that ground is lifted they can't pull the line low, and without supply they're open. **Both read "stop" at nerv.** nerv's pull-up is 33 kΩ to 3.3 V. The other way round, up to 5 V can reach nerv's ESTOP input through the body diodes of `Q59` and `Q800` and `R837`. It still reads "stop"; nerv's input takes that easily: 10 kΩ and a clamp, about 0.14 mA.
 4. **`SEAT1`** goes to the lifted ground through 4.7 kΩ: nerv reads a wrong level and switches ports 5 and 6 off.
 5. **CAN:** the transceivers stand 70 V on the bus side **[D]**. With a lifted ground they may disturb the bus until their supply is gone, a few ms [E].

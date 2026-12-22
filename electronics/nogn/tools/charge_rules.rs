@@ -1,54 +1,62 @@
-//! OUT OF DATE since 2026-12-22: written for the old two switches U19 and U48 with a current sensor. The new charger and its start test are in HEAD_LFP.md. Has to be rewritten before R1062 is fitted.
-//! Rules of the second charging stop in the latch chip (U36, CHG2_ON to U48). No hardware access and no std, so tools/charge2_model.rs and the chip's program use this same file.
-//! Everything that isn't surely right means "not charging". One call of Charge2::ms per pass of the main loop, every 1 ms, after the latch rules. No loops over data, no waiting: every call takes about the same time.
-//! The pin follows the returned value in every pass. A blank chip, a reset or a watchdog reset lets go of the pin, and R1063 holds U48 off.
+//! Rules of the charging stop in the latch chip (U36: CHG2_ON to U48, and pin 10, CHG_OFF). No hardware access and no std, so tools/charge2_model.rs and the chip's program use this same file.
+//! Everything that isn't surely right means "not charging". One call of Charge::ms per pass of the main loop, every 1 ms, after the latch rules. No loops over data, no waiting: every call takes about the same time.
+//! Both pins follow the returned value in every pass. A blank chip, a reset or a watchdog reset lets go of them, and R1063 holds U48 off. The circuit is in HEAD_LFP.md, "The charger on our board".
+//! The pack stops by itself at the same or tighter limits, U54 above 11.05 V without any program. This is the third way.
 
-// Format and limits from hart's firmware (hdq.rs, controller.rs). 0xAA is 0xA9 with a count in bits 4 to 7 of `state` that moves on only with fresh measurements (rose#179, on main since 2026-12-22). The own limits sit at or just outside the pack's, so they only act if the pack doesn't stop by itself.
+// Frame as agreed with hart on paper (2026-12-22, hart's program doesn't exist yet): the 0xAA frame, two bytes longer. An old 30 byte frame fails here on its checksum, and this one fails on an old head.
 pub const MAGIC: u8 = 0xAA;
-pub const LEN: usize = 30;
-pub const GAP: u8 = 4; // ms of silence before a frame's first byte. 30 bytes at 9600 baud have no gaps, the head's own answers come 5 ms after them
+pub const LEN: usize = 32;
+pub const GAP: u8 = 4; // ms of silence before a frame's first byte. The bytes of a frame have no gaps, the head's own answers come 5 ms after it
 pub const OLD: u16 = 1000; // ms, pack data older than this doesn't count
 pub const SAME: u8 = 10; // this many valid frames in a row with the same count: the pack's program hangs. Other bytes may well stay the same at a steady charge (hart)
-pub const CELL_MIN: u16 = 2000; // mV, hart's CELL_REFUSE_MV
-pub const CELL_LOW: u16 = 3000; // mV, hart's CELL_LOW_MV
-pub const CELL_MAX: u16 = 4200; // mV, the pack stops at 4170
+// Limits for three APR18650M1B. In brackets hart's own, which act first.
+pub const CELL_MIN: u16 = 2000; // mV (2000)
+pub const CELL_LOW: u16 = 2500; // mV (2500), gentle charge below
+pub const CELL_MAX: u16 = 3650; // mV (stops at 3600, its chip at 3694). The cell's sheet: 3.6 V
 pub const TEMP: (i8, i8) = (0, 45); // whole degC, rounded down. -128 is a broken sensor
-pub const MA_MAX: i32 = 2500; // the pack's charger is set to 2000 mA. hart: more than 2500 is a fault
-pub const MA_MAX_LOW: i32 = 600; // below CELL_LOW the pack asks for 256 to 384 mA. hart: more than 2500 is a fault
+pub const MA_MAX: i32 = 1500; // (1.2 A for 5 s). U48's limit allows 1.49 A at 7.5 V, more only with R1098 shorted
+pub const MA_MAX_LOW: i32 = 600; // with a cell under CELL_LOW (0.5 A for 5 s)
 pub const UVP: u16 = 1 << 1; // the only fault bit that may be set: a charge is how an empty pack recovers
-pub const WANTS: u8 = 1; pub const SWAP: u8 = 4; pub const STOPPED: u8 = 0x80;
+pub const WANTS: u8 = 1; pub const SWAP: u8 = 4; pub const OUTPUT: u8 = 8; pub const STOPPED: u8 = 0x80;
+pub const BUTTON: u8 = 1; pub const TOO_LOW: u8 = 2; /** byte 30: the pack's "may charge" line is on. PROPOSED to hart, not agreed */ pub const LINE: u8 = 4;
 
-pub const SETTLE: u32 = 1000; // everything right this long before U48 closes
-pub const SEE: u32 = 1000; // current has to show up this soon. The pack waits 0.3 s after its supply came (hart). U19 must be on already
-pub const SEEN: u32 = 100; // current without a gap this long before the first test
-pub const LOST: u32 = 10; // ms without current: open (hart, a contact that isn't plugged may be live)
-pub const OPEN: u32 = 50; // U48 off this long in its test
-/// U19's test: the computer opens U19 500 ms after the chip reported "waiting for U19". The current has to stop inside this window, for U19_OFF at least, and to come back within SEE.
-/// A pack that pauses by itself hits the window only by chance, and the test comes back at every start.
-pub const U19_WIN: (u32, u32) = (300, 900);
-pub const U19_OFF: u32 = 20;
-pub const RETRY: u32 = 60_000; // after a start without current, or a charge that lost it
-pub const U19_TRIES: u8 = 3; // no gap in U19's test this often in a row: Fault19. A busy computer may be late once (audit)
-pub const TRIES: u8 = 5; // then LONG_WAIT
+// Times in ms
+pub const SETTLE: u32 = 1000; // everything right this long before the test
+pub const OFF_SEEN: u32 = 200; // U48 told to be off: pin 10 has to be high by then. R1111 empties CHG_IN in about 30 ms
+pub const BLOCK: u32 = 200; // step 1: U48 would come up within about 30 ms
+pub const CLEAR: u32 = 50; // both let go, U54 releases
+pub const RISE: u32 = 200; // step 2: CHG_IN comes up while pin 10 is held low
+pub const PROVE: u32 = 100; // pin 10 let go, has to stay low by itself
+pub const EDGE: u32 = 3; // a level counts once it has stood this long
+pub const RETRY: u32 = 60_000;
+pub const TRIES: u8 = 5; // failed tries in a row, then LONG_WAIT
 pub const LONG_WAIT: u32 = 3_600_000;
-/// All charging with a cell under CELL_LOW together. Only a cell over RECOVERED at rest clears it: while charging, a worn cell reads too high (hart). A person gets another 65 minutes twice, for another empty pack.
-/// No more, because the pack also comes back by itself when the head wakes it, and that looks like its button.
+/// U54 has opened U48 while charging, or an overload has: they look the same. So many releases, then a person (audit).
+pub const RELEASES: u8 = 3;
+/// A charge that ended by itself after this long gives the releases back. PROPOSED, the audit hasn't read it. Without it three pack drop-outs in a year would end charging.
+pub const PROVEN: u32 = 600_000;
+/// U54 lets go at 10.58 to 10.93 V. With the cells together over this a test that ends in "off" proves nothing: wait, don't count it (audit).
+pub const FULL_MV: u32 = 10_450;
+/// No message at all: the pack may be asleep or empty. U48 on for this long, once, so R914 and D32 can wake it. Then only its message counts.
+pub const WAKE: u32 = 3_000;
+pub const DUMB: u32 = 10_000; // no message for this long before that
+/// All charging with a cell under CELL_LOW together. hart: two rounds of 30 minutes, then never again. This one is the backup, for the case that its count is lost.
+/// Kept in flash. Only a cell over RECOVERED at rest clears it: while charging, a worn cell reads too high. No button gives more: the pack's leads are soldered, so there is no "other empty pack" (was 65 minutes twice more).
 pub const LOW_MAX: u32 = 65 * 60_000;
-pub const LOW_MORE: u8 = 2;
-pub const LOW_STEP: u32 = 60_000; // the time is kept in flash in these steps, see low_steps. A restart costs one at most: the pack's own limit, 60 minutes, has to come first (hart)
-pub const RECOVERED: u16 = 3100; // mV, lowest cell: LOW_MAX starts again
-pub const REST: u32 = 10 * 60_000; // as hart's pack (rose#184): ms with U48 off, fresh data, no current into the pack and the lowest cell over RECOVERED all along
+pub const LOW_STEP: u32 = 60_000; // the time is kept in flash in these steps, see low_steps. A restart costs one at most: the pack's own limit has to come first (hart)
+pub const RECOVERED: u16 = 3000; // mV, lowest cell (3000 at rest)
+pub const REST: u32 = 10 * 60_000; // ms with U48 off, fresh data, no current into the pack and the lowest cell over RECOVERED all along
 pub const REST_MA: i32 = 50; // more than this into the pack isn't rest. Current out of it only makes the cell read lower
 
 pub fn crc8(mut c: u8, x: u8) -> u8 { c ^= x; let mut n = 0; while n < 8 { c = if c & 0x80 != 0 { c << 1 ^ 7 } else { c << 1 }; n += 1 } c }
 
 /// What the rules need from a frame that arrived whole and with a right checksum.
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub struct Pack { pub min: u16, pub max: u16, pub ma: i32, pub faults: u16, pub hot: i8, pub cold: i8, pub stop: u8, pub state: u8 }
+pub struct Pack { pub min: u16, pub max: u16, pub sum: u32, pub ma: i32, pub faults: u16, pub hot: i8, pub cold: i8, pub stop: u8, pub state: u8, pub press: u8, pub flags: u8 }
 impl Pack {
     fn read(b: &[u8; LEN]) -> Self {
         let w = |i: usize| u16::from_le_bytes([b[i], b[i + 1]]); let (a, c, d) = (w(3), w(5), w(7));
-        Pack { min: a.min(c).min(d), max: a.max(c).max(d), ma: i32::from_le_bytes([b[9], b[10], b[11], b[12]]), faults: w(21), hot: b[23] as i8, cold: b[28] as i8, stop: b[24], state: b[26] & 15 } }
+        Pack { min: a.min(c).min(d), max: a.max(c).max(d), sum: a as u32 + c as u32 + d as u32, ma: i32::from_le_bytes([b[9], b[10], b[11], b[12]]), faults: w(21), hot: b[23] as i8, cold: b[28] as i8, stop: b[24], state: b[26] & 15, press: b[29], flags: b[30] } }
     /// May this pack be charged? Unknown fault bits count as faults.
     pub fn ok(&self) -> bool {
         self.state & WANTS != 0 && self.state & SWAP == 0 && self.stop & STOPPED == 0 && self.faults & !UVP == 0
@@ -76,55 +84,77 @@ impl Rx {
         Some(Pack::read(&self.buf)) }
 }
 
+/// `off_pin`: pin 10 reads high, over half of LATCH_3V. Only looked at while it isn't held low. High = the charger has no supply.
+/// `v12`: V12 over V12_MV and 48 V there. `run`: the latch rules keep the head on, start tests done, 48 V not held off. `quiet`: a test of Q15, Q3 or the over-voltage trip runs or is due: the charger stays off.
 #[derive(Clone, Copy, Default, Debug)]
-pub struct In { pub byte: Option<u8>, pub err: bool, /** CHG_FLOW_N low: current flows */ pub flow: bool, /** the latch rules keep the head on, nothing stops it */ pub run: bool, /** the pack came back after a second without it: its button, or plugged in */ pub person: bool }
+pub struct In { pub byte: Option<u8>, pub err: bool, pub off_pin: bool, pub v12: bool, pub run: bool, pub quiet: bool, /** Button::step */ pub press: bool }
+/// `on`: CHG2_ON high. `low`: pin 10 driven low, otherwise an input. Never driven high.
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+pub struct Out { pub on: bool, pub low: bool }
 
-/// Reported to the computer. Fault48: "U48 doesn't open, or the current sensor is stuck". Fault19: "U19 doesn't open".
+/// Reported to the computer. NotOff: "charger doesn't switch off, or its sensor says so" (U48 or Q72 shorted, or D66 and D32 leak when hot), ends by itself when the pin goes high.
+/// Broken: "charger's cut-off failed its test" (U54, D68 or U48), until the button. Gave: "charger switched itself off three times", until the button.
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum At { Off, Pause, See, Test48, See2, Test19, Gap19, On, Fault48, Fault19 }
+pub enum At { Off, Pause, Block, Clear, Rise, Prove, On, NotOff, Broken, Gave }
 
-pub struct Charge2 { pub at: At, rx: Rx, pack: Option<Pack>, age: u16, t: u32, gone: u32, seen: u32, tries: u8, wait: u32, low: u32, more: u8, late: u8, rest: u32 }
-impl Charge2 {
-    pub const fn new() -> Self { Charge2 { at: At::Off, rx: Rx::new(), pack: None, age: OLD, t: 0, gone: 0, seen: 0, tries: 0, wait: 0, low: 0, more: 0, late: 0, rest: 0 } }
+pub struct Charge { pub at: At, rx: Rx, pack: Option<Pack>, /** the frame that arrived in this pass, for Button and pack_there */ pub got: Option<Pack>, age: u16, t: u32, hi: u32, lo: u32, tries: u8, wait: u32, low: u32, rest: u32, pub trips: u8, dumb: u32, woke: bool, wake: bool, out: Out, lost: bool, off: bool, v12: bool }
+impl Charge {
+    pub const fn new() -> Self { Charge { at: At::Off, rx: Rx::new(), pack: None, got: None, age: OLD, t: 0, hi: 0, lo: 0, tries: 0, wait: 0, low: 0, rest: 0, trips: 0, dumb: 0, woke: false, wake: false, out: Out { on: false, low: false }, lost: false, off: false, v12: false } }
     /// Time on a low cell in steps of LOW_STEP, a started one counts whole. The caller writes it to flash when it changes, **before** it sets the pin in that pass.
     pub fn low_steps(&self) -> u8 { ((self.low + LOW_STEP - 1) / LOW_STEP) as u8 }
     /// After a reset, with the value from flash. An unreadable one counts as full.
-    pub fn stored_low(&mut self, steps: Option<u8>) { self.low = (steps.unwrap_or(u8::MAX) as u32 * LOW_STEP).min(LOW_MAX * (1 + LOW_MORE as u32)); self.more = (self.low.saturating_sub(1) / LOW_MAX) as u8 }
-    fn low_full(&self) -> bool { self.low >= LOW_MAX * (1 + self.more as u32) }
-    /// Returns the level of CHG2_ON.
-    pub fn ms(&mut self, i: In) -> bool {
-        self.age = self.age.saturating_add(1);
-        if let Some(p) = self.rx.ms(i.byte, i.err) { self.pack = Some(p); self.age = 0 }
-        if self.age >= OLD { self.pack = None; self.rx.count = NONE; self.rx.same = SAME }
-        self.rest = if !self.on() && self.rx.same < SAME && self.pack.map_or(false, |p| p.min >= RECOVERED && p.ma <= REST_MA) { self.rest.saturating_add(1) } else { 0 };
-        if self.rest >= REST { self.low = 0; self.more = 0 }
-        if i.person { self.tries = 0; self.wait = 0; self.late = 0; if self.low_full() && self.more < LOW_MORE { self.more += 1 } if matches!(self.at, At::Fault48 | At::Fault19 | At::Pause) { self.go(At::Off) } }
+    pub fn stored_low(&mut self, steps: Option<u8>) { self.low = (steps.unwrap_or(u8::MAX) as u32 * LOW_STEP).min(LOW_MAX) }
+    /// Pin 10 shows it: the charger has no supply. The tests of Q15 and Q3 count only while this is true (audit).
+    pub fn proven_off(&self) -> bool { self.off }
+    /// It may hold VBAT up by itself. Not without V12: then pin 10 says nothing, and the head on its pack must not depend on the message. Then "pack there" comes only from the message.
+    pub fn may_feed(&self) -> bool { self.v12 && !self.off }
+    pub fn fresh(&self) -> bool { self.pack.is_some() && self.rx.same < SAME }
+    pub fn output_on(&self) -> bool { self.fresh() && self.pack.map_or(false, |p| p.state & OUTPUT != 0 && p.stop & STOPPED == 0) }
+    /// U48 may be closed onto a pack that charges.
+    pub fn charging(&self) -> bool { self.at == At::On && !self.wake }
 
-        let low = self.pack.map_or(false, |p| p.min < CELL_LOW);
-        let ok = i.run && self.rx.same < SAME && self.pack.map_or(false, |p| p.ok()) && !(low && self.low_full());
+    pub fn ms(&mut self, i: In) -> Out {
+        self.age = self.age.saturating_add(1); self.got = self.rx.ms(i.byte, i.err);
+        if let Some(p) = self.got { self.pack = Some(p); self.age = 0 }
+        if self.age >= OLD { self.pack = None; self.rx.count = NONE; self.rx.same = SAME }
+        // the level was read before this call, so it belongs to the pins as they were
+        if self.out.low { self.hi = 0; self.lo = 0 } else if i.off_pin { self.hi = self.hi.saturating_add(1); self.lo = 0 } else { self.lo = self.lo.saturating_add(1); self.hi = 0 }
+        self.v12 = i.v12; if self.out.on || self.out.low || self.lo >= EDGE { self.off = false } else if self.hi >= EDGE { self.off = true }
+        self.dumb = if self.pack.is_some() || !i.v12 || !i.run { 0 } else { self.dumb.saturating_add(1) };
+        self.rest = if !self.out.on && self.fresh() && self.pack.map_or(false, |p| p.min >= RECOVERED && p.ma <= REST_MA) { self.rest.saturating_add(1) } else { 0 };
+        if self.rest >= REST { self.low = 0 }
+        if i.press { self.tries = 0; self.wait = 0; self.trips = 0; self.woke = false; if matches!(self.at, At::Broken | At::Gave | At::Pause) { self.go(At::Off) } }
+
+        let p = self.pack; let low = p.map_or(false, |p| p.min < CELL_LOW); let line = p.map_or(false, |p| p.flags & LINE != 0); let full = p.map_or(false, |p| p.sum >= FULL_MV);
+        let may = i.run && i.v12 && !i.quiet;
+        let ok = may && self.fresh() && p.map_or(false, |p| p.ok()) && !(low && self.low >= LOW_MAX);
+        let wake = may && p.is_none() && !self.woke && self.dumb >= DUMB;
         self.t = self.t.saturating_add(1);
-        self.gone = if i.flow { 0 } else { self.gone.saturating_add(1) }; self.seen = if i.flow { self.seen.saturating_add(1) } else { 0 };
-        if self.on() && low && !self.low_full() { self.low += 1 } // never past the limit, or a restart would read it as the next 65 minutes
+        if self.charging() && low && (line || p.map_or(false, |p| p.ma > REST_MA)) && self.low < LOW_MAX { self.low += 1 }
 
         match self.at {
-            At::Fault48 | At::Fault19 => {}
-            // current although U48 is off: it is shorted, whatever the pack says
-            At::Off | At::Pause if self.seen >= SEEN => self.go(At::Fault48),
+            At::Broken | At::Gave => {}
+            At::NotOff => if self.hi >= SETTLE { self.go(At::Off) },
             At::Pause => { if self.wait > 0 { self.wait -= 1 } if self.wait == 0 { self.go(At::Off) } }
-            At::Off => if !ok || i.flow { self.t = 0 } else if self.t >= SETTLE { self.go(At::See) },
-            // from here on U48 is or was closed: anything wrong opens it in this same call
-            // data lost or standing still counts as a failed try, or a bad data contact closes U48 900 times an hour (audit)
-            _ if self.pack.is_none() || self.rx.same >= SAME => self.fail(),
-            _ if !ok => self.go(At::Off),
-            At::See | At::See2 => if self.seen >= SEEN { self.go(if self.at == At::See { At::Test48 } else { At::Test19 }) } else if self.t >= SEE + SEEN || (self.t >= SEE && !i.flow) { self.fail() },
-            // U48 is off: the current has to stop within LOST and stay away
-            At::Test48 => if self.t > LOST && i.flow { self.go(At::Fault48) } else if self.t >= OPEN { self.go(At::See2) },
-            At::Test19 => if self.gone >= LOST { if self.t < U19_WIN.0 { self.fail() } else { self.go(At::Gap19) } } else if self.t >= U19_WIN.1 { self.late += 1; if self.late >= U19_TRIES { self.go(At::Fault19) } else { self.wait = RETRY; self.go(At::Pause) } },
-            At::Gap19 => if i.flow && self.t < U19_OFF { self.fail() } else if self.seen >= SEEN { self.go(At::On); self.tries = 0; self.late = 0 } else if self.t >= SEE + SEEN { self.fail() },
-            At::On => if self.gone >= LOST { self.fail() },
+            // the test needs the pack's line off (audit). A pack that says nothing counts as off: dead, its line can't be on
+            At::Off => if i.v12 && self.t >= OFF_SEEN && self.lo >= OFF_SEEN { self.go(At::NotOff) } else if !i.v12 || !(ok && !line || wake) { self.t = self.t.min(OFF_SEEN); self.lost = true } else {
+                if self.lost { self.lost = false; self.t = OFF_SEEN } if self.t >= OFF_SEEN + SETTLE && self.hi >= EDGE { self.wake = wake; if wake { self.woke = true } self.go(At::Block) } },
+            // from here on anything wrong opens it in this same call
+            _ if !i.run || !i.v12 || i.quiet => self.go(At::Off), // the rail went, not the charger: nothing is counted
+            _ if self.wake && p.is_some() => self.go(At::Off), // it's awake
+            _ if !self.wake && !self.fresh() => self.fail(), // or a bad data contact closes U48 all day long (audit)
+            _ if !self.wake && !ok => { if self.at == At::On && self.t >= PROVEN && p.map_or(false, |p| p.state & WANTS == 0 && p.stop & STOPPED == 0) { self.trips = 0 } self.go(At::Off) }
+            _ if self.at != At::On && line => self.go(At::Off), // the line came on in the middle of the test
+            // step 1: pin 10 high trips U54, so U48 has to stay off
+            At::Block => if self.lo >= EDGE { self.go(At::Broken) } else if self.t >= BLOCK { self.go(At::Clear) },
+            At::Clear => if self.t >= CLEAR { self.go(At::Rise) },
+            At::Rise => if self.t >= RISE { self.go(At::Prove) },
+            // the first ms of `hi` may still be the pin's own rise
+            At::Prove => if self.hi >= EDGE { if full { self.wait = RETRY; self.go(At::Pause) } else { self.fail() } } else if self.t >= PROVE { self.go(At::On); self.tries = 0 },
+            At::On => if self.hi >= EDGE { if self.wake { self.go(At::Off) } else { self.trips += 1; if self.trips > RELEASES { self.go(At::Gave) } else { self.wait = RETRY; self.go(At::Pause) } } } else if self.wake && self.t >= WAKE { self.go(At::Off) },
         }
-        self.on() }
-    pub fn on(&self) -> bool { matches!(self.at, At::See | At::See2 | At::Test19 | At::Gap19 | At::On) }
-    fn go(&mut self, a: At) { self.at = a; self.t = 0; self.seen = 0 } // current counts afresh: U48 may need a moment to open (audit)
+        self.out = Out { on: matches!(self.at, At::Block | At::Rise | At::Prove | At::On), low: matches!(self.at, At::Clear | At::Rise) };
+        self.out }
+    fn go(&mut self, a: At) { self.at = a; self.t = 0; self.hi = 0; self.lo = 0; if a == At::Off { self.lost = true } }
     fn fail(&mut self) { self.tries += 1; if self.tries >= TRIES { self.tries = 0; self.wait = LONG_WAIT } else { self.wait = RETRY } self.go(At::Pause) }
 }

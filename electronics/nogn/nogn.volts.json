@@ -164,6 +164,7 @@
   "HB_VMOD_A": {"high":5.1,"fault":6.8,"why":"on +5V"},
   "HDQ_1V8": {"high":1.9,"fault":4.6,"why":"1.8 V logic; its translator shorted: +3V3"},
   "HDQ_3V3": {"high":3.4,"fault":5.6,"why":"behind R929, D33"},
+  "HDQ_PU": {"high":3.4,"fault":5.6,"why":"behind R929, D33"},
   "HOLD_CTR": {"high":3.4,"fault":4.6,"why":"low signal inside the 3.3 V limit of its chip"},
   "HOLD_SNS": {"high":1.2,"fault":12.6,"why":"divider from VSYS_OR; R852 shorted"},
   "HOLD_VDD": {"high":12.6,"fault":21.5,"why":"12 V rail and pack, or behind a part that passes them on; 21.5 V is the highest figure so far when Q1 or U3 shorts","short":{"seconds":0.01,"lasting":13.7,"worst":"Q1 or U3 shorted, one of the three 13 V clamps open, coil fully saturated, clamps hot and at their highest, 58 V in: 21.06 V on the 12 V rail, 21.40 V at the pack contact (multisim d14b59e, predicted, two clamps). The latch ends it, else U32 after about 5 ms"}},

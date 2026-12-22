@@ -1,112 +1,103 @@
-//! OUT OF DATE since 2026-12-22: written for the old two switches U19 and U48 with a current sensor. The new charger and its start test are in HEAD_LFP.md. Has to be rewritten before R1062 is fitted.
-//! Tests for the second charging stop, tools/charge_rules.rs, with the pack, its data line, both switches, the computer and the current sensor around it.
+//! Tests for the charging stop, tools/charge_rules.rs, with the charger's circuit, the pack, its data line and its "may charge" line around it.
 //! Run: rustc -O -o /tmp/charge2_model tools/charge2_model.rs && /tmp/charge2_model
-//! The pack's frame and timing come from hart's firmware on main (0xAA, agreed). Nothing here is measured.
+//! The circuit is a few states by hand, from the values in nogn.loon. The pack's frame is agreed with hart on paper, how its line comes on is my proposal. Nothing here is measured.
 #[path = "charge_rules.rs"] mod charge_rules;
 use charge_rules::*;
 
 #[derive(Clone, Copy)]
-struct Cell { mv: [u16; 3], ma_base: i32, faults: u16, hot: i8, cold: i8, stop: u8, state: u8 }
-const GOOD: Cell = Cell { mv: [3600, 3610, 3590], ma_base: 0, faults: 0, hot: 25, cold: 23, stop: 0, state: WANTS };
+struct Cell { mv: [u16; 3], ma: i32, faults: u16, hot: i8, cold: i8, stop: u8, state: u8 }
+const GOOD: Cell = Cell { mv: [3300, 3310, 3290], ma: 0, faults: 0, hot: 25, cold: 23, stop: 0, state: WANTS | OUTPUT };
 
-/// line: 0 good, 1 dead, 2 one bit wrong in each frame, 3 old magic, 4 the count stands still while the rest changes, also bit 1 beside it, 8 only the count changes, 9 three of four frames broken at random, 5 noise, 6 framing errors, 7 first half of each frame only
-/// pc: 0 does its part, 1 leaves U19 on for good, 2 hangs after `hang`: U19 opens
-struct W { c: Charge2, t: u32, p: Cell, line: u8, wire: [u8; LEN], s48: bool, s19: bool, pc: u8, hang: u32, source: bool, run: bool, person: bool, stuck: u8, contact: bool, dead_pack: bool,
-    pin: bool, on19: bool, supplied: u32, flow: bool, since: u32, last: At, closings: u32, on_ms: u32, rnd: u32, frozen: bool, lag: u32, hold: u32, late: u32 }
+/// Faults in the circuit
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum F { None, S48, U54Dead, D68Open, U48Open, Q72Short, Q72Open, LatchOpen }
+/// data: 0 good, 1 dead, 2 one bit wrong in each frame, 3 old 30 byte frame, 4 the count stands still, 5 noise, 6 framing errors, 7 first half only, 9 three of four frames broken at random
+/// line: what the pack does with "may charge": 0 as proposed (on 5 s after it asks, off for 5 s after 10 s without current), 1 always on, 2 never
+struct W { c: Charge, t: u32, p: Cell, data: u8, line: u8, f: F, v12: bool, run: bool, quiet: bool, press: bool, pack: bool, over: bool,
+    wire: [u8; 64], rnd: u32, on: Out, chg: f64, trip: bool, clear: u32, vbat: f64, lit: bool, lt: u32, dry: u32, amp: bool, closings: u32, on_ms: u32, was: bool, bad: u32, blocked: bool, away: u32, early: u32, most: u32 }
 impl W {
-    fn new() -> Self { W { c: Charge2::new(), t: 0, p: GOOD, line: 0, wire: [0; LEN], s48: false, s19: false, pc: 0, hang: u32::MAX, source: true, run: true, person: false, stuck: 0, contact: true, dead_pack: false,
-        pin: false, on19: false, supplied: 0, flow: false, since: 0, last: At::Off, closings: 0, on_ms: 0, rnd: 7, frozen: false, lag: 0, hold: 0, late: 0 } }
-    fn frame(&mut self) { let p = self.p; let mut b = [0u8; LEN]; b[0] = if self.line == 3 { 0xA9 } else { MAGIC }; b[1] = 50; b[2] = 96;
+    fn new() -> Self { W { c: Charge::new(), t: 0, p: GOOD, data: 0, line: 0, f: F::None, v12: true, run: true, quiet: false, press: false, pack: true, over: false,
+        wire: [0; 64], rnd: 7, on: Out::default(), chg: 0.0, trip: false, clear: 0, vbat: 9.9, lit: false, lt: 0, dry: 0, amp: false, closings: 0, on_ms: 0, was: false, bad: 0, blocked: false, away: 0, early: 0, most: 0 } }
+    fn frame(&mut self) { let p = self.p; let mut b = [0u8; 64]; let len = if self.data == 3 { 30 } else { LEN }; b[0] = MAGIC; b[1] = 50; b[2] = 96;
         for (k, v) in p.mv.iter().enumerate() { b[3 + 2 * k..5 + 2 * k].copy_from_slice(&v.to_le_bytes()) }
-        let ma = p.ma_base + if self.flow { 380 } else { 0 } + if self.line == 8 { 0 } else { (self.t / 100 % 7) as i32 };
-        b[9..13].copy_from_slice(&ma.to_le_bytes()); b[21..23].copy_from_slice(&p.faults.to_le_bytes()); b[23] = p.hot as u8; b[24] = p.stop; b[26] = p.state | if self.line == 4 { 0x30 | (self.t / 100 % 2) as u8 * 2 } else { (self.t / 100 % 16) as u8 * 16 }; b[28] = p.cold as u8;
-        b[LEN - 1] = b[..LEN - 1].iter().fold(0, |c, &x| crc8(c, x)); if self.line == 9 && self.rnd >> 30 != 0 { b[5] ^= 1 } if self.line == 2 { b[(self.t / 100 % 30) as usize] ^= 1 << (self.t / 100 % 8) } self.wire = b }
-    fn ms(&mut self) { self.t += 1; let k = (self.t % 100) as usize; if k == 1 { self.frame() }
-        self.rnd = self.rnd.wrapping_mul(1664525).wrapping_add(1013904223);
-        let n = if self.line == 7 { 15 } else { LEN }; let mut byte = if (1..=n).contains(&k) && self.line != 1 && self.contact { Some(self.wire[k - 1]) } else { None };
+        let ma = p.ma + if self.amp { 700 } else { 0 }; b[9..13].copy_from_slice(&ma.to_le_bytes()); b[21..23].copy_from_slice(&p.faults.to_le_bytes()); b[23] = p.hot as u8; b[24] = p.stop;
+        b[26] = p.state | if self.data == 4 { 0x30 } else { (self.t / 100 % 16) as u8 * 16 }; b[28] = p.cold as u8; if len == LEN { b[30] = if self.lit { LINE } else { 0 } }
+        b[len - 1] = b[..len - 1].iter().fold(0, |c, &x| crc8(c, x)); if self.data == 9 && self.rnd >> 30 != 0 { b[5] ^= 1 } if self.data == 2 { b[(self.t / 100 % 32) as usize] ^= 1 << (self.t / 100 % 8) } self.wire = b }
+    fn ms(&mut self) { self.t += 1; let k = (self.t % 100) as usize; self.rnd = self.rnd.wrapping_mul(1664525).wrapping_add(1013904223);
+        // the pack: its line, and 0.7 A if it is on
+        self.away = if self.pack { 0 } else { self.away + 1 }; let asks = self.away < 50 && self.p.state & WANTS != 0 && self.p.stop & STOPPED == 0; // C995 holds the line a little after a drop-out
+        self.lt += 1; self.dry = if self.amp { 0 } else { self.dry + 1 };
+        let lit = match self.line { 1 => true, 2 => false, _ => if !asks { false } else if self.lit { self.dry < 10_000 } else { self.lt >= 5_000 } }; if lit != self.lit || !asks { self.lt = 0; self.dry = 0 } self.lit = lit;
+        if k == 1 { self.frame() }
+        let n = if self.data == 7 { 15 } else if self.data == 3 { 30 } else { LEN }; let mut byte = if (1..=n).contains(&k) && self.data != 1 && self.pack { Some(self.wire[k - 1]) } else { None };
         if (45..49).contains(&k) { byte = Some(MAGIC) } // the head's own answers on the same wire
-        if self.line == 5 { byte = if self.rnd >> 28 > 3 { Some((self.rnd >> 16) as u8) } else { None } }
-        // the computer: U19 on as soon as the pack may be charged, opens it for 100 ms, 500 ms after the chip said so. It hears with up to 100 ms delay
-        if self.c.at != self.last { self.last = self.c.at; self.since = 0 } else { self.since += 1 }
-        self.on19 = match self.pc { 1 => true, _ if self.t > self.hang => false, _ => !(self.last == At::Test19 && (550 + self.late..660 + self.late).contains(&self.since) || self.last == At::Gap19 && self.since < 60) };
-        let sup = self.source && self.contact && (self.pin || self.s48) && (self.on19 || self.s19); self.supplied = if sup { self.supplied + 1 } else { 0 };
-        let real = self.supplied > 350 && !self.dead_pack; self.flow = real;
-        self.hold = if real { self.lag } else { self.hold.saturating_sub(1) }; let real = real || self.hold > 0; let flow = match self.stuck { 1 => true, 2 => false, _ => real };
-        let was = self.pin; let on = self.c.ms(In { byte, err: self.line == 6 && k == 10, flow, run: self.run, person: self.person }); self.person = false;
-        if !self.frozen { self.pin = on } if self.pin && !was { self.closings += 1 } if self.pin { self.on_ms += 1 } }
+        if self.data == 5 { byte = if self.rnd >> 28 > 3 { Some((self.rnd >> 16) as u8) } else { None } }
+        // circuit. 26 ms up, 22 ms down, Q72 at 3.5 V of CHG_IN
+        let q72 = match self.f { F::Q72Short => true, F::Q72Open => false, _ => self.chg > 3.5 }; let pin = self.v12 && !self.on.low && !q72;
+        let ov = pin || self.vbat > 10.93; if ov { self.clear = 0 } else { self.clear += 1 }
+        if self.f != F::U54Dead { if ov { self.trip = true } else if self.clear >= 3 && (!self.on.on || self.f == F::LatchOpen) { self.trip = false } }
+        let en = self.on.on && !(self.trip && self.f != F::D68Open) && !self.over; let sup = self.v12 && (en || self.f == F::S48) && self.f != F::U48Open;
+        self.chg = if sup { (self.chg + 12.0 / 26.0).min(12.0) } else { self.chg * (-1.0f64 / 22.0).exp() };
+        self.amp = self.chg > 11.0 && self.lit && self.pack && asks; self.over &= self.chg > 3.5;
+        let rest = self.p.mv.iter().map(|&v| v as f64 / 1000.0).sum::<f64>(); self.vbat = if self.pack { rest + if self.amp { 0.15 } else { 0.0 } } else if self.lit && self.chg > 11.0 { (self.vbat + 0.4).min(11.6) } else if self.chg > 11.0 { (self.vbat + 0.02).min(11.6) } else { self.vbat * 0.999 };
+        // what must never be: the charger has more supply than the emptiest pack and the pack's line is on, and this start hasn't passed step 1. In step 2 only until the next frame says so
+        if self.chg > 5.9 && self.f != F::S48 && self.lit && self.on.on && !self.blocked { self.bad += 1 }
+        self.early = if self.amp && self.on.on && self.c.at != At::On { self.early + 1 } else { 0 }; self.most = self.most.max(self.early);
+        let on = self.c.ms(In { byte, err: self.data == 6 && k == 10, off_pin: pin, v12: self.v12, run: self.run, quiet: self.quiet, press: self.press }); self.press = false;
+        match self.c.at { At::Clear => self.blocked = true, At::On => if !self.blocked { self.bad += 1 }, At::Off | At::Pause => self.blocked = false, _ => {} }
+        self.on = on; if on.on && !self.was { self.closings += 1 } if on.on { self.on_ms += 1 } self.was = on.on }
     fn run(&mut self, ms: u32) -> &mut Self { for _ in 0..ms { self.ms() } self }
-    /// ms until the pin opens, up to `max`
-    fn opens(&mut self, max: u32) -> u32 { for n in 1..=max { self.ms(); if !self.pin { return n } } max + 1 }
+    /// ms until U48 is told to open, up to `max`
+    fn opens(&mut self, max: u32) -> u32 { for n in 1..=max { self.ms(); if !self.on.on { return n } } max + 1 }
 }
+
 fn main() {
-    let mut fails = 0; let mut ok = |n: &str, p: bool| { println!("{} {}", if p { "ok  " } else { "FAIL" }, n); if !p { fails += 1 } };
+    let mut fails = 0; let mut ok = |name: &str, pass: bool| { println!("{} {}", if pass { "ok  " } else { "FAIL" }, name); if !pass { fails += 1 } };
     let go = |f: &dyn Fn(&mut W)| { let mut w = W::new(); f(&mut w); w.run(20_000); w };
-    let w = go(&|_| {}); ok("healthy: tests pass and it charges", w.c.at == At::On && w.flow && w.closings == 2);
-    let mut w = W::new(); w.run(900); ok("nothing closes in the first second", w.closings == 0);
+    println!("## Start");
+    let mut w = W::new(); let mut t = 0; while w.c.at != At::On && t < 20_000 { w.ms(); t += 1 } let ready = t; while !w.amp && t < 20_000 { w.ms(); t += 1 } ok(&format!("good pack: ready after {ready} ms, 0.7 A after {t} ms"), ready < 3_000 && t < 8_000 && w.bad == 0);
+    w.run(3_600_000); ok("an hour later still charging, no other closing", w.amp && w.closings == 2);
+    w.p.state = OUTPUT; let t = w.opens(300); ok(&format!("pack stops asking: open after {t} ms"), t <= 135 && w.c.at == At::Off); w.run(100); ok("and proven off", w.c.proven_off());
+    let w = go(&|w| w.line = 1); ok("the pack's line is on all the time: no test, no charge", w.closings == 0 && w.c.proven_off());
+    let (mut worst, mut most) = (0, 0); for f in [F::None, F::U54Dead, F::D68Open] { for d in 0..400 { let mut w = W::new(); w.f = f; w.lt = 3_000 + 5 * d; w.run(12_000); worst = worst.max(w.bad); most = most.max(w.most) } } ok(&format!("line comes on at any moment of the test, cut-off good or dead: never charges before step 1, for {most} ms at most in step 2"), worst == 0 && most <= 140);
 
-    for (n, l) in [("dead line", 1), ("one wrong bit in every frame", 2), ("frame of an older pack, 0xA9", 3), ("noise", 5), ("framing error in every frame", 6), ("frames that end halfway", 7)] {
-        let w = go(&|w| w.line = l); ok(&format!("{}: never closes", n), w.closings == 0);
-        let mut w = go(&|_| {}); w.line = l; let t = w.opens(3000); ok(&format!("{} while charging: open after {} ms, 1.1 s at most", n, t), t <= 1101 && { w.run(20_000); !w.pin }) }
-    let mut w = go(&|_| {}); w.line = 4; let t = w.opens(9000); ok(&format!("pack's count stands still: open after {} ms", t), t <= 1131); w.run(100_000); ok("and stays open", !w.pin);
-    let w = go(&|w| w.line = 4); ok("count stands still from the start: never closes", w.closings == 0);
-    let mut w = go(&|_| {}); w.line = 1; w.run(5_000); w.line = 4; w.run(60_000); ok("data gone, then a pack whose count stands still: never closes", w.closings == 2);
-    let mut w = W::new(); w.line = 9; w.run(3_600_000); ok(&format!("three of four frames broken for an hour: {} closings", w.closings), (1..=120).contains(&w.closings));
-    let mut w = go(&|w| w.line = 8); w.run(600_000); ok("steady charge, only the count changes: runs on for 10 min (hart)", w.c.at == At::On && w.closings == 2);
-    let mut w = W::new(); while w.c.at != At::Test48 { w.ms() } w.p.state = 0; w.run(20_000); let shut = !w.pin && w.c.at == At::Off; w.p.state = WANTS; w.run(20_000); ok("pack stops asking during the start, over 4.10 V: no fault, starts again when it asks (hart)", shut && w.c.at == At::On);
+    println!("\n## Parts broken");
+    for f in [F::S48, F::U54Dead, F::D68Open, F::U48Open, F::Q72Short, F::Q72Open] { let mut w = go(&|w| w.f = f); let (at, amp) = (w.c.at, w.amp && f != F::S48); w.run(600_000); let on = w.on_ms; let want = match f { F::S48 | F::Q72Short => At::NotOff, F::U54Dead | F::D68Open => At::Broken, _ => At::Pause };
+        ok(&format!("{f:?}: {at:?}, told to be on {on} ms in 10 min"), at == want && !amp && !w.on.on && on < 2_500 && w.c.at != At::On); }
+    let mut w = go(&|w| w.f = F::Q72Short); w.f = F::None; w.run(20_000); ok("pin 10 low only for a while (D66 and D32 leak when hot): charges afterwards by itself", w.amp);
+    let mut w = go(&|w| w.f = F::U54Dead); w.v12 = false; w.run(20_000); w.v12 = true; w.f = F::None; w.run(20_000); let still = w.c.at == At::Broken; w.press = true; w.run(20_000); ok("failed cut-off: 48 V away and back doesn't clear it, the button does", still && w.amp);
+    let w = go(&|w| w.f = F::LatchOpen); ok("Q71 or half of D67 open: not found, as HEAD_LFP.md says", w.amp);
 
-    let bad: [(&str, fn(&mut Cell)); 18] = [("pack doesn't ask", |p| p.state = 0), ("battery swap accepted", |p| p.state |= SWAP), ("pack stopped", |p| p.stop = 0x81), ("over-voltage fault", |p| p.faults = 1), ("unknown fault bit", |p| p.faults = 1 << 15), ("over- and undervoltage", |p| p.faults = 3),
-        ("cell over 4.2 V", |p| p.mv[1] = 4201), ("cell under 2.0 V", |p| p.mv[2] = 1999), ("46 degC", |p| p.hot = 46), ("under 0 degC", |p| p.cold = -1), ("broken sensor", |p| { p.hot = -128; p.cold = -128 }), ("only the cold value broken", |p| p.cold = -128), ("coldest over hottest", |p| p.cold = 40),
-        ("hart's stop 11, low cell charged for 60 minutes", |p| { p.stop = 0x8B; p.faults = 1 << 13 }), ("hart's stop 11 without its fault bit", |p| p.stop = 0x8B), ("hart's fault bit 13 alone", |p| p.faults = 1 << 13), ("3 A into the pack", |p| p.ma_base = 3000), ("700 mA into a low cell", |p| { p.ma_base = 700; p.mv[0] = 2900 })];
-    for (n, f) in bad { let w = go(&|w| f(&mut w.p)); ok(&format!("{}: never closes", n), w.closings == 0); let mut w = go(&|_| {}); f(&mut w.p); let t = w.opens(3000); ok(&format!("  while charging: open after {} ms", t), t <= 131 && { w.run(20_000); !w.pin }) }
-    for (n, f) in [("undervoltage alone", (|p| p.faults = UVP) as fn(&mut Cell)), ("limits just met", |p| { p.mv = [4200, 2000 + 1000, 4100]; p.hot = 45; p.cold = 0 }), ("reason of an older stop, pack restarted", |p| p.stop = 0x01), ("low cell", |p| p.mv[0] = 2500), ("head draws 2 A from the pack", |p| p.ma_base = -2000)] { let w = go(&|w| f(&mut w.p)); ok(&format!("{}: charges", n), w.c.at == At::On) }
+    println!("\n## U54 opens while charging");
+    { let mut w = go(&|_| {}); let mut n = 0; let mut say = vec![]; for _ in 0..8 { if !w.amp { break } n += 1; w.pack = false; let t = w.opens(2_000); say.push(t); w.run(3_000); w.pack = true; w.lit = false; w.lt = 0; w.run(90_000); } ok(&format!("pack drops out again and again: open after {say:?} ms, {n} times, then {:?}", w.c.at), n == 4 && w.c.at == At::Gave && w.bad == 0);
+      w.v12 = false; w.run(30_000); w.v12 = true; w.run(90_000); let still = !w.amp; w.press = true; w.run(20_000); ok("48 V away and back doesn't give more, the button does", still && w.amp);
+      let mut w = go(&|_| {}); w.over = true; let t = w.opens(200); let one = w.c.trips; w.run(90_000); ok(&format!("overload: open after {t} ms, one release used, charges again"), one == 1 && w.amp);
+      let mut w = go(&|_| {}); w.over = true; w.run(90_000); w.over = true; w.run(90_000); let a = w.c.trips; w.run(PROVEN); w.p.state = OUTPUT; w.run(1_000); ok("ten good minutes and an end by the pack give them back", a == 2 && w.c.trips == 0);
+      let mut w = go(&|w| w.p.mv = [3650, 3650, 3650]); let (a, tr) = (w.c.at, w.c.trips); w.run(3_600_000); let n = w.closings; w.p.mv = [3400; 3]; w.run(70_000); ok(&format!("pack just full, over U54's release: waits, {n} closings in an hour, not counted; charges once it has settled"), a == At::Pause && tr == 0 && w.c.trips == 0 && w.amp); }
 
-    let w = go(&|w| w.s48 = true); ok("U48 shorted: found before it closes", w.c.at == At::Fault48 && w.closings == 0);
-    let mut w = W::new(); w.run(1400); w.s48 = true; w.run(20_000); ok("U48 shorts during the start, before its test: found", w.c.at == At::Fault48 && !w.pin);
-    let mut w = go(&|_| {}); w.s48 = true; w.p.state = 0; w.run(1000); ok("U48 shorted while charging: found when it should open", w.c.at == At::Fault48);
-    let mut w = go(&|w| w.s19 = true); w.run(130_000); ok("U19 shorted: found at the third try, U48 open", w.c.at == At::Fault19 && !w.pin && w.closings == 6 && w.on_ms < 9_000);
-    let mut w = go(&|w| w.pc = 1); w.run(130_000); ok("computer never opens U19: no charge", w.c.at == At::Fault19 && !w.pin);
-    let mut w = go(&|w| w.s19 = true); w.run(4_000_000); ok("then not again by itself", w.closings == 6);
-    let mut w = go(&|w| w.late = 400); let first = w.c.at == At::Pause; w.late = 0; w.run(60_000); ok("computer opens U19 0.4 s late once: no fault, charges a minute later", first && w.c.at == At::On);
-    let mut w = W::new(); w.late = 400; let mut good = true; for _ in 0..2 { w.run(70_000); w.late = 0; w.run(80_000); good &= w.c.at == At::On; w.p.state = 0; w.run(1000); w.p.state = WANTS; w.late = 400 } ok("late twice, charges, late twice again: no fault", good);
-    let mut good = true; for lag in 1..=9 { let mut w = go(&|w| w.lag = lag); w.p.state = 0; w.run(1000); good &= w.c.at == At::Off; w.p.state = WANTS; w.run(20_000); good &= w.c.at == At::On } ok("sensor lags 1 to 9 ms: a normal end of charge isn't a shorted U48 (audit)", good);
-    let mut w = go(&|w| w.s19 = true); w.run(4_000_000); w.person = true; w.s19 = false; w.run(20_000); ok("after a person did something it is", w.c.at == At::On);
-    let w = go(&|w| w.stuck = 1); ok("sensor always says current: no charge", w.c.at == At::Fault48 && w.closings == 0);
-    let w = go(&|w| w.stuck = 2); ok("sensor never says current: no charge", w.c.at == At::Pause && !w.pin && w.on_ms <= 1001);
-    let mut w = go(&|_| {}); w.stuck = 2; let t = w.opens(100); ok(&format!("sensor dies while charging: open after {} ms", t), t <= 11);
-    let mut w = go(&|_| {}); w.contact = false; let t = w.opens(100); ok(&format!("plug pulled: open after {} ms", t), t <= 11);
-    let mut w = go(&|_| {}); w.hang = 0; let t = w.opens(100); ok(&format!("computer hangs, U19 opens: open after {} ms", t), t <= 11);
-    let mut w = go(&|_| {}); w.run = false; ok("latch rules say off: open in the same pass", w.opens(100) == 1); w.run(20_000); ok("and stays open", !w.pin);
-    let mut w = W::new(); w.dead_pack = true; w.run(3_600_000 * 3); ok(&format!("no current ever: {} closings in 3 h, {} s in all", w.closings, w.on_ms / 1000), w.closings <= 20 && w.on_ms <= 21_000);
+    println!("\n## Limits and data");
+    let cases: [(&str, fn(&mut Cell)); 15] = [("cell 1.99 V", |p| p.mv[1] = 1999), ("cell 3.651 V", |p| p.mv[2] = 3651), ("-1 C", |p| p.cold = -1), ("46 C", |p| p.hot = 46), ("sensor broken", |p| p.hot = -128), ("coldest sensor broken", |p| p.cold = -128), ("hot under cold", |p| { p.hot = 10; p.cold = 20 }), ("doesn't ask", |p| p.state = OUTPUT), ("stopped", |p| p.stop = 0x8B), ("battery swap", |p| p.state |= SWAP), ("fault", |p| p.faults = 4), ("unknown fault", |p| p.faults = 0x2000), ("1.6 A already", |p| p.ma = 1600), ("low cell, 0.7 A", |p| { p.mv[0] = 2400; p.ma = 700 }), ("fault and undervoltage", |p| p.faults = 6)];
+    for (n, f) in cases { let w = go(&|w| f(&mut w.p)); let mut v = go(&|_| {}); let a = v.amp; f(&mut v.p); let t = v.opens(400); ok(&format!("{n}: never closes; while charging open after {t} ms"), w.closings == 0 && a && t <= 135); }
+    for (n, f) in [("2.0 V, asks gently", (|p| { p.mv = [2000; 3]; p.faults = UVP }) as fn(&mut Cell)), ("3.65 V", |p| p.mv = [3650, 3300, 3300]), ("0 C", |p| { p.cold = 0; p.hot = 0 }), ("45 C", |p| p.hot = 45)] { let w = go(&|w| { f(&mut w.p); if w.p.mv[0] < CELL_LOW { w.p.ma = -500 } }); ok(&format!("{n}: charges"), w.amp); }
+    for (d, n, max) in [(1u8, "dead", 1_100), (2, "one wrong bit in each", 1_100), (3, "old 30 byte frame", 1_100), (4, "count stands still", 1_100), (5, "noise", 1_100), (6, "framing errors", 1_100), (7, "half frames", 1_100)] { let mut w = W::new(); w.data = d; w.c.ms(In::default()); w.run(9_000); let mut v = go(&|_| {}); let a = v.amp; v.data = d; let t = v.opens(3_000); v.run(3_600_000); ok(&format!("data {n}: never closes; while charging open after {t} ms, {} closings in the next hour", v.closings - 2), w.closings == 0 && a && t <= max && v.closings - 2 <= 2); }
+    let mut w = go(&|w| w.data = 9); w.run(1_800_000); ok(&format!("three of four frames broken: {} closings in half an hour, never untested", w.closings), w.bad == 0 && w.closings < 60);
 
-    // any time without supply during the start: never charging without both tests
-    let mut bad = 0; let mut healed = 0; for at in (0..6000).step_by(7) { for len in [5, 30, 400, 3000] { let mut w = W::new(); let (mut t48, mut t19) = (false, false); for t in 0..at + len + 75_000 { w.source = !(at..at + len).contains(&t); w.ms();
-        match w.c.at { At::Test48 => t48 = true, At::Gap19 => t19 = true, At::Off | At::Pause => { t48 = false; t19 = false } At::On if !(t48 && t19) => bad += 1, _ => {} } } if w.c.at == At::On { healed += 1 } } }
-    ok(&format!("supply gone at any moment, 3432 cases: never On without both tests, {} charge again within 75 s", healed), bad == 0 && healed == 3432);
-    // U19 shorted and the pack stops by itself for 0.1 s at a random moment
-    let mut wrong = 0; let mut n = 0; for at in 1000..4500 { n += 1; let mut w = W::new(); w.s19 = true; w.run(at); w.source = false; w.run(100); w.source = true; w.run(15_000); if w.c.at == At::On { wrong += 1 } }
-    println!("     U19 shorted, pack pauses once by itself at {} different moments of the start: missed in {}", n, wrong); ok("missed only inside the 0.6 s window", wrong <= 601);
+    println!("\n## The head around it");
+    let mut w = go(&|_| {}); w.quiet = true; let t = w.opens(10); w.run(60); ok(&format!("test of Q15, Q3 or the trip: open after {t} ms, proven off within 60 ms, no release used"), t == 1 && w.c.proven_off() && w.c.trips == 0); w.quiet = false; w.lit = false; w.lt = 0; w.run(12_000); ok("then it charges again", w.amp);
+    let mut w = go(&|_| {}); w.run = false; let t = w.opens(10); ok("latch rules say off: open in the same pass", t == 1);
+    let mut w = go(&|_| {}); w.v12 = false; let t = w.opens(10); let f = w.c.may_feed(); w.run(3_000); ok("neck gone: open at once, no release used, the pack counts by its voltage", t == 1 && !f && w.c.trips == 0 && !w.c.may_feed());
+    let mut w = go(&|_| {}); let a = w.c.may_feed() && w.c.output_on(); w.data = 1; w.run(1_050); ok("charging: 'pack there' only by its message, by voltage again once the charger is off", a && !w.c.output_on() && { w.run(60); !w.c.may_feed() });
+    { let mut bad = 0; let mut healed = 0; let mut n = 0; for at in (0..9_000).step_by(37) { for len in [2, 30, 400, 3_000] { n += 1; let mut w = W::new(); for t in 0..at + len + 90_000 { w.v12 = !(at..at + len).contains(&t); if t == at { w.trip = false } w.ms() } bad += w.bad; if w.amp { healed += 1 } } } ok(&format!("12 V gone at any moment of the start, {n} cases: never untested, {healed} charge again within 90 s"), bad == 0 && healed == n); }
+    let mut w = go(&|_| {}); w.c = Charge::new(); w.on = Out::default(); w.run(500); let shut = !w.on.on; w.lit = false; w.lt = 0; w.run(15_000); ok("chip resets while charging: open, then the whole start again", shut && w.amp && w.bad == 0);
 
-    let mut w = go(&|w| { w.p.mv[0] = 2500; }); for _ in 0..70 { w.run(60_000); } let min = w.on_ms as f64 / 6e4; ok(&format!("low cell that never recovers: open after {:.1} min", min), !w.pin && min < 65.2);
-    for _ in 0..10 { w.contact = false; w.run(61_000); w.contact = true; w.run(30_000); } ok("data gone for a minute doesn't clear that (audit)", !w.pin);
-    let mut tot = vec![]; for _ in 0..5 { w.person = true; w.run(4_200_000); tot.push((w.on_ms as f64 / 6e4).round() as u32) } ok(&format!("the pack comes back again and again: {:?} min in all", tot), tot == [130, 195, 195, 195, 195]);
-    w.p.mv[0] = 3200; w.p.state = 0; w.run(REST + 2_000); w.p.state = GOOD.state; w.p.mv[0] = 2500; w.run(20_000); ok("a cell that recovers, or another pack that isn't empty, clears it", w.pin);
-    let mut w = W::new(); w.p.mv[0] = 2500; let mut flash = Some(0u8); for _ in 0..60 { for _ in 0..7 * 60_000 { w.ms(); flash = Some(w.c.low_steps()) } w.c = Charge2::new(); w.c.stored_low(flash); w.pin = false } ok(&format!("chip restarts every 7 min: {} min in all", w.on_ms / 60_000), (55 * 60_000..=65 * 60_000 + 1).contains(&w.on_ms));
-    let mut w = W::new(); w.p.mv[0] = 2500; w.c.stored_low(Some(100)); w.run(20_000); let on = w.pin; w.run(9_000_000); ok("restart after a person gave more time: goes on, 30 min left of 130", on && !w.pin && (29..=30).contains(&(w.on_ms / 60_000)));
-    // a leaking cell: 30 min low, then 3.15 V while it charges for 5 min, then the plug is out for 10 min and it reads 2.9 V
-    let mut w = W::new(); let mut low = 0; for _ in 0..8 { w.contact = true; w.p.mv[0] = 2700; let a = w.on_ms; w.run(1_800_000); low += w.on_ms - a; w.p.mv[0] = 3150; w.run(300_000); w.p.mv[0] = 2900; w.contact = false; w.run(600_000); } ok(&format!("cell that only reads 3.15 V while charging clears nothing: {} min low in all", low / 60_000), low <= LOW_MAX + 1);
-    let mut w = W::new(); w.c.stored_low(Some(65)); w.p.mv[0] = 3150; w.p.state = 0; w.run(REST - 5_000); let kept = w.c.low_steps() == 65; w.run(10_000); ok("3.15 V at rest: cleared after ten minutes, not before", kept && w.c.low_steps() == 0);
-    let mut w = W::new(); w.c.stored_low(Some(65)); w.p.mv[0] = 3150; w.p.state = 0; w.p.ma_base = 300; w.run(2 * REST); ok("3.15 V with 0.3 A flowing in although U48 is off: not cleared", w.c.low_steps() == 65);
-    let mut w = W::new(); w.c.stored_low(Some(65)); w.p.mv[0] = 3150; w.p.state = 0; w.line = 4; w.run(2 * REST); ok("3.15 V from a hung pack: not cleared", w.c.low_steps() == 65);
-    let mut w = go(&|w| { w.p.mv[0] = 3150; w.p.ma_base = -2000; }); w.c.stored_low(Some(65)); w.run(2 * REST); ok("3.15 V while charging, the head draws more than comes in: not cleared", w.pin && w.c.low_steps() == 65);
-    let mut w = W::new(); w.c.stored_low(Some(65)); w.p.mv[0] = 3150; w.p.state = 0; w.line = 1; w.run(5_000); w.line = 0; w.run(REST - 60_000); w.line = 1; w.run(5_000); w.line = 0; w.run(REST - 60_000); ok("rest with a gap in the data starts again", w.c.low_steps() == 65);
-    let mut w = W::new(); w.p.mv[0] = 2500; w.c.stored_low(None); w.run(60_000); let shut = w.closings == 0; w.p.mv[0] = 3600; w.run(20_000); ok("flash unreadable: no charge on a low cell, a good pack still charges", shut && w.pin);
-    let mut w = go(&|w| { w.p.mv[0] = 2500; }); w.run(3_000_000); w.p.mv[0] = 3200; w.p.state = 0; w.run(REST + 2_000); w.p.state = GOOD.state; w.p.mv[0] = 2500; w.run(3_000_000); ok("a cell that recovers starts the time again", w.pin);
-
-    let mut w = go(&|_| {}); w.c = Charge2::new(); w.pin = false; w.run(900); ok("chip resets while charging: open, no shortcut", !w.pin); w.run(20_000); ok("then the whole start again", w.c.at == At::On && w.closings == 4);
-    // U19's gap has to be a real one: current away for 12 ms inside the window doesn't count
-    let mut c = W::new(); while c.c.at != At::Test19 { c.ms() } c.s19 = true; c.run(400); let mut n = 0; while n < 12 { c.source = false; c.ms(); n += 1 } c.source = true; c.supplied = 351; c.ms(); let early = c.c.at; c.run(200); ok("U19's test: a gap of 12 ms isn't one", early == At::Pause && c.c.at == At::Pause);
-    let mut c = W::new(); c.frame(); let good = c.wire; let feed = |lead: Option<u8>| { let mut rx = Rx::new(); rx.ms(lead, false); let mut got = false; for b in good { got |= rx.ms(Some(b), false).is_some() } got }; ok("a frame counts only after silence", feed(None) && !feed(Some(0x55)));
+    println!("\n## Very empty pack");
+    { let mut w = go(&|w| { w.p.mv = [2300; 3]; w.p.ma = -640; }); let a = w.amp; let mut n = 0; while w.on.on && n < 100 { w.run(60_000); n += 1 } ok(&format!("a cell that stays low: over after {n} min"), a && (64..=66).contains(&n)); w.press = true; w.v12 = false; w.run(20_000); w.v12 = true; w.run(60_000); let mut c = Charge::new(); c.stored_low(Some(w.c.low_steps())); let kept = c.low_steps(); w.c = c; w.run(60_000); ok("neither the button nor a restart gives more", !w.amp && kept == 65);
+      w.p.mv = [3100; 3]; w.p.ma = 0; w.p.state = OUTPUT; w.run(REST - 2_000); let early = w.c.low_steps(); w.run(4_000); ok("3.1 V at rest for ten minutes clears it", early == 65 && w.c.low_steps() == 0);
+      let mut w = W::new(); w.p.mv = [2300; 3]; w.p.ma = -640; let mut min = 0; for _ in 0..40 { let s = w.c.low_steps(); w.c = Charge::new(); w.c.stored_low(Some(s)); w.on = Out::default(); w.lit = false; w.lt = 0; w.run(420_000); min += 7; if w.c.low_steps() >= 65 { break } } ok(&format!("chip restarts every 7 min: over within {min} min"), min <= 70);
+      let mut w = W::new(); w.c.stored_low(None); w.p.mv = [2300; 3]; w.p.ma = -640; w.run(30_000); let n = w.closings; w.p = GOOD; w.run(30_000); ok("flash unreadable: no charge on a low cell, a good pack still charges", n == 0 && w.amp); }
+    { let mut w = W::new(); w.pack = false; w.vbat = 0.0; w.run(3_600_000); ok(&format!("nothing answers: U48 on {} ms in an hour, once", w.on_ms), w.closings == 2 && w.on_ms < WAKE + 700 && w.c.trips == 0);
+      let mut w = W::new(); w.pack = false; w.vbat = 0.0; w.run(12_500); w.pack = true; w.run(500); let shut = !w.on.on; w.run(20_000); ok("it wakes: off as soon as it talks, then the normal start", shut && w.amp && w.bad == 0); }
     // random bytes straight into the receiver
     let mut rx = Rx::new(); let mut r = 1u64; let mut hits = 0; for _ in 0..20_000_000u32 { r ^= r << 13; r ^= r >> 7; r ^= r << 17; let b = if r >> 40 & 63 == 0 { None } else { Some((r >> 20) as u8) }; if rx.ms(b, false).map_or(false, |p| p.ok()) { hits += 1 } } ok("20 million random bytes: no frame that allows charging", hits == 0);
-    println!("\n{} failed", fails); if fails > 0 { std::process::exit(1) }
+    println!("\n{fails} failed"); if fails > 0 { std::process::exit(1) }
 }

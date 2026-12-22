@@ -153,7 +153,8 @@ Decided by the coordinator: hart's charger moves here, because hart's board does
 
 **The test only just reaches `U54`:** 0.44 to 0.49 V, 0.40 needed (audit). Void if `R1116`, `R1121`, `R1122` or the latch chip's 48 V supply change.
 
-- **"Pack there" only comes from the pack's message.** The charger holds `VBAT` up without a pack. `tools/latch_rules.rs` has to change for that, not done.
+- **"Pack there" only comes from the pack's message** while the charger may be on, because it holds `VBAT` up without a pack. Written 2026-12-22 (`pack_there`), not read by the audit.
+- **The program's rules are in `HEAD_POWER.md`,** "Charging stop in the latch chip".
 - **An empty pack** gets a few mA through `R914` and `D32` as soon as `U48` is on, 9 mA at 2.3 V, to wake its board. Once.
 - **5.9 to 7.35 V, agreed with hart:** the pack sets 2.5 V, goes down to 0.7 V at 7.1 V, two rounds of 30 min at most, counted by hart's board. Then its switches open, normal limit, start test. Until then the head doesn't run from the pack, and `U36` treats it, or a missing message, as "no pack".
 - **Pack drops out while the head runs on the neck: the board keeps running [C].** `V12` is 11.7 V or more, `VBAT` 10.65 V, so `Q15` carries nothing before or after. Audit agrees on paper, bench row 118. hart's rule for `Q1` depends on it.
@@ -199,7 +200,7 @@ One line from hart on contact 7 of `J14`, which used to say "plugged in". 100 kÎ
 
 - **Why not "low stops the fan" for good:** an empty pack on the neck would stand with the line low, and our fan timer cuts the power 40 to 53 s after the fan stops.
 - **"Maybe": only the fan stops,** straight from the line, by a comparator. The Orin goes to its lowest mode without a restart meanwhile, by software. How warm it gets in 30 s at 47 W isn't known, bench.
-- **"Dead" and "maybe, then dead within 1 s" (counts as gas): `U37`'s program** (audit and hart agree, it's the second way only). `U37` reads the level on an analog pin. It sits on the second board, so the line needs a contact in `J60`, which has none free yet. Test (audit): `U37` stopped on purpose at "maybe" and at "dead", the fan timer has to cut within 53 s.
+- **"Dead" and "maybe, then dead within 1 s" (counts as gas): `U37`'s program** (audit and hart agree, it's the second way only). `U37` reads the level on an analog pin. It sits on the second board, so the line needs a contact in `J60`: number 27 is kept free for it, not drawn. Test (audit): `U37` stopped on purpose at "maybe" and at "dead", the fan timer has to cut within 53 s.
 - **Gas, straight from two comparators, no Orin, no `U36`, no program, after 10 ms, 7 ms at least with all tolerances.** hart tests the line with pulses of 4 to 6 ms at every start, our hardware must not react.
   1. **At once: fan off, and `SEAT1` pulled to ground** by a transistor for 100 V or more. nerv's circuit then switches ports 5 and 6 off, today after about 0.2 ms, with the slower filter 3.3 ms at most (nerv, from its netlist).
   2. **About 0.3 s later `RUN_OK` to ground:** everything else off, the Orin too, so it can't overheat without its fan. The delay is there so that `U37` can send "gas" on CAN, which nerv and hart want as a second way. The cells carry the head that long: hart opens at 0.5 s, not earlier.
@@ -262,7 +263,7 @@ nerv's question: head on, nerv dark. From the circuit, not measured.
 | `FED`, `Q3` shorted feeds the pack into `V12` | `V12` still over 9.0 V | a pack at 8.5 V would hide a shorted `Q3` | a comparison of its own, about 6 V, `V12_MV` stays at 9.0 V. **And a longer time than today's 0.3 s:** at least twice what `V12` needs to fall to 6 V with the lightest load, to be measured (audit: about 0.24 s by the same curve, more with the loads off) |
 | "`VSYS_OR` above 10.3 V" before a new start after an empty pack | 10.3 V | never reached | 9.5 V |
 
-**In our own charge rules, `tools/charge_rules.rs`:** `CELL_MAX` 4.2 V would never stop an LFP cell in time, about 3.7 V. That's 0.15 V over hart's 3.55 V, enough for the reading error. `CELL_LOW` 3.0 V and `RECOVERED` 3.1 V need the new cell's figures.
+**Our own charge rules, `tools/charge_rules.rs`, are written new for this cell** (2026-12-22): 2.0 to 3.65 V, low under 2.5 V, recovered at 3.0 V at rest.
 
 **On the board:** only `U23`'s two resistors for certain. `F1`, 4 A, is large for 1 to 2 A of charging and stays unless hart needs a smaller one.
 

@@ -342,65 +342,23 @@ Calculated for the mini's P28A with guessed resistances for aged cells, nothing 
 
 **Expected, not measured (rose, 2026-12-22, by hand):** 20 W is enough for the walking loop. About 1 of every 5 ms on one reserved core, nothing on the GPU. There's no walking policy for the mini yet. What speech, cameras and the arms need isn't known; they may slow down or stop while walking. **The requirement stays (coordinator):** the walking work must run in the 20 W mode, measured on a real module, before the robot walks without the overhead support. If it needs 25 W, charging, cameras or speakers have to be held back while walking.
 
-### Second charging stop
+### Charging stop in the latch chip
 
-**Out of date since 2026-12-22: the charger sits on this board now, USB-C no longer charges. See `HEAD_LFP.md`. `U12`, `U17`, `U19`, `U49`, `F1`, `U34`, `U35`, `U41` and `D12` are gone, `U48` is another chip.**
+The circuit and its test are in `HEAD_LFP.md`, "The charger on our board". **Charging stays off in hardware:** `R1062` isn't fitted.
 
-**Drawn 2026-12-22 (coordinator, audit). The audit accepts the circuit. Its rules are written and tested on the computer (`tools/charge_rules.rs`, `tools/charge2_model.rs`), not read by the audit. Not placed, nothing measured.** Charging stays off in hardware: `R847`, `R913` and now `R1062` aren't fitted.
-
-| | First stop | Second stop |
-|---|---|---|
-| decides | the computer, with pack data it has checked | the latch chip `U36`, reads the pack's data line itself (`R1073`, pin 5) |
-| signal | toggle through `U34`, "on" through `U35` | level from pin 12, `R1063` holds it low |
-| supply | `CHG_1V8`, from +3V3 | `LATCH_3V` |
-| switch | `U19` | `U48`, the same type, ahead of `U19` in series |
-| limit in hardware | 0.43 to 0.58 A, 2.31 to 2.89 A once the computer asks for it (`CHG_FAST_1V8`, `Q68`) | 2.31 to 2.89 A, fixed |
-| program hangs | toggle stops, off after 0.1 s | watchdog resets the chip in 8 ms, its pin lets go, off |
-| shorted switch | `U19` shorted: `U48` opens | `U48` shorted: `U19` opens |
-
-**Highest current whatever a program does: 2.89 A [C].** hart accepts that as a fault, not as a normal current: its charger takes 2.0 A plus tolerance, its planned fuse carries about 2.27 A for good.
-
-**Not good enough yet (hart): both switches are the same type behind the same clamp,** and the pack's charge switch doesn't protect the contact. It goes straight to the charger chip (30 V at most) and to `D2`, which overheats above about 21 V. **Accepted by the coordinator, not drawn: `U48` becomes a TPS26600.** To be drawn after Cam's answer on USB-C. 62 V **[D]**, so a surge that kills `U19` leaves it alive. Its limit is 2.11 to 2.35 A **[D]**, so the highest current falls from 2.89 to 2.35 A. It has its own over-voltage input. It costs about 17 mm² more, about 125 in all with routing (120 were accepted, before `Q68` grew again).
-- **Cut-off voltage:** without USB-C charging 14.3 to 15.5 V would do for both switches. With USB-C at 20 V no cut-off fits between 21.0 V (20 V + 5 %) and hart's 21 V. **Then the head asks for 15 V at most** (coordinator), and nothing may ever let 20 V reach hart's 21 V limit.
-- **Its switch-off pin works the other way round:** left open, TI's part holds SHDN at 2.0 to 3.4 V, which is **on** **[D]**. Off needs under 0.55 V at worst, with 10 µA out of the pin **[D]**. So the pull-down decides everything there, see the table below.
-
-**Rules for `U36`'s program:**
-- **Own limits:** each cell 2.0 to 4.2 V, 0 to 45 °C, 2.5 A into the pack at most, 0.6 A with a cell under 3.0 V, no fault bit but "undervoltage". The pack stops at the same or tighter values by itself.
-- **hart's frame `0xAA` (rose#179, on main since 2026-12-22):** as `0xA9`, but bits 4 to 7 of byte 26 count up when the pack has measured again since the last frame. Ten frames with the same count: hung pack, open. Equal frames alone prove nothing, at a steady charge they are normal (hart). `U36` takes only `0xAA`.
-- **Above 4.10 V or outside 5 to 43 °C the pack stops asking at an interruption** and doesn't start again (hart). No fault: `U36` opens and waits until it asks.
-- Closed only with valid pack data at most 1 s old that allow charging, no `stop`, and the pack's current, voltage and temperature inside `U36`'s own limits. A wrong checksum, a frame that doesn't change, a dead line, no program: open.
-- No current for 10 ms: open (hart's condition for the live contact). 65 minutes on a low cell, all charges together: open, until the lowest cell has been over 3.1 V **at rest** for ten minutes, as in hart's pack: `U48` off, fresh data, under 50 mA into the pack. A worn cell reads too high while it charges (hart). Data that comes and goes clears nothing (audit). The time is kept in `U36`'s flash in 1 minute steps, so a restart clears nothing either. The pack's button, or another empty pack, gives 65 minutes more, twice at most, so 195 in all. **Why a limit there too:** a pack that went dark also comes back when the head wakes it, and `U36` can't tell that from its button. **hart's pack gets its own limit, 60 minutes in total, kept in its flash** (rose#184, on main, simulated only). It stops with code 11, sent as `0x8B`, plus fault bit 13, **and for good (coordinator). The head says "don't charge, replace".** `U36` opens on either. A pack that can't read or store its count just doesn't ask for charge while a cell is under 3.0 V, without a stop code. A pack that restarts often can get a little over 60, then `U36`'s 65 come first (hart). `U36`'s 65 minutes stay as the backup. They run only while `U48` is closed, so not during the pack's pauses. After a `stop` with 0x80 only the pack's button.
-- **Flash code, not written yet (audit):** erasing flash can stop the processor, and the watchdog lets go after 8 ms. Before it counts, show that the latch rules keep running during a write, or that it writes only when a pause is harmless. The failed starts use the same flash.
-- **Fails to "not charging"** in the tests: dead line, a first frame alone, noise, wrong bit, old format, half frames, frame errors, the pack's count standing still (1 s), old data (1 s), chip reset, stuck sensor either way, plug pulled (10 ms), computer hung (10 ms). A blank chip never drives the pin, a hung one lets go after 8 ms.
-- **After a start without current:** a minute's wait, after five an hour. The same when the pack's data is lost or stands still after `U48` has closed, so a bad data contact can't make it switch 900 times an hour (audit). In three hours 15 closings of 1 s each.
-- **The charging code can't hold up the shutdown latch:** the latch's rules run first in every pass, the charging step has a fixed length and no waiting. If the pass takes too long, the wave leaves its window and the head goes off.
-
-**"Current flows":** `U49` compares both switches' current outputs with 40 mV: over 0.08 to 0.29 A, or 0.015 to 0.055 A while `U19` is at its 0.5 A step (audit, with offset and hysteresis). TI gives the output's accuracy only from 0.5 A up. **So the computer goes back to the 0.5 A step before the charge current falls under 0.4 A,** or `U36` stops too early at the end of a charge. It also stays at 0.5 A during the start test and with a cell under 3.0 V.
-
-**Test at the start of every charge,** at the 0.5 A step, with a pack that takes current. Neither switch can hide its own fault, because the other one's current output shows it:
-1. Both on: current. Otherwise the sensor or the pack is at fault, no charging.
-2. `U48` off, `U19` on: no current within 10 ms, or `U48` is shorted.
-3. `U48` on, `U19` off: no current within 10 ms, or `U19` is shorted. **The computer opens `U19` for 100 ms, 500 ms after `U36` reports "waiting for `U19`".** `U36` accepts only a gap that begins 300 to 900 ms after its report. No gap: `U48` opens, and after a minute it tries again. The third miss in a row counts as a shorted `U19`, open until a person acts. So a computer that is late once causes no fault (audit). A pack that stops by itself just then would hide a shorted `U19` once; the test comes back at every start.
-
-A failed test: both off, the head says so, only a person starts it again. **Also not found (audit): a dead half of `U49`.** It takes a second fault to matter. **Not found:** a comparator that always says "current". Step 2 and 3 then fail too, so that ends in "off".
-
-**The resistors that say "off" when nobody drives the pin** (coordinator: check them open and shorted):
-
-| Part | Shorted | Open |
-|---|---|---|
-| `R1063` at `U48` today | never charges | program running: no effect, the chip drives the pin both ways. **Blank, hung or in reset: the pin floats,** TI says never to leave it so. After a watchdog reset `C971` keeps it off for about 0.1 s **[C]**. No test finds it. `U19` still switches |
-| `R843` at `U19` | never charges | the same with `U35`: it drives both ways while `CHG_1V8` is there, otherwise the pin floats. `U48` still switches |
-| pull-down at a TPS26600 | never charges | **blank or hung chip: on** |
-
-**So the new circuit gets two pull-downs in parallel at each switch (accepted by the coordinator),** 22 kΩ each at the TPS26600: one alone still gives 0.22 V **[C]**. An open solder joint at SHDN itself means "always on"; the test at every charge start finds that while the program runs. Not drawn yet.
-
-**What both share:** the pack's data line with its protection parts, the charge supply, `F1`, `D12` and the switch type. A dead data line stops both. **Over 28 V from USB-C both may short.** Then only `F1` and the pack's own charge switch are left; hart is asked what they take. Without USB-C charging that surge can't happen.
-
-**The wake current** (12 to 20 mA through `R914`) still passes `U48`: a sleeping pack sends no data, so `U36` could never allow it.
-
-**Module pin 120 (CAM1_PWDN) for `CHG_FAST_1V8`:** its state at boot isn't checked. High at boot only means the 2.31 to 2.89 A limit, not that charging starts.
-
-**Space:** 66 mm² of courtyards (measured in the export), about 100 mm² with routing at the usual factor of 1.5 **[E]**, with `U49` in its 2 × 2 mm package. `Q68` is back in SOT-23: a DMN3730U, 30 V **[D]**, because `U19` shorted from IN to ILM puts up to 21 V on it (audit). With a TPS26600 about 125 mm² **[E]**. Nothing on the board is placed for charging yet, so nothing that is already routed has to move. `U48`, `F1` and `U19` belong in one row at the pack leads, `U49` beside them.
+**Rules for `U36`'s program, new since 2026-12-22** (`tools/charge_rules.rs`, tests in `tools/charge2_model.rs`, on the computer only, not read by the audit yet):
+- **Closed only with a fresh message** (1 s at most) from a pack that asks, has no stop and no fault but "undervoltage", cells 2.0 to 3.65 V, 0 to 45 °C, 1.5 A at most into the pack, 0.6 A with a cell under 2.5 V. Ten frames with the same count: hung pack, open. hart's limits are the same or tighter and act first.
+- **The start test needs the pack's line off.** Proposal to hart, not agreed: bit 2 of byte 30 says whether the line is on, and the pack switches it on 5 s after it starts asking. Without current for 10 s it takes the line off for 5 s, so a new test is possible. In the model the charger is ready after 1.7 s. If the line comes on in the middle of step 2, up to 0.13 s of charging pass before the message says so. Never before step 1.
+- **`U54` has opened, or an overload:** both look the same. A minute's wait, then a new start test. Three times, then off until the pack's button. **Proposal:** a charge of 10 minutes or more that the pack ends by itself gives the three back.
+- **Pack just full:** `U54` may not let go yet. With the cells together over 10.45 V a test that ends in "off" isn't counted, it waits a minute.
+- **A failed cut-off test** (`U54`, `D68` or `U48`): no charging until the button. **"Off" can't be proven** (`U48` or `Q72` shorted, or `D66` and `D32` leak when hot): no charging as long as that lasts.
+- **Test lost because of the pack's data, or it ended in "off":** a minute's wait, after five an hour.
+- **65 minutes on a low cell in all,** kept in flash, as the backup to hart's two rounds of 30. Only 3.0 V at rest for ten minutes clears it. The button gives no more time now: the pack's leads are soldered, so there's no "other empty pack".
+- **Nothing answers for 10 s:** `U48` on for 3 s, once, to wake the pack. Its line should be off then, but nobody can check it.
+- **Off during the tests of `Q15`, `Q3` and the over-voltage trip.** The test of `Q15` also waits until pin 10 says "off". If it never does, 48 V stays off.
+- **"Pack there" comes only from the pack's message while the charger may be on,** otherwise from its voltage: there from 7.0 V, gone under 6.0 V.
+- **Flash code, not written yet (audit):** erasing flash can stop the processor, and the watchdog lets go after 8 ms. Before it counts, show that the latch rules keep running during a write, or that it writes only when a pause is harmless.
+- **The charging code can't hold up the shutdown latch:** the latch's rules run first in every pass, the charging step has a fixed length and no waiting.
 
 ## If the SSD fails
 

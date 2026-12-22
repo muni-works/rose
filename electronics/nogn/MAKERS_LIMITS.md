@@ -72,4 +72,4 @@
 | LAN7801 (`U850`): VBUS_DET, VDD25_REG_OUT, VDD12_SW_OUT, VDD12_SW_FB | sheet is here again (DS00002123H, copy at RS), these four not read out yet |
 | TPS22810 (`U20`): QOD | not in the table of maximum ratings |
 | Molex 43045-1200 (`J800`), JST `J30`, TE M.2 and module sockets | Molex refuses; the others not tried or waiting for TE's drawings |
-| `J1`, `J14`, `J35`, `J60`, light-emitting diodes (`D36`, `D49`, `D58`, `D61`, `D810`), `D20` | no part number chosen |
+| `J1`, `J14`, `J35`, light-emitting diodes (`D36`, `D49`, `D58`, `D61`, `D810`), `D20` | no part number chosen |

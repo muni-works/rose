@@ -469,9 +469,9 @@
 [r "R1126" "100k" "PACK_GAS" "GND"]   ;; the pack's gas line (HEAD_LFP.md). Its comparators aren't drawn yet, nothing listens
 
 ;; ======================================================================= flat cable to the second board (SPLIT.md)
-;; Three limiters, so a short on the cable or the second board can't overload a contact. The contact's rating isn't from a sheet yet; 0.5 A assumed [E].
+;; Three limiters, so a short on the cable or the second board can't overload a contact. A contact takes 0.5 A (Hirose).
 ;; U43, U44 TPS259474L (SLVSFC9C, 28 V) instead of TPS2553 (7 V): if U6 fails, up to 12.6 V reaches +5V. They open within about 1.2 us, so the CAN chips and U37 on the second board never see it and can't block the neck bus.
-;; Over-voltage: 5.84 to 6.24 V at +5V, 3.50 to 3.72 V at +3V3 [C]. Current: 6.65k gives 0.425 to 0.575 A [D], so J60's contacts need 0.6 A or more. After a short they stay off until the supply is cycled: ESTOP at stop.
+;; Over-voltage: 5.84 to 6.24 V at +5V, 3.50 to 3.72 V at +3V3 [C]. Current: 6.65k gives 0.425 to 0.575 A [D], so each supply has more than one contact in J60. After a short they stay off until the supply is cycled: ESTOP at stop.
 ;; EN over dividers, the pin takes 6.5 V: 4.0 V and 5.4 V with 12.6 V on the input. Second board needs about 0.25 A at 5 V with one CAN chip sending, and 0.2 A at 3.3 V [E].
 [part "U43" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
   #["1" "S2_EN5" "2" "S2_OVLO5" "3" "S2_PG5_NC" "4" "GND" "5" "+5V" "6" "+5V_S2" "7" "S2_DVDT5" "8" "GND" "9" "S2_ILIM5" "10" "S2_ITMR5"]]
@@ -501,12 +501,14 @@
 [r "R1018" "100k" "+1V8_S2" "CAN_TX"]   ;; second board: an open contact reads "nothing to send"
 [r "R1019" "100k" "+1V8" "CAN_RX"]   ;; main board: an open contact reads "bus quiet"
 [r "R1020" "100k" "+1V8_S2" "DOCK_OFF"]   ;; second board: an open contact reads "48 V gone"
-;; Main board's half. The second board's half gets its own file when the netlist is split; there 1 and 25 are joined.
-[part "J60" "Connector_Generic_MountingPin:Conn_01x26_MountingPin" "26 contacts 0.5 mm, contacts on one side only, type open" "Connector_FFC-FPC:Hirose_FH12-26S-0.5SH_1x26-1MP_P0.50mm_Horizontal"
-  #["1" "LOOP_IN" "2" "GND" "3" "CHUK_EN" "4" "GND" "5" "ESTOP_TOG" "6" "GND" "7" "CAN_TX" "8" "CAN_RX" "9" "GND" "10" "LAN_USB_DP" "11" "LAN_USB_DN" "12" "GND" "13" "HB_COUNT_1V8"
-    "14" "LATCH_TX" "15" "DOCK_OFF" "16" "HB_VMOD" "17" "GND" "18" "+1V8_S2" "19" "GND" "20" "+5V_S2" "21" "GND" "22" "+3V3_S2" "23" "+3V3_S2" "24" "GND" "25" "LOOP_OUT" "26" "GND" "MP" "GND"]]
+;; Main board's half. The second board's half gets its own file when the netlist is split; there 1 and 29 are joined.
+;; 0.5 A for one contact, 0.35 A when all carry current (Hirose, read by kore). So +3V3_S2 has three and +5V_S2 two (30 contacts since 2026-12-22, was 26). 27 is kept free for the gas wire (HEAD_LFP.md), not drawn. 2 and 4 stay empty: 48 V can touch CHUK_EN in the neck, and 0.2 mm to ground is too little (OPEN_SIGNATURES.md).
+[part "J60" "Connector_Generic_MountingPin:Conn_01x30_MountingPin" "Hirose FH12-30S-0.5SH(55), contacts at the bottom" "Connector_FFC-FPC:Hirose_FH12-30S-0.5SH_1x30-1MP_P0.50mm_Horizontal"
+  #["1" "LOOP_IN" "3" "CHUK_EN" "5" "ESTOP_TOG" "6" "GND" "7" "CAN_TX" "8" "CAN_RX" "9" "GND" "10" "LAN_USB_DP" "11" "LAN_USB_DN" "12" "GND" "13" "HB_COUNT_1V8"
+    "14" "LATCH_TX" "15" "DOCK_OFF" "16" "HB_VMOD" "17" "GND" "18" "+1V8_S2" "19" "GND" "20" "+5V_S2" "21" "+5V_S2" "22" "GND" "23" "+3V3_S2" "24" "+3V3_S2" "25" "+3V3_S2" "26" "GND" "28" "GND" "29" "LOOP_OUT" "30" "GND" "MP" "GND"]]
 [part "Q790" "Transistor_FET:BSS138" "FDV301N HDQ 1.8 <-> 3.3 V" "Package_TO_SOT_SMD:SOT-23" #["1" "+1V8" "2" "HDQ_1V8" "3" "HDQ_3V3"]]
-[r "R796" "33k" "HDQ_3V3" "+3V3"]
+[r "R796" "33k" "HDQ_3V3" "HDQ_PU"]
+[part "D69" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "HDQ_PU" "2" "+3V3"]]   ;; the pack drives this line high also while our +3V3 is dead, so U36 can read it with only 48 V there (hart). Without D69 that puts 0.1 mA into the dead rail
 ;; If the pack's GND contact opens, the head's ground rises by up to the pack voltage and HDQ becomes the way back. R929 limits that to about 13 mA, D33 carries it.
 [part "R929" "Device:R" "1k 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "PACK_HDQ" "2" "HDQ_3V3"]]
 [part "D33" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "HDQ_3V3" "2" "GND"]]
@@ -1122,9 +1124,10 @@
 [c "C821" "1u 10V" "+3V3" "GND"]
 [cfp "C822" "10u 10V" C0603 "CAM_3V3" "GND"]
 [flag "PF810" "CAM_3V3"]
-;; The privacy light is lit by the cameras' supply itself. PRIV_LED_1V8 reads the supply back: 1.4 V, or 1.94 V with one of the pair shorted. LIGHT_OK_N reads the light: low while current flows through D810, high with it open (audit). D810 shorted isn't seen.
+;; The privacy light is lit by the cameras' supply itself. PRIV_LED_1V8 reads the supply back: 1.4 V, or 1.96 V with one of the pair shorted, 2.02 V at 3.4 V (audit). Not yet compared with a limit from NVIDIA. LIGHT_OK_N reads the light: low while current flows through D810, high with it open (audit). D810 shorted isn't seen.
 [part "D810" "Device:LED" "privacy LED (red)" "LED_SMD:LED_0603_1608Metric" #["2" "CAM_3V3" "1" "PRIV_K"]]
-[part "R818" "Device:R" "560R" R0603 #["1" "PRIV_K" "2" "GND"]]
+[part "R818" "Device:R" "1.1k 1%" R0603 #["1" "PRIV_K" "2" "GND"]]   ;; two side by side: with one open half the light is left. A single one open would leave 0.1 mA through Q73, dark, and still read "on" (audit)
+[part "R1141" "Device:R" "1.1k 1%" R0603 #["1" "PRIV_K" "2" "GND"]]
 [r "R819" "6.8k 1%" "CAM_3V3" "PRIV_LED_A"]
 [r "R997" "6.8k 1%" "PRIV_LED_A" "PRIV_LED_1V8"]
 [r "R820" "10k 1%" "PRIV_LED_1V8" "GND"]
@@ -1261,7 +1264,7 @@
   #["R816" "cameras off when nothing drives them"] #["R821" "same, left"] #["R822" "same, right"]
   #["R1008" "camera supply's limit, 0.425 to 0.575 A"] #["C998" "its delay"]
   #["C820" "camera supply's rise time"]
-  #["R818" "privacy LED's current"]
+  #["R818" "privacy LED's current"] #["R1141" "same"]
   #["R819" "privacy LED read-back level"] #["R997" "same"] #["R820" "same"]
   #["R1130" "left trigger's 1.8 V level"] #["R1131" "same"] #["R1133" "right trigger's 1.8 V level"] #["R1134" "same"]
   #["R1128" "+1V8's smallest load"]
@@ -2625,4 +2628,6 @@
 [EcadPlace "R1138" -210.00 -870.00 0.0]
 [EcadPlace "R1139" -200.00 -870.00 0.0]
 [EcadPlace "R1140" -190.00 -870.00 0.0]
+[EcadPlace "R1141" -190.00 -880.00 0.0]
+[EcadPlace "D69" -190.00 -890.00 0.0]
 ;; ---- end placement
