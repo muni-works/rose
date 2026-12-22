@@ -36,9 +36,9 @@ Positions are good to 2 mm, so **every gap under 2 mm may be zero**. `gaps.txt` 
 | Gap | mm | Needs |
 |---|---:|---|
 | **Has to slide:** pack plugs to blowers, rail and pack | 1.0 to 1.5 | the slot is only 2.8 mm wider than the plugs, so 2 mm on each side isn't possible. A smooth guide sheet in front of the blowers and the rail |
-| Has to slide: pack lead to brake board | 0.5 | lead exit as far left as hart can put it, or a narrower brake board |
+| Has to slide: pack lead to brake board | 0.5 | lead exit as far left as hart can put it |
 | Has to slide: pack to charge socket | 2.0 | was 0.5; the socket moved 1.5 mm forward. It now has 0.8 mm to the wall it goes through |
-| **Must not touch:** brake board to right rail | 0.3 | a board about 2 mm narrower, plus an insulating sheet |
+| Must not touch: brake board to right rail | 2.3 | was 0.3; nerv now plans 80 x 68 instead of 70. Plus an insulating sheet |
 | Must not touch: nerv to right rail, charge socket and brake board plugs | 1.0 to 2.0 | insulating sheet, and a check on the real parts |
 | Must not touch: `J20` to the lower blower | 1.0 | plug to be measured; otherwise another plug |
 
@@ -50,22 +50,44 @@ hart takes 118 x 86 x 80 as the pack's largest size over its whole life, swellin
 
 **No fall load has been agreed.** Before the mini walks without the support there has to be a number, from a drop test or a measured impact.
 
-| Both rails | Sideways at the shoulder until it bends for good | Fore-aft, 60 mm outside the rail | Weight |
+**Count on 0.9 kN sideways, not more, until the joints are drawn.** That's both proposed rails together with nothing holding their tops and
+joints at the waist deck that give. The table only compares the rails with each other: it assumes that something holds their tops.
+
+| Both rails | Sideways, top held | Fore-aft, 60 mm outside the rail | Weight |
 |---|---:|---:|---:|
 | today, bent sheet, lips front and back | 1.7 kN | 0.6 kN | 335 g |
 | the same without the rear lip | 0.8 kN | 0.5 kN | 303 g |
 | **proposal: milled from 6061-T6, no rear lip, front lip 4 mm thick and turned outward** | **1.4 kN** | **0.7 kN** | **306 g** |
 
-- **The proposal is about 15 % weaker sideways than today, about 10 % stronger in twist, and slightly lighter.** The weight leaves out nerv's tabs.
+- The proposal is about 15 % weaker sideways than today, about 10 % stronger in twist, and slightly lighter. The weight leaves out nerv's tabs.
 - It stays inside the chest if its rear edge steps forward to x -32 below z 165, where the load is smaller.
 - **No rail here survives a free fall.** That's about 4.4 kN if the robot stops within 10 mm. It's an average, so the peak is higher.
 - **Rule: after a fall the robot stays off until a person has checked it.** nerv is to notice the fall and hold it off; asked, not agreed yet.
-- **These figures assume that something holds the top of the rails.** If nothing does, the joints decide: about 1.8 kN for both rails together with
-  stiff joints at the waist deck and neck plate, only about 0.9 kN if the joints at the deck give. So the joints matter as much as the rail.
 - A rear lip turned outward would bring today's strength back, but its corner stands up to 11 mm outside the back of the chest.
 - A frame around the rear opening needs the same place as that lip: the opening is as wide as the space between the rails.
 - A hatch that carries load works on paper, but then nobody may move the robot with the hatch open. Not needed for the proposal.
-- **Open:** the shoulder motor's connector points to the front and low, where the front lip is. Only 0.7 mm between motor and lip. nerv's tabs.
+- **Open:** the shoulder motor's connector points to the front and low, where the front lip is. Only 0.7 mm between motor and lip.
+
+### From the shoulder to the waist: a front plate as the tie
+
+The neck plate alone only makes both rails lean over together. **Proposal: one flat plate, 1.5 mm aluminium, in front of the pack** (box 41), screwed to
+the right rail, the waist deck and the neck plate's front edge. A flat plate can't lean over in its own plane, so it holds the top.
+
+1. Shoulder motor into its rail.
+2. Rail to the neck plate above and the waist deck below. The neck plate passes the left side's share across to the right.
+3. Neck plate through the front plate down to the waist deck.
+4. Waist deck to the waist motor and its bearing.
+
+By hand, at 1.8 kN sideways: about 13 MPa in the plate, 26 beside its opening at the top, and it buckles only at about 130. It weighs about 55 g.
+With the top held at the neck plate, the rail itself would take about 2.5 kN. **That isn't the figure for the chest,** because of what isn't calculated:
+
+- the screws, and the joints at deck and neck plate
+- the plate sits at the front, so the chest also twists: about 0.7 kN forward in one rail and backward in the other
+- the waist: 1.8 kN at the shoulder is about 220 N·m at the waist deck. That may well be the next weakest place
+
+**It also solves other things:** it shields the pack from nerv's screws and the charge socket. nerv's four holes sit on one plate, so they can't move against each
+other, and no tabs or cross strips are needed. It ends at y 34, because the blowers reach further forward than the plate, and it has an opening at the top for
+the brake board's plugs and the air.
 
 ## What reaches the pack in a fall
 
@@ -74,12 +96,12 @@ The pack has to stay whole, not the rail. By hand, from the boxes; no test.
 | Hit from | Gives way first | What can reach the pack | Needed there |
 |---|---|---|---|
 | **side, on a shoulder** | the rail at its 44 mm shoulder hole (z 184 to 228), or a joint at the deck, then the chest leans over | right: rail and motor come straight at the pack's upper edge, 2.8 mm away. Left: first the pack's plugs and the blowers | motor screws flush or with their heads outside. Hole edge rounded, and covered on the pack's side by a thin steel plate that reaches past the hole on all sides |
-| **front** | shell, then nerv's tabs | tab edges and screw ends behind nerv, 2 to 4 mm from the pack; the charge socket, 2 mm from it | screws that don't come through the tab. Rounded tabs. The socket rests on the waist deck, not on the pack. A plate in front of the pack |
+| **front** | shell, then nerv | screw ends behind nerv; the charge socket, 2 mm from the pack | the front plate above, 2 mm in front of the pack, with an insulating sheet and no screw coming through. The socket needs a hole in it, so it rests on the waist deck |
 | **back** | the hatch | hatch, its screws and lock, 3 mm away | no screw or lock pointing inward across the pack |
 | **head** | the neck ring, then the lock's bolt | the 10 mm neck plate stays by hand. Below it the brake board with its solder pins, 3.5 mm above the pack | sheet between board and pack, no long pins |
 | **from below** | the waist | screws of the waist deck, 3 mm below | flat heads |
 
-**There's no room yet for a plate on the left:** the plugs and the slot leave 2.8 mm together, and the guide sheet needs that too. One steel sheet could do both.
+**There's no room yet for a plate on the left:** the plugs and the slot leave 2.8 mm together, and the guide sheet needs that too. **One sheet does both** (coordinator): rounded edges, insulated toward the pack.
 Whether a thin plate is enough, only a test with a dummy pack can show. hart has to say what the pack's housing takes.
 
 ## Air
@@ -108,7 +130,8 @@ Aged means twice the cells' resistance. The hottest cell is taken 3 K above the 
 | room air to the pack first, 0.8 W/K (more than hart expects now) | no limit / 87 min | 26 / 14 min |
 | blowers dead | 28 / 18 min | 13 / 9 min |
 
-- **By charge, an aged pack walks only about 9 minutes (6 to 15) anyway** (hart). So heat and charge end its walk at about the same time.
+- **By charge, an aged pack walks only about 9 minutes (6 to 15), a new one about 20** (hart, by hand). So heat hardly shortens any walk, and the airflow stays as planned: no duct, no
+  air inlet in the hatch. Accepted by the coordinator.
 - **The cells set the limit, not nerv.** During such a walk the chest air reaches about 42 to 51 C, below nerv's 60 but at the 50 C allowed at the shoulder motors.
   About 70 C is only where it would settle if an aged pack could walk on and on.
 - **A duct with chest air doesn't help:** the pack stores most of its heat, and the chest air is warm. Room air first does, if the cells can pass on heat better than now.
@@ -122,13 +145,18 @@ Aged means twice the cells' resistance. The hottest cell is taken 3 K above the 
 | air at the shoulder motors | 50 C | about the same time with an aged pack in a 30 C room |
 | rail at an RS02 shoulder | 60 C | only with the arms out |
 | air at nerv | 60 C (calculated up to there) | later |
-| plugs on motors and boards | **open** | |
-| outside of the chest, which a child can touch | **open.** The standard is ISO 13732-1; its tables have to be bought or borrowed | |
+| plugs on motors and boards | **open,** nerv has been asked | |
+| outside of the chest, which a child can touch | 43 C: the coordinator's own cautious figure for long contact, not from a standard | by a rough sum 37 to 41 C with an aged pack in a 30 C room, hotter near the shoulders and the outlet |
 
 **Order when it gets warm:** 1. walk slower, 2. warning, 3. sit down, 4. off. The sit has to be finished before the limit, so the warning goes by how fast the
 temperature really rises, not by a fixed value. **A sensor that gives no reading counts as too hot.** None of this is programmed.
 
-**If a cell vents:** out of the back of the pack toward the hatch (hart). The hatch opens or has a vent, and the 3 mm behind the pack stay free of cables and
-anything flammable. The blowers have to stop then, otherwise they pull the gas through the chest. The size is open.
+**If a cell vents:** out of the back of the pack toward the hatch (hart).
 
-Not in the plan: the shoulder plates, screws, brackets for the two small boards, and the wires from nerv to the shoulders.
+- The hatch has its own vent that opens under slight pressure, without any signal. It points down rather than straight back, away from people. The lid itself must stay on.
+- The 3 mm behind the pack stay free of cables and anything flammable. The gas mustn't reach the blowers or the boards, so the pack's space needs a seal toward them. Not drawn.
+- The blowers stop when the pack reports a fault or falls silent, by nerv or in hardware, not only by the head. A cell that vents quietly is missed that way: the pack has no gas or
+  pressure sensor.
+- The size is open, because the maker's public sheet has no figures for the gas (hart).
+
+Not in the plan: the shoulder plates, screws, brackets for the two small boards, how the hatch is held, and the wires from nerv to the shoulders.

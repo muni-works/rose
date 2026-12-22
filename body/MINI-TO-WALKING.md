@@ -28,9 +28,11 @@ Until the robot is proven to get down safely when its head computer dies, **it w
 2. **A number for the load in a fall,** from a drop test or a measured impact. So far there's only an average of about 4.4 kN by hand; the peak is higher. See [`chest-plan/PLAN.md`](chest-plan/PLAN.md).
 3. **A warning that still sounds with the battery or its lead gone and the head silent,** such as a buzzer with its own small supply on the panel board. Test: pull the battery's lead, and it must be heard. It needs an opening for the sound.
 4. A test with a dummy battery that no edge, screw or broken rail is pushed into it in a fall.
-5. An answer for a robot left standing: nerv's timer cuts the legs 60 to 69 s after the head goes silent, also when the robot can't sit because an arm is blocked.
+5. **An answer for the battery switching itself off in mid-step.** Any one of a dozen or so small parts in the pack's new protection can do that when it fails, without a warning (hart, from audit). Then the robot falls, whatever the software does.
+6. A way to sit down with the arms forward or something in the hands. For now it sits only with the upper arms hanging or up to 30 degrees forward and nothing in the hands (coordinator).
+7. An answer for a robot left standing: nerv's timer cuts the legs 60 to 69 s after the head goes silent, also when the robot can't sit because an arm is blocked.
 
-**With or without the support: after a fall the robot stays off until a person has checked it.** nerv is to notice the fall and hold it off. Asked, not agreed or programmed yet.
+**With or without the support: after a fall the robot stays off until a person has checked it.** nerv is to notice the fall and hold it off. nerv's plan: tilted more than 60 degrees for 0.5 s, kept through a power cut, cleared only by a person. Not programmed. A fall that ends below 60 degrees, such as onto the knees, isn't noticed.
 
 ## The order that gets it walking soonest
 "Us" means the rose worker. Steps 1 to 3 can start now.

@@ -1,7 +1,7 @@
 OVERLAPS (mm)
 
 GAPS UNDER 3 mm, HAS TO SLIDE: goes in and out with the pack, wants 2 mm or a guide
-   0.5 3 bend of the pack lead, over the top into the slot  |  20 brake board 80 x 70 x 14, open in the middle
+   0.5 3 bend of the pack lead, over the top into the slot  |  20 brake board 80 x 68 x 14, open in the middle
    1.0 2 pack plug pair, at the rear of the side slot  |  4 blower, lower
    1.0 2 pack plug pair, at the rear of the side slot  |  5 blower, upper
    1.0 2 pack plug pair, at the rear of the side slot  |  6 air into both blowers
@@ -11,26 +11,31 @@ GAPS UNDER 3 mm, HAS TO SLIDE: goes in and out with the pack, wants 2 mm or a gu
    1.3 3 bend of the pack lead, over the top into the slot  |  22 side rail, left
    1.5 1 pack (hart), 118 x 86 x 80  |  2 pack plug pair, at the rear of the side slot
    2.0 1 pack (hart), 118 x 86 x 80  |  14 charge socket, 28 x 28 x 30
+   2.0 1 pack (hart), 118 x 86 x 80  |  41 front plate, ties right rail, deck and neck plate; carries nerv
    2.8 1 pack (hart), 118 x 86 x 80  |  23 side rail, right
 
 GAPS UNDER 3 mm, MUST NOT TOUCH: a board, plug or contact, under 2 mm it needs insulation or more room
-   0.3 20 brake board 80 x 70 x 14, open in the middle  |  23 side rail, right
    1.0 4 blower, lower  |  11 nerv, waist plug J20 (7 high, to be measured)
    1.0 7 nerv 88.5 x 80, with 10 mm behind and 11 in front  |  14 charge socket, 28 x 28 x 30
    1.0 7 nerv 88.5 x 80, with 10 mm behind and 11 in front  |  23 side rail, right
    1.0 9 nerv, upper motor plugs J13 J14  |  21 brake board, both plugs at the front edge
    1.0 16 stop socket and plate (kore)  |  21 brake board, both plugs at the front edge
-   1.0 20 brake board 80 x 70 x 14, open in the middle  |  28 USB-C socket on a cable, inside the rear hatch
+   1.0 20 brake board 80 x 68 x 14, open in the middle  |  28 USB-C socket on a cable, inside the rear hatch
    1.5 11 nerv, waist plug J20 (7 high, to be measured)  |  14 charge socket, 28 x 28 x 30
    1.6 10 nerv, battery plug with bend  |  12 nerv, back plugs J4 J18 (4.3 high, to be measured)
    2.0 7 nerv 88.5 x 80, with 10 mm behind and 11 in front  |  21 brake board, both plugs at the front edge
+   2.0 20 brake board 80 x 68 x 14, open in the middle  |  41 front plate, ties right rail, deck and neck plate; carries nerv
    2.0 24 panel and blower board, 38 x 38 x 12, upright  |  29 battery lead forward, over the blowers
    2.0 24 panel and blower board, 38 x 38 x 12, upright  |  38 battery lead, across to the left
    2.0 24 panel and blower board, 38 x 38 x 12, upright  |  30 battery lead down to its nerv plug
    2.2 7 nerv 88.5 x 80, with 10 mm behind and 11 in front  |  40 new right rail, front lip outward
+   2.3 20 brake board 80 x 68 x 14, open in the middle  |  23 side rail, right
+   2.5 11 nerv, waist plug J20 (7 high, to be measured)  |  41 front plate, ties right rail, deck and neck plate; carries nerv
 
 GAPS UNDER 3 mm, MAY TOUCH: cables, air and fixed parts, no sharp edge on a cable
+   0.0 6 air into both blowers  |  41 front plate, ties right rail, deck and neck plate; carries nerv
    0.0 35 air out: through the left rail, under the shoulder  |  39 new left rail, front lip outward
+   0.5 41 front plate, ties right rail, deck and neck plate; carries nerv  |  31 neck ring, hard part
    0.7 39 new left rail, front lip outward  |  32 shoulder motor, left
    0.7 40 new right rail, front lip outward  |  33 shoulder motor, right
    0.8 4 blower, lower  |  22 side rail, left
@@ -53,6 +58,7 @@ GAPS UNDER 3 mm, MAY TOUCH: cables, air and fixed parts, no sharp edge on a cabl
    2.0 38 battery lead, across to the left  |  39 new left rail, front lip outward
    2.0 30 battery lead down to its nerv plug  |  39 new left rail, front lip outward
    2.2 6 air into both blowers  |  29 battery lead forward, over the blowers
+   2.5 13 waist cable down from J20  |  41 front plate, ties right rail, deck and neck plate; carries nerv
 
 CHEST WALL (front corners may get 6 mm fuller)
   1 pack (hart), 118 x 86 x 80: back -1.0 (y -52 z 90)
