@@ -111,7 +111,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | State | Light | Sound |
 |---|---|---|
 | Stopped | white, two short flashes every 2 s | none |
-| Ready to arm | white, slow blink | none |
+| Ready to prepare: stop pressed, nothing blocks a start | white, slow blink | none |
 | **Prepared, waiting for the start** | blue, two long blinks (1 s on, 0.5 s off, 1 s on), then 2 s dark | one short and one long beep when the button is let go, then silent |
 | **Motors about to come on,** at least 5 s | blue, 0.8 s on, 0.2 s off | long tones in step with the light, 0.8 s on, 0.2 s off |
 | Armed | green, steady | one beep |
@@ -125,19 +125,27 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | Button held since power-up, under 10 s | white, steady | none |
 | **Service state,** see below | white, on for 3 s, then two short gaps | two beeps at the start ("you can let go"), then two short beeps every 30 s |
 
-**Starting in two steps** (decided by the coordinator, 2026-12-22; both signs accepted by nerv, nothing is programmed). The button on the robot only prepares. The motors come on after a second step by the person at the stop button, and after the tones. **The second step is still open:** a typed code, or a start button on the stop box (nerv's proposal, the coordinator decides). nerv owns the rule, see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
-- **"Prepared" ends** with that second step, with a press of stop, or after 2 minutes. The light then shows whatever state nerv is in, with no extra sound. The computer beside the stop button shows it too, because the light may face away.
+**Starting: the robot's button prepares, only the start button on the stop box arms** (decided by the coordinator, 2026-12-22; nothing is programmed, the start button isn't drawn). Stop stays pressed while anyone is at the robot. nerv owns the rule, see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md). **The exact order below is proposed, nerv hasn't agreed to it yet:**
+1. **Stop is pressed** and the press test is done. "Ready to prepare" shows that nothing blocks a start.
+2. **At the robot:** hold the power button for 1 s, let go. "Prepared" appears. Nothing is armed.
+3. **Walk out to the stop box.** Look that nobody is near the robot.
+4. **Release stop.** Nothing starts, the light stays the same.
+5. **Press start** and let go, at most 2 minutes after step 2. nerv arms and runs its tests, then the tones run for at least 5 s, then the motor ports come on.
+
+- **The start ends** if stop is pressed again after step 4, if the 2 minutes run out, or if a test fails. It then begins again at step 1. The light shows whatever state nerv is in, with no extra sound unless it's a fault. The computer beside the stop box shows it too, because the light may face away.
+- **Pressing the robot's button without stop pressed** prepares nothing and shows code 1 (proposed).
+- **Pressing start while stop is still pressed** does nothing. A start button that reads as pressed before step 4 blocks the start, code 1 (proposed).
 - **The tones are almost continuous,** so they can't be taken for the short beeps of "Sitting soon" or "Last 20 s". They end with the single beep of "Armed".
 - **No tones heard: press stop.** nerv can't notice a dead sounder. So the tones must be clearly audible at the stop button, with the chest closed and the blowers at full speed. To be measured.
 - **If the panel stops answering during the tones,** nerv ends the start and no port turns on. During the tones and when the ports turn on, the last good answer may be at most 0.5 s old (accepted by nerv), because "panel lost" only comes after 2 s.
 - **A press of the power button while prepared or during the tones** ends the start, because somebody is then at the robot. nerv's firmware does it from the contact reading and stops both latches (accepted by nerv).
-- **The label's text for starting waits** for the decision on the second step.
+- **On the label:** "TO START: 1. STOP MUST BE PRESSED. 2. HOLD THIS BUTTON 1 S, LET GO. 3. GO TO THE STOP BOX. 4. NOBODY NEAR THE ROBOT: RELEASE STOP, PRESS START. NO TONES: PRESS STOP."
 
 **USB cable plugged into nerv:** no arming, and the reason must be clear (decided). The panel has no display, so every reason has a code. A printed label beside the light lists them in words. The head also gets the reason as a message and says it aloud, once its speaker works.
 
 | Short blinks | On the label | What to do, also on the label | Reasons (nerv's list) |
 |---|---|---|---|
-| 1 | Stop button | Check the plug, release the button, do the press test. Still there: switch off, don't use the robot | press test missing or older than 4 hours, a contact open, plug loose (brief openings pile up), R188 shorted, foreign voltage, latch or backup timer test failed |
+| 1 | Stop button | Check the plug, press stop, do the press test. Still there: switch off, don't use the robot | press test missing or older than 4 hours, a contact open, plug loose (brief openings pile up), R188 shorted, foreign voltage, latch or backup timer test failed |
 | 2 | USB cable plugged in | Unplug the USB cable | USB power seen |
 | 3 | Battery | Switch off. Check the battery's charge and temperature before you charge it. Still there: don't use it | too high, too low, too cold, battery warning, breaker tripped, precharge failed |
 | 4 | Brake | Switch off. Check the brake board's two plugs | board silent or unplugged, channel failed, limb diode shorted or open |
@@ -204,7 +212,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | SDA or SCL open, or shorted to each other or to ground | nerv lets go of the panel. Red flash, fan at full speed |
 | ARM_STAT or PANEL_INT open, or shorted to a neighbour | nothing |
 | BTN_PWR open | can't arm |
-| BTN_PWR shorted to ground, lasting or for 1 to 5 s | the latches may arm, but no port turns on: the panel doesn't report a pressed contact. While running it can stop the robot if arming is blocked at that moment |
+| BTN_PWR shorted to ground, lasting or for 1 to 5 s | on nerv's circuit as drawn so far, the latches may arm, but no port turns on: the panel doesn't report a pressed contact. While running it can stop the robot if arming is blocked at that moment |
 | Button stuck | can't arm. The stop button is unaffected |
 | Output chip dead | light wrong or dark. "Panel lost" |
 | Fan chip dead, output open | fan at full speed, if the fan does that with an open control wire. "Panel lost" |
@@ -222,7 +230,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 ## What nerv's firmware must do
 Agreed with the coordinator. None of it is written yet.
 - **Talk to the panel at least every 0.5 s.** After any gap, write all settings again and read them back. Turn on the fan chip's continuous watchdog.
-- **Arming:** the press must last at least 0.4 s with nerv's new circuit. A shorter one may arm only one latch, and then nothing moves. The 1 s below covers that. For the manual: "hold for 1 s, then let go". Refused if the panel doesn't answer. **This only prepares the start,** the ports stay off until the second step and the tones, see "Starting in two steps". It takes a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
+- **Arming:** the press must last at least 0.4 s with nerv's new circuit. A shorter one may arm only one latch, and then nothing moves. The 1 s below covers that. For the manual: "hold for 1 s, then let go". Refused if the panel doesn't answer. **This only prepares the start.** Only the start button on the stop box arms, see "Starting" above. The 0.4 s and the latches are nerv's circuit as drawn before that decision; nerv has to redraw it. It takes a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
 - **Panel lost** (no answer for 2 s) **or fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
 - **A blower without a speed signal:** the other one goes to full speed at once. After the 5 s, during the 10 s before the sit, nerv switches the lost one off for 1 s and on for 2 s, three times at most (accepted). If it runs again, the sit is cancelled. If not, that blower stays off until the next start, sit and report it.
 - **Full speed when the head is silent:** this board can't notice that, nerv has to command it.
