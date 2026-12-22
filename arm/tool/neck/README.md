@@ -11,7 +11,7 @@ Black is the half fixed in the torso, white the insulating shroud and boss, oran
 ## The neck motors don't fit as drawn
 This isn't caused by the power pins. skul's tilt motor is too big for the neck collar and also overlaps the chuk's head plate. Every layout that fits changes the outside, so Cam has to choose first: see [NECK-LAYOUT.md](NECK-LAYOUT.md).
 
-rose has confirmed there's room to seat the chuk 12 mm deeper. The options all assume it.
+The chuk sits 17 mm deeper than today: 12 as first agreed with rose, 5 more for thicker claws. rose agrees from the drawing. The options all assume it.
 
 ## Design
 | | |
@@ -129,7 +129,7 @@ The latch only stops rotation, so the pins put no load on it.
 | check | result |
 |---|---|
 | Overlaps in the seated chuk, 16 parts, 0.25 mm grid | none, apart from pins in their own boards and the 0.1 mm pad recess |
-| Pins, bosses and torso cables against skul's placeholder neck, 12 poses, 0.5 mm grid | clear |
+| Pins, bosses and torso cables against skul's placeholder neck, 12 poses, 0.5 mm grid | clear, with the old chuk and the old depth. Not repeated |
 | Neck motors, skull and collar, 56 poses per option | see NECK-LAYOUT.md |
 | Exported mesh against the design | 14 of 16 parts match (vcad `990ec30`; `torc_mini` at 0.25 mm because of facets, the rest at 0.1). **`fixed_half` is wrong**: about 3.3 mm³ off round the pin holes, 9 open edges. `shroud` has the right shape but 111 open edges |
 
@@ -139,7 +139,7 @@ The latch only stops rotation, so the pins put no load on it.
 - The overlap, pose and stress checks don't use vcad's meshes. They read the design tree from the `.vcad` file and work out the shapes themselves. Five exports of `neck_pins.loon` gave the same tree (`f9d308853ee04bd2`), only with the keys in a different order.
 - **They only cover the design, not a made part.** Once the fix is merged, export once, note that file's checksum, compare the mesh with the design point by point, and rerun the pose check on that same file. Joins and cuts under about 2 % of a part are the ones at risk.
 
-Rerun with `node neck_motion.mjs 12` (seat 12 mm deeper). It needs `VCAD`, and `CLASH` set to the `clash` program from gryp-meshcheck.
+`neck_motion.mjs` is the older check against skul's simple blocks. With the thicker head plate those blocks no longer fit (they never did with real motors), so the check that counts is `neck_options.mjs`. It needs `VCAD`, and `CLASH` set to the `clash` program from gryp-meshcheck.
 
 ## Open
 - Cam: is the neck OK like this?

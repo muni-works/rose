@@ -24,7 +24,10 @@ Nothing here has been done. Nothing is ordered.
 | **Does the unpowered RS00 brake by itself?** | 1.1 N·m on the output, power off, `damper` (0x702A) at 0; time the fall from 20° up to 45° down, warm and cold | **20° a second or slower** down to 16°, then the catch spring slows it |
 | Peak force on a finger | limp head, body leaning 45° forward, let go onto a force gauge with a 150 N/mm spring at 25, 14 and 6 mm gap; then again arriving at the speed measured above | 39 N or less |
 | **Catch spring** | limp head on an upright body, pushed to 45° down and let go, warm and cold | rises to about 16° down by itself, and doesn't close the back gap hard |
-| Catch spring life | 16 to 45° down and back | no break. Cycle count to be set |
+| Catch spring life | 16 to 45° down and back, 100,000 times (a guess: 50 deep nods a day for 5 years) on three springs | none breaks, push at 45° still within 10 % |
+| **Catch spring, regular check** | every 3 months and after any knock, power off, body upright: push the head down and let go | it rises to about 16° by itself. If not, replace the spring |
+| Tilt motor heat | hold 1.5 N·m for an hour in the real bracket, warm room | stays below its limits, head doesn't sag |
+| Break wire | break the pins with the power off, stand the head back up, power on | SEAT stays open, robot won't enable |
 | Broken neck | break the pins, then try to enable | robot reports it and refuses until the pins are replaced |
 | Damping before the power cut | same load, Kp 0, speed 0, Kd 5 for 1.0 s, then cut | expected about 0.2 rad/s while powered |
 | `limit_torque` (0x700B) = 1.5 | in operation-control mode, push the output on a scale | never above 1.5 N·m |

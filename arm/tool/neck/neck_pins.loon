@@ -52,10 +52,12 @@
   [difference [at-hot -4.0 [cylinder 1.35 5.0]]]]]
 
 ;; Disc + skirt + claws, with the lug cavity, spigot bore, latch bore, button bore and pin holes
-[let claws [circular-pattern 0 0 0 0 0 1 3 360 [wedge 24.6 28.6 -10.0 1.4 0.0 40.0]]]
-[let relief [circular-pattern 0 0 0 0 0 1 3 360 [wedge 24.0 28.9 -9.2 1.0 4.0 36.0]]]
-[let disc [pipe [translate 0 0 -10.0 [cylinder 30.0 10.0]]
-  [difference [translate 0 0 -11.0 [cylinder 28.4 5.0]]]
+;; Claws 3.0 thick under 3.0 lugs, 0.6 round at the root, for 1.2 kN on one claw (neck_claw.mjs). The wall grew inwards, so arm tools can't enter and this head plate can't lock into an arm chuk
+[let claws [circular-pattern 0 0 0 0 0 1 3 360 [union [wedge 23.9 27.8 -12.95 3.0 0.0 40.0]
+  [difference [translate 0 0 -9.35 [torus 27.0 0.6]] [wedge 27.0 27.8 -10.05 0.7 0.0 40.0]]]]]
+[let relief [circular-pattern 0 0 0 0 0 1 3 360 [wedge 23.3 27.2 -10.3 1.0 4.0 36.0]]]
+[let disc [pipe [translate 0 0 -12.95 [cylinder 30.0 12.95]]
+  [difference [translate 0 0 -13.95 [cylinder 27.6 7.95]]]
   [difference [translate 0 0 -7.0 [cylinder 8.02 2.5]]]
   [difference [pin-at 20.0 R_OUT -7.0 [cylinder 1.55 6.0]]]
   [difference [rotate 0 0 20.0 [translate 20.5 0 -3.0 [rotate 0 90 0 [cylinder 2.05 11.5]]]]]
@@ -84,9 +86,11 @@
 [let tab [translate 11.0 -4.5 0.0 [cube 24.5 9.0 6.5]]]
 [let flange [union [tube 34.0 38.0 0.0 6.5] [circular-pattern 0 0 0 0 0 1 4 360 [rotate 0 0 [- 45.0 CLOCK] tab]]]]
 [let torc [translate 0 0 17.0 [cylinder 20.0 9.0]]]
-;; Head plate (dock half of the head), seated, with the raised 48V pad: gold on an insulating ridge
-[let plate [union [translate 0 0 -11.0 [cylinder 24.0 5.0]] [union [translate 0 0 -6.5 [cylinder 7.95 1.9]]
-  [circular-pattern 0 0 0 0 0 1 3 360 [wedge 23.5 28.1 -7.85 1.65 0.0 40.0]]]]]
+;; Head plate (dock half of the head), seated, with the raised 48V pad: gold on an insulating ridge. Its rim carries the neck's bearing housing
+[let lugs [circular-pattern 0 0 0 0 0 1 3 360 [union [wedge 22.8 27.3 -9.2 3.0 0.0 40.0]
+  [difference [translate 0 0 -9.7 [torus 23.8 0.5]] [wedge 22.8 23.8 -9.7 0.6 0.0 40.0]]]]]
+[let rim [translate 0 0 -16.0 [cylinder 29.5 2.8]]]
+[let plate [union [union rim [translate 0 0 -16.0 [cylinder 23.3 10.0]]] [union [translate 0 0 -6.5 [cylinder 7.95 1.9]] lugs]]]
 [let ridge [wedge 17.4 19.6 -6.0 1.6 125.0 156.0]]
 [let hot-pad [wedge 17.4 19.6 -4.4 0.54 125.0 156.0]]
 

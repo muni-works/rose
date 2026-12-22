@@ -21,7 +21,7 @@ if (mode === 'sweep') {
   const [option, tilts = '-20,-10,0,10,20,30,40,45', yaws = '-57,-38,-19,0,19,38,57', pack = '0'] = rest
   const nums = s => s.split(',').map(Number)
   const parts = '12'.includes(option) ? ['housing', 'bearings', 'tube', 'post', 'arms', 'idler', 'springs', 'brake', 'yaw_plug', 'tilt_plug', 'harness', 'tilt_wires', 'tether', 'seat_contacts', 'wire_slack', 'yaw_pads', 'tilt_pads'] : ['low_post', 'high_post']
-  const names = ['head_plate', 'pocket', 'collar', 'torso_neck', 'tilt_motor', 'yaw_motor', ...parts, 'skull', 'battery', 'nogn', 'bulkhead', 'speaker', ...(option === '2' ? ['bellows'] : [])]
+  const names = ['head_plate', 'chuk', 'pocket', 'collar', 'torso_neck', 'tilt_motor', 'yaw_motor', ...parts, 'skull', 'battery', 'nogn', 'bulkhead', 'speaker', ...(option === '2' ? ['bellows'] : [])]
   // blocks standing for a bolted joint, and skul's own speaker in its own shell
   const joined = new Set(['low_post / tilt_motor', 'high_post / tilt_motor', 'head_plate / yaw_motor', 'high_post / skull', 'high_post / yaw_motor', 'low_post / yaw_motor', 'skull / speaker',
     'arms / skull', 'harness / tilt_wires', 'head_plate / housing', 'tether / tube', 'post / seat_contacts', 'seat_contacts / tube', 'post / tether', 'post / tilt_pads', 'tube / yaw_pads'])
@@ -31,7 +31,7 @@ if (mode === 'sweep') {
     writeFileSync(loon, set({ OPTION: option, PITCH: p, YAW: y, PACK: pack }) + asm(names.map(n => [n, n.replace('_', '-'), 'a'])))
     await run(VCAD, ['export', loon, doc])
     sums[i] = treeSum(doc)
-    const r = JSON.parse(await run(CLASH, ['--step', '1', '--half', '160', '--cell', '2', '--fixed', 'head_plate,pocket,collar,torso_neck', doc], [1]))
+    const r = JSON.parse(await run(CLASH, ['--step', '1', '--half', '160', '--cell', '2', '--fixed', 'head_plate,chuk,pocket,collar,torso_neck', doc], [1]))
     for (const c of r.clashes) (seen[`${c.a} / ${c.b}`] ??= []).push([p, y, c.mm3, c.min, c.max])
   })
   await Promise.all([0, 1, 2].map(async () => { while (todo.length) await todo.shift()() }))

@@ -26,8 +26,8 @@ for (const T of [14, 4, 2, 1.5]) console.log(`powered, motor limit ${T} N m: ${N
 for (const [d, D] of [[1.6, 20], [1.8, 22], [2, 24]]) { const n = 206000 * d ** 4 / (67.9 * D * K * 500); const M = K * 500 * worst; console.log(`wire ${d}, mean dia ${D}: ${n.toFixed(1)} coils, ${(n * d + d).toFixed(1)} mm long, ${(32 * M / (Math.PI * d ** 3) * 1.1).toFixed(0)} MPa`) }
 // Turn motor: head at 45 down, body on its side. EL05 holds 1.1 N m
 console.log(`turn motor, robot on its side: ${f(gravity(HEAVY, 45))} N m; body leaning 45: ${f(gravity(HEAVY, 45) * Math.SQRT1_2)}`)
-// Knock: force at the centre of mass (z 121) or low on the head (z 45). Claw plane z -51, claws yield at 33 N m. Post joint z 0.
-const CLAW = 33, SEAM = -0.027, SEAT = -0.057, CLAWS = -0.051, JOINT = 0.0045 // skul z of each plane (m); torso z = skul z + 563 mm
+// Knock: force at the centre of mass (z 121) or low on the head (z 45). Contact face z -56, claws yield at 33 N m. Post joint z 0.
+const CLAW = 33, SEAM = -0.027, SEAT = -0.062, CLAWS = -0.056, JOINT = 0.0045 // skul z of each plane (m); torso z = skul z + 563 mm
 const HITS = [['at its centre', 0.121], ['low on the head', 0.045]], W = HEAVY * g
 console.log(`knock on the claws: ${f(W * (0.121 - CLAWS))} N m per g, 6061 claws yield at ${f(CLAW / (W * (0.121 - CLAWS)), 1)} g`)
 // Shear pins: 6 radial pins, 1.6 mm, 1100-H14 aluminium, single shear at r 21.4 mm (30 deg cone). A side knock loads them along the neck axis.
