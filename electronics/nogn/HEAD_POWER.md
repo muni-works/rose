@@ -225,7 +225,7 @@ Calculated, not measured. For hart's battery swap list, gryp's plug and skul's s
   - **The latch chip's supply:** `D22` and `D24` block, two diodes in series.
   - **Leakage:** `Q78` lets 100 µA through hot, and the 22k at `SW_MID` keep that at about 2 V **[C]**.
   - **Tested at every start:** `Q78` by `Q1Probe`, `Q3` by `V12` under 3 V while 48 V is held off (`q3_opens()`). **Both only in the models, nothing on a chip.** Condition from the audit through hart, for heads with a cell. **Before a head with a cell: a bench test with each of the two shorted,** [BENCH.md](BENCH.md) row 137. A condition on hart's side too (rose#221).
-  - **Neck switches read differently by hart's contacts and nerv: no start, nothing more.** hart's output stays on, so a walking robot can sit down (hart, 2026-12-22).
+  - **Neck switches read differently by hart's contacts and nerv: no start, nothing more.** nerv sends "both seat wires good" in `0x013`, byte 4 bit 5 (`0f94e872` on #50): 1 only if it has just read both in their window. A missing or old message counts as 0. hart's output stays on, so a walking robot can sit down (hart, 2026-12-22).
 - **USB-C:** `Q19` and `D44` both have to fail.
 - So: no bare contacts on the head's half, a sleeve on the wires, and nobody touches the contacts while the head is on.
 
