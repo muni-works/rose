@@ -33,6 +33,10 @@ All three motors:
 | Hip yaw, waist | RS02 | 2 N.m | **2.5 N.m** |
 | Ankle pitch and roll | two RS00 through rods | 2 N.m | **1.5 N.m each** |
 
+**How, with lymb's drum (100 mm radius, `arm/build/BRAKE-TEST.md`), motor unpowered and its input open:** no weight on the cord. Pull it with a luggage scale in line with the cord, slowly: 5 cm of cord a second is 0.5 rad/s, stay well below 1.5. Note the pull at which it starts, and the pull that keeps it moving. Both ways round, at eight positions of the output, three times each. **N.m = newtons x 0.1,** so 2.5 N.m is 25 N or 2.5 kg on the scale. lymb needs the second value too, to take friction out of the brake test.
+
+**Don't expect the 2.5 from an RS02:** its no-load current of 0.5 A is worth about 0.6 N.m (lymb, a hint from the data sheet, at full speed and with power). **The sit depends mostly on the hip roll and ankle roll, and those are RS06 and RS00,** so an RS02 alone can't answer it.
+
 - **The pass limit has a quarter on top** for wear, temperature and spread between motors. That quarter is a guess, so measure more than one motor of each type if there is one.
 - **Ankles:** the two motors share the load, and as drawn the rods pass on 0.82 of their torque. So 1.5 N.m each gives about 2.5 at the joint.
 - **Below the pass limit but above 2 N.m** (1.2 at each ankle motor): don't decide by feel. Rerun the squat with the measured numbers.

@@ -16,10 +16,20 @@
 ## What clashes, whatever the battery's version
 1. **Shoulder motors.** They tilt by 10 degrees, so the lower edge of the back comes to y 53.0 (lymb, from the maker's drawing), not 58 as the old plan's straight boxes said. It goes through the rail, 1 mm into the blower's box, and leaves 1.0 mm to the pack on the right. A motor that can get hot shouldn't sit that close to the cells.
    - **3 mm further out on each side:** 4 mm to the pack, 2 to the blower, and the rail still needs an opening.
-   - **6 mm further out:** 7 mm to the pack, and the rail can stay closed.
+   - **7 mm further out:** 8 mm to the pack, and the rail can stay closed: 2.0 mm drawn, 1.2 left with the tolerances. At 6 mm only 0.3 is left, so that needs a shallow pocket in the rail (found by lymb).
    - Both show from the front. Moving the pack to the left doesn't help: only 5 mm lie between it and the blower.
 2. **Blower against nerv's waist plug:** 4 mm in the same place. E's pack sits 15 mm further back than in the old plan and pushed everything together lengthwise.
 3. **The frame hasn't followed the pack.** The front plate now stands at x 28 to 30, but the strip over the pack and the brake board are still drawn at the old place, so the plate runs into the board and nerv's upper plugs into the strip. Moved back with the plate, the strip runs into the first two capacitors by 11 mm at most. So frame and brake board need one new drawing together.
+
+## Would another battery help? (sizes and times from hart, rough)
+| Layout | Outside, wide x deep | Here |
+|---|---|---|
+| Same 12 cells, 3 rows of 4 | 104 x 65 | fits between the rails (110), but then blower and pack plug lose their place beside it. In front of it they need about 17 to 21 mm, which uses up the 18 saved |
+| The same with 5 mm barriers | 122 x 74 | **no,** wider than the space between the rails |
+| 12 smaller cells | 72 x 74 | fits. Walking about 11 minutes instead of 23, with aged cells about 3 instead of 12 |
+| Two layers | 82 x 46 x about 200 high | no, about 80 mm too tall |
+
+So a deeper chest is the better way, if Cam agrees.
 
 ## The extra requests
 | Request | Result |

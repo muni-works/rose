@@ -101,7 +101,7 @@ export const gaps = () => {
     for (let u = 0; u <= 40; u++) for (let v = 0; v <= N; v++) for (let w = 0; w <= 60; w++) {
       m = Math.min(m, motorGap(x0 + (x1 - x0) * u / 40, y0 + (y1 - y0) * v / N, z0 + (z1 - z0) * w / 60))
     }
-    if (!/rail|plate$|strip/.test(a.n) || /resistor/.test(a.n)) out.push({ a: a.n, b: 'shoulder motor', gap: m, tol: a.tol + .5, left: m - a.tol - .5 })
+    if (!/plate$|strip/.test(a.n)) out.push({ a: a.n, b: 'shoulder motor', gap: m, tol: a.tol + .5, left: m - a.tol - .5 })
   })
   return out.sort((p, q) => p.left - q.left)
 }
