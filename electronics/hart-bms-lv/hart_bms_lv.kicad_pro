@@ -13,7 +13,7 @@
         "min_clearance": 0.09,
         "min_copper_edge_clearance": 0.3,
         "min_hole_clearance": 0.09,
-        "min_hole_to_hole": 0.15,
+        "min_hole_to_hole": 0.25,
         "min_through_hole_diameter": 0.2,
         "min_track_width": 0.09,
         "min_via_annular_width": 0.1,
@@ -53,6 +53,62 @@
         "via_diameter": 0.4,
         "via_drill": 0.2,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.4,
+        "microvia_drill": 0.2,
+        "name": "POWER",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "line_style": 0,
+        "microvia_diameter": 0.4,
+        "microvia_drill": 0.2,
+        "name": "CHARGE",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.4,
+        "via_diameter": 0.5,
+        "via_drill": 0.25,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.09,
+        "line_style": 0,
+        "microvia_diameter": 0.4,
+        "microvia_drill": 0.2,
+        "name": "RETURN",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.09,
+        "line_style": 0,
+        "microvia_diameter": 0.4,
+        "microvia_drill": 0.2,
+        "name": "KELVIN",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.15,
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
       }
     ],
     "meta": {
@@ -60,7 +116,92 @@
     },
     "net_colors": null,
     "netclass_assignments": null,
-    "netclass_patterns": []
+    "netclass_patterns": [
+      {
+        "netclass": "POWER",
+        "pattern": "CELL_P"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "B_FUSED"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "B_PROT"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "FET_MID"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "VBAT_OUT"
+      },
+      {
+        "netclass": "CHARGE",
+        "pattern": "PACK_CHG"
+      },
+      {
+        "netclass": "CHARGE",
+        "pattern": "CHG_VBUS_F"
+      },
+      {
+        "netclass": "CHARGE",
+        "pattern": "CHG_SW1"
+      },
+      {
+        "netclass": "CHARGE",
+        "pattern": "CHG_SW2"
+      },
+      {
+        "netclass": "CHARGE",
+        "pattern": "CHG_VSYS"
+      },
+      {
+        "netclass": "CHARGE",
+        "pattern": "CHG_BAT"
+      },
+      {
+        "netclass": "CHARGE",
+        "pattern": "SFH_HTR"
+      },
+      {
+        "netclass": "RETURN",
+        "pattern": "B_NEG"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "AFE_SRP"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "AFE_SRN"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "CHG_ACP"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "CHG_ACN"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "CHG_SRP_S"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "CHG_SRN_S"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "CHG_SRP_PIN"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "CHG_SRN_PIN"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {

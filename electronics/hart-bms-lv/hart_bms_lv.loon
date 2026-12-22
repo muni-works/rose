@@ -537,8 +537,19 @@
 ;; ============================================================================
 ;; 4-layer 1.6 mm FR-4: F.Cu (sig/pwr) / In1.Cu (GND) / In2.Cu (sig + high-current pours) / B.Cu (sig/pwr)
 [EcadBoard 0.0 0.0 66.0 20.0 1.0 1.6 4.0]
-;; TO DO before the next layout: net classes for the 20 A nets and the sense lines, as on hart-bms-hv. Without them a DRC doesn't count (audit).
-[EcadRules 0.09 0.09 0.40 0.20 0.30 0.15]
+;; Last value: hole edge to hole edge. JLCPCB's minimum for vias is 0.20 mm.
+[EcadRules 0.09 0.09 0.40 0.20 0.30 0.25]
+;; Net classes [name track clearance via-dia via-drill]. The big currents run in pours; the width here is for any track the router adds. 0.2 and 0.15 mm
+;; are our own choice for at most 21 V. GND is also the ground of the 0.4 mm-pitch chips, so it stays in the default class and gets its width from
+;; the pours, checked by `./build.sh width`.
+[EcadClass "POWER"   0.50 0.20 0.60 0.30]
+[EcadClass "CHARGE"  0.40 0.15 0.50 0.25]
+[EcadClass "RETURN"  0.20 0.09 0.40 0.20]
+[EcadClass "KELVIN"  0.15 0.09 0.40 0.20]
+[map [fn [n] [EcadInClass n "POWER"]] #["CELL_P" "B_FUSED" "B_PROT" "FET_MID" "VBAT_OUT"]]
+[map [fn [n] [EcadInClass n "CHARGE"]] #["PACK_CHG" "CHG_VBUS_F" "CHG_SW1" "CHG_SW2" "CHG_VSYS" "CHG_BAT" "SFH_HTR"]]
+[map [fn [n] [EcadInClass n "RETURN"]] #["B_NEG"]]
+[map [fn [n] [EcadInClass n "KELVIN"]] #["AFE_SRP" "AFE_SRN" "CHG_ACP" "CHG_ACN" "CHG_SRP_S" "CHG_SRN_S" "CHG_SRP_PIN" "CHG_SRN_PIN"]]
 ;; What every power net has to carry, checked by `./build.sh width`: net, amps, then the pads that must be joined by
 ;; copper wide enough for it (IPC-2221, 30 K). Pack path: what a 15 A F1 may pass for hours. Charge line: 6.3 A, what
 ;; its 3.15 A fuse may pass for 2 minutes. The converter's figures are estimates.
