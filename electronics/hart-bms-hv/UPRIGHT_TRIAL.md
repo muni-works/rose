@@ -4,7 +4,12 @@
 
 **Out of date since the evening of 2026-12-22:** the 33 A stop, the heartbeat, the 3.3 V watch and the storage change add 57 parts to the drawing. One of them, `C103`, is 5 mm high and doesn't fit under the 4.1 mm of the front. It has to be placed again; the figures below are without them.
 
-**Result: they do.** All 358 parts of the mini's version fit on 80 × 74 mm with parts on both sides. Front 61 % full, back 27 %. KiCad 10.0.9 finds no overlapping parts, no shorts, and no pads of two parts closer than 0.5 mm where the 48 V rule asks for it. **Third version, same day** (cells' plus lead moved, turn-off transistors at the gates). The second one had soldered leads instead of the M5 lugs, which are too tall, and three spots corrected by hand.
+**Cam's choice (Coordinator, evening of 2026-12-22): the pack with barriers, 95 × 97.5 × 122 mm outside,** 92 × 94.5 mm inside, 5 mm between the cells. Shoulders go out about 10 mm each. **The outer size isn't locked yet:** rose draws the whole robot first, for Cam's yes on the proportions. After that the board gets placed again.
+- **More room for the board:** about 89 × 91 mm instead of 80 × 74, so about a third more area for the 57 new parts (by hand, nothing placed).
+- **Everything about cells and leads below was worked out for the pack without barriers.** The lead points in particular have to be found again.
+- **A barrier makes it harder for one bad cell to set off the next, it doesn't rule it out.** The gas test stays.
+
+**Result of the trial without barriers: they do.** All 358 parts of the mini's version fit on 80 × 74 mm with parts on both sides. Front 61 % full, back 27 %. KiCad 10.0.9 finds no overlapping parts, no shorts, and no pads of two parts closer than 0.5 mm where the 48 V rule asks for it. **Third version, same day** (cells' plus lead moved, turn-off transistors at the gates). The second one had soldered leads instead of the M5 lugs, which are too tall, and three spots corrected by hand.
 
 **Mistake in the first version, corrected here:** all four transistors were turned the wrong way, their source leads facing away from the bars. **The "short current path" reported with it was wrong, don't use it.** Now the sources sit at their bars and the drains face each other in the middle.
 
@@ -56,7 +61,7 @@ That leaves about 4 mm for the plate against hot gas, insulation and the heat pa
 - **Both cell leads come down through the plate and through the gas space below the cells,** about 15 mm. **Each in its own tube: steel with an insulating lining, or ceramic, tight at the plate.** A silicone or glass sleeve alone isn't enough (rose). The gas test has to show that plus and minus don't short.
   - minus at the robot's left, 6 mm from the board's side edge and 14 mm from its front edge: a free gap there (rose);
   - plus at the robot's right, 6 mm from the side edge and **28 mm from the front edge,** moved there because a cell stands at the old place.
-- **How the cells stand (proposal to rose):** four rows of three, staggered. The cell is up to 21.55 mm thick; with sleeve and a little room for swelling I plan **22.0 mm from centre to centre at the least.** Spread over the spare width, 23.6 mm within a row and 18.6 mm from row to row, the block is 81 × 77.6 mm. With 0.5 mm of insulation on each wall and 1 mm of tolerance: **80 mm of depth inside, 83 outside,** 3 more than today. **rose's check (2026-12-22): it doesn't fit the chest Cam picked (E).** 86 × 83 mm needs 4 mm more depth so that nothing touches, 8 with room to crush; with a barrier 20 to 24. **Cam chooses the size, and until then the board isn't placed again.** Height is fixed at 122 mm.
+- **How the cells stand (proposal to rose):** four rows of three, staggered. The cell is up to 21.55 mm thick; with sleeve and a little room for swelling I plan **22.0 mm from centre to centre at the least.** Spread over the spare width, 23.6 mm within a row and 18.6 mm from row to row, the block is 81 × 77.6 mm. With 0.5 mm of insulation on each wall and 1 mm of tolerance: **80 mm of depth inside, 83 outside,** 3 more than today. **rose's check (2026-12-22): it doesn't fit the chest Cam picked (E).** 86 × 83 mm needs 4 mm more depth so that nothing touches, 8 with room to crush; with a barrier 20 to 24. **Decided since: the pack with barriers, see the top.** Height is fixed at 122 mm.
 - **Other layouts, rough, by hand,** outside, without barrier. Walking at 11 A to the voltage limit, 33 V version, new / aged:
 
   | | width × depth × height | walking | |
