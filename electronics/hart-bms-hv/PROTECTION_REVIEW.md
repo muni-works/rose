@@ -217,6 +217,10 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
     1. The source stays off, also when the 48 V goes away and comes back, and also after nogn's ten-returns-an-hour rule.
     2. 18.5 V is the worst case over tolerances, cold and hot included. Above 19 V it goes back to the Coordinator.
     3. `Q15` is tested at every start before 48 V is let in.
+  - **Open on the exception (nogn, 2026-12-22), Coordinator decides:**
+    - **48 V away for more than 10 s and back:** `Q44` may close onto the fault once more, at most ten times an hour. multisim's highest value is 13.8 V, but with everything empty at the start. Proposed: not counted as a retry if the contact stays under 15 V in every corner, with the pack's voltage already there and its FETs on and off, and the source cuts itself off again each time.
+    - **Under 15 V isn't harmless by itself:** a full pack is at 12.45 V, so current can flow into it. Proposed limit per closing: 5 A, or less than 0.1 s above it, so the pack's own charge stops aren't needed.
+    - **`Q15` isn't tested when 48 V comes back while the head runs on the pack.** Condition 3 doesn't cover that yet.
   - **Why the exception is harmless here:** the 1 ms limit is there because a supply that keeps feeding overheats `D1`. nogn's case (`Q1` and `Q15` both shorted) peaks at 18.5 V and stays above 15 V for 1.4 ms at a 0.3 W load (multisim). That is well under 1 mJ per 10 µF; `D1` takes about 0.6 J in 1 ms. `C17` (25 V), the charger's pins and `Q14` (30 V) allow the voltage. With our FETs off, `Q1` keeps it from the cells; with them on, the contact is above 15 V for 9 µs.
 - The pack doesn't send data yet, so none of this is tested.
 
