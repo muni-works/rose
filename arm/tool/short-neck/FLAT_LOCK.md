@@ -91,10 +91,14 @@ audit says yes for the first robot on the bench, and looks at it again before it
 
 If the balls don't fit, audit gets told before anything else changes. If 2 can't be done at all, the bolt has to hold the lock itself, and that's a question for Cam.
 
+**Switches for hart's battery**
+- **First heads, without a cell:** none. A and B only go to nerv. Room stays for swapping in switches with a second contact.
+- **Later heads with a cell: A and B each get a second, separate contact for hart. audit still has to agree to the sharing.** They tell the battery whether the head is on a neck, they don't switch it off. Pressed = closed, 0.3 mA at 3.3 V, so contacts made for small signals. No terminal shared with nerv, two separate plugs, and the desk base presses both too.
+
 **Coil (requirements, none chosen):** fed from both ports, a diode for each, sits in torso or disc. At most 0.05 A at full voltage, pulls in at 27 V at the latest, lets go between 10 and 5 V. A diode across it.
 
 ## Not solved
-- Whether hart's battery needs switches of its own.
+- Whether nogn's board still needs to read switches A and B in the first heads.
 - Whether these three ideas fit, with real parts.
 - The maker's own rating for the bearing.
 - The plug's wires within r 33, with a real plug.
