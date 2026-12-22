@@ -18,7 +18,7 @@ struct Opt {
     step: f64, run: String, on: f64, load: f64, tvs: f64, slow_at: String, open: String, count: Option<f64>, vth: f64, fw: f64, extra: f64, leak: f64, hv: bool, level: f64, nf: usize, esl: f64, aq: f64, acc: f64, pull: f64, vfd1: f64, dv: f64, dr: f64, dl: f64, dn: f64, hw: [f64; 5], hwh: f64, cj: f64, dcl: bool, afe: bool, u10: [f64; 2], pump: f64, vgr: f64, b54: f64, ro: f64, lead: f64, old: String, charge: f64, drop: bool, fade: [f64; 5], q40g: f64, mon: [f64; 3], up: f64, s33: std::cell::Cell<usize>, dc: f64, mis: f64, v33: f64, q7: bool, set: BTreeMap<String, f64>, trace: Option<(f64, f64, f64)>,
 }
 
-struct Fet { id: usize, body: usize, d: String, s: String, g: String, soa: Recorder, e: f64, i: f64, v: f64, vlin: f64, w: f64, t_lin: f64, foster: [f64; 5], hot: f64, vgs: (f64, f64), ea: f64, kind: u8, log: Vec<[f64; 4]>, top: f64 }
+struct Fet { id: usize, body: usize, d: String, s: String, g: String, soa: Recorder, e: f64, i: f64, v: f64, vlin: f64, w: f64, t_lin: f64, foster: [f64; 5], hot: f64, vgs: (f64, f64), ea: f64, kind: u8, log: Vec<[f64; 5]>, top: f64 }
 
 /// Single-pulse Zth(jc) of IPT015N10N5 (maximum curve, diagram 4) as five RC stages.
 const ZTH: [(f64, f64); 5] = [(4.4e-3, 3e-6), (10e-3, 30e-6), (40e-3, 300e-6), (150e-3, 3e-3), (195e-3, 30e-3)];
@@ -46,12 +46,28 @@ fn soa_7() -> Vec<SoaLine> {
          l(1e-4, &[(0.1, 1600.), (3.5, 1600.), (13., 430.), (100., 7.5)]), l(1e-3, &[(0.1, 950.), (2., 950.), (4.7, 430.), (100., 0.12)])]
 }
 
+/// The other counts, each on its own (audit, 2026-12-22): the worst real time window of 0.1 us and more (the rule of nerv's programs; under 1 us the 1 us line holds, the chart has none faster),
+/// the running count (all energy so far at the present power) with its pulse never longer than the time since VDS passed 2 V, and where the uncapped one is highest: [share, A, V, J, us since then, equivalent pulse us].
+/// window: only while over 1 % of the peak current flows. tail: also up to 15 us after it has fallen under 5 A, where nerv's programs stop. A window over the dead time after that says nothing: the energy is averaged over a time without current.
+struct Counts { window: (f64, f64, f64), tail: f64, capped: f64, running: [f64; 6] }
+fn counts(log: &[[f64; 5]], from: f64, kind: u8, tj: f64) -> Counts {
+    let l = lines(kind); let cold = (175.0 - tj) / 150.0; let mut c = Counts { window: (0.0, 0.0, 0.0), tail: 0.0, capped: 0.0, running: [0.0; 6] }; let m = log.len(); if m < 3 { return c }
+    let share = |i: f64, v: f64, t: f64| i / vcad_ecad_sim::circuit::margin::soa_current(&l, v, t.max(1e-6)) / cold;
+    let amps: Vec<f64> = log.windows(2).map(|q| { let de = q[1][1] - q[0][1]; if q[1][0] < from || de <= 0.0 { 0.0 } else { de / (q[1][0] - q[0][0]).max(1e-12) / ((q[1][2] - q[0][2]) / de).max(0.1) } }).collect(); let top = amps.iter().copied().fold(0.0, f64::max);
+    let end = |x: f64| amps.iter().rposition(|i| *i > x).map_or(0.0, |j| log[j + 1][0]); let (flow, gone) = (end(0.01 * top), end(5.0) + 15e-6);
+    let first = log.iter().position(|q| q[0] >= from).unwrap_or(0).saturating_sub(1); let last = log.iter().rposition(|q| q[0] <= gone.max(flow)).unwrap_or(0); let k = (last.saturating_sub(first) / 1500).max(1);
+    for a in (first..last).step_by(k) { for b in (a + 1..=last).step_by(k) { let w = log[b][0] - log[a][0]; if w < 0.1e-6 { continue } let p = (log[b][1] - log[a][1]) / w; if p < 10.0 { continue } let v = ((log[b][4] - log[a][4]) / w).max(5.0); let x = share(p / v, v, w); c.tail = c.tail.max(x); if log[b][0] <= flow + 1e-9 && x > c.window.0 { c.window = (x, w, log[a][0] - from); } } }
+    for q in log.windows(2) { let (h, de) = (q[1][0] - q[0][0], q[1][1] - q[0][1]); let p = de / h.max(1e-12); if q[1][0] < from || p < 1.0 { continue } let v = ((q[1][2] - q[0][2]) / de.max(1e-15)).max(0.1); let (i, long, real) = (p / v, q[1][1] / p, q[1][0] - from);
+        c.capped = c.capped.max(share(i, v, long.min(real))); let x = share(i, v, long); if x > c.running[0] { c.running = [x, i, v, q[1][1], real * 1e6, long * 1e6]; } }
+    c
+}
+
 /// Share of the safe area, the same rule as run=lv: the highest current and power as one rectangular pulse that holds all the energy, at the voltage P / I, against the chart scaled for the start temperature.
 /// Then the same for what is left once the power has fallen to 1/2, 1/5 ... of its peak, starting from the hottest junction so far. And the highest current of any instant against the 1 us line.
 /// Returns the share and the pulse length it came from. The engine's running pulse is printed beside it; it counts all energy so far at the present power, which calls a few ampere left after a big pulse a very long one.
-fn pulses(log: &[[f64; 4]], top: f64, kind: u8, tj: f64, hot: f64) -> (f64, f64) {
+fn pulses(log: &[[f64; 5]], top: f64, kind: u8, tj: f64, hot: f64) -> (f64, f64) {
     let l = lines(kind); let cold = (175.0 - tj) / 150.0; let warm = ((175.0 - tj - hot) / 150.0).max(1e-3);
-    let mut worst = (top / cold, 0.0);
+    let _ = top; let mut worst = (0.0, 0.0);
     let p: Vec<f64> = log.windows(2).map(|w| (w[1][1] - w[0][1]) / (w[1][0] - w[0][0]).max(1e-12)).collect();
     let peak = p.iter().copied().fold(0.0, f64::max);
     for k in [1.0, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01] {
@@ -311,7 +327,7 @@ impl Sim {
             f.soa.push(Sample { t: self.t, dt: h, v: vds.abs(), i, p: w.max(0.0) });
             if vds.abs() < 100.0 { f.top = f.top.max(i.max(0.0) / vcad_ecad_sim::circuit::margin::soa_current(&lines(f.kind), vds.abs().max(0.1), 1e-6)); } else { f.top = f64::INFINITY; }
             // Every 50 ns: time, energy so far, energy times voltage so far.
-            { let e = f.log.last().map_or([self.t, 0.0, 0.0, 0.0], |x| *x); let (de, dv) = (w.max(0.0) * h, w.max(0.0) * h * vds.abs()); if f.log.is_empty() || self.t - e[3] >= 50e-9 { f.log.push([self.t, e[1] + de, e[2] + dv, self.t]); } else { let l = f.log.last_mut().unwrap(); *l = [self.t, e[1] + de, e[2] + dv, e[3]]; } }
+            { let e = f.log.last().map_or([self.t, 0.0, 0.0, 0.0, 0.0], |x| *x); let (de, dv) = (w.max(0.0) * h, w.max(0.0) * h * vds.abs()); if f.log.is_empty() || self.t - e[3] >= 50e-9 { f.log.push([self.t, e[1] + de, e[2] + dv, self.t, e[4] + vds.abs() * h]); } else { let l = f.log.last_mut().unwrap(); *l = [self.t, e[1] + de, e[2] + dv, e[3], e[4] + vds.abs() * h]; } }
             f.i = f.i.max(i.abs()); f.v = f.v.max(vds); f.w = f.w.max(w);
             f.vgs = (f.vgs.0.min(vgs), f.vgs.1.max(vgs));
             if vds > if f.kind == 1 { 140.0 } else { 90.0 } && av > 0.1 { f.ea += vds * av * h; }
@@ -417,12 +433,13 @@ impl Sim {
         let mut lim = |part: &str, what: &str, x: f64, max: f64| if !(x <= max) { bad.push(format!("FAIL {part}: {what} {x:.2}, limit {max}")) };
         for (n, f) in &self.fets {
             let s = f.soa.margin(n, &rating(f.kind), 0.1, &[], false, None).value.unwrap_or(f64::NAN) / derate;
-            let run = s; let (s, at) = pulses(&f.log, f.top, f.kind, self.tj, f.hot);
+            let run = s; let (one, at) = pulses(&f.log, f.top, f.kind, self.tj, f.hot); let peak = f.top / ((175.0 - self.tj) / 150.0);
+            let from = f.log.windows(2).find(|q| (q[1][4] - q[0][4]) / (q[1][0] - q[0][0]).max(1e-12) > 2.0).map_or(f64::INFINITY, |q| q[0][0]); let c = counts(&f.log, from, f.kind, self.tj); let s = peak.max(one).max(c.window.0).max(c.tail); // audit, 2026-12-22: the window with 15 us of tail decides
             lim(n, "share of the limit curve", s, 0.7);
             lim(n, "VDS", f.v, 90.0);
             lim(n, "VGS", f.vgs.1.max(-f.vgs.0), 20.0);
             lim(n, "junction C", self.tj + f.hot, 175.0);
-            println!("  {n}: peak {:5.0} A, {:5.0} A while VDS > 2 V, VDS {:5.1} V, {:7.4} J, {:6.0} W, half on {:6.2} us, SOA {s:5.2} (over {:.1} us; running pulse {run:.2}), junction {:4.0} C, VGS {:5.1} to {:4.1} V{}", f.i, f.vlin, f.v, f.e, f.w, f.t_lin * 1e6, at * 1e6, self.tj + f.hot, f.vgs.0, f.vgs.1, if f.ea > 0.0 { format!(", AVALANCHE {:.3} J", f.ea) } else { String::new() });
+            println!("  {n}: peak {:5.0} A, {:5.0} A while VDS > 2 V, VDS {:5.1} V, {:7.4} J, {:6.0} W, half on {:6.2} us, share {s:5.2} = highest of: peak current {peak:.2}, one pulse {one:.2} (over {:.1} us), worst window {:.2} ({:.2} us long, {:.2} us after VDS passed 2 V; {:.2} with 15 us of tail); running, capped {:.2}, uncapped {:.2} ({run:.2}) at {:.1} A {:.1} V {:.4} J {:.2} us after 2 V as a pulse of {:.0} us; junction {:4.0} C, VGS {:5.1} to {:4.1} V{}", f.i, f.vlin, f.v, f.e, f.w, f.t_lin * 1e6, at * 1e6, c.window.0, c.window.1 * 1e6, c.window.2 * 1e6, c.tail, c.capped, c.running[0], c.running[1], c.running[2], c.running[3], c.running[4], c.running[5], self.tj + f.hot, f.vgs.0, f.vgs.1, if f.ea > 0.0 { format!(", AVALANCHE {:.3} J", f.ea) } else { String::new() });
         }
         for (n, max) in [(self.u.bat.as_str(), 85.0), (&self.u.chg, 85.0), (&self.u.dsg, 85.0), (&self.u.ld, 85.0), (&self.u.pack, 85.0), (&self.u.buck, 100.0), (&self.u.srp, 2.1), (&self.u.srn, 2.1), (&self.u.ovp_afe, 5.5), (&self.u.ovp_mcu, 5.5), (&self.u.lat_mcu, 5.5)] { match self.b.range(n) { Some((_, b)) => lim(n, "volts", b, max), None => lim(n, "net not found, volts", f64::NAN, max) } }
         for q in &self.bjts { lim(&q.0, "reverse base-emitter V", q.4, 5.0); }
