@@ -96,6 +96,7 @@ Declared in `nogn.loon`. Signals are not routed. Drawings: [front](place/power_s
 | `CHG_VIN` Q19 → F1 | 70 mΩ | 18.9 mΩ | 20 mΩ |
 | `GND` Q2 → J800 | not solved | 0.70 mΩ | 5 mΩ |
 | `GND` U5 → J12 | not solved | 0.51 mΩ | 2 mΩ |
+| `GND` module → U5 | not solved | 0.65 mΩ | 1 mΩ |
 
 Solved **[C]** at 20 °C on a 0.1 mm grid. The sketch has no tracks, so thin tracks carry nothing. These are best cases: signal routing will cut into the pours.
 
@@ -112,7 +113,6 @@ Solved **[C]** at 20 °C on a 0.1 mm grid. The sketch has no tracks, so thin tra
 - **The `GND` pour covers both outer layers,** including the antenna, camera, USB and T1 areas. Those need their own review before routing.
 - **`VSYS_OR` now uses part of In6,** a signal layer, and In3 and In5 carry power over the left half. Whether the signals still route is not known.
 - **The hot FETs sit under the M.2 card.** Clearance and heat there are not checked.
-- **`GND` from the module to `U5`** is not solved yet (target 1 mΩ).
 - **Not sketched:** `VBUS_C`, `VBUS_PD`, `PACK_CHG`, `VBAT` J12 → Q15, the fan and amplifier branches of `+5V`, the new `J800`, and the charging load switch.
 - **Temperature rise** isn't solved, only widths and resistance.
 
