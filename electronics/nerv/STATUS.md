@@ -5,7 +5,7 @@
 - **Pack switching off in the middle of a sit drops the robot,** and no circuit helps: only in the support until hart's warning time is tested on hardware.
 - **No walking without Ethernet** until rose has shown that a step can be finished on CAN targets every 10 ms.
 - **Below 35 V at nerv's plug: not allowed** until bench row 82 has passed, and never with empty or missing cells in the head.
-- **No handovers.** Empty hands during a sit, nobody within 1.5 m of the feet while the motors are enabled (lymb). **With anything in a hand: nobody within 2.5 m of that shoulder, at any arm height** (coordinator 2026-12-22). The stop button's cable becomes 10 m for that.
+- **No handovers.** Empty hands during a sit, nobody within 1.5 m of the feet while the motors are enabled (lymb). **With anything in a hand: nobody within 2.5 m of that shoulder, at any arm height** (coordinator 2026-12-22). The stop button's cable becomes 10 m for that. **The motors only come on after a second step from out there and 5 s of beeps,** see "Two-step start" in `FIRMWARE.md`.
 - **After a head has come off under power: no arming,** also not after a restart, until a person has replaced the 48 V and ground contacts on both halves and confirmed it.
 - **No torc on this brake** before its higher voltage levels are merged (ecto/torc PR #6).
 
@@ -15,6 +15,8 @@
   - **Keep it as it is.** Costs: a stuck light, `U21`, `Q1` or an open `C18` during a run makes the robot fall. The self-test only finds it before the next start.
   - **Two sensors that both have to agree.** Costs: more parts, and one dead sensor would switch the protection off unnoticed until the next self-test. That protection stops about 1.1 kW without end if switch X is stuck on and a resistor touches ground: the rail beside the pack passes 60 °C about a second after that.
 - **Input breaker, new circuit (not drawn): one copy of the fast trip or of the hold stuck on switches the whole robot off while running.** Harmless in the support. Fitting both twice (coordinator 2026-12-22) doubles the parts that can do it.
+- **Two separate brake plugs at nerv** (coordinator 2026-12-22). One plug is accepted only in the support, and only if secured: latch visibly closed, cable fixed beside it, pull test at every assembly. The next layout plans room for both from the start, with the waist plug `J20` moved.
+- **hart's hardware switch-off can cut the whole robot's power by mistake while walking, without warning** (hart `7c4f9408`, drawn, not simulated or audited). Causes: pack sense contacts open for over 0.28 ms, latch switch open for over 30 ms, a broken wire, or one of about ten small parts. It then stays off for about 25 s. **Condition:** shaking test of plug and latch with both signals recorded, no opening longer than a tenth of those times.
 - **Brake board's plus wire opens while running:** nothing brakes until the robot sits. A stumble in those seconds has nowhere to put its energy; how high the bus goes isn't known.
 - **Too much current:** above about 39 A in all, or with several limbs below 15 A each, the pack or nerv's breaker may open before the limb's port (hart, rose). Only torque limits help.
 - **Limb port's timer** must empty between two stumble peaks, and rose's 0.3 s for a stumble must be shown.

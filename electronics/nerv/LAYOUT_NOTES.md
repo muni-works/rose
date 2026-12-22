@@ -95,6 +95,8 @@ Parts with the charger inputs, the plugs that replace what moves out, and 15 (es
 
 **Cover in front** (rose 2026-12-22, planned, nothing made): flat sheet 0.5 to 0.8 mm, UL 94 V-0, on spacers at `H1` to `H4`, about 12 mm above the board; rim down to the board except at the plugs; openings of at most 2 mm over the input transistors and port transistors, a closable one over `J6`. Whether enough air gets through has to be measured. `H1` and `H2` must still touch the frame through their screws.
 
+**PLACEMENT ON HOLD (coordinator, rose 2026-12-22):** chest width and battery position are open again. The outline, the 5 mm at the top, the mounting and the plugs' free space may all change. Everything below about places is from before.
+
 **Clamps pinned near the input (2026-12-22, trial only, without the doubled breaker's parts):** with the 5 mm, all parts find a place with 12 clamps (run 184) and with 10 (runs 191, 192). Only `F1` overlaps `Q1` and `Q2`, still to be solved by hand. 31 to 34 connections are longer than allowed, worst `Y1` to `U7` about 40 mm, `C207` to `U28` 46 mm, `D86` to `L1` 67 mm (192). Not a layout yet.
 
 **Room for the changed input breaker (2026-12-22, trial only, nothing decided):** rose can give **5 mm at the top edge** (`x` = 88.5 to 93.5, in the deeper chest only); `J13` and `J14` move with the edge, 0.25 mm to the skin is left after tolerances. Left edge 1.5 mm at most, right and bottom nothing.
@@ -143,7 +145,9 @@ Parts with the charger inputs, the plugs that replace what moves out, and 15 (es
 - **Second brake plug beside `J17`** (brake 2026-12-22, on paper: two plus contacts, so one open contact doesn't end all braking). Checked against trial 191:
   - An XT30 needs 14.4 x 17 mm of front edge. The only gap is left of `J17`, x 3 to 17. `U33`, `U94`, `RS17` and about 25 small parts would have to leave.
   - **Its solder pins come out under `J20` on the back,** through that plug's pads. So it only fits if `J20` moves, and no other place on that edge is free: right of `J18` the pins of `J15`, `J19` and `J21` come through.
-  - **Alternative, *proposed*:** one locking 2x2 plug in `J17`'s place, two plus and two ground contacts, each with its own wire. Narrower than an XT30 and it can't shake loose. Each contact alone must carry the brake current (19 A for 0.2 s). No part chosen, no sheet read.
+  - **Decided (coordinator 2026-12-22): plan room for two separate plugs from the start and move `J20`.** One or both can then be fitted. Each carries one plus and one ground, 19 A for 0.2 s alone. A clip for the cable right beside each plug, and its seating visible when assembled.
+  - Molex Mega-Fit 76825-0004 is out: 16.8 mm high (brake), 11 mm is the limit in front.
+  - The four brake wires have the same length and size, otherwise brake's contact test misreads them.
 - `J11`/`J12` and `J13`/`J14`: 2.5 mm between the bodies, so they can only be gripped from above and below. The housing has to leave room there.
 - `J17`, `J1`, `J15`, `J19` in front and `J20`, `J4`, `J18` on the back leave over the same edge: room for cable bends on both sides.
 
