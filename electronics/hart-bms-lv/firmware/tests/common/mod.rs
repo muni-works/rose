@@ -4,9 +4,9 @@
 use hart_bms_fw::board::PackVariant;
 use hart_bms_fw::controller::BmsController;
 use hart_bms_fw::hal::{BoardIo, BusError, I2cBus, NorFlash};
-use hart_bms_fw::hdq::crc8_smbus;
+use hart_bms_fw::hdq::{crc8_smbus, HDQ_FRAME_BYTES};
+use hart_bms_fw::heat_latch::STOP_SECTOR;
 use hart_bms_fw::ui::LedBar;
-use hart_bms_fw::w25q32::LOG_PARTITION_BASE;
 use std::collections::HashMap;
 
 pub const AFE: u8 = 0x08;
@@ -269,28 +269,39 @@ impl I2cBus for Sim {
 pub struct Flash {
     mem: Vec<u8>,
     pub erases: usize,
+    pub fail_reads: bool,
+    /// Writes that fail before one works again.
+    pub fail_writes: usize,
 }
 
 impl Flash {
     pub fn new() -> Self {
-        Self { mem: vec![0xFF; 64 * 4096], erases: 0 }
+        Self { mem: vec![0xFF; 65 * 4096], erases: 0, fail_reads: false, fail_writes: 0 }
     }
 }
 
 impl NorFlash for Flash {
     fn erase_sector(&mut self, addr: u32) -> Result<(), BusError> {
-        let off = (addr - LOG_PARTITION_BASE) as usize;
+        let off = (addr - STOP_SECTOR) as usize;
         self.mem[off..off + 4096].fill(0xFF);
         self.erases += 1;
         Ok(())
     }
     fn write_page(&mut self, addr: u32, data: &[u8]) -> Result<(), BusError> {
-        let off = (addr - LOG_PARTITION_BASE) as usize;
-        self.mem[off..off + data.len()].copy_from_slice(data);
+        let off = (addr - STOP_SECTOR) as usize;
+        if self.fail_writes > 0 {
+            self.fail_writes -= 1;
+            return Err(BusError::Timeout);
+        }
+        // NOR flash only clears bits.
+        self.mem[off..off + data.len()].iter_mut().zip(data).for_each(|(m, d)| *m &= d);
         Ok(())
     }
     fn read(&mut self, addr: u32, out: &mut [u8]) -> Result<(), BusError> {
-        let off = (addr - LOG_PARTITION_BASE) as usize;
+        let off = (addr - STOP_SECTOR) as usize;
+        if self.fail_reads {
+            return Err(BusError::Timeout);
+        }
         out.copy_from_slice(&self.mem[off..off + out.len()]);
         Ok(())
     }
@@ -301,12 +312,13 @@ pub struct Io {
     /// An adapter is connected.
     pub chg_ok: bool,
     pub rst_shut: bool,
-    pub last_telem: Option<[u8; 24]>,
+    pub last_telem: Option<[u8; HDQ_FRAME_BYTES]>,
+    pub leds: LedBar,
 }
 
 impl Default for Io {
     fn default() -> Self {
-        Self { btn: false, chg_ok: true, rst_shut: false, last_telem: None }
+        Self { btn: false, chg_ok: true, rst_shut: false, last_telem: None, leds: LedBar::default() }
     }
 }
 
@@ -314,9 +326,9 @@ impl BoardIo for Io {
     fn button_pressed(&self) -> bool { self.btn }
     fn afe_alert_active(&self) -> bool { false }
     fn chg_ok(&self) -> bool { self.chg_ok }
-    fn set_leds(&mut self, _: LedBar) {}
+    fn set_leds(&mut self, bar: LedBar) { self.leds = bar; }
     fn set_afe_rst_shut(&mut self, asserted: bool) { self.rst_shut = asserted; }
-    fn publish_telemetry(&mut self, frame: &[u8; 24]) { self.last_telem = Some(*frame); }
+    fn publish_telemetry(&mut self, frame: &[u8; HDQ_FRAME_BYTES]) { self.last_telem = Some(*frame); }
 }
 
 /// Head pack plus its firmware, on a 1 ms clock.
@@ -335,8 +347,15 @@ impl Rig {
 
     /// Start the firmware. A failed start is the firmware's to handle, so the error is dropped.
     pub fn boot(mut self) -> Self {
-        let _ = self.fw.init(&mut self.sim);
+        let _ = self.fw.init(&mut self.sim, &mut self.flash);
         self
+    }
+
+    /// The firmware restarts, as after a watchdog reset. The chip and the flash keep going.
+    pub fn restart_firmware(&mut self) {
+        self.fw = BmsController::new(PackVariant::Head3S);
+        self.now = 0;
+        let _ = self.fw.init(&mut self.sim, &mut self.flash);
     }
 
     /// Run for `ms`; returns the highest charge current asked for in that time, including at the start.

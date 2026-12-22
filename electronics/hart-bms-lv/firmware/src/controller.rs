@@ -3,9 +3,10 @@
 
 use crate::board::{PackProfile, PackVariant};
 use crate::bq25713::Bq25713;
-use crate::bq76952::Bq76952;
+use crate::bq76952::{AfeReading, Bq76952};
 use crate::hal::{BoardIo, BusError, I2cBus, NorFlash};
-use crate::hdq::TelemetryFrame;
+use crate::hdq::{TelemetryFrame, NO_TEMP, STOP_ACTIVE};
+use crate::heat_latch::{HeatLatch, StopReason};
 use crate::recorder::FaultRecorder;
 use crate::rint::RintEstimator;
 use crate::ui::{PackUi, UiAction};
@@ -42,11 +43,18 @@ pub const SENSOR_RANGE_DC: (i16, i16) = (-300, 1_200);
 /// A temperature warning needs this long, so one odd reading can't shut the head down.
 pub const TEMP_WARN_MS: u32 = 1_000;
 
+/// After a heat or sensor stop, the button works only below all of these, in 0.1 degC: the chip's own recovery levels.
+pub const RESTART_CELL_DC: i16 = 500;
+pub const RESTART_FET_DC: i16 = 650;
+pub const RESTART_DIE_DC: i16 = 800;
+/// How long after a restart the head is told why the pack had stopped. It has to boot first.
+pub const STOP_REPORT_MS: u32 = 600_000;
+
 /// Below this for `CELL_EMPTY_MS` with no adapter, the pack switches itself off:
 /// its own electronics would otherwise drain the cell below `CELL_REFUSE_MV`.
 pub const CELL_EMPTY_MV: u16 = 2_800;
 pub const CELL_EMPTY_MS: u32 = 10_000;
-/// A button press between these clears a latched trip, on release. Longer is ship mode.
+/// A button press between these clears a latched trip or a heat stop, on release. Longer is ship mode.
 pub const RESET_PRESS_MS: (u32, u32) = (30, 3_000);
 /// Undervoltage and discharge overcurrent don't block charging: a charge is how the pack recovers.
 const CHARGE_BLOCKERS: FaultFlags = FaultFlags::OVP
@@ -71,6 +79,11 @@ pub struct TickReport {
     pub fault_log_flushed_slot: Option<usize>,
     pub ship_mode_entered: bool,
     pub telemetry_published: bool,
+}
+
+/// Outside the sensors' range: missing or shorted.
+fn bad_temp(t: i16) -> bool {
+    !(SENSOR_RANGE_DC.0..=SENSOR_RANGE_DC.1).contains(&t)
 }
 
 /// Whether `cond` has held for `TEMP_WARN_MS`.
@@ -111,7 +124,13 @@ pub struct BmsController {
     /// Since when the cells or FETs, and a sensor, have read wrong.
     hot_since: Option<u32>,
     sensor_bad_since: Option<u32>,
-    /// Start of a button press that began with a trip latched.
+    heat: HeatLatch,
+    /// The pack chip was told to hold its FETs off for the heat stop.
+    fets_held: bool,
+    last_save_ms: Option<u32>,
+    /// The stop a person restarted from, and when.
+    restarted: Option<(StopReason, u32)>,
+    /// Start of a button press that began with a trip latched or the pack stopped.
     reset_press: Option<u32>,
     btn_was_down: bool,
 }
@@ -141,8 +160,13 @@ impl BmsController {
             cell_empty_since: None,
             hot_since: None,
             sensor_bad_since: None,
+            heat: HeatLatch::new(),
+            fets_held: false,
+            last_save_ms: None,
+            restarted: None,
             reset_press: None,
-            btn_was_down: false,
+            // A button already down when the firmware starts is not a new press.
+            btn_was_down: true,
         }
     }
 
@@ -158,13 +182,78 @@ impl BmsController {
 
     /// Hardware bring-up: set up `BQ76952`, and `BQ25713` on `head`. Never starts a charge: `tick_1ms` does,
     /// after its checks. If the pack chip can't be confirmed, its FETs stay off and `tick_1ms` tries again.
-    pub fn init<B: I2cBus>(&mut self, bus: &mut B) -> Result<(), BusError> {
+    /// After a heat stop they stay off too, until a person presses the button.
+    pub fn init<B: I2cBus, F: NorFlash>(&mut self, bus: &mut B, flash: &mut F) -> Result<(), BusError> {
         // The charger first: it may still be running from before a firmware restart.
         let charger = self.charger.map_or(Ok(()), |chg| chg.init(bus));
         self.afe_ready = false;
-        self.afe.configure(bus, &self.profile)?;
+        self.setup_afe(bus, flash)?;
         self.afe_ready = true;
         charger
+    }
+
+    /// Set up the pack chip. Its FETs are handed back only without a heat stop, saved or going on right now.
+    fn setup_afe<B: I2cBus, F: NorFlash>(&mut self, bus: &mut B, flash: &mut F) -> Result<(), BusError> {
+        self.heat.load(flash);
+        // Setting up may clear what the chip knows about a cut-off, so ask first.
+        if let Ok(r) = self.afe.poll(bus) {
+            self.note_heat_stop(&r);
+        }
+        let stopped = self.heat.stop().is_some();
+        self.fets_held = false;
+        self.afe.configure(bus, &self.profile, !stopped)?;
+        self.fets_held = stopped;
+        Ok(())
+    }
+
+    fn note_heat_stop(&mut self, r: &AfeReading) {
+        let Some(reason) = r.heat_stop else { return };
+        if self.heat.stop().is_some() {
+            return;
+        }
+        self.heat.set(match reason {
+            StopReason::CellsHot if bad_temp(r.temp_dc[0]) => StopReason::CellSensor,
+            StopReason::FetsHot if bad_temp(r.temp_dc[1]) => StopReason::FetSensor,
+            other => other,
+        });
+        self.fets_held = false;
+        self.restarted = None;
+        self.reset_press = None;
+        self.last_save_ms = None;
+    }
+
+    /// While stopped: keep the FETs off, and get the stop into flash. Both are tried again until they work.
+    fn hold_heat_stop<B: I2cBus, F: NorFlash>(&mut self, now_ms: u32, bus: &mut B, flash: &mut F) {
+        if self.heat.stop().is_none() {
+            return;
+        }
+        if !self.fets_held {
+            self.fets_held = self.afe.block_fets(bus, true).is_ok();
+        }
+        let due = self.last_save_ms.is_none_or(|t| now_ms.wrapping_sub(t) >= RECONFIGURE_PERIOD_MS);
+        if self.heat.unsaved() && due {
+            self.last_save_ms = Some(now_ms);
+            let _ = self.heat.save(flash);
+        }
+    }
+
+    /// Cool enough to restart, with every sensor reading sensibly and the chip out of its cut-off.
+    fn may_restart(&self, r: &AfeReading) -> bool {
+        self.afe_ready
+            && !self.recheck
+            && r.heat_stop.is_none()
+            && !r.temp_dc.into_iter().any(bad_temp)
+            && r.temp_dc[0] < RESTART_CELL_DC
+            && r.temp_dc[1] < RESTART_FET_DC
+            && r.die_dc < RESTART_DIE_DC
+    }
+
+    /// What the head is told about the last heat stop.
+    fn stop_code(&self) -> u8 {
+        if let Some(reason) = self.heat.stop() {
+            return reason as u8 | STOP_ACTIVE;
+        }
+        self.restarted.map_or(0, |(reason, _)| reason as u8)
     }
 
     /// Charge current this sample allows, or 0.
@@ -192,7 +281,7 @@ impl BmsController {
 
     /// Confirm the pack chip's settings every 10 s, and set it up again if it lost them.
     /// Only a wrong setting causes that, not a bus error: setting up switches the FETs, and so the head, off.
-    fn keep_afe_ready<B: I2cBus>(&mut self, now_ms: u32, bus: &mut B) {
+    fn keep_afe_ready<B: I2cBus, F: NorFlash>(&mut self, now_ms: u32, bus: &mut B, flash: &mut F) {
         if self.afe_ready && (self.recheck || now_ms.wrapping_sub(self.last_verify_ms) >= CHARGER_WATCHDOG_PERIOD_MS) {
             match self.afe.verify(bus, &self.profile) {
                 Ok(()) => {
@@ -207,7 +296,7 @@ impl BmsController {
             return;
         }
         self.last_setup_ms = now_ms;
-        self.afe_ready = self.afe.configure(bus, &self.profile).is_ok();
+        self.afe_ready = self.setup_afe(bus, flash).is_ok();
         self.recheck = false;
     }
 
@@ -257,17 +346,39 @@ impl BmsController {
         self.charging_ma = if chg.stop(bus).is_ok() { 0 } else { want };
     }
 
-    /// A short press, started after the trip, clears it on release. Nothing else in the firmware does.
-    fn reset_on_press<B: I2cBus>(&mut self, now_ms: u32, bus: &mut B, down: bool, faults: FaultFlags) -> Result<(), BusError> {
+    /// A short press, started after the trip or heat stop, clears it on release. Nothing else in the firmware does,
+    /// a charger included: the pack can't tell a new plug-in from the robot switching its 48 V off and on.
+    fn reset_on_press<B: I2cBus, F: NorFlash>(
+        &mut self,
+        now_ms: u32,
+        bus: &mut B,
+        flash: &mut F,
+        down: bool,
+        r: &AfeReading,
+    ) -> Result<(), BusError> {
         let was_down = core::mem::replace(&mut self.btn_was_down, down);
         if down {
-            if !was_down && faults.intersects(LATCHED_TRIPS) {
+            if !was_down && (r.faults.intersects(LATCHED_TRIPS) || self.heat.stop().is_some()) {
                 self.reset_press = Some(now_ms);
             }
             return Ok(());
         }
         let Some(start) = self.reset_press.take() else { return Ok(()) };
-        if (RESET_PRESS_MS.0..RESET_PRESS_MS.1).contains(&now_ms.wrapping_sub(start)) {
+        if !(RESET_PRESS_MS.0..RESET_PRESS_MS.1).contains(&now_ms.wrapping_sub(start)) {
+            return Ok(());
+        }
+        if let Some(reason) = self.heat.stop() {
+            if !self.may_restart(r) {
+                return Ok(()); // still hot or broken: the blink code goes on showing why
+            }
+            // Hold them off again if this fails: the chip may have taken it all the same.
+            self.fets_held = false;
+            self.afe.block_fets(bus, false)?;
+            // On an error the stop only comes back after a restart, which is the safe side.
+            let _ = self.heat.clear(flash);
+            self.restarted = Some((reason, now_ms));
+        }
+        if r.faults.intersects(LATCHED_TRIPS) {
             self.afe.clear_trip(bus)?;
         }
         Ok(())
@@ -275,16 +386,15 @@ impl BmsController {
 
     /// Temperature warnings for the head. Only warnings: the chip does the cutting off, with or without this firmware.
     fn temp_warnings(&mut self, now_ms: u32, temp_dc: [i16; 2], die_dc: i16) -> FaultFlags {
-        let bad = |t: i16| !(SENSOR_RANGE_DC.0..=SENSOR_RANGE_DC.1).contains(&t);
         let was_hot = self.hot_since.is_some_and(|t| now_ms.wrapping_sub(t) >= TEMP_WARN_MS);
-        let hot = |t: i16, (on, off): (i16, i16)| !bad(t) && t >= if was_hot { off } else { on };
+        let hot = |t: i16, (on, off): (i16, i16)| !bad_temp(t) && t >= if was_hot { off } else { on };
         let is_hot = hot(temp_dc[0], CELL_HOT_DC) || hot(temp_dc[1], FET_HOT_DC) || hot(die_dc, DIE_HOT_DC);
 
         let mut f = FaultFlags::NONE;
         if held(&mut self.hot_since, now_ms, is_hot) {
             f = f.union(FaultFlags::HOT);
         }
-        if held(&mut self.sensor_bad_since, now_ms, temp_dc.into_iter().any(bad)) {
+        if held(&mut self.sensor_bad_since, now_ms, temp_dc.into_iter().any(bad_temp)) {
             f = f.union(FaultFlags::TEMP_SENSOR);
         }
         f
@@ -328,7 +438,7 @@ impl BmsController {
         flash: &mut F,
         io: &mut IO,
     ) -> Result<TickReport, BusError> {
-        self.keep_afe_ready(now_ms, bus);
+        self.keep_afe_ready(now_ms, bus, flash);
         let reading = match self.afe.poll(bus) {
             Ok(r) => r,
             Err(e) => {
@@ -337,16 +447,20 @@ impl BmsController {
                 return Err(e);
             }
         };
+        self.note_heat_stop(&reading);
+        self.hold_heat_stop(now_ms, bus, flash);
+        let stopped = if self.heat.stop().is_some() { FaultFlags::OTD } else { FaultFlags::NONE };
         let sample = BmsSample {
             tick_ms: now_ms,
             cell_mv: reading.cell_mv,
             pack_ma: reading.pack_ma,
             temp_dc: reading.temp_dc,
-            faults: reading.faults.union(self.temp_warnings(now_ms, reading.temp_dc, reading.die_dc)),
+            faults: reading.faults.union(stopped).union(self.temp_warnings(now_ms, reading.temp_dc, reading.die_dc)),
         };
 
         self.soc_pct = self.estimate_soc(sample.cell_mv);
         self.rint.update(sample.cell_mv, sample.pack_ma);
+        self.restarted = self.restarted.filter(|(_, t)| now_ms.wrapping_sub(*t) < STOP_REPORT_MS);
 
         // 1) Pre/post-trigger flight recorder -> W25Q32 sector flush on freeze
         let mut fault_log_flushed_slot = None;
@@ -362,7 +476,7 @@ impl BmsController {
 
         // 3) 1-button + 4-LED fuel-gauge UX + ship mode
         let down = io.button_pressed();
-        self.reset_on_press(now_ms, bus, down, sample.faults)?;
+        self.reset_on_press(now_ms, bus, flash, down, &reading)?;
         let (leds, action) = self.ui.step(
             now_ms,
             down,
@@ -391,6 +505,9 @@ impl BmsController {
                 rint_tenths_mohm: self.rint.rint_tenths_mohm(),
                 max_burst_w: burst_w,
                 faults: sample.faults,
+                cell_temp_c: if bad_temp(sample.temp_dc[0]) { NO_TEMP } else { sample.temp_dc[0].div_euclid(10) as i8 },
+                stop: self.stop_code(),
+                rint_updates: self.rint.update_count().min(255) as u8,
             };
             io.publish_telemetry(&frame.encode());
             self.last_telem_ms = now_ms;

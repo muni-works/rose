@@ -1,9 +1,14 @@
 use crate::FaultFlags;
 
 /// Sync magic byte for a `hart-bms-lv` `PACK_HDQ` telemetry frame.
-pub const HDQ_MAGIC: u8 = 0xA5;
+/// `0xA5` was the 24-byte frame, without the last three fields.
+pub const HDQ_MAGIC: u8 = 0xA6;
 /// Fixed wire size of one `PACK_HDQ` telemetry frame in bytes.
-pub const HDQ_FRAME_BYTES: usize = 24;
+pub const HDQ_FRAME_BYTES: usize = 27;
+/// Set in `stop` while the pack is still stopped. Clear: it was restarted, and the reason is for the log.
+pub const STOP_ACTIVE: u8 = 0x80;
+/// `cell_temp_c` when the sensor is missing or shorted.
+pub const NO_TEMP: i8 = i8::MIN;
 
 /// Compact single-wire telemetry frame transmitted to `nogn` over `PACK_HDQ` (XT30PW S2).
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -15,6 +20,12 @@ pub struct TelemetryFrame {
     pub rint_tenths_mohm: [u16; 3],
     pub max_burst_w: u16,
     pub faults: FaultFlags,
+    /// The middle cell, the only one with a sensor, in whole degC rounded down, or `NO_TEMP`.
+    pub cell_temp_c: i8,
+    /// The last heat or sensor stop: a `StopReason` code, plus `STOP_ACTIVE`. 0 is none.
+    pub stop: u8,
+    /// Measurements behind `rint_tenths_mohm`, up to 255. At 0 it's only the new-cell default.
+    pub rint_updates: u8,
 }
 
 impl TelemetryFrame {
@@ -32,12 +43,15 @@ impl TelemetryFrame {
         b[17..19].copy_from_slice(&self.rint_tenths_mohm[2].to_le_bytes());
         b[19..21].copy_from_slice(&self.max_burst_w.to_le_bytes());
         b[21..23].copy_from_slice(&self.faults.0.to_le_bytes());
-        b[23] = crc8_smbus(&b[..23]);
+        b[23] = self.cell_temp_c as u8;
+        b[24] = self.stop;
+        b[25] = self.rint_updates;
+        b[26] = crc8_smbus(&b[..26]);
         b
     }
 
     pub fn decode(b: &[u8; HDQ_FRAME_BYTES]) -> Option<Self> {
-        if b[0] != HDQ_MAGIC || crc8_smbus(&b[..23]) != b[23] {
+        if b[0] != HDQ_MAGIC || crc8_smbus(&b[..26]) != b[26] {
             return None;
         }
         Some(Self {
@@ -56,6 +70,9 @@ impl TelemetryFrame {
             ],
             max_burst_w: u16::from_le_bytes([b[19], b[20]]),
             faults: FaultFlags(u16::from_le_bytes([b[21], b[22]])),
+            cell_temp_c: b[23] as i8,
+            stop: b[24],
+            rint_updates: b[25],
         })
     }
 }
@@ -90,6 +107,9 @@ mod tests {
             rint_tenths_mohm: [152, 160, 155],
             max_burst_w: 118,
             faults: FaultFlags::NONE,
+            cell_temp_c: -7,
+            stop: 0x81,
+            rint_updates: 3,
         };
         let mut wire = f.encode();
         assert_eq!(TelemetryFrame::decode(&wire), Some(f));
