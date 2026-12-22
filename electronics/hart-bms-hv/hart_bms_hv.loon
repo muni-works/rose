@@ -814,7 +814,7 @@
 ;; New: 5=S3B (first-break, own contacts), 6 / 7=latch switch and its return, 8=S3W (wake). The AS150U has no contact left for S3B and S3W and no latch switch: with it, or on a bench, S3B is
 ;; joined to S3 in the pack's wiring, 6 to 7, and 8 stays open. The mini's plug (UPRIGHT_TRIAL.md) has both.
 ;; LAYOUT, 60 mOhm RULE: the whole short-circuit loop, cells included, must be 60 mOhm or more. At 50 mOhm and 0.2 uH Q5 is at 0.69 of 0.70 (multisim,
-;; rose#95 f35ba09), so there's no room. Shorter or wider copper, thicker leads or better cells LOWER it: work it out again and tell multisim before such a change.
+;; rose#95 f35ba09, open again since 2026-12-22: the model lacked most of the loop), so there's no room. Shorter or wider copper, thicker leads or better cells LOWER it: work it out again and tell multisim before such a change.
 [part "J3" "Connector_Generic:Conn_01x01" "M5 lug P+ (PACK_POS)" "hart_bms_hv:M5_Lug_1x01"
   #["1" "PACK_POS"]]
 [part "J6" "Connector_Generic:Conn_01x08" "pack plug signals CAN_H/CAN_L/S3/CAN_GND/S3B/latch/latch return/S3W" "Connector_JST:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
