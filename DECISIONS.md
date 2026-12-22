@@ -37,6 +37,7 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 | 2026-12-22 | **On the first robot a whole hand doesn't have to fit between head and chest** | audit | nobody is within reach there. It counts again before people may be |
 | 2026-12-22 | **Parked on paper: nod force, friction ring, balance of the head** | Coordinator | only a measurement moves them now |
 | 2026-12-22 | **No battery cells in a head near people, in the hand or charging indoors** until the full gas test has passed | Coordinator | a failing cell gives off toxic gas |
+| 2026-12-22 | **On its desk base the head must not tip below 20 N,** pushed sideways at its highest point, in the worst pose and direction. On paper at least 22 N. The real one is pushed with a scale before anybody uses it | audit, goal from skul | our own judgement, no standard behind it. The base alone is about 4 kg of steel, so it must not come off a desk easily |
 
 ## Safety: arms
 
