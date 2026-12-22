@@ -638,20 +638,20 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 
 | the robot needs | cells | 36 V at its input | 35 V, the lowest allowed for now |
 |---|---|---|---|
-| 1,070 W for 2 s: calm rise, feet side by side | new, room temperature | 41.7 V (30 A) | 40.8 V (31 A) |
-| | aged, 10 °C or more | **44.6 V** | 43.8 V |
-| 1,560 W for 1 s: rough rise | new, room temperature | 44.3 V (43 A) | 43.5 V (45 A) |
-| | aged, 10 °C or more | 48.5 V | 47.9 V |
+| 1,000 W for 2 s: calm rise, feet side by side | new, room temperature | 41.3 V (28 A) | 40.4 V (29 A) |
+|  | aged, 10 °C or more | **44.0 V** (28 A) | 43.3 V (29 A) |
+| 1,470 W for 1 s: rough rise | new, room temperature | 43.8 V (41 A) | 43.0 V (42 A) |
+|  | aged, 10 °C or more | 47.8 V (41 A) | 47.2 V (42 A) |
 
 - New cells at 10 °C: use the aged row, there is no figure for them.
-- **rose's proposal, not final:** under the first row the robot stays seated. From there on only the calm rise, capped at 1,070 W. rose still has to simulate whether that is enough.
+- **rose's proposal, not final:** under the first row the robot stays seated. From there on only the calm rise, capped at 1,000 W (54 W of it for the head and nerv, with the head not charging) and 3 s at most. rose still has to simulate whether that is enough.
 - **Use the 36 V column. 35 V is the limit, for two reasons (nerv):**
-  - nerv's breaker passes 29 A for ever, but may open from 29.8 A on. The calm rise puts 28.2 A through it at 36 V and 29.0 A at 35 V. The head and nerv's logic don't count.
+  - nerv's breaker passes 29 A for ever, but may open from 29.8 A on. The calm rise puts 26.3 A through it at 36 V and 27.0 A at 35 V. The head and nerv's logic don't count.
   - The head needs 34 V at its own plug, 35 V at nerv's, unless its own pack is charged.
 - **The rough rise isn't possible yet,** at any voltage: nerv's breaker may open after 0.44 s. nerv needs new port transistors before a longer delay. rose itself is fine with 33 V, and nerv's logic with 30.5 V.
 - **At most 14.5 A per leg for 2 s** (nerv's port trips), so both legs have to carry about the same.
 - **At most 4 s above 26 A.** Our slow trip can start at 27 A and opens after 4.9 s at the earliest, so a rise that takes longer has to stay under 26 A.
-- **Walking, 1,300 W for 1 s, with 33 V at the input:** 39.6 V new and 43.0 V aged, 40.5 and 44.4 V with the 15 %. The table above gives 38.7 and 42.2 V, because it lets the pack fall to 32.4 V, leaves out the lead and has no margin. **Proposed to the Coordinator: the values with the 15 %.**
+- **Walking, 1,300 W for 1 s, with 35 V at the input and the 15 %: 42.1 V new, 45.8 V aged.** The table above gives 38.7 and 42.2 V, because it lets the pack fall to 32.4 V, leaves out the lead and has no margin. **Proposed to the Coordinator.** With a reserve of 1,000 W it would be 40.4 and 43.3 V; whether that is enough is rose's to say.
 - **nerv's breaker limits walking too (nerv, calculated):** a full second at 1,300 W only fits with about 43 V or more under load at the robot's input. Below that the robot may draw more than 29 A through the breaker for at most 0.3 s, until the breaker waits longer. So the 1,300 W are a reserve in the pack, not something the robot can use for a second today.
 - **Our other trips aren't in the way:** 29 to 59 A opens after 4.9 to 6.1 s, undervoltage at 30.4 V. nerv wants a new transistor before it gives its breaker a longer delay.
 
