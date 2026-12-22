@@ -240,6 +240,19 @@ A finished module, 53 x 34 x 26.5 mm, in a closed, earthed metal tray with a min
 - **The steel front post can't carry that heat:** 8 x 4.5 mm passes it on with about 14 K/W by hand, even in both directions. An aluminium tab, about 25 x 4 mm, up to the neck plate would do about 2 to 3. But that metal isn't as cool as the air: for walking I expect 45 to 55 C near the shoulder motors, a guess.
 - It stays outside nerv's air guide, so its heat never reaches nerv first.
 
+## Neck 2a, "soft foot", sunk into the chest (by hand and box check, 22 December)
+skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. **Nothing chosen by Cam yet, nothing drawn.** Head shape and chest skin are the renders of 22 December, distances good to about 1 mm.
+
+| Sunk by | Visible | Chin to chest, 35 down | Back of the head to chest, 22.5 back | |
+|---:|---:|---:|---:|---|
+| 0 | 57 | 40.3 | 38.4 | |
+| **10** | 47 | 30.3 | 28.4 | just enough for a finger, 27.8 needed |
+| 15 | 42 | 25.3 | 23.4 | **too little,** stops would have to be about 31 down and 16 back |
+
+- **Lock with its catch ring (r 35.7): at most 40 mm below the plate's top,** then 5.6 mm or more to the shoulder motors with 15 degrees of lean. At 45 it's 4.1 in the worse case, 5 are needed.
+- **Foot 77 mm across, sunk 10 and leaning 15 degrees, needs about 88 in the plate and 84 in the skin** (80 and 82 today). That weakens the plate, by scaling to a factor of about 1.6 to 2.1. The latch at r 46 would be 2 mm from the hole's edge. **With the foot at most 70 across below the skin today's 80 stay.**
+- Posts 28 mm or more away, trays 15, coil and cable up to r 15 down to 65 mm.
+
 ## Places for the panel and kore's two trays, neck plate at +110
 Script `places.ts`: boxes, nominal sizes, against pack, shield, boards, posts, shoulder motors, skin and gryp's leaning lock with its free zone. **All three fit together, on paper.** This replaces the older place at the front, which nerv's bigger board and the deeper neck motor have taken.
 

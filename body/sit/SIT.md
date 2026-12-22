@@ -219,6 +219,7 @@ Two more cases, with other random starts than the rows above (seeds 921 to 926, 
 - **Expected lean** = -(hip + knee + ankle), worked out from the blended angles.
 - **Ankle correction:** 0.5 x (lean - expected lean) + **0.05 s** x lean rate, on both ankles.
 - **Start from the robot's own pose:** the difference between its real angles and the first row is added to hip and ankle, and the lean difference to the expected lean. All three fade out from 7.2 to 8.4 s.
+- **The knee at the start isn't tested.** In every run it stood at exactly 25 degrees, both legs alike. **Provisional rule, not simulated:** treat the knee like hip and ankle, each leg with its own difference, all fading out from 7.2 to 8.4 s, never past a stop. nerv only arms this path with both knees between 20 and 30 degrees.
 - **Power off 0.4 s after the last row.** The last row is 1 degree before each stop.
 - **Everything else as below:** roll, yaw, waist, arms and stiffness. Those times don't get three times longer.
 
@@ -490,7 +491,30 @@ Ten passed runs were redrawn, five without the sensor and five with the leg chec
 - Noticing it took 0.1 to 0.8 s. The jammed joint can't go back, so going back down pulls the robot over as well.
 - **That's a case for the support** (agreed with the coordinator). Checking the joints before each rise lowers the odds, but doesn't solve it.
 
-#### The path up, for nerv
+#### The path up, narrow body, for nerv
+Rise in 3 s, same signs as below. This is what the 105 rises with the final settings used: all stood.
+
+| s | Hip | Knee | Ankle |
+|---:|---:|---:|---:|
+| 0 | -111.5 | 118 | -32 |
+| 0.25 | -111 | 117.5 | -32 |
+| 0.5 | -107.9 | 114.7 | -32 |
+| 0.75 | -100.5 | 108.4 | -32 |
+| 1 | -87.9 | 98.5 | -32 |
+| 1.25 | -69.8 | 85.8 | -32 |
+| 1.5 | -47.4 | 71.5 | -32 |
+| 1.75 | -32.3 | 57.2 | -28.6 |
+| 2 | -27.4 | 44.5 | -22.3 |
+| 2.25 | -23.6 | 34.6 | -17.3 |
+| 2.5 | -21.2 | 28.3 | -14.2 |
+| 2.75 | -20.1 | 25.5 | -12.7 |
+| 3 | -19.9 | 25 | -12.5 |
+
+- **The first rows lie beyond the hip stop at 95 degrees on purpose, but they're never sent.** Per joint: target = row + (angle it sat at - first row) x fade, the fade going from 1 to 0 in the first second. Then the hip is never sent further forward than it sat, and the knee never further bent.
+- **Going back down after a stop halfway isn't simulated with this body.** The old way takes 2.8 s for the whole stroke. It should get slower too, 8.4 s for the whole stroke, and end at the angles the robot sat at. **Until that has run, no rise is armed on a robot.**
+- **To run together with the measured friction:** that way back down, knees that don't start at 25 degrees, and the arms coming down first with this body.
+
+#### The path up, for nerv, old body
 Rise in 3 s. Hip negative = thigh forward, knee positive = bent, ankle negative = toes up, in degrees. Between the rows it runs smoothly.
 
 | s | Hip | Knee | Ankle |
