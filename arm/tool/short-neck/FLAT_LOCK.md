@@ -141,6 +141,11 @@ For the chin 12 mm longer that Cam chose. Not drawn: the nod joint is open until
 - **First robot:** 20 degrees down, 19 back.
 - **Before people may get close to the head:** 17 down, 16 back. 20 and 19 may stay if a 40 mm block slides through freely at chin and back on the real parts, with the head pushed against the stop with 50 N.
 
+- **The nod's clutch slips on the robot** (allowed for the first robot, coordinator), so the head runs into its stops again and again. By hand, stop 25 mm from the axis, body leaning 27 degrees forward: 0.35 J at a jolt of 1 g for 0.2 s, 1.0 J at 3 g for 0.1 s. Bare steel would see about 45 and 79 Nm, with 1 mm of rubber 17 and 52.
+  - So the stops get buffers as wear parts, and stops and axle are made for 80 Nm. Whether lock and lip take 80 too isn't checked, they're calculated for about 70.
+  - The buffers start about 2 degrees earlier, so that the head stays within the angles above.
+  - After a slip nothing moves by motor until the position is found again.
+
 ## Not solved
 - Whether switches, bolt with coil and the edge against pulling off fit, with real parts.
 - The maker's own rating for the bearing.
