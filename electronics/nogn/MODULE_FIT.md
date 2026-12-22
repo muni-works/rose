@@ -13,7 +13,9 @@
 
 - **NVIDIA allows other heights** and says to change the standoffs to match **[D]**. It gives no minimum.
 - **Not known:** how far parts stick out under the module. That decides the lowest usable socket.
-- **Land pattern:** ours is KiCad's for the 4.0 and 5.2 mm sockets, so 2309409-1 matches it. TE's drawings for the 8.0 mm part still have to be compared with it.
+- **Land pattern: not confirmed for 8.0 mm. Don't place it yet** (audit). TE's drawing for the 9.2 mm part matches our pins, key gap and peg holes, but not the two hold-down pads. TE's are 2.0 x 3.5 mm, 75.5 mm apart, and not level with each other. Ours are 3.5 x 4.6 mm, 67.6 mm apart. The 8.0 mm part could follow either, so keep the space for both free, out to 38.75 mm from the centre.
+- **A 9.2 mm socket would not solder down on today's land.** The 5.2 mm part isn't checked either.
+- **skul's mini fits the 8.0 mm socket** with 1.0 mm left after worst-case tolerances.
 
 **5.2 mm doesn't work with this board as it is.** 21 front parts under the module are taller than 1.6 mm, about 416 mm²: `L1`, `L3`, thirteen 1210 capacitors, three 1206, `D17`, `U801` and `L851`. Eleven more are 1.1 to 1.6 mm. The back is full of the two M.2 cards and the connectors.
 
@@ -87,7 +89,7 @@ Whole-head load, steady voltage after a step **[C]**. The resistance covers the 
 | 10.2 V | 9.3 V | 8.9 V | 8.0 V |
 | 10.8 V | 9.9 V | 9.6 V | 8.8 V |
 
-- **An empty, cold, aged pack can't run 40 W.** Bold values are under the 8 V limit. hart hasn't given the cold, aged resistance yet, so the columns are a range, not a result.
+- **An empty, cold, aged pack can't run 40 W.** Bold values are under the 8 V limit. hart's figures, worked out by hand: 65 mΩ new at 25 °C, 87 mΩ aged and warm, 210 mΩ cold and aged. The cold figure is a guess.
 - **40 W only above 10.8 V at rest, and only as a short burst** (coordinator).
 
 **34 W on the same pack:**
@@ -99,6 +101,19 @@ Whole-head load, steady voltage after a step **[C]**. The resistance covers the 
 
 - **At 300 mΩ the head reboots in a loop.** `U23` switches off at 7.1 V, the pack recovers to 9 V, and the head starts again about 3 s later.
 - **The current also exceeds the pack's 5 A** (hart's notes) in every 34 W case above.
+
+**Modes allowed on the pack alone [C],** within hart's 5 A, with 15 mΩ added for this board:
+
+| Mode | Warm pack, new or aged | Cold and aged |
+|---|---|---|
+| 40 W | never | never |
+| 34 W | from 10.7 V at rest | no |
+| 25 W | any charge | no |
+| 15 W | any charge | any charge |
+
+- **Below 10 °C at the cells: 15 W only,** until hart has measured their cold resistance.
+- skul finds 25 W too hot for the mini in a 35 °C room, so that row is about the pack only.
+- If 48 V disappears during a 40 W burst, the pack carries about 6 A until the module drops back. hart's trip is 10 A for 1 s.
 
 **Plan:**
 
@@ -123,6 +138,20 @@ No plate, moving air on both sides (20 W/m²K), 35 °C room, air 10 °C warmer i
 ### Is a socket below 8.0 mm possible now?
 
 No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. The next height down in the table above is 5.2 mm.
+
+## Moving `J12` and `J800`
+
+skul's two round battery legs run along both long edges of the back. Tall parts there have to stay between y 4.9 and 51.1 mm. Both connectors break that where they are now.
+
+- **Module side:** no room. The module leaves about 7.5 mm at each end, and `J800` is about 14 mm deep.
+- **Turned onto a short edge, on the back: possible.** `J800` takes about 23 mm and `J12` 16.5 mm, 39.5 of the 46 mm free. It has to be the bottom end, because the battery box limits the top end to 6.4 mm.
+
+| Bottom end | Parts in the way | For | Against |
+|---|---|---|---|
+| Right, x 71 to 85 | 9: `J20`, `J701`, `U30`, `Y30`, `Y810` and four resistors | fewest moves | 48 V has to cross the board, and the temperature sensor lands at the converters' end |
+| Left, x 0 to 14 | 20, including both USB-C and SSD connectors | next to the converters, and the sensor is far from them | needs the SSD moved, and it takes the space for the pro's cooling plate |
+
+Counts are by pad outline on the back only. Neither has been placed yet.
 
 ## Two faults in the power control
 
@@ -152,12 +181,15 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 
 Not designed. The plan:
 
-- A temperature switch that doesn't need the module, near the heatsink's hottest point. It has two levels.
+- A temperature sensor that doesn't need the module, in a corner of the board's top end on the module side, with a slot around it (skul). It has two levels: **57 and 60 °C to start with,** set by resistors.
+- **It has to be good to about 1 °C,** because the air there can reach 55 °C in normal use. TI's TMP390 switch is only good to 1.5 °C and sets in 2 °C steps **[D]**, so it doesn't fit. Use a precision thermistor and comparators.
 - **Level 1** warns the module, which asks nerv for a controlled stop, then shuts down.
 - **Level 2** latches the module and all converters off, with no software. The latch clears only when power is removed.
 - **This is enough on its own.** Both the 48 V feed and the pack come through this board. What stays live after the cut is well under 1 W, apart from the pack's charging path, which is off.
 - **The neck motors drop too:** with the module unpowered, ESTOP goes high, and nerv is adding a hardware cut on that signal.
 - **ESTOP is to stay at "run" only while the module toggles a signal.** A stuck level, high or low, reads as stop within 100 ms (nerv's proposal). The wire to nerv doesn't change.
 - **The same software task sends the CAN heartbeat:** every 10 ms, with a session number and a counter. nerv cuts the neck motors after 100 ms without a new count.
-- **A hardware fan detector** cuts the head if the fan's speed signal stops. The mini has about a minute.
+- **Fan, software first (skul):** no speed signal for 2 s means lowest mode and one restart try. If that fails, a clean shutdown starts 5 s later, with the controlled stop sent to nerv first.
+- **Fan, hardware backup:** a detector cuts the head after about 20 s without a speed signal. That covers a hung module, and leaves time for the software steps. The mini has about a minute. The 20 s is a proposal.
+- **Fan supply:** skul's pick for the mini, not approved yet, needs an adjustable supply and no PWM. From our 5 V a small linear regulator can give about 3.5 to 4.8 V.
 - **Time to stop:** nerv asks for at least 5 s between the request and power off. Level 2 follows temperature, so the gap between the levels has to be wide enough to give that.
