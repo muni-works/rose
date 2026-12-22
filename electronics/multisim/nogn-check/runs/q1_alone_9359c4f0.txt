@@ -1,0 +1,58 @@
+nogn 9359c4f0 (netlist), Q1 shorted alone, Q15 good (LM74700: 17 mV then 0.85 us). Predicted. Worst of Q15 1.2/2.6/10 mohm, cp 3/20 uF (hart FETs off) or cells 11/12.6 V (on), lead 0.05/0.5 uH; VWIDE caps x1.1. Fields: V, us, A. >15 V is cut by the 0.4 ms run length.
+
+== 54 V, 2 clamps
+L1 0.05: rail hot 20.57 cold 19.42 | contact hot 20.94 cold 19.95 >15 396 us >19 1.9 us | hart off 20.49 on 19.49 >19 2.3 | into pack 22 A back 54
+L1 0.1: rail hot 20.20 cold 18.92 | contact hot 20.36 cold 19.29 >15 396 us >19 1.9 us | hart off 20.21 on 18.58 >19 2.2 | into pack 20 A back 41
+L1 0.15: rail hot 19.93 cold 18.59 | contact hot 19.90 cold 19.07 >15 396 us >19 1.8 us | hart off 19.98 on 18.06 >19 3.3 | into pack 21 A back 35
+L1 0.2: rail hot 19.73 cold 18.35 | contact hot 19.59 cold 18.92 >15 396 us >19 1.8 us | hart off 19.80 on 17.74 >19 3.3 | into pack 22 A back 31
+L1 0.3: rail hot 19.44 cold 18.02 | contact hot 19.44 cold 18.61 >15 396 us >19 1.4 us | hart off 19.55 on 17.39 >19 3.2 | into pack 22 A back 26
+L1 0.5: rail hot 19.07 cold 17.77 | contact hot 19.50 cold 18.39 >15 396 us >19 0.4 us | hart off 19.25 on 17.10 >19 2.0 | into pack 22 A back 23
+L1 0.7: rail hot 18.84 cold 17.68 | contact hot 19.34 cold 18.30 >15 396 us >19 0.5 us | hart off 19.07 on 16.92 >19 0.6 | into pack 22 A back 24
+L1 1.0: rail hot 18.61 cold 17.66 | contact hot 19.14 cold 18.27 >15 395 us >19 0.6 us | hart off 18.88 on 16.67 >19 0.0 | into pack 22 A back 24
+== 54 V, 1 clamps
+L1 0.05: rail hot 22.33 cold 21.44 | contact hot 22.08 cold 21.46 >15 396 us >19 1.4 us | hart off 21.35 on 19.71 >19 1.3 | into pack 23 A back 57
+L1 0.1: rail hot 22.07 cold 20.99 | contact hot 21.34 cold 20.53 >15 396 us >19 1.4 us | hart off 21.29 on 18.70 >19 1.5 | into pack 20 A back 42
+L1 0.15: rail hot 21.82 cold 20.64 | contact hot 21.08 cold 20.16 >15 396 us >19 1.4 us | hart off 21.04 on 18.14 >19 1.5 | into pack 20 A back 35
+L1 0.2: rail hot 21.61 cold 20.37 | contact hot 20.88 cold 19.92 >15 396 us >19 2.4 us | hart off 20.84 on 17.80 >19 4.0 | into pack 21 A back 31
+L1 0.3: rail hot 21.27 cold 19.96 | contact hot 20.63 cold 19.57 >15 396 us >19 2.2 us | hart off 20.53 on 17.44 >19 3.9 | into pack 22 A back 29
+L1 0.5: rail hot 20.81 cold 19.41 | contact hot 20.23 cold 19.56 >15 396 us >19 2.2 us | hart off 20.15 on 17.16 >19 2.9 | into pack 22 A back 26
+L1 0.7: rail hot 20.49 cold 19.06 | contact hot 19.97 cold 19.40 >15 396 us >19 4.3 us | hart off 19.90 on 16.96 >19 6.2 | into pack 22 A back 25
+L1 1.0: rail hot 20.15 cold 18.69 | contact hot 19.69 cold 19.09 >15 395 us >19 4.4 us | hart off 19.62 on 16.78 >19 5.2 | into pack 22 A back 24
+== 58 V, 2 clamps
+L1 0.05: rail hot 21.06 cold 19.91 | contact hot 21.40 cold 20.39 >15 397 us >19 1.4 us | hart off 20.67 on 19.97 >19 2.6 | into pack 24 A back 61
+L1 0.1: rail hot 20.62 cold 19.33 | contact hot 20.74 cold 19.68 >15 397 us >19 1.3 us | hart off 20.42 on 18.93 >19 2.4 | into pack 20 A back 46
+L1 0.15: rail hot 20.31 cold 18.95 | contact hot 20.22 cold 19.21 >15 396 us >19 2.2 us | hart off 20.18 on 18.33 >19 2.5 | into pack 20 A back 38
+L1 0.2: rail hot 20.08 cold 18.68 | contact hot 19.84 cold 19.07 >15 396 us >19 2.2 us | hart off 19.98 on 17.95 >19 3.7 | into pack 21 A back 34
+L1 0.3: rail hot 19.74 cold 18.30 | contact hot 19.45 cold 18.87 >15 396 us >19 2.1 us | hart off 19.70 on 17.52 >19 3.7 | into pack 22 A back 29
+L1 0.5: rail hot 19.31 cold 17.91 | contact hot 19.48 cold 18.53 >15 396 us >19 1.2 us | hart off 19.37 on 17.18 >19 3.3 | into pack 22 A back 24
+L1 0.7: rail hot 19.05 cold 17.77 | contact hot 19.51 cold 18.39 >15 396 us >19 0.4 us | hart off 19.17 on 17.03 >19 1.3 | into pack 22 A back 23
+L1 1.0: rail hot 18.79 cold 17.67 | contact hot 19.29 cold 18.29 >15 396 us >19 0.5 us | hart off 18.97 on 16.81 >19 0.0 | into pack 22 A back 24
+== 58 V, 1 clamps
+L1 0.05: rail hot 23.02 cold 22.14 | contact hot 22.73 cold 22.09 >15 397 us >19 1.4 us | hart off 21.65 on 20.25 >19 1.1 | into pack 24 A back 66
+L1 0.1: rail hot 22.71 cold 21.63 | contact hot 21.87 cold 21.03 >15 397 us >19 1.4 us | hart off 21.68 on 19.07 >19 1.4 | into pack 21 A back 48
+L1 0.15: rail hot 22.42 cold 21.22 | contact hot 21.54 cold 20.64 >15 396 us >19 1.4 us | hart off 21.42 on 18.43 >19 1.4 | into pack 20 A back 39
+L1 0.2: rail hot 22.17 cold 20.91 | contact hot 21.29 cold 20.36 >15 396 us >19 1.4 us | hart off 21.19 on 18.02 >19 1.5 | into pack 20 A back 34
+L1 0.3: rail hot 21.78 cold 20.44 | contact hot 20.94 cold 19.95 >15 396 us >19 2.8 us | hart off 20.84 on 17.56 >19 4.5 | into pack 21 A back 30
+L1 0.5: rail hot 21.24 cold 19.82 | contact hot 20.58 cold 19.52 >15 396 us >19 2.4 us | hart off 20.40 on 17.23 >19 4.3 | into pack 22 A back 28
+L1 0.7: rail hot 20.87 cold 19.41 | contact hot 20.27 cold 19.57 >15 396 us >19 2.4 us | hart off 20.14 on 17.08 >19 3.1 | into pack 23 A back 26
+L1 1.0: rail hot 20.49 cold 19.00 | contact hot 19.95 cold 19.31 >15 396 us >19 5.1 us | hart off 19.87 on 16.85 >19 7.0 | into pack 22 A back 24
+(0.05, 1, 58, 'hot', 1.2, 'on', 'pack=2 vcell=12.6 bms=36 cp=10 lc=0.05') {'rail': 22.63, 'con': 22.73, 'c19': 0.6, 'c15': 4.0, 'hart': 20.25, 'h19': 0.3, 'into': 22.0, 'back': 53.2, 'each': '141 A 8.8 mJ'}
+(0.05, 1, 58, 'hot', 10, 'on', 'pack=2 vcell=12.6 bms=36 cp=10 lc=0.05') {'rail': 23.02, 'con': 19.07, 'c19': 0.0, 'c15': 1.0, 'hart': 14.24, 'h19': 0.0, 'into': 4.5, 'back': 16.6, 'each': '150 A 9.4 mJ'}
+
+--- grid script
+import sys; sys.path.insert(0,'scratch')
+import nog,pickle,itertools; from nog import *
+Q=P.replace('q15=shorted ','')+' q15=works dlag=0.85 rth=17 chon=1'
+def rr(s):
+    a=run(s,Q); o=a['o']; m=re.search(r'= V12 ([\d.]+) VSYS ([\d.]+)',o); a['rail']=max(map(float,m.groups())) if m else float('nan'); a['back']=float((re.search(r'([\d.]+) A back into it',o) or [0,'nan'])[1]); return a
+ex=cf.ThreadPoolExecutor(5)
+jobs=[]
+for li in (0.05,0.1,0.15,0.2,0.3,0.5,0.7,1.0):
+  for n in (2,1):
+    for v in (54,58):
+      for T,tn in ((H,'hot'),(C,'cold')):
+        for ro in (1.2,2.6,10):
+          for hf,k in [('off',f'pack=1 cp={c} lc={l}') for c in (3,20) for l in (0.05,0.5)]+[('on',f'pack=2 vcell={vc} bms=36 cp=10 lc={l}') for vc in (11,12.6) for l in (0.05,0.5)]:
+            jobs.append(((li,n,v,tn,ro,hf,k),f'{T} clamps={n} linf={li} vin={v} r15on={ro} cw=1.1 {k}'))
+print(len(jobs)); r=list(ex.map(lambda j:rr(j[1]),jobs)); res={j[0]:{k:a[k] for k in ('rail','con','c19','c15','hart','h19','into','back','each')} for j,a in zip(jobs,r)}
+pickle.dump(res,open('scratch/nog4.pkl','wb')); print([a['o'][-300:] for a in r if a['rail']!=a['rail']][:2])
