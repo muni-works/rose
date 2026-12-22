@@ -107,10 +107,13 @@ nerv's calculation at 1 A, hot, with 10 mV taken off for copper (estimated, not 
     audit would sign only for a rise of at most 0.13 V within 10 ms. nerv calculates about 0.13 to 0.16 V for a full load release alone and has no proven number for the recovery after a dip.
   - **No filter:** a break of some microseconds on contact 1 stops the robot.
   - **Two 680 nF in series from `STOP_G` to ground (audit, nerv and kore prefer this):** a rise of the 5 V hardly reaches the gate. One shorted: the filter is about twice as slow, at most 4.4 ms at 4.74 V and 9.3 ms at 2.87 V, both at -20 C, and the stop works. But it doesn't read as "pressed", and the self-test may not notice it: by audit's calculation it takes 0.60 to 1.21 times the board's first value when good and 1.21 to 2.41 times with one shorted. Only both shorted would blind contact 1.
-- **Foreign voltage on STOP2_NC: controlled sit above 1.90 V at the pin for 0.2 s** (proposed by audit, in nerv's FIRMWARE.md since commit 6510d1a9). Calculated, reading errors included:
+- **Foreign voltage on STOP2_NC: controlled sit above 1.90 V at the pin for 0.2 s** (proposed by audit, in nerv's commit 6510d1a9 and accepted there by audit). Calculated, not measured:
   - On the wire it trips from 4.45 V at the earliest and for certain from 4.76 V.
   - A 10k leak onto the wire puts it at 4.53 V with the pack at 36 V and 5.09 V at 48 V. The sit is certain with the pack above 41.0 V, or above 38.2 V if the fuse is open but still conducts 10k. Below that, down to 36 V, nerv warns and refuses to arm.
-  - A healthy loop reads at most 3.34 V. A shorted R188 reads at most 4.41 V and only gives the warning, with about 16 mV of room at the pin after all errors. R188 and contact 2 shorted together, up to 4.82 V, can cause a sit, which is the safe side. Contact 1 isn't affected.
+  - A healthy loop has at most 3.34 V on the wire. A shorted R188 has at most 4.41 V and only gives the warning. That's the real voltage with part tolerances and at most 5.1 V of supply, without reading error. The 4.45 V is the limit, 4.61 V on the wire, minus 0.16 V of reading error, so the error counts once. At the pin that's 81 mV of room before 65 mV of error, about 16 mV left.
+  - **nerv's bench test 17 measures both. If the room is smaller there, 1.90 V becomes a warning only.**
+  - R188 shorted and the 5 V too high as well (U58 only cuts off at 5.30 to 5.48 V): the wire can reach about 4.7 V and nerv may start the sit. That takes two faults and is the safe side.
+  - R188 and contact 2 shorted together, up to 4.82 V, can cause a sit, which is the safe side. Contact 1 isn't affected.
   - If the clamps, fuses or resistors in the stop cable change, nerv and audit have to recalculate this.
 - **nerv counts brief openings** and reports "stop button plug loose" if they pile up. It can't see any under about 0.25 ms. The panel shows code 1.
 - **False stops from a low 5 V: ruled out by calculation.** The latches leave over 1.4 V of room: latch 2 only trips below 1.2 V on STOP2_NC. nerv's firmware calls contact 1 open above 2.0 V and contact 2 open below 1.2 V, each for 5 ms. At the lowest healthy 5 V that's 1.66 and 1.76 V away, against 0.16 V of reading error.
@@ -210,7 +213,7 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [x] Commit 51fb01c0: stop plug J4 with pin order STOP2_RET, STOP_NC, STOP2_NC, GND; R90 2.2k, R174 1.5k, R188 560, all 1 %; no clamp of its own on the three lines
 - [x] Can it tell STOP2_NC above 3.98 V from below 3.57 V (R188 shorted): yes, calculated, on PE9
 - [x] Press test after power-up and after 4 hours in FIRMWARE.md
-- [x] Foreign voltage on STOP2_NC: limit 1.90 V at the pin instead of 2.12 V, proposed by audit, nerv's commit 6510d1a9
+- [x] Foreign voltage on STOP2_NC: limit 1.90 V at the pin instead of 2.12 V, nerv's commit 6510d1a9, accepted by audit
 - [x] That reading is corrected with the processor's own calibrated reference. If audit finds too little room: only a warning, no sit (decided)
 - [x] Two 22 nF, 1 kV, in series from frame to ground, and the tie: 1.41 Mohm to minus, 0.94 Mohm to 3.3 V. R175 and R176 10k 0603, C185 470 nF
 - [x] How long a reading must last before nerv acts, for foreign voltage and for R188 shorted: 0.2 s, confirmed by nerv and audit
