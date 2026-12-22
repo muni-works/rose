@@ -2,6 +2,8 @@
 
 **`forearm-tube.step` is wrong: the side holes are missing (4 × Ø4.5). Don't make anything from it.** The file stays here until it is exported again and checked.
 
+**Export being rechecked: `forearm-tube`.** Don't print, order or pass on any STL or STEP of it until that is done.
+
 Every STEP and DXF file here is do-not-make. vcad can export a wrong part without any message.
 
 Known to be left out of a fresh STL export:
