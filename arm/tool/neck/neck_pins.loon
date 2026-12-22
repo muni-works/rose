@@ -1,0 +1,144 @@
+;; neck_pins.loon: PROPOSAL, not approved, not for fabrication.
+;; Fixed half of the neck chuk with 2 + 2 Mill-Max 0853 power pins, shown two ways. See README.md.
+;; Frame: as gen_chuk3.py. Back face z = 0, contact face z = -6, head hangs -Z (turned head-up only in the scene).
+;; Contact angles are the line-wide map; CLOCK turns the whole half so the power pins miss the flange tabs.
+
+[material "alu"    0.10 0.10 0.11 0.6 0.4]
+[material "flange" 0.62 0.65 0.69 0.8 0.35]
+[material "gold"   0.90 0.66 0.18 1.0 0.25]
+[material "insul"  0.90 0.86 0.74 0.0 0.6]
+[material "pcb"    0.05 0.38 0.20 0.0 0.5]
+[material "torc"   0.25 0.42 0.62 0.1 0.6]
+[material "head"   0.80 0.42 0.12 0.1 0.6]
+
+[let CLOCK 18.0]        ; tabs sit at 45 + 90k; power pins end up 33 deg or more away from every tab
+[let T_BACK 4.5]        ; extra depth the power boards need behind the back face
+[let R_IN 18.5]
+[let R_OUT 21.5]
+
+[let tube [fn [r0 r1 z0 h] [difference [translate 0 0 [- z0 1.0] [cylinder r0 [+ h 2.0]]] [translate 0 0 z0 [cylinder r1 h]]]]]
+[let half-space [fn [a z0 h] [rotate 0 0 a [translate -60 0 [- z0 1.0] [cube 120 60 [+ h 2.0]]]]]]
+;; annular sector a0..a1 (up to 180 deg)
+[let wedge [fn [r0 r1 z0 h a0 a1] [intersection [half-space [- a1 180.0] z0 h] [intersection [half-space a0 z0 h] [tube r0 r1 z0 h]]]]]
+[let pin-at [fn [a r z s] [rotate 0 0 a [translate r 0 z s]]]]
+
+;; Power pins: GND 84 + 70 (r 18.5), 48V 150 (r 18.5) + 160 (r 21.5, the MOT_A track the head doesn't use)
+[let at-power [fn [z s] [union [union [pin-at 84.0 R_IN z s] [pin-at 70.0 R_IN z s]] [union [pin-at 150.0 R_IN z s] [pin-at 160.0 R_OUT z s]]]]]
+;; Signal pins (0906): EN 90, CANH/CANL 210, T1 270, ESTOP/SEAT 330
+[let at-signal [fn [z s] [union
+  [union [pin-at 90.0 R_OUT z s] [union [pin-at 210.0 R_IN z s] [pin-at 210.0 R_OUT z s]]]
+  [union [union [pin-at 270.0 R_IN z s] [pin-at 270.0 R_OUT z s]] [union [pin-at 330.0 R_IN z s] [pin-at 330.0 R_OUT z s]]]]]]
+
+;; Mill-Max 0853 at mid stroke (1.143): board face at z 0.08, plunger tip on the pad at z -6.1
+[let pin0853 [union [union [translate 0 0 -6.1 [cylinder 0.635 1.4]] [translate 0 0 -4.95 [cylinder 1.207 4.4]]]
+                    [union [translate 0 0 -0.68 [cylinder 1.588 0.76]] [translate 0 0 0.0 [cylinder 1.105 2.37]]]]]
+;; Mill-Max 0906 at mid stroke (0.508): board face at z -3.13
+[let pin0906 [union [translate 0 0 -6.1 [cylinder 0.533 1.2]] [union [translate 0 0 -5.21 [cylinder 0.75 2.08]] [translate 0 0 -3.2 [cylinder 0.216 1.8]]]]]
+
+[let power-pins  [at-power 0.0 pin0853]]
+[let signal-pins [at-signal 0.0 pin0906]]
+[let sleeve [difference [translate 0 0 -7.0 [cylinder 1.65 8.0]] [translate 0 0 -6.0 [cylinder 2.2 6.0]]]]
+[let sleeves [at-power 0.0 sleeve]]
+
+;; Disc + skirt + claws, with the lug cavity, spigot bore, latch bore, button bore and pin holes
+[let claws [circular-pattern 0 0 0 0 0 1 3 360 [wedge 24.6 28.6 -10.0 1.4 0.0 40.0]]]
+[let relief [circular-pattern 0 0 0 0 0 1 3 360 [wedge 24.0 28.9 -9.2 1.0 4.0 36.0]]]
+[let disc [fn [back] [pipe [translate 0 0 -10.0 [cylinder 30.0 [+ 10.0 back]]]
+  [difference [translate 0 0 -11.0 [cylinder 28.4 5.0]]]
+  [difference [translate 0 0 -7.0 [cylinder 8.02 2.5]]]
+  [difference [pin-at 20.0 R_OUT -7.0 [cylinder 1.55 6.0]]]
+  [difference [rotate 0 0 20.0 [translate 20.5 0 -3.0 [rotate 0 90 0 [cylinder 2.05 11.5]]]]]
+  [difference [at-signal -7.0 [cylinder 1.2 5.0]]]
+  [difference [at-power -7.0 [cylinder 2.2 8.0]]]]]]
+;; Board space: signal ring pocket in the back (z -3.13 up), keeping solid metal round the button bore
+[let sig-pocket [fn [back] [union [wedge 15.5 24.8 -3.13 [+ 4.13 back] 60.0 200.0] [wedge 15.5 24.8 -3.13 [+ 4.13 back] 195.0 345.0]]]]
+[let land [at-power -4.0 [cylinder 2.9 3.4]]]        ; metal kept round each power sleeve
+
+[let half-a [pipe [disc T_BACK] [difference [difference land [sig-pocket T_BACK]]]]]
+[let half-b [union [pipe [disc 0.0] [difference [difference land [sig-pocket 0.0]]]] claws]]
+[let body-a [difference relief [union half-a claws]]]
+[let body-b [difference relief half-b]]
+
+[let boards [union [wedge 15.8 24.5 0.08 1.6 60.0 95.0] [wedge 15.8 24.5 0.08 1.6 141.0 171.0]]]
+[let sig-board [difference [at-power -4.0 [cylinder 3.1 5.0]] [union [wedge 15.8 24.5 -3.13 0.8 61.0 199.0] [wedge 15.8 24.5 -3.13 0.8 196.0 344.0]]]]
+;; B: two insulating bosses over the power boards only
+[let boss1 [fn [a0 a1] [difference [wedge 15.5 24.8 -1.0 4.4 [+ a0 3.0] [- a1 3.0]] [wedge 14.3 26.0 0.0 T_BACK a0 a1]]]]
+[let bosses [union [boss1 56.0 98.0] [boss1 137.0 175.0]]]
+;; A: 1 mm insulating lid closing the deeper pocket
+[let lid [union [wedge 15.7 24.6 3.4 1.0 60.0 200.0] [wedge 15.7 24.6 3.4 1.0 195.0 345.0]]]
+
+;; What it sits on (rose pro, body/loon/torso_mech.loon): flange ring + 4 tabs, 6.5 thick, torc mini 17 below the seat
+[let tab [translate 11.0 -4.5 0.0 [cube 24.5 9.0 6.5]]]
+[let flange [union [tube 34.0 38.0 0.0 6.5] [circular-pattern 0 0 0 0 0 1 4 360 [rotate 0 0 [- 45.0 CLOCK] tab]]]]
+[let torc [translate 0 0 17.0 [cylinder 20.0 9.0]]]
+;; Head plate (dock half of the head), seated, blank
+[let plate [union [translate 0 0 -11.0 [cylinder 24.0 5.0]] [union [translate 0 0 -6.5 [cylinder 7.95 1.9]]
+  [circular-pattern 0 0 0 0 0 1 3 360 [wedge 23.5 28.1 -7.85 1.65 0.0 40.0]]]]]
+
+;; Scene (seen from +Y): A left, B right, cut open through the 48 V pin at 150 deg, head side up.
+;; Flange and torc mini line up between the two, so A's 4.5 mm of extra height shows at the top.
+[let cutter [rotate 0 0 150.0 [translate -60 -60 -40 [cube 120 60 90]]]]
+[let scene-pose [fn [dx dz s] [translate dx 0 [- dz] [rotate 180 0 0 [rotate 0 0 -150.0 [difference cutter s]]]]]]
+[let put-a [fn [s] [scene-pose 46.0 [- T_BACK] s]]]
+[let put-b [fn [s] [scene-pose -46.0 0.0 s]]]
+
+[assembly #[
+ [part "fixed_half_a" [put-a body-a] "alu"]
+ [part "fixed_half_b" [put-b body-b] "alu"]
+ [part "power_pins_a" [put-a power-pins] "gold"]
+ [part "signal_pins_a" [put-a signal-pins] "gold"]
+ [part "sleeves_a" [put-a sleeves] "insul"]
+ [part "power_boards_a" [put-a boards] "pcb"]
+ [part "signal_board_a" [put-a sig-board] "pcb"]
+ [part "flange_a" [scene-pose 46.0 0.0 flange] "flange"]
+ [part "torc_mini_a" [scene-pose 46.0 0.0 torc] "torc"]
+ [part "head_plate_a" [put-a plate] "head"]
+ [part "power_pins_b" [put-b power-pins] "gold"]
+ [part "signal_pins_b" [put-b signal-pins] "gold"]
+ [part "sleeves_b" [put-b sleeves] "insul"]
+ [part "power_boards_b" [put-b boards] "pcb"]
+ [part "signal_board_b" [put-b sig-board] "pcb"]
+ [part "flange_b" [scene-pose -46.0 0.0 flange] "flange"]
+ [part "torc_mini_b" [scene-pose -46.0 0.0 torc] "torc"]
+ [part "head_plate_b" [put-b plate] "head"]
+ [part "lid_a" [put-a lid] "insul"]
+ [part "bosses_b" [put-b bosses] "insul"]]
+ #[[instance "fixed_half_a" "fixed_half_a" 0 0 0]
+ [instance "fixed_half_b" "fixed_half_b" 0 0 0]
+ [instance "power_pins_a" "power_pins_a" 0 0 0]
+ [instance "signal_pins_a" "signal_pins_a" 0 0 0]
+ [instance "sleeves_a" "sleeves_a" 0 0 0]
+ [instance "power_boards_a" "power_boards_a" 0 0 0]
+ [instance "signal_board_a" "signal_board_a" 0 0 0]
+ [instance "flange_a" "flange_a" 0 0 0]
+ [instance "torc_mini_a" "torc_mini_a" 0 0 0]
+ [instance "head_plate_a" "head_plate_a" 0 0 0]
+ [instance "power_pins_b" "power_pins_b" 0 0 0]
+ [instance "signal_pins_b" "signal_pins_b" 0 0 0]
+ [instance "sleeves_b" "sleeves_b" 0 0 0]
+ [instance "power_boards_b" "power_boards_b" 0 0 0]
+ [instance "signal_board_b" "signal_board_b" 0 0 0]
+ [instance "flange_b" "flange_b" 0 0 0]
+ [instance "torc_mini_b" "torc_mini_b" 0 0 0]
+ [instance "head_plate_b" "head_plate_b" 0 0 0]
+ [instance "lid_a" "lid_a" 0 0 0]
+ [instance "bosses_b" "bosses_b" 0 0 0]]
+ #[[fixed-joint "fixed_half_a_m" "flange_a" 0 0 0 "fixed_half_a" 0 0 0]
+ [fixed-joint "fixed_half_b_m" "flange_a" 0 0 0 "fixed_half_b" 0 0 0]
+ [fixed-joint "power_pins_a_m" "flange_a" 0 0 0 "power_pins_a" 0 0 0]
+ [fixed-joint "signal_pins_a_m" "flange_a" 0 0 0 "signal_pins_a" 0 0 0]
+ [fixed-joint "sleeves_a_m" "flange_a" 0 0 0 "sleeves_a" 0 0 0]
+ [fixed-joint "power_boards_a_m" "flange_a" 0 0 0 "power_boards_a" 0 0 0]
+ [fixed-joint "signal_board_a_m" "flange_a" 0 0 0 "signal_board_a" 0 0 0]
+ [fixed-joint "torc_mini_a_m" "flange_a" 0 0 0 "torc_mini_a" 0 0 0]
+ [fixed-joint "head_plate_a_m" "flange_a" 0 0 0 "head_plate_a" 0 0 0]
+ [fixed-joint "power_pins_b_m" "flange_a" 0 0 0 "power_pins_b" 0 0 0]
+ [fixed-joint "signal_pins_b_m" "flange_a" 0 0 0 "signal_pins_b" 0 0 0]
+ [fixed-joint "sleeves_b_m" "flange_a" 0 0 0 "sleeves_b" 0 0 0]
+ [fixed-joint "power_boards_b_m" "flange_a" 0 0 0 "power_boards_b" 0 0 0]
+ [fixed-joint "signal_board_b_m" "flange_a" 0 0 0 "signal_board_b" 0 0 0]
+ [fixed-joint "flange_b_m" "flange_a" 0 0 0 "flange_b" 0 0 0]
+ [fixed-joint "torc_mini_b_m" "flange_a" 0 0 0 "torc_mini_b" 0 0 0]
+ [fixed-joint "head_plate_b_m" "flange_a" 0 0 0 "head_plate_b" 0 0 0]
+ [fixed-joint "lid_a_m" "flange_a" 0 0 0 "lid_a" 0 0 0]
+ [fixed-joint "bosses_b_m" "flange_a" 0 0 0 "bosses_b" 0 0 0]] "flange_a"]
