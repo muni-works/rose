@@ -2,12 +2,13 @@
 
 **Status: not ready to print anything that touches a servo.** The shells, head, bill, eyes and feet can be printed as look-and-feel parts now. Everything that bolts to an LX-225 uses placeholder hole patterns. Nothing has been ordered or printed.
 
-Regenerate from `kywy/`:
-`uv run --with numpy --with trimesh --with manifold3d --with scipy --with matplotlib python fab.py`
+Regenerate from `kywy/` with native Loon and vcad (no Python):
+`for p in egg_cap egg_belly hip_frame u_bracket link_thigh link_shin foot head_front head_back bill eye; do vcad export loon/fab-$p.loon fab/stl/$p.stl; done`
+Sources: `loon/fab.loon` (parametric parts) and one entry per part `loon/fab-*.loon`. `vcad eval-json loon/fab-<part>.loon` reports bounds, volume and triangle count.
 
 ## Parts (`stl/`, `parts.csv`, plate: `../renders/kywy-fab-plate.png`)
 
-All 11 parts are watertight and fit a 250 mm bed (checked by `fab.py`). Solid mass is about 485 g. Slicer infill will cut the thick parts.
+The committed 11-part set (`stl/`, `parts.csv`) is watertight and fits a 250 mm bed. The Loon port in `loon/fab.loon` matches the bounds and solid volumes in `parts.csv` within tessellation. Solid mass is about 485 g. Slicer infill will cut the thick parts.
 
 | part | qty | material | notes |
 |---|---:|---|---|
@@ -21,9 +22,9 @@ All 11 parts are watertight and fit a 250 mm bed (checked by `fab.py`). Solid ma
 | bill | 1 | translucent PETG or clear SLA | Solid light pipe with a 5 mm LED pocket at the root. |
 | eye | 2 | warm black | Press fit. |
 
-## Sizing (`../sizing.py`): LX-225 is adequate
+## Sizing (`../tools/sizing.rs`): LX-225 is adequate
 
-Mass is about 1.63 kg (E). The binding case is the knee in a 60 mm crouch, for the probe: 0.32 N·m static, 0.64 N·m with ×2 dynamics. That's **27 % of the LX-225's 2.39 N·m peak at 7.2 V** and 81 % of an *assumed* 0.80 N·m continuous rating. The hip roll during weight shift is next, at 24 % of peak.
+Run `rustc ../tools/sizing.rs -o /tmp/kywy-sizing && /tmp/kywy-sizing`. Mass is about 1.84 kg (E). The binding case is the knee in a 60 mm crouch, for the probe: 0.36 N·m static, 0.72 N·m with ×2 dynamics. That's **30 % of the LX-225's 2.39 N·m peak at 7.2 V** and 91 % of an assumed 0.80 N·m continuous rating. The hip roll during weight shift is next, at 29 % of peak.
 
 The verdict depends on Hiwonder's real continuous torque and on a bench check, because the reseller figure doesn't say whether it is stall torque.
 
@@ -47,7 +48,7 @@ No price is proposed to the shop.
 
 ## What blocks a first build
 
-1. **The LX-225 drawing.** Case, horn spline and hole pattern, and mounting ear pattern. Every bracket, link, foot and the hip frame use placeholders (`fab.py` `SERVO`, `HORN_*`). Fix it from Hiwonder's drawing, or measure one servo with calipers.
+1. **The LX-225 drawing.** Case, horn spline and hole pattern, and mounting ear pattern. Every bracket, link, foot and the hip frame use placeholders (`loon/fab.loon` `SERVO_*`, `HORN_*`). Fix it from Hiwonder's drawing, or measure one servo with calipers.
 2. **Electronics for prototype 0.** nerv LV doesn't exist yet: the v0.3 placement and the ≤ 110 mm target are in the nerv session. Bench stand-in, no new hardware design:
    - a Pi 5 or CM5 IO board, tethered
    - Hiwonder's bus debug board or any half-duplex USB-TTL adapter on the LX bus

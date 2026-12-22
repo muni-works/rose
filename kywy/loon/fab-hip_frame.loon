@@ -1,0 +1,2 @@
+[use fab [hip-frame]]
+[root-named [hip-frame] "petg" "hip_frame"]

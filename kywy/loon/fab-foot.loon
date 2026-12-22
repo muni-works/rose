@@ -1,0 +1,2 @@
+[use fab [foot]]
+[root-named [foot] "tpu" "foot"]

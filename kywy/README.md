@@ -14,8 +14,10 @@ Microduck shows its skeleton and colour-blocks a duck head. kywy goes the other 
 - **The legs:** exposed servos in warm black, with paper toes that match the cap.
 - **Size and servos:** 241 mm standing, 13 servos (5 per leg, plus neck pitch, head pitch and head yaw).
 
-Renders: `renders/kywy-34.png`, `kywy-side.png`, `kywy-front.png`, `kywy-bill-lit.png` and `kywy-dance-34.png` (the probe pose). To regenerate them:
-`uv run --with numpy --with trimesh --with scipy --with matplotlib --with pillow --with shapely python render.py`
+Renders: `renders/kywy-34.png`, `kywy-side.png`, `kywy-front.png`, `kywy-bill-lit.png` and `kywy-dance-34.png` (the probe pose). The model is native Loon (`loon/`); evaluate and render with vcad:
+`vcad eval-json loon/kywy.loon`
+`vcad render loon/kywy.loon renders/kywy-34.png --photoreal --preset iso --background f3eee4 --size 600x750 --samples 16`
+Concept renders come from `loon/concept-0-today.loon` through `loon/concept-5-all.loon` (sheet: `renders/kywy-concepts.png`). Bill-lit and probe entries are `loon/kywy-bill-lit.loon` and `loon/kywy-dance.loon`.
 
 ## What it does (v1: keep it simple)
 
@@ -33,7 +35,7 @@ What that takes, read against `~/Developer/ipse` (README, `docs/split.md`, `docs
 
 - **A Linux aarch64 SBC, not an MCU.** ipse is a Rust std runtime (`ipse_pons::step` organs). The split contract puts safety, the e-stop path and the locomotion policy on-board. Candidates are the RK3566 class (what microduck uses) or a Pi Zero 2 W. Whether ipse's organ set fits in 512 MB is unmeasured. This is the first electronics decision.
 - **`KywyBody`, the real body:** the LX bus driver (half-duplex TTL UART with position, temperature and voltage readback; baud and packet format are from memory, not yet confirmed against Hiwonder's docs). It implements ipse's one body interface, the same way `K1Body` does for the K1.
-- **`SimKywyBody`:** kywy in phyz, with the body authored in vcad. `model.py` is the parametric source; a loon export is still to be done.
+- **`SimKywyBody`:** kywy in phyz, with the body authored in vcad. `loon/model.loon` is the native parametric source, evaluated directly by vcad.
 - **The policy walker:** trained in phyz, delivered as a policy card. ipse's skill-card and `dojo verify` workflow is how a user's own policy gets checked and loaded. That's the custom-policy story, with sim and runtime matching.
 - **The bill light** is an organ output, like `say` or `thermal`.
 
@@ -157,7 +159,7 @@ Every muni pack uses the Molicel P50B 21700. kywy's is the **hart mini**:
 
 It replaces the 2× 18650 envelope.
 
-**Packing** (`packing.py`: a random search over box envelopes in the egg, 3 mm wall, hip yaw servos fixed):
+**Packing** (`tools/packing.rs`: a random search over box envelopes in the egg, 3 mm wall, hip yaw servos fixed):
 - **Fits at today's egg size if the nerv LV board is ≤ ~110 × 46 mm.** The pack lies flat mid-body, with nerv + CM5 stacked above it under the cap. The neck servo drops about 8 mm (the neck pivot isn't moved in the geometry yet).
 - **With nerv v0.2's 150 × 46 mm, the egg has to grow about 10 %** (about 202 × 150 × 163 mm).
 
@@ -181,16 +183,16 @@ kywy is priced at **$999**. Against the q100 BOM of about $498 (E, `fab/bom.csv`
 
 ## hart mini, print-ready case (rose `claude/battery-line` @ 2e00cae)
 
-The case is 84 × 88 × 37 mm, up from 72 × 78 × 29. `packing.py` still finds a fit at today's egg size, with nerv LV ≤ 110 × 46 mm. No change is needed.
+The case is 84 × 88 × 37 mm, up from 72 × 78 × 29. `tools/packing.rs` still finds a fit at today's egg size, with nerv LV ≤ 110 × 46 mm. No change is needed.
 
 ## Compute after the CM hat (retired by Cam, 2026-12-16)
 
 The compute line is now nerv (body) + nogn (brain): mini = Turing RK1 8 GB, pro = Orin Nano, max = Orin NX. kywy's CM5 hat (40 × 55 mm) is gone.
 
-**nogn mini doesn't fit today's egg.** `packing.py` (BRAIN = 100 × 79 × 22 mm stacked on nerv LV, plus hart mini 84 × 88 × 37) finds no layout until the egg grows **~1.2×** (241 → ~290 mm tall). A Pi-5-sized board (85 × 56) also needs about 1.2× in this search. It's a random search, so read it as "needs a bigger egg", not an exact scale.
+**nogn mini doesn't fit today's egg.** `tools/packing.rs` (BRAIN = 100 × 79 × 22 mm stacked on nerv LV, plus hart mini 84 × 88 × 37) finds no layout until the egg grows **~1.2×** (241 → ~290 mm tall). A Pi-5-sized board (85 × 56) also needs about 1.2× in this search. It's a random search, so read it as "needs a bigger egg", not an exact scale.
 
 Options (PROPOSED, Cam's call):
-1. **nogn mini, egg ×1.2.** Same brain as the rest of the line. Mass is up roughly 15–25 % (G), so redo `sizing.py` (the LX-225 margin was 27 % of peak, so it likely still holds). Cost: RK1 8 GB in place of the CM5 is about +$50–100 per unit (G, the RK1 price isn't checked here) plus the nogn carrier. The q100 BOM goes from ~$498 to ~$600–650 (G), against $999.
+1. **nogn mini, egg ×1.2.** Same brain as the rest of the line. Mass is up roughly 15–25 % (G), so redo `tools/sizing.rs` (the LX-225 margin was 27 % of peak, so it likely still holds). Cost: RK1 8 GB in place of the CM5 is about +$50–100 per unit (G, the RK1 price isn't checked here) plus the nogn carrier. The q100 BOM goes from ~$498 to ~$600–650 (G), against $999.
 2. **nerv base only, brain on the host (lymb pattern).** The egg stays 241 mm and the BOM drops ~$95. But a $999 robot that needs a computer to walk is a weaker product, and ipse's policy would run off-board.
 3. **A nogn-mini-compatible small carrier** (RK1 is SO-DIMM 260, 69.6 × 45 mm) sized for kywy. That's a second carrier, so it works against "one brain board".
 
@@ -198,4 +200,4 @@ Lean: **1** if the bigger body is acceptable, because the whole line shares one 
 
 ### Decision: option 1 (Cam, 2026-12-16)
 
-nogn mini goes inside, and the egg grows ×1.2 (radii 110/82/89 mm). kywy now stands about **261 mm** (was 241). The fit was checked in `packing.py` (chosen layout OK). `sizing.py`: about 1.76 kg (E), binding case 30 % of LX-225 peak with ×2 dynamics, still adequate. Egg shells still fit a 250 mm bed (cap 218 mm). BOM line: RK1 + nogn carrier replace CM5 (G), so the q100 BOM is now about $600 (G) against the $999 price.
+nogn mini goes inside, and the egg grows ×1.2 (radii 110/82/89 mm). kywy now stands about **260 mm** (was 241). The fit was checked in `tools/packing.rs` (chosen layout OK). `tools/sizing.rs`: about 1.84 kg (E), binding case 30 % of LX-225 peak with ×2 dynamics, still adequate. Egg shells still fit a 250 mm bed (cap 218 mm). BOM line: RK1 + nogn carrier replace CM5 (G), so the q100 BOM is now about $600 (G) against the $999 price.

@@ -1,0 +1,300 @@
+; fab.loon -- kywy prototype parts for printing, native Loon (ported from fab.py).
+; Servo interfaces use PLACEHOLDER LX-225 dimensions (see fab/README.md).
+
+[use params [
+  PI DEG2RAD min2 max2
+  FOOT_LEN FOOT_T HEAD_R BILL_R BILL_LEN
+  EGG_OX SEAM_TILT SEAM_Z BODY_RX BODY_RY BODY_RZ
+  cbox ellipsoid
+]]
+
+[let WALL 2.5]
+[let MAG_D 6.2]
+[let MAG_H 3.2]
+[let SERVO_X 40.0]
+[let SERVO_Y 20.14]
+[let SERVO_Z 51.1]
+[let FIT 0.4]
+[let HORN_PCD 14.0]
+[let HORN_HOLE 2.2]
+[let HORN_BOSS 8.0]
+
+[let fbox [fn [sx sy sz ax ay az]
+  [translate ax ay az [cbox sx sy sz]]]]
+
+; Centered cylinder along +z, then rotate (x y z deg), then translate.
+[let fcyl [fn [h r ax ay az rx ry rz]
+  [translate ax ay az
+    [rotate rx ry rz
+      [translate 0.0 0.0 [* -0.5 h] [cylinder r h]]]]]]
+
+[let ell-at [fn [rx ry rz ax ay az]
+  [ellipsoid rx ry rz ax ay az]]]
+
+[let seam-point [fn [x]
+  [- SEAM_Z [* x [tan [* SEAM_TILT DEG2RAD]]]]]]
+
+[let half-up [fn []
+  [pipe [cbox 600.0 600.0 600.0]
+    [translate 0.0 0.0 300.0]
+    [rotate 0.0 SEAM_TILT 0.0]
+    [translate 0.0 0.0 SEAM_Z]]]]
+
+[let half-down [fn []
+  [pipe [cbox 600.0 600.0 600.0]
+    [translate 0.0 0.0 -300.0]
+    [rotate 0.0 SEAM_TILT 0.0]
+    [translate 0.0 0.0 SEAM_Z]]]]
+
+[let inner-ell [fn []
+  [ellipsoid [- BODY_RX WALL] [- BODY_RY WALL] [- BODY_RZ WALL] EGG_OX 0.0 0.0]]]
+
+[let egg-shell [fn []
+  [difference [inner-ell] [ellipsoid BODY_RX BODY_RY BODY_RZ EGG_OX 0.0 0.0]]]]
+
+[let pad-post [fn [x y h]
+  [fcyl h 6.0 x y [seam-point x] 0.0 0.0 0.0]]]
+
+[let pad-magnet [fn [x y]
+  [fcyl [* MAG_H 2.0] [* MAG_D 0.5] x y [seam-point x] 0.0 0.0 0.0]]]
+
+[let pad-dir [fn [x y up]
+  [intersection [intersection [pad-post x y 16.0] [inner-ell]]
+    [if up [half-up] [half-down]]]]]
+
+; Four magnet pads on the cap.
+[let egg-cap [fn []
+  [let m0 [intersection [egg-shell] [half-up]]]
+  [let m1 [union
+    m0
+    [pad-dir [+ EGG_OX 60.0] 34.0 true]
+    [pad-dir [+ EGG_OX 60.0] -34.0 true]
+    [pad-dir [- EGG_OX 60.0] 34.0 true]
+    [pad-dir [- EGG_OX 60.0] -34.0 true]]]
+  [difference
+    [pad-magnet [+ EGG_OX 60.0] 34.0]
+    [pad-magnet [+ EGG_OX 60.0] -34.0]
+    [pad-magnet [- EGG_OX 60.0] 34.0]
+    [pad-magnet [- EGG_OX 60.0] -34.0]
+    m1]]]
+
+[let lip-band [fn []
+  [difference
+    [pipe [cube 600.0 600.0 600.0]
+      [translate -300.0 -300.0 0.0]
+      [rotate 0.0 SEAM_TILT 0.0]
+      [translate 0.0 0.0 [+ SEAM_Z 4.0]]]
+    [half-up]]]]
+
+[let lip-solid [fn []
+  [difference
+    [ellipsoid [- [- BODY_RX WALL] 1.6] [- [- BODY_RY WALL] 1.6] [- [- BODY_RZ WALL] 1.6] EGG_OX 0.0 0.0]
+    [ellipsoid [+ [- BODY_RX WALL] 0.01] [+ [- BODY_RY WALL] 0.01] [+ [- BODY_RZ WALL] 0.01] EGG_OX 0.0 0.0]]]]
+
+[let leg-hole [fn [sy]
+  [fcyl 60.0 19.0 -4.0 [* sy 34.0] [- 0.0 BODY_RZ] 0.0 0.0 0.0]]]
+
+[let usb-slot [fn []
+  [fbox 30.0 13.0 7.0 [+ EGG_OX [- 0.0 BODY_RX] 4.0] 0.0 -14.0]]]
+
+[let vent-box [fn [k]
+  [fbox 20.0 3.0 10.0
+    [+ EGG_OX [- 0.0 BODY_RX] 6.0]
+    [* k 7.0]
+    [- [seam-point [+ EGG_OX [- 0.0 BODY_RX]]] 10.0]]]]
+
+[let egg-belly [fn []
+  [let m1 [intersection [egg-shell] [half-down]]]
+  [let m2 [union
+    m1
+    [intersection [lip-solid] [lip-band]]
+    [pad-dir [+ EGG_OX 60.0] 34.0 false]
+    [pad-dir [+ EGG_OX 60.0] -34.0 false]
+    [pad-dir [- EGG_OX 60.0] 34.0 false]
+    [pad-dir [- EGG_OX 60.0] -34.0 false]]]
+  [let m3 [difference
+    [pad-magnet [+ EGG_OX 60.0] 34.0]
+    [pad-magnet [+ EGG_OX 60.0] -34.0]
+    [pad-magnet [- EGG_OX 60.0] 34.0]
+    [pad-magnet [- EGG_OX 60.0] -34.0]
+    [leg-hole 1.0]
+    [leg-hole -1.0]
+    [usb-slot]
+    [vent-box -3.0]
+    [vent-box -2.0]
+    [vent-box -1.0]
+    [vent-box 0.0]
+    [vent-box 1.0]
+    [vent-box 2.0]
+    [vent-box 3.0]
+    m2]]
+  m3]]
+
+[let hip-frame [fn []
+  [let plate [fbox 110.0 96.0 4.0 -4.0 0.0 -22.0]]
+  [let pockets [union
+    [fbox [+ SERVO_X [* 2.0 FIT]] [+ SERVO_Y [* 2.0 FIT]] 10.0 -4.0 34.0 -22.0]
+    [fbox [+ SERVO_X [* 2.0 FIT]] [+ SERVO_Y [* 2.0 FIT]] 10.0 -4.0 -34.0 -22.0]]]
+  [let ear-holes [union
+    [fcyl 10.0 1.6 [+ -4.0 [+ [* 0.5 SERVO_X] 4.0]] 34.0 -22.0 0.0 0.0 0.0]
+    [fcyl 10.0 1.6 [+ -4.0 [- 0.0 [+ [* 0.5 SERVO_X] 4.0]]] 34.0 -22.0 0.0 0.0 0.0]
+    [fcyl 10.0 1.6 [+ -4.0 [+ [* 0.5 SERVO_X] 4.0]] -34.0 -22.0 0.0 0.0 0.0]
+    [fcyl 10.0 1.6 [+ -4.0 [- 0.0 [+ [* 0.5 SERVO_X] 4.0]]] -34.0 -22.0 0.0 0.0 0.0]]]
+  [let m [difference pockets ear-holes plate]]
+  [let m2 [union
+    m
+    [fcyl 10.0 4.0 45.0 40.0 -17.0 0.0 0.0 0.0]
+    [fcyl 10.0 4.0 45.0 -40.0 -17.0 0.0 0.0 0.0]
+    [fcyl 10.0 4.0 -53.0 40.0 -17.0 0.0 0.0 0.0]
+    [fcyl 10.0 4.0 -53.0 -40.0 -17.0 0.0 0.0 0.0]]]
+  [difference
+    [fcyl 12.0 1.3 45.0 40.0 -17.0 0.0 0.0 0.0]
+    [fcyl 12.0 1.3 45.0 -40.0 -17.0 0.0 0.0 0.0]
+    [fcyl 12.0 1.3 -53.0 40.0 -17.0 0.0 0.0 0.0]
+    [fcyl 12.0 1.3 -53.0 -40.0 -17.0 0.0 0.0 0.0]
+    m2]]]
+
+[let horn-hole-y [fn [x z y]
+  [fcyl 10.0 [* 0.5 HORN_HOLE] x y z 90.0 0.0 0.0]]]
+
+[let horn-hole-z [fn [x z y]
+  [fcyl 6.0 [* 0.5 HORN_HOLE] x y z 0.0 0.0 0.0]]]
+
+[let u-bracket [fn []
+  [let w [+ [+ SERVO_Y [* 2.0 FIT]] 6.0]]
+  [let wc [* w 0.5]]
+  [let m0 [union
+    [fbox 28.0 w 3.0 0.0 0.0 0.0]
+    [fbox 28.0 3.0 36.0 0.0 [+ wc -1.5] 18.0]
+    [fbox 28.0 3.0 36.0 0.0 [- 1.5 wc] 18.0]]]
+  [let rp [* 0.5 HORN_PCD]]
+  [let cheeks [union
+    [horn-hole-y 0.0 26.0 [+ wc -1.5]]
+    [horn-hole-y 0.0 26.0 [- 1.5 wc]]
+    [fcyl 10.0 [+ [* 0.5 HORN_BOSS] 0.5] 0.0 [+ wc -1.5] 26.0 90.0 0.0 0.0]
+    [fcyl 10.0 [+ [* 0.5 HORN_BOSS] 0.5] 0.0 [- 1.5 wc] 26.0 90.0 0.0 0.0]
+    [horn-hole-y [* rp [cos [* 45.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 45.0 DEG2RAD]]]] [+ wc -1.5]]
+    [horn-hole-y [* rp [cos [* 45.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 45.0 DEG2RAD]]]] [- 1.5 wc]]
+    [horn-hole-y [* rp [cos [* 135.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 135.0 DEG2RAD]]]] [+ wc -1.5]]
+    [horn-hole-y [* rp [cos [* 135.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 135.0 DEG2RAD]]]] [- 1.5 wc]]
+    [horn-hole-y [* rp [cos [* 225.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 225.0 DEG2RAD]]]] [+ wc -1.5]]
+    [horn-hole-y [* rp [cos [* 225.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 225.0 DEG2RAD]]]] [- 1.5 wc]]
+    [horn-hole-y [* rp [cos [* 315.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 315.0 DEG2RAD]]]] [+ wc -1.5]]
+    [horn-hole-y [* rp [cos [* 315.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 315.0 DEG2RAD]]]] [- 1.5 wc]]
+    [horn-hole-z [* rp [cos [* 45.0 DEG2RAD]]] 0.0 [* rp [sin [* 45.0 DEG2RAD]]]]
+    [horn-hole-z [* rp [cos [* 135.0 DEG2RAD]]] 0.0 [* rp [sin [* 135.0 DEG2RAD]]]]
+    [horn-hole-z [* rp [cos [* 225.0 DEG2RAD]]] 0.0 [* rp [sin [* 225.0 DEG2RAD]]]]
+    [horn-hole-z [* rp [cos [* 315.0 DEG2RAD]]] 0.0 [* rp [sin [* 315.0 DEG2RAD]]]]
+    [fcyl 6.0 [+ [* 0.5 HORN_BOSS] 0.5] 0.0 0.0 0.0 0.0 0.0 0.0]]]
+  [difference cheeks m0]]]
+
+[let link [fn [length]
+  [let cradle [difference
+    [fbox [+ [* SERVO_Z 0.55] 1.0] [+ SERVO_Y [* 2.0 FIT]] [- [* SERVO_X 0.6] 6.0] 0.0 0.0 3.0]
+    [fbox [* SERVO_Z 0.55] [+ [+ SERVO_Y [* 2.0 FIT]] 6.0] [* SERVO_X 0.6] 0.0 0.0 0.0]]]
+  [let spar [fbox 10.0 [+ [+ SERVO_Y [* 2.0 FIT]] 6.0] length 0.0 0.0 [* -0.5 length]]]
+  [let horn [fbox 28.0 3.0 28.0 0.0 [+ [+ [* 0.5 [+ SERVO_Y [* 2.0 FIT]]] 1.5] 0.0] [* -1.0 length]]]
+  [let m [union cradle spar horn]]
+  [let rp [* 0.5 HORN_PCD]]
+  [let holes [union
+    [horn-hole-y [* rp [cos [* 45.0 DEG2RAD]]] [+ [* -1.0 length] [* rp [sin [* 45.0 DEG2RAD]]]] 0.0]
+    [horn-hole-y [* rp [cos [* 135.0 DEG2RAD]]] [+ [* -1.0 length] [* rp [sin [* 135.0 DEG2RAD]]]] 0.0]
+    [horn-hole-y [* rp [cos [* 225.0 DEG2RAD]]] [+ [* -1.0 length] [* rp [sin [* 225.0 DEG2RAD]]]] 0.0]
+    [horn-hole-y [* rp [cos [* 315.0 DEG2RAD]]] [+ [* -1.0 length] [* rp [sin [* 315.0 DEG2RAD]]]] 0.0]
+    [fbox 6.0 [- [+ SERVO_Y [* 2.0 FIT]] 4.0] [- length 16.0] 0.0 0.0 [* -0.5 length]]]]
+  [difference holes m]]]
+
+[let toe-seg [fn [ang ln]
+  [let a [* ang DEG2RAD]]
+  [let x [* ln [cos a]]]
+  [let y [* ln [sin a]]]
+  [union
+    [pipe [cone 6.0 5.0 ln]
+      [rotate 0.0 90.0 0.0]
+      [rotate 0.0 0.0 ang]
+      [translate 0.0 0.0 [* 0.5 FOOT_T]]]
+    [translate x y [* 0.5 FOOT_T] [sphere 5.0]]]]]
+
+[let foot [fn []
+  [let m0 [fcyl FOOT_T 9.0 0.0 0.0 [* 0.5 FOOT_T] 0.0 0.0 0.0]]
+  [let m1 [union
+    m0
+    [toe-seg -30.0 [* FOOT_LEN 0.75]]
+    [toe-seg 0.0 [* FOOT_LEN 0.75]]
+    [toe-seg 30.0 [* FOOT_LEN 0.75]]
+    [toe-seg 180.0 [* FOOT_LEN 0.3]]]]
+  [let m2 [difference [fbox 400.0 400.0 50.0 0.0 0.0 -25.0] m1]]
+  [let m3 [union m2 [fbox 24.0 4.0 26.0 0.0 0.0 [+ FOOT_T 13.0]]]]
+  [let rp [* 0.5 HORN_PCD]]
+  [difference
+    [horn-hole-y [* rp [cos [* 45.0 DEG2RAD]]] [+ [+ FOOT_T 16.0] [* rp [sin [* 45.0 DEG2RAD]]]] 0.0]
+    [horn-hole-y [* rp [cos [* 135.0 DEG2RAD]]] [+ [+ FOOT_T 16.0] [* rp [sin [* 135.0 DEG2RAD]]]] 0.0]
+    [horn-hole-y [* rp [cos [* 225.0 DEG2RAD]]] [+ [+ FOOT_T 16.0] [* rp [sin [* 225.0 DEG2RAD]]]] 0.0]
+    [horn-hole-y [* rp [cos [* 315.0 DEG2RAD]]] [+ [+ FOOT_T 16.0] [* rp [sin [* 315.0 DEG2RAD]]]] 0.0]
+    m3]]]
+
+[let head-part [fn [front]
+  [let rx [* HEAD_R 1.1]]
+  [let ry [* HEAD_R 0.95]]
+  [let rz [* HEAD_R 0.92]]
+  [let shell [difference
+    [ellipsoid [- rx 2.0] [- ry 2.0] [- rz 2.0] 0.0 0.0 0.0]
+    [ellipsoid rx ry rz 0.0 0.0 0.0]]]
+  [let half [fbox 200.0 200.0 200.0 [if front 100.0 -100.0] 0.0 0.0]]
+  [let m0 [intersection shell half]]
+  [if front
+    [difference
+      [fcyl 8.0 7.2 20.0 30.0 9.0 90.0 0.0 0.0]
+      [fcyl 8.0 7.2 20.0 -30.0 9.0 90.0 0.0 0.0]
+      [fcyl 20.0 [+ BILL_R 0.3] [* HEAD_R 0.9] 0.0 -4.0 0.0 65.0 0.0]
+      m0]
+    [difference
+      [fcyl 10.0 9.0 0.0 0.0 [* -1.0 rz] 0.0 0.0 0.0]
+      m0]]]]
+
+[let bill-pts [fn [i]
+  [let t [/ [* 1.0 i] 10.0]]
+  [let a [* [+ -25.0 [* -10.0 t]] DEG2RAD]]
+  #[[* BILL_LEN t [cos a]] 0.0 [* BILL_LEN t [sin a]]]]]
+
+[let bill-seg [fn [i]
+  [let p0 [bill-pts i]]
+  [let p1 [bill-pts [+ i 1.0]]]
+  [let x0 [nth p0 0]]
+  [let z0 [nth p0 2]]
+  [let x1 [nth p1 0]]
+  [let z1 [nth p1 2]]
+  [let r0 [* BILL_R [- 1.0 [* 0.55 [/ [* 1.0 i] 10.0]]]]
+  [let r1 [* BILL_R [- 1.0 [* 0.55 [/ [* 1.0 [+ i 1.0]] 10.0]]]]
+  [hull
+    [translate x0 0.0 z0 [sphere r0]]
+    [translate x1 0.0 z1 [sphere r1]]]]]]]
+
+[let bill [fn []
+  [let m0 [union
+    [bill-seg 0]
+    [bill-seg 1]
+    [bill-seg 2]
+    [bill-seg 3]
+    [bill-seg 4]
+    [bill-seg 5]
+    [bill-seg 6]
+    [bill-seg 7]
+    [bill-seg 8]
+    [bill-seg 9]]]
+  [let m1 [union m0
+    [pipe [cylinder BILL_R 10.0]
+      [rotate 0.0 -115.0 0.0]]]]
+  [difference
+    [fcyl 12.0 2.8 -4.0 0.0 2.0 0.0 65.0 0.0]
+    m1]]]
+
+[let eye [fn []
+  [union
+    [fcyl 4.0 7.0 0.0 0.0 2.0 0.0 0.0 0.0]
+    [translate 0.0 0.0 4.0 [ellipsoid 7.0 7.0 2.8 0.0 0.0 0.0]]]]]
+
+[let link-thigh [fn [] [link 48.0]]]
+[let link-shin [fn [] [link 46.0]]]
+[let head-front [fn [] [head-part true]]]
+[let head-back [fn [] [head-part false]]]

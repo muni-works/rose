@@ -1,0 +1,2 @@
+[use fab [egg-belly]]
+[root-named [egg-belly] "asa" "egg_belly"]
