@@ -30,7 +30,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
 1. **Two-level hardware protection (no firmware in safety path):**
    - **Level 1 (`U1`: TI `BQ7695202PFBR`, TQFP-48):** I²C + CRC enabled, `REG1 = 3.3 V` enabled by default. 3S cell mapping per SLUSE13B Table 16-3 (`Cell 1 = VC1–VC0`, `Cell 2 = VC2–VC1`, `VC3..VC15` shorted to `VC2`, `Cell 3 = VC16–VC15`). 20 Ω 0603 cell filter resistors allow 50 mA internal passive balancing.
    - **High-side 1+1 protection FETs (`Q1` CHG, `Q2` DSG: `CSD17578Q5A` 30 V 3.6 mΩ):** Common-drain back-to-back in the positive rail (`B_PROT` ↔ `VBAT_OUT`), keeping pack `GND` continuous with only the 2 mΩ shunt `R2` between `B_NEG` and `GND`.
-   - **Level 2 (`U2`: TI `BQ771806DPJR`, WSON-8):** Independent 4.35 V / 3 s hardware OVP (3S wiring per SLUSAX1L Fig 9-10: `V3`–`V5` shorted to `B3_F`). Drives `Q8` via Schottky OR-diodes (`D5`, `D6`) to permanently blow `F5` (`SFH-1212A` 12 A 3-terminal chemical fuse). `Q8` returns directly to `B_NEG`.
+   - **Level 2 (`U2`: TI `BQ771800DPJR`, WSON-8):** Independent 4.30 V / 4 s hardware OVP (3S wiring per SLUSAX1L Fig 9-10: `V3`–`V5` shorted to `B3_F`). Drives `Q8` via Schottky OR-diodes (`D5`, `D6`) to permanently blow `F5` (`SFH-1212A` 12 A 3-terminal chemical fuse). `Q8` returns directly to `B_NEG`.
    - **Primary fuse (`F1`):** 10 A 125 V SMD fuse (`0456010`) in series with `CELL_P`. **Tap fuses (`F2`–`F4`):** 0.5 A 0805 on `B1`–`B3`.
 
 2. **Current sense (`R2` = 2 mΩ, 1%, 50 ppm, 2 W, 2512):**
@@ -52,7 +52,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
      - `CELL_BATPRESZ` divider (`R43` 82 kΩ / `R44` 100 kΩ = 54.95% `VDDA` → **3S** default).
      - `IADPT` `R45` = 137 kΩ (2.2 µH inductance setting).
      - `COMP1`/`COMP2` network per SLUSD83C Fig 10-1.
-   - RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (derated to 1 A above 45 °C on `TS1` middle-cell NTC), and services the BQ25713 watchdog.
+   - Before enabling charge it sets the input limits: 1.8 A, and 11.0 V on a 12 V source or 18 V on 20 V USB-C (firmware not written). RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (derated to 1 A above 45 °C on `TS1` middle-cell NTC), and services the BQ25713 watchdog.
 
 5. **Rev B physical, electrical, and firmware upgrades:**
    - **Zero-wire 21700 structural top-cap:** 4 perimeter SMD weld-tab pads (`TP_B0`–`TP_B3`, `hart_bms:WeldTab_21700_3x1.5mm`) on `B_NEG`, `TAP_B1`, `TAP_B2`, `CELL_P` allow direct nickel-strip spot-welding onto the PCB while retaining `J1`/`J2` as wired fallback.

@@ -1913,7 +1913,7 @@
 					)
 				)
 			)
-			(property "Value" "BQ771806DPJR (4.35V OVP)"
+			(property "Value" "BQ771800DPJR (4.30V OVP, 4s)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -21797,7 +21797,7 @@
 				)
 			)
 		)
-		(property "Value" "BQ771806DPJR (4.35V OVP)"
+		(property "Value" "BQ771800DPJR (4.30V OVP, 4s)"
 			(at 0 -3.81 0)
 			(effects
 				(font

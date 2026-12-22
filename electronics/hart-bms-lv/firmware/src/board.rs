@@ -57,7 +57,7 @@ pub struct PackProfile {
     pub vcell_mode_mask: u16,
     /// Cell full charge target in mV (4150 mV = Muni robot-full).
     pub cell_full_mv: u16,
-    /// Cell hardware OVP threshold in mV (4250 mV primary AFE; secondary `BQ771806` = 4350 mV).
+    /// Cell hardware OVP threshold in mV (4250 mV primary AFE; secondary `BQ771800` = 4300 mV).
     pub cell_ovp_mv: u16,
     /// Cell discharge cutoff / UVP in mV (`head` = 3000 mV, `mini` = 3500 mV to hold `nerv` 7.0 V floor).
     pub cell_uvp_mv: u16,

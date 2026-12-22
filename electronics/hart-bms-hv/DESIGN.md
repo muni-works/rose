@@ -12,23 +12,23 @@ Target: one `110 x 66 mm` 4-layer PCB with soldered busbars serving both high-vo
 |---|---|---|
 | Target robots | `frog mini`, `frog pro` | `frog max`, `rose mini`, 2x in `rose full` (ideal-diode ORing) |
 | Energy & voltage | 216 Wh, 43.2 V nom / 49.8 V robot-full / 50.4 V max / 36.0 V cutoff | 432 Wh, same 12S voltage stack |
-| Why 12S (not 13S) | Leaves **5.2 V regen headroom** below `nerv`'s 60 V brake ceiling (`50.4 -> 55.6 -> 60 V`) | Same bus ceiling across all Muni 48 V robots |
+| Why 12S (not 13S) | 50.4 V at most, below torc's 56 V fault; 13S would reach 54.6 V. nerv has no brake today | Same |
 | Pack thermal limit, continuous (est) | 7.3 A | 12.2 A |
-| BMS trip, 1 s / 100 ms (`battery/BMS.md` §4) | 60 / 80 A | 100 / 120 A (120 A needs a connector bench check) |
-| Connector (AS150U, Amass sheet) | 80 A; 100 A for up to 1 min | same |
+| BMS trip, 1 s / 100 ms (`battery/BMS.md` §4) | 60 / 80 A | 66 A for 10 s, 100 A for 0.4 s, 120 A for 0.1 s |
+| Connector (AS150U-F, pack side, Amass sheet) | 70 A; 140 A for 1 min | same |
 | Board copper, design target (not built or tested) | 60 A steady, 150 A peak | 100 A steady, 250 A peak |
 | Primary fuse (external bolt-down) | Littelfuse BF1 58 V `142.5631.6102` (100 A, M5, 1 kA @ 58 VDC) | Littelfuse BF1 58 V `142.5631.6122` (125 A, M5, 1 kA @ 58 VDC) |
 | High-side 100 V FET bank (`IPT015N10N5`, 1.5 mOhm TOLL) | **2+2 FIT** (`Q1,Q2` CHG + `Q5,Q6` DSG; `Q3,Q4,Q7,Q8` DNP) | **4+4 FIT** (`Q1..Q4` CHG + `Q5..Q8` DSG) |
 | Current shunt (Kelvin 2512, 3 W each) | **2x 1.0 mOhm parallel = 0.5 mOhm** (`R2,R3`): 0.9 W each at 60 A, 30 % of rating | Same parts: 2.5 W each at 100 A, 83 % of rating, for up to 1 s |
-| External connector | Amass `AS150U` (2+4): `P+`, `P-`, `CAN_H`, `CAN_L`, `S3` First-Break Sense, `S4` CAN GND/Wake | Same `AS150U` (2+4) |
+| External connector | Amass `AS150U` (2+4): `P+`, `P-`, `CAN_H`, `CAN_L`, `S3` First-Break Sense, `S4` CAN GND | Same `AS150U` (2+4) |
 
 ## Architecture (zero-compromise safety & robotics integration)
 - **Level-1 AFE (`U1`, `BQ7695202PFBR`):** Same silicon & CRC-8 I2C driver (`hart-bms-fw`) as `hart-bms-lv`. Native 12S monitoring (`VC0..VC11` + `VC16` top cell; `VC12..VC15` strapped to `VC11` per TI SLUSE13B Table 16-3 -> `VCell Mode = 0x87FF`), integrated high-side charge pump driving back-to-back 100 V TOLL MOSFETs + dedicated `PDSG` soft-precharge FET (P-channel `Q9` + `R40` 1.5 kOhm 3 W). See `PROTECTION_REVIEW.md`.
-- **Level-2 Hardware OVP (`U2`, `BQ7721602PWR`):** Single-IC 3–16S secondary voltage protector (TSSOP-24, 4.325 V OVP / 1 s delay, zero daisy-chaining). Sets a hardware latch that opens both FET banks without the AFE or MCU: the robot loses power and may fall. Also drives the AFE's `CFETOFF`. Not simulated yet. A charge FET that fails short is still not covered (see `PROTECTION_REVIEW.md`).
+- **Level-2 Hardware OVP (`U2`, `BQ7721603PWR`):** Single-IC 3–16S secondary voltage protector (TSSOP-24, 4.30 V OVP / 2 s delay, zero daisy-chaining). Sets a hardware latch that opens both FET banks without the AFE or MCU: the robot loses power and may fall. Also drives the AFE's `CFETOFF`. Not simulated yet. A charge FET that fails short is still not covered (see `PROTECTION_REVIEW.md`).
 - **MCU & Flight Recorder (`U3` `RP2350A` + `U4` `W25Q32JVSSIQ`):** Shared Rust `#![no_std]` codebase with `hart-bms-lv` (1 kHz pre/post-trigger fault ring buffer to QSPI NOR flash, online per-cell DC \(R_{\text{int}}\), 1-button `SW1` + 4-LED SoC bar).
-- **Isolated CAN (`U5` `ISO1042DWVR` + `U6` `B0505S-1WR3`):** Classic CAN 2.0B at 250 kbit/s on hart's own bus to nerv (MCP251863 `U20`). The RP2350 has no CAN controller, so CAN runs on PIO (classic only). The ISO1042 is FD-capable, so moving to FD later needs only a CAN-FD controller here. See `battery/BMS.md` §6. 5 kVrms reinforced galvanic isolation between pack negative (`B_NEG`) and robot CAN ground (`CAN_GND` on `AS150U` `S4`). Prevents ground-loop fault currents through the CAN harness if the pack low-side/high-side opens under load.
+- **Isolated CAN (`U5` `ISOW1044DFMR`, isolated supply built in, powered through `Q17`):** Classic CAN 2.0B at 250 kbit/s on hart's own bus to nerv (MCP251863 `U20`). The RP2350 has no CAN controller, so CAN runs on PIO (classic only). The ISOW1044 is FD-capable, so moving to FD later needs only a CAN-FD controller here. See `battery/BMS.md` §6. 5 kVrms reinforced galvanic isolation between pack negative (`B_NEG`) and robot CAN ground (`CAN_GND` on `AS150U` `S4`). Prevents ground-loop fault currents through the CAN harness if the pack low-side/high-side opens under load.
 - **First-Break Hot-Plug Interlock (`AS150U` `S3`):** Short-pin `S3` breaks before main power blades separate on unplug, asserting `RP2350A` GPIO + `BQ76952` `DFETOFF` so MOSFETs interrupt load current in <100 us before mechanical contact separation (zero arc pitting).
-- **Muni §5 Dynamic Regen / Charge-Limit Contract:** `hart-bms-hv` broadcasts `max_charge_current_a` and `max_discharge_current_a` over isolated CAN at 20 Hz, every 50 ms (`0 A` regen when max cell >= 4.18 V or pack temp outside `-20..55 C`). `nerv` enforces the motor torque/regen limit on `torc` and enables its active brake-chopper resistor when regen exceeds the advertised charge limit. 20 Hz is locked (Cam, 2026-12-22): torc treats the relayed limit as stale after 100 ms, so one lost frame is tolerated. `battery/BMS.md` §5–6 now match.
+- **Muni §5 Dynamic Regen / Charge-Limit Contract:** `hart-bms-hv` broadcasts `max_charge_current_a` and `max_discharge_current_a` over isolated CAN at 20 Hz, every 50 ms (`0 A` regen when max cell >= 4.18 V or pack temp outside `-20..55 C`). Today no regen reaches the pack: nerv has no brake and its input diode blocks reverse current, so the limits are a requirement for a later two-way input. `nerv` would then enforce the motor torque/regen limit on `torc` and enables its active brake-chopper resistor when regen exceeds the advertised charge limit. 20 Hz is locked (Cam, 2026-12-22): torc treats the relayed limit as stale after 100 ms, so one lost frame is tolerated. `battery/BMS.md` §5–6 now match.
 
 ## Stackup & thermal target (`110 x 66 mm`)
 - **4-layer FR-4 (1.6 mm), 1 oz outer (`F.Cu` / `B.Cu`), 2 oz inner (`In1.Cu` / `In2.Cu`), plus four 2 mm tinned C110 busbars** (`BB1` B+, `BB2` P+, `BB3` B−, `BB4` P−). The copper weights are in the loon (`FAB1` note), because KiCad export carries no stackup. `In1.Cu` is the solid `B_NEG` plane; `In2.Cu` is signal.
@@ -127,11 +127,11 @@ Set `DRC_VERBOSE=1` to list islands and dangling ends (with how far each end mis
 Still open before fab:
 1. **Re-route** the current loon through the three gates.
 2. **Lugs (Cam's call).** Ring size against the 12 mm B− / P− pitch, the stack height in `pack-pro`, and where the nut goes. The bars also need a drawing.
-3. **`U5` footprint.** `ISO1042DWVR` is the 7.5 mm wide-body SOIC-8 (DWV), but the board uses `SOIC-8_5.3x5.3`. Swap it before fab.
-4. **`AFE_TS3`.** `J2` pin 15 and `TH1` both sit on `AFE_TS3` (parallel NTCs). Pick one.
-5. **Isolation.** The `In1.Cu` `B_NEG` plane runs under the isolated CAN side, which gives functional isolation only. If the 5 kVrms rating matters, cut the plane back under `U5`/`U6`.
+3. **Placement** of the gate stage, latch, clamps, buck and CAN part is provisional.
+4. **Second charge switch:** designed, not in the loon (`PROTECTION_REVIEW.md`).
+5. **Isolation.** The `In1.Cu` `B_NEG` plane runs under the isolated CAN side, which gives functional isolation only. If the 5 kVrms rating matters, cut the plane back under `U5`.
 6. **CAN termination.** With two packs on a robot, the bus gets three 120 Ω terminations (two packs plus nerv). Make pack termination switchable or leave it off.
-7. **Harness.** The lugs moved (see above). nerv's XT90PW(2+2) carries no `CAN_GND`, but the isolated transceiver needs one (`AS150U` `S4`).
-8. **Backup overvoltage** has no independent way to disconnect the cells (`PROTECTION_REVIEW.md` fault 5).
-9. **Logic supply.** `Q10` can't carry the MCU and CAN load from 50 V (fault 10).
+7. **Harness.** The lugs moved (see above). `S3` and `S4` end in the robot-side AS150U plug, joined to P−; nerv gets only `CAN_H` and `CAN_L`. Which physical signal pin is which isn't known yet.
+8. **Simulation** of the short circuit, latch, buck input and second charge switch.
+9. **nerv's XT90(2+2)** is rated 30 A, 60 A for 1 min: below this pack's trips.
 10. **Protection settings** are proposed in `PROTECTION_REVIEW.md`, not yet agreed with nerv.

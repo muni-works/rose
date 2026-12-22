@@ -2,7 +2,7 @@
 ;;
 ;; Architecture (BMS.md + SKUL-PACK.md rev D, Cam decision 2026-12-19, Rev B upgrades 2026-12-20):
 ;;   - Level 1 AFE: TI BQ7695202PFBR (3S, I2C+CRC, REG1=3.3V default, high-side 1+1 NFETs)
-;;   - Level 2 OVP: TI BQ771806DPJR (4.35 V hardware OVP -> 3-term chemical fuse SFH-1212A, no FW in path)
+;;   - Level 2 OVP: TI BQ771800DPJR (4.30 V hardware OVP -> 3-term chemical fuse SFH-1212A, no FW in path)
 ;;   - MCU:         RP2350A (QFN-60) + W25Q32JVSS 4 MB QSPI flash (Rust/Embassy, HDQ on head / I2C on mini)
 ;;   - Charger:     TI BQ25713RSNR 4-switch buck-boost (5-20 V in, 2 A limit, 12.45 V target; fitted on head, DNP on mini)
 ;;   - Interface:   XT30PW(2+2) matching nogn J12 (1=VBAT_OUT, 2=GND, S1=PACK_CHG, S2=PACK_HDQ)
@@ -63,7 +63,7 @@
   #["1" "CELL_P" "2" "B_FUSED"]]
 
 ;; Level-2 permanent 3-terminal chemical fuse (Dexerials SFH-1212A, 12 A)
-;; Blown by BQ771806 hardware OVP (4.35 V) OR BQ76952 PF FUSE pin — no firmware required
+;; Blown by BQ771800 hardware OVP (4.30 V) OR BQ76952 PF FUSE pin — no firmware required
 [part "F5" "hart_bms:SFH_3TermFuse" "SFH-1212A 12A 3-term" "hart_bms:SFH_1212A"
   #["1" "B_FUSED" "2" "B_PROT" "3" "SFH_HTR"]]
 
@@ -84,11 +84,11 @@
 
 
 ;; ============================================================================
-;; 2. LEVEL-2 HARDWARE OVP: TI BQ771806DPJR (4.35 V / 3 s, CMOS ACTIVE HIGH)
+;; 2. LEVEL-2 HARDWARE OVP: TI BQ771800DPJR (4.30 V / 4 s, CMOS ACTIVE HIGH)
 ;; ============================================================================
 
 ;; 3S wiring per BQ7718 SLUSAX1L Figure 9-10: V3, V4, V5 shorted to Cell 3+
-[part "U2" "hart_bms:BQ7718" "BQ771806DPJR (4.35V OVP)" "Package_SON:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm"
+[part "U2" "hart_bms:BQ7718" "BQ771800DPJR (4.30V OVP, 4s)" "Package_SON:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm"
   #["1" "OVP_VDD" "2" "OVP_V3" "3" "OVP_V3" "4" "OVP_V3" "5" "OVP_V2" "6" "OVP_V1" "7" "B_NEG" "8" "OVP_OUT"]]
 
 [r "R3" "100" "B3_F" "OVP_VDD"]

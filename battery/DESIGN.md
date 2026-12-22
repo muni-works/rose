@@ -105,23 +105,22 @@ pack V/I/SOC, 0x91 cell min/max, 0x92 temps, 0x93 FET state, 0x95 cell V, 0x96 t
 **Precharge**: none in the pack; nerv has its own hot-swap inrush limit [repo]. The ORing board also limits.
 **Switch / ship mode**: BMS FETs off via button (hold 3 s) or CAN; ships in that mode at ~30 % SOC (spares).
 
-**Connector** (pro/max, one part): Amass AS150U, 2 power + 4 signal, DC 500 V. Amass's sheet for the board-mount version (AS150UPB) rates the power pins at 80 A (under 60 °C rise after 4 h, 8 AWG) and 100 A for up to 1 min, signal pins at 3 A [page, SOURCES.md]. Resellers list 70–75 A continuous and 140 A peak with no duration. That covers pro/max continuous (7–12 A thermal) and robot peaks (≤ 76 A est). The max pack trips at 120 A for 100 ms. No published figure covers pulses under 1 min on the cable-mount part, so that needs a bench check. It is not blind-mate by design: the bay holds the plug on a floating mount with lead-in:
+**Connector** (pro/max, one part): Amass AS150U, 2 power + 4 signal, DC 500 V. Amass's sheet for the pack-side cable half (AS150U-F) rates the power pins at 70 A (under 60 °C rise after 4 h, 8 AWG) and 140 A for 1 min [page, SOURCES.md]; its wiring table says 80 A for the same wire, so we use 70. The board-mount half is rated 80 A, and 100 A for 1 min. Max opens after 10 s above 66 A (67.8 A with tolerance), pro after 1 s above 60 A. On a nerv robot the lead ends in an XT90(2+2), rated 30 A and 60 A for 1 min: that is the weaker part. It is not blind-mate by design: the bay holds the plug on a floating mount with lead-in:
 | pin | use |
 |---|---|
 | P+ / P− | pack power |
 | S1 / S2 | CAN H / CAN L |
-| S3 | sense: shortened pin, breaks first → BMS + nerv see "pack leaving" before power breaks |
-| S4 | CAN GND / wake |
+| S3 | sense: shortened pin, breaks first → the BMS opens its FETs before the power contacts part. Joined to P− in the robot-side plug: nerv never sees it |
+| S4 | CAN GND, joined to P− in the robot-side plug |
 mini: XT30-class power + a separate 2-pin JST-GH for I²C — **different family from HV, cannot cross-mate (S12)**.
 
-**Regen**: P50B accepts 5 A standard, 25 A max charge [page]. Default BMS charge-OC trip 30 A (pro) / 50 A (max)
-[est], above nerv's firmware regen cap: ≤ 5 A sustained (1C pro) and 10 A (max), with the brake taking
-peaks. At 49.8 V robot-full the 110 % brake trips at 54.8 V, 5.2 V below 60 V. If the BMS opens anyway,
-the brake alone holds the bus — keep nerv's fixed 60 V ceiling and TVS as the backstop.
+**Regen**: P50B accepts 5 A standard, 25 A max charge [page]. **Today none reaches the pack:** nerv has no brake and its
+input diode blocks reverse current. nerv is designing a hardware brake; the pack's limits for a later two-way input are in
+`BMS.md` §5. Charge-OC trip 25 A (pro) / 50 A (max) [est].
 
 **Multi-bay ORing (rose full, any 2-bay robot)**: ideal-diode controller per bay, LM5050-1 (5–75 V [page: TI])
 or LM74800-Q1 / LTC4359 [unverified], 2 × 100 V MOSFETs per bay. Blocks pack-to-pack current and regen
-into packs (all regen → brake). Hot swap: pull one brick, the other carries. A small harness board in the
+into packs (the robot needs its own brake). Hot swap: pull one brick, the other carries. A small harness board in the
 robot, not on nerv and not in the pack.
 
 ## 4. Mechanical
@@ -151,7 +150,7 @@ sensed. Dev/factory and optional customer charger: **Grin Cycle Satiator, standa
 
 ## 6. nerv integration (notes for the nerv session; nothing edited there)
 
-nerv reads the Daly CAN (poll 0x90/0x91/0x92/0x98 at 2–10 Hz) on **bus X at 250k** (the uplink is CAN-FD ≥ 1 Mbit/s and cannot carry it — nerv session, claude/nerv-review decisions.md, 2026-12-16); S3 sense into a GPIO interrupt;
+nerv reads the Daly CAN (poll 0x90/0x91/0x92/0x98 at 2–10 Hz) on **bus X at 250k** (the uplink is CAN-FD ≥ 1 Mbit/s and cannot carry it — nerv session, claude/nerv-review decisions.md, 2026-12-16); nerv does not see S3: it learns of an unplug from CAN or from the voltage dropping;
 regen cap per pack size from the board ID / a pack-size frame; low-V derate below 3.5 V/cell, stop at 3.3;
 mini via I²C gauge on kywy's carrier. LV/HV keyed differently. 7 V floor unchanged.
 
@@ -182,12 +181,9 @@ spare at $79 is under its cost with UN38.3 amortised over only 100 — fine over
 
 ## 9. nerv answers (nerv session, rose claude/nerv-review decisions.md, 2026-12-16; not pushed there)
 - BMS CAN goes on nerv bus X (MCP251863-class) at 250 kbit/s; the uplink stays CAN-FD.
-- At robot-full 49.8 V the bus sits under the 54.8 V brake threshold, so regen would flow into the pack
-  (up to ~20 A). nerv firmware therefore reads bus current (INA228) and forces the brake as a current sink
-  above the 5 A (pro) / 10 A (max) cap; the comparator stays as the voltage backstop, 60 V ceiling kept.
-  The BMS charge-OC trip (30 / 50 A est) stays above that ~20 A.
-- S3 lost → GPIO interrupt → motors ramp to damped.
-- BMS opening mid-regen: ~91 V/ms at 20 A into 220 µF; the µs brake path covers it. Bench-verify.
+- Superseded 2026-12-22: nerv has no brake on any revision, and its input diode blocks regen into the pack. The earlier
+  notes about a brake at 54.8 V were wrong.
+- S3 does not reach nerv. An unplug shows up as lost CAN or a falling bus.
 - Open on nerv: the 7 V floor needs a front end below the LM5069's 9 V minimum (LTC4364 unverified).
   Until then the hart mini (7.0–8.4 V) is not supported by nerv's HV front end.
 

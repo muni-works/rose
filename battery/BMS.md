@@ -15,7 +15,7 @@ The Daly K-series boards stay on the prototype packs until a hart BMS passes the
 
 | variant | packs | cells | FETs | trip, 1 s / 100 ms (§4) | interface |
 |---|---|---|---|---|---|
-| hart-bms-hv | pro, max | 12S | 4+4 high-side N-channel, back-to-back | pro 60 / 80 A, max 100 / 120 A; same board, pro has fewer FETs and a lower fuse | isolated classic CAN 250 kbit/s + AS150U |
+| hart-bms-hv | pro, max | 12S | 4+4 high-side N-channel, back-to-back | pro 60 / 80 A, max 66 A for 10 s, 100 A for 0.4 s, 120 A; same board, pro has fewer FETs and a lower fuse | isolated classic CAN 250 kbit/s + AS150U |
 | hart-bms-lv | head (mini parked, below) | 3S | 1+1 | 10 / 20 A | HDQ/I²C + XT30 (head: nogn rev C pinout) |
 
 Both variants use the same AFE, MCU and firmware, with different build options. The head pack's charger (BQ25713) stays a separate block on hart-bms-lv. It is fitted only on head boards.
@@ -29,11 +29,11 @@ Both variants use the same AFE, MCU and firmware, with different build options. 
 | limit | pro | max | source |
 |---|---|---|---|
 | pack, continuous (sealed, +15 K) | 7.3 A | 12.2 A | estimate, `DESIGN.md` §2 |
-| connector (AS150U) | 80 A; 100 A for up to 1 min | same | Amass sheet for the board-mount version, `SOURCES.md` |
+| connector (AS150U-F, pack side) | 70 A; 140 A for 1 min | same | Amass sheet, `SOURCES.md`; the board-mount half is 80 A / 100 A |
 | board copper, design target (not built or tested) | 60 A steady, 150 A peak | 100 A steady, 250 A peak | `electronics/hart-bms-hv/DESIGN.md` |
-| BMS trip, 1 s / 100 ms | 60 / 80 A | 100 / 120 A | §4 |
+| BMS trip | 60 A / 1 s, 80 A / 100 ms | 66 A / 10 s, 100 A / 0.4 s, 120 A / 100 ms | §4 |
 
-No published figure covers pulses under 1 min on the cable-mount AS150U, so 120 A for 100 ms on max **needs a bench check**.
+The sustained trips keep the connector under 70 A with tolerance (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`). nerv's own XT90(2+2) is rated only 30 A, 60 A for 1 min, so on a nerv robot the lead is the weakest part.
 
 ## 3. Block diagram
 
@@ -44,7 +44,7 @@ cells ─┬─ BQ76952 AFE (V/cell, I, 3× NTC, FET drive, balance) ── I²C
 P− ── shunt ── pack P−
 P+ ── MIDI fuse (pro BF1 100 A / max BF1 125 A, DESIGN.md §3) ── 3-term fuse (lv only) ── CHG FETs ⇄ DSG FETs (high-side, common drain) ── AS150U P+
 precharge: P-FET + 1.5 kΩ into the robot input, 500 ms timeout (proposed), before DSG on
-RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/s to nerv ; S3 = first-break sense ; S4 = CAN_GND
+RP2350 (PIO CAN) ── isolated CAN (ISOW1044) ── classic CAN 2.0B 250 kbit/s to nerv ; S3 = first-break sense ; S4 = CAN_GND, joined to P− with S3 inside the robot-side plug
 ```
 
 - **AFE:** BQ76952. It covers 3–16S, has a built-in coulomb counter, and drives the CHG/DSG FETs directly, with hardware OV/UV/OC/SC protection that does not depend on the MCU. Short-circuit trip is under 200 µs [TI datasheet class].
@@ -59,16 +59,18 @@ RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/
 
 | fault | level 1 (AFE + FW, recoverable) | level 2 (HW, permanent) |
 |---|---|---|
-| cell OV | 4.20 V → CHG off (after a regen warning, §5) | lv: 4.35 V → BQ7718 blows the 3-term fuse. hv: 4.325 V → BQ77216 latches both FET banks off; the robot loses power |
+| cell OV | 4.20 V → CHG off (after a regen warning, §5) | lv: 4.30 V → BQ7718 blows the 3-term fuse. hv: 4.30 V, 2 s → BQ77216 latches both FET banks off; the robot loses power |
 | cell UV | 3.0 V → DSG off, by hart's own firmware (nerv has none yet, so nothing else holds this limit); AFE opens at 2.53 V without firmware; 2.5 V → ship mode | — |
 | charge OC | 25 A pro / 50 A max for 1 s | MIDI fuse |
-| discharge OC | 60/80 A pro, 100/120 A max (1 s / 100 ms); 120 A needs a bench check on the connector (§2) | MIDI fuse |
+| discharge OC | pro 60 A / 1 s, 80 A / 100 ms; max 66 A / 10 s, 100 A / 0.4 s, 120 A / 100 ms. **The robot loses power and may fall**; on max the pack warns over CAN about 8 s before the 10 s trip | MIDI fuse |
 | short | AFE SCD under 200 µs | MIDI fuse |
 | temp, charge | under 0 °C: limit to C/10 (P50B allows −20 °C); under −10 °C: CHG off; over 45 °C: CHG off | — |
 | temp, discharge | over 60 °C: derate; over 70 °C: DSG off | — |
 | FET over-temperature | NTC on the FET plane, over 100 °C → off | — |
 
 ## 5. Regen contract (the main reason this exists)
+
+**Today no regen reaches the pack.** nerv has no brake, and its input diode blocks current back into the pack, so braking energy raises the robot's bus instead. nerv is designing a hardware brake. The rules below are the requirement if nerv later gets a two-way input.
 
 The pack never surprises the bus.
 
@@ -77,15 +79,26 @@ The pack never surprises the bus.
    - The inputs that drive the limit (cell V, temperature) refresh about once per second in the BQ76952.
    - The 500 ms warning in step 2 dwarfs a 50 ms frame period.
 2. **Give a warning first.** Before any planned charge-path opening (OV approach, temperature, cold), the pack sets `charge_limit_A = 0` and `regen_ending = true`, then waits 500 ms before turning CHG off. The robot brakes or derates during that window.
-3. **Fail safe on unplanned events** (short, AFE hard fault). These can't be warned about. The robot-side clamp (nerv brake / TVS) is still needed, sized for full regen. hart reduces how often the clamp is used; it doesn't remove the need for it. **The clamp belongs on nerv/limbic, which own the motors.** nogn drives no motors; it has an SMAJ58A + 59 V eFuse on its 48 V input and only reads hart-can.
-4. **Allow regen at full charge.** In robot mode the pack charges to 4.15 V. From 4.15 to 4.20 V the pack accepts regen bursts up to 1C for up to 2 s, which absorbs most downhill and e-stop energy, then warns as in step 2.
-5. **Handle cold regen.** Under 0 °C the pack advertises C/10 (0.5 A pro / 1 A max) instead of 0. P50B is rated to charge down to −20 °C [Molicel TDS], so the robot always has some sink.
+3. **Fail safe on unplanned events** (short, AFE hard fault). These can't be warned about. A robot-side brake or clamp is needed (nerv has none yet), sized for full regen. hart reduces how often the clamp is used; it doesn't remove the need for it. **The clamp belongs on nerv/limbic, which own the motors.** nogn drives no motors; it has an SMAJ58A + 59 V eFuse on its 48 V input and only reads hart-can.
+4. **Keep 50 mV below the backup protection.** The backup can trip as low as 4.25 V (chip outside 0–60 °C), so no cell may pass 4.20 V while regen flows, at any temperature. `charge_limit_A` is worked out from the highest cell's resting voltage, in amps per cell (max has two in parallel, so double it):
+
+   | coldest cell | cell at 4.05 V or less | 4.10 V | 4.15 V (robot full) | 4.18 V or more |
+   |---|---|---|---|---|
+   | 10 °C or more | 5 A | 4 A | 1.5 A | 0 |
+   | 0 to 10 °C | 2 A | 1.3 A | 0.5 A | 0 |
+   | −10 to 0 °C | 0.5 A | 0 | 0 | 0 |
+   | under −10 °C | 0 | 0 | 0 | 0 |
+
+   - Between columns, interpolate. Over 45 °C: 0.
+   - These assume 20 mΩ per cell when warm (the sheet says 12.8 mΩ at half charge) and 60 mΩ from 0 to 10 °C. The cold figure is a guess: measure it before use.
+   - Whatever the table says, the limit goes to 0 at once when any cell reads 4.18 V, and comes back below 4.15 V. The 20 mV to 4.20 V covers the AFE's reading error.
+5. **A full or cold pack takes almost nothing.** The robot must be able to stop safely with `charge_limit_A` = 0. A missing or stale frame also means 0.
 
 ## 6. CAN protocol (hart-can v0)
 
 - **Classic CAN 2.0B, 250 kbit/s, 8-byte frames, 11-bit IDs** in the hart block 0x300–0x37F; pack index n = 0..3 (two-bay robots use 0/1). *Locked by Cam 2026-12-22.*
   - **Its own bus.** It runs from nerv's hart port (`J1` signal pins, MCP251863 `U20`) to the pack(s). It is not one of nerv's 1 Mbit/s limb buses. nerv relays the limit to torc (§12).
-  - **Why classic and not FD:** hart-bms-hv's MCU is an RP2350, which has no CAN controller. Its CAN runs on PIO, and the PIO CAN implementations that exist (can2040-class) are classic CAN 2.0 only. Everything else on the link can do classic: nerv's MCP251863 (CAN-FD controller, also classic) and the pack's ISO1042 transceiver (FD-capable). 250 kbit/s is what nerv (`nerv.loon`, SPEC) and torc (`a25-concept.md`) already document for hart.
+  - **Why classic and not FD:** hart-bms-hv's MCU is an RP2350, which has no CAN controller. Its CAN runs on PIO, and the PIO CAN implementations that exist (can2040-class) are classic CAN 2.0 only. Everything else on the link can do classic: nerv's MCP251863 (CAN-FD controller, also classic) and the pack's ISOW1044 transceiver (FD-capable). 250 kbit/s is what nerv (`nerv.loon`, SPEC) and torc (`a25-concept.md`) already document for hart.
   - **Bus load:** about 5 kbit/s per pack, so under 5% of the bus with two packs.
   - **Moving to FD later:** this needs a CAN-FD controller on hart (e.g. an MCP251863 on SPI, the same part nerv uses). nerv's hardware wouldn't change.
 - Messages:
@@ -119,7 +132,7 @@ The pack never surprises the bus.
 | BQ76952 | $3.50 | $3.50 |
 | BQ7718 + 3-term fuse | $3.00 | $2.00 (fuse only on head) |
 | RP2350 + flash | $1.50 | $1.50 |
-| isolated CAN transceiver (ISO1042) + iso 5 V | $3.50 | — |
+| isolated CAN transceiver with iso 5 V (ISOW1044) | $3.50 | — |
 | FETs | $8.00 (8×) | $1.00 |
 | shunt, precharge, NTCs, passives | $3.00 | $1.00 |
 | PCB (4-layer, 2 oz; hv 2 oz outer) + assembly | $6.00 | $2.50 |
@@ -132,8 +145,8 @@ Against the Daly (~$40–60 qty 1), the BOM saves about $15–30 per pro/max pac
 
 1. **Bench:** each threshold in §4 checked with a programmable PSU/load and a cell simulator. AFE-only mode with the MCU held in reset.
 2. **Short circuit:** a dead short on a charged pro pack. SCD must trip under 200 µs and the FETs must survive 10 shots.
-3. **Overcharge:** with level 1 disabled, drive a cell to 4.35 V. The 3-terminal fuse must blow.
-4. **Regen contract:** on frog with nerv, a hill and e-stop at 100% SOC and at −5 °C (cold room). The bus must stay under the nerv brake threshold and the warning must come ≥500 ms before CHG opens.
+3. **Overcharge:** with level 1 disabled, drive a cell to the backup trip (4.30 V, at most 4.35 V). The 3-terminal fuse must blow.
+4. **Regen contract:** on frog with nerv, a hill and e-stop at 100% SOC and at −5 °C (cold room). nerv has no brake yet; this test needs one, and its limits. The bus must stay under them and the warning must come ≥500 ms before CHG opens.
 5. **Thermal:** 12 A continuous for 2 h in a sealed case at 35 °C ambient. FETs must stay under 80 °C.
 6. **EMC pre-scan,** then a 100-cycle soak on 3 packs.
 7. **UN38.3** on the final design, because the BMS is part of the tested design.

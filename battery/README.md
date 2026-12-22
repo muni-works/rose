@@ -21,7 +21,7 @@ Numbers: `out/sizing.txt` and `out/sizing.json`.
 | pack thermal limit, continuous (sealed, +15 K) [est, DESIGN.md §2] | 9.8 A | 7.3 A | 12.2 A |
 | BMS trip after 1 s (BMS.md §4) | parked, see BMS.md §2 | 60 A | 100 A |
 | BMS trip after 100 ms (BMS.md §4) | parked | 80 A | 120 A |
-| connector, continuous | XT30 ~30 A [unverified] | AS150U 80 A, 100 A for up to 1 min [page, SOURCES.md] | same as pro |
+| connector, continuous | XT30 ~30 A [unverified] | AS150U-F 70 A, 140 A for 1 min [page, SOURCES.md] | same as pro |
 | brick size (model) | 62 × 86 × 36 mm (model reuses the 86 mm width; real mini is ~76 × 44 × 23) | 172 × 86 × 58 mm | 172 × 86 × 102 mm |
 | connector | XT30-class keyed LV (must not mate HV) | AS150U-class + 2 signal | same as pro |
 | US ground regime | 49 CFR 173.185(c) small battery | 173.185(c)(1)(iv) highway-only ≤ 300 Wh | **Class 9 fully regulated** |
@@ -63,16 +63,16 @@ The cortex head charges from the body pack through the dock pads (20 V / 5 A) [r
 | check | mini | pro / max |
 |---|---|---|
 | inside nerv 7–58 V | 8.4 V max OK. **Empty 2S is 6.0 V, under nerv's 7 V floor:** set BMS UV and nerv cutoff to 3.5 V/cell (7.0 V); loses ~10 % of capacity. Or ask nerv for a 6 V floor (D4) | 36.0–50.4 V, OK |
-| brake at full charge (110 % VIN, 60 V ceiling) | brake DNP below 24 V; regen from 13 servos is small and the pack absorbs it | 55.4 V threshold, **4.6 V** below the 60 V ceiling (RS02–RS06 manuals: 24–60 V operating [page]) |
-| regen headroom option | — | charge to 4.15 V/cell (49.8 V) by default: brake at 54.8 V, 5.2 V margin, better cycle life [est] |
-| 13S? | — | **no**: 54.6 V full → 60 V brake threshold, zero headroom. 12S is the ceiling |
-| regen is charge current | yes | P50B charge limit is far below its 60 A discharge [unverified: check sheet]. BMS charge-OC trip must sit above nerv's regen cap (~26 A at 57 V on J3 [repo]) or the BMS opens mid-regen. When the BMS opens, only the brake holds the bus — and the self-tracking brake is "idea only" in decisions.md. **Firmware regen cap ≤ 1C (5 A pro, 10 A max) of sustained charge; brake takes the rest.** |
-| connector current | XT30 ~30 A [unverified] > 20 A cont | nerv input is XT60 [repo] (~60 A, unverified) at ~45 A hot-swap per board. Pack side AS150U (80 A continuous, 100 A for up to 1 min [page]) feeds **one nerv**. Two nervs on one pack aren't supported: overloaded together they can draw 140–180 A for part of 0.5 s, and the 120 A trip would drop the whole robot |
+| brake | none | **none on any nerv revision** (nerv, 2026-12-22); a hardware brake is being designed. It must never turn on with a healthy pack: above 52.5 V with tolerance |
+| charge target | — | 4.15 V/cell (49.8 V) by default: better cycle life [est] |
+| 13S? | — | **no**: 54.6 V full is already where torc's voltage fault can act. 12S is the ceiling |
+| regen is charge current | yes | P50B charge limit is far below its 60 A discharge [unverified: check sheet]. Today none reaches the pack: nerv's input diode blocks it. Limits for a later two-way input: `BMS.md` §5, at most 5 A pro and 10 A max |
+| connector current | XT30 ~30 A [unverified] > 20 A cont | nerv input is XT60 [repo] (~60 A, unverified) at ~45 A hot-swap per board. Pack side AS150U-F (70 A continuous, 140 A for 1 min [page]) feeds **one nerv**. Two nervs on one pack aren't supported: overloaded together they can draw 140–180 A for part of 0.5 s, and the 120 A trip would drop the whole robot |
 | S12 (no HV into servos) | LV pack connector physically different from HV | HV connector does not mate LV |
 
 Multi-pack robots (rose full, or frog max on 2 pro): **ideal-diode ORing per bay** in the robot harness
 (a small board, not on nerv). It gives hot swap without power loss and stops a full pack dumping into
-an empty one; it blocks regen into the packs, so all regen goes to the brake. Recommended.
+an empty one; it blocks regen into the packs, so the robot needs its own brake. Recommended.
 **Not allowed yet: two max packs in parallel.** The short-circuit current (up to about 2,400 A, calculated) is beyond the pack fuse and nerv's input fuse. See DESIGN.md §3.
 Single-bay robots power down on swap (the cortex head rides through on its own 3S cell).
 
@@ -200,7 +200,7 @@ mini needs ~76 × 44 × 23, or mini uses 18650s (~20 Wh) instead.
 ## Decisions for Cam
 - **D1** keep max (12S2P, 432 Wh, Class 9) or one 216 Wh brick × N (all under the 300 Wh ground exception)
 - **D2** rose full: 2 max (864 Wh) or 3 pro (648 Wh) — and whether rose wants two bays for hot swap
-- **D3** robot-mode charge ceiling 4.15 V/cell (more regen headroom, less Wh)
+- **D3** robot-mode charge ceiling 4.15 V/cell (better cycle life, less Wh)
 - **D4** mini: 2S 21700 (grow kywy's bay) or 2S 18650 (fits today); nerv floor 7 V vs 6 V
 - **D5** pack maker's design as-is vs muni-specific brick (owns a new UN38.3)
 - **D6** spare prices and whether max is sold as a spare at all

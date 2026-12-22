@@ -44,7 +44,7 @@ Once the hold is lifted, upload the **newly made** Gerber zip, never the current
 | Mating | Amass XT30(2+2)-F Wire Plug (for `skul`/`kywy` harnesses) | `C19268028` (`XT30(2+2)-F.G.B`) | 12 | $0.38 | [LCSC C19268028](https://www.lcsc.com/category/1842.html) |
 | `J2` | JST-GH 6-pin R/A 1.25 mm Balance Header | `C133065` (`SM06B-GHS-TB(LF)(SN)`) | 12 | $0.45 | [LCSC C133065](https://www.lcsc.com/product-detail/C133065.html) |
 | `SW1,2` | Omron 3x2.5x1.6 mm Top Tactile Switch | `C231329` (`B3U-1000P`) | 24 | $0.16 | [LCSC C231329](https://www.lcsc.com/product-detail/C231329.html) |
-| HV CAN | TI 5 kVrms Isolated CAN FD Transceiver (for `hart-bms-hv`) | `C484409` (`ISO1042DWVR`) | 6 | $2.80 | [LCSC C484409](https://datasheet.lcsc.com/datasheet/pdf/e599439d75f91d05dad499836f24edc6.pdf?productCode=C484409) |
+| HV CAN | **Replaced by ISOW1044, don't buy.** TI 5 kVrms Isolated CAN FD Transceiver (for `hart-bms-hv`) | `C484409` (`ISO1042DWVR`) | 6 | $2.80 | [LCSC C484409](https://datasheet.lcsc.com/datasheet/pdf/e599439d75f91d05dad499836f24edc6.pdf?productCode=C484409) |
 
 ---
 
@@ -56,12 +56,12 @@ Once the hold is lifted, upload the **newly made** Gerber zip, never the current
 | `mini` | 20 A 125 V NANO2 Primary Fuse (`F1`, 1 kA @ 32 VDC) | `0456020.ER` | DigiKey `F3344CT-ND` | 10 | $4.06 | [DigiKey 0456020.ER](https://www.digikey.com/en/products/detail/littelfuse-inc/0456020-ER/1754634) |
 | `pro` | 100 A 58 V BF1 Bolt-Down Fuse (M5) | `142.5631.6102` | DigiKey `F6794-ND` | 4 | $4.70 | [DigiKey 142.5631.6102](https://www.digikey.com/en/products/detail/littelfuse-inc/142-5631-6102/2515912) |
 | `max` | 125 A 58 V BF1 Bolt-Down Fuse (M5) | `142.5631.6122` | Mouser `576-142.5631.6122` | 4 | $5.70 | [Mouser BF1 58V](https://www.mouser.com/en/c/circuit-protection/fuses/automotive-fuses/?m=Littelfuse) |
-| `head`/`mini` | TI 2–5S Secondary OVP (4.35 V / 3 s, `U2`) | `BQ771806DPJR` | TI / DigiKey | 10 | $1.10 | [TI BQ771806DPJR](https://www.ti.com/product/BQ7718/part-details/BQ771806DPJR) |
+| `head`/`mini` | TI 2–5S Secondary OVP (4.30 V / 4 s, `U2`) | `BQ771800DPJR` | TI / DigiKey | 10 | not checked | [TI BQ7718](https://www.ti.com/product/BQ7718) |
 | `head`/`mini` | TI 30 V 3.6 mOhm NexFET (`Q1`–`Q6`) | `CSD17578Q5A` | DigiKey `296-48512-1-ND` | 40 | $0.85 | [DigiKey CSD17578Q5A](https://www.digikey.com/en/products/detail/texas-instruments/CSD17578Q5A/5189562) |
 | `head` | 2.2 uH 2.0 mm Molded Inductor (`L1`) | `XGL5020-222MEC` (alt `SPM5020T-2R2M-LR`) | Coilcraft Direct / DigiKey | 10 | $2.55 | [Coilcraft XGL5020](https://www.coilcraft.com/en-us/products/power/shielded-inductors/molded-inductor/xgl/xgl5020/) (alt [TDK SPM5020T](https://product.tdk.com/en/search/inductor/inductor/smd/info?part_no=SPM5020T-2R2M-LR)) |
 | `head`/`mini` | 12 A 3-Term Chemical Fuse (`F5`, 7.4–13.8 V heater) | `SFH-1212A` | Dexerials / broker | 10 | $1.20 | [Dexerials SFH-1212A](https://www.zagroselec.ir/stfiles/getappdocument/1/true/f9f80df5-f005-45e2-84b5-10b9a8a719e2.pdf) |
-| `pro`/`max` | TI 3–16S Single-IC Secondary OVP (`hart-bms-hv`) | `BQ7721602PWR` | DigiKey `296-BQ7721602PWRCT-ND` | 6 | $2.10 | [DigiKey BQ7721602PWR](https://www.digikey.com/en/products/detail/texas-instruments/BQ7721602PWR/14004355) |
-| `pro`/`max` | TI 5 kVrms Isolated CAN FD (`hart-bms-hv`) | `ISO1042DWVR` | DigiKey `296-ISO1042DWVRCT-ND` | 6 | $3.20 | [DigiKey ISO1042DWVR](https://www.digikey.com/en/products/detail/texas-instruments/ISO1042DWVR/10434660) |
+| `pro`/`max` | TI 3–16S Single-IC Secondary OVP (`hart-bms-hv`, 4.30 V / 2 s) | `BQ7721603PWR` | TI / DigiKey | 6 | not checked | [TI BQ77216](https://www.ti.com/product/BQ77216) |
+| `pro`/`max` | TI 5 kVrms Isolated CAN with isolated supply (`hart-bms-hv`) | `ISOW1044DFMR` | TI | 6 | not checked | [TI ISOW1044](https://www.ti.com/product/ISOW1044) |
 
 ---
 
@@ -69,7 +69,7 @@ Once the hold is lifted, upload the **newly made** Gerber zip, never the current
 
 | Pack | Item | Spec / SKU | Qty | Est. Unit | Link / Notes |
 |---|---|---|---:|---:|---|
-| `pro`/`max` | Amass AS150U (2+4) Anti-Spark Pair | 80 A cont, 100 A for 1 min, 2 power + 4 signal | 4 pairs | $12.00 | [Upgrade Energy AS150U-M](https://www.upgradeenergytech.com/products/amass-as150u-male) / [Rotorama Pair](https://www.rotorama.com/product/amass-as150u-1-par) |
+| `pro`/`max` | Amass AS150U (2+4) Anti-Spark Pair | 70 A cont (cable half), 140 A for 1 min, 2 power + 4 signal | 4 pairs | $12.00 | [Upgrade Energy AS150U-M](https://www.upgradeenergytech.com/products/amass-as150u-male) / [Rotorama Pair](https://www.rotorama.com/product/amass-as150u-1-par) |
 | `head`/`mini` | Pure Nickel Strip | `0.15 x 8.0 mm`, 99.96% Ni, 10 m roll | 1 | $15.00 | Standard battery-pack supplier |
 | `pro`/`max` | Copper-Nickel Sandwich Strip | `0.3 mm Cu + 0.1 mm Ni` (`10 mm` pro / `14 mm` max) | 1 roll ea | $35.00 | Sized for the 60 A (`pro`) and 100 A (`max`) 1 s trip levels |
 | `all` | Insulation & Wrap | 0.2 mm fishpaper rings + 25 mm Kapton + 110 mm / 150 mm PVC shrink | 1 kit | $25.00 | `battery/cad/skul-weld-jig.loon` -> `battery/fab/skul/jig.stl` (print PETG/ABS) |

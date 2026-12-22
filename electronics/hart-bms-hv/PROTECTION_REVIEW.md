@@ -2,7 +2,7 @@
 
 Every pin of the BQ76952, BQ77216 (HV), BQ7718 (LV) and SFH-1212A fuse (LV), checked in the loon against the maker's datasheet. Paper review only: nothing here has been built, simulated or measured. Not reviewed: the LV charger (BQ25713) beyond its pin numbers.
 
-Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ7718), TI ISO1042 datasheet, Sony/Dexerials SFH-1212A/1412A (03/08/22), Diodes DS33596 rev 6 (ZXMP10A13F).
+Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ7718), TI SLLSFF7B (ISOW1044), SNVSAU4D (LM5164), SLUSC16B (BQ76200), Sony/Dexerials SFH-1212A/1412A (03/08/22), Diodes DS33596 rev 6 (ZXMP10A13F).
 
 **The main FETs are high-side** on both boards: N-channel, drains joined at `FET_MID`, driven above pack voltage by the BQ76952's charge pump. `battery/BMS.md` said low-side; corrected.
 
@@ -14,19 +14,20 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | 2 | HV | `U2` (BQ77216) symbol had invented pin numbers, including `VC0`, `CD` and `CT` pins the part doesn't have | no backup overvoltage protection | fixed in the loon |
 | 3 | HV | `U2` shared the AFE's 20 Ω cell filters | balance current shifts its readings; TI calibrates it with 1 kΩ | fixed: own 1 kΩ + 100 nF per cell |
 | 4 | HV | `U2`'s 6 V output went straight to a pin limited to 5.5 V (AFE) and to the RP2350 | over-voltage on both | fixed: halved by `R74`/`R75` |
-| 5 | HV | `U2` can only ask the AFE to open the charge FETs. No fuse or second switch | not independent: a dead or unconfigured AFE, or a shorted charge FET, defeats it | independent latch added in the loon, not simulated. A shorted charge FET is still open, see "Stopping charge permanently" |
+| 5 | HV | `U2` can only ask the AFE to open the charge FETs. No fuse or second switch | not independent: a dead or unconfigured AFE, or a shorted charge FET, defeats it | independent latch added in the loon, not simulated. A shorted charge FET: second charge switch designed, not in the loon yet |
 | 6 | HV | `U5` (ISO1042) had `TXD` and `RXD` swapped | no CAN | fixed in the loon |
 | 7 | HV | `C24` on `REG18` was 220 nF; minimum 1.8 µF | AFE's internal supply out of spec | fixed: 2.2 µF |
 | 8 | HV | no diode at `BAT`, and the regulator's current ran through the `BAT` filter | AFE can brown out in a short; weaker gate drive | fixed: `D7`, `D10` |
 | 9 | HV | no gate clamps on the main FETs (20 V limit); TI's reference design has them | gate damage if the output collapses in a short | fixed: `D8`, `D9`, 16 V |
-| 10 | HV | logic supply: `Q10` drops about 45 V linearly in a SOT-23, and the isolated CAN supply draws from `REG2` (45 mA) | about 2 W at 45 mA; overheats, then CAN and MCU drop out | **open, needs a small buck converter** |
+| 10 | HV | logic supply: `Q10` drops about 45 V linearly in a SOT-23, and the isolated CAN supply draws from `REG2` (45 mA) | about 2 W at 45 mA; overheats, then CAN and MCU drop out | fixed in the loon, not simulated: LM5164 buck (`U7`) feeds `REGIN` and the CAN part |
 | 11 | LV | `F5` footprint: fuse runs between terminals 2 and 4, heater ends at 3. Ours feeds pack current through 1 and 3 and ties 2 and 4 to the heater driver | pack current flows through the heater | open, LV rework |
 | 12 | LV | `TAP_B3` reaches the board only through `J2` pin 4, not weld tab `TP_B3` | with weld tabs and no `J2` harness, the backup overvoltage chip has no supply | open, LV rework |
 | 13 | LV | firmware writes only the cell count and `FET_ENABLE` | overcurrent, undervoltage, temperature, watchdog, `CFETOFF`/`DFETOFF` and AFE fuse output all off; short-circuit trip at its factory 10 mV (5 A) | open, firmware |
 | 14 | LV | firmware sends `FET_ENABLE`, which toggles | an MCU restart without an AFE restart switches normal FET control off | open, firmware |
 | 15 | LV | `DESIGN.md` gives `OCD1` a 1 s delay; its maximum is about 0.43 s | 1 s tier must use `OCD3` | open, doc and firmware |
 | 16 | LV | no gate clamps; FET limit 20 V, worst case about 24 V if the output collapses | gate stress in a short | open, LV rework |
-| 17 | HV | `S3` (unplug sense) must be pulled to P− by the robot plug. nerv's connector doesn't do this | hart stays off, which is the safe side, but the pair won't work | open, harness |
+| 17 | HV | `S3` (unplug sense) must be pulled to P− by the robot plug. nerv's connector doesn't do this | hart stays off, which is the safe side, but the pair won't work | decided: `S3` and `S4` are joined to P− inside the robot-side AS150U plug, no wire to nerv |
+| 18 | HV | `S3` went straight to the AFE and RP2350. If the P− contact opens before `S3`, that pin rises to pack voltage | both chips damaged | fixed in the loon: `R98` 10 kΩ and `D24` |
 
 ## Pin review
 
@@ -46,7 +47,7 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | `VC0..VC16` | cell sense | 12S, spares tied to `VC11`, top cell on `VC16`. Correct | 3S, spares tied to `VC2`, top cell on `VC16`. Correct | – | – |
 | `SRP` 18, `SRN` 20 | current sense | `SRP` cell side, `SRN` pack side: discharge reads negative. Correct | same. Correct | – | – |
 | `RST_SHUT` 33 | input, high for 1 s = shutdown | 10 kΩ pull-down. Correct | 10 kΩ pull-down. Correct | low | low, stays running |
-| `REG18` 24, `REG1` 35, `REG2` 34, `REGIN` 36, `BREG` 37 | supplies | `C24` corrected; `REG2` load, see fault 10 | Correct | `REG1` on (`-02` part) | on |
+| `REG18` 24, `REG1` 35, `REG2` 34, `REGIN` 36, `BREG` 37 | supplies | `C24` corrected; `REGIN` and `BREG` tied to the 5 V buck, `REG2` unused | Correct | `REG1` on (`-02` part) | on |
 | `TS1..TS3` 21–23 | thermistors, wake | `TH1` moved to `DCHG` (31); `TS3` is the second pack bead only | Correct | – | – |
 | BQ77216 (HV) | `COUT` active-high 6 V, not latched | all 24 pins redone | – | low | works without the MCU |
 | BQ7718 (LV) | `OUT` active-high 6 V, not latched | – | pins correct; `V3..V5` tied to the top cell. Correct | low | works without the MCU or AFE |
@@ -124,12 +125,33 @@ Both variants now use 0.5 mΩ, so one table covers both.
 
 | protection | pro | max | register |
 |---|---|---|---|
-| overcurrent, 1 s | 60 A | 100 A | `OCD3` |
+| overcurrent, sustained | 60 A for 1 s | 66 A for 10 s | `OCD3` (AFE hardware, average of 250 ms) |
+| overcurrent, about 0.4 s | – | 100 A (50 mV) | `OCD2`, threshold code 25, delay code 127 |
 | overcurrent, about 100 ms | 80 A (40 mV) | 120 A (60 mV) | `OCD1`, threshold code 20 / 30, delay code 28 |
 | short circuit, 15 µs | 120 A (60 mV) | 200 A (100 mV) | `SCD` |
 | undervoltage, 251 ms | 2.53 V/cell (30.4 V) | same | `CUV` code 50, delay code 74 |
 | undervoltage recovery | 3.24 V/cell (38.9 V) | same | hysteresis code 14 |
 | host watchdog, `CFETOFF`, `DFETOFF` | on | on | all off from the factory |
+
+**Sustained current against the connector (70 A).** The pack side of the connector, Amass AS150U-F, is rated 70 A on 8 AWG (under 60 °C rise after 4 h) and 140 A for 1 min. Its own wiring table says 80 A, and the board-mount half is rated 80 A; we use the lowest.
+
+| error | size | at 66 A |
+|---|---|---|
+| shunts, 1 % each, both low | 1.0 % | 0.66 A |
+| shunt drift, 100 ppm/K over 60 K (assumed, no part chosen) | 0.6 % | 0.40 A |
+| AFE gain, −0.46 / +0.67 % | 0.46 % | 0.30 A |
+| AFE non-linearity, ±22.3 LSB of 7.6 µV | 0.17 mV | 0.34 A |
+| AFE offset and its drift | 0.02 mV | 0.04 A |
+| **highest real trip** | | **67.8 A** |
+
+- **Max:** trips between 64.1 and 67.8 A, under the connector's 70 A and the hot MEGA's 90 A (125 A part, 85 °C).
+- **Pro:** set to 60 A, trips at 61.6 A at most. Its 100 A MEGA carries 75 A at 85 °C.
+- **Not covered:** a load that keeps dipping below 66 A restarts the 10 s timer, so a pulsing load can average more than 70 A. Firmware has to add a running heat estimate for that.
+- **When max's trip opens, the robot loses power and may fall.** The pack sends a CAN warning when the timer starts, at most about 1.5 s after the current crosses 66 A, so nerv has about 8 s to cut the load. nerv has no firmware for this yet.
+- **Coming back:** the AFE closes discharge again only when it sees charging current, and nerv's input diode blocks that. It needs a charger or a reset from our firmware.
+
+**Where the settings live.** Production: programmed into the AFE's one-time memory at end-of-line test, then read back. It can be written only once, so it waits until the values have been tested. Until then the firmware writes every setting, reads it back, and leaves the FETs off if anything differs.
+
 
 The normal cutoff stays 3.0 V/cell (36 V), held in firmware through `discharge_limit_A`. The AFE's 2.53 V is the hardware backstop, just above the P50B's 2.5 V limit.
 
@@ -141,10 +163,9 @@ Every symbol and footprint we drew, on both boards, against the maker's datashee
 |---|---|---|---|---|
 | BQ76952 | both | symbol | matches, 48 pins | TI SLUSE13B |
 | RP2350A | both | symbol | matches, 60 pins + pad | RP2350 datasheet, figure 2 |
-| BQ77216 | HV | symbol | was wrong; corrected here. Second check by the Loon audit, 2026-12-22: all 24 pins match | TI SLUSE36L |
-| ISO1042DWVR | HV | symbol | `TXD`/`RXD` were swapped; corrected here. Second check by the Loon audit, 2026-12-22: all 8 pins match | TI ISO1042 datasheet |
-| ISO1042DWVR | HV | choice of KiCad footprint | was the 5.3 mm body; now the 7.5 mm wide `SOIC-8_7.5x5.85mm_P1.27mm`. Placement not rechecked, land not compared with TI's drawing | same |
-| B0505S-1WR3 | HV | symbol, footprint | pins and 2.54 mm pitch match; hole is 0.9 mm, maker suggests 1.0. **Body is 10.16 mm tall and can't fit the 11 mm pocket: replace** | Mornsun B_S-1WR3, 2026.09.07-A/7, p. 6 |
+| BQ77216 | HV | symbol | was wrong; corrected here. Second check by the Loon audit, 2026-12-22: all 24 pins match, and the BQ7721603 has the same pins | TI SLUSE36L |
+| ISOW1044DFMR | HV | KiCad library symbol and `SOIC-20W_7.5x12.8mm_P1.27mm` | symbol's 20 pins match. Replaces ISO1042 and B0505S. Land not compared with TI's drawing | TI SLLSFF7B |
+| LM5164DDAR | HV | KiCad library symbol and `HSOP-8-1EP` with thermal vias | 8 pins and pad match. Land not compared with TI's drawing | TI SNVSAU4D |
 | R_2512_Kelvin | HV | footprint | not checked against the shunt's datasheet: no exact shunt part chosen | – |
 | M5_Lug, Busbar_BB1..BB4 | HV | footprint | our own metalwork, no datasheet; being redrawn with the lug layout | – |
 | Fab_Note, HV_Power_Keepouts | HV | footprint | no pins | – |
@@ -208,41 +229,92 @@ Now in the loon, **not simulated**: a local PNP turn-off transistor per bank (`Q
 
 **One failed part.** A latch part that fails "on" opens the output: noticed at once. One that fails "off" is silent, so production has to trip the latch once and check it. A leaking `Q13` could hold the charge bank off while the AFE reports it on: firmware must compare `BAT` and `PACK` and raise a fault at a drop of about 0.5 V or more. The RP2350 reads the latch on GPIO8, but that doesn't find a silent failure.
 
-**Will regen trip it?**
+**Threshold.** Our design limit is that the backup acts before any cell passes 4.35 V, tolerance included. It is deliberately conservative. `U2` is therefore the BQ7721603: 4.30 V, 2 s.
 
-| | fitted now, BQ7721602 | proposed, BQ7721609 |
+| | chip at 0–60 °C | −40–110 °C |
 |---|---|---|
-| threshold | 4.325 V | 4.35 V |
-| tolerance | ±20 mV at 0–60 °C, ±50 mV at −40–110 °C | same |
-| delay | 1 s ± 0.15 s | 4 s, ±10 % |
+| main protection, AFE `COV` 4.25 V, 0.5 s | 4.235–4.265 V | 4.225–4.275 V |
+| backup, BQ7721603 4.30 V, 1.8–2.2 s | 4.28–4.32 V | 4.25–4.35 V |
 
-- Allowed regen (1C) lifts a full 4.20 V cell to about 4.26 V. That is under the lowest threshold of both parts (4.275 / 4.30 V).
-- Regen that ignores the limit does cross it: 25 A per cell gives about 4.52 V, and the 60 V bus ceiling could give up to 5 V. nerv has no firmware yet, so assume this can happen.
-- The AFE has to act first: 4.25 V ± 25 mV for 500 ms, then charge FETs off. That is 0.35 s ahead of the BQ7721602's shortest delay, and about 3 s ahead of the BQ7721609's. So a regen peak trips the latch only if the AFE has also failed.
-- Warning: the pack sends `charge_limit_A = 0` and `regen_ending` at 4.20 V. If a cell is still above 4.28 V after the AFE should have acted, it sends a fault frame. With the BQ7721609 that leaves about 3 s for the robot to sit down; with the BQ7721602, about 0.3 s.
+- **Order.** The main protection acts at least 1.3 s before the backup. Outside 0–60 °C the two bands overlap by 25 mV: a cell held at 4.25–4.275 V could trip the backup alone. Setting the AFE one step lower (4.20 V) would remove the overlap, but then the 50.4 V "full" charge setting would trip it.
+- **What can push a cell that high.** Today only a charger. nerv has no brake, and its input diode lets no regen into the pack.
+- **If nerv becomes two-way,** the limits in `battery/BMS.md` §5 hold every cell at or under 4.20 V, 50 mV below the backup's lowest trip at any temperature.
+- **Warning.** If a cell is still above 4.28 V after the AFE should have acted, the pack sends a fault frame, about 1 s before power is lost.
 
-**Both parts also trip on a broken cell-sense wire** (4 s delay): the robot then loses power because of a loose sense lead. The versions of this chip with that check disabled all trip at 4.275 V or lower, which regen could reach. The firmware has to warn when a cell reading jumps.
+**A broken cell-sense wire also trips it** (4 s delay): the robot then loses power because of a loose sense lead. The firmware has to warn when a cell reading jumps.
+
+**Head pack.** Same limit, so its `U2` changes from BQ771806 (4.35 V) to BQ771800DPJR: 4.30 V, 4 s, same package, same pins and same active-high output.
+- Highest trip 4.324 V at 60 °C and 4.344 V at −40 °C. By interpolation it stays under 4.35 V up to about 100 °C; TI's figure at 110 °C is 4.354 V.
+- It covers 2 to 5 cells; our 3-cell wiring is TI's.
+- The charger is set to 12.45 V ±0.5 %, at most 4.17 V a cell. If firmware never sets it, its 3-cell default (12.6 V) gives at most 4.22 V. The lowest trip at 0–60 °C is 4.276 V, so there is 55 mV or more if the cells are equal. A cell that runs higher than the others uses that up, and this trip blows the fuse for good.
 
 ## Stopping charge permanently
 
-For a charge FET that has failed short. The interrupting fuse is Littelfuse MEGA 70 V, 100 A (pro) and 125 A (max): 2,500 A at 70 V DC in Littelfuse's sheet (09/07/2023, read from a reseller's copy), twice the 1,200 A estimate. The sheet gives no time constant for that rating; ours is about 24 µs with 1 µH assumed. The 125 A part carries 101 A at 65 °C and 90 A at 85 °C. Max's connector is limited to 80 A continuous, so that is enough, but firmware has to hold the 80 A, because the AFE's 100 A tier allows up to 100 A forever. Pro: 84 and 75 A against a 60 A tier.
+For a charge FET that has failed short. The interrupting fuse is Littelfuse MEGA 70 V, 100 A (pro) and 125 A (max): 2,500 A at 70 V DC in Littelfuse's sheet (09/07/2023, read from a reseller's copy), twice the 1,200 A estimate. The sheet gives no time constant for that rating; ours is about 24 µs with 1 µH assumed. The 125 A part carries 101 A at 65 °C and 90 A at 85 °C. Max now opens at 67.8 A at most when sustained, in the AFE's hardware, so that is enough. Pro: 84 and 75 A against 61.6 A.
 
-**Setfuse SKT-50150 in series: not shown to be safe on max.** At 1,200 A the 125 A MEGA melts in about 26 ms and the Setfuse in about 35 ms, both typical. The MEGA's arcing time isn't in that figure, and its sheet allows 0.1 to 1 s at 750 A. So the Setfuse may open first, above its 1,000 A rating. On pro (610 A at most) it is within its own rating even if it opens first.
+**Decided (Coordinator, 2026-12-22): a second charge switch, on both packs,** instead of a Setfuse. The Setfuse couldn't be shown safe on max: it may open before the MEGA, above its 1,000 A rating.
 
-| | Setfuse SKT | second charge switch in series |
+**Open item: the MEGA's time constant.** Its sheet gives none for the 2,500 A at 70 V rating. Our worst L/R is about 24 µs (1 µH and 42 mΩ, both assumed). DC fuses are usually tested with time constants in milliseconds, which is harder on them, but that isn't stated for this part, so it proves nothing. Ask Littelfuse when Cam allows it.
+
+## Second charge switch
+
+Designed on paper. **Not in the loon yet:** it splits the B+ bar, so it goes in with the new lugs and bars.
+
+`J1` (B+) → **`Q19`, `Q20` (new)** → `CHG_MID` → `Q1..Q4` → `FET_MID` → `Q5..Q8` → P+
+
+| new part | connection |
+|---|---|
+| `Q19`, `Q20` IPT015N10N5 | sources on `B_FUSED`, drains on `CHG_MID`, 47 Ω per gate, 16 V zener and 10 MΩ gate to source |
+| `U8` BQ76200PW, high-side driver with its own charge pump | `BAT` (2) and `PACK` (11) from `B_FUSED` through a diode and 100 Ω, 1 µF and a 75 V zener; `VDDCP` (1) 470 nF to `BAT`; `CHG` (16) to the gates; `DSG_EN`, `PMON_EN`, `PCHG_EN` to `B_NEG`; `CP_EN` to `CHG_EN` |
+| `CHG_EN` (4) | pulled up from `B_FUSED` by 2.2 MΩ, clamped at 5.1 V. Pulled low by the latch (BAT46, from `LAT_N`) or by the MCU's test transistor |
+| `CHG_MID` | replaces `B_FUSED` on `Q1..Q4` sources, `D8`, `R38`, `Q11`, `Q13` and the right-hand part of `BB1` |
+| test reading | `FET_MID` through 4.7 MΩ / 300 kΩ to RP2350 pin 40 (ADC); test transistor on pin 14 |
+
+**Independence**
+
+| | first switch | second switch |
 |---|---|---|
-| stops charge with a charge FET shorted | yes, within a minute of firing | yes, at once |
-| can be tested | no | yes, at every start: open it and check that `BAT` and `PACK` part |
-| main risk | max: may have to break more than its rating. A false firing kills the pack | the surge that kills one bank may kill both |
-| needs | a heater switch that works with the MCU dead and can't misfire on one fault | its own gate supply, independent of the AFE |
-| loss at 100 A | about 2–4.5 W | about 4 W (four IPT015N10N5, cold) |
-| cost | no price found | up to four more FETs plus gate supply, not priced |
+| sense | AFE `U1` | `U2`, own filters |
+| driver and gate supply | AFE charge pump | `U8`, own charge pump |
+| supply diode and filter | `D7`, `R23` | own |
+| latched off by | – | `Q15`/`Q16`, needs no MCU or AFE |
+| MCU can | open and close (through the AFE) | only open |
 
-**Recommendation: the second charge switch, for both packs.** It avoids the fuse coordination problem and it can be tested. It shares one weakness with the first bank, a common surge, so the cell-side clamp matters twice.
+- Nothing on CAN can clear the latch.
+- The latch also opens the first switch and the discharge FETs, as before: otherwise robot current would run through the body diodes.
+- **Still shared:** the cell harness `J2` (a broken wire trips `U2`, so it fails open), the cells and the B+ lug. I found no single part whose failure closes both switches.
+
+**Test at every start.** Charging stays off (`charge_limit_A` = 0) until both switches pass. Each is opened in turn while the other stays on:
+- **On a robot:** with a small load, the drop from B+ to `FET_MID` must rise by about 0.5 V, the FETs' body diodes. A shorted switch shows no change. That is about 36 steps of the RP2350's converter, compared with a reading taken just before.
+- **On a charger:** the current must fall to zero while P+ stays above B+.
+- No result counts as a failure. The minimum load for a clear reading has to be measured.
+
+**One surge, both switches**
+
+| event | first switch | second switch |
+|---|---|---|
+| short on the output | carries the current, blocks nothing: `DSG` opens it | same |
+| B+ kicks up to about 82 V as the short opens | AFE pins limited by 4.7 kΩ and 75 V zeners (85 V maximum) | `U8` limited by 100 Ω and a 75 V zener (`BAT` 86 V maximum, because its output sits 14 V higher and may reach 100 V) |
+| surge or wrong charger on P+, up to 93.6 V at `D1` | one switch may take all of it: about 63 V with the pack at 30.4 V, FETs rated 100 V | same |
+
+They share the FET type, but not the driver, clamp, supply filter or place on the board. **By hand only: simulation has to show that one event can't short both.**
+
+**Cost:** about $8–9 a pack at 100. Two FETs at $3.23 (DigiKey, undated listing), driver $0.5–2 (LCSC to Mouser listings), small parts about $0.5 [est].
+**Loss:** 0.1 W at 12 A; about 3.3 W cold and 5 W hot at 66 A.
+**Board space:** the FETs need about 21 × 12.5 mm. The block x 2–27, y 29–42 mm holds them once `D21..D23` move out. The driver needs about 8 × 8 mm more. Where `D21..D23` go isn't solved; they have to stay close to B+.
+
+## 5 V supply and isolated CAN
+
+In the loon, not simulated or built.
+
+- **`U7` LM5164**, 100 V buck, 5.0 V, 303 kHz. Feeds the AFE's `REGIN` (which makes 3.3 V) and the CAN part. Replaces `Q10`, which would have run about 2 W in a SOT-23.
+- **Input surge.** `R90` (4.7 Ω) with 4.4 µF is well damped against 1 µH of wiring (about 1 Ω would be enough), so plugging in shouldn't ring towards 100 V. `D21..D23` hold the cell side near 82 V. The part's limit is 100 V.
+- **`U5` ISOW1044** replaces `U5` + `U6`: transceiver and isolated supply in one part, 3.55 mm tall instead of 10.16 mm.
+- **Storage.** The buck idles at 10.5 µA typical, 25 µA maximum, and stays on. The CAN part would draw 0.23 mA even when disabled, so `Q17` cuts its supply until the MCU turns it on.
+- **Isolation:** the `In1.Cu` plane still runs under `U5`. It has to be cut back in the layout.
 
 ## Still planned, not in the loon
 
-- **5 V supply:** 100 V buck (LM5164, 100 V absolute maximum, 10.5 µA no-load) in place of `Q10`. Plug-in ringing can double 50.4 V to about 100 V; `D21..D23` should hold it near 82 V, to be simulated.
-- **Isolated CAN:** one low part, ISOW1044, may replace `U5` and `U6`. To be checked.
+- **Second charge switch:** above. Goes in with the new lugs and bars.
 - **Undervoltage:** nerv has no firmware, so hart's firmware must open the discharge FETs at 3.0 V/cell (36 V). The AFE's 30.4 V trip stays behind it.
 - Placement of the new parts is provisional; it gets redone with the lugs.
