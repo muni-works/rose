@@ -17,7 +17,7 @@ Values from IPC-2221C table 6-1, second-hand, still to be compared with the stan
 | `U26`, **signed,** small pins only; the ground pad keeps 0.56 mm | 0.20 mm | 0 V | two empty pads between two pads on the same net, `L48_IN` |
 | `U4`, `U15`, `U17`, `U18`, **signed** up to 50 V | **0.40 mm,** was 0.35 | 43 V at `U17`, 36.5 V at the others | charge pump pin to ground. Pads 0.55 mm wide now, own land `SOT-23-6_Pad0.55`, record by kore. 36 V in normal use at `U17` with USB-C at 20 V |
 | `U19`, `U48`, **won't be signed** | 0.20 mm | 33 V | slope pin to ground, 26 V in normal use. 0.25 mm wanted |
-| `U24`, **coordinator agrees if the audit signs 0.21 mm in writing** | 0.26 mm | 31.5 V for 10 ms | slope pin to ground, 22.6 V in normal use |
+| `U24`, **signed by the audit for 0.25 mm or more, each chip measured** | 0.26 mm | 31.5 V for 10 ms | slope pin to ground, 22.6 V in normal use |
 | `J60`, **won't be signed** | 0.20 mm | 54 V, 3.4 V in normal use | `CHUK_EN` beside ground, 48 V wire touching it in the neck. Gets an empty contact on each side |
 
 **`U3` and `U32`: the makers' sheets don't settle it.** The 48 V is there all the time, so no fault argument counts (coordinator).
@@ -32,13 +32,14 @@ Values from IPC-2221C table 6-1, second-hand, still to be compared with the stan
 - **Coordinator, 2026-12-22: coating allowed** for `U3`, `U32`, `U19`, `U48`, `U814` and `U24`, on the conditions of rose#213, one signed line each. What it needs is in `board/ORDER_NOTES.md`.
   - **`U32`: fits.** Its leads are outside, so the coating can be checked under UV.
   - **`U3`: not needed any more,** see the new land.
-  - **`U24`: yes from the coordinator, if the audit signs the worst gap of 0.21 mm in writing.** Otherwise coating, otherwise another part. In that corner it's also under the 0.25 mm that the normal 22.6 V wants. A short fault counts (audit). The audit supports up to 33 V for at most 1 s if the gap is 0.25 mm or more. Its pads have 0.26 mm, its own leads 0.26 mm as drawn and 0.21 mm at the edge of TI's tolerance.
+  - **`U24`: signed by the audit on 2026-12-22, not for 0.21 mm:** "0.25 mm or more between the slope pin's lead and the ground lead beside it, measured under a microscope on the chips that go on the board, before soldering. 22.6 V for good, 31.5 V for 10 ms. Board cleaned, no condensation. Second-hand source, not yet compared with the standard." A chip under 0.25 mm doesn't go on. Coating doesn't help, the gap is under the package. Its pads have 0.26 mm, its own leads 0.26 mm as drawn and 0.21 mm at the edge of TI's tolerance.
   - **`U19`, `U48`: need another chip,** once charging is settled. They're too close even without a fault. **Narrower pads don't help:** the chip's own leads 7 and 8 are 0.20 mm apart as drawn, 0.15 mm at worst (TI 4225183/A), and with 0.25 mm between the pads the leads would hang over the edge.
-  - **`U814` is a TPS26600PWPR now** (coordinator, 2026-12-22; drawn, not placed). To be read by the audit. kore's record for its land is in, pins 0.40 mm wide instead of TI's 0.45. Checked against TI SLVSDG2G:
+  - **`U814` is a TPS26600PWPR now** (coordinator, 2026-12-22; drawn, not placed). **Circuit and pins signed on paper by the audit.** Its MODE pin is open, and TI gives no recommended value for it, so the check says "partly". kore's record for its land is in, pins 0.40 mm wide instead of TI's 0.45. Checked against TI SLVSDG2G:
     - **Gaps:** 0.25 mm between the pads, 0.35 mm between the leads at worst. 21.5 V at most between neighbours, for 10 ms (`V12` to `CAM_PWR_EN`), 12.6 V in normal use. The slope pin takes 5 V at most.
     - **Heat [C]:** 0.11 W at the full 0.67 A and 0.25 Ω, hot. About 4 K at TI's 38.6 K/W, 9 K on a board twice as bad. The two cameras need about 0.2 A.
     - **Short [C]:** at most 9.3 W for 4 ms, then 0.54 s off, 0.07 W on average. TI's curve gives about 60 ms at 9 W and 105 °C before it gets too hot. It tries again for as long as the short lasts. The old one stayed off.
     - **Limit resistor open or shorted:** 0.06 or 0.1 A, cameras off, nothing hot.
+    - **A silent fault (audit, accepted because written down here):** `R1011` shorted, or `R1009` or `R1010` open, puts the over-voltage pin at 0 V. The chip then uses its built-in 31 to 34 V and nobody notices. The cameras are unprotected until a 12 V fault comes on top.
     - **Over-voltage:** off at 13.4 to 14.1 V. Comes back when `V12` is under about 12.4 V.
     - **Its row "damage after a dead chip" is gone:** the pin that got 21.5 V takes 62 V here. `R817` still limits what reaches the module to 0.2 mA.
 

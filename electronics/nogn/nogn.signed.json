@@ -43,8 +43,8 @@
    "why": "U19, U48: 0.2 mm, wanted 0.25 mm at 16 to 30 V. U19, U48: 26 V in normal use, 33 V in a fault. U814 is another chip now. Not to be signed: the chip's own leads are only 0.20 mm apart, 0.15 mm at worst (TI 4225183/A), so other pads don't help. Another chip is needed"
   },
   "U24 pads": {
-   "by": "",
-   "why": "U24: 0.26 mm between pads and leads as drawn, 0.21 mm between the leads at the edge of TI's tolerance (RGE0024M). In that corner it is under the 0.25 mm that the normal 22.6 V wants. Slope pin to ground, 22.6 V in normal use, 23.7 V lasting and 31.5 V for 10 ms in a fault. The audit supports up to 33 V for at most 1 s, 0.21 mm known. The coordinator agrees if the audit signs the 0.21 mm in writing (2026-12-22), else coating, else another part. Open: that signature"
+   "by": "audit, 2026-12-22, read at c0504d77",
+   "why": "U24: 0.25 mm or more between the slope pin's lead and the ground lead beside it, measured under a microscope on the chips that go on the board, before soldering. 22.6 V for good, 31.5 V for 10 ms. Board cleaned, no condensation. Second-hand source, not yet compared with the standard. A chip under 0.25 mm doesn't go on. Drawn 0.26 mm, 0.21 mm at the edge of TI's tolerance (RGE0024M)"
   },
   "J60 pads": {
    "by": "",

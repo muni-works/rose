@@ -199,7 +199,8 @@ pub fn v48_level(mv: u32) -> (bool, bool) { (mv >= V48_MV, mv >= V48_GONE_MV && 
 pub const V12_MV: u32 = 9_000;
 
 /// The 48 V reading dropped by SAG_MV against its own slow average. Once per ms, with the lowest of the fast samples taken since. Kept for SAG_HOLD.
-/// C917 is 1.5 nF now (48 us, was 0.33 ms), so U32 can't open unseen; sample 48 V at least every 20 us. With 10 nF drops shorter than about 0.25 ms at 41 W ended as Cut, off until a supply returns. Bench row 66 decides on the values.
+/// C917 is 1.5 nF now (48 us, was 0.33 ms), so U32 can't open unseen; sample 48 V at least every 20 us.
+/// Before each of those samples convert the chip's own VDD/3 channel (about 1.1 V, 3 us sample time). The sampler, up to 7 pF (TI), carries the last channel's voltage into C917: up to 2.3 % too high after a 2.5 V channel at 28.9 V, 1.4 % too low after 0 V. After VDD/3 it's 0.1 to 0.3 % too high. Only then the 3 % hold. With 10 nF drops shorter than about 0.25 ms at 41 W ended as Cut, off until a supply returns. Bench row 66 decides on the values.
 pub const SAG_MV: u32 = 3_000;
 pub const SAG_HOLD: u32 = 500;
 #[derive(Default)]

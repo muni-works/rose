@@ -23,7 +23,7 @@ nerv's figures are from the drawing, not simulated or measured. So count every b
 - **But each break over the limit ends the walk:** no 48 V, about 12 minutes at 47 W (hart), then a person has to switch on again. The head ends the step, puts the feet together, sits and reports it.
 - **A break shorter than the limit** isn't noticed by anyone. Count them anyway, they show wear.
 - **A single short break must not end the walk** (coordinator). For that:
-  1. **nerv: a slower seat filter.** The coordinator agrees, the audit is reading it, not drawn yet. 470 nF on `SEAT1`, 390 nF on `SEAT2`: **a single break up to 1.0 ms surely passes** (1.1 calculated), over 3.0 ms both ports are surely off. With one ground wire broken only about 0.4 ms pass. **Many short breaks add up,** the filter needs a few ms to recover, so count how much of the time a contact is open too.
+  1. **nerv: a slower seat filter.** The coordinator agrees, the audit has checked the times, not drawn yet. 470 nF on `SEAT1`, 390 nF on `SEAT2`, 5 %: **a single break up to 1.0 ms passes,** off after 3.3 ms at the latest. With one ground wire broken only about 0.4 ms pass. **Many short breaks add up:** it needs about 11 ms to recover, and 1 ms every 10 ms only just holds with typical values, not at worst. So **record the time between breaks as well.** The audit has another idea with a faster cut-off, and this test decides between the two.
   2. **The 48 V refill may not need anything new.** nerv counted with 1 µH and 0.12 Ω between the plug and our 16 µF. **There's more in the way: `L11`, 15 µH with `R912`, 4.7 Ω, beside it, then `U32`.** `U32` cuts at 3.6 to 5.9 A, nerv at 7.0 to 9.1 A **[C, by hand]**. So `U32` should open first and nerv's breaker stay closed. Only about 1 A of margin, and it depends on microseconds: multisim has to show it.
   3. **Then `U32` stays off after a refill of more than about 10 V.** With a good pack `U36` can release it: `SW_HOLD` low, then high again, one short pulse. Three tries, as today. The rule isn't written yet.
   4. **The head walks on through a gap of up to 1 s** if the pack is good and enough charge is counted. Longer: finish the step, sit. rose and nerv have to agree.
@@ -36,9 +36,17 @@ nerv's figures are from the drawing, not simulated or measured. So count every b
 - **As planned today both pins of a pole would probably break together** (gryp): same pin, same depth, 4.5 mm apart. Two ways out:
   - **Different depth,** for example 0.9 and 1.4 mm. gryp plans it into the mini. **SEAT opens first only when turning** (gryp, corrected): at least 7.6° before the first 48 V pin, 5.7 ms in the worst case, about 4.8 with tolerances. *Pulled straight apart:* about 0.1 mm, count it as nothing. *Tipped like a hinge on the SEAT side:* both 48 V pins open first, under load. That takes broken claws, lugs or lock. gryp tries to put one SEAT pin beside the 48 V pins.
   - **Different sides of the plate.** Helps only against a tilt across that line, so front and back for each pole, or four at 90° with the poles crossed (skul). Needs new pockets in rose's plate. gryp would do it only if the test shows both breaking together.
+- **Two separate ways up to this board (gryp and skul, 2026-12-22, planned, not drawn):** 48 V and ground each run in two strips through the neck, so one tear makes no arc. Each half has to carry the full 2.1 A by itself.
+  - *One plug is enough electrically:* `J800` has two contacts for 48 V (1, 7) and two for ground (2, 8), and the wires stay apart up to there. Two plugs only if the wires have to arrive in two places. Room for a second one isn't checked, decide before the new placement.
+  - *Measured in all four wires:* 20 mΩ in each, before they join on the board. 88 mW in one at 2.1 A, 3 mV in each at 15 W **[C]**. **A dead half reads zero while the other carries everything,** for 48 V and for ground. That finds a dead contact, a loose pin and a broken trace. A worn contact shows only roughly. Ground on the board then sits up to 42 mV over the plate, in the worst case.
+  - *It needs a load,* about 15 W, so the check runs once the computer is up and before the motors are released, then all the time.
+  - *The Orin reads it,* nothing here has to be fast. A missing or impossible reading counts as a dead half.
+  - *Reaction:* no stop in mid-walk. The head reports it, keeps it stored through a power cut, and the next start isn't released until a person has confirmed the repair. **nerv has to refuse the motors then,** the head alone can't.
+  - *Between the first and the second tear nothing protects.* So the walk should end at the next good moment, not go on for hours.
+  - *Parts not picked, about 50 mm² **[E]**.*
 - **One dead contact must not stay hidden:**
   - **At service:** each path measured with a four-wire meter from the pulled head plug, head open, to a point behind the neck. Includes about 17 mΩ of wire; a pin is 20 mΩ at most when new. A dead one shows clearly, a worn one poorly (gryp).
-  - **With the head closed (skul would prefer it):** a small current measurement in each of the two wires on our board. **Proposed, not drawn:** it waits for the test to show whether single contacts fail at all.
+  - **With the head closed (skul would prefer it):** the four current measurements above.
 
 ## Shake test
 

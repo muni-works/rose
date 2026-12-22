@@ -152,7 +152,7 @@ The eFuse trips after 162 ms at its limit **[D]**, which reboots the head. Firmw
 - **Rule:** keep input power under `0.95 × limit × pack voltage`, using the lowest limit in the chain. At 1.37 A and 36 V that is 47 W.
 - **Order:** head pack charging, then speaker volume, then module power mode, then SSD and Wi-Fi.
 - **Source:** nerv can send pack voltage and allowed power over CAN about every 10 ms **[E]**. This needs firmware and a protocol on both sides.
-- **If messages stop:** fall back to the module's 15 W mode with charging off.
+- **If messages stop:** fall back to our own reduced mode with charging off. Not NVIDIA's 15 W mode, that needs a restart (see "Module modes").
 - **Gap:** nogn can't measure its own 48 V input today. The current output (`EF_IMON`) only reaches a test point. An input monitor on I2C would let the head shed load without nerv.
 
 ## Undervoltage (proposed; hart's figures are estimates)
@@ -289,7 +289,7 @@ If one of these capacitors shorts, the ideal diode chip behind it has no gate vo
 - **The head must not read the missing 48 V as a fault during the test.** The hardware doesn't: with a pack the latch chip keeps running, and the heartbeat chip only reports "48 V good", it doesn't stop on it. rose's software has to do the same and keep its ESTOP toggle going.
 - **No walking with the coldest cell under 10 °C.** Today's frame carries only the hottest: take that minus 7 °C until hart's frame `0xA9` is in use (rose#165, merged as `a71a9e6c`). There byte 28 is the coldest cell, whole °C, signed, rounded down. −128 means a broken sensor: no walking.
 - **Charging stays off while the robot gets up too,** not only while walking (nerv). nerv says so at least 1 s before the first movement, bit 7 of byte 0 in `0x011`: "getting up or walking, or about to". No valid message from nerv for 300 ms: charging off too. *Proposed by nerv:* rose's walking software on this computer sends nerv `0x012` (provisional, every 100 ms, 8 bytes) with "squatting" and "wants to get up or walk". nerv sets bit 7 from that and keeps it until "sit finished" or "motors off", also if that message goes missing. rose agrees to `0x012`. "Sit finished" goes off in the same message in which bit 7 comes on; both at once is an error: keep charging off.
-- **How low the 48 V may sag (new, coordinator and nerv, 2026-12-22):** **32 V at the head's plug, for any time, up to 58 W [C].** Not built, not measured: until bench row 82 passes, 35 V at nerv's plug stays the limit.
+- **How low the 48 V may sag (new, coordinator and nerv, 2026-12-22):** **32 V at the head's plug, for any time, up to 62 W at the plug [C].** Not built, not measured: until bench row 82 passes, 35 V at nerv's plug stays the limit.
 
   | At the head's plug | Before | Now, worst case |
   |---|---|---|
@@ -301,7 +301,8 @@ If one of these capacitors shorts, the ideal diode chip behind it has no gate vo
 
   - **Resistors only, plus three numbers in the latch chip's program.** `R903` and `R988` 35.7 kΩ, `R904` 6.98 kΩ, all 0.1 %. `C902` 15 nF keeps the filter at 95 µs. The chip opened the switch itself under 33.5 V, so new resistors alone would have gained nothing.
   - **I had the chip's reading error too small:** 2 % assumed, also in the "before" column. Its reference alone is 1.5 % off at worst (TI MSPM0L1306, 2.462 to 2.538 V **[D]**), with the 1 % divider it was near 4 %. The divider is 0.1 % now, 3 % in all **[C]**.
-  - **What sets the limit next: `U32`'s current limit, 2.2 A at worst.** 58 W need 1.83 A at 32 V, 70 W need 2.2 A. **So under 36 V: no charging, no more than 58 W.** 47 W, the most while walking, would fit down to 21 V.
+  - **The sampler itself pulls at `C917`** (found by the audit). TI gives 3.3 pF, 7 pF at most **[D]**. At one sample every 20 µs the reading at 28.9 V is up to 2.3 % too high if the channel before it stood at 2.5 V, and 1.4 % too low if it stood at 0 V **[C]**. **So the program converts the chip's own supply channel, a third of its supply, about 1.1 V, right before every 48 V sample.** Then it's 0.1 to 0.3 % too high. Sum at worst 3.07 % at 28.9 V and 2.9 % at 31 V: 29.8 V stays above "surely off" by 0.07 V, 32.0 V above "surely on" by 0.1 V. Little room, so bench row 116 measures it. If the program skips that step, the thresholds don't hold.
+  - **What sets the limit next: `U32`'s current limit, 2.2 A at worst.** **Corrected:** the 58 W are counted behind our converter, at the plug that's 62 W, 1.95 A at 32 V. 70 W behind it are 75 W, 2.35 A. **So under 36 V: no charging, no more than 58 W behind the converter, 62 W at the plug.**
   - **Load step 15 to 58 W at 32 V:** 2.7 A for a moment, 29 µs over 2.2 A. `U32`'s timer waits at least 310 µs, its breaker opens from 3.6 A. **A step to 76 W at 32 V would trip it for good** (over 2.2 A for as long as it lasts).
   - **The converter isn't the limit.** It takes 6 V and up, its own threshold is 10 V. At 32 V instead of 48 its upper switch conducts 38 % of the time instead of 26 %, so half as much again of conduction loss there, about a third less switching loss, and less in the lower switch. 48 to 52 V stays the hot case. Ripple current in the input capacitors: 2.7 instead of 2.4 A at 66 W **[C]**.
   - **Start and inrush:** the rise is set by `C905`, so the current is the same and the heat in `Q44` lower. The converter starts only after `Q44` is fully on. Without a pack the head still starts only from 40 V.
@@ -313,8 +314,8 @@ If one of these capacitors shorts, the ideal diode chip behind it has no gate vo
   - **The 58 W are enforced, not only expected:**
     - *Charging:* `U36` cuts it by itself under a reading of 37 V. No Orin needed.
     - *Orin:* **the 20 W mode is the normal state, from the first second of a start.** That's 47 W at most for the whole head. The 40 W mode has to be earned: `U36`'s 48 V reading, fresh within 1 s, over 37 V for 10 s, and the robot not standing or walking. If one of these goes, or the program that watches them stops, the mode goes back to 20 W and is read back. Within the mode the module holds the limit itself.
-    - *If the mode limit fails anyway:* 70 W at 32 V are 2.2 A, just at `U32`'s lowest limit. It may then switch off, the pack takes over, and `U36` lets it on again three times at most. Without a pack the head goes off.
-    - *To measure on a real module:* 47 W in the 20 W mode, and how long the change takes. 3 s at most are planned.
+    - *If the mode limit fails anyway:* 75 W at the plug and 32 V are 2.35 A, over `U32`'s lowest limit of 2.2 A. It may then switch off, the pack takes over, and `U36` lets it on again three times at most. Without a pack the head goes off.
+    - *To measure on a real module:* 47 W in the 20 W mode, and how long the change takes. 3 s at most are planned, bench row 115.
   - **No on-off loop:** after an opening the plug has to rise by at least 2.1 V before the latch chip lets `U32` on again. At most 2.1 A stop flowing, so the path to the robot's pack would need 1 Ω to do that by itself. nerv gives up to 0.5 V of loss, about 0.3 Ω. Gaps that short that the chip doesn't see them leave 0.85 V, or 0.4 Ω.
 - **With a pack, 48 V may dip under that,** as when the robot catches a stumble (nerv: about 32.2 V at the head's plug for 0.3 s). `U32` stays on then, with the new values. Deeper, and the pack takes over through `Q15`'s diode without waiting for anything. At "no new step" and 8.3 A the pack gives 9.3 V, less about 0.15 V in the path and 0.8 V in the diode: about 8.3 V at `VSYS_OR` **[C]**. `U23` lets go at about 7.1 V. The stop line stays on "run", because it hangs on the 5 V and 3.3 V made from `VSYS_OR`. **Not measured: bench row 82 before the robot may rely on it.**
   - If it opened, "48 V good" stays away until the plug is back over 33.0 V at worst, plus about 0.1 s. No upper limit in time, the pack carries the head meanwhile.
@@ -641,6 +642,23 @@ skul's table, 2026-12-22, replaces 46 and 48 °C. Hottest cell as hart reports i
 - Back up one step at a time, after 3 °C of cooling. A missing reading counts as 50.
 - **The 47 step can't be NVIDIA's 10 W mode.** It uses 2 GPU units, 25 W and up use 4, and changing that number needs a restart **[D]** ([NVIDIA's guide, r36.4](https://docs.nvidia.com/jetson/archives/r36.4/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html)). Plan: an own mode with all 4 units, fewer CPU cores and lower clocks. Its power has to be measured before 36 W counts.
 - **The module's own limits [D], same page, on the chip's own sensors:** slows down in software at 99 °C, in hardware at 103 °C, shuts down at 104.5 and 105 °C. The limit for its outside is in NVIDIA's module sheet, not read yet.
+
+### Module modes (NVIDIA's guide r36.4, same page as above, read 2026-12-22) **[D]**
+
+| | Orin NX 8GB | Orin NX 16GB |
+|---|---|---|
+| Normal state in our papers, "20 W mode" | number 3, 20 W | **doesn't exist.** Number 3 is 25 W |
+| 40 W mode | number 4, only with the "super" system image | the same |
+| GPU units in both | 4 | 4 |
+| Limit in hardware, normal image | 20 W average, 25 W for a moment | 25 W, 30 W |
+| Limit in hardware, "super" image | 40 W | 40 W |
+
+- **So which module we use matters.** With the 16GB one we need an own 20 W mode, and all numbers here have to be measured again.
+- **With the "super" image the hardware limit stays at 40 W, in the 20 W mode too.** Then only the lower clocks keep it at 20 W. With the normal image the module can't exceed 20 W on average, but there's no 40 W mode. If 20 W is enough for everything, that image is the safer one.
+- **20 to 40 W keeps the 4 GPU units, so it should work without a restart.** The guide doesn't say so outright. `tools/power_mode_test.rs`, bench row 115, has to prove it.
+- **10 and 15 W use 2 units and need a restart.** Where our papers name the 15 W mode for a running head, they mean an own mode with 4 units and lower clocks. It doesn't exist yet.
+- **Never run `jetson_clocks`:** after it the mode can't be changed until the next restart.
+- The mode is kept through a power cut, so a head cut off in the 40 W mode starts in it. The start has to set 20 W first.
 
 ### Charging against the head's load
 

@@ -958,7 +958,7 @@
 [part "R943" "Device:R" "499k 0.1% 25ppm" R0805 #["1" "V48F" "2" "L_V48_A"]]
 [part "R990" "Device:R" "499k 0.1% 25ppm" R0805 #["1" "L_V48_A" "2" "L_V48"]]
 [r "R944" "33.2k 0.1% 25ppm" "L_V48" "GND"]   ;; 0.1 %: U36's own reference is already 1.5 % off at worst, 3 % in all
-[c "C917" "1.5n 50V C0G" "L_V48" "GND"]   ;; 48 us, faster than U32's 95 us: U32 can't open without U36 seeing it. 10n missed dips under about 1 ms. Sample at least every 20 us
+[c "C917" "1.5n 50V C0G" "L_V48" "GND"]   ;; 48 us, faster than U32's 95 us: U32 can't open without U36 seeing it. 10n missed dips under about 1 ms. Sample at least every 20 us, each time right after the chip's own VDD/3 channel: the sampler takes charge from here
 [r "R945" "1M 1%" "VBAT" "L_VBAT"]
 [r "R946" "200k 1%" "L_VBAT" "GND"]
 [c "C918" "10n 50V" "L_VBAT" "GND"]

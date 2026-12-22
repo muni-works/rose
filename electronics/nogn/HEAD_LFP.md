@@ -70,7 +70,7 @@ Loads **[E]**, currents **[C]**. **Switching the speakers off no longer gets und
 | 40 W mode with a Wi-Fi peak, 70 W | 8.6 A | 208 mΩ | 174 mΩ | 139 mΩ |
 | 40 W mode, speakers and microphones off, 58 W | 7.2 A | 251 mΩ | 209 mΩ | 168 mΩ |
 | 20 W mode with a Wi-Fi peak, 47 W | 5.8 A | 310 mΩ | 259 mΩ | 207 mΩ |
-| 20 W mode, all but the computer quiet, or 15 W mode with a Wi-Fi peak, 36 W | 4.4 A | 405 mΩ | 338 mΩ | 270 mΩ |
+| 20 W mode, all but the computer quiet, or our own reduced mode with a Wi-Fi peak, 36 W | 4.4 A | 405 mΩ | 338 mΩ | 270 mΩ |
 | Lowest step that keeps the cameras, 18 W (skul) | 2.2 A | 810 mΩ | 675 mΩ | 540 mΩ |
 
 hart's estimates, lead and board included: **about 105 mΩ new and 180 mΩ aged, both at 23 °C.** Cold isn't known.
@@ -101,7 +101,7 @@ hart's estimates, lead and board included: **about 105 mΩ new and 180 mΩ aged,
 
 ### The charger on our board (proposal, 2026-12-22)
 
-Decided by the coordinator: hart's charger moves here, because hart's board doesn't fit in the head otherwise. **Nothing is drawn, the audit has read none of this.**
+Decided by the coordinator: hart's charger moves here, because hart's board doesn't fit in the head otherwise. **Nothing is drawn. The audit agrees to drawing it, on the conditions below.**
 
 **A plain step-down charger, not hart's BQ25713.** That one can also step up, so a fault could drive the pack above our rail. A step-down one can't pass on more than it gets.
 
@@ -119,7 +119,12 @@ Decided by the coordinator: hart's charger moves here, because hart's board does
 - **Heat while charging, 1 A:** about 0.7 W in the charger, 0.3 W in `U48`, 0.6 W more in the 12 V converter, 1.6 W in all **[E]**. Only sitting or standing, not in the 40 W mode, not under 36 V at the plug.
 - **Who controls it: two separate ways to stop, neither needs the Orin.**
   1. `U36` switches `U48`. It reads the pack's message itself: no fresh message, wrong temperature, "full" or `VBAT` over 10.9 V means off.
-  2. **The freed charge contact becomes the pack's own "you may charge" line** and sets the charger's current: none, 0.3 or 1 A. Dead pack or cut wire: off.
+  2. **The freed charge contact becomes the pack's own "you may charge" line** and sets the charger's current: none, 0.3 or 1 A. Dead pack or cut wire: off. hart switches its 3.3 V onto the line by a switch that a running program has to keep closed. **Levels at our contact, with 40 mΩ and 21.5 kΩ over 10 kΩ to ground, which is also the pull-down [C]:** under 0.12 V off, 0.65 to 0.75 V for 0.3 A, 2.5 V for 1 A. Stuck at 3.3 V: 1.3 A.
+- **Conditions of the audit (2026-12-22), before it's signed:**
+  - **A stop that needs neither `U36` nor the pack's program:** a comparator on `VBAT` that switches `U48` off a little over 10.65 V. With the charger's upper switch or its lower voltage resistor shorted the pack would get nearly the full 12 V, about 4 V per cell.
+  - **Its battery pins take 20 V, so the 21 V at the contact have to be worked out again.** Over 16 V for longer, or over 20 V for a moment: protection in front of it, or another part.
+  - Every resistor at the voltage pin, the current setting and the over-voltage pin gone through once open and once shorted.
+  - The tests of `Q15` and `Q3` need proof that the charger is off, not just the command.
 - **New trap: the charger holds `VBAT` up even without a pack.** So "pack there" may only come from its message, and the tests of `Q15` and `Q3` need the charger off. `tools/latch_rules.rs` has to change for that.
 - **Waking an empty pack on the neck:** one short pulse of a few mA from `U36` onto `VBAT` when 48 V arrives, once. It replaces the pulse on the charge contact.
 
@@ -145,6 +150,18 @@ With cells, nerv can't restart the head by cutting its 48 V any more. **`U36`, t
 - **One line with three meanings is a risk** (audit). `U36` must never take the slow signal, noise at a restart or a stuck line for "test allowed". Tests needed in `tools/latch_model.rs`: one edge every 0.5 s, noise at the start, stuck high and low, any mix. **If a single one fails, the sign of life gets its own wire** and `U36` a chip with more pins.
 - **`HEAD_EN` isn't needed for it.** nerv's 12 s pulse no longer restarts anything, it only puts the head on its cells.
 
+## If a cell vents (coordinator and skul, 2026-12-22; plan, nothing drawn)
+
+A cell that vents could have its gas drawn in by the fan. hart leads and looks for a way to notice it. Our part:
+
+- **One line from hart with three levels:** about 1 V all is well, over 2 V gas, under 0.3 V wire broken or pack dead. A pull-down here makes a broken wire read as broken.
+- **Gas: one comparator pulls `RUN_OK` to ground.** That opens `U32` and drops `SYS_EN`: 48 V input, +5 V, fan and the whole module off together, within a few ms. So the Orin can't overheat without its fan. No Orin, no `U36` and no program in the path. **The fan's supply always has to hang on `SYS_EN`,** the planned 12 V one too. The fan still turns for a moment, bench.
+- **nerv takes the 48 V away:** the same signal pulls a seat line to ground through a 100 V FET. That needs no message and no new contact. nerv's window comparator already reads a line at 0 V as "no head" (nerv's netlist). Then port 5 is off within 3.3 ms and stays off until a person comes.
+- **The pack has to open its own output (hart).** We can't switch the line between pack and board, our side only drops the loads behind it.
+- **A broken wire doesn't cut a running head,** else a loose plug makes a walking robot fall. At the start: the head doesn't switch on and says why. While running: no new step, sit, report. A second comparator reads that level, on `U36`'s pin 10, which gets free with USB-C charging.
+- **What it costs: the robot loses its head at once, also in mid-step.** ESTOP is then silent, so nerv does what it does for a dead head. A false alarm in a step can mean a fall, so hart's signal must not come from one noisy sample.
+- **Tested at every start:** hart sets each of the three levels once, before 48 V is released to the motors.
+
 ## Switching the head fully off
 
 **The pack's button, held for 3 s. Not our board:** as long as the pack is on, `U27` and hart's board draw current. Held for 3 s the pack goes into its shipping state, about 3 to 8 µA (hart, on paper). Switched on it uses about 22 mA, so 1.1 Ah would last about 2 days **[C]**.
@@ -153,11 +170,11 @@ With cells, nerv can't restart the head by cutting its 48 V any more. **`U36`, t
 
 1. **Body off first,** or lift the head. **With the neck feeding 48 V the button only switches the pack off, the head stays on.** That belongs on the label under the cover.
 2. Hold the button for 3 s, until the pack's light goes out. Let go.
-   - **How people see that it's off:** the light beside the slot is out, the screen is dark, the fan stands still, for 10 s. A dark screen alone proves nothing. *Proposed:* the pack's light has to be visible at the slot, by a light guide or two more wires (hart, skul). If the light is still on or comes back, the body still feeds the head.
+   - **How people see that it's off:** the light beside the slot is out, the screen is dark, the fan stands still, for 10 s. A dark screen alone proves nothing. **The light sits at the button** (hart): it's lit only while the button is held and goes out when "off" has worked. If it never lights, the pack was off already or is empty. Text: "Hold until the light goes out." If the light is still on or comes back, the body still feeds the head.
 3. Tap it to start again, or put the head on a running robot.
 
-- **Today the button is inside the head** (`SWAP.md`, step 10). **It gets two wires to a small button under the service cover** (hart and skul agree). skul: a short slot, not a round hole like the recovery button, on the other side of USB-C, at least 12 mm away. Under the cover, only with a tool and held for 3 s, so not by accident. 5 to 8 mm behind the skin is fine. Protection against static at the opening.
-- **If the pack's program hangs,** its watchdog opens the output after 5 s (hart). So the head goes dark, but the button doesn't reach the shipping state then, and the pack slowly empties. hart plans a way in hardware.
+- **Today the button is inside the head** (`SWAP.md`, step 10). **It gets three wires to a small button with a light under the service cover:** button, ground, and hart's 3.3 V through a resistor. skul: a short slot, not a round hole like the recovery button, on the other side of USB-C, at least 12 mm away. Under the cover, only with a tool and held for 3 s, so not by accident. 5 to 8 mm behind the skin is fine. Protection against static at the opening.
+- **If the pack's program hangs,** its watchdog opens the output after 5 s (hart). The two switches open 0.6 s after the program stops at the latest (hart, drawn, not simulated). The button still works: held for 2 s plus 1 s it reaches the pack chip's own shutdown pin.
 - **A clean shutdown first is better,** but not needed: the head has to survive a hard switch-off anyway.
 - **For transport:** robot off, button 3 s, lights checked. The pack's lead is soldered to our board, so there's no plug to pull. A real break in the line would be a plug or a link in hart's pack, open at hart.
 
@@ -205,7 +222,7 @@ Nothing was drawn. The buffer in `HEAD_WITHOUT_PACK.md`, its charging limiter, t
 
 ## Still open with hart
 
-0. The charger here: the part, the two ways to stop it, and the freed contact.
+0. Settled on paper (hart, 2026-12-22): the charger here, both ways to stop it, the line's use. hart's switch takes 40 V and its chip opens it at 3.69 V per cell without a program, so 15.3 V are blocked without our board. 0 and 45 °C come from sensors at the cells, its chip cuts at 0 and 50 °C as a second barrier. Our pulse for waking an empty pack works from 2.25 V and must not stay on.
 1. The cell's voltage under load at 10 and 0 °C, new and aged. Measured, not from the sheet.
-2. A way to the shipping state when the pack's program hangs. **My proposal:** the button, held for 3 s, drives hart's BQ76952 on its `RST_SHUT` pin by a small delay circuit. After 1 s high the chip shuts down by itself, opens its switches and takes the processor's supply away (TI, section 12.6) **[D]**. No program on either side is needed. Two conditions from the same sheet: `TS2` low wakes it, so the button may only give `TS2` a short pulse through a capacitor. And it waits while voltage is on its output, so our charger has to stop, which it does without the pack's line. **While the neck feeds, the head stays on.**
+2. A way to the shipping state when the pack's program hangs. **hart agrees with this:** the button, held for 3 s, drives hart's BQ76952 on its `RST_SHUT` pin by a small delay circuit. After 1 s high the chip shuts down by itself, opens its switches and takes the processor's supply away (TI, section 12.6) **[D]**. No program on either side is needed. Two conditions from the same sheet: `TS2` low wakes it, so the button may only give `TS2` a short pulse through a capacitor. And it waits while voltage is on its output, so our charger has to stop, which it does without the pack's line. **While the neck feeds, the head stays on.**
 3. The 10 A fuse with the new cell's short-circuit current.
