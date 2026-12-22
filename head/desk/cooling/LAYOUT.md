@@ -281,6 +281,14 @@ The one-piece base can't come off over gryp's ball (r 35, hole r 31.5), so it ge
 - "-" is not run: a missing front screw hardly changes the middle of the rear part, so the rear end was left out. Highest is 9.1, close to the goal. With a front screw missing the half gives 2.8 to 3.4 mm beside the chin, so it shows. Where the loose half presses on its post, a small spot reaches 46 MPa in all directions together. The 10 MPa itself needs a printed test piece.
 - **Turn motor with the fan stopped (`fanmotor.rs`, EL05, rough):** air 57 C at the cut in a 30 C room, 62 at 35 C, above 50 for about 7 and 14 min. The bare case gains 2 to 5 C, at most 72. In normal use the motor sits by the intake, about 4 to 8 C above the room. Not measured, cage not included.
 
+## Inner frame, mini, with the EL05 as turn motor
+
+Planning basis from the coordinator: EL05, nothing bought. Positions from the maker's 3D model, no real motor measured. Frame not drawn yet.
+
+- **Motor:** body r 23, z 41.4 to 85.4. Four M3 in the back on r 19.25 hold it, at 30.5, 120.5, 210.5 and 300.5 degrees from +x towards +y. 9.9 mm of room above it under the middle cell. Fixing for 10 N m, about 130 N per screw. gryp's turn stop sits in front (block at +y, about +-53 degrees).
+- **Motor plug at 67.5 degrees,** z 75 to 80: about 17 mm free outwards over 14 mm of width, up to the camera's guessed space. The two places at the back have 14, the other five 6 or less.
+- **The board goes 1 mm lower,** z 46.5 to 131.5, asked nogn. Its upper corners were the tightest spot, not the motor. To spare on the way in, before print tolerance (`putin2.rs`): 1.5 mm instead of 1.3. With the pack also 1 mm lower and board and pack 1 mm further forward it would be at least 1.7; not needed so far, and it's hart's part too.
+
 ## Opening the mini, with the rear screws shared
 
 By hand, not tried. The two rear screws hold base, spine and shell together. With the base off, only the two front screws hold the spine, the battery and the yaw motor.
