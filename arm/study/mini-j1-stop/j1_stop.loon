@@ -17,7 +17,7 @@
 [let tl    6.35]                 ; lug and ring sheet are 5052
 [let r-pin 61.0]                 ; where the lug pushes
 [let slip  22.0]                 ; the ring can slip this far each way before its slots end
-[let a-back  -94.5]              ; pins, seen from the arm side: rubber touches at -65 and +175
+[let a-back  -94.5]              ; posts, seen from the arm side: rubber touches at -65 and +175
 [let a-front 204.5]
 
 [let bx    [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
@@ -29,20 +29,27 @@
 [let sector [fn [r0 r1 z0 z1 a h]
   [turn a [intersection [turn [- h 90.0] [bx 0.0 -200.0 [- z0 2.0] 200.0 200.0 [+ z1 2.0]]]
           [intersection [turn [- 90.0 h] [bx 0.0 -200.0 [- z0 2.0] 200.0 200.0 [+ z1 2.0]]] [tube r0 r1 z0 z1]]]]]]
-[let four  [fn [f] [union [union [f 45.0] [f 135.0]] [union [f 225.0] [f 315.0]]]]]
+; screws, slots and linings, turned so that both posts stand between slots, not beside one
+[let four  [fn [f] [union [union [f 55.0] [f 145.0]] [union [f 235.0] [f 325.0]]]]]
 
 ; ---- turns with the arm ----
 ; lug: one flat plate on part 2's floor, under the same six J1 screws. Hole patterns for the RS02 and the RS03
 [let lug [difference [union [translate 0.0 0.0 zlug [holes RS02_OUT_PTS 4.5 -1.0 9.0]]
                             [translate 0.0 0.0 zlug [turn 30.0 [holes RS03_OUT_PTS 4.5 -1.0 9.0]]]]
                      [union [cz 22.0 zlug [+ zlug tl]] [bx 0.0 -10.0 zlug 65.0 10.0 [+ zlug tl]]]]]
+; TOO SMALL as drawn: needs roughly 7 to 18 cm3 a side, this is 1.1. See README.md
 [let pads [union [bx 52.0  10.0 zlug 63.0  26.0 [+ zlug tl]] [bx 52.0 -26.0 zlug 63.0 -10.0 [+ zlug tl]]]]
 
 ; ---- stays with the chest, slips under load ----
 [let zc    [+ zp 1.6]]           ; ring's underside, on the lower lining
 [let zt    [+ zc 3.175]]
-[let ring  [difference [four [fn [a] [sector 70.5 76.5 [- zc 1.0] [+ zt 1.0] a [+ slip 2.3]]]] [tube 57.5 82.0 zc zt]]]
-[let pins  [union [at r-pin a-back zc 60.0 4.0] [at r-pin a-front zc 60.0 4.0]]]
+[let foot-holes [fn [a] [union [turn a [translate 60.65 -8.0 [- zc 1.0] [cylinder-n 1.7 6.0 16]]] [turn a [translate 60.65 8.0 [- zc 1.0] [cylinder-n 1.7 6.0 16]]]]]]
+[let ring  [difference [union [union [foot-holes a-back] [foot-holes a-front]] [four [fn [a] [sector 70.5 76.5 [- zc 1.0] [+ zt 1.0] a [+ slip 2.3]]]]] [tube 57.5 82.0 zc zt]]]
+; posts: 7 mm steel on a 24 x 5.8 x 3 foot, each held by two M3 up through the ring. A pin pressed into this thin ring would tear out
+[let post  [fn [a] [union [at r-pin a zt 60.0 3.5]
+  [turn a [difference [union [translate 60.65 -8.0 zt [translate 0.0 0.0 -1.0 [cylinder-n 1.25 5.0 16]]] [translate 60.65 8.0 zt [translate 0.0 0.0 -1.0 [cylinder-n 1.25 5.0 16]]]]
+                      [bx 57.5 -12.0 zt 63.3 12.0 [+ zt 3.0]]]]]]]
+[let pins  [union [post a-back] [post a-front]]]
 ; ---- fixed to the chest ----
 [let lin   [fn [z0] [four [fn [a] [sector 65.0 81.0 z0 [+ z0 1.6] [+ a 45.0] 18.0]]]]]
 [let linings [union [lin zp] [lin zt]]]
@@ -50,7 +57,7 @@
 [let clamp [four [fn [a] [union [at 73.5 a [- zp 3.175] [+ zt 9.0] 2.5] [at 73.5 a [+ zt 4.0] [+ zt 9.0] 5.0]]]]]
 [let plate [difference [union [translate 0.0 0.0 41.5 [holes RS02_FRONT_PTS 3.4 -1.0 6.0]] [cz 21.6 40.0 46.0]] [cz 92.0 41.5 zp]]]
 
-; ---- cable across J1: space for a coil of 5 mm cable, 2.35 turns at one end of travel and 3.2 at the other. Not shown in the render ----
+; ---- cable across J1: space for a coil of 5 mm cable, 2.4 turns at one end of travel and 3.3 at the other. Not shown in the render ----
 [let coil  [tube 62.0 90.0 62.0 82.0]]
 
 [let arm-side [fn [o] [turn q-j1 o]]]

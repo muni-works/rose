@@ -69,7 +69,7 @@ Real screws, washers and spacers have soft edges, so the table leaves out the wo
 | Limp fall on rose, the hand hits something first | 0.3 to 1.4 × yield, depending on J1's motor inertia, which RobStride doesn't publish |
 | **Limp fall on rose into a rigid J1 end stop** | **bends.** The fall to hanging brings about 4.6 J from level and 9 J from nearly upright; the arm soaks up about 1 J before the plate yields |
 
-- **Thicker parts can't fix the last one.** J1 needs a soft end stop that never pushes back with more than **28 N·m**: 1.5 under yield at part 4's screw holes, the weakest spot sideways. Friction alone doesn't work: it grabs, and the arm feels up to twice its setting. Rubber in front of a ring that slips at about 20 N·m does, with 30° of travel (C, simulated). Sketch, with the lug for part 2 and the cable across J1: [mini-j1-stop](../study/mini-j1-stop/README.md).
+- **Thicker parts can't fix the last one.** J1 needs a soft end stop that never pushes back with more than **28 N·m**: 1.5 under yield at part 4's screw holes, the weakest spot sideways. Friction alone doesn't work: it grabs, and the arm feels up to twice its setting. Rubber in front of a ring that slips at about 18 N·m does, with 35° of travel (C, simulated), as long as the ring never seizes. Sketch, with the lug for part 2 and the cable across J1: [mini-j1-stop](../study/mini-j1-stop/README.md).
 - A fall onto the desk loads part 4 in its strong direction with J2 and J4 limp, so it is the milder case. Not calculated.
 
 ## Screws
