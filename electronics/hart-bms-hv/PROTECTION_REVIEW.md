@@ -1373,7 +1373,7 @@ In the loon: a local PNP turn-off transistor per bank (`Q11`, `Q12`) and cell-si
 - Latched drain on the cells: about 0.4 mA, about 10 mAh a day.
 - It doesn't cover a charge FET that has failed short.
 
-**One failed part.** A latch part that fails "on" opens the output: noticed at once. One that fails "off" is silent, so production has to trip the latch once and check it. A leaking `Q13` could hold the charge bank off while the AFE reports it on: firmware must compare `BAT` and `PACK` and raise a fault at a drop of about 0.5 V or more. The RP2350 reads the latch on GPIO8 (low = latched), but that doesn't find a silent failure.
+**One failed part.** A latch part that fails "on" opens the output: noticed at once. One that fails "off" is silent, so production has to trip the latch once and check it, and every battery service again once the test pads exist (`battery/SERVICE.md` step 9, `NEXT_LAYOUT.md`). A leaking `Q13` could hold the charge bank off while the AFE reports it on: firmware must compare `BAT` and `PACK` and raise a fault at a drop of about 0.5 V or more. The RP2350 reads the latch on GPIO8 (low = latched), but that doesn't find a silent failure.
 
 **Threshold.** Our design limit is that the backup acts before any cell passes 4.35 V, tolerance included. It is deliberately conservative. `U2` is therefore the BQ7721603: 4.30 V, 2 s.
 
@@ -1563,7 +1563,7 @@ In the loon, not simulated or built.
   - **If a step fails, the pack stays off and says why:** a stop code of its own on CAN and on the LEDs.
   - **Not found by it, so on the list for checking by hand** (first power-up, after any 5 V fault; which of them come every 3 months is in `battery/SERVICE.md`): 
     - `U12`'s real threshold, 4.06 to 4.23 V, at the first power-up. `D43`, `R151`, `R150`, `R152` or `D40` open; `Q37` dead. `D51` open: the test can't see it, because the charge side arms the watch then; it matters when only the charge FETs are off.
-    - `D44` and `D46`: voltage across each while `CUT_TEST` is high. 0 V means shorted.
+    - `D44` and `D46`: **not with `CUT_TEST` held high, that switches off the processor's own supply** (audit). Asleep, with 9 V from outside, see `NEXT_LAYOUT.md`.
     - Bridge `D41` with the pack disarmed and look at both transistors separately, because one hides the other: `Q37` has to switch `+5V_RAW` off, `Q38` has to pull `SUP_H` low while +5V is still up.
     - `Q39` shorted *is* found: the latch in step 2 doesn't set (audit).
   - **The latch sets itself every time the cells are joined,** because the 5 V isn't up yet. It has to be clear before the pack is stored: set, it draws 90 µA.
@@ -1873,7 +1873,7 @@ In the loon, not simulated or built.
       | what | open | shorted |
       |---|---|---|
       | `U10` | pin 1 or pin 3: **this check gone or unsure; test, step 4b.** Supply or ground: the same | pin 1 to ground: FETs off. Supply to ground: FETs off, `U9` loses its supply too |
-      | `U10`, pins 4–5 bridged | – | pin 4 is on ground, so `SUP_VDD` goes to ground through `R86`: FETs off |
+      | `U10`, pins 4–5 bridged | – | pin 4 is `FEED_IN` now, so this row is the one in the table above: the pack's voltage on a 7 V input |
       | **`U10` broken inside, its supply on pin 1** | – | **up to the pack's voltage on `SUP_HD` through `R86`: the heartbeat looks alive for good, and `U9`'s pin 4 gets more than its 7 V. Test, step 5, at the next start, not before** (audit) |
       | `C78` | harmless | FETs off |
       | `CHG_ARM` keeps pulsing | **`Q1`'s check asleep.** Only by a program that pulses it wrongly and still makes the heartbeat. `Q2`'s stays awake | – |
