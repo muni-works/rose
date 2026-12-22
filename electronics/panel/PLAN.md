@@ -34,6 +34,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Two fans at full speed (NF-A4x20 5V PWM, 0.1 A each at most), all lights, sounder, chips | about 0.27 A. nerv plans for 0.3 A |
 | One fan shorted, held by its limiter | up to 0.32 A |
 | Both fans starting or stuck, both at their limiters | up to 0.37 A. **Not measured** |
+| Capacitors charging when the 5 V arrives (100 uF, at most 120 uF with 20 % tolerance) | up to nerv's full limit, 0.52 A, for about 1.2 ms. At 0.36 A about 1.7 ms |
 
 A second light at the front has to fit in the remaining 0.03 A. Two fans need a two-fan chip and one limiter each.
 

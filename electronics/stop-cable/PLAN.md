@@ -97,7 +97,8 @@ Two faults, U5 shorted and D86 open, could put pack voltage on the 5 V. nerv exp
 nerv's calculation at 1 A, hot, with 10 mV taken off for copper (estimated, not routed). No plug lies between the converter and either resistor. The loop's own wires are in the voltage table. The new resistor is 50 mohm (R316).
 
 - **What fails first as the 5 V drops:** noticing a shorted R188. That's only reliable above 4.72 V on contact 2's feed, 0.08 V below its lowest value. The stop itself isn't affected.
-- **False stops while walking: none, by calculation.** The latches leave over 1.4 V of room: latch 2 only trips below 1.2 V on STOP2_NC. nerv's firmware calls contact 1 open above 2.0 V and contact 2 open below 1.2 V, each for 5 ms. At the lowest healthy 5 V that's 1.66 and 1.76 V away, against 0.16 V of reading error.
+- **False stops from brief breaks in the plug, crimps or button: not ruled out.** Contact 1 has no filter, so a break of some microseconds is enough to stop the robot. Contact 2 tolerates 5 to 8 ms. The shake test below has to show it. audit is asking the coordinator whether contact 1 should get a filter of about 1 ms.
+- **False stops from a low 5 V: ruled out by calculation.** The latches leave over 1.4 V of room: latch 2 only trips below 1.2 V on STOP2_NC. nerv's firmware calls contact 1 open above 2.0 V and contact 2 open below 1.2 V, each for 5 ms. At the lowest healthy 5 V that's 1.66 and 1.76 V away, against 0.16 V of reading error.
 - **Check at every press test:** while the button is held, nerv also reads STOP_NC, which shows the 5 V, and refuses to arm if it's too low. Normal is at least 4.51 V. At 4.5 V supply it reads 4.27 to 4.38 V, at 4.0 V 3.78 to 3.90 V. **Limit 4.3 V on the wire, 1.77 V at the pin, accepted by audit.** With 65 mV of error at the pin it always refuses below about 4.25 V and never at the lowest healthy value. It only checks that the 5 V is healthy, and the panel shows code 5. A shorted R188 is found by the ratio below.
 - **Shorted R188 by ratio, from audit:** STOP2_NC closed divided by STOP_NC pressed, limit 0.77. Works above 4.25 V. In nerv's FIRMWARE.md; audit still has to accept the reading errors.
 
@@ -177,6 +178,7 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 7. **Stop time** for each contact alone.
 8. **Contact resistance** of the real button at 5 V, 2 mA.
 9. **Sideways pull on the robot** from the hanging cable, at rest and swinging.
+10. **Brief breaks:** with the robot hanging on its support, shake the cable and press on the plug, the button box and nerv's stop plug from all sides. Record both contacts with a scope: any break counts, even if the robot doesn't stop.
 
 ## Needed before drawing
 **From nerv**
