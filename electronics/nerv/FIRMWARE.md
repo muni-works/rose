@@ -633,8 +633,28 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Don't store any points of a sit yet:** the hip's end stop probably goes from 99 to 95° (rose, runs going).
 - **Checked by brake for returned energy, with the brake gone** (by hand, `BRAKE.md`): rows 1, 2, 3, 4, 5, 6 and 9 standing are fine on paper, **only if the damping stays on top all the time and no torque limit is lowered.** 3b is fine if every motor really goes limp. **Rows 4b, 7 and, until its motion exists, 7b go over 57 V, because the robot falls.** Row 8 isn't shown: 2 s is about seven times faster than the slow sit.
 - **Without commands** (rose asked): in our control mode a RobStride keeps its last target with its gains until `0x7028` runs out, 100 ms for us (30 ms for the neck's turn motor). Then it stops driving. So a restart within 50 ms is bridged, by the manual. *Bench tests 2 and 4.*
-- **The slow sit is a requirement** (rose 2026-12-22). **Its ankle correction uses 0.05 s x lean rate, not 0.1:** with 0.1 it shook and fell in one start without friction.
-- **The slow sit takes about 14 s, not 2.8.** Ending a walk and sitting is then about 20 s. That fits the 30 s for "sit finished" and the 60 s backup timer. **It doesn't fit yet:** the energy kept back for a low pack (it counts 2 s of sitting), and the breaker's own heat limit, if the sit starts at 80 °C.
+- **The slow sit, 8.4 s: this is the path nerv stores** (rose 2026-12-22, `body/sit/SIT.md` on #192, `98ce0b80`; a requirement, replaces the 2.8 s one). Degrees, hip negative = thigh forward, knee positive = bent, ankle negative = toes up. **Signs and zero points are the model's: check them on one leg first.**
+
+  | s | Hip | Knee | Ankle |
+  |---|---|---|---|
+  | 0 | -18.1 | 25.0 | -12.5 |
+  | 1.2 | -22.7 | 37.1 | -18.5 |
+  | 2.4 | -27.5 | 49.3 | -24.8 |
+  | 3.6 | -32.2 | 61.4 | -30.8 |
+  | 4.8 | -48.9 | 73.6 | -32.0 |
+  | 6.0 | -67.5 | 85.7 | -32.0 |
+  | 7.2 | -85.3 | 97.9 | -32.0 |
+  | 8.4 | -94.0 | 123.0 | -44.0 |
+
+  - **Between two rows a and b:** a + (b - a) x u² x (3 - 2u). At most 31°/s, at the knee in the last piece (recalculated).
+  - **Expected lean forward** = -(hip + knee + ankle), from the blended angles. **Added to both ankles:** 0.5 x (lean - expected lean) + **0.05 s** x lean rate. With 0.1 s it shook.
+  - **Start from the real pose:** the difference to the first row is added to hip and ankle, the lean difference to the expected lean. All three fade out from 7.2 to 8.4 s. **Open, asked of rose: the knee.** It isn't in the rule, so its target would jump to 25° at the start.
+  - **Motors off 0.4 s after the last row,** so 8.8 s in all, once the sitting proof below has passed. Roll, yaw, waist, arms and stiffness as before, with their old times.
+  - **Stored as data, not in the program:** path, times, gains and the end stops it was made for, with version and checksum. nerv compares the body's stops with its own setting. Checksum wrong, or path and body don't match: no arming.
+  - **Only for the narrow body with the hip stop at 95°.** The last row is 1° before each stop.
+  - **Simulated:** 105 random starts, none fell, 101 sit by the strict rule, the aim is 103. With 2 N·m of joint friction, a guess; **without friction 4 of 105 fell.** May change once friction is measured.
+  - **Not on a real robot without a written procedure and the yes of Cam and audit.**
+- **Ending a walk and sitting is about 10 to 15 s with it,** 3 s more if the arms are held out. That fits the 30 s for "sit finished" and the 60 s backup timer. **It doesn't fit yet:** the energy kept back for a low pack (it counts 2 s of sitting), and the breaker's own heat limit, if the sit starts at 80 °C.
 - Check the tilt sensor (`U26`) at every start with its self-test and against gravity.
 - **Once a sit has started, finish it.** Control goes back to the head only after it has ended and a person has re-enabled.
 - **The crouch must stay powered** (150-220 W, about 6 A at 36 V). Without power it rolls back and the head hits at 4.2 m/s. The backup timer cuts after about 60 s. Goal: an end pose that stays put without power.
@@ -678,7 +698,7 @@ Without its own pack the head goes dark when the neck opens, and a controlled si
 - **Start walking** only with bits 0 and 1. The head works out the levels from hart's numbers; nerv has no table.
 - **Bit 0 or 2 lost while walking:** finish the step, feet side by side, controlled sit, own reason on the panel ("head battery too low", "head battery too cold", ...). No new step.
 - Walking comes back only when a person enables it again.
-- **From "no new step" to "sit finished"** (rose): about 6 s, at worst 10 s; limit **30 s**. Finish the step 0.4 to 1 s, feet side by side 1 to 3 s, stand still 0.5 to 2 s (estimated), lowering 2.8 s with power on for 4 s (simulated; adjustable, 5 s may be needed).
+- **From "no new step" to "sit finished"** (rose): about 6 s, at worst 10 s; limit **30 s**. Finish the step 0.4 to 1 s, feet side by side 1 to 3 s, stand still 0.5 to 2 s (estimated), lowering 2.8 s with power on for 4 s (simulated; adjustable, 5 s may be needed). **With the slow sit 8.8 s instead of these 4, so about 10 to 15 s in all.** The 30 s stay.
 - **Not standing still with the feet side by side after 10 s: don't sit.** Hold and call for help.
 - **"Sit finished" missing after 30 s: a fault, but nothing is switched off.** nerv keeps the legs powered, lowering or holding with damping. The head stays on and says "sit not finished, support the robot".
 - **Backup timer (60 to 69 s after the head goes silent) cuts the legs.** In the full squat on its end stops the robot stays seated in 198 of 210 simulated runs, but only with 2 N·m of friction in every joint, which nobody has measured (1 N·m: 65 of 210). Holding with the feet apart, it falls. **Only under the overhead support.**
@@ -840,6 +860,7 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 - **"Go on" must keep arriving.** The heartbeat shows a dead head within 50 ms. The word itself is in `0x012` (byte 1, *proposed*, being agreed with nogn), which comes every 100 ms: missing for 300 ms, back down the same path. So a wrong head can stop the rise, but not tip the robot over.
 - **"Get up" counts only from sitting, and only after a 0 before it.** During the rise 0 or an unknown value counts as a missing "go on". "Arm blocked" beats "sit". **"Stop" halfway means back down the same path** (rose, simulated: no falls). Holding a half squat isn't simulated.
 - **Why:** in rose's simulation wrong angles for 200 ms during the rise, plus a push of 10 N, made 42 to 60 of 100 runs fall. Even 5° is too much, so a limit on the size of the error doesn't help.
+- **NOT for the narrow body (nerv 2026-12-22, asked of rose): this path starts at 116° in the hip, and the narrow body stops at 95°.** No rise until rose has a new one. Its way back down is still the old 2.8 s one as well.
 - **Path and correction** (rose 2026-12-22, exactly as simulated; **signs and zero points are the model's: check them on one leg before any real motor gets them**). Degrees, smooth between the rows. Hip negative = thigh forward, knee positive = bent, ankle negative = toes up:
 
   | s | hip | knee | ankle |
