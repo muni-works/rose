@@ -839,7 +839,7 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 - **The four changes, only together** (in the loon since 2026-12-22; `D25` is the freewheel diode, `D26`–`D28` the extra clamps; not placed or routed yet)**:** a strong freewheel diode from P− to P+; `R34`–`R37` 47 → 4.7 Ω; `R78` 4.7 kΩ → 1 kΩ; six SMDJ51A instead of three. The FETs then reach 96–99.6 V of their 100 V.
 - **The real board is probably worse than this.** multisim's 664 A at switch-off matches 15 µs alone. The shunt filter (two shunts, 100 Ω per line each, 100 nF across and 100 nF from each side to `B_NEG`: 15 µs) delays the trip further: **about 840 A on max and 530 A on pro** (a small model of ours, 1 µH). Until multisim has run it with the filter, no pass or fail above counts.
 
-**Every voltage pass on HV is withdrawn (multisim, 2026-12-22).** The model had inductance only in `D25`'s own leads (5 nH, some runs 10 or 20). The bar, the FETs, the shunts and the clamps were at 0, so **all FET voltages for shorts on HV in this file are too low,** in every table and run up to now. What multisim gave for the load on the transistors isn't withdrawn. New runs with the whole loop come after nerv's breaker runs. Until they've passed and audit has read them: no routing on the power path, nothing powered. See "Loop through `D25`".
+**Every short-circuit pass on HV is withdrawn, for the voltage (multisim) and for the load on the transistors (audit), 2026-12-22.** The model had inductance only in `D25`'s own leads (5 nH, some runs 10 or 20). The bar, the FETs, the shunts and the clamps were at 0, so **all FET voltages for shorts on HV in this file are too low,** in every table and run up to now. **The transistors' share of their limit came from the same model, so it's open too, `f35ba09` included.** Wherever this file says an HV short "passes", read "open". The 90 V limit, the layout rules and the 60 / 70 mΩ rules stay as they are, provisional. New runs with the whole loop come after nerv's breaker runs. Until they've passed and audit has read them: no routing on the power path, nothing powered. See "Loop through `D25`".
 
 **What counts as a pass (Coordinator):** 1,200 A on max and 610 A on pro, 85 °C start, one slow FET, **0.7 of the limit curve or less** (0.8 until 2026-12-22; there was no good reason for HV to go higher than LV), and no FET above 90 V. The latch must win over any stuck AFE output. If max can't pass, it gets a lower limit.
 
@@ -852,11 +852,11 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 | max, 4 × 100 V, 200 A trip, filter as drawn | 618–897 A | 0.82–1.16 | 92 V | no |
 | max, 4 × 150 V, 10 nF filter | 347–493 A | 0.59–0.90 | 91 V | no |
 
-**Pro stays on two 100 V FETs (Coordinator, 2026-12-22).** The rerun on the frozen engine passes: 0.46–0.67 of the limit curve, at most 83 V and 111 °C, 0.3 to 2 µH. Still predicted, and subject to the engine's planted-fault test. Four FETs hardly help (0.46–0.63), because the slow one takes nearly all the current anyway. The 150 V parts switch faster, which pushes the voltage up.
+**Pro stays on two 100 V FETs (Coordinator, 2026-12-22).** The rerun on the frozen engine passes: 0.46–0.67 of the limit curve, at most 83 V and 111 °C, 0.3 to 2 µH. Still predicted, and subject to the engine's planted-fault test. Four FETs hardly help (0.46–0.63), because the slow one takes nearly all the current anyway. The 150 V parts switch faster, which pushes the voltage up. *Open again, see "Every short-circuit pass on HV is withdrawn".*
 - **Trip:** 160 A, the AFE's fastest setting, filter as drawn (15 µs).
 - **All four changes are needed.** Without the freewheel diode 1.95; without the three extra clamps 98 V; with only the new trip 2.18.
 - **Run again with `D25`'s own figures on this netlist (multisim, `b7bcee5`, 2026-12-22).** 85 °C start, slowest FET, trip 15 % high, 0.3 and 1.0 µH loop, 2 to 10 nH in the diode's leads. Predicted only: a pass approves nothing.
-  - **Pro passes every case with one `D25`:** 271 to 391 A in the diode, `Q5` at most 136 °C and 78 V. Without lead inductance 416 A and 1.72 V, the upper limit.
+  - **Pro passes every case with one `D25`:** 271 to 391 A in the diode, `Q5` at most 136 °C and 78 V. Without lead inductance 416 A and 1.72 V, the upper limit. *Open again, see "Every short-circuit pass on HV is withdrawn".*
   - **Max fails.** One diode: 10 of 12 cases. Two in parallel: passes at 1 µH (89.4 V against a 90 V limit), fails at 0.3 µH, where 900 A flows before the chip turns off. Next to try: the smaller sense filter. It also fails the plug-in run (0.84 against 0.8).
   - **Layout:** keep `D25`'s loop as short as possible. From 2 to 10 nH costs up to 19 °C at `Q5`.
   - **Candidate: ST STPST80H100-Y,** 100 V, 80 A, surface mount (HU3PAK, cooled from the top). Rated 900 A for 10 ms, about 4,000 A²s, so nearly 700 times the pulse. ST's thermal model gives about 12 K of heating.
@@ -911,7 +911,7 @@ By hand, under the 90 V limit; multisim gets 57 to 64 V by formula. Below 30.4 V
 
 ## Max: smaller shunt filter
 
-multisim, predicted, 2026-12-22, on `e6d4abf`: with `C1`–`C3` at 10 nF, max passes its short circuit at 85 °C with one slow FET: 0.65 of the limit curve at 0.3 µH and 0.45 at 1 µH (0.80 allowed), with one `D25`. With 22 nF one case fails. **So max gets 10 nF and one `D25`; pro keeps 100 nF.**
+multisim, predicted, 2026-12-22, on `e6d4abf`: with `C1`–`C3` at 10 nF, max passes its short circuit at 85 °C with one slow FET: 0.65 of the limit curve at 0.3 µH and 0.45 at 1 µH (0.80 allowed), with one `D25`. With 22 nF one case fails. **So max gets 10 nF and one `D25`; pro keeps 100 nF.** *Open again, see "Every short-circuit pass on HV is withdrawn".*
 - A shorted limb on top of 64 A reaches 68 % of max's lowest trip. The pack stays on.
 - **Max is parked (Coordinator, 2026-12-22)** until the two points below are settled. Pro goes on without it.
 - **Not checked:** normal motor ripple against the faster filter.
@@ -1139,7 +1139,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
 - **What was wrong (multisim, from the netlist):** `Q26` was an NPN and left `TRIP_N` at about 3.4 V. In a short the output is near 0 V, so the gates stayed about 3 V above it and the FETs half on for 130 to 220 µs, with either FET. The earlier figures assumed a pull straight to B− and are withdrawn. The self-test didn't show it, because there the output is at 50 V.
 - **What changed:** `Q26` is a BSS123, `R116` is gone, `Q22` gets its own 47 kΩ (`R132`), the filter was 6 µs (now 4), `Q5` and `Q6` are IAUTN10S7N009, and a new reading, `TRIP_LOW`, shows whether `TRIP_N` really gets low.
-- **multisim's run of that drawing (`6d7ca4eb`), with all tolerances: passes at 68 mΩ, fails at 50 mΩ.** Changed since; the new run is below:
+- **multisim's run of that drawing (`6d7ca4eb`), with all tolerances: passes at 68 mΩ, fails at 50 mΩ.** Changed since; the new run is below: *Open again, see "Every short-circuit pass on HV is withdrawn".*
 
   | dead short, 85 °C start, one slow FET, worst of all corners | 68 mΩ | 50 mΩ |
   |---|---|---|
@@ -1148,12 +1148,12 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
   Limits: 0.7 of the safe area and 90 V.
 
-  **The 0.72 exception at 50 mΩ is no longer needed when warm** (grid with `R117` at 5.1 kΩ below). Cold, 50 mΩ fails, also at −10 °C. **60 mΩ passes at −10 and −20 °C only with 5 nH in `D25`'s path. With 10 or 20 nH it doesn't, so the cold limit is now 70 mΩ (audit, 2026-12-22),** see "a pack under 60 mΩ".
+  **The 0.72 exception at 50 mΩ is no longer needed when warm** (grid with `R117` at 5.1 kΩ below). Cold, 50 mΩ fails, also at −10 °C. **60 mΩ at −10 and −20 °C goes over 90 V with 10 or 20 nH in `D25`'s path, so the cold limit is now 70 mΩ, provisional (audit, 2026-12-22),** see "a pack under 60 mΩ".
 
   **Before any short test, measure the pack's real resistance,** warm and fully charged, where it's lowest, with the leads and busbars as they will be used. **Under 60 mΩ: no short test,** recalculate with the measured value first. Under 50 mΩ the design doesn't hold as calculated.
 - **Also changed:** `C90` is out. `R135` (47 kΩ) holds `Q36`'s base at 3.3 V: without it `D39`'s leakage lifts the base to 37 V in the simulation, 5 V allowed. `Q26` has to be onsemi's BSS123L, threshold 2.0 V at most (sheet Rev. 2, 1 mA, 25 °C; about 0.1 V more at −20 °C). Other makers go up to 2.8 V.
 - **Shown by multisim:** the latch holds without firmware and without 3.3 V, the reset clears it, steps on P+ do neither. **The new self-test fails on the old circuit (`f08bc721`), as the Coordinator asked:** `TRIP_LOW` stays at 0 V there.
-- **multisim's run of `d9dcd079` (rose `a0d430d3`): it meets the Coordinator's marks.** All at 85 °C: 0.2, 0.3 and 0.5 µH, `Q12` gain 20 and 100, `Q26` threshold 1.0 and 2.15 V, trip fast and slow. Cold isn't repeated, and the model isn't accurate to 0.01.
+- **multisim's run of `d9dcd079` (rose `a0d430d3`): it meets the Coordinator's marks.** All at 85 °C: 0.2, 0.3 and 0.5 µH, `Q12` gain 20 and 100, `Q26` threshold 1.0 and 2.15 V, trip fast and slow. Cold isn't repeated, and the model isn't accurate to 0.01. *Open again, see "Every short-circuit pass on HV is withdrawn".*
 
   | dead short, worst corner | 50 mΩ | 60 mΩ | 68 mΩ | 70 mΩ |
   |---|---|---|---|---|
@@ -1162,10 +1162,10 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
 - **Changed after that run: `R117` from 10 to 5.1 kΩ. multisim ran the whole grid again (`9ca51d1f`).** Limits: 0.7 of the safe area and 90 V.
 
-  **OPEN, not a pass (audit, 2026-12-22).** In all 142 rows of the warm and cold grid the printed share is only the peak current against the chart's 1 µs line, not the energy. multisim runs them again with audit's count. *The voltages are withdrawn too since then: the loop was incomplete, all too low.*
+  **OPEN, not a pass (audit, 2026-12-22).** In all 142 rows of the warm and cold grid the printed share is only the peak current against the chart's 1 µs line, not the energy. multisim runs them again with audit's count. *Voltages and shares are both open since then: the loop was incomplete.*
   **multisim, 2026-12-22: audit's ten worst corners of this grid (`9ca51d1f`) run again with that count: 0.55 to 0.68, under the mark of 0.7. The other 132 rows are "bounded, not rerun" (audit):** its bound puts them at 0.69 at most, and no corner that was rerun went over the bound. **Commit: rose#95 `f35ba09`, `hart-check/runs/hv_q5_counts_9ca51d1f_c908f2a8.txt`, 18 runs.** multisim is now rerunning every row of both files instead of leaving them to a bound, 216 with the coldest ones, which have no `Q5` line.
 
-  *Voltages withdrawn, too low: only `D25`'s own leads were in the model.*
+  *All open again, voltages too low: only `D25`'s own leads were in the model. "Passes" below means in those runs.*
 
   | dead short, worst corner | 50 mΩ | 60 mΩ | 68 mΩ | 70 mΩ |
   |---|---|---|---|---|
@@ -1173,7 +1173,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | −10 °C | **over 90 V in 6 of 24 corners, 92.1 V at most** | passes with 5 nH at `D25`, **not with 10 or 20 (90.5 and 91.8 V)** | not run | not run |
   | −20 °C | **over 90 V in 6 of 24 corners, 92.7 V at most** | passes with 5 nH at `D25`, **not with 10 or 20 (91.1 and 92.4 V)** | passes with 5 nH | not run |
 
-  - **Warm, everything passes without an exception.** *By the count used then, so open again.*
+  - **Warm, everything passes without an exception.** *By the count used then, so open again.* *Open again, see "Every short-circuit pass on HV is withdrawn".*
   - **Cold, 50 mΩ fails our 90 V limit.** The FETs are rated for 100 V. It happens only with the slow trip and `Q12` at a gain of 100, which is unlikely in the cold; at 20 it passes.
   - A pack with 50 mΩ at −20 °C is unlikely too: cells get more resistance in the cold, and the public sheet's 6.5 mΩ (AC) a cell already makes 78 mΩ for twelve. **Not measured.** **Decided (Coordinator, 2026-12-22):** 60 mΩ is the design limit at −10 °C and below, 50 mΩ when warm. *Replaced by audit the same day: 70 mΩ cold, 60 mΩ warm.* At 0 °C, 55 mΩ is still to be run. The resistance measured before a short test decides, and the temperature is written down with it.
   - `R80` stays: with 1 kΩ it fails by far.
@@ -1385,7 +1385,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 
 - **nerv's fuse has to take 840 A, not 775,** because the rule below allows packs down to 60 mΩ. A fuse for 1,000 A then has **16 %** in hand (audit). At 50 mΩ it would have none.
 - **Rule (Coordinator, 2026-12-22): a pack under 60 mΩ, warm and full, isn't used on nerv.**
-  - **It carries the voltage limit too, but only with about 5 nH in `D25`'s path** (multisim, 2026-12-22, predicted, rose#95 `ab1a61e8`, `hv_240_rerun_counts.txt`). All 240 rows assumed 5 nH from `PACK_NEG` through `D25` to `PACK_POS`. 13 go over our 90 V, up to 92.7, all at 50 mΩ and cold. No `Q5` share is over 0.70, at 60 mΩ and up at most 0.62.
+  - **It's meant to carry the voltage limit too, not shown yet.** With about 5 nH in `D25`'s path and nothing else in the loop (multisim, 2026-12-22, predicted, rose#95 `ab1a61e8`, `hv_240_rerun_counts.txt`). All 240 rows assumed 5 nH from `PACK_NEG` through `D25` to `PACK_POS`. 13 go over our 90 V, up to 92.7, all at 50 mΩ and cold. No `Q5` share is over 0.70, at 60 mΩ and up at most 0.62.
     - **With 10 or 20 nH, 60 mΩ isn't enough in the cold.** `Q5`/`Q6`, 0.3 µH, `c908f2a8`, figures from multisim's message:
 
       | loop | 5 nH | 10 nH | 20 nH |
@@ -1395,8 +1395,8 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
       | 70 mΩ, −20 °C | 85.8 V | 87.2 V | 88.4 V |
 
     - **These voltages are too low** (multisim, `ff25c489`): the rest of the loop wasn't in the model. The cold rows for `c908f2a8` are in its file now, with that note. For `9ca51d1f` the same rows are about 1 V higher.
-    - The shares don't change. The transistors are rated 100 V: the margin is gone, not the part.
-    - **audit's decision, 2026-12-22.** The acceptance of `Q5` at `f35ba09` stays for the load on the transistor, not for the voltage.
+    - The shares didn't change in these runs, but they're open too now. The transistors are rated 100 V: the margin is gone, not the part.
+    - **audit's decision, 2026-12-22.** The acceptance of `Q5` at `f35ba09` is withdrawn too, until the new runs.
       1. 90 V stays.
       2. Warm and full: at least 60 mΩ, as before, **not proven for 90 V:** warm with the longer loop still has to be run.
       3. **Cold, provisional until the run with the whole loop: at least 70 mΩ at the coldest temperature the pack may be used at.** One pack of each kind is measured as in the warm rule, with the same tester, at 0 °C and at −10 °C (the firmware stops below −10). The reading minus the tester's error has to be 70 mΩ or more.
@@ -1446,7 +1446,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 - **Our own trip, if it works** (195 to 207 A, only drawn, not on the board yet): open after about 8 µs and 730 A at worst with 0.3 µH and 50 mΩ, about 22 µs and 300 A with 3 µH and 65 mΩ. By hand, 2 µs for the gates assumed. With 3 µs for the gates and the slowest comparator about 10.5 µs and 830 A (audit).
 - **multisim, 2026-12-22, a short behind nerv with the AFE dead: our own trip alone ends it in all 24 runs that gave a result** (board `c908f2a8`, rose#95 `db718b1`, `hv_c908f2a8_short_577_840A.txt`). Slowest FET, 207 A unless noted, 85 °C, whole loop 60 to 87 mΩ, from 28 A. Predicted, nothing measured.
 
-  **Result with audit's count (multisim, 2026-12-22): it passes, no run turned into a fail.** Predicted, nothing measured. 85 °C, 207 A, the worst of all counts, mark 0.7, board `c908f2a8`:
+  **Result with audit's count (multisim, 2026-12-22): it passed, no run turned into a fail. *Open again, the loop was incomplete.*** Predicted, nothing measured. 85 °C, 207 A, the worst of all counts, mark 0.7, board `c908f2a8`:
 
   | loop | 0.3 µH | 0.2 µH |
   |---|---|---|
@@ -1454,9 +1454,9 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
   | 50 mΩ, ruled out by our rule | 0.60 | 0.69 |
 
   - `Q12`'s gain of 20 or 100 gives the same, because the peak current decides. The 1.56 below sat in the tail, at 0.6 A and 12.6 µs: not a real load.
-  - **60 mΩ is a measurement every single pack has to pass, not an assumption (Coordinator, 2026-12-22).** This pass depends on it entirely: a tenth to spare at 60 mΩ, nothing at 50. **No measured value written down for that pack: it isn't connected to a robot.** How it's measured: "Rule (Coordinator, 2026-12-22): a pack under 60 mΩ" above.
-  - **So no change to the circuit:** no second `Q12`, no coil. If more room is ever needed, the coil helps and speed doesn't: 0.5 µH gives 0.47, 0.7 µH 0.42.
-  - **audit agrees, 2026-12-22: a pass on paper inside the 60 mΩ rule,** 0.63 at most, 0.69 with 10 % of reading error. Commit: rose#95 `f35ba09`, `hart-check/runs/hv_q5_counts_9ca51d1f_c908f2a8.txt`, 18 runs; the figures in the table are read from it. The chart is read by eye, 5 to 10 %, and the heat model doesn't see hot spots. It isn't a signature for the board: the heartbeat, the redraw and the sheets are still open.
+  - **60 mΩ is a measurement every single pack has to pass, not an assumption (Coordinator, 2026-12-22).** That result (open again) depended on it entirely: a tenth to spare at 60 mΩ, nothing at 50. **No measured value written down for that pack: it isn't connected to a robot.** How it's measured: "Rule (Coordinator, 2026-12-22): a pack under 60 mΩ" above.
+  - **So no change to the circuit, unless the new runs fail:** no second `Q12`, no coil. If more room is ever needed, the coil helps and speed doesn't: 0.5 µH gives 0.47, 0.7 µH 0.42.
+  - ***Withdrawn by audit the same day, open until the new runs.* Was: a pass on paper inside the 60 mΩ rule,** 0.63 at most, 0.69 with 10 % of reading error. Commit: rose#95 `f35ba09`, `hart-check/runs/hv_q5_counts_9ca51d1f_c908f2a8.txt`, 18 runs; the figures in the table are read from it. The chart is read by eye, 5 to 10 %, and the heat model doesn't see hot spots. It isn't a signature for the board: the heartbeat, the redraw and the sheets are still open.
   - Still to run: staying off for a few ms afterwards, nerv's surge curves. The text below is how we got here.
 
   | loop | peak | current gone after | `Q5`: energy, share of its limit |
