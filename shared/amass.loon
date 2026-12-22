@@ -60,6 +60,8 @@
 
 ; ------------------------------------------------------------------ wiring ----
 ; Nets by function, for a symbol and footprint whose pins and pads carry the names above.
+; The name must be the pin NUMBER in the symbol and the pad number in the footprint. vcad ignores the pin's name field.
+; Print + and - on the footprint's silkscreen beside those pads too: vcad's planned polarity check will compare the two.
 ; Order: battery or bus +, return, CAN_H, CAN_L.
 [pub let contacts-22 [fn [plus minus can-h can-l]
   #["+" plus "-" minus "CAN_H" can-h "CAN_L" can-l]]]
