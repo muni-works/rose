@@ -223,9 +223,26 @@ The sit move starts without warning and is over in about the time it takes to re
 The face decides, the forehead takes about 1.4 times the speed.
 
 **What this doesn't cover:**
-- **Pressing. This isn't solved.** With today's limits J2's two motors can push with about 48 N at the forearm, and the arm's weight adds up to about 25. Together that's more than the face's 65 N. So near a head the arm also needs lower torque limits, or it has to stop at the first touch. Neither is worked out.
+- **Pressing. Not solved, proposal below.** With today's limits J2's two motors can push with about 48 N at the forearm, and the arm's weight adds up to about 25. Together that's more than the face's 65 N.
 - **A power failure:** the falling arm is far faster, whatever the speed was.
 - Edges, corners and hard or sharp things in the hand. Eyes. A head that moves toward the arm.
+
+**Proposal against pressing: stop at the first touch** (lymb, 2026-12-22). Calculated, not agreed, not built, not tested.
+1. nerv or the computer works out which torque each joint needs for the arm's weight and compares it with what the motor reports.
+2. **More than 2.5 N·m unexplained at any joint, or a position that lags: stop.** Then only carry the arm's own weight, so that a person can push it away. Not drive back by itself, there may be something behind it.
+3. A person has to release it before it moves again.
+
+| steady push, worst pose | at the hand, 0.47 m | at the forearm, 0.25 m | close to the shoulder, 0.15 m |
+|---|---:|---:|---:|
+| today's limits, J2 plus weight | 39 N | **73 N** | **122 N** |
+| stopped at 2.5 N·m | 5 N | 10 N | 17 N |
+
+- **Time matters little at 0.1 m/s:** in 50 ms the push grows by about 4 to 16 N at the forearm, depending on how stiff the joint is set (50 to 200 N·m/rad).
+- **Lower torque limits alone don't do it.** J1 needs 6.3 of its 8.5 N·m just to hold 0.35 kg straight out. A limit that's low enough would drop the arm.
+- **The weak point is friction in the gears:** nobody has measured it. If it's more than about 1.5 N·m or changes a lot, 2.5 is too fine and the arm stops for nothing. [The friction test](../../body/FRICTION-TEST.md) gives the first figure, for the RS00 only.
+- **If the power goes while the arm lies on somebody,** its weight stays: up to about 25 N at the forearm. Under the limit for the face, but it doesn't let go by itself.
+
+**The robot's own head: don't touch it at all in normal use,** the 0.2 m zone is for deliberate work there. skul (2026-12-22) has no figures for pressure from outside. Weak by skul's judgement: the two camera lenses, the speaker grille, the side covers, and the soft neck cover, where a push goes straight to the neck. Pushed at the crown, the head already nods at roughly 10 to 25 N, less than the 38 N a forearm can hit with at 0.1 m/s.
 
 ### Poses to avoid
 **While walking and before a planned sit:** hand low and elbow bent toward the middle of the body. That's all three together:
