@@ -111,6 +111,7 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 - **nerv's part, in `nerv.loon`:** each limb and the neck motors feed the brake bus through their own 100 V diode (`D51`-`D54`, `D56`), ahead of the port switch. A cut port still has the brake.
 - **Levels:** on at 53.2 V +/-1.2 % (52.56-53.84 V), off about 0.6 V lower. torc: 56.4 / 57.5 / 58.1 V, valid only while the brake works.
 - **Two channels, 3.3 ohm each.** One channel holds 779 W in the worst case, both 1,559 W. rose's design peak is 750 W, a fall onto both arms about 760 W.
+- **Brake board's outline and keep-outs** (rose 2026-12-22, on paper): 80 x 68 mm. The middle stays open for gryp's neck wires (x -2 to 18, y -10 to 54, rose's coordinates). A steel strut 20 x 2.5 mm runs right under it from rail to rail, **x 4 to 24, gap 0**. Above it, on the underside: no parts, no solder pins, no bare copper at all, and no 58 V copper or 58 V vias even under the mask. An insulating sheet is glued to the strut.
 - **Precharge:** `D50` with 2 x 4.7k from the pack side. A shorted brake bus takes about 0.54 W in each 2 W resistor, for as long as it lasts.
 - **Clamps:** `D61`-`D66` on every port output. When a port opens into a short, its output swings to about -60 V without one, and the TPS48111's SRC pin takes -30 V (multisim). Final values come from multisim.
 

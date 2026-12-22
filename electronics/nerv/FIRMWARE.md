@@ -402,6 +402,30 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 - **"Go on" must keep arriving.** The heartbeat shows a dead head within 50 ms. The word itself is in `0x012` (byte 1, *proposed*, being agreed with nogn), which comes every 100 ms: missing for 300 ms, back down the same path. So a wrong head can stop the rise, but not tip the robot over.
 - **"Get up" counts only from sitting, and only after a 0 before it.** During the rise 0 or an unknown value counts as a missing "go on". "Arm blocked" beats "sit". What "stop" does halfway: open, with rose.
 - **Why:** in rose's simulation wrong angles for 200 ms during the rise, plus a push of 10 N, made 42 to 60 of 100 runs fall. Even 5° is too much, so a limit on the size of the error doesn't help.
+- **Path and correction** (rose 2026-12-22, exactly as simulated; **signs and zero points are the model's: check them on one leg before any real motor gets them**). Degrees, smooth between the rows. Hip negative = thigh forward, knee positive = bent, ankle negative = toes up:
+
+  | s | hip | knee | ankle |
+  |---|---|---|---|
+  | 0 | -116.3 | 118 | -32 |
+  | 0.25 | -115.8 | 117.5 | -32 |
+  | 0.5 | -112.6 | 114.7 | -32 |
+  | 0.75 | -105.1 | 108.4 | -32 |
+  | 1 | -91.8 | 98.5 | -32 |
+  | 1.25 | -72.6 | 85.8 | -32 |
+  | 1.5 | -48.7 | 71.5 | -32 |
+  | 1.75 | -32.9 | 57.2 | -28.6 |
+  | 2 | -28.2 | 44.5 | -22.3 |
+  | 2.25 | -24.7 | 34.6 | -17.3 |
+  | 2.5 | -22.4 | 28.3 | -14.2 |
+  | 2.75 | -21.4 | 25.5 | -12.7 |
+  | 3 | -21.3 | 25 | -12.5 |
+
+  - **Start:** note the angles it really sits at. The difference to the first row is added and fades out over the first second. Hip and knee never go further than those angles.
+  - **Lean error** = measured lean forward + (hip + knee + ankle of the path). Its value at the start is subtracted and fades out over 0.6 s. **Added to both ankles:** 0.5 x lean error + 0.05 s x lean rate. No limit of its own yet: a jumping tilt sensor would go straight to the ankles (rose is asked to simulate one of 10°).
+  - **Drives:** 300 N·m/rad and 5 N·m·s/rad at hip and knee, 268 and 6.7 at the ankle joint, every 5 ms. At most 36 N·m at hip and knee, 19.5 at the ankle joint, 14 A per leg, 28 A in all.
+  - **Way back:** brake over 0.3 s, then down the same path to the noted angles, 2.8 s from the top, at least 1.2 s from lower down, hold 0.4 s, motors off.
+  - **Simulated by rose with the head gone after 10 to 90 % of the rise:** 176 of 180 sat without a push, 86 of 100 with a push of 10 N, no falls.
+  - **A joint more than 10° behind the path for longer than 50 ms:** fault, brake, go back down. *Open:* 10° is a guess from the normal 5.4° at most; a joint that really sticks isn't simulated yet.
 - **Open:** walking. There the angles have to come from the head. Which message carries the four words: with nogn. The path itself comes from rose and is checked with a checksum before every rise.
 
 **Head goes silent while getting up** (rose, simulated only: 176 of 180 runs end sitting, none falls; `body/sit/SIT.md`):
