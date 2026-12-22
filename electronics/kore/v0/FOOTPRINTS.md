@@ -12,6 +12,8 @@ Checked 2026-12-22, seen from the top, x to the right, y down, in mm. On paper o
 
 Rerun: `node electronics/kore/v0/tools/footprint-drawings/check.ts` (exit code 1 as long as one of the last four fails). The other footprints come from KiCad's library.
 
+**Second person:** audit compared the RK3588 and the RK860 with Rockchip's pages on 2026-12-22. Position, ball numbers and pin 1 mark fit. The records are the two `.land.json` files in `kore.pretty`. They say "not compared" for the pad size, so `lands.ts` reports both as **not checked** and blocks until the board house gives a pad size. The other three get a record after they are redrawn.
+
 ## Memory: fails
 Source: Micron, package code DS, 12.4 x 15.0 mm. [Y52Q sheet, fig. 11](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8885/315b-441b-561b-y52q-sdp-ddp-lpddr5x.pdf), and the same numbers in the [sheet that lists MT62F2G32D4DS-020 A.T:D](https://www.farnell.com/datasheets/4796119.pdf). Ours is the WT:D version of that part, whose own sheet I haven't found.
 
