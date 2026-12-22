@@ -38,7 +38,16 @@ Same as the CAN timeout ([MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md)), and at the same 
 Do this at every start, whatever the bench says about power-off.
 - The manuals say a type 18 write is lost at power-off (RS02 p. 45, RS00 p. 42, EL05 p. 44).
 - **Don't save it with type 22, and leave the host tool's own `limit_torque`, `0x2007`, alone.** RobStride asks users not to change the torque limit there (RS02 p. 21).
-- The RS02 manual gives the range of `0x700B` as 0 to 14 N·m (p. 49), although the motor peaks at 17. Our limits are well inside it.
+- The RS02 manual gives the range of `0x700B` as 0 to 14 N·m (p. 49), although the motor peaks at 17. Our limits are well inside it. The RS03's range is 0 to 60 N·m (its manual, p. 49).
+
+### Extra rules with an RS03 at J1 (coordinator, 2026-12-22)
+**The motor can reach 60 N·m and the arm bends at about 42, so a wrong or lost limit can damage the arm.** An RS02 peaks at 17 and can't do that by pushing.
+- **Check the limit while running too:** the controller reads `0x700B` back at a fixed interval, not only before every enable. Proposed: every 0.1 s.
+- **If it reads wrong or not at all (proposed):** stop moving, write it again and read it back. If it's still wrong, lower the arm slowly and turn it off.
+- **Also proposed:** the controller caps its own J1 commands at 14 N·m. Then a lost limit alone isn't enough to reach 60.
+- **14 N·m is for short times only.** RobStride rates the motor at 13 stalled. Holding stays at 8.5.
+- **A mechanical weak point,** if the redesign allows one: see [the J1 stop study](../study/mini-j1-stop/COMPARE.md#j1-pushing-into-its-stop).
+- None of this is written yet.
 
 **The controller also watches the 10 s average current.** It lowers the torque limits before the port would open, because an arm jammed at these limits can still draw too much together with the waist. Reducing torque can let the arm sag, so it should first stop moving and go to a pose that needs little torque.
 
@@ -139,7 +148,11 @@ Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measure
 
 - **120 °C is our limit.** The windings are class B, 130 °C. RobStride's motor cuts out at a calculated 145 °C. **It then goes limp and the arm falls.**
 - **These times are optimistic for us:** RobStride's plate is far heavier than our rails, which warm up in minutes.
-- **Until it's measured (proposed):** straight out with 0.35 kg for **at most 1 minute** at a time, and only starting with the mount below 60 °C. Then lower the arm until it's cool again. Keep the mount below 60 °C if an empty arm has to stay out.
+- **The rule with an RS02 at J1, until it's measured (coordinator, 2026-12-22):**
+  - Straight out with 0.35 kg for **at most 1 minute** at a time, and only starting with the mount below 60 °C. Keep the mount below 60 °C if an empty arm has to stay out.
+  - **The controller lowers the arm by itself, in time,** and keeps it down until the mount is cool again. It doesn't wait for a person.
+  - **It must never run into RobStride's cut-off,** because then the arm drops.
+  - Not written yet: no controller does this.
 - **A jammed arm must not keep pushing.** "Hold" means setting the target to where the arm is now, so the motor only carries the weight.
 - **RobStride's own range ends at 50 °C ambient,** so an 85 °C mount is outside what they test.
 - **An RS03 solves this:** RobStride rates it at 13 N·m stalled, on a 215 × 220 mm plate in 25 °C air. At 6.3 N·m it makes about 6 W, and its windings sit only about 20 °C above the mount. It also puts about a fifth of the heat into the chest.

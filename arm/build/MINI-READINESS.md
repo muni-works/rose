@@ -145,7 +145,12 @@ the gryp mini (438 g) and its arm half (82 g) and puts the object 100 to 115 mm 
 With an RS02 at J4, J3 becomes the next limit at about 0.6 kg after the gripper, then J2 at 0.75 kg.
 
 **J1 as RS03:** 500 g more per arm on the torso side, and about $78 more per arm at Robotics Center's prices ($306 against $228, read 2026-12-22).
-It needs a different power connector and shoulder mount.
+What changes in the shoulder, from `shared/robstride.loon`:
+- **Size:** the body is 54.1 mm long instead of 41.5, and 107.2 mm across instead of 78.5. Each shoulder gets up to 12.6 mm wider, or the motor goes that much deeper into the chest. Rose has to check it against the neck column.
+- **Mount:** 8× M4 on 98 mm instead of 9× M3 on 73 mm, front only for both motors.
+- **Output:** 6× M4 on 30.36 mm, flush with the fixed ring around it, so part 2 needs a thin spacer. Its sketch already has both hole patterns.
+- **Cable:** XT30 for power and a separate GH1.25 plug for CAN, instead of one XT30(2+2).
+- Parts 3 to 7 don't change. nerv's port and the 14 N·m limit still fit, calculated ([MINI-POWER.md](MINI-POWER.md)).
 
 ## Can vcad make the cut files?
 Not yet. Tried with vcad 510680c3:
