@@ -106,7 +106,7 @@ Run time at 47 W, from hart, down to nogn's clean shutdown: about 31 min new and
 Check every layout, mini and pro, with fan, plugs and cables in place:
 
 - `putin.rs` against the exported mesh.
-- `putin2.rs` straight from the numbers in the Loon source, without a mesh. Needed because vcad can export a wrong mesh that still passes a mesh check.
+- `putin2.rs` straight from the numbers in the Loon source, without a mesh. Needed because a closed mesh can still have the wrong shape.
 - Taking out is the same path backwards. Tilting the parts isn't tried. The battery leads are a guessed loop at the top end of the board, in `putin.rs` only.
 
 | Shell | Result |

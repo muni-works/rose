@@ -1,6 +1,6 @@
 # Mini cooling bench test
 
-Nothing is ordered. The shell print waits for vcad's check of the shell, and for Cam's choice of openings.
+Nothing is ordered. The shell print waits for the check of the exported shell, and for Cam's choice of openings.
 
 ## Measure, in this order
 

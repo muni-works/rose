@@ -19,7 +19,7 @@
 [let opening [extrude 0.0 0.0 32.0 [flat 28.0 OPENING]]]           ; to z 60, above where it leaves the wall
 
 ; ---- screw bosses: M3 self-tap, 2.6 pilot ----
-[let SPINE_BOSSES #[#[19.5 -31.0 44.0] #[19.5 31.0 44.0] #[-42.4 -31.0 44.0] #[-42.4 31.0 44.0]]]   ; rear pair clears the head board; vcad 0.11.0 breaks the mesh at -42.0
+[let SPINE_BOSSES #[#[19.5 -31.0 44.0] #[19.5 31.0 44.0] #[-42.4 -31.0 44.0] #[-42.4 31.0 44.0]]]   ; rear pair clears the head board; not -42.0, where the exported mesh is not closed
 [let PLATE_BOSSES #[#[-51.0 -18.0 46.0] #[-51.0 18.0 46.0]]]
 [let BITE 1.2]            ; gussets stop this far inside the outer surface, so they run into the wall
 [let pilot [fn [b h] [translate [nth b 0] [nth b 1] [- [nth b 2] 1.0] [cylinder 1.3 [+ h 2.0]]]]]
@@ -78,7 +78,7 @@
     #[]]] [range -3 4]]]] [range -3 4]]]] SIDES]]]
 [let mic-holes [flatten [map [fn [sx] [map [fn [sy]
   [along [crown-frame [+ -6.0 [* 14.1 sx]] [* 14.1 sy]] [oval 0.8 0.8 10] -9.0 2.0]] SIDES]] SIDES]]]
-; The three eye tools end at different heights outside the head (3.0, 3.3, 3.6): vcad leaves bad edges when they share an end plane.
+; The three eye tools end at different heights outside the head (3.0, 3.3, 3.6), so that no two share an end plane. Keeps the exported mesh closed.
 ; eyes: 16.2 x 19.4 pill seat, 1.10 deep and following the curve, 0.25 rim bevel, 9.4 camera bore
 [let brow-band [loft [map ring-sketch [filter [fn [r] [and [> [nth r 0] 72.0] [< [nth r 0] 104.0]]] egg-rings]]]]
 [let sunk [fn [f d] [let n [nth f 3]] [translate [* d [nth n 0]] [* d [nth n 1]] [* d [nth n 2]] brow-band]]]
@@ -88,10 +88,10 @@
     [union [difference [sunk f -1.1] [along f [oval 7.85 9.45 48] -4.0 3.3]]
            [difference [sunk f -0.125] [along f [oval 8.1 9.7 48] -4.0 3.0]]]]]]
 
-; Fittings come off the cavity one group at a time: vcad 0.11.0 leaves open edges when they are unioned first.
+; Fittings come off the cavity one group at a time, not joined first. Keeps the exported mesh closed.
 [let cavity [difference cup [difference spine-fittings [union opening [lining-from 28.0]]]]]
 [let bare-with [fn [extra drill] [difference drill [difference pilots [difference ears [difference [difference extra cavity] egg]]]]]]
-; vcad 0.11.0 leaves a bad mesh when the ear seats are cut from the fittings, so they come off the shell
+; Ear seats are cut from the shell, not from the fittings, to keep the exported mesh closed. They come off the shell
 [let bare-shell [difference pilots [difference ears [difference cavity egg]]]]
 [let holes [union-all [concat [map eye SIDES] [concat mouth-holes [concat ear-holes mic-holes]]]]]
 [let skul-mini-shell [difference holes bare-shell]]
