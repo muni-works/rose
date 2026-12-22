@@ -69,7 +69,7 @@ Before, this meant 1.1 kW without end beside the battery: rail +11 K per second.
 
 1. **Wires that can't get there:** short, insulated twice, fixed at both ends. Checked at every assembly.
 2. **Switch X ends it by itself.** At rest a touch only draws 0.6 mA. During a fall it draws brake current until the bus is below the threshold and 2 ms are over, about 2 J. No program, nothing from nerv.
-3. **If X is stuck on as well (second failure):** a light in U37/U57 is on only while a resistor carries voltage. After about 0.7 s (0.50 to 0.89) U21 pulls `BRK_CUT` low, and nerv stops both latches. No program. The longest fall is 0.23 s. **Rail +10 K** until nerv is off. X stuck on alone is harmless, and U20 sees it all the time.
+3. **If X is stuck on as well (second failure):** a light in U37/U57 is on only while a resistor carries voltage. After about 0.7 s (0.50 to 0.89) U21 pulls `BRK_CUT` low, and nerv stops both latches. No program. The longest fall is 0.23 s. **Rail +10 K** until nerv is off: from 50 C that just reaches the limit of 60. X stuck on alone is harmless, and U20 sees it all the time.
    - **The timer counts how long a resistor is live, so it counts energy, not pulses.** Worst of 24 random sets of parts per power, also with one capacitor open or one channel dead (`cutoff.ts`):
 
      | Braking | Sensor lets go within 30 us | 60 us |
@@ -97,6 +97,8 @@ Before, this meant 1.1 kW without end beside the battery: rail +11 K per second.
 | 30 s | 92 to 95 C | 134 to 141 C |
 
 Both channels good, three falls 0.8 s apart and another after 10 s: 86, 99, 111 and 110 C at most. With one channel dead the third fall in a row gets to 172 C, **too hot.** Each of these counts as a full 170 J.
+
+**Caught stumbles with one channel dead** (40 J in 0.1 s, one every 0.8 s, rose's guess): at least 15 in a row before X passes 150 C, counted pessimistically. One full fall after up to 4 of them still fits, two full falls 0.8 s apart just do (148 C), three don't.
 
 (Tab to air 25 to 40 K/W, audit's assumption. Start 50 C.) **So: at least 30 s from one fall to the next start, and the self-test before every start.** A dead channel is then found before the next fall. In the layout X gets copper for 25 K/W.
 
@@ -170,7 +172,9 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | Signal | |
 |---|---|
 | `BRK_OK` | 10 kHz square, 0 to 2.85 V, while U20 runs. Goes on with one failed channel |
-| `BRK_STAT` | 250 Hz, on-time: 20 % testing, 35 % both good, 50 % A failed, 65 % B failed, 80 % both failed or an open ground, 90 % resistor hot, **8 % X stuck on or ground touched: nerv switches the ports off (agreed: 5 to 12 %, twice in a row)** |
+| `BRK_STAT` | 250 Hz, on-time: 20 % testing, 35 % both good, 50 % A failed, 65 % B failed, 80 % both failed or an open ground, 90 % resistor hot or waiting after a fall, **8 % ground touched: nerv switches the ports off (agreed: 5 to 12 %, twice in a row)** |
+| X stuck on (agreed with nerv, 2026-12-22) | counts as a failed channel, 50 or 65 %: the robot finishes its step and sits. **Only if both ends of the resistor sit at the bus and `LIVE` is low. In any doubt U20 sends 8 %** |
+| 90 % (agreed with nerv) | no new start. A running robot carries on. After 35 s nerv takes it for a hot resistor, finishes the step and sits. **So the wait must end after 30 s if the sensors read below 90 C** |
 | `BRK_CUT` | J2 pin 5, open drain, low = stop both latches. Pulled up by nerv |
 
 ## What one failure does
@@ -220,7 +224,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 6. U20's pin functions against ST's sheet, by a second person. Firmware isn't written.
 7. nerv: `BRK_CUT` on J18 pin 5 with its pull-up, not drawn yet. 30 s from a fall to the next start.
 8. The light sensor's delay, hot and cold (bench).
-9. Firmware of U20: no "both good" for 30 s after a fall. nerv waits 30 s after every stop and after its own restart, so switching off doesn't shorten it. After a stumble that was caught nothing stops.
+9. Firmware of U20: 90 % for 30 s after a fall. nerv waits 30 s after every stop and after its own restart, so switching off doesn't shorten it. After a stumble that was caught nothing stops.
 
 **Label on the capacitors and the board: dangerous voltage for 4 minutes after switching off, over 5 minutes until 5 V.** Distances: 0.3 mm under mask, 0.5 mm between bare pads. Coating doesn't replace them here: rose#213 allows that only for named parts, and none is on this board.
 
