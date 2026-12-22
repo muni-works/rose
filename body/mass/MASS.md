@@ -40,9 +40,9 @@ Not settled: the mini's shoulder motor (RS02 assumed), whether the full body car
 | Parts list with RS02 shoulders | 23.6 kg |
 | Coiled end stop at each shoulder (lymb, estimate) | +0.6 kg for both |
 | **Sum so far** | **24.2 kg** |
-| Deeper chest cover, 30 mm with squarer corners | open |
+| Deeper chest cover, 33 mm with squarer corners, if Cam picks it | open |
 | J1's plates, 4 mm instead of 3.2 | open, small |
-| Blower and its holder | open, small |
+| Two blowers, their holder and flaps | open, about 0.1 kg (guess) |
 | Charge socket and its wires | open |
 | Lifting eyes and what holds them | open |
 | Holder for the pack's plug, wires across the waist | open, small |

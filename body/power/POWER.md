@@ -90,7 +90,7 @@ So with 30 % more it can trip. A stumble stays above 32 A for 0.3 s, with a gues
 | **Calm, 1.2x load** | **1,000 W** | 12.2 A | 26.7 A |
 | Rough, 1.5x load | 1,470 W | 19.0 A | 40.3 A |
 
-nerv allows 14.5 A per leg and 29 A for all motors. In a calm rise one leg may carry up to 55 % of that load. **How uneven it really gets hasn't been simulated.** Rising more slowly doesn't lower the peak, because holding the weight on bent knees takes most of the power. The rules are in [`../WALKING-SOFTWARE.md`](../WALKING-SOFTWARE.md).
+nerv allows 14.5 A per leg and 29 A for all motors. In a calm rise one leg may carry up to 55 % of that load. **Simulated since then ([`../sit/SIT.md`](../sit/SIT.md)): one leg carries up to 77 % of the weight for a moment, but a 3 s rise needs less than this sum,** at most 10.6 A for one leg, 18.3 A in all and 522 W over the worst second. Rising more slowly does lower the peak: 27 A in 2 s, 18 in 3 s, 16.5 in 5 s. The limits stay as they are until it's measured. The rules are in [`../WALKING-SOFTWARE.md`](../WALKING-SOFTWARE.md).
 
 **Never get up on one leg:** it needs 41 N.m at the knee, and the motor's peak is 36.
 

@@ -53,12 +53,13 @@ Hip pitch, yaw, knee and ankle still have to be swept again with the redrawn fra
 - **Whole robot: above 30 A only for 0.3 s at a time.** nerv's input breaker trips above about 32 A, at the earliest after 0.44 s, and then everything drops.
 - **Head running on its own pack because 48 V is gone:** no new walking. Finish the step, put the feet side by side and stand. If 48 V is back within 10 s and the head allows another step, go on. Otherwise sit.
 - **For 5 s after a peak above 30 A: all motors under 28 A, and stop.** The 28 A apply at once when the 0.3 s peak ends, not only when the robot stands. Finish the step, put the feet side by side and stand still. nerv can't rule out that its breaker adds up two peaks close together and cuts the power. With 28 A a second stumble gets about 25 N.m at knee and hip pitch instead of about 30, enough for a knee bend of about 43 degrees instead of 53 (calculated). That's a weaker catch, but the legs keep their power. The 5 s can go once nerv's bench test 22 has measured it.
-- **Getting up, all of this together.** Calculated, not simulated yet, so only with the overhead support taking part of the weight:
-  1. Only from the squat, both feet side by side, in 3 s at most. No rough rise: 1.5x load needs about 1,470 W and trips nerv's breaker.
+- **Getting up, all of this together.** Simulated ([`sit/SIT.md`](sit/SIT.md), "Getting up again"), not measured, so still only under the overhead support:
+  1. Only from the squat, both feet side by side, **in 3 to 5 s, not faster.** At 2 s it draws half as much again and 1 of 77 simulated rises fell. No rough rise: 1.5x load needs about 1,470 W and trips nerv's breaker.
   2. Tell nerv first, wait for its bit "keep charging off", then 1 s more. Then port 5 must be below 48 W and the head's pack message must allow walking. Otherwise stay seated. nerv proposed this; the messages aren't written yet.
   3. The pack must be able to give 1,000 W for 2 s: at rest 41.3 V new and warm, 44.0 V aged or at 10 °C (hart, calculated). Below 10 °C stay seated.
   4. **Limit the torque from the start:** each leg under 14 A, all motors under 28 A, at the measured voltage. Stopping or sinking doesn't help in time, because holding the weight takes most of the current.
-  5. If nerv still measures more for 0.1 s, lower the limits step by step. nerv's limits: all motors 29 A for 0.3 s, one leg 14.5 A for 0.6 s, at least 35 V.
+  5. **Never command a joint past its end stop:** pressing against the hip stop doubled the power in the first simulation.
+  6. If nerv still measures more for 0.1 s, lower the limits step by step. nerv's limits: all motors 29 A for 0.3 s, one leg 14.5 A for 0.6 s, at least 35 V.
 - **Pack reserve while walking:** 1,300 W for 0.3 s and 1,000 W for 1 s. If either is missing, finish the step and sit down. By hart's calculation that's **42.1 V at rest new and warm, 45.8 V aged or at 10 °C.** It becomes 40.6 and 44.4 V only after a bench test: the head gets through 100 dips to 33 V each, with a cold, aged head pack. nerv says when it has passed.
 - **Ankles:** two motors drive pitch and roll together through rods. As drawn, pitch gets about 0.82 of the motors' torque. This linkage will be redrawn.
 

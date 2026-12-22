@@ -55,6 +55,8 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
 | Air at the neck motor | 50 C | maker's manual, through gryp |
 | Air at the shoulder motors | 50 C | maker's range, through lymb |
 | Rail where an RS02 shoulder bolts on | 60 C | lymb, so an empty arm can stay out |
+| Pack's cells at the start of a walk | 30 C | hart; without real cooling new cells warm by about 25 to 35 C in one walk |
+| Pack's cells | stop walking and sit at 55 C (hart's proposal), cut back from 60 C, no charging above 45 C | hart |
 | Pack surface, printed parts, wires, anything a person can touch | **open** | pack: the lower of 60 C and what hart gives |
 
 ## Air path, planned
@@ -88,7 +90,7 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
   - **What nerv does when a blower's speed signal is gone** (proposed, in nerv's firmware text, not programmed):
     - One dead: the other to full speed, arms down, warning, no new walking, finish the step, feet side by side, sit within 1 minute, sooner at a temperature limit. One blower can't carry the chest while standing for long.
     - Both dead: arms down after 5 s, sit 10 s later. While walking, the air at the neck passes 50 C after roughly 1 to 4 minutes in a 35 C room, 2 to 9 in a 30 C room.
-  - **Supply: nerv's 5 V is too small today.** On its next board a stronger chip with the same pins (LM5012) covers even the stronger pair; audit has to check the 5 V again. One real blower has to be measured first: running, start and blocked current, control wire open and shorted.
+  - **Supply: a separate small converter on nerv's next board, only for the panel and the blowers** (coordinator). nerv's 5 V is too small today. One real blower has to be measured first: running, start and blocked current, control wire open and shorted.
   - **Neck plate, rough, with 5.9 W from a moving neck** (gryp: motor 4, its board 0.86, brake board 1) or 1.9 W from a still one. Limit 75 C:
 
     | Walking | 35 C room, 2 CFM | 35 C room, 3 CFM | 30 C room, 3 CFM |
@@ -124,6 +126,8 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
 - Needed from the maker's sheet before choosing a type: start current, highest voltage, what it does when blocked, flow against pressure, blade count, speed control.
 - Slots: 5 mm wide at most, with a lip and a coarse filter, and nothing live straight below. Closed at the back, where the head's warm air comes out.
 
+- **temperature ends the walk, not the clock** (hart, by hand, 11 A, start at 30 C, no cooling counted): 55 C comes after 19 to 25 minutes with a new pack, 13 to 16 with an aged one. The next walk on the same pack may have to wait one to two hours, so the pack must be swappable from outside. No opening for that is drawn yet
+- **the pack doesn't touch a rail:** the rails are warmer than the pack may get. A gap or insulation there. The blowers' air takes off only a few degrees during a walk: about 0.2 to 0.3 W per degree from the cells to the air, and even perfect contact inside the pack would stay under 0.5 (rough sums)
 - it stays off the pack; the outlet doesn't blow on the pack, on a person's hands, or back toward the inlet
 - slots small enough to keep fingers and loose screws out, and nothing that drips in from above
 - the fan's speed signal plus a temperature sensor show a failed or blocked fan

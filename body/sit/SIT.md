@@ -125,6 +125,38 @@ Degrees, smoothly blended between rows. Hip negative brings the thigh forward, k
 - first steps without arms and head, where the balance differs
 - whether thigh, calf and foot clear each other at these angles
 
+## Getting up again
+**In the model the mini gets up from the squat in 3 s and stays well inside nerv's limits,** also with its weight shifted 5 cm to one side. Script: `getup.ts`. Nothing is measured.
+
+Each run sits down first (2 N.m of joint friction), stays 3 s without power, then the motors come on in the pose it really ended in, and it rises. Everything varies as in the squat: mass 24.5 kg +-8 %, weight position, slope up to 3 degrees, start pose, tilt sensor off by up to 3 degrees. Friction while rising is anywhere from 0.3 to 2 N.m. The limits scale down a leg's torques so that its calculated power stays under 14 A x 36 V, and all together under 28 A x 36 V, with 54 W for the electronics.
+
+**What counts as standing,** set before the count: within 15 mm of full height, no contact, feet flat within 3 degrees and slid 20 mm at most, at least 20 mm of margin to tipping on every side, leaning at most 15 degrees forward or back and 5 to the side, and still, 4 s after the rise.
+
+80 starts per row, seeds 951 to 958, the same starts in every row. In 3 of them the robot fell while still sitting down. They aren't counted as rises. For each of the first three rows and the 5 cm row I looked at five random runs that passed; all of them really stood.
+
+| | Stands | Falls | Highest current, one leg / all | Best 1 s, highest | Knee, highest |
+|---|---:|---:|---:|---:|---:|
+| **3 s** | **77 of 77** | 0 | 10.6 / 18.3 A | 522 W | 20 N.m |
+| 2 s | 76 of 77 | 1 forward | 13.2 / 27.3 A | 768 W | 23 N.m |
+| 5 s | 77 of 77 | 0 | 10.0 / 16.5 A | 464 W | 20 N.m |
+| 3 s, weight 3 cm to one side | 77 of 77 | 0 | 10.3 / 18.5 A | 515 W | 21 N.m |
+| 3 s, weight 5 cm to one side | 77 of 77 | 0 | 10.8 / 18.9 A | 524 W | 21 N.m |
+| 3 s, limits 7 / 14 A | 76 of 77 | 1 forward | at the limit | 504 W | 20 N.m |
+| 3 s, limits 5 / 10 A | 60 of 77 | 17 forward | at the limit | 360 W | 20 N.m |
+| 2 s, limits 7 / 14 A, weight 5 cm to one side | 46 of 77 | 31 forward | at the limit | 504 W | 23 N.m |
+
+- **Without any limit the 3 s row comes out the same:** the limits of 14 and 28 A never act there.
+- **Add about 0.15 A per leg and 0.75 A in all** for the motors' own electronics (0.86 W each, about 32 motors). The model doesn't have them.
+- **Load:** the weight feels at most 1.10 times as heavy in 3 s and 1.13 in 2 s. The older sum assumed 1.2.
+- **One leg carries up to 77 % of the weight for a moment,** and up to 85 % with the weight 5 cm to one side. The older sum assumed 55 %. The leg's current still stays under 11 A.
+- **Smallest margin to tipping:** 30 mm at the front.
+
+**Two things the controller must do right.** Both went wrong in the first version of this program:
+- **Never push a joint against its end stop.** The hip was asked to fold further than it can. It pressed with about 31 N.m without moving, and that alone took the power to about twice what the rise needs.
+- **Not too much damping in the balance.** Ankle correction 0.5 times the lean error with 0.1 s times the lean rate shook at 3 Hz when the joints had less than 0.7 N.m of friction. 0.05 s doesn't, down to 0.3 N.m.
+
+**Not covered:** pushes, anything in the hands, soft or uneven floor, a late or missing sensor reading, a limp motor, feet not side by side, walking off afterwards. The robot ends leaning about 10 degrees forward, because nothing in this model brings it upright.
+
 ## Sitting on the floor instead: not chosen
 Sitting down with the legs out also ends at rest without power, with the joints as drawn. But the seat hits the floor at 1.5 to 1.9 m/s, and a power cut almost anywhere on the way drops the head at 3 to 4 m/s.
 
@@ -172,4 +204,6 @@ This was tried first. Every joint follows a stored table to a crouch over 2 s, k
 - Each impact speed is one body's speed just before its first contact.
 
 ## Run it
+`node getup.ts 951 10` runs ten times sitting down and getting up; the options are at the top of the file.
+
 `npm install`, then `node damping.ts 0` (0 to 4: nerv, knee 5, knee 12, left leg limp, waist limp) or `node stored.ts 2 '{"delay":0.3}'`. `node squat.ts 911 35 '{"fr":2}'` runs 35 varied squats with random seed 911 and 2 N.m of friction. The tables use seeds 911 to 916 (rows of 105: 911 to 913), 35 runs each; the power cuts use 48 each with `'{"fr":2,"rest":10}' '{"cuts":1}'`. Other options: `'{"fr":1,"frr":3,"frj":["roll","aroll"]}'` for more friction in some joints, `"limp":"R"` or `"LW"` for faults, and `'{"toe":0,"heel":0}'` as the last one for the foot as drawn. `LIST=1` in front prints every run. The searches aren't included.
