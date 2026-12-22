@@ -1,0 +1,40 @@
+; skul-mini-shell-fan.loon -- TRIAL, not approved, do not print. The mini shell with two ledges for the fan holder (skul-mini-fan-holder.loon)
+; and the posts for the base in two halves: two at the front, 2 mm lower than before, and two more at the rear beside the seam.
+; Nothing changes on the outside. Frame: +x face, +z crown, y = 0 mid-sagittal (mm).
+
+[use skul-lib [web post union-all]]
+[use skul-mini-egg [egg reach]]
+[use skul-mini-shell [cavity pilots ears holes BITE]]
+
+[material "pc" 0.86 0.86 0.84 0.0 0.5]
+
+[let SX -59.0] [let SY 17.0]                          ; the fan holder's two screws
+[let SEAT 58.0]                                       ; top of the ledges
+
+; ---- two ledges, 45 degrees underneath so they print without supports ----
+[let ledge [fn [s]
+  [let far [fn [z] [- [reach -55.0 [* SY s] z -1.0 0.0] BITE]]]
+  [let low [far 48.0]]
+  [web #[-55.0 [* SY s]] -1.0 0.0 4.5 #[0.0 55.5 low [- 55.5 low] [far 57.5] SEAT 0.0 SEAT]]]]
+
+; ---- base, front: posts from z 44, tied to the wall ----
+[let front [fn [s]
+  [let b #[28.7 [* 29.0 s] 44.0]]
+  [let far [fn [z] [- [reach 28.7 [* 29.0 s] z 0.643 [* 0.766 s]] BITE]]]
+  [union [post b 4.0 10.0] [web b 0.643 [* 0.766 s] 2.2 #[0.0 44.5 [far 45.0] 44.5 [far 53.5] 54.0 0.0 54.0]]]]]
+; ---- base, rear: a second post per half, r 3.2, tied to the wall behind it. It stops the base when a hand pushes up beside the seam ----
+[let rear [fn [s]
+  [let b #[-55.7 [* 9.0 s] 44.0]]
+  [let far [fn [z] [- [reach -55.7 [* 9.0 s] z -1.0 0.0] BITE]]]
+  [let low [far 41.0]]
+  [union [post b 3.2 11.0] [web b -1.0 0.0 2.2 #[0.0 45.0 low [- 45.0 [* 1.15 low]] [far 54.5] 55.0 0.0 55.0]]]]]
+; every group comes off the cavity on its own, and every hole off the shell on its own: keeps the exported mesh closed
+[let cut-each [fn [tools part] [fold part [fn [acc t] [difference t acc]] tools]]]
+[let hollow [cut-each #[[ledge -1.0] [ledge 1.0] [front -1.0] [front 1.0] [rear -1.0] [rear 1.0]] cavity]]
+
+[let screw [fn [s] [union [translate SX [* SY s] 40.0 [cylinder 1.7 30.0]] [translate SX [* SY s] 40.0 [cylinder 3.2 15.0]]]]]   ; head sits at z 55
+[let pilot [fn [x y] [translate x y 43.0 [cylinder 1.3 11.0]]]]
+[let drills #[[screw -1.0] [screw 1.0] [pilot 28.7 -29.5] [pilot 28.7 29.5] [pilot -55.7 -9.0] [pilot -55.7 9.0]]]
+[let skul-mini-shell-fan [difference holes [cut-each drills [difference pilots [difference ears [difference hollow egg]]]]]]
+
+[root skul-mini-shell-fan "pc"]

@@ -1,12 +1,13 @@
 ; skul-mini-fan-collar.loon -- TRIAL, not approved, do not print. Soft collar between the fan and the round grille of the mini (version B).
-; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). The fan is fixed in the shell at x -63 to -53, z 67 to 117, |y| 25.
+; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). The fan is fixed at x -63 to -53, z 65 to 115, |y| 25, screwed to skul-mini-fan-holder.loon (back at x -65).
+; Glued to the back of the holder with soft glue before the fan goes in. No flange, to keep the exported mesh closed.
 ; The floor slopes down towards the grille, so water that comes in through the holes runs out through the lowest ones.
 
 [use skul-mini-egg [lining-from]]
 
 [material "tpu" 0.15 0.15 0.16 0.0 0.7]
 
-[let FAN_X -63.0] [let FAN_Z 92.0]      ; outer face and centre of the fan
+[let FAN_X -65.0] [let FAN_Z 90.0]      ; back of the fan holder, centre of the fan
 [let GRILLE_Z 90.0] [let FAR_X -78.0]   ; grille centre; FAR_X is past the wall, the lining trims it
 [let R_FAN 24.0] [let RY 39.0] [let RZ 30.5]  ; inside radius at the fan; half width and half height at FAR_X
 [let T 1.4]                             ; wall
@@ -16,8 +17,7 @@
   [sketch x 0.0 z  0.0 -1.0 0.0  0.0 0.0 1.0
     #[[polygon [flatten [map [fn [i] [let a [/ [* 2.0 3.141592653589793 i] 72.0]] #[[* ry [cos a]] [* rz [sin a]]]] [range 0 72]]]]]]]]
 [let cone [fn [x0 grow] [loft #[[ring x0 FAN_Z [+ R_FAN grow] [+ R_FAN grow]] [ring FAR_X GRILLE_Z [+ RY grow] [+ RZ grow]]]]]]
-[let flange [translate [- FAN_X 1.5] -25.0 [- FAN_Z 25.0] [cube 1.5 50.0 50.0]]]
 [let room [translate [- 0.0 SQUEEZE] 0.0 0.0 [lining-from 28.0]]]
-[let skul-mini-fan-collar [difference [cone [+ FAN_X 0.01] 0.0] [intersection room [union flange [cone FAN_X T]]]]]
+[let skul-mini-fan-collar [difference [cone [+ FAN_X 0.01] 0.0] [intersection room [cone FAN_X T]]]]
 
 [root skul-mini-fan-collar "tpu"]

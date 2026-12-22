@@ -167,6 +167,21 @@ Module side of the board, checked with everything else in place by the numbers:
 - **Long edges, mini:** no. The spine's rear posts pass there, and tall parts block the air into the fins.
 - **Back:** no spot with 6.5 mm of height on the mini. 3.4 mm at most.
 
+## A second board for nogn
+
+nogn's parts don't fit on 85 x 56 mm. Checked with plain boxes against the numbers in the shell source (`board.rs`, `putin2.rs`), nothing drawn. Not in the check: holder, plug, microphone board. The cameras are a guess, 20 mm deep.
+
+| | Mini | Pro |
+| --- | --- | --- |
+| One board, 95 x 56 | **No.** Upwards 134 instead of 132.5 leaves 0.5 mm, 136 doesn't fit. Downwards its edge would sit in the foam and 2.5 mm deep in the base's bars | Yes, grown upwards to z 163, 1.5 mm to spare |
+| Second board, 45 x 30 | One spot: upright above the yaw motor, x 12 to 21, y -22.5 to 22.5, z 97 to 127, **at most 9 mm thick in total**. 1.0 mm to spare on the way in, as today | Yes, 12 mm thick, lying above the crosswise cells, x -13 to 32, y -15 to 15, z 150 to 162 |
+
+- **Still air in both spots:** about 40 C above the air around it per watt (hand estimate). So at most 0.7 W, and only cool parts move. Converters and the 48 V switch stay in the airflow.
+- **No metal path** for 2 to 3 W: spine and shell are plastic, the yaw motor belongs to the robot's frame and sits beside the hottest cells, and a strip over the pack would block it.
+- **No extra heat:** the 33 W in the sum are 15 for the module and 18 for everything else. nogn's 15 W, converters included, fit in there. Every watt on top warms the air at the fan by about 1 C.
+- **Cable to the main board:** over the pack, then it must be unplugged before the pack comes out, and the head must not start without it. Or as one flat layer, 1.4 mm thick, around the outside of the battery leg on the -y side: goes in with 0.5 mm to spare, which is too tight so far.
+- **The neck wires have the same problem today:** they cross above the battery leg, so the pack can't lift off until they are unhooked and folded aside.
+
 ## Insulated from the robot's frame
 
 Rule from the coordinator: the robot's metal frame may touch GND only on nerv. In the head the yaw motor belongs to the frame. Shell and spine are plastic, which speaks against the aluminium spine.
