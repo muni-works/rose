@@ -402,21 +402,25 @@ Every limit made for the old cells, from the library on main. **All new values a
               - **Where it's enough:** nodding down with 0.74 Nm: 15 N steady from 49 mm out. Turning with 1 Nm: 15 N from 67 mm, 10 N from 100 mm.
               - **The motor's own capacitors are the bigger problem:** 0.16 to 0.47 J at 56 V. That's enough for more than 300°/s after the cut-off. At 24 V it's 0.03 to 0.09 J, still 140 to 240°/s. **So a second contact has to empty them at the same moment, right at the motor.** That's the contact that shorts plus and minus. A lower voltage alone isn't enough, but it helps. The nod motor is made for 15 to 60 V. **Catch:** the nod's memory clears under 30 V, so below about 36 V that has to change for the base.
               - A supply limit works with a hung program and with a stuck clutch. For turning it could replace the clutch on the desk; on the robot the clutch is still needed for stumbling.
-            - **ONE DESIGN FOR THE DESK (hart, put together from nogn's, gryp's and audit's parts, 2026-12-22; on paper, for nogn and gryp to confirm, then audit reads it):**
+            - **ONE DESIGN FOR THE DESK (hart, put together from nogn's, gryp's and audit's parts, 2026-12-22; on paper, gryp says yes with three changes, worked in; nogn still to confirm, then audit reads it):**
 
               | | what | who |
               |---|---|---|
               | supply | 20 V for the neck motors, about 6 W for both; clamp at 22 V; separate latching cut-out at 24 V | base, nogn |
               | base lifted or leaning | the motor supply goes off in hardware: a switch in every foot, in series. The weight figures only hold upright (audit) | base, nogn, skul |
               | power limit per motor | turn 1.5 to 3 W, nod about 1.5 W, plus what the electronics draw, once measured | head, nogn |
-              | nod's force | centring spring about 0.54 Nm per radian, at most 0.1 Nm left over, two springs; **centred on about 10° down, where the head balances,** not on level; clutch 0.36 Nm nominal, 0.26 to 0.50. **At most 0.6 Nm at the axis,** heavy head with block | gryp |
-              | turn's force | the power limit, no clutch needed on the desk. 1 Nm are 4.6 W cold; needed 0.25 to 0.35 Nm | nogn, gryp |
-              | speed | rate sensor on the head for each axis, comparator, latch. Off at 30°/s at most, nod about 25. Turning the same until its inertia is known | nogn |
+              | nod's force | centring spring 0.55 Nm per radian, centred on about 10° down, where the head balances; **three springs** (gryp), at most 0.1 Nm left over; clutch 0.36 Nm nominal, 0.26 to 0.50. **At most 0.6 Nm at the axis,** heavy head with block; 0.68 with one spring broken, just under 40 N at 40 mm. The light head needs its own spring | gryp |
+              | turn's force | the power limit, no clutch needed on the desk. **1.5 W, so 0.62 Nm stuck** (gryp, hart); needed 0.25 to 0.35 Nm | nogn, gryp |
+              | speed | rate sensor on the head for each axis, comparator, latch. Nod: off at 30°/s at most, runs at about 25. **Turn: open, see below** | nogn |
               | cutting off | both switches open, a transistor empties the motor's capacitors, all within 3 ms of the speed being reached | nogn |
               | power gone | spring and gear friction hold the head, no brake | gryp |
               | gaps | round shoulder, 2 ±1 mm, within 40 mm of the axis | skul |
 
               - **Stuck clutch:** the nod's power limit stands behind it, about 0.6 to 0.7 Nm. Tested at every start by letting it slip (gryp's proposal, audit decides).
+              - **Turning speeds up faster than nodding (gryp, by hand):** 0.0026 to 0.0041 kg·m², so with 0.62 Nm 9 to 14°/s more per ms. Cut off at 30 it reaches 56 to 71 after 3 ms: **over audit's 50, but by gryp's sum only about 28 N on a finger at 74 mm.** *For audit:* judge turning by the 40 N, or put its cut-off at about 10. The steady push is 8 N there, under the 10 N at which audit had allowed 60°/s for turning.
+              - **A broken spring is noticed at the start (gryp):** the head nods slowly near both ends, up and down. Friction drops out of the average, and with one of three broken the ends differ by about 0.11 Nm. A base that isn't level shifts both alike. Whether the motor reports 0.11 Nm reliably has to be measured. A program does this test; force and speed stay limited in hardware.
+              - **The head's angle after the clutch has slipped (hart's proposal):** a plain acceleration sensor in the head shows its tilt, on the robot together with the body's own. The slip test itself only needs "motor moves, head doesn't", which the rate sensor shows. So no sensor in the joint. audit decides.
+              - **On the robot (gryp):** the weakest clutch slips when the body leans about 17° or at 0.3 g sideways, the nominal one at 29° or 0.5 g. The head then nods onto its stop. rose's simulated starts lean up to 27°. **Fine for a first robot in the support; if the head has to hold its gaze while walking, it isn't enough.** For the Coordinator.
               - **Rate sensor without a program (audit's questions, from makers' sheets and search excerpts, nothing tried):**
                 - *Can it be bought?* Two families with a plain voltage output: Analog Devices ADXRS642 (listed by the maker as recommended for new designs) [38] and Silicon Sensing CRM100/CRM200 [39]. Stock and price not checked.
                 - *How fast?* ADXRS642 up to 2,000 Hz, set by a capacitor, so about 0.2 ms at 1,000 Hz. CRM100/200 up to 160 Hz, about 1 ms. With 0.3 ms for the capacitors and up to 1 ms for the winding (a guess) that's about 1.5 and 2.5 ms. **Both fit in 3, the second barely.** Noise and knocks at the housing may ask for a slower filter.
