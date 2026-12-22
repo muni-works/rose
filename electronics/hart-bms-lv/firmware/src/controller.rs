@@ -5,7 +5,9 @@ use crate::board::{PackProfile, PackVariant};
 use crate::bq25713::Bq25713;
 use crate::bq76952::{AfeReading, Bq76952, LATCHED_TRIPS};
 use crate::hal::{BoardIo, BusError, I2cBus, NorFlash};
-use crate::hdq::{TelemetryFrame, NO_TEMP, STOP_ACTIVE};
+use crate::hdq::{
+    HeadCommand, HeadLink, TelemetryFrame, LOW_CELL_CHARGING, NO_TEMP, STOP_ACTIVE, SWAP_ACCEPTED, WANTS_CHARGE,
+};
 use crate::heat_latch::{HeatLatch, StopReason};
 use crate::recorder::FaultRecorder;
 use crate::rint::RintEstimator;
@@ -90,6 +92,11 @@ pub const STOP_OFF_MS: u32 = 3_600_000;
 pub const STOP_LOW_OFF_MS: u32 = 60_000;
 /// After this long with the output on, earlier shorts no longer count towards `MAX_SHORTS`.
 pub const PROVEN_MS: u32 = 3_600_000;
+/// After "battery swap" the pack waits until the head draws less than this for `SWAP_QUIET_MS`, so nothing it still
+/// writes gets cut off. After `SWAP_MAX_MS` it switches off anyway.
+pub const SWAP_IDLE_MA: u32 = 100;
+pub const SWAP_QUIET_MS: u32 = 1_000;
+pub const SWAP_MAX_MS: u32 = 30_000;
 /// Undervoltage doesn't block charging: a charge is how an empty pack recovers.
 const CHARGE_BLOCKERS: FaultFlags = FaultFlags::OVP
     .union(LATCHED_TRIPS)
@@ -185,6 +192,10 @@ pub struct BmsController {
     stopped_low_since: Option<u32>,
     /// Since when the output has been on.
     on_since: Option<u32>,
+    link: HeadLink,
+    /// When the head asked for a battery swap, and since when it has drawn next to nothing.
+    swap_since: Option<u32>,
+    swap_quiet_since: Option<u32>,
 }
 
 impl BmsController {
@@ -230,6 +241,9 @@ impl BmsController {
             stopped_since: None,
             stopped_low_since: None,
             on_since: None,
+            link: HeadLink::new(),
+            swap_since: None,
+            swap_quiet_since: None,
         }
     }
 
@@ -435,16 +449,55 @@ impl BmsController {
         over(*self.stopped_since.get_or_insert(s.tick_ms), STOP_OFF_MS) || low_off
     }
 
+    /// Take in what the head sent. Only two matching messages do anything, and only a deliberate "battery swap".
+    fn listen<IO: BoardIo>(&mut self, now_ms: u32, io: &mut IO) {
+        let since_own = now_ms.wrapping_sub(self.last_telem_ms);
+        while let Some(b) = io.receive() {
+            match self.link.byte(now_ms, since_own, b) {
+                Some(HeadCommand::BatterySwap) => {
+                    self.swap_since.get_or_insert(now_ms);
+                }
+                Some(HeadCommand::CancelSwap) => (self.swap_since, self.swap_quiet_since) = (None, None),
+                None => {}
+            }
+        }
+    }
+
+    /// Whether the pack should switch off now for a battery swap.
+    fn swap_due(&mut self, s: &BmsSample) -> bool {
+        let Some(since) = self.swap_since else { return false };
+        if s.pack_ma.unsigned_abs() >= SWAP_IDLE_MA {
+            self.swap_quiet_since = None;
+        } else {
+            self.swap_quiet_since.get_or_insert(s.tick_ms);
+        }
+        self.swap_quiet_since.is_some_and(|t| s.tick_ms.wrapping_sub(t) >= SWAP_QUIET_MS)
+            || s.tick_ms.wrapping_sub(since) >= SWAP_MAX_MS
+    }
+
+    /// The `state` byte for the head.
+    fn state(&self, s: &BmsSample, adapter: bool) -> u8 {
+        if self.swap_since.is_some() {
+            return SWAP_ACCEPTED;
+        }
+        let allowed = self.allowed_charge_ma(s);
+        if allowed == 0 {
+            return 0;
+        }
+        let low = adapter && self.charging_ma > 0 && allowed == LOW_CELL_CHARGE_MA;
+        WANTS_CHARGE | if low { LOW_CELL_CHARGING } else { 0 }
+    }
+
     /// Whether the pack should switch itself off now.
-    fn should_switch_off(&mut self, s: &BmsSample, adapter: bool, held: bool) -> bool {
+    fn should_switch_off(&mut self, s: &BmsSample, adapter: bool, told: bool) -> bool {
         if self.heat.stop().is_none() {
             (self.stopped_since, self.stopped_low_since) = (None, None);
-            return self.is_empty_pack(s, adapter) || self.empty_cut(s, adapter) || held;
+            return self.is_empty_pack(s, adapter) || self.empty_cut(s, adapter) || told;
         }
         let timeout = self.stop_timeout(s);
         // Nothing can be done for a pack that's done for, so it doesn't wait for anybody.
         let done = self.heat.is_final() && self.is_empty_pack(s, false);
-        !self.heat.unsaved() && (timeout || done || held)
+        !self.heat.unsaved() && (timeout || done || told)
     }
 
     /// Forget earlier shorts once the output has been on for `PROVEN_MS`.
@@ -479,6 +532,7 @@ impl BmsController {
         };
         let ok = self.afe_ready
             && !self.recheck
+            && self.swap_since.is_none()
             && !self.cell_refused
             && !s.faults.intersects(CHARGE_BLOCKERS)
             && min >= CELL_REFUSE_MV
@@ -737,8 +791,10 @@ impl BmsController {
         );
         io.set_leds(leds);
 
+        self.listen(now_ms, io);
+        let told = self.swap_due(&sample) || action == UiAction::EnterShipMode;
         let mut ship_mode_entered = false;
-        if self.should_switch_off(&sample, io.chg_ok(), action == UiAction::EnterShipMode) {
+        if self.should_switch_off(&sample, io.chg_ok(), told) {
             self.afe.enter_ship_mode(bus)?;
             io.set_afe_rst_shut(true);
             ship_mode_entered = true;
@@ -759,6 +815,8 @@ impl BmsController {
                 cell_temp_c: if bad_temp(sample.temp_dc[0]) { NO_TEMP } else { sample.temp_dc[0].div_euclid(10) as i8 },
                 stop: self.stop_code(),
                 rint_updates: self.rint.update_count().min(255) as u8,
+                state: self.state(&sample, io.chg_ok()),
+                shorts_total: self.heat.shorts_total(),
             };
             io.publish_telemetry(&frame.encode());
             self.last_telem_ms = now_ms;

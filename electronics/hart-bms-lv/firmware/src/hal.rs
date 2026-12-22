@@ -41,4 +41,6 @@ pub trait BoardIo {
     fn set_afe_rst_shut(&mut self, asserted: bool);
     /// Emit one encoded telemetry frame onto `PACK_HDQ` (`head`) or update `J5` I2C shadow register (`mini`).
     fn publish_telemetry(&mut self, frame: &[u8; HDQ_FRAME_BYTES]);
+    /// Next byte that arrived on `PACK_HDQ`, our own included, or `None`.
+    fn receive(&mut self) -> Option<u8>;
 }
