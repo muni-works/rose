@@ -36,7 +36,7 @@
   "CAM1_D0_P": {"high":3.4,"fault":4.6,"why":"low signal inside the 3.3 V limit of its chip"},
   "CAM1_D1_N": {"high":3.4,"fault":4.6,"why":"low signal inside the 3.3 V limit of its chip"},
   "CAM1_D1_P": {"high":3.4,"fault":4.6,"why":"low signal inside the 3.3 V limit of its chip"},
-  "CAM_DVDT": {"high":26,"fault":33,"why":"TI: capacitor sees up to VIN + 5 V"},
+  "CAM_DVDT": {"high":17.6,"fault":26.5,"why":"TI: capacitor sees up to VIN + 5 V, U814 is on V12","short":{"seconds":0.01,"lasting":18.7,"worst":"as V12, plus 5 V"}},
   "CAM_FB": {"high":0.81,"fault":1.5,"why":"feedback of U811; U811 shorted: two thirds of 2.19 V"},
   "CAM_FSYNC": {"high":3.4,"fault":4.6,"why":"on +3V3 or its second supply"},
   "CAM_FSYNC_1V8": {"high":1.9,"fault":4.6,"why":"1.8 V logic; its translator shorted: +3V3"},

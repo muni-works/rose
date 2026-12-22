@@ -123,6 +123,16 @@
 - **Test:** graphics driver frozen at 100 different moments of a step, first in simulation, then in the support (bench row 95). Passes if it never falls in simulation, no count is missed and the switch-over takes at most 45 ms.
 - **Before B is chosen,** rose has to simulate that catch.
 
+## Ethernet to the body gone, everything else alive
+
+**The loop doesn't need it to steer.** Joint angles, tilt and targets are planned on the neck's CAN, so this belongs in the right column above: finish the step, feet side by side, sit. Asked by the coordinator, 2026-12-22. **On paper, nerv and rose still have to agree.** Finishing a step and standing takes about 2 to 3 s, with the sit about 10 s (rose, guess).
+
+- **CAN runs through other parts:** own chips and own wires, not through `U851` or `U850`. They share only +3V3_S2, and `U52` keeps a broken `U851` from pulling that down.
+- **It's fast enough [C]:** 18 frames every 5 ms, 135 bits each at worst, are 2.4 ms at 1 Mbit/s, so 49 %. rose counted 47 %. That's everything the loop needs, not an emergency set. Not tried on hardware.
+- **So targets always go over CAN, never only over Ethernet.** Then nothing has to switch over in mid-step. nerv's 50 ms count from the last valid target on CAN.
+- **If the damage takes CAN too,** for example a crushed neck cable, 50 ms stay as the last step, and the robot falls into the support.
+- **Report:** adapter `U850` gone from USB for 2 s while the head runs: "Ethernet to the body is gone until the head is restarted", over CAN and on the head. That's how a switched-off `U52` shows. `U850` there but no link: "no Ethernet link to the body", a cable or nerv. No new walking in both cases until a person has seen to it.
+
 ## Disk
 
 - **Dead means:** a write or sync takes over 1 s or returns an error, the file system turned read-only, or the drive left the bus. The disk check stamps each success with a time. **The supervisor only looks at the age of that stamp,** so a check that hangs in the kernel counts as dead too.

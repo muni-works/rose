@@ -275,11 +275,12 @@ The table above comes from my own short calculation, multisim's runs came later.
 
 - **Trigger:** window comparator `U33` on nerv watches both wires. Good is 0.95 to 1.35 V on `SEAT1` and 1.50 to 1.90 V on `SEAT2`; 48 V leaves the window within a few µs.
 - **Time:** port 5's breaker gets its off signal within about 1 ms, port 6's within about 5 ms, without a program. Neither comes back by itself. nerv stores the fault and blocks arming until a person confirms, also after a power cycle.
+- **nerv's cut also acts on a break:** a seat wire open for about 45 µs switches both ports off until a person comes (nerv, from the drawing). If the neck test shows such breaks, nerv would slow the filter to about 1 ms, and port 5's 1 ms here becomes about 2 ms.
 - **`R838` gets 3 to 4 mJ in that time,** no heat to speak of **[C]**.
 - **48 V stays only with a second fault:** a port transistor on nerv failed short, or 48 V from somewhere other than ports 5 and 6. Then the table applies and `U37` runs over its rating.
 - **Accepted without another part** (coordinator, 2026-12-22), **if nerv finds a shorted port transistor at every start, before the head gets power.** nerv's answer, on paper:
   - **Port 5, today: no.** One of its two transistors shorted: the other still cuts, but nobody notices. **nerv's next version** measures the point between them before the head gets power. Not drawn yet.
-  - **Port 6:** it only has voltage once the robot is armed, so the check comes at every arming, on the next version. If its transistor fails while running, a seat fault makes nerv open the main breaker (new rule, not programmed). **Whether "at arming" is enough is the coordinator's to say.** `SEAT2`'s resistor `R839` is on the main board and only gets about 80 °C hot.
+  - **Port 6:** it only has voltage once the robot is armed, so the check comes at every arming, on the next version. If its transistor fails while running, a seat fault makes nerv open the main breaker (new rule, not programmed). **That's enough (coordinator, 2026-12-22), if a failed check refuses the arming and says why.** `SEAT2`'s resistor `R839` is on the main board and only gets about 80 °C hot, accepted with nothing sensitive beside it.
 - **If nerv can't:** a 100 V depletion FET in front of `R838`, gate to ground. It limits the current to about 0.6 mA by itself, 0.04 W **[E]**. No type chosen, no sheet read. Moving `U37` away doesn't help on a board that warms up as a whole.
 
 No connector, electrolytic capacitor or sensor within 5 mm of either one. The figures assume about 40 K/W from pad to board and 42 K/W for the second board. Bench row 109.
@@ -290,11 +291,12 @@ No connector, electrolytic capacitor or sensor within 5 mm of either one. The fi
 - **The jolt lifts the supply:** 100 nF charged to 54 V is 5.4 µC for each wire. Into 59 µF that's 0.09 V, 0.18 V for both. So 3.6 V at most, and 3.8 V if voltage has halved the capacitors **[C]**. `U37` takes 4.0 V. More can't come: the pair only reaches `U851` through these two capacitors. `U44` doesn't help here, the current comes in behind it.
 - **The lost link is accepted** (coordinator, 2026-12-22) on two conditions:
   1. **The body takes it as "head gone" and sits down by itself.** The head itself still runs then, and CAN and ESTOP still say so. **Proposed by nerv, not programmed:** while the motors are on it needs a good heartbeat and fresh motion targets. 50 ms without a valid new target count as "head gone", also with a head alive on CAN. It sits only with both feet side by side; in the middle of a step it can only damp, and the robot falls.
-  2. **Nothing heats up for long. Met on paper with `U52`,** a TPS2553-1 just for `U851` (coordinator, 2026-12-22; drawn, not placed, to be read by the audit):
+  2. **Nothing heats up for long. Met on paper with `U52`,** a TPS2553-1 just for `U851` (coordinator, 2026-12-22; drawn, not placed, signed on paper by the audit):
      - **Limit 110 to 150 mA** with `R1096`, 210 kΩ. Over it for 3 to 11 ms: off, until the head restarts **[D]** (TI SLVS841G, page 7).
      - **Start-up doesn't trip it [C]:** `U851` needs 84 mA at most in RGMII, less in reset and standby **[D]** (SNLS654D). Even if it takes all of that from the first moment, 26 mA are left for its 5.8 µF: full after 0.9 ms, 3 ms are allowed. The sheet gives no figure for the peak at start. Bench row 110.
      - **Worst that can stay on:** 150 mA, 0.52 W, about 22 K on the whole small board **[C]**.
-     - **When it's off,** its fault pin holds `U850` in reset. So `U850` doesn't feed the dead chip through its data pins, and the program sees the adapter disappear.
+     - **When it's off,** its fault pin holds `U850` in reset. So `U850` doesn't feed the dead chip through its data pins, and the program sees the adapter disappear. **The head reports it** (coordinator): "Ethernet to the body is gone until the head is restarted", see `HEAD_SUPERVISOR.md`.
+     - **Not confirmed:** that `U850` stops driving its data pins while in reset. Its sheet (Microchip DS00002123H) says what resets it, not what the pins do meanwhile. Until bench row 110 shows it, count `U850` as still feeding the dead `U851` a little.
      - **It doesn't stop the jolt:** it conducts both ways for the first 2 to 7 ms. The 3.8 V on +3V3_S2 stay as calculated. Its own output reaches about 5.3 V and takes 7 V **[C]**.
      - 4 parts, about 15 mm² **[E]**.
 - A lost link is on no stop path. Not covered: `C881` or `C882` already shorted, then 48 V stays.

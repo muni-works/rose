@@ -43,7 +43,7 @@
 
 The coordinator agreed on 2026-12-22, on conditions. It is a drawing choice until NVIDIA's data sheets confirm the input range, absolute maximum, ripple, rise time and sequence for the Orin NX.
 
-**Orin NX only (coordinator, 2026-12-22).** This board gives the module 9 to 12.6 V. An older NVIDIA sheet and NVIDIA's forum say the Orin Nano takes 5 V only, other sources 5 to 20 V. Its own sheet, DS-11105-001, is on Cam's list.
+**Orin NX only (coordinator, 2026-12-22).** This board gives the module 9 to 12.6 V. An older NVIDIA sheet and NVIDIA's forum say the Orin Nano takes 5 V only, other sources 5 to 20 V. Its own sheet, DS-11105-001, is on Cam's list. A preliminary copy, v0.1, gives 4.75 to 5.25 V with `MODULE_ID` low and 4.75 to 20 V with it high (kore, table 22). It names no absolute maximum, so "Orin NX only" stays.
 
 **Three things keep a wrong module out. Drawn, not placed, not tested:**
 

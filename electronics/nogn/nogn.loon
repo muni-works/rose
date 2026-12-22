@@ -181,7 +181,7 @@
 [part "U4" "Power_Management:LM74700" "LM74700QDBVRQ1" "nxhat:SOT-23-6_Pad0.55"
   #["6" "V12" "4" "VSYS_OR" "5" "OR1_G" "3" "V12" "1" "OR1_CAP" "2" "GND"]]
 [cfp "C24" "220n 25V X7R" C0603 "OR1_CAP" "V12"]   ;; TI wants 100 nF real (audit)
-[part "Q3" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
+[part "Q3" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "nxhat:Texas_Q5A_SON-8_5x6mm"
   #["4" "OR1_G" "1" "V12" "2" "V12" "3" "V12" "5" "VSYS_OR"]]
 [cfp "C25" "22u 35V X5R" C1210 "VSYS_OR" "GND"]
 [cfp "C26" "22u 35V X5R" C1210 "VSYS_OR" "GND"]
@@ -417,11 +417,11 @@
 ;; 10k pull-up here). HDQ -> module GPIO09 (pin 211) through a FDV301N open-drain shifter. Pack wakes on S1 or its button.
 [part "U17" "Power_Management:LM74700" "LM74700QDBVRQ1 PD->CHG" "nxhat:SOT-23-6_Pad0.55"
   #["6" "VBUS_PD" "4" "CHG_VIN" "5" "OR3_G" "3" "VBUS_PD" "1" "OR3_CAP" "2" "GND"]]
-[part "Q18" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
+[part "Q18" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "nxhat:Texas_Q5A_SON-8_5x6mm"
   #["4" "OR3_G" "1" "VBUS_PD" "2" "VBUS_PD" "3" "VBUS_PD" "5" "CHG_VIN"]]
 [part "U18" "Power_Management:LM74700" "LM74700QDBVRQ1 dock->CHG" "nxhat:SOT-23-6_Pad0.55"
   #["6" "V12" "4" "CHG_N12" "5" "OR4_G" "3" "V12" "1" "OR4_CAP" "2" "GND"]]
-[part "Q19" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
+[part "Q19" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "nxhat:Texas_Q5A_SON-8_5x6mm"
   #["4" "OR4_G" "1" "V12" "2" "V12" "3" "V12" "5" "CHG_N12"]]
 ;; If U18 or Q19 shorts, USB-C's 20 V would reach V12 and burn up to 100 W in D39. D44 still blocks then. Up to 0.5 V and 0.9 W while charging from V12. A shorted D44 isn't noticed: Q19 does the job alone then.
 [part "D44" "Device:D_Schottky" "STPS3L60U" "Diode_SMD:D_SMB" #["1" "CHG_VIN" "2" "CHG_N12"]]
@@ -2479,7 +2479,7 @@
 [EcadPlaceBack "Q2" 23.50 34.60 270.0]
 [EcadPlace "Q3" 14.10 23.75 270.0]
 [EcadPlace "Q15" -90.00 -330.00 0.0]   ;; parked: its old place has vias too close
-[EcadPlaceBack "Q18" 18.00 25.70 0.0]
+[EcadPlace "Q18" -260.00 -640.00 0.0]   ;; parked: with TI's land it no longer fits its old spot, a VSYS_OR via would touch it
 [EcadPlace "Q19" 23.25 23.75 270.0]
 [EcadPlace "Q30" 38.23 33.60 0.0]
 [EcadPlace "Q790" 25.88 52.00 0.0]

@@ -1,12 +1,14 @@
 # Does the head need its own battery? nogn's part
 
+**Decided by Cam, 2026-12-22: option B, three LFP cells, no capacitors.** What that changes here: [HEAD_LFP.md](HEAD_LFP.md). This page stays as the comparison.
+
 For the one-page table of hart, skul and nogn (coordinator, 2026-12-22). hart's reason: hot gas from a cell needs about 14 cm² at each end for 5 Ah, about 8 cm² for the mini's P28A (rose#36). **On paper only. The board isn't changed for it.**
 
 **[D]** maker's sheet, **[C]** calculated, **[E]** estimate. **Nothing here is measured.** One board serves mini and pro with the same computer, so the figures are the same for both.
 
 ## Short version
 
-- **The board runs from the neck alone today.** Any brief break in the neck then restarts the computer.
+- **The board runs from the neck alone today.** Any brief break in the neck then ends the computer's run. **Over about 0.05 ms the head stays off until a person comes,** because nerv's breaker takes the refill for a short (nerv, from the drawing).
 - **Clean shutdown: 470 J for 13 s, 720 J for 20 s.** That's five capacitors of about 110 to 180 F, too big for this board.
 - **A small buffer for 1 s is enough to save files,** about 36 J, five capacitors of about 10 F. The system then has to stand a hard switch-off. It has to today as well, because the pack can cut off without warning.
 - **About 124 of 763 parts and 10 cm² of part area could go,** if USB-C stays for data only. Nothing is dropped until it's decided. The buffer takes some of that back.
@@ -63,6 +65,7 @@ Loads **[E]**, converters at 93 % **[E]**, sum **[C]** (`HEAD_POWER.md`). True i
 | 10 s | 470 J | 115 F | 110 cm³ | 130 g | same time as today's rule for "48 V back, may go on" |
 | 15 s | 705 J | 172 F | 160 cm³ | 200 g | a whole sit, about 13 s |
 
+- **As drawn today no buffer bridges a break in the neck** (nerv, from the drawing). A break of both 48 V contacts over about 0.05 ms, or of a seat contact over 0.045 ms, makes nerv switch the head's power off until a person comes. The table only holds once nerv's seat filter is slower and our 16 µF refill gently ([NECK_CONTACT_TEST.md](NECK_CONTACT_TEST.md)). Until then the buffer gives time to finish and save, not to carry on.
 - **I'd take 5 s:** walking stops at once when the neck breaks, and nerv does the sit. How long finishing a step takes isn't measured, that's rose's figure.
 - **10 s is already about twice the volume of the mini's three P28A cells** (about 50 cm³), and about as big as the whole pack with its case (110 cm³, hart).
 - **After a break it has to fill up again:** 235 J take about 25 s at 10 W. No walking until then.

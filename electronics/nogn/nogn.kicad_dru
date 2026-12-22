@@ -21,9 +21,10 @@
 (rule "Q1 and Q2 pads"
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.Parent == 'Q1' || A.Parent == 'Q2')")
   (constraint clearance (min 0.14mm)))
+# U26: only between the small pins. The ground pad 9 keeps 0.5 mm to the 48 V pins 5 and 8.
 (rule "U26 pads"
-  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.Parent == 'U26')")
-  (constraint clearance (min 0.15mm)))
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && A.Parent == 'U26' && A.Pad_Number != '9' && B.Pad_Number != '9'")
+  (constraint clearance (min 0.2mm)))
 (rule "ideal diode pads"
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.Parent == 'U4' || A.Parent == 'U15' || A.Parent == 'U17' || A.Parent == 'U18')")
   (constraint clearance (min 0.4mm)))
