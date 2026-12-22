@@ -977,6 +977,26 @@ nerv's notes also say one dimension in the Amass drawing is ambiguous, and nobod
 
 The connector itself is dropped: the Coordinator approved solder pads and a short lead. The pack end is the female half. Agreed with nogn, and checked against the Amass drawing (XT30PW(2+2)-M.G, LCSC file A815AE62…): looking into nogn `J12`'s face with nogn's board below it, `VBAT` is left, `GND` middle, `PACK_CHG` the upper signal pin (away from the board) and `PACK_HDQ` the lower. Swapping those two puts up to 20 V on the data pin. A real mated pair must be metered before any order.
 
+## Nothing in the packs may touch the frame
+
+The robot's metal frame is tied to pack minus at one place only, on nerv, through a high resistance (Coordinator, 2026-12-22). nerv keeps the whole list. Checked in both committed board files, the loons and the pack design; nothing is built.
+
+| | HV packs | head pack |
+|---|---|---|
+| mounting holes in the board | none | none |
+| metal tabs of the JST plugs | no net | no net |
+| cable shields | none; CAN is isolated, its ground isn't pack minus | none |
+| case | PC/ABS | plastic |
+| live metal inside | four M5 lugs and busbars (B+, P+, B−, P−), main fuse, and the heat area under `Q1`–`Q8` (`FET_MID`, full pack voltage) | plug, cell connections |
+| can't be made neutral | every cell's can is that cell's minus | same |
+
+- **HV, rule:** any heat spreader stays inside the plastic case, connected to nothing, with no screw to the outside. The gap pad alone doesn't count as insulation: add an insulating sheet. If it fails on a plate that touches the frame, the frame gets pack plus, not minus.
+- **Both, rule:** the cell sleeve doesn't count as insulation against metal. Between cells and any metal of the robot there has to be plastic housing, on the head pack also under a clamp.
+- **Case screws** only go into inserts that reach no board, bar or cell.
+- **The head pack's minus is nogn's ground.** Whatever touches ground on nogn's board ties the frame to pack minus as well.
+- **Chargers:** one with its minus tied to mains earth makes a second connection if the frame is earthed. To check when choosing one.
+- **First pack built:** resistance from each terminal to the outside of the case and to every case screw.
+
 ## Lugs
 
 See `renders/lug-proposal.png`. On paper only; nothing has been test-fitted.
