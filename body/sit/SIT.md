@@ -6,7 +6,7 @@
 
 So walking stays under an overhead support that can carry the whole robot, and nobody should count on this yet. Simulated only, in MuJoCo 4.2.0.
 
-> **RULE (coordinator, 2026-12-22): until the neck's cover has passed its test, nobody within reach of the head, in any pose on the robot.** Standing, going down, sitting and getting up, motors on or off. Without power the head can fall to its stop and squeeze a finger, and the body already leans up to 23 degrees while it sits down. The test and the reasons: `battery/HEAD_LFP.md`, section 6b ([#221](https://github.com/muni-works/rose/pull/221), not on main yet).
+> **RULE (coordinator, 2026-12-22): until the neck's finger protection has passed its test, nobody within reach of the head, in any pose on the robot.** Standing, going down, sitting and getting up, motors on or off. Without power the head can fall to its stop and squeeze a finger, and the body leans while it sits down: up to 23 degrees in the first 9 simulated starts, not an upper bound yet. The test and the reasons: `battery/HEAD_LFP.md`, section 6b ([#221](https://github.com/muni-works/rose/pull/221), not on main yet).
 
 ## The squat
 | | |
