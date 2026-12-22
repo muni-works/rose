@@ -3,7 +3,7 @@
 - **Datasheet:** TI SLVSHH5C (revised May 2026), table 5-1, and land drawing 4223975/B.
 - **Symbol:** `nxhat:TPS25983`, ours. **Footprint:** `nxhat:Texas_RGE0024M_VQFN-24_4x4mm_P0.5mm_2EP`, ours, top view, pin 1 top left.
 - **Drawn by:** nogn worker.
-- **Checked by:** loon-sot worker, 2026-12-22, against the datasheet, on `nogn.loon` at 1346d05; U24 is unchanged at a47f64b. The record is void if the symbol, footprint, part number or a net below changes.
+- **Checked by:** loon-sot worker, 2026-12-22, against the datasheet, on `nogn.loon` at 1346d05; U24 is unchanged at a47f64b, and at 66e4ce28 except that pin 6 now sits on `EN_MOD` (47k from `SYS_EN`), reread there. The record is void if the symbol, footprint, part number or a net below changes.
 
 **Result:** all 26 pins match, counting the two thermal pads as 25 (IN) and 26 (GND).
 
@@ -20,7 +20,7 @@
 | 3 | IN | power input (25 is thermal pad 1) | IN | `VSYS_OR` |
 | 4 | GND | ground (26 is thermal pad 2) | GND | `GND` |
 | 5 | GND | ground (26 is thermal pad 2) | GND | `GND` |
-| 6 | EN/UVLO | enable, active high; adjustable undervoltage lockout; must not float | EN/UVLO | `SYS_EN` |
+| 6 | EN/UVLO | enable, active high; adjustable undervoltage lockout; must not float | EN/UVLO | `EN_MOD` |
 | 7 | ITIMER | capacitor to GND sets how long an overcurrent is allowed | ITIMER | `MOD_ITMR` |
 | 8 | ILIM | resistor to GND sets the current limit; must not float | ILIM | `MOD_ILIM` |
 | 9 | IMON | current monitor output, resistor to GND | IMON | `MOD_IMON` |
