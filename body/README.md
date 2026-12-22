@@ -1,5 +1,7 @@
 # body
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../electronics/BEFORE_FIRST_SESSION.md).
+
 > **The real rose bodies are the Loon files in [`loon/`](loon) (full) and [`loon/mini/`](loon/mini).** The Python body described below, with its plates and shells in [`fab/`](fab) and its exports in [`vcad/`](vcad), is superseded: don't make it. [`fab/README.md`](fab/README.md) lists what it has that the Loon bodies still lack. [`MINI-TO-WALKING.md`](MINI-TO-WALKING.md) says what the mini still needs before anything is made.
 
 The rose humanoid: mini (100 cm, 22 DoF) and a full-size variant in the same design

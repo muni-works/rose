@@ -45,9 +45,9 @@ For both: robot in its support, motors never armed. **The person who opens the r
 
 **Part B, the direct wire:**
 
-5. Start service function B. nerv sets its own gas latch and **doesn't** tell the panel through the program.
+5. Start service function B. nerv makes its own circuit see gas for 0.2 s and **doesn't** tell the panel through the program.
 6. **Both blowers have to stop.** If they keep running, wire 6 or its parts are dead: check the cable, swap the panel, don't use the robot.
-7. Clear nerv's gas latch the way nerv's page says *(not written yet)*, switch the pack off and on. **Both blowers have to run.**
+7. Unplug the pack, wait until the panel is dark, plug it in again. **Both blowers have to run.** Nothing else needs clearing after this test (nerv). After real gas it's different: that lock stays, and how a person clears it isn't decided yet.
 
 **What this doesn't show:** whether the head notices gas and nerv passes it on. That's for hart's and nerv's own tests.
 

@@ -1,5 +1,7 @@
 # kore v0: RK3588 on an SO-DIMM 260
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../../electronics/BEFORE_FIRST_SESSION.md).
+
 > **Unrouted. Do not order.** The committed `kore.kicad_pcb`, checked with KiCad 10.0.9 with zones refilled, 2026-12-22:
 >
 > - **Unrouted:** no tracks, and at least 499 unconnected items (KiCad stops counting at 499).

@@ -1,6 +1,6 @@
 # electronics
 
-**Before each session:** tick [`../PRE_SESSION.md`](../PRE_SESSION.md). [`SERVICE_CHECKS.md`](SERVICE_CHECKS.md) has two checks for faults that nothing else finds. **Still missing before any session:** [`BEFORE_FIRST_SESSION.md`](BEFORE_FIRST_SESSION.md).
+**Before each session:** tick [`../PRE_SESSION.md`](../PRE_SESSION.md). [`SERVICE_CHECKS.md`](SERVICE_CHECKS.md) has two checks for faults that nothing else finds. **Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](BEFORE_FIRST_SESSION.md).
 
 | board | what it is |
 |---|---|

@@ -132,6 +132,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | Button held while running, under 3 s | yellow, steady | one beep per second |
 | Held for 3 s: sitting down | yellow, blinking, as for "Sitting soon" | one longer beep, then slow beeps |
 | Sitting soon | yellow, blinking | slow beeps |
+| **Pack switches off within a minute** (the pack announces it), until the last 20 s | red, slow blink, *proposed by nerv* | four quick beeps every 3 s, *proposed* |
 | Last 20 s before power is cut | red, fast blink | fast beeps |
 | Fault, or arming refused | red, **one long blink, then 1 to 7 short ones,** pause. The count gives the reason | three beeps |
 | No contact with nerv | red, one short flash every 2 s | none |
@@ -197,6 +198,8 @@ Decided: these seven codes and no display (code 7: coordinator and nerv, 2026-12
 **The long blink first** keeps the codes apart from "Stopped" (two short flashes) and "No contact" (one short flash) without having to see the colour. If several reasons apply, the panel shows the lowest number and the head gets all of them.
 
 Every state has its own pattern, so nobody has to tell colours apart. Brightness and look go to Cam as a picture.
+
+**On the label too, for the first robot:** "ROOM UP TO 30 °C. IN A WARM ROOM IT MAY SIT DOWN FOR NOTHING."
 
 **Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS." This text stays until nerv's bench test 30 has passed. audit has signed the circuit on paper.
 
@@ -290,7 +293,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | 5 V gone and back with the pack still on | the latch starts at "no gas". nerv sets it again in its next round, at most 0.5 s |
 | Latch stuck at "gas" | blowers off. nerv sees both speeds at 0, the robot sits |
 
-**Wire 6** (nerv, on paper, not read by audit): low = gas, for as long as nerv's gas latch is set. Open = no gas, also when nerv has no supply. It may be low for a moment while nerv starts, so only 20 ms or more may count. The capacitor goes to 3.3 V and not to ground, so the panel's own start doesn't look like gas. Aim: it reacts after 20 to 80 ms with every tolerance; values not calculated yet. The series resistor is only fitted with nerv's next board.
+**Wire 6** (nerv, on paper, not read by audit): low = gas, straight from nerv's circuit and only while it sees gas. **nerv keeps no memory for it, this latch does.** Open = no gas, also when nerv has no supply. It may be low for a moment while nerv starts, so only 20 ms or more may count. The capacitor goes to 3.3 V and not to ground, so the panel's own start doesn't look like gas. Aim: it reacts after 20 to 80 ms with every tolerance; values not calculated yet. The series resistor is only fitted with nerv's next board.
 
 To check before drawing: the flip-flop's limit is 6.5 V absolute, 5.5 V in lasting use; whether its clear input takes the slow edge of a resistor and capacitor.
 
@@ -308,7 +311,8 @@ The longer text for the manual is in hart's `battery/HEAD_LFP.md` (rose#221). **
 Agreed with the coordinator. None of it is written yet.
 - **Talk to the panel at least every 0.5 s.** After any gap, write all settings again and read them back. Turn on the fan chip's continuous watchdog.
 - **Arming:** the press must last at least 0.4 s with nerv's new circuit. A shorter one may arm only one latch, and then nothing moves. The 1 s below covers that. For the manual: "hold for 1 s, then let go". Refused if the panel doesn't answer. **This only prepares the start.** Only the start button on the stop box arms, see "Starting" above. The 0.4 s and the latches are nerv's circuit as drawn before that decision. In nerv's next version this button has no connection to the latches any more (on paper, not covered by audit's signature). It takes a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
-- **No power to the legs until both blowers report speed** (asked for by rose, *proposed, nerv has to confirm*). That covers a fan chip that nerv never got to talk to.
+- **No power to the legs until both blowers report speed** (asked for by rose, agreed by the coordinator, nerv has to confirm). That covers a fan chip that nerv never got to talk to.
+- **A blower that turns but moves no air isn't noticed by its speed.** A blocked one turns about as fast as a healthy one, maybe a little faster; not measured. **Only heat shows it:** sensor 1 in the air stream (45 C arms down, 48 C sit), sensor 2 on the neck plate (55 and 60 C), and last the pack's own cut-off. If only one of the two is blocked, that may take long or never happen, and then the chest is still cool enough by these limits. Before each session a person feels for air at the outlet (`PRE_SESSION.md`). Bench: block one inlet, then both, and note speed, current and how long the sensors take
 - **Panel lost** (no answer for 2 s): arms down, no new movements, warning through the head, **controlled sit right away** (coordinator, 2026-12-22).
 - **Fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
 - **A blower without a speed signal:** the other one goes to full speed at once. After the 5 s, during the 10 s before the sit, nerv switches the lost one off for 1 s and on for 2 s, three times at most (accepted). If it runs again, the sit is cancelled. If not, that blower stays off until the next start, sit and report it.
@@ -320,7 +324,7 @@ Agreed with the coordinator. None of it is written yet.
 | Sensor | Arms down, warning | Controlled sit, 10 s later | Why |
 |---|---|---|---|
 | 1, air at the neck | 45 C | 48 C | gryp's tilt motor allows 50 C air. rose expects 38 to 40 C there in a 35 C room |
-| 2, on the neck plate, **counted 1.3 C too warm** | 55 C for 1 minute, a reading of 53.7 C | 60 C, a reading of 58.7 C | **hart's limits,** measured at the plate; the robot has to be down before 65 C. **First robot: only in rooms up to 30 C** (rose, hart). rose guesses 45 to 55 C at the plate in a normal room and 50 to 60 at 35 C, so **there's no margin yet and false warnings are possible.** The heated-box test decides. The sensor stays on the plate even if the supply's module moves away: this board measures, nerv reads it |
+| 2, on the neck plate, **counted 1.3 C too warm** | 55 C for 1 minute, a reading of 53.7 C | 60 C, a reading of 58.7 C | **hart's limits,** measured at the plate; the robot has to be down before 65 C. **First robot: only in rooms up to 30 C** (rose, hart). rose guesses 45 to 55 C at the plate in a normal room and 50 to 60 at 35 C, so **there's no margin yet and false warnings are possible.** The heated-box test decides. The sensor stays on the plate even if the supply's module moves away: this board measures and nerv reads it. rose has proposed to nerv to measure it on nerv itself; if nerv does, sensor 2 leaves this board |
 
 - **A missing or shorted sensor counts as too hot.** The fan's speed signal stays the first warning, because the air sensor notices a dead fan late.
 - **Why 10 s:** walking without a fan, the chest air takes roughly 2 to 7 minutes from 43 to 50 C. rose has checked the sum. With loaded RS02 arms held out it's about half a minute, and air near the hot rails could pass 50 C almost at once. So the 10 s must not be stretched.
