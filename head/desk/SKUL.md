@@ -1,6 +1,8 @@
 # skul
 
 > **DO NOT PRINT.** The committed STLs, 3MFs and zips are broken or unchecked: the shells and occipital caps are open meshes. See [fab/skul/README.md](fab/skul/README.md).
+>
+> **NO LIVE CELLS** in any head, mini or pro, until the way out for hot gas from a failed cell is settled: flow and area from a source or a test, a path to the outside, and a barrier between the cells. Fit tests with dummy cells are fine.
 
 Canonical spec for Muni's head line. Matches the `torc` tiering (`mini` / `pro`). Supersedes legacy `v3`, `opt03`, `option-a`, `option-02`, `desk`, and `full-size` option labels.
 
