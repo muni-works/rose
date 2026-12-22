@@ -75,20 +75,39 @@ The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/te
 
   nogn (2026-12-22): from its 12 V rail a second fault can draw about 7 A, 8 to 9 A with tolerance; from USB-C, 5 A or more. So the fuse is what limits it.
 
-  **The signal pin isn't relied on.** Ways to a rated contact, for nogn to choose from:
-
-  | way | for | against |
-  |---|---|---|
-  | **a second, plain XT30 for the charge line** | power contacts rated 15 A; nothing else changes | needs room at nogn's edge and in the lead |
-  | charge through the main power pins | no extra contact | output and input share a line: nogn has to switch between feeding the pack and being fed by it, and a pack fault takes both |
-  | two signal pins, the fuse sized for one | same connector | still no rating for one pin, and the data line loses its contact |
-
-  I prefer the first.
+  **The signal pin isn't relied on.** The XT30(2+2) goes at both ends: nogn has no room for it, and it takes a wrong plug (next section).
 
 - **`F1` has the same problem.** The 0453010 is rated 300 A at 32 V DC, against 338 A; it needs at least 510 A. It also carries only about 7.5 A continuously. **Candidate: Littelfuse SMD Autofuse, 15 A (317 series),** 1,000 A at 18 V DC, 3.0 times; about 11 A continuous. Its ratings come from search extracts of the 09/24/2024 sheet, and the 15 A row, its size and its curves are unread. 18 V is enough on the cell side, but not on `PACK_CHG`, which can be up to 20 V.
 - **Parked 2S pack:** about 273 A by the same sum, so at least 410 A before un-parking.
 - **The FETs opening first never counts,** and neither do leads or connectors. All short-circuit figures here use the AC resistance. HV's already did: 610 and 1,200 A.
 
+
+### The head pack's plug, and what happens with the wrong one
+
+nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connected, and a short lead to a plug at the pack that people open at every swap. That plug isn't chosen. What a wrong pairing would do, by hand from the parts' data sheets:
+
+| wrong pairing | with today's XT30 family | damage? |
+|---|---|---|
+| **48 V limb lead into the pack** | **fits: the limb ports, `J12` and the RS motors use the same XT30(2+2), and a plain XT30 shares its two power contacts (not tried)** | **yes.** The clamp there (`D1`, SMBJ15A) burns, the 25 V capacitors are overloaded, and with the charge FET on the current goes into the cells |
+| 48 V limb lead into a separate XT30 charge port | fits | **yes.** The charger chip's input is rated 30 V; the clamp there (SMBJ20A) can't hold 48 V and burns |
+| head lead into a charger that has an XT30 | fits | possible: 20 V on the head's supply, whose limit nogn has to give |
+| charger into the pack's output | fits | **yes from 17 V up,** where `D1` starts to conduct. Below that it goes around the charger chip, and only the AFE's overvoltage cut-off guards the cells |
+
+**So no XT30 of any kind for the head pack, charging included.** The plug has to be keyed, fit none of the robot's 48 V plugs, and carry all of this:
+
+| line | normal | worst that a fuse or trip lets through |
+|---|---|---|
+| VBAT, GND | 5 A | 10 A for 1 s |
+| charge | 1.8 A | 6.3 A for up to 2 min |
+| data | – | – |
+
+| candidate | for | against |
+|---|---|---|
+| **Molex Mini-Fit, 6 contacts, gold high-current terminals** (2 VBAT, 2 GND, 1 charge, 1 data) | one latched plug for everything; Molex's overview gives 100 matings in gold and 10 A at most per contact | its figure for 6 loaded contacts is still to be read. **A PC graphics-card plug is the same family with 6 contacts:** check that its keying doesn't fit |
+| Amass MR30, 3 contacts | 15 A each, 100 matings, V-0 (Amass sheet) | no contact for the data line; no latch |
+| Molex Micro-Fit | small | 30 matings, tin or gold (PS-43650); nogn's 48 V plug is the same family |
+
+Mini-Fit is my choice until its sheets are read. 100 matings is also all that the XT30 family offers, so the lead is a wear part.
 
 | wire | protected by |
 |---|---|
@@ -96,12 +115,15 @@ The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/te
 | lead, fed back from the pack | the new pack-end fuse |
 | inside the pack, after the new fuse | the new fuse for current from nogn; `F1` (10 A) for current from the cells |
 
-**Power coming back (decided by the Coordinator, 2026-12-22; not built).** The pack switches itself back on once the cells have cooled to 50 °C. So whenever the head gets power, for any reason, the neck motors stay off (no torque, no homing) until a fresh command arrives. An old or repeated command doesn't count. The head reads the pack's fault bits first and stays in low power while a heat or sensor bit is set.
+**Power coming back (decided by the Coordinator, 2026-12-22; not built).** Whenever the head gets power, for any reason, the neck motors stay off (no torque, no homing) until a fresh command arrives. An old or repeated command doesn't count. The head reads the pack's fault bits first and stays in low power while a heat or sensor bit is set.
 - **nerv** cuts the neck motors' 48 V when the head loses power, and keeps it off until its firmware enables it again. In its source, not built or tested.
 - **nogn** agrees; its part is software and not written.
 - **Still open: the motors must stop when the head goes quiet.** nogn can't guarantee that. It takes a command timeout in the motors and nerv acting on ESTOP.
 
-**After a heat or sensor cut-off: proposed with nogn, waiting for the Coordinator.** The pack stays off until someone presses its button or a charger is plugged in, instead of coming back by itself at 50 °C. nogn's board latches off too, but forgets why once it has no power; the pack still has its cells. Today's firmware lets the chip switch back on by itself.
+**After a heat or sensor cut-off the head pack stays off until a person presses its button (Coordinator, 2026-12-22).** Firmware in rose#98, tested against a simulated chip only.
+- **Button only, no charger.** In the robot the 48 V feed is always there and nerv can switch it, and the pack can't tell that from a person plugging in a charger.
+- The press works with the cells below 50 °C, FETs below 65 °C, chip below 80 °C and both sensors reading sensibly. While hot it only shows the blink code.
+- The stop is kept in flash, so a restart of the firmware or the chip doesn't clear it. The head gets the reason for 10 minutes after the restart.
 
 **What the head can count on from the pack (3S1P P50B).** By hand, nothing measured.
 
@@ -416,10 +438,13 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 | max, 4 × 100 V, 200 A trip, filter as drawn | 618–897 A | 0.82–1.16 | 92 V | no |
 | max, 4 × 150 V, 10 nF filter | 347–493 A | 0.59–0.90 | 91 V | no |
 
-**Pro stays on 100 V FETs, as long as the rerun on the frozen engine passes too (Coordinator, 2026-12-22).** The 150 V parts switch faster, which pushes the voltage up.
+**Pro stays on two 100 V FETs (Coordinator, 2026-12-22).** The rerun on the frozen engine passes: 0.46–0.67 of the limit curve, at most 83 V and 111 °C, 0.3 to 2 µH. Still predicted, and subject to the engine's planted-fault test. Four FETs hardly help (0.46–0.63), because the slow one takes nearly all the current anyway. The 150 V parts switch faster, which pushes the voltage up.
 - **Trip:** 160 A, the AFE's fastest setting, filter as drawn (15 µs).
 - **All four changes are needed.** Without the freewheel diode 1.95; without the three extra clamps 98 V; with only the new trip 2.18.
-- **The freewheel diode takes the full current,** about 570 A on pro and 900 A on max, for tens of µs. No part chosen: it needs a surge rating above that and its real voltage drop there.
+- **Freewheel diode:** multisim's frozen engine gives at most 417 A and 5.8 A²s on pro, a rough triangle up to 250 µs long. Max isn't run; 900 A is a cautious figure until then.
+  - **Candidate: ST STPST80H100-Y,** 100 V, 80 A, surface mount (HU3PAK, cooled from the top). Rated 900 A for 10 ms, about 4,000 A²s, so nearly 700 times the pulse. ST's thermal model gives about 12 K of heating.
+  - **Its voltage drop at 417 A is about 1.7 V,** from ST's own line (0.47 V + 3 mΩ), which is meant for normal currents, so this is stretched well past the sheet's data. multisim assumed 0.7 V + 3 mΩ, 1.95 V, so the real part should be slightly better. To be run with the real figures and the package's inductance.
+  - On max, one would drop about 3.2 V at 900 A; two in parallel about 1.8 V if they share evenly.
 
 **Does the pack stay on while nerv clears a fault?** The AFE's trip level is ±15 % (TI), so pro really trips from 136 A and max from 170 A.
 
@@ -446,7 +471,7 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 | 28 A | for ever | 71 °C, 0.7 W | 66 °C, 0.4 W |
 | 60 A | for ever (nothing allows it) | 94 °C, 3.9 W | 71 °C, 1.7 W |
 
-**With 100 V parts, two look enough.** Four would save about 5 K at the current the pack can really hold, and double the gate charge to about 680 nC, which can slow the turn-off. multisim hasn't run four on pro.
+**With 100 V parts, two look enough.** Four would save about 5 K at the current the pack can really hold, and double the gate charge to about 680 nC, which can slow the turn-off.
 
 **Latch: the stuck output is solved in simulation.** Agreed (Coordinator). Goes into the loon once multisim's engine is frozen and has passed its planted-fault test:
 - `Q21`, ZXMP10A13F (P-channel): source on `AFE_DSG`, drain to `R78`, gate through 470 kΩ to `PACK_POS`, 15 V zener gate to source.
@@ -476,7 +501,7 @@ Every symbol and footprint we drew, on both boards, against the maker's datashee
 | BQ76952 | both | symbol | matches, 48 pins | TI SLUSE13B |
 | RP2350A | both | symbol | matches, 60 pins + pad | RP2350 datasheet, figure 2 |
 | BQ77216 | HV | symbol | was wrong; corrected here. Second check by the Loon audit, 2026-12-22: all 24 pins match, and the BQ7721603 has the same pins | TI SLUSE36L |
-| ISOW1044DFMR | HV | KiCad library symbol, our footprint `TI_DFM0020A_SOIC-20W_8.1mm` | symbol's 20 pins match. Land now drawn from TI's: 8.1 mm between the rows, KiCad's had 7.25. Record in `lib/U5_ISOW1044_pins.md`, **waiting for a second check** | TI SLLSFF7B |
+| ISOW1044DFMR | HV | KiCad library symbol, our footprint `TI_DFM0020A_SOIC-20W_8.1mm` | symbol's 20 pins match. Land now drawn from TI's: 8.1 mm between the rows, KiCad's had 7.25. Record in `lib/U5_ISOW1044_pins.md`. Second check by the Loon audit, 2026-12-22: land and pins right | TI SLLSFF7B |
 | LM5164DDAR | HV | KiCad library symbol and `Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias` | 8 pins and pad match. Land changed to TI's size (2.95 × 4.9 mm pad, 2.71 × 3.4 mm opening) after the Loon audit | TI SNVSAU4D |
 | R_2512_Kelvin | HV | footprint | not checked against the shunt's datasheet: no exact shunt part chosen | – |
 | M5_Lug, Busbar_BB1..BB4 | HV | footprint | our own metalwork, no datasheet; being redrawn with the lug layout | – |
