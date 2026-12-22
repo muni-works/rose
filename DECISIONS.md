@@ -37,6 +37,7 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 | 2026-12-22 | **On the first robot a whole hand doesn't have to fit between head and chest** | audit | nobody is within reach there. It counts again before people may be |
 | 2026-12-22 | **Parked on paper: nod force, friction ring, balance of the head** | Coordinator | only a measurement moves them now |
 | 2026-12-22 | **No battery cells in a head near people, in the hand or charging indoors** until the full gas test has passed | Coordinator | a failing cell gives off toxic gas |
+| 2026-12-22 | **On its desk base the head must not tip below 20 N,** pushed sideways at its highest point, in the worst pose and direction. On paper at least 22 N. The real one is pushed with a scale before anybody uses it | audit, goal from skul | our own judgement, no standard behind it. The base alone is about 4 kg of steel, so it must not come off a desk easily |
 
 ## Safety: arms
 
@@ -50,7 +51,10 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 
 | Date | Decision | Who | Why |
 |---|---|---|---|
-| 2026-12-22 | **nerv's main breaker is OPEN again.** Earlier passes assumed too little inductance and no longer count. Not drawn or routed until a fix has been simulated and read | audit | simulated: a chip pin and the 90 V limit are exceeded when cold |
+| 2026-12-22 | **nerv's main breaker: a clamp from ground to each gate pad (15 V TVS plus diode), with a PNP at each pad.** The circuit may be drawn. **No routing until two more runs have passed:** a shorted TVS, and a gate line that broke before the short | audit | simulated with 10 and 20 nH, cold and hot: at most 88.2 V, chip pin at worst -25.1 V |
+| 2026-12-22 | **A gate line that breaks at the very moment of a short needs no extra circuit.** After every trip the breaker has to show that it can open before anything is armed | audit | two separate events within microseconds, and hart's trip and fuse stand behind it |
+| 2026-12-22 | **OPEN: nerv's port chips when a leg or the motor bus is shorted.** After a hard short on the bus no port is used until each has shown that it switches off and trips | audit | simulated: one pin goes to -19 to -24 V, the sheet allows -1 V |
+| 2026-12-22 | **hart HV: the 90 V limit stays. A pack needs at least 60 mΩ warm and full, and at least 70 mΩ at its coldest temperature.** Both are measured. **OPEN until the runs with 10 and 20 nH have passed; until then no powered test on nerv with cells below 20 °C** | audit | earlier runs assumed 5 nH in one clamp's path. With more, 60 mΩ gives up to 92.4 V when cold |
 | 2026-12-22 | **A motor port that has cut off stays off until a person acts** | Coordinator | the fault may still be there |
 | 2026-12-22 | **No single contact may end all braking** | Coordinator | one loose plug must not raise the bus voltage |
 | 2026-12-22 | **All motors together push back at most 0.11 J after 60 V,** until nerv's clamps have been measured | audit | the clamps share only partly, and their limit is read from a graph |
@@ -106,5 +110,5 @@ On paper, nothing drawn for making. Details in `body/chest-plan/NARROW.md` in [#
 | Date | Decision | Who | Why |
 |---|---|---|---|
 | 2026-12-22 | **No ribbed soft cover at the neck.** The protection there gets redrawn | Cam | doesn't like the look |
-| 2026-12-22 | **Neck: direction B, flared, one smooth piece.** Not final | Cam | picked from skul's drawings |
-| 2026-12-22 | **The desk base has to be much thinner than 56 mm** | Cam | too thick as drawn |
+| 2026-12-22 | **Neck: direction B, flared, one smooth piece.** Not final: Cam then asked for "a more elegant neck", so its shape is still open | Cam | picked from skul's drawings |
+| 2026-12-22 | **Desk base: the flat 20 mm disc.** Replaces "much thinner than 56 mm" | Cam, via skul | chosen from skul's drawings: "2, with a more elegant neck" |
