@@ -801,11 +801,14 @@
 [part "Q66" "Transistor_FET:BSS138" "FDV301N 48 V held off" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_HOLD" "2" "GND" "3" "SW_UV"]]   ;; beside Q46
 [r "R1036" "100k" "SW_HOLD" "GND"]   ;; blank or missing chip: not held, but then there's no RUN either and Q46 keeps Q44 off
 ;; Test of the whole over-voltage trip (audit: U42's output open or R1004 shorted would never be noticed). OV_TEST adds 46 to 162 mV to U42's 0.36 V, so it trips at normal V12; without R1001/R1002's share it wouldn't.
-;; D51 only lets the pin push: stuck low it changes nothing, stuck high it trips. Then Q60/Q61 hold, Q44 opens, V12 falls. OV_CLEAR lets go of them again, only as a pulse of about 1 ms, so a stuck pin can't disable the latch.
+;; D51 only lets the pin push: stuck low it changes nothing, stuck high it trips. The program leaves PA10 undriven outside the test: with D51 shorted a driven low would raise the trip point by 6.5 % unseen (audit). Then Q60/Q61 hold, Q44 opens, V12 falls. OV_CLEAR lets go of them again, only as a pulse of about 1 ms, so a stuck pin can't disable the latch.
 [r "R1039" "150k 1%" "OV_TEST" "OV_TEST_A"]
 [part "D51" "Diode:BAT54S" "BAV199, low leakage" "Package_TO_SOT_SMD:SOT-23" #["1" "OV_TEST_A" "2" "OV12_SNS" "3" "OV12_SNS"]]   ;; 2 and 3 joined: second diode unused. At U42
-[c "C956" "100n 16V X7R" "OV_CLEAR" "OV_CLR_G"]
-[r "R1040" "10k 1%" "OV_CLR_G" "GND"]
+;; A pin that keeps toggling must not release the latch again and again (audit): D53 lets C956 charge once, R1043 needs about 0.7 s before the next pulse has any strength. Gate about 2.0 V at the lowest LATCH_3V, cold [C]; Q67 only has to sink 0.4 mA.
+[part "D53" "Device:D" "1N4148W" D123 #["1" "OV_CLR_A" "2" "OV_CLEAR"]]
+[r "R1043" "1M" "OV_CLR_A" "GND"]
+[cfp "C956" "1u 16V X7R" C0603 "OV_CLR_A" "OV_CLR_G"]
+[r "R1040" "1k 1%" "OV_CLR_G" "GND"]
 [part "Q67" "Transistor_FET:BSS138" "FDV301N releases the over-voltage latch" "Package_TO_SOT_SMD:SOT-23" #["1" "OV_CLR_G" "2" "GND" "3" "OV12_ON"]]
 ;; The module's go-ahead for that test while it runs from the pack (hart: bit 3 set, 10 C or more, over "no new step"): U36 can't see any of that. Pin 97, SPI0_CS1* as GPIO, high = yes.
 ;; Measured on PA21/A5, over 1.2 V counts: 1.8 V is too low for a digital input at 3 V. Low, open or module off = no test. Stuck high: one test too many per return of 48 V.
@@ -2456,4 +2459,6 @@
 [EcadPlace "R1042" 20.00 -510.00 0.0]
 [EcadPlace "C957" 30.00 -510.00 0.0]
 [EcadPlace "C958" 40.00 -510.00 0.0]
+[EcadPlace "D53" 50.00 -510.00 0.0]
+[EcadPlace "R1043" 60.00 -510.00 0.0]
 ;; ---- end placement

@@ -35,7 +35,7 @@ impl World {
         let th = |t: f64| if p { Some((t * 10.0) as i16) } else { None };
         let (chip_hot, sensor) = self.heat.step(th(self.temp), if self.open2 { None } else { th(self.temp + self.off2) }, good);
         let fed = self.pack || (self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3); self.down = if fed { 0.0 } else { self.down + DT }; self.sag = (self.sag - DT).max(0.0);
-        let mut i = In { v12: self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3, over: self.ov && self.v48, sag: self.sag > 0.0, sensor, vsys: fed || (self.down <= self.lag && self.t > 1.0), v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
+        let mut i = In { testing: false, v12: self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3, over: self.ov && self.v48, sag: self.sag > 0.0, sensor, vsys: fed || (self.down <= self.lag && self.t > 1.0), v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
             sdreq_n: !(self.want_off && self.up > 5.0), fan_dead: dead };
         if let (Some((k, v)), true) = (self.stick, self.t > self.stick_at) { stick(&mut i, k, v) }
         let (run, rep) = self.chip.as_mut().map_or((false, false), |c| c.step(i)); self.report = rep;
@@ -168,6 +168,12 @@ fn main() {
         for on in [1, 2, 10, 40, 60, 100, 160] { for away in [1, 2, 6, 24, 100, 198] { let mut c = Chip::new(); for _ in 0..200 { c.step(g); } let mut n = 0; let mut was = true;
             for k in 0..72_000u32 { let v = k % (on + away) >= away; if v && !was && !c.hold48() { n += 1 } was = v; off |= !c.step(In { v48: v, v12: false, ..g }).0; } most = most.max(n) } }
         println!("pack in, dead converter, flickering contact: at most {most} closings an hour"); ok("pack in, dead converter, flickering contact: at most 3 closings, the head runs on", most <= 3 && !off);
+        let mut worst = 0; for up in [1u32, 4, 5, 6, 7, 20, 40, 100, 400] { for on in [2, 10, 40, 60, 78, 100, 160, 600] { for away in [1, 2, 6, 24, 100, 190] { if on <= up { continue } /* V12 never fails while the contact is made: a good converter, as far as anyone can see */ let mut c = Chip::new(); for _ in 0..200 { c.step(g); } let (mut n, mut since, mut was) = (0, 0u32, true);
+            for k in 0..72_000u32 { let v = k % (on + away) >= away; let cl = v && !c.hold48(); if cl && !was { n += 1; since = 0 } was = cl; since += 1; c.step(In { v48: v, v12: cl && since <= up, ..g }); } worst = worst.max(n) } } }
+        println!("converter that starts and fails again: at most {worst} closings an hour"); ok("pack in, converter that starts and fails again: at most 4 closings", worst <= 4);
+        let mut bad = false; for away in 1..12u32 { let mut c = Chip::new(); for _ in 0..200 { c.step(g); } let mut v = 12.3f64; for k in 0..72_000u32 { let p = k % 100; let on = p >= away + 1; if on { v = 12.3 } else { v *= (-0.05f64 / 0.26).exp() } bad |= !c.step(In { v48: p >= away, v12: v > 9.0, ..g }).0 || c.hold48(); } } ok("good converter, V12 still draining when the contact returns: never held off", !bad);
+        let mut c = Chip::new(); for _ in 0..200 { c.step(g); } for _ in 0..5 { for _ in 0..8 { c.step(In { v12: false, testing: true, ..g }); } for _ in 0..100 { c.step(g); } } ok("the trip test's own gaps don't count", !c.hold48());
+        let mut c = Chip::new(); for _ in 0..200 { c.step(g); } for _ in 0..6 { c.step(In { v12: false, ..g }); for _ in 0..1250 { c.step(g); } } ok("one gap in V12 a minute doesn't add up", !c.hold48());
         let mut c = Chip::new(); for _ in 0..200 { c.step(g); } let mut h = false; for k in 0..72_000u32 { let v = k % 66 >= 6; h |= !c.step(In { v48: v, v12: v && k % 66 >= 8, ..g }).0 || c.hold48(); } ok("good converter, flickering contact: 48 V is never held off", !h);
         let mut c = Chip::new(); for _ in 0..200 { c.step(g); } for _ in 0..40 { c.step(In { v12: false, ..g }); } ok("the 2 s check of Q44 doesn't trip it", !c.hold48());
         for _ in 0..90 { c.step(In { v12: false, ..g }); } ok("48 V without 12 V for 4 s, pack in: 48 V held off, head runs", c.hold48() && c.step(g).0);

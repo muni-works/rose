@@ -16,21 +16,22 @@ pub const DIP_START: u32 = 4000;
 pub const DIPS: u8 = 3;
 /// So many returns of 48 V with RUN on and the module's supply still missing: a contact that flickers onto a fault (audit). Counts as NoRail.
 pub const FLICKS: u8 = 3;
+pub const GOOD12: u32 = 60_000; // V12 without a gap this long: the converter counts as good again
 pub const SETTLE: u32 = 300; // ignore "hot" and "fan stopped" this soon after the input supply came back
 
 #[derive(Clone, Copy, Default, Debug)]
-pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool, pub sag: bool, /** V12 ahead of the ideal diode, over V12_MV */ pub v12: bool }
+pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool, pub sag: bool, /** V12 ahead of the ideal diode, over V12_MV */ pub v12: bool, /** TripTest::busy: the gap in V12 is ours */ pub testing: bool }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor, Over, Dip, NoRail }
 const WHY: [Why; 12] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty, Why::Cut, Why::Memory, Why::Switch, Why::Sensor, Why::Over, Why::Dip, Why::NoRail];
 
 /// `cuts` counts hardware cuts in a row: heat, fan, or the module's supply lost while RUN is on and a supply is there.
-pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, slip: bool, went: bool, flicks: u8, kept: bool, hold: bool, n12: u8, t12: u32, ok12: u32 }
+pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, slip: bool, went: bool, flicks: u8, kept: bool, hold: bool, n12: u8, t12: u32, ok12: u32, falls: u8, p48: bool }
 
 const MARK: u32 = 0x4E47_0000;
 impl Chip {
-    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, slip: false, went: false, flicks: 0, kept: false, hold: false, n12: 0, t12: 0, ok12: 0 } }
+    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, slip: false, went: false, flicks: 0, kept: false, hold: false, n12: 0, t12: 0, ok12: 0, falls: 0, p48: false } }
 
     /// Two opposite copies for the memory that has to survive.
     pub fn save(&self) -> [u32; 2] {
@@ -86,14 +87,17 @@ impl Chip {
         if i.over { self.stop(Why::Over) }
         if self.kept && backp { self.kept = false; self.why = Why::Memory }
         if self.off && matches!(self.why, Why::Over | Why::NoRail) { return (false, self.cuts >= 2) }
-        if long || backp { self.dips = 0; self.hold = false; self.n12 = 0; self.t12 = 0 }
+        if long || backp { self.dips = 0; self.hold = false; self.n12 = 0; self.t12 = 0; self.falls = 0 }
         // each return of 48 V closes Q44 once. The count only goes back after V12 was there for SETTLE
-        if self.ran && !self.off && i.pack {
+        if i.testing { self.ok12 = 0; self.t12 = 0 } else if self.ran && !self.off && i.pack {
             if ret48 { self.n12 = (self.n12 + 1).min(FLICKS) }
-            self.ok12 = if i.v48 && i.v12 { self.ok12 + STEP } else { 0 }; self.t12 = if i.v48 && !i.v12 { self.t12 + STEP } else { 0 };
-            if self.ok12 >= SETTLE { self.n12 = 0; self.ok12 = SETTLE }
-            if self.n12 >= FLICKS || self.t12 >= DIP_START { self.hold = true }
+            // a converter that starts and fails again (audit, falls.patch): V12 goes after SETTLE while 48 V stays. Shorter ones are in n12 already, and V12 may still be draining when a loose contact returns
+            if self.ok12 >= SETTLE && self.p48 && i.v48 && !i.v12 { self.falls = (self.falls + 1).min(FLICKS) }
+            self.ok12 = if i.v48 && i.v12 { (self.ok12 + STEP).min(GOOD12) } else { 0 }; self.t12 = if i.v48 && !i.v12 { self.t12 + STEP } else { 0 };
+            if self.ok12 >= SETTLE { self.n12 = 0 } if self.ok12 >= GOOD12 { self.falls = 0 }
+            if self.falls >= FLICKS || self.n12 >= FLICKS || self.t12 >= DIP_START { self.hold = true }
         }
+        self.p48 = i.v48;
         // a heat, fan or sensor cut that only looked like a lost contact gets no retry
         if self.off && self.why == Why::Dip && (i.hot || i.sensor || i.fan_dead) { self.stop(Why::Cut) }
         // the rail went within WENT of a Cut although 48 V stayed: broken converter, short or an over-voltage nobody read. No short return starts it. A heat or fan cut leaves the rail up for 0.3 s

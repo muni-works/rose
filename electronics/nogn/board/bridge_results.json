@@ -16,14 +16,14 @@
  "R1022": {
   "value": "499k 1%",
   "ends": "VSYS_OR (~) | PWREN_OFF_A (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "In series with R1037. One shorted: 5.0 V on Q64's gate at 12.6 V, it takes 8 V."
  },
  "R1024": {
   "value": "499k 1%",
   "ends": "SYS_PU (~) | PWREN_ON_A (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "In series with R1038. One shorted: 5.0 V on Q65's gate at 12.6 V, it takes 8 V."
  },
@@ -478,7 +478,7 @@
  "R1034": {
   "value": "1M 1%",
   "ends": "V12 (~) | L_V12 (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "V12 on a pin of U36: as R945."
  },
