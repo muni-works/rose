@@ -159,15 +159,19 @@
 ;;   Two 1 M: 24 uA. Readback taps: about 5. Two gate clamp diodes: 10, if MMBD1501A holds 5 uA at 180 V and 150 C (NOT READ, no sheet yet). Together 39.
 ;;   About 1 uA is left for Q74 and Q76 (FDC86244: 1 uA at 25 C, NO hot figure in the sheet), and nothing for the PNPs (BC857: up to 4 uA each at 150 C and 30 V)
 ;;   or the holds Q72 and Q73. SO THIS DOES NOT CLOSE ON PAPER.
-;;   PROPOSED instead of trusting a few measured parts: feed HS_BST from a small floating 12 to 14 V supply through a low-leakage diode (TI SLUSEE5E 8.3.1 and
-;;   figure 8-5 allow 8.1 to 15 V there), at least 1 mA. NOT DRAWN, waits for audit.
+;;   DECIDED (audit 2026-12-22): feed HS_BST from a small floating supply through a silicon diode (TI SLUSEE5E 8.3.1 and figure 8-5 allow it), at least 1 mA. NOT DRAWN.
+;;   12 to 13 V, not 14: the 15 V Zeners start at 13.8 V, lower when cold. Never above 15 V, even in a fault. At most 20 pF to ground, or show that more does no harm at 290 V/us.
+;;   A dead supply is found before every arming. The 50 uA rule stays, for when only U2's own supply is left.
+;; OPEN 4, THE PNP IS TOO WEAK (audit 2026-12-22), Q70 and Q80 MUST CHANGE: D170/D180 only feed the pad, so at every switch-off the whole gate charge goes out through
+;;   this PNP, partly straight from emitter to base: about 0.6 A through R7, more with the holds. BC857C: 0.1 A, 0.2 peak. Wanted: 2 A peak at least, 20 V or more, and a HOT leakage
+;;   figure in its sheet. No type chosen, no sheet read. multisim repeats its runs with it, because a stronger PNP also pulls harder against the gate clamp.
 [let gcell [fn [n]
   [let k [* 10 n]]
   [let pad [str "Q" n "_G"]] [let ln [str "Q" n "_GL"]] [let ck [str "Q" n "_GCK"]]
   #[[r [str "R" [+ 910 k]] "4.7 (gate, 1 of 2 in parallel)" "HS_G" ln]
     [r [str "R" [+ 911 k]] "4.7 (gate, 2 of 2 in parallel)" "HS_G" ln]
     [part [str "D" [+ 150 k]] "Device:D_Schottky" "BAT46WJ 100V (line to gate pad)" SOD323 #["1" pad "2" ln]]
-    [part [str "Q" [+ 50 k]] "Transistor_BJT:BC857" "BC857C (holds this gate if its line breaks)" "Package_TO_SOT_SMD:SOT-23" #["1" "HS_G" "2" pad "3" "HS_SRC"]]
+    [part [str "Q" [+ 50 k]] "Transistor_BJT:BC857" "BC857C (holds this gate if its line breaks; TOO WEAK, OPEN 4)" "Package_TO_SOT_SMD:SOT-23" #["1" "HS_G" "2" pad "3" "HS_SRC"]]
     [r [str "R" [+ 912 k]] "1M (broken line = PNP on)" "HS_G" "HS_SRC"]
     [part [str "D" [+ 151 k]] "Device:D_Zener" "BZT52C15 15V (gate to source)" "Diode_SMD:D_SOD-123" #["1" pad "2" "HS_SRC"]]
     ;; pin 1 = cathode at ground
