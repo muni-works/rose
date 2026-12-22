@@ -38,6 +38,8 @@ Pushing in runs the other way round, and the pack first charges the robot's capa
   - Direction (coordinator, hart; not drawn, not measured): turn the handle, it comes back, and only then a catch frees the pack. The bolt and the switch stay open when the handle is back. They close only with the pack fully in and locked on purpose. An open bolt shows a red mark.
   - A printed dummy and a 240 fps video measure the time from "switch opens" to "pack is free", done as fast as possible. If it is under 100 ms, the return gets a damper.
   - **Until the 100 ms are proven, nobody pulls the pack under load.**
+  - **The handle must not turn by accident (hart):** its first few degrees switch the whole robot off, and a standing robot falls. So it is recessed, under a flap, or has a button to press first. The bolt must not creep open through shaking either; the shaking test checks that.
+  - The latch is opened only when the robot sits. Blocking it mechanically while the robot stands would be better; no design for that yet.
   - Pack play: the signal contacts overlap by only about 2.6 to 3.9 mm (hart, from a seller's listing, plug not chosen). If the pack moves further than that, the robot drops. So no play, and the shaking test measures the real movement.
   - Once a rail exists: film how fast a person can pull the pack out. The contacts alone are enough up to about 2 to 2.7 m/s (hart).
   - hart could shorten the board's filter so that about 35 ms would do. Only a fallback: it needs a shaking test with the real latch and the coordinator's yes.
