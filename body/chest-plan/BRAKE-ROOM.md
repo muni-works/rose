@@ -62,9 +62,9 @@ Power from the motors into the bus. Only sitting is simulated, the rest is by ha
 
 After a fall the robot waits at least 30 s before it starts again (kore: a transistor gets too hot otherwise if one channel has failed). A stumble that was caught doesn't start that wait, and switching off and on doesn't shorten it.
 
-**All of these pass now by kore's calculation** (PR #222): the timer counts energy, at least 250 J at any power, and up to about 200 W without limit. Condition: its light sensor lets go within 60 us, to be measured before the first run.
+**All of these pass now by kore's calculation** (PR #222): the timer counts energy, at least about 225 J at any power (lowest at 400 to 500 W, 370 J at 750 W), and up to about 200 W without limit. That leaves about a third above the hardest fall of 170 J. Condition: its light sensor lets go within 60 us, to be measured before the first run. Within 45 us it would be 250 J.
 
-**When the timer acts, the motors go off at once, and without support the robot falls.** That takes two failures at once. Waiting 3 s for a sit would put 1.1 kW beside the battery and heat the rail by about 33 K. With only the first failure the robot should sit down and stay off until it's repaired (asked of nerv).
+**When the timer acts, the motors go off at once, and without support the robot falls.** That takes two failures at once. Waiting 3 s for a sit would put 1.1 kW beside the battery and heat the rail by about 33 K. With only the first failure the robot finishes its step, sits down and doesn't start again until it's repaired (nerv agrees).
 
 ## For the board's design
 - **Height:** 8 mm for the board with its flat parts. Everything taller goes to the two places above.
