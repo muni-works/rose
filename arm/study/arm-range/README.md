@@ -178,7 +178,7 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 **Cam likes this direction (2026-12-22). A check with simple sums: nothing drawn, no tolerances.** Mini with the mix above, J1's face 78.5 mm from the middle, J1's face to J2's axis 63 to 71 mm instead of 89.
 
 **J1's stop: a flat ring, half in front of the motor's face.** The first idea, a coil 28 mm deep behind the face, hits the battery (rose). This one goes around the cable layer instead. **Corrected on 2026-12-22:** the first ring, 120 mm across, left no room for the plate's hub around the motor. This one does.
-- **Room it needs: about 130 mm across,** from **7 mm behind J1's face** to 13.5 mm in front of it, with the plate under the ring included. The bracket's disc goes on top, up to 16.5 mm. Rose has cleared 128 with the skin closed over it and the battery 11.7 mm away (hart wants 10). **The last 2 mm aren't confirmed yet.** If they don't fit, the load gets smaller, not the reserve (coordinator).
+- **Room it needs: about 130 mm across,** from **7 mm behind J1's face** to 13.5 mm in front of it, with the plate under the ring included. The bracket's disc goes on top, up to 16.5 mm. **Rose has cleared it** (2026-12-22, boxes only): the skin closes over 132 mm, and the battery is 11.6 mm away (hart wants 10). **That's the limit:** nothing bigger, and nothing lower than 7 mm behind the face.
 - **Wire 9 mm radial × 4.8 along the axis,** three layers, 1.6 turns, 49.9 mm mean radius, about 0.18 kg, both ends bent outward.
 - **It catches the unbraked fall with 0.35 kg, with about 20 % of its torque to spare.** Simulated with each ring's own torque curve, robot leaning up to 20°, wall 3 mm:
 
