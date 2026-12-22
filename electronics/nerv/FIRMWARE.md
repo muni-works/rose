@@ -46,7 +46,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 **Every port and the input latch off after a trip** (coordinator 2026-12-22). Firmware may try again twice, then must stay off and report. Port 6 needs a fresh enable after any loss of head power, head stop or E-stop.
 
 ## Stop path
-**OPEN AGAIN: the acceptance below covers nothing at the moment (coordinator 2026-12-22),** until audit has read the circuit. multisim has a clamp that holds `SRC` at -24.4 V (2026-12-22, predicted), **but exactly this row, the line breaking at the moment of the short, still fails with 1.43 to 1.54.** **The holding circuit it rests on isn't final (multisim): it pushes `SRC` of `U2` past its -30 V limit, see `VALUES.md`. Not to be drawn until audit has read the clamp.**
+**Accepted again (audit 2026-12-22), after reading multisim's gate clamp** (`VALUES.md`, "a clamp at each gate pad"). The share is now 1.43 to 1.54 with 45 °C of rise and 79.6 V. **Audit adds a condition: after every trip the breaker has to show that it can open, before anything is armed again.** *Not written yet.* The conditions below stay.
 
 **Accepted by judgement, not a pass (coordinator 2026-12-22):** a gate line of the input breaker breaks **in the same microseconds** as a dead short, hot. The transistors' share is then **0.93 to 1.4 against our limit of 0.70** (multisim, predicted), 300 °C and 90 V hold.
 - **Why it's accepted:** the dangerous case is a line that broke minutes or days earlier and then meets a short. That one is refused, and the readback of both gates closes it. Both within the same microseconds is a different order of likelihood.
@@ -648,7 +648,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 
   - **Between two rows a and b:** a + (b - a) x u² x (3 - 2u). At most 31°/s, at the knee in the last piece (recalculated).
   - **Expected lean forward** = -(hip + knee + ankle), from the blended angles. **Added to both ankles:** 0.5 x (lean - expected lean) + **0.05 s** x lean rate. With 0.1 s it shook.
-  - **Start from the real pose:** the difference to the first row is added to hip and ankle, the lean difference to the expected lean. All three fade out from 7.2 to 8.4 s. **Open, asked of rose: the knee.** It isn't in the rule, so its target would jump to 25° at the start.
+  - **Start from the real pose:** the difference to the first row is added to hip and ankle, the lean difference to the expected lean. All three fade out from 7.2 to 8.4 s. **The knee the same way, each leg with its own difference,** never past a stop (rose 2026-12-22). That isn't simulated, every run started at exactly 25°. **So the sit path is armed only with both knees between 20 and 30°** (rose's provisional choice).
   - **Motors off 0.4 s after the last row,** so 8.8 s in all, once the sitting proof below has passed. Roll, yaw, waist, arms and stiffness as before, with their old times.
   - **Stored as data, not in the program:** path, times, gains and the end stops it was made for, with version and checksum. nerv compares the body's stops with its own setting. Checksum wrong, or path and body don't match: no arming.
   - **Only for the narrow body with the hip stop at 95°.** The last row is 1° before each stop.
@@ -860,29 +860,29 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 - **"Go on" must keep arriving.** The heartbeat shows a dead head within 50 ms. The word itself is in `0x012` (byte 1, *proposed*, being agreed with nogn), which comes every 100 ms: missing for 300 ms, back down the same path. So a wrong head can stop the rise, but not tip the robot over.
 - **"Get up" counts only from sitting, and only after a 0 before it.** During the rise 0 or an unknown value counts as a missing "go on". "Arm blocked" beats "sit". **"Stop" halfway means back down the same path** (rose, simulated: no falls). Holding a half squat isn't simulated.
 - **Why:** in rose's simulation wrong angles for 200 ms during the rise, plus a push of 10 N, made 42 to 60 of 100 runs fall. Even 5° is too much, so a limit on the size of the error doesn't help.
-- **NOT for the narrow body (nerv 2026-12-22, asked of rose): this path starts at 116° in the hip, and the narrow body stops at 95°.** No rise until rose has a new one. Its way back down is still the old 2.8 s one as well.
+- **NO RISE YET (rose 2026-12-22):** the path below is the one for the narrow body, all 105 of rose's rises used it and stood. But going back down after a stop halfway isn't simulated with the slow sit.
 - **Path and correction** (rose 2026-12-22, exactly as simulated; **signs and zero points are the model's: check them on one leg before any real motor gets them**). Degrees, smooth between the rows. Hip negative = thigh forward, knee positive = bent, ankle negative = toes up:
 
   | s | hip | knee | ankle |
   |---|---|---|---|
-  | 0 | -116.3 | 118 | -32 |
-  | 0.25 | -115.8 | 117.5 | -32 |
-  | 0.5 | -112.6 | 114.7 | -32 |
-  | 0.75 | -105.1 | 108.4 | -32 |
-  | 1 | -91.8 | 98.5 | -32 |
-  | 1.25 | -72.6 | 85.8 | -32 |
-  | 1.5 | -48.7 | 71.5 | -32 |
-  | 1.75 | -32.9 | 57.2 | -28.6 |
-  | 2 | -28.2 | 44.5 | -22.3 |
-  | 2.25 | -24.7 | 34.6 | -17.3 |
-  | 2.5 | -22.4 | 28.3 | -14.2 |
-  | 2.75 | -21.4 | 25.5 | -12.7 |
-  | 3 | -21.3 | 25 | -12.5 |
+  | 0 | -111.5 | 118 | -32 |
+  | 0.25 | -111 | 117.5 | -32 |
+  | 0.5 | -107.9 | 114.7 | -32 |
+  | 0.75 | -100.5 | 108.4 | -32 |
+  | 1 | -87.9 | 98.5 | -32 |
+  | 1.25 | -69.8 | 85.8 | -32 |
+  | 1.5 | -47.4 | 71.5 | -32 |
+  | 1.75 | -32.3 | 57.2 | -28.6 |
+  | 2 | -27.4 | 44.5 | -22.3 |
+  | 2.25 | -23.6 | 34.6 | -17.3 |
+  | 2.5 | -21.2 | 28.3 | -14.2 |
+  | 2.75 | -20.1 | 25.5 | -12.7 |
+  | 3 | -19.9 | 25 | -12.5 |
 
-  - **Start:** note the angles it really sits at. The difference to the first row is added and fades out over the first second. Hip and knee never go further than those angles.
+  - **Start:** note the angles it really sits at. Target = row + (that angle - first row) x fade, from 1 to 0 over the first second. After that the hip never goes further forward and the knee never further bent than it sat. **The first rows lie past the hip stop on purpose and are never sent. So the stop check looks at the angles that are sent, not at the rows.**
   - **Lean error** = measured lean forward + (hip + knee + ankle of the path). Its value at the start is subtracted and fades out over 0.6 s. **Added to both ankles:** 0.5 x lean error + 0.05 s x lean rate. Limited to 10°. The limit alone doesn't help against a wrong sensor, see "Tilt sensor frozen or wrong".
   - **Drives:** 300 N·m/rad and 5 N·m·s/rad at hip and knee, 268 and 6.7 at the ankle joint, every 5 ms. At most 36 N·m at hip and knee, 19.5 at the ankle joint, 14 A per leg, 28 A in all.
-  - **Way back:** brake over 0.3 s, then down the same path to the noted angles, 2.8 s from the top, at least 1.2 s from lower down, hold 0.4 s, motors off.
+  - **Way back:** brake over 0.3 s, then down to the noted angles, hold 0.4 s, motors off. **Slower for the narrow body: 8.4 s for the whole stroke instead of 2.8** (rose, *not simulated yet*).
   - **Simulated by rose with the head gone after 10 to 90 % of the rise:** 176 of 180 sat without a push, 86 of 100 with a push of 10 N, no falls.
   - **A joint more than 10° behind the path for longer than 50 ms:** fault, brake, go back down. 10° is a guess from the normal 5.4° at most. **It doesn't save a jammed leg joint:** in rose's runs 102 of 108 fell on the way back down, 96 when nothing was done. That stays a case for the overhead support.
 - **Requirement (coordinator 2026-12-22): notice within 50 ms that the tilt sensor is frozen or wrong, then stop using it.** rose's 100 runs each: never faster than 77°/s while sitting down, 54°/s when rising with a push; a healthy sensor at most 2.9° off the leg angles for 50 ms, no false alarm. **Only for sitting down and rising. Walking is open.**
@@ -901,6 +901,7 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
   | off by 20°, noticed by the leg angles | 10 |
   | off by 20°, correction off after 200 ms | 79: too late |
   | never used again after the head stops | 9 |
+- **OFF for now (rose 2026-12-22):** simulated only with the old body and 0.1 s. For the narrow one the first row is -18.1° at the hip, the lean 5.6° and the rate 0.05 s. It runs again together with the measured friction.
 - **Arms out when the head goes silent** (rose, simulated standing still: 0 falls in 200, also with 0.35 kg in each hand). Arms and body move together, then the normal sit starts at 3 s. All start at once, blended with u²(3 - 2u), each from its measured angle:
 
   | Joint | to | time |

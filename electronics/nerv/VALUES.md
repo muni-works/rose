@@ -73,7 +73,7 @@ The limits are fixed here first, so that the result can't move them. `Q2` and `Q
 - Closing onto a dead short: the breaker never turns on.
 - Heat, losses, `F1`, inrush at the ports, sharing of the bus clamps: no opening breaker in them.
 
-**3. What audit wanted confirmed, and multisim's answer** (rose `ab1a61e8`, 228 runs, predicted, not read by audit yet). The figures in the list below are nerv's own first look, same model as above, `C1` 2 uF unless noted.
+**3. What audit wanted confirmed, and multisim's answer** (rose `ab1a61e8`, 228 runs, predicted, read by audit 2026-12-22). The figures in the list below are nerv's own first look, same model as above, `C1` 2 uF unless noted.
 
 | | multisim |
 |---|---|
@@ -186,7 +186,7 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
            - **It also breaks our own 90 V limit:** 100 V and avalanche at -10 °C with 10 nH, and at 20 nH at any temperature. At 125 °C and 10 nH 87.7 V without and 94.1 V with the PNP. **All breaker passes above assumed 5 nH and don't hold beyond that.**
            - Without a fix the whole path, source through the diodes to ground and back, may have about 4 nH. **The layout can't promise that** with strings of two diodes. So the circuit has to change, not the limit.
            - A slower PNP (100 or 200 ohm) or a slower strike (47 or 100 ohm) doesn't solve it.
-           - **A fix passes in simulation: a clamp at each gate pad** (multisim 2026-12-22, rose `ab1a61e8`, predicted). From ground to each gate pad a 15 V TVS in series with a 200 V diode. It conducts when the pad is about 17 to 20 V below ground and turns the transistor on a little, so the source can't go lower. **Not read by audit, not drawn.** Until audit has read it, draw neither the PNP nor the new breaker. Worst values at the clamp's upper tolerance, limits -27 V, 90 V, 0.70:
+           - **A fix passes in simulation: a clamp at each gate pad** (multisim 2026-12-22, rose `ab1a61e8`, predicted). From ground to each gate pad a 15 V TVS in series with a 200 V diode. It conducts when the pad is about 17 to 20 V below ground and turns the transistor on a little, so the source can't go lower. **Audit 2026-12-22: this is the fix, and the circuit may be drawn. No routing.** Over all 136 rows with the clamp: `SRC` at worst -25.1 V, at most 88.2 V, share at most 0.62, apart from the line breaking during the short. **Not drawn yet.** Worst values at the clamp's upper tolerance, limits -27 V, 90 V, 0.70:
 
              | with the clamp | `SRC` 10 / 20 nH | drain to source | share |
              |---|---|---|---|
@@ -196,12 +196,21 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
              | One of the two clamps open, then a short | -24.8 / -25.1 | 86.6 / 87.3 | |
 
              - Passes with and without the PNP.
-             - **STILL OPEN: the gate line breaks at the moment of the short.** Share 1.43 / 1.54, 79.6 V, 45 °C of rise. The clamp neither causes nor cures it.
+             - **The gate line breaks at the very moment of the short: accepted by audit, no extra circuit.** Share 1.43 / 1.54, 79.6 V, 45 °C of rise; the clamp neither causes nor cures it. It takes two separate events within a few microseconds, and the PNP still turns the transistor off. **Rests on:** the PNP with its 1 M at each pad, `R8`/`R9` two in parallel each, and after every trip the breaker has to show that it can open before anything is armed.
+             - **At each of the two gate pads:** 15 V TVS and diode of at least 200 V from ground, PNP with 1 M, the pad's own Zener. No Schottky.
+             - **Before routing, multisim runs two more:** a shorted TVS, and a line broken well before the short with the clamp fitted. A shorted TVS stays hidden, and the pad then can't go below about -0.7 V, so the transistor may carry the choke's current much longer. If that fails, the clamp is arranged differently.
+             - **Layout:** at most 5 ohm in all, parts included. Freewheel path designed for 10 nH, 20 is the check. `C1` keeps at least 2 uF at 58 V, cold and aged.
+             - **Bench first:** `SRC` and both gate pads on the scope, ordinary stop, from a small current up, at room temperature and at -10 °C.
              - **A ceramic from source to ground fails:** 93.1 V at 10 nH, 100.2 V at 20.
              - **What the parts need:** at most about 5 ohm in all (10 ohm more gives -28.7 V, not within -27). 0.8 A for some tens of ns, 1.2 A if the other clamp is open. The diode blocks about 80 V normally, 105 V at the peak, and has to turn on fast. **Its turn-on time and the tracks aren't in the model,** so: right at the gate pads.
-             - **The diode's leakage loads `U2`'s gate supply all the time** (nerv, from data sheets). That supply gives 80 uA at least, and the gate taps already take about 29 of the 40 allowed. BAV21WS (Diodes DS30119): 250 V, 9 A for 1 us, at most 15 uA at 200 V and 100 °C, **so up to 30 uA for two. With the taps that is over the 40.** No limit given above 100 °C. Either a diode with less leakage, or the 40 have to be worked out again. A 1 A power diode is expected to leak more.
+             - **The diode's leakage loads `U2`'s gate supply all the time. Audit's condition, under 40 uA together at 125 °C and full voltage, isn't shown yet** (nerv, from data sheets):
+               - The two 1 M and the readback taps already take about 29 uA. So **11 uA are left** for both clamp diodes, the strike transistors and everything else.
+               - **BAV21WS is out:** its typical curve gives about 8 uA each at 125 °C and 80 V (Diodes DS30119, fig. 3, read by eye). The guaranteed limit is 15 uA already at 100 °C.
+               - BAS21: only 100 uA at 150 °C is guaranteed (onsemi). Out too.
+               - **Candidate: MMBD1501A** (onsemi, 200 V, listed as active): 5 uA at 180 V and 150 °C, **seen only in a search extract, the sheet itself isn't here yet.** Two take 10 uA, so 39 of the 40.
+               - **Then only 1 uA is left for the strike transistors, whose hot leakage isn't in their sheet.** So this can't close on paper: measure them at 125 °C (already planned), or take load off elsewhere.
              - Resistance, by hand from two sheet points: about 2.5 ohm for BAV21WS up to 0.2 A, and 0.4 ohm for SMAJ15A (Vishay: 18.5 V at 1 mA, 24.4 V at 16.4 A). About 3 of the 5 ohm. Nothing given for 0.8 A.
-             - Failed parts, by reading: TVS shorted does nothing in normal running. Diode shorted: the gate can't rise, the breaker stays off.
+             - Failed parts, by reading: TVS shorted does nothing in normal running, but see the run above. Diode shorted: the gate can't rise, the breaker stays off.
          - The shared line reaches the two transistors by two separate tracks.
        - Not run: strings with different forward voltage, plug-in cases, two transistors breaking differently.
     4. **`C1` stays.** It feeds the short through the shunt, so the trip comes earlier: 0.49 instead of 0.63 with 64 A flowing. Without it one case reaches avalanche. It also takes the fast edges at the clamps. It costs at a short from no load: 0.63.
@@ -439,7 +448,21 @@ It counts for every net that can reach 51 V or more in a fault. Nets that reach 
 
   - It isn't lower after the breaker has opened.
   - **Next is a measurement, not more paper:** scope at one port's `CS-` during a short, together with the port measurement already on the bench list. Pass mark: never below -1 V, at most 60 V/us.
-  - ***Idea, not worked out, nothing drawn:*** a resistor in `CS-` as in `CS+`. TI foresees one there (equations 28, 29 and 31). It limits the pin's current, not its voltage, and TI gives no allowed current. `CS-` draws 160 to 200 uA, so it shifts the trip thresholds. audit has to say first whether a current limit can count at all.
+  - **Audit 2026-12-22:** after a hard short on the bus the port chips may be damaged, if no port is used again until each has shown that it switches off and trips. **A short at one leg is different:** that port's chip has to live long enough to switch off, or the breaker trips and the robot falls. There `CS-` goes to -19 V.
+  - **May `CS-` get a resistor like `CS+`? Yes, but it isn't a cure alone** (TI SLUSEE5E, 9.4 and equations 28 to 31; by hand, *no circuit* until multisim has run `SRC` at the ports). TI means a ferrite bead there and asks for a low resistance. Every ohm counts because `CS-` draws 160 to 200 uA. **With 100 ohm, 18.3 mV (16 to 20):**
+
+    | Port (shunt) | trips earlier, if nothing else changes |
+    |---|---|
+    | 1-4 (2 mohm) | by 9 A: 44 A becomes about 35 A |
+    | 7 (10 mohm) | by 1.8 A of 15 |
+    | 5 and 6 (25 mohm) | by 0.7 A of 8 and 7 |
+
+    - **Short-circuit trip: can be set back** with about 1.17k more at `ISCP`, the same at every port. Extra spread at the limbs up to about 2.3 A each way.
+    - **Slow trip at the limbs:** about 23.7k instead of 37.4k at `IWRN`. Extra spread about 1 A each way, at 16 A.
+    - **Current reading:** about 9 A too high at the limbs even with no current. Can be subtracted, about 1 A stays uncertain.
+    - **What it brings:** at -19 V about 0.18 A through the pin instead of no limit at all, at -24 V 0.23 A. TI allows 100 mA between `CS+` and `CS-` for 1 ms and says nothing about current to ground. **The -1 V stays violated.** For that a clamp from ground to the pin is needed as well, which works only because of the resistor. Its hot leakage shifts the trip again, 10 uA is 0.5 A at the limbs.
+    - `ISCP` has its 5.23k already, but a leaking clamp there would shift the trip far more: 1 uA is about 2.8 A.
+    - None of it slows the edge: 60 V/us are allowed.
 
 **Every pin of the port chips on the bus or on a port's output** (for comparing with multisim's figure; TI TPS4811-Q1, SLUSEE5E, 6.1; from `nerv.loon`, nothing simulated here). Ports 1-4 `U11`-`U14`, 6 `U16`, 7 `U49`, all on `VBUS48`.
 
@@ -481,6 +504,7 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
 - The 0.5 mΩ part dissipated half of this (0.45 W at 30 A). Doubling RSNS also doubles the sense-path drop (30 mV at 30 A) and the INA228 signal, which helps resolution.
 
 ## Ports (TPS48111 + back-to-back FETs + shunt)
+**Provisional (multisim 2026-12-22): every earlier pass of the port switch-off, the 22 nF and 470 ohm included,** assumed no inductance at the port's clamp and never looked at `SRC` (-30 V). multisim runs it again at 5, 10 and 20 nH. No layout on it. Not affected: the 100 ohm and 1 uF at `VS`, the bus clamps sharing 1.9 kW.
 
 **Does a tripped port come back by itself? As drawn, no** (checked 2026-12-22 against TI SLUSEE5E, 8.3.3.1 to 8.3.3.3). All seven ports have 100k across the timer capacitor (`R309`, `R409`, `R509`, `R609`, `R709`, `R809`, `R909`), which is TI's latch-off. TI says the same works after a short.
 - **But one open 100k brings the retry back, and nobody notices.** 22.7e6 x C: **ports 5 and 6 after about 340 s**, port 7 after 750 s, limb ports after 2,270 s.

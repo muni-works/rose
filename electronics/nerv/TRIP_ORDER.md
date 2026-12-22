@@ -2,7 +2,7 @@
 
 *Shared table asked for by the coordinator, 2026-12-22. nerv's side; hart adds the pack's column in detail. One 12S1P pack, 60 mohm or more. Nothing is built, drawn or measured.*
 
-**Row 12 isn't shown any more (2026-12-22): nerv's breaker leaves its limits when it opens, if the freewheel path has more than about 4 nH.** **A clamp at each gate pad cures it in simulation** (multisim, predicted; not read by audit, not drawn). Who trips first doesn't change. `VALUES.md`, "What rests on the 5 nH runs".
+**Row 12 isn't shown any more (2026-12-22): nerv's breaker leaves its limits when it opens, if the freewheel path has more than about 4 nH.** **A clamp at each gate pad cures it in simulation** (multisim, predicted; accepted by audit, may be drawn, no routing). Who trips first doesn't change. `VALUES.md`, "What rests on the 5 nH runs".
 
 **Goal, in this order:** (1) neither trips on walking, a stumble or a plug bounce. (2) A short behind a port switches off only that port. (3) A dead short on the bus: either may open first, both stay within their limits, neither comes back by itself.
 
