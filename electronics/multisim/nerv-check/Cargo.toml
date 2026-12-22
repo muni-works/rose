@@ -5,7 +5,6 @@ edition = "2021"
 publish = false
 [workspace]
 [dependencies]
-serde_json = "1"
-vcad-ecad-sim = { path = "../vcad/crates/vcad-ecad-sim" }
+vcad-ecad-sim = { git = "https://github.com/muni-works/vcad", rev = "fbb67af17" }
 [profile.release]
 debug = 1

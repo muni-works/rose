@@ -199,7 +199,6 @@ fn chain(n: &dyn Fn(&str, f64) -> f64, bus_short: bool) {
     let (atrip, atau, aq) = (n("atrip", 136.0), n("atau", 15.0) * 1e-6, n("aq", 15e-9)); // V.s of overdrive on 0.5 mohm
     let (mut pov, mut pop, mut iov, mut iop, mut fi, mut fa, mut acc, mut at) = (None, None, None, None, 0.0, 0.0, 0.0f64, None);
     let (mut pk, mut fam, mut fim, mut ipo, mut iio, mut t_pk, mut im) = (0.0f64, 0.0f64, 0.0f64, 0.0, 0.0, 0.0, 0.0f64);
-    let mut i2 = 0.0;
     for s in 0..(n("span", 150.0) * 1e-6 / h) as usize {
         let t = s as f64 * h;
         let o = e.step();
@@ -209,7 +208,6 @@ fn chain(n: &dyn Fn(&str, f64) -> f64, bus_short: bool) {
         if i > pk { pk = i; t_pk = t; }
         fa += (i - fa) * h / (atau + h); fam = fam.max(fa);
         fi += (ii - fi) * h / (itau + h); fim = fim.max(fi); im = im.max(ii);
-        i2 += ii * ii * h;
         acc = (acc + (fa - atrip) * 0.5e-3 * h).max(0.0);
         if at.is_none() && acc >= aq { at = Some((t, i)); }
         let ip = o.device_currents[l2];
