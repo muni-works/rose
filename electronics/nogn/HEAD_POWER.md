@@ -653,6 +653,8 @@ skul's table, 2026-12-22, replaces 46 and 48 °C. Hottest cell as hart reports i
 | Limit in hardware, normal image | 20 W average, 25 W for a moment | 25 W, 30 W |
 | Limit in hardware, "super" image | 40 W | 40 W |
 
+- **Decided (coordinator, 2026-12-22): the normal system image, and 40 W stays off the plan** until rose shows it's needed. rose expects 20 W to be enough, by hand. Everything about the 40 W mode in this file stays as the worst case the hardware has to survive, not as a use.
+- **All power figures are not settled until we know the module.** Cam is being asked. 8GB: NVIDIA's 20 W mode. 16GB: an own 20 W mode, since its normal image allows 25 W on average and 30 W for a moment.
 - **So which module we use matters.** With the 16GB one we need an own 20 W mode, and all numbers here have to be measured again.
 - **With the "super" image the hardware limit stays at 40 W, in the 20 W mode too.** Then only the lower clocks keep it at 20 W. With the normal image the module can't exceed 20 W on average, but there's no 40 W mode. If 20 W is enough for everything, that image is the safer one.
 - **20 to 40 W keeps the 4 GPU units, so it should work without a restart.** The guide doesn't say so outright. `tools/power_mode_test.rs`, bench row 115, has to prove it.

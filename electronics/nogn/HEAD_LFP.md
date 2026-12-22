@@ -101,7 +101,7 @@ hart's estimates, lead and board included: **about 105 mΩ new and 180 mΩ aged,
 
 ### The charger on our board (proposal, 2026-12-22)
 
-Decided by the coordinator: hart's charger moves here, because hart's board doesn't fit in the head otherwise. **Nothing is drawn. The audit agrees to drawing it, on the conditions below.**
+Decided by the coordinator: hart's charger moves here, because hart's board doesn't fit in the head otherwise. **Nothing is drawn. The audit and the coordinator agree to drawing it, on the conditions below.**
 
 **A plain step-down charger, not hart's BQ25713.** That one can also step up, so a fault could drive the pack above our rail. A step-down one can't pass on more than it gets.
 

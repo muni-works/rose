@@ -31,7 +31,22 @@ Module mode (15/25/40 W) + display (~3 W) + cameras + charger + amps must fit Ty
 - Two IMX219 have the same I2C address, so an I2C switch is needed, and an enable line of 3.3 V for each camera.
 - **The small camera boards (25 × 24 mm each) lie beside this board on a plastic holder.** Two of them don't fit on it. Taking their parts over isn't possible: Arducam publishes neither the sensor plug's pins nor its supplies.
 - **Length:** sensor cable 200 mm (B0439, for the Pi V2 and V3 heads) plus a short one to the socket. That's over the coordinator's 15 cm, so it has to run without picture errors on the dev kit first, in the head's position, Wi-Fi sending (bench row 117).
-- **No common trigger.** The two pictures can be half a frame apart, about 17 ms at 30 per second. No depth from moving things.
+- **No common trigger, and what that does to depth** (coordinator: a reason to choose). The two pictures are up to half a frame apart, 17 ms at 30 per second. Eye distance 60 mm assumed **[E]**, the rest **[C]**, nothing measured:
+
+  | While | The second picture is off by | Depth at 1 m, uncorrected |
+  |---|---|---|
+  | head turns at 10° per second | 0.17° | about 5 % wrong |
+  | head turns at 30° per second | 0.5° | 13 % too near to 17 % too far |
+  | head turns at 60° per second | 1°, about 26 pixels | 23 % too near to 41 % too far |
+  | robot sways sideways at 0.1 m/s | 1.7 mm | about 3 % |
+  | a hand moves sideways at 0.5 m/s | 8.3 mm | about 14 % |
+
+  - At 2 m the errors from turning are about twice as large, at 0.5 m half. Nodding shifts the pictures up and down against each other, then the search for matching points fails altogether.
+  - **Turning can mostly be calculated out** with the head's motion sensor and the exact time of each picture. Swaying needs the walk's own estimate as well. **A moving hand can't be corrected.**
+  - The rolling shutter comes on top: top and bottom of one picture aren't taken at the same time either.
+  - **So with two IMX219: depth is usable while the head is still and nothing moves.** While walking or turning only for rough distances, after that correction. Not for catching or for taking things from a moving hand.
+  - **FRAMOS's IMX296 would solve it, if both get the same trigger wire:** it has a trigger input and takes the whole picture at once. The wire has to be drawn on this board and its driver has to support the mode on the Orin NX, both unproven. 33.6 mm deep with that lens.
+  - **In between:** 60 pictures per second halve all errors. Or another small sensor with a sync pin, not looked for yet.
 - **FRAMOS IMX296 with its lens is deep:** 33.62 mm from the lens's front to the sensor by FRAMOS's own table. That didn't fit any of the three heads.
 - **The list stays open:** Cam wants a human skull now (skul, 2026-12-22), with more room in the eye sockets.
 
