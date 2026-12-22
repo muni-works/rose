@@ -453,5 +453,7 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
     - **Pressed during a real brake board fault,** and with the pack side at 52 V: the robot keeps running, and the reaction to the fault is the same as without the press.
     - **Pressed within the 56 V peak** after a sudden drop in current: the power stays on.
     - **Compare:** measure how long the pack side stays above 51.18 V after 40 A is cut off.
+31. **Panel plugged in without its 5 V** (kore), hot and cold, button released and pressed: `BTN_PWR` must stay at 2.5 V or more when released (kore, calculated with 3.3 V at 3.0 V), and `U50` must never read a press nobody made.
+    - *Proposed* (kore): a sit that started because the panel was lost is finished even if the panel comes back.
 
 **"Cold" in this list means -10 C or colder, measured at `Q7`.** This is the coordinator's working number (2026-12-22) until Cam says where the robots will be used. An ordinary freezer at about -18 C is enough. Seal the board in a bag with a drying agent, and let it dry before anyone powers it in warm air. It's only the test temperature for the stop electronics and doesn't allow walking in the cold: the pack's 10 C limit stays.
