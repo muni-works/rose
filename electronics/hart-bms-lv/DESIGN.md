@@ -43,13 +43,15 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
    - Powered directly from BQ76952 `REG1` (3.3 V, 45 mA, preregulated by `Q10` `MMBT5551L` on `BREG`). When BQ76952 enters `SHUTDOWN` (ship mode), `REG1` drops to 0 V and total pack quiescent draw falls to ~1–3 µA.
    - Shared I²C0 bus (`GPIO0`/`GPIO1`, 4.7 kΩ pull-ups) talks to both `BQ76952` (`0x08`) and `BQ25713` (`0x6B`).
    - `SW1` tactile button pulls `TS2` low to wake from `SHUTDOWN` and is sensed on `GPIO10` (`BTN_SENSE`) for long-press ship mode. Plugging in `PACK_CHG` (S1) generates an AC-coupled ~100 ms pulse via `C18`/`Q9` to wake `TS2` without holding it low.
-   - 12 MHz crystal (`Y1`), internal 1.1 V core buck (`L2` 3.3 µH + `C19` 22 µF), 6-pin SWD + BOOTSEL header (`J4`), and status LED (`D8`).
+   - 12 MHz crystal (`Y1`), internal 1.1 V core buck (`L2` 3.3 µH, polarity marked, `C19` 4.7 µF out, `C23` 10 µF in, filter `R57`/`C58` on `VREG_AVDD`; layout as in the RP2350 datasheet, figure 26), 6-pin SWD + BOOTSEL header (`J4`), and status LED (`D8`).
 
 4. **Head-only charger block (`U5`: TI `BQ25713RSNR`, WQFN-32):**
    - 4-switch buck-boost (`Q3`–`Q6` `CSD17578Q5A`, `L1` 2.2 µH 8 A, `Q7` `AO3401A` P-FET BATFET).
    - **Feeds `VBAT_OUT` (pack side of `Q1`/`Q2`)**, never bypassing the primary AFE protection FETs or coulomb counter.
    - Hardware limits per SLUSD83C:
-     - `ILIM_HIZ` divider (`R41` 232 kΩ / `R42` 100 kΩ from 6 V `VDDA` = 1.807 V → **2.02 A** input current limit with `R37` = 10 mΩ `RAC`).
+     - `ILIM_HIZ` divider (`R41` 249 kΩ / `R42` 100 kΩ from `VDDA`, which may be 5.7 to 6.3 V): **1.58 to 2.01 A** input current limit with `R37` = 10 mΩ, before resistor and chip tolerance. nogn's charge switch may trip from 2.31 A.
+     - Charge current sense `R50` is on the battery side of `Q7`, as in TI's figure 10-1: `SRN` is also the battery voltage reading.
+     - **Open:** `Q7` runs in linear mode below 9.2 V and gets 0.82 W at 6.0 V and 256 mA, too much for a SOT-23.
      - `CELL_BATPRESZ` divider (`R43` 82 kΩ / `R44` 100 kΩ = 54.95% `VDDA` → **3S** default).
      - `IADPT` `R45` = 137 kΩ (2.2 µH inductance setting).
      - `COMP1`/`COMP2` network per SLUSD83C Fig 10-1.
@@ -71,6 +73,9 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
 
 skul's pack box, 2026-12-22: 26.4 mm wide, 67.2 mm long (y −31 to 36.2), 11 mm high, top corners rounded by 1 mm. The neck wires pass the −y end.
 - **The next board is at most 63 × 24 mm**, 1,512 mm² against 1,320 today. Today's 66 × 20 mm board doesn't fit with a wall around it.
+- **Rough check, 2026-12-22: it should fit.** 163 parts with their keep-clear areas take 1,427 mm², which is 47 % of both sides of a 63 × 24 mm board. Today's board is at 54 %. This counts area only; it isn't a layout.
+  - `J3` (93 mm²) goes. Still to add: the fuse at the pack end, the precharge FET and its resistor, gate clamps, the right `F5`, a bigger `Q7`, two more cell sensors, and wide copper.
+  - Tall parts have to stay on one side for the 11 mm.
 - The output lead and the cell taps leave at the +y end or the long sides, not at the −y end.
 
 ## Build and verification

@@ -5,6 +5,8 @@
 - **Drawn by:** hart worker (first committed in b2c627c).
 - **Checked by:** loon-sot worker, 2026-12-22, against the datasheet, on `hart_bms_hv.loon` at 74adcec. The record is void if the symbol, footprint, part number or a net below changes.
 
+**Changed since that check, needs another look (2026-12-22):** pins 10, 12 and 46. The first check missed that `VREG_AVDD` must be RC filtered (datasheet 6.3.8.1); the audit found it later the same day.
+
 **Result:** all 60 pins and the exposed pad match.
 
 **Land:** close to the datasheet's and accepted. Exposed pad 3.4 × 3.4 mm, pitch 0.4 mm and pad width 0.2 mm are the same. KiCad's pads are 0.8 mm long, the datasheet's 0.875 mm.
@@ -20,9 +22,9 @@
 | 7 | GPIO4 | digital input and output | GPIO4 | `AFE_ALERT` |
 | 8 | GPIO5 | digital input and output | GPIO5 | `AFE_RST_SHUT` |
 | 9 | GPIO6 | digital input and output | GPIO6 | `S3_DFETOFF` |
-| 10 | GPIO7 | digital input and output | GPIO7 | `SEC_OVP_TRIP` |
+| 10 | GPIO7 | digital input and output | GPIO7 | `SEC_TRIP_N` |
 | 11 | IOVDD | supply for the digital pins, 1.8 to 3.3 V | IOVDD | `+3V3` |
-| 12 | GPIO8 | digital input and output | GPIO8 | `LAT_SENSE` |
+| 12 | GPIO8 | digital input and output | GPIO8 | `LAT_SENSE_N` |
 | 13 | GPIO9 | digital input and output | GPIO9 | `CAN_PWR_EN` |
 | 14 | GPIO10 | digital input and output | GPIO10 | open |
 | 15 | GPIO11 | digital input and output | GPIO11 | open |
@@ -56,7 +58,7 @@
 | 43 | GPIO29_ADC3 | digital input and output, or ADC input | GPIO29_ADC3 | open |
 | 44 | ADC_AVDD | ADC supply, 3.3 V | ADC_AVDD | `+3V3` |
 | 45 | IOVDD | supply for the digital pins, 1.8 to 3.3 V | IOVDD | `+3V3` |
-| 46 | VREG_AVDD | analogue supply for the core regulator, 3.3 V | VREG_AVDD | `+3V3` |
+| 46 | VREG_AVDD | analogue supply for the core regulator, 3.3 V | VREG_AVDD | `VREG_AVDD`: +3.3 V through 33 Ω, 4.7 µF |
 | 47 | VREG_PGND | power ground of the core regulator | VREG_PGND | `B_NEG` |
 | 48 | VREG_LX | switched output, to the inductor | VREG_LX | `VREG_LX` |
 | 49 | VREG_VIN | core regulator input, 2.7 to 5.5 V | VREG_VIN | `+3V3` |

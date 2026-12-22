@@ -71,8 +71,8 @@
 [part "Q8" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V (SFH heater)" SON56
   #["4" "FUSE_GATE" "5" "SFH_HTR" "1" "B_NEG" "2" "B_NEG" "3" "B_NEG"]]
 [r "R1" "100k" "FUSE_GATE" "B_NEG"]
-[part "D5" "Device:D_Schottky" "BAT54 (OVP->SFH)" "Diode_SMD:D_SOD-323" #["2" "OVP_OUT" "1" "FUSE_GATE"]]
-[part "D6" "Device:D_Schottky" "BAT54 (AFE->SFH)" "Diode_SMD:D_SOD-323" #["2" "AFE_FUSE_R" "1" "FUSE_GATE"]]
+[part "D5" "Device:D_Schottky" "BAT54HT1G (OVP->SFH)" "Diode_SMD:D_SOD-323" #["2" "OVP_OUT" "1" "FUSE_GATE"]]
+[part "D6" "Device:D_Schottky" "BAT54HT1G (AFE->SFH)" "Diode_SMD:D_SOD-323" #["2" "AFE_FUSE_R" "1" "FUSE_GATE"]]
 
 ;; 2 mOhm 1% 50ppm 2 W current sense shunt (BMS.md §3 lv): B_NEG (cell-) <-> GND (pack-)
 ;; At 2 mOhm: ±200 mV CC range = ±100 A; OCD1 20 mV = 10 A, OCD2 40 mV = 20 A, SCD 80 mV = 40 A
@@ -88,8 +88,8 @@
 ;; ============================================================================
 
 ;; 3S wiring per BQ7718 SLUSAX1L Figure 9-10: V3, V4, V5 shorted to Cell 3+
-[part "U2" "hart_bms:BQ7718" "BQ771800DPJR (4.30V OVP, 4s)" "Package_SON:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm"
-  #["1" "OVP_VDD" "2" "OVP_V3" "3" "OVP_V3" "4" "OVP_V3" "5" "OVP_V2" "6" "OVP_V1" "7" "B_NEG" "8" "OVP_OUT"]]
+[part "U2" "hart_bms:BQ7718" "BQ771800DPJR (4.30V OVP, 4s)" "hart_bms:TI_DPJ0008A_WSON-8-1EP_4x3mm_P0.65mm"
+  #["1" "OVP_VDD" "2" "OVP_V3" "3" "OVP_V3" "4" "OVP_V3" "5" "OVP_V2" "6" "OVP_V1" "7" "B_NEG" "8" "OVP_OUT" "9" "B_NEG"]]
 
 [r "R3" "100" "B3_F" "OVP_VDD"]
 [c "C1" "100n 25V" "OVP_VDD" "B_NEG"]
@@ -133,7 +133,7 @@
 [c   "C8"  "220n 25V" "AFE_VC16" "AFE_VC2"]
 
 ;; AFE BAT supply filter + reverse-block diode + charge pump cap + REG18 cap
-[part "D3" "Device:D_Schottky" "BAT54" "Diode_SMD:D_SOD-323" #["2" "B_PROT" "1" "AFE_BAT_R"]]
+[part "D3" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "B_PROT" "1" "AFE_BAT_R"]]
 [rfp "R11" "100" R0603 "AFE_BAT_R" "AFE_BAT"]
 [cfp "C9"  "1u 25V" C0603 "AFE_BAT" "B_NEG"]
 [flag "PF9" "AFE_BAT"]
@@ -141,7 +141,7 @@
 [cfp "C11" "2.2u 10V" C0603 "AFE_REG18" "B_NEG"]
 
 ;; REG0 external NPN preregulator -> REGIN -> REG1 (3.3 V, 45 mA, auto-off in SHUTDOWN)
-[part "D4" "Device:D_Schottky" "BAT54" "Diode_SMD:D_SOD-323" #["2" "B_PROT" "1" "BREG_COL"]]
+[part "D4" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "B_PROT" "1" "BREG_COL"]]
 [part "Q10" "Transistor_BJT:MMBT5551L" "MMBT5551L 160V NPN" "Package_TO_SOT_SMD:SOT-23"
   #["1" "AFE_BREG" "2" "AFE_REGIN" "3" "BREG_COL"]]
 [r "R12" "10M" "AFE_BREG" "B_NEG"]
@@ -179,9 +179,9 @@
 ;; hart-bms-hv: D13 lifts NEG_CLAMP one diode drop, D14 / D15 take it off again. Never a diode in series with LD.
 [r "R56" "47k" "+3V3" "NEG_CLAMP"]
 [c "C57" "1u 10V" "NEG_CLAMP" "B_NEG"]
-[part "D13" "Device:D" "BAS21 200V 0.2A (clamp bias)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "B_NEG"]]
-[part "D14" "Device:D" "BAS21 200V 0.2A (PACK below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_PACK"]]
-[part "D15" "Device:D" "BAS21 200V 0.2A (LD below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_LD"]]
+[part "D13" "Device:D" "BAS21HT1G 250V 0.2A (clamp bias)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "B_NEG"]]
+[part "D14" "Device:D" "BAS21HT1G 250V 0.2A (PACK below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_PACK"]]
+[part "D15" "Device:D" "BAS21HT1G 250V 0.2A (LD below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_LD"]]
 
 ;; Pack output TVS + bulk decoupling
 [part "D1" "Device:D_Zener" "SMBJ15A" "Diode_SMD:D_SMB" #["1" "VBAT_OUT" "2" "GND"]]
@@ -189,12 +189,15 @@
 [flag "PF5" "VBAT_OUT"]
 
 ;; Ship-mode / wake network on TS2:
-;;   1) Tactile button SW1 pulls TS2 low (wakes BQ76952 from SHUTDOWN; also sensed by RP2350A GPIO10 for long-press ship)
+;;   1) Tactile button SW1 pulls TS2 low (wakes BQ76952 from SHUTDOWN; also sensed by RP2350A GPIO25 for long-press ship)
 ;;   2) AC-coupled pulse from PACK_CHG plug-in triggers Q9 for ~100 ms to wake pack without holding TS2 low
 [part "SW1" "Switch:SW_Push" "Ship / Wake button" "Button_Switch_SMD:SW_SPST_B3U-1000P"
   #["1" "WAKE_BTN" "2" "B_NEG"]]
 [r "R22" "1k" "AFE_TS2_WAKE" "WAKE_BTN"]
-[r "R23" "10k" "WAKE_BTN" "BTN_SENSE"]
+;; D16 lets the button pull BTN_SENSE low and passes nothing the other way: asleep, the AFE holds TS2 up through 4.6 MOhm
+;; only, so 1 uA into an unpowered RP2350A would wake the pack. Low is 0.71 V at most at -20 C (0.8 V allowed).
+[r "R23" "100k" "+3V3" "BTN_SENSE"]
+[part "D16" "Device:D" "BAS16HT1G 100V 0.2A" "Diode_SMD:D_SOD-323" #["2" "BTN_SENSE" "1" "WAKE_BTN"]]
 [part "Q9" "Transistor_FET:BSS138" "BSS138 (S1 plug-in wake)" "Package_TO_SOT_SMD:SOT-23"
   #["1" "WAKE_G" "2" "B_NEG" "3" "AFE_TS2_WAKE"]]
 [cfp "C18" "100n 35V" C0603 "PACK_CHG" "WAKE_AC"]
@@ -206,7 +209,8 @@
 [r "R26" "4.7k" "+3V3" "I2C_SDA"]
 [r "R27" "4.7k" "+3V3" "I2C_SCL"]
 [r "R28" "10k"  "+3V3" "AFE_ALERT"]
-[r "R29" "10k"  "AFE_RST_SHUT" "GND"]
+;; 4.7k: RP2350 A2 inputs leak about 120 uA upwards mid-level (erratum E9), and need 8.2k or less to be held low
+[r "R29" "4.7k" "AFE_RST_SHUT" "GND"]
 
 
 ;; ============================================================================
@@ -215,7 +219,7 @@
 
 [part "U3" "hart_bms:RP2350A" "RP2350A" "Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm"
   #["1"  "+3V3" "11" "+3V3" "20" "+3V3" "30" "+3V3" "38" "+3V3" "45" "+3V3"
-    "44" "+3V3" "53" "+3V3" "54" "+3V3" "46" "+3V3" "49" "+3V3"
+    "44" "+3V3" "53" "+3V3" "54" "+3V3" "46" "VREG_AVDD" "49" "+3V3"
     "48" "VREG_LX" "50" "+1V1" "47" "GND"
     "6"  "+1V1" "23" "+1V1" "39" "+1V1" "61" "GND"
     "21" "XTAL_XIN" "22" "XTAL_XOUT" "26" "MCU_RUN"
@@ -231,16 +235,22 @@
     "37" "BTN_SENSE"
     "40" "CHG_IBAT_ADC"]]
 
-;; Internal 1.1 V core buck regulator (RP2350 datasheet: 3.3 uH + 22 uF)
-[part "L2" "Device:L" "3.3u 1A (core buck)" "Inductor_SMD:L_0805_2012Metric" #["1" "VREG_LX" "2" "+1V1"]]
-[cfp "C19" "22u 6.3V" C0603 "+1V1" "GND"]
+;; Core regulator from the RP2350 datasheet, 6.3.8 and figure 25: COUT 4.7 uF +-20 % (not more), CIN at least 4.7 uF left at 3.3 V, a second
+;; 4.7 uF at DVDD pin 23, VREG_AVDD through 33 Ohm and 4.7 uF, and a coil marked for polarity, dot at the output.
+;; Layout: figure 26. CIN, COUT and the coil on the chip's side, short loops, no copper under the coil.
+[part "L2" "Device:L" "AOTA-B201610S3R3-101-T 3.3u (dot at +1V1)" "hart_bms:L_Abracon_AOTA-B201610" #["1" "VREG_LX" "2" "+1V1"]]
+[cfp "C19" "4.7u 10V 10% X7R (COUT, at pins 47/48)" C0603 "+1V1" "GND"]
 [c   "C20" "100n" "+1V1" "GND"]
 [c   "C21" "100n" "+1V1" "GND"]
 [c   "C22" "100n" "+1V1" "GND"]
 [flag "PF6" "+1V1"]
 
-;; +3V3 MCU decoupling (VREG_VIN 1 uF + per-bank 100 nF)
-[c "C23" "1u"   "+3V3" "GND"]
+;; +3V3 MCU decoupling (CIN + per-bank 100 nF)
+[cfp "C23" "10u 10V X5R (CIN, at pins 49/47)" C0603 "+3V3" "GND"]
+[c   "C59" "4.7u 6.3V (at pin 23)" "+1V1" "GND"]
+[r   "R57" "33" "+3V3" "VREG_AVDD"]
+[c   "C58" "4.7u 6.3V" "VREG_AVDD" "GND"]
+[flag "PF11" "VREG_AVDD"]
 [c "C24" "100n" "+3V3" "GND"]
 [c "C25" "100n" "+3V3" "GND"]
 [c "C26" "100n" "+3V3" "GND"]
@@ -341,8 +351,9 @@
 [r   "R40" "10" "CHG_REGN" "CHG_VDDA"]
 [cfp "C43" "1u 16V" C0603 "CHG_VDDA" "GND"]
 
-;; ILIM_HIZ: V = 1.0 + 40 * 2.0 A * 0.010 = 1.80 V -> 232k / 100k from 6 V VDDA (1.807 V = 2.02 A)
-[r "R41" "232k" "CHG_VDDA" "CHG_ILIM"]
+;; ILIM_HIZ: V = 1.0 + 40 * I * 0.010 from VDDA, which TI allows to be 5.7 to 6.3 V: 249k / 100k gives 1.58 to 2.01 A,
+;; plus resistor and chip tolerance. nogn's charge switch may trip from 2.31 A.
+[r "R41" "249k" "CHG_VDDA" "CHG_ILIM"]
 [r "R42" "100k" "CHG_ILIM" "GND"]
 
 ;; CELL_BATPRESZ: 55% of VDDA = 3S setting -> 82k / 100k (54.95%)
@@ -381,17 +392,19 @@
 [c "C50" "47n 25V" "CHG_BTST1" "CHG_SW1"]
 [c "C51" "47n 25V" "CHG_BTST2" "CHG_SW2"]
 
-;; Output filter + RSR 10 mOhm charge sense + BATFET P-FET -> VBAT_OUT
+;; Output filter, BATFET Q7, then the RSR 10 mOhm charge sense -> VBAT_OUT, in TI's order (SLUSD83C Figure 10-1). SRN is
+;; also the chip's battery voltage reading, so R50 has to sit on the battery side of Q7: on the system side the chip takes
+;; its own output for the battery, and leaves the 384 mA precharge clamp early on an empty pack.
 [cfp "C52" "22u 25V" C0805 "CHG_VSYS" "GND"]
 [cfp "C53" "22u 25V" C0805 "CHG_VSYS" "GND"]
-[rfp "R50" "10m 1% 1W (RSR)" R1206 "CHG_VSYS" "CHG_SRN"]
-[r "R51" "10" "CHG_VSYS" "CHG_SRP_PIN"]
-[r "R52" "10" "CHG_SRN"  "CHG_SRN_PIN"]
+[rfp "R50" "10m 1% 1W (RSR)" R1206 "CHG_BAT" "VBAT_OUT"]
+[r "R51" "10" "CHG_BAT"  "CHG_SRP_PIN"]
+[r "R52" "10" "VBAT_OUT" "CHG_SRN_PIN"]
 [c "C54" "100n 25V" "CHG_SRP_PIN" "CHG_SRN_PIN"]
 [c "C55" "100n 25V" "CHG_SRP_PIN" "GND"]
 [c "C56" "100n 25V" "CHG_SRN_PIN" "GND"]
 [part "Q7" "Transistor_FET:AO3401A" "AO3401A 30V 4A P-FET (BATFET)" "Package_TO_SOT_SMD:SOT-23"
-  #["1" "CHG_BATDRV" "2" "CHG_SRN" "3" "VBAT_OUT"]]
+  #["1" "CHG_BATDRV" "2" "CHG_VSYS" "3" "CHG_BAT"]]
 
 
 ;; ============================================================================
@@ -416,15 +429,15 @@
   #["CHG_VBUS_F"  6.3 "R37.2" "Q3.5" "C38.1" "C39.1"]
   #["CHG_SW1"     5.0 "Q3.1" "Q3.2" "Q3.3" "Q4.5" "L1.1"]
   #["CHG_SW2"     5.0 "L1.2" "Q5.5" "Q6.1" "Q6.2" "Q6.3"]
-  #["CHG_VSYS"    3.0 "Q6.5" "R50.1" "C52.1" "C53.1"]
-  #["CHG_SRN"     3.0 "R50.2" "Q7.2"]
+  #["CHG_VSYS"    3.0 "Q6.5" "Q7.2" "C52.1" "C53.1"]
+  #["CHG_BAT"     3.0 "Q7.3" "R50.1"]
   #["SFH_HTR"     3.0 "F5.3" "Q8.5"]
 ]]
 ;; Looked at: gates, sense taps behind 0.5 A fuses, logic, small supplies.
 [let not-power #[
   "+1V1" "+3V3" "AFE_BREG" "AFE_REGIN" "AFE_TS1" "AFE_TS2_WAKE" "B1_F" "B2_F" "B3_F" "BOOTSEL_BTN" "BREG_COL"
   "CHG_BATDRV" "CHG_G" "CHG_HIDRV1" "CHG_HIDRV2" "CHG_LODRV1" "CHG_LODRV2" "DSG_G" "EXT_SCL" "EXT_SDA_HDQ" "FUSE_GATE"
-  "MCU_RUN" "PACK_HDQ" "SWCLK" "SWDIO" "TAP_B1" "TAP_B2" "TAP_B3" "VREG_LX" "WAKE_G"
+  "MCU_RUN" "PACK_HDQ" "SWCLK" "SWDIO" "TAP_B1" "TAP_B2" "TAP_B3" "VREG_AVDD" "VREG_LX" "WAKE_G"
 ]]
 
 ;; Resistors and capacitors that set a limit or a delay, for whoever checks this board: reference, what it sets. A wrong
@@ -438,9 +451,11 @@
   #["R20" "PACK pin current below B-"] #["R21" "LD pin, same"]
   #["R56" "how far PACK and LD go below B-"] #["C57" "same, for the length of the dip"]
   #["R37" "charger's input current reading"] #["R50" "charge current reading"]
-  #["R41" "charger's input current limit, 2.02 A"] #["R42" "same"]
+  #["R41" "charger's input current limit, 2.01 A at most before tolerances"] #["R42" "same"]
   #["R43" "charger's cell count, and so its start-up voltage: 3S"] #["R44" "same"]
-  #["R45" "charger's inductor setting"]
+  #["R45" "charger's inductor setting, has to match L1"] #["L1" "same"]
+  #["R7" "balancing current"] #["R8" "same"] #["R9" "same"] #["R10" "same"] #["C10" "FET drive supply"]
+  #["R23" "button reads low"] #["R29" "AFE isn't switched off by a floating pin"]
   #["C18" "how long a plug-in wakes the pack"] #["R24" "same"] #["R25" "same"]
 ]]
 

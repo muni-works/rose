@@ -67,8 +67,8 @@
 
   (symbol "BQ7718" (exclude_from_sim no) (in_bom yes) (on_board yes)
     (property "Reference" "U" (at 0 11.43 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "BQ771806DPJR" (at 0 -11.43 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "Package_SON:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Value" "BQ771800DPJR" (at 0 -11.43 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "hart_bms:TI_DPJ0008A_WSON-8-1EP_4x3mm_P0.65mm" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "https://www.ti.com/lit/ds/symlink/bq7718.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (symbol "BQ7718_0_1"
       (rectangle (start -7.62 10.16) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background)))
@@ -82,6 +82,7 @@
       (pin input line (at -10.16 -5.08 0) (length 2.54) (name "V1" (effects (font (size 1.0 1.0)))) (number "6" (effects (font (size 1.0 1.0)))))
       (pin power_in line (at -10.16 -7.62 0) (length 2.54) (name "VSS" (effects (font (size 1.0 1.0)))) (number "7" (effects (font (size 1.0 1.0)))))
       (pin output line (at 10.16 0.00 180) (length 2.54) (name "OUT" (effects (font (size 1.0 1.0)))) (number "8" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 10.16 -7.62 180) (length 2.54) (name "PAD" (effects (font (size 1.0 1.0)))) (number "9" (effects (font (size 1.0 1.0)))))
     )
   )
 

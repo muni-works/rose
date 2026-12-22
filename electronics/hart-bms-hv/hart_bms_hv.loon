@@ -125,7 +125,7 @@
 
 ;; BAT supply filter + charge pump. REGIN comes from the 5 V buck below (REG1 = 3.3 V needs REGIN of 4.1 V or more; REG2 unused).
 ;; D7 holds BAT up while the stack sags in a short (SLUSE13B section 17).
-[part "D7"  "Device:D" "BAS21 200V 0.2A (BAT hold-up)" "Diode_SMD:D_SOD-323" #["2" "B_FUSED" "1" "AFE_BAT_D"]]
+[part "D7"  "Device:D" "BAS21HT1G 250V 0.2A (BAT hold-up)" "Diode_SMD:D_SOD-323" #["2" "B_FUSED" "1" "AFE_BAT_D"]]
 [rfp "R23" "100" R0805 "AFE_BAT_D" "AFE_BAT"]
 [cfp "C22" "1u 100V" C0805 "AFE_BAT" "B_NEG"]
 [cfp "C23" "470n 25V" C0603 "AFE_CP1" "AFE_BAT"]
@@ -183,9 +183,9 @@
 ;; turn the FETs off, so LD has to follow P+ down. The three diodes must be the same part.
 [r "R102" "47k" "+3V3" "NEG_CLAMP"]
 [c "C74" "1u 10V" "NEG_CLAMP" "B_NEG"]
-[part "D33" "Device:D" "BAS21 200V 0.2A (clamp bias)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "B_NEG"]]
-[part "D31" "Device:D" "BAS21 200V 0.2A (PACK below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_PACK"]]
-[part "D32" "Device:D" "BAS21 200V 0.2A (LD below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_LD"]]
+[part "D33" "Device:D" "BAS21HT1G 250V 0.2A (clamp bias)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "B_NEG"]]
+[part "D31" "Device:D" "BAS21HT1G 250V 0.2A (PACK below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_PACK"]]
+[part "D32" "Device:D" "BAS21HT1G 250V 0.2A (LD below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_LD"]]
 
 ;; ============================================================================
 ;; 3. LEVEL-2 HARDWARE OVP: TI BQ7721603PWR (4.30 V, 2 s, active-high 6 V outputs)
@@ -214,9 +214,12 @@
     "12" "SEC_V7" "11" "SEC_V8" "10" "SEC_V9" "9" "SEC_V10" "8" "SEC_V11" "7" "SEC_V12"
     "6" "SEC_V12" "5" "SEC_V12" "4" "SEC_V12" "3" "SEC_V12"]]
 [r "R73" "10k" "SEC_TS" "B_NEG"]
-;; COUT drives 6 V or more when tripped: halve it for the AFE (5.5 V max) and the RP2350
+;; COUT drives 6 V or more when tripped: halve it for the AFE (5.5 V max). TI gives the 6 V at 100 uA only, so nothing
+;; stronger may hang on it: the RP2350 sees it through Q25's gate, low = tripped, and can't hold the AFE's pin either way.
 [r "R74" "22k" "SEC_COUT" "SEC_OVP_TRIP"]
 [r "R75" "22k" "SEC_OVP_TRIP" "B_NEG"]
+[part "Q25" "Transistor_FET:Q_NMOS_GSD" "2N7002 (backup trip to MCU)" "Package_TO_SOT_SMD:SOT-23" #["1" "SEC_COUT" "2" "B_NEG" "3" "SEC_TRIP_N"]]
+[r "R104" "10k" "+3V3" "SEC_TRIP_N"]
 
 ;; ============================================================================
 ;; 4. HIGH-SIDE 100 V BACK-TO-BACK MOSFET BANK (2+2 PRO / 4+4 MAX) + PDSG
@@ -268,7 +271,7 @@
     [part ql "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (latch off)" SOT23 #["1" off "2" drv "3" src]]
     [r rb "100k" drv off]
     [r rp "470k" off pd]
-    [part dl "Device:D" "BAS21 200V 0.2A" D323 #["2" pd "1" "LAT_N"]]
+    [part dl "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" pd "1" "LAT_N"]]
     [part dz "Device:D_Zener" zv zf #["1" pin "2" "B_NEG"]]]]]
 [gate "AFE_CHG" "AFE_CHG" "CHG_DRV" "CHG_GB" "B_FUSED"  "CHG_OFF" "CHG_PD" "R77" "4.7k" "D13" "Q11" "Q13" "R79" "R81" "D15" "D17" "BZX384-C75 75V (AFE pin clamp)" D323]
 [gate "AFE_DSG" "DSG_SW"  "DSG_DRV" "DSG_GB" "PACK_POS" "DSG_OFF" "DSG_PD" "R78" "1k" "D14" "Q12" "Q14" "R80" "R82" "D16" "D18" "SMF60A 60V 200W TVS (AFE_DSG clamp)" "Diode_SMD:D_SMF"]
@@ -280,7 +283,7 @@
 [part "Q22" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (Q21 off)" SOT23 #["1" "DSG_SWB" "2" "AFE_DSG" "3" "DSG_SWG"]]
 [r "R100" "100k" "AFE_DSG" "DSG_SWB"]
 [r "R101" "470k" "DSG_SWB" "DSG_SWPD"]
-[part "D30" "Device:D" "BAS21 200V 0.2A" D323 #["2" "DSG_SWPD" "1" "LAT_N"]]
+[part "D30" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "DSG_SWPD" "1" "LAT_N"]]
 
 ;; ---- Backup overvoltage latch. U2 COUT (6 V, 2 s after a cell passes 4.30 V) turns Q15 on; Q15 and Q16 then hold each
 ;; other on from B_FUSED, so it needs neither the AFE nor the MCU. It opens BOTH banks: with only the charge bank off,
@@ -294,11 +297,14 @@
 [part "Q16" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP" SOT23 #["1" "LAT_PB" "2" "B_FUSED" "3" "LAT_HOLD"]]
 [r "R85" "100k" "B_FUSED" "LAT_PB"]
 [r "R86" "470k" "LAT_PB" "LAT_PD"]
-[part "D20" "Device:D" "BAS21 200V 0.2A" D323 #["2" "LAT_PD" "1" "LAT_N"]]
+[part "D20" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "LAT_PD" "1" "LAT_N"]]
 [r "R87" "470k" "LAT_HOLD" "LAT_B"]
-;; latch state to the RP2350: 3.0 V at 50.4 V, 2.2 V at 36 V
-[r "R88" "470k" "LAT_HOLD" "LAT_SENSE"]
-[r "R89" "30k"  "LAT_SENSE" "B_NEG"]
+;; Latch state to the RP2350, low = latched. Q24 pulls hard, so erratum E9 can't hold the pin. Its gate gets 5.3 V at 30 V
+;; and 14.5 V at the 82.4 V clamp (20 V allowed).
+[r "R88" "470k" "LAT_HOLD" "LAT_G"]
+[r "R89" "100k" "LAT_G" "B_NEG"]
+[part "Q24" "Transistor_FET:Q_NMOS_GSD" "2N7002 (latch state)" SOT23 #["1" "LAT_G" "2" "B_NEG" "3" "LAT_SENSE_N"]]
+[r "R103" "10k" "+3V3" "LAT_SENSE_N"]
 [part "TP4" "Connector:TestPoint" "OVP latch clear" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "LAT_B"]]
 [part "TP5" "Connector:TestPoint" "B- (latch clear)" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "B_NEG"]]
 
@@ -333,11 +339,13 @@
 [r "R41" "4.7k" "+3V3" "I2C_SDA"]
 [r "R42" "4.7k" "+3V3" "I2C_SCL"]
 [r "R43" "10k"  "+3V3" "AFE_ALERT"]
-[r "R44" "10k"  "AFE_RST_SHUT" "B_NEG"]
+;; RP2350 A2 inputs leak about 120 uA upwards mid-level (erratum E9): whatever holds one low has to be 8.2k or less.
+;; Every such pin is listed in PROTECTION_REVIEW.md, "Processor inputs".
+[r "R44" "4.7k" "AFE_RST_SHUT" "B_NEG"]
 
 [part "U3" "hart_bms:RP2350A" "RP2350A" "Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm"
   #["1"  "+3V3" "11" "+3V3" "20" "+3V3" "30" "+3V3" "38" "+3V3" "45" "+3V3"
-    "44" "+3V3" "53" "+3V3" "54" "+3V3" "46" "+3V3" "49" "+3V3"
+    "44" "+3V3" "53" "+3V3" "54" "+3V3" "46" "VREG_AVDD" "49" "+3V3"
     "48" "VREG_LX" "50" "+1V1" "47" "B_NEG"
     "6"  "+1V1" "23" "+1V1" "39" "+1V1" "61" "B_NEG"
     "21" "XTAL_XIN" "22" "XTAL_XOUT" "26" "MCU_RUN"
@@ -346,18 +354,25 @@
     "2"  "I2C_SDA"      "3"  "I2C_SCL"
     "4"  "CAN_TX"       "5"  "CAN_RX"
     "7"  "AFE_ALERT"    "8"  "AFE_RST_SHUT"
-    "9"  "S3_DFETOFF"   "10" "SEC_OVP_TRIP"
+    "9"  "S3_DFETOFF"   "10" "SEC_TRIP_N"
     "33" "LED_SOC1"     "34" "LED_SOC2"
     "35" "LED_SOC3"     "36" "LED_SOC4"
-    "37" "BTN_SENSE"    "12" "LAT_SENSE"    "13" "CAN_PWR_EN"]]
+    "37" "BTN_SENSE"    "12" "LAT_SENSE_N"    "13" "CAN_PWR_EN"]]
 
-;; RP2350A support: internal 1.1 V core buck, +1V1/+3V3 decoupling, 12 MHz crystal, SWD
-[part "L1" "Device:L" "3.3u 1A (core buck)" "Inductor_SMD:L_0805_2012Metric" #["1" "VREG_LX" "2" "+1V1"]]
-[cfp "C36" "22u 6.3V" C0603 "+1V1" "B_NEG"]
+;; RP2350A support: core regulator, decoupling, 12 MHz crystal, SWD
+;; Core regulator from the RP2350 datasheet, 6.3.8 and figure 25: COUT 4.7 uF +-20 % (not more), CIN at least 4.7 uF left at 3.3 V, a second
+;; 4.7 uF at DVDD pin 23, VREG_AVDD through 33 Ohm and 4.7 uF, and a coil marked for polarity, dot at the output.
+;; Layout: figure 26. CIN, COUT and the coil on the chip's side, short loops, no copper under the coil.
+[part "L1" "Device:L" "AOTA-B201610S3R3-101-T 3.3u (dot at +1V1)" "hart_bms:L_Abracon_AOTA-B201610" #["1" "VREG_LX" "2" "+1V1"]]
+[cfp "C36" "4.7u 10V 10% X7R (COUT, at pins 47/48)" C0603 "+1V1" "B_NEG"]
 [c   "C37" "100n" "+1V1" "B_NEG"]
 [c   "C38" "100n" "+1V1" "B_NEG"]
 [c   "C39" "100n" "+1V1" "B_NEG"]
-[c   "C40" "1u"   "+3V3" "B_NEG"]
+[cfp "C40" "10u 10V X5R (CIN, at pins 49/47)" C0603 "+3V3" "B_NEG"]
+[c   "C76" "4.7u 6.3V (at pin 23)" "+1V1" "B_NEG"]
+[r   "R105" "33" "+3V3" "VREG_AVDD"]
+[c   "C75" "4.7u 6.3V" "VREG_AVDD" "B_NEG"]
+[flag "PF12" "VREG_AVDD"]
 [c   "C41" "100n" "+3V3" "B_NEG"]
 [c   "C42" "100n" "+3V3" "B_NEG"]
 [c   "C43" "100n" "+3V3" "B_NEG"]
@@ -377,7 +392,10 @@
 ;; Tactile button SW1 (wake TS2 + MCU BTN_SENSE) + 4-LED SoC edge bar + 6-pin SWD pogo pads
 [part "SW1" "Switch:SW_Push" "B3U-1000P Wake/SoC/Ship" "Button_Switch_SMD:SW_SPST_B3U-1000P" #["1" "WAKE_BTN" "2" "B_NEG"]]
 [r "R45" "1k"  "AFE_TS2_WAKE" "WAKE_BTN"]
-[r "R46" "10k" "WAKE_BTN" "BTN_SENSE"]
+;; D34 lets the button pull BTN_SENSE low and passes nothing the other way: asleep, the AFE holds TS2 up through 4.6 MOhm
+;; only, so 1 uA into an unpowered RP2350A would wake the pack. Low is 0.71 V at most at -20 C (0.8 V allowed).
+[r "R46" "100k" "+3V3" "BTN_SENSE"]
+[part "D34" "Device:D" "BAS16HT1G 100V 0.2A" "Diode_SMD:D_SOD-323" #["2" "BTN_SENSE" "1" "WAKE_BTN"]]
 
 [r "R47" "1k" "LED_SOC1" "LED1_R"]
 [r "R48" "1k" "LED_SOC2" "LED2_R"]
@@ -402,7 +420,7 @@
 [c "C69" "100n" "+5V" "CAN_PG"]
 [r "R96" "10k" "CAN_PG" "CAN_PGD"]
 [part "Q18" "Transistor_FET:Q_NMOS_GSD" "2N7002 (CAN supply on)" SOT23 #["1" "CAN_PWR_EN" "2" "B_NEG" "3" "CAN_PGD"]]
-[r "R97" "100k" "CAN_PWR_EN" "B_NEG"]
+[r "R97" "4.7k" "CAN_PWR_EN" "B_NEG"]
 [part "U5" "Interface_CAN_LIN:ISOW1044" "ISOW1044DFMR 5kV CAN + supply" "hart_bms_hv:TI_DFM0020A_SOIC-20W_8.1mm"
   #["1" "+3V3" "2" "B_NEG" "3" "CAN_TX" "4" "B_NEG" "5" "CAN_RX" "6" "B_NEG" "9" "+5V_CAN" "10" "B_NEG"
     "11" "CAN_GND" "12" "+5V_ISO" "13" "+5V_ISO" "15" "CAN_GND" "16" "CAN_GND" "17" "CAN_GND"
@@ -424,7 +442,7 @@
 ;; If the P- contact opens first, S3 rises to pack voltage. Q23 then turns off (its gate sits at +3.3 V), so nothing flows
 ;; into +3.3 V, which a sleeping board couldn't use up. Plugged in, Q23 is on and S3 pulls the pin low. R98 and D24 are backup.
 [r "R53" "100k"  "+3V3" "S3_DFETOFF"]
-[r "R98" "10k"  "S3_PIN" "S3_Q"]
+[r "R98" "4.7k" "S3_PIN" "S3_Q"]
 [part "Q23" "Transistor_FET:Q_NMOS_GSD" "BSS123 100V 0.17A (S3 cut-off)" SOT23 #["1" "+3V3" "2" "S3_DFETOFF" "3" "S3_Q"]]
 [part "D24" "Diode:BAT54S" "BAT54S (S3 clamp)" SOT23 #["1" "B_NEG" "2" "+3V3" "3" "S3_DFETOFF"]]
 
@@ -471,7 +489,7 @@
   "+1V1" "+3V3" "AFE_TS1" "AFE_TS3" "CAN_GND" "CAN_H" "CAN_L" "CAN_PG" "CAN_PGD" "CAN_PWR_EN" "CHG_G1" "CHG_G2"
   "CHG_G3" "CHG_G4" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "LAT_B" "LAT_HOLD" "LAT_N" "LAT_PB" "MCU_RUN" "PDSG_G"
   "QSPI_SS" "S3_DFETOFF" "S3_PIN" "S3_Q" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
-  "TAP_7" "TAP_8" "TAP_9" "VREG_LX"
+  "TAP_7" "TAP_8" "TAP_9" "VREG_AVDD" "VREG_LX"
   "AFE_DSG" "CHG_DRV" "CHG_GB" "CHG_OFF" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_SW" "DSG_SWB" "DSG_SWG"
 ]]
 [map [fn [n] [EcadInClass n "KELVIN"]] #["SH2_P" "SH2_N" "SH3_P" "SH3_N" "AFE_SRP" "AFE_SRN"]]
@@ -491,7 +509,8 @@
   #["R74" "COUT divider: CFETOFF allows 6 V"] #["R75" "same"]
   #["R83" "overvoltage latch: trip level and delay"] #["R84" "same"] #["C60" "same"]
   #["R85" "overvoltage latch: holding on"] #["R86" "same"] #["R87" "same"]
-  #["R88" "latch voltage at the RP2350, 5 V at most"] #["R89" "same"]
+  #["R88" "latch reading: Q24's gate, 20 V at most"] #["R89" "same"]
+  #["R46" "button reads low"] #["R44" "AFE isn't switched off by a floating pin"]
   #["R40" "precharge current"]
   #["R91" "5 V buck's on-time"] #["R92" "5 V buck's output"] #["R93" "same"] #["R90" "buck's input spikes"]
   #["R98" "current from S3 into the board"] #["R53" "S3 reads unplugged when open"]

@@ -13,4 +13,13 @@ imbalance can blow the pack fuse for good. The charge line also needs its fuse.
 OVERCURRENT, UNDERVOLTAGE and SHORT-CIRCUIT trips are in the firmware library but
 have only been tested against a simulated chip. They have to pass on hardware.
 
+WRONG PARTS AND WIRING on the board in this package, fixed only in the loon: the
+backup overvoltage chip's land is the wrong size, the charger measures its own
+output instead of the battery, the button line can wake the pack or stop it
+shutting down, the processor's core supply has the wrong capacitors and coil, and
+the PACK and LD pins of the BQ76952 go below their limit in a short.
+
+STILL OPEN: Q7 gets too hot charging an empty pack, and the charger's battery
+pins may go below ground in a short.
+
 Details: electronics/hart-bms-lv/fab/FAB_README.md
