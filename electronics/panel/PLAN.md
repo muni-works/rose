@@ -74,7 +74,7 @@ With all 100 uF at the input, the worst case would be 5.51 V for about 0.1 ms. C
 
 | Short blinks | On the label | What to do, also on the label | Reasons (nerv's list) |
 |---|---|---|---|
-| 1 | Stop button | Check the plug, release the button, do the press test. Still there: switch off, don't use the robot | press test missing or older than 4 hours, a contact open, R188 shorted, foreign voltage, latch or backup timer test failed |
+| 1 | Stop button | Check the plug, release the button, do the press test. Still there: switch off, don't use the robot | press test missing or older than 4 hours, a contact open, plug loose (brief openings pile up), R188 shorted, foreign voltage, latch or backup timer test failed |
 | 2 | USB cable plugged in | Unplug the USB cable | USB power seen |
 | 3 | Battery | Switch off. Check the battery's charge and temperature before you charge it. Still there: don't use it | too high, too low, too cold, battery warning, breaker tripped, precharge failed |
 | 4 | Brake | Switch off. Check the brake board's two plugs | board silent or unplugged, channel failed, limb diode shorted or open |
