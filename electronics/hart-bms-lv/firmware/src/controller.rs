@@ -19,6 +19,9 @@ pub const CHARGER_WATCHDOG_PERIOD_MS: u32 = 10_000;
 pub const RECONFIGURE_PERIOD_MS: u32 = 1_000;
 /// Times to ask the pack chip about a cut-off in one setup before leaving that for the next one.
 const SETUP_POLL_TRIES: usize = 3;
+/// After the pack chip starts, its FETs stay off this long: the clamp that protects its pins needs up to 8.5 ms.
+/// The board's reset chip already holds the processor for 120 ms; this is the second lock.
+pub const FET_WAIT_MS: u32 = 50;
 /// Every charging condition must hold this long before the charger starts.
 pub const CHARGE_SETTLE_MS: u32 = 1_000;
 
@@ -72,6 +75,9 @@ pub const STOP_REPORT_MS: u32 = 600_000;
 /// its own electronics would otherwise drain the cell below `CELL_REFUSE_MV`.
 pub const CELL_EMPTY_MV: u16 = 2_800;
 pub const CELL_EMPTY_MS: u32 = 10_000;
+/// After the chip cut an empty pack off, with no adapter, the pack switches itself off this soon. It has to beat the
+/// chip's own recovery (3 s at 3.49 V a cell), or a cold pack that recovers would start and stop the head for ever.
+pub const EMPTY_CUT_MS: u32 = 1_000;
 /// A button press between these clears a latched trip or a heat stop, on release. Longer is ship mode.
 pub const RESET_PRESS_MS: (u32, u32) = (30, 3_000);
 /// Undervoltage and discharge overcurrent don't block charging: a charge is how the pack recovers.
@@ -101,7 +107,7 @@ pub struct TickReport {
 }
 
 /// Outside the sensors' range: missing or shorted.
-fn bad_temp(t: i16) -> bool {
+pub(crate) fn bad_temp(t: i16) -> bool {
     !(SENSOR_RANGE_DC.0..=SENSOR_RANGE_DC.1).contains(&t)
 }
 
@@ -140,6 +146,11 @@ pub struct BmsController {
     /// A cell was deeply discharged. Cleared only by a restart.
     cell_refused: bool,
     cell_empty_since: Option<u32>,
+    empty_cut_since: Option<u32>,
+    coldest_dc: i16,
+    /// The pack chip has just started: keep its FETs off for `FET_WAIT_MS`.
+    chip_fresh: bool,
+    fresh_since: Option<u32>,
     /// Since when every reading has said a cell is dead, and the cells then.
     dead_since: Option<(u32, [u16; 3])>,
     /// Since when the cells or FETs, and a sensor, have read wrong.
@@ -181,6 +192,10 @@ impl BmsController {
             cell_low_since: None,
             cell_refused: false,
             cell_empty_since: None,
+            empty_cut_since: None,
+            coldest_dc: 0,
+            chip_fresh: false,
+            fresh_since: None,
             dead_since: None,
             hot_since: None,
             sensor_bad_since: None,
@@ -226,6 +241,9 @@ impl BmsController {
         let r = (1..SETUP_POLL_TRIES).fold(self.afe.poll(bus), |r, _| r.or_else(|_| self.afe.poll(bus)))?;
         self.note_heat_stop(&r);
         self.low_at_setup = self.has_dead_cell(&r.cell_mv);
+        // A chip whose FETs were enabled before has been running since; after a firmware restart the head isn't kept waiting.
+        self.chip_fresh = self.chip_fresh || !self.afe.fets_enabled(bus)?;
+        self.fresh_since = None;
         let hold = self.must_hold_fets();
         self.fets_held = false;
         self.afe.configure(bus, &self.profile, !hold)?;
@@ -238,7 +256,7 @@ impl BmsController {
     }
 
     fn must_hold_fets(&self) -> bool {
-        self.heat.stop().is_some() || self.cell_refused || self.low_at_setup
+        self.heat.stop().is_some() || self.cell_refused || self.low_at_setup || self.chip_fresh
     }
 
     /// Asking the charger for 0 A isn't enough for a dead cell: whenever the charger gets its supply back it feeds a
@@ -360,7 +378,8 @@ impl BmsController {
             && !s.faults.intersects(CHARGE_BLOCKERS)
             && min >= CELL_REFUSE_MV
             && max < stop_mv
-            && (temp.0..=temp.1).contains(&s.temp_dc[0]);
+            && (temp.0..=temp.1).contains(&s.temp_dc[0])
+            && self.coldest_dc >= temp.0;
         if !ok {
             return 0;
         }
@@ -417,7 +436,8 @@ impl BmsController {
             return;
         }
         self.last_wdog_ms = now_ms;
-        if chg.charge(bus, want).is_ok() {
+        let pack_mv = s.map_or(0, |s| s.cell_mv[..self.profile.series_cells as usize].iter().sum());
+        if chg.charge(bus, want, pack_mv).is_ok() {
             self.charging_ma = want;
             return;
         }
@@ -457,7 +477,7 @@ impl BmsController {
             }
             // Hold them off again if this fails: the chip may have taken it all the same.
             self.fets_held = false;
-            self.afe.block_fets(bus, self.cell_refused || self.low_at_setup)?;
+            self.afe.block_fets(bus, self.cell_refused || self.low_at_setup || self.chip_fresh)?;
             // On an error the stop only comes back after a restart, which is the safe side.
             let _ = self.heat.clear(flash);
             self.restarted = Some((reason, now_ms));
@@ -494,6 +514,16 @@ impl BmsController {
         let since = *self.cell_empty_since.get_or_insert(s.tick_ms);
         let wait = if self.has_dead_cell(&s.cell_mv) { DEAD_CELL_OFF_MS } else { CELL_EMPTY_MS };
         s.tick_ms.wrapping_sub(since) >= wait
+    }
+
+    /// Whether the chip cut an empty pack off `EMPTY_CUT_MS` ago, with no adapter. Only the button or a charger brings
+    /// it back then. A cell too low to be merely empty is left to `is_empty_pack`, which has to look at it for longer.
+    fn empty_cut(&mut self, s: &BmsSample, adapter: bool) -> bool {
+        if adapter || !s.faults.intersects(FaultFlags::UVP) || self.has_dead_cell(&s.cell_mv) {
+            self.empty_cut_since = None;
+            return false;
+        }
+        s.tick_ms.wrapping_sub(*self.empty_cut_since.get_or_insert(s.tick_ms)) >= EMPTY_CUT_MS
     }
 
     /// Estimate pack SoC (0..100%) from minimum active cell voltage (3.0..4.15 V on `head`, 3.5..4.15 V on `mini`).
@@ -535,6 +565,10 @@ impl BmsController {
                 return Err(e);
             }
         };
+        self.coldest_dc = reading.coldest_dc;
+        if self.chip_fresh && now_ms.wrapping_sub(*self.fresh_since.get_or_insert(now_ms)) >= FET_WAIT_MS {
+            self.chip_fresh = false;
+        }
         self.note_heat_stop(&reading);
         self.confirm_dead_cell(now_ms, &reading);
         self.hold_heat_stop(now_ms, bus, flash);
@@ -582,7 +616,7 @@ impl BmsController {
         io.set_leds(leds);
 
         let mut ship_mode_entered = false;
-        if self.is_empty_pack(&sample, io.chg_ok()) || action == UiAction::EnterShipMode {
+        if self.is_empty_pack(&sample, io.chg_ok()) || self.empty_cut(&sample, io.chg_ok()) || action == UiAction::EnterShipMode {
             self.afe.enter_ship_mode(bus)?;
             io.set_afe_rst_shut(true);
             ship_mode_entered = true;

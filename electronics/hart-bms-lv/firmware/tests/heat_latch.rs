@@ -372,6 +372,7 @@ fn record_never_runs_out_of_room() {
 fn head_gets_the_cell_temperature_and_knows_if_the_resistance_was_measured() {
     let mut r = booted();
     r.sim.ts1_dk = 2732 + 95;
+    r.sim.leg_dk = [2732 + 95; 2];
     r.run(200);
     assert_eq!((frame(&r).cell_temp_c, frame(&r).rint_updates), (9, 0));
     r.run(1_500);

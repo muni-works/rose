@@ -4,6 +4,7 @@
 //! byte pair per TI SLUSE13B §9.2 and powers `REG1 = 3.3 V` out of reset.
 
 use crate::board::PackProfile;
+use crate::controller::bad_temp;
 use crate::controller::CELL_REFUSE_MV;
 use crate::hal::{BusError, I2cBus};
 use crate::hdq::crc8_smbus;
@@ -30,6 +31,8 @@ pub mod cmd {
     pub const INT_TEMP: u8 = 0x68;
     pub const TS1_TEMP: u8 = 0x70;
     pub const TS3_TEMP: u8 = 0x74;
+    pub const DCHG_TEMP: u8 = 0x78;
+    pub const DDSG_TEMP: u8 = 0x7A;
     pub const FET_STATUS: u8 = 0x7F;
 }
 
@@ -53,7 +56,7 @@ type Setting = (u16, u16, usize);
 /// Every BQ76952 setting this firmware relies on (addresses: SLUUBY2B Table 13-37).
 /// Discharge levels are for the 2 mOhm shunt and the head pack; the parked 2S pack's still need their own review.
 /// A trip latches: SCD clears itself after 5 s and OCD after 3 s, but their latches (SCDL, OCDL) hold the FETs off.
-const fn settings(p: &PackProfile) -> [Setting; 52] {
+const fn settings(p: &PackProfile) -> [Setting; 55] {
     // The chip is left calibrated for 1 mOhm, so it reads twice the real current.
     let ocd3 = if p.max_discharge_ma > 16_384 { -32_768 } else { -2 * p.max_discharge_ma };
     [
@@ -79,6 +82,11 @@ const fn settings(p: &PackProfile) -> [Setting; 52] {
         (0x9243, 30, 1),                // ... for this long, s: the firmware has to confirm a dead cell first
         (0x9304, p.vcell_mode_mask, 2), // VCell Mode
         (0x92FD, 0x07, 1),              // TS1: thermistor, cell temperature
+        // TS2 is the wake-up pin and must never measure: awake, the button's pull-up lifts it to 2.9 V, above what the
+        // chip allows there.
+        (0x92FE, 0x00, 1),
+        (0x9301, if p.series_cells == 3 { 0x07 } else { 0 }, 1), // DCHG and DDSG: thermistors on the two cells
+        (0x9302, if p.series_cells == 3 { 0x07 } else { 0 }, 1), // beside the yaw motor. The chip acts on the hottest
         (0x92FF, 0x0F, 1),              // TS3: thermistor, FET temperature
         (0x9278, (p.cell_ovp_mv as u32 * 10 / 506) as u16, 1), // COV threshold, 50.6 mV steps
         (0x9279, 74, 2),                // COV delay, 0.25 s (the backup waits 4 s)
@@ -127,8 +135,10 @@ pub struct AfeReading {
     pub stack_mv: u16,
     /// Signed CC2 current in mA (positive = charge, negative = discharge; 2 mOhm shunt -> 0.5 mA/LSB scaling).
     pub pack_ma: i32,
-    /// `[middle_cell_ntc_dc, mosfet_ntc_dc]` in 0.1 degC.
+    /// Hottest cell, or the reading of a missing or shorted cell sensor, then the FETs, in 0.1 degC.
     pub temp_dc: [i16; 2],
+    /// Coldest cell, in 0.1 degC.
+    pub coldest_dc: i16,
     /// The chip's own temperature in 0.1 degC.
     pub die_dc: i16,
     /// Decoded `Safety Status A/B/C` bitmask.
@@ -291,7 +301,7 @@ impl Bq76952 {
         self.send_subcmd(bus, if off { subcmd::ALL_FETS_OFF } else { subcmd::ALL_FETS_ON })
     }
 
-    fn fets_enabled<B: I2cBus>(&self, bus: &mut B) -> Result<bool, BusError> {
+    pub fn fets_enabled<B: I2cBus>(&self, bus: &mut B) -> Result<bool, BusError> {
         Ok(self.read_sub(bus, subcmd::MANUFACTURING_STATUS, 2)? & (1 << 4) != 0)
     }
 
@@ -329,9 +339,14 @@ impl Bq76952 {
         let pack_ma = (cc2_raw as i32) / 2;
 
         // Temperatures are reported in 0.1 K -> convert to 0.1 degC by subtracting 2731.5 (~2732).
-        let ts1_dk = self.read_u16(bus, cmd::TS1_TEMP)? as i32;
-        let ts3_dk = self.read_u16(bus, cmd::TS3_TEMP)? as i32;
-        let temp_dc = [(ts1_dk - 2732) as i16, (ts3_dk - 2732) as i16];
+        let mut temp = |r| self.read_u16(bus, r).map(|dk| (dk as i32 - 2732) as i16);
+        let middle = temp(cmd::TS1_TEMP)?;
+        let cells = if self.series_cells >= 3 { [middle, temp(cmd::DCHG_TEMP)?, temp(cmd::DDSG_TEMP)?] } else { [middle; 3] };
+        // A sensor that reads nonsense stands for all of them: nobody knows how hot its cell is.
+        let bad = cells.into_iter().find(|&t| bad_temp(t));
+        let hottest = cells.into_iter().fold(i16::MIN, i16::max);
+        let coldest_dc = cells.into_iter().fold(i16::MAX, i16::min);
+        let temp_dc = [bad.unwrap_or(hottest), temp(cmd::TS3_TEMP)?];
 
         let die_dc = (self.read_u16(bus, cmd::INT_TEMP)? as i32 - 2732) as i16;
 
@@ -345,6 +360,7 @@ impl Bq76952 {
             stack_mv,
             pack_ma,
             temp_dc,
+            coldest_dc,
             die_dc,
             faults,
             heat_stop: decode_heat_stop(sb),
