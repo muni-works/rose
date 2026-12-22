@@ -1,6 +1,6 @@
 # Mini J1 end stop: one coiled spring around the axis (2026-12-22)
 
-**Works on paper with margin, if J1's range moves:** soft ends at −80° and +145° instead of −65° and +175° (proposed). It also needs flat wire and a guide sleeve set off centre. Nothing is drawn, made or measured. No drawing before Cam has chosen J1's motor and the chest.
+**Works on paper with margin, if J1's range moves:** soft ends at −80° and +145° instead of −65° and +175° (accepted by the coordinator and rose, 2026-12-22). It also needs flat wire and a guide sleeve set off centre. Nothing is drawn, made or measured. No drawing before Cam has chosen J1's motor and the chest.
 It replaces the straight springs in [COMPARE.md](COMPARE.md), which don't fit in the chest. The arm still may feel 28 N·m at most and bends at 42.
 
 ## How it works
@@ -44,7 +44,7 @@ The first version kept −65° and +175°. It had only 0.5° left in the worst d
 | −75° / +150° | 2.5 rad/s, 8.5 N·m | needs 38° |
 | **−80° / +145°** | **2.5 rad/s, 8.5 N·m** | **needs 33°, 35° chosen** |
 
-- **What it costs:** J1 stops at +140°. The hand then reaches 84 mm less high than with the arm straight up. Rose has to say whether getting up needs more.
+- **What it costs:** J1 stops at +140°. The hand then reaches 84 mm less high than with the arm straight up. Nothing rose plans needs more: sitting and getting up use hanging arms. If the robot is ever meant to push itself up from the floor, look at it again.
 - **2.2 rad/s and 7 N·m isn't worth it.** Normal arm swing peaks at 2.2 rad/s, so nothing would be left, and a limit 10 % low would clip it. A quick 90° move takes 1.07 s instead of 0.94, so the 1 s sit no longer works. 7 N·m less 10 % is 6.3, exactly what 0.35 kg straight out needs, so J1 could hold it but not lift it.
 - **A lower limit only near the ends** would have to be switched by software during a move, so the same fault can defeat it. Not counted.
 
@@ -74,6 +74,23 @@ Highest values, at ±10 % and dry.
 - **It doesn't find a small crack.** That needs a look at the spring and a replacement after a set number of hits. The arm also needs room to turn that far, so the check only works on the bench or hanging in the support.
 - **If the check fails:** power off, arm hanging, a person inspects it, because a loose piece can jam J1. After that only the rule for work without springs applies ([MINI-BUILD.md](../../build/MINI-BUILD.md), step 0).
 
+## Inspect before the arm moves again
+Power off, arm hanging, a person looks at the spring, its legs, the posts, the lug and the cable band, and turns J1 by hand to feel for play:
+- after any limp fall or hard hit into the stop. **After a hit on the solid end, replace the spring.**
+- **after the robot fell over, or lost power while leaning back more than 10°.** The arm may then have felt up to 32 N·m instead of 26 (calculated to 30° back), or more in a real fall. Check the arm itself for bends too, first at part 4's screw holes.
+- after a failed start-up check.
+
+## The cable across J1
+J1 turns 295° between its solid ends and has no bore, so the wires need a coil. **Best place, on paper: inside the spring's sleeve.** The round part then stays at 122 mm.
+- **How:** the wires lie side by side in a flat band, wound around the 29 mm hub like a clock spring, about 2¼ turns. There is room from 14.5 to 31 mm radius and about 20 mm of height.
+- **It fits up to a band 2.5 mm thick,** with 13 % spare length and about 0.35 m of cable. At 3 mm only 6 % is left.
+- **So it needs thin-walled wire.** 16 AWG with ETFE insulation, M22759/32, is 1.73 mm thick ([NASA parts list](https://nepp.nasa.gov/npsl/Wire/22759/22759_32.htm)). Ordinary silicone wire of that size is about 3 mm. The band is then about 9 mm wide: two 48 V wires, two CAN wires, one bonding wire.
+- **Tightest bend: about 16 mm radius,** 9 times that wire's diameter. Nothing I found says this wire is made for constant bending. **It needs a flex test over the full 295° before anyone relies on it.**
+- **Way in:** through a slot in J1's plate, from about 31 mm radius to beside the motor. **Way out:** through part 2's floor, beside the hub.
+- The sleeve and hub get a smooth plastic lining. No 48 V wire touches metal. The sleeve also keeps a broken spring away from the wires.
+
+**Outside the cover the same band is bigger than first thought:** about 176 mm across at 2 mm thickness and 187 at 3 mm. An earlier estimate of 170 left out the thickness of the wound layers.
+
 ## Would a urethane block do?
 **Not here.** Between lug and post there's room for a block about 44 mm long on each side. Squashed by 45 % it gives 23° of travel, and the stop needs about 30°. The table is for the first ends, −65° and +175°.
 
@@ -86,8 +103,7 @@ Highest values, at ±10 % and dry.
 The arm can take about 1 J, so only the middle row survives, just. The ±25 % is a guess, and a straight-line force is kinder than real urethane. A slipping ring behind it would make it work, but that has to be reset by hand after every fall.
 
 ## Still open
-- **The cable across J1.** Any way that's left makes the round part about 160 to 180 mm across instead of 122. The turning is now 295° instead of 320°.
+- **The cable band inside the sleeve:** flex test, wire choice, and the slot in J1's plate. See above.
 - **Room under J2's shell:** about 8 mm over the J1 screw heads and 12 mm beside them, for a 7.5 mm cable.
 - **Elbow:** bent toward the shoulder it meets the cover at about 120°, or 110° with J2 10° inward (rose, simple shapes). J4 needs a software limit there.
-- **The new ends:** rose agreed to −105° and +215°. −115° at the back still needs a check, and so does the lower top end.
 - J1's plate, posts and side-load limit; who can make the spring, and its price.
