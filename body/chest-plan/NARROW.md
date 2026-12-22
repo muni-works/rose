@@ -5,7 +5,7 @@
 | | Planned |
 |---|---|
 | Torso | **shoulders 65 mm higher, neck plate 85 mm higher,** legs unchanged |
-| Height | **1.06 m** with a 47 mm neck, 1.08 with a 65 mm one (1.01 today). Without the extra 20 mm at the neck plate 1.04 and 1.06 |
+| Height | **1.06 m** with the 47 mm neck Cam picked (1.01 today) |
 | Shoulder motor's face | 78.5 mm from the middle, above the battery |
 | From there to the upper arm's axis | **71 mm** (89 before), same motors. 63 has no tolerance at all (lymb) |
 | Across the shoulders | **about 383 mm** |
@@ -18,7 +18,7 @@
 3. Chest: gas path, cooling air, nerv's board, brake board. Open.
 4. Arm against the body: first result below.
 5. Sitting down and getting up with the new widths: first result below. **It gets worse, the movement needs work.**
-6. **Frame round the shoulder motors: not laid out yet.** The side rails as drawn run straight through the motors' new place.
+6. Frame round the shoulder motors: four posts fit in boxes, tightly, see below.
 
 ## Arm against the body, first result
 Script `narrow.ts`. Simple shapes, no tolerances, hand counted as wide as the forearm. "Limp" is an arm hanging straight down.
@@ -48,7 +48,7 @@ From lymb, calculated, nothing laid out (`arm/study/arm-range/README.md`, #218).
 
 - **Air to the battery: about 11.6 mm.** hart wants at least 10 in every direction, only metal there, no wires, plugs or plastic. That leaves 1.6 for tolerances.
 - **The disc must not be visible** (coordinator). The chest's skin closes over it, 19.5 mm out from the motor's face, with a hole of about 84 mm for the arm. The chest gets about 218 mm wide at the shoulders and stays 188 below. It's about 150 mm deep, so about 8 mm are left in front of and behind the skin's circle for rounding.
-- **The neck plate goes up 20 mm more than the shoulders,** otherwise they look shrugged in the first sketch. The shoulder's top is then about 17 mm above the neck plate, the head's underside at 44. Cam hasn't seen it yet.
+- **The neck plate goes up 20 mm more than the shoulders.** The skin rises to about 30 mm above it at the neck and slopes down to about 16 mm at the arm, without a dip, because Cam said the first sketch looked like a vest. The head's underside is at 47. A nodding head against that skin isn't checked yet.
 - **Loads on the plate** (lymb): 50 N.m of tilting for the first tests, 105 for an unbraked fall from overhead, about 800 N at the lug 50 mm from the axis. Not calculated yet with screws, cable slot and frame.
 - The chest's plate gets a step, 7 mm lower under the ring. Strength not calculated. lymb's own figures assume it's held all round, so with a few posts they don't count.
 - **Posts instead of side rails:** in front of and behind each motor, 43 mm or more forward and back. The motor's body reaches 39.3 mm, its plugs point straight out on opposite sides and may be turned. Screw heads under the ring (42.5 to 65 mm from the axis) have to be flush, further out they're free. The ring's lug, about 55 mm out with 800 N, should sit near a post.
@@ -171,8 +171,40 @@ The motor's own weakness at high speed isn't in there, so the speed limits above
 
 **Shock indicator:** the usual 50 g clips are too long for skul's 30 x 30 x 12 mm (36 to 47 mm). A bare tube fits: Wan-Yo Impact Tube, 2.4 x 19 mm, 50 g +-15 %, -25 to +80 C. It counts for only 2 years, so it's swapped at the service. Not stated: at how many ms the 50 g apply, which directions it feels, and the price. +-15 % is 42 to 58 g, between the hard set-down (33 to 36) and the ring's limit (72 to 78).
 
-## Panel power board (kore, #231)
-34 mm high, up to 37 wide, 13 deep, upright beside nerv, above the battery plug. Not further left than y 58, not above z 231 with its plugs. A 1 mm steel plate between it and the battery plug, wider than the board all round. Air has to be able to rise past it. By my guess the air there reaches 85 C with both blowers stopped. Open (audit): which distance or sheet is enough if a part on it stays hot.
+- Also tried: weight aimed 5 mm further back, 95 sit and 6 fall. With both changes 76 of 84 and 3 falls, and slower on top of the stronger correction 61 of 66 and 3 falls. An even stronger correction makes it fall backward too. Those three runs aren't complete.
+- **Pass mark (coordinator):** no worse than today's body on the same 105 starts, and no fall forward. Next: heavy parts lower or further back. Until then every sit happens under the support.
+
+## Posts round the shoulder motors
+Script `frame_posts.ts`, nominal sizes, no tolerances. The side rails stay up to about z 215, above that four posts carry the shoulder plates and the neck plate.
+
+| Post | Forward | To the side | Closest to |
+|---|---:|---:|---|
+| Left, front | 43 to 51 mm | 54 to 59 mm | motor body 3.8 |
+| Right, front | 43 to 51 | 57.5 to 62 | nerv's edge 1.5, **cuts into the shoulder plate's lower corner, which has to be trimmed there** |
+| Left and right, back | -55 to -43 | 54 to 59 | motor body 3.8, on the right the pack 3.0 |
+
+- **Strength, by hand, 105 N.m of tilting shared by two posts:** the back ones in 6061 131 MPa, factor 1.8. The right front one, 8 x 4.5 mm, would bend in 6061 (243 MPa). **So the front posts are steel.** With the 50 N.m of the first tests aluminium would do.
+- That only holds if the posts are held within about 10 mm of the plate's screws: the neck plate above, and a cross strip from left to right just under the motors. The strip isn't drawn. hart's shield is there too.
+- The shoulder plate tilts 10 degrees and the posts don't, so there are wedges between them, up to about 14 mm thick at the top.
+
+## Panel's power supply (kore, #231)
+A finished module, 53 x 34 x 26.5 mm, in a closed, earthed metal tray with a mineral sheet towards plastic. **Best place so far: upright at the front, left of the middle, above and beside nerv's upper corner:** x 42 to 72, y 6 to 50, z 233 to 294. It isn't under a shoulder motor and not above the battery plug.
+- That leaves 3 to 4 mm around the module's sides for tray and air, and about 0.6 mm to the skin's inside in front. **So the mineral sheet doesn't fit in front as the skin is drawn,** the skin has to come out by about 4 mm there. The small parts, 30 x 25 mm, aren't placed yet.
+- It stays outside nerv's air guide, so its heat never reaches nerv first.
+
+## Chest air when both blowers are dead
+By hand, a rough model, nothing measured. Start at 35 C in the room, 31 W while walking, 6 W after sitting with the motors off, heat soaking out of the shoulder motors included.
+
+| | Hottest air, average | How long over 60 C |
+|---|---:|---|
+| **Sits within a minute, motors off** | **about 55 C** | never |
+| Takes 10 minutes to sit | about 64 C | about 17 min |
+| Keeps walking, the rule fails | about 87 C, up to 95 at the shoulder motors | until someone stops it |
+
+- **So the 85 to 95 C only come if the rule fails.** With the rule the plastic stays under its limit. Close to the shoulder motors it can be up to 20 C hotter, a guess.
+- **Plastic, my pick:** ASA for the chest's skin. Flame-retardant polycarbonate for the shoulder caps, the top and the part in front of the power module. Softening under load by the makers' sheets: [ASA](https://polymaker.com/wp-content/uploads/lana-downloads/PolyLite_ASA_TDS_EN_V5.4.pdf) 100 C, [another ASA](https://cdn.shopify.com/s/files/1/0658/6459/7724/files/TDS_ASA_Filament.pdf) 86, [PC-FR](https://cdn.shopify.com/s/files/1/0672/7306/4714/files/PolyMax_PC_FR_TDS_EN_V5.4.pdf) 107, rated UL94 V-0. No PETG in the chest.
+- **Limits then, with 15 to 20 C of margin:** ASA 70 C for good and 80 for a minute, PC-FR 90 for good.
+- Nothing gets printed for the chest before this is measured. The heated box measures the same case.
 
 ## Rear hatch
 **Condition (kore):** whoever unplugs the USB cable must not be able to reach anything with 48 V, with the battery still plugged in. So the socket sits in the hatch's outer face or has a closed wall behind it. Not laid out.
