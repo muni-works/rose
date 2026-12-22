@@ -51,6 +51,7 @@ Hip pitch, yaw, knee and ankle still have to be swept again with the redrawn fra
 - **Total pack current under 55 A.** Cut motor power as the voltage falls.
 - **Each leg port: 35 A at most.** Limit the leg's torque so that its calculated power stays under 35 A times the measured pack voltage. Reason and cost: [`power/POWER.md`](power/POWER.md).
 - **Whole robot: above 30 A only for 0.3 s at a time.** nerv's input breaker trips above about 32 A, at the earliest after 0.44 s, and then everything drops. If the current stays high longer while getting up, stop rising and lower the load.
+- **Before getting up, check the pack:** it must be able to give 1,560 W for 1 s. That's the calculated need plus 30 % for the legs, with 144 W for electronics and head and 60 W for arms and waist. If it can't, or below 10 °C, stay seated. The voltages for this come from hart.
 - **Ankles:** two motors drive pitch and roll together through rods. As drawn, pitch gets about 0.82 of the motors' torque. This linkage will be redrawn.
 
 ## What the controller must guard, for the whole robot
