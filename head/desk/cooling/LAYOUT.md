@@ -313,3 +313,24 @@ Steps:
 5. Choose "battery swap" on the head. It shuts down and switches the pack off (planned, nothing built). hart's list in `battery/README.md` is the one for users.
 6. Remove the two front spine screws and lift the inside out, opening the fan plug on the way. Lay it on a soft cloth on its side. Tap the pack's button: four LEDs blinking slowly together mean off. Handle the battery plug as live all the same.
 7. Going back: battery plug into its cradle, inside with the fan plug, two front spine screws, neck plug, base, four base screws. Only then turn the head upright.
+
+## Inner frame, mini, second version: battery on four posts above the motor
+
+ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measured. Replaces the seats at z 70 and the slotted cage further up.
+
+- **Battery:** four posts, 9 mm across, top z 92.5, at (-22, +-14) and (4, +-21), 4 mm deep in pockets in hart's housing with 0.4 mm of gap. A wire across a post keeps the pack 4 mm too high, so the bar can't close. Loads from hart: 240 g, 710 N with the doubling, balance point x -13.
+- **Cage:** 40 diamond windows, 8.75 mm square, instead of 19 slots. 44 % open (40.5 % with nothing within 5 mm behind it), gryp needs 40. 12 mm finger: doesn't pass an 8.75 mm square, probe check still to come.
+- **Why not slots:** at 10 N m on the motor they gave 7 mm and 79 MPa across the layers. Now 1.1 mm and 34 at the worst spot.
+- **Windows must not have a corner exactly on one of the cylinder's facet lines,** hence the odd 68.4 degrees.
+
+| Load, 710 N or 10 N m | Give at the posts | Stress, all but the worst 1 in 1000 | Across layers, same |
+|---|---|---|---|
+| motor twist | 1.1 mm | 28 MPa | 11 |
+| side, bumper at z 124 after 1 mm | 1.7 | 35 | 14 |
+| front, same bumper | 0.7 | 11 | 7 |
+| **straight down** | 2.1 | **60, too much** | 19 |
+| side / front without a bumper | 8.5 / 10.9 | 122 / 186, breaks | 66 / 110 |
+
+- **Bumpers are needed:** about 670 N to the front, 400 to the side, onto the shell. Upper half taken as rigid, shell not calculated yet.
+- **Straight down is open:** the plate under the board can only be 4.1 mm thick and sinks 1.9 mm at its edge. Plan: a stop on the base's bars, 1.0 mm below it.
+- **Gaps (file):** motor stop r 24.0, battery legs 1.83, under the board 1.50, base 0.67, holder over 6, shell 0.50 beside the front screw posts, where it's screwed down.

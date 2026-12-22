@@ -1,27 +1,30 @@
-; skul-mini-frame-low.loon -- ROUGH, TRIAL, not approved, do not print. Lower half of the mini's inner frame: motor cage, two rear uprights with the seats for the battery, four ears.
-; Missing: the bar over the battery, board and second-board holders, cable clips, plug cover.
+; skul-mini-frame-low.loon -- ROUGH, TRIAL, not approved, do not print. Lower half of the mini's inner frame: cage round the turn motor with diamond windows, four posts on top that carry the battery, two rear fins, four ears.
+; Missing: the bar over the battery with its bumpers against the shell, board and second-board holders, wire route, plug cover, a stop on the base under the rear plates.
 ; Frame: +x face, +z crown, y = 0 mid-sagittal (mm).
-; The battery comes down from above and stands on two seats at z 70 with a shoulder on the inner side of each leg. Those two seats are the only places where it rests on the frame.
-
 [use skul-lib [union-all]]
-[use skul-mini-motor-cage [bored slot plug-gap plate-holes ear-holes PLUG]]
-
+[use skul-mini-motor-cage [bored plate-holes ear-holes plug-gap PLUG at]]
 [material "pc" 0.25 0.25 0.27 0.0 0.6]
-
-[let SEAT 70.0]
+[let AX 4.0]
 [let box [fn [x0 x1 y0 y1 z0 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
 [let sbox [fn [s x0 x1 y0 y1 z0 z1] [if [> s 0.0] [box x0 x1 y0 y1 z0 z1] [box x0 x1 [- 0.0 y1] [- 0.0 y0] z0 z1]]]]
-; upright under the shoulder, a guide beside it, and a foot to the rear ear, under the board and past the battery leg
-[let upright [fn [s] [union [sbox s -28.0 -20.0 12.0 21.4 42.63 SEAT] [union [sbox s -28.2 -16.6 7.4 14.4 42.71 83.3]
-  [translate -26.0 [* s 17.0] 42.55 [rotate 0 0 [* s 139.5] [translate 0 -3.6 0 [cube 21.6 7.2 3.2]]]]]]]]
-[let ear [fn [s] [translate -42.4 [* s 31.0] 40.0 [cylinder-n 4.2 4.0 48]]]]
-[let AX 4.0]
-[let cyl [fn [r z0 z1] [translate AX 0 z0 [cylinder-n r [- z1 z0] 144]]]]
-[let outer [difference [cyl 24.7 30.0 100.0] [union [union [upright -1.0] [upright 1.0]] [union [ear -1.0] [ear 1.0]]]]]
-; windows as in the motor cage, without the four behind the uprights
-[let cuts [concat [map [fn [k] [slot [+ PLUG [* 18.0 k]]]] #[1 2 3 6 9 10 11 12 13 14 15 16 17 18 19]] [concat #[plug-gap] [concat plate-holes ear-holes]]]]
-[let cage [fold bored [fn [p c] [difference c p]] cuts]]
-[let ear-hole [fn [s] [translate -42.4 [* s 31.0] 39.0 [cylinder-n 1.7 6.0 32]]]]
-[let skul-mini-frame-low [difference [ear-hole -1.0] [difference [ear-hole 1.0] [union cage outer]]]]
-
+[let rod [fn [x y r z0 z1 n] [translate x y z0 [cylinder-n r [- z1 z0] n]]]]
+; gussets on the front ears' arms, cut by the windows like the cage
+[let gusset [fn [s] [at [* s 63.43] [translate 24.6 -5.0 43.0 [cube 5.0 10.0 15.0]]]]]
+[let body [union [union bored [gusset -1.0]] [gusset 1.0]]]
+; four rows of 10 upright diamonds, 8.75 x 8.75 mm (no finger), struts about 2.2 mm. One bar through the middle cuts two opposite windows.
+[let bar [fn [a z] [at a [translate -31.0 0 z [rotate 45 0 0 [translate 0 -4.375 -4.375 [cube 62.0 8.75 8.75]]]]]]]
+[let row [fn [j] [map [fn [i] [bar [+ 68.4 [* 36.0 [+ i [* 0.5 j]]]] [+ 50.4 [* 7.5 j]]]] [range 0 5]]]]
+[let cuts [concat [flatten [map [fn [j] [row j]] [range 0 4]]] [concat #[plug-gap] [concat plate-holes ear-holes]]]]
+[let cage [fold body [fn [p c] [difference c p]] cuts]]
+; rear fin: joined to the cage above and below the windows, 2 mm clear of them between
+[let fin [fn [s] [difference [rod AX 0 27.5 48.0 79.6 144] [sbox s -30.5 -14.0 16.4 20.45 42.71 86.0]]]]
+[let ledge [fn [s] [sbox s -26.8 -14.0 9.0 18.9 83.7 88.27]]]
+; plate from the cage under the board to the rear ear, 1.8 mm clear of the battery leg, 0.6 of the shell post over the ear
+[let plate [fn [s] [difference [rod -42.4 [* s 31.0] 5.3 43.9 46.0 48] [union [union [sbox s -41.5 -29.3 12.0 25.2 40.8 44.9] [sbox s -42.3 -30.0 24.9 31.2 40.77 44.85]] [sbox s -34.0 -12.0 8.4 20.6 42.63 45.0]]]]]
+[let half [fn [s] [union [difference [rod -19.9 [* s 33.1] 12.63 38.0 90.0 90] [union [union [plate s] [fin s]] [ledge s]]] [rod -42.4 [* s 31.0] 4.2 40.0 44.0 48]]]]
+[let outer [difference [rod AX 0 24.7 30.0 100.0 144] [union [half -1.0] [half 1.0]]]]
+[let post [fn [x y] [rod x y 4.5 86.3 92.5 48]]]
+[let posts [union [union [post -22.0 -14.0] [post -22.0 14.0]] [union [post 4.0 -21.0] [post 4.0 21.0]]]]
+[let ear-hole [fn [s] [rod -42.4 [* s 31.0] 1.7 39.0 45.0 32]]]
+[let skul-mini-frame-low [difference [ear-hole -1.0] [difference [ear-hole 1.0] [union [union cage outer] posts]]]]
 [root skul-mini-frame-low "pc"]
