@@ -246,10 +246,13 @@ skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. *
 | Sunk by | Visible | Chin to chest, 35 down | Back of the head to chest, 22.5 back | |
 |---:|---:|---:|---:|---|
 | 0 | 57 | 40.3 | 38.4 | |
-| **10** | 47 | 30.3 | 28.4 | just enough for a finger, 27.8 needed |
+| 10 | 47 | 30.3 | 28.4 | just enough for a finger, 27.8 needed, but the catch ring doesn't fit |
 | 15 | 42 | 25.3 | 23.4 | **too little,** stops would have to be about 31 down and 16 back |
 
 - **Lock with its catch ring (r 35.7): at most 40 mm below the plate's top,** then 5.6 mm or more to the shoulder motors with 15 degrees of lean. At 45 it's 4.1 in the worse case, 5 are needed.
+- **The catch ring decides (gryp, by hand): it needs 24 to 25 mm of height under the lock,** 18 of it travel. Not sunk there are about 27, sunk by 2 to 3 about 25, sunk by 10 only 17. **So this neck stands on the skin, sunk by 3 mm at most.** That needs the ring's lip beside the lock, and the lock isn't drawn yet. With the lip under it, as today, it's 32 and doesn't fit at all.
+- **Everything above the lock leans along:** foot, neck, motor and head (gryp).
+- **The robot gets about 10 mm taller than simulated,** with the turn motor higher as well. By hand the whole body's weight centre rises by less than 2 mm. It goes into the runs with the measured friction.
 - **Foot 77 mm across, sunk 10 and leaning 15 degrees, needs about 88 in the plate and 84 in the skin** (80 and 82 today). That weakens the plate, by scaling to a factor of about 1.6 to 2.1. The latch at r 46 would be 2 mm from the hole's edge. **With the foot at most 70 across below the skin today's 80 stay.**
 - Posts 28 mm or more away, trays 15, coil and cable up to r 15 down to 65 mm.
 
