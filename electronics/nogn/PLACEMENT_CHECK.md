@@ -46,13 +46,13 @@
 | All parts, USB-C charging in | 71 % | 5 parts | **36 of 165** |
 | Without USB-C charging | 67 % | 1 part, barely | **16 of 150** |
 | All parts, board 10 mm longer (95 mm) | about 60 % | 0 | 11 of 165 |
-| Without USB-C charging, 95 mm | about 56 % | 1 part (a coil) | 9 of 150 |
+| Without USB-C charging, 95 mm | about 57 % | 1 part (a coil) | 9 of 150 |
 | **All parts, 48 V and 12 V converter on a second board** | 58 % | 0 | **9 of 147** |
 | The same without USB-C charging | 53 % | 1 part, barely | 6 of 132 |
 
 - **Limits for capacitors:** 2 mm for small ones, 3.5 mm for large ones. A few of the last ones are large storage capacitors that may sit further away, so 0 isn't needed there. In the first two rows it's also the small ones at the chips.
 - **Runs:** first two rows three starts each and the best one continued, the others one start each. Longer runs may gain a little.
-- **From my experience a board like this needs 40 to 50 % free for tracks, vias and power copper [E].** The first two rows leave 29 and 33 %.
+- **Rule of thumb: a board like this needs 40 to 50 % free for tracks, vias and power copper [E].** The first two rows leave 29 and 33 %.
 - **Included:** `U6`/`U7` in their new size, 6-pin fan and sensor plug, three test pads and ground instead of the debug plug, no measuring chip, and space for parts not drawn yet: fan supply, eFuse replacement, two shunts, POWER_EN FET, reset wiring, 0.5 A step, data line, sensor protection, T1 clamp, neck plugs.
 - **Pictures:** [all parts on one board](board/room/with_usbc_charging.png), [48 V on a second board](board/room/second_board.png).
 
@@ -67,7 +67,7 @@
 | Open faults that disappear | `U12`; `C94`; USB-C's 20 V reaching the 12 V rail; 20 V at `U19`, it then sees the 12 V rail only |
 | Open faults that stay | all others, also the live charge contact if `U19` shorts |
 
-**What would move to a second board:** `L11`, `Q44`, `U32`, `U3`, `Q1`, `Q2`, `L1`, `D39`, the hardware latch and their small parts, 70 parts, about 820 mm². It needs roughly 45 × 30 mm. No 48 V would come near the module any more, and the converter's heat neither. In return there's one more plug between the boards: 12 V, ground and about six signals. **Every one of those wires has to mean "off" when it's open.** Not designed.
+**What would move to a second board:** `L11`, `Q44`, `U32`, `U3`, `Q1`, `Q2`, `L1`, `D39`, the hardware latch and their small parts, 73 parts, about 820 mm². It needs roughly 45 × 30 mm. No 48 V would come near the module any more, and the converter's heat neither. In return there's one more plug between the boards: 12 V, ground and about six signals. **Every one of those wires has to mean "off" when it's open.** Not designed.
 
 ## Rules for the new placement
 
