@@ -324,9 +324,8 @@ fn main() {
 
     // HV board: the plane (ground-reference) net is B_NEG. Override with argv[2].
     let gnd_name = args.get(2).map(|s| s.as_str()).unwrap_or("B_NEG");
-    let gnd_net = *name_to_net
-        .get(gnd_name)
-        .unwrap_or_else(|| panic!("plane net {gnd_name:?} not found in {pcb_path}"));
+    // A board without that net has no plane to skip.
+    let gnd_net = name_to_net.get(gnd_name).copied().unwrap_or(usize::MAX);
     println!("Parsed: {} pads, {} segs, {} vias, {} zones", pads.len(), segs.len(), vias.len(), zones.len());
     let n_micro = vias.iter().filter(|v| v.micro).count();
     if n_micro > 0 {

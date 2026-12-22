@@ -1,0 +1,36 @@
+;; vcad repro: `vcad route` emits F.Cu->In1.Cu microvias for plane stitches
+;; even though --blind-vias / --microvia were NOT passed (through-only board).
+;;
+;; Expected: every via in the output is a through via (layers "F.Cu" "B.Cu").
+;; Actual: 4 x `(via micro (at 4.175 5) (size 0.4) (drill 0.2) (layers "F.Cu" "In1.Cu") (net GND))`,
+;;   one per GND pad (vcad builds 2026-12-18 and 2026-12-21 HEAD e6975f823, same output).
+;;   On the full hart_bms_hv.loon the 12-18 build emits 47 of them (B_NEG taps); the 12-21
+;;   build emits 0 there but still 4 here, so the through-only gate is bypassed on some path.
+;;   Likely suspects: plane stitching (`stitch_planes` / `stitch_spans`) or the planned
+;;   microvia fan-out in vcad-ecad-pcb/src/router/auto.rs; `set_through_vias_only` is set
+;;   from RouteOptions at auto.rs:502.
+;;
+;; Run:
+;;   VCAD_KICAD_FOOTPRINTS=<kicad-footprints dir> vcad route microvia_through_only.loon /tmp/mv.kicad_pcb
+;;   grep -c '(via micro' /tmp/mv.kicad_pcb      # expect 0
+
+[let R0603 "Resistor_SMD:R_0603_1608Metric"]
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+[let r [fn [ref a b] [part ref "Device:R" "1k" R0603 #["1" a "2" b]]]]
+
+[r "R1" "GND" "SIG_A"]
+[r "R2" "SIG_A" "GND"]
+[r "R3" "GND" "SIG_B"]
+[r "R4" "SIG_B" "GND"]
+
+;; 20 x 20 mm, 4 layers, 1.6 mm; same rules as hart-bms-hv
+[EcadBoard 0.0 0.0 20.0 20.0 2.0 1.6 4.0]
+[EcadRules 0.09 0.09 0.40 0.20 0.30 0.15]
+[EcadPour "GND" "In1.Cu"]
+
+[EcadPlace "R1"  5.0  5.0 0.0]
+[EcadPlace "R2" 15.0  5.0 0.0]
+[EcadPlace "R3"  5.0 15.0 0.0]
+[EcadPlace "R4" 15.0 15.0 0.0]

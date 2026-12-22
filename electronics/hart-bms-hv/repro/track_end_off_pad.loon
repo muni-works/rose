@@ -1,0 +1,44 @@
+;; vcad repro: `vcad route` ends tracks OFF the target pad copper.
+;;
+;; Board: 4 TOLL FETs (KiCad Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1). Pad "3"
+;; (drain) is a CUSTOM pad: anchor rect 2.9 x 8.7 at (3.8, 0) plus two gr_poly
+;; strips (x 1.45..2.85 / y +-5.05 and x -5.15..-1.45 / y +-4.85, pad frame).
+;; Only net MID (all four drains) needs routing.
+;;
+;; Expected: every track end lies on the real copper of the pad it connects to
+;;   (KiCad connects a track to a pad only when the end point is on the pad).
+;; Actual (vcad builds 2026-12-18 and 2026-12-21, identical output):
+;;   (segment (start 13.8 13.04) (end 13.8 18.44))  Q1 drain at x=13.8 only reaches
+;;       y=12.35 (anchor 8 + 4.35): end is 0.69 mm off the copper. 13.04 sits inside the
+;;       pad's BOUNDING BOX (y 8+5.05), so custom pads look bbox-approximated.
+;;   (segment (start 16.68 4.4) (end 22.62 4.4))   Q1 drain copper ends at x=16.65,
+;;       Q2 drain starts at x=22.65: both ends overshoot the copper (and the bbox) by 0.03 mm.
+;;   Same for Q2->Q3 (30.68 / 36.62) and the Q5 end (18.44 vs 18.45).
+;;
+;; The same off-target ends show up on hart_bms_hv.loon as T-junctions:
+;;   e.g. QSPI_SS end (13.16, 51.13) sits 0.0888 mm from the centreline of the track
+;;   it should join, (18.2,54.19)-(4.7,46.27): two 0.09 mm tracks touch by 0.001 mm and
+;;   the end point is not on that track. Full board, deterministic, about 30 s:
+;;   vcad route electronics/hart-bms-hv/hart_bms_hv.loon out.kicad_pcb  (main @ PR #36 base)
+;;   -> dangling ends on +3V3, +5V_ISO, QSPI_SS / I2C_SCL / I2C_SDA, FET_MID.
+;;
+;; Run:
+;;   VCAD_KICAD_FOOTPRINTS=<kicad-footprints dir> vcad route track_end_off_pad.loon /tmp/te.kicad_pcb
+;; Check (hart's DRC tool, flags every end not on same-net copper):
+;;   rustc --edition 2021 -O -o /tmp/drc_check ../tools/drc_check.rs
+;;   DRC_VERBOSE=1 /tmp/drc_check /tmp/te.kicad_pcb    # expect "Dangling track ends: 0"
+
+[let TOLL "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1"]
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+[part "Q1" "Transistor_FET:Q_NMOS_GSD" "Q" TOLL #["1" "G1" "2" "S1" "3" "MID"]]
+[part "Q2" "Transistor_FET:Q_NMOS_GSD" "Q" TOLL #["1" "G2" "2" "S2" "3" "MID"]]
+[part "Q3" "Transistor_FET:Q_NMOS_GSD" "Q" TOLL #["1" "G3" "2" "S3" "3" "MID"]]
+[part "Q5" "Transistor_FET:Q_NMOS_GSD" "Q" TOLL #["1" "G5" "2" "S5" "3" "MID"]]
+[EcadBoard 0.0 0.0 60.0 30.0 2.0 1.6 4.0]
+[EcadRules 0.09 0.09 0.40 0.20 0.30 0.15]
+[EcadPlace "Q1" 10.0  8.0   0.0]
+[EcadPlace "Q2" 24.0  8.0   0.0]
+[EcadPlace "Q3" 38.0  8.0   0.0]
+[EcadPlace "Q5" 17.6 23.5 180.0]
