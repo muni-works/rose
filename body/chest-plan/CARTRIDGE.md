@@ -44,6 +44,7 @@ Pushing in runs the other way round, and the pack first charges the robot's capa
 | Case side, 118 x 80 | 4.7, 2.1 mm | 6.2, 0.4 mm | 11, 0.2 mm |
 
 - **The walls don't break, but printed ones bend too far:** a seal opens, and there are only 1 to 2 mm around the case. Plastic also gets soft in hot gas. **So every wall that sees gas should be metal, 1.5 to 2 mm.** A 2 mm sheet behind the skin weighs about 80 g.
+- **Around the pack's board the walls are 1.5 mm** (agreed with hart), so 83 x 77 mm are free inside for the 80 x 74 board. 2 mm would leave nothing for insulation. The leads come off on the right, seen from the front, with a clamp within 15 mm of the solder joint.
 - **Not included:** the holes for the two fields, which weaken the skin, and heat.
 - **Latch:** the gas pushes the skin out with 215 N, 430 N doubled. The planned 1 kN covers that.
 - **Seal:** has to stay closed while the skin moves by about 0.4 mm. The two fields must open well before 0.15 bar.

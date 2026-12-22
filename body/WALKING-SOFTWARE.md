@@ -118,6 +118,22 @@ For RobStride motors rose's controller makes the same warning itself from their 
 - **Neck and waist:** neck to straight ahead, waist to the middle, before the sit starts.
 - **If the head is gone, nerv reacts, and it doesn't need the warning for that:** it already sits when the head falls silent. Proposed to nerv: it keeps the drives' last limits and refuses a rise that they don't cover.
 
+## After the pack's warning: what the robot may still draw
+Agreed with hart on 2026-12-22, by hand, whole robot: **900 W for 0.2 s, 630 W over 10 s.** Not below 10 C.
+
+Order: 1. nerv lowers the arms' torque limits to what holding them needs, 2. the arms come down while the robot stands (at most 10 s), 3. it sits.
+
+| Highest of 40 simulated starts, W | Legs | Arms (lymb) | Head and nerv, at most | Sum | Allowed |
+|---|---:|---:|---:|---:|---:|
+| Standing, arms coming down, average | 284 | 185 | 140 | 609 | 630 |
+| Sitting down, worst 0.2 s | 477 | 160 | 140 | 777 | 900 |
+| The same, both arms jam, limits lowered | 477 | 270 | 140 | 887 | 900 |
+| The same, limits **not** lowered | 477 | 540 | 140 | 1,157 | **900, not allowed** |
+
+The middle start needs 119 W for standing. Whether the arms still come down in time with lowered limits is open (lymb).
+
+**Nothing comes back from the motors in a normal sit.** After winding and gear loss it's at most 4 W in any 10 ms, and no leg or arm alone goes below zero. Falls, pushes and a blocked arm aren't covered by that.
+
 ## Heartbeat and timing
 nerv starts the stored squat when the control loop is silent for 50 ms with motors enabled. The head's emergency stop does the same. Someone has to enable the robot again afterwards.
 
