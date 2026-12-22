@@ -63,24 +63,27 @@
 
 
 ;; ==== hot-swap: TPS48111-Q1 breaker into VBUS48, shunt shared with the INA228 ====
-;; RSNS 0.5 mR. IOC 32 A: RIWRN = 11.9 x RSET / (RSNS x IOC) = 74.4k -> 75k (VOS_SET OPEN, as v0.3).
-;; CTMR 33u: tOC = 1.2 V x 33u / 82 uA = 0.48 s (hart's 50 A peaks pass). ISC 80 A instant: RISCP 2.1k.
+;; Rev A3: RSNS 1 mR (WSK25121L000FEA; the 0.5 mR WSK25120L500FEA has no stock; Cam OK 2026-12-22).
+;; IOC 32 A: RIWRN = 11.9 x RSET / (RSNS x IOC) = 37.2k -> 37.4k (31.8 A; was 75k at 0.5 mR; VOS_SET OPEN, as v0.3).
+;; CTMR 33u: tOC = 1.2 V x 33u / 82 uA = 0.48 s (hart's 50 A peaks pass). ISC 80 A instant: SLUSEE5E Eq. 11
+;; RISCP = ISC x RSNS / 15.6 uA - 464 R = 4.66k -> 4.64k (79.6 A; was 2.1k at 0.5 mR).
+;; RIMON halved 4.99k -> 2.49k so IMON keeps its scale: 0.9 x RIMON / RSET x RSNS = 22.4 mV/A (was 22.5 mV/A).
 ;; EN/UVLO: 35.4 V on / 33.3 V off (1.18 V / 1.11 V EN threshold, SLUSEE5E): 470k / 16.2k (12S LiPo safe).
 ;; Rev A2: INP_G (HS_INP_G, MCU PD6) and INP (HS_INP, MCU PC13) are independently sequenced by firmware with 100k
 ;; pull-downs so Q4/R10 precharges VBUS48 cleanly (~40 ms) before Q2/Q3 close, and turns off on short/fault (prevents
 ;; BST UVLO startup stall and 48.8 W continuous R10 burn on a VBUS48 dead short).
 
-[part "RS1" "Device:R_Shunt" "0.5m 4-term (WSK25120L500FEA)" SHUNT
+[part "RS1" "Device:R_Shunt" "1m 4-term (WSK25121L000FEA)" SHUNT
   #["1" "VIN" "4" "VIN_S" "2" "HS_SNSP" "3" "HS_SNSN"]]
-[part "U2" "nerv:TPS48111Q1" "TPS48111QDGXRQ1 (input)" "nerv:TI_DGX0019A_VSSOP-19"
+[part "U2" "nerv:TPS48111Q1" "TPS48111LQDGXRQ1 (input)" "nerv:TI_DGX0019A_VSSOP-19"
   #["20" "VIN" "18" "HS_CSP" "17" "HS_SNSN" "19" "HS_ISCP" "1" "HS_EN" "2" "HS_INP_G" "3" "HS_INP" "4" "HS_FLT_T" "5" "PORT_FLT" "6" "GND" "7" "HS_IMON" "8" "HS_IWRN" "9" "HS_TMR" "10" "HS_DIODE" "11" "HS_PCG" "12" "HS_BST" "13" "VBUS48" "14" "HS_PD" "15" "HS_PU"]]
 [r "R76" "100k (INP_G default off)" "HS_INP_G" "GND"]
 [r "R77" "100k (INP default off)" "HS_INP" "GND"]
 [r "R2" "100 (RSET)" "HS_SNSP" "HS_CSP"]
-[r "R3" "2.1k (RISCP, 80 A)" "HS_SNSP" "HS_ISCP"]
-[r "R4" "75k (RIWRN, 32 A)" "HS_IWRN" "GND"]
+[r "R3" "4.64k (RISCP, 80 A)" "HS_SNSP" "HS_ISCP"]
+[r "R4" "37.4k (RIWRN, 32 A)" "HS_IWRN" "GND"]
 [cfp "C3" "33u 10V (CTMR, 0.48 s)" C0805 "HS_TMR" "GND"]
-[r "R5" "4.99k (RIMON)" "HS_IMON" "GND"]
+[r "R5" "2.49k (RIMON)" "HS_IMON" "GND"]
 [c "C4" "1n" "HS_IMON" "GND"]
 [cfp "C5" "470n 25V (CBST, >20x Q2+Q3 Ciss, 36ms BST start)" C0603 "HS_BST" "VBUS48"]
 [r "R6" "10 (PU)" "HS_PU" "HS_G"]
@@ -93,7 +96,7 @@
   #["1" "Q3_G" "2" "VBUS48" "3" "VIN_S"]]
 [part "Q4" "nerv:NMOS_LFPAK56" "PSMN5R5-100YSF 100V 5.6mR (pre-charge)" LFPAK
   #["4" "HS_PCG" "1" "PC_S" "2" "PC_S" "3" "PC_S" "5" "VIN_S"]]
-[part "R10" "Device:R" "47 2512 pulse (CRCW251247R0FKEGHP)" R2512
+[part "R10" "Device:R" "47 2512 2W pulse (TE CRGP2512F47R; was CRCW251247R0FKEGHP)" R2512
   #["1" "PC_S" "2" "VBUS48"]]
 [part "Q5" "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
   #["1" "HS_DIODE" "3" "HS_DIODE" "2" "GND"]]
@@ -111,6 +114,9 @@
 
 ;; ==== bus monitor, clamp, bulk ====
 ;; INA228 VBUS pin is 85 V abs max: 1k + 75 V 500 mW SOD-123 zener (2-pin: 1=K, 2=A) so 93.6 V TVS clamp cannot reach it.
+;; Rev A3 INA228 cal for RS1 = 1 mR (SBOS938): ADCRANGE = 0 (+/-163.84 mV FS = 164 A; ADCRANGE = 1 is +/-40.96 A and clips
+;; hart's 50 A peaks). CURRENT_LSB = 160 uA (>= 80 A / 2^19), SHUNT_CAL = 13107.2e6 x 160e-6 x 0.001 = 2097 (0x0831).
+;; CURRENT reads to +/-83.9 A. Shunt: 0.9 W at 30 A, 2.5 W / 1.25 J for a 50 A 0.5 s peak (see VALUES.md).
 
 [part "U3" "Sensor_Energy:INA228" "INA228AIDGSR" "Package_SO:VSSOP-10_3x3mm_P0.5mm"
   #["10" "HS_SNSP" "9" "HS_SNSN" "8" "INA_VBUS" "6" "+3V3" "7" "GND" "1" "GND" "2" "GND" "4" "I2C_SDA" "5" "I2C_SCL" "3" "INA_ALERT"]]
@@ -121,7 +127,7 @@
 [r "R15" "10k" "+3V3" "INA_ALERT"]
 [part "D3" "Device:D_TVS" "SMBJ58A (bus)" "Diode_SMD:D_SMB"
   #["1" "VBUS48" "2" "GND"]]
-[part "C7" "Device:C_Polarized" "47u 100V alu (EEE-FK2A470SL)" "Capacitor_SMD:CP_Elec_10x10.5"
+[part "C7" "Device:C_Polarized" "47u 100V alu 10x10.2 (Honor RVT2A470M1010; was EEE-FK2A470SL)" "Capacitor_SMD:CP_Elec_10x10.5"
   #["1" "VBUS48" "2" "GND"]]
 [cfp "C8" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
 [cfp "C9" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
@@ -139,7 +145,7 @@
 [let port [fn [n p u k rsh riwrn riscp]
   #[[part [str "RS" [+ 10 n]] "Device:R_Shunt" rsh SHUNT
        #["1" "VBUS48" "4" [str p "_SH"] "2" [str p "_SNP"] "3" [str p "_SNN"]]]
-    [part u "nerv:TPS48111Q1" "TPS48111QDGXRQ1 (port)" "nerv:TI_DGX0019A_VSSOP-19"
+    [part u "nerv:TPS48111Q1" "TPS48111LQDGXRQ1 (port)" "nerv:TI_DGX0019A_VSSOP-19"
        #["20" "VBUS48" "18" [str p "_CSP"] "17" [str p "_SNN"] "19" [str p "_ISCP"] "1" [str p "_EN"] "2" "GND"
          "3" "+3V3" "4" [str p "_FLTT"] "5" "PORT_FLT" "6" "GND" "7" [str p "_IMON"] "8" [str p "_IWRN"] "9" [str p "_TMR"]
          "10" [str p "_DIODE"] "12" [str p "_BST"] "13" [str p "_SRC"] "14" [str p "_PD"] "15" [str p "_PU"]]]
@@ -188,7 +194,7 @@
 ;; 48V 48V GND GND CANH CANL EN ESTOP T1_P T1_N. EN: mate-last on the chuk; nerv drives it (3.3 V, MCU, default
 ;; off) and nogn's 60 V eFuse follows it (level at nogn OPEN). ESTOP: pulled up here, high = stop; the head holds
 ;; it low to run, so an open contact reads as stop. CAN: nerv terminates its end (R610); fit nogn's DNP term.
-[part "J15" "Connector_Generic_MountingPin:Conn_01x10_MountingPin" "JST GH-10 neck harness (SM10B-GHS-TB)" "Connector_JST:JST_GH_SM10B-GHS-TB_1x10-1MP_P1.25mm_Horizontal"
+[part "J15" "Connector_Generic_MountingPin:Conn_01x10_MountingPin" "JST GH-10 neck harness (SM10B-GHS-TB, LCSC C2683602)" "Connector_JST:JST_GH_SM10B-GHS-TB_1x10-1MP_P1.25mm_Horizontal"
   #["1" "P5_OUT" "2" "P5_OUT" "3" "GND" "4" "GND" "5" "P5_CANH" "6" "P5_CANL" "7" "NECK_EN" "8" "NECK_ESTOP"
     "9" "T1_P" "10" "T1_N" "MP" "GND"]]
 [r "R80" "1k (HEAD_EN out)" "HEAD_EN" "NECK_EN"]
@@ -262,7 +268,7 @@
 
 
 ;; ==== MCU: STM32H723VGT6. Power, crystal and FDCAN/RMII/USB/I2C/SPI1 pins as v0.3 (DS13313-checked) ====
-;; 3 on-chip FDCAN -> ports 1-3. Ports 4, 5 (neck) and hart -> MCP251863 on SPI1. Flash on the second SPI
+;; 3 on-chip FDCAN -> ports 1-3. Ports 4, 5 (neck) and hart -> MCP2518FD (+ TCAN1044AV) on SPI1. Flash on the second SPI
 ;; (v0.3's hat SPI pins). ELRS on v0.3's hat UART. 5 port IMONs on v0.3's ADC pins. New GPIO roles reuse
 ;; v0.3 GPIO pins only.
 
@@ -310,9 +316,12 @@
   #["1" "+3V3" "5" "GND" "3" "NRST" "4" "SWCLK" "2" "SWDIO"]]
 
 
-;; ==== CAN: 3x MCP2562FD on FDCAN1-3 (ports 1-3), 3x MCP251863 on SPI1 (port 4, port 5 = neck, hart) ====
+;; ==== CAN: 3x MCP2562FD on FDCAN1-3 (ports 1-3), 3x MCP2518FD + TCAN1044AV on SPI1 (port 4, port 5 = neck, hart) ====
+;; Rev A3 (JLC build): the MCP251863T-E/9PX (MCP2518FD die + ATA6563 transceiver in one VQFN) has no stock, so each
+;; channel is the two dies as separate parts: MCP2518FDT-E/QBB (same CAN FD controller, same SPI register map, so the
+;; firmware is unchanged) + TCAN1044AVDRBRQ1 (5 Mbit/s like the ATA6563, STB high = standby, VIO = 3.3 V logic).
 ;; torc classic CAN 1 Mbit/s; hart 250 kbit/s. 120 R at the board on every bus (in the port block for 1-5).
-;; MCP251863 INT outputs set open-drain in firmware (IOCON) and wired-OR onto CANX_INT.
+;; MCP2518FD INT outputs set open-drain in firmware (IOCON) and wired-OR onto CANX_INT.
 
 [let xcvr [fn [ref n]
   #[[part ref "Interface_CAN_LIN:MCP2562-E-SN" "MCP2562FD-E/SN" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -325,19 +334,21 @@
 [c "C34" "100n" "+5V" "GND"]
 [r "R31" "10k" "CAN_STBY" "GND"]
 
-[let canx [fn [ref y cs h l]
-  #[[part ref "nerv:MCP251863_9PX" "MCP251863T-E/9PX" "Package_DFN_QFN:VQFN-28-1EP_5x5mm_P0.5mm_EP3.25x3.25mm"
-      #["1" [str ref "_RXCAN"] "11" [str ref "_RXCAN"] "28" [str ref "_TXCAN"] "20" [str ref "_TXCAN"]
-        "5" [str y "_OSC1"] "4" [str y "_OSC2"] "3" "CANX_INT" "7" "GND" "10" "GND" "29" "GND"
-        "13" "+5V" "14" "+3V3" "26" "+3V3" "18" "CAN_STBY" "16" l "17" h
-        "22" "SPI_SCK" "23" "SPI_MOSI" "24" "SPI_MISO" "25" cs]]
+[let canx [fn [ref x y cs h l cx]
+  #[[part ref "nerv:MCP2518FD_QBB" "MCP2518FDT-E/QBB (LCSC C621395)" "Package_DFN_QFN:DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm"
+      #["1" [str ref "_TXCAN"] "2" [str ref "_RXCAN"] "6" [str y "_OSC1"] "5" [str y "_OSC2"] "4" "CANX_INT"
+        "7" "GND" "15" "GND" "14" "+3V3"
+        "10" "SPI_SCK" "11" "SPI_MOSI" "12" "SPI_MISO" "13" cs]]
+    [part x "nerv:TCAN1044AV_DRB" "TCAN1044AVDRBRQ1 (LCSC C3234119)" "Package_SON:VSON-8-1EP_3x3mm_P0.65mm_EP1.65x2.4mm"
+      #["1" [str ref "_TXCAN"] "4" [str ref "_RXCAN"] "8" "CAN_STBY" "5" "+3V3" "3" "+5V" "2" "GND" "9" "GND" "7" h "6" l]]
+    [c cx "100n" "+5V" "GND"]
     [part y "Device:Crystal_GND24" "40MHz" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
       #["1" [str y "_OSC1"] "3" [str y "_OSC2"] "2" "GND" "4" "GND"]]
     [c [str "C" y "A"] "10p" [str y "_OSC1"] "GND"]
     [c [str "C" y "B"] "10p" [str y "_OSC2"] "GND"]]]]
-[canx "U18" "Y4" "CANX4_CS" "P4_CANH" "P4_CANL"]
-[canx "U19" "Y5" "CANX5_CS" "P5_CANH" "P5_CANL"]
-[canx "U20" "Y6" "CANXH_CS" "HART_CANH" "HART_CANL"]
+[canx "U18" "U29" "Y4" "CANX4_CS" "P4_CANH" "P4_CANL" "C91"]
+[canx "U19" "U30" "Y5" "CANX5_CS" "P5_CANH" "P5_CANL" "C92"]
+[canx "U20" "U31" "Y6" "CANXH_CS" "HART_CANH" "HART_CANL" "C93"]
 [c "C35" "100n" "+3V3" "GND"]
 [c "C36" "100n" "+3V3" "GND"]
 [c "C37" "100n" "+3V3" "GND"]
@@ -353,7 +364,7 @@
   #["1" "HART_CANH" "2" "HART_CANL" "3" "GND"]]
 
 
-;; ==== Ethernet: DP83TC812S-Q1, 100BASE-T1 to the head over the neck harness (nogn 2026-12-18) ====
+;; ==== Ethernet: DP83TC812R-Q1 (rev A3; was S-Q1, identical pins except SGMII, unused here), 100BASE-T1 to the head over the neck harness (nogn 2026-12-18) ====
 ;; TI SNLS654D. MAC: RMII Leader (MAC[2:0] = 011: RX_D0, RX_D1 pulled up 2.49k, RX_D2 default 0) - the PHY runs
 ;; from its 25 MHz crystal (100 R series on XI) and drives the 50 MHz RMII clock on RX_D3 to the H723 REF_CLK.
 ;; T1: Leader (LED_0 pulled up 2.49k); nogn is the follower. Autonomous (LED_1 default). PHY address 0 (defaults).
@@ -361,7 +372,7 @@
 ;; MDI per Table 9-1: 100n DC blocking, 200 uH CMC (DLW43MH201XK2L; land = Coilcraft 1812CAN, windings 1-2 & 4-3 parallel),
 ;; 1k 1% CM termination to 4.7n MDI coupling, 100k ESD shunt. Layout: no copper under the CMC (top + next layer).
 
-[part "U21" "nerv:DP83TC812" "DP83TC812SRHARQ1" "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVias"
+[part "U21" "nerv:DP83TC812" "DP83TC812RRHARQ1 (RMII; R = S minus SGMII)" "Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm_ThermalVias"
   #["1" "ETH_MDC" "36" "ETH_MDIO" "2" "PHY_INT" "3" "PHY_RST" "5" "PHY_XIR" "4" "PHY_XO"
     "33" "ETH_TXD0" "32" "ETH_TXD1" "29" "ETH_TXEN" "26" "ETH_RXD0" "25" "ETH_RXD1" "15" "ETH_CRSDV" "23" "ETH_REFCLK"
     "35" "PHY_LED0" "8" "PHY_VSLEEP" "7" "PHY_VSLEEP" "9" "PHY_P21" "21" "PHY_P21"
@@ -409,7 +420,7 @@
 
 ;; ==== USB-C: device, logic power (5 V), DFU / mass storage ====
 
-[part "J3" "Connector:USB_C_Receptacle_USB2.0_16P" "USB-C (GCT USB4105-GF-A)" "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+[part "J3" "Connector:USB_C_Receptacle_USB2.0_16P" "USB-C (GCT USB4105-GF-A-120)" "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
   #["A4" "USB_VBUS" "A9" "USB_VBUS" "B4" "USB_VBUS" "B9" "USB_VBUS" "A1" "GND" "A12" "GND" "B1" "GND" "B12" "GND" "S1" "GND"
     "A5" "USB_CC1" "B5" "USB_CC2" "A6" "USB_DP" "B6" "USB_DP" "A7" "USB_DM" "B7" "USB_DM"]]
 [r "R61" "5.1k" "USB_CC1" "GND"]

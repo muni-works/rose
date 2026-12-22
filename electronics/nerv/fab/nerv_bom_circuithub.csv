@@ -1,11 +1,11 @@
 Designator,Quantity,Manufacturer,MPN,Description,Mount,Sourcing,Alternates,Notes
 "C1,C8,C9,C12,C303,C403,C503,C603,C703",9,Murata,GRM32ER72A225KA35L,2.2uF 100V X7R 1210,SMT,Turnkey,,48V bus decoupling MLCC (X7R exceeds X7S spec)
 C2,1,Murata,GRM188R72A104KA35D,100nF 100V X7R 0603,SMT,Turnkey,TDK C1608X7S2A104K080AB,"LM5050-1 VS bypass capacitor (100V rated, TI SNVS629)"
-C3,1,TDK,C2012X5R1A336M125AC,33uF 10V X5R 0805,SMT,Turnkey,,Main eFuse CTMR (0.48s)
+C3,1,TDK,C2012X5R1A336MTJ00E,33uF 10V X5R 0805,SMT,Turnkey,,"Main eFuse CTMR (0.48s); rev A3: TDK item no. for C2012X5R1A336M125AC (same product, TDK catalog vs item code)"
 "C4,C301,C401,C501,C601,C701",6,Murata,GRM155R71H102KA01D,1nF 50V X7R 0402,SMT,Turnkey,,TPS48111 filter
 C5,1,Murata,GRM188R71E474KA12D,0.47uF 25V X7R 0603,SMT,Turnkey,,"Main TPS48111 BST charge-pump cap (Fix 3: 0.47uF, C_BST/C_ISS >= 10)"
-"C6,C10,C19,C20,C21,C22,C23,C26,C29,C32,C33,C34,C35,C36,C37,C38,C39,C40,C47,C48,C67,C68,C69,C70,C85",25,Murata,GRM155R71C104KA88D,100nF 16V X7R 0402,SMT,Turnkey,,Logic decoupling
-C7,1,Panasonic,EEE-FK2A470SL,47uF 100V Alu Elec 10x10.2mm,SMT,Turnkey,Nichicon UUX2A470MNL1GS; Panasonic EEH-ZA1K470P (80V hybrid),"48V bus bulk aluminum electrolytic (47uF 100V, 8x10.2mm / 10x10.5mm pad)"
+"C6,C10,C19,C20,C21,C22,C23,C26,C29,C32,C33,C34,C35,C36,C37,C38,C39,C40,C47,C48,C67,C68,C69,C70,C85,C91,C92,C93",28,Murata,GRM155R71C104KA88D,100nF 16V X7R 0402,SMT,Turnkey,,Logic decoupling
+C7,1,Honor Elec,RVT2A470M1010,47uF 100V Alu Elec 10x10.2mm,SMT,Turnkey,,"48V bus bulk aluminum electrolytic (47uF 100V, 8x10.2mm / 10x10.5mm pad); rev A3: was Panasonic EEE-FK2A470SL (no stock); 10x10.2, 2000h@105C, ~220mA ripple @>=10kHz vs 200mA"
 "C11,C25",2,Murata,GRM155R61A105KE15D,1uF 10V X5R 0402,SMT,Turnkey,,Power-on stop / decoupling
 C13,1,Murata,GRM155R71H222KA01D,2.2nF 50V X7R 0402,SMT,Turnkey,,LM5164 soft-start / filter
 "C14,C15,C18",3,Murata,GRM21BR61A226ME51L,22uF 10V X5R 0805,SMT,Turnkey,,5V / 3.3V buck output bulk
@@ -16,10 +16,10 @@ C17,1,Murata,GRM21BR61C106KE15L,10uF 16V X5R 0805,SMT,Turnkey,,Logic rail decoup
 "C43,C45",2,Samsung Electro-Mechanics,CL05A474KP5NNNC,470nF 10V X5R 0402,SMT,Turnkey,Murata GRM155R61A474KE15D,DP83TC812 LDO bypass
 "C44,C46,C83",3,Murata,GRM155R71H103KA88D,10nF 50V X7R 0402,SMT,Turnkey,,Supply bypass
 "C86,C87",2,Murata,GRM155R71H104KE14D,100nF 50V X7R 0402,SMT,Turnkey,Murata GCM155R71H104KE02D,100BASE-T1 MDI DC-blocking caps (50V rated)
-C88,1,Murata,GRM188R72A472KA01D,4.7nF 100V X7R 0603,SMT,Turnkey,Murata GCM188R72A472KA37D,100BASE-T1 MDI common-mode termination cap (100V)
+C88,1,Murata,GCM188R72A472KA37D,4.7nF 100V X7R 0603,SMT,Turnkey,,"100BASE-T1 MDI common-mode termination cap (100V); rev A3: was GRM188R72A472KA01D (no stock); same 4.7nF 100V X7R 0603, automotive grade"
 C89,1,Murata,GRM155R71H332KA01D,3.3nF 50V X7R 0402,SMT,Turnkey,,LM5164 Type-3 COT ripple injection Ca (Fix 5)
 C90,1,Murata,GRM1555C1H471JA01D,470pF 50V C0G 0402,SMT,Turnkey,,LM5164 Type-3 COT ripple AC-coupling Cb (Fix 5)
-"C300,C400,C500,C600,C700",5,TDK,C2012X5R1C156M125AC,15uF 16V X5R 0805,SMT,Turnkey,TDK C2012X5R1E156M125AC (25V),Port eFuse CTMR (0.22s); 16V rated for better DC-bias headroom
+"C300,C400,C500,C600,C700",5,TDK,C2012X5R1V156MT000E,15uF 35V X5R 0805,SMT,Turnkey,,"Port eFuse CTMR (0.22s); rev A3: was C2012X5R1C156M125AC 16V (no stock); same TDK 0805 X5R 15uF, higher 35V rating"
 "C302,C402,C502,C602,C702",5,Murata,GCM188R71E105KA64D,1uF 25V X7R 0603,SMT,Turnkey,Murata GRM188R71E105KA12D,Port TPS48111 BST charge-pump caps (1uF 25V X7R)
 "C304,C404,C504,C604,C704",5,Murata,GRM188R72A223KAC4D,22nF 100V X7R 0603,SMT,Turnkey,,Port eFuse gate slew-rate cap (Fix 2: limits 100uF turn-on inrush to 2.6A)
 D1,1,Littelfuse,SMBJ58CA,SMBJ58CA 58V Bi-Dir TVS SMB,SMT,Turnkey,Bourns SMBJ58CA,48V input bidirectional TVS (+/-93.6V clamp; survives reverse battery polarity)
@@ -33,27 +33,27 @@ FB1,1,Murata,BLM31KN601SN1L,600R@100MHz 2.9A 1206 Ferrite,SMT,Turnkey,,48V buck 
 FB2,1,Murata,BLM18KG601SN1D,600R@100MHz 0603 Ferrite,SMT,Turnkey,,VDDA / analog ferrite bead
 "FB3,FB4,FB5",3,Murata,BLM18AG102SN1D,1k@100MHz 0603 Ferrite,SMT,Turnkey,Murata BLM18KG601SH1D,DP83TC812 supply filter (FB5 VSLEEP may also use 0R)
 J1,1,AMASS,XT90PW(2+2)-M.G.Y,XT90PW(2+2)-M.G.Y Pack In,THT,Consigned / LCSC,,48V pack input + BMS CAN; keep conformal coat out; consign if unavailable at CM
-J3,1,GCT,USB4105-GF-A,USB-C 16-pin Receptacle,SMT,Turnkey,,Top-mount horizontal USB-C; keep conformal coat out
+J3,1,GCT,USB4105-GF-A-120,USB-C 16-pin Receptacle,SMT,Turnkey,,"Top-mount horizontal USB-C; keep conformal coat out; rev A3: same connector, 1.20mm shell stakes (GCT PCN: no form/fit impact)"
 J4,1,JST,SM04B-GHS-TB(LF)(SN),JST GH 4-pin Horizontal,SMT,Turnkey,,"Aux I2C + 3V3 (B.Cu, outward facing); keep conformal coat out"
-J5,1,JST,SM08B-GHS-TB(LF)(SN),JST GH 8-pin Horizontal,SMT,Turnkey,,Panel UI cable fallback (parallel to J7); keep conformal coat out
-J7,1,Samtec,ESW-104-12-G-D,2x4 2.54mm Elevated Female Header,THT,Turnkey,Samtec ESW-104-12-T-D; Samtec ESW-104-12-F-D,"klik HAT stacking socket (11.05 mm body, 2.29 mm tail, F.Cu); keep conformal coat out"
+J5,1,JST,SM08B-GHS-TB(LF)(SN),JST GH 8-pin Horizontal,SMT,Turnkey,,"Panel UI cable fallback (parallel to J7); keep conformal coat out; FLAG rev A3: genuine JST SM08B-GHS-TB not in JLC stock; CJT A1257WR-S-8P (C225131) is a GH-land clone, mating with JST GHR not verified - Cam to decide"
+J7,1,Samtec,ESW-104-12-G-D,2x4 2.54mm Elevated Female Header,THT,Turnkey,Samtec ESW-104-12-T-D; Samtec ESW-104-12-F-D,"klik HAT stacking socket (11.05 mm body, 2.29 mm tail, F.Cu); keep conformal coat out; FLAG rev A3: ESW-104-12-G-D not in JLC stock; ESW-104-12-L-D (C21461742, 10u"" vs 20u"" gold) has only 18 - covers qty 5/10, not 25"
 "J11,J12,J13,J14",4,AMASS,XT30PW(2+2)-M.G.B,XT30PW(2+2)-M.G.B Port Out,THT,Consigned,,Consigned to CircuitHub (Cam handles); 48V + CAN-FD port; keep conformal coat out
-J15,1,JST,SM10B-GHS-TB(LF)(SN),JST GH 10-pin Horizontal,SMT,Turnkey,,"Neck harness to nogn (100BASE-T1, CAN-FD, 48V, EN, ESTOP); keep conformal coat out"
+J15,1,JST,SM10B-GHS-TB,JST GH 10-pin Horizontal,SMT,Turnkey,,"Neck harness to nogn (100BASE-T1, CAN-FD, 48V, EN, ESTOP); keep conformal coat out; rev A3: same JST part, LCSC listing without (LF)(SN) suffix"
 L1,1,Bourns,SRN6045TA-470M,47uH 1.2A Shielded Inductor,SMT,Turnkey,,48V->5V buck inductor (LM5164)
 L2,1,Murata,DFE252012P-2R2M=P2,2.2uH 2.2A 1008 Inductor,SMT,Turnkey,Murata DFE252012F-2R2M=P2,"5V->3.3V buck inductor (TLV62569), 2.5x2.0x1.2mm, 3.0A Isat"
 L4,1,Murata,DLW43MH201XK2L,200uH 100BASE-T1 CMC 1812,SMT,Turnkey,Coilcraft 1812CAN-201X,100BASE-T1 200uH CMC (Murata DLW43MH201XK2L Pin 1-2 / 4-3 windings verified on PCB)
-"Q1,Q2,Q3",3,Infineon,IPT015N10N5ATMA1,100V 1.5mR N-FET TOLL,SMT,Turnkey,,Main bus ideal diode & parallel pass FETs (PG-HSOF-8-1)
-"Q4,Q11,Q12,Q13,Q14,Q15,Q21,Q22,Q23,Q24,Q25",11,Nexperia,PSMN5R5-100YSF,100V 5.6mR N-FET LFPAK56,SMT,Turnkey,Nexperia PSMN4R8-100YSE; Nexperia PSMN3R9-100YSF,Pre-charge (Q4) & back-to-back port eFuse FETs (SOT669 LFPAK56)
+"Q1,Q2,Q3",3,Infineon,IPT015N10N5,100V 1.5mR N-FET TOLL,SMT,Turnkey,,Main bus ideal diode & parallel pass FETs (PG-HSOF-8-1); rev A3: same Infineon part (LCSC listing without ATMA1)
+"Q4,Q11,Q12,Q13,Q14,Q15,Q21,Q22,Q23,Q24,Q25",11,Nexperia,PSMN5R5-100YSF,100V 5.6mR N-FET LFPAK56,SMT,Turnkey,Nexperia PSMN4R8-100YSE; Nexperia PSMN3R9-100YSF,Pre-charge (Q4) & back-to-back port eFuse FETs (SOT669 LFPAK56); FLAG rev A3: no in-stock LFPAK56 100V <=5.6mR at JLC; BSC040N10NS5 (TDSON-8) has lower RDS(on) but SOA not shown >= PSMN5R5 - Cam to decide
 "Q5,Q31,Q32,Q33,Q34,Q35",6,onsemi,MMBT3904LT1G,MMBT3904 NPN SOT-23,SMT,Turnkey,"Nexperia PMBT3904,215",TPS48111 remote thermal diode (base-collector shorted)
 "Q6,Q7,Q10",3,Nexperia,"2N7002,215",2N7002 60V N-FET SOT-23,SMT,Turnkey,onsemi 2N7002LT1G,"STOP kill (Q6), NC fail-safe inverter (Q7), bus cut (Q10)"
 R1,1,Yageo,RC0603FR-07100RL,100R 1% 0603,SMT,Turnkey,Vishay CRCW0603100RFKEA,"LM5050-1 VS RC filter resistor (100R, TI SNVS629)"
 "R2,R37,R300,R400,R500,R600,R700",7,Yageo,RC0402FR-07100RL,100R 1% 0402,SMT,Turnkey,,1% thick-film 0402
-R3,1,Yageo,RC0402FR-072K1L,2.1k 1% 0402,SMT,Turnkey,,1% thick-film 0402
-R4,1,Yageo,RC0402FR-0775KL,75k 1% 0402,SMT,Turnkey,,1% thick-film 0402
-"R5,R303,R403,R503,R603,R703",6,Yageo,RC0402FR-074K99L,4.99k 1% 0402,SMT,Turnkey,,1% thick-film 0402
+R3,1,Yageo,RC0402FR-074K64L,4.64k 1% 0402,SMT,Turnkey,,rev A3: U2 RISCP for 80 A on the 1mR shunt (SLUSEE5E Eq.11; was 2.1k)
+R4,1,Yageo,RC0402FR-0737K4L,37.4k 1% 0402,SMT,Turnkey,,rev A3: U2 RIWRN for 32 A on the 1mR shunt (was 75k)
+"R303,R403,R503,R603,R703",5,Yageo,RC0402FR-074K99L,4.99k 1% 0402,SMT,Turnkey,,1% thick-film 0402
 "R6,R7,R305,R405,R505,R605,R705",7,Yageo,RC0402FR-0710RL,10R 1% 0402,SMT,Turnkey,,1% thick-film 0402
 "R8,R9",2,Yageo,RC0402FR-072R2L,2.2R 1% 0402,SMT,Turnkey,,1% thick-film 0402
-R10,1,Vishay Dale,CRCW251247R0FKEGHP,47R 1% 1.5W 2512 Pulse,SMT,Turnkey,Stackpole RPC2512JT47R0,48V bus pre-charge pulse-withstanding resistor
+R10,1,TE Connectivity,CRGP2512F47R,47R 1% 2W 2512 Pulse,SMT,Turnkey,,"48V bus pre-charge pulse-withstanding resistor; rev A3: was CRCW251247R0FKEGHP (no stock); 2W vs 1.5W, single-pulse ~110W@10ms vs ~60W"
 R11,1,Yageo,RC0603FR-07470KL,470k 1% 0603,SMT,Turnkey,,High-voltage divider / 0603 clearance
 R12,1,Yageo,RC0402FR-0716K2L,16.2k 1% 0402,SMT,Turnkey,,1% thick-film 0402
 "R13,R15,R16,R17,R18,R28,R31,R32,R33,R34,R35,R39,R43,R63,R64,R65,R66,R82,R86,R304,R306,R307,R404,R406,R407,R504,R506,R507,R604,R606,R607,R704,R706,R707",34,Yageo,RC0402FR-0710KL,10k 1% 0402,SMT,Turnkey,,1% thick-film 0402
@@ -62,11 +62,11 @@ R14,1,Yageo,RC0603FR-071KL,1k 1% 0603,SMT,Turnkey,,High-voltage divider / 0603 c
 R20,1,Yageo,RC0603FR-07100KL,100k 1% 0603,SMT,Turnkey,,High-voltage divider / 0603 clearance
 R21,1,Yageo,RC0402FR-0732K4L,32.4k 1% 0402,SMT,Turnkey,,1% thick-film 0402
 R22,1,Yageo,RC0402FR-0761K9L,61.9k 1% 0402,SMT,Turnkey,,1% thick-film 0402
-R24,1,Yageo,RC0402FR-0731K6L,31.6k 1% 0402,SMT,Turnkey,,1% thick-film 0402
+R24,1,Yageo,AC0402FR-0731K6L,31.6k 1% 0402,SMT,Turnkey,,1% thick-film 0402; rev A3: automotive version of RC0402FR-0731K6L (no stock); 31.6k 1% 0402
 R27,1,Yageo,RC0402FR-0722K1L,22.1k 1% 0402,SMT,Turnkey,,1% thick-film 0402
 "R29,R30,R38",3,Yageo,RC0402FR-072K2L,2.2k 1% 0402,SMT,Turnkey,,1% thick-film 0402
 "R36,R210,R310,R410,R510,R610",6,Yageo,RC0402FR-07120RL,120R 1% 0402,SMT,Turnkey,,1% thick-film 0402
-"R40,R41,R42",3,Yageo,RC0402FR-072K49L,2.49k 1% 0402,SMT,Turnkey,,1% thick-film 0402
+"R5,R40,R41,R42",4,Yageo,RC0402FR-072K49L,2.49k 1% 0402,SMT,Turnkey,,1% thick-film 0402
 "R44,R45,R80,R83,R308,R408,R508,R608,R708",9,Yageo,RC0402FR-071KL,1k 1% 0402,SMT,Turnkey,,1% thick-film 0402
 "R61,R62",2,Yageo,RC0402FR-075K1L,5.1k 1% 0402,SMT,Turnkey,,1% thick-film 0402
 R68,1,Yageo,RC0402FR-07330RL,330R 1% 0402,SMT,Turnkey,,1% thick-film 0402
@@ -77,23 +77,24 @@ R85,1,Yageo,RC0402FR-0733KL,33k 1% 0402,SMT,Turnkey,,TPS2116 PR1 priority divide
 "R302,R402,R502,R602",4,Yageo,RC0402FR-0730K1L,30.1k 1% 0402,SMT,Turnkey,,1% thick-film 0402
 R701,1,Yageo,RC0402FR-072K61L,2.61k 1% 0402,SMT,Turnkey,,1% thick-film 0402
 R702,1,Yageo,RC0402FR-0747K5L,47.5k 1% 0402,SMT,Turnkey,,1% thick-film 0402
-RS1,1,Vishay Dale,WSK25120L500FEA,0.5mR 1% 4-Term Shunt 2512,SMT,Turnkey,,Fixed Vishay L-code (<10mR); main 48V bus Kelvin shunt
+RS1,1,Vishay Dale,WSK25121L000FEA,1mR 1% 4-Term Shunt 2512,SMT,Turnkey,,"Fixed Vishay L-code (<10mR); main 48V bus Kelvin shunt; rev A3: Cam approved 1mR (0.5mR not stocked); R3/R4/R5 retuned, INA228 SHUNT_CAL 2097"
 "RS11,RS12,RS13,RS14",4,Vishay Dale,WSK25122L000FEA,2mR 1% 4-Term Shunt 2512,SMT,Turnkey,,Fixed Vishay L-code (<10mR); Port 1-4 eFuse Kelvin shunts
-RS15,1,Vishay Dale,WSK2512R0100FEA,10mR 1% 4-Term Shunt 2512,SMT,Turnkey,,Neck 48V eFuse Kelvin shunt
+RS15,1,Vishay Dale,WSK2512R0100FEA,10mR 1% 4-Term Shunt 2512,SMT,Turnkey,,Neck 48V eFuse Kelvin shunt; FLAG rev A3: no in-stock 10mR 4-terminal 2512 at JLC; nearest WSK2512R0250FEA (25mR) needs RIWRN/RISCP/RIMON retune - Cam to decide
 U1,1,Texas Instruments,LM5050Q1MK-1/NOPB,LM5050-1-Q1 100V Ideal Diode Ctrl,SMT,Turnkey,Texas Instruments LM5050MK-1/NOPB,100V abs max ideal-diode controller (clears SMBJ58CA 93.6V clamp; paired with D10 BAV21WS)
-"U2,U11,U12,U13,U14,U15",6,Texas Instruments,TPS48111QDGXRQ1,TPS48111-Q1 Smart eFuse Ctrl,SMT,Turnkey,,100V smart high-side controller (1x main + 5x ports)
-U3,1,Texas Instruments,INA228AIDGSR,INA228 85V 20-bit I2C Monitor,SMT,Turnkey,,Main bus current/voltage/power monitor
+"U2,U11,U12,U13,U14,U15",6,Texas Instruments,TPS48111LQDGXRQ1,TPS48111-Q1 Smart eFuse Ctrl,SMT,Turnkey,,100V smart high-side controller (1x main + 5x ports); rev A3: TPS48111LQDGXRQ1 is the orderable TPS48111-Q1 part number
+U3,1,Texas Instruments,INA228AIDGSR,INA228 85V 20-bit I2C Monitor,SMT,Turnkey,,"Main bus current/voltage/power monitor; FLAG rev A3: JLC stock 4; INA237AIDGSR is pin-compatible but 16-bit, no ENERGY/CHARGE, different SHUNT_CAL (firmware change) - Cam to decide"
 U4,1,Texas Instruments,SN74AUP1G74DCUR,SN74AUP1G74 D Flip-Flop,SMT,Turnkey,,Hardware STOP/PWR latch
 U5,1,Texas Instruments,LM5164DDAR,LM5164 100V 1A Buck,SMT,Turnkey,,48V -> 5V buck converter (HSOP-8-EP)
 U6,1,Texas Instruments,TLV62569DBVR,TLV62569 5.5V 2A Buck,SMT,Turnkey,,5V -> 3.3V logic buck converter
 U7,1,STMicroelectronics,STM32H723VGT6,STM32H723VGT6 MCU LQFP-100,SMT,Turnkey,,"550MHz Cortex-M7, 1MB Flash, 3x FDCAN, RMII Ethernet"
 "U8,U9,U17",3,Microchip,MCP2562FDT-E/SN,MCP2562FD CAN-FD Transceiver,SMT,Turnkey,Microchip MCP2562FD-E/SN,SOIC-8 CAN-FD transceivers for STM32 native FDCAN1-3
-"U18,U19,U20",3,Microchip,MCP251863T-E/9PX,MCP251863 SPI CAN-FD Ctrl+Xcvr,SMT,Turnkey,,"VQFN-28 integrated SPI CAN-FD controllers (Ports 2,3,4)"
-U21,1,Texas Instruments,DP83TC812SRHARQ1,DP83TC812S-Q1 100BASE-T1 PHY,SMT,Turnkey,,Single-pair Ethernet PHY to nogn (QFN-36-EP)
+"U18,U19,U20",3,Microchip,MCP2518FDT-E/QBB,MCP2518FD SPI CAN-FD Controller VDFN-14,SMT,Turnkey,,"rev A3: replaces MCP251863T-E/9PX (no stock) = same MCP2518FD controller die, same SPI register map"
+"U29,U30,U31",3,Texas Instruments,TCAN1044AVDRBRQ1,TCAN1044AV-Q1 CAN-FD Transceiver SON-8,SMT,Turnkey,,"rev A3: transceiver half of the old MCP251863 (ATA6563-class, 5 Mbps, STB high = standby, VIO 3.3V)"
+U21,1,Texas Instruments,DP83TC812RRHARQ1,DP83TC812R-Q1 100BASE-T1 PHY,SMT,Turnkey,,"Single-pair Ethernet PHY to nogn (QFN-36-EP); rev A3: R = S without SGMII; nerv uses RMII, pins identical"
 U24,1,STMicroelectronics,USBLC6-2SC6,USBLC6-2SC6 USB ESD,SMT,Turnkey,,USB-C D+/D- and VBUS ESD clamp
 U25,1,Winbond,W25Q128JVSIQ,W25Q128JVSIQ 16MB NOR Flash,SMT,Turnkey,,SOIC-8 208mil black-box telemetry flash
 U26,1,STMicroelectronics,ISM330DHCXTR,ISM330DHCXTR 6-Axis IMU,SMT,Turnkey,,"Industrial 6-DOF IMU, LGA-14, near board center"
 U27,1,Microchip,24AA02E48T-I/OT,24AA02E48T-I/OT EUI-48 EEPROM,SMT,Turnkey,,I2C board ID + globally unique EUI-48 MAC address
 U28,1,Texas Instruments,TPS2116DRLR,TPS2116DRLR 5V Priority Mux,SMT,Turnkey,,2.5A 37mR 5V priority power mux replacing D4/D5 (Fix 6: 4.73V min on 4.75V USB-C)
 "Y1,Y2",2,Abracon,ABM8-25.000MHZ-B2-T,25MHz Crystal 3225 4-Pin,SMT,Turnkey,,STM32H7 & DP83TC812 25MHz crystals (18pF/10pF check)
-"Y4,Y5,Y6",3,Abracon,ABM8-40.000MHZ-B2-T,40MHz Crystal 3225 4-Pin,SMT,Turnkey,,MCP251863 40MHz CAN-FD crystals
+"Y4,Y5,Y6",3,YXC,XL2EL89CRI-111YLC-40M,40MHz Crystal 3225 4-Pin,SMT,Turnkey,,"MCP251863 40MHz CAN-FD crystals; rev A3: was ABM8-40.000MHZ-B2-T (no stock); 40MHz 18pF, +/-10ppm, ESR 40R (was 35R), -40..85C"

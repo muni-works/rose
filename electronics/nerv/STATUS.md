@@ -1,3 +1,10 @@
+> **RESUME NOTE (rev A3 WIP, 2026-12-22): not fab-ready.**
+> 1. Done: JLC-stock BOMs, loon and schematic (ERC 0 errors), RS1 1 mΩ + TPS48111/INA228 values, U18–20 → MCP2518FD + TCAN1044AV (U29–31, C91–93).
+> 2. In progress: PCB re-route. `place/`, gerbers and CPL are still rev A2 and do NOT match this schematic/BOM. Work files: `~/code/.nerv_a3_tools`.
+> 3. Next: DRC 0 errors / 0 unconnected, parity, regenerate fab outputs, PR, JLC re-quote.
+> 4. JLC: A2 quote saved as "nerv_gerbers" (pcbFileNo b798ced67df841228c73cb7b5c3926c9). No A3 quote yet. Nothing ordered or in the cart.
+> 5. Flagged, no drop-in: Q4/Q11–15/Q21–25, RS15, U3, J5, J7.
+
 # nerv (85x56): status
 
 **2026-12-20: PR #9 review fixes + `klik` v0.1 HAT update complete (local verification passed, awaiting Cam's go before push/fab).**
