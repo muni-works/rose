@@ -193,7 +193,7 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 
 - `U24` shorted through: the module keeps its supply past both cuts. The latch chip sees and reports it, but can't stop it. The pack and nerv's 48 V are the next level.
 - `U24`'s "good" pin goes straight to the module's `POWER_EN`, `U19`'s to a module input: a dead chip there can kill the module, not the protections.
-- **`U24` shorted through (2026-12-22):** `Q64` now holds `POWER_EN` low whenever `SYS_PU` is missing, so heat or the latch still stops the module. It only pulls to 0 V, so it suits any input voltage. That low means "off" is to be confirmed with NVIDIA's sheet. A shorted `Q65` or a dead `Q64` isn't noticed in operation.
+- **`U24` shorted through (2026-12-22):** `Q64` now holds `POWER_EN` low whenever `SYS_PU` is missing, so heat or the latch still stops the module. It only pulls to 0 V, so it suits any input voltage. Low means off, at least 10 µs, and the pin is a 5 V type (NVIDIA DS-10712-001 v0.4, preliminary) **[D]**. A shorted `Q65` or a dead `Q64` isn't noticed in operation.
 - `U12` shorted with a USB-C supply plugged in: `D54` keeps the 20 V off +3V3, but **`PD_SCL`, `PD_SDA` and `PD_IRQ` go straight to the module's pins** (audit). Has to be closed: a transistor in each line, as nerv does, and a fuse behind the connector. Waits for Cam's answer on USB-C charging.
 - `U6` shorted: `U45` cuts +5V off (next section). +3V3 goes with it. Silence, ESTOP to stop.
 - **In both cases the ESTOP wire goes to "stop" too,** since 2026-12-22: `Q59` only stays on while the heartbeat chip sends 20 kHz (`C935`, `D43`). A dead chip or a steady voltage on its pin can't hold it. What's left is a `Q59` that is itself shorted; the start test finds that. So nerv's stop no longer rests on its program alone.
@@ -225,12 +225,12 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 | `U704`, `U705`, `U812`, `U813`, SN74AUP1T34 | 4.0 V **[D]** | at the limit | **over** |
 | `U30`, USB2514B | 4.6 V **[D]** | ok | at the limit |
 | `U701`, ISM330DHCX | 4.8 V **[D]** | ok | ok |
-| `U9` AP2112K, `U703` 24AA02 | 6.5 V **[D]** | ok | ok |
+| `U50` TLV75801, `U703` 24AA02 | 6.5 V **[D]** | ok | ok |
 | `U20`'s ON pin, `U41`, `U44` | 20 V and more **[D]** | ok | ok |
 | `U702` LTR-303 | **not checked.** 3.8 V according to a search result quoting Lite-On's own sheet, which I couldn't open | open | open |
 | `U810` MAX9296A | **not checked,** no public sheet found. Alternative with a public sheet: MAX96716A, also two GMSL2 inputs, not compared yet | open | open |
 
-**None of them has a safety job.** They serve sensors, the cameras, the hub and USB-C. The latch chip and the comparator run from `LATCH_3V` and `TEMP_3V`. The heartbeat chip and both CAN chips sit behind `U44`, which opens at 3.50 to 3.72 V, before `U47`; multisim had 3.73 V there at worst, they take 4.0 V. `U9` survives, so +1V8 stays right until +3V3 is gone. Then ESTOP goes to stop and nerv hears silence. The loudspeaker chips' limit is about 6 V [E, sheet not readable here]; they may die first. If the light sensor dies, it could block the I²C line it shares.
+**None of them has a safety job.** They serve sensors, the cameras, the hub and USB-C. The latch chip and the comparator run from `LATCH_3V` and `TEMP_3V`. The heartbeat chip and both CAN chips sit behind `U44`, which opens at 3.50 to 3.72 V, before `U47`; multisim had 3.73 V there at worst, they take 4.0 V. `U50` and `U9` survive, so +1V8 stays right until +3V3 is gone. Then ESTOP goes to stop and nerv hears silence. The loudspeaker chips' limit is about 6 V [E, sheet not readable here]; they may die first. If the light sensor dies, it could block the I²C line it shares.
 - **multisim's own runs** (`9359c4f0`, rose `8d05258`): with `U8` shorted `+3V3` reaches 3.88 V when `U47` opens after 1.2 µs, 4.01 V after 3 µs and 4.14 V after 5 µs, up to 4.29 V with weak capacitors. With `U6` shorted `+5V` reaches 5.90, 6.53 and 7.49 V at worst with 12.6 V in, so 7 V holds up to 3 µs. In front of `U46` 23.6 V at 12.6 V in. The 26.0 V it found need 13.6 V on `V12`, a second fault; the capacitors there are 25 V. **1.2 µs is TI's typical value, so all of it depends on bench row 86.**
 - **Why behind the converter:** in front of it, the input capacitors alone could lift +5V to about 7 V **[C]**.
 - **The output capacitors are 25 V parts now,** three of 22 µF each, because this side rings up to about 22 V in the fault **[C]**.
@@ -247,13 +247,18 @@ For the audit's table `electronics/CONVERTER_FAULTS.md` (rose#195). From the cir
 
 | Part | What reaches the low side | What takes it | Result | State |
 |---|---|---|---|---|
-| `U706`, clock supply, from `VSYS_OR` | was up to 13.6 V on the module's `PMIC_BBAT`, for good. Now `R1076`, 10 kΩ, lets at most 1.9 mA through at 21.5 V, and `D56` holds 5.4 V or less **[C]** | `U706` 30 V, `C795` 25 V now | clock supply too high, the head runs on | **drawn 2026-12-22, not read by the audit.** Open: what the pin takes, and what it draws through 10 kΩ (NVIDIA's sheet) |
-| `U9`, 3.3 to 1.8 V | 3.3 V, up to 3.8 V before `U47` opens, stays | `U25`, `U34` and the like 6.5 V **[D]**. `U810` and the module's 1.8 V pins: not checked, no sheet | module and camera chip may die. A dead module gives no ESTOP toggle and no heartbeat: stop | **not stopped.** Needs a name that accepts it, or a cut in front of `U9` like `U47`, about 7 parts |
-| `U811`, 1.8 to 1.2 V, cameras | 1.8 V, stays | `U810`: not checked, no public sheet | cameras lost. Neither the power cuts nor ESTOP depend on it | **not stopped.** Proposed: accept |
+| `U706`, clock supply, from `VSYS_OR` | was up to 13.6 V on the module's `PMIC_BBAT`, for good. Now `R1076`, 10 kΩ, lets at most 1.9 mA through at 21.5 V, and `D56` holds 5.4 V or less **[C]** | the pin 5.5 V (NVIDIA DS-10712-001 v0.4, preliminary) **[D]**, `U706` 30 V, `C795` 25 V now | clock supply too high, the head runs on | **drawn 2026-12-22, not read by the audit.** Fits the sheet we have, with 0.1 V to spare. Counts once the current sheet confirms the 5.5 V |
+| `U9`, 3.3 to 1.8 V | was 3.3 to 3.8 V, for good. Now `U50` in front makes 2.10 to 2.23 V **[C]** | the module's 1.8 V pins 2.3 V (NVIDIA DS-10712-001 v0.4, preliminary) **[D]**. `U810`: not checked, no public sheet | +1V8 up to 2.23 V, the head runs on | **drawn 2026-12-22, not read by the audit.** See below |
+| `U811`, 1.8 to 1.2 V, cameras | 1.8 V, stays. 2.23 V if `U9` is shorted too | `U810`: not checked, no public sheet | cameras lost. Neither the power cuts nor ESTOP depend on it | **not stopped. Accepted by the coordinator, 2026-12-22,** on condition that missing cameras count as a fault and end walking (`HEAD_SUPERVISOR.md`) |
 | `U41`, 3.3 to 1.8 V, charging | 3.3 V, up to 3.8 V, stays. `D45` doesn't act, it's there for a lifted input | `U34`, `U35` 6.5 V **[D]**. `U19`'s EN sees it only once `R847` is fitted | nothing dies. The module's 1.61 V may no longer count as "high": the sheets want 2.0 V at 3 to 3.6 V. So charging stops, or goes on as commanded. **It can't start or stay on by itself:** without the module's toggle `U34` ends it, both inputs are pulled low | covered on paper |
 | `U26`, 48 V to the latch chip | `D37`: 5.4 V at 5 mA, 5.6 V at most at 8 mA. Behind `D22`/`D23` about 5.3 V **[C]** | latch chip `U36` **4.1 V**, comparator `U28` 7 V, `U33` 6.5 V **[D]** | see below | covered on paper for the temperature cut, **`U36` is lost** |
 | `U27`, pack to the latch chip | `D38`: 6.3 V at most at 18 mA, with its highest resistance of 60 Ω. Behind the diodes about 5.9 V **[C]** | the same. Only 0.6 V left at `U33` | see below | the same |
 
+- **`U9` and `U50`, two TLV75801 in series.** A cut like `U47` doesn't suit this place: +1V8 falls after the cut, so it would switch on and off for ever.
+  - `U9` shorted: `U50` holds 2.23 V or less, resistors and heat included. `U50` shorted: `U9` regulates from 3.3 to 3.8 V, it takes 6.0 V **[D]**. **Both shorted: 3.3 V, not covered.**
+  - Normal: +1V8 is 1.774 to 1.830 V **[C]**, so the sums for `DOCK_OFF` and ESTOP that use 1.77 V stay valid. `U9` needs 0.185 V of headroom at 0.5 A **[D]** and has at least 0.27 V.
+  - **The first fault isn't noticed in operation.** Bench: measure `PRE_1V8` and +1V8 at every service.
+  - Open: the real current on +1V8, mostly cameras. The parts give at least 0.53 A **[D]**. Stock not checked.
 - **`U36` over 4.1 V may die.** Then its square wave stops and the head goes off (`RUN_OK`, two switches). A dead chip could only keep the head on by still making 0.3 to 1 kHz. The temperature cut works without it.
 - **A tighter clamp isn't simple:** `U26` and `U27` make 3.3 to 3.6 V, and a clamp under 4.1 V already draws current there. That would drain the pack.
 

@@ -133,6 +133,7 @@ All of it, each at most 200 ms old in the supervisor, pack data at most 1 s:
 
 - pack message to nerv: bits 0 and 2 (`HEAD_POWER.md`)
 - 20 W mode read back, all start tests passed, no message from `U36` that ends walking
+- **all cameras deliver pictures.** A missing camera is a fault and ends walking, in order (coordinator, 2026-12-22, condition for accepting `U811`)
 - nerv's status fresh, no sit, no motors off. Neck state "hold only", "limp" or missing: no turns, but walking may go on
 - disk alive, over 1 GB free, loop on time for the last 10 s
 - real-time set-up checked at the start: own core, priority, memory locked
@@ -164,7 +165,7 @@ All tests first with the motors off, then in the overhead support.
 - **A stop in mid-step still ends in a fall** (accepted for now, walking stays under the support; rose is asked whether nerv could finish a step).
 - **What the loop needs on the neck's CAN (rose, through nerv, 2026-12-22, a proposal):** 12 leg joints, waist and tilt sensor every 5 ms, nothing older than 20 ms counted from the measurement. Arms and neck every 20 ms, up to 200 ms old. nerv packs several joints into each frame: 11 frames up and 7 down, about 47 % of classic CAN at 1 Mbit/s. CAN FD is tried first (bench row 98), packed classic CAN is the fallback. No firmware packs frames yet, and nerv still has to count the motors per CAN line before "all motors read within 1 ms" can be claimed (rose).
 - Loop, policy and sensors are rose's. rose has confirmed the split, the 20 ms and that the sit runs inside the loop.
-- The pack message `0x010` comes from the supervisor, `0x012` from the loop.
+- The pack message `0x010` comes from the supervisor, `0x012` from the loop. **As long as nerv has never had a valid `0x012`,** it holds or damps, doesn't sit by itself and doesn't arm the motors (nerv, 2026-12-22).
 - **Counter stops while the robot is getting up:** nerv would start its stored sit from a half-risen pose. Not simulated, on rose's list. Until then it counts as a fall into the support.
 - **The walking network doesn't exist,** so its time is only calculated.
 - What a dying SSD does to the module's PCIe isn't known. If the module goes down with it, that is a stopped heartbeat, the left column.

@@ -57,6 +57,15 @@
 [r "R1" "100k" "POWER_EN" "GND"]
 [part "J1" "Connector_Generic:Conn_01x02" "force recovery (short to enter)" "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical"
   #["1" "FORCE_REC" "2" "GND"]]
+;; Recovery with the head closed (coordinator, 2026-12-22): SW2 behind a pinhole beside J11. Only read when SYS_RESET* goes high at power-on; low is under 0.45 V (NVIDIA DS-10712-001 v0.4, tables 21 and 27).
+;; D58 lights through the hole while SW2 is pressed, stuck or bridged. D57 keeps +3V3 away from the module's 1.8 V pin, D59 takes static from the pin. Through-hole legs: a pin can't push it off. Type not final, stock and maker's drawing not checked.
+;; Place follows Cam's choice for the USB-C. In skul's assumed place SW2 and D58 sit on a small board in the wall, on three wires: REC_SW, REC_LED, GND. D59 stays here at the plug.
+[part "SW2" "Switch:SW_Push" "recovery, C&K PTS645V series, side push, candidate" "Button_Switch_THT:SW_Tactile_SPST_Angled_PTS645Vx39-2LFS" #["1" "REC_SW" "2" "GND"]]
+[part "D57" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "REC_SW" "2" "REC_A"]]
+[r "R1082" "100R" "REC_A" "FORCE_REC"]
+[part "D58" "Device:LED" "yellow, recovery button pressed" "LED_SMD:LED_0603_1608Metric" #["2" "REC_LED" "1" "REC_SW"]]
+[r "R1081" "1k" "+3V3" "REC_LED"]
+[part "D59" "nxhat:ESDS312" "ESDS312DBVR" "Package_TO_SOT_SMD:SOT-23-5" #["1" "GND" "2" "GND" "3" "GND" "4" "REC_SW" "5" "REC_SW"]]
 [flag "PF1" "GND"]
 [flag "PF2" "VMOD"]
 
@@ -68,7 +77,7 @@
 [part "D50" "Device:D_Zener" "BZT52C4V7" D123 #["1" "POWER_EN" "2" "GND"]]
 ;; Second way to stop the module (coordinator): U24 shorted through keeps VMOD up past the temperature cut, but not past this. Q64 holds POWER_EN low from VSYS_OR
 ;; until SYS_PU is there; Q65 then releases it. No SYS_PU = hot, latch says off, or either switch open. Only pulls to 0 V, so it fits a 1.8, 3.3 or 5 V input.
-;; That low means "off" is still to be confirmed with NVIDIA's data sheet. Gates: 3.1 V at 12.6 V, 5.3 V at 21.5 V, FDV301N takes 8 V.
+;; Low means off (NVIDIA DS-10712-001 v0.4, table 21: Schmitt trigger, 100k to GND on the module). Gates: 3.1 V at 12.6 V, 5.3 V at 21.5 V, FDV301N takes 8 V.
 [part "Q64" "Transistor_FET:BSS138" "FDV301N holds POWER_EN low" "Package_TO_SOT_SMD:SOT-23" #["1" "PWREN_OFF" "2" "GND" "3" "POWER_EN"]]
 [r "R1022" "499k 1%" "VSYS_OR" "PWREN_OFF_A"]   ;; pairs (audit): one shorted leaves 5.0 V at 12.6 V on the gate, 8.6 V at 21.5 V needs a second fault
 [r "R1037" "499k 1%" "PWREN_OFF_A" "PWREN_OFF"]
@@ -311,8 +320,17 @@
 [flag "PF8" "+3V3"]
 
 ;; +1V8 for the module-side IO of the translators, mute status, fan tach
-[part "U9" "Regulator_Linear:AP2112K-1.8" "AP2112K-1.8" "Package_TO_SOT_SMD:SOT-23-5"
-  #["1" "+3V3" "3" "+3V3" "2" "GND" "5" "+1V8"]]
+;; Two in series: the module's 1.8 V pins take 2.3 V at most (NVIDIA DS-10712-001 v0.4, table 27). U9 shorted from IN to OUT leaves U50's 2.10 to 2.23 V, U50 shorted leaves U9 in control.
+;; A cut like U47 would switch on and off here, because +1V8 falls after it. TLV758P (SBVS): 1 % to 85 C, 185 mV drop at 0.5 A.
+[part "U50" "Regulator_Linear:TLV75801PDBV" "TLV75801PDBVR 2.17 V" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "+3V3" "2" "GND" "3" "+3V3" "4" "PRE_FB" "5" "PRE_1V8"]]
+[r "R1077" "29.4k 1%" "PRE_1V8" "PRE_FB"]
+[r "R1078" "10k 1%" "PRE_FB" "GND"]
+[c "C977" "2.2u 10V" "PRE_1V8" "GND"]
+[part "U9" "Regulator_Linear:TLV75801PDBV" "TLV75801PDBVR 1.81 V" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "PRE_1V8" "2" "GND" "3" "PRE_1V8" "4" "U9_FB" "5" "+1V8"]]
+[r "R1079" "22.9k 0.1%" "+1V8" "U9_FB"]   ;; 1.774 V at least, load included: the ESTOP and DOCK_OFF sums count on 1.77 V
+[r "R1080" "10k 0.1%" "U9_FB" "GND"]
 [c "C63" "1u 10V" "+3V3" "GND"]
 [c "C64" "1u 10V" "+1V8" "GND"]
 
@@ -575,7 +593,7 @@
 ;; 69.8k = 1.00 to 1.13 V -> right (0.825 to 1.245 V). Under 0.08 V = off. GAIN_SLOT open = 9 dB.
 ;; Muted without software when the 48 V goes: DOCK_OFF high = Q69 off = AMP_ON to GND through R1075. +1V8 missing = muted too.
 [part "Q69" "Transistor_FET:BSS84" "DMG2305UX-7 speakers only with 48 V" "Package_TO_SOT_SMD:SOT-23" #["1" "AMP_G" "2" "+1V8" "3" "AMP_ON"]]
-[r "R1074" "100k" "DOCK_OFF" "AMP_G"]   ;; Q69 shorted from gate to drain may not pull DOCK_OFF to "48 V good": it stays at about 1.5 V, 1.3 V with 10 uA of leakage in Q801 (audit)
+[r "R1074" "220k" "DOCK_OFF" "AMP_G"]   ;; Q69 shorted from gate to drain may not pull DOCK_OFF to "48 V good": it stays at 1.4 V even with 10 uA of leakage in Q801. The module needs 1.35 V (table 27)
 [r "R1075" "1k" "AMP_ON" "GND"]   ;; not 4.7k: 80 mV mean "off" for certain, so Q69 may leak 80 uA, not 17 (audit). Takes 1.8 mA while the speakers are on
 [part "U21" "Audio:MAX98357A" "MAX98357AETE+ (left)" "Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm"
   #["1" "I2S_DOUT" "16" "I2S_SCLK" "14" "I2S_FS" "4" "AMPL_SD" "11" "GND" "15" "GND" "3" "GND" "7" "+5V" "8" "+5V" "17" "GND"
@@ -680,7 +698,7 @@
 [cfp "C794" "1u 50V" C0603 "VSYS_OR" "GND"]
 [cfp "C795" "4.7u 25V X7R" C0805 "RTC_3V" "GND"]   ;; TI wants 2 uF real or more. 25 V: with U706 shorted it sees VSYS_OR
 ;; U706 shorted from IN to OUT (audit, rose#195): R1076 lets at most 1.9 mA through at 21.5 V, D56 holds the module's pin at 5.4 V or less, for good.
-;; What the pin takes, and what it draws through R1076, needs NVIDIA's sheet. A lower clamp leaks too much at 3 V.
+;; The pin takes 1.75 to 5.5 V (NVIDIA DS-10712-001 v0.4, table 22 and 26). It draws 12 to 50 uA (v1.7, seen in search only): 0.5 V over R1076 at most.
 [r "R1076" "10k 1%" "RTC_3V" "PMIC_BBAT"]
 [part "D56" "Device:D_Zener" "BZT52C5V1" D123 #["1" "PMIC_BBAT" "2" "GND"]]
 [c "C976" "100n 16V" "PMIC_BBAT" "GND"]
@@ -1308,7 +1326,6 @@
 [EcadInClass "VMOD" "PWR8"]
 [EcadInClass "VMOD_SW" "PWR8"]
 [EcadInClass "VSYS_OR" "PWR5"]
-[EcadInClass "WB_SW" "PWR5"]
 [EcadInClass "VBAT" "PWR5"]
 [EcadClass "PWR3" 0.3 0.15 0.45 0.2]
 [EcadInClass "P5_SW" "PWR3"]
@@ -1322,6 +1339,17 @@
 [EcadClass "HV48" 0.3 0.2 0.45 0.2]
 [EcadInClass "CHUK_48V" "HV48"]
 [EcadInClass "VWIDE" "HV48"]
+;; every net that carries the 48 V itself, the converter's switch node and gate drive too
+[EcadInClass "V48F" "HV48"]
+[EcadInClass "SW48_D" "HV48"]
+[EcadInClass "SW_G" "HV48"]
+[EcadInClass "WB_SW" "HV48"]
+[EcadInClass "WB_HO" "HV48"]
+[EcadInClass "WB_BST" "HV48"]
+[EcadInClass "L48_IN" "HV48"]
+[EcadInClass "L48_A" "HV48"]
+[EcadInClass "OV12_PB" "HV48"]
+[EcadInClass "OV12_PC" "HV48"]
 [EcadPourRect "CHUK_48V" "In3.Cu" 32.20 43.00 47.00 48.10 81.0]
 [EcadPourRect "CHUK_48V" "B.Cu" 32.20 43.10 34.20 48.10 63.0]
 [EcadPourRect "CHUK_48V" "F.Cu" 32.20 43.10 34.20 48.10 82.0]
@@ -2602,6 +2630,18 @@
 [EcadPlace "Q69" 70.00 -530.00 0.0]
 [EcadPlace "R1074" 80.00 -530.00 0.0]
 [EcadPlace "R1075" 90.00 -530.00 0.0]
+[EcadPlace "SW2" 0.00 -560.00 0.0]
+[EcadPlace "D57" 20.00 -560.00 0.0]
+[EcadPlace "R1082" 30.00 -560.00 0.0]
+[EcadPlace "D58" 40.00 -560.00 0.0]
+[EcadPlace "R1081" 50.00 -560.00 0.0]
+[EcadPlace "D59" 60.00 -560.00 0.0]
+[EcadPlace "U50" 70.00 -560.00 0.0]
+[EcadPlace "R1077" 80.00 -560.00 0.0]
+[EcadPlace "R1078" 90.00 -560.00 0.0]
+[EcadPlace "C977" 100.00 -560.00 0.0]
+[EcadPlace "R1079" 110.00 -560.00 0.0]
+[EcadPlace "R1080" 120.00 -560.00 0.0]
 [EcadPlace "R1076" 100.00 -530.00 0.0]
 [EcadPlace "D56" 110.00 -530.00 0.0]
 [EcadPlace "C976" 120.00 -530.00 0.0]

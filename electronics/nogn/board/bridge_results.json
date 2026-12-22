@@ -459,7 +459,7 @@
   "ends": "VSYS_OR (IN) | RTC_3V (OUT)",
   "by": "nogn",
   "safe": false,
-  "why": "R1076 lets at most 1.9 mA through and D56 holds the module's clock battery pin at 5.4 V or less, for good. Not safe until NVIDIA's sheet says what that pin takes. If it doesn't take that, it kills the module, which can neither hold ESTOP at run (Q59 needs U37) nor stop the temperature cut or the latch chip. U706 itself takes 30 V. A dying chip can then lift a logic supply. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V."
+  "why": "R1076 lets at most 1.9 mA through and D56 holds the module's clock battery pin at 5.4 V or less, for good. NVIDIA's preliminary sheet (DS-10712-001 v0.4) allows 5.5 V. Not safe until the current sheet confirms it. If it doesn't take that, it kills the module, which can neither hold ESTOP at run (Q59 needs U37) nor stop the temperature cut or the latch chip. U706 itself takes 30 V. A dying chip can then lift a logic supply. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V."
  },
  "J800": {
   "value": "43045-1200 neck: chuk head plate",
