@@ -610,7 +610,7 @@ Pushes above about 0.4 m/s mostly topple it, in a held step some from 0.16.
 - **A jammed joint moves at most 0.06 degrees. Rule: under 0.5 degrees means no start.** With one jammed joint its neighbours move less too, down to 0.3, so it doesn't say which joint it is.
 - **2 degrees is the smallest useful size** (4 at the knee). At 1 the twist drowns in friction.
 - **The robot stayed up in all 12 healthy runs and all 24 with a jammed joint** at 2 degrees, at most 5 degrees off its planned lean.
-- **It doesn't find a limp joint:** the other leg moves it along, by 0.1 to 3.7 degrees where the robot stayed up. In 3 of 24 runs with a limp joint the robot toppled. **So the strap is tight during the check,** and a limp joint has to be found by the motor's own torque (nerv).
+- **It doesn't find a limp joint:** the other leg moves it along, by 0.1 to 6.6 degrees where the robot stayed up. In 3 of 24 runs with a limp joint the robot toppled. **So the strap is tight during the check,** and a limp joint has to be found by the motor's own torque (nerv).
 
 The scripts aren't in the repo yet.
 
