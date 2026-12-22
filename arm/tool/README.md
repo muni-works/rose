@@ -301,7 +301,8 @@ output is a flange, not a shaft, so the pinion needs a hub. And v2's racks were 
   1. Grip a soft 0.35 kg block with the force used in work, then cut the 48 V. Ten times warm, ten cold. Does it slip within a minute?
   2. Same, but pull the block down with a spring scale until it slips. Note the force.
   3. Drop the clamped gripper with the block by 50 mm onto foam, with an accelerometer on it.
-  - It counts as holding only if step 2 shows at least the force of the hardest jolt that's been measured on the falling arm, with a margin the coordinator sets.
+  - **What step 2 has to reach, without any margin:** 26 N if the arm falls from at most 60° outward, 56 N from any pose. Pull in the direction where the grip is weakest. In step 3 the accelerometer should read at least 8 g, or 16 g. These are lymb's figures, simulated without braking, for 0.35 kg, 24 random falls each. Hitting the body, a table or the floor isn't in them.
+  - **By the estimate above it won't pass:** 4 to 10 N. So this test isn't urgent.
 - **To make it hold for sure** it would need a spring that closes it, a self-locking gear or a brake. None is planned.
 
 **Rule for every test with something in the gripper on an arm** (coordinator, 2026-12-22):

@@ -30,6 +30,16 @@ const set = (s, k, v) => { const a = `[let ${k} 0.0]`; if (!s.includes(a)) throw
   go('as drawn', SEAT, POLE, 0); if (go('as drawn', SEAT, POLE, .3)) throw Error('a pole opens before SEAT'); go('as drawn', SEAT, POLE, .3, .3)
   { let d = 0; const ok = x => { for (let h = 0; h < 360; h++) { const s = Math.min(...SEAT.map(c => (c[4] + x) / arm(c[1], c[2], h))); for (const pins of Object.values(POLE)) if (Math.max(...pins.map(([r, a, , t]) => t / arm(r, a, h))) <= s) return false } return true }; while (ok(d + .01)) d += .01; console.log(`SEAT may stand up to ${d.toFixed(2)} mm late against the power pins, everything together`) }
   for (const k of [0, 1]) { const P = Object.fromEntries(Object.entries(POLE).map(([n, p]) => [n, [p[k]]])); go(`only pin ${k + 1} of each pole alive`, SEAT, P, .3) }
+  // Which pin slides over another contact's pad between lock and 45 deg? [name, r, pin, pad from, to, raised 48 V pad]. 48 V must not meet anything else. A 48 V pin's free tip ends at -3.80 minus its travel, the flat pads lie at -6.05; a flat pad's pin can't get past a raised pad at all
+  { const SIG = [['SEAT1', 12.5, 126, 121, 129.5], ['SEAT2', 21.5, 300, 295, 302], ['STOP', 18.5, 330, 325, 332], ['EN', 21.5, 330, 325, 332], ['CANH', 18.5, 220, 215, 222], ['CANL', 21.5, 220, 215, 222], ['T1P', 18.5, 270, 265, 272], ['T1N', 21.5, 270, 265, 272]].map(c => [...c, false])
+    const PW = Object.entries(POLE).flatMap(([n, p]) => p.map(([r, a, from], i) => [`${n} ${i + 1}`, r, a, from, a + (r > 15 ? 3 : n.endsWith('V') ? 2 : 3.5), n.endsWith('V'), p[i][3]]))
+    const meet = (P, Q) => { const tip = P[0].startsWith('head') || P[0].startsWith('motor') ? .635 : .533, w = Q[5] ? 1.1 : 1, dr = Math.abs(P[1] - Q[1]) - tip - w; if (dr >= 0) return null
+      const e = tip / P[1] / D, t0 = Math.max(0, P[2] - Q[4] - e), t1 = Math.min(45, P[2] - Q[3] + e); return t0 < t1 ? [t0, t1] : null }
+    const all2 = [...SIG, ...PW]; let wrong = 0
+    for (const P of all2) for (const Q of all2) { if (P === Q) continue; const m = meet(P, Q); if (!m) continue; const air = P[5] && !Q[5] ? 6.05 - 3.8 - P[6] : 0, bad = P[5] !== Q[5] && air < .64; if (bad) wrong++; console.log(`${bad ? 'WRONG' : air ? 'ok   ' : 'note '} the ${P[0]} pin passes ${air ? `${air.toFixed(2)} mm above` : 'over'} the ${Q[0]} pad from ${m[0].toFixed(0)} to ${m[1].toFixed(0)} deg${air ? ' (0.64 wanted between bare 48 V and others)' : ''}`) }
+    // control: the 48 V pin at 163 on a signal pad put on its way
+    if (!meet(PW.find(p => p[2] === 163), ['x', 18.5, 0, 130, 137, false])) throw Error('the control should meet')
+    console.log(wrong ? `${wrong} times 48 V meets something else` : 'no 48 V pin touches a signal or ground pad, no other pin a 48 V pad'); if (wrong) process.exitCode = 1 }
   // Wires over the break bolt's joint: up from the window (18.3 behind the axis), out to 28, round, back to the board (7.6). 1.5 thick, 3.5 between the layers
   const out = 28 - .75 - 1.75 - 18.3, long = out + Math.PI * 1.75 + (28 - .75 - 1.75 - 7.6), taut = Math.hypot(18.3 - 7.6, 3.5); console.log(`wires over the bolt: ${long.toFixed(1)} mm long, ${taut.toFixed(1)} straight, so ${(long - taut).toFixed(1)} of slack`)
   // The SEAT wires there: 15.6 to either side, 2.55 mm free, foot tips over its pad's edge (r 14.5). The better of the two in the worst direction
