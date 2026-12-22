@@ -350,10 +350,10 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 - **Start walking** only at 45 °C or below, and only if at least 5 minutes of walking are expected.
 - **While walking, 55 °C:** finish the step and sit. The same if it warms 1.5 times faster than expected over 3 minutes.
 - **From 60 °C** the pack gives less current, but at least 20 A until the robot sits. No walking then, only sitting down from standing.
-- **Missing, not plausible, or hart's measurement counter standing still for 2 s** counts as too hot.
-- **Standing:** keep calculating the walking time that's left. Below 5 minutes: sit down.
+- **Missing, not plausible, or hart's measurement counter standing still for 2 s** counts as too hot. The counter goes up only when every fitted sensor was read fresh and plausible, about every 0.2 s (expected), and it wraps around.
+- **Standing** (coordinator): keep calculating the time that's left. Below 5 minutes: warn, then sit down. Standing time from the average power of the last 60 s; walking time from the walking power (about 406 W, standing about 370 W, rose).
 
-**Charger plugged in while armed** (hart, *proposed*): no new walk, sit, both latches stopped, then tell hart "motors blocked". Only if both latches read stopped, `VBUS48` is near 0 V and every motor port reads near 0 V. After unplugging, a person arms again.
+**Charger plugged in while armed** (hart, *proposed*): no new walk, sit, both latches stopped, then tell hart "motors blocked" (CAN message with running number and checksum; hart treats it as not blocked when missing for 300 ms). Only if both latches read stopped, `VBUS48` is near 0 V and every motor port reads near 0 V. After unplugging, a person arms again.
 
 **Getting up** (rose, simulated): 3 to 5 s, never faster. Never command a joint past its end stop.
 

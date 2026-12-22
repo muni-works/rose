@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "a7a75b60b3bcf3f8e5692faccf941158ebf9f467a3c0ceb323c4f20b51c3f5d1",
+  "part": "Amass XT90PW(2+2)-M.G.Y",
+  "drawing": "Amass product sheet XT90PW(2+2)-M.G.*, no drawing number or revision printed, page 2, hole layout; plus and minus as printed there. The sheet does not number the two signal contacts: which one belongs to pad 3 and which to pad 4 is not confirmed, measure before making the cable",
+  "date": "2026-12-22",
+  "drawn_by": "gen_lib.py (nerv, PR #11), changed by the nerv worker",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

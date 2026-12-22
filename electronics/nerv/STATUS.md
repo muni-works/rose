@@ -11,6 +11,7 @@
 - **Footprints:** kore has compared 8, records are beside them. **Missing:** `AMASS_XT90PW22_M` (hole of pad 4 moved back to 4.65 mm after kore's check), `AMASS_XT30PW22_M` (no drawing shows which contact is which: needs a RobStride page or a measured motor plug), `TI_DWV0008A` (hart's, for `U31`).
 - **Look up before the order:** the 2 mm at `J1` rest on table values from memory (IEC 60664-1, audit). With condensation the board needs a coating there.
 - **Open:** all three multisim faults, audit's signature.
+- **Not drawn yet: the two inputs that block arming while a charger is plugged in** (with hart; required on this board version, coordinator). They need a plug and room.
 
 ---
 
