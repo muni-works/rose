@@ -1,6 +1,6 @@
 # Mini motor bench: what to measure, in this order
 
-**The most important number: does every joint have at least 2 N.m of friction when its motor has no power?** The squat that lets the robot sit without power depends on it, and so far it's an assumption ([`sit/SIT.md`](sit/SIT.md)). To pass, the bench has to show 2.5. Limits for each joint: section 2.
+**The most important number: does every joint have at least 2 N.m of friction when its motor has no power?** The squat that lets the robot sit without power depends on it, and so far it's an assumption ([`sit/SIT.md`](sit/SIT.md)). **That's meant to end: the sit gets rests that hold without friction.** Until they exist, the friction counts. To pass, the bench has to show 2.5. Limits for each joint: section 2.
 
 **Keep clear:** a motor on the bench needs the distance in its own section. **For a whole robot, nobody stands within 1.5 m of its feet, in any direction, while motors are enabled,** the person with the stop button included. **With anything in a hand, at any arm height: nobody within 2.5 m of that shoulder.** Without power the hand may let go. In tests the load is also tied to the arm with a short cord, and it's soft or unbreakable. Where both distances apply, the larger one counts. Ends only when the brake test has passed for the motor really used at J2 and it's known whether the gripper holds without power (`arm/build/MINI-POWER.md`).
 
@@ -19,7 +19,7 @@ All three motors:
 |---|---|
 | RS06 | what the unclear "3 +-0.1" on the maker's drawing spans |
 | RS02 | play and tilt at the output, with a sideways load. In the waist this bearing carries the whole upper body, up to 72 N.m of tilt |
-| RS02 | **side load from the J1 end stop,** as the last test on that motor: 770 N sideways on the output, 15 mm in front of the front face, 20 times. Before and after: play, and torque to turn it by hand. RobStride gives no limit for it |
+| RS02 | **side load from the J1 end stop,** as the last test on that motor: 1,300 N, later 1,600 and once 2,200 N sideways on the output, 15 mm in front of the front face, 20 times. Before and after: play, and torque to turn it by hand. RobStride gives no limit for it |
 
 ## 2. Under power, normal voltage
 1. **RS06 holding torque near standstill,** bolted to a plate the size of the real one, with temperature over time. The hip yaw needs 7.3 to 7.7 N.m on average, and the maker gives 8 for a stalled motor.

@@ -26,6 +26,25 @@ So walking stays under an overhead support that can carry the whole robot, and n
 | Load on each end stop at rest, hip / knee / ankle | about 11 / 12 / 7 N.m, by hand calculation |
 | Needs | **nerv's own tilt sensor,** for a small correction at the ankles |
 
+### Holding without power and without friction (first result, sketch)
+**Required (coordinator, hart): the sit holds by its shape alone.** Joint friction changes with wear and warmth, so nothing may depend on it. The squat below doesn't meet that: forward and back it rests on end stops, sideways and against twisting only friction holds it.
+
+Script `shape.ts`, new narrow body, hip stop 95 degrees, **zero friction in every joint, motors off.** Placed in the pose and let go, watched for 8 to 12 s.
+
+| | Holds? |
+|---|---|
+| Legs 5, 20 or 35 degrees apart, hips on their outer stops, legs free to twist | **no,** the legs twist inward and the robot sinks or falls |
+| The same at 20 degrees, twist blocked inward as well | yes, but such a stop would be in the way when walking, and the feet are 407 mm across |
+| **Legs 5 degrees apart, a folded leg held sideways and against twisting, 1 to 3 degrees of play** | **yes,** floor sloping 3 degrees in five directions, grip 0.4 to 0.8. Feet 273 mm across |
+| The same, pushed with 10 N for 1 s on a 3 degree slope | yes, 3 of 3 directions |
+| 20 N | yes on a flat floor. **On a 3 degree slope it falls forward and back** |
+| 30 N on a flat floor | only sideways |
+
+- **How: shaped rests that only touch when the leg is folded.** The thigh settles into a groove at the pelvis, the calf into a groove at the thigh. The weight presses them in. Standing and walking they touch nothing. **Nothing is drawn, and the simulation only limits the joints, it doesn't contain the grooves.**
+- **They carry little at rest:** about 2 N.m sideways and 0.4 against twisting.
+- **Getting up again:** it's nearly today's end pose, and from that 18 of 20 got up under their own power. To be repeated with this one.
+- **Not shown yet:** arriving in the pose from a real sit with zero friction, tolerances of the grooves, fingers near them, wear.
+
 ### What counts as sitting
 30 s after the power goes off (10 s in the power-cut table):
 - hip pitch, knee and ankle pitch within 4 degrees of their end stops; hip roll, hip yaw, ankle roll and waist within 5 degrees of straight
