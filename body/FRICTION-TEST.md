@@ -20,7 +20,7 @@ Written by brake, read by rose and audit. **Not run.** (For the agents: the limi
 - Kitchen or luggage scale that shows 10 or 20 g
 - Calipers, phone, tape, felt pen, a drill with a 3.4 mm bit, a pencil
 - A folded towel or foam, and a few wooden blocks
-- For the warm round: a sealable bag, a heater, and a thermometer that can touch the motor's case (kitchen or infrared)
+- For the warm round: a sealable bag, a heater, and a thermometer that can touch the motor's case (kitchen or infrared). Infrared reads too low on bare metal: stick a piece of matte tape on the case and aim at that
 
 **Maybe to buy, a few dollars:** M3 screws, 14 and 16 mm long, about ten each, with 40 ordinary M3 washers (7 mm across). The right length depends on your board and bar, see step 3.
 
