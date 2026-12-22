@@ -49,7 +49,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | 2 | USB cable plugged in | Unplug the USB cable | USB power seen |
 | 3 | Battery | Switch off. Check the battery's charge and temperature before you charge it. Still there: don't use it | too high, too low, too cold, battery warning, breaker tripped, precharge failed |
 | 4 | Brake | Switch off. Check the brake board's two plugs | board silent or unplugged, channel failed, limb diode shorted or open |
-| 5 | Wiring or motor | Switch off. Don't use the robot until the fault is found | frame reading, port tripped, neck, CAN timeout, motor or torc missing, current limits |
+| 5 | Wiring or motor | Switch off. Don't use the robot until the fault is found | nerv's 5 V too low at the press test, frame reading, port tripped, neck, CAN timeout, motor or torc missing, current limits |
 | 6 | Panel or cooling | Let it cool down. Check the fan | its 3.3 V, fan, too hot, temperature sensor |
 | no light at all | Panel | Switch off. Check the panel's cable | no 5 V, or panel dead |
 | one short flash every 2 s, no long blink | No contact with nerv | Switch off. Check the panel's cable | cable, or nerv not running |

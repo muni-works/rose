@@ -74,7 +74,9 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 | 5 V supply | Without pressing | Button pressed |
 |---|---|---|
 | lost or shorted to ground | latch 2 stops within about 8 ms | already stopped |
-| 3 to 4.5 V | below about 3.5 V both stop, above that the robot runs on | both stop |
+| about 3.5 to 4.75 V | runs on | stops |
+| 2.87 to about 3.5 V | contact 2 may already read as open and stop the robot, or it runs on | stops |
+| below 2.87 V | both stop, by nerv's 3.3 V monitor (2.87 to 2.99 V) | already stopped |
 | too high, U5 shorted or its feedback lost | a switch, U58, cuts the 5 V off at 5.30 to 5.48 V, so the robot stops. Peak behind it for some microseconds: 5.96 V by nerv's calculation, **not confirmed by audit as the highest value.** The chips there survive 6 V | already stopped |
 | U58 shorted | runs on, **nothing notices that the cut-off is gone** | both stop |
 | U6 shorted, 5 V on the 3.3 V supply | runs on, processor and latch 1 may be destroyed | latch 2 stops, or the watchdog before that |
@@ -82,6 +84,20 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 | R188 shorted | runs on, and a short between the loops may no longer stop it. **Detectable, calculated:** nerv blocks arming and warns while running. STOP2_NC reads 3.98 to 4.41 V, otherwise never above 3.57 V. The press test alone doesn't find it | both stop |
 
 Two faults, U5 shorted and D86 open, could put pack voltage on the 5 V. nerv expects latch 2 to still work.
+
+## How low the 5 V may go
+**Pressing the button stops the robot at any 5 V level** (audit, from the sheets). 4.75 V is only the lowest value the voltage table was calculated for. It has no reserve in it as a number, but the stop doesn't depend on it.
+
+| Loop | Takes its 5 V from | Lowest there, worst case | Needed for the stop |
+|---|---|---|---|
+| Contact 1, R90 | `+5V`, behind the converter, the 25 mohm resistor, U58 and U28 | 4.77 V | 2.68 V (audit) |
+| Contact 2, R188 | `+5V_BK`, behind the converter, the 25 mohm resistor and U58, ahead of U28 | 4.83 V | none, it stops at any level |
+
+nerv's calculation at 1 A, hot, with 10 mV taken off for copper (estimated, not routed). No plug lies between the converter and either resistor. The loop's own wires are in the voltage table. **Not committed yet, and the cold case is still open at audit.**
+
+- **What fails first as the 5 V drops:** noticing a shorted R188. That's only reliable above 4.72 V on contact 2's feed, 0.11 V below its lowest value. The stop itself isn't affected.
+- **False stops while walking:** none from these loops above about 3.5 V, 1.2 V below the lowest value.
+- **Check at every press test:** while the button is held, nerv also reads STOP_NC, which shows the 5 V, and refuses to arm if it's too low. Normal is at least 4.51 V. At 4.5 V supply it reads 4.27 to 4.38 V, at 4.0 V 3.78 to 3.90 V. **Limit open, from nerv and audit.** Proposed: 4.3 V on the wire, 1.77 V at the pin. The panel shows code 5.
 
 ## Why a fuse
 A fusible resistor was the first choice. At 1 to 2 W, a weak contact to 48 V, the NFR25 would run 240 to 480 C above its surroundings by its sheet (240 K/W) and might never open. The 62 mA fuse opens within 5 s at 124 mA. At about 1 A its melting value (0.00019 A2s) gives well under 1 ms. The resistor then sees at most about 0.7 W and the clamp about 0.9 W.
@@ -155,6 +171,8 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [ ] No single fault of the 5 V supply can hold both latches armed: in commit 51fb01c0, **waiting for audit's signature**
 - [x] Dividers 47k / 33k, 0.1 %: 7.2 V on a stop wire gives 2.97 V at PE9 and PE11, which survive 4.0 V
 - [x] 22 nF at PE9 and PE11 (C209, C210): keeps the short peak near 2.3 V if the fuse opens in 0.16 ms, 3.2 V at 0.5 ms
+- [ ] In a commit: contact 2 fed from `+5V_BK`, the 25 mohm resistor, USB detection
+- [ ] Limit for the 5 V check in the press test, with audit
 - [x] Commit 51fb01c0: stop plug J4 with pin order STOP2_RET, STOP_NC, STOP2_NC, GND; R90 2.2k, R174 1.5k, R188 560, all 1 %; no clamp of its own on the three lines
 - [x] Can it tell STOP2_NC above 3.98 V from below 3.57 V (R188 shorted): yes, calculated, on PE9
 - [x] Press test after power-up and after 4 hours in FIRMWARE.md
@@ -188,4 +206,5 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [ ] Copper for the clamp: at most 80 K/W on a 40 x 20 mm board. If it doesn't fit, a bigger clamp package before a bigger board
 - [ ] A 62 mA fuse that promises at least 100k after opening
 - [x] audit's check of the fuse sheet: 60 V case, 125 V DC rating
+- [ ] audit: low side of the 5 V in the cold, and the high side with nerv's capacitors
 - [ ] audit's check of the small voltage margins and of static on the clamps
