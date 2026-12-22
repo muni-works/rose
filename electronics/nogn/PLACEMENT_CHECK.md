@@ -67,7 +67,30 @@
 | Open faults that disappear | `U12`; `C94`; USB-C's 20 V reaching the 12 V rail; 20 V at `U19`, it then sees the 12 V rail only |
 | Open faults that stay | all others, also the live charge contact if `U19` shorts |
 
-**What would move to a second board:** `L11`, `Q44`, `U32`, `U3`, `Q1`, `Q2`, `L1`, `D39`, the hardware latch and their small parts, 73 parts, about 820 mm². It needs roughly 45 × 30 mm. No 48 V would come near the module any more, and the converter's heat neither. In return there's one more plug between the boards: 12 V, ground and about six signals. **Every one of those wires has to mean "off" when it's open.** Not designed.
+**Second round, after skul's answer.** The mini's only spot for a second board takes 45 × 30 × 9 mm and 0.7 W, so the 48 V part can't go there, and 95 mm doesn't fit either. All rows with the XAL6030 coils. "Hub gone" means `U30` is dropped and its two devices use the module's own USB ports.
+
+| Main board 85 × 56 mm, moved away: | USB-C charging | Parts' area | Overlapping | Capacitors too far | Second board |
+|---|---|---|---|---|---|
+| nothing | in | 71 % | 10 and 11 | 43 and 46 of 165 | none |
+| nothing | out | 67 % | 2 and 3 | 27 and 33 of 150 | none |
+| nothing, hub gone | in | 70 % | 5 | 29 of 157 | none |
+| nothing, hub gone | out | 65 % | 3 | 18 and 19 of 142 | none |
+| Ethernet, hub gone | in | 66 % | 2 and 3 | 17 and 26 of 135 | about 0.35 W, 7 wires |
+| Ethernet, hub gone | out | 62 % | 0 | 14 of 120 | same |
+| Ethernet and speaker amplifiers, hub gone | out | 61 % | 2 | 10 and 14 of 116 | about 0.5 W, 12 wires |
+| Charging and pack switch | in | 67 % | 4 | 34 of 155 | thick wires, over 0.7 W |
+| Ethernet and monitoring, hub gone | in | 56 % | 0 | 3 of 103 | about 0.5 W |
+| Ethernet and monitoring, hub gone | out | 52 % | 0 | 2 of 88 | same |
+| **The same plus CAN and the neck's signal plug** | in | 55 % | 0 | 5 and 6 of 99 | **about 0.4 W, 0.6 W worst, about 40 contacts** |
+| The same plus CAN and the neck's signal plug | out | 50 % | 1 | 5 of 84 | same |
+| For comparison: 48 V and 12 V converter | in | 58 % | 0 | 9 of 141 | 3 to 5 W, out for the mini |
+
+- **Runs differ in length.** The rows with "nothing" and the last three are single runs; most others were continued once. Continuing usually lowers the numbers, so small differences between rows mean nothing.
+- **Still no track or via placed.** By the 40 to 50 % rule only the rows at 56 % or less have room.
+- Two rows' plug didn't find a place in some runs, because it was entered as one stiff block.
+- [SPLIT.md](SPLIT.md) describes the version in bold.
+
+**What would have moved in the first plan:** `L11`, `Q44`, `U32`, `U3`, `Q1`, `Q2`, `L1`, `D39`, the hardware latch and their small parts, 73 parts, about 820 mm². It needs roughly 45 × 30 mm. No 48 V would come near the module any more, and the converter's heat neither. In return there's one more plug between the boards: 12 V, ground and about six signals. **Every one of those wires has to mean "off" when it's open.** Not designed.
 
 ## Rules for the new placement
 
