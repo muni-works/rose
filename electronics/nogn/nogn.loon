@@ -2045,7 +2045,7 @@
 [EcadPlaceBack "Q1" 23.50 30.00 270.0]
 [EcadPlaceBack "Q2" 23.50 34.60 270.0]
 [EcadPlace "Q3" 14.10 23.75 270.0]
-[EcadPlace "Q15" 24.81 46.29 0.0]
+[EcadPlace "Q15" -90.00 -330.00 0.0]   ;; parked: its old place has vias too close
 [EcadPlaceBack "Q18" 18.00 25.70 0.0]
 [EcadPlace "Q19" 23.25 23.75 270.0]
 [EcadPlace "Q30" 38.23 33.60 0.0]
