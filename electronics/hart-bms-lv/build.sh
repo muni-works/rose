@@ -1,7 +1,16 @@
 #!/bin/sh
 # hart-bms-lv: loon -> KiCad schematic via vcad (no Python).
+#   ./build.sh                 schematic
+#   ./build.sh width [board]   every power net wide enough for its current (list in the loon); zones must be filled
 set -e
+CALLER=$PWD
 cd "$(dirname "$0")"
+
+if [ "$1" = width ]; then
+  board=${2:-$PWD/hart_bms_lv.kicad_pcb}
+  case "$board" in /*) ;; *) board="$CALLER/$board" ;; esac
+  exec ../hart-bms-hv/build.sh width-tool "$PWD/hart_bms_lv.loon" "$board"
+fi
 VCAD=${VCAD:-/home/cam/fanout/target/release/vcad}
 KICAD_SYMS=${KICAD_SYMS:-/home/cam/fanout/kicad-symbols}
 KICAD_FPS=${KICAD_FPS:-/home/cam/fanout/kicad-footprints}

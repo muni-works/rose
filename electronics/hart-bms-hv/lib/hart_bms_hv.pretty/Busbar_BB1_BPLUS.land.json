@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "cf0c87e7ee7d64bfef818a3cc417e086da256370d5b6adda53ca6692cfc0a753",
+  "part": "own copper bar BB1, B+, 70.0 mm, strip 4.0 mm",
+  "drawing": "no maker: compared with the bar as defined in hart_bms_hv.loon lines 64 to 67 at 7dc8e919 (eye 10 mm on the lug hole, overall length, strip width); net and place checked against J1, J3 and J5",
+  "date": "2026-12-22",
+  "drawn_by": "hart worker (Claude agent)",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": "not needed: own bar, one pad, the eye fixes the way round"
+  }
+}

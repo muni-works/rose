@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "0ad5d932a6fb9257364cb99d2e3a7cf8652135d3520fbc2fd1f9d6f2d480af5a",
+  "part": "Infineon IAUTN10S7N009",
+  "drawing": "Infineon IAUTN10S7N009 datasheet rev 1.0, 2026-03-17, page 10, footprint and stencil; turned by 90 degrees",
+  "date": "2026-12-22",
+  "drawn_by": "hart worker (Claude agent)",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

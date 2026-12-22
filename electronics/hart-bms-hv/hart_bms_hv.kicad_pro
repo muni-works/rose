@@ -1,0 +1,543 @@
+{
+  "board": {
+    "3dviewports": [],
+    "design_settings": {
+      "defaults": {},
+      "diff_pair_dimensions": [],
+      "drc_exclusions": [],
+      "meta": {
+        "version": 2
+      },
+      "rule_severities": {},
+      "rules": {
+        "min_clearance": 0.09,
+        "min_copper_edge_clearance": 0.3,
+        "min_hole_clearance": 0.09,
+        "min_hole_to_hole": 0.25,
+        "min_through_hole_diameter": 0.2,
+        "min_track_width": 0.09,
+        "min_via_annular_width": 0.1,
+        "min_via_diameter": 0.4
+      },
+      "track_widths": [],
+      "via_dimensions": []
+    },
+    "layer_presets": [],
+    "viewports": []
+  },
+  "boards": [],
+  "cvpcb": {
+    "equivalence_files": []
+  },
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "i.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "bus_width": 12,
+        "clearance": 0.09,
+        "line_style": 0,
+        "microvia_diameter": 0.4,
+        "microvia_drill": 0.2,
+        "name": "Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.09,
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.3,
+        "line_style": 0,
+        "microvia_diameter": 0.6,
+        "microvia_drill": 0.3,
+        "name": "PACK",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.09,
+        "line_style": 0,
+        "microvia_diameter": 0.4,
+        "microvia_drill": 0.2,
+        "name": "RETURN",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.09,
+        "line_style": 0,
+        "microvia_diameter": 0.4,
+        "microvia_drill": 0.2,
+        "name": "KELVIN",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.15,
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.3,
+        "line_style": 0,
+        "microvia_diameter": 0.6,
+        "microvia_drill": 0.3,
+        "name": "HV",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.15,
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
+      }
+    ],
+    "meta": {
+      "version": 4
+    },
+    "net_colors": null,
+    "netclass_assignments": null,
+    "netclass_patterns": [
+      {
+        "netclass": "PACK",
+        "pattern": "B_FUSED"
+      },
+      {
+        "netclass": "PACK",
+        "pattern": "FET_MID"
+      },
+      {
+        "netclass": "PACK",
+        "pattern": "PACK_NEG"
+      },
+      {
+        "netclass": "PACK",
+        "pattern": "PACK_POS"
+      },
+      {
+        "netclass": "PACK",
+        "pattern": "PDSG_RES"
+      },
+      {
+        "netclass": "RETURN",
+        "pattern": "B_NEG"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "AFE_SRN"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "AFE_SRP"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "SH2_N"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "SH2_P"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "SH3_N"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "SH3_P"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "TRIP_INN"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "TRIP_INP"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TAP_8"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TAP_9"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TAP_10"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TAP_11"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TAP_12"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VC8"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VC9"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VC10"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VC11"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VC16"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "SEC_V8"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "SEC_V9"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "SEC_V10"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "SEC_V11"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "SEC_V12"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "SEC_VDD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "AFE_BAT"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "AFE_BAT_D"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "AFE_CP1"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "AFE_CHG"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "AFE_DSG"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "AFE_PDSG"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "AFE_LD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "AFE_PACK"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "PDSG_G"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CHG_DRV"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CHG_GB"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CHG_OFF"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CHG_PD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CHG_G1"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CHG_G2"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CHG_G3"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CHG_G4"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "DSG_DRV"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "DSG_GB"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "DSG_OFF"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "DSG_PD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "DSG_G1"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "DSG_G2"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "DSG_G3"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "DSG_G4"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "DSG_SW"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "DSG_SWB"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "DSG_SWG"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "DSG_SWPD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "GSN_D"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "GSN_G"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "LAT_N"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "LAT_PB"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "LAT_PD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "LAT_HOLD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TRIP_N"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TRIP_C"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TRIP_PB"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TRIP_PBD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TRIP_PD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TRIP_HOLD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TRIP_SWPD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TRIP_RD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "SUP_N"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "SUP_CPD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "BUCK_F"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "BUCK_D"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "BUCK_VIN"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "BUCK_EN"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "BUCK_SW"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "BUCK_BST"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "BUCK_RA"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "S3_PIN"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "S3_Q"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "LAT_G"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TRIP_H"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "GSN_L"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "SUP_G"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TRIP_RB"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TAP_7"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VC7"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "SEC_V7"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CAN_H"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CAN_L"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CAN_SPLIT"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CAN_GND"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CAN_GND_PLUG"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CAN_GND_MID"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "+5V_ISO"
+      }
+    ]
+  },
+  "pcbnew": {
+    "last_paths": {
+      "gencad": "",
+      "idf": "",
+      "netlist": "",
+      "plot": "",
+      "pos_files": "",
+      "specctra_dsn": "",
+      "step": "",
+      "svg": "",
+      "vrml": ""
+    },
+    "page_layout_descr_file": ""
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "sheets": [
+    [
+      "00000000-0000-0000-0000-000000000000",
+      "Root"
+    ]
+  ],
+  "text_variables": {}
+}

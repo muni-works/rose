@@ -67,7 +67,7 @@ The envelope leaves no room for a board: 2 mm in y, 0.2 mm in z, nothing in x. S
 6. NTC on c2, kapton over it.
 7. Check: every node voltage in order (B1 ≈ 1 cell, B2 ≈ 2, B3 ≈ 3); no continuity from any tab to the can of another cell.
 8. Fishpaper bottom sheet, heat shrink (slow heat, no hot spots on welds), crimp XT30 + JST-GH, label (serial, 3S1P P50B,
-   10.8 V, 54 Wh nameplate, date).
+   10.8 V, 54 Wh nameplate, date, and **"Store at 60 %, recharge every 6 months, within a month if empty"**).
 9. First power-up on the hat through a current-limited supply. Then the BQ77915 trips: OV, UV, OCD, short (into a load),
    ship mode + wake.
 

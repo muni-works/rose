@@ -43,13 +43,13 @@ qualify Samsung 50S as a second source (same can, lower current) [unverified].
 | pack R [est] | 31 mΩ | 45 | 157 | 79 |
 | continuous, thermal (sealed, +15 K) | 9.8 A | 8.0 | **7.3 A** | **12.2 A** |
 | short burst | 22 s at 50 A to +10 K | — | 26 s at 50 A | 103 s at 50 A |
-| BMS trip, 1 s / 100 ms (`BMS.md` §4) | parked | 10 / 20 A | 60 / 80 A | 100 / 150 A |
+| BMS trip (`BMS.md` §4) | parked | 10 / 20 A | 28 A for 5 s, 80 A for 0.1 s | 28 A for 5 s, 120 A for 0.1 s |
 | short-circuit current (fuse duty) | 298 A | 302 | 325 | 646 |
 | fits bay | kywy: grows from 72×38×20 (2×18650) | head/SPEC.md | frog PACK 150×96×48 [repo]: **10 mm longer, 18 taller** | rose mini 4×3×2 upright bay [repo k1_structure]: matches layout |
 
 **Continuous rating is thermal, not the cell's 60 A.** A sealed box sheds ~0.6–0.8 W/K; at 157 mΩ the pro
 holds 7.3 A for +15 K. Walking RMS is 2.5–4.9 A (sizing), so continuous duty fits with margin; hops and
-stand-ups are seconds long and the cells' thermal mass carries them. The BMS figures (60 A pro, 100 A max) are 1 s trip
+stand-ups are seconds long and the cells' thermal mass carries them. The BMS figures (`BMS.md` §4) are trip
 levels: what the electronics allow briefly, not what the pack sustains. Publish neither as a claim.
 
 ## 3. Electrical
@@ -58,13 +58,13 @@ levels: what the electronics allow briefly, not what the pack sustains. Publish 
 per link → 0.5 W per link at 60 A. mini/head: 0.15 × 8 mm pure Ni (0.69 mΩ; fine at < 10 A). Clad strip
 needs a welder rated for it (kWeld/DC welder class) [unverified]; fallback 2 × 0.2 mm pure Ni.
 **Sense leads**: one per series node, 26 AWG silicone, with a 0.5 A fusible link per lead at the cell end.
-**Fuse** (rev D, datasheet read 2026-12-19): pack-internal, protects the wiring and connector from a failed-short BMS (FETs welded). It is the level-2 backstop, so it has to sit above the BMS peaks and still clear the 325 A (pro) / 646 A (max) short. Needs DC rating ≥ 58 V and interrupt rating ≥ 1 kA. Bolt-down MIDI style, 30 mm centres, M5.
+**Fuse** (rev D, datasheet read 2026-12-19; **since replaced by the MEGA 70 V, 100 A on pro, 24,000 A²s,** see `PROTECTION_REVIEW.md`, "One pro pack against nerv's input fuse"): pack-internal, protects the wiring and connector from a failed-short BMS (FETs welded). It is the level-2 backstop, so it has to sit above the BMS peaks and still clear the short. **The 325 A (pro) / 646 A (max) below use the cells' DC resistance (12.8 mΩ). A short first sees the AC resistance (6.5 mΩ), which gives up to about 610 A (pro) and 1,200 A (max). The max pick below no longer has enough interrupt rating; see "Short circuit" below.** Needs DC rating ≥ 58 V and interrupt rating ≥ 1 kA. Bolt-down MIDI style, 30 mm centres, M5.
 
 | | pro | max |
 |---|---|---|
 | **primary** | Littelfuse BF1 58V **142.5631.6102** (100 A, M5 two-hole) | Littelfuse BF1 58V **142.5631.6122** (125 A, M5 two-hole) |
 | alternate | OptiFuse MIDA-100A | OptiFuse MIDA-125A |
-| BMS peak it must not nuisance-blow on | 80 A for 100 ms, 60 A for 1 s | 150 A for 100 ms, 100 A for 1 s |
+| BMS peak it must not nuisance-blow on | 80 A for 100 ms, 68 A for 0.4 s | 120 A for 100 ms, 104 A for 0.4 s |
 | cold R / typ. drop | 0.44 mΩ / 70 mV | 0.34 mΩ / 70 mV |
 | typ. I²t | 42,500 A²s | 62,500 A²s |
 | rating at 65 °C ambient | 90 A | 112 A |
@@ -72,11 +72,20 @@ needs a welder rated for it (kWeld/DC welder class) [unverified]; fallback 2 × 
 
 Why these:
 - **UL.** BF1 is UL Recognized (UL 248 special purpose), which the UL 2271 submission will want. The OptiFuse MIDA datasheet lists agency approvals as N/A, so it is the alternate, not the pick.
-- **Max is 125 A, not 150 A.** The current Littelfuse datasheet says 150 A and 200 A BF1 parts are for short-circuit protection only. A 150 A fuse derates to 113 A anyway. At 125 A the 150 A / 100 ms BMS peak is 120 % of rating, well under the 150 % / 90 s minimum-opening point.
+- **Max is 125 A, not 150 A.** The current Littelfuse datasheet says 150 A and 200 A BF1 parts are for short-circuit protection only. A 150 A fuse derates to 113 A anyway. At 125 A the 120 A / 100 ms BMS peak is 96 % of rating, well under the 150 % / 90 s minimum-opening point.
 - **Pro is 100 A, not 80 A.** 80 A would sit at the BMS's own peak, with 66 A allowed at 85 °C.
 - **Interrupt rating.** The BF1 datasheet (rev 05/2026) says 2000 A @ 58 V dc for 40–150 A, but the product page and older datasheet say 1000 A. Design to 1 kA. Both beat the 646 A max short. OptiFuse MIDA datasheet: 1000 A @ 58 VDC.
 - **Slow fuse, fast BMS.** The fuse only opens after the BQ76952 SCD (under 200 µs) and the FETs have failed to. A pro-sized short held for up to 3 s is the fault the cell strips must survive; check it in the §9.2 short test with the FETs bypassed.
 - **Mounting.** 4.5 ± 1 Nm on M5 (BF1) or 2–3 Nm (MIDA). Bolt it to the tinned copper bus lugs, never to the printed case. OptiFuse body is 42 × 12 × 8 mm (1.65 × 0.47 × 0.31 in); the BF1 outline is in the Littelfuse STEP file, not read yet.
+- **Short circuit** (2026-12-22, calculated, nothing measured). At 50.4 V, cells plus about 5 mΩ (pro) / 3 mΩ (max) of links and wiring:
+
+  | pack | short, DC to AC resistance | current when the FETs start to open (30 µs delay, 1 µH) | fuse needed |
+  |---|---|---|---|
+  | pro | 320–610 A | 320–570 A, up to 283 A per FET | ≥ 58 V, > 610 A |
+  | max | 640–1,200 A | 600–920 A, up to 229 A per FET | ≥ 58 V, > 1,200 A |
+  | two max in parallel | 1,280–2,400 A | not allowed | – |
+
+  Candidate for both: Littelfuse MEGA 70 V, `0998100` (pro) / `0998125` (max), 2,500 A at 70 V DC (datasheet rev 09/07/2023), 68.6 mm long, M6 or M8. It derates like BF1 (about 90 A at 85 °C for the 125 A part). BF1's product page gives 1,000 A at 58 V, which covers pro but not max.
 - **mini:** 20 A blade-type 32 V is fine at 8.4 V [est].
 - Price: MIDA-100A $3.21 each at 10+ on Jameco, 1,038 in stock [page, 2026-12-19]. BF1 price not read.
 
@@ -96,23 +105,22 @@ pack V/I/SOC, 0x91 cell min/max, 0x92 temps, 0x93 FET state, 0x95 cell V, 0x96 t
 **Precharge**: none in the pack; nerv has its own hot-swap inrush limit [repo]. The ORing board also limits.
 **Switch / ship mode**: BMS FETs off via button (hold 3 s) or CAN; ships in that mode at ~30 % SOC (spares).
 
-**Connector** (pro/max, one part): Amass AS150U, 2 power + 4 signal, DC 500 V. Amass's sheet for the board-mount version (AS150UPB) rates the power pins at 80 A (under 60 °C rise after 4 h, 8 AWG) and 100 A for up to 1 min, signal pins at 3 A [page, SOURCES.md]. Resellers list 70–75 A continuous and 140 A peak with no duration. That covers pro/max continuous (7–12 A thermal) and robot peaks (≤ 76 A est). The 150 A / 100 ms trip on max is above every published figure, so 120 A is proposed instead (`BMS.md` §4). It is not blind-mate by design: the bay holds the plug on a floating mount with lead-in:
+**Connector** (pro/max, one part): Amass AS150U, 2 power + 4 signal, DC 500 V. Amass's sheet for the pack-side cable half (AS150U-F) rates the power pins at 70 A (under 60 °C rise after 4 h, 8 AWG) and 140 A for 1 min [page, SOURCES.md]; its wiring table says 80 A for the same wire, so we use 70. The board-mount half is rated 80 A, and 100 A for 1 min. Max opens after 10 s above 66 A (67.8 A with tolerance), pro after 1 s above 60 A. On a nerv robot the lead ends in an XT90(2+2), rated 30 A and 60 A for 1 min: that is the weaker part. It is not blind-mate by design: the bay holds the plug on a floating mount with lead-in:
 | pin | use |
 |---|---|
 | P+ / P− | pack power |
 | S1 / S2 | CAN H / CAN L |
-| S3 | sense: shortened pin, breaks first → BMS + nerv see "pack leaving" before power breaks |
-| S4 | CAN GND / wake |
+| S3 | sense: shortened pin, breaks first → the BMS opens its FETs before the power contacts part. Joined to P− in the robot-side plug: nerv never sees it |
+| S4 | CAN GND, joined to P− in the robot-side plug |
 mini: XT30-class power + a separate 2-pin JST-GH for I²C — **different family from HV, cannot cross-mate (S12)**.
 
-**Regen**: P50B accepts 5 A standard, 25 A max charge [page]. Default BMS charge-OC trip 30 A (pro) / 50 A (max)
-[est], above nerv's firmware regen cap: ≤ 5 A sustained (1C pro) and 10 A (max), with the brake taking
-peaks. At 49.8 V robot-full the 110 % brake trips at 54.8 V, 5.2 V below 60 V. If the BMS opens anyway,
-the brake alone holds the bus — keep nerv's fixed 60 V ceiling and TVS as the backstop.
+**Regen**: P50B accepts 5 A standard, 25 A max charge [page]. **Today none reaches the pack:** nerv has no brake and its
+input diode blocks reverse current. nerv is designing a hardware brake; the pack's limits for a later two-way input are in
+`BMS.md` §5. Charge-OC trip 25 A (pro) / 50 A (max) [est].
 
 **Multi-bay ORing (rose full, any 2-bay robot)**: ideal-diode controller per bay, LM5050-1 (5–75 V [page: TI])
 or LM74800-Q1 / LTC4359 [unverified], 2 × 100 V MOSFETs per bay. Blocks pack-to-pack current and regen
-into packs (all regen → brake). Hot swap: pull one brick, the other carries. A small harness board in the
+into packs (the robot needs its own brake). Hot swap: pull one brick, the other carries. A small harness board in the
 robot, not on nerv and not in the pack.
 
 ## 4. Mechanical
@@ -142,7 +150,7 @@ sensed. Dev/factory and optional customer charger: **Grin Cycle Satiator, standa
 
 ## 6. nerv integration (notes for the nerv session; nothing edited there)
 
-nerv reads the Daly CAN (poll 0x90/0x91/0x92/0x98 at 2–10 Hz) on **bus X at 250k** (the uplink is CAN-FD ≥ 1 Mbit/s and cannot carry it — nerv session, claude/nerv-review decisions.md, 2026-12-16); S3 sense into a GPIO interrupt;
+nerv reads the Daly CAN (poll 0x90/0x91/0x92/0x98 at 2–10 Hz) on **bus X at 250k** (the uplink is CAN-FD ≥ 1 Mbit/s and cannot carry it — nerv session, claude/nerv-review decisions.md, 2026-12-16); nerv does not see S3: it learns of an unplug from CAN or from the voltage dropping;
 regen cap per pack size from the board ID / a pack-size frame; low-V derate below 3.5 V/cell, stop at 3.3;
 mini via I²C gauge on kywy's carrier. LV/HV keyed differently. 7 V floor unchanged.
 
@@ -173,12 +181,9 @@ spare at $79 is under its cost with UN38.3 amortised over only 100 — fine over
 
 ## 9. nerv answers (nerv session, rose claude/nerv-review decisions.md, 2026-12-16; not pushed there)
 - BMS CAN goes on nerv bus X (MCP251863-class) at 250 kbit/s; the uplink stays CAN-FD.
-- At robot-full 49.8 V the bus sits under the 54.8 V brake threshold, so regen would flow into the pack
-  (up to ~20 A). nerv firmware therefore reads bus current (INA228) and forces the brake as a current sink
-  above the 5 A (pro) / 10 A (max) cap; the comparator stays as the voltage backstop, 60 V ceiling kept.
-  The BMS charge-OC trip (30 / 50 A est) stays above that ~20 A.
-- S3 lost → GPIO interrupt → motors ramp to damped.
-- BMS opening mid-regen: ~91 V/ms at 20 A into 220 µF; the µs brake path covers it. Bench-verify.
+- Superseded 2026-12-22: nerv has no brake on any revision, and its input diode blocks regen into the pack. The earlier
+  notes about a brake at 54.8 V were wrong.
+- S3 does not reach nerv. An unplug shows up as lost CAN or a falling bus.
 - Open on nerv: the 7 V floor needs a front end below the LM5069's 9 V minimum (LTC4364 unverified).
   Until then the hart mini (7.0–8.4 V) is not supported by nerv's HV front end.
 

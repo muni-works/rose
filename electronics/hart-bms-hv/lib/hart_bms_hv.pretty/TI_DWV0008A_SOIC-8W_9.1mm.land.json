@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "7c0983226c961dbf9496fe49d910534ec24ddaad9121ae46ec8cd4937a66d5a0",
+  "part": "TI ISO1042DWVR",
+  "drawing": "TI 4218796/A, outline and land pattern, SLLSF09F pages 41 and 42",
+  "date": "2026-12-22",
+  "drawn_by": "hart worker (Claude agent)",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

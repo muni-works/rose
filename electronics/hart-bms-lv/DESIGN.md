@@ -3,20 +3,22 @@
 > **DO NOT ORDER hart-bms-lv rev C, either variant (head or mini). On fab hold since 2026-12-22.**
 > **Safety issue, not just a dead board:** the SWD pad row `J4` sits on top of `U1`'s pins and shorts the pins that drive the protection FETs: `AFE_CHG` to `+3V3` and `AFE_DSG` to `GND`. `AFE_FUSE`, which fires the backup chemical fuse, is shorted to `SWDIO`. Pack protection can't be trusted. Don't connect cells to a board built from these files.
 > - KiCad 10.0.9 DRC (zones refilled) finds 14 shorts, all between overlapping pads: seven are `J4` on `U1`; the rest are `J1`/`SW2`, `R37` and `Y1` on `TP_B2`, `R34`/`D2`, and `D8`/`D10`/`D11`/`D12`. It also finds 65 unconnected items, 15 courtyard overlaps, 15 hole-to-hole errors, 4 copper-to-edge errors and 3 clearance errors (`J4` on unused `U1` pins).
+> - **That count ran without net classes, so its clearance errors don't count.** The Loon has them since 2026-12-22 (`POWER` 0.2 mm, `CHARGE` 0.15 mm, `RETURN`, `KELVIN`; our own choice for at most 21 V). With them this old board has 410 clearance errors and, with holes at least 0.25 mm apart, 23 hole-to-hole errors. That the rules apply was tried with `CHARGE` at 5 mm: 481 findings for that class. The board gets a new layout.
 > - `CELL_P` carries the full pack current from the cells to `F1` (10 A fuse on head, 20 A on mini), but it has no pour: only ten 0.09 mm tracks and 5 vias. Its inner-layer sections suit about 0.3 A (IPC-2221, 20 °C rise, 1 oz, calculated).
 > - The pack's ground return is open: `J3` pin 2 (pack GND) to `R2` pad 2 (the shunt) has no copper, in the board file and in the Gerbers.
 > - `VBAT_OUT` from `Q2` to `J3` runs through one 0.09 mm inner track: 273 mΩ, or 27 W at 10 A (calculated, 20 °C). Its pour doesn't join that path.
 > - `VBAT_OUT` and `CHG_VSYS` pours overlap on `F.Cu` at equal priority (7.4 mm²), so fill order decides which net gets the copper. KiCad's DRC doesn't report it.
-> - The chemical fuse `F5` is wired wrong. On the SFH-1212A the fuse runs between terminals 2 and 4 (the long sides) and the heater ends at terminal 3 (a short side). Our footprint puts pack current through the short sides, so through the heater, and ties both fuse ends to the heater driver.
+> - The chemical fuse `F5` is wired wrong on this board: pack current runs through its heater, and both fuse ends are tied to the heater driver. The Loon is corrected, the board isn't. **Open:** the current Dexerials sheet (pinout, land, still made?), and its breaking capacity of 50 A against a short of up to 338 A.
 > - The firmware is a library; no program for the board exists. It sets and reads back cell overvoltage and undervoltage, overcurrent, short circuit, charge and discharge temperature and the host watchdog, and keeps the FETs off if a setting doesn't hold. **Overcurrent, undervoltage, discharge temperature and the short-circuit level have only been tested against a simulated chip: don't order until they pass on hardware.** The `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still unused.
 > - After a heat or sensor cut-off the pack stays off until a person taps its button (30 ms to 3 s) with the cells below 50 °C, FETs below 65 °C, chip below 80 °C and both sensors reading sensibly. Plugging in a charger doesn't restart it. The stop is kept in the flash sector at `0x3BF000`, so nothing else may use that sector, the program loader included. Between the chip's own recovery and the button only the firmware holds the FETs off: if the firmware is dead, the chip's 5 s host watchdog does. Bench: repeat the tests in `firmware/tests/heat_latch.rs` on a real board, with power cuts during the flash write.
 > - Bench checks for the temperature trips: an FET overtemperature trip clears by itself after cooling (TI says only "if configured for autonomous recovery", and doesn't name the setting); what the chip reports with the cell or FET sensor missing, and shorted; and how warm the chip itself gets in normal use, before its 85 °C cut-off is trusted.
+> - Charging stays off (head): the backup overvoltage chip blows the pack fuse for good. The rules that keep a cell away from it are in the firmware library (`firmware/tests/charge_safety.rs`) and pass against a simulated chip only. They have to pass on a real pack first. The charge line also needs its pack-end fuse (working choice Littelfuse 08853.15DR, not in the loon yet).
 > - The Gerber zip carries the shorts: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
 >
-> Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
+> Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, the charging rules have passed on a real pack, the pack-end charge fuse is in, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
 
 Schematic & placement source: `hart_bms_lv.loon` (exported to `hart_bms_lv.kicad_sch` via `vcad`, 167 parts, 111 nets; 66 × 20 mm 4-layer PCB `hart_bms_lv.kicad_pcb`).
-Custom symbols & footprints: `lib/hart_bms.kicad_sym` and `lib/hart_bms.pretty/` (`SFH_1212A`, `WeldTab_21700_3x1.5mm`, `AMASS_XT30PW_2+2_M`, `PowerPad_1x02_P3.0mm`, `SWD_Pogo_1x06_P1.27mm`).
+Custom symbols & footprints: `lib/hart_bms.kicad_sym` and `lib/hart_bms.pretty/` (`SFH_1212A`, `WeldTab_21700_3x1.5mm`, `AMASS_XT30PW22_M`, `PowerPad_1x02_P3.0mm`, `SWD_Pogo_1x06_P1.27mm`).
 
 ## Scope and build options
 
@@ -31,30 +33,32 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
 
 1. **Two-level hardware protection (no firmware in safety path):**
    - **Level 1 (`U1`: TI `BQ7695202PFBR`, TQFP-48):** I²C + CRC enabled, `REG1 = 3.3 V` enabled by default. 3S cell mapping per SLUSE13B Table 16-3 (`Cell 1 = VC1–VC0`, `Cell 2 = VC2–VC1`, `VC3..VC15` shorted to `VC2`, `Cell 3 = VC16–VC15`). 20 Ω 0603 cell filter resistors allow 50 mA internal passive balancing.
-   - **High-side 1+1 protection FETs (`Q1` CHG, `Q2` DSG: `CSD17578Q5A` 30 V 3.6 mΩ):** Common-drain back-to-back in the positive rail (`B_PROT` ↔ `VBAT_OUT`), keeping pack `GND` continuous with only the 2 mΩ shunt `R2` between `B_NEG` and `GND`.
-   - **Level 2 (`U2`: TI `BQ771806DPJR`, WSON-8):** Independent 4.35 V / 3 s hardware OVP (3S wiring per SLUSAX1L Fig 9-10: `V3`–`V5` shorted to `B3_F`). Drives `Q8` via Schottky OR-diodes (`D5`, `D6`) to permanently blow `F5` (`SFH-1212A` 12 A 3-terminal chemical fuse). `Q8` returns directly to `B_NEG`.
+   - **High-side 1+1 protection FETs (`Q1` CHG, `Q2` DSG: `BSC007N04LS6` 40 V 0.7 mΩ):** Common-drain back-to-back in the positive rail (`B_PROT` ↔ `VBAT_OUT`), keeping pack `GND` continuous with only the 2 mΩ shunt `R2` between `B_NEG` and `GND`.
+   - **Level 2 (`U2`: TI `BQ771800DPJR`, WSON-8):** Independent 4.30 V / 4 s hardware OVP (3S wiring per SLUSAX1L Fig 9-10: `V3`–`V5` shorted to `B3_F`). Drives `Q8` via Schottky OR-diodes (`D5`, `D6`) to permanently blow `F5` (`SFH-1212A` 12 A 3-terminal chemical fuse). `Q8` returns directly to `B_NEG`.
    - **Primary fuse (`F1`):** 10 A 125 V SMD fuse (`0456010`) in series with `CELL_P`. **Tap fuses (`F2`–`F4`):** 0.5 A 0805 on `B1`–`B3`.
 
 2. **Current sense (`R2` = 2 mΩ, 1%, 50 ppm, 2 W, 2512):**
    - BQ76952 coulomb counter ±200 mV range covers ±100 A.
-   - OTP trip targets: `OCD1` 20 mV = 10 A (1 s), `OCD2` 40 mV = 20 A (100 ms), `SCD` 80 mV = 40 A (<200 µs), `OCC` 10 mV = 5 A.
+   - Trip levels, set by firmware at every start and not burned into OTP: `OCD3` 10 A (1 s; `OCD1` stops at 0.43 s), `OCD2` 40 mV = 20 A (100 ms), `SCD` 80 mV = 40 A (30 µs), `OCC` 10 mV = 5 A (100 ms), `CUV` 2.985 V (1 s).
    - RP2350A returns to `GND` (pack side of `R2`), so MCU quiescent current is tracked by the coulomb counter; at 5 A head load the `GND`–`B_NEG` offset is 10 mV (negligible for 3.3 V I²C/HDQ).
 
 3. **MCU and power (`U3`: `RP2350A` QFN-60 + `U4`: `W25Q32JVSSIQ` 4 MB flash):**
-   - Powered directly from BQ76952 `REG1` (3.3 V, 45 mA, preregulated by `Q10` `MMBT5551L` on `BREG`). When BQ76952 enters `SHUTDOWN` (ship mode), `REG1` drops to 0 V and total pack quiescent draw falls to ~1–3 µA.
+   - Powered by its own regulator `U7` (TPS70933, 3.20 V or more in every case) straight from the cells through `D4`. BQ76952 `REG1` only switches it on. When BQ76952 enters `SHUTDOWN` (ship mode), `REG1` drops to 0 V, `U7` goes off (0.15 µA typical) and total pack quiescent draw falls to ~1–3 µA. See "Processor supply" in `../hart-bms-hv/PROTECTION_REVIEW.md`.
    - Shared I²C0 bus (`GPIO0`/`GPIO1`, 4.7 kΩ pull-ups) talks to both `BQ76952` (`0x08`) and `BQ25713` (`0x6B`).
    - `SW1` tactile button pulls `TS2` low to wake from `SHUTDOWN` and is sensed on `GPIO10` (`BTN_SENSE`) for long-press ship mode. Plugging in `PACK_CHG` (S1) generates an AC-coupled ~100 ms pulse via `C18`/`Q9` to wake `TS2` without holding it low.
-   - 12 MHz crystal (`Y1`), internal 1.1 V core buck (`L2` 3.3 µH + `C19` 22 µF), 6-pin SWD + BOOTSEL header (`J4`), and status LED (`D8`).
+   - 12 MHz crystal (`Y1`, ABM8-272-T3 only), reset chip (`U6`, 120 ms), internal 1.1 V core buck (`L2` 3.3 µH, polarity marked, `C19` 4.7 µF out, `C23` 10 µF in, filter `R57`/`C58` on `VREG_AVDD`; layout as in the RP2350 datasheet, figure 26), 6-pin SWD + BOOTSEL header (`J4`), and status LED (`D8`).
 
 4. **Head-only charger block (`U5`: TI `BQ25713RSNR`, WQFN-32):**
    - 4-switch buck-boost (`Q3`–`Q6` `CSD17578Q5A`, `L1` 2.2 µH 8 A, `Q7` `AO3401A` P-FET BATFET).
    - **Feeds `VBAT_OUT` (pack side of `Q1`/`Q2`)**, never bypassing the primary AFE protection FETs or coulomb counter.
    - Hardware limits per SLUSD83C:
-     - `ILIM_HIZ` divider (`R41` 232 kΩ / `R42` 100 kΩ from 6 V `VDDA` = 1.807 V → **2.02 A** input current limit with `R37` = 10 mΩ `RAC`).
+     - `ILIM_HIZ` divider (`R41` 249 kΩ / `R42` 100 kΩ from `VDDA`, which may be 5.7 to 6.3 V): **1.58 to 2.01 A** input current limit with `R37` = 10 mΩ, before resistor and chip tolerance. nogn's charge switch may trip from 2.31 A.
+     - Charge current sense `R50` is on the battery side of `Q7`, as in TI's figure 10-1: `SRN` is also the battery voltage reading.
+     - **Open:** `Q7` runs in linear mode below 9.2 V and gets 0.82 W at 6.0 V and 256 mA, too much for a SOT-23.
      - `CELL_BATPRESZ` divider (`R43` 82 kΩ / `R44` 100 kΩ = 54.95% `VDDA` → **3S** default).
      - `IADPT` `R45` = 137 kΩ (2.2 µH inductance setting).
      - `COMP1`/`COMP2` network per SLUSD83C Fig 10-1.
-   - RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (off above 45 °C on the hottest cell sensor, on again at 43 °C after at least 5 minutes; the BQ76952 opens the charge FET by itself at 52 °C), and services the BQ25713 watchdog.
+   - Before enabling charge it sets the input limits: 1.8 A, and 10.5 V on the neck's 12 V (in the firmware library). RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (256 mA with a cell under 3.0 V, none under 2.0 V; off outside 0 to 45 °C by the hottest and coldest cell sensor, on again from 5 to 43 °C after at least 5 minutes; the BQ76952 opens the charge FET by itself at 52 °C), and services the BQ25713 watchdog.
 
 5. **Rev B physical, electrical, and firmware upgrades:**
    - **Zero-wire 21700 structural top-cap:** 4 perimeter SMD weld-tab pads (`TP_B0`–`TP_B3`, `hart_bms:WeldTab_21700_3x1.5mm`) on `B_NEG`, `TAP_B1`, `TAP_B2`, `CELL_P` allow direct nickel-strip spot-welding onto the PCB while retaining `J1`/`J2` as wired fallback.
@@ -64,9 +68,25 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
 
 6. **Rev C mechanical pack-fit and routing upgrades (skul 72 × 66 × 26 mm envelope):**
    - **Outward-facing balance connector (`J2`):** Flipped `JST_GH_SM06B-GHS-TB` 180° at `(8.0, 2.5)` so the cable mouth exits flush off the `-Y` board edge instead of into the interior passives.
-   - **Low-profile right-angle output (`J3`) & inductor (`L1`):** Replaced vertical 9.2 mm `XT30PB` with right-angle 5.0 mm `AMASS_XT30PW_2+2_M` exiting sideways (`+X`) at `(62.2, 14.35, 90°)`, and swapped 4.5 mm `SRN6045TA` to 2.0 mm molded `Coilcraft XAL5020` (`5.3 × 5.5 × 2.0 mm`) at `(54.6, 5.0)`. Total board stack height fits cleanly inside the 26 mm `skul` pack envelope above the 21.0 mm 21700 cells.
+   - **Low-profile right-angle output (`J3`) & inductor (`L1`):** Replaced vertical 9.2 mm `XT30PB` with right-angle 5.0 mm `AMASS_XT30PW22_M` exiting sideways (`+X`) at `(60.2, 14.35)`, and swapped 4.5 mm `SRN6045TA` to 2.0 mm molded `Coilcraft XAL5020` (`5.3 × 5.5 × 2.0 mm`) at `(54.6, 5.0)`. Total board stack height fits cleanly inside the 26 mm `skul` pack envelope above the 21.0 mm 21700 cells.
    - **Flat underside (`B.Cu` < 1.6 mm) and zero-overhang SMD pads:** Moved `SW1`/`SW2` to `F.Cu` as 1.6 mm Omron `B3U-1000P` micro tactile switches; converted `J1` to flat SMD `PowerPad_1x02_P3.0mm`, `J4` to 0 mm ENIG `SWD_Pogo_1x06_P1.27mm` target pads along the top edge, and `J5` to DNP 1.27 mm SMD pads on `B.Cu`. Re-indexed `TP_B0`–`TP_B3` weld tabs to match the 3S1P 21700 cell positions.
    - **RP2350A right-edge GPIO pinout and 4-layer route:** Moved `CHG_OK`, `CHG_PROCHOT`, `LED_STAT`, `LED_SOC2..4`, and `BTN_SENSE` to right-edge GPIOs `19..25` (pins `31..37`) facing `U5` and the LED bar. Built with the 5-step Rust pipeline (`vcad route` → `hart-route --post-only` → `finish_4l` → `fill_zones` → `drc_render`): 3,286 segments, 484 vias, 11 filled zones (1,218.3 mm²). **Correction (2026-12-22):** this line used to claim 0 unconnected nets, 0 shorts and 0 clearance errors. That came from our own `drc_render`, which never compares pads with pads, so it missed every overlapping-parts short. KiCad 10.0.9 finds 14 shorts, 3 clearance errors and 65 unconnected items; see the notice at the top.
+
+## Space for the next layout (mini)
+
+skul's pack box, 2026-12-22: 26.4 mm wide, 67.2 mm long (y −31 to 36.2), 11 mm high, top corners rounded by 1 mm. The neck wires pass the −y end.
+- **The next board is at most 63 × 24 mm**, 1,512 mm² against 1,320 today. Today's 66 × 20 mm board doesn't fit with a wall around it.
+- **Rough check, 2026-12-22: it should fit.** 163 parts with their keep-clear areas take 1,427 mm², which is 47 % of both sides of a 63 × 24 mm board. Today's board is at 54 %. This counts area only; it isn't a layout.
+  - `J3` (93 mm²) goes. Still to add: the fuse at the pack end, the precharge FET and its resistor, the new output stage with its clamps (short circuit, see `PROTECTION_REVIEW.md`), the right `F5`, and wide copper. With `Q7`, `U6` and the 8-way `J2` in, today's parts fill 49 %.
+  - `TH1` goes between `Q7` and `Q2`.
+  - **No layout before the output stage passes the short-circuit simulation.**
+  - Tall parts have to stay on one side for the 11 mm.
+- **`J3`'s footprint was wrong** (audit, 2026-12-22): signal holes 2.2 mm off, power holes too small, body too small. Now the same drawing as nerv's. The body ends 5.9 mm past the board edge; that stays, because the plug goes in the next layout. **The plug's place is marked as wrong for this board** (Coordinator); its land record comes from kore.
+- **Cell connections in the next layout (decided after kore's review):**
+  - **No weld tabs.** `TP_B0` to `TP_B3` were for the old 21700 lid, which isn't to be printed, and welding straight onto board copper is untested.
+  - **`J1` becomes two plated holes** for stranded 14 AWG silicone wire (conductor about 1.9 mm), at least 6 mm apart, each marked + or − in the silkscreen, with a strain relief. Today's pads are 1.0 mm apart, unmarked, and ahead of `F1`.
+  - A B− wire between the top cell tap and the first sensor on `J2`.
+- The output lead and the cell taps leave at the +y end or the long sides, not at the −y end.
 
 ## Storage, and a dead cell
 

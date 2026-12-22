@@ -1,5 +1,7 @@
 # hart-bms-lv rev C — Fabrication & Assembly Package
 
+**The package was deleted on 2026-12-22 (Gerbers, drill files, zip, BOM and CPL): its files were wrong in themselves and the board has shorts. Commit `b2c627c1` had it.** Below: why, and what still applies to the next one.
+
 **Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../../electronics/BEFORE_FIRST_SESSION.md).
 
 > **DO NOT ORDER hart-bms-lv rev C, either variant (head or mini). On fab hold since 2026-12-22.**
@@ -11,11 +13,13 @@
 > - `VBAT_OUT` and `CHG_VSYS` pours overlap on `F.Cu` at equal priority (7.4 mm²), so fill order decides which net gets the copper. KiCad's DRC doesn't report it.
 > - The chemical fuse `F5` is wired wrong. On the SFH-1212A the fuse runs between terminals 2 and 4 (the long sides) and the heater ends at terminal 3 (a short side). Our footprint puts pack current through the short sides, so through the heater, and ties both fuse ends to the heater driver.
 > - The firmware is a library; no program for the board exists. It sets and reads back cell overvoltage and undervoltage, overcurrent, short circuit, charge and discharge temperature and the host watchdog, and keeps the FETs off if a setting doesn't hold. **Overcurrent, undervoltage, discharge temperature and the short-circuit level have only been tested against a simulated chip: don't order until they pass on hardware.** The `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still unused.
-> - The deleted Gerber zip carried the shorts: all 322 front pads in its `F.Cu` matched the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
+> - Charging stays off (head): the backup overvoltage chip blows the pack fuse for good. The rules that keep a cell away from it are in the firmware library (`firmware/tests/charge_safety.rs`) and pass against a simulated chip only. They have to pass on a real pack first. The charge line also needs its pack-end fuse (working choice Littelfuse 08853.15DR, not in the loon yet).
+> - **The deleted Gerbers were wrong in themselves, folder and zip alike. Don't order from an old copy, even once this hold is lifted.** `fab_export` drops the shapes of free-form pads, so the drain leads of `Q1`–`Q6` and `Q8` are mostly under solder mask, and it flips back-side pads twice, so `J5`'s two pads are swapped. The tool now refuses to run. New files come from the board with KiCad 10.0.9.
+> - The deleted zip carried the shorts too: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
 >
-> Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
+> Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, the charging rules have passed on a real pack, the pack-end charge fuse is in, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
 
-**The Gerbers and drill files were deleted on 2026-12-22.** They came from our own `fab_export`, whose copper differs from the board file's: back-side pads in the wrong place, custom pads incomplete, copper arcs left out. The tool now refuses to run. New ones come from KiCad 10.0.9 only, from exactly the board that passed its DRC. The BOM and CPL in `head/` and `mini/` came from the same tool and stay for reference, do not order from them.
+The deleted files came from `hart_bms_lv.kicad_pcb` through our own `fab_export`, which is faulty and out of use (see above).
 
 ## Board & JLCPCB stackup settings
 - **Dimensions:** `66.0 x 20.0 mm` (single PCB or 5-up V-score/mouse-bite panel)
@@ -31,8 +35,8 @@
 
 | Variant | Target Pack | Cells | Placed Parts | Charger (`U5`, `Q3`–`Q7`, `L1`, etc.) | Primary Fuse (`F1`) | External Bus |
 |---|---|---|---|---|---|---|
-| **`head`** (`head/BOM_head.csv`, `head/CPL_head.csv`) | `skul` head pack | 3S1P P50B | 151 FIT, 7 DNP/pad | **FIT** (`BQ25713`, 20 V PD -> 12.45 V / 2 A) | `0453010.MR` (10 A 125 V NANO2) | `J3` XT30PW(2+2) S1=`PACK_CHG`, S2=`PACK_HDQ` (`J5` DNP) |
-| **`mini`, parked: don't build** (`mini/BOM_mini.csv`, `mini/CPL_mini.csv`) | `kywy` mini brick | 2S1P P50B | 104 FIT, 54 DNP/pad | **DNP** (kywy carrier charges externally) | `0456020.ER` (20 A 125 V NANO2) | `J3` XT30 power + `J5` 2-pin I2C (`EXT_SDA_HDQ`, `EXT_SCL`) **FIT** |
+| **`head`** | `skul` head pack | 3S1P P50B | 151 FIT, 7 DNP/pad | **FIT** (`BQ25713`, 20 V PD -> 12.45 V / 2 A) | `0453010.MR` (10 A 125 V NANO2) | `J3` XT30PW(2+2) S1=`PACK_CHG`, S2=`PACK_HDQ` (`J5` DNP) |
+| **`mini`, parked: don't build** | `kywy` mini brick | 2S1P P50B | 104 FIT, 54 DNP/pad | **DNP** (kywy carrier charges externally) | `0456020.ER` (20 A 125 V NANO2) | `J3` XT30 power + `J5` 2-pin I2C (`EXT_SDA_HDQ`, `EXT_SCL`) **FIT** |
 
 **The `mini` variant is parked** (`battery/BMS.md` §2): the BQ76952 covers 3–16S, so the 2S strap below is outside its range. Kept for reference only.
 
@@ -60,4 +64,4 @@ Required before any order: [LOON.md](../../../LOON.md), "Before a board can be o
 | multisim `hart-check run=clamps` | – | – | **not run on this package** | – |
 | `shared/supply-parts` | – | – | **not run on this package** | – |
 | `shared/bridge-check` | – | – | **not run on this package** | – |
-| `shared/copper-check` | 8c8e645 | 05b1057 | No via or trace is laid by hand in the Loon. All 484 vias, 3286 traces of the board are in the fab files. Areas: the Loon's only one is on the board and filled. **10 more are only on the board**, among them `FET_MID`, `B_PROT` and `VBAT_OUT`. How well they're filled isn't checked | – |
+| `shared/copper-check` | 8c8e645 | 05b1057 | No via or trace is laid by hand in the Loon. All 484 vias, 3286 traces of the board are in the (now deleted) fab files. Areas: the Loon's only one is on the board and filled. **10 more are only on the board**, among them `FET_MID`, `B_PROT` and `VBAT_OUT`. How well they're filled isn't checked | – |

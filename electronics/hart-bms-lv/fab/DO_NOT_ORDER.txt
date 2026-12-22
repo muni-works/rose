@@ -1,10 +1,35 @@
 DO NOT ORDER - hart-bms-lv rev C, head and mini. On fab hold since 2026-12-22.
 
-THE GERBERS WERE DELETED on 2026-12-22: the tool that made them drew copper that
-differs from the board file. Commit b2c627c1 had them. Do not upload an old copy,
-or the BOM or CPL in this package. SAFETY ISSUE: the board
+THE PACKAGE WAS DELETED on 2026-12-22. Commit b2c627c1 had it. Do not order from
+an old copy of its Gerbers, BOM or CPL. SAFETY ISSUE: the board
 shorts the pins that drive the charge and discharge protection FETs, so pack
 protection can't be trusted. It has 14 shorts in total (KiCad 10.0.9 DRC), and
 the full pack current runs through 0.09 mm tracks.
+
+CHARGING stays off until the firmware's charging rules have passed on a real
+pack: charger at 12.45 V (head) and the BQ76952's own stop-charge at 4.20 V, both
+read back, and cell voltage and temperature checked first. Otherwise a small cell
+imbalance can blow the pack fuse for good. The charge line also needs its fuse.
+
+OVERCURRENT, UNDERVOLTAGE and SHORT-CIRCUIT trips are in the firmware library but
+have only been tested against a simulated chip. They have to pass on hardware.
+
+WRONG PARTS AND WIRING on the board in this package, fixed only in the loon: the
+backup overvoltage chip's land is the wrong size, the charger measures its own
+output instead of the battery, the button line can wake the pack or stop it
+shutting down, the processor's core supply has the wrong capacitors and coil, and
+the PACK and LD pins of the BQ76952 go below their limit in a short.
+
+A SHORT ON THE OUTPUT DESTROYS THE DISCHARGE FET (simulated: about 230 A or more,
+132 A allowed) and pulls the charger's battery pins and the BQ76952's DSG pin
+below their limits. The fix is in
+the loon only, not on this board, and has only been simulated.
+
+THE GERBERS THEMSELVES WERE WRONG, folder and zip alike. NEVER ORDER FROM THEM,
+not even once this hold is lifted. Our own tool fab_export made them. Most of the
+drain leads of Q1-Q6 and Q8 were covered by solder mask, and J5's two pads (back)
+were swapped, 1.27 mm out. Make new files from the board with KiCad 10.0.9.
+
+Q7 gets too hot charging an empty pack on this board.
 
 Details: electronics/hart-bms-lv/fab/FAB_README.md

@@ -1,0 +1,42 @@
+;; vcad repro: kicad2json drops a zone's solid pad connection `(connect_pads yes ...)`, so
+;; vcad's fill (copper_pour::fill_zone) puts thermal-relief voids around same-net pads.
+;; Two overlapping same-net pours then come apart, and drc_json reports a false
+;; UnconnectedNet.
+;;
+;; Board: one busbar land pad BB1 (hart footprint Busbar_2x4mm_L59: SMD rect 59 x 4.4) on
+;; net P, under a P pour rect (the bar). A second P pour rect (a "finger") overlaps the
+;; bar's lower edge by 0.3 mm and carries R1 pad 1. Same as the hart-bms-hv FET fingers.
+;;
+;; Expected: BB1 and R1.1 form one copper group. KiCad fills both zones solid (the
+;;   written file says `(connect_pads yes`), and same-net overlapping fills merge.
+;; Actual (~/fanout/main-builds/vcad-510680c3 and target-land builds, 2026-12-22):
+;;   kicad2json out.kicad_pcb out.pcb.json && drc_json out.pcb.json
+;;   -> UnconnectedNet: 'P': pads split across 2 disjoint copper groups
+;;   The .pcb.json zones carry no connect / thermal style. fill_zone leaves a thermal
+;;   gap round BB1 (and thermal spokes round R1.1). So the finger's fill starts at
+;;   y = land edge + gap = 12.2 + 0.2 = 12.4, past the bar fill's edge at 12.3.
+;;
+;; Run (stage footprints the way electronics/hart-bms-hv/build.sh does, then):
+;;   VCAD_KICAD_FOOTPRINTS=/tmp/hart-bms-hv-fps vcad route --only X zone_connect_pads_dropped.loon /tmp/zc.kicad_pcb
+;;   (--only X keeps the router from tracing P, so P is joined by the pours alone, as on
+;;   hart where keepouts forbid tracks in the pours.)
+;;   kicad2json /tmp/zc.kicad_pcb /tmp/zc.pcb.json && drc_json /tmp/zc.pcb.json   # expect no UnconnectedNet
+;;   grep -c 'connect_pads yes' /tmp/zc.kicad_pcb                               # the source says solid
+
+[let R0603 "Resistor_SMD:R_0603_1608Metric"]
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+
+[part "BB1" "Connector_Generic:Conn_01x01" "bar" "hart_bms_hv:Busbar_2x4mm_L59" #["1" "P"]]
+[part "R1"  "Device:R" "1k" R0603 #["1" "P" "2" "X"]]
+[part "R2"  "Device:R" "1k" R0603 #["1" "X" "2" "N"]]
+
+[EcadBoard 0.0 0.0 70.0 30.0 2.0 1.6 4.0]
+[EcadRules 0.09 0.09 0.40 0.20 0.30 0.15]
+[EcadPourRect "P" "F.Cu"  5.0  7.7 65.0 12.3 1]   ; bar land pour, 0.1 mm past the land (as on hart)
+[EcadPourRect "P" "F.Cu" 20.0 12.0 30.0 17.0 1]   ; finger, overlaps the bar pour by 0.3 mm
+
+[EcadPlace "BB1" 35.0 10.0 0.0]                  ; land y 7.8 .. 12.2
+[EcadPlace "R1"  25.0 15.0 0.0]
+[EcadPlace "R2"  45.0 22.0 0.0]

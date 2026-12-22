@@ -14,6 +14,7 @@ pub mod hal;
 pub mod hdq;
 pub mod heat_latch;
 pub mod low_charge;
+pub mod precharge;
 pub mod recorder;
 pub mod rint;
 pub mod ui;

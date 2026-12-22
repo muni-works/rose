@@ -10,10 +10,13 @@
 5. **Sense leads + NTCs**, BMS connect in the maker's order (B− first), fuse, connector harness.
 6. **Pre-close test**: every cell-node voltage, BMS reads match DMM ±10 mV, insulation 500 V DC pack-to-case
    (before close), balance active.
-7. **Close**: gasket, case, vent, label (rating, UN38.3 ref, lot/serial, recycling marks).
+7. **Close**: gasket, case, vent, label (rating, UN38.3 ref, lot/serial, recycling marks, and **"Charge every month"**: the storage time of the robot packs isn't worked out yet, so the label carries the shorter interval).
 8. **EOL test** (fixture on the real connector): CAN up + serial/lot written; charge 0.5C to 4.15 V/cell;
    discharge 2 A → 1C pulse 10 s (DCIR from ΔV); OC / short trip by electronic load; sense pin S3 timing
    (breaks ≥ 5 ms before power); gauge LEDs; ship mode + standby current; final SOC 30 %.
+   **hv, every single pack: resistance at the plug, 1 kHz real part, warm and full, 60 mΩ or more after the tester's
+   error, value written down. No value or less than 60: it never goes on a robot.** Before any short trip test. How:
+   `electronics/hart-bms-hv/PROTECTION_REVIEW.md`, "a pack under 60 mΩ".
 9. **Ship**: mini small-battery marks; pro 300 Wh highway mark; max Class 9 by trained staff.
 
 ## Equipment (capex, all prices [unverified] — no tooling page could be read)

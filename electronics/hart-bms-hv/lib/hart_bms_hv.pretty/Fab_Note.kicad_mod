@@ -1,0 +1,10 @@
+(footprint "Fab_Note"
+	(version 20241229)
+	(generator "hand")
+	(layer "F.Cu")
+	(descr "No copper, no part: carries its Value (written in the loon) onto F.Fab and into the BOM.")
+	(tags "fab note")
+	(property "Reference" "REF**" (at 0 -1.5 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+	(property "Value" "Fab_Note" (at 0 0 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+	(attr exclude_from_pos_files)
+)

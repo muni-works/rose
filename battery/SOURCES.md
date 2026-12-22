@@ -22,6 +22,7 @@
 
 ## rev B (read 2026-12-16)
 - Amass AS150U board-mount series (AS150UPB-M) product sheet: https://atta.szlcsc.com/upload/public/pdf/source/20231221/3DF6717C7350B86BDEC169B93D03222B.pdf (DC 500 V; power pins 80 A rated, 100 A for 1 min, 0.20 mΩ; signal pins 3 A; read 2026-12-22. No figure for pulses under 1 min, and the cable-mount parts are not covered)
+- Amass AS150U-F (cable half, pack side) product sheet: https://atta.szlcsc.com/upload/public/pdf/source/20220706/9099BAC3F8F6B9A2C79768E315F09F94.pdf (70 A on 8 AWG, 140 A for 1 min; its wiring table says 80 A for 8 AWG)
 - Molicel P50B TDS V1.1: https://www.fsaeonline.com/content/Molicel-TDS--INR-21700-P50B-80122.pdf (5.0 Ah, 60 A, charge 5 A std / 25 A max, −20–60 °C charge, DCIR 12.8 mΩ, 71 g)
 - Molicel P45B: https://www.18650batterystore.com/products/molicel-p45b ($7.99, sold out; 0–60 °C charge, 9 A max charge)
 - P50B stock: https://www.batteryspace.com/Molicel-21700-Lithium-Rechargeable-Cell-3.6V-5000mAh-INR-21700-P50B.aspx (in stock, no single cells)

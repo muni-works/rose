@@ -2,7 +2,7 @@
 ;;
 ;; Architecture (BMS.md + SKUL-PACK.md rev D, Cam decision 2026-12-19, Rev B upgrades 2026-12-20):
 ;;   - Level 1 AFE: TI BQ7695202PFBR (3S, I2C+CRC, REG1=3.3V default, high-side 1+1 NFETs)
-;;   - Level 2 OVP: TI BQ771806DPJR (4.35 V hardware OVP -> 3-term chemical fuse SFH-1212A, no FW in path)
+;;   - Level 2 OVP: TI BQ771800DPJR (4.30 V hardware OVP -> 3-term chemical fuse SFH-1212A, no FW in path)
 ;;   - MCU:         RP2350A (QFN-60) + W25Q32JVSS 4 MB QSPI flash (Rust/Embassy, HDQ on head / I2C on mini)
 ;;   - Charger:     TI BQ25713RSNR 4-switch buck-boost (5-20 V in, 2 A limit, 12.45 V target; fitted on head, DNP on mini)
 ;;   - Interface:   XT30PW(2+2) matching nogn J12 (1=VBAT_OUT, 2=GND, S1=PACK_CHG, S2=PACK_HDQ)
@@ -21,6 +21,7 @@
 [let C0402 "Capacitor_SMD:C_0402_1005Metric"]
 [let C0603 "Capacitor_SMD:C_0603_1608Metric"]
 [let C0805 "Capacitor_SMD:C_0805_2012Metric"]
+[let C1206 "Capacitor_SMD:C_1206_3216Metric"]
 [let F0805 "Fuse:Fuse_0805_2012Metric"]
 [let SON56 "Package_TO_SOT_SMD:TDSON-8-1"]
 
@@ -49,9 +50,10 @@
 [part "TP_B2" "Connector:TestPoint" "B2 (Cell2+/3- weld tab)" "hart_bms:WeldTab_21700_3x1.5mm" #["1" "TAP_B2"]]
 [part "TP_B3" "Connector:TestPoint" "B3 (Cell3+ weld tab)" "hart_bms:WeldTab_21700_3x1.5mm" #["1" "CELL_P"]]
 
-;; Kelvin sense taps + middle-cell (c2) NTC bead (JST-GH 6-pin or solder tabs)
-[part "J2" "Connector_Generic:Conn_01x06" "Cell taps B0..B3 + middle-cell 10k 103AT NTC" "Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal"
-  #["1" "B_NEG" "2" "TAP_B1" "3" "TAP_B2" "4" "TAP_B3" "5" "AFE_TS1" "6" "B_NEG"]]
+;; Kelvin sense taps + three 10k 103AT NTC beads: middle cell, and the cell beside the yaw motor in each leg. The hottest
+;; decides; a missing one counts as too hot. The pack must not go into a head without all three.
+[part "J2" "Connector_Generic:Conn_01x08" "Cell taps B0..B3 + 3x 10k 103AT NTC" "Connector_JST:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
+  #["1" "B_NEG" "2" "TAP_B1" "3" "TAP_B2" "4" "TAP_B3" "5" "AFE_TS1" "6" "AFE_TS_LEG1" "7" "AFE_TS_LEG2" "8" "B_NEG"]]
 
 ;; 0.5 A tap fuses (SKUL-PACK.md §4: pinched tap wire cannot become a short)
 [part "F2" "Device:Fuse" "0.5A 32V tap fuse" F0805 #["1" "TAP_B1" "2" "B1_F"]]
@@ -63,16 +65,21 @@
   #["1" "CELL_P" "2" "B_FUSED"]]
 
 ;; Level-2 permanent 3-terminal chemical fuse (Dexerials SFH-1212A, 12 A)
-;; Blown by BQ771806 hardware OVP (4.35 V) OR BQ76952 PF FUSE pin — no firmware required
+;; Blown by BQ771800 hardware OVP (4.30 V) OR BQ76952 PF FUSE pin — no firmware required
+;; Two fuses in series from 1 to 3 (the long sides) carry the pack current. Terminal 2 is the point between them, left open.
+;; The heater sits between 2 and 4, so it's fed through whichever fuse is still whole and switched off by Q8 at 4.
+;; TO CONFIRM with the current Dexerials sheet: numbers as in the sheet of 2004-09-29; the one of 2003-08-22 calls the
+;; same terminals 2 and 4 (fuses), 1 (middle) and 3 (heater). Turning the part by 180 degrees swaps heater and middle:
+;; before an order measure a real one, 5.5 to 9.1 ohm to a fuse end is the heater, a few milliohms the middle.
 [part "F5" "hart_bms:SFH_3TermFuse" "SFH-1212A 12A 3-term" "hart_bms:SFH_1212A"
-  #["1" "B_FUSED" "2" "B_PROT" "3" "SFH_HTR"]]
+  #["1" "B_FUSED" "3" "B_PROT" "4" "SFH_HTR"]]
 
 ;; Heater low-side N-FET returns directly to B_NEG so level-2 OVP still blows F5 if PACK- opens
 [part "Q8" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V (SFH heater)" SON56
   #["4" "FUSE_GATE" "5" "SFH_HTR" "1" "B_NEG" "2" "B_NEG" "3" "B_NEG"]]
 [r "R1" "100k" "FUSE_GATE" "B_NEG"]
-[part "D5" "Device:D_Schottky" "BAT54 (OVP->SFH)" "Diode_SMD:D_SOD-323" #["2" "OVP_OUT" "1" "FUSE_GATE"]]
-[part "D6" "Device:D_Schottky" "BAT54 (AFE->SFH)" "Diode_SMD:D_SOD-323" #["2" "AFE_FUSE_R" "1" "FUSE_GATE"]]
+[part "D5" "Device:D_Schottky" "BAT54HT1G (OVP->SFH)" "Diode_SMD:D_SOD-323" #["2" "OVP_OUT" "1" "FUSE_GATE"]]
+[part "D6" "Device:D_Schottky" "BAT54HT1G (AFE->SFH)" "Diode_SMD:D_SOD-323" #["2" "AFE_FUSE_R" "1" "FUSE_GATE"]]
 
 ;; 2 mOhm 1% 50ppm 2 W current sense shunt (BMS.md §3 lv): B_NEG (cell-) <-> GND (pack-)
 ;; At 2 mOhm: ±200 mV CC range = ±100 A; OCD1 20 mV = 10 A, OCD2 40 mV = 20 A, SCD 80 mV = 40 A
@@ -84,12 +91,12 @@
 
 
 ;; ============================================================================
-;; 2. LEVEL-2 HARDWARE OVP: TI BQ771806DPJR (4.35 V / 3 s, CMOS ACTIVE HIGH)
+;; 2. LEVEL-2 HARDWARE OVP: TI BQ771800DPJR (4.30 V / 4 s, CMOS ACTIVE HIGH)
 ;; ============================================================================
 
 ;; 3S wiring per BQ7718 SLUSAX1L Figure 9-10: V3, V4, V5 shorted to Cell 3+
-[part "U2" "hart_bms:BQ7718" "BQ771806DPJR (4.35V OVP)" "Package_SON:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm"
-  #["1" "OVP_VDD" "2" "OVP_V3" "3" "OVP_V3" "4" "OVP_V3" "5" "OVP_V2" "6" "OVP_V1" "7" "B_NEG" "8" "OVP_OUT"]]
+[part "U2" "hart_bms:BQ7718" "BQ771800DPJR (4.30V OVP, 4s)" "hart_bms:TI_DPJ0008A_WSON-8-1EP_4x3mm_P0.65mm"
+  #["1" "OVP_VDD" "2" "OVP_V3" "3" "OVP_V3" "4" "OVP_V3" "5" "OVP_V2" "6" "OVP_V1" "7" "B_NEG" "8" "OVP_OUT" "9" "B_NEG"]]
 
 [r "R3" "100" "B3_F" "OVP_VDD"]
 [c "C1" "100n 25V" "OVP_VDD" "B_NEG"]
@@ -117,8 +124,8 @@
     "17" "B_NEG"   "18" "AFE_SRP" "20" "AFE_SRN"
     "21" "AFE_TS1" "22" "AFE_TS2_WAKE" "23" "AFE_TS3"
     "24" "AFE_REG18" "25" "AFE_ALERT" "26" "I2C_SCL" "27" "I2C_SDA"
-    "28" "B_NEG"   "29" "AFE_CFETOFF" "30" "AFE_DFETOFF" "31" "B_NEG" "32" "B_NEG"
-    "33" "AFE_RST_SHUT" "35" "+3V3" "36" "AFE_REGIN" "37" "AFE_BREG"
+    "28" "B_NEG"   "29" "AFE_CFETOFF" "30" "AFE_DFETOFF" "31" "AFE_TS_LEG1" "32" "AFE_TS_LEG2"
+    "33" "AFE_RST_SHUT" "35" "AFE_REG1" "36" "AFE_REGIN" "37" "AFE_BREG"
     "38" "AFE_FUSE" "41" "AFE_LD" "42" "AFE_PACK"
     "43" "AFE_DSG" "45" "AFE_CHG" "46" "AFE_CP1" "47" "AFE_BAT"]]
 
@@ -133,61 +140,238 @@
 [c   "C8"  "220n 25V" "AFE_VC16" "AFE_VC2"]
 
 ;; AFE BAT supply filter + reverse-block diode + charge pump cap + REG18 cap
-[part "D3" "Device:D_Schottky" "BAT54" "Diode_SMD:D_SOD-323" #["2" "B_PROT" "1" "AFE_BAT_R"]]
+[part "D3" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "B_PROT" "1" "AFE_BAT_R"]]
 [rfp "R11" "100" R0603 "AFE_BAT_R" "AFE_BAT"]
 [cfp "C9"  "1u 25V" C0603 "AFE_BAT" "B_NEG"]
 [flag "PF9" "AFE_BAT"]
 [cfp "C10" "470n 25V" C0603 "AFE_CP1" "AFE_BAT"]
 [cfp "C11" "2.2u 10V" C0603 "AFE_REG18" "B_NEG"]
 
-;; REG0 external NPN preregulator -> REGIN -> REG1 (3.3 V, 45 mA, auto-off in SHUTDOWN)
-[part "D4" "Device:D_Schottky" "BAT54" "Diode_SMD:D_SOD-323" #["2" "B_PROT" "1" "BREG_COL"]]
-[part "Q10" "Transistor_BJT:MMBT5551L" "MMBT5551L 160V NPN" "Package_TO_SOT_SMD:SOT-23"
-  #["1" "AFE_BREG" "2" "AFE_REGIN" "3" "BREG_COL"]]
+;; BREG -> REGIN -> REG1 (3.3 V, off in SHUTDOWN). No transistor from the pack any more (2026-12-22): shorted, it put 12.6 V on REGIN (6 V at most), and
+;; from there it could have killed the AFE and the processor together. REG1 only switches U7 on, about 12 uA; BREG itself gives 2.5 mA or more. D35 does
+;; what the transistor's base-emitter junction did. TI doesn't show this use: check on the bench that REGIN and REG1 come up and stay steady.
+;; Nothing else may be fed from REG1.
+[part "D4" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "B_PROT" "1" "BREG_COL"]]
+[part "D35" "Device:D" "BAS16HT1G 100V 0.2A (BREG to REGIN)" "Diode_SMD:D_SOD-323" #["2" "AFE_BREG" "1" "AFE_REGIN"]]
 [r "R12" "10M" "AFE_BREG" "B_NEG"]
-[c "C12" "100n 25V" "AFE_REGIN" "B_NEG"]
-[cfp "C13" "2.2u 10V" C0603 "+3V3" "B_NEG"]
+;; TI wants 15 to 27 nF on REGIN and at least 1 uF on REG1
+[c "C12" "22n 25V" "AFE_REGIN" "B_NEG"]
+[cfp "C13" "2.2u 10V" C0603 "AFE_REG1" "B_NEG"]
+
+;; ---- Processor supply. The RP2350 wants 3.135 V or more; TI promises only 3.0 V from the AFE's REG1. So REG1 just
+;; switches this regulator on, and U7 feeds everything on +3V3: 3.20 to 3.39 V with all of TI's tolerances (SBVS186H).
+;; With the AFE shut down REG1 is off and U7 draws 0.15 uA typical (TI gives no maximum). EN pulls itself up, hence R58.
+;; It takes its power straight from the pack, so an empty 6 V pack is still enough. R59 and C60 keep short spikes off its 30 V input.
+;; C60 is only 100 nF: if U7 shorts, it empties through U7 at once, and that has to stay small.
+[rfp "R59" "22" R0805 "BREG_COL" "LDO_IN"]
+[cfp "C60" "100n 50V X7R" C0603 "LDO_IN" "GND"]
+[flag "PF20" "LDO_IN"]
+[part "U7" "Regulator_Linear:TLV75533PDRV" "TPS70933DRVR (3.3V 1%, 150mA)" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
+  #["1" "+3V3_RAW" "3" "GND" "4" "LDO_EN" "6" "LDO_IN" "7" "GND"]]
+;; D26 keeps the pack's voltage off REG1 (6 V at most) if U7 shorts to its enable pin.
+[part "D26" "Device:D" "BAS16HT1G 100V 0.2A (REG1 to enable)" "Diode_SMD:D_SOD-323" #["2" "AFE_REG1" "1" "LDO_EN"]]
+[r "R58" "220k" "LDO_EN" "GND"]
+[cfp "C61" "2.2u 25V X7R" C0805 "+3V3_RAW" "GND"]
+
+;; ---- 3.3 V cut-off (Coordinator 2026-12-22, as on hart-bms-hv): if U7 shorts, about 12 V would reach the processor (3.63 V at most) and the AFE's data
+;; lines (6 V). U8 opens at 3.43 to 3.57 V, all of TI's and the resistors' tolerances in; U7 gives 3.39 V at most. Highest +3V3 3.58 V, by hand, with
+;; U8 taking three times TI's typical 1.2 us (TI gives no maximum) and the capacitors at a third. R59 keeps it slow: 0.4 A. NOT SIMULATED.
+[map [fn [n] [cfp n "22u 25V X5R CL31A226KAHNNN (sees 12 V if U7 shorts)" C1206 "+3V3_RAW" "GND"]] #["C63" "C64"]]
+[part "U8" "hart_bms:TPS259470A" "TPS259470ARPWR (3.3 V cut-off)" "hart_bms:Texas_RPW0010A_VQFN-HR-10"
+  #["1" "CUT_EN" "2" "CUT_OV" "5" "+3V3_RAW" "6" "CUT_OUT" "7" "CUT_SR" "8" "GND" "9" "CUT_ILM"]]
+;; U8 lets go of an over-voltage only 9 % lower, 3.13 to 3.25 V, under what U7 gives. So after a real one it stays off until U7 has been off once.
+;; After its own test C69 and C70 let it go (audit, 2026-12-22).
+[r "R62" "19.1k 0.1% (3.3 V cut-off)" "+3V3_RAW" "CUT_OV"]
+[r "R63" "10.0k 0.1% (3.3 V cut-off)" "CUT_OV" "GND"]
+[r "R64" "120k 1%" "+3V3_RAW" "CUT_EN"]
+[r "R65" "100k 1%" "CUT_EN" "GND"]
+[r "R66" "6.65k 1% (0.5 A limit)" "CUT_ILM" "GND"]
+[c "C65" "10n 50V X7R (slow start)" "CUT_SR" "GND"]
+[rfp "R67" "0.33 1%" R0805 "CUT_OUT" "+3V3"]
+[flag "PF21" "+3V3"]
+;; Start-up test, FETs off: CUT_TEST high for 0.1 ms has to open U8. +3V3 then sinks under the processor while +3V3_RAW stays, so CUT_ADC (a quarter
+;; of +3V3_RAW, measured against +3V3) rises by about 5 %. No rise = U8 or R63 shorted, or R62 open: without R62 the test
+;; reaches 1.06 V at most. C69 and C70 pass only the edges: the rising one opens U8 (1.40 V or more at the end, audit's figures), the falling one pulls CUT_OV to about
+;; 0.8 V, under the 1.076 V at which U8 lets go. A processor that dies meanwhile lets the pin fall and does the same.
+;; Two in series: a single one that shorts puts R68 across R63 for good, U8 then opens only at 4.5 V, and the test still passes.
+[r "R69" "4.7k" "CUT_TEST" "GND"]
+[cfp "C69" "22n 50V C0G 5%" C0603 "CUT_TEST" "CUT_TC"]
+[cfp "C70" "22n 50V C0G 5%" C0603 "CUT_TC" "CUT_TD"]
+[r "R68" "22k 1%" "CUT_TD" "CUT_OV"]
+[r "R70" "300k 1%" "+3V3_RAW" "CUT_ADC"]
+[r "R71" "100k 1%" "CUT_ADC" "GND"]
+[c "C66" "100p" "CUT_ADC" "GND"]
+
+;; ---- Heartbeat gone: both FETs go off without the processor or the AFE (Coordinator, 2026-12-22). NOT SIMULATED, values are for multisim to set.
+;; The processor turns HEARTBEAT over once in every pass of its main loop (1 ms), after the checks have run. Never from a timer, PWM, PIO or DMA. Each edge
+;; pumps a little charge into C68. U9 compares that with its own 0.4 V reference and holds Q15 off while SUP_H is over 1.0 V. A pin that stands still, high,
+;; low or open, lets C68 run empty: 0.20 to 0.6 s by hand, everything in. It needs at least 500 edges a second to stay up. A restart of the processor has to be shorter, or it cuts the head off.
+;; U9 lives on the pack (1.8 to 18 V), not on the 3.3 V, and lets go of Q15 if its own supply is missing.
+;; Then the live output itself turns Q15 on through R72 and R82. It doesn't matter how high the gates stand. In normal running nothing hangs on the gates.
+;; Q17 keeps Q15 on from the cells until the heartbeat is back.
+;; Off for storage the output is at 0 V, so nothing starts. The firmware may only shut down once the output is under 1 V: set, Q17 and Q15 draw about 70 uA.
+;; U9 itself draws 6 uA all the time, 13 at most.
+;; Q15 takes the charge gate and the discharge stage's input to B-. An AFE stuck on can't hold them: its gate supply gives about 0.1 mA, 4.7k and 470 ohm need more.
+;; R72 and R82 are two in series: a single one that shorts would put U9's output straight on the pack's. C71 and C72: a single one that shorts would let a pin
+;; stuck high through.
+[r "R72" "330k" "VBAT_OUT" "SUP_TV"]
+[r "R82" "330k" "SUP_TV" "SUP_G"]
+[r "R73" "2.2M" "SUP_G" "GND"]
+[c "C67" "10n 50V" "SUP_G" "GND"]
+[part "Q15" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max, not BSS123LT1G (FETs off)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_G" "2" "GND" "3" "SUP_N"]]
+[rfp "R74" "4.7k" R0603 "CHG_G" "SUP_CD"]
+[part "D30" "Device:D" "BAS21HT1G 250V 0.2A" "Diode_SMD:D_SOD-323" #["2" "SUP_CD" "1" "SUP_N"]]
+;; 470 ohm, not 4.7k: the AFE's gate supply sits on C10 (470 nF), and with 4.7k Q2 stayed half on for about 10 ms, +84 C at 20 A (multisim, simulated, 2026-12-22).
+;; 0.5 W or more: with Q2 shorted, or 12 V from outside on the output, Q12 feeds about 24 mA through it for good, 0.27 W, 0.41 W at 15.3 V.
+[rfp "R75" "470 1% 0.75W CRCW1206470RFKEAHP" R1206 "DSG_DRV" "SUP_DD"]
+[part "D31" "Device:D" "BAS21HT1G 250V 0.2A" "Diode_SMD:D_SOD-323" #["2" "SUP_DD" "1" "SUP_N"]]
+[part "Q17" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (holds Q15 on)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_PB" "2" "B_PROT" "3" "SUP_HOLD"]]
+[r "R76" "100k" "B_PROT" "SUP_PB"]
+;; 220k, not 1M: with a weak pack at 20 A SUP_G only got to 1.9 V and Q17 didn't hold (multisim).
+[r "R77" "220k" "SUP_PB" "SUP_PBD"]
+[part "D32" "Device:D" "BAS21HT1G 250V 0.2A" "Diode_SMD:D_SOD-323" #["2" "SUP_PBD" "1" "SUP_N"]]
+[r "R78" "100k" "SUP_HOLD" "SUP_G"]
+[part "U9" "hart_bms:TPS3700" "TPS3700DDCR (heartbeat is there)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "SUP_HD" "2" "GND" "3" "GOK_IN" "4" "SUP_HD" "5" "SUP_VDD" "6" "SUP_G"]]
+[r "R86" "10k" "B_PROT" "SUP_VDD"]
+[c "C73" "100n 50V X7R" "SUP_VDD" "GND"]
+[flag "PF22" "SUP_VDD"]
+[r "R83" "2.2k" "HEARTBEAT" "HB_A"]
+[c "C71" "33n 50V X7R" "HB_A" "HB_M"]
+[c "C72" "33n 50V X7R" "HB_M" "HB_B"]
+[part "D36" "Device:D_Schottky" "BAT54HT1G (heartbeat)" "Diode_SMD:D_SOD-323" #["2" "GND" "1" "HB_B"]]
+;; Not a Schottky: its leakage would empty C68 when hot.
+[part "D37" "Device:D" "BAS16HT1G 100V 0.2A (heartbeat)" "Diode_SMD:D_SOD-323" #["2" "HB_B" "1" "SUP_H"]]
+[cfp "C68" "1u 25V X7R 10%" C0603 "SUP_H" "GND"]
+[r "R79" "300k 1%" "SUP_H" "SUP_HD"]
+[r "R84" "200k 1%" "SUP_HD" "GND"]
+;; Low while Q15 is on. The firmware stops the heartbeat as soon as it goes low. For the start-up test: no heartbeat yet, output live, this has to go low.
+[part "D38" "Device:D" "BAS16HT1G 100V 0.2A (Q15 reading)" "Diode_SMD:D_SOD-323" #["2" "SUP_SENSE_N" "1" "SUP_N"]]
+[r "R85" "10k" "+3V3" "SUP_SENSE_N"]
+;; U7 shorted and U8 shorted too: +3V3_RAW over 6.0 to 7.3 V does the same through Q18. The zener keeps Q18's base at 0 V in normal use: with a divider it
+;; would turn on by itself at 85 C.
+[part "D34" "Device:D_Zener" "5.6V BZT52C5V6S (+3V3_RAW too high)" "Diode_SMD:D_SOD-323" #["1" "+3V3_RAW" "2" "RAW_HI"]]
+[r "R80" "1k" "RAW_HI" "SUP_OVB"]
+[r "R81" "4.7k" "SUP_OVB" "GND"]
+;; Half-on FETs (Coordinator, 2026-12-22): a gate that stands too low, whatever the reason, makes Q2 hot. Q19 conducts while the discharge gate is 2.5 to 6 V or more
+;; above the output (TI promises 8 V), and U9's other comparator then leaves the heartbeat alone. If not, it pulls the heartbeat's input down, and with the output
+;; live the FETs go off within about 10 ms. It measures against the output itself, so a load step or a sagging pack can't set it off.
+;; After a trip the gate is low, so this would hold itself for good. A rising edge on GATE_ARM gives grace, 1.3 to 2.0 ms after a short pulse (audit), at most about 11 ms
+;; while it stays high: before each switching on, never otherwise. D40 makes a pump of it, as in the heartbeat: a falling edge does nothing and pin 3 stays above 0 V.
+;; Two resistors in series, because one alone would put the gate's 20 V on pin 3 (7 V) if it shorts.
+[part "D39" "Device:D_Zener" "3.0V BZT52C3V0S (gate high enough)" "Diode_SMD:D_SOD-323" #["1" "DSG_GB" "2" "GOK_S"]]
+[part "Q19" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (gate high enough)" "Package_TO_SOT_SMD:SOT-23" #["1" "VBAT_OUT" "2" "GOK_S" "3" "GOK_D"]]
+[r "R87" "1.1M" "GOK_D" "GOK_R"]
+[r "R90" "1.1M" "GOK_R" "GOK_IN"]
+[r "R88" "200k" "GOK_IN" "GND"]
+[c "C75" "4.7n 50V X7R" "GOK_IN" "GND"]
+[r "R89" "2.2k" "GATE_ARM" "GOK_A"]
+[c "C74" "22n 25V X7R" "GOK_A" "GOK_P"]
+[part "D40" "Diode:BAV99" "BAV199-7-F low leakage (gate high enough, grace)" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "3" "GOK_P" "2" "GOK_IN"]]
+;; The same for Q1 (2026-12-22), NOT SIMULATED. Its driver alone can die, and then its body diode carries the head: 7 W at 8 A, 18 W at 20 A. Limit 0.22 s and
+;; 37 ms (multisim); the firmware needs 0.6 s to see it. Q20 conducts while the charge gate is 2.5 to 6 V or more above the cells. If not, U10 pulls the heartbeat's
+;; input down like U9 does, within about 10 ms.
+;; Q1 is never opened on purpose while the output is live: charging stops at the charger (audit, 2026-12-22). Its own quiet pin CHG_ARM only pulses in the
+;; start-up test and just before switching on. SLEEPCHG has to be 1. The full rule is in PROTECTION_REVIEW.md. Never GATE_ARM for it, so Q2's check stays awake. The AFE closes Q1 by itself when the pack gives current.
+;; A chip of its own, so nothing that fails here can blind Q2's check. Its other half switches Q15's second source, below.
+[part "D41" "Device:D_Zener" "3.0V BZT52C3V0S (charge gate high enough)" "Diode_SMD:D_SOD-323" #["1" "CHG_G" "2" "COK_S"]]
+[part "Q20" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (charge gate high enough)" "Package_TO_SOT_SMD:SOT-23" #["1" "B_PROT" "2" "COK_S" "3" "COK_D"]]
+[r "R91" "1.1M" "COK_D" "COK_R"]
+[r "R92" "1.1M" "COK_R" "COK_IN"]
+[r "R93" "200k" "COK_IN" "GND"]
+[c "C76" "10n 50V X7R" "COK_IN" "GND"]
+[r "R94" "2.2k" "CHG_ARM" "COK_A"]
+[c "C77" "47n 25V X7R" "COK_A" "COK_P"]
+[part "D42" "Diode:BAV99" "BAV199-7-F low leakage (charge gate high enough, grace)" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "3" "COK_P" "2" "COK_IN"]]
+[part "U10" "hart_bms:TPS3700" "TPS3700DDCR (charge gate is high enough)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "SUP_HD" "2" "GND" "3" "COK_IN" "4" "FEED_IN" "5" "SUP_VDD" "6" "FEED_G"]]
+[c "C78" "100n 50V X7R" "SUP_VDD" "GND"]
+;; Second source for Q15's gate, from +3V3 (Coordinator, 2026-12-22). NOT SIMULATED, NOT AUDITED. The live output alone isn't enough: with a weak pack and a partial short it stands
+;; at 2.5 V and Q2 stayed half on for good (multisim). Q22 closes only while +3V3 is above 2.6 to 2.8 V, so a sleeping pack isn't drained and nothing gets back
+;; into the 3.3 V. D43 and D44 in series: one of them shorted changes nothing. One of them open: only this source is gone, step 1 of the start-up test finds it.
+;; By hand it still gives Q15 2.0 V or more down to +3V3 = 2.7 V, so to a pack of about 3.4 V under load.
+;; FEED_TEST high switches it off: to test the way from the output, and before going to sleep. FIRMWARE: low at all other times.
+[r "R96" "576k 1%" "+3V3" "FEED_IN"]
+[r "R97" "100k 1%" "FEED_IN" "GND"]
+[c "C79" "1n 50V C0G" "FEED_IN" "GND"]
+[r "R95" "100k" "+3V3" "FEED_G"]
+[part "Q22" "Transistor_FET:Q_PMOS_GSD" "AO3401A 30V P-ch (Q15's second source)" "Package_TO_SOT_SMD:SOT-23" #["1" "FEED_G" "2" "+3V3" "3" "FEED_S"]]
+;; Two in series: a single one that shorts would put +3V3 straight into U9's output, and if that died shorted the heartbeat couldn't switch off any more (audit).
+[r "R99" "49.9k 1%" "FEED_S" "FEED_M"]
+[r "R101" "49.9k 1%" "FEED_M" "FEED_D"]
+[part "D43" "Device:D" "BAS416 75V low leakage" "Diode_SMD:D_SOD-323" #["2" "FEED_D" "1" "FEED_K"]]
+[part "D44" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "FEED_K" "1" "SUP_G"]]
+[part "Q21" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max, not BSS123LT1G (second source off)" "Package_TO_SOT_SMD:SOT-23" #["1" "FEED_H" "2" "GND" "3" "FEED_IN"]]
+[r "R98" "4.7k" "FEED_TEST" "GND"]
+;; Q21's gate holds itself up for about 0.3 s after the pin lets go: U6 resets the processor at 2.58 to 2.70 V, U10 only opens Q22 for sure below 2.63, and in between
+;; Q15 could have set itself while going to sleep (audit). So the second source comes back up to 2 s after FEED_TEST goes low: FIRMWARE waits that long, before any load.
+[part "D45" "Device:D" "BAS416 75V low leakage" "Diode_SMD:D_SOD-323" #["2" "FEED_TEST" "1" "FEED_H"]]
+[cfp "C80" "1u 25V X7R 10%" C0603 "FEED_H" "GND"]
+[r "R100" "1M" "FEED_H" "GND"]
+[part "Q18" "Transistor_BJT:Q_NPN_BEC" "MMBT5551 160V NPN (3.3 V too high)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_OVB" "2" "GND" "3" "SUP_H"]]
 
 ;; Current sense differential + common-mode RC filter (BQ76952 §18.1)
 [r "R13" "100" "B_NEG" "AFE_SRP"]
 [r "R14" "100" "GND"   "AFE_SRN"]
-[c "C14" "100n" "AFE_SRP" "AFE_SRN"]
-[c "C15" "100n" "AFE_SRP" "B_NEG"]
-[c "C16" "100n" "AFE_SRN" "B_NEG"]
+;; 2 us, for a short on the output. It needs the precharge: without it the head's inrush trips the AFE (a false trip, no damage).
+[c "C14" "10n" "AFE_SRP" "AFE_SRN"]
 
 ;; FUSE pin current-limit resistor (≤2 mA per SLUSE13B footnote 2)
 [r "R15" "1k" "AFE_FUSE" "AFE_FUSE_R"]
 
-;; On-board FET/charger-zone NTC on TS3 (10k 103AT)
+;; On-board NTC on TS3 (10k 103AT). Layout: between Q7 and Q2
 [part "TH1" "Device:Thermistor_NTC" "10k 103AT (FET plane)" R0402 #["1" "AFE_TS3" "2" "B_NEG"]]
 
 ;; High-side back-to-back protection N-FETs (common-drain per BQ76952 Figure 16-2)
 ;; Q1 (CHG) blocks charge into B_PROT when off; Q2 (DSG) blocks discharge to VBAT_OUT when off
-[part "Q1" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V 3.6mR (CHG)" SON56
+[part "Q1" "Transistor_FET:CSD17578Q5A" "BSC007N04LS6 40V 0.7mR (CHG)" "hart_bms:Infineon_PG-TDSON-8_FL"
   #["4" "CHG_G" "5" "FET_MID" "1" "B_PROT" "2" "B_PROT" "3" "B_PROT"]]
-[part "Q2" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V 3.6mR (DSG)" SON56
+[part "Q2" "Transistor_FET:CSD17578Q5A" "BSC007N04LS6 40V 0.7mR (DSG)" "hart_bms:Infineon_PG-TDSON-8_FL"
   #["4" "DSG_G" "5" "FET_MID" "1" "VBAT_OUT" "2" "VBAT_OUT" "3" "VBAT_OUT"]]
 [r "R16" "1k"  "AFE_CHG" "CHG_G"]
 [r "R17" "10M" "CHG_G"   "B_PROT"]
-[r "R18" "1k"  "AFE_DSG" "DSG_G"]
-[r "R19" "10M" "DSG_G"   "VBAT_OUT"]
+;; R18 is 0603: with an AFE stuck on it carries up to 8.6 mA while Q15 holds, 0.07 W (0.10 W at 15.3 V).
+;; Discharge gate stage, same as hart-bms-hv: on through D19 (slow), off through Q12, which empties the gate into the
+;; source. One of the changes that only work together against a short on the output: Q1, Q2, this stage, D17 / D18, Q11,
+;; the 10 nF sense filter and the AFE's fastest trip (multisim, 2026-12-22: 0.50 of the safe area at worst. Simulated only).
+[rfp "R18" "1k" R0603 "AFE_DSG" "DSG_DRV"]
+[part "D19" "Device:D" "1N4148WS 75V 0.15A (gate on)" "Diode_SMD:D_SOD-323" #["2" "DSG_DRV" "1" "DSG_GB"]]
+[part "Q12" "Transistor_BJT:Q_PNP_BEC" "FMMT593 100V 1A PNP (gate off)" "Package_TO_SOT_SMD:SOT-23" #["1" "DSG_DRV" "2" "DSG_GB" "3" "VBAT_OUT"]]
+[r "R60" "4.7" "DSG_GB" "DSG_G"]
+[r "R19" "10M" "DSG_GB"  "VBAT_OUT"]
+[part "D20" "Device:D_Zener" "16V BZT52C16S (DSG gate clamp)" "Diode_SMD:D_SOD-323" #["1" "DSG_GB" "2" "VBAT_OUT"]]
+;; Cell-side clamps: the current that Q2 cuts off has to go somewhere. Two, close to Q1's source and B-.
+[part "D17" "Device:D_Zener" "SMDJ15A 3kW" "Diode_SMD:D_SMC" #["1" "B_PROT" "2" "B_NEG"]]
+[part "D18" "Device:D_Zener" "SMDJ15A 3kW" "Diode_SMD:D_SMC" #["1" "B_PROT" "2" "B_NEG"]]
 
 ;; PACK and LD sensing (10 kOhm series resistors to VBAT_OUT)
 [r "R20" "10k" "VBAT_OUT" "AFE_PACK"]
 [r "R21" "10k" "VBAT_OUT" "AFE_LD"]
+;; Keeps PACK and LD above -0.3 V when a short lets VBAT_OUT dip below B- (D1 conducts forwards). Same circuit as
+;; hart-bms-hv: D13 lifts NEG_CLAMP one diode drop, D14 / D15 take it off again. Never a diode in series with LD.
+[r "R56" "47k" "+3V3" "NEG_CLAMP"]
+[c "C57" "1u 10V" "NEG_CLAMP" "B_NEG"]
+[part "D13" "Device:D" "BAS21HT1G 250V 0.2A (clamp bias)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "B_NEG"]]
+[part "D14" "Device:D" "BAS21HT1G 250V 0.2A (PACK below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_PACK"]]
+[part "D15" "Device:D" "BAS21HT1G 250V 0.2A (LD below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_LD"]]
+[part "D21" "Device:D" "BAS21HT1G 250V 0.2A (DSG below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_DSG"]]
 
 ;; Pack output TVS + bulk decoupling
-[part "D1" "Device:D_TVS" "SMBJ15A" "Diode_SMD:D_SMB" #["1" "VBAT_OUT" "2" "GND"]]
+[part "D1" "Device:D_Zener" "SMBJ15A" "Diode_SMD:D_SMB" #["1" "VBAT_OUT" "2" "GND"]]
+;; Q11 is only a diode: its gate is on its source. It carries the current of the wires after a short, beside D1.
+[part "Q11" "Transistor_FET:CSD17578Q5A" "BSC007N04LS6 40V (as freewheel diode)" "hart_bms:Infineon_PG-TDSON-8_FL"
+  #["4" "GND" "5" "VBAT_OUT" "1" "GND" "2" "GND" "3" "GND"]]
 [cfp "C17" "10u 25V" C0805 "VBAT_OUT" "GND"]
 [flag "PF5" "VBAT_OUT"]
 
 ;; Ship-mode / wake network on TS2:
-;;   1) Tactile button SW1 pulls TS2 low (wakes BQ76952 from SHUTDOWN; also sensed by RP2350A GPIO10 for long-press ship)
+;;   1) Tactile button SW1 pulls TS2 low (wakes BQ76952 from SHUTDOWN; also sensed by RP2350A GPIO25 for long-press ship)
 ;;   2) AC-coupled pulse from PACK_CHG plug-in triggers Q9 for ~100 ms to wake pack without holding TS2 low
 [part "SW1" "Switch:SW_Push" "Ship / Wake button" "Button_Switch_SMD:SW_SPST_B3U-1000P"
   #["1" "WAKE_BTN" "2" "B_NEG"]]
 [r "R22" "1k" "AFE_TS2_WAKE" "WAKE_BTN"]
-[r "R23" "10k" "WAKE_BTN" "BTN_SENSE"]
+;; D16 lets the button pull BTN_SENSE low and passes nothing the other way: asleep, the AFE holds TS2 up through 4.6 MOhm
+;; only, so 1 uA into an unpowered RP2350A would wake the pack. Low is 0.71 V at most at -20 C (0.8 V allowed).
+[r "R23" "100k" "+3V3" "BTN_SENSE"]
+[part "D16" "Device:D" "BAS16HT1G 100V 0.2A" "Diode_SMD:D_SOD-323" #["2" "BTN_SENSE" "1" "WAKE_BTN"]]
 [part "Q9" "Transistor_FET:BSS138" "BSS138 (S1 plug-in wake)" "Package_TO_SOT_SMD:SOT-23"
   #["1" "WAKE_G" "2" "B_NEG" "3" "AFE_TS2_WAKE"]]
 [cfp "C18" "100n 35V" C0603 "PACK_CHG" "WAKE_AC"]
@@ -199,7 +383,8 @@
 [r "R26" "4.7k" "+3V3" "I2C_SDA"]
 [r "R27" "4.7k" "+3V3" "I2C_SCL"]
 [r "R28" "10k"  "+3V3" "AFE_ALERT"]
-[r "R29" "10k"  "AFE_RST_SHUT" "GND"]
+;; 4.7k: RP2350 A2 inputs leak about 120 uA upwards mid-level (erratum E9), and need 8.2k or less to be held low
+[r "R29" "4.7k" "AFE_RST_SHUT" "GND"]
 
 
 ;; ============================================================================
@@ -208,7 +393,7 @@
 
 [part "U3" "hart_bms:RP2350A" "RP2350A" "Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm"
   #["1"  "+3V3" "11" "+3V3" "20" "+3V3" "30" "+3V3" "38" "+3V3" "45" "+3V3"
-    "44" "+3V3" "53" "+3V3" "54" "+3V3" "46" "+3V3" "49" "+3V3"
+    "44" "+3V3" "53" "+3V3" "54" "+3V3" "46" "VREG_AVDD" "49" "+3V3"
     "48" "VREG_LX" "50" "+1V1" "47" "GND"
     "6"  "+1V1" "23" "+1V1" "39" "+1V1" "61" "GND"
     "21" "XTAL_XIN" "22" "XTAL_XOUT" "26" "MCU_RUN"
@@ -222,18 +407,25 @@
     "33" "LED_STAT"    "34" "LED_SOC2"
     "35" "LED_SOC3"    "36" "LED_SOC4"
     "37" "BTN_SENSE"
-    "40" "CHG_IBAT_ADC"]]
+    "40" "CHG_IBAT_ADC" "12" "CUT_TEST" "13" "HEARTBEAT" "14" "SUP_SENSE_N" "15" "GATE_ARM" "16" "CHG_ARM" "17" "FEED_TEST" "41" "CUT_ADC"]]
 
-;; Internal 1.1 V core buck regulator (RP2350 datasheet: 3.3 uH + 22 uF)
-[part "L2" "Device:L" "3.3u 1A (core buck)" "Inductor_SMD:L_0805_2012Metric" #["1" "VREG_LX" "2" "+1V1"]]
-[cfp "C19" "22u 6.3V" C0603 "+1V1" "GND"]
+;; Core regulator from the RP2350 datasheet, 6.3.8 and figure 25: COUT 4.7 uF +-20 % (not more), CIN at least 4.7 uF left at 3.3 V, a second
+;; 4.7 uF at DVDD pin 23, VREG_AVDD through 33 Ohm and 4.7 uF, and a coil marked for polarity, dot at the output.
+;; Layout: figure 26. CIN, COUT and the coil on the chip's side, short loops, no copper under the coil.
+[part "L2" "Device:L" "AOTA-B201610S3R3-101-T 3.3u (dot at +1V1)" "hart_bms:L_Abracon_AOTA-B201610" #["1" "VREG_LX" "2" "+1V1"]]
+[cfp "C19" "4.7u 10V 10% X7R (COUT, at pins 47/48)" C0603 "+1V1" "GND"]
 [c   "C20" "100n" "+1V1" "GND"]
 [c   "C21" "100n" "+1V1" "GND"]
 [c   "C22" "100n" "+1V1" "GND"]
 [flag "PF6" "+1V1"]
 
-;; +3V3 MCU decoupling (VREG_VIN 1 uF + per-bank 100 nF)
-[c "C23" "1u"   "+3V3" "GND"]
+;; +3V3 MCU decoupling (CIN + per-bank 100 nF)
+[cfp "C23" "10u 10V X5R GRM188R61A106KE69 (CIN, at pins 49/47)" C0603 "+3V3" "GND"]
+[cfp "C62" "10u 10V X5R GRM188R61A106KE69 (second CIN)" C0603 "+3V3" "GND"]
+[c   "C59" "4.7u 6.3V (at pin 23)" "+1V1" "GND"]
+[r   "R57" "33" "+3V3" "VREG_AVDD"]
+[c   "C58" "4.7u 6.3V" "VREG_AVDD" "GND"]
+[flag "PF11" "VREG_AVDD"]
 [c "C24" "100n" "+3V3" "GND"]
 [c "C25" "100n" "+3V3" "GND"]
 [c "C26" "100n" "+3V3" "GND"]
@@ -242,8 +434,8 @@
 [c "C29" "100n" "+3V3" "GND"]
 [c "C30" "100n" "+3V3" "GND"]
 
-;; 12 MHz crystal (ABM8-12.000MHZ-B2-T, 3225)
-[part "Y1" "Device:Crystal_GND24" "12MHz" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+;; 12 MHz crystal, Raspberry Pi's own part: 10 pF load, 50 Ohm at most. The 15 pF and 1 kOhm below only suit this one.
+[part "Y1" "Device:Crystal_GND24" "ABM8-272-T3 12MHz" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
   #["1" "XTAL_XIN" "3" "XTAL_XOUT_R" "2" "GND" "4" "GND"]]
 [r "R30" "1k" "XTAL_XOUT" "XTAL_XOUT_R"]
 [c "C31" "15p" "XTAL_XIN" "GND"]
@@ -258,6 +450,10 @@
 [part "SW2" "Switch:SW_Push" "BOOTSEL" "Button_Switch_SMD:SW_SPST_B3U-1000P"
   #["1" "BOOTSEL_BTN" "2" "GND"]]
 
+;; Holds the processor in reset for 120 to 280 ms after +3.3 V, so no firmware can switch the FETs on before the clamp on
+;; PACK and LD is ready (8.5 ms). The 2.64 V version on purpose: the AFE's 3.3 V may be as low as 3.0 V, and the 2.93 V
+;; version needs up to 3.03 V to let go. Open drain, so the SWD plug can still pull RUN low.
+[part "U6" "Power_Supervisor:LM809" "TLV803RDBZR (2.64V, 120ms min)" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "MCU_RUN" "3" "+3V3"]]
 ;; Reset + 4-LED edge fuel-gauge bar (SW1 tap = SoC/health, hold = ship mode) + 6-pin SWD/BOOTSEL
 [r "R33" "10k" "+3V3" "MCU_RUN"]
 [c "C34" "100n" "MCU_RUN" "GND"]
@@ -283,12 +479,13 @@
 ;;   2 = GND
 ;;   3 (S1) = PACK_CHG in (5-20 V, <=2 A, nogn 2 A polyfuse)
 ;;   4 (S2) = PACK_HDQ (3.3 V single-wire, 10k pull-up on nogn)
-[part "J3" "Connector_Generic:Conn_01x04" "XT30PW(2+2) VBAT GND PACK_CHG HDQ" "hart_bms:AMASS_XT30PW_2+2_M"
+[part "J3" "Connector_Generic:Conn_01x04" "XT30PW(2+2) VBAT GND PACK_CHG HDQ" "hart_bms:AMASS_XT30PW22_M"
   #["1" "VBAT_OUT" "2" "GND" "3" "PACK_CHG" "4" "PACK_HDQ"]]
 [flag "PF7" "PACK_CHG"]
 
-;; HDQ ESD protection + series resistor to RP2350A GPIO2 (open-drain / PIO HDQ)
-[r "R35" "100" "PACK_HDQ" "EXT_SDA_HDQ"]
+;; HDQ ESD protection + series resistor to RP2350A GPIO2 (open-drain / PIO HDQ). 1k on nogn's side too, pull-ups only there.
+;; Open: D9 sits right on the contact, so a battery wire touching it burns D9. To be settled with the final plug.
+[r "R35" "1k" "PACK_HDQ" "EXT_SDA_HDQ"]
 [part "D9" "Device:D_TVS" "PESD5V0S1BL" "Diode_SMD:D_SOD-882" #["1" "PACK_HDQ" "2" "GND"]]
 
 ;; Optional 2-pin JST-GH I2C header for hart mini (DNP on head pack)
@@ -315,7 +512,7 @@
     "33" "GND"]]
 
 ;; Input TVS, VBUS filter (1 Ohm + 470 nF), RAC 10 mOhm input sense + ACP/ACN filter
-[part "D2" "Device:D_TVS" "SMBJ24A" "Diode_SMD:D_SMB" #["1" "PACK_CHG" "2" "GND"]]
+[part "D2" "Device:D_Zener" "SMBJ20A" "Diode_SMD:D_SMB" #["1" "PACK_CHG" "2" "GND"]]
 [r "R36" "1" "PACK_CHG" "CHG_VBUS_PIN"]
 [cfp "C35" "470n 35V" C0603 "CHG_VBUS_PIN" "GND"]
 [flag "PF10" "CHG_VBUS_PIN"]
@@ -334,8 +531,9 @@
 [r   "R40" "10" "CHG_REGN" "CHG_VDDA"]
 [cfp "C43" "1u 16V" C0603 "CHG_VDDA" "GND"]
 
-;; ILIM_HIZ: V = 1.0 + 40 * 2.0 A * 0.010 = 1.80 V -> 232k / 100k from 6 V VDDA (1.807 V = 2.02 A)
-[r "R41" "232k" "CHG_VDDA" "CHG_ILIM"]
+;; ILIM_HIZ: V = 1.0 + 40 * I * 0.010 from VDDA, which TI allows to be 5.7 to 6.3 V: 249k / 100k gives 1.58 to 2.01 A,
+;; plus resistor and chip tolerance. nogn's charge switch may trip from 2.31 A.
+[r "R41" "249k" "CHG_VDDA" "CHG_ILIM"]
 [r "R42" "100k" "CHG_ILIM" "GND"]
 
 ;; CELL_BATPRESZ: 55% of VDDA = 3S setting -> 82k / 100k (54.95%)
@@ -374,17 +572,33 @@
 [c "C50" "47n 25V" "CHG_BTST1" "CHG_SW1"]
 [c "C51" "47n 25V" "CHG_BTST2" "CHG_SW2"]
 
-;; Output filter + RSR 10 mOhm charge sense + BATFET P-FET -> VBAT_OUT
+;; Output filter, BATFET Q7, then the RSR 10 mOhm charge sense -> VBAT_OUT, in TI's order (SLUSD83C Figure 10-1). SRN is
+;; also the chip's battery voltage reading, so R50 has to sit on the battery side of Q7: on the system side the chip takes
+;; its own output for the battery, and leaves the 384 mA precharge clamp early on an empty pack.
 [cfp "C52" "22u 25V" C0805 "CHG_VSYS" "GND"]
 [cfp "C53" "22u 25V" C0805 "CHG_VSYS" "GND"]
-[rfp "R50" "10m 1% 1W (RSR)" R1206 "CHG_VSYS" "CHG_SRN"]
-[r "R51" "10" "CHG_VSYS" "CHG_SRP_PIN"]
-[r "R52" "10" "CHG_SRN"  "CHG_SRN_PIN"]
+[rfp "R50" "10m 1% 1W (RSR)" R1206 "CHG_BAT" "VBAT_OUT"]
+;; In a short the output dips below ground. Q13 and Q14 then stop conducting, so the charger's pins stay above 0 V.
+;; D22 and D23 keep the two pins within 0.5 V of each other, because the two FETs don't let go at the same voltage.
+[part "Q13" "Transistor_FET:Q_PMOS_GSD" "AO3407A 30V P-ch (SRP above 0 V)" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_SR_G" "2" "CHG_SRP_S" "3" "CHG_BAT"]]
+[part "Q14" "Transistor_FET:Q_PMOS_GSD" "AO3407A 30V P-ch (SRN above 0 V)" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_SR_G" "2" "CHG_SRN_S" "3" "VBAT_OUT"]]
+;; Q13 and Q14 allow 20 V gate to source and the output can reach 18.4 V (multisim). D24, D25 and R61 keep it under 16 V.
+;; R61 stays small: the gates have to be back at GND before the output goes below it.
+[r "R61" "220" "CHG_SR_G" "GND"]
+[part "D24" "Device:D_Zener" "13V 2% BZT52B13S (Q13 gate clamp)" "Diode_SMD:D_SOD-323" #["1" "CHG_SRP_S" "2" "CHG_SR_G"]]
+[part "D25" "Device:D_Zener" "13V 2% BZT52B13S (Q14 gate clamp)" "Diode_SMD:D_SOD-323" #["1" "CHG_SRN_S" "2" "CHG_SR_G"]]
+[r "R51" "10" "CHG_SRP_S" "CHG_SRP_PIN"]
+[r "R52" "10" "CHG_SRN_S" "CHG_SRN_PIN"]
+[part "D22" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "CHG_SRP_PIN" "1" "CHG_SRN_PIN"]]
+[part "D23" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "CHG_SRN_PIN" "1" "CHG_SRP_PIN"]]
 [c "C54" "100n 25V" "CHG_SRP_PIN" "CHG_SRN_PIN"]
 [c "C55" "100n 25V" "CHG_SRP_PIN" "GND"]
 [c "C56" "100n 25V" "CHG_SRN_PIN" "GND"]
-[part "Q7" "Transistor_FET:AO3401A" "AO3401A 30V 4A P-FET (BATFET)" "Package_TO_SOT_SMD:SOT-23"
-  #["1" "CHG_BATDRV" "2" "CHG_SRN" "3" "VBAT_OUT"]]
+;; Q7: BATDRV pulls the gate 8.5 to 11.5 V below VSYS (25 V allowed); Ciss 2.6 nF at most (TI wants 1 to 3, under 5).
+;; On an empty pack it works as a linear regulator. The board, not the FET, limits that: about 0.3 W is all right, 1 W is not.
+;; So the firmware sets VSYS just above a low pack. Backup without firmware: TH1 sits next to Q7 and opens the pack at 80 C.
+[part "Q7" "Transistor_FET:IRF7404" "AO4407A 30V P-FET (BATFET)" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+  #["1" "CHG_VSYS" "2" "CHG_VSYS" "3" "CHG_VSYS" "4" "CHG_BATDRV" "5" "CHG_BAT" "6" "CHG_BAT" "7" "CHG_BAT" "8" "CHG_BAT"]]
 
 
 ;; ============================================================================
@@ -392,14 +606,78 @@
 ;; ============================================================================
 ;; 4-layer 1.6 mm FR-4: F.Cu (sig/pwr) / In1.Cu (GND) / In2.Cu (sig + high-current pours) / B.Cu (sig/pwr)
 [EcadBoard 0.0 0.0 66.0 20.0 1.0 1.6 4.0]
-[EcadRules 0.09 0.09 0.40 0.20 0.30 0.15]
+;; Last value: hole edge to hole edge. JLCPCB's minimum for vias is 0.20 mm.
+[EcadRules 0.09 0.09 0.40 0.20 0.30 0.25]
+;; Net classes [name track clearance via-dia via-drill]. The big currents run in pours; the width here is for any track the router adds. 0.2 and 0.15 mm
+;; are our own choice for at most 21 V. GND is also the ground of the 0.4 mm-pitch chips, so it stays in the default class and gets its width from
+;; the pours, checked by `./build.sh width`.
+[EcadClass "POWER"   0.50 0.20 0.60 0.30]
+[EcadClass "CHARGE"  0.40 0.15 0.50 0.25]
+[EcadClass "RETURN"  0.20 0.09 0.40 0.20]
+[EcadClass "KELVIN"  0.15 0.09 0.40 0.20]
+[map [fn [n] [EcadInClass n "POWER"]] #["CELL_P" "B_FUSED" "B_PROT" "FET_MID" "VBAT_OUT"]]
+[map [fn [n] [EcadInClass n "CHARGE"]] #["PACK_CHG" "CHG_VBUS_F" "CHG_SW1" "CHG_SW2" "CHG_VSYS" "CHG_BAT" "SFH_HTR"]]
+[map [fn [n] [EcadInClass n "RETURN"]] #["B_NEG"]]
+[map [fn [n] [EcadInClass n "KELVIN"]] #["AFE_SRP" "AFE_SRN" "CHG_ACP" "CHG_ACN" "CHG_SRP_S" "CHG_SRN_S" "CHG_SRP_PIN" "CHG_SRN_PIN"]]
+;; What every power net has to carry, checked by `./build.sh width`: net, amps, then the pads that must be joined by
+;; copper wide enough for it (IPC-2221, 30 K). Pack path: what a 15 A F1 may pass for hours. Charge line: 6.3 A, what
+;; its 3.15 A fuse may pass for 2 minutes. The converter's figures are estimates.
+[let power-copper-oz #[2.0 1.0 1.0 2.0]]
+[let power-nets #[
+  #["CELL_P"     15.0 "J1.1" "F1.1"]
+  #["B_FUSED"    15.0 "F1.2" "F5.1"]
+  #["B_PROT"     15.0 "F5.3" "Q1.1" "Q1.2" "Q1.3"]
+  #["FET_MID"    15.0 "Q1.5" "Q2.5"]
+  #["VBAT_OUT"   15.0 "Q2.1" "Q2.2" "Q2.3" "J3.1"]
+  #["B_NEG"      15.0 "J1.2" "R2.1"]
+  #["GND"        15.0 "R2.2" "J3.2"]
+  #["PACK_CHG"    6.3 "J3.3" "D2.1" "R37.1"]
+  #["CHG_VBUS_F"  6.3 "R37.2" "Q3.5" "C38.1" "C39.1"]
+  #["CHG_SW1"     5.0 "Q3.1" "Q3.2" "Q3.3" "Q4.5" "L1.1"]
+  #["CHG_SW2"     5.0 "L1.2" "Q5.5" "Q6.1" "Q6.2" "Q6.3"]
+  #["CHG_VSYS"    3.0 "Q6.5" "Q7.1" "Q7.2" "Q7.3" "C52.1" "C53.1"]
+  #["CHG_BAT"     3.0 "Q7.5" "Q7.6" "Q7.7" "Q7.8" "R50.1"]
+  #["SFH_HTR"     3.0 "F5.4" "Q8.5"]
+]]
+;; Looked at: gates, sense taps behind 0.5 A fuses, logic, small supplies.
+[let not-power #[
+  "+1V1" "+3V3" "AFE_BREG" "AFE_REG1" "AFE_REGIN" "LDO_IN" "LDO_EN" "+3V3_RAW" "CUT_OUT" "SUP_N" "SUP_CD" "SUP_DD" "SUP_HOLD" "AFE_TS1" "AFE_TS2_WAKE" "AFE_TS_LEG1" "AFE_TS_LEG2" "B1_F" "B2_F" "B3_F" "BOOTSEL_BTN" "BREG_COL"
+  "CHG_BATDRV" "CHG_G" "CHG_HIDRV1" "CHG_HIDRV2" "CHG_LODRV1" "CHG_LODRV2" "CHG_SRP_S" "CHG_SRN_S" "CHG_SR_G" "DSG_DRV" "DSG_G" "DSG_GB" "EXT_SCL" "EXT_SDA_HDQ" "FUSE_GATE"
+  "MCU_RUN" "PACK_HDQ" "SWCLK" "SWDIO" "TAP_B1" "TAP_B2" "TAP_B3" "VREG_AVDD" "VREG_LX" "WAKE_G"
+]]
+
+;; Resistors and capacitors that set a limit or a delay, for whoever checks this board: reference, what it sets. A wrong
+;; value here moves a protection level without any error showing up.
+[let sets-limit #[
+  #["R2"  "every current limit: 2 mOhm shunt"]
+  #["R58" "processor supply off in shutdown"] #["R59" "spikes at the processor supply's input, with C60; fault current if U7 shorts"]
+  #["R62" "3.3 V cut-off at 3.5 V"] #["R63" "same"] #["C69" "cut-off lets go after its test"] #["C70" "same"] #["R67" "3.3 V peak while the cut-off opens"] #["R68" "cut-off's start-up test finds R62 open"]
+  #["R72" "FETs off without heartbeat: delay, with C67"] #["R82" "same"] #["C67" "same"] #["R76" "same: holding on"] #["R77" "same"] #["R78" "same"] #["R79" "same: how long after the last pulse"] #["R84" "same, and its threshold"] #["C68" "same"] #["R73" "same: at which output voltage"] #["R87" "FETs off when the gate is too low"] #["R90" "same"] #["C75" "same: delay and grace"] #["R88" "same"] #["R91" "same, for the charge gate"] #["R92" "same"] #["R93" "same"] #["C76" "same: delay and grace"] #["R94" "same: grace"] #["C77" "same"] #["R89" "same: grace while switching on"] #["C74" "same"] #["C71" "same"] #["C72" "same"]
+  #["R96" "second source for that, only above 2.7 V on the 3.3 V"] #["R97" "same"] #["R99" "same"] #["R101" "same"] #["R95" "same"] #["C80" "Q15 stays off while going to sleep"] #["R100" "same"]
+  #["R74" "same: how hard the gates are pulled down"] #["R75" "same"] #["R80" "FETs off at 6.0 to 7.3 V on the 3.3 V line"] #["R81" "same"]
+  #["R13" "short-circuit delay, with C14"] #["R14" "same"] #["C14" "same"]
+  #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"] #["R60" "same"] #["R61" "how fast the charger pins let go in a short"]
+  #["R3"  "backup overvoltage chip's supply"] #["R4" "its reading"] #["R5" "same"] #["R6" "same"]
+  #["R1"  "chemical fuse stays unblown when nothing drives it"] #["R15" "AFE's FUSE pin current"]
+  #["R20" "PACK pin current below B-"] #["R21" "LD pin, same"]
+  #["R56" "how far PACK and LD go below B-"] #["C57" "same, for the length of the dip"]
+  #["R37" "charger's input current reading"] #["R50" "charge current reading"]
+  #["R41" "charger's input current limit, 2.01 A at most before tolerances"] #["R42" "same"]
+  #["R43" "charger's cell count, and so its start-up voltage: 3S"] #["R44" "same"]
+  #["R45" "charger's inductor setting, has to match L1"] #["L1" "same"]
+  #["R7" "balancing current"] #["R8" "same"] #["R9" "same"] #["R10" "same"] #["C10" "FET drive supply"]
+  #["R23" "button reads low"] #["R29" "AFE isn't switched off by a floating pin"]
+  #["C18" "how long a plug-in wakes the pack"] #["R24" "same"] #["R25" "same"]
+]]
 
 ;; Copper pours: solid GND plane on In1.Cu; In2.Cu open for signals + synthesized IPC-2221 power pours
 [EcadPour "GND" "In1.Cu"]
 
 ;; ---- Power & external connectors (Rev C low-profile Z-stack)
 [EcadPlace "J1"  2.40 11.20   0.0]
-[EcadPlace "J3" 62.20 14.35 270.0]
+;; Opens at the right edge. Row at x 60.2, so the body ends at 71.9, 5.9 mm past the board. Not moved further in: the real
+;; body would cover parts, and the next layout has the Molex Ultra-Fit instead.
+[EcadPlace "J3" 60.20 14.35 180.0]
 
 ;; ---- Direct-weld 21700 cell-tab pads (aligned to 3S1P C1/C2/C3 geometry)
 [EcadPlace "TP_B0"  2.40 18.85   0.0]
@@ -513,7 +791,7 @@
 [EcadPlaceBack "C9"   9.40 18.40   0.0]
 
 ;; ---- Back side (B.Cu): Corridor B2 — AFE regulators, wake, I2C pullups (X=12.2..28.8, Y=8.0..12.2)
-[EcadPlaceBack "Q10" 12.90 10.10   0.0]
+[EcadPlaceBack "D35" 12.90 10.10   0.0]
 [EcadPlaceBack "Q9"  17.20 10.10   0.0]
 [EcadPlaceBack "D3"  21.60  8.80   0.0]
 [EcadPlaceBack "D4"  21.60 10.80   0.0]
@@ -530,8 +808,6 @@
 [EcadPlaceBack "R14" 41.00  8.60   0.0]
 
 [EcadPlaceBack "C14" 31.00 10.20   0.0]
-[EcadPlaceBack "C15" 33.40 10.20   0.0]
-[EcadPlaceBack "C16" 35.80 10.20   0.0]
 [EcadPlaceBack "R20" 38.20 10.20   0.0]
 [EcadPlaceBack "R21" 40.60 10.20   0.0]
 
