@@ -29,6 +29,20 @@
 > - `lymb-mini/j4-out-knuckle`, `lymb-mini/j6-body-knuckle`: **DO NOT MAKE, and don't use any STL or STEP already exported from them.** Wall surfaces are missing where the cross-holes go through the tube walls (z about 115 and 145), so the mesh has gaps around the holes. It was the same in all 8 of vcad's exports. vcad prints "returning face unsplit" and still writes the file.
 > - `lymb-mini/elbow-bone`: the export didn't finish in 110 s, so it's unchecked.
 
+> **DO NOT MAKE `lymb-pro/shoulder-bone`, from any file (2026-12-22).** Besides its motor holes (above), it has two more faults:
+> - **Design:** the four Ø4.5 screw holes in the round plate at x 105 to 108.2 sit 26.0 mm from the centre, and the tube behind the plate has its wall from 22.2 to 27.9 mm. The tube covers about three quarters of each hole. The `.loon` has to change.
+> - **Export (vcad main 96ad2432b):** leftover layers of faces lie on each other on the back of that plate (x = 105), outside the tube. There should be one face there. The mesh is closed, so the usual checks don't show it. vcad is looking for the cause.
+
+> **WRONG in every export, measured by vcad (main 96ad2432b, 8 runs each, 2026-12-22):**
+>
+> | part, lymb and lymb-pro | what's wrong |
+> |---|---|
+> | `j6-body-knuckle` | dents of 0.41 mm in the y 21.55 face and 0.23 mm in the x 451.75 end face |
+> | `j4-body-knuckle` | the same dents near x 231; lymb's also has 30 open edges |
+> | `j4-out-knuckle` | a 0.65 mm dent in the top face, near x 367.75, z 152.9 |
+>
+> A plain STL export prints nothing about these. `lymb/shoulder-bone` exported clean, but its motor holes are still wrong. Still being measured: lymb-mini's elbow-bone and shoulder-bone, and both j3-out-knuckles.
+
 > **SUSPECT, don't use any existing export (vcad, 2026-12-22): every part with two or more cross-holes through one thin round tube.** That alone can fill a hole or leave gaps around it.
 > - All three sizes: `forearm-tube`, `j4-out-knuckle`, `j6-body-knuckle`.
 > - `lymb` and `lymb-pro`: `upper-tube`, `j3-out-knuckle`, `j4-body-knuckle`.
@@ -42,6 +56,6 @@
 > | `lymb/j3-out-knuckle`, `lymb-pro/j3-out-knuckle` | the 2 cross-holes through the socket are missing |
 > | `lymb-pro/shoulder-bone` | 4 of the 10 Ø4.5 holes in the J2 face plate are outlines with no walls |
 
-- Apart from the motor-mount parts above, no design fault is known in the `.loon` files; the fault is in the STEP. The nubs and tool discs showed no dropped cuts. The other knuckles have no STEP.
+- Apart from the motor-mount parts and `lymb-pro/shoulder-bone` above, no design fault is known in the `.loon` files; the fault is in the export. The nubs and tool discs showed no dropped cuts. The other knuckles have no STEP.
 - Nothing here is recorded as quoted, ordered or cut.
 - **To clear a note:** wait for the vcad fix for that part (each has its own cause), re-export, then measure every hole and slot in the exported file against the design, not by eye. Matching volume or open edges isn't enough.
