@@ -1,4 +1,4 @@
-;; badj (85 x 56 mm, 2-layer) — recessed matte 2.13" BWR E-Ink badge for Rose.
+;; badj (85 x 56 mm, 4-layer) — recessed matte 2.13" BWR E-Ink badge for Rose.
 ;; Option A locked with nerv PR #11 (2026-12-20): separate HAT on 15.0 mm M3 standoffs
 ;; or remote GH-8 carrier via J1. Zero exterior controls; hidden service-bay JP_STOP & SW_PWR.
 ;; Spec: SPEC.md, ../STANDARD.md. Core parts: BOM.md.
@@ -111,7 +111,7 @@
 [part "H3" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
 [part "H4" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
 
-;; ==== board outline (85 x 56 mm, 2-layer, 1.6 mm matte black) ====
+;; ==== board outline (85 x 56 mm, 4-layer, 1.6 mm matte black) ====
 [EcadBoard 0.0 0.0 85.0 56.0 2.0 1.6 4.0]
 
 ;; ==== locked placement (F.Cu = display face, B.Cu = MCU/power/J2 facing nerv) ====
@@ -120,7 +120,7 @@
 [EcadPlace "H3" 3.50 52.50 0.0]
 [EcadPlace "H4" 81.50 52.50 0.0]
 
-;; Remote GH-8 harness receptacle (top edge, clear of key slot & J2) + ESD TVS arrays
+;; Remote GH-8 harness receptacle (top edge, clear of J2) + ESD TVS arrays
 [EcadPlace "J1" 52.00 3.80 180.0]
 [EcadPlaceBack "U5" 49.00 9.80 0.0]
 [EcadPlaceBack "U6" 55.50 9.80 0.0]

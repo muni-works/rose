@@ -1,0 +1,22 @@
+RefDes,Qty,Value,Footprint,Manufacturer,MPN,Alternates,Mount,Sourcing,Side,Notes
+"C1,C2,C15,C16",4,1uF 10V X5R 0603,C_0603_1608Metric,Murata,GRM188R61A105KA61D,,SMT,Turnkey,bottom,"Rail decoupling (C1 +5V; C2/C15 +3V3; C16 EPD_VPP)"
+"C3,C4,C5",3,1uF 50V X5R 0603,C_0603_1608Metric,TDK,C1608X5R1H105K080AB,,SMT,Turnkey,bottom,"Boost caps (C3 EPD_SW-EPD_C_MID; C4 EPD_PREVGH; C5 EPD_PREVGL)"
+"C6,C7,C8,C9,C10",5,1uF 25V X7R 0603,C_0603_1608Metric,Murata,GCM188R71E105KA64D,,SMT,Turnkey,bottom,"E-Ink rail decoupling (VSL/VSH2/VSH1/VDD/VCOM); C10 VCOM requires >0.25 uF effective @ 18 V DC bias"
+"C11,C12,C14,C17",4,100nF 16V X7R 0402,C_0402_1005Metric,Murata,GRM155R71C104KA88D,,SMT,Turnkey,bottom,"Logic decoupling (C11 BTN_PWR; C12/C17 +3V3; C14 NRST)"
+C13,1,4.7uF 10V X5R 0402,C_0402_1005Metric,Samsung Electro-Mechanics,CL05A475MP5NRNC,,SMT,Turnkey,bottom,+3V3 bulk
+"D1,D2,D3",3,MBR0530T1G SOD-123,D_SOD-123,onsemi,MBR0530T1G,,SMT,Turnkey,bottom,"30 V 500 mA Schottky (D1 boost; D2 charge pump; D3 clamp)"
+"H1,H2,H3,H4",4,M3 Mounting Hole,MountingHole_3.2mm_M3_Pad_Via,N/A,NP,,NP,No-Pop,top,"3.2 mm plated M3 mounting hole (GND pad)"
+J1,1,SM08B-GHS-TB(LF)(SN),JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal,JST,SM08B-GHS-TB(LF)(SN),,SMT,Turnkey,top,"Remote harness JST GH-8 horizontal; matches nerv J5 1:1"
+J2,1,TSW-204-07-G-D,PinHeader_2x04_P2.54mm_Vertical,Samtec,TSW-204-07-G-D,,THT,Turnkey,bottom,"2x4 2.54 mm stacker; mates ESW-104-12-x-D on nerv J7 (15 mm standoffs)"
+J3,1,FH12-24S-0.5SH(55),Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal,Hirose,FH12-24S-0.5SH(55),,SMT,Turnkey,bottom,"E-Ink FPC socket 24P 0.5 mm bottom-contact ZIF (mates GDEY0213Z98)"
+J4,1,FTS-104-01-L-S,PinHeader_1x04_P1.27mm_Vertical,Samtec,FTS-104-01-L-S,,THT,Turnkey,bottom,"Internal SWD header (1x4 1.27 mm)"
+JP_STOP,1,TSW-102-07-G-S + shunt,PinHeader_1x02_P2.54mm_Vertical,Samtec,TSW-102-07-G-S,SNT-100-BK-G (2.54 mm shunt),THT,Turnkey,bottom,"Service-bay NC stop (shunt fitted on bench; open trips nerv latch; hidden behind service hatch)"
+L1,1,47uH 0.5A,L_Changjiang_FNR3015S,APV,PNR3015-470M,"CDRH2D18/LDNP-470NC (Sumida); FNR3015S470MT (cjiang, 440 mA)",SMT,Turnkey,bottom,47 uH boost inductor (3.0x3.0 mm)
+Q1,1,AO3400A,SOT-23,Alpha & Omega Semiconductor,AO3400A,Si1308EDL-T1-GE3; Si1304BDL; NX3008NBK,SMT,Turnkey,bottom,"Boost NMOS FET (SSD1680 FAQ #2 SOT-23 substitute)"
+R1,1,2.2R 1%,R_0603_1608Metric,Yageo,RC0603FR-072R2L,,SMT,Turnkey,bottom,"RESE current sense (SSD1680 Table 13-1)"
+"R2,R3",2,10k 1%,R_0402_1005Metric,Yageo,RC0402FR-0710KL,,SMT,Turnkey,bottom,"R2 NRST pull-up; R3 EPD_GDR pull-down"
+SW_PWR,1,EVQ-P7A01P,SW_SPST_EVQP7A,Panasonic,EVQ-P7A01P,,SMT,Turnkey,bottom,"Service-bay momentary PWR tack (BTN_PWR to GND; hidden behind service hatch)"
+U1,1,STM32G031K8T6,LQFP-32_7x7mm_P0.8mm,STMicroelectronics,STM32G031K8T6,,SMT,Turnkey,bottom,"MCU (I2C target 0x3C to SPI E-Ink; internal 64 MHz RC; serves board ID)"
+U2,1,AP2112K-3.3TRG1,SOT-23-5,Diodes Inc.,AP2112K-3.3TRG1,,SMT,Turnkey,bottom,3.3 V 600 mA LDO
+"U5,U6",2,TPD4E05U06DQAR,USON-10_2.5x1.0mm_P0.5mm,Texas Instruments,TPD4E05U06DQAR,,SMT,Turnkey,bottom,"4-ch flow-through ESD arrays on B.Cu behind J1 (U5 STOP_NC/BTN_PWR/+5V/I2C_SDA; U6 I2C_SCL/PANEL_INT/ARM_STAT; ch4 grounded)"
+DS1,1,GDEY0213Z98 2.13in BWR E-Ink,N/A (off-board panel),Good Display,GDEY0213Z98,,Module,Consigned,off-board,"SSD1680 SPI 250x122 panel; mates J3 via 24-pin FPC; not placed on PCB (excluded from POS/CPL)"

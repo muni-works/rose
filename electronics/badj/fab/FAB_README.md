@@ -1,0 +1,125 @@
+# badj v0.1 — Fabrication & Assembly Package
+
+Generated from `electronics/badj/badj.loon`, `electronics/badj/badj.kicad_sch`, and `electronics/badj/badj.kicad_pcb` using `vcad 0.11.0` and KiCad 9.0.3 (`kicad/kicad:9.0.3`). Board silkscreen code: `FEEAC9F`.
+
+> **DO NOT UPLOAD, QUOTE, OR ORDER WITHOUT CAM'S EXPLICIT GO. Fab is held.**
+
+---
+
+## Verification & Pre-Fab Audit Status
+
+- **KiCad 9.0.3 ERC (`electronics/badj/erc.rpt`):** `0 errors`, `56 benign warnings` (`41` `vcad` symbol-library configuration notes, `8` `pin_to_pin` unspecified/passive pins, `6` `global_label_dangling`, `1` `no_connect_connected`).
+- **KiCad 9.0.3 DRC (`electronics/badj/drc.rpt`, `--severity-error`):** `0 DRC violations`, `0 unconnected pads`, `0 footprint errors`. With `--severity-all` and the KiCad libraries configured: `26 benign warnings` (`17` silkscreen text heights below the 0.8 mm default, `5` silkscreen overlaps, `4` silkscreen clipped by solder mask), all on the decorative badge art and labels.
+- **Schematic parity (`--schematic-parity`):** `23 benign warnings`: `17` single-pin no-connect net conflicts (`16` unmapped `U1` GPIO pads plus `U2.4` NC), `2` `PWR_FLAG` symbols without footprints (`PF1`, `PF2`), and `4` `H1–H4` BOM-exclude attribute mismatches.
+- **Loon ↔ PCB parity:** `39 / 39` footprints, `39 / 39` values, `39 / 39` placements, and `146 / 146` connected pins match, with `0` mismatches (`16` unmapped `U1` pads carry no net).
+- **Loon ↔ schematic parity:** `39 / 39` symbols, values and footprints match; `35 / 36` named nets match exactly. `NC_U2_4` (single-pin net on the `U2.4` no-connect pin) is exported by KiCad as `unconnected-(U2-NC-Pad4)`; the `16` unmapped `U1` pins are likewise `unconnected-*`.
+- **BOM-to-POS parity:** `35 / 35` placed refs match `badj_pos.csv` (`19` grouped BOM lines; `4` NP mounting holes `H1–H4`; `1` off-board module `DS1`). `Qty` sums to `35`; every populated line has an MPN.
+- **POS ↔ CPL parity:** `35 / 35` rows match position, layer and rotation (`badj_cpl_jlcpcb.csv`).
+- **CPL rotation checks:** `14 / 14` checked parts (`J1–J3`, `U1`, `U2`, `U5`, `U6`, `Q1`, `L1`, `D1–D3`, `JP_STOP`, `SW_PWR`) match the PCB footprint rotation and side; pin-1 datums below.
+- **Connector mating:** `J2` (`TSW-204-07-G-D`, `B.Cu`) pad coordinates match `nerv` `J7` (`ESW-104-12-x-D`) at pins 1–8 with `0.00 mm` error (`(73.50, 9.00)`, `(73.50, 11.54)`, `(76.04, 9.00)`, `(76.04, 11.54)`, `(78.58, 9.00)`, `(78.58, 11.54)`, `(81.12, 9.00)`, `(81.12, 11.54)`). Pinout matches `nerv` `J5`/`J7` 1:1.
+- **E-Ink FPC:** `J3` pinout matches `GDEY0213Z98` datasheet Section 5 (`1 NC`, `2 GDR`, `3 RESE`, `4 NC`, `5 VSH2`, `6 TSCL`, `7 TSDA`, `8 BS1 = GND` for 4-wire SPI, `9 BUSY`, `10 RES#`, `11 D/C#`, `12 CS#`, `13 SCL`, `14 SDA`, `15 VDDIO`, `16 VCI`, `17 VSS`, `18 VDD`, `19 VPP`, `20 VSH1`, `21 VGH`, `22 VSL`, `23 VGL`, `24 VCOM`).
+- **ESD arrays (`TPD4E05U06DQAR`, 4 flow-through channels, 5.5 V working):** `U5` protects `STOP_NC` (pins 1/10), `BTN_PWR` (2/9), `+5V` (4/7), `I2C_SDA` (5/6); `U6` protects `I2C_SCL` (1/10), `PANEL_INT` (2/9), `ARM_STAT` (4/7), channel 4 (5/6) grounded; `GND` on pins 3/8. `PWR_FLAG` nets `GND` and `+5V`.
+
+### Open pre-fab findings (not fab-blocking)
+
+- **`U1` MCU pin-mux needs confirmation before firmware bring-up.** `U1` is an `STM32G031K8T6` (LQFP-32). `EPD_SCK` is on `PA4` (pin 11) and `EPD_MOSI` is on `PA6` (pin 13); on this part `SPI1_SCK` is `PA5` (pin 12, currently `NC_U1_12`) and `SPI1_MOSI` is `PA7` (pin 14, currently `ARM_STAT`). `I2C_SCL` on `PA15` (pin 26) and `I2C_SDA` on `PB3` (pin 27) are not `I2C1`/`I2C2` alternate-function pins (`I2C1` is available on `PA9`/`PA10`, `PB6`/`PB7`, `PB8`/`PB9`; `I2C2` on `PA11`/`PA12`). No firmware exists in the repo to confirm a bit-banged plan. This does not block bare-board fabrication but blocks hardware SPI/I2C bring-up; a change requires a schematic and PCB re-route.
+- **Orange silkscreen (`#FF6600`) is non-standard.** Confirm CM capability before ordering; white silkscreen is the functional fallback.
+- **`C10` (`VCOM`) bias margin.** The selected `GCM188R71E105KA64D` (`1 µF 25 V X7R 0603`) must hold `>0.25 µF` effective at 18 V DC bias per the SSD1680 reference requirement; confirm with the vendor DC-bias tool.
+- **Outline note.** The routed board is an 85.0 × 56.0 mm rounded rectangle with 2.0 mm corner radius and no key slot, matching the `nerv` outline. `electronics/STANDARD.md` is not present in this repository; `SPEC.md` was updated to the actual v0.1 outline. A key-slot requirement would be a mechanical change.
+
+---
+
+## PCB Fabrication Specification
+
+| Parameter | Value |
+| --- | --- |
+| Dimensions | `85.0 × 56.0 mm`, `2.0 mm` corner radius, 4× M3 plated mounting holes `H1–H4` |
+| Layer count | 4 (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`) |
+| Stackup | `F.Cu` 35 µm / prepreg 0.21 mm / `In1.Cu` 35 µm / core 1.04 mm / `In2.Cu` 35 µm / prepreg 0.21 mm / `B.Cu` 35 µm, FR-4 (εr 4.5) |
+| Finished thickness | `1.6 mm` |
+| Copper weight | 1 oz (35 µm) all layers |
+| Solder mask | Matte black both sides (`#121316`), `0 mm` pad expansion |
+| Silkscreen | Orange both sides (`#FF6600`) — confirm CM capability |
+| Surface finish | ENIG |
+| Min trace / clearance | `0.15 mm` / `0.15 mm` |
+| Vias | `0.45 mm` pad / `0.25 mm` drill, through-vias only (`99` PTH vias; no blind/buried vias) |
+| Netlist test | Flying probe / electrical test against `badj.d356` (IPC-D-356 in `badj_gerbers.zip`) |
+| Conformal coat | Keep clear of `J1`, `J2`, `J3`, `J4`, `JP_STOP`, `SW_PWR`, the E-Ink FPC, `H1–H4` GND pads, and the display face |
+
+### Drill summary
+
+- Plated (149 holes): `0.25 mm × 99` vias; `0.50 mm × 32` (`H1–H4` stitching); `0.65 mm × 4` (`J4`); `1.00 mm × 10` (`J2` ×8 + `JP_STOP` ×2); `3.20 mm × 4` (`H1–H4`).
+- Non-plated: 0 holes (`badj-NPTH.drl` is empty; all holes are plated).
+
+---
+
+## Assembly & Sourcing Summary
+
+- **Total placed PCB components:** `35` across `19` unique MPN lines.
+  - **Top (`F.Cu`):** `1` SMT (`J1`) + `4` NP mounting holes (`H1–H4`).
+  - **Bottom (`B.Cu`):** `31` SMT + `3` THT (`J2`, `J4`, `JP_STOP`).
+  - **Off-board:** `DS1` `GDEY0213Z98` 2.13" E-Ink panel, mates `J3` via its 24-pin FPC; not in POS/CPL.
+- **Double-sided assembly:** bottom reflow for 31 SMT parts; top reflow for `J1`; selective or hand THT for `J2`, `J4`, `JP_STOP`.
+- **No-Pop footprints (4):** `H1–H4` (M3 mounting holes).
+- **Sourcing:** all 35 PCB parts are turnkey by MPN (`badj_bom_jlcpcb.csv` LCSC column blank). `JP_STOP` requires the `SNT-100-BK-G` 2.54 mm shunt (fitted on bench). `DS1` is an off-board module, ordered separately/consigned.
+
+### CPL rotation check (`J1–J3`, `U1`, `U2`, `U5`, `U6`, `Q1`, `L1`, `D1–D3`, `JP_STOP`, `SW_PWR`)
+
+Rotation columns: PCB footprint angle and exported CPL angle (`-90` = `270`). Pin-1 global coordinates are in board mm.
+
+| Ref | Footprint | Side | PCB rot | CPL rot | Pin-1 (X, Y) | Pin-1 net | Datum |
+| --- | --- | --- | ---: | ---: | --- | --- | --- |
+| `J1` | `JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal` | top | 180 | 180 | (56.37, 5.65) | `GND` | pin 1, right end of pad row |
+| `J2` | `PinHeader_2x04_P2.54mm_Vertical` | bottom | 270 | -90 | (73.50, 9.00) | `GND` | pin 1 = nerv J7 pin 1 |
+| `J3` | `Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal` | bottom | 270 | -90 | (10.15, 22.25) | `NC_J3_1` | pin 1 (NC), top end; pin 24 at y 33.75 |
+| `U1` | `LQFP-32_7x7mm_P0.8mm` | bottom | 90 | 90 | (47.30, 32.18) | (NC pad) | pin 1 marker; VDD pin 4 at upper-left of pad 4 row |
+| `U2` | `SOT-23-5` | bottom | 0 | 0 | (62.86, 22.95) | `+5V` | pin 1 = VIN; pin 5 = `+3V3` |
+| `U5` | `USON-10_2.5x1.0mm_P0.5mm` | bottom | 0 | 0 | (48.62, 10.80) | `STOP_NC` | pin 1 = channel 1, left column top |
+| `U6` | `USON-10_2.5x1.0mm_P0.5mm` | bottom | 0 | 0 | (55.12, 10.80) | `I2C_SCL` | pin 1 = channel 1, left column top |
+| `Q1` | `SOT-23` | bottom | 0 | 0 | (18.06, 9.95) | `EPD_GDR` | pin 1 = gate; pin 2 source, pin 3 drain |
+| `L1` | `L_Changjiang_FNR3015S` | bottom | 0 | 0 | (17.85, 13.60) | `+3V3` | pin 1 = `+3V3`; pin 2 = `EPD_SW` |
+| `D1` | `D_SOD-123` | bottom | 0 | 0 | (24.35, 16.50) | `EPD_PREVGH` | pin 1 = cathode (band) |
+| `D2` | `D_SOD-123` | bottom | 0 | 0 | (17.85, 18.50) | `EPD_C_MID` | pin 1 = cathode (band) |
+| `D3` | `D_SOD-123` | bottom | 0 | 0 | (29.85, 14.00) | `GND` | pin 1 = cathode (band) |
+| `JP_STOP` | `PinHeader_1x02_P2.54mm_Vertical` | bottom | 0 | 0 | (68.00, 47.00) | `GND` | pin 1 = GND; pin 2 = `STOP_NC` |
+| `SW_PWR` | `SW_SPST_EVQP7A` | bottom | 0 | 0 | (54.20, 47.22) | `BTN_PWR` | pin 1 = `BTN_PWR`; pin 2 = GND |
+
+**CPL rotation note:** rotations are the KiCad board-frame angles exported by `kicad-cli pcb export pos` and carried unchanged into `badj_cpl_jlcpcb.csv`. Bottom-side parts are on `B.Cu`; verify all 14 parts above in the CM's online placement viewer (mirror and rotation offsets) before releasing assembly.
+
+---
+
+## Package File Inventory
+
+| File | Purpose |
+| --- | --- |
+| `badj_gerbers.zip` | Complete fabrication archive (19 files): 13 RS-274X Gerbers (`F_Cu`, `In1_Cu`, `In2_Cu`, `B_Cu`, `F/B_Mask`, `F/B_Paste`, `F/B_Silkscreen`, `F/B_Fab`, `Edge_Cuts`), Excellon `PTH.drl` + `NPTH.drl`, Gerber X2 drill maps, `.gbrjob`, and IPC-D-356 netlist `badj.d356` |
+| `badj_bom.csv` | Master BOM (21 lines: 19 populated PCB lines covering 35 parts, 1 NP line `H1–H4`, 1 off-board line `DS1`): RefDes, Qty, Value, Footprint, Manufacturer, MPN, Alternates, Mount, Sourcing, Side, Notes |
+| `badj_bom_circuithub.csv` | CircuitHub-formatted BOM (19 populated lines with Sourcing and Alternates) |
+| `badj_bom_jlcpcb.csv` | JLCPCB-formatted BOM (`Comment, Designator, Footprint, Manufacturer, MPN, LCSC Part #`, 19 populated lines) |
+| `badj_pos.csv` | KiCad position CSV (35 placements, mm, both sides) |
+| `badj_cpl_jlcpcb.csv` | JLCPCB CPL CSV (`Designator, Mid X, Mid Y, Layer, Rotation`, 35 placements) |
+| `badj_assembly_top.pdf` | Cropped black-and-white top assembly (`F.Fab` + `F.Silkscreen` + `Edge.Cuts`) |
+| `badj_assembly_bot.pdf` | Cropped mirrored black-and-white bottom assembly (`B.Fab` + `B.Silkscreen` + `Edge.Cuts`) |
+| `badj_sch.pdf` | Schematic PDF exported from `electronics/badj/badj.kicad_sch` |
+| `FAB_README.md` | This file |
+
+---
+
+## Key Verified MPNs
+
+- **`U1`:** STMicroelectronics `STM32G031K8T6` (LQFP-32, I2C `0x3C`).
+- **`U2`:** Diodes Inc. `AP2112K-3.3TRG1` (3.3 V, 600 mA LDO).
+- **`DS1`:** Good Display `GDEY0213Z98` (2.13" 250×122 BWR E-Ink, SSD1680, off-board).
+- **`J1`:** JST `SM08B-GHS-TB(LF)(SN)` (GH-8 horizontal, mates `nerv` J5).
+- **`J2`:** Samtec `TSW-204-07-G-D` (2×4 2.54 mm THT, mates `nerv` J7 `ESW-104-12-x-D`).
+- **`J3`:** Hirose `FH12-24S-0.5SH(55)` (24P 0.5 mm bottom-contact ZIF).
+- **`J4`:** Samtec `FTS-104-01-L-S` (1×4 1.27 mm THT internal SWD).
+- **`JP_STOP`:** Samtec `TSW-102-07-G-S` + `SNT-100-BK-G` shunt (service-bay NC stop).
+- **`SW_PWR`:** Panasonic `EVQ-P7A01P` (service-bay momentary tactile).
+- **`U5, U6`:** TI `TPD4E05U06DQAR` (USON-10 flow-through ESD arrays).
+- **`Q1`:** Alpha & Omega `AO3400A` (boost N-MOSFET; alternates `Si1308EDL-T1-GE3`, `Si1304BDL`, `NX3008NBK`).
+- **`L1`:** APV `PNR3015-470M` (47 µH, 3.0×3.0 mm; alternates `CDRH2D18/LDNP-470NC` Sumida, `FNR3015S470MT` cjiang 440 mA).
+- **`D1–D3`:** onsemi `MBR0530T1G` (30 V, 500 mA Schottky, `SOD-123`).
+- **`R1`:** Yageo `RC0603FR-072R2L` (2.2 Ω 1%, `RESE`); **`R2, R3`:** Yageo `RC0402FR-0710KL` (10 kΩ 1%).
+- **Capacitors:** Murata `GRM188R61A105KA61D` (1 µF 10 V X5R 0603), TDK `C1608X5R1H105K080AB` (1 µF 50 V X5R 0603), Murata `GCM188R71E105KA64D` (1 µF 25 V X7R 0603), Murata `GRM155R71C104KA88D` (100 nF 16 V X7R 0402), Samsung Electro-Mechanics `CL05A475MP5NRNC` (4.7 µF 10 V X5R 0402).
+- **`H1–H4`:** non-populated 3.2 mm plated M3 mounting holes (`MountingHole_3.2mm_M3_Pad_Via`).
