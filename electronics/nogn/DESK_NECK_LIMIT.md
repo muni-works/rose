@@ -2,7 +2,7 @@
 
 **Working basis (coordinator, 2026-12-22). The paper work on the split stops here, [BENCH.md](BENCH.md) row 138 decides.**
 
-**hart, gryp and nogn agree on the split. The audit reads it next. One point is open: [the cut-off is too slow by itself](#answers-from-2026-12-22-evening).**
+**hart, gryp and nogn agree on the split. The audit reads it next. One point is open: [turning needs a clutch as well](#answers-from-2026-12-22-evening).**
 
 **Proposal, on paper, 2026-12-22. By hand and with [`tools/desk_neck_model.rs`](tools/desk_neck_model.rs), nothing measured. Nothing gets drawn before hart, gryp and nogn agree on one split and the audit has read it.** For the desk only. On the robot nobody is within reach of a powered neck.
 
@@ -93,18 +93,23 @@
 
 **gryp takes:** centring spring that carries the whole weight (at most about 0.1 Nm left over), slip clutch at the nod, 0.26 to 0.50 Nm, places for the sensors, end stops for turning. **hart:** what the base's supply has to do: 20 V, clamp at about 22, off over 24, 6 W, which also has to start both motors. **nogn:** two limits in series per axis, cut-off, the base's circuit. An upright head weighs in with only 0.18 Nm at 20° (hart), not 0.32.
 
-**Open: the cut-off is too slow by itself.** The tables above only count from the moment it acts. Until then a program that has gone wrong can put the motor's own capacitors into the head. Worst program, 300 µF at 20 V, then emptied with 1 ms **[C]**:
+**Open: turning, before the cut-off acts.** The tables above only count from the moment it acts. Until then a program that has gone wrong can put the motor's own capacitors into the head, far more than the power limit lets through. Worst program, 300 µF at 20 V, then emptied with 0.1 ms (hart: 0.3 Ω) **[C]**:
 
-| Highest speed, head of 0.01 / 0.0056 kg·m² | noticed after 1 ms | 3 ms | 5 ms |
-|---|---|---|---|
-| nod, trip at 22°/s, no clutch | 50 / 71 | 67 / 101 | 80 / 122 |
-| nod, trip at 22°/s, clutch 0.5 Nm | 33 / 42 | 40 / 54 | 47 / 66 |
-| turn, trip at 30°/s, no clutch | 57 / 78 | 74 / 108 | 88 / 130 |
-| turn, trip at 30°/s, clutch 0.7 Nm | 42 / 51 | 50 / 66 | 58 / 80 |
+| Highest speed, head of 0.01 / 0.0056 kg·m² | cut off after 1 ms | 2 ms | 2.7 ms | 5 ms |
+|---|---|---|---|---|
+| nod, trip at 25°/s, clutch 0.5 Nm, 0.1 Nm of weight | 30 / 33 | 33 / 39 | **35 / 44** | 43 / 58 |
+| the same, clutch stuck | 50 / 70 | 61 / 88 | 66 / 98 | 82 / 124 |
+| turn, trip at 30°/s, no clutch | 55 / 74 | 65 / 92 | **71 / 102** | 87 / 129 |
+| turn, trip at 30°/s, clutch 0.7 Nm | 35 / 39 | 39 / 46 | 42 / 51 | 51 / 68 |
 
-- **Without a clutch neither axis stays under 50.** With one the nod does if the cut-off notices within about 1 ms, or within 5 ms if the head is as heavy as 0.01.
-- **So turning probably needs a clutch as well,** or the audit judges it by the peak force alone. That's for gryp and the audit.
-- What decides it: the motor's capacitors (row 138) and the head's real inertia.
+- **The nod stays under 50** within the 3 ms, as long as the clutch slips. So every start has to show that it does.
+- **Turning without a clutch doesn't, not even after 1 ms.** It needs a clutch, or the audit judges it by the peak force alone. The turning inertia isn't known, and the motor's capacitors aren't either (row 138).
+
+**One design (hart, `HEAD_LFP.md` 6b on #221). nogn's part: yes,** except turning without a clutch.
+
+- **Speed sensor on the head instead of one on each axis:** agreed. When the head nods, the turning sensor leans with it and sees up to 9 % less at 25°, so that threshold is set lower by that. Turning the base quickly by hand also trips it, that's the safe side.
+- **Threshold for the start test:** it's fixed by resistors. The test only adds a signal on top of the sensor's. So a fault there can only make it trip too early, never too late. It needs one such signal for each direction, and the test also has to show that it's gone again.
+- **Base lifted or leaning, switches in the feet in series:** goes into the base's circuit. One that's stuck closed isn't noticed by anything yet, open.
 
 **gryp's nod, 0.34 Nm at the winding:** 0.8 W at 20°/s, 0.9 at 40, plus electronics. Cold and stuck that gives 0.49 to 0.53 Nm, up to 0.66 with 0.5 W of doubt about the electronics. The clutch then holds it at 0.50.
 
