@@ -4,8 +4,8 @@
 
 | | Planned |
 |---|---|
-| Torso | **shoulders 65 mm higher, neck plate 85 mm higher,** legs unchanged |
-| Height | **1.06 m** with the 47 mm neck Cam picked (1.01 today) |
+| Torso | **shoulders 65 mm higher, neck plate 85 mm higher, or better 110 (open, see "Shoulder line"),** legs unchanged |
+| Height | **1.07 m, or 1.09 with the plate at 110,** with all of the short neck visible (1.01 today). **The neck's height may still change:** its motors are being worked out again, RobStride only (Cam) |
 | Shoulder motor's face | 78.5 mm from the middle, above the battery |
 | From there to the upper arm's axis | **71 mm** (89 before), same motors. 63 has no tolerance at all (lymb) |
 | Across the shoulders | **about 383 mm** |
@@ -48,7 +48,15 @@ From lymb, calculated, nothing laid out (`arm/study/arm-range/README.md`, #218).
 
 - **Air to the battery: about 11.6 mm.** hart wants at least 10 in every direction, only metal there, no wires, plugs or plastic. That leaves 1.6 for tolerances.
 - **The disc must not be visible** (coordinator). The chest's skin closes over it, 19.5 mm out from the motor's face, with a hole of about 84 mm for the arm. The chest gets about 218 mm wide at the shoulders and stays 188 below. It's about 150 mm deep, so about 8 mm are left in front of and behind the skin's circle for rounding.
-- **The neck plate goes up 20 mm more than the shoulders.** The skin rises to about 30 mm above it at the neck and slopes down to about 16 mm at the arm, without a dip, because Cam said the first sketch looked like a vest. The head's underside is at 47. A nodding head against that skin isn't checked yet.
+- **Shoulder line.** Cam wants the whole short neck visible (44 mm from the chuk's top to the head, and the chuk's ring standing 4 above the skin, skul) and no high straps beside it. The skin over the ring reaches z 337, because the ring is 130 mm across and the arm's own shoulder only 86.
+
+  | Neck plate | Chest skin at the neck | Line from neck to shoulder | Height |
+  |---|---:|---|---:|
+  | +85 | z 325 | **rises by 12 mm,** the look Cam turned down | 1.07 m |
+  | **+110 (proposal)** | z 350 | falls by about 15 degrees | **1.09 m** |
+
+  With +110 there are also 61 mm instead of 36 between the brake board and the lock, see "Room under the neck plate". What 25 mm more does to sitting isn't simulated. The other way is a smaller ring.
+- The chuk's top has to stand about 8 mm above the plate, not 4: the skin over the plate takes about 4.
 - **Loads on the plate** (lymb): 50 N.m of tilting for the first tests, 105 for an unbraked fall from overhead, about 800 N at the lug 50 mm from the axis. Not calculated yet with screws, cable slot and frame.
 - The chest's plate gets a step, 7 mm lower under the ring. Strength not calculated. lymb's own figures assume it's held all round, so with a few posts they don't count.
 - **Posts instead of side rails:** in front of and behind each motor, 43 mm or more forward and back. The motor's body reaches 39.3 mm, its plugs point straight out on opposite sides and may be turned. Screw heads under the ring (42.5 to 65 mm from the axis) have to be flush, further out they're free. The ring's lug, about 55 mm out with 800 N, should sit near a post.
@@ -99,6 +107,19 @@ Same random starts for both bodies, 2 N.m of friction in every joint. `BODY=narr
 | Today's body | 103 of 105 | 0 |
 | **New body, same movement** | **94 of 105** | **6** |
 | New body, stronger tilt correction (0.7 instead of 0.5) | 94 of 105 | 2 |
+| The same, a slower movement (3.6 s) | 97 of 105 | 3 |
+| The same, weight aimed 5 mm further back | 93 of 105 | 4 |
+| New body, correction 0.9 | 94 of 105 | 1, and at least 2 backward |
+
+**These runs had the chest's weight too high:** 35 mm up, by hand it's about 22. Repeated with that, neck plate at +85:
+
+| | Sits | Falls forward |
+|---|---:|---:|
+| New body, same movement | 95 of 105 | 3 |
+| **Tilt correction 0.6** | **97 of 105** | **2** |
+| Tilt correction 0.7 | 94 of 105 | 3 |
+
+**Still not good enough.** Next: slower, weight lower in the chest, both with the neck 25 mm higher.
 
 **The weight sits higher, so it tips forward more easily.** Getting up from sitting: 18 of 20 stand, the other 2 hadn't sat down properly before. Those used a neck 20 mm lower and weren't repeated with today's body.
 
@@ -171,28 +192,70 @@ The motor's own weakness at high speed isn't in there, so the speed limits above
 
 **Shock indicator:** the usual 50 g clips are too long for skul's 30 x 30 x 12 mm (36 to 47 mm). A bare tube fits: Wan-Yo Impact Tube, 2.4 x 19 mm, 50 g +-15 %, -25 to +80 C. It counts for only 2 years, so it's swapped at the service. Not stated: at how many ms the 50 g apply, which directions it feels, and the price. +-15 % is 42 to 58 g, between the hard set-down (33 to 36) and the ring's limit (72 to 78).
 
-- Also tried: weight aimed 5 mm further back, 95 sit and 6 fall. With both changes 76 of 84 and 3 falls, and slower on top of the stronger correction 61 of 66 and 3 falls. An even stronger correction makes it fall backward too. Those three runs aren't complete.
+- Also tried: weight aimed 5 mm further back alone, 95 sit and 6 fall.
 - **Pass mark (coordinator):** no worse than today's body on the same 105 starts, and no fall forward. Next: heavy parts lower or further back. Until then every sit happens under the support.
 
 ## Posts round the shoulder motors
-Script `frame_posts.ts`, nominal sizes, no tolerances. The side rails stay up to about z 215, above that four posts carry the shoulder plates and the neck plate.
+Script `frame_posts.ts`, nominal sizes, tolerances below. The side rails stay up to about z 215, above that four posts carry the shoulder plates and the neck plate.
 
 | Post | Forward | To the side | Closest to |
 |---|---:|---:|---|
 | Left, front | 43 to 51 mm | 54 to 59 mm | motor body 3.8 |
-| Right, front | 43 to 51 | 57.5 to 62 | nerv's edge 1.5, **cuts into the shoulder plate's lower corner, which has to be trimmed there** |
+| Right, front | 43 to 51 | 57.5 to 62 | shoulder plate 1.2, nerv's edge 1.5 |
 | Left and right, back | -55 to -43 | 54 to 59 | motor body 3.8, on the right the pack 3.0 |
 
 - **Strength, by hand, 105 N.m of tilting shared by two posts:** the back ones in 6061 131 MPa, factor 1.8. The right front one, 8 x 4.5 mm, would bend in 6061 (243 MPa). **So the front posts are steel.** With the 50 N.m of the first tests aluminium would do.
-- That only holds if the posts are held within about 10 mm of the plate's screws: the neck plate above, and a cross strip from left to right just under the motors. The strip isn't drawn. hart's shield is there too.
-- The shoulder plate tilts 10 degrees and the posts don't, so there are wedges between them, up to about 14 mm thick at the top.
+- That only holds if the posts are held within about 10 mm of the plate's screws: the neck plate above, and a cross strip from left to right just under the motors. See below.
+- The shoulder plate sits 3 to 7 mm behind the motor's face (lymb). It tilts 10 degrees and the posts don't, so there are wedges between them: 19.6 mm at the upper screws, 5.7 at the lower ones, 16.6 and 2.7 at the right front post (lymb). Flush screw heads, they're under the ring.
+- **Plugs (lymb):** up, down and at 45 degrees they hit the neck plate or the brake board. Proposal: one plug per motor, pointing back and about 20 degrees down, 5.7 mm to the back post. The front one stays empty and capped. nerv has to agree. Behind the back post there are about 17 mm to the skin. The battery's upper gas opening is below that, so no cable comes up from there.
+
+**Tolerances, all of them guesses:** together 2.0 mm at worst, 0.9 as it usually adds up. The posts themselves give 0.2 to 0.3 mm at 105 N.m.
+
+| Gap | Drawn | Usual | Worst |
+|---|---:|---:|---:|
+| Motor body to every post | 3.8 | 2.9 | 1.8 |
+| Pack to the right back post | 3.0 | 2.1 | 1.0 |
+| nerv's edge to the right front post | 1.5 | 0.6 | **-0.5, touches** |
+| Shoulder plate to the right front post | 1.2 | 0.3 | **-0.8, touches** |
+
+**Lugs for the arm's stop (lymb, new ring from steel plate, coordinator has to agree):** two instead of one, 800 N at one of them at a time. Best places for the posts: upper back and lower front, each about 50 degrees from vertical, so next to a post. By hand the lower front one bends the steel post at about 160 MPa. Not added to the 105 N.m yet.
+
+So nerv's board moves about 1 mm to the left, and lymb takes the plate's lower right corner back to the ring's edge.
+
+**Cross strip under the motors, 8 x 4 mm:** at the back it's free at z 215 to 227 and at 246 to 258. At the front only at 246 to 258, over nerv, with 2.6 mm to its upper plugs. That is too little with tolerances, so nerv's upper plugs or the strip have to move. Strength is fine: 41 MPa, and it buckles at 2,490 N with 1,310 on it.
+
+## Room under the neck plate, for a RobStride turn motor
+Script `neck_room.ts`, middle of the chest, nominal sizes. The stop rings sit outside the shoulder motors and take nothing away here.
+
+| | Plate +85 | Plate +110 |
+|---|---:|---:|
+| Brake board (with 3 mm of air) to the plate's underside | 67 mm | 92 |
+| To the lowest point of gryp's lock, 41 deep | **36** | **61** |
+
+| Height z | Widest round body, 5 mm of air to both shoulder motors |
+|---|---:|
+| 243 to 253 | 54 mm |
+| 253 to 263 | 56 |
+| 263 to 273 | 59 |
+| 273 to 283 | 63 |
+| 283 to 293 | 66 |
+| 293 to 303 | 70 |
+| 303 to 313 | 74 |
+
+- Front to back there's more room, about 120 mm at the lock. nerv's upper plugs start at x 54 below z 256.
+- **An RS05 (46 across, 44 long) fits under the lock only with the plate at +110,** then with about 17 mm left for shaft and wires. With +85 it's 8 mm too long.
+- Not counted: leaning after a hard knock, heat between three motors, wires.
 
 ## Panel's power supply (kore, #231)
 A finished module, 53 x 34 x 26.5 mm, in a closed, earthed metal tray with a mineral sheet towards plastic. **Best place so far: upright at the front, left of the middle, above and beside nerv's upper corner:** x 42 to 72, y 6 to 50, z 233 to 294. It isn't under a shoulder motor and not above the battery plug.
 - That leaves 3 to 4 mm around the module's sides for tray and air, and about 0.6 mm to the skin's inside in front. **So the mineral sheet doesn't fit in front as the skin is drawn,** the skin has to come out by about 4 mm there. The small parts, 30 x 25 mm, aren't placed yet.
+- **Fixed (coordinator):** its tray is screwed to frame metal with 5 K/W or better, and the plastic next to it is the flame-retardant polycarbonate. The 4 mm bulge in the skin isn't drawn, kore makes the part smaller first.
+- **The steel front post can't carry that heat:** 8 x 4.5 mm passes it on with about 14 K/W by hand, even in both directions. An aluminium tab, about 25 x 4 mm, up to the neck plate would do about 2 to 3. But that metal isn't as cool as the air: for walking I expect 45 to 55 C near the shoulder motors, a guess.
 - It stays outside nerv's air guide, so its heat never reaches nerv first.
 
 ## Chest air when both blowers are dead
+**Rule (coordinator):** each blower gets its own speed signal, one dead blower is noticed while the other still runs, and with both dead the robot sits within a minute. Skin in ASA, flame-retardant polycarbonate near heat, no PETG in the chest.
+
 By hand, a rough model, nothing measured. Start at 35 C in the room, 31 W while walking, 6 W after sitting with the motors off, heat soaking out of the shoulder motors included.
 
 | | Hottest air, average | How long over 60 C |

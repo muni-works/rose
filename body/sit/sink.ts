@@ -4,8 +4,8 @@ export const mj=await load();const D=Math.PI/180
 const HR=[.048,-.03],HP=[.079,-.126],YAW=-.196,KN=-.316,AN=-.534,FL=-.572
 // k = winding heat per (N.m)^2 at the output, from body/power
 const K={RS06:.377,RS02:.721,RS00:1.335},R=.82
-// BODY=narrow: box check of body/chest-plan/NARROW.md, shoulders 65 mm higher 383 mm across, neck 85 mm higher, skul's slim neck. m and kg; the 0.35 kg more in the chest are a guess
-export const SHAPE=process.env.BODY==='narrow'?{chestZ:.22,chestH:.135,chestM:5.18,headZ:.387,armY:.148,armZ:.259,knobY:.11,knobZ:.271}:{chestZ:.185,chestH:.10,chestM:4.83,headZ:.39,armY:.125,armZ:.206,knobY:.12,knobZ:.206}
+// BODY=narrow: box check of body/chest-plan/NARROW.md, shoulders 65 mm higher 383 mm across, neck 85 mm higher, skul's slim neck. m and kg; the 0.35 kg more in the chest are a guess. The chest's weight rises 22 mm (hand estimate: battery, nerv and blowers stay down), its outer box by more
+export const SHAPE=process.env.BODY==='narrow'?{chestZ:.22,chestH:.135,chestM:5.18,chestMZ:+(process.env.CHESTMZ??.207),headZ:+(process.env.HEADZ??.387),armY:.148,armZ:.259,knobY:.11,knobZ:.271}:{chestZ:.185,chestH:.10,chestM:4.83,chestMZ:.185,headZ:.39,armY:.125,armZ:.206,knobY:.12,knobZ:.206}
 const Q=SHAPE,rnd=x=>+x.toFixed(4);export const FIXED_ARM=s=>`<geom type="capsule" fromto="0 ${s*Q.armY} ${rnd(Q.armZ-.016)} 0 ${s*Q.armY} ${rnd(Q.armZ-.296)}" size=".03" mass="3.1" contype="0" conaffinity="0"/>`
 export const DEF={roll:12,pitch:8,yaw:5,knee:8,ank:5,waist:5,limp:'',mu:.8,arms:true,scale:1}
 export function xml(o){const c={...DEF,...o},leg=(s,n)=>{const L=c.limp===n?0:1
@@ -28,7 +28,8 @@ export function xml(o){const c={...DEF,...o},leg=(s,n)=>{const L=c.limp===n?0:1
  <body name="pelvis" pos="0 0 .572"><freejoint name="root"/><inertial pos="-.005 0 -.005" mass="2.65" diaginertia=".012 .004 .012"/>
  ${cg('name="pelvis" type="box" pos="0 0 -.005" size=".044 .09 .068"')}
  <body name="torso" pos="0 0 0"><joint name="waist" axis="0 0 1" range="-90 90"/>
- <geom name="chestm" type="box" pos="0 0 ${Q.chestZ}" size=".055 .095 ${Q.chestH}" mass="${Q.chestM}" contype="1" conaffinity="2"/>
+ <geom name="chestm" type="box" pos="0 0 ${Q.chestZ}" size=".055 .095 ${Q.chestH}" mass="0" contype="1" conaffinity="2"/>
+ <geom name="chestw" type="box" pos="0 0 ${Q.chestMZ}" size=".055 .095 .10" mass="${Q.chestM}" contype="0" conaffinity="0"/>
  <geom name="head" type="ellipsoid" pos=".004 0 ${Q.headZ}" size=".085 .075 .097" mass="1.5" contype="1" conaffinity="2"/>
  ${[1,-1].map(s=>`${FIXED_ARM(s)}<geom type="sphere" pos="0 ${s*Q.knobY} ${Q.knobZ}" size=".04" mass=".38" contype="0" conaffinity="0"/>`).join('')}
  </body>${leg(1,'l')}${leg(-1,'r')}</body></worldbody>
@@ -73,6 +74,6 @@ export function run(o){const c={...DEF,...o},m=mj.MjModel.from_xml_string(xml(o)
 export const dir=t=>!t?'-':t.lean<15?'level':Math.abs(t.ang)<45?'forward':Math.abs(t.ang)>135?'back':t.ang>0?'left':'right'
 // crouch table: foot flat, weight c.x in front of the ankle; shin leans up to 32 deg, trunk leans as needed
 const memo=new Map();export function table(phi,sit){const key=Math.round(phi*2)/2+'|'+(sit.x??.035);if(memo.has(key))return memo.get(key);phi=Math.round(phi*2)/2*D;const be=Math.min(32*D,phi*.5),X=sit.x??.035
- const f=th=>{const kx=.218*Math.sin(be),hx=kx-.19*Math.sin(phi-be),leg=2*(.35*.03+1.06*(kx*.5)+1.0*(hx+(kx-hx)*.53)+1.0*(hx+(kx-hx)*.37)),z=z=>hx+Math.sin(th)*(z+.126);return(leg+2*.87*z(-.11)+2.65*z(-.005)+Q.chestM*z(Q.chestZ)+1.5*z(Q.headZ)+6.2*z(Q.armZ-.156)+.76*z(Q.knobZ))/(19.67+Q.chestM)-X}
+ const f=th=>{const kx=.218*Math.sin(be),hx=kx-.19*Math.sin(phi-be),leg=2*(.35*.03+1.06*(kx*.5)+1.0*(hx+(kx-hx)*.53)+1.0*(hx+(kx-hx)*.37)),z=z=>hx+Math.sin(th)*(z+.126);return(leg+2*.87*z(-.11)+2.65*z(-.005)+Q.chestM*z(Q.chestMZ)+1.5*z(Q.headZ)+6.2*z(Q.armZ-.156)+.76*z(Q.knobZ))/(19.67+Q.chestM)-X}
  let a=-.5,b=1.5;for(let i=0;i<40;i++){const t=(a+b)/2;f(t)<0?a=t:b=t}const o={k:phi,a:-be,h:be-phi-a,th:a/D};memo.set(key,o);return o}
 export const STARTS={'standing, weight 10 mm ahead of ankle':{cx:.01},'standing, 30 mm':{cx:.03},'standing, 50 mm':{cx:.05},'half step, both feet down, walking 0.2 m/s':{sx:.075,vx:.2},'half step, other foot 40 mm up, 0.2 m/s':{lift:.04,fwd:.05,cy:.03,vx:.2},'one leg, balanced':{lift:.04},'turn: hips 15, waist 20 deg, 0.5 rad/s':{yaw0:15,waist0:20,wz:.5}}

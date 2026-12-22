@@ -15,7 +15,7 @@ const cyl = (r: number, o0: number, o1: number) => {
 const ring = (r0: number, r1: number, o0: number, o1: number) => cyl(r1, o0, o1).filter((p) => { const v = (271 - p[2]) * C + (78.5 - p[1]) * S; return Math.hypot(p[0], v) >= r0 })
 const SHAPES: Record<string, number[][]> = {
   'motor body': [...cyl(39.25, 0, 28), ...cyl(32.5, 28, 41.5)],
-  'stepped plate, back of it (4 thick)': ring(42.5, 65, 7, 11),
+  'shoulder plate (4 thick, lymb)': ring(42.5, 65, 3, 7),
 }
 const gapBox = (a: Box, b: Box) => Math.hypot(...[0, 2, 4].map((k) => Math.max(a[k] - b[k + 1], b[k] - a[k + 1], 0)))
 // parts from fit.ts with the pack's front at x 39, nerv 110 high (its own wish)
@@ -36,3 +36,25 @@ for (const [n, [b, s]] of Object.entries(POSTS)) {
 }
 // one arm's worst tilting load: a couple between the plate's upper and lower screws, 80 apart, shared by two posts; the posts are held 10 mm from there (neck plate above, a cross strip below)
 for (const M of [50, 105]) for (const [w, t] of [[8, 4.5], [8, 6], [12, 5]]) { const F = (M * 1e3) / 80 / 2; console.log(`tilting ${M} N.m, post ${w} x ${t}: ${F.toFixed(0)} N per screw, ${((F * 10) / ((w * t * t) / 6)).toFixed(0)} MPa in bending (6061 yields at 240)`) }
+
+// ---- tolerances: what is left of each gap when everything is off at once (worst) and as it usually adds up (root of squares). Guesses, nothing measured.
+const TOL: Record<string, number> = { 'post: cut and bent': 0.3, 'post: screwed on at the bottom': 0.3, 'rail and deck under it, at z 230 to 310': 0.7, 'shoulder plate: own shape and holes': 0.2, 'motor on its plate': 0.2, 'motor body, size (not measured)': 0.3 }
+const all = Object.values(TOL), sum = all.reduce((a, b) => a + b, 0), rss = Math.hypot(...all)
+console.log(`\ntolerances together: worst ${sum.toFixed(1)}, usual ${rss.toFixed(1)}`)
+// a post gives sideways and lengthways under load: bar held at both ends, load 10 mm from the end; steel 200 GPa, aluminium 69
+for (const [n, E, w, t] of [['front, steel 8 x 4.5', 200e3, 8, 4.5], ['back, aluminium 12 x 5', 69e3, 12, 5]] as [string, number, number, number][]) {
+  const L = 85, a = 10, F = 656, I = (w * t ** 3) / 12
+  const d = (F * a * a * (3 * L - 4 * a)) / (6 * E * I) // both ends free to turn, two loads: the soft case
+  console.log(`${n}: gives ${d.toFixed(2)} mm at 105 N.m`)
+}
+for (const [n, g] of [['motor body to every post', 3.8], ['nerv\'s edge to the right front post', 1.5], ['pack to the right back post', 3.0]] as [string, number][]) console.log(`${n}: drawn ${g}, left worst ${(g - sum).toFixed(1)}, usual ${(g - rss).toFixed(1)}`)
+// cross strip between left and right posts, right under the motors: free height above hart's shield (212 + 15 + 2.5) and the brake board
+const low = (y: number, x0: number, x1: number) => Math.min(...SHAPES['motor body'].filter((p) => p[1] <= y && p[0] >= x0 && p[0] <= x1).map((p) => p[2]))
+console.log('motor\'s lowest point where a strip passes, x 43 to 51 or -55 to -43:', low(90, 38, 60), '(nothing of the motor is there)')
+for (const [n, x0, x1] of [['front', 43, 51], ['back', -55, -43]] as [string, number, number][]) for (const [z0, z1] of [[215, 227], [233, 245], [246, 258]]) {
+  const s = [x0, x1, -54, 54, z0, z1]
+  const hit = Object.entries(NEAR).map(([k, q]) => [k, gapBox(s, q)] as [string, number]).filter((q) => q[1] < 3).map(([k, v]) => `${k} ${v.toFixed(1)}`)
+  console.log(`cross strip ${n}, z ${z0} to ${z1}:`, hit.join(', ') || 'free, 3 mm or more to everything')
+}
+// one arm's couple goes into the strip as push or pull: 1310 N; a strip 8 x 4
+console.log('strip 8 x 4 at 1310 N:', (1310 / 32).toFixed(0), 'MPa, buckles at', ((Math.PI ** 2 * 69e3 * ((8 * 4 ** 3) / 12)) / 108 ** 2).toFixed(0), 'N in aluminium')
