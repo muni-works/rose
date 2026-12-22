@@ -230,17 +230,19 @@ The line carries up to 2 A at 5 to 20 V.
 |---|---|---|---|---|---|---|
 | Any 1812 polyfuse, 2 A (today's footprint) | 2.0 A | 1.5 A | 1.45 A | 1.29 A | 3.5 to 4 A | yes |
 | Bourns MF-LSMF300/24X, 2920 size | 3.0 A | 2.15 A | 1.85 A | 1.5 A | 5.2 A at 23 °C; about 5 s at 7 A, 1.5 s at 10 A | no, needs a new spot |
-| **TI TPS25947 eFuse, 1.27 kΩ limit resistor** | 2.35 A | 2.35 A | 2.35 A | 2.35 A | limits at 2.35 to 2.93 A, under 1 µs on a short | 2 × 2 mm |
+| **TI TPS25947 eFuse, 1.27 kΩ limit resistor** | 2.31 A | 2.31 A | 2.31 A | 2.31 A | trips at 2.31 to 2.89 A, under 1 µs on a short | 2 × 2 mm |
 
 - Figures are **[D]**, except the eFuse limit, scaled from its 1.65 kΩ row and ±10 % accuracy **[C]**. The case temperature isn't known; 60 to 70 °C is a guess **[E]**.
-- **Recommended: the TPS25947.** It also blocks reverse current and has an enable pin, so it does the charging switch's job as well. Approved, and in the netlist as `U19` (TPS259470L). Its parts and `F1` aren't placed yet; they sit off the board edge.
+- **Chosen: the TPS259474L** (`U19`), the version that latches off on overcurrent. The first pick, TPS259470L, only holds the current at its limit until it overheats. The audit found that. Its limit with 1.27 kΩ is about 2.31 to 2.89 A **[C]**. The parts are in the netlist but not placed.
+- **Charging is off in hardware.** A resistor holds the enable pin low and nothing that could drive it is fitted. `R847` would hand control to the module, and `D19`, `R844` and `R845` would let USB-C start a charge. **Fit none of them until hart's pack firmware runs on its board.**
+- **After a trip** it stays off until the enable pin goes below 0.45 V or the input to 0 V.
 - **Agreed with hart:** the pack charger's hardware limit is 1.8 to 2.2 A, so the eFuse must not limit below 2.3 A. Firmware sets the charger to 1.8 A.
-- **Off by default:** only the module can turn it on. After a fault it stays off until the module switches it off and on, or power is removed.
-- **USB-C can't turn it on by itself.** The resistor for that, `R844`, is not fitted. hart says the pack can't charge safely without its firmware, and that firmware doesn't exist yet as a program.
-- **If `U19` fails shorted:** `F1` is a Bourns SF-1206F400-2, 4 A. A 3 A fuse holds only about 2.8 A at 70 °C, below the eFuse's 2.93 A limit. The 4 A part holds about 3.7 A **[D, read off a curve]** and opens within 60 s at 8 A (25 °C).
-- **Size the `PACK_CHG` wire for 8 A for 60 s.** hart has worked to 7 A so far, so this needs their agreement.
-- **`F1` doesn't protect the lead from the pack.** hart estimates the pack could push 90 to 150 A into a shorted lead if its FETs fail, and `F1` breaks only 50 A. hart proposes a fuse at the pack end. It isn't in their design yet.
-- **Surges:** `D12` is now a TVS2200, which TI names for `U12`. It clamps at 27.7 V at most at 24 A and 28 V at 40 A (8/20 µs, 27 °C) **[D]**. `U12` and `U19` are both rated 28 V. At 125 °C it can reach 28.35 V at 35 A, so there is no margin left there.
+- **If `U19` fails shorted:** `F1` is a Littelfuse 0453004.MR, 4 A, the same part as hart's pack-end fuse. By hart's reading it opens within 5 s at 8 A and breaks 300 A at 32 V DC. Its derating at 70 °C isn't read yet.
+- **The `PACK_CHG` pin is good for about 3 A.** hart can't confirm 8 A for 60 s: Amass doesn't state a signal pin rating.
+- **The lead, fed from the pack,** is protected by hart's pack-end fuse. It is approved but not drawn yet.
+- **Surges:** `D12` is a TVS2200 on USB-C, which TI names for `U12`. It clamps at 27.7 V at most at 24 A and 28 V at 40 A (27 °C) **[D]**. `U12` and `U19` are rated 28 V, so there is no margin at 40 A, and it can slightly exceed 28 V when hot (28.35 V at 35 A, 125 °C).
+- **Nothing we expect on USB-C reaches 40 A [E].** Plugging in applies 5 V: with 1 µH of cable into 10 µF that is about 16 A at most, and it flows into the capacitors. The step to 20 V is ramped by the charger. Unplugging at 5 A leaves about 12 µJ in the cable, under 1 V on the capacitors. A mains surge through a bad charger isn't covered.
+- **`D12` doesn't protect the 12 V path.** See the `V12` risk in [BUCK_12V.md](BUCK_12V.md).
 
 ## Sources
 

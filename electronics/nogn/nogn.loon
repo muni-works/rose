@@ -50,7 +50,7 @@
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_RUN_1V8"
     "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "PWR_HOLD" "128" "PD_IRQ"
-    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "228" "CHG_ON_1V8" "230" "CHG_FLT_1V8"
+    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
     "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
 [r "R1" "100k" "POWER_EN" "GND"]
@@ -277,24 +277,28 @@
 [c "C95" "100n" "OR4_CAP" "V12"]
 [cfp "C96" "10u 35V" C1206 "CHG_VIN" "GND"]
 [flag "PF16" "CHG_VIN"]
-;; Charge switch: TPS259470L eFuse (TI SLVSFC9C, RPW), active current limit, latches off after a fault, blocks reverse current.
-;; Limit 3334/1.27k = 2.63 A typ, 2.35-2.93 A est. (hart needs > 2.3 A). OVLO 180k/10k = 22.9 V typ (abs max 28 V).
-;; Off when unpowered or floating (R843). On from the module only (CHG_ON_1V8, GPIO13). R844 is NOT FITTED: it would turn charging on
-;; from USB-C above about 13-14 V with the module off, and hart's pack can't yet charge safely by itself (hart, 2026-12-22). A latched fault clears when EN toggles or CHG_VIN drops.
-;; F1 is the backup if U19 fails shorted: 4 A fast, about 3.7 A at 70 C, opens in 60 s at 8 A (25 C), breaks 50 A at 32 V DC
-;; (Bourns SF-1206F rev J). It doesn't protect the lead from the pack side: that needs a fuse in the pack.
-[part "U19" "nxhat:TPS259470" "TPS259470LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
-  #["1" "CHG_EN" "2" "CHG_OVLO" "4" "CHG_FLT_1V8" "5" "CHG_VIN" "6" "CHG_SW" "7" "CHG_DVDT" "8" "GND" "9" "CHG_ILM" "10" "CHG_ITMR"]]
-[part "F1" "Device:Fuse" "SF-1206F400-2 4A 32V" "Fuse:Fuse_1206_3216Metric" #["1" "CHG_SW" "2" "PACK_CHG"]]
+;; Charge switch: TPS259474L eFuse (TI SLVSFC9C, RPW), circuit breaker, latches off on overcurrent, blocks reverse current.
+;; Limit with 1.27k 1%: about 2.31-2.89 A (audit, from I x R = 2970-3630; TI has no 1.27k row). hart's charger draws up to 2.2 A.
+;; OVLO 180k/10k: 22.1-23.7 V (abs max 28 V). To clear a latch, EN must go below 0.45 V or CHG_VIN to 0 V.
+;; CHARGING IS OFF IN HARDWARE: R843 holds EN low and nothing that drives EN is fitted. Fit nothing until hart's pack firmware runs.
+;;   module control later: fit R847. USB-C turn-on with the module off: fit D19, R844, R845 instead (about 13-14 V).
+;; F1 backs up U19 if it fails shorted: 4 A, opens in 5 s at 8 A, breaks 300 A at 32 V DC (Littelfuse sheet, as read by hart; 70 C
+;; derating not read). Same part as hart's pack-end fuse, which protects the lead from the pack side.
+[part "U19" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
+  #["1" "CHG_EN" "2" "CHG_OVLO" "3" "CHG_PG_1V8" "4" "CHG_PGTH" "5" "CHG_VIN" "6" "CHG_SW" "7" "CHG_DVDT" "8" "GND" "9" "CHG_ILM" "10" "CHG_ITMR"]]
+[part "F1" "Device:Fuse" "0453004.MR 4A" "Fuse:Fuse_Littelfuse-NANO2-451_453" #["1" "CHG_SW" "2" "PACK_CHG"]]
 [r "R840" "1.27k 1%" "CHG_ILM" "GND"]
 [r "R841" "180k 1%" "CHG_VIN" "CHG_OVLO"]
 [r "R842" "10k 1%" "CHG_OVLO" "GND"]
 [r "R843" "10k 1%" "CHG_EN" "GND"]
 [r "R844" "33k 1% DNP" "VBUS_PD" "CHG_PDSNS"]
-[r "R845" "5.9k 1%" "CHG_PDSNS" "GND"]
-[r "R846" "10k" "+1V8" "CHG_FLT_1V8"]
-[part "D19" "Diode:BAT54C" "BAT54C" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_PDSNS" "2" "CHG_ON_1V8" "3" "CHG_EN"]]
-[c "C840" "3.3n" "CHG_DVDT" "GND"]   ;; about 0.6 V/ms
+[r "R845" "5.9k 1% DNP" "CHG_PDSNS" "GND"]
+[r "R846" "10k" "+1V8" "CHG_PG_1V8"]
+[r "R847" "0R DNP" "CHG_ON_1V8" "CHG_EN"]
+[r "R848" "100k 1%" "CHG_SW" "CHG_PGTH"]   ;; PG high above about 10.4 V out
+[r "R849" "13k 1%" "CHG_PGTH" "GND"]
+[part "D19" "Diode:BAT54C" "BAT54C DNP" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_PDSNS" "2" "CHG_ON_1V8" "3" "CHG_EN"]]
+[c "C840" "3.3n 50V" "CHG_DVDT" "GND"]   ;; about 0.6 V/ms
 [c "C841" "2.2n" "CHG_ITMR" "GND"]   ;; overcurrent blanking, about 1.8 ms
 [cfp "C842" "1u 35V" C0603 "CHG_VIN" "GND"]
 [cfp "C843" "1u 35V" C0603 "CHG_SW" "GND"]
@@ -1424,7 +1428,7 @@
 [EcadPlace "D17" 17.51 50.80 270.0]
 [EcadPlaceBack "D808" 40.97 28.01 270.0]
 [EcadPlaceBack "D810" 32.27 34.95 270.0]
-[EcadPlace "F1" -104.00 -10.00 0.0]
+[EcadPlace "F1" -140.00 -10.00 0.0]
 [EcadPlace "U19" -20.00 -10.00 0.0]
 [EcadPlace "R840" -26.00 -10.00 0.0]
 [EcadPlace "R841" -32.00 -10.00 0.0]
@@ -1439,6 +1443,9 @@
 [EcadPlace "C842" -86.00 -10.00 0.0]
 [EcadPlace "C843" -92.00 -10.00 0.0]
 [EcadPlace "D18" -98.00 -10.00 0.0]
+[EcadPlace "R847" -114.00 -10.00 0.0]
+[EcadPlace "R848" -120.00 -10.00 0.0]
+[EcadPlace "R849" -126.00 -10.00 0.0]
 [EcadPlace "H1" 3.50 3.50 0.0]
 [EcadPlace "H2" 81.50 3.50 0.0]
 [EcadPlace "H3" 3.50 52.50 0.0]

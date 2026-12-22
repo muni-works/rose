@@ -1,61 +1,87 @@
 # nogn 12 V converter: carrying 66.5 W
 
-Paper study, 2026-12-22. Nothing here is measured or simulated. The netlist still has the old converter. **[D]** datasheet, **[C]** calculated, **[E]** estimate.
+Paper study, 2026-12-22, second version. Nothing here is measured. The netlist still has the old converter. **[D]** datasheet, **[C]** calculated, **[E]** estimate, **[S]** search result, not checked on the seller's page.
 
-**Requirement:** 66.5 W at 12 V, 5.54 A, from 36 to 52.2 V, on a board at 70 °C. Charging isn't included.
+**Requirement:** 66.5 W at 12 V, 5.54 A, from 36 to 52.2 V, on a board at 70 °C. Charging isn't included. The 25 W module mode is ruled out.
 
 ## Today's converter falls short
 
 LM5145, two CSD19537Q3, XAL7070-103 (10 µH), 300 kHz.
 
-| Limit | At 66.5 W | Limit value | Verdict |
-|---|---|---|---|
-| Current limit | 5.54 A | 5.67 to 8.0 A **[C]** | almost no margin |
-| Inductor peak, inductance 20 % low | 7.5 A **[C]** | 7.5 A at 30 % drop **[D]** | none |
-| `Q1` loss | 2.6 W **[E]** | about 1 W for a 55 °C rise at 55 °C/W | too hot, also at 50 and 60 W |
-
-About 2.0 W of `Q1`'s loss is `Q2`'s reverse recovery: 134 nC typical at 50 V **[D]**, 300,000 times a second.
+- **Current limit:** 5.67 to 8.0 A **[C]**, so almost no margin.
+- **Inductor:** peaks at 7.5 A with inductance 20 % low **[C]**, against 7.5 A at 30 % drop **[D]**.
+- **`Q1`:** about 2.6 W **[E]**, of which about 2.0 W is `Q2`'s reverse recovery (134 nC typical **[D]**).
 
 ## Options
 
-| Option | Current limit | Inductor | Heat | Area against today | Price and supply |
+| | D. GaN FETs and a controller | B. LMG708B0 | C. LM70880 | Vicor PI3546-00-LGIZ | TDK i3A4W008A033V |
 |---|---|---|---|---|---|
-| **A. Better silicon FETs, 200 kHz, XAL1010-153** | reset by one resistor | 15.5 A **[D]** | `Q1` 1.5 to 2.0 W, about 80 to 110 °C rise at 55 °C/W **[E]** | about 55 mm² more, for the inductor | not priced |
-| **B. LMG708B0, GaN converter, 20 A** | set by a shunt; tolerance not public | XAL7070-682, same footprint | about 2.4 W for the whole converter **[E]** | about 15 mm² less | see below |
-| **C. LM70880, silicon converter, 8 A** | 10 to 12.4 A peak with 5 mΩ, so at least 8 A out **[C]** | XAL7070-682, same footprint | about 3.4 W for the whole converter, about 2.4 W in the chip **[E]** | about 10 mm² less | $7.21 for one at DigiKey, 0 in stock, 18 weeks |
-| **D. LTC7891 controller, two EPC2306 GaN FETs** | set by a shunt | XAL7070-682 | about 1 W in the top FET **[E]** | about 15 mm² more | controller from $2.09 at 1,000; FETs not priced |
+| Parts | LTC7891, two Infineon IGB110S101 | one GaN chip, 20 A | one silicon chip, 8 A | module, needs an external 900 nH inductor **[S]** | complete module |
+| Input | up to 100 V **[S]** | 65 V **[D]** | 80 V **[D]** | 36 to 60 V **[S]** | **53 V absolute maximum [D]** |
+| Output at 12 V | set by a shunt | 20 A **[D]** | 8 A **[D]** | 9 A **[S]** | 6 A **[D]** |
+| Efficiency at 48 V | not simulated | about 96.8 % **[D]** | about 95.4 % **[D]** | not read | 93 % at full load **[D]** |
+| Size | same places as today | 4.5 × 6 mm chip | 6 × 6 mm chip | 10 × 10 × 2.6 mm **[S]**, plus inductor | 19.1 × 23.4 × 9.6 mm |
+| Price for one **[S]** | $5.94 + 2 × $2.41 = $10.76 | no reliable price | $7.21 | $21 to $22 | $22 to $35 |
+| Stock **[S]** | 120 controllers, then 31 weeks. FETs in the thousands | none found | 0, 18 weeks | 103 to 162 at one seller | from none to thousands, by seller |
 
-Areas are rough courtyard sums **[E]**. A lower frequency always needs the bigger inductor: at 200 kHz the 7 mm parts saturate.
+Options B, C and D also need an XAL7070-682 inductor (6.8 µH) and a current shunt. Those aren't priced.
 
-**The inductor for B, C and D:** XAL7070-682, 6.8 µH, 400 kHz. Peak 7.7 A with inductance 20 % low **[C]**, against 12.8 A **[D]**. RMS is about 5.6 A, against 6.8 A for a 20 °C rise **[D]**.
+- **The TDK module is out.** Our bus reaches 52.2 V before transients, against its 53 V absolute maximum. It would also lose about 5 W.
+- **The Vicor module isn't proven.** Its 36 V minimum is above our 34.1 V cut-off. Vicor's site refused automated access, so I haven't read its heat or efficiency data.
+- **Option A (better silicon FETs at 200 kHz) is out:** still too hot, and about 55 mm² bigger.
 
-## Recommendation: B, if TI confirms supply
+## The FETs for D
 
-- **No reverse recovery,** which is the cause of today's problem.
-- **Efficiency at 48 V and 5.5 A is about 96.8 %,** read off TI's curve for 400 kHz and a 4.7 µH inductor.
-- **Temperature:** TI's board, 99 × 63 mm, shows a 54 °C hottest spot in a room near 23 °C, at 10 A and about 2.6 W of loss. That is about 30 °C of rise for slightly more loss than ours. On a 70 °C board that suggests about 100 °C, against a 135 °C case limit. Our board is smaller and more crowded, so it will run hotter than that **[E]**.
-- **Input voltage:** 65 V working, 80 V transient (TI's board guide). Our eFuse cuts off near 59 V.
+| | Infineon IGB110S101 | Infineon IGC033S10S1 | EPC2306 |
+|---|---|---|---|
+| Resistance, maximum | 11 mΩ **[D]** | 3.3 mΩ **[S]** | 3.1 mΩ **[D]** |
+| Output charge, typical | 14 nC **[D]** | not read | 44 nC **[D]** |
+| Reverse recovery | 0 **[D]** | not read | 0 **[D]** |
+| Price for one **[S]** | $2.41 | $4.60 | $5.45 |
+| Stock **[S]** | about 3,700 | about 10,900 | about 19,900 |
 
-**What blocks it**
+**Use the IGB110S101.** At 5.5 A, output charge costs more than resistance, so the smaller FET runs cooler. It's a 3 × 3 mm part, so it fits where `Q1` and `Q2` are now.
 
-1. TI's product page says "preview", while the datasheet says "production data" (Rev. B, December 2026). No distributor stock was found. One search result gave $8.395, but it is old and unreliable.
-2. The full datasheet is on request only. Current limit tolerance, thermal resistance and layout rules aren't public, so the design can't be finished yet.
+**Second source:** either of the others, on a 3 × 5 mm footprint. It isn't a drop-in.
 
-**Backup: C.** Its datasheet is public and complete. At 2.4 W it rises about 45 °C with TI's board (18.6 °C/W) and about 80 °C on a JEDEC board (33.5 °C/W). From 70 °C that is 115 to 150 °C, against a 150 °C limit. So it needs cooling close to TI's board, which we haven't shown.
+**Gate drive:** 5 V. The LTC7891 sets 4 to 5.5 V and has its own bootstrap switches **[S]**. GaN gates are damaged by too much voltage, so the LM5145's 7.5 V drive can't be reused.
 
-**Fallback only:** the custom 34 W module mode, which keeps the total under 60 W. It doesn't fix `Q1`'s heat.
+**Layout:** the input capacitors, both FETs and the ground return must form one tight loop, with a ground plane on the next layer. About 1 nH is the target **[E]**. Today's pours need redrawing for this.
 
-## Next
+## Temperature on our own copper
 
-1. Ask TI for the full datasheet, status, price and samples. This needs an account, so it is for Cam.
-2. Lay out B in today's space, and check that C fits the same area.
-3. Model the board's heat with the M.2 card above it, before choosing.
+A steady heat model using this board's 8 layers, the pours in `nogn.loon` and their vias. It leaves out signal tracks, other parts' heat and the M.2 card. Check: a 1 in² test board gives 58 °C/W, against TI's 45 typical and 55 maximum, so it reads slightly hot.
+
+| Hottest chip | Loss used **[E]** | If the board averages 70 °C with the converter running | If it is 70 °C before the converter adds its heat | Limit |
+|---|---|---|---|---|
+| Today, `Q1` | 2.6 W | 190 °C | 238 °C | 150 °C |
+| **D at 300 kHz** | 0.89 W top, 0.55 W bottom | **119 °C** | **150 °C** | 150 °C |
+| D at 400 kHz | 1.14 W top, 0.58 W bottom | 129 °C | 162 °C | 150 °C |
+| B | 1.6 W | 112 °C | 140 °C | 135 °C case |
+| C | 2.4 W | 120 °C | 157 °C | 150 °C |
+
+These use still air (10 W/m²K). With gentle airflow (20 W/m²K) the last column is about 124 °C for B, 136 °C for C and 144 °C for D at 400 kHz.
+
+- **The converter's own heat raises the whole board by about 30 °C in still air.** So "70 °C board" has to be defined. That matters as much as the choice of chip.
+- **D passes only on the kinder reading.** It needs more copper, airflow or a path into the head shell.
+- The losses are hand estimates. multisim has been asked to check them.
+
+## Where this stands
+
+1. **D is the working choice,** at 300 kHz with the IGB110S101. It isn't proven.
+2. **What blocks D:** I couldn't open the LTC7891 datasheet, because Analog Devices' site timed out. Its pins and current limit are unread, so there's no netlist yet. Supply is about 120 controllers.
+3. **B** comes back if TI confirms production and stock.
+4. **Space:** keep today's converter area for D. It is the largest option still standing, but C's 6 × 6 mm chip would need `C17` or `C21` moved.
+5. **Fallback only:** the 34 W module mode. It doesn't fix `Q1`'s heat.
+
+## A separate risk, in every option
+
+If the top FET fails shorted, the 48 V bus reaches `V12`. Nothing on this board stops that: `V12` has no clamp or overvoltage cut-off. It would hit the 5 V and 3.3 V converters, and `U19`, which is rated 28 V. **Proposal:** a comparator on `V12` that turns `U800` off. Its speed and threshold still have to be worked out.
 
 ## Sources
 
-- LMG708B0: TI SLVSK21B, and evaluation board guide SNVU947A
-- LM70880: TI SNVSCD3
-- LM5145: TI SNVSAI4B. CSD19537Q3: TI
-- XAL7070 and XAL1010: Coilcraft
-- BSZ070N08LS5 (option A): Infineon, 27 nC typical, 54 nC maximum at 100 A/µs. TI rates its FETs at 300 A/µs, so I doubled the figure.
-- LTC7891 price: Analog Devices product page. EPC2306: EPC
+- LMG708B0: TI SLVSK21B and SNVU947A. LM70880: TI SNVSCD3. LM5145: TI SNVSAI4B. CSD19537Q3: TI
+- IGB110S101: Infineon, revision 1.1. EPC2306: EPC
+- i3A4W008A033V: TDK-Lambda WC038-01-01B
+- XAL7070: Coilcraft
+- LTC7891, PI3546, prices and stock: search results only
