@@ -1,3 +1,5 @@
+; !! DO NOT MAKE `cover-waist`: IT IS DRAWN SOLID, NOT HOLLOW !!
+
 ; waist.loon -- 1-DOF RS02 waist-yaw reveal collar for rose mini v2.
 ; Bridges PELVIS_TOP_Z (66.0) cleanly into the lower chest skirt (CHEST_ZB = 78.0)
 ; with a crisp recessed reveal seam + subtle Muni orange accent ring.

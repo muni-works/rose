@@ -1,3 +1,7 @@
+; !! DO NOT MAKE any leg cover: THEY ARE DRAWN SOLID, NOT HOLLOW !!
+; Lower-thigh and shin covers also fall back to vcad's mesh boolean on export, which can leave a face about 0.23 mm out of place.
+; Lift this when they are hollowed, re-exported, and checked for volume, open edges and a section view.
+
 ; leg.loon -- sculpted Option C legs for rose mini v2 (K1-class ~1.03 m humanoid).
 ; Ports every rose full leg advance to real RS06 / RS02 / RS00 envelopes:
 ;   - Smooth C2 trochanter dome (zero diagonal V-creases)
