@@ -1433,6 +1433,11 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 - **Aim before that (Coordinator):** nothing trips on a stumble or a bounce of the plug, and in a real short nerv's breaker comes first. Better to make the surge smaller than to move our trip up.
 - **For a surge: peaks up to 130 A trip neither, however long they last under 100 ms, if they stay under 70 A after that.** Higher ones depend on how fast they die away.
 - **A dead short right on nerv's bus: with nerv's next breaker nerv opens first** (`electronics/nerv/TRIP_ORDER.md`, nerv's own simulation, not confirmed by multisim). Before that it would have tripped ours as well. nerv's peaks of 169 to 216 A, zero after 3 to 11 µs, put through our filters by hand as a triangle, 0.3 to 2 µH, from up to 64 A: **at most 181 A at our own trip (acts from 193) and 112 A at the AFE (from 136). Only 6 % in hand at 2 µH.**
+- **6 % is too thin to rely on (Coordinator, 2026-12-22). Until multisim confirms it, the pack may trip first, or both may.** What the robot does then:
+  - **The legs lose power either way,** because a dead short on the bus also ends with nerv's breaker open. A standing or walking robot falls. So the order doesn't decide whether it falls, and until this is confirmed it stays in the overhead support.
+  - **What's different if the pack trips:** all 48 V are gone, nerv's own supply too. nerv can't report or store anything any more, the brake has no supply from the pack, and a head without cells goes dark.
+  - **The pack stays off.** Our own trip latches in hardware (drawn, not on the board yet). For the AFE's trips that needs firmware that doesn't exist yet. The pack's processor runs from the cells and has to store which trip it was, also firmware to write.
+  - **No restart by itself or by a button alone:** find the short first, then the whole start-up test with precharge.
 - **nerv's two plug curves through our filters (by hand, shunts at 0 and 2 nH):**
 
   | break | peak | at our own trip, 193 to 207 A | at the AFE, 136 to 184 A | pack |
