@@ -15,6 +15,21 @@
 - **What it needs:** about 21 mm in front of the pack (rose has 24), the board's compartment 18 instead of 14 mm high along the front edge, nerv's lower plugs moved, an opening in the front plate (rose calculates).
 - **What it changes here:** the receptacle takes about 44 × 29 mm of the front edge, and the leads at `J3` and `J5`'s robot side go away. So the placement also waits for this.
 
+**Pulling the pack under load: not safe yet with today's drawing (Coordinator's question, 2026-12-22, by hand).**
+- **Time there is:** the signals open about 1.9 mm before the power (Amphenol, difference of the two minimum overlaps, so tolerances may take some of it). At 1 m/s that's 1.9 ms, at a jerk of 2 m/s about 0.9 ms. Both speeds are assumed, no measurement found.
+- **Time we need: unknown.** `S3` only goes to the AFE's `DFETOFF` pin. TI says "quickly" and gives no time (SLUSE13B 12.7, SLUUBY2B table 6-9). Other things in that chip are looked at every 250 ms. That would be far too slow.
+- **Two changes proposed, neither drawn:**
+  1. **A switch in the pack's latch, in series with `S3`.** It opens as soon as somebody starts to open the latch, long before the pack can move. No extra wire.
+  2. **`S3` also pulls `SUP_H` low through a transistor of its own,** like `Q43`, with about 0.3 ms of filter against a bouncing contact. Goal: FETs off in under 0.5 ms, without the AFE and the program. For audit and multisim.
+- **`S3` over three signal contacts side by side,** so one that bounces while walking doesn't drop the robot. All three short ones.
+- **The latch still opens only when the robot sits.** The rest is for when somebody gets past it.
+
+**Wear and shaking**
+- 200 matings is Amphenol's figure for this family. What wears is the gold on both halves; after that the resistance rises and the contact gets warm. Everyday charging goes over its own socket, so only swaps count.
+- **Both halves have to be replaceable:** on the robot a floating panel part on cables (Amphenol lists such), on the pack a small board of its own with the two soldered leads, not this board. The pack counts its matings through `S3` and warns from 150.
+- **Rails and latch carry the weight and the shaking, the contacts nothing.** The robot half floats and moves along with the pack. If the halves rub against each other, the gold is gone long before 200. A shaking test with the resistance and `S3` recorded decides that.
+- **Force, 2 power + 24 signal contacts:** 37 N at most to push in, typically about 20 to 25 N in and out (Amphenol's figures per contact, from search results, sheets not read).
+
 **Result of the trial without barriers: they do.** All 358 parts of the mini's version fit on 80 × 74 mm with parts on both sides. Front 61 % full, back 27 %. KiCad 10.0.9 finds no overlapping parts, no shorts, and no pads of two parts closer than 0.5 mm where the 48 V rule asks for it. **Third version, same day** (cells' plus lead moved, turn-off transistors at the gates). The second one had soldered leads instead of the M5 lugs, which are too tall, and three spots corrected by hand.
 
 **Mistake in the first version, corrected here:** all four transistors were turned the wrong way, their source leads facing away from the bars. **The "short current path" reported with it was wrong, don't use it.** Now the sources sit at their bars and the drains face each other in the middle.
