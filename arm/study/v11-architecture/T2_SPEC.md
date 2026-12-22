@@ -97,8 +97,8 @@ Pose views have the upper arm vertical (J2 +90) and no desk. A is at its own sto
 
 Scenes are `t2_view_*.loon` and `t2_cupview.loon`. Under `--photoreal`, vcad ignores `--azimuth` / `--elevation` /
 `--distance` (the output is byte-identical to the default view). Only `--camera az,el` and `--preset` take effect,
-and framing is always auto-fit, so the close-ups are scenes that contain only the cup. Reported to vcad, along
-with the loft boolean bugs worked around in `t2_arm.loon`.
+and framing is always auto-fit, so the close-ups are scenes that contain only the cup. Reported to vcad. (The "loft
+boolean bugs" reported with it were operand order: vcad loon booleans put the subject last, `[difference a b]` = b - a.)
 
 ## Fit checks to make
 - J3 RS03 (107 OD) at x 128: about 123 mm of depth there.
