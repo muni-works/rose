@@ -1,3 +1,8 @@
+; !! DO NOT MAKE `cover-waist`: WRONG GEOMETRY IN EXPORT !!
+; The exported STL is an open mesh (19 open edges), yet vcad exits 0 with no geometry warning. The cause isn't isolated.
+; Don't slice, quote or order any STL, STEP or 3MF exported from it. Don't rework the design to dodge the bug.
+; Lift this only after a vcad fix: re-export, then check volume, 0 open edges and a section view.
+
 ; waist.loon -- H2-style differential waist with concentric ball-in-socket fairing for rose full.
 ; Yaw RS04 sits inside the pelvis top; a hollow spherical dome centred on WAIST_LEAN_Z
 ; + tight flared collar bridges the pelvis top cleanly into the chest floor (no exposed stick).

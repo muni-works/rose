@@ -1,3 +1,7 @@
+; !! RS06 NUMBERS BELOW ARE WRONG (length 64, output 8x M3 on D36). RobStride manual p.8: 49 mm body + 1.5 mm output,
+; output 6x M4 on D24 (6 mm deep) + 3x D4 dowel holes, mount 8x M3 on D82 (8.5 mm deep) on the front, no documented back mount.
+; RS02 has no 4x M4 back mount either (p.7). Don't use these for new parts; the shared motor data file will replace them.
+
 ; params.loon -- shared rose mini v2 parameters, materials, and geometry helpers.
 ; Frame: pelvis world frame, x fore, y left, z up, mm, degrees.
 ; Pure parametric Loon source for vcad (no Python / STL intermediaries).

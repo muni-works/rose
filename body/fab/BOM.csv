@@ -1,11 +1,11 @@
 group,item,part / spec,qty,unit USD,ext USD,source,price status,notes
-actuators,RobStride RS06 (hip pitch + hip roll + knee),RS06 36 N.m peak,6,,,"Robotics Center / OpenELAB (RobStride dealers)",NOT PRICED,bolt patterns in quad.py MOTORS are ASSUMED: check against the RS06 drawing before cutting
+actuators,RobStride RS06 (hip pitch + hip roll + knee),RS06 36 N.m peak,6,,,"Robotics Center / OpenELAB (RobStride dealers)",NOT PRICED,"DO NOT CUT: RS06 patterns and 64 mm length are WRONG. Manual p.8: 8x M3 on D82 (front), output 6x M4 on D24, 49 mm body"
 actuators,RobStride RS02 (hip yaw),RS02 17 N.m peak,2,174.99,349.98,https://openelab.com/products/robstride02-qdd-joint-motor-module,"seen 2026-10-20 (arm ORDER.md), preorder 10-20 working days",
 actuators,"RobStride RS00 (ankle x4, shoulder pitch/roll + elbow pitch/yaw x8, head yaw + pitch)",RS00 14 N.m peak,14,151.99,2127.86,https://openelab.com/products/robstride00-qdd-joint-motor-module,"seen 2026-10-20 (arm ORDER.md), motor-only variant sold out, preorder",
 actuators,RobStride USB-CAN adapter (bench bring-up),TB-ROBSTRIDE-Debug,1,25.09,25.09,https://openelab.com/products/robstride-can-to-usb-debugging,UNCONFIRMED stock,
 frame,5052-H32 aluminium sheet 1/8 in (3.2 mm),cut to 4 sheets of 390 x 390 (plates/sheet-1..4.dxf),4,,,McMaster / OnlineMetals (24 x 48 in sheet = 6 blanks),"est. one 24 x 48 sheet ~$115 (arm ORDER.md, UNCONFIRMED)",the model's 3.0 mm torso rails + latch are cut from the same 3.2 stock
-frame,M3 x 8 socket head cap screw,motor-to-plate: RS06 8 out + 8 back; RS00 6 out + 4 back,236,,,McMaster 91290A / Bolt Depot,est.,"buy 300 (spares); Loctite 243"
-frame,M4 x 8 socket head cap screw,motor-to-plate: RS02 6 out + 4 back,20,,,McMaster 91290A / Bolt Depot,est.,buy 30
+frame,M3 x 8 socket head cap screw,motor-to-plate: RS06 8 out + 8 back; RS00 6 out + 4 back,236,,,McMaster 91290A / Bolt Depot,est.,"DO NOT BUY: RS06 has no M3 output or back pattern (manual p.8), so this count is wrong"
+frame,M4 x 8 socket head cap screw,motor-to-plate: RS02 6 out + 4 back,20,,,McMaster 91290A / Bolt Depot,est.,"DO NOT BUY: RS02 has no 4x M4 back mount. Manual p.7: 9x M3 on D73 on the front"
 frame,End mill 1/8 in single-flute O-flute,for the 5052 plates,2,25.05,50.10,see arm ORDER.md line 29,UNCONFIRMED,the nest leaves 8 mm webs
 shells,PETG satin black filament 1 kg,cover-* skins (shells/),3,22.00,66.00,Polymaker / Overture,est.,"~2.4 kg of skins: see shells/shells.csv; 2 mm wall = 5 perimeters, 15% gyroid where thicker"
 shells,PETG grey filament 1 kg,trim-* parts (shells/),1,22.00,22.00,Polymaker / Overture,est.,

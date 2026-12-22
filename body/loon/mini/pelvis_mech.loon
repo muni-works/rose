@@ -1,3 +1,11 @@
+; !! DO NOT MAKE: pelvis-chassis, pelvis-yaw-cap, cnc-hip-arm. WRONG MOTOR MOUNTS !!
+; RS06: body is 49 mm + 1.5 mm output, not 64. Mount is 8x M3 on D82 on the FRONT, not D60 at the back.
+;   Output is 6x M4 on D24, not 8x M3 on D36.
+; RS02: the back has no 4x M4 on D52; those are small cover screws. The documented body mount is on the FRONT: 9x M3,
+;   8 mm deep, on D73, round the output. The output stands 3.5 mm proud + 0.5 mm lip. D78.5 is the front 28 mm, D65 the rear.
+; Don't cut, print, quote or order these parts. Lift this only when the mounts are redrawn from the shared motor data
+; and checked against the maker's drawings. (RobStride manuals: RS02 p.7, RS03 p.9, RS04 p.9, RS06 p.8, RS00 p.7)
+
 ; pelvis_mech.loon -- folded 3.175 mm 5052-H32 pelvis skeleton + CNC 6061 hip arms for rose mini v2.
 ; Single-gauge press-brake construction (R_in = 1t, K = 0.44) inside Option D solid rear pelvis.
 ; Carries:
