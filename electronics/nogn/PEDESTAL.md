@@ -7,6 +7,7 @@ For the coordinator, 2026-12-22, after Cam's decision: one head with a battery, 
 - **Pedestal: a finished, certified 240 W USB-C supply at 48 V, and a small board in the base that only checks and switches.** No own voltage converter.
 - **The head runs without cells today,** from the torso and from the pedestal. That's how the first ones should be used.
 - **The open neck contacts are not dead with one part broken.** One more FET on my board would fix that. **Needs a yes.**
+- **Since then: capacitors instead of cells are the plan, and the first heads have neither.** See "Second round".
 - **With charging locked, a battery is good for one trip:** about 10 minutes at 47 W, and nothing fills it up again.
 
 ## What the head needs
@@ -117,6 +118,83 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 **A part that burns while the head is in the hand:** at 5 to 7 A hart's 8 A trip doesn't see it (audit). `Q15` can't help, its body diode always lets the pack through, so **only hart's switches can end it.** Proposal to hart: with no neck, the pack's own limit goes down in hardware to about 2.5 A for longer than 0.5 s. A sleeping or idle head stays well under it, a burning part doesn't. **It has a price:** in the hand the head may never leave the slow mode. A burn under about 25 W still isn't seen.
 
 **At empty:** clean shutdown by the rule agreed with hart, then the pack switches off. The head is dark until it's back on a neck. **It isn't charged there as long as charging is locked,** and the next lift switches it off at once.
+
+## Second round, after the coordinator's decisions (2026-12-22)
+
+**Plan now: capacitors instead of cells (hart, `HEAD_LFP.md` 6e and 6f), if Cam agrees that the head may sleep during a swap. The first heads have no store at all.** Everything below is a proposal, by hand, nothing drawn or measured.
+
+### Second FET behind `Q44`: dead contacts
+
+- **`Q78`,** same type as `Q44`, the other way round, between `Q44` and `VWIDE`. **Its own chip drives it. Candidate: LM5050-1, not settled,** 100 V limit, 75 V in use, switches off in about 50 ns when current wants to run backwards **[D]**.
+- **Better than sharing `Q44`'s gate:** one fault in the gate drive can't open both ways, and what's stored behind it can't run out through the contacts, also while `Q44` is still on.
+- **Finding a broken one, at every start:**
+
+| Broken | How it shows | Then |
+|---|---|---|
+| `Q44` shorted | `VWIDE` stays at 48 V although it's told to open. Exists today | head asks for the cut (`SEAT2`) |
+| `Q44` open | `VWIDE` never comes. Exists today | failed start |
+| `Q78` shorted | 48 V goes away in nerv's start test, and `VWIDE` falls with it instead of staying up for a second | stored, message, no swapping while on |
+| `Q78` open | its body diode carries the current: 0.6 to 0.8 V less behind it, up to 1.6 W | message. **Close to what the two readings can tell apart,** needs a calibration per board |
+
+- **Why not settled:** TI's sheet says about 3 mA can run back from the output into the chip when its input is dead but its supply isn't. While `Q44` is open that could cost `VWIDE` about 13 V in 40 ms **[C]**. `Q1Probe` allows 7 % and would refuse a healthy head. Its supply has to hang on the input side, or TI's extra parts against that leakage are needed, or another chip. **That comes before drawing.** The same leakage would shorten the test for a shorted `Q78`.
+- Without a store the check has to finish while `C890` still carries the latch chip, about a second.
+
+### Hold-up for 10 ms, first heads without a store
+
+**Two electrolytic capacitors, 560 µF 80 V each, on the 48 V side behind `Q78`.** About 10 cm³ together **[E]**, no type chosen.
+
+| Bridged at 47 W, capacitors 36 % under their label | |
+|---|---|
+| from 48 V | 15 ms |
+| from 45 V | 13 ms |
+| from 33 V (robot nearly empty) | 6 ms |
+| 74 W (40 W mode), from 48 V | 10 ms |
+
+- **Not on the 12 V side:** there it takes over 10,000 µF, and the converter would have to fill them at its start.
+- **Inrush at port 5: under 60 mA.** They fill through 1 kΩ and are 90 % full after about 3 s. That path only closes after `Q1Probe` has said "good", otherwise it would look like a short. They give back through a diode.
+- **Contacts:** `Q78` keeps the charge away from them. Inside the head up to 2.3 J stay: running empties them to 10 V in about 40 ms, otherwise a resistor in over a minute.
+- **The price:** if `Q1` and `Q2` burn through, up to 2.3 J more go into them at once. **audit has to accept that.**
+- **The board has to sit still for 10 ms:** today `U32` opens 0.1 ms after the 48 V goes, and my rules ask about `Q1` again after every break, 1.5 s or more. `U32`'s filter, `EN`'s filter and the rule "48 V away" all have to wait about 12 ms, but only for a loose contact: told to open, `Q44` opens at once as today. When the 48 V comes back, `U32` limits the current to 2.2 to 2.8 A for under 0.3 ms.
+- **On the robot it doesn't help alone:** nerv switches port 5 off for good after a break of about 0.05 ms, today's seat filter included. **nerv would have to wait 10 ms as well.** On the desk base we decide that ourselves.
+- **With hart's capacitors in, this isn't needed.** So it should be a part that can be left out.
+
+### Sleeping during a swap: what has to change
+
+| | Today | Needed |
+|---|---|---|
+| Fan | keeps turning or the head goes off after 40 s | full speed in sleep, that works without the computer. 0.8 W |
+| Latch chip `U36` and `U37` | don't know "asleep" | `MOD_SLEEP*` (module pin 178) to both, not connected today |
+| Waking up | only the computer itself | `SLEEP/WAKE*` (pin 240), not connected today: `U37` pulls it when the 48 V is back and steady, or when the store runs low |
+| Hub, Ethernet, SSD, Wi-Fi, sensors' 3.3 V | always on | one switch, opened by `MOD_SLEEP*`. Whether SSD and USB come back cleanly is for the bench |
+| Order | none | sleep has to be reached before the lock opens. If it isn't within 5 s: no swap, message |
+
+**The store has to give, on top of the sleep itself:** 36 W for 3 s going in, 110 J, only if the neck is already off by then. **Better: go to sleep while still on the neck,** then it costs the store nothing. Waking also only once the 48 V is back. **Then only the 5 W count.** What stays is the neck that fails without warning: 47 W for up to 3 s, 140 J, then the clean shutdown.
+
+**"No store fitted":** the latch chip sees it already (no voltage at the pack's leads, no data). New: a setting in the computer that says whether that's intended. Intended: no warning, no swap while on, no walking. Not intended: "store missing or broken".
+
+### The head says "ok" before it gets power
+
+A head without a store is dark, so it can't say anything before it has power. **So it gets a little first:**
+
+1. Both seat contacts good: the base gives **24 V, 20 mA at most.** That's under the 28 V at which `Q44` may close, so nothing but the latch chip runs.
+2. `U36` reads its flash: no gas, no burnt part, no hard fall, not locked. Then it pulls `SEAT2` low for 2 ms, about 50 times a second.
+3. **Only while that pattern comes, for 0.5 s, the base gives the full 48 V.** No pattern, a steady level, a broken or shorted wire: no power.
+
+- Same idea as our wave for `RUN_OK`: a broken part can't fake a pattern.
+- **It would work for nerv too,** and answers "a dropped head must not start on another robot" for a head whose store is empty.
+- **Hard fall without a store:** allowed to start, with a message, if hart agrees.
+- **nerv needs one bit "hard fall stored" before it switches port 5 on** (nerv, through gryp). `U37` has no power then, unless the 24 V or the store feed it. With this pattern the head simply stays silent instead. **Charging never starts by itself with that mark;** it's locked in hardware anyway.
+- `U36`'s last free pin is already planned for the cut's start test. I think one pin can do both, not worked out.
+
+### Desk base: protection that survives any one fault
+
+- **Certified supply first:** by the standard it should stay at 60 V or less with one fault inside. **Not checked** for a real one.
+- **For each output two electronic fuses in series, TPS2660 class,** 60 V in use, 62 V limit, each with its own over-voltage and current limit **[D]**. One dead: the other still switches.
+- **Limits:** head about 1.5 A, so 72 W. At a steady 48 V the limit can sit close, much closer than on the robot. Motors about 1.2 A. **So the 40 W mode doesn't go together with charging there.**
+- **Both are allowed only by hardware:** seats good, "ok" pattern, lock not set. A small chip may only test and light the lamp, it can't switch anything on by itself.
+- **At every start each fuse is opened once alone:** if the voltage behind it stays, it's broken, no power.
+- **Lock:** set by `SEAT1` low (gas), `SEAT2` low over 20 ms (stuck `Q44`) or a fuse that tripped. Set after every power-up of the base. Only the button clears it.
+- **Not solved:** energy from braking neck motors, and one fault that hits both fuses at once, such as over 62 V.
 
 ## Open risks
 
