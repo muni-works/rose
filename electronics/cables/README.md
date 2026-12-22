@@ -56,7 +56,8 @@ Files: [`nerv_motor_22.loon`](nerv_motor_22.loon), [`nerv_motor_rs03_rs04.loon`]
 
 1. A meter check of each mated pair.
 2. The positions of `S1` to `S4` on both halves of the AS150U.
-3. A fuse at the pack end of the hart lead. Amass rates the XT90(2+2) at 30 A, or 60 A for 1 minute. The pack's own fuse is 100 or 125 A, so it doesn't protect this lead.
-4. Wire size and length for every lead.
+3. Overload protection for the hart lead. Amass rates the XT90(2+2) at 30 A, or 60 A for 1 minute, and hart trips at 60 to 66 A. A steady overload in between isn't covered. Either hart gets a lower limit in hardware or the lead gets a fuse: not decided.
+   - Dead short: hart's MOSFETs open first. If they have failed, hart estimates that its 125 A fuse clears (about 38,000 A²s) well before a 10 AWG wire overheats (about 370,000 A²s). There is no such figure for the XT90's contacts.
+4. Wire size and length. The hart lead's + and - are **10 AWG** for now, because the estimate above depends on it. Don't go thinner without redoing it. Nothing is chosen for the motor leads, the signal wires or any length.
 5. Which ports have several motors in a chain, and where the 120 ohm terminators go.
 6. A proper drawing made from the Loon. KiCad's picture of these schematics is too cramped to build from.
