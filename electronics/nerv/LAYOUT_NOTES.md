@@ -95,6 +95,11 @@ Parts with the charger inputs, the plugs that replace what moves out, and 15 (es
 
 **With klik gone (Cam 2026-12-22) and the proposed breaker A** (choke, fast trip, bus check, 4 clamps): all 840 parts have a place, 28 are still too far from their chip. The choke takes `C7`'s place in front. With klik on the board the 1 uH choke found none. The second ADS7128 and the air sensor fit in both cases. The processor can't move: nothing else has room for it.
 
+**Fourth trial, last parts moved by hand (2026-12-22, breaker A, nothing routed):** all 858 parts have a place. No overlaps except the known `F1`/`Q1` and `F1`/`Q2`, which still have to go. `U3` now sits beside its shunt, `C203` at `H1`, the timer capacitor `C3` at `U2`; `D1` moved 3 mm for that, `C7` is in front.
+- **22 parts are still further from their chip than wanted.** Longest: `Q96`-`U2` 16 mm and `R190`-`U2` 13 mm (enable signals), `C701`, `C601`, `C501` 8-13 mm (current readings, slow), `R320`-`U1` 10 mm. **To look at before routing:** crystal `Y6`-`U20` 9 mm, freewheel diode `D209`-`L9` 8 mm, gate resistors `R704`, `R705` 8 mm, supply capacitors `C175`, `C25`, `C26`, `C27` 4-5 mm, `C217`, `C218`-`U3` 5 and 8 mm.
+- **The board is full:** no free place for even one more 1206 part. The seat check's extra parts (about 10), the worn-strip signal and `BRK_CUT` aren't in it yet.
+- It's a trial outside the Loon file. `nerv.loon` still has the old places.
+
 **Trial placement (2026-12-22, 88.5 x 80, two transistors, tab areas lost, nothing routed).** Every part of today's Loon without `Q59`, the panel's 5 V and the USB socket, plus stand-ins for the charger inputs and the new plugs: 823 parts and the extra clamps. Checked with a second script for overlaps, holes, tabs and edges.
 
 | Extra SMC clamps | all in all | every part has a place | parts further from their chip than wanted |
