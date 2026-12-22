@@ -7,7 +7,7 @@ All MPNs resolved for the 35 placed PCB parts (32 SMT + 3 THT), plus 4 non-popul
 | `U1` | MCU (I2C → SPI bridge) | `STM32G031K8T6` | `STM32G031K8T6` | STMicroelectronics | LQFP-32 (7×7 mm) | 64 MHz Cortex-M0+, internal RC, I2C target `0x3C` (also serves board ID) |
 | `U2` | 3.3 V LDO | `AP2112K-3.3TRG1` | `AP2112K-3.3TRG1` | Diodes Inc. | SOT-23-5 | 3.3 V, 600 mA |
 | `DS1` | Persistent display (off-board) | 2.13" 250×122 BWR E-Ink | `GDEY0213Z98` | Good Display | Raw panel, 59.2×29.2×1.0 mm | SSD1680, SPI, recessed bare-matte; tail folds around the left edge into `J3` (see `fab/FAB_README.md`) |
-| `J3` | E-Ink FPC socket (**proposed**) | 24P 0.5 mm ZIF R/A | `0.5K-GX-24PWB-R` | GUOCONN | SMD R/A 24P 0.5 mm | Contacts on both sides, rear flip lock, 2.0 mm height; LCSC `C53223211`. Pads run in reverse: `J3` pad = 25 − panel pin |
+| `J3` | E-Ink FPC socket (approved 2026-12-22, needs a real-panel check before fab) | 24P 0.5 mm ZIF R/A | `0.5K-GX-24PWB-R` | GUOCONN | SMD R/A 24P 0.5 mm | Contacts on both sides, rear flip lock, 2.0 mm height; LCSC `C53223211`. Pads run in reverse: `J3` pad = 25 − panel pin |
 | `J1` | Remote harness | GH-8 horizontal | `SM08B-GHS-TB(LF)(SN)` | JST | SMD R/A 8P 1.25 mm | Matches `nerv` J5 1:1 |
 | `J2` | Stacking header | 2×4 2.54 mm THT | `TSW-104-07-G-D` | Samtec | THT 2×4 2.54 mm | Mates with `ESW-104-12-x-D` on `nerv` J7 (`15 mm` standoffs) |
 | `J4` | SWD (internal) | 1×4 1.27 mm THT | `FTS-104-01-L-S` | Samtec | THT 1×4 1.27 mm | Internal debug/programming header (`+3V3`, `SWDIO`, `SWCLK`, `GND`) |

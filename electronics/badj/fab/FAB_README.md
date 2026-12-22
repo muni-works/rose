@@ -46,7 +46,7 @@ Bonus: PB6/PB7 are also the ST system bootloader's I2C pins (DS12992 §3.5, AN26
 
 Unused pins (no net): 1 PB9, 2 PC14-OSC32_IN, 3 PC15-OSC32_OUT, 11 PA4, 16 PB1, 17 PB2, 18 PA8, 19 PA9, 20 PC6, 21 PA10, 22 PA11 [PA9], 23 PA12 [PA10], 26 PA15, 27 PB3, 28 PB4, 29 PB5, 32 PB8. No LSE crystal is fitted and PC14/PC15 are left free. Firmware should configure the unused pins as analog inputs.
 
-Change from the 2026-12-21 package (the previous map was not on hardware SPI or I2C AF pins): `EPD_SCK` PA4 (11) → PA5 (12); `EPD_MOSI` PA6 (13) → PA7 (14); `ARM_STAT` PA7 (14) → PA6 (13); `I2C_SCL` PA15 (26) → PB6 (30); `I2C_SDA` PB3 (27) → PB7 (31). Only the copper at `U1` changed (B.Cu stubs at pads 12–14 and 30, `ARM_STAT` via-in-pad on pad 13, `I2C_SDA` via-in-pad on pad 31, `I2C_SCL`/`I2C_SDA` extended on `In2.Cu`). Placement, BOM, POS and CPL are unchanged.
+Change from the 2026-12-21 package (the previous map was not on hardware SPI or I2C AF pins): `EPD_SCK` PA4 (11) → PA5 (12); `EPD_MOSI` PA6 (13) → PA7 (14); `ARM_STAT` PA7 (14) → PA6 (13); `I2C_SCL` PA15 (26) → PB6 (30); `I2C_SDA` PB3 (27) → PB7 (31). Only the copper at `U1` changed (B.Cu stubs at pads 12–14 and 30, `ARM_STAT` via-in-pad on pad 13, `I2C_SDA` via-in-pad on pad 31, `I2C_SCL`/`I2C_SDA` extended on `In2.Cu`). The two via-in-pads have since been moved out of the pads. Placement, BOM, POS and CPL are unchanged.
 
 ### Display cable path (`J3`)
 
@@ -109,7 +109,7 @@ Pin order, from the `J3` drawing (circuit 1 at the left with the terminals up an
 
 Parts, nets, placement, the outline and the panel window are generated from `badj.loon`. These are not in Loon yet:
 
-- all copper: 367 traces and 99 vias
+- all copper: 391 traces and 98 vias
 - the stackup, solder-mask and silkscreen colours, and ENIG finish
 - the board-wide silkscreen art (`BADJ_SILK_ART`)
 
@@ -117,12 +117,11 @@ The `J3` land pattern and the art under the panel are KiCad footprints in `badj.
 
 ### Open pre-fab findings
 
-- **FAB-BLOCKING: check the display cable on a real `GDEY0213Z98` before ordering.** The cable path below comes from drawings only. Confirm that panel pin 1 is at the top with the tail to the left, which side the contacts face, the exposed contact length, and that the tail survives the fold. Not caught by ERC, DRC or the parity checks.
-- **`J3` part is proposed, not approved.** GUOCONN `0.5K-GX-24PWB-R` replaces Hirose `FH12-24S-0.5SH(55)`; this is Cam's decision.
+- **FAB-BLOCKING: check the display cable on a real `GDEY0213Z98` before ordering.** The cable path below comes from drawings only. Confirm that panel pin 1 is at the top with the tail to the left, which side the contacts face, the exposed contact length, and that the tail survives the fold. No panel is on hand to test with, so none of this has been checked. Not caught by ERC, DRC or the parity checks.
+- **`J3` part and the off-centre display: approved 2026-12-22, needs a real-panel check before fab.** GUOCONN `0.5K-GX-24PWB-R` replaces Hirose `FH12-24S-0.5SH(55)`.
 
 Not fab-blocking:
 
-- **Open vias in `U1` pads.** 7 vias (0.45 mm / 0.25 mm) sit inside `U1` LQFP pads 4 (×2), 6, 13, 15, 25 and 31. The pin-mux change kept the same count: the old via-in-pads on pads 14 and 27 moved to 13 and 31. Untented open vias can wick solder away from 0.8 mm-pitch joints, so ask the fab for filled and capped vias (IPC-4761 Type VII) on this board, or plan an AOI/X-ray check on `U1`. Another 13 vias sit in SMD pads outside `U1` (`C1`, `C5`, `C12`–`C14`, `D1`, `J1` pin 2 and tab, `J3` pad 10, `Q1`, `R2`, `SW_PWR`, `U5`), all from the original routing, so the same treatment applies board-wide.
 - **Orange silkscreen (`#FF6600`) is non-standard.** Confirm CM capability before ordering; white silkscreen is the functional fallback.
 - **`C10` (`VCOM`) bias margin.** The selected `GCM188R71E105KA64D` (`1 µF 25 V X7R 0603`) must hold `>0.25 µF` effective at 18 V DC bias per the SSD1680 reference requirement; confirm with the vendor DC-bias tool.
 - **Outline note.** The routed board is an 85.0 × 56.0 mm rounded rectangle with 2.0 mm corner radius and no key slot, matching the `nerv` outline. `electronics/STANDARD.md` is not present in this repository; `SPEC.md` was updated to the actual v0.1 outline. A key-slot requirement would be a mechanical change.
@@ -142,13 +141,13 @@ Not fab-blocking:
 | Silkscreen | Orange both sides (`#FF6600`) — confirm CM capability |
 | Surface finish | ENIG |
 | Min trace / clearance | `0.15 mm` / `0.15 mm` |
-| Vias | `0.45 mm` pad / `0.25 mm` drill, through-vias only (`99` PTH vias; no blind/buried vias) |
+| Vias | `0.45 mm` pad / `0.25 mm` drill, through-vias only (`98` PTH vias; no blind/buried vias, and none in SMD pads, so no filled or capped vias needed) |
 | Netlist test | Flying probe / electrical test against `badj.d356` (IPC-D-356 in `badj_gerbers.zip`) |
 | Conformal coat | Keep clear of `J1`, `J2`, `J3`, `J4`, `JP_STOP`, `SW_PWR`, the E-Ink FPC, `H1–H4` GND pads, and the display face |
 
 ### Drill summary
 
-- Plated (149 holes): `0.25 mm × 99` vias; `0.50 mm × 32` (`H1–H4` stitching); `0.65 mm × 4` (`J4`); `1.00 mm × 10` (`J2` ×8 + `JP_STOP` ×2); `3.20 mm × 4` (`H1–H4`).
+- Plated (148 holes): `0.25 mm × 98` vias; `0.50 mm × 32` (`H1–H4` stitching); `0.65 mm × 4` (`J4`); `1.00 mm × 10` (`J2` ×8 + `JP_STOP` ×2); `3.20 mm × 4` (`H1–H4`).
 - Non-plated: 0 holes (`badj-NPTH.drl` is empty; all holes are plated).
 
 ---
@@ -212,7 +211,7 @@ Rotation columns: PCB footprint angle and exported CPL angle (`-90` = `270`). Pi
 - **`DS1`:** Good Display `GDEY0213Z98` (2.13" 250×122 BWR E-Ink, SSD1680, off-board).
 - **`J1`:** JST `SM08B-GHS-TB(LF)(SN)` (GH-8 horizontal, mates `nerv` J5).
 - **`J2`:** Samtec `TSW-104-07-G-D` (2×4 2.54 mm THT, mates `nerv` J7 `ESW-104-12-x-D`; corrected on 2026-12-22 from `TSW-204-07-G-D`, which has 5.08 mm pitch).
-- **`J3` (proposed):** GUOCONN `0.5K-GX-24PWB-R` (24P 0.5 mm ZIF, contacts on both sides).
+- **`J3` (approved 2026-12-22, needs a real-panel check before fab):** GUOCONN `0.5K-GX-24PWB-R` (24P 0.5 mm ZIF, contacts on both sides).
 - **`J4`:** Samtec `FTS-104-01-L-S` (1×4 1.27 mm THT internal SWD).
 - **`JP_STOP`:** Samtec `TSW-102-07-G-S` + `SNT-100-BK-G` shunt (service-bay NC stop).
 - **`SW_PWR`:** Panasonic `EVQ-P7A01P` (service-bay momentary tactile).
