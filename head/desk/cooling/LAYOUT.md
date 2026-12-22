@@ -436,3 +436,8 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 - 3 sees only 45 to 66 % of 102 x 67 in the whale: the flat board stays 9 to 11 mm behind the glass.
 - With 1 and 2 the camera's small board, 25 x 24, needs a place at the other end of the cable.
 - Neck at 35 down, camera 2: from level to 68 degrees down. Neck at 49, camera 1: 24 to 73, hands just in, no faces.
+
+**Gas and an arc at the neck coil (gryp, 22 Dec).** The 45 mm don't cover the coil and the inside of the neck ball: seat wire and 48 V lie less than 0.5 mm apart there, and switching off now takes up to 3.3 ms. Open at gryp and audit.
+- **Can gas get to the hole in the base with a tight tunnel and open flaps? Not ruled out.** The flaps open 64 to 76 mm away and hot gas rises, but the fan draws its air in through the base, right past the hole and the motor. Gas that sinks along the skin or is blown down can be drawn in. With the fan stopped it's less likely, not impossible.
+- To do: fan off as soon as a cell vents (needs a signal, open with hart and nogn), run H of the air path test.
+- **The head's own 48 V wires:** firm hold at the base. If a seat wire runs beside them, it has to part at least 12 mm of travel earlier (3 m/s, tolerances included). To draw after Cam's pick.

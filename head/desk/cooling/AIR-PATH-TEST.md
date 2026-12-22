@@ -48,6 +48,7 @@ Each until nothing moves more than 0.5 K in 10 minutes. Always note the differen
 - **D.** As A, but with outlet and intake separated by a card, so no warm air gets back. A minus D is the drawn-back share.
 - **E.** As A, with the head nodded down as far as it goes, and with a wall 50 mm behind it.
 - **G.** As A with 38 W: 5 W more on the dummy motor block. That is the case where most of the motors' power stays in the head. It's for information, not for the pass mark.
+- **H.** Does cell gas get down to the hole in the base? Flaps open, harmless warm CO2 blown out of the tunnel, a CO2 probe at the hole and one at the intake slots. Fan running, then off, room air still, then a light draught from above. No cells, no flammable gas, room aired. Result: share of the tunnel's gas that arrives. For information until hart names a limit.
 - **F.** Only if A fails: tape and card on one opening at a time, to find which spot chokes the air.
 
 **Flow:** from the heat (watts divided by 1.14 and by the warming in K gives litres per second, minus what the skin gives off), and a second time with a bag of known size over the outlet and a stopwatch. If the two differ by more than 15 %, find out why before going on.
