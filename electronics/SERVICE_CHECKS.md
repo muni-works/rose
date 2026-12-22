@@ -73,10 +73,10 @@ For all: robot in its support, motors never armed. **The person who opens the ro
 
 ## After "5 V too high": what gets replaced
 
-The panel supply cuts its 5 V off by itself above 5.5 to 5.7 V and stays off until the pack was off. nerv then reports "panel lost", or "5 V too high" if it still caught it. **Don't just switch on again and carry on.**
+The panel supply cuts its 5 V off by itself above 5.3 to 5.5 V and stays off until the pack was off. nerv then reports "panel lost", or "5 V too high" if it still caught it. **Don't just switch on again and carry on.**
 
 1. Switch the pack off. Look at the panel cable's plug at both ends: a badly corroded contact gives nerv the same "5 V too high" reading.
-2. Measure the module's 5 V at its wires, on the bench. Above 5.35 V, or if it can't be measured: **replace the module and its protection board** (audit). **The panel board too,** unless a measurement shows that never more than 5.5 V got through. Normally there is none, so it gets replaced.
+2. Measure the module's 5 V at its wires, on the bench. Above 5.2 V, or if it can't be measured: **replace the module and its protection board** (audit). **The panel board too,** unless a measurement shows that never more than 5.5 V got through. Normally there is none, so it gets replaced.
 3. A dark panel with a healthy module and a healthy plug: look for a short in the panel or its cable. That also makes the supply stay off.
 
 ## List

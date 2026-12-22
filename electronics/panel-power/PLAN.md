@@ -8,14 +8,14 @@
 
 It makes 5 V for the front panel and its two blowers from the robot's 48 V. No signal runs over it.
 
-**Module: Traco TMDC 06-4811.** Potted, screwed down, screw terminals, isolated, 53 x 34 x 26.5 mm, 49 g. EN/UL 62368-1, class A filter built in.
+**Module: Traco THR 10-4811WI, 5.0 V** (swap wanted by the coordinator, 2026-12-22; audit still has to agree). Potted, copper case, 50.8 x 25.4 x 11 mm, 40.5 g, reinforced isolation 3000 V AC, EN/UL 62368-1. **It has pins for a circuit board, no screws.** Before: TMDC 06-4811, 5.1 V, see "Why another module".
 
 | | Needed | Module |
 |---|---|---|
-| **Input** | 30 to 58 V lasting; 95 V for 20 us; **brake board dead: 64 to 94 V, no end guaranteed** (nerv, `4daafe95`) | 18 to 75 V; 100 V for 1 s |
-| **Output** | 0.35 A running, 0.48 A with both blowers stuck, 0.69 A at the 5 V chip's top | 5.1 V, 1.2 A |
-| **In still air** (maker's curve, by eye) | | 0.96 A at 85 °C, 0.72 at 90, 0.48 at 95 |
-| **Waste heat** | | about 0.4 W running, 0.7 W at 0.66 A |
+| **Input** | 30 to 58 V lasting; 95 V for 20 us; **brake board dead: 64 to 94 V, no end guaranteed** (nerv, `4daafe95`) | 18 to 75 V; 100 V for 0.1 s |
+| **Output** | 0.35 A running, 0.48 A with both blowers stuck, 0.69 A at the 5 V chip's top | 5.0 V, 2 A |
+| **In still air** | | up to 90 °C with less load. The curve is still to be read, the maker's site refused it for now |
+| **Waste heat** | | about 0.7 W without any load (15 mA at 48 V), estimated 1 to 1.2 W running. The old module: 0.4 W |
 
 ## Where the parts go
 
@@ -38,7 +38,7 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 | **Clamp and gate protection** | SMCJ58A; 7.5 V zener diode at the limiter's transistor | 2 |
 | **Module input** | 2.2 uF, two bleed resistors | 3 |
 | **Between the two sides** | 1 Mohm, 1 nF | 2 |
-| **Two 5 V chips in series** | TI TPS259470L: **each cuts off by itself above 5.49 to 5.70 V,** limits at 0.51 to 0.69 A, stays off after overheating. Takes up to 23 V. If one is shorted, the other still cuts off and limits | 16 |
+| **Two 5 V chips in series** | TI TPS259470L: **each cuts off by itself above 5.29 to 5.49 V,** limits at 0.51 to 0.69 A, stays off after overheating. Takes up to 23 V. If one is shorted, the other still cuts off and limits | 16 |
 | **Test of the cut-offs** | two resistors, and a plug for a test lead with two buttons | 2 |
 | **Stay off** | one transistor, two resistors, a capacitor: after a cut-off the 5 V stay away until the pack was off | 4 |
 | **Crowbar** | shorts the module's output somewhere between 8 and 20 V, before the 5 V chips' 23 V. The module may stay shorted for good | 4 |
@@ -65,6 +65,7 @@ It also feeds the two blowers that cool the chest, from a battery bus of up to 5
 | Switch-off by heat, second circuit (audit) | +5 | **44** | no thermal fuse at 58 V in normal use, a wire on ground shows itself, the gate is protected in a surge |
 | 5 V cut-off that stays off (nerv, audit, 2026-12-22) | +10 | **54** | a module that gives 5.6 to 6.2 V for good. The old chips passed that on without getting hot, and **nerv can't end it:** the 48 V come from ahead of its breaker, and it can't switch the pack off |
 | Test for both cut-offs and the stay-off (audit, coordinator, 2026-12-22) | +2 | **56** | none of the three can die unnoticed |
+| Module with 5.0 instead of 5.1 V (coordinator, 2026-12-22) | 0 | **56** | the cut-off fits between a healthy module and the blowers' 5.5 V |
 
 Size: not worked out again since 37 parts (35 x 25 mm, both sides used).
 
@@ -436,25 +437,55 @@ After that it cools down. 12 W can only last where the plate stays below the cut
 - **Heat link, open (audit): how well does it insulate once open and still hot?** The maker's catalog gives no figure, it only warns that too much heat afterwards can make it conduct again. With 1 Mohm at the gate, less than about 30 Mohm could keep the transistor half on. The chip's power limit then switches it off. Measure at 130 to 200 °C before anything relies on the link.
 - **The latch only opens when the supply falls below about 8 V:** the enable pin hangs on the chip's own reference. A short battery dip to 28 V doesn't give a new attempt.
 - **The 5 V chips' small pins take 6.5 V at most,** the module may give up to 23 V: 470k into `EN`; the cut-off pin sees 5.0 V then, 6.2 V when held off. `AUXOFF` and `FLT` unused.
-- **5 V too high: this board ends it** (nerv; audit and coordinator agree with the TPS259470L, 2026-12-22). By hand from the sheets, nothing measured:
-  - **The module's highest in normal use is not 5.25 V.** Traco's sheet for the 5.1 V type, worst parts added up:
+- **5 V too high: this board ends it** (nerv, audit, coordinator, 2026-12-22). By hand from the sheets, nothing measured. **Each chip cuts off at 5.29 to 5.49 V,** all tolerances in:
 
-    | | Highest |
-    |---|---|
-    | 25 °C: 2 % set, 0.5 % input, 0.5 % load, any load down to none | 5.25 V |
-    | air at -10 °C: 0.02 %/K more | 5.29 V |
-    | **air at 85 °C** | **5.31 V** |
-    | for under about 1 ms when one blower goes off (0.14 A). The sheet gives 5 % for a 0.3 A step, taken in proportion | 5.43 V |
+  | Room on both sides | THR 10-4811WI, now | TMDC 06-4811, before |
+  |---|---|---|
+  | module, lasting, any load, up to 85 °C air | 4.86 to **5.15 V** | 4.89 to 5.31 V |
+  | the same when one blower goes off (0.14 A) | 5.22 V | 5.43 V |
+  | when both go off at once (0.28 A) | 5.29 V | 5.55 V |
+  | the sheet's own test step in full | 5.40 V (0.5 A) | 5.57 V (0.3 A) |
+  | **what the cut-off sees of these peaks, after the 22 nF** | 5.18 / 5.21 / 5.27 V | 5.38 / 5.45 / 5.46 V |
+  | **the cut-off** | **5.29 to 5.49 V** | 5.49 to 5.70 V |
+  | room below it, lasting / highest peak of this panel | **0.14 / 0.08 V** | 0.18 / 0.03 V |
+  | room up to the blowers' 5.5 V | **always kept** | up to 0.2 V over |
 
-  - **So each chip cuts off at 5.49 to 5.70 V,** all tolerances in: 0.18 V above the module's lasting highest, 0.06 V above that peak. A limit of 5.30 to 5.50 V would have cut off a healthy, hot module.
-  - **The price: up to 5.7 V can last at the panel without a cut-off.** The blowers are specified to 5.5 V, the flip-flop too (6.5 V absolute). Cable and limiters take a little off on the way.
-  - **Tighter only with another module,** set to about 5.0 V. This one can't be adjusted. *Open: is 5.7 V accepted (audit, coordinator)?*
-  - **Speed:** after a step to 6 V about 90 us, to 7 V about 30 us. A slow or small rise passes up to that voltage for that time.
-  - **Both blowers off at once** (gas) may reach 5.55 V by hand and could then cut off the panel's supply as well: blowers off as wanted, but the gas light and tones gone. The bench has to show it doesn't.
-  - **Then it stays off.** With the module on and the panel dark for 0.27 to 0.86 s, a transistor holds the first chip off until the module falls below about 4.3 V. A normal start leaves the panel dark for under 0.1 s. **The pack has to stay off about 10 s.** A short in the panel now ends the same way.
+  - **Peaks:** both sheets allow 5 %, for 0.5 and for 0.3 A. Smaller steps are taken in proportion, falling evenly over the sheet's time (0.3 and 0.5 ms). **Even without the proportion,** with the full 5 %, the THR stays 0.02 V below the cut-off. No step of the panel is that big: 0.41 A with both blowers stuck.
+  - **The filter isn't needed for normal use:** even bare, one blower going off leaves 0.07 V. It helps with both at once.
+  - **How high the panel gets in a fault, with that filter:** a step to 6 V passes for about 0.16 ms, to 7 V reaches 5.6 V, to 23 V 4.9 V. **Worst anywhere 6.2 V,** for a step to 6.2 V, under 0.2 ms. Below audit's 6.5 V. With the panel's capacitors at 60 of their 99 uF and the chip's highest limit, 0.69 A.
+  - **Enough at the low end?** At least 4.86 V from the module, minus about 0.15 V over both chips, blower limiter and cable at 0.48 A: 4.7 V at the blowers, about 4.56 V for a moment when both start at once. They need 4.5 V. The 3.3 V regulator works from 4.5 V on.
+  - **Then it stays off.** With the module on and the panel dark for 0.27 to 0.86 s, a transistor holds the first chip off until the module falls below about 4.2 V. A normal start leaves the panel dark for under 0.1 s. **The pack has to stay off about 10 s.** A short in the panel now ends the same way.
   - **Both chips have a cut-off, not only the first.** With the old chip in second place and the first one shorted, 6.2 V would reach the panel for good.
-  - **First chip shorted and module too high:** the second cuts off, but nothing holds it off. It comes back if the module does, never above 5.7 V.
-  - **Test, "5 V cut-off" in [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md):** a button puts a resistor beside the divider, so the chip has to cut off at about 4.7 V, that is at the module's normal 5 V. It finds a dead chip input, an open or shorted divider, and a dead stay-off. It doesn't measure the exact voltage; that's done once on the bench.
+  - **First chip shorted and module too high:** the second cuts off, but nothing holds it off. It comes back if the module does, never above 5.5 V for good. Accepted by audit.
+  - **Test, "5 V cut-off" in [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md):** a button puts a resistor beside the divider, so the chip has to cut off at 4.7 V or less, that is at the module's normal 5 V. It finds a dead chip input, an open or shorted divider, and a dead stay-off. It doesn't measure the exact voltage; that's done once on the bench, each chip alone.
+
+  **The other way, keeping the TMDC with a slower filter** (audit passed it on paper at `d5fd042a`, with 220 nF instead of 10): the peak is then filtered out well. **But a fault gets too high at the panel.** By hand, slowest filter, capacitors at 60 uF:
+
+  | Module jumps to | TMDC, 220 nF | THR, 22 nF |
+  |---|---|---|
+  | 6 V | 6.0 V for 2.5 ms | 6.0 V for 0.15 ms |
+  | 7 V | **7.0 V** for 0.9 ms | 5.6 V |
+  | 8 V | **8.0 V** for 0.6 ms | 5.3 V |
+  | 23 V | 5.8 V | 4.9 V |
+  | worst of all | **about 9 V** | 6.2 V |
+
+  The flip-flop and the reset chip take 6.5 V, the blower limiters 7 V. With the TMDC, 22 nF would keep the worst at 6.4 V but leave only 0.03 V between both blowers stopping and a cut-off. **So the smaller filter needs the 5.0 V module. audit decides.**
+
+  **Why another module, and why this one.** The TMDC squeezed the cut-off from both sides. From Traco's sheets, 5.0 V, 18 to 75 V in:
+
+  | | Lasting highest | Why not |
+  |---|---|---|
+  | **THR 10-4811WI** | **5.15 V** | chosen: ±1 %, peak stated, copper case, trim pin as a reserve |
+  | TMR 8-4811WI | 5.20 V | weaker regulation, only 0.09 V to the cut-off |
+  | TMR 4-4811WI | not worked out | 0.8 A is close to the chips' 0.69 A, and its peak belongs to a 0.2 A step |
+  | TEN 8-4811WI, TMR 6-4811WI, THM 10-4811WI | 5.15 V | their sheets don't say how high the peak is |
+
+  **What the swap costs, open:**
+  - **No screws.** It needs a small carrier or wires on its pins, and its case has to be pressed onto the tray. Body and pins are 17 mm high, the old one was 26.5.
+  - **More heat in normal use,** by estimate 1 to 1.2 W instead of 0.4.
+  - **It can deliver about 3 A into a short** (150 % typical), the old one 1.8. The crowbar then heats its tray with about 4 to 5 W instead of 2 to 3, and the 48 V limiter may not notice. The thermal fuses in that tray still catch it. To be worked out.
+  - **For less radiated noise its maker asks for an outside filter;** the closed metal tray may do. The old one had it built in.
+  - multisim has to run the module's start with this one.
 - **Checked for 6.2 V, still true:** fan limiter 7 V, sounder works to 7 V, 3.3 V regulator 30 V. Capacitors have to be 10 V types.
 - **Heat link, candidate:** Microtemp G4, 128 °C, takes 113 °C for good (sheet read). It opens above audit's 110 ± 5. A type for lower temperatures wouldn't stand the module's permitted 105 °C. Whether its contact works at microamps isn't stated.
 - **Two 5 V chips in series** lose a little more voltage: to be added up against the 4.5 V the blowers need.
@@ -492,9 +523,11 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). Panel, light
 - [ ] Question for Traco, not sent, Cam decides: highest output if regulation fails (if it's low enough, the crowbar can go), power drawn when shorted
 - [ ] Bench, in the real tray: 3, 5, 10 and 14 W for good or until the cut, 50 W for 0.3 s; the module's case at 85 °C of air and 0.48 A (the maker's curve is for free air); output shorted and half shorted for an hour; start at the lowest battery voltage
 - [x] Source for the protection board, schematic only
-- [ ] Bench: the module's own peak when 0.14, 0.2 and 0.28 A go off, cold and warm. By hand up to 5.43, 5.49 and 5.55 V
+- [ ] Bench: the module's own peak when 0.14, 0.2 and 0.28 A go off, and when it starts (its sheet doesn't name an overshoot), cold and warm. By hand up to 5.22, 5.25 and 5.29 V
+- [ ] THR 10-4811WI: derating curve and efficiency at small loads; crowbar heat with its 3 A; carrier and hold in the tray; multisim's start run with this module
 - [ ] audit: the 5 V cut-off, its stay-off and its test, new on 2026-12-22
-- [ ] Bench: cut-off voltage of each chip alone, stay-off, start with the slowest module without a false stay-off
+- [ ] Bench: steps to 6, 7 and 23 V at the module's wires, highest voltage at the panel under 6.5 V (audit)
+- [ ] Bench, **at room temperature and at 85 °C** (audit: `Q6` leaks when hot, 10 to 25 mV by hand): cut-off voltage of each chip alone, stay-off, start with the slowest module without a false stay-off
 - [ ] audit: pins, values and lands from the source. Then the row for `U63` in `CONVERTER_FAULTS.md`
 
 Sources: Traco TMDC 06 (8 Oct 2026) and its curves (page 9); TI TPS2490 (SLVS503F), TPS25947 (SLVSFC9C); Microtemp catalog; nerv's `SECOND_BOARD.md` (`30621fa7`).

@@ -1,4 +1,4 @@
-;; panel power, protection board: 48 V in, module (Traco TMDC 06-4811) in its own tray, 5 V to the front panel.
+;; panel power, protection board: 48 V in, module (Traco THR 10-4811WI, 5.0 V) in its own tray, 5 V to the front panel.
 ;; Plan, sums and open points: PLAN.md. SCHEMATIC ONLY: no layout before rose has fixed the place, nothing ordered.
 ;; "OPEN" in a value = type, value or land not confirmed. Build: ./build.sh
 ;;
@@ -89,6 +89,8 @@
 
 
 ;; ==== module, in its own tray, on wires ====
+;; THR 10-4811WI pins: 1 +Vin, 2 -Vin, 3 remote (open = on), 4 +Vout, 5 -Vout, 6 trim (open = 5.0 V). J2 goes to 1 and 2, J3 to 4 and 5.
+;; It has pins, not screws: a small carrier or wires straight on the pins, OPEN.
 [c "C4" "2.2u 100V X7S (module input)" C1210 "+48V_M" "GND48"]
 ;; Two, so one open one still leaves the other.
 [r "R8" "220k (bleed)" R1206 "+48V_M" "GND48"]
@@ -111,12 +113,12 @@
 [c "C5" "10n 50V X7R (crowbar gate)" C0402 "CB_G" "GND5"]
 
 
-;; ==== two 5 V chips in series: each cuts off above 5.49 to 5.70 V by itself, 0.51 to 0.69 A, off after overheating ====
+;; ==== two 5 V chips in series: each cuts off above 5.29 to 5.49 V by itself, 0.51 to 0.69 A, off after overheating ====
 ;; nerv cannot end a 5 V that is too high (2026-12-22), so this board has to. Was TPS259472L, which held at up to 6.2 V for good.
 ;; 3334 / 5.6k = 0.60 A. ITIMER open = no delay. AUXOFF and FLT not used, left open.
 ;; EN takes 6.5 V at most and the input may see 23 V: 470k, TI asks for 350k or more.
-;; OVLO: 1.183 to 1.223 V times 4.65. The module gives at most 5.31 V hot, about 5.43 V for under 1 ms when one blower goes off.
-;; At 23 V the pin sees 5.0 V, 6.2 V when held off (6.5 allowed). 10n at OVLO: a spike of a few us does not cut off, a step to 7 V does within about 30 us.
+;; OVLO: 1.183 to 1.223 V times 4.48. The module gives at most 5.15 V hot, 5.29 V for under 1 ms when both blowers go off at once.
+;; At 23 V the pin sees 5.0 V, 6.3 V when held off (6.5 allowed). 22n at OVLO holds back short peaks: a step to 6 V cuts off within about 0.16 ms, to 7 V within 0.07 ms.
 ;; DVDT 10n: 0.2 V/ms, 25 ms, so about 20 mA into the panel's 99 uF.
 [part "U2" "panel_power:TPS259470L" "TPS259470LRPWR (5 V, first)" "panel_power:Texas_RPW0010A_VQFN-HR-10"
   #["1" "U2_EN" "2" "U2_OV" "5" "+5V_RAW" "6" "+5V_MID" "7" "U2_SR" "8" "GND5" "9" "U2_ILM"]]
@@ -125,26 +127,26 @@
 [r "R11" "470k (U2 on)" R0402 "+5V_RAW" "U2_EN"]
 [r "R12" "5.6k 1% (U2 limit)" R0402 "U2_ILM" "GND5"]
 [c "C8" "10n 50V X7R (U2 slew)" C0402 "U2_SR" "GND5"]
-[r "R20" "36.5k 0.1% (U2 cut-off)" R0402 "+5V_RAW" "U2_OV"]
+[r "R20" "34.8k 0.1% (U2 cut-off)" R0402 "+5V_RAW" "U2_OV"]
 [r "R21" "10k 0.1% (U2 cut-off)" R0402 "U2_OV" "GND5"]
-[c "C11" "10n 50V X7R (U2 cut-off)" C0402 "U2_OV" "GND5"]
+[c "C11" "22n 50V X7R (U2 cut-off)" C0402 "U2_OV" "GND5"]
 [part "U3" "panel_power:TPS259470L" "TPS259470LRPWR (5 V, second)" "panel_power:Texas_RPW0010A_VQFN-HR-10"
   #["1" "U3_EN" "2" "U3_OV" "5" "+5V_MID" "6" "+5V_PANEL" "7" "U3_SR" "8" "GND5" "9" "U3_ILM"]]
 [r "R13" "470k (U3 on)" R0402 "+5V_MID" "U3_EN"]
 [r "R15" "5.6k 1% (U3 limit)" R0402 "U3_ILM" "GND5"]
 [c "C9" "10n 50V X7R (U3 slew)" C0402 "U3_SR" "GND5"]
 ;; Own divider from its own input: no part is shared with U2's cut-off.
-[r "R22" "36.5k 0.1% (U3 cut-off)" R0402 "+5V_MID" "U3_OV"]
+[r "R22" "34.8k 0.1% (U3 cut-off)" R0402 "+5V_MID" "U3_OV"]
 [r "R23" "10k 0.1% (U3 cut-off)" R0402 "U3_OV" "GND5"]
-[c "C12" "10n 50V X7R (U3 cut-off)" C0402 "U3_OV" "GND5"]
-;; The chips themselves switch on again below about 5.0 to 5.2 V. Q6 makes it last: module on but no 5 V at the panel for 0.27 to 0.86 s
+[c "C12" "22n 50V X7R (U3 cut-off)" C0402 "U3_OV" "GND5"]
+;; The chips themselves switch on again below about 4.8 to 5.0 V. Q6 makes it last: module on but no 5 V at the panel for 0.27 to 0.86 s
 ;; (whichever chip cut off, or a short in the panel) turns Q6 on, and it holds U2 off until the module is below about 4.2 V, so until the pack was off.
 ;; A normal start leaves the panel dark for under 0.1 s. The pack has to stay off about 10 s, or C13 is not empty.
 ;; Hidden: Q6, R24 or R25 open, C13 shorted. Then it still cuts off, but comes back if the module does.
 [part "Q6" "Transistor_BJT:Q_PNP_BEC" "BC857C (keeps the 5 V off) OPEN" "Package_TO_SOT_SMD:SOT-23" #["1" "LK_B" "2" "+5V_RAW" "3" "LK_C"]]
 [r "R24" "1M 1% (stay-off delay)" R0402 "LK_B" "+5V_PANEL"]
 [c "C13" "4.7u 25V X7R (stay-off delay)" C1206 "+5V_RAW" "LK_B"]
-[r "R25" "107k 1% (stay off)" R0402 "LK_C" "U2_OV"]
+[r "R25" "110k 1% (stay off)" R0402 "LK_C" "U2_OV"]
 
 ;; Test of both cut-offs and of Q6, steps in ../SERVICE_CHECKS.md: a lead with two buttons here, 5 V side only. A button puts 150k beside R20 or R22,
 ;; so that chip has to cut off at the module's normal 5 V. With R20 or R22 open, or R21 or R23 shorted, it does not.

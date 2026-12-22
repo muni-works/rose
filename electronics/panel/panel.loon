@@ -61,7 +61,7 @@
 ;; Pressed: nerv's wire at about 0.53 V through R2 and D1. D1 keeps this board's 3.3 V off the wire.
 ;; R4: a chip without supply can't pull the contact down.
 [r "R2" "1k 1% (button wire)" R0402 "BTN_PWR" "BTN_D"]
-[part "D1" "Device:D_Schottky" "BAT54WS (button wire) OPEN" "Diode_SMD:D_SOD-323" #["1" "CONTACT" "2" "BTN_D"]]
+[part "D1" "panel:BAT54" "BAT54-7-F (button wire)" SOT23 #["1" "BTN_D" "3" "CONTACT"]]
 [part "SW1" "Switch:SW_Push" "C&K KSC2 gold, 3.5 N OPEN" "" #["1" "CONTACT" "2" "GND"]]
 [r "R3" "220k 1% (contact pull-up)" R0402 "CONTACT" "+3V3"]
 [r "R4" "220k 1% (contact to U2)" R0402 "CONTACT" "P_CONTACT"]

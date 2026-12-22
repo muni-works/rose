@@ -5141,7 +5141,7 @@
 					)
 				)
 			)
-			(property "Value" "36.5k 0.1% (U2 cut-off)"
+			(property "Value" "34.8k 0.1% (U2 cut-off)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -5347,7 +5347,7 @@
 					)
 				)
 			)
-			(property "Value" "10n 50V X7R (U2 cut-off)"
+			(property "Value" "22n 50V X7R (U2 cut-off)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -6015,7 +6015,7 @@
 					)
 				)
 			)
-			(property "Value" "36.5k 0.1% (U3 cut-off)"
+			(property "Value" "34.8k 0.1% (U3 cut-off)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -6221,7 +6221,7 @@
 					)
 				)
 			)
-			(property "Value" "10n 50V X7R (U3 cut-off)"
+			(property "Value" "22n 50V X7R (U3 cut-off)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -6699,7 +6699,7 @@
 					)
 				)
 			)
-			(property "Value" "107k 1% (stay off)"
+			(property "Value" "110k 1% (stay off)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -9506,7 +9506,7 @@
 				)
 			)
 		)
-		(property "Value" "36.5k 0.1% (U2 cut-off)"
+		(property "Value" "34.8k 0.1% (U2 cut-off)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -9602,7 +9602,7 @@
 				)
 			)
 		)
-		(property "Value" "10n 50V X7R (U2 cut-off)"
+		(property "Value" "22n 50V X7R (U2 cut-off)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -9866,7 +9866,7 @@
 				)
 			)
 		)
-		(property "Value" "36.5k 0.1% (U3 cut-off)"
+		(property "Value" "34.8k 0.1% (U3 cut-off)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -9962,7 +9962,7 @@
 				)
 			)
 		)
-		(property "Value" "10n 50V X7R (U3 cut-off)"
+		(property "Value" "22n 50V X7R (U3 cut-off)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -10157,7 +10157,7 @@
 				)
 			)
 		)
-		(property "Value" "107k 1% (stay off)"
+		(property "Value" "110k 1% (stay off)"
 			(at 0 -3.81 0)
 			(effects
 				(font

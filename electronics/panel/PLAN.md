@@ -2,7 +2,7 @@
 
 **Before each session with a robot:** [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md).
 
-**The schematic is drawn (2026-12-22): [`panel.loon`](panel.loon), with the gas block. No layout, no outline, nothing bought or measured. Do not order.** audit and nerv still have to check the pins. A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. The layout waits for the chest and for rose's places.
+**The schematic is drawn (2026-12-22): [`panel.loon`](panel.loon), with the gas block. No layout, no outline, nothing bought or measured. Do not order.** audit has passed it on paper (`d5fd042a`), not for layout or ordering, and without the lands, the open plugs, light, sounder and button. nerv still has to check the pins. A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. The layout waits for the chest and for rose's places.
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
 
@@ -283,7 +283,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 Without the gas block one resistor (`R42`) does that. It lets nerv see the first robot's 5 V drift before the supply cuts off.
 
-**After "no contact" the output chip is reset:** all ports are inputs again, light and sounder off, blowers on. nerv has to write everything anew. The timer runs on every falling edge of the clock wire, also when nerv talks to someone else on that bus.
+**After "no contact" the output chip is reset:** all ports are inputs again, light and sounder off, blowers on. nerv has to write everything anew. **The first message after such a pause only wakes the output chip and gets no answer** (audit). nerv repeats it once; that alone isn't "panel lost". The timer runs on every falling edge of the clock wire, also when nerv talks to someone else on that bus.
 
 ## Where the grounds meet
 **This is the only place for it.** The panel's supply is isolated: battery ground `GND48` on one side, the panel's ground `GND5` on the other.
@@ -381,8 +381,8 @@ Without the gas block one resistor (`R42`) does that. It lets nerv see the first
 - Set, falling: through the transistor, fast. The comparator alone would be too slow, about 50 ns per volt.
 - **Set, rising again, is slower than allowed,** through the pull-up. At that moment the latch is set already, so a slip could only set it again. Audit agrees, with a pull-up of 4.7k or less and a short trace.
 
-**Voltage:** the supply gives at most 5.31 V in lasting use and cuts off by itself at 5.49 to 5.70 V, see "5 V too high" in [`../panel-power/PLAN.md`](../panel-power/PLAN.md). The flip-flop is specified to 5.5 V, 6.5 V absolute like the reset chip. The comparator takes 36 V.
-- **From 5.5 to 5.7 V nothing cuts off.** Audit accepts that for the flip-flop. For the blowers it's above the maker's highest voltage: written down here, accepted by audit up to 5.8 V before the cut-off existed.
+**Voltage:** the supply gives at most 5.15 V in lasting use and cuts off by itself at 5.29 to 5.49 V, see "5 V too high" in [`../panel-power/PLAN.md`](../panel-power/PLAN.md). So flip-flop and blowers, both specified to 5.5 V, stay within their range in lasting use. For under 0.2 ms a fault may bring up to 6.2 V; the flip-flop and the reset chip take 6.5 V. The comparator takes 36 V.
+- **The old gap between 5.5 and 5.8 V is closed** as long as one of the supply's two cut-offs works.
 - **nerv's reading is the second pair of eyes,** after 1 s: "5 V too high", sit, no new start. A badly corroded plug (1.6 kohm or more) reads the same on boards with the gas block, so its message names both causes.
 - **The end doesn't hang on nerv:** it can't switch this supply off, the supply does it itself.
 
@@ -458,6 +458,7 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] `shared/pad-check/pads.ts` with `--loon` on the current board, against KiCad 10.0.9's footprints
 
 **From rose**
+- [ ] **New place (2026-12-22): back wall, upper left, standing upright,** y 30 to 60, z 234 to 294, 1.5 mm to the skin. All plugs on the short edges or the side toward the middle. Whether 105 parts, six plugs and the button fit on 60 x 30 mm that way isn't tried yet
 - [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. If Cam picks chest A, rose plans it 33 mm deeper, which leaves about 4.4 mm spare behind the board (box sums, ±2 mm). The 8 mm stay. With the stop cable's board beside it, it moves 21 mm sideways, to y -53 to 7 and z 192 to 222. There it has 8 mm and 2 mm in reserve. Only 2 mm remain to the cable board's opening, so no plugs or wires on that side
 - [x] Two blowers, CBM-5015BF-035-293-22
 - [ ] On the bench, with the blower running at full and at low speed: cut the control wire, it must go to full speed. Then short it to ground and note what it does; a stop is accepted, nerv must notice it and the robot sit
