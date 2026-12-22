@@ -10,7 +10,7 @@
 [let tube [fn [r0 r1 z0 z1] [difference [translate 0 0 [- z0 1.0] [cylinder r0 [+ [- z1 z0] 2.0]]] [translate 0 0 z0 [cylinder r1 [- z1 z0]]]]]]
 [let disc [fn [r z0 z1] [translate 0 0 z0 [cylinder r [- z1 z0]]]]]
 [let box [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
-[let show [fn [s] [if [> CUT 1.5] [difference [box 0.0 -90.0 -90.0 90.0 90.0 90.0] s] [if [> CUT 0.5] [difference [box -90.0 -90.0 -90.0 90.0 0.0 90.0] s] s]]]]
+[let show [fn [s] [if [> CUT 1.5] [difference [box -90.0 -90.0 -90.0 0.0 90.0 90.0] s] [if [> CUT 0.5] [difference [box -90.0 -90.0 -90.0 90.0 0.0 90.0] s] s]]]]
 [let PX 33.0]  [let PZ -20.0]
 [let leaning [fn [s] [if [> LEAN 0.01] [rotate 0 0 [* 90.0 FRONT] [translate PX 0 PZ [rotate 0 LEAN 0 [translate [- 0.0 PX] 0 [- 0.0 PZ] s]]]] s]]]
 ;; ---- comes off with the head
