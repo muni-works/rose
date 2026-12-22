@@ -11,7 +11,7 @@ The next board gets a new placement. Until it exists and passes its checks, nogn
 
 ## What also blocks an order of the next board
 
-- **Waits on hart:** the pack must stay off after an empty cut until its button or a charger. Draft PR #124. Merge commit: none yet.
+- **Waits on hart:** the pack must stay off after an empty cut until its button or a charger. PR #124, merged as `8c8e6459`. Not yet tested on a real pack.
 - **NVIDIA's module data sheet** (Cam's list). Unchecked until then: its power-down sequence after a hardware cut, and its temperature limits against ours.
 - `R812` to `R815`, maker's sheets for `D27`/`D28` and Molex's contacts, `L5`'s land, the replacements for `U6` and `U7`, the coil's part number (audit).
 - The temperature sensors' limits, until bench rows 25 and 34 are done.

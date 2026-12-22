@@ -185,12 +185,21 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 
 ## Moving `J12` and `J800`
 
-**Battery and charge leads are soldered to the board (coordinator, 2026-12-22).** `J12` and `J13` go away; the netlist still shows them until skul has given wire bend, clip and length. The conditions:
+**Battery and charge leads are soldered to the board (coordinator, 2026-12-22).** `J12` and `J13` go away; the netlist still shows them. The conditions:
 
 - a strain relief that holds without any load on the solder joint, and wires supported close to it so they don't flex there
 - plus and minus unmistakable, on the board and by wire colour
 - the loose pack plug keyed, so it can't go in backwards. Its board half has no live bare contacts when the pack is unplugged
 - "plugged in" is made in the loose plug, by a contact to ground
+
+**Way out on the mini (skul, checked against the shell):**
+
+- One row of holes at y 6 to 28, 22 mm. At y 0 to 6 the shell is too low.
+- The wires leave on the module side, then go up and over the top edge towards the spine. Behind the board only about 2 mm is left, too tight for an 18 AWG bend.
+- At most 5 mm above the edge (1.0 mm to the shell), and past x 85 within 1.8 mm of the board on the module side.
+- **Clip** on the spine's top edge, 6 mm behind the board, at y 6 to 26. skul adds it. No second row of holes.
+- **120 mm per wire** to the loose plug, at z 92.
+- Not checked on the pro.
 
 **Service steps:** 1. switch the pack off and unplug it at the loose plug. 2. Unplug the neck. 3. Only then touch the board. Swapping the board needs a soldering iron.
 
@@ -216,7 +225,7 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 - **nerv's port 5:** 51.6 V steady; design for 60 V. Short peak not calculated: assume up to 100 V for a few µs. See the next section.
 - **Charging: wake, then ask, with retries.** A sleeping pack wakes only on a rising edge on its charge contact, after that line was under 0.5 V for about 0.5 s (hart). So it can't reply first, and holding the voltage on doesn't wake it a second time:
   **Data line:** if the pack's GND contact opens, the head's ground rises by up to the pack voltage. `R929`, 1 kΩ, and `D33` keep that current, about 13 mA, away from the module. hart adds 1 kΩ in the pack too.
-  **Contact getting worse (hart, provisional):** each load step gives the resistance of the whole path. Minus the three cells, about 27 mΩ should be left. Kept per pack; at +10 mΩ warn and lower the load, at +20 mΩ stop using the pack, and an upper limit for the first reading. Needs a measuring chip, not drawn.
+  **Contact getting worse (hart, provisional):** each load step gives the resistance of the whole path. Minus the three cells, about 27 mΩ should be left. Kept per pack; at +10 mΩ warn and lower the load, at +20 mΩ stop using the pack, and an upper limit for the first reading. **No measuring chip needed [C]:** the pack sends its cell voltages and current, and the latch chip already measures VBAT at the board and can send it on its serial line. The difference is everything between cells and board, contacts included. `tools/contact_model.rs`, with the converter at TI's limit of ±2 counts: one start is good to 2 mΩ typically but up to 11 mΩ at worst, the mean of 8 starts to 0.8 and 4.4 mΩ. So warn and stop on the mean of 8 starts, and use one start only for a jump of more than 30 mΩ. Copper and FETs add about 1 mΩ per 9 °C; the software corrects that with the pack's temperature. A measuring chip would have the same error there.
   **The pro's pack is limited to 5 A too** (hart), so its 34 W mode can't run on a low pack.
   **Link (agreed with hart 2026-12-22):** serial, 9600 baud, 8N1, idle high, one way from pack to head. One 27-byte frame every 250 ms, the first within 1 s of a wake. "Reply" below means a valid frame. The head never sends.
   **The pack looks for a head on this line (hart, not drawn yet):** it pulls the line down through 47 kΩ for under 1 ms, at least 5 ms from a frame. The line then drops to about 1.9 V, 1.85 V at worst. `Q790` stays off until the line is near 1.3 V, so the module sees no start bit **[C]**.
@@ -376,7 +385,7 @@ Not designed. The plan:
 - **This is enough on its own.** Both the 48 V feed and the pack come through this board. What stays live after the cut is well under 1 W, apart from the pack's charging path, which is off.
 - **The neck motors drop too:** with the module unpowered, ESTOP goes high, and nerv is adding a hardware cut on that signal.
 - **ESTOP is to stay at "run" only while the module toggles a signal.** A stuck level, high or low, reads as stop within 100 ms (nerv's proposal). The wire to nerv doesn't change.
-- **The CAN heartbeat, being changed:** nerv wants to act after 50 ms of silence, because the robot only sits down safely if that starts within 0.1 s. Software on the module can't guarantee that. So a small microcontroller on this board is to send it every 10 ms, with the time since the module last reported (coordinator: not held up by the main load). Not drawn. NVIDIA's guide for the Orin's own small processor (SPE, r36.4) doesn't list CAN as supported. **`ESTOP_TOG` and `CHG_TOG` have the same weakness:** a gap in the module's software longer than about 50 ms sets ESTOP to stop.
+- **The CAN heartbeat, being changed:** nerv wants to act after 50 ms of silence, because the robot only sits down safely if that starts within 0.1 s. Software on the module can't guarantee that. So a small microcontroller on this board is to send it every 10 ms, with the time since the module last reported (coordinator: not held up by the main load). Drawn, see `SAFETY_LATCH.md`. NVIDIA's guide for the Orin's own small processor (SPE, r36.4) doesn't list CAN as supported. **`ESTOP_TOG` and `CHG_TOG` have the same weakness:** a gap in the module's software longer than about 50 ms sets ESTOP to stop.
 - **Fan, software first (skul):** no speed signal for 2 s means lowest mode and one restart try. If that fails, a clean shutdown starts 5 s later, with the controlled stop sent to nerv first.
 - **Fan, hardware backup:** a detector cuts the head after about 20 s without a speed signal. That covers a hung module, and leaves time for the software steps. The mini has about a minute. The 20 s is a proposal.
 - **Fan supply:** skul's pick for the mini, not approved yet, needs an adjustable supply and no PWM. From our 5 V a small linear regulator can give about 3.5 to 4.8 V.

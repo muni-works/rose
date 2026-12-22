@@ -1,7 +1,7 @@
 //! Rules of the heartbeat chip (U37). No hardware access and no std, so tools/heartbeat_model.rs and the chip's program use this same file.
 //! One call of Hb::ms per complete pass of the main loop, every 1 ms. The hardware watchdog is fed only after a complete pass.
 
-pub const QUIET_STOP: u16 = 50; // ms without a new counter value = stop. Not to be raised without the coordinator
+pub const QUIET_STOP: u16 = 40; // ms without a new counter value = stop, so nerv knows within 50 ms. Not to be raised without the coordinator
 pub const STEADY: u16 = 1000; // ms of fresh counter values before "run" (again)
 pub const NO_TOGGLE: u16 = 150; // ms without a module toggle: U25's pulse (90 ms at most) is surely over
 pub const SEND_EVERY: u8 = 10; // ms
@@ -46,7 +46,7 @@ impl Hb {
             At::Ready | At::Fault => {}
         }
         self.steady = if self.quiet < QUIET_STOP && self.at == At::Ready && !i.bus_off && self.off_t == 0 { self.steady.saturating_add(1) } else { 0 };
-        self.run = self.steady >= STEADY;
+        let ran = self.run; self.run = self.steady >= STEADY;
         if self.at == At::Ready { own = self.run;
             // off, but the line stays low for 10 ms: both switches don't open
             self.wrong = if !self.run && !i.line_high { self.wrong + 1 } else { 0 }; if self.wrong >= 10 { self.go(At::Fault); own = false } }
@@ -55,15 +55,16 @@ impl Hb {
         let mut rejoin = false;
         if i.bus_off { if self.off_t == 0 { self.bus_offs = self.bus_offs.saturating_add(1) } self.off_t += 1; if self.off_t > BUS_OFF_WAIT { rejoin = true; self.off_t = 1 } } else { self.off_t = 0 }
         self.tick += 1; let mut frame = None;
-        if self.tick >= SEND_EVERY { self.tick = 0; if !i.bus_off { self.seq = self.seq.wrapping_add(1); frame = Some(self.frame()) } }
+        if self.tick >= SEND_EVERY || (ran && !self.run) { // the end of "run" doesn't wait for the next turn
+            self.tick = 0; if !i.bus_off { self.seq = self.seq.wrapping_add(1); frame = Some(self.frame()) } }
         Out { own, frame, rejoin }
     }
     fn go(&mut self, a: At) { self.at = a; self.t = 0 }
 
     /// Counter, quiet time in ms (stops at 65535), state, bus-off count, own sequence, checksum.
-    /// State: bit 0 run, bit 1 start test passed, bit 2 fault. The program adds 48 V good (3), module supply good (4), latch report (5), watchdog reset (6).
+    /// State: bit 0 run, bit 1 start test passed, bit 2 fault, bit 7 waiting for the module's ESTOP toggle. The program adds 48 V good (3), module supply good (4), latch report (5), watchdog reset (6).
     fn frame(&self) -> [u8; 8] {
         let c = self.last.unwrap_or(0).to_le_bytes(); let q = self.quiet.to_le_bytes();
-        let st = self.run as u8 | ((self.at == At::Ready) as u8) << 1 | ((self.at == At::Fault) as u8) << 2;
+        let st = self.run as u8 | ((self.at == At::Ready) as u8) << 1 | ((self.at == At::Fault) as u8) << 2 | ((self.at == At::WaitToggle) as u8) << 7;
         let mut f = [c[0], c[1], q[0], q[1], st, self.bus_offs, self.seq, 0]; f[7] = crc8(&f[..7]); f }
 }

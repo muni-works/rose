@@ -61,4 +61,6 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 43 | `Q800` and `Q59` bridged one at a time | found by the start test | never "run" for over 100 ms at nerv |
 | 44 | Bus shorted, and the module's transmitter held low | silence, ESTOP at stop; the second frees itself in 3.8 ms | counted and reported afterwards |
 | 45 | Heartbeat spacing at nerv with the module sending at full allowed load | 10 ms, up to 0.3 ms late | never over 12 ms |
-| 46 | Control loop halted under full load | stop 50 ms after the last counter | under 60 ms at nerv |
+| 46 | Control loop halted under full load | stop 40 ms after the last counter | under 50 ms at nerv, message included |
+| 47 | Module toggles ESTOP before the heartbeat chip asks for it | start refused | never "run" |
+| 48 | Path resistance to the pack, 8 starts, then 10 and 20 mΩ added in the lead | 27 mΩ, then +10 and +20 | within 5 mΩ, at the same pack temperature |

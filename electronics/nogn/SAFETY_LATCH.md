@@ -63,7 +63,7 @@ The software toggles it only when the motion control loop completes a cycle.
 Coordinator's rules, 2026-12-22. **Drawn, pin check still to come.** nerv and rose may still object with numbers.
 
 1. If the module is quiet, the robot sits, even when the microcontroller is fine. It must never hide a hang.
-2. Limit: 50 ms while the motors are enabled, as for a silent head. If the full-load test shows longer pauses, the measured spread goes to the coordinator; the limit isn't simply raised.
+2. Limit: nerv knows within 50 ms while the motors are enabled, message included, as for a silent head. So this chip stops at 40 ms (coordinator). rose plans a 5 ms loop with a longest pause of 20 ms. If the full-load test shows longer pauses, the measured spread goes to the coordinator; the limit isn't simply raised.
 3. "Alive" is a counter from the control loop itself. It advances only when the loop has read fresh sensor data and sent its commands. A separate timer or thread doesn't count.
 4. The microcontroller drives ESTOP too, at "run" only while that counter is fresh. Blank, missing, resetting or hung means stop, by the hardware's resting state and its own watchdog.
 5. nerv decides the action: the stored sit first, with its backup timer behind it. No instant power cut from this signal.
@@ -96,13 +96,17 @@ Coordinator's rules, 2026-12-22. **Drawn, pin check still to come.** nerv and ro
 2. `Q59` alone on for 2 ms: the line must stay high, or `Q800` or `U25` is stuck.
 3. The module toggles, `Q59` off, for 150 ms: the line must stay high, or `Q59` is stuck.
 
-So the module must wait with its toggle until the chip's CAN message says it is ready for it. A stuck switch gives at most 2 ms (step 2) or about 60 to 90 ms (step 3) of "run", under the 150 ms nerv waits. A stuck switch is never cleared by itself.
+A stuck switch is never cleared by itself. It gives at most 2 ms (step 2) or about 60 to 90 ms (step 3) of "run".
+
+**Fixed minimum, not to be shortened: nerv enables motors only after 150 ms of unbroken "run", at every tolerance of its timer.** Without that, a stuck switch on this board could enable them during the test. Waits on nerv's confirmation and the same line in nerv's documents.
+
+**Requirement for rose's software:** the module starts its ESTOP toggle only when this chip's CAN message says it waits for it (state bit 7) or that the test has passed (bit 1), and stops it when neither is set. **Toggling too early only refuses the start:** the chip keeps waiting, or reports a fault. The model starts the toggling at every millisecond from 0 to 400, with three rates and four lengths: never "run" before the test has passed, line low for 1 ms at most.
 
 **Times**
 
 | What | Time |
 |---|---|
-| Control loop's counter doesn't change | stop at 50 ms. The heartbeat goes on and shows the quiet time |
+| Control loop's counter doesn't change | stop at 40 ms, and a message at once, so nerv has it at about 41 ms. The heartbeat goes on and shows the quiet time |
 | This chip hangs | stop within 20 ms, by its watchdog |
 | "Run" again | after a full second of fresh counters. A person still has to enable again at nerv |
 | Heartbeat | every 10 ms |
@@ -113,7 +117,7 @@ So the module must wait with its toggle until the chip's CAN message says it is 
 
 **Message, 8 bytes:** counter (2), quiet time in ms (2, stops at 65535), state (1), bus-off count (1), own sequence (1), checksum (1).
 
-**For nerv to set:** the lowest identifier on the neck bus. **For the module's software:** no identifier below it, and at most 50 % bus load.
+**For nerv to set:** the lowest identifier on the neck bus. **For the module's software:** no identifier below it, and at most 50 % bus load. Proposed, nerv and rose to confirm. **Nothing in hardware enforces the 50 %,** only the module's software. The real protection is the lowest identifier: the heartbeat then waits for one frame at most, even on a full bus. If the module sends with the same or a lower identifier by mistake, that protection is gone, and nerv sees missing or wrong messages, which mean stop.
 
 ## Temperature cut
 
