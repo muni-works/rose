@@ -1,6 +1,6 @@
 # `U37`: the part of its program that locks the nod
 
-**Description for the audit, 2026-12-22. No code yet, nothing drawn, nothing tested.** nogn writes the program (coordinator), in Rust, like the heartbeat rules in `tools/heartbeat_rules.rs`: one file for the tests and the chip. nerv delivers the message format in writing. The circuit around it: [NOD_SUPPLY.md](NOD_SUPPLY.md).
+**Description for the audit, 2026-12-22. No code yet, nothing drawn, nothing tested.** nogn writes the program (coordinator), in Rust, like the heartbeat rules in `tools/heartbeat_rules.rs`: one file for the tests and the chip. nerv's message format: `electronics/nerv/FIRMWARE.md`, "Messages for the nod lock" (`68950c20` on #50). Both checksum examples there recalculated with the function in `tools/heartbeat_rules.rs`: right. The circuit around it: [NOD_SUPPLY.md](NOD_SUPPLY.md).
 
 ## What it can do
 
@@ -17,7 +17,7 @@ All of these at the same time. One missing: no wave from that same pass on.
 
 | | On a robot | On the desk base |
 |---|---|---|
-| nerv's message `0x013` valid and fresh | last one at most **0.3 s** old, checksum right, **sequence number changed** | there is none |
+| nerv's message `0x013` valid and fresh, sent every 50 ms | last one at most **0.3 s** old, checksum and version right, **sequence number changed** | there is none |
 | nerv's "sit has begun" (byte 4 bit 3) | 0 | |
 | nerv's start number | same as when the nod was enabled | |
 | **the control loop's counter** (`HB_COUNT`, not over CAN) | moved within 0.3 s | **moved within 0.3 s** |
@@ -42,7 +42,7 @@ All of these at the same time. One missing: no wave from that same pass on.
 
 - The wave stays off for at least 1 s **and until both memories read "locked".** If one doesn't: fault, no wave until the supply has been off, message "nod can't be locked", nerv takes port 6 away.
 - Then the wave runs again, but **the nod stays locked until a person presses the buttons.**
-- Reported to nerv in a message of its own: locked or not, read from the memories and from the voltage behind both switches, not from what the program wanted. Plus the reason. *Format to agree with nerv.*
+- Reported to nerv in `0x016`, every 50 ms and at once on a change: locked or not, read from the memories and from the voltage behind both switches, not from what the program wanted. Plus the reason. *Two additions asked for:* byte 0 bit 5 "I hear nerv right now", and reason 12 "the two memories differ or don't lock".
 
 ## Times
 
@@ -72,6 +72,6 @@ Nod enabled and moving, motor side watched on a scope. **Each 100 times. Locked 
 
 ## Open
 
-- nerv's format, and which bits of the head's own messages are free.
+- nerv's yes to the two additions in `0x016`.
 - **`HB_COUNT` comes through the same chip `U38` for ESTOP and nod.** Stuck: no counting, so locked.
 - The chip does ESTOP, heartbeat and this. The rule is that a pass takes under 1 ms with everything in it. To measure.

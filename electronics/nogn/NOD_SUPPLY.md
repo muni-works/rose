@@ -15,6 +15,11 @@
 
 **No more refining on paper.** The limit can be drawn once the audit has read it. **The brake contact isn't drawn before the braking test on a motor.** No powered nod near people for now.
 
+**Paused (coordinator, through nerv, 2026-12-22): the nod's protection gets a new shape from skul and the audit.** No sizing of parts for speed cut-off, discharge and brake contact until then. The messages stay valid.
+
+- **Port 6 does jump by more than 1 V per ms** (nerv: the legs take or drop 30 A). So the 45 W step has to leave out what the motor's capacitors take, or tolerate it. Not solved.
+- **nerv would keep discharge and brake contact apart:** otherwise one part carries both. nerv's sum with 4 Ω and 0.65 N·m is about 9 rad/s, 5 with a plain short; mine was 6 to 7 and 3.5 with 1 Ω. **A measurement decides, no third sum.**
+
 ## The chain
 
 `port 6 pad → neck motors' switch → turn motor` and from there `→ shunt → switch A → switch B → nod motor`
