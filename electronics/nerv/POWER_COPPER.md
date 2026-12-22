@@ -1,3 +1,5 @@
+> **2026-12-22:** everything below was measured on the old 85 x 56 mm board. The 85 x 72 mm placement in `nerv.loon` has only some of these areas, and they must be redrawn for the new positions of `J1`, `J20` and the 5 V supply before routing.
+
 # nerv: power-copper targets
 
 Written before any copper moved (2026-12-22). A board that misses a target here is not orderable, even if DRC passes.

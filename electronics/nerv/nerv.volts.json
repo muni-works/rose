@@ -1,0 +1,2545 @@
+{
+ "by": "nerv",
+ "nets": {
+  "+3V3": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "+3V3L": {
+   "high": 3.4,
+   "fault": 5.4,
+   "why": "U54 3.3 V; U54 open: D94 holds up to 5.4 V"
+  },
+  "+5V": {
+   "high": 5.1,
+   "fault": 5.9,
+   "why": "behind U28 from +5V_BK"
+  },
+  "+5V_BK": {
+   "high": 5.1,
+   "fault": 5.96,
+   "why": "behind U58, which opens at 5.30-5.48 V; calculated peak 5.5-5.96 V while it opens, 1.2-2.4 us"
+  },
+  "+5V_RAW": {
+   "high": 5.1,
+   "fault": 20,
+   "why": "U5 5.0 V with 0.1 % divider; U5 shorted: SMBJ12A holds under 20 V until F3 opens (calculated 18.2-19.3 V); feedback lost: about 8 V"
+  },
+  "ARM2_Q": {
+   "high": 3.4,
+   "fault": 5.4,
+   "why": "latch 2 logic on +3V3L"
+  },
+  "ARM2_QN": {
+   "high": 3.4,
+   "fault": 5.4,
+   "why": "latch 2 logic on +3V3L"
+  },
+  "ARM_BLOCK": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "ARM_HOLD": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "ARM_STAT": {
+   "high": 3.4,
+   "fault": 5.9,
+   "why": "same"
+  },
+  "BK1_BST": {
+   "high": 55.9,
+   "fault": 89.5,
+   "why": "5.5 V above BK1_SW"
+  },
+  "BK1_EN": {
+   "high": 2.7,
+   "fault": 4.6,
+   "why": "VIN_BUCK x 0.0509; 84 V gives 4.3 V"
+  },
+  "BK1_FB": {
+   "high": 1.22,
+   "fault": 4.8,
+   "why": "U5 regulates 1.2 V; one divider resistor open or C90 coupling, +5V_RAW stays under 8 V then"
+  },
+  "BK1_OVB": {
+   "high": 1,
+   "fault": 15,
+   "why": "behind D107, 6.8 V under +5V_RAW"
+  },
+  "BK1_OVZ": {
+   "high": 1,
+   "fault": 15,
+   "why": "behind D107, 6.8 V under +5V_RAW"
+  },
+  "BK1_PG": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "BK1_RIPP": {
+   "high": 5.1,
+   "fault": 20,
+   "why": "sits at +5V_RAW through C89"
+  },
+  "BK1_RON": {
+   "high": 1.3,
+   "fault": 2,
+   "why": "set resistor to ground"
+  },
+  "BK1_SW": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "swings between 0 and VIN_BUCK"
+  },
+  "BK2_FB": {
+   "high": 0.61,
+   "fault": 3.6,
+   "why": "0.6 V feedback of the 3.3 V supply"
+  },
+  "BK2_SW": {
+   "high": 5.1,
+   "fault": 5.9,
+   "why": "swings between 0 and +5V"
+  },
+  "BOOT0": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "BRK_AC": {
+   "high": 3.4,
+   "fault": 5.5,
+   "why": "behind R144"
+  },
+  "BRK_BAD": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "BRK_BUS": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "BRK_DC": {
+   "high": 3.4,
+   "fault": 5.5,
+   "why": "behind R144"
+  },
+  "BRK_OK": {
+   "high": 3.4,
+   "fault": 5.5,
+   "why": "signal of the brake board; its own supply is 5 V at most (fixed interface)"
+  },
+  "BRK_OKF": {
+   "high": 3.4,
+   "fault": 5.5,
+   "why": "behind R144"
+  },
+  "BRK_PC": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "BRK_S1": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
+  },
+  "BRK_S2": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
+  },
+  "BRK_S3": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
+  },
+  "BRK_S4": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
+  },
+  "BRK_S6": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
+  },
+  "BRK_STAT": {
+   "high": 3.4,
+   "fault": 5.5,
+   "why": "signal of the brake board; its own supply is 5 V at most (fixed interface)"
+  },
+  "BRK_T1": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "BRK_T2": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "BRK_T3": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "BRK_T4": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "BRK_T6": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "BRK_TEST": {
+   "high": 3.4,
+   "fault": 5.5,
+   "why": "signal of the brake board; its own supply is 5 V at most (fixed interface)"
+  },
+  "BTN_F": {
+   "high": 3.4,
+   "fault": 5.9,
+   "why": "button line behind its filter"
+  },
+  "BTN_F2": {
+   "high": 3.4,
+   "fault": 5.9,
+   "why": "button line behind its filter"
+  },
+  "BTN_PWR": {
+   "high": 3.4,
+   "fault": 5.9,
+   "why": "pull-up to 3.3 V; a crushed panel cable can join it to PANEL_5V"
+  },
+  "BT_CLR": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "BT_CT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "BT_IN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "BT_OUT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "BT_RC": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "BT_RT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "BUS_CUT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "CAN1_RX": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "CAN1_TX": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "CAN2_RX": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "CAN2_TX": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "CAN3_RX": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "CAN3_TX": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "CANX4_CS": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "CANX5_CS": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "CANXH_CS": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "CANX_INT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "CAN_STBY": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "ETH_CRSDV": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "ETH_MDC": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "ETH_MDIO": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "ETH_REFCLK": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "ETH_RXD0": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "ETH_RXD1": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "ETH_TXD0": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "ETH_TXD1": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "ETH_TXEN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "FL_CS": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "FL_MISO": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "FL_MOSI": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "FL_SCK": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "FRAME_1": {
+   "high": 2.7,
+   "fault": 60,
+   "why": "inside the resistor chain of the frame tie"
+  },
+  "FRAME_2": {
+   "high": 2.7,
+   "fault": 60,
+   "why": "inside the resistor chain of the frame tie"
+  },
+  "FRAME_A": {
+   "high": 2,
+   "fault": 60,
+   "why": "2.0 V normal; 48 V wire touching the frame"
+  },
+  "FRAME_B": {
+   "high": 2,
+   "fault": 60,
+   "why": "2.0 V normal; 48 V wire touching the frame"
+  },
+  "FRAME_C": {
+   "high": 2,
+   "fault": 60,
+   "why": "middle of C203/C204; one shorted gives the frame"
+  },
+  "FRAME_X": {
+   "high": 0.7,
+   "fault": 4,
+   "why": "0.66 V normal, held by D106 at +3V3 + 0.6 V"
+  },
+  "HART_CANH": {
+   "high": 5,
+   "fault": 53.2,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+  },
+  "HART_CANL": {
+   "high": 5,
+   "fault": 53.2,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+  },
+  "HEAD_EN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HEAD_ESTOP": {
+   "high": 3.4,
+   "fault": 4,
+   "why": "behind 10k, held by BAV99W"
+  },
+  "HEAD_ESTOP_M": {
+   "high": 3.4,
+   "fault": 4,
+   "why": "behind 10k, held by BAV99W"
+  },
+  "HOLD": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HOLD_RC1": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HOLD_RC2": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HOLD_RDY": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HOLD_RST": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HOLD_TRG": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HSE_IN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "HSE_OUT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "HS_BST": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above VBUS48 (between list)"
+  },
+  "HS_CL": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+  },
+  "HS_CSM": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+  },
+  "HS_CSP": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+  },
+  "HS_DIODE": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "HS_EN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HS_ENM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HS_ENP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HS_FLT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "HS_FLT_T": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "HS_G": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above VBUS48 (between list)"
+  },
+  "HS_IMON": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "HS_INP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HS_INPC": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HS_INP_G": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HS_INP_GC": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HS_INP_G_M": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HS_INP_M": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HS_ISCP": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+  },
+  "HS_IWRN": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "HS_PCG": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above VBUS48 (between list)"
+  },
+  "HS_PD": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above VBUS48 (between list)"
+  },
+  "HS_PU": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above VBUS48 (between list)"
+  },
+  "HS_SNSN": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+  },
+  "HS_SNSP": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+  },
+  "HS_TMR": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "HS_VS": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+  },
+  "HV_BLOCK": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "HV_REF": {
+   "high": 2.51,
+   "fault": 2.6,
+   "why": "U37 2.5 V"
+  },
+  "HV_T0": {
+   "high": 5.1,
+   "fault": 7.5,
+   "why": "VIN_F divided, half way"
+  },
+  "HV_T1": {
+   "high": 2.6,
+   "fault": 5,
+   "why": "VIN_F divided; 93.6 V gives 4.5 V"
+  },
+  "HV_T2": {
+   "high": 2.6,
+   "fault": 5,
+   "why": "VIN_F divided; 93.6 V gives 4.5 V"
+  },
+  "I2C_SCL": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "I2C_SDA": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "ID_G": {
+   "high": 66,
+   "fault": 99,
+   "why": "gate of Q1, up to 15 V above VIN_F"
+  },
+  "ID_GND": {
+   "high": 1,
+   "fault": 1,
+   "why": "U1 ground behind D10"
+  },
+  "ID_VS": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+  },
+  "IMU_CS": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "IMU_INT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "IMU_MISO": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "IMU_MOSI": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "IMU_SCK": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "IMU_SDO": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "INA_AL": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "INA_ALERT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "INA_SCL": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "INA_SDA": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "INA_VBUS": {
+   "high": 50.4,
+   "fault": 80,
+   "why": "VBUS48 behind 1k, held by D2 (75 V Zener, 71-79 V)"
+  },
+  "INA_VS": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "+3V3 behind D103"
+  },
+  "J5_NC7": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "KILL_R": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "L2_R": {
+   "high": 27,
+   "fault": 84,
+   "why": "middle of the two 18k from VIN; one shorted gives VIN"
+  },
+  "NECK_EN": {
+   "high": 3.4,
+   "fault": 50.4,
+   "why": "3.3 V level; a crushed neck cable can put 48 V on it"
+  },
+  "NECK_ESTOP": {
+   "high": 3.4,
+   "fault": 50.4,
+   "why": "3.3 V level; a crushed neck cable can put 48 V on it"
+  },
+  "NRST": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P1_BST": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P1_CANH": {
+   "high": 5,
+   "fault": 53.2,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+  },
+  "P1_CANL": {
+   "high": 5,
+   "fault": 53.2,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+  },
+  "P1_CSP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P1_DIODE": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P1_EN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P1_ENM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P1_ENP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P1_ENU": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P1_FLT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P1_FLTT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P1_GB": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P1_IMON": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P1_IMONF": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P1_INP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P1_ISCP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P1_IWRN": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P1_OUT": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P1_PD": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P1_PU": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P1_SH": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P1_SNN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P1_SNP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P1_SRC": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P1_TMR": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P2_BST": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P2_CANH": {
+   "high": 5,
+   "fault": 53.2,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+  },
+  "P2_CANL": {
+   "high": 5,
+   "fault": 53.2,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+  },
+  "P2_CSP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_DIODE": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P2_EN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P2_ENM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P2_ENP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P2_ENU": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P2_FLT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P2_FLTT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P2_GB": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P2_IMON": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P2_IMONF": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P2_INP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P2_ISCP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_IWRN": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P2_OUT": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_PD": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P2_PU": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P2_SH": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_SNN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_SNP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_SRC": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_TMR": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P3_BST": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P3_CANH": {
+   "high": 5,
+   "fault": 53.2,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+  },
+  "P3_CANL": {
+   "high": 5,
+   "fault": 53.2,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+  },
+  "P3_CSP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_DIODE": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P3_EN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P3_ENM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P3_ENP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P3_ENU": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P3_FLT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P3_FLTT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P3_GB": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P3_IMON": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P3_IMONF": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P3_INP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P3_ISCP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_IWRN": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P3_OUT": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_PD": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P3_PU": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P3_SH": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_SNN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_SNP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_SRC": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_TMR": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P4_BST": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P4_CANH": {
+   "high": 5,
+   "fault": 53.2,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+  },
+  "P4_CANL": {
+   "high": 5,
+   "fault": 53.2,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+  },
+  "P4_CSP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_DIODE": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P4_EN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P4_ENM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P4_ENP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P4_ENU": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P4_FLT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P4_FLTT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P4_GB": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P4_IMON": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P4_IMONF": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P4_INP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P4_ISCP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_IWRN": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P4_OUT": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_PD": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P4_PU": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P4_SH": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_SNN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_SNP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_SRC": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_TMR": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P5_ARM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P5_BL": {
+   "high": 27,
+   "fault": 93.6,
+   "why": "middle of the bleed; one resistor shorted gives P5_OUT"
+  },
+  "P5_BST": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P5_CANH": {
+   "high": 5,
+   "fault": 53.2,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+  },
+  "P5_CANL": {
+   "high": 5,
+   "fault": 53.2,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+  },
+  "P5_CSP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_DIODE": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P5_EN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P5_ENM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P5_ENP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P5_ENU": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P5_FLT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P5_FLTT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P5_FUSED": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "P5_GB": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P5_IMON": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P5_IMONF": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P5_IN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "P5_INP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P5_ISCP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_IWRN": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P5_OUT": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_OVN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P5_PD": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P5_PK": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "P5_PU": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P5_SB": {
+   "high": 0.8,
+   "fault": 0.9,
+   "why": "base of Q39"
+  },
+  "P5_SD": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "P-FET gate drive"
+  },
+  "P5_SG": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "P5_SH": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_SNN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_SNP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_SRC": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_TMR": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P5_VS": {
+   "high": 1.6,
+   "fault": 3,
+   "why": "P5_OUT / 33.4"
+  },
+  "P5_VSM": {
+   "high": 1.6,
+   "fault": 3,
+   "why": "P5_OUT / 33.4"
+  },
+  "P6_ARM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P6_BST": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P6_CLR": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P6_CLRB": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P6_CLRD": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P6_CSP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_DIODE": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P6_EN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P6_ENM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P6_ENP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P6_ENU": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P6_FLT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P6_FLTT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P6_GB": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P6_IMON": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P6_IMONF": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P6_INP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P6_ISCP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_IWRN": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P6_OUT": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_PD": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P6_PU": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P6_SH": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_SNN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_SNP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_SRC": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_TMR": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P7_BST": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P7_CSP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_DIODE": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P7_EN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P7_ENM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P7_ENP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P7_ENU": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P7_FLT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P7_FLTT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "P7_GB": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P7_IMON": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P7_IMONF": {
+   "high": 3.0,
+   "fault": 5.5,
+   "why": "current reading, limited by the TPS4811 pin"
+  },
+  "P7_INP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "P7_ISCP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_IWRN": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "P7_OUT": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_PD": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P7_PU": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P7_SH": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_SNN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_SNP": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_SRC": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_TMR": {
+   "high": 1.5,
+   "fault": 5.5,
+   "why": "TPS4811 setting pin"
+  },
+  "PANEL_5V": {
+   "high": 5.1,
+   "fault": 5.9,
+   "why": "behind U56 from +5V"
+  },
+  "PANEL_INT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PC_RC1": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PC_RC2": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PC_RDY": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PC_S": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "PHY_INT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PHY_LED0": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PHY_P21": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PHY_RST": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PHY_TRDM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "behind the DC block"
+  },
+  "PHY_TRDP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "behind the DC block"
+  },
+  "PHY_VDDA": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PHY_VDDIO": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PHY_VSLEEP": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PHY_XI": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "PHY_XIR": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "PHY_XO": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "PMUX_PR1": {
+   "high": 1.2,
+   "fault": 1.4,
+   "why": "+5V_BK x 0.233"
+  },
+  "PNL_FLT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PNL_ILIM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PNL_RDY": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PNL_SCL": {
+   "high": 3.4,
+   "fault": 5.9,
+   "why": "pull-up to 3.3 V; a crushed panel cable can join it to PANEL_5V"
+  },
+  "PNL_SDA": {
+   "high": 3.4,
+   "fault": 5.9,
+   "why": "pull-up to 3.3 V; a crushed panel cable can join it to PANEL_5V"
+  },
+  "PORT_FLT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "pull-up to 3.3 V"
+  },
+  "PORT_LE": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "PORT_OEN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "Q2_G": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above VBUS48 (between list)"
+  },
+  "Q3_G": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above VBUS48 (between list)"
+  },
+  "SEAT1": {
+   "high": 3.4,
+   "fault": 50.4,
+   "why": "3.3 V level; a crushed neck cable can put 48 V on it"
+  },
+  "SEAT1_F": {
+   "high": 3.4,
+   "fault": 3.9,
+   "why": "behind 22k, held by BAT54SW"
+  },
+  "SEAT2": {
+   "high": 3.4,
+   "fault": 50.4,
+   "why": "3.3 V level; a crushed neck cable can put 48 V on it"
+  },
+  "SEAT2_F": {
+   "high": 3.4,
+   "fault": 3.9,
+   "why": "behind 22k, held by BAT54SW"
+  },
+  "SEAT_OK": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "SEAT_V1": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "SEAT_V2": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "SEAT_V3": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "SEAT_V4": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "SPI_MISO": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "SPI_MOSI": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "SPI_SCK": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "STOP2_CLR": {
+   "high": 3.4,
+   "fault": 5.6,
+   "why": "STOP2_NC behind 10k, held by D105"
+  },
+  "STOP2_CLRB": {
+   "high": 3.4,
+   "fault": 5.4,
+   "why": "latch 2 logic on +3V3L"
+  },
+  "STOP2_NC": {
+   "high": 5.1,
+   "fault": 9.6,
+   "why": "fed from +5V; same clamp"
+  },
+  "STOP2_RET": {
+   "high": 5.1,
+   "fault": 9.6,
+   "why": "fed from +5V; same clamp"
+  },
+  "STOP7_G": {
+   "high": 3.4,
+   "fault": 5.9,
+   "why": "pull-up to 3.3 V, HAT header next to +5V"
+  },
+  "STOP7_NC": {
+   "high": 3.4,
+   "fault": 5.9,
+   "why": "pull-up to 3.3 V, HAT header next to +5V"
+  },
+  "STOP_ARM": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "STOP_ARM2": {
+   "high": 3.4,
+   "fault": 5.4,
+   "why": "latch 2 logic on +3V3L"
+  },
+  "STOP_BOTH": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "STOP_CLR": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "STOP_CLRC": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "STOP_CLR_M": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "STOP_G": {
+   "high": 5.1,
+   "fault": 9.6,
+   "why": "STOP_NC behind 10k"
+  },
+  "STOP_KILL": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "STOP_NC": {
+   "high": 5.1,
+   "fault": 9.6,
+   "why": "pull-up to +5V; 48 V touching the cable: kore clamp, 7.2 V lasting, 9.6 V for about 0.2 ms (calculated)"
+  },
+  "STOP_Q": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "STOP_QN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "STOP_R1": {
+   "high": 2.1,
+   "fault": 4.0,
+   "why": "stop wires x 0.4125: 2.97 V at 7.2 V; 9.6 V would give 3.96 V, C209/C210 keep it lower"
+  },
+  "STOP_R2": {
+   "high": 2.1,
+   "fault": 4.0,
+   "why": "stop wires x 0.4125: 2.97 V at 7.2 V; 9.6 V would give 3.96 V, C209/C210 keep it lower"
+  },
+  "STOP_T1": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "STOP_T2": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "SWCLK": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "SWDIO": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "T1_CM": {
+   "high": 3.4,
+   "fault": 50.4,
+   "why": "100BASE-T1 pair; a crushed neck cable can put 48 V on it"
+  },
+  "T1_DM": {
+   "high": 3.4,
+   "fault": 50.4,
+   "why": "choke side of the same pair"
+  },
+  "T1_DP": {
+   "high": 3.4,
+   "fault": 50.4,
+   "why": "choke side of the same pair"
+  },
+  "T1_N": {
+   "high": 3.4,
+   "fault": 50.4,
+   "why": "100BASE-T1 pair; a crushed neck cable can put 48 V on it"
+  },
+  "T1_P": {
+   "high": 3.4,
+   "fault": 50.4,
+   "why": "100BASE-T1 pair; a crushed neck cable can put 48 V on it"
+  },
+  "U18_RXCAN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "U18_TXCAN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "U19_RXCAN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "U19_TXCAN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "U20_RXCAN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "U20_TXCAN": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply or logic"
+  },
+  "U58_EN": {
+   "high": 1.38,
+   "fault": 5.41,
+   "why": "+5V_RAW / 3.7"
+  },
+  "U58_ILM": {
+   "high": 0.6,
+   "fault": 1,
+   "why": "set resistor to ground"
+  },
+  "U58_OV": {
+   "high": 1.14,
+   "fault": 4.46,
+   "why": "+5V_RAW / 4.48"
+  },
+  "U58_SR": {
+   "high": 10,
+   "fault": 25,
+   "why": "slew capacitor, up to 5 V above U58 input"
+  },
+  "USB_CC1": {
+   "high": 1.2,
+   "fault": 5.5,
+   "why": "5.1k to ground; a bad cable could join it to VBUS"
+  },
+  "USB_CC2": {
+   "high": 1.2,
+   "fault": 5.5,
+   "why": "5.1k to ground; a bad cable could join it to VBUS"
+  },
+  "USB_DM": {
+   "high": 3.6,
+   "fault": 5.5,
+   "why": "USB data; a bad cable could join it to VBUS"
+  },
+  "USB_DP": {
+   "high": 3.6,
+   "fault": 5.5,
+   "why": "USB data; a bad cable could join it to VBUS"
+  },
+  "USB_VBUS": {
+   "high": 5.5,
+   "fault": 5.5,
+   "why": "USB 5 V supply, 4.75-5.5 V"
+  },
+  "VBUS48": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "VCAP1": {
+   "high": 1.36,
+   "fault": 1.4,
+   "why": "processor core supply"
+  },
+  "VCAP2": {
+   "high": 1.36,
+   "fault": 1.4,
+   "why": "processor core supply"
+  },
+  "VDDA": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V supply behind FB2"
+  },
+  "VIN": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+  },
+  "VIN_BF": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "behind F3 from VIN"
+  },
+  "VIN_BR": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "behind F3 from VIN"
+  },
+  "VIN_BUCK": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "behind F3 from VIN"
+  },
+  "VIN_F": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "full 12S pack 50.4 V; four 5.0SMDJ54CA hold the breaker-opening spike at 78-84 V (multisim ff0ff990, simulated)"
+  },
+  "VIN_RAW": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "full 12S pack 50.4 V; four 5.0SMDJ54CA hold the breaker-opening spike at 78-84 V (multisim ff0ff990, simulated)"
+  },
+  "VIN_S": {
+   "high": 50.4,
+   "fault": 84,
+   "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+  },
+  "WD_DIS": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "WD_KICK": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "WD_OUT": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "3.3 V logic"
+  },
+  "Y4_OSC1": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "Y4_OSC2": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "Y5_OSC1": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "Y5_OSC2": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "Y6_OSC1": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "Y6_OSC2": {
+   "high": 3.4,
+   "fault": 3.6,
+   "why": "crystal pins, inside the 3.3 V supply"
+  }
+ },
+ "between": [
+  {
+   "a": "P1_BST",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_PU",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_PD",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_GB",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_BST",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_PU",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_PD",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_GB",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_BST",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_PU",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_PD",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_GB",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_BST",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_PU",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_PD",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_GB",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P5_BST",
+   "b": "P5_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P5_PU",
+   "b": "P5_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P5_PD",
+   "b": "P5_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P5_GB",
+   "b": "P5_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P6_BST",
+   "b": "P6_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P6_PU",
+   "b": "P6_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P6_PD",
+   "b": "P6_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P6_GB",
+   "b": "P6_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P7_BST",
+   "b": "P7_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P7_PU",
+   "b": "P7_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P7_PD",
+   "b": "P7_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P7_GB",
+   "b": "P7_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "HS_BST",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "HS_PU",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "HS_PD",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "HS_G",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "HS_PCG",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "Q2_G",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "Q3_G",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "HS_PCG",
+   "b": "PC_S",
+   "high": 13,
+   "fault": 14,
+   "why": "same charge pump"
+  },
+  {
+   "a": "HS_ISCP",
+   "b": "HS_SNSN",
+   "high": 0.1,
+   "fault": 8,
+   "why": "both hang on RS1 through ohms; 542 A in 0.3 mohm is 0.16 V, and D95-D97 hold the pins"
+  },
+  {
+   "a": "BK1_BST",
+   "b": "BK1_SW",
+   "high": 5.2,
+   "fault": 5.5,
+   "why": "U5 makes 5 V for its high-side drive (SNVSAU4D)"
+  },
+  {
+   "a": "ID_G",
+   "b": "VIN_F",
+   "high": 13,
+   "fault": 15,
+   "why": "LM74700 gate drive above ANODE"
+  },
+  {
+   "a": "P1_SRC",
+   "b": "P1_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P2_SRC",
+   "b": "P2_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P3_SRC",
+   "b": "P3_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P4_SRC",
+   "b": "P4_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P5_SRC",
+   "b": "P5_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P6_SRC",
+   "b": "P6_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P7_SRC",
+   "b": "P7_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "VBUS48",
+   "b": "HS_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "BK1_SW",
+   "b": "BK1_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "HS_SNSN",
+   "b": "HS_ISCP",
+   "high": 0.1,
+   "fault": 8,
+   "why": "as the other way round"
+  }
+ ]
+}

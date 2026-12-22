@@ -1,3 +1,12 @@
+**2026-12-22, evening: 85 x 72 mm, placed, NOT routed, DO NOT ORDER.** Only `nerv.loon` and `nerv.volts.json` are current; schematic, board, BOM and fab files are still the old board.
+- **New:** own port for the waist; stop button on its own plug at 5 V; panel plug with current limit and bus buffer; latch 2 with its own supply; 5 V cut-off (`U58`); frame insulated from ground with one high-resistance tie; plug voltages to the brake board divided by 21; two more input clamps.
+- **KiCad 10.0.9, zones refilled, placed board:** 0 shorts, 0 crossings, 0 clearance errors, 0 equal-priority overlaps. 23 starved thermals and 499+ unconnected, because nothing is routed.
+- **Voltage check with nerv's signed voltages: NOT passed.** 30 parts over, 73 not judged, mostly because the check has no rating for them. 22 of the 30 are 100 V capacitors on rails whose clamps let 84-93.6 V through in a fault (the check allows 80 V), 7 are gate capacitors that could see 107 V, 1 is `U24` on USB (5.5 V against 5.25 V).
+- **Distances over the limit:** `RS1`-`U3` 7.2 mm, `RS17`-`U49` 5.7, `D87`-`J20` 8.2, `D65`-`J15` 7.8, `C14`-`L1` 6.0, `R190`-`U2` 5.3, `C183`-`U2` 5.3, and seven signal capacitors at 5.1-7.1.
+- **Order blockers:** audit's reread of the stop path and 5 V faults, routing, breaker FETs and TI's answer, `F3` type, brake board, motor housings measured, voltage check passed.
+
+---
+
 **2026-12-22: nerv for the mini, 85 x 66 mm. Placed, NOT routed, NOT orderable.** Picture: `renders/nerv_mini_placement.png`.
 - `nerv.loon` holds the new circuit and placement. **The schematic, board, BOM and fab files in this folder are still the old 85 x 56 mm ones** and are do-not-order.
 - New: a plug, diodes and precharge for a separate brake board; head supply on its own fuse, diode and second switch; neck motor port; arming blocked above about 51.8 V or without a healthy brake board; ports held about 200 ms through an MCU reset.
