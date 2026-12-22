@@ -1161,7 +1161,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 - **Changed after that run: `R117` from 10 to 5.1 kΩ. multisim ran the whole grid again (`9ca51d1f`).** Limits: 0.7 of the safe area and 90 V.
 
   **OPEN, not a pass (audit, 2026-12-22).** In all 142 rows of the warm and cold grid the printed share is only the peak current against the chart's 1 µs line, not the energy. multisim runs them again with audit's count. The voltages stand.
-  **multisim, 2026-12-22: audit's ten worst corners of this grid (`9ca51d1f`) run again with that count: 0.55 to 0.68, under the mark of 0.7. The other 132 rows are "bounded, not rerun" (audit):** its bound puts them at 0.69 at most, and no corner that was rerun went over the bound. **Both count only once multisim's commit is there: hash still missing.**
+  **multisim, 2026-12-22: audit's ten worst corners of this grid (`9ca51d1f`) run again with that count: 0.55 to 0.68, under the mark of 0.7. The other 132 rows are "bounded, not rerun" (audit):** its bound puts them at 0.69 at most, and no corner that was rerun went over the bound. **Commit: rose#95 `f35ba09`, `hart-check/runs/hv_q5_counts_9ca51d1f_c908f2a8.txt`, 18 runs.** multisim is now rerunning every row of both files instead of leaving them to a bound, 216 with the coldest ones, which have no `Q5` line.
 
   | dead short, worst corner | 50 mΩ | 60 mΩ | 68 mΩ | 70 mΩ |
   |---|---|---|---|---|
@@ -1400,7 +1400,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
   - `Q12`'s gain of 20 or 100 gives the same, because the peak current decides. The 1.56 below sat in the tail, at 0.6 A and 12.6 µs: not a real load.
   - **60 mΩ is a measurement every single pack has to pass, not an assumption (Coordinator, 2026-12-22).** This pass depends on it entirely: a tenth to spare at 60 mΩ, nothing at 50. **No measured value written down for that pack: it isn't connected to a robot.** How it's measured: "Rule (Coordinator, 2026-12-22): a pack under 60 mΩ" above.
   - **So no change to the circuit:** no second `Q12`, no coil. If more room is ever needed, the coil helps and speed doesn't: 0.5 µH gives 0.47, 0.7 µH 0.42.
-  - **audit agrees, 2026-12-22: a pass on paper inside the 60 mΩ rule,** 0.63 at most, 0.69 with 10 % of reading error. It counts once multisim's commit is there; **hash still missing.** It isn't a signature for the board: the heartbeat, the redraw and the sheets are still open.
+  - **audit agrees, 2026-12-22: a pass on paper inside the 60 mΩ rule,** 0.63 at most, 0.69 with 10 % of reading error. Commit: rose#95 `f35ba09`, `hart-check/runs/hv_q5_counts_9ca51d1f_c908f2a8.txt`, 18 runs; the figures in the table are read from it. The chart is read by eye, 5 to 10 %, and the heat model doesn't see hot spots. It isn't a signature for the board: the heartbeat, the redraw and the sheets are still open.
   - Still to run: staying off for a few ms afterwards, nerv's surge curves. The text below is how we got here.
 
   | loop | peak | current gone after | `Q5`: energy, share of its limit |
@@ -1518,7 +1518,7 @@ Coordinator, rose and nerv, 2026-12-22. **On paper. No firmware for it exists on
 
   | way | how a person is told | if that's missing |
   |---|---|---|
-  | **1, nerv asks** | nerv, over the panel's sounder and light. The panel hangs ahead of the breaker, so it still has power. Which tone: nerv and the panel page, not chosen | sounder broken: silent. The robot has been sitting with its ports off for 15 minutes by then |
+  | **1, nerv asks** | nerv, over the panel's sounder and light. The panel hangs ahead of the breaker, so it still has power. *Proposed by nerv, kore to agree:* red slow blink with one beep a second for 40 s, then the known "last 20 s", red fast blink and fast beeps | sounder broken: silent. The robot has been sitting with its ports off for 15 minutes by then |
   | **2, nerv dead** | **nobody is told today.** The panel gets its 5 V from nerv, so it's dark and silent. The pack's four lights are on its board, inside the chest | at under 0.8 A nothing holds the legs any more, once that's measured. So nothing falls, but nobody is told either |
   | **3, too hot** | nerv alive: panel sounder and red light from `sit_now` at 48 °C. **nerv dead: nobody is told today** | **the robot may be standing, and then it collapses without warning** |
 
