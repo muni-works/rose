@@ -155,13 +155,13 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 | 10 V zener behind 2 × 6.2k from `V48F` | its own supply, in front of `Q44`. No 12 V, no 3.3 V, no `U36` |
 | 365k and 1 µF | the time. Comparators 1, 2 and 4 hold it empty |
 | two small FETs in series, gates at `SW_UV` and `RUN_OK`, 1M in front of the second. They pull `SW_ASK_N` down, 470k to 10 V and 330k to ground lift it | low **only while both say "closed".** One of them gone is enough to count as "told to open" (audit) |
-| **`SW_ASK_N` also goes to `Q78`'s driver,** pin OFF | **opens `Q78` together with `Q44`** (audit). LM5050-1 needs over 1.75 V there and takes 5.5 **[D]**; it gets about 2.5 to 4.1 V **[C]** |
+| **`SW_ASK_N` also goes to `Q78`** | **opens `Q78` together with `Q44`** (audit), through a small FET of its own, see [PEDESTAL.md](PEDESTAL.md). About 4.1 V when high **[C]** |
 | `Q77`, BSS123, 100 V, 10k at its gate, 1k at its drain | pulls `SEAT2` down, to 0.3 V |
 | 220 nF and 1M at the gate, behind a diode | keeps pulling for 128 ms or more after the 48 V has gone. nerv needs 50 |
 | 3.3 V zener in the gate's path | `Q77` stays off while the supply comes up |
 
 - **`Q46` open or `Q53` shorted:** `RUN_OK` goes, `Q44` stays on by one fault, `SW_UV` stays high. The first version took that for "wanted". Now it's cut, about 0.1 s later because `RUN_OK` falls slowly.
-- **Why `Q78` has to be told:** with full capacitors behind it only 2 mA flow back, far too little for the chip to notice. `Q78` would stay closed, hold `SW_MID` up, and **a good head would cut and lock itself at a normal switch-off** (audit). The model shows it now.
+- **Why `Q78` has to be told:** with full capacitors behind it only 2 mA flow back, far too little for a driver chip to notice. Those capacitors are dropped now, but `VWIDE`'s own 14 to 20 µF would do the same for about 0.5 s. `Q78` would stay closed, hold `SW_MID` up, and **a good head would cut and lock itself at a normal switch-off** (audit). The model shows it now.
 - **`SW_ASK_N` broken:** stuck high: `Q78` runs on its body diode and the timer runs while `SW_MID` is up, so the port is cut. Stuck low: no cut any more, the start test finds that. Open only at `Q78`: the false cut above.
 - **One of the two small FETs shorted:** nobody notices, then only the other signal counts. Tested at service.
 - **The 1M is needed:** without it a shorted FET could feed `RUN_OK` from the timer and keep the head on.
@@ -196,7 +196,7 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 | flash blank or damaged | | **yes, since today.** Before, that read as a new chip and freed a locked head. Now only service ends it, and the programmer has to set up a new chip |
 | `Q44` stuck | nerv's flash, and found again by the start test on any other neck | not by itself: 48 V goes through for up to 0.41 s, then nerv cuts |
 | gas | hart's pack, over `SEAT1` | only while the pack still has the energy to hold the line. **Not drawn yet** |
-| hard knock | nowhere yet | **no.** The sensor only reports to the computer. Needs its wire to `U37` and a way on to `U36`'s flash |
+| hard knock | nowhere yet | **no.** The sensor only reports to the computer. Comes with the battery. **Until then gryp's mechanical mark counts, and a person looks at it before every start** (coordinator) |
 
 **Service clears it without a pack,** in this order: head off its neck and pack, `Q1`, `U3` and `C905` checked, ohms measured from `VWIDE` to `WB_SW`. 10 kΩ or more: write that figure with a programmer on `TP1` to `TP3` (`Log::service`). Less isn't accepted, and nothing is written if nothing is blocked. The next start asks again by itself, so a wrong figure only leads to the next block. The same step ends the three failed starts. **With only one or two on the count it does nothing:** those go away after six minutes of good running. The programmer's tool isn't written.
 

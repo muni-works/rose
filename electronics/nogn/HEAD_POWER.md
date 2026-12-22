@@ -599,7 +599,13 @@ All **[E]**, 93 % for the converters behind the plug.
 | 20 W mode, 8 W over until the driver acts, 50 ms | 0.4 J | 29 mF |
 | the same, normal program, 0.3 s | 2.4 J | 170 mF: five small supercapacitors in series |
 
-**I'd plan 10 to 15 mF and the walking mode, and no supercapacitors.**
+**I'd plan 10 to 15 mF and the walking mode, and no supercapacitors.** The coordinator agrees (2026-12-22): walking mode as the plan, capacitors only with the battery version.
+
+**Where they go: on the pack's side, at `VBAT`,** charged by hart's own converter. At the 12 V rail they'd pull far too much when the 12 V converter starts.
+- **Into a burning `Q1`:** 0.9 J at 11 V, but only if `Q3` is shorted as well. Otherwise `Q3` blocks.
+- **Onto the open neck contacts:** `Q3`, `Q44` and `Q78` stand in the way. `Q3` and `Q78` would both have to be broken.
+- **On the pack's leads** they keep about 11 V after the pack has gone. Those are soldered.
+- With `Q15` shorted they feed a fault on the rail, 0.9 J.
 
 **If it doesn't work out** (system hung, peaks too high): hart's converter holds 25 W, the voltage sags, and under 7.15 V the head switches off by itself. nerv then has to sit alone, which works from standing with the feet together, not from every step. **That's why the walking case must not hang on software.** Standing or on the desk the 20 W mode is allowed, because a dark head does no harm there.
 

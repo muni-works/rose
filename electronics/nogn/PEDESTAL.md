@@ -132,8 +132,18 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 
 ### Second FET behind `Q44`: dead contacts
 
-- **`Q78`,** same type as `Q44`, the other way round, between `Q44` and `VWIDE`. **Its own chip drives it. Candidate: LM5050-1, not settled,** 100 V limit, 75 V in use, switches off in about 50 ns when current wants to run backwards **[D]**.
-- **Better than sharing `Q44`'s gate:** one fault in the gate drive can't open both ways, and what's stored behind it can't run out through the contacts, also while `Q44` is still on.
+- **`Q78`,** same type as `Q44`, the other way round, between `Q44` and `VWIDE`. Both sources meet at `SW_MID`.
+- **No driver chip of its own (2026-12-22, replaces LM5050-1).** Since the hold-up capacitors are dropped, nothing has to switch off by itself within ns. `Q78` takes its gate from `U32`'s `SW_G`, and **has its own way to off:**
+
+| Part | Job |
+|---|---|
+| 100k from `SW_G` to `Q78`'s gate | feeds it |
+| 100 V FET, BSS123, at `SW_ASK_N`, with 10k to `Q78`'s gate | pulls the gate down when "told to open", **also when `SW_G` is stuck high.** Then about 5 mA, 0.25 W |
+| 12 V zener and 4.7M from gate to `SW_MID` | keep the gate within -0.7 and +12 V, and empty it when everything is dead |
+
+- **So one fault in `U32` or at `SW_G` still can't open the way back,** and the 3 mA of leakage that LM5050-1 brings are gone. What's left is `Q78`'s own leakage, 100 µA hot: `VWIDE` loses 0.2 V in 40 ms, `Q1Probe` allows 7 %.
+- **Off how fast:** well under 1 ms after "told to open" or after the 48 V has fallen under 28 V **[C]**.
+- **The small FET shorted:** `Q78` runs on its body diode, as in the last row below. **Open:** `Q78` only follows `Q44` any more, nobody notices. Tested at service.
 - **Finding a broken one, at every start:**
 
 | Broken | How it shows | Then |
@@ -141,13 +151,14 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 | `Q44` shorted | `VWIDE` stays at 48 V although it's told to open. Exists today | head asks for the cut (`SEAT2`) |
 | `Q44` open | `VWIDE` never comes. Exists today | failed start |
 | `Q78` shorted | 48 V goes away in nerv's start test, and `VWIDE` falls with it instead of staying up for a second | stored, message, no swapping while on |
-| `Q78` open | its body diode carries the current: 0.6 to 0.8 V less behind it, up to 1.6 W | message. **Close to what the two readings can tell apart,** needs a calibration per board |
+| `Q78` open | its body diode carries the current: 0.6 to 0.8 V less behind it, up to 1.6 W | message at service. The two readings are too close together for a test at every start |
 
-- **Why not settled:** TI's sheet says about 3 mA can run back from the output into the chip when its input is dead but its supply isn't. While `Q44` is open that could cost `VWIDE` about 13 V in 40 ms **[C]**. `Q1Probe` allows 7 % and would refuse a healthy head. Its supply has to hang on the input side, or TI's extra parts against that leakage are needed, or another chip. **That comes before drawing.** The same leakage would shorten the test for a shorted `Q78`.
 - **`SW_MID`,** the point between the two FETs, gets 22k to ground. The cut in [SAFETY_LATCH.md](SAFETY_LATCH.md) measures there.
 - Without a store the check has to finish while `C890` still carries the latch chip, about a second.
 
 ### Hold-up for 10 ms, first heads without a store
+
+**Dropped by the coordinator (2026-12-22), kept as a note.** A loose plug means a dark head and a controlled sit.
 
 **Two electrolytic capacitors, 560 µF 80 V each, on the 48 V side behind `Q78`.** About 10 cm³ together **[E]**, no type chosen.
 
