@@ -71,9 +71,9 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
   | Contact 2 shorted | as closed | 3.18-3.57 V: **overlaps "closed"**, only the press test finds it |
   | `R188` shorted | as closed | 3.98-4.41 V |
   | `R188` and contact 2 shorted | as closed | up to 4.82 V |
-  | 48 V on the wire through 10k | as closed | 5.43 V or more |
+  | Pack voltage on the wire through 10k | as closed | 4.53 V or more at 36 V, 5.09 V at 48 V (audit) |
 
-  - **Limits at the pin, for 0.2 s:** `STOP_R2` above **1.56 V** = `R188` shorted: warning while running, no new arming. Reliable only while the 5 V is above 4.72 V (audit). Above **2.12 V** = foreign voltage: arms down, controlled sit. All errors added up are about 65 mV (list below); the room is at least 80 mV. If the bench shows less room, the second becomes a warning only (coordinator).
+  - **Limits at the pin, for 0.2 s:** `STOP_R2` above **1.56 V** = `R188` shorted: warning while running, no new arming. Reliable only while the 5 V is above 4.72 V (audit). Above **1.90 V** = foreign voltage: arms down, controlled sit (audit 2026-12-22, was 2.12 V). It trips from 4.45 V on the wire at the earliest and for certain from 4.76 V. For a 10k leak that means a pack above 41.0 V, or 38.2 V if the fuse is open but still conducts 10k. Below that, down to 36 V, the 1.56 V warning still comes. `R188` shorted alone (4.41 V at most) can't trip it; `R188` and contact 2 shorted together can, which is the safe side. All errors added up are about 65 mV at the pin (list below); from `R188` shorted, both limits are about 80 mV away before those errors, so about 15 mV after them. If the bench shows less room, the second becomes a warning only (coordinator).
   - **What the 65 mV is made of** (ST DS13313 for the processor): DAC +/-23 steps of 4096 after factory trimming = 19 mV (Table 87); COMP offset +/-20 mV (Table 96); the reference after factory calibration (Table 17); divider resistors 0.1 % and pin leakage (Table 51). Added up, not averaged.
   - **Limits for open and closed** (*proposed*, all settings). The latches never wait for these; they only tell firmware to drop the ports as well.
 
