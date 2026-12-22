@@ -94,15 +94,26 @@ fn only_erasing_the_record_at_a_bench_clears_it() {
     assert_eq!(stop(&r), DEAD_CODE);
 }
 
+/// A load can explain a low cell. With the FETs off it can only be a leak, and that is what gets reported.
+#[test]
+fn a_cell_under_load_is_not_marked_dead() {
+    let mut r = Rig::new(DEAD);
+    r.sim.pack_ma = -300;
+    r.sim.leaks = true;
+    let mut r = r.boot();
+    r.run(40_000);
+    assert!(!r.sim.fets_on());
+    assert_eq!(stop(&r), StopReason::OutputLive as u8 | STOP_ACTIVE);
+}
+
 /// Everything here reads as a cell below 2.0 V for a long time, and none of it proves one.
 #[test]
 fn doubtful_readings_never_mark_a_pack() {
-    let cases: [(&str, fn(&mut Sim)); 9] = [
+    let cases: [(&str, fn(&mut Sim)); 8] = [
         ("loose wire: the reading fell to 0", |s| s.cells = [3700, 3700, 0]),
         ("loose wire: negative", |s| s.cells = [3700, 3700, -300i16 as u16]),
         ("loose wire between two cells: the sum stays right", |s| s.cells = [1900, 5500, 3700]),
         ("sum and stack disagree", |s| s.stack_error_mv = -1_700),
-        ("discharging", |s| s.pack_ma = -300),
         ("charging", |s| s.pack_ma = 300),
         ("cell sensor missing", |s| s.set_cell_temp(-60)),
         ("chip's settings can't be confirmed", |s| s.stuck_dm = Some(COV_THRESHOLD)),

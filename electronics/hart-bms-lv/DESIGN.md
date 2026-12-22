@@ -120,10 +120,11 @@ A P28A gives about 50 mAh between 3.0 and 2.8 V (lygte-info.dk, 0.2 A). Nobody p
 
 **The output is checked before the FETs close** (Coordinator, 2026-12-22). A shorted discharge FET shows nowhere while the pack runs, and then nothing can switch the head off any more.
 - **When:** at every start, and after every stop before the button works again. Not when only the processor restarts and the head is running.
-- **How:** both FETs off, two full rounds of measurements, then the output has to be at least 1.5 V under the cells' sum. A shorted FET leaves about 0.7 V, the charge FET's body diode. The head's own capacitors get 5 s to fall.
+- **How:** both FETs off, two full rounds of measurements, then the output has to be at least 1.5 V under the cells' sum. A shorted FET leaves about 0.7 V, the charge FET's body diode. And less than 0.1 A may leave the cells. The head's own capacitors get 5 s to fall.
 - **If it stays live:** the pack stays off and says why. **What the user sees:** five flashes. **What the head gets:** stop code **12** (`0x8C` while active) and fault bit 13: "replace the pack". The button only makes it look again.
 - **The head has to shut down at once on code 12.** With the discharge FET shorted the pack can't switch it off, and the load runs through the charge FET's body diode: about 3 W at 4.7 A, by hand.
-- **Not found:** a FET that leaks but isn't fully shorted, and a shorted charge FET.
+- **Not found: a leak of up to about 0.1 A at the plug,** into whatever is connected at that moment. The board's own 22 mA are part of the reading, so the leak itself can be 78 mA before it's seen, give or take the reading's error. With nothing plugged in, no current flows, but the voltage shows a much smaller leak: microamperes are enough to lift an open output. **0.1 A at 12.6 V is about 1 W in the FET and empties a full P28A pack in about a day.** A leak that starts while the pack runs is found at the next start.
+- **Also not found:** a shorted charge FET.
 - **The start takes about 0.4 s longer,** two rounds of 189 ms.
 - **To measure:** the output voltage with both FETs off, hot, with nothing connected, and with a charger plugged in.
 
