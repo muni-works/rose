@@ -141,18 +141,19 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 - **skul's answer (2026-12-22, calculated): neither fits.** The largest space beside the yaw motor is 58 × 18.8 × 12.2 mm, wires' straight parts and first bend included, clearances already taken off. The latch has to be on an 18.8 mm face or at the lower end, reached from below with the base off.
 - **Shorter or bent wires don't save the 6-way:** it's 0.9 mm too thick without any wire, and on its side its latch points to where no finger reaches.
 
-**What's left for that space, nothing chosen:**
+**What's left for that space. Order (Coordinator, 2026-12-22):** first another place in the head for the 6-way Ultra-Fit, with longer leads if they're held and can't chafe. Then Nano-Fit. The LCB30 last, and only after asking the Coordinator, because one bad contact takes the head's power away.
 
 | | fits 58 × 18.8 × 12.2 mm? | contacts | against |
 |---|---|---|---|
-| Molex Nano-Fit, one row of 6, cable to cable (105307 with plug 200277) | width 17.7 mm by RS's listing; thickness and mated length not read | 2 × plus, 2 × minus, charge, data | 7.0 A per contact against 5 A, 50 matings. nerv's 48 V plugs `J15` and `J19` are the same family, in two rows; whether a one-row half goes into them has to be checked |
+| Molex Nano-Fit, one row of 6, cable to cable (105307 with plug 200277) | width 17.7 mm by RS's listing; thickness and mated length not read | 2 × plus, 2 × minus, charge, data | 7.0 A per contact against 5 A, 50 matings. **Out unless Molex's drawings show that neither half goes into nerv's 48 V plugs `J15` and `J19`** (same family, two rows), also turned round or forced. "Hard to do" isn't enough (Coordinator) |
 | Amass LCB30 for plus and minus, plus a small plug for charge and data | 17.1 × 38.4 mm; the plug half alone is 12.2 mm thick with its latch, so nothing to spare; mated thickness, wires and the second plug not checked | one each, 20 A on 14 AWG at 30 K rise (Amass) | no spare. The second plug needs its own place |
 | XT30(2+2), skul's suggestion | probably | – | **ruled out:** the 48 V limb leads fit it, and it has no latch |
 
-- **Or the plug goes somewhere else in the head,** where a 6-way Ultra-Fit fits. Asked skul.
+- **Another place in the head:** asked skul.
+- **The rule for any plug:** nothing from the 48 V side fits into the head pack, and nothing from the head pack into the 48 V side.
 
 **A lost spare (any plug with two contacts per pole).** With one minus contact open, charging and the head keep working: the other one carries at most 5 A, less while charging. **Nobody notices.** The total rises by about 5 mΩ out of 65, less than cold cells or ageing add, so the wear measurement can't be relied on for it.
-- **Proposed to nogn:** bring the two plus and the two minus wires to its board separately, each through its own small shunt (about 5 mΩ), and compare. At 5 A a good pair shows about 12 mV on each. Near zero on one means that contact is gone. The head reports it and keeps running until the next service.
+- **Supported by the Coordinator, nogn decides how:** bring the two plus and the two minus wires to its board separately, each through its own small shunt (about 5 mΩ), and compare. At 5 A a good pair shows about 12 mV on each. Near zero on one means that contact is gone. The head reports it and keeps running until the next service. If that takes too much room, one comparison at start under a known load is enough.
 
 **Asked for by nogn: 8 contacts** (2 × plus, 2 × minus, charge, charge ground, data, "plugged in"). **Our proposal, preferred by the Coordinator too: stay at 6,** with 2 × plus, 2 × minus, charge, data. The spare plus and minus stay (Coordinator, 2026-12-22). By hand. nogn agrees (2026-12-22) except where marked open:
 
@@ -167,8 +168,15 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
   - **What must not happen:** full charge on an open or half-inserted plug. The latch is what makes it fully inserted; the rules above limit the damage if it isn't.
 - **The pause between pulses has to be at least 1.5 s.** Our charge input holds 21.6 µF, all of it straight on the contact. With nogn's 1 µF and 10 kΩ to ground it takes 0.83 s from 20 V to 0.5 V, 1.0 s with 20 % more capacitance. After 0.5 s it's still at about 2 V, and the next pulse might not wake the pack.
 - **Who checks the data:** nogn proposes its heartbeat chip (own watchdog, off when blank), with the module's own signal needed as well. Fine with us. It may only listen on the line, so it doesn't upset the plug test.
-- **Proposed: also stop at once when the charge current drops to nearly zero,** and go back to pulses. On unplugging that takes milliseconds instead of 1 s, and a full pack needs no charge voltage.
-- **Live contact on nogn's open half:** the pulses put up to 20 V, 20 mA on it, harmless electrically (nogn). After an unplug it also stays at charge voltage until the charging stops. The Coordinator has to approve that second part.
+- **Exception, accepted by the Coordinator (2026-12-22): nogn's charge contact stays live for a moment after an unplug.** The rule is otherwise no live contacts on that half. Why it's accepted: unplugging while charging can't be prevented, and the time and current are limited. Only with all of this:
+  - **Fast stop:** when the charge current drops to nearly zero, full charge ends within 10 ms, in hardware or in the heartbeat chip. The 1 s data timeout stays as a second, independent stop. Afterwards only the 20 mA pulses.
+  - **Out of reach:** no finger and no flat metal edge gets to the contact. The pack's half is live all the time, so it gets the sockets and nogn's half gets the pins. In the Ultra-Fit each pin sits in its own small opening in the housing; how deep still has to be read.
+  - **A short to the neighbours does no damage and can't start a charge,** with up to 2 A for up to 1 s, then with the pulses for as long as they run. See the places below.
+  - **Bench:** unplug under full charge with a scope on the contact. Then the same with the fast stop disabled, to see the 1 s timeout work alone. Then short the contact to each neighbour.
+- **Places, so that charge never sits beside plus** (20 V on nogn's supply input would destroy it):
+  - Two rows of 3: top plus, minus, charge; bottom plus, minus, data. Charge touches only minus and data.
+  - One row of 6: plus, plus, minus, charge, minus, data. Charge touches only minus.
+- **Our `D9` would burn if charge touches data.** It's a small 5 V clamp straight on the contact, in front of `R35`. **To change with the final plug:** `R35` first, then `D9`, so at most about 15 mA flows. `R35` then takes 0.23 W and needs a bigger size than now. nogn's data input needs the same check.
 - **Switching a pack off by hand:** unplug the neck and USB-C first, or the pulses wake it again. nogn puts that in the service steps.
 - The pack doesn't send data yet, so none of this is tested.
 - **If it does become 8 contacts** and charge touches "plugged in": nogn's charge switch cuts off after about 2 ms, with its 3.15 A fuse behind it (nogn's calculation). Our contact and its ground wire have to carry 3.15 A for longer than that.
