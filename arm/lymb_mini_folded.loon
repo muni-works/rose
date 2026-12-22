@@ -258,6 +258,8 @@
 ; 9. CABLE: one trunk, 48 V + CAN, with a short branch to each motor. Drawn at zero pose, 5 mm square
 ; ==================================================================
 ; The motors aren't hollow, so the trunk crosses every joint outside the can. The plug size (16 x 8, reaching r 47) is a guess: measure one.
+; TO FIX when drawing restarts: 5 mm is too thin. The bundle is about 7.5 mm with its sleeve (two 16 AWG, CAN pair, 1 mm2 bonding wire).
+; Metal and motors leave room (6 mm or more from the cable's centre). The upper arm's shell near the elbow doesn't: 2 mm. Widen its opening.
 ; J3: the trunk crosses at -50 deg. Part 4's edge reaches it at about +95 and -195 deg of J3, so stop J3 short of that.
 [let cable [fn [pts]             ; square links between points, each along x, y or z
   [fold-u [map [fn [k]
