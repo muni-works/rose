@@ -93,6 +93,7 @@ Open: the low-torque pose for legs and waist.
 - **Hips, knees and ankles get new end stops at 99, 124 and 45 degrees** for that squat.
 - **Carrying pose for the arms, with RS02 shoulders:** upper arm hanging, forearm level and straight forward, not inward. J1 then holds about 2.8 N.m instead of 6.3 and stays much cooler (lymb, calculated). Whether the robot can squat from this pose hasn't been simulated.
 - **Never get up on one leg.** It needs about 41 N.m at the knee, and the motor's peak is 36 (calculated, [`power/POWER.md`](power/POWER.md)).
+- **Getting up takes 1.5 s at most, or doesn't start on a low pack.** Slower at high load, nerv's port trip (0.85 s at the earliest) could cut a leg. When nerv warns that a port has been above 14 A for 0.6 s, lower the load at once.
 - **Arm poses to avoid while walking and before a planned sit:** hand low (J1 below 45 degrees) with the elbow bent 30 degrees or more toward the middle of the body. A rising thigh can catch it. Details: [`../arm/build/MINI-POWER.md`](../arm/build/MINI-POWER.md).
 - **No motor of the whole robot is enabled until a stop button on a cable exists,** for the person standing 1.5 m away. kore and nerv design it.
 - **Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The person with the stop button stands outside it too.
