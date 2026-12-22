@@ -575,8 +575,8 @@
 ;; 69.8k = 1.00 to 1.13 V -> right (0.825 to 1.245 V). Under 0.08 V = off. GAIN_SLOT open = 9 dB.
 ;; Muted without software when the 48 V goes: DOCK_OFF high = Q69 off = AMP_ON to GND through R1075. +1V8 missing = muted too.
 [part "Q69" "Transistor_FET:BSS84" "DMG2305UX-7 speakers only with 48 V" "Package_TO_SOT_SMD:SOT-23" #["1" "AMP_G" "2" "+1V8" "3" "AMP_ON"]]
-[r "R1074" "100k" "DOCK_OFF" "AMP_G"]   ;; Q69 shorted from gate to drain may not pull DOCK_OFF to "48 V good": it stays over 1.4 V
-[r "R1075" "4.7k" "AMP_ON" "GND"]   ;; 10 uA of leakage in Q69 = 47 mV, under the 80 mV that mean "off" for certain
+[r "R1074" "100k" "DOCK_OFF" "AMP_G"]   ;; Q69 shorted from gate to drain may not pull DOCK_OFF to "48 V good": it stays at about 1.5 V, 1.3 V with 10 uA of leakage in Q801 (audit)
+[r "R1075" "1k" "AMP_ON" "GND"]   ;; not 4.7k: 80 mV mean "off" for certain, so Q69 may leak 80 uA, not 17 (audit). Takes 1.8 mA while the speakers are on
 [part "U21" "Audio:MAX98357A" "MAX98357AETE+ (left)" "Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm"
   #["1" "I2S_DOUT" "16" "I2S_SCLK" "14" "I2S_FS" "4" "AMPL_SD" "11" "GND" "15" "GND" "3" "GND" "7" "+5V" "8" "+5V" "17" "GND"
     "9" "SPKL_P" "10" "SPKL_N"]]
@@ -1009,7 +1009,7 @@
 [c "C928" "100p 50V" "HB_ESTOP" "GND"]   ;; 0.05 ms, the start test reads a low within 2 ms
 ;; 1.8 V signals that change slowly are measured, so they need no level shifter
 [r "R966" "10k" "ESTOP_TOG" "HB_TOG"]
-[r "R967" "10k" "DOCK_OFF" "HB_48V"]   ;; low = 48 V good
+[r "R967" "10k" "DOCK_OFF" "HB_48V"]   ;; low = 48 V good, only under 50 mV: Q69 and R1074 both shorted leave about 80 mV
 [r "R968" "499k 1%" "VMOD" "HB_VMOD_A"]
 [r "R996" "499k 1%" "HB_VMOD_A" "HB_VMOD"]   ;; R968 and R819 are pairs: one shorted must not lift +3V3 or +1V8 (audit)
 [r "R969" "200k 1%" "HB_VMOD" "GND"]

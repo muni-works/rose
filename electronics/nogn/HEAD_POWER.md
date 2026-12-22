@@ -483,10 +483,13 @@ Current from the pack at 9.0 V, worst-case estimates from the load table **[C]**
 
 - **Order:** speakers and microphones off at once, then the 20 W mode, then read it back. The first step alone gets under 7 A, but with only 0.2 A to spare in a Wi-Fi peak. So the 20 W mode belongs to it.
 - **The speakers go off without software** (coordinator, hart; drawn 2026-12-22, not placed). `Q69`, one small P-FET, feeds both amplifiers' enable pins only while `DOCK_OFF` says the 48 V is good. Microphones stay with the software (1 W).
-  - Without 48 V, without +1.8 V, or with an open `Q69`: silent. The amplifiers are off for certain below 0.08 V at that pin **[D]**, and `Q69`'s leakage makes under 0.05 V at 10 µA **[C]**.
+  - Without 48 V, without +1.8 V, or with an open `Q69`: silent. The amplifiers are off for certain below 0.08 V at that pin **[D]**, and `Q69` may leak 80 µA before it gets there (`R1075`, 1 kΩ, audit) **[C]**. Its sheet gives 1 µA at 25 °C and nothing for hot.
   - **Quiet at start:** without +1.8 V they are off. After that they stay in standby, outputs open, until the computer sends an audio clock **[D]** (MAX98357A, rev 13). Whether the module sends one while it boots is for the bench.
-  - `Q69` shorted: the speakers aren't muted, the software still has to. It can't fake "48 V good": `R1074` keeps `DOCK_OFF` over 1.4 V **[C]**.
-  - **Consequence: on the pack alone the head can't speak.** "Sit not finished, support the robot" and the other spoken warnings are then silent. **nerv's panel gives the warning** (coordinator, 2026-12-22), by itself, also when the head is dead. So the steady pulse that would turn the speakers on again isn't drawn. The panel is only a plan so far, with a light and a sounder. It runs from nerv's 5 V: **with the whole 48 V gone nobody warns.**
+  - `Q69` shorted: the speakers aren't muted, the software still has to. It can't fake "48 V good": `R1074` keeps `DOCK_OFF` at about 1.5 V, or 1.3 V with 10 µA of leakage in `Q801` (audit, on paper).
+    - **`Q69` and `R1074` both shorted do fake it for the module:** about 0.08 V **[C]**. Nobody notices the first fault by itself, so bench row 99 is to be repeated at every service.
+    - **The heartbeat chip still sees it,** if its program takes only under 50 mV as "good". Normal is a few mV. To be written into its program. The module's pin has no such limit.
+    - Open: whether the module's pin reads 1.3 V as high. Needs NVIDIA's sheet.
+  - **Consequence: on the pack alone the head can't speak.** "Sit not finished, support the robot" and the other spoken warnings are then silent. **nerv's panel gives the warning** (coordinator, 2026-12-22), by itself, also when the head is dead. So the steady pulse that would turn the speakers on again isn't drawn. The panel is only a plan so far, with a light and a sounder. It runs from nerv's 5 V: **with the robot's pack or its lead gone it's dark too (nerv), and nobody warns.** Open, for the coordinator.
 - **If the software does nothing:** without the speakers it's about 6.6 A, 7.0 A in a Wi-Fi peak, but these are estimates. Near empty the pack may also go off by its lowest cell. Then the head loses power without warning. The robot must stay safe in that case through nerv, not through this rule.
 - Charging from `V12` stops by itself, because `V12` is gone.
 
@@ -501,7 +504,8 @@ Current from the pack at 9.0 V, worst-case estimates from the load table **[C]**
 | fresh, "legs have no power" | nothing to sit with | clean shutdown at once |
 | none for 300 ms | whole 48 V gone, or the neck's data line open. **The head can't tell which** | save now, clean shutdown after 1 s without a good message. It can't ask for a sit then either. What the legs do: next table |
 
-- **"Legs have power" doesn't exist yet.** `0x011` only carries port 5's own voltage. Asked nerv for it, 2026-12-22. Until it's there, a fresh message without it counts as "no power".
+- **"Legs have power" is bit 15 of the value in bytes 1-2 of `0x011`** (nerv, 2026-12-22, proposed). Port 5's power is only bits 0 to 9 of it now, 1023 = that or more. The bit is 1 only with the bus there behind the breaker, no STOP latch set, and the leg ports on and measured on.
+- **Today's nerv boards can't measure the leg ports, so the bit stays 0 with the legs powered.** The head would then shut down at once, its silence makes nerv sit or damp, and the legs lose power 60 s later. Asked nerv for a second bit, "can't measure". With that one set the head would ask for the sit as if the legs had power, 30 s at most. Until then: only under the overhead support.
 - Not during a battery swap or a pack test: nerv says so in bits 4 and 6, and the motors are off then.
 - The 30 s are rose's limit for a sit in nerv's list. Asked rose whether they hold here too.
 - **1 s = 10 missed messages in a row,** nerv sends one every 100 ms. Counted from the last good one: right checksum and version, sequence moved on. Every good message starts the count again, so a loose contact with shorter gaps doesn't shut the head down. Once the shutdown has started it's finished, also if messages come back (coordinator: fine on paper).
