@@ -797,3 +797,10 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 
   With the middle half covered (free from 46 mm on) both sides together have 7.2 at the tightest before the slot opens, 6.4 are needed. Past the cell it stays 6.4 and over the computer 6.4 to 7, so those are the tightest spots. The whole way as one table comes with the redrawn shape.
 - **nogn: `Q1`, `Q2`, `Q44` can move up the full 15 mm by boxes** (board x 43 and 56). Keep board x 41 to 62, y 43 to 55 on the back free. The neck plug loses its place there.
+
+**Correction from gryp, 22 December: 47 mm visible goes with a base of 30, not 23.** Visible plus base is about 77 mm, because the turn motor has to stay where it is over the skin, or it touches the head again. 40 goes with 37, 33 with 44. New neck top: r 25 up to 28 over the skin, r 18.5 up to 32, holder 30 x 30 above, nod axis 64 over the skin. Skin hole 79 mm.
+
+- **Neck top to the head's outside over the real nod (`stack.rs`, sharp edges):** fully down (32.5) shoulder 5.2, cap 2.0 mm; fully back (-22.5) 9.8 and 6.5. 3 degrees past the stop 3.8 and 0.8 in front.
+- **If a stop fails or is set wrong (`fail.mjs`):** nodding down, the cap meets the chin at about 37 degrees, the head is still 29 mm from the chest there. **Nodding back nothing else stops it in time:** 25 mm at -27.5, 24 at -30, 22 at -33 (turned 90). So the rear stop is a fixed mechanical one, not adjustable, and squeezed flat it holds at -27 or before. Turning to 120 is no worse than 90.
+- **Skirt, more room (`foot.rs`):** held 20 mm over the skin instead of 27 it has about 15 mm folded instead of 8, and has to reach about 50. Folds need about 8. A sample of the real material decides.
+- **Gas way, new from hart:** tight places one after the other add up (6.4, 6.4, 7.2, 7.4 act like about 3.4). Draw it smooth, no steps, round corners, mark every sudden change in the table. With one side covered 6.2, a little more sideways wanted. Floor for 0.4 bar instead of 0.2: about 0.7 mm steel instead of 0.5 for the same stress, by hand and cold.
