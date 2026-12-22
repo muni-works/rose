@@ -153,6 +153,7 @@
    34.8
   ],
   "flags": [
+   "DO NOT MAKE from the STEP or the DXF: the T-nut slot leaves 0.34 mm of metal; see ../README.md",
    "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
   ]
  },
@@ -190,6 +191,7 @@
    34.8
   ],
   "flags": [
+   "DO NOT MAKE from the STEP or the DXF: the T-nut slot leaves 0.34 mm of metal; see ../README.md",
    "neck: M4 T-nut at each pitch-wall end (M4x16 button head + DIN 562 square nut); a roll-flange end is trapped by the motor face"
   ]
  },

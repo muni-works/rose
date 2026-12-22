@@ -29,6 +29,8 @@ otherwise. Muni's overall plan, and where rose sits in it, is at
 | [`frog/`](frog) | frog, a 12-DoF research quadruped built from rose's limb module, cortex head, nerv and battery: sizing, CAD, renders, BOM and price ([`FROG.md`](frog/FROG.md)). Design study. |
 | [`sizing/`](sizing) | The size ladder ([`family.py`](sizing/family.py)) and the mega actuator sizing ([`MEGA-SIZING.md`](sizing/MEGA-SIZING.md)). |
 
+[`LOON.md`](LOON.md) is the standard for every design here: Loon is the source, and what must pass before a board or part can be ordered.
+
 Each folder has a README with its run commands. Earlier design passes (the first
 950 mm mini, the MyActuator full at 1800 mm, the rose-1 mega study, the quadruped
 leg the body grew out of, the first box arm, the head mockups) were removed in
