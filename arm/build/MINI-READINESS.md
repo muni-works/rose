@@ -150,7 +150,7 @@ It needs a different power connector and shoulder mount.
 ## Can vcad make the cut files?
 Not yet. Tried with vcad 510680c3:
 - **Shapes are right, checked by our own evaluator.** Flat faces of parts 3 to 8 are within 0.01 mm of the design in the STLs, curved ones within 0.04 mm. Corner points in the STEPs that export are within 0.01 mm.
-- **Still do-not-make:** vcad has a fault that can move a face by about 0.23 mm, and its list of affected parts isn't out. Part 6 prints the suspected warning, "fell back to the mesh boolean".
+- **Still do-not-make, every part, 3, 4 and 5 included:** vcad can move a face by about 0.23 mm or leave out a slot, and it doesn't always say so. No message doesn't mean a good part. After vcad's fix, export again and measure every hole and slot in the file. Part 6 also prints the suspected warning, "fell back to the mesh boolean".
 - **STEP:** both part 3 brackets, parts 4 and 5 and the spacers export. It refuses part 2 (not retried since) and part 6, with an error.
 - **Flat patterns:** the command line can't write a DXF, and only a sheet-metal base panel can have holes. Don't use the solid-to-flat tool: it unfolded a plain bracket wrongly without an error.
 

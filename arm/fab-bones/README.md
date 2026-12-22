@@ -1,5 +1,8 @@
 # fab-bones: the billet frame, superseded by `../fab-kit/`
 
+> **DO NOT ORDER OR MAKE ANYTHING IN THIS FOLDER (2026-12-22).** vcad can export a wrong part without any message. Until its fix is merged
+> and every file is exported again and measured, every part is do-not-make, whether or not it is named below.
+
 > **`lymb-mini/` IS SUPERSEDED by the folded frame (Cam, 2026-12-22). DO NOT ORDER.** See `../build/MINI-BUILD.md`. Files kept for reference.
 
 > **Every lymb and lymb-pro bone that holds an RS04 is wrong too (2026-12-22):** shoulder-bone, j4-body-knuckle, j4-out-knuckle.
@@ -35,4 +38,4 @@
 
 - Apart from the motor-mount parts above, no design fault is known in the `.loon` files; the fault is in the STEP. The nubs and tool discs showed no dropped cuts. The other knuckles have no STEP.
 - Nothing here is recorded as quoted, ordered or cut.
-- **To clear a note:** wait for the vcad fix for that part (each has its own cause), re-export, then check the STEP point by point against the design. Matching volume or open edges isn't enough.
+- **To clear a note:** wait for the vcad fix for that part (each has its own cause), re-export, then measure every hole and slot in the exported file against the design, not by eye. Matching volume or open edges isn't enough.
