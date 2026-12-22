@@ -226,7 +226,7 @@ Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measure
 | from 85 °C, until 120 °C | 3 min | 30 s | under 10 s |
 | from 85 °C, until RobStride's 145 °C cut-off | about at the limit, no margin | 3 min | 30 s |
 
-- **120 °C is our limit.** The windings are class B, 130 °C. RobStride's motor cuts out at a calculated 145 °C. **It then goes limp and the arm falls.**
+- **120 °C is our limit.** The windings are class B, 130 °C. RobStride's manuals give two limits: a winding temperature calculated from the current, with 145 °C as the winding limit, and the motor's own sensor, **135 °C on the RS02** (260713, p. 30), 145 on the RS00. Whichever comes first cuts it out. The times above only look at the calculated one. The manual doesn't say outright that the calculation trips at 145. **It then goes limp and the arm falls.**
 - **These times are optimistic for us:** RobStride's plate is far heavier than our rails, which warm up in minutes.
 - **The rule with an RS02 at J1, until it's measured (coordinator, 2026-12-22):**
   - **Only while the robot hangs in its support or the arm is on the bench,** because of the sudden sit.
