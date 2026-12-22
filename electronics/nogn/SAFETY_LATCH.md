@@ -173,7 +173,7 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 - **Level:** 0.3 V, and 0.25 V of ground lift on top is 0.55. nerv's lock now takes anything under 0.8 V (`30621fa7` on #50, audit); the next real level is 1.29.
 - **Heat:** 0.03 to 0.28 W in the two 4.7k, always.
 - **`Q77` stuck on:** the head never gets 48 V. **Leaking:** `SEAT2` moves by 5 mV per µA, its window is 1.50 to 1.90 V; onsemi's 60 µA is for 125 °C and 100 V.
-- **Still not covered:** `Q44` half shorted with much less behind it, under about a quarter of its own ohms. 20 Ω and 1 Ω draw 2.8 A, 153 W in `Q44` itself. Only nerv's program sees that (90 W for 50 ms, or 0.3 A while the head says "off"). **`U36` can't help there** (audit): `VWIDE` is only about 3 V then. Two faults, accepted by the audit as a named gap.
+- **Covered by the heat line, if bench row 134 shows it** (audit, 2026-12-22; one condition missed and it's open again), **not by this cut:** `Q44` half shorted with much less behind it, under about a quarter of its own ohms. 20 Ω and 1 Ω draw 2.8 A, 153 W in `Q44` itself. Only nerv's program sees that (90 W for 50 ms, or 0.3 A while the head says "off"). **`U36` can't help there** (audit): `VWIDE` is only about 3 V then. Two faults, accepted by the audit as a named gap.
 - **Neck motors with a head without a store:** the port goes, the head is dark, `ESTOP` lets go and nerv stops port 6 as well. **So on the first heads the neck goes limp,** because port 6 is off (audit). The coordinator has accepted a limp neck.
 - **With 48 V gone it has no supply, and needs none:** then the neck feeds nothing. **A part burning from the pack is not its job,** only hart's switches can end that.
 

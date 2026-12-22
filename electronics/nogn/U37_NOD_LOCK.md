@@ -1,6 +1,6 @@
 # `U37`: the part of its program that locks the nod
 
-**Description for the audit, 2026-12-22. No code yet, nothing drawn, nothing tested.** nogn writes the program (coordinator), in Rust, like the heartbeat rules in `tools/heartbeat_rules.rs`: one file for the tests and the chip. nerv's message format: `electronics/nerv/FIRMWARE.md`, "Messages for the nod lock" (`68950c20` on #50). Both checksum examples there recalculated with the function in `tools/heartbeat_rules.rs`: right. The circuit around it: [NOD_SUPPLY.md](NOD_SUPPLY.md).
+**2026-12-22. The audit passed the description at `a1ec3000` with four additions, all in below. The rules are written: `tools/nod_lock_rules.rs`, tests in `tools/nod_lock_model.rs`, 0 failed. Not read by the audit yet. Not built into a chip program, nothing drawn, nothing tested on a chip.** nogn writes the program (coordinator), in Rust, like the heartbeat rules in `tools/heartbeat_rules.rs`: one file for the tests and the chip. nerv's message format: `electronics/nerv/FIRMWARE.md`, "Messages for the nod lock" (`68950c20` on #50). Both checksum examples there recalculated with the function in `tools/heartbeat_rules.rs`: right. The circuit around it: [NOD_SUPPLY.md](NOD_SUPPLY.md).
 
 ## What it can do
 
@@ -9,7 +9,7 @@
 **Each pin has to keep moving, or its memory is cleared.** The same circuit as for ESTOP (`HB_RUN`): a wave through a capacitor into a small pump, about 20 ms without a wave = locked.
 - Pin stuck high, stuck low, blank chip, reset, no supply: locked.
 - **The wave is made by the main loop itself, one half each time round.** Never by a timer, DMA or an interrupt, because those go on when the program hangs.
-- The chip's watchdog resets it after 17 to 20 ms, as already planned. **A hung `U37` locks within about 40 ms, by either way.**
+- The chip's watchdog resets it after 17 to 20 ms, as already planned. **A hung `U37` locks within about 21 ms by the pump,** the watchdog is the second way.
 
 ## When the wave may run
 
@@ -21,7 +21,9 @@ All of these at the same time. One missing: no wave from that same pass on.
 | nerv's "sit has begun" (byte 4 bit 3) | 0 | |
 | nerv's start number | same as when the nod was enabled | |
 | **the control loop's counter** (`HB_COUNT`, not over CAN) | moved within 0.3 s | **moved within 0.3 s** |
-| `SEAT1` | robot's level, 0.95 to 1.35 V | base's level, 2.15 to 2.35 V |
+| `SEAT1`, as this chip reads it | robot's level, 0.85 to 1.40 V | base's level, 1.95 to 2.55 V |
+| **both clocks agree** | crystal against the chip's second oscillator, over 50 ms | the same |
+| **every reading is fresh** | 20 ms old at most, by the time its conversion finished | the same |
 | CAN controller | not in "bus off" | any valid nerv message = robot, at once |
 | its own count of the time since enabling | under 30 min | under 30 min |
 | both memories agree | yes | yes |
@@ -32,9 +34,18 @@ All of these at the same time. One missing: no wave from that same pass on.
 ## Robot or base
 
 1. At every start: robot. No wave.
-2. Base only if `SEAT1` stays at 2.15 to 2.35 V for 2 s **and** not one valid message from nerv came in that time.
+2. Base only if `SEAT1` stays at 1.95 to 2.55 V for 2 s **and** not one valid message from nerv came in that time.
 3. Kept until the chip loses its supply. **Back to "robot" at once** with one valid nerv message or `SEAT1` outside the window for 20 ms. Never from robot to base without a new start.
 4. In doubt: robot, and without nerv that means locked.
+
+**`SEAT1` summed up, both supplies, both resistors, -10 to 60 °C (audit) [C]:**
+
+| | Nominal | As the head reads it | Window |
+|---|---|---|---|
+| Base, 2.2k and 4.7k | 2.25 V | 2.06 to 2.45 V | 1.95 to 2.55 V |
+| Robot, 10k and 4.7k | 1.05 V | 0.88 to 1.24 V | 0.85 to 1.40 V |
+
+Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3 % with its reference and ±0.5 % for the converter, resistors 1 % and 100 ppm per degree, 50 mV of ground shift on the base and 100 mV on the robot. My first window of ±4.4 % was too narrow. The nearest other level is `SEAT2`'s, 1.65 V.
 
 **On a robot by mistake "base"?** Then nerv's own window (0.95 to 1.35 V, in hardware) must be dead and its CAN silent, both at once. Without nerv's window ports 5 and 6 stay off anyway.
 
@@ -44,6 +55,12 @@ All of these at the same time. One missing: no wave from that same pass on.
 - Then the wave runs again, but **the nod stays locked until a person presses the buttons.**
 - Reported to nerv in `0x016`, every 50 ms and at once on a change: locked or not, read from the memories and from the voltage behind both switches, not from what the program wanted. Plus the reason. Agreed with nerv (`6161d0c1`), with byte 0 bit 5 "I hear nerv right now", and reason 12 "the two memories differ or don't lock", which also sets bit 3.
 
+## When this chip itself is wrong (audit)
+
+- **The clock stops and the loop runs on:** then nothing would ever get old. The crystal's time is compared with the second oscillator's every 50 ms. More than 8 ms plus a twelfth apart: fault, no wave until the supply has been off. Both stopped: the count of passes ends it after 1,000, about 1 s. **So a pass has to take at least 50 µs or so even when the loop runs free,** otherwise that comes too early, which is the safe side.
+- **A converter that stopped** shows old values. The time mark comes from the finished conversion, not from the reading.
+- **"Locked" is only reported after the start test has seen voltage behind A and behind B, each alone.** Before that a 0 V there may be a dead input.
+
 ## Times
 
 | What happens | Locked after, at most **[C]** |
@@ -51,10 +68,21 @@ All of these at the same time. One missing: no wave from that same pass on.
 | "sit has begun" arrives | 21 ms: 1 ms pass, 20 ms pump |
 | nerv's message stays away, CAN pair cut | 0.32 s |
 | computer hangs | 0.32 s |
-| `U37` hangs or restarts | about 40 ms, 20 without the watchdog's part |
+| `U37` hangs or restarts | 21 ms, the pump |
+| its timer stops, or runs 30 % wrong | 82 ms, 110 |
+| both its clocks stop | 1.02 s |
+| its converter stops, or `SEAT1` leaves its window | 41 ms |
 | supply gone | at once, the memories need it too |
 
-**If 21 ms are too long for the sit:** a second path from the same pin, straight to the gate of B. To decide with the audit.
+21 ms are fine for the sit, no second path needed (audit). Times from the model, with a 1 ms pass and a 20 ms pump.
+
+## The rules in the model
+
+- Each of 21 faults at every ms of nerv's 50 ms round, robot and base: locked in time, right reason, stays locked.
+- 36,000 random events, somebody pressing the buttons all the time: never enabled longer than allowed. A timer that stops too briefly to be noticed (under about 80 ms) adds that time to the limits.
+- **Every rule taken out once, 24 in all: the tests notice 23.** The 24th ("place unknown") is covered by the seat rule as well.
+- No false lock: every fifth message lost, clocks 6 % apart, clocks wrapping around.
+- **Not in it:** the real pumps, memories and buttons, and the start test's own steps.
 
 ## Tests on the bench
 
@@ -64,7 +92,7 @@ Nod enabled and moving, motor side watched on a scope. **Each 100 times. Locked 
 2. nerv's message stays away. Then the same one repeated for ever: same sequence number, so stale.
 3. CAN pair cut, shorted, one wire open. Bus kept busy by another device.
 4. Computer hangs: loop stopped, whole system stopped, module without supply.
-5. `U37`: endless loop, **endless loop with interrupts still running, endless loop inside an interrupt,** pin stuck high and low, reset held, clock stopped, watchdog reset over and over, blank chip.
+5. `U37`: endless loop, **endless loop with interrupts still running, endless loop inside an interrupt,** pin stuck high and low, reset held, **only the timer stopped while the loop runs,** converter stopped, watchdog reset over and over, blank chip. Each measuring input held at 0 V: "locked" must never be reported.
 6. One memory held at "free" by a wire: the other one locks, fault reported.
 7. nerv restarts: new start number.
 8. Robot and base: robot without CAN, base with a nerv message, `SEAT1` at every level from 0 to 3.3 V, changing while it runs.

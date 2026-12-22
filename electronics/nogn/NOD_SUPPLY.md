@@ -95,7 +95,7 @@
 
 `U37` counts as "on a robot" unless **both** are true. The computer isn't asked.
 
-1. **`SEAT1` stands at 2.15 to 2.35 V.** On the robot it's 1.05 V: 10k on nerv, 4.7k in the head. The base gets **2.2k instead of 10k,** so 2.25 V **[C]**. `SEAT1` is on the second board already, no wire is added.
+1. **`SEAT1` stands at 1.95 to 2.55 V** (all tolerances added up in [U37_NOD_LOCK.md](U37_NOD_LOCK.md))**.** On the robot it's 1.05 V: 10k on nerv, 4.7k in the head. The base gets **2.2k instead of 10k,** so 2.25 V **[C]**. `SEAT1` is on the second board already, no wire is added.
 2. **Not one valid message from nerv** since the supply came, for 2 s.
 
 - **Read once, right after the 48 V comes, and kept until they go.** One message from nerv later: robot, at once, until the 48 V has gone. A level outside the window later: robot too.
