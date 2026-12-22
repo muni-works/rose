@@ -1,6 +1,6 @@
 # Panel power supply (on paper, 2026-12-22)
 
-**Decided (coordinator): a finished module in a metal tray.** Next to it a small protection board with crowbar and second limiter. **Its 48 V side becomes version C below, once nerv agrees** (coordinator, 2026-12-22); `panel_power.loon` still shows the older one with the voltage holder. The larger version audit had accepted before is in the history (`ec8f045c`). **Source after audit's yes, layout only once rose has fixed the place.**
+**Decided (coordinator): a finished module in a metal tray.** Next to it a small protection board with crowbar and second limiter. **Its 48 V side is version C** (coordinator, 2026-12-22; nerv agreed the same day), 33 parts here and a diode on nerv, and `panel_power.loon` shows it. **What follows about a voltage holder is the way there, no longer the design.** Open: the switch-off by heat, see below. The larger version audit had accepted before is in the history (`ec8f045c`). **Source after audit's yes, layout only once rose has fixed the place.**
 
 ## What it does
 
@@ -243,7 +243,7 @@ Temperatures are the final ones; the tray gets there within a few minutes, so 12
 
 **Draw nothing until brake and nerv have answered (coordinator).** If they can't end it, B stays, and the panel stays lit at no extra cost in parts.
 
-### Version C: take the 48 V from the pack's side of nerv's ideal diode (chosen by the coordinator, if nerv agrees)
+### Version C: take the 48 V from the pack's side of nerv's ideal diode (chosen by the coordinator, nerv agrees)
 
 `F4` hangs on `VIN` today, where the 94 V appear. `VIN_F` is the pack's side of nerv's `Q1`. In nerv's circuit `Q1` passes current from `VIN_F` to `VIN` and blocks the way back (checked by audit, and by me in nerv's source). The head's port already hangs there. **So the lasting 94 V don't get here, and the panel stays lit with its warning.**
 
@@ -284,6 +284,44 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 - **The tray still needs its metal:** about 3 K/W or better. With 5 K/W it doesn't hold.
 - The tray itself reaches 115 to 132 °C after 120 s at 0.63 A.
 - The thermal fuse on the module and the short pulse of the surge stay to be tested as before.
+
+### Switch-off by heat, so the plastic doesn't hang on the fuse or on rose's metal (*proposed, not in the source*)
+
+**No fuse alone gives real reserve.** Each has a range without any promise, and a half-shorted part can sit exactly there. By hand, at 50.4 / 58.1 V:
+
+| Fuse, stated by its sheet (read by nerv) | Worst heat that may last |
+|---|---|
+| Bel 0685F0375: holds 0.375 A for 4 h, opens within 5 s at 0.75 A | just under 0.75 A: 35 / 40 W |
+| Schurter UMT 250 3403.0161.24, 0.315 A: opens within 120 s at 0.63 A | just under 0.63 A: 29 / 34 W |
+
+**Larger tray: doesn't get there.** For 80 °C at the plastic with 5 K/W to metal it needs about 190 cm² for 15 W and about 540 cm² for 29 W. Today it's 37 cm².
+
+**Switch-off by heat: 4 parts more than C, so 38 with the diode on nerv.**
+- One P-channel transistor (100 V or more, type open) ahead of everything on this board, with two resistors at its gate. The gate's path to ground runs through **three thermal fuses in series: two in this tray, one in the module's tray.** If any of them opens, everything behind the transistor is off for good.
+- **Thermal fuse: SCHOTT SM092A,** opens at 89 to 95 °C. The one planned on the module so far (128 °C, in the limiter's gate wire) and its resistor go.
+- **Result: neither tray stays above 95 °C, so the plastic stays at about 80 °C, limit 90.** That no longer depends on the fuse, on K/W to the metal or on rose's 55 °C, only on the air (taken as 55 °C). For some seconds the tray may overshoot: bench.
+- **Insulation needed once open:** 0.12 Mohm at 58 V. The catalog's 0.2 Mohm would do, but its wording is unclear. **SCHOTT's drawing first, then build on it.**
+- A broken wire or a loose thermal fuse switches off.
+
+**The module's tray then needs hardly any metal.** Touching nothing, it's at 62 to 65 °C in 55 °C air in normal use; its thermal fuse may see 72 for good. For the case that its thermal fuse sticks, 10 K/W to any metal at 55 °C is enough: 12 W for good then give 83 °C at the plastic. Two screws to an ordinary frame part, no tab. So the module can sit away from the neck plate, and the plate's own cut-off isn't needed. Both trays need their screws to the frame anyway, so nerv notices 48 V on them.
+
+**What it doesn't close:**
+
+| Case | |
+|---|---|
+| **HIDDEN: the P-channel transistor shorted, or a gate wire touching ground,** then a half-shorted part | only the fuse is left, up to 29 to 40 W. Nothing notices it in use. A check at service is possible: open the plug of a thermal fuse, the panel has to go dark |
+| One thermal fuse stuck closed | not noticed, but covered: this tray has two, and the module's tray has the limiter's 12 W and its 10 K/W |
+| Half short ahead of the transistor: plug, cable | only the fuse |
+
+**Which fuse then: the Schurter 0.315 A, in my view.** It's rated 125 V DC, so the 95 V spike is within its rating, Bel's 63 V aren't. And it's tougher. Share of the melting value, by hand:
+
+| Event | A²s | Bel, 0.0007 | Schurter, 0.27 |
+|---|---:|---:|---:|
+| Plugging in, 100 nF ahead of the limiter | 0.00003 | 4 % | none |
+| nerv opens a short, 86 V for 10 us, through the clamp | 0.00008 | 11 % | none |
+| Planned worst, 95 V for 20 us | 0.0003 | **47 %** | 0.1 % |
+
+"Quickly at 2 A" was for the voltage holder and is no longer needed. **Open:** its breaking capacity at DC (footnote not read) and a time at 1.25 times its rating.
 
 ### Cut-off at the neck plate, 65 °C (required by the coordinator and hart, via rose, *not in the source*)
 
