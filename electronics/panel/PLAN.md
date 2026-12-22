@@ -56,7 +56,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 
 Decided: these six codes and no display. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
 
-**The long blink first** keeps the codes apart from "Stopped" (two short flashes) and "No contact" (one short flash) without having to see the colour. If several reasons apply, the lowest number shows first.
+**The long blink first** keeps the codes apart from "Stopped" (two short flashes) and "No contact" (one short flash) without having to see the colour. If several reasons apply, the panel shows the lowest number and the head gets all of them.
 
 Every state has its own pattern, so nobody has to tell colours apart. Brightness and look go to Cam as a picture.
 
@@ -128,7 +128,7 @@ Agreed with the coordinator. None of it is written yet.
 
 **Mine**
 - [ ] Button type
-- [ ] nerv's yes to the long blink before each code
+- [x] nerv's yes to the long blink before each code: red, 1 s on, 1 to 6 short blinks, 2 s pause
 - [ ] 3.3 V regulator with a current limit of at most 150 mA
 - [ ] The fan chip's highest supply voltage, and whether it pulls the bus or the fan's control wire down when it has no supply
 - [ ] Temperature sensor type, within 1 C with its lead and self-heating
