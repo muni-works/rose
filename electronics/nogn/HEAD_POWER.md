@@ -256,7 +256,11 @@ The line carries up to 2 A at 5 to 20 V.
 
 - **The head can lose power with no warning.** hart's pack opens on overcurrent, short circuit, a cell near 3.0 V, or 5 s after its firmware stops. **Software must save state as it goes, not at shutdown.**
 - **Inrush into this board:** 85 µF nominal sits behind `J12`. A sudden 12.6 V connection to discharged capacitors could peak at 55 to 140 A, above 40 A for 8 to 21 µs **[E]**. That is too close to hart's planned 40 A for 30 µs.
-- **It can also ring to 13 to 21 V [E],** ignoring the clamp `D17`. So the pack should ramp its output over about 1 ms, which cuts the inrush to about 1 A.
+- **It can also ring to 13 to 21 V [E],** ignoring the clamp `D17`. hart's pack can't ramp its output without slowing its short-circuit turn-off, so that is out.
+- **Instead, hart proposes a precharge** through about 100 Ω: 0.13 A peak, about 40 ms for 85 µF. It needs new parts on the pack.
+- **It doesn't work with this board as drawn.** `U5`, `U6` and `U7` all start at about 6.7 V **[C]**, partway through the precharge, when 100 Ω can supply only about 60 mA. They would pull the rail back down and may keep restarting.
+- **Fix needed here (not in the netlist):** hold all three off until the precharge has finished, about 100 ms after the rail appears, and reset quickly when power drops. Raising their start voltage isn't enough, because they must still run from a 9 V pack.
+- **Until both changes exist:** plug the pack in asleep, then press its button. That avoids sparking at the plug, but not the inrush, which comes when the pack's FET turns on.
 
 ## Sources
 
