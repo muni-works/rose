@@ -1,6 +1,6 @@
 # Panel power supply (on paper, 2026-12-22)
 
-**Decided (coordinator): a finished module in a metal tray.** audit agrees, but only **with a small protection board next to it** in the tray. The coordinator agrees in principle, with about 20 parts instead of 45 to 50. This is the leaner proposal; the version audit had accepted is in the history (`ec8f045c`). **No source before the coordinator's and audit's answers.** Nothing is ordered, drawn or measured. Numbers are from makers' sheets or by hand. The plan for our own board, with heat model and audit's points, is in this file's history (`0388637f`).
+**Decided (coordinator): a finished module in a metal tray.** Next to it a small protection board, **version B: with crowbar and second limiter** (coordinator, 2026-12-22). The larger version audit had accepted before is in the history (`ec8f045c`). **Source after audit's yes, layout only once rose has fixed the place.**
 
 ## What it does
 
@@ -21,10 +21,10 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 |---|---|
 | **nerv, at the tap** | `F4` 0.5 A for at least 100 V DC (part open), `R339` 10 ohm, flameproof and pulse-proof (part open) |
 | **Tray: module** | with a one-time thermal fuse on its case |
-| **Tray: protection board** | everything below, 24 parts, or 28 with a crowbar |
+| **Tray: protection board** | everything below, 32 parts |
 | **Panel's own board** | only a plug for the 5 V |
 
-## Protection board, lean version (*proposed*)
+## Protection board (decided: version B; audit still has to agree)
 
 **Rule (coordinator):** it survives any one fault, plus a protection part that had already failed unnoticed. What is tested at every start doesn't count as unnoticed.
 
@@ -35,12 +35,15 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 | **Heat link** | a one-time thermal fuse on the module's case, in the transistor's **gate wire,** plus one resistor. When it opens, the transistor switches off for good, whatever the chip does. It carries microamps at about 12 V, never the 48 V | 2 |
 | **Module input** | 2.2 uF, two bleed resistors | 3 |
 | **5 V side** | TI TPS259472L: holds the output at 5.0 to 6.1 V if the module gives more, limits at 0.51 to 0.69 A, stays off after overheating. Takes up to 23 V. One chip for cut-off and limiter, so the cable is behind it | 6 |
+| **Second 5 V chip** | the same again, in series. If one is shorted, the other still limits voltage and current | 4 |
 | **Between the two sides** | 1 Mohm, 1 nF | 2 |
-| *Crowbar, if wanted* | shorts the module's output below 23 V | *+4* |
+| **Crowbar** | shorts the module's output somewhere between 8 and 20 V, before the 5 V chips' 23 V. The module may stay shorted for good | 4 |
 
-**24 parts,** with the thermal fuse, without the plugs and what sits on nerv. Size: roughly 30 x 25 mm with both sides used, estimated.
+**32 parts,** with the thermal fuse, without the plugs and what sits on nerv. Size: roughly 30 x 25 mm with both sides used, estimated.
 
 **Test at every start, without a wire or a part:** the limiter waits about 1 s before it turns the module on. **If the panel answers nerv earlier than that, the transistor is shorted,** and nerv doesn't arm. nerv has to agree.
+
+**Why not a TPS2553-1 as the second limiter** (that would be 31 parts): it takes 7 V at most. With the first chip shorted, the crowbar would have to trip exactly between 5.5 and 7 V. With the same chip twice, anything between 8 and 20 V will do.
 
 ### Against the rule
 
@@ -53,10 +56,28 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 | Transistor shorts | found at the next start | fuse and tray until then |
 | Clamp or a part ahead of the limiter | any | fuse, tray. **Between 0.5 and 1 A the fuse may stay closed:** 25 to 50 W in one of very few parts |
 | Panel or cable, overload | none | 5 V chip, at most 0.69 A |
-| **Panel or cable, overload** | **5 V chip shorted** | **nothing: up to about 8 W in the cable or on the panel for good** |
-| **Module gives too much voltage** | **5 V chip shorted** | **nothing without a crowbar.** Panel destroyed, robot sits. What reaches nerv through `J5`: audit |
+| Panel or cable, overload | one 5 V chip shorted | the other one, at most 0.69 A |
+| Module gives too much voltage | one 5 V chip shorted | the other one, crowbar above 8 V |
+| Module gives too much voltage | crowbar dead | both 5 V chips, up to 23 V. **Above that nothing;** nobody states how high the module can go |
 
-**So the rule costs the most on the 5 V side.** To meet it fully there: crowbar (4 parts) and a second limiter (3 parts), 31 in all. **My advice: the crowbar yes, the second limiter no.** Instead the two wires of the 5 V cable each get their own second sleeve, so a single worn spot isn't a short. An overload on the panel together with a shorted chip then stays open. The coordinator decides.
+**The rule is met on paper, except for that last case above 23 V and the few parts ahead of the limiter.** The 5 V wires each get a second sleeve as well (coordinator). The 5 V minus must not touch the tray anywhere, or the two sides are no longer apart.
+
+### Does 0.17 A cover the worst real load? (asked by the coordinator)
+
+Current from the 48 V side, by hand, with 5.25 V, 80 % efficiency and 1 mA for the chip. **The lowest limit is 0.165 A.**
+
+| Panel | 45 V | 33 V, nearly empty | 27.8 V, chip switches off below |
+|---|---|---|---|
+| Both blowers running, 0.35 A | 0.05 A | 0.07 | 0.08 |
+| **Both blowers starting or stuck at once,** 0.48 A | 0.07 A | **0.10** | 0.11 |
+| The same with lights and chips at 0.12 instead of 0.07 A | 0.08 A | 0.11 | 0.13 |
+| 5 V chip at its top, 0.69 A | 0.10 A | 0.14 | 0.16 |
+
+- **Yes, even in the worst row, and there with almost no reserve only below 28 V.** With both blowers starting on a nearly empty battery about 40 % stay free.
+- **Cold doesn't change that:** each blower has its own limiter on the panel, 0.20 A at most, however stiff it is. The second one also starts about 1 s after the first.
+- **The 99 uF on the panel** are charged slowly, about 0.03 A over 20 ms.
+- **Not covered by this sum: the module's own start.** It may briefly draw more than 0.17 A. The limiter then holds the current for a few milliseconds before it switches off. Time and transistor have to be simulated, at the lowest battery voltage and in the cold, then measured.
+- Efficiency at -10 °C isn't in the maker's curves.
 
 ### The tray carries up to 12 W for good
 
@@ -70,15 +91,16 @@ Smallest tray for rose's first place (30 x 44 x 61 mm, 117 cm²), 3 mm of air to
 | 12 W | 55 °C | **100** | 77 | 71 |
 
 - **rose's limits:** ASA 70 °C for good and 80 for a minute, flame-retardant polycarbonate 90 °C for good.
-- **5 W are harmless for good if the tray is screwed to the post** with 5 K/W or better. **12 W too, if the plastic near the tray is the polycarbonate.** Without the post neither holds with ASA.
+- **Fixed conditions (coordinator): the tray is screwed to the frame post, and the plastic next to it is the flame-retardant polycarbonate.** With 5 K/W or better 5 W and 12 W are then harmless for good. Without the post neither holds with ASA.
 - 45 °C is the chest with blowers running, 55 °C is rose's sum for a robot that sits within a minute when the blowers fail.
 - The module's case gets hotter than the tray, and inside more so. The module is used up afterwards. The bench decides: no smoke, no flame.
 
 ### To check before the source
 
-- **TPS2490:** the sheet names no largest sense resistor, but no example this small a current either. Rated to 85 °C of air and 80 V lasting. **Its gate sits up to 16 V above the input, 100 V is its limit:** with the clamp at about 81 V when hot that leaves 3 V. The narrowest point of this design.
+- **TPS2490:** the sheet names no largest sense resistor, but no example this small a current either. Rated to 85 °C of air and 80 V lasting. **Its gate sits up to 16 V above the input, 100 V is its limit:** with the clamp at about 81 V when hot that leaves 3 V. The narrowest point of this design. audit judges it. If it's too thin: a gate clamp or a lower surge first, not a new design (coordinator).
 - **Need against the limit:** 0.15 A at 30 V with the 5 V chip at its top, 0.17 A lowest limit. The module's start may draw more for a moment: simulate.
 - **Heat link, candidate:** Microtemp G4, 128 °C, takes 113 °C for good (sheet read). It opens above audit's 110 ± 5. A type for lower temperatures wouldn't stand the module's permitted 105 °C. Whether its contact works at microamps isn't stated.
+- **Two 5 V chips in series** lose a little more voltage: to be added up against the 4.5 V the blowers need.
 - **5 V chip while holding the voltage down:** the blowers may see up to 6.1 V until it overheats and switches off; they're specified to 5.5. In normal use the module's 5.1 V (5.25 at most) can just touch its lowest threshold. It then only drops a little, it doesn't switch off.
 - **Not possible to read:** Analog Devices' sheets (LTC4368, LT4363), their site refuses automatic downloads.
 
@@ -98,8 +120,7 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). Panel, light
 
 ## Open
 
-- [ ] coordinator: rule on the 5 V side, crowbar and second limiter
-- [ ] audit: the lean protection board
+- [ ] audit: the protection board, version B
 - [ ] nerv: test at start by the panel's first answer
 - [ ] nerv: fuse for 100 V DC, part for `R339`, how long 64 to 94 V last with the brake board dead
 - [ ] rose: place for module and tray; plastic against the hot chest air
