@@ -4,6 +4,16 @@ Nothing here has been measured. "Expected" is calculated unless marked as a gues
 
 **Bench rule: power the board only through the keyed lead, never with loose wires on a bench supply.** Reverse polarity has no other protection.
 
+## Before first power, on every board
+
+1. **Meter in diode mode, board unpowered, nothing plugged in.** Measure each supply input to ground in both directions: 48 V (`J800`), pack (`J12` VBAT), charge contact, USB-C VBUS. Red on the supply, black on ground: no short, and no steady 0.3 to 0.8 V. Leads swapped: one diode drop is normal.
+2. If red on the supply reads like a diode, a clamp or FET is in backwards. **Don't power it.**
+3. First power on a current-limited supply, 100 mA, one input at a time, through the keyed lead.
+
+Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't see that. Each would have shorted its supply.
+
+## Tests
+
 | # | Test | Expected | Pass |
 |---|---|---|---|
 | 1 | 48 V switch: load step 15 to 76 W at 37 V input | peak 3.3 A, over 2.2 A for 0.03 ms | no trip in 100 steps |

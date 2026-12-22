@@ -220,7 +220,7 @@ Agreed by the coordinator. The coil and clamp sizes stay open until nerv sends t
 
 | Function of `U800` today | LM5069-1 |
 |---|---|
-| Reverse polarity and reverse current | **nothing lost:** `U800` only blocks them with an extra FET, and none is fitted. Today `D808` conducts if the plug is reversed. The keyed plug is the protection |
+| Reverse polarity and reverse current | **nothing lost:** `U800` only blocks them with an extra FET, and none is fitted. `D808` conducts if the plug is reversed (it was drawn backwards until 2026-12-22). The keyed plug is the protection |
 | Overheating shutdown | **lost.** Replaced by the power limit, the fault timer and a FET that survives a short |
 | Restart after a fault | latches off instead |
 | `CHUK_EN` turns it off, open wire = off | needs two small FETs on the under-voltage pin |
@@ -255,7 +255,7 @@ TI asks for at least 1.3 ×. FET limits are read off the chart by eye and rounde
 
 **Without large capacitors at the input** it still starts cleanly **[C]**: a hard plug-in at 60 V with 2 m of cable (2 µH, a guess) peaks at 69 V at the switch, or 72 V with one clamp open. A 15 to 76 W step at 38 V dips to 36.0 V behind it. The under-voltage cut therefore has to sit below 35 V.
 
-**Clamp: two SMCJ54A in parallel, if they fit.** The 51 V type would sit just under the port's steady 51.6 V. Each can take the spike alone, so one that fails open costs nothing. If only one fits, the build test must check it, and an open clamp later stays unnoticed.
+**Clamp: two SMCJ54A in parallel, if they fit,** each with its cathode (band, pad 1) on 48 V, drawn with a one-way symbol. The 51 V type would sit just under the port's steady 51.6 V. Each can take the spike alone, so one that fails open costs nothing. If only one fits, the build test must check it, and an open clamp later stays unnoticed.
 
 ### Where the FET goes
 
