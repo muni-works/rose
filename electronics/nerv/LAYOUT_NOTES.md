@@ -95,6 +95,11 @@ Parts with the charger inputs, the plugs that replace what moves out, and 15 (es
 
 **Cover in front** (rose 2026-12-22, planned, nothing made): flat sheet 0.5 to 0.8 mm, UL 94 V-0, on spacers at `H1` to `H4`, about 12 mm above the board; rim down to the board except at the plugs; openings of at most 2 mm over the input transistors and port transistors, a closable one over `J6`. Whether enough air gets through has to be measured. `H1` and `H2` must still touch the frame through their screws.
 
+**Room for the changed input breaker (2026-12-22, trial only, nothing decided):** rose can give **5 mm at the top edge** (`x` = 88.5 to 93.5, in the deeper chest only); `J13` and `J14` move with the edge, 0.25 mm to the skin is left after tolerances. Left edge 1.5 mm at most, right and bottom nothing.
+- With 5 mm more all parts have a place, with 10 and with 12 clamps and four freewheel diodes. With today's size about a dozen don't.
+- **Not usable yet:** most clamps end up 20-70 mm from `F1`/`Q1`, about 60-70 links are too long, and `Q4`, `RS14`, `U3` overlap neighbours. How far away a clamp may sit is with multisim.
+- `J1`: *proposed* to move 1 mm inward, with a notch in the board in front of it, because the battery plug is 0.4 mm too long for the chest by rose's drawing. Its 50 mm were never measured (bench test 34).
+
 **Trial placement with the seat check, port timers and `BRK_CUT` parts (2026-12-22):** all 870 parts have a place. Overlaps left: `F1`/`Q1` and `F1`/`Q2`. Still too far from their chip: `C400` (36 mm from `U12`), `C152`, `Q96`, `D216`, `R190` and the current-reading capacitors at `U7`, among others. **Room for the changed input breaker is not in it.** Not routed.
 
 **With klik gone (Cam 2026-12-22) and the proposed breaker A** (choke, fast trip, bus check, 4 clamps): all 840 parts have a place, 28 are still too far from their chip. The choke takes `C7`'s place in front. With klik on the board the 1 uH choke found none. The second ADS7128 and the air sensor fit in both cases. The processor can't move: nothing else has room for it.
