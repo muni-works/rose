@@ -44,7 +44,7 @@ Body leaning, torque 10 % above its setting (9.35 N·m), speed 10 % high (2.75 r
 | 1.10 | under 30° | 27.9, limit 28 |
 
 - **Pass limit for the real spring: 0.86 to 1.10 N·m per degree, measured on the arm's lever.** Outside that, don't fit it.
-- **Proposed: aim for 0.97 instead of 0.9.** Then ±10 % stays inside those limits.
+- **Agreed (coordinator, 2026-12-22): aim for 0.97 instead of 0.9.** Then ±10 % stays inside those limits. Which springs fit: [COMPARE.md](COMPARE.md#rules-for-drawing-c).
 
 ### Stopping on the way down
 J1 has little torque left to brake a loaded arm near level. How far it runs on from 2.5 rad/s, arm straight, including 15 ms of delay:
