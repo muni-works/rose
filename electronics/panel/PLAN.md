@@ -1,10 +1,10 @@
 # Panel board: plan
 
-**Nothing is drawn, bought or measured.** A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. Drawing starts when nerv has committed its side.
+**Nothing is drawn, bought or measured. Do not order.** A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. Drawing starts when Cam has picked the chest and nerv has drawn the panel's own converter.
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
 
-**Decided for the first mini (coordinator): two quiet 5 V blowers, Same Sky CBM-5015BF-035-293-22,** driven by this board, each with its own limiter. Planned with the maker's 0.14 A each. **nerv has to raise its limit for this board and its 5 V reserve first,** see below. "Fan" below means one of these blowers.
+**Decided for the first mini (coordinator): two quiet 5 V blowers, Same Sky CBM-5015BF-035-293-22,** driven by this board, each with its own limiter. Planned with the maker's 0.14 A each. **They don't run on today's nerv.** nerv first needs a converter only for this board, see below. "Fan" below means one of these blowers.
 
 ## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 99c75334)
 | Pin | Signal | Used here |
@@ -42,8 +42,8 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 - **nerv's limit has to go up.** Today (R263 66.5k) it limits from 0.35 A up, so one shorted blower could take this whole board down. **Proposed to nerv: 44.2k, 0.53 to 0.66 A,** about 10 % above the highest 0.48 A. Accepted by the coordinator on paper, audit checks it. nerv: right by calculation, but **not with today's converter,** so R263 stays 66.5k on today's board and the two blowers can't run on it.
   - **What the limits include:** TI's lowest and highest values over temperature and between chips, plus 1 % for the resistors.
   - **What they don't include:** the 0.07 A for lights, sounder and chips is an estimate without a tolerance. It may grow to about 0.12 A before the two limits meet. To be added up from the sheets once the lights are chosen, then measured.
-- **A second small 5 V converter on nerv, only for this board and its blowers. Decided by the coordinator, not drawn, not signed.** A short here then can't pull down the processor's 5 V. nerv plans to start it after the main 5 V. The stop contacts and the power button must not depend on it. nerv sizes it for the stronger pair if that costs at most about 30 mm² more, otherwise 0.6 A. **nerv now plans an LM5164, at least 1.04 A,** the coordinator still has to confirm it. That is 117 % above need for the quiet pair, and 17 % for the stronger one instead of the 20 % asked for.
-- **This board fits both sizes. The limits follow the blowers fitted, not the converter:**
+- **A second small 5 V converter on nerv, only for this board and its blowers. Decided by the coordinator, not drawn, not signed.** A short here then can't pull down the processor's 5 V. nerv plans to start it after the main 5 V. The stop contacts and the power button must not depend on it. **LM5164, at least 1.04 A, with its own overvoltage cut-off: confirmed by the coordinator.** That is 117 % above need for the quiet pair, and 17 % for the stronger one instead of the 20 % asked for.
+- **The limits follow the blowers fitted:**
 
 | | Quiet pair (decided) | Stronger pair (0.30 A each) |
 |---|---|---|
@@ -51,14 +51,14 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | This board, running / both limiters at work | 0.35 / 0.48 A | 0.67 / 0.89 A |
 | Converter, with 20 % reserve | at least 0.58 A | at least 1.07 A |
 | nerv's limit for this board (R263) | 44.2k, 0.53 to 0.66 A | 24.3k, 0.98 to 1.16 A, calculated, new |
-| Works on the 0.6 A converter | yes | **no** |
+| Works on the planned 1.04 A | yes | only with 17 % reserve and a second 5 V pin on J5 |
 
-  - **With the quiet pair R263 stays 44.2k on the bigger converter too.** Changing to the stronger pair means changing R263 and both limiters together.
-  - **A dead short in the cable** can draw up to R263's highest value, more than either converter size promises. Then this board loses its 5 V, nothing else does. nerv has to check that the converter survives that and comes back.
+  - Changing to the stronger pair means changing R263 and both limiters together.
+  - **A dead short in the cable** draws up to R263's highest value: 0.66 A with the quiet pair, within the converter's 1.04 A, or 1.16 A with the stronger one, which may be over it. This board loses its 5 V, nothing else does. nerv tests on the bench that the converter survives that and comes back.
   - **J5's single 5 V pin is enough for the quiet pair, not for the stronger one.** JST rates GH for 1.0 A per pin with AWG 26 wire (from distributors' data and search extracts, JST's own sheet refused the download). R263 at 24.3k lets up to 1.16 A through. A lower limit doesn't solve it: 28.7k stays under 1.0 A but may cut in at 0.83 A, below the 0.89 A needed. So the stronger pair needs a second 5 V pin.
   - **The new converter needs its own overvoltage cut-off,** like U58 on nerv's main 5 V (audit's condition; nerv plans it). Without one, a converter shorted through puts up to 58 V on this board, and from here it could reach nerv's 3.3 V over the bus wires.
   - **Wire for +5V and GND: AWG 26.** Thinner wire fits the plug, but I have no rating for it.
-  - **Cold:** a distributor lists this plug for -25 to 85 C only. The same series is planned for the stop plug J4 on nerv.
+  - **Cold:** a distributor lists this plug for -25 to 85 C. Planned for -10 C until Cam says otherwise, so it fits. If it ever gets colder than -25 C, J4 and J5 need another plug.
 - **A second light at the front** isn't in these sums.
 - **Still to be redone for the new converter:** highest voltage and start-up below. nerv sends its figures.
 
@@ -221,7 +221,8 @@ Agreed with the coordinator. None of it is written yet.
 
 - [ ] R263 for this board's limit: 44.2k with the quiet pair, 24.3k only with the stronger one. Start-up checked again
 - [x] Second converter only for this board (coordinator)
-- [ ] Its size, highest voltage in use and in a fault, current limit and start-up order
+- [x] Its size: LM5164, at least 1.04 A, own cut-off (coordinator)
+- [ ] Converter drawn, with highest voltage in use and in a fault, current limit and start-up order
 
 **From audit**
 - [x] A shorted blower, a shorted plug or a broken return wire doesn't disturb the power button, the stop contacts or the lights: true on paper **with the panel's own converter, not with today's**

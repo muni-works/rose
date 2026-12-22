@@ -7,7 +7,7 @@ For a person standing at least 1.5 m from the robot, only with the robot attache
 ## How it works
 One latching button with two separate normally-closed contacts, four wires, 5 V, about 2 mA. No chip or firmware anywhere in the button, box, cable or protection board.
 
-- **Contact 1** joins `STOP_NC` to ground. When it opens, latch 1 on nerv stops the robot at once. **A filter against brief breaks is drawn in nerv `6d532348`, not signed,** see "Filter on contact 1" below. With it, about 1.1 ms, at most 2.5 ms at 4.75 V and -10 C (calculated by audit, with 50 uA of clamp leakage). Contact 2 stays the slower one, so the worst case of the whole stop doesn't change.
+- **Contact 1** joins `STOP_NC` to ground. When it opens, latch 1 on nerv stops the robot at once. **A filter against brief breaks is drawn in nerv `6d532348` and signed by audit on paper (`11e4c4d8`, circuit and parts, not the layout),** see "Filter on contact 1" below. With it, about 1.1 ms, at most 2.5 ms at 4.75 V and -10 C (calculated by audit, with 50 uA of clamp leakage). Contact 2 stays the slower one, so the worst case of the whole stop doesn't change.
 - **Contact 2** joins `STOP2_NC` to the 5 V wire `STOP2_RET`. When it opens, latch 2 stops the robot about 5 to 8 ms later (nerv; 7 to 8 ms by audit's calculation).
 - **Releasing the button never arms anything.** That takes a new press of the power button.
 
@@ -63,14 +63,14 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 | Box resistor shorted | contact 1: may read as a shorted cable. Contact 2: not noticed. The button still works |
 | One contact welded | the other stops. Found by the press test |
 | Contact block loose | stops (IDEC) |
-| Contact 1 opens briefly (with the filter, **not signed yet**) | under 0.37 ms no stop, 0.37 to 2.5 ms depends on part and temperature, longer stops |
-| One of the two filter capacitors on nerv shorted (**not signed yet**) | filter about twice as slow, 2.2 ms, at most 5.0 ms at 4.75 V and -10 C. The stop works. May stay unnoticed; the self-test may warn. Accepted by the coordinator. Only both shorted would blind contact 1 |
-| A filter capacitor not connected (**not signed yet**) | contact 1 acts at once, the stop works |
+| Contact 1 opens briefly (with the filter, signed on paper) | under 0.37 ms no stop, 0.37 to 2.5 ms depends on part and temperature, longer stops |
+| One of the two filter capacitors on nerv shorted (signed on paper) | filter about twice as slow, 2.2 ms, at most 5.0 ms at 4.75 V and -10 C. The stop works. May stay unnoticed; the self-test may warn. Accepted by the coordinator. Only both shorted would blind contact 1 |
+| A filter capacitor not connected (signed on paper) | contact 1 acts at once, the stop works |
 | **Button jammed** | **no stop.** Pull the plug. Found by the press test |
 
 **Contact 1 and contact 2 both shorted make the button useless.** That's why the press test is required.
 
-**nerv's 5 V faults** (nerv's commit 9673b8b6, calculated, not measured). **audit has signed both sides for that commit,** the high side at 5.61 V at worst, so the 5 V no longer blocks drawing. The low side is signed for the board **without a filter on contact 1.** If the filter comes, contact 1 has to be recalculated, cold included. It's void if R90, Q7, U52, R17, R186, anything else on `STOP_NC` or `STOP_G`, or the clamps here change. The cold bench test must pass before any order. The full table is in nerv's FIRMWARE.md. **A lost 5 V stops the robot through latch 2 even with a USB cable plugged into nerv,** because contact 2 is fed ahead of the USB changeover. **Decided:** nerv refuses to arm while USB power is present. Plugged in while running: warning and controlled sit. nerv detects it with `USB_SEEN`.
+**nerv's 5 V faults** (nerv's commit 9673b8b6, calculated, not measured). **audit has signed both sides for that commit,** the high side at 5.61 V at worst, so the 5 V no longer blocks drawing. The low side was signed for the board without a filter on contact 1; **contact 1 with the filter is signed on paper in `11e4c4d8`** (circuit and parts, not the layout). It's void if R90, Q7, U52, R17, R186, anything else on `STOP_NC` or `STOP_G`, or the clamps here change. The cold bench test must pass before any order. The full table is in nerv's FIRMWARE.md. **A lost 5 V stops the robot through latch 2 even with a USB cable plugged into nerv,** because contact 2 is fed ahead of the USB changeover. **Decided:** nerv refuses to arm while USB power is present. Plugged in while running: warning and controlled sit. nerv detects it with `USB_SEEN`.
 
 The voltages above hold as long as both 5 V feeds stay between 4.75 and 5.1 V. With copper, contact 1's feed can be 0.01 V lower, which changes them by about 0.01 V. With contact 1's feed on USB at up to 5.5 V, shorted loops still give at most 0.82 V on STOP2_NC, below latch 2's 0.89 V.
 
@@ -102,7 +102,7 @@ nerv's calculation at 1 A, hot, with 10 mV taken off for copper (estimated, not 
 
 - **What fails first as the 5 V drops:** noticing a shorted R188. That's only reliable above 4.72 V on contact 2's feed, 0.08 V below its lowest value. The stop itself isn't affected.
 - **False stops from brief breaks in the plug, crimps or button:** under 0.4 ms filtered, longer ones still stop the robot. **This only holds once nerv has committed the filter and audit has read it.** Until then a break of some microseconds on contact 1 is enough. To be tested by shaking the cable.
-- **Filter on contact 1: two 680 nF in series from `STOP_G` to ground. Decided by the coordinator, drawn in nerv `6d532348` (C219, C220, placed apart and turned 90 degrees), not signed.** Audit recalculates contact 1 with it, cold included. R321 (1k) is new in the self-test path, so the test pin charges the filter with less than 5 mA. All calculated, nothing measured.
+- **Filter on contact 1: two 680 nF in series from `STOP_G` to ground. Decided by the coordinator, drawn in nerv `6d532348` (C219, C220, placed apart and turned 90 degrees), signed by audit on paper in `11e4c4d8`, circuit and parts, not the layout.** R321 (1k) is new in the self-test path, so the test pin charges the filter with less than 5 mA. All calculated, nothing measured.
   - **Ruled out: 330 nF from `STOP_G` to `+5V`.** It passes a fast rise of the 5 V on to Q7's gate, and a big enough one stops the robot by itself. That's a false stop, never a missed one. Room for a fast step: 0.46 V at 25 C, 0.34 V at 60 C, 0.26 V at 85 C.
     audit would sign only for a rise of at most 0.13 V within 10 ms. nerv calculates about 0.13 to 0.16 V for a full load release alone and has no proven number for the recovery after a dip.
   - **Without a filter,** as nerv is drawn today, a break of some microseconds on contact 1 stops the robot.
@@ -208,7 +208,9 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [x] Dividers 47k / 33k, 0.1 %: 7.2 V on a stop wire gives 2.97 V at PE9 and PE11, which survive 4.0 V
 - [x] 22 nF at PE9 and PE11 (C209, C210): keeps the short peak near 2.3 V if the fuse opens in 0.16 ms, 3.2 V at 0.5 ms
 - [x] Decision by the coordinator: filter on contact 1 as two 680 nF in series to ground
-- [ ] Filter in nerv's commit, then audit's signature on contact 1 with it, cold included. Until then audit's low-side signature only covers the board without it
+- [x] Filter in nerv's commit, and audit's signature on contact 1 with it, on paper (`11e4c4d8`)
+- [ ] Layout of the filter: checked by audit before nerv is ordered
+- [ ] Coldest use: planned for -10 C until Cam says otherwise. A distributor lists the GH plug (J4) down to -25 C
 - [x] Count of brief openings in FIRMWARE.md (9673b8b6): from three in a minute no new arming until a person confirms, *proposed by nerv*
 - [x] Commit 99c75334: contact 2 fed from `+5V_BK`, R316 50 mohm, USB detection
 - [x] Limit for the 5 V check in the press test: 4.3 V, accepted by audit
