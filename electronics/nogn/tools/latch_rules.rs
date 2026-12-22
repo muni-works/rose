@@ -352,9 +352,12 @@ impl Q15Live {
 /// If it rises by RISE_MV all the same, that came through Q1. A loose contact can't do that. Opened at once then, so V12 stays far under the over-voltage trip. Corners in tools/q1_probe_model.rs.
 /// Three closings with a rise: Shorted. After one with a rise it takes three clean ones to pass.
 /// **A clean one counts only if VWIDE is still up at the end of the watch** (audit, coordinator): that proves Q44 closed, and that nothing pulls VWIDE to ground, as Q1 and Q2 shorted together do. If it isn't: CHUK_EN open, RUN_OK empty, or a short to ground. Again after Q1_REST, FLATS times, then NoRail: a failed start that could be a loose contact.
-/// **Then the same at higher voltage** (audit, coordinator, 2026-12-22), for a short that only conducts above some 20 V: Q44 closes until VWIDE reads AIM_MV, opens, and VWIDE has to hold for the watch. In steps of AIM_MV, the last one TOP_MV under 48 V: U32 frees the converter only under 2.5 V across Q44, and both readings may be 3 % off in opposite directions. V12 rising opens it at once and counts as above.
+/// **Then in steps up to the full voltage of the neck** (audit, coordinator, 2026-12-22), for a short that only conducts at a higher voltage: Q44 closes until VWIDE reads AIM_MV more than last time, opens, and VWIDE has to hold. At the top it stays closed EXTRA ms longer each time, up to LAST: the readings can't show the last volt. **Q76 holds the converter off meanwhile,** U32's own block ends at 2.5 V across Q44.
+/// **It never waits for a voltage longer than the gate needs for it** (time of the step before, in proportion, plus LATE): a short that holds VWIDE just under the target would draw 130 W all that time. Not there in time: opened and looked at like the others.
+/// Holds: DROP_MV lost at most 3 ms after opening (a short pulls it down to where it stops conducting), and 7 % at most after the watch. V12 rising opens at once and counts as above. So Q76 open looks like Q1 shorted: the converter starts during a step. Q76 shorted: 12 V never comes. Both only mean "doesn't start".
+/// `stuck`: VWIDE doesn't sink although Q44 is open: Q44 shorted.
 /// `blind`: VWIDE reads well over 48 V, which can't be (R1145 open, audit). No proof then: NoRail, with its own text "48 V reading behind the switch is broken".
-/// Then Q44 closes for good. If VWIDE is up and V12 doesn't come within FULL, or VWIDE doesn't get there within RAIL, it opens again. So a damaged converter never draws for seconds (was 4 s, up to 160 W).
+/// Then Q76 lets go and Q44 closes for good. If V12 isn't there FULL after Q44 is surely on (`rise`, measured in the last step), it opens again: a failed start.
 pub const PULSE: u32 = 8;
 pub const RISE_MV: u32 = 300;
 pub const Q1_EMPTY_MV: u32 = 1_000; // V12 before each closing
@@ -363,22 +366,31 @@ pub const Q1_WAIT: u32 = 2_500; // V12 empties through R994 alone, 1 s at most. 
 pub const Q1_BAD: u8 = 3;
 pub const Q1_MOST: u8 = 9; // closings in one round, then Shorted: it comes and goes
 pub const WIDE_MV: u32 = 1_500; // VWIDE after the watch, at least. The slowest gate brings it to 3 V
-pub const AIM_MV: u32 = 10_000; // step of the higher questions, the first one at twice this
-pub const TOP_MV: u32 = 12_000;
+pub const FIRST_MV: u32 = 20_000; // first of the higher questions
+pub const AIM_MV: u32 = 5_000; // and from one to the next
+pub const FIRST_MS: u32 = 35; // the slowest gate is at FIRST_MV after 30. Later ones: from the time of the one before
+pub const LATE: u32 = 3; // ms
+pub const EXTRA: u32 = 4; // ms
+pub const LAST: u32 = 12; // ms. The slowest slope is 0.87 V/ms
+pub const DROP_MV: u32 = 500; // a good board loses 0.2 V in 3 ms
+pub const WIDE_LOW_MV: u32 = 10_000; // VWIDE before the first closing. It sinks through the dividers in up to 3.5 s
+pub const STUCK: u32 = 6_000;
 pub const BLIND_MV: u32 = 5_000;
 pub const Q1_REST: u32 = 1_000; // the plug may still be on its way in, and everything cools down
 pub const FLATS: u8 = 4;
-pub const FULL_MV: u32 = 4_000; // VWIDE is up when it is this close to 48 V. U32 frees the converter at 1.25 V
-pub const FULL: u32 = 20; // ms. The converter's own start takes 5
-pub const RAIL: u32 = 200; // ms. The slowest gate needs 75 at 58 V
+pub const FULL_MV: u32 = 1_200; // the highest step: VWIDE reads this close to 48 V. Both dividers 0.1 %, same chip and reference: 0.5 % apart
+pub const FULL: u32 = 12; // ms. The converter's own start takes 5
+pub const GONE12: u32 = 10; // ms
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Q1At { Due, Empty, Pulse, Watch, High, Hold, Rest, Good, Shorted, Fed, NoRail }
-pub struct Q1Probe { pub at: Q1At, t: u32, base: u32, hit: bool, bad: u8, good: u8, flat: u8, up: bool, full: u32, aim: u32, peak: u32, pub blind: bool }
+pub struct Q1Probe { pub at: Q1At, t: u32, base: u32, hit: bool, bad: u8, good: u8, flat: u8, up: bool, low: u32, aim: u32, peak: u32, extra: u32, rise: u32, first: u32, due: u32, short: bool, pub blind: bool, pub stuck: bool }
 impl Q1Probe {
-    pub fn new() -> Self { Q1Probe { at: Q1At::Due, t: 0, base: 0, hit: false, bad: 0, good: 0, flat: 0, up: false, full: 0, aim: 0, peak: 0, blind: false } }
+    pub fn new() -> Self { Q1Probe { at: Q1At::Due, t: 0, base: 0, hit: false, bad: 0, good: 0, flat: 0, up: false, low: 0, aim: 0, peak: 0, extra: 0, rise: 0, first: 0, due: 0, short: false, blind: false, stuck: false } }
     /// Has to be asked again: while RUN is low, without 48 V, or while Q44 is held open for another reason (Q15Live::busy, Chip::held). Not in the same pass as an answer.
     pub fn due(&mut self) { *self = Self::new() }
     pub fn done(&self) -> bool { self.at == Q1At::Good }
+    /// Pin WB_HOLD, Q76: the converter is held off. High without a program too.
+    pub fn hold_wb(&self) -> bool { self.at != Q1At::Good }
     /// The start waits for it, and 48 V counts as untested.
     pub fn busy(&self) -> bool { matches!(self.at, Q1At::Empty | Q1At::Pulse | Q1At::Watch | Q1At::High | Q1At::Hold | Q1At::Rest) }
     /// Every ms. `can`: 48 V is surely there, Starter::ready, not Q15Live::busy, not Chip::held. **Not hold48:** the short hold waits for this very answer. `v48_mv`, `wide_mv`: 48 V before and VWIDE behind Q44.
@@ -386,43 +398,59 @@ impl Q1Probe {
     /// Shorted: write Note::Short, then Chip::stored_q1. NoRail: Chip::no_rail. Fed: with a pack Chip::q3_fault, without one Chip::switch_fault.
     pub fn ms(&mut self, can: bool, v12_mv: u32, v48_mv: u32, wide_mv: u32) -> bool {
         self.t += 1; let was = self.at; let up = v12_mv >= self.base + RISE_MV;
-        if was == Q1At::Good && !self.up { self.up = v12_mv >= V12_CAME_MV; self.full = if wide_mv + FULL_MV >= v48_mv { self.full + 1 } else { 0 } }
+        if was == Q1At::Good && !self.up { self.up = v12_mv >= V12_CAME_MV } self.low = if was == Q1At::Good && self.up && v12_mv < V12_CAME_MV { self.low + 1 } else { 0 };
         self.at = match was {
             Q1At::Shorted | Q1At::Fed | Q1At::NoRail => was,
+            Q1At::Good if self.up && self.low >= GONE12 => { self.up = false; Q1At::Due } // was up and is gone with 48 V there: open and ask again, with a pack too. A short of 26 ohm drew 130 W until DIP_START
             Q1At::Good if self.up => was,
             _ if !can => Q1At::Due, // not counted, what was found before stays
-            Q1At::Good if self.full >= FULL => Q1At::NoRail,
-            Q1At::Good if self.t >= RAIL => self.again(),
+            Q1At::Good if self.t >= self.rise + FULL => Q1At::NoRail,
             Q1At::Due => Q1At::Empty,
-            Q1At::Empty if v12_mv < Q1_EMPTY_MV && self.t >= 10 => { self.base = v12_mv; self.hit = false; Q1At::Pulse }
-            Q1At::Empty if self.t >= Q1_WAIT => Q1At::Fed,
+            Q1At::Empty if v12_mv < Q1_EMPTY_MV && wide_mv < WIDE_LOW_MV && self.t >= 10 => { self.base = v12_mv; self.hit = false; Q1At::Pulse }
+            Q1At::Empty if self.t >= Q1_WAIT && v12_mv >= Q1_EMPTY_MV => Q1At::Fed,
+            Q1At::Empty if self.t >= STUCK => { self.stuck = true; Q1At::NoRail }
             Q1At::Pulse if up => { self.hit = true; Q1At::Watch }
             Q1At::Pulse if self.t >= PULSE => Q1At::Watch,
             Q1At::Watch => { self.hit |= up; if self.t < Q1_WATCH { was } else if !self.hit && wide_mv > v48_mv + BLIND_MV { self.blind = true; Q1At::NoRail } else if !self.hit && wide_mv < WIDE_MV { self.again() } else {
                 if self.hit { self.bad += 1; self.good = 0 } else { self.good += 1 }
-                if self.bad >= Q1_BAD || self.bad + self.good >= Q1_MOST { Q1At::Shorted } else if !self.hit && (self.bad == 0 || self.good >= Q1_BAD) { self.aim = AIM_MV; self.higher(v48_mv) } else { Q1At::Empty } } }
+                if self.bad >= Q1_BAD || self.bad + self.good >= Q1_MOST { Q1At::Shorted } else if !self.hit && (self.bad == 0 || self.good >= Q1_BAD) { self.aim = 0; self.extra = 0; self.higher(v48_mv) } else { Q1At::Empty } } }
             Q1At::High if up => { self.hit = true; Q1At::Watch }
-            Q1At::High if wide_mv >= self.aim => { self.peak = wide_mv; Q1At::Hold }
-            Q1At::High if self.t >= RAIL => self.once(),
+            Q1At::High if self.extra == 0 && wide_mv >= self.aim => { self.peak = wide_mv; self.first = self.t; Q1At::Hold }
+            Q1At::High if self.extra > 0 && self.t >= self.first + self.extra => { self.peak = wide_mv; self.rise = self.t; Q1At::Hold }
+            Q1At::High if self.extra == 0 && self.t >= self.due => { self.peak = wide_mv; self.first = self.t; self.short = true; Q1At::Hold }
             Q1At::Hold if up => { self.hit = true; Q1At::Watch }
-            Q1At::Hold if self.t >= Q1_WATCH => if wide_mv + 500 < self.peak / 100 * 93 { self.once() } else { self.higher(v48_mv) }, // a good one loses 4.3 % at most
+            Q1At::Hold if self.t < 3 => { self.peak = self.peak.max(wide_mv); was }
+            Q1At::Hold if self.t == 3 && wide_mv + DROP_MV < self.peak => self.once(),
+            Q1At::Hold if self.t >= Q1_WATCH => if wide_mv + 500 < self.peak / 100 * 93 { self.once() } else if self.short { self.once() } else { self.higher(v48_mv) }, // held, but never got there: U32's timer may have opened before. A good one loses 4.3 % at most
             Q1At::Rest if self.t >= Q1_REST => Q1At::Empty,
             x => x };
-        if self.at != was { self.t = 0; self.full = 0 }
+        if self.at != was { self.t = 0 }
         matches!(self.at, Q1At::Pulse | Q1At::High | Q1At::Good) }
     /// The next higher question, or Good after the highest.
-    fn higher(&mut self, v48_mv: u32) -> Q1At { let top = v48_mv.saturating_sub(TOP_MV); if self.aim >= top && self.aim > AIM_MV { Q1At::Good } else { self.aim = (self.aim + AIM_MV).min(top.max(AIM_MV + 1)); Q1At::High } }
+    fn higher(&mut self, v48_mv: u32) -> Q1At { let top = v48_mv.saturating_sub(FULL_MV).max(FIRST_MV);
+        if self.aim == 0 { self.aim = FIRST_MV; self.due = FIRST_MS } else if self.aim < top && self.extra == 0 { let a = (self.aim + AIM_MV).min(top); self.due = self.first * a / self.aim + LATE; self.aim = a; self.short = false } else if self.extra < LAST { self.extra += EXTRA } else { return Q1At::Good } Q1At::High }
     /// At the higher voltages one repeat only: each heats the short again.
     fn once(&mut self) -> Q1At { self.flat = self.flat.max(FLATS - 2); self.again() }
     fn again(&mut self) -> Q1At { self.flat += 1; if self.flat >= FLATS { Q1At::NoRail } else { Q1At::Rest } }
 }
 
-/// The pin SW_HOLD, every ms. `close`: what Q1Probe::ms returned in this pass.
-pub fn sw_hold(c: &Chip, q: &Q1Probe, close: bool) -> bool { !close || c.held() || (q.done() && c.hold48()) }
+/// The pin SW_HOLD, every ms. The short hold waited for this answer: until Chip::step has seen it, up to STEP later, it mustn't eat up the time V12 has to come in. `close`: what Q1Probe::ms returned in this pass.
+pub fn sw_hold(c: &Chip, q: &Q1Probe, close: bool) -> bool { !close || c.held() || (q.up && c.hold48()) }
+
+/// Loose contact or fault? (coordinator, 2026-12-22) `en`: the plug's enable contact is closed, read on PA8. **Everywhere in these rules 48 V counts as "there" only with `en`,** and the lowest sample is 0 without it. So a contact that opens isn't a failed start. 48 V steady and nothing behind Q44: counts. Unclear: counts.
+/// Without a pack a start waits until this is true (put its opposite into `weak48`): no drop, no jump and `en` for CALM.
+pub const CALM: u32 = 3_000;
+pub const JUMP_MV: u32 = 3_000;
+#[derive(Default)]
+pub struct Calm { t: u32, last: u32 }
+impl Calm {
+    /// Every STEP: lowest fast sample of 48 V in it.
+    pub fn step(&mut self, low48_mv: u32, en: bool) -> bool { let ok = en && low48_mv >= STEADY_MV && low48_mv.abs_diff(self.last) < JUMP_MV; self.last = low48_mv; self.t = if ok { (self.t + STEP).min(CALM) } else { 0 }; self.t >= CALM }
+}
 
 /// Failed starts without a pack (coordinator, audit, 2026-12-22). A converter that works for a few seconds can put up to 150 W into one damaged spot, and after 13 s without 48 V the memory is gone. So the count is in flash.
 /// Counted: V12 had come up and the rail went, or V12 never came for DIP_START (NoRail: a damaged converter can draw up to 150 W that long, audit), while 48 V stood over STEADY_MV without a gap from CLEAN before the stop to CLEAN after it. So pulling the plug isn't counted: 48 V falls first or within CLEAN.
-/// An open CHUK_EN looks like NoRail and counts too, a good run takes it back. A healthy head on an almost empty robot isn't counted: it doesn't start under START48_MV, and after a dip under STEADY_MV nothing counts until 48 V was over V48_MV again.
+/// An open CHUK_EN is seen on its own pin and doesn't count, see Calm. A healthy head on an almost empty robot isn't counted: it doesn't start under START48_MV, and after a dip under STEADY_MV nothing counts until 48 V was over V48_MV again.
 /// **Written before Q44 closes** (coordinator: a reset must not give new tries): Try first, then Failed or Void. A Try still open after a reset counts as failed, see Log::ops. Without a readable Try Q44 stays open, see Log::trying.
 /// Cleared under STARTS by PROOF of running on 48 V: that is the converter's proof, and it takes back a contact flicker the reading didn't see. At STARTS only by service, somebody has to look at the board. The pack's button clears nothing here.
 /// **Three since 2026-12-22.** The coordinator allowed ten only if the short that conducts above about 20 V and Q44's safe area are shown harmless. The first isn't (audit). Everything takes the number from here.

@@ -38,7 +38,7 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 - **The same with a pack in** (audit, `cases3.rs`): the pack keeps the module alive, so the rule above never saw it, 1,088 closings of `Q44` an hour. Now `U36` also measures `V12`. Three returns of 48 V without `V12`, or 4 s of 48 V without it: **only the 48 V switch is held open, the head runs on from its pack** and says "48 V is there, but no 12 V. Running on the battery". At most 3 closings in the model over 42 patterns, 4 in the audit's cases, which also count the first one. **A converter that starts and fails again** (audit, `cases4.rs`) counts too: three losses of `V12` with 48 V there, cleared after 60 s of good `V12`. Restarts shorter than 0.3 s with 48 V steady add up to the same 4 s without `V12`. **If 12 V had been up before, only the pack's button ends it** (2026-12-22, it may be a shorted `Q1`), otherwise also 10 s without 48 V. It survives a reset of the chip. **48 V away for more than 10 s is a person, but ten times an hour at most** (coordinator): after the tenth, the next gap holds the 48 V switch open, the head runs on its pack and says "48 V came and went ten times in an hour". Every such return counts, with a good converter too. **A converter that runs for over a minute and then fails while the plug stays in** counts in the same ten (coordinator, 2026-12-22): 9 new starts in an hour at most in the model, then 48 V is held open. Without a pack its first failure already ends in off, until the plug was out for 10 s, and counts as a failed start, next point. Only the pack's button ends it, not time and not a longer gap. The count is in the memory that survives a reset, and then all ten count as just now. It's gone once both supplies are gone long enough, but then the pack was off as well. The head has to show **"press the button on the pack"** (nerv: otherwise nobody knows why the robot won't walk). Without a pack: next point.
 - **Without a pack: three failed starts, then off** (coordinator, audit, 2026-12-22). A converter that works for 2 s and fails can put up to 150 W into one damaged spot. Without this rule that came back up to 298 times an hour, because the memory is lost after 13 s. So the count is in the chip's flash (`Starts`, `Log` in `tools/latch_rules.rs`). In the model such a head stops for good after three.
   - **Counted:** the rail went after `V12` had come up, or `V12` never came for 4 s. The second case matters because a damaged converter can draw 105 to 150 W for those 4 s without delivering anything (audit). 48 V has to stay over 29.8 V without a gap from 0.5 s before the stop to 0.5 s after it: `U32` never switches off above 28.9 V, so `Q44` was on for sure. Heat, fan and shutdown requests don't count.
-  - **A healthy head isn't counted:** pulling the plug takes 48 V away first or within 0.5 s. The model pulls it at every 50 ms of a start, with the enable contact opening up to 0.4 s earlier, put back or not. And 4,787 starts in a day, none counted. **Two exceptions:** a contact break too short for the 48 V reading (0.25 ms), and an open `CHUK_EN`, for example a plug left half out. Each counts once. It takes three without six good minutes in between to stop a head.
+  - **A healthy head isn't counted:** pulling the plug takes 48 V away first or within 0.5 s. The model pulls it at every 50 ms of a start, with the enable contact opening up to 0.4 s earlier, put back or not. And 4,787 starts in a day, none counted. **Two exceptions:** a contact break too short for the 48 V reading (0.25 ms), and `U36` losing its supply in the middle of a start. Each counts once. It takes three without six good minutes in between to stop a head.
   - **This relies on nerv** (agreed 2026-12-22): `HEAD_EN` goes high before or together with port 5, and port 5 goes off if it has to stay low for more than 3 s. No restart pulse under 41 V at port 5. Each pulse onto a broken head counts too, at most one per event.
   - **Almost empty robot:** without a pack the head starts only from 40 V up, 3.33 V per cell. Below that it waits and nothing is counted, so a healthy head isn't locked out. It says "robot battery too low to start the head without its own pack". Once running it may go lower. After a dip under 29.8 V nothing counts until 48 V was over 32 V again, because `U32` may not switch on in between. If the rail is missing for 4 s there, the head switches off uncounted.
   - **Cleared by a person: the pack's button, or service without a pack** (below). After the tenth nothing else helps, not time, not unplugging. Under ten, six minutes of running on 48 V clear it too. Failures further apart than that are fewer than ten an hour anyway (audit). It is the converter's proof that it works, and it takes the two exceptions back.
@@ -61,14 +61,14 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 - **How:** `U36` closes `Q44` for 8 ms at most and opens it again. `C905` makes its gate rise slowly, so `VWIDE` gets to 20 V at most and `U32` still blocks the converter: 12.5 V are left across `Q44`, under 2.5 V would be needed **[C]**. With a good `Q1` `V12` stays down. If it rises by 0.3 V, that came through `Q1`. A loose contact can't do that.
 - **Three closings with a rise, all in the first start: blocked and stored,** with a pack or without. That takes 1.5 s at most. After one with a rise it takes three clean ones in a row to pass.
 - **Harmless:** `Q44` opens as soon as `V12` moves, so `V12` reaches 5.4 V at most, where the latch trips at 13.27. `Q44` takes 45 mJ at most per closing, a whole start onto the short took 49 to 97 **[C]**. The converter never runs onto the short.
-- **Every tolerance corner in `tools/q1_probe_model.rs`,** 576 of them, TI's limits for gate current and threshold: found in all of them up to 1 kΩ, with three to five closings. A good `Q1` always passes at the first closing. Costs a good start 0.4 s with the steps below.
+- **Every tolerance corner in `tools/q1_probe_model.rs`,** 576 of them, TI's limits for gate current and threshold: found in all of them up to 1 kΩ, with three to five closings. A good `Q1` always passes at the first closing. The whole question costs a good start about 1.2 s.
 - **When:** at every start once `RUN_OK` is full, and with a pack after each `Q15` test. `SW_HOLD` stays high until the answer is there.
 - **A clean answer needs proof that `Q44` really closed** (audit's hole, closed 2026-12-22): `U36` now reads `VWIDE` too (`R1143` to `R1145`, `C999`). 40 ms after the closing it still has to be at 1.5 V, a good board has 3.0 V or more **[C]**. If not, the closing doesn't count: again after 1 s, four in all, then a failed start. In the model `CHUK_EN` came at any millisecond of the question with `Q1` shorted, 2,972 cases: three short closings at most, never fully on.
 - **`VWIDE` reading over 5 V above the 48 V counts as broken** (`R1145` open, audit): no proof, own text, a failed start.
-- **After "good" the converter has 20 ms to lift `V12` to 3 V,** counted from `VWIDE` within 4 V of 48 V. Before, it was up to 4 s. If `VWIDE` doesn't come up within 200 ms, it asks again.
+- **After "good" the converter has 12 ms to lift `V12` to 3 V,** counted from when `Q44` is surely on, known from the last step. Before, it was up to 4 s.
 - **`Q1` and `Q2` both shorted** look the same as a `Q44` that didn't close: `VWIDE` is empty. See below.
-- **Not seen:** a `Q1` that breaks between "good" and the full closing, and one that only conducts above some 20 V. Then the limits below and the over-voltage trip act.
-- **`C905` open looks like a shorted `Q1`:** `Q44` closes too fast. So the service text says "`Q1`, `U3` or `C905`".
+- **Not seen:** a `Q1` that breaks between "good" and the full closing, and one that only conducts within the last half volt under the neck voltage. Then the limits below and the over-voltage trip act.
+- **`C905` open looks like a shorted `Q1`:** `Q44` closes too fast. So the service text says "`Q1`, `U3`, `C905` or `Q76`".
 
 **One failed start with `Q1` and `Q2` both shorted, 58 V (coordinator's question):** all tolerance corners in `tools/q1_probe_model.rs`, four closings, 1 s apart. **[C], nothing measured, `Q44`'s safe area read by the audit, see below, not run by multisim yet.**
 
@@ -83,47 +83,62 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 - **Cold again before the next one:** a start puts 0.75 J at most into both together. Over the shortest pause, 5 s, that's 0.15 W on average, a few degrees. Three starts: under 2.5 J.
 - **Refused up to 5 kΩ in every corner tried,** since the question goes up in steps.
 - **Before this change it was not harmless:** a short of some 21 to 26 Ω drew up to 160 W for 4 s without reaching `U32`'s limit.
-- **Still open:** a double short that only conducts at a higher voltage, from about 38 V up: 3 to 5.5 J. **Not shown to be harmless.** See "The open case" below.
+- **Still open:** a double short that only conducts within the last half volt under the neck voltage: 2 J. **Not shown to be harmless.** See "The open case" below.
 
 ### The open case: a double short that only conducts above some 20 V
 
 **Three failed starts, not ten, since 2026-12-22.** The coordinator allowed ten as provisional: "until audit and multisim have checked the short that only conducts above about 20 V and `Q44`'s safe area. If either isn't shown harmless, it goes back to 3." audit has checked the first and doesn't accept it as harmless. The number is one named value, `STARTS` in `tools/latch_rules.rs`. **The price:** a neck contact that is loose for half a minute can lock a healthy head until service has looked at it.
 
-**In the rules now: the question in steps** (audit's idea, no new part). After the clean 8 ms pulse `Q44` closes until `VWIDE` reads 20 V, then 30 V and so on, the last time 12 V under the 48 V. Each time it opens, and `VWIDE` has to hold for 40 ms. One repeat, then a failed start. audit proposed 8 V under: with both readings 3 % off in opposite directions that is too close to the 2.5 V where `U32` lets the converter go. With 12 V at least 6.5 V are left **[C]**. Costs a good start 0.4 s in all.
+**Now the question goes in steps up to the full voltage of the neck** (audit's idea, coordinator's yes to one more FET, 2026-12-22). After the clean 8 ms pulse `Q44` closes until `VWIDE` is at 20 V, then 25, 30 and so on up to the neck voltage, at the top three times more, 4, 8 and 12 ms longer. Each time it opens, and `VWIDE` has to hold: 0.5 V lost at most after 3 ms, 7 % after 40 ms. One repeat, then a failed start.
 
-Whole start at 48 and 58 V, 12 V never comes, `tools/q1_probe_model.rs`, a thinned set of corners **[C]**:
+- **`Q76` holds the converter off meanwhile** (`WB_HOLD`, PA7). `U32`'s own block ends at 2.5 V across `Q44`.
+- **It never waits for a voltage longer than the gate needs.** Without that a short that holds `VWIDE` just under the target drew up to 35 J in the model.
+- **The dividers for 48 V and `VWIDE` are both 0.1 %,** so the two readings are about 0.5 % apart **[C]**.
+- **12 V gone while 48 V is there:** after 10 ms `Q44` opens and the question starts again, with a pack too. Before, a 26 Ω short that came up while running drew 130 W for up to 4 s, about 520 J.
+- Costs a good start about 1.2 s. If `VWIDE` is still charged, up to 3.5 s more.
+
+Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V never comes, a thinned set of corners **[C]**:
 
 | The short conducts above | Found before the full closing | Heat in the short, worst | Highest power |
 |---|---|---|---|
-| 10 to 26 V | always | 0.3 J | 49 W |
-| 30 to 34 V | always | 0.8 J | 90 W |
-| 38 V | 133 of 216 | 4.5 J | 122 W |
-| 42 to 45 V | 104 of 216, only with 58 V on the neck | 3.1 J | 123 W |
-| 48 V | 42 of 104 | **5.5 J** | 144 W |
-| 51 to 54 V | never | 3.7 J | 143 W |
+| 10 to 26 V | always | 0.16 J | 42 W |
+| 30 to 45 V | always | 0.6 J | 109 W |
+| 48 to 59.5 V | always | 0.6 J | 128 W |
+| 60.5 V, half a volt under the neck's | 83 of 104 | **2.0 J** | 37 W |
 
-**So the steps alone don't close it. audit doesn't accept the rest as harmless, and I don't either.** Other ways:
+**What's left:** a short that starts to conduct within the last half volt under the neck voltage of that moment.
 
-- **20 ms cut shorter:** most of the heat comes while the voltage is still rising. By a rough sum 10 ms instead of 20 saves about a quarter.
-- **Lower limit at `U32`:** hardly helps. The head needs up to 1.6 A at 48 V, the short draws 2 to 2.8 A.
-- **What would close it, proposed, not drawn:** a FET on `WB_UVLO` from a free pin of `U36` (PA7, PA8 or PA13) that holds the converter off by itself. Then the steps can go up to the full voltage. By a rough sum about 0.6 J is left. If that FET is stuck on, the converter never starts. If it's open, a good `Q1` could look shorted, so it needs a test of its own.
+**`Q76` itself broken:**
 
-**`Q44`'s safe area, read by the audit:** 28 W at 58 V is 0.48 A. TI's typical curve gives about 0.57 A for 10 ms at a case of 85 °C, so **about 1.2 times.** Condition: no closing with the board over 85 °C at `Q44`. multisim runs the 15 Ω case hot.
+- **Shorted,** or no signal: the converter never starts. Noticed at the next start, "doesn't start".
+- **Open:** the converter starts during a step, `V12` moves, `Q44` opens at once, `V12` 6.2 V at most in the model. Three times, then blocked like a shorted `Q1`. The service text names it too.
+- `WB_HOLD` stuck low is the same as open. Stuck high is the same as shorted.
+
+**`Q44`'s safe area, read by the audit:** 28 W at 58 V is 0.48 A. TI's typical curve gives about 0.57 A for 10 ms at a case of 85 °C, so **about 1.2 times.** Condition: no closing with the board over 85 °C at `Q44`. multisim runs the 15 Ω case hot. The steps are new since then, audit hasn't read them.
 
 **What's near these parts if one burns through:**
 
-- **`Q1` and `Q2`** sit on the back of the board (x 23.5, y 30 and 34.6), towards the neck motor. **`Q44` has no place yet.** The new parts aren't placed, and the head's look is still open.
-- **So there is no distance to the cells or to plastic yet.** hart plans a closed wall between cells and boards, steel towards the cells, mineral towards the board. The shell is PA12, which burns.
-- **To be set before the board is placed (proposal):** nothing of plastic and no cable over `Q1`, `Q2` and `Q44`, and their distance to shell and cell wall written down here. skul and hart have to give the figures.
+- **`Q1` and `Q2`** sit on the back of the board (x 23.5, y 30 and 34.6), 14.6 mm in front of the neck motor's metal case (skul, layout being redone). `Q44` goes on the back too, on the same level or lower, away from the cells, not opposite a cell's end (skul, hart), 12 mm or more from `Q1`. The SSD lies on the same side near `Q1` and `Q2`. **That has to be solved in the new placement.**
+- **Plan with 130 J:** 130 W until nerv cuts, 1 s at most. hart needs that: after 10 s the heat could warm a cell by up to 33 °C.
+- **With nothing in between:** no plastic, cable or cell within 20 mm if the heat goes evenly to all sides, **27 mm straight in front of the parts.** 20 mm doesn't fit (skul).
+- **So a wall:** 9 mm of space from the parts, 2 mm mineral board towards them, 0.5 mm stainless steel, then 3 mm of air to the cells (hart, `battery/HEAD_LFP.md`, section 4). No seam or hole in front of the three parts.
+- **How hot the steel gets [C]:** without the mineral board 135 °C more at 9 mm if the heat goes evenly, about 270 °C straight in front. At 5 mm 430 °C or more. My first figures, 70 and 215 °C, were averages over a large patch and too low (found by hart).
+- **Not in these figures:** a jet of sparks or molten metal onto one spot, and burning board material. **Only a test can show that.**
 
 **If `Q44` itself is shorted, only nerv can cut the 48 V.**
 
 - nerv's port 5 is planned to trip at 3.45 to 3.9 A after 0.14 s or more, faster at about 8 A (proposed by nerv, not tested).
-- **A short that draws less isn't cut by anything:** 26 Ω draw 2.2 A at 58 V, about 130 W, for as long as the neck is live. **That is a real gap.** It takes three broken parts, but a burning `Q1` could take `Q44` with it.
+- **A short that draws less isn't cut by anything:** 26 Ω draw 2.2 A at 58 V, about 130 W, for as long as the neck is live. **That is a real gap** until nerv's rules are written and tested. It takes three broken parts, but a burning `Q1` could take `Q44` with it.
 - `Q44` stuck on is found at every start (trip test) and stops the start. Nothing on this board can then take the voltage away.
-- **Proposal, not drawn:** `U36` now sees `VWIDE`. If it stays up while `Q44` should be open, `U36` pulls `SEAT1` to ground through a FET. nerv is to switch off on that within its gas rule anyway. It works without 12 V, because `U36` lives on the 48 V side.
+- **First line, no part here (nerv, on paper, two rules in its program):** over 90 W for 50 ms, or more than 0.3 A while the head reports "48 V held off" or says nothing at all: port 5 off, and it stays off. nerv measures both itself, so it doesn't matter whether our 3.3 V is there.
+- **Not enough alone:** both are one program in one processor. A lower fixed limit in hardware can't tell the fault from a healthy head: 2.2 A is what a head draws at 33 V.
+- **Second line, wanted by the coordinator, not drawn:** pull `SEAT1` to ground, in hardware. nerv answered two things that need a decision first: **the neck motors go limp with it** (port 6), and **port 5 comes back as soon as `SEAT1` is let go.** What it would have to look like:
+  - Supplied from the 48 V in front of `Q44`, so it works without 12 V, 3.3 V and `U36`.
+  - Acts when nerv wants the head on, `U32` is told to be off, and `VWIDE` doesn't fall 6 V below the neck voltage. That for 0.5 to 0.9 s. On a normal switch-off `VWIDE` has fallen that far after 0.41 s at the latest (33 V, 19 µF) **[C]**.
+  - Possible false alarms: a broken part in this circuit itself, or `VWIDE` fed from somewhere. Not counted out yet.
+- **Test at every start** (nerv agrees): nerv switches port 5 off, sees it fall under 10 V, the head confirms. It has to come before the computer starts, because a head without a pack loses its supply.
 
-**Blocked means:** `Q44` stays open. With a pack the head runs on from it, says "`Q1`, `U3` or `C905`, service needed" and can't charge. Without one it's off. **Nothing a user can do ends it:** not the button, not the plug, not time, not a power cut (300,000 events in the model, a third cut in the middle).
+**Blocked means:** `Q44` stays open. With a pack the head runs on from it, says "`Q1`, `U3`, `C905` or `Q76`, service needed" and can't charge. Without one it's off. **Nothing a user can do ends it:** not the button, not the plug, not time, not a power cut (300,000 events in the model, a third cut in the middle).
 
 **Service clears it without a pack,** in this order: head off its neck and pack, `Q1`, `U3` and `C905` checked, ohms measured from `VWIDE` to `WB_SW`. 10 kΩ or more: write that figure with a programmer on `TP1` to `TP3` (`Log::service`). Less isn't accepted, and nothing is written if nothing is blocked. The next start asks again by itself, so a wrong figure only leads to the next block. The same step ends the three failed starts. The programmer's tool isn't written.
 
@@ -134,6 +149,11 @@ Whole start at 48 and 58 V, 12 V never comes, `tools/q1_probe_model.rs`, a thinn
 - **A reset or power cut gives no new tries** (coordinator, 2026-12-22). `U36` writes "try" to its flash before `Q44` closes, then "failed" or "worked". A try left open by a reset counts as failed. If the entry can't be read back, `Q44` stays open. In the model: chip reset at any moment of every start, memory lost, pause skipped, three starts at most. With the rule taken out the same test fails.
 - **After the last one only service unlocks it,** with a pack too: the head then runs on its pack and can't charge. The pack's button clears nothing here any more.
 - **Before the last one,** six minutes of good running on 48 V clear the count.
+- **A loose contact doesn't use them up** (coordinator, 2026-12-22):
+  - `U36` reads the plug's enable contact on a pin of its own (PA8, `R1150`). Open, or 48 V under 29.8 V, within half a second of the failure: the contact, not counted.
+  - After any drop, any jump of over 3 V or an open enable contact, a head without a pack waits until the supply has been steady for **3 s.** That goes for every plugging in as well.
+  - Supply steady and nothing holds behind the switch: counted. Unclear, such as a break too short to read: counted.
+- **What the user has to know after the lock:** with a pack the head says it. Without one it can't speak, and nerv has only a printed label with seven codes. Proposed for the head's code: "Head doesn't start. Look at the yellow light at the back of the head. One flash: push the neck plug in firmly and wait. Two or four: it needs service." kore decides whether it fits.
 - **A pulled plug isn't counted,** except when `U36` itself loses its supply or resets in the middle of a start.
 
 ### The pack's button
@@ -757,7 +777,7 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 
 ### The chip as drawn
 
-`U36`, **MSPM0L1306SRHBR since 2026-12-22,** 32 pins, 5 × 5 mm, for the reading of `VWIDE`. Every signal stays on its port. Only `TRIP_OK` moved from PA21 to PA12, turned round by `Q75`. **Pins checked by the audit against TI's SLASEX0D, figure 6-2. Land pattern `RHB0032E` from KiCad, unchanged, checked by kore:** pads 0.875 mm long instead of TI's 0.6, so 2.875 mm from the centre stay free, and no track in the 0.275 mm between pads and ground pad. Our own vias there have to be filled, plugged or tented under paste. The 28-pin version was checked. PA7, PA8 and PA13 are free, none of them can measure.
+`U36`, **MSPM0L1306SRHBR since 2026-12-22,** 32 pins, 5 × 5 mm, for the reading of `VWIDE`. Every signal stays on its port. Only `TRIP_OK` moved from PA21 to PA12, turned round by `Q75`. **Pins checked by the audit against TI's SLASEX0D, figure 6-2. Land pattern `RHB0032E` from KiCad, unchanged, checked by kore:** pads 0.875 mm long instead of TI's 0.6, so 2.875 mm from the centre stay free, and no track in the 0.275 mm between pads and ground pad. Our own vias there have to be filled, plugged or tented under paste. The 28-pin version was checked. PA13 is free, it can't measure.
 
 | Pin | Net | Use | Held without a program by |
 |---|---|---|---|
@@ -779,6 +799,8 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 | 14 PA10, 13 PA9 | `OV_TEST`, `OV_CLEAR` | test of the over-voltage trip; `OV_TEST` also tests `Q15` when 48 V comes back, through `D55` | open: `D51`, `R1053` and `R1040`, no effect |
 | 2 PA1, 7 PA3, 9 PA5 | `L_HDQ`, `CHG_FLOW_N`, `CHG2_ON` | second charging stop, `HEAD_POWER.md` | `R1063` low: no charging |
 | 25 PA21 | `VWIDE` | measured | divider |
+| 11 PA7 | `WB_HOLD` | holds the 12 V converter off, through `Q76` | `R1149` high: no 12 V |
+| 12 PA8 | `L_EN` | enable contact at the plug | `R806` low: contact open |
 | 16 PA12 | `L_TRIP_N` | go-ahead for the over-voltage test, upside down | `R1146` high: no test |
 | 18 PA14 | `SW_HOLD` | opens only the 48 V switch, through `Q66` | `R1036` low: not held, but then there is no `RUN` either |
 

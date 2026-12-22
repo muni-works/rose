@@ -100,8 +100,12 @@
   #["20" "VWIDE" "1" "WB_UVLO" "2" "WB_RT" "3" "WB_SS" "4" "WB_COMP" "5" "WB_FB" "8" "GND"
     "17" "WB_BST" "18" "WB_HO" "19" "WB_SW" "13" "WB_LO" "11" "WB_ILIM" "14" "WB_VCC" "10" "DOCK_PGOOD"
     "6" "GND" "12" "GND" "21" "GND"]]
-[part "R10" "Device:R" "100k" R0603
-  #["1" "VWIDE" "2" "WB_UVLO"]]
+[part "R10" "Device:R" "49.9k 1%" R0603 #["1" "VWIDE" "2" "WB_UV_A"]]   ;; pair since 2026-12-22: one shorted would put 48 V straight on Q76
+[part "R1148" "Device:R" "49.9k 1%" R0603 #["1" "WB_UV_A" "2" "WB_UVLO"]]
+;; Q76 holds the converter off while U36 asks in steps whether Q1 and Q2 are good, up to the full neck voltage (Q1Probe, coordinator 2026-12-22). U36 has to pull WB_HOLD low to let it start: no program, no pin, no Q76 signal = no 12 V.
+;; Q76 shorted: 12 V never comes, a failed start. Q76 open: the converter starts during a step, V12 moves, Q44 opens at once and stays open like after a shorted Q1.
+[part "Q76" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V: holds the 12 V converter off" "Package_TO_SOT_SMD:SOT-23" #["1" "WB_HOLD" "2" "GND" "3" "WB_UVLO"]]
+[r "R1149" "100k" "LATCH_3V" "WB_HOLD"]
 ;; 0603 for every small part whose own two pads can be over 50 V apart in one fault: 0.5 mm between bare pads, a 0402 has 0.48 or 0.40 (coordinator, 2026-12-22)
 [part "R11" "Device:R" "13.7k" R0603 #["1" "WB_UVLO" "2" "GND"]]
 [part "R12" "Device:R" "33.2k" R0603 #["1" "WB_RT" "2" "GND"]]   ;; 0603: U3 shorted inside puts 54 V on it, 88 mW, and a 0402 takes 50 V
@@ -738,6 +742,7 @@
 [part "R805" "Device:R" "10k 1% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "CHUK_EN" "2" "SW_EN"]]   ;; 0.24 W with 48 V on CHUK_EN
 [part "D62" "Device:D_Zener" "BZT52C5V1" D123 #["1" "SW_EN" "2" "GND"]]   ;; 48 V on CHUK_EN gave 44 V at Q45's gate, it takes 8 V (voltage check)
 [r "R806" "47k 1%" "SW_EN" "GND"]
+[r "R1150" "100k" "SW_EN" "L_EN"]   ;; U36 sees the plug's enable contact: open = loose contact or switched off by nerv, not a failed start. 2.7 V, needs 0.7 of LATCH_3V. D62 lets 5.5 V through in a fault, 25 uA into the pin
 [c "C809" "22n 50V X7R" "SW_EN" "GND"]
 [part "Q45" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_EN" "2" "SW_RUN" "3" "SW_OFF"]]
 [part "Q53" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "RUN_OK" "2" "GND" "3" "SW_RUN"]]   ;; no RUN_OK = Q46 on = 48 V switch off
@@ -862,12 +867,12 @@
 ;; PA18: none of them makes the wave or LATCH_EN2, and PA23 high only forces "hot". All other pins are left without a drive until the program sets them, so R931 and R941 hold "off".
 ;; Programming only through TP1 to TP5. The module gets one line, PA0 to its UART1 receive: it can listen, not send.
 [part "U36" "nxhat:MSPM0L1306RHB32" "MSPM0L1306SRHBR" "Package_DFN_QFN:Texas_RHB0032E_VQFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm"
-  #["30" "L_VBAT" "31" "L_V48" "32" "L_VCORE" "1" "LATCH_TX" "2" "L_HDQ" "3" "L_NRST" "4" "LATCH_3V" "5" "GND" "6" "TEST_HOT1" "7" "CHG_OFF" "8" "L_FAN" "9" "CHG2_ON" "10" "RUN_WAVE" "13" "OV_CLEAR" "14" "OV_TEST" "15" "LATCH_EN2" "16" "L_TRIP_N"
-    "18" "SW_HOLD" "19" "L_V12" "20" "L_VSYS" "21" "L_VMOD" "22" "L_TS2" "23" "L_SWDIO" "24" "L_SWCLK" "25" "L_VWIDE" "26" "L_TS1" "27" "TEST_HOT2" "28" "L_SDREQ" "29" "L_SYSPU" "33" "GND"]]   ;; 32 pins since 2026-12-22 for VWIDE (audit). Every signal stays on its port, only TRIP_OK moved: PA21/A5 now reads VWIDE. 11, 12 and 17 (PA7, PA8, PA13) are spare, no analog among them
+  #["30" "L_VBAT" "31" "L_V48" "32" "L_VCORE" "1" "LATCH_TX" "2" "L_HDQ" "3" "L_NRST" "4" "LATCH_3V" "5" "GND" "6" "TEST_HOT1" "7" "CHG_OFF" "8" "L_FAN" "9" "CHG2_ON" "10" "RUN_WAVE" "11" "WB_HOLD" "12" "L_EN" "13" "OV_CLEAR" "14" "OV_TEST" "15" "LATCH_EN2" "16" "L_TRIP_N"
+    "18" "SW_HOLD" "19" "L_V12" "20" "L_VSYS" "21" "L_VMOD" "22" "L_TS2" "23" "L_SWDIO" "24" "L_SWCLK" "25" "L_VWIDE" "26" "L_TS1" "27" "TEST_HOT2" "28" "L_SDREQ" "29" "L_SYSPU" "33" "GND"]]   ;; 32 pins since 2026-12-22 for VWIDE (audit). Every signal stays on its port, only TRIP_OK moved: PA21/A5 now reads VWIDE. PA7 and PA8 taken the same day. 17 (PA13) is spare, digital only
 ;; VWIDE behind Q44. After each short closing it has to stay up: that proves Q44 closed and that Q1 and Q2 aren't both shorted (Q1Probe in tools/latch_rules.rs). Same divider as 48 V. Takes 57 uA from VWIDE at 58 V.
-[part "R1143" "Device:R" "499k 1%" R0805 #["1" "VWIDE" "2" "L_VWIDE_A"]]
-[part "R1144" "Device:R" "499k 1%" R0805 #["1" "L_VWIDE_A" "2" "L_VWIDE"]]
-[r "R1145" "33.2k 1%" "L_VWIDE" "GND"]
+[part "R1143" "Device:R" "499k 0.1% 25ppm" R0805 #["1" "VWIDE" "2" "L_VWIDE_A"]]
+[part "R1144" "Device:R" "499k 0.1% 25ppm" R0805 #["1" "L_VWIDE_A" "2" "L_VWIDE"]]
+[r "R1145" "33.2k 0.1% 25ppm" "L_VWIDE" "GND"]
 [c "C999" "1.5n 50V C0G" "L_VWIDE" "GND"]
 ;; With a pack in, a neck contact that flickers onto a broken converter would close Q44 without end (audit). U36 sees 48 V without V12, and after three returns holds only Q44 off: the head runs on its pack.
 [r "R1034" "1M 1%" "V12" "L_V12"]
@@ -1279,6 +1284,7 @@
   #["C820" "camera supply's rise time"]
   #["R1142" "off light's current, about 1 mA"]
   #["R1143" "VWIDE as the latch chip reads it"] #["R1144" "same"] #["R1145" "same"] #["C999" "its filter"]
+  #["R1148" "12 V converter's start voltage"] #["R1149" "converter held off without a signal"] #["R1150" "enable contact as the latch chip reads it"]
   #["R1147" "pack contact's voltage while the pack sleeps"]
   #["R818" "privacy LED's current"] #["R1141" "same"]
   #["R819" "privacy LED read-back level"] #["R997" "same"] #["R820" "same"]
@@ -1353,6 +1359,7 @@
 [EcadInClass "WB_RT" "HVSIG"]
 [EcadInClass "WB_SS" "HVSIG"]
 [EcadInClass "WB_UVLO" "HVSIG"]
+[EcadInClass "WB_UV_A" "HV48"]
 [EcadInClass "WB_VCC" "HVSIG"]
 [EcadInClass "CHUK_48V" "HV48"]
 [EcadInClass "VWIDE" "HV48"]
@@ -2656,5 +2663,9 @@
 [EcadPlace "C999" -120.00 -890.00 0.0]
 [EcadPlace "Q75" -110.00 -890.00 0.0]
 [EcadPlace "R1146" -100.00 -890.00 0.0]
+[EcadPlace "R1148" -80.00 -900.00 0.0]
+[EcadPlace "Q76" -70.00 -900.00 0.0]
+[EcadPlace "R1149" -60.00 -900.00 0.0]
+[EcadPlace "R1150" -50.00 -900.00 0.0]
 [EcadPlace "R1147" -90.00 -890.00 0.0]
 ;; ---- end placement

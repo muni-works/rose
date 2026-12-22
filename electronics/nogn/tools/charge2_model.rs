@@ -30,7 +30,7 @@ impl W {
         let lit = match self.line { 1 => true, 2 => false, _ => if !asks { false } else if self.lit { self.dry < 10_000 } else { self.lt >= 5_000 } }; if lit != self.lit || !asks { self.lt = 0; self.dry = 0 } self.lit = lit;
         if k == 1 { self.frame() }
         let n = if self.data == 7 { 15 } else if self.data == 3 { 30 } else { LEN }; let mut byte = if (1..=n).contains(&k) && self.data != 1 && self.pack { Some(self.wire[k - 1]) } else { None };
-        if (45..49).contains(&k) { byte = Some(MAGIC) } // the head's own answers on the same wire
+        if (48..54).contains(&k) { byte = Some(MAGIC) } // the head's own answers on the same wire
         if self.data == 5 { byte = if self.rnd >> 28 > 3 { Some((self.rnd >> 16) as u8) } else { None } }
         // circuit. 26 ms up, 22 ms down, Q72 at 3.5 V of CHG_IN
         let q72 = match self.f { F::Q72Short => true, F::Q72Open => false, _ => self.chg > 3.5 }; let pin = self.v12 && !self.on.low && !q72;

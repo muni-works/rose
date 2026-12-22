@@ -35,11 +35,11 @@
   "why": "48 V then reaches V12: D39, D47 and D64 hold it to 21.06 V with one of them open and the coil fully saturated, limit 21.5 V (multisim, predicted, run with two clamps). Q44 opens through the latch Q60/Q61, or through U32's own timer after about 5 ms when the latch does not set, and stays off. 48 V on DOCK_PGOOD stops at R976 and D65. All parts on V12 and VSYS_OR take 28 V or more now. multisim has run it as drawn. Not accepted by the audit yet."
  },
  "R10": {
-  "value": "100k",
-  "ends": "VWIDE (~) | WB_UVLO (~)",
+  "value": "49.9k 1%",
+  "ends": "VWIDE (~) | WB_UV_A (~)",
   "by": "nogn",
   "safe": true,
-  "why": "48 V on WB_UVLO. LM5145 EN/UVLO takes 105 V, U32 PGD 100 V. Only the start delay is lost."
+  "why": "In series with R1148. One shorted: 13 V instead of 7 on WB_UVLO. LM5145 EN/UVLO takes 105 V, U32 PGD 100 V, Q76 60 V, and at most 1.2 mA through it."
  },
  "R13": {
   "value": "140k",
@@ -539,7 +539,7 @@
   "why": "Q40's gate sits on its source: off, no start."
  },
  "R1143": {
-  "value": "499k 1%",
+  "value": "499k 0.1% 25ppm",
   "ends": "VWIDE (~) | L_VWIDE_A (~)",
   "by": "nogn",
   "safe": true,

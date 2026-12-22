@@ -5,7 +5,7 @@
 
 // Frame as agreed with hart on paper (2026-12-22, hart's program doesn't exist yet): the 0xAA frame, two bytes longer. An old 30 byte frame fails here on its checksum, and this one fails on an old head.
 pub const MAGIC: u8 = 0xAA;
-pub const LEN: usize = 32;
+pub const LEN: usize = 40;
 pub const GAP: u8 = 4; // ms of silence before a frame's first byte. The bytes of a frame have no gaps, the head's own answers come 5 ms after it
 pub const OLD: u16 = 1000; // ms, pack data older than this doesn't count
 pub const SAME: u8 = 10; // this many valid frames in a row with the same count: the pack's program hangs. Other bytes may well stay the same at a steady charge (hart)
