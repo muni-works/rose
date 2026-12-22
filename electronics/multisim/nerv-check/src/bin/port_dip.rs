@@ -1,0 +1,77 @@
+//! A dead short behind one nerv port: how far and how long does VBUS48 fall, and does the tripped port's own chip lose its supply (and so its latched trip)?
+//! nerv `cc9e3c3a`: TPS48111 supply pin straight on the port's feed, 2.2 uF there, 2 mOhm, instant trip 38.9 to 50.1 A, at most 1.6 us later the chip pulls the gates down through 10 ohm; 22 nF behind 470 ohm.
+//! Bus: 47 uF aluminium (series resistance `esr`), 2x 2.2 uF, and 2.2 uF at each other feed. Everything is predicted. SLUSEE5E: supply reset falling 2.65 to 3.1 V; power cycling below it clears the latch.
+//! NOT in the sheet: how short a dip still clears it. So any time under 3.1 V is reported and has to be read as "may forget".
+//! collapse= A: no short; the breaker opens and that constant current empties the bus. c7=0 takes the aluminium capacitor away, extra= uF adds plain capacitance. Prints the time from each level down to 3.1 V.
+//! rvs=/cvs=/dvs=1 put a resistor or a diode with a capacitor in front of the supply pin (TI recommends 100 ohm and 0.1 to 10 uF).
+use std::collections::BTreeMap;
+use vcad_ecad_sim::circuit::power::{ClampModel, MlccModel, PowerDevice};
+use vcad_ecad_sim::circuit::{Circuit, CircuitEnv, Device, MosfetModel, Polarity};
+
+fn main() {
+    let a: BTreeMap<String, String> = std::env::args().skip(1).map(|s| s.split_once('=').map(|(k, v)| (k.into(), v.into())).expect("key=value")).collect();
+    let known = ["vin", "l", "r", "lp", "rp", "lb", "esr", "trip", "delay", "vt", "kp", "ciss", "rpd", "rvs", "cvs", "dvs", "cm", "load", "collapse", "c7", "extra", "step", "trace", "span"];
+    for k in a.keys() { assert!(known.contains(&k.as_str()), "unknown option {k}"); }
+    let o = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap()); let vin = o("vin", 50.4);
+    let mut k = Circuit::new(); let (s, bus, f, d, src, out, y, gb, gc, ga, gbb, vs, oth, e7) = { let mut n = || k.node(); (n(), n(), n(), n(), n(), n(), n(), n(), n(), n(), n(), n(), n(), n()) };
+    let mut caps = vec![];
+    // Pack, cable and closed breaker.
+    let p = k.node(); k.add(Device::VSource { p: s, n: 0, v: vin }); let pack = k.add(Device::Resistor { p: s, n: p, r: o("rp", 40.0) * 1e-3 }); let lp = k.add(Device::Inductor { p, n: bus, l: o("lp", 1.0) * 1e-6 }); k.add(Device::Resistor { p, n: bus, r: 100.0 });
+    let mlcc = |c: f64| MlccModel { c0: c, c_inf: 0.25 * c, v_half: 40.0 };
+    k.add(Device::Resistor { p: bus, n: e7, r: o("esr", 0.4) }); caps.push((k.add(Device::Capacitor { p: e7, n: 0, c: 47e-6 * 0.8 * o("c7", 1.0).max(1e-4) }), vin));
+    let mut ceramic = |k: &mut Circuit, n: usize, c: f64, r: f64| { let x = k.node(); k.add(Device::Resistor { p: n, n: x, r }); caps.push((k.add(Device::Power(PowerDevice::Mlcc { p: x, n: 0, model: mlcc(c) })), vin)); };
+    ceramic(&mut k, bus, 4.4e-6 * 0.9, 3e-3); ceramic(&mut k, f, 2.2e-6 * 0.9, 5e-3); ceramic(&mut k, oth, 11e-6 * 0.9, 1.5e-3); ceramic(&mut k, out, 2.2e-6 * 0.9, 5e-3);
+    let lb = o("lb", 20.0) * 1e-9; for (n, l) in [(f, lb), (oth, lb / 3.0)] { k.add(Device::Inductor { p: bus, n, l }); k.add(Device::Resistor { p: bus, n, r: 1.0 }); }
+    // Motor drives on the other ports, seen back through their closed ports: capacitance `cm` uF behind 0.3 uH and 20 mOhm.
+    if o("cm", 0.0) > 0.0 { let (x, z) = (k.node(), k.node()); k.add(Device::Resistor { p: oth, n: x, r: 0.02 }); k.add(Device::Inductor { p: x, n: z, l: 0.3e-6 }); caps.push((k.add(Device::Capacitor { p: z, n: 0, c: o("cm", 0.0) * 1e-6 }), vin)); }
+    if o("load", 0.0) > 0.0 { k.add(Device::Resistor { p: oth, n: 0, r: vin / o("load", 0.0) }); }
+    if o("extra", 0.0) > 0.0 { caps.push((k.add(Device::Capacitor { p: bus, n: 0, c: o("extra", 0.0) * 1e-6 }), vin)); }
+    let drain = k.add(Device::ISource { p: bus, n: 0, i: 0.0 });
+    // The port chip's supply pin: 0.7 mA.
+    let supply = o("cvs", 0.0) * 1e-6;
+    if o("dvs", 0.0) > 0.0 { let x = k.node(); k.add(Device::Power(PowerDevice::Clamp { a: f, k: x, model: ClampModel { v_br: 150.0, i_test: 1e-3, r_br: 1.0, v_f0: 0.6, r_f: 0.5 } })); k.add(Device::Resistor { p: x, n: vs, r: o("rvs", 100.0).max(1.0) }); } else { k.add(Device::Resistor { p: f, n: vs, r: o("rvs", 0.01) }); }
+    if supply > 0.0 { caps.push((k.add(Device::Capacitor { p: vs, n: 0, c: supply }), vin - if o("dvs", 0.0) > 0.0 { 0.6 } else { 0.07 })); }
+    k.add(Device::ISource { p: 0, n: vs, i: 0.7e-3 });
+    let sh = k.add(Device::Resistor { p: f, n: d, r: 2e-3 });
+    let model = MosfetModel { kp: o("kp", 170.0), vt0: o("vt", 2.6), lambda: 0.0, polarity: Polarity::N }; let mut ids = vec![];
+    for (dr, g) in [(d, ga), (out, gbb)] {
+        ids.push(k.add(Device::Mosfet { d: dr, g, s: src, model })); k.add(Device::Resistor { p: dr, n: src, r: 1e6 });
+        k.add(Device::Power(PowerDevice::Clamp { a: src, k: dr, model: ClampModel { v_br: 105.0, i_test: 1e-3, r_br: 0.02, v_f0: 0.75, r_f: 2e-3 } }));
+        k.add(Device::Resistor { p: gb, n: g, r: 0.8 }); caps.push((k.add(Device::Capacitor { p: g, n: src, c: o("ciss", 5.0) * 1e-9 }), 12.0));
+        caps.push((k.add(Device::Power(PowerDevice::Mlcc { p: dr, n: g, model: MlccModel { c0: 7e-10, c_inf: 3e-11, v_half: 8.0 } })), -12.0));
+        caps.push((k.add(Device::Power(PowerDevice::Mlcc { p: dr, n: src, model: MlccModel { c0: 4e-9, c_inf: 6e-10, v_half: 12.0 } })), 0.0));
+    }
+    k.add(Device::Resistor { p: gb, n: gc, r: 470.0 }); caps.push((k.add(Device::Capacitor { p: gc, n: 0, c: 22e-9 }), vin + 12.0));
+    let bst = k.node(); k.add(Device::VSource { p: bst, n: src, v: 12.0 }); let up = k.add(Device::Resistor { p: bst, n: gb, r: 10e3 }); let dn = k.add(Device::Resistor { p: gb, n: src, r: 1e8 });
+    k.add(Device::Power(PowerDevice::Clamp { a: 0, k: out, model: ClampModel { r_f: 0.02, v_f0: 0.8, ..ClampModel::tvs(64.4, 1e-3, 93.6, 6.4) } }));
+    k.add(Device::Power(PowerDevice::Clamp { a: 0, k: bus, model: ClampModel { r_f: 0.02, v_f0: 0.8, ..ClampModel::tvs(64.4, 1e-3, 93.6, 6.4) } }));
+    k.add(Device::Inductor { p: out, n: y, l: o("l", 0.3) * 1e-6 }); let bolt = k.add(Device::Resistor { p: y, n: 0, r: 1e5 });
+    let h = o("step", 1.0) * 1e-9; let mut e = CircuitEnv::new(k, h); e.set_newton_tolerance(1e-5); for (c, v) in caps { e.precharge(c, v); }
+    let fall = o("collapse", 0.0);
+    if fall > 0.0 {
+        for _ in 0..3000 { e.step(); } e.set_value(pack, 1e7); e.set_value(drain, -fall); e.mark_discontinuity(); let _ = lp;
+        let lv = [33.0, 30.0, 28.0, 25.0, 22.0, 20.0, 15.0, 10.0, 3.1]; let (mut t, mut at) = (0.0, [[None::<f64>; 9]; 2]);
+        while t < o("span", 60.0) * 1e-6 {
+            let ob = e.step(); if !ob.converged { println!("FAIL: the solver gave up at {:.2} us", t * 1e6); std::process::exit(1) } t += h; let v = &ob.node_voltages;
+            for (j, x) in [v[bus], v[vs]].into_iter().enumerate() { for q in 0..9 { if x < lv[q] { at[j][q].get_or_insert(t); } } }
+            if v[bus] < 1.5 { e.set_value(drain, 0.0); }
+        }
+        let bus31 = at[0][8]; let show = |x: Option<f64>| x.map_or(format!("over {} us", o("span", 60.0)), |x| format!("{:.1} us", x * 1e6));
+        println!("bus at 3.1 V after {}, chip supply at 3.1 V after {} | from each bus level until the CHIP is at 3.1 V: {}", show(bus31), show(at[1][8]), (0..8).filter(|q| lv[*q] < vin).map(|q| format!("{} V {}", lv[q], match (at[0][q], at[1][8]) { (Some(a), Some(b)) => format!("{:.1} us", (b - a) * 1e6), (Some(_), None) => "longer".into(), _ => "-".into() })).collect::<Vec<_>>().join(", ")); return;
+    }
+    for _ in 0..3000 { e.step(); } e.set_value(bolt, o("r", 3.0) * 1e-3); e.mark_discontinuity();
+    let (trip, delay) = (o("trip", 50.1), o("delay", 1.6) * 1e-6); let lev = [3.1, 10.0, 15.0, 18.0, 20.0, 22.0, 25.0, 28.0, 30.0, 33.0];
+    // Longest unbroken time under each level: bus, then the chip's supply pin.
+    let (mut now, mut longest) = ([[0.0f64; 10]; 2], [[0.0f64; 10]; 2]); let (mut lo, mut hi, mut slew) = ([1e9f64; 3], [0.0f64; 2], 0.0f64); let (mut t, mut over, mut open, mut done) = (0.0, None::<f64>, None::<f64>, None::<f64>); let (mut im, mut ip, mut next, mut last) = (0.0f64, 0.0f64, 0.0, f64::NAN);
+    while t < o("span", 60.0) * 1e-6 {
+        let ob = e.step(); if !ob.converged { println!("FAIL: the solver gave up at {:.2} us", t * 1e6); std::process::exit(1) } t += h;
+        let (v, c) = (&ob.node_voltages, &ob.device_currents); let i = c[sh]; im = im.max(i); ip = ip.max(c[lp]);
+        if i > trip { over.get_or_insert(t); } if open.is_none() && over.is_some_and(|x| t >= x + delay) { open = Some(t); e.set_value(up, 1e8); e.set_value(dn, o("rpd", 11.0)); e.mark_discontinuity(); }
+        if open.is_some() && done.is_none() && c[ids[0]].abs() < 0.5 { done = Some(t); }
+        for (j, x) in [v[bus], v[vs]].into_iter().enumerate() { lo[j] = lo[j].min(x); hi[j] = hi[j].max(x); for q in 0..10 { if x < lev[q] { now[j][q] += h; longest[j][q] = longest[j][q].max(now[j][q]); } else { now[j][q] = 0.0; } } }
+        lo[2] = lo[2].min(v[f]); if last.is_finite() { slew = slew.max(((v[f] - last) / h * 1e-6).abs()); } last = v[f];
+        let tr = o("trace", 0.0); if tr > 0.0 && t >= next { next = t + tr * 1e-6; println!("  {:7.2} us  I {i:6.1}  bus {:5.1}  feed {:5.1}  chip {:5.1}  out {:5.1}  G-S {:5.2}", t * 1e6, v[bus], v[f], v[vs], v[out], v[ga] - v[src]); }
+    }
+    let us = |x: f64| x * 1e6; let row = |j: usize| lev.iter().zip(longest[j]).filter(|(_, t)| *t > 0.0).map(|(l, t)| format!("<{l}V {:.2}us", us(t))).collect::<Vec<_>>().join(" ");
+    println!("peak {im:.0} A, pack {ip:.0} A, off {} us after the short | bus {:.1}..{:.1} V {} | chip supply {:.1}..{:.1} V {} | feed lowest {:.1} V, {slew:.0} V/us | {}", done.map_or("never".into(), |x| format!("{:.2}", us(x))), lo[0], hi[0], row(0), lo[1], hi[1], row(1), lo[2], if longest[1][0] > 0.0 { "MAY FORGET THE TRIP" } else { "keeps the trip" });
+}

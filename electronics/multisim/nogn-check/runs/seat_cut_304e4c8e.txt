@@ -1,0 +1,22 @@
+1 stuck: 108 runs, SEAT2 low in 108 259..413 ms (first v=48 rq=0 rl=15 tol=-1 tj=-10 icc=1.6 run=stuck)  | lowest 0.14 V timer 107 % heat 93 J Q78 -0.7..-0.5 V off 0.05 ms  
+1b stuck, much less behind it: 16 runs, SEAT2 low in 11 259..411 ms (first v=30 rq=20 rl=5 tol=-1 run=stuck) | not in ['v=30 rq=20 rl=4 tol=-1 run=stuck', 'v=30 rq=20 rl=4 tol=1 run=stuck'] | lowest 0.17 V timer 107 % heat 58 J Q78 -0.6..-0.6 V off 0.05 ms  
+5 RUN_OK goes, SW_UV stays: 12 runs, SEAT2 low in 12 328..511 ms (first v=30 rl=26 tol=-1 tj=-10 run=runok)  | lowest 0.28 V timer 107 % heat 71 J Q78 -1.0..6.5 V off 0.15 ms  
+3 opens [Q77 0.8 V, zener 48]: 24 runs, SEAT2 low in 0   | lowest 1.70 V timer 0 % heat 0 J Q78 -0.6..2.6 V off 0.10 ms  
+3 sagging [Q77 0.8 V, zener 48]: 8 runs, SEAT2 low in 0   | lowest 1.70 V timer 0 % heat 0 J Q78 -0.6..1.0 V off 0.10 ms  
+3 pulled or port off [Q77 0.8 V, zener 48]: 48 runs, SEAT2 low in 0   | lowest 1.70 V timer 37 % heat 0 J Q78 -0.6..10.0 V off 192.35 ms  
+3 back [Q77 0.8 V, zener 48]: 36 runs, SEAT2 low in 0   | lowest 1.70 V timer 0 % heat 0 J Q78 -0.6..9.8 V off 0.05 ms  
+3 bounce [Q77 0.8 V, zener 48]: 24 runs, SEAT2 low in 0   | lowest 1.70 V timer 3 % heat 0 J Q78 -0.6..9.8 V off 0.02 ms  
+3 steps [Q77 0.8 V, zener 48]: 12 runs, SEAT2 low in 0   | lowest 1.70 V timer 0 % heat 0 J Q78 -4.3..11.9 V off 30.04 ms  
+3 running [Q77 0.8 V, zener 48]: 12 runs, SEAT2 low in 0     
+7 supply rises [Q77 0.8 V, zener 48]: 120 runs, SEAT2 low in 48 144..989 ms (first v=61 slow=1 c10=1 icc=1.6 vt77=0.8 zl=48 tj=85 tol=-1 run=rise) | not in ['v=30 slow=0.0001 c10=1 icc=1.6 vt77=0.8 zl=48 tj=-10 tol=-1 run=rise', 'v=30 slow=0.0001 c10=1 icc=1.6 vt77=0.8 zl=48 tj=-10 tol=1 run=rise'] | lowest 0.29 V timer 120 % heat 0 J Q78 -0.6..9.8 V off 0.05 ms  
+3 opens [Q77 2.0 V, zener 28]: 24 runs, SEAT2 low in 0   | lowest 1.70 V timer 0 % heat 0 J Q78 -0.6..2.6 V off 0.10 ms  
+3 sagging [Q77 2.0 V, zener 28]: 8 runs, SEAT2 low in 0   | lowest 1.70 V timer 0 % heat 0 J Q78 -0.6..1.0 V off 0.10 ms  
+3 pulled or port off [Q77 2.0 V, zener 28]: 48 runs, SEAT2 low in 0   | lowest 1.70 V timer 37 % heat 0 J Q78 -0.6..10.0 V off 192.35 ms  
+3 back [Q77 2.0 V, zener 28]: 36 runs, SEAT2 low in 0   | lowest 1.70 V timer 0 % heat 0 J Q78 -0.6..9.8 V off 0.05 ms  
+3 bounce [Q77 2.0 V, zener 28]: 24 runs, SEAT2 low in 0   | lowest 1.70 V timer 3 % heat 0 J Q78 -0.6..9.8 V off 0.02 ms  
+3 steps [Q77 2.0 V, zener 28]: 12 runs, SEAT2 low in 0   | lowest 1.70 V timer 0 % heat 0 J Q78 -4.3..11.9 V off 30.04 ms  
+3 running [Q77 2.0 V, zener 28]: 12 runs, SEAT2 low in 0     
+7 supply rises [Q77 2.0 V, zener 28]: 120 runs, SEAT2 low in 0   | lowest 1.70 V timer 127 % heat 0 J Q78 -0.6..9.8 V off 0.05 ms  
+4 BSS123 dead, SW_G high: 12 runs, SEAT2 low in 12 259..411 ms (first v=30 bss=0 swg=high cw=20 tol=-1 run=open)    
+4b SW_G stuck high: 48 runs, SEAT2 low in 0   | lowest 1.70 V timer 0 % heat 0 J Q78 -0.6..3.3 V off 0.15 ms  
+6 hold: 72 runs, SEAT2 low in 72 343..345 ms (first v=30 rl=26 tj=85 vt77=0.8 zl=48 cf=0.2 run=hold)  | lowest 0.14 V timer 392 % heat 48 J Q78 -0.7..-0.0 V off 0.05 ms held 220..443 
