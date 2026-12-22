@@ -246,7 +246,9 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Head draws too much, or draws while it says it doesn't** (nogn 2026-12-22, *proposed, not written*). The head's own 48 V switch can fail closed with a short behind it that takes less than port 5's 3.46 A trip, up to about 130 W. nerv switches port 5 off, and it stays off until a person has looked, also across a restart:
   - above **90 W for 50 ms** (nogn's guess, the real peak has to be measured), or
   - the head reports "48 V held off" and more than 0.3 A flows for 0.3 s, or
-  - no valid head message and more than 0.3 A for 1 s; at start only after a time nogn still has to give.
+  - no valid head message and more than 0.3 A for 1 s. **At start 3 s, counted from the moment more than 0.3 A flows** (nogn, until the chip's start time is measured). Test pulses of up to 100 ms before that don't count.
+  - **Test at every start,** before the head's computer runs: port 5 off, `P5_VS` below 10 V within 5 s, port 5 on again and left on; the head confirms once its 12 V are up. The power reading must then be above zero and roughly fit what the head is doing: the head has no current reading of its own.
+  - **Second path in hardware, *not drawn on the head*:** the head pulls `SEAT1` to 0 V. `U33` opens port 5, and `U43` keeps it off after `SEAT1` is released, until the processor raises `P5_ENM` anew. So a hung processor can't bring it back. **A restarted one could,** so firmware must store the cut-off and ask a person first.
   - `P5_IMON` and `P5_VS` go straight to the processor's own ADC, so every millisecond is easy. About 5 % off, calculated.
   - **This is firmware only.** A hung processor leaves port 5 on. So it can't replace a hardware cut-off by itself (coordinator's rule); audit and the coordinator decide.
 - **Gas from a cell in the head** (hart, nogn 2026-12-22, *proposed, not in firmware*): one valid CAN message, or `SEAT1` at 0 V with `SEAT2` still at 1.65 V, or the head silent within 1 s after "maybe gas". Ports 5 and 6 off within 0.2 s and off for good, across a restart too, until a person clears it. No retries of port 5. Then stop walking, arms down, sit. Both body blowers off. Panel: own light and beep pattern (kore). A seat wire chafed to ground looks the same and is treated the same.
@@ -357,7 +359,7 @@ Without its own pack the head goes dark when the neck opens, and a controlled si
 
 | Byte | Content |
 |---|---|
-| 0 | bit 0: sit finished. Bit 1: motors off. Bit 2: a person confirmed the support. Bit 3: neck below 10 V. Bit 4: port 5 held off for a swap. Bit 5: neck didn't fall below 10 V within 3 s. Bit 6: pack test running, port 5 off. Bit 7: getting up or walking, or about to: keep charging off. Set on request (`0x012`), at least 1 s before the first movement, and **kept until "sit finished" or "motors off"**, even if the request goes missing (*proposed*) |
+| 0 | bit 0: sit finished. Bit 1: motors off. Bit 2: a person confirmed the support. Bit 3: neck below 10 V. Bit 4: port 5 held off for a swap. Bit 5: neck didn't fall below 10 V within 5 s. Bit 6: pack test running, port 5 off. Bit 7: getting up or walking, or about to: keep charging off. Set on request (`0x012`), at least 1 s before the first movement, and **kept until "sit finished" or "motors off"**, even if the request goes missing (*proposed*) |
 | 1-2 | bits 0-9: port 5 power in 0.1 W (up to 102.3 W; higher values are sent as 1023). **Bit 15 of the 16-bit value: the legs have power** (nogn, *proposed*). 1 only if `VBUS48` behind the breaker reads above 36 V, both STOP latches are set to run, and leg ports are switched on with their measured outputs near `VBUS48`. Any missing or old reading: 0. **Bit 14: nerv can't measure the leg ports** (nogn): always 1 on the boards up to now. The head treats it like "no power" and shuts down cleanly, but logs the right reason. **Bits 10-11: the movement nerv runs itself:** 0 none, 1 running, 2 stopped halfway, 3 getting up finished. "Sit finished" stays byte 0, bit 0. Bits 12-13: 0, free |
 | 3-4 | port 5 voltage in 10 mV |
 | 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
@@ -388,7 +390,7 @@ Missing for 300 ms, wrong checksum or sequence standing still: "wants to get up 
 ## Battery swap (with nogn and hart; the full sequence is in `electronics/nogn/SWAP.md`) *proposed*
 1. nerv sends "motors off" and "a person confirmed the support" (status message above). There is no sensor for the support.
 2. A person chooses "battery swap" and the head asks. nerv accepts only with both bits set. It **first stores "battery swap" so that it survives a restart of the processor,** then switches port 5 off.
-3. nerv reports "neck below 10 V" from `P5_VS`: about 1.1 s with nogn's 19.5 uF, calculated. Not after 3 s: report a fault, and the head doesn't tell the pack to switch off. Port 5 then comes back only when a person asks for it.
+3. nerv reports "neck below 10 V" from `P5_VS`: about 1.1 s with nogn's 19.5 uF, up to 3.5 s when the head's converter isn't running (nogn `738d2856`), calculated. Not after 5 s: report a fault, and the head doesn't tell the pack to switch off. Port 5 then comes back only when a person asks for it.
 4. Port 5 stays off, with no restart pulse and no "head doesn't start", until a person starts it or the robot is switched off and on.
 - **Expected side effect:** without the head, port 6 goes off and the 60 s timer sets STOP.
 
