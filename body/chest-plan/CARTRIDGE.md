@@ -33,6 +33,9 @@ Pushing in runs the other way round, and the pack first charges the robot's capa
 **The contacts carry nothing (hart's requirement):**
 - **No play once latched,** front to back too. The latch pulls the pack against a firm front stop, tapered seats center it. The force isn't calculated.
 - **Switch in the latch:** the first of the two movements opens it while the bolts still hold. Closed means latched, so a broken wire switches the pack off. About 15 x 8 x 8 mm reserved near the upper bolts, an assumption; the latch isn't drawn. Open: it must not drop out while walking.
+- **Hard requirements for that switch (coordinator, hart, 2026-12-22):** it opens at least 100 ms before the power contacts part, also with a fast pull. It stays open whenever the pack is out, also with the handle folded back. And it never opens for more than 30 ms while walking, or the robot drops.
+  - **No solution yet for the 100 ms:** two movements in a row only fix the order, not the time.
+  - Idea for the second: it closes only when a fixed tab on the frame and the closed bolt both press it.
 
 ## Hot gas and pressure
 **The cells stand upright** (decided with hart, 2026-12-22), so they burst up or down, not toward the front. That keeps the chest at about the depth of the sketch. hart still has to try whether the pack's board fits.
