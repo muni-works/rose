@@ -66,8 +66,8 @@ export VCAD_KICAD_FOOTPRINTS="$FP_STAGE"
 if [ "$1" = route ]; then
   out=$(mktemp -d)
   echo "routing with $VCAD (sha256 $(sha256sum "$VCAD" | cut -c1-12)) -> $out"
-  # No wall-clock budgets: otherwise the result depends on machine load.
-  VCAD_ROUTE_NO_DEADLINES=1 nice -n 10 "$VCAD" route hart_bms_hv.loon "$out/hart_bms_hv.kicad_pcb"
+  # Thread count changes the result, so it is fixed. No wall-clock budgets: otherwise the result depends on machine load.
+  RAYON_NUM_THREADS=24 VCAD_ROUTE_NO_DEADLINES=1 nice -n 10 "$VCAD" route hart_bms_hv.loon "$out/hart_bms_hv.kicad_pcb"
   run_tool drc_check "$out/hart_bms_hv.kicad_pcb" B_NEG   # set -e: a failing board is not installed
   fill "$out/hart_bms_hv.kicad_pcb"
   run_tool power_path "$out/hart_bms_hv.kicad_pcb" 0.2

@@ -81,11 +81,11 @@
 ;; shunt has its own filter resistors, so AFE_SRP / AFE_SRN see the average of the fitted shunts.
 [let shunt [fn [ref val sp sn] [part ref "Device:R_Shunt" val "hart_bms_hv:R_2512_Kelvin" #["1" "B_NEG" "2" sp "3" sn "4" "PACK_NEG"]]]]
 [shunt "R2" "1mOhm 3W 1% (FIT pro+max)" "SH2_P" "SH2_N"]
-[shunt "R3" "1mOhm 3W 1% (FIT max / DNP pro)" "SH3_P" "SH3_N"]
+[shunt "R3" "1mOhm 3W 1% (FIT pro+max)" "SH3_P" "SH3_N"]
 [r "R4" "100" "SH2_P" "AFE_SRP"]
 [r "R5" "100" "SH2_N" "AFE_SRN"]
-[r "R57" "100 (FIT max / DNP pro)" "SH3_P" "AFE_SRP"]
-[r "R58" "100 (FIT max / DNP pro)" "SH3_N" "AFE_SRN"]
+[r "R57" "100 (FIT pro+max)" "SH3_P" "AFE_SRP"]
+[r "R58" "100 (FIT pro+max)" "SH3_N" "AFE_SRN"]
 [cfp "C1" "100n 50V" C0603 "AFE_SRP" "AFE_SRN"]
 [cfp "C2" "100n 50V" C0603 "AFE_SRP" "B_NEG"]
 [cfp "C3" "100n 50V" C0603 "AFE_SRN" "B_NEG"]
@@ -123,14 +123,19 @@
 [cfp "C21" "220n 25V" C0603 "VC16" "VC11"]
 
 ;; BAT supply filter + charge pump + BREG NPN pre-regulator (handles 50.4 V stack -> 5.5 V REGIN -> REG1 3.3V / REG2 5.0V)
-[rfp "R23" "100" R0805 "B_FUSED" "AFE_BAT"]
+;; D7 holds BAT up while the stack sags in a short (SLUSE13B section 17); D10 feeds the pre-regulator separately, so its
+;; current does not drop BAT (the CHG gate drive is measured from BAT).
+[part "D7"  "Device:D" "BAS21 200V 0.2A (BAT hold-up)" "Diode_SMD:D_SOD-323" #["2" "B_FUSED" "1" "AFE_BAT_D"]]
+[part "D10" "Device:D" "BAS21 200V 0.2A (BREG feed)"   "Diode_SMD:D_SOD-323" #["2" "B_FUSED" "1" "BREG_COL"]]
+[r "R76" "10M" "AFE_BREG" "B_NEG"]
+[rfp "R23" "100" R0805 "AFE_BAT_D" "AFE_BAT"]
 [cfp "C22" "1u 100V" C0805 "AFE_BAT" "B_NEG"]
 [cfp "C23" "470n 25V" C0603 "AFE_CP1" "AFE_BAT"]
-[cfp "C24" "220n 10V" C0402 "AFE_REG18" "B_NEG"]
+[cfp "C24" "2.2u 10V" C0603 "AFE_REG18" "B_NEG"]
 [cfp "C25" "1u 10V" C0402 "+3V3" "B_NEG"]
 [cfp "C26" "1u 10V" C0402 "+5V_AFE" "B_NEG"]
 [part "Q10" "Transistor_BJT:MMBT5551L" "MMBT5551L 160V (BREG)" "Package_TO_SOT_SMD:SOT-23"
-  #["1" "AFE_BREG" "2" "AFE_REGIN" "3" "AFE_BAT"]]
+  #["1" "AFE_BREG" "2" "AFE_REGIN" "3" "BREG_COL"]]
 [cfp "C27" "1u 16V" C0603 "AFE_REGIN" "B_NEG"]
 
 ;; BQ7695202PFBR (VCell Mode = 0x87FF for 12S: VC12..15 strapped to VC11)
@@ -154,29 +159,42 @@
 [part "TH1" "Device:Thermistor_NTC" "10k 103AT FET-bank NTC" R0603 #["1" "AFE_TS3" "2" "B_NEG"]]
 
 ;; ============================================================================
-;; 3. LEVEL-2 SINGLE-IC HARDWARE OVP: TI BQ7721602PWR (4.325 V / 1 s)
+;; 3. LEVEL-2 HARDWARE OVP: TI BQ7721602PWR (4.325 V, 1 s, active-high 6 V outputs)
 ;; ============================================================================
-
-[rfp "R26" "1k" R0805 "B_FUSED" "SEC_VDD"]
+;; Pin numbers from SLUSE36L Table 5-1. V13..V16 tie to V12 for 12S (Figure 8-3). It has its own 1k + 100n filters: the part
+;; is calibrated with 1k, and the AFE's 20 ohm filters carry balance current that would read as a cell overvoltage.
+[rfp "R26" "300" R0805 "B_FUSED" "SEC_VDD"]
 [cfp "C28" "100n 100V" C0805 "SEC_VDD" "B_NEG"]
-[cfp "C29" "100n 10V" C0402 "SEC_CD" "B_NEG"]
-[cfp "C30" "100n 10V" C0402 "SEC_CT" "B_NEG"]
-
-[part "U2" "hart_bms_hv:BQ77216" "BQ7721602PWR (4.325V/1s)" "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
-  #["17" "VC0"  "16" "VC1"  "15" "VC2"  "14" "VC3"
-    "13" "VC4"  "12" "VC5"  "11" "VC6"  "10" "VC7"
-    "9"  "VC8"  "8"  "VC9"  "7"  "VC10" "6"  "VC11"
-    "5"  "VC11" "4"  "VC11" "3"  "VC11" "2"  "VC11"
-    "1"  "VC16" "18" "B_NEG" "23" "SEC_VDD"
-    "21" "SEC_CD" "22" "SEC_CT"
-    "19" "SEC_OVP_TRIP"]]
+[let sec [fn [n rr cc tap below]
+  [concat [r rr "1k" tap [str "SEC_V" n]] [c cc "100n 25V" [str "SEC_V" n] below]]]]
+[sec 1  "R61" "C48" "TAP_1"  "B_NEG"]
+[sec 2  "R62" "C49" "TAP_2"  "SEC_V1"]
+[sec 3  "R63" "C50" "TAP_3"  "SEC_V2"]
+[sec 4  "R64" "C51" "TAP_4"  "SEC_V3"]
+[sec 5  "R65" "C52" "TAP_5"  "SEC_V4"]
+[sec 6  "R66" "C53" "TAP_6"  "SEC_V5"]
+[sec 7  "R67" "C54" "TAP_7"  "SEC_V6"]
+[sec 8  "R68" "C55" "TAP_8"  "SEC_V7"]
+[sec 9  "R69" "C56" "TAP_9"  "SEC_V8"]
+[sec 10 "R70" "C57" "TAP_10" "SEC_V9"]
+[sec 11 "R71" "C58" "TAP_11" "SEC_V10"]
+[sec 12 "R72" "C59" "TAP_12" "SEC_V11"]
+[part "U2" "hart_bms_hv:BQ77216" "BQ7721602PWR (4.325V OVP, 1s)" "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
+  #["2" "SEC_VDD" "21" "B_NEG" "24" "SEC_TS" "22" "SEC_COUT"
+    "20" "SEC_V1" "19" "SEC_V2" "18" "SEC_V3" "17" "SEC_V4" "14" "SEC_V5" "13" "SEC_V6"
+    "12" "SEC_V7" "11" "SEC_V8" "10" "SEC_V9" "9" "SEC_V10" "8" "SEC_V11" "7" "SEC_V12"
+    "6" "SEC_V12" "5" "SEC_V12" "4" "SEC_V12" "3" "SEC_V12"]]
+[r "R73" "10k" "SEC_TS" "B_NEG"]
+;; COUT drives 6 V or more when tripped: halve it for the AFE (5.5 V max) and the RP2350
+[r "R74" "22k" "SEC_COUT" "SEC_OVP_TRIP"]
+[r "R75" "22k" "SEC_OVP_TRIP" "B_NEG"]
 
 ;; ============================================================================
 ;; 4. HIGH-SIDE 100 V BACK-TO-BACK MOSFET BANK (2+2 PRO / 4+4 MAX) + PDSG
 ;; ============================================================================
 
 ;; Common-drain high-side bank: B_FUSED -> CHG FETs (Q1..Q4) -> FET_MID -> DSG FETs (Q5..Q8) -> PACK_POS
-;; pro populates Q1,Q2,Q5,Q6 (60A / 150A pk); max populates all Q1..Q8 (100A / 250A pk)
+;; pro populates Q1,Q2,Q5,Q6 (trips at 60 A / 1 s, 80 A / 100 ms); max populates all Q1..Q8 (100 A / 1 s, 120 A / 100 ms), see battery/BMS.md §4
 ;; IPT015N10N5 TOLL: pin 1 = Gate, pins 2..7 = Source, pin 8 = Drain (tab)
 [part "Q1" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (CHG1 FIT)" TOLL #["1" "CHG_G1" "2" "B_FUSED" "3" "FET_MID"]]
 [part "Q2" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (CHG2 FIT)" TOLL #["1" "CHG_G2" "2" "B_FUSED" "3" "FET_MID"]]
@@ -199,11 +217,22 @@
 [r "R37" "100" "AFE_DSG" "DSG_G4"]
 [r "R38" "10M" "AFE_CHG" "B_FUSED"]
 [r "R39" "10M" "AFE_DSG" "PACK_POS"]
+;; Gate clamps (SLUSE13B Figure 16-3 D5, D6): the FETs allow 20 V gate to source, and the source can move 50 V in a short
+[part "D8" "Device:D_Zener" "16V BZT52C16S (CHG gate clamp)" "Diode_SMD:D_SOD-323" #["1" "AFE_CHG" "2" "B_FUSED"]]
+[part "D9" "Device:D_Zener" "16V BZT52C16S (DSG gate clamp)" "Diode_SMD:D_SOD-323" #["1" "AFE_DSG" "2" "PACK_POS"]]
 
-;; Soft precharge path (BQ76952 PDSG -> 100 V NFET Q9 + 33 Ohm 5 W pulse resistor -> PACK_POS)
-[part "Q9" "Transistor_FET:Q_NMOS_GSD" "BSZ110N08NS5 80V (PDSG)" "hart_bms_hv:TDSON-8-1_GSD"
-  #["1" "AFE_PDSG" "2" "PDSG_RES" "3" "FET_MID"]]
-[rfp "R40" "33 5W pulse" R2512 "PDSG_RES" "PACK_POS"]
+
+;; Soft precharge path. PDSG drives a P-FET: about 8.4 V below pack voltage when on, at pack voltage when off
+;; (BQ76952 datasheet 7.8). An N-FET here would conduct when "off" and keep the output live after a trip.
+;; R40 is sized to survive a permanent output short with nothing switching it off: 50.4 V^2 / 1.5 k = 1.7 W.
+[part "Q9" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (PDSG)" "Package_TO_SOT_SMD:SOT-23"
+  #["1" "PDSG_G" "2" "FET_MID" "3" "PDSG_RES"]]
+[r "R59" "1M (Q9 gate-source)" "PDSG_G" "FET_MID"]
+;; Q9 allows 20 V gate to source. PDSG drives 9.7 V at most, but at pack plug-in FET_MID can step 50 V before the
+;; AFE is up: D6 clamps at 15 V and R60 limits the clamp current to 0.4 mA.
+[part "D6" "Device:D_Zener" "15V BZT52C15S (Q9 gate clamp)" "Diode_SMD:D_SOD-323" #["1" "FET_MID" "2" "PDSG_G"]]
+[r "R60" "100k" "AFE_PDSG" "PDSG_G"]
+[rfp "R40" "1.5k 3W 1%" R2512 "PDSG_RES" "PACK_POS"]
 
 ;; Inductive flyback TVS clamp across PACK_POS / PACK_NEG (60 V standoff for 12S 50.4 V + 60 V nerv ceiling)
 [part "D1" "Device:D_TVS" "SMDJ58A 58V 3kW TVS" "Diode_SMD:D_SMC" #["1" "PACK_POS" "2" "PACK_NEG"]]
@@ -285,7 +314,7 @@
 
 ;; TI ISO1042DWVR: 5 kVrms reinforced isolated CAN FD transceiver (pack side 3.3V, bus side 5V_ISO)
 [part "U5" "hart_bms_hv:ISO1042DWVR" "ISO1042DWVR 5kV CAN-FD" "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm"
-  #["1" "+3V3" "2" "CAN_RX" "3" "CAN_TX" "4" "B_NEG"
+  #["1" "+3V3" "2" "CAN_TX" "3" "CAN_RX" "4" "B_NEG"
     "5" "CAN_GND" "6" "CAN_L" "7" "CAN_H" "8" "+5V_ISO"]]
 [cfp "C33" "100n 16V" C0402 "+3V3" "B_NEG"]
 [cfp "C34" "100n 16V" C0402 "+5V_ISO" "CAN_GND"]
@@ -340,7 +369,7 @@
 [EcadPourRect "B_FUSED"  "F.Cu"  54.40 24.50  62.40 27.80 104]   ; Q3 source fingers
 [EcadPourRect "B_FUSED"  "F.Cu"  67.40 24.50  75.40 27.80 105]   ; Q4 source fingers
 [EcadPourRect "FET_MID"  "F.Cu"  27.95 30.30  77.05 46.90 106]   ; CHG/DSG drains, common-drain node
-[EcadPourRect "FET_MID"  "F.Cu"  76.50 38.00  83.00 46.00 107]   ; precharge Q9 drain
+[EcadPourRect "FET_MID"  "F.Cu"  76.50 38.00  83.00 46.00 107]   ; precharge Q9 source
 [EcadPourRect "FET_MID"  "B.Cu"  27.95 30.30  83.00 46.90 108]   ; bottom heat spreader under the FET bank (gap-pad window)
 [EcadPourRect "PACK_POS" "F.Cu"  29.60 49.20  37.60 52.60 109]   ; Q5 source fingers
 [EcadPourRect "PACK_POS" "F.Cu"  42.60 49.20  50.60 52.60 110]   ; Q6 source fingers
@@ -359,7 +388,7 @@
 [EcadPourRect "PACK_NEG" "F.Cu"  93.00 37.25  96.10 39.00 126]
 [EcadPourRect "PACK_NEG" "F.Cu"  96.90 37.25 109.50 39.00 127]
 
-[EcadPourRect "PDSG_RES" "F.Cu"  83.95 41.10  86.20 51.90 117]   ; precharge Q9 source to R40: 2.25 mm of 1 oz, see DESIGN.md
+[EcadPourRect "PDSG_RES" "F.Cu"  83.95 41.10  86.20 51.90 117]   ; Q9 drain to R40: 34 mA at most; the copper is there to cool R40
 
 ;; Rule areas over the same rectangles: no signal tracks or vias (keeps the pours whole).
 [EcadArt "KO1" "hart_bms_hv:HV_Power_Keepouts" 0.0 0.0 0.0]
@@ -567,8 +596,25 @@
 [EcadPlace "U2" 75.00  6.00   0.0]
 [EcadPlace "R26" 81.50  3.00  0.0]
 [EcadPlace "C28" 81.50  6.00  0.0]
-[EcadPlace "C29" 81.50  9.00  0.0]
-[EcadPlace "C30" 84.50  3.00  0.0]
+[EcadPlace "R73" 81.50  9.00  0.0]
+[EcadPlace "R74" 84.50  3.00  0.0]
+[EcadPlace "R75" 84.50  4.20  0.0]
+[EcadPlace "D7"  68.00  8.40  0.0]
+[EcadPlace "D10" 68.00 10.40  0.0]
+[EcadPlace "R76" 68.00 12.00  0.0]
+;; level-2 filters in two banks under U2: V7..V12 left (pins 7-12), V1..V6 right (pins 13-20)
+[EcadPlace "R61" 80.00 11.80 0.0] [EcadPlace "C48" 82.10 11.80 0.0]
+[EcadPlace "R62" 80.00 13.00 0.0] [EcadPlace "C49" 82.10 13.00 0.0]
+[EcadPlace "R63" 80.00 14.20 0.0] [EcadPlace "C50" 82.10 14.20 0.0]
+[EcadPlace "R64" 80.00 15.40 0.0] [EcadPlace "C51" 82.10 15.40 0.0]
+[EcadPlace "R65" 80.00 16.60 0.0] [EcadPlace "C52" 82.10 16.60 0.0]
+[EcadPlace "R66" 80.00 17.80 0.0] [EcadPlace "C53" 82.10 17.80 0.0]
+[EcadPlace "R67" 74.00 17.80 0.0] [EcadPlace "C54" 76.20 17.80 0.0]
+[EcadPlace "R68" 74.00 16.60 0.0] [EcadPlace "C55" 76.20 16.60 0.0]
+[EcadPlace "R69" 74.00 15.40 0.0] [EcadPlace "C56" 76.20 15.40 0.0]
+[EcadPlace "R70" 74.00 14.20 0.0] [EcadPlace "C57" 76.20 14.20 0.0]
+[EcadPlace "R71" 74.00 13.00 0.0] [EcadPlace "C58" 76.20 13.00 0.0]
+[EcadPlace "R72" 74.00 11.80 0.0] [EcadPlace "C59" 76.20 11.80 0.0]
 
 ;; ---- High-side 100 V back-to-back FET bank (2+2 pro / 4+4 max), common-drain at FET_MID
 [EcadPlace "Q1" 33.00 31.65 90.0]
@@ -590,10 +636,16 @@
 [EcadPlace "R36" 52.50 48.80 90.0]
 [EcadPlace "R37" 65.50 48.80 90.0]
 [EcadPlace "R38" 80.50 26.50 270.0]
+[EcadPlace "D8" 82.80 26.50 270.0]
 [EcadPlace "R39" 26.50 44.50 90.0]
+[EcadPlace "D9" 26.50 40.80 90.0]
 
 ;; Soft precharge (Q9 + R40), TVS clamp, output lugs (P+ J3, B-/P- J5), AS150U signal pigtail (J6), busbars
-[EcadPlace "Q9" 81.50 42.00 180.0]
+[EcadPlace "Q9" 84.60 40.20 270.0]
+[EcadTrace 82.80 39.26 83.65 39.26 0.40 "F.Cu" "FET_MID"]
+[EcadPlace "D6"  84.60 36.90 0.0]
+[EcadPlace "R59" 84.60 35.20 180.0]
+[EcadPlace "R60" 86.00 33.20 90.0]
 [EcadPlace "R40" 87.75 50.30 0.0]
 [EcadPlace "D1" 95.00 47.50 270.0]
 [EcadPlace "J3" 104.00 54.00 0.0]

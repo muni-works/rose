@@ -472,7 +472,7 @@ fn main() {
             f("Q5.3", "Q5.2"), f("Q6.3", "Q6.2"), f("Q7.3", "Q7.2"), f("Q8.3", "Q8.2")], [100.0, 250.0]),
         case("max return", NEG, "J5.1", "J5.2", vec![s("R2.1", sh("R2")), s("R3.1", sh("R3"))], [100.0, 250.0]),
         case("pro positive", POS, "J1.1", "J3.1", vec![f("Q1.2", "Q1.3"), f("Q2.2", "Q2.3"), f("Q5.3", "Q5.2"), f("Q6.3", "Q6.2")], [60.0, 150.0]),
-        case("pro return", NEG, "J5.1", "J5.2", vec![s("R2.1", sh("R2"))], [60.0, 150.0]),
+        case("pro return", NEG, "J5.1", "J5.2", vec![s("R2.1", sh("R2")), s("R3.1", sh("R3"))], [60.0, 150.0]),
     ];
     let out: Vec<(String, bool)> = std::thread::scope(|sc| {
         let hs: Vec<_> = cases.iter().map(|c| { let (i, z) = (&items, &zones); sc.spawn(move || solve(i, z, h, c, th)) }).collect();

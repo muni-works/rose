@@ -1,5 +1,7 @@
 # hart-bms-hv — Unified 12S Smart BMS (`pro` 12S1P & `max` 12S2P)
 
+> **Do not build.** The protection circuit was wrong in several places and has only been corrected in the loon and schematic, not on the board. See [`PROTECTION_REVIEW.md`](PROTECTION_REVIEW.md).
+
 Status: **draft layout, not fab-ready.** `hart_bms_hv.loon` holds schematic + placement (125 footprints on 110 × 66 mm). `hart_bms_hv.kicad_pcb` is a vcad `route` plus a checked end-snap pass; it still has 7 hole-spacing violations. See [Layout status](#layout-status-draft) for what still blocks fab. No fab package and no firmware variant yet.
 
 Target: one `110 x 66 mm` 4-layer PCB with soldered busbars serving both high-voltage Muni pack tiers, sized as a drop-in replacement for the placeholder Daly K-series pocket in `battery/cad/pack-pro-open.loon` and `battery/cad/pack-max-open.loon`.
@@ -12,17 +14,17 @@ Target: one `110 x 66 mm` 4-layer PCB with soldered busbars serving both high-vo
 | Energy & voltage | 216 Wh, 43.2 V nom / 49.8 V robot-full / 50.4 V max / 36.0 V cutoff | 432 Wh, same 12S voltage stack |
 | Why 12S (not 13S) | Leaves **5.2 V regen headroom** below `nerv`'s 60 V brake ceiling (`50.4 -> 55.6 -> 60 V`) | Same bus ceiling across all Muni 48 V robots |
 | Pack thermal limit, continuous (est) | 7.3 A | 12.2 A |
-| BMS trip, 1 s / 100 ms (`battery/BMS.md` §4) | 60 / 80 A | 100 / 150 A |
+| BMS trip, 1 s / 100 ms (`battery/BMS.md` §4) | 60 / 80 A | 100 / 120 A (120 A needs a connector bench check) |
 | Connector (AS150U, Amass sheet) | 80 A; 100 A for up to 1 min | same |
 | Board copper, design target (not built or tested) | 60 A steady, 150 A peak | 100 A steady, 250 A peak |
 | Primary fuse (external bolt-down) | Littelfuse BF1 58 V `142.5631.6102` (100 A, M5, 1 kA @ 58 VDC) | Littelfuse BF1 58 V `142.5631.6122` (125 A, M5, 1 kA @ 58 VDC) |
 | High-side 100 V FET bank (`IPT015N10N5`, 1.5 mOhm TOLL) | **2+2 FIT** (`Q1,Q2` CHG + `Q5,Q6` DSG; `Q3,Q4,Q7,Q8` DNP) | **4+4 FIT** (`Q1..Q4` CHG + `Q5..Q8` DSG) |
-| Current shunt (Kelvin 2512) | **1x 1.0 mOhm** (`R2` FIT, `R3` DNP -> 3.6 W @ 60 A) | **2x 1.0 mOhm parallel = 0.5 mOhm** (`R2,R3` FIT -> 5.0 W @ 100 A) |
+| Current shunt (Kelvin 2512, 3 W each) | **2x 1.0 mOhm parallel = 0.5 mOhm** (`R2,R3`): 0.9 W each at 60 A, 30 % of rating | Same parts: 2.5 W each at 100 A, 83 % of rating, for up to 1 s |
 | External connector | Amass `AS150U` (2+4): `P+`, `P-`, `CAN_H`, `CAN_L`, `S3` First-Break Sense, `S4` CAN GND/Wake | Same `AS150U` (2+4) |
 
 ## Architecture (zero-compromise safety & robotics integration)
-- **Level-1 AFE (`U1`, `BQ7695202PFBR`):** Same silicon & CRC-8 I2C driver (`hart-bms-fw`) as `hart-bms-lv`. Native 12S monitoring (`VC0..VC11` + `VC16` top cell; `VC12..VC15` strapped to `VC11` per TI SLUSE13B Table 16-3 -> `VCell Mode = 0x87FF`), integrated high-side charge pump driving back-to-back 100 V TOLL MOSFETs + dedicated `PDSG` soft-precharge FET (`Q9` + `R40` 33 Ohm 5 W pulse resistor) so hot-plugging into `nerv` / `torc` bus capacitance never welds contacts or trips SCD.
-- **Level-2 Hardware OVP (`U2`, `BQ7721602PWR`):** Single-IC 3–16S secondary voltage protector (TSSOP-24, 4.325 V OVP / 1 s delay, zero daisy-chaining). Directly triggers `DCHG`/`CFETOFF` hard-disable and optional pyro/shunt-trip output (`FUSE_DRV`) independent of MCU firmware.
+- **Level-1 AFE (`U1`, `BQ7695202PFBR`):** Same silicon & CRC-8 I2C driver (`hart-bms-fw`) as `hart-bms-lv`. Native 12S monitoring (`VC0..VC11` + `VC16` top cell; `VC12..VC15` strapped to `VC11` per TI SLUSE13B Table 16-3 -> `VCell Mode = 0x87FF`), integrated high-side charge pump driving back-to-back 100 V TOLL MOSFETs + dedicated `PDSG` soft-precharge FET (P-channel `Q9` + `R40` 1.5 kOhm 3 W). See `PROTECTION_REVIEW.md`.
+- **Level-2 Hardware OVP (`U2`, `BQ7721602PWR`):** Single-IC 3–16S secondary voltage protector (TSSOP-24, 4.325 V OVP / 1 s delay, zero daisy-chaining). Drives the AFE's `CFETOFF` without the MCU, but it still depends on a working, configured AFE, and there is no fuse behind it (open, see `PROTECTION_REVIEW.md`).
 - **MCU & Flight Recorder (`U3` `RP2350A` + `U4` `W25Q32JVSSIQ`):** Shared Rust `#![no_std]` codebase with `hart-bms-lv` (1 kHz pre/post-trigger fault ring buffer to QSPI NOR flash, online per-cell DC \(R_{\text{int}}\), 1-button `SW1` + 4-LED SoC bar).
 - **Isolated CAN (`U5` `ISO1042DWVR` + `U6` `B0505S-1WR3`):** Classic CAN 2.0B at 250 kbit/s on hart's own bus to nerv (MCP251863 `U20`). The RP2350 has no CAN controller, so CAN runs on PIO (classic only). The ISO1042 is FD-capable, so moving to FD later needs only a CAN-FD controller here. See `battery/BMS.md` §6. 5 kVrms reinforced galvanic isolation between pack negative (`B_NEG`) and robot CAN ground (`CAN_GND` on `AS150U` `S4`). Prevents ground-loop fault currents through the CAN harness if the pack low-side/high-side opens under load.
 - **First-Break Hot-Plug Interlock (`AS150U` `S3`):** Short-pin `S3` breaks before main power blades separate on unplug, asserting `RP2350A` GPIO + `BQ76952` `DFETOFF` so MOSFETs interrupt load current in <100 us before mechanical contact separation (zero arc pitting).
@@ -62,8 +64,8 @@ Per rail (`B_FUSED` and `PACK_POS` each). A bar carries 48× the section of a 1 
 | `B_FUSED` | 0.258 → 0.074 mΩ | 0.27 / 1.7 W | 3.9 (24) → 0.4 (2.3) K | 16 mm |
 | `FET_MID` | 0.022 → 0.022 mΩ | 0.08 / 0.5 W | under 1 K | 36 mm |
 | `PACK_POS` | 0.248 → 0.165 mΩ | 0.59 / 3.7 W | 3.6 (22) → 1.6 (10.2) K | 16 mm |
-| `B_NEG` | 0.586 → 0.132 mΩ | 0.48 / 3.0 W | 19 (118) → 1.0 (6.0) K | 4.0 mm at the shunt |
-| `PACK_NEG` | 0.570 → 0.133 mΩ | 0.48 / 3.0 W | 18 (111) → 1.0 (6.1) K | 4.4 mm at the shunt |
+| `B_NEG` | 0.586 → 0.072 mΩ | 0.26 / 1.6 W | 19 (118) → 0.3 (1.9) K | 7.2 mm at the shunts |
+| `PACK_NEG` | 0.570 → 0.073 mΩ | 0.26 / 1.6 W | 18 (111) → 0.3 (2.0) K | 7.6 mm at the shunts |
 
 - **Pass limit:** the hottest copper on a net at most 10 K (continuous) or 20 K (peak, as if it lasted for ever) above its terminals. The rise is Kohlrausch's bound, ΔT = V² / (8ρκ). The 10 and 20 K figures are our choice, not from a standard. Before the change every net but `FET_MID` failed; now all pass, also with 10 % solder.
 - **The limit is only for copper between terminals.** It says nothing about how hot the lugs, FETs and shunts get, and leaves out ring-terminal contact resistance. Not thermally tested.
@@ -84,7 +86,7 @@ The eye sits on the lug pad and is clamped by the ring terminal. Nothing is sold
 
 **Ring terminals must be 10 mm OD or smaller.** Common 10-16 mm² M5 rings are 12 mm, the same as the B− / P− lug pitch. Two of those would touch and **bypass the shunts**, so the BMS would read no current.
 
-**Precharge path** (`Q9` → `R40`): peak 50.4 V / 33 Ω = 1.53 A. It is now a 2.25 mm pour instead of a 0.09 mm track. Worst case is precharging into a short until the AFE's timeout, at most 2.55 s: about 6 A²s, which heats the pour about 6 K. `R40` itself would take 77 W for that time (196 J), far past a 2512, so firmware must set a short timeout (about 200 ms suggested).
+**Precharge path** (`Q9` → `R40`): 34 mA at most through 1.5 kΩ. `R40` survives a permanent output short at 1.7 W with nothing switching it off. On timeout the AFE turns the main FETs **on**, so the timeout protects nothing. Timing, surge and reverse-current checks are in `PROTECTION_REVIEW.md`.
 
 **How it is laid out** (a ladder):
 - `BB1` runs along the top of the FET bank. `Q1..Q4` (CHG) sit under it, sources up, each on a `B_FUSED` finger pour that overlaps the bar land.
@@ -98,7 +100,7 @@ The eye sits on the lug pad and is clamped by the ring terminal. Nothing is sold
 
 ## Layout status (draft)
 
-**`hart_bms_hv.kicad_pcb` predates the four-bar layout and needs a re-route.** The loon and the schematic are current. Checks below are on that old board, 2026-12-22:
+**`hart_bms_hv.kicad_pcb` predates the four-bar layout and the protection fixes, and needs a re-route.** It still has the wrong `Q9`, `U2` and `U5` wiring: don't build it. The loon and the schematic are current. Checks below are on that old board, 2026-12-22:
 - **KiCad 10.0.9, zones refilled:** 0 `shorting_items`, 0 `tracks_crossing`, 0 `clearance`, 3 unconnected (`U6`), 15 `zones_intersect` (pours of one net at equal priority; fixed in the loon). 25 `items_not_allowed`: each is a pack net's own track (15) or stitching via (10, `FET_MID`) inside its own pour. KiCad keepouts can't exempt the net that owns the pour, so `./build.sh fill` now checks each one by position.
 - **Placement:** 125 footprints, 0 pad-bbox overlaps, all inside the 110 × 66 mm outline.
 - **DRC** (`tools/drc_check.rs`: exact pad shapes, via-span aware, zone-aware connectivity, KiCad anchor rules, 0.09 mm rule):
@@ -130,5 +132,6 @@ Still open before fab:
 5. **Isolation.** The `In1.Cu` `B_NEG` plane runs under the isolated CAN side, which gives functional isolation only. If the 5 kVrms rating matters, cut the plane back under `U5`/`U6`.
 6. **CAN termination.** With two packs on a robot, the bus gets three 120 Ω terminations (two packs plus nerv). Make pack termination switchable or leave it off.
 7. **Harness.** The lugs moved (see above). nerv's XT90PW(2+2) carries no `CAN_GND`, but the isolated transceiver needs one (`AS150U` `S4`).
-8. **`pro` shunt rating.** `R2` is a 3 W part but dissipates 3.6 W at 60 A.
-9. **Protection settings.** Short-circuit threshold, undervoltage delay and recovery, and the precharge timeout are not set anywhere. The peak ratings here (150 / 250 A for 3 s) also disagree with the trip table in `battery/BMS.md` §4.
+8. **Backup overvoltage** has no independent way to disconnect the cells (`PROTECTION_REVIEW.md` fault 5).
+9. **Logic supply.** `Q10` can't carry the MCU and CAN load from 50 V (fault 10).
+10. **Protection settings** are proposed in `PROTECTION_REVIEW.md`, not yet agreed with nerv.
