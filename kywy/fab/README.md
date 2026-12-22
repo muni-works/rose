@@ -22,15 +22,23 @@ The committed 11-part set (`stl/`, `parts.csv`) is watertight and fits a 250 mm 
 | bill | 1 | translucent PETG or clear SLA | Solid light pipe with a 5 mm LED pocket at the root. |
 | eye | 2 | warm black | Press fit. |
 
-Known geometry problems, in the original Python parts as well as the Loon port. Watertight doesn't mean printable:
+**The committed `stl/` set is out of date: don't print the egg shells or links from it.** Its magnet bosses are loose bodies, its belly lip hangs on a 0.01 mm face, and its links have a sealed void. `loon/fab.loon` fixes all three; the STLs and `parts.csv` haven't been re-exported yet. In the Loon source:
 
-- **Magnet bosses float.** The four bosses in `egg_cap` and in `egg_belly` are separate bodies that don't reach the wall.
-- **The belly lip is barely attached.** It meets the shell along a 0.01 mm wide face in the Python version, and is a separate body in the Loon export.
-- **Links have a sealed void.** The lightening pocket in `link_thigh` and `link_shin` doesn't open to the outside.
+- The magnet pads sit against the wall (their y follows it) and overlap it by 1 mm.
+- The belly lip has a root fused into the wall below the seam, 0.2 mm clearance to the cap, and notches where the cap's pads come down.
+- The links' lightening pocket is open on the side away from the horn plate.
+
+**Check every export with `tools/stlcheck.rs`.** `vcad eval-json` reports a part as ok even when its mesh has open edges, loose bodies, or came out empty:
+`rustc --edition 2021 -O ../tools/stlcheck.rs -o /tmp/stlcheck && /tmp/stlcheck stl/*.stl`
+
+Still wrong, not fixed:
+
+- **USB-C slot:** the cut is above the seam at the back, so it misses the belly and there is no slot.
+- **Link horn plates:** the horn holes cut the spar and never reach the plate, so the plate has no holes.
 
 ## Sizing (`../tools/sizing.rs`): LX-225 is adequate
 
-Run `rustc ../tools/sizing.rs -o /tmp/kywy-sizing && /tmp/kywy-sizing`. Mass is about 1.84 kg (E). The binding case is the knee in a 60 mm crouch, for the probe: 0.36 N·m static, 0.72 N·m with ×2 dynamics. That's **30 % of the LX-225's 2.39 N·m peak at 7.2 V** and 91 % of an assumed 0.80 N·m continuous rating. The hip roll during weight shift is next, at 29 % of peak.
+Run `rustc ../tools/sizing.rs -o /tmp/kywy-sizing && /tmp/kywy-sizing`. Mass is about 1.92 kg (E), with brackets, links and hip frame at their solid CAD mass (198 g). The binding case is the knee in a 60 mm crouch, for the probe: 0.38 N·m static, 0.75 N·m with ×2 dynamics. That's **32 % of the LX-225's 2.39 N·m peak at 7.2 V** and 95 % of an *assumed* 0.80 N·m continuous rating. Cam accepted that margin (2026-12-22). The hip roll during weight shift is next, at 31 % of peak.
 
 The verdict depends on Hiwonder's real continuous torque and on a bench check, because the reseller figure doesn't say whether it is stall torque.
 
