@@ -50,6 +50,17 @@ The current nerv is for the **mini**. The full body needs its own power layout, 
 
 **The robot must keep its total pull under 55 A,** cutting motor power as the pack voltage falls. The planned 12S1P pack may open above about 59 A, and 55 A is only 1,980 W at 36 V against the 2,290 W above.
 
+**Longest time one leg port stays above a current** (`port-times.ts`, `load.ts`):
+
+| | Pack | > 14 A | > 16 A | > 18 A |
+|---|---:|---:|---:|---:|
+| Slow walking, 14 recordings, 161 s (scaled) | 44 V | 0.14 s | 0.10 s | 0.08 s |
+| Slow walking (scaled) | 36 V | 0.16 s | 0.14 s | 0.10 s |
+| Stumble (guessed) | both | 0.3 s | 0.3 s | 0.3 s |
+| Getting up at 1.5x load in 3 s (calculated) | 36 V | 0.61 s | 0 | 0 |
+
+A trip at 16 A after 1.2 s would not cut a leg in any of these, if it resets as soon as the current drops: walking passes 14 A many times. The recordings have one value every 20 ms, so shorter spikes are missing. **Never get up on one leg:** it needs 41 N.m at the knee, and the motor's peak is 36.
+
 Limiting the leg to 25 A at 44 V would leave knee and hip pitch 31 of 36 N.m in a stumble. Longest wire runs, estimated: leg 1.2 m, arm 1.0 m.
 
 ## Mini: walking time and minimum charge
@@ -133,6 +144,6 @@ Each ankle motor, 1:1 linkage, walking slowly (scaled):
 2. **K1 battery current recorded with its joint torques,** at normal walking speed and 500 Hz or more. It checks the whole method and covers faster walking and short spikes.
 
 ## Scripts
-`load.ts` (ports and pack), `regen.ts` (braking), `ankle.ts` (ankles, mini worst case), `split.ts` (where the walking power goes), `reserve.ts` (walking time, stumble on a weak pack). Each takes the recordings as arguments; they are not in this repo:
+`load.ts` (ports and pack), `regen.ts` (braking), `ankle.ts` (ankles, mini worst case), `split.ts` (where the walking power goes), `port-times.ts` (how long a leg port stays above a current), `reserve.ts` (walking time, stumble on a weak pack). Each takes the recordings as arguments; they are not in this repo:
 `node --experimental-strip-types load.ts TRACE.booster.tsv...`
 Motor constants: Kt, rated and peak torque from the RobStride manuals; winding resistance from `arm/thermal_v10.py` and `frog/sim/src/sizing.rs`. Every motor is capped at its peak torque in `load.ts`.
