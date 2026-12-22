@@ -32,7 +32,7 @@
   "ends": "VWIDE (VIN), WB_SW (SW) | DOCK_PGOOD (PGOOD), WB_BST (BST), WB_COMP (COMP), WB_FB (FB), WB_HO (HO), WB_ILIM (ILIM), WB_LO (LO), WB_RT (RT), WB_SS (SS/TRK), WB_UVLO (EN/UVLO), WB_VCC (VCC)",
   "by": "nogn",
   "safe": false,
-  "why": "48 V then reaches V12: D39 and D47 hold it to 18.2 V at worst (multisim, as drawn), not proven for a fully saturated coil. Q44 opens through the latch Q60/Q61, or through U32's own timer after about 5 ms when the latch does not set, and stays off. 48 V on DOCK_PGOOD stops at R976 and Q801. All parts on V12 and VSYS_OR take 28 V or more now. multisim has run it as drawn. Not accepted by the audit yet."
+  "why": "48 V then reaches V12: D39, D47 and D64 hold it to 21.06 V with one of them open and the coil fully saturated, limit 21.5 V (multisim, predicted, run with two clamps). Q44 opens through the latch Q60/Q61, or through U32's own timer after about 5 ms when the latch does not set, and stays off. 48 V on DOCK_PGOOD stops at R976 and D65. All parts on V12 and VSYS_OR take 28 V or more now. multisim has run it as drawn. Not accepted by the audit yet."
  },
  "R10": {
   "value": "100k",
@@ -74,7 +74,7 @@
   "ends": "VWIDE (D), WB_SW (S) | WB_HO (G)",
   "by": "nogn",
   "safe": false,
-  "why": "48 V then reaches V12: D39 and D47 hold it to 18.2 V at worst (multisim, as drawn), not proven for a fully saturated coil. Q44 opens through the latch Q60/Q61, or through U32's own timer after about 5 ms when the latch does not set, and stays off. Gate to drain shorted kills U3, same result. multisim has run it as drawn. Not accepted by the audit yet."
+  "why": "48 V then reaches V12: D39, D47 and D64 hold it to 21.06 V with one of them open and the coil fully saturated, limit 21.5 V (multisim, predicted, run with two clamps). Q44 opens through the latch Q60/Q61, or through U32's own timer after about 5 ms when the latch does not set, and stays off. Gate to drain shorted kills U3, same result. multisim has run it as drawn. Not accepted by the audit yet."
  },
  "Q2": {
   "value": "CSD19537Q3 100V LS",
@@ -88,7 +88,7 @@
   "ends": "V12 (VDD) | OV12_CMP (OUTB), OV12_NC (OUTA), OV12_SNS (INB-)",
   "by": "loon-sot",
   "safe": true,
-  "why": "Output or input pulled wrong: the latch trips at normal 12 V, 48 V off, head runs from the pack. Dead with its output open: the latch is lost and only D39 and D47 are left. Hidden, matters only together with a V12 fault."
+  "why": "Output or input pulled wrong: the latch trips at normal 12 V, 48 V off, head runs from the pack. Dead with its output open: the latch is lost and only the three clamps and U32's timer are left. Hidden, matters only together with a V12 fault."
  },
  "R1001": {
   "value": "162k 0.1% 25ppm",

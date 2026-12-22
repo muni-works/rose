@@ -1,0 +1,7 @@
+(version 1)
+# Bare pads need more than the 0.3 mm of the classes HV48 and HVSIG: 0.5 mm over 50 V in a fault. 31 to 50 V would need 0.4 mm; one value is used for all.
+# Working rule of 2026-12-22 (coordinator), from IPC-2221C table 6-1, second-hand, still to be compared with the standard.
+# Copy it beside the board under the name of the board.
+(rule "bare pads over 50 V"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && (A.NetClass == 'HV48' || B.NetClass == 'HV48' || A.NetClass == 'HVSIG' || B.NetClass == 'HVSIG')")
+  (constraint clearance (min 0.5mm)))

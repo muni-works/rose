@@ -197,7 +197,7 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 - `U12` shorted with a USB-C supply plugged in: `D54` keeps the 20 V off +3V3, but **`PD_SCL`, `PD_SDA` and `PD_IRQ` go straight to the module's pins** (audit). Has to be closed: a transistor in each line, as nerv does, and a fuse behind the connector. Waits for Cam's answer on USB-C charging.
 - `U6` shorted: `U45` cuts +5V off (next section). +3V3 goes with it. Silence, ESTOP to stop.
 - **In both cases the ESTOP wire goes to "stop" too,** since 2026-12-22: `Q59` only stays on while the heartbeat chip sends 20 kHz (`C935`, `D43`). A dead chip or a steady voltage on its pin can't hold it. What's left is a `Q59` that is itself shorted; the start test finds that. So nerv's stop no longer rests on its program alone.
-- 48 V on the ESTOP wire kills `Q800` and `R837`. nerv's stop doesn't depend on them, and the start test finds a stuck `Q800`.
+- **48 V on the ESTOP wire (2026-12-22):** `Q800` and `Q59` take 60 V now. nerv sees "stop" at once, because the wire is high. If both switches are at "run", `R837` gets 1.3 W, 1.5 W at 58 V. `U37` reads the wire: high for 5 ms while both should hold it low means it opens `Q59` for good and reports a fault, about 7 ms in all **[C]**, 5 ms of it in the model. `R837` is a 1206 with 0.5 W for that; its short overload has to be checked in the sheet of the part that's bought. **Two faults, a shorted `Q59` or a hung `U37` as well:** the module has to stop its toggle on the fault message, or `U37`'s watchdog resets it within 20 ms. If neither works, `R837` burns open, and the wire stays at "stop".
 
 ## 12 V on the 5 V or 3.3 V rail
 
@@ -243,7 +243,7 @@ The table above comes from my own short calculation, multisim's runs came later.
 
 ## Every net's voltage against its parts
 
-`nogn.volts.json` now has the highest voltage of every net, in normal use and in any single fault, and the audit's voltage check compares them with the makers' sheets. From the circuit, nothing measured. The 21.5 V on the 12 V side wait for multisim.
+`nogn.volts.json` now has the highest voltage of every net, in normal use and in any single fault, and the audit's voltage check compares them with the makers' sheets. From the circuit, nothing measured. The 21.5 V on the 12 V side now come from multisim's runs, predicted.
 
 **Wrong and changed, 2026-12-22, drawn, not placed, not read by the audit:**
 
@@ -255,11 +255,20 @@ The table above comes from my own short calculation, multisim's runs came later.
 | `R885` shorted: pack voltage on `U27`'s enable, 12.6 V, it takes 7 V. A dead `U27` then takes `U36` with it | pair `R885`/`R1086`, 5.5 V with one shorted. `U27` starts from about 3.3 V instead of 2.2 V **[C]** |
 | `U7` shorted: 7.6 V for an instant on `U46`'s trip pin, it takes 6.5 V. **The part that has to save the SSD's supply could have died first** | `D63` holds about 5.5 V, divider ten times stiffer. Costs about 0.14 µs of delay **[E]** |
 | `C890` 6.3 V part at 5.9 V if `U27` shorts | 10 V, same size. Stock not checked |
+| `U3` shorted inside: 54 V at `Q801`'s gate, it takes 8 V (audit) | `D65` holds 5.4 V behind `R976`, 0.5 mA |
+| `U3` or `U32` shorted inside: `C10`, `C904` too low, `R12` and `R870` too small | `C10`, `C904` 100 V, `R12`, `R870` in 0603 |
+| `U24` shorted from IN to EN: 12.6 V on `MODULE_ID` through `D60`, 9 V at `Q70`'s gate, it takes 8 V (audit) | `Q70` is a BSS84, 20 V. `R1087`, 10 kΩ, in front of `D60`. The module's pin 217 still sees about 12.3 V. On an NX it's open by the sheet |
+| 48 V on `ESTOP` at "run": 1.3 W in `R837`, a 0402 (audit) | 1206, 0.5 W, and `U37` opens `Q59` |
 
-**Still over, 21 rows on 20 parts:**
-- **The chip on that row is dead or shorted itself:** `U3` with `C10`, `C14`, `Q2`, `Q801`; `U12` with `U11`, `C72`, `C74`, `C78`, `C941`; `U32` with `C904`; `U8`, `U24`, `U706`, `U814`. Each one needs the audit's signature as "damage after a dead chip".
+**Still over: 18 parts of 772.**
+- **Drafts for "damage after a dead chip", for the audit to sign, in `nogn.volts.json`:** `U3` on `DOCK_PGOOD`, `WB_RT`, `WB_SS` and `WB_COMP`; `U24`, `U8`, `U706`, `U814`. **`U8` won't pass the check's own rule,** because `U47` sits on the same net. It takes 28 V there.
+- **`U3` on `WB_VCC` with `C14`, and on `WB_FB`: no draft.** Nothing limits the current well: a short inside `U3` can draw up to 150 W without `U32` opening, until `U36` opens the 48 V switch after 4 s at most.
+- **`U3` and `Q2` both shorted:** 48 V flows from `U3`'s gate pin through `Q2`'s broken gate to ground. `U32` opens `Q44` for good within about 5 ms if that draws more than its limit, else `U36` after 4 s. `V12` falls to 0 through `L1` and `Q2`, `Q3` blocks, and the head runs on from its pack, or goes off without one. No high voltage gets onto `V12`: `Q1` would have to short as well.
+- **"48 V good" with a dead `U3`:** the signal hangs on `U3`'s own supply, so it normally falls to "missing". **A short from `U3`'s input to that pin can hold it at "good" without a 12 V rail, for up to 4 s.** Then `U36` holds the 48 V switch open and the signal falls. **For the software: "48 V good" counts for walking only while the pack also reports no current out of it** (`HEAD_SUPERVISOR.md`).
+- **`U12` with `U11`, `C72`, `C74`, `C78`, `C941`, `U13`: no draft, not safe.** With 20 V on the USB-C plug a short inside `U12` can put up to 22 V, 28 V for an instant, on `PD_3V3`. That kills `U11`, and a dead `U11` may pass it to the module's USB pins. `PDC_SCL` and `PDC_SDA` only go to `U13`. `U12`'s own lines `PD_SCL`, `PD_SDA` and `PD_IRQ` reach the module and the sensors directly. Only the charger limits the current. Needs the fuse behind the plug and a barrier in each line. **Waits for the USB-C answer: without charging only 5 V ever get in.**
 - **Known and open:** `U36` is lost if `U26` or `U27` shorts. `U704`, `U705`, `U812`, `U813` see 4.6 V instead of 4.0 V if `U47` takes 3 µs.
-- **102 parts are not checked,** mostly because no rating is in the shared list yet: diodes, small transistors, plugs, sensors.
+- **104 parts are not checked.** The makers' limits I could read are in [MAKERS_LIMITS.md](MAKERS_LIMITS.md), for the audit to enter.
+- **`CUSB_DP` and `CUSB_DN` without 20 V** covers a worn or wet plug. Metal dirt or a bent contact isn't covered.
 
 ## Small regulators shorted from input to output
 
@@ -278,13 +287,46 @@ For the audit's table `electronics/CONVERTER_FAULTS.md` (rose#195). From the cir
   - `U9` shorted: `U50` holds 2.14 V or less against 2.3 V. In that figure: TI's reference 1.5 % high (up to 125 °C), both 0.1 % resistors against us with 0.25 % for heat, line regulation and feedback current. The 2.3 V is the preliminary sheet's. `U50` shorted: `U9` regulates from 3.3 to 3.8 V, it takes 6.0 V **[D]**. **Both shorted: 3.3 V, not covered.**
   - Normal: +1V8 is 1.774 to 1.830 V **[C]**, so the sums for `DOCK_OFF` and ESTOP that use 1.77 V stay valid. `U9` needs 0.185 V of headroom at 0.5 A **[D]** and has at least 0.2 V.
   - **The first fault isn't noticed in operation.** Measure `PRE_1V8` and +1V8 at every service, at `TP9` and `TP10` against `TP11`. **They have to be reachable without taking the board out of the frame,** see `PLACEMENT_CHECK.md`. Good: 2.03 to 2.14 V and 1.77 to 1.83 V. **Part of the battery swap steps** (coordinator), because the head is open then.
-  - **+1V8 has to stay under 0.5 A** (audit): from 2.03 V down to 1.83 V leaves 0.20 V, and TI asks for up to 0.185 V at 0.5 A. Open: the real current, mostly cameras. Stock not checked.
+  - **+1V8 has to stay under 0.5 A** (audit): from 2.03 V down to 1.83 V leaves 0.20 V, and TI asks for up to 0.185 V at 0.5 A. Stock not checked. **What draws from it, highest figures:**
+
+    | | mA | |
+    |---|---|---|
+    | `U810`, camera receiver, 1.8 V pins | **not known** | no sheet readable here |
+    | `U811`, 1.2 V for `U810`, passes its whole current through | **not known** | the same sheet |
+    | second board behind `R1017` | 2 | level shifters, `U25` **[C]** |
+    | pull-ups `R871`, `R942`, `R121`, `R62`, `R797` and the feedback of `U9` | under 1 | **[C]** |
+    | `U704`, `U705`, `U812`, `U813` | under 1 | **[E]** |
+
+    **So everything hangs on the camera receiver, and the sum can't be closed.** Its sheet is on Cam's list. Until then this blocks the placement of `U9` and `U50`. If it needs more than about 0.45 A, `U811` moves to +3V3 with a small converter, or the cameras get their own 1.8 V. Bench row 106.
 - **`U36` over 4.1 V may die.** Then its square wave stops and the head goes off (`RUN_OK`, two switches). A dead chip could only keep the head on by still making 0.3 to 1 kHz. The temperature cut works without it.
 - **A tighter clamp isn't simple:** `U26` and `U27` make 3.3 to 3.6 V, and a clamp under 4.1 V already draws current there. That would drain the pack.
 
 ## 48 V on the 12 V rail
 
-**The 18.2 V in this section are not proven (coordinator, 2026-12-22):** they rest on a coil that keeps its inductance. multisim is running it again with the coil fully saturated and one clamp open. Everything compared with 18.3 V waits for that.
+**`Q1` shorted, `Q15` good, coil down to 0.05 µH (multisim, netlist `9359c4f0`, rose `d14b59e`, 1536 runs, hot, predicted). It replaces the 18.2 V below:**
+
+| | Rail, limit 21.5 V | Pack's contact | hart's output, limit 21 V |
+|---|---|---|---|
+| two clamps, 54 V in | 20.57 V | 20.94 V | 20.49 V |
+| **two clamps, 58 V in** | **21.06 V** | **21.40 V** | **20.67 V** |
+| one clamp, 54 V in | 22.33 V | 22.08 V | 21.35 V |
+| one clamp, 58 V in | 23.02 V | 22.73 V | 21.68 V |
+
+- **Now three clamps are drawn, `D39`, `D47` and `D64`** (coordinator, 2026-12-22). An open one shows nowhere, so the rows with two count: rail and hart's output hold at every inductance, with 0.4 and 0.3 V to spare. No figure from the coil is needed. **multisim has to run it once more as drawn, and the audit hasn't read it.** The three have to share the same copper.
+- **The contact goes over 19 V, for 2.2 µs at most.** No clamp of this kind avoids that. The parts there take it, see the table. **So the limit for `Q1` alone is 21.5 V at the contact, asked of the coordinator and hart.** The 19 V stay for `Q1` and `Q15` together, which isn't solved: three clamps don't hold hart's output there.
+- **Up to 61 A flow back through `Q15` before it opens, and at most 24 A into the cells.**
+- **multisim's capacitors lose capacitance with voltage,** mine in `tools/v12_fault_model.rs` and `tools/second_switch_model.rs` don't. That explains most of the difference: 1.0 to 1.2 V less at the rail. Both tools now only serve for comparison. multisim's curve: C(v) = C_end + (C_0 − C_end) / (1 + (v / v_half)²), with C_end 0.12 and v_half 35 V for the 100 V parts, 0.15 and 9 V on the 12 V side. **An estimate, no maker's curve behind it.** `C16` to `C19` at 50 to 58 V matter most.
+
+| On the pack's contact | Takes |
+|---|---|
+| `D17`, SMBJ15A | it's a clamp. Starts at 16.7 V or higher and helps |
+| `U15` LM74700 anode / `Q15` CSD18510Q5B | 65 V / 40 V **[D]** |
+| `C790`, 25 V, between the contact and `U15`'s own supply | sees 15 V at most |
+| `R975` with `U27` behind it | `U27` 32 V **[D]** |
+| `R885`/`R1086`/`R886` to `U27`'s enable | 5.95 V at 21.5 V, takes 7 V |
+| `R945` to `U36` | 3.6 V at 21.5 V behind 1 MΩ and 10 nF: 2 µs don't get through |
+
+**The older runs, for comparison:**
 
 **Simulated as drawn (multisim, netlist `1e2d0d7`, 2026-12-22), not measured:** with `Q1` shorted `V12` reaches 18.2 V at worst (18.3 V in the audit's reading), over 17 V for 10 µs and over 15 V for up to 34 µs. The limits stay at 21.5 V. The audit has compared the chips on the rail with 18.3 V.
 
@@ -323,7 +365,7 @@ For the audit's table `electronics/CONVERTER_FAULTS.md` (rose#195). From the cir
 
 **Drawn since 2026-12-22:**
 
-- **Two clamps, `D39` and `D47`, SMC30J13A:** 18.2 V at worst (multisim, as drawn), **not proven for a saturated coil.** One SMC30J16A would have let 28.8 V through, more than the 26.0 V in the table below.
+- **Three clamps, `D39`, `D47` and `D64`, SMC30J13A,** see the table at the top of this section. One SMC30J16A would have let 28.8 V through.
 - **Exact trip point:** `U42` (TLV6710) trips at 13.44 V, 13.27 to 13.61 V with every tolerance **[C]**. It replaces the Zener `D40`, which tripped anywhere from 13.0 to 15.6 V. About 16 µs to the latch, 20 are allowed.
 - **`U36` reads the latch itself** through `R1006` and `R1007`: while it holds, `L_VSYS` stays over 14 V. No pulse is too short to be noticed any more. **One of the two shorted:** at most 46 µA into the pin, its clamp takes that. **On the latch itself:** open, they add about 1 µA and 10 mV at `Q60`'s base, which needs 550; closed, they take 25 µA of the more than 4 mA `Q61` can give **[C]**.
 - **`U814` takes 28 V** and keeps the surge off the cameras.
@@ -384,7 +426,7 @@ Asked by the coordinator, 2026-12-22. Nothing drawn, nothing measured. The fault
 
 **B's open points:** its own "off" line for the start test, and `U36` has no free pin. The contact goes below 0 V when it opens, because the lead keeps the current going; `D17` carries it, to about -0.8 V **[E]**. On the pack alone it's on without the 12 V rail, as `Q15` is today, and a load step of the head flows forwards, so it can't open it. multisim is asked for all of that, with hart's FETs on and off.
 
-**`V12` itself with a fully saturated coil: not proven any more.** The 18.2 V for `Q1` alone, which the audit compared the chips with, rests on a coil that keeps its inductance. The hand model gives 21.6 V with both clamps and 23.2 V with one, against a limit of 21.5 V. It reads high, so this is a question and not yet a failure. B doesn't change it, C would. multisim runs this first.
+**`V12` itself with a fully saturated coil: not proven any more.** The 18.2 V for `Q1` alone, which the audit compared the chips with, rests on a coil that keeps its inductance. The hand model gives 21.6 V with both clamps and 23.2 V with one, against a limit of 21.5 V. It reads high. **multisim has run it since, see "48 V on the 12 V rail": 21.06 V with two clamps, 23.02 V with one, so a third one is drawn.**
 
 ## Second sensor, in the latch chip
 

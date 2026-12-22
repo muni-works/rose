@@ -5,6 +5,8 @@ pub const QUIET_STOP: u16 = 40; // ms without a new counter value = stop, so ner
 pub const STEADY: u16 = 1000; // ms of fresh counter values before "run" (again)
 pub const NO_TOGGLE: u16 = 150; // ms without a module toggle: U25's pulse (90 ms at most) is surely over
 pub const SEND_EVERY: u8 = 10; // ms
+pub const HELD_HIGH: u16 = 5; // ms of "stop" on the line although both switches say "run": 48 V on the wire, R837 burns (audit)
+pub const EDGE_FRESH: u16 = 15; // ms. The module toggled this recently, so U25's pulse (37 ms at least) surely still runs
 pub const BUS_OFF_WAIT: u16 = 1000; // ms, before one counted try to come back
 
 #[derive(Clone, Copy, Default)]
@@ -23,12 +25,12 @@ pub enum At { WaitQuiet, OwnOn, WaitToggle, Ready, Fault }
 
 pub struct Out { pub own: bool, pub frame: Option<[u8; 8]>, pub rejoin: bool }
 
-pub struct Hb { pub at: At, t: u16, still: u16, last: Option<u16>, pub quiet: u16, steady: u16, wrong: u16, pub run: bool, seq: u8, tick: u8, off_t: u16, pub bus_offs: u8 }
+pub struct Hb { pub at: At, t: u16, still: u16, last: Option<u16>, pub quiet: u16, steady: u16, wrong: u16, held: u16, pub run: bool, seq: u8, tick: u8, off_t: u16, pub bus_offs: u8 }
 
 pub fn crc8(b: &[u8]) -> u8 { let mut c = 0u8; for &x in b { c ^= x; for _ in 0..8 { c = if c & 0x80 != 0 { c << 1 ^ 7 } else { c << 1 } } } c }
 
 impl Hb {
-    pub fn new() -> Self { Hb { at: At::WaitQuiet, t: 0, still: 0, last: None, quiet: u16::MAX, steady: 0, wrong: 0, run: false, seq: 0, tick: 0, off_t: 0, bus_offs: 0 } }
+    pub fn new() -> Self { Hb { at: At::WaitQuiet, t: 0, still: 0, last: None, quiet: u16::MAX, steady: 0, wrong: 0, held: 0, run: false, seq: 0, tick: 0, off_t: 0, bus_offs: 0 } }
 
     pub fn ms(&mut self, i: In) -> Out {
         // the counter has to change; the same value again is not a sign of life
@@ -49,7 +51,10 @@ impl Hb {
         let ran = self.run; self.run = self.steady >= STEADY;
         if self.at == At::Ready { own = self.run;
             // off, but the line stays low for 10 ms: both switches don't open
-            self.wrong = if !self.run && !i.line_high { self.wrong + 1 } else { 0 }; if self.wrong >= 10 { self.go(At::Fault); own = false } }
+            self.wrong = if !self.run && !i.line_high { self.wrong + 1 } else { 0 }; if self.wrong >= 10 { self.go(At::Fault); own = false }
+            // both on, but the line stays high: a foreign voltage. Opened once and for good, "run" ends with it
+            self.held = if ran && self.run && i.line_high && self.still < EDGE_FRESH { self.held + 1 } else { 0 };
+            if self.held >= HELD_HIGH { self.go(At::Fault); self.run = false; self.steady = 0; own = false } }
 
         // bus off: nothing is sent, so nerv sees silence. One counted try to come back after a second
         let mut rejoin = false;

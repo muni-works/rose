@@ -168,6 +168,12 @@ Each run ends with a 47 W step, 80 s at 30 W and a second step. The lowest cell 
 - **Then the pack has to come out.** It can't disconnect the head any more, so the head's rest current keeps emptying it, below its lowest voltage too. The message says so.
 - No charging: 0x80 blocks that already.
 
+**"The pack's protection chip is dead, remove and replace the pack":** stop code 13, `0x8D` while active, with fault bit 13 (hart, 2026-12-22, rose#206). The pack's processor has opened the FETs itself, so on the pack alone the head has no power.
+- **On 48 V:** the same message as for code 12. Nothing urgent and no shutdown. It counts as "no pack", so no walking.
+- **No frames at all is the same: no working pack, no charging.** `U36` already stops charging without fresh data.
+- The pack's button gives it one more try. If it comes back, code 13 stays in the frame for 10 minutes without `0x80`.
+- **Take it out soon:** it can't switch itself off and is empty after about 5 days (hart).
+
 **Codes 8 (short on the output) and 9 (overcurrent)** stay in the frame for 10 minutes after the restart, without bit 0x80 (hart, draft rose#131). The head shows and logs them in plain words: "the pack switched off because of a short circuit", "the pack switched off because of too much current". A start without precharge usually shows up as 8. **A code the software doesn't know is logged as a number and the rest of the frame is used:** only the first byte, the length and the checksum decide whether a frame is valid.
 
 **Restart: 0.3 V above whatever limit applied.** The latch can't calculate that, so it has a fixed 10.3 V, 0.3 V above the lowest limit. The software checks the rest at start, before neck and body are enabled: under its own limit plus 0.3 V it reports and shuts down cleanly, and the latch then stays off until a supply returns. So it can't flip on and off.

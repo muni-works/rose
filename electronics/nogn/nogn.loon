@@ -101,8 +101,8 @@
 [part "R10" "Device:R" "100k" R0603
   #["1" "VWIDE" "2" "WB_UVLO"]]
 [r "R11" "13.7k" "WB_UVLO" "GND"]
-[r "R12" "33.2k" "WB_RT" "GND"]
-[c "C10" "47n 16V" "WB_SS" "GND"]
+[part "R12" "Device:R" "33.2k" R0603 #["1" "WB_RT" "2" "GND"]]   ;; 0603: U3 shorted inside puts 54 V on it, 88 mW, and a 0402 takes 50 V
+[cfp "C10" "47n 100V X7R" C0603 "WB_SS" "GND"]   ;; 100 V: holds when U3 shorts inside, so nothing burns here
 [r "R13" "140k" "V12" "WB_FB"]
 [r "R14" "10k" "WB_FB" "GND"]
 ;; Type-III comp, COMP.md (SNVSAI4B Eq 15-16, Table 9-4): fc ~33 kHz, PM ~62 deg
@@ -120,9 +120,10 @@
 ;; 48 V missing: DOCK_PGOOD (U3, open drain) is pulled up from U3's own VCC, not 3.3 V, so it falls when 48 V goes.
 ;; Q801 turns it into DOCK_OFF for the module: low = 48 V good, high = missing. No current into an unpowered module.
 [r "R17" "100k 1%" "WB_VCC" "DOCK_PGOOD"]
-[r "R870" "47k 1%" "DOCK_PGOOD" "GND"]   ;; 7.5 V -> 2.4 V at the gate
+[part "R870" "Device:R" "47k 1%" R0603 #["1" "DOCK_PGOOD" "2" "GND"]]   ;; 7.5 V -> 2.4 V at the gate
 [part "Q801" "Transistor_FET:BSS138" "FDV301N 48 V missing" "Package_TO_SOT_SMD:SOT-23" #["1" "DOCK_PG_G" "2" "GND" "3" "DOCK_OFF"]]
-[r "R976" "100k" "DOCK_PGOOD" "DOCK_PG_G"]   ;; if U3 shorts, 48 V meets Q801's own gate clamp through 100k, not the module and U37
+[r "R976" "100k" "DOCK_PGOOD" "DOCK_PG_G"]   ;; if U3 shorts, 48 V meets D65 through 100k: 0.5 mA, 27 mW. Q801's gate takes 8 V
+[part "D65" "Device:D_Zener" "BZT52C5V1" D123 #["1" "DOCK_PG_G" "2" "GND"]]   ;; leaks 2 uA at most at 2 V, 25 C: 0.3 V less at the gate. If it leaks more, the module reads "48 V missing"
 [r "R871" "22k" "+1V8" "DOCK_OFF"]   ;; not 100k: 10 uA of leakage in Q801 would read as "48 V good" (audit)
 [part "Q1" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V HS" SON8
   #["4" "WB_HO" "5" "VWIDE" "1" "WB_SW" "2" "WB_SW" "3" "WB_SW"]]
@@ -139,13 +140,14 @@
 [cfp "C21" "22u 35V X5R" C1210 "V12" "GND"]
 [cfp "C22" "22u 35V X5R" C1210 "V12" "GND"]
 [cfp "C23" "22u 35V X5R" C1210 "V12" "GND"]
-;; Q1 or U3 shorted: 48 V on V12 (audit). 1. D39 and D47 clamp together: 18.2 V at worst (multisim, as drawn; not proven for a saturated coil); limits stay at 21.5 V. One alone, SMC30J16A, gave 28.8 V.
+;; Q1 or U3 shorted: 48 V on V12 (audit). 1. D39, D47 and D64 clamp together. With one of them open 21.06 V at worst, coil fully saturated, 58 V in (multisim d14b59e, its "both clamps" table, predicted). With one of two open it was 23.0 V.
 ;; 2. Hardware latch, no firmware: U42 compares V12 with its own 0.4 V reference and trips at 13.44 V, 13.27 to 13.61 V with every tolerance. Its output pulls Q63 on, Q63 turns on Q60, Q60 turns on Q61, and the two hold each other from V48F.
 ;;    About 10 us in U42 (TI, typical) plus 6 us to fill C934 [C]; 20 us are allowed. D42 then keeps U32's UVLO pin at about 1 V, so Q44 stays off until 48 V is unplugged.
 ;;    It used to lift the OVLO pin. That let U32 switch on again and again into the short (audit). D41 keeps an empty V12 from draining the latch. C934 and R977 ride through a load step. 0.25 mA from V48F once latched, nothing before.
 ;; 3. U36 sees VSYS_OR over 14 V and keeps the head off until everything was unplugged (tools/latch_rules.rs, Over). Every part on V12 and VSYS_OR has to take 21.5 V.
 [part "D39" "Device:D_Zener" "SMC30J13A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V12" "2" "GND"]]
 [part "D47" "Device:D_Zener" "SMC30J13A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V12" "2" "GND"]]   ;; right beside D39, same copper to Q1 and L1, so they share
+[part "D64" "Device:D_Zener" "SMC30J13A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V12" "2" "GND"]]   ;; third one (coordinator, 2026-12-22): an open clamp shows nowhere, so two have to be enough. Same copper as the other two
 ;; U42 TLV6710 (SNVSAV4B): 40 V supply, 28 V outputs, threshold 397-403 mV over temperature. INB over 0.4 V = OUTB low. Half A unused: input to GND, output open.
 [part "U42" "nxhat:TLV6710" "TLV6710DDCR" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "OV12_NC" "2" "GND" "3" "GND" "4" "OV12_SNS" "5" "V12" "6" "OV12_CMP"]]
 [c "C944" "100n 50V X7R" "V12" "GND"]   ;; at U42
@@ -221,10 +223,11 @@
 ;; Wrong module (coordinator, 2026-12-22): MODULE_ID is open on modules for 5 to 20 V and tied to GND on 5 V ones (NVIDIA DS-10712-001 v0.4, tables 21 and 26, preliminary).
 ;; HOW STRONGLY it's tied isn't in the sheet: ASSUMED 47k or less. Then EN_MOD stays at 0.75 V or less and U24 needs 1.18 V (TI): no VMOD, from the first moment, no software.
 ;; NX: D60 blocks, EN_MOD follows SYS_EN. An open contact looks like an NX, so this isn't the only protection: see TX1.
-[part "D60" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "MODULE_ID" "2" "EN_MOD"]]
+[r "R1087" "10k" "EN_MOD" "MOD_ID_S"]   ;; U24 shorted from IN to EN puts 12.6 V here, 21.5 V for an instant. EN_MOD with a 5 V module is then 0.84 V at most, was 0.75; U24 needs 1.18 V
+[part "D60" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "MODULE_ID" "2" "MOD_ID_S"]]
 [r "R1083" "1M" "+3V3" "MOD_ID_G"]
 [r "R1084" "100k" "MOD_ID_G" "MODULE_ID"]   ;; Q70 shorted must not hold MODULE_ID high
-[part "Q70" "Transistor_FET:BSS84" "DMG2305UX-7 lights D61 with a 5 V module" "Package_TO_SOT_SMD:SOT-23" #["1" "MOD_ID_G" "2" "+3V3" "3" "WRONG_K"]]
+[part "Q70" "Transistor_FET:BSS84" "BSS84 lights D61 with a 5 V module" "Package_TO_SOT_SMD:SOT-23" #["1" "MOD_ID_G" "2" "+3V3" "3" "WRONG_K"]]   ;; gate 20 V, was 8 V: U24 shorted from IN to EN gives 9 V, 16 V for an instant
 [r "R1085" "1k" "WRONG_K" "WRONG_A"]
 [part "D61" "Device:LED" "red, wrong module, beside TX1" "LED_SMD:LED_0603_1608Metric" #["2" "WRONG_A" "1" "GND"]]
 [part "TX1" "Mechanical:MountingHole" "silkscreen: ORIN NX ONLY" "nxhat:Text_Orin_NX_only" #[]]
@@ -711,7 +714,7 @@
 [part "U706" "nxhat:TPS709" "TPS70930DBVR 3.0 V, 30 V in" "Package_TO_SOT_SMD:SOT-23-5"
   #["1" "VSYS_OR" "2" "GND" "5" "RTC_3V"]]   ;; EN open = on (TI)
 [cfp "C794" "1u 50V" C0603 "VSYS_OR" "GND"]
-[cfp "C795" "4.7u 50V X7R" C1206 "RTC_3V" "GND"]   ;; TI wants 2 uF real or more. 50 V: with U706 shorted it sees VSYS_OR, 21.5 V, for good (audit)
+[cfp "C795" "4.7u 50V X7R" C1206 "RTC_3V" "GND"]   ;; TI wants 2 uF real or more. 50 V: with U706 shorted it sees VSYS_OR, 13.7 V for good and 21.5 V for 10 ms at most. 25 V would do too
 ;; U706 shorted from IN to OUT (audit, rose#195): R1076 lets at most 1.9 mA through at 21.5 V, D56 holds the module's pin at 5.2 V or less, cold included (5.0 V at 5 mA, Diodes DS18004), for good.
 ;; Clock in normal use: D56 leaks 3 uA at most at 2 V and 25 C. With 50 uA for the clock the pin keeps 2 V even if heat makes that 44 uA.
 ;; The pin takes 1.75 to 5.5 V (NVIDIA DS-10712-001 v0.4, table 22 and 26). It draws 12 to 50 uA (v1.7, seen in search only): 0.5 V over R1076 at most.
@@ -781,7 +784,7 @@
 [r "R906" "4.02k 1%" "SW_OV" "GND"]
 [c "C903" "22n 50V" "SW_OV" "GND"]
 [r "R907" "53.6k 1%" "SW_PWR" "GND"]
-[c "C904" "10n 50V C0G" "SW_TMR" "GND"]
+[cfp "C904" "10n 100V C0G" C0805 "SW_TMR" "GND"]   ;; 100 V: holds when U32 shorts inside
 ;; Slow start by gate slope, LM5069 figure 27: C905 charges through D29 and is emptied by Q48, so it doesn't slow the turn-off.
 [part "D29" "Device:D" "BAV21W, 200 V" D123 #["1" "SW_DV" "2" "SW_G"]]
 [cfp "C905" "10n 200V X7R" C0805 "SW_DV" "GND"]
@@ -1006,7 +1009,7 @@
 ;; unpowered head or a crashed module (GPIO00 low by its pull-down) all read as stop. FDV301N (SOT-23, 1=G 2=S 3=D,
 ;; 25 V, 220 mA) turns on at 0.70-1.06 V, 1.16 V at -20 C (audit), so 1.8 V at the gate is enough.
 [part "Q800" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V, ESTOP run" "Package_TO_SOT_SMD:SOT-23" #["1" "ESTOP_RUN_1V8" "2" "ESTOP_LOW" "3" "ESTOP_SW"]]   ;; in series with Q59: both have to say "run"
-[r "R837" "2.2k 1%" "ESTOP" "ESTOP_SW"]   ;; limits current through Q800's body diode if the neck GND opens with 48 V connected
+[part "R837" "Device:R" "2.2k 1% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "ESTOP" "2" "ESTOP_SW"]]   ;; limits current through Q800's body diode if the neck GND opens with 48 V connected. 48 V on the ESTOP wire at "run": 1.3 W, 1.5 W at 58 V, until U37 opens Q59 after about 7 ms (heartbeat_rules.rs). A 0402 takes 50 V
 [r "R836" "100k" "ESTOP_RUN_1V8" "GND"]
 ;; ESTOP toggle detector (SAFETY_LATCH.md): the motion loop toggles ESTOP_TOG; each rising edge restarts U25's pulse and holds "run".
 ;; No edges (stuck high, stuck low, no 1.8 V) = stop. SN74LVC1G123 (SCES586): tw = 1.0-1.1 x R x C. 130k x 470n: 61 ms typical,
@@ -1354,7 +1357,38 @@
 [EcadInClass "CHG_MID" "PWR3"]
 [EcadInClass "PACK_CHG" "PWR3"]
 [EcadInClass "CHG_SW" "PWR3"]
-[EcadClass "HV48" 0.3 0.2 0.45 0.2]
+;; 0.3 mm for every net that can reach 30 V or more in a fault, on outer layers under solder mask (coordinator, 2026-12-22; IPC-2221C table 6-1, second-hand, still to be compared with the standard).
+;; Bare pads need more, 0.5 mm over 50 V and 0.4 mm from 31 V: that is in nogn.kicad_dru.
+[EcadClass "HV48" 0.3 0.3 0.45 0.2]
+;; the same distance for small signals: they reach that voltage only in a fault
+[EcadClass "HVSIG" 0.15 0.3 0.45 0.2]
+[EcadInClass "CANH" "HVSIG"]
+[EcadInClass "CANL" "HVSIG"]
+[EcadInClass "CAN_SPLIT" "HVSIG"]
+[EcadInClass "CHUK_EN" "HVSIG"]
+[EcadInClass "DOCK_PGOOD" "HVSIG"]
+[EcadInClass "ESTOP" "HVSIG"]
+[EcadInClass "ESTOP_LOW" "HVSIG"]
+[EcadInClass "ESTOP_SW" "HVSIG"]
+[EcadInClass "MOD_DVDT" "HVSIG"]
+[EcadInClass "SEAT1" "HVSIG"]
+[EcadInClass "SEAT2" "HVSIG"]
+[EcadInClass "SW_PWR" "HVSIG"]
+[EcadInClass "SW_TMR" "HVSIG"]
+[EcadInClass "T1_CM" "HVSIG"]
+[EcadInClass "T1_MN" "HVSIG"]
+[EcadInClass "T1_MP" "HVSIG"]
+[EcadInClass "T1_N" "HVSIG"]
+[EcadInClass "T1_P" "HVSIG"]
+[EcadInClass "WB_COMP" "HVSIG"]
+[EcadInClass "WB_CZ" "HVSIG"]
+[EcadInClass "WB_FB" "HVSIG"]
+[EcadInClass "WB_LO" "HVSIG"]
+[EcadInClass "WB_RC3" "HVSIG"]
+[EcadInClass "WB_RT" "HVSIG"]
+[EcadInClass "WB_SS" "HVSIG"]
+[EcadInClass "WB_UVLO" "HVSIG"]
+[EcadInClass "WB_VCC" "HVSIG"]
 [EcadInClass "CHUK_48V" "HV48"]
 [EcadInClass "VWIDE" "HV48"]
 [EcadInClass "CAM_DVDT" "HV48"]
@@ -1368,7 +1402,7 @@
 [EcadInClass "OR3_G" "HV48"]
 [EcadInClass "OR4_CAP" "HV48"]
 [EcadInClass "OR4_G" "HV48"]
-;; every net over 25 V by nogn.volts.json, checked with tools/hv_class.ts, not by hand
+;; the list comes from nogn.volts.json, checked with shared/rules-check, not by hand
 [EcadInClass "OV12_OFF" "HV48"]
 [EcadInClass "WB_ILIM" "HV48"]
 [EcadInClass "SW_DV" "HV48"]
@@ -1944,7 +1978,7 @@
 [EcadVia 42.45 19.67 0.45 0.20 "GND"]
 [EcadVia 43.05 19.97 0.45 0.20 "GND"]
 [EcadVia 41.91 19.82 0.45 0.20 "GND"]
-[EcadPlaceBack "C10" 37.10 32.10 0.0]
+[EcadPlace "C10" 170.00 -575.00 0.0]
 [EcadPlaceBack "C11" 37.10 29.10 0.0]
 [EcadPlaceBack "C12" 37.10 31.10 0.0]
 [EcadPlaceBack "C13" 31.00 32.45 0.0]
@@ -2088,7 +2122,7 @@
 [EcadPlace "C858" -44.00 -45.00 0.0]
 [EcadPlace "C859" -56.00 -45.00 0.0]
 [EcadPlace "D21" -68.00 -45.00 0.0]
-[EcadPlace "R870" -80.00 -45.00 0.0]
+[EcadPlace "R870" 190.00 -575.00 0.0]
 [EcadPlace "Q801" -92.00 -45.00 0.0]
 [EcadPlace "R871" -104.00 -45.00 0.0]
 [EcadPlace "U25" -116.00 -45.00 0.0]
@@ -2363,7 +2397,7 @@
 [EcadPlace "R906" -35.00 -155.00 0.0]
 [EcadPlace "C903" -50.00 -155.00 0.0]
 [EcadPlace "R907" -65.00 -155.00 0.0]
-[EcadPlace "C904" -80.00 -155.00 0.0]
+[EcadPlace "C904" 200.00 -575.00 0.0]
 [EcadPlace "D29" -95.00 -155.00 0.0]
 [EcadPlace "C905" -110.00 -155.00 0.0]
 [EcadPlace "Q48" -125.00 -155.00 0.0]
@@ -2425,7 +2459,7 @@
 [EcadPlace "R4" 36.67 20.99 270.0]
 [EcadPlaceBack "R10" 34.90 35.60 0.0]
 [EcadPlaceBack "R11" 34.90 34.30 0.0]
-[EcadPlaceBack "R12" 37.10 33.10 0.0]
+[EcadPlace "R12" 180.00 -575.00 0.0]
 [EcadPlaceBack "R13" 38.68 32.40 270.0]
 [EcadPlaceBack "R14" 37.10 28.10 0.0]
 [EcadPlaceBack "R15" 37.10 30.10 0.0]
@@ -2472,7 +2506,7 @@
 [EcadPlace "C801" 36.25 3.00 90.00]
 [EcadPlace "C802" 45.00 27.25 270.00]
 [EcadPlace "R839" 43.50 39.75 180.00]
-[EcadPlaceBack "R837" 46.35 32.80 90.0]
+[EcadPlace "R837" 120.00 -575.00 0.0]
 [EcadPlace "R810" 62.52 28.99 270.0]
 [EcadPlace "R811" 60.82 25.94 0.0]
 [EcadPlaceBack "R812" 62.14 21.73 0.0]
@@ -2693,6 +2727,9 @@
 [EcadPlace "D62" 90.00 -575.00 0.0]
 [EcadPlace "D63" 100.00 -575.00 0.0]
 [EcadPlace "R1086" 110.00 -575.00 0.0]
+[EcadPlace "D64" 135.00 -575.00 0.0]
+[EcadPlace "D65" 150.00 -575.00 0.0]
+[EcadPlace "R1087" 160.00 -575.00 0.0]
 [EcadPlace "R1076" 100.00 -530.00 0.0]
 [EcadPlace "D56" 110.00 -530.00 0.0]
 [EcadPlace "C976" 120.00 -530.00 0.0]
