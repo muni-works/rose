@@ -161,7 +161,8 @@ Every limit made for the old cells, from the library on main. **All new values a
 - **Charger fault (agreed with nogn):** at worst 15.3 V at our output, with two faults on nogn's side.
   - `Q1` blocks it, 40 V type. The AFE opens it at 3.69 V per cell without our program. If `Q1` is shorted, `U2` blows `F5` at 3.85 V. **None of the three needs nogn's board or a program.**
   - Program hung: both switches open, by the heartbeat within 0.6 s (drawn, not simulated), by the AFE after 5 s.
-- **"May charge" line:** 0 V off, about 1 V for 0.3 A, about 2.5 V for 1 A. It comes from our 3.3 V through a switch that only the living heartbeat holds closed. Dead pack, hung program, cut wire: off. The program takes it down under 0 and over 45 °C, by our sensors at the cells.
+- **"May charge" line:** 0 V off, **about 0.7 V for 0.3 A,** about 2.5 V for 1 A (nogn's levels, 31 kΩ to ground on their side; stuck at 3.3 V gives 1.3 A). It comes from our 3.3 V through a switch that only the living heartbeat holds closed. Dead pack, hung program, cut wire: off. The program takes it down under 0 and over 45 °C, by our sensors at the cells.
+- **Charger's current setting failed (nogn): 0.9 A instead of 0.3, or 1.3 instead of 1.** The program sees it: it knows what it asked for and measures through the 2 mΩ shunt. **More than 0.5 A when it asked for 0.3, or more than 1.2 A at 1 A, for 5 s: line off, charge switch open, stays off until a person looks.** The AFE alone doesn't see it, its lowest charge-current limit is about 2 A here. It does stop charging under 0 °C and at 3.69 V per cell by itself.
 - **"Fully off", also with a hung program (nogn's proposal, accepted):** the button held for 2 s drives `RST_SHUT`. After 1 s more the AFE opens the switches and cuts our 3.3 V (TI SLUSE13B, 12.6).
   - The button may only give `TS2` a short pulse, and bouncing on release mustn't wake it. `LD` has to be under about 0.8 V, so the body goes off first.
   - **Its light needs no program:** an LED from 3.3 V to the button's line. Lit while somebody holds the button, dark when the 3.3 V are gone. Text: "Hold until the light goes out."
@@ -256,7 +257,7 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 
 ## 7. A cell that lets gas out: noticing it, and what then
 
-2026-12-22, asked by skul and the Coordinator. Proposal, on paper. Not agreed with nogn, nerv and skul, nothing measured.
+2026-12-22, asked by skul and the Coordinator. On paper, nothing measured. **nerv and skul agree; nogn agrees to the wire, its levels are open. Audit reads it before anyone builds on it (Coordinator).**
 
 **How much gas [C]**
 
@@ -264,7 +265,7 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 |---|---|---|
 | lowest | about 0.5 l | median of published LFP tests, 126 l per kWh [2] |
 | 18650 LFP, full | about 1.0 l | 0.84 l per Ah [3], for our 1.2 Ah |
-| highest | about 1.5 l | up to 61 mmol from a 1.1 Ah 18650 LFP [4], at 25 °C |
+| highest | about 1.5 l | up to 61 mmol from a 1.1 Ah 18650 LFP [4, paper not read], at 25 °C |
 | **plan with** | **1.5 l per cell, 4.5 l if all three go** | |
 
 - **It burns from about 4.5 % in air.** Measured 4.5 % with a gas mixed like that of a big LFP cell [5]; calculated 4.7 % for 18650 [3] and 6.2 % as a median [2]. Electrolyte vapour isn't in these figures and may lower it. **Limit for skul's test: 1.1 %,** a quarter of it.
@@ -286,7 +287,7 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 **It isn't sure to be early.** A cell that leaks a little cold vapour shows none of these signs. So the fan, the coil and everything that can spark have to be safe by their place, and this only comes on top.
 
 **Two levels**
-1. **"Maybe": one weak sign. Only the fan stops,** for 60 s. Costs nothing if it's wrong.
+1. **"Maybe": one weak sign. Only the fan stops,** for 30 s at most. Costs nothing if it's wrong.
 2. **"Gas": one good sign, or two weak ones within 10 s.** Everything below, and it stays until a person has looked at it.
 
 A sensor that's broken or unplugged reads out of range. That's a fault with a message, never "gas".
@@ -297,16 +298,28 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 
 | when | who | what |
 |---|---|---|
-| 0 | our board | the line `GAS_OK` goes low and the message goes out |
-| under 0.1 s | nogn | fan off, straight from the line, no program. `U37` sends "gas" on CAN, at least 5 times |
-| under 0.2 s | nerv | head's 48 V off, so the neck coil is dead too. Latched |
-| 0.5 s | our board | opens both switches. The delay is there so that the message gets out |
-| from 0.2 s | nerv | **stops walking, arms down, sits down where it is.** The chest pack is fine, so it has the full time |
-| at once | nerv or body | "keep away": **the head is dark and silent by then, so light or sound has to come from the body.** Open: does the body have any? |
+| 0 | our board | the gas wire goes to "gas" |
+| at once | nogn | switches everything off, straight from the wire: fan, `U37`, amplifiers. Pulls a seat wire to ground |
+| a few ms later | nerv | its hardware switches the head's 48 V and the neck motors off (3.3 ms, nerv confirms), so the neck coil is dead too. **By CAN as a second way, within 0.2 s.** It stays off across a restart, until a person confirms |
+| 0.5 s | our board | opens both switches, without current by then |
+| after that | nerv | **stops walking, arms down, sits down where it is.** The chest pack is fine, so there's time: nerv's own hardware timer cuts the limbs after 60 s. *Proposed by nerv, I agree:* the body's blowers go off too, so they don't spread the gas |
+| at once | nerv or body | "keep away": **the head is dark and silent by then, so light or sound has to come from the body.** nerv drives the panel's light and beeper by itself, no text. The pattern is for nerv and kore to agree. Dark if the chest pack fails too |
 
-- **`GAS_OK`: one more wire to nogn's board, high = fine.** Low, cut, or pack dead: only the fan stops. The robot only stops on the message, otherwise an empty head pack would make it sit.
-- **If the head goes silent on CAN within 1 s after a "maybe",** nerv takes it as "gas": the cell may have killed our board.
-- With the program hung the heartbeat opens the switches within 0.6 s, but **nobody notices gas then.** `GAS_OK` goes low by the same heartbeat, so the fan at least stands still.
+**The wire: one more in the pack's lead, four levels (nogn's idea, my order of the levels, not agreed yet)**
+
+| level | meaning | how our board makes it |
+|---|---|---|
+| under 0.45 V | cut, or pack dead: no start; while running sit and report | both pins low, or no heartbeat |
+| about 1.1 V | fine | pin A high, pin B low |
+| **about 2.2 V** | **gas** | pin A low, pin B high |
+| 3.3 V | maybe: fan off for 30 s at most (nogn's fan timer allows no more) | both high |
+
+- Two processor pins, two resistors of 1 to 2. **From "fine" to "gas" both pins have to change,** so one stuck pin or a short to 3.3 V gives "maybe" at worst, never "gas". nogn's proposal had "gas" at 3.3 V, where one stuck pin would do it.
+- **Both pins get their supply through the heartbeat's switch,** so a hung program reads as "pack dead", not as "fine" for ever.
+- "Gas" needs three readings in a row, 0.1 s apart. So about 0.3 s on top of the sensor's own second. nogn's side ignores anything under 10 ms, because the change passes through another level.
+- "Maybe" followed by "pack dead" within 1 s counts as "gas": the cell may have killed our board.
+- One weak sign that stays, such as a flap left open, gives "maybe" once and then only a message.
+- **What stays charged on nogn's board: about 43 mJ** (nogn), enough to light this gas if something shorts. No contact opens there.
 
 **The chest pack gets the same question later.** There the pack can't just switch off, because the robot stands on it.
 
@@ -327,6 +340,6 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 
 [3] Howard et al., Batteries 12 (2026) 394, open access: <https://www.mdpi.com/2313-0105/12/10/394>. 1.5 Ah 18650. The figures come from a machine summary of the page, to check against its tables.
 
-[4] Golubkov et al., RSC Advances 5 (2015) 57171: <https://doi.org/10.1039/C5RA05897J>. From a search result, paper not read here.
+[4] **NOT READ.** Golubkov et al., RSC Advances 5 (2015) 57171: <https://doi.org/10.1039/C5RA05897J>. The figure comes from a search result. It counts as unconfirmed until somebody has read the paper.
 
 [5] Wang et al., Batteries 10 (2024) 423, open access: <https://www.mdpi.com/2313-0105/10/12/423>. 120 Ah cell, gas mixed again from bottles, without CO2.
