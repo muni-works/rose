@@ -198,6 +198,35 @@ On paper only, do not make, no price asked. [Drawing](bench/fixtures.loon), no o
 
 **How much work, a guess:** the bearing fixture about a day for someone with a lathe and a mill, the stop's about two. A shop's waiting time comes on top. The stop's own parts are the bigger job and aren't in that.
 
+### Stop for the RS00's temperature test
+For test 1 in `electronics/brake/BENCH.md`, which can't run without it. On paper only, do not make, no price asked. [Drawing](bench/heat_stop.loon), no overlaps found in it (0.4 mm grid). Nothing tested.
+
+![The stop from the front and cut lengthwise](bench/heat_stop.png)
+
+*Top: seen from the front, without the cover. The lever (green) is screwed to the motor's output and sits in a slot of the frame (yellow). Orange: thin hard strips. Below: cut lengthwise. Dark blue: motor. Grey: the metal plate that cools it. Light blue: clear cover. Brown: two wooden posts, they only touch the frame.*
+
+- **The torque stays inside:** housing, six M3, frame, lever, output. The posts only carry the weight. Works in both directions, with 0.7° of play each way.
+- **Calculated for 28 N·m,** twice the RS00's peak: 350 N at each end of the lever, about 33 MPa in the lever where it meets its round middle. 350 N on each of the six output screws and 190 N on each housing screw. The output screws bend a little in the soft disc, about 350 MPa with friction and tightening not counted, so 12.9 screws.
+- **Hardly any heat leaves through it:** frame, lever and disc are glass-fibre epoxy (G10). By estimate the frame costs the metal plate about a tenth of its cooling. What leaves through the lever isn't calculated in detail, a few percent.
+- **The metal plate is a stand-in:** 90 × 85 × 3.2 mm aluminium. 90 × 85 is RobStride's own test plate, the thickness is my guess. Rose gives the ankle's real mounting. It carries no torque worth mentioning, so it can be swapped without changing the rest. If the ankle holds the motor by its back, the plate goes there and the frame stays in front.
+- **Measure first:** depth of the threads in the motor's front (5.5 mm in RobStride's STEP, not on the drawing) and at the output (5 mm). Screws reach 4.2 and 2.5 mm in as drawn. Ready-made lengths may need a washer; the output's limit is 3.5 mm.
+- **Always push the same way, and log the position.** One degree at the output is 140° electrical (28 poles, 10:1), so a small shift puts the load on another phase, and the hottest one changes.
+
+| part | made by |
+|---|---|
+| frame, G10, 132 × 70 × 12.7 | milled: slot, 12 holes, six of them sunk |
+| lever, G10, 92 long, 9.5 thick | milled, six holes, sunk |
+| disc, G10, 34 across, 4 thick | milled or turned, six holes |
+| plate, aluminium, size from rose | sawn, bored, eight holes |
+| cover, polycarbonate, 132 × 70 × 3 | sawn, four holes |
+| posts, wood; four strips of hard urethane, 1.5 thick | by hand |
+
+**A guess: about half a day** with a mill. **G10 dust is harmful,** so wet or with extraction, and some shops don't take it.
+
+**It isn't the same plate as in the 60 V test.** That one is 140 × 140 × 8 aluminium and would cool the motor far better than the ankle does. Only the trip to the shop is shared.
+
+**RS02 and RS06 later (34 and 72 N·m):** same layout, but bigger, with their own frame, lever and disc. At 72 N·m each of the RS06's six M4 takes about 1,000 N, so its three pins have to share the load. Not drawn.
+
 ### Input capacitance of a motor
 Not done yet. **For the two RS00 it becomes a step in `body/FRICTION-TEST.md` (#236),** same motors, same afternoon (coordinator, 2026-12-22). An RS02 later gets the same step.
 - **At 3 V at most, no bench supply:** two AA cells and 10 kΩ, or a capacitance meter. That the drive stays off at 3 V is my assumption. 10 kΩ instead of the 1 kΩ first planned, because that would be too fast to time by hand.
