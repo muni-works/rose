@@ -95,6 +95,8 @@ Simulated only. Details in `body/sit/SIT.md`, newest state in [#192](https://git
 | 2026-12-22 | **Balance on the way down: 0.05 s of tilt-rate correction. Never back to 0.1** | rose | 0.1 made it shake and fall |
 | 2026-12-22 | **The final sit has to hold by shape, without power and without friction.** Direction: rests that only touch when the leg is folded, and a small catch at the waist. Not drawn | Coordinator; direction rose | friction changes with wear and warmth |
 | 2026-12-22 | **A sitting robot is never left free:** overhead support or a stand | Coordinator | 20 N, a light push, can tip it |
+| 2026-12-22 | **Overhead support: at most 50 mm of slack,** no longer 50 to 100 | rose | at 100 a knee hit the floor in 2 of 168 simulated falls with the taller body, at 50 none, 68 mm left |
+| 2026-12-22 | **No walk before the drop test is passed:** motors off from three held poses, with a dummy head. Knees stay 40 mm above the floor, head 30 mm from straps, bar and frame | rose, on audit's request | only simulated so far, steps in `body/SUPPORT.md` in [#192](https://github.com/muni-works/rose/pull/192) |
 | 2026-12-22 | **A person checks the floor before each session,** box 7 in [`PRE_SESSION.md`](PRE_SESSION.md) | rose, nerv, kore | the robot can't measure it well enough |
 | 2026-12-22 | **No more sit simulations until joint friction is measured.** Then they run again with that figure | Coordinator | every result so far rests on a guessed friction |
 
@@ -110,7 +112,7 @@ On paper, nothing drawn for making. Details in `body/chest-plan/NARROW.md` in [#
 | 2026-12-22 | **Power module's tray lies flat behind the neck, its board's tray stands in front of the neck on the left, the panel stands upright on the upper back, left** | rose, with kore and brake | the only arrangement found where all three fit |
 | 2026-12-22 | **nerv: 90 x 110 mm at the front** | rose, with nerv | fits, 19 mm to the left post |
 | 2026-12-22 | **The neck plate comes off upward with the head off** | rose, with gryp | the neck's catch only comes out with it |
-| 2026-12-22 | **OPEN: height and hole of the neck plate, and the skin near the neck** | rose | the neck is being redrawn |
+| 2026-12-22 | **OPEN until Cam picks the neck: neck plate and skin near it.** With skul's 2a: the neck stands on the skin, not sunk in, the plate's top is 19.5 mm below the skin's top, hole 80 in the plate and 84 in the skin, foot 75 across | rose, with gryp | fits on paper; the plate at its old height stuck out of the skin at the sides |
 | 2026-12-22 | **OPEN: narrow shoulders** | Cam | picture shown, no answer yet |
 
 ## Looks
