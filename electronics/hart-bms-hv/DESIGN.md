@@ -1,6 +1,6 @@
 # hart-bms-hv — Unified 12S Smart BMS (`pro` 12S1P & `max` 12S2P)
 
-Status: **schematic only** (`hart_bms_hv.loon` and exported `hart_bms_hv.kicad_sch`). There is no PCB layout, routing, fab package, or firmware variant yet; the 110 × 66 mm board and stackup below are design targets, not a placed board.
+Status: **draft layout, not fab-ready.** `hart_bms_hv.loon` holds schematic + placement (118 footprints on 110 × 66 mm). `hart_bms_hv.kicad_pcb` is a first autoroute (vcad `route`). See [Layout status](#layout-status-draft) for what still blocks fab. No fab package and no firmware variant yet.
 
 Target: one `110 x 66 mm` 4-layer heavy-copper PCB serving both high-voltage Muni pack tiers, sized as a drop-in replacement for the placeholder Daly K-series pocket in `battery/cad/pack-pro-open.loon` and `battery/cad/pack-max-open.loon`.
 
@@ -28,3 +28,22 @@ Target: one `110 x 66 mm` 4-layer heavy-copper PCB serving both high-voltage Mun
 ## Stackup & thermal target (`110 x 66 mm`)
 - **4-layer FR-4 (1.6 mm), 3 oz outer (`F.Cu` / `B.Cu`), 2 oz inner (`In1.Cu` / `In2.Cu`)** or **2 oz 4-layer + soldered 1.5 mm Cu busbars** over the `B_FUSED -> FET_MID -> PACK_P` spine and `B_NEG -> PACK_N` return.
 - Bottom-side thermal pad window under `Q1..Q8` (`IPT015N10N5` TOLL) coupling via `1.0 mm` `6 W/mK` gap pad to the aluminum baseplate / heat spreader in `pack-pro` / `pack-max`.
+
+## Layout status (draft)
+
+Checks, re-run 2026-12-22 on `hart_bms_hv.kicad_pcb`:
+- **Placement:** 118 footprints, 0 pad-bbox overlaps, all inside the 110 × 66 mm outline.
+- **DRC** (`tools/drc_check.rs`: exact pad shapes, via-span aware, 0.09 mm rule):
+  - **Clearance:** 0 shorts, 0 clearance violations.
+  - **Connectivity:** 9 open links across `+3V3`, `+5V_ISO`, `QSPI_SS` and `FET_MID`.
+  - **Dangling track ends:** 13 (strict KiCad rule: a track end must sit on same-net copper).
+
+Build and run the checker:
+`rustc --edition 2021 -O -o /tmp/drc_check tools/drc_check.rs && /tmp/drc_check hart_bms_hv.kicad_pcb [PLANE_NET=B_NEG]`
+Set `DRC_VERBOSE=1` to list the islands and dangling ends.
+
+Blockers before fab:
+1. **No high-current copper.** Every track is 0.09 mm, including `B_FUSED`, `FET_MID`, `PACK_POS` and `PACK_NEG`. vcad's `--current` pour synthesis produced no pours for these nets. They need explicit pours and/or busbars per the stackup above. This also clears the `FET_MID` opens.
+2. **Open T-junctions on `+3V3`, `+5V_ISO` and `QSPI_SS`.** Each track end stops about 0.09 mm off the centreline of the track it should join, which looks like 0.01 mm coordinate rounding on long diagonals in the vcad `.kicad_pcb` writer. Fix this in the router/writer and re-route; don't hand-edit the copper.
+3. **47 microvias (F.Cu→In1.Cu) on `B_NEG` plane taps.** The router emitted them without `--blind-vias`. They are HDI vias, which a standard through-via 4L fab can't build, so they need to become through vias.
+4. **Plane net not connectivity-checked.** `B_NEG` is assumed to connect through the `In1.Cu` zone, and the checker doesn't verify zone fills.

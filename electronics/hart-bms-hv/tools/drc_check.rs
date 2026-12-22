@@ -77,12 +77,19 @@ fn usize_at(l: &[Sexp], i: usize) -> usize {
 
 struct Pad {
     x: f64, y: f64, hx: f64, hy: f64, net: usize, layers: [bool; 4], drill: f64,
+    // Real copper: round pads are a circle; custom pads are the union of their
+    // primitive bboxes (world frame). Empty `parts` + no `radius` = the rect above.
+    radius: Option<f64>,
+    parts: Vec<(f64, f64, f64, f64)>,
 }
 struct Seg {
     x1: f64, y1: f64, x2: f64, y2: f64, width: f64, layer: usize, net: usize,
 }
 struct Via {
     x: f64, y: f64, size: f64, drill: f64, net: usize,
+    // copper layers the via spans (micro/blind vias do not reach every layer)
+    layers: [bool; 4],
+    micro: bool,
 }
 struct Zone {
     net: usize, layer: usize, pts: Vec<(f64, f64)>, fills: Vec<(f64, f64, f64, f64)>,
@@ -122,23 +129,35 @@ fn dist_pt_rect(px: f64, py: f64, rx: f64, ry: f64, hx: f64, hy: f64) -> f64 {
     dx.max(0.0).hypot(dy.max(0.0))
 }
 
-fn dist_seg_rect(s: &Seg, p: &Pad) -> f64 {
-    // Sample 9 points along segment + endpoints + check rect corners against seg
-    let mut best = f64::MAX;
-    for k in 0..=8 {
-        let t = k as f64 / 8.0;
-        let x = s.x1 + (s.x2 - s.x1) * t;
-        let y = s.y1 + (s.y2 - s.y1) * t;
-        best = best.min(dist_pt_rect(x, y, p.x, p.y, p.hx, p.hy));
+fn seg_hits_rect(s: &Seg, rx: f64, ry: f64, hx: f64, hy: f64) -> bool {
+    // Liang-Barsky clip of the segment against the rect
+    let (dx, dy) = (s.x2 - s.x1, s.y2 - s.y1);
+    let (mut t0, mut t1) = (0.0f64, 1.0f64);
+    for (p, q) in [(-dx, s.x1 - (rx - hx)), (dx, (rx + hx) - s.x1), (-dy, s.y1 - (ry - hy)), (dy, (ry + hy) - s.y1)] {
+        if p == 0.0 { if q < 0.0 { return false; } continue; }
+        let r = q / p;
+        if p < 0.0 { if r > t1 { return false; } t0 = t0.max(r); } else { if r < t0 { return false; } t1 = t1.min(r); }
     }
-    let corners = [
-        (p.x - p.hx, p.y - p.hy), (p.x + p.hx, p.y - p.hy),
-        (p.x + p.hx, p.y + p.hy), (p.x - p.hx, p.y + p.hy),
-    ];
-    for &(cx, cy) in &corners {
+    true
+}
+fn dist_seg_box(s: &Seg, rx: f64, ry: f64, hx: f64, hy: f64) -> f64 {
+    if seg_hits_rect(s, rx, ry, hx, hy) { return 0.0; }
+    let mut best = dist_pt_rect(s.x1, s.y1, rx, ry, hx, hy).min(dist_pt_rect(s.x2, s.y2, rx, ry, hx, hy));
+    for (cx, cy) in [(rx - hx, ry - hy), (rx + hx, ry - hy), (rx + hx, ry + hy), (rx - hx, ry + hy)] {
         best = best.min(dist_pt_seg(cx, cy, s.x1, s.y1, s.x2, s.y2));
     }
     best
+}
+// Exact distance from a segment centreline to a pad's real copper.
+fn dist_seg_rect(s: &Seg, p: &Pad) -> f64 {
+    if let Some(r) = p.radius { return (dist_pt_seg(p.x, p.y, s.x1, s.y1, s.x2, s.y2) - r).max(0.0); }
+    if p.parts.is_empty() { return dist_seg_box(s, p.x, p.y, p.hx, p.hy); }
+    p.parts.iter().map(|&(x, y, hx, hy)| dist_seg_box(s, x, y, hx, hy)).fold(f64::MAX, f64::min)
+}
+fn dist_pt_pad(px: f64, py: f64, p: &Pad) -> f64 {
+    if let Some(r) = p.radius { return ((px - p.x).hypot(py - p.y) - r).max(0.0); }
+    if p.parts.is_empty() { return dist_pt_rect(px, py, p.x, p.y, p.hx, p.hy); }
+    p.parts.iter().map(|&(x, y, hx, hy)| dist_pt_rect(px, py, x, y, hx, hy)).fold(f64::MAX, f64::min)
 }
 
 fn main() {
@@ -201,7 +220,35 @@ fn main() {
                     if !layers.iter().any(|&b| b) { continue; }
                     let drill = sub.find("drill").map(|d| f64_at(d, 1)).unwrap_or(0.0);
                     let net = sub.find("net").map(|n| usize_at(n, 1)).unwrap_or(0);
-                    pads.push(Pad { x: bx, y: by, hx, hy, net, layers, drill });
+                    let shape = sub.as_list().unwrap().get(3).and_then(|e| e.as_atom()).unwrap_or("");
+                    let radius = if shape == "circle" { Some(sw.max(sh) * 0.5) } else { None };
+                    let mut parts = Vec::new();
+                    if shape == "custom" {
+                        // anchor + every gr_poly primitive, as bboxes rotated into the world frame
+                        let (ps, pc) = (-prot.to_radians()).sin_cos();
+                        let swap = (eff_rot - 90.0).abs() < 45.0;
+                        let mut push_local = |x0: f64, y0: f64, x1: f64, y1: f64| {
+                            let (cx, cy) = ((x0 + x1) * 0.5, (y0 + y1) * 0.5);
+                            let (lhx, lhy) = ((x1 - x0).abs() * 0.5, (y1 - y0).abs() * 0.5);
+                            let (wx, wy) = (bx + cx * pc - cy * ps, by + cx * ps + cy * pc);
+                            parts.push(if swap { (wx, wy, lhy, lhx) } else { (wx, wy, lhx, lhy) });
+                        };
+                        push_local(-sw * 0.5, -sh * 0.5, sw * 0.5, sh * 0.5);
+                        if let Some(prims) = sub.find("primitives") {
+                            for prim in &prims[1..] {
+                                if prim.tag() != Some("gr_poly") { continue; }
+                                let Some(pts) = prim.find("pts") else { continue };
+                                let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
+                                for pt in &pts[1..] {
+                                    let Some(pl) = pt.as_list() else { continue };
+                                    let (x, y) = (f64_at(pl, 1), f64_at(pl, 2));
+                                    x0 = x0.min(x); x1 = x1.max(x); y0 = y0.min(y); y1 = y1.max(y);
+                                }
+                                if x0 <= x1 { push_local(x0, y0, x1, y1); }
+                            }
+                        }
+                    }
+                    pads.push(Pad { x: bx, y: by, hx, hy, net, layers, drill, radius, parts });
                 }
             }
             Some("segment") => {
@@ -218,7 +265,18 @@ fn main() {
                 let size = f64_at(item.find("size").unwrap(), 1);
                 let drill = f64_at(item.find("drill").unwrap(), 1);
                 let net = usize_at(item.find("net").unwrap(), 1);
-                vias.push(Via { x: f64_at(at, 1), y: f64_at(at, 2), size, drill, net });
+                let l = item.as_list().unwrap();
+                let micro = l.iter().any(|e| e.as_atom() == Some("micro") || e.as_atom() == Some("blind"));
+                let idx = |n: &str| match n { "F.Cu" => Some(0), "In1.Cu" => Some(1), "In2.Cu" => Some(2), "B.Cu" => Some(3), _ => None };
+                let mut layers = [true; 4];
+                if let Some(ll) = item.find("layers") {
+                    let ends: Vec<usize> = ll[1..].iter().filter_map(|e| e.as_atom()).filter_map(idx).collect();
+                    if let (Some(&a), Some(&b)) = (ends.iter().min(), ends.iter().max()) {
+                        layers = [false; 4];
+                        for k in a..=b { layers[k] = true; }
+                    }
+                }
+                vias.push(Via { x: f64_at(at, 1), y: f64_at(at, 2), size, drill, net, layers, micro });
             }
             Some("zone") => {
                 let net = item.find("net").map(|n| usize_at(n, 1)).unwrap_or(0);
@@ -264,8 +322,16 @@ fn main() {
         }
     }
 
-    let gnd_net = name_to_net["GND"];
+    // HV board: the plane (ground-reference) net is B_NEG. Override with argv[2].
+    let gnd_name = args.get(2).map(|s| s.as_str()).unwrap_or("B_NEG");
+    let gnd_net = *name_to_net
+        .get(gnd_name)
+        .unwrap_or_else(|| panic!("plane net {gnd_name:?} not found in {pcb_path}"));
     println!("Parsed: {} pads, {} segs, {} vias, {} zones", pads.len(), segs.len(), vias.len(), zones.len());
+    let n_micro = vias.iter().filter(|v| v.micro).count();
+    if n_micro > 0 {
+        println!("  [FAB] {} micro/blind vias (HDI) - not on a standard through-via 4L stackup", n_micro);
+    }
 
     // 1. Connectivity check on all non-GND nets
     let mut nets_with_pads: HashSet<usize> = HashSet::new();
@@ -306,7 +372,7 @@ fn main() {
             }
             for v in 0..nv {
                 let via = &vias[nvias[v]];
-                if dist_pt_seg(via.x, via.y, s.x1, s.y1, s.x2, s.y2) < 0.12 {
+                if via.layers[s.layer] && dist_pt_seg(via.x, via.y, s.x1, s.y1, s.x2, s.y2) < 0.12 {
                     union(&mut uf, np + i, np + ns + v);
                 }
             }
@@ -315,7 +381,7 @@ fn main() {
             let via = &vias[nvias[v]];
             for p in 0..np {
                 let pad = &pads[npads[p]];
-                if dist_pt_rect(via.x, via.y, pad.x, pad.y, pad.hx, pad.hy) < 0.12 {
+                if (0..4).any(|k| via.layers[k] && pad.layers[k]) && dist_pt_pad(via.x, via.y, pad) < 0.12 {
                     union(&mut uf, p, np + ns + v);
                 }
             }
@@ -324,10 +390,43 @@ fn main() {
         for p in 0..np { roots.insert(find(&mut uf, p)); }
         if roots.len() > 1 {
             println!("  [UNCONNECTED] {} ({} islands)", net_names[&net], roots.len());
+            if std::env::var_os("DRC_VERBOSE").is_some() {
+                let mut by_root: HashMap<usize, Vec<String>> = HashMap::new();
+                for p in 0..np {
+                    let pad = &pads[npads[p]];
+                    by_root.entry(find(&mut uf, p)).or_default().push(format!("({:.2},{:.2})", pad.x, pad.y));
+                }
+                for (k, v) in by_root.values().enumerate() { println!("      island {}: {}", k, v.join(" ")); }
+            }
             unconn_links += roots.len() - 1;
         }
     }
     println!("DRC Connectivity: {} unconnected non-GND ratsnest links", unconn_links);
+
+    // 1b. Dangling ends: a track end must land on same-net copper on its own layer
+    // (another track, a pad, or a via spanning that layer). Catches layer changes
+    // written without a via.
+    let mut dangling: HashMap<usize, usize> = HashMap::new();
+    for (i, s) in segs.iter().enumerate() {
+        for (ex, ey) in [(s.x1, s.y1), (s.x2, s.y2)] {
+            // KiCad semantics: the end point itself must sit on the other copper.
+            let tol = 0.005;
+            let on_seg = segs.iter().enumerate().any(|(j, t)| j != i && t.net == s.net && t.layer == s.layer
+                && dist_pt_seg(ex, ey, t.x1, t.y1, t.x2, t.y2) <= tol + t.width * 0.5);
+            let on_pad = pads.iter().any(|p| p.net == s.net && p.layers[s.layer] && dist_pt_pad(ex, ey, p) <= tol);
+            let on_via = vias.iter().any(|v| v.net == s.net && v.layers[s.layer] && (v.x - ex).hypot(v.y - ey) <= v.size * 0.5 + 0.01);
+            if !(on_seg || on_pad || on_via) {
+                *dangling.entry(s.net).or_default() += 1;
+                if std::env::var_os("DRC_VERBOSE").is_some() {
+                    println!("      dangling {} L{} at ({:.3},{:.3})", net_names.get(&s.net).map(|x| x.as_str()).unwrap_or("?"), s.layer, ex, ey);
+                }
+            }
+        }
+    }
+    let mut dl: Vec<_> = dangling.iter().map(|(n, c)| (net_names.get(n).cloned().unwrap_or_default(), *c)).collect();
+    dl.sort();
+    for (n, c) in &dl { println!("  [DANGLING] {} x{}", n, c); }
+    println!("DRC Dangling track ends: {} across {} nets", dl.iter().map(|x| x.1).sum::<usize>(), dl.len());
 
     // 2. Clearance & shorting checks (JLCPCB 4-layer: 0.09 mm clearance)
     let mut seg_seg_err = 0usize;
@@ -374,7 +473,7 @@ fn main() {
     }
     for (vi, v) in vias.iter().enumerate() {
         for s in &segs {
-            if s.net == v.net { continue; }
+            if s.net == v.net || !v.layers[s.layer] { continue; }
             let gap = dist_pt_seg(v.x, v.y, s.x1, s.y1, s.x2, s.y2) - (v.size + s.width) * 0.5;
             if gap <= 0.0 {
                 shorts += 1;
@@ -384,8 +483,8 @@ fn main() {
             } else if gap < min_clr { via_seg_err += 1; }
         }
         for p in &pads {
-            if p.net == v.net { continue; }
-            let gap = dist_pt_rect(v.x, v.y, p.x, p.y, p.hx, p.hy) - v.size * 0.5;
+            if p.net == v.net || !(0..4).any(|k| v.layers[k] && p.layers[k]) { continue; }
+            let gap = dist_pt_pad(v.x, v.y, p) - v.size * 0.5;
             if gap <= 0.0 {
                 shorts += 1;
                 if shorts <= 10 {
@@ -394,7 +493,7 @@ fn main() {
             } else if gap < min_clr { via_pad_err += 1; }
         }
         for v2 in &vias[(vi + 1)..] {
-            if v2.net == v.net { continue; }
+            if v2.net == v.net || !(0..4).any(|k| v.layers[k] && v2.layers[k]) { continue; }
             let gap = (v.x - v2.x).hypot(v.y - v2.y) - (v.size + v2.size) * 0.5;
             if gap <= 0.0 { shorts += 1; } else if gap < min_clr { via_via_err += 1; }
         }
