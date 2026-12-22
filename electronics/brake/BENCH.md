@@ -2,15 +2,15 @@
 
 Written before any hardware is here, so that it can be run the day a motor is on the bench. **Not run, nothing bought. Limits are calculated or chosen, none is the maker's.** rose's list with the order of all motor tests: `body/BENCH.md`.
 
-**Before the first run:** the coordinator and audit have read this page, and Cam has said yes. For the two RS00 already here, the coordinator allowed 4 kg and **no supply** so far (`arm/build/BRAKE-TEST.md`). Both tests below need a supply, so that needs a new yes.
+**Before the first run:** the coordinator and audit have read this page, and Cam has said yes. For the two RS00 already here, the coordinator allowed 4 kg and **no supply** so far (`arm/build/BRAKE-TEST.md`). Both tests below need a supply. **That isn't approved** (coordinator, 2026-12-22): first this page as a procedure, then the coordinator takes it to Cam. **And before every test with power, nerv's `Q1` is measured by hand if nerv is part of the set-up** (it isn't in either test here).
 
-**Only the RS00 is here: which test first? Test 1, the temperature.** It can't damage the drive, needs no falling weight, and the rule for ending a walk hangs on it. The ankle is also the joint that runs out first by calculation. Test 2 can destroy the drive, so it comes last, on **one** of the two; the other stays untouched. **A fail in test 2 already decides:** one type failing is enough for the third channel. A pass counts for the RS00 only.
+**Only the RS00 is here: which test first? Test 1, the temperature.** It can't damage the drive, needs no second motor, and the rule for ending a walk hangs on it. The ankle is also the joint that runs out first by calculation. Test 2 can destroy the drive, so it comes last, on **one** of the two. The other drives it, from its own supply, so the 60 V don't reach it. **A fail in test 2 already decides:** one type failing is enough for the third channel. A pass counts for the RS00 only.
 
 ## Test 1: is the reported temperature real?
 
 **Needs:** supply with adjustable current limit, USB-CAN adapter, meter for the supply's voltage and current, thermometer on the case, a stop that blocks the output and stands twice the torque below.
 
-**The winding's real temperature without opening the motor:** with the output blocked, everything the motor draws becomes heat. Winding loss = supply power - power when enabled at zero torque. At the same torque it rises with the winding's resistance, 0.39 % per C from 20 C. This gives the mean of the three phases; **the hottest one is above that.**
+**The winding's real temperature without opening the motor:** with the output blocked, everything the motor draws becomes heat. Winding loss = supply power - power when enabled at zero torque. At the same torque it rises with the winding's resistance, 0.39 % per C from 20 C. This gives the mean of the three phases. **Standing still, the hottest phase rises by 1.5 to 2 times the mean** (audit), and it's the one that counts here: **hottest = 25 C + 2 x mean rise.** The drive's own losses rise too and hide in the supply power. Write that down as an uncertainty.
 
 | | RS00 | RS02 | RS06 |
 |---|---|---|---|
@@ -21,54 +21,80 @@ Written before any hardware is here, so that it can be run the day a motor is on
 1. Write down the motor's type, serial number and firmware version. Read `mcOverTemp`. Bolt it to a plate as large as the real mounting.
 2. Motor at room temperature for 2 hours. Read the reported temperature, `motorTemp` (0x3006), `mcuTemp` (0x3005) and `boardTemp` (0x301F). All four within 3 C of the thermometer, or note the offset.
 3. Enabled at zero torque: note the supply power.
-4. **Fast rise** by the table. Log all four values, voltage, current and torque at least 10 times a second, and for 5 more minutes after switching off. **Stop at 100 C reported, or when the power is 35 % above its first value** (about 90 C more in the winding).
+4. **Fast rise** by the table. Log all four values, voltage, current and torque at least 10 times a second, and for 5 more minutes after switching off. **Stop at 100 C reported, or when the winding loss is 18 % above its COLD value** (audit): about 47 C more on average, so up to 120 C in the hottest phase. The cold value is the one from the very first run with the motor at room temperature, also when it's warm later. If the 18 % come before the time is up, stop there.
 5. Let it cool, then twice more.
-6. **Steady state** by the table until nothing rises by more than 1 C in 5 minutes. Then straight into step 4, for half the time.
+6. **Steady state** by the table until nothing rises by more than 1 C in 5 minutes. Then straight into step 4, for half the time. The 18 % still count from cold, so this run may be short.
 7. Which value is it? The same as `motorTemp` the whole time: the sensor. If it differs: calculated.
 
-**Pass:** in every run the reported value is never more than **10 C** below the winding's temperature from the supply power. That's the 10 points of reserve in nerv's rule: 10 % of 120 - 25 C.
+**Pass:** in every run the reported value is never more than **10 C** below the **hottest phase,** worked out as above, not below the mean. That's the 10 points of reserve in nerv's rule: 10 % of 120 - 25 C.
 
-**Fail, or calculated with a long lag: tell the coordinator the same day.** Then the rule for ending a walk doesn't work as written, and nerv has to add up the heat itself.
+**Fail, or calculated with a long lag: tell the coordinator the same day.** Then the rule for ending a walk doesn't work as written, and nerv has to add up the heat itself or limit the torque while standing. audit thinks it possible that no motor passes.
 
 ## Test 2: what does the drive do at 60 V?
 
-**THIS CAN DESTROY THE DRIVE. One motor only, after everything else on that motor is done and written down.**
+**THIS CAN DESTROY THE DRIVE. One motor only, after everything else on that motor is done and written down. NOT APPROVED:** the coordinator takes this page to Cam first, together with the supply's real limits.
 
 **It decides whether the third brake channel in nerv gets built** (coordinator).
 
-### Set-up
+### How it's held
 
-- Motor, 100 mm drum, cord, weight, closed box, distances and release pin as in lymb's `arm/build/BRAKE-TEST.md`. Its rules count here too. **A drive that switches off lets the weight fall freely, that's what a pass looks like.** So box and sand have to take the full drop.
-- **Supply:** 48 V, 3 A limit, a 10 A 100 V diode in the plus lead, so that nothing gets back into it. That stands for `Q1`.
-- **Bus capacitor,** 100 V type, measured before: 50 uF in all for RS00, RS02 and EL05, 150 uF for RS06. The motor's own capacitance counts and is measured first, unpowered.
-- **Dump:** 10 ohm, 100 W for the short pulse, with its own switch and supply. Two settings: **54 V while the weight picks up speed, 64 V for the test.** It takes 400 W at 64 V, the worst motor returns 162. *Not designed yet, brake does that. It gets tested with the supply alone first, at both settings.*
-- One SMBJ58A across the bus as a last resort, and a fuse in the plus lead.
-- Oscilloscope on the bus and on the motor current, checked against a meter at 60.0 V to 0.1 V. A CAN log with the same time base.
-- Commands keep coming every 5 ms the whole time, as from nerv.
+- **A second motor as the drive, no falling weight** (brake and lymb agree, `arm/build/BRAKE-TEST.md` at `9327ab81`; rose hasn't answered yet). With a weight it would land with 40 to 144 J at the very moment the test succeeds. Two motors face to face, bolted by their front faces to one stiff plate, outputs joined by a coupling. Nothing falls when the tested motor goes limp. The torques cancel out inside the plate, so nothing pulls on the bench. The plate itself is clamped to the bench in two places.
+- **Plate, screws and coupling hold twice the highest torque:** 14 N.m for the RS00 pair, 22 for RS02, 34 for RS06. lymb designs them once rose has confirmed the speed: two plates face to face with four spacers, a coupling that forgives a small offset. Nothing is drawn yet.
+- **A closed cover over both motors and the coupling,** screwed on. It has to hold a broken coupling and a bursting capacitor. The box and the wiring sit under their own metal lid.
 
-### The damping that returns the most, by calculation
+| Under test | Drive | Highest torque | Comes back at 3 / 7.6 / 13 rad/s | Drive's supply takes at most |
+|---|---|---|---|---|
+| RS00 | second RS00 | 7 N.m | 2 / 16 / 46 W | 2.9 A |
+| RS02 | RS00 | 11 N.m, 1 s at most (maker: 10 s at 12). 13 N.m is the end of its torque curve at this speed (lymb), and brings only 2 W more | 5 / 29 / **83 of 85 W** | 5.6 A |
+| RS06 | RS02 | 17 N.m, 1 s at most (maker: 10 s) | 9 / 55 / **146 of 162 W** | 7.9 A |
+| EL05 | open, gryp has the data | | about 2.5 W | |
 
-| | Damping to set | Weight on the drum at 3 / 7.6 / 13 rad/s | Comes back |
-|---|---|---|---|
-| RS00 | 0.54 N.m.s/rad | 1.7 / 4.2 / 7.2 kg | 2 / 16 / 46 W |
-| RS02 | 1.0 | 3.1 / 7.8 / 13 kg | 5 / 29 / 85 W |
-| RS06 | 1.9 | 5.9 / 15 / 25 kg | 9 / 55 / 162 W |
-| EL05 | open, gryp has the motor's data | | about 2.5 W |
+Damping to set in the tested motor, the one that returns the most: RS00 0.54 N.m.s/rad, RS02 1.0 (0.85 at 13 rad/s), RS06 1.9 (1.3 at 13 rad/s with the RS02 as the drive).
 
-Friction comes on top of the weight (`body/BENCH.md`, section 2). **25 kg on a cord is a lot: rose and lymb decide whether the RS06 gets a second motor as the drive instead.** Above 4 kg the RS00 needs a separate yes too.
+### Where the energy goes
+
+- **The motor under test hangs on its own supply:** 48 V, **limit 3 A,** a fuse, and a 10 A 100 V diode in the plus lead, so that nothing gets back into the supply. That stands for `Q1`.
+- **If the drive doesn't switch off, the [load box](LOAD-BOX.md) takes it.** Highest bus voltage 64.6 V, 68.6 if one of its channels is dead. It then cuts the drive motor's supply by itself. **No test without the box, and none without its own test passed that day.**
+- **The drive motor has a second, separate supply:** 48 V, limit 4 A for the RS00 pair, 10 A for the others. **Never the robot's battery,** it can't be limited. In speed mode with a speed limit of 14 rad/s: in torque mode it would run away as soon as the tested motor goes limp.
+- **To stop, the drive motor goes limp. It isn't braked,** or it feeds back into its own supply.
+- Bus capacitor: 50 uF in all for RS00, RS02 and EL05, 150 for RS06. The motor's own capacitance counts and is measured first, unpowered.
+
+### Who stands where
+
+- **One switch cuts both supplies' outputs, within reach of the person running it.** Pressed once before every run to see that it works. The box stays connected to the motor, with or without the switch.
+- **Nobody in the plane in which coupling and motors turn, all the way round,** also above. The person running it sits in line with the shaft, behind the drive motor, at least 2 m away, with the closed cover between. Eye protection.
+- A second person at the same place, with nothing to do but watch and press the switch.
+- Nobody reaches under the cover until both supplies are off **and unplugged,** the shaft stands still and the bus is below 5 V on a meter.
+- Nothing that burns within 1 m. A CO2 extinguisher at the person's side.
+
+### What the first failure looks like
+
+| You see | It probably is | Do |
+|---|---|---|
+| Bus stops at 64 to 65 V, box light on, drive motor's supply drops out | **the drive didn't switch off.** That's a valid result: fail | nothing to rescue. Save the recording, stop testing this type |
+| Bus above 65 V | channel 1 of the box is dead | switch. Box out of use |
+| Bus above 69 V | the box doesn't hold, or its joint is open | switch, stay away for 5 minutes |
+| Bus falls to near 0, supply at its limit | the drive has shorted | switch. Motor is dead |
+| Speed goes up | drive motor not in speed mode | switch |
+| Noise, smell, smoke, coupling running out of true | mechanical, or a burnt part | switch, stay away for 5 minutes |
+| No CAN answer | drive reset or dead | switch, treat it as dead |
 
 ### Steps, for each motor type
 
+Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V to 0.1 V. CAN log on the same time base. Commands go to the tested motor every 5 ms the whole time, as from nerv. **Never the stop frame with byte 0 = 1:** that clears the fault (manuals, lymb).
+
+**What the manuals say about it** (lymb): fault at 60 V, no tolerance and no delay given, which is also the highest supply the maker allows. Not stated: what the motor does then, and whether it clears by itself. No setting found. The drive's own bus reading: `VBUS`, 0x701C.
+
 1. Write down type, serial number, **firmware version** and the overvoltage setting, if it can be read.
-2. Without the motor: dump at 54 V and at 64 V, five times each.
-3. Without a weight, motor enabled at zero torque: raise the supply slowly from 48 to 61 V. Note the voltage at which it reports the fault. Switch off, back to 48 V.
-4. 3 rad/s, dump at 54 V only. The weight comes down evenly and the bus stays at 54 V.
-5. The same, but once the speed is steady, the dump goes to 64 V. The bus climbs from 54 V to 60. Record until the weight lands and for 10 s after.
-6. Step 5 four more times.
-7. After the landing keep sending the normal commands for 10 s, bus at 48 V again. Does the motor come back by itself?
-8. Steps 4 to 7 at 7.6 rad/s, then at 13. **Go up only if the lower speed passed.** 13 rad/s is a fall.
-9. The highest speed once more with the motor warm, 80 C reported.
-10. After every speed: does the motor still run normally at 48 V?
+2. Test the box, all seven steps (`LOAD-BOX.md`). Then connect the motor and check the joint.
+3. Cover on, everyone in place, switch tried.
+4. Shaft at rest, motor enabled at zero torque: raise its supply slowly from 48 to 61 V, box held at 64 V. **That needs longer than the 0.5 s window, so this step uses channel 2 alone,** with the jumper. Note the voltage at which it reports the fault. Back to 48 V, **jumper out, step 2 of the box test again.**
+5. 3 rad/s, box at 54 V. The bus settles at 54 V, everything runs evenly. Stop after 1 s.
+6. The same, and once the speed is steady, the 64 V window. The bus climbs from 54 to 60. Record for 10 s, commands keep coming. Then the drive motor goes limp.
+7. Does the tested motor come back by itself during those 10 s, with the bus at 48 V again?
+8. Does it still run normally at 48 V? Then steps 6 to 8 four more times, with 2 minutes in between.
+9. The same at 7.6 rad/s, then at 13. **Go up only if the lower speed passed,** with the coordinator's yes to each step. 13 rad/s is a fall.
+10. The highest speed once more with the motor warm, 80 C reported.
 
 ### Pass, for each type: all six, in every run
 
@@ -79,10 +105,10 @@ Friction comes on top of the weight (`body/BENCH.md`, section 2). **25 kg on a c
 | the same as a peak | 63.2 V with 50 uF, 62.7 V with 150 uF, EL05 61.6 V |
 | 3. Afterwards nothing comes back | the bus doesn't rise again while the shaft still turns |
 | 4. It stays off | 10 s, with commands still coming and the bus back at 48 V |
-| 5. The dump at 64 V never switched on | |
+| 5. The load box never switched on during the 64 V window | |
 | 6. The drive still works | |
 
-**Where the energy limit comes from:** 4 RS00, 9 RS02, 6 RS06 and 2 EL05 at their limit together give 0.29 J. That's half of what **one** of nerv's clamp diodes takes, in case one gets all of it. Then the clamps live, and only then is 94 V really a ceiling.
+**Where the energy limit comes from, PROVISIONAL:** 4 RS00, 9 RS02, 6 RS06 and 2 EL05 at their limit together give 0.29 J. **One clamp diode alone wouldn't survive that** (audit, Vishay's curves): it comes within about 0.15 ms, and there one takes about 0.23 J cold, 0.12 J at 85 C. It holds only if the clamps share: ten hot ones take about 1.2 J, four times as much. multisim is asked to run this pulse (1.9 kW, 0.15 ms, clamps at 85 C). If they don't share, the limit for all motors together is about 0.06 J, a fifth of the numbers above. Only when the clamps live is 94 V really a ceiling.
 
 **Switching off below 57.5 V** isn't dangerous, but too close to normal strong braking (57.6 V as drawn, 56.1 with the changes): report it, the robot could go limp for no reason.
 

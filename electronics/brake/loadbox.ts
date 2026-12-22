@@ -17,6 +17,6 @@ for (const [m, P, C] of [["RS00", 46, 50e-6], ["RS02", 85, 50e-6], ["RS06, RS02 
 for (const v of [54, 64, 68]) console.log(`threshold ${v} V: ${(v * (1 - TOL)).toFixed(1)} to ${(v * (1 + TOL)).toFixed(1)} V, one channel takes ${(v * v / 10).toFixed(0)} W, half of it ${(v * v / 20).toFixed(0)} W`)
 // the driving motor: torque, what comes back, what its supply has to give (winding loss of the drive included)
 const k = (o: number, kt: number) => 1.5 * o / kt ** 2, M = { RS00: k(1.5, 1.48), RS02: k(.55, 1.22), RS06: k(.23, 1.09) }
-for (const [t, d, T] of [["RS00", "RS00", 7], ["RS02", "RS00", 13], ["RS06", "RS02", 17], ["RS06", "RS06", 24.9]] as [keyof typeof M, keyof typeof M, number][])
+for (const [t, d, T] of [["RS00", "RS00", 7], ["RS02", "RS00", 11], ["RS06", "RS02", 17], ["RS06", "RS06", 24.9]] as [keyof typeof M, keyof typeof M, number][])
   for (const w of [3, 7.6, 13]) { const tq = Math.min(T, w / 2 / (M[t] * .9)), back = tq * w - M[t] * .9 * tq * tq, need = tq * w + M[d] * tq * tq
     console.log(`${t} driven by ${d}, ${w} rad/s: ${tq.toFixed(1)} N.m, ${back.toFixed(0)} W back, drive takes ${need.toFixed(0)} W = ${(need / 48).toFixed(1)} A at 48 V`) }

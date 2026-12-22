@@ -386,7 +386,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 **Joint answer, nerv agreed (`420afb4a`).** By hand from nerv's circuit. Nothing simulated, nothing measured.
 
-**Short answer: with today's parts no. The bus behind nerv's `Q1` can't be held below 60 V once this board is gone. But the pack's side of `Q1` never sees it, so the panel and the head don't have to be built for it.** That rests on `Q1` being whole, and nothing checks that today. nerv has proposed a start test.
+**Short answer: with today's parts no. The bus behind nerv's `Q1` can't be held below 60 V once this board is gone. But the pack's side of `Q1` never sees it, so the panel and the head don't have to be built for it.** That rests on `Q1` being whole, and nothing checks that today. A test at every start is a requirement (coordinator), and until then `Q1` is measured by hand before every test with power.
 
 **1. Which net sees what: [`electronics/BUS_VOLTAGE.md`](../BUS_VOLTAGE.md), the only place for it** (rule by the coordinator, 2026-12-22). This board hangs on the motor side.
 
@@ -494,7 +494,7 @@ A joint's speed isn't the limit, 0.25 rad/s was only a stand-in. The sit may be 
 
 **KNOWN WEAKNESS: with this board unplugged there is almost no margin.** 10 W coming back for 1 ms are enough to reach 57 V. The motors' own capacitance comes on top, it isn't known.
 
-**audit's "at least twice what comes back" now means 0.75 W at most, lasting.** The ceiling at 0.25 rad/s is 0.7 W, so that just fits. The panel isn't part of the 1.5 W, so moving it to `VIN_F` changes nothing here (nerv).
+**audit's "at least twice what comes back" now means 0.75 W at most, lasting.** The ceiling at 0.25 rad/s is 0.7 W, so that just fits on paper. **audit doesn't accept it on an estimate:** either nerv measures at least 1.4 W at the lowest, with the panel already on `VIN_F`, or the sit gets slower (with 1.0 W left about 0.21 rad/s). The panel isn't part of the 1.5 W, so moving it to `VIN_F` changes nothing here (nerv).
 
 **What margin would cost (number only, no part planned):** every 100 uF real value takes 35 mJ, so 4 ms more at 10 W.
 
