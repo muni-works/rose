@@ -88,7 +88,9 @@ Area on both sides together, in mm². Parts count with the box around their cour
 
 **Charger inputs, *proposed* (hart, 2026-12-22; don't draw for good, hart's switch board isn't designed):**
 - Two isolated optocoupler outputs on hart's switch board, "loop free" and "voltage free". Each conducts **only while no charger is there**, so a torn wire, a pulled plug or a dead switch board block arming.
-- **3 wires, plug GH-3** (no other GH-3 on this board; `J4` has 4 pins, `J5` 8, `J18` 11). **The common wire carries nerv's 3.3 V through a resistor and a diode, not GND.** Then a wire shorted to ground also blocks.
+- **3 wires, plug GH-3** (no other GH-3 on this board; `J4` has 4 pins, `J5` 8, `J18` 11). **The common wire carries nerv's 3.3 V through a resistor and a diode, not GND.** Then a wire shorted to ground also blocks. **Pin 2, the middle one, is the common wire** (hart), so the two signals aren't neighbours.
+- **Levels:** about 0.3 mA per signal, load resistor about 10k, leakage of hart's outputs under 0.02 mA when hot (0.2 V). **Open:** 3.3 V minus feed diode, feed resistor and optocoupler leaves only about 2 V, which is too close to the gate's threshold. Pick the values before drawing.
+- **Until both inputs exist, the pack isn't charged inside the robot** (coordinator).
 - Area: plug 54, shared feed 17, two paths of 47 each, readback 14 (I2C expander, because the processor and `U65` have no free pin). Each path: load resistor, filter, paired 5.6 V clamp, Schmitt gate, its own gate into one latch. Path A joins latch 1's arming condition, path B holds `ARM2_D` low.
 - **A robot without a socket** gets a labelled bridge plug that joins all three wires.
 - **Not solved yet:** pressing the button again while armed must not stop latch 2 because path B blocks. That may take a few more small parts.
