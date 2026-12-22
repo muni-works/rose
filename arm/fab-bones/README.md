@@ -2,6 +2,12 @@
 
 > **`lymb-mini/` IS SUPERSEDED by the folded frame (Cam, 2026-12-22). DO NOT ORDER.** See `../build/MINI-BUILD.md`. Files kept for reference.
 
+> **Every lymb and lymb-pro bone that holds an RS04 is wrong too (2026-12-22):** shoulder-bone, j4-body-knuckle, j4-out-knuckle.
+>
+> **RS04 joints (J1 to J4 on lymb and lymb max).** RobStride's manual (260713, p. 9) and STEP (RS04-20261030) show:
+> - The rear 10 × M4 on Ø106 are real, but the back cover inside them is Ø94 and sticks out 13.2 mm behind that ring. Our design has it on the output side.
+> - The output has 9 × M5 and 3 raised Ø6 pins, on a 30° grid. We drill 8 holes 45° apart and none for the pins.
+
 > **DO NOT MAKE these at all: they bolt to motor holes that don't exist (2026-12-22).**
 >
 > | arm | part | fault |
