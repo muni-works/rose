@@ -69,18 +69,20 @@
 
 ;; ==== output chip, address 0x20 ====
 ;; All ports are inputs after a reset, so every load needs its own resistor to its safe state.
-;; P00 contact (low = pressed)   P01 red  P02 green  P03 blue  P04 sounder  P05 blower A off  P06 blower B off  P07 set gas
-;; P10 gas latch (high = set)    P11 fault A  P12 fault B (low = fault)     P15 to P17 free
+;; P00 contact (low = pressed)   P01 red  P02 green  P03 blue  P04 sounder  P05 blower A off  P06 blower B off  P07 gas, first half
+;; P10 gas latch (high = set)    P11 fault A  P12 fault B (low = fault)     P15 gas, second half   P16, P17 free
+;; GAS NEEDS TWO PORTS: P07 high AND P15 low (nerv, 2026-12-22). U2's output registers start as 1, so one wrong write, or directions
+;; written before values, never sets the latch, which only a switched-off pack clears.
 ;; P13 and P14 say which board this is: low/high = gas block fitted, high/low = no gas block. Both high (a resistor missing or broken)
 ;; or both low = neither: nerv does not arm.
 [part "U2" "panel:TCA6416A" "TCA6416APWR (0x20)" "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
   #["2" "+3V3" "3" "ALIVE" "4" "P_CONTACT" "5" "P_RED" "6" "P_GREEN" "7" "P_BLUE" "8" "P_SND" "9" "P_AOFF" "10" "P_BOFF" "11" "P_GAS"
-    "12" "GND" "13" "P_LATCH" "14" "P_FLTA" "15" "P_FLTB" "16" "P_IS_GAS" "17" "P_NO_GAS" "18" "P_X5" "19" "P_X6" "20" "P_X7"
+    "12" "GND" "13" "P_LATCH" "14" "P_FLTA" "15" "P_FLTB" "16" "P_IS_GAS" "17" "P_NO_GAS" "18" "P_GAS2" "19" "P_X6" "20" "P_X7"
     "21" "GND" "22" "SCL" "23" "SDA" "24" "+3V3"]]
 [c "C5" "100n 25V X7R (U2)" C0402 "+3V3" "GND"]
 [c "C6" "100n 25V X7R (U2)" C0402 "+3V3" "GND"]
 ;; Free ports may not float. Also the gate resistors of the second light at the front, if it comes (plug OPEN, not drawn).
-[r "R43" "100k 1% (free port)" R0402 "P_X5" "GND"]
+[r "R43" "100k 1% (gas, second half: off)" R0402 "P_GAS2" "+3V3"]
 [r "R44" "100k 1% (free port)" R0402 "P_X6" "GND"]
 [r "R45" "100k 1% (free port)" R0402 "P_X7" "GND"]
 ;; These four are always fitted. Without the gas block they keep the ports from floating.
@@ -169,9 +171,9 @@
 [part "J4" "Connector_Generic:Conn_01x04" "blower B: 5 V, ground, speed, control OPEN" "" #["1" "+5V_B" "2" "GND" "3" "J_TACH_B" "4" "J_CTL_B"]]
 
 
-;; ==== measuring chip, address 0x48: sensor 1, sensor 2, 3.3 V, and gas wire or 5 V ====
-[part "U8" "panel:TLA2024" "TLA2024IRUGR (0x48), land OPEN" ""
-  #["1" "GND" "3" "GND" "4" "NTC_1" "5" "NTC_2" "6" "+3V3" "7" "AIN_GAS" "8" "+3V3" "9" "SDA" "10" "SCL"]]
+;; ==== measuring chip, address 0x49 (0x48 is nerv's own U42): sensor 1, sensor 2, 3.3 V, and gas wire or 5 V ====
+[part "U8" "panel:TLA2024" "TLA2024IRUGR (0x49), land OPEN" ""
+  #["1" "+3V3" "3" "GND" "4" "NTC_1" "5" "NTC_2" "6" "+3V3" "7" "AIN_GAS" "8" "+3V3" "9" "SDA" "10" "SCL"]]
 [c "C17" "100n 25V X7R (U8)" C0402 "+3V3" "GND"]
 [part "J5" "Connector_Generic:Conn_01x02" "sensor 1, air at the neck, NTCLE413E2103F102L OPEN" "" #["1" "NTC_1" "2" "GND"]]
 [part "J6" "Connector_Generic:Conn_01x02" "sensor 2, neck plate, NTCLE413E2103F102L OPEN" "" #["1" "NTC_2" "2" "GND"]]
@@ -200,8 +202,9 @@
 [c "C302" "100n 25V X7R (U302) GAS ONLY" C0402 "+5V" "GND"]
 ;; At most 4.7k and a short trace: the edge.
 [r "R301" "4.7k 1% (latch input high) GAS ONLY" R0402 "+5V" "GAS_SET"]
-[part "Q301" NN "BSS138DW (set by program, set by wire) GAS ONLY" SOT363 #["1" "GND" "2" "GAS_PG" "6" "GAS_SET" "4" "GND" "5" "GAS_WG" "3" "GAS_SET"]]
-;; by nerv's program, U2 P07. Its resistor to ground is R5, always fitted.
+[part "Q301" NN "BSS138DW (set by program, set by wire) GAS ONLY" SOT363 #["1" "P_GAS2" "2" "GAS_PG" "6" "GAS_SET" "4" "GND" "5" "GAS_WG" "3" "GAS_SET"]]
+;; by nerv's program: gate on U2 P07, source on P15 instead of ground, so it needs both. R5 and R43 hold both off, always fitted.
+;; P07 first, 5 ms later P15: then the latch input falls fast, in spite of C303.
 [r "R302" "10k 1% (program: short pulses) GAS ONLY" R0402 "P_GAS" "GAS_PG"]
 [c "C303" "100n 25V X7R (program: short pulses) GAS ONLY" C0402 "GAS_PG" "GND"]
 ;; both blowers off, beside Q4

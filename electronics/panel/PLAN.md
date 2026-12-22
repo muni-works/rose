@@ -33,7 +33,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Fan supply | own current limit per blower, on by itself. nerv can switch each one off through a spare output and a small transistor. The second starts about 1 s after the first | 2 x TPS2553 with 154k: 150 to 204 mA |
 | Fan control wires | a small transistor per wire, gate on 3.3 V, chip on its source. **It must not invert:** the fan chip's steady high after 4 s has to reach the blower as high, or it would stop. Without 3.3 V the wire is open, and a pull-up to 5 V keeps it high (the blower takes 2.7 to 5.5 V as high). 1k in series in control and speed wires | open |
 | 3.3 V supply for the chips | a small regulator from the 5 V. nerv's bus runs at 3.3 V, and a chip on 5 V needs at least 3.5 V to read a high | **TPS70933** behind a 68 ohm resistor, see below |
-| Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels. The fourth reads the gas wire, with nerv's next board | TLA2024; **Vishay NTCLE413E2103F102L,** 10k, 1 % in resistance and curve, 1 m lead; 10k 0.1 % pull-ups |
+| Two temperature sensors on 2-wire leads | measuring chip, address 0x49. A third input measures the sensors' supply, so its error cancels. The fourth reads the gas wire, with nerv's next board | TLA2024; **Vishay NTCLE413E2103F102L,** 10k, 1 % in resistance and curve, 1 m lead; 10k 0.1 % pull-ups |
 | Second light at the front | plug | open |
 
 **Changed 2026-12-22 (coordinator):** the 5 V no longer come from nerv but from a finished module in its own metal tray, over their own cable. Cut-off and limiter sit in that tray too, not on this board. See `../panel-power/PLAN.md`. Where the text below speaks of nerv's converter or its limit, that plan counts.
@@ -252,7 +252,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 **Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.15 C at 3.3 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C, less at its 60 C.
 
 ## What nerv reads and writes
-**From `panel.loon`, for nerv's firmware.** Bus addresses: output chip 0x20, fan chip 0x2F, measuring chip 0x48.
+**From `panel.loon`, for nerv's firmware.** Bus addresses: output chip 0x20, fan chip 0x2F, measuring chip **0x49** (0x48 is nerv's own `U42` on the same bus). nerv has compared all eight pins of the cable (`68950c20`): they match.
 
 | Port | Meaning | Port | Meaning |
 |---|---|---|---|
@@ -260,8 +260,12 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | P01, P02, P03 | red, green, blue, high = on | P11 | blower A's limiter, low = fault |
 | P04 | sounder, high = on | P12 | blower B's limiter, low = fault |
 | P05 | blower A, high = **off** | P13, P14 | which board, see below |
-| P06 | blower B, high = **off** | P15, P16, P17 | free, make them outputs at low |
-| P07 | set the gas latch, high = gas | | |
+| P06 | blower B, high = **off** | P15 | gas, second half: **low** = gas, otherwise always high |
+| P07 | gas, first half: **high** = gas | P16, P17 | free, make them outputs at low |
+
+**Gas needs both: P07 high and P15 low.** The output chip's registers start as 1, so a program that sets directions before values, or one wrong write, would have locked the blowers off until the pack is unplugged (found by nerv). No extra part.
+- **Set:** P07 high, wait 5 ms, P15 low, read P10. **Afterwards and always otherwise:** P15 high, P07 low.
+- **At every start and after every reset:** values first, read them back, then directions. P05 and P06 also start as 1, that's "blower off".
 
 **Which board** (nerv asked that a missing strap reads as neither):
 
@@ -283,7 +287,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 Without the gas block one resistor (`R42`) does that. It lets nerv see the first robot's 5 V drift before the supply cuts off.
 
-**After "no contact" the output chip is reset:** all ports are inputs again, light and sounder off, blowers on. nerv has to write everything anew. **The first message after such a pause only wakes the output chip and gets no answer** (audit). nerv repeats it once; that alone isn't "panel lost". The timer runs on every falling edge of the clock wire, also when nerv talks to someone else on that bus.
+**After "no contact" the output chip is reset:** all ports are inputs again, light and sounder off, blowers on. nerv has to write everything anew. **The first message after such a pause only wakes the output chip and gets no answer** (audit). nerv repeats it once; that alone isn't "panel lost". **The timer runs on every falling edge of the clock wire, and nerv's own chips sit on the same bus.** So it notices a dead nerv or a dead bus, **not a nerv whose panel program is stuck.** nerv covers that: its watchdog is only fed once the panel's round is finished or "panel lost" was handled. *audit: is that enough?*
 
 ## Where the grounds meet
 **This is the only place for it.** The panel's supply is isolated: battery ground `GND48` on one side, the panel's ground `GND5` on the other.
@@ -332,7 +336,7 @@ Without the gas block one resistor (`R42`) does that. It lets nerv see the first
 | `U301` pins 1 and 2 to ground and 5 V | no floating inputs; a stray edge sets "gas", never clears it | audit |
 | `U302`, `C302` | clears the latch at power-up, hard edge, longer than the filter | audit: a resistor and capacitor were too slow for the flip-flop and could end before the filter |
 | `R301` | latch input high, at most 4.7k | audit: edge |
-| `Q301` first half, `R302`, `C303` (and `R5`, always fitted) | nerv's program sets it; short pulses and a dead chip don't | first design |
+| `Q301` first half, `R302`, `C303` (and `R5`, always fitted) | nerv's program sets it; short pulses and a dead chip don't. Source on P15, so it takes two ports | first design; two ports: nerv |
 | `Q301` second half, `R307` | makes the comparator's slow edge fast | TI's limit of 5 ns per volt, found while checking audit's points |
 | `Q302` | pulls both blowers' enable pins down, beside nerv's own transistor | first design: must work without the output chip |
 | `R303` | wire 6 to 5 V, not 3.3 V | audit: a dead 3.3 V looked like gas |
@@ -378,7 +382,8 @@ Without the gas block one resistor (`R42`) does that. It lets nerv see the first
 
 **Edges at the flip-flop:** TI allows 5 ns per volt at 5 V.
 - Clear: the reset chip drives it hard both ways. That's why it isn't an open-drain type.
-- Set, falling: through the transistor, fast. The comparator alone would be too slow, about 50 ns per volt.
+- Set by the program, falling: fast if P07 goes high 5 ms before P15 goes low. The other way round its 10k and 100 nF make the edge slow; it still only sets, never clears.
+- Set by the wire, falling: through the transistor, fast. The comparator alone would be too slow, about 50 ns per volt.
 - **Set, rising again, is slower than allowed,** through the pull-up. At that moment the latch is set already, so a slip could only set it again. Audit agrees, with a pull-up of 4.7k or less and a short trace.
 
 **Voltage:** the supply gives at most 5.15 V in lasting use and cuts off by itself at 5.29 to 5.49 V, see "5 V too high" in [`../panel-power/PLAN.md`](../panel-power/PLAN.md). So flip-flop and blowers, both specified to 5.5 V, stay within their range in lasting use. For under 0.2 ms a fault may bring up to 6.2 V; the flip-flop and the reset chip take 6.5 V. The comparator takes 36 V.
