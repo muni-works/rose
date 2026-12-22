@@ -296,7 +296,7 @@ If one of these capacitors shorts, the ideal diode chip behind it has no gate vo
   - No trip test follows such a dip: that needs 10 s under 29.5 V. **The computer must not give the go-ahead for the test while the robot stands, gets up or walks.**
   - **Walking meanwhile (coordinator):** no new walking on the pack alone. Finish the step, feet side by side, stand. Is 48 V back within 10 s and bit 2 of `0x010` ("may take another step") set, walking may go on. Otherwise sit down. If the pack can't carry the head (bit 0 off): sit at once.
   - **Speakers (coordinator):** muted when 48 V goes. The software may turn them on again, only with a steady pulse, so that a stuck pin or a crashed program leaves them silent, and within the pack's budget. To be drawn.
-- **No walking while the pack can't take over at once:** state bit 3 in hart's `0xA9` frame, "can take over the head now". No bit, no walking. The limit at 44 °C is gone (hart, rose#162 merged): the charger chip's own stop, which opened the charge switch, is at 52 °C now. The firmware still pauses charging from 45 to 43 °C, and that leaves the switch closed. hart's power steps by temperature stay, up to the clean shutdown at 54 °C.
+- **No walking while the pack can't take over at once:** state bit 3 in hart's `0xA9` frame, "can take over the head now". With `0xAA` the count in bits 4 to 7 must move on too, otherwise it counts as no data. No bit, no walking. The limit at 44 °C is gone (hart, rose#162 merged): the charger chip's own stop, which opened the charge switch, is at 52 °C now. The firmware still pauses charging from 45 to 43 °C, and that leaves the switch closed. hart's power steps by temperature stay, up to the clean shutdown at 54 °C.
 
 | Coldest cell | No new step, at rest | Start, at rest |
 |---|---|---|
@@ -337,9 +337,11 @@ Calculated for the mini's P28A with guessed resistances for aged cells, nothing 
 
 **Rules for `U36`'s program:**
 - **Own limits:** each cell 2.0 to 4.2 V, 0 to 45 °C, 2.5 A into the pack at most, 0.6 A with a cell under 3.0 V, no fault bit but "undervoltage". The pack stops at the same or tighter values by itself.
+- **hart's frame `0xAA`, agreed 2026-12-22, not on hart's main yet:** as `0xA9`, but bits 4 to 7 of byte 26 count up with every frame. Ten frames with the same count: hung pack, open. Equal frames alone prove nothing, at a steady charge they are normal (hart). `U36` takes only `0xAA`.
+- **Above 4.10 V or outside 5 to 43 °C the pack stops asking at an interruption** and doesn't start again (hart). No fault: `U36` opens and waits until it asks.
 - Closed only with valid pack data at most 1 s old that allow charging, no `stop`, and the pack's current, voltage and temperature inside `U36`'s own limits. A wrong checksum, a frame that doesn't change, a dead line, no program: open.
 - No current for 10 ms: open (hart's condition for the live contact). 65 minutes on a low cell, all charges together: open, until the cells are over 3.1 V or the data was gone for a minute. After a `stop` with 0x80 only the pack's button.
-- **Fails to "not charging"** in the tests: dead line, noise, wrong bit, old format, half frames, frame errors, the same frame again and again (5.2 s), old data (1 s), chip reset, stuck sensor either way, plug pulled (10 ms), computer hung (10 ms). A blank chip never drives the pin, a hung one lets go after 8 ms.
+- **Fails to "not charging"** in the tests: dead line, a first frame alone, noise, wrong bit, old format, half frames, frame errors, the pack's count standing still (1 s), old data (1 s), chip reset, stuck sensor either way, plug pulled (10 ms), computer hung (10 ms). A blank chip never drives the pin, a hung one lets go after 8 ms.
 - **After a start without current:** a minute's wait, after five an hour. In three hours 15 closings of 1 s each.
 - **The charging code can't hold up the shutdown latch:** the latch's rules run first in every pass, the charging step has a fixed length and no waiting. If the pass takes too long, the wave leaves its window and the head goes off.
 

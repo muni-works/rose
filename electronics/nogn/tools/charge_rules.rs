@@ -2,12 +2,12 @@
 //! Everything that isn't surely right means "not charging". One call of Charge2::ms per pass of the main loop, every 1 ms, after the latch rules. No loops over data, no waiting: every call takes about the same time.
 //! The pin follows the returned value in every pass. A blank chip, a reset or a watchdog reset lets go of the pin, and R1063 holds U48 off.
 
-// Format and limits from hart's firmware on main (hdq.rs, controller.rs, 0xA9). The own limits sit at or just outside the pack's, so they only act if the pack doesn't stop by itself.
-pub const MAGIC: u8 = 0xA9;
+// Format and limits from hart's firmware (hdq.rs, controller.rs). 0xAA is 0xA9 with a count in bits 4 to 7 of `state`, agreed 2026-12-22, not on hart's main yet. The own limits sit at or just outside the pack's, so they only act if the pack doesn't stop by itself.
+pub const MAGIC: u8 = 0xAA;
 pub const LEN: usize = 30;
 pub const GAP: u8 = 4; // ms of silence before a frame's first byte. 30 bytes at 9600 baud have no gaps, the head's own answers come 5 ms after them
 pub const OLD: u16 = 1000; // ms, pack data older than this doesn't count
-pub const SAME: u8 = 50; // this many equal frames in a row: the pack's program hangs. The current changes by 0.5 mA steps, so a live pack never does this while charging
+pub const SAME: u8 = 10; // this many valid frames in a row with the same count: the pack's program hangs. Other bytes may well stay the same at a steady charge (hart)
 pub const CELL_MIN: u16 = 2000; // mV, hart's CELL_REFUSE_MV
 pub const CELL_LOW: u16 = 3000; // mV, hart's CELL_LOW_MV
 pub const CELL_MAX: u16 = 4200; // mV, the pack stops at 4170
@@ -41,7 +41,7 @@ pub struct Pack { pub min: u16, pub max: u16, pub ma: i32, pub faults: u16, pub 
 impl Pack {
     fn read(b: &[u8; LEN]) -> Self {
         let w = |i: usize| u16::from_le_bytes([b[i], b[i + 1]]); let (a, c, d) = (w(3), w(5), w(7));
-        Pack { min: a.min(c).min(d), max: a.max(c).max(d), ma: i32::from_le_bytes([b[9], b[10], b[11], b[12]]), faults: w(21), hot: b[23] as i8, cold: b[28] as i8, stop: b[24], state: b[26] } }
+        Pack { min: a.min(c).min(d), max: a.max(c).max(d), ma: i32::from_le_bytes([b[9], b[10], b[11], b[12]]), faults: w(21), hot: b[23] as i8, cold: b[28] as i8, stop: b[24], state: b[26] & 15 } }
     /// May this pack be charged? Unknown fault bits count as faults.
     pub fn ok(&self) -> bool {
         self.state & WANTS != 0 && self.state & SWAP == 0 && self.stop & STOPPED == 0 && self.faults & !UVP == 0
@@ -49,22 +49,23 @@ impl Pack {
             && self.ma <= if self.min < CELL_LOW { MA_MAX_LOW } else { MA_MAX } }
 }
 
+const NONE: u8 = 0xFF; // no count seen yet: the first frame alone proves nothing, the second has to move on
+
 /// Receiver: one byte at most per call, the checksum runs along.
-pub struct Rx { buf: [u8; LEN], old: [u8; LEN], n: usize, crc: u8, still: u8, diff: bool, pub same: u8 }
+pub struct Rx { buf: [u8; LEN], n: usize, crc: u8, still: u8, count: u8, pub same: u8 }
 impl Rx {
-    pub const fn new() -> Self { Rx { buf: [0; LEN], old: [0; LEN], n: LEN, crc: 0, still: GAP, diff: false, same: 0 } }
+    pub const fn new() -> Self { Rx { buf: [0; LEN], n: LEN, crc: 0, still: GAP, count: NONE, same: SAME } }
     /// `err`: the receiver reports a framing or overrun error. Then the rest of this frame doesn't count.
     pub fn ms(&mut self, byte: Option<u8>, err: bool) -> Option<Pack> {
         let quiet = self.still >= GAP; self.still = if byte.is_some() || err { 0 } else { (self.still + 1).min(GAP) };
         if err { self.n = LEN; return None }
         let b = byte?;
-        if quiet { self.n = if b == MAGIC { 0 } else { LEN }; self.crc = 0; self.diff = false }
+        if quiet { self.n = if b == MAGIC { 0 } else { LEN }; self.crc = 0 }
         if self.n >= LEN { return None }
-        self.buf[self.n] = b; self.diff |= self.old[self.n] != b; self.n += 1;
+        self.buf[self.n] = b; self.n += 1;
         if self.n < LEN { self.crc = crc8(self.crc, b); return None }
         if self.crc != b { return None }
-        self.old = self.buf; // only whole frames: the head's own answers run over the same wire
-        self.same = if self.diff { 0 } else { (self.same + 1).min(SAME) };
+        let count = self.buf[26] >> 4; self.same = if self.count == NONE { SAME } else if count != self.count { 0 } else { (self.same + 1).min(SAME) }; self.count = count;
         Some(Pack::read(&self.buf)) }
 }
 
@@ -83,7 +84,7 @@ impl Charge2 {
         self.age = self.age.saturating_add(1);
         if let Some(p) = self.rx.ms(i.byte, i.err) { self.pack = Some(p); self.age = 0 }
         self.away = if self.age < OLD { 0 } else { (self.away + 1).min(NEW_PACK) }; if self.away >= NEW_PACK || self.pack.map_or(false, |p| p.min >= RECOVERED) { self.low = 0 }
-        if self.age >= OLD { self.pack = None }
+        if self.age >= OLD { self.pack = None; self.rx.count = NONE; self.rx.same = SAME }
         if i.person { self.tries = 0; self.wait = 0; if matches!(self.at, At::Fault48 | At::Fault19 | At::Pause) { self.go(At::Off) } }
 
         let low = self.pack.map_or(false, |p| p.min < CELL_LOW);
