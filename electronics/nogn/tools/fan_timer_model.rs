@@ -5,11 +5,11 @@
 const DT: f64 = 2.5e-4;
 #[derive(Clone, Copy)]
 struct Parts { c1: f64, r: f64, cs: f64, vth: f64, vd: f64, t: f64 }
-const NOM: Parts = Parts { c1: 12e-9, r: 1.0e6, cs: 1.5e-6, vth: 1.25, vd: 0.25, t: 43.4 };
+const NOM: Parts = Parts { c1: 15e-9, r: 1.0e6, cs: 1.5e-6, vth: 1.25, vd: 0.55, t: 43.4 };
 fn corners() -> Vec<Parts> {
     let mut v = vec![NOM];
     for m in 0..64u32 { let s = |k: u32, tol: f64| if m >> k & 1 == 1 { 1.0 + tol } else { 1.0 - tol };
-        v.push(Parts { c1: 12e-9 * s(0, 0.06), r: 1e6 * s(1, 0.015), cs: 1.5e-6 * s(2, 0.25), vth: 1.25 * s(3, 0.02), vd: 0.25 * s(4, 0.4), t: if m >> 5 & 1 == 1 { 50.8 } else { 40.3 } }) }
+        v.push(Parts { c1: 15e-9 * s(0, 0.06), r: 1e6 * s(1, 0.015), cs: 1.5e-6 * s(2, 0.25), vth: 1.25 * s(3, 0.02), vd: 0.55 * s(4, 0.27), t: if m >> 5 & 1 == 1 { 50.8 } else { 40.3 } }) }
     v
 }
 /// Runs `pulse(t)` (true at the instants a pulse ends) and returns the time at which the counter reports "stopped", if ever.

@@ -83,9 +83,9 @@ It runs from +5V and is reset by `C906` at power-up, so it starts from zero when
 
 **A blocked fan twitches, so a few pulses must not count.** Each pulse puts a little charge on `C900`, which drains in about 1.5 s, and `U31` lets the counter reset only above a level. From `tools/fan_timer_model.rs` **[C]**, over tolerances:
 
-- up to 26 Hz (780 rpm) counts as stopped, from 38 Hz (1,140 rpm) as running. **Never run a fan on purpose below 60 Hz, 1,800 rpm.**
-- a burst of up to 28 pulses, 14 turns, doesn't reset it. Bursts of 2 to 20 pulses every 2 to 10 s are all reported as a stopped fan.
-- a running fan that stops is reported after 40.4 to 52.8 s, a little later than above, because `C900` drains first.
+- up to 25 Hz (750 rpm) counts as stopped, from 40 Hz (1,200 rpm) as running. **Never run a fan on purpose below 60 Hz, 1,800 rpm.**
+- a burst of up to 26 pulses, 13 turns, doesn't reset it. Bursts of 2 to 20 pulses every 2 to 10 s are all reported as a stopped fan.
+- a running fan that stops is reported after 40.4 to 52.7 s, a little later than above, because `C900` drains first.
 
 **It can't tell a slow fan from a healthy one.** The software has to check the speed, and level 2 covers the rest.
 

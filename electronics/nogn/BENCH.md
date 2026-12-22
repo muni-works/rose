@@ -16,12 +16,12 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 
 | # | Test | Expected | Pass |
 |---|---|---|---|
-| 1 | 48 V switch: load step 15 to 76 W at 37 V input | peak 3.3 A, over 2.2 A for 0.03 ms | no trip in 100 steps |
+| 1 | 48 V switch: load step 15 to 76 W at 37 V input | peak 3.1 A, over 2.2 A for 0.04 ms | no trip in 100 steps |
 | 2 | 48 V switch: current limit | 2.2 to 2.8 A | inside that range, cold and hot |
 | 3 | 48 V switch: short on the board side at 60 V, FET at 100 °C | off for good within 0.82 ms, FET margin 1.6 × | FET still works after 10 shorts, stays off until reset |
 | 4 | 48 V switch: turn-off time in a short | 3.3 µs | 5 µs or less |
 | 5 | 48 V switch: start-up into the empty converter input | 27 to 60 ms, 37 mA at most | no trip in 100 starts, cold and hot |
-| 6 | 48 V switch: spike at the plug, once nerv gives its size | 92 V at the switch for 100 V, 10 µs; 97 V with one clamp removed; 80 V or less for nerv's 85 V | 90 V or less with nerv's real spike, also with one clamp removed |
+| 6 | 48 V switch: spike at the plug, once nerv gives its size | 87 V or less at the switch for 100 V, 10 µs, one clamp removed; the switch trips and stays off | 90 V or less, starts again after `CHUK_EN` drops |
 | 7 | 48 V switch FET temperature at 40 W, 35 °C room | 94 °C at worst | under 100 °C |
 | 8 | Module: power-on to first report sent and saved | not known | under 40 s, worst of 20 starts, fan unplugged |
 | 9 | Module: clean shutdown | not known | under 20 s, worst of 20 runs |

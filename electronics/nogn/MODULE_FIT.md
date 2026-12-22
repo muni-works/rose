@@ -182,8 +182,8 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 | Battery, 2.00 mm, 10-way | 4 × VBAT, 4 × GND, HDQ, "plugged in" | pack plug, hart is choosing (Molex Ultra-Fit is the candidate) |
 | Charge, 2.00 mm, 4-way | 3 × charge, 1 × GND | the same pack plug |
 
-- **Place of the neck plug on the mini (skul, from the drawing, not built):** upright beside the yaw motor on the −y side, 19.5 × 10 mm, mated pair 35 mm long at z 57 to 92. The head's half is held on the spine, gryp's half is pushed on from below. Only 0.35 mm is spare in thickness, so a latch that sticks out past 9.65 mm would not fit.
-- **On the mini the neck wires therefore leave at the board's top end, y 56, −y side,** in a strip of at most 3.5 × 19 mm. 7 power and 10 thin wires on top of each other come to about 3.6 mm, so side by side where possible. The battery leads leave at the same end; keep them apart. Whether the pro can use the same connector places is open: it needs that edge clear.
+- **Place of the neck plug on the mini (skul, from the drawing, not built):** upright beside the yaw motor on the −y side, 19.5 × 10 mm, mated pair 35 mm long at z 57 to 92. The head's half is held on the spine, gryp's half is pushed on from below. 1.3 mm is spare in thickness and 1.0 mm in width. Molex's drawing has to show how far the latch sticks out.
+- **One place works for both heads (skul): the neck wires leave over the y 56 edge at x 69 to 78.** On the mini the battery leads leave over the top end, x 85, at y 0 to 28; the pro's aren't fixed. The wires don't fit past the mini's pack box yet: about 50 mm² free, 65 mm² needed with ordinary wire. Thinner insulation or a shorter box would solve it. gryp still has to check the path past the turn motor. **So the connector places aren't final.**
 - **The fan is fixed in the shell on both heads,** so it needs a small plug that can be reached while the shell goes on. Its speed wire may see at most 6 V and 5 mA (Sunon's general catalogue); ours is pulled up to 1.8 V.
 - **SEAT2 runs through the power plug to `R839`, 10 kΩ to GND.** nerv's hardware accepts 1.50 to 1.90 V, and 10 kΩ gives 1.65 V. A loose plug or broken wire reads 3.3 V and a short to GND reads 0 V. Either one switches off ports 5 and 6 without firmware. Agreed with nerv; calculated, not bench tested.
 - **"48 V good" in the heartbeat: 1 = good, 0 = gone.** nerv also treats 100 ms without a valid heartbeat as gone. On this board, module pin 127 is the other way round: low = good, high = gone.
@@ -199,7 +199,11 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 
   **The contact:** an open contact reads as missing, and the charge switch stays off while the board's logic has no supply or is in reset. The pull-up is 100 kΩ or more with a series resistor and a clamp, so pack voltage on the contact can't lift the supply.
 
-  `tools/charge_model.rs` tests this with empty, sleeping and missing packs. Only the rule above charges in all four cases. Battery voltage first, reply first and holding the wake current all fail. The pack's behaviour is hart's own description, not a measurement. Not drawn yet.
+  `tools/charge_model.rs` tests this with empty, sleeping and missing packs. Only the rule above charges in all four cases. Battery voltage first, reply first and holding the wake current all fail. The pack's behaviour is hart's own description, not a measurement.
+
+  **Drawn, pin check still to come.** `U34`, the same toggle detector as ESTOP's, is on only while the 10-way is in and the module toggles pin 130 at least every 20 ms. That alone gives the wake current through `R914`. With pin 228 high as well, `U35` turns on the full charge. Pulling the 10-way clears `U34` at once. Module off, hung or in reset: no charging, within 0.1 s. The software counts the tries and the voltage; the hardware only makes sure that nothing charges by accident.
+
+  **Charging stays off for now:** the two links `R847` (full) and `R913` (wake) aren't fitted until hart's firmware has been tested on a real pack. Charging from USB-C with the module off is no longer possible, because nothing would check the pack.
 - **With only the 4-way in,** the board must not charge. Its charge contact can be live if a FET in the pack has shorted, so the charge switch has to block reverse current. With only the 10-way in, the loose end carries pack voltage behind a 10 A fuse and needs a covered housing.
 - Not settled: Molex's hot ratings at 4, 8 and 10 circuits, the fit in the head, and the Micro-Fit's mated length.
 
@@ -223,11 +227,25 @@ Assumed: 100 V at the plug for a few µs, on top of 51.6 V. nerv will send the r
 |---|---|---|---|
 | Before: SMAJ51A, 0.1 µF | 124 V | 124 V | 124 V |
 | Larger clamp only, SMCJ51A | 100 V | 100 V | 100 V |
-| **Drawn: two SMCJ54A, 10 µH that saturates at 15 A, 0.1 µF** | 72 V | 81 V | 92 V |
+| Two SMCJ54A, 10 µH that saturates at 15 A | 72 V | 81 V | 92 V |
 | The same with one of the two open | 77 V | 86 V | 97 V |
-| The same with a coil that saturates at 8 A | 76 V | 89 V | 95 V |
 
-**With nerv's clamp the spike is 73 to 85 V** (simulated, not measured). For 85 V and 10 µs the switch then sees 76 V, or 80 V with one clamp open. An ideal coil gave 11 V less in the worst case, so the coil's saturation current matters: 15 A or more.
+**97 V is too close to the 100 V limit, so the parts are larger now (coordinator: this board has to survive without nerv's clamp).**
+
+**Drawn: two 5.0SMDJ54A, 5 kW in the same SMC size, and Coilcraft XAL1010-153MED, 15 µH.** At 100 V and 10 µs, with one clamp open **[C]**:
+
+| | At the switch |
+|---|---|
+| Coil 20 % low, 25 °C | 82 V |
+| Coil 20 % low, clamp 75 °C hotter | 84 V |
+| The same, and the coil saturates 20 % early | **87 V** |
+
+- From sellers' listings **[S]**, not from the makers' sheets: the clamp's 87.1 V at 57.5 A ([Digi-Key](https://www.digikey.co.uk/en/products/detail/littelfuse-inc/5-0SMDJ54A/2024340)), the coil's 15.5 A saturation ([Farnell](https://uk.farnell.com/coilcraft/xal1010-153med/inductor-15uh-13-8a-20-9mhz-reel/dp/2298060)).
+- The coil is about 10 × 11 × 10 mm, so it can't sit under the module. Its place is open.
+- **`R912`, 4.7 Ω across the coil, is needed.** Without it a 15 to 76 W load step at 37 V rings up to 6.3 A and trips the switch. With it: 3.1 A, against 3.6 A for the breaker.
+- With the switch on, `VWIDE`'s capacitors hold the voltage down, so the controller's gate pin stays at 74 V or less (limit 100 V).
+
+**A spike like that also trips the switch, for good.** About 10 V of fast rise at the plug, or more than 0.26 V/µs for longer, charges `VWIDE` hard enough to pass 3.6 A. The head then runs on its pack until nerv drops `CHUK_EN` and raises it again. Without a pack it goes off.
 
 **The old eFuse `U800` (TPS26631) is replaced.** It is rated 67 V, or 75 V for 10 ms at 25 °C only. No option above keeps it under 67 V at 6 µs.
 
@@ -254,7 +272,7 @@ Agreed by the coordinator. The coil and clamp sizes stay open until nerv sends t
 
 **22 mΩ, so 2.2 to 2.8 A.** The 1.5 A limit of the old switch is too low now that a fault latches off: 63 W at 40 V already needs 1.6 A, and 76 W at 37 V needs 2.1 A. nerv's port trips slowly from 3.45 A, above this.
 
-Load steps of the 12 V converter, 15 W to 76 W at 37 to 50 V **[C]**: the current rings up to 3.3 A, but stays over 2.2 A for 0.03 ms at most. The fault timer needs at least 0.31 ms, and the fast breaker acts at 3.6 A or more. That leaves only 8 % to the breaker in the worst case, so it needs a bench test.
+Load steps of the 12 V converter, 15 W to 76 W at 37 to 50 V **[C]**: the current rings up to 3.1 A, but stays over 2.2 A for 0.04 ms at most. The fault timer needs at least 0.31 ms, and the fast breaker acts at 3.6 A or more. That leaves 14 % to the breaker in the worst case, so it needs a bench test.
 
 ### A short at 60 V, FET hot
 
@@ -274,7 +292,7 @@ TI asks for at least 1.3 ×. FET limits are read off the chart by eye and rounde
 
 **Without large capacitors at the input** it still starts cleanly **[C]**: a hard plug-in at 60 V with 2 m of cable (2 µH, a guess) peaks at 69 V at the switch, or 72 V with one clamp open. A 15 to 76 W step at 38 V dips to 36.0 V behind it. The under-voltage cut therefore has to sit below 35 V.
 
-**Clamp: two SMCJ54A in parallel, if they fit,** each with its cathode (band, pad 1) on 48 V, drawn with a one-way symbol. The 51 V type would sit just under the port's steady 51.6 V. Each can take the spike alone, so one that fails open costs nothing. If only one fits, the build test must check it, and an open clamp later stays unnoticed.
+**Clamp: two 5.0SMDJ54A in parallel,** each with its cathode (band, pad 1) on 48 V, drawn with a one-way symbol. The 51 V type would sit just under the port's steady 51.6 V. Each can take the spike alone, so one that fails open costs nothing. If only one fits, the build test must check it, and an open clamp later stays unnoticed.
 
 ### Where the FET goes
 

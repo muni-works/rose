@@ -51,7 +51,7 @@
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG"
     "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "DOCK_OFF" "128" "PD_IRQ"
-    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
+    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "130" "CHG_TOG" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
     "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
 [r "R1" "100k" "POWER_EN" "GND"]
@@ -291,8 +291,9 @@
 ;; about 2x the limit, after 1.1-3.2 ms. A harder short trips in under 500 ns, retries in current limit, and latches when it overheats.
 ;; Limit with 1.27k 1%: about 2.31-2.89 A (audit, from I x R = 2970-3630; TI has no 1.27k row). hart's charger draws up to 2.2 A.
 ;; OVLO 180k/10k: 22.1-23.7 V (abs max 28 V). To clear a latch, EN must go below 0.45 V or CHG_VIN to 0 V.
-;; CHARGING IS OFF IN HARDWARE: R843 holds EN low and nothing that drives EN is fitted. Fit nothing until hart's pack firmware runs.
-;;   module control later: fit R847. USB-C turn-on with the module off: fit D19, R844, R845 instead (about 13-14 V).
+;; CHARGING IS OFF IN HARDWARE: R847 and R913 aren't fitted. Fit them only after hart's pack firmware has been tested on a real pack.
+;; Interlock (MODULE_FIT.md): U34 gives CHG_ALIVE only while the pack's 10-way is in AND the module keeps toggling CHG_TOG (every 20 ms or faster).
+;; CHG_ALIVE alone: wake current through R914. CHG_ALIVE and CHG_ON_1V8: U35 turns U19 on, full charge. Module off, hung or in reset: neither.
 ;; F1 backs up U19 if it fails shorted: Littelfuse 885, breaks 1,500 A at 125 V DC (coordinator, hart). 3.15 A: 2.27 A at 70 C, carries
 ;; 3.9 A for 1 h or more and 6.3 A for 2 min (hart; not read here). Size the copper for 6.3 A. Keep it away from U19's heat. Same part as hart's pack-end fuse, which protects the lead from the pack side.
 [part "U19" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
@@ -302,21 +303,48 @@
 [r "R841" "180k 1%" "CHG_VIN" "CHG_OVLO"]
 [r "R842" "10k 1%" "CHG_OVLO" "GND"]
 [r "R843" "10k 1%" "CHG_EN" "GND"]
-[r "R844" "33k 1% DNP" "VBUS_PD" "CHG_PDSNS"]
-[r "R845" "5.9k 1% DNP" "CHG_PDSNS" "GND"]
 [r "R846" "100k" "+1V8" "CHG_PG_1V8"]   ;; small on purpose: unpowered, U19 can't pull PG fully low. Ignore PG unless a charge source is present
-[r "R847" "0R DNP" "CHG_ON_1V8" "CHG_EN"]
+[r "R847" "0R DNP" "CHG_FULL" "CHG_EN"]
 [r "R848" "100k 1%" "CHG_SW" "CHG_PGTH"]   ;; PG high above about 10.4 V out
 [r "R849" "13k 1%" "CHG_PGTH" "GND"]
-[part "D19" "Diode:BAT54C" "BAT54C DNP" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_PDSNS" "2" "CHG_ON_1V8" "3" "CHG_EN"]]
 [c "C840" "3.3n 50V" "CHG_DVDT" "GND"]   ;; about 0.6 V/ms
 [c "C841" "2.2n" "CHG_ITMR" "GND"]   ;; overcurrent blanking, about 1.8 ms
 [cfp "C842" "1u 35V" C0603 "CHG_VIN" "GND"]
 [cfp "C843" "1u 35V" C0603 "CHG_SW" "GND"]
 [part "D18" "Device:D_Schottky" "B5819W" "Diode_SMD:D_SOD-123" #["1" "CHG_SW" "2" "GND"]]   ;; clamps OUT below GND at turn-off
 [flag "PF17" "CHG_SW"]
-[part "J12" "Connector_Generic:Conn_01x04" "smart pack: XT30PW(2+2) VBAT GND PACK_CHG HDQ (S1 rating at 2 A: verify)" "nxhat:AMASS_XT30PW22_M"
-  #["1" "VBAT" "2" "GND" "3" "PACK_CHG" "4" "PACK_HDQ"]]
+;; Pack leads (MODULE_FIT.md): J12 battery, J13 charge, Pico-Lock 2.00 mm. Rating unconfirmed until Molex's table is read. Ground sits between VBAT and the signals.
+[part "J12" "Connector_Generic_MountingPin:Conn_01x10_MountingPin" "Pico-Lock 2.00 10-way: head battery" "Connector_Molex:Molex_Pico-Lock_205338-0010_1x10-1MP_P2.00mm_Horizontal"
+  #["1" "VBAT" "2" "VBAT" "3" "VBAT" "4" "VBAT" "5" "GND" "6" "GND" "7" "GND" "8" "GND" "9" "PACK_IN" "10" "PACK_HDQ" "MP" "GND"]]
+[part "J13" "Connector_Generic_MountingPin:Conn_01x04_MountingPin" "Pico-Lock 2.00 4-way: pack charge" "Connector_Molex:Molex_Pico-Lock_205338-0004_1x04-1MP_P2.00mm_Horizontal"
+  #["1" "PACK_CHG" "2" "PACK_CHG" "3" "PACK_CHG" "4" "GND" "MP" "GND"]]
+;; "Plugged in": PACK_IN is tied to GND in the 10-way's lead. Open = high = Q49 on = U34 held clear, at once. D31 keeps pack voltage on the contact out of Q49's gate.
+[r "R915" "10k" "PACK_IN" "PACK_IN_N"]
+[r "R916" "100k 1%" "+1V8" "PACK_IN_N"]
+[part "D31" "Device:D_Zener" "BZT52C5V1, leakage 2 uA max at 2 V" D123 #["1" "PACK_IN_N" "2" "GND"]]
+[part "Q49" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "PACK_IN_N" "2" "GND" "3" "PACK_SEEN"]]
+[r "R917" "10k" "+1V8" "PACK_SEEN"]
+[part "U34" "74xGxx:74LVC1G123" "SN74LVC1G123DCUR charge toggle" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
+  #["1" "GND" "2" "CHG_TOG" "3" "PACK_SEEN" "4" "GND" "5" "CHG_ALIVE" "6" "CHGT_CX" "7" "CHGT_RCX" "8" "+1V8"]]
+[r "R918" "130k 1%" "+1V8" "CHGT_RCX"]
+[c "C907" "470n 16V X7R 10%" "CHGT_RCX" "CHGT_CX"]
+[c "C908" "100n" "+1V8" "GND"]
+[r "R919" "100k" "CHG_TOG" "GND"]
+[r "R920" "100k" "CHG_ALIVE" "GND"]
+[r "R921" "100k" "CHG_ON_1V8" "GND"]
+[part "U35" "74xGxx:74LVC1G08" "SN74LVC1G08DCKR" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "CHG_ALIVE" "2" "CHG_ON_1V8" "3" "GND" "4" "CHG_FULL" "5" "+1V8"]]
+[c "C909" "100n" "+1V8" "GND"]
+;; Wake current: 12 to 20 mA from CHG_VIN. R914 can stand a shorted charge line for good, 0.41 W at 20 V. D32 stops current back from the pack.
+[r "R913" "1k DNP" "CHG_ALIVE" "WAKE_G"]
+[r "R922" "100k" "WAKE_G" "GND"]
+[part "Q50" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "WAKE_G" "2" "GND" "3" "WAKE_PG_D"]]
+[r "R923" "100k" "CHG_VIN" "WAKE_PG"]
+[r "R924" "100k" "WAKE_PG" "WAKE_PG_D"]
+[part "Q51" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "WAKE_PG" "2" "CHG_VIN" "3" "WAKE_SW"]]
+[part "D32" "Device:D_Schottky" "B5819W" D123 #["1" "WAKE_K" "2" "WAKE_SW"]]
+[part "R914" "Device:R" "1k 1% 1W" "Resistor_SMD:R_2512_6332Metric" #["1" "WAKE_K" "2" "PACK_CHG"]]
+[r "R925" "10k" "PACK_CHG" "GND"]   ;; bleed: the pack wakes only on a rising edge, after the line was under 0.5 V for 0.5 s
 [part "Q790" "Transistor_FET:BSS138" "NX3008NBK HDQ 1.8 <-> 3.3 V" "Package_TO_SOT_SMD:SOT-23" #["1" "+1V8" "2" "HDQ_1V8" "3" "PACK_HDQ"]]
 [r "R796" "10k" "PACK_HDQ" "+3V3"]
 [r "R797" "10k" "HDQ_1V8" "+1V8"]
@@ -483,18 +511,21 @@
 [r "R838" "4.7k 1%" "SEAT1" "GND"]
 [r "R839" "10k 1%" "SEAT2" "GND"]
 ;; 48 V input and switch (MODULE_FIT.md): J800 -> L11 -> V48F (clamps) -> R908 -> Q44 -> VWIDE. Everything on V48F is rated 100 V.
-;; D27/D28 SMCJ54A, one-way: pin 1 = cathode = supply. Either one alone holds 100 V, 10 us at the plug to 97 V or less, both to 92 V (coil saturating at 15 A).
-[part "L11" "Device:L" "10u, saturates above 15 A (PN open)" "Inductor_SMD:L_Coilcraft_XAL1010-XXX" #["1" "CHUK_48V" "2" "V48F"]]
-[part "D27" "Device:D_Zener" "SMCJ54A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V48F" "2" "GND"]]
-[part "D28" "Device:D_Zener" "SMCJ54A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V48F" "2" "GND"]]
+;; D27/D28 5.0SMDJ54A (5 kW), one-way: pin 1 = cathode = supply. One alone holds 100 V for 10 us at the plug to 86 V or less at +75 K, coil and its
+;; saturation 20 % low. Without R912 a 15 to 76 W step at 37 V rings to 6.3 A, over U32's breaker; with it 3.1 A.
+;; A fast spike or step at the plug (about 10 V, or 0.26 V/us for longer) still charges VWIDE hard enough to trip U32, which then stays off until CHUK_EN drops.
+[part "L11" "Device:L" "XAL1010-153MED 15u" "Inductor_SMD:L_Coilcraft_XAL1010-XXX" #["1" "CHUK_48V" "2" "V48F"]]
+[part "R912" "Device:R" "4.7R 5% 1W, pulse rated" "Resistor_SMD:R_2512_6332Metric" #["1" "CHUK_48V" "2" "V48F"]]   ;; damps L11 against the 12 V converter
+[part "D27" "Device:D_Zener" "5.0SMDJ54A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V48F" "2" "GND"]]
+[part "D28" "Device:D_Zener" "5.0SMDJ54A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V48F" "2" "GND"]]
 [cfp "C901" "100n 200V X7R" C0805 "V48F" "GND"]   ;; no larger capacitor here: it would dump into a short behind Q44
 ;; U32 LM5069-1 (SNVS452G), latches off after a fault. Reset: UVLO low (CHUK_EN, later the latch) or 48 V off.
 ;; R908 22m: limit 2.2-2.8 A, breaker 3.6-5.9 A. R907: power limit 21.8 W (Eq in 9.2). C904: fault timer 0.31-0.82 ms.
 ;; UVLO R903/R904: off at 31.4 V (30.2-32.7), on at 31.6-36.2 V. OVLO R905/R906: off at 61.4-68 V, C903 rides through a 10 us spike.
-[part "U32" "nxhat:LM5069" "LM5069MM-1/NOPB" "Package_SO:VSSOP-10_3x3mm_P0.5mm"
+[part "U32" "nxhat:LM5069" "LM5069MM-1/NOPB" "nxhat:Texas_DGS0010A_VSSOP-10_3x3mm_P0.5mm"
   #["1" "SW48_D" "2" "V48F" "3" "SW_UV" "4" "SW_OV" "5" "GND" "6" "SW_TMR" "7" "SW_PWR" "8" "WB_UVLO" "9" "VWIDE" "10" "SW_G"]]
 [part "R908" "Device:R" "22m 1% 1W, separate sense traces" "Resistor_SMD:R_1206_3216Metric" #["1" "V48F" "2" "SW48_D"]]
-[part "Q44" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V, 12 mm or more from Q1" "Package_TO_SOT_SMD:TDSON-8-1"
+[part "Q44" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V, 12 mm or more from Q1" "nxhat:Texas_Q5B_SON-8_5x6mm"
   #["1" "VWIDE" "2" "VWIDE" "3" "VWIDE" "4" "SW_G" "5" "SW48_D"]]
 [part "R903" "Device:R" "118k 1%" R0805 #["1" "V48F" "2" "SW_UV"]]
 [r "R904" "10.2k 1%" "SW_UV" "GND"]
@@ -586,22 +617,25 @@
 [part "Q40" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "SYS_PU_G" "2" "VSYS_OR" "3" "SYS_PU"]]
 [r "R894" "220k" "VSYS_OR" "SYS_PU_G"]
 [r "R895" "100k" "SYS_PU_G" "SYS_PU_D"]
-[part "Q41" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_OK" "2" "GND" "3" "SYS_PU_D"]]
+[part "Q41" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_G" "2" "GND" "3" "SYS_PU_D"]]
+[r "R927" "1M 1%" "TEMP_OK" "TEMP_G"]   ;; half of TEMP_OK: under 1.1 V, where U33 isn't specified, Q41 stays off
+[r "R928" "1M 1%" "TEMP_G" "GND"]
 ;; Fan timer (SAFETY_LATCH.md), from +5V, so it only runs while the module can. A blocked fan twitches, so single pulses must not count:
-;; each pulse puts a little charge on C900 and C906 (C896, D26), R897 drains it, and U31 holds U29 in reset only above 1.25 V, a steady 26-38 Hz or more.
+;; each pulse puts a little charge on C900 and C906 (C896, D26), R897 drains it, and U31 holds U29 in reset only above 1.25 V, a steady 25-40 Hz or more.
 ;; Under that, Q14 goes high after 8192 clocks: 43 s, 40.3-50.8 s, plus up to 3 s for C900. 0.13-0.25 s later Q42 cuts SYS_EN. tools/fan_timer_model.rs
 ;; Not complete without the latch: SYS_EN low takes +5V away, so after about a second it would start again. The latch's RUN keeps it off.
 [part "Q43" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "FAN_TACH" "2" "GND" "3" "TACH_INV"]]
 [r "R896" "10k" "+5V" "TACH_INV"]
-[cfp "C896" "12n C0G 5%" C0603 "TACH_INV" "TACH_AC"]
-[part "D26" "Diode:BAT54S" "BAT54S" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "TACH_DC" "3" "TACH_AC"]]
+[cfp "C896" "15n C0G 5%" C0603 "TACH_INV" "TACH_AC"]
+[part "D26" "Diode:BAV99" "BAV99, low leakage when hot" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "TACH_DC" "3" "TACH_AC"]]
 [r "R897" "1M 1%" "TACH_DC" "GND"]
 [cfp "C900" "470n 16V X7R" C0603 "TACH_DC" "GND"]
 [cfp "C906" "1u 16V X7R" C0603 "+5V" "TACH_DC"]   ;; lifts TACH_DC to about 3.3 V when +5V rises: resets U29 at power-up
 [r "R898" "300k 1%" "+5V" "TACH_REF"]
 [r "R902" "100k 1%" "TACH_REF" "GND"]
 [part "U31" "Comparator:TLV7031DBV" "TLV7031DBVR fan pulse rate" "Package_TO_SOT_SMD:SOT-23-5"
-  #["5" "+5V" "2" "GND" "3" "TACH_DC" "4" "TACH_REF" "1" "FAN_MR"]]
+  #["5" "+5V" "2" "GND" "3" "TACH_IN" "4" "TACH_REF" "1" "FAN_MR"]]
+[r "R926" "10k" "TACH_DC" "TACH_IN"]   ;; limits the current when C906 pulls TACH_DC below ground at power-down
 [part "U29" "74xx:74HC4060" "CD74HC4060PWR fan timer" "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
   #["16" "+5V" "8" "GND" "12" "FAN_MR" "11" "FT_IN" "10" "FT_R" "9" "FT_C" "3" "FAN_DEAD"]]
 [r "R899" "100k 1%" "FT_X" "FT_IN"]
@@ -1579,7 +1613,36 @@
 [EcadPlace "R902" -152.00 -120.00 0.0]
 [EcadPlace "U31" -164.00 -120.00 0.0]
 [EcadPlace "U33" -176.00 -120.00 0.0]
+[EcadPlace "R912" -30.00 -190.00 0.0]
+[EcadPlace "J12" -65.00 -190.00 0.0]
+[EcadPlace "J13" -100.00 -190.00 0.0]
+[EcadPlace "R915" -30.00 -215.00 0.0]
+[EcadPlace "R916" -44.00 -215.00 0.0]
+[EcadPlace "D31" -58.00 -215.00 0.0]
+[EcadPlace "Q49" -72.00 -215.00 0.0]
+[EcadPlace "R917" -86.00 -215.00 0.0]
+[EcadPlace "U34" -100.00 -215.00 0.0]
+[EcadPlace "R918" -114.00 -215.00 0.0]
+[EcadPlace "C907" -128.00 -215.00 0.0]
+[EcadPlace "C908" -142.00 -215.00 0.0]
+[EcadPlace "R919" -156.00 -215.00 0.0]
+[EcadPlace "R920" -170.00 -215.00 0.0]
+[EcadPlace "R921" -184.00 -215.00 0.0]
+[EcadPlace "U35" -30.00 -230.00 0.0]
+[EcadPlace "C909" -44.00 -230.00 0.0]
+[EcadPlace "R913" -58.00 -230.00 0.0]
+[EcadPlace "R922" -72.00 -230.00 0.0]
+[EcadPlace "Q50" -86.00 -230.00 0.0]
+[EcadPlace "R923" -100.00 -230.00 0.0]
+[EcadPlace "R924" -114.00 -230.00 0.0]
+[EcadPlace "Q51" -128.00 -230.00 0.0]
+[EcadPlace "D32" -142.00 -230.00 0.0]
+[EcadPlace "R914" -156.00 -230.00 0.0]
+[EcadPlace "R925" -170.00 -230.00 0.0]
 [EcadPlace "C906" -188.00 -120.00 0.0]
+[EcadPlace "R926" -200.00 -120.00 0.0]
+[EcadPlace "R927" -164.00 -105.00 0.0]
+[EcadPlace "R928" -176.00 -105.00 0.0]
 [EcadPlace "L11" -20.00 -140.00 0.0]
 [EcadPlace "D27" -35.00 -140.00 0.0]
 [EcadPlace "D28" -50.00 -140.00 0.0]
@@ -1611,10 +1674,7 @@
 [EcadPlace "R841" -32.00 -10.00 0.0]
 [EcadPlace "R842" -38.00 -10.00 0.0]
 [EcadPlace "R843" -44.00 -10.00 0.0]
-[EcadPlace "R844" -50.00 -10.00 0.0]
-[EcadPlace "R845" -56.00 -10.00 0.0]
 [EcadPlace "R846" -62.00 -10.00 0.0]
-[EcadPlace "D19" -68.00 -10.00 0.0]
 [EcadPlace "C840" -74.00 -10.00 0.0]
 [EcadPlace "C841" -80.00 -10.00 0.0]
 [EcadPlace "C842" -86.00 -10.00 0.0]
@@ -1631,7 +1691,6 @@
 [EcadPlace "H6" 74.30 51.70 0.0]
 [EcadPlace "J1" 44.55 2.09 270.0]
 [EcadPlaceBack "J11" 4.68 34.50 270.0]
-[EcadPlaceBack "J12" 19.00 44.80 270.0]
 [EcadPlaceBack "J20" 79.77 41.00 90.0]
 [EcadPlace "J21" 5.23 44.00 90.0]
 [EcadPlaceBack "J30" 34.78 23.55 270.0]
