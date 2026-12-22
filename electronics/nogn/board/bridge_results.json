@@ -296,28 +296,28 @@
  "R51": {
   "value": "453k 0.1%",
   "ends": "L33_OUT (~) | L33_FB (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "3.3 V on U8's FB pin: U8 stops, +3V3 gone, ESTOP to stop."
  },
  "R53": {
   "value": "100k",
   "ends": "L33_OUT (~) | L33_PG (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "Only a status pin that nothing reads."
  },
  "U47": {
   "value": "TPS259474LRPWR",
   "ends": "L33_OUT (IN) | +3V3 (OUT), F3_DVDT (DVDT), F3_EN (EN/UVLO), F3_ILIM (ILM), F3_ITMR (ITIMER), F3_OV (OVLO), F3_PG_NC (PG)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "IN to OUT: +3V3 as normal, the cut is lost. Hidden, matters only together with a dead U8. U44 still protects the second board then. IN to OVLO: it opens."
  },
  "R1055": {
   "value": "21k 0.1%",
   "ends": "L33_OUT (~) | F3_OV (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "3.3 V on U47's OVLO pin, which takes 6.5 V: it opens, +3V3 gone, ESTOP to stop."
  },
