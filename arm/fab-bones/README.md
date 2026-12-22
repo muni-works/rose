@@ -26,6 +26,7 @@
 > **DO NOT EXPORT these with vcad main 510680c3 (2026-12-22).** They have no STEP, and a new one would be wrong or can't be trusted.
 > - `lymb/j4-body-knuckle`: 30 open edges.
 > - `lymb/j4-out-knuckle`, `lymb-pro/j4-out-knuckle`: 1 to 3 mm³ off near x 367, z 153, not fully explained.
+> - `lymb-mini/j4-out-knuckle`, `lymb-mini/j6-body-knuckle`: **DO NOT MAKE, and don't use any STL or STEP already exported from them.** Wall surfaces are missing where the cross-holes go through the tube walls (z about 115 and 145), so the mesh has gaps around the holes. It was the same in all 8 of vcad's exports. vcad prints "returning face unsplit" and still writes the file.
 > - `lymb-mini/elbow-bone`: the export didn't finish in 110 s, so it's unchecked.
 
 > **DO NOT MAKE these from their STEP: wrong geometry in export (2026-12-22).**

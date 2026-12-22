@@ -45,7 +45,13 @@ Do this at every start, whatever the bench says about power-off.
 **Not written yet:** neither `measure/robstride.py` nor any controller sets these limits or watches the average.
 
 ## Holding limits and the low-torque pose
-For the controller, when the current has to come down or the arm is jammed (coordinator, 2026-12-22): lower the limits to the ones below, then move slowly to the pose. If the arm doesn't move, hold and report.
+For the controller, when the current has to come down or the arm is jammed (coordinator, 2026-12-22):
+1. **Stop moving first,** and hold position.
+2. **Lower the limits to the ones below only if the current stays too high.** Nobody has measured whether a loaded motor's torque drops out for a moment when its limit changes. If it does, this drops the arm (bench list, item 3).
+3. Then move slowly to the pose. If the arm doesn't move, hold and report.
+
+**If the bench shows a dropout,** don't change limits under load. Use another way to bring the current down, for example a lower position gain or a different target position. Neither is tested, and a lower gain lets the arm sag.
+
 **Calculated, not measured.**
 
 | joint | needed for 0.35 kg, worst pose | **holding limit, each motor** | low-torque pose |
@@ -73,7 +79,7 @@ For the controller, when the current has to come down or the arm is jammed (coor
 Do all of these before the arm and the waist ever share a port:
 1. **Limits after power-off:** write `0x700B`, cut the power, restore it, read it back. Each motor type.
 2. **Do the limits hold** in every control mode we use? One motor against a load, commanded past its limit.
-3. **Change the limit while the motor is enabled and loaded.** Does the torque jump or drop out? The manuals don't say.
+3. **Change the limit while the motor is enabled and loaded.** Does the torque jump or drop out? The manuals don't say. **Until this is measured, lower limits on a loaded arm only as a last step** (see the holding limits above).
 4. **Supply current of one motor** at a few known torques, holding and moving, cold and warm. This replaces the guesses above.
 5. **Supply current of the whole arm** in fast work, in a stall, and jammed against something solid. Log peak, 1 s and 10 s.
 
