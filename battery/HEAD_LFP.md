@@ -233,7 +233,7 @@ The load sets the current here, not the cells. What helps is the lower voltage: 
 | only `Q1`'s gate low, 8 A | 0.22 s | the same (its diode doesn't care) | firmware, about 0.6 s: **not enough** |
 
 - **`Q2`: the 10 ms are enough up to about 14 A.** The head draws 8.6 A at most. More than that and a half-dead gate at the same moment is two faults. Still, I want the check under 5 ms, by a smaller `C75`; multisim has to say whether false trips stay away.
-- **`Q1`'s driver alone stays an open hole.** Proposal: a second gate check like `Q2`'s, which the processor may only quiet while `Q1` is meant to be off. Not drawn.
+- **`Q1`'s driver alone:** drawn on 2026-12-22, a second gate check like `Q2`'s, about 10 ms by hand (`PROTECTION_REVIEW.md` in #36). Not simulated, not audited.
 - **All thresholds in that circuit were set for a pack of 9 to 12.6 V.** To run again from 7.5 to 10.65 V: `Q15` starting from the output, `U9`'s supply, the clamps.
 
 **Data for the runs:** rest 9.6 / 9.9 / 10.0 V at 10 % / half / full, 10.65 V charging. Cells together 24 mΩ lowest, 38 at 1 kHz, 75 after minutes new, 150 aged; cold 400 as a guess. Path 11 mΩ in the pack plus the lead. Inductance as before.
@@ -254,9 +254,66 @@ The load sets the current here, not the cells. What helps is the lower voltage: 
 
 The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 
+## 7. A cell that lets gas out: noticing it, and what then
+
+2026-12-22, asked by skul and the Coordinator. Proposal, on paper. Not agreed with nogn, nerv and skul, nothing measured.
+
+**How much gas [C]**
+
+| | per cell | from |
+|---|---|---|
+| lowest | about 0.5 l | median of published LFP tests, 126 l per kWh [2] |
+| 18650 LFP, full | about 1.0 l | 0.84 l per Ah [3], for our 1.2 Ah |
+| highest | about 1.5 l | up to 61 mmol from a 1.1 Ah 18650 LFP [4], at 25 °C |
+| **plan with** | **1.5 l per cell, 4.5 l if all three go** | |
+
+- **It burns from about 4.5 % in air.** Measured 4.5 % with a gas mixed like that of a big LFP cell [5]; calculated 4.7 % for 18650 [3] and 6.2 % as a median [2]. Electrolyte vapour isn't in these figures and may lower it. **Limit for skul's test: 1.1 %,** a quarter of it.
+- **So one cell can make about 33 l of air burn.** No head holds that much, so near the cells the gas can always burn. The answer is getting it out and no spark in its way, not thinning it inside.
+- **How long it takes: nobody has published it for these cells.** For the test: the 1.5 l once in 1 s, once in 10 s, once in 60 s.
+- **CO2 alone sinks, this gas mostly rises:** about 20 g per mol by its make-up, air has 29. **One run with 40 % CO2 and 60 % helium,** which weighs the same, and one with pure CO2, for the heavy electrolyte vapour. Both cold. The real gas is hot and rises more.
+
+**What the board can notice**
+
+| sign | how fast, by hand | how sure |
+|---|---|---|
+| **hot gas in the tunnel:** a small bead sensor at each end, over 90 °C | about 1 s after the gas comes | good. Nothing else gets that hot there. **New: two sensors, four thin wires** |
+| **a cell over 75 °C** (one sensor per cell; off at 53 °C long before) | before the gas, if it heats slowly: LFP cells opened at about 157 to 168 °C [3]. A sensor on the outside lags 10 to 30 s, so after it in a fast case | good |
+| one cell drops 0.5 V against the others within 1 s, without a load step | 0.3 to 0.5 s | weak alone: a loose sense wire looks the same |
+| a flap opens (contact, skul) | at once | weak alone: a hand or a fall opens it too |
+| pressure | – | no: the tunnel is open at both ends, and doors make pulses too |
+| gas sensor | seconds to a minute, depends on the place | not as the only one: needs a heater and warm-up, drifts, reacts to cleaning spray |
+
+**It isn't sure to be early.** A cell that leaks a little cold vapour shows none of these signs. So the fan, the coil and everything that can spark have to be safe by their place, and this only comes on top.
+
+**Two levels**
+1. **"Maybe": one weak sign. Only the fan stops,** for 60 s. Costs nothing if it's wrong.
+2. **"Gas": one good sign, or two weak ones within 10 s.** Everything below, and it stays until a person has looked at it.
+
+A sensor that's broken or unplugged reads out of range. That's a fault with a message, never "gas".
+
+**How often a false alarm: no figure, nobody can calculate it.** By design no single broken wire gives level 2. To count on the bench and in the first 100 hours of running. If level 2 ever comes wrongly in that time, the levels change.
+
+**What happens at "gas", without the Orin**
+
+| when | who | what |
+|---|---|---|
+| 0 | our board | the line `GAS_OK` goes low and the message goes out |
+| under 0.1 s | nogn | fan off, straight from the line, no program. `U37` sends "gas" on CAN, at least 5 times |
+| under 0.2 s | nerv | head's 48 V off, so the neck coil is dead too. Latched |
+| 0.5 s | our board | opens both switches. The delay is there so that the message gets out |
+| from 0.2 s | nerv | **stops walking, arms down, sits down where it is.** The chest pack is fine, so it has the full time |
+| at once | nerv or body | "keep away": **the head is dark and silent by then, so light or sound has to come from the body.** Open: does the body have any? |
+
+- **`GAS_OK`: one more wire to nogn's board, high = fine.** Low, cut, or pack dead: only the fan stops. The robot only stops on the message, otherwise an empty head pack would make it sit.
+- **If the head goes silent on CAN within 1 s after a "maybe",** nerv takes it as "gas": the cell may have killed our board.
+- With the program hung the heartbeat opens the switches within 0.6 s, but **nobody notices gas then.** `GAS_OK` goes low by the same heartbeat, so the fan at least stands still.
+
+**The chest pack gets the same question later.** There the pack can't just switch off, because the robot stands on it.
+
 ## Open
 
-1. **`Q1`'s gate check and the faster `Q2` check: before any layout** (Coordinator). Draw, then audit, then multisim.
+1. **`Q1`'s gate check and the faster `Q2` check: before any layout** (Coordinator). `Q1`'s is drawn, audit and multisim are next.
+1. Gas: levels, wires and times with nogn, nerv and skul (section 7).
 2. An authorised seller with fresh cells.
 3. Bench, once an order is allowed: voltage at 8.6 and 5.8 A at 0, 10 and 23 °C, new and aged. nogn's highest total resistance at half charge: 174 mΩ for 70 W, 209 for 58, 259 for 47, 338 for 36, 675 for 18. Resting voltage at 10, 20 and 50 %.
 4. skul: the final place for both boards, after Cam has picked the shape. The button's slot with its light.
@@ -265,3 +322,11 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 7. **Then** the loon, the trial placement and a new layout. The board on main stays do-not-order.
 
 [1] Lugaresi et al., Fire Safety Journal 162 (2026) 104750, open access.
+
+[2] Bugryniec et al., Journal of Energy Storage 87 (2024) 111288, open access: <https://eprints.whiterose.ac.uk/id/eprint/227052/>. All shapes and sizes of cell together.
+
+[3] Howard et al., Batteries 12 (2026) 394, open access: <https://www.mdpi.com/2313-0105/12/10/394>. 1.5 Ah 18650. The figures come from a machine summary of the page, to check against its tables.
+
+[4] Golubkov et al., RSC Advances 5 (2015) 57171: <https://doi.org/10.1039/C5RA05897J>. From a search result, paper not read here.
+
+[5] Wang et al., Batteries 10 (2024) 423, open access: <https://www.mdpi.com/2313-0105/10/12/423>. 120 Ah cell, gas mixed again from bottles, without CO2.
