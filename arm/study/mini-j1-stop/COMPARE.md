@@ -57,6 +57,17 @@ Hand sums for spring C (0.9 N·m per degree, hard end at 35°). The arm starts a
 - Not drawn. **An RS03 needs it, an RS02 doesn't** ([why](../../build/MINI-POWER.md#extra-rules-with-an-rs03-at-j1-coordinator-2026-12-22)).
 
 ## Rules for drawing C
+- **Aim for 0.97 N·m per degree at J1. Fit only a spring that measures 0.86 to 1.10** (coordinator, 2026-12-22; [why](DRIVEN.md#all-tolerances-together)). The table and notes above were worked out at 0.9.
+- **Two Danly springs reach 0.97 at the right distance from J1's axis.** Rates and limits are from Danly's catalog. The hard end is at 35°.
+
+  | spring | distance from the axis | squashed at 35° | in a limp fall | space from the axis |
+  |---|---:|---:|---:|---:|
+  | 9-1214-11, Ø19 × 89 mm (the first choice so far) | 64.3 mm, was 61 | 39 of 45 mm, **87 %** | 66 % | 55 to 74 mm |
+  | **9-1614-06, Ø25 × 89 mm** | 60.5 mm | 37 of 51 mm, **72 %** | 55 % | 48 to 73 mm |
+
+- **Take the Ø25 spring if there's room.** Both stay below Danly's largest travel, but the Ø19 one is close to it at the hard end, and the rule here is low stress. Prices for both are still open.
+- **Neither spring fits between the motor's face and the arm:** part 2 turns only 5.6 to 9 mm in front of it. **So most of the spring's thickness has to sit back beside the motor, in the chest.**
+- **Space in the chest isn't confirmed,** because the chest isn't drawn. Each spring needs a pocket about 90 mm long beside the motor, plus its guide rod, one on each side. That was already so at 0.9.
 - **The spring is captive on a guide rod.** If it breaks it can't fly out, and the pieces still push over most of the travel. That should soften the failure in the table, which assumes the push is gone; work it out when it's drawn.
 - **Size it for low stress,** well inside the spring's rated travel.
 - **Look at it before the arm moves:** the start-up check, or a person's check, covers the spring on both sides.

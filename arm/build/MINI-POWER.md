@@ -6,15 +6,15 @@
 ## Current, one arm at 44 V, gripper included
 | | up to 0.3 s | 1 s | 10 s average |
 |---|---:|---:|---:|
-| Fast work with 0.35 kg: every big joint swinging 90° in 0.4 s, over and over | 6.2 A | 2.8 A | 2.2 A |
+| Fast work with 0.35 kg, over and over: J1 swinging 90° in 1 s, the other big joints 90° in 0.4 s | 4.2 A | 2.1 A | 1.6 A |
 | Holding 0.35 kg still, worst pose | 1.8 A | 1.8 A | 1.8 A |
 | No limits, every motor stalled at its peak torque | 35 A | 35 A | not worked out |
 | No limits, every motor at peak torque and 7.6 rad/s | 53 A | up to 44 A | can't last |
-| With the limits below, every motor stalled | 6.5 A | 6.5 A | 6.5 A |
-| With the limits below, every joint at 7.6 rad/s | 14 A | 10.4 A | can't last |
+| With the limits below, every motor stalled | 6.1 A | 6.1 A | 6.1 A |
+| With the limits below, J1 at its 2.5 rad/s, every other joint at 7.6 rad/s | 12 A | 9.5 A | can't last |
 
 - The last four rows are upper bounds, for a software fault or a jammed arm. The 1 s figures for moving joints assume 4 rad/s on average (guess).
-- For an RS02 at J1. An RS03 comes out the same or slightly lower.
+- For an RS02 at J1 with 8.5 N·m and 2.5 rad/s. If the speed limit fails, the last row is 13.2 A and 9.8 A. The earlier figures, with 10 N·m and no speed limit, were 6.5, 14 and 10.4 A.
 - Kt and peak torque are RobStride's. Winding resistance is from `../thermal_v10.py`, ×1.3 for hot windings. Gears and driver at 85% and 14 W for idle electronics are guesses. Same method as rose's `body/power/POWER.md`.
 
 ## Proposed torque limits
@@ -27,9 +27,9 @@
 | J4 | RS00 | 14 | **6** | 2.8 |
 | J7, gripper | EL05 | 6 | **2.5** | not worked out |
 
-**J1's 8.5 N·m goes with its 2.5 rad/s speed limit** (coordinator, 2026-12-22). **Calculated, to be confirmed on the bench.** Reasons, stopping distance and what to do when it isn't enough: [DRIVEN.md](../study/mini-j1-stop/DRIVEN.md). The current table above still uses 10, so it's slightly high.
+**J1's 8.5 N·m goes with its 2.5 rad/s speed limit** (coordinator, 2026-12-22). **Calculated, to be confirmed on the bench.** Reasons, stopping distance and what to do when it isn't enough: [DRIVEN.md](../study/mini-j1-stop/DRIVEN.md).
 
-**Cost:** nothing at the 0.35 kg payload. The quickest lifts take about 1.4 to 2.2 times as long, and grip drops from 240 to about 100 N.
+**Cost:** nothing at the 0.35 kg payload. The quickest lifts take about 1.4 to 2.2 times as long, a quarter turn of J1 about 0.7 s at best, and grip drops from 240 to about 100 N.
 
 ## The rule: set and read back before every enable
 Same as the CAN timeout ([MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md)), and at the same moment, before anything is enabled:
