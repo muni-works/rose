@@ -415,21 +415,22 @@ So two of them can stay hidden while walking. **Test pulses while standing with 
 
 - Only in the support until the board has been measured there.
 - A pulse right before each walk starts. Failed or missing: no walk, sit down.
-- A stated longest time a fault can stay hidden. *Proposed to nerv and audit: 5 minutes,* a choice, not calculated. So a pulse at least every 5 minutes while standing, and a walk ends after 5 minutes at the latest: stand, pulse, walk on. A real braking in which both channels and all contacts were seen good counts as well.
+- A stated longest time a fault can stay hidden. **5 minutes, accepted by audit,** a choice, not calculated (nerv hasn't answered). Each pulse has to show both channels and each plug contact by itself. It finds an open contact, not a bad one. So a pulse at least every 5 minutes while standing, and a walk ends after 5 minutes at the latest: stand, pulse, walk on. A real braking in which both channels and all contacts were seen good counts as well.
 
 **audit's conditions for no extra hardware (2026-12-22):**
 
-- At most 0.25 rad/s without a brake. 1 rad/s is out.
-- nerv's own load on `VIN` measured at its lowest, and at least twice what comes back. With audit's 2.75 W that's 5.5 W, and nerv takes about 5: **just missed.** With the 0.7 W ceiling it's met easily. To be settled with audit.
+- 1 rad/s is out. The 0.25 rad/s were replaced by the rule below.
+- nerv's own load on `VIN` measured at its lowest, and at least twice what comes back. The ceiling at 0.25 rad/s is 0.7 W (audit agrees, the 2.75 W are off).
 - multisim runs a push and a fall with this board dead: energy into the clamps on `VBUS48`, and does one fail short? **I expect the fall to fail:** up to 170 J, and an SMBJ58A is rated for about 0.6 J in 1 ms. It only works out if the drives switch off at 60 V. If not, audit wants something in hardware (way 4).
 - Everything on `VBUS48` and `VIN` takes 94 V lasting. nerv replaces `F3` and `F4`.
 - Both separate plugs in the first version. With today's single plug audit doesn't accept it.
 - Bench, in the support: this board unplugged, sit at 0.25 rad/s, highest voltage on `VBUS48` recorded.
 
-**The rule for sitting without a brake (direction from the coordinator, 2026-12-22, audit hasn't signed it):** at every point of the sit
+**The rule for sitting without a brake (direction from the coordinator, accepted on paper by audit, 2026-12-22; audit signs the sit only with rose's numbers and the bench):** at every point of the sit
 
-1. **the bus stays below 57 V** (*my proposal for the mark*, the same limit as at nerv's ports). The clamp diodes only start at 64 V, so they stay idle and inside their rating.
-2. **every motor stays inside what its maker allows, from a warm start** after a long walk, not from cold.
+1. **the bus stays below 57 V** (accepted by audit, the same limit as at nerv's ports, 3 V below the drives' overvoltage). It covers the sit with small pushes only, not a real push or a fall. The clamp diodes only start at 64 V, so they stay idle and inside their rating.
+2. **every motor stays inside what its maker allows, from a warm start** after a long walk, not from cold. That goes for **every window of the sit, 1, 11, 15 and 200 s,** not only the mean over 14 s (audit). Hips and ankles too.
+3. **nerv ends a walk while the motors still have enough left for the slow sit,** from the temperature they report (audit). Without that the warm start is only an assumption.
 
 A joint's speed isn't the limit, 0.25 rad/s was only a stand-in. The sit may be shaped: slow where much comes back, faster where the robot is low and little does.
 
@@ -466,14 +467,24 @@ A joint's speed isn't the limit, 0.25 rad/s was only a stand-in. The sit may be 
 | 6 N.m | 44 % | 15 | 13 | 12 N.m |
 | 7 N.m | 23 % | 11 | 10 | 8 N.m |
 
-**This table is the figure most likely to be wrong.** It rests on two points of the maker's table, his heat sink, and an assumed law for the warm start. The motor in the leg cools worse or better, nobody knows. **What settles it, one RS06 on the bench, mounted as in the leg:**
+**In a warm leg it gets much tighter** (audit's point: the maker's 8 N.m hold on a 130 x 155 mm aluminium plate). Highest torque, root mean square over any 15 s:
+
+| Walk | holds 8 N.m for good | 7 N.m | 6 N.m |
+|---|---|---|---|
+| 4 N.m | 14.7 | 14.0 | 12.7 |
+| 5 N.m | 13.3 | 11.9 | 9.4 |
+| 6 N.m | 11.2 | 8.8 | **nothing left** |
+
+The other windows are in `slowsit.ts`. **When nerv has to end the walk:** a sit with 10 N.m root mean square over 14 s needs 32 % of the reserve, 12 N.m 47 %, 14 N.m 63 %. So at 12 N.m at the latest when the winding is 47 % of the way from its limit back to cold.
+
+**These tables are the figure most likely to be wrong.** They rest on two points of the maker's table, the maker's heat sink, and an assumed law for the warm start. A second model by audit allows a little more (13.7 instead of 12 N.m over 14 s after 6 N.m). The motor in the leg cools worse or better, nobody knows. **What settles it, one RS06 on the bench, mounted as in the leg:**
 
 1. Hold the walking torque (rose's root mean square for the knee) until the temperature no longer rises.
 2. Straight after that, the torque of the slow sit for its whole length.
 3. Record: the temperature the motor reports itself, a thermometer on the case, and the winding's resistance right before and after. **The case alone isn't enough:** in 14 s the winding gets hot long before the case does.
 4. The same from cold, to check the 1.26 kJ. Stop at the maker's temperature limit.
 
-**If the knee needs more than 6 N.m in a long walk, the coordinator is told before the sit is reshaped.** It may decide whether this plan works at all.
+**If the knee needs more than 6 N.m in a long walk, the coordinator is told before the sit is reshaped.** *Proposed: already from 4 N.m on,* because in a warm leg 6 may leave nothing. It may decide whether this plan works at all.
 
 **Four numbers decide it (coordinator), once rose's 280 runs are in:** how many sit, how many fall, the highest bus voltage, the worst motor temperature from a warm start.
 
@@ -481,7 +492,7 @@ A joint's speed isn't the limit, 0.25 rad/s was only a stand-in. The sit may be 
 
 - rose's controller has at least these values already: RS06 5, RS02 3 to 5, ankles 6.7 per joint (two RS00).
 - First three simulated sits (one with a 10 N push): all sat, 0.0 W back, about 14 s. Too few to judge, 280 more are running.
-- Joints briefly reach 0.56 to 0.72 rad/s when settling onto the end stops. One RS06 returns at most 0.5 W at that speed. Asked audit whether returned power can be the limit instead of every joint's speed.
+- Joints briefly reach 0.56 to 0.72 rad/s when settling onto the end stops. One RS06 returns at most 0.5 W at that speed. Fine with audit if the bus stays under the mark.
 - **Heat, new:** RobStride allows an RS06 standing still 17 N.m for 15 s and 20 N.m for 11 s (cold start, on its heat sink). A slow sit takes about 14 s with up to 20 N.m at the knee. So what counts is the torque over the whole sit, and how warm the motor is after walking.
 
 **Way 1 only counts once (coordinator):**

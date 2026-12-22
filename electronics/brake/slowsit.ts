@@ -10,3 +10,9 @@ console.log(`budget from cold, 11 to 15 s: ${tab.map(([T, s]) => (K * T * T * s 
 // Warm start: the lasting 8 N.m bring the winding to its limit, the rise goes with torque^2. So after a long walk at root mean square W, 1 - (W/8)^2 of the budget is left
 for (const w of [0, 3, 4, 5, 6, 7]) { const left = 1 - (w / HOLD) ** 2
   console.log(`walk at ${w} N.m rms: ${(left * 100).toFixed(0)} % left, ${(J * left / 1e3).toFixed(2)} kJ; allowed over the sit: ${[5, 8, 11, 14].map(s => `${s} s ${Math.sqrt(J * left / s / K).toFixed(1)}`).join(", ")} N.m rms`) }
+// 3. audit, 2026-12-22: in a warm leg the lasting torque is less than 8 N.m, and EVERY window of the sit has to pass the maker's table, not only the mean over 14 s
+const win = [[1, 36], [11, 20], [15, 17], [200, 11]]
+for (const H of [8, 7, 6]) for (const w of [0, 4, 5, 6]) { const left = Math.max(0, 1 - (w / H) ** 2)
+  console.log(`lasting ${H} N.m, walk ${w} N.m rms: ${(left * 100).toFixed(0)} % left; highest rms in any window of ${win.map(([s, T]) => `${s} s ${(T * Math.sqrt(left) * (s > 100 ? H / HOLD : 1)).toFixed(1)}`).join(", ")} N.m`) }
+// 4. When nerv has to end a walk: the part of the reserve one slow sit needs, from its torque
+for (const r of [8, 10, 12, 14]) { const need = r * r * 14 * K / J; console.log(`sit with ${r} N.m rms over 14 s needs ${(need * 100).toFixed(0)} % of the reserve: walk ends at the latest at limit - ${need.toFixed(2)} x (limit - cold)`) }
