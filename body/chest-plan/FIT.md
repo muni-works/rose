@@ -21,6 +21,10 @@
 2. **Blower against nerv's waist plug:** 4 mm in the same place. E's pack sits 15 mm further back than in the old plan and pushed everything together lengthwise.
 3. **The frame hasn't followed the pack.** The front plate now stands at x 28 to 30, but the strip over the pack and the brake board are still drawn at the old place, so the plate runs into the board and nerv's upper plugs into the strip. Moved back with the plate, the strip runs into the first two capacitors by 11 mm at most. So frame and brake board need one new drawing together.
 
+## Agreed with nerv, for the new frame
+- **The front plate stays flat behind nerv's board:** four round 6 mm spacers, no brackets, ribs or wider spacers at the holes, at least 9 mm from plate to board, insulated on the board's side. nerv puts parts up to 2 mm high on the back, outside an 8 mm circle around each hole.
+- **The right rail needs a cut-out for the board's edge,** they overlap by 1 mm. Until it's drawn, nerv keeps 4 mm free along that edge at both right-hand corners.
+
 ## Would another battery help? (sizes and times from hart, rough)
 | Layout | Outside, wide x deep | Here |
 |---|---|---|
