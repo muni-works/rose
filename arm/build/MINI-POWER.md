@@ -79,11 +79,13 @@ For the controller, when the current has to come down or the arm is jammed (coor
 
 ## When the robot sits down at once
 **The rule (coordinator, 2026-12-22):**
-1. J2 starts moving outward, to −45°, together with the legs. Both arms, also when the robot sits without its head.
+1. J2 moves outward to −45° and the elbow (J4) straightens to 0° in the same move, starting together with the legs. J1 and J3 stay where they are. Both arms, also when the robot sits without its head.
+   - **0.6 s** at the normal torque limits.
+   - **1 s** if the limits have been lowered to the holding limits.
 2. The legs never wait for the arm.
 3. If the arm can't move, the robot sits anyway. The arm may then hit the floor or a thigh.
 
-**Proposed addition: straighten the elbow (J4 to 0°) in the same move.** Leave J1 and J3 where they are. With J2 alone, a bent forearm gets caught by the rising thigh more often.
+**Why the elbow too:** with J2 alone, a bent forearm gets caught by the rising thigh more often.
 
 **Calculated, not measured.** Rose's 1.8 s sit path and current mini body, 780 arm poses: J1 −20 to 90°, J2 −40 to +10°, elbow straight or bent 30, 60 or 90° in four directions. 160 were left out because the arm is already within 10 mm of the body while standing. Of the other 620:
 
@@ -97,6 +99,20 @@ For the controller, when the current has to come down or the arm is jammed (coor
 
 - **Elbow bent straight forward or outward:** always cleared, if the arm moves.
 - **Torque, rough estimate with 0.35 kg:** 1 s needs up to 3.8 N·m at each J2 motor and 3.4 at J4, inside the holding limits. 0.6 s needs up to 5 and 4.5, so it only works at the normal limits.
+
+### Keep clear: the arm is a hazard during this move
+**Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The circle moves with the robot. It starts without warning, and the move is over in about the time it takes to react.
+
+| calculated, worst scanned pose | 0.6 s move | 1 s move |
+|---|---:|---:|
+| fastest gripper tip | 2.5 m/s | 1.4 m/s |
+| fastest end of a held object | 2.8 m/s | 1.6 m/s |
+| reach from the middle of the feet, with an object | 0.78 m | 0.77 m |
+| where an object lands if the gripper lets go mid-move | up to 1.2 m | up to 0.95 m |
+
+- **Sideways is worst:** the hand ends up to 0.70 m out to each side, and up to 0.64 m in front.
+- **A falling robot reaches further:** about 1.3 m with an arm straight up, from the shoulder height plus the arm. That and the flying object set the 1.5 m; the rest is margin, and a guess.
+- **Not counted:** an object that bounces or rolls, a robot that slides or steps while falling, objects longer than 50 mm past the gripper.
 
 **Poses to avoid while walking and before a planned sit:** hand low and elbow bent toward the middle of the body. That's all three together:
 - J1 below 45°
