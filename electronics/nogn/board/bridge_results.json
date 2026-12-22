@@ -158,7 +158,7 @@
   "ends": "V12 (~) | OR1_CAP (~)",
   "by": "nogn",
   "safe": false,
-  "why": "Q3 stays off and its diode carries the current, about 4 W. The temperature cut measures air, not this FET. Its temperature with the real copper isn't calculated yet. The pack takes part of the load."
+  "why": "Q3 stays off, its diode carries the current: 3.0 W at 47 W, over 200 C steady at TI's 50 C/W. Needs detection, HEAD_POWER.md. The pack takes over if it is fuller than about 11.5 V."
  },
  "Q3": {
   "value": "CSD17578Q5A 30V",
@@ -291,14 +291,14 @@
   "ends": "VBUS_PD (~) | OR3_CAP (~)",
   "by": "nogn",
   "safe": false,
-  "why": "Q18 stays off, its diode carries at most 1.8 A, about 1.4 W. Probably fine, temperature with the real copper not calculated yet."
+  "why": "Q18 stays off, its diode carries the current: about 1.4 W, 128 C steady at 50 C/W and 60 C air. Fine once the copper reaches 45 C/W, not routed yet."
  },
  "C95": {
   "value": "220n 25V X7R",
   "ends": "V12 (~) | OR4_CAP (~)",
   "by": "nogn",
   "safe": false,
-  "why": "Q19 stays off, its diode carries at most 1.8 A, about 1.4 W, plus D44. Probably fine, temperature with the real copper not calculated yet."
+  "why": "Q19 stays off, its diode carries the current: about 1.4 W, 128 C steady at 50 C/W and 60 C air. Fine once the copper reaches 45 C/W, not routed yet."
  },
  "U19": {
   "value": "TPS259474LRPWR",
@@ -368,7 +368,7 @@
   "ends": "VBAT (~) | OR2_CAP (~)",
   "by": "nogn",
   "safe": false,
-  "why": "Q15 stays off, its diode carries the head's current: 6 A, about 5 W. The contact check sees 0.6 V. The FET's temperature with the real copper isn't calculated yet."
+  "why": "Q15 stays off, its diode carries the current: 3.2 W at 47 W, over 200 C steady at TI's 50 C/W. The start test notices it but names it wrongly. Needs its own rule, HEAD_POWER.md."
  },
  "U706": {
   "value": "TPS70930DBVR 3.0 V, 30 V in",

@@ -250,17 +250,36 @@ Everything is switched off before the head is lifted: see [SWAP.md](SWAP.md).
 - **No walking without a measured value,** or with one more than 30 % over the rule's: above 92 mΩ at 10 °C, above 58 mΩ from 23 °C (coordinator). `rint_updates` 0 means not measured. The 98 mΩ in `MODULE_FIT.md` stay for the shutdown rule only.
 - **Measuring needs load steps on the pack alone** (hart): charging paused, load steady within 150 mA for 1 s, then at least 1 A more or less, steady for 1.5 s. On the neck the pack carries nothing, so nerv has to switch port 5 off for it. **Only while the robot is on its support or sitting, never standing:** the head hangs on a pack nobody has measured yet. Sequence in `MODULE_FIT.md`, four steps up and down, 8 readings, about 20 s. **Not shown yet:** whether the computer's load can be held that steady (bench row 74).
 
-### Test before the first walk (proposed 2026-12-22 with hart and nerv, nothing programmed)
+### A FET stuck on its diode: `C790`, `C24`, `C94`, `C95`
+
+If one of these capacitors shorts, the ideal diode chip behind it has no gate voltage. The FET stays off and its own diode carries the current, at about 0.75 V **[E]**. At TI's 50 °C/W (1 square inch of 2 oz copper) and 60 °C air **[C]**:
+
+| Capacitor, FET | Load | Heat | Chip temperature, steady | Copper needed for 125 °C |
+|---|---|---|---|---|
+| `C790`, `Q15` | 47 W from the pack, 4.3 A | 3.2 W | 220 °C | 20 °C/W |
+| the same | 58 W while sitting down, 5.5 A | 4.1 W | 267 °C | 16 °C/W |
+| the same | 20 W, head alone, 1.8 A | 1.4 W | 128 °C | 48 °C/W |
+| `C24`, `Q3` | 47 W from the neck, 4.1 A | 3.0 W | 212 °C | 21 °C/W |
+| `C94` `Q18`, `C95` `Q19` | charging, 1.8 A | 1.4 W | 128 °C | 48 °C/W |
+
+- **`Q18` and `Q19`:** no detection needed if their copper reaches 45 °C/W or better, about 1.5 to 2 square inches together with inner layers **[E]**. That goes into the trial route as a requirement, to be measured on the first board.
+- **`Q15` and `Q3`:** copper can't do it. They need detection. The load has to come down to about 1.7 A, 19 W at 11 V.
+- **`Q15`:** the latch chip already measures both sides, `VBAT` and `VSYS_OR`. Good: a few mV apart. On its diode: 0.5 to 0.8 V. **The start test already notices it,** because switching `U15` off then changes nothing. But today it calls that "`Q15` shorted" and lets the head run on the pack, the wrong answer here. The rule has to tell the two apart by `VBAT` minus `VSYS_OR`. The dividers' error is up to about 0.3 V, so the program needs one calibration per board.
+- **`Q3`:** `VSYS_OR` falls to about 11.5 V with 48 V there. No pack above that level: this shows. With a fuller pack the pack carries the load and `Q3` stays cool.
+- **Proposal, not programmed:** seen for 1 s: drop the loads, no new step, sit down, 20 W. No start of a walk. If it's still there after 60 s: clean shutdown. How hot the FET gets within the sit isn't known: bench.
+
+### Test before the first walk (2026-12-22, hart agrees; nerv agrees to the pack part, step 4 is asked; nothing programmed)
 
 **Only with "motors off" and "support confirmed" from nerv,** cells at 10 °C or more, lowest cell above the "start walking" level, and the pack reporting "can take over the head now".
 
-1. **Pack.** Charging paused. The head sets bit 7 in its message, nerv switches port 5 off. The head waits for "neck below 10 V", about 1.1 s.
-2. One load step of 2 A up and back down, four times, 2.5 s each: 8 readings in 20 s. **Two levels only, never a staircase:** four steps of 2 A on top of each other would be about 100 W more. Stay under 47 W at the pack.
+1. **Pack.** Charging paused, and it stays paused until step 4 is over (hart). The head sets bit 7 in its message, nerv switches port 5 off. The head waits for "neck below 10 V", about 1.1 s.
+2. One load step of 2 A up and back down, four times, 2.5 s each: 8 readings in 20 s, `rint_updates` counts up and down (hart). **Two levels only, never a staircase:** four steps of 2 A on top of each other would be about 100 W more. Stay under 47 W at the pack.
 3. The head clears bit 7, nerv switches port 5 on. After 40 s it does so in any case.
-4. **48 V switch.** The pack has just carried the head, so this is the safe moment. 5 s after the neck is back, nerv takes `HEAD_EN` low for 2 s with port 5 on. `U32` has to open `Q44`, and `DOCK_OFF` has to say "48 V gone" within 0.5 s. **Still "48 V good" after 1 s: `Q44` or its drive is stuck on,** no walking. It works because `U32` judges by the voltage across `Q44` (over 2.5 V, TI SNVS452G), not by its own command. It doesn't find a `Q44` that only leaks.
+4. **48 V switch.** The pack has just carried the head, so this is the safe moment. 5 s after the neck is back, and with the pack still reporting no stop and "can take over the head now", nerv takes `HEAD_EN` low for 2 s with port 5 on. `U32` has to open `Q44`, and `DOCK_OFF` has to say "48 V gone" within 0.5 s. **Still "48 V good" after 1 s: `Q44` or its drive is stuck on,** no walking. It works because `U32` judges by the voltage across `Q44` (over 2.5 V, TI SNVS452G), not by its own command. It doesn't find a `Q44` that only leaks.
 
 - **If the head goes dark in step 1:** nerv has to leave port 5 off for **at least 2 s**, then on. The latch chip only accepts a supply that was gone for 1 s; back sooner, it stays off (tried in the latch rules with a sagging pack, 0.15 and 0.5 s: off; 1.5 s and more: starts). One of the three retries is used, unless 48 V was away for 10 s.
 - **From 48 V at the plug to a supplied module:** 1.8 to 4 s if the latch chip kept running, 3.4 to 6 s with a new start test **[C]**. Then the computer boots, not measured.
+- **Reason shown,** the first that applies: the pack's own stop reason, "empty" from the latch chip, "the pack didn't take over" (hart).
 - **If the pack fails in step 4,** the latch chip sees 48 V at the plug all the time, reads a fault and stays off. nerv's 12 s pulse brings it back.
 - **The head must not read the missing 48 V as a fault during the test.** The hardware doesn't: with a pack the latch chip keeps running, and the heartbeat chip only reports "48 V good", it doesn't stop on it. rose's software has to do the same and keep its ESTOP toggle going.
 - **No walking with the coldest cell under 10 °C.** Today's frame carries only the hottest: take that minus 7 °C until hart's next frame (`0xA9`, 30 bytes) carries the coldest.

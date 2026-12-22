@@ -51,7 +51,9 @@ skul accepts that at the front spot.
 - **Missing, crooked, shifted or half-plugged cable:** the way is open or grounded. **Mirrored:** 1 meets 26 and 25 meets 2, both ground. With the loop on 1 and 26 it would have closed (audit). The connector also gets contacts on one side only.
 - **No stuck receiver can fake it,** because a steady level isn't a wave. So the test at every start that the audit asked for is built in.
 
-**Limiters, drawn:** `U43` for 5 V and `U44` for 3.3 V, 0.38 to 0.48 A **[D]**, and `R1017`, 15 Ω, for 1.8 V, 0.12 A into a short. Everything on the second board hangs on its own nets behind them (`+5V_S2`, `+3V3_S2`, `+1V8_S2`). **Still open:** the contact's rating, 0.5 A assumed [E].
+**Limiters, drawn:** `U43` for 5 V and `U44` for 3.3 V, 0.425 to 0.575 A **[D]**, and `R1017`, 15 Ω, for 1.8 V, 0.12 A into a short. Everything on the second board hangs on its own nets behind them (`+5V_S2`, `+3V3_S2`, `+1V8_S2`). **The contacts have to take 0.6 A or more;** the connector's type is still open.
+
+**They also open on over-voltage** (2026-12-22): TPS259474L, 28 V, instead of TPS2553, 7 V. If `U6` fails, up to 12.6 V reaches the main board's 5 V. `U43` opens at 5.84 to 6.24 V, `U44` at 3.50 to 3.72 V **[C]**, in about 1.2 µs **[D]**. So the two CAN chips and the heartbeat chip don't see it and can't block the neck bus for the motors. ESTOP then goes to stop and nerv sees silence. After a short or an over-voltage they may stay off until the supply is cycled. **Not covered:** the parts on the main board's own 5 V and 3.3 V.
 
 | No. | Net | Driven by | Rests at, resistor on | Open | Shorted to a neighbour | Shifted by one |
 |---|---|---|---|---|---|---|

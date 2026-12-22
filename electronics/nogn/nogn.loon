@@ -401,14 +401,30 @@
 
 ;; ======================================================================= flat cable to the second board (SPLIT.md)
 ;; Three limiters, so a short on the cable or the second board can't overload a contact. The contact's rating isn't from a sheet yet; 0.5 A assumed [E].
-;; U43, U44 TPS2553 (SLVS841G): R 61.9k gives 0.38 to 0.48 A (its equations 1 to 3). Second board needs about 0.25 A at 5 V with one CAN chip sending, and 0.2 A at 3.3 V [E].
-[part "U43" "nxhat:TPS2553" "TPS2553DBVR" "Package_TO_SOT_SMD:SOT-23-6" #["1" "+5V" "2" "GND" "3" "+5V" "4" "S2_FLT5" "5" "S2_ILIM5" "6" "+5V_S2"]]
-[r "R1015" "61.9k 1%" "S2_ILIM5" "GND"]
-[c "C947" "100n 16V" "+5V" "GND"]
+;; U43, U44 TPS259474L (SLVSFC9C, 28 V) instead of TPS2553 (7 V): if U6 fails, up to 12.6 V reaches +5V. They open within about 1.2 us, so the CAN chips and U37 on the second board never see it and can't block the neck bus.
+;; Over-voltage: 5.84 to 6.24 V at +5V, 3.50 to 3.72 V at +3V3 [C]. Current: 6.65k gives 0.425 to 0.575 A [D], so J60's contacts need 0.6 A or more. After a short they stay off until the supply is cycled: ESTOP at stop.
+;; EN over dividers, the pin takes 6.5 V: 4.0 V and 5.4 V with 12.6 V on the input. Second board needs about 0.25 A at 5 V with one CAN chip sending, and 0.2 A at 3.3 V [E].
+[part "U43" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
+  #["1" "S2_EN5" "2" "S2_OVLO5" "3" "S2_PG5_NC" "4" "GND" "5" "+5V" "6" "+5V_S2" "7" "S2_DVDT5" "8" "GND" "9" "S2_ILIM5" "10" "S2_ITMR5"]]
+[r "R1026" "100k 1%" "+5V" "S2_EN5"]
+[r "R1027" "43.2k 1%" "S2_EN5" "GND"]
+[r "R1028" "40.2k 0.1%" "+5V" "S2_OVLO5"]
+[r "R1029" "10k 0.1%" "S2_OVLO5" "GND"]
+[c "C951" "3.3n 50V" "S2_DVDT5" "GND"]
+[c "C952" "2.2n 50V" "S2_ITMR5" "GND"]
+[r "R1015" "6.65k 1%" "S2_ILIM5" "GND"]
+[c "C947" "100n 50V" "+5V" "GND"]
 [c "C948" "1u 10V" "+5V_S2" "GND"]
-[part "U44" "nxhat:TPS2553" "TPS2553DBVR" "Package_TO_SOT_SMD:SOT-23-6" #["1" "+3V3" "2" "GND" "3" "+3V3" "4" "S2_FLT3" "5" "S2_ILIM3" "6" "+3V3_S2"]]
-[r "R1016" "61.9k 1%" "S2_ILIM3" "GND"]
-[c "C949" "100n 16V" "+3V3" "GND"]
+[part "U44" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
+  #["1" "S2_EN3" "2" "S2_OVLO3" "3" "S2_PG3_NC" "4" "GND" "5" "+3V3" "6" "+3V3_S2" "7" "S2_DVDT3" "8" "GND" "9" "S2_ILIM3" "10" "S2_ITMR3"]]
+[r "R1030" "100k 1%" "+3V3" "S2_EN3"]
+[r "R1031" "75k 1%" "S2_EN3" "GND"]
+[r "R1032" "20k 0.1%" "+3V3" "S2_OVLO3"]
+[r "R1033" "10k 0.1%" "S2_OVLO3" "GND"]
+[c "C953" "3.3n 50V" "S2_DVDT3" "GND"]
+[c "C954" "2.2n 50V" "S2_ITMR3" "GND"]
+[r "R1016" "6.65k 1%" "S2_ILIM3" "GND"]
+[c "C949" "100n 50V" "+3V3" "GND"]
 [c "C950" "1u 10V" "+3V3_S2" "GND"]
 [part "R1017" "Device:R" "15R 5% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "+1V8" "2" "+1V8_S2"]]   ;; 0.12 A and 0.22 W into a short; 30 mV at the 2 mA the level shifters need
 [r "R1018" "100k" "+1V8_S2" "CAN_TX"]   ;; second board: an open contact reads "nothing to send"
@@ -2387,4 +2403,16 @@
 [EcadPlace "R1023" 40.00 -490.00 0.0]
 [EcadPlace "R1024" 50.00 -490.00 0.0]
 [EcadPlace "R1025" 60.00 -490.00 0.0]
+[EcadPlace "R1026" 70.00 -490.00 0.0]
+[EcadPlace "R1027" 80.00 -490.00 0.0]
+[EcadPlace "R1028" 90.00 -490.00 0.0]
+[EcadPlace "R1029" 100.00 -490.00 0.0]
+[EcadPlace "R1030" 110.00 -490.00 0.0]
+[EcadPlace "R1031" 120.00 -490.00 0.0]
+[EcadPlace "R1032" 130.00 -490.00 0.0]
+[EcadPlace "R1033" 140.00 -490.00 0.0]
+[EcadPlace "C951" 150.00 -490.00 0.0]
+[EcadPlace "C952" 160.00 -490.00 0.0]
+[EcadPlace "C953" 170.00 -490.00 0.0]
+[EcadPlace "C954" 180.00 -490.00 0.0]
 ;; ---- end placement

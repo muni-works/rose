@@ -40,6 +40,8 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 | Temperature steps for cells, air and chip, movement stop | heat | program. Nothing in hardware enforces them |
 | Plate temperature limit (`BUCK_12V.md`) | hot converter | design |
 | Clamp on the T1 pair | voltage from the neck wire | design |
+| Detection of `Q15` or `Q3` stuck on its diode (`C790`, `C24`) | 3 to 4 W in one FET, over 200 °C steady | rule in the latch chip, calibration, coordinator and audit |
+| Cut for over-voltage on the main board's 5 V and 3.3 V (`U6`, `U7`, `U12`) | 12.6 V on parts for 5 V | design |
 | Coating on the coil's joints, plastic sheet under it | bare 48 V at the lower edge | build notes, skul |
 | hart: precharge, fuse at the pack end, plug pull and heat tests | sparks, shorted lead | hart |
 | nerv: stop on silence alone, in writing | dead CAN chips on this board | nerv |
