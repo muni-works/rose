@@ -356,15 +356,19 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
     let mut nd = || k.node();
     let (pack, a, vin, vs, g, src, bst, pc, mid, plug, hs) = (nd(), nd(), nd(), nd(), nd(), nd(), nd(), nd(), nd(), nd(), nd());
     let q: Vec<[usize; 3]> = (0..2).map(|_| [nd(), nd(), nd()]).collect();
-    k.add(Device::VSource { p: pack, n: 0, v: 50.4 });
+    let v0 = n("vin", 50.4);
+    k.add(Device::VSource { p: pack, n: 0, v: v0 });
     let l1 = k.add(Device::Inductor { p: pack, n: a, l: lp });
     k.add(Device::Resistor { p: a, n: vin, r: rp });
     // C1 with its own 5 mohm and 1 nH left out.
     k.add(Device::Resistor { p: vin, n: pc, r: 5e-3 });
     let c1 = k.add(Device::Capacitor { p: pc, n: 0, c: n("cin", 1.0) * 1e-6 });
     let hot = 1.0 + 0.001 * (n("tz", 25.0) - 25.0);
-    let d1 = k.add(Device::Power(PowerDevice::Clamp { a: 0, k: vin, model: ClampModel { r_br: n("dr", 0.55), ..ClampModel::tvs(n("dvbr", 64.4) * hot, 1e-3, 93.6 * hot, 53.0) } }));
-    let d79 = k.add(Device::Power(PowerDevice::Clamp { a: 0, k: vin, model: ClampModel { r_br: n("dr", 0.55), ..ClampModel::tvs(n("dvbr2", 1e6) * hot, 1e-3, 2e6, 53.0) } }));
+    // ld=nH: the inductance of the pads and lead of each clamp.
+    let lead = |k: &mut Circuit| { let l = n("ld", 0.0) * 1e-9; if l > 0.0 { let x = k.node(); k.add(Device::Inductor { p: vin, n: x, l }); x } else { vin } };
+    let (kd1, kd79) = (lead(&mut k), lead(&mut k));
+    let d1 = k.add(Device::Power(PowerDevice::Clamp { a: 0, k: kd1, model: ClampModel { r_br: n("dr", 0.55), ..ClampModel::tvs(n("dvbr", 64.4) * hot, 1e-3, 93.6 * hot, 53.0) } }));
+    let d79 = k.add(Device::Power(PowerDevice::Clamp { a: 0, k: kd79, model: ClampModel { r_br: n("dr", 0.55), ..ClampModel::tvs(n("dvbr2", 1e6) * hot, 1e-3, 2e6, 53.0) } }));
     k.add(Device::Resistor { p: vin, n: vs, r: 1e-3 });
     let mut ids = vec![];
     let mut heat = vec![];
@@ -410,7 +414,7 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
     let h = n("step", 0.5) * 1e-9;
     let mut e = CircuitEnv::new(k, h);
     e.set_newton_tolerance(1e-5);
-    for c in [c1, ch1, ch2, cb] { e.precharge(c, 50.0); }
+    for c in [c1, ch1, ch2, cb] { e.precharge(c, v0 - 0.4); }
     for _ in 0..20000 { e.step(); }
     e.set_value(bolt, n("bolt", 2.0) * 1e-3); e.mark_discontinuity();
     let (mut t, mut off, mut end) = (0.0, None, None);
@@ -419,7 +423,7 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
     let mut f = [[0.0f64; 5]; 2];
     let mut rise = [0.0f64; 2];
     let mut dw = (0.0f64, 0.0f64, 0.0, 0.0);
-    let mut above = (0.0, 0.0);
+    let mut above = (0.0, 0.0); let mut over80 = 0.0;
     let mut fo = [[0.0f64; 5]; 2];
     let mut win: std::collections::VecDeque<f64> = Default::default();
     const RC: [f64; 5] = [0.1e-6, 0.3e-6, 1e-6, 2e-6, 4e-6]; let mut pins = [(f64::NAN, 1e9f64, 0.0f64); 5];
@@ -457,7 +461,7 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
         }
         if n("heat", 1.0) > 0.0 { for j in 0..2 { e.set_value(heat[j], 6e-3 * rise[j]); } }
         let id = -c[d79]; { let (w1, w2) = (-c[d1] * v[vin], id * v[vin]); dw = (dw.0.max(w1), dw.1.max(w2), dw.2 + w1.max(0.0) * h, dw.3 + w2.max(0.0) * h); }
-        if v[plug] > 60.0 { above.0 += h; } if v[vin] > 60.0 { above.1 += h; }
+        if v[plug] > 60.0 { above.0 += h; } if v[vin] > 60.0 { above.1 += h; } if v[vin] > 80.0 { over80 += h; }
         if every > 0.0 && t >= nx { nx = t + every; println!("   {:7.3} us  I {i:5.0}  VIN {:5.1}  G-S {:5.2}  Q2 {:4.0} Q3 {:4.0}  clamp {:.2} D1 {:.1} plug {:.1}", t * 1e6, v[vin], v[g] - v[src], c[ids[0].0], c[ids[1].0], z.map_or(0.0, |z| -c[z]), -c[d1], v[plug]); }
         if off.is_some() && end.is_none() && i < 5.0 { end = Some(t); }
         if end.is_some_and(|x| t > x + n("tail", 5.0) * 1e-6) { break }
@@ -471,7 +475,7 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
     // Share of the SOA line for a rectangular pulse of the same peak power and energy, scaled to the start temperature.
     let mut out = String::new();
     for (j, y) in f.iter().enumerate() { let p = y[0] * y[1]; let tp = y[2] / p.max(1.0); let s = y[0] / soa(tp, y[1]) / ((175.0 - tj) / 150.0); out += &format!(" | Q{}: {:.0} A, {:.0} mJ, avalanche {:.0} mJ, +{:.0} C, SOA {s:.2} ({:.1} us)", j + 2, y[0], y[2] * 1e3, y[3] * 1e3, y[4], tp * 1e6); }
-    println!("VIN peak {pk:.1} V, plug {pkh:.1} V; current at command {io:.0} A, highest {i_max:.0} A, gone in {}; slew up {up_s:.0}, down {dn_s:.0} V/us, over 60 for {:.2} us (at the short itself {fall:.0}); clamp {iz:.2} A, D1 {id1:.0} A, gate {vgs:.1} V{out} | D1 {:.1} kW {:.0} mJ, D79 {:.1} kW {:.0} mJ | above 60 V: plug {:.1} us, VIN {:.1} us", end.map_or("NEVER".into(), |e| format!("{:.2} us", (e - x) * 1e6)), over60 * 1e6, dw.0 / 1e3, dw.2 * 1e3, dw.1 / 1e3, dw.3 * 1e3, above.0 * 1e6, above.1 * 1e6);
+    println!("VIN peak {pk:.1} V, plug {pkh:.1} V; current at command {io:.0} A, highest {i_max:.0} A, gone in {}; slew up {up_s:.0}, down {dn_s:.0} V/us, over 60 for {:.2} us (at the short itself {fall:.0}); clamp {iz:.2} A, D1 {id1:.0} A, gate {vgs:.1} V{out} | D1 {:.1} kW {:.0} mJ, D79 {:.1} kW {:.0} mJ | above 60 V: plug {:.1} us, VIN {:.1} us; above 80 V: VIN {:.2} us", end.map_or("NEVER".into(), |e| format!("{:.2} us", (e - x) * 1e6)), over60 * 1e6, dw.0 / 1e3, dw.2 * 1e3, dw.1 / 1e3, dw.3 * 1e3, above.0 * 1e6, above.1 * 1e6, over80 * 1e6);
 }
 
 fn main() {

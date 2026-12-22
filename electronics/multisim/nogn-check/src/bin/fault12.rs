@@ -22,7 +22,7 @@ impl Net {
 
 fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|s| s.split_once('=').map(|(k, v)| (k.into(), v.into())).expect("key=value")).collect();
-    let known = ["loon", "run", "vin", "rs", "ls", "rq", "p", "keep", "ov", "cw", "c12", "l1", "linf", "vbr", "rtvs", "d40", "is", "beta", "vcl", "vcb", "tcb", "ig", "itm", "vtm", "pl", "uv", "vt", "tuv", "pack", "q15", "span", "step", "trace", "nolatch", "gm", "vload", "tj", "n39", "vbr2", "rtvs2", "at", "ref", "tref", "drv", "isk", "q2", "flat", "early", "bulk", "off", "pgd", "vcell", "bper", "bon", "nb", "cbe", "ibr"];
+    let known = ["loon", "run", "vin", "rs", "ls", "rq", "p", "keep", "ov", "cw", "c12", "l1", "linf", "vbr", "rtvs", "d40", "is", "beta", "vcl", "vcb", "tcb", "ig", "itm", "vtm", "pl", "uv", "vt", "tuv", "pack", "q15", "span", "step", "trace", "nolatch", "gm", "vload", "tj", "n39", "vbr2", "rtvs2", "at", "ref", "tref", "drv", "isk", "q2", "flat", "early", "rth", "bleed", "bleeds", "bleedc", "cut", "bulkw", "bulk", "off", "pgd", "vcell", "bper", "bon", "nb", "cbe", "ibr"];
     for k in a.keys() { assert!(known.contains(&k.as_str()), "unknown option {k}"); }
     let o = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
     let run = a.get("run").map_or("short", |s| s.as_str());
@@ -81,6 +81,7 @@ fn main() {
     let mut d39 = vec![b.d(&at("D39", "2"), &at("D39", "1"), ClampModel { v_br: v39, i_test: 1e-3, r_br: r39, v_f0: 0.8, r_f: 0.01 })];
     if two { d39.push(b.d(&at("D39", "2"), &at("D39", "1"), ClampModel { v_br: o("vbr2", 15.0) * warm, i_test: 1e-3, r_br: o("rtvs2", 0.0407) * warm, v_f0: 0.8, r_f: 0.01 })); }
     if o("bulk", 0.0) > 0.0 { b.r("V12", "#bulk", 0.02); b.c("#bulk", "GND", o("bulk", 0.0) * 1e-6); }
+    let bleed = [b.r("V12", "GND", 1e8), b.r("VBAT", "GND", 1e8), b.r("VSYS_OR", "GND", 1e8)]; if o("bulkw", 0.0) > 0.0 { b.r("VWIDE", "#bw", 0.05); b.c("#bw", "GND", o("bulkw", 0.0) * 1e-6); }
     // U4 and Q3: an ideal diode towards VSYS_OR.
     b.d(&at("Q3", "1"), &at("Q3", "5"), ClampModel::rectifier(0.02, 6e-3));
     let load = b.i("VSYS_OR", "GND", 0.0);
@@ -99,7 +100,7 @@ fn main() {
     let p0 = o("p", 15.0); let v0 = o("vload", 12.1);
     let uvp = vin * val("R904") / (val("R903") + val("R904")); let r987 = if parts.iter().any(|p| p.refdes == "R987") { val("R987") } else { 0.0 }; let ovi = vin / (val("R905") + r987 + val("R906")); let ovp = ovi * val("R906");
     let live = run != "plug"; let z = |x: f64| if live { x } else { 0.0 };
-    let init = |s: &str| -> f64 { if run == "hold" { match s { "OV12_ON" => return 0.65, "OV12_OFF" => return 0.1, "OV12_PB" => return vin - 0.65, "OV12_PC" => return vin - 0.1, _ => {} } } match s { "VWIDE" | "#esr VWIDE" => z(vin), "V12" | "#esr V12" | "#bulk" => if live { v0 } else { 0.0 }, "VSYS_OR" | "#esr VSYS_OR" => z(v0 - 0.02), "V48F" | "SW48_D" | "OV12_PB" => z(vin), "OV12_OFF" => z(vin), "SW_UV" => z(uvp), "SW_OV" => z(ovp), "SW_OV_A" => z(ovi * (val("R906") + r987)), "SW_G" => z(vin + 12.0), "SW_DV" => z(vin + 11.4), "#pk2" | "VBAT" => if pack > 0 { 12.1 } else { 0.0 }, _ => 0.0 } };
+    let init = |s: &str| -> f64 { if run == "hold" { match s { "OV12_ON" => return 0.65, "OV12_OFF" => return 0.1, "OV12_PB" => return vin - 0.65, "OV12_PC" => return vin - 0.1, _ => {} } } match s { "VWIDE" | "#esr VWIDE" | "#bw" => z(vin), "V12" | "#esr V12" | "#bulk" => if live { v0 } else { 0.0 }, "VSYS_OR" | "#esr VSYS_OR" => z(v0 - 0.02), "V48F" | "SW48_D" | "OV12_PB" => z(vin), "OV12_OFF" => z(vin), "SW_UV" => z(uvp), "SW_OV" => z(ovp), "SW_OV_A" => z(ovi * (val("R906") + r987)), "SW_G" => z(vin + 12.0), "SW_DV" => z(vin + 11.4), "#pk2" | "VBAT" => if pack > 0 { 12.1 } else { 0.0 }, _ => 0.0 } };
     let h0 = o("step", 1.0) * 20e-9; let pre: Vec<(usize, f64)> = b.pre.iter().map(|(i, x, y)| (*i, init(x) - init(y))).collect();
     let ids = b.ids.clone(); let mut e = CircuitEnv::new(b.k, h0); e.set_newton_tolerance(1e-6);
     for (i, v) in pre { e.precharge(i, v); }
@@ -120,7 +121,7 @@ fn main() {
     let (mut opened, mut why, mut starts, mut was_on, mut last15, mut ibat, mut latch_t, mut m_on, mut il, mut late_max) = (None::<f64>, "", 0u32, live, None::<f64>, 0.0f64, None::<f64>, 0.0f64, 0.0f64, 0.0f64);
     let (mut rev, mut q_open, mut u24) = (None::<f64>, None::<f64>, None::<f64>);
     let (mut out_lo, mut fell) = (f64::MAX, None::<f64>);
-    let mut apart = false; let mut x12_lo = f64::MAX; let (mut ref_t, mut ref_on, mut a17, mut a15, mut each, mut end_i) = (0.0f64, false, 0.0f64, 0.0f64, vec![(0.0f64, 0.0f64); d39.len()], 0.0f64);
+    let mut bled = false; let mut shed = false; let mut apart = false; let mut x12_lo = f64::MAX; let (mut ref_t, mut ref_on, mut a17, mut a15, mut each, mut end_i) = (0.0f64, false, 0.0f64, 0.0f64, vec![(0.0f64, 0.0f64); d39.len()], 0.0f64);
     let ov = o("ov", 0.0); let keep = o("keep", 15.0);
     let trace: Option<Vec<f64>> = a.get("trace").map(|t| t.split(',').map(|x| x.parse().unwrap()).collect()); let mut next = 0.0;
     // run=step: LM5145's averaged control with the board's own compensation. COMP state by the exact network would need an op-amp; one here, 6.5 MHz.
@@ -133,7 +134,7 @@ fn main() {
         let vsys = volts(&v, "VSYS_OR");
         if live {
             if ov > 0.0 && u24.is_none() && vsys > ov { u24 = Some(t); }
-            let p = if run == "step" && t >= t_f { keep } else if u24.is_some_and(|x| t > x + 5e-6) { keep.min(p0) } else { p0 };
+            if t > 1e-6 && vsys < o("cut", 0.0) { shed = true; } let p = if shed { 0.2 } else if run == "step" && t >= t_f { keep } else if u24.is_some_and(|x| t > x + 5e-6) { keep.min(p0) } else { p0 };
             e.set_value(load, if vsys > 1.0 { p / vsys.max(7.0) } else { 0.0 });
             if !fb { e.set_value(hold, if t < t_f { p0 / v0 } else { 0.0 }); }
         }
@@ -162,6 +163,7 @@ fn main() {
         if run == "hold" && t > 1e-3 { e.set_value(src, vin - (vin - 5.0) * ((t - 1e-3) / (span - 1.2e-3)).min(1.0)); }
         if run == "plug" && o("nb", 0.0) > 0.0 { let x = (t - 1e-6) / (o("bper", 20.0) * 1e-6); if x >= 0.0 { let open = x < o("nb", 0.0) && x.fract() > o("bon", 0.5); if open != apart { apart = open; e.set_value(touch, if open { 1e5 } else { o("rs", 0.04) }); e.mark_discontinuity(); } } }
         if o("early", 0.0) > 0.0 && opened.is_some_and(|x| t > x + 100e-6) && a15 > 0.0 && volts(&v, "V12") < 14.0 && volts(&v, "VWIDE") < 14.0 { break }
+        if let Some(x) = latch_t { if !bled && t > x + 10e-6 { bled = true; if o("bleed", 0.0) > 0.0 { e.set_value(bleed[0], o("bleed", 0.0)); } if o("bleeds", 0.0) > 0.0 { e.set_value(bleed[2], o("bleeds", 0.0)); } if o("bleedc", 0.0) > 0.0 { e.set_value(bleed[1], o("bleedc", 0.0)); } e.mark_discontinuity(); } }
         // --- U32, on the voltages of the last step
         let (v48, sd, out, gt) = (volts(&v, "V48F"), volts(&v, "SW48_D"), volts(&v, "VWIDE"), volts(&v, "SW_G"));
         let vs = v48 - sd; let vds = (sd - out).max(0.05);
@@ -179,7 +181,7 @@ fn main() {
         if !was_on && on && t > t_f { starts += 1; }
         was_on = on;
         // --- U15 and Q15: opens 0.75 us after the current turns round
-        if run == "short" && q15 == "works" && pack >= 2 && q_open.is_none() { if vsys - volts(&v, "VBAT") > 0.02 { let x = *rev.get_or_insert(t); if t - x > 0.75e-6 { q_open = Some(t); e.set_value(ch, 1e8); e.mark_discontinuity(); } } else { rev = None; } }
+        if run == "short" && q15 == "works" && pack >= 2 && q_open.is_none() { if vsys - volts(&v, "VBAT") > o("rth", 11.0) * 1e-3 { let x = *rev.get_or_insert(t); if t - x > 0.75e-6 { q_open = Some(t); e.set_value(ch, 1e8); e.mark_discontinuity(); } } else { rev = None; } }
         let ob = e.step(); if !ob.converged { println!("  FAIL: the solver gave up at {:.2} us", (t - t_f) * 1e6); std::process::exit(1) }
         t += h; v.clone_from(&ob.node_voltages); let i = &ob.device_currents;
         let (x12, xs, xb) = (volts(&v, "V12"), volts(&v, "VSYS_OR"), volts(&v, "VBAT"));
@@ -204,6 +206,6 @@ fn main() {
     match run {
         "short" => println!("  = V12 {m12:.2} VSYS {msys:.2} D39 {i39:.0} A {:.1} mJ (each {}, still {end_i:.2} A at the end), V12 over 17 V {:.0} us, over 15 V {:.0} us | Q44 {i44:.1} A {:.0} W {:.1} mJ | L1 {il:.0} A | latch {} | U32 opens {} by {why}, starts again {starts}x, later current {late_max:.3} A | V12 under 15 V {} | contact {mbat:.2} V, over 15 V until {}, {ibat:.1} A back into it", e39 * 1e3, each.iter().map(|x| format!("{:.0} A {:.1} mJ", x.0, x.1 * 1e3)).collect::<Vec<_>>().join(" + "), a17 * 1e6, a15 * 1e6, p44, e44 * 1e3, us(latch_t), us(opened), us(fell), us(last15)),
         "hold" => println!("  = latch held down to V48F {}", fell.map_or(format!("the end, {:.1} V", volts(&v, "V48F")), |x| format!("{x:.1} V"))),
-        _ => println!("  = V12 {m12:.2} (lowest {x12_lo:.2}) V48F {muv:.1} | OV12_ON at most {m_on:.3} V | latch {}", latch_t.map_or("stays open".into(), |x| format!("CLOSES at {:.1} us", x * 1e6))),
+        _ => println!("  = {}V12 {m12:.2} (lowest {x12_lo:.2}) V48F {muv:.1} | OV12_ON at most {m_on:.3} V | latch {}", if run == "unplug" { if shed { "LOAD SHED, " } else if was_on { "rides through, " } else { "U32 OFF, " } } else { "" }, latch_t.map_or("stays open".into(), |x| format!("CLOSES at {:.1} us", x * 1e6))),
     }
 }
