@@ -69,7 +69,7 @@ Before, this meant 1.1 kW without end beside the battery: rail +11 K per second.
 
 1. **Wires that can't get there:** short, insulated twice, fixed at both ends. Checked at every assembly.
 2. **Switch X ends it by itself.** At rest a touch only draws 0.6 mA. During a fall it draws brake current until the bus is below the threshold and 2 ms are over, about 2 J. No program, nothing from nerv.
-3. **If X is stuck on as well (second failure):** a light in U37/U57 is on only while a resistor carries voltage. After about 0.7 s (0.50 to 0.89) U21 pulls `BRK_CUT` low, and nerv stops both latches. No program. The longest fall is 0.23 s. **Rail +10 K** until nerv is off: from 50 C that just reaches the limit of 60. X stuck on alone is harmless, and U20 sees it all the time.
+3. **If X is stuck on as well (second failure):** a light in U37/U57 is on only while a resistor carries voltage. After about 0.7 s (0.50 to 0.89) U21 pulls `BRK_CUT` low, and nerv stops both latches. No program. The longest fall is 0.23 s. **Rail +10 K** until nerv is off: from 50 C that just reaches the limit of 60. **No room left: the 0.89 s must not grow.** X stuck on alone is harmless, and U20 sees it all the time.
    - **The timer counts how long a resistor is live, so it counts energy, not pulses.** Worst of 96 random sets of parts per power (four seeds), also with one capacitor open or one channel dead (`cutoff.ts`):
 
      | Braking | Sensor lets go within 30 us | 45 us | 60 us |
@@ -237,7 +237,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | Polarity | 0 backwards, 19 diodes undecided |
 | Supply parts | 0 wrong, 5 of 21 chips partly checked, 16 without a rule |
 | Voltage (`brake.volts.json`) | 0 over, **55 parts not checked,** mostly without a rating in the shared list. **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
-| Bridges (`brake.bridges.json`) | 38 of 38 answered by the designer. U37 and U57 aren't listed since both their pins sit behind 10k: see the table of failures. U20, the diodes, J7 and the capacitors: see the table of failures |
+| Bridges (`brake.bridges.json`) | 38 of 38 answered by the designer. U37 and U57 aren't listed since both their pins sit behind 10k: see the table of failures. audit agreed by name on 2026-12-22 (`25963a7e`) to U37, U57, R346, R347, R546 and R547. **That is void if R21, D5, D1, R1, R2 or one of these 10k change, or if anything else feeds the 2.85 V.** U20, the diodes, J7 and the capacitors: see the table of failures |
 
 ```
 VCAD_KICAD_SYMBOLS=<KiCad symbols + lib> VCAD_KICAD_FOOTPRINTS=<KiCad footprints + lib> vcad export brake.loon brake.vcad --no-cache
