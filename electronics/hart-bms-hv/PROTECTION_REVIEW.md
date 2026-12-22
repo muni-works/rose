@@ -282,6 +282,26 @@ It goes in the loon only once nogn and skul agree.
 
 - **Lowest voltage:** it cuts off when a cell is under 2.985 V for 1 s, so 8.96 V at the cells, about 8.8 V at the connector at 6 A. A dip shorter than 1 s can go lower.
 - **Lowest temperature:** the firmware has no cold limit for discharge; the −30 °C cut is only for a missing sensor. Proposed: no high-power mode below 10 °C at the cells until their cold resistance is measured.
+- **When the robot may walk, seen from the mini's head pack (P28A; proposed to nogn 2026-12-22, not agreed).** While walking, the pack has to be able to take over the whole head at any moment, long enough to sit down and shut down cleanly. nogn proposed 30 % to start and no new step under 20 %. **That's too low:**
+
+  | aged pack, 47 W | 30 % shown (3.35 V at rest, really about 14 %) | 20 % shown (3.23 V, really about 10 %) |
+  |---|---|---|
+  | 23 °C | about 1 minute until the pack cuts off | about 3 seconds |
+  | 10 °C | cuts off at once | cuts off at once |
+
+  - At 23 °C nogn's own clean shutdown starts at 3.32 V, so already above the 20 %.
+  - **Percent is the wrong measure:** the display counts evenly by voltage, falls under load and knows nothing of cold or age.
+  - **Proposed instead,** on top of nogn's shutdown rule (3.085 V + (5.25 A − current) × resistance, per cell):
+
+    | aged pack | shutdown rule, at rest | no new step, sit: rule + 0.15 V | start walking: rule + 0.30 V |
+    |---|---|---|---|
+    | 23 °C | 3.32 V | 3.47 V, 41 % shown | 3.62 V, 54 % shown |
+    | 10 °C | 3.46 V | 3.61 V, 53 % shown | 3.76 V, 66 % shown |
+
+  - From "no new step" the pack carries 47 W for about 3.5 minutes at 23 °C and 6 at 10 °C, and it takes about 2.5 and 4.5 minutes until nogn's shutdown rule acts.
+  - **Not below 10 °C cell temperature,** as for the robot's own pack. The head pack at 0 °C would need about 4.0 V, almost full.
+  - **At most 47 W, already while walking.** 71 W, nogn's worst case in 40 W mode, is about 8 A. The pack is made for 5 A, and at 10 °C it lasts under a minute from the lower level.
+  - Calculated from Molicel's public curve (0.56 A) and guessed resistances for aged cells (45 mΩ at 23 °C, 71 at 10 °C) with 80 % capacity left. Nothing measured. Assumes the three cells are alike. How long sitting down takes isn't known.
 - **Current:** 5 A continuous. The trips are 10 A for 1 s, 20 A for 0.1 s and 40 A for 30 µs. Today's board copper can't carry even the 5 A.
 
 **The yaw motor sits between the two legs of the mini's pack (skul, 2026-12-22, middle guesses, not measured).** Its housing reaches 50 °C in a 25 °C room and 60 °C in a 35 °C room, and warms the cells beside it by 3 to 7 °C.
@@ -990,7 +1010,7 @@ How long a pack that is switched off can lie, from its own electronics alone. Ad
   | HV pro, cells 3 %, same curve assumed | 4.4 % | about 10 months | about 24 % |
 
   - **The display isn't the real charge:** the firmware counts evenly from 3.0 to 4.15 V. Half full is 3.67 V on Molicel's public curve (0.56 A, read off the drawing), and that shows as 58 %. "50 %" on the display is really about 35 %, and lasts about 8 months. So the instruction says 60 %.
-  - **So: 60 % on the display, off, back to 60 % every 6 months.** Guessed: the cells' own loss and the clamps' leakage. Not counted: a warm store, or one cell losing faster than the others.
+  - **So: 60 % on the display, off, back to 60 % every 6 months.** Guessed: the cells' own loss and the clamps' leakage. **A warm store shortens all of these times,** by how much isn't worked out. Also not counted: one cell losing faster than the others.
 - **Waking an empty pack from the neck** (rose#156, simulation only): it wakes on a new rise of the charge voltage from below 0.5 V, not on a steady voltage. It sends messages at once, asks for charge, and stays on 10 s without an input. Then 256 mA until every cell is above 3.0 V. Tested with cells from 2.05 V up.
   - **Not after a stop** (short, overcurrent, heat): the pack wakes, says why, takes no charge and needs its button.
   - **Not below 2.0 V in any cell:** dead for good.

@@ -195,7 +195,7 @@ Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against 
   pack is dead for good. Worked out by hand, not measured (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`, "Storage").
 - **Storing a head or a spare pack: leave it about half full, 60 % on the display, switch it off, and bring it back to
   60 % every 6 months.** Half full ages the cells less than full. Kept that way it takes about a year until a cell is down
-  to 3.0 V. By hand and partly guessed, see "Storage" there. **It has to be switched off:** a head that's only unplugged
+  to 3.0 V. By hand and partly guessed, see "Storage" there. **A warm store shortens it:** keep it cool. **It has to be switched off:** a head that's only unplugged
   from the neck runs on its pack until that is empty, and then the one-month limit above counts.
 - **"USB-C makes the battery last longer. It hardly charges while the head is working."**
 - **"An empty head can't be started from USB-C. Put it on the neck."**
