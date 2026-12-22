@@ -2496,6 +2496,16 @@
    },
    "why": "port test source, from VIN"
   },
+  "PT_D5": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
   "PT_G": {
    "high": 50.4,
    "fault": 95,

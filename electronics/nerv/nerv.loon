@@ -287,7 +287,7 @@
 ;; ==== port test (coordinator 2026-12-22): about 25 mA into every port that is off, before any FET closes. PROVISIONAL until multisim has run it ====
 ;; Two switches in series for the motor ports: VIN - Q60 - Q62 - R355 - R384 - PT_BUS - two diodes in series per port. STOP_KILL low takes Q63's drive away through D141, so any
 ;; stop, by either latch, switches this source off without the processor (coordinator 2026-12-22). D142 lifts the turn-on level by one more diode drop, so D141 wins at any temperature.
-;; Port 5 has no part in the stop and has to be tested before arming, while STOP_KILL is still low: own branch from PT_D through R385, 6 mA at most.
+;; Port 5 has no part in the stop and has to be tested before arming, while STOP_KILL is still low: own branch from PT_D through R385 and R406, 6 mA at most. Two of them, because this branch sits ahead of the breaker: one shorted leaves 12 mA at 58 V (audit).
 ;; One switch stuck on: nothing reaches a motor port. Both stuck on: at most 27 mA for all six together at 58 V, the pack's voltage, below the 60 V DC touch limit. The bench has to show that a motor stays limp on it.
 ;; R355 or R384 shorted: twice the current, seen as twice the rising speed. One diode of a port shorted: the other one, in another package, still blocks, so a running port can't feed one that is off.
 ;; Source stuck off: every port fails, no arming.
@@ -309,7 +309,8 @@
 [r "R389" "100k (motor port test off)" "PT_B2" "GND"]
 [part "R355" "Device:R" "1.1k 2512 2W (port test current)" R2512 #["1" "PT_D2" "2" "PT_M"]]
 [part "R384" "Device:R" "1.1k 2512 2W (port test current)" R2512 #["1" "PT_M" "2" "PT_BUS"]]
-[part "R385" "Device:R" "10k 1206 0.5W (port 5 test current)" "Resistor_SMD:R_1206_3216Metric" #["1" "PT_D" "2" "PT_BUS5"]]
+[part "R385" "Device:R" "4.99k 1% 0805 0.5W (port 5 test current, 1 of 2)" R0805 #["1" "PT_D" "2" "PT_D5"]]
+[part "R406" "Device:R" "4.99k 1% 0805 0.5W (port 5 test current, 2 of 2)" R0805 #["1" "PT_D5" "2" "PT_BUS5"]]
 ;; Two diodes in series per port, never in one package (coordinator 2026-12-22). Bus side: BAS21DW, two separate dice; if one melts, it joins only the bus and two middle points, and the port-side diode still blocks.
 ;; Port side: single diodes only. Two ports in one package could be joined directly by one event.
 [part "D131" "nerv:BAS21DW" "BAS21DW-7 2x 250V separate (test current, ports 1 and 2, bus side)" "Package_TO_SOT_SMD:SOT-363_SC-70-6" #["1" "PT_BUS" "6" "PT_M1" "4" "PT_BUS" "3" "PT_M2"]]

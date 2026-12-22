@@ -131,7 +131,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 | The same, **USB plugged in** | `U28` changes to USB, so the logic stays alive and can say what happened. Only latch 2 is stopped; that is enough to cut the breaker and ports 1-4, 6 and 7. Port 5 stays under firmware control | stops |
 | +5V shorted behind `U28` | `U28` or `U58` limits, +3V3 falls, `U52` stops both | stops |
 | **+3V3 lost or shorted, +5V stays** | Processor dead, ports off. `U52` sets both latches; the input breaker may stay closed for a moment, the E-stop still works. Latch 2 can't arm itself: its data input hangs on +3V3 (`R311`, `R312`) | stops |
-| `U6` shorted, 5 V on the 3.3 V rail | Processor and latch 1 may be destroyed. Latch 2 has its own supply (`U54`) and still stops the robot when the button is pressed | runs until pressed, or the watchdog |
+| `U6` shorted, 5 V on the 3.3 V rail | Processor and latch 1 may be destroyed. **Next board:** `U60` sees the rail above about 3.7 V and stops latch 2 within about 1 ms, from latch 2's own supply `U54` (audit, on paper). Boards up to now have no `U60`: they run until the button is pressed, or the watchdog acts | stops (next board) |
 | Latch 2's supply lost or shorted | `R187` turns `Q52` on | stops |
 
 - **Peak behind `U58` with `U5` shorted: 5.61 V at worst,** if the fast current trip does nothing and only the over-voltage input acts. With the fast trip at most 5.33 V. Calculated by audit from Samsung's curves (`nerv-5v-samsung.ts`): 5 x 22 uF ahead of `U58`, 4 x 100 uF behind it, `R316` 50 mohm, pack 54.8 V, coil saturated down to 1 uH, the worse of -11 and 85 C, lowest tolerance, 10 % ageing assumed. With hardly any ripple on the capacitors, the strictest reading of the curves, it is 5.71 V. **Assumed, not from the sheet:** both reaction times at twice TI's typical value (2.4 and 1 us), because TI gives no maximum. multisim's own model agrees within about 0.1 V. **Accepted by the coordinator only together with bench test 15.**
@@ -424,7 +424,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
    - **Port test (next board; drawn, not signed by audit, not simulated).** `U65` (ADS7128, I2C address `0x10`) reads ports 1-4, 6, 7 on AIN0-AIN5, port 5 on `P5_VSM`. `PT_ON` (AIN7) switches a small test current on, at most 27 mA for all motor ports together. The order:
      1. **While stopped, `PT_ON` low:** every motor port must read near 0 V. Otherwise wait for it to empty, then fault.
      2. **Still stopped, `PT_ON` high:** the motor ports must **stay** near 0 V, because the stop line blocks the source. Any voltage: a switch of the source is stuck, no arming.
-     3. **Port 5, before it is switched on:** `PT_ON` high, it must rise. It has its own branch, which a stop doesn't switch off.
+     3. **Port 5, before it is switched on:** `PT_ON` high, it must rise at a plausible speed. Twice as fast = `R385` or `R406` shorted: no arming (audit). It has its own branch, which a stop doesn't switch off.
      4. **After both latches are armed, every port still off:** `PT_ON` high. Each port must first read low, rise above 10 V at a plausible speed (twice as fast = a shorted resistor), and fall again after `PT_ON` goes low.
      5. **Ports on one at a time, motors not enabled:** after each one, every port that should still be off must stay near 0 V (audit). This finds two shorted diodes that join two ports.
      6. **Voltage on a port that should be off, at any time:** message with the port's number, store it, **no arming while it's there** (coordinator 2026-12-22).
@@ -511,5 +511,6 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
     - **Both source switches bridged:** the motor must neither move nor hold, also when it gets a command on CAN (audit). Measure voltage and current at the plug; expected at most the pack's voltage and 27 mA.
     - **A resistor of 100, 250, 500 and 1000 ohm on each port:** note which ones the test refuses at 36 and at 58 V.
 33. **Nod near its ends** (gryp): force on a finger dummy, first touch and held, robot upright and leaning, ring new and worn. Below 50 N.
+34. **Battery plug `J1`:** measure a real mated plug with its cable and bend from the board edge (coordinator). Planned: 50 mm.
 
 **"Cold" in this list means -10 C or colder, measured at `Q7`.** This is the coordinator's working number (2026-12-22) until Cam says where the robots will be used. An ordinary freezer at about -18 C is enough. Seal the board in a bag with a drying agent, and let it dry before anyone powers it in warm air. It's only the test temperature for the stop electronics and doesn't allow walking in the cold: the pack's 10 C limit stays.

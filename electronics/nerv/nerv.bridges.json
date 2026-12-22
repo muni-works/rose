@@ -618,57 +618,57 @@
  "D134": {
   "value": "BAV21WS (test current, port 1, port side)",
   "ends": "P1_OUT (K) | PT_M1 (A)",
-  "by": "",
+  "by": "audit (Claude Opus 5.6)",
   "safe": true,
   "why": "The other diode of this port, in D131 (another package), still blocks. No logic on these nets. Nobody notices it; it takes a second fault to join two ports."
  },
  "D135": {
   "value": "BAV21WS (test current, port 2, port side)",
   "ends": "P2_OUT (K) | PT_M2 (A)",
-  "by": "",
+  "by": "audit (Claude Opus 5.6)",
   "safe": true,
   "why": "The other diode of this port, in D131 (another package), still blocks. No logic on these nets. Nobody notices it; it takes a second fault to join two ports."
  },
  "D136": {
   "value": "BAV21WS (test current, port 3, port side)",
   "ends": "P3_OUT (K) | PT_M3 (A)",
-  "by": "",
+  "by": "audit (Claude Opus 5.6)",
   "safe": true,
   "why": "The other diode of this port, in D132 (another package), still blocks. No logic on these nets. Nobody notices it; it takes a second fault to join two ports."
  },
  "D137": {
   "value": "BAV21WS (test current, port 4, port side)",
   "ends": "P4_OUT (K) | PT_M4 (A)",
-  "by": "",
+  "by": "audit (Claude Opus 5.6)",
   "safe": true,
   "why": "The other diode of this port, in D132 (another package), still blocks. No logic on these nets. Nobody notices it; it takes a second fault to join two ports."
  },
  "D144": {
   "value": "BAV21WS (test current, port 6, port side)",
   "ends": "P6_OUT (K) | PT_M6 (A)",
-  "by": "",
+  "by": "audit (Claude Opus 5.6)",
   "safe": true,
   "why": "The other diode of this port, in D133 (another package), still blocks. No logic on these nets. Nobody notices it; it takes a second fault to join two ports."
  },
  "D145": {
   "value": "BAV21WS (test current, port 7, port side)",
   "ends": "P7_OUT (K) | PT_M7 (A)",
-  "by": "",
+  "by": "audit (Claude Opus 5.6)",
   "safe": true,
   "why": "The other diode of this port, in D133 (another package), still blocks. No logic on these nets. Nobody notices it; it takes a second fault to join two ports."
  },
  "D147": {
   "value": "BAV21WS (test current, port 5, port side)",
   "ends": "P5_OUT (K) | PT_M5 (A)",
-  "by": "",
+  "by": "audit (Claude Opus 5.6)",
   "safe": true,
   "why": "The other diode of this port, in D146 (another package), still blocks. No logic on these nets. Nobody notices it; it takes a second fault to join two ports."
  },
  "R385": {
-  "value": "10k 1206 0.5W (port 5 test current)",
-  "ends": "PT_D (1) | PT_BUS5 (2)",
+  "value": "4.99k 1% 0805 0.5W (port 5 test current, 1 of 2)",
+  "ends": "PT_D (1) | PT_D5 (2)",
   "by": "",
   "safe": true,
-  "why": "While the test is on, port 5 gets the pack voltage through Q60, D146 and D147 without a limit: Q60 or a diode may burn. U65 sees port 5 rise far too fast. Off again with PT_ON unless Q60 burned shorted; then port 5 stays live, which the check before every enable finds. No logic on these nets."
+  "why": "R406 (4.99k) is left: about 12 mA into port 5 at 58 V while the test is on, 0.7 W in R406 for that time. Port 5 rises twice as fast, which the test takes as a fault: no arming. No logic on these nets."
  }
 }

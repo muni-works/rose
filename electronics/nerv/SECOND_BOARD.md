@@ -1,64 +1,36 @@
-# Second board for panel power (on paper, 2026-12-22)
+# Second board for panel and blower power (on paper, 2026-12-22)
 
-**Decided (coordinator):** the panel's 5 V leaves nerv. The USB-C socket too, as long as nerv can be flashed and debugged with this board unplugged: `J6` (SWD) stays on nerv and nerv powers itself from the pack. The klik header only if audit agrees that its stop contact isn't needed. The tab areas count as lost. **Everything else here is a proposal.** No drawing, nothing ordered. Areas in mm², both sides, measured from the parts.
+**Decided (coordinator):** the panel's 5 V leaves nerv, onto its own board of at most 38 x 38 mm, separate from the brake board: the brake mustn't depend on a blower converter. The final place comes from rose's space plan for the chest. No drawing, nothing ordered.
 
-## What can move
+**No signal runs over this board** (audit): 48 V goes in, 5 V comes out. So a fault on it can't put 48 V on nerv's bus, `ARM_STAT` or the power button. `J5` stays on nerv; its 5 V pin stays empty.
 
-| | Leaves nerv | Comes back as plugs | Saves | If its cable comes off |
-|---|---|---|---|---|
-| **Panel and blower 5 V** (`U63`, `U64`, `U56`) | 381 | 103 (2-pin 48 V plug) | 278 | Blowers and panel out, robot sits down |
-| **klik header `J7`** | 83 | 0 (signals go through `J5`) | 83 | klik out. **It must lose its stop contact** |
-| **USB-C socket** (`J3`, `U24`) | 127 | 70 (5-pin plug) | 57 | No USB service, robot runs on |
-| *Ethernet to the head* (`U21`) | 181 | *can't move* | 181 | *Stays (coordinator). No safety function uses it (nogn); leaving it out would be Cam's decision, and only if the board can't grow* |
+## What the board needs
 
-**Looked at and left on nerv:**
-- **Panel bus buffer `U57`:** it keeps a broken panel cable from blocking nerv's own bus.
-- **Motion sensor `U26`, flash `U25`:** sitting down and the fault log need them.
-- **Debug contacts `J6`:** a long wire on the processor's reset would be a new risk.
-- **Ethernet as a cable:** nine fast lines to the processor don't belong on a cable.
-- **Stop, brake, ports, input, frame check, pack CAN:** not touched.
-
-## Does it reach 150 to spare?
-
-Room at 84.4 % filling: 11,167. **With the tab areas counted as lost (201): 11,002.** Parts without `Q59`, with the charger inputs (178) and an estimated 15 for "pressing again while armed":
-
-| Moved | parts | to spare, tabs usable | to spare, tabs lost |
-|---|---|---|---|
-| Panel 5 V only | 11,156 | 11 | -154 |
-| and klik | 11,073 | 94 | -71 |
-| and USB-C | 11,016 | 151 | **-14** |
-| and no Ethernet | 10,835 | 332 | **167** |
-
-- **Moving alone doesn't reach 150 with the tabs at their worst.** It takes Ethernet out, or about 1.2 mm more on the 78 mm side (149 per mm; 132 per mm on the 88.5 mm side).
-- If `Q59` is needed, 151 less in every row.
-
-**Asked of rose: 3 mm more on the 78 mm side,** 88.5 x 81 mm. That's 447 more at the same filling. With Ethernet kept, the tabs lost and 33 for protection on nerv (below):
-
-| Moved | to spare at 88.5 x 81 |
+| | |
 |---|---|
-| Panel 5 V and USB-C, klik stays | 317 |
-| and klik | 400 |
-| Panel 5 V and USB-C, klik stays, `Q59` needed | 166 |
-
-## The board
-
-- **Size, estimated:** about 50 x 35 mm, parts on one side, 12 mm high. **Place: asked rose.**
-- **48 V tap:** fuse `F4` (1.25 A) and `R339` stay on nerv, right at the tap. So the cable is protected over its whole length.
-- **Cable 1:** 48 V and GND, 2 pins, locking (Nano-Fit). Nothing else in it.
-- **Cable 2:** `J5` as today (GH-8): bus, `ARM_STAT`, power button, GND. Its 5 V pin stays empty.
-- **Cable 3:** USB, only if the socket moves.
-- **The stop button stays on `J4`,** with its own cable straight to nerv. None of its wires touch this board.
+| **Parts** | `U63`, `L5`, `U64`, `U56` and what belongs to them: 381 mm² |
+| **Plugs** | 48 V in: 2 pins, locking (Nano-Fit, 88 mm²). 5 V out to the panel: small, locking (about 54) |
+| **Size, estimated** | about 520 mm² of parts. One side of 34 x 34 mm is enough, with 2 holes for M2.5 |
+| **Height, estimated** | 12 mm with the board: 4.5 mm coil, plugs up to about 8 |
+| **Cable from nerv** | 48 V and GND, about 150 mm (rose). Fuse `F4` 1.25 A and `R339` sit on nerv at the tap, so the whole cable is protected |
+| **Cable to the panel** | 5 V and GND, about 200 mm (rose) |
+| **Air** | the converter gives up to 5 V x 0.66 A; its loss isn't calculated for the new place |
 
 ## If it fails or a cable comes off
 
-1. The panel doesn't answer on the bus. nerv reads it at least every 0.5 s.
+1. Blowers and panel lights go out. The panel doesn't answer on the bus; nerv reads it at least every 0.5 s.
 2. After three missed answers (*proposed*, about 1.5 s) nerv tells the head and sits down in a controlled way. No new arming.
-3. The stop button works as before, both contacts.
-4. The power button is gone, so nobody can arm.
-5. **The warning light and sound before the 60 s cut-off are gone too.** The sit has to be finished well before that.
+3. The stop button works as before: `J4`, both contacts, its own cable straight to nerv.
+4. The power button runs through `J5`, not through this board.
+5. **The warning light and sound before the 60 s cut-off are gone.** The sit has to be finished well before that.
+
+## USB-C and klik
+
+- **USB-C socket: moves too,** but not onto this board. rose proposes a small socket on a cable inside the planned rear hatch, 250 to 300 mm from nerv. nerv gets a GH-6 plug for it. Flashing and debugging still work without it: `J6` (SWD) stays on nerv, powered from the pack. If the cable comes off, the robot runs on.
+- **klik header `J7` stays on nerv.** Its lines can't run over a board with 48 V. audit sees nothing that gets less safe without its stop contact, if no klik board has a button that looks like a stop. Leaving klik out completely would save 101 mm² with `Q51`, `R178`, `R179`; not planned.
+- **Ethernet stays.** No safety function uses it (nogn). Leaving it out would be Cam's decision.
 
 ## Open
 
-- **48 V now sits on the same board as the lines of `J5`.** Today the panel only has 5 V. The protection goes onto this board, at its plug, with distance between the 48 V side and the signals (coordinator). Estimate, not a circuit: **about 80 here** (a resistor and a clamp for each of 4 lines, one bigger clamp), **33 on nerv** (4 resistors 0603 and 2 paired clamps). audit is asked whether that's needed.
-- `J7`'s stop contact: without it one part of stop contact 1's chain goes away. audit has to agree.
-- Blowers: which parts get too hot without them, and how fast (kore, skul, rose).
+- Which parts get too hot without blowers, and how fast (kore, skul, rose).
+- How nerv switches the panel's 5 V off, now that `U56` leaves: `PNL_EN` and `PNL_FLT` don't go along.
