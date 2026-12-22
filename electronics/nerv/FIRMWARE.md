@@ -1188,6 +1188,8 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
       3. Join `TP3` to `TP2` with a lead through 1k. **Latch 2 has to stop within 2 ms and the breaker opens.** Latch 1 stays on, so it was really `U60`.
       4. Take the lead away: everything stays off until a new press.
       5. Write down date, hours, the two voltages and the result. Any other result: the robot isn't powered with motors.
+      - **Once per board, before its first run with motors** (audit): step 3 again, but with an adjustable supply at `TP3` instead of the lead, slowly up from 0.35 V, **never over 3.3 V.** Write down where latch 2 stops: **0.42 to 0.48 V at `TP3`,** about 0.45 expected with 3.3 V on the rail. That stands for about 3.7 V on `+3V3`.
+      - **"Too low" half:** once, on the first board, with `+3V3` lowered on the bench. Not part of the regular check.
     - **Voltage watch** (next board): `TP3` and `TP4` test only its "too high" half. **The "+3V3 too low" half has no test point:** lower `+3V3` on the bench and check that latch 2 stops and stays stopped.
 32. **Port test source** (next board), with a real motor of every type connected, at 36, 50 and 58 V:
     - **After every kind of stop** each motor port must read near 0 V, also with `PT_ON` held high.
