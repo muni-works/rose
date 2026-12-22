@@ -1561,7 +1561,7 @@ In the loon, not simulated or built.
   - **A failed test means the pack doesn't switch on. At least once a day,** when the robot sits or hangs in its support. This firmware has to exist before the first power-up with cells (Coordinator).
   - **Signed by audit on paper** (loon-sot, 2026-12-22, `c41d6a5c`): `U11`, its divider, the start-up test and `Q37` to `Q41`. Not simulated, not measured, not the layout. Void if `R138`, `R139`, `R154`, `R143`, the capacitors, `U7`'s divider or `L2` change.
   - **If a step fails, the pack stays off and says why:** a stop code of its own on CAN and on the LEDs.
-  - **Not found by it, so on the list for checking by hand** (*proposed:* first power-up, every 3 months, after any 5 V fault): 
+  - **Not found by it, so on the list for checking by hand** (first power-up, after any 5 V fault; which of them come every 3 months is in `battery/SERVICE.md`): 
     - `U12`'s real threshold, 4.06 to 4.23 V, at the first power-up. `D43`, `R151`, `R150`, `R152` or `D40` open; `Q37` dead. `D51` open: the test can't see it, because the charge side arms the watch then; it matters when only the charge FETs are off.
     - `D44` and `D46`: voltage across each while `CUT_TEST` is high. 0 V means shorted.
     - Bridge `D41` with the pack disarmed and look at both transistors separately, because one hides the other: `Q37` has to switch `+5V_RAW` off, `Q38` has to pull `SUP_H` low while +5V is still up.
@@ -1659,7 +1659,7 @@ In the loon, not simulated or built.
     - **Rules:** back to sleep 2 s after waking at the earliest. `UNP_SENSE` tells why it woke. If the pack doesn't fall asleep, it reports that.
     - **Faults:** `C119` shorted: `TS2` stays low as long as the pack is out, it never sleeps and drains. `R212` to `R215`, `C119`, `Q58` open: no wake-up. `Q58`, `D56` and `D34` leaking hot, together over about 0.7 µA: it wakes for nothing. Bench: asleep for some hours at the warmest storage temperature.
     - **The pack reports it (0x360, `battery/BMS.md`):** checked and fine, not removed since the last start, removed and the check failed, or unknown. nerv starts a different pack only with "fine", the same one also with "not removed". Otherwise "unlatch the pack and latch it again".
-    - **Gap:** the same pack, pulled asleep, with the wake-up broken as well, says "not removed". The processor can't check the wake-up by itself: it has no way to read `TS2`. **So a regular test: at the first build and at every battery service, *proposed:* every 3 months at the latest, pull the pack while it's asleep and read that it stored a removal** (audit asked for one).
+    - **Gap:** the same pack, pulled asleep, with the wake-up broken as well, says "not removed". The processor can't check the wake-up by itself: it has no way to read `TS2`. **So a regular test: at the first build and at every battery service, every 3 months at the latest (Coordinator, `battery/SERVICE.md`), pull the pack while it's asleep and read that it stored a removal** (audit asked for one).
     - **The switch has to be open whenever the pack is out,** also with the handle folded back.
   - **One part fails and the robot falls while walking:** `R197`, `R201`, `R204`, `Q51` to `Q54` or `R205` open, `C98`, `Q55` or an output of `U19` shorted, either wire broken. Two more wires that can do that; they need the same care as `S3`.
   - **One part fails and a line is blind,** the other one stays, found at the next start: `R196`/`R200`, `R198`/`R202`, `R207`/`R208` open; `R199`/`R203`, `C116`/`C117`, `D53`/`D54` (to ground), `Q56`/`Q57` (gate to source) shorted; `U19`. **A wire chafed through to ground is only found at the next removal.**
@@ -1830,7 +1830,7 @@ In the loon, not simulated or built.
       5. Both again until it's high, then only the heartbeat stops: measure the time until it's low. 0.17 to 0.7 s, or no start. The firmware also compares it with the board's first value.
       4b. The same with `CHG_ARM` alone stopped while `GATE_ARM` goes on, `Q1` off: it has to go low within the same times. **In step 4 `CHG_ARM` goes on, so each check has to pull it low by itself.** If one doesn't: no start.
       6. Both again, `Q1` and `Q2` on, both read back as on, then the last rising edge on `GATE_ARM` and `CHG_ARM`, both pins low 1 ms later: `SUP_SENSE_N` has to stay high. `CHG_ARM` never stops before `Q1` is on.
-    - **One part or the pin fails** (by reading the circuit). "Test" is the start-up test, "hand check" is at the first build and **at every battery service**:
+    - **One part or the pin fails** (by reading the circuit). "Test" is the start-up test, "hand check" is at the first build and **at every battery service** (`battery/SERVICE.md`, every 3 months at the latest):
 
       | what | open | shorted |
       |---|---|---|
