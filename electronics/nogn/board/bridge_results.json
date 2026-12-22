@@ -168,7 +168,7 @@
   "why": "U6 can't turn its upper FET on, +5V missing. CAN silent, U8 without input, +3V3 gone, so U37 stops and ESTOP goes to stop."
  },
  "L3": {
-  "value": "3.3u XAL4030-332",
+  "value": "3.3u XAL6030-332",
   "ends": "P5_SW (1) | +5V (2)",
   "by": "nogn",
   "safe": false,
@@ -189,7 +189,7 @@
   "why": "U7 can't turn on, no SSD supply."
  },
  "L4": {
-  "value": "2.2u XAL4020-222",
+  "value": "2.2u XAL6030-222",
   "ends": "M2_SW (1) | +3V3_M2 (2)",
   "by": "nogn",
   "safe": false,
@@ -301,11 +301,11 @@
   "why": "The pack loses its only barrier against V12. A 48 V fault would then reach it. Harmless alone. The start test (Q62, R995) is drawn and finds it at the next start; the audit hasn't read it, nothing measured."
  },
  "R995": {
-  "value": "4.7k 1%",
-  "ends": "VSYS_OR (~) | U15_EN (~)",
+  "value": "2.2k 1%",
+  "ends": "VSYS_OR (~) | U15_EN_A (~)",
   "by": "nogn",
   "safe": true,
-  "why": "VSYS_OR on U15's EN, which takes 65 V, and on Q62. Normal state. In the start test Q62 then shorts VSYS_OR: Q62 dies, U15 stays off or the test fails, both are seen."
+  "why": "In series with R998. One shorted: 5.7 mA through Q62 in the start test, which it takes. The test still works."
  },
  "Q15": {
   "value": "CSD18510Q5B 40V 1 mR",
@@ -497,14 +497,14 @@
   "why": "In series with R997. One shorted: 12 V still comes through 49.9k, 0.2 mA, on top of R820."
  },
  "C823": {
-  "value": "100n",
+  "value": "100n 50V",
   "ends": "COAXA (~) | SIOA_P (~)",
   "by": "nogn",
   "safe": false,
   "why": "12 V camera supply on the deserializer input: cameras lost, that chip dies. Both power cuts and ESTOP don't depend on it. A dying chip can then lift a logic supply. Open: can the charging switch turn on then, once R847 and R913 are fitted? Same question as U12."
  },
  "C825": {
-  "value": "100n",
+  "value": "100n 50V",
   "ends": "COAXB (~) | SIOB_P (~)",
   "by": "nogn",
   "safe": false,

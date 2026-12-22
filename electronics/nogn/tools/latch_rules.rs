@@ -107,7 +107,7 @@ pub const OVER_MV: u32 = 14_000;
 pub struct Over { s: u32 }
 impl Over { pub fn ms(&mut self, vsys_mv: u32) -> bool { self.s = if vsys_mv > OVER_MV { (self.s + 200).min(600) } else { self.s.saturating_sub(1) }; self.s >= 400 + 1 } }
 
-/// Start test of the pack's ideal diode Q15 and the 48 V switch Q44. TEST_HOT2 also switches U15 off (Q62) and loads VSYS_OR with 4.7k (R995).
+/// Start test of the pack's ideal diode Q15 and the 48 V switch Q44. TEST_HOT2 also switches U15 off (Q62) and loads VSYS_OR with 4.4k (R995, R998).
 /// `held`: VSYS_OR at the end of Start::Pack, with U15 off. `free`: at the end of Start::Quiet, U15 on again. Same divider for both, so its error cancels.
 /// A good Q15 leaves only its body diode, 0.35 to 0.7 V. No difference = Q15 shorted.
 pub const Q15_MIN_MV: u32 = 200;

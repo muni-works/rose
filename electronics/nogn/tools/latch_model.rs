@@ -191,11 +191,11 @@ fn main() {
     ok("no edge before the watchdog reads back as running", start([false; 6], 700, true).2.unwrap() >= 2000);
     let (a, _, e) = start([false; 6], u32::MAX, true); ok("watchdog never runs: no edge at all", a != Start::On && e.is_none());
 
-    println!("\n## Start test of Q15 and Q44: VSYS_OR held by 4.7k with U15 off, then free");
+    println!("\n## Start test of Q15 and Q44: VSYS_OR held by 4.4k with U15 off, then free");
     // caps 55 uF -30 % to +20 %, plus V12's 60 uF and its own 2k while Q3 conducts. pack in V, short in ohm across Q15, q44: V12 stays at 12.3 V
     let test = |pack: Option<f64>, drop: f64, short: f64, q44: bool, c: f64, was: f64| { let (mut v, mut v12) = (was, was);
         for k in 0..13_000u32 { let held = k < 8_000; let dt = 1e-4; if q44 { v12 = 12.3 } else { v12 -= v12 / 2000.0 * dt / 60e-6 }
-            v -= if held { v / 4700.0 * dt / c } else { 0.0 };
+            v -= if held { v / 4400.0 * dt / c } else { 0.0 };
             if v12 > v { v = v12 }
             if let Some(p) = pack { if held { v = v.max(p - drop); if short < 1e6 { v += (p - v) * (1.0 - (-dt / (short * c)).exp()) } } else if k > 8_200 { v = v.max(p) } }
             if k == 7_999 { v12 = v12.min(v); let h = v; let f = if let Some(p) = pack { if q44 { p.max(12.3) } else { p.max(h) } } else { h }; return ((h * 1000.0) as u32, (f * 1000.0) as u32) } }

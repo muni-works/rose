@@ -173,6 +173,7 @@ The fan, speakers and mics run from 5 V, so they're behind `U6`.
 | Price for one, stock **[S]** | not checked | about $5.80, about 4,000 | about $6.10, 0 to 3,000 by region |
 
 - **Chosen for `U6` and `U7` (2026-12-22): TI LMR51440SDRRR,** 36 V, 4 A, 3 × 3 mm. The load is at most 2.2 A on 5 V and about 3 A on 3.3 V, so the 6 to 10 A parts above are larger than needed. Second source with the same pins: LMR51450SDRRR, 5 A. TI's LMR60440 is smaller but wasn't in stock.
+  - **Coils (audit, 2026-12-22): Coilcraft XAL6030-332 for 5 V, XAL6030-222 for 3.3 V,** 12.2 and 15.9 A. That is above the peak limit of both chips, 7.5 and 9.6 A, so the LMR51450 stays valid as second source. 3.1 mm high.
   - **Heat at 3 A [C]:** about 1.2 W with hot FETs. TI gives 23 °C/W on its own board and 47 °C/W on the standard one. On an 85 °C board that's about 113 to 141 °C in the chip, against 150 °C. **It needs copper and vias like TI's board.** The realistic load is about 2 A, 0.6 W.
 - **Earlier recommendation, for `U5` which is gone: higher ratings and a clamp diode, no crowbar.** Use the LM61495 for `U5`, and it or the 6 A LM62460, which has the same pins, for `U6` and `U7`. Replace `U814` and `U706` with parts rated above 28 V.
 - **It costs about 0.5 W at 40 W.** With the plate that still passes 125 °C by a wide margin.

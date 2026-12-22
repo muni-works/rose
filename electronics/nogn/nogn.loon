@@ -80,21 +80,21 @@
   #["1" "VWIDE" "2" "WB_UVLO"]]
 [r "R11" "13.7k" "WB_UVLO" "GND"]
 [r "R12" "33.2k" "WB_RT" "GND"]
-[c "C10" "47n" "WB_SS" "GND"]
+[c "C10" "47n 16V" "WB_SS" "GND"]
 [r "R13" "140k" "V12" "WB_FB"]
 [r "R14" "10k" "WB_FB" "GND"]
 ;; Type-III comp, COMP.md (SNVSAI4B Eq 15-16, Table 9-4): fc ~33 kHz, PM ~62 deg
 [r "R15" "63.4k" "WB_COMP" "WB_CZ"]
-[c "C11" "1.2n C0G" "WB_CZ" "WB_FB"]
-[c "C12" "15p C0G" "WB_COMP" "WB_FB"]
+[c "C11" "1.2n 50V C0G" "WB_CZ" "WB_FB"]
+[c "C12" "15p 50V C0G" "WB_COMP" "WB_FB"]
 [r "R18" "5.23k" "V12" "WB_RC3"]
-[c "C28" "270p C0G" "WB_RC3" "WB_FB"]
-[cfp "C27" "22u 25V X5R" C1210 "V12" "GND"]
-[cfp "C792" "22u 25V X5R" C1210 "V12" "GND"]
+[c "C28" "270p 50V C0G" "WB_RC3" "WB_FB"]
+[cfp "C27" "22u 35V X5R" C1210 "V12" "GND"]
+[cfp "C792" "22u 35V X5R" C1210 "V12" "GND"]
 [cfp "C13" "100n 25V" C0603 "WB_BST" "WB_SW"]
 [cfp "C14" "1u 25V" C0603 "WB_VCC" "GND"]
 [r "R16" "357" "WB_ILIM" "WB_SW"]
-[c "C15" "18p" "WB_ILIM" "GND"]
+[c "C15" "18p 50V" "WB_ILIM" "GND"]
 ;; 48 V missing: DOCK_PGOOD (U3, open drain) is pulled up from U3's own VCC, not 3.3 V, so it falls when 48 V goes.
 ;; Q801 turns it into DOCK_OFF for the module: low = 48 V good, high = missing. No current into an unpowered module.
 [r "R17" "100k 1%" "WB_VCC" "DOCK_PGOOD"]
@@ -113,10 +113,10 @@
 [cfp "C18" "2.2u 100V" C1210 "VWIDE" "GND"]
 [cfp "C19" "4.7u 100V X7S" C1210 "VWIDE" "GND"]
 [cfp "C793" "4.7u 100V X7S" C1210 "VWIDE" "GND"]
-[cfp "C20" "22u 25V" C1210 "V12" "GND"]
-[cfp "C21" "22u 25V" C1210 "V12" "GND"]
-[cfp "C22" "22u 25V" C1210 "V12" "GND"]
-[cfp "C23" "22u 25V" C1210 "V12" "GND"]
+[cfp "C20" "22u 35V X5R" C1210 "V12" "GND"]
+[cfp "C21" "22u 35V X5R" C1210 "V12" "GND"]
+[cfp "C22" "22u 35V X5R" C1210 "V12" "GND"]
+[cfp "C23" "22u 35V X5R" C1210 "V12" "GND"]
 ;; Q1 or U3 shorted: 48 V on V12 (audit). 1. D39 clamps, ST DS8598: 17.8-19.6 V at 1 mA, 26 V at 115 A. Model with all tolerances: 26.0 V at most, 96 A and 21 mJ in D39.
 ;; 2. Hardware latch, no firmware: over about 13.0-15.6 V, D40 turns on Q60, Q60 turns on Q61, and the two hold each other from V48F. D42 then keeps U32's UVLO pin at about 1 V, so Q44 stays off until 48 V is unplugged.
 ;;    It used to lift the OVLO pin. That let U32 switch on again and again into the short (audit). D41 keeps an empty V12 from draining the latch. C934 and R977 ride through a load step. 0.25 mA from V48F once latched, nothing before.
@@ -126,7 +126,7 @@
 [part "D41" "Device:D" "1N4148W" D123 #["1" "OV12_B" "2" "OV12_A"]]
 [r "R977" "4.7k 1%" "OV12_B" "OV12_ON"]
 [r "R978" "10k 1%" "OV12_ON" "GND"]
-[c "C934" "10n" "OV12_ON" "GND"]
+[c "C934" "10n 50V" "OV12_ON" "GND"]
 [part "Q60" "Transistor_BJT:MMBTA42" "MMBTA42LT1G NPN 300 V" "Package_TO_SOT_SMD:SOT-23" #["1" "OV12_ON" "2" "GND" "3" "OV12_OFF"]]
 [part "Q61" "Transistor_BJT:MMBTA92" "MMBTA92 PNP 300 V" "Package_TO_SOT_SMD:SOT-23" #["1" "OV12_PB" "2" "V48F" "3" "OV12_PC"]]
 [r "R979" "10k 1%" "V48F" "OV12_PB"]   ;; stiff: 48 V arriving fast pushes current through Q60's capacitance, that must not start the latch
@@ -142,8 +142,8 @@
 [cfp "C24" "220n 25V X7R" C0603 "OR1_CAP" "V12"]   ;; TI wants 100 nF real (audit)
 [part "Q3" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
   #["4" "OR1_G" "1" "V12" "2" "V12" "3" "V12" "5" "VSYS_OR"]]
-[cfp "C25" "22u 25V" C1210 "VSYS_OR" "GND"]
-[cfp "C26" "22u 25V" C1210 "VSYS_OR" "GND"]
+[cfp "C25" "22u 35V X5R" C1210 "VSYS_OR" "GND"]
+[cfp "C26" "22u 35V X5R" C1210 "VSYS_OR" "GND"]
 [flag "PF5" "VSYS_OR"]
 
 ;; ======================================================================= rails from VSYS_OR (9-12.6 V)
@@ -162,7 +162,7 @@
 [cfp "C850" "2.2u 10V X7R" C0603 "HOLD_CTR" "GND"]
 [c "C852" "470n 10V" "SYS_EN" "GND"]   ;; covers U23's first 2 ms, before TI guarantees its output (audit)
 [c "C851" "100n 25V" "HOLD_VDD" "GND"]
-;; U6, U7: LMR51440SDRRR (SLUSEP7), 38 V abs max, 36 V steady, 4 A; second source with the same pins: LMR51450SDRRR, 5 A. VREF 0.8 V. RT to GND = 1 MHz. Coil, capacitors, 22 pF + 1k from TI's table 9-1.
+;; U6, U7: LMR51440SDRRR (SLUSEP7), 38 V abs max, 36 V steady, 4 A; second source with the same pins: LMR51450SDRRR, 5 A. VREF 0.8 V. RT to GND = 1 MHz. Coil, capacitors, 22 pF + 1k from TI's table 9-1. XAL6030 so the coils stay over the peak limit of both chips, 7.5 and 9.6 A (TI 9.2.2.3, audit).
 ;; Loads at most 2.2 A (5 V) and about 3 A (M.2). EN: over 1.4 V on, under 0.8 V off. SYS_EN held low by U23.
 ;; Module supply (MODULE_FIT.md): VSYS_OR -> U24 -> L10 -> VMOD, 9-12.6 V. Orin NX/Nano only, no 5 V-only modules.
 ;; U24 TPS25983 (SLVSHH5C), circuit breaker. No reverse blocking FET on purpose: NVIDIA doesn't want reverse current blocked.
@@ -188,7 +188,7 @@
 [c "C939" "100n 16V" "EN_M2" "GND"]
 [r "R858" "182R 1%" "MOD_ILIM" "GND"]
 [r "R859" "1k 1%" "MOD_IMON" "GND"]
-[c "C853" "4.7n" "MOD_ITMR" "GND"]
+[c "C853" "4.7n 50V" "MOD_ITMR" "GND"]
 [c "C854" "10n 50V" "MOD_DVDT" "GND"]
 [cfp "C855" "1u 50V" C0603 "VSYS_OR" "GND"]   ;; at U24's IN
 [part "D20" "Device:D_Schottky" "40 V Schottky, under 0.8 V at the real short-circuit peak, hot (PN open)" "Diode_SMD:D_SMC" #["1" "VMOD_SW" "2" "GND"]]   ;; carries L10's current when U24 opens
@@ -207,7 +207,7 @@
 [r "R36" "1k" "+5V" "P5_FF"]
 [c "C40" "22p 50V C0G" "P5_FF" "P5_FB"]
 [c "C42" "100n 16V" "P5_BOOT" "P5_SW"]
-[part "L3" "Device:L" "3.3u XAL4030-332" "Inductor_SMD:L_Coilcraft_XAL4030-XXX"
+[part "L3" "Device:L" "3.3u XAL6030-332" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
   #["1" "P5_SW" "2" "+5V"]]
 [cfp "C43" "4.7u 50V X7R" C1206 "VSYS_OR" "GND"]
 [c "C41" "100n 50V X7R" "VSYS_OR" "GND"]
@@ -222,7 +222,7 @@
 [r "R46" "1k" "+3V3_M2" "M2_FF"]
 [c "C50" "22p 50V C0G" "M2_FF" "M2_FB"]
 [c "C52" "100n 16V" "M2_BOOT" "M2_SW"]
-[part "L4" "Device:L" "2.2u XAL4020-222" "Inductor_SMD:L_Coilcraft_XAL4020-XXX"
+[part "L4" "Device:L" "2.2u XAL6030-222" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
   #["1" "M2_SW" "2" "+3V3_M2"]]
 [cfp "C53" "4.7u 50V X7R" C1206 "VSYS_OR" "GND"]
 [c "C51" "100n 50V X7R" "VSYS_OR" "GND"]
@@ -250,8 +250,8 @@
 ;; +1V8 for the module-side IO of the translators, mute status, fan tach
 [part "U9" "Regulator_Linear:AP2112K-1.8" "AP2112K-1.8" "Package_TO_SOT_SMD:SOT-23-5"
   #["1" "+3V3" "3" "+3V3" "2" "GND" "5" "+1V8"]]
-[c "C63" "1u" "+3V3" "GND"]
-[c "C64" "1u" "+1V8" "GND"]
+[c "C63" "1u 10V" "+3V3" "GND"]
+[c "C64" "1u 10V" "+1V8" "GND"]
 
 ;; ======================================================================= head power: USB-C PD, charger, pack protector
 ;; USB-C sink, TPS25751D (SLVSH93A). AlwaysEnableSink boot (Table 8-6: ADCIN1 = 7 tie LDO_3V3, ADCIN2 = 5 tie
@@ -287,7 +287,7 @@
 ;; PPHV bulk 47 uF nominal (SLVSH93A 6.4)
 [cfp "C98" "22u 35V X5R" C1210 "VBUS_PD" "GND"]
 [cfp "C791" "22u 35V X5R" C1210 "VBUS_PD" "GND"]
-[c "C77" "100n" "+3V3" "GND"]
+[c "C77" "100n 16V" "+3V3" "GND"]
 [cfp "C99" "10u 6.3V" C0603 "+3V3" "GND"]
 [r "R60" "2.2k" "+3V3" "PD_SCL"]
 [r "R61" "2.2k" "+3V3" "PD_SDA"]
@@ -297,7 +297,7 @@
 [r "R65" "10k" "PD_3V3" "PDC_IRQ"]
 [part "U13" "Memory_EEPROM:24LC02" "24LC512 (64 KB PD patch, I2C 0x50)" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
   #["1" "GND" "2" "GND" "3" "GND" "4" "GND" "8" "PD_3V3" "5" "PDC_SDA" "6" "PDC_SCL" "7" "GND"]]
-[c "C78" "100n" "PD_3V3" "GND"]
+[c "C78" "100n 16V" "PD_3V3" "GND"]
 [flag "PF10" "VBUS_C"]
 [flag "PF11" "VBUS_PD"]
 
@@ -346,7 +346,7 @@
 [r "R993" "49.9k 1%" "CHG_PGTH_A" "CHG_PGTH"]   ;; PG high above about 10.4 V out
 [r "R849" "13k 1%" "CHG_PGTH" "GND"]
 [c "C840" "3.3n 50V" "CHG_DVDT" "GND"]   ;; about 0.6 V/ms
-[c "C841" "2.2n" "CHG_ITMR" "GND"]   ;; overcurrent blanking, about 1.8 ms
+[c "C841" "2.2n 50V" "CHG_ITMR" "GND"]   ;; overcurrent blanking, about 1.8 ms
 [cfp "C842" "1u 35V" C0603 "CHG_VIN" "GND"]
 [cfp "C843" "1u 35V" C0603 "CHG_SW" "GND"]
 [part "D18" "Device:D_Schottky" "B5819W" "Diode_SMD:D_SOD-123" #["1" "CHG_SW" "2" "GND"]]   ;; clamps OUT below GND at turn-off
@@ -364,13 +364,13 @@
   #["1" "GND" "2" "CHG_TOG" "3" "PACK_SEEN" "4" "GND" "5" "CHG_ALIVE" "6" "CHGT_CX" "7" "CHGT_RCX" "8" "+1V8"]]
 [r "R918" "130k 1%" "+1V8" "CHGT_RCX"]
 [c "C907" "470n 16V X7R 10%" "CHGT_RCX" "CHGT_CX"]
-[c "C908" "100n" "+1V8" "GND"]
+[c "C908" "100n 16V" "+1V8" "GND"]
 [r "R919" "100k" "CHG_TOG" "GND"]
 [r "R920" "100k" "CHG_ALIVE" "GND"]
 [r "R921" "100k" "CHG_ON_1V8" "GND"]
 [part "U35" "74xGxx:74LVC1G08" "SN74LVC1G08DCKR" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
   #["1" "CHG_ALIVE" "2" "CHG_ON_1V8" "3" "GND" "4" "CHG_FULL" "5" "+1V8"]]
-[c "C909" "100n" "+1V8" "GND"]
+[c "C909" "100n 16V" "+1V8" "GND"]
 ;; Wake current: 12 to 20 mA from CHG_VIN. R914 can stand a shorted charge line for good, 0.41 W at 20 V. D32 stops current back from the pack.
 [r "R913" "1k DNP" "CHG_ALIVE" "WAKE_G"]
 [r "R922" "100k" "WAKE_G" "GND"]
@@ -392,10 +392,11 @@
 ;; pack VBAT -> VSYS_OR ideal diode
 [part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "Package_TO_SOT_SMD:SOT-23-6"
   #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "U15_EN" "1" "OR2_CAP" "2" "GND"]]
-;; Start test of Q15 (tools/latch_rules.rs, Start::Pack): TEST_HOT2 high turns U15 off through Q62 and loads VSYS_OR with R995, 2.7 mA. A good Q15 then drops 0.35 to 0.7 V in its body diode, a shorted one nothing.
+;; Start test of Q15 (tools/latch_rules.rs, Start::Pack): TEST_HOT2 high turns U15 off through Q62 and loads VSYS_OR with R995 + R998, 2.8 mA. A good Q15 then drops 0.35 to 0.7 V in its body diode, a shorted one nothing.
 ;; EN comes from VSYS_OR, not VBAT: a pack plugged in fills VSYS_OR through the body diode, that turns U15 on. So there is no path from VSYS_OR's 26 V to the pack. EN takes 65 V. Q62 stuck on: Q15 stays off, the test sees that too.
-[r "R995" "4.7k 1%" "VSYS_OR" "U15_EN"]
-[part "Q62" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT2" "2" "GND" "3" "U15_EN"]]
+[r "R995" "2.2k 1%" "VSYS_OR" "U15_EN_A"]   ;; pair: one shorted gives 5.7 mA through Q62, not a short of VSYS_OR (audit)
+[r "R998" "2.2k 1%" "U15_EN_A" "U15_EN"]
+[part "Q62" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V: sees the 12 V rail" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT2" "2" "GND" "3" "U15_EN"]]
 ;; Q15: a start without the pack's precharge sends up to 202 A through its body diode (multisim, hart). TI allows this one 400 A pulsed; the CSD17578Q5A before it 132 A.
 ;; 40 V because VSYS_OR reaches 26.0 V when Q1 or U3 shorts (tools/v12_fault_model.rs), and with the pack out all of it is across Q15. Gate 11.4 nF at most: C790 has to be 114 nF or more.
 [part "Q15" "Transistor_FET:CSD17578Q5A" "CSD18510Q5B 40V 1 mR" "nxhat:Texas_Q5B_SON-8_5x6mm"
@@ -411,8 +412,8 @@
 [r "R111" "1k" "MUTE_SW" "MUTE_STATUS"]
 [part "U20" "nxhat:TPS22918" "TPS22918DBVR" "Package_TO_SOT_SMD:SOT-23-6"
   #["1" "+5V" "3" "MIC_ON" "2" "GND" "6" "MIC_5V" "5" "MIC_5V"]]
-[c "C110" "1u" "+5V" "GND"]
-[cfp "C111" "1u" C0402 "MIC_5V" "GND"]
+[c "C110" "1u 10V" "+5V" "GND"]
+[cfp "C111" "1u 10V" C0402 "MIC_5V" "GND"]
 [part "J20" "Connector_Generic:Conn_01x04" "XVF3800 mic array USB (5V D- D+ GND)" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
   #["1" "MIC_5V" "2" "XVF_DN" "3" "XVF_DP" "4" "GND"]]
 
@@ -423,7 +424,7 @@
     "9" "SPKL_P" "10" "SPKL_N"]]
 [r "R112" "100k" "+5V" "AMPL_SD"]
 [cfp "C112" "10u 10V" C0603 "+5V" "GND"]
-[c "C113" "100n" "+5V" "GND"]
+[c "C113" "100n 16V" "+5V" "GND"]
 [part "J21" "Connector_Generic:Conn_01x04" "speakers L+R (L+ L- R+ R-), GH 1 A/pin: 2x 3 W into 4 R = 0.87 A rms" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
   #["1" "SPKL_P" "2" "SPKL_N" "3" "SPKR_P" "4" "SPKR_N"]]
 [part "U22" "Audio:MAX98357A" "MAX98357AETE+ (right)" "Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm"
@@ -431,7 +432,7 @@
     "9" "SPKR_P" "10" "SPKR_N"]]
 [r "R113" "300k" "+5V" "AMPR_SD"]
 [cfp "C114" "10u 10V" C0603 "+5V" "GND"]
-[c "C115" "100n" "+5V" "GND"]
+[c "C115" "100n 16V" "+5V" "GND"]
 ;; ======================================================================= common peripherals
 ;; fan: 4-pin PWM. Module PWM is 1.8 V push-pull, the fan pulls PWM up to 5 V inside: FDV301N open drain
 ;; (inverted; software inverts). Tach is open collector -> 10k to +1V8.
@@ -452,10 +453,10 @@
     "13" "HUB_OCS" "17" "HUB_OCS" "19" "HUB_OCS" "21" "HUB_OCS"]]
 [r "R130" "10k" "+3V3" "HUB_VBUSDET"]
 [r "R131" "10k" "+3V3" "HUB_RST"]
-[c "C130" "100n" "HUB_RST" "GND"]
+[c "C130" "100n 16V" "HUB_RST" "GND"]
 [r "R132" "12k 1%" "HUB_RBIAS" "GND"]
-[c "C131" "100n" "HUB_PLL" "GND"]   ;; Microchip DS00001692C: 0.1 uF at most here and on C132 (audit)
-[c "C132" "100n" "HUB_CR" "GND"]
+[c "C131" "100n 16V" "HUB_PLL" "GND"]   ;; Microchip DS00001692C: 0.1 uF at most here and on C132 (audit)
+[c "C132" "100n 16V" "HUB_CR" "GND"]
 [r "R133" "10k" "HUB_CFG0" "GND"]
 [r "R134" "10k" "HUB_CFG1" "GND"]
 [r "R135" "10k" "HUB_CFG2" "GND"]
@@ -464,11 +465,11 @@
 ;; Y30/C133/C134: 18 pF crystal with 18p caps matches the Microchip EVB-USB2514B BOM (datasheet C = 2(CL-C0)-Cs with Cs incl. the XTAL pin)
 [part "Y30" "Device:Crystal_GND24" "24MHz 18pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
   #["1" "HUB_XI" "3" "HUB_XO" "2" "GND" "4" "GND"]]
-[c "C133" "18p" "HUB_XI" "GND"]
-[c "C134" "18p" "HUB_XO" "GND"]
-[c "C135" "100n" "+3V3" "GND"]
-[c "C136" "100n" "+3V3" "GND"]
-[cfp "C137" "4.7u" C0603 "+3V3" "GND"]
+[c "C133" "18p 50V" "HUB_XI" "GND"]
+[c "C134" "18p 50V" "HUB_XO" "GND"]
+[c "C135" "100n 16V" "+3V3" "GND"]
+[c "C136" "100n 16V" "+3V3" "GND"]
+[cfp "C137" "4.7u 10V" C0603 "+3V3" "GND"]
 
 ;; M.2 M-key 2242, PCIe x4 (PCIE0). Module TX -> 220n -> M.2 PER (card RX); M.2 PET -> module RX.
 [part "J31" "Connector:Bus_M.2_Socket_M" "M.2 M-key 2230 NVMe" "nxhat:M2_M_Key_2230"
@@ -479,18 +480,18 @@
     "2" "+3V3_M2" "4" "+3V3_M2" "12" "+3V3_M2" "14" "+3V3_M2" "16" "+3V3_M2" "18" "+3V3_M2" "70" "+3V3_M2" "72" "+3V3_M2" "74" "+3V3_M2"
     "1" "GND" "3" "GND" "9" "GND" "15" "GND" "21" "GND" "27" "GND" "33" "GND" "39" "GND" "45" "GND" "51" "GND" "57" "GND"
     "71" "GND" "73" "GND" "75" "GND" "69" "GND"]]
-[c "C140" "220n" "PCIE_TX0_N" "PCIE_TXC0_N"]
-[c "C141" "220n" "PCIE_TX0_P" "PCIE_TXC0_P"]
-[c "C142" "220n" "PCIE_TX1_N" "PCIE_TXC1_N"]
-[c "C143" "220n" "PCIE_TX1_P" "PCIE_TXC1_P"]
-[c "C144" "220n" "PCIE_TX2_N" "PCIE_TXC2_N"]
-[c "C145" "220n" "PCIE_TX2_P" "PCIE_TXC2_P"]
-[c "C146" "220n" "PCIE_TX3_N" "PCIE_TXC3_N"]
-[c "C147" "220n" "PCIE_TX3_P" "PCIE_TXC3_P"]
+[c "C140" "220n 16V" "PCIE_TX0_N" "PCIE_TXC0_N"]
+[c "C141" "220n 16V" "PCIE_TX0_P" "PCIE_TXC0_P"]
+[c "C142" "220n 16V" "PCIE_TX1_N" "PCIE_TXC1_N"]
+[c "C143" "220n 16V" "PCIE_TX1_P" "PCIE_TXC1_P"]
+[c "C144" "220n 16V" "PCIE_TX2_N" "PCIE_TXC2_N"]
+[c "C145" "220n 16V" "PCIE_TX2_P" "PCIE_TXC2_P"]
+[c "C146" "220n 16V" "PCIE_TX3_N" "PCIE_TXC3_N"]
+[c "C147" "220n 16V" "PCIE_TX3_P" "PCIE_TXC3_P"]
 [r "R140" "10k" "+3V3_M2" "PCIE_CLKREQ"]
 [r "R141" "10k" "+3V3_M2" "PCIE_WAKE"]
 [cfp "C148" "22u 6.3V" C0805 "+3V3_M2" "GND"]
-[c "C149" "100n" "+3V3_M2" "GND"]
+[c "C149" "100n 16V" "+3V3_M2" "GND"]
 
 ;; @display (pro / max only: DNP on mini, the RK1 drives DP only, RK1_CHECK.md)
 ;; debug console: RK3588 UART2_M0 (kore: PMUIO2 3.3 V; ROM/U-Boot/kernel console) on SO-DIMM 236 TX / 238 RX
@@ -507,10 +508,10 @@
     "52" "PCIE1_RST" "53" "PCIE1_CLKREQ" "55" "PCIE_WAKE" "56" "WIFI_WDIS1" "54" "WIFI_WDIS2"
     "2" "+3V3_M2" "4" "+3V3_M2" "72" "+3V3_M2" "74" "+3V3_M2"
     "1" "GND" "7" "GND" "18" "GND" "33" "GND" "39" "GND" "45" "GND" "51" "GND" "57" "GND" "63" "GND" "69" "GND" "75" "GND"]]
-[c "C700" "220n" "PCIE1_TX_P" "PCIE1_TXC_P"]
-[c "C701" "220n" "PCIE1_TX_N" "PCIE1_TXC_N"]
-[cfp "C702" "22u" C0805 "+3V3_M2" "GND"]
-[c "C703" "100n" "+3V3_M2" "GND"]
+[c "C700" "220n 16V" "PCIE1_TX_P" "PCIE1_TXC_P"]
+[c "C701" "220n 16V" "PCIE1_TX_N" "PCIE1_TXC_N"]
+[cfp "C702" "22u 10V" C0805 "+3V3_M2" "GND"]
+[c "C703" "100n 16V" "+3V3_M2" "GND"]
 [r "R701" "10k" "+3V3_M2" "WIFI_WDIS1"]   ;; radios on
 [r "R702" "10k" "+3V3_M2" "WIFI_WDIS2"]
 
@@ -526,24 +527,24 @@
 ;; IMU between the eyes: ISM330DHCX, INT1 (data ready) -> module GPIO02 through the level shifter below.
 [part "U701" "Sensor_Motion:ISM330DHCX" "ISM330DHCX" "Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y"
   #["13" "PD_SCL" "14" "PD_SDA" "1" "IMU_SA0" "12" "+3V3" "4" "IMU_INT" "8" "+3V3" "5" "+3V3" "6" "GND" "7" "GND" "2" "GND" "3" "GND"]]   ;; SDx, SCx to GND, not open (ST, audit)
-[c "C704" "100n" "+3V3" "GND"]
+[c "C704" "100n 16V" "+3V3" "GND"]
 [r "R703" "10k" "IMU_SA0" "GND"]   ;; SA0 low = 0x6A
-[c "C705" "100n" "+3V3" "GND"]
+[c "C705" "100n 16V" "+3V3" "GND"]
 ;; ambient light, top edge
 [part "U702" "Sensor_Optical:LTR-303ALS-01" "LTR-303ALS-01" "OptoDevice:Lite-On_LTR-303ALS-01"
   #["4" "PD_SCL" "6" "PD_SDA" "1" "+3V3" "3" "GND" "5" "ALS_INT"]]
-[c "C706" "1u" "+3V3" "GND"]
+[c "C706" "1u 10V" "+3V3" "GND"]
 [r "R700" "10k" "+3V3" "ALS_INT"]
 ;; board ID (SN, revision, calibration)
 [part "U703" "Memory_EEPROM:24LC02" "24AA02 board ID" "Package_SO:TSSOP-8_4.4x3mm_P0.65mm"
   #["1" "GND" "2" "GND" "3" "GND" "4" "GND" "5" "PD_SDA" "6" "PD_SCL" "7" "GND" "8" "+3V3"]]
-[c "C707" "100n" "+3V3" "GND"]
+[c "C707" "100n 16V" "+3V3" "GND"]
 ;; 3V3 -> 1V8 for the sensor interrupts (module GPIOs are 1.8 V CMOS)
 [part "U704" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 IMU INT 3V3->1V8" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
   #["1" "+3V3" "2" "IMU_INT" "3" "GND" "4" "IMU_INT_1V8" "5" "+1V8"]]
 [part "U705" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 ALS INT 3V3->1V8" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
   #["1" "+3V3" "2" "ALS_INT" "3" "GND" "4" "ALS_INT_1V8" "5" "+1V8"]]
-[c "C708" "100n" "+1V8" "GND"]
+[c "C708" "100n 16V" "+1V8" "GND"]
 
 
 ;; ======================================================================= neck: chuk mount (Cam 2026-12-18)
@@ -577,13 +578,13 @@
 [part "R903" "Device:R" "59k 1%" R0805 #["1" "V48F" "2" "SW_UV_A"]]
 [part "R988" "Device:R" "59k 1%" R0805 #["1" "SW_UV_A" "2" "SW_UV"]]
 [r "R904" "10.2k 1%" "SW_UV" "GND"]
-[c "C902" "10n" "SW_UV" "GND"]
+[c "C902" "10n 50V" "SW_UV" "GND"]
 [part "R905" "Device:R" "49.9k 1%" R0805 #["1" "V48F" "2" "SW_OV_A"]]   ;; two in series: one shorted reads as over-voltage, 4.0 V at 54 V, and switches off (audit). R906 open still puts 48 V through 100k on a 7 V pin
 [part "R987" "Device:R" "49.9k 1%" R0805 #["1" "SW_OV_A" "2" "SW_OV"]]
 [r "R906" "4.02k 1%" "SW_OV" "GND"]
-[c "C903" "22n" "SW_OV" "GND"]
+[c "C903" "22n 50V" "SW_OV" "GND"]
 [r "R907" "53.6k 1%" "SW_PWR" "GND"]
-[c "C904" "10n C0G" "SW_TMR" "GND"]
+[c "C904" "10n 50V C0G" "SW_TMR" "GND"]
 ;; Slow start by gate slope, LM5069 figure 27: C905 charges through D29 and is emptied by Q48, so it doesn't slow the turn-off.
 [part "D29" "Device:D" "BAV21W, 200 V" D123 #["1" "SW_DV" "2" "SW_G"]]
 [cfp "C905" "10n 200V X7R" C0805 "SW_DV" "GND"]
@@ -594,7 +595,7 @@
 ;; CHUK_EN high = Q45 on = Q46 off = UVLO free. Open wire = off. Q46's gate: 3.3 V at 48 V, 6.2 V at 89 V.
 [r "R805" "10k 1%" "CHUK_EN" "SW_EN"]
 [r "R806" "47k 1%" "SW_EN" "GND"]
-[c "C809" "22n X7R" "SW_EN" "GND"]
+[c "C809" "22n 50V X7R" "SW_EN" "GND"]
 [part "Q45" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_EN" "2" "SW_RUN" "3" "SW_OFF"]]
 [part "Q53" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "RUN_OK" "2" "GND" "3" "SW_RUN"]]   ;; no RUN_OK = Q46 on = 48 V switch off
 [part "R910" "Device:R" "499k 1%" R0805 #["1" "V48F" "2" "SW_OFF_A"]]
@@ -606,19 +607,19 @@
 [part "U801" "Interface_CAN_LIN:MCP2562-E-SN" "TCAN1042HGVDR" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
   #["1" "CAN_TX_3V3" "4" "CAN_RX_3V3" "5" "+3V3" "8" "CAN_STBY" "3" "+5V" "2" "GND" "7" "CANH" "6" "CANL"]]
 [r "R833" "10k" "CAN_STBY" "GND"]
-[c "C806" "100n" "+5V" "GND"]
-[c "C807" "100n" "+3V3" "GND"]
+[c "C806" "100n 16V" "+5V" "GND"]
+[c "C807" "100n 16V" "+3V3" "GND"]
 ;; TCAN1042HGV (SLLSES7D): +/-70 V bus fault, because the bus can reach 60 V and GND can open. Same pinout as the MCP2562FD.
 ;; Its VIO needs 3 V or more, so TXD and RXD go through 1.8 <-> 3.3 V translators.
 [part "U802" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 CAN TX 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
   #["1" "+1V8" "2" "CAN_TX" "3" "GND" "4" "CAN_TX_3V3" "5" "+3V3"]]
 [part "U803" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 CAN RX 3V3->1V8" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
   #["1" "+3V3" "2" "CAN_RX_3V3" "3" "GND" "4" "CAN_RX" "5" "+1V8"]]
-[c "C801" "100n" "+1V8" "GND"]
-[c "C802" "100n" "+3V3" "GND"]
+[c "C801" "100n 16V" "+1V8" "GND"]
+[c "C802" "100n 16V" "+3V3" "GND"]
 [r "R834" "60.4R 1%" "CANH" "CAN_SPLIT"]
 [r "R835" "60.4R 1%" "CAN_SPLIT" "CANL"]
-[c "C808" "4.7n" "CAN_SPLIT" "GND"]
+[c "C808" "4.7n 100V" "CAN_SPLIT" "GND"]
 ;; Latch supply LATCH_3V (SAFETY_LATCH.md): stays up when the converters are latched off. Two small regulators, joined by D22; either one is enough.
 ;; U26 TPS7A4001 (SBVS162), 7-100 V, 105 V abs max, from V48F, behind the clamps and before the switch; R882/C886 filter the short spike. 1.173 x (1 + 23.7k/11.5k) = 3.59 V.
 ;; FB divider 102 uA: TI wants 10 uA or more for stability with no load, the rest is for D25.
@@ -648,15 +649,15 @@
 ;; D22 BAV70, silicon for low leakage: C890 has to hold the latch's memory with no supply. About 2.8-3.1 V after the diode.
 [part "D22" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "L48_OUT" "2" "LBAT_OUT" "3" "LATCH_3V"]]
 [cfp "C890" "100u 6.3V X5R" C1210 "LATCH_3V" "GND"]
-[c "C891" "100n" "LATCH_3V" "GND"]
+[c "C891" "100n 16V" "LATCH_3V" "GND"]
 ;; Temperature cut (SAFETY_LATCH.md). Its own diode D23 from the same two regulators: 25-75 uA would empty the latch's C890 in a few seconds.
 ;; TEMP_OK high = cool. No supply, sensor open or shorted = low = off. TH1 sits by the fan. Trips 58.7-61.5 C, releases 48-50.5 C.
 [part "D23" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "L48_OUT" "2" "LBAT_OUT" "3" "TEMP_3V"]]
 [cfp "C892" "1u 16V" C0603 "TEMP_3V" "GND"]
-[c "C893" "100n" "TEMP_3V" "GND"]
+[c "C893" "100n 16V" "TEMP_3V" "GND"]
 [r "R887" "33.2k 0.1%" "TEMP_3V" "TSENS"]
 [part "TH1" "Device:Thermistor_NTC" "100k 1%, B25/50 4250K 1%" R0402 #["1" "TSENS" "2" "GND"]]
-[c "C894" "100n" "TSENS" "GND"]
+[c "C894" "100n 16V" "TSENS" "GND"]
 ;; one divider: 0.980 (open sensor) and 0.458 (60 C)
 [r "R888" "4.32k 1%" "TEMP_3V" "TREF_OPEN"]
 ;; R889 and R891 are doubled: one alone open would make the cut read "cool" for good. Now it moves to 82 C or 65 C, and U36 stops the head first.
@@ -666,7 +667,7 @@
 [r "R891" "931k 1%" "TSENS" "TSENS_H"]
 [r "R961" "931k 1%" "TSENS" "TSENS_H"]
 [r "R892" "4.75M 1%" "TEMP_OK" "TSENS_H"]   ;; hysteresis, 10 C
-[c "C895" "100p" "TSENS_H" "GND"]
+[c "C895" "100p 50V" "TSENS_H" "GND"]
 [part "U28" "Comparator:LM393" "TLV7042DGKR temperature cut" "Package_SO:VSSOP-8_3x3mm_P0.65mm"
   #["8" "TEMP_3V" "4" "GND" "3" "TSENS_H" "2" "TREF_HOT" "1" "TEMP_OK" "5" "TREF_OPEN" "6" "TSENS" "7" "TEMP_OK"]]
 [r "R893" "4.7k" "TEMP_3V" "TEMP_OK"]   ;; feeds two gate dividers, 100k together
@@ -675,8 +676,8 @@
 ;; The latch's "run" (SAFETY_LATCH.md): RUN_WAVE has to be a square wave of 0.3 to 1 kHz from LATCH_3V. C911 and D34 pump it into C912, R932 and C913 stop anything over about 10 kHz. RUN_OK reaches about 1.8 V
 ;; and falls within about 0.2 s once the wave stops. A single edge gives 0.35 V at most, too little for Q52 and Q53. Latch chip blank, missing, hung or stuck: off.
 [r "R932" "1k" "RUN_WAVE" "RUN_LP"]   ;; stiffer (audit): 5 uA of hot leakage in D34 costs 0.08 V at 500 Hz, was 0.39. Pin PA6 gives up to 2.7 mA
-[c "C913" "100n X7R" "RUN_LP" "GND"]
-[c "C911" "100n X7R" "RUN_LP" "RUN_PUMP"]
+[c "C913" "100n 16V X7R" "RUN_LP" "GND"]
+[c "C911" "100n 16V X7R" "RUN_LP" "RUN_PUMP"]
 [part "D34" "Diode:BAT54S" "BAT54S" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "RUN_OK" "3" "RUN_PUMP"]]
 [cfp "C912" "1u 16V X7R" C0603 "RUN_OK" "GND"]
 [r "R930" "220k" "RUN_OK" "GND"]
@@ -710,38 +711,38 @@
 [part "U36" "nxhat:MSPM0L1306DGS20" "MSPM0L1306SDGS20R" "Package_SO:Texas_DGS0020A_TSSOP-20_3x5.1mm_P0.5mm"
   #["1" "L_VBAT" "2" "L_V48" "3" "L_VCORE" "4" "LATCH_TX" "5" "L_NRST" "6" "LATCH_3V" "7" "GND" "8" "TEST_HOT1" "9" "L_FAN" "10" "RUN_WAVE" "11" "LATCH_EN2"
     "12" "L_VSYS" "13" "L_VMOD" "14" "L_TS2" "15" "L_SWDIO" "16" "L_SWCLK" "17" "L_TS1" "18" "TEST_HOT2" "19" "L_SDREQ" "20" "L_SYSPU"]]
-[c "C914" "100n" "LATCH_3V" "GND"]
+[c "C914" "100n 16V" "LATCH_3V" "GND"]
 [cfp "C923" "10u 10V X7R" C0805 "LATCH_3V" "GND"]   ;; within a few mm of U36 with C914 and C915; C890 may sit further away
 [c "C915" "470n 16V X7R" "L_VCORE" "GND"]
 [r "R934" "47k" "LATCH_3V" "L_NRST"]
-[c "C916" "10n" "L_NRST" "GND"]
+[c "C916" "10n 50V" "L_NRST" "GND"]
 ;; Second temperature sensor TH2, read only by U36, at another spot than TH1 (between the module socket and the SSD). Hot = high, open = 0 V, both stop the head.
 ;; R935 also holds PA18 low at reset, which keeps a programmed chip out of its bootloader up to about 80 C. In the bootloader the head is off.
 [part "TH2" "Device:Thermistor_NTC" "100k 1%, B25/50 4250K 1%" R0402 #["1" "TEMP_3V" "2" "L_TS2"]]
 [r "R935" "4.7k 1%" "L_TS2" "GND"]
-[c "C921" "100n" "L_TS2" "GND"]
+[c "C921" "100n 16V" "L_TS2" "GND"]
 [r "R942" "10k" "+1V8" "LATCH_TX"]   ;; PA0 is open drain, so nothing feeds an unpowered module
 ;; Analog inputs, each 1M over its lower resistor: 48 V reads 1.66 V at 51.6 V and 3.2 V at 100 V, the others 2.1 V at 12.6 V. The chip measures against its own reference.
 [part "R943" "Device:R" "499k 1%" R0805 #["1" "V48F" "2" "L_V48_A"]]
 [part "R990" "Device:R" "499k 1%" R0805 #["1" "L_V48_A" "2" "L_V48"]]
 [r "R944" "33.2k 1%" "L_V48" "GND"]
-[c "C917" "10n" "L_V48" "GND"]
+[c "C917" "10n 50V" "L_V48" "GND"]
 [r "R945" "1M 1%" "VBAT" "L_VBAT"]
 [r "R946" "200k 1%" "L_VBAT" "GND"]
-[c "C918" "10n" "L_VBAT" "GND"]
+[c "C918" "10n 50V" "L_VBAT" "GND"]
 [r "R947" "1M 1%" "VSYS_OR" "L_VSYS"]
 [r "R948" "200k 1%" "L_VSYS" "GND"]
-[c "C919" "10n" "L_VSYS" "GND"]
+[c "C919" "10n 50V" "L_VSYS" "GND"]
 [r "R949" "1M 1%" "VMOD" "L_VMOD"]
 [r "R950" "430k 1%" "L_VMOD" "GND"]   ;; digital input: high for sure over 7.2 V, low under 2.8 V. At 12.6 V the pin clamps, under 10 uA
-[c "C920" "10n" "L_VMOD" "GND"]
+[c "C920" "10n 50V" "L_VMOD" "GND"]
 [r "R951" "1M 1%" "SYS_PU" "L_SYSPU"]   ;; start test of Q40 and Q54. No capacitor: it has to be read within 1 ms
 [r "R952" "200k 1%" "L_SYSPU" "GND"]   ;; measured, so leakage and a half-shorted FET can be told apart: fault over a quarter of VSYS_OR (audit)
 [r "R953" "1M 1%" "SHUTDOWN_REQ" "L_SDREQ"]   ;; pulled up to VMOD inside the module, low = request. Counts only while VMOD is good
 [r "R954" "200k 1%" "L_SDREQ" "GND"]
 [r "R962" "100k DNP" "VMOD" "SHUTDOWN_REQ"]   ;; only if the module turns out to have no pull-up of its own (NVIDIA DG-10931-001 says it has)
 [r "R955" "470k" "TSENS" "L_TS1"]   ;; TH1 as U36 sees it. The pin may leak 100 nA (audit): with 1M the chip could act before the comparator. A wrongly driven pin moves the cut to 58-61 C
-[c "C922" "10n" "L_TS1" "GND"]
+[c "C922" "10n 50V" "L_TS1" "GND"]
 [r "R956" "100k 1%" "FAN_DEAD" "L_FAN"]
 [r "R957" "130k 1%" "L_FAN" "GND"]   ;; 5.25 V gives 2.97 V
 [part "TP1" "Connector:TestPoint" "SWDIO" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "L_SWDIO"]]
@@ -755,7 +756,7 @@
 ;; Not complete without the latch: SYS_EN low takes +5V away, so after about a second it would start again. The latch's RUN keeps it off.
 [part "Q43" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "FAN_TACH" "2" "GND" "3" "TACH_INV"]]
 [r "R896" "10k" "+5V" "TACH_INV"]
-[cfp "C896" "15n C0G 5%" C0603 "TACH_INV" "TACH_AC"]
+[cfp "C896" "15n 50V C0G 5%" C0603 "TACH_INV" "TACH_AC"]
 [part "D26" "Diode:BAV99" "BAV99, low leakage when hot" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "TACH_DC" "3" "TACH_AC"]]
 [r "R897" "1M 1%" "TACH_DC" "GND"]
 [cfp "C900" "470n 16V X7R" C0603 "TACH_DC" "GND"]
@@ -770,7 +771,7 @@
 [r "R899" "100k 1%" "FT_X" "FT_IN"]
 [r "R900" "24.3k 1%" "FT_R" "FT_X"]
 [cfp "C897" "100n 50V C0G 5%" C1206 "FT_C" "FT_X"]
-[c "C898" "100n" "+5V" "GND"]
+[c "C898" "100n 16V" "+5V" "GND"]
 [r "R901" "1M" "FAN_DEAD" "FAN_CUT"]
 [cfp "C899" "1u 16V" C0603 "FAN_CUT" "GND"]
 [part "Q42" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "FAN_CUT" "2" "GND" "3" "SYS_EN"]]
@@ -787,7 +788,7 @@
   #["1" "GND" "2" "ESTOP_TOG" "3" "+1V8" "4" "GND" "5" "ESTOP_RUN_1V8" "6" "ESTOP_CX" "7" "ESTOP_RCX" "8" "+1V8"]]
 [r "R872" "130k 1%" "+1V8" "ESTOP_RCX"]
 [c "C884" "470n 16V X7R 10%" "ESTOP_RCX" "ESTOP_CX"]
-[c "C885" "100n" "+1V8" "GND"]
+[c "C885" "100n 16V" "+1V8" "GND"]
 [r "R873" "100k" "ESTOP_TOG" "GND"]
 ;; Heartbeat chip U37, ST STM32G0B1KB (DS13560). Rules, start test and pins: SAFETY_LATCH.md, tools/heartbeat_rules.rs.
 ;; 3.3 V, not 1.8 V: its lowest reset level is 1.60-1.69 V and +1V8 can fall to 1.77 V. On 3.3 V its brown-out reset sits at 2.7-2.9 V.
@@ -795,16 +796,16 @@
 [part "U37" "MCU_ST_STM32G0:STM32G0B1KBUx" "STM32G0B1KBU6" "Package_DFN_QFN:QFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm"
   #["4" "+3V3" "5" "GND" "33" "GND" "6" "HB_NRST" "24" "HB_SWDIO" "25" "HB_SWCLK" "2" "HB_CLK" "1" "HB_CTX" "32" "HB_CRX" "29" "HB_STBY"
     "18" "HB_RUN" "7" "HB_ESTOP" "8" "HB_TOG" "16" "HB_48V" "17" "HB_VMOD" "26" "HB_COUNT" "15" "HB_LATCH" "28" "HB_LED"]]
-[c "C924" "100n" "+3V3" "GND"]
+[c "C924" "100n 16V" "+3V3" "GND"]
 [cfp "C925" "4.7u 10V X7R" C0603 "+3V3" "GND"]   ;; close to U37 (ST figure 15). +3V3 may take about 5 uF more, see L5: now used up
-[c "C926" "100n" "HB_NRST" "GND"]
+[c "C926" "100n 16V" "HB_NRST" "GND"]
 [part "TP6" "Connector:TestPoint" "SWDIO" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "HB_SWDIO"]]
 [part "TP7" "Connector:TestPoint" "SWCLK" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "HB_SWCLK"]]
 [part "TP8" "Connector:TestPoint" "NRST" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "HB_NRST"]]
 ;; Clock for CAN: the 32-pin chip has no crystal oscillator, and its own clock is +-1 %. Land pattern to be compared with ECS's drawing.
 [part "Y37" "Oscillator:ECS-2520MV-xxx-xx" "ECS-2016MV-240-BN-TR3 24 MHz 50 ppm" "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm"
   #["1" "+3V3" "2" "GND" "3" "HB_CLK_S" "4" "+3V3"]]
-[c "C927" "100n" "+3V3" "GND"]
+[c "C927" "100n 16V" "+3V3" "GND"]
 [r "R964" "33R" "HB_CLK_S" "HB_CLK"]
 ;; Second ESTOP switch. HB_RUN high = run. The torso pulls ESTOP up, high = stop.
 [part "Q59" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "HB_RUN_G" "2" "GND" "3" "ESTOP_LOW"]]
@@ -819,29 +820,29 @@
 ;; D35 is a silicon diode for its low leakage: a BAT54S could pull the pin down through 470k when hot.
 [r "R965" "470k 1%" "ESTOP" "HB_ESTOP"]
 [part "D35" "Diode:BAT54S" "BAV199" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "+3V3" "3" "HB_ESTOP"]]
-[c "C928" "100p" "HB_ESTOP" "GND"]   ;; 0.05 ms, the start test reads a low within 2 ms
+[c "C928" "100p 50V" "HB_ESTOP" "GND"]   ;; 0.05 ms, the start test reads a low within 2 ms
 ;; 1.8 V signals that change slowly are measured, so they need no level shifter
 [r "R966" "10k" "ESTOP_TOG" "HB_TOG"]
 [r "R967" "10k" "DOCK_OFF" "HB_48V"]   ;; low = 48 V good
 [r "R968" "499k 1%" "VMOD" "HB_VMOD_A"]
 [r "R996" "499k 1%" "HB_VMOD_A" "HB_VMOD"]   ;; R968 and R819 are pairs: one shorted must not lift +3V3 or +1V8 (audit)
 [r "R969" "200k 1%" "HB_VMOD" "GND"]
-[c "C929" "10n" "HB_VMOD" "GND"]
+[c "C929" "10n 50V" "HB_VMOD" "GND"]
 ;; The control loop's counter, module UART1 transmit (pin 203), and the latch chip's report. Both one way, idle high.
 [part "U38" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 counter 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
   #["1" "+1V8" "2" "HB_COUNT_1V8" "3" "GND" "4" "HB_COUNT" "5" "+3V3"]]
 [part "U39" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 latch report 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
   #["1" "+1V8" "2" "LATCH_TX" "3" "GND" "4" "HB_LATCH" "5" "+3V3"]]
 [r "R970" "100k" "+1V8" "HB_COUNT_1V8"]
-[c "C930" "100n" "+1V8" "GND"]
-[c "C931" "100n" "+3V3" "GND"]
+[c "C930" "100n 16V" "+1V8" "GND"]
+[c "C931" "100n 16V" "+3V3" "GND"]
 ;; Own CAN transceiver on the same neck pair as U801, close to it. No second termination.
 [part "U40" "Interface_CAN_LIN:MCP2562-E-SN" "TCAN1042HGVDR" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
   #["1" "HB_CTX" "4" "HB_CRX" "5" "+3V3" "8" "HB_STBY" "3" "+5V" "2" "GND" "7" "CANH" "6" "CANL"]]
 [r "R971" "10k" "HB_STBY" "GND"]
 [r "R972" "100k" "+3V3" "HB_CTX"]   ;; quiet while the chip is blank or in reset
-[c "C932" "100n" "+5V" "GND"]
-[c "C933" "100n" "+3V3" "GND"]
+[c "C932" "100n 16V" "+5V" "GND"]
+[c "C933" "100n 16V" "+3V3" "GND"]
 [part "D36" "Device:LED" "green, heartbeat" "LED_SMD:LED_0603_1608Metric" #["1" "GND" "2" "HB_LED_A"]]
 [r "R973" "1k" "HB_LED" "HB_LED_A"]
 ;; 100BASE-T1 neck link: hub DN3 -> LAN7801 USB-Ethernet (DS00002123F; Linux lan78xx) -> RGMII 3.3 V ->
@@ -857,24 +858,24 @@
     "3" "+3V3" "7" "+3V3" "11" "+3V3" "18" "+3V3" "27" "+3V3" "48" "+3V3" "51" "+3V3" "50" "+3V3" "64" "+3V3" "21" "+3V3"
     "63" "LAN_V25" "20" "LAN_SW" "22" "+1V2_LAN" "28" "+1V2_LAN" "54" "+1V2_LAN" "37" "+1V2_LAN" "42" "+1V2_LAN" "62" "+1V2_LAN" "65" "GND"]]
 [r "R860" "10k" "+3V3" "LAN_RST"]
-[c "C860" "100n" "LAN_RST" "GND"]
+[c "C860" "100n 16V" "LAN_RST" "GND"]
 [r "R861" "12k 1%" "LAN_RBIAS" "GND"]
 [r "R862" "2k 1%" "LAN_REXT" "GND"]
-[c "C861" "1u" "LAN_RFILT" "GND"]
-[c "C862" "1u" "LAN_V25" "GND"]
+[c "C861" "1u 10V" "LAN_RFILT" "GND"]
+[c "C862" "1u 10V" "LAN_V25" "GND"]
 [r "R863" "10k" "LAN_CLK125" "GND"]
 [part "L850" "Device:L" "3.3u 1A (LAN7801 switcher)" "Inductor_SMD:L_0805_2012Metric" #["1" "LAN_SW" "2" "+1V2_LAN"]]
-[cfp "C863" "10u" C0603 "+1V2_LAN" "GND"]
-[c "C864" "100n" "+1V2_LAN" "GND"]
-[c "C865" "100n" "+1V2_LAN" "GND"]
-[cfp "C866" "10u" C0603 "+3V3" "GND"]
-[c "C867" "100n" "+3V3" "GND"]
-[c "C868" "100n" "+3V3" "GND"]
-[c "C869" "100n" "+3V3" "GND"]
+[cfp "C863" "10u 10V" C0603 "+1V2_LAN" "GND"]
+[c "C864" "100n 16V" "+1V2_LAN" "GND"]
+[c "C865" "100n 16V" "+1V2_LAN" "GND"]
+[cfp "C866" "10u 10V" C0603 "+3V3" "GND"]
+[c "C867" "100n 16V" "+3V3" "GND"]
+[c "C868" "100n 16V" "+3V3" "GND"]
+[c "C869" "100n 16V" "+3V3" "GND"]
 [part "Y850" "Device:Crystal_GND24" "25MHz 10pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
   #["1" "LAN_XI" "3" "LAN_XO" "2" "GND" "4" "GND"]]
-[c "C870" "12p" "LAN_XI" "GND"]
-[c "C871" "12p" "LAN_XO" "GND"]
+[c "C870" "12p 50V" "LAN_XI" "GND"]
+[c "C871" "12p 50V" "LAN_XO" "GND"]
 ;; RGMII source-series 22R on both clocks
 [r "R864" "22R" "RG_TXC_S" "RG_TXC"]
 [r "R865" "22R" "RG_RXC_S" "RG_RXC"]
@@ -895,18 +896,18 @@
 [part "Y851" "Device:Crystal_GND24" "25MHz 10pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
   #["1" "T1_XI_X" "3" "T1_XO" "2" "GND" "4" "GND"]]
 [r "R878" "100R" "T1_XI" "T1_XI_X"]
-[c "C872" "12p" "T1_XI_X" "GND"]
-[c "C873" "12p" "T1_XO" "GND"]
-[cfp "C874" "2.2u" C0603 "T1_P21" "GND"]
-[c "C875" "100n" "T1_P21" "GND"]
+[c "C872" "12p 50V" "T1_XI_X" "GND"]
+[c "C873" "12p 50V" "T1_XO" "GND"]
+[cfp "C874" "2.2u 10V" C0603 "T1_P21" "GND"]
+[c "C875" "100n 16V" "T1_P21" "GND"]
 ;; U851's supply pins, TI table 6-1: C876 and C877 at VDDA (11), C880 at VSLEEP (7). VDDIO (34) and VDDMAC (22) share FB1: C878 and C879 at 22, C910 at 34.
-[c "C876" "470n" "+3V3" "GND"]
-[c "C877" "10n" "+3V3" "GND"]
-[c "C880" "100n" "+3V3" "GND"]
+[c "C876" "470n 16V" "+3V3" "GND"]
+[c "C877" "10n 50V" "+3V3" "GND"]
+[c "C880" "100n 16V" "+3V3" "GND"]
 [part "FB1" "Device:FerriteBead" "BLM18PG121SN1D 120R at 100 MHz, 2 A" "Inductor_SMD:L_0603_1608Metric" #["1" "+3V3" "2" "T1_VIO"]]
-[c "C878" "470n" "T1_VIO" "GND"]
-[c "C879" "10n" "T1_VIO" "GND"]
-[c "C910" "10n" "T1_VIO" "GND"]
+[c "C878" "470n 16V" "T1_VIO" "GND"]
+[c "C879" "10n 50V" "T1_VIO" "GND"]
+[c "C910" "10n 50V" "T1_VIO" "GND"]
 [flag "PF851" "T1_VIO"]
 ;; MDI (Table 9-1 values; topology per 9.2.1.1, verify vs SNLA389): 100n DC block -> CMC 200uH (DLW32MH201) ->
 ;; GH-10; 1k 1% each line to a common node, 4.7n to GND, 100k ESD shunt. No metal under the CMC.
@@ -915,7 +916,7 @@
 [part "L851" "nxhat:CMC_4" "DLW32MH201XK2" "nxhat:CMC_Murata_DLW32MH" #["1" "T1_MP" "2" "T1_MN" "4" "T1_P" "3" "T1_N"]]
 [r "R879" "1k 1%" "T1_P" "T1_CM"]
 [r "R880" "1k 1%" "T1_N" "T1_CM"]
-[c "C883" "4.7n" "T1_CM" "GND"]
+[c "C883" "4.7n 100V" "T1_CM" "GND"]
 [r "R881" "100k" "T1_CM" "GND"]
 [flag "PF850" "+1V2_LAN"]
 
@@ -931,7 +932,7 @@
     "31" "CAM0_D0_P" "32" "CAM0_D0_N" "35" "CAM0_D1_P" "36" "CAM0_D1_N" "33" "CAM0_CK_P" "34" "CAM0_CK_N"
     "37" "CAM1_D0_P" "38" "CAM1_D0_N" "41" "CAM1_D1_P" "42" "CAM1_D1_N" "39" "CAM1_CK_P" "40" "CAM1_CK_N"]]
 [r "R810" "402R 1%" "DESER_XRES" "GND"]
-[c "C810" "1u" "DESER_CAPVDD" "GND"]
+[c "C810" "1u 10V" "DESER_CAPVDD" "GND"]
 [r "R811" "10k" "+3V3" "DESER_ERRB"]
 ;; CFG straps: divider values per the MAX9296A CFG table (I2C address, GMSL2 6 Gbps, coax) [set at review]
 [r "R812" "TBD" "+3V3" "DESER_CFG0"]
@@ -940,18 +941,18 @@
 [r "R815" "TBD" "DESER_CFG1" "GND"]
 [part "Y810" "Device:Crystal_GND24" "25MHz 10pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
   #["1" "DESER_X1" "3" "DESER_X2" "2" "GND" "4" "GND"]]
-[c "C811" "12p" "DESER_X1" "GND"]
-[c "C812" "12p" "DESER_X2" "GND"]
-[c "C813" "100n" "+1V8" "GND"]
-[c "C814" "100n" "+1V8" "GND"]
-[c "C815" "100n" "+1V2_SER" "GND"]
-[c "C816" "100n" "+3V3" "GND"]
-[cfp "C817" "10u" C0603 "+1V2_SER" "GND"]
+[c "C811" "12p 50V" "DESER_X1" "GND"]
+[c "C812" "12p 50V" "DESER_X2" "GND"]
+[c "C813" "100n 16V" "+1V8" "GND"]
+[c "C814" "100n 16V" "+1V8" "GND"]
+[c "C815" "100n 16V" "+1V2_SER" "GND"]
+[c "C816" "100n 16V" "+3V3" "GND"]
+[cfp "C817" "10u 10V" C0603 "+1V2_SER" "GND"]
 ;; 1.2 V for VDD (internal regulator) + VTERM
 [part "U811" "Regulator_Linear:TLV75712PDBV" "TLV75712PDBVR" "Package_TO_SOT_SMD:SOT-23-5"
   #["1" "+1V8" "3" "+1V8" "2" "GND" "5" "+1V2_SER"]]
-[c "C818" "1u" "+1V8" "GND"]
-[c "C819" "1u" "+1V2_SER" "GND"]
+[c "C818" "1u 10V" "+1V8" "GND"]
+[c "C819" "1u 10V" "+1V2_SER" "GND"]
 ;; module 1.8 V GPIOs -> 3.3 V deser inputs
 [part "U812" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 PWDNB 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
   #["1" "+1V8" "2" "DESER_PWDN_1V8" "3" "GND" "4" "DESER_PWDN" "5" "+3V3"]]
@@ -964,8 +965,8 @@
 [part "U814" "Power_Management:TPS22810DBV" "TPS22810DBVR" "Package_TO_SOT_SMD:SOT-23-6"
   #["1" "V12" "2" "GND" "3" "CAM_PWR_EN" "4" "CAM_CT" "5" "CAM_PWR" "6" "CAM_PWR"]]   ;; QOD to VOUT: quick output discharge on
 [r "R817" "100k" "DESER_PWDN_1V8" "CAM_PWR_EN"]   ;; cameras power with the deserializer
-[c "C820" "1n" "CAM_CT" "GND"]
-[c "C821" "1u 25V" "V12" "GND"]
+[c "C820" "1n 50V" "CAM_CT" "GND"]
+[c "C821" "1u 50V" "V12" "GND"]
 [cfp "C822" "10u 25V" C0805 "CAM_PWR" "GND"]
 [part "D810" "Device:LED" "privacy LED (red)" "LED_SMD:LED_0603_1608Metric" #["2" "CAM_PWR" "1" "PRIV_K"]]
 [part "R818" "Device:R" "4.7k" R0603 #["1" "PRIV_K" "2" "GND"]]
@@ -976,15 +977,15 @@
 ;; (values per ADI PoC guidance for 6 Gbps [verify]).
 [part "J810" "Connector:Conn_Coaxial" "eye L micro-coax U.FL-R-SMT-1 (MHF I class, 6 GHz)" "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"
   #["1" "COAXA" "2" "GND"]]
-[c "C823" "100n" "COAXA" "SIOA_P"]
-[c "C824" "100n" "SIOA_N" "SIOA_T"]
+[c "C823" "100n 50V" "COAXA" "SIOA_P"]
+[c "C824" "100n 50V" "SIOA_N" "SIOA_T"]
 [r "R821" "49.9R 1%" "SIOA_T" "GND"]
 [part "L810" "Device:L" "4.7uH (PoC)" "Inductor_SMD:L_0805_2012Metric" #["1" "COAXA" "2" "POCA"]]
 [part "L811" "Device:L" "100uH (PoC)" "Inductor_SMD:L_1210_3225Metric" #["1" "POCA" "2" "CAM_PWR"]]
 [part "J811" "Connector:Conn_Coaxial" "eye R micro-coax U.FL-R-SMT-1 (MHF I class, 6 GHz)" "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"
   #["1" "COAXB" "2" "GND"]]
-[c "C825" "100n" "COAXB" "SIOB_P"]
-[c "C826" "100n" "SIOB_N" "SIOB_T"]
+[c "C825" "100n 50V" "COAXB" "SIOB_P"]
+[c "C826" "100n 50V" "SIOB_N" "SIOB_T"]
 [r "R822" "49.9R 1%" "SIOB_T" "GND"]
 [part "L812" "Device:L" "4.7uH (PoC)" "Inductor_SMD:L_0805_2012Metric" #["1" "COAXB" "2" "POCB"]]
 [part "L813" "Device:L" "100uH (PoC)" "Inductor_SMD:L_1210_3225Metric" #["1" "POCB" "2" "CAM_PWR"]]
@@ -2022,6 +2023,7 @@
 [EcadPlace "R46" -116.00 -430.00 0.0]
 [EcadPlace "R996" -126.00 -440.00 0.0]
 [EcadPlace "R997" -116.00 -440.00 0.0]
+[EcadPlace "R998" -106.00 -440.00 0.0]
 [EcadPlace "R994" -106.00 -430.00 0.0]
 [EcadPlace "R995" -96.00 -430.00 0.0]
 [EcadPlace "Q62" -86.00 -430.00 0.0]
