@@ -257,8 +257,27 @@ The skin itself is about 3 mm thick, so the plate is already too high from the h
 - **Foot 75 mm across, hole in the skin 84** (rose): 1.2 mm of air in a hard fall. A foot of 77 leaves only 0.15.
 - **Lip ring (gryp, by hand):** r 30.7 to 35.7, 8 mm high, 17-4PH, with a 4 mm edge on the plate, open for 16 mm under the latch. **12 x M5 at r 47, edge out to r 52** (rose: at r 46 only 3.5 mm are left from thread to hole, now 4.5). They miss the posts by 23 mm.
 - **The plate holds that, on paper.** Script `neck_plate.mjs`, 6061, 10 mm, held only at the four posts, gryp's loads in a hard fall (2,000 N up on one side, 1,200 down on the other), from five directions: **38 to 43 MPa in the plate, 90 at the posts,** 0.06 mm of bending. The edge's levering adds about 50 at the worst screw, by hand. Against 240 MPa a factor of about 2.5. **Not in it:** the peaks at the screw holes, the arms pulling at the same time, and how the posts are joined to the plate.
-- **Open: the right front post stands at y -59 to -65, outside the plate's edge at 57.** The other posts are half outside too. The plate needs small ears there, and the skin has less than 2 mm of room at those corners.
+- **The right front post stands at y -59 to -65, outside the plate's edge at 57,** and the other posts are half outside. Solved without ears, see below.
 - **Not settled:** gryp's latch now sits above the plate (notch only in the skin, 16 mm wide, out to r 45.5, back right), the lip ring's screws, and the plate's strength with that ring. With another neck than 2a this has to be looked at again.
+
+### Posts with a foot under the plate (rose, 22 December, not drawn)
+**No ears on the plate.** They would need about 2 to 3 mm outside the posts, and the skin's inside is only 0 to 2 mm away there at the plate's top. Instead each post turns inward at the top, where there's room. **The plate stays 116 x 114 x 10 mm and the skin isn't touched.**
+
+| | |
+|---|---|
+| Post's top end | z 320.5, right under the plate |
+| Foot | one piece with the post, **8 mm thick** (z 312.5 to 320.5), 18 mm wide (x 37 to 55, back -55 to -37), inward to y 42 |
+| Screws | **two M5 per foot, from above, thread in the foot:** x 41.5 and 50.5, y 49, all four corners the same |
+| Heads | at most 3 mm high, 3 mm of air to the skin's inside. Normal 5 mm heads leave 1.5, too little |
+| Pin | one 4 mm pin per foot, plate and foot reamed together once the posts stand. It takes the sideways push |
+
+- **The plate comes off upward,** screws from above, as needed for gryp's catch. The arms are supported first.
+- **Room:** posts to the skin's inside 8 mm, right front 6.8. Feet to the shoulder motors 13, to the trays 19 or more. Foot's inner corner at r 56, gryp's ring ends at 52. Screw heads to that ring 8 mm.
+- **Plate in a hard fall:** `node neck_plate.mjs 0,45,90 2 10 feet`, six directions. **28 MPa at most in the plate, 63 at the feet,** instead of 43 and 90. One foot pulls up to 1,250 N. With the edge's levering (about 50) the factor is about 2.1 at the worst spot if both met there, about 3 at gryp's ring. Peaks at the screw holes aren't in it.
+- **Foot, with the arm's 105 N.m at the same time:** 160 MPa, right front 210. Factor 4 or more with the posts' steel. The inside corner needs a radius of 3 mm or more, its peak isn't counted.
+- **Screws, by hand:** the foot levers, so each M5 sees about 1,900 N, right front 2,340. In 8.8 that's under half of what a normal tightening gives.
+- **Sideways:** up to 1,060 N per foot in a caught fall, 1,360 once if both stop rings are gone. The pin alone: 108 MPa.
+- **Open:** gryp has to confirm nothing of the lock comes to the screw heads. lymb has to confirm the posts can still go in with the shoulder plates. The posts' lower end at the side rails isn't worked out.
 
 ## Neck 2a, "soft foot", sunk into the chest (by hand and box check, 22 December)
 skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. **Nothing chosen by Cam yet, nothing drawn.** Head shape and chest skin are the renders of 22 December, distances good to about 1 mm.

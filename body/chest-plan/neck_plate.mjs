@@ -1,6 +1,7 @@
 // Neck plate for neck 2a, lip ring's load in a hard fall. Plate bending only, nominal, screw holes not in it. DO NOT MAKE.
 // node neck_plate.mjs test                 square plate against the book value
 // node neck_plate.mjs 0,45,90 2 10         directions (0 = front), mesh 1 or 2, thickness in mm
+// node neck_plate.mjs 0,45,90 2 10 feet     posts with a foot under the plate, held only at two screws per foot, prints each foot's force
 // Kirchhoff plate, ACM rectangles. Neck plate 116 x 114 x t, hole r40, corners cut 6, held at four posts, lip ring's load on r R.
 const E=69000,nu=.33
 const terms=[[0,0],[1,0],[0,1],[2,0],[1,1],[0,2],[3,0],[2,1],[1,2],[0,3],[3,1],[1,3]]
@@ -18,11 +19,11 @@ export function solve({LX,LY,nx,ny,t,inside,fix,loads}){const hx=LX/nx,hy=LY/ny,
  for(let i=0;i<N;i++){const lo=Math.max(0,i-bw);for(let j=lo;j<=i;j++){let s=A[i*(bw+1)+i-j];const l2=Math.max(lo,j-bw);for(let k=l2;k<j;k++)s-=A[i*(bw+1)+i-k]*A[j*(bw+1)+j-k];A[i*(bw+1)+i-j]=i===j?Math.sqrt(s):s/A[j*(bw+1)]}}
  for(let i=0;i<N;i++){let s=F[i];for(let k=Math.max(0,i-bw);k<i;k++)s-=A[i*(bw+1)+i-k]*F[k];F[i]=s/A[i*(bw+1)]}for(let i=N-1;i>=0;i--){let s=F[i];for(let k=i+1;k<=Math.min(N-1,i+bw);k++)s-=A[k*(bw+1)+k-i]*F[k];F[i]=s/A[i*(bw+1)]}
  const B0=Bat(0,0);let best=[];for(const[x,y,e]of el){const k=B0.map(r=>r.reduce((s,v,i)=>s+v*F[e[i]],0)),M=Dm.map(r=>r.reduce((s,v,i)=>s+v*k[i],0)).map(v=>6*v/t/t),vm=Math.sqrt(M[0]**2-M[0]*M[1]+M[1]**2+3*M[2]**2);best.push([vm,x,y])}
- let wm=0;for(let q=0;q<N/3;q++)if(used[q])wm=Math.max(wm,Math.abs(F[3*q]));return{best:best.sort((a,b)=>b[0]-a[0]),w:wm,D}}
+ const R=[];for(let q=0;q<N/3;q++)if(used[q]&&fix(...xy(q)))R.push([...xy(q),-1e10*F[3*q]]);let wm=0;for(let q=0;q<N/3;q++)if(used[q])wm=Math.max(wm,Math.abs(F[3*q]));return{R,best:best.sort((a,b)=>b[0]-a[0]),w:wm,D}}
 const mode=process.argv[2]
 if(mode==='test'){const r=solve({LX:100,LY:100,nx:40,ny:40,t:5,inside:()=>true,fix:(x,y)=>Math.abs(Math.abs(x)-50)<.01||Math.abs(Math.abs(y)-50)<.01,loads:[[0,0,1000]]});console.log('square, centre load: w',r.w.toFixed(4),'book',(.0116*1000*1e4/r.D).toFixed(4))}
-else{const s=+(process.argv[3]??1),t=+(process.argv[4]??10);const posts=[[49,57],[49,-57],[-49,57],[-49,-57]]
+else{const s=+(process.argv[3]??1),t=+(process.argv[4]??10);const feet=process.argv[5]==='feet',C=[[1,1],[1,-1],[-1,1],[-1,-1]],scr=C.flatMap(([a,b])=>[[a*41.5,b*49],[a*50.5,b*49]]);const posts=[[49,57],[49,-57],[-49,57],[-49,-57]]
  for(const dir of mode.split(',').map(Number)){const L=[],m=13,f1=1680,f2=880;for(let k=0;k<m;k++){const a=(dir-45+90*k/(m-1))*Math.PI/180;L.push([46*Math.cos(a),46*Math.sin(a),f1/m]);L.push([-46*Math.cos(a),-46*Math.sin(a),-f2/m])}
- const r=solve({LX:116,LY:114,nx:40*s,ny:38*s,t,inside:(x,y)=>Math.hypot(x,y)>40&&Math.abs(x)+Math.abs(y)<109,fix:(x,y)=>posts.some(([a,b])=>Math.abs(x-a)<=6&&Math.abs(y-b)<=3.1),loads:L})
- const far=r.best.filter(([,x,y])=>!posts.some(([a,b])=>Math.abs(x-a)<10&&Math.abs(y-b)<8))
- console.log(`dir ${dir} mesh ${s} t ${t}: most ${far[0].map(v=>v.toFixed(0)).join(' @ ')}, at posts ${r.best[0].map(v=>v.toFixed(0)).join(' @ ')}, w ${r.w.toFixed(2)} mm`)}}
+ const r=solve({LX:116,LY:114,nx:40*s,ny:38*s,t,inside:(x,y)=>Math.hypot(x,y)>40&&Math.abs(x)+Math.abs(y)<109,fix:(x,y)=>feet?scr.some(([a,b])=>Math.hypot(x-a,y-b)<=3.3):posts.some(([a,b])=>Math.abs(x-a)<=6&&Math.abs(y-b)<=3.1),loads:L})
+ const far=r.best.filter(([,x,y])=>!(feet?Math.abs(x)>34&&Math.abs(y)>39:posts.some(([a,b])=>Math.abs(x-a)<10&&Math.abs(y-b)<8)))
+ console.log(`dir ${dir} mesh ${s} t ${t}: most ${far[0].map(v=>v.toFixed(0)).join(' @ ')}, at posts ${r.best[0].map(v=>v.toFixed(0)).join(' @ ')}, w ${r.w.toFixed(2)} mm`+(feet?', on the plate by foot FL FR BL BR '+C.map(([a,b])=>r.R.filter(([x,y])=>a*x>0&&b*y>0).reduce((q,v)=>q+v[2],0).toFixed(0)).join(' ')+' N':''))}}
