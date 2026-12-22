@@ -667,13 +667,16 @@
 [map [fn [n] [EcadInClass n "PACK"]] #["B_FUSED" "FET_MID" "PACK_POS" "PACK_NEG" "PDSG_RES"]]
 [EcadInClass "B_NEG" "RETURN"]
 ;; Everything else that can stand 31 V or more above B-: taps from cell 8 up, gates and their drivers, both latches, the 5 V converter's input side, and
-;; the robot plug's signal pin, which sits beside plus.
+;; the robot plug's signal pin, which sits beside plus. Also what gets there by one fault: LAT_G, TRIP_H, GSN_L and SUP_G when their lower resistor
+;; opens, TRIP_RB when D39 shorts, and the CAN side, whose wires can be 58 V apart from each other. TAP_7, VC7 and SEC_V7 reach 30.1 V.
+;; NEG_CLAMP isn't one: D33 holds it at one diode drop, also with D31 or D32 shorted.
 [map [fn [n] [EcadInClass n "HV"]] #[
   "TAP_8" "TAP_9" "TAP_10" "TAP_11" "TAP_12" "VC8" "VC9" "VC10" "VC11" "VC16" "SEC_V8" "SEC_V9" "SEC_V10" "SEC_V11"
   "SEC_V12" "SEC_VDD" "AFE_BAT" "AFE_BAT_D" "AFE_CP1" "AFE_CHG" "AFE_DSG" "AFE_PDSG" "AFE_LD" "AFE_PACK" "PDSG_G" "CHG_DRV" "CHG_GB" "CHG_OFF"
   "CHG_PD" "CHG_G1" "CHG_G2" "CHG_G3" "CHG_G4" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_PD" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "DSG_SW"
   "DSG_SWB" "DSG_SWG" "DSG_SWPD" "GSN_D" "GSN_G" "LAT_N" "LAT_PB" "LAT_PD" "LAT_HOLD" "TRIP_N" "TRIP_C" "TRIP_PB" "TRIP_PBD" "TRIP_PD"
-  "TRIP_HOLD" "TRIP_SWPD" "TRIP_RD" "SUP_N" "SUP_CPD" "BUCK_F" "BUCK_D" "BUCK_VIN" "BUCK_EN" "BUCK_SW" "BUCK_BST" "BUCK_RA" "S3_PIN" "S3_Q"]]
+  "TRIP_HOLD" "TRIP_SWPD" "TRIP_RD" "SUP_N" "SUP_CPD" "LAT_G" "TRIP_H" "GSN_L" "SUP_G" "TRIP_RB" "TAP_7" "VC7" "SEC_V7"
+  "CAN_H" "CAN_L" "CAN_SPLIT" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "+5V_ISO" "BUCK_F" "BUCK_D" "BUCK_VIN" "BUCK_EN" "BUCK_SW" "BUCK_BST" "BUCK_RA" "S3_PIN" "S3_Q"]]
 ;; Pad to pad in mm, for these classes. `tools/hand_copper.rs --rules` turns it into a KiCad rule. The class value alone only asks for 0.3.
 [let bare-pads 0.5]
 [let bare-pads-classes #["PACK" "HV"]]

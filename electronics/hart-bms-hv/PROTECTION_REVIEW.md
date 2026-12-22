@@ -237,6 +237,9 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
     3. multisim's worst case includes the coldest coil and wire, the lowest inductance, the highest pack voltage, and the longest and shortest cable.
     4. nogn proves 0.5 µH at 100 A with the coil maker's saturation curve. "Typical" isn't enough. **It can't be proven: the maker's figures end far below 100 A (nogn).** nogn proposes a third clamp on its 12 V rail instead, and multisim checks it with the coil down to 0.05 µH.
     5. The conditions above stay, `Q15`'s test included.
+  - **nogn's third clamp, one of the three open, `Q1` shorted and `Q15` good (multisim, predicted; nogn, 2026-12-22):** our output reaches 20.67 V with our FETs off and 19.97 V with them on, over 19 V for at most 3.7 µs. Inside our 21 V and 50 µs. At most 24 A into the cells for microseconds.
+    - **nogn's contact reaches 21.4 V,** over its 19 V limit for 2.2 µs. No objection from this side; the limit is the Coordinator's.
+    - **With our FETs off our own `C17` can keep the contact over 15 V past 0.4 ms.** Harmless for our parts, but "below 15 V within 1 ms" isn't shown for that case. Needs a longer run.
   - **What our output allows, FETs off** (loon, with J3 as drawn; from the sheets, by hand):
 
     | Part | Allowed upwards | Remark |
@@ -1010,7 +1013,8 @@ TI promises 3.0 to 3.6 V from the AFE's `REG1`; the RP2350 wants 3.135 to 3.63 V
 - **Why LV takes it from the pack and not from the AFE's own 5 V supply:** at a 6 V pack that one sags to about 3.5 V, too low for 3.3 V behind it.
 - **LV's `Q10` is gone (2026-12-22, not simulated).** Shorted, it put up to 12.6 V on the AFE's `REGIN` (6 V at most). If the AFE broke down inside, that voltage could reach the processor over the shared lines and kill both at once (audit).
   - `REG1` only switches `U7` on: about 12 µA. The AFE's `BREG` pin gives 2.5 mA or more by itself (SLUSE13B, 7.11), so the diode `D35` from `BREG` to `REGIN` is enough. No wire from the pack leads there any more.
-  - **`D35` open or shorted:** open, `REGIN` stays at 0 V, `U7` never comes on and the FETs stay off. Shorted, `REGIN` is still held by the AFE at about 5.5 V.
+  - **`D35` open or shorted:** open, `REGIN` stays at 0 V, `U7` never comes on and the FETs stay off. But `BREG` then climbs to about 11 V, and TI allows 5.5 V between it and `REGIN`: `U1` may be damaged, so the board has to be replaced. Shorted, all 22 nF of `C12` sit on `BREG`, where TI allows 150 pF. Whether `REGIN` stays under 6 V then isn't shown.
+  - **Bench, with `D35` bridged:** `REGIN` under 6 V, cold and warm, with a 6 V and a full pack.
   - It also takes the 12 V away from `U7`'s enable pin (7 V at most).
   - **To check on the bench:** TI only shows this with a transistor. `REGIN` and `REG1` have to come up and stay steady, cold and with a 6 V pack.
   - `C12` is 22 nF; TI allows 15 to 27 nF.
@@ -1520,20 +1524,24 @@ In the loon, not simulated or built.
   Until then: never store it empty.
 - **If `U9` (5 V to 3.3 V) shorts,** the 3.3 V line gets 5 V. The processor (3.63 V) is lost; the AFE's lines (6 V) and the short-circuit trip take it. The AFE's own watchdog opens both FET banks after 5 s. **Accepted by the Coordinator (2026-12-22) on these conditions:**
   1. **The firmware sets the watchdog and reads it back before the FETs may close.** The order is fixed in "Two safety rules that rest on firmware". HV has no firmware yet.
-  2. **The bench shows it** with a halted processor: tests 1 to 4 there.
+  2. **The bench shows it** with a halted processor, and again with a safety loop that hangs while the rest runs: tests 1 to 4 there.
   3. **No processor pin can hold the FETs on,** whichever way it sticks. By reading the circuit, not tested:
 
      | pin | stuck low | stuck high |
      |---|---|---|
      | I²C | no valid message, so the watchdog runs out | the same |
      | `AFE_RST_SHUT` | normal | the AFE shuts down, FETs off |
-     | `S3_DFETOFF` | **the robot plug's own "off" line stops working.** The watchdog doesn't use it | FETs off, if the AFE is set to use it |
-     | `TRIP_RST` | normal | clears the trip once, on the edge, through `C89`. It can't hold it open |
+     | `S3_DFETOFF` | **the robot plug's own "off" line stops working,** and nobody can notice while it's plugged in. The watchdog doesn't use it | FETs off, if the AFE is set to use it |
+     | `TRIP_RST` | normal | clears the trip once, on the edge, through `C89`. It can't hold it open. **A pin that keeps toggling clears it again and again,** so never drive it from a PWM, PIO or DMA: those can keep running after the program stops |
      | `TRIP_T1_N`, `TRIP_T2_N` | adds test current to the short trip, so it trips early | normal |
      | `CUT_TEST` | normal | `U11` opens, the 5 V goes, FETs off |
      | `SUP_TEST` | normal | the trip sets, FETs off |
      | `SUP_ADC`, `SEC_TRIP_N`, `LAT_SENSE_N`, `TRIP_SENSE_N`, `DSG_SENSE_N`, `TRIP_LOW` | readings, each behind a transistor | the same |
-     | `CAN_PWR_EN`, `AFE_ALERT`, LEDs, button | nothing to do with the FETs | the same |
+     | `CAN_PWR_EN`, `CAN_TX`, `CAN_RX`, `AFE_ALERT`, LEDs, button, flash, crystal, debug pins | nothing to do with the FETs | the same |
+
+     **Rules for the firmware (audit, 2026-12-22):**
+     - Any valid I²C message feeds the watchdog. So only the main safety loop may talk to the AFE, never a DMA or a second task.
+     - The AFE's own trips may not switch the FETs back on by themselves within those 5 s.
 
      **One edge case:** a processor that dies while its `TRIP_RST` pin rises clears a trip once. A short that's still there trips again at once.
   4. **The pack takes those 5 s.** At 30 A one cell warms by about 1.4 K in 5 s (20 mΩ, 70 g, by hand). The most the AFE lets through is 77 A for 6.1 s on the pro: about 11 K. That limit is the AFE's own and is the same with a working processor.
@@ -1572,8 +1580,29 @@ In the loon, not simulated or built.
     - The reason goes to flash, so that a restarted processor raises the pin again at once.
     - **A restart of the processor alone doesn't cut the head off:** its pin is low or open then.
     - **At every start the firmware has to** use the pin to test `Q15`, `Q16` and `Q18` with the FETs driven, before the head draws anything. An open `R83` shows nowhere else (audit). Not written yet. The one-gate-at-a-time check stays with a person.
-    - **If the processor is what failed** and the AFE still works: the AFE's own trips stay, and its watchdog opens the FETs after 5 s without the processor. Lost are the 8 A step, the output check and the messages. Both dead at once isn't covered: then only `F1` is left, and below 20 A nothing opens.
+    - **If the processor is what failed** and the AFE still works: the AFE's own trips stay, and its watchdog opens the FETs after 5 s without the processor. Lost are the 8 A step, the output check and the messages. Both dead at once isn't covered (next point): then only `F1` is left, and below 20 A nothing opens.
     - **A pin or `R83` that fails high** switches the head off: the safe side for the battery.
+  - **`U1` breaks inside and passes its supply to a data line: the FETs can stay on, with the processor dead (by hand, 2026-12-22; not simulated).** The sagging supply doesn't save us.
+    - **What reaches the processor's pin:** only 4.7 kΩ (`R26`, `R27`) or 10 kΩ (`R28`) leads away from it, so 2 mA at most flows and nothing sags. The processor's pins take 5.5 V.
+
+      | pack | supply after `D3` | hard short, pin still whole | partial short, 1 kΩ inside `U1` |
+      |---|---|---|---|
+      | full, 12.6 V | 12.3 V | about 12.1 V | about 10.6 V |
+      | nearly empty, 9 V | 8.7 V | about 8.6 V | about 7.7 V |
+      | 6 V | 5.7 V | about 5.6 V | about 5.2 V |
+
+    - **`U1` only loses its supply below 4.7 V** (it's sure to have stopped below 2.8). Through `R11` that takes about 76 mA with a full pack, 40 mA at 9 V, 10 mA at 6 V. A broken pin may take that much or not. A partial short of 5 mA costs `U1` 0.5 V.
+    - **And `R11` isn't the only way in:** `VC16` is on the pack through 20 Ω (`R10`).
+    - **The cut-off doesn't see it either.** If the broken pin feeds the 3.3 V line from inside the processor, `U8` and `D34` watch the wrong side of it, and the reset line stays high.
+    - `F1` is left, and `U1`'s own trips if they still work. Nobody can count on that.
+  - **Smallest cut-off that needs neither chip (sketch, not in the Loon):** the processor has to keep a pin moving. A pin that stands still, high or low, switches the FETs off.
+    - **Circuit:** `AFE_DEAD`'s pin becomes a heartbeat, through `R83`, a new 100 nF and two new diodes into `SUP_H`. `R79` goes from the reset line to ground and empties `C68`, which grows to about 1 µF. `D33` becomes a BAS16, because a BAT54's leakage could hold `SUP_H` up. `Q16`, `Q15` and `Q17` stay as they are.
+    - **Costs three more parts,** 100 nF 0402 and two SOD-323, and `C68` in 0603: about 17 mm² of outlines, 0.8 % of all parts. It fits the trial placement.
+    - **It replaces `AFE_DEAD`:** for a dead AFE the processor just stops the heartbeat. It also catches a program that hangs. The pulse has to come from the main safety loop, never from a PWM, PIO or DMA.
+    - **Slower:** roughly 0.3 to 2 s from the last pulse, by hand. It has to be longer than a restart of the processor, which isn't measured, or a restart cuts the head off. `Q16`'s threshold spreads widely, so multisim has to set the values.
+    - **One gap stays:** `Q15` only starts when a gate stands above about 16 to 17 V. If `U1`'s supply sags to roughly 4 to 5.5 V on a full pack, the gates stand below that and the FETs are half on. 13 V zeners for `D28` and `D29` would narrow it.
+    - **Voids audit's signature** on this path, and the firmware for `AFE_DEAD` changes.
+    - **HV has the same open case:** there the watchdog sits in the AFE that's broken.
   - **One part that fails and switches a running head off** (audit), all to the safe side for the battery: `U7`, `U8`, `R59`, `R67`, `R79` or `Q16` open; `C68`, `C34`, `Q15` or `Q18` shorted; `U6`; the reset pin on the debug plug.
   - **New: every dip of the 3.3 V below 2.64 V now switches the output off** for at least 120 ms. Before, the AFE kept it on through that.
   - **A short while the AFE is dead: `F1`'s job.** LV has no short-circuit trip of its own, and the path above only acts when the 3.3 V is missing, after 7 to 19 ms. The UMT-H 10 A opens at the latest after 6 ms at 400 A, 90 ms at 100 A, 0.55 s at 60 A and 1.1 s at 50 A; from 20 A within 2 minutes. Below that nothing opens.

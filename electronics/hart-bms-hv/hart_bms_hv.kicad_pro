@@ -452,6 +452,66 @@
       {
         "netclass": "HV",
         "pattern": "S3_Q"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "LAT_G"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TRIP_H"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "GSN_L"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "SUP_G"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TRIP_RB"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "TAP_7"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VC7"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "SEC_V7"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CAN_H"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CAN_L"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CAN_SPLIT"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CAN_GND"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CAN_GND_PLUG"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "CAN_GND_MID"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "+5V_ISO"
       }
     ]
   },
