@@ -1,4 +1,4 @@
-; !! DO NOT MAKE: torso side rails (J1 mount). WRONG MOTOR MOUNTS, AND THEY STICK OUT OF THE CHEST SHELL !!
+; !! DO NOT MAKE: torso side rails (WRONG J1 MOUNTS, AND THEY STICK OUT OF THE CHEST SHELL), cnc-neck-flange (NOT BOLTED TO ANYTHING) !!
 ; RS02: the back has no 4x M4 on D52; those are small cover screws. The documented body mount is on the FRONT: 9x M3,
 ;   8 mm deep, on D73. In front stands a fixed D43 ring (3.5 mm); only the D29.8 disc inside it turns (4 mm). D78.5 is the front 28 mm, D65 the rear.
 ; Don't cut, print, quote or order these parts. Lift this only when the mounts are redrawn from the shared motor data
