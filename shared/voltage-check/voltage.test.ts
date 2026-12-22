@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { check, wrong, type Part, type Schematic, type VoltsFile } from "./voltage.ts";
+
+/** Parts as [ref, value, { pin: net }, footprint]. */
+const board = (...parts: [string, string, Record<string, string>, string?][]): Schematic => {
+  const nets: Record<string, string[]> = {};
+  const components = parts.map(([ref, value, pins, footprintId]): Part => {
+    for (const [name, net] of Object.entries(pins)) (nets[net] ??= []).push(`${ref}.${name}`);
+    return { ref, value, footprintId, pins: Object.keys(pins).map((number) => ({ number, name: number })) };
+  });
+  return { components, nets };
+};
+const volts = (nets: Record<string, [number, number, number?]>, by = "owner"): VoltsFile => ({
+  by,
+  nets: Object.fromEntries(Object.entries(nets).map(([n, [high, fault, low]]) => [n, { high, fault, low, why: "test" }])),
+});
+const status = (sch: Schematic, v: VoltsFile) => check(sch, v).rows.map((r) => `${r.ref} ${r.status}`);
+
+test("nogn U11: a 5 V clamp chip on the 20 V USB-C supply is over", () => {
+  const sch = board(["U11", "USBLC6-2SC6 USB-C data", { VBUS: "VBUS_C", GND: "GND" }]);
+  assert.deepEqual(status(sch, volts({ VBUS_C: [20, 22] })), ["U11 over"]);
+  assert.deepEqual(status(sch, volts({ VBUS_C: [5.25, 22] })), ["U11 within"], "a clamp may conduct in a fault");
+});
+
+test("nerv J18: 50.4 V on a 50 V plug is over, and so is 42 V, at 80 %", () => {
+  const sch = board(["J18", "brake signals", { 1: "BRK_S1", 6: "GND", 7: "BRK_OK" }, "Connector_JST:JST_GH_SM10B-GHS-TB_1x10"]);
+  for (const v of [50.4, 42]) assert.deepEqual(status(sch, volts({ BRK_S1: [v, v], BRK_OK: [3.4, 3.6] })), ["J18 over", "J18 within"]);
+  assert.deepEqual(status(sch, volts({ BRK_S1: [40, 40], BRK_OK: [3.4, 3.6] })), ["J18 within"]);
+});
+
+test("normal use is compared with the recommended voltage, a fault with what the part survives", () => {
+  const sch = board(["U6", "TPS56C215RNNR 5V0", { VIN: "VSYS" }]);
+  assert.deepEqual(status(sch, volts({ VSYS: [12.6, 19] })), ["U6 within"]);
+  assert.deepEqual(status(sch, volts({ VSYS: [12.6, 26] })), ["U6 over"]);
+  assert.deepEqual(status(sch, volts({ VSYS: [18, 18] })), ["U6 over"]);
+});
+
+test("a ceramic capacitor is used to 80 % of its rating, a polymer one to all of it", () => {
+  const cap = (value: string, high: number) => status(board(["C1", value, { 1: "V12", 2: "GND" }]), volts({ V12: [high, high] }))[0];
+  assert.equal(cap("22u 16V X5R", 12.8), "C1 within");
+  assert.equal(cap("22u 16V X5R", 13), "C1 over");
+  assert.equal(cap("100u 16V polymer", 16), "C1 within");
+  assert.equal(cap("GCM21BD70J226ME36L 22u 6.3V X7T", 6), "C1 over");
+});
+
+test("a capacitor without a rating in its value isn't checked, even when the text holds volts", () => {
+  for (const value of ["100n", "100n (U8 3V3)", "1u X7R (48V side)"]) assert.deepEqual(status(board(["C1", value, { 1: "A", 2: "GND" }]), volts({ A: [1, 1] })), ["C1 open"], value);
+});
+
+test("between two live nets the difference counts, either way round", () => {
+  const sch = board(["C1", "1u 25V", { 1: "BST", 2: "SRC" }]);
+  const v = volts({ BST: [62, 70], SRC: [50, 58] });
+  assert.deepEqual(status(sch, v), ["C1 open"], "they could be 62 V apart, but nobody wrote whether they are");
+  const between = (a: string, b: string, n: number) => ({ a, b, high: n, fault: n, why: "test" });
+  assert.deepEqual(status(sch, { ...v, between: [between("BST", "SRC", 12), between("SRC", "BST", 0)] }), ["C1 within"]);
+  assert.deepEqual(status(sch, { ...v, between: [between("BST", "SRC", 24)] }), ["C1 over"]);
+  assert.deepEqual(status(sch, volts({ BST: [62, 70, 50], SRC: [50, 58, 50] })), ["C1 within"], "neither is ever under 50 V");
+});
+
+test("a FET is compared drain to source and gate to source", () => {
+  const sch = board(["Q41", "FDV301N", { G: "ON", S: "GND", D: "VSYS" }]);
+  assert.deepEqual(status(sch, volts({ VSYS: [12.6, 26], ON: [3, 3] })), ["Q41 over", "Q41 within"]);
+  assert.deepEqual(status(sch, volts({ VSYS: [12.6, 24], ON: [9, 9] })), ["Q41 within", "Q41 over"]);
+});
+
+test("no rating or no voltage is never a pass", () => {
+  assert.deepEqual(status(board(["U1", "MYSTERY", { VCC: "+3V3" }]), volts({ "+3V3": [3.4, 3.6] })), ["U1 open"]);
+  assert.deepEqual(status(board(["U1", "MYSTERY", { SIG: "BUS" }]), volts({ BUS: [48, 48] })), ["U1 open"], "a high net needs a rating, whatever the pin is called");
+  assert.deepEqual(status(board(["U1", "MYSTERY", { SIG: "NEW" }]), volts({})), ["U1 open"]);
+  assert.deepEqual(status(board(["U46", "STWD100", { Pin_5: "+3V3" }]), volts({ "+3V3": [3.4, 3.6] })), ["U46 open"], "a supply pin without a name");
+  assert.deepEqual(status(board(["D1", "SS110", { K: "VIN", A: "GND" }]), volts({ VIN: [48, 48] })), ["D1 open"]);
+  assert.deepEqual(status(board(["J1", "XT90", { 1: "VIN", 2: "GND" }]), volts({ VIN: [48, 48] })), ["J1 open"]);
+  assert.deepEqual(status(board(["U6", "TPS56C215RNNR", { VIN: "VSYS" }]), volts({})), ["U6 open"]);
+});
+
+test("a chip's logic pin without a rating is counted, not hidden", () => {
+  assert.equal(check(board(["U1", "MYSTERY", { SIG: "SDA" }]), volts({ SDA: [3.4, 3.6] })).low, 1);
+});
+
+test("unsigned voltages can show a part is over, never that it's within", () => {
+  const sch = board(["U6", "TPS56C215RNNR", { VIN: "VSYS" }]);
+  assert.deepEqual(status(sch, volts({ VSYS: [12, 12] }, "")), ["U6 unsigned"]);
+  assert.deepEqual(status(sch, volts({ VSYS: [21, 21] }, "")), ["U6 over"]);
+});
+
+test("a rating is matched at the start of the value, so a part named in a note doesn't count", () => {
+  assert.deepEqual(status(board(["U1", "NEWPART (was TPS56C215)", { VIN: "V" }]), volts({ V: [12, 12] })), ["U1 open"]);
+});
+
+test("resistors and coils are counted as not covered", () => {
+  assert.deepEqual(check(board(["R1", "10k", { 1: "A", 2: "GND" }], ["L1", "10u", { 1: "A", 2: "B" }]), volts({})).left, { R: 1, L: 1 });
+});
+
+test("a voltage file with a wrong net, order or no reason is refused", () => {
+  const sch = board(["R1", "1k", { 1: "A", 2: "GND" }]);
+  assert.match(wrong(sch, volts({ B: [1, 1] }))[0], /no such net/);
+  assert.match(wrong(sch, volts({ A: [5, 3] }))[0], /low <= high <= fault/);
+  assert.match(wrong(sch, volts({ A: [5, undefined as unknown as number] }))[0], /numbers/);
+  assert.match(wrong(sch, { by: "x", nets: { A: { high: 1, fault: 1, why: "" } } })[0], /no reason/);
+  assert.match(wrong(sch, { by: "x", nets: {}, between: [{ a: "A", b: "Z", high: 1, fault: 1, why: "x" }] })[0], /no such net/);
+});

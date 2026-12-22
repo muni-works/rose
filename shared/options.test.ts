@@ -10,6 +10,7 @@ for (const [script, args] of [
   ["bridge-check/bridge.ts", ["b.vcad", "--high", "VIN"]],
   ["supply-parts/supply.ts", ["b.vcad"]],
   ["polarity-check/polarity.ts", ["b.vcad"]],
+  ["voltage-check/voltage.ts", ["b.vcad", "--volts", "v.json"]],
   ["copper-check/copper.ts", ["b.vcad", "b.kicad_pcb"]],
 ] as const) {
   test(`${script} stops on an unknown option, or one with nothing after it`, () => {

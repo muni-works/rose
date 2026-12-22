@@ -1,0 +1,208 @@
+// Compares the voltage written down for each net with what each part on it takes, from its maker's sheet.
+// nogn had a 5 V clamp chip on the 20 V USB-C supply, and nerv sized a plug for 42 V on a 50.4 V bus.
+//
+//   vcad export board.loon board.vcad --no-cache
+//   node shared/voltage-check/voltage.ts board.vcad --volts FILE [--low NET]... [--json]
+//
+// Exit 0: every part it looks at is within its rating. 1: one is over, or not checked. 64: nothing checked.
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { RATINGS, type Limit, type Rating } from "./ratings.ts";
+
+export type Pin = { number: string; name?: string };
+export type Part = { ref: string; value: string; footprintId?: string; pins: Pin[]; properties?: { lib_id?: string } };
+export type Schematic = { components: Part[]; nets: Record<string, string[]> };
+/** The highest voltage to ground in normal use and in a fault, and the lowest it can be meanwhile (0 when left out). */
+export type Volts = { high: number; fault: number; low?: number; why: string };
+/** For two nets that move together: the most `a` can be above `b`. */
+export type Between = { a: string; b: string; high: number; fault: number; why: string };
+/** `by` is the board's owner. While it's empty the voltages are a draft: they can show a part is over, never that it's within. */
+export type VoltsFile = { by: string; nets: Record<string, Volts>; between?: Between[] };
+/** "unsigned": within its rating, but only by the draft voltages. */
+export type Status = "over" | "open" | "unsigned" | "within";
+export type Row = { ref: string; value: string; pins: string; status: Status; why: string };
+export type Report = { rows: Row[]; left: Record<string, number>; low: number; total: number };
+
+const GROUND = /^(?:[A-Z0-9]+_)?[APDS]?GND(?:_[A-Z0-9]+)?$|^VSS[A-Z]?$/i;
+/** Ceramic capacitors and connectors are used up to this share of their rating. */
+const SHARE = 0.8;
+/** Chip pins on a net at or above this need a rating, whatever the pin is called: it's above every logic supply. */
+const HIGH = 6;
+const SUPPLY = /^([ADP]?V(?!SS|EE|REF)|IN\b|PP|ANODE|CATHODE)/i;
+
+type Range = { high: number; fault: number };
+const NO_VOLTS = "no voltage written for its net";
+const text = (n: number) => `${Number(n.toFixed(2))} V`;
+
+/** The rating written in a capacitor's value: "22u 25V X5R". */
+const capacitor = (value: string) => {
+  const m = /(?:^|\s)\d+(?:\.\d+)?[pnuµm]F?\s+(\d+(?:\.\d+)?)\s?V\b/.exec(value);
+  return m ? Number(m[1]) : undefined;
+};
+
+export const wrong = (sch: Schematic, file: VoltsFile): string[] => [
+  ...Object.entries(file.nets).flatMap(([net, v]) => {
+    if (!(net in sch.nets)) return [`${net}: no such net`];
+    if (![v.high, v.fault, v.low ?? 0].every(Number.isFinite) || (v.low ?? 0) > v.high || v.high > v.fault) return [`${net}: needs numbers with low <= high <= fault`];
+    return v.why ? [] : [`${net}: no reason given`];
+  }),
+  ...(file.between ?? []).flatMap((x) => {
+    const name = `${x.a} above ${x.b}`;
+    if (![x.a, x.b].every((n) => n in sch.nets)) return [`${name}: no such net`];
+    if (![x.high, x.fault].every(Number.isFinite) || x.high > x.fault) return [`${name}: needs numbers with high <= fault`];
+    return x.why ? [] : [`${name}: no reason given`];
+  }),
+];
+
+export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[] } = {}, ratings: Rating[] = RATINGS): Report => {
+  const low = new Set(options.low);
+  const netOf = new Map(Object.entries(sch.nets).flatMap(([net, pins]) => pins.map((p) => [p, net] as const)));
+  const ground = (net: string) => GROUND.test(net) || low.has(net);
+  const volts = (net: string): Volts | undefined => (ground(net) ? { high: 0, fault: 0, why: "ground" } : file.nets[net]);
+
+  /** How far `a` can be above `b`. `sure` is false when it only follows from two nets that may move together. */
+  const above = (a: string, b: string): (Range & { sure: boolean }) | undefined => {
+    if (a === b) return { high: 0, fault: 0, sure: true };
+    const written = file.between?.find((x) => x.a === a && x.b === b);
+    if (written) return { ...written, sure: true };
+    const [x, y] = [volts(a), volts(b)];
+    return x && y && { high: x.high - (y.low ?? 0), fault: x.fault - (y.low ?? 0), sure: ground(a) || ground(b) };
+  };
+
+  const compare = (name: string, a: string, b: string, limit: Pick<Limit, "use" | "max">, sheet: string): { status: Status; why: string } => {
+    const v = above(a, b);
+    if (!v) return { status: "open", why: NO_VOLTS };
+    const use = limit.use ?? limit.max ?? 0;
+    const over = [
+      ...(v.high > use ? [`${text(v.high)} in normal use, ${limit.use === undefined ? "takes" : "made for"} ${text(use)}`] : []),
+      ...(limit.max !== undefined && v.fault > limit.max ? [`${text(v.fault)} in a fault, takes ${text(limit.max)}`] : []),
+    ];
+    const at = `${name}${a}${ground(b) ? "" : ` to ${b}`}`;
+    if (over.length && !v.sure) return { status: "open", why: `${at}: up to ${over.join("; ")}, if the two nets move apart. Write the most they can differ` };
+    if (over.length) return { status: "over", why: `${at}: ${over.join("; ")} (${sheet})` };
+    if (!file.by) return { status: "unsigned", why: sheet };
+    return { status: "within", why: sheet };
+  };
+
+  const left: Record<string, number> = {};
+  let lowPins = 0;
+  const rows = sch.components.flatMap((part): Row[] => {
+    const symbol = part.properties?.lib_id ?? "";
+    const on = part.pins.flatMap((p) => {
+      const net = netOf.get(`${part.ref}.${p.number}`);
+      return net ? [{ name: p.name || p.number, net }] : [];
+    });
+    const found: { pin: string; status: Status; why: string }[] = [];
+    const add = (pin: string, r: { status: Status; why: string }) => found.push({ pin, ...r });
+    const rating = ratings.find((r) => (r.connector ? r.value.test(`${part.value} ${part.footprintId}`) : part.value.search(r.value) === 0));
+    const done = () => {
+      const rows = new Map<string, Row>();
+      for (const { pin, status, why } of found) {
+        const row = rows.get(status + why);
+        if (!row) rows.set(status + why, { ref: part.ref, value: part.value, pins: pin, status, why });
+        else if (!row.pins.split(" ").includes(pin)) row.pins += ` ${pin}`;
+      }
+      return [...rows.values()];
+    };
+
+    if (/^C\d/.test(part.ref)) {
+      const [a, b] = on;
+      if (!a || !b) return [];
+      const rated = capacitor(part.value);
+      const ends = `${a.net}/${b.net}`;
+      if (rated === undefined) add(ends, { status: "open", why: "no voltage rating in its value" });
+      else {
+        const limit = /\b(alu|polymer|tantalum|electrolytic)/i.test(part.value) ? rated : rated * SHARE;
+        const sheet = `${text(rated)} in its value${limit < rated ? `, used to ${SHARE * 100} %` : ""}`;
+        const both = [compare("", a.net, b.net, { use: limit, max: limit }, sheet), compare("", b.net, a.net, { use: limit, max: limit }, sheet)];
+        add(ends, both.find((r) => r.status === "over") ?? both.find((r) => r.status === "open") ?? both[0]);
+      }
+      return done();
+    }
+
+    if (/^(J|P|BB|CN)\d/.test(part.ref) || /^Connector/.test(symbol)) {
+      const live = [...new Set(on.map((p) => p.net))].filter((n) => !ground(n));
+      const limit = rating?.limits[0];
+      for (const net of live) {
+        const pins = on.filter((p) => p.net === net).map((p) => p.name).join(" ");
+        if (!limit?.max) add(net, { status: "open", why: "no rating for this connector" });
+        else {
+          // To ground, or to the lowest net beside it when the connector has no ground.
+          const others = on.map((p) => p.net).filter((n) => n !== net);
+          const to = others.find(ground) ?? others.find((n) => volts(n)) ?? net;
+          add(net, compare(`${pins} `, net, to, { use: limit.max * SHARE, max: limit.max * SHARE }, `${text(limit.max)} per ${rating!.sheet}, used to ${SHARE * 100} %`));
+        }
+      }
+      return done();
+    }
+
+    if (!/^[UYDQ]\d/.test(part.ref) && !rating) {
+      const kind = /^[A-Z]+/i.exec(part.ref)?.[0] ?? part.ref;
+      left[kind] = (left[kind] ?? 0) + 1;
+      return [];
+    }
+
+    const rated = new Set<string>();
+    for (const limit of rating?.limits ?? []) {
+      for (const p of on.filter((x) => limit.pin?.test(x.name))) {
+        rated.add(p.name);
+        for (const to of new Set(limit.to ? on.filter((x) => limit.to!.test(x.name)).map((x) => x.net) : ["GND"])) add(`${p.name}=${p.net}`, compare(`${p.name} `, p.net, to, limit, rating!.sheet));
+      }
+    }
+    for (const p of on) {
+      if (rated.has(p.name) || ground(p.net)) continue;
+      // A diode, FET or clamp with no rating at all is one open part. On a rated one the other pin is the end measured to.
+      if (/^[DQ]\d/.test(part.ref)) {
+        if (!rating) add(`${p.name}=${p.net}`, { status: "open", why: "no rating for this part" });
+        continue;
+      }
+      const v = volts(p.net);
+      // Some symbols only number their pins. There a supply net counts as a supply pin.
+      const supply = SUPPLY.test(p.name) || (/^(Pin_)?\d+$/.test(p.name) && p.net.startsWith("+"));
+      if (supply || (v && v.fault >= HIGH)) add(`${p.name}=${p.net}`, { status: "open", why: "no rating for this pin" });
+      else if (!v) add(`${p.name}=${p.net}`, { status: "open", why: `no rating for this pin, and ${NO_VOLTS}` });
+      else lowPins++;
+    }
+    return done();
+  });
+  return { rows, left, low: lowPins, total: sch.components.length };
+};
+
+const main = (argv: string[]) => {
+  const flags = ["--volts", "--low"];
+  const given = (flag: string) => argv.filter((_, i) => argv[i - 1] === flag);
+  const file = argv.find((a, i) => !a.startsWith("--") && !flags.includes(argv[i - 1]));
+  const strange = argv.filter((a, i) => (a.startsWith("--") && ![...flags, "--json"].includes(a)) || (flags.includes(a) && (argv[i + 1] ?? "--").startsWith("--")));
+  if (strange.length) console.error(`${strange.join(", ")}: no such option, or nothing after it`);
+  const [voltsFile] = given("--volts");
+  if (!file || !voltsFile || strange.length) {
+    console.error("usage: node voltage.ts board.vcad --volts FILE [--low NET]... [--json]");
+    return 64;
+  }
+  const sch: Schematic | undefined = JSON.parse(readFileSync(file, "utf8")).schematic;
+  if (!sch?.components?.length) {
+    console.error(`${file}: no parts in it, so nothing was checked`);
+    return 64;
+  }
+  const volts: VoltsFile = JSON.parse(readFileSync(voltsFile, "utf8"));
+  const faults = volts.nets ? [...wrong(sch, volts), ...given("--low").filter((n) => !(n in sch.nets)).map((n) => `${n}: no such net`)] : [`${voltsFile}: no "nets" in it`];
+  if (faults.length) {
+    console.error(faults.join("\n"));
+    return 64;
+  }
+  const r = check(sch, volts, { low: given("--low") });
+  const of = (s: Status) => r.rows.filter((x) => x.status === s);
+  const parts = (s: Status) => new Set(of(s).map((x) => x.ref)).size;
+  if (argv.includes("--json")) console.log(JSON.stringify(r, null, 1));
+  else {
+    const label = { over: "OVER", open: "NOT CHECKED" };
+    for (const s of ["over", "open"] as const) for (const x of of(s)) console.log(`${label[s].padEnd(12)}${x.ref.padEnd(6)}${x.value}\n${" ".repeat(18)}${s === "over" ? "" : `${x.pins}: `}${x.why}`);
+    console.log(`\n${r.total} parts. Over: ${parts("over")}. With something not checked: ${parts("open")}. Within, at least in part: ${parts("within")}. Within by the draft only: ${parts("unsigned")}`);
+    if (!volts.by) console.log("The voltages are a draft: nobody has signed them, so nothing passes");
+    console.log(`Not covered: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(", ")} (resistors, coils, fuses, test points and the like); ${r.low} chip pins without a rating on nets below ${HIGH} V`);
+    console.log("Also not covered: negative voltages, spikes nobody wrote down, spacing on the board, and whether the written voltages are true");
+  }
+  return of("within").length === r.rows.length && r.rows.length ? 0 : 1;
+};
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main(process.argv.slice(2));
