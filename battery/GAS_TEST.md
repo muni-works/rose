@@ -19,7 +19,7 @@
 - **A spark at each opening, running all the time.** Otherwise the gas may not burn by luck, and the test looks better than it is.
 - **First two single cells of each type** in a closed vessel with a known hole. That gives the flow nobody has published, before a case is used up.
 
-**Number of runs:** 2 single cells and 3 cases per pack, so 10 in all. Three, because the end that bursts changes from cell to cell. That doesn't prove it for good, but it finds the obvious.
+**Number of runs:** 2 single cells and 3 cases per pack, so 10 in all. Three, because the end that bursts changes from cell to cell. That doesn't prove it for good, but it finds the obvious. **Head pack: one of the cases on its back on a table, and one that has been through the six drops from 1.5 m.**
 
 ## What gets measured
 
@@ -28,6 +28,7 @@
 - Voltage of every cell.
 - Film from two sides, one of them fast (1,000 pictures a second), and a heat camera.
 - Weight before and after. The gas from the single cells: amount, CO, H2, HF.
+- **Head pack, if a head with cells is ever to be near people (2026-12-22, `HEAD_LFP.md` 6b in #221): HF, CO and the other poisonous gases at a face 0.5 m away,** in front, beside, behind and above, sitting and standing height. Closed room of a stated size, no ventilation, fan on and off, with and without the spark. A method made for HF, gas-washing bottles as a second one.
 
 ## Pass and fail
 
@@ -39,6 +40,8 @@
 | **Openings** | open by themselves and stay open | stuck or blocked by pieces |
 | **Flame and gas** | only out of the planned opening and in the planned direction | towards face, hands, the other pack or a blower |
 | **Outside** | under 60 °C where a person touches the robot, for the first minute | above that |
+| **Poison at the face, head pack** | HF at most 1.5 mg/m³ over 15 minutes (Coordinator) and never over 25; CO never over 200 ppm. Limits for healthy workers, stricter ones for others are open | above that |
+| **Fire, head pack** | nothing else in the head goes on burning | boards, plastic or cables burn on |
 
 - **All runs have to pass.** One fail means change the case and repeat all three.
 - 85 °C, half the pressure and 60 °C are my proposals. The neighbour limit comes from tests in which self-heating began at 86 to 95 °C, on another 21700. For the LFP cells it's cautious.
