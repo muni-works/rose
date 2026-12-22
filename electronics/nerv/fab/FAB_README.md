@@ -3,6 +3,11 @@
 > **DO NOT ORDER: rev A2 and rev A3 are both unbuildable as drawn (2026-12-22).**
 > The 30 A input net `VIN_F` (`F1` to `Q1`) is joined only by 0.11 mm tracks, about 0.3 Ω or more: roughly 9 V lost and 270 W of heat at 30 A. Several port nets have the same fault. KiCad DRC passes because it checks connection, not current capacity.
 > Details and the fix: [PR #45](https://github.com/muni-works/rose/pull/45).
+>
+> **The battery input `J1` is wired backwards on A2 and A3. If you have one of these boards, don't connect a battery.**
+> A normal XT90 pack lead puts battery - on `VIN_RAW` and battery + on `GND`. The XT90PW(2+2) has + and - moulded on its housing (Amass sheet, p. 3). Seen from above with the mating face pointing away from you, + is on the right; our footprint has it on the left. Fix the footprint, not the cable.
+>
+> **`CAN_H` and `CAN_L` on ports `J11` to `J14` are swapped** compared with RobStride's connector (RS02 manual 260713, p. 11). Pad 3 should be `CAN_L` and pad 4 `CAN_H`.
 
 Generated from `electronics/nerv/nerv.loon`, `electronics/nerv/nerv.kicad_sch`, and `electronics/nerv/place/nerv_card_fin.kicad_pcb` using `vcad` (pure Rust routing & copper-pour engine) + KiCad 9.0.3 (`kicad/kicad:9.0.3`) and verified end-to-end with `ngspice-39`.
 
