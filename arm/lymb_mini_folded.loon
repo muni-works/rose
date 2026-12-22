@@ -1,12 +1,12 @@
 ; lymb_mini_folded -- the lymb mini's folded frame, front-mounted. 5 DOF, 361 mm: 175 upper + 186 forearm.
 ;
-; NOT READY TO MAKE. See build/MINI-READINESS.md. Parts 1 and 2 wait for the J1 motor choice (RS02 or RS03).
+; NOT READY TO MAKE. See build/MINI-READINESS.md. J1 is an RS02 (Cam, 2026-12-22). Parts 1 and 2 wait for its end stop.
 ; Motor holes, sizes and depths come from shared/robstride.loon: run with VCAD_LOON_PATH set to the repo root.
 ;
-; MOTORS   J1 RS02 (undecided)   J2 2x RS02, back to back, outputs outward   J3 RS02   J4 RS00   J7 EL05
+; MOTORS   J1 RS02   J2 2x RS02, back to back, outputs outward   J3 RS02   J4 RS00   J7 EL05
 ;          The RS02 only mounts by its front face, so parts 3 hold J2 and J3 by their fronts.
 ; PARTS    1 base hat-channel      3.175 mm 5052-H32, 4 bends. HOLD, still drawn with the wrong RS02 back mount
-;          2 turret                3.175 mm 5052-H32, SKETCH: two L-brackets, holes for either J1 motor
+;          2 turret                3.175 mm 5052-H32, SKETCH: two L-brackets, the RS02's holes
 ;          3 upper proximal        3.175 mm 5052-H32, 1 bend, qty 2: one flat blank, bent up for one and down for the other
 ;          4 upper distal          6.35 mm (.250") 5052-H32, 1 bend
 ;          5 forearm               6.35 mm (.250") 5052-H32, 1 bend
@@ -68,7 +68,7 @@
         [if [< sx 0.0] cx [+ cx r-out]] [if [< sy 0.0] cy [+ cy r-out]] [+ z0 [+ len 1.0]]]]]]
 
 ; ------------------------------------------------------------------ motors ----
-[use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_LOC_PTS RS02_OUT_PTS RS03_OUT_PTS
+[use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_LOC_PTS RS02_OUT_PTS
                        RS00_BACK_PTS RS00_OUT_PTS EL05_BACK_PTS EL05_OUT_PTS EL05_PIN_PTS]]
 
 [let t6   6.350]                 ; .250 in sheet, parts 4 and 5
@@ -130,14 +130,14 @@
     [ring-z -6.675 26.0 pts-4 3.5 3.5]]]
 
 ; ==================================================================
-; 2. PART 2: TURRET. SKETCH ONLY, on hold until J1's motor is chosen
+; 2. PART 2: TURRET. SKETCH ONLY, waits for J1's end stop
 ; ==================================================================
 ; Two L-brackets instead of one U, because a U this tall breaks the 2:1 channel rule. Their floors stack on J1's output.
-; The floor has both output patterns: RS02 (6 on 24 mm) and RS03 (6 on 30.36 mm, turned 30 deg).
+; The floor has the RS02's output holes, 6 on 24 mm.
 [let yc [+ [+ y2 4.0] sp]]       ; cheek's inner face, 48.1
 [let zf 47.1]                    ; floor: 1.6 above J1's output
 [let tur-l [fn [z0]              ; the +y bracket, floor's underside at z0
-  [let flr [difference [union [holes RS02_OUT_PTS 4.5 [- z0 1.0] 6.0] [translate 0.0 0.0 0.0 [rotate 0.0 0.0 30.0 [holes RS03_OUT_PTS 4.5 [- z0 1.0] 6.0]]]]
+  [let flr [difference [holes RS02_OUT_PTS 4.5 [- z0 1.0] 6.0]
                        [bx -24.0 -24.0 z0 24.0 [- yc r-in] [+ z0 t]]]]
   [let chk [difference [at-j2p [holes RS02_OUT_PTS 4.5 4.0 7.0]]
                        [union [bx -24.0 yc [+ z0 r-out] 24.0 [+ yc t] z-sh] [cyl-y32 0.0 yc z-sh 24.0 t]]]]

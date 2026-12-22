@@ -1,5 +1,7 @@
 # Mini J1 end stop: which kind? (2026-12-22)
 
+**Older comparison. The current proposal is [HIDDEN.md](HIDDEN.md).** J1 is an RS02 (Cam, 2026-12-22). Everything here about an RS03 and the slipping clutch is not chosen.
+
 **Recommendation: a soft steel spring on each side and no slipping ring (option C).** It is the only one that needs no reset and stays under the limit without depending on friction or oil.
 The price is bounce: the arm swings back up almost as high as it fell from. Nothing here is final until Cam has chosen the chest and the J1 motor.
 
@@ -54,7 +56,7 @@ Hand sums for spring C (0.9 N·m per degree, hard end at 35°). The arm starts a
   It would make the shoulder wider, and after a slip J1's angle no longer matches the arm. It protects against a slow push; a hard hit isn't worked out.
 - A shear pin is worse: once it breaks, the arm falls.
 - **The clutch doesn't save the arm at the end stop:** pushing with 28 N·m, J1 still reaches the hard end with about 7 J left.
-- Not drawn. **An RS03 needs it, an RS02 doesn't** ([why](../../build/MINI-POWER.md#extra-rules-with-an-rs03-at-j1-coordinator-2026-12-22)).
+- Not drawn, and **dropped with the RS03.** An RS02 doesn't need it: it peaks at 17 N·m.
 
 ## Rules for drawing C
 - **Aim for 0.97 N·m per degree at J1. Fit only a spring that measures 0.86 to 1.10** (coordinator, 2026-12-22; [why](DRIVEN.md#all-tolerances-together)). The table and notes above were worked out at 0.9.
@@ -76,7 +78,7 @@ Hand sums for spring C (0.9 N·m per degree, hard end at 35°). The arm starts a
 ## Does an unpowered motor brake itself?
 **Unknown, so it isn't counted.** The manuals say an unpowered motor gives a damping torque when turned fast, and nothing more. The multisim worker has no measurement either.
 
-**Bench test, for rose's bench list; the RS03 when we have one, it isn't in the planned purchase:** bolt the motor down, put a lever and a known weight on the output, let it fall, and log speed and bus voltage. Up to 10 rad/s, RS02 and RS03, each with the supply terminals open and connected to the bus:
+**Bench test, for rose's bench list:** bolt the motor down, put a lever and a known weight on the output, let it fall, and log speed and bus voltage. Up to 10 rad/s, RS02, with the supply terminals open and connected to the bus:
 1. Motor unplugged from its driver, for friction alone.
 2. Unpowered, with `damper` = 0, the default.
 3. Powered, after a CAN timeout.

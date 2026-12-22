@@ -1,7 +1,7 @@
 # Folded mini: readiness for fab files (2026-12-22)
 
-**Verdict: not ready.** Parts 3, 4 and 5 now hold the motors the right way and pass the checks below. Parts 1 and 2 wait for the
-J1 motor choice, no real motor has been measured, and vcad can't write cut files yet.
+**Verdict: not ready.** Parts 3, 4 and 5 now hold the motors the right way and pass the checks below. J1 is an RS02 (Cam, 2026-12-22, final for the first build). Parts 1 and 2 wait for
+the [hidden end stop](../study/mini-j1-stop/HIDDEN.md), which may change them. No real motor has been measured, and vcad can't write cut files yet.
 
 Source: `arm/lymb_mini_folded.loon`, with motor data from `shared/robstride.loon`. **C** calculated, **E** estimated.
 "SCS" is SendCutSend's published limits for 5052-H32, read 2026-12-22 from their
@@ -9,7 +9,7 @@ Source: `arm/lymb_mini_folded.loon`, with motor data from `shared/robstride.loon
 [min/max chart](https://sendcutsend.com/materials/processing-min-max/) and [bend deformation](https://sendcutsend.com/guidelines/bend-deformation/) pages.
 
 ## Before cut files
-1. **Cam picks J1's motor**, RS02 or RS03. Parts 1 and 2 are drawn from it. We recommend the RS03 (payload table below).
+1. **Settle J1's end stop.** It may not be visible from outside (Cam, 2026-12-22). [Proposal](../study/mini-j1-stop/HIDDEN.md). Then finish parts 1 and 2; design work on them can go on now.
 2. **Measure one of each motor**: thread depths, RS02 ring and output heights, EL05 turning disc, and how far a plugged-in connector sticks out.
 3. **Ask SCS about part 5's J7 end.** The bend is 18 mm wide with two screw holes beside it, 2.9 mm away. Those holes are outside the bend but inside the die's opening.
 4. **vcad**: holes and shaped ends on bent flanges, and a way to write the DXF from the command line.
@@ -21,7 +21,7 @@ Source: `arm/lymb_mini_folded.loon`, with motor data from `shared/robstride.loon
 | Part 3: one channel that couldn't be unfolded, with J2 screws inside a motor | two L-brackets from the same flat blank, bent opposite ways, one bend each |
 | Parts 4 and 5: 3.175 mm with flanges, over yield at J3's peak | both are 6.35 mm (.250"), one bend each, no flanges |
 | Part 5 through its shell at J7 | inside it. J4 sits 6.4 mm off centre to make room |
-| Turret U-bracket that broke the 2:1 rule | sketch: two L-brackets, with holes for either J1 motor |
+| Turret U-bracket that broke the 2:1 rule | sketch: two L-brackets, with the RS02's holes |
 | No screw holes, reliefs or cable | drawn |
 
 The frame past J2 is heavier: 430 g instead of 237 g (C). The arm's own moment is about the same, 2.7 N·m against 2.6, because the shells are now drawn at 2 mm instead of 3.
@@ -53,7 +53,7 @@ Finite-element model of each part alone, by our own solver (within 5% of beam th
 
 - **Part 4 is now 6.35 mm** (.250"). At 4.75 mm it had 1.6 in the plate but only about 1.1 at the screw holes, at 20 N·m. It costs 28 g.
 - **Every part now has at least 1.5 at its motors' own peak torques.** Parts 3 and 5 were at 1.27. Part 3's strap and bend went from 40 to 56 mm tall (+20 g for the pair). Part 5 went from 4.75 to 6.35 mm sheet with a slimmer strap (+23 g).
-- **Cap J1 at 20 N·m in software** if it is an RS03. The arm needs about 6 at 1 kg.
+- **J1 is worked out at 20 N·m, which is on the safe side:** the RS02 peaks at 17, and its limit is 8.5.
 
 **Are the high spots at the clamped edges real?** Mostly no. The model has a perfectly sharp edge where a part meets its spacer or a screw pad, and
 there the number never settles: on part 4 it went 166, 181, 208 MPa as the mesh got finer, while the plate around it stayed at 123, 123, 122.
@@ -63,13 +63,12 @@ Real screws, washers and spacers have soft edges, so the table leaves out the wo
 
 | what happens | what part 4 sees |
 |---|---|
-| Slow push sideways, J1 powered | J1 gives way at its limit: 20 N·m, or about 55 N at the flange. Fine |
+| Slow push sideways, J1 powered | J1 gives way at its limit: 8.5 N·m, or about 24 N at the flange. Fine |
 | Slow push sideways with J1 blocked (end stop, or the upper arm against something) | bends for good at about 150 N at the flange. A person can do that |
-| J1 driven at the RS03's full 60 N·m | about at yield (55 N·m), so the software limit still matters |
 | Limp fall on rose, the hand hits something first | 0.3 to 1.4 × yield, depending on J1's motor inertia, which RobStride doesn't publish |
 | **Limp fall on rose into a rigid J1 end stop** | **bends.** The fall to hanging brings about 4.6 J from level and 9 J from nearly upright; the arm soaks up about 1 J before the plate yields |
 
-- **Thicker parts can't fix the last one.** J1 needs a soft end stop that never pushes back with more than **28 N·m**: 1.5 under yield at part 4's screw holes, the weakest spot sideways. Friction alone doesn't work: it grabs, and the arm feels up to twice its setting. The choice is a soft steel spring on each side: 23 to 26 N·m and about 31° of travel (C, simulated), but the arm bounces. [Why this one](../study/mini-j1-stop/COMPARE.md). Not drawn yet; the [older sketch](../study/mini-j1-stop/README.md) has the lug for part 2 and the cable across J1.
+- **Thicker parts can't fix the last one.** J1 needs a soft end stop that never pushes back with more than **28 N·m**: 1.5 under yield at part 4's screw holes, the weakest spot sideways. Friction alone doesn't work: it grabs, and the arm feels up to twice its setting. The proposal is a small coiled spring inside the shoulder: [HIDDEN.md](../study/mini-j1-stop/HIDDEN.md). Not drawn yet.
 - A fall onto the desk loads part 4 in its strong direction with J2 and J4 limp, so it is the milder case. Not calculated.
 
 ## Screws
@@ -124,14 +123,15 @@ the gryp mini (438 g) and its arm half (82 g) and puts the object 100 to 115 mm 
 
 | joint | torque used | bare | **after gripper** |
 |---|---|---:|---:|
-| J1 on rose, RS02 | 4.4 N·m, our estimate | 0.47 kg | **0** |
-| J1 on rose, RS02 | 6.0 N·m, maker, on a 260 × 280 mm plate | 0.92 kg | **0.25 to 0.3 kg** |
-| J1 on rose, RS03 | 13 N·m, maker, on a 215 × 220 mm plate | 2.9 kg | **1.8 kg** |
+| J1 on rose, RS02 | 4.4 N·m, derated for heat | 0.47 kg | **0** |
 | J2, 2 × RS02 | 8.2 N·m, derated for heat | 1.54 kg | **0.75 kg** |
 | J3, RS02 | 3.45 N·m, derated for heat | 1.55 kg | **0.55 to 0.6 kg** |
 | **J4, RS00** | 2.8 N·m, derated for heat | **1.20 kg** | **0.35 to 0.4 kg** |
 
-- **On rose:** about 0 after the gripper with an RS02 at J1, or 0.35 to 0.4 kg with an RS03, where J4 becomes the limit.
+- **On rose, straight out for long: 0 kg after the gripper. That is the figure to use.** The empty arm with its gripper already takes 4.7 N·m, a little more than the 4.4.
+  - Earlier versions also gave 0.25 to 0.3 kg. That was RobStride's 6 N·m, measured with the motor on a 260 × 280 mm plate in 25 °C air. The chest is smaller and warmer, so it doesn't apply.
+  - **Straight out with 0.35 kg: 1 minute at most,** by the [heat rule](MINI-POWER.md#heat-how-long-j1-can-hold-the-arm-out).
+- **On rose, elbow bent: 0.35 kg.** Upper arm hanging and forearm level needs only 2.8 N·m at J1. J4 is the limit there. This is how the robot carries things.
 - **On a desk:** 1.20 kg bare, 0.35 to 0.4 kg after the gripper. J4 is the limit. J1 is yaw only there.
 
 **A stronger J4** (not designed). Both options only mount by the front, so parts 4 and 5 would need redrawing.
@@ -144,13 +144,7 @@ the gryp mini (438 g) and its arm half (82 g) and puts the object 100 to 115 mm 
 
 With an RS02 at J4, J3 becomes the next limit at about 0.6 kg after the gripper, then J2 at 0.75 kg.
 
-**J1 as RS03:** 500 g more per arm on the torso side, and about $78 more per arm at Robotics Center's prices ($306 against $228, read 2026-12-22).
-What changes in the shoulder, from `shared/robstride.loon`:
-- **Size:** the body is 54.1 mm long instead of 41.5, and 107.2 mm across instead of 78.5. **The shoulders get about 25 mm wider in total,** 12.6 mm per side. The motor can't go deeper into the chest instead: it would hit the neck plate by 5 to 10 mm and the pack by about 4 mm (rose, by hand, 2026-12-22). Not final until the chest is drawn; plugs, the motor's bracket and the shell aren't checked.
-- **Mount:** 8× M4 on 98 mm instead of 9× M3 on 73 mm, front only for both motors.
-- **Output:** 6× M4 on 30.36 mm, flush with the fixed ring around it, so part 2 needs a thin spacer. Its sketch already has both hole patterns.
-- **Cable:** XT30 for power and a separate GH1.25 plug for CAN, instead of one XT30(2+2).
-- Parts 3 to 7 don't change. nerv's port and the 14 N·m limit still fit, calculated ([MINI-POWER.md](MINI-POWER.md)).
+**An RS03 at J1 was not chosen** (Cam, 2026-12-22). Its numbers are in this file's git history, up to b20c763f.
 
 ## Can vcad make the cut files?
 Not yet. Tried with vcad 510680c3:

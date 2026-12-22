@@ -1,5 +1,7 @@
 # Mini J1 end stop: one coiled spring around the axis (2026-12-22)
 
+**Not chosen: Cam doesn't want a visible round part on the shoulder (2026-12-22).** The next proposal is a smaller coil of the same kind, [HIDDEN.md](HIDDEN.md). This page stays for how the spring works, the inspection rules and the cable.
+
 **Works on paper with margin, if J1's range moves:** soft ends at −80° and +145° instead of −65° and +175° (accepted by the coordinator and rose, 2026-12-22). It also needs flat wire and a guide sleeve set off centre. Nothing is drawn, made or measured. No drawing before Cam has chosen J1's motor and the chest.
 It replaces the straight springs in [COMPARE.md](COMPARE.md), which don't fit in the chest. The arm still may feel 28 N·m at most and bends at 42.
 

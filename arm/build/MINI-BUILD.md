@@ -16,8 +16,8 @@ All are 5052-H32 sheet except the flange. Masses are from the model with holes c
 
 | # | part | sheet | bends | qty | mass each (C) |
 |---|---|---|---:|---:|---:|
-| 1 | Base hat-channel (desk only). **On hold, still drawn with the wrong motor holes** | 3.175 mm | 4 | 1 | 213 g |
-| 2 | Turret, J1 to J2. **On hold, sketch only** | 3.175 mm | 1 | 2 | 68 g |
+| 1 | Base hat-channel (desk only). **No cut file yet, still drawn with the wrong motor holes** | 3.175 mm | 4 | 1 | 213 g |
+| 2 | Turret, J1 to J2. **No cut file yet, sketch only: waits for the end stop** | 3.175 mm | 1 | 2 | 69 g |
 | 3 | Upper proximal, J2 to J3: one flat blank, one bent each way | 3.175 mm | 1 | 2 | 81 g |
 | 4 | Upper distal, J3 to J4 | 6.35 mm (.250") | 1 | 1 | 107 g |
 | 5 | Forearm, J4 to J7 | 6.35 mm (.250") | 1 | 1 | 121 g |
@@ -30,7 +30,7 @@ All are 5052-H32 sheet except the flange. Masses are from the model with holes c
 ## 2. Motors
 | joint | motor | mass |
 |---|---|---:|
-| J1 yaw (shoulder pitch on rose) | **RS02** (was RS03 on the kit) | 380 g |
+| J1 yaw (shoulder pitch on rose) | **RS02** (Cam, 2026-12-22, final for the first build) | 380 g |
 | J2 shoulder pitch | 2 × RS02, back to back, same torque command | 760 g |
 | J3 upper-arm roll | RS02 | 380 g |
 | J4 elbow | RS00 | 310 g |
@@ -42,7 +42,7 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 | joint | screw | qty |
 |---|---|---:|
 | Base to desk | M6×16 SHCS | 4 |
-| J1 | on hold until its motor is chosen | |
+| J1 | on hold until the end stop is settled | |
 | J2 fronts to part 3 | M3×10 flat head | 18 |
 | J2 outputs to turret, through spacers | M4×10 SHCS | 12 |
 | J3 front to part 3 | M3×10 flat head | 6 |
@@ -68,7 +68,7 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 3. Spacer and part 4 onto J3's output, **before J4 goes on**.
 4. J4's back onto part 4.
 5. On the bench: J7's back onto part 5, then the tool flange onto J7. Then part 5 onto J4's output, with its spacer.
-6. J1 and turret: on hold. In the sketch, both turret brackets go onto J1's output first, then the arm drops between the cheeks with its two spacers.
+6. J1 and turret: waits for the end stop. In the sketch, both turret brackets go onto J1's output first, then the arm drops between the cheeks with its two spacers.
 7. Harness: one trunk with a short branch to each motor, and slack at J1 to J4 (the motors aren't hollow). CAN is terminated at both ends.
 8. Power up without shells. Check all six motors answer, set zeros, and jog each joint ±10° looking for rubbing.
 9. Shells last.
@@ -76,11 +76,11 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 Thread locker (Loctite 243) on every screw into a motor.
 
 ## 5. Still undecided
-1. **J1's motor.** On rose, after the gripper, the arm holds about 0 kg with an RS02 and 0.35 to 0.4 kg with an RS03. Parts 1 and 2 wait for this.
-2. **Rated payload.** On a desk J4 limits it to 1.20 kg at the bare flange, or 0.35 to 0.4 kg after the gripper. A stronger J4 is costed in [MINI-READINESS.md](MINI-READINESS.md), not designed.
+1. **J1's end stop.** It may not be visible from outside. [Proposal](../study/mini-j1-stop/HIDDEN.md). Parts 1 and 2 wait for it.
+2. **Rated payload.** On rose, after the gripper: 0.35 kg with the elbow bent, 0 kg straight out for long, and 0.35 kg straight out for 1 minute at most. On a desk J4 limits it to 1.20 kg at the bare flange, or 0.35 to 0.4 kg after the gripper. A stronger J4 is costed in [MINI-READINESS.md](MINI-READINESS.md), not designed.
 3. **Part 5's J7 end**: SendCutSend has to confirm holes that close beside a narrow bend.
 4. **Shoulder on rose.** The turret is 103 mm wide over the cheeks in the sketch, up from 93.
-5. **Joint limits** in software: J3 about −190° to +90° for the cable. With an RS03, cap J1 at 20 N·m. J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
+5. **Joint limits** in software: J3 about −190° to +90° for the cable. J1 stays at 8.5 N·m and 2.5 rad/s ([MINI-POWER.md](MINI-POWER.md)). J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
 6. **Cable thickness, loops and plug size.** The cable is drawn 5 mm thick, but needs about **7.5 mm** with its sleeve. The shell opening near the elbow has to grow with it. Loop lengths aren't drawn (about 25 mm inside bend radius), and the plug size is a guess.
 7. **Shells** need styling and a turret opening.
 
@@ -90,7 +90,7 @@ Thread locker (Loctite 243) on every screw into a motor.
 | Hold straight out for 30 min at the rated payload, case under 80 °C | the payload claim |
 | Sag at 0 and rated payload, in line and with J3 rolled 90° | the channels' sideways stiffness |
 | J1 bearing: 1.25× its worst bending moment for an hour, then check play | whether the RS02 is enough at J1 |
-| J1 bearing, side load from the end stop: 770 N sideways, about 15 mm in front of J1's face, 20 times. Then check play and turning torque | whether the [coiled stop](../study/mini-j1-stop/COIL.md) is allowed to push on it. RobStride gives no limit |
+| J1 bearing, side load from the end stop: 770 N sideways, about 15 mm in front of J1's face, 20 times. Then check play and turning torque | whether the first coiled stop is allowed to push on it. RobStride gives no limit. **The [smaller coil](../study/mini-j1-stop/HIDDEN.md) needs about 1,040 N** |
 
 The scripts in `measure/` were written for earlier arms and haven't been checked against this one.
 The kit-frame build plan this replaces is in git history (last at 8f7bb7f).

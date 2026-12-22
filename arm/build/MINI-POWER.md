@@ -21,7 +21,6 @@
 | joint | motor | peak | **limit, each** | needed to hold 0.35 kg level |
 |---|---|---:|---:|---:|
 | J1 | RS02 | 17 N·m | **8.5** (was 10) | 6.3 |
-| J1, if RS03 | RS03 | 20, our own cap | **14** | 6.3 |
 | J2, two motors | RS02 | 17 | **6** | 3.2 |
 | J3 | RS02 | 17 | **6** | 2.8 |
 | J4 | RS00 | 14 | **6** | 2.8 |
@@ -40,23 +39,11 @@ Same as the CAN timeout ([MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md)), and at the same 
 Do this at every start, whatever the bench says about power-off.
 - The manuals say a type 18 write is lost at power-off (RS02 p. 45, RS00 p. 42, EL05 p. 44).
 - **Don't save it with type 22, and leave the host tool's own `limit_torque`, `0x2007`, alone.** RobStride asks users not to change the torque limit there (RS02 p. 21).
-- The RS02 manual gives the range of `0x700B` as 0 to 14 N·m (p. 49), although the motor peaks at 17. Our limits are well inside it. The RS03's range is 0 to 60 N·m (its manual, p. 49).
+- The RS02 manual gives the range of `0x700B` as 0 to 14 N·m (p. 49), although the motor peaks at 17. Our limits are well inside it.
 
-### Extra rules with an RS03 at J1 (coordinator, 2026-12-22)
-**The motor can reach 60 N·m and the arm bends at about 42, so a wrong or lost limit can damage the arm.** An RS02 peaks at 17 and can't do that by pushing.
-- **Check the limit while running too:** the controller reads `0x700B` back every 0.1 s, not only before every enable. For 7 motors that takes about 2 % of the bus time. **An arm's bus is already nearly full at 500 Hz,** so rose and nerv have to confirm the room.
-- **If it reads wrong:** stop moving, write it again and read it back. If it's still wrong, lower the arm slowly and turn it off.
-- **If a motor is silent,** it can't be lowered: stop the other joints and report it. The CAN timeout and nerv's port are the last step.
-- **The controller caps J1's torque at 14 N·m itself.** That only works if it also works out the torque itself:
-  - Our only driver (`measure/robstride.py`) uses operation control. The motor makes the torque: Kp × position error + Kd × speed error + the torque we send (RS03 manual, 4.3.1). With a normal Kp, a cap on the command does nothing if something pushes the arm away. **Then only `0x700B` limits it.**
-  - So J1 needs Kp = 0, a small Kd, and the whole torque sent as the last term, capped at 14.
-  - `limit_cur` (`0x7018`) is listed for the position and speed modes only, so don't count on it here.
-- **Even then, one fault inside the motor can reach 42 N·m:** wrong current sensing or a firmware fault gets past both limits. **So an RS03 needs the slipping clutch (coordinator's rule: no single fault may reach 42).** An RS02 doesn't: it peaks at 17.
-- **14 N·m is for short times only.** RobStride rates the motor at 13 stalled. Holding stays at 8.5.
-- The clutch is described in [the J1 stop study](../study/mini-j1-stop/COMPARE.md#j1-pushing-into-its-stop). Not drawn.
-- None of this is written yet.
+**No slipping clutch is needed:** the RS02 peaks at 17 N·m and the arm bends at about 42, so the motor can't bend it by pushing. An RS03 was not chosen (Cam, 2026-12-22); the rules it would have needed are in this file's git history, up to b20c763f.
 
-### Not solved, with either motor
+### Not solved
 **A controller fault that drives J1 into its end stop can bend the arm, even inside the torque limits.** The stop is sized for a fall, about 9 J. An RS02 at its 10 N·m limit can bring up to about 50 J over the full swing.
 - **Proposed: limit J1 to 2.5 rad/s inside the motor,** by running it in CSP position mode. Rose accepts it (2026-12-22); it still needs a bench test. A separate check in nerv is the fallback. [Numbers and the other options](../study/mini-j1-stop/DRIVEN.md).
 
@@ -86,7 +73,7 @@ For the controller, when the current has to come down or the arm is jammed (coor
 
 - **Margin:** 1.3 × the load plus 0.3 N·m, for Kt tolerance and friction. Both are guesses. J7's and the gripper's limits are simply set well above their need.
 - **These hold the arm. They aren't enough for fast moves,** and nobody has shown that they are enough to lift from the worst pose.
-- **Current with every motor stalled at them:** about 3.1 A, or 2.2 A with an RS03 at J1.
+- **Current with every motor stalled at them:** about 3.1 A.
 - **Angles:** all zeros is the arm straight, at right angles to J1's axis. J1 0° is hanging and + is forward. **J2 negative is away from the body, on both arms.** Check every sign on the real robot first.
 
 **The pose** is the arm hanging straight, 10° outward from vertical, because rose's mini shoulder is drawn tilted down by 10°. It takes about 0.6 N·m at each J2 motor and 0.5 at J4.
@@ -150,7 +137,7 @@ Also avoid a straight arm with J1 near 20° and J2 at 0° or further in. All the
 
 ## Heat: how long J1 can hold the arm out
 **An RS02 at J1 can't hold the arm straight out with 0.35 kg (6.3 N·m) for long.** RobStride rates it at 6 N·m stalled, on a 260 × 280 mm plate in 25 °C air. Rose first expected J1's mount to reach about 85 °C with both arms out for long (±50 %).
-**Newer rough figures from rose,** with a fan, a 35 °C room and 0.35 kg in each hand: about **92 °C with RS02s and 57 °C with RS03s**.
+**Newer rough figures from rose,** with a fan, a 35 °C room and 0.35 kg in each hand: about **92 °C**.
 
 Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measured:**
 
@@ -179,7 +166,6 @@ Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measure
   - Not checked: whether the robot tips, the two arms against each other, and the chest as it will really be drawn.
 - **A jammed arm must not keep pushing.** "Hold" means setting the target to where the arm is now, so the motor only carries the weight.
 - **RobStride's own range ends at 50 °C ambient,** so an 85 °C mount is outside what they test.
-- **An RS03 solves this:** RobStride rates it at 13 N·m stalled, on a 215 × 220 mm plate in 25 °C air. At 6.3 N·m it makes about 6 W, and its windings sit only about 20 °C above the mount. It also puts about a fifth of the heat into the chest.
 
 ## Bench list
 Do all of these before the arm and the waist ever share a port:
