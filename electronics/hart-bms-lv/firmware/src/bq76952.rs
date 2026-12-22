@@ -104,7 +104,7 @@ const fn settings(p: &PackProfile) -> [Setting; 56] {
         (0x926A, 0xE6, 1),              // DSG FET opens on OTD, UTD, OTF, OTINT
         (0x926B, 0xE2, 1),              // DSG FET opens on OCD3, both latches and the host watchdog
         (0x929A, 45, 1),                // OTC, degC
-        (0x929C, 40, 1),                // OTC recovery
+        (0x929C, 43, 1),                // OTC recovery
         (0x92A6, 0, 1),                 // UTC, degC
         (0x92A8, 5, 1),                 // UTC recovery
         // Discharge: the cell's published limit is 60 degC. The long delays give the head time to shut down

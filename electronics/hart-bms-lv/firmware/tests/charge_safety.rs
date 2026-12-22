@@ -3,6 +3,8 @@
 
 mod common;
 use common::*;
+use hart_bms_fw::controller::CHARGE_TEMP_PAUSE_MS as PAUSE;
+use hart_bms_fw::hdq::{TelemetryFrame, WANTS_CHARGE};
 
 /// BQ771800 backup, lowest trip at 0-60 degC. It blows the pack fuse for good.
 const BACKUP_LOWEST_MV: f32 = 4276.0;
@@ -61,6 +63,82 @@ fn charge_stops_at_once_when_a_cell_gets_hot() {
     r.sim.set_cell_temp(50);
     r.run(20);
     assert_eq!(r.sim.charge_ma(), 0);
+}
+
+/// Charging starts again at 43 degC, not before a pause of 5 minutes, and not at all in between 43 and 45.
+#[test]
+fn charge_starts_again_at_43_degrees_after_a_pause() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(5_000);
+    r.sim.ts1_dk = 2732 + 451;
+    r.run(20);
+    r.sim.ts1_dk = 2732 + 430;
+    assert_eq!(r.run(PAUSE - 100), 0, "the pause");
+    assert!(r.run(2_000) > 0, "43.0 degC");
+
+    r.sim.ts1_dk = 2732 + 451;
+    r.run(20);
+    r.sim.ts1_dk = 2732 + 432;
+    assert_eq!(r.run(PAUSE + 20_000), 0, "43.2 degC");
+    r.sim.ts1_dk = 2732 + 430;
+    assert!(r.run(2_000) > 0, "no second pause");
+    // Same at the cold end.
+    r.sim.ts1_dk = 2732 - 1;
+    r.run(20);
+    r.sim.ts1_dk = 2732 + 100;
+    assert_eq!(r.run(PAUSE - 100), 0, "cold");
+    assert!(r.run(2_000) > 0);
+    // The chip lets go at the same temperature, so it doesn't hold the charge back.
+    assert_eq!(r.sim.dm8(0x929C), 43);
+}
+
+/// Cells right at the limit, with readings that jump by 1.5 degC either way.
+#[test]
+fn noise_at_the_limit_does_not_make_the_charge_flap() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(5_000);
+    let (mut starts, mut x) = (0, 1u32);
+    for _ in 0..900 {
+        x = x.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+        r.sim.ts1_dk = (2732 + 440 - 15 + (x >> 16) % 31) as u16;
+        let before = r.sim.charge_ma();
+        starts += (r.run(1_000) > 0 && before == 0) as u32;
+    }
+    assert!(starts <= 3, "{starts} starts in 15 minutes");
+}
+
+/// The head offers 0.425 A at least until it has seen current, and gives up after 1 s without any.
+#[test]
+fn charge_starts_soon_and_gently_when_the_voltage_arrives() {
+    let mut r = Rig::new(HEALTHY);
+    r.io.chg_ok = false;
+    let mut r = r.boot();
+    assert_eq!(r.run(20_000), 0);
+    for _ in 0..3 {
+        r.io.chg_ok = true;
+        assert_eq!(r.run(200), 0, "the charger is still measuring its input");
+        // It then sets its own limits.
+        r.sim.chg.insert(0x0A, 0x2100);
+        r.sim.chg.insert(0x0E, 0x4100);
+        r.run(300);
+        assert_eq!(r.sim.charge_ma(), 384);
+        assert_eq!(r.sim.chg[&0x0A], 0x1C80, "10.496 V");
+        assert!(r.sim.chg[&0x0E] < 0x4100);
+        assert_eq!(r.run(2_700), 384);
+        assert!(r.run(200) >= 1_900);
+        r.io.chg_ok = false;
+        r.run(2);
+        assert_eq!(r.sim.charge_ma(), 0, "or the next one starts at full current");
+        r.run(3_000);
+    }
+}
+
+#[test]
+fn unconfirmed_input_limit_means_no_charge() {
+    let mut r = Rig::new(HEALTHY);
+    r.sim.stuck_chg = Some(0x0A);
+    let mut r = r.boot();
+    assert_eq!(r.run(20_000), 0);
 }
 
 #[test]
@@ -244,4 +322,46 @@ fn one_bus_error_does_not_switch_the_head_off() {
         assert_eq!(r.sim.config_updates, 1);
     }
     assert!(r.sim.charge_ma() > 0, "charging resumes");
+}
+
+/// The neck wakes an empty pack with short pulses, and charges it only after 2 s of messages without a gap.
+/// So the pack has to stay awake that long without an input, and keep asking.
+#[test]
+fn empty_pack_woken_by_a_pulse_waits_for_the_charge() {
+    for cells in [[2_050; 3], [2_400, 2_600, 2_600], [2_790; 3]] {
+        let mut r = Rig::new(cells);
+        r.io.chg_ok = false; // the pulse is over
+        let mut r = r.boot();
+        for ms in 0..5_000 {
+            r.run(1);
+            r.sim.safety_a = if ms > 1_000 && cells[0] < 2_500 { 0x04 } else { 0 }; // the chip's undervoltage
+            assert!(!r.sim.shut_down, "{cells:?}: gone after {ms} ms");
+            if ms > 1_500 {
+                assert!(TelemetryFrame::decode(&r.io.last_telem.unwrap()).unwrap().state & WANTS_CHARGE != 0);
+            }
+        }
+        r.io.chg_ok = true;
+        r.run(500);
+        assert_eq!(r.sim.charge_ma(), 256, "{cells:?}");
+        // Without a charge it switches off again, before the cells are drained.
+        r.io.chg_ok = false;
+        r.run(10_100);
+        assert!(r.sim.shut_down);
+    }
+}
+
+/// One message that asks for a charge is enough: the current follows well inside the head's 1 s.
+#[test]
+fn asks_for_a_charge_only_when_it_can_take_it() {
+    let mut r = Rig::new([2_600; 3]);
+    r.io.chg_ok = false;
+    let mut r = r.boot();
+    let asked = |r: &Rig| r.io.last_telem.is_some_and(|f| TelemetryFrame::decode(&f).unwrap().state & WANTS_CHARGE != 0);
+    while !asked(&r) {
+        r.run(1);
+        assert!(r.now < 1_500);
+    }
+    r.io.chg_ok = true;
+    r.run(400);
+    assert_eq!(r.sim.charge_ma(), 256);
 }
