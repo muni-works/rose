@@ -55,8 +55,8 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
 | Air at the neck motor | 50 C | maker's manual, through gryp |
 | Air at the shoulder motors | 50 C | maker's range, through lymb |
 | Rail where an RS02 shoulder bolts on | 60 C | lymb, so an empty arm can stay out |
-| Pack's cells at the start of a walk | 30 C | hart; without real cooling new cells warm by about 25 to 35 C in one walk |
-| Pack's cells | stop walking and sit at 55 C (hart's proposal), cut back from 60 C, no charging above 45 C | hart |
+| Pack's cells at the start of a walk | up to 45 C at the hottest cell, if nerv expects at least 5 minutes of walking | coordinator |
+| Pack's cells | stop walking and sit at 55 C, cut back from 60 C, no charging above 45 C | hart |
 | Pack surface, printed parts, wires, anything a person can touch | **open** | pack: the lower of 60 C and what hart gives |
 
 ## Air path, planned
@@ -126,7 +126,8 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
 - Needed from the maker's sheet before choosing a type: start current, highest voltage, what it does when blocked, flow against pressure, blade count, speed control.
 - Slots: 5 mm wide at most, with a lip and a coarse filter, and nothing live straight below. Closed at the back, where the head's warm air comes out.
 
-- **temperature ends the walk, not the clock** (hart, by hand, 11 A, start at 30 C, no cooling counted): 55 C comes after 19 to 25 minutes with a new pack, 13 to 16 with an aged one. The next walk on the same pack may have to wait one to two hours, so the pack must be swappable from outside. No opening for that is drawn yet
+- **temperature ends the walk, not the clock** (hart, by hand, 11 A): about 20 minutes (14 to 30) with a new pack. An aged one walks only about 9 (6 to 15), because its charge runs out first. A warm pack may have to wait one to two hours, so it must be swappable from outside. No opening for that is drawn yet
+- an insulated film, stuck down all round, on the rail's side of the gap keeps heat off the pack. No loose metal foil: next to a pack that is a short waiting to happen. Standing for an hour in a 30 C room: rail about 41 to 48 C, air around the pack 33 to 40 C (rough sums)
 - **the pack doesn't touch a rail:** the rails are warmer than the pack may get. A gap or insulation there. The blowers' air takes off only a few degrees during a walk: about 0.2 to 0.3 W per degree from the cells to the air, and even perfect contact inside the pack would stay under 0.5 (rough sums)
 - it stays off the pack; the outlet doesn't blow on the pack, on a person's hands, or back toward the inlet
 - slots small enough to keep fingers and loose screws out, and nothing that drips in from above
