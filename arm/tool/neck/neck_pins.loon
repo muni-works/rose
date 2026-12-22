@@ -1,5 +1,5 @@
 ;; neck_pins.loon: PROPOSAL, not approved.
-;; DO NOT MAKE from this file: vcad 990ec30 exports fixed_half wrong and shroud open. See DO-NOT-MAKE-fixed_half.txt.
+;; DO NOT MAKE from this file: fixed_half has wrong geometry in export, shroud isn't cleared. See DO-NOT-MAKE-fixed_half.txt.
 ;; Fixed half of the neck chuk: 2 + 2 Mill-Max 0853 power pins on local bosses, 48V pins recessed. See README.md.
 ;; Frame: as gen_chuk3.py. Back face z = 0, contact face z = -6, head hangs -Z (turned head-up only in the scene).
 ;; Contact angles are at lock; the head goes on 45 deg further round (+) and turns back to them.

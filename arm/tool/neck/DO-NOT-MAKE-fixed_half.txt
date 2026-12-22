@@ -1,4 +1,4 @@
-DO NOT MAKE anything from neck_pins.loon. Proposal only, and vcad 990ec30 exports two parts badly:
-- fixed_half: WRONG. About 3.3 mm3 extra or missing round the pin holes, 9 open edges.
-- shroud: right shape, but an open mesh (111 open edges).
+DO NOT MAKE anything from neck_pins.loon. Proposal only.
+- fixed_half: DO NOT MAKE, wrong geometry in export.
+- shroud: DO NOT MAKE, export not cleared.
 Clear this only after the vcad fix for these parts lands AND a point-by-point check of the new export against the design passes.

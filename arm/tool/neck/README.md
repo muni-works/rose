@@ -1,6 +1,6 @@
 # Neck power pins: 2 + 2 Mill-Max 0853 on local bosses (PROPOSAL)
 
-**Draft. Nothing ordered. DO NOT MAKE anything from these files:** vcad exports `fixed_half` with wrong geometry and `shroud` with an open mesh, see `DO-NOT-MAKE-fixed_half.txt`. The Round 1 chuk3 base and kit stay on hold and aren't changed here.
+**Draft. Nothing ordered. DO NOT MAKE anything from these files:** `fixed_half` has wrong geometry in export and `shroud` isn't cleared, see `DO-NOT-MAKE-fixed_half.txt`. The Round 1 chuk3 base and kit stay on hold and aren't changed here.
 
 **Not hot-pluggable:** don't connect or disconnect the neck cable at J15 or J800 with 48 V on. Remove the head by twisting it off at the chuk.
 
@@ -131,13 +131,13 @@ The latch only stops rotation, so the pins put no load on it.
 | Overlaps in the seated chuk, 16 parts, 0.25 mm grid | none, apart from pins in their own boards and the 0.1 mm pad recess |
 | Pins, bosses and torso cables against skul's placeholder neck, 12 poses, 0.5 mm grid | clear, with the old chuk and the old depth. Not repeated |
 | Neck motors, skull and collar, 56 poses per option | see NECK-LAYOUT.md |
-| Exported mesh against the design | 14 of 16 parts match (vcad `990ec30`; `torc_mini` at 0.25 mm because of facets, the rest at 0.1). **`fixed_half` is wrong**: about 3.3 mm³ off round the pin holes, 9 open edges. `shroud` has the right shape but 111 open edges |
+| Exported mesh against the design | 14 of 16 parts match (`torc_mini` at 0.25 mm because of facets, the rest at 0.1). **`fixed_half`: DO NOT MAKE, wrong geometry in export.** `shroud` isn't cleared either |
 
 **Not checked:** turning the head on or off.
 
-**vcad can export wrong parts without any message** (cuts left out, extra wedges at joins, and a slightly different mesh each time), so every part here stays do-not-make.
+**Every part here stays do-not-make** until its own export has been checked against the design.
 - The overlap, pose and stress checks don't use vcad's meshes. They read the design tree from the `.vcad` file and work out the shapes themselves. Five exports of `neck_pins.loon` gave the same tree (`f9d308853ee04bd2`), only with the keys in a different order.
-- **They only cover the design, not a made part.** Once the fix is merged, export once, note that file's checksum, compare the mesh with the design point by point, and rerun the pose check on that same file. Joins and cuts under about 2 % of a part are the ones at risk.
+- **They only cover the design, not a made part.** Once the fix is merged, export once, note that file's checksum, compare the mesh with the design point by point, and rerun the pose check on that same file.
 
 `neck_motion.mjs` is the older check against skul's simple blocks. With the thicker head plate those blocks no longer fit (they never did with real motors), so the check that counts is `neck_options.mjs`. It needs `VCAD`, and `CLASH` set to the `clash` program from gryp-meshcheck.
 

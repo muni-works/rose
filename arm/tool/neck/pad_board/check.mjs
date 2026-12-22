@@ -34,7 +34,7 @@ F.forEach((f, i) => {
 const want = { J1: P.map(p => p[0]), J2: S.flatMap(s => [s[0], s[0]]) }
 for (const [ref, list] of Object.entries(want)) list.forEach((n, i) => { const p = pads.find(q => q.ref === ref && q.pin === String(i + 1)); ok(p && p.net === n && segs.some(s => s.net === n && dist(s, p.x, p.y) < 0), `${ref}.${i + 1} should be ${n} with a trace on it`) })
 P.forEach(([n], i) => { const p = pads.find(q => q.ref === `W${i + 1}`); ok(p && p.net === n && near(p.x, 11 + 8 * i) && near(p.y, 27), `W${i + 1}`) })
-// every hand-laid trace is there, whole, and nothing was added: vcad route can shorten or drop them (vcad, 2026-12-22)
+// every hand-laid trace is there, whole, and nothing was added
 const laid = [], lay = (net, w, ...p) => p.slice(1).forEach((b, i) => laid.push({ net, w, a: p[i], b }))
 P.forEach(([net], i) => { const x = 11 + 8 * i, j = 28 + 2.54 * i
   lay(net, .3, [x, 2.5], [x - 2.2, 2.5], [x - 2.2, 31], [j, 41], [j, 43])

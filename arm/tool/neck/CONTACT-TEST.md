@@ -65,7 +65,7 @@ A printed holder takes the pins, a plated board stands in for the head's pads, a
   - **The opening order isn't to scale for the motor pins:** SEAT1 leads 48V_M1 by 1.5 mm here, roughly half of the robot's lead (loon-sot). If M1 fails the 10 ms, recalculate before blaming the design.
   - **The board warms up too:** the 48 V traces by about 9 °C at 4.8 A (IPC-2221 formula, 35 µm copper). Measure the trace as well as the pin.
   - **When ordering: 1 oz (35 µm) copper or more, no bevel on the edge, and no silkscreen,** because vcad puts the labels on the gold. J1 pins 1 to 8 are the sense lines of fingers 1 to 8. J2 has sense and force for fingers 9 to 16, in pairs.
-  - Nothing made with vcad goes out until its shape fault is cleared (coordinator, 2026-12-22).
+  - Nothing made with vcad goes out until the parts are cleared (coordinator, 2026-12-22).
 - **Hard gold:** JLCPCB doesn't offer it. PCBWay lists it, but gives the price only in its order system. I found no published price for a small order.
 - **Digi-Key and StepperOnline block automated reading,** so someone has to check those three prices by hand.
 - **It answers:** resistance, wear, heating, opening order.

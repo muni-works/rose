@@ -286,4 +286,4 @@ Set `VCAD` and `CLASH`, then `node neck_options.mjs sweep 1` (0 to 3) `node neck
 
 Set `STRESS` to the `stress` program from gryp-meshcheck for `node neck_stress.mjs 0.5 0 0` (cube size, motor contacts, direction 0 to 5; about 80 s each) and `node neck_claw.mjs`.
 
-**vcad's faulty cuts don't touch these results.** The clash check and the stress run read the design tree and never use a vcad mesh. The pictures do use one, and so would any exported part.
+**These results don't depend on exported meshes.** The clash check and the stress run read the design tree and never use a vcad mesh. The pictures do use one, and so would any exported part.
