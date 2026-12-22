@@ -716,10 +716,62 @@
 ;; R908 22m: limit 2.2-2.8 A, breaker 3.6-5.9 A. R907: power limit 21.8 W (Eq in 9.2). C904: fault timer 0.31-0.82 ms.
 ;; UVLO R903+R988/R904: off at 28.1 V (27.4-28.9), on at 28.2-31.0 V (coordinator, nerv, 2026-12-22: the robot may go to 33 V; was 30.2-32.7 and 31.6-36.2 V). OVLO R905/R906: off at 61.4-68 V, C903 rides through a 10 us spike.
 [part "U32" "nxhat:LM5069" "LM5069MM-1/NOPB" "nxhat:Texas_DGS0010A_VSSOP-10_3x3mm_P0.5mm"
-  #["1" "SW48_D" "2" "V48F" "3" "SW_UV" "4" "SW_OV" "5" "GND" "6" "SW_TMR" "7" "SW_PWR" "8" "WB_UVLO" "9" "VWIDE" "10" "SW_G"]]
+  #["1" "SW48_D" "2" "V48F" "3" "SW_UV" "4" "SW_OV" "5" "GND" "6" "SW_TMR" "7" "SW_PWR" "8" "WB_UVLO" "9" "SW_MID" "10" "SW_G"]]   ;; OUT at SW_MID since 2026-12-22: its power limit measures Q44 there (audit)
 [part "R908" "Device:R" "22m 1% 1W, separate sense traces" "Resistor_SMD:R_1206_3216Metric" #["1" "V48F" "2" "SW48_D"]]
 [part "Q44" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V, 12 mm or more from Q1" "nxhat:Texas_Q5B_SON-8_5x6mm"
-  #["1" "VWIDE" "2" "VWIDE" "3" "VWIDE" "4" "SW_G" "5" "SW48_D"]]
+  #["1" "SW_MID" "2" "SW_MID" "3" "SW_MID" "4" "SW_G" "5" "SW48_D"]]
+;; Q78, the other way round: dead contacts when the head is lifted (PEDESTAL.md, "Second FET behind Q44"). Gate from SW_G, its own way to off through Q81.
+[part "Q78" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V, beside Q44" "nxhat:Texas_Q5B_SON-8_5x6mm"
+  #["1" "SW_MID" "2" "SW_MID" "3" "SW_MID" "4" "SW_G78" "5" "VWIDE"]]
+[part "R1176" "Device:R" "100k 1%" R0805 #["1" "SW_G" "2" "SW_G78"]]
+[part "D74" "Device:D_Zener" "BZT52C15" D123 #["1" "SW_G78" "2" "SW_MID"]]   ;; 13.8 to 15.6 V, the gate takes 20. 12 V would conduct all the time: U32 drives up to 12.6 V
+[part "R1177" "Device:R" "4.7M" R0603 #["1" "SW_G78" "2" "SW_MID"]]
+[part "R1175" "Device:R" "10k 1% 0.5W" "Resistor_SMD:R_1210_3225Metric" #["1" "SW_G78" "2" "SW_G78P"]]   ;; 0.33 W at 58 V with SW_G stuck high, until the cut comes (audit)
+[part "Q81" "Transistor_FET:BSS123" "BSS123, 100 V" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_ASK_G" "2" "GND" "3" "SW_G78P"]]
+[part "R1174" "Device:R" "1M 1%" R0603 #["1" "SW_ASK_N" "2" "SW_ASK_G"]]   ;; Q81 shorted from gate to drain: SW_ASK_N goes to about 10 V, not to 48
+;; ---- cut for a stuck Q44 (SAFETY_LATCH.md, "Proposal: the head asks nerv to cut its port", fourth version; multisim ab1a61e8, predicted)
+;; Told to open, over 28 V of neck, SW_MID over 20 % of it for 0.26 to 0.44 s: SEAT2 to ground, nerv cuts port 5 and locks. In front of Q44, without 12 V, 3.3 V or U36's program.
+[part "R1151" "Device:R" "4.7k 1% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "V48F" "2" "CUT_10A"]]
+[part "R1152" "Device:R" "4.7k 1% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "CUT_10A" "2" "CUT_10V"]]
+[part "D71" "Device:D_Zener" "BZT52C10" D123 #["1" "CUT_10V" "2" "GND"]]
+[c "C1000" "100n 50V X7R" "CUT_10V" "GND"]
+[part "R1159" "Device:R" "11k 1%" R0805 #["1" "SW_MID" "2" "SW_MID_A"]]   ;; 22k in two: empties SW_MID, also with Q44 and Q78 leaking 100 uA each. 47k tripped falsely (audit)
+[part "R1160" "Device:R" "11k 1%" R0805 #["1" "SW_MID_A" "2" "GND"]]
+[part "R1153" "Device:R" "475k 1%" R0805 #["1" "SW_MID" "2" "CUT_WA"]]
+[part "R1154" "Device:R" "475k 1%" R0805 #["1" "CUT_WA" "2" "CUT_W"]]
+[r "R1155" "130k 1%" "CUT_W" "GND"]
+[part "R1156" "Device:R" "475k 1%" R0805 #["1" "V48F" "2" "CUT_FA"]]
+[part "R1157" "Device:R" "475k 1%" R0805 #["1" "CUT_FA" "2" "CUT_F"]]
+[r "R1158" "23.7k 1%" "CUT_F" "GND"]   ;; equal to CUT_W at SW_MID = 0.20 x 48 V
+;; 6 V for the timer, 2 V for "told to close", 0.68 V = 27.8 V of neck
+[r "R1161" "40.2k 1%" "CUT_10V" "CUT_REF6"]
+[r "R1162" "40.2k 1%" "CUT_REF6" "CUT_REF2"]
+[r "R1163" "13.3k 1%" "CUT_REF2" "CUT_REF07"]
+[r "R1164" "6.81k 1%" "CUT_REF07" "GND"]
+;; outputs 1, 2 and 13 are open collectors and hold the timer empty: SW_MID low, neck under 27.8 V, told to close. 14 is the timer's own.
+[part "U57" "Comparator:LM2901" "LM2901BIPWR" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
+  #["3" "CUT_10V" "12" "GND" "1" "CUT_HOLD" "6" "CUT_F" "7" "CUT_W" "2" "CUT_HOLD" "4" "CUT_REF07" "5" "CUT_F" "13" "CUT_HOLD" "10" "CUT_REF2" "11" "SW_ASK_N" "14" "CUT_OUT" "8" "CUT_REF6" "9" "CUT_T"]]
+[r "R1165" "1k" "CUT_T" "CUT_HOLD"]
+[r "R1166" "365k 1%" "CUT_10V" "CUT_T"]
+[cfp "C1001" "1u 25V X7R" C0603 "CUT_T" "GND"]
+[r "R1167" "22k 1%" "CUT_10V" "CUT_OUT"]
+[part "D72" "Device:D_Zener" "BZT52C3V3" D123 #["1" "CUT_OUT" "2" "CUT_GA"]]   ;; Q77 stays off while the supply comes up
+[part "D73" "Device:D" "1N4148W" D123 #["1" "CUT_GH" "2" "CUT_GA"]]
+[cfp "C1002" "2.2u 25V X7R" C0603 "CUT_GH" "GND"]   ;; keeps pulling 78 ms or more after 48 V has gone, nerv needs 50
+[r "R1168" "100k 1%" "CUT_GH" "GND"]   ;; was 1M: the zener's 5 uA tripped it when 48 V rose over 1 s (multisim)
+[r "R1169" "10k" "CUT_GH" "CUT_G"]
+[part "Q77" "Transistor_FET:BSS123" "BSS123, 100 V" "Package_TO_SOT_SMD:SOT-23" #["1" "CUT_G" "2" "GND" "3" "CUT_SEAT"]]
+[part "R1170" "Device:R" "1k 1% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "SEAT2" "2" "CUT_SEAT"]]
+;; SW_ASK_N: low only while SW_UV and RUN_OK both say "closed". 6.0 to 7.3 V otherwise
+[r "R1171" "100k 1%" "CUT_10V" "SW_ASK_N"]
+[r "R1172" "220k 1%" "SW_ASK_N" "GND"]
+[part "Q79" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V, gate 20 V" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_UV" "2" "SW_ASK_M" "3" "SW_ASK_N"]]   ;; not FDV301N: 8.9 V on SW_UV with R903 or R988 shorted, and its source stands above the gate when off
+[part "Q80" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_ASK_R" "2" "GND" "3" "SW_ASK_M"]]
+[r "R1173" "1M 1%" "RUN_OK" "SW_ASK_R"]   ;; Q80 shorted could feed RUN_OK and keep the head on otherwise
+;; start test: U36 lifts CUT_W, then the real timer, output and Q77 run and nerv has to see port 5 fall
+[r "R1178" "100k" "L_CUT_TEST" "GND"]
+[part "D75" "Device:D" "BAV21W, 200 V" D123 #["1" "CUT_TST" "2" "L_CUT_TEST"]]
+[r "R1179" "1k" "CUT_TST" "CUT_W"]
 ;; R903, R910, R943, R854 are pairs: one of them shorted would otherwise put 48 V, 20 V or the pack straight on a small pin. With the second one in place every pin stays inside its limit.
 [part "R903" "Device:R" "35.7k 0.1% 25ppm" R0805 #["1" "V48F" "2" "SW_UV_A"]]
 [part "R988" "Device:R" "35.7k 0.1% 25ppm" R0805 #["1" "SW_UV_A" "2" "SW_UV"]]
@@ -733,10 +785,10 @@
 [cfp "C904" "10n 100V C0G" C0805 "SW_TMR" "GND"]   ;; 100 V: holds when U32 shorts inside
 ;; Slow start by gate slope, LM5069 figure 27: C905 charges through D29 and is emptied by Q48, so it doesn't slow the turn-off.
 [part "D29" "Device:D" "BAV21W, 200 V" D123 #["1" "SW_DV" "2" "SW_G"]]
-[cfp "C905" "10n 200V X7R" C0805 "SW_DV" "GND"]
+[cfp "C905" "4.7n 200V X7R" C0805 "SW_DV" "GND"]
 [part "Q48" "Transistor_BJT:MMBTA92" "MMBTA92 PNP 300 V" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_DVB" "2" "SW_DV" "3" "GND"]]
 [part "R909" "Device:R" "1k" R0603 #["1" "SW_G" "2" "SW_DVB"]]
-[part "D30" "Device:D_Schottky" "SS1H10, 100 V 1 A: keeps OUT above -1 V" "Diode_SMD:D_SMA" #["1" "VWIDE" "2" "GND"]]
+[part "D30" "Device:D_Schottky" "SS1H10, 100 V 1 A: keeps OUT above -1 V" "Diode_SMD:D_SMA" #["1" "SW_MID" "2" "GND"]]   ;; moved with OUT to SW_MID
 ;; PGD (pin 8) holds the 12 V converter off until Q44 is fully on. U3 then reports DOCK_PGOOD.
 ;; CHUK_EN high = Q45 on = Q46 off = UVLO free. Open wire = off. Q46's gate: 3.3 V at 48 V, 6.2 V at 89 V.
 [part "R805" "Device:R" "10k 1% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "CHUK_EN" "2" "SW_EN"]]   ;; 0.24 W with 48 V on CHUK_EN
@@ -867,8 +919,8 @@
 ;; PA18: none of them makes the wave or LATCH_EN2, and PA23 high only forces "hot". All other pins are left without a drive until the program sets them, so R931 and R941 hold "off".
 ;; Programming only through TP1 to TP5. The module gets one line, PA0 to its UART1 receive: it can listen, not send.
 [part "U36" "nxhat:MSPM0L1306RHB32" "MSPM0L1306SRHBR" "Package_DFN_QFN:Texas_RHB0032E_VQFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm"
-  #["30" "L_VBAT" "31" "L_V48" "32" "L_VCORE" "1" "LATCH_TX" "2" "L_HDQ" "3" "L_NRST" "4" "LATCH_3V" "5" "GND" "6" "TEST_HOT1" "7" "CHG_OFF" "8" "L_FAN" "9" "CHG2_ON" "10" "RUN_WAVE" "11" "WB_HOLD" "12" "L_EN" "13" "OV_CLEAR" "14" "OV_TEST" "15" "LATCH_EN2" "16" "L_TRIP_N"
-    "18" "SW_HOLD" "19" "L_V12" "20" "L_VSYS" "21" "L_VMOD" "22" "L_TS2" "23" "L_SWDIO" "24" "L_SWCLK" "25" "L_VWIDE" "26" "L_TS1" "27" "TEST_HOT2" "28" "L_SDREQ" "29" "L_SYSPU" "33" "GND"]]   ;; 32 pins since 2026-12-22 for VWIDE (audit). Every signal stays on its port, only TRIP_OK moved: PA21/A5 now reads VWIDE. PA7 and PA8 taken the same day. 17 (PA13) is spare, digital only
+  #["30" "L_VBAT" "31" "L_V48" "32" "L_VCORE" "1" "LATCH_TX" "2" "L_HDQ" "3" "L_NRST" "4" "LATCH_3V" "5" "GND" "6" "TEST_HOT1" "7" "CHG_OFF" "8" "L_FAN" "9" "CHG2_ON" "10" "RUN_WAVE" "11" "WB_HOLD" "12" "L_EN" "13" "OV_CLEAR" "14" "OV_TEST" "15" "LATCH_EN2" "16" "L_TRIP_N" "17" "L_CUT_TEST"
+    "18" "SW_HOLD" "19" "L_V12" "20" "L_VSYS" "21" "L_VMOD" "22" "L_TS2" "23" "L_SWDIO" "24" "L_SWCLK" "25" "L_VWIDE" "26" "L_TS1" "27" "TEST_HOT2" "28" "L_SDREQ" "29" "L_SYSPU" "33" "GND"]]   ;; 32 pins since 2026-12-22 for VWIDE (audit). Every signal stays on its port, only TRIP_OK moved: PA21/A5 now reads VWIDE. PA7 and PA8 taken the same day. 17 (PA13) tests the cut for a stuck Q44, digital only
 ;; VWIDE behind Q44. After each short closing it has to stay up: that proves Q44 closed and that Q1 and Q2 aren't both shorted (Q1Probe in tools/latch_rules.rs). Same divider as 48 V. Takes 57 uA from VWIDE at 58 V.
 [part "R1143" "Device:R" "499k 0.1% 25ppm" R0805 #["1" "VWIDE" "2" "L_VWIDE_A"]]
 [part "R1144" "Device:R" "499k 0.1% 25ppm" R0805 #["1" "L_VWIDE_A" "2" "L_VWIDE"]]
@@ -1254,6 +1306,11 @@
   #["R907" "48 V switch's power limit, 21.8 W"]
   #["C904" "48 V switch's fault time, and its reset time"]
   #["C905" "48 V start-up slope"] #["R909" "same"]
+  #["R1153" "cut for a stuck Q44: 20 % of 48 V at SW_MID"] #["R1154" "same"] #["R1155" "same"] #["R1156" "same"] #["R1157" "same"] #["R1158" "same, and 27.8 V of neck"]
+  #["R1161" "the cut's 6 V, 2 V and 0.68 V levels"] #["R1162" "same"] #["R1163" "same"] #["R1164" "same"]
+  #["R1166" "the cut's time, 0.26 to 0.44 s"] #["C1001" "same"] #["C1002" "how long the cut goes on pulling"] #["R1168" "same"]
+  #["R1159" "how fast SW_MID empties"] #["R1160" "same"] #["R1171" "level that opens Q78"] #["R1172" "same"]
+  #["R1175" "how fast Q78 opens"] #["R1176" "Q78's gate feed"]
   #["R805" "CHUK_EN level at Q45"] #["R806" "same"]
   #["C809" "CHUK_EN filter"]
   #["R910" "Q46's gate level: 48 V off with an open wire"] #["R911" "same"]
@@ -1344,6 +1401,7 @@
 [EcadInClass "MOD_DVDT" "HVSIG"]
 [EcadInClass "SEAT1" "HVSIG"]
 [EcadInClass "SEAT2" "HVSIG"]
+[EcadInClass "CUT_SEAT" "HVSIG"]
 [EcadInClass "SW_PWR" "HVSIG"]
 [EcadInClass "SW_TMR" "HVSIG"]
 [EcadInClass "T1_CM" "HVSIG"]
@@ -1381,6 +1439,13 @@
 [EcadInClass "V48F" "HV48"]
 [EcadInClass "SW48_D" "HV48"]
 [EcadInClass "SW_G" "HV48"]
+[EcadInClass "SW_MID" "HV48"]
+[EcadInClass "SW_MID_A" "HV48"]
+[EcadInClass "SW_G78" "HV48"]
+[EcadInClass "SW_G78P" "HV48"]
+[EcadInClass "CUT_WA" "HV48"]
+[EcadInClass "CUT_FA" "HV48"]
+[EcadInClass "CUT_10A" "HV48"]
 [EcadInClass "WB_SW" "HV48"]
 [EcadInClass "WB_HO" "HV48"]
 [EcadInClass "WB_BST" "HV48"]
@@ -2668,4 +2733,47 @@
 [EcadPlace "R1149" -60.00 -900.00 0.0]
 [EcadPlace "R1150" -50.00 -900.00 0.0]
 [EcadPlace "R1147" -90.00 -890.00 0.0]
+[EcadPlace "Q78" -260.00 -920.00 0.0]
+[EcadPlace "R1176" -250.00 -920.00 0.0]
+[EcadPlace "D74" -240.00 -920.00 0.0]
+[EcadPlace "R1177" -230.00 -920.00 0.0]
+[EcadPlace "R1175" -220.00 -920.00 0.0]
+[EcadPlace "Q81" -210.00 -920.00 0.0]
+[EcadPlace "R1174" -200.00 -920.00 0.0]
+[EcadPlace "R1151" -190.00 -920.00 0.0]
+[EcadPlace "R1152" -180.00 -920.00 0.0]
+[EcadPlace "D71" -170.00 -920.00 0.0]
+[EcadPlace "C1000" -160.00 -920.00 0.0]
+[EcadPlace "R1159" -150.00 -920.00 0.0]
+[EcadPlace "R1160" -140.00 -920.00 0.0]
+[EcadPlace "R1153" -130.00 -920.00 0.0]
+[EcadPlace "R1154" -120.00 -920.00 0.0]
+[EcadPlace "R1155" -110.00 -920.00 0.0]
+[EcadPlace "R1156" -100.00 -920.00 0.0]
+[EcadPlace "R1157" -90.00 -920.00 0.0]
+[EcadPlace "R1158" -80.00 -920.00 0.0]
+[EcadPlace "R1161" -70.00 -920.00 0.0]
+[EcadPlace "R1162" -60.00 -920.00 0.0]
+[EcadPlace "R1163" -50.00 -920.00 0.0]
+[EcadPlace "R1164" -260.00 -932.00 0.0]
+[EcadPlace "U57" -250.00 -932.00 0.0]
+[EcadPlace "R1165" -240.00 -932.00 0.0]
+[EcadPlace "R1166" -230.00 -932.00 0.0]
+[EcadPlace "C1001" -220.00 -932.00 0.0]
+[EcadPlace "R1167" -210.00 -932.00 0.0]
+[EcadPlace "D72" -200.00 -932.00 0.0]
+[EcadPlace "D73" -190.00 -932.00 0.0]
+[EcadPlace "C1002" -180.00 -932.00 0.0]
+[EcadPlace "R1168" -170.00 -932.00 0.0]
+[EcadPlace "R1169" -160.00 -932.00 0.0]
+[EcadPlace "Q77" -150.00 -932.00 0.0]
+[EcadPlace "R1170" -140.00 -932.00 0.0]
+[EcadPlace "R1171" -130.00 -932.00 0.0]
+[EcadPlace "R1172" -120.00 -932.00 0.0]
+[EcadPlace "Q79" -110.00 -932.00 0.0]
+[EcadPlace "Q80" -100.00 -932.00 0.0]
+[EcadPlace "R1173" -90.00 -932.00 0.0]
+[EcadPlace "R1178" -80.00 -932.00 0.0]
+[EcadPlace "D75" -70.00 -932.00 0.0]
+[EcadPlace "R1179" -60.00 -932.00 0.0]
 ;; ---- end placement

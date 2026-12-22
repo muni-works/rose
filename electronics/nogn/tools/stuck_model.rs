@@ -48,7 +48,7 @@ fn main() {
     no("told to open 0.12 s late", &|p| run(p, Q44::Good, p.v, &|_| Some(p.v), &|t| t < 0.12, 1e9, 6.0));
     no("running", &|p| run(p, Q44::Good, p.v, &|_| Some(p.v), &|_| true, 1e9, 6.0));
     { let (a, b, n) = all(&|p| run(P { late: 99.0, ..p }, Q44::Good, p.v, &|_| Some(p.v), &|_| false, 1e9, 6.0)); println!("Q78 not told to open, or shorted, capacitors full: {} of {} cut and lock at a normal switch-off, after {a:.0} to {b:.0} ms (found by the audit)", ps.len() - n, ps.len()); ok("the model shows the audit's case", n < ps.len()) }
-    let hold = |c: f64, r: f64, g: f64, th: f64| c * r * (g / th as f64).ln() * 1000.0; let (a, b) = (hold(1.76e-7, 0.99e6, 5.0, 2.4), hold(2.53e-7, 1.01e6, 7.5, 0.8)); println!("SEAT2 stays low {a:.0} to {b:.0} ms after the 48 V has gone"); ok("at least 50 ms (nerv)", a > 50.0);
+    let hold = |c: f64, r: f64, g: f64, th: f64| c * r * (g / th as f64).ln() * 1000.0; let (a, b) = (hold(1.1e-6, 0.99e5, 4.3, 2.4), hold(2.64e-6, 1.01e5, 7.0, 0.8)); println!("SEAT2 stays low {a:.0} to {b:.0} ms after the 48 V has gone"); ok("at least 50 ms (nerv)", a > 50.0);
     // SW_ASK_N: 100k to the 10 V rail, 220k to ground, 5 uA out of the two small FETs. The rail: 2 x 4.7k from 48 V, LM2901B takes 1.6 mA at most [D], 0.1 mA for the rest
     let rail = |v: f64, r: f64, z: f64| (v - r * 1.02 * 1.7e-3).min(z); let ask = |ra: f64, d: f64, leak: f64| ra * d - leak * 68.75e3; let low = LOW * 0.94; let (a, b) = (ask(rail(low, 9.4e3, 9.3), 0.6855, 5e-6), ask(10.6, 0.6895, 0.0));
     println!("SW_ASK_N high: {a:.1} to {b:.1} V from {low:.1} V of neck on. Before: {:.1} V at worst", rail(low, 12.4e3, 9.3) * 0.41 - 5e-6 * 194e3); ok("over 5 V (audit), and 2 V under the rail", a > 5.0 && 9.3 * 0.6895 < 9.3 - 2.0);

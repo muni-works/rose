@@ -157,7 +157,7 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 | two small FETs in series, gates at `SW_UV` and `RUN_OK`, 1M in front of the second. They pull `SW_ASK_N` down, **100k to 10 V and 220k to ground** lift it | low **only while both say "closed".** One of them gone is enough to count as "told to open" (audit) |
 | **`SW_ASK_N` also goes to `Q78`** | **opens `Q78` together with `Q44`** (audit), through a small FET of its own, see [PEDESTAL.md](PEDESTAL.md). 6.0 to 7.3 V when high **[C]** |
 | `Q77`, BSS123, 100 V, 10k at its gate, 1k at its drain | pulls `SEAT2` down, to 0.3 V |
-| 220 nF and 1M at the gate, behind a diode | keeps pulling for 128 ms or more after the 48 V has gone. nerv needs 50 |
+| **2.2 µF and 100k** at the gate, behind a diode (were 220 nF and 1M) | keeps pulling for 78 ms or more after the 48 V has gone, half the capacitance left (multisim). nerv needs 50. **At most about 0.6 s [C]** |
 | 3.3 V zener in the gate's path | `Q77` stays off while the supply comes up |
 
 - **`Q46` open or `Q53` shorted:** `RUN_OK` goes, `Q44` stays on by one fault, `SW_UV` stays high. The first version took that for "wanted". Now it's cut, about 0.1 s later because `RUN_OK` falls slowly.
@@ -184,10 +184,18 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 **multisim's runs (2026-12-22, rose `e93babae`, from the table above, not from a netlist, predicted):**
 - **Stuck `Q44`: cut in 108 of 108,** after 259 to 413 ms, 93 J at most. The 95 were my own figure, hart plans with 130. The named gap (20 Ω with 4 Ω behind) is there.
 - **No false trip in 328 runs. One left: 48 V that rises over 1 s or more.** The 3.3 V zener leaks 5 µA, that's enough for `Q77` with 1M at its gate: `SEAT2` low in 48 of 48. Up to 0.1 s of rise: none.
-- **Change, not run yet: 100k instead of 1M at `Q77`'s gate, 2.2 µF instead of 220 nF.** 5 µA then make 0.5 V, `Q77` needs 0.8. It keeps pulling for 0.15 to 0.24 s with a fresh capacitor and 0.08 to 0.12 with half of it left **[C]**, nerv needs 50 ms. The larger capacitor makes the cut a little later, so the heat comes nearer to the 95 J.
+- **Changed, and run again (multisim, rose `ab1a61e8`): 100k instead of 1M at `Q77`'s gate, 2.2 µF instead of 220 nF.** 5 µA then make 0.5 V, `Q77` needs 0.8. **No false trip in 360 runs, 0.1 to 10 s of rise. Stuck `Q44` cut in 1,296 of 1,296 after 260 to 444 ms, 100 J at most,** hart plans with 130. In a 10 s rise `SEAT2` dips to 1.63 V, 1.29 with half the capacitance: over nerv's lock (0.8 V), but under its window (1.50 V), so port 5 would go off once. nerv's port rises in ms, so only a slow bench supply does that. It keeps pulling for 0.15 to 0.24 s with a fresh capacitor and 0.08 to 0.12 with half of it left **[C]**, nerv needs 50 ms. **Not run again with the new values:** opening, sagging, bouncing, steps, running. That comes from the netlist.
 - `Q78` opens within 0.15 ms, also with `SW_G` stuck high.
 - **Part of the table from now on, as multisim assumed:** the timer is emptied through 1k, 22k pull-up at its output, 100 nF at the 10 V rail, comparator 4 at 2 V, comparator 2 at 27.8 V.
 - **Not simulated:** `U32`'s power limit with `VWIDE` already full.
+
+**Drawn, 2026-12-22, in `nogn.loon`:** `U57`, `Q77` to `Q81`, `D71` to `D75`, `R1151` to `R1179`, `C1000` to `C1002`. Not placed, not routed. **Nothing counts before the audit has checked the pins and multisim has run it from the netlist.** Found while drawing, new against the table above:
+- **`Q79`, the small FET at `SW_UV`, is a DMN62D0U, not an FDV301N:** `SW_UV` can reach 8.9 V when one resistor there is shorted, and an FDV301N takes 8 V, and only 0.3 V the other way round.
+- **`D74` at `Q78`'s gate is 15 V, not 12:** `U32` drives up to 12.6 V, a 12 V zener would conduct all the time. The gate takes 20 V.
+- **`D30` moved to `SW_MID`,** because it protects `U32`'s OUT pin.
+- **`D71` open:** the rail goes up to about 46 V, `U57` takes 36 and `Q81`'s gate 20. The cut is lost, the start test finds it.
+- **Start test:** `U36` pin 17 over `D75` and 1k. Program not written.
+- `U57`'s open outputs leak 0.1 µA each at most (TI), too little to move the timer.
 
 **Changed in the fourth version (audit):**
 - **`SW_ASK_N` was too low for a BSS123.** onsemi only gives its resistance from 4.5 V, and its threshold goes up to 2.0 V at 25 °C, more in the cold. The old values came down to about 1 V at 28 V of neck, because the 10 V rail sags there with up to 1.6 mA for `U57`. Now 6.0 V or more from 26 V on, with 5 µA leaking out of the two small FETs. So the 6.2k had to become 4.7k too.

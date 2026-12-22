@@ -449,17 +449,59 @@
  },
  "U32": {
   "value": "LM5069MM-1/NOPB",
-  "ends": "SW48_D (SENSE), V48F (VIN), VWIDE (OUT) | SW_G (GATE), SW_OV (OVLO), SW_PWR (PWR), SW_TMR (TIMER), SW_UV (UVLO), WB_UVLO (PGD)",
+  "ends": "SW48_D (SENSE), SW_MID (OUT), V48F (VIN) | SW_G (GATE), SW_OV (OVLO), SW_PWR (PWR), SW_TMR (TIMER), SW_UV (UVLO), WB_UVLO (PGD)",
   "by": "nogn",
   "safe": false,
-  "why": "Q44 may stay on for good. The head works normally, but the 48 V cut-off is gone and nothing notices it. The start test finds it without a pack or with one under 12 V, not with a full one."
+  "why": "Q44 may stay on for good. Once told to open, the cut at U57 sees SW_MID still up and pulls SEAT2 low after 0.26 to 0.44 s, nerv cuts port 5 (multisim ab1a61e8, predicted, from a table). While the head runs nobody notices it. Not accepted by the audit as drawn yet."
  },
  "Q44": {
   "value": "CSD19532Q5B 100V, 12 mm or more from Q1",
-  "ends": "SW48_D (D), VWIDE (S) | SW_G (G)",
+  "ends": "SW48_D (D), SW_MID (S) | SW_G (G)",
   "by": "nogn",
   "safe": false,
   "why": "Same as U32."
+ },
+ "R1176": {
+  "value": "100k 1%",
+  "ends": "SW_G78 (~) | SW_G (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "100k between two gates at the same voltage. Shorted: Q81 then pulls on SW_G too through 10k, that also turns Q44 off."
+ },
+ "R1175": {
+  "value": "10k 1% 0.5W",
+  "ends": "SW_G78 (~) | SW_G78P (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Shorted: Q81 empties Q78's gate at once instead of through 10k. The start test still works."
+ },
+ "R1151": {
+  "value": "4.7k 1% 0.5W",
+  "ends": "V48F (~) | CUT_10A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R1152. One shorted: 10 mA at 58 V through the other, 0.5 W in it and 0.1 W in D71. The rail stays at about 10 V."
+ },
+ "R1159": {
+  "value": "11k 1%",
+  "ends": "SW_MID (~) | SW_MID_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R1160. One shorted: 11k instead of 22k at SW_MID, 0.3 W at 58 V in a part for 0.125 W. It may burn open: then SW_MID empties too slowly and the head cuts and locks at a normal switch-off, the safe side."
+ },
+ "R1153": {
+  "value": "475k 1%",
+  "ends": "SW_MID (~) | CUT_WA (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R1154. One shorted: 0.21 instead of 0.12 of SW_MID at U57, 12 V at 58 V. It takes 36 V. The cut then trips at 11 % instead of 20."
+ },
+ "R1156": {
+  "value": "475k 1%",
+  "ends": "V48F (~) | CUT_FA (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R1157. One shorted: 0.048 instead of 0.024 of 48 V, 2.8 V. The cut trips at 40 % and from 14 V on, still for a dead Q44."
  },
  "R903": {
   "value": "35.7k 0.1% 25ppm",
