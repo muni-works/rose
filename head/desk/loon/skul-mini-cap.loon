@@ -1,0 +1,43 @@
+; skul-mini-cap.loon -- skul mini occipital cap: the piece of the egg wall that sits inside the base opening.
+; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). Prints flat on z = 33.
+; wall = egg minus lining; cap = wall kept inside the base opening. Every cut is horizontal or vertical.
+
+[use skul-mini-rings [SKUL_MINI_RINGS]]
+
+[material "pla" 0.86 0.86 0.84 0.0 0.5]
+
+[let Z_FLAT 33.0]        ; flat base
+[let Z_TOP 60.0]         ; above the cap's highest point (z 52.3)
+
+; base opening, as x y pairs, counterclockwise
+[let OPENING #[
+  -59.9 -24.1  -24.7 -44.7  -19.5 -46.1  -14.5 -46.1  -11.0 -45.5  16.1 -36.6  30.2 -17.5  34.1 -9.1  35.5 0.0
+  34.1 9.1  30.2 17.5  16.1 36.6  -11.0 45.5  -14.5 46.1  -19.5 46.1  -24.7 44.7  -59.9 24.1]]
+
+[let ring-z [fn [k] [nth [nth SKUL_MINI_RINGS k] 0]]]
+[let ring-xy [fn [k] [nth [nth SKUL_MINI_RINGS k] 1]]]
+
+; Catmull-Rom midpoint between rings k and k+1: the egg has one extra ring between each pair
+[let mid [fn [a b c d] [/ [- [* 9.0 [+ b c]] [+ a d]] 16.0]]]
+[let mid-z [fn [k] [mid [ring-z [- k 1]] [ring-z k] [ring-z [+ k 1]] [ring-z [+ k 2]]]]]
+[let mid-xy [fn [k]
+  [let a [ring-xy [- k 1]]] [let b [ring-xy k]] [let c [ring-xy [+ k 1]]] [let d [ring-xy [+ k 2]]]
+  [map [fn [i] [mid [nth a i] [nth b i] [nth c i] [nth d i]]] [range 0 192]]]]
+
+; lining: the egg pulled in toward x = -14, y = 0
+[let line-xy [fn [xy]
+  [map [fn [i] [if [= [% i 2] 0] [+ -14.0 [* 0.96 [+ [nth xy i] 14.0]]] [* 0.955 [nth xy i]]]] [range 0 192]]]]
+
+[let ring [fn [z xy] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon xy]]]]]
+[let egg [fn [k0 k1 f]
+  [loft [concat
+    [flatten [map [fn [k] #[[ring [ring-z k] [f [ring-xy k]]] [ring [mid-z k] [f [mid-xy k]]]]] [range k0 k1]]]
+    #[[ring [ring-z k1] [f [ring-xy k1]]]]]]]]
+
+; ring 7 is z 33 and ring 14 is z 60; the lining runs one ring past each end so it cuts clean through
+[let wall [difference [egg 6 15 line-xy] [egg 7 14 [fn [xy] xy]]]]
+[let opening [translate 0.0 0.0 [- Z_FLAT 5.0] [extrude 0.0 0.0 [- Z_TOP [- Z_FLAT 10.0]] [ring 0.0 OPENING]]]]
+
+[let skul-mini-occipital-cap [intersection opening wall]]
+
+[root skul-mini-occipital-cap "pla"]
