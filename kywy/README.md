@@ -16,7 +16,7 @@ Microduck shows its skeleton and colour-blocks a duck head. kywy goes the other 
 
 Renders: `renders/kywy-34.png`, `kywy-side.png`, `kywy-front.png`, `kywy-bill-lit.png` and `kywy-dance-34.png` (the probe pose). The model is native Loon (`loon/`); evaluate and render with vcad:
 `vcad eval-json loon/kywy.loon`
-`vcad render loon/kywy.loon renders/kywy-34.png --photoreal --preset iso --background f3eee4 --size 600x750 --samples 16`
+`vcad render loon/kywy.loon renders/kywy-34.png --photoreal --preset iso --size 600x750 --samples 16`
 Concept renders come from `loon/concept-0-today.loon` through `loon/concept-5-all.loon` (sheet: `renders/kywy-concepts.png`). Bill-lit and probe entries are `loon/kywy-bill-lit.loon` and `loon/kywy-dance.loon`.
 
 ## What it does (v1: keep it simple)

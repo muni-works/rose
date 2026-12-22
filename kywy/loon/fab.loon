@@ -204,16 +204,12 @@
     [fbox 6.0 [- [+ SERVO_Y [* 2.0 FIT]] 4.0] [- length 16.0] 0.0 0.0 [* -0.5 length]]]]
   [difference holes m]]]
 
+; Tapered toe: hull of two spheres. Unions of overlapping cones left open edges.
 [let toe-seg [fn [ang ln]
   [let a [* ang DEG2RAD]]
-  [let x [* ln [cos a]]]
-  [let y [* ln [sin a]]]
-  [union
-    [pipe [cone 6.0 5.0 ln]
-      [rotate 0.0 90.0 0.0]
-      [rotate 0.0 0.0 ang]
-      [translate 0.0 0.0 [* 0.5 FOOT_T]]]
-    [translate x y [* 0.5 FOOT_T] [sphere 5.0]]]]]
+  [hull
+    [translate 0.0 0.0 [* 0.5 FOOT_T] [sphere [+ [* 0.5 FOOT_T] 2.0]]]
+    [translate [* ln [cos a]] [* ln [sin a]] [* 0.5 FOOT_T] [sphere [+ [* 0.5 FOOT_T] 1.0]]]]]]
 
 [let foot [fn []
   [let m0 [fcyl FOOT_T 9.0 0.0 0.0 [* 0.5 FOOT_T] 0.0 0.0 0.0]]
