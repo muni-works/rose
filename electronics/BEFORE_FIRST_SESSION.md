@@ -14,7 +14,7 @@
 | What | Owner | Closed when |
 |---|---|---|
 | **Stop button on a cable** ([plan](stop-cable/PLAN.md)) | nerv | built, and its bench tests passed |
-| **Overhead support** ([requirements](../body/SUPPORT.md)) | rose | built, and its drop test passed |
+| **Overhead support** ([requirements](../body/SUPPORT.md)). Nobody within 1.5 m of the feet while motors are on. **A sitting robot is never left free** until its rests exist (part 4) | rose | built, and its drop test passed |
 | **Battery cut-off outside the robot.** A physical cut that a person reaches and works in a hurry, with the robot powered and maybe moving. Depends on no board ([`BENCH.md`](../body/BENCH.md), section 8) | hart | chosen, built, and pulled under load |
 | **No real motors on nerv's ports 1-4, 6 and 7** (set by the coordinator, 2026-12-22) | nerv | the port transistors are changed |
 | Reactions to faults ("Which reaction in which case", nerv's `FIRMWARE.md`). Blocks any session with the robot standing | nerv, rose | agreed, and simulated by rose |
@@ -55,6 +55,8 @@
 |---|---|---|---|
 | [Mini frame](../body/MINI-TO-WALKING.md): legs, torso, waist, neck flange | wrong motor mounts, no screw holes | rose | redrawn, a real motor measured, each file measured |
 | [Mini pelvis](../body/loon/mini/PELVIS.md), hip arms, waist bracket | redrawn, not reviewed | rose | review, a real motor of each type, exports cleared |
+| Mini: narrow shoulders, frame posts, shoulder plates, neck plate, chest skin (`NARROW.md`, [#192](https://github.com/muni-works/rose/pull/192)) | box sketch and hand sums only | rose; shoulder plates lymb | Cam has decided, drawn, a real motor measured, each file measured |
+| Mini: rests for sitting without power | nothing drawn | rose | drawn, checked for fingers, tested |
 | Mini covers: chest, pelvis, waist, legs | wrong or solid shapes | rose | hollow, exports checked |
 | [Full body](../body/loon/FASTENER_AND_METAL_AUDIT.md): all metal, chest, pelvis and waist covers, **and buying motor screws** | wrong motor mounts, wrong exports | rose | redrawn, exports checked |
 | `body/fab/`, `body/vcad/` | the older body | rose | never, superseded |
