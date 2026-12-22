@@ -72,6 +72,39 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 | 2026-12-22 | **The stop for the temperature test passes on paper** at `aa0d2d58`, 3.0 mm in the output | audit | recalculated from the drawing |
 | 2026-12-22 | **The load box for the 60 V test passes on paper** at `668b6d02`, the circuit only. Ratings, fuses and clamp are still open before anything is bought | audit | read against the makers' sheets |
 
+## Body: how the mini sits and gets up
+
+Simulated only. Details in `body/sit/SIT.md`, newest state in [#192](https://github.com/muni-works/rose/pull/192).
+
+| Date | Decision | Who | Why |
+|---|---|---|---|
+| 2026-12-22 | **Forward falls count as solved,** 0 of 105 random starts. First accepted with the old, fast settings (2.8 s), where 102 sat | Coordinator | those who missed stayed upright, no difference in safety |
+| 2026-12-22 | **Accepted for now, not a pass: 101 of 105 sit by the strict rule** with the final settings, 8.4 s on the way down. 0 fall, four miss, two of them still move slowly and don't count as at rest. **The aim stays 103,** and the runs are repeated with the measured friction | Coordinator | simulated, rests on a guessed 2 N.m of joint friction |
+| 2026-12-22 | **The sit takes about 8 s on the way down,** not 3 | Coordinator | with little friction a fast one arrives with too much speed and tips forward |
+| 2026-12-22 | **End stops at hip, knee and ankle within ±1° of the drawing** | Coordinator | uneven stops tipped a robot over sideways |
+| 2026-12-22 | **Left and right stops within 1° of each other. The stop sits directly between the two leg parts, never through the motor's screws, no rubber** | rose, with lymb | the difference is what tips it, and screw holes alone allow almost 1° |
+| 2026-12-22 | **Hip stop at 95°,** ankle 45, knee 124 | rose | 99° left too little margin to the toes |
+| 2026-12-22 | **Balance on the way down: 0.05 s of tilt-rate correction. Never back to 0.1** | rose | 0.1 made it shake and fall |
+| 2026-12-22 | **The final sit has to hold by shape, without power and without friction.** Direction: rests that only touch when the leg is folded, and a small catch at the waist. Not drawn | Coordinator; direction rose | friction changes with wear and warmth |
+| 2026-12-22 | **A sitting robot is never left free:** overhead support or a stand | Coordinator | 20 N, a light push, can tip it |
+| 2026-12-22 | **A person checks the floor before each session,** box 7 in [`PRE_SESSION.md`](PRE_SESSION.md) | rose, nerv, kore | the robot can't measure it well enough |
+| 2026-12-22 | **No more sit simulations until joint friction is measured.** Then they run again with that figure | Coordinator | every result so far rests on a guessed friction |
+
+## Body: mountings and places in the mini
+
+On paper, nothing drawn for making. Details in `body/chest-plan/NARROW.md` in [#192](https://github.com/muni-works/rose/pull/192).
+
+| Date | Decision | Who | Why |
+|---|---|---|---|
+| 2026-12-22 | **Both ankle motors of a leg sit on one 4 mm aluminium plate along the shin,** one above the other, 62 mm apart, held by their front with 6 x M3 on 50 mm. Edges turned toward the motors only, 66 mm clear between them if bent, 60 if milled | rose, with lymb | fits the motors, leaves the cranks free, spreads the heat |
+| 2026-12-22 | **Test plate for one ankle motor: 60 x 60 x 4 mm** | rose, with lymb and brake | about one motor's share of that shin |
+| 2026-12-22 | **Four steel posts, 12 x 6 mm, carry shoulders and neck plate** | rose | enough on paper with lymb's screw places and loads |
+| 2026-12-22 | **Power module's tray lies flat behind the neck, its board's tray stands in front of the neck on the left, the panel stands upright on the upper back, left** | rose, with kore and brake | the only arrangement found where all three fit |
+| 2026-12-22 | **nerv: 90 x 110 mm at the front** | rose, with nerv | fits, 19 mm to the left post |
+| 2026-12-22 | **The neck plate comes off upward with the head off** | rose, with gryp | the neck's catch only comes out with it |
+| 2026-12-22 | **OPEN: height and hole of the neck plate, and the skin near the neck** | rose | the neck is being redrawn |
+| 2026-12-22 | **OPEN: narrow shoulders** | Cam | picture shown, no answer yet |
+
 ## Looks
 
 | Date | Decision | Who | Why |
