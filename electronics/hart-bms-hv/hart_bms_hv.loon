@@ -37,7 +37,7 @@
 ;; ============================================================================
 
 ;; Heavy M5 lug pads from 12S P50B stack (B+ enters via external Littelfuse BF1 100A pro / 125A max)
-[part "J1" "Connector_Generic:Conn_01x02" "M5 Power Lugs (B+_FUSED / B-)" "MountingHole:MountingHole_5.3mm_M5_Pad"
+[part "J1" "Connector_Generic:Conn_01x02" "M5 Power Lugs (B+_FUSED / B-)" "hart_bms_hv:M5_Lug_1x02"
   #["1" "B_FUSED" "2" "B_NEG"]]
 
 ;; 13-pin JST-GH / PH cell sense harness B0..B12 + 2x pack NTC beads
@@ -109,9 +109,9 @@
     "17" "B_NEG" "18" "AFE_SRP" "20" "AFE_SRN"
     "21" "AFE_TS1" "22" "AFE_TS2_WAKE" "23" "AFE_TS3"
     "24" "AFE_REG18" "25" "AFE_ALERT" "26" "I2C_SCL" "27" "I2C_SDA"
-    "29" "SEC_OVP_TRIP" "30" "S3_DFETOFF" "33" "AFE_RST_SHUT"
+    "28" "B_NEG" "29" "SEC_OVP_TRIP" "30" "S3_DFETOFF" "31" "B_NEG" "32" "B_NEG" "33" "AFE_RST_SHUT"
     "34" "+5V_AFE" "35" "+3V3" "36" "AFE_REGIN" "37" "AFE_BREG"
-    "38" "AFE_FUSE_OUT" "39" "AFE_PDSG" "41" "AFE_LD" "42" "AFE_PACK"
+    "39" "AFE_PDSG" "41" "AFE_LD" "42" "AFE_PACK"
     "43" "AFE_DSG" "45" "AFE_CHG"]]
 
 ;; Pack/LD voltage sense resistors (100 V rated) + MOSFET-bank NTC on board
@@ -135,7 +135,7 @@
     "5"  "VC11" "4"  "VC11" "3"  "VC11" "2"  "VC11"
     "1"  "VC16" "18" "B_NEG" "23" "SEC_VDD"
     "21" "SEC_CD" "22" "SEC_CT"
-    "19" "SEC_OVP_TRIP" "20" "SEC_UVP_OUT"]]
+    "19" "SEC_OVP_TRIP"]]
 
 ;; ============================================================================
 ;; 4. HIGH-SIDE 100 V BACK-TO-BACK MOSFET BANK (2+2 PRO / 4+4 MAX) + PDSG
@@ -167,7 +167,7 @@
 [r "R39" "10M" "AFE_DSG" "PACK_POS"]
 
 ;; Soft precharge path (BQ76952 PDSG -> 100 V NFET Q9 + 33 Ohm 5 W pulse resistor -> PACK_POS)
-[part "Q9" "Transistor_FET:Q_NMOS_GSD" "BSZ110N08NS5 80V (PDSG)" "Package_TO_SOT_SMD:TDSON-8-1"
+[part "Q9" "Transistor_FET:Q_NMOS_GSD" "BSZ110N08NS5 80V (PDSG)" "hart_bms_hv:TDSON-8-1_GSD"
   #["1" "AFE_PDSG" "2" "PDSG_RES" "3" "FET_MID"]]
 [rfp "R40" "33 5W pulse" R2512 "PDSG_RES" "PACK_POS"]
 
@@ -184,20 +184,42 @@
 [r "R44" "10k"  "AFE_RST_SHUT" "B_NEG"]
 
 [part "U3" "hart_bms:RP2350A" "RP2350A" "Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm"
-  #["2"  "I2C_SDA"      "3"  "I2C_SCL"
+  #["1"  "+3V3" "11" "+3V3" "20" "+3V3" "30" "+3V3" "38" "+3V3" "45" "+3V3"
+    "44" "+3V3" "53" "+3V3" "54" "+3V3" "46" "+3V3" "49" "+3V3"
+    "48" "VREG_LX" "50" "+1V1" "47" "B_NEG"
+    "6"  "+1V1" "23" "+1V1" "39" "+1V1" "61" "B_NEG"
+    "21" "XTAL_XIN" "22" "XTAL_XOUT" "26" "MCU_RUN"
+    "24" "SWCLK" "25" "SWDIO"
+    "60" "QSPI_SS" "56" "QSPI_SCLK" "57" "QSPI_SD0" "59" "QSPI_SD1" "58" "QSPI_SD2" "55" "QSPI_SD3"
+    "2"  "I2C_SDA"      "3"  "I2C_SCL"
     "4"  "CAN_TX"       "5"  "CAN_RX"
     "7"  "AFE_ALERT"    "8"  "AFE_RST_SHUT"
     "9"  "S3_DFETOFF"   "10" "SEC_OVP_TRIP"
     "33" "LED_SOC1"     "34" "LED_SOC2"
     "35" "LED_SOC3"     "36" "LED_SOC4"
-    "37" "BTN_SENSE"
-    "60" "QSPI_SS" "56" "QSPI_SCLK" "57" "QSPI_SD0" "59" "QSPI_SD1" "58" "QSPI_SD2" "55" "QSPI_SD3"
-    "45" "SWCLK" "46" "SWDIO" "47" "MCU_RUN"
-    "1"  "+3V3" "11" "+3V3" "22" "+3V3" "38" "+3V3" "48" "+3V3" "50" "+3V3"
-    "23" "+1V1" "52" "+1V1"
-    "61" "B_NEG"]]
+    "37" "BTN_SENSE"]]
 
-[part "U4" "Memory_Flash:W25Q32JVSS" "W25Q32JVSSIQ" "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm"
+;; RP2350A support: internal 1.1 V core buck, +1V1/+3V3 decoupling, 12 MHz crystal, SWD
+[part "L1" "Device:L" "3.3u 1A (core buck)" "Inductor_SMD:L_0805_2012Metric" #["1" "VREG_LX" "2" "+1V1"]]
+[cfp "C36" "22u 6.3V" C0603 "+1V1" "B_NEG"]
+[c   "C37" "100n" "+1V1" "B_NEG"]
+[c   "C38" "100n" "+1V1" "B_NEG"]
+[c   "C39" "100n" "+1V1" "B_NEG"]
+[c   "C40" "1u"   "+3V3" "B_NEG"]
+[c   "C41" "100n" "+3V3" "B_NEG"]
+[c   "C42" "100n" "+3V3" "B_NEG"]
+[c   "C43" "100n" "+3V3" "B_NEG"]
+[c   "C44" "100n" "+3V3" "B_NEG"]
+[part "Y1" "Device:Crystal_GND24" "12MHz" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+  #["1" "XTAL_XIN" "3" "XTAL_XOUT_R" "2" "B_NEG" "4" "B_NEG"]]
+[r "R54" "1k"  "XTAL_XOUT" "XTAL_XOUT_R"]
+[c "C45" "15p" "XTAL_XIN" "B_NEG"]
+[c "C46" "15p" "XTAL_XOUT_R" "B_NEG"]
+[r "R55" "10k" "+3V3" "QSPI_SS"]
+[r "R56" "10k" "+3V3" "MCU_RUN"]
+[c "C47" "100n" "MCU_RUN" "B_NEG"]
+
+[part "U4" "Memory_Flash:W25Q32JVSS" "W25Q32JVSSIQ" "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm"
   #["1" "QSPI_SS" "2" "QSPI_SD1" "3" "QSPI_SD2" "4" "B_NEG" "5" "QSPI_SD0" "6" "QSPI_SCLK" "7" "QSPI_SD3" "8" "+3V3"]]
 
 ;; Tactile button SW1 (wake TS2 + MCU BTN_SENSE) + 4-LED SoC edge bar + 6-pin SWD pogo pads
@@ -222,13 +244,13 @@
 ;; ============================================================================
 
 ;; Mornsun B0505S-1WR3: isolated 5V from BQ76952 REG2 (+5V_AFE / B_NEG) -> +5V_ISO / CAN_GND
-[part "U6" "hart_bms_hv:B0505S_1WR3" "B0505S-1WR3 (1W iso 5V)" "Converter_DCDC:Converter_DCDC_Mornsun_B05xxS-1WR3_THT"
+[part "U6" "hart_bms_hv:B0505S_1WR3" "B0505S-1WR3 (1W iso 5V)" "hart_bms_hv:B0505S-1WR3"
   #["1" "B_NEG" "2" "+5V_AFE" "3" "CAN_GND" "4" "+5V_ISO"]]
 [cfp "C31" "4.7u 16V" C0603 "+5V_AFE" "B_NEG"]
 [cfp "C32" "4.7u 16V" C0603 "+5V_ISO" "CAN_GND"]
 
 ;; TI ISO1042DWVR: 5 kVrms reinforced isolated CAN FD transceiver (pack side 3.3V, bus side 5V_ISO)
-[part "U5" "hart_bms_hv:ISO1042DWVR" "ISO1042DWVR 5kV CAN-FD" "Package_SO:SOIC-8W_5.3x5.3mm_P1.27mm"
+[part "U5" "hart_bms_hv:ISO1042DWVR" "ISO1042DWVR 5kV CAN-FD" "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm"
   #["1" "+3V3" "2" "CAN_RX" "3" "CAN_TX" "4" "B_NEG"
     "5" "CAN_GND" "6" "CAN_L" "7" "CAN_H" "8" "+5V_ISO"]]
 [cfp "C33" "100n 16V" C0402 "+3V3" "B_NEG"]
@@ -246,6 +268,156 @@
 [part "J3" "Connector_Generic:Conn_01x06" "Amass AS150U (2+4) P+/P-/CAN/S3/GND" "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Horizontal"
   #["1" "PACK_POS" "2" "PACK_NEG" "3" "CAN_H" "4" "CAN_L" "5" "S3_DFETOFF" "6" "CAN_GND"]]
 
+;; ============================================================================
+;; 7. BOARD OUTLINE (110 x 66 mm), STACKUP, POURS, AND PLACEMENT
+;; ============================================================================
+;; 4-layer 1.6 mm FR-4 (3 oz outer, 2 oz inner target):
+;;   F.Cu  power + signal, In1.Cu solid B_NEG reference plane,
+;;   In2.Cu signals + high-current pours, B.Cu power/signal
+[EcadBoard 0.0 0.0 110.0 66.0 2.0 1.6 4.0]
+[EcadRules 0.09 0.09 0.40 0.20 0.30 0.15]
+
+;; Solid pack-negative reference plane on In1.Cu
+[EcadPour "B_NEG" "In1.Cu"]
+
+;; ---- Power entry (left edge), Kelvin shunts, diff filter
+[EcadPlace "J1" 13.00 30.00   0.0]
+[EcadPlace "R2" 20.00 18.50   0.0]
+[EcadPlace "R3" 20.00 22.50   0.0]
+[EcadPlace "R4" 35.00 21.00   0.0]
+[EcadPlace "R5" 38.00 21.00   0.0]
+[EcadPlace "C1" 41.00 21.00   0.0]
+[EcadPlace "C2" 35.00 22.70   0.0]
+[EcadPlace "C3" 38.00 22.70   0.0]
+
+;; ---- 12S balance harness (top edge) and cell RC ladder
+[EcadPlace "J2" 13.00  4.00   0.0]
+[EcadPlace "R10" 36.00  8.00   0.0]
+[EcadPlace "C10" 39.80  8.00   0.0]
+[EcadPlace "R11" 36.00  9.80   0.0]
+[EcadPlace "C11" 39.80  9.80   0.0]
+[EcadPlace "R12" 36.00 11.60   0.0]
+[EcadPlace "C12" 39.80 11.60   0.0]
+[EcadPlace "R13" 36.00 13.40   0.0]
+[EcadPlace "C13" 39.80 13.40   0.0]
+[EcadPlace "R14" 36.00 15.20   0.0]
+[EcadPlace "C14" 39.80 15.20   0.0]
+[EcadPlace "R15" 36.00 17.00   0.0]
+[EcadPlace "C15" 39.80 17.00   0.0]
+[EcadPlace "R16" 47.00  8.00   0.0]
+[EcadPlace "C16" 50.80  8.00   0.0]
+[EcadPlace "R17" 47.00  9.80   0.0]
+[EcadPlace "C17" 50.80  9.80   0.0]
+[EcadPlace "R18" 47.00 11.60   0.0]
+[EcadPlace "C18" 50.80 11.60   0.0]
+[EcadPlace "R19" 47.00 13.40   0.0]
+[EcadPlace "C19" 50.80 13.40   0.0]
+[EcadPlace "R20" 47.00 15.20   0.0]
+[EcadPlace "C20" 50.80 15.20   0.0]
+[EcadPlace "R21" 47.00 17.00   0.0]
+[EcadPlace "C21" 50.80 17.00   0.0]
+[EcadPlace "R22" 47.00 18.80   0.0]
+
+;; ---- Level-1 AFE (BQ7695202) + supply/charge-pump passives
+[EcadPlace "U1" 60.00 12.00 180.0]
+[EcadPlace "Q10" 50.80 20.80  0.0]
+[EcadPlace "R23" 54.50 22.50  0.0]
+[EcadPlace "C22" 65.50 19.00  0.0]
+[EcadPlace "C23" 54.50 20.50  0.0]
+[EcadPlace "C24" 54.50  5.50  0.0]
+[EcadPlace "C25" 68.50 19.00  0.0]
+[EcadPlace "C26" 71.00 19.00  0.0]
+[EcadPlace "C27" 65.50 21.00  0.0]
+[EcadPlace "TH1" 68.50 21.00  0.0]
+[EcadPlace "R24" 65.50 23.00  0.0]
+[EcadPlace "R25" 69.00 23.00  0.0]
+
+;; ---- Level-2 hardware OVP (BQ7721602)
+[EcadPlace "U2" 75.00  6.00   0.0]
+[EcadPlace "R26" 81.50  3.00  0.0]
+[EcadPlace "C28" 81.50  6.00  0.0]
+[EcadPlace "C29" 81.50  9.00  0.0]
+[EcadPlace "C30" 84.50  3.00  0.0]
+
+;; ---- High-side 100 V back-to-back FET bank (2+2 pro / 4+4 max), common-drain at FET_MID
+[EcadPlace "Q1" 40.00 30.00   0.0]
+[EcadPlace "Q2" 54.00 30.00   0.0]
+[EcadPlace "Q3" 68.00 30.00   0.0]
+[EcadPlace "Q4" 82.00 30.00   0.0]
+[EcadPlace "Q5" 47.60 45.50 180.0]
+[EcadPlace "Q6" 61.60 45.50 180.0]
+[EcadPlace "Q7" 75.60 45.50 180.0]
+[EcadPlace "Q8" 89.60 45.50 180.0]
+
+;; Gate damping + bank bleeders
+[EcadPlace "R30" 34.75 24.00  0.0]
+[EcadPlace "R31" 48.75 24.00  0.0]
+[EcadPlace "R32" 62.75 24.00  0.0]
+[EcadPlace "R33" 76.75 24.00  0.0]
+[EcadPlace "R34" 52.85 53.00  0.0]
+[EcadPlace "R35" 66.85 53.00  0.0]
+[EcadPlace "R36" 80.85 53.00  0.0]
+[EcadPlace "R37" 94.85 53.00  0.0]
+[EcadPlace "R38" 89.50 23.50  0.0]
+[EcadPlace "R39" 103.50 52.00 0.0]
+
+;; Soft precharge (Q9 + R40), TVS clamp, AS150U pack receptacle
+[EcadPlace "Q9" 60.00 37.75   0.0]
+[EcadPlace "R40" 48.00 37.75 180.0]
+[EcadPlace "D1" 100.00 48.00 90.0]
+[EcadPlace "J3" 106.00 31.00  0.0]
+
+;; ---- MCU core (RP2350A + W25Q32), core buck, crystal, SWD, wake button
+[EcadPlace "U3" 21.00 58.00   0.0]
+[EcadPlace "U4" 19.00 47.00  90.0]
+[EcadPlace "J4" 42.00 57.00   0.0]
+[EcadPlace "SW1" 48.00 58.00  0.0]
+[EcadPlace "L1" 3.00 60.00    0.0]
+[EcadPlace "C36" 6.50 60.00   0.0]
+[EcadPlace "C37" 9.00 60.00   0.0]
+[EcadPlace "C38" 11.50 60.00  0.0]
+[EcadPlace "C39" 3.00 63.00   0.0]
+[EcadPlace "C40" 5.50 57.00   0.0]
+[EcadPlace "C41" 8.00 57.00   0.0]
+[EcadPlace "C42" 10.50 57.00  0.0]
+[EcadPlace "C43" 13.00 57.00  0.0]
+[EcadPlace "C44" 15.00 43.50  0.0]
+[EcadPlace "C45" 26.00 63.50  0.0]
+[EcadPlace "C46" 32.00 63.50  0.0]
+[EcadPlace "R54" 35.00 63.50  0.0]
+[EcadPlace "Y1" 29.00 63.50    0.0]
+[EcadPlace "R55" 4.00 46.00    0.0]
+[EcadPlace "R56" 13.00 54.00   0.0]
+[EcadPlace "C47" 3.00 57.00    0.0]
+[EcadPlace "R41" 3.00 54.00    0.0]
+[EcadPlace "R42" 5.50 54.00   0.0]
+[EcadPlace "R43" 8.00 54.00   0.0]
+[EcadPlace "R44" 10.50 54.00  0.0]
+[EcadPlace "R45" 45.00 54.00  0.0]
+[EcadPlace "R46" 48.00 54.00  0.0]
+
+;; 4-LED SoC edge bar
+[EcadPlace "R47" 96.00 57.00  0.0]
+[EcadPlace "R48" 99.00 57.00  0.0]
+[EcadPlace "R49" 102.00 57.00 0.0]
+[EcadPlace "R50" 105.00 57.00 0.0]
+[EcadPlace "D2" 96.00 60.00   0.0]
+[EcadPlace "D3" 99.00 60.00   0.0]
+[EcadPlace "D4" 102.00 60.00  0.0]
+[EcadPlace "D5" 105.00 60.00  0.0]
+
+;; ---- Isolated CAN FD (B0505S-1WR3 + ISO1042) and CAN termination
+[EcadPlace "U6" 93.00 9.00    0.0]
+[EcadPlace "U5" 94.00 18.00   0.0]
+[EcadPlace "C31" 85.00 14.00  0.0]
+[EcadPlace "C32" 85.00 16.00  0.0]
+[EcadPlace "C33" 85.00 20.00  0.0]
+[EcadPlace "C34" 85.00 22.00  0.0]
+[EcadPlace "C35" 98.00 22.00  0.0]
+[EcadPlace "R51" 101.00 13.00 0.0]
+[EcadPlace "R52" 103.50 13.00 0.0]
+[EcadPlace "R53" 106.00 15.00 0.0]
+
 [flag "PF1" "B_FUSED"]
 [flag "PF2" "B_NEG"]
 [flag "PF3" "PACK_POS"]
@@ -253,3 +425,4 @@
 [flag "PF5" "+3V3"]
 [flag "PF6" "+5V_ISO"]
 [flag "PF7" "CAN_GND"]
+[flag "PF8" "+1V1"]

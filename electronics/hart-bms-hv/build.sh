@@ -22,6 +22,7 @@ if [ -d "$KICAD_FPS" ]; then
   ln -s "$KICAD_FPS"/*.pretty "$FP_STAGE"/
 fi
 ln -sf "$(cd ../hart-bms-lv/lib/hart_bms.pretty && pwd)" "$FP_STAGE"/
+ln -sf "$(pwd)/lib/hart_bms_hv.pretty" "$FP_STAGE"/
 
 export VCAD_KICAD_SYMBOLS="$SYM_STAGE"
 export VCAD_KICAD_FOOTPRINTS="$FP_STAGE"

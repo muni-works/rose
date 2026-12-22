@@ -1,0 +1,548 @@
+use std::collections::{HashMap, HashSet};
+use std::fs;
+use std::io::Write;
+
+const BOARD_W: f64 = 110.0;
+const BOARD_H: f64 = 66.0;
+
+#[derive(Clone, Debug)]
+enum Sexp {
+    Atom(String),
+    List(Vec<Sexp>),
+}
+impl Sexp {
+    fn as_atom(&self) -> Option<&str> {
+        match self { Sexp::Atom(s) => Some(s), _ => None }
+    }
+    fn as_list(&self) -> Option<&[Sexp]> {
+        match self { Sexp::List(v) => Some(v), _ => None }
+    }
+    fn tag(&self) -> Option<&str> {
+        self.as_list()?.first()?.as_atom()
+    }
+    fn find(&self, name: &str) -> Option<&[Sexp]> {
+        for item in self.as_list()? {
+            if item.tag() == Some(name) { return item.as_list(); }
+        }
+        None
+    }
+}
+
+fn parse_sexp(input: &str) -> Sexp {
+    let bytes = input.as_bytes();
+    let mut i = 0;
+    fn skip_ws(b: &[u8], i: &mut usize) {
+        while *i < b.len() && b[*i].is_ascii_whitespace() { *i += 1; }
+    }
+    fn parse_one(b: &[u8], i: &mut usize) -> Sexp {
+        skip_ws(b, i);
+        if *i >= b.len() { return Sexp::Atom(String::new()); }
+        if b[*i] == b'(' {
+            *i += 1;
+            let mut list = Vec::new();
+            loop {
+                skip_ws(b, i);
+                if *i >= b.len() || b[*i] == b')' {
+                    if *i < b.len() { *i += 1; }
+                    break;
+                }
+                list.push(parse_one(b, i));
+            }
+            Sexp::List(list)
+        } else if b[*i] == b'"' {
+            *i += 1;
+            let mut s = String::new();
+            while *i < b.len() && b[*i] != b'"' {
+                if b[*i] == b'\\' && *i + 1 < b.len() { *i += 1; }
+                s.push(b[*i] as char);
+                *i += 1;
+            }
+            if *i < b.len() { *i += 1; }
+            Sexp::Atom(s)
+        } else {
+            let st = *i;
+            while *i < b.len() && !b[*i].is_ascii_whitespace() && b[*i] != b'(' && b[*i] != b')' { *i += 1; }
+            Sexp::Atom(String::from_utf8_lossy(&b[st..*i]).into_owned())
+        }
+    }
+    parse_one(bytes, &mut i)
+}
+
+fn f64_at(l: &[Sexp], i: usize) -> f64 {
+    l.get(i).and_then(|e| e.as_atom()).and_then(|s| s.parse().ok()).unwrap_or(0.0)
+}
+fn usize_at(l: &[Sexp], i: usize) -> usize {
+    l.get(i).and_then(|e| e.as_atom()).and_then(|s| s.parse().ok()).unwrap_or(0)
+}
+
+struct Pad {
+    x: f64, y: f64, hx: f64, hy: f64, net: usize, layers: [bool; 4], drill: f64,
+}
+struct Seg {
+    x1: f64, y1: f64, x2: f64, y2: f64, width: f64, layer: usize, net: usize,
+}
+struct Via {
+    x: f64, y: f64, size: f64, drill: f64, net: usize,
+}
+struct Zone {
+    net: usize, layer: usize, pts: Vec<(f64, f64)>, fills: Vec<(f64, f64, f64, f64)>,
+}
+
+fn dist_pt_seg(px: f64, py: f64, x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
+    let dx = x2 - x1;
+    let dy = y2 - y1;
+    let l2 = dx * dx + dy * dy;
+    if l2 < 1e-12 { return (px - x1).hypot(py - y1); }
+    let t = (((px - x1) * dx + (py - y1) * dy) / l2).clamp(0.0, 1.0);
+    (px - (x1 + t * dx)).hypot(py - (y1 + t * dy))
+}
+
+fn segs_intersect(a1: (f64, f64), a2: (f64, f64), b1: (f64, f64), b2: (f64, f64)) -> bool {
+    let cross = |o: (f64, f64), a: (f64, f64), b: (f64, f64)| (a.0 - o.0) * (b.1 - o.1) - (a.1 - o.1) * (b.0 - o.0);
+    let d1 = cross(b1, b2, a1);
+    let d2 = cross(b1, b2, a2);
+    let d3 = cross(a1, a2, b1);
+    let d4 = cross(a1, a2, b2);
+    ((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0)) && ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))
+}
+
+fn dist_seg_seg(a: &Seg, b: &Seg) -> f64 {
+    if segs_intersect((a.x1, a.y1), (a.x2, a.y2), (b.x1, b.y1), (b.x2, b.y2)) {
+        return 0.0;
+    }
+    dist_pt_seg(a.x1, a.y1, b.x1, b.y1, b.x2, b.y2)
+        .min(dist_pt_seg(a.x2, a.y2, b.x1, b.y1, b.x2, b.y2))
+        .min(dist_pt_seg(b.x1, b.y1, a.x1, a.y1, a.x2, a.y2))
+        .min(dist_pt_seg(b.x2, b.y2, a.x1, a.y1, a.x2, a.y2))
+}
+
+fn dist_pt_rect(px: f64, py: f64, rx: f64, ry: f64, hx: f64, hy: f64) -> f64 {
+    let dx = (px - rx).abs() - hx;
+    let dy = (py - ry).abs() - hy;
+    dx.max(0.0).hypot(dy.max(0.0))
+}
+
+fn dist_seg_rect(s: &Seg, p: &Pad) -> f64 {
+    // Sample 9 points along segment + endpoints + check rect corners against seg
+    let mut best = f64::MAX;
+    for k in 0..=8 {
+        let t = k as f64 / 8.0;
+        let x = s.x1 + (s.x2 - s.x1) * t;
+        let y = s.y1 + (s.y2 - s.y1) * t;
+        best = best.min(dist_pt_rect(x, y, p.x, p.y, p.hx, p.hy));
+    }
+    let corners = [
+        (p.x - p.hx, p.y - p.hy), (p.x + p.hx, p.y - p.hy),
+        (p.x + p.hx, p.y + p.hy), (p.x - p.hx, p.y + p.hy),
+    ];
+    for &(cx, cy) in &corners {
+        best = best.min(dist_pt_seg(cx, cy, s.x1, s.y1, s.x2, s.y2));
+    }
+    best
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let pcb_path = args.get(1).map(|s| s.as_str()).unwrap_or("electronics/hart-bms-hv/hart_bms_hv.kicad_pcb");
+    let raw = fs::read_to_string(pcb_path).expect("read pcb");
+    let root = parse_sexp(&raw);
+    let top = root.as_list().expect("top");
+
+    let mut net_names: HashMap<usize, String> = HashMap::new();
+    let mut name_to_net: HashMap<String, usize> = HashMap::new();
+    let mut pads: Vec<Pad> = Vec::new();
+    let mut segs: Vec<Seg> = Vec::new();
+    let mut vias: Vec<Via> = Vec::new();
+    let mut zones: Vec<Zone> = Vec::new();
+
+    for item in top {
+        match item.tag() {
+            Some("net") => {
+                let l = item.as_list().unwrap();
+                let id = usize_at(l, 1);
+                let name = l.get(2).and_then(|e| e.as_atom()).unwrap_or("").to_string();
+                net_names.insert(id, name.clone());
+                name_to_net.insert(name, id);
+            }
+            Some("footprint") => {
+                let l = item.as_list().unwrap();
+                let fp_at = item.find("at").unwrap();
+                let fx = f64_at(fp_at, 1);
+                let fy = f64_at(fp_at, 2);
+                let frot = f64_at(fp_at, 3);
+                let rad = -frot.to_radians();
+                let (sin_r, cos_r) = rad.sin_cos();
+                for sub in l {
+                    if sub.tag() != Some("pad") { continue; }
+                    let pat = match sub.find("at") { Some(v) => v, None => continue };
+                    let lx = f64_at(pat, 1);
+                    let ly = f64_at(pat, 2);
+                    let prot = f64_at(pat, 3);
+                    let bx = fx + lx * cos_r - ly * sin_r;
+                    let by = fy + lx * sin_r + ly * cos_r;
+                    let psize = match sub.find("size") { Some(v) => v, None => continue };
+                    let sw = f64_at(psize, 1);
+                    let sh = f64_at(psize, 2);
+                    let eff_rot = prot.rem_euclid(180.0);
+                    let (hx, hy) = if (eff_rot - 90.0).abs() < 45.0 { (sh * 0.5, sw * 0.5) } else { (sw * 0.5, sh * 0.5) };
+                    let mut layers = [false; 4];
+                    if let Some(ll) = sub.find("layers") {
+                        for tok in &ll[1..] {
+                            match tok.as_atom() {
+                                Some("F.Cu") => layers[0] = true,
+                                Some("In1.Cu") => layers[1] = true,
+                                Some("In2.Cu") => layers[2] = true,
+                                Some("B.Cu") => layers[3] = true,
+                                Some("*.Cu") => layers = [true; 4],
+                                _ => {}
+                            }
+                        }
+                    }
+                    if !layers.iter().any(|&b| b) { continue; }
+                    let drill = sub.find("drill").map(|d| f64_at(d, 1)).unwrap_or(0.0);
+                    let net = sub.find("net").map(|n| usize_at(n, 1)).unwrap_or(0);
+                    pads.push(Pad { x: bx, y: by, hx, hy, net, layers, drill });
+                }
+            }
+            Some("segment") => {
+                let st = item.find("start").unwrap();
+                let en = item.find("end").unwrap();
+                let w = f64_at(item.find("width").unwrap(), 1);
+                let lyr = item.find("layer").unwrap()[1].as_atom().unwrap();
+                let layer = match lyr { "F.Cu" => 0, "In1.Cu" => 1, "In2.Cu" => 2, "B.Cu" => 3, _ => continue };
+                let net = usize_at(item.find("net").unwrap(), 1);
+                segs.push(Seg { x1: f64_at(st, 1), y1: f64_at(st, 2), x2: f64_at(en, 1), y2: f64_at(en, 2), width: w, layer, net });
+            }
+            Some("via") => {
+                let at = item.find("at").unwrap();
+                let size = f64_at(item.find("size").unwrap(), 1);
+                let drill = f64_at(item.find("drill").unwrap(), 1);
+                let net = usize_at(item.find("net").unwrap(), 1);
+                vias.push(Via { x: f64_at(at, 1), y: f64_at(at, 2), size, drill, net });
+            }
+            Some("zone") => {
+                let net = item.find("net").map(|n| usize_at(n, 1)).unwrap_or(0);
+                let lyr = item.find("layer").and_then(|l| l.get(1)).and_then(|e| e.as_atom()).unwrap_or("");
+                let layer = match lyr { "F.Cu" => 0, "In1.Cu" => 1, "In2.Cu" => 2, "B.Cu" => 3, _ => continue };
+                let mut pts = Vec::new();
+                if let Some(poly) = item.find("polygon") {
+                    for sub in poly {
+                        if sub.tag() == Some("pts") {
+                            for pt in sub.as_list().unwrap() {
+                                if pt.tag() == Some("xy") {
+                                    let pl = pt.as_list().unwrap();
+                                    pts.push((f64_at(pl, 1), f64_at(pl, 2)));
+                                }
+                            }
+                        }
+                    }
+                }
+                let mut fills = Vec::new();
+                for sub in item.as_list().unwrap() {
+                    if sub.tag() == Some("filled_polygon") {
+                        if let Some(pts_node) = sub.find("pts") {
+                            let mut fx0 = f64::MAX; let mut fx1 = f64::MIN;
+                            let mut fy0 = f64::MAX; let mut fy1 = f64::MIN;
+                            let mut cnt = 0usize;
+                            for pt in pts_node {
+                                if pt.tag() == Some("xy") {
+                                    let pl = pt.as_list().unwrap();
+                                    let x = f64_at(pl, 1);
+                                    let y = f64_at(pl, 2);
+                                    fx0 = fx0.min(x); fx1 = fx1.max(x);
+                                    fy0 = fy0.min(y); fy1 = fy1.max(y);
+                                    cnt += 1;
+                                }
+                            }
+                            if cnt >= 3 { fills.push((fx0, fy0, fx1, fy1)); }
+                        }
+                    }
+                }
+                zones.push(Zone { net, layer, pts, fills });
+            }
+            _ => {}
+        }
+    }
+
+    let gnd_net = name_to_net["GND"];
+    println!("Parsed: {} pads, {} segs, {} vias, {} zones", pads.len(), segs.len(), vias.len(), zones.len());
+
+    // 1. Connectivity check on all non-GND nets
+    let mut nets_with_pads: HashSet<usize> = HashSet::new();
+    for p in &pads {
+        if p.net != 0 && p.net != gnd_net { nets_with_pads.insert(p.net); }
+    }
+    let mut unconn_links = 0usize;
+    for &net in &nets_with_pads {
+        let npads: Vec<usize> = pads.iter().enumerate().filter(|(_, p)| p.net == net).map(|(i, _)| i).collect();
+        if npads.len() <= 1 { continue; }
+        let nsegs: Vec<usize> = segs.iter().enumerate().filter(|(_, s)| s.net == net).map(|(i, _)| i).collect();
+        let nvias: Vec<usize> = vias.iter().enumerate().filter(|(_, v)| v.net == net).map(|(i, _)| i).collect();
+        let np = npads.len();
+        let ns = nsegs.len();
+        let nv = nvias.len();
+        let mut uf: Vec<usize> = (0..(np + ns + nv)).collect();
+        fn find(uf: &mut [usize], mut x: usize) -> usize {
+            while uf[x] != x { uf[x] = uf[uf[x]]; x = uf[x]; }
+            x
+        }
+        let union = |uf: &mut [usize], a: usize, b: usize| {
+            let ra = find(uf, a); let rb = find(uf, b);
+            if ra != rb { uf[ra] = rb; }
+        };
+        for i in 0..ns {
+            let s = &segs[nsegs[i]];
+            for j in (i + 1)..ns {
+                let s2 = &segs[nsegs[j]];
+                if s.layer == s2.layer && dist_seg_seg(s, s2) < 0.04 {
+                    union(&mut uf, np + i, np + j);
+                }
+            }
+            for p in 0..np {
+                let pad = &pads[npads[p]];
+                if pad.layers[s.layer] && dist_seg_rect(s, pad) < 0.05 {
+                    union(&mut uf, p, np + i);
+                }
+            }
+            for v in 0..nv {
+                let via = &vias[nvias[v]];
+                if dist_pt_seg(via.x, via.y, s.x1, s.y1, s.x2, s.y2) < 0.12 {
+                    union(&mut uf, np + i, np + ns + v);
+                }
+            }
+        }
+        for v in 0..nv {
+            let via = &vias[nvias[v]];
+            for p in 0..np {
+                let pad = &pads[npads[p]];
+                if dist_pt_rect(via.x, via.y, pad.x, pad.y, pad.hx, pad.hy) < 0.12 {
+                    union(&mut uf, p, np + ns + v);
+                }
+            }
+        }
+        let mut roots: HashSet<usize> = HashSet::new();
+        for p in 0..np { roots.insert(find(&mut uf, p)); }
+        if roots.len() > 1 {
+            println!("  [UNCONNECTED] {} ({} islands)", net_names[&net], roots.len());
+            unconn_links += roots.len() - 1;
+        }
+    }
+    println!("DRC Connectivity: {} unconnected non-GND ratsnest links", unconn_links);
+
+    // 2. Clearance & shorting checks (JLCPCB 4-layer: 0.09 mm clearance)
+    let mut seg_seg_err = 0usize;
+    let mut seg_pad_err = 0usize;
+    let mut via_seg_err = 0usize;
+    let mut via_pad_err = 0usize;
+    let mut via_via_err = 0usize;
+    let mut shorts = 0usize;
+    let min_clr = 0.088; // allow 0.002 mm rounding tolerance against 0.090 mm rule
+
+    for i in 0..segs.len() {
+        let a = &segs[i];
+        for j in (i + 1)..segs.len() {
+            let b = &segs[j];
+            if a.layer != b.layer || a.net == b.net { continue; }
+            let gap = dist_seg_seg(a, b) - (a.width + b.width) * 0.5;
+            if gap <= 0.0 {
+                shorts += 1;
+                if shorts <= 10 {
+                    println!("  [SHORT seg-seg] L{} {} vs {} gap={:.4}", a.layer, net_names[&a.net], net_names[&b.net], gap);
+                }
+            } else if gap < min_clr {
+                seg_seg_err += 1;
+                if seg_seg_err <= 10 {
+                    println!("  [CLR seg-seg] L{} {} vs {} gap={:.4}", a.layer, net_names[&a.net], net_names[&b.net], gap);
+                }
+            }
+        }
+        for p in &pads {
+            if p.net == a.net || !p.layers[a.layer] { continue; }
+            let gap = dist_seg_rect(a, p) - a.width * 0.5;
+            if gap <= 0.0 {
+                shorts += 1;
+                if shorts <= 10 {
+                    println!("  [SHORT seg-pad] L{} {} vs {} gap={:.4} at ({:.2},{:.2})", a.layer, net_names[&a.net], net_names.get(&p.net).map(|s| s.as_str()).unwrap_or("?"), gap, p.x, p.y);
+                }
+            } else if gap < min_clr {
+                seg_pad_err += 1;
+                if seg_pad_err <= 10 {
+                    println!("  [CLR seg-pad] L{} {} vs {} gap={:.4} at ({:.2},{:.2})", a.layer, net_names[&a.net], net_names.get(&p.net).map(|s| s.as_str()).unwrap_or("?"), gap, p.x, p.y);
+                }
+            }
+        }
+    }
+    for (vi, v) in vias.iter().enumerate() {
+        for s in &segs {
+            if s.net == v.net { continue; }
+            let gap = dist_pt_seg(v.x, v.y, s.x1, s.y1, s.x2, s.y2) - (v.size + s.width) * 0.5;
+            if gap <= 0.0 {
+                shorts += 1;
+                if shorts <= 10 {
+                    println!("  [SHORT via-seg] L{} via={} vs seg={} gap={:.4} at ({:.2},{:.2})", s.layer, net_names.get(&v.net).map(|s| s.as_str()).unwrap_or("?"), net_names.get(&s.net).map(|s| s.as_str()).unwrap_or("?"), gap, v.x, v.y);
+                }
+            } else if gap < min_clr { via_seg_err += 1; }
+        }
+        for p in &pads {
+            if p.net == v.net { continue; }
+            let gap = dist_pt_rect(v.x, v.y, p.x, p.y, p.hx, p.hy) - v.size * 0.5;
+            if gap <= 0.0 {
+                shorts += 1;
+                if shorts <= 10 {
+                    println!("  [SHORT via-pad] via={} vs pad={} gap={:.4} at ({:.2},{:.2})", net_names.get(&v.net).map(|s| s.as_str()).unwrap_or("?"), net_names.get(&p.net).map(|s| s.as_str()).unwrap_or("?"), gap, v.x, v.y);
+                }
+            } else if gap < min_clr { via_pad_err += 1; }
+        }
+        for v2 in &vias[(vi + 1)..] {
+            if v2.net == v.net { continue; }
+            let gap = (v.x - v2.x).hypot(v.y - v2.y) - (v.size + v2.size) * 0.5;
+            if gap <= 0.0 { shorts += 1; } else if gap < min_clr { via_via_err += 1; }
+        }
+    }
+
+    println!(
+        "DRC Clearances: shorts={}, seg-seg={}, seg-pad={}, via-seg={}, via-pad={}, via-via={}",
+        shorts, seg_seg_err, seg_pad_err, via_seg_err, via_pad_err, via_via_err
+    );
+    let in1_segs = segs.iter().filter(|s| s.layer == 1).count();
+    let fcu_segs = segs.iter().filter(|s| s.layer == 0).count();
+    let in2_segs = segs.iter().filter(|s| s.layer == 2).count();
+    let bcu_segs = segs.iter().filter(|s| s.layer == 3).count();
+    println!("Layer breakdown: F.Cu={}, In1.Cu={}, In2.Cu={}, B.Cu={}", fcu_segs, in1_segs, in2_segs, bcu_segs);
+
+    // 3. Render Front & Back high-res PPM images (40 px/mm -> 2720 x 880 with 1mm border)
+    let ppm = 40.0f64;
+    let margin = 1.0f64;
+    let img_w = ((BOARD_W + 2.0 * margin) * ppm) as usize;
+    let img_h = ((BOARD_H + 2.0 * margin) * ppm) as usize;
+
+    let render_side = |is_back: bool, path: &str| {
+        let mut buf = vec![24u8; img_w * img_h * 3];
+        let set_px = |buf: &mut [u8], x: isize, y: isize, r: u8, g: u8, b: u8, alpha: f64| {
+            if x < 0 || y < 0 || x >= img_w as isize || y >= img_h as isize { return; }
+            let idx = (y as usize * img_w + x as usize) * 3;
+            buf[idx] = ((buf[idx] as f64) * (1.0 - alpha) + (r as f64) * alpha) as u8;
+            buf[idx + 1] = ((buf[idx + 1] as f64) * (1.0 - alpha) + (g as f64) * alpha) as u8;
+            buf[idx + 2] = ((buf[idx + 2] as f64) * (1.0 - alpha) + (b as f64) * alpha) as u8;
+        };
+        let to_px = |bx: f64, by: f64| -> (f64, f64) {
+            let x = if is_back { BOARD_W - bx } else { bx };
+            ((x + margin) * ppm, (by + margin) * ppm)
+        };
+        let draw_rect = |buf: &mut [u8], x1: f64, y1: f64, x2: f64, y2: f64, col: (u8, u8, u8), alpha: f64| {
+            let (px1, py1) = to_px(x1, y1);
+            let (px2, py2) = to_px(x2, y2);
+            let ix0 = px1.min(px2).floor() as isize;
+            let ix1 = px1.max(px2).ceil() as isize;
+            let iy0 = py1.min(py2).floor() as isize;
+            let iy1 = py1.max(py2).ceil() as isize;
+            for y in iy0..=iy1 {
+                for x in ix0..=ix1 {
+                    set_px(buf, x, y, col.0, col.1, col.2, alpha);
+                }
+            }
+        };
+        let draw_seg = |buf: &mut [u8], s: &Seg, col: (u8, u8, u8), alpha: f64| {
+            let (ax, ay) = to_px(s.x1, s.y1);
+            let (bx, by) = to_px(s.x2, s.y2);
+            let rad = (s.width * 0.5 * ppm).max(1.2);
+            let ix0 = (ax.min(bx) - rad - 1.0).floor() as isize;
+            let ix1 = (ax.max(bx) + rad + 1.0).ceil() as isize;
+            let iy0 = (ay.min(by) - rad - 1.0).floor() as isize;
+            let iy1 = (ay.max(by) + rad + 1.0).ceil() as isize;
+            for y in iy0..=iy1 {
+                for x in ix0..=ix1 {
+                    if dist_pt_seg(x as f64, y as f64, ax, ay, bx, by) <= rad {
+                        set_px(buf, x, y, col.0, col.1, col.2, alpha);
+                    }
+                }
+            }
+        };
+        let draw_circ = |buf: &mut [u8], bx: f64, by: f64, r_mm: f64, col: (u8, u8, u8), alpha: f64| {
+            let (cx, cy) = to_px(bx, by);
+            let r = (r_mm * ppm).max(1.0);
+            let ix0 = (cx - r - 1.0).floor() as isize;
+            let ix1 = (cx + r + 1.0).ceil() as isize;
+            let iy0 = (cy - r - 1.0).floor() as isize;
+            let iy1 = (cy + r + 1.0).ceil() as isize;
+            for y in iy0..=iy1 {
+                for x in ix0..=ix1 {
+                    if (x as f64 - cx).hypot(y as f64 - cy) <= r {
+                        set_px(buf, x, y, col.0, col.1, col.2, alpha);
+                    }
+                }
+            }
+        };
+
+        // Board substrate (dark solder-mask green-slate)
+        draw_rect(&mut buf, 0.0, 0.0, BOARD_W, BOARD_H, (18, 42, 34), 1.0);
+        // Board outline
+        draw_rect(&mut buf, 0.0, 0.0, BOARD_W, 0.12, (220, 210, 120), 0.9);
+        draw_rect(&mut buf, 0.0, BOARD_H - 0.12, BOARD_W, BOARD_H, (220, 210, 120), 0.9);
+        draw_rect(&mut buf, 0.0, 0.0, 0.12, BOARD_H, (220, 210, 120), 0.9);
+        draw_rect(&mut buf, BOARD_W - 0.12, 0.0, BOARD_W, BOARD_H, (220, 210, 120), 0.9);
+
+        let outer_layer = if is_back { 3 } else { 0 };
+        let outer_col = if is_back { (74, 158, 235) } else { (225, 82, 72) };
+        let pour_col = if is_back { (45, 115, 195) } else { (185, 58, 52) };
+
+        // High-current outer copper pours (actual clearance-respecting filled polygons)
+        for z in &zones {
+            if z.layer != outer_layer || z.pts.len() < 4 { continue; }
+            let mut minx = f64::MAX; let mut maxx = f64::MIN;
+            let mut miny = f64::MAX; let mut maxy = f64::MIN;
+            for &(x, y) in &z.pts {
+                minx = minx.min(x); maxx = maxx.max(x);
+                miny = miny.min(y); maxy = maxy.max(y);
+            }
+            if z.fills.is_empty() {
+                draw_rect(&mut buf, minx, miny, maxx, maxy, pour_col, 0.32);
+            } else {
+                for &(fx0, fy0, fx1, fy1) in &z.fills {
+                    draw_rect(&mut buf, fx0, fy0, fx1, fy1, pour_col, 0.45);
+                }
+            }
+            // Zone outline
+            draw_rect(&mut buf, minx, miny, maxx, miny + 0.08, pour_col, 0.9);
+            draw_rect(&mut buf, minx, maxy - 0.08, maxx, maxy, pour_col, 0.9);
+            draw_rect(&mut buf, minx, miny, minx + 0.08, maxy, pour_col, 0.9);
+            draw_rect(&mut buf, maxx - 0.08, miny, maxx, maxy, pour_col, 0.9);
+        }
+
+        // In2.Cu traces (amber/gold)
+        for s in &segs {
+            if s.layer == 2 { draw_seg(&mut buf, s, (230, 175, 55), 0.65); }
+        }
+        // In1.Cu short jumpers (purple/magenta)
+        for s in &segs {
+            if s.layer == 1 { draw_seg(&mut buf, s, (195, 95, 225), 0.80); }
+        }
+        // Outer layer traces
+        for s in &segs {
+            if s.layer == outer_layer { draw_seg(&mut buf, s, outer_col, 0.92); }
+        }
+        // Outer layer pads (bright copper / ENIG gold)
+        for p in &pads {
+            if p.layers[outer_layer] {
+                let col = if p.drill > 0.0 { (235, 195, 90) } else { (245, 210, 115) };
+                draw_rect(&mut buf, p.x - p.hx, p.y - p.hy, p.x + p.hx, p.y + p.hy, col, 0.95);
+                if p.drill > 0.0 {
+                    draw_circ(&mut buf, p.x, p.y, p.drill * 0.5, (18, 22, 24), 1.0);
+                }
+            }
+        }
+        // Vias (silver annular ring + dark drill)
+        for v in &vias {
+            draw_circ(&mut buf, v.x, v.y, v.size * 0.5, (215, 220, 225), 0.95);
+            draw_circ(&mut buf, v.x, v.y, v.drill * 0.5, (18, 22, 24), 1.0);
+        }
+
+        let mut f = fs::File::create(path).expect("create ppm");
+        write!(f, "P6\n{} {}\n255\n", img_w, img_h).unwrap();
+        f.write_all(&buf).unwrap();
+    };
+
+    render_side(false, "/tmp/hart_bms_hv_final_front.ppm");
+    render_side(true, "/tmp/hart_bms_hv_final_back.ppm");
+    println!("Rendered Front & Back PPMs ({}x{})", img_w, img_h);
+}
