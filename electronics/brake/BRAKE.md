@@ -203,7 +203,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 |---|---|
 | Polarity | 0 backwards, 18 diodes undecided |
 | Supply parts | 0 wrong, 5 of 21 chips partly checked, 16 without a rule |
-| Voltage (`brake.volts.json`) | **2 over: D311 and D511.** These Zeners hold the gate of X at 10 V, so they conduct on purpose. The check wants them below 8 V. 52 parts not checked, mostly without a rating in the shared list |
+| Voltage (`brake.volts.json`) | 0 over, **54 parts not checked,** mostly without a rating in the shared list. **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass |
 | Bridges (`brake.bridges.json`) | 40 of 40 answered by the designer. U20, the diodes, J7 and the capacitors: see the table of failures |
 
 ```
