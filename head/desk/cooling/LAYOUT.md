@@ -350,3 +350,16 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 **USB-C, recovery pinhole, microphone switch:** Cam decides from `portpic.rs`'s picture. Assumed until then: back, z 49, USB-C at y 0, pinhole y -13, switch y +30.
 
 **Pack, offered to hart (22 Dec, `putin2.rs` logic with the exported mesh, plain boxes):** middle cell at x 0.5 instead of 0.1; leg ends at z 41.5, so 1.7 mm to the base, about 0.4 in the worst case. The box may grow forwards to x 10 at y -27 to 30, z 117 to 126.5: still 1.5 mm on the way in. Longer at +y by 1 mm leaves 1.2, by 2 mm less than 1.0. Upwards no, plug from z 128.
+
+**Pack boards, 22 Dec, plain boxes on the way in, calculated:**
+- Mini: hart's box z 116 to 126.5 up to y 34.7; from y 34.7 to 36.2 only up to z 125 (at 126.5 just 1.0 mm is left). The front extension to x 10, y -27 to 30 may start at z 116 too: 1.5 mm.
+- Pro: hart's board 66.5 x 35.5 x 10.5 at x -13 to 22.5, y -33.25 to 33.25, z 137 to 147.5, together with the second board at z 150 to 162: 1.5 mm. Checked against six cells. Three or six cells in the pro is open, the coordinator decides.
+
+**Loose titanium strips, 2 mm (`framescrews.rs`), calculated:**
+- Straight down, 710 N: doesn't hold. Across the layers 25 MPa (1 in 1000), 42 at the fin gap's lower corner, limit 22. Plate sinks 2.4 mm, fins move 2.3 mm towards the board, rear ear screws pull about 1,000 N. Titanium 704 of 825 MPa (RS PRO 0851489, minimum on the data sheet).
+- Twist, 10 N m: 9 MPa (1 in 1000), 26 at the front gussets' top edge (11, 24, 58), limit 11. Bottom end of the cage comes 0.46 mm closer to the motor axis, 0.06 lower.
+- Next: 3 mm titanium (`tz=41.2`).
+
+**Room for gryp's slip ring:** cage r 24.4 at z 38.7 to 41.4 agreed, 24.6 proposed. Nothing below z 38.7 there: chip disc r 27.0, z 37.5 to 37.8.
+
+**Head board, upper edge, module side:** KiCad x 79 to 84, y 6 to 42 stays free for nogn's test points, the text "ORIN NX ONLY" and its red light. Upper board holder only at y below 5 and above 51. The light is checked before closing, with a 300 mm service extension for fan and sensors.
