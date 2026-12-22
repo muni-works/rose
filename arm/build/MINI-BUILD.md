@@ -56,6 +56,7 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 
 ## 4. Order of assembly
 0. **Bench each motor alone** on a 48 V current-limited supply with an e-stop in line. Set CAN IDs and measure thread depth on every motor face.
+   **Before enabling any motor, at every start, set its CAN timeout and read it back** ([MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md)). The arm falls when it fires, so keep a rest under it.
 1. On the bench: one part 3 onto the front of each J2 motor, centred on its ring, with 3 mm pins in the three plain holes.
 2. Bring the two halves together around J3 and screw both onto J3's front. J2's backs end up 2 mm apart.
 3. Spacer and part 4 onto J3's output, **before J4 goes on**.
