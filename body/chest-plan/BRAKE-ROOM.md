@@ -21,6 +21,8 @@ The tolerances are my assumptions: 0.3 mm per bolted joint or bend, 0.5 for clam
 
 So that it stays that way: the capacitors are clamped to the rail, not to the board or the pack, and the cables lie flat and can't rise. The wires from the board to the capacitors stay at 30 mm, as a wide strip or tight pair (kore: 60 nH at most).
 
+**Not settled: the brake board itself.** With the pack at 124 mm there are 8.5 mm between the metal strip below (z 217) and the neck plate above (z 225.5), and the board is planned 8 mm thick. That leaves 0.5 mm, less than the 1.5 mm or so of tolerances. **So 124 mm only works if the board gets about 1.5 mm thinner. With a board of 8 mm the pack may be about 122 mm high,** and a neck plate that bends in a fall comes on top.
+
 **kore's resistors:** four flat plates of 32 x 28 x 1 mm. The rail needs one machined flat spot for them, milled after bending. Screws countersunk from the inside, nuts outside, nothing sticking out toward the pack. The live side gets a fixed cover, and the temperature sensor beside the plates is insulated from it. The screws only have to press the plates flat: tightened to what an M2 takes, locked, and checked by hand. A loose plate isn't noticed by the electronics.
 
 ## How hot the rail gets
