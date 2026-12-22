@@ -198,7 +198,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **What opened it:** gryp puts the release button's lever in `SEAT1` and the bolt's tear wire in `SEAT2`; the strip has one wire along each edge. Store which opened first and what is open after 20 ms, and report the likely cause: only `SEAT1` = button, only `SEAT2` = bolt or end stop (part broke, replace it), both = lock turned, plug open or head off. A strip torn on one edge looks like the button or the bolt.
 - **Every one of them** is stored in flash as "neck opened under power" and blocks arming, also after a power cycle, until a person confirms: "replace or check the shear pins and look at the chuk's claws".
 - **The head restarts by itself** (nogn): after a short contact break it tries again after about 1 s, a few times. That gives no control back. A sit that has started is finished, and a person must enable again. More than 3 returns within a minute: neck fault, no arming, port 5 stays on (*proposed*). Port 5's trips are above the 2.2-2.8 A of such a restart.
-- **Head's 48 V switch** (agreed with nogn 2026-12-22): if "48 V good" falls while `HEAD_EN` is high, **don't touch `HEAD_EN` for 20 s;** the head's switch retries by itself for about 15 s. Then, **only if the head is also silent,** one restart pulse: **port 5 off for 12 s, then on;** `HEAD_EN` stays high, because nogn's latch chip measures the 48 V ahead of that switch. A head that keeps sending without "48 V good" runs on its pack on purpose (its 12 V converter is broken): no pulse; the bit for "no 12 V" is still to be agreed. Under 10 s the head takes it for a loose contact and may ignore it. **One pulse only,** then stay off and report. **Never after a short on port 5** (its breaker tripped, or `P5_VS` didn't rise). More than three returns of "48 V good" in a minute = report a neck fault.
+- **Head's 48 V switch** (agreed with nogn 2026-12-22): if "48 V good" falls while `HEAD_EN` is high, **don't touch `HEAD_EN` for 20 s;** the head's switch retries by itself for about 15 s. Then, **only if the head is also silent,** one restart pulse: **port 5 off for 12 s, then on;** `HEAD_EN` stays high, because nogn's latch chip measures the 48 V ahead of that switch. A head that keeps sending without "48 V good" runs on its pack on purpose and sets bit 7 of byte 1 in the pack message: no pulse, no walking. **Normal:** "48 V good" goes away for about 0.3 s shortly after the head starts or port 5 comes back, because the head tests its switch (nogn). That isn't a neck fault and doesn't count as one of the three returns. Under 10 s the head takes it for a loose contact and may ignore it. **One pulse only,** then stay off and report. **Never after a short on port 5** (its breaker tripped, or `P5_VS` didn't rise). More than three returns of "48 V good" in a minute = report a neck fault.
 
 ## Head goes silent *(simulated by rose, nothing tested)*
 **Walking only under an overhead support with a person there**, until the points below are solved.
@@ -220,7 +220,7 @@ Without its own pack the head goes dark when the neck opens, and a controlled si
 | Byte | Content |
 |---|---|
 | 0 | bit 0: pack in, switched on, not stopped, data fresh. Bit 1: may start walking. Bit 2: may take another step. Bit 3: battery swap wanted. Bits 4-6, why not: 0 nothing, 1 battery too low, 2 battery too cold (under 10 °C), 3 no pack, 4 pack stopped, 5 no valid data, 6 head's power limit not set |
-| 1 / 2-3 | charge in % / lowest cell in mV, for display only |
+| 1 / 2-3 | bits 0-6: charge in %; **bit 7: 48 V is there, but the head holds its switch open** (no 12 V, or its switch failed the self-test) / lowest cell in mV. Charge and cell for display only |
 | 4 | age of the pack's last message in 10 ms, stops at 255 |
 | 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
 
@@ -239,7 +239,7 @@ Without its own pack the head goes dark when the neck opens, and a controlled si
 
 | Byte | Content |
 |---|---|
-| 0 | bit 0: sit finished. Bit 1: motors off. Bit 2: a person confirmed the support. Bit 3: neck below 10 V. Bit 4: port 5 held off for a swap. Bit 5: neck didn't fall below 10 V within 3 s. Bit 6: pack test running, port 5 off. Bit 7: free |
+| 0 | bit 0: sit finished. Bit 1: motors off. Bit 2: a person confirmed the support. Bit 3: neck below 10 V. Bit 4: port 5 held off for a swap. Bit 5: neck didn't fall below 10 V within 3 s. Bit 6: pack test running, port 5 off. Bit 7: getting up or walking, or about to: keep charging off. Set at least 1 s before the first movement (*proposed*) |
 | 1-2 / 3-4 | port 5 power in 0.1 W / voltage in 10 mV |
 | 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
 
@@ -275,6 +275,8 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 | Average | 25 A rms over 60 s |
 
 - **Total means everything the pack delivers.** The head and nerv's own logic (up to about 4 A) bypass the input breaker and its current sensor, so the limb ports get 51 A at most, less nerv's reading error (about 0.6 A, estimated).
+- **Longer than 0.4 s at a time** (calculated, all tolerances): the input breaker's slow trip starts somewhere from 29.8 A up, a limb port's from 14.9 A. So keep all ports behind the breaker together at or below **29 A** and each limb at or below **14.5 A**. Shorter peaks may go higher. The head and nerv's logic don't count towards the 29 A.
+- **Getting up slowly, 1,070 W for 2 s** (rose): fits from about **35 V under load** at nerv's plug: (1,070 - 54) W / 29 A. The head needs the same 35 V when it has no charged battery (34 V at its own plug). nerv's own logic and breaker need 30.5 V.
 - **If `discharge_limit_A` is missing,** use hart's table with the pack's voltage **at rest**. At 10 C or more: 55 A from 46 V, 48 A at 44 V, 40 A at 42 V, 31 A at 40 V, 23 A at 38 V, 15 A at 36 V. At 0-10 C it's far lower (24 A at 50 V down to 5 A at 36 V). Below 0 C there is no figure: don't walk.
 - **Lower limits in this order** (rose): both arms, waist, the lighter leg, the loaded leg last. Never cut a port and never reduce the head's supply. If nogn doesn't say which foot carries weight, assume it's the leg drawing more current.
 - **A single leg at low pack voltage** needs about a 35 A cap: at 36 V its peak would be 40 A, above the low end of the port's 39-50 A trip.
