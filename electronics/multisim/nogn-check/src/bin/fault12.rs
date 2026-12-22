@@ -22,7 +22,7 @@ impl Net {
 
 fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|s| s.split_once('=').map(|(k, v)| (k.into(), v.into())).expect("key=value")).collect();
-    let known = ["clamps", "vbr3", "rtvs3", "dcr", "r15", "loon", "run", "vin", "rs", "ls", "rq", "p", "keep", "ov", "cw", "c12", "l1", "linf", "vbr", "rtvs", "d40", "is", "beta", "vcl", "vcb", "tcb", "ig", "itm", "vtm", "pl", "uv", "vt", "tuv", "pack", "q15", "span", "step", "trace", "nolatch", "gm", "vload", "tj", "n39", "vbr2", "rtvs2", "at", "ref", "tref", "drv", "isk", "q2", "flat", "early", "rth", "bleed", "bleeds", "bleedc", "d1v", "d1r", "cp", "lc", "rc", "bms", "c934", "vth", "tstart", "cout", "cut", "bulkw", "bulk", "off", "pgd", "vcell", "bper", "bon", "nb", "cbe", "ibr", "vp", "sv12", "nobolt"];
+    let known = ["flat12", "r15on", "chon", "dlag", "clamps", "vbr3", "rtvs3", "dcr", "r15", "loon", "run", "vin", "rs", "ls", "rq", "p", "keep", "ov", "cw", "c12", "l1", "linf", "vbr", "rtvs", "d40", "is", "beta", "vcl", "vcb", "tcb", "ig", "itm", "vtm", "pl", "uv", "vt", "tuv", "pack", "q15", "span", "step", "trace", "nolatch", "gm", "vload", "tj", "n39", "vbr2", "rtvs2", "at", "ref", "tref", "drv", "isk", "q2", "flat", "early", "rth", "bleed", "bleeds", "bleedc", "d1v", "d1r", "cp", "lc", "rc", "bms", "c934", "vth", "tstart", "cout", "cut", "bulkw", "bulk", "off", "pgd", "vcell", "bper", "bon", "nb", "cbe", "ibr", "vp", "sv12", "nobolt"];
     for k in a.keys() { assert!(known.contains(&k.as_str()), "unknown option {k}"); }
     let o = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
     let run = a.get("run").map_or("short", |s| s.as_str());
@@ -76,7 +76,7 @@ fn main() {
     let mut listed = vec![];
     for (net, k, v, end) in [("VWIDE", o("cw", 1.0), 35.0, 0.12), ("V12", o("c12", 1.0), 9.0, 0.15), ("VSYS_OR", o("c12", 1.0), 9.0, 0.15)] {
         let c = on(net); let sum: f64 = c.iter().map(|x| x.1).sum(); listed.push(format!("{net} {:.1} uF ({})", sum * 1e6, c.iter().map(|x| x.0.as_str()).collect::<Vec<_>>().join(" ")));
-        let esr = format!("#esr {net}"); b.r(net, &esr, if net == "VWIDE" { 2e-3 } else { 1e-3 }); b.m(&esr, "GND", MlccModel { c0: sum * k, c_inf: sum * k * if net == "VWIDE" { o("flat", end) } else { end }, v_half: v });
+        let esr = format!("#esr {net}"); b.r(net, &esr, if net == "VWIDE" { 2e-3 } else { 1e-3 }); b.m(&esr, "GND", MlccModel { c0: sum * k, c_inf: sum * k * if net == "VWIDE" { o("flat", end) } else { o("flat12", end) }, v_half: v });
     }
     // The short, Q2's body diode, L1.
     let bolt = b.r("VWIDE", "WB_SW", 1e7); b.d("GND", "WB_SW", ClampModel { v_br: 100.0, i_test: 1e-3, r_br: 0.05, v_f0: 0.75, r_f: 8e-3 });
@@ -99,7 +99,7 @@ fn main() {
     let pack = o("pack", 0.0) as u8; let q15 = a.get("q15").map_or("works", |s| s.as_str());
     let small = ClampModel { r_f: 0.02, ..ClampModel::tvs(17.6, 1e-3, 24.4, 24.6) };
     b.d(&at("D17", "2"), &at("D17", "1"), small); b.d(&at("Q15", "1"), &at("Q15", "5"), ClampModel { v_br: 40.0, i_test: 1e-3, r_br: 0.02, v_f0: 0.7, r_f: 1.5e-3 });
-    let ch = b.r(&at("Q15", "1"), &at("Q15", "5"), if q15 == "shorted" { o("r15", 0.001) } else if pack >= 2 && run == "short" { 1.2e-3 } else { 1e8 });
+    let ch = b.r(&at("Q15", "1"), &at("Q15", "5"), if q15 == "shorted" { o("r15", 0.001) } else if (pack >= 2 || o("chon", 0.0) > 0.0) && run == "short" { o("r15on", 1.2) * 1e-3 } else { 1e8 });
     b.r("VBAT", "GND", 1e6); b.c("VBAT", "GND", 0.1e-6);
     // hart's side: lc= and rc= the cable, cp= uF at the output, d1v= and d1r= its D1 (SMBJ15A).
     let mut over19 = [0.0f64; 2]; let mut d1 = None; let mut cells = None; if pack > 0 { b.l("VBAT", "#pk", o("lc", 0.1) * 1e-6); b.r("#pk", "#pk2", o("rc", 5.0) * 1e-3); let cp = o("cp", 21.6) * 1e-6; b.m("#pk2", "GND", MlccModel { c0: cp, c_inf: cp * 0.15, v_half: 9.0 }); d1 = Some(b.d("GND", "#pk2", ClampModel { v_br: o("d1v", 17.6), r_br: o("d1r", 0.276), ..small }));
@@ -197,7 +197,7 @@ fn main() {
         if !was_on && on && t > t_f { starts += 1; }
         was_on = on;
         // --- U15 and Q15: opens 0.75 us after the current turns round
-        if run == "short" && q15 == "works" && pack >= 2 && q_open.is_none() { if vsys - volts(&v, "VBAT") > o("rth", 11.0) * 1e-3 { let x = *rev.get_or_insert(t); if t - x > 0.75e-6 { q_open = Some(t); e.set_value(ch, 1e8); e.mark_discontinuity(); } } else { rev = None; } }
+        if run == "short" && q15 == "works" && (pack >= 2 || o("chon", 0.0) > 0.0) && q_open.is_none() { if vsys - volts(&v, "VBAT") > o("rth", 11.0) * 1e-3 { let x = *rev.get_or_insert(t); if t - x > o("dlag", 0.75) * 1e-6 { q_open = Some(t); e.set_value(ch, 1e8); e.mark_discontinuity(); } } else { rev = None; } }
         let ob = e.step(); if !ob.converged { println!("  FAIL: the solver gave up at {:.2} us", (t - t_f) * 1e6); std::process::exit(1) }
         t += h; v.clone_from(&ob.node_voltages); let i = &ob.device_currents;
         let (x12, xs, xb) = (volts(&v, "V12"), volts(&v, "VSYS_OR"), volts(&v, "VBAT"));
@@ -213,7 +213,7 @@ fn main() {
             let c: f64 = d39.iter().map(|d| (-i[*d]).max(0.0)).sum(); end_i = c; i39 = i39.max(c); e39 += c * x12 * h; il = il.max(i[coil]);
             let p = (volts(&v, "SW48_D") - volts(&v, "VWIDE")) * i[q44]; e44 += p.max(0.0) * h; p44 = p44.max(p); i44 = i44.max(-i[shunt]).max(i[shunt]);
             if xb > 15.0 { last15 = Some(t); b15 += h; }
-            ibat = ibat.max(if q15 == "shorted" || pack >= 2 { (-i[ch]).max(0.0) } else { 0.0 });
+            ibat = ibat.max(if q15 == "shorted" || pack >= 2 || o("chon", 0.0) > 0.0 { (-i[ch]).max(0.0) } else { 0.0 });
             if opened.is_some_and(|x| t > x + 200e-6) { late_max = late_max.max(i[q44].abs()); }
             out_lo = out_lo.min(x12); if x12 < 15.0 && fell.is_none() && m12 > 15.0 { fell = Some(t); } else if x12 > 15.0 { fell = None; }
         }
