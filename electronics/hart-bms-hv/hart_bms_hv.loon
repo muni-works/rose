@@ -172,22 +172,23 @@
 [map [fn [n] [cfp n "22u 25V X5R CL31A226KAHNNN (sees up to 20 V if U7 shorts)" C1206 "+5V_RAW" "B_NEG"]] #["C67" "C68" "C92" "C93" "C100"]]
 
 ;; ---- 5 V cut-off (Coordinator 2026-12-22, nerv's circuit): if U7's upper transistor shorts, the pack would reach +5V. +5V_RAW is ahead of U11, +5V
-;; behind it. Weakest on +5V: the AFE's REGIN and U6, 6 V each. U11 opens at 5.30 to 5.48 V. Highest +5V then 5.44 V, by hand: 58 V, coil saturated to
+;; behind it. Weakest on +5V: the AFE's REGIN and U6, 6 V each. U11 opens at 5.65 to 5.87 V. Highest +5V then 5.47 V, by hand: 58 V, coil saturated to
 ;; 0.5 uH, capacitors at about a third of their value, only the over-voltage input acting, in 2.4 us. That is TWICE TI's typical, TI gives no maximum; at three
-;; times it is 5.83 V. NOT SIMULATED. Bench test before U1 is fitted.
+;; times it is 5.88 V. NOT SIMULATED. Bench test before U1 is fitted.
 ;; D40 holds +5V_RAW under 20 V until F1 opens; U11 takes 28 V. The capacitors behind U11 only see +5V.
 [part "D40" "Device:D_Zener" "SMBJ12A one-way (holds +5V_RAW under 20 V if U7 shorts)" "Diode_SMD:D_SMB" #["1" "+5V_RAW" "2" "B_NEG"]]
-;; OVLO 1.183-1.223 V x 4.48. EN 1.183-1.223 V x 3.7: on at 4.4 to 4.5 V. Limit 0.85 to 1.15 A; the board needs about 0.27 A.
+;; OVLO 1.183-1.223 V x 4.79. It lets go only below 1.076-1.116 V x 4.79 = 5.14 V or more, and U7 gives 5.07 V at most: with a smaller
+;; R138 U11 stays off for good after its own test (audit, 2026-12-22). EN 1.183-1.223 V x 3.7: on at 4.4 to 4.5 V. Limit 0.85 to 1.15 A; the board needs about 0.27 A.
 [part "U11" "hart_bms_hv:TPS259470A" "TPS259470ARPWR (5 V cut-off)" "hart_bms_hv:Texas_RPW0010A_VQFN-HR-10"
   #["1" "CUT_EN" "2" "CUT_OV" "5" "+5V_RAW" "6" "CUT_OUT" "7" "CUT_SR" "8" "B_NEG" "9" "CUT_ILM"]]
-[r "R138" "34.8k 0.1% (5 V cut-off)" "+5V_RAW" "CUT_OV"]
+[r "R138" "37.9k 0.1% (5 V cut-off)" "+5V_RAW" "CUT_OV"]
 [r "R139" "10.0k 0.1% (5 V cut-off)" "CUT_OV" "B_NEG"]
 [r "R140" "270k 1%" "+5V_RAW" "CUT_EN"]
 [r "R141" "100k 1%" "CUT_EN" "B_NEG"]
 [r "R142" "3.32k 1% (1 A limit)" "CUT_ILM" "B_NEG"]
 [c "C94" "10n 50V X7R (slow start)" "CUT_SR" "B_NEG"]
 ;; Holds the current back while U11 opens: 9 A at most. Costs 0.27 V, so +5V is 4.6 V or more; U6 wants 4.5.
-[rfp "R143" "1.0 1% 0.25W" R1206 "CUT_OUT" "+5V"]
+[rfp "R143" "1.0 1% 1W" R2512 "CUT_OUT" "+5V"]
 [map [fn [n] [cfp n "22u 25V X5R CL31A226KAHNNN" C1206 "+5V" "B_NEG"]] #["C95" "C96" "C97" "C101"]]
 ;; Feedback lost: U7 would push +5V_RAW up without a short. Above about 7.5 V D41 turns Q37 on, which switches U7 off.
 [rfp "R144" "1M" R0805 "BUCK_VIN" "BUCK_EN"]
@@ -462,7 +463,9 @@
 ;; has to set the own trip's latch (TRIP_SENSE_N low). A test pin stuck high keeps the pack off. The diodes keep the pins' leakage off the levels.
 [r "R155" "4.7k" "CUT_TEST" "B_NEG"]
 [part "D44" "Device:D" "BAS416 75V low leakage" D323 #["2" "CUT_TEST" "1" "CUT_TD"]]
-[r "R154" "22k 1%" "CUT_TD" "CUT_OV"]
+;; Second diode: with D44 alone shorted, R154 and R155 would sit across R139 and U11 would open only at about 7 V.
+[part "D46" "Device:D_Schottky" "BAT54HT1G" D323 #["2" "CUT_TD" "1" "CUT_TK"]]
+[r "R154" "18k 1%" "CUT_TK" "CUT_OV"]
 [r "R156" "4.7k" "SUP_TEST" "B_NEG"]
 [part "D45" "Device:D" "1N4148WS 75V 0.15A" D323 #["2" "SUP_TEST" "1" "SUP_TD"]]
 [r "R157" "10k" "SUP_TD" "SUP_OVB"]
@@ -714,7 +717,7 @@
   #["R46" "button reads low"] #["R44" "AFE isn't switched off by a floating pin"]
   #["R40" "precharge current"]
   #["R91" "5 V buck's on-time"] #["R92" "5 V buck's output"] #["R93" "same"] #["R90" "buck's input spikes, fault current through F1"]
-  #["R138" "5 V cut-off at 5.4 V"] #["R139" "same"] #["R143" "5 V peak while the cut-off opens"] #["R142" "cut-off's current limit"] #["C94" "cut-off's slow start"]
+  #["R138" "5 V cut-off at 5.8 V"] #["R139" "same"] #["R143" "5 V peak while the cut-off opens"] #["R142" "cut-off's current limit"] #["C94" "cut-off's slow start"]
   #["R144" "5 V converter off when its feedback is lost"] #["R145" "same"] #["R146" "same"]
   #["R147" "FETs off without 5 V"] #["R148" "same"] #["R149" "same: at which voltage"] #["R150" "same"] #["C98" "same: delay"] #["R151" "same, charge FETs"]
   #["R152" "FETs off when the 5 V is too high"] #["R153" "same"] #["R154" "cut-off's start-up test finds R138 open"]
