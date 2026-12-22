@@ -85,6 +85,8 @@ struct Pad {
 }
 struct Seg {
     x1: f64, y1: f64, x2: f64, y2: f64, width: f64, layer: usize, net: usize,
+    // index among every (segment ...) item in file order, for DRC_SNAP rewrites
+    ord: usize,
 }
 struct Via {
     x: f64, y: f64, size: f64, drill: f64, net: usize,
@@ -196,6 +198,7 @@ fn main() {
     let mut vias: Vec<Via> = Vec::new();
     let mut zones: Vec<Zone> = Vec::new();
     let mut fp_idx = 0usize;
+    let mut seg_ord = 0usize;
 
     for item in top {
         match item.tag() {
@@ -276,13 +279,15 @@ fn main() {
                 }
             }
             Some("segment") => {
+                let ord = seg_ord;
+                seg_ord += 1;
                 let st = item.find("start").unwrap();
                 let en = item.find("end").unwrap();
                 let w = f64_at(item.find("width").unwrap(), 1);
                 let lyr = item.find("layer").unwrap()[1].as_atom().unwrap();
                 let layer = match lyr { "F.Cu" => 0, "In1.Cu" => 1, "In2.Cu" => 2, "B.Cu" => 3, _ => continue };
                 let net = usize_at(item.find("net").unwrap(), 1);
-                segs.push(Seg { x1: f64_at(st, 1), y1: f64_at(st, 2), x2: f64_at(en, 1), y2: f64_at(en, 2), width: w, layer, net });
+                segs.push(Seg { x1: f64_at(st, 1), y1: f64_at(st, 2), x2: f64_at(en, 1), y2: f64_at(en, 2), width: w, layer, net, ord });
             }
             Some("via") => {
                 let at = item.find("at").unwrap();
@@ -386,7 +391,10 @@ fn main() {
             let s = &segs[nsegs[i]];
             for j in (i + 1)..ns {
                 let s2 = &segs[nsegs[j]];
-                if s.layer == s2.layer && dist_seg_seg(s, s2) < 0.04 {
+                // KiCad anchors: an end of one track inside the other track's copper (mid-span
+                // crossings do not connect in KiCad)
+                let end_on = |a: &Seg, b: &Seg| [(a.x1, a.y1), (a.x2, a.y2)].iter().any(|&(x, y)| dist_pt_seg(x, y, b.x1, b.y1, b.x2, b.y2) <= b.width * 0.5 + 0.0005);
+                if s.layer == s2.layer && (end_on(s, s2) || end_on(s2, s)) {
                     union(&mut uf, np + i, np + j);
                 }
             }
@@ -398,7 +406,9 @@ fn main() {
             }
             for v in 0..nv {
                 let via = &vias[nvias[v]];
-                if via.layers[s.layer] && dist_pt_seg(via.x, via.y, s.x1, s.y1, s.x2, s.y2) < 0.12 {
+                // KiCad anchors: the via centre on the track, or a track end inside the via
+                let end_in = (s.x1 - via.x).hypot(s.y1 - via.y).min((s.x2 - via.x).hypot(s.y2 - via.y)) <= via.size * 0.5;
+                if via.layers[s.layer] && (end_in || dist_pt_seg(via.x, via.y, s.x1, s.y1, s.x2, s.y2) <= s.width * 0.5) {
                     union(&mut uf, np + i, np + ns + v);
                 }
             }
@@ -455,19 +465,94 @@ fn main() {
     // (another track, a pad, or a via spanning that layer). Catches layer changes
     // written without a via.
     let mut dangling: HashMap<usize, usize> = HashMap::new();
+    // DRC_SNAP=<out.kicad_pcb>: move each dangling end whose round cap already overlaps
+    // same-net copper on its layer (miss < half its width) onto that copper, and write the
+    // board out. That only fixes the anchor point KiCad's connectivity reads; no copper
+    // moves by more than a track half-width. Re-run the checker on the output for clearances.
+    let snap_out = std::env::var("DRC_SNAP").ok();
+    let mut snaps: Vec<(usize, bool, f64, f64)> = Vec::new(); // (seg ord, is_start, x, y)
     for (i, s) in segs.iter().enumerate() {
-        for (ex, ey) in [(s.x1, s.y1), (s.x2, s.y2)] {
+        for (end_i, (ex, ey)) in [(s.x1, s.y1), (s.x2, s.y2)].into_iter().enumerate() {
             // KiCad semantics: the end point itself must sit on the other copper.
-            let tol = 0.005;
+            let tol = 0.0005; // KiCad works in nm; allow half a micron of float noise
             let on_seg = segs.iter().enumerate().any(|(j, t)| j != i && t.net == s.net && t.layer == s.layer
                 && dist_pt_seg(ex, ey, t.x1, t.y1, t.x2, t.y2) <= tol + t.width * 0.5);
             let on_pad = pads.iter().any(|p| p.net == s.net && p.layers[s.layer] && dist_pt_pad(ex, ey, p) <= tol);
             let on_via = vias.iter().any(|v| v.net == s.net && v.layers[s.layer] && (v.x - ex).hypot(v.y - ey) <= v.size * 0.5 + 0.01);
             let on_zone = zones.iter().any(|z| z.net == s.net && z.layer == s.layer && z.pts.len() >= 3 && { let (cx, cy, hx, hy) = zone_box(z); dist_pt_rect(ex, ey, cx, cy, hx, hy) <= tol });
+            if !(on_seg || on_pad || on_via || on_zone) && snap_out.is_some() {
+                // nearest same-net copper on this layer: (miss, point just inside it)
+                let inset = 0.01;
+                let mut best: Option<(f64, f64, f64)> = None;
+                let mut take = |miss: f64, x: f64, y: f64| if best.map_or(true, |b| miss < b.0) { best = Some((miss, x, y)); };
+                for (j, t) in segs.iter().enumerate() {
+                    if j == i || t.net != s.net || t.layer != s.layer { continue; }
+                    let (dx, dy) = (t.x2 - t.x1, t.y2 - t.y1);
+                    let l2 = dx * dx + dy * dy;
+                    let u = if l2 > 0.0 { (((ex - t.x1) * dx + (ey - t.y1) * dy) / l2).clamp(0.0, 1.0) } else { 0.0 };
+                    take(dist_pt_seg(ex, ey, t.x1, t.y1, t.x2, t.y2) - t.width * 0.5, t.x1 + u * dx, t.y1 + u * dy);
+                }
+                for p in pads.iter().filter(|p| p.net == s.net && p.layers[s.layer]) {
+                    if let Some(r) = p.radius {
+                        let d = (ex - p.x).hypot(ey - p.y).max(1e-9);
+                        let k = ((r - inset) / d).min(1.0);
+                        take(d - r, p.x + (ex - p.x) * k, p.y + (ey - p.y) * k);
+                    } else {
+                        for (x, y, hx, hy) in pad_boxes(p) {
+                            let cx = ex.clamp(x - hx + inset, x + hx - inset);
+                            let cy = ey.clamp(y - hy + inset, y + hy - inset);
+                            take(dist_pt_rect(ex, ey, x, y, hx, hy), cx, cy);
+                        }
+                    }
+                }
+                for v in vias.iter().filter(|v| v.net == s.net && v.layers[s.layer]) {
+                    let d = (ex - v.x).hypot(ey - v.y).max(1e-9);
+                    let k = ((v.size * 0.5 - inset) / d).min(1.0);
+                    take(d - v.size * 0.5, v.x + (ex - v.x) * k, v.y + (ey - v.y) * k);
+                }
+                if let Some((miss, x, y)) = best {
+                    if miss < s.width * 0.5 {
+                        snaps.push((s.ord, end_i == 0, x, y));
+                        continue;
+                    }
+                }
+                // overshoot: the track already runs over a same-net via (via centre inside the
+                // track) and carries on to a dead end - pull the end back to that via
+                let (ox, oy) = if end_i == 0 { (s.x2, s.y2) } else { (s.x1, s.y1) };
+                let (dx, dy) = (ex - ox, ey - oy);
+                let l2 = dx * dx + dy * dy;
+                // (or crosses a same-net track mid-span: pull back to the crossing)
+                let crossings = segs.iter().enumerate()
+                    .filter(|(j, t)| *j != i && t.net == s.net && t.layer == s.layer
+                        && segs_intersect((s.x1, s.y1), (s.x2, s.y2), (t.x1, t.y1), (t.x2, t.y2)))
+                    .filter_map(|(_, t)| {
+                        let (tx, ty) = (t.x2 - t.x1, t.y2 - t.y1);
+                        let den = dx * ty - dy * tx;
+                        if den.abs() < 1e-12 { return None; }
+                        Some((((t.x1 - ox) * ty - (t.y1 - oy) * tx) / den).clamp(0.0, 1.0))
+                    });
+                let trim = vias.iter().filter(|v| v.net == s.net && v.layers[s.layer]
+                        && dist_pt_seg(v.x, v.y, s.x1, s.y1, s.x2, s.y2) <= s.width * 0.5)
+                    .map(|v| if l2 > 0.0 { (((v.x - ox) * dx + (v.y - oy) * dy) / l2).clamp(0.0, 1.0) } else { 0.0 })
+                    .chain(crossings)
+                    .map(|u| (u, ox + u * dx, oy + u * dy))
+                    .filter(|&(u, _, _)| u > 0.0)
+                    .fold(None, |a: Option<(f64, f64, f64)>, b| if a.map_or(true, |a| b.0 > a.0) { Some(b) } else { a });
+                if let Some((_, x, y)) = trim {
+                    snaps.push((s.ord, end_i == 0, x, y));
+                    continue;
+                }
+            }
             if !(on_seg || on_pad || on_via || on_zone) {
                 *dangling.entry(s.net).or_default() += 1;
                 if std::env::var_os("DRC_VERBOSE").is_some() {
-                    println!("      dangling {} L{} at ({:.3},{:.3})", net_names.get(&s.net).map(|x| x.as_str()).unwrap_or("?"), s.layer, ex, ey);
+                    // how far the end misses the nearest same-net copper on its layer
+                    let miss = segs.iter().enumerate().filter(|(j, t)| *j != i && t.net == s.net && t.layer == s.layer)
+                        .map(|(_, t)| dist_pt_seg(ex, ey, t.x1, t.y1, t.x2, t.y2) - t.width * 0.5)
+                        .chain(pads.iter().filter(|p| p.net == s.net && p.layers[s.layer]).map(|p| dist_pt_pad(ex, ey, p)))
+                        .chain(vias.iter().filter(|v| v.net == s.net && v.layers[s.layer]).map(|v| (v.x - ex).hypot(v.y - ey) - v.size * 0.5))
+                        .fold(f64::INFINITY, f64::min);
+                    println!("      dangling {} L{} at ({:.3},{:.3}) misses by {:.3}", net_names.get(&s.net).map(|x| x.as_str()).unwrap_or("?"), s.layer, ex, ey, miss);
                 }
             }
         }
@@ -476,6 +561,24 @@ fn main() {
     dl.sort();
     for (n, c) in &dl { println!("  [DANGLING] {} x{}", n, c); }
     println!("DRC Dangling track ends: {} across {} nets", dl.iter().map(|x| x.1).sum::<usize>(), dl.len());
+    if let Some(out) = &snap_out {
+        // rewrite the k-th "(segment" block's start/end in place
+        let mut text = raw.clone();
+        let mut starts: Vec<usize> = text.match_indices("(segment").map(|(i, _)| i).collect();
+        snaps.sort_by(|a, b| b.0.cmp(&a.0).then(b.1.cmp(&a.1))); // back to front keeps offsets valid
+        for &(ord, is_start, x, y) in &snaps {
+            let Some(&b) = starts.get(ord) else { continue };
+            let key = if is_start { "(start " } else { "(end " };
+            let Some(rel) = text[b..].find(key) else { continue };
+            let k0 = b + rel;
+            let k1 = k0 + text[k0..].find(')').unwrap() + 1;
+            let fmt = |v: f64| { let s = format!("{:.4}", v); s.trim_end_matches('0').trim_end_matches('.').to_string() };
+            text.replace_range(k0..k1, &format!("{}{} {})", key, fmt(x), fmt(y)));
+        }
+        starts.clear();
+        fs::write(out, text).expect("write snapped pcb");
+        println!("DRC snapped {} track ends -> {}", snaps.len(), out);
+    }
 
     // 2. Clearance & shorting checks (JLCPCB 4-layer: 0.09 mm clearance)
     let mut seg_seg_err = 0usize;

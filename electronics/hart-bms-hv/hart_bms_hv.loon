@@ -48,6 +48,11 @@
 ;; (see DESIGN.md "High-current copper"). BB1 = B+ bar over the CHG source row, BB2 = P+ bar under
 ;; the DSG source row running to the P+ lug.
 [part "BB1" "Connector_Generic:Conn_01x01" "Cu busbar 2x4x59 mm tinned (B+)" "hart_bms_hv:Busbar_2x4mm_L59" #["1" "B_FUSED"]]
+;; Test points in the pour exit tabs: B+ / P+ / P- probe points, and the attach pad the router
+;; uses to bring the small sense / bias pads of those nets out past the power keepouts.
+[part "TP1" "Connector:TestPoint" "B+ (B_FUSED)" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "B_FUSED"]]
+[part "TP2" "Connector:TestPoint" "P+ (PACK_POS)" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "PACK_POS"]]
+[part "TP3" "Connector:TestPoint" "P- (PACK_NEG)" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "PACK_NEG"]]
 [part "BB2" "Connector_Generic:Conn_01x01" "Cu busbar 2x4x70 mm tinned (P+)" "hart_bms_hv:Busbar_2x4mm_L70" #["1" "PACK_POS"]]
 
 ;; 13-pin JST-GH / PH cell sense harness B0..B12 + 2x pack NTC beads
@@ -303,7 +308,7 @@
 [EcadPourRect "B_FUSED"  "F.Cu"  54.40 24.50  62.40 27.80 1]   ; Q3 source fingers
 [EcadPourRect "B_FUSED"  "F.Cu"  67.40 24.50  75.40 27.80 1]   ; Q4 source fingers
 [EcadPourRect "FET_MID"  "F.Cu"  27.95 30.30  77.05 46.90 1]   ; CHG/DSG drains, common-drain node
-[EcadPourRect "FET_MID"  "F.Cu"  77.05 38.00  83.00 46.00 1]   ; precharge Q9 drain
+[EcadPourRect "FET_MID"  "F.Cu"  76.50 38.00  83.00 46.00 1]   ; precharge Q9 drain
 [EcadPourRect "FET_MID"  "B.Cu"  27.95 30.30  83.00 46.90 1]   ; bottom heat spreader under the FET bank (gap-pad window)
 [EcadPourRect "PACK_POS" "F.Cu"  29.60 49.20  37.60 52.60 1]   ; Q5 source fingers
 [EcadPourRect "PACK_POS" "F.Cu"  42.60 49.20  50.60 52.60 1]   ; Q6 source fingers
@@ -316,6 +321,30 @@
 
 ;; Rule areas over the same rectangles: no signal tracks or vias (keeps the pours whole).
 [EcadArt "KO1" "hart_bms_hv:HV_Power_Keepouts" 0.0 0.0 0.0]
+
+;; Exit tabs: small pours just outside the rule areas, overlapping their pour. Test points
+;; TP1-TP3 sit in them, so the sense / bias pads of the power nets (R23 R26 R38 on B_FUSED,
+;; R39 on PACK_POS, R5 on PACK_NEG) get a legal attach pad the keepouts do not fence off.
+[EcadPourRect "B_FUSED"  "F.Cu"  76.50 21.40  80.00 23.40 1]   ; exit tab, B+ bar right end
+[EcadPourRect "PACK_POS" "F.Cu"  25.60 52.10  28.50 53.80 1]   ; exit tab, P+ bar left end
+[EcadPourRect "PACK_NEG" "F.Cu"  87.00 36.80  91.10 38.60 1]   ; exit tab, P- pour left edge
+[EcadPourRect "PACK_POS" "F.Cu"  86.60 46.60  92.50 48.60 1]   ; exit tab, P+ lug pour top-left
+
+;; AFE current-sense escapes: SRP/SRN leave U1 on the top edge but the Kelvin filter sits
+;; below it, so drop each straight to a via and let the router finish on an inner layer.
+[EcadTrace 60.25 7.84 60.25 6.35 0.20 "F.Cu" "AFE_SRP"]
+[EcadVia 60.25 6.35 0.40 0.20 "AFE_SRP"]
+[EcadTrace 59.25 7.84 59.25 6.35 0.20 "F.Cu" "AFE_SRN"]
+[EcadVia 59.25 6.35 0.40 0.20 "AFE_SRN"]
+
+;; PACK / LD sense feed (R24 R25 beside U1) to P+: the router aims at the nearest P+ pad,
+;; which sits inside a keepout, so this one is laid by hand - In2 diagonal east of the FET
+;; bank, through vias only where no rule area is.
+[EcadTrace 66.15 17.36 69.40 17.36 0.20 "F.Cu" "PACK_POS"]
+[EcadVia 69.40 17.36 0.60 0.30 "PACK_POS"]
+[EcadTrace 69.40 17.36 87.40 47.60 0.20 "In2.Cu" "PACK_POS"]
+[EcadVia 87.40 47.60 0.60 0.30 "PACK_POS"]
+[EcadTrace 87.40 47.60 89.50 47.60 0.30 "F.Cu" "PACK_POS"]
 
 ;; FET_MID stitching / thermal vias (through) in the gaps between FET columns: tie the F.Cu
 ;; drain pour to the B.Cu heat spreader.
@@ -434,13 +463,13 @@
 
 ;; ---- Power entry (left edge), Kelvin shunts, diff filter
 [EcadPlace "J1" 12.00 23.00 0.0]
-[EcadPlace "R2" 93.50 35.00 90.0]
-[EcadPlace "R3" 97.20 35.00 90.0]
+[EcadPlace "R2" 92.60 35.00 90.0]
+[EcadPlace "R3" 96.50 35.00 90.0]
 [EcadPlace "R4" 53.40 18.90 0.0]
 [EcadPlace "R5" 55.40 18.90 0.0]
 [EcadPlace "C1" 57.90 18.90 0.0]
-[EcadPlace "C2" 60.50 18.90 0.0]
-[EcadPlace "C3" 63.10 18.90 0.0]
+[EcadPlace "C2" 60.90 18.90 0.0]
+[EcadPlace "C3" 63.90 18.90 0.0]
 
 ;; ---- 12S balance harness (top edge) and cell RC ladder
 [EcadPlace "J2" 13.00  4.00   0.0]
@@ -481,8 +510,8 @@
 [EcadPlace "C26" 71.00 19.00  0.0]
 [EcadPlace "C27" 67.00 5.80 0.0]
 [EcadPlace "TH1" 80.00 35.50 0.0]
-[EcadPlace "R24" 56.00 2.30 0.0]
-[EcadPlace "R25" 59.30 2.30 0.0]
+[EcadPlace "R24" 66.15 16.45 270.0]   ; PACK sense, beside U1 pin 42, P+ end down toward the bar
+[EcadPlace "R25" 68.10 16.45 270.0]   ; LD sense, beside U1 pin 41
 
 ;; ---- Level-2 hardware OVP (BQ7721602)
 [EcadPlace "U2" 75.00  6.00   0.0]
@@ -515,13 +544,16 @@
 
 ;; Soft precharge (Q9 + R40), TVS clamp, output lugs (P+ J3, B-/P- J5), AS150U signal pigtail (J6), busbars
 [EcadPlace "Q9" 81.50 42.00 180.0]
-[EcadPlace "R40" 88.50 50.30 0.0]
+[EcadPlace "R40" 87.75 50.30 0.0]
 [EcadPlace "D1" 95.00 47.50 270.0]
 [EcadPlace "J3" 104.00 54.00 0.0]
 [EcadPlace "J5" 104.00 35.00 90.0]
 [EcadPlace "J6" 104.50 19.00 0.0]
 [EcadPlace "BB1" 47.50 22.50 0.0]
 [EcadPlace "BB2" 63.50 54.70 0.0]
+[EcadPlace "TP1" 79.00 22.40 0.0]
+[EcadPlace "TP2" 26.75 52.95 0.0]
+[EcadPlace "TP3" 88.30 37.70 0.0]
 
 ;; ---- MCU core (RP2350A + W25Q32), core buck, crystal, SWD, wake button
 [EcadPlace "U3" 21.00 58.00   0.0]

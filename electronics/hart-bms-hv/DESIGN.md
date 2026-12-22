@@ -1,8 +1,8 @@
 # hart-bms-hv — Unified 12S Smart BMS (`pro` 12S1P & `max` 12S2P)
 
-Status: **draft layout, not fab-ready.** `hart_bms_hv.loon` holds schematic + placement (118 footprints on 110 × 66 mm). `hart_bms_hv.kicad_pcb` is a first autoroute (vcad `route`). See [Layout status](#layout-status-draft) for what still blocks fab. No fab package and no firmware variant yet.
+Status: **draft layout, DRC-clean, not fab-ready.** `hart_bms_hv.loon` holds schematic + placement (125 footprints on 110 × 66 mm). `hart_bms_hv.kicad_pcb` is a vcad `route` plus a checked end-snap pass. See [Layout status](#layout-status-draft) for what still blocks fab. No fab package and no firmware variant yet.
 
-Target: one `110 x 66 mm` 4-layer heavy-copper PCB serving both high-voltage Muni pack tiers, sized as a drop-in replacement for the placeholder Daly K-series pocket in `battery/cad/pack-pro-open.loon` and `battery/cad/pack-max-open.loon`.
+Target: one `110 x 66 mm` 4-layer PCB with soldered busbars serving both high-voltage Muni pack tiers, sized as a drop-in replacement for the placeholder Daly K-series pocket in `battery/cad/pack-pro-open.loon` and `battery/cad/pack-max-open.loon`.
 
 ## Variant split (`pro` vs `max`)
 
@@ -26,24 +26,61 @@ Target: one `110 x 66 mm` 4-layer heavy-copper PCB serving both high-voltage Mun
 - **Muni §5 Dynamic Regen / Charge-Limit Contract:** `hart-bms-hv` broadcasts `max_charge_current_a` and `max_discharge_current_a` over isolated CAN at 20 Hz, every 50 ms (`0 A` regen when max cell >= 4.18 V or pack temp outside `-20..55 C`). `nerv` enforces the motor torque/regen limit on `torc` and enables its active brake-chopper resistor when regen exceeds the advertised charge limit. 20 Hz is locked (Cam, 2026-12-22): torc treats the relayed limit as stale after 100 ms, so one lost frame is tolerated. `battery/BMS.md` §5–6 now match.
 
 ## Stackup & thermal target (`110 x 66 mm`)
-- **4-layer FR-4 (1.6 mm), 3 oz outer (`F.Cu` / `B.Cu`), 2 oz inner (`In1.Cu` / `In2.Cu`)** or **2 oz 4-layer + soldered 1.5 mm Cu busbars** over the `B_FUSED -> FET_MID -> PACK_P` spine and `B_NEG -> PACK_N` return.
-- Bottom-side thermal pad window under `Q1..Q8` (`IPT015N10N5` TOLL) coupling via `1.0 mm` `6 W/mK` gap pad to the aluminum baseplate / heat spreader in `pack-pro` / `pack-max`.
+- **4-layer FR-4 (1.6 mm), 1 oz outer (`F.Cu` / `B.Cu`), 2 oz inner (`In1.Cu` / `In2.Cu`), plus two soldered 2 × 4 mm tinned C110 busbars** (`BB1` on `B_FUSED`, `BB2` on `PACK_POS`). `In1.Cu` is the solid `B_NEG` plane; `In2.Cu` is signal.
+- Bottom-side thermal pad window under `Q1..Q8` (`IPT015N10N5` TOLL) coupling via `1.0 mm` `6 W/mK` gap pad to the aluminum baseplate / heat spreader in `pack-pro` / `pack-max`. The window is a solid `FET_MID` `B.Cu` pour tied to the `F.Cu` drain pour by 110 through vias in the gaps between FET columns.
+
+## High-current copper: soldered busbars (decided 2026-12-22)
+
+Picked soldered busbars over thick-copper pours.
+
+**Why not thick copper.** The 0.4 mm-pitch AFE (`U1`) and the RP2350 QFN need the 0.09 mm track / space rules. Fabs only hold 0.09 mm on 1 oz outer copper (2 oz outer needs about 0.15 mm, 3 oz about 0.2 mm), so 3 oz outer and the fine-pitch parts can't share a board. The other route, splitting power and logic onto two boards, costs a connector and a harness in the 100 A path.
+
+**Loss numbers** (100 A `max` continuous, current from the lug to the middle of the FET bank, about 40 mm along a 4.8 mm-wide spine):
+
+| copper | sheet / section | R (40 mm) | loss at 100 A | at 60 A |
+|---|---|---|---|---|
+| 1 oz pour, one layer | 0.49 mΩ/sq | 4.1 mΩ | ~41 W | ~15 W |
+| 3 oz pour, both outer layers (not buildable with 0.09 mm rules) | 0.082 mΩ/sq | 0.68 mΩ | ~7 W | ~2.5 W |
+| **2 × 4 mm C110 bar (8 mm²)** | 2.15 mΩ/m | 0.086 mΩ | **~0.9 W** | ~0.3 W |
+
+Per rail (`B_FUSED` and `PACK_POS` each). A bar carries 48× the section of a 1 oz spine, costs about $1 a pair cut and tinned, and reflows on an open-mask land (or is hand-soldered after reflow).
+
+**How it is laid out** (a ladder):
+- `BB1` (59 mm) runs along the top of the FET bank. `Q1..Q4` (CHG) sit under it, sources up, each on a `B_FUSED` finger pour that overlaps the bar land.
+- `BB2` (70 mm) runs along the bottom. `Q5..Q8` (DSG) sit over it, sources down, on `PACK_POS` fingers.
+- The drains meet in the middle on one `FET_MID` pour (`F.Cu`) plus the `B.Cu` heat spreader, so the common-drain node is short and wide. No bar is needed there.
+- Lugs: `J1` B+ on the left end of `BB1`. `J5` (B− / P−) and `J3` (P+) on the right edge, with the shunts `R2`/`R3` between the `B_NEG` and `PACK_NEG` pours.
+- Rule areas (`HV_Power_Keepouts`, placed as `KO1`) cover every power pour on its layer, so no signal track or via can cut a pour. Small exit tabs with test points `TP1` (B+), `TP2` (P+) and `TP3` (P−) give the sense and bias pads of those nets (`R23`, `R26`, `R38`, `R39`, `R5`, `R24`/`R25`) a legal attach point. The `R24`/`R25` → P+ link is hand-laid on `In2.Cu` because the router aims at the nearest P+ pad, which sits inside a rule area.
+- Mechanical and harness impact: the lugs moved to the board edges (B+ left, B−/P−/P+ right). The pack harness and the AS150U lead lengths need re-checking against `pack-pro` / `pack-max`.
 
 ## Layout status (draft)
 
 Checks, re-run 2026-12-22 on `hart_bms_hv.kicad_pcb`:
-- **Placement:** 118 footprints, 0 pad-bbox overlaps, all inside the 110 × 66 mm outline.
-- **DRC** (`tools/drc_check.rs`: exact pad shapes, via-span aware, 0.09 mm rule):
-  - **Clearance:** 0 shorts, 0 clearance violations.
-  - **Connectivity:** 9 open links across `+3V3`, `+5V_ISO`, `QSPI_SS` and `FET_MID`.
-  - **Dangling track ends:** 13 (strict KiCad rule: a track end must sit on same-net copper).
+- **Placement:** 125 footprints, 0 pad-bbox overlaps, all inside the 110 × 66 mm outline.
+- **DRC** (`tools/drc_check.rs`: exact pad shapes, via-span aware, zone-aware connectivity, KiCad anchor rules, 0.09 mm rule):
+  - **Clearance:** 0 shorts, 0 clearance violations, 0 pad-pad violations.
+  - **Connectivity:** 0 open links. `B_NEG` is checked as the `In1.Cu` plane net.
+  - **Dangling track ends:** 0.
+  - **Zone cuts:** 0. No foreign track or via inside a power pour.
+  - **Vias:** 354 through vias, 0 microvias or blind vias.
+- **vcad `drc_json` cross-check:** 0 short / clearance. It also reports the items below; none is a copper error in KiCad:
+  - 2 `UnconnectedNet` (`B_FUSED`, `PACK_POS`). This is a vcad import artifact: `kicad2json` drops the zones' solid `connect_pads`, so its fill puts thermal-relief voids around the busbar land pads and shaves the finger pours off the bars. KiCad fills them solid, and the file carries no fills.
+  - 8 `HoleToHole` under 0.25 mm. These are router-placed via pairs (mostly `B_NEG` plane taps) 0.15–0.2 mm apart, edge to edge.
+  - 13 `CourtyardOverlap`, all pre-existing: the `R10..R22` cell-filter column at 1.8 mm pitch (0.1 mm) and `C45`/`C46` against `Y1` (0.01 mm).
+
+How the board is built:
+1. `vcad route hart_bms_hv.loon out.kicad_pcb` (vcad ≥ e6975f8; older builds emit microvias without `--blind-vias`, see `repro/microvia_through_only.loon`).
+2. `DRC_SNAP=hart_bms_hv.kicad_pcb drc_check out.kicad_pcb B_NEG`. This is a workaround for the writer's track-end offsets (`repro/track_end_off_pad.loon`). It moves only track ends whose round cap already overlaps same-net copper (by at most half a track width), or trims an end that overshoots a same-net via or crossing back to it. It never adds copper. Re-run the checker on the output to confirm clearance.
 
 Build and run the checker:
 `rustc --edition 2021 -O -o /tmp/drc_check tools/drc_check.rs && /tmp/drc_check hart_bms_hv.kicad_pcb [PLANE_NET=B_NEG]`
-Set `DRC_VERBOSE=1` to list the islands and dangling ends.
+Set `DRC_VERBOSE=1` to list islands and dangling ends (with how far each end misses).
 
-Blockers before fab:
-1. **No high-current copper.** Every track is 0.09 mm, including `B_FUSED`, `FET_MID`, `PACK_POS` and `PACK_NEG`. vcad's `--current` pour synthesis produced no pours for these nets. They need explicit pours and/or busbars per the stackup above. This also clears the `FET_MID` opens.
-2. **Open T-junctions on `+3V3`, `+5V_ISO` and `QSPI_SS`.** Each track end stops about 0.09 mm off the centreline of the track it should join, which looks like 0.01 mm coordinate rounding on long diagonals in the vcad `.kicad_pcb` writer. Fix this in the router/writer and re-route; don't hand-edit the copper.
-3. **47 microvias (F.Cu→In1.Cu) on `B_NEG` plane taps.** The router emitted them without `--blind-vias`. They are HDI vias, which a standard through-via 4L fab can't build, so they need to become through vias.
-4. **Plane net not connectivity-checked.** `B_NEG` is assumed to connect through the `In1.Cu` zone, and the checker doesn't verify zone fills.
+Still open before fab:
+1. **Busbar parts.** `BB1`/`BB2` need a drawing (2 × 4 mm C110, tinned, 59 / 70 mm) and a solder process (reflow on paste vs hand-solder). `HoleToHole` via pairs should be thinned (vcad router).
+2. **Kelvin sensing.** `R4` (SRP filter) ties to the `B_NEG` plane, not to the shunt pad, so the sense picks up plane drop. It needs a dedicated Kelvin trace from the `R2`/`R3` `B_NEG` pads.
+3. **`U5` footprint.** `ISO1042DWVR` is the 7.5 mm wide-body SOIC-8 (DWV), but the board uses `SOIC-8_5.3x5.3`. Swap it before fab.
+4. **`AFE_TS3`.** `J2` pin 15 and `TH1` both sit on `AFE_TS3` (parallel NTCs). Pick one.
+5. **Isolation.** The `In1.Cu` `B_NEG` plane runs under the isolated CAN side, which gives functional isolation only. If the 5 kVrms rating matters, cut the plane back under `U5`/`U6`.
+6. **CAN termination.** With two packs on a robot, the bus gets three 120 Ω terminations (two packs plus nerv). Make pack termination switchable or leave it off.
+7. **Harness.** The lugs moved (see above). nerv's XT90PW(2+2) carries no `CAN_GND`, but the isolated transceiver needs one (`AS150U` `S4`).
