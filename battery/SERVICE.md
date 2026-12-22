@@ -1,6 +1,6 @@
 # Battery service: every 3 months at the latest
 
-Decided by the Coordinator, 2026-12-22, for both packs (head and body). Read once by audit, whose points are in; the reread is open. **On paper: there are no packs yet, HV has no firmware, and nobody has gone through this list once.** Lines marked *proposed* are hart's.
+Decided by the Coordinator, 2026-12-22, for both packs (head and body). Read twice by audit, whose points are in: right by reading and sums. The limits in steps 9 and 10 need a real board. **On paper: there are no packs yet, HV has no firmware, and nobody has gone through this list once.** Lines marked *proposed* are hart's.
 
 **Before the first real use, one person walks through the whole list with the first pack of each kind.** What doesn't work, takes too long or isn't clear gets changed first.
 
@@ -19,7 +19,8 @@ One person, in this order; step 8 needs somebody beside the pack the whole time.
 1. Robot switched off, light out. Body: pack out. **Head: its pack is soldered in, so the head comes off the neck and the pack stays in.** **Hot, smoking, hissing, a sweet or sharp smell, swollen, wet, dented: stop.** Don't charge it and don't open it.
 2. Case, seams, gas openings: no crack, nothing covering the openings.
 3. Plug and latch: no black spots, no bent contact, gold not worn through. The latch has no play, and the red mark shows while it's open. Matings under 150, read from the pack. **Where the plug has two contacts per pole: measure between the two of each pole, under 1 Ω.** One open contact shows nowhere else.
-   - *Proposed, audit hasn't agreed, and only once that board can be reached:* on nogn's board (its bench row 121) `VBAT` to ground, then across `C997`: 3.5 to 3.8 % of the first, 0.36 V at 9.9 V. Near 0 V or about double: no charging.
+   - **Body, freewheel diode `D25`:** output off, multimeter on diode test, plus lead on P-, minus lead on P+. A diode reading is good, "open" is failed.
+   - Head, once that board can be reached (agreed by audit): on nogn's board (its bench row 121) `VBAT` to ground, then across `C997`: 3.5 to 3.8 % of the first, 0.36 V at 9.9 V. Within 2 % of the first build's value. Near 0 V or about double: no charging. The pads need series resistors (nogn). After a repair at `U54` or its divider also with the lab supply, as at the first build.
 
 **With the service plug, no load. The program leads through it**
 
@@ -41,10 +42,10 @@ One person, in this order; step 8 needs somebody beside the pack the whole time.
 **At the test pads. NOT POSSIBLE YET: the boards have no such pads. Nobody opens a pack for these steps.**
 
 9. Body pack:
-   - **Backup against overcharge, without overcharging a cell:** charge with 3 A again and put 9.0 V on pad `VC1`. The chip then sees 4.4 to 4.6 V on cell 1; the cell itself stays where it is. After 1.8 to 2.3 s the current has to be 0 and `LAT_SENSE_N` low. Charge supply off: the output has to fall, although the AFE still says "on". 9 V off, program confirms the cells, then bridge `LAT` and minus for 2 s: cleared.
-   - 9.0 V on `RAW_HI`: the light goes out (`Q37`), and `OVB` reads 0.4 V or more (`R152`). 9 V off: the pack comes back.
+   - **Backup against overcharge, without overcharging a cell:** charge with 3 A again and put 9.0 V on pad `VC1`. The chip then sees 4.4 to 4.6 V on cell 1; the cell itself stays where it is. After 1.8 to 2.3 s the current has to be 0 and `LAT_SENSE_N` low. Charge supply off: the output has to fall, although the AFE still says "on". 9 V off, program confirms the cells, then the 9 V **reversed** for 2 s, plus on the minus pad and minus on `LAT`: cleared.
+   - 9.0 V on `RAW_HI`: the light goes out (`Q37`), and `OVB` shows a voltage (`R152`), by hand 0.44 V or more on a good board, 0 V with `R152` open. The first board sets the limit. 9 V off: the pack comes back.
    - Heartbeat running: `HB_M` against minus, after 5 s. Near 0 V is good, 0.5 V or more means `C108` or `C109` is shorted.
-   - Pack asleep, service plug out, 9.0 V on `TD+`: `TD` reads over 1 V (`D44`), and between `TD` and `TK` there's 0.1 V or more (`D46`). 0 V: shorted.
+   - Pack asleep, service plug out, 9.0 V on `TD+`: `TD` reads over 1 V (`D44`), and between `TD` and `TK` there's 0.05 V or more (`D46`). 0 V: shorted. **Afterwards the program clears the trip latch:** this test may set it, and set it draws 90 µA in storage.
 10. Head pack:
     - Heartbeat stopped, AFE told to switch on, no load: `CHG_G` and `DSG_GB`, each against minus. Each has to be down by itself, no higher than about 1 V over the cells' total.
     - Running, no load: between `DSG_GB` and `GOK_S`, and between `CHG_G` and `COK_S`: about 1 V or more. 0 V: `D39` or `D41` shorted, the gate check acts too late.
@@ -56,7 +57,7 @@ The limits in 9 and 10 are calculated by hand. The first board sets the real one
 
 **End**
 
-11. Everything entered: name, date, values. **Only then does the pack store the service.** Label on the case with the date.
+11. **The person checks the program's date against a phone or watch. No valid date, no service:** the 3 months would have no start, and a wrong date stays stored. Everything entered: name, date, values. **Only then does the pack store the service.** Label on the case with the date.
 
 **Until the pads exist** steps 9 and 10 are done once, on the bare board at the first build, before the case is closed. After that only a partial service is possible.
 
@@ -119,7 +120,7 @@ No firmware for this yet.
 
 - The last two rows are for a clock that stands still. The numbers are judgements: 3 months with a start or two a day and about 2 h of running.
 - **A pack that slept for a year and gets no date** is "unknown": it warns at once, and has what's left of its 10 starts. With a date it's blocked at once.
-- **The counts only ever go up.** Only a finished service sets them to 0; a later start with a valid date doesn't. A start is written down as "without date" and read back **before the FETs close**. Can't be written: no start. If the date arrives during that same run, that one start is closed as "with date". Without that every start would count, because the head needs longer to boot than the pack.
+- **The counts only ever go up.** Only a finished service sets them to 0; a later start with a valid date doesn't. A start is written down as "without date" and read back **before the FETs close**. Can't be written: no start. If the date arrives during that same run, that one start is closed as "with date". If the power goes before that, it stays "without date". Without that every start would count, because the head needs longer to boot than the pack.
 - **The date may come late, but before the robot stands up** *(proposed)*: the body pack says "waiting for the date" for at most 2 minutes. If the date then shows it's overdue, the robot is still sitting, nerv doesn't let it stand up, and the pack switches off. After 2 minutes the start counts as "without date". The head pack doesn't wait: if a late date shows it's overdue, that run goes on and the next start is blocked.
 - **One wrong date far in the future** makes every real one "earlier", so invalid. The pack then runs out of its 10 starts and blocks. That's the safe side, and only a service clears it.
 - **The warning has to be heard:** the head says it over its speaker and passes it on over the network. It has no display, and with its computer off nobody hears anything.
@@ -137,7 +138,7 @@ No firmware for this yet.
 
 ## What it finds, and why 3 months
 
-These faults stay hidden in daily use. One alone does no harm; it takes a second one.
+These faults stay hidden in daily use. One alone does no harm; it takes a second one, except for `D25`.
 
 | what may be broken unnoticed | what it would need as well | step |
 |---|---|---|
@@ -145,6 +146,7 @@ These faults stay hidden in daily use. One alone does no harm; it takes a second
 | body: wake-up when pulled asleep | latch switch stuck closed, and somebody pulls the pack under load | 7 |
 | body: latch switch opens too late, or it or `S3B` stuck | a pull under load | 7 |
 | body: quicker cut-off while charging (`U17`, `D49`, `R175`), hold after count 16 (`U18` pin 6), `D43` or `R151` open | the program hangs while charging | 8 |
+| body: freewheel diode `D25` open | **nothing more:** a short or a pull under load is enough | 3 |
 | body: 5 V too high (`Q37`, `R152`) | the 5 V run away | 9 |
 | body: one of two parts in series shorted (`D44`/`D46`, `C108`/`C109`) | the other one too | 9 |
 | head: one gate isn't pulled down (`R74`, `R75`, `D30`, `D31`) | the program hangs and the other switch is shorted | 10 |
@@ -157,8 +159,8 @@ These faults stay hidden in daily use. One alone does no harm; it takes a second
 **Not found by the service:**
 - **Head: `U2` itself, `D5`, `Q8` open, and whether `F5` really opens.** The only real test blows the fuse. **What limits the damage if they're dead:** the AFE opens `Q1` by its own hardware (3.69 V per cell), the program stops earlier, and the charger's voltage is limited to 10.65 V. It takes the AFE dead or `Q1` shorted, *and* a charger that gives too much, *and* the dead backup. Then nothing in the pack stops the overcharge: the charger, on nogn's board, is the last one.
 - Body: `U2`'s inputs for cells 2 to 12. The test only uses cell 1.
-- Body, first build only: `R150`, `D48`, `D51`, `D41` open, and `D40` open until there are two of them. `U12`'s exact threshold: first build, and after every 5 V fault.
-- Head, first build only: `D34`, `R80`, `Q18` (3.3 V too high), `D40` and `D42` upper half shorted, `R72` or `R82` shorted.
+- Body, first build only: one of the six clamps `D21` to `D23` and `D26` to `D28` open, one of the parallel power FETs not conducting, `R150`, `D48`, `D51`, `D41` open, and `D40` open until there are two of them. `U12`'s exact threshold: first build, and after every 5 V fault.
+- Head, first build only: `D1` open (the output's clamp; nogn's board sits in parallel, so a meter can't tell), `D34`, `R80`, `Q18` (3.3 V too high), `D40` and `D42` upper half shorted, `R72` or `R82` shorted.
 
 **Why 3 months: a judgement, not a calculated number.** We have no failure rates for these boards, and none are claimed. The reasons for it:
 - Two faults have to come together, and the daily start-up test finds most first ones within a day. Three months only leaves the small rest above.

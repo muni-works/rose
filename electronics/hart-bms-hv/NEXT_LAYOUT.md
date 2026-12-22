@@ -1,6 +1,6 @@
 # Next layout: everything for both boards in one list
 
-So that each board changes only once (Coordinator, 2026-12-22). **Nothing here is in the Loon yet:** multisim is about to run HV as of `c908f2a8` and LV as of `d48c49e9`, and those stay as they are until then. What multisim finds gets added here. By reading and sums only; audit hasn't read the pads yet.
+So that each board changes only once (Coordinator, 2026-12-22). **Nothing here is in the Loon yet:** multisim is about to run HV as of `c908f2a8` and LV as of `d48c49e9`, and those stay as they are until then. What multisim finds gets added here. By reading and sums only. **Audit has read the pads and agrees** (2026-12-22); the reread of `LAT` with 47 kΩ is open.
 
 | # | board | what | from |
 |---|---|---|---|
@@ -8,7 +8,7 @@ So that each board changes only once (Coordinator, 2026-12-22). **Nothing here i
 | 2 | HV | trigger and reset for the backup latch: pads `VC1` and `LAT` | Coordinator, audit |
 | 3 | HV | **second `D40` in parallel,** each with its own joints and its own way to `+5V_RAW` and minus | audit |
 | 4 | HV | `TP1`, `TP2`, `TP3` go: bare pack voltage. `TP4` and `TP5` go too, `LAT` and minus replace them | rule: no pad with bare pack voltage |
-| 5 | both | what multisim finds | open |
+| 5 | both | what multisim finds. To run for this list: `LAT` with 47 kΩ, cleared by 9 V reversed, and setting with the pad shorted to minus | open |
 | 6 | HV | layout notes already collected in `PROTECTION_REVIEW.md` and as `LAYOUT` in the Loon | – |
 
 ## Service test pads
@@ -17,7 +17,7 @@ So that each board changes only once (Coordinator, 2026-12-22). **Nothing here i
 
 - **The resistor sits right at the net, not at the pad.** The track to the pad is then behind it already.
 - 1.5 mm pads, 2.5 mm or more of gap, under a cover with one 2 mm hole per pad. Coating up to the edge of the pads.
-- **Why not 10 kΩ to pull and 100 kΩ to read everywhere (audit's start):** three pads need less to work at all, and several nets are so high-ohmic that 100 kΩ to a dirty pad would move them.
+- **Why not 10 kΩ to pull and 100 kΩ to read everywhere (audit's start):** `VC1` and HV's minus need less to work at all, and several nets are so high-ohmic that 100 kΩ to a dirty pad would move them.
 
 **HV, 9 pads**
 
@@ -25,7 +25,7 @@ So that each board changes only once (Coordinator, 2026-12-22). **Nothing here i
 |---|---|---|---|---|
 | minus | `B_NEG` | 1 kΩ | return for 9 V, 0.8 mA | – |
 | `VC1` | `SEC_V1` | 4.7 kΩ | 9.0 V puts 0.7 to 0.8 mA through `R62` (1 kΩ): `U2` sees 4.40 to 4.58 V on cell 1 at 3.6 to 3.8 V. Cell 2 reads 2.8 to 3.0 V | **cell 2 looks 0.5 to 0.6 V too high: the latch trips, the robot loses power.** 1 MΩ of dirt: 4 mV |
-| `LAT` | `LAT_B` | 1 kΩ | to minus: 0.1 mA through `R87` leaves 0.2 V, so `Q15` lets go | **latch can't set: no backup.** The same as today's `TP4` |
+| `LAT` | `LAT_B` | **47 kΩ** (audit) | 9 V reversed, minus on `LAT`: `LAT_B` goes to about -2 V, then -3.8 V once the latch has let go, so `Q15` is off. Its base allows -6 V. **multisim to confirm** | **the latch still sets:** 14 µA of at least 64 go into the short. **multisim to confirm** |
 | `RAW_HI` | `RAW_HI` | 10 kΩ | 9.0 V: about 0.7 mA, both transistors on | harmless: `Q37` and `Q38` still turn on |
 | `OVB` | `SUP_OVB` | 1 MΩ | reading | harmless |
 | `HB_M` | `HB_M` | 1 MΩ | the meter empties the middle within a second; what's left is a shorted neighbour's average | harmless, 10 ms against a 1 ms beat |
@@ -48,7 +48,7 @@ So that each board changes only once (Coordinator, 2026-12-22). **Nothing here i
 
 **What bridging or dirt can still do:**
 1. **`GOK_S` to `CHG_G`, or `COK_S` to `DSG_GB`: the gate check could look fine with a low gate.** By hand 1 V instead of the 0.4 V it takes. So the two pairs sit at opposite ends, with minus between them.
-2. **`VC1` and `LAT` are the two that matter on HV:** a leak at `VC1` can switch the robot off, about 7 µA into `LAT` can set the latch, and a short from `LAT` to minus disables the backup. Both get minus tracks around them, and sit away from everything above 5 V.
+2. **`VC1` and `LAT` are the two that matter on HV:** a leak at `VC1` can switch the robot off, and about 7 µA into `LAT` can set the latch (7 MΩ from 50 V). Both are the safe side for the cells, but the robot falls. By audit's sums `VC1` takes less than about 30 kΩ to minus, or 350 kΩ from 50 V, with cells at 4.15 V. Both get minus tracks around them, and sit away from everything above 5 V.
 3. `RAW_HI` needs about 0.1 mA to switch the pack off, so a leak under about 0.5 MΩ from 50 V. Only with the cover off and wet.
 
 **`CUT_TEST` can't be held for a multimeter** (audit): it opens `U11`, and the processor's 3.3 V comes from behind it. So `D44` and `D46` get tested asleep, with 9 V from outside.
