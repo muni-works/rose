@@ -33,7 +33,7 @@ Both variants use the same AFE, MCU and firmware, with different build options. 
 | board copper, design target (not built or tested) | 60 A steady, 150 A peak | 100 A steady, 250 A peak | `electronics/hart-bms-hv/DESIGN.md` |
 | BMS trip | 60 A / 1 s, 80 A / 100 ms | 66 A / 10 s, 100 A / 0.4 s, 120 A / 100 ms | §4 |
 
-The sustained trips keep the connector under 70 A with tolerance (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`). nerv's own XT90(2+2) is rated only 30 A, 60 A for 1 min, so on a nerv robot the lead is the weakest part. Packs on that lead get a lower setting, 28 A for 5 s; not final until nerv confirms it (same file, "Packs on a 30 A lead"). Mini only: the full robot gets its own power layout and a bigger connector later.
+The sustained trips keep the connector under 70 A with tolerance (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`). nerv's own XT90(2+2) is rated only 30 A, 60 A for 1 min, so on a nerv robot the lead is the weakest part. Packs on that lead get a lower setting, 28 A for 5 s, and for now every pack is fixed at it; not final until nerv's limits exist (same file, "Packs on a 30 A lead"). Mini only: the full robot gets its own power layout and a bigger connector later.
 
 ## 3. Block diagram
 
@@ -122,7 +122,7 @@ The pack never surprises the bus.
 ## 7. Firmware
 
 - **Stack:** Rust + Embassy on RP2350, the same as mcu/. Crate: `mcu/crates/hart-bms` with the AFE driver, protocol, SOC (coulomb count + OCV correction at rest) and log ring in flash.
-- **Hardware does not depend on firmware:** the AFE thresholds are set in OTP at end-of-line test. If the MCU hangs, the AFE still protects at level 1 and the BQ7718 at level 2. A watchdog resets the MCU; DSG stays in the AFE's last state.
+- **Hardware does not depend on firmware:** the AFE thresholds are set in OTP at end-of-line test, but not on any part before they have been bench-tested. If the MCU hangs, the AFE still protects at level 1 and the BQ7718 at level 2. A watchdog resets the MCU; DSG stays in the AFE's last state.
 - **Updates:** signed images over CAN, A/B slots. Never update while discharging above 1 A.
 
 ## 8. Cost [est, qty 1k]

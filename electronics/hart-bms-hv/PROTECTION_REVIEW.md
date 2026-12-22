@@ -22,19 +22,43 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | 10 | HV | logic supply: `Q10` drops about 45 V linearly in a SOT-23, and the isolated CAN supply draws from `REG2` (45 mA) | about 2 W at 45 mA; overheats, then CAN and MCU drop out | fixed in the loon, not simulated: LM5164 buck (`U7`) feeds `REGIN` and the CAN part |
 | 11 | LV | `F5` footprint: fuse runs between terminals 2 and 4, heater ends at 3. Ours feeds pack current through 1 and 3 and ties 2 and 4 to the heater driver | pack current flows through the heater | open, LV rework |
 | 12 | LV | `TAP_B3` reaches the board only through `J2` pin 4, not weld tab `TP_B3` | with weld tabs and no `J2` harness, the backup overvoltage chip has no supply | open, LV rework |
-| 13 | LV | firmware writes only the cell count and `FET_ENABLE` | overcurrent, undervoltage, temperature, watchdog, `CFETOFF`/`DFETOFF` and AFE fuse output all off; short-circuit trip at its factory 10 mV (5 A) | open, firmware |
-| 14 | LV | firmware sends `FET_ENABLE`, which toggles | an MCU restart without an AFE restart switches normal FET control off | open, firmware |
+| 13 | LV | firmware writes only the cell count and `FET_ENABLE` | overcurrent, undervoltage, temperature, watchdog, `CFETOFF`/`DFETOFF` and AFE fuse output all off; short-circuit trip at its factory 10 mV (5 A) | partly fixed in the library: cell overvoltage, charge temperature and watchdog. Still open: overcurrent, undervoltage, short-circuit level, `CFETOFF`/`DFETOFF`, AFE fuse output |
+| 14 | LV | firmware sends `FET_ENABLE`, which toggles | an MCU restart without an AFE restart switches normal FET control off | fixed in the library, tested against a simulated chip |
 | 15 | LV | `DESIGN.md` gives `OCD1` a 1 s delay; its maximum is about 0.43 s | 1 s tier must use `OCD3` | open, doc and firmware |
 | 16 | LV | no gate clamps; FET limit 20 V, worst case about 24 V if the output collapses | gate stress in a short | open, LV rework |
 | 17 | HV | `S3` (unplug sense) must be pulled to P− by the robot plug. nerv's connector doesn't do this | hart stays off, which is the safe side, but the pair won't work | decided: `S3` and `S4` are joined to P− inside the robot-side AS150U plug, no wire to nerv |
 | 18 | HV | `S3` went straight to the AFE and RP2350. If the P− contact opens before `S3`, that pin rises to pack voltage | both chips damaged | fixed in the loon: `R98` 10 kΩ and `D24` |
-| 19 | LV | firmware leaves the AFE's cell overvoltage at its factory 4.35 V, above the backup's 4.30 V | a high cell blows the fuse for good before the AFE stops charging | open, firmware |
-| 20 | LV | firmware starts the charger in `init`, before reading any cell or temperature, and has no check for a deeply discharged cell | can charge a cold, hot or damaged cell | open, firmware |
-| 21 | LV | no fuse in the pack on `PACK_CHG`. If `Q6` alone fails shorted, the pack feeds back through `Q7`'s and `Q3`'s body diodes to the connector | up to about 150 A (by hand, resistances partly assumed) into a short on that line, with only the 10 A `F1` in the way | open, LV rework: fuse at the pack end |
+| 19 | LV | firmware leaves the AFE's cell overvoltage at its factory 4.35 V, above the backup's 4.30 V | a high cell blows the fuse for good before the AFE stops charging | fixed in the library: 4.20 V, read back |
+| 20 | LV | firmware starts the charger in `init`, before reading any cell or temperature, and has no check for a deeply discharged cell | can charge a cold, hot or damaged cell | fixed in the library |
+| 21 | LV | no fuse in the pack on `PACK_CHG`. If `Q6` alone fails shorted, the pack feeds back through `Q7`'s and `Q3`'s body diodes to the connector | up to about 150 A (by hand, resistances partly assumed) into a short on that line, with only the 10 A `F1` in the way | approved, LV rework: fuse at the pack end (below). Not in the loon yet |
 | 22 | LV | `D2` was SMBJ24A, clamping at 38.9 V; the charger's input limit is 30 V | charger damage in a surge | improved in the loon: SMBJ20A, 32.4 V at full surge, still above 30 V. Board and BOM not updated |
-| 23 | LV | below 9.2 V the BQ25713 charges by itself at 128 mA for 30 min after power-up (`AUTO_WAKEUP_EN`, on from the factory), without any cell or temperature check | normally blocked, because the pack's FETs stay off until firmware turns them on. If the MCU dies with them on, it reaches the cells | open: host watchdog on, so a dead MCU opens the FETs; firmware clears the bit |
+| 23 | LV | below 9.2 V the BQ25713 charges by itself at 128 mA for 30 min after power-up (`AUTO_WAKEUP_EN`, on from the factory), without any cell or temperature check | normally blocked, because the pack's FETs stay off until firmware turns them on. If the MCU dies with them on, it reaches the cells | fixed in the library: the watchdog opens both FETs 5 s after the firmware dies, and the bit is cleared |
 
-**The head pack may not charge without supervision (2026-12-22).** The firmware is a library with tests; no program for the board exists yet. Until faults 13, 14, 19, 20 and 23 are fixed and tested on a real pack, the answer to charging from USB-C with nogn's module off is no. The compute module isn't what's missing: the pack's own firmware is.
+**The head pack still may not charge (2026-12-22).** The rules below are in the firmware library and pass their tests, but there is no program for the board, and nothing has run on a real chip.
+
+| rule | value |
+|---|---|
+| stop-charge in the AFE | 4.20 V ±15 mV after 0.25 s, 61 mV under the backup's lowest trip (4.276 V) |
+| cell temperature | starts from 5 to 40 °C, stops outside 0 to 45 °C, in the firmware and in the AFE |
+| cell under 2.0 V | no charging until the firmware restarts |
+| cell from 2.0 to 3.0 V | 256 mA |
+| highest cell at 4.17 V | stops; starts again under 4.10 V |
+| charger | 12.45 V (12.448 V in its steps), set and read back before any current |
+| before starting | every condition has held for 1 s |
+| settings | all 18 read back at start and every 10 s; a wrong one keeps both FETs off |
+| firmware dead for 5 s | the AFE opens both FETs. **The head loses power** |
+| AFE can't be read | charging stops at once; the FETs stay as they are |
+
+The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/tests/charge_safety.rs`. All 15 rule tests fail on the firmware before this change.
+
+**Fuse at the pack end of `PACK_CHG`:** Littelfuse 0453004.MR, 4 A, breaks 300 A at 32 V DC (Littelfuse sheet, 12/19/13), against about 150 A for a back-feed and at most about 290 A for a direct short of three new cells (by hand). It opens within 5 s at 8 A. With 25 % off for continuous use and an assumed 10 % for heat it holds 2.7 A, against our 1.95 A input limit. It goes between the lead and everything else on that line, `D2` included.
+
+| wire | protected by |
+|---|---|
+| lead, fed from nogn | nogn's eFuse, then nogn's fuse |
+| lead, fed back from the pack | the new pack-end fuse |
+| inside the pack, after the new fuse | the new fuse for current from nogn; `F1` (10 A) for current from the cells |
+
 ## Pin review
 
 "Off at power-up" and "MCU dead" describe the output. HV has no firmware yet, so "configured" there means what the firmware must set.
@@ -186,24 +210,18 @@ Approved by the Coordinator on 2026-12-22 for packs whose lead ends in nerv's XT
 | pro, same: 77 A for 6.1 s | 17 % |
 | max, same, starting hot from 29 A | about 86 °C rise in total: reaches 120 °C if the air around it is above about 34 °C |
 
-**The last row is open, not accepted.** It needs nerv's firmware limit and its breaker to have both failed. Proposed fix, to be agreed with nerv: a temperature sensor next to its connector, and a lower current limit so the contacts stay under 90 °C before any fault. At 25 A (42 °C rise, scaled from the rating) that starts to matter above about 48 °C air; at 26 A, about 45 °C. Reading "under 80 °C" as a rise, the 60 A for 1 min rating itself only holds up to about 40 °C.
+**The last row is open, not accepted.** It needs nerv's firmware limit and its breaker to have both failed. nerv is adding a temperature sensor next to its connector, to lower the current so the contacts stay under 90 °C before any fault. It reads the board, not the contacts, so the offset has to be measured first. At 25 A (42 °C rise, scaled from the rating) that starts to matter above about 48 °C air; at 26 A, about 45 °C. Reading "under 80 °C" as a rise, the 60 A for 1 min rating itself only holds up to about 40 °C.
 
 **Order.** nerv acts first; the pack is the last resort, because **its trip drops the robot**.
 - **About 4 A bypasses nerv's breaker** (the head's port and nerv's own logic; nerv, 2026-12-22). The pack and the connector carry that on top of what the breaker sees.
-- nerv's breaker opens after about 0.48 s above about 32 A, so up to about 36 A at the pack. It opens at once at about 80 A (up to 90 A), so up to about 94 A at the pack.
+- nerv's breaker opens above about 32 A (36 A at the pack), after 0.69 s typical and 0.44 s at least: nerv is raising it from 0.48 s so that a stumble doesn't trip it. It opens at once at about 80 A (70–90 A), so up to about 94 A at the pack. That trip stays as it is.
 - **Max (reference):** the fast tier starts at 94.5 A, so nerv is first, with almost nothing to spare.
-- **Pro:** with nerv's 80 A trip the pack can open first. One resistor on nerv would lower that trip to about 49 A (43–55 A), at most 59 A at the pack against our lowest 59.1 A: again no margin. It would also cut the motors at any peak above about 43 A, and rose's estimate for the mini is 47 A, so that change doesn't suit the mini. Still open with nerv: it has to keep peaks under 59 A some other way. The P50B is rated 60 A with no pulse rating.
+- **Pro:** above 59 A the pack can open first. The robot therefore has to hold its total to **55 A** (rose, 2026-12-22): nerv hands each port a share, and the shares add up to 55 A or less. That is firmware only, on nerv, and not written. If it fails, the pack opens and the robot falls. The P50B is rated 60 A with no pulse rating.
 - **From 27 A to about 36 A only nerv's firmware is in the way.** nerv reads the total to about ±0.6 A (its estimate) and the pack can trip from 27.0 A, so nerv's limit has to be **26 A**, for at most 4 s above it. That firmware isn't written. If it gets this wrong, the pack opens and the robot falls.
 
 **Average.** A load that dips below 28 A restarts the 5 s timer. So nerv's firmware and ours both have to track a running average of I² over 60 s: nerv limits at 25 A rms, the pack warns at 27 A and opens at 28 A. The pack also warns when the 5 s timer starts, which leaves about 3 s.
 
-**Matching lead and pack.** The setting belongs to the lead:
-- Every pack's one-time memory holds the 30 A-lead setting. A pack that can't read its lead uses that.
-- Firmware raises it to 60 / 66 A only for a lead that identifies itself with a resistor from `S3` to P−, instead of a plain joint. A short, or any value outside a narrow band, keeps the 30 A setting. An open wire reads as unplugged, so the output goes off.
-- **The approved 1 kΩ doesn't work with today's circuit.** Behind `R98` (10 kΩ) and the 100 kΩ pull-up it gives 0.327 V against 0.300 V for a plain joint. 10 kΩ gives 0.55 V, too close to the AFE's 0.59 V limit for "low". 4.7 kΩ gives 0.42 V and may work, but `D24`'s leakage when hot could make a plain lead look like a 60 A one, the unsafe direction. The sense circuit needs a small redesign, on an ADC pin; `S3` is on a digital one now.
-- **After a reset or a lead swap:** the AFE keeps its last setting when only the MCU restarts. So the firmware writes the 30 A setting first at every start and every time `S3` opens, then reads the lead. The host watchdog has to be on, so a dead MCU can't leave the high setting in force.
-- Labels: "30 A" on the lead at both ends, and "30 A unless the lead is marked 60 A" by the pack's connector.
-- No lead for more than 30 A exists today.
+**Every pack is fixed at the 30 A setting** (Coordinator, 2026-12-22), until the full's connector is designed. The higher pro and max settings in the table further up are not to be used on a robot. Nothing goes into the AFE's one-time memory, on any part, before it has been bench-tested.
 
 ### What the robots draw
 
@@ -213,12 +231,28 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 |---|---|---|
 | highest average (stairs) | 11.5 A | 25.9 A; 34 A at +30 % |
 | longest time above 28 A | 0.45 s | 1.05 s |
-| highest peak | 47 A | 109 A for 0.3 s; 142 A at +30 % |
-| verdict on the 30 A lead | fits | **doesn't fit: bigger connector** |
+| highest peak | 64 A for 0.3 s (46 A at 50 V) | 109 A for 0.3 s or more, being redone |
+| verdict on the 30 A lead | fits, with the robot's total capped at 55 A | **doesn't fit: bigger connector** |
 
-- **Mini at +30 %** would peak at 61 A, over the 59 A limit, so the robot needs a cap on peaks.
+- **The mini's full stumble needs about 2.3 kW,** and a 55 A cap gives at most that, on a full pack only.
 - **The full's requirement, noted only, nothing designed:** 26 A average and 26 A rms over 60 s (34 A at +30 %), 60 A for 1 s, 109 A for 0.3 s (142 A at +30 %). That needs max: 109 A is 55 A a cell, against a 60 A rating. Max's own 120 A tier really trips from 108 A, so it needs another look then.
-- **Near empty, undervoltage trips first.** At 3.0 V a cell at rest, 109 A pulls max to about 2.28 V a cell and 47 A pulls pro to about 2.39 V, both under the 2.53 V trip (251 ms). To stay at 2.7 V the cells must rest at about 3.4 V (full) or 3.3 V (mini). So `discharge_limit_A` has to come down as the pack empties, and the robot has to obey it.
+- **Near empty, undervoltage trips first** (2.53 V a cell, 251 ms), so the limit has to fall with charge and temperature.
+
+**Falling limit for the mini's pack, for peaks up to 1 s.** The current that leaves 2.7 V a cell, capped at 55 A. The 26 A and 25 A rms limits still apply to anything longer.
+
+| cells at rest | pack at rest | new cells, warm | **use this: aged cells, 10 °C or more** | 0 to 10 °C (guess) |
+|---|---|---|---|---|
+| 4.17 V | 50 V | 55 A, 2,280 W | **55 A, 2,020 W** | 24 A |
+| 3.83 V | 46 V | 55 A, 2,060 W | **55 A, 1,800 W** | 19 A |
+| 3.67 V | 44 V | 55 A, 1,950 W | **48 A, 1,550 W** | 16 A |
+| 3.50 V | 42 V | 55 A, 1,840 W | **40 A, 1,280 W** | 13 A |
+| 3.33 V | 40 V | 48 A, 1,570 W | **31 A, 1,010 W** | 11 A |
+| 3.17 V | 38 V | 36 A, 1,160 W | **23 A, 750 W** | 8 A |
+| 3.00 V | 36 V | 23 A, 740 W | **15 A, 480 W** | 5 A |
+
+- Calculated with 157, 243 and 723 mΩ for the pack (13, 20 and 60 mΩ a cell). The cold figure is a guess and has to be measured. Under 0 °C there is no figure: don't walk on it until there is.
+- **At rest, not under load.** At 55 A a new pack drops 8.6 V.
+- In service the pack works this out from its own measured resistance and sends it as `discharge_limit_A`. The table is for simulation, and as the fallback.
 
 **Coming back after a trip** takes a deliberate action: a charger, or a reset asked for by a person at the pack. Never an automatic retry, and never over CAN. The AFE recovers by itself only when it sees charging current.
 
@@ -321,8 +355,8 @@ Now in the loon, **not simulated**: a local PNP turn-off transistor per bank (`Q
 | 12.6 V, chip default | 12.663 V | 82 mV |
 
 - **The charger doesn't react to one high cell.** The BQ25713 sees only the total, so it keeps charging.
-- **What should stop it first:** the AFE, set to open charge at 4.25 V after 0.5 s, well before the backup's 4 s, and balancing at about 50 mA. **Today it doesn't:** the firmware leaves the AFE at its factory 4.35 V, above the backup's 4.30 V, so the fuse would blow first (fault 19).
-- **Firmware to add:** cut the charge current when the highest cell reaches 4.17 V, and refuse to charge above 50 mV of imbalance until balancing has brought it down. The 50 mV is our choice.
+- **What should stop it first:** the AFE, now set to open charge at 4.20 V after 0.25 s, well before the backup's 4 s. The firmware used to leave it at the factory 4.35 V, above the backup's 4.30 V, so the fuse would have blown first (fault 19).
+- **Now in the firmware library:** the AFE stops charge at 4.20 V, and the firmware at 4.17 V on the highest cell. Balancing isn't switched on yet.
 
 ## Stopping charge permanently
 

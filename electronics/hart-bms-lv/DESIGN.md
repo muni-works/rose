@@ -8,11 +8,11 @@
 > - `VBAT_OUT` from `Q2` to `J3` runs through one 0.09 mm inner track: 273 mΩ, or 27 W at 10 A (calculated, 20 °C). Its pour doesn't join that path.
 > - `VBAT_OUT` and `CHG_VSYS` pours overlap on `F.Cu` at equal priority (7.4 mm²), so fill order decides which net gets the copper. KiCad's DRC doesn't report it.
 > - The chemical fuse `F5` is wired wrong. On the SFH-1212A the fuse runs between terminals 2 and 4 (the long sides) and the heater ends at terminal 3 (a short side). Our footprint puts pack current through the short sides, so through the heater, and ties both fuse ends to the heater driver.
-> - The firmware doesn't turn on most of the BQ76952's protections. It writes only the cell count and `FET_ENABLE`, so overcurrent, undervoltage, temperature, the host watchdog, the `CFETOFF`/`DFETOFF` pins and the AFE's fuse output stay at their factory setting: off. Only cell overvoltage and short circuit run, at factory thresholds. `FET_ENABLE` is a toggle, so configuring twice turns normal FET control off again.
-> - Charging isn't safe yet (head): the backup overvoltage chip blows the pack fuse for good. At the charger chip's default voltage, a cell only 82 mV above the other two is enough. Before charging is ever enabled, the firmware must set the charger to 12.45 V, set the BQ76952's own overvoltage stop below the backup's 4.30 V (its factory value is 4.35 V, so today the fuse would blow first), and read both back. It also has to check cell voltages and temperature before the charger starts; now it starts it first.
+> - The firmware is a library; no program for the board exists. It now sets and reads back cell overvoltage (4.20 V), charge temperature (0 to 45 °C) and the host watchdog, and keeps the FETs off if a setting doesn't hold. Overcurrent, undervoltage, the `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still off, and short circuit is still at its factory 10 mV (5 A).
+> - Charging stays off (head): the backup overvoltage chip blows the pack fuse for good. The rules that keep a cell away from it are in the firmware library (`firmware/tests/charge_safety.rs`) and pass against a simulated chip only. They have to pass on a real pack first. The charge line also needs its pack-end fuse (0453004.MR, not in the loon yet).
 > - The Gerber zip carries the shorts: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
 >
-> Lift this only when the placement and power copper, `F5`, the firmware's protection setup and its charge-enable check are fixed, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
+> Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, the charging rules have passed on a real pack, the pack-end charge fuse is in, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
 
 Schematic & placement source: `hart_bms_lv.loon` (exported to `hart_bms_lv.kicad_sch` via `vcad`, 167 parts, 111 nets; 66 × 20 mm 4-layer PCB `hart_bms_lv.kicad_pcb`).
 Custom symbols & footprints: `lib/hart_bms.kicad_sym` and `lib/hart_bms.pretty/` (`SFH_1212A`, `WeldTab_21700_3x1.5mm`, `AMASS_XT30PW_2+2_M`, `PowerPad_1x02_P3.0mm`, `SWD_Pogo_1x06_P1.27mm`).
@@ -53,7 +53,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
      - `CELL_BATPRESZ` divider (`R43` 82 kΩ / `R44` 100 kΩ = 54.95% `VDDA` → **3S** default).
      - `IADPT` `R45` = 137 kΩ (2.2 µH inductance setting).
      - `COMP1`/`COMP2` network per SLUSD83C Fig 10-1.
-   - Before enabling charge it sets the input limits: 1.8 A, and 11.0 V on a 12 V source or 18 V on 20 V USB-C (firmware not written). RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (derated to 1 A above 45 °C on `TS1` middle-cell NTC), and services the BQ25713 watchdog.
+   - Before enabling charge it sets the input limits: 1.8 A, and 11.0 V on a 12 V source or 18 V on 20 V USB-C (firmware not written). RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (256 mA with a cell under 3.0 V; none under 2.0 V, or outside 0 to 45 °C on the `TS1` middle-cell NTC), and services the BQ25713 watchdog.
 
 5. **Rev B physical, electrical, and firmware upgrades:**
    - **Zero-wire 21700 structural top-cap:** 4 perimeter SMD weld-tab pads (`TP_B0`–`TP_B3`, `hart_bms:WeldTab_21700_3x1.5mm`) on `B_NEG`, `TAP_B1`, `TAP_B2`, `CELL_P` allow direct nickel-strip spot-welding onto the PCB while retaining `J1`/`J2` as wired fallback.

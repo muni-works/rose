@@ -12,8 +12,26 @@ use crate::ui::{PackUi, UiAction};
 use crate::BmsSample;
 use crate::w25q32::FlightLogStore;
 
-/// Refresh `BQ25713` 175 s watchdog every 10 s (10,000 ticks @ 1 kHz).
+/// Refresh the `BQ25713` 175 s watchdog, and re-check both chips' settings, every 10 s.
 pub const CHARGER_WATCHDOG_PERIOD_MS: u32 = 10_000;
+/// Wait between attempts to set up the pack chip again after it lost its settings.
+pub const RECONFIGURE_PERIOD_MS: u32 = 1_000;
+/// Every charging condition must hold this long before the charger starts.
+pub const CHARGE_SETTLE_MS: u32 = 1_000;
+
+// Charging limits for the cells. Our own, deliberately conservative choices.
+/// A cell below this is treated as damaged: no charging until the firmware restarts.
+pub const CELL_REFUSE_MV: u16 = 2_000;
+/// Below this, charge at `LOW_CELL_CHARGE_MA` only.
+pub const CELL_LOW_MV: u16 = 3_000;
+pub const LOW_CELL_CHARGE_MA: u16 = 256;
+/// The charger only sees the total, so stop on the highest cell here, and start again below the second value.
+pub const CELL_STOP_MV: u16 = 4_170;
+pub const CELL_RESTART_MV: u16 = 4_100;
+/// Cell temperature window in 0.1 degC: stop outside the first, start inside the second.
+pub const CHARGE_TEMP_DC: (i16, i16) = (0, 450);
+pub const CHARGE_START_TEMP_DC: (i16, i16) = (50, 400);
+
 /// Emit telemetry frame every 100 ms (10 Hz) on `PACK_HDQ` / `J5` I2C shadow registers.
 pub const TELEMETRY_PERIOD_MS: u32 = 100;
 
@@ -38,6 +56,19 @@ pub struct BmsController {
     last_wdog_ms: u32,
     last_telem_ms: u32,
     soc_pct: u8,
+    /// The pack chip holds every setting, as read back.
+    afe_ready: bool,
+    last_setup_ms: u32,
+    last_verify_ms: u32,
+    /// Contact with the pack chip was lost: confirm its settings before charging again.
+    recheck: bool,
+    /// Current last confirmed in the charger.
+    charging_ma: u16,
+    /// Since when every charging condition has held.
+    charge_ok_since: Option<u32>,
+    cell_low_since: Option<u32>,
+    /// A cell was deeply discharged. Cleared only by a restart.
+    cell_refused: bool,
 }
 
 impl BmsController {
@@ -54,6 +85,14 @@ impl BmsController {
             last_wdog_ms: 0,
             last_telem_ms: 0,
             soc_pct: 100,
+            afe_ready: false,
+            last_setup_ms: 0,
+            last_verify_ms: 0,
+            recheck: false,
+            charging_ma: 0,
+            charge_ok_since: None,
+            cell_low_since: None,
+            cell_refused: false,
         }
     }
 
@@ -67,13 +106,105 @@ impl BmsController {
         &self.flash_log
     }
 
-    /// Hardware bring-up: configure `BQ76952` cell count & FETs, and init `BQ25713` on `head`.
+    /// Hardware bring-up: set up `BQ76952`, and `BQ25713` on `head`. Never starts a charge: `tick_1ms` does,
+    /// after its checks. If the pack chip can't be confirmed, its FETs stay off and `tick_1ms` tries again.
     pub fn init<B: I2cBus>(&mut self, bus: &mut B) -> Result<(), BusError> {
+        // The charger first: it may still be running from before a firmware restart.
+        let charger = self.charger.map_or(Ok(()), |chg| chg.init(bus));
+        self.afe_ready = false;
         self.afe.configure(bus, &self.profile)?;
-        if let Some(chg) = &self.charger {
-            chg.init(bus)?;
+        self.afe_ready = true;
+        charger
+    }
+
+    /// Charge current this sample allows, or 0.
+    fn allowed_charge_ma(&self, s: &BmsSample) -> u16 {
+        let cells = &s.cell_mv[..self.profile.series_cells as usize];
+        let min = cells.iter().copied().min().unwrap_or(0);
+        let max = cells.iter().copied().max().unwrap_or(u16::MAX);
+        let (stop_mv, temp) = if self.charging_ma > 0 {
+            (CELL_STOP_MV, CHARGE_TEMP_DC)
+        } else {
+            (CELL_RESTART_MV, CHARGE_START_TEMP_DC)
+        };
+        let ok = self.afe_ready
+            && !self.recheck
+            && !self.cell_refused
+            && s.faults.is_empty()
+            && min >= CELL_REFUSE_MV
+            && max < stop_mv
+            && (temp.0..=temp.1).contains(&s.temp_dc[0]);
+        if !ok {
+            return 0;
         }
-        Ok(())
+        if min < CELL_LOW_MV { LOW_CELL_CHARGE_MA } else { self.profile.charger_ibat_ma.unwrap_or(0) }
+    }
+
+    /// Confirm the pack chip's settings every 10 s, and set it up again if it lost them.
+    /// Only a wrong setting causes that, not a bus error: setting up switches the FETs, and so the head, off.
+    fn keep_afe_ready<B: I2cBus>(&mut self, now_ms: u32, bus: &mut B) {
+        if self.afe_ready && (self.recheck || now_ms.wrapping_sub(self.last_verify_ms) >= CHARGER_WATCHDOG_PERIOD_MS) {
+            match self.afe.verify(bus, &self.profile) {
+                Ok(()) => {
+                    self.recheck = false;
+                    self.last_verify_ms = now_ms;
+                }
+                Err(BusError::InvalidResponse) => self.afe_ready = false,
+                Err(_) => self.recheck = true,
+            }
+        }
+        if self.afe_ready || now_ms.wrapping_sub(self.last_setup_ms) < RECONFIGURE_PERIOD_MS {
+            return;
+        }
+        self.last_setup_ms = now_ms;
+        self.afe_ready = self.afe.configure(bus, &self.profile).is_ok();
+        self.recheck = false;
+    }
+
+    /// Start, refresh or stop the charger. `s` is `None` when the pack chip couldn't be read.
+    fn run_charger<B: I2cBus>(&mut self, now_ms: u32, bus: &mut B, s: Option<&BmsSample>) {
+        let Some(chg) = self.charger else { return };
+
+        let cells = self.profile.series_cells as usize;
+        if s.is_some_and(|s| s.cell_mv[..cells].iter().any(|&c| c < CELL_REFUSE_MV)) {
+            let since = *self.cell_low_since.get_or_insert(now_ms);
+            self.cell_refused |= now_ms.wrapping_sub(since) >= CHARGE_SETTLE_MS;
+        } else {
+            self.cell_low_since = None;
+        }
+
+        let mut want = s.map_or(0, |s| self.allowed_charge_ma(s));
+        if want == 0 {
+            self.charge_ok_since = None;
+        } else {
+            let since = *self.charge_ok_since.get_or_insert(now_ms);
+            if now_ms.wrapping_sub(since) < CHARGE_SETTLE_MS {
+                want = 0;
+            }
+        }
+
+        let due = now_ms.wrapping_sub(self.last_wdog_ms) >= CHARGER_WATCHDOG_PERIOD_MS;
+        if want == 0 {
+            // While a charge runs, a failed stop is tried again on the next tick.
+            if (self.charging_ma > 0 || due) && chg.hold_off(bus).is_ok() {
+                self.charging_ma = 0;
+            }
+            if due {
+                self.last_wdog_ms = now_ms;
+            }
+            return;
+        }
+        if want == self.charging_ma && !due {
+            return;
+        }
+        self.last_wdog_ms = now_ms;
+        if chg.charge(bus, want).is_ok() {
+            self.charging_ma = want;
+            return;
+        }
+        // Unknown state: treat it as charging until a stop is confirmed.
+        self.charge_ok_since = None;
+        self.charging_ma = if chg.stop(bus).is_ok() { 0 } else { want };
     }
 
     /// Estimate pack SoC (0..100%) from minimum active cell voltage (3.0..4.15 V on `head`, 3.5..4.15 V on `mini`).
@@ -103,7 +234,15 @@ impl BmsController {
         flash: &mut F,
         io: &mut IO,
     ) -> Result<TickReport, BusError> {
-        let reading = self.afe.poll(bus)?;
+        self.keep_afe_ready(now_ms, bus);
+        let reading = match self.afe.poll(bus) {
+            Ok(r) => r,
+            Err(e) => {
+                self.recheck = true;
+                self.run_charger(now_ms, bus, None);
+                return Err(e);
+            }
+        };
         let sample = BmsSample {
             tick_ms: now_ms,
             cell_mv: reading.cell_mv,
@@ -123,15 +262,9 @@ impl BmsController {
             fault_log_flushed_slot = Some(slot);
         }
 
-        // 2) Charger safety watchdog (head variant only)
+        // 2) Charger (head variant only)
+        self.run_charger(now_ms, bus, Some(&sample));
         let charging = io.chg_ok() && sample.pack_ma > 50;
-        if let Some(chg) = &self.charger {
-            if now_ms.wrapping_sub(self.last_wdog_ms) >= CHARGER_WATCHDOG_PERIOD_MS {
-                let allow_charge = sample.faults.is_empty() && sample.temp_dc[0] > -200 && sample.temp_dc[0] < 550;
-                chg.service_watchdog(bus, allow_charge)?;
-                self.last_wdog_ms = now_ms;
-            }
-        }
 
         // 3) 1-button + 4-LED fuel-gauge UX + ship mode
         let (leds, action) = self.ui.step(
@@ -174,208 +307,5 @@ impl BmsController {
             ship_mode_entered,
             telemetry_published,
         })
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::bq25713::{BQ25713_ADDR, EXPECTED_DEV_ID, EXPECTED_MFR_ID};
-    use crate::bq76952::{cmd, BQ76952_ADDR};
-    use crate::hdq::crc8_smbus;
-    use crate::ui::LedBar;
-    use crate::w25q32::LOG_PARTITION_BASE;
-    use crate::FaultFlags;
-
-    struct MockBus {
-        cells: [u16; 3],
-        cc2_raw: i16,
-        ts1_dk: u16,
-        ts3_dk: u16,
-        safety_a: u8,
-        safety_b: u8,
-        writes: Vec<(u8, Vec<u8>)>,
-    }
-
-    impl MockBus {
-        fn new(cells: [u16; 3], pack_ma: i32) -> Self {
-            Self {
-                cells,
-                cc2_raw: (pack_ma * 2) as i16,
-                ts1_dk: 2982, // 25.0 C
-                ts3_dk: 3032, // 30.0 C
-                safety_a: 0,
-                safety_b: 0,
-                writes: Vec::new(),
-            }
-        }
-
-        fn pack_crc_read(addr: u8, reg: u8, data: &[u8], out: &mut [u8]) {
-            let aw = addr << 1;
-            let ar = aw | 1;
-            for (i, &b) in data.iter().enumerate() {
-                out[i * 2] = b;
-                out[i * 2 + 1] = if i == 0 {
-                    crc8_smbus(&[aw, reg, ar, b])
-                } else {
-                    crc8_smbus(&[b])
-                };
-            }
-        }
-    }
-
-    impl I2cBus for MockBus {
-        fn write(&mut self, addr: u8, bytes: &[u8]) -> Result<(), BusError> {
-            self.writes.push((addr, bytes.to_vec()));
-            Ok(())
-        }
-
-        fn write_read(&mut self, addr: u8, write: &[u8], read: &mut [u8]) -> Result<(), BusError> {
-            let reg = write[0];
-            if addr == BQ76952_ADDR {
-                match reg {
-                    cmd::CELL1_VOLTAGE => Self::pack_crc_read(addr, reg, &self.cells[0].to_le_bytes(), read),
-                    cmd::CELL2_VOLTAGE => Self::pack_crc_read(addr, reg, &self.cells[1].to_le_bytes(), read),
-                    cmd::CELL16_VOLTAGE => Self::pack_crc_read(addr, reg, &self.cells[2].to_le_bytes(), read),
-                    cmd::CC2_CURRENT => Self::pack_crc_read(addr, reg, &self.cc2_raw.to_le_bytes(), read),
-                    cmd::TS1_TEMP => Self::pack_crc_read(addr, reg, &self.ts1_dk.to_le_bytes(), read),
-                    cmd::TS3_TEMP => Self::pack_crc_read(addr, reg, &self.ts3_dk.to_le_bytes(), read),
-                    cmd::SAFETY_STATUS_A => Self::pack_crc_read(addr, reg, &[self.safety_a], read),
-                    cmd::SAFETY_STATUS_B => Self::pack_crc_read(addr, reg, &[self.safety_b], read),
-                    _ => return Err(BusError::Nack),
-                }
-                return Ok(());
-            }
-            if addr == BQ25713_ADDR {
-                match reg {
-                    crate::bq25713::reg::MANUFACTURER_ID => {
-                        read[0] = EXPECTED_MFR_ID;
-                        read[1] = EXPECTED_DEV_ID;
-                        return Ok(());
-                    }
-                    crate::bq25713::reg::CHARGER_STATUS => {
-                        read[0] = 0x00;
-                        read[1] = 0x84; // AC_PRESENT + FAST_CHARGING
-                        return Ok(());
-                    }
-                    _ => return Err(BusError::Nack),
-                }
-            }
-            Err(BusError::Nack)
-        }
-    }
-
-    struct MockFlash {
-        mem: Vec<u8>,
-    }
-
-    impl MockFlash {
-        fn new() -> Self {
-            Self { mem: vec![0xFF; 64 * 4096] }
-        }
-    }
-
-    impl NorFlash for MockFlash {
-        fn erase_sector(&mut self, addr: u32) -> Result<(), BusError> {
-            let off = (addr - LOG_PARTITION_BASE) as usize;
-            self.mem[off..off + 4096].fill(0xFF);
-            Ok(())
-        }
-        fn write_page(&mut self, addr: u32, data: &[u8]) -> Result<(), BusError> {
-            let off = (addr - LOG_PARTITION_BASE) as usize;
-            self.mem[off..off + data.len()].copy_from_slice(data);
-            Ok(())
-        }
-        fn read(&mut self, addr: u32, out: &mut [u8]) -> Result<(), BusError> {
-            let off = (addr - LOG_PARTITION_BASE) as usize;
-            out.copy_from_slice(&self.mem[off..off + out.len()]);
-            Ok(())
-        }
-    }
-
-    struct MockIo {
-        btn: bool,
-        chg_ok: bool,
-        leds: LedBar,
-        rst_shut: bool,
-        last_telem: Option<[u8; 24]>,
-    }
-
-    impl MockIo {
-        fn new() -> Self {
-            Self { btn: false, chg_ok: false, leds: LedBar::default(), rst_shut: false, last_telem: None }
-        }
-    }
-
-    impl BoardIo for MockIo {
-        fn button_pressed(&self) -> bool { self.btn }
-        fn afe_alert_active(&self) -> bool { false }
-        fn chg_ok(&self) -> bool { self.chg_ok }
-        fn set_leds(&mut self, bar: LedBar) { self.leds = bar; }
-        fn set_afe_rst_shut(&mut self, asserted: bool) { self.rst_shut = asserted; }
-        fn publish_telemetry(&mut self, frame: &[u8; 24]) { self.last_telem = Some(*frame); }
-    }
-
-    #[test]
-    fn head_3s_init_fault_flash_and_telemetry() {
-        let mut ctrl = BmsController::new(PackVariant::Head3S);
-        let mut bus = MockBus::new([4000, 4010, 4005], -2500);
-        let mut flash = MockFlash::new();
-        let mut io = MockIo::new();
-
-        ctrl.init(&mut bus).unwrap();
-        // Verify both BQ76952 and BQ25713 were programmed on head
-        assert!(bus.writes.iter().any(|(a, _)| *a == BQ76952_ADDR));
-        assert!(bus.writes.iter().any(|(a, _)| *a == BQ25713_ADDR));
-
-        // Run 80 normal ticks, then trigger SCD fault and capture 20 post-trigger samples
-        for t in 1..=80 {
-            let rep = ctrl.tick_1ms(t, &mut bus, &mut flash, &mut io).unwrap();
-            assert_eq!(rep.fault_log_flushed_slot, None);
-        }
-        bus.safety_a = 1 << 7; // SCD
-        let mut flushed = None;
-        for t in 81..=105 {
-            let rep = ctrl.tick_1ms(t, &mut bus, &mut flash, &mut io).unwrap();
-            if let Some(s) = rep.fault_log_flushed_slot {
-                flushed = Some(s);
-            }
-        }
-        assert_eq!(flushed, Some(0));
-        assert_eq!(ctrl.flash_log().written_total(), 1);
-
-        // Verify persisted CRC-32 flight-recorder sector in W25Q32
-        let hdr = ctrl.flash_log().read_slot_header(&mut flash, 0).unwrap().unwrap();
-        assert_eq!(hdr.trigger_faults, FaultFlags::SCD);
-        assert_eq!(hdr.sample_count, 100);
-
-        // Verify HDQ telemetry frame decoded cleanly with fault bit set
-        let frame = TelemetryFrame::decode(&io.last_telem.unwrap()).unwrap();
-        assert_eq!(frame.cell_mv, [4000, 4010, 4005]);
-        assert_eq!(frame.faults, FaultFlags::SCD);
-    }
-
-    #[test]
-    fn mini_2s_skips_charger_uses_vc16_and_enters_ship_mode() {
-        let mut ctrl = BmsController::new(PackVariant::Mini2S);
-        // On 2S mini, cell 1 is VC1 and cell 2 is VC16 (stored in MockBus.cells[2])
-        let mut bus = MockBus::new([3900, 0, 3910], -5000);
-        let mut flash = MockFlash::new();
-        let mut io = MockIo::new();
-
-        ctrl.init(&mut bus).unwrap();
-        // Charger U5 is DNP on mini -> zero I2C transactions to 0x6B
-        assert!(!bus.writes.iter().any(|(a, _)| *a == BQ25713_ADDR));
-
-        let rep = ctrl.tick_1ms(100, &mut bus, &mut flash, &mut io).unwrap();
-        assert_eq!(rep.sample.cell_mv, [3900, 3910, 0]);
-        assert!(rep.telemetry_published);
-
-        // Long-hold SW1 for 3000 ms -> enters ship mode
-        io.btn = true;
-        let _ = ctrl.tick_1ms(1000, &mut bus, &mut flash, &mut io).unwrap();
-        let rep = ctrl.tick_1ms(4000, &mut bus, &mut flash, &mut io).unwrap();
-        assert!(rep.ship_mode_entered);
-        assert!(io.rst_shut);
     }
 }

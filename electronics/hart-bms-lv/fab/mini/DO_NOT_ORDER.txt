@@ -5,8 +5,9 @@ shorts the pins that drive the charge and discharge protection FETs, so pack
 protection can't be trusted. It has 14 shorts in total (KiCad 10.0.9 DRC), and
 the full pack current runs through 0.09 mm tracks.
 
-CHARGING: before charging is ever enabled, the firmware must set the charger to
-12.45 V (head), set the BQ76952's own overvoltage stop, and read both back.
-Otherwise a small cell imbalance can blow the pack fuse for good.
+CHARGING stays off until the firmware's charging rules have passed on a real
+pack: charger at 12.45 V (head) and the BQ76952's own stop-charge at 4.20 V, both
+read back, and cell voltage and temperature checked first. Otherwise a small cell
+imbalance can blow the pack fuse for good. The charge line also needs its fuse.
 
 Details: electronics/hart-bms-lv/fab/FAB_README.md

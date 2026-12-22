@@ -57,7 +57,8 @@ pub struct PackProfile {
     pub vcell_mode_mask: u16,
     /// Cell full charge target in mV (4150 mV = Muni robot-full).
     pub cell_full_mv: u16,
-    /// Cell hardware OVP threshold in mV (4250 mV primary AFE; secondary `BQ771800` = 4300 mV).
+    /// Stop-charge threshold of the BQ76952 in mV. 4200 +/-15 mV stays 61 mV below the lowest trip (4276 mV)
+    /// of the `BQ771800` backup, which blows the pack fuse for good.
     pub cell_ovp_mv: u16,
     /// Cell discharge cutoff / UVP in mV (`head` = 3000 mV, `mini` = 3500 mV to hold `nerv` 7.0 V floor).
     pub cell_uvp_mv: u16,
@@ -81,7 +82,7 @@ impl PackProfile {
                 // Cell 1 = VC1-VC0 (bit 0), Cell 2 = VC2-VC1 (bit 1), Cell 3 = VC16-VC2 (bit 15)
                 vcell_mode_mask: 0x8003,
                 cell_full_mv: 4150,
-                cell_ovp_mv: 4250,
+                cell_ovp_mv: 4200,
                 cell_uvp_mv: 3000,
                 design_capacity_mah: 5000,
                 max_discharge_ma: 10_000,
@@ -95,7 +96,7 @@ impl PackProfile {
                 // Cell 1 = VC1-VC0 (bit 0), Cell 2 = VC16-VC1 (bit 15; VC2 strapped to VC1)
                 vcell_mode_mask: 0x8001,
                 cell_full_mv: 4150,
-                cell_ovp_mv: 4250,
+                cell_ovp_mv: 4200,
                 cell_uvp_mv: 3500,
                 design_capacity_mah: 5000,
                 max_discharge_ma: 20_000,

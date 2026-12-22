@@ -33,12 +33,45 @@ pub mod cmd {
 /// Subcommands written to `0x3E` / `0x3F`.
 pub mod subcmd {
     pub const SHUTDOWN: u16 = 0x000F;
+    /// Toggles `FET_EN`: read `MANUFACTURING_STATUS` first.
     pub const FET_ENABLE: u16 = 0x0022;
+    pub const MANUFACTURING_STATUS: u16 = 0x0057;
+    pub const ALL_FETS_OFF: u16 = 0x0095;
+    pub const ALL_FETS_ON: u16 = 0x0096;
     pub const SET_CFGUPDATE: u16 = 0x0090;
     pub const EXIT_CFGUPDATE: u16 = 0x0092;
-    /// Data memory address for `Settings:Configuration:VCell Mode`.
-    pub const DM_VCELL_MODE: u16 = 0x9304;
 }
+
+/// One data-memory setting: address, value, size in bytes (1 or 2).
+type Setting = (u16, u16, usize);
+
+/// Every BQ76952 setting this firmware relies on (addresses: SLUUBY2B Table 13-52).
+/// Overcurrent, undervoltage and short-circuit levels are not here yet: they stay at the factory settings.
+const fn settings(p: &PackProfile) -> [Setting; 18] {
+    [
+        (0x9304, p.vcell_mode_mask, 2), // VCell Mode
+        (0x92FD, 0x07, 1),              // TS1: thermistor, cell temperature
+        (0x92FF, 0x0B, 1),              // TS3: thermistor, reported only
+        (0x9278, (p.cell_ovp_mv as u32 * 10 / 506) as u16, 1), // COV threshold, 50.6 mV steps
+        (0x9279, 74, 2),                // COV delay, 0.25 s (the backup waits 4 s)
+        (0x927C, 2, 1),                 // COV recovery, 0.1 V lower
+        (0x9261, 0x88, 1),              // enabled A: SCD, COV
+        (0x9262, 0x11, 1),              // enabled B: OTC, UTC
+        (0x9263, 0x02, 1),              // enabled C: host watchdog
+        (0x9265, 0x98, 1),              // CHG FET opens on SCD, OCC, COV
+        (0x9266, 0xD5, 1),              // ... on OTC, UTC and chip or FET temperature
+        (0x9267, 0x56, 1),              // ... on the host watchdog
+        (0x926B, 0xE2, 1),              // DSG FET opens on the host watchdog
+        (0x929A, 45, 1),                // OTC, degC
+        (0x929C, 40, 1),                // OTC recovery
+        (0x92A6, 0, 1),                 // UTC, degC
+        (0x92A8, 5, 1),                 // UTC recovery
+        (0x92B2, 5, 2),                 // host watchdog, s
+    ]
+}
+
+/// Reads of a busy chip before giving up.
+const READY_TRIES: usize = 1000;
 
 /// Decoded snapshot from one `BQ76952` poll.
 #[derive(Copy, Clone, Debug, Default, Eq, PartialEq)]
@@ -136,23 +169,74 @@ impl Bq76952 {
         self.write_reg_crc(bus, cmd::SUBCMD_LOW, &sub.to_le_bytes())
     }
 
-    /// Write a 2-byte RAM Data Memory parameter inside `CFGUPDATE` mode.
-    pub fn write_dm_u16<B: I2cBus>(&self, bus: &mut B, dm_addr: u16, val: u16) -> Result<(), BusError> {
-        let addr_bytes = dm_addr.to_le_bytes();
-        let val_bytes = val.to_le_bytes();
-        let buf = [addr_bytes[0], addr_bytes[1], val_bytes[0], val_bytes[1]];
-        self.write_reg_crc(bus, cmd::SUBCMD_LOW, &buf)?;
-        // Transfer checksum = ~(sum of addr + data bytes), length = 4 + 2 = 6
+    /// Write a 1- or 2-byte RAM Data Memory parameter inside `CFGUPDATE` mode.
+    fn write_dm<B: I2cBus>(&self, bus: &mut B, (addr, val, len): Setting) -> Result<(), BusError> {
+        let [a0, a1] = addr.to_le_bytes();
+        let [v0, v1] = val.to_le_bytes();
+        let buf = [a0, a1, v0, v1];
+        let buf = &buf[..2 + len];
+        self.write_reg_crc(bus, cmd::SUBCMD_LOW, buf)?;
+        // Transfer checksum = ~(sum of addr + data bytes); the length counts itself and the checksum.
         let sum = buf.iter().fold(0u8, |acc, &x| acc.wrapping_add(x));
-        self.write_reg_crc(bus, cmd::TRANSFER_CKSUM, &[!sum, 6])
+        self.write_reg_crc(bus, cmd::TRANSFER_CKSUM, &[!sum, len as u8 + 4])
     }
 
-    /// Apply variant `VCell Mode` (`0x8003` for 3S `head`, `0x8001` for 2S `mini`) and enable FETs.
+    /// Read a subcommand result or a data-memory value (at most 2 bytes).
+    fn read_sub<B: I2cBus>(&self, bus: &mut B, sub: u16, len: usize) -> Result<u16, BusError> {
+        self.send_subcmd(bus, sub)?;
+        // The chip echoes the subcommand once its result is in the buffer.
+        for _ in 0..READY_TRIES {
+            if self.read_u16(bus, cmd::SUBCMD_LOW)? == sub {
+                let v = self.read_u16(bus, cmd::TRANSFER_BUF)?;
+                return Ok(if len == 1 { v & 0xFF } else { v });
+            }
+        }
+        Err(BusError::Timeout)
+    }
+
+    fn wait_cfgupdate<B: I2cBus>(&self, bus: &mut B, on: bool) -> Result<(), BusError> {
+        for _ in 0..READY_TRIES {
+            if (self.read_u16(bus, cmd::BATTERY_STATUS)? & 1 != 0) == on {
+                return Ok(());
+            }
+        }
+        Err(BusError::Timeout)
+    }
+
+    /// Compare every setting in the chip with what this firmware wants.
+    pub fn verify<B: I2cBus>(&self, bus: &mut B, profile: &PackProfile) -> Result<(), BusError> {
+        for (addr, val, len) in settings(profile) {
+            if self.read_sub(bus, addr, len)? != val {
+                return Err(BusError::InvalidResponse);
+            }
+        }
+        Ok(())
+    }
+
+    /// Write every setting, read each one back, and only then allow the FETs to turn on.
+    /// On any error the FETs stay off.
     pub fn configure<B: I2cBus>(&self, bus: &mut B, profile: &PackProfile) -> Result<(), BusError> {
+        self.send_subcmd(bus, subcmd::ALL_FETS_OFF)?;
         self.send_subcmd(bus, subcmd::SET_CFGUPDATE)?;
-        self.write_dm_u16(bus, subcmd::DM_VCELL_MODE, profile.vcell_mode_mask)?;
+        self.wait_cfgupdate(bus, true)?;
+        let written = settings(profile).into_iter().try_for_each(|s| self.write_dm(bus, s));
+        // Leave CONFIG_UPDATE even after a failed write: the chip protects nothing while in it.
         self.send_subcmd(bus, subcmd::EXIT_CFGUPDATE)?;
-        self.send_subcmd(bus, subcmd::FET_ENABLE)
+        self.wait_cfgupdate(bus, false)?;
+        written?;
+        self.verify(bus, profile)?;
+
+        if !self.fets_enabled(bus)? {
+            self.send_subcmd(bus, subcmd::FET_ENABLE)?;
+            if !self.fets_enabled(bus)? {
+                return Err(BusError::InvalidResponse);
+            }
+        }
+        self.send_subcmd(bus, subcmd::ALL_FETS_ON)
+    }
+
+    fn fets_enabled<B: I2cBus>(&self, bus: &mut B) -> Result<bool, BusError> {
+        Ok(self.read_sub(bus, subcmd::MANUFACTURING_STATUS, 2)? & (1 << 4) != 0)
     }
 
     /// Request hardware `SHUTDOWN` (ship mode) — requires two consecutive `SHUTDOWN` subcommands per TI spec.
