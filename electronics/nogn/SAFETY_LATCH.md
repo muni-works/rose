@@ -260,14 +260,34 @@ The table above comes from my own short calculation, multisim's runs came later.
 | `U24` shorted from IN to EN: 12.6 V on `MODULE_ID` through `D60`, 9 V at `Q70`'s gate, it takes 8 V (audit) | `Q70` is a BSS84, 20 V. `R1087`, 10 kΩ, in front of `D60`. The module's pin 217 still sees about 12.3 V. On an NX it's open by the sheet |
 | 48 V on `ESTOP` at "run": 1.3 W in `R837`, a 0402 (audit) | 1206, 0.5 W, and `U37` opens `Q59` |
 
-**Still over: 18 parts of 772.**
-- **Drafts for "damage after a dead chip", for the audit to sign, in `nogn.volts.json`:** `U3` on `DOCK_PGOOD`, `WB_RT`, `WB_SS` and `WB_COMP`; `U24`, `U8`, `U706`, `U814`. **`U8` won't pass the check's own rule,** because `U47` sits on the same net. It takes 28 V there.
+| `C11`, `C12`, `C28`, 50 V parts, 54 V if `U3` shorts inside (audit) | 100 V, 0603 |
+| 48 V on a seat wire: 0.62 W in `R838`, 0.29 W in `R839`, both 0402 | 2512, 2 W and 1 W (coordinator), see below |
+| `Q800` and `Q59` both off with 48 V on the ESTOP wire: nothing held the net between them, leakage could lift it past the 20 V of `Q800`'s gate | `R1088`, 470 kΩ to ground |
+
+**48 V on a seat wire, for good** (54 V, at 58 V in brackets): `R838` 0.62 W (0.72), `R839` 0.29 W (0.34), both under 40 % of their rating. With 60 °C at the board, all **[E]**:
+
+| | Pads | Neighbours, 3 mm away |
+|---|---|---|
+| `R838`, second board. The whole small board gets about 30 K warmer | about 120 °C | about 100 °C |
+| `R839`, main board | about 80 °C | about 70 °C |
+
+**`U37` is rated for 85 °C around it,** so on the second board this fault may not last. nerv has to take 48 V off when the seat level is wrong; asked. No connector, electrolytic capacitor or sensor within 5 mm of either one. The figures assume about 40 K/W from pad to board and 42 K/W for the second board. Bench row 109.
+
+**`U851` dying from 48 V on the Ethernet pair, what `U37` sees** (audit). `U851`'s line pins take 4 V and may see more, it's on the same +3V3_S2:
+- **It ends as a short:** `U44` limits at 0.425 to 0.575 A, +3V3_S2 falls. `U37` and both CAN chips lose their supply. The 20 kHz stop, `Q59` opens, ESTOP goes to "stop" and nerv hears nothing. In between `U37` either still works properly or its own brown-out reset holds it.
+- **It ends as a partial short under the limit:** +3V3_S2 stays, `U37` works on. `U851` gets up to 1.9 W hot, the link is dead.
+- **The jolt lifts the supply:** 100 nF charged to 54 V is 5.4 µC for each wire. Into 59 µF that's 0.09 V, 0.18 V for both. So 3.6 V at most, `U37` takes 4.0 V **[C]**.
+- **So no part added.** A lost link is on no stop path. Not covered: `C881` or `C882` already shorted, then 48 V stays.
+
+**Still over: 21 parts of 785.** New because honest figures are written now: `U6`, `U7`, `U8`, `U51` and `Q45`, see [OPEN_SIGNATURES.md](OPEN_SIGNATURES.md). `C11`, `C12`, `C28` and the feedback pins of `U9` and `U50` are gone from the list.
+- **"Damage after a dead chip", signed by the audit on 2026-12-22,** all eight rows count: `U3` on `DOCK_PGOOD`, `WB_RT`, `WB_SS` and `WB_COMP`; `U24`, `U8`, `U706`, `U814`. `U3` only with the software rule for "48 V good" and bench row 108.
 - **`U3` on `WB_VCC` with `C14`, and on `WB_FB`: no draft.** Nothing limits the current well: a short inside `U3` can draw up to 150 W without `U32` opening, until `U36` opens the 48 V switch after 4 s at most.
 - **`U3` and `Q2` both shorted:** 48 V flows from `U3`'s gate pin through `Q2`'s broken gate to ground. `U32` opens `Q44` for good within about 5 ms if that draws more than its limit, else `U36` after 4 s. `V12` falls to 0 through `L1` and `Q2`, `Q3` blocks, and the head runs on from its pack, or goes off without one. No high voltage gets onto `V12`: `Q1` would have to short as well.
 - **"48 V good" with a dead `U3`:** the signal hangs on `U3`'s own supply, so it normally falls to "missing". **A short from `U3`'s input to that pin can hold it at "good" without a 12 V rail, for up to 4 s.** Then `U36` holds the 48 V switch open and the signal falls. **For the software: "48 V good" counts for walking only while the pack also reports no current out of it** (`HEAD_SUPERVISOR.md`).
 - **`U12` with `U11`, `C72`, `C74`, `C78`, `C941`, `U13`: no draft, not safe.** With 20 V on the USB-C plug a short inside `U12` can put up to 22 V, 28 V for an instant, on `PD_3V3`. That kills `U11`, and a dead `U11` may pass it to the module's USB pins. `PDC_SCL` and `PDC_SDA` only go to `U13`. `U12`'s own lines `PD_SCL`, `PD_SDA` and `PD_IRQ` reach the module and the sensors directly. Only the charger limits the current. Needs the fuse behind the plug and a barrier in each line. **Waits for the USB-C answer: without charging only 5 V ever get in.**
 - **Known and open:** `U36` is lost if `U26` or `U27` shorts. `U704`, `U705`, `U812`, `U813` see 4.6 V instead of 4.0 V if `U47` takes 3 µs.
-- **104 parts are not checked.** The makers' limits I could read are in [MAKERS_LIMITS.md](MAKERS_LIMITS.md), for the audit to enter.
+- **`Q51`'s gate takes 20 V and gets 21 V if `R923` is open** (audit). Changes with the charger side, after the USB-C answer: `R923` becomes two of 200 kΩ side by side, `R924` two of 49.9 kΩ in a row. Then 14.2 V at most with any one of them open or shorted **[C]**.
+- **51 parts are not checked,** 104 before the audit's new limits. The makers' limits I could read are in [MAKERS_LIMITS.md](MAKERS_LIMITS.md), for the audit to enter.
 - **`CUSB_DP` and `CUSB_DN` without 20 V** covers a worn or wet plug. Metal dirt or a bent contact isn't covered.
 
 ## Small regulators shorted from input to output
@@ -289,7 +309,25 @@ For the audit's table `electronics/CONVERTER_FAULTS.md` (rose#195). From the cir
   - **Why no chip with a bias pin:** they need less headroom, but shorted inside such a chip could pass 3.3 or 5 V to +1V8, around `U50`.
   - **Two pins bridged:** feedback to ground on `U9` gives at most `U50`'s 2.19 V, on `U50` 3.3 V in front of `U9`. The soft-start pin beside the input takes 3.6 V **[D]** and gets 3.4 V at most.
   - **The first fault isn't noticed in operation.** Measure `PRE_1V8` and +1V8 at every service, at `TP9` and `TP10` against `TP11`. **They have to be reachable without taking the board out of the frame,** see `PLACEMENT_CHECK.md`. Good: 2.12 to 2.19 V and 1.79 to 1.84 V. **Part of the battery swap steps** (coordinator), because the head is open then.
-  - **Current: the chips take 1 A, but `U8` can't feed that.** `U8` gives 1 A for all of +3V3 **[D]** (TI SLVSGE0B). The second board may take up to 0.575 A of it before `U44` limits. That leaves 0.42 A for the USB hub, the sensors and +1V8 together **[C]**. The hub's current isn't added up yet. The old figure "up to 0.45 A" for +1V8 overlooked this.
+  - **Current: the chips take 1 A, but `U8` can't feed that.** `U8` gives 1 A for all of +3V3 **[D]** (TI SLVSGE0B). The coordinator wants at most 80 % of that in use, 0.8 A. Makers' maximum figures:
+
+    | On +3V3 | mA | From |
+    |---|---|---|
+    | `U30`, USB hub, two devices at high speed | 110 | 85 + 25 **[D]** Microchip DS00001692C, table 6-4 |
+    | `U12`, USB-C controller, with `U11` and `U13` behind it | 16 | 6 **[D]** TI SLVSH93A; the rest **[E]** |
+    | `U701` motion sensor | 1.5 | **[D]** ST |
+    | `U703` board ID, writing | 3 | **[D]** Microchip |
+    | `U702` light sensor | 1 | **[E]**, no sheet |
+    | pull-ups, `U41`, `U49`, level shifters | 10 | **[E]** |
+    | +1V8 without the cameras | 4 | table below |
+    | second board: `U851` | 84 | 63 + 21 **[D]** TI SNLS654D |
+    | second board: `U850` at 100 Mbit | 45 | **[E]**, maximum not read |
+    | second board: `U37` at 64 MHz with its peripherals, `Y37` | 25 | 9.9 **[D]** ST for the core; the rest **[E]** |
+    | second board: two CAN chips, logic side | 0.6 | **[D]** TI |
+    | **Sum without the camera receiver** | **about 300** | |
+    | **Left for `U810` and its 1.2 V, up to 80 %** | **about 500** | |
+
+    **So a bigger `U8` isn't needed.** `U44` would let the second board take up to 0.575 A, but only in a fault. Then up to 0.28 A is left for the receiver before +3V3 gives in, and that ends in "stop".
 
     | On +1V8 | mA | |
     |---|---|---|
@@ -299,7 +337,11 @@ For the audit's table `electronics/CONVERTER_FAULTS.md` (rose#195). From the cir
     | pull-ups `R871`, `R942`, `R121`, `R62`, `R797` and the feedback of `U9` | under 1 | **[C]** |
     | `U704`, `U705`, `U812`, `U813` | under 1 | **[E]** |
 
-    **The place of `U9` and `U50` no longer waits for the receiver's sheet, the order does** (coordinator): until the sheet or bench row 106 is there. If the receiver needs more than is left, my proposal: `U811` becomes a small converter from +5V. At 0.6 A of 1.2 V that takes about 0.17 A from +5V instead of 0.6 A through `U8`, `U50` and `U9` **[E]**. About 30 mm², to be kept free beside `U810`.
+    **The place of `U9` and `U50` no longer waits for the receiver's sheet, the order does** (coordinator): until the sheet or bench row 106 is there.
+  - **If the receiver needs more: `U51`, a second TPS629210 from +5V, drawn as "not fitted"** (coordinator, 2026-12-22). It makes 1.8 V for `U811`'s input only. `R1089` feeds `U811` from +1V8 today, `R1090` from `U51`. **Never both fitted,** so the two share a pad on the board. At 0.6 A it takes about 0.25 A from +5V and frees `U8`, `U50` and `U9` of 0.6 A **[E]**. The 1.8 V pins of `U810` stay on +1V8.
+    - **Why 1.8 V and not 1.2 V directly:** with `U51` shorted, `U811` still stands before the receiver and gets 5.1 V, it takes 6 V **[D]**. It would then turn up to 2.3 W into heat at 0.6 A and switch itself off. A 1.2 V converter that shorts would put 5 V into the receiver, and that one touches the module.
+    - `U6` shorted: `U51` sees 6.8 V, it takes 18 V.
+    - About 40 mm² with coil and capacitors **[E]**, 10 more than first said.
   - **Heat, with 60 °C at the board and TI's 62.5 K/W:** `U50` stays under 125 °C up to 0.83 A, `U9` alone with `U50` shorted up to 0.66 A **[C]**. Above that they switch themselves off at some point: no +1V8, so ESTOP goes to stop.
   - **10 µF at each input and output, TI's minimum.** With `C63` 41 µF sit on +3V3 without extra resistance, TI allows 47 for `U8` with this coil. The other 59 µF are on the second board behind `R1052`, 0.22 Ω. **For the audit:** its last sum counted some of those in, 51 µF.
 - **`U36` over 4.1 V may die.** Then its square wave stops and the head goes off (`RUN_OK`, two switches). A dead chip could only keep the head on by still making 0.3 to 1 kHz. The temperature cut works without it.

@@ -35,7 +35,7 @@
 | Part | Normal | Worst |
 |---|---|---|
 | `U850`, USB 2 at 100 Mbit | 0.11 W **[D]** | 0.15 W [E] |
-| `U851` | 0.2 W [E] | 0.23 W **[D]** |
+| `U851` | 0.2 W [E] | 0.28 W **[D]** |
 | Two CAN transceivers | 0.05 W [E] | 0.2 W [E], bus half busy |
 | `U37` and the rest | 0.03 W [E] | 0.05 W [E] |
 | **Total** | **about 0.4 W** | **about 0.6 W** |

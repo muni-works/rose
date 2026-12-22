@@ -1,9 +1,54 @@
 {
  "distances": {
-  "HV48": { "clearance": 0.3, "upTo": 100, "by": "", "why": "working rule of 2026-12-22 from IPC-2221C table 6-1, second-hand, not yet compared with the standard; outer layers under solder mask, bare pads by their own rule" },
-  "HVSIG": { "clearance": 0.3, "upTo": 86, "by": "", "why": "working rule of 2026-12-22 from IPC-2221C table 6-1, second-hand, not yet compared with the standard; outer layers under solder mask, bare pads by their own rule" }
+  "HV48": {
+   "clearance": 0.3,
+   "upTo": 100,
+   "by": "",
+   "why": "working rule of 2026-12-22 from IPC-2221C table 6-1, second-hand, not yet compared with the standard; outer layers under solder mask, bare pads by their own rule"
+  },
+  "HVSIG": {
+   "clearance": 0.3,
+   "upTo": 86,
+   "by": "",
+   "why": "working rule of 2026-12-22 from IPC-2221C table 6-1, second-hand, not yet compared with the standard; outer layers under solder mask, bare pads by their own rule"
+  }
  },
  "less": {
-  "own pads of the slope capacitors, 33 V": { "by": "", "why": "C820, C840, C854, C972: slope pin to ground, 33 V at most in one fault, 50 V parts, 0402 pads 0.40 mm apart. 31 to 50 V needs 0.4 mm. Only their own two pads. Same second-hand source, not yet compared with the standard" }
+  "own pads of the slope capacitors, 33 V": {
+   "by": "",
+   "why": "C820, C840, C854, C972: slope pin to ground, 33 V at most in one fault, 50 V parts, 0402 pads 0.40 mm apart. 31 to 50 V needs 0.4 mm. Only their own two pads. Same second-hand source, not yet compared with the standard"
+  },
+  "U3 pads": {
+   "by": "",
+   "why": "U3: 0.26 mm. Largest difference 86 V: VWIDE to ground, 54 V in normal use, 86 V for 10 us when 48 V jumps at the plug. Pins behind a shorted U3: 54 V, U3 is dead then. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+  },
+  "U32 pads": {
+   "by": "",
+   "why": "U32: 0.2 mm. Largest difference 86 V: V48F to SW_UV and VWIDE to WB_UVLO, 54 V in normal use, 86 V for 10 us when 48 V jumps at the plug. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+  },
+  "Q1 and Q2 pads": {
+   "by": "",
+   "why": "Q1, Q2: 0.14 mm. Largest difference 54 V: gate to source, 14 V at most while U3 works. U3 shorted inside: 54 V on the gate, the FET is dead then. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+  },
+  "U26 pads": {
+   "by": "",
+   "why": "U26: 0.15 mm. Largest difference 0 V: pads 6 and 7 carry nothing and lie between pads 5 and 8, both on L48_IN. 86 V only if one of the empty pads were grounded. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+  },
+  "ideal diode pads": {
+   "by": "",
+   "why": "U4, U15, U17, U18: 0.35 mm. Largest difference 43 V: charge pump pin to ground: U17 36 V in normal use, 43 V at the chip's own limit with USB-C at 28 V; the others 27.6 and 36.5 V. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+  },
+  "load switch pads": {
+   "by": "",
+   "why": "U19, U48, U814: 0.2 mm. Largest difference 33 V: slope pin to ground, 26 V in normal use, 33 V at most. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+  },
+  "U24 pads": {
+   "by": "",
+   "why": "U24: 0.26 mm. Largest difference 31.5 V: slope pin to ground, 22.6 V in normal use, 31.5 V at most. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+  },
+  "J60 pads": {
+   "by": "",
+   "why": "J60: 0.2 mm. Largest difference 54 V: CHUK_EN to the ground contacts beside it, 3.4 V in normal use. 54 V if a 48 V wire touches CHUK_EN in the neck. Connector type still open. Still missing: the maker's land pattern compared, solder mask between the pads at our fab, dirt and moisture"
+  }
  }
 }
