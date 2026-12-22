@@ -234,6 +234,9 @@ Everything is switched off before the head is lifted: see [SWAP.md](SWAP.md).
 
 - nerv allows walking only while the head reports a pack that is in, switched on, not stopped and able to carry the head alone. No message, an old one or an unclear one counts as "no pack".
 - **Message to nerv,** every 100 ms, 8 bytes: bits, charge in %, lowest cell in mV (2 bytes), age of the pack's data in 10 ms, format version, sequence, checksum. Identifier `0x010`, provisional (nerv). Too old after 300 ms, pack data too old after 1 s.
+  - **Bit 0:** pack in, its data at most 1 s old, no stop, **and hart's state bit 3 "can take over the head now" is set.** A frame without that bit (before `0xA9`) means bit 0 stays off.
+  - **Bit 2, "may take another step":** everything in bit 0, lowest cell over "no new step" with a measured resistance, coldest cell at 10 °C or more, charging off, the trip test passed since the last return of 48 V, and the 20 W mode read back. One missing: off in the next message, 0.1 s later at most.
+  - Bit 3 of this message is something else: "battery swap wanted" (nerv).
 - **Bits:** 0 pack is fine, 1 may start walking, 2 may take another step, 3 battery swap wanted, 4 to 6 why not (battery too low, too cold, no pack, pack stopped, no valid data, power limit not set). nerv shows the reason to the person.
 - Bit 0 or 2 gone while walking: finish the step, feet side by side, controlled sit, no new step. A person has to enable again.
 - **A sit-down that has started goes before the head's clean shutdown** (hart, coordinator): drop the load, sit, and shut down only once nerv reports "sit finished": 6 to 7 s expected, 30 s at most. **Missing after 30 s:** the head stays on and says "sit not finished, support the robot". nerv keeps the legs powered. For the pack, plan with 70 s in all. **Exception:** lowest cell under 3.02 V for 0.3 s. The pack is about to cut off at 2.985 V then, so save what you can.
@@ -291,7 +294,7 @@ If one of these capacitors shorts, the ideal diode chip behind it has no gate vo
   - "48 V good" stays away until the plug is back over 31.6 to 36.2 V, plus about 0.1 s. No upper limit in time, the pack carries the head meanwhile.
   - The latch chip counts no fault between 29.5 and 37 V, and not as a person's restart either. "Held open" (bit 7) only comes with 37 V or more and no 12 V: for 4 s, or on three returns in a row without 0.3 s of good 12 V in between.
   - No trip test follows such a dip: that needs 10 s under 29.5 V. **The computer must not give the go-ahead for the test while the robot stands, gets up or walks.**
-  - Walking on meanwhile: *proposed* 10 s at most and only with bit 3 and over "no new step", then finish the step and sit. The coordinator decides.
+  - Walking on meanwhile: *proposed* 10 s at most and only with bits 0 and 2 of `0x010` set, then finish the step and sit. The coordinator decides.
 - **No walking while the pack can't take over at once:** state bit 3 in hart's `0xA9` frame, "can take over the head now". No bit, no walking. The limit at 44 °C is gone (hart, rose#162 merged): the charger chip's own stop, which opened the charge switch, is at 52 °C now. The firmware still pauses charging from 45 to 43 °C, and that leaves the switch closed. hart's power steps by temperature stay, up to the clean shutdown at 54 °C.
 
 | Coldest cell | No new step, at rest | Start, at rest |
