@@ -113,8 +113,12 @@ export const RATINGS: Rating[] = [
   chip(/CD74HC4060/, "TI SCHS207G, October 2003", [/^VDD$/, 6, 7]),
   chip(/INA228/, "TI SLYS021A, May 2022", [/^VS$/, undefined, 6], [/^(VBUS|VIN[+-])$/i, undefined, 85]),
   chip(/TMP102/, "TI SBOS397I, June 2024", [/^V\+$/, 3.6, 4]),
+  // Its IN+, IN- and OUT may be 0.3 V above V+, or more at 10 mA at most. That needs a person, so they stay "not checked".
+  chip(/TLV1805/, "TI SNOSD50A, January 2020", [/^V\+$/, 40, 42], [/^SHDN$/, undefined, 5.5]),
+  chip(/INA180/, "TI SBOS741H, July 2022", [/^V\+$/, 5.5, 6], [/^[+-]$/, 26, 26]),
   chip(/MSPM0L1306/, "TI SLASEX0D, January 2024", [/^VDD$/, undefined, 4.1]),
   chip(/STM32G0B1/, "ST DS13560 Rev 6, February 2026", [/^(VDD|VDDIO2|VBAT)$/, undefined, 4]),
+  chip(/STM32C031/, "ST DS13867 Rev 4, January 2024", [/^VDD$/, 3.6, 4]),
   chip(/ISM330DHCX/, "ST DS13012 Rev 7, November 2020", [/^(VDD|VDDIO)$/, 3.6, 4.8]),
   chip(/24LC512/, "Microchip DS21754M", [/^VCC$/, undefined, 6.5]),
   chip(/24AA02/, "Microchip DS21709J", [/^VCC$/, undefined, 6.5]),
@@ -142,7 +146,10 @@ export const RATINGS: Rating[] = [
   fet(/DMN62D0U/, "Diodes DS38023 Rev. 3", 60, 20),
   fet(/FDV301N/, "onsemi FDV301N/D Rev. 10, May 2025", 25, 8, 0.3),
   fet(/BSS123W/, "Diodes DS30368 Rev. 14", 100, 20),
+  fet(/BSS123(?!W)/, "Diodes DS30366 Rev. 24", 100, 20),
+  fet(/2N7002(?![A-Z])/, "Diodes DS11303 Rev. 33; onsemi 2N7002L/D Rev. 11, June 2024", 60, 20),
   pfet(/ZXMP10A13F/, "Diodes DS33596 Rev. 6", 100, 20),
+  pfet(/IRF5210S/, "International Rectifier PD-97049B, August 2009", 100, 20),
   fet(/DMN3730U/, "Diodes DS35308 Rev. 3", 30, 8),
   pfet(/BSS84/, "onsemi BSS84LT1/D Rev. 14, April 2024", 50, 20),
   pfet(/DMG2305UX/, "Diodes DS36196 Rev. 8", 20, 8),
@@ -169,6 +176,8 @@ export const RATINGS: Rating[] = [
   diode(/B5819W/, "Diodes DS30217 Rev. 23", 40),
   diode(/STPS3L60/, "ST DS2134 Rev 7, January 2020", 60),
   diode(/1N4148W(?!S)/, "Diodes DS30086 Rev. 32", 100),
+  diode(/1N4148WS/, "onsemi 1N4148WS/D Rev. 4, November 2024", 75),
+  diode(/S5BC/, "Diodes DS16007 Rev. 10, March 2017", 100),
   diode(/BAT46W/, "Diodes DS30044 Rev. 21", 100),
   // Clamps: the net's normal voltage has to stay below the standoff voltage
   { value: /USBLC6-2/, sheet: "ST DS4260 Rev 7, December 2021", limits: [{ pin: /^(VBUS|I\/O[12])$/, use: 5.25 }] },
@@ -182,6 +191,8 @@ export const RATINGS: Rating[] = [
   clamp(/SMBJ15A/, "Vishay 88392, January 2024", 15),
   clamp(/SMBJ58A/, "Vishay 88392, January 2024", 58),
   clamp(/SMF58A/, "MCC SMF series Rev. 4-1, July 2024", 58),
+  // Opto emulator. By pin number: 1 and 2 are the light, 4 and 3 collector and emitter
+  { value: /ISOM8110/, numbered: true, sheet: "TI SLLSFS9G, September 2025", limits: [{ pin: /^2$/, to: /^1$/, max: 7 }, { pin: /^4$/, to: /^3$/, max: 80 }, { pin: /^3$/, to: /^4$/, max: 7 }] },
   { value: /NUP4114/, sheet: "onsemi NUP4114/D Rev. 8, December 2021", limits: [{ pin: /^(I\/O[12]|VBUS)$/, use: 5.5 }] },
   // Zeners: the leakage is only given at the first voltage. From the second on they conduct
   zener(/BZT52C5V1S/, "Diodes DS30093 Rev. 20", 2, 4.8, 5),
@@ -189,6 +200,8 @@ export const RATINGS: Rating[] = [
   zener(/BZT52C4V7(?!S)/, "Diodes DS18004 Rev. 38", 2, 4.4, 5),
   zener(/BZT52C5V1(?!S)/, "Diodes DS18004 Rev. 38", 2, 4.8, 5),
   zener(/BZT52C12(?!S)/, "Diodes DS18004 Rev. 38", 8, 11.4, 5),
+  zener(/BZT52C6V2(?!S)/, "Diodes DS18004 Rev. 38", 4, 5.8, 5),
+  zener(/BZT52C15(?!S)/, "Diodes DS18004 Rev. 38", 10.5, 13.8, 5),
   zener(/MMBZ5232BS/, "Diodes DS31039 Rev. 15", 3, 5.32, 20, TWO),
   // Connectors: volts between neighbours
   { value: /USB4105/, connector: true, sheet: "GCT USB4105 specification Rev A3, 27 February 2023", limits: [{ use: 48, max: 48 }] },

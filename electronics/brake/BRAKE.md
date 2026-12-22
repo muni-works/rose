@@ -37,7 +37,18 @@ BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
 | old, -10 C | 56.6 V | **55.5 V** |
 | one open, old, -10 C | **58.4 V, over the limit** | **55.9 V** |
 
-**So the board takes four (J8 to J11).** That leaves 1.1 V in the worst row. nerv and the coordinator have ruled out two. Each switch then runs at up to 24 kHz. The model is simple, multisim has to confirm it.
+**Second calculation, worst corners instead of random sets** (`peaks.ts`, written from the circuit, 1,000 W, ports 0.75 V above the bus):
+
+| Four capacitors | Ports, highest |
+|---|---|
+| new, 20 C, both channels | **56.8 V** |
+| old, -10 C | 56.2 V |
+| one open, old, -10 C | 56.5 V |
+| the same, capacity also 45 % down | 56.6 V |
+
+**So only 0.2 V are left to nerv's 57 V, not 1.1 V.** The highest row comes from both channels letting go in the same instant: the bus then jumps by about 3 V, because up to 47 A stop at once and 0.055 to 0.065 ohm sit in front of the ceramics. One channel alone gives 55.6 V. All parts at their limits at once is unlikely, and the model switches in zero time, so this is an upper bound. multisim decides. If it confirms this, 0.15 instead of 0.22 ohm in R91 to R94 would bring about 0.8 V in this one case (0.0475 ohm in all: 55.9 V). Not checked for chatter, not changed.
+
+**So the board takes four (J8 to J11).** The random sets left 1.1 V in the worst row. nerv and the coordinator have ruled out two. Each switch then runs at up to 24 kHz. The model is simple, multisim has to confirm it.
 
 Already used up: wires at most 60 instead of 100 nH, weaker extra hysteresis. Without gain: twice the ceramics (nothing), switching earlier (0.07 V, nerv's lower limit), no hold-off after switching off (0.9 V, but too hot for the switches at 100 kHz).
 
@@ -148,6 +159,7 @@ CSD19532Q5B, 100 V. While braking 5.5 W conduction plus up to 3.6 W switching at
 - **X takes less than Y: IR allows 140 A pulsed.** What follows is a bonus and not counted on. With 10 V on the gate it passes about 102 A at 50 V (112 with the highest Zener) and then has nearly the full bus across it: 6 to 7 mJ, chip about +15 K. That's IR's typical curve (fig. 3), the sheet gives no maximum. With 12 V it would be 140 A. multisim checks whether the falling drain pushes the gate higher for a moment.
 - TI allows 400 A pulsed in Y. What flows is about 0.02 A2s and warms neither copper nor wires noticeably. The choke then returns about 8 mJ through D35/D38.
 - **The choke isn't chosen, and the demand on it stays,** although X limits as well: X's limit is only a typical curve. Without both, 1,500 A would flow, far over the 400 of Y. No part before the maker's curve up to 310 A is in hand. It must keep 0.2 uH at 310 A and be at most 6 mm high. Coilcraft's sheet can't be downloaded automatically.
+- **Proposal, not decided: an air-core coil of 220 nH.** Without a core nothing saturates, so no curve up to 310 A is needed. Calculated with 0.22 uH: 302 A at most without any limit from X, Y takes 400. Candidate Coilcraft 2222SQ-221: 5.7 mm high and 5 A continuous according to shop listings, sheet missing. **Open:** tolerance (at least 0.2 uH), 25 A for 0.23 s, steel nearby, its stray field beside the sensing parts. The bus peaks don't get worse with 0.25 to 0.4 uH (`peaks.ts`). With a shunt of 5 nH normal switching reaches 80 mV and could trip the short-circuit switch-off (79 at the lowest), so the shunt must then stay at 3 nH or less
 - **Normal switching doesn't trip it:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. Distributors give 0.5 to 5 nH for the WSK series, Vishay's own sheet is missing. **To be measured on the bench before the first run.**
 - The latch can only hold from about 8 to 9.5 V of supply up (D39), because TI promises the comparator's output from 3.3 V only.
 
@@ -206,6 +218,24 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | Ground of J1 open | before arming 0.27 V across R16. While running, D2 and D3 carry the current through J2, **for one event.** S5BC: 100 A for 8.3 ms, 1.15 V at 5 A (Diodes DS16007) | U20, before arming |
 | **Plus of J1 open while running** | the board lives on its capacitors, nothing brakes | **firmware rule:** bus and `BRK_S1`/`BRK_S2` more than 2 V apart for 50 ms while a port is on, then `BRK_OK` stops |
 
+### Single failures that can drop the robot, or end all braking
+
+For Cam's decision about free walking. Each one is a single part or contact.
+
+| One failed part | What happens |
+|---|---|
+| Light sensor U37 or U57 stuck on, D5 shorted, U21 or Q1 stuck, C18, R23 or R21 open, C19 or R22 shorted, or `BRK_CUT` touching ground | the cut-off trips wrongly, some at once, some at the next braking: **motors off, robot falls** |
+| U20 sends the "ground touched" code (8 %) twice without reason | nerv switches the ports off: **robot falls** |
+| One electrolytic capacitor or its wires shorted | brake bus shorted, ports off: **robot falls** |
+| Plus wire behind X, or the film near its plus end, touches ground during a fall | X dies, ports off. The robot is already falling |
+| Plus of J1 opens | **no braking at all.** Noticed after 50 ms, only once the firmware exists |
+| Ground of J1 opens | braking goes on through D2 and D3, for one event |
+| U20, U1 or D1 dead while walking | braking goes on, `BRK_OK` stops. **Open: what nerv does then while the robot runs** |
+
+A dead decider, switch, choke or resistor costs one channel only, the other holds 1,000 W.
+
+**Firmware rule:** after the test of the cut-off U20 must make `CUT_T` an input. Driven low with D4 shorted it would hold C18 empty and blind the cut-off, and the self-test would still pass.
+
 **Never plug J1 in while nerv is live.** nerv's J17 is live as soon as the pack is connected, even with every port off. So: pack unplugged **and** brake bus measured below 5 V. With the bus arriving at once, the deciders say "on" for about 1.5 ms with only 3.3 to 4.7 V on the gates (audit). The empty capacitors would also short nerv's bus. With nerv's precharge neither happens.
 
 ## For the layout
@@ -236,10 +266,21 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 |---|---|
 | Polarity | 0 backwards, 19 diodes undecided |
 | Supply parts | 0 wrong, 5 of 21 chips partly checked, 16 without a rule |
-| Voltage (`brake.volts.json`) | 0 over, **55 parts not checked,** mostly without a rating in the shared list. **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
+| Voltage (`brake.volts.json`) | 0 over, **27 parts not checked** (55 before 2026-12-22, see below). **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
 | Bridges (`brake.bridges.json`) | 38 of 38 answered by the designer. U37 and U57 aren't listed since both their pins sit behind 10k: see the table of failures. audit agreed by name on 2026-12-22 (`25963a7e`) to U37, U57, R346, R347, R546 and R547. **That is void if R21, D5, D1, R1, R2 or one of these 10k change, or if anything else feeds the 2.85 V.** U20, the diodes, J7 and the capacitors: see the table of failures |
+
+**The 27 that are left:**
+
+| Parts | Why | Needs |
+|---|---|---|
+| Q31, Q41, Q51, Q61 (NX3008NBKW) | sheet missing | Nexperia's sheet |
+| J1 (XT30PW-F), J7 (JST PH) | sheet missing. Amass gives 500 V for the plug half XT30PW-M | both sheets |
+| J3, J5, J8 to J11 | solder pads, no maker's rating. The capacitors on J8 to J11 take 100 V (Rubycon ZLH) | wire chosen, distances in the layout |
+| U31, U41, U51, U61, D1 | references: the sheet limits their current, not a voltage. 0.14 mA and 10 mA, 20 allowed | second reader |
+| U32, U35, U42, U52, U55, U62 (TLV1805) | supply and shutdown pins pass. Inputs may be 0.3 V above the supply, or more below 10 mA. Before the 12 V is up at most 0.3 mA flow in | second reader |
+| D39, D59, D311, D511 | Zeners that conduct on purpose. The check can't say that | D311, D511: audit agreed. D39, D59: second reader |
 
 ```
 VCAD_KICAD_SYMBOLS=<KiCad symbols + lib> VCAD_KICAD_FOOTPRINTS=<KiCad footprints + lib> vcad export brake.loon brake.vcad --no-cache
-node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11
+node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11; node peaks.ts 7 500
 ```

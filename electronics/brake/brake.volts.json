@@ -1,5 +1,5 @@
 {
- "by": "kore worker",
+ "by": "kore worker; leaks of D30, D40, D50, D60: brake",
  "nets": {
   "BRK_BUS": {
    "high": 56.1,
@@ -1115,6 +1115,10 @@
  ],
  "leaks": {
   "D311": "Zener across gate and source of X. Whatever it draws comes from the driver through 4.7k and only limits the gate to 10 V: X stays on. With X off it sees 0 V",
-  "D511": "as D311"
+  "D511": "as D311",
+  "D30": "Zener across the block's own 12 V, for a shorted regulator. Even 5 mA only drop 24 V in the 4.8k ahead of the regulator (0.06 W in each 2.4k, 0.5 W allowed): above 50 V of bus it still has 26 V and keeps 12 V",
+  "D40": "as D30",
+  "D50": "as D30",
+  "D60": "as D30"
  }
 }
