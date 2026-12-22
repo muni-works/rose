@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { RATINGS } from "./ratings.ts";
-import { check, wrong, type Part, type Schematic, type VoltsFile } from "./voltage.ts";
+import { check, wrong, type Between, type Part, type Schematic, type VoltsFile } from "./voltage.ts";
 
 /** Parts as [ref, value, { pin: net }, footprint]. */
 const board = (...parts: [string, string, Record<string, string>, string?][]): Schematic => {
@@ -337,6 +337,52 @@ test("any change after signing voids it", () => {
 test("an entry for a conducting Zener that's incomplete is refused", () => {
   const cases: [RegExp, object][] = [[/no such part: D7/, { ref: "D7" }], [/no such part: R7/, { limitedBy: ["R7"] }], [/not a Zener/, { ref: "R1" }], [/"limitedBy"/, { limitedBy: [] }], [/"limitedBy"/, { limitedBy: ["D1"] }], [/numbers/, { mA: { normal: 5 } }], [/normal <= shorted/, { mA: { normal: 5, shorted: 4 } }], [/numbers/, { hottest: undefined }], [/no reason/, { why: "" }]];
   for (const [why, entry] of cases) assert.match(held({ entry }).bad.join(), why);
+});
+
+/** A comparator on a supply that rides on the 50 V bus, as nerv's U73. */
+const riding = ({ floats = { U73: { from: "V-", why: "rides on the bus" } } as VoltsFile["floats"], pins = {}, pairs = {}, by = "owner", extra = [] as Between[] }: { floats?: VoltsFile["floats"]; pins?: Record<string, string>; pairs?: Record<string, [number, number] | undefined>; by?: string; extra?: Between[] } = {}) => {
+  const sch = board(["U73", "TLV3201AIDBVR", { 1: "O", "V-": "N", "+": "IP", "-": "TH", "V+": "P", ...pins }]);
+  const all = { "P>N": [5.1, 6], "O>N": [5.1, 6], "IP>N": [5.1, 6], "TH>N": [5.1, 6], "IP>P": [0, 0.4], "TH>P": [0, 0.4], ...pairs };
+  const between = Object.entries(all).flatMap(([k, v]) => (v ? [{ a: k.split(">")[0], b: k.split(">")[1], high: v[0], fault: v[1], why: "test" }] : []));
+  const file: VoltsFile = { ...volts({ O: [50, 95], N: [50, 95], IP: [50, 95], TH: [50, 95], P: [50, 95] }, by), between: [...between, ...extra], floats };
+  return { bad: wrong(sch, file), rows: check(sch, file).rows };
+};
+const states = (x: Parameters<typeof riding>[0]) => [...new Set(riding(x).rows.map((r) => r.status))].sort();
+
+test("nerv U73: a chip that floats is compared with its own ground pin", () => {
+  assert.deepEqual(riding().bad, []);
+  assert.deepEqual(states({}), ["within"]);
+  assert.ok(states({ floats: {} }).includes("over"), "without the entry it counts from ground");
+  assert.deepEqual(states({ by: "" }), ["unsigned"], "a draft never passes");
+});
+
+test("a chip that floats still fails on its real limits", () => {
+  assert.deepEqual(states({ pairs: { "P>N": [5.1, 7.5] } }), ["over", "within"]);
+  assert.deepEqual(states({ pairs: { "P>N": [5.6, 6] } }), ["over", "within"]);
+  assert.deepEqual(states({ pairs: { "IP>P": [0, 1.5] } }), ["over", "within"], "an input above the supply");
+  assert.deepEqual(states({ pairs: { "O>N": [5.1, 8] } }), ["over", "within"]);
+});
+
+test("a chip that floats isn't checked without the written difference, or with a pin on ground", () => {
+  for (const k of ["P>N", "O>N", "IP>N", "TH>N", "IP>P", "TH>P"]) {
+    assert.ok(states({ pairs: { [k]: undefined } }).includes("open"), k);
+    assert.match(riding({ pairs: { [k]: undefined } }).rows.map((r) => r.why).join(), k.endsWith("N") ? /floats on N/ : /move apart|written/, k);
+  }
+  assert.ok(states({ pins: { "-": "GND" } }).includes("open"));
+  assert.ok(states({ pins: { NC: "GND" } }).includes("open"), "a pin without a rating too");
+});
+
+test("an entry for a floating chip that's wrong is refused", () => {
+  const says = (why: RegExp, ref: string, from: string, x: Parameters<typeof riding>[0] = {}) => assert.match(riding({ ...x, floats: { [ref]: { from, why: "test" } } }).bad.join(), why);
+  says(/no such part/, "U7", "V-");
+  says(/own ground pin/, "U73", "V+");
+  says(/own ground pin/, "U73", "VEE");
+  says(/is on ground/, "U73", "V-", { pins: { "V-": "GND" } });
+  assert.match(riding({ floats: { U73: { from: "V-", why: "" } } }).bad.join(), /no reason/);
+  const q = board(["Q1", "BSS123", { G: "A", S: "N", D: "B" }]);
+  assert.match(wrong(q, { ...volts({}), floats: { Q1: { from: "S", why: "x" } } }).join(), /only for chips/);
+  const sch = board(["U73", "TLV3201", { "V-": "B_NEG", "V+": "P" }]);
+  assert.match(wrong(sch, { ...volts({}), floats: { U73: { from: "V-", why: "x" } } }, { low: ["B_NEG"] }).join(), /is on ground/);
 });
 
 test("BAV99W goes by its pin numbers, because its symbol names them wrongly", () => {

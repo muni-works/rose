@@ -50,8 +50,10 @@ export type Conducts = {
   /** `print` stands for everything that was signed. The check prints the right one. It changes with any number here, any value, footprint or net of these parts, and any voltage on those nets. */
   signed?: { by: string; print: string };
 };
+/** A chip whose own ground pin is on a net that isn't ground. Its limits then count from that pin, through `between`. */
+export type Float = { /** The name of its ground pin. */ from: string; why: string };
 /** `by` is the board's owner. While it's empty the voltages are a draft: they can show a part is over, never that it's within. `stop` lists the nets of every stop, brake, motor-off and watchdog path. */
-export type VoltsFile = { by: string; nets: Record<string, Volts>; between?: Between[]; stop?: string[]; deadChips?: DeadChip[]; conducts?: Conducts[]; /** For a Zener used above the voltage its leakage is given at: what happens if it draws its full test current there. By its ref. */ leaks?: Record<string, string> };
+export type VoltsFile = { by: string; nets: Record<string, Volts>; between?: Between[]; stop?: string[]; deadChips?: DeadChip[]; conducts?: Conducts[]; /** Chips that sit on a moving net instead of ground. By their ref. */ floats?: Record<string, Float>; /** For a Zener used above the voltage its leakage is given at: what happens if it draws its full test current there. By its ref. */ leaks?: Record<string, string> };
 /** "unsigned": within its rating, but only by the draft voltages. "short": a ceramic capacitor above 80 % of its rating, only in a signed short fault. "dead": over, but only on a chip that's dead anyway, signed by someone else. "conducts": a Zener that conducts on purpose, signed by someone else. */
 export type Status = "over" | "open" | "unsigned" | "short" | "dead" | "conducts" | "within";
 export type Row = { ref: string; value: string; pins: string; status: Status; why: string };
@@ -66,6 +68,9 @@ const SHORT_SECONDS = 1;
 const HIGH = 6;
 const SUPPLY = /^([ADP]?V(?!SS|EE|REF)|IN\b|PP|ANODE|CATHODE)/i;
 
+/** What makers call the pin a chip's limits are measured from. */
+const OWN_GROUND = /^(V-|VEE|VSS|[AP]?GND)$/i;
+
 type Range = { high: number; fault: number; short?: Short };
 const NO_VOLTS = "no voltage written for its net";
 const text = (n: number) => `${Number(n.toFixed(2))} V`;
@@ -75,6 +80,9 @@ const capacitor = (value: string) => {
   const m = /(?:^|\s)\d+(?:\.\d+)?[pnuµm]F?\s+(\d+(?:\.\d+)?)\s?V\b/.exec(value);
   return m ? Number(m[1]) : undefined;
 };
+
+/** A written voltage wins over the name: nerv's ID_GND sits behind a diode and isn't 0 V. */
+const isGround = (file: VoltsFile, low: string[] = []) => (net: string) => low.includes(net) || (GROUND.test(net) && !(net in file.nets));
 
 const wrongShort = (name: string, v: Range): string[] => {
   if (v.short === undefined) return [];
@@ -130,7 +138,22 @@ const printOf = (sch: Schematic, file: VoltsFile, z: Conducts): string => {
   return createHash("sha256").update(JSON.stringify([refs, z.mA.normal, z.mA.shorted, z.hottest, z.why, parts, volts, between])).digest("hex").slice(0, 12);
 };
 
-export const wrong = (sch: Schematic, file: VoltsFile): string[] => [
+const wrongFloats = (sch: Schematic, file: VoltsFile, ground: (net: string) => boolean): string[] =>
+  Object.entries(file.floats ?? {}).flatMap(([ref, f]) => {
+    const name = `floats: ${ref}`;
+    const part = sch.components.find((c) => c.ref === ref);
+    if (!part) return [`${name}: no such part`];
+    if (!/^U\d/.test(ref)) return [`${name}: only for chips`];
+    const pins = part.pins.filter((p) => (p.name || p.number) === f.from);
+    if (!pins.length || !OWN_GROUND.test(f.from)) return [`${name}: "from" has to be the chip's own ground pin, such as V- or GND`];
+    const nets = new Set(pins.map((p) => Object.keys(sch.nets).find((n) => sch.nets[n].includes(`${ref}.${p.number}`))));
+    const [net] = nets;
+    if (nets.size !== 1 || !net) return [`${name}: ${f.from} has to be on one net`];
+    if (ground(net)) return [`${name}: ${f.from} is on ground, so it doesn't float`];
+    return f.why ? [] : [`${name}: no reason given`];
+  });
+
+export const wrong = (sch: Schematic, file: VoltsFile, options: { low?: string[] } = {}): string[] => [
   ...Object.entries(file.nets).flatMap(([net, v]) => {
     if (!(net in sch.nets)) return [`${net}: no such net`];
     if (![v.high, v.fault, v.low ?? 0].every(Number.isFinite) || (v.low ?? 0) > v.high || v.high > v.fault) return [`${net}: needs numbers with low <= high <= fault`];
@@ -145,13 +168,12 @@ export const wrong = (sch: Schematic, file: VoltsFile): string[] => [
   ...Object.entries(file.leaks ?? {}).flatMap(([ref, why]) => (!sch.components.some((c) => c.ref === ref) ? [`leaks: ${ref}: no such part`] : why ? [] : [`leaks: ${ref}: no reason given`])),
   ...wrongDead(sch, file),
   ...wrongConducts(sch, file),
+  ...wrongFloats(sch, file, isGround(file, options.low)),
 ];
 
 export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[] } = {}, ratings: Rating[] = RATINGS): Report => {
-  const low = new Set(options.low);
   const netOf = new Map(Object.entries(sch.nets).flatMap(([net, pins]) => pins.map((p) => [p, net] as const)));
-  // A written voltage wins over the name: nerv's ID_GND sits behind a diode and isn't 0 V.
-  const ground = (net: string) => low.has(net) || (GROUND.test(net) && !(net in file.nets));
+  const ground = isGround(file, options.low);
   const volts = (net: string): Volts | undefined => (ground(net) ? { high: 0, fault: 0, why: "ground" } : file.nets[net]);
 
   /** How far `a` can be above `b`. `sure` is false when it only follows from two nets that may move together. */
@@ -169,7 +191,7 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
 
   /** Another chip on a dead chip's net: every pin it has there takes that voltage to ground, by its maker's sheet. So it isn't damaged. */
   const takes = (part: Part, d: DeadChip) => {
-    const rating = /^U\d/.test(part.ref) ? ratingOf(part) : undefined;
+    const rating = /^U\d/.test(part.ref) && !file.floats?.[part.ref] ? ratingOf(part) : undefined;
     return part.pins.filter((p) => netOf.get(`${part.ref}.${p.number}`) === d.net).every((p) => {
       const own = rating?.limits.filter((l) => l.pin?.test((!rating.numbered && p.name) || p.number)) ?? [];
       // A second limit to another pin, such as a gate to its source, would need that pin's voltage as well.
@@ -328,22 +350,36 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
     }
 
     const rated = new Set<string>();
-    for (const limit of rating?.limits ?? []) {
+    /** The chip's own ground pin, if it floats. Limits without a second pin count from there. */
+    const float = on.find((p) => p.name === file.floats?.[part.ref]?.from);
+    const base = float ?? { name: "GND", net: "GND" };
+    const paired = (a: string) => a === base.net || file.between?.some((x) => x.a === a && x.b === base.net);
+    if (float)
+      for (const p of on) {
+        if (p.name === base.name) rated.add(p.name);
+        else if (!paired(p.net)) {
+          // Two nets that move together say nothing by their voltages to ground, and neither does a pin on ground itself.
+          rated.add(p.name);
+          add(`${p.name}=${p.net}`, { status: "open", why: `the chip floats on ${base.net}. Write in "between" how far ${p.net} can be above it` });
+        }
+      }
+    for (const limit of (rating?.limits ?? []).filter((l) => float || !l.floating)) {
       if (!part.pins.some((p) => limit.pin?.test(nameOf(p)))) add(limit.pin?.source ?? "any pin", { status: "open", why: "the rating names a pin this part doesn't have" });
       for (const p of on.filter((x) => limit.pin?.test(x.name))) {
-        const ends = limit.to ? on.filter((x) => limit.to!.test(x.name)) : [{ name: "GND", net: "GND" }];
+        const ends = limit.to ? on.filter((x) => limit.to!.test(x.name)) : [base];
         if (!ends.length) add(`${p.name}=${p.net}`, { status: "open", why: "the pin its rating is measured to isn't connected" });
         for (const x of [p, ...ends]) if (ends.length) rated.add(x.name);
+        if (float && !limit.to && !paired(p.net)) continue;
         for (const to of new Set(ends.map((x) => x.net))) add(`${p.name}=${p.net}`, compare(part.ref, `${p.name} `, p.net, to, limit, rating!.sheet));
       }
     }
     for (const p of on) {
-      if (rated.has(p.name) || ground(p.net)) continue;
+      if (rated.has(p.name) || (!float && ground(p.net))) continue;
       if (/^[DQ]\d/.test(part.ref)) {
         add(`${p.name}=${p.net}`, { status: "open", why: rating ? "no rating for this pin" : "no rating for this part" });
         continue;
       }
-      const v = volts(p.net);
+      const v = float ? above(p.net, base.net) : volts(p.net);
       // Some symbols only number their pins. There a supply net counts as a supply pin.
       const supply = SUPPLY.test(p.name) || (/^(Pin_)?\d+$/.test(p.name) && p.net.startsWith("+"));
       if (supply || (v && v.fault >= HIGH)) add(`${p.name}=${p.net}`, { status: "open", why: "no rating for this pin" });
@@ -375,7 +411,7 @@ const main = (argv: string[]) => {
     return 64;
   }
   const volts: VoltsFile = JSON.parse(readFileSync(voltsFile, "utf8"));
-  const faults = volts.nets ? [...wrong(sch, volts), ...given("--low").filter((n) => !(n in sch.nets)).map((n) => `${n}: no such net`)] : [`${voltsFile}: no "nets" in it`];
+  const faults = volts.nets ? [...wrong(sch, volts, { low: given("--low") }), ...given("--low").filter((n) => !(n in sch.nets)).map((n) => `${n}: no such net`)] : [`${voltsFile}: no "nets" in it`];
   if (faults.length) {
     console.error(faults.join("\n"));
     return 64;

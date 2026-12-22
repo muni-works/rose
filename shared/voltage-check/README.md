@@ -78,6 +78,18 @@ A Zener that holds a rail or passes a level on sits above its lowest Zener volta
 - **The voltage on its net has to be written at the Zener's highest or above.** That's the sheet's figure at 25 °C. A warm Zener over about 6 V sits higher still.
 - **`signed`** is left out until someone other than the board's owner signs. The check prints the `print` to sign. It stands for the entry, the values, footprints and nets of the Zener and its resistors, and the voltages on those nets. **Change any of them and it fails again.**
 
+### Chips that float
+
+A chip's limits normally count from ground. One whose own ground pin rides on a moving net, such as a comparator on the bus, looks far over that way. An entry makes them count from that pin:
+
+```json
+"floats": { "U73": { "from": "V-", "why": "5 V supply of the fast trip, rides on the bus" } }
+```
+
+- **`from`** is the chip's own ground pin: `V-`, `VEE`, `VSS` or `GND`. It has to be on one net, and that net can't be ground.
+- **Every other net on the chip needs its difference to that pin in `between`,** a pin on ground too. Without it the pin isn't checked.
+- Inputs are compared with the chip's supply as well, where the rating has that limit. **It doesn't check inputs that go below the chip's own ground pin.**
+
 ## The ratings
 
 [`ratings.ts`](ratings.ts) holds them, each with the maker's document and revision. Add a part only with the sheet open. A shop page isn't enough.
