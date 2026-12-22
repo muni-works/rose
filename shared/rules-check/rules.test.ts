@@ -111,7 +111,7 @@ test("own rules: one that switches a distance off is wrong, one that allows less
 });
 
 test("the proof: every class net gets a gap that's too narrow and one that isn't", () => {
-  const [{ text, pairs }] = proofBoards(loon, board('(footprint "x" (pad "1" (net 1 "VIN")))', ["VIN", "P1_OUT", "GND", "SDA"]));
+  const [{ text, pairs, limits: sizes }] = proofBoards(loon, board('(footprint "x" (pad "1" (net 1 "VIN")))', ["VIN", "P1_OUT", "GND", "SDA"]));
   assert.ok(!text.includes("footprint"));
   assert.deepEqual(pairs.filter((p) => p.tooClose).map((p) => [p.name, p.net]), [["Default", "SDA"], ["HV", "VIN"], ["HV", "P1_OUT"]]);
   const split = proofBoards(loon, board("", ["VIN", "P1_OUT", "GND", "SDA"]), 2);
@@ -119,9 +119,13 @@ test("the proof: every class net gets a gap that's too narrow and one that isn't
   assert.equal(new Set(split.flatMap((b) => b.pairs.flatMap((p) => p.ids))).size, 12);
   const drc = (hits: typeof pairs, kicad_version = "10.0.9") => ({ kicad_version, violations: hits.map((p) => ({ type: "clearance", severity: "error", items: p.ids.map((uuid) => ({ uuid })) })) });
   const narrow = pairs.filter((p) => p.tooClose);
-  assert.deepEqual(readProof(pairs, drc(narrow)), { failed: [], proven: ["Default on 1 nets", "HV on 2 nets"] });
+  assert.deepEqual(readProof(pairs, drc(narrow)), { failed: [], proven: ["Default on 1 nets", "HV on 2 nets"], limits: [] });
   assert.match(readProof(pairs, drc(narrow.slice(0, 2))).failed.join(), /^class HV, P1_OUT: a gap of 0.18 mm isn't reported/);
   assert.match(readProof(pairs, drc(pairs)).failed.join(), /is reported, though/);
+  assert.deepEqual(sizes.map((l) => l.type), ["track_width", "drill_out_of_range", "annular_width", "hole_to_hole", "copper_edge_clearance"]);
+  assert.equal(readProof(pairs, drc(narrow), sizes).failed.length, 5);
+  const all = { ...drc(narrow), violations: [...drc(narrow).violations, ...sizes.map((l) => ({ type: l.type, severity: "warning", items: l.ids.map((uuid) => ({ uuid })) }))] };
+  assert.deepEqual(readProof(pairs, all, sizes).failed, []);
   assert.match(readProof(pairs, drc(narrow, "9.0.3")).failed.join(), /KiCad 9.0.3/);
 });
 
@@ -160,4 +164,9 @@ test("a forgotten net shows up on the parts it shares with the high-voltage side
   assert.ok(!run({ VIN: v(58), SENSE: v(3) }).open.some((o) => o.includes("on a part with")));
   assert.match(run({ VIN: v(58), OLD: v(5) }).wrong.join(), /has a voltage, but isn't on the board: OLD/);
   assert.match(run({ VIN: v(58), P1_OUT: v(12) }).notes.join(), /under 30 V: P1_OUT/);
+});
+
+test("old limits in the board's setup are wrong: KiCad then ignores the project's", () => {
+  assert.match(wrong(loon, board("(setup (pad_to_mask_clearance 0) (trace_min 0.09) (hole_to_hole_min 0.15))"), project()), /own smallest sizes.*: trace_min 0.09, hole_to_hole_min 0.15$/);
+  assert.equal(wrong(loon, board("(setup (pad_to_mask_clearance 0))"), project()), "");
 });

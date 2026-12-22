@@ -23,8 +23,10 @@ It passes only with nothing wrong and nothing open.
 ## Where KiCad takes its rules from
 
 - **Classes in the board file come first.** If the `.kicad_pcb` has any `net_class`, KiCad 10.0.9 ignores the classes in the `.kicad_pro`. They're gone once KiCad saves the board, and then the project's count. So both have to be right.
-- **The limits** (smallest clearance, track, hole and ring, copper to edge, hole to hole) always come from the `.kicad_pro`.
+- **The limits** (smallest clearance, track, hole and ring, copper to edge, hole to hole) come from the `.kicad_pro`, unless the board's `setup` has old ones such as `trace_min`. With even one there, KiCad ignores all of the project's. That's wrong here.
 - **Rules in the `.kicad_dru` win over the classes.** One that switches a distance off is wrong. One that allows less than the widest class is open, for a person to read.
+
+**Only the Loon is the source, never the project file.** A script or a save in KiCad can write a new project file without the classes, whichever program made the board. So run the check on every board, and again after every save.
 
 ## Voltages, not only names
 
@@ -56,7 +58,7 @@ So 0.2 mm would be enough on inner layers, but not on outer ones. A class has on
 
 `--kicad` does two things in KiCad 10.0.9, both on scratch copies:
 
-- **It tries the rules.** The copy has the board's own rules and none of its parts or copper. On it, every net of every class gets a track 0.02 mm too close to another net, and one 0.02 mm further away than it has to be. KiCad must report the first and not the second. The default class is tried on one net.
+- **It tries the rules.** The copy has the board's own rules and none of its parts or copper. On it, every net of every class gets a track 0.02 mm too close to another net, and one 0.02 mm further away than it has to be. KiCad must report the first and not the second. The default class is tried on one net. One track, hole, ring, pair of holes and distance to the edge just under each limit must be reported too.
 - **It runs the DRC of the whole board**, planes refilled, with exactly the files it compared, and prints their checksums.
 
 **It counts every distance, width, hole and edge rule at any severity.** KiCad calls some of them only a warning, `hole_to_hole` for one, so counting errors alone misses them. Excluded violations count too.

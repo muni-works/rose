@@ -38,6 +38,7 @@ const HIGH = 30;
 /** Every distance, width, hole and edge rule. They count at any severity: KiCad calls some only a warning, such as hole_to_hole. */
 const ZERO = ["shorting_items", "tracks_crossing", "unconnected_items"];
 const COUNTED = [...ZERO, "clearance", "creepage", "copper_edge_clearance", "hole_clearance", "hole_to_hole", "holes_co_located", "drill_out_of_range", "microvia_drill_out_of_range", "annular_width", "via_diameter", "track_width", "connection_width", "zones_intersect", "invalid_outline", "items_not_allowed", "solder_mask_bridge"];
+const OLD_LIMITS = ["trace_min", "clearance_min", "trace_clearance", "zone_clearance", "via_min_size", "via_min_drill", "via_min_annulus", "uvia_min_size", "uvia_min_drill", "through_hole_min", "hole_to_hole_min", "edge_clearance", "copper_edge_clearance"];
 /** KiCad stops listing a type at one of these numbers. */
 const cutOff = (n: number) => n === 199 || n >= 499;
 /** Nets per proof board, so that its list is never cut off. */
@@ -125,6 +126,9 @@ export const compare = (loon: LoonRules, boardText: string, project: Project, vo
   }
   for (const name of new Set(loonClass.values())) if (!want.has(name)) wrong.push(`the Loon puts nets in class ${name}, but never defines it`);
 
+  // Old limits in the board's setup count like the classes: with even one there, KiCad 10.0.9 ignores the project's.
+  const old = (lists(board, "setup")[0] ?? []).filter((c): c is Sexp[] => Array.isArray(c) && OLD_LIMITS.includes(c[0] as string));
+  if (old.length) wrong.push(`the board file has its own smallest sizes, so KiCad ignores the ones in the project file: ${old.map((c) => `${c[0]} ${c[1]}`).join(", ")}`);
   const rules = project.board?.design_settings?.rules ?? {};
   const limits: [string, string, number][] = [
     ["min_clearance", "smallest clearance", loon.defaultRules.clearance],
@@ -266,8 +270,38 @@ export const widths = (loon: LoonRules, boardText: string, signed: Signed = {}):
 };
 
 type Pair = { net: string; name: string; clearance: number; gap: number; tooClose: boolean; ids: [string, string] };
+type Limit = { type: string; name: string; tried: number; limit: number; ids: string[] };
+/** One thing just below each smallest size. */
+const tooSmall = (loon: LoonRules, net: string) => {
+  const limits: Limit[] = [];
+  const text: string[] = [];
+  const id = () => `00000000-0000-4000-9000-${String(text.length).padStart(12, "0")}`;
+  const track = (x: number, y: number, width: number) => {
+    text.push(`(segment (start ${x} ${y}) (end ${x + 3} ${y}) (width ${width}) (layer "F.Cu") (net ${net}) (uuid "${id()}"))`);
+    return `00000000-0000-4000-9000-${String(text.length - 1).padStart(12, "0")}`;
+  };
+  const via = (x: number, y: number, size: number, drill: number) => {
+    text.push(`(via (at ${x} ${y}) (size ${size.toFixed(4)}) (drill ${drill.toFixed(4)}) (layers "F.Cu" "B.Cu") (net ${net}) (uuid "${id()}"))`);
+    return `00000000-0000-4000-9000-${String(text.length - 1).padStart(12, "0")}`;
+  };
+  const add = (type: string, name: string, limit: number, step: number, make: (tried: number) => string[]) => {
+    const tried = limit - step;
+    if (tried > 0) limits.push({ type, name, tried, limit, ids: make(tried) });
+  };
+  const drill = Math.max(loon.minDrill, 0.3);
+  const ring = Math.max(loon.minAnnularRing, 0.1) + 0.1;
+  const wide = Math.max(loon.defaultRules.traceWidth, 0.3);
+  add("track_width", "smallest track", loon.defaultRules.traceWidth, 0.01, (w) => [track(-20, 10, w)]);
+  add("drill_out_of_range", "smallest hole", loon.minDrill, 0.02, (d) => [via(-20, 20, d + 2 * ring, d)]);
+  add("annular_width", "smallest ring", loon.minAnnularRing, 0.01, (r) => [via(-20, 30, drill + 2 * r, drill)]);
+  add("hole_to_hole", "hole to hole", loon.holeToHole, 0.02, (g) => [via(-20, 40, drill + 2 * ring, drill), via(-20 + drill + g, 40, drill + 2 * ring, drill)]);
+  text.push(`(gr_line (start -20 50) (end -10 50) (stroke (width 0.05) (type solid)) (layer "Edge.Cuts") (uuid "00000000-0000-4000-9000-000000000999"))`);
+  add("copper_edge_clearance", "copper to board edge", loon.edgeClearance, 0.03, (g) => [track(-17, Number((50 + g + wide / 2).toFixed(4)), wide)]);
+  return { limits, text };
+};
+
 /** The board's own head and rules without its parts and copper, plus two pairs of tracks per net: 0.02 mm too close and 0.02 mm far enough apart. */
-export const proofBoards = (loon: LoonRules, boardText: string, group = GROUP): { text: string; pairs: Pair[] }[] => {
+export const proofBoards = (loon: LoonRules, boardText: string, group = GROUP): { text: string; pairs: Pair[]; limits: Limit[] }[] => {
   const board = topLevel(boardText);
   const nets = netsOf(board);
   const loonClass = new Map(Object.entries(loon.netClassAssignments ?? {}).flatMap(([name, list]) => list.map((n) => [n, name] as const)));
@@ -284,7 +318,7 @@ export const proofBoards = (loon: LoonRules, boardText: string, group = GROUP): 
   ];
   const width = Math.max(0.2, loon.defaultRules.traceWidth);
   const head = withoutCopper(boardText);
-  const boards: { text: string; pairs: Pair[] }[] = [];
+  const boards: { text: string; pairs: Pair[]; limits: Limit[] }[] = [];
   for (let from = 0; from < list.length; from += group) boards.push(oneBoard(list.slice(from, from + group), from * 4));
   return boards;
 
@@ -301,7 +335,8 @@ export const proofBoards = (loon: LoonRules, boardText: string, group = GROUP): 
       });
       pairs.push({ net, name, clearance, gap, tooClose, ids });
     }
-    return { text: `${head}\n${tracks.join("\n")}\n)\n`, pairs };
+    const small = firstId === 0 ? tooSmall(loon, id(other)) : { limits: [], text: [] };
+    return { text: `${head}\n${[...tracks, ...small.text].join("\n")}\n)\n`, pairs, limits: small.limits };
   }
 };
 
@@ -348,15 +383,17 @@ export const readBoard = (drc: Drc, signed: Signed = {}): { wrong: string[]; not
   return { wrong, notes, counts };
 };
 
-export const readProof = (pairs: Pair[], drc: Drc): { failed: string[]; proven: string[] } => {
+export const readProof = (pairs: Pair[], drc: Drc, limits: Limit[] = []): { failed: string[]; proven: string[]; limits: string[] } => {
   const hit = (p: Pair) => drc.violations.some((v) => v.type === "clearance" && p.ids.every((id) => v.items.some((i) => i.uuid === id)));
   const failed = drc.kicad_version === KICAD ? [] : [`the proof ran in KiCad ${drc.kicad_version}, not ${KICAD}`];
   for (const p of pairs) {
     if (p.tooClose && !hit(p)) failed.push(`class ${p.name}, ${p.net}: a gap of ${mm(p.gap)} isn't reported, the Loon wants ${mm(p.clearance)}`);
     if (!p.tooClose && hit(p)) failed.push(`class ${p.name}, ${p.net}: a gap of ${mm(p.gap)} is reported, though the Loon only wants ${mm(p.clearance)}`);
   }
+  const reported = (l: Limit) => drc.violations.some((v) => v.type === l.type && l.ids.every((id) => v.items.some((i) => i.uuid === id)));
+  for (const l of limits) if (!reported(l)) failed.push(`${l.name}: ${mm(l.tried)} isn't reported, the Loon wants ${mm(l.limit)}`);
   const names = [...new Set(pairs.map((p) => p.name))].filter((n) => !pairs.some((p) => p.name === n && p.tooClose !== hit(p)));
-  return { failed, proven: names.map((n) => `${n} on ${pairs.filter((p) => p.name === n && p.tooClose).length} nets`) };
+  return { failed, proven: names.map((n) => `${n} on ${pairs.filter((p) => p.name === n && p.tooClose).length} nets`), limits: limits.filter(reported).map((l) => l.name) };
 };
 
 const drc = (dir: string, name: string, extra: string[]) =>
@@ -385,8 +422,8 @@ const inKicad = async (loon: LoonRules, read: { f: string; text: string }[], sig
     const proofs: Drc[] = [];
     for (const name of names) proofs.push(await drc(dir, name, []));
     const proof = proofs.length
-      ? readProof(boards.flatMap((b) => b.pairs), { kicad_version: proofs.find((p) => p.kicad_version !== KICAD)?.kicad_version ?? KICAD, violations: proofs.flatMap((p) => p.violations) })
-      : { failed: ["no net to try the rules on"], proven: [] };
+      ? readProof(boards.flatMap((b) => b.pairs), { kicad_version: proofs.find((p) => p.kicad_version !== KICAD)?.kicad_version ?? KICAD, violations: proofs.flatMap((p) => p.violations) }, boards.flatMap((b) => b.limits))
+      : { failed: ["no net to try the rules on"], proven: [], limits: [] };
     return { ...proof, board: readBoard(await whole, signed) };
   } finally {
     rmSync(dir, { recursive: true });
@@ -445,7 +482,7 @@ const main = async (argv: string[]) => {
     r.notes.push(...kicad.board.notes);
   } else r.open.push("the DRC didn't run, and it's not proven that KiCad applies the rules. That needs --kicad");
   const sums = read.map(({ f, text }) => ({ file: basename(f), sha256: createHash("sha256").update(text).digest("hex") }));
-  if (flags.has("--json")) console.log(JSON.stringify({ ...r, proven: kicad?.proven ?? [], counts: kicad?.board.counts ?? null, kicad: kicad ? KICAD : null, files: sums }, null, 1));
+  if (flags.has("--json")) console.log(JSON.stringify({ ...r, proven: kicad?.proven ?? [], provenLimits: kicad?.limits ?? [], counts: kicad?.board.counts ?? null, kicad: kicad ? KICAD : null, files: sums }, null, 1));
   else {
     for (const w of r.wrong) console.log(`WRONG  ${w}`);
     for (const o of r.open) console.log(`OPEN   ${o}`);
@@ -454,6 +491,7 @@ const main = async (argv: string[]) => {
     for (const c of r.classes) console.log(`  ${c.name.padEnd(10)}${mm(c.clearance).padEnd(10)}${c.nets.length} nets${c.name === "Default" ? "" : `: ${c.nets.join(" ")}`}`);
     if (!loon.classRules?.length) console.log("The Loon has no classes: the default clearance holds for every net");
     if (kicad?.proven.length) console.log(`Proven, a gap 0.02 mm too narrow is reported: ${kicad.proven.join(", ")}`);
+    if (kicad?.limits.length) console.log(`Proven, just under the limit is reported: ${kicad.limits.join(", ")}`);
     if (kicad) console.log(`DRC in KiCad ${KICAD}, planes refilled, any severity: ${Object.entries(kicad.board.counts).map(([k, n]) => `${n} ${k}`).join(", ")}`);
     console.log("Checksums of the files:");
     for (const x of sums) console.log(`  ${x.sha256}  ${x.file}`);
