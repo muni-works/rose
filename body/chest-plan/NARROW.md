@@ -251,8 +251,9 @@ The skin itself is about 3 mm thick, so the plate is already too high from the h
 - **Possible because the flat lock no longer needs the plate at its own height.** The lip becomes a ring of its own that stands on the plate, over the hole of 80, screwed on from above. Lock, leaning point and the 40 mm below the OLD plate top stay where they are.
 - **Air to the skin's inside:** sides 5 or more, front and back 7, corners cut by 6 mm 2.4 at the back. 2 is what the tolerances use up. So the 5 mm of foam fits everywhere except at the corners.
 - **Below:** 11 mm from the plate's underside to the shoulder motors, 17 to the shoulder plates' upper screws. Trays and panel aren't touched.
-- **The posts get 14 mm shorter,** which helps them.
-- **Not settled:** gryp's latch now sits above the plate instead of in its notch, the lip ring's screws, and the plate's strength with that ring. With another neck than 2a this has to be looked at again.
+- **The posts get 14 mm shorter.** Same sums, three loads: back 279, 312 and 376 MPa instead of 434, 467 and 540, factors 3.2, 2.9 and 2.4. Front 316, 357 and 434 instead of 359, 373 and 418, factors 2.8, 2.5 and 2.1.
+- **If gryp needs a larger bearing,** the lip and the plate go 1 mm lower together.
+- **Not settled:** gryp's latch now sits above the plate (its notch would be 16 mm wide, out to r 45.5, back right, in the skin and maybe not in the plate any more), the lip ring's screws, and the plate's strength with that ring. With another neck than 2a this has to be looked at again.
 
 ## Neck 2a, "soft foot", sunk into the chest (by hand and box check, 22 December)
 skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. **Nothing chosen by Cam yet, nothing drawn.** Head shape and chest skin are the renders of 22 December, distances good to about 1 mm.
