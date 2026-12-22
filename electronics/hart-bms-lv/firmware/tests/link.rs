@@ -432,3 +432,62 @@ fn resistance_is_dropped_when_one_cell_gets_colder() {
     r.run(300);
     assert_eq!(frame(&r).rint_updates, 0);
 }
+
+/// The counts of the frames sent in the next `ms`.
+fn counts(r: &mut Rig, ms: u32) -> Vec<u8> {
+    let mut seen = Vec::new();
+    for _ in 0..ms {
+        let n = r.io.sent_frames;
+        r.run(1);
+        if r.io.sent_frames != n {
+            seen.push(frame(r).count);
+        }
+    }
+    seen
+}
+
+fn longest_run(c: &[u8]) -> usize {
+    c.chunk_by(|a, b| a == b).map(|same| same.len()).max().unwrap()
+}
+
+/// nogn stops charging after ten frames with the same count.
+#[test]
+fn count_goes_up_while_the_chip_measures() {
+    let mut r = booted();
+    let c = counts(&mut r, 20_000);
+    assert!(c.len() >= 199);
+    assert!(longest_run(&c) <= 2, "{c:?}");
+    assert!(c.windows(2).all(|w| w[1] == w[0] || w[1] == (w[0] + 1) % 16), "one step at a time");
+    assert!((0..16).all(|n| c.contains(&n)));
+}
+
+/// The readings stay the same and look healthy, but nothing measures them any more.
+#[test]
+fn count_stands_still_when_the_chip_stops_measuring() {
+    let mut r = booted();
+    r.sim.scan_stuck = true;
+    let c = counts(&mut r, 3_000);
+    assert!(c.len() >= 29, "frames keep coming");
+    assert_eq!(longest_run(&c[2..]), c.len() - 2);
+    r.sim.scan_stuck = false;
+    r.run(500);
+    assert!(longest_run(&counts(&mut r, 3_000)) <= 2);
+}
+
+#[test]
+fn no_frames_while_the_chip_cannot_be_read() {
+    let mut r = booted();
+    r.sim.afe_dead = true;
+    assert!(counts(&mut r, 3_000).is_empty());
+}
+
+/// The steady current that used to give the head equal frames: only the count tells them apart.
+#[test]
+fn a_steady_charge_is_not_taken_for_a_hung_pack() {
+    let mut r = Rig::new([3700, 3705, 3702]).boot();
+    r.sim.pack_ma = 1_984;
+    r.run(10_000);
+    assert!(r.sim.charge_ma() > 0);
+    let c = counts(&mut r, 10_000);
+    assert!(longest_run(&c) <= 2);
+}

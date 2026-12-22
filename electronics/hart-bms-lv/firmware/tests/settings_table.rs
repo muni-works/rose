@@ -66,6 +66,7 @@ const MANUAL: &[(u16, &str, usize, bool, i32, i32)] = &[
     (0x92AB, "UTD: Recovery", 1, true, -40, 120),
     (0x92AF, "Recovery: Time", 1, false, 0, 255),
     (0x92B2, "HWD: Delay", 2, false, 0, 65535),
+    (0x926D, "Alarm: Default Alarm Mask", 2, false, 0x0000, 0xFFFF),
 ];
 
 #[test]
