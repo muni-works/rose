@@ -15,7 +15,7 @@ them, DDR included (where it can't yet, we fix the router).
 
 | board | qty per robot | job |
 |---|---|---|
-| **limb controller** (`electronics/limb-controller`, done) | 5: 2 arms, 2 legs, head | the joints of one limb, its local reflexes, its sensors |
+| **limb controller** (`electronics/limb-controller`, do not order: superseded by [nerv](../nerv/SPEC.md)) | 5: 2 arms, 2 legs, head | the joints of one limb, its local reflexes, its sensors |
 | **power spine** | 1 | packs A/B in, e-stop, 48 V out to every limb, standby power |
 | **brain** | 1 | H7 realtime core (S0) + Rockchip Linux (S1) + NPU (perception) + the CAN-FD hub |
 
