@@ -27,6 +27,23 @@
 
 **So a fault goes in the left column only if the loop really can't steer any more.** Everything else goes right.
 
+**What must be fresh (rose, 2026-12-22, on paper; `body/WALKING-SOFTWARE.md`, PR #177).** Walking and standing alike, until "sit finished" with the leg motors off:
+
+| Input | Oldest | If older |
+|---|---|---|
+| tilt sensor in the body | 20 ms | left: counter stops |
+| position and speed of every leg and waist motor | 20 ms | left |
+| foot contact, if the gait needs it | 20 ms | right if the step can be finished without it, otherwise left |
+| next step from the policy | two of its own cycles | the same. **Today that means left in mid-step,** because the loop has nothing of its own to finish the step |
+| pack voltage, nerv's currents | 200 ms | right; count with 35 V until then |
+| nerv's status, the supervisor's word | 200 ms | right |
+| pack data | 1 s | right |
+| arm and neck motors | 200 ms | right |
+
+**What backs the 20 ms:** in rose's simulation getting up and standing still work with a tilt reading 80 ms old (6 of 6); at 100 ms one of 6 kept swaying. For walking there is no simulation, so 20 ms is a cautious guess.
+
+**"End walking" in other moments (rose):** while getting up: finish the rise, stand, then sit. While sitting down: finish the sit.
+
 ## Design
 
 | Part | Core and priority | Does | May wait for |
@@ -42,7 +59,8 @@
 3. Calculate, limit, send.
 4. Check: inputs fresh, last cycle at most 20 ms ago, bus took the last commands, result finite and within limits.
 5. All right: raise the counter once and send it to `U37`, and move the ESTOP toggle. Otherwise neither.
-6. Put one record into a fixed ring in memory. Full: the oldest is overwritten. The disk check empties it, or doesn't.
+6. **Send the message to nerv with "squatting" and "wants to get up or walk" (`0x012`), every 100 ms** (rose). The supervisor may fill in the wish, but the loop sends it and sets "squatting" 0.2 s before its own sit. If only the supervisor sent it, a sit after its death would go unannounced, and after 300 ms nerv would hold the arms still while they have to move out of the legs' way.
+7. Put one record into a fixed ring in memory. Full: the oldest is overwritten. The disk check empties it, or doesn't.
 
 **The loop decides on the sit by itself.** The supervisor's word is "walking allowed until" a time 200 ms ahead, renewed every 50 ms. If it isn't renewed, the loop ends walking. So a hung supervisor, a crashed one and a "no" all lead to the same thing.
 
@@ -56,7 +74,7 @@
 | `U37` goes to stop | 40 ms without a new count |
 | nerv acts | 50 ms |
 
-5 ms and 20 ms are rose's proposal, 7 ms and "five times" are mine. All to be measured on a real module.
+5 ms and 20 ms are rose's, 7 ms and "five times" are mine. All to be measured on a real module.
 
 **Free of the disk after the start:**
 - Program, libraries, policy weights and all buffers are loaded, touched once and locked in memory before the loop may raise its first count. No swap.
@@ -68,7 +86,7 @@
 
 ## If the graphics part freezes
 
-**Requirement (coordinator, 2026-12-22). rose answers whether and how; nothing exists yet.** One of two, the simpler one wins:
+**Requirement (coordinator, 2026-12-22). rose answers whether and how; nothing exists yet.** One of two, the simpler one wins. **Until one of them exists, a policy that hangs in mid-step stops the counter** (rose), and the robot falls into the support:
 
 - **A: the walking controller runs on the processor.** Then the graphics part isn't needed for walking at all, and the rest of this section falls away. **Preferred.**
 - **B: a small stand-and-sit controller on the processor is always ready,** and takes over when the graphics part stops delivering.
@@ -78,7 +96,7 @@
 | | |
 |---|---|
 | Runs | all the time, inside the control loop, every 5 ms, on the same inputs. Its output is thrown away until it's needed, so there is nothing to start or load |
-| Takes over | in the first cycle in which the newest walking result is older than 40 ms, or not finite, or outside the limits. So 45 ms after the last good result at the latest **[C]** |
+| Takes over | in the first cycle in which the newest walking result is older than two of its own cycles (rose), 40 ms at most, or not finite, or outside the limits. So 45 ms after the last good result at the latest **[C]** |
 | Until then | the last good targets stay, the counter goes on |
 | After that | finish the step if one foot is in the air, feet side by side, stand, sit. Never a new step |
 | Way back | none by itself. Only after "sit finished", and a person enables again |
@@ -95,7 +113,7 @@
 
 - **Dead means:** a write or sync takes over 1 s or returns an error, the file system turned read-only, or the drive left the bus. The disk check stamps each success with a time. **The supervisor only looks at the age of that stamp,** so a check that hangs in the kernel counts as dead too.
 - **Full** counts as a warning first (under 1 GB), then as dead.
-- **Then:** no new walking. If walking: finish the step, feet side by side, sit. At the latest 1.5 s after the disk died the loop knows **[C]**: 0.5 s until the next write, 1 s of waiting.
+- **Then:** no new walking. If walking: finish the step, feet side by side, sit. At the latest 1.5 s after the disk died the loop knows **[C]**: 0.5 s until the next write, 1 s of waiting. **Fine for the balance (rose),** the loop steers normally meanwhile. At 0.2 m/s the robot goes about half a metre further, which the support has to allow. The sit takes about 3 s more, and power stays on for 4 s after it starts.
 - **After "sit finished":** the head stays on and says "storage failed". It doesn't restart by itself, because it couldn't start again.
 - **Shutdown with a dead disk:** a normal shutdown may hang, because its programs can't be loaded. The loop's program then asks `U36` for the cut itself, over the line it has open since the start, and only after "sit finished". `U36` doesn't wait for the disk.
 - **Logs of the last minutes are lost** then, except for what fits into nerv's messages. Accepted, the alternative would be to wait for the disk.
@@ -119,7 +137,7 @@ One missing: the loop ends walking. **A person has to enable again.**
 | 1 | SSD made to fail while the loop runs: driver unbound, then an adapter with a switch in its supply. 20 times each, also while a log is written | no missed count, sit starts within 1.5 s plus the step, head stays on |
 | 1b | **Disk pulled while the robot stands under the support,** motors on, policy running on the graphics part. Then the graphics driver frozen on purpose | the loop keeps counting and sits in order. If the whole machine hangs: `U37` says stop at 40 to 41 ms, nerv acts at 50 ms |
 | 2 | Disk full; file system read-only; a write that hangs for 60 s | the same |
-| 3 | Supervisor killed, stopped, and running wild at full load | end of walking 200 ms later, no missed count |
+| 3 | Supervisor killed, stopped, and running wild at full load; while walking, standing and getting up | end of walking 200 ms later, no missed count, "squatting" reaches nerv at least 0.2 s before the legs bend |
 | 4 | Loop stopped by a debugger, killed, in an endless loop, sensor plug pulled | no further count in every case; `U37` reports stop at 40 to 41 ms |
 | 5 | 24 h at full load from cameras, speech, network and disk | longest pause under 20 ms, written down |
 | 6 | Memory filled by another program | that program dies, not the loop |
@@ -130,7 +148,8 @@ All tests first with the motors off, then in the overhead support.
 ## Open
 
 - **A stop in mid-step still ends in a fall** (accepted for now, walking stays under the support; rose is asked whether nerv could finish a step).
-- Loop, policy and sensors are rose's. rose has to confirm the 20 ms, the split between loop and supervisor, and that the sit can run inside the loop.
-- Which program sends which CAN message (`0x010`, `0x012`) isn't settled. Proposal: only the supervisor's, never the loop's thread.
+- Loop, policy and sensors are rose's. rose has confirmed the split, the 20 ms and that the sit runs inside the loop.
+- The pack message `0x010` comes from the supervisor, `0x012` from the loop.
+- **Counter stops while the robot is getting up:** nerv would start its stored sit from a half-risen pose. Not simulated, on rose's list. Until then it counts as a fall into the support.
 - **Graphics part freezes:** A or B above. rose answers after its work on getting up.
 - What a dying SSD does to the module's PCIe isn't known. If the module goes down with it, that is a stopped heartbeat, the left column.
