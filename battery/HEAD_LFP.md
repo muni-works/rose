@@ -366,7 +366,7 @@ Every limit made for the old cells, from the library on main. **All new values a
             - **audit's limits for the desk, adults (2026-12-22, second version, these count; `DECISIONS.md`, #261):**
               - Peak at most 40 N, measured, every single value. 20 wanted.
               - Steady push at most 15 N on paper, motor and weight together, gone within 0.5 s. That's 0.6 Nm at 40 mm, 0.8 from about 53 mm out.
-              - Nodding and turning at most 40°/s, held by hardware, also with a hung program or a stuck clutch. Turning at 60 only if the steady push is at most 10 N at the outermost point, about 1 Nm at 100 mm.
+              - Nodding and turning at most 40°/s, held by hardware, also with a hung program or a stuck clutch. Turning at 60 only if the steady push is at most 10 N at the outermost point, about 1 Nm at 100 mm. **In a fault never over 50°/s, everything included (audit, later the same day).** 50 is final only once the real head has been weighed and swung.
               - Closer than 40 mm to the nod axis no gap that closes: always at least 25 mm, or always at most 4.
               - **Further out it may not simply close either:** the squeeze spot goes first. A spot where that can't be done goes to audit with its lever and force.
               - Without power something has to slow or hold the head, shown at 40 N or less, not left to the test.
@@ -401,6 +401,27 @@ Every limit made for the old cells, from the library on main. **All new values a
               - **Where it's enough:** nodding down with 0.74 Nm: 15 N steady from 49 mm out. Turning with 1 Nm: 15 N from 67 mm, 10 N from 100 mm.
               - **The motor's own capacitors are the bigger problem:** 0.16 to 0.47 J at 56 V. That's enough for more than 300°/s after the cut-off. At 24 V it's 0.03 to 0.09 J, still 140 to 240°/s. **So a second contact has to empty them at the same moment, right at the motor.** That's the contact that shorts plus and minus. A lower voltage alone isn't enough, but it helps. The nod motor is made for 15 to 60 V. **Catch:** the nod's memory clears under 30 V, so below about 36 V that has to change for the base.
               - A supply limit works with a hung program and with a stuck clutch. For turning it could replace the clutch on the desk; on the robot the clutch is still needed for stumbling.
+            - **ONE DESIGN FOR THE DESK (hart, put together from nogn's, gryp's and audit's parts, 2026-12-22; on paper, for nogn and gryp to confirm, then audit reads it):**
+
+              | | what | who |
+              |---|---|---|
+              | supply | 20 V for the neck motors, about 6 W for both; clamp at 22 V; separate latching cut-out at 24 V | base, nogn |
+              | base lifted or leaning | the motor supply goes off in hardware: a switch in every foot, in series. The weight figures only hold upright (audit) | base, nogn, skul |
+              | power limit per motor | turn 1.5 to 3 W, nod about 1.5 W, plus what the electronics draw, once measured | head, nogn |
+              | nod's force | centring spring about 0.54 Nm per radian, at most 0.1 Nm left over, two springs; clutch 0.36 Nm nominal, 0.26 to 0.50. **At most 0.6 Nm at the axis,** heavy head with block | gryp |
+              | turn's force | the power limit, no clutch needed on the desk. 1 Nm are 4.6 W cold; needed 0.25 to 0.35 Nm | nogn, gryp |
+              | speed | rate sensor on the head for each axis, comparator, latch. Off at 30°/s at most, nod about 25. Turning the same until its inertia is known | nogn |
+              | cutting off | both switches open, a transistor empties the motor's capacitors, all within 3 ms of the speed being reached | nogn |
+              | power gone | spring and gear friction hold the head, no brake | gryp |
+              | gaps | round shoulder, 2 ±1 mm, within 40 mm of the axis | skul |
+
+              - **Stuck clutch:** the nod's power limit stands behind it, about 0.6 to 0.7 Nm. Tested at every start by letting it slip (gryp's proposal, audit decides).
+              - **Rate sensor without a program (audit's questions, from makers' sheets and search excerpts, nothing tried):**
+                - *Can it be bought?* Two families with a plain voltage output: Analog Devices ADXRS642 (listed by the maker as recommended for new designs) [38] and Silicon Sensing CRM100/CRM200 [39]. Stock and price not checked.
+                - *How fast?* ADXRS642 up to 2,000 Hz, set by a capacitor, so about 0.2 ms at 1,000 Hz. CRM100/200 up to 160 Hz, about 1 ms. With 0.3 ms for the capacitors and up to 1 ms for the winding (a guess) that's about 1.5 and 2.5 ms. **Both fit in 3, the second barely.** Noise and knocks at the housing may ask for a slower filter.
+                - *One axis each.* The CRM comes in two forms, one for turning in the board's plane and one across it, so both sit on one board. For the ADXRS642 a second board at a right angle is needed.
+                - *Stuck at "standing still"?* Two tests at every start, before the lock can be opened. First the self-test input (the ADXRS642 has one, about 0.3 V up and down): it has to trip the whole chain. Then each axis moves at 5 to 10°/s with the threshold lowered to about 3: the cut-off has to come, in both directions. That finds a dead, a stuck and a wrongly mounted sensor. In use the second chip compares it with the motor's own report, as an extra.
+                - *Its zero point drifts with temperature.* That comes off the 30°/s, so the threshold is set lower by it. Figures still to be read from the sheet, which I couldn't open.
             - **Split for the desk (nogn's proposal, #54 `4f4d4717`, `DESK_NECK_LIMIT.md`; hart agrees, audit and gryp still to answer).** It replaces "the limit sits in the base, one per motor" above:
 
               | | where |
@@ -419,7 +440,7 @@ Every limit made for the old cells, from the library on main. **All new values a
               - **It has to measure the head itself, not the motor's own report.** Proposed: a rate sensor with a plain voltage output on the head, a comparator, a latch, no program. One with two axes covers nod and turn. On the desk that works because the base stands still; on the robot the body's own movement would be in it. Whether such a sensor can still be bought isn't checked. The other way is a ring of teeth or magnets on the axis.
               - **Time is short:** with 0.6 Nm a free head gains 7 to 11°/s in 2 ms and 17 to 28 in 5 ms (inertia 0.01 or gryp's 0.0056 kg·m², both guesses).
               - **Can the nod motor's torque be gone within 2 ms (gryp's question)? After the switch gets the command, yes on paper; with noticing the speed included, no. Count on 3 to 5 ms.** Emptying 300 µF through 0.3 Ω takes about 0.3 ms, the current in the winding probably dies in under 1 ms (its inductance isn't known to us). Both need transistors, a relay takes several ms. Noticing takes the rest: sensor and comparator 1 to 3 ms, a guess.
-              - **So on the desk the nod has to be slow: about 15 to 20°/s, cut-off at about 22.** Then it stays under 40 even with 3 ms and gryp's inertia (17°/s more). With 5 ms it doesn't quite (50). A clutch that holds only with current would get around the capacitors, but it has to let go just as fast.
+              - **Plan (audit, 2026-12-22): torque gone within 3 ms, cut-off at 30°/s at the most, tolerance included, nod at about 25.** With 0.6 Nm and gryp's inertia 3 ms add about 18, so 48. With 5 ms it would be 12°/s, too slow to be useful.
               - It opens both switches, empties the capacitors, stays off until a person enables it, and is tested at every start.
             - **When the supply goes (hart, by hand, upright, heavy head with block, 25° of nod):**
 
@@ -431,7 +452,7 @@ Every limit made for the old cells, from the library on main. **All new values a
               | **a brake that closes without power** | **it doesn't fall** |
 
               - **Shorting is under 40, but with nothing to spare, and it rests on guesses.** So it isn't what holds the head. The contact is still needed, for the capacitors.
-              - **Proposed: a small brake on the nod axis, closed by a spring, opened by a magnet, that slips at 0.4 to 0.6 Nm.** It holds the head (0.23, 0.27 at 30°), presses nothing on a finger by itself, and a person can push the head: with weight and gears up to about 1 Nm, so 20 N from 50 mm out. Open in use, so it takes nothing from the motor's limit, unlike the friction ring. Tested at every start: closed, the motor at a small torque must not move the head. gryp has to say whether it fits.
+              - **Proposed: a small brake on the nod axis, closed by a spring, opened by a magnet, that slips at 0.4 to 0.6 Nm.** It holds the head (0.23, 0.27 at 30°), presses nothing on a finger by itself, and a person can push the head: with weight and gears up to about 1 Nm, so 20 N from 50 mm out. Open in use, so it takes nothing from the motor's limit, unlike the friction ring. Tested at every start: closed, the motor at a small torque must not move the head. gryp has to say whether it fits. **Left out for now (gryp, 2026-12-22): no room, and with the centring spring at most 0.1 Nm is left, less than the motor's own friction of about 0.13.** With one of two springs broken the light push left is about 0.09 to 0.12 Nm. By hand that gives at most about 26 N at 20° and 32 at 25°, without any friction. It comes back if the measurement shows otherwise.
               - Or a head balanced so well that the gears hold it. Parked until parts are weighed.
               - A store in the base that lowers the head slowly helps only when the plug is pulled, not when the motor or its cable fails.
             - **The cameras are a good extra: slow down or stop when a hand comes near.** They don't count as the protection until it's shown that they see a finger behind and under the head, in the dark too, and that a hung program stops the motor.
@@ -1582,6 +1603,8 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 [31] Honcell 1S2P 3.2 V 4,000 mAh pack: <https://www.honcell.com/Public/Uploads/uploadfile/files/20240823/DATASHEETHCF18650ZC1S2P3.2V4000mAhPACK2024EDRE01.pdf>. Read in part.
 [36] Hohendorff and others, J. Biomech. 2011, abstract only: <https://wbldb.lievers.net/10023916.html>.
 [37] Behrens and others, Frontiers in Robotics and AI 2022, people of 16 to 67: <https://www.frontiersin.org/articles/10.3389/frobt.2021.667818/full>.
+[38] By search summary, sheet not opened: ADXRS642, <https://www.analog.com/en/products/adxrs642.html>.
+[39] Silicon Sensing CRM100/CRM200, flyer: 5 to 160 Hz, analogue output, both directions, 10 mm square: <https://sensorsandpower.angst-pfister.com/fileadmin/products/datasheets/191/CRM100-200_1640-21436-0008-E-1018.pdf>.
 [33] By search summary, sheets not opened: 450 °C in air, <https://blog.projectmaterials.com/quick-answers/gaskets-bolts/what-is-graphite-sheet-gasket/>; 370 °C for Flexicarb RGS3, <https://www.scribd.com/doc/300941648/Flexicarb-RGS3-Datasheet>.
 [34] By search summary: Trelleborg HMF60, mica on expanded stainless steel, <https://www.trelleborg.com/en/seals/products-and-solutions/flat-gaskets/hmf60-series>; Durlon HT1000, <https://gasketresources.com/durlon-ht1000-high-temperature-gasket/>.
 [35] <https://www.law.cornell.edu/cfr/text/49/173.185>, read 2026-12-22.
