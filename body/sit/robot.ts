@@ -6,7 +6,7 @@
 //   3. optional rise (start.rise) with nerv's current limits
 //   4. optional head stop during the rise (start.rise.stop): brake, back down the same path, power off again
 // Lengths in m, angles in rad inside, degrees in every input and result. x forward, y to the robot's left, z up.
-import { FIXED_ARM, SHAPE, mj, xml, table } from './sink.ts'
+import { FIXED_ARM, SHAPE, STEP_HEIGHT, mj, xml, table } from './sink.ts'
 
 const DEG = Math.PI / 180
 const OBJ = mj.mjtObj
@@ -41,7 +41,7 @@ const kindOf = (name) => {
 
 // ---- the stored movement down ----
 // Knee angles are evenly spread; hip and ankle follow so that the weight stays over the foot.
-const STOPS = { ankle: 45, knee: 124, hip: 99 }
+const STOPS = { ankle: 45, knee: 124, hip: +(process.env.HIP ?? 99) }
 const SQUAT_TIME = 2.8
 const BALANCE_FADES_FROM = 2.4
 const HOLD_AFTER_SQUAT = 0.4
@@ -190,6 +190,7 @@ export function buildRobot({ elbows = false } = {}) {
     inertia: [...model.body_inertia],
     torqueRange: [...model.actuator_forcerange],
     bias: [...model.actuator_biasprm],
+    jointRange: [...model.jnt_range],
   }
 }
 
@@ -545,6 +546,24 @@ export function run(robot, start) {
     return true
   }
 
+  // start.rests = { play: 2, opens: 1 }: grooves that hold a folded leg sideways and against twisting. Fully folded they leave "play" degrees
+  // each way, and "opens" degrees more for every degree the knee or hip is less folded, whichever is further from its stop.
+  const free = Object.fromEntries(['lroll', 'rroll', 'lyaw', 'ryaw'].map((n) => [n, [robot.jointRange[2 * joint(n)], robot.jointRange[2 * joint(n) + 1]]]))
+  const restsStep = () => {
+    const { play, opens = 1, waist } = start.rests
+    // waist: a catch at straight ahead, so many degrees wide, only while the motors are off
+    if (waist !== undefined) for (const k of [0, 1]) m.jnt_range[2 * joint('waist') + k] = powered || rising ? robot.jointRange[2 * joint('waist') + k] : (k ? 1 : -1) * waist * DEG
+    for (const side of ['l', 'r']) {
+      const kneeLeft = m.jnt_range[2 * joint(side + 'knee') + 1] - q[qAdr(side + 'knee')]
+      const hipLeft = q[qAdr(side + 'pitch')] - m.jnt_range[2 * joint(side + 'pitch')]
+      for (const [name, left] of [[side + 'roll', hipLeft], [side + 'yaw', kneeLeft]]) {
+        const room = play * DEG + opens * Math.max(0, left)
+        m.jnt_range[2 * joint(name)] = Math.max(free[name][0], -room)
+        m.jnt_range[2 * joint(name) + 1] = Math.min(free[name][1], room)
+      }
+    }
+  }
+
   // ---- the run ----
   const dt = 0.002
   const names = {
@@ -560,6 +579,7 @@ export function run(robot, start) {
   }
   const partOf = Object.fromEntries(Object.entries(names).map(([g, part]) => [geom(g), part]))
   const floor = geom('floor')
+  const ground = [floor, geom('step')]
   let last = 0
   for (let step = 0, t = 0; t < tEnd; step++, t = step * dt) {
     last = t
@@ -584,6 +604,7 @@ export function run(robot, start) {
     }
     if (start.push && pushStep(t)) break
     blockStep(t)
+    if (start.rests) restsStep()
     mj.mj_step(m, d)
 
     if (t >= tEnd - 5 && step % 25 === 0) {
@@ -598,7 +619,7 @@ export function run(robot, start) {
     if (!powered && !rising && step % 25 === 0 && SIDEWAYS.some((name) => Math.abs(q[qAdr(name)]) > 25 * DEG)) break
     if (step % 5 === 0) {
       for (const [a, b] of contacts(d)) {
-        const part = partOf[a === floor ? b : a]
+        const part = partOf[ground.includes(a) ? b : a]
         if (part) touched[part] ??= t
       }
       if (touched.head || touched.chest || touched.pelvis || rot[pelvisRot + 8] < 0.35) break
@@ -618,8 +639,8 @@ export function run(robot, start) {
       touching.arm++
       continue
     }
-    const onFloor = a === floor || b === floor
-    const part = a === floor ? b : a
+    const onFloor = ground.includes(a) || ground.includes(b)
+    const part = ground.includes(a) ? b : a
     if (onFloor && part === geom('lfoot')) touching.leftFoot++
     else if (onFloor && part === geom('rfoot')) touching.rightFoot++
     else touching.other++
@@ -670,6 +691,7 @@ function setModel(robot, start, joint, body) {
       m.body_ipos[3 * i + k] = robot.centre[3 * i + k]
     }
   }
+  for (const name of ['lroll', 'rroll', 'lyaw', 'ryaw', 'waist']) for (const k of [0, 1]) m.jnt_range[2 * joint(name) + k] = robot.jointRange[2 * joint(name) + k]
   const torso = body('torso')
   for (let k = 0; k < 3; k++) m.body_ipos[3 * torso + k] += start.com[k]
   // start.objects: kg in the left and right hand
@@ -727,7 +749,7 @@ function standUp(m, d, start, qAdr, geom, leftFoot, pelvisPos, elbows) {
       (m.opt.gravity[0] / GRAVITY) * (d.subtree_com[pelvisPos + 2] - d.xpos[leftFoot + 2])
     ahead += start.cx - real
   }
-  q[2] += 0.0385 - d.xpos[leftFoot + 2]
+  q[2] += STEP_HEIGHT + 0.0385 - d.xpos[leftFoot + 2]
   d.qvel[0] = start.vx
   d.qvel[1] = start.vy
   for (let i = 0; i < 40; i++) {

@@ -248,14 +248,20 @@ Script `frame_posts.ts`, nominal sizes, tolerances below. The side rails stay up
 
 **The arm's stop is smaller now (lymb, calculated, agreed on paper): two rings cut from steel plate, 107 mm across** instead of 130, about 22 mm in front of the motor's face and nothing behind it. The shoulder plate is flat, 4 mm. This replaces the 130 mm ring and the stepped plate above. The chest gets about 225 mm wide at the shoulders, and the shoulder line is 11 mm lower. The gap at the arm's knob is 14 mm, so it needs a soft edge.
 - **Two lugs,** upper back and lower front, each about 50 degrees from vertical, next to a post. One at a time: 1,300 N in the worst fall, 1,600 with one ring broken, 2,200 once if both are gone.
-- **All four posts in tempered steel,** 42CrMo4 or similar, about 900 MPa, **12 x 6 mm** (right front at y -59 to -65). lymb needs two M4 at each lug's post, so 8 mm is too narrow. With a 4.2 mm hole, 105 N.m of tilting on top and the neck plate at +110: about 410, 435 and 490 MPa for the three loads, factors 2.2, 2.1, 1.8. The hole's own stress peak isn't counted. The table above still has the older posts.
+- **All four posts in tempered steel,** 42CrMo4 or similar, about 900 MPa, **12 x 6 mm** (right front at y -59 to -65). lymb needs two M4 at each lug's post, so 8 mm is too narrow. With lymb's final screw positions, the lugs' twist, holes taken out and 105 N.m of tilting on top, neck plate at +110: back posts 434, 467 and 540 MPa for the three loads, **factors 2.1, 1.9, 1.7**, front posts 359, 373 and 418. The holes' own stress peak isn't counted. The back posts get a 4 mm hole for a pressed pin as well. The table above still has the older posts.
 - **Not calculated:** joint to the side rails, the rails, the shoulder plate itself.
 
 So nerv's board moves about 1 mm to the left, and lymb takes the plate's lower right corner back to the ring's edge.
 
 **Cross strip under the motors, 8 x 4 mm:** at the back it's free at z 215 to 227 and at 246 to 258. At the front only at 246 to 258, over nerv, with 2.6 mm to its upper plugs. That is too little with tolerances, so nerv's upper plugs or the strip have to move. Strength is fine: 41 MPa, and it buckles at 2,490 N with 1,310 on it.
 
+**Upper corners of the shoulder plates:** only 2.1 mm (back) and 2.8 (front) to the skin's outer face. So the skin gets about 3 mm more at the shoulder caps, not drawn. skul checks that against the head first: at its rear stop the head has 28.4 mm to the chest, and 27.8 are required.
+
 ## Room under the neck plate, for a RobStride turn motor
+**Deeper turn motor (skul, gryp):** the neck's base goes 24 mm deeper, to about 50 mm below the plate's top. Checked with gryp's outline in all directions up to 15.3 degrees of lean: **7.4 mm of least air to the shoulder motors at the catch ring,** 10.4 at the turn motor. 5 are needed: 3 in the worst position (hart) and 2 of tolerance. Holes 80 mm in the plate, 82 in the skin. The shoulder motors' shape is from the drawing, not measured. From the motor down to the pack 84 mm.
+
+**The plate must come off upward with the head off,** because gryp's catch only comes out together with it. Screws from above, the arms supported first. Not drawn.
+
 Script `neck_room.ts`, middle of the chest, nominal sizes. The stop rings sit outside the shoulder motors and take nothing away here.
 
 | | Plate +85 | Plate +110 |

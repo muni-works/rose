@@ -1,7 +1,7 @@
 // Does a sit hold with NO power and NO joint friction, by its end stops alone? Legs apart, both hips leaning on their outer stops.
 // node shape.ts <outer hip stop, deg> <hip stop> <knee stop> <ankle stop> '{"waist":0}'   BODY=narrow for the new body
 // Placed in the pose, let go, watched for 20 s. DO NOT MAKE anything from this.
-import { mj } from './sink.ts'
+import { mj, STEP_HEIGHT } from './sink.ts'
 import { build, foot } from './squat.ts'
 const D = Math.PI / 180, [th, h, k, a] = process.argv.slice(2, 6).map(Number), o = { waist: 0, yaw: 0, T: 20, fr: 0, ...JSON.parse(process.argv[6] ?? '{}') }
 const B = foot(build({ L: { hip: h, knee: k, ankle: a } }), .015, .010), m = B.m, O = mj.mjtObj, id = (t, n) => mj.mj_name2id(m, t.value ?? t, n)
@@ -22,9 +22,9 @@ const set = (lean, r) => { mj.mj_resetData(m, d); const p = d.qpos; p[2] = .6; p
 let lean = (h - k + a) * D, r = th * D
 for (let i = 0; i < 30; i++) { const e = set(lean, r), x = set(lean + 1e-4, r), y = set(lean, r + 1e-4), A = (x[0] - e[0]) / 1e-4, C = (y[0] - e[0]) / 1e-4, E = (x[1] - e[1]) / 1e-4, F = (y[1] - e[1]) / 1e-4, det = A * F - C * E; lean -= (F * e[0] - C * e[1]) / det; r -= (A * e[1] - E * e[0]) / det }
 set(lean, r); const lift = d.xpos[3 * ft + 2] - .038, z0 = d.xpos[pv + 2] - lift, com = [d.subtree_com[pv] - d.xpos[3 * ft], d.subtree_com[pv + 1]], wide = 2e3 * (Math.abs(d.xpos[3 * ft + 1]) + .034)
-console.log(`hips ${th} out, stops ${h}/${k}/${a}: trunk leans ${(lean / D).toFixed(0)}, ankle roll ${(r / D).toFixed(0)}, feet ${wide.toFixed(0)} mm across, pelvis ${(z0 * 1e3).toFixed(0)} mm high, weight ${(com[0] * 1e3).toFixed(0)} mm ahead of the ankle (toe 81, heel -50), feet turned ${(Math.atan2(d.xmat[9 * ft + 3], d.xmat[9 * ft]) / D).toFixed(0)}`)
+console.log(`hips ${th} out, stops ${h}/${k}/${a}: trunk leans ${(lean / D).toFixed(0)}, ankle roll ${(r / D).toFixed(0)}, feet ${wide.toFixed(0)} mm across, pelvis ${(z0 * 1e3).toFixed(0)} mm high, weight ${(com[0] * 1e3).toFixed(0)} mm ahead of the ankle (toe 81, heel -50), ankles at x ${(d.xpos[3 * ft] * 1e3).toFixed(0)} y ${(d.xpos[3 * ft + 1] * 1e3).toFixed(0)}, feet turned ${(Math.atan2(d.xmat[9 * ft + 3], d.xmat[9 * ft]) / D).toFixed(0)}`)
 const drop = (slope, dir, mu) => {
-  set(lean, r); d.qpos[2] -= lift - .0005; for (let i = 0; i < m.ngeom; i++) m.geom_friction[3 * i] = mu
+  set(lean, r); d.qpos[2] -= lift - .0005 - STEP_HEIGHT; for (let i = 0; i < m.ngeom; i++) m.geom_friction[3 * i] = mu
   m.opt.gravity[0] = 9.81 * Math.sin(slope * D) * Math.cos(dir * D); m.opt.gravity[1] = 9.81 * Math.sin(slope * D) * Math.sin(dir * D); m.opt.gravity[2] = -9.81 * Math.cos(slope * D)
   mj.mj_forward(m, d); const s0 = names.map((n) => d.qpos[q(n)]), N = Math.round(o.T / .001); let t = 0
   for (let i = 0; i < N; i++) { if (o.push) { const on = t > 3 && t < 4, b = 6 * id(O.mjOBJ_BODY, 'torso'); d.xfrc_applied[b] = on ? o.push * Math.cos((o.pdir ?? dir) * D) : 0; d.xfrc_applied[b + 1] = on ? o.push * Math.sin((o.pdir ?? dir) * D) : 0 } mj.mj_step(m, d); t = i * .001; if (d.xmat[pv * 3 + 8] < .5) break }

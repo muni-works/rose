@@ -7,6 +7,10 @@ const K={RS06:.377,RS02:.721,RS00:1.335},R=.82
 // BODY=narrow: box check of body/chest-plan/NARROW.md, shoulders 65 mm higher 383 mm across, neck 110 mm higher; above the lock 1.9 kg for safety (skul: head 1.5 at most, 1.16 expected; gryp: motor and lock 0.4). m and kg; the 0.35 kg more in the chest are a guess. The chest's weight rises 22 mm (hand estimate: battery, nerv and blowers stay down), its outer box by more
 export const SHAPE=process.env.BODY==='narrow'?{chestZ:.22,chestH:.135,chestM:5.18,chestMZ:+(process.env.CHESTMZ??.207),headZ:+(process.env.HEADZ??.426),headM:+(process.env.HEADM??1.9),armY:.148,armZ:.259,knobY:.11,knobZ:.271}:{chestZ:.185,chestH:.10,chestM:4.83,chestMZ:.185,headZ:.39,headM:1.5,armY:.125,armZ:.206,knobY:.12,knobZ:.206}
 const Q=SHAPE,rnd=x=>+x.toFixed(4);export const FIXED_ARM=s=>`<geom type="capsule" fromto="0 ${s*Q.armY} ${rnd(Q.armZ-.016)} 0 ${s*Q.armY} ${rnd(Q.armZ-.296)}" size=".03" mass="3.1" contype="0" conaffinity="0"/>`
+const block=process.env.STEP?.split(',').map(Number)
+// STEP="x,y,half length,half width,height" in m: a low block on the floor, for a threshold or a rug edge under one foot
+export const STEP=block?`<geom name="step" type="box" pos="${block[0]} ${block[1]} ${block[4]/2}" size="${block[2]} ${block[3]} ${block[4]/2}" contype="2" conaffinity="1" friction=".8 .01 .001"/>`:''
+export const STEP_HEIGHT=block?.[4]??0
 export const DEF={roll:12,pitch:8,yaw:5,knee:8,ank:5,waist:5,limp:'',mu:.8,arms:true,scale:1}
 export function xml(o){const c={...DEF,...o},leg=(s,n)=>{const L=c.limp===n?0:1
  const g=(t)=>`<geom contype="1" conaffinity="2" friction="${c.mu} .01 .001" rgba=".5 .5 .5 1" ${t}/>`
@@ -24,7 +28,7 @@ export function xml(o){const c={...DEF,...o},leg=(s,n)=>{const L=c.limp===n?0:1
  const cg=t=>`<geom contype="1" conaffinity="2" friction="${c.mu} .01 .001" ${t}/>`
  return `<mujoco><option timestep="${c.dt??.001}" integrator="implicitfast" gravity="0 0 -9.81"/><compiler angle="degree" autolimits="true"/>
  <default><joint damping=".05" armature=".01" solreflimit=".004 1"/><geom solref=".004 1" condim="4"/></default>
- <worldbody><geom name="floor" type="plane" size="5 5 .1" contype="2" conaffinity="1" friction="${c.mu} .01 .001"/>
+ <worldbody><geom name="floor" type="plane" size="5 5 .1" contype="2" conaffinity="1" friction="${c.mu} .01 .001"/>${STEP}
  <body name="pelvis" pos="0 0 .572"><freejoint name="root"/><inertial pos="-.005 0 -.005" mass="2.65" diaginertia=".012 .004 .012"/>
  ${cg('name="pelvis" type="box" pos="0 0 -.005" size=".044 .09 .068"')}
  <body name="torso" pos="0 0 0"><joint name="waist" axis="0 0 1" range="-90 90"/>

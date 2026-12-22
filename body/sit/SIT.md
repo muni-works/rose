@@ -27,6 +27,8 @@ So walking stays under an overhead support that can carry the whole robot, and n
 | Needs | **nerv's own tilt sensor,** for a small correction at the ankles |
 
 ### Holding without power and without friction (first result, sketch)
+> **It holds without power, but it is NOT safe to leave alone. A push of 20 N, a light push from a person, tips it forward or back on a 3 degree slope. A sitting robot is never left free.**
+
 **Required (coordinator, hart): the sit holds by its shape alone.** Joint friction changes with wear and warmth, so nothing may depend on it. The squat below doesn't meet that: forward and back it rests on end stops, sideways and against twisting only friction holds it.
 
 Script `shape.ts`, new narrow body, hip stop 95 degrees, **zero friction in every joint, motors off.** Placed in the pose and let go, watched for 8 to 12 s.
@@ -42,8 +44,28 @@ Script `shape.ts`, new narrow body, hip stop 95 degrees, **zero friction in ever
 
 - **How: shaped rests that only touch when the leg is folded.** The thigh settles into a groove at the pelvis, the calf into a groove at the thigh. The weight presses them in. Standing and walking they touch nothing. **Nothing is drawn, and the simulation only limits the joints, it doesn't contain the grooves.**
 - **They carry little at rest:** about 2 N.m sideways and 0.4 against twisting.
-- **Getting up again:** it's nearly today's end pose, and from that 18 of 20 got up under their own power. To be repeated with this one.
-- **Not shown yet:** arriving in the pose from a real sit with zero friction, tolerances of the grooves, fingers near them, wear.
+- **The waist needs a small catch as well,** about 3 degrees wide, that acts while the motors are off. Without it the trunk slowly turned, by up to 90 degrees, and 2 of the first 40 random starts fell.
+
+**A real sit with zero friction, then up again.** Script `norest.ts`: random starts, zero friction the whole time, the grooves close as the leg folds, 2 degrees of play, waist catch 3 degrees. The 105 starts of the tables below are running. From the first 22:
+- **21 sat, 1 fell back.** Cause not known yet. Inside the grooves the joints still settle by up to 0.5 degrees in 5 s, so the strict sitting rule further down calls half of them "still moving".
+- **All 21 stood up again under their own power,** at most 19 N.m at the knee and 18 A in all.
+
+**A block under the feet, zero friction, placed in the pose:** flat floor and 3 degrees of slope in four directions, five cases each.
+
+| | Stays up |
+|---|---|
+| 5 mm under the whole left foot or its toes | 5 of 5 each |
+| **5 mm under the left heel** | **4 of 5** |
+| 10 mm under the whole left foot or its toes | 3 of 5 each |
+| 10 mm under the left heel | 2 of 5 |
+| 10 mm under both feet's toes | 4 of 5 |
+
+**So a doorway threshold or a thick rug's edge is no place to sit down.**
+
+**Conditions for the drawing:**
+- **Fingers (coordinator):** a groove that closes as the leg folds is a trap, with the robot's weight behind it. The smallest opening over the whole travel counts, or it's covered.
+- **Worn or slightly bent parts, and a cable or cloth in the groove (hart):** it has to hold then too, or be noticed.
+- **Not shown yet:** the grooves' shape and tolerances, wear, a push after a real sit.
 
 ### What counts as sitting
 30 s after the power goes off (10 s in the power-cut table):
