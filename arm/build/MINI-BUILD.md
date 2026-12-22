@@ -19,7 +19,10 @@ rose's shoulder without the base (part 1).
 | **Sitting down with the arms further forward than 30°, or with anything in the hands** | the coordinator changes the rule ([MINI-POWER.md](MINI-POWER.md#when-the-robot-sits-down-at-once)) |
 | **J2 more than 5° inward** (toward the body) | never: at 10° the arm touches the cover of J1's spring. **Once J2's [own stop](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop) is fitted, the software limit is −4°** |
 | **An arm more than 60° outward (J2 below −60°), also not in the support** | the arm is strong enough for a limp fall from there ([what that costs](../study/mini-j1-stop/HIDDEN.md#what-a-stronger-arm-would-cost)). **Coordinator's rule for the first tests, 2026-12-22** |
-| **J1's plate, now 5 mm 6061-T6: not accepted** | the coordinator accepts rose's sums ([numbers](../study/mini-j1-stop/HIDDEN.md#roses-answers-on-paper-2026-12-22)) |
+| **An arm more than 40° outward while J2's soft part is missing, cracked or unchecked** | it's fitted and was checked before this session |
+| **The first bent arm on the robot** | it has passed the load test: 29 N·m, below |
+| **Any arm straight out sideways** | one milled part 4 has held 60 N·m three times ([why](../study/mini-j1-stop/HIDDEN.md#what-a-stronger-arm-would-cost)) |
+| **J1's plate in 5 mm 6061-T6: only accepted on paper** | rose has checked the frame behind it for 12 kN |
 
 ## 1. Parts
 All are 5052-H32 sheet except the flange. Masses are from the model with holes cut (C).
@@ -76,6 +79,11 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
    These are software limits, so a fault can still drive J1 higher. **Clamp a solid, padded block in its way at about +65°, to the bench and not to the arm.** It has to take a driven hit: 42 N·m at J1, about 170 N at 250 mm from its axis, with a safety factor of 2.
    **J2's motors also get a 2.5 rad/s limit,** set and read back the same way ([MINI-POWER.md](MINI-POWER.md)).
    **On the first RS02, measure the bearing play before the end stops are final:** clamp the body, push and pull with 20 N at 100 mm from the output face, and read a dial gauge there. More than about 0.5 mm in all (0.3°) uses up the stop's reserve; then stop and recalculate.
+   **Load test of the first bent arm, before it goes on the robot** (coordinator, 2026-12-22): 29 N·m, 1.25 times the most that a fall from 60° outward brings.
+   - Frame only, motors unpowered. Clamp both side plates of part 3 to the bench. J3 turned by 90°, elbow straight and blocked, so that part 4 is loaded sideways, its weak direction.
+   - Hang 8.1 kg (80 N) from the tool face, 361 mm from J2's axis. Lower it slowly, hold it for 1 minute, three times. Nobody under it, feet clear.
+   - Read a dial gauge at the tool before and after. **Pass: no more than 0.2 mm of lasting change after the second and third time,** no crack or dent at part 4's screw holes. The first time may settle the screws.
+   - By calculation part 4 bends at 31 to 37 N·m, ±20 %. **So the test itself may bend it.** Then that part is scrap and the 60° rule has to come down.
 1. On the bench: one part 3 onto the front of each J2 motor, centred on its ring, with 3 mm pins in the three plain holes.
 2. Bring the two halves together around J3 and screw both onto J3's front. J2's backs end up 2 mm apart.
 3. Spacer and part 4 onto J3's output, **before J4 goes on**.

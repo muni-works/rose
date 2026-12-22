@@ -91,7 +91,7 @@ At ±10 % stiffness, friction 0 to 0.15:
 - **Inward:** the steel sleeve inside the coil. It also keeps pieces off the cable.
 - **Toward the chest:** J1's plate. The cable slot passes under the coil, so it needs a cover a piece can't get through.
 - **Toward the arm:** nothing yet. Part 2's floor is too narrow. **It gets a round steel disc, about 96 mm across, that turns with the arm and carries the lug** (coordinator, 2026-12-22). It stays hidden inside the sleeve. Gap to the sleeve 1 mm all round, too small for the 6.5 × 8.7 mm wire. The six M4 output screws hold it.
-  - **Its thickness has to come out of the hub under it, not go on top.** Then the clamped length stays about 34 mm and M4×40 reach 5.8 mm into the 7 mm of thread. 2 mm on top would leave only 3.8 mm.
+  - **Its thickness has to come out of the hub under it, not go on top.** Then the clamped length stays about 34 mm (36 with the [5 mm plate](#roses-answers-on-paper-2026-12-22), which also needs longer screws). 2 mm on top would cost 2 mm of thread.
   - **Preload:** the long screws stretch about 76 µm at 4 kN, so one more joint that settles by 3 µm (guess) costs about 4 %. That's fine.
   - **Friction alone doesn't hold the lug's 40 N·m.** Six screws at 2.5 to 4 kN hold 27 to 43 N·m (friction 0.15, guess). So three 4 mm dowel pins go through part 2 and the disc, about 1.1 kN each. **The RS02's output already has the holes: three of 4.0 mm, 12 mm from the axis, 5.5 mm deep** (RobStride's drawing and STEP). Nothing in the motor gets drilled. About 4 × 40 mm. Measure the holes on the first motor. Accepted on paper (coordinator, 2026-12-22).
   - **Weight:** about 0.1 kg at 2 mm. That may not be in the 0.3 kg above.
@@ -168,7 +168,7 @@ Calculated with today's arm and 0.35 kg, worst of straight and loose elbow. **Th
 - **Take the steel spring** (accepted on paper by the coordinator, 2026-12-22). Its stiffness changes by only a few percent with temperature, it doesn't take a set if it isn't overstressed, and a second hit finds it as it was.
 - **It only just fits, on paper:** at 34 mm from J2's axis, one spring per side, 3.2 mm wire, 16 mm outside, 27 mm long, 620 N, about 850 MPa. It ends 1 mm inside the drum. Not checked against part 2's cheek or the cable.
 - **Urethane is the fallback, and only up to 60° outward.**
-- **The metal end keeps the arm off the cover even without the soft part, but it doesn't save the arm:** from about −45 to −55° on it bends. So the soft part is checked before each session. The metal end has to take about 0.95 kN per side.
+- **The metal end keeps the arm off the cover even without the soft part, but it doesn't save the arm:** from about −45 to −55° on it bends. So the soft part is checked before each session. **Without it no arm goes more than 40° outward** (coordinator, 2026-12-22). The metal end has to take about 0.95 kN per side.
 
 #### What a stronger arm would cost
 For a limp fall with 0.35 kg, soft stop in place. **Block-model sums, about ±20 %; the numbers still fall a little with a finer mesh.**
@@ -212,8 +212,18 @@ For a limp fall with 0.35 kg, soft stop in place. **Block-model sums, about ±20
 ## Rose's answers (on paper, 2026-12-22)
 - **Swing to −145°: clear of the robot itself,** elbow straight or bent 110° either way, with the chest Cam picked (E). Nearest: chest 34 mm, thighs and pelvis 86, head and neck 92. The shoulder joint keeps about 20 mm to the chest.
 - **Not released for use in the support.** The arm may touch the straps, and the lifting eyes aren't placed yet. The frame needs 0.8 m free on each side.
-- **Plate: 5 mm of 6061-T6 proposed.** It started as 4 mm. **The post needs a foot 30 mm long:** then the margin is 2.3 to 2.6, with slot and holes (rose, block model). With the bare 16 mm post it's only 1.3 to 1.4. **The foot fits only to one side** (by hand): 30 mm take 37° of the 45°, and on one side of the post the lower wire end swings by just above the plate. On the other side the wire end is higher, so the foot can go there if it stays under about 12 mm tall. It clears the lug, which turns further in. **So the plate becomes 5 mm** (rose, 2026-12-22): with the one-sided foot 2.9 at the post, 2.9 for the 12 kN hit, about 1.4 if both come at once. At 4 mm that would be about 1.0. Partly by hand, and the frame behind the plate isn't checked. It weighs about 25 g more per side (estimate). A 2 mm step takes the sideways hit, and the sleeve needs at least 6 screws, none across the slot. **Not accepted yet** (coordinator).
-- **The 5 mm plate takes 1 mm from the space over J1's screw heads:** about 2 mm stay free instead of 3, and tolerances could use all of that. The M4×40 then reach 4.8 mm into the thread. If it doesn't work out, the shoulder gets 1 mm longer.
+- **Plate: 5 mm of 6061-T6 proposed.** It started as 4 mm. **The post needs a foot 30 mm long:** then the margin is 2.3 to 2.6, with slot and holes (rose, block model). With the bare 16 mm post it's only 1.3 to 1.4. **The foot fits only to one side** (by hand): 30 mm take 37° of the 45°, and on one side of the post the lower wire end swings by just above the plate. On the other side the wire end is higher, so the foot can go there if it stays under about 12 mm tall. It clears the lug, which turns further in. **So the plate becomes 5 mm** (rose, 2026-12-22): with the one-sided foot 2.9 at the post, 2.9 for the 12 kN hit, about 1.4 if both come at once. At 4 mm that would be about 1.0. Partly by hand, and the frame behind the plate isn't checked. It weighs about 25 g more per side (estimate). A 2 mm step takes the sideways hit, and the sleeve needs at least 6 screws, none across the slot. **Accepted on paper** (coordinator, 2026-12-22). Open with rose: the frame behind it with 12 kN, and whether post load and hit can come at the same moment.
+- **The shoulder gets 1 mm longer because of it.** The tolerance sum (single values are estimates):
+
+| | free with 5 mm plate | all tolerances against us | left | with 1 mm more |
+|---|---:|---:|---:|---:|
+| J1's screw heads to J2's shell | 2.1 mm | 1.6 | 0.5 | 0.9 |
+| coil between plate and disc | 1.0 mm | 0.6, **and the coil grows 0.6 when it's wound up** | **−0.2, it jams** | 0.4 |
+
+  - Heads: hub 0.05, two floors 0.1 each, bend 0.38, holes 0.13, shell print 0.3, shell seat 0.3, bearing and sag 0.2.
+  - Coil: its own height 0.3, plate, disc and motor face 0.1 each.
+  - **So 0.6 mm go to the coil and 0.4 mm to the heads.** J2's axis moves out by 1 mm, the sleeve gets 1 mm longer.
+  - **The output screws become M4×45, shortened to 42 mm:** 6.2 mm of thread out of at least 7. M4×40 would reach only 4.2.
 - **Cable slot:** 12 mm wide, from 25 to 45 mm radius at +90°. The sleeve stands across it: no sleeve screw there, and the post at least 30° away. RobStride's STEP shows the motor's front face flat from 22.5 to 38.7 mm; check it on a real one.
 - **Sleeve: 102 mm is fine, and it's also the spring's cover.** Its wall and material are still open; 2 mm is a placeholder. Rose now plans aluminium.
 - **Chest up to 20 mm deeper** (10 front, 10 back): sleeve, J2 stop and cable slot don't change as long as J1's axis and plate stay where they are. They do, and the swing keeps its 34 mm to the chest, because the closest place is at its side (rose).

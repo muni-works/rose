@@ -103,6 +103,7 @@ For the controller, when the current has to come down or the arm is jammed (coor
    - **It must also work without the head,** so nerv has to notice it and act on its own.
    - **Why:** with one arm pressing on, at most 4 of 40 simulated runs ended sitting properly. With the arm limp at once, 28 to 36 did. **That isn't safe enough yet,** so rule 5 stays.
    - **How to notice it (proposed, not written or tested):** three readings in a row are each more than 5° behind the planned path, 20 to 30 ms at nerv's 100 Hz. For J1 swinging 90° in 1 s that takes about 60 to 110 ms in most of the swing, and up to 180 ms at the start. Then up to 7 ms until the stop is out to all motors of that arm (nerv, calculated). Add the time the motor needs to let go, which nobody has measured.
+   - **J2's two motors disagree during a sit: the same, the whole arm goes limp** (coordinator, 2026-12-22). Outside a sit see [below](#if-j2s-two-motors-disagree).
    - **It stays limp until a person enables the robot again.** nerv sends that arm no commands until then.
    - **It drops what it holds.** That is acceptable only because the hands are empty and nobody is within 1.5 m. So there are no handovers for now.
    - **Outside the sit a jammed arm holds where it is,** because a limp arm drops what it carries and falls.
@@ -134,9 +135,18 @@ For the controller, when the current has to come down or the arm is jammed (coor
 4. **A jammed arm stops pushing and only holds,** within 0.2 s.
 
 - **Worst case about 14 s** (estimate from the speed limits): 0.3 s until nerv notices, 10 s for the arms, 3.5 s of power for the sit.
-- **Current for both arms at 35 V:** 5.3 A on average while lowering, 10.6 A in peaks, 4.5 A holding, 15.4 A for a moment if both jam. The pack allows 26 A for that moment, and otherwise 23 A for 4 s, then 15 A, for the whole robot. **With the legs it fits, if the arms go down first and then the robot sits** (rose, 5 runs so far): up to 14.4 of 15 A while the arms come down. At 30 V it wouldn't fit in the worst case. **An arm jammed at full current while the legs sit down is too much, about 31 A,** so it has to be limp by then.
+- **Current for both arms at 35 V:** 5.3 A on average while lowering, 10.6 A in peaks, 4.5 A holding, 15.4 A for a moment if both jam. The pack allows 26 A for that moment, and otherwise 23 A for 4 s, then 15 A, for the whole robot. **With the legs it fits, if the arms go down first and then the robot sits** (rose, 5 runs so far): up to 14.4 of 15 A while the arms come down at 35 V. **At 32 V about 13 A,** because head and nerv take 54 W and not 4 A (nerv). Peaks of about 19 A for 0.3 s are still open with hart. Rose is redoing it with 40 runs. **An arm jammed at full current while the legs sit down is too much, about 31 A,** so it has to be limp by then.
 - **Without the head,** nerv can lower the arms along a stored path, but not put anything down.
 - **"Arm blocked, don't sit" only counts while the head is alive.** Once it's silent, the robot sits and a blocked arm goes limp.
+
+### If J2's two motors disagree
+**Decided (coordinator, 2026-12-22): outside a sit hold, report, and put the arm down as soon as that's safe.** The numbers are proposed by lymb and nerv, nothing is written or tested.
+- **From 1°** nerv reports it. **From 2°, three readings in a row,** it's a fault. Adjustable until the play is measured on the first arm.
+- **Hold for 2 s at most, then nerv lowers the arm by itself:** J1 to 0° at up to 1.5 rad/s, J4 straight, both J2 motors by the same amount from their own readings, at 0.3 rad/s to −10°. In mid-step it waits until both feet are down.
+- **If the difference grows past 3°,** J2 stops and holds, J1 goes on down.
+- **Holding like that is no heat problem:** at 60° outward with 0.35 kg each J2 motor carries about 2.8 N·m, about 6 W. A person should still come within 5 minutes.
+- **One motor clearly wrong** (its reading jumps while the other stays smooth): that one gets no torque, at once, and the other lowers the arm alone. It needs up to 5.6 N·m with 0.35 kg, of 6 allowed. Tight, but lowering needs less than holding. If it isn't clear which one is wrong, both hold.
+- Once the arm hangs: off, and no enable before a person has checked it.
 
 ### Keep clear: the arm is a hazard during this move
 **Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The circle moves with the robot. The same goes for an arm that is raised or propped up without power: it can still fall and swing.
