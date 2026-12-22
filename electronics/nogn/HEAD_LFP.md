@@ -152,15 +152,19 @@ With cells, nerv can't restart the head by cutting its 48 V any more. **`U36`, t
 
 ## If a cell vents (coordinator and skul, 2026-12-22; plan, nothing drawn)
 
-A cell that vents could have its gas drawn in by the fan. hart leads and looks for a way to notice it. Our part:
+A cell that vents could have its gas drawn in by the fan. hart leads (rose#221, section 7: gas in the tunnel over 90 °C, a cell over 75 °C, or two weak signs). Our part, **the line's levels not agreed yet:**
 
-- **One line from hart with three levels:** about 1 V all is well, over 2 V gas, under 0.3 V wire broken or pack dead. A pull-down here makes a broken wire read as broken.
+- **One more wire from hart with four levels:** under 0.45 V wire broken or pack dead, about 0.9 V all is well, about 2.0 V "maybe", 3.3 V gas. A pull-down here makes a broken wire read as broken.
+- **Why not "low stops the fan", as hart proposes:** an empty pack on the neck would then stand with the line low for good. Our fan timer cuts the power 40 to 51 s after the fan stops, so that head could never charge or run on the neck again.
+- **"Maybe": only the fan stops, for 30 s at most,** straight from the line, by a comparator on the fan's supply. Hart wants 60 s, but the same fan timer cuts before that. The Orin goes to its lowest mode without a restart meanwhile, by software. If it doesn't: both temperature cuts here and the module's own limits. How warm it gets in 30 s at 47 W isn't known, bench.
 - **Gas: one comparator pulls `RUN_OK` to ground.** That opens `U32` and drops `SYS_EN`: 48 V input, +5 V, fan and the whole module off together, within a few ms. So the Orin can't overheat without its fan. No Orin, no `U36` and no program in the path. **The fan's supply always has to hang on `SYS_EN`,** the planned 12 V one too. The fan still turns for a moment, bench.
-- **nerv takes the 48 V away:** the same signal pulls a seat line to ground through a 100 V FET. That needs no message and no new contact. nerv's window comparator already reads a line at 0 V as "no head" (nerv's netlist). Then port 5 is off within 3.3 ms and stays off until a person comes.
+- **nerv takes the 48 V away:** the same signal pulls a seat line to ground through a 100 V FET, driven from the latch chip's own supply, which outlasts the cut. That needs no message and no new contact. nerv can tell it apart: a lost head reads 3.3 V, this reads 0 V. A CAN message from `U37` would come too late, it loses its supply in the same moment. nerv's window comparator already reads a line at 0 V as "no head" (nerv's netlist). Then port 5 is off within 3.3 ms and stays off until a person comes.
 - **The pack has to open its own output (hart).** We can't switch the line between pack and board, our side only drops the loads behind it.
 - **A broken wire doesn't cut a running head,** else a loose plug makes a walking robot fall. At the start: the head doesn't switch on and says why. While running: no new step, sit, report. A second comparator reads that level, on `U36`'s pin 10, which gets free with USB-C charging.
 - **What it costs: the robot loses its head at once, also in mid-step.** ESTOP is then silent, so nerv does what it does for a dead head. A false alarm in a step can mean a fall, so hart's signal must not come from one noisy sample.
-- **Tested at every start:** hart sets each of the three levels once, before 48 V is released to the motors.
+- **What still holds charge afterwards [C]:** the 16 µF behind `U32`, 23 mJ at 54 V, some 100 µF on 12 and 5 V, about 20 mJ, amplifiers included. **That's enough to light gas if something shorts or a plug is pulled.** Nothing on the board opens a contact, but how fast they empty isn't worked out yet. The pack's leads stay live until hart opens at 0.5 s.
+- **No restart:** nerv holds port 5 off and hart's pack stays off, both until a person comes. `U36` has no supply then.
+- **Tested at every start:** hart sets each of the levels once, before 48 V is released to the motors.
 
 ## Switching the head fully off
 
