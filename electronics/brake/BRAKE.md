@@ -47,14 +47,14 @@ The film side is live at 50 V. For the mounting (rose):
 
 - fixed cover that can't be pushed onto the plate, about 20 mm to the chest's skin
 - **M2 screws must not stick out on the inside:** the rail is 3.2 mm thick, and the pack's plug sits about 1 mm behind it
-- the rail is frame metal, so the insulation of the plate has to hold the bus. TT gives 2.5 kV
+- the rail is frame metal, so the insulation of the plate has to hold the bus. TT's sheet: 2.5 kV, and still 1 kV after an overload has burned the film open
+- TT asks for a surface flat within 0.05 mm, finish below 6.3 um, and M2 at 0.6 Nm. Open for rose: whether the sheet metal is that flat, and whether a thread in 3.2 mm of 5052 takes 0.6 Nm
 
 ## Capacitors
 
 **Two Rubycon 100ZLH470MEFC16X31.5** (470 uF, 100 V) lying end to end, 940 uF, each at most 16.5 mm thick and 33.5 mm long. **rose: fits on paper** at x -54 to 22, 76 x 19 x 17 mm, not settled before it's in rose's drawing. Condition: capacitors clamped to the left rail, battery cable below clamped too.
 
 - Both lead ends face each other in the middle and leave toward the board: 9 mm for the leads of both. To be checked in the drawing.
-
 - Each has its own pair of wires. One open joint loses half the capacitance, and the self-test finds it.
 - **At most 100 nH from the board to each capacitor.** rose has about 30 mm of way, as a wide strip or tight pair: roughly 20 to 30 nH plus the capacitor's own (estimate). Between 100 and 150 nH the bus reached 62 V in one of about 340 sets.
 - They carry about 11 A of ripple together for 0.2 s. Rubycon allows 2.4 A each for good.
