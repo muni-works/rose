@@ -481,7 +481,7 @@ Agreed with the coordinator. None of it is written yet.
 
 **From Cam**
 - [ ] Which chest the mini gets
-- [ ] Brightness and look of the light, from a picture
+- [ ] Brightness and look of the light: Cam chooses from a picture. **Assumed until then:** one RGB LED as drawn (`D3`) behind a round, slightly domed 12 mm window above the button, about 10 mA per colour, fixed brightness. The window must be clearly visible in a lit room and not dazzle in a dark one. The resistors get their final values from a test with the real LED and window
 
 **Mine**
 - [x] Button type: C&K KSC2 with gold contacts, 3.5 N
