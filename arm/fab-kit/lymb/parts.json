@@ -9,6 +9,7 @@
    130.8
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, sits on the RS04 rear ring but its centre bore does not clear the Ø94 x 13.2 back cover (2026-12-22); see ../README.md",
    "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
   ]
  },
@@ -32,7 +33,9 @@
    124.0,
    124.0
   ],
-  "flags": []
+  "flags": [
+   "DO NOT MAKE, DXF included: design fault, sits on the RS04 rear ring but its centre bore does not clear the Ø94 x 13.2 back cover (2026-12-22); see ../README.md"
+  ]
  },
  {
   "part": "shoulder-neck",
@@ -57,6 +60,7 @@
    124.0
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, 8 output holes at 45°; the RS04 has 9x M5 and 3 raised Ø6 pins on a 30° grid (2026-12-22); see ../README.md",
    "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
   ]
  },
@@ -69,7 +73,9 @@
    124.0,
    130.8
   ],
-  "flags": []
+  "flags": [
+   "DO NOT MAKE, DXF included: design fault, sits on the RS04 rear ring but its centre bore does not clear the Ø94 x 13.2 back cover (2026-12-22); see ../README.md"
+  ]
  },
  {
   "part": "j4-wall",
@@ -105,6 +111,7 @@
    130.8
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, 8 output holes at 45°; the RS04 has 9x M5 and 3 raised Ø6 pins on a 30° grid (2026-12-22); see ../README.md",
    "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
   ]
  },
@@ -129,6 +136,7 @@
    89.3
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, bolts to 4x M4 on Ø52 in the RS02 back, which are the back cover screws, not mounting holes (2026-12-22); see ../README.md",
    "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
   ]
  },
@@ -234,6 +242,7 @@
    170.0
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, sits on the RS04 rear ring but its centre bore does not clear the Ø94 x 13.2 back cover (2026-12-22); see ../README.md",
    "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
   ],
   "base": true
@@ -248,6 +257,7 @@
    140.0
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, 8 output holes at 45°; the RS04 has 9x M5 and 3 raised Ø6 pins on a 30° grid (2026-12-22); see ../README.md",
    "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
   ],
   "base": true
@@ -262,6 +272,7 @@
    139.4
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, 8 output holes at 45°; the RS04 has 9x M5 and 3 raised Ø6 pins on a 30° grid (2026-12-22); see ../README.md",
    "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
   ],
   "base": true
@@ -289,7 +300,9 @@
    57.0,
    57.0
   ],
-  "flags": [],
+  "flags": [
+   "DO NOT MAKE, DXF included: design fault, 8 output holes at 45°; the RS04 has 9x M5 and 3 raised Ø6 pins on a 30° grid (2026-12-22); see ../README.md"
+  ],
   "base": true
  },
  {
