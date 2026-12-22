@@ -50,6 +50,10 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 |---|---|
 | +5V open or shorted to ground | light, sounder and **fan off.** nerv treats it as "panel lost" |
 | One GND open | not noticed, the other carries it |
+| 3.3 V regulator dead or its output shorted | light and sounder dark, no red flash. "Panel lost". Its own current limit, at most 150 mA, must leave the fan enough. Fan at full speed, if it does that with an open control wire |
+| 3.3 V too low | nerv reads it on the measuring chip's third input: below 3.0 V counts as "panel lost". Too low for the bus: also "panel lost" |
+| 3.3 V too high, at most the 5 V from nerv (regulator shorted through) | above 3.6 V counts as "panel lost", if nerv can still read it. On 5 V the chips may no longer understand nerv's bus: also "panel lost". The fan chip may be destroyed. **nerv's bus is safe:** the panel has no pull-ups, and nerv's buffer U57 works up to 5.5 V and survives 7 V, by TI's sheet |
+| Regulator's input shorted to ground | like +5V shorted |
 | SDA or SCL open, or shorted to each other or to ground | nerv lets go of the panel. Red flash, fan at full speed |
 | ARM_STAT or PANEL_INT open, or shorted to a neighbour | nothing |
 | BTN_PWR open | can't arm |
@@ -70,6 +74,7 @@ Agreed with the coordinator. None of it is written yet.
 - **Talk to the panel at least every 0.5 s.** After any gap, write all settings again and read them back. Turn on the fan chip's continuous watchdog.
 - **Arming:** refused if the panel doesn't answer. Ports turn on only after a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
 - **Panel lost** (no answer for 2 s) **or fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
+- **Read the panel's 3.3 V** at every round: below 3.0 V or above 3.6 V counts as "panel lost" (proposed).
 - **The temperature sensors alone must be able to trigger the sit.** Provisional, from rose, until a real fan has been measured in the chest. **Keep them easy to change:** the plate's 65 and 70 C may still go down.
 
 | Sensor | Arms down, warning | Controlled sit, 10 s later | Why |
@@ -106,7 +111,8 @@ Agreed with the coordinator. None of it is written yet.
 
 **Mine**
 - [ ] Button type
-- [ ] 3.3 V regulator. If it fails, panel and light go dark and nerv sees "panel lost"; the fan must still run at full speed
+- [ ] 3.3 V regulator with a current limit of at most 150 mA
+- [ ] The fan chip's highest supply voltage, and whether it pulls the bus or the fan's control wire down when it has no supply
 - [ ] Temperature sensor type, within 1 C with its lead and self-heating
 - [ ] Plug heights with cables plugged in, against the 8 mm
 - [ ] Limits of every chip against its sheet, and the two-fan chip's address if needed
