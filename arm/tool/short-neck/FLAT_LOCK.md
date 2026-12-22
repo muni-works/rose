@@ -133,7 +133,7 @@ Cam wants it, audit's limits are in `DECISIONS.md` (#261), the common design in 
 - **Broken spring:** at every start the head nods slowly near both ends. The motor's torque averaged over up and down then differs by about 0.11 Nm between the ends. A worn clutch doesn't show there but in the slip test.
 - **Why turning needs a clutch:** nogn's power limit doesn't hold back what's in the motor's capacitors. Without a clutch a finger would get about 49 to 54 N.
 - **On the robot** the nod's weakest clutch slips when the body leans about 17 degrees or at a sideways jolt of 0.3 g.
-- **Not checked:** room for the springs beside bearing and wire loop (15 mm), room for the turning clutch above the motor (perhaps 5 mm more height), every scatter.
+- **Not checked:** room for the springs beside bearing and wire loop (15 mm). Rough idea: the strips, each 8 x 0.5 x 95 mm, lie as a ring from r 14 to about r 18 around the bearing, so about 6 mm of width stay for the wire loop, room for the turning clutch above the motor (perhaps 5 mm more height), every scatter.
 
 ## Hard stops of the nod (audit, through rose)
 For the chin 12 mm longer that Cam chose. Not drawn: the nod joint is open until it's clear how the head may turn and nod by motor next to people.
@@ -142,7 +142,7 @@ For the chin 12 mm longer that Cam chose. Not drawn: the nod joint is open until
 - **Before people may get close to the head:** 17 down, 16 back. 20 and 19 may stay if a 40 mm block slides through freely at chin and back on the real parts, with the head pushed against the stop with 50 N.
 
 - **The nod's clutch slips on the robot** (allowed for the first robot, coordinator), so the head runs into its stops again and again. By hand, stop 25 mm from the axis, body leaning 27 degrees forward: 0.35 J at a jolt of 1 g for 0.2 s, 1.0 J at 3 g for 0.1 s. Bare steel would see about 45 and 79 Nm, with 1 mm of rubber 17 and 52.
-  - So the stops get buffers as wear parts, and stops and axle are made for 80 Nm. Whether lock and lip take 80 too isn't checked, they're calculated for about 70.
+  - So the stops get buffers as wear parts, and stops and axle are made for 80 Nm. The lock below is already calculated for 80, see "Strength in a hard fall": its two thin walls are still the weak spots.
   - The buffers start about 2 degrees earlier, so that the head stays within the angles above.
   - After a slip nothing moves by motor until the position is found again.
 
