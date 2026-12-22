@@ -81,7 +81,7 @@ For the controller, when the current has to come down or the arm is jammed (coor
 - **Clearance:** about 40 mm to rose's drawn body with the legs straight down, using a 100 to 110 mm thick round envelope for the arm and gripper. That model's chest is about to change, so check it again.
 - **Legs:** a leg rolled 15° outward still clears by about 22 mm. **At about 20° it touches.** Limit the hip roll, or move the arm further out.
 - **In rose's planned deep squat** (hips 98°, knees 123°, trunk leaning 19° forward) **use J2 = −45° instead, before a planned squat starts.** For a sit that starts at once, see below. At −20° the empty gripper ends about 46 mm above the floor and an object sticking out 50 mm just touches it. At −45° it's about 111 and 73 mm. Each J2 motor then needs about 2 N·m, within its holding limit.
-- **If the arm loses power in the squat, it may touch the floor.** Rose's simulations show it too. Nothing may rely on a gap there.
+- **If the arm loses power in the squat, it may touch the floor.** Rose is redoing the simulations of this. Nothing may rely on a gap there.
 - **If the new shoulder isn't tilted,** the same angles put the arm 20° out. It still clears by about 44 mm, and each J2 motor needs about 1.1 N·m.
 - **Don't use J2 = 0°.** With the tilted shoulder it swings the hand into the hip.
 - **The way there isn't checked.** Move J2 outward first, then lower J1, then straighten J3 and J4. An arm bent across the chest can still hit the body.
@@ -107,6 +107,7 @@ For the controller, when the current has to come down or the arm is jammed (coor
 | J2 and J4 in 1 s, J1 starting 0.5 s after them | 3 | 6 |
 
 - **If the limits have been lowered, start J1 0.5 s after J2 and J4 (proposed).** Otherwise J1 swings the forearm into the thigh before J2 has moved it out of the way. Rose has to check that the robot still doesn't tip.
+  - **Early warning from rose (2026-12-22, only 4 runs): 2 fell backward.** The arms started straight forward with 0.35 kg in each hand. The robot leans back to balance them, so it's too far back once they drop. That pose may end up on the list to avoid.
 - **Elbow bent straight forward or outward:** always cleared, if the arm moves.
 - **Torque, rough estimate with 0.35 kg:** 1 s needs up to 3.8 N·m at each J2 motor and 3.4 at J4, inside the holding limits. 0.6 s needs up to 5 and 4.5, so it only works at the normal limits.
 
@@ -134,7 +135,8 @@ Also avoid a straight arm with J1 near 20° and J2 at 0° or further in. All the
 **Not checked:** elbows bent more than 90°, the arms against each other, an arm holding on to something, a fall or tipping trunk, sag under load, the head, the new chest as it will really be drawn. Rose has no list of usual working poses yet, so this is a scan, not the real ones.
 
 ## Heat: how long J1 can hold the arm out
-**An RS02 at J1 can't hold the arm straight out with 0.35 kg (6.3 N·m) for long.** RobStride rates it at 6 N·m stalled, on a 260 × 280 mm plate in 25 °C air. Rose expects J1's mount to reach about 85 °C with both arms out for long (±50 %).
+**An RS02 at J1 can't hold the arm straight out with 0.35 kg (6.3 N·m) for long.** RobStride rates it at 6 N·m stalled, on a 260 × 280 mm plate in 25 °C air. Rose first expected J1's mount to reach about 85 °C with both arms out for long (±50 %).
+**Newer rough figures from rose,** with a fan, a 35 °C room and 0.35 kg in each hand: about **92 °C with RS02s and 57 °C with RS03s**.
 
 Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measured:**
 
