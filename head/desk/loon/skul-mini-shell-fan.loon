@@ -8,14 +8,14 @@
 
 [material "pc" 0.86 0.86 0.84 0.0 0.5]
 
-[let SX -59.0] [let SY 17.0]                          ; the fan holder's two screws
+[let SX -57.1] [let SY 17.0]                          ; the fan holder's two screws
 [let SEAT 58.0]                                       ; top of the ledges
 
 ; ---- two ledges, 45 degrees underneath so they print without supports ----
 [let ledge [fn [s]
-  [let far [fn [z] [- [reach -55.0 [* SY s] z -1.0 0.0] BITE]]]
+  [let far [fn [z] [- [reach -53.6 [* SY s] z -1.0 0.0] BITE]]]
   [let low [far 48.0]]
-  [web #[-55.0 [* SY s]] -1.0 0.0 4.5 #[0.0 55.5 low [- 55.5 low] [far 57.5] SEAT 0.0 SEAT]]]]
+  [web #[-53.6 [* SY s]] -1.0 0.0 4.5 #[0.0 55.5 low [- 55.5 low] [far 57.5] SEAT 0.0 SEAT]]]]
 
 ; ---- base, front: posts from z 44, tied to the wall ----
 [let front [fn [s]
@@ -32,7 +32,7 @@
 [let cut-each [fn [tools part] [fold part [fn [acc t] [difference t acc]] tools]]]
 [let hollow [cut-each #[[ledge -1.0] [ledge 1.0] [front -1.0] [front 1.0] [rear -1.0] [rear 1.0]] cavity]]
 
-[let screw [fn [s] [union [translate SX [* SY s] 40.0 [cylinder 1.7 30.0]] [translate SX [* SY s] 40.0 [cylinder 3.2 15.0]]]]]   ; head sits at z 55
+[let screw [fn [s] [union [translate SX [* SY s] 40.0 [cylinder 1.7 30.0]] [translate SX [* SY s] 43.0 [cylinder 3.0 12.0]]]]]   ; head sits at z 55. The recess stays inside the shell: at y 17 the outside is at x -61.8 at z 43
 [let pilot [fn [x y] [translate x y 43.0 [cylinder 1.3 11.0]]]]
 [let drills #[[screw -1.0] [screw 1.0] [pilot 28.7 -29.5] [pilot 28.7 29.5] [pilot -55.7 -9.0] [pilot -55.7 9.0]]]
 [let skul-mini-shell-fan [difference holes [cut-each drills [difference pilots [difference ears [difference hollow egg]]]]]]

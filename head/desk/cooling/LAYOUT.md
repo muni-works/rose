@@ -179,8 +179,8 @@ nogn's parts don't fit on 85 x 56 mm. Checked with plain boxes against the numbe
 - **Still air in both spots:** about 40 C above the air around it per watt (hand estimate). So at most 0.7 W, and only cool parts move. Converters and the 48 V switch stay in the airflow.
 - **No metal path** for 2 to 3 W: spine and shell are plastic, the yaw motor belongs to the robot's frame and sits beside the hottest cells, and a strip over the pack would block it.
 - **No extra heat:** the 33 W in the sum are 15 for the module and 18 for everything else. nogn's 15 W, converters included, fit in there. Every watt on top warms the air at the fan by about 1 C.
-- **Cable to the main board:** over the pack, then it must be unplugged before the pack comes out, and the head must not start without it. Or as one flat layer, 1.4 mm thick, around the outside of the battery leg on the -y side: goes in with 0.5 mm to spare, which is too tight so far.
-- **The neck wires have the same problem today:** they cross above the battery leg, so the pack can't lift off until they are unhooked and folded aside.
+- **Cable to the main board, chosen:** one flat flex cable, 21 x 0.3 mm, around the outside of the -y battery leg with 0.5 mm of air to the pack, top edge at z 118.5 at most. It stays plugged in when the pack is changed, and needs clips. 1.0 mm to spare on the way in, before print tolerance; 1.0 after it is the aim. The second board carries monitoring, CAN and Ethernet, 0.4 W, 0.6 at worst.
+- **The 48 V neck wires still cross above the battery leg,** so they must be unhooked and folded aside before the pack lifts off. They can be live. To be drawn: a hook, a tough sleeve, and a pack holder that doesn't close while a wire lies underneath.
 
 ## Insulated from the robot's frame
 
@@ -260,6 +260,15 @@ The one-piece base can't come off over gryp's ball (r 35, hole r 31.5), so it ge
 - **Joining:** below the shell, between 12.0 mm down (front posts) and 13.6 mm down (gryp's worst case), with a straight sideways push. Then up as one. Needs a stop or mark at 13 mm.
 - **Coil clamp** on the spine, not on the base: an arm down from the spine's lower ring, at most to r 31. gryp's bundle: four strips on edge, 1.2 thick, 4.6 high, r 27.9 to 29.1, z 33.1 to 37.7. I asked for the end on the -y side at the wire guide instead of the back. Open: the strips have to turn upwards across their wide side.
 - **Coil end, gryp's new leg** (sketch): at x 4 to 8.6 straight up to about z 38.5, outwards under the yaw motor, then up at y -30.7 to -31.9. Clamp on the leg at z 33 to 37, from above. The spine's lower ring needs a notch at x 3 to 9.6. The neck plug may move onto gryp's board, -y first, the old battery plug space on +y as fallback; nogn is asked. Keep both spaces free.
+
+**Final trial files, `skul-mini-base-halves.loon` and `skul-mini-shell-fan.loon`** (replaces the values above for the halves):
+
+- Each half has three screws: front, outer rear (shared with the spine) and **a second one at the rear, x -55.7, y +-9.0**, into a post of its own in the shell. So a single lost screw doesn't matter.
+- Counted in the exported files (`holes.rs`): 28 slots with 923 mm2, 6 screw holes of 3.4 mm, one neck hole of 63 mm. Both halves closed, one body each.
+- Free after a drop of 12.0 mm. Neck wires 2.0 mm away from the base (`wiremesh.rs`). Fan and holder go in alone first, with only 0.3 mm in the last step.
+- Ridges 1.5 mm high for the dust foam, on the two ties and at the rear.
+- **Outside against the approved files (`outside.rs`):** closed skin within 0.1 mm. More only at faults in the old files: a step of up to 0.5 mm at the chin's lower edge, and the old back plate sticking 1 to 3 mm out through the cap at the rear corners. Beside the outer rear screws the base is cut differently, 6 mm deep, 5 mm2 each. The small round holes have the shape from #62.
+- Head around the neck's axis: 0.0021 kg m2 at 1.39 kg, the balance point 14 mm behind it (`spin.rs`). Lowest point inside r 44 round the neck at 38 degrees down: 4.3 mm above the tilt axis (`neckring.rs`). rose relies on the underside at z 33: tell rose before it ever comes lower.
 
 ## Opening the mini, with the rear screws shared
 

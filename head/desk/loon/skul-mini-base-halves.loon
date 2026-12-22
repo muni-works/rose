@@ -1,0 +1,98 @@
+; skul-mini-base-halves.loon -- TRIAL, not approved, do not print. The mini base in two halves, held by six M3 screws, two of them shared with the spine.
+; PRINT DIRECTION: flat on z = 33, ribs and posts up, layers parallel to the plate. Don't print it standing: bending would then pull the layers apart.
+; TRIAL on claude/skul-cooling: rear screws shared with the spine, slots and deep bars for air and stiffness (cooling/basefem.rs). See ../cooling/LAYOUT.md.
+; TWO HALVES, split at y = 0, because a closed ring can't come off over the neck's ball. Tongue on the +y half, groove in the -y half, closed by a straight sideways push.
+; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). Prints flat on z = 33, posts up. Goes straight up into the shell.
+; The shell with the matching posts is skul-mini-shell-fan.loon. Its front posts and rear posts are drawn there, not here.
+
+[use skul-lib [sq oval map-xy flat post web union-all]]
+[use skul-mini-egg [Z_FLAT egg lining-from outline reach]]
+[use skul-mini-shell [OPENING SPINE_BOSSES bare-with holes BITE]]
+
+[material "pla" 0.86 0.86 0.84 0.0 0.5]
+
+[let GAP 0.25]            ; clearance per side to the shell
+[let TOP 36.0]            ; plate is 3 thick, z 33 to 36
+[let FRONT_BOSSES #[#[28.7 -29.5 44.0] #[28.7 29.5 44.0]]]   ; 2 lower than before, so a half clears the shell after 12 mm of drop
+
+
+; ---- the opening, pulled in by GAP on every side (counterclockwise polygon) ----
+[let pt [fn [i] [let k [% [+ i 17] 17]] #[[nth OPENING [* 2 k]] [nth OPENING [+ 1 [* 2 k]]]]]]
+[let edge-line [fn [i]                                     ; inward normal and offset of edge i -> i+1
+  [let a [pt i]] [let b [pt [+ i 1]]]
+  [let ex [- [nth b 0] [nth a 0]]] [let ey [- [nth b 1] [nth a 1]]] [let l [sqrt [+ [sq ex] [sq ey]]]]
+  [let nx [/ [- 0.0 ey] l]] [let ny [/ ex l]]
+  #[nx ny [+ GAP [* nx [nth a 0]] [* ny [nth a 1]]]]]]
+[let opening-in [flatten [map [fn [i]
+  [let p [edge-line [- i 1]]] [let q [edge-line i]]
+  [let d [- [* [nth p 0] [nth q 1]] [* [nth p 1] [nth q 0]]]]
+  #[[/ [- [* [nth p 2] [nth q 1]] [* [nth p 1] [nth q 2]]] d]
+    [/ [- [* [nth p 0] [nth q 2]] [* [nth p 2] [nth q 0]]] d]]] [range 0 17]]]]
+; the lining's outline at the base, pulled in by d (toward x = -10)
+[let inset [fn [d] [map-xy [fn [x y]
+  [let lx [+ -14.0 [* 0.96 [+ x 14.0]]]] [let ly [* 0.955 y]] [let l [sqrt [+ [sq [+ lx 10.0]] [sq ly]]]]
+  [let s [/ [- l d] l]] #[[+ -10.0 [* s [+ lx 10.0]]] [* s ly]]] [outline 33.001]]]]
+[let floor-in [inset [+ GAP 0.05]]]
+
+; ---- the part ----
+[let up [fn [z h xy] [extrude 0.0 0.0 h [flat z xy]]]]
+[let ring [fn [r] [map-xy [fn [x y] #[[+ 4.0 x] y]] [oval r r 120]]]]   ; circle about the neck axis
+[let above-plate [intersection [translate -100.0 -100.0 TOP [cube 200.0 200.0 60.0]] [lining-from 28.0]]]
+[let REAR #[#[-42.4 -31.0] #[-42.4 31.0]]]   ; the spine's rear screws: the spine's ear (z 40 to 44) sits between post and shell
+[let SCREWS [concat REAR FRONT_BOSSES]]
+[let post-to [fn [top] [fn [b] [translate [nth b 0] [nth b 1] 34.0 [cylinder 4.5 [- top 34.0]]]]]]
+[let REAR2 #[#[-55.7 -9.0] #[-55.7 9.0]]]   ; second rear screw of each half, so one lost screw doesn't matter. Boss in the shell, r 3.2 from z 44
+[let post2 [fn [b] [translate [nth b 0] [nth b 1] 34.0 [cylinder 3.4 9.9]]]]
+[let posts [union-all [concat [map [post-to 39.9] REAR] [map [post-to 43.9] FRONT_BOSSES]]]]
+; ---- air slots: 3.5 wide, at most 14 long, 7 deep (z 33 to 40), between bars 1.5 wide, 5.2 wide at the seam. The bars are the ribs.
+; 14 long: a coin (16 mm or more) can't pass edge-on. Boxes from cooling/basefem.rs (rows): x, y, length; the same on both sides.
+[let SLOTS #[#[-53.0 2.6 9.0] #[-42.5 2.6 11.5] #[-51.2 7.6 7.2] #[-42.5 7.6 12.3] #[-51.4 12.6 7.4] #[-42.5 12.6 13.8]
+  #[-49.0 17.6 5.0] #[-42.5 17.6 14.0] #[-40.3 22.6 11.8] #[-27.0 22.6 4.2] #[-37.0 27.6 8.5] #[-27.0 27.6 9.4] #[-32.3 32.6 3.8] #[-27.0 32.6 14.0]]]
+[let air [union-all [flatten [map [fn [s] #[[translate [nth s 0] [nth s 1] 30.0 [cube [nth s 2] 3.5 12.0]]
+  [translate [nth s 0] [- -3.5 [nth s 1]] 30.0 [cube [nth s 2] 3.5 12.0]]]] SLOTS]]]]
+[let slab [fn [x0 x1 y0 y1 z0 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+; plate and ribs are one block, z 33 to 44, with pockets cut out. Separate ribs that share faces don't give a closed mesh.
+; what stays: bars to z 39.8, a rib 2 wide along the edge beside the plugs (z 44), solid corners to z 39 under the spine's front ears.
+[let block [difference [slab -70.0 -7.5 -60.0 60.0 39.8 60.0] [difference [slab 13.0 60.0 -60.0 60.0 39.0 60.0]
+  [difference [up TOP 20.0 [ring 33.5]]   ; not 33.0: the bevel ends there, and a cut that only grazes breaks the mesh
+    [difference [slab 20.0 60.0 -13.4 13.4 TOP 60.0]
+      [difference [intersection [slab -10.0 13.2 -60.0 60.0 TOP 58.0] [up 34.0 20.0 [inset 2.3]]] [up Z_FLAT 11.0 floor-in]]]]]]]
+; M3 x 12: head sits 9 up inside the post, 8 of thread in the shell
+; every cut is made on its own, one after the other. Tools joined from pieces that share a face, and edges that miss each other by a hair, don't give a closed mesh.
+[let cut-screws [fn [part] [fold part [fn [acc b]
+  [difference [translate [nth b 0] [nth b 1] 29.0 [cylinder 3.2 [if [< [nth b 0] 0.0] 7.0 11.0]]]
+    [difference [translate [nth b 0] [nth b 1] 30.0 [cylinder 1.7 20.0]] acc]]] SCREWS]]]
+[let cut-screws2 [fn [part] [fold part [fn [acc b]
+  [difference [translate [nth b 0] [nth b 1] 29.0 [cylinder 3.0 7.3]]
+    [difference [translate [nth b 0] [nth b 1] 30.2 [cylinder 1.7 20.0]] acc]]] REAR2]]]
+; ridges for the dust foam: they lift it 1.5 off the bars, so air spreads under it. Each stands inside a tie.
+[let ridges [union-all #[[slab -43.9 -42.6 -24.3 24.3 38.0 41.3] [slab -28.4 -27.1 -23.7 23.7 38.1 41.3]
+  [slab -56.6 -55.2 14.4 21.4 38.2 41.3] [slab -56.6 -55.2 -21.4 -14.4 38.2 41.3]]]]
+[let cut-neck [fn [part] [difference [loft #[[flat 33.5 [ring 30.5]] [flat 36.1 [ring 33.1]]]]   ; top edge bevelled 1.5 for the wires; starts inside the hole so it crosses the wall
+  [difference [up 27.0 40.0 [ring 31.5]] part]]]]
+; slots where the shell's spine gussets reach the base
+[let slot [fn [b dx dy half]
+  [let bot [- [reach [nth b 0] [nth b 1] 33.5 dx dy] BITE]]
+  [let s0 [- [* bot [/ [- 45.0 [+ TOP 0.4]] 12.0]] 0.4]]
+  [web b dx dy [+ half 0.35] #[s0 27.0 40.0 27.0 40.0 37.0 s0 37.0]]]]
+[let cut-slots [fn [part] [fold part [fn [acc b]
+  [let sy [if [> [nth b 1] 0.0] 1.0 -1.0]] [let sx [if [> [nth b 0] 0.0] 0.55 -0.55]]
+  [let l [sqrt [+ [sq sx] [sq 0.835]]]]
+  [difference [slot b [/ sx l] [/ [* 0.835 sy] l] 1.8] [difference [slot b 0.0 sy 2.2] acc]]] SPINE_BOSSES]]]
+; front: relief for the chin stop, and a notch for the toe of the speaker ramp
+[let cut-chin [fn [part] [difference [translate 39.0 -13.2 34.5 [cube 12.0 26.4 8.0]]   ; 16.6 wide, not 16: a corner of the rim lies at y 7.998
+  [difference [translate 37.5 -8.3 27.0 [cube 13.5 16.6 17.0]] part]]]]
+; the curved rim first, on its own: only there the egg and the lining matter. Then the flat block, ridges and posts, then the cuts one by one.
+[let rim [intersection egg [difference above-plate [up 28.0 32.0 opening-in]]]]
+[let solid [union [union [post2 [nth REAR2 0]] [post2 [nth REAR2 1]]] [union posts [union ridges [union block rim]]]]]
+[let cut-air [fn [part] [fold part [fn [acc s] [difference [translate [nth s 0] [- -3.5 [nth s 1]] 30.0 [cube [nth s 2] 3.5 12.0]]
+  [difference [translate [nth s 0] [nth s 1] 30.0 [cube [nth s 2] 3.5 12.0]] acc]]] SLOTS]]]
+; the seam is cut first, 0.2 wide in total, so each half only carries its own cuts
+[let make [fn [part] [cut-air [cut-slots [cut-chin [cut-neck [cut-screws2 [cut-screws part]]]]]]]]
+[let whole [make solid]]
+; ---- the halves. Tongue 2.0 high and 1.9 deep, groove 0.2 bigger all round
+[let half-plus [union [slab -55.0 -30.0 -1.9 1.5 35.4 37.4] [make [difference [slab -100.0 100.0 -100.0 0.1 0.0 100.0] solid]]]]
+[let half-minus [difference [slab -55.2 -29.8 -2.2 5.0 35.2 37.6] [make [difference [slab -100.0 100.0 -0.1 100.0 0.0 100.0] solid]]]]
+
+; one half per export: half-plus or half-minus
+[root half-plus "pc"]
