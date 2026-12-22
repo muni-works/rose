@@ -1175,3 +1175,15 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - Nod 20 down: sideways gap 2.4 (lymb curve 1.3), touches at 22. Tips at 23.1 N, light head, worst lean.
 - **gryp on the long curve: fine, but the foot back to 75 across.** At 77 only 0.15 mm to the skin's 84 hole in a hard fall, at 75 1.2. New lower end: 22 : 37.5, 24.5 : 36.6, 27.5 : 35.1 (not slimmer there, plug), rest as above. At least 26.5 from 50 to 57 for the slide ring. Cam's picture still has 77, too little to see.
 - **Soft ring in the chest's skin: works for gryp,** may not press on the foot, with an opening for the latch's tab (12 wide, r 38.5 to 41.5, back right). On the desk the tab comes up in the disc right beside the foot.
+
+**Cam, 22 December: "1 is best, but i don't love any of them - doesn't look like a proportional neck".** So no black joint. Head by its model: 106 wide, 126 deep, 121 tall. Two fuller necks shown to Cam next to 1, same height (57 showing), looks only:
+
+| | 1 | 3 Fuller | 4 Full |
+|---|---:|---:|---:|
+| Neck sideways / front to back | 53 / 53 | 66 / 58 | 72 / 62 |
+| Part of the head's width | 50 % | 62 % | 68 % |
+| Joint under the head, wide | 48 | 61 | 67 |
+| Sideways gap at 20 down | 2.4 | 1.2 | 1.2 |
+
+- Foot 75 for all. Not checked for 3 and 4: clutch, bearing and wire loop beside the wider joint (gryp).
+- skul's view: 3 for the front, but the bare joint and the flat underside still make the neck look long. Next idea for Cam: the head's lower edge comes down over the joint. Changes the head and needs audit's look at the gap inside.
