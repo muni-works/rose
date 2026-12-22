@@ -95,7 +95,9 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
     | head still | 54 to 72 C | 50 to 63 C | 45 to 58 C |
     | head moving, 0.35 kg in each hand 1 minute out, 4 down | 72 to 107 C | 64 to 90 C | 59 to 85 C |
 
-    So 75 C holds while walking with 3 CFM, but not surely with repeated arm work. The measured motor temperature has to limit that.
+    So 75 C holds while walking with 3 CFM, but not surely with repeated arm work.
+  - **Arm time is limited by the neck's tilt motor too, not only by the arm motors** (gryp's proposal): arms down once it reads 80 C at rest or 85 C while the head moves. It reads roughly 5 C more than the plate when the head is still. To be checked on the bench.
+  - **After sitting down because both blowers are dead:** the leg motors are off, so the chest settles at roughly 50 C in a 30 C room and 55 in a 35 C room, not at 87, which is the figure for walking on. Both neck motors go off within a few minutes too: the friction ring holds the nod, and the turn stays put at a small lean (gryp). nerv has been asked.
   - **Flaps, to be tried on the bench:** one thin flexible strip per outlet, fixed at its upper edge, each on its own, so one that sticks doesn't block the other. If they stick or rattle, leave them out.
   - **Outlet 28 cm2 instead of 14** (half of it free) if the shell allows: about 5 % more flow for the quiet pair, 5 to 7 % for the strong one. The rest is limited by the blower itself.
 
