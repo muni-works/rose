@@ -3,8 +3,8 @@
 //! Cell resistance: hart, 2026-12-22 (new: read off Molicel's curves; aged: x1.5, a guess). Rest-voltage curve: a typical NCA cell, a guess.
 
 const CUT: f64 = 2.985; // V, any cell, for 1 s (hart's pack)
-const STEP_W: f64 = 41.7; // worst case, 15 W mode
-const I_STEP: f64 = STEP_W / (3.0 * CUT); // 4.66 A
+const STEP_W: f64 = 47.0; // worst case for the mini (skul, through hart)
+const I_STEP: f64 = STEP_W / (3.0 * CUT); // 5.25 A
 const RESERVE: f64 = 0.10; // V per cell on top of the cut after a step
 const CAP_AH: f64 = 2.7;
 const STOP_S: f64 = 80.0; // sit, shut down, spare

@@ -572,13 +572,19 @@
 [r "R894" "220k" "VSYS_OR" "SYS_PU_G"]
 [r "R895" "100k" "SYS_PU_G" "SYS_PU_D"]
 [part "Q41" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_OK" "2" "GND" "3" "SYS_PU_D"]]
-;; Fan timer (SAFETY_LATCH.md), from +5V, so it only runs while the module can. Each fan pulse resets U29; without pulses Q14 goes high
-;; after 8192 clocks: 43 s, 40.3-50.8 s. A tach stuck high or low gives no pulse. 0.13-0.25 s later Q42 cuts SYS_EN.
+;; Fan timer (SAFETY_LATCH.md), from +5V, so it only runs while the module can. A blocked fan twitches, so single pulses must not count:
+;; each pulse puts a little charge on C900 (C896, D26), R897 drains it, and U31 holds U29 in reset only above 1.25 V, a steady 26-38 Hz or more.
+;; Under that, Q14 goes high after 8192 clocks: 43 s, 40.3-50.8 s, plus up to 3 s for C900. 0.13-0.25 s later Q42 cuts SYS_EN. tools/fan_timer_model.rs
 [part "Q43" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "FAN_TACH" "2" "GND" "3" "TACH_INV"]]
 [r "R896" "10k" "+5V" "TACH_INV"]
-[c "C896" "10n" "TACH_INV" "TACH_AC"]
-[r "R897" "10k" "TACH_AC" "FAN_MR"]
-[r "R898" "47k" "FAN_MR" "GND"]
+[cfp "C896" "12n C0G 5%" C0603 "TACH_INV" "TACH_AC"]
+[part "D26" "Diode:BAT54S" "BAT54S" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "TACH_DC" "3" "TACH_AC"]]
+[r "R897" "1M 1%" "TACH_DC" "GND"]
+[cfp "C900" "1.5u 16V X7R" C0603 "TACH_DC" "GND"]
+[r "R898" "300k 1%" "+5V" "TACH_REF"]
+[r "R902" "100k 1%" "TACH_REF" "GND"]
+[part "U31" "Comparator:TLV7031DBV" "TLV7031DBVR fan pulse rate" "Package_TO_SOT_SMD:SOT-23-5"
+  #["5" "+5V" "2" "GND" "3" "TACH_DC" "4" "TACH_REF" "1" "FAN_MR"]]
 [part "U29" "74xx:74HC4060" "CD74HC4060PWR fan timer" "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
   #["16" "+5V" "8" "GND" "12" "FAN_MR" "11" "FT_IN" "10" "FT_R" "9" "FT_C" "3" "FAN_DEAD"]]
 [r "R899" "100k 1%" "FT_X" "FT_IN"]
@@ -1554,6 +1560,10 @@
 [EcadPlace "R901" -92.00 -120.00 0.0]
 [EcadPlace "C899" -104.00 -120.00 0.0]
 [EcadPlace "Q42" -116.00 -120.00 0.0]
+[EcadPlace "D26" -128.00 -120.00 0.0]
+[EcadPlace "C900" -140.00 -120.00 0.0]
+[EcadPlace "R902" -152.00 -120.00 0.0]
+[EcadPlace "U31" -164.00 -120.00 0.0]
 [EcadPlace "R840" -26.00 -10.00 0.0]
 [EcadPlace "R841" -32.00 -10.00 0.0]
 [EcadPlace "R842" -38.00 -10.00 0.0]

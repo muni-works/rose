@@ -106,29 +106,32 @@ Whole-head load, steady voltage after a step **[C]**. The resistance covers the 
 
 **The rule, for each cell, from the pack's HDQ frame:** start the clean shutdown when
 
-`cell voltage < 3.085 V + (4.66 A − pack current) × resistance`
+`cell voltage < 3.085 V + (5.25 A − pack current) × resistance`
 
-- 3.085 V is hart's cut (2.985 V in any cell for 1 s) plus 0.1 V per cell in reserve. 4.66 A is the worst step in 15 W mode, 42 W. If the current is already higher, the second part is zero.
+- 3.085 V is hart's cut (2.985 V in any cell for 1 s) plus 0.1 V per cell in reserve. 5.25 A is a 47 W step, the worst case for the mini (skul). That is just over the pack's 5 A continuous, so the head must not stay there on the pack. If the current is already higher, the second part is zero.
 - **Resistance** is the highest of: the pack's own measurement, the aged-cell figure for the reported temperature (45 mΩ at 23 °C, 90 mΩ at 0 °C, 190 mΩ at −20 °C), and below 5 °C a third more, because the first minutes are worse. So a reading that is too low can't bring the limit under the aged-cell case.
-- **Anything missing, invalid or not measured enough: 111 mΩ.** That is 3.6 V per cell at rest, **10.8 V for the pack**. Below 5 °C the cold figure applies if it's higher.
-- Valid means: checksum right, reading 10 to 249 mΩ, temperature present, and **at least 8 measurements**. hart's average starts at 15 mΩ and moves a quarter of the way each time, so after one measurement a real 120 mΩ reads as 41 mΩ.
+- **Anything missing, invalid or not measured enough: 98 mΩ.** That is 3.6 V per cell at rest, **10.8 V for the pack**. Below 5 °C the cold figure applies if it's higher.
+- Valid means: checksum right, reading 10 to 249 mΩ, temperature present, and **at least 8 measurements**. hart's average starts at 15 mΩ and moves a quarter of the way each time, so after one measurement a real 120 mΩ reads as 41 mΩ. **Until hart's new firmware is in, no measured value counts at all:** the current one compares readings 1 ms apart, while the pack chip updates cell voltages only every 63 ms (hart). After that, 3 measurements are enough.
+- **Load step for measuring,** at start-up, neck and body off, not while charging: 1 s steady, 15 to 20 W more for 2 s, 2 s pause, three times, about 12 s.
 - hart's cut at 2.985 V stays the last line and doesn't depend on any of this.
 
 What it gives **[C]**, from `tools/low_battery_model.rs` (28 cases). The charge left uses a typical discharge curve, a guess:
 
 | Pack | Stops at, per cell at rest | Charge left |
 |---|---|---|
-| Aged, warm | 3.29 V (9.9 V pack) | about 11 % |
-| One weak cell, 90 mΩ, warm | 3.50 V | about 25 % |
-| Nothing known | 3.60 V (10.8 V pack), or a little lower if the pack is better than assumed | 22 to 37 % |
-| Aged, 0 °C, first minutes | 3.64 V | about 43 % |
-| Aged, −10 °C | 3.96 V | about 76 % |
+| Aged, warm | 3.32 V (10.0 V pack) | about 12 % |
+| One weak cell, 90 mΩ, warm | 3.56 V | about 31 % |
+| Nothing known | 3.60 V (10.8 V pack), or a little lower if the pack is better than assumed | 25 to 37 % |
+| Aged, 0 °C, first minutes | 3.71 V | about 51 % |
+| Aged, −10 °C | 4.07 V | about 87 % |
 
-Each run ends with a 42 W step, 80 s at 30 W and a second step. The lowest cell stays at 3.01 V or more.
+Each run ends with a 47 W step, 80 s at 30 W and a second step. The lowest cell stays at 3.02 V or more.
 
-**It fails in two cases:** a weak pack that reports a low resistance with a high count, and temperature and resistance both reading wrong at 0 °C. Then the pack cuts off without a clean shutdown, and the head reports "stopped without a clean shutdown" at the next start. The software marks a clean shutdown on disk as its last step; no mark means it wasn't clean. **Until hart agrees to the formula, 10.8 V at rest applies.**
+**It fails in two cases:** a weak pack that reports a low resistance with a high count, and temperature and resistance both reading wrong at 0 °C. Then the pack cuts off without a clean shutdown, and the head reports "stopped without a clean shutdown" at the next start. The software marks a clean shutdown on disk as its last step; no mark means it wasn't clean. hart agrees to the rule (2026-12-22).
 
-**Restart: 0.3 V above whatever limit applied.** The latch can't calculate that, so it has a fixed 10.2 V, 0.3 V above the lowest limit. The software checks the rest at start, before neck and body are enabled: under its own limit plus 0.3 V it reports and shuts down cleanly, and the latch then stays off until a supply returns. So it can't flip on and off.
+**"Dead cell, replace the pack":** stop code 7 in the frame, `0x87` while active, and fault bit 13. Permanent; the button doesn't clear it. The head shows it and doesn't try to charge.
+
+**Restart: 0.3 V above whatever limit applied.** The latch can't calculate that, so it has a fixed 10.3 V, 0.3 V above the lowest limit. The software checks the rest at start, before neck and body are enabled: under its own limit plus 0.3 V it reports and shuts down cleanly, and the latch then stays off until a supply returns. So it can't flip on and off.
 
 **Modes allowed on the pack alone [C],** within hart's 5 A:
 

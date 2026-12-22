@@ -24,7 +24,7 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 | Shutdown request | `SHUTDOWN_REQ*` low while the module's supply is good | the 48 V or pack rule is met |
 | Too hot, level 2 | sensor above 60 °C | the same, and the sensor is below the restart level |
 | Fan | no speed signal for 45 s while the module is on | the same |
-| Empty pack | `VSYS_OR` below 7.1 V (`U23`) with no 48 V | the same, and `VSYS_OR` is above 10.2 V. The software then applies its own, higher limit |
+| Empty pack | `VSYS_OR` below 7.1 V (`U23`) with no 48 V | the same, and `VSYS_OR` is above 10.3 V. The software then applies its own, higher limit |
 
 **No supply at all, for longer than the memory lasts:** with both 48 V and the pack gone, the latch forgets after about 18 s (calculated, not measured), and the head starts fresh when a supply returns. **This is also how a person clears it: unplug everything, wait a minute, plug in again.** It clears the count of hardware cuts and report mode too. It can't start a hot head, because the temperature sensor is checked at every start. A gap between 1 and 18 s counts as a normal return of the supply and clears nothing else.
 
@@ -75,11 +75,15 @@ One adjustable supply for both heads, 4.5 to 12 V. It has to go to the full 12 V
 
 ## Fan
 
-**Drawn, pin check still to come.** Each pulse from the fan resets `U29`, a CD74HC4060 counter with its own RC clock. Without pulses it reports "stopped" after 43 s, **40.3 to 50.8 s** over 5 % capacitor, 1 % resistors, 30 to 70 % switching level and 1 µA leakage **[C]**. It never fires before 40 s, because the software needs that time for a clean shutdown. 0.13 to 0.25 s later `Q42` cuts the enable by itself.
+**Drawn, pin check still to come.** Fan pulses hold `U29` in reset, a CD74HC4060 counter with its own RC clock. Without pulses it reports "stopped" after 43 s, **40.3 to 50.8 s** over 5 % capacitor, 1 % resistors, 30 to 70 % switching level and 1 µA leakage **[C]**. It never fires before 40 s, because the software needs that time for a clean shutdown. 0.13 to 0.25 s later `Q42` cuts the enable by itself.
 
 It runs from +5V, so it starts from zero when the module starts, and the fan has 40 s to begin. A signal stuck high or low counts as stopped. If +5V fails, the timer is dead and only the temperature cut is left.
 
-**A blocked fan that twitches can hide.** Many fans retry every few seconds, and one pulse is enough to restart the timer. To be measured on both fans (`BENCH.md`).
+**A blocked fan twitches, so a few pulses must not count.** Each pulse puts a little charge on `C900`, which drains in about 1.5 s, and `U31` lets the counter reset only above a level. From `tools/fan_timer_model.rs` **[C]**, over tolerances:
+
+- up to 26 Hz (780 rpm) counts as stopped, from 38 Hz (1,140 rpm) as running. **Never run a fan on purpose below 60 Hz, 1,800 rpm.**
+- a burst of up to 28 pulses, 14 turns, doesn't reset it. Bursts of 2 to 20 pulses every 2 to 10 s are all reported as a stopped fan.
+- a running fan that stops is reported after 40.4 to 52.8 s, a little later than above, because `C900` drains first.
 
 **It can't tell a slow fan from a healthy one.** The software has to check the speed, and level 2 covers the rest.
 
