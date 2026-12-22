@@ -34,13 +34,18 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
   | time over it, 0.12 µF | 0.1 s | 0.06 to 0.18 s |
 
 - **On the neck 26 W for 1 s always work. In the hand everything over 23 W is cut within 0.2 s, without a program.** The rule says 1 s.
-- **18 W in the hand is close to the lowest limit of 18.8.** So nogn has to stay at 18 or under there, peaks shorter than 0.06 s. Or the limit gets a tighter part.
-- **How the switch knows:** two small switches in the head feel the neck itself, not over its plug. They change the limit's resistor and the timer's capacitor directly. A neck whose supply fails still counts as seated.
+- **18 W in the hand is close to the lowest limit of 18.8.** So nogn aims for **15 W or less** on average during a swap (2026-12-22, a goal, nothing measured). Its guess for the peaks: the computer 18 to 20 W for up to 20 ms, which fits. The SSD up to 23 W for up to 1 s, which doesn't, so it's read-only before "you can lift it". Bench row 132 measures it. If the average ends up at 17 or 18 W, the head sleeps at about 5 W during a swap instead.
+- **nogn's capacitors don't help against this switch:** it lets the full current through until its time is up, so the voltage never sags. **A sister part, TPS259470L, holds the current at its limit instead** [2]. **Not taken:**
+  - It would gain little: 0.35 to 0.5 J against 4 W too much is about 0.1 s. 0.22 µF instead of 0.12 at the timer gives about the same, 0.11 to 0.32 s, and still switches off.
+  - It doesn't switch off when the time is up. It only stops once the chip is too hot, about 154 °C. A fault would go on being fed at the limit, and "over 23 W is cut within 0.2 s" would be gone.
+- **Over about twice the limit the switch opens at once** and tries again after 30 µs with the current held. nogn's capacitors do carry that gap.
+- **The head doesn't start in the hand.** Nobody knows what the computer draws while booting. Only both switches at "seated" allow a start. If it goes dark in the hand, it stays dark until it's back on a neck.
+- **How the switch knows:** two small switches in the head feel the neck itself, not over its plug. Each one drives a small transistor on our board, and those change the limit's resistor and the timer's capacitor, without a program. **The long wires never go to the limit pin itself:** noise or a second reader there would shift the limit. Nothing connected means the lower limit. A neck whose supply fails still counts as seated. nogn reads both lines too, each through a resistor of its own, big enough that neither 0 V, 3.3 V nor a dead chip on its side can make "seated".
 
   | the two say | limit |
   |---|---|
   | both "seated" | 28 W for a second |
-  | **both "no neck"** | **21 W** |
+  | **both "no neck"** | **21 W, no start** |
   | they disagree | stays at 28 W for a second, no start and no swap, and the robot sits if it's walking |
 
 - So one bad switch can't take away the power for sitting down. One that's stuck at "seated" shows up at the next lift. A wire that breaks reads "no neck".
@@ -95,16 +100,18 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 - **nogn's 10 to 15 mF move behind `Q15`, away from our contact** (nogn, 2026-12-22). So the contact is dead when we switch off, and we don't have to start into them.
 - **Charger:** another key at the plug, and the parts of the 10.65 V charger aren't fitted on a head board for one cell (nogn).
 - **If the computer hangs when the neck fails, the head stays at 23 to 26 W** and our switch may turn it off after 1.1 to 3.2 s. nerv has to sit alone then anyway.
-- **"You can lift it" only after our own reading has been under 18 W for 1 s,** because the limit in the hand may be as low as 18.8 W.
+- **"You can lift it" only after our own reading has been under 18 W for 1 s,** because the limit in the hand may be as low as 18.8 W. nogn's reading comes ten times a second and misses short peaks. **So our processor should sample every millisecond and also say no if anything over 18 W lasted longer than 20 ms.** Proposal, to be written.
 - **"Refused: too cold or too old" is a message of its own,** not a fault, so the head can say "no walking and no swap until it's warmer".
 - Idle, converter and switch take some milliwatts from the cell. Until charging is allowed, it's charged outside the head.
+
+**Where our board sits:** outside the cell's chamber, beside nogn's boards, close to the cell because up to 13 A flow between them. In the chamber are only the cell, its heat sensor and, if it fits, the fuse at its tab. Plus and minus go through the wall in a gland each ([`HEAD_LFP.md`](HEAD_LFP.md) 6b). **Size, a rough guess by part area:** about 50 × 22 or 36 × 30 mm, parts on both sides, 9 mm thick. The converter isn't chosen, and it decides.
 
 ## 6. Open
 
 1. audit: point 2 (limit by the neck switches, 3.2 s on the neck) and the table in 4.
    - gryp, skul, nogn: where the two neck switches sit, and their wires to our board.
 2. Converter: two in parallel or a controller. Then heat: at 26 W about 3 W are lost, at 18 W 2 W, in a closed box.
-3. nogn: do the computer's peaks fit under the limit in the hand? 11.0 V, the dead contact and the charger's key are settled on paper.
+3. nogn: do the computer's peaks fit under the limit in the hand? On paper yes, bench row 132 decides. 11.0 V, the dead contact and the charger's key are settled on paper.
 4. rose: is 14 W enough for walking?
 5. Resistance of an aged and a cold cell: measured on real ones, no order yet.
 6. Cold charging: a second stop without a program.
