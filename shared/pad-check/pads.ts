@@ -16,7 +16,7 @@ type Sexp = string | Sexp[];
 type Shape = { kind: "area" | "path" | "ring"; points: Point[]; edge: number; filled: boolean; radius: number };
 type Pad = { name: string; type: string; looks: string; at: Point; copper: Shape[]; hole?: Shape; layers: string[]; mask?: number; paste?: [number, number]; unread: string[] };
 type Drawn = { layer: string; shape: Shape; mask?: number };
-type Part = { ref: string; lib: string; back: boolean; at: Point; angle: number; pads: Pad[]; drawn: Drawn[]; unread: string[]; zones: number };
+type Part = { ref: string; lib: string; back: boolean; at: Point; angle: number; pads: Pad[]; drawn: Drawn[]; unread: string[]; areas: number; keepouts: number };
 type Row = { ref: string; lib: string; pad: string; status: "wrong" | "not checked"; why: string };
 type Source = { text: string } | { problem: string };
 type Placed = { ref: string; footprintName: string; position: Point; rotation: number; front: boolean };
@@ -135,7 +135,9 @@ const readPart = (f: Sexp[], mirror: boolean, defaults: Sexp): Part => {
     return shape ? on.map((l) => ({ layer: side(l), shape: { ...shape, points: shape.points.map(flip) }, mask: number(item, "solder_mask_margin") })) : [];
   });
   const layer = args(f, "layer")[0];
-  return { ref: lists(f, "property").find((p) => p[1] === "Reference")?.[2] as string ?? "?", lib: f[1] as string, back: layer === "B.Cu", at: { x: fx, y: fy }, angle, pads, drawn, unread, zones: lists(f, "zone").length };
+  const zones = lists(f, "zone");
+  const keepouts = zones.filter((z) => lists(z, "keepout").length).length;
+  return { ref: lists(f, "property").find((p) => p[1] === "Reference")?.[2] as string ?? "?", lib: f[1] as string, back: layer === "B.Cu", at: { x: fx, y: fy }, angle, pads, drawn, unread, areas: zones.length - keepouts, keepouts };
 };
 
 /** Same points in the same order, from any start and in either direction for an outline, from either end for a path. */
@@ -183,7 +185,7 @@ export const check = (boardText: string, source: (lib: string) => Source, loon?:
   const rows: Row[] = [];
   const parts = lists(pcb ?? [], "footprint").map((f) => readPart(f, false, pcb));
   const read = new Map<string, Sexp[] | string>();
-  const zones = new Set<string>();
+  const keepouts = new Set<string>();
   let pads = 0;
   let right = 0;
   for (const part of parts) {
@@ -200,7 +202,9 @@ export const check = (boardText: string, source: (lib: string) => Source, loon?:
       continue;
     }
     const want = readPart(tree, part.back !== (args(tree, "layer")[0] === "B.Cu"), pcb);
-    if (want.zones || part.zones) zones.add(part.lib);
+    if (want.areas || part.areas) row("area", "not checked", `copper area inside the footprint: ${part.areas} on the board, ${want.areas} in the source`);
+    if (want.keepouts !== part.keepouts) row("keepout", "wrong", `${part.keepouts} on the board, ${want.keepouts} in the source`);
+    else if (want.keepouts) keepouts.add(part.lib);
     const same = (a: Pad, b: Pad) => a.name === b.name && !a.unread.length && !b.unread.length && !differences(a, b).length;
     const [lost, extra] = pair(want.pads, part.pads, same);
     right += part.pads.length - extra.length;
@@ -235,7 +239,7 @@ export const check = (boardText: string, source: (lib: string) => Source, loon?:
     }
   }
   if (loon) for (const b of parts) if (!loon.some((p) => p.ref === b.ref)) rows.push({ ref: b.ref, lib: b.lib, pad: "part", status: "wrong", why: "on the board, not in the Loon" });
-  return { rows, parts: parts.length, pads, right, zones: [...zones].sort() };
+  return { rows, parts: parts.length, pads, right, keepouts: [...keepouts].sort() };
 };
 
 /** Looks a footprint up as DIR/library.pretty/name.kicad_mod. Two different files for one name are a problem, not a choice. */
@@ -269,7 +273,7 @@ const main = (argv: string[]) => {
     for (const r of [...of("wrong"), ...of("not checked")]) console.log(`${r.status.toUpperCase().padEnd(12)}${r.ref.padEnd(7)}pad ${r.pad.padEnd(6)} ${r.why}  [${r.lib}]`);
     console.log(`\nPads: ${result.right} of ${result.pads} on the board match their source, in ${result.parts} parts`);
     console.log(`Findings: ${of("wrong").length} wrong, ${of("not checked").length} not checked. Neither counts as a pass`);
-    console.log(`Not covered: nets, the fab files, silkscreen and courtyard${loonFile ? "" : ", each part's footprint, place, side and turn (no --loon)"}${result.zones.length ? `, areas and keepouts inside footprints (${result.zones.join(", ")})` : ""}. Whether the source fits the real part is the pin check's job`);
+    console.log(`Not covered: nets, the fab files, silkscreen and courtyard${loonFile ? "" : ", each part's footprint, place, side and turn (no --loon)"}${result.keepouts.length ? `, outline and rules of the keepouts inside footprints, only their number (${result.keepouts.join(", ")})` : ""}. Whether the source fits the real part is the pin check's job`);
   }
   return result.rows.length ? 1 : 0;
 };
