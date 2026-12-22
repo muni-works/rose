@@ -21,7 +21,7 @@ export type VoltsFile = { by: string; nets: Record<string, Volts>; between?: Bet
 /** "unsigned": within its rating, but only by the draft voltages. */
 export type Status = "over" | "open" | "unsigned" | "within";
 export type Row = { ref: string; value: string; pins: string; status: Status; why: string };
-export type Report = { rows: Row[]; left: Record<string, number>; low: number; total: number };
+export type Report = { rows: Row[]; /** Parts of a kind it doesn't look at. */ left: Record<string, number>; /** Parts with nothing but ground connected. */ grounded: string[]; low: number; total: number };
 
 const GROUND = /^(?:[A-Z0-9]+_)?[APDS]?GND(?:_[A-Z0-9]+)?$|^VSS[A-Z]?$/i;
 /** Ceramic capacitors and connectors are used up to this share of their rating. */
@@ -57,7 +57,8 @@ export const wrong = (sch: Schematic, file: VoltsFile): string[] => [
 export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[] } = {}, ratings: Rating[] = RATINGS): Report => {
   const low = new Set(options.low);
   const netOf = new Map(Object.entries(sch.nets).flatMap(([net, pins]) => pins.map((p) => [p, net] as const)));
-  const ground = (net: string) => GROUND.test(net) || low.has(net);
+  // A written voltage wins over the name: nerv's ID_GND sits behind a diode and isn't 0 V.
+  const ground = (net: string) => low.has(net) || (GROUND.test(net) && !(net in file.nets));
   const volts = (net: string): Volts | undefined => (ground(net) ? { high: 0, fault: 0, why: "ground" } : file.nets[net]);
 
   /** How far `a` can be above `b`. `sure` is false when it only follows from two nets that may move together. */
@@ -85,6 +86,7 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
   };
 
   const left: Record<string, number> = {};
+  const grounded: string[] = [];
   let lowPins = 0;
   const rows = sch.components.flatMap((part): Row[] => {
     const on = part.pins.flatMap((p) => {
@@ -92,9 +94,13 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
       return net ? [{ name: p.name || p.number, net }] : [];
     });
     const found: { pin: string; status: Status; why: string }[] = [];
+    let counted = 0;
     const add = (pin: string, r: { status: Status; why: string }) => found.push({ pin, ...r });
     const rating = ratings.find((r) => (r.connector ? r.value.test(`${part.value} ${part.footprintId}`) : part.value.search(r.value) === 0));
     const done = () => {
+      // No part of a kind it looks at may disappear: it gets a row, or it's counted.
+      if (!found.length && on.length && on.every((p) => ground(p.net))) grounded.push(part.ref);
+      else if (!found.length && !counted) add(on.map((p) => `${p.name}=${p.net}`).join(" ") || "no pin", { status: "open", why: "nothing on it could be compared" });
       const rows = new Map<string, Row>();
       for (const { pin, status, why } of found) {
         const row = rows.get(status + why);
@@ -106,7 +112,10 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
 
     if (/^C\d/.test(part.ref)) {
       const [a, b] = on;
-      if (!a || !b) return [];
+      if (!a || !b) {
+        add(a?.net ?? "no pin", { status: "open", why: "both ends aren't connected" });
+        return done();
+      }
       const rated = capacitor(part.value);
       const ends = `${a.net}/${b.net}`;
       if (rated === undefined) add(ends, { status: "open", why: "no voltage rating in its value" });
@@ -126,10 +135,11 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
         const pins = on.filter((p) => p.net === net).map((p) => p.name).join(" ");
         if (!limit?.max) add(net, { status: "open", why: "no rating for this connector" });
         else {
-          // To ground, or to the lowest net beside it when the connector has no ground.
-          const others = on.map((p) => p.net).filter((n) => n !== net);
-          const to = others.find(ground) ?? others.find((n) => volts(n)) ?? net;
-          add(net, compare(`${pins} `, net, to, { use: limit.max * SHARE, max: limit.max * SHARE }, `${text(limit.max)} per ${rating!.sheet}, used to ${SHARE * 100} %`));
+          // To ground, or to every other net when the connector has no ground.
+          const others = [...new Set(on.map((p) => p.net))].filter((n) => n !== net);
+          const beside = others.find(ground) ? [others.find(ground)!] : others.filter((n) => volts(n));
+          if (!beside.length) add(net, { status: "open", why: "no ground and no second net with a voltage on this connector" });
+          for (const to of beside) add(net, compare(`${pins} `, net, to, { use: limit.max * SHARE, max: limit.max * SHARE }, `${text(limit.max)} per ${rating!.sheet}, used to ${SHARE * 100} %`));
         }
       }
       return done();
@@ -143,16 +153,18 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
 
     const rated = new Set<string>();
     for (const limit of rating?.limits ?? []) {
+      if (!part.pins.some((p) => limit.pin?.test(p.name || p.number))) add(limit.pin?.source ?? "any pin", { status: "open", why: "the rating names a pin this part doesn't have" });
       for (const p of on.filter((x) => limit.pin?.test(x.name))) {
-        rated.add(p.name);
-        for (const to of new Set(limit.to ? on.filter((x) => limit.to!.test(x.name)).map((x) => x.net) : ["GND"])) add(`${p.name}=${p.net}`, compare(`${p.name} `, p.net, to, limit, rating!.sheet));
+        const ends = limit.to ? on.filter((x) => limit.to!.test(x.name)) : [{ name: "GND", net: "GND" }];
+        if (!ends.length) add(`${p.name}=${p.net}`, { status: "open", why: "the pin its rating is measured to isn't connected" });
+        for (const x of [p, ...ends]) if (ends.length) rated.add(x.name);
+        for (const to of new Set(ends.map((x) => x.net))) add(`${p.name}=${p.net}`, compare(`${p.name} `, p.net, to, limit, rating!.sheet));
       }
     }
     for (const p of on) {
       if (rated.has(p.name) || ground(p.net)) continue;
-      // A diode, FET or clamp with no rating at all is one open part. On a rated one the other pin is the end measured to.
       if (/^[DQ]\d/.test(part.ref)) {
-        if (!rating) add(`${p.name}=${p.net}`, { status: "open", why: "no rating for this part" });
+        add(`${p.name}=${p.net}`, { status: "open", why: rating ? "no rating for this pin" : "no rating for this part" });
         continue;
       }
       const v = volts(p.net);
@@ -160,11 +172,14 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
       const supply = SUPPLY.test(p.name) || (/^(Pin_)?\d+$/.test(p.name) && p.net.startsWith("+"));
       if (supply || (v && v.fault >= HIGH)) add(`${p.name}=${p.net}`, { status: "open", why: "no rating for this pin" });
       else if (!v) add(`${p.name}=${p.net}`, { status: "open", why: `no rating for this pin, and ${NO_VOLTS}` });
-      else lowPins++;
+      else counted++;
     }
+    lowPins += counted;
     return done();
   });
-  return { rows, left, low: lowPins, total: sch.components.length };
+  const known = new Set(sch.components.flatMap((c) => c.pins.map((p) => `${c.ref}.${p.number}`)));
+  for (const [at, net] of netOf) if (!known.has(at) && !ground(net)) rows.push({ ref: at.split(".")[0], value: "", pins: `${at}=${net}`, status: "open", why: "the netlist names a pin this part doesn't have" });
+  return { rows, left, grounded, low: lowPins, total: sch.components.length };
 };
 
 const main = (argv: string[]) => {
@@ -199,6 +214,7 @@ const main = (argv: string[]) => {
     console.log(`\n${r.total} parts. Over: ${parts("over")}. With something not checked: ${parts("open")}. Within, at least in part: ${parts("within")}. Within by the draft only: ${parts("unsigned")}`);
     if (!volts.by) console.log("The voltages are a draft: nobody has signed them, so nothing passes");
     console.log(`Not covered: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(", ")} (resistors, coils, fuses, test points and the like); ${r.low} chip pins without a rating on nets below ${HIGH} V`);
+    if (r.grounded.length) console.log(`Only ground connected, so nothing to compare: ${r.grounded.join(" ")}`);
     console.log("Also not covered: negative voltages, spikes nobody wrote down, spacing on the board, and whether the written voltages are true");
   }
   return of("within").length === r.rows.length && r.rows.length ? 0 : 1;

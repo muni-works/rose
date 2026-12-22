@@ -81,6 +81,7 @@ export const RATINGS: Rating[] = [
   fet(/FDV301N/, "onsemi FDV301N/D Rev. 10, May 2025", 25, 8, 0.3),
   // Clamps: the net's normal voltage has to stay below the standoff voltage
   { value: /USBLC6-2/, sheet: "ST DS4260 Rev 7, December 2021", limits: [{ pin: /^(VBUS|I\/O[12])$/, use: 5.25 }] },
+  { value: /TPD4E05U06/, sheet: "TI SLVSBO7O, August 2024", limits: [{ pin: /^D[12][+-]$/, use: 5.5 }] },
   { value: /TVS1400/, sheet: "TI SLVSED3A, March 2018", limits: [{ pin: /^IN$/, use: 14 }] },
   { value: /TVS2200/, sheet: "TI SLVSED5C, August 2023", limits: [{ pin: /^IN$/, use: 22 }] },
   // Connectors: volts between neighbours

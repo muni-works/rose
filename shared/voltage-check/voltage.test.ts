@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { RATINGS } from "./ratings.ts";
 import { check, wrong, type Part, type Schematic, type VoltsFile } from "./voltage.ts";
 
 /** Parts as [ref, value, { pin: net }, footprint]. */
@@ -30,10 +31,10 @@ test("nerv J18: 50.4 V on a 50 V plug is over, and so is 42 V, at 80 %", () => {
 });
 
 test("normal use is compared with the recommended voltage, a fault with what the part survives", () => {
-  const sch = board(["U6", "TPS56C215RNNR 5V0", { VIN: "VSYS" }]);
-  assert.deepEqual(status(sch, volts({ VSYS: [12.6, 19] })), ["U6 within"]);
-  assert.deepEqual(status(sch, volts({ VSYS: [12.6, 26] })), ["U6 over"]);
-  assert.deepEqual(status(sch, volts({ VSYS: [18, 18] })), ["U6 over"]);
+  const sch = board(["U37", "REF3325AIDBZR 2.5 V", { IN: "+5V" }]);
+  assert.deepEqual(status(sch, volts({ "+5V": [5.25, 7] })), ["U37 within"]);
+  assert.deepEqual(status(sch, volts({ "+5V": [5.25, 8] })), ["U37 over"]);
+  assert.deepEqual(status(sch, volts({ "+5V": [6, 6] })), ["U37 over"]);
 });
 
 test("a ceramic capacitor is used to 80 % of its rating, a polymer one to all of it", () => {
@@ -71,7 +72,7 @@ test("no rating or no voltage is never a pass", () => {
   assert.deepEqual(status(board(["U46", "STWD100", { Pin_5: "+3V3" }]), volts({ "+3V3": [3.4, 3.6] })), ["U46 open"], "a supply pin without a name");
   assert.deepEqual(status(board(["D1", "SS110", { K: "VIN", A: "GND" }]), volts({ VIN: [48, 48] })), ["D1 open"]);
   assert.deepEqual(status(board(["J1", "XT90", { 1: "VIN", 2: "GND" }]), volts({ VIN: [48, 48] })), ["J1 open"]);
-  assert.deepEqual(status(board(["U6", "TPS56C215RNNR", { VIN: "VSYS" }]), volts({})), ["U6 open"]);
+  assert.deepEqual(status(board(["U37", "REF3325", { IN: "+5V" }]), volts({})), ["U37 open"]);
 });
 
 test("a chip's logic pin without a rating is counted, not hidden", () => {
@@ -79,9 +80,9 @@ test("a chip's logic pin without a rating is counted, not hidden", () => {
 });
 
 test("unsigned voltages can show a part is over, never that it's within", () => {
-  const sch = board(["U6", "TPS56C215RNNR", { VIN: "VSYS" }]);
-  assert.deepEqual(status(sch, volts({ VSYS: [12, 12] }, "")), ["U6 unsigned"]);
-  assert.deepEqual(status(sch, volts({ VSYS: [21, 21] }, "")), ["U6 over"]);
+  const sch = board(["U37", "REF3325", { IN: "+5V" }]);
+  assert.deepEqual(status(sch, volts({ "+5V": [5, 5] }, "")), ["U37 unsigned"]);
+  assert.deepEqual(status(sch, volts({ "+5V": [8, 8] }, "")), ["U37 over"]);
 });
 
 test("a rating is matched at the start of the value, so a part named in a note doesn't count", () => {
@@ -99,4 +100,72 @@ test("a voltage file with a wrong net, order or no reason is refused", () => {
   assert.match(wrong(sch, volts({ A: [5, undefined as unknown as number] }))[0], /numbers/);
   assert.match(wrong(sch, { by: "x", nets: { A: { high: 1, fault: 1, why: "" } } })[0], /no reason/);
   assert.match(wrong(sch, { by: "x", nets: {}, between: [{ a: "A", b: "Z", high: 1, fault: 1, why: "x" }] })[0], /no such net/);
+});
+
+const BUS = volts({ BUS: [58, 90] });
+const never = (sch: Schematic, v = BUS) => {
+  const rows = check(sch, v).rows;
+  assert.ok(rows.length, "the part disappeared");
+  assert.ok(rows.every((r) => r.status !== "within"), JSON.stringify(rows));
+};
+
+test("no rated part disappears or passes when its pins have other names", () => {
+  for (const { value } of RATINGS) {
+    const name = value.source.replace(/\[(.)[^\]]*\]/g, "$1").replace(/\\d\+/g, "10");
+    assert.match(name, value);
+    const ref = value.test("SM10B-GHS") ? "J1" : /^(CSD|FDV)/.test(name) ? "Q1" : "U1";
+    for (const pins of [{ X1: "BUS", X2: "BUS" }, { X1: "BUS", X2: "GND" }]) if (ref !== "J1" || pins.X2 === "BUS") never(board([ref, name, pins]));
+    // Below 6 V an unknown chip pin is only counted, so the limits themselves have to show up.
+    if (ref !== "J1") assert.equal(check(board([ref, name, { X1: "SIG", X2: "GND" }]), volts({ SIG: [3, 3] })).rows.some((r) => r.status === "open"), true, name);
+  }
+});
+
+test("a rated FET or clamp with numbered or renamed pins isn't checked", () => {
+  never(board(["Q1", "FDV301N", { 1: "BUS", 2: "GND", 3: "BUS" }]));
+  never(board(["Q1", "FDV301N", { G1: "BUS", S1: "GND", D1: "BUS" }]));
+  never(board(["D1", "TVS1400DRVR", { 1: "BUS", 2: "GND" }]));
+});
+
+test("a FET pin that no limit touches isn't checked", () => {
+  assert.ok(status(board(["Q1", "FDV301N", { G: "ON", S: "GND", D: "GND", SENSE: "BUS" }]), volts({ ON: [3, 3], BUS: [58, 90] })).includes("Q1 open"));
+});
+
+test("a FET without a source has nothing to measure to", () => never(board(["Q1", "FDV301N", { G: "BUS", D: "BUS" }])));
+
+test("a chip pin measured to a pin that's missing isn't checked", () => {
+  const rows = check(board(["U4", "LM74700QDBVRQ1", { VCAP: "BUS" }]), BUS).rows;
+  assert.ok(rows.some((r) => r.status === "open" && /VCAP=BUS/.test(r.pins) && /measured to/.test(r.why)));
+});
+
+test("a capacitor with one end open, or none connected, isn't checked", () => {
+  never(board(["C1", "1u 100V", { 1: "BUS" }]));
+  never({ components: [{ ref: "C1", value: "1u 100V", pins: [{ number: "1" }, { number: "2" }] }], nets: {} });
+});
+
+test("a connector with one net and no ground isn't compared with itself", () => {
+  never(board(["J1", "SM02B-GHS-TB", { 1: "BUS", 2: "BUS" }]));
+  never(board(["J1", "SM02B-GHS-TB", { 1: "BUS", 2: "UNKNOWN" }]));
+});
+
+test("a part with nothing but ground connected is named, not dropped", () => {
+  assert.deepEqual(check(board(["J1", "SM02B-GHS-TB", { 1: "GND", 2: "GND" }]), BUS).grounded, ["J1"]);
+});
+
+test("every part ends with a row or a count", () => {
+  const sch = board(["U1", "MYSTERY", { SIG: "SDA" }], ["U2", "MYSTERY", { A: "GND" }], ["Q1", "FDV301N", { X: "SDA" }], ["R1", "1k", { 1: "SDA" }], ["X1", "?", { 1: "SDA" }]);
+  sch.components.push({ ref: "U3", value: "MYSTERY", pins: [] });
+  const r = check(sch, volts({ SDA: [3, 3] }));
+  assert.deepEqual([[...new Set(r.rows.map((x) => x.ref))], r.grounded, r.left, r.low], [["Q1", "U3"], ["U2"], { R: 1, X: 1 }, 1]);
+});
+
+test("a net that names a pin the part doesn't have isn't checked", () => {
+  const sch = board(["R1", "1k", { 1: "BUS" }]);
+  sch.nets.BUS.push("J3.S1");
+  assert.deepEqual(status(sch, BUS), ["J3 open"]);
+});
+
+test("a voltage written for a net called ground counts", () => {
+  const sch = board(["D10", "BAV21WS", { K: "GND", A: "ID_GND" }]);
+  assert.deepEqual(check(sch, volts({})).grounded, ["D10"]);
+  assert.deepEqual(status(sch, volts({ ID_GND: [1, 58] })), ["D10 open"]);
 });

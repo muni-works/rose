@@ -30,7 +30,7 @@ Needs Node 22.18 or later. It has no dependencies.
 - **`high`** is the highest voltage to ground in normal use, **`fault`** the highest in any single fault, including a shorted chip or converter. `low` is the lowest it can be meanwhile, 0 when left out.
 - **`between`** is for two nets that move together: the most `a` can be above `b`. Without it the check can't tell a real fault from two nets that rise together, and reports the part as not checked.
 - **`by` is empty in a draft.** A draft can show that a part is over its rating. It never passes.
-- Nets called ground are 0 V. **`--low`** names a ground with another name, such as `B_NEG`.
+- Nets called ground are 0 V, unless a voltage is written for them. **`--low`** names a ground with another name, such as `B_NEG`.
 
 ## The ratings
 
@@ -51,9 +51,11 @@ A capacitor's rating is read from its value in the Loon, such as `22u 25V X5R`. 
 | Result | Meaning |
 |---|---|
 | Over | The voltage can go above the rating |
-| Not checked | No rating, no voltage, or two live nets without a written difference |
+| Not checked | No rating, no voltage, two live nets without a written difference, a rating whose pin names don't match the part, or nothing connected to measure to |
 | Within by the draft only | Within, but nobody has signed the voltages |
 | Within | Within, by the owner's voltages and the maker's sheet |
+
+**No part disappears.** Each one gets a result, or is counted: parts of a kind it doesn't look at by kind, low-voltage chip pins without a rating by number, and parts with only ground connected by name.
 
 Exit code 0: everything it looks at is within. 1: something isn't. 64: nothing was checked, which isn't a pass. `--json` lists the parts that are within, too.
 
