@@ -57,6 +57,8 @@ pub enum StopReason {
     WontCharge = 11,
     /// The output was live with both FETs off: the discharge FET is shorted, and nothing can switch this pack off.
     OutputLive = 12,
+    /// The pack chip stopped answering, measuring or obeying. The processor holds the FETs off itself.
+    AfeDead = 13,
 }
 
 impl StopReason {
@@ -74,6 +76,7 @@ impl StopReason {
             10 => Self::ShortedOften,
             11 => Self::WontCharge,
             12 => Self::OutputLive,
+            13 => Self::AfeDead,
             _ => return None,
         })
     }
@@ -81,11 +84,13 @@ impl StopReason {
 
 impl StopReason {
     /// Heat and broken sensors come before a short or an overcurrent: they also decide when the button works.
+    /// A dead chip comes before those: after a restart its FETs have to be held off at once.
     const fn rank(self) -> u8 {
         match self {
             Self::Overcurrent => 0,
             Self::ShortCircuit => 1,
-            Self::DeadCell | Self::ShortedOften | Self::WontCharge => 3,
+            Self::DeadCell | Self::ShortedOften | Self::WontCharge => 4,
+            Self::AfeDead => 3,
             _ => 2,
         }
     }
