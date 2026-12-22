@@ -842,3 +842,17 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - **Other way, a small lid at one end:** 4 screws, but 3 mm of length lost, and the leads can hardly be led to the glands. Not taken.
 - **End of life, proposal, hart to confirm:** tray, cell and hart's board are one unit and swapped as one with an ordinary screwdriver, unplugged first. The lid's screws are sealed and marked "do not open, send back". Only our workshop opens it, cell discharged, fresh seal and foil after. **Nobody opens it at home.** After a hard fall, a torn foil, heat or smell it is never opened: head off, outside, away from anything that burns, then collected as a damaged lithium battery by the rules for those.
 - **0.17 bar is an estimate, 15 % under the limit. Nothing is built before the air test, and the margin is not to be spent on paper.**
+
+**Checked against rose's newest chest (107 mm ring) and the arm straight up (`pose.rs`, `pose2.rs`, points about 2 mm apart, good to about 1 mm). Replaces the older gap table:**
+
+| Visible | Smallest gap to the chest inside the stops | 3 degrees past the rear stop |
+|---:|---:|---:|
+| 33 | 14 | 12 |
+| 40 | 21 | 19 |
+| **47** | **28** | **26** |
+
+- **The rear hard end has to hold at 25.5 degrees now, not 27.** Turned any way it is about the same. Nodding down 32 and 30.
+- **Raised arm, straight up:** more than 40 mm from the head in every nod and turn, at 33 and 47 visible. One pose only, not the closest one the arm can reach, no hand.
+- **Rim round the neck against water (rose, 3 mm):** fine up to about 45 mm from the neck's axis, further out it eats into the finger gap.
+- **Air:** both intakes are at the neck and suck. The head blows out under its back edge, about 70 mm over the skin, where rose's slots are closed. With the chest's blowers dead the head breathes up to about 65 C for up to 15 minutes: **above what the head can cool at any power, so it has to throttle or shut down too.**
+- **Marking on the tray itself:** what to do alone with a damaged head, hart's rules in 6h.
