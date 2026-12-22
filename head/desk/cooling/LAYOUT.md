@@ -1212,3 +1212,10 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - Open: gap between chin and neck over the whole travel, at least 25 or always at most 4 (audit). Inside the hollow it closes from 23.6 to 2.9, so it is a squeeze spot. Speaker and room behind the new mouth not checked.
 
 **Cam, 22 December: "12, then let's make the next shell a bit more elegant - any ideas?"** Chin: 12 longer, underside straight and level, mouth 6 lower and 15 % smaller (`headchin12.rs`). Decided for the look. Inside room, speaker and the gap between chin and neck still have to be checked. Next: calmer shell.
+
+**Calmer shell, five ideas stacked, shown to Cam 22 December (`headshell.rs`, third argument 0 to 5, looks only):** 1 smooth cheeks, 2 one upright seam and no round cover, 3 back in one curve without the step, 4 softer edges, 5 flatter dishes round the lenses. skul's pick: all five.
+
+- **Against the chin-12 head:** all five together at most about 4.3 smaller, at the jaw's front corners (x 40, y 38, z 37), 95 % of the surface under 2.9. Up to 2.7 bigger at the lower back.
+- **To solve:** the ring round the cover is the air inlet and the step at the back hides the warm air's way out. Both need new hidden places, rain included. Boards and speaker against the new inside not checked. Gas slot not in the picture.
+- **Cam, same day:** "people will be close to it no matter what - let's stop hedging - it needs to look around esp while on desk." The coordinator made it a requirement: turns and nods by motor on the desk next to people. Not a yes to powering anything. hart's figures: closer than 40 to the nod axis no closing gap (always 25 or more, or always 4 or less), further out at most 40 N peak and 20 steady, about 40 degrees a second (rose#221, `HEAD_LFP.md` 6b).
+- **Idea for that, by hand, not drawn:** neck's top widens into a round shoulder of about r 40 about the nod axis, the floor's opening slides along it with about 2 of gap. Then only the gap from about 42 out closes. Needs r 42 free inside below the axis, today the SSD starts at 27 and boards at 32.
