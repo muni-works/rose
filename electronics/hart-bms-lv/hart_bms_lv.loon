@@ -209,9 +209,9 @@
 ;; U9 lives on the pack (1.8 to 18 V), not on the 3.3 V, and lets go of Q15 if its own supply is missing.
 ;; Then the live output itself turns Q15 on through R72 and R82. It doesn't matter how high the gates stand. In normal running nothing hangs on the gates.
 ;; Q17 keeps Q15 on from the cells until the heartbeat is back.
-;; Off for storage the output is at 0 V, so nothing starts. The firmware may only shut down once the output is under 1 V: set, Q17 and Q15 draw about 30 uA.
+;; Off for storage the output is at 0 V, so nothing starts. The firmware may only shut down once the output is under 1 V: set, Q17 and Q15 draw about 70 uA.
 ;; U9 itself draws 6 uA all the time, 13 at most.
-;; Q15 takes the charge gate and the discharge stage's input to B-. An AFE stuck on can't hold them: its gate supply gives about 0.1 mA, 4.7k need more.
+;; Q15 takes the charge gate and the discharge stage's input to B-. An AFE stuck on can't hold them: its gate supply gives about 0.1 mA, 4.7k and 470 ohm need more.
 ;; R72 and R82 are two in series: a single one that shorts would put U9's output straight on the pack's. C71 and C72: a single one that shorts would let a pin
 ;; stuck high through.
 [r "R72" "330k" "VBAT_OUT" "SUP_TV"]
@@ -221,11 +221,14 @@
 [part "Q15" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max, not BSS123LT1G (FETs off)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_G" "2" "GND" "3" "SUP_N"]]
 [rfp "R74" "4.7k" R0603 "CHG_G" "SUP_CD"]
 [part "D30" "Device:D" "BAS21HT1G 250V 0.2A" "Diode_SMD:D_SOD-323" #["2" "SUP_CD" "1" "SUP_N"]]
-[rfp "R75" "4.7k" R0603 "DSG_DRV" "SUP_DD"]
+;; 470 ohm, not 4.7k: the AFE's gate supply sits on C10 (470 nF), and with 4.7k Q2 stayed half on for about 10 ms, +84 C at 20 A (multisim, simulated, 2026-12-22).
+;; 0.5 W or more: with Q2 shorted, or 12 V from outside on the output, Q12 feeds about 24 mA through it for good, 0.27 W, 0.41 W at 15.3 V.
+[rfp "R75" "470 1% 0.75W CRCW1206470RFKEAHP" R1206 "DSG_DRV" "SUP_DD"]
 [part "D31" "Device:D" "BAS21HT1G 250V 0.2A" "Diode_SMD:D_SOD-323" #["2" "SUP_DD" "1" "SUP_N"]]
 [part "Q17" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (holds Q15 on)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_PB" "2" "B_PROT" "3" "SUP_HOLD"]]
 [r "R76" "100k" "B_PROT" "SUP_PB"]
-[r "R77" "1M" "SUP_PB" "SUP_PBD"]
+;; 220k, not 1M: with a weak pack at 20 A SUP_G only got to 1.9 V and Q17 didn't hold (multisim).
+[r "R77" "220k" "SUP_PB" "SUP_PBD"]
 [part "D32" "Device:D" "BAS21HT1G 250V 0.2A" "Diode_SMD:D_SOD-323" #["2" "SUP_PBD" "1" "SUP_N"]]
 [r "R78" "100k" "SUP_HOLD" "SUP_G"]
 [part "U9" "hart_bms:TPS3700" "TPS3700DDCR (heartbeat is there)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "SUP_HD" "2" "GND" "3" "GOK_IN" "4" "SUP_HD" "5" "SUP_VDD" "6" "SUP_G"]]
@@ -303,10 +306,11 @@
   #["4" "DSG_G" "5" "FET_MID" "1" "VBAT_OUT" "2" "VBAT_OUT" "3" "VBAT_OUT"]]
 [r "R16" "1k"  "AFE_CHG" "CHG_G"]
 [r "R17" "10M" "CHG_G"   "B_PROT"]
+;; R18 is 0603: with an AFE stuck on it carries up to 8.6 mA while Q15 holds, 0.07 W (0.10 W at 15.3 V).
 ;; Discharge gate stage, same as hart-bms-hv: on through D19 (slow), off through Q12, which empties the gate into the
 ;; source. One of the changes that only work together against a short on the output: Q1, Q2, this stage, D17 / D18, Q11,
 ;; the 10 nF sense filter and the AFE's fastest trip (multisim, 2026-12-22: 0.50 of the safe area at worst. Simulated only).
-[r "R18" "1k"  "AFE_DSG" "DSG_DRV"]
+[rfp "R18" "1k" R0603 "AFE_DSG" "DSG_DRV"]
 [part "D19" "Device:D" "1N4148WS 75V 0.15A (gate on)" "Diode_SMD:D_SOD-323" #["2" "DSG_DRV" "1" "DSG_GB"]]
 [part "Q12" "Transistor_BJT:Q_PNP_BEC" "FMMT593 100V 1A PNP (gate off)" "Package_TO_SOT_SMD:SOT-23" #["1" "DSG_DRV" "2" "DSG_GB" "3" "VBAT_OUT"]]
 [r "R60" "4.7" "DSG_GB" "DSG_G"]

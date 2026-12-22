@@ -9689,7 +9689,7 @@
 					)
 				)
 			)
-			(property "Value" "4.7k"
+			(property "Value" "470 1% 0.75W CRCW1206470RFKEAHP"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -9697,7 +9697,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -10161,7 +10161,7 @@
 					)
 				)
 			)
-			(property "Value" "1M"
+			(property "Value" "220k"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -15833,7 +15833,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -36680,7 +36680,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "470 1% 0.75W CRCW1206470RFKEAHP"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -36688,7 +36688,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 0 0 0)
 			(effects
 				(font
@@ -36875,7 +36875,7 @@
 				)
 			)
 		)
-		(property "Value" "1M"
+		(property "Value" "220k"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -39337,7 +39337,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 0 0 0)
 			(effects
 				(font
