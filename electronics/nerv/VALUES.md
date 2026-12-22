@@ -266,6 +266,7 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
       - **Ports 6 and 7: 100k does NOT pass** (Infineon BSZ146N10LS5 rev. 2.3, diagram 3, read by eye). At 50 V it allows about 0.7 A for 1 ms, 0.27 A for 10 ms and 0.15 A lasting, **at 25 °C**. At 85 °C about half. 100 uF of motors need 0.5 A over 15 ms. As drawn (10k) it's 5 A over 1.5 ms, far outside.
         - A slower ramp alone doesn't save it: 100 uF would need about 70 ms, 300 uF over 200 ms.
         - ***Proposed:* a transistor made for slow switching-on (hot-swap type) as the first one of each motor port.** Which one: after the motors' capacitance is measured. **Until then no port 6 or 7 with real motors on the bench.**
+      - **Decided (coordinator): hot-swap types, chosen after the motors' capacitance is measured. No real motors on ports 1-4, 6 and 7 until then, bench included.**
       - **Ports 1-4: open,** Nexperia's sheet for PSMN5R5-100YSF is still missing. With 1.2 A at 300 uF I expect the same answer.
       - **Side effect:** into a resistive fault the transistor heats about ten times as long. The port test before each switch-on has to find such a fault first (25 mA, it sees anything under about 200 ohm).
     - **Emptying below 5 V:** about 5 s per port (47k beside 210k; port 7 has only the 47k, 6 s). Port test and start wait must allow for it.
