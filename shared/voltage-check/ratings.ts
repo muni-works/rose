@@ -1,5 +1,7 @@
 // How much voltage each part takes, read from its maker's sheet. Add a part only with the sheet open, and name the document and its revision.
 // `value` is matched at the start of the part's value in the Loon, for a connector anywhere in its value or footprint.
+/** `most` is the highest Zener voltage at the test current and 25 °C, `junction` the hottest it may get inside, `perWatt` kelvin per watt to the air on a normal board. */
+export type Hold = { most: number; junction: number; perWatt: number };
 export type Limit = {
   /** Pin names, whole and without case. For connectors every contact counts, so it's left out. */
   pin?: RegExp;
@@ -10,7 +12,7 @@ export type Limit = {
   /** Volts it survives. A clamp has none: conducting in a fault is its job. */
   max?: number;
   /** A Zener. `use` is then the voltage its leakage is given at, `from` its lowest Zener voltage and `mA` the current that is given at. */
-  zener?: { from: number; mA: number };
+  zener?: { from: number; mA: number; /** Its highest Zener voltage, and how warm it gets. Only needed for one that conducts on purpose. */ hold?: Hold };
 };
 /** `numbered`: the limits name pin numbers, for a part whose symbol names its pins wrongly. */
 export type Rating = { value: RegExp; connector?: true; numbered?: true; sheet: string; limits: Limit[] };
@@ -52,7 +54,9 @@ const pfet = (value: RegExp, sheet: string, ds: number, gs: number): Rating => (
   ],
 });
 /** `leak` is the voltage its leakage is given at, `from` the lowest Zener voltage, `mA` the current that is given at. */
-const zener = (value: RegExp, sheet: string, leak: number, from: number, mA: number, pairs = [[/^K$/, /^A$/]]): Rating => ({ value, sheet, limits: pairs.map(([pin, to]) => ({ pin, to, use: leak, zener: { from, mA } })) });
+const zener = (value: RegExp, sheet: string, leak: number, from: number, mA: number, pairs = [[/^K$/, /^A$/]], hold?: Hold): Rating => ({ value, sheet, limits: pairs.map(([pin, to]) => ({ pin, to, use: leak, zener: { from, mA, hold } })) });
+/** Diodes DS18004 Rev. 38, page 2: 338 K/W to the air, 150 °C inside. Its 500 mW only count with the leads held at 75 °C. */
+const bzt52c = (value: RegExp, leak: number, from: number, most: number): Rating => zener(value, "Diodes DS18004 Rev. 38", leak, from, 5, undefined, { most, junction: 150, perWatt: 338 });
 /** Two separate diodes in one package. */
 const TWO = [[/^K1$/, /^A1$/], [/^K2$/, /^A2$/]];
 const clamp = (value: RegExp, sheet: string, use: number, k = /^K$/, a = /^A$/): Rating => ({ value, sheet, limits: [{ pin: k, to: a, use }] });
@@ -191,12 +195,12 @@ export const RATINGS: Rating[] = [
   // Zeners: the leakage is only given at the first voltage. From the second on they conduct
   zener(/BZT52C5V1S/, "Diodes DS30093 Rev. 20", 2, 4.8, 5),
   zener(/BZT52C6V8S/, "Diodes DS30093 Rev. 20", 4, 6.4, 5),
-  zener(/BZT52C3V3(?!S)/, "Diodes DS18004 Rev. 38", 1, 3.1, 5),
-  zener(/BZT52C4V7(?!S)/, "Diodes DS18004 Rev. 38", 2, 4.4, 5),
-  zener(/BZT52C5V1(?!S)/, "Diodes DS18004 Rev. 38", 2, 4.8, 5),
-  zener(/BZT52C10(?!S)/, "Diodes DS18004 Rev. 38", 7, 9.4, 5),
-  zener(/BZT52C12(?!S)/, "Diodes DS18004 Rev. 38", 8, 11.4, 5),
-  zener(/BZT52C15(?!S)/, "Diodes DS18004 Rev. 38", 10.5, 13.8, 5),
+  bzt52c(/BZT52C3V3(?!S)/, 1, 3.1, 3.5),
+  bzt52c(/BZT52C4V7(?!S)/, 2, 4.4, 5),
+  bzt52c(/BZT52C5V1(?!S)/, 2, 4.8, 5.4),
+  bzt52c(/BZT52C10(?!S)/, 7, 9.4, 10.6),
+  bzt52c(/BZT52C12(?!S)/, 8, 11.4, 12.7),
+  bzt52c(/BZT52C15(?!S)/, 10.5, 13.8, 15.6),
   zener(/MMBZ5232BS/, "Diodes DS31039 Rev. 15", 3, 5.32, 20, TWO),
   // Connectors: volts between neighbours
   { value: /USB4105/, connector: true, sheet: "GCT USB4105 specification Rev A3, 27 February 2023", limits: [{ use: 48, max: 48 }] },
