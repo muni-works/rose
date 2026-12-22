@@ -107,6 +107,12 @@ By hand and with `lock_layout.mjs`, angles only, no tolerances. **They fit.**
 
 **Coil (requirements, none chosen):** fed from both ports, a diode for each, sits in torso or disc. At most 0.05 A at full voltage, pulls in at 27 V at the latest, lets go below 10 V. A diode across it.
 
+## Hard stops of the nod (audit, through rose)
+For a chin 12 mm longer, which Cam hasn't chosen yet. Not drawn.
+- **Separate parts that can be swapped.**
+- **First robot:** 20 degrees down, 19 back.
+- **Before people may get close to the head:** 17 down, 16 back. 20 and 19 may stay if a 40 mm block slides through freely at chin and back on the real parts, with the head pushed against the stop with 50 N.
+
 ## Not solved
 - Whether switches, bolt with coil and the edge against pulling off fit, with real parts.
 - The maker's own rating for the bearing.
