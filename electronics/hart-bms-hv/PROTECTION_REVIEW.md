@@ -1659,7 +1659,7 @@ In the loon, not simulated or built.
     - **Rules:** back to sleep 2 s after waking at the earliest. `UNP_SENSE` tells why it woke. If the pack doesn't fall asleep, it reports that.
     - **Faults:** `C119` shorted: `TS2` stays low as long as the pack is out, it never sleeps and drains. `R212` to `R215`, `C119`, `Q58` open: no wake-up. `Q58`, `D56` and `D34` leaking hot, together over about 0.7 µA: it wakes for nothing. Bench: asleep for some hours at the warmest storage temperature.
     - **The pack reports it (0x360, `battery/BMS.md`):** checked and fine, not removed since the last start, removed and the check failed, or unknown. nerv starts a different pack only with "fine", the same one also with "not removed". Otherwise "unlatch the pack and latch it again".
-    - **Gap:** the same pack, pulled asleep, with the wake-up broken as well, says "not removed". The processor can't check the wake-up by itself: it has no way to read `TS2`. **So a regular test: at every battery service, and at the first build, pull the pack while it's asleep and read that it stored a removal** (audit asked for one).
+    - **Gap:** the same pack, pulled asleep, with the wake-up broken as well, says "not removed". The processor can't check the wake-up by itself: it has no way to read `TS2`. **So a regular test: at the first build and at every battery service, *proposed:* every 3 months at the latest, pull the pack while it's asleep and read that it stored a removal** (audit asked for one).
     - **The switch has to be open whenever the pack is out,** also with the handle folded back.
   - **One part fails and the robot falls while walking:** `R197`, `R201`, `R204`, `Q51` to `Q54` or `R205` open, `C98`, `Q55` or an output of `U19` shorted, either wire broken. Two more wires that can do that; they need the same care as `S3`.
   - **One part fails and a line is blind,** the other one stays, found at the next start: `R196`/`R200`, `R198`/`R202`, `R207`/`R208` open; `R199`/`R203`, `C116`/`C117`, `D53`/`D54` (to ground), `Q56`/`Q57` (gate to source) shorted; `U19`. **A wire chafed through to ground is only found at the next removal.**
@@ -1821,8 +1821,9 @@ In the loon, not simulated or built.
       - No flash erase while the output is live, or it has to be shorter than 0.20 s together with everything else.
       - A restart of the processor has to be shorter than 0.20 s, or it cuts the head off. Accepted, that's the safe side (Coordinator). A restart through the reset line takes 120 to 280 ms by itself, so it usually cuts the head off. Not measured.
     - **Start-up test, before the head draws anything.** `Q2` is off throughout. Any step that fails: no start. Not written yet, and whether the AFE can precharge this board that way isn't checked.
-      1. **New:** output at 0 V, `FEED_TEST` low for 2 s, pins still: `SUP_SENSE_N` has to be low. That proves the second source.
-      1b. `FEED_TEST` high, pulse all three pins until `SUP_SENSE_N` is high, stop, wait 1 s so `C68` runs empty: it has to stay high. This is after the checks, never before.
+      - **Order changed (audit, 2026-12-22): 1b comes before 1,** so that 1 also proves that the second source comes back. Otherwise an open `R100` could stay hidden.
+      1b. Output at 0 V, `FEED_TEST` high, pulse all three pins until `SUP_SENSE_N` is high, stop, wait 1 s so `C68` runs empty: it has to stay high. This is after the checks, never before.
+      1. Output still at 0 V, pins still, `FEED_TEST` low for 2 s: `SUP_SENSE_N` has to be low now. That proves the second source, and that it comes back. Then `FEED_TEST` high, pulse until it's high again, stop, 1 s: it has to stay high.
       2. `FEED_TEST` still high. Precharge, pins still: `SUP_SENSE_N` has to go low and stay low. That proves the way from the output. **Then `FEED_TEST` low for good, and wait 2 s before any load** (audit).
       3. Heartbeat, and a rising edge on `GATE_ARM` and `CHG_ARM` every 1 ms, low and high again in the same pass: it has to go high.
       4. Heartbeat goes on, `GATE_ARM` stops, once high and once low: it has to go low within 10 ms with the pin low and 30 ms with it high, because `Q2`'s gate really is low. That tests the gate check.
@@ -1851,7 +1852,7 @@ In the loon, not simulated or built.
       | `C67` | harmless, faster | **`Q15` can't switch on. Test, step 2** |
       | `R76` | leakage of `Q17` can set `Q15`: FETs off | `Q17` can't hold, as in the next row |
       | `Q22`, `R95`, `R96`, `R97`, `R99`, `R101`, `D43`, `D44`, `U10`'s second half | second source gone, or closed too low (`R97`, `R95`): **test, step 1,** or 70 µA in storage | `Q22`, `R97`, `Q21`: test, step 1 or 1b. `D43` or `D44`: harmless, hand check |
-      | `D45`, `C80`, `R100` | `D45`: step 1b. `C80`: 70 µA in storage possible. `R100`: the source comes back late or not, step 1 | `C80`, `R100`: step 1b. `D45`: 70 µA in storage possible |
+      | `D45`, `C80`, `R100` | `D45`: step 1b. `C80`: 70 µA in storage possible. `R100`: the source doesn't come back after `FEED_TEST`, step 1 because it runs after 1b | `C80`, `R100`: step 1b. `D45`: 70 µA in storage possible |
       | `U10` dead | – | `Q1`'s check and the second source gone together: step 1 and 4b. In a run it takes a second fault to matter |
       | `U10`, pins 4 and 5 bridged | – | the pack's voltage on a 7 V input, `U10` can die in any state. If it pulls down `SUP_VDD`, `U9` lets go and the FETs go off. **Keep the two joints easy to inspect** (audit) |
       | `Q17`, `R77`, `D32`, `R78` | **FETs switch on and off again and again instead of staying off.** Test, step 2: `SUP_SENSE_N` has to stay low | `Q17`: FETs off. `R78`: harmless by hand, multisim to check. `R77`: more current through `Q17`'s base, multisim to check. `D32`: harmless by hand |
