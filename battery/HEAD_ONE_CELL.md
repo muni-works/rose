@@ -10,11 +10,11 @@ Coordinator, 2026-12-22. **The head is built so that it works fully without the 
 
 | | without the cell |
 |---|---|
-| neck contact opens for a moment, or nerv switches off | **the head goes dark while the robot is walking,** not only in a swap. nogn's capacitors carry it for 0.3 to 0.6 ms while walking, 0.7 to 1.7 ms at 15 W (nogn, by hand). **So any contact that opens means dark, and the legs must sit down without the head before it may walk freely.** That was a must already |
+| neck contact opens for a moment, or nerv switches off | **the head goes dark while the robot is walking,** not only in a swap. nogn's capacitors carry it for 0.3 to 0.6 ms while walking, 0.7 to 1.7 ms at 15 W (nogn, by hand). **So any contact that opens means dark, and the legs must sit down without the head before it may walk freely.** That was a must already. **Now the rule (Coordinator): with no head at all the legs finish a step, stand still and sit the robot down.** rose owns the motion, nerv runs it. So a dark head is normal, not an emergency, and the battery side doesn't have to prevent it |
 | planned swap | the computer has to shut down first. Pulled without asking, it loses power while writing: files must survive that |
 | after a fall that breaks the neck's supply | no voice, no light, no message |
 | our own beeper and light | not needed for gas, because there's no cell. For heat on nogn's board see the next line |
-| **heat line on nogn's board** | was to run from the cell. **It has to work from the neck's 48 V alone,** and cut it. Today it doesn't: `Q44` only opens through a program. nogn's proposal: three sensors in series at `Q1`, `Q2`, `Q44`, fed from in front of `Q44`; heat or a broken wire opens `Q44` and pulls `SEAT2`, nerv locks. With audit |
+| **heat line on nogn's board** | was to run from the cell. **It has to work from the neck's 48 V alone,** and cut it. Today it doesn't: `Q44` only opens through a program. nogn's proposal: three sensors in series at `Q1`, `Q2`, `Q44`, fed from in front of `Q44`; heat or a broken wire opens `Q44` and pulls `SEAT2`, nerv locks. **A hardware heat line is a must for the first version (Coordinator, 2026-12-22);** audit judges the circuit |
 | the computer's clock | stops off the neck, gets the time from the network after a start (nogn) |
 | `SEAT1`, the two neck switches | nogn reads them, our board isn't there. Pins are there, not drawn yet |
 | start on neck or base | nogn's board has to start from the 48 V alone, with nothing on our contact. Yes by the drawing, bench row 126 shows it |
