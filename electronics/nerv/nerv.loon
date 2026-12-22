@@ -557,7 +557,7 @@
     "70" "USB_DM" "71" "USB_DP" "72" "SWDIO" "76" "SWCLK"
     "95" "I2C_SCL" "96" "I2C_SDA" "2" "INA_ALERT" "64" "PHY_INT"
     "29" "SPI_SCK" "30" "SPI_MISO" "88" "SPI_MOSI" "86" "IMU_CS" "85" "IMU_INT"
-    "80" "CANX4_CS" "84" "CANX5_CS" "97" "CANXH_CS" "83" "CANX_INT"
+    "93" "CANX4_CS" "84" "CANX5_CS" "97" "CANXH_CS" "83" "CANX_INT"
     "46" "FL_SCK" "53" "FL_MISO" "54" "FL_MOSI" "57" "FL_CS"
     "35" "P1_IMON" "17" "P2_IMON" "18" "P3_IMON" "22" "P4_IMON" "25" "P5_IMON"
     "1" "P1_ENU" "5" "P2_ENU" "4" "P3_ENU" "36" "P4_ENU" "40" "P5_ENU" "63" "P6_ENU" "61" "PORT_LE"
@@ -567,7 +567,9 @@
     "38" "BUS_CUT" "37" "HEAD_EN" "39" "HEAD_ESTOP_M" "87" "HS_INP_G_M" "7" "HS_INP_M"
     "98" "PORT_FLT" "65" "STOP_Q" "66" "STOP_ARM" "69" "STOP_CLR_M"
     "77" "BTN_PWR" "78" "PANEL_INT"
-    "62" "CAN_STBY" "79" "WD_KICK" "67" "STOP_T1" "68" "STOP_T2" "3" "STOP_R1" "93" "STOP_R2"]]
+    "62" "CAN_STBY" "79" "WD_KICK" "67" "STOP_T1" "68" "STOP_T2" "3" "STOP_R1" "8" "STOP_R2"
+    ;; The IMU has SPI3 to itself: on the shared bus one stuck CAN chip would take it out, and the head-off sit depends on it.
+    "89" "IMU_SCK" "90" "IMU_MISO" "80" "IMU_MOSI"]]
 [c "C19" "100n" "+3V3" "GND"]
 [c "C20" "100n" "+3V3" "GND"]
 [c "C21" "100n" "+3V3" "GND"]
@@ -720,8 +722,8 @@
 [c "C67" "100n" "+3V3" "GND"]
 [r "R63" "10k" "+3V3" "FL_CS"]
 [part "U26" "Sensor_Motion:ISM330DHCX" "ISM330DHCXTR (near centre, axes in silk)" "Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y"
-  #["13" "SPI_SCK" "14" "SPI_MOSI" "1" "IMU_SDO" "12" "IMU_CS" "4" "IMU_INT" "8" "+3V3" "5" "+3V3" "6" "GND" "7" "GND" "2" "GND" "3" "GND"]]
-[r "R72" "33" "IMU_SDO" "SPI_MISO"]
+  #["13" "IMU_SCK" "14" "IMU_MOSI" "1" "IMU_SDO" "12" "IMU_CS" "4" "IMU_INT" "8" "+3V3" "5" "+3V3" "6" "GND" "7" "GND" "2" "GND" "3" "GND"]]
+[r "R72" "33" "IMU_SDO" "IMU_MISO"]
 [c "C68" "100n" "+3V3" "GND"]
 [c "C69" "100n" "+3V3" "GND"]
 [r "R64" "10k" "+3V3" "IMU_CS"]

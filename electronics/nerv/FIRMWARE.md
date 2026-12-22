@@ -46,7 +46,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 ## Stop path
 **The real E-stop button goes on `J5` only, with two separate normally closed contacts** (pins 1 and 9, 2 and 10). `J7` is an extra stop input, never the only one, and needs a shunt on 1-2 when no HAT is fitted. It has its own transistor, so it can't bypass `J5`.
 
-- **Refuse to arm unless `STOP_R1` and `STOP_R2` (PE4, PB7) both read low.** That means both `J5` contacts are present and closed.
+- **Refuse to arm unless `STOP_R1` and `STOP_R2` (PE4, PC14) both read low.** That means both `J5` contacts are present and closed.
 - **First arm after power-up needs a real press *(proposed)*:** both `STOP_R1` and `STOP_R2` must have been seen open, then closed again. This finds a jumper or pinched cable across a `J5` contact, which nothing else does. Arm only on a new edge after the release.
 - **`STOP_T1`/`STOP_T2` stay inputs except during the self-test.** Driven low with a shorted diode, they would hold one path closed.
 - **Self-test, every start, before motors may enable, one path at a time:** `STOP_T1` high with `STOP_T2` as input: `STOP_Q` must fall **and `VBUS48` must fall** (`STOP_Q` alone doesn't prove `Q6` or `D9`). Re-arm, then the same with `STOP_T2`. Also check that every port output fell.
@@ -63,7 +63,9 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 
 ## Head-off sink *proposed, not simulated; walking needs an overhead support until it is proven*
 - If the head goes silent (10 ms heartbeat, gone after 100 ms), nerv sends every leg and waist joint damping only: position gain 0, speed 0, extra torque 0, at 100 Hz. Then it opens the ports.
-- A stored sit is allowed only near the known standing pose and while the IMU shows the robot upright. Otherwise damping.
+- A stored sit is allowed only near the known standing pose and while the IMU shows the robot upright. Otherwise damping, also if the IMU is silent or its readings are frozen.
+- nerv reads its own IMU (`U26`): it needs nothing from the head. Check it at every start with its built-in self-test and against gravity.
+- Losing `J11` also loses the waist's damping.
 - The E-stop still cuts everything at once.
 - *Proposed* damping (N·m·s/rad at the output): hip roll 12, hip pitch 8, hip yaw 5, knee 8, each ankle motor 5, waist 5. Each drive's allowed range still has to be checked.
 - Hand estimate, two legs: 1.3 s to sink, 67 W peak and about 32 J into the brake. On one leg: 0.6 s and 134 W. 100 Hz to six motors is about 19 % of a 1 Mbit/s bus.
