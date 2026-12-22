@@ -1,0 +1,168 @@
+r=0.068 l=0.3 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:10,R35:10,R36:10,R37:10 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 5.5 us with 533 A peak 565 A; current gone 6.70 us after the command  | Q5 564A 65.2V 8.48us 0.75 135C [over 1.5 us; running pulse 0.67] |   FAIL Q5: share of the limit curve 0.75, limit 0.7;
+      own trip: 3.9 us, gates pulled at 5.5 us with 533 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.05 A, Q12 0.83 A, Q14 0.04 A
+r=0.068 l=1 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 9.5 us with 374 A peak 388 A; current gone 5.57 us after the command  | Q5 386A 71.1V 8.13us 0.46 116C [over 0.0 us; running pulse 0.46] | 
+      own trip: 8.0 us, gates pulled at 9.5 us with 374 A
+  lowest: U1.42 PACK -0.08 V, 0.0 us below -0.3; U1.41 LD -0.08 V, 0.0 us below -0.3; U1.43 DSG -0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 1.24 A, Q14 0.06 A
+r=0.068 l=2 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 14.0 us with 308 A peak 317 A; current gone 4.68 us after the command  | Q5 315A 72.4V 5.87us 0.37 108C [over 0.0 us; running pulse 0.37] | 
+      own trip: 12.5 us, gates pulled at 14.0 us with 308 A
+  lowest: U1.42 PACK -0.08 V, 0.0 us below -0.3; U1.41 LD -0.08 V, 0.0 us below -0.3; U1.43 DSG -0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 1.35 A, Q14 0.06 A
+r=0.068 l=0.3 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 5.5 us with 533 A peak 555 A; current gone 5.97 us after the command  | Q5 553A 64.7V 7.93us 0.69 131C [over 1.3 us; running pulse 0.65] | 
+      own trip: 3.9 us, gates pulled at 5.5 us with 533 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.05 A, Q12 1.01 A, Q14 0.04 A
+r=0.068 l=0.6 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 7.4 us with 437 A peak 454 A; current gone 6.16 us after the command  | Q5 453A 69.1V 8.91us 0.54 123C [over 1.4 us; running pulse 0.53] | 
+      own trip: 5.9 us, gates pulled at 7.4 us with 437 A
+  lowest: U1.42 PACK -0.08 V, 0.0 us below -0.3; U1.41 LD -0.08 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.06 A, Q12 1.14 A, Q14 0.05 A
+r=0.068 l=0.6 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:10,R35:10,R36:10,R37:10 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 7.4 us with 437 A peak 465 A; current gone 7.08 us after the command  | Q5 464A 69.1V 9.97us 0.61 127C [over 1.5 us; running pulse 0.55] | 
+      own trip: 5.9 us, gates pulled at 7.4 us with 437 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 0.92 A, Q14 0.04 A
+r=0.068 l=1 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:10,R35:10,R36:10,R37:10 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 9.5 us with 374 A peak 397 A; current gone 6.51 us after the command  | Q5 396A 71.1V 9.17us 0.50 120C [over 1.4 us; running pulse 0.47] | 
+      own trip: 8.0 us, gates pulled at 9.5 us with 374 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 1.00 A, Q14 0.05 A
+r=0.068 l=2 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:10,R35:10,R36:10,R37:10 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 14.0 us with 308 A peak 323 A; current gone 5.57 us after the command  | Q5 322A 72.4V 6.65us 0.38 111C [over 0.0 us; running pulse 0.38] | 
+      own trip: 12.5 us, gates pulled at 14.0 us with 308 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 1.09 A, Q14 0.05 A
+r=0.068 l=0.3 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:15,R35:15,R36:15,R37:15 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 5.5 us with 533 A peak 574 A; current gone 7.44 us after the command  | Q5 574A 64.6V 9.01us 0.85 139C [over 1.4 us; running pulse 0.68] |   FAIL Q5: share of the limit curve 0.85, limit 0.7;
+      own trip: 3.9 us, gates pulled at 5.5 us with 533 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.05 A, Q12 0.71 A, Q14 0.03 A
+r=0.068 l=0.6 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:15,R35:15,R36:15,R37:15 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 7.4 us with 437 A peak 475 A; current gone 7.84 us after the command  | Q5 474A 68.9V 10.92us 0.68 132C [over 1.6 us; running pulse 0.56] | 
+      own trip: 5.9 us, gates pulled at 7.4 us with 437 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 0.80 A, Q14 0.04 A
+r=0.068 l=1 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:15,R35:15,R36:15,R37:15 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 9.5 us with 374 A peak 405 A; current gone 7.45 us after the command  | Q5 405A 71.0V 10.05us 0.56 125C [over 1.6 us; running pulse 0.48] | 
+      own trip: 8.0 us, gates pulled at 9.5 us with 374 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 0.86 A, Q14 0.04 A
+r=0.068 l=0.6 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:22,R35:22,R36:22,R37:22 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 7.4 us with 437 A peak 488 A; current gone 8.76 us after the command  | Q5 487A 68.4V 12.14us 0.77 139C [over 1.9 us; running pulse 0.57] |   FAIL Q5: share of the limit curve 0.77, limit 0.7;
+      own trip: 5.9 us, gates pulled at 7.4 us with 437 A
+  lowest: U1.42 PACK -0.06 V, 0.0 us below -0.3; U1.41 LD -0.06 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.06 A, Q12 0.66 A, Q14 0.03 A
+r=0.068 l=2 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:15,R35:15,R36:15,R37:15 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 14.0 us with 308 A peak 329 A; current gone 6.45 us after the command  | Q5 328A 72.4V 7.42us 0.42 115C [over 1.4 us; running pulse 0.39] | 
+      own trip: 12.5 us, gates pulled at 14.0 us with 308 A
+  lowest: U1.42 PACK -0.06 V, 0.0 us below -0.3; U1.41 LD -0.06 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 0.94 A, Q14 0.05 A
+r=0.068 l=0.3 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:22,R35:22,R36:22,R37:22 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 5.5 us with 533 A peak 587 A; current gone 8.47 us after the command  | Q5 586A 63.6V 9.72us 1.06 145C [over 1.5 us; running pulse 0.69] |   FAIL Q5: share of the limit curve 1.06, limit 0.7;
+      own trip: 3.9 us, gates pulled at 5.5 us with 533 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.05 A, Q12 0.60 A, Q14 0.03 A
+r=0.068 l=1 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:22,R35:22,R36:22,R37:22 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 9.5 us with 374 A peak 417 A; current gone 8.79 us after the command  | Q5 416A 70.8V 10.56us 0.64 130C [over 1.8 us; running pulse 0.49] | 
+      own trip: 8.0 us, gates pulled at 9.5 us with 374 A
+  lowest: U1.42 PACK -0.06 V, 0.0 us below -0.3; U1.41 LD -0.06 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 0.69 A, Q14 0.03 A
+r=0.068 l=2 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:22,R35:22,R36:22,R37:22 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 14.0 us with 308 A peak 336 A; current gone 7.68 us after the command  | Q5 336A 72.3V 8.50us 0.49 120C [over 1.6 us; running pulse 0.40] | 
+      own trip: 12.5 us, gates pulled at 14.0 us with 308 A
+  lowest: U1.42 PACK -0.06 V, 0.0 us below -0.3; U1.41 LD -0.06 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 0.75 A, Q14 0.04 A
+r=0.068 l=0.3 hwt=210 hwl=1 hwp=0 hwh=10 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 5.5 us with 533 A peak 547 A; current gone 3.72 us after the command  | Q5 545A 74.3V 6.01us 0.64 116C [over 0.0 us; running pulse 0.64] | 
+      own trip: 3.9 us, gates pulled at 5.5 us with 533 A
+  lowest: U1.42 PACK -0.11 V, 0.0 us below -0.3; U1.41 LD -0.11 V, 0.0 us below -0.3; U1.43 DSG -0.01 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.06 A, Q12 2.87 A
+r=0.068 l=0.3 hwt=210 hwl=1 hwp=0 hwh=20 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 5.5 us with 533 A peak 547 A; current gone 3.72 us after the command  | Q5 545A 74.3V 6.01us 0.64 116C [over 0.0 us; running pulse 0.64] | 
+      own trip: 3.9 us, gates pulled at 5.5 us with 533 A
+  lowest: U1.42 PACK -0.11 V, 0.0 us below -0.3; U1.41 LD -0.11 V, 0.0 us below -0.3; U1.43 DSG -0.01 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.06 A, Q12 2.87 A
+r=0.068 l=0.6 hwt=210 hwl=1 hwp=0 hwh=10 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 7.4 us with 437 A peak 449 A; current gone 3.75 us after the command  | Q5 447A 75.3V 6.01us 0.53 109C [over 0.0 us; running pulse 0.53] | 
+      own trip: 5.9 us, gates pulled at 7.4 us with 437 A
+  lowest: U1.42 PACK -0.10 V, 0.0 us below -0.3; U1.41 LD -0.10 V, 0.0 us below -0.3; U1.43 DSG -0.01 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 3.01 A
+r=0.068 l=0.6 hwt=210 hwl=1 hwp=0 hwh=20 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 7.4 us with 437 A peak 449 A; current gone 3.75 us after the command  | Q5 447A 75.3V 6.01us 0.53 109C [over 0.0 us; running pulse 0.53] | 
+      own trip: 5.9 us, gates pulled at 7.4 us with 437 A
+  lowest: U1.42 PACK -0.10 V, 0.0 us below -0.3; U1.41 LD -0.10 V, 0.0 us below -0.3; U1.43 DSG -0.01 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 3.01 A
+r=0.068 l=1 hwt=210 hwl=1 hwp=0 hwh=10 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 9.5 us with 374 A peak 384 A; current gone 3.08 us after the command  | Q5 382A 75.1V 5.35us 0.45 103C [over 0.0 us; running pulse 0.45] | 
+      own trip: 8.0 us, gates pulled at 9.5 us with 374 A
+  lowest: U1.42 PACK -0.10 V, 0.0 us below -0.3; U1.41 LD -0.10 V, 0.0 us below -0.3; U1.43 DSG -0.01 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.08 A, Q12 3.12 A
+r=0.068 l=1 hwt=210 hwl=1 hwp=0 hwh=20 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 9.5 us with 374 A peak 384 A; current gone 3.08 us after the command  | Q5 382A 75.1V 5.35us 0.45 103C [over 0.0 us; running pulse 0.45] | 
+      own trip: 8.0 us, gates pulled at 9.5 us with 374 A
+  lowest: U1.42 PACK -0.10 V, 0.0 us below -0.3; U1.41 LD -0.10 V, 0.0 us below -0.3; U1.43 DSG -0.01 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.08 A, Q12 3.12 A
+r=0.068 l=2 hwt=210 hwl=1 hwp=0 hwh=10 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 14.0 us with 308 A peak 314 A; current gone 2.35 us after the command  | Q5 312A 75.2V 2.86us 0.37 97C [over 0.0 us; running pulse 0.37] | 
+      own trip: 12.5 us, gates pulled at 14.0 us with 308 A
+  lowest: U1.42 PACK -0.09 V, 0.0 us below -0.3; U1.41 LD -0.09 V, 0.0 us below -0.3; U1.43 DSG -0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.08 A, Q12 3.17 A
+r=0.068 l=2 hwt=210 hwl=1 hwp=0 hwh=20 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 14.0 us with 308 A peak 314 A; current gone 2.35 us after the command  | Q5 312A 75.2V 2.86us 0.37 97C [over 0.0 us; running pulse 0.37] | 
+      own trip: 12.5 us, gates pulled at 14.0 us with 308 A
+  lowest: U1.42 PACK -0.09 V, 0.0 us below -0.3; U1.41 LD -0.09 V, 0.0 us below -0.3; U1.43 DSG -0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.08 A, Q12 3.17 A
+r=0.068 l=0.3 hwt=190 hwl=1 hwp=2 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 5.1 us with 517 A peak 540 A; current gone 5.77 us after the command  | Q5 539A 64.9V 7.62us 0.66 129C [over 1.3 us; running pulse 0.64] | 
+      own trip: 3.6 us, gates pulled at 5.1 us with 517 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.05 A, Q12 1.03 A, Q14 0.04 A
+r=0.068 l=0.3 hwt=210 hwl=0 hwp=2 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 6.4 us with 573 A peak 590 A; current gone 6.45 us after the command  | Q5 588A 64.6V 8.66us 0.77 135C [over 1.5 us; running pulse 0.69] |   FAIL Q5: share of the limit curve 0.77, limit 0.7;
+      own trip: 4.9 us, gates pulled at 6.4 us with 573 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.05 A, Q12 0.98 A, Q14 0.04 A
+r=0.2 pack=43 l=0.3 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 24.6 us with 213 A peak 213 A; current gone 3.40 us after the command  | Q5 213A 48.9V 2.82us 0.25 96C [over 0.0 us; running pulse 0.25] | 
+      own trip: 23.1 us, gates pulled at 24.6 us with 213 A
+  lowest: U1.42 PACK -0.03 V, 0.0 us below -0.3; U1.41 LD -0.03 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.04 A, Q12 0.87 A, Q14 0.04 A
+r=0.068 l=0.3 hwt=210 hwl=0 hwp=2 dcl=1 set=R34:10,R35:10,R36:10,R37:10 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 6.4 us with 573 A peak 597 A; current gone 7.12 us after the command  | Q5 596A 65.1V 9.14us 0.90 138C [over 1.5 us; running pulse 0.70] |   FAIL Q5: share of the limit curve 0.90, limit 0.7;
+      own trip: 4.9 us, gates pulled at 6.4 us with 573 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.05 A, Q12 0.81 A, Q14 0.04 A
+r=0.068 l=0.3 hwt=190 hwl=1 hwp=2 dcl=1 set=R34:10,R35:10,R36:10,R37:10 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 5.1 us with 517 A peak 551 A; current gone 6.53 us after the command  | Q5 551A 65.3V 8.21us 0.71 133C [over 1.4 us; running pulse 0.65] |   FAIL Q5: share of the limit curve 0.71, limit 0.7;
+      own trip: 3.6 us, gates pulled at 5.1 us with 517 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.05 A, Q12 0.83 A, Q14 0.04 A
+r=0.2 pack=43 l=0.3 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:10,R35:10,R36:10,R37:10 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 24.6 us with 213 A peak 213 A; current gone 4.02 us after the command  | Q5 213A 47.1V 3.16us 0.25 96C [over 0.0 us; running pulse 0.25] | 
+      own trip: 23.1 us, gates pulled at 24.6 us with 213 A
+  lowest: U1.42 PACK -0.03 V, 0.0 us below -0.3; U1.41 LD -0.03 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.04 A, Q12 0.72 A, Q14 0.03 A
+r=0.2 pack=43 l=0.3 hwt=210 hwl=1 hwp=0 hwh=10 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 24.6 us with 213 A peak 213 A; current gone 1.55 us after the command  | Q5 213A 61.7V 1.25us 0.25 92C [over 0.0 us; running pulse 0.25] | 
+      own trip: 23.1 us, gates pulled at 24.6 us with 213 A
+  lowest: U1.42 PACK -0.06 V, 0.0 us below -0.3; U1.41 LD -0.06 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.06 A, Q12 3.45 A
+r=0.068 l=2 hwt=190 hwl=1 hwp=2 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 12.8 us with 290 A peak 299 A; current gone 4.36 us after the command  | Q5 298A 71.8V 5.18us 0.35 106C [over 0.0 us; running pulse 0.35] | 
+      own trip: 11.3 us, gates pulled at 12.8 us with 290 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG -0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 1.36 A, Q14 0.06 A
+r=0.068 l=2 hwt=210 hwl=0 hwp=2 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 15.0 us with 322 A peak 331 A; current gone 4.96 us after the command  | Q5 329A 72.9V 6.57us 0.39 110C [over 0.0 us; running pulse 0.39] | 
+      own trip: 13.5 us, gates pulled at 15.0 us with 322 A
+  lowest: U1.42 PACK -0.08 V, 0.0 us below -0.3; U1.41 LD -0.08 V, 0.0 us below -0.3; U1.43 DSG -0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 1.34 A, Q14 0.06 A
+r=0.2 pack=43 l=2 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 47.5 us with 212 A peak 212 A; current gone 4.06 us after the command  | Q5 212A 64.5V 3.67us 0.25 102C [over 0.0 us; running pulse 0.25] | 
+      own trip: 46.0 us, gates pulled at 47.5 us with 212 A
+  lowest: U1.42 PACK -0.04 V, 0.0 us below -0.3; U1.41 LD -0.04 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.08 A, Q12 0.87 A, Q14 0.04 A
+r=0.068 l=2 hwt=190 hwl=1 hwp=2 dcl=1 set=R34:10,R35:10,R36:10,R37:10 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 12.8 us with 290 A peak 306 A; current gone 5.25 us after the command  | Q5 305A 71.8V 5.91us 0.36 109C [over 0.0 us; running pulse 0.36] | 
+      own trip: 11.3 us, gates pulled at 12.8 us with 290 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 1.10 A, Q14 0.05 A
+r=0.068 l=2 hwt=210 hwl=0 hwp=2 dcl=1 set=R34:10,R35:10,R36:10,R37:10 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 15.0 us with 322 A peak 337 A; current gone 5.87 us after the command  | Q5 336A 72.9V 7.40us 0.40 113C [over 0.0 us; running pulse 0.40] | 
+      own trip: 13.5 us, gates pulled at 15.0 us with 322 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 1.08 A, Q14 0.05 A
+r=0.2 pack=43 l=2 hwt=210 hwl=1 hwp=2 dcl=1 set=R34:10,R35:10,R36:10,R37:10 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 47.5 us with 212 A peak 212 A; current gone 4.72 us after the command  | Q5 212A 64.2V 4.06us 0.25 103C [over 0.0 us; running pulse 0.25] | 
+      own trip: 46.0 us, gates pulled at 47.5 us with 212 A
+  lowest: U1.42 PACK -0.04 V, 0.0 us below -0.3; U1.41 LD -0.04 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.08 A, Q12 0.72 A, Q14 0.03 A
+r=0.068 l=0.3 hwt=210 hwl=1 hwp=2 dcl=0 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 5.5 us with 533 A peak 555 A; current gone 5.97 us after the command  | Q5 554A 64.7V 7.90us 0.69 131C [over 1.3 us; running pulse 0.65] | 
+      own trip: 3.9 us, gates pulled at 5.5 us with 533 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.05 A, Q12 0.99 A, Q14 0.05 A
+r=0.2 pack=43 l=2 hwt=210 hwl=1 hwp=0 hwh=10 dcl=1 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 47.5 us with 212 A peak 212 A; current gone 1.78 us after the command  | Q5 212A 67.9V 1.56us 0.25 93C [over 0.0 us; running pulse 0.25] | 
+      own trip: 46.0 us, gates pulled at 47.5 us with 212 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.09 A, Q12 3.19 A
+r=0.068 l=0.3 hwt=210 hwl=1 hwp=2 dcl=1 fet=IAUTN10S7N009 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 5.4 us with 535 A peak 557 A; current gone 2.25 us after the command  | Q5 553A 78.8V 2.07us 0.52 102C [over 0.0 us; running pulse 1.04] | 
+      own trip: 3.9 us, gates pulled at 5.4 us with 535 A
+  lowest: U1.42 PACK -0.11 V, 0.0 us below -0.3; U1.41 LD -0.11 V, 0.0 us below -0.3; U1.43 DSG -0.02 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.07 A, Q12 0.98 A, Q14 0.04 A
+r=0.068 l=2 hwt=210 hwl=1 hwp=2 dcl=1 fet=IAUTN10S7N009 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 13.9 us with 308 A peak 317 A; current gone 1.36 us after the command  | Q5 314A 78.8V 1.05us 0.29 90C [over 0.0 us; running pulse 0.32] | 
+      own trip: 12.4 us, gates pulled at 13.9 us with 308 A
+  lowest: U1.42 PACK -0.10 V, 0.0 us below -0.3; U1.41 LD -0.10 V, 0.0 us below -0.3; U1.43 DSG -0.02 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.09 A, Q12 1.31 A, Q14 0.06 A
+r=0.068 l=0.3 hwt=210 hwl=1 hwp=2 dcl=1 step=0.5 set=R34:4.7,R35:4.7,R36:4.7,R37:4.7 cell=0.5 acc=1.15 tj=85 delay=30 hwf=5.5 hwd=1.5 b54=30 beta=20 | off command at 5.4 us with 533 A peak 554 A; current gone 5.97 us after the command  | Q5 553A 64.7V 7.93us 0.69 130C [over 1.3 us; running pulse 0.65] | 
+      own trip: 3.9 us, gates pulled at 5.4 us with 533 A
+  lowest: U1.42 PACK -0.07 V, 0.0 us below -0.3; U1.41 LD -0.07 V, 0.0 us below -0.3; U1.43 DSG 0.00 V, 0.0 us below -0.3
+  transistors, peak current: Q11 0.05 A, Q12 1.00 A, Q14 0.05 A
