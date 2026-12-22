@@ -2,7 +2,8 @@
 ;
 ; "There should only be one mini. The body mini is the mini" (5-DOF, 361 mm reach: 175 upper + 186 forearm).
 ;   - Actuators (6 cans, 5 DOF):
-;       J1: RS03      (base yaw / rose shoulder pitch, 8x M4 Ø98 stator, 6x M4 Ø30.36 output)
+;       J1: RS02      (base yaw / rose shoulder pitch, Ø78.5 x 41.5; 4x M4 Ø52 back, 6x M4 Ø24 output;
+;                      matches rose mini flank FLANK_Y 99.5, J1_DRUM_R 39.3, J1_BORE_R 40.3, J1_OPEN_R 36.3, J1_BEZEL_R 39.8)
 ;       J2: Twin RS02 (shoulder pitch, back-to-back on central web, 2x 6x M4 Ø24 output to turret U-bracket)
 ;       J3: RS02      (upper-arm roll, 4x M4 Ø52 back, 6x M4 Ø24 output)
 ;       J4: RS00      (elbow pitch, 4x M3 Ø38 back, 6x M3 Ø27 output)
@@ -108,24 +109,24 @@
     ; C1: 4x M6x16 SHCS desk bolts
     [union [union [cyl-z -72.0 -40.0 -41.825 5.0 4.5] [cyl-z -72.0 40.0 -41.825 5.0 4.5]]
            [union [cyl-z  72.0 -40.0 -41.825 5.0 4.5] [cyl-z  72.0 40.0 -41.825 5.0 4.5]]]
-    ; C2: 8x M4x10 SHCS J1 RS03 stator -> base deck (Ø98 BCD)
-    [ring-z -6.675 49.0 pts-8 3.5 3.5]]]
+    ; C2: 4x M4x10 SHCS J1 RS02 back -> base deck (Ø52 BCD)
+    [ring-z -6.675 26.0 pts-4 3.5 3.5]]]
 
 ; ==================================================================
 ; 2. PART 2: J1->J2 TURRET U-BRACKET (5052-H32, 2 bends, ~115 g)
 ; ==================================================================
 [let p2-turret [do
-  [let flr   [bx -24.0 -39.9125 55.0 24.0 39.9125 58.175]]
-  [let ch-m  [union [bx -24.0 -46.2625 61.35 24.0 -43.0875 132.0] [cyl-y32 0.0 -46.2625 z-sh 24.0 t]]]
-  [let ch-p  [union [bx -24.0  43.0875 61.35 24.0  46.2625 132.0] [cyl-y32 0.0  43.0875 z-sh 24.0 t]]]
-  [let b-m   [qbend-x -24.0 48.0 -39.9125 61.35 -1.0 -1.0]]
-  [let b-p   [qbend-x -24.0 48.0  39.9125 61.35  1.0 -1.0]]
+  [let flr   [bx -24.0 -39.9125 41.5 24.0 39.9125 44.675]]
+  [let ch-m  [union [bx -24.0 -46.2625 47.85 24.0 -43.0875 132.0] [cyl-y32 0.0 -46.2625 z-sh 24.0 t]]]
+  [let ch-p  [union [bx -24.0  43.0875 47.85 24.0  46.2625 132.0] [cyl-y32 0.0  43.0875 z-sh 24.0 t]]]
+  [let b-m   [qbend-x -24.0 48.0 -39.9125 47.85 -1.0 -1.0]]
+  [let b-p   [qbend-x -24.0 48.0  39.9125 47.85  1.0 -1.0]]
   [union [union [union flr ch-m] ch-p] [union b-m b-p]]]]
 
 [let scr-turret
   [union
-    ; C3: 6x M4x10 SHCS J1 RS03 output -> turret floor (Ø30.36 BCD)
-    [ring-z 58.175 15.18 pts-6 3.5 3.5]
+    ; C3: 6x M4x10 SHCS J1 RS02 output -> turret floor (Ø24 BCD)
+    [ring-z 44.675 12.0 pts-6 3.5 3.5]
     ; C4: 2x 6x M4x10 SHCS Twin-RS02 outputs -> symmetric turret cheeks (Ø24 BCD)
     [union [ring-y 0.0 -49.7625 12.0 pts-6 3.5 3.5]
            [ring-y 0.0  46.2625 12.0 pts-6 3.5 3.5]]]]
@@ -203,9 +204,9 @@
     [ring-x 361.0 17.0 pts-4 4.2 3.5]]]
 
 ; ==================================================================
-; 7. ACTUATORS (J1 RS03, J2 Twin RS02, J3 RS02, J4 RS00, J7 EL05)
+; 7. ACTUATORS (J1 RS02, J2 Twin RS02, J3 RS02, J4 RS00, J7 EL05)
 ; ==================================================================
-[let act-j1   [cyl-z32 0.0 0.0 0.0 50.0 55.0]]
+[let act-j1   [cyl-z32 0.0 0.0 0.0 39.25 41.5]]
 [let act-j2-m [cyl-y32 0.0 -43.0875 z-sh 39.25 41.5]]
 [let act-j2-p [cyl-y32 0.0   1.5875 z-sh 39.25 41.5]]
 [let act-j3   [cyl-x32 66.175 0.0 z-sh 39.25 41.5]]
