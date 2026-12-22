@@ -9,7 +9,7 @@ Print it or copy it, one sheet per session.
 - [ ] 2. **Nothing in parts 1 and 2 of the [hold list](electronics/BEFORE_FIRST_SESSION.md) still blocks this session.** No battery cell in the head with today's nerv.
 - [ ] 3. **No board or part on hold is built in:** parts 3 to 6 of the [hold list](electronics/BEFORE_FIRST_SESSION.md).
 
-**Battery unplugged for at least 10 minutes**
+**Battery unplugged for at least 10 minutes** (with a head on, only with the block, see below)
 - [ ] 4. **`Q1` on nerv measured by hand,** both readings written down below. **Both brake plugs unplugged as well.** First check that `VIN_F`, `VIN` and `VBUS48` are each below 5 V.
   - Meter on diode test, plus on `VIN_F`, minus on `VIN`: **0.3 to 0.7 V.** The other way round, after up to 30 s: **"open" or above 1.5 V.**
   - **Anything else: no session, board out.** Near 0 both ways means shorted, open both ways means broken. Nothing in the robot finds this today, only this box does.
@@ -24,12 +24,25 @@ Print it or copy it, one sheet per session.
 - [ ] 10. **Separate battery cut-off** pulled once with a small load: the motors lose power. One person stays at it and does nothing else.
 - [ ] 11. **Stop button:** press test passed. Again after every plugging in and after 4 hours.
 - [ ] 12. **Room at most 30 °C,** measured. In a warm room the robot may lower its arms and sit down for nothing. **That's annoying, not dangerous.** Let it sit, and treat it as real until someone has read the temperature.
-- [ ] 13. **Nobody within 1.5 m of the feet,** in any direction, for as long as the motors are on. That includes the person with the stop button. **Nobody within reach of the head at all,** motors on or off, before, during and after the session, until the neck's finger protection has passed its test (coordinator, [`SIT.md`](body/sit/SIT.md)). Without power the head can fall and squeeze a finger. **Open: how somebody takes the head off or reaches the battery then. audit decides that. Until it's written down here, no session with a head on the robot.**
+- [ ] 13. **Nobody within 1.5 m of the feet,** in any direction, for as long as the motors are on. That includes the person with the stop button. **Nobody within reach of the head at all,** motors on or off, before, during and after the session, until the neck's finger protection has passed its test (coordinator, [`SIT.md`](body/sit/SIT.md)). Without power the head can fall and squeeze a finger. The only exception is "Taking the head off or pulling the battery" below. **It needs a block that doesn't exist yet, so until then no session with a head on the robot.**
 
 | Date | Robot | `Q1`, both readings | Minutes walked since the last crack check | At the cut-off | At the stop button |
 |---|---|---|---|---|---|
 | | | | | | |
 
-**Something goes wrong:** press stop. The robot drops into its support.
+**Something goes wrong:** press stop. The robot drops into its support. **Nobody reaches for the pack,** only for the separate battery cut-off outside the robot.
 
 **Afterwards:** the robot stays in its support, sitting too. A sitting robot is never left free. **Motors off doesn't make the head safe:** still nobody within its reach (box 13).
+
+## Taking the head off or pulling the battery
+**The only exception to "nobody within reach of the head"** (audit, 2026-12-22).
+
+1. Motors off, robot upright in its support, battery switched off, nerv's lights out.
+2. One person holds the head by the crown with both hands.
+3. The other puts the block in from outside, without reaching into a gap. Let go carefully: the head must rest on the block without moving.
+4. Only now does anybody reach near the neck or chest. Hands still stay out of the gaps between head and neck and between head and chest.
+5. The block stays until the head is off, or until everybody is out of reach again. It has a bright ribbon, so nobody switches on with it in.
+
+If the head comes off, one person carries its weight before the last lock opens.
+
+**The block doesn't exist yet. Until it's built and tried with the real head's weight, nobody takes a head off a robot or pulls a battery with the head on.** So no session with a head on the robot either, because the battery is unplugged before every one.
