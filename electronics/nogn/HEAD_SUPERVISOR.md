@@ -207,3 +207,17 @@ All tests first with the motors off, then in the overhead support.
 - **Counter stops while the robot is getting up:** nerv would start its stored sit from a half-risen pose. Not simulated, on rose's list. Until then it counts as a fall into the support.
 - **The walking network doesn't exist,** so its time is only calculated.
 - What a dying SSD does to the module's PCIe isn't known. If the module goes down with it, that is a stopped heartbeat, the left column.
+
+## Lean of the head, for nerv to compare (nerv, 2026-12-22, for the program, not written)
+
+Only for walking without the overhead support. **`0x018`, computer to nerv, every 20 ms.** nerv only compares: missing or old means "not compared", never "fine".
+
+| Byte | Content |
+|---|---|
+| 0-1 | lean forward against gravity, signed, 0.01°, in the head's own axes |
+| 2-3 | lean to the side, the same |
+| 4 | age of the reading in ms, 255 = older or no reading |
+| 5-7 | version, sequence, checksum as in the other messages |
+
+- **Worked out from `U701` alone,** never from nerv's values.
+- nerv takes the neck angles off. They come from the motors, so they're wrong after a clutch has slipped. nerv only compares while the position is known.

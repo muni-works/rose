@@ -81,6 +81,13 @@ Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3
   1. The buttons enable the nod before port 6 comes on. Then both switches are on at once, and a test of each one needs a way to hold the other off without clearing its memory.
   2. **A and B lie in series, so there's never voltage behind B with B closed alone.** So the test goes: both closed, both inputs show voltage; B off alone, B drops and A stays up; A off alone, A drops. The rules and the model do it that way now, and a shorted switch never passes. **How the circuit does it is open,** the input `step` changes with it. Not part of the audit's "passed".
 
+## Position known, after a clutch has slipped (nerv, hart, 2026-12-22, proposed)
+
+- **After a slip nothing in the neck moves by motor until the position has been found again** (coordinator). After every start it's "not known": the clutch can slip without power too.
+- **`0x016` byte 3:** bits 0-1 nod, bits 2-3 turn: 0 not known, 1 known, 2 slipped, 3 not used. Today's 0 means "not known", so an old program is on the safe side.
+- **This chip only opens the nod's switches.** The turn motor hangs on port 6 without a switch here. nerv holds it, or takes port 6 away.
+- **It needs a small angle sensor behind each clutch.** A rate sensor misses a slow slip, and says nothing about where the head is after a start. gryp has the place still open.
+
 ## Times
 
 | What happens | Locked after, at most **[C]** |

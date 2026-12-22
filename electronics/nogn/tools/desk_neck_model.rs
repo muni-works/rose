@@ -56,4 +56,11 @@ fn main() {
         for j in [0.01, 0.0056] { let f = |d: f64| late(cap(300.0, 20.0), p, trip * deg, d, j, most, g) / deg; println!("  {n}, {j} kg m2: {:.0} / {:.0} / {:.0} / {:.0}", f(1e-3), f(2e-3), f(2.7e-3), f(5e-3)); } }
     println!("gryp's nod, 0.34 Nm at the winding, warm. W at 20 / 40 deg/s, and Nm cold and stuck (with 0.5 W of doubt):");
     for v in [20.0, 40.0] { let q = WARM * 0.34 * 0.34 + 0.34 * v * deg; println!("  {v}: {q:.2} W -> {:.2} ({:.2})", stall(q), stall(q + 0.5)); }
+    println!("turn at the audit's 0.62 Nm (1.23 W), 0.0026 and 0.0041 kg m2 (gryp), own capacitors at 20 V, trip 30, cut off after 2.7 ms, deg/s, no clutch:");
+    let p = BEST * 0.62 * 0.62; for uf in [0.0, 10.0, 30.0, 100.0, 300.0] { let f = |j: f64| late(cap(uf, 20.0), p, 30.0 * deg, 2.7e-3, j, 99.0, 0.0) / deg; println!("  {uf} uF: {:.0} / {:.0}", f(0.0026), f(0.0041)); }
+    println!("warm, 0.35 Nm at 40 deg/s needs {:.2} W; {p:.2} W give {:.2} Nm warm and standing", WARM * 0.35 * 0.35 + 0.35 * w, (p / WARM).sqrt());
+    println!("turn, 0.62 Nm limit, trip 30, 2.7 ms, 300 uF at 20 V. deg/s, and N at 74 mm on a finger of 20 / 75 N per mm, touched at the top speed while the clutch still passes its full torque:");
+    for clutch in [0.5, 0.62, 0.7, 99.0] { for j in [0.0026, 0.0041] { let v = late(cap(300.0, 20.0), p, 30.0 * deg, 2.7e-3, j, clutch, 0.0);
+        let t: f64 = if clutch > 9.0 { 0.62 } else { clutch } / 0.074; let hit = |k: f64| t + (t * t + j / 0.074f64.powi(2) * (v * 0.074).powi(2) * k).sqrt();
+        println!("  clutch {clutch}, {j}: {:.0} deg/s, {:.0} / {:.0} N", v / deg, hit(20e3), hit(75e3)); } }
 }

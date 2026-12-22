@@ -2,7 +2,7 @@
 
 **Working basis (coordinator, 2026-12-22). The paper work on the split stops here, [BENCH.md](BENCH.md) row 138 decides.**
 
-**hart, gryp and nogn agree on the split. The audit reads it next. One point is open: [turning needs a clutch as well](#answers-from-2026-12-22-evening).**
+**hart, gryp and nogn agree on the split. The audit reads it next. [Turning gets a clutch as well](#answers-from-2026-12-22-evening) (audit).**
 
 **Proposal, on paper, 2026-12-22. By hand and with [`tools/desk_neck_model.rs`](tools/desk_neck_model.rs), nothing measured. Nothing gets drawn before hart, gryp and nogn agree on one split and the audit has read it.** For the desk only. On the robot nobody is within reach of a powered neck.
 
@@ -93,7 +93,7 @@
 
 **gryp takes:** centring spring that carries the whole weight (at most about 0.1 Nm left over), slip clutch at the nod, 0.26 to 0.50 Nm, places for the sensors, end stops for turning. **hart:** what the base's supply has to do: 20 V, clamp at about 22, off over 24, 6 W, which also has to start both motors. **nogn:** two limits in series per axis, cut-off, the base's circuit. An upright head weighs in with only 0.18 Nm at 20° (hart), not 0.32.
 
-**Open: turning, before the cut-off acts.** The tables above only count from the moment it acts. Until then a program that has gone wrong can put the motor's own capacitors into the head, far more than the power limit lets through. Worst program, 300 µF at 20 V, then emptied with 0.1 ms (hart: 0.3 Ω) **[C]**:
+**Turning, before the cut-off acts.** The tables above only count from the moment it acts. Until then a program that has gone wrong can put the motor's own capacitors into the head, far more than the power limit lets through. Worst program, 300 µF at 20 V, then emptied with 0.1 ms (hart: 0.3 Ω) **[C]**:
 
 | Highest speed, head of 0.01 / 0.0056 kg·m² | cut off after 1 ms | 2 ms | 2.7 ms | 5 ms |
 |---|---|---|---|---|
@@ -103,13 +103,24 @@
 | turn, trip at 30°/s, clutch 0.7 Nm | 35 / 39 | 39 / 46 | 42 / 51 | 51 / 68 |
 
 - **The nod stays under 50** within the 3 ms, as long as the clutch slips. So every start has to show that it does.
-- **Turning without a clutch doesn't, not even after 1 ms.** It needs a clutch, or the audit judges it by the peak force alone. The turning inertia isn't known, and the motor's capacitors aren't either (row 138).
+- **Turning without a clutch doesn't, not even after 1 ms.**
+- **Decided (audit): turning gets a clutch, 0.7 Nm at most, scatter included.** gryp plans 0.45 Nm, 0.32 to 0.63 with a guessed scatter. The power limit stays at 1.5 W, **0.62 Nm stuck at most,** as the second layer. The slip test at every start covers both axes. If the electronics draw so much that 0.62 can't be held (row 138): tell the audit first.
+
+| Turning with gryp's inertia, trip at 30°/s, 2.7 ms, at 74 mm | 0.0026 kg·m² | 0.0041 |
+|---|---|---|
+| no clutch | 176°/s, 32 to 52 N | 125°/s, 30 to 48 N |
+| clutch 0.62 Nm | 71°/s, 21 to 28 N | 56°/s, 21 to 27 N |
+| clutch 0.7 Nm | **76°/s,** 23 to 30 N | 59°/s, 23 to 30 N |
+
+  The two forces are for a finger of 20 and 75 N per mm. The audit allows 75°/s for a few ms and 30 N here (gryp), so 0.7 Nm is right at the edge, 0.62 fits.
+- **Is 1.23 W (0.62 Nm cold) enough to turn?** Yes, just: 0.35 Nm at 40°/s take 0.94 W with a warm motor, and standing it still has 0.46 Nm. Electronics not included.
 
 **One design (hart, `HEAD_LFP.md` 6b on #221). nogn's part: yes,** except turning without a clutch.
 
 - **Speed sensor on the head instead of one on each axis:** agreed. When the head nods, the turning sensor leans with it and sees up to 9 % less at 25°, so that threshold is set lower by that. Turning the base quickly by hand also trips it, that's the safe side.
 - **Threshold for the start test:** it's fixed by resistors. The test only adds a signal on top of the sensor's. So a fault there can only make it trip too early, never too late. It needs one such signal for each direction, and the test also has to show that it's gone again.
-- **Base lifted or leaning, switches in the feet in series:** goes into the base's circuit. One that's stuck closed isn't noticed by anything yet, open.
+- **Base lifted or leaning, switches in the feet in series:** goes into the base's circuit. One that's stuck closed: hart proposes that a chip in the base reads each one, and all have to open when it's lifted. The audit decides.
+- **Both cut-outs over 24 V, the base's and the head's, get tested separately at every start,** otherwise they only count as one (audit).
 
 **gryp's nod, 0.34 Nm at the winding:** 0.8 W at 20°/s, 0.9 at 40, plus electronics. Cold and stuck that gives 0.49 to 0.53 Nm, up to 0.66 with 0.5 W of doubt about the electronics. The clutch then holds it at 0.50.
 
