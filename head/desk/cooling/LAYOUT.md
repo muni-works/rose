@@ -28,13 +28,13 @@ Space per side on the mini for a loose plug pushed up last, from z 37 to 90, wir
 
 ## Heat
 
-- **Claim: works up to 30 C, about 24 C at full power (calculated), reduced above that.** Sizing case: a 35 C room at 25 W, safe but not claimed. The head has no room thermometer. It tells the user whenever it reduces power, not that the room is warm.
+- **Claim: works up to 30 C. Full power to about 24 C, calculated; some heads step down from about 22 C.** Sizing case: a 35 C room at 25 W, safe but not claimed. The head has no room thermometer. It tells the user whenever it reduces power, not that the room is warm.
 - **Steps by the hottest cell** (three sensors: the cell beside the motor in each leg, and the middle one). With nogn and hart, calculated, not measured:
 
 | Hottest cell | Head does | Whole head | Back up at |
 | --- | --- | --- | --- |
 | 42 to 46 C | fan ramps up to full | 41 W | |
-| 45 | charging off. *Limit from the cell maker's sheet still to come from hart* | | 42 |
+| 45 | charging off. hart's own margin | | 40, hart |
 | 47 | module to a 10 W mode, head says "reduced". *Unproven: NVIDIA's own 10 W mode needs a restart, nogn plans another one* | 36 W | 44 |
 | 48 | head moves half of the time, not at half speed | 30 W | 45 |
 | 49 | no head movements | 25 W | 46 |
@@ -54,15 +54,36 @@ Where the hottest cell settles, aged battery, 25% less air, 900 mm2 of foam work
 | 30 C | 52.6 | 49.1 | 44.4 | 40.6 | 47.8 | 43.4 |
 | 35 C | 57.6 | 54.1 | 49.4 | 45.6 | 52.8 | 48.4 |
 
-**Sensor error moves the full-power limit by the same amount.** Warmest room without the 47 step, aged battery. hart's real tolerance is still to come:
+**Sensor error moves the full-power limit by the same amount.** Warmest room without the 47 step, aged battery. hart says to use 2 C:
 
 | Sensor reads | 2 C too high | 1 C too high | right | 1 C too low | 2 C too low |
 | --- | --- | --- | --- | --- | --- |
 | Full power up to | 22.4 C | 23.4 C | 24.4 C | 25.4 C | 26.4 C |
 
 - At 30 C the 30 W step still holds with 2 C of error either way. At 35 C and 25 W too.
-- **Open: the module itself.** At 41 W in a 24 C room it is calculated at 74 to 76 C, and I sized for 75 without a source for that figure. If the 10 W mode saves nothing it reaches 80 C at 30 C. nogn is asked for the limit and for steps on the module's own temperature.
+- **Open: the module's outside.** At 41 W it is calculated at 74 to 76 C in a 24 C room and 80 to 82 C at 30 C. The target of 75 has no source, NVIDIA's module sheet is still missing.
+- **Air steps, proposed to nogn.** Their hardware cut switches everything off at 57.9 to 61.5 C at the sensor by the fan, and air warms up long before the cells do. Calculated air into the fan: 57.5 C at 41 W in a 30 C room, 62.5 at 35 C, 51.5 at 24 C; at 25 to 30 W and 35 C 48 to 52 C. So: 54 C as the 47 step, 55 half the movements, 56 none.
+- **Chip steps from nogn,** starting points to stay ahead of NVIDIA's 99 C: 85 fan at full, 90 as the 47 step, 94 as the 50 step, 97 clean shutdown. The highest step of cells, air and chip wins.
+- **On USB-C the 10 W mode starts at 44 C** and the head says "reduced so it can charge". Back at 41 C after at least 10 minutes (proposal).
 - **Fan failed, or 25 W isn't enough:** the steps go on to 50, 52 and 54, and 54 is a clean shutdown of 20 s. From 54 to 57 C the cells need about 100 s at 47 W (hart) and at least 8 minutes at 25 W, so the shutdown ends before the pack cuts off. If a sensor reads 2 C low, the pack reads the same sensor, so the order stays.
+
+### Charging
+
+hart's numbers: 45 C is hart's own margin, the maker's sheet allows 0 to 60 C ambient for charging. After a stop at 45, charging starts again at 40. At most 2 A, 0.4 to 0.5 W in the cells and up to 2.5 W in the charger. Sensor error: use 2 C. `charge.rs`, calculated.
+
+Hottest cell, aged battery, 25% less air, 900 mm2 of foam. "Paused" on the neck needs nogn's 12.0 V rail to carry the head, open for a nearly full pack.
+
+| Room | Load | Battery only | USB-C, charger on | Neck, charging | Neck, charging paused |
+| --- | --- | --- | --- | --- | --- |
+| 24 C | 41 W | 46.6 | 39.2 | 39.6 | 36.3 |
+| 30 C | 41 W | 52.6 | 45.2 | 45.6 | 42.3 |
+| 30 C | 36 W | 49.1 | 43.0 | 44.4 | 41.2 |
+| 30 C | 25 W | 40.6 | 37.4 | 40.0 | 36.8 |
+| 35 C | 41 W | 57.6 | 50.2 | 50.6 | 47.3 |
+| 35 C | 25 W | 45.6 | 42.4 | 45.0 | 41.8 |
+
+- **USB-C doesn't fill the battery while the head works:** the cells still give 1.8 A at 41 W and about 0.3 A at 25 W.
+- **Trap at 30 C on USB-C:** once charging pauses at 45, the head runs on the cells alone, and even at 25 W they only cool to 40.6, not to 40. Charging never starts again and the battery runs down with the cable in. That is why USB-C has its own step at 44.
 
 Working cell for the mini: Molicel P28A, 30 mOhm new and 45 mOhm aged. The aged figure is a guess, and no cell has been measured. `p28.rs`.
 
@@ -185,9 +206,9 @@ By hand, not tried. The two rear screws hold base, spine and shell together. Wit
 Steps:
 
 1. Robot sitting or supported. The head may stay on until step 5.
-2. Take the head off the neck. **Open, with gryp:** the neck plug can only be reached with the base off, but with the base off the head must not stay upright. Either a second plug or joint below the base, or a way to hold the head while the base slides down the neck.
+2. Take the head off the neck: it separates at the chuk in the chest, with ball and both neck motors staying on the head (gryp, not proven yet).
 3. Lay the head upside down in a soft ring or a folded towel, so that it can't roll.
-4. Remove the four base screws and lift the base off.
+4. Remove the four base screws and take the base off. **Not possible with a one-piece base:** gryp's ball has r 35, the hole r 31.5, so it only drops 15 mm. It has to become two halves, split at y 0. Being calculated. Then unplug the neck.
 5. Choose "battery swap" on the head. It shuts down and switches the pack off (planned, nothing built). hart's list in `battery/README.md` is the one for users.
 6. Remove the two front spine screws and lift the inside out, opening the fan plug on the way. Lay it on a soft cloth on its side. Tap the pack's button: four LEDs blinking slowly together mean off. Handle the battery plug as live all the same.
-7. Going back: battery plug into its cradle, inside with the fan plug, two front spine screws, neck plug, base, four base screws. Only then turn the head upright. Order of neck plug and base as in step 2, open.
+7. Going back: battery plug into its cradle, inside with the fan plug, two front spine screws, neck plug, base, four base screws. Only then turn the head upright.
