@@ -4,10 +4,11 @@
 //   vcad export board.loon board.vcad --no-cache
 //   node shared/voltage-check/voltage.ts board.vcad --volts FILE [--low NET]... [--json]
 //
-// Exit 0: every part it looks at is within its rating, or a ceramic capacitor over 80 % in a signed short fault, or signed as damage after a dead chip. 1: one is over, or not checked. 64: nothing checked.
+// Exit 0: every part it looks at is within its rating, or a ceramic capacitor over 80 % in a signed short fault, signed as damage after a dead chip, or a Zener signed as conducting on purpose. 1: one is over, or not checked. 64: nothing checked.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { RATINGS, type Limit, type Rating } from "./ratings.ts";
+import { RATINGS, type Hold, type Limit, type Rating } from "./ratings.ts";
 
 export type Pin = { number: string; name?: string };
 export type Part = { ref: string; value: string; footprintId?: string; pins: Pin[] };
@@ -36,10 +37,23 @@ export type DeadChip = {
   /** Who signed. Not the board's owner. */
   by: string;
 };
+/** A Zener that conducts on purpose, to hold a rail or to pass a level on. Signed by someone other than the board's owner. */
+export type Conducts = {
+  ref: string;
+  /** The resistors that hold its current down. One of them is on the Zener itself. */
+  limitedBy: string[];
+  /** Its highest current in normal use, and with the worst one of those resistors shorted. */
+  mA: { normal: number; shorted: number };
+  /** The hottest the board gets there, °C. */
+  hottest: number;
+  why: string;
+  /** `print` stands for everything that was signed. The check prints the right one. It changes with any number here, any value, footprint or net of these parts, and any voltage on those nets. */
+  signed?: { by: string; print: string };
+};
 /** `by` is the board's owner. While it's empty the voltages are a draft: they can show a part is over, never that it's within. `stop` lists the nets of every stop, brake, motor-off and watchdog path. */
-export type VoltsFile = { by: string; nets: Record<string, Volts>; between?: Between[]; stop?: string[]; deadChips?: DeadChip[]; /** For a Zener used above the voltage its leakage is given at: what happens if it draws its full test current there. By its ref. */ leaks?: Record<string, string> };
-/** "unsigned": within its rating, but only by the draft voltages. "short": a ceramic capacitor above 80 % of its rating, only in a signed short fault. "dead": over, but only on a chip that's dead anyway, signed by someone else. */
-export type Status = "over" | "open" | "unsigned" | "short" | "dead" | "within";
+export type VoltsFile = { by: string; nets: Record<string, Volts>; between?: Between[]; stop?: string[]; deadChips?: DeadChip[]; conducts?: Conducts[]; /** For a Zener used above the voltage its leakage is given at: what happens if it draws its full test current there. By its ref. */ leaks?: Record<string, string> };
+/** "unsigned": within its rating, but only by the draft voltages. "short": a ceramic capacitor above 80 % of its rating, only in a signed short fault. "dead": over, but only on a chip that's dead anyway, signed by someone else. "conducts": a Zener that conducts on purpose, signed by someone else. */
+export type Status = "over" | "open" | "unsigned" | "short" | "dead" | "conducts" | "within";
 export type Row = { ref: string; value: string; pins: string; status: Status; why: string };
 export type Report = { rows: Row[]; /** Parts of a kind it doesn't look at. */ left: Record<string, number>; /** Parts with nothing but ground connected. */ grounded: string[]; low: number; total: number };
 
@@ -88,6 +102,34 @@ const wrongDead = (sch: Schematic, file: VoltsFile): string[] => {
   ];
 };
 
+const wrongConducts = (sch: Schematic, file: VoltsFile): string[] => {
+  const all = file.conducts ?? [];
+  const refs = new Set(sch.components.map((c) => c.ref));
+  return all.flatMap((z, i) => {
+    const name = `conducts: ${z.ref}`;
+    const strange = [z.ref, ...(z.limitedBy ?? [])].filter((x) => !refs.has(x));
+    if (strange.length) return [`${name}: no such part: ${strange.join(", ")}`];
+    if (!RATINGS.some((x) => x.limits.some((l) => l.zener) && sch.components.find((c) => c.ref === z.ref)!.value.search(x.value) === 0)) return [`${name}: not a Zener with a rating`];
+    if (all.findIndex((x) => x.ref === z.ref) !== i) return [`${name}: written twice`];
+    if (!z.limitedBy?.length || !z.limitedBy.every((x) => /^R\d/.test(x))) return [`${name}: "limitedBy" needs the resistors that hold its current down`];
+    if (![z.mA?.normal, z.mA?.shorted, z.hottest].every(Number.isFinite) || z.mA.normal <= 0 || z.mA.shorted < z.mA.normal) return [`${name}: needs numbers for "hottest" and "mA", with 0 < normal <= shorted`];
+    return z.why ? [] : [`${name}: no reason given`];
+  });
+};
+
+/** Stands for everything somebody signs with a Zener, so a later change voids the signature. */
+const printOf = (sch: Schematic, file: VoltsFile, z: Conducts): string => {
+  const refs = [z.ref, ...z.limitedBy].sort();
+  const parts = refs.map((ref) => {
+    const { value, footprintId, pins } = sch.components.find((c) => c.ref === ref)!;
+    return [ref, value, footprintId ?? "", pins.map((p) => [p.number, Object.keys(sch.nets).find((n) => sch.nets[n].includes(`${ref}.${p.number}`)) ?? ""]).sort()] as const;
+  });
+  const nets = [...new Set(parts.flatMap(([, , , pins]) => pins.map(([, net]) => net)))].sort();
+  const volts = nets.map((n) => [n, file.nets[n]?.low ?? 0, file.nets[n]?.high ?? null, file.nets[n]?.fault ?? null]);
+  const between = (file.between ?? []).filter((x) => nets.includes(x.a) && nets.includes(x.b)).map((x) => [x.a, x.b, x.high, x.fault]).sort();
+  return createHash("sha256").update(JSON.stringify([refs, z.mA.normal, z.mA.shorted, z.hottest, z.why, parts, volts, between])).digest("hex").slice(0, 12);
+};
+
 export const wrong = (sch: Schematic, file: VoltsFile): string[] => [
   ...Object.entries(file.nets).flatMap(([net, v]) => {
     if (!(net in sch.nets)) return [`${net}: no such net`];
@@ -102,6 +144,7 @@ export const wrong = (sch: Schematic, file: VoltsFile): string[] => [
   }),
   ...Object.entries(file.leaks ?? {}).flatMap(([ref, why]) => (!sch.components.some((c) => c.ref === ref) ? [`leaks: ${ref}: no such part`] : why ? [] : [`leaks: ${ref}: no reason given`])),
   ...wrongDead(sch, file),
+  ...wrongConducts(sch, file),
 ];
 
 export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[] } = {}, ratings: Rating[] = RATINGS): Report => {
@@ -158,9 +201,34 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
     return undefined;
   };
 
+  /** A Zener above its lowest Zener voltage: only fine when it's meant to conduct, stays cool enough and is signed. */
+  const conducting = (z: Conducts, a: string, high: number, hold: Hold | undefined): { status: Status; why: string } => {
+    const over = (why: string) => ({ status: "over" as const, why: `It conducts on purpose, but ${why}` });
+    if (!hold) return over("its rating has no highest Zener voltage and no heat limit yet");
+    const held = z.limitedBy.join(" and ");
+    if (!z.limitedBy.some((r) => sch.nets[a].some((at) => at.startsWith(`${r}.`)))) return over(`none of ${held} is on ${a}`);
+    if (high < hold.most) return over(`${a} is written with ${text(high)}, and it may be up to ${text(hold.most)}`);
+    const watts = (z.mA.shorted * hold.most) / 1000;
+    const allowed = (hold.junction - z.hottest) / hold.perWatt;
+    const heat = `${z.mA.normal} mA, ${z.mA.shorted} mA with one of ${held} shorted: ${watts.toPrecision(2)} W at ${text(hold.most)}, takes ${Math.max(allowed, 0).toPrecision(2)} W at ${z.hottest} °C`;
+    if (watts > allowed) return over(heat);
+    if (!file.by) return over(`the voltages are a draft. ${heat}`);
+    const print = printOf(sch, file, z);
+    const by = z.signed?.by?.trim();
+    if (!by) return over(`nobody has signed it. ${heat}. To sign: "print": "${print}"`);
+    if (by.toLowerCase() === file.by.trim().toLowerCase()) return over("it's signed by the board's owner");
+    if (z.signed!.print !== print) return over(`something changed since ${by} signed it. ${heat}. To sign: "print": "${print}"`);
+    return { status: "conducts", why: `${heat}. ${z.why}. Signed by ${by}` };
+  };
+
   const compare = (ref: string, name: string, a: string, b: string, limit: Pick<Limit, "use" | "max" | "zener"> & { short?: number }, sheet: string): { status: Status; why: string } => {
     const v = above(a, b);
     if (!v) return { status: "open", why: NO_VOLTS };
+    const meant = limit.zener && v.sure && file.conducts?.find((x) => x.ref === ref);
+    if (meant) {
+      const c = conducting(meant, a, v.high, limit.zener!.hold);
+      return { ...c, why: `${name}${a}${ground(b) ? "" : ` to ${b}`}: ${c.why} (${sheet})` };
+    }
     if (limit.zener && v.high > limit.use! && v.high < limit.zener.from) {
       const at = `${name}${a}${ground(b) ? "" : ` to ${b}`}: ${text(v.high)} in normal use`;
       const leak = file.leaks?.[ref];
@@ -317,15 +385,15 @@ const main = (argv: string[]) => {
   const parts = (s: Status) => new Set(of(s).map((x) => x.ref)).size;
   if (argv.includes("--json")) console.log(JSON.stringify(r, null, 1));
   else {
-    const label = { over: "OVER", open: "NOT CHECKED", dead: "DEAD CHIP", short: "SHORT FAULT" };
-    for (const s of ["over", "open", "dead", "short"] as const) for (const x of of(s)) console.log(`${label[s].padEnd(12)}${x.ref.padEnd(6)}${x.value}\n${" ".repeat(18)}${s === "open" ? `${x.pins}: ` : ""}${x.why}`);
-    console.log(`\n${r.total} parts. Over: ${parts("over")}. With something not checked: ${parts("open")}. Over ${SHARE * 100} % in a short fault: ${parts("short")}. Accepted as damage after a dead chip: ${of("dead").length} rows. Within, at least in part: ${parts("within")}. Within by the draft only: ${parts("unsigned")}`);
+    const label = { over: "OVER", open: "NOT CHECKED", dead: "DEAD CHIP", short: "SHORT FAULT", conducts: "CONDUCTS" };
+    for (const s of ["over", "open", "dead", "short", "conducts"] as const) for (const x of of(s)) console.log(`${label[s].padEnd(12)}${x.ref.padEnd(6)}${x.value}\n${" ".repeat(18)}${s === "open" ? `${x.pins}: ` : ""}${x.why}`);
+    console.log(`\n${r.total} parts. Over: ${parts("over")}. With something not checked: ${parts("open")}. Over ${SHARE * 100} % in a short fault: ${parts("short")}. Accepted as damage after a dead chip: ${of("dead").length} rows. Zeners conducting on purpose, signed: ${parts("conducts")}. Within, at least in part: ${parts("within")}. Within by the draft only: ${parts("unsigned")}`);
     if (!volts.by) console.log("The voltages are a draft: nobody has signed them, so nothing passes");
     console.log(`Not covered: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(", ")} (resistors, coils, fuses, test points and the like); ${r.low} chip pins without a rating on nets below ${HIGH} V`);
     if (r.grounded.length) console.log(`Only ground connected, so nothing to compare: ${r.grounded.join(" ")}`);
     console.log("Also not covered: negative voltages, spikes nobody wrote down, spacing on the board, and whether the written voltages are true");
   }
-  return of("within").length + of("short").length + of("dead").length === r.rows.length && r.rows.length ? 0 : 1;
+  return of("within").length + of("short").length + of("dead").length + of("conducts").length === r.rows.length && r.rows.length ? 0 : 1;
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main(process.argv.slice(2));

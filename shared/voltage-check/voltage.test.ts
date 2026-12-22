@@ -292,6 +292,53 @@ test("a Zener: leakage given, leakage unknown, conducting", () => {
   assert.match(wrong(sch, { ...volts({}), leaks: { D94: "" } })[0], /no reason/);
 });
 
+/** A 10 V rail held by D1 behind R1 and R2, with an entry the audit can sign. */
+const held = ({ entry = {}, nets = {}, by = "owner", parts = {} as Record<string, string>, sign = "audit", print }: { entry?: object; nets?: Record<string, [number, number, number?]>; by?: string; parts?: Record<string, string>; sign?: string; print?: string } = {}) => {
+  const sch = board(["R1", parts.R1 ?? "4.7k 1W", { 1: "BUS", 2: "MID" }], ["R2", parts.R2 ?? "4.7k 1W", { 1: "MID", 2: "RAIL" }], ["D1", parts.D1 ?? "BZT52C10", { K: "RAIL", A: "GND" }], ["R9", "1k", { 1: "FAR", 2: "GND" }]);
+  const z = { ref: "D1", limitedBy: ["R1", "R2"], mA: { normal: 5, shorted: 10.3 }, hottest: 85, why: "holds the rail", ...entry };
+  const file = (signed?: object): VoltsFile => ({ ...volts({ BUS: [54, 58], MID: [32, 58], RAIL: [10.6, 12], ...nets }, by), conducts: [{ ...z, signed }] }) as VoltsFile;
+  const at = (signed?: object) => check(sch, file(signed)).rows.find((x) => x.ref === "D1")!;
+  const asked = /"print": "(\w+)"/.exec(at().why)?.[1];
+  return { bad: wrong(sch, file()), print: asked, row: at(sign ? { by: sign, print: print ?? asked } : undefined) };
+};
+
+test("a Zener that conducts on purpose: its own result once someone else has signed", () => {
+  assert.deepEqual(held().bad, []);
+  assert.equal(held().row.status, "conducts");
+  assert.match(held().row.why, /10.3 mA with one of R1 and R2 shorted: 0.11 W at 10.6 V, takes 0.19 W at 85 °C.*Signed by audit/);
+});
+
+test("a Zener that conducts on purpose fails without everything it needs", () => {
+  const fails = (why: RegExp, x: Parameters<typeof held>[0]) => {
+    assert.equal(held(x).row.status, "over", String(why));
+    assert.match(held(x).row.why, why);
+  };
+  fails(/nobody has signed/, { sign: "" });
+  fails(/board's owner/, { sign: "Owner" });
+  fails(/draft/, { by: "" });
+  fails(/0.19 W at 85/, { entry: { mA: { normal: 5, shorted: 20 } } });
+  fails(/takes 0.0 W at 150/, { entry: { hottest: 150 } });
+  fails(/may be up to 10.6 V/, { nets: { RAIL: [10, 12] } });
+  fails(/may be up to 10.6 V/, { nets: { RAIL: [6, 12] } });
+  fails(/none of R9 is on RAIL/, { entry: { limitedBy: ["R9"] } });
+});
+
+test("any change after signing voids it", () => {
+  const print = held().print!;
+  assert.match(print, /^[0-9a-f]{12}$/);
+  const changes: Parameters<typeof held>[0][] = [{ parts: { R1: "2.2k 1W" } }, { parts: { R2: "4.7k 0.5W" } }, { parts: { D1: "BZT52C10-7-F" } }, { entry: { hottest: 70 } }, { entry: { mA: { normal: 4, shorted: 10.3 } } }, { entry: { why: "other" } }, { entry: { limitedBy: ["R2"] } }, { nets: { BUS: [54, 60] } }, { nets: { RAIL: [10.6, 13] } }];
+  for (const x of changes) {
+    const { row } = held({ ...x, print });
+    assert.equal(row.status, "over", JSON.stringify(x));
+    assert.match(row.why, /something changed since audit signed/);
+  }
+});
+
+test("an entry for a conducting Zener that's incomplete is refused", () => {
+  const cases: [RegExp, object][] = [[/no such part: D7/, { ref: "D7" }], [/no such part: R7/, { limitedBy: ["R7"] }], [/not a Zener/, { ref: "R1" }], [/"limitedBy"/, { limitedBy: [] }], [/"limitedBy"/, { limitedBy: ["D1"] }], [/numbers/, { mA: { normal: 5 } }], [/normal <= shorted/, { mA: { normal: 5, shorted: 4 } }], [/numbers/, { hottest: undefined }], [/no reason/, { why: "" }]];
+  for (const [why, entry] of cases) assert.match(held({ entry }).bad.join(), why);
+});
+
 test("BAV99W goes by its pin numbers, because its symbol names them wrongly", () => {
   const sch = board(["D44", "BAV99W", { 1: "GND", 2: "+3V3", 3: "IN" }]);
   sch.components[0].pins.forEach((p) => (p.name = p.number === "2" ? "A" : "K"));
