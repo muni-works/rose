@@ -5,7 +5,7 @@
   PI DEG2RAD min2 max2
   FOOT_LEN FOOT_T HEAD_R BILL_R BILL_LEN
   EGG_OX SEAM_TILT SEAM_Z BODY_RX BODY_RY BODY_RZ
-  SERVO_X SERVO_Y SERVO_SPAN
+  SERVO_X SERVO_Y SERVO_SPAN HORN_PCD HORN_HOLE
   cbox ellipsoid
 ]]
 
@@ -20,8 +20,6 @@
 [let LIP_H 4.0]
 [let LIP_GAP 0.2]     ; lip to cap wall
 [let FIT 0.4]
-[let HORN_PCD 14.0]
-[let HORN_HOLE 2.2]
 [let HORN_BOSS 8.0]
 
 [let fbox [fn [sx sy sz ax ay az]
@@ -174,11 +172,24 @@
     [fcyl 12.0 1.3 -53.0 -40.0 -17.0 0.0 0.0 0.0]
     m2]]]
 
-[let horn-hole-y [fn [x z y]
-  [fcyl 10.0 [* 0.5 HORN_HOLE] x y z 90.0 0.0 0.0]]]
+; Eight horn screw holes on the HORN_PCD circle.
+[let horn-ring [fn [hole]
+  [union
+    [hole 0.0] [hole 45.0] [hole 90.0] [hole 135.0]
+    [hole 180.0] [hole 225.0] [hole 270.0] [hole 315.0]]]]
 
-[let horn-hole-z [fn [x z y]
-  [fcyl 6.0 [* 0.5 HORN_HOLE] x y z 0.0 0.0 0.0]]]
+[let ring-u [fn [a] [* [* 0.5 HORN_PCD] [cos [* a DEG2RAD]]]]]
+[let ring-v [fn [a] [* [* 0.5 HORN_PCD] [sin [* a DEG2RAD]]]]]
+
+; Ring with its axis along y, centred on (x, y, z); h is the cut length.
+[let horn-ring-y [fn [x y z h]
+  [horn-ring [fn [a]
+    [fcyl h [* 0.5 HORN_HOLE] [+ x [ring-u a]] y [+ z [ring-v a]] 90.0 0.0 0.0]]]]]
+
+; Ring with its axis along z.
+[let horn-ring-z [fn [x y z h]
+  [horn-ring [fn [a]
+    [fcyl h [* 0.5 HORN_HOLE] [+ x [ring-u a]] [+ y [ring-v a]] z 0.0 0.0 0.0]]]]]
 
 [let u-bracket [fn []
   [let w [+ [+ SERVO_Y [* 2.0 FIT]] 6.0]]
@@ -187,24 +198,12 @@
     [fbox 28.0 w 3.0 0.0 0.0 0.0]
     [fbox 28.0 3.0 36.0 0.0 [+ wc -1.5] 18.0]
     [fbox 28.0 3.0 36.0 0.0 [- 1.5 wc] 18.0]]]
-  [let rp [* 0.5 HORN_PCD]]
   [let cheeks [union
-    [horn-hole-y 0.0 26.0 [+ wc -1.5]]
-    [horn-hole-y 0.0 26.0 [- 1.5 wc]]
+    [horn-ring-y 0.0 [+ wc -1.5] 26.0 10.0]
+    [horn-ring-y 0.0 [- 1.5 wc] 26.0 10.0]
     [fcyl 10.0 [+ [* 0.5 HORN_BOSS] 0.5] 0.0 [+ wc -1.5] 26.0 90.0 0.0 0.0]
     [fcyl 10.0 [+ [* 0.5 HORN_BOSS] 0.5] 0.0 [- 1.5 wc] 26.0 90.0 0.0 0.0]
-    [horn-hole-y [* rp [cos [* 45.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 45.0 DEG2RAD]]]] [+ wc -1.5]]
-    [horn-hole-y [* rp [cos [* 45.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 45.0 DEG2RAD]]]] [- 1.5 wc]]
-    [horn-hole-y [* rp [cos [* 135.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 135.0 DEG2RAD]]]] [+ wc -1.5]]
-    [horn-hole-y [* rp [cos [* 135.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 135.0 DEG2RAD]]]] [- 1.5 wc]]
-    [horn-hole-y [* rp [cos [* 225.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 225.0 DEG2RAD]]]] [+ wc -1.5]]
-    [horn-hole-y [* rp [cos [* 225.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 225.0 DEG2RAD]]]] [- 1.5 wc]]
-    [horn-hole-y [* rp [cos [* 315.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 315.0 DEG2RAD]]]] [+ wc -1.5]]
-    [horn-hole-y [* rp [cos [* 315.0 DEG2RAD]]] [+ 26.0 [* rp [sin [* 315.0 DEG2RAD]]]] [- 1.5 wc]]
-    [horn-hole-z [* rp [cos [* 45.0 DEG2RAD]]] 0.0 [* rp [sin [* 45.0 DEG2RAD]]]]
-    [horn-hole-z [* rp [cos [* 135.0 DEG2RAD]]] 0.0 [* rp [sin [* 135.0 DEG2RAD]]]]
-    [horn-hole-z [* rp [cos [* 225.0 DEG2RAD]]] 0.0 [* rp [sin [* 225.0 DEG2RAD]]]]
-    [horn-hole-z [* rp [cos [* 315.0 DEG2RAD]]] 0.0 [* rp [sin [* 315.0 DEG2RAD]]]]
+    [horn-ring-z 0.0 0.0 0.0 6.0]
     [fcyl 6.0 [+ [* 0.5 HORN_BOSS] 0.5] 0.0 0.0 0.0 0.0 0.0 0.0]]]
   [difference cheeks m0]]]
 
@@ -221,12 +220,9 @@
   [let spar [fbox 10.0 [+ [+ SERVO_Y [* 2.0 FIT]] 6.0] length 0.0 0.0 [* -0.5 length]]]
   [let horn [fbox 28.0 3.0 28.0 0.0 [+ [+ [* 0.5 [+ SERVO_Y [* 2.0 FIT]]] 1.5] 0.0] [* -1.0 length]]]
   [let m [union cradle spar horn]]
-  [let rp [* 0.5 HORN_PCD]]
+  ; Long enough to go through the spar as well as the plate.
   [let holes [union
-    [horn-hole-y [* rp [cos [* 45.0 DEG2RAD]]] [+ [* -1.0 length] [* rp [sin [* 45.0 DEG2RAD]]]] 0.0]
-    [horn-hole-y [* rp [cos [* 135.0 DEG2RAD]]] [+ [* -1.0 length] [* rp [sin [* 135.0 DEG2RAD]]]] 0.0]
-    [horn-hole-y [* rp [cos [* 225.0 DEG2RAD]]] [+ [* -1.0 length] [* rp [sin [* 225.0 DEG2RAD]]]] 0.0]
-    [horn-hole-y [* rp [cos [* 315.0 DEG2RAD]]] [+ [* -1.0 length] [* rp [sin [* 315.0 DEG2RAD]]]] 0.0]
+    [horn-ring-y 0.0 0.0 [* -1.0 length] 40.0]
     [link-pocket length]]]
   [difference holes m]]]
 
@@ -247,13 +243,7 @@
     [toe-seg 180.0 [* FOOT_LEN 0.3]]]]
   [let m2 [difference [fbox 400.0 400.0 50.0 0.0 0.0 -25.0] m1]]
   [let m3 [union m2 [fbox 24.0 4.0 26.0 0.0 0.0 [+ FOOT_T 13.0]]]]
-  [let rp [* 0.5 HORN_PCD]]
-  [difference
-    [horn-hole-y [* rp [cos [* 45.0 DEG2RAD]]] [+ [+ FOOT_T 16.0] [* rp [sin [* 45.0 DEG2RAD]]]] 0.0]
-    [horn-hole-y [* rp [cos [* 135.0 DEG2RAD]]] [+ [+ FOOT_T 16.0] [* rp [sin [* 135.0 DEG2RAD]]]] 0.0]
-    [horn-hole-y [* rp [cos [* 225.0 DEG2RAD]]] [+ [+ FOOT_T 16.0] [* rp [sin [* 225.0 DEG2RAD]]]] 0.0]
-    [horn-hole-y [* rp [cos [* 315.0 DEG2RAD]]] [+ [+ FOOT_T 16.0] [* rp [sin [* 315.0 DEG2RAD]]]] 0.0]
-    m3]]]
+  [difference [horn-ring-y 0.0 0.0 [+ FOOT_T 16.0] 10.0] m3]]]
 
 [let head-part [fn [front]
   [let rx [* HEAD_R 1.1]]
