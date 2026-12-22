@@ -658,10 +658,11 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
   | 1,300 W for 0.3 s | 33 V | **40.5 V** (39 A) | **44.4 V** (39 A) |
   | 1,000 W for 1 s | 35 V | 40.4 V (29 A) | 43.3 V (29 A) |
 
-  - **The higher one counts: 40.5 V new, 44.4 V aged. Proposed to the Coordinator,** instead of 38.7 and 42.2 V in the table above, which lets the pack fall to 32.4 V, leaves out the lead and has no margin.
-  - **33 V only for the 0.3 s, and only with a charged head pack,** which walking needs anyway: the head's 48 V switch may open in the dip, and the head then runs from its own pack. At 35 V it would be 42.1 and 45.8 V.
+  - **For now 42.1 V new and 45.8 V aged:** 1,300 W with 35 V at the input, until nogn has agreed to the 33 V (nerv). **After that the higher row counts: 40.5 V new, 44.4 V aged.** Proposed to the Coordinator, instead of 38.7 and 42.2 V in the table above, which lets the pack fall to 32.4 V, leaves out the lead and has no margin.
+  - **33 V only for the 0.3 s, and only with a charged head pack,** which walking needs anyway: the head's 48 V switch may open in the dip, and the head then runs from its own pack until nerv's plug is back at up to 37 V. rose and nerv agree for their side. nogn has to say whether that is safe in mid-step and whether walking may go on.
   - Both rows use the resistance after about 1 s. The pack sags less in 0.3 s, but there is no figure for our cells. **Bench: resistance after 0.3 s and after 1 s.** If it's 10 % lower after 0.3 s, the lower row decides for aged cells.
-  - Open with nerv: whether two stumbles 1 to 2 s apart add up in its breaker's timer. In the pack they don't: the slow timer starts again below 27 A.
+  - **After a 1,300 W peak, 5 s without another one** (nerv, until its bench test 22): a second within about 2.7 s may open nerv's breaker. The pack itself has no problem with it, its slow timer starts again below 27 A.
+  - One leg may draw rose's 35 A for 0.3 s. nerv's leg port opens at once from 38.9 A on.
 - **nerv's breaker limits walking too (nerv, calculated):** more than 29 A through it for at most 0.3 s, until it may wait longer.
 - **Our other trips aren't in the way:** 29 to 59 A opens after 4.9 to 6.1 s, undervoltage at 30.4 V. nerv wants a new transistor before it gives its breaker a longer delay.
 
