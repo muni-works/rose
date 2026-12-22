@@ -30,9 +30,11 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 | FET that pulls `POWER_EN` low | `U24` shorted: the module keeps running past the temperature cut | NVIDIA's sheet, to confirm the pin |
 | `U6` and `U7` wait for `SYS_RESET*`, and `POWER_EN` for a stable supply | feeding an unpowered module | NVIDIA's sheet |
 | Fan supply that goes to 12 V without firmware | fan stops with a hung module | design |
-| Heartbeat chip stops the charging: no valid pack data for 1 s, no current within 10 ms, 65 minutes on a low cell | live charge contact, dead cell | program, wiring to `U19` and the data line |
+| Heartbeat chip stops the charging: no valid pack data for 1 s, current gone for 10 ms, 65 minutes on a low cell, any `stop` with 0x80 until the pack's button was pressed | live charge contact, dead cell, restart after a short | program, wiring to `U19` and the data line |
+| Second charge limit of 0.5 A in hardware, until current was seen (coordinator) | fault at the charge contact | drawing: `U19`'s limit resistor in two steps, low by default |
+| `Q41`, `Q50`, `Q55` with a higher rating | FDV301N takes 25 V, `VSYS_OR` reaches 26 V (audit) | a part that switches at 1.8 V |
 | Two separate plus and minus wires with a shunt each | a lost spare contact in the battery plug | hart's plug, about 70 mm² |
-| A check for a shorted `Q15` | the pack loses its only barrier against the 12 V fault | design |
+| A check for a shorted `Q15` | the pack loses its only barrier against the 12 V fault | design. Idea: switch `U15` off for 1 ms on pack power; a healthy `Q15` then drops about 0.6 V |
 | A check that `Q44` really opens | a 48 V switch that is stuck on | design |
 | Contact wear warning, +10 mΩ and stop at +20 mΩ | hot battery contacts | program |
 | Temperature steps, half power while the 48 V feed is weak, movement stop | heat and overload | program. Nothing in hardware enforces them |

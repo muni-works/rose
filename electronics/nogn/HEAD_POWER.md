@@ -317,6 +317,7 @@ skul's table, 2026-12-22, replaces 46 and 48 °C. Hottest cell as hart reports i
 
 - Back up one step at a time, after 3 °C of cooling. A missing reading counts as 50.
 - **The 47 step can't be NVIDIA's 10 W mode.** It uses 2 GPU units, 25 W and up use 4, and changing that number needs a restart **[D]** ([NVIDIA's guide, r36.4](https://docs.nvidia.com/jetson/archives/r36.4/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html)). Plan: an own mode with all 4 units, fewer CPU cores and lower clocks. Its power has to be measured before 36 W counts.
+- **The module's own limits [D], same page, on the chip's own sensors:** slows down in software at 99 °C, in hardware at 103 °C, shuts down at 104.5 and 105 °C. The limit for its outside is in NVIDIA's module sheet, not read yet.
 
 ### Charging against the head's load
 

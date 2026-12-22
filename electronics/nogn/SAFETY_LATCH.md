@@ -155,7 +155,7 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 |---|---|---|
 | `U26` or `U27`, supplies of the latch chip and the comparator | 48 V or 12.6 V on both at once. Both protections gone, state unknown | `R882` 6.8 kΩ, 0.5 W, and `R975` 470 Ω in front, `D37` and `D38` clamp at about 5 V **[C]**. The comparator takes 7 V. The latch chip is allowed 4.1 V and may die, but the comparator still cuts |
 | `U23`, low-voltage hold | holds `SYS_EN` high from `VSYS_OR`, past `Q40` and `Q54` | its supply comes from `SYS_PU`, behind both switches, through `R974` 47 kΩ. With them open it has no voltage to pass on, and while running it puts at most 5.1 V on `SYS_EN` |
-| `Q1` or `U3`, 48 V on `V12` | no answer in the netlist. It also reached the pack through `Q15`, a 30 V part (audit) | clamp `D39`; `U32` opens by itself, see "48 V on the 12 V rail" below; the latch chip then keeps the head off for good. `Q15` is now a 40 V part. **Several parts on the rail don't take 26 V yet,** see `board/DO_NOT_BUILD.md` |
+| `Q1` or `U3`, 48 V on `V12` | no answer in the netlist. It also reached the pack through `Q15`, a 30 V part (audit) | clamp `D39`; a small hardware latch opens `U32` and keeps it open, see "48 V on the 12 V rail" below; the latch chip then keeps the head off for good. `Q15` is now a 40 V part. **Several parts on the rail don't take 26 V yet,** see `board/DO_NOT_BUILD.md` |
 | `U3`, 12 V converter | 48 V on `DOCK_PGOOD`, through `Q801`'s gate to the module and the heartbeat chip | `R976`, 100 kΩ, and the gate's own clamp |
 
 **Known, not changed:**
@@ -168,20 +168,23 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 
 ## 48 V on the 12 V rail
 
-Calculated with `tools/v12_fault_model.rs`, 53 V in, `U3` dead, no help from firmware. 25,920 combinations of tolerances and loads for the peak, 320 over 60 ms. **multisim hasn't confirmed it yet, and nothing is measured.**
+Calculated with `tools/v12_fault_model.rs`, 53 V in, `U3` dead, no help from firmware. 17,280 combinations of tolerances and loads for the peak, 480 for the switch. **multisim hasn't confirmed it yet, and nothing is measured.**
 
-| Fault | `V12` at most | `D39` at most | `U32` open after |
+| Fault | `V12` at most | `D39` at most | `U32` open after, worst load |
 |---|---|---|---|
 | `Q1` or `U3` dead short, 5 mΩ | **26.0 V** | 96 A, 21 mJ | 0.83 ms |
 | 0.2 Ω | 23.7 V | 59 A | 0.83 ms |
 | 1 Ω | 21.6 V | 19 A | 0.83 ms |
 | 10 Ω | 21.2 V | 4 A | 0.93 ms |
-| 30 Ω, light load | 19.5 V | 1 A | 0.34 ms |
-| 100 Ω and more, light load | 16.2 V | none | 2.4 ms |
+| 30 Ω, up to 15 W | 21 V | 1 A | 1.6 ms |
+| 100 Ω, up to 3 W | 19.5 V | under 1 A | 1.9 ms |
+| 300 Ω, 0.2 W | 18 V | under 1 A | 2.8 ms |
 
 - **The load hardly matters for the peak:** 26.0 V at 0.2 W, 25.7 V at 76 W.
-- **Without the latch chip `U32` tries again.** At the lightest and the heaviest load it doesn't always latch; `V12` then swings up to about 16 V (18 V at 10 Ω). `D39` carries almost nothing by then. The latch chip ends it, for good.
-- **At a light load `V12` itself stays above 15 V for longer than 60 ms,** because nothing empties its capacitors. The pack's contact doesn't follow:
+- **It stays open without firmware.** Over 13.2 to 15.7 V on `V12`, `D40` starts a latch made of `Q60` and `Q61`. It holds `U32`'s UVLO pin low until 48 V is unplugged. The first version used the over-voltage pin instead; the audit found that `U32` would then switch on again and again into the short.
+- **A fault with even more resistance** never lifts `V12` over that limit, because the load takes the current. Nothing is overloaded then, and nothing cuts.
+- **`Q44` takes 25 mJ at most** before it opens, then nothing.
+- **At a light load `V12` stays above 15 V for longer than 6 ms,** because nothing empties its capacitors. The pack's contact doesn't follow:
 
 **hart's order condition: the pack's plus contact is back below 15 V within 1 ms.** `U15` turns `Q15` off within 0.75 µs of the first reverse current **[D]**, and `V12` has risen about 0.2 V by then. `Q15`'s own capacitance adds up to 1.3 V during the rise. So the contact reaches about 14.1 V at most **[C, by hand]**, with the pack unplugged, asleep or its FETs off. After that only leakage is left: 1 µA at 25 °C **[D]**, no figure for hot. **A `Q15` that is already shorted breaks this,** and nothing finds that today.
 

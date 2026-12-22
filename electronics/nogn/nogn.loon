@@ -118,12 +118,21 @@
 [cfp "C22" "22u 25V" C1210 "V12" "GND"]
 [cfp "C23" "22u 25V" C1210 "V12" "GND"]
 ;; Q1 or U3 shorted: 48 V on V12 (audit). 1. D39 clamps, ST DS8598: 17.8-19.6 V at 1 mA, 26 V at 115 A. Model with all tolerances: 26.0 V at most, 96 A and 21 mJ in D39.
-;; 2. D40 and D41 lift U32's over-voltage pin when V12 passes 13.8-16.6 V, for faults too weak for the current limit. R977 keeps that pin under its 7 V. D41 keeps V48F's divider out of an empty V12.
+;; 2. Hardware latch, no firmware: over 13.2-15.7 V, D40 turns on Q60, Q60 turns on Q61, and the two hold each other from V48F. D42 then keeps U32's UVLO pin at about 1 V, so Q44 stays off until 48 V is unplugged.
+;;    It used to lift the OVLO pin. That let U32 switch on again and again into the short (audit). D41 keeps an empty V12 from draining the latch. C934 and R977 ride through a load step. 0.25 mA from V48F once latched, nothing before.
 ;; 3. U36 sees VSYS_OR over 14 V and keeps the head off until everything was unplugged (tools/latch_rules.rs, Over). Parts on V12 and VSYS_OR still rated under 26 V: see board/DO_NOT_BUILD.md.
 [part "D39" "Device:D_Zener" "SMC30J16A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V12" "2" "GND"]]
-[part "D40" "Device:D_Zener" "BZT52C10" D123 #["1" "V12" "2" "OV12_A"]]
+[part "D40" "Device:D_Zener" "BZT52C13" D123 #["1" "V12" "2" "OV12_A"]]
 [part "D41" "Device:D" "1N4148W" D123 #["1" "OV12_B" "2" "OV12_A"]]
-[r "R977" "10k 1%" "OV12_B" "SW_OV"]
+[r "R977" "10k 1%" "OV12_B" "OV12_ON"]
+[r "R978" "22k 1%" "OV12_ON" "GND"]
+[c "C934" "10n" "OV12_ON" "GND"]
+[part "Q60" "Transistor_BJT:MMBTA42" "MMBTA42LT1G NPN 300 V" "Package_TO_SOT_SMD:SOT-23" #["1" "OV12_ON" "2" "GND" "3" "OV12_OFF"]]
+[part "Q61" "Transistor_BJT:MMBTA92" "MMBTA92 PNP 300 V" "Package_TO_SOT_SMD:SOT-23" #["1" "OV12_PB" "2" "V48F" "3" "OV12_PC"]]
+[r "R979" "10k 1%" "V48F" "OV12_PB"]   ;; stiff: 48 V arriving fast pushes current through Q60's capacitance, that must not start the latch
+[part "R980" "Device:R" "220k 1%" R0805 #["1" "OV12_PB" "2" "OV12_OFF"]]
+[part "R981" "Device:R" "330k 1%" R0805 #["1" "OV12_PC" "2" "OV12_ON"]]
+[part "D42" "Device:D" "BAV21W, 200 V" D123 #["1" "OV12_OFF" "2" "SW_UV"]]   ;; blocks V48F from the UVLO divider while the latch is open
 [flag "PF3" "VWIDE"]
 [flag "PF4" "V12"]
 
@@ -251,8 +260,9 @@
 ;; Flat clamp: 27.7 V max at 24 A, 28 V at 40 A (8/20 us, 27 C, SLVSED5C). U12 and U19 are both 28 V abs max; TI names it for U12.
 [part "D12" "nxhat:TVS2200" "TVS2200DRVR" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
   #["1" "GND" "2" "GND" "3" "GND" "4" "VBUS_C" "5" "VBUS_C" "6" "VBUS_C" "7" "GND"]]
-[part "U11" "Power_Protection:USBLC6-2SC6" "USBLC6-2SC6 USB-C data" "Package_TO_SOT_SMD:SOT-23-6"
-  #["1" "USBC_DP" "6" "USBC_DP" "3" "USBC_DN" "4" "USBC_DN" "2" "GND"]]   ;; pin 5 stays open (audit): it clamps at about 6 V and VBUS_C goes to 20 V. Not to +3V3 or +5V either, a plugged-in computer would feed them. D12 protects VBUS_C
+;; TPD4E05U06: no supply pin, so nothing of it touches VBUS_C (audit; the USBLC6-2 before it clamped at 6 V on a 20 V net). Pins 4 to 7 spare. It doesn't cover VBUS_C touching a data contact in a bent plug.
+[part "U11" "Power_Protection:TPD4E05U06DQA" "TPD4E05U06DQAR USB-C data" "Package_SON:USON-10_2.5x1.0mm_P0.5mm"
+  #["1" "USBC_DP" "10" "USBC_DP" "2" "USBC_DN" "9" "USBC_DN" "3" "GND" "8" "GND"]]
 ;; KiCad's REF0038A land merges pins 20-22, 23-25, 32-33, 34-35; EP 39 = GND, EP 40 = DRAIN (SLVSH93A 10.2)
 [part "U12" "nxhat:TPS25751D" "TPS25751DREFR" "Package_DFN_QFN:Texas_REF0038A_WQFN-38-2EP_6x4mm_P0.4"
     #["23" "VBUS_C" "28" "CC1" "29" "CC2" "26" "GND" "27" "GND" "39" "GND" "40" "PD_DRAIN"
@@ -1948,6 +1958,14 @@
 [EcadPlace "D40" -70.00 -330.00 0.0]
 [EcadPlace "D41" -62.00 -330.00 0.0]
 [EcadPlace "R977" -54.00 -330.00 0.0]
+[EcadPlace "R978" -126.00 -340.00 0.0]
+[EcadPlace "C934" -118.00 -340.00 0.0]
+[EcadPlace "Q60" -110.00 -340.00 0.0]
+[EcadPlace "Q61" -102.00 -340.00 0.0]
+[EcadPlace "R979" -94.00 -340.00 0.0]
+[EcadPlace "R980" -86.00 -340.00 0.0]
+[EcadPlace "R981" -78.00 -340.00 0.0]
+[EcadPlace "D42" -70.00 -340.00 0.0]
 [EcadPlace "R975" -124.00 -330.00 0.0]
 [EcadPlace "R976" -118.00 -330.00 0.0]
 [EcadPlace "D37" -112.00 -330.00 0.0]
