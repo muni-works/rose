@@ -83,3 +83,14 @@ fn strips(g:&Grid){let cells=[(-20.5f64,107.0f64),(-0.5,107.),(-10.5,125.)];for 
 
 // nearest gas opening and nearest cell to the neck: from any point of a disc r 31 at the head's underside (z 33) round the axis x 4
 fn neckgap(g:&Grid){for c in 1..4{let mut best=(9e9f64,[0.;3]);let mut z=80.;while z<150.{let mut x=-75.;while x<25.{let inn=match c{1=>fin2(x,z).0<0.,2=>feather2(x,z).0<0.,_=>false};if c<3&&inn||c==3{let mut y=75.;while y>20.&&skin(c,[x,y,z],g).0>0.{y-=0.5}let mut p=[x,y,z];let ok=if c==3{let mut o=false;let mut yy=75.;while yy>25.{if earcup([x,yy,z])<0.{o=true;p[1]=yy}yy-=0.5}o}else{y>25.};if ok{let r=(p[0]-4.).hypot(p[1]);let d=(r-31.).max(0.).hypot(p[2]-33.);if d<best.0{best=(d,p)}}}x+=1.}z+=1.}println!("head {c}: nearest gas opening {:.0} mm from the neck disc, at {:?}; from the axis at z 33: {:.0}",best.0,best.1,len(sub(best.1,[4.,0.,33.])))}println!("nearest cell to the neck disc: {:.0} mm",107.-9.5-33.)}
+
+// wide cameras. A thin square plate (b wide, lens lw from the lower and hi from the upper edge) looking straight ahead, 3 mm under the outside; lens tip lt mm before the plate, entrance pupil ep behind the tip. th = plate and everything behind it. The tip stays 2 mm behind the skin
+fn camw(g:&Grid){for c in 1..4{let(ex,n)=eyes(g)[c];let(ra,rb)=match c{1=>(8.6,8.6),2=>(12.0,12.0),_=>(8.4,9.6)};let t=norm([-n[1],n[0],0.]);let up=cr(n,t);let c0=[ex,22.,88.];
+ for (name,b,lo,hi,lt,th) in [("25x24, plug up",25.0f64,8.4f64,15.6f64,5.0f64,1.5f64),("25x24, plug down",25.,15.6,8.4,5.0,1.5),("10.8 head",10.8,5.4,5.4,4.23,4.5)]{
+  let mut x=ex-2.-lt;loop{let mut m=9e9f64;for i in 0..=8{for j in 0..=8{m=m.min(-skin(c,[x,22.-b/2.+b*i as f64/8.,88.-lo+(lo+hi)*j as f64/8.],g).0)}}if m>=3.||x< -10.{break}x-=0.25}
+  let hit=|q:f64|{let y=(22.-b/2.).max(0.);(q-4.).hypot(y)<27.||(88.+hi>93.5&&q<22.&&q>11.&&22.-b/2.<23.5)};let mut r=x;while r>-20.&&!hit(r){r-=0.25}
+  let tip=ex-x-lt;let o=[x+lt-1.0,22.,88.];
+  let free=|h:f64,v:f64|->bool{let d=norm([1.,h.to_radians().tan(),v.to_radians().tan()]);let k=dot(sub(c0,o),n)/dot(d,n);if k<=0.{return false}let q=sub(add(o,d,k),c0);if (dot(q,t)/rb).hypot(dot(q,up)/ra)>1.{return false}let mut s=k+2.5;while s<110.{if skin(c,add(o,d,s),g).0< -0.05{return false}s+=0.4}true};
+  let lim=|f:&dyn Fn(f64)->bool|{let mut a=0.;while a<88.&&f(a+1.){a+=1.}a};
+  let mut l=format!("head {c}, {name}: tip {tip:.1} behind glass, room for plate and rear {:.1} (needs {th}) | free out {:.0} in {:.0} up {:.0} down {:.0} |",x-r,lim(&|a|free(a,0.)),lim(&|a|free(-a,0.)),lim(&|a|free(0.,a)),lim(&|a|free(0.,-a)));
+  for (h,v) in [(62.,49.),(102.,67.),(96.,72.),(108.,92.),(120.,90.)]{let(a,e)=(f64::to_radians(h/2.).tan(),f64::to_radians(v/2.).tan());let(mut ok,mut all)=(0,0);for i in -20..=20{for j in -12..=12{all+=1;if free((a*i as f64/20.).atan().to_degrees(),(e*j as f64/12.).atan().to_degrees()){ok+=1}}}l+=&format!(" {h}x{v}: {:.0} %",100.*ok as f64/all as f64)}println!("{l}")}}}

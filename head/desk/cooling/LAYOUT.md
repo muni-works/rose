@@ -421,3 +421,18 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 - Room from skin to motor for 26.5 square: today 17, whale 24, owl 10, hare 14 mm. FRAMOS needs about 22 plus the glass: **only the whale, with nothing to spare,** 1 to 3 mm more if the head sits further forward on the neck (gryp). For a tiny sensor head there are 22, 30, 16, 20.
 - View through the eye with the lens 5 mm behind the glass: for 76 x 61 whale 100 %, owl 99, hare 96. For 62 x 49 all of it.
 - **Moving the turn motor instead: out** (gryp). It would have to come down 13 mm into the neck ball, or go back with the neck mount or a belt. Up to 2 mm lower costs new coil, stop and cage. A flatter motor of at most 31 mm wasn't found in two searches.
+
+**Cameras, second list (22 Dec), replaces the first. Waiting for nogn.** rose: no camera is used for balance, rolling shutter is fine. Written need for the arms: [`FULL-HEAD.md`](../../FULL-HEAD.md), hands at the table 57 to 73 degrees below horizontal, lens about 120 x 90.
+
+| | Size at the eye | Fits | View | Driver | Cable |
+| --- | --- | --- | --- | --- | --- |
+| **1. IMX219 head on Arducam B0186** | about 8.6 square, estimated | all three | 62 x 49 | on NVIDIA's list for the Orin NX (release 39.2) | 300 mm |
+| **2. Raspberry Pi Camera 3 wide, sensor head, on B0439** | 10.8 square, 8.3 deep, known | all three | 102 x 67 | third party, for the Orin Nano, NX not shown | 200 mm |
+| 3. Waveshare IMX219-120 | 25 x 24, about 6 deep, known | whale, owl with nothing to spare, hare no | 120 diagonal | as 1 | 15-pin flat cable |
+| 4. FRAMOS IMX296, global shutter | 26.5 square known, about 22 deep estimated | whale, just | 80 x 64 | by the maker | adapter |
+
+- **Proposal: keep 11 x 11 x 9 mm free behind each eye,** takes 1 and 2 in every head. Start with 1, change to 2 once its driver runs.
+- Free part of the picture through the eye (calculated, `camw` in `concepts/forms.rs`), head 10.8 square, whale, owl, hare: 62 x 49 all of it; 102 x 67 88, 90, 77 %; 120 x 90 75, 76, 67 %. Free downwards 56, 53, 43 degrees.
+- 3 sees only 45 to 66 % of 102 x 67 in the whale: the flat board stays 9 to 11 mm behind the glass.
+- With 1 and 2 the camera's small board, 25 x 24, needs a place at the other end of the cable.
+- Neck at 35 down, camera 2: from level to 68 degrees down. Neck at 49, camera 1: 24 to 73, hands just in, no faces.
