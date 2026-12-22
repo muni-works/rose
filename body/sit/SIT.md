@@ -6,6 +6,8 @@
 
 So walking stays under an overhead support that can carry the whole robot, and nobody should count on this yet. Simulated only, in MuJoCo 4.2.0.
 
+> **RULE (coordinator, 2026-12-22): until the neck's cover has passed its test, nobody within reach of the head, in any pose on the robot.** Standing, going down, sitting and getting up, motors on or off. Without power the head can fall to its stop and squeeze a finger, and the body already leans up to 23 degrees while it sits down. The test and the reasons: `battery/HEAD_LFP.md`, section 6b ([#221](https://github.com/muni-works/rose/pull/221), not on main yet).
+
 ## The squat
 | | |
 |---|---|
@@ -152,7 +154,7 @@ Each push is level, 0.53 m above the floor (shoulder height when it sits), in on
 
 - **Forward it's the length of the foot.** The weight sits 67 mm behind the toes in the undisturbed run. By hand that's 24.5 kg x 9.81 x 0.067 / 0.53, about 30 N; the simulation gives 35. 10 mm more toe would add about 4 to 5 N. Friction doesn't help there.
 - **Back and to the side the joints give way,** because an end stop only holds in one direction. Going back, only the robot's own weight and the ankles' friction hold it. Tipping over the heels would take about 47 N by hand. Motors that stay on would help there, but not forward. Not simulated.
-- **So a sitting robot needs something that holds it** before anybody walks away: the overhead support, or a stand it leans on. Or somebody stays within reach.
+- **So a sitting robot needs something that holds it** before anybody walks away: the overhead support, or a stand it leans on. Somebody staying close by isn't enough: nobody may be within reach of the head (rule at the top).
 - **Keep the head and arms still while it sits.** This model holds them still, and their movement pushes too.
 
 ## Getting up again
