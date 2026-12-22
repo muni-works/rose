@@ -88,6 +88,25 @@ fn chip_temperature_backs_up_a_missing_fet_sensor() {
     assert!(told(&r).contains(FaultFlags::OTD));
 }
 
+/// A loose FET sensor can read a believable cold. Without this the chip would cut off with no warning.
+#[test]
+fn hot_chip_with_a_cold_fet_sensor_warns_before_the_cut_off() {
+    let mut r = booted(25);
+    r.sim.ts3_dk = 2732 - 100;
+    r.sim.die_dk = 2732 + 740;
+    r.run(3_000);
+    assert!(told(&r).is_empty());
+    r.sim.die_dk = 2732 + 750;
+    r.run(1_200);
+    assert_eq!(told(&r), FaultFlags::HOT);
+    r.sim.die_dk = 2732 + 710;
+    r.run(3_000);
+    assert_eq!(told(&r), FaultFlags::HOT, "stays until it has cooled");
+    r.sim.die_dk = 2732 + 690;
+    r.run(1_200);
+    assert!(told(&r).is_empty());
+}
+
 #[test]
 fn warning_stays_until_the_cells_have_cooled() {
     let mut r = booted(53);

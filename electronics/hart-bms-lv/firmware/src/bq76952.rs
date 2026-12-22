@@ -123,6 +123,8 @@ pub struct AfeReading {
     pub pack_ma: i32,
     /// `[middle_cell_ntc_dc, mosfet_ntc_dc]` in 0.1 degC.
     pub temp_dc: [i16; 2],
+    /// The chip's own temperature in 0.1 degC.
+    pub die_dc: i16,
     /// Decoded `Safety Status A/B/C` bitmask.
     pub faults: FaultFlags,
 }
@@ -314,6 +316,8 @@ impl Bq76952 {
         let ts3_dk = self.read_u16(bus, cmd::TS3_TEMP)? as i32;
         let temp_dc = [(ts1_dk - 2732) as i16, (ts3_dk - 2732) as i16];
 
+        let die_dc = (self.read_u16(bus, cmd::INT_TEMP)? as i32 - 2732) as i16;
+
         let sa = self.read_reg_crc::<B, 1>(bus, cmd::SAFETY_STATUS_A)?[0];
         let sb = self.read_reg_crc::<B, 1>(bus, cmd::SAFETY_STATUS_B)?[0];
         let sc = self.read_reg_crc::<B, 1>(bus, cmd::SAFETY_STATUS_C)?[0];
@@ -323,6 +327,7 @@ impl Bq76952 {
             cell_mv: [c1, c2, c3],
             pack_ma,
             temp_dc,
+            die_dc,
             faults,
         })
     }

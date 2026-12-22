@@ -35,6 +35,8 @@ pub const CHARGE_START_TEMP_DC: (i16, i16) = (50, 400);
 /// Warn from the first until below the second, in 0.1 degC. The chip cuts off by itself at 57 (cells) and 80 (FETs).
 pub const CELL_HOT_DC: (i16, i16) = (520, 490);
 pub const FET_HOT_DC: (i16, i16) = (700, 650);
+/// The chip's own temperature, in case the FET sensor came off and reads cold. The chip cuts off at 85.
+pub const DIE_HOT_DC: (i16, i16) = (750, 700);
 /// A reading outside this is a missing or shorted sensor, in 0.1 degC.
 pub const SENSOR_RANGE_DC: (i16, i16) = (-300, 1_200);
 /// A temperature warning needs this long, so one odd reading can't shut the head down.
@@ -272,11 +274,11 @@ impl BmsController {
     }
 
     /// Temperature warnings for the head. Only warnings: the chip does the cutting off, with or without this firmware.
-    fn temp_warnings(&mut self, now_ms: u32, temp_dc: [i16; 2]) -> FaultFlags {
+    fn temp_warnings(&mut self, now_ms: u32, temp_dc: [i16; 2], die_dc: i16) -> FaultFlags {
         let bad = |t: i16| !(SENSOR_RANGE_DC.0..=SENSOR_RANGE_DC.1).contains(&t);
         let was_hot = self.hot_since.is_some_and(|t| now_ms.wrapping_sub(t) >= TEMP_WARN_MS);
         let hot = |t: i16, (on, off): (i16, i16)| !bad(t) && t >= if was_hot { off } else { on };
-        let is_hot = hot(temp_dc[0], CELL_HOT_DC) || hot(temp_dc[1], FET_HOT_DC);
+        let is_hot = hot(temp_dc[0], CELL_HOT_DC) || hot(temp_dc[1], FET_HOT_DC) || hot(die_dc, DIE_HOT_DC);
 
         let mut f = FaultFlags::NONE;
         if held(&mut self.hot_since, now_ms, is_hot) {
@@ -340,7 +342,7 @@ impl BmsController {
             cell_mv: reading.cell_mv,
             pack_ma: reading.pack_ma,
             temp_dc: reading.temp_dc,
-            faults: reading.faults.union(self.temp_warnings(now_ms, reading.temp_dc)),
+            faults: reading.faults.union(self.temp_warnings(now_ms, reading.temp_dc, reading.die_dc)),
         };
 
         self.soc_pct = self.estimate_soc(sample.cell_mv);
