@@ -40,7 +40,7 @@ fn soa_hv() -> Vec<SoaLine> {
 }
 fn lines(hv: bool) -> Vec<SoaLine> { if hv { soa_hv() } else { soa() } }
 
-struct Sim { cold: bool, b: Board, u: Chips, unseen: Vec<String>, charger: usize, clear: usize, pd: [usize; 2],  fets: BTreeMap<String, Fet>, clamps: Vec<(String, usize, String, String, f64, f64, f64)>, bolt: usize, dsg: [usize; 2], chg: [usize; 2], count: usize, t: f64, tj: f64, shunts: Vec<usize>, peak_i: f64, next: f64, trace: Option<(f64, f64, f64)>, bjts: Vec<(String, String, String, bool, f64)>, low: Vec<(&'static str, String, f64, f64)>, fw: Option<usize>, fw_i: (f64, f64), bad: Vec<String> }
+struct Sim { cold: bool, small: Vec<(String, String, String)>, b: Board, u: Chips, unseen: Vec<String>, charger: usize, clear: usize, pd: [usize; 2],  fets: BTreeMap<String, Fet>, clamps: Vec<(String, usize, String, String, f64, f64, f64)>, bolt: usize, dsg: [usize; 2], chg: [usize; 2], count: usize, t: f64, tj: f64, shunts: Vec<usize>, peak_i: f64, next: f64, trace: Option<(f64, f64, f64)>, bjts: Vec<(String, String, String, bool, f64)>, low: Vec<(&'static str, String, f64, f64)>, fw: Option<usize>, fw_i: (f64, f64), bad: Vec<String> }
 
 /// Nets at the chip pins these runs drive or read, found by pin number, never by net name.
 struct Chips { bat: String, chg: String, dsg: String, ld: String, pack: String, pdsg: String, srp: String, srn: String, cout: String, ovp_afe: String, ovp_mcu: String, lat_mcu: String, buck: String, buck_en: String }
@@ -205,7 +205,8 @@ fn build(o: &Opt, parts: &[loon::Part]) -> Sim {
     let sc = b.net(&u.cout);
     let count = b.add(Device::VSource { p: sc, n: 0, v: 0.0 });
     let (u42, u41, u43) = (u.pack.clone(), u.ld.clone(), u.dsg.clone());
-    Sim { cold: o.up >= 0.0, b: b.build(1e-9), fets, clamps, bolt, dsg, chg, count, t: 0.0, tj: o.tj, shunts, u, unseen, charger, clear, pd, peak_i: 0.0, next: 0.0, trace: o.trace, bjts, low: vec![("U1.42 PACK", u42, 0.0, 0.0), ("U1.41 LD", u41, 0.0, 0.0), ("U1.43 DSG", u43, 0.0, 0.0)], fw, fw_i: (0.0, 0.0), bad }
+    let small = parts.iter().filter(|p| p.refdes.starts_with('D') && ["BAS21", "BAS16", "1N4148"].iter().any(|x| p.value.contains(x))).filter_map(|p| Some((p.refdes.clone(), p.pins.get("1")?.clone(), p.pins.get("2")?.clone()))).collect();
+    Sim { cold: o.up >= 0.0, small, b: b.build(1e-9), fets, clamps, bolt, dsg, chg, count, t: 0.0, tj: o.tj, shunts, u, unseen, charger, clear, pd, peak_i: 0.0, next: 0.0, trace: o.trace, bjts, low: vec![("U1.42 PACK", u42, 0.0, 0.0), ("U1.41 LD", u41, 0.0, 0.0), ("U1.43 DSG", u43, 0.0, 0.0)], fw, fw_i: (0.0, 0.0), bad }
 }
 
 impl Sim {
@@ -283,6 +284,8 @@ impl Sim {
     }
     fn dead(&mut self, when: &str) { let v = self.v("PACK_POS") - self.v("PACK_NEG"); self.need(v.abs() < 2.0, format!("P+ is at {v:.1} V when it should be dead ({when})")); }
     fn verdict(&self) -> Result<(), String> {
+        // The most each small diode can have seen backwards: its cathode's highest less its anode's lowest, whenever they came, so an upper bound.
+        for (n, k, a) in &self.small { if let (Some(x), Some(y)) = (self.b.range(k), self.b.range(a)) { println!("  {n} backwards: at most {:.0} V ({k} {:.0}, {a} {:.0})", x.1 - y.0, x.1, y.0); } }
         for x in &self.bad { println!("  {x}"); }
         println!("  this run leaves out: {}", self.unseen.join(" "));
         if self.bad.is_empty() { println!("  PASS for the parts it models"); Ok(()) } else { Err(format!("{} limits failed", self.bad.len())) }
@@ -317,7 +320,7 @@ impl Sim {
 fn short(o: &Opt, parts: &[loon::Part]) -> Result<(), String> {
     let mut s = build(o, parts);
     let trip = o.acc * o.level;
-    let mut acc = 0.0;
+    let mut acc = 0.0; let mut late = None::<f64>; // delay= beyond 15 us comes on top of the overdrive model
     s.settle(o.pack, true)?;
     s.healthy(o.pack, "before the short");
     let bolt = s.bolt;
@@ -337,7 +340,7 @@ fn short(o: &Opt, parts: &[loon::Part]) -> Result<(), String> {
         let seen = (s.v(&s.u.srn) - s.v(&s.u.srp)) / 0.5e-3;
         if over.is_none() && seen > trip { over = Some(s.t); }
         acc = f64::max(acc + (seen - trip) * 0.5e-3 * h, 0.0);
-        if at.is_none() && if o.aq > 0.0 { acc >= o.aq } else { over.is_some_and(|t| s.t >= t + o.delay) } { at = Some(s.t); off = i; }
+        if at.is_none() && if o.aq > 0.0 { if acc >= o.aq { late.get_or_insert(s.t); } late.is_some_and(|t| s.t >= t + (o.delay - 15e-6).max(0.0)) } else { over.is_some_and(|t| s.t >= t + o.delay) } { at = Some(s.t); off = i; }
         if at.is_some() && done.is_none() && i < 0.02 * off { done = Some(s.t); }
     }
     if at.is_none() { s.bad.push(format!("FAIL: the AFE never trips; peak {:.0} A", s.peak_i)); s.report(); return s.verdict() }
