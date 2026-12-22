@@ -74,17 +74,17 @@ hart's numbers: 45 C is hart's own margin, the maker's sheet allows 0 to 60 C am
 
 Hottest cell, aged battery, 25% less air, 900 mm2 of foam. "Paused" on the neck needs nogn's 12.0 V rail to carry the head, open for a nearly full pack.
 
-| Room | Load | Battery only | USB-C at 20 V | Neck, charging | Neck, charging paused |
+| Room | Load | Battery only | USB-C, 2 A | Neck, charging | Neck, charging paused |
 | --- | --- | --- | --- | --- | --- |
-| 24 C | 41 W | 46.6 | 37.5 | 39.8 | 36.3 |
-| 30 C | 41 W | 52.6 | 43.5 | 45.8 | 42.3 |
-| 30 C | 36 W | 49.1 | 42.0 | 44.6 | 41.2 |
-| 30 C | 25 W | 40.6 | 37.7 | 40.2 | 36.8 |
-| 35 C | 41 W | 57.6 | 48.5 | 50.8 | 47.3 |
-| 35 C | 25 W | 45.6 | 42.7 | 45.2 | 41.8 |
+| 24 C | 41 W | 46.6 | 39.2 | 39.8 | 36.3 |
+| 30 C | 41 W | 52.6 | 45.2 | 45.8 | 42.3 |
+| 30 C | 36 W | 49.1 | 43.0 | 44.6 | 41.2 |
+| 30 C | 25 W | 40.6 | 37.4 | 40.2 | 36.8 |
+| 35 C | 41 W | 57.6 | 50.2 | 50.8 | 47.3 |
+| 35 C | 25 W | 45.6 | 42.4 | 45.2 | 41.8 |
 
-- **USB-C only charges below about 32 W** for the whole head (20 V, 1.8 A, 92 % assumed for hart's charger). At 41 W the cells give 0.8 A, at 36 W 0.4 A. At 30 W they get 0.2 A, at 25 W 0.6 A.
-- The neck columns include up to 0.8 W from nogn's new diode. The 12 V rail stays at 12.0 V, so the pack helps until it's down to about that.
+- **USB-C gives at most 2 A at the battery's voltage, head included: 18 to 25 W** (hart). So it only charges while the whole head uses less than that. At 41 W the cells still give 1.8 A, at 36 W 1.3 A, at 25 W about 0.3 A. A figure of 32 W went round for a while; it's wrong.
+- **Neck:** includes up to 0.8 W from nogn's new diode. The 12 V rail stays at 12.0 V. While the pack is above that, the cells carry the head: then "Battery only" holds, for a short time. Below that they carry almost nothing.
 - **Fan stopped, 41 W, 30 C room, rough guess** (`fanstop.rs`): after 60 s the air at the board is at 56 to 65 C, the module's outside at 85 to 94, the cells 1.4 to 1.9 C warmer. nogn's cut from missing fan pulses comes after 40 to 50 s.
 - **Trap at 30 C on USB-C:** once charging pauses at 45, the head runs on the cells alone, and even at 25 W they only cool to 40.6, not to 40. Charging never starts again and the battery runs down with the cable in. That is why USB-C has its own step at 44.
 
