@@ -22,7 +22,9 @@ pub const HWD_DELAY: u16 = 0x92B2;
 
 pub struct Sim {
     pub cells: [u16; 3],
+    /// A load draws only while the FETs are on, unless one leaks.
     pub pack_ma: i32,
+    pub leaks: bool,
     /// How far the stack's own reading is off the sum of the cells.
     pub stack_error_mv: i32,
     pub ts1_dk: u16,
@@ -114,6 +116,7 @@ impl Sim {
         Self {
             cells,
             pack_ma: 0,
+            leaks: false,
             stack_error_mv: 0,
             ts1_dk: 2982,
             leg_dk: [2982; 2],
@@ -288,7 +291,10 @@ impl Sim {
                 let through = if self.fets_on() { stack } else if self.dsg_shorted { stack - 700 } else { 0 };
                 v((through.max(self.head_mv) / 10) as u16)
             }
-            0x3A => v((self.pack_ma * 2) as i16 as u16),
+            0x3A => {
+                let flows = self.fets_on() || self.leaks || self.pack_ma > 0;
+                v((if flows { self.pack_ma } else { 0 } * 2) as i16 as u16)
+            }
             0x70 => v(self.ts1_dk),
             0x74 => v(self.ts3_dk),
             // A pin that isn't set up as a cell thermistor measures nothing.

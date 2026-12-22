@@ -163,6 +163,23 @@ fn a_live_output_shows_on_an_empty_pack() {
     assert_eq!(frame(&r).stop, LIVE);
 }
 
+/// It leaks, and the head pulls the output down: only the current shows it.
+#[test]
+fn a_leaking_fet_shows_by_its_current() {
+    let leaking = |ma: i32| {
+        let mut r = Rig::new(HEALTHY);
+        r.io.chg_ok = false;
+        r.sim.head_mv = 4_000;
+        r.sim.pack_ma = -ma;
+        r.sim.leaks = true;
+        let mut r = r.boot();
+        r.run(OUTPUT_LIVE_MS + 1_000);
+        (r.sim.fets_on(), frame(&r).stop)
+    };
+    assert_eq!(leaking(100), (false, LIVE));
+    assert_eq!(leaking(22), (true, 0), "the board's own current");
+}
+
 /// The head's capacitors still hold a voltage when the pack comes back quickly.
 #[test]
 fn waits_for_the_heads_capacitors() {
