@@ -405,7 +405,7 @@ Every limit made for the old cells, from the library on main. **All new values a
               - **What the motor's own electronics draw isn't known, and it may be more than that 1 W.** Then a supply limit can hardly tell a hard push from normal running. It decides whether this works for nodding, so it's measured first. For turning, at about 4 W, it matters less.
               - **Where it's enough:** nodding down with 0.74 Nm: 15 N steady from 49 mm out. Turning with 1 Nm: 15 N from 67 mm, 10 N from 100 mm.
               - **The motor's own capacitors are the bigger problem:** 0.16 to 0.47 J at 56 V. That's enough for more than 300°/s after the cut-off. At 24 V it's 0.03 to 0.09 J, still 140 to 240°/s. **So a second contact has to empty them at the same moment, right at the motor.** That's the contact that shorts plus and minus. A lower voltage alone isn't enough, but it helps. The nod motor is made for 15 to 60 V. **Catch:** the nod's memory clears under 30 V, so below about 36 V that has to change for the base.
-              - A supply limit works with a hung program and with a stuck clutch. For turning it could replace the clutch on the desk; on the robot the clutch is still needed for stumbling.
+              - A supply limit works with a hung program and with a stuck clutch. **It does not replace the clutch for turning,** because of the capacitors (corrected, see below).
             - **ONE DESIGN FOR THE DESK (hart, put together from nogn's, gryp's and audit's parts, 2026-12-22; on paper; gryp's three changes and the clutch for turning are worked in; nogn has yet to check the clutch in its model; now with audit):**
 
               | | what | who |
