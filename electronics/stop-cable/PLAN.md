@@ -96,8 +96,8 @@ Two faults, U5 shorted and D86 open, could put pack voltage on the 5 V. nerv exp
 nerv's calculation at 1 A, hot, with 10 mV taken off for copper (estimated, not routed). No plug lies between the converter and either resistor. The loop's own wires are in the voltage table. **Not committed yet, and the cold case is still open at audit.**
 
 - **What fails first as the 5 V drops:** noticing a shorted R188. That's only reliable above 4.72 V on contact 2's feed, 0.11 V below its lowest value. The stop itself isn't affected.
-- **False stops while walking:** none from these loops above about 3.5 V, 1.2 V below the lowest value.
-- **Check at every press test:** while the button is held, nerv also reads STOP_NC, which shows the 5 V, and refuses to arm if it's too low. Normal is at least 4.51 V. At 4.5 V supply it reads 4.27 to 4.38 V, at 4.0 V 3.78 to 3.90 V. **Limit open, from nerv and audit.** Proposed: 4.3 V on the wire, 1.77 V at the pin. The panel shows code 5.
+- **False stops while walking: not settled.** The latches leave over 1.2 V of room, down to about 3.5 V. But nerv's firmware also stops when a contact reads open, and its limit for that isn't in FIRMWARE.md yet. This only counts once the number is there.
+- **Check at every press test:** while the button is held, nerv also reads STOP_NC, which shows the 5 V, and refuses to arm if it's too low. Normal is at least 4.51 V. At 4.5 V supply it reads 4.27 to 4.38 V, at 4.0 V 3.78 to 3.90 V. **Proposed limit, not confirmed by audit:** 4.3 V on the wire, 1.77 V at the pin. With 65 mV of error at the pin it always refuses below about 4.25 V and never at 4.77 V. In between, down from 4.72 V, a shorted R188 could still be missed. The panel shows code 5.
 
 ## Why a fuse
 A fusible resistor was the first choice. At 1 to 2 W, a weak contact to 48 V, the NFR25 would run 240 to 480 C above its surroundings by its sheet (240 K/W) and might never open. The 62 mA fuse opens within 5 s at 124 mA. At about 1 A its melting value (0.00019 A2s) gives well under 1 ms. The resistor then sees at most about 0.7 W and the clamp about 0.9 W.
@@ -172,7 +172,8 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [x] Dividers 47k / 33k, 0.1 %: 7.2 V on a stop wire gives 2.97 V at PE9 and PE11, which survive 4.0 V
 - [x] 22 nF at PE9 and PE11 (C209, C210): keeps the short peak near 2.3 V if the fuse opens in 0.16 ms, 3.2 V at 0.5 ms
 - [ ] In a commit: contact 2 fed from `+5V_BK`, the 25 mohm resistor, USB detection
-- [ ] Limit for the 5 V check in the press test, with audit
+- [ ] Limit for the 5 V check in the press test: 4.3 V proposed, audit checks it with all reading errors
+- [ ] Firmware's limits for "contact open" and "contact closed", as numbers in FIRMWARE.md
 - [x] Commit 51fb01c0: stop plug J4 with pin order STOP2_RET, STOP_NC, STOP2_NC, GND; R90 2.2k, R174 1.5k, R188 560, all 1 %; no clamp of its own on the three lines
 - [x] Can it tell STOP2_NC above 3.98 V from below 3.57 V (R188 shorted): yes, calculated, on PE9
 - [x] Press test after power-up and after 4 hours in FIRMWARE.md
@@ -206,5 +207,5 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [ ] Copper for the clamp: at most 80 K/W on a 40 x 20 mm board. If it doesn't fit, a bigger clamp package before a bigger board
 - [ ] A 62 mA fuse that promises at least 100k after opening
 - [x] audit's check of the fuse sheet: 60 V case, 125 V DC rating
-- [ ] audit: low side of the 5 V in the cold, and the high side with nerv's capacitors
+- [ ] audit: low side of the 5 V in the cold, and the high side with nerv's capacitors: does the peak stay below 5.7 V with 25 mohm
 - [ ] audit's check of the small voltage margins and of static on the clamps
