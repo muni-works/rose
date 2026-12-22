@@ -20,7 +20,7 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | 8 | HV | no diode at `BAT`, and the regulator's current ran through the `BAT` filter | AFE can brown out in a short; weaker gate drive | fixed: `D7`, `D10` |
 | 9 | HV | no gate clamps on the main FETs (20 V limit); TI's reference design has them | gate damage if the output collapses in a short | fixed: `D8`, `D9`, 16 V |
 | 10 | HV | logic supply: `Q10` drops about 45 V linearly in a SOT-23, and the isolated CAN supply draws from `REG2` (45 mA) | about 2 W at 45 mA; overheats, then CAN and MCU drop out | fixed in the loon, not simulated: LM5164 buck (`U7`) feeds `REGIN` and the CAN part |
-| 11 | LV | `F5` footprint: fuse runs between terminals 2 and 4, heater ends at 3. Ours feeds pack current through 1 and 3 and ties 2 and 4 to the heater driver | pack current flows through the heater | open, LV rework |
+| 11 | LV | `F5` (SFH-1212A) fed the pack current through its heater and tied both fuse ends to the heater driver, in the circuit and on the footprint. Found again by kore | the fuse can't carry the current and can't protect | circuit fixed in the loon; pads provisional until the current Dexerials sheet is here. See "The chemical fuse `F5`" |
 | 12 | LV | `TAP_B3` reaches the board only through `J2` pin 4, not weld tab `TP_B3` | with weld tabs and no `J2` harness, the backup overvoltage chip has no supply | open, LV rework |
 | 13 | LV | firmware writes only the cell count and `FET_ENABLE` | overcurrent, undervoltage, temperature, watchdog, `CFETOFF`/`DFETOFF` and AFE fuse output all off; short-circuit trip at its factory 10 mV (5 A) | partly fixed in the library: cell overvoltage, charge temperature, watchdog, and now overcurrent, undervoltage and short circuit (below). Those three stay on the do-not-order list until they pass on hardware. Overtemperature while discharging is in #89. Still open: `CFETOFF`/`DFETOFF`, AFE fuse output |
 | 14 | LV | firmware sends `FET_ENABLE`, which toggles | an MCU restart without an AFE restart switches normal FET control off | fixed in the library, tested against a simulated chip |
@@ -96,6 +96,11 @@ The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/te
   **The signal pin isn't relied on.** The XT30(2+2) goes at both ends: nogn has no room for it, and it takes a wrong plug (next section).
 
 - **`F1` has the same problem.** The 0453010 is rated 300 A at 32 V DC, against 338 A; it needs at least 510 A. It also carries only about 7.5 A continuously. **Candidate: Littelfuse SMD Autofuse, 15 A (317 series),** 1,000 A at 18 V DC, 3.0 times; about 11 A continuous. Its ratings come from search extracts of the 09/24/2024 sheet, and the 15 A row, its size and its curves are unread. 18 V is enough on the cell side, but not on `PACK_CHG`, which can be up to 20 V.
+- **The chemical fuse `F5` has it too, and worse** (Sony sheet of 2004-09-29, found while correcting its wiring): it breaks **50 A at most**, at up to 35 V, against 338 A. It carries 12 A.
+  - Normally the FETs cut a short long before. If they have failed, `F1` has to open first. **Not shown:** `F5` clears 150 A in about 9 ms, roughly 200 A²s, and `F1`'s figure has to be well below that. A 15 A `F1` may not be.
+  - Its heater fits: 7.4 to 13.8 V, and with one cell at 4.30 V the pack is at 10.3 V or more. That makes 12 to 30 W; the sheet allows 6 to 35.
+  - **The type may be out of production:** a sister part, SFH-1412B, is listed as [end of life](https://www.abacuselect.com/products/catalog/dexerials-SFH-1412B-fuses). Candidate: Littelfuse [ITV4030L1212](https://littelfuse.com/products/fuses-overcurrent-protection/battery-protector/itv-three-terminal-fuses/itv4030-12a/itv4030l1212), 12 A, 7.4 to 13.8 V, 36 V, also 50 A. So `F1` has to be chosen to open first either way.
+  - HV has no such fuse, and nothing there copies this wiring.
 - **Parked 2S pack:** about 273 A by the same sum, so at least 410 A before un-parking.
 - **The FETs opening first never counts,** and neither do leads or connectors. All short-circuit figures here use the AC resistance. HV's already did: 610 and 1,200 A.
 
@@ -774,13 +779,13 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - Molicel's public P50B sheet cuts discharge off at 80 °C. Its 60 °C is for the surrounding air.
 - **After stopping:** the middle of the cell only gets cooler, the can and the sensor may still rise by 1 to 3 K. Finishing the step and sitting adds under 1 K.
 
-**Not every cell has a sensor.** The board has inputs for two on the cells (`J2` pins 14 and 15), for 12 cells.
-- **Two are enough only if** both sit at the hottest places the bench test finds and the resistance check works (Coordinator, 2026-12-22).
+**Not every cell has a sensor: four for 12 cells** (Coordinator, 2026-12-22). Two are on `J2` (pins 14 and 15), two on the new 4-pin plug `J7`, read by the chip's pins 28 and 32. In the Loon and placed, not routed.
+- **If the bench test shows that two are enough,** `J7` can stay empty. Both then have to sit at the hottest places, and the resistance check has to work.
+- **A sensor that was fitted and goes missing counts as too hot.** To write (firmware): how many are fitted is a setting of the pack.
 - **The resistance check:** the same current heats the worst cell most. The firmware compares every cell with the pack's own median at the same temperature. One more than 30 % above it, again in a repeated measurement, means no walk.
-- **Four would need a new part, so they aren't drawn.** The chip has two spare pins that can read sensors (28 and 32, both on `B_NEG` today), but `J2` is full. It would take a second small plug (4-pin JST GH, like `J6`, about 9.5 × 6.4 mm), two sensors and their wires.
 
 **Standing for an hour isn't possible: a full new pack lasts about 28 minutes** (rose, 2026-12-22: 370 W, 8 A; air in the chest 33 to 40 °C, rail 41 to 48 °C; calculated). Starting at 30 °C the pack ends at about 45 °C, starting at 45 °C at about 55 °C.
-- **Proposed rule:** nerv keeps working out the expected walking time while the robot stands. When it falls under 5 minutes, the robot says so and sits down. The 55 °C rule applies while standing too.
+- **Rule (Coordinator, 2026-12-22):** nerv keeps working out the expected walking time while the robot stands. When it falls under 5 minutes, the robot warns and then sits down. The 55 °C rule applies while standing too.
 - A foil towards the rail has to be an insulated film, stuck down all round.
 
 **Bench, first of all:** one full discharge at 11 A in the closed case at 30 °C, with an extra sensor in the middle of the pack and one on every cell for that run. Then 5 s at 30 A at the end, and 30 minutes of watching it after the stop.
@@ -1116,7 +1121,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
   Limits: 0.7 of the safe area and 90 V.
 
-  **The 0.72 exception at 50 mΩ is no longer needed when warm** (grid with `R117` at 5.1 kΩ below). Cold, 50 mΩ still fails, and the Coordinator has to decide about that.
+  **The 0.72 exception at 50 mΩ is no longer needed when warm** (grid with `R117` at 5.1 kΩ below). Cold, 50 mΩ still fails: 60 mΩ becomes the limit there if multisim's run passes.
 
   **Before any short test, measure the pack's real resistance,** warm and fully charged, where it's lowest, with the leads and busbars as they will be used. **Under 60 mΩ: no short test,** recalculate with the measured value first. Under 50 mΩ the design doesn't hold as calculated.
 - **Also changed:** `C90` is out. `R135` (47 kΩ) holds `Q36`'s base at 3.3 V: without it `D39`'s leakage lifts the base to 37 V in the simulation, 5 V allowed. `Q26` has to be onsemi's BSS123L, threshold 2.0 V at most (sheet Rev. 2, 1 mA, 25 °C; about 0.1 V more at −20 °C). Other makers go up to 2.8 V.
@@ -1137,7 +1142,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
   - **Warm, everything passes without an exception.**
   - **Cold, 50 mΩ fails our 90 V limit.** The FETs are rated for 100 V. It happens only with the slow trip and `Q12` at a gain of 100, which is unlikely in the cold; at 20 it passes.
-  - A pack with 50 mΩ at −20 °C is unlikely too: cells get more resistance in the cold, and the public sheet's 6.5 mΩ (AC) a cell already makes 78 mΩ for twelve. **Not measured.** Open: a run with 60 mΩ at −20 °C, then the Coordinator's decision.
+  - A pack with 50 mΩ at −20 °C is unlikely too: cells get more resistance in the cold, and the public sheet's 6.5 mΩ (AC) a cell already makes 78 mΩ for twelve. **Not measured.** **Decided (Coordinator, 2026-12-22):** if 60 mΩ at −20 °C passes, 60 mΩ is the design limit in the cold and 50 mΩ when warm. The resistance measured before a short test decides, and the temperature is written down with it.
   - `R80` stays: with 1 kΩ it fails by far.
 - **Gates after the self-test (multisim):** 8.7 V at the lowest, above 9 V after 7 ms. At −20 °C with a weak gate supply (50 µA, a guess) they stay at 8.4 V. That is enough: the makers specify the FETs down to 7 V (`Q5`/`Q6`, 1.02 instead of 0.88 mΩ at most) and 6 V (the others, 2.0 instead of 1.5 mΩ). **Lower limit before the robot may draw current: 7 V.**
 
@@ -1194,7 +1199,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
   **So the shunt's inductance counts, and `R2`/`R3` are now a fixed part: Vishay WSLF25121L000FEA,** 1 mΩ ±1 %, 6 W at 70 °C, under 2 nH by its sheet ([30193](https://www.vishay.com/doc?30193)). Its drift of up to 170 ppm/°C is about 1 % over 60 K, so the lowest trip is about 193 A, not 195.
   - **To do at the re-route:** the loop of the sense traces adds to those 2 nH, so they run as a tight pair straight from the sense pads. multisim is asked to run 3 nH, 2 for the part and 1 for the loop.
-  - **Open:** Vishay's recommended land differs from our four-pad footprint. Audit is asked to check it.
+  - **Footprint redrawn on Vishay's land** (kore found the old one too short and too far apart): 1.80 × 3.40 mm a side, 3.40 mm apart. The sense pad sits in the middle of each side, and its trace leaves at the inner edge. kore compares it again.
 
 - **The FET, IAUTN10S7N009, on `Q5` and `Q6`:** required, approved by the Coordinator (2026-12-22).
   - **Own footprint** with Infineon's land and paste (`lib/Q5_IAUTN10S7N009_pins.md`). KiCad's fits the pins and pads, but prints a third less solder under the tab (audit). The IPT015N10N5 stays on KiCad's: its tab is smaller, so the new land isn't for it. Not checked until we have Infineon's PG-HSOF-8 drawing.

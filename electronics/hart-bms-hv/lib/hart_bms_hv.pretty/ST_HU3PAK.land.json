@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "692200939cf669200a400bbbb75ad868aab5a1905bf4d7e965b61d60ff3d2be2",
+  "part": "ST STPST80H100L2Y",
+  "drawing": "ST DS14555 rev 2, figure 10 on page 7; anode, NC and cathode sides from the picture on page 1",
+  "date": "2026-12-22",
+  "drawn_by": "hart worker (Claude agent)",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

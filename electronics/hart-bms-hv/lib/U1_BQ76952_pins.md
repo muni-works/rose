@@ -5,7 +5,7 @@
 - **Drawn by:** hart worker (first committed in b2c627c).
 - **Checked by:** loon-sot worker, 2026-12-22, against the datasheet, on `hart_bms_hv.loon` at 74adcec. The record is void if the symbol, footprint, part number or a net below changes.
 
-**Result:** all 48 pins match.
+**Result:** all 48 pins match. **Changed after that check, to be read again:** pins 28 and 32 now go to two cell sensors on `J7`, before to `B_NEG`.
 
 **Land:** close to TI's and accepted. KiCad has 1.475 × 0.3 mm pads with rows 8.325 mm apart. TI has 1.35 × 0.25 mm pads, 8.5 mm apart. The outer edges are within 0.03 mm of TI's; the pads reach 0.15 mm further inwards.
 
@@ -40,11 +40,11 @@
 | 25 | ALERT | alert output; also HDQ, thermistor, ADC or digital output | ALERT | `AFE_ALERT` |
 | 26 | SCL | I2C clock or SPI clock | SCL | `I2C_SCL` |
 | 27 | SDA | I2C data or SPI MISO | SDA | `I2C_SDA` |
-| 28 | HDQ | HDQ, SPI MOSI, thermistor, ADC or digital output | HDQ | `B_NEG` |
+| 28 | HDQ | HDQ, SPI MOSI, thermistor, ADC or digital output | HDQ | `AFE_TS_C3` (since 2026-12-22, thermistor) |
 | 29 | CFETOFF | charge FET off, SPI CS, thermistor, ADC or digital output | CFETOFF | `SEC_OVP_TRIP` |
 | 30 | DFETOFF | discharge or both FETs off, thermistor, ADC or digital output | DFETOFF | `S3_DFETOFF` |
 | 31 | DCHG | DCHG output, thermistor, ADC or digital output | DCHG | `AFE_TS_FET` |
-| 32 | DDSG | DDSG output, thermistor, ADC or digital output | DDSG | `B_NEG` |
+| 32 | DDSG | DDSG output, thermistor, ADC or digital output | DDSG | `AFE_TS_C4` (since 2026-12-22, thermistor) |
 | 33 | RST_SHUT | reset or shutdown input | RST_SHUT | `AFE_RST_SHUT` |
 | 34 | REG2 | second regulator output | REG2 | open |
 | 35 | REG1 | first regulator output | REG1 | `+3V3` |

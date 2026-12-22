@@ -76,6 +76,10 @@
   #["1" "B_NEG" "2" "TAP_1" "3" "TAP_2" "4" "TAP_3" "5" "TAP_4" "6" "TAP_5"
     "7" "TAP_6" "8" "TAP_7" "9" "TAP_8" "10" "TAP_9" "11" "TAP_10" "12" "TAP_11"
     "13" "TAP_12" "14" "AFE_TS1" "15" "AFE_TS3"]]
+;; Two more cell sensors, four in all (Coordinator, 2026-12-22). J2 is full. May stay empty if the bench test shows that
+;; two are enough; a sensor that was fitted and goes missing counts as too hot.
+[part "J7" "Connector_Generic:Conn_01x04" "Cell NTCs 3 and 4 (10k 103AT)" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
+  #["1" "AFE_TS_C3" "2" "B_NEG" "3" "AFE_TS_C4" "4" "B_NEG"]]
 
 ;; Low-side Kelvin current shunts: R2 and R3 (1.0 mOhm 2512 each) both FIT on pro and max: 0.5 mOhm.
 ;; 1 / 4 = force (pack current), 2 / 3 = sense. The sense nets touch only the shunt terminals, and each
@@ -174,7 +178,7 @@
     "17" "B_NEG" "18" "AFE_SRP" "20" "AFE_SRN"
     "21" "AFE_TS1" "22" "AFE_TS2_WAKE" "23" "AFE_TS3"
     "24" "AFE_REG18" "25" "AFE_ALERT" "26" "I2C_SCL" "27" "I2C_SDA"
-    "28" "B_NEG" "29" "SEC_OVP_TRIP" "30" "S3_DFETOFF" "31" "AFE_TS_FET" "32" "B_NEG" "33" "AFE_RST_SHUT"
+    "28" "AFE_TS_C3" "29" "SEC_OVP_TRIP" "30" "S3_DFETOFF" "31" "AFE_TS_FET" "32" "AFE_TS_C4" "33" "AFE_RST_SHUT"
     "35" "AFE_REG1" "36" "+5V" "37" "+5V"
     "39" "AFE_PDSG" "41" "AFE_LD" "42" "AFE_PACK"
     "43" "AFE_DSG" "45" "AFE_CHG"]]
@@ -609,7 +613,7 @@
 ;; sense taps, logic and small supplies.
 [let not-power #[
   "B_FUSED" "FET_MID" "PACK_POS" "B_NEG" "PACK_NEG"
-  "+1V1" "+3V3" "AFE_REG1" "AFE_TS1" "AFE_TS3" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "CAN_H" "CAN_L" "CAN_PG" "CAN_PGD" "CAN_PWR_EN" "CHG_G1" "CHG_G2"
+  "+1V1" "+3V3" "AFE_REG1" "AFE_TS1" "AFE_TS3" "AFE_TS_C3" "AFE_TS_C4" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "CAN_H" "CAN_L" "CAN_PG" "CAN_PGD" "CAN_PWR_EN" "CHG_G1" "CHG_G2"
   "CHG_G3" "CHG_G4" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "LAT_B" "LAT_HOLD" "LAT_N" "LAT_PB" "MCU_RUN" "PDSG_G"
   "QSPI_SS" "S3_DFETOFF" "S3_PIN" "S3_Q" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
   "TAP_7" "TAP_8" "TAP_9" "VREG_AVDD" "VREG_LX"
@@ -843,7 +847,9 @@
 [EcadPlace "C3" 63.90 18.90 0.0]
 
 ;; ---- 12S balance harness (top edge) and cell RC ladder
-[EcadPlace "J2" 13.00  4.00   0.0]
+;; The plugs open over the board edge: KiCad draws the JST GH with its opening at +y.
+[EcadPlace "J2" 13.00  3.10 180.0]
+[EcadPlace "J7" 79.40 62.90 0.0]
 [EcadPlace "R10" 36.00  8.00   0.0]
 [EcadPlace "C10" 39.80  8.00   0.0]
 [EcadPlace "R11" 36.00  9.80   0.0]
@@ -954,7 +960,7 @@
 [EcadPlace "D1" 95.00 47.50 270.0]
 [EcadPlace "J3" 104.00 54.00 0.0]
 [EcadPlace "J5" 104.00 35.00 90.0]
-[EcadPlace "J6" 104.50 19.00 0.0]
+[EcadPlace "J6" 106.90 19.20 270.0]
 ;; bars sit on their lug: origin = eye centre = lug hole
 [EcadPlace "BB1"  12.00 23.00 0.0]
 [EcadPlace "BB2" 104.00 54.00 0.0]
@@ -1014,8 +1020,8 @@
 [EcadPlace "C73" 102.00 1.60 0.0] [EcadPlace "C32" 102.00 4.15 90.0]
 [EcadPlace "C34" 101.20 12.65 0.0] [EcadPlace "C72" 101.20 13.68 0.0]
 ;; R136 / R137 / C91 right at J6 pin 4: static goes from U5 through C91 to that pin, short and wide.
-[EcadPlace "C91" 107.20 13.95 0.0] [EcadPlace "R136" 107.20 11.65 0.0] [EcadPlace "R137" 107.20 9.35 0.0]
-[EcadPlace "R98" 105.40 6.30 0.0] [EcadPlace "R53" 107.90 6.30 0.0] [EcadPlace "D24" 106.70 3.20 0.0]
+[EcadPlace "C91" 107.20 13.20 0.0] [EcadPlace "R136" 107.20 10.90 0.0] [EcadPlace "R137" 107.20 8.60 0.0]
+[EcadPlace "R98" 105.40 5.90 0.0] [EcadPlace "R53" 107.90 5.90 0.0] [EcadPlace "D24" 106.70 3.20 0.0]
 ;; R51 / R52 can get hot or burn open with pack voltage on one line: 1.4 mm between the two lines and to J6. Only C35 is closer.
 [EcadPlace "R51" 95.35 20.10 180.0] [EcadPlace "R52" 87.30 22.10 90.0] [EcadPlace "C35" 101.45 15.03 0.0]
 ;; ---- 5 V buck (LM5164): provisional spots, clear strip on the top edge

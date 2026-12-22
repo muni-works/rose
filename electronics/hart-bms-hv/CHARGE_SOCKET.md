@@ -92,8 +92,28 @@ The pack comes out and charges through its own plug and the adapter lead, with t
 
 - **nerv** can give two inputs that block arming; they must not drop a standing robot. nerv knows of no compass or Hall sensor on its board.
 - **The magnets' field at 30 mm** isn't in the sheet. It has to be measured or asked for.
-- **The encoders of the shoulder motors** near those magnets: rose and lymb.
-- **rose:** a place for the narrow switch board, and 20 to 40 N on the socket's spot when the lead pulls off.
+- **What the magnets do to encoders** (distances from rose's drawing, ±10 mm): waist motor at least 75 mm, left shoulder about 130, right about 145. nerv's board is only about 15 mm above the magnets' middle. Bench: socket mated and unmated at 75 mm from a waist motor with its output free, and watch the angle.
+- **The switch board** could lie flat on top of the pack, beside its leads (rose); there are about 25 mm. Its heat at 5 A: by hand under 1 W with two FETs of 10 mΩ and a shunt, not designed.
+- **rose:** 20 to 40 N on the socket's spot when the lead pulls off.
+
+## Iron powder test: it decides between the magnetic socket and the LEMO
+
+Coordinator, 2026-12-22: the magnetic socket comes first, the LEMO 2B is the fallback. **Until this has passed, charging only while a person is around.**
+
+1. Iron powder on both halves, as much as the magnets hold, then mate them. Behind a screen, with a camera on the contacts.
+2. 58 V, 5 A, for one full charge (1.5 h). Thermocouples on both power contacts.
+3. Unmate and mate ten times with the powder still on, each time with the switch working as designed.
+4. Separately: bridge plus and minus at the mated contacts on purpose, first through 10 Ω, then with a wire.
+
+| | pass | fail |
+|---|---|---|
+| arc or spark at the contacts, steps 2 and 3 | none | any |
+| hottest contact | 70 °C at most | above |
+| bridged through 10 Ω (5.8 A on top) | the limiter cuts off | the current stays |
+| bridged with a wire | limiter or fuse opens, nothing burns or melts | anything else |
+| fuse, tested alone without the limiter | opens | doesn't |
+
+One fail is enough for the LEMO.
 
 ## Bench, before it goes in
 
