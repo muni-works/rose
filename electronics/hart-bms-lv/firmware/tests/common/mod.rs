@@ -5,7 +5,7 @@ use hart_bms_fw::board::PackVariant;
 use hart_bms_fw::controller::BmsController;
 use hart_bms_fw::hal::{BoardIo, BusError, I2cBus, NorFlash};
 use hart_bms_fw::hdq::{crc8_smbus, HDQ_FRAME_BYTES};
-use hart_bms_fw::heat_latch::STOP_SECTOR;
+use hart_bms_fw::low_charge::LOW_CHARGE_SECTOR;
 use hart_bms_fw::ui::LedBar;
 use std::collections::HashMap;
 
@@ -360,37 +360,47 @@ pub struct Flash {
 
 impl Flash {
     pub fn new() -> Self {
-        Self { mem: vec![0xFF; 65 * 4096], erases: 0, stop_erases: 0, fail_reads: false, fail_writes: 0, fail_reports: 0 }
+        Self { mem: vec![0xFF; 66 * 4096], erases: 0, stop_erases: 0, fail_reads: false, fail_writes: 0, fail_reports: 0 }
     }
 }
 
 impl Flash {
     /// What the bench tool does over the debug pads.
     pub fn bench_erase(&mut self) {
-        self.mem[..4096].fill(0xFF);
+        self.mem[4096..8192].fill(0xFF);
     }
 
     /// The `i`-th entry of the stop record.
     pub fn entry(&mut self, i: usize) -> &mut [u8] {
-        &mut self.mem[i * 4..i * 4 + 4]
+        &mut self.mem[4096 + i * 4..4096 + i * 4 + 4]
+    }
+
+    /// Entries used in the count of low-cell charging.
+    pub fn low_charge_entries(&self) -> usize {
+        self.mem[..4096].chunks(4).filter(|e| *e != [0xFF; 4]).count()
+    }
+
+    /// Overwrite the `i`-th entry of that count.
+    pub fn corrupt_low_charge(&mut self, i: usize) {
+        self.mem[i * 4..i * 4 + 4].copy_from_slice(&[0x12, 0x34, 0x56, 0x78]);
     }
 
     /// Overwrite the `i`-th entry of the stop record.
     pub fn corrupt(&mut self, i: usize) {
-        self.mem[i * 4..i * 4 + 4].copy_from_slice(&[0x12, 0x34, 0x56, 0x78]);
+        self.mem[4096 + i * 4..4096 + i * 4 + 4].copy_from_slice(&[0x12, 0x34, 0x56, 0x78]);
     }
 }
 
 impl NorFlash for Flash {
     fn erase_sector(&mut self, addr: u32) -> Result<(), BusError> {
-        let off = (addr - STOP_SECTOR) as usize;
+        let off = (addr - LOW_CHARGE_SECTOR) as usize;
         self.mem[off..off + 4096].fill(0xFF);
         self.erases += 1;
-        self.stop_erases += (off == 0) as usize;
+        self.stop_erases += (off == 4096) as usize;
         Ok(())
     }
     fn write_page(&mut self, addr: u32, data: &[u8]) -> Result<(), BusError> {
-        let off = (addr - STOP_SECTOR) as usize;
+        let off = (addr - LOW_CHARGE_SECTOR) as usize;
         if self.fail_writes > 0 {
             self.fail_writes -= 1;
             return Err(BusError::Timeout);
@@ -404,7 +414,7 @@ impl NorFlash for Flash {
         Ok(())
     }
     fn read(&mut self, addr: u32, out: &mut [u8]) -> Result<(), BusError> {
-        let off = (addr - STOP_SECTOR) as usize;
+        let off = (addr - LOW_CHARGE_SECTOR) as usize;
         if self.fail_reads {
             return Err(BusError::Timeout);
         }

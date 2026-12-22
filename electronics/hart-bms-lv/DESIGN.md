@@ -109,6 +109,15 @@ A P28A gives about 50 mAh between 3.0 and 2.8 V (lygte-info.dk, 0.2 A). Nobody p
 - The chip's own shutdown below 2.0 V now waits 30 s, not 1 s, or the board would be off before the record is written. If the firmware dies, the chip's 5 s watchdog still opens the FETs.
 - Not tested on a real pack.
 
+**A cell that won't come back above 3.0 V ends the pack's life too** (Coordinator, 2026-12-22). Under 3.0 V the pack charges at 256 mA, and for one attempt it does so for **60 minutes in total**. By our figures a new P28A needs about 21 minutes from 2.0 V.
+- **Only real charging counts:** current into the cells while one reads under 3.0 V. Every minute is written to its own flash sector, `0x3BE000`, so a restart or another head doesn't start it again. A restart loses the minute that was running.
+- **Back to 0** only when every cell has stayed at 3.1 V or more for 10 minutes without charging. So deep discharges over the years don't add up.
+- **A count that can't be read or stored allows no such charge.** Normal charging isn't affected.
+- **What the user sees:** five flashes. **What the head gets:** stop code **11** (`0x8B` while active) and fault bit 13. The text for it: "don't charge, replace". No button clears it.
+- nogn's charge switch stops after 65 minutes by itself, as the backup.
+- At a bench, after replacing the cell: erase `0x3BF000` and `0x3BE000`, then restart.
+- Tested in simulation only.
+
 ## Build and verification
 
 ```sh
