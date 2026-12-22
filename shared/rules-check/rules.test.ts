@@ -1,0 +1,121 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { compare, proofBoard, readBoard, readProof, type LoonRules, type Project } from "./rules.ts";
+
+const cls = (name: string, clearance: number) => ({ name, clearance, traceWidth: 0.2, viaDiameter: 0.45, viaDrill: 0.2 });
+const loon: LoonRules = { defaultRules: { ...cls("Default", 0.1), traceWidth: 0.1 }, classRules: [cls("HV", 0.2)], netClassAssignments: { HV: ["VIN", "P1_OUT"] }, edgeClearance: 0.3, holeToHole: 0.25, minAnnularRing: 0.1, minDrill: 0.2 };
+const limits = { min_clearance: 0.1, min_track_width: 0.1, min_copper_edge_clearance: 0.3, min_hole_to_hole: 0.25, min_through_hole_diameter: 0.2, min_via_annular_width: 0.1 };
+const project = (more: { rules?: object; settings?: object; design?: object } = {}): Project => ({
+  board: { design_settings: { rules: { ...limits, ...more.rules }, ...more.design } },
+  net_settings: { classes: [{ name: "Default", clearance: 0.1, track_width: 0.1, priority: 9 }, { name: "HV", clearance: 0.2, track_width: 0.2, priority: 0 }], netclass_patterns: [{ netclass: "HV", pattern: "VIN" }, { netclass: "HV", pattern: "P?_OUT" }], ...more.settings },
+});
+const board = (extra = "", nets = ["VIN", "P1_OUT", "GND"]) => `(kicad_pcb ${extra} ${nets.map((n, i) => `(net ${i + 1} "${n}")`).join(" ")})`;
+const wrong = (...args: Parameters<typeof compare>) => compare(...args).wrong.join("\n");
+
+test("same classes and limits: nothing wrong, and every net is counted once", () => {
+  const r = compare(loon, board(), project());
+  assert.deepEqual(r.wrong, []);
+  assert.deepEqual(r.classes.map((c) => [c.name, c.nets]), [["Default", ["GND"]], ["HV", ["VIN", "P1_OUT"]]]);
+});
+
+test("hart HV and nogn: the Loon has classes, KiCad only the default one", () => {
+  const only = { settings: { classes: [{ name: "Default", clearance: 0.1, track_width: 0.1 }], netclass_patterns: [] } };
+  assert.match(wrong(loon, board(), project(only)), /project file: class HV, 0.2 mm: less on 2 of 2: VIN 0.1 mm, P1_OUT 0.1 mm/);
+});
+
+test("classes in the board file win over the project's, as in KiCad 10.0.9", () => {
+  const block = '(net_class "Default" "" (clearance 0.1) (trace_width 0.1) (add_net "GND"))';
+  const r = compare(loon, board(block), project());
+  assert.equal(r.inBoardFile, true);
+  assert.match(r.wrong.join(), /board file: class HV, 0.2 mm: less on 2 of 2/);
+  const both = `${block} (net_class "HV" "" (clearance 0.2) (trace_width 0.8) (add_net "VIN") (add_net "P1_OUT"))`;
+  assert.deepEqual(compare(loon, board(both), project()).wrong, []);
+  // Right in the board file only: gone as soon as KiCad saves the board.
+  assert.match(wrong(loon, board(both), project({ settings: { netclass_patterns: [] } })), /^project file: class HV.*less on 2 of 2/);
+  assert.match(wrong(loon, board(both.replace('(add_net "GND")', "").replace('(add_net "VIN")', '(add_net "VIN") (add_net "GND")')), project()), /board file: in another class than in the Loon: GND$/);
+  assert.match(wrong(loon, board(both.replace("(clearance 0.2)", "(clearance 0.3)")), project()), /board file: class HV 0.3 mm, Loon 0.2 mm/);
+});
+
+test("one net missing from a class, or a class with too little clearance", () => {
+  assert.match(wrong(loon, board(), project({ settings: { netclass_patterns: [{ netclass: "HV", pattern: "VIN" }] } })), /less on 1 of 2: P1_OUT/);
+  assert.match(wrong(loon, board(), project({ settings: { classes: [{ name: "Default", clearance: 0.1, track_width: 0.1 }, { name: "HV", clearance: 0.15, track_width: 0.2 }] } })), /VIN 0.15 mm/);
+  assert.match(wrong(loon, board("", ["VIN", "GND"]), project()), /not on the board: P1_OUT/);
+});
+
+test("every limit that's looser or missing is wrong, a stricter one is only a note", () => {
+  for (const key of Object.keys(limits)) {
+    assert.equal(compare(loon, board(), project({ rules: { [key]: 0.05 } })).wrong.length, 1, key);
+    assert.equal(compare(loon, board(), project({ rules: { [key]: undefined } })).wrong.length, 1, key);
+    const strict = compare(loon, board(), project({ rules: { [key]: 0.5 } }));
+    assert.deepEqual([strict.wrong.length, strict.notes.length], [0, 1], key);
+  }
+  assert.match(wrong(loon, board(), project({ settings: { classes: [{ name: "Default", clearance: 0.05, track_width: 0.1 }, { name: "HV", clearance: 0.2, track_width: 0.2 }] } })), /default clearance 0.05/);
+});
+
+test("switched-off checks and hidden violations are wrong until they're signed", () => {
+  const off = project({ design: { rule_severities: { hole_to_hole: "ignore", shorting_items: "ignore", silk_overlap: "ignore", clearance: "warning" } } });
+  const sign = { by: "name", why: "reason" };
+  assert.match(wrong(loon, board(), off), /^checks switched off: shorting_items, hole_to_hole$/);
+  const r = compare(loon, board(), off, {}, "", { ignored: { hole_to_hole: sign, shorting_items: sign } });
+  assert.deepEqual(r.wrong, ["checks switched off: shorting_items"]);
+  assert.match(r.notes.join("\n"), /hole_to_hole is switched off, name: reason\nonly a warning.*: clearance$/);
+  const hidden = project({ design: { drc_exclusions: ["x"] } });
+  assert.match(wrong(loon, board(), hidden), /1 single violations are hidden/);
+  assert.match(wrong(loon, board(), hidden, {}, "", { excluded: { ...sign, count: 2 } }), /1 single violations are hidden/);
+  assert.equal(wrong(loon, board(), hidden, {}, "", { excluded: { ...sign, count: 1 } }), "");
+});
+
+test("the board's own DRC counts warnings and excluded ones like errors", () => {
+  const drc = (type: string, n: number, more = {}, unconnected = 0) => ({ kicad_version: "10.0.9", violations: Array.from({ length: n }, () => ({ type, severity: "warning", items: [], ...more })), unconnected_items: Array(unconnected).fill({}) });
+  const sign = (count: number) => ({ count, by: "name", why: "reason" });
+  assert.deepEqual(readBoard(drc("silk_overlap", 3)).wrong, []);
+  assert.deepEqual(readBoard(drc("hole_to_hole", 3)).wrong, ["on the board: 3 hole_to_hole (warning)"]);
+  assert.deepEqual(readBoard(drc("clearance", 1, { excluded: true })).wrong, ["on the board: 1 clearance (excluded)"]);
+  assert.deepEqual(readBoard(drc("clearance", 5), { found: { clearance: sign(5) } }).wrong, []);
+  assert.match(readBoard(drc("clearance", 6), { found: { clearance: sign(5) } }).wrong.join(), /6 clearance .*signed for 5/);
+  assert.match(readBoard(drc("clearance", 199), { found: { clearance: sign(199) } }).wrong.join(), /at least 199/);
+  assert.match(readBoard(drc("shorting_items", 1), { found: { shorting_items: sign(1) } }).wrong.join(), /1 shorting_items/);
+  assert.match(readBoard(drc("x", 0, {}, 2)).wrong.join(), /2 unconnected_items/);
+});
+
+test("a net at 30 V or more in no class is wrong, one in a class or below isn't", () => {
+  const v = (fault: number) => ({ high: fault, fault });
+  assert.match(wrong(loon, board("", ["VIN", "P1_OUT", "P1_BST", "GND"]), project(), { P1_BST: v(62), VIN: v(58), GND: v(0) }), /in no class in the Loon: P1_BST 62 V$/);
+  assert.equal(wrong(loon, board("", ["VIN", "P1_OUT", "P1_BST"]), project(), { P1_BST: v(29) }), "");
+});
+
+test("no voltage and no class is open, and so is a distance nobody signed", () => {
+  const v = (fault: number) => ({ high: fault, fault });
+  const open = (volts?: Parameters<typeof compare>[3], d?: NonNullable<Parameters<typeof compare>[5]>["distances"]) => compare(loon, board(), project(), volts, "", { distances: d }).open.join("\n");
+  assert.match(open(), /^no voltages/);
+  assert.match(open({ VIN: v(58) }), /no class and no voltage, so not checked: GND/);
+  const volts = { VIN: v(58), GND: v(0) };
+  assert.match(open(volts), /^class HV: 0.2 mm for 58 V: nobody has written why/);
+  const signed = { clearance: 0.2, upTo: 60, by: "name", why: "standard" };
+  assert.equal(open(volts, { HV: signed }), "");
+  assert.match(open(volts, { HV: { ...signed, by: "" } }), /isn't signed/);
+  assert.match(open(volts, { HV: { ...signed, upTo: 50 } }), /signed up to 50 V/);
+  assert.match(open(volts, { HV: { ...signed, clearance: 0.3 } }), /signed for 0.3 mm/);
+});
+
+test("own rules: one that switches a distance off is wrong, one that allows less is open", () => {
+  const dru = (rule: string) => compare(loon, board(), project(), {}, `(version 1) ${rule}`);
+  const fine = dru('(rule "via A 1.5 2.5" (severity ignore) (constraint disallow via)) (rule "bus side" (constraint clearance (min 1.4mm)))');
+  assert.deepEqual(fine.wrong, []);
+  assert.match(fine.notes.join(), /2 own rules.*via A; bus side/);
+  assert.ok(!fine.open.some((o) => o.includes("kicad_dru")));
+  assert.match(dru('(rule "x" (severity ignore) (constraint clearance (min 1mm)))').wrong.join(), /switches a distance off: x/);
+  assert.match(dru('(rule "x" (constraint clearance (min 0.1mm)))').open.join(), /allows less.*: x/);
+});
+
+test("the proof: every class net gets a gap that's too narrow and one that isn't", () => {
+  const { text, pairs } = proofBoard(loon, board('(footprint "x" (pad "1" (net 1 "VIN")))', ["VIN", "P1_OUT", "GND", "SDA"]));
+  assert.ok(!text.includes("footprint"));
+  assert.deepEqual(pairs.filter((p) => p.tooClose).map((p) => [p.name, p.net]), [["Default", "SDA"], ["HV", "VIN"], ["HV", "P1_OUT"]]);
+  const drc = (hits: typeof pairs, kicad_version = "10.0.9") => ({ kicad_version, violations: hits.map((p) => ({ type: "clearance", severity: "error", items: p.ids.map((uuid) => ({ uuid })) })) });
+  const narrow = pairs.filter((p) => p.tooClose);
+  assert.deepEqual(readProof(pairs, drc(narrow)), { failed: [], proven: ["Default on 1 nets", "HV on 2 nets"] });
+  assert.match(readProof(pairs, drc(narrow.slice(0, 2))).failed.join(), /^class HV, P1_OUT: a gap of 0.18 mm isn't reported/);
+  assert.match(readProof(pairs, drc(pairs)).failed.join(), /is reported, though/);
+  assert.match(readProof(pairs, drc(narrow, "9.0.3")).failed.join(), /KiCad 9.0.3/);
+});
