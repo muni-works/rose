@@ -315,8 +315,18 @@ fn main() {
     { let run = |v12: u32, pack: u32, vsys: u32| { let mut d = Diode::new(); let (mut w, mut k) = (0, 0); for t in 1..=2000u32 { let (a, b) = d.step(v12, pack, vsys); if a && w == 0 { w = t * STEP } if b && k == 0 { k = t * STEP } } (w, k) };
         ok("Q15 on its diode, pack alone: told after 1 s, cut after 75 s", run(0, 11_000, 10_300) == (1000, 75_000)); ok("Q3 on its diode, no pack: the same", run(12_300, 0, 11_550) == (1000, 75_000));
         ok("good FETs, 0.15 V in the path and 50 mV of error: nothing", run(12_300, 11_000, 12_100) == (0, 0) && run(0, 9_300, 9_100) == (0, 0) && run(12_300, 12_600, 12_450) == (0, 0));
+        ok("Q15 dead, running from the neck with a full pack: not cut (audit)", [12_000u32, 12_300].iter().all(|&v| [0, 50, 100, 150].iter().all(|&p| run(v, 12_600, (v - p).max(12_050)) == (0, 0))));
+        ok("Q3 on its diode with a lower pack in: still found", run(12_300, 11_000, 11_550) == (1000, 75_000));
         let mut d = Diode::new(); let mut w = false; for k in 0..2000 { w |= d.step(0, 11_000, if k % 200 == 0 { 10_300 } else { 10_950 }).0 } ok("single bad readings add up to nothing", !w);
         let mut d = Diode::new(); let mut w = false; for k in 0..200 { w |= d.step(0, 11_000, if k % 4 == 0 { 10_950 } else { 10_300 }).0 } ok("three bad readings of four: found", w);
+        // coordinator: the 75 s cut must not come while the robot still sits down. The computer starts the sit with the warning and asks for power off after `sit` + `down`, 60 s + 13 s at the latest
+        let mut seed = 1u32; let mut rnd = |n: u32| { seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345); (seed >> 16) % n }; let mut least = u32::MAX; let mut early = false;
+        for run in 0..3000u32 { let (sit, down) = if run < 50 { (60_000, 13_000) } else { (1_000 + rnd(59_001), rnd(13_001)) }; let bad = if run % 3 == 0 { 100 } else { 51 + rnd(49) }; let mut d = Diode::new(); let r = In { pack: true, vsys: true, good: true, sdreq_n: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } let (mut told, mut t) = (None, 0u32);
+            loop { let (w, k) = d.step(0, 11_000, if rnd(100) < bad { 10_300 } else { 10_950 }); if w && told.is_none() { told = Some(t) } let ask = told.map_or(false, |x| t >= x + sit + down); if k { if let Some(x) = told { least = least.min(t - x) } }
+                let (on, _) = c.step(In { diode: k, sdreq_n: !ask, ..r }); if !on { early |= c.why == Why::Diode; break } t += STEP; if t > 4_000_000 { break } } }
+        // the same with a computer that ignores the warning: how long after it the cut comes at the earliest, with any flicker
+        for bad in 51..=100u32 { let mut d = Diode::new(); let (mut told, mut t) = (None, 0u32); loop { let (w, k) = d.step(0, 11_000, if rnd(100) < bad { 10_300 } else { 10_950 }); if w { told.get_or_insert(t); } else { told = None } if k { least = least.min(t - told.unwrap()); break } t += STEP; if t > 20_000_000 { break } } }
+        println!("cut at the earliest {} ms after the warning", least); ok("stuck FET: sit of up to 60 s and 13 s of shutdown always end before the chip's own cut", !early && least >= 74_000);
         let r = In { pack: true, vsys: true, good: true, sdreq_n: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } c.step(In { diode: true, ..r }); let off = (0..200).all(|_| !c.step(r).0) && c.why == Why::Diode; let d = Chip::boot(c.save(), true); ok("cut: stays off, reason survives a reset", off && d.why == Why::Diode);
         for _ in 0..30 { c.step(In { pack: false, vsys: false, good: false, ..r }); } ok("the pack's button lets it try again, the start test then says no", c.step(r).0); }
 
@@ -336,6 +346,11 @@ fn main() {
         let d = Chip::boot([0, 0], true); ok("both supplies gone until the memory is lost: count starts again, the pack was off too", !d.capped());
         for _ in 0..30 { c.step(In { pack: false, ..g }); } c.step(g); ok("the pack's button does", !c.capped() && !c.hold48());
         let mut c = Chip::new(); for _ in 0..200 { c.step(g); } for _ in 0..12 { one(&mut c, 1); for _ in 0..7_600 { c.step(g); } } ok("nine swaps an hour for a while: never held off", !c.capped()); }
+    // the same without a pack: nothing limits it (audit is asked whether that can overheat anything). keep: how long the chip remembers without any supply, 13 s when hot, longer when cool. up: the rail stands this many steps after each closing, then fails
+    for keep in [260u32, u32::MAX] { for up in [0u32, 4, 40, 200] { let mut worst = (0, 0, 0); for away in [201u32, 210, 230, 250, 261, 300] { for on in [2u32, 10, 20, 30, 40, 60, 100, 600] { let mut c = Chip::new(); let (mut n, mut was, mut since, mut gone) = (0, false, 0u32, 0u32);
+            for k in 0..72_000u32 { let v = k % (on + away) >= away; if v && gone > keep { c = Chip::boot([0, 0], true) } gone = if v { 0 } else { gone + 1 }; let rail = was && v && since < up;
+                let (r, _) = c.step(In { v48: v, sdreq_n: true, vsys: rail, v12: rail, good: rail && since > 34, sag: !v, ..In::default() }); let q = v && r && !c.hold48(); if q && !was { n += 1; since = 0 } else { since += 1 } was = q } if n > worst.0 { worst = (n, away * STEP, on * STEP) } } }
+        println!("no pack, rail up for {} ms after each closing, memory {}: up to {} closings an hour ({} ms away, {} ms on)", up * STEP, if keep == 260 { "lost after 13 s" } else { "kept" }, worst.0, worst.1, worst.2); } }
     println!("\n## Q1 shorted, U32's own timer opens Q44 before U42 sets the latch (multisim, audit), no pack");
     { let g = In { v48: true, vsys: true, good: true, sdreq_n: true, v12: true, ..In::default() }; let dead = In { vsys: false, good: false, v12: false, ..g };
         // 48 V drops with the short, then stands again. again: what each new closing does: 0 = timer again, 1 = V12 creeps up and the latch sets, 2 = 48 V drops every time

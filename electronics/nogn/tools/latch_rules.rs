@@ -219,7 +219,9 @@ impl Diode {
     pub fn new() -> Self { Diode { t: 0 } }
     /// Every STEP while the head runs, not during the start or trip test. Returns (warn, cut). A good step takes back what a bad one added, so a flicker can't hide it.
     pub fn step(&mut self, v12_mv: u32, pack_mv: u32, vsys_mv: u32) -> (bool, bool) {
-        self.t = if v12_mv.max(pack_mv) >= vsys_mv + DIODE_MV { (self.t + STEP).min(DIODE_CUT) } else { self.t.saturating_sub(STEP) };
+        // 48 V carries the head: a full pack may stand 0.6 V higher behind a dead Q15 without carrying anything (audit)
+        let src = if v12_mv >= V12_MV { v12_mv } else { pack_mv };
+        self.t = if src >= vsys_mv + DIODE_MV { (self.t + STEP).min(DIODE_CUT) } else { self.t.saturating_sub(STEP) };
         (self.t >= DIODE_WARN, self.t >= DIODE_CUT) }
 }
 /// 48 V is there but the switch is held off for 800 ms: V12 and VSYS_OR have to be empty or on the pack's level. Else Q44 doesn't open.

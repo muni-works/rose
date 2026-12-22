@@ -106,7 +106,9 @@ skul accepts that at the front spot.
 - **Blink patterns:** steady blinking for "cable missing", two short for "off after three tries" or "48 V but no 12 V", three short for a stored over-voltage.
 - **Place (skul):** back side, x 1 to 3, near y_n 28, shining down, visible with the base off. With the base on, nerv reports "head doesn't start, look at the light inside".
 
-**Holder (skul):** two plastic rails on the long edges, z 97 and z 127, 40 mm each. 2 mm free of parts and copper on both sides there, and 5 mm along the middle of the y 22 edge for a clip. Cable connector on the y -18 edge. Signal plug near y -15, about 5 mm above the lower edge, facing the face, 3.4 mm high at most.
+**Holder (skul):** two plastic rails on the long edges, z 96 and z 126, 40 mm each. 2 mm free of parts and copper on both sides there, and 5 mm along the middle of the y 22 edge for a clip. Cable connector on the y -18 edge. Signal plug near y -15, about 5 mm above the lower edge, facing the face, 3.4 mm high at most.
+
+**Mini, since 2026-12-22 (skul):** main board 1 mm lower, x_n = z − 46.5. Second board z 96 to 126. The full-size head has x_n = z − 68.
 
 ## Bridge results
 

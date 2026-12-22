@@ -269,7 +269,7 @@ If one of these capacitors shorts, the ideal diode chip behind it has no gate vo
 - **`Q15` and `Q3`:** copper can't do it. They need detection. The load has to come down to about 1.7 A, 19 W at 11 V.
 - **`Q15`:** the latch chip already measures both sides, `VBAT` and `VSYS_OR`. Good: a few mV apart. On its diode: 0.5 to 0.8 V. **The start test already notices it,** because switching `U15` off then changes nothing. It tells "`Q15` shorted" and "never turns on" apart by `VBAT` minus `VSYS_OR`. The dividers' error is up to about 0.3 V, so the program needs one calibration per board.
 - **`Q3`:** `VSYS_OR` falls to about 11.5 V with 48 V there. No pack above that level: this shows. With a fuller pack the pack carries the load and `Q3` stays cool.
-- **Decided (coordinator, 2026-12-22):** seen for 1 s: loads off, no new step, 20 W, sit down. Clean shutdown as soon as nerv reports the sit is finished, 60 s at the latest. **If the computer ignores that, the latch chip cuts after 75 s.** In the rules (`Diode` in `tools/latch_rules.rs`): the better of `V12` and `VBAT` stands 0.35 V over `VSYS_OR`. Good FETs with 0.15 V in the path and 50 mV of error don't trigger it. Not programmed. How hot the FET gets in those 75 s isn't known: bench row 85.
+- **Decided (coordinator, 2026-12-22):** seen for 1 s: loads off, no new step, 20 W, sit down. Clean shutdown as soon as nerv reports the sit is finished, 60 s at the latest. **If the computer ignores that, the latch chip cuts after 75 s.** That is never sooner than 74 s after the warning, with any flicker (model), so a sit of up to 60 s and 13 s of shutdown fit before it. In the rules (`Diode` in `tools/latch_rules.rs`): `V12`, or `VBAT` while `V12` is under 9 V, stands 0.35 V over `VSYS_OR` (audit: with 48 V there a full pack may stand higher without carrying anything). Good FETs with 0.15 V in the path and 50 mV of error don't trigger it. Not programmed. How hot the FET gets in those 75 s isn't known: bench row 85.
 
 ### Test before the first walk (2026-12-22, hart agrees; nerv agrees to the pack part, step 4 runs on this board alone; nothing programmed)
 
@@ -314,6 +314,26 @@ Calculated for the mini's P28A with guessed resistances for aged cells, nothing 
 - With the neck gone, the pack's own current reading counts.
 
 **Open requirement, no owner yet (coordinator):** the walking work must run in the 20 W mode, measured on a real module, before the robot walks without the overhead support. If it needs 25 W, charging, cameras or speakers have to be held back while walking.
+
+### Second charging stop (proposal, not drawn)
+
+The heartbeat chip was to do this. It now sits on the second board, and all 26 contacts of the cable are taken. Proposal: the latch chip `U36` on the main board.
+
+| | First stop, drawn | Second stop, proposed |
+|---|---|---|
+| decides | the computer, with pack data it has checked | `U36`, reads the pack's data line itself |
+| signal | toggle through `U34`, "on" through `U35` | level from pin 12 (PA5), pulled low |
+| supply | `CHG_1V8`, from +3V3 | `LATCH_3V` |
+| switches | `U19` | a second TPS259474L ahead of `U19`, in series |
+| computer hangs | toggle stops, off after 0.1 s | goes on checking by itself |
+| shorted switch | `U19` shorted: the second one opens | the second one shorted: `U19` opens |
+
+- **`U36` allows charging only with** valid pack data at most 1 s old that ask for it, no `stop`, and current seen. No current for 10 ms: off (hart's condition for the live contact). 65 minutes on a low cell: off. After a `stop` with 0x80 only the pack's button.
+- **Pins:** 5 (PA1) receives on UART1, and `LATCH_TX` on pin 4 uses the same one, so both run at 9600 baud. 10 (PA3) reads a comparator on the new switch's current output: "current flows" over about 0.15 A. 12 (PA5) switches. All three are free today.
+- **0.5 A first:** the new switch starts with `U19`'s limit resistor at the 0.5 A step, and the computer raises it. `U36` has no pin left for that.
+- **What both share:** the pack's data line and its two protection parts, the charge supply, `F1`. A dead data line stops both. A data line can't start both by itself: every frame has a checksum and has to change. The surge clamp `D12` protects both switches from USB-C: over 28 V both could short. That stays with `F1` and the pack's own charge switch.
+- **Test at the start of each charge:** each switch off once, the current has to go to zero.
+- **Cost [E]:** one 2 × 2 mm switch, one comparator, about 12 small parts, 0.09 V at 2 A.
 
 ## Head pack connector `J12`
 
