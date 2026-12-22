@@ -216,13 +216,14 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 - The pack doesn't send data yet, so none of this is tested.
 
 **Message format, agreed with nogn (2026-12-22). The pack's side is in the firmware library, tested in simulation only.**
-- **Pack to head,** every 100 ms: 29 bytes, first byte `0xA8`: the old 27 plus a `state` byte and the total count of shorts, both before the checksum.
+- **Pack to head,** every 100 ms: 30 bytes, first byte `0xA9` (rose#165, draft; main still sends `0xA8` with 29). Byte 26 is `state`, 27 the total count of shorts, 28 the coldest cell in °C (−128: a sensor is broken), 29 the checksum.
 
   | bit of `state` | meaning |
   |---|---|
   | 0 | asks for charge |
   | 1 | low cell, charging |
   | 2 | battery swap accepted, switching off |
+  | 3 | can take over the head now: both FETs closed, no stop, not switching off (rose#165) |
 
   Bits 0 and 1 are never set while `stop` has `0x80` or a dead cell is reported.
 - **Head to pack,** 4 bytes: `0x5C`, command, counter, the same CRC-8. Command 1 is "battery swap", command 0 cancels it. The head sends only from 5 to 40 ms after a valid frame from the pack has ended, so the two never talk at once. Its 4 bytes take 4.2 ms at 9600 baud, so it starts by 30 ms. Without frames it sends nothing.
@@ -291,34 +292,52 @@ It goes in the loon only once nogn and skul agree.
 
   - At 23 °C nogn's own clean shutdown starts at 3.32 V, so already above the 20 %.
   - **Percent is the wrong measure:** the display counts evenly by voltage, falls under load and knows nothing of cold or age.
-  - **Proposed instead,** on top of nogn's shutdown rule (3.085 V + (5.25 A − current) × resistance, per cell):
+  - **The rule (Coordinator, 2026-12-22).** Per lowest cell, current positive when the pack delivers:
+    - **No new step, sit down:** below 3.10 V + (8.3 A − current) × resistance.
+    - **Start walking:** above that plus 0.15 V.
+    - **Resistance by the coldest cell:** 71 mΩ at 10 °C, 2 mΩ less per °C, 45 mΩ from 23 °C up. If the pack measured more, the measured value counts.
+    - **No walking** without a measured value, with one more than 30 % above these, under 10 °C, or from 44 °C up (back at 42 °C; goes away once rose#162 is merged).
 
-    | aged pack | shutdown rule, at rest | no new step, sit: rule + 0.15 V | start walking: rule + 0.30 V |
+    | coldest cell | no new step, at rest | start walking, at rest |
+    |---|---|---|
+    | 10 °C | 3.69 V | 3.84 V |
+    | 15 °C | 3.61 V | 3.76 V |
+    | 20 °C | 3.52 V | 3.67 V |
+    | 23 °C and up | 3.47 V | 3.62 V |
+
+  - **Sitting down takes at most 30 s (nerv; 6 to 10 s expected). Planned with 70 s (Coordinator).** The head drops the loads it doesn't need as soon as a sit starts. Seconds from "no new step" until the pack cuts off, aged to 80 % capacity, first 5 s at the old load:
+
+    | load (nogn's worst-case estimates) | resistance | 10 °C | 23 °C |
     |---|---|---|---|
-    | 23 °C | 3.32 V | 3.47 V, 41 % shown | 3.62 V, 54 % shown |
-    | 10 °C | 3.46 V | 3.61 V, 53 % shown | 3.76 V, 66 % shown |
+    | 36 W, normal | as in the rule | 848 | 313 |
+    | 58 W, the computer's power limit failed | as in the rule | 381 | 141 |
+    | 58 W, same | 15 % more, cells 30 mV lower | 217 | 76 |
+    | 71 W, nothing dropped | as in the rule | 187 | 88 |
+    | 71 W, same | 15 % more, cells 30 mV lower | **15** | **23** |
 
-  - From "no new step" the pack carries 47 W for about 3.5 minutes at 23 °C and 6 at 10 °C, and it takes about 2.5 and 4.5 minutes until nogn's shutdown rule acts.
-  - **If the 47 W limit fails: 71 W at 10 °C from "no new step", aged.** Working figure for sitting down: 30 s (Coordinator).
-    - On paper the pack holds: 8 A, the lowest cell goes from 3.04 to 3.02 V, the cut is at 2.985. **That's too thin to count on:** cells 4 mΩ worse than guessed (75 instead of 71) or 0.02 V lower, and it cuts off before the 30 s are over. nogn's shutdown rule would start at once (cell under 3.085 V).
-    - At 23 °C it holds with room: 3.10 V after 30 s.
-    - **Proposed, not accepted yet:** "no new step" at 3.10 V + (8.3 A − current) × resistance, and start 0.15 V above that. At 23 °C nothing changes (3.47 and 3.62 V). At 10 °C it's 3.69 and 3.84 V, 60 and 73 % shown instead of 53 and 66. The lowest cell then stays at 3.12 V, and at 3.01 V with 15 % more resistance.
+    - **71 W isn't safe for a whole sit.** With 30 % more resistance than in the rule, 58 W fails too at 10 and 15 °C: the first seconds at 71 W cut the pack off.
+  - **Pack test before the first walk (agreed with nogn, nerv and the Coordinator; nothing programmed).** Only on the support with the motors off. nerv cuts the head's neck supply for this test only. The head runs from the pack and moves its load up and down by 2 A four times, 2.5 s each: 8 measurements in about 20 s.
+    - nerv switches back on after 40 s at most, or once the head has been silent for 1 or 2 s (open between nogn and nerv; the latch chip on nogn needs 1 s without supply).
+    - The head stays dark, or fewer than 8 measurements: no walking, reason shown, second try only when a person asks.
+    - Cells got more than 10 °C warmer: the old value holds until the next stop, then test again. More than 10 °C colder, or the pack's processor restarted: no new step.
+    - Not known: whether the computer can hold its load within ±150 mA for a second (nogn's bench row 74).
   - **The neck drops out from one moment to the next (by hand, not simulated): the jump alone doesn't trip the pack.**
     - Undervoltage counts only after 1 s in a row, so a short dip doesn't matter, only the level that stays.
     - Overcurrent needs 10 A for 1 s, 20 A for 0.1 s or 40 A for 30 µs. The jump is 5 A at 47 W, 8 A at 71 W. nogn's capacitors are still at the neck's 12 V, above the pack, so they take no surge.
     - **Only with the pack's output already on.** One that's off or precharging can't take over.
-    - **If the charge FET is open** (cells over 45 °C or too full), the current first runs through its body diode, about 0.7 to 1 V less at the plug and up to 8 W in the FET, until the chip closes it. TI has that on from the factory, above 50 mA, but the reading we have gives no time. Our firmware neither sets nor reads back that setting: **to add.**
+    - **If the charge FET is open** (cells over 45 °C or too full), the current first runs through its body diode, about 0.7 to 1 V less at the plug and up to 8 W in the FET, until the chip closes it. TI has that on from the factory, above 50 mA (about 25 mA real); the manual gives no time, the chip decides every 250 ms. Setting and reading it back is in rose#162. A merely full pack doesn't open the FET, only one above 4.20 V a cell.
     - **Bench:** cut the neck under 47 and 71 W, warm and at 10 °C, also with charging blocked, with a scope on the plug.
   - **Not below 10 °C cell temperature,** as for the robot's own pack. The head pack at 0 °C would need about 4.0 V, almost full.
-  - **At most 47 W, already while walking.** 71 W, nogn's worst case in 40 W mode, is about 8 A. The pack is made for 5 A, and at 10 °C it lasts under a minute from the lower level.
-  - Calculated from Molicel's public curve (0.56 A) and guessed resistances for aged cells (45 mΩ at 23 °C, 71 at 10 °C) with 80 % capacity left. Nothing measured. Assumes the three cells are alike. How long sitting down takes isn't known.
+  - **At most 47 W, already while walking.** 71 W, nogn's worst case in 40 W mode, is about 8 A. The pack is made for 5 A.
+  - Calculated from Molicel's public curve (0.56 A) and guessed resistances for aged cells (45 mΩ at 23 °C, 71 at 10 °C) with 80 % capacity left. Nothing measured. Assumes the three cells are alike.
+  - **Bench:** cell resistance at 10 and 23 °C, on new cells and the oldest we can get, and whether warmer cells really have less of it.
 - **Current:** 5 A continuous. The trips are 10 A for 1 s, 20 A for 0.1 s and 40 A for 30 µs. Today's board copper can't carry even the 5 A.
 
 **The yaw motor sits between the two legs of the mini's pack (skul, 2026-12-22, middle guesses, not measured).** Its housing reaches 50 °C in a 25 °C room and 60 °C in a 35 °C room, and warms the cells beside it by 3 to 7 °C.
 - **Three sensors:** one on the cell beside the motor in each leg, one on the middle cell. In the loon: `J2` pins 5 to 7, AFE pins 21, 31 and 32. The AFE cuts off on the hottest by itself.
 - **In the firmware library (#124):** the head gets the hottest, the coldest counts for the cold limits. A missing or shorted one means no charging and a fault to the head, and the AFE opens the pack after its delay. **No pack goes into a head without all three.**
 - **Which room temperatures are allowed:** only skul's table counts, `head/desk/cooling/LAYOUT.md`. **Withdrawn:** the 31 °C and the 24 to 28 °C that stood here.
-- **Charging stops at 45 °C.** With the air there near 40 °C (35 °C room), that leaves almost nothing while the motor works.
+- **Charging stops at 45 °C,** by the firmware. The chip's own stop is the backup and goes from 45 to 52 °C with rose#162 (draft), which also holds the maker's limit and the sum. With the air there near 40 °C (35 °C room), that leaves almost nothing while the motor works.
 
 **Heat, agreed with skul (2026-12-22).** The power steps by hottest cell are in the same file, from "charging off" at 45 °C to a clean shutdown at 54 °C. At 57 °C we cut off after 20 s. From 54 °C a cell needs about 100 s to 57 °C even with no cooling at all (47 W, 45 mΩ), so the 20 s shutdown fits. That is for normal heat; a failing cell can be faster, and then our cut comes first.
 
@@ -614,6 +633,18 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - **Product limit: the mini doesn't walk on a pack at 0 to 10 °C.** Even a full one gives only about 790 W. This rests on a guessed 723 mΩ, so cell resistance at 0, 10 and 25 °C is an early bench test (`battery/BMS.md` §9). Under 0 °C there is no figure.
 - The pack should send this as `discharge_power_1s_W`, next to `discharge_limit_A`. **Not written yet, there is no HV firmware.** If the message stops, the robot treats it as 0 W and sits.
 - **Run time counts only down to these levels:** about 24 minutes new and 19 aged (80 % of its capacity left), instead of 29. That uses 80 % of the charge, rose's guess. Typical curves for this kind of cell suggest 85 to 90 % at 42 V, but the P50B's own curve has to be measured.
+
+**Getting up (rose and nerv, 2026-12-22; calculated).** rose needs 1,560 W for 1 s, with its legs' +30 % and nerv's 4 A in it, and at least 36 V at the robot's input. Voltage at rest for that, with 10 mΩ for lead, FETs and fuse (estimate):
+
+| cells | 36 V at the input (43 A) | **use this: 15 % more pack resistance** | 33 V, 15 % more |
+|---|---|---|---|
+| new, room temperature | 43.2 V | **44.3 V** | 42.0 V |
+| aged, 10 °C or more; also new ones at 10 °C | 47.0 V | **48.5 V** | 46.7 V |
+
+- **An aged pack has to be nearly full (49.8 V) to get the mini up.** Asked rose where the 36 V comes from and whether it can get up more slowly, and nerv how low its input may go.
+- If the pack can't give 1,560 W for 1 s, or is under 10 °C, the robot stays seated (rose).
+- **The walking table above lets the pack fall to 32.4 V, without the lead.** If 36 V at the input applies while walking too, it becomes about 42 V new and 45 V aged, before any margin. **Open: don't treat the table as safe until rose has answered.**
+- **The trips aren't in the way:** 45 A for 1 s passes. 29 to 59 A opens after 4.9 to 6.1 s. nerv's breaker does open too early (0.44 s above about 32 A); nerv wants a new transistor before a longer delay. Until then rose stays above 30 A for at most 0.3 s.
 
 **Warming the mini's pack before walking.** Calculated from 0 °C surroundings, with about 1.2 kJ/K for the pack (1.2 kg) and 0.75 W/K lost to the frame. The energy comes from the pack.
 
@@ -998,7 +1029,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | live into 55 µF or more (nerv's hot-swap failed short, or a torc without nerv) | trips. The precharge keeps this from happening in normal use |
 
 - **The FET, IAUTN10S7N009, on `Q5` and `Q6`:** required, approved by the Coordinator (2026-12-22).
-  - **Own footprint** with Infineon's land and paste (`lib/Q5_IAUTN10S7N009_pins.md`). KiCad's fits the pins and pads, but prints a third less solder under the tab (audit). The IPT015N10N5 still uses KiCad's; its sheet hasn't been checked for that.
+  - **Own footprint** with Infineon's land and paste (`lib/Q5_IAUTN10S7N009_pins.md`). KiCad's fits the pins and pads, but prints a third less solder under the tab (audit). The IPT015N10N5 stays on KiCad's: its tab is smaller, so the new land isn't for it. Not checked until we have Infineon's PG-HSOF-8 drawing.
   - **Price and stock** on 2026-12-22, one public page: Avnet by the reel, none in stock, 3.97 to 4.53 each, no currency given ([Findchips](https://www.findchips.com/search/IAUTN10S7N009)). The IPT009N10NM8, only for comparison: also none in stock, 2.48 to 2.83 at Avnet ([Findchips](https://www.findchips.com/search/IPT009N10NM8)). Nothing ordered or asked for.
 - **For the bench:** `Q12`'s gain at 1.5 A, cold; the gates' fall time after a trip; whether `U10` gives a false alert while its supply comes up.
 
@@ -1044,8 +1075,8 @@ Every symbol and footprint we drew, on both boards, against the maker's datashee
 | BQ76952 | both | symbol | matches, 48 pins | TI SLUSE13B |
 | RP2350A | both | symbol | matches, 60 pins + pad | RP2350 datasheet, figure 2 |
 | BQ77216 | HV | symbol | was wrong; corrected here. Second check by the Loon audit, 2026-12-22: all 24 pins match, and the BQ7721603 has the same pins | TI SLUSE36L |
-| IAUTN10S7N009 (`Q5`, `Q6`) | HV | KiCad symbol, our footprint `Infineon_PG-HSOF-8-9` | drawn from Infineon's page 10, record in `lib/Q5_IAUTN10S7N009_pins.md`. **Second check still to come** |
-| INA301 (`U10`) | HV | our symbol, KiCad's `VSSOP-8_3x3mm_P0.65mm` | drawn from TI's pin table, record in `lib/U10_INA301_pins.md`. **Second check still to come, land not compared yet** | TI SBOS713A |
+| IAUTN10S7N009 (`Q5`, `Q6`) | HV | KiCad symbol, our footprint `Infineon_PG-HSOF-8-9` | drawn from Infineon's page 10, record in `lib/Q5_IAUTN10S7N009_pins.md`. Second check by the Loon audit, 2026-12-22: right |
+| INA301 (`U10`) | HV | our symbol, KiCad's `VSSOP-8_3x3mm_P0.65mm` | drawn from TI's pin table, record in `lib/U10_INA301_pins.md`. Second check by the Loon audit, 2026-12-22: right, land too | TI SBOS713A |
 | ISOW1044DFMR | HV | KiCad library symbol, our footprint `TI_DFM0020A_SOIC-20W_8.1mm` | symbol's 20 pins match. Land now drawn from TI's: 8.1 mm between the rows, KiCad's had 7.25. Record in `lib/U5_ISOW1044_pins.md`. Second check by the Loon audit, 2026-12-22: land and pins right | TI SLLSFF7B |
 | LM5164DDAR | HV | KiCad library symbol and `Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias` | 8 pins and pad match. Land changed to TI's size (2.95 × 4.9 mm pad, 2.71 × 3.4 mm opening) after the Loon audit | TI SNVSAU4D |
 | R_2512_Kelvin | HV | footprint | not checked against the shunt's datasheet: no exact shunt part chosen | – |

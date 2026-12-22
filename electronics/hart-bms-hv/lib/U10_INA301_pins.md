@@ -3,7 +3,8 @@
 - **Datasheet:** TI SBOS713A (revised February 2016), section 5, DGK package.
 - **Symbol:** `hart_bms_hv:INA301`, ours. **Footprint:** KiCad `Package_SO:VSSOP-8_3x3mm_P0.65mm`, top view, pin 1 top left, 1 to 4 down the left side and 5 to 8 up the right.
 - **Drawn by:** hart worker, 2026-12-22.
-- **Checked by:** nobody yet. It has to be someone else. The land hasn't been compared with TI's drawing yet either.
+- **Checked by:** loon-sot (audit), 2026-12-22, at 6d7ca4eb: pins, nets, direction and KiCad's land are right.
+- **Limit:** TI specifies the inputs from 0 V up. While the pack charges, IN+ sits slightly below ground. No harm, but don't use the output then.
 
 | pin and pad | datasheet name | function in the datasheet | our symbol | our net |
 |---|---|---|---|---|
