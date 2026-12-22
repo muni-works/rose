@@ -481,6 +481,9 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 - **Date:** nerv has no clock. It comes from the head's computer (way to be agreed with nogn), "unknown" until then.
 - **Crash:** nerv's own "fallen" mark. Number and serial are stored in flash with it and sent until that pack confirms the number in `0x368 + n`. A person clearing the mark doesn't clear this report. A different pack in between isn't blamed.
 - **Standing up only with service state 1 or 2** from the pack. 0, 3, 4, 5 or no message: the robot stays seated. Never cuts power on a standing robot.
+- **State 6, "partial service: only in the overhead support"** (hart, coordinator): nerv can't sense the support, so a person confirms it at every start, and the confirmation is never stored. Without it: seated. Packs on today's boards never send 1 or 2.
+- `0x368 + n` now has 8 bytes: a 16-bit "missing steps" field (bit n = step n) sits between the crash number and the running number. nerv only reports it.
+- **First tests without a head battery** (coordinator): any break of the head's 48 V takes its computer down at once. The rules for that are under "Head goes silent". **None of them is programmed or tested, so until then the robot hangs in the support and its legs carry nothing** (hart's rule).
 
 **Charger plugged in while armed** (hart, *proposed*): no new walk, sit, both latches stopped, then tell hart "motors blocked" (CAN message with running number and checksum; hart treats it as not blocked when missing for 300 ms). Only if both latches read stopped, `VBUS48` is near 0 V and every motor port reads near 0 V. After unplugging, a person arms again. **Rules for "motors blocked"** (coordinator): only from nerv's own readings (sit finished, both latches stopped, motor supply off), never because the sit command went out. After a restart it starts at "not blocked". Every 100 ms, identifier `0x378` to all packs (hart, *proposed*, `battery/BMS.md`).
 
