@@ -3,43 +3,103 @@
 **DO NOT MAKE, DO NOT BUY YET.** This page says what the support has to do. Nothing is designed, ordered or tested. All forces are simulated for a 26 kg robot with a rigid frame, or worked out by hand.
 
 **In short**
-- A frame with a clear 0.8 m around the robot, one fixed point above it, and a **stretchy strap with at most 50 mm of slack.** It was 50 to 100 before; with the taller, narrow body a knee touches at 100.
+- A frame with a clear 0.8 m around the robot, one fixed point above it, and a **stretchy strap: at most 50 mm of slack for standing and walking, none for a held squat.** It was 50 to 100 before; with the taller, narrow body a knee touches at 100.
 - Every single part in the line carries **1,650 N on its own** as its rated load, at the angle it is really pulled.
 - Slow squats: a **winch with its own brake**, cranked from outside the 1.5 m circle while the robot stands still, **hands empty.** **Nobody ever holds the robot's weight or lets strap out by hand.**
 - A second, fixed strap catches the robot if the winch slips.
 
-## Drop height, for walking and for holding a pose
-**Setting: at most 50 mm of slack, measured with the robot standing, before every session.** Then the trunk drops by up to 150 mm and a knee stays about 70 mm above the floor. Simulated with the narrow body (26.8 kg, lifting eyes about 0.87 m above the floor, anchor 1.0 m above them), motors off, same seven starts and pushes as below, 168 falls per row. Friction in the joints is a guess.
+## Slack: one rule for standing and walking, another for a held squat
+**Decided by rose, 2026-12-22. Slack is always measured in the pose the robot is held in.** Simulated only, nothing tested.
 
-| Slack | Highest pull | Trunk drops | Lowest knee | Lowest hand | Strap tilts against the trunk, sideways / front to back | Touches the floor |
-|---|---:|---:|---:|---:|---:|---|
-| **50 mm** | 1,107 N | 147 mm | **68 mm** | 237 mm | 14 / 36 degrees | **nothing** |
-| 100 mm | 1,313 N | 228 mm | **0** | 141 mm | 22 / 31 | a knee, twice |
+| | Slack | Why |
+|---|---|---|
+| **Standing, mid-step, on one leg** | **at most 50 mm** | lowest knee 119 mm above the floor |
+| **Held squat, knees bent up to 80 degrees** | **none: the strap is tight and the load cell shows that it pulls** | lowest knee 95 mm. With 20 mm of slack only 63 |
+| **Deeper than 80 degrees** | **never held** | past 90 degrees a knee can come under 60 mm even on a tight strap |
 
-Started from standing or from a step, the lowest knee stays at 129 mm. The 68 mm come from the end of a squat.
+- **Pass mark on paper (audit): in every fall the lowest knee stays 60 mm or more above the floor.**
+- **The exception:** squat tests with their own written procedure and a dummy head may have more slack while the robot is moving. Never for walking or for holding a pose.
+- The second strap is 0.3 m longer and doesn't count as slack.
 
-**So that the head doesn't hit straps or bar** (by hand, from those angles):
-- **The spreader bar hangs from the anchor at a fixed length,** at least 0.40 m above the lifting eyes when the straps are tight. The slack is in the two straps below it, or the bar drops onto the head.
-- **The straps lean outward by 15 degrees or more,** so the bar is at least 0.45 m wide. That leaves about 25 mm between strap and head in the worst case. **It's tight, and a head that nods or leans in the fall isn't in it.** The test decides.
-- **The strap's stretch is measured:** 25 to 50 mm under 100 kg, the whole line.
+**Simulated:** narrow body, 26.8 kg, motors off, line stretching 33 mm under 100 kg, lifting points 0.87 m above the floor, anchor 1.0 m above them. **No friction in the joints at all,** which is the worst case here. Floor friction 0.3 to 2, start pose varied slightly each time.
 
-**When nerv holds a pose** (audit, 2026-12-22: at most 60 s, then motors off): a person takes up the slack with the winch from outside the 1.5 m, then switches off. If nobody comes, it's the drop above.
+| Start | Slack | Push | Falls | Lowest knee | Highest pull | Touches the floor |
+|---|---:|---|---:|---:|---:|---|
+| Standing | 50 mm | 0.4 m/s | 48 | 130 mm | 1,072 N | nothing |
+| Mid-step | 50 mm | 0.4 m/s | 48 | 119 mm | 1,009 N | nothing |
+| On one leg | 50 mm | 0.4 m/s | 48 | 125 mm | 1,089 N | nothing |
+| Standing / mid-step / one leg | 60 mm | none | 48 each | 127 / 116 / 117 mm | 1,127 N | nothing |
+| Held squat, knees 64 to 80 degrees | strap carries all | none | 48 | 107 mm | 585 N | nothing |
+| **same** | **tight, no slack** | none | 48 | **95 mm** | 699 N | nothing |
+| same | 10 mm | none | 48 | 83 mm | 734 N | nothing |
+| same | 20 mm | none | 48 | 63 mm | 840 N | nothing |
+| Held squat, knees 78 to 94 degrees | tight, no slack | none | 48 | **41 mm** | 796 N | nothing |
+| same | 20 mm | none | 48 | **8 mm** | 991 N | nothing |
+| same | 50 mm | none | 48 | **0** | 1,078 N | **a knee, 6 times** |
+
+**An earlier version of this page allowed 50 mm in every pose, with 68 mm left under the knee. That was wrong for a held squat:** those runs had friction in the joints and started from a moving squat.
+
+At 50 mm the strap tilts against the trunk by up to 22 degrees sideways and 32 front to back; with joint friction, up to 36 front to back.
+
+**When nerv holds a pose** (audit: at most 60 s, then motors off): a person tightens the strap with the winch from outside the 1.5 m until the load cell shows a pull, then switches off. **If nobody comes, the drop is only covered when standing or in mid-step. Nobody lets the robot drop into the support from a held squat.**
+
+### So that the head doesn't hit the straps: a hinged bow instead of a bar
+**A spreader bar isn't enough.** With the real head shape, a bar 0.45 m wide leaves about 6 mm. For 50 mm it would have to be 0.9 m wide. The straps would then pull about 50 degrees sideways, with about 2,570 N on one eye, and an M10 eye isn't enough for that.
+
+**Direction, not drawn: a stiff bow over the head, like the handle of a bucket.**
+- **Hinged on a pin at each shoulder,** about 95 mm left and right of the middle. It swings front to back only. The line hangs from its top.
+- **Inside at least 340 mm wide, its top about 290 mm above the chest's skin.** Then the head keeps **57 mm** with the neck leaning 15.3 degrees, at both ends of the nod and at any swing of the bow up to 50 degrees. With the neck upright, 75 mm.
+- **It must not drop onto the head when the line is loose:** a light spring or elastic holds it up.
+- **Each pin alone carries 1,650 N.** A sideways pull adds about 650 N up on one pin and down on the other (by hand).
+- **Open:** how the second strap is fixed, so that it still holds when a pin or the bow breaks. The chest around the pins. A fall with a bow that is stiff sideways: the simulation has a free strap at one point.
+
+The drawing has to show at least 50 mm to the head, at both ends of the nod and with the neck leaning. The test asks for 30.
+
+The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
 
 ### Test before the first walk
-**Not done. Until it's passed, no walk.** It comes as step 10 of the first tests below. It needs the written procedure and the yes from Cam and audit like every powered run.
-- **Robot with a dummy head** of the same size, weight and fixing, both hands empty, padded floor, nobody within 1.5 m. Load cell in the line, two cameras (front and side), a ruler in the picture.
-- **Three poses, held by the motors, then off by the stop button:** standing, one foot a step forward with both feet down, squat with the knees at about 85 degrees.
-- **Each pose with 20 mm of slack first, then three times with 50.**
+**Not done. Until it's passed, no walk.** It is step 10 of the first tests below. It needs the written procedure and the yes from Cam and audit like every powered run.
+
+- **Robot with a dummy head** of the same size, weight and fixing. Both hands empty, padded floor, nobody within 1.5 m. Load cell in the line, two cameras (front and side), a ruler in the picture.
+- **Three poses, held by the motors, then off by the stop button. Nobody pushes.**
+- **Hip arms checked for cracks after every single drop.**
+
+| Pose | Drops, in this order |
+|---|---|
+| Standing | 20 mm once, 50 mm three times, 60 mm once |
+| One foot a step forward, both down | 20 mm once, 50 mm three times, 60 mm once |
+| Squat, knees at 72 degrees, never past 80 | strap tight four times, 10 mm once |
+| The pose where the head came closest to anything | two more with that pose's normal slack: dummy head fully forward, then fully back |
+
+**Every drop has to pass all of this:**
 
 | | Pass |
 |---|---|
-| Lowest point of both knees | at least 40 mm above the floor, every time |
-| Dummy head to straps, bar and frame | at least 30 mm, every time |
+| Lowest point of both knees | at least 40 mm above the floor |
+| Dummy head to line, bow and frame | at least 30 mm |
 | Hands, seat | don't touch |
 | Pull | at most 1,300 N |
+| Compared with the figures below | no knee more than 20 mm lower, no pull more than 15 % higher |
 | Afterwards | nothing bent, loose or cracked, strap's stretch unchanged |
 
-If a knee gets lower, less slack, then all of it again. If the head gets closer, a wider or higher bar.
+**Predicted, written down before the test.** 24 falls per row and friction, no push; for 60 mm without friction 48.
+
+| Pose | Slack | Lowest knee, with / without joint friction | Highest pull, with / without | **Counts as failed: knee under** | **pull over** |
+|---|---:|---:|---:|---:|---:|
+| Standing | 20 mm | 167 / 161 mm | 779 / 756 N | **141 mm** | **896 N** |
+| Standing | 50 mm | 140 / 136 mm | 996 / 1,048 N | **116 mm** | **1,205 N** |
+| Standing | 60 mm | 137 / 127 mm | 1,073 / 1,124 N | **107 mm** | **1,293 N** |
+| Step | 20 mm | 152 / 146 mm | 699 / 745 N | **126 mm** | **857 N** |
+| Step | 50 mm | 137 / 129 mm | 846 / 931 N | **109 mm** | **1,071 N** |
+| Step | 60 mm | 134 / 116 mm | 923 / 1,005 N | **96 mm** | **1,156 N** |
+| Squat | tight | 141 / 95 mm | 435 / 699 N | **75 mm** | **804 N** |
+| Squat | 10 mm | 130 / 83 mm | 620 / 734 N | **63 mm** | **844 N** |
+
+The limits are 20 mm below the lowest and 15 % above the highest predicted value. **They are predicted again with the real weight, stretch and joint friction before the test.**
+
+- **Outside those limits the test isn't passed, even if nothing touched:** the simulation is wrong, and all falls run again.
+- A knee too low: less slack, then all of it again. The head too close: a wider or higher bow, then all of it again.
+- **A pass only counts for this body, this weight, empty hands, this line and this bow.**
 
 ## Falls into the strap, old body
 Motors off, pushed at 0.4 m/s in 8 directions, floor friction 0.3 to 2. Seven starts: standing, mid-step (both feet down), on one leg, turning, and 0.9, 1.8 and 2.7 s into the squat. The two walking starts also move forward at 0.3 m/s. 24 falls per start, 168 per row.
@@ -57,16 +117,16 @@ The drop is counted from the standing height, so squat starts include the squat 
 
 - **The stretch matters more than the slack.** 30 kN/m means the whole line stretches 33 mm under 100 kg. Measure it. A stiff steel cable, chain or lifting sling is not allowed on its own.
 - **An absorber isn't needed** if the line is stretchy enough. It tore open by at most 39 mm. No product that opens at about 600 N has been found yet, and it would have to be replaced after each fall.
-- **Not in the simulation:** the frame bending, a spreader bar with two eyes, the strap wrapping round the head, a second push, faster walking, a person falling against the robot.
+- **Not in the simulation:** the frame bending, the bow over the head, the strap wrapping round the head, a second push, faster walking, a person falling against the robot.
 
 ## What each part must carry
 Highest simulated pull with the allowed strap 1,279 N, times 1.29 for what the simulation leaves out (a guess): **1,650 N rated load.** The rating must be the maker's, with its usual factor of 5 to breaking, so about 8,250 N.
 
-- **One lifting eye and one strap leg must each carry all of it,** because a tilting robot loads one side first.
+- **Each of the two pins and every single part of the line must carry all of it alone,** because a tilting robot loads one side first.
 - **With 300 mm of slack** (second strap, full-speed squat) the pull reaches 1,432 N. That is still under 1,650, but with 15 % to spare instead of 29.
-- **Eyes lose rating when pulled sideways.** For one maker's metric eye bolts, pulled at 45 degrees, 30 % is left: M10 gives about 1,880 N, enough. M8 gives about 1,180 N, **not enough.** Straight up, M10 is rated about 6,300 N.
-- The chest around the eyes needs the same check. It isn't drawn yet.
-- **Two eyes, one each side, and a spreader bar above the head,** so that no strap touches the head or neck. The straps then lean outward about 15 degrees.
+- **If eye bolts are used anywhere: they lose rating when pulled sideways.** For one maker's metric eye bolts, pulled at 45 degrees, 30 % is left: M10 gives about 1,880 N, M8 about 1,180 N, **not enough.** Straight up, M10 is rated about 6,300 N.
+- The chest around the pins needs the same check. It isn't drawn yet.
+- **A stiff bow over the head on two pins, one each side,** so that no strap touches the head or neck. See above.
 - With the absorber the pull stays at 600 N, but the parts keep their 1,650 N: the absorber may be missing or already used.
 
 ## The frame
@@ -111,12 +171,12 @@ Highest simulated pull with the allowed strap 1,279 N, times 1.29 for what the s
 2. The robot lowers itself by 40 mm and stops.
 3. Look at the load cell, then repeat.
 
-The slack stays between 10 and 50 mm, and nobody has to keep pace with the robot.
+While it moves the slack is at most 50 mm, and nobody has to keep pace with the robot. **When it stops and holds, the strap is tightened first.** Never held with the knees past 80 degrees. This is a squat test: own written procedure, dummy head, padded floor.
 
 **If something fails**
 - **The winch jams:** the strap goes tight early and carries the robot. The robot must notice the missing weight or be stopped by the button. Nothing falls.
 - **The winch slips or its line breaks:** the second strap catches the robot. It's fixed to its own point on the frame and set 0.3 m longer than the standing height needs, so the robot can sit fully but not fall over. Knees and hands can then touch: padded floor.
-- **Power fails in mid-squat:** covered by the falls above, starts at 0.9, 1.8 and 2.7 s.
+- **Power fails in mid-squat:** with 50 mm of slack nothing touched in 72 simulated falls out of a moving squat, lowest knee 68 mm, but only with friction in the joints. **Without friction a knee can touch.** So padded floor and dummy head.
 
 ## Does the strap help too much?
 A squat only counts if the robot did it alone. **Load cell in the line, recorded with the motor data.**
@@ -129,19 +189,19 @@ Each step only after the one before has passed.
 2. **Drop 26 kg** through 100 mm of slack, five times. Pull at most 1,650 N each time. Worked out by hand: about 1,520 N at 30 kN/m, about 2,530 N with a stiff strap. A dead weight is harder on the strap than the robot.
 3. **Stop button on its cable** tested, as in [`BENCH.md`](BENCH.md), section 8.
 4. **Robot hanging, motors off.** Lift it 50 mm, turn it, let it swing gently. Nothing hits the frame, no wire goes tight, no joint is forced past its stop. **Not simulated:** what the limp legs do to their end stops.
-5. **Standing, 20 mm of slack.** Motors on, then off by the button.
+5. **Standing, 20 mm of slack.** Motors on, then off by the button. This is the first drop of step 10 as well, if everything there is recorded.
 6. **Slow squats in steps, with most of the weight on the strap.** This needs a soft spring in the line, about 2 kN/m: 180 N then stretches it 90 mm, so the load doesn't jump at every millimetre. The fixed second strap stays beside it.
 7. The same with half the weight, then a quarter, then a loose strap.
-8. **Powered squat at full speed,** loose strap, 0.3 m of slack, padded floor.
-9. **Squat with the power cut at the end,** as the last step. Only after 6 to 8 have passed, several times each.
+8. **Powered squat at full speed,** loose strap, 0.3 m of slack, padded floor, dummy head, own written procedure.
+9. **Squat with the power cut at the end,** as the last step. Only after 6 to 8 have passed, several times each. Dummy head, own written procedure.
 10. **Drop test before the first walk,** above.
 11. Walking.
 
-After every real fall into the strap: check eyes, strap and frame, and look for cracks in the hip arms. Replace the strap if its stretch has changed.
+After every fall or drop into the strap: check pins, bow, strap and frame, and look for cracks in the hip arms. Replace the strap if its stretch has changed.
 
 ## Still open
 - Which frame, winch, strap and load cell. Nothing is chosen or priced.
-- The eyes and the chest around them, and the spreader bar.
+- The bow, its pins and the chest around them, and where the second strap goes.
 - A frame that bends: it probably softens the pull but swings longer.
 - Falls while someone stands inside the circle. Nobody does while the motors have power.
 
