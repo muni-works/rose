@@ -202,3 +202,59 @@ fn false_latch_reading_does_not_switch_the_head_off() {
     press(&mut r);
     assert!(r.sim.fets_on());
 }
+
+/// Host watchdog settings, each with a value that leaves the FETs on after the firmware dies.
+const WATCHDOG: [(u16, &[u8]); 4] = [
+    (0x92B2, &[60, 0]), // delay: a minute
+    (0x9263, &[0x00]),  // not switched on
+    (0x9267, &[0x54]),  // charge FETs stay on
+    (0x926B, &[0xE0]),  // discharge FETs stay on
+];
+
+fn hold_wrong(r: &mut Rig, addr: u16, wrong: &[u8]) {
+    for (i, b) in wrong.iter().enumerate() {
+        r.sim.ram.insert(addr + i as u16, *b);
+    }
+    r.sim.stuck_dm = Some(addr);
+}
+
+#[test]
+fn fets_are_never_enabled_without_the_watchdog() {
+    for (addr, wrong) in WATCHDOG {
+        let mut r = Rig::new(HEALTHY);
+        hold_wrong(&mut r, addr, wrong);
+        let mut r = r.boot();
+        for _ in 0..30_000 {
+            r.run(1);
+            assert!(!r.sim.fet_en && !r.sim.fets_on(), "{addr:#x} not held, FETs enabled at {} ms", r.now);
+        }
+    }
+}
+
+/// The firmware restarts while the chip still has its FETs on, and a watchdog setting no longer holds.
+#[test]
+fn restart_without_the_watchdog_takes_the_fets_off() {
+    for (addr, wrong) in WATCHDOG {
+        let mut r = Rig::new(HEALTHY).boot();
+        r.run(2_000);
+        assert!(r.sim.fets_on());
+        hold_wrong(&mut r, addr, wrong);
+        r.restart_firmware();
+        for _ in 0..30_000 {
+            assert!(!r.sim.fets_on(), "{addr:#x} not held, FETs on at {} ms", r.now);
+            r.run(1);
+        }
+    }
+}
+
+#[test]
+fn watchdog_setting_lost_while_running_opens_the_fets() {
+    for (addr, wrong) in WATCHDOG {
+        let mut r = Rig::new(HEALTHY).boot();
+        r.run(2_000);
+        assert!(r.sim.fets_on());
+        hold_wrong(&mut r, addr, wrong);
+        r.run(10_500);
+        assert!(!r.sim.fets_on(), "{addr:#x}");
+    }
+}
