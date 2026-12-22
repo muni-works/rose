@@ -6,24 +6,25 @@ use nod_lock_rules::*;
 #[derive(Clone, Copy, PartialEq)] enum Mem { Ok, StuckA, StuckB, Both }
 /// Everything outside the rules. Fields with "dead" or "stop" are the faults.
 struct W { l: Lock, t: u32, slow: u32, t_stop: bool, slow_stop: bool, t_rate: u32, adc_stop: bool, hang: bool, in_a: bool, in_b: bool,
-    nerv: bool, bit3: bool, start: u16, seq: u8, same: bool, bad: u8, bus: bool, comp: bool, cnt: u16, seat: u32, p6: bool, mem: Mem, test: bool, trip: u8,
-    a: bool, b: bool, pin: (bool, bool), still: (u32, u32), rd: [Read; 3], ms: u32, last: [u8; 8], frames: u32, gap: u32, gap_max: u32, off: u32 }
+    nerv: bool, bit3: bool, start: u16, seq: u8, same: bool, bad: u8, bus: bool, comp: bool, cnt: u16, seat: u32, p6: bool, p6_ms: u32, p6_dead: bool, mem: Mem, test: bool, trip: u8,
+    a: bool, b: bool, pin: (bool, bool), still: (u32, u32), rd: [Read; 4], ms: u32, last: [u8; 8], frames: u32, gap: u32, gap_max: u32, off: u32 }
 impl W {
     fn new(base: bool) -> W { W { l: Lock::new(), t: 7, slow: 3, t_stop: false, slow_stop: false, t_rate: 100, adc_stop: false, hang: false, in_a: true, in_b: true,
-        nerv: !base, bit3: false, start: 2, seq: 0, same: false, bad: 0, bus: true, comp: true, cnt: 0, seat: if base { 2250 } else { 1050 }, p6: true, mem: Mem::Ok, test: true, trip: 0,
-        a: false, b: false, pin: (false, false), still: (99, 99), rd: [Read::default(); 3], ms: 0, last: [0; 8], frames: 0, gap: 0, gap_max: 0, off: 0 } }
-    fn msg(&mut self) -> [u8; 8] { if !self.same { self.seq = self.seq.wrapping_add(1) } let s = self.start.to_le_bytes(); let mut m = [s[0], s[1], 3, 0, (self.bit3 as u8) << 3, 1, self.seq, 0]; m[7] = crc8(0x13, &m[..7]);
+        nerv: !base, bit3: false, start: 2, seq: 0, same: false, bad: 0, bus: true, comp: true, cnt: 0, seat: if base { 2250 } else { 1050 }, p6: true, p6_ms: 0, p6_dead: false, mem: Mem::Ok, test: true, trip: 0,
+        a: false, b: false, pin: (false, false), still: (99, 99), rd: [Read::default(); 4], ms: 0, last: [0; 8], frames: 0, gap: 0, gap_max: 0, off: 0 } }
+    fn msg(&mut self) -> [u8; 8] { if !self.same { self.seq = self.seq.wrapping_add(1) } let s = self.start.to_le_bytes(); let mut m = [s[0], s[1], 3, 0, (self.bit3 as u8) << 3 | (!self.p6 as u8) << 6, 1, self.seq, 0]; m[7] = crc8(0x13, &m[..7]);
         if self.bad == 1 { m[7] ^= 1 } if self.bad == 2 { m[5] = 2; m[7] = crc8(0x13, &m[..7]) } m }
     fn run(&mut self, n: u32) -> &mut W { for _ in 0..n { self.ms += 1;
         if !self.t_stop { self.off += self.t_rate; self.t = self.t.wrapping_add(self.off / 100); self.off %= 100 } if !self.slow_stop { self.slow = self.slow.wrapping_add(1) }
-        // start test between 200 and 260 ms: each switch alone, not through the memories
-        let (ta, tb) = (self.test && (200..230).contains(&self.ms), self.test && (230..260).contains(&self.ms));
+        // start test 200 to 260 ms after port 6 came on: each switch alone, not through the memories
+        self.p6_ms = if self.p6 { self.p6_ms + 1 } else { 0 };
+        let (ta, tb) = (self.test && (200..230).contains(&self.p6_ms), self.test && (230..260).contains(&self.p6_ms));
         let on = |m: bool, t: bool, i: bool, p: bool| if (m || t) && i && p { 50_000 } else { 0 };
-        if !self.adc_stop { self.rd = [Read { mv: self.seat, at: self.t }, Read { mv: on(self.a, ta, self.in_a, self.p6), at: self.t }, Read { mv: on(self.b && self.a, tb, self.in_b, self.p6), at: self.t }] }
+        if !self.adc_stop { self.rd = [Read { mv: self.seat, at: self.t }, Read { mv: on(self.a, ta, self.in_a, self.p6), at: self.t }, Read { mv: on(self.b && self.a, tb, self.in_b, self.p6), at: self.t }, Read { mv: if self.p6 && !self.p6_dead { 50_000 } else { 0 }, at: self.t }] }
         let nerv = if self.nerv && self.bus && self.ms % 50 == 0 { Some(self.msg()) } else { None };
         if self.comp && self.ms % 5 == 0 { self.cnt = self.cnt.wrapping_add(1) }
-        if !self.hang { let o = self.l.pass(In { t: self.t, slow: self.slow, nerv, count: if self.ms % 5 == 0 { Some(self.cnt) } else { None }, bus_off: false, seat1: self.rd[0], behind_a: self.rd[1], behind_b: self.rd[2],
-            free_a: self.a, free_b: self.b, only_a: ta, only_b: tb, port6_on: self.p6, neck_open: false, trip: self.trip });
+        if !self.hang { let o = self.l.pass(In { t: self.t, slow: self.slow, nerv, count: if self.ms % 5 == 0 { Some(self.cnt) } else { None }, bus_off: false, seat1: self.rd[0], port6: self.rd[3], behind_a: self.rd[1], behind_b: self.rd[2],
+            free_a: self.a, free_b: self.b, only_a: ta, only_b: tb, neck_open: false, trip: self.trip });
             self.gap += 1; if let Some(f) = o.frame { self.last = f; self.frames += 1; self.gap_max = self.gap_max.max(self.gap); self.gap = 0 }
             self.still.0 = if o.pin_a != self.pin.0 { 0 } else { self.still.0 + 1 }; self.still.1 = if o.pin_b != self.pin.1 { 0 } else { self.still.1 + 1 }; self.pin = (o.pin_a, o.pin_b) }
         else { self.still.0 += 1; self.still.1 += 1 }
@@ -68,7 +69,7 @@ fn main() {
         ok(&format!("{n} stuck at free: the other one locks after {k} ms, fault 12, for good"), k <= 72 && f[1] == 12 && f[0] & 0b1001 == 0b1000 && !w.press()) }
     let mut w = W::ready(false); w.mem = Mem::Both; w.bit3 = true; w.run(51); w.bit3 = false; w.run(1100); ok("both memories stuck at free: fault 12 after a second, never \"locked\"", w.last[1] == 12 && w.last[0] & 0b1001 == 0b1000 && !w.l.go);
     let mut w = W::new(true); let mut any = false; for _ in 0..1990 { w.run(1); any |= w.press() || w.l.place == Place::Base } ok("base: nothing before 2 s", !any && { w.run(50); w.press() });
-    let mut w = W::ready(false); w.p6 = false; w.run(60); ok("port 6 gone: reason 2", !w.nod() && w.last[1] == 2 && w.last[0] & 1 == 1);
+    let mut w = W::ready(false); w.p6 = false; w.run(110); ok("port 6 gone: reason 2", !w.nod() && w.last[1] == 2 && w.last[0] & 1 == 1);
     let mut w = W::ready(false); w.a = false; w.b = false; w.run(60); ok("button: reason 5", w.last[1] == 5 && w.last[0] & 1 == 1);
     let mut w = W::ready(false); w.trip = 8; w.until(); w.run(60); ok("limit tripped: reason 8 and a person has to look", w.last[1] == 8 && w.last[0] & 8 != 0);
     let mut w = W::ready(false); w.nerv = false; w.run(1000); ok("bit 5 says that nerv isn't heard", w.last[0] & 32 == 0 && w.last[2] == 2);
@@ -83,12 +84,22 @@ fn main() {
     for r in [94, 106] { let mut w = W::new(false); w.t_rate = r; w.run(5000); ok(&format!("clocks {} % apart, as the sheet allows: no false lock", r as i32 - 100), w.press() && w.run(60_000).nod()) }
     let mut w = W::ready(false); let mut all = true; for k in 0..2000u32 { w.bus = k % 5 != 0; w.run(50); all &= w.nod() } ok("every fifth message lost: no false lock", all);
 
+    // audit, 2026-12-22: the first start, and a second one with an input that died in between
+    for base in [false, true] { let n = if base { "base" } else { "robot" };
+        let mut w = W::new(base); w.p6 = false; w.run(4000); let first = w.last[0] & 0b10011 == 1; w.p6 = true; w.run(110); let wait = w.last[0] & 0b10011 == 0; w.run(300); let done = w.last[0] & 0b10011 == 0b10001;
+        ok(&format!("{n}: port 6 off: locked, start test not done. On: not locked until the test is through"), first && wait && done);
+        for k in 0..2 { w.p6 = false; w.run(500); let off = w.last[0] & 0b10011 == 1; if k == 0 { w.in_a = false } else { w.in_a = true; w.in_b = false } w.p6 = true; w.run(110); let mut never = true; for _ in 0..3000 { w.run(1); never &= w.last[0] & 0b10001 == 0 }
+            ok(&format!("{n}: next start, input behind {} has died since: not locked, not tested", ["A", "B"][k]), off && never) } }
+    let mut w = W::new(false); w.p6_dead = true; w.run(110); let mut never = true; for _ in 0..4000 { w.run(1); never &= w.last[0] & 0b10001 == 0 } ok("input for port 6 dead, port on: nerv says on, so never locked without the test", never);
+    let mut w = W::ready(false); w.run(100); let f = w.frames; for k in 0..1000 { w.trip = if k % 2 == 0 { 8 } else { 0 }; w.run(1); } ok(&format!("flickering input: {} messages in a second, 200 at most", w.frames - f), w.frames - f <= 201);
+    let mut w = W::ready(false); w.hang = true; w.run(500); w.comp = false; w.hang = false; let mut any = false; for _ in 0..900 { w.run(1); any |= w.press() } w.run(3000); ok("loop stood still for 0.5 s and goes on: locked for a second, and nothing old counts", !any && !w.press());
+    let mut w = W::ready(false); w.bit3 = true; w.run(1500); w.bit3 = false; w.hang = true; w.run(500); w.comp = false; w.hang = false; let mut any = false; for _ in 0..3000 { w.run(1); any |= w.press(); w.a = false; w.b = false } ok("the same when it was locked before: one old count doesn't enable", !any);
     // random: any fault at any time, for any length, with somebody pressing all the time. The judge below only knows what really happened
     let mut s = 0x9E37_79B9_7F4A_7C15u64; let mut r = |n: u64| { s ^= s << 13; s ^= s >> 7; s ^= s << 17; s % n };
     let (mut wrong, mut free_ms, mut events, mut why) = (0u32, 0u64, 0u32, [0u32; 7]);
     for run in 0..600u32 { let base = run % 3 == 0; let mut w = W::new(base); w.run(3500 + r(500) as u32); let (mut hist, mut lost) = (std::collections::VecDeque::new(), 0u32); let (mut quiet, mut comp, mut sit, mut seat, mut adc, mut clk, mut hang) = (0u32, 0u32, 0u32, 0u32, 0u32, 0u32, 0u32);
-        for _ in 0..60 { events += 1; match r(9) { 0 => w.nerv = !w.nerv && !base, 1 => w.comp = !w.comp, 2 => w.bit3 = !w.bit3, 3 => w.seat = [0, 1050, 2250, 3300][r(4) as usize], 4 => w.adc_stop = !w.adc_stop, 5 => w.hang = r(4) == 0, 6 => w.t_stop = r(6) == 0, 7 => w.bus = !w.bus,
-                _ => { w.nerv = !base; w.comp = true; w.bit3 = false; w.seat = if base { 2250 } else { 1050 }; w.adc_stop = false; w.hang = false; w.t_stop = false; w.bus = true } }
+        for _ in 0..60 { events += 1; match r(10) { 9 => w.p6 = !w.p6, 0 => w.nerv = !w.nerv && !base, 1 => w.comp = !w.comp, 2 => w.bit3 = !w.bit3, 3 => w.seat = [0, 1050, 2250, 3300][r(4) as usize], 4 => w.adc_stop = !w.adc_stop, 5 => w.hang = r(4) == 0, 6 => w.t_stop = r(6) == 0, 7 => w.bus = !w.bus,
+                _ => { w.nerv = !base; w.comp = true; w.bit3 = false; w.seat = if base { 2250 } else { 1050 }; w.adc_stop = false; w.hang = false; w.t_stop = false; w.bus = true; w.p6 = true } }
             for _ in 0..r(1500) { w.press(); w.run(1); let inc = |c: &mut u32, b: bool| *c = if b { *c + 1 } else { 0 };
                 inc(&mut quiet, !(w.nerv && w.bus)); inc(&mut comp, !w.comp); inc(&mut sit, w.bit3 && w.nerv && w.bus); inc(&mut seat, w.seat != if base { 2250 } else { 1050 }); inc(&mut adc, w.adc_stop); inc(&mut clk, w.t_stop); inc(&mut hang, w.hang); hist.push_back(w.t_stop as u32); lost += w.t_stop as u32; if hist.len() > 400 { lost -= hist.pop_front().unwrap() }
                 if w.nod() { free_ms += 1; // a timer that stops too briefly to be noticed makes every age look that much younger

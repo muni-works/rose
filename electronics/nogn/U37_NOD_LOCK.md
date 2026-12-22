@@ -1,6 +1,6 @@
 # `U37`: the part of its program that locks the nod
 
-**2026-12-22. The audit passed the description at `a1ec3000` with four additions, all in below. The rules are written: `tools/nod_lock_rules.rs`, tests in `tools/nod_lock_model.rs`, 0 failed. Not read by the audit yet. Not built into a chip program, nothing drawn, nothing tested on a chip.** nogn writes the program (coordinator), in Rust, like the heartbeat rules in `tools/heartbeat_rules.rs`: one file for the tests and the chip. nerv's message format: `electronics/nerv/FIRMWARE.md`, "Messages for the nod lock" (`68950c20` on #50). Both checksum examples there recalculated with the function in `tools/heartbeat_rules.rs`: right. The circuit around it: [NOD_SUPPLY.md](NOD_SUPPLY.md).
+**2026-12-22. The audit passed the description at `a1ec3000` with four additions, all in below. The rules are written: `tools/nod_lock_rules.rs`, tests in `tools/nod_lock_model.rs`, 0 failed. The audit read the rules at `21ed06e9`: the locking is right, two changes to the word "locked". They're in, to be read again. Not built into a chip program, nothing drawn, nothing tested on a chip.** nogn writes the program (coordinator), in Rust, like the heartbeat rules in `tools/heartbeat_rules.rs`: one file for the tests and the chip. nerv's message format: `electronics/nerv/FIRMWARE.md`, "Messages for the nod lock" (`68950c20` on #50). Both checksum examples there recalculated with the function in `tools/heartbeat_rules.rs`: right. The circuit around it: [NOD_SUPPLY.md](NOD_SUPPLY.md).
 
 ## What it can do
 
@@ -59,7 +59,20 @@ Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3
 
 - **The clock stops and the loop runs on:** then nothing would ever get old. The crystal's time is compared with the second oscillator's every 50 ms. More than 8 ms plus a twelfth apart: fault, no wave until the supply has been off. Both stopped: the count of passes ends it after 1,000, about 1 s. **So a pass has to take at least 50 µs or so even when the loop runs free,** otherwise that comes too early, which is the safe side.
 - **A converter that stopped** shows old values. The time mark comes from the finished conversion, not from the reading.
-- **"Locked" is only reported after the start test has seen voltage behind A and behind B, each alone.** Before that a 0 V there may be a dead input.
+- **The loop stands still for over 20 ms and goes on:** locked for a full second, everything heard before is void. Found by the random test: one old count could otherwise look new.
+
+## What "locked" in `0x016` means (audit; nerv still has to say what it takes for arming)
+
+| Port 6 | Bit 0 "locked" | Bit 4 "start test passed" |
+|---|---|---|
+| off | both memories locked, both points behind the switches under 10 V | always 0: not run since |
+| on, test not through | **0** | 0 |
+| on, test through | as above, **and voltage was seen behind A and behind B, each alone** | 1 |
+
+- **The proof is void every time port 6 was off.** This chip runs on across several starts, an input may die in between.
+- **"Off" needs this chip's own fresh reading under 10 V, and on a robot nerv's bit 6 as well.** Otherwise a dead input for port 6 would skip the proof.
+- At least 5 ms between two messages, also when an input flickers.
+- **Open, for the circuit:** the buttons enable the nod before port 6 comes on. Then both switches are on at once, and "each alone" needs a way to hold one of them off without clearing its memory.
 
 ## Times
 
@@ -80,7 +93,8 @@ Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3
 
 - Each of 21 faults at every ms of nerv's 50 ms round, robot and base: locked in time, right reason, stays locked.
 - 36,000 random events, somebody pressing the buttons all the time: never enabled longer than allowed. A timer that stops too briefly to be noticed (under about 80 ms) adds that time to the limits.
-- **Every rule taken out once, 24 in all: the tests notice 23.** The 24th ("place unknown") is covered by the seat rule as well.
+- First start with port 6 off, start test after it comes on, next start with an input that has died since: right on robot and base.
+- **Every rule taken out once, 30 in all: the tests notice 28.** The other two ("place unknown", and the direct stop after a standstill) are covered by a second rule each.
 - No false lock: every fifth message lost, clocks 6 % apart, clocks wrapping around.
 - **Not in it:** the real pumps, memories and buttons, and the start test's own steps.
 
