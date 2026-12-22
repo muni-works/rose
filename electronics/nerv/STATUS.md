@@ -5,7 +5,7 @@
 - **Pack switching off in the middle of a sit drops the robot,** and no circuit helps: only in the support until hart's warning time is tested on hardware.
 - **No walking without Ethernet** until rose has shown that a step can be finished on CAN targets every 10 ms.
 - **Below 35 V at nerv's plug: not allowed** until bench row 82 has passed, and never with empty or missing cells in the head.
-- **No handovers.** Empty hands during a sit, nobody within 1.5 m of the feet while the motors are enabled (lymb).
+- **No handovers.** Empty hands during a sit, nobody within 1.5 m of the feet while the motors are enabled (lymb). **With anything in a hand: nobody within 2.5 m of that shoulder, at any arm height** (coordinator 2026-12-22). The stop button's cable becomes 10 m for that.
 - **After a head has come off under power: no arming,** also not after a restart, until a person has replaced the 48 V and ground contacts on both halves and confirmed it.
 - **No torc on this brake** before its higher voltage levels are merged (ecto/torc PR #6).
 
