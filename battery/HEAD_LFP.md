@@ -421,6 +421,14 @@ Every limit made for the old cells, from the library on main. **All new values a
               | power gone | spring and gear friction hold the head, no brake | gryp |
               | gaps | round shoulder, 2 ±1 mm, within 40 mm of the axis; nothing that catches a finger within 45 mm of the turning axis (audit) | skul |
 
+              - **PAUSED (Coordinator, 2026-12-22, until Cam is back). Open, with hart's recommendation:**
+                1. *nogn's board, about 10 mm in the way at the back of the new head.* skul and nogn solve it. Move or reshape the board first; shoulder and gap stay as they are.
+                2. *Nod 44 to 45 N, turning 40 to 41 N at 45 mm, clutch blocked and program hung.* Measure the capacitors first, for the nod on an RS05. No design change before that.
+                3. *Kind of angle sensor for turning.* nogn's row 140 decides.
+                4. *Latch tab at 38.5 to 41.5 mm from the turning axis.* gryp confirms that nothing turns past it closely enough to catch a finger.
+                5. *Finger test, only 3° to spare.* Redo it with the opening 1 mm off to one side and with the soft cover, once the shape stands.
+                6. *Gas slot in the new shell, only for a head with a cell.* skul redoes the sum; at least 6.4 cm² free.
+                7. *nogn's drawing of the nod sensor.* Waits; audit then checks pins and limits.
               - **The gap round the nod axis (skul, 2026-12-22, from the new shell's formula, nothing measured, the shape can still change and Cam hasn't seen it):** the neck's top is a round shoulder, 41 mm in radius, 31 mm to each side, the head's opening 2 mm bigger. **2.0 to 2.1 mm at every angle from 21° back to 22° down,** without tolerances; the ±1 mm has to be shown on real parts.
                 - Finger test, fingers of 8 to 20 mm, all the way round: smallest opening angle 68°, audit asks for 65. It passes on paper with a flat floor, with 3° to spare.
                 - **Not solved: nogn's board is in the way by about 10 mm inside, at the back.** So not ready for audit's look at the whole.
