@@ -470,13 +470,14 @@ Agreed with the coordinator. None of it is written yet.
 
 **From rose**
 - [ ] **New place (2026-12-22): back wall, upper left, standing upright,** y 30 to 60, z 234 to 294. **The parts fit by area** (trial with KiCad's courtyards, no wiring, no board file; rose agrees to the holes). Measured from the top edge:
-  - **Wall side:** J2 (nerv) on the top edge, J1 (5 V) on the bottom edge. Window, sounder and button in one column 11.5 mm from the long outer edge, at 14.5, 28.5 and 41 mm.
-  - **Back:** J3 to J6 (blowers, sensors) in one row, 0.5 to 7 mm from the edge toward the middle, at 7 to 43 mm. They point into the chest. Not on the edge itself: tray 1 is 2 mm away from 19 to 49 mm.
+  - **Wall side:** J2 (nerv) on the top edge, 8 to 22 mm from the outer edge. J1 (5 V) on the bottom edge, the whole plug at least 9 mm from the outer edge. Window, sounder and button in one column 11.5 mm from the long outer edge, at 14.5, 28.5 and 41 mm.
+  - **Back:** J3 to J6 (blowers, sensors) in one row, 0.5 to 7 mm from the edge toward the middle, at 7 to 43 mm. They point into the chest, **latch toward the outer edge**. Tray 1 is 2.5 mm beside them, so nothing may stick out that way. Order of work: these plugs go in before tray 1. Cables bend outward, stay at least 8 mm from the outer edge, then go up or down.
   - The remaining flat parts, about 530 mm², go on both sides, where about 2,370 mm² are free.
-  - **rose's limits:** small parts on the back up to 1.5 mm high. Plugs there up to 10 mm behind the box and J1's pins up to 5 mm, both at least 9 mm from the outer edge. Along the outer edge, 8 mm wide: no pins, insulating sheet over the parts, a steel post runs behind it.
+  - **rose's limits:** small parts on the back up to 1.5 mm high. Plugs there with their cable bend up to 15 mm from the board's back, J1's pins up to 5 mm behind the box and at least 9 mm from the outer edge. Along the outer edge, 8 mm wide: no pins, insulating sheet over the parts, a steel post runs behind it. In front of the board 4.4 mm belong to the box. J1 may be up to 6.4 mm high. J2 only if it sat 20 mm from the outer edge, which its 14.5 mm width doesn't allow. It doesn't need it, see below.
+  - **To plan in the layout:** a tie point for the four small cables, so that none can reach the shoulder motor or the post's edge.
   - **Cables:** nerv's goes about 12 mm straight up, then inward. 5 V goes at most 12 mm down, then outward; nothing may hang into the battery's opening.
   - **Wall:** about 4 mm from the box to the wall's inside, wall 3 mm (assumed). Button and window have to bridge that.
-  - Sounder, button, light, and the small plugs (JST GH, straight up) are assumed sizes until the types are chosen
+  - Sounder, button and light are assumed sizes until the types are chosen
 - [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. If Cam picks chest A, rose plans it 33 mm deeper, which leaves about 4.4 mm spare behind the board (box sums, ±2 mm). The 8 mm stay. With the stop cable's board beside it, it moves 21 mm sideways, to y -53 to 7 and z 192 to 222. There it has 8 mm and 2 mm in reserve. Only 2 mm remain to the cable board's opening, so no plugs or wires on that side
 - [x] Two blowers, CBM-5015BF-035-293-22
 - [ ] On the bench, with the blower running at full and at low speed: cut the control wire, it must go to full speed. Then short it to ground and note what it does; a stop is accepted, nerv must notice it and the robot sit
@@ -507,5 +508,5 @@ Agreed with the coordinator. None of it is written yet.
 - [x] The fan chip's highest supply voltage, 4 V, and the bus when it has no supply: not pulled down
 - [ ] Whether the fan chip pulls the fan's control wire down when it has no supply: the sheet doesn't say
 - [x] Temperature sensor type: NTCLE413E2103F102L, about 0.8 C at 48 C
-- [ ] Plug heights with cables plugged in: at most 6.4 mm above the board. J5's plug about 4.3 mm by distributors, JST's sheet still to be read. Fan and sensor plugs not chosen
+- [ ] **Plug heights with cables plugged in,** from [JST's GH sheet](https://www.farnell.com/datasheets/5438.pdf) ("guideline"): **J2 lying flat 4.35 mm,** so it stays inside the box. **J3 to J6 upright 7.3 mm,** which leaves 7.7 mm for the cable bend. GH carries 1.0 A per contact with AWG 26 wire and goes up to 85 °C including its own heat. **Open: J1** (Molex Nano-Fit 105313, limit 6.4 mm), its drawing is missing. Its pins are 3.2 mm long, about 1.6 mm behind the board
 - [ ] Limits of every chip against its sheet, and the two-fan chip's address if needed
