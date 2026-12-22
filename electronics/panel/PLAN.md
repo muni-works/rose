@@ -287,7 +287,12 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 Without the gas block one resistor (`R42`) does that. It lets nerv see the first robot's 5 V drift before the supply cuts off.
 
-**After "no contact" the output chip is reset:** all ports are inputs again, light and sounder off, blowers on. nerv has to write everything anew. **The first message after such a pause only wakes the output chip and gets no answer** (audit). nerv repeats it once; that alone isn't "panel lost". **The timer runs on every falling edge of the clock wire, and nerv's own chips sit on the same bus.** So it notices a dead nerv or a dead bus, **not a nerv whose panel program is stuck.** nerv covers that: its watchdog is only fed once the panel's round is finished or "panel lost" was handled. *audit: is that enough?*
+**After "no contact" the output chip is reset:** all ports are inputs again, light and sounder off, blowers on. nerv has to write everything anew. **The first message after such a pause only wakes the output chip and gets no answer** (audit). nerv repeats it once; that alone isn't "panel lost". **The timer runs on every falling edge of the clock wire, and nerv's own chips sit on the same bus.** So it notices a dead nerv or a dead bus, **not a nerv whose panel program is stuck.** **nerv covers that** (its rule, 2026-12-22, on paper): its control loop watches the age of the last complete panel round. Older than 0.5 s is "panel lost", and the robot sits. No restart, because that would take the power from the legs. During that sit:
+- light, sounder and blower switches stay as last written;
+- **the blowers keep their last speed at worst.** The fan chip's own watchdog may bring them to full speed after about 4 s. Its sheet says it watches "SMBus traffic" for activity by the host, but not whether traffic for other chips counts, and that goes on here. **Don't count on it before the bench has shown it;**
+- gas still stops the blowers, over wire 6.
+
+*audit: is that enough?*
 
 ## Where the grounds meet
 **This is the only place for it.** The panel's supply is isolated: battery ground `GND48` on one side, the panel's ground `GND5` on the other.
