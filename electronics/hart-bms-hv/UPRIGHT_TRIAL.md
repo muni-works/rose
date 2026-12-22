@@ -9,11 +9,12 @@
 - **Everything about cells and leads below was worked out for the pack without barriers.** The lead points in particular have to be found again.
 - **A barrier makes it harder for one bad cell to set off the next, it doesn't rule it out.** The gas test stays.
 
-**The pack's plug, open, decides the chest's width (2026-12-22, on paper, no drawing read):**
-- **Wanted: a plug at the front, at the very bottom,** right on this board's edge, with the pack sliding onto it. Then its width doesn't add to the chest. Beside the pack it would need about 50 mm of depth, and rose has 45.
-- **Kind: flat rack power plug, 2 power + 24 signal contacts,** TE MULTI-BEAM XLE (43.6 mm long, 14.1 to 14.6 mm thick, 43 to 50 A a contact by TE's pages) or Amphenol PwrBlade (200 matings, signals open about 1.9 mm before the power). Not confirmed: size with guides, stock, which halves fit.
-- **What it needs:** about 21 mm in front of the pack (rose has 24), the board's compartment 18 instead of 14 mm high along the front edge, nerv's lower plugs moved, an opening in the front plate (rose calculates).
-- **What it changes here:** the receptacle takes about 44 × 29 mm of the front edge, and the leads at `J3` and `J5`'s robot side go away. So the placement also waits for this.
+**The pack's plug, open, still decides the chest's width (2026-12-22, on paper, no drawing read):**
+- **Place: beside the pack, on its left** (rose). In front of it is out: nerv's lower plugs can't leave. Top and bottom are out: gas.
+- **Kind: flat rack power plug, 2 power + 24 signal contacts,** TE MULTI-BEAM XLE (43.6 mm long, 14.1 to 14.6 mm thick, 43 to 50 A a contact by TE's pages) or Amphenol PwrBlade (200 matings). Not confirmed: size with guides, stock, which halves fit.
+- **Length front to back about 47 mm, rose has 51** with the blowers 6 mm further forward: pack's half 29.2, robot's half 12.7, its board 2, clipped pins and insulation 3. Wires soldered flat above the plug, about 70 mm high in all, 90 are there.
+- **Width about 18.5 mm:** the pack's half lies on a small board of its own, receptacle 14.1, board 2.1, pins 1.3, insulation. The robot's half needs 16.6 with 1 mm of float, held only at the top and bottom. So the chest would get about 6.5 mm wider. **rose plans with 8 until the drawings are there.**
+- This board's compartment stays at 14 mm. The leads from `J3` and `J5` go to the plug's board.
 
 **Pulling the pack under load: not safe yet with today's drawing (Coordinator's question, 2026-12-22, by hand).**
 - **Time there is:** the signals open about 1.9 mm before the power (Amphenol, difference of the two minimum overlaps, so tolerances may take some of it). At 1 m/s that's 1.9 ms, at a jerk of 2 m/s about 0.9 ms. Both speeds are assumed, no measurement found.
