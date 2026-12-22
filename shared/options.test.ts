@@ -1,0 +1,22 @@
+// Every check has to stop with 64 on an option it doesn't know. A mistyped one that is ignored would look like a pass.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const run = (script: string, ...args: string[]) => spawnSync(process.execPath, [fileURLToPath(new URL(script, import.meta.url)), ...args], { encoding: "utf8" });
+
+for (const [script, args] of [
+  ["bridge-check/bridge.ts", ["b.vcad", "--high", "VIN"]],
+  ["supply-parts/supply.ts", ["b.vcad"]],
+  ["polarity-check/polarity.ts", ["b.vcad"]],
+  ["copper-check/copper.ts", ["b.vcad", "b.kicad_pcb"]],
+] as const) {
+  test(`${script} stops on an unknown option, or one with nothing after it`, () => {
+    for (const wrong of [["--logc", "+3V3"], [script.startsWith("copper") ? "--fab" : "--low"]]) {
+      const r = run(script, ...args, ...wrong);
+      assert.equal(r.status, 64);
+      assert.match(r.stderr, new RegExp(wrong[0]));
+    }
+  });
+}

@@ -88,7 +88,9 @@ const main = (argv: string[]) => {
   const flags = ["--high", "--low", "--logic", "--read"];
   const given = (flag: string) => argv.filter((_, i) => argv[i - 1] === flag);
   const file = argv.find((a, i) => !a.startsWith("--") && !flags.includes(argv[i - 1]));
-  if (!file || !given("--high").length) {
+  const strange = argv.filter((a, i) => a.startsWith("--") && ![...flags, "--json"].includes(a) || (flags.includes(a) && (argv[i + 1] ?? "--").startsWith("--")));
+  if (strange.length) console.error(`${strange.join(", ")}: no such option, or nothing after it`);
+  if (!file || !given("--high").length || strange.length) {
     console.error("usage: node bridge.ts board.vcad --high NET... [--low NET]... [--logic NET]... [--read FILE] [--json]");
     return 64;
   }
