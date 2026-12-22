@@ -1408,6 +1408,12 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
     - **The direction to try:** more drive for the weak case, a second `Q12` beside the first or a stronger `Q14`, whose current feeds it. `R34`/`R35` stay at 10 Ω or go up a little, so the strong case doesn't get faster.
     - **That alone probably isn't enough.** By hand the stricter count then comes to about 0.8 to 0.9, not under 0.7, because the first microseconds carry 600 A either way. That's an estimate from the ratio of the two counts in multisim's short runs.
     - **What would help more: inductance.** At 1 µH the stricter count passes with today's circuit, 0.53 to 0.59. So a floor of about 1 µH for the loop, next to the ceiling of 2.5. It doesn't help a short right at the pack's own plug unless it sits inside the pack.
+      - **As a coil inside the pack, by hand, nothing drawn: without a core.** Then it can't saturate, at 603 A or any current. Only a coil that keeps its value at 603 A counts (Coordinator).
+      - **Size:** 1.05 µH is 8 turns of 6 mm² wire, about 28 mm across and 30 long, 34 g, 2.2 mΩ, 1.7 W at 28 A. 0.7 µH, enough on top of 0.3 in the wiring: about 23 × 30 mm, 27 g, 1.8 mΩ, 1.4 W. **Whether that fits into the 95 × 97.5 × 122 mm is not checked.**
+      - **Place: between `PACK_POS` and the plug,** after the FETs and after `D25`. Then `D25` takes the coil's current when the FETs open, and the coil adds little to their voltage. On the cells' side its energy would go into the FETs and clamps.
+      - **Voltage:** at 1 µH multisim has 80.5 V with a weak `Q12`, against 79.2 at 0.3, half of the inductance on each side. **The strong and cold case with 1 µH hasn't been run;** at 0.5 µH it's 88.6 V.
+      - **Energy in 1 µH:** 80 mJ at the 399 A multisim sees, 182 mJ at 603 A.
+      - It also slows the surge after a plug bounce. **But it uses up part of the 2.5 µH ceiling** nerv's fuse needs, and its field could disturb the shunt's reading close by.
     - A shorter filter than 4 µs lowers the current too, but then a bounce of the plug trips more easily.
     - **Next: multisim runs these with both counts.** Nothing is changed in the drawing before that.
   - **Not shown:** that it stays off afterwards, above 85 °C, and from exactly 0 A (12 runs without a result; from 0.5 A it passes with 581 A, 13.7 µs).
