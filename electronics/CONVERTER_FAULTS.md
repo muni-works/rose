@@ -45,7 +45,7 @@ One row for every converter and regulator on every board. The question is always
 
 | Converter | Highest on the low side | How long | What stops it | Weakest part there | State |
 |---|---|---|---|---|---|
-| `U7` pack to 3.3 V | up to 12.6 V ahead of `U8`; 3.58 V behind it (calculated by hart, `U8` at three times TI's typical time) | stays ahead of `U8` | `R59` limits it to 0.4 A, `U8` opens and stays open, then both FETs go off | `U3` (RP2350), 3.63 V | **gap:** with `C69` shorted `U8` opens only at about 4.5 V, and the start-up test doesn't notice. Bench test |
+| `U7` pack to 3.3 V | up to 12.6 V ahead of `U8`; 3.58 V behind it (calculated by hart, `U8` at three times TI's typical time) | stays ahead of `U8` | `R59` limits it to 0.4 A, `U8` opens and stays open, then both FETs go off | `U3` (RP2350), 3.63 V | covered on paper (loon-sot, 2026-12-22): two capacitors in series (`C69`, `C70`), so one that shorts doesn't move the trip point. Still needed: the start-up test for `R83`, and the bench |
 | ~~`Q10`~~ pack to the gauge's `REGIN` | none | | | | **gone in `12a3affb`.** The diode `D35` feeds `REGIN` from the gauge's own `BREG` pin, no part from the pack leads there any more. Right on paper; TI only shows a transistor there, so the bench has to show that it's steady, with `D35` bridged too |
 | `U1` itself, broken inside from its supply to a data line | up to 12.6 V through `R11` (100 Ω) | not worked out | nothing certain | `U3`, 3.63 V | **open.** Gauge and processor can both be dead with the FETs on. Then only `F1` is left, and below 20 A nothing opens. Needs a decision |
 | `U5` charger (not fitted on mini) | not worked out | | | | **gap** |
