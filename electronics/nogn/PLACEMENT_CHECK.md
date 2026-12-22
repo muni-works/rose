@@ -174,3 +174,12 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
 **48 V switch FET:** at least 12 mm from `Q1`'s edge, better 15 mm, to keep it under 100 °C. Temperature test point beside it. See `MODULE_FIT.md`.
 
 **For the fab drawing:** the nine 0.2 mm vias under `U24` sit under solder paste, so they must be filled, plugged or tented (TI). The same for the nine 0.33 mm vias under `U850` (Microchip): the paste openings miss them, but melted solder can still run in. `H1` and `H2` take 5.5 mm heads, no washers.
+
+## Vias too close in the old routed board (2026-12-22)
+
+KiCad 10.0.9 on a copy of `board/nogn_routed.kicad_pcb`, zones refilled, its own project file (0.1 mm, holes 0.1 mm; with 0.3 mm as a test the errors go up, so the file counts): **57 clearance errors, all with a via, at 22 places, 3 shorts and 4 holes on foreign pads.** Closest: 0.007 mm between `WB_COMP` and `WB_CZ` at (40.8, 35.3). The shorts are ground vias on pads without a net: `U1` 185 and 187, `U851` 19, and `J31`'s mounting pads. `PCIE1_CLKREQ` sits on `U1` 77.
+
+**None of these vias exists in `nogn.loon`.** That board file is marked do-not-build and gets replaced as a whole. `J31`'s mounting pads are on GND in the source since. **For the new board:**
+- No via on or within 0.1 mm of a pad without a net. A pad only gets a net if the maker's sheet allows it.
+- The source still has close ones of its own, at `Q3`: ground via (14.05, 26.0) 0.065 mm from pad 2, `VSYS_OR` via (11.6, 26.0) 0.074 mm from pad 1. Both have to move, like the ones at `L1` and `J800` above.
+- The fab's own limits for hole to copper have to go into the project file before the DRC that counts.

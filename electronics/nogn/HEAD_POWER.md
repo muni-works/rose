@@ -636,6 +636,10 @@ All **[E]**, 93 % for the converters behind the plug.
 - hart's reading under 18 W for 1 s, once the head runs from the pack
 
 **The switch for the neck motors in the head** (RobStride, both motors; gryp's) needs a signal from here. Proposal: one free pin of `U37`, 3.3 V = closed. **Chip blank, hung or without supply: open,** so the pads of a lifted head are dead and the neck is limp. By program, but checked before anything depends on it.
+- **gryp's needs (2026-12-22, #234):** 2 A steady, 4 A for a moment, 60 V, blocks from the motors to the pads, and **the seat contact opens it in hardware too.** One switch is enough, nerv still has to agree.
+- **Proposal, not drawn:** one P-channel FET for 100 V, source at the motors, so its body diode points from the pads to them. A zener and a resistor keep its gate, a small 100 V FET pulls it on. No pump needed, and without a signal it's open. **One wire does both:** `U37` lifts it to 3.3 V, and a comparator on `SEAT1` pulls it down under about 1 V. Either one opens it, and nerv can test the second alone by taking `SEAT1` away while `U37` still says "closed".
+- **`SEAT1` low also means gas,** so the neck goes limp then.
+- **Place:** not on the main board, that one is full. About 15 × 12 mm **[E]**: the second board grows by about 8 mm, or it gets a small board of its own at the motors' plug. skul and gryp decide. 48 V has to stay 0.5 mm or more from everything else there.
 
 **A pack at about 10 V, 25 W at most in hardware (hart's proposal), on this board:**
 - **Taking over works, starting on the pack alone needs more:** `U23` starts at 10.3 V. **hart gives 11.0 V** (10.8 to 11.2), that does both.
@@ -643,7 +647,10 @@ All **[E]**, 93 % for the converters behind the plug.
 - **A burning part on this board that takes under 25 W is fed from it until the cell is empty.** Today's plan has the same gap. The heat sensor would have to see it.
 - **Our charger makes 10.65 V and must never reach a single cell.** Charging stays locked off, and the whole charging part has to be redone for it.
 
-**Needs a yes:** rose, whether the walking loop runs in about 14 W without cameras for the last seconds. **By rose's estimate it takes 1 of every 5 ms on one core,** so it should.
+**rose's answer (2026-12-22, an estimate, the walking software doesn't exist yet): 14 W is enough,** without cameras, speech or an arm policy. The loop takes about 1 of every 5 ms on one core.
+- **Four cores at 1 GHz or more, the other four and the GPU off or slow:** one core only for the loop, three for sensors, network and the rest. The computer has two groups of four cores, each with its own clock, by [posts on NVIDIA's forum](https://forums.developer.nvidia.com/t/orin-nx-16g-frequency-locking-failed/357248), not by its manual.
+- **When the neck fails the loop's group keeps its clock,** only GPU and the other group go down. So the way to 18 W has to come from there and from the SSD, to be measured. No change of the memory's speed.
+- **Sitting needs loop, motion sensor, network and neck link for 10 s.** At 18 W that's 180 J, hart's aged cell has minutes of it. **A hung program still means dark after 1.1 to 3.2 s,** and sitting without the head isn't planned for walking (rose).
 
 **Measure first:** bench rows 101 and 132.
 
@@ -655,6 +662,37 @@ All **[E]**, 93 % for the converters behind the plug.
 | Only nerv's messages to the head missing | nerv still hears the head, nothing changes for 1 s. The heartbeat stops with the head's shutdown, then as above. **So the control loop ends any step and puts the feet side by side as soon as messages are 300 ms late** |
 | nerv itself hangs, legs powered | no commands any more. The motors stop by their own timeout after 100 ms. **Assume they let go** (coordinator) until nerv's bench has measured it |
 | All of them, 60 to 69 s after the head's `ESTOP` signal stops | nerv's backup timer cuts the legs' power, the motors let go. A crouching robot rolls back. **The timer listens to the `ESTOP` wire, not to the data line** (nerv): with only the data line open it starts with the head's shutdown |
+
+### First version: everything works without the cell (coordinator, hart, 2026-12-22)
+
+hart's list: `battery/HEAD_ONE_CELL.md` part 0 (`b89acb29` on #221). On paper, the space for the cell stays.
+
+| hart asks | This board |
+|---|---|
+| start from 48 V alone, nothing on the pack's contact | yes by the drawing and the latch model, bench row 126 |
+| **heat line from the 48 V alone, cutting in hardware** | **no, not today.** `TH1` switches off the module, 5 and 3.3 V in hardware, but it sits at the fan, and `Q44` then only opens through `U36`'s program. Proposal below |
+| read `SEAT1` and both neck switches | not drawn. `U37` has the pins, each line through its own resistor |
+| how long the capacitors last | **0.3 to 0.6 ms while walking, 0.7 to 1.7 ms at 15 W [C].** So any open contact means dark, and nerv's port doesn't come back by itself either |
+| planned shutdown, and being pulled without warning | shutdown by button is planned, not programmed. Pulled: bench row 131 |
+
+**No cell by accident:**
+- **`J14`'s leads aren't soldered,** the pads are covered. The charging parts aren't fitted.
+- **`Q15` and `U15` aren't fitted.** Then there's no path from the contact to the rail, whatever a program does. They only come with the battery version. Without a pack the latch chip never asks `Q15`'s test.
+- **Also lost without a cell:** the computer's clock stops off the neck (no coin cell). It gets the time from the network after every start, so nothing may depend on the date before that.
+- "No pack, no walking" stays, so this version doesn't walk freely. **For that the legs have to sit down without the head.** rose hasn't planned that for walking.
+
+**Heat line at `Q1`, `Q2` and `Q44`, proposal:** three small PTC sensors in series, one right at each part. Hot, or a broken wire: high resistance.
+- **Supply and cut:** the 10 V rail of the `Q44` cut (`U57`), so in front of `Q44` and without 12 V, 3.3 V or `U36`. One more comparator opens `Q44` and pulls `SEAT2` down together. nerv locks, and only a person clears it.
+- **It sees a part that burns under 21 W or in pulses,** which no current limit does.
+- Shorted sensors aren't noticed by themselves: a window at start, cold resistance too low = no start.
+- **Open:** trip temperature (the parts run at up to 100 °C, so about 120 to 130 °C **[E]**), how fast it reacts, where exactly the sensors sit. Bench first.
+- **With the cell a second chain of its own** lies in series in hart's loop, see below.
+
+**One wire to hart's output switch, only for the version with the cell:** as a loop. hart's board feeds it from the cell, through a second PTC chain here and back, and reads "on" only while the voltage comes back.
+- Wire broken or parts hot: off, also with the 48 V gone.
+- My cut pulls the loop to ground through a small FET: off within 1 ms, and hart's board has to store it.
+- **A neck that only loses its supply changes nothing:** the FET stays open and the loop closed. **So my board without any supply doesn't switch the cell off,** that would break the takeover.
+- **nerv's start test pulls it too,** because the real cut runs in it. hart needs a way to arm again after a test.
 
 ### Before the robot goes without the overhead support
 

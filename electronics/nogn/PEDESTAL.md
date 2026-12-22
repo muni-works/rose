@@ -138,7 +138,7 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 | Part | Job |
 |---|---|
 | 100k from `SW_G` to `Q78`'s gate | feeds it |
-| 100 V FET, BSS123, at `SW_ASK_N`, with 10k to `Q78`'s gate | pulls the gate down when "told to open", **also when `SW_G` is stuck high.** Then about 5 mA, 0.25 W |
+| 100 V FET, BSS123, at `SW_ASK_N` through 1M, with **10k, 0.5 W** to `Q78`'s gate | pulls the gate down when "told to open", **also when `SW_G` is stuck high.** Then up to 5.7 mA and 0.33 W at 58 V (audit), until the cut comes |
 | 12 V zener and 4.7M from gate to `SW_MID` | keep the gate within -0.7 and +12 V, and empty it when everything is dead |
 
 - **So one fault in `U32` or at `SW_G` still can't open the way back,** and the 3 mA of leakage that LM5050-1 brings are gone. What's left is `Q78`'s own leakage, 100 µA hot: `VWIDE` loses 0.2 V in 40 ms, `Q1Probe` allows 7 %.
@@ -150,9 +150,10 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 |---|---|---|
 | `Q44` shorted | `VWIDE` stays at 48 V although it's told to open. Exists today | head asks for the cut (`SEAT2`) |
 | `Q44` open | `VWIDE` never comes. Exists today | failed start |
-| `Q78` shorted | 48 V goes away in nerv's start test, and `VWIDE` falls with it instead of staying up for a second | stored, message, no swapping while on |
+| `Q78` shorted | **`Q1Probe` finds it at every start,** see below | counts like a shorted `Q1`: failed start, no run. The message has to name `Q78` too |
 | `Q78` open | its body diode carries the current: 0.6 to 0.8 V less behind it, up to 1.6 W | message at service. The two readings are too close together for a test at every start |
 
+- **A shorted `Q78` in `Q1Probe`** (the audit asked what else empties `VWIDE`): `Q44` charges `VWIDE` and opens, then it may lose 0.5 V in 3 ms and 7 % in 40 ms. On it hang 16 µF nominal (`C16` to `C19`, `C793`), 9 to 19 µF counted at 48 V, and only 102k of dividers, `U3` switched off (16 µA) and `Q78`'s 100 µA. `Q76` keeps the 12 V converter off meanwhile, nothing else is connected. **A good board loses 0.2 V and 2.5 V at most, one with a shorted `Q78` 1.1 V and 13 V at least [C]** (`tools/stuck_model.rs`), because the 22k and 10k at `SW_MID` empty it. The probe's own model doesn't have `Q78` in it yet: to do before it's drawn.
 - **`SW_MID`,** the point between the two FETs, gets 22k to ground. The cut in [SAFETY_LATCH.md](SAFETY_LATCH.md) measures there.
 - Without a store the check has to finish while `C890` still carries the latch chip, about a second.
 
@@ -243,9 +244,9 @@ A head without a store is dark, so it can't say anything before it has power. **
 | Current, motors | 2.4 A, 23 mΩ | 2.0 A, TI allows 2.23 |
 | Allowed by | **the "ok" pulses themselves,** through a pump like the one for `RUN_OK`. They set a latch that holds as long as both seats are good | **a small chip** that checks the rate of the pulses and has to send a wave itself |
 
-A supply gives 48 V within 5 %, so 50.4 V at most: 1.2 V away from the first trip.
+A supply gives 48 V within 5 %, so 50.4 V at most: 1.2 V away from the first trip. The audit takes that, a false trip only makes it dark. To measure: overshoot at switch-on and when the head is switched off.
 
-**Speed:** the first fuse needs roughly 50 µs to open **[C]**. In that time the supply may rise by 5.4 V before the second fuse's 62 V are reached, so by less than 0.1 V/µs. A supply that loses its regulation charges its own capacitors with some 10 A, so 0.01 to 0.1 V/µs **[E]**. **Close at the fast end:** a clamp behind the first fuse, or 100 µF more there, goes into multisim's list.
+**Speed:** the first fuse needs roughly 50 µs to open **[C]**. In that time the supply may rise by 5.4 V before the second fuse's 62 V are reached, so by less than 0.1 V/µs. A supply that loses its regulation charges its own capacitors with some 10 A, so 0.01 to 0.1 V/µs **[E]**. **So 100 µF between the two fuses, 60 µF or more when old, and no clamp** (audit: one for 60 V only starts at about 64). The first fuse limits to 1.9 A, at the motor output about 2.7, so that point rises by 1.6 V in 50 µs, or 2.3 V: from 56.6 to 59 V at most, however fast the supply is **[C]**. **Condition: the first fuse really limits in that moment.** multisim: supply jumps to 80 V, capacitor empty and full.
 
 | One fault | What happens | Found |
 |---|---|---|
@@ -263,7 +264,7 @@ A supply gives 48 V within 5 %, so 50.4 V at most: 1.2 V away from the first tri
 
 **Two faults, not covered:** first fuse dead and a supply over 62 V. By the audit's rule that's allowed only if the first is found at the next start, which the test does.
 
-**Second output: two RobStride neck motors, EL05 or RS05 class (2026-12-22, until gryp has chosen).** By hand, nothing measured.
+**Second output: two RobStride neck motors, most likely RS05, both coming off with the head (gryp, #234, not final).** By hand, nothing measured. gryp: 1.1 A for the nod at 3 N·m and full speed, 0.2 A for the turn at 1 N·m, so 2.0 A are enough with a torque limit. **After STOP nothing holds the head,** it sinks onto its soft stop.
 
 They sit straight on 48 V and give their braking energy back. The makers' manuals allow 60 V (gryp's page), and neither the supply nor the TPS26600 can take that energy. **So it has to stay on the motor side and be burnt there.**
 
@@ -289,7 +290,7 @@ They sit straight on 48 V and give their braking energy back. The makers' manual
 - **STOP** cuts the motor output only. What the head does then is gryp's.
 - **At the port:** 2.0 A, on the robot nerv allows about 4.8 A. **If a motor asks for more on the base, the voltage falls and the neck gets weak.** So the head's program has to use low speed and torque limits on the base. How it knows it's on a base is open.
 
-**The common point left is the 3.3 V supply** for chip, windows and latch: too low, everything is off; too high could take both paths along. So the pump path gets its own small regulator.
+**The common point left is the 3.3 V supply** for chip, windows and latch: too low, everything is off; too high could take both paths along. So the pump path gets its own small regulator, and that one is tested at start too (audit).
 
 ## A supply lead for swapping, instead of a store
 
