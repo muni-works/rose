@@ -833,3 +833,12 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - **Proposal: no lid.** Tray and gas way are one welded part, closed for good after the cell is in, swapped as a whole. Left are the weld, three glands and the foil at the slot. Welding near the cell needs hart's yes.
 - **Glands** (plus, minus, thin wires): upper back wall above z 120, where the wall behind the power parts ends, side by side and not opposite a cell's end.
 - **Acting area with the middle half covered, estimate:** 4.0 cm2 smooth, 4.2 with the way in past the cell rounded, 4.2 with a guide sheet in the sideways bend, **4.5 with both, about 0.17 bar.** No extra room needed. The air test has to show it.
+
+**Tray without welding near the cell (coordinator: assume no weld with the cell inside). By boxes and hand, replaces "one welded part":**
+
+- **The gas way is the lid.** It sits on the tray's open top and is screwed along front and back only, where a 4 mm edge fits (z 126 to 129, 0.9 mm to the shell's inside, 4 to the cameras). At the two ends the seal lies on a 3 mm lip that points inwards. All welding is done before the cell is there.
+- **Cost:** no bigger tray and no bigger head. The opening on top gets 75 mm long instead of 81, both ends of the cell stay under the lip by 3 mm. The way past the cell (6.4 cm2) stays. About 12 screws M2.5 and edges 3 mm thick, roughly 35 g more. Head then about 1.2 kg expected, safety number stays 1.5.
+- **Seal:** flat, heat-proof, no rubber. Pressure on the lid 131 N at 0.6 bar, 219 at the cold test, squeezing the seal takes far more, some thousand N by guess. Seal not chosen. This long seam (about 210 mm) is now the weakest spot.
+- **Other way, a small lid at one end:** 4 screws, but 3 mm of length lost, and the leads can hardly be led to the glands. Not taken.
+- **End of life, proposal, hart to confirm:** tray, cell and hart's board are one unit and swapped as one with an ordinary screwdriver, unplugged first. The lid's screws are sealed and marked "do not open, send back". Only our workshop opens it, cell discharged, fresh seal and foil after. **Nobody opens it at home.** After a hard fall, a torn foil, heat or smell it is never opened: head off, outside, away from anything that burns, then collected as a damaged lithium battery by the rules for those.
+- **0.17 bar is an estimate, 15 % under the limit. Nothing is built before the air test, and the margin is not to be spent on paper.**
