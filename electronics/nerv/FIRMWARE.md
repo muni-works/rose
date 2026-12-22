@@ -319,17 +319,17 @@ Asked by hart for a lock of the head's nod (`battery/HEAD_LFP.md` 6b). Read from
 | Both port transistors shorted | **never,** until the main breaker opens |
 
 - **How fast it falls after that:** only about 32k empty the motors' capacitors. From 54.8 V with 100 uF (assumed): 3.3 s to 20 V, 5.5 s to 10 V. With 300 uF three times as long. The motors' own electronics speed it up while they run, how much isn't known.
-- **Energy fed back:** the port's two transistors block both ways and each limb has its own diode to the brake bus, so other limbs can't lift port 6. A neck motor turned by hand can hold it up while it turns; the voltage follows the speed.
+- **Energy fed back:** the port's two transistors block both ways and each limb has its own diode to the brake bus, so other limbs can't lift port 6. A neck motor turned by hand gives about 0.8 V per rad/s (gryp), so about 6 V at most: it can't hold port 6 up, only lift it over 5 V.
 
 ### Nod locked by default (hart, coordinator)
 Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). **The lock doesn't hang on port 6's power alone** (coordinator 2026-12-22). nerv's part, *not written*:
 - **"Sit has begun": `0x013` byte 4, bit 3** (*proposed*, nogn to confirm). Sent at once at the start of every controlled sit, also one ordered by a fault, then in every message until a person arms again. The head's program then locks the nod. A program may lock, never unlock.
 - **No "nod locked" within 1 s of "sit has begun": port 6 off at once,** not after 2 minutes (hart, audit; `9d4d0053`). For nerv that works from the start of the sit: a locked nod has no motor power either, so the only extra loss is the turn motor. *Condition:* rose checks that a loose turn axis and a head held by the friction ring alone don't upset the sit. Head silent: the same 1 s.
 - **Backup without any program:** port 6 below 30 V locks in hardware, on the stop button at once.
-- **No arming before the head has reported "nod locked" at least once since port 6 was last on.** That finds a dead detector and a motor turned by hand that holds port 6 up. It isn't "locked at the moment of arming", because a person may enable the nod just before, while port 6 is still dead.
+- **No arming before the head has reported "nod locked" at least once since port 6 was last on.** That finds a dead detector. It isn't "locked at the moment of arming", because a person may enable the nod just before, while port 6 is still dead.
 
 ### Nod too fast: cut-off in hardware (coordinator 2026-12-22, with gryp; for audit)
-**Required: no torque about 5 ms after the nod goes over 110° a second, without any program. Until it exists, no powered nodding near adults.** Draft by nerv, by hand, gryp hasn't answered yet:
+**Required: no torque about 5 ms after the nod goes over 110° a second, without any program. Until it exists, no powered nodding near adults.** **Joint proposal by gryp and nerv, by hand, nothing measured, not read by audit yet:**
 - **It sits in the head, not on nerv,** because the desk base has no nerv. Cut at nogn's two switches in front of the nod motor. **Board space on nerv: none.** Built on nerv instead it would take about 1 cm2 and a wire through the neck that doesn't exist: all 12 pins of `J15` are used.
 - **Sensor:** a magnetic encoder at the nod axis, head against neck, on the head's side of the clutch, plain pulses, about 4,000 per turn. At 110°/s one every 0.8 ms. A gyro would also see the body move, the motor's own sensor needs a program.
 - **Trip:** a timer chip compares each gap between pulses with a fixed time. Three short ones in a row, **in the same direction,** = too fast. Both tracks are counted with their direction, otherwise shaking around one edge looks like fast motion (audit). Then a memory locks the nod until a person enables it again. **Motor current without pulses for a set time, in hardware: locked** (audit); that also finds a loose magnet. A wire open: locked. The program also locks if no pulses come while the nod is commanded to move, as an extra. Tested at every start.
@@ -343,8 +343,13 @@ Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). 
 | Capacitors down to 15 V | 1.3 | 1.9 |
 | **Sum** | **4.2** | **4.8** |
 
+- **Healthy clutch (slips at 2.5 N·m), cut at 110°/s at the latest, 5 ms:** about 240°/s, 48 mJ, about 24 N on a finger on average over 2 mm. The motor's own push comes on top.
+- **Stuck clutch (5.5 N·m): 5 ms are too slow.** About 390°/s, 131 mJ, about 65 N; an adult's limit is 40. **It needs about 3 ms.** By hand that may be within reach, because a head that speeds up gives its pulses faster (1.7 ms instead of 2.4) and 5.5 N·m end at a higher voltage (about 27 V, guessed): 2.9 to 3.3 ms, about 32 to 37 N. If the torque only ends at 15 V it is 3.5 to 4.1 ms and 40 to 50 N. **So not shown.** So: pulses that keep getting shorter trip sooner (gryp), a finer encoder if there is one, and the clutch is checked in service. A runaway with a stuck clutch is two faults, audit decides whether it has to pass.
+- **Place** (gryp): magnet on the end of the neck's bearing pin, right side, on the axis; sensor board opposite in the head, inside the wire loop, about 16 mm across and 5 to 8 mm deep. Wobble about 0.05 mm, estimated. **skul has to check the room.**
+- **After the cut the friction ring stops the head** (gryp): from 110°/s within about 5°, from 249°/s within 15 to 30°. Upright it then holds if it has at least 0.4 N·m, which isn't proven. With the body leaning far over it doesn't hold (0.65 N·m).
+- **Turned by hand the motor gives about 0.8 V per rad/s,** a quick hand about 6 V. It can't hold port 6 up, but it can lift it over the 5 V limit of a head swap: bit 6 in `0x013` then waits until nobody turns the head.
 - **With a runaway at 2.5 N·m the head gains about 130°/s in 5 ms** (from audit's 9 rad/s in 20 ms). So it reaches about 240°/s before the torque is gone. audit: roughly 24 N on a finger on average, under 40 for an adult; the peak is higher and has to be measured.
-- **Open:** the RS05's real capacitance and the voltage at which its electronics stop, room at the axis, tolerance of the timer (10 % is a guess until the parts are chosen; cut nominally at 100, never above 110, normal nodding below 90), what holds the head after the cut.
+- **Open:** the RS05's real capacitance and the voltage at which its electronics stop, room at the axis, tolerance of the timer (10 % is a guess until the parts are chosen; cut nominally at 100, never above 110, normal nodding below 90), the friction ring.
 
 ### Gas from the head
 **Only for a head with a cell. Gas goes before "no contact means full speed"** (coordinator 2026-12-22, kore `00ce9480`, *not written, not drawn*). Once gas has stopped the blowers they stay off until a person unplugs and replugs the pack. The panel has a latch for it.
