@@ -193,7 +193,7 @@ About 102 mm might work with lugs only half as tall. The rings' ends would then 
 - **A steel hub inside, 38.3 mm radius, limits the bending.** The ring has 2.7 mm of air to it, **±0.1 and no more,** and wraps around it as it closes. After that the load rises steeply, but the stress hardly does.
 - **Worst fall, 0.35 kg, no braking, robot leaning 20°:** 58 to 64 N·m at 19 to 20°, 880 to 970 MPa, the arm feels up to 46, about 54 in the stricter sum. With 3.0 mm of air it would be over the 1,010 MPa allowed, so the air is held tighter than I had it first.
 - **One ring broken:** the other one still catches the worst fall, up to 78 N·m at 21 to 22°, the arm feels up to 58. **The arm still doesn't move again until it's repaired** (coordinator, 2026-12-22). [How a broken ring gets noticed](#how-a-broken-ring-gets-noticed).
-- **Pieces can't lie on top of each other under the cage's rim,** worst tolerances included. The block's thin guide ring becomes a cage that turns with the rings: a 1 mm plate **between the two rings** and a 0.8 mm rim over both, hardened spring steel.
+- **Broken pieces cannot stack under the cage's rim,** worst tolerances included. **Exceptions: the last 32° or so at each ring end, a break slanted by about 45°, a tab that breaks off, and small splinters.** Until the ring ends are joined, the risk of a jam stands. The block's thin guide ring becomes a cage that turns with the rings: a 1 mm plate **between the two rings** and a 0.8 mm rim over both, hardened spring steel.
 
   | radial, mm | nominal | worst case |
   |---|---:|---:|
@@ -204,7 +204,7 @@ About 102 mm might work with lugs only half as tall. The rings' ends would then 
 
   - At 30° the cage gets up to about 1,050 MPa. **A break slanted by 45° isn't covered:** 0.2 mm would be left, but the rim gets about 2,000 MPa and bends for good. Breaks from bending usually run square, the test has to show it.
   - **Two earlier versions were wrong.** With the ends 4.5 mm wide only 0.16 mm would have been missing in the worst case. And a rim 13 mm tall on a plate at one side would have bent open under the far ring.
-  - **The rim is open 41° to each side of the block's middle,** because the tabs move there. Up to about 32° of each ring's end lie outside it under load. I had written that the stress there is about a fifth. It isn't: up to about 400 MPa in the worst fall, but **about 800 with one ring already broken.** So the rim alone guarantees nothing there. The ends of the two rings have to be joined so firmly that a broken end can't swing out, with two pins each or a clip. **Not laid out, and part of the drawing.** The same joint holds a tab that breaks off.
+  - **The rim is open 41° to each side of the block's middle,** because the tabs move there. Up to about 32° of each ring's end lie outside it under load. I had written that the stress there is about a fifth. It isn't: up to about 400 MPa in the worst fall, but **about 800 with one ring already broken.** So the rim alone guarantees nothing there. The ends of the two rings have to be joined so firmly that a broken end can't swing out, with two pins each or a clip. **Not laid out, and the first thing to be drawn.** The same joint holds a tab that breaks off.
   - The rings practically don't touch the rim: they reach 46.8 at rest and less under load, the rim is at 46.85 or more. The lugs run outside it, about 2.1 mm tall each. **So it stays 107 mm.**
   - In depth it still ends at 22 mm: plate 4, rings 12.7, cage 1, disc 3, which leaves 1.3 mm of air in all. That is tight and has to be shown in the drawing.
   - **Still open:** the joined ends and small splinters. Splinters only show in the test.
@@ -259,11 +259,21 @@ Under 12 N: locked until repaired. The bench test with a sawn ring gives the rea
 | more than 10° | **one hit** |
 | lost power with the arm not hanging | **one hit,** as if it had been the worst |
 
-**N, the number of hits allowed: a quarter of what the worst bench set survives without a crack.** With the 20 drops planned that's **N = 5.** It's my proposal, the factor 4 is for the few samples. **If a crack shows before 20, N gets smaller by the same rule. Until the bench has run, N is 0:** no rings on a robot. The result goes into this table the same day:
+**N, the number of hits allowed: a quarter of what the worst bench set survives without a crack.** With the 20 drops planned that's **N = 5.** **The factor 4 is a guess,** because there are so few samples. If a crack shows before 20, N gets smaller by the same rule.
+- **A bigger factor, so a smaller N,** if the sets differ a lot, or if a ring breaks suddenly with no crack seen before. One set alone says nothing about how much they differ.
+- **A smaller factor** only if several sets last about equally long, and cracks grow slowly enough to be found between drops.
 
-| date | set | drops without a crack | N |
-|---|---|---:|---:|
-| | *not run yet* | | **0** |
+So write down for each set when the first crack showed and how it went on from there.
+
+**N = 0 until the bench has run, so no rings on a robot.**
+
+**Unknown history means replace.** If nobody can say how many hits a used pair has, because the count is lost or the pair comes from another robot or a drawer, both rings get replaced. No guessing.
+
+The result goes into this table the same day:
+
+| date | set | drops without a crack | first crack, how it grew | N |
+|---|---|---:|---|---:|
+| | *not run yet* | | | **0** |
 
 **Against a published spring guide** ([Handbook chapter at Victory Spring](https://victoryspring.ca/wp-content/uploads/2021/01/comprehensive-spring-design.pdf)), no maker asked:
 
@@ -389,7 +399,7 @@ What padding has to be squeezed to bring that down to a given force, if it pushe
 4. **One ring broken:** take the ring out, saw it through unloaded, put it back. Pull with the luggage scale as described below and note the figure. Turn the disc by hand through the whole range, both ways: **the pieces must stay in the channel and must not jam it.** Then one drop with 8.5 J, and turn it through again.
 5. **Both rings out:** first slowly to 110 N·m at the block, then one drop with 8.5 J. The block and the lugs have to hold.
 
-**On paper the cage keeps the pieces from stacking and jamming.** This test has to confirm it, also with a slanted cut and with a tab sawn off. If anything jams, the shape changes again.
+**On paper pieces cannot stack under the cage's rim, with the exceptions named above.** So this test also needs a cut slanted by 45°, one within 32° of a ring's end, and a tab sawn off. If anything jams, the shape changes again.
 
 **Price of the test pieces: no real one yet.** The table has guesses only. Nothing gets ordered before Cam has seen one, and no file goes to a shop before that exact file was measured.
 
