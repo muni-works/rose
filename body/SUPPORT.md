@@ -53,9 +53,10 @@ If nobody acts within 60 s, the motors go off anyway, also in a squat (audit). T
 **Direction, not drawn: a stiff bow over the head, like the handle of a bucket.**
 - **Hinged on a pin at each shoulder,** about 95 mm left and right of the middle. It swings front to back only. The line hangs from its top.
 - **Inside at least 340 mm wide, its top about 290 mm above the chest's skin.** Then the head keeps **57 mm** with the neck leaning 15.3 degrees, at both ends of the nod and at any swing of the bow up to 60 degrees. With the neck upright, 75 mm.
-- **It must not drop onto the head when the line is loose:** a light spring or elastic holds it up.
+- **With a loose line it must never touch the head, also after a drop.** A light spring or elastic holds it up. Its weight and that spring belong in the drawing.
+- **It gets a stop at 70 degrees of swing, to the front and back,** strong enough for a fall. In the falls with 0.3 m of slack it swung up to 55. By geometry the head keeps its distance up to 80. **Whether the bow meets the robot's own shoulders or arms past 50 degrees isn't checked.**
 - **Each pin alone carries 1,650 N.** A sideways pull adds about 650 N up on one pin and down on the other (by hand).
-- **The second strap never hangs from the bow or its pins** (audit). It gets two anchor points of its own on the chest, each good for 1,650 N alone, and only light ties that tear off hold it along the bow. **If the bow or a pin breaks, the second strap catches the robot but it can lie against the head.** Straps straight from the shoulders to the frame don't change that: at 20 degrees of tilt they touch the head too (by hand). So after a break the head counts as damaged.
+- **The second strap never hangs from the bow or its pins** (audit). It gets two anchor points of its own on the chest, each good for 1,650 N alone, and only light ties that tear off hold it along the bow. **Whenever the second strap catches the robot, it can lie against the head:** if the bow or a pin breaks, and also if the winch slips or the main line breaks, because the light ties tear then too. Straps straight from the shoulders to the frame don't change that: at 20 degrees of tilt they touch the head too (by hand). **So after every catch by the second strap the head counts as damaged, whatever broke** (audit).
 - **Simulated with a bow that is stiff sideways** (305 mm from pins to top, swings front to back, no weight of its own), no joint friction:
 
 | Start | Slack | Falls | Lowest knee | Highest pull | Highest on one pin | Bow swings | Touches the floor |
@@ -83,9 +84,12 @@ The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
 | Hands | on the floor in 4 |
 | Seat | at least 58 mm up |
 
-- **With the free strap the strap lies against the head** in many of them. With the bow it stays 57 mm away or more, up to 60 degrees of swing, and the bow swung 55 at most.
+- **With the free strap the strap lies against the head** in many of them, so that isn't allowed. With the bow it stays 57 mm away or more, up to 60 degrees of swing, and the bow swung 55 at most.
 - **The head counts as free to nod between its stops,** 20 down and 19 back, because its clutch slips on the robot (hart). 84 falls, with 50 mm, tight and with 0.3 m, repeated with a free head (1.25 kg on 0.26 N.m of friction, by hand from hart): it hits both stops, and the other figures stay the same to within a few mm. Whether the stops survive that is with gryp.
-- **Still only a dummy head, without a battery in it, until audit has read this and the real drops agree.**
+- **Which head may be on (audit):**
+  - **Dummy only, until the bow has passed its test.**
+  - After that a real head, **without a battery.**
+  - **A battery in it only after one more test:** the strap, with the highest force it can put on the head, doesn't press on the cells, and the head stays on. That force isn't known, the simulation doesn't have it.
 
 ### Test before the first walk
 **Not done. Until it's passed, no walk.** It is step 10 of the first tests below. It needs the written procedure and the yes from Cam and audit like every powered run.
@@ -225,7 +229,7 @@ Each step only after the one before has passed.
 8. **Powered squat at full speed,** loose strap, 0.3 m of slack, padded floor, dummy head, own written procedure.
 9. **Squat with the power cut at the end,** as the last step. Only after 6 to 8 have passed, several times each. Dummy head, own written procedure.
 10. **Drop test before the first walk,** above.
-11. Walking.
+11. **Walking: not allowed yet, even after the drop test has passed** (audit). Walking isn't simulated at all, only standing and a held step. It needs simulated falls out of real walking, or its own written procedure with limits.
 
 After every fall or drop into the strap: check pins, bow, strap and frame, and look for cracks in the hip arms. Replace the strap if its stretch has changed.
 
