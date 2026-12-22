@@ -469,7 +469,14 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] `shared/pad-check/pads.ts` with `--loon` on the current board, against KiCad 10.0.9's footprints
 
 **From rose**
-- [ ] **New place (2026-12-22): back wall, upper left, standing upright,** y 30 to 60, z 234 to 294, 1.5 mm to the skin. All plugs on the short edges or the side toward the middle. **They fit by area** (trial with KiCad's courtyards, no wiring, no board file). Wall side: J2 on the top edge, J1 on the bottom, J3 to J6 on the side toward the middle, then window, sounder and button in one column 11.5 mm from the other long edge, at 14.5, 28.5 and 41 mm from the top. Nothing overlaps, about half the side is left. Back: the small parts, about 30 % of the room there. **Two conditions:** the back may carry parts up to about 1.5 mm high (the SOT-23 chips are 1.45 at most), plus J1's solder pins, and that has to fit in rose's 2 mm behind the board. And sounder, button, light and fan and sensor plugs are assumed sizes (JST GH for the plugs) until the types are chosen
+- [ ] **New place (2026-12-22): back wall, upper left, standing upright,** y 30 to 60, z 234 to 294. **The parts fit by area** (trial with KiCad's courtyards, no wiring, no board file; rose agrees to the holes). Measured from the top edge:
+  - **Wall side:** J2 (nerv) on the top edge, J1 (5 V) on the bottom edge. Window, sounder and button in one column 11.5 mm from the long outer edge, at 14.5, 28.5 and 41 mm.
+  - **Back:** J3 to J6 (blowers, sensors) in one row, 0.5 to 7 mm from the edge toward the middle, at 7 to 43 mm. They point into the chest. Not on the edge itself: tray 1 is 2 mm away from 19 to 49 mm.
+  - The remaining flat parts, about 530 mm², go on both sides, where about 2,370 mm² are free.
+  - **rose's limits:** small parts on the back up to 1.5 mm high. Plugs there up to 10 mm behind the box and J1's pins up to 5 mm, both at least 9 mm from the outer edge. Along the outer edge, 8 mm wide: no pins, insulating sheet over the parts, a steel post runs behind it.
+  - **Cables:** nerv's goes about 12 mm straight up, then inward. 5 V goes at most 12 mm down, then outward; nothing may hang into the battery's opening.
+  - **Wall:** about 4 mm from the box to the wall's inside, wall 3 mm (assumed). Button and window have to bridge that.
+  - Sounder, button, light, and the small plugs (JST GH, straight up) are assumed sizes until the types are chosen
 - [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. If Cam picks chest A, rose plans it 33 mm deeper, which leaves about 4.4 mm spare behind the board (box sums, ±2 mm). The 8 mm stay. With the stop cable's board beside it, it moves 21 mm sideways, to y -53 to 7 and z 192 to 222. There it has 8 mm and 2 mm in reserve. Only 2 mm remain to the cable board's opening, so no plugs or wires on that side
 - [x] Two blowers, CBM-5015BF-035-293-22
 - [ ] On the bench, with the blower running at full and at low speed: cut the control wire, it must go to full speed. Then short it to ground and note what it does; a stop is accepted, nerv must notice it and the robot sit
