@@ -17,7 +17,7 @@ export type Reading = { value: string; ends: string; by: string; safe: boolean; 
 export type Status = "unsafe" | "open" | "safe";
 export type Row = { ref: string; value: string; ends: string; status: Status; why: string };
 export type Options = { high: string[]; low?: string[]; logic?: string[] };
-export type Report = { rows: Row[]; high: string[]; unused: string[]; total: number };
+export type Report = { rows: Row[]; high: string[]; unused: string[]; /** Parts on a high net that reach no logic net. */ noLogic: string[]; total: number };
 
 const GROUND = /^(?:[A-Z0-9]+_)?[APDS]?GND(?:_[A-Z0-9]+)?$|^VSS[A-Z]?$/i;
 /** Resistors up to this many ohms, or of unreadable value, pass the voltage on. A larger one is a bridge: the only thing between the two nets. */
@@ -64,6 +64,7 @@ export const check = (sch: Schematic, options: Options, readings: Record<string,
     for (const [a, b] of links) if (a && b && high.has(a) && !stops(b)) high.add(b);
   }
 
+  const noLogic: string[] = [];
   const rows = sch.components.flatMap((part): Row[] => {
     const pins = new Map<string, string[]>();
     for (const { number, name } of part.pins) {
@@ -72,6 +73,7 @@ export const check = (sch: Schematic, options: Options, readings: Record<string,
     }
     const side = (wanted: boolean) => [...pins].filter(([net]) => high.has(net) === wanted).map(([net, on]) => `${net} (${on.join(", ")})`).sort();
     const [from, to] = [side(true), side(false)];
+    if (from.length && !to.length) noLogic.push(part.ref);
     if (!from.length || !to.length) return [];
     const row = { ref: part.ref, value: part.value, ends: `${from.join(", ")} | ${to.join(", ")}` };
     const read = readings[part.ref];
@@ -80,8 +82,11 @@ export const check = (sch: Schematic, options: Options, readings: Record<string,
     if (!read.by || !read.why) return [{ ...row, status: "open", why: "the result on file lacks a name or a reason" }];
     return [{ ...row, status: read.safe === true ? "safe" : "unsafe", why: `${read.by}: ${read.why}` }];
   });
+  // A pin the netlist names but the part doesn't have can't be followed, so its part may be missing above.
+  const known = new Set(sch.components.flatMap((c) => c.pins.map((p) => `${c.ref}.${p.number}`)));
+  for (const [at, net] of netOf) if (!known.has(at) && !ground(net)) rows.push({ ref: at.split(".")[0], value: "", ends: `${net} (${at})`, status: "open", why: "the netlist names a pin this part doesn't have" });
   const listed = new Set(rows.map((r) => r.ref));
-  return { rows, high: [...high].sort(), unused: Object.keys(readings).filter((r) => !listed.has(r)), total: sch.components.length };
+  return { rows, high: [...high].sort(), unused: Object.keys(readings).filter((r) => !listed.has(r)), noLogic, total: sch.components.length };
 };
 
 const main = (argv: string[]) => {
@@ -112,6 +117,7 @@ const main = (argv: string[]) => {
     for (const s of ["unsafe", "open", "safe"] as const) for (const x of of(s)) console.log(`${s.toUpperCase().padEnd(7)}${x.ref.padEnd(6)}${x.value}\n${" ".repeat(13)}${x.ends}\n${" ".repeat(13)}${x.why}`);
     console.log(`\n${r.total} parts, ${r.rows.length} between high and logic nets: ${of("unsafe").length} unsafe, ${of("open").length} without a valid result, ${of("safe").length} safe`);
     console.log(`Counted as high (${r.high.length}): ${r.high.join(" ")}`);
+    if (r.noLogic.length) console.log(`On a high net, but on no logic net (${r.noLogic.length}): ${r.noLogic.join(" ")}`);
     if (r.unused.length) console.log(`Results for parts that are no longer listed: ${r.unused.join(" ")}`);
     console.log("Not covered: shorts between neighbouring tracks, pins or contacts, and what happens after the first logic net");
   }

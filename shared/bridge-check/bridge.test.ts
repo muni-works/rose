@@ -62,3 +62,11 @@ test("a result that says unsafe, or doesn't say, fails", () => {
   assert.equal(status({ safe: undefined }), "unsafe");
 });
 test("a result for a part that isn't a bridge any more is named", () => assert.deepEqual(check(one, { high: ["VIN"] }, { R12: good }).unused, ["R12"]));
+test("a part that reaches only ground or other high nets is named", () => {
+  assert.deepEqual(check(board(two("C1", "1u", "Device:C", "VIN", "GND"), two("R1", "1k", "Device:R", "SIG", "GND")), { high: ["VIN"] }).noLogic, ["C1"]);
+});
+test("a net that names a pin the part doesn't have stays open", () => {
+  const b = board(two("C1", "1u", "Device:C", "VIN", "GND"));
+  b.nets.VIN.push("J3.S1");
+  assert.deepEqual(check(b, { high: ["VIN"] }).rows.map((r) => [r.ref, r.status]), [["J3", "open"]]);
+});
