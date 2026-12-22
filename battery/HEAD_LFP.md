@@ -446,6 +446,7 @@ Every limit made for the old cells, from the library on main. **All new values a
                     | lying | 0.52 J, 26 mm | 0.42 J, 21 mm |
 
                   - **Upright a cover can do it, just. Lying down none can:** the fall has to be braked, or "nobody within reach" stays.
+                  - **Newer figures (rose, 2026-12-22, 105 simulated starts, still no upper bound, joint friction guessed): going down up to 27° forward, 20° back, 7° sideways; sitting still up to 20° forward; getting up up to 24° forward.** The table below is from the first 9 starts and was for the ribbed cover, it isn't worked out again.
                   - **How far the mini leans (rose, 2026-12-22, simulated from 9 random starts, floor sloping up to 3°, so not an upper bound):** and what the cover would need, 55 mm neck, heavy head, by hand:
 
                     | | lean | energy | give at 20 N |
@@ -464,7 +465,7 @@ Every limit made for the old cells, from the library on main. **All new values a
                     | step | what is done | pass |
                     |---|---|---|
                     | 1 and 2. material and ageing | for a cover that's no longer planned (Cam) | to be rewritten for the new shape |
-                    | **3. falling head** | dummy head with 0.54 Nm or the real one if heavier; ring out, motor uncoupled; let go from the highest point and from each stop; body upright, 23° forward, 20° back; 16 mm tip, at every spot where a finger gets in; 5 times each, new and aged, cold and warm | **peak over 40 N: fails. 20 N is what we want.** Every time |
+                    | **3. falling head** | dummy head with 0.54 Nm or the real one if heavier; ring out, motor uncoupled; let go from the highest point and from each stop; body upright, 30° forward, 25° back (rose's highest with some margin); 16 mm tip, at every spot where a finger gets in; 5 times each, new and aged, cold and warm | **peak over 40 N: fails. 20 N is what we want.** Every time |
                     | **4. near the axis** | 16 mm tip pushed in with 50 N (our own figure, audit agrees) in every position of the head, head turned too | never closer than 27 mm to the nod axis, nothing pulled in while it moves |
                     | **5. whole hand at the chest** | a block 40 mm thick (37 mm hand, 95th percentile, plus rounding; audit) and 100 mm wide (a guess), long enough to reach right through, in both chest gaps, head at each hard stop | it lies there without being pressed |
                     | **6. motor pushing** | clutch at its highest, then stuck, up to the limits in force by then | blow and pressing under 40 N everywhere, 20 N wanted |
