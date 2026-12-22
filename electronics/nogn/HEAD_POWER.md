@@ -274,6 +274,34 @@ The line carries up to 2 A at 5 to 20 V.
 6. This board draws under 4 mA and starts nothing for at least 1 s.
 7. At least 1 s passes between the pack opening and any reclose.
 
+### Power coming back
+
+**Rule (coordinator, 2026-12-22).** After any power loss, including the pack switching itself back on once it has cooled:
+
+1. The head boots with the neck motors off: no torque and no homing.
+2. It sends no motion until it gets a fresh command. A stored or repeated old command doesn't count.
+3. It reads the pack's fault bits first. If bit 10 (hot), 11 (sensor) or 12 (switched off for heat) is set, it stays in low power. This one is hart's proposal.
+
+**None of this is written yet.** It is all software. What the hardware does by itself:
+
+- This board has no neck motor drive and can't cut the motors' power. "Off" means it sends no enable command, and disables any motor it finds enabled.
+- Nothing here sends a CAN message until the module runs.
+- ESTOP reads as stop whenever the head is off or hasn't booted.
+- **Open:** the motors keep their power when the head loses its own. Whether they drop torque when commands stop, and what nerv does on ESTOP, is not confirmed.
+
+### When the pack warns it is hot
+
+hart's pack sets bit 10 with cells at 52 °C or its FETs at 70 °C. It cuts off after 20 s at 57 °C (FETs 80 °C). The head must:
+
+1. **At once:** drop the module to its lowest power mode, switch off what it can (cameras, speakers, Wi-Fi), and save state.
+2. **Bring the neck to rest,** then turn its motors off, before any shutdown.
+3. **Shut down cleanly** if the cells keep warming, and always before 57 °C. The 20 s at 57 °C is spare time, not part of the plan. The shutdown temperature needs a measured shutdown time. Start with 55 °C **[E]**.
+4. **On bit 11 (sensor missing or shorted):** skip step 1's wait and shut down now. The pack cuts off after 20 s with a shorted cell sensor, or 60 s with a missing one.
+
+If the 48 V feed is on, the head can keep running from it in low power. The pack may still switch off.
+
+### Charging against the head's load
+
 **What charging can and can't cover [C].** hart limits the pack's charging input to 1.8 A.
 
 - **On the 48 V feed,** `PACK_CHG` is about 12 V, so charging takes about 21 W. The head itself runs from `V12`, not through the pack.
