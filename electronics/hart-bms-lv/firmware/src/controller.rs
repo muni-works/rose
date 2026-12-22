@@ -45,6 +45,9 @@ const SLOW_GAP_MS: u32 = 1_000;
 /// With both FETs off the output has to be dead. This close to the stack's voltage it is not: a shorted discharge FET leaves
 /// only the charge FET's body diode in between. A head that was just switched off falls below it by itself.
 pub const OUTPUT_LIVE_MV: u16 = 1_500;
+/// A FET that only leaks can be pulled below that by the head. So no more current than this may leave the cells either. The
+/// board itself takes about 22 mA through the shunt.
+pub const OUTPUT_LEAK_MA: i32 = 100;
 /// Live for this long is a fault.
 pub const OUTPUT_LIVE_MS: u32 = 5_000;
 /// The reading counts from this many full rounds of measurements on: the first may have begun with the FETs closed.
@@ -384,6 +387,7 @@ impl BmsController {
     }
 
     /// A shorted discharge FET shows nowhere while the pack runs, and switches nothing off any more.
+    /// Looks at the voltage behind it and at the current through it.
     fn watch_output<B: I2cBus>(&mut self, now_ms: u32, bus: &mut B, r: &AfeReading) {
         if self.output_dead || !self.afe_ready {
             return;
@@ -401,7 +405,7 @@ impl BmsController {
         }
         if r.stack_mv <= OUTPUT_LIVE_MV {
             self.output_live_since = None; // a stack that reads nothing proves nothing, either way
-        } else if r.out_mv < r.stack_mv - OUTPUT_LIVE_MV {
+        } else if r.out_mv < r.stack_mv - OUTPUT_LIVE_MV && r.pack_ma > -OUTPUT_LEAK_MA {
             self.output_dead = true;
         } else if now_ms.wrapping_sub(*self.output_live_since.get_or_insert(now_ms)) >= OUTPUT_LIVE_MS {
             self.stop_for(StopReason::OutputLive);
