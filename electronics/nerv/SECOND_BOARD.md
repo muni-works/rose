@@ -45,25 +45,17 @@ Place (rose): upright, left of nerv, above the battery plug. **Both plugs on the
 
 **Decided (coordinator, audit's idea, nerv agrees): the panel's tap moves from `VIN` to `VIN_F`,** the pack's side of `Q1`. Where this page says otherwise below, this counts.
 - **Order on nerv: `F4`, a 100 V diode against a reversed pack, `R339` 4.7 ohm.**
-- **Voltage there:** the pack's, 58.1 V at most in a fault. About 56 V for a few ms after a sudden drop in current. 95 V for 20 us. -2.6 V for 0.1 ms. Pack reversed: -58 V lasting. The bus gets there only if `Q1` is shorted **and** the pack doesn't hold it.
+- **Hangs on `VIN_F`, see `electronics/BUS_VOLTAGE.md`.** Also: about -2.6 V for 0.1 ms when the pack switches off a short, and -58 V lasting with a reversed pack. **Two faults bring the motor side's voltage here:** brake board dead and `Q1` shorted. The pack doesn't hold it reliably (audit). So `Q1`'s test is required, see `FIRMWARE.md`.
 - **Also on `VIN_F`:** `F1`, `Q1`, `U1` with `D81`, `D111`, clamps (4 today, 14 in the next version), `C1` (twice in the next version), `F2` with port 5, `D50` (brake precharge), `R140` (pack too high). 0.2 A changes nothing for them. The surge at plug-in through 4.7 ohm is at most about 12 A for some microseconds.
 - **After unplugging the pack `VIN_F` falls faster than `VIN`:** `Q1` blocks, only `C1` hangs there. The emptying times below are for `VIN`.
 - **`F4`: Schurter UMT 250, 0.25 A, 3403.0160.24** (kore's last choice; audit was told 0.315 A, `3403.0161.24`, and has the last word). Derating curve, read by eye: about 84 % at 60 °C, 79 % at 70 °C, so 0.21 and 0.197 A. kore's 0.14 A fit with 29 % to spare at 70 °C; the limiter's 0.206 A doesn't fit for good at 70 °C. From Schurter's sheet: 125 V DC, breaks 100 A at 125 V DC, carries 1.25 times its rating for at least 60 min, opens within 120 s at 2 times and within 10 to 100 ms at 10 times. Drop at most 0.8 V at 0.25 A. Melts at 0.2 A2s (typical). Between 1.25 and 2 times there's no upper time, so kore plans a switch-off by heat.
   - Looked at too: Bel `0685F0250` opens within 5 s at 0.5 A and 0.2 s at 0.75 A, but only 63 V, and Bel advises at most 80 % of its rating, less than kore's 0.206 A.
 - **The 48 V reach the processor's own supply at the same moment as the panel.** For kore's start test the processor has to run within 0.4 s of it. *Bench.*
 
-- **Highest voltage on `VIN` (`F4`'s old tap, `F3` stays there):**
-
-  | From | Height | How long |
-  |---|---|---|
-  | Full pack; a fault in the pack | 50.4 V; up to 58.1 V | lasting |
-  | Braking, through the closed breaker | up to 57.6 V (brake, calculated) | up to seconds |
-  | nerv's breaker opens a dead short, next version | up to 86 V, limit 90 (nerv's simulation) | about 10 us. **Plan for 95 V, 20 us** |
-  | Plugging the pack in | under the clamps' 66 V, estimated | microseconds |
-  | Brake board dead while braking | 64 to 94 V (`D3`) | **no guaranteed end**, see below |
+- **Highest voltages, every net:** `electronics/BUS_VOLTAGE.md` (on main), the only place for them. `F3` hangs on `VIN`, the motor side, and needs at least 100 V DC.
 
 - **Emptying after the pack is switched off, ports off:** 27 V almost at once, below 15 V after about 1 s, below 5 V after about 4 s (60 uF through 20k). With tolerances plan **10 s**. Stop and the power button don't empty `VIN`.
-- **How long 64 to 94 V last with the brake board dead: no upper limit is guaranteed.** No hardware cuts it. It lasts as long as the motors return more than nerv itself uses on `VIN` (1.5 W at the lowest, estimated; **the head doesn't count,** brake 2026-12-22): single pushes or a fall, less than a second each by guess, again and again until the robot sits. If the drives really switch off at 60 V it's only a short spike, not tested. **Opening the input breaker doesn't help:** the body diodes of `Q2`/`Q3` still lead from the bus to `VIN`. **Plan `VIN` as lasting, up to 94 V.** Joint answer with brake: `BRAKE.md`, "Can the 94 V be ended at the source?".
+- **How long 64 to 94 V last with the brake board dead: no upper limit is guaranteed.** No hardware cuts it. It lasts as long as the motors return more than nerv itself uses on `VIN` (1.5 W at the lowest, estimated; **the head doesn't count,** brake 2026-12-22): single pushes or a fall, less than a second each by guess, again and again until the robot sits. If the drives really switch off at 60 V it's only a short spike, not tested. **Opening the input breaker doesn't help:** the body diodes of `Q2`/`Q3` still lead from the bus to `VIN`. **Plan `VIN` as lasting, up to 94 V, as long as nerv's clamps live.** Joint answer with brake: `BRAKE.md`, "Can the 94 V be ended at the source?".
 - **Fuse for the old tap on `VIN`, now only for `F3`:** it needs at least 100 V DC. Looked at:
   - Schurter UMF 250, 3405.0163.24: 0.5 A, 125 V DC, breaks 100 A or more, 0.042 A2s, 10.1 x 3 mm. **Chosen on paper** (audit). By its curve, typical: 3 s at 1 A, about 50 ms at 2 A, 15 ms at 3 A, 3 ms at 5 A. **Guaranteed only: 120 s at 1 A and 10 ms at 5 A.** So opening quickly at 2 A isn't guaranteed. There's no 0.315 A in this series.
   - Littelfuse 0451.500: 0.5 A, 125 V DC, 50 A. Melting 0.08 A2s by distributors. **Sheet not read** (Littelfuse refuses automated fetches), so the 5 s at 1 A aren't shown.

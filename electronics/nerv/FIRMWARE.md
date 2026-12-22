@@ -273,10 +273,16 @@ The metal frame is tied to pack minus **only on nerv**: 1.41 Mohm to minus, 0.94
 - **Fan chip watchdog:** switch on its continuous mode at every start and after every gap; it is off after power-up. Then the fan runs at full speed if nerv goes silent.
 - **Panel's 3.3 V:** read it every round on the third input of `0x48`. Below 3.0 V or above 3.6 V counts as panel lost.
 - Never add a pull-up to 5 V on the panel's side of `U57`.
-- **Temperatures** (rose, provisional; all four are settings): neck air 45 C arms down, 48 C sit; neck plate 65 C arms down, 70 C sit (**too late now:** hart allows the plate 65 C at most, also in a fault. *Proposed:* arms down at 60, sit at 63, readings of 58.7 and 61.7. rose has to say if normal running stays below), **so far a reading of 63.7 and 68.7 C,** because that sensor can read up to 1.3 C too low at 70 C (kore, calculated; coordinator). Sit 10 s after the limit. Use the ratio to the third input. A missing or shorted sensor counts as too hot.
+- **Temperatures** (rose, provisional; all four are settings): neck air 45 C arms down, 48 C sit; neck plate 65 C arms down, 70 C sit (**too late now:** hart allows the plate 65 C at most, also in a fault. *Proposed:* arms down at 60, sit at 63, readings of 58.7 and 61.7. rose accepts that the arms may then come down early now and then; final after the heated-box test), **so far a reading of 63.7 and 68.7 C,** because that sensor can read up to 1.3 C too low at 70 C (kore, calculated; coordinator). Sit 10 s after the limit. Use the ratio to the third input. A missing or shorted sensor counts as too hot.
 
 - **Panel's blowers** (kore, next board): after three failed restarts of one, switch that one off for good until the next start, and say so. **The same when both are lost: both off, panel stays on** (kore 2026-12-22), and the sit starts 10 s later as above. The fan chip's watchdog must not start them again: keep serving it.
 - **Panel's 5 V** comes from its own converter on the next board. If it fails, treat the panel as lost; the board's own 5 V stays. **The sit starts after the three missed answers, at the latest 2 s after the last good one** (coordinator), **and never waits for a temperature** (audit): without blowers the breaker heads for the 95 °C stop, and then the robot drops.
+
+### Gas from the head
+**Only for a head with a cell. Gas goes before "no contact means full speed"** (coordinator 2026-12-22, kore `00ce9480`, *not written, not drawn*). Once gas has stopped the blowers they stay off until a person unplugs and replugs the pack. The panel has a latch for it.
+- **nerv, on `SEAT1` = gas:** set the panel's gas output and switch both blower supplies off, repeated in every round. Then no full speed because of a silent head and no restarting of a lost blower. Sit down.
+- **Without firmware, *proposed*:** pin 6 of `J5` (today `ARM_STAT`, not used by the panel) carries nerv's gas latch directly. Low = gas, open = no gas, the pull-up is on the panel. **Next nerv board only:** today pin 6 is low whenever the robot is stopped, so the panel leaves it unconnected there. A broken wire reads as "no gas", so the service check has to include it: nerv sets its own latch, the panel must see the low. Gas while nerv has no 3.3 V isn't covered. nerv without supply: open. While nerv starts it may be low for a moment, so the panel only counts 20 ms or more.
+- **Service check:** set the panel's latch, take the signal and nerv's own switch-off away, both speeds must stay at 0.
 
 ## Brake signal missing while running
 Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s timer is only the backup. rose: a sit or hold returns about 0.02 J, but a caught fall with every joint braking up to **170 J at 750 W** (a ceiling, `body/power/POWER.md`). 1 J already needs 1.9 mF to stay below 60 V, so capacitors can't solve it. **What nerv does when the bus climbs: ["Which reaction in which case"](#which-reaction-in-which-case), row 6.** Less damping is wrong, it returns more.
@@ -435,12 +441,15 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 | Hip, knee | 300 | 5 | RS06 3.8, RS02 2.0 |
 | Ankle, both motors together | 268 | 6.7 | two RS00, 1.1 each |
 | Waist | 90 | 5 | by motor type |
-| Arms | 60 | *open* | by motor type |
+| Arms, J1 and J2 | 60 | 3 | by motor type. The other arm joints aren't in rose's model |
 | Crouch, row 8 | 300, each ankle motor 200 | 5 | as above |
 
 - **Before damping goes above 1.2 times the lowest values, count what it draws:** the old values (hip roll 12, hip pitch and knee 8) take up to 1.9 kW from the pack at 3 rad/s, more than the breaker allows. They're out.
 - **What nerv can give rose for 7b** (from the plan, nothing written): a new target to every leg motor every 5 ms, joint angles and speeds from the motors' answers, lean and turn rate from `U26`. No sensor in the feet. The stored path may have a few thousand points, they fit into the processor's own flash. The last valid targets and the phase of the step only if the head sends the phase along: *to be agreed with nogn*.
-- **Asked of rose:** rows 1, 2, 4b, 6 and 7b, each with the slow sit's path, **plus row 8 and 9 with a delay of 0.1 and 0.3 s.** From which lean on is it "too far"? How does nerv tell "feet side by side" from the joint angles alone?
+- **Asked of rose:** rows 1, 2, 4b, 6 and 7b, each with the slow sit's path, **plus row 8 and 9 with a delay of 0.1 and 0.3 s.**
+- **"Too far to be caught"** (rose, by hand, a parameter): lean + 0.24 s x turn rate, from the balanced stand. **Forward about 5°, backward about 11°.** Sideways no figure yet.
+- **"Feet side by side"** (rose, proposed, guesses until simulated), from hip, knee and ankle angles: feet less than 20 mm apart front to back, less than 5 mm in height, soles parallel within 3°. **And both ankles and knees carry torque,** otherwise a foot may hang in the air.
+- **Don't store any points of a sit yet:** the hip's end stop probably goes from 99 to 95° (rose, runs going).
 - **Checked by brake for returned energy, with the brake gone** (by hand, `BRAKE.md`): rows 1, 2, 3, 4, 5, 6 and 9 standing are fine on paper, **only if the damping stays on top all the time and no torque limit is lowered.** 3b is fine if every motor really goes limp. **Rows 4b, 7 and, until its motion exists, 7b go over 57 V, because the robot falls.** Row 8 isn't shown: 2 s is about seven times faster than the slow sit.
 - **Without commands** (rose asked): in our control mode a RobStride keeps its last target with its gains until `0x7028` runs out, 100 ms for us (30 ms for the neck's turn motor). Then it stops driving. So a restart within 50 ms is bridged, by the manual. *Bench tests 2 and 4.*
 - **The slow sit takes about 14 s, not 2.8.** Ending a walk and sitting is then about 20 s. That fits the 30 s for "sit finished" and the 60 s backup timer. **It doesn't fit yet:** the energy kept back for a low pack (it counts 2 s of sitting), and the breaker's own heat limit, if the sit starts at 80 °C.
@@ -453,7 +462,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 ### Is the robot really sitting? (hart, coordinator 2026-12-22, *proposed, not written*)
 Needed for: chest blowers dead, 48 V off 15 minutes after sitting down. **All of it, read by nerv without the main computer:**
 1. nerv's own sitting motion has reached its end.
-2. Hip, knee and ankle angles of both legs, from the motors, within 4° of rose's end pose (99, 124, 45°).
+2. Hip, knee and ankle angles of both legs, from the motors, within 4° of rose's end pose (hip 99, probably 95 soon, knee 124, ankle 45°).
 3. nerv's own tilt sensor: still, leaning as expected.
 4. For 10 s no joint has moved more than 1°, hardly any current in the legs.
 5. **Proof:** take the torque away slowly. Any joint moves more than 2°: torque back at once, not sitting.
@@ -834,7 +843,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 - [ ] **The other way round, plus on `VIN`, minus on `VIN_F`:** climbs and ends at "open" or above 1.5 V. Give it 30 s, capacitors charge first. Written down: ____
 - [ ] Near 0 both ways: `Q1` is shorted. **"Open" both ways: `Q1` or a joint is broken.** Either way: no power, board out.
 
-*The voltage ranges are proposed and still have to be checked on a good board.* **audit wants nerv's own start test in before free walking.** Its limit has to follow from the smallest current at that moment, because the diode's drop depends on it.
+*The voltage ranges are proposed and still have to be checked on a good board.* **nerv's own start test is a requirement** (coordinator), in before free walking (audit). Its limit has to follow from the smallest current at that moment, because the diode's drop depends on it.
 
 ## Bench tests before relying on any of this
 One plan, owned by nerv, with lymb, rose and gryp. In this order:
