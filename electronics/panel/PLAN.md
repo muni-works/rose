@@ -317,6 +317,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 - **Filter: gas counts after 27 to 67 ms,** wanted are 20 to 80. By hand with the capacitor 10 % off, another 15 % over temperature and 5 % for bias and age.
 - **The panel's own start:** the wire looks like gas for at most 55 ms. The reset chip holds "no gas" for at least 120 ms (its sheet gives that at 25 °C only).
 - **A dip in the 5 V doesn't clear the latch** as long as they stay above 3 V: the reset chip's limit is 2.87 to 2.99 V. Deeper: see the table above.
+- **A dip doesn't look like gas either.** The filter's capacitor goes to ground, and the limit moves with the 5 V. Calculated for dips of 1 ms to 1 s and worst parts, the input stays above the limit by at least 0.39 V at 4 V, 0.07 V at 3 V and 0.03 V at 2.87 V. That's thin at the bottom; multisim or the bench has to confirm it.
 - **Gas still there when the reset ends sets the latch.** A short pulse during the reset is lost; nerv repeats after 0.5 s.
 - **No extra hysteresis:** the latch remembers the first low, so chatter can only set it, never clear it. *For audit to judge.*
 - **A dead comparator that lets go of its output looks like gas:** blowers off, visible.
