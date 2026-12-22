@@ -21,7 +21,7 @@ Limits marked (d) come from a datasheet or an agreed circuit. The rest are our c
 | Insulation, 48 V to GND, body and each signal | 0, 5,000, 10,000, before cleaning | 100 V DC | 10 MΩ or more |
 | Wear | 5,000, 10,000 | microscope photos of every tip and pad | no base metal or nickel showing at 5,000 |
 | Opening order | 0, 10,000 | scope on SEAT1, SEAT2 and both 48 V pins; slow, then 10 turns as fast as a person can | SEAT opens first every time, 10 ms or more before the first 48 V pin (nerv needs 5 (d)) |
-| Dropouts | 0, 10,000 | 5 g sine, 10-500 Hz, 3 axes, 30 min each, 3 A on power and 0.2 mA on SEAT | no gap over 0.1 ms (nerv's filter is 0.3 (d)) |
+| Dropouts | 0, 10,000 | light dummy head (the real one breaks the shear pins at 3 g), 5 g sine, 10-500 Hz, 3 axes, 30 min each, 3 A on power and 0.2 mA on SEAT | no gap over 0.1 ms (nerv's filter is 0.3 (d)) |
 | Bounce while the neck moves | 0, 10,000 | full tilt and yaw at top speed, stopping hard at each end, 2.6 kg on the head side, 30 min, 3 A on power and 0.2 mA on SEAT | no gap over 0.1 ms on any pin |
 | Hot run | 0, 10,000 | chuk held at its real temperature, 70 °C until someone measures it, 3 A for 4 h, then again through one 48 V and one GND pin | no pin above 100 °C; resistance still under 40 mΩ |
 
@@ -57,6 +57,8 @@ A printed holder takes the pins, a plated board stands in for the head's pads, a
 | **Total** | | | **about $210** | $64 listed, of which $29 read from the seller's page |
 | Optional: ENIG pad board | 1 order | $20 | $20 | estimate |
 
+- **Gold edge fingers can probably stand in for the pads.** PCBWay plates them in hard gold, up to 50 µin, near the board edge and up to 40 mm long. The pin would slide 14.5 mm in a straight line instead of an arc, and the opening order isn't tested. No published price, so it still needs a quote. JLCPCB doesn't do hard gold fingers.
+- **The pad board isn't drawn yet.** Nothing made with vcad goes out until its shape fault is cleared (coordinator, 2026-12-22).
 - **Hard gold:** JLCPCB doesn't offer it. PCBWay lists it, but gives the price only in its order system. I found no published price for a small order.
 - **Digi-Key and StepperOnline block automated reading,** so someone has to check those three prices by hand.
 - **It answers:** resistance, wear, heating, opening order.

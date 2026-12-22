@@ -96,27 +96,31 @@
 [let housing [difference slot [union [union [ring 27.0 29.5 [- TOP 0.5] -31.0] [ring 27.0 33.0 -31.4 -30.9]] [ring 31.0 33.0 -31.2 -13.0]]]]
 [let bearings [union [ring 25.0 31.0 -31.0 -25.0] [ring 25.0 31.0 -19.0 -13.0]]]
 [let PLUG_A 225.0]
-[let tube [yaw [difference [rotate 0 0 PLUG_A [box 10.0 -7.5 -13.0 40.0 7.5 -1.0]] [union [ring 23.4 25.0 -31.0 -1.0] [cyl 25.0 -1.0 2.0]]]]]  ; bolted to the EL05's back, 4x M3; window for its plug
-[let post [yaw [union [union [cyl 25.0 2.0 5.0] [box -13.0 -29.5 2.0 1.0 0.0 5.0]]          ; shear pins at z 2
-  [union [difference [translate 0 0 AX [rotate 90 0 0 [cyl 18.5 20.0 40.0]]] [union [box -13.0 -29.5 2.0 1.0 -25.5 AX] [translate 0 0 AX [rotate 90 0 0 [cyl 28.5 25.5 29.5]]]]]
-         [union [union [union [box -8.0 21.0 4.0 6.0 24.0 32.0] [box -8.0 21.0 29.0 6.0 27.6 32.0]] [box -13.0 25.6 29.0 1.0 27.6 AX]] [translate 0 0 AX [rotate 90 0 0 [union [cyl 24.0 -27.6 -25.6] [cyl 5.0 -33.5 -27.6]]]]]]]]]
-;; Head: arm on the output (-y), arm with a 6800 bearing (10 x 19 x 5) on the post's stub (+y), feet on the skull's bottom plate
+[let tube [yaw [difference [rotate 0 0 PLUG_A [box 10.0 -7.5 -13.0 40.0 7.5 -1.0]] [union [ring 23.4 25.0 -31.0 -1.0] [union [cyl 25.0 -1.0 2.0] [ring 23.0 25.0 1.5 7.0]]]]]]  ; bolted to the EL05's back, 4x M3; window for its plug
 [let on-axis [fn [s] [translate 0 0 AX [rotate 90 0 0 s]]]]
+; Brake rim: r 36 from 3 deg below to 83 deg above straight ahead, so the head-side jaw stays on it from -20 to 45
+[let half-y [fn [a s] [intersection [rotate 0 0 a [box -60.0 0.0 0.0 60.0 60.0 60.0]] s]]]
+[let rim [on-axis [half-y -3.0 [half-y -97.0 [ring 28.0 36.0 25.5 29.5]]]]]
+[let post [yaw [union rim [union [union [cyl 22.9 2.1 10.0] [box -13.0 -29.5 7.2 1.0 0.0 10.0]]   ; sits in the tube's cup, held by 6 radial shear pins at z 4.5
+  [union [difference [translate 0 0 AX [rotate 90 0 0 [cyl 18.5 20.0 40.0]]] [union [box -13.0 -29.5 7.2 1.0 -25.5 AX] [translate 0 0 AX [rotate 90 0 0 [cyl 28.5 25.5 29.5]]]]]
+         [union [union [union [box -8.0 19.0 9.0 4.0 22.0 32.0] [box -8.0 19.0 29.0 4.0 27.6 32.0]] [box -13.0 25.6 29.0 1.0 27.6 AX]] [translate 0 0 AX [rotate 90 0 0 [union [cyl 24.0 -27.6 -25.6] [cyl 5.0 -33.5 -27.6]]]]]]]]]]
+;; Head: arm on the output (-y), arm with a 6800 bearing (10 x 19 x 5) on the post's stub (+y), feet on the skull's bottom plate
 [let foot [fn [y0 y1] [box -14.0 y0 48.5 14.0 y1 51.5]]]
 [let arms [head-pose [union
   [union [on-axis [cyl 17.0 26.5 34.5]] [union [box -11.0 -34.5 48.5 11.0 -30.5 AX] [foot -47.0 -30.5]]]
   [union [on-axis [union [intersection [box -30.0 -14.5 -50.0 30.0 30.0 0.0] [cyl 24.0 -36.0 -33.7]] [ring 9.5 11.5 -33.8 -28.0]]] [union [box -11.0 33.7 48.5 11.0 36.0 AX] [foot 33.7 47.0]]]]]]
 [let idler [yaw [on-axis [ring 5.0 9.5 -33.2 -28.2]]]]
 [let springs [yaw [on-axis [union [ring 15.0 17.0 -33.5 -27.8] [ring 21.0 23.0 -33.5 -27.8]]]]]
-;; Space kept for a power-off brake: turns with the head and squeezes the rim of the post's -y plate, up and forward of the motor
-[let brake [head-pose [box 25.0 -45.0 80.0 48.0 -34.7 104.0]]]
+;; Space kept for a power-off brake: turns with the head and its jaw squeezes the post's rim, up and forward of the motor
+[let brake [head-pose [difference [on-axis [union [cyl 37.0 25.0 30.0] [cyl 29.5 20.0 30.0]]] [box 12.0 -45.0 82.0 35.0 -21.5 106.0]]]]
 ;; Motor plugs, XT30(2+2)-F, 7.5 x 13.2. EL05: may reach r 33 at most, wires included. RS00: forward, 10 deg up
 [let yaw-plug [yaw [rotate 0 0 PLUG_A [box 23.1 -6.6 -12.4 32.8 6.6 -4.9]]]]
 [let tilt-plug [yaw [translate 0 0 AX [rotate 0 -10.0 0 [box 28.6 15.5 -6.6 44.0 23.0 6.6]]]]]
-; The +y leg stays inside r 25 below z 29, because the wires swing past it
+; The +y leg stays inside r 23.5 below z 29, because the wires swing past it
 ;; Wires to the head: a bundle of 6 mm from the slot (fixed) to a clamp on the post (turns), then round the back of the RS00
 [let wire1 [fn [i] [let t [/ [* 1.0 i] 15.0]]
   [let a [* D2R [mix t WIRE_A WIRE_A [+ 135.0 YAW] [+ 135.0 YAW]]]]
-  [translate [* 28.5 [cos a]] [* 28.5 [sin a]] [mix t -9.5 8.0 18.0 36.0] [cylinder 3.0 5.0]]]]
+  [let c [/ t 0.55]] [let r [- 28.6 [* 2.2 [if [> t 0.55] 1.0 [* c [* c c]]]]]]
+  [translate [* r [cos a]] [* r [sin a]] [mix t -9.5 8.0 18.0 33.0] [cylinder 3.0 5.0]]]]
 [let harness [fold [wire1 0] [fn [a i] [union a [wire1 i]]] [range 1 16]]]
 [let tilt-wires [yaw [on-axis [intersection [box -40.0 -23.0 -20.0 -18.0 28.0 -12.0] [ring 29.0 35.0 -24.0 -12.0]]]]]

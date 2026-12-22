@@ -1,6 +1,7 @@
 // Clash sweep and picture for neck_options.loon. Needs VCAD, and CLASH for the sweep.
 //   node neck_options.mjs sweep <option> [tilts] [yaws] [pack 0|1]
 //   node neck_options.mjs picture [out.png]
+//   node neck_options.mjs parts [out.png]   brackets of options 1 and 2, seen without the skull
 import { execFile } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -37,6 +38,17 @@ if (mode === 'sweep') {
   for (const [k, v] of bad) { const w = v.reduce((a, b) => b[2] > a[2] ? b : a); console.log(`CLASH ${k}: ${v.length} poses, tilt ${[...new Set(v.map(x => x[0]))].sort((a, b) => a - b)}; worst ${w[2]} mm3 at tilt ${w[0]} yaw ${w[1]}, ${JSON.stringify(w[3])} to ${JSON.stringify(w[4])}`) }
   if (!bad.length) console.log('no clashes')
   process.exitCode = bad.length ? 1 : 0
+} else if (mode === 'parts') {
+  const show = [['housing', 'steel'], ['bearings', 'gold'], ['tube', 'blue'], ['post', 'blue'], ['arms', 'orange'], ['idler', 'gold'], ['springs', 'gold'], ['brake', 'red'], ['tilt-motor', 'dark'], ['yaw-motor', 'dark'], ['yaw-plug', 'yellow'], ['tilt-plug', 'yellow'], ['harness', 'yellow'], ['tilt-wires', 'yellow'], ['head-plate', 'steel']]
+  const mats = Object.entries({ steel: '0.55 0.57 0.6', gold: '0.85 0.65 0.2', blue: '0.2 0.4 0.75', orange: '0.9 0.45 0.12', red: '0.75 0.15 0.15', dark: '0.13 0.13 0.14', yellow: '0.9 0.8 0.15' }).map(([n, c]) => `[material "${n}" ${c} 0.1 0.5]`).join(' ')
+  const views = [[0, 0], [130, 0], [0, 45]]
+  await Promise.all(views.map(async ([turn, p], i) => {
+    const loon = join(dir, `b${i}.loon`), P = show.map(([n, c]) => [n, `[rotate 0 0 ${turn} ${n}]`, c])
+    writeFileSync(loon, set({ OPTION: 1, PITCH: p, PACK: 1 }) + mats + '\n' + asm(P))
+    const render = () => run(VCAD, ['render', loon, '--photoreal', '--samples', '6', '-o', join(dir, `b${i}.png`), '--camera', '35,25', '--size', '440x540'], [], 80000)
+    await render().catch(render)
+  }))
+  await run('ffmpeg', ['-loglevel', 'error', '-y', ...views.flatMap((_, i) => ['-i', join(dir, `b${i}.png`)]), '-filter_complex', 'hstack=inputs=3', '-frames:v', '1', rest[0] ?? join(here, 'neck_parts.png')])
 } else {
   // One small render per head, all with the same camera, light and wall, then tiled. Top row front, bottom row side.
   const views = [[0, 0, '0 today (can not be built)'], [1, 0, '1 open gap'], [1, 45, '1 open gap, 45 down'], [2, 0, '2 bellows'], [2, 45, '2 bellows, 45 down'], [3, 0, '3 wide collar'], [3, 45, '3 wide collar, 45 down']]
