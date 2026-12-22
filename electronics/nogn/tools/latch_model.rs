@@ -5,7 +5,7 @@
 const DT: f64 = 0.05; // s
 const ABSENT: f64 = 1.0; // a supply must be gone this long before its return counts
 const FAN_T: f64 = 45.0; // no fan edge for this long = stopped (never under 40 s with tolerance)
-const HOLD: f64 = 30.0; // latch memory without power (100 uF, 5 uA, 3.3 V to 1.8 V: 30 s)
+const HOLD: f64 = 18.0; // latch memory without power (100 uF, about 70 uF at 3 V, 5 uA, 3.1 V to 1.8 V)
 
 #[derive(Clone, Copy, Default, Debug)]
 struct In { v48: bool, pack: bool, hot: bool, low: bool, sdreq_n: bool, good: bool, fan_dead: bool, ack: bool }

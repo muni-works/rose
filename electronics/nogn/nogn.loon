@@ -524,6 +524,27 @@
 [r "R834" "60.4R 1%" "CANH" "CAN_SPLIT"]
 [r "R835" "60.4R 1%" "CAN_SPLIT" "CANL"]
 [c "C808" "4.7n" "CAN_SPLIT" "GND"]
+;; Latch supply LATCH_3V (SAFETY_LATCH.md): stays up when the converters are latched off. Two small regulators, joined by D22; either one is enough.
+;; U26 TPS7A4001 (SBVS162), 7-100 V, 105 V abs max, from CHUK_48V before the switch; R882/C886 filter the short spike. 1.173 x (1 + 205k/100k) = 3.58 V.
+;; FB divider 11.7 uA: TI wants 10 uA or more for stability with no load.
+[part "U26" "nxhat:TPS7A4001" "TPS7A4001DGNR" "Package_SO:HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.57x1.89mm"
+  #["8" "L48_IN" "5" "L48_IN" "4" "GND" "9" "GND" "1" "L48_OUT" "2" "L48_FB"]]
+[part "R882" "Device:R" "1k 1%" "Resistor_SMD:R_1206_3216Metric" #["1" "CHUK_48V" "2" "L48_IN"]]
+[cfp "C886" "1u 100V X7R" C1206 "L48_IN" "GND"]
+[r "R883" "205k 1%" "L48_OUT" "L48_FB"]
+[r "R884" "100k 1%" "L48_FB" "GND"]
+[cfp "C887" "10u 10V X7R" C0805 "L48_OUT" "GND"]
+;; U27 TPS70933 (SBVS186), 30 V, about 1 uA, from the pack. EN 1M/680k: 5.1 V at 12.6 V, 6.1 V at 15 V (max 6.5 V).
+[part "U27" "nxhat:TPS709" "TPS70933DBVR" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "VBAT" "2" "GND" "3" "LBAT_EN" "5" "LBAT_OUT"]]
+[r "R885" "1M 1%" "VBAT" "LBAT_EN"]
+[r "R886" "680k 1%" "LBAT_EN" "GND"]
+[cfp "C888" "1u 50V" C0603 "VBAT" "GND"]
+[cfp "C889" "2.2u 16V X7R" C0603 "LBAT_OUT" "GND"]
+;; D22 BAV70, silicon for low leakage: C890 has to hold the latch's memory with no supply. About 2.8-3.1 V after the diode.
+[part "D22" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "L48_OUT" "2" "LBAT_OUT" "3" "LATCH_3V"]]
+[cfp "C890" "100u 6.3V X5R" C1210 "LATCH_3V" "GND"]
+[c "C891" "100n" "LATCH_3V" "GND"]
 ;; ESTOP: the torso pulls ESTOP up (+3V3 / 10k on nerv); high = stop. The head holds it low to run: open contact,
 ;; unpowered head or a crashed module (GPIO00 low by its pull-down) all read as stop. NX3008NBK (SOT-23, 1=G 2=S 3=D,
 ;; 30 V, 400 mA, 2 kV ESD) is spec'd at Vgs=1.8 V (Rds(on) 2.0R typ / 2.8R max @ 10 mA).
@@ -1443,6 +1464,20 @@
 [EcadPlace "C884" -140.00 -45.00 0.0]
 [EcadPlace "C885" -152.00 -45.00 0.0]
 [EcadPlace "R873" -20.00 -60.00 0.0]
+[EcadPlace "U26" -32.00 -60.00 0.0]
+[EcadPlace "U27" -44.00 -60.00 0.0]
+[EcadPlace "D22" -56.00 -60.00 0.0]
+[EcadPlace "R882" -68.00 -60.00 0.0]
+[EcadPlace "R883" -80.00 -60.00 0.0]
+[EcadPlace "R884" -92.00 -60.00 0.0]
+[EcadPlace "R885" -104.00 -60.00 0.0]
+[EcadPlace "R886" -116.00 -60.00 0.0]
+[EcadPlace "C886" -128.00 -60.00 0.0]
+[EcadPlace "C887" -140.00 -60.00 0.0]
+[EcadPlace "C888" -152.00 -60.00 0.0]
+[EcadPlace "C889" -20.00 -75.00 0.0]
+[EcadPlace "C890" -32.00 -75.00 0.0]
+[EcadPlace "C891" -44.00 -75.00 0.0]
 [EcadPlace "R840" -26.00 -10.00 0.0]
 [EcadPlace "R841" -32.00 -10.00 0.0]
 [EcadPlace "R842" -38.00 -10.00 0.0]

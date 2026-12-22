@@ -11,7 +11,9 @@ When set, it turns off the module's switch, `U6`, `U7`, the charge switch and th
 - a small linear regulator straight from 48 V, under 1 mA and about 50 mW at most. The port gives 51.6 V steady, and 60 V is the design value. Its short peak isn't calculated yet: assume 100 V for a few µs. Candidate: TPS7A4001, 7 to 100 V, 105 V absolute maximum, 25 µA typical and 65 µA maximum (TI). It gets a series resistor and a capacitor in front.
 - a small regulator from the pack side (TPS709 family, 30 V, about 1 µA)
 
-A capacitor holds the latch for more than 1 s without power, so a bouncing contact can't clear it. 100 µF holds it for about 30 s at 5 µA, from 3.3 V down to 1.8 V **[C]**.
+A capacitor holds the latch for more than 1 s without power, so a bouncing contact can't clear it. 100 µF ceramic, about 70 µF at 3 V, holds it for about 18 s at 5 µA, from 3.1 V down to 1.8 V **[C]**.
+
+**Drawn:** `U26` TPS7A4001 from the 48 V input, in front of the switch, and `U27` TPS70933 from the pack, joined by `D22` into `LATCH_3V`, 2.8 to 3.1 V. Pin check still to come.
 
 If the regulator doesn't fit, the fallback is to leave the converter running. That needs its unloaded heat, and what happens if its FET shorts while the head is latched off.
 
@@ -43,6 +45,8 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 **Restart level:** below 57 °C. skul has to say how far.
 
 ## ESTOP
+
+**What it does on the robot (coordinator):** asserted, broken or silent all mean stop. nerv cuts the neck motors in hardware. On the limb ports nerv first lowers the robot with damping, and a separate timer on nerv then cuts them even if its firmware hangs. The physical E-stop button is separate.
 
 ESTOP is at "run" only while edges keep arriving from the module, and the board's own supply is good. It goes to stop 100 ms at most after the last edge, at every tolerance. So the typical time has to be about 70 ms, and the software has to toggle at least every 20 ms.
 
@@ -113,7 +117,7 @@ No stuck input keeps the head on at 60 °C, because the temperature cut is a sep
 **To confirm:**
 
 - The restart level is set to 50 °C in the model. skul has to confirm it.
-- The count of heat stops is lost after about 30 s with no supply at all. The pack's button also clears it, because a person pressed it.
+- The count of heat stops is lost after about 18 s with no supply at all. The pack's button also clears it, because a person pressed it.
 
 ## Report mode, and the way out
 
@@ -129,7 +133,7 @@ The software must never confirm by itself. The latch can't check that.
 **Limits:**
 
 - With a dead fan the module has 45 s to start and report. How long it takes to start isn't measured. So sending the report comes before anything else at start-up, and it is also saved, before the first shutdown and again at start.
-- Without a pack, about 30 s with no 48 V also clears it.
+- Without a pack, about 18 s with no 48 V also clears it.
 
 ## The sit time
 

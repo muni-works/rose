@@ -157,6 +157,12 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
   1. The 10-way's "plugged in" contact is low (tied to GND in the lead, pulled up on the board). Then a small wake current is allowed, about 20 mA through a resistor.
   2. Full charge only while the pack sends valid HDQ replies. If they stop, back to the wake current. If the 10-way is pulled, nothing.
 
+  3. No reply after 3 minutes: stop and report. Unplugging or cycling the source tries again.
+
+  The pack itself must refuse the wake current below a lowest cell voltage, which hart sets. Replies have to stay fresh the whole time it charges.
+
+  **The contact:** an open contact reads as missing, and the charge switch stays off while the board's logic has no supply or is in reset. The pull-up is 100 kΩ or more with a series resistor and a clamp, so pack voltage on the contact can't lift the supply.
+
   `tools/charge_model.rs` tests this with empty, sleeping and missing packs. The two earlier rules fail in it: battery voltage first, and reply first. The pack's behaviour is read from hart's design notes and hart still has to confirm it. Not drawn yet.
 - **With only the 4-way in,** the board must not charge. Its charge contact can be live if a FET in the pack has shorted, so the charge switch has to block reverse current. With only the 10-way in, the loose end carries pack voltage behind a 10 A fuse and needs a covered housing.
 - Not settled: Molex's hot ratings at 4, 8 and 10 circuits, the fit in the head, and the Micro-Fit's mated length.
@@ -226,6 +232,10 @@ TI gives the power limit only at 25 mV across the sense resistor: ±6 mV. I set 
 TI asks for at least 1.3 ×. FET limits are read off the chart by eye and rounded down. PSMN4R8-100YSE stays the preferred part if its chart is better.
 
 **Turn-off with the gate capacitor fitted:** TI's circuit (LM5069 figure 27) feeds the capacitor through a diode and empties it to ground through a small PNP transistor with a 1 kΩ base resistor. So it isn't on the turn-off path. Worst case about 3.3 µs: 1.2 µs to react, 1.6 µs to empty the FET's gate at TI's lowest 45 mA, and about 0.5 µs for the transistor's base current **[E]**. Connected directly, the capacitor would add about 1.8 µs. The diode, transistor and capacitor need 100 V ratings.
+
+**Without large capacitors at the input** it still starts cleanly **[C]**: a hard plug-in at 60 V with 2 m of cable (2 µH, a guess) peaks at 68 V at the switch. A 15 to 76 W step at 38 V dips to 36.0 V behind it. The under-voltage cut therefore has to sit below 35 V.
+
+**Clamp: two SMCJ51A in parallel, if they fit.** Each can take the spike alone, so one that fails open costs nothing. If only one fits, the build test must check it, and an open clamp later stays unnoticed.
 
 ### Where the FET goes
 
