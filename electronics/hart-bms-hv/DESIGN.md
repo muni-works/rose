@@ -45,6 +45,18 @@ Picked soldered busbars over thick-copper pours.
 
 Per rail (`B_FUSED` and `PACK_POS` each). A bar carries 48× the section of a 1 oz spine, costs about $1 a pair cut and tinned, and reflows on an open-mask land (or is hand-soldered after reflow).
 
+**Solved on the filled copper (2026-12-22, `./build.sh power`).** The table above is per 40 mm of spine. These are the real paths, lug to lug, copper only (20 °C):
+
+| `max` path | copper R | loss at 100 A / 250 A | worst neck (1 oz F.Cu) | A/mm² at 100 A / 250 A |
+|---|---|---|---|---|
+| `B_FUSED` (B+ lug → bar → CHG FETs) | 0.208 mΩ | 2.1 / 13.0 W | **4.8 mm**, the 1 mm gap between lug `J1` and `BB1` | 595 / 1488 |
+| `FET_MID` | 0.009 mΩ | 0.1 / 0.6 W | 49 mm | 58 / 145 |
+| `PACK_POS` (DSG FETs → bar → P+ lug) | 0.150 mΩ | 1.5 / 9.4 W | 11.4 mm, bar end to lug `J3` | 251 / 627 |
+| `B_NEG` (B− lug → shunts) | 0.204 mΩ | 2.0 / 12.8 W | **9.2 mm**, at lug `J5.1` | 311 / 776 |
+| `PACK_NEG` (shunts → P− lug) | 0.200 mΩ | 2.0 / 12.5 W | **9.4 mm**, at lug `J5.2` | 304 / 760 |
+
+The B−/P− return has no busbar and no vias to a second layer: all of it runs on 1 oz `F.Cu`. IPC-2221 asks for about 113 mm of 1 oz at 100 A for a 20 K rise, so the B+ lug gap and both return pours are under-sized. No net class sets a power width; the only class is Default, 0.09 mm. Solved on a 0.2 mm mesh; a 0.1 mm mesh moves the rail and return resistances by 6 % or less (`FET_MID` by 13 %) and the necks by about 1 %.
+
 **How it is laid out** (a ladder):
 - `BB1` (59 mm) runs along the top of the FET bank. `Q1..Q4` (CHG) sit under it, sources up, each on a `B_FUSED` finger pour that overlaps the bar land.
 - `BB2` (70 mm) runs along the bottom. `Q5..Q8` (DSG) sit over it, sources down, on `PACK_POS` fingers.
@@ -77,6 +89,7 @@ Run the checker with `./build.sh check [board.kicad_pcb] [PLANE_NET]` (defaults:
 Set `DRC_VERBOSE=1` to list islands and dangling ends (with how far each end misses).
 
 Still open before fab:
+0. **B+ lug gap and the B−/P− return copper are under-sized** (see "High-current copper"). Extend the bars onto the lug pads and give the return its own bar(s), then re-check with `./build.sh power`.
 1. **Busbar parts.** `BB1`/`BB2` need a drawing (2 × 4 mm C110, tinned, 59 / 70 mm) and a solder process (reflow on paste vs hand-solder). `HoleToHole` via pairs should be thinned (vcad router).
 2. **Kelvin sensing.** `R4` (SRP filter) ties to the `B_NEG` plane, not to the shunt pad, so the sense picks up plane drop. It needs a dedicated Kelvin trace from the `R2`/`R3` `B_NEG` pads.
 3. **`U5` footprint.** `ISO1042DWVR` is the 7.5 mm wide-body SOIC-8 (DWV), but the board uses `SOIC-8_5.3x5.3`. Swap it before fab.
