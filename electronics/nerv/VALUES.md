@@ -17,6 +17,14 @@
 | Voltage too high | **Arming blocked above 51.8 V (51.2-52.4 V). Head port off above 54.8 V (54.1-55.4 V)** (`U37`, `U38`) | Read on the pack side, so regen can't trigger it |
 | TVS | **SMBJ58A** (64.4 V min breakdown) | Doesn't conduct in the brake band. Check the clamp (93.6 V) against every 48 V part's abs max: TPS48111 100 V, INA228 85 V (**fails, needs a series R / zener on its VBUS pin**), LM5155 / TPS23881 TBD |
 
+## Battery lead and the breaker's voltage spike (mini, 2026-12-22, *proposed*)
+- **Pack lead plus panel plug plus the lead to `J1`: 1.0 uH at most in total.** Target at most 80 V at `VIN_F` when `Q2`/`Q3` open a dead short.
+- `D1` + `D79` (5.0SMDJ54CA) take part of the energy and `D72` (SMF58A) turns `Q2`/`Q3` partly on above that. By hand estimate one FET alone reaches 0.33-0.75 of its safe area from 85 °C; up to 0.90 if the clamps are twice as resistive as assumed. **multisim has to confirm it.**
+- The TPS48111's 60 V/us limit is met on VS (`R177`/`C183`) but not on CS+, CS- and ISCP. Question for TI is open.
+
+## Named exception: RS1 to U2 and U3 (coordinator 2026-12-22)
+Up to 10 mm for this one shunt only (9.2 mm and 7.2 mm today), because the breaker FETs, `J5` and the input copper take the space next to it. Conditions: a tight pair from the inner edges of the shunt's pads, no other current in those tracks, not beside a switching node, filter at the chip, and multisim shows no false trip in normal walking and the 5.4 us trip still holds.
+
 ## Rev A3: input shunt RS1 = 1 mΩ (Cam OK 2026-12-22)
 The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121L000FEA`** (1 mΩ ±1 %, 2512 4-terminal, same land, LCSC C4248455). The hot-swap and INA228 values were re-derived for it.
 

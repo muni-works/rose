@@ -3,6 +3,8 @@
 - New: a plug, diodes and precharge for a separate brake board; head supply on its own fuse, diode and second switch; neck motor port; arming blocked above about 51.8 V or without a healthy brake board; ports held about 200 ms through an MCU reset.
 - KiCad 10.0.9 on the placed board: 0 shorts, 0 overlaps, 436 parts all present. 6 starved thermals and 499+ unconnected remain, because nothing is routed. That the signals can be routed is **not shown yet**.
 - `J1`, `J15` and `J4` moved 10 mm with the battery edge. `H1`-`H4` and `J7` haven't moved, so klik still fits.
+- **2026-12-22, later:** two independent E-stop paths, edge arming, watchdog, backup timer, latch-off on every port, larger input clamps. 429 parts placed, 0 shorts, 0 overlaps, 32 starved thermals (KiCad 10.0.9, zones refilled). **Stop path awaits the audit's second read; do not order.**
+- Check before ordering: `F2` (no time constant in the sheet, about 4 A at 70 °C), PSMN5R5 and NX3008NBK sheets, F1's sheet, `D1`/`D79`/`D72` in simulation, bulk capacitor ESR.
 - Open: brake board not designed; F1's data sheet; second controller for a hung MCU has reserved space only.
 
 ---

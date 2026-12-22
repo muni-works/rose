@@ -19,10 +19,11 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 - **Aux I/O (`J4`):** JST GH-4 (`SM04B-GHS-TB`) on `B.Cu` (`+5V, GND, UART4_TX, UART4_RX`), oriented outward toward the board edge (low-profile height ~2.9 mm on back side, clear of chassis ribs; suitable for an external ELRS or telemetry receiver).
 - **SWD (`J6`):** Tag-Connect `TC2030-IDC-NL` on `F.Cu`, silkscreened `"TC2030 SWD (front)"`.
 - **Parallel `klik` v0.1 HAT stacking header (`J7`) & cable header (`J5`):**
-  - `J7`: Samtec `ESW-104-12-x-D` (2×4 2.54 mm THT vertical female, 11.05 mm body, 1.00 mm drill / 1.45 mm pad) on `F.Cu`, horizontal 4 columns (`+X`) × 2 rows (`+Y`), Pin 1 at `(73.50, 9.00)` mm. Wired 1:1 in parallel with `J5` (`PANEL` JST GH-8) so either a stacked `klik` HAT or a cabled panel works identically.
-  - **Cam-approved `klik` v0.1 pinout (`J5` Pins 1–8 / `J7` Pins 1–8):**
+  - `J7`: Samtec `ESW-104-12-x-D` (2×4 2.54 mm THT vertical female, 11.05 mm body, 1.00 mm drill / 1.45 mm pad) on `F.Cu`, horizontal 4 columns (`+X`) × 2 rows (`+Y`), Pin 1 at `(73.50, 9.00)` mm. Shares every panel signal with `J5` (JST GH-10) **except the stop contact**. **The real E-stop button goes on `J5` only; `J7` is an extra stop input, never the only one** (coordinator 2026-12-22). Silkscreen: `E-STOP HERE` at `J5`, `EXTRA STOP ONLY. NO HAT: SHUNT 1-2` at `J7`.
+  - `J5` pins: 1 STOP_NC, 2 STOP2_NC, 3 ARM_STAT, 4 BTN_PWR, 5 +5V, 6 SDA, 7 SCL, 8 PANEL_INT, 9 GND, 10 GND. Changed 2026-12-22 so a pinched cable can't short a stop contact closed.
+  - **Cam-approved `klik` v0.1 pinout (`J7` Pins 1–8):**
     1. `GND` (Pin 1)
-    2. `STOP_NC` (Pin 2) — **normally-closed fail-safe** (closed to `GND` = RUN; open/unplugged = STOP). Inverted via `Q7` (`2N7002`) + `R90` (`100k` pull-up to `+3V3`) → `STOP_PRE`. Bench shunt across Pins 1–2 (`SHUNT 1-2 / RUN w/o klik` in silkscreen) allows running `nerv` standalone without `klik`.
+    2. `STOP7_NC` (Pin 2, through `Q51`; the text below described the old shared circuit) — **normally-closed fail-safe** (closed to `GND` = RUN; open/unplugged = STOP). Inverted via `Q7` (`2N7002`) + `R90` (`100k` pull-up to `+3V3`) → `STOP_PRE`. Bench shunt across Pins 1–2 (`SHUNT 1-2 / RUN w/o klik` in silkscreen) allows running `nerv` standalone without `klik`.
     3. `BTN_PWR` (Pin 3) — passive bypass of `klik` MCU.
     4. `+5V` (Pin 4) — ~4.7 V after `D4`/`D5` Schottky OR-diode (~500 mA headroom from `LM5164`).
     5. `I2C_SDA` (Pin 5) — shared I²C bus (`R30` 2.2 kΩ pull-up on `nerv`; existing `nerv` addresses: `0x40` INA228, `0x50` 24AA02E48).

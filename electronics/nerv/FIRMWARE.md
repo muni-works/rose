@@ -10,7 +10,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 
 | # | Task | How | Limit |
 |---|---|---|---|
-| 1 | Stay stopped at power-up | The STOP latch (`U4`) powers up stopped. Pulse `STOP_PRE` low only on a deliberate arm command | Never hold `STOP_PRE` low |
+| 1 | Stay stopped at power-up | The STOP latch (`U4`) powers up stopped. Give `STOP_ARM` one low-to-high pulse, only on a deliberate arm command | It arms on the edge; idle low. An edge while `ARM_BLOCK` is high stops the robot |
 | 2 | Precharge the bus | `HS_INP_G` high, wait for VBUS48 (INA228) to come within 2 V of the pack, then `HS_INP` high | Give up after 100 ms and wait 10 s (*proposed*). `R10` takes about 49 W into a shorted bus |
 | 3 | Enable ports one at a time | `P1_ENM`-`P4_ENM`, watching `PORT_FLT` | At least 20 ms apart (*proposed*) |
 | 4 | Check port 5 is off before each enable | `P5_VS` must read near 0 V. If not, `Q15` has failed: latch a fault, don't enable | Every enable |
@@ -34,10 +34,41 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 | Port short | Limbs: off within about 1.6 us of crossing 39-50 A. Head 7-9.1 A, neck motors 6.1-7.9 A (TPS48111) | No |
 | Port overload | Limbs: off after about 0.48 s (at least 0.31 s) above about 20 A. Head and neck motors after about 0.22 s, at 3.7 A and 4.8 A | No |
 | Input overload | Off after about 0.69 s (at least 0.44 s) above about 32 A, instantly at 70-90 A | No |
-| E-stop | The latch cuts the hot-swap and the four limb ports. Port 5 (the head) stays on, so the brain survives a STOP. A stuck `STOP_PRE` can't override it | No |
+| E-stop | The latch cuts the hot-swap and the four limb ports. It also cuts port 6 (neck motors) directly. Port 5 (the head) stays on, so the brain survives a STOP. A stuck `STOP_ARM` can't re-arm it, during the press or after. A second contact opens the input breaker through its own transistor and sets the same latch | No |
+| Head asks for a stop, or its line opens | Neck motors off at once. Ports 1-4 stay on for the damped sink; a backup timer (about 10 s, `R172`, fitted by default) then sets the STOP latch | No |
+| No sign of life from the MCU for 71-142 ms | `U46` sets the STOP latch, opens the input breaker and resets the MCU. Everything stays off until a deliberate arm | No |
 | Low voltage | Hot-swap off at 26.4-28.2 V, logic off at 26.0-28.8 V. hart's 30.4 V trip is hardware too; its 36 V cutoff is firmware that isn't written yet | No |
 | Head not seated | `U33` holds port 5 off whatever the MCU asks | No |
 | MCU hangs with ports on | **MCU hang: the robot may fall.** Ports stay on. Motors stop on their own CAN timeout, and only if it was set (task 9b). RobStride's timeout stops the motor; it is not a damping mode | Yes, see gaps |
+
+**Every port and the input latch off after a trip** (coordinator 2026-12-22). Firmware may try again twice, then must stay off and report. Port 6 needs a fresh enable after any loss of head power, head stop or E-stop.
+
+## Stop path
+**The real E-stop button goes on `J5` only, with two separate normally closed contacts** (pins 1 and 9, 2 and 10). `J7` is an extra stop input, never the only one, and needs a shunt on 1-2 when no HAT is fitted. It has its own transistor, so it can't bypass `J5`.
+
+- **Refuse to arm unless `STOP_R1` and `STOP_R2` (PE4, PB7) both read low.** That means both `J5` contacts are present and closed.
+- **First arm after power-up needs a real press *(proposed)*:** both `STOP_R1` and `STOP_R2` must have been seen open, then closed again. This finds a jumper or pinched cable across a `J5` contact, which nothing else does. Arm only on a new edge after the release.
+- **`STOP_T1`/`STOP_T2` stay inputs except during the self-test.** Driven low with a shorted diode, they would hold one path closed.
+- **Self-test, every start, before motors may enable, one path at a time:** `STOP_T1` high with `STOP_T2` as input: `STOP_Q` must fall **and `VBUS48` must fall** (`STOP_Q` alone doesn't prove `Q6` or `D9`). Re-arm, then the same with `STOP_T2`. Also check that every port output fell.
+- **What the self-test misses:** the button, its cable, and whether contact 2 still opens the breaker directly (its latch half hides that). So besides the press at power-up, ask for one regularly, watching `STOP_R1` and `STOP_R2` separately, and test the direct half on the bench.
+- **Backup timer test:** at start, armed with the ports off and the head still asking for a stop, `STOP_Q` must fall by itself after about 10 s.
+- **Watchdog:** toggle `WD_KICK` from the control loop, never from a free-running timer output. After a trip its output stays low 140-280 ms, and the first kick must come within 71 ms of release or the board resets forever. If the latch is dead too, the breaker cut repeats in 140-280 ms pulses; that needs two failures plus a hang (accepted by the coordinator).
+- **Order blocker:** the stop path isn't approved until the audit has reread it and the bench test below has passed.
+
+## Neck motors (with gryp and nogn) *proposed*
+- Tilt torque: clamp every command to **1.5 N·m**, and write the drive's own limit (`0x700B`) to 1.5 and read it back. Off at 2.0 N·m for 50 ms, 3.0 N·m for 10 ms, or no replies.
+- `damper` (`0x702A`) read back as 0, `0x7028` read back as 2000, or don't enable.
+- E-stop: limp at once. Damping for up to 1.0 s only on a commanded stop, ending early after 200 ms below 0.1 rad/s.
+- **Broken neck:** if both `SEAT` lines open for 20 ms while port 5 is on, store "neck opened under power" in flash, report it and refuse to enable, also after a power cycle, until someone confirms the pins were checked. A head pulled off live gives the same fault on purpose. **Gap:** a neck that breaks with 48 V off isn't detected.
+
+## Head-off sink *proposed, not simulated; walking needs an overhead support until it is proven*
+- If the head goes silent (10 ms heartbeat, gone after 100 ms), nerv sends every leg and waist joint damping only: position gain 0, speed 0, extra torque 0, at 100 Hz. Then it opens the ports.
+- A stored sit is allowed only near the known standing pose and while the IMU shows the robot upright. Otherwise damping.
+- The E-stop still cuts everything at once.
+- Hand estimate: 1.3 s to sink at 8 N·m·s/rad per knee, 61 W peak and about 31 J into the brake. **Damping alone probably lets the robot topple**: an unheld robot goes from 2 to 30 degrees in about 0.8 s.
+
+## Brake channels
+Test each of the three at start and regularly while standing. A dead or stuck channel: no walking, controlled sit, and the status line names the channel. Cutting motor damping above 56 V is only an extra. Don't count on the RobStride drives limiting returned power.
 
 ## Pack limits (mini, 12S1P on a 30 A lead)
 From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measured. **Nothing in hardware enforces these**: nerv's own trips are at about 32 A after 0.44-0.69 s and 70-90 A at once.
@@ -73,7 +104,7 @@ All *proposed*; agreed in principle with torc 2026-12-22.
 - **RobStride** has no bus-current message. nerv limits it through the motor's own torque or current limit and counts it at that worst case.
 
 ## Arming checks (each start, each with its own reported reason)
-1. Pack side no higher than 51.8 V nominal (51.18-52.42 V). Hardware keeps the limb ports off above it; firmware reports why. `U38` does it in hardware by blocking the arm pulse; `HV_BLOCK` tells the firmware.
+1. Pack side no higher than 51.8 V nominal (51.18-52.42 V). Hardware keeps the limb ports off above it; firmware reports why. `U38` does it in hardware by making the arm edge a stop; `HV_BLOCK` tells the firmware.
 2. Brake board answers with its square wave, and each channel passes its self-test: current pulse right, and each of its two switches proven to block alone. Leave time between channels to recharge: a 100 us pulse takes about 4.4 V out of 1,000 uF.
 3. Each limb diode: with ports off and the brake bus charged, every limb output must read near 0 V (not shorted). With one port on at a time, a brake pulse must draw current through that port (not open).
 4. Every RobStride reads back its CAN timeout (task 9b).
@@ -108,4 +139,7 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
 6. **Unpowered motor on a live CAN bus,** and what voltage its CAN pins take.
 7. **Input capacitance** of each motor type.
 8. **XT30(2+2)** at 35 A for 0.3 s, repeated. **Reversed battery** at -50 V, current-limited.
-9. **Offset between `U42` and the battery plug's contacts** at 25 A.
+9. **E-stop:** press the button and time every port and `VBUS48` down to zero, hot and cold, then again with one part failed at a time (`Q7`, `Q6`, `Q50`, each half of `D80`, `D9`, each contact shorted).
+10. **MCU dead for 10 minutes** with ports on.
+11. **Dead short on `VBUS48`** with the full 1.0 uH battery lead: `VIN_F` at most 80 V, `Q2`/`Q3` unhurt.
+12. **Offset between `U42` and the battery plug's contacts** at 25 A.
