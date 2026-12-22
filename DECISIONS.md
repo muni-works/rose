@@ -130,5 +130,7 @@ On paper, nothing drawn for making. Details in `body/chest-plan/NARROW.md` in [#
 | Date | Decision | Who | Why |
 |---|---|---|---|
 | 2026-12-22 | **No ribbed soft cover at the neck.** The protection there gets redrawn | Cam | doesn't like the look |
-| 2026-12-22 | **Neck: direction B, flared, one smooth piece.** Not final: Cam then asked for "a more elegant neck", so its shape is still open | Cam | picked from skul's drawings |
+| 2026-12-22 | **Neck: direction B, flared, one smooth piece.** Best so far: the slim long curve with a 75 mm foot. Not confirmed as final. gryp may draw the inside of the lock on that basis, nothing gets made | Cam; drawing: Coordinator | picked from skul's drawings, then "a more elegant neck" |
+| 2026-12-22 | **Chin: 12 mm longer, underside straight and level.** The rest of the head's shell changes once more | Cam, via skul | "12, then let's make the next shell a bit more elegant" |
+| 2026-12-22 | **OPEN: gap between chin and neck.** At least 25 mm over the whole travel, or never more than 4. skul checks it once the shell's surface has settled | audit | in between, a finger can get squeezed |
 | 2026-12-22 | **Desk base: the flat 20 mm disc.** Replaces "much thinner than 56 mm" | Cam, via skul | chosen from skul's drawings: "2, with a more elegant neck" |
