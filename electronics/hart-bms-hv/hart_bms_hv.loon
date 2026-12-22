@@ -81,8 +81,9 @@
 ;; 1 / 4 = force (pack current), 2 / 3 = sense. The sense nets touch only the shunt terminals, and each
 ;; shunt has its own filter resistors, so AFE_SRP / AFE_SRN see the average of the fitted shunts.
 [let shunt [fn [ref val sp sn] [part ref "Device:R_Shunt" val "hart_bms_hv:R_2512_Kelvin" #["1" "B_NEG" "2" sp "3" sn "4" "PACK_NEG"]]]]
-[shunt "R2" "1mOhm 3W 1% (FIT pro+max)" "SH2_P" "SH2_N"]
-[shunt "R3" "1mOhm 3W 1% (FIT pro+max)" "SH3_P" "SH3_N"]
+[shunt "R2" "1mOhm 1% WSLF25121L000FEA (FIT pro+max)" "SH2_P" "SH2_N"]
+;; Vishay WSLF2512, under 2 nH by its sheet: more inductance reads as current, and the short trip would fire on a live plug-in.
+[shunt "R3" "1mOhm 1% WSLF25121L000FEA (FIT pro+max)" "SH3_P" "SH3_N"]
 [r "R4" "100" "SH2_P" "AFE_SRP"]
 [r "R5" "100" "SH2_N" "AFE_SRN"]
 [r "R57" "100 (FIT pro+max)" "SH3_P" "AFE_SRP"]
@@ -594,6 +595,10 @@
 ;; What each power net has to carry, checked on the filled board by `./build.sh fill`: net, amps, then the pads that
 ;; must be joined by copper wide enough for it (IPC-2221, 30 K).
 [let power-copper-oz #[1.0 2.0 2.0 1.0]]
+;; CAN bus side to pack side, mm: tracks, vias and pours on every layer (audit, 2026-12-22). 0.6 mm is IPC-2221's figure for
+;; bare outer copper at 51 to 100 V. `tools/hand_copper.rs --rules` turns this into a KiCad rule.
+[let bus-gap 1.4]
+[let bus-side #["CAN_H" "CAN_L" "CAN_SPLIT" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "+5V_ISO"]]
 [let power-nets #[
   #["+5V"      0.6 "L2.2" "Q17.2"]
   #["+5V_CAN"  0.4 "Q17.3" "U6.3"]
@@ -1006,10 +1011,10 @@
 [EcadPlace "Q17" 86.90 6.20 0.0] [EcadPlace "Q18" 86.90 9.70 0.0]
 [EcadPlace "R95" 83.95 8.00 0.0] [EcadPlace "R96" 83.95 9.00 0.0] [EcadPlace "C69" 83.95 10.00 0.0]
 [EcadPlace "R97" 85.40 12.10 0.0] [EcadPlace "C33" 85.40 13.20 0.0]
-[EcadPlace "C73" 102.00 1.60 0.0] [EcadPlace "C32" 103.00 4.10 0.0]
+[EcadPlace "C73" 102.00 1.60 0.0] [EcadPlace "C32" 102.00 4.15 90.0]
 [EcadPlace "C34" 101.20 12.65 0.0] [EcadPlace "C72" 101.20 13.68 0.0]
 ;; R136 / R137 / C91 right at J6 pin 4: static goes from U5 through C91 to that pin, short and wide.
-[EcadPlace "C91" 107.20 14.60 0.0] [EcadPlace "R136" 107.20 12.30 0.0] [EcadPlace "R137" 107.20 10.00 0.0]
+[EcadPlace "C91" 107.20 13.95 0.0] [EcadPlace "R136" 107.20 11.65 0.0] [EcadPlace "R137" 107.20 9.35 0.0]
 [EcadPlace "R98" 105.40 6.30 0.0] [EcadPlace "R53" 107.90 6.30 0.0] [EcadPlace "D24" 106.70 3.20 0.0]
 ;; R51 / R52 can get hot or burn open with pack voltage on one line: 1.4 mm between the two lines and to J6. Only C35 is closer.
 [EcadPlace "R51" 95.35 20.10 180.0] [EcadPlace "R52" 87.30 22.10 90.0] [EcadPlace "C35" 101.45 15.03 0.0]

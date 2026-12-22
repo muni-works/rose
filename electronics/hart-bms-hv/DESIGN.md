@@ -19,7 +19,7 @@ Target: one `110 x 66 mm` 4-layer PCB with soldered busbars serving both high-vo
 | Board copper, design target (not built or tested) | 60 A steady, 150 A peak | 100 A steady, 250 A peak |
 | Primary fuse (external bolt-down) | Littelfuse BF1 58 V `142.5631.6102` (100 A, M5, 1 kA @ 58 VDC) | Littelfuse BF1 58 V `142.5631.6122` (125 A, M5, 1 kA @ 58 VDC) |
 | High-side 100 V FET bank (`IPT015N10N5`, 1.5 mOhm TOLL; `Q5`, `Q6` IAUTN10S7N009, 0.9 mOhm) | **2+2 FIT** (`Q1,Q2` CHG + `Q5,Q6` DSG; `Q3,Q4,Q7,Q8` DNP) | **4+4 FIT** (`Q1..Q4` CHG + `Q5..Q8` DSG) |
-| Current shunt (Kelvin 2512, 3 W each) | **2x 1.0 mOhm parallel = 0.5 mOhm** (`R2,R3`): 0.9 W each at 60 A, 30 % of rating | Same parts: 2.5 W each at 100 A, 83 % of rating, for up to 1 s |
+| Current shunt (Vishay WSLF2512, 6 W each at 70 °C) | **2x 1.0 mOhm parallel = 0.5 mOhm** (`R2,R3`): 0.9 W each at 60 A, 15 % of rating | Same parts: 2.5 W each at 100 A, 42 % of rating, for up to 1 s |
 | External connector | Amass `AS150U` (2+4): `P+`, `P-`, `CAN_H`, `CAN_L`, `S3` First-Break Sense, `S4` CAN GND | Same `AS150U` (2+4) |
 
 ## Architecture (zero-compromise safety & robotics integration)

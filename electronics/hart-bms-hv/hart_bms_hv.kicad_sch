@@ -1193,7 +1193,7 @@
 					)
 				)
 			)
-			(property "Value" "1mOhm 3W 1% (FIT pro+max)"
+			(property "Value" "1mOhm 1% WSLF25121L000FEA (FIT pro+max)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -1325,7 +1325,7 @@
 					)
 				)
 			)
-			(property "Value" "1mOhm 3W 1% (FIT pro+max)"
+			(property "Value" "1mOhm 1% WSLF25121L000FEA (FIT pro+max)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -39442,7 +39442,7 @@
 				)
 			)
 		)
-		(property "Value" "1mOhm 3W 1% (FIT pro+max)"
+		(property "Value" "1mOhm 1% WSLF25121L000FEA (FIT pro+max)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -39496,7 +39496,7 @@
 				)
 			)
 		)
-		(property "Value" "1mOhm 3W 1% (FIT pro+max)"
+		(property "Value" "1mOhm 1% WSLF25121L000FEA (FIT pro+max)"
 			(at 0 -3.81 0)
 			(effects
 				(font

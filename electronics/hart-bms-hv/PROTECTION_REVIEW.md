@@ -261,7 +261,9 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 - The pack doesn't send data yet, so none of this is tested.
 
 **Message format, agreed with nogn (2026-12-22). The pack's side is in the firmware library, tested in simulation only.**
-- **Pack to head,** every 100 ms: 30 bytes, first byte `0xA9` (rose#165). Byte 26 is `state`, 27 the total count of shorts, 28 the coldest cell in °C (−128: a sensor is broken), 29 the checksum.
+- **Pack to head,** every 100 ms: 30 bytes, first byte **`0xAA`** (rose#179, merged; before that `0xA9`, rose#165). New: bits 4 to 7 of `state` are a count that goes up only after a fresh full scan by the pack chip, about every second message. nogn stops charging after ten equal counts.
+  - **The chip's ALERT pin does nothing.** The scan flag comes from its alarm register, read over I²C. The pin itself is off: we leave its setting (0x92FC) at TI's factory value 0x00, and the alarm output needs 0b10 there. On the board it goes only to `R28` (10 kΩ to +3.3 V) and GPIO4, which the firmware doesn't use for waking or anything else. Sleep is switched off. In shutdown the chip's regulator is off, so the 3.3 V, the processor and `R28` are dead too. By TI's manual (SLUUBY2B) and the netlist, not measured.
+  - Byte 26 is `state`, 27 the total count of shorts, 28 the coldest cell in °C (−128: a sensor is broken), 29 the checksum.
 
   | bit of `state` | meaning |
   |---|---|
@@ -269,6 +271,7 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
   | 1 | low cell, charging |
   | 2 | battery swap accepted, switching off |
   | 3 | can take over the head now: both FETs closed, no stop, not switching off (rose#165) |
+  | 4 to 7 | the count: one up after each fresh full scan (rose#179) |
 
   Bits 0 and 1 are never set while `stop` has `0x80` or a dead cell is reported.
 - **Head to pack,** 4 bytes: `0x5C`, command, counter, the same CRC-8. Command 1 is "battery swap", command 0 cancels it. The head sends only from 5 to 40 ms after a valid frame from the pack has ended, so the two never talk at once. Its 4 bytes take 4.2 ms at 9600 baud, so it starts by 30 ms. Without frames it sends nothing.
@@ -756,7 +759,7 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - **From 60 °C less current, but never under 20 A** while the robot isn't sitting. That still covers sitting down: at 20 A an empty pack gives about 660 W, and sitting needs up to about 500 W (rose), 650 with 30 % on top. It doesn't cover a stumble, so by then only sitting down from standing is allowed.
 - **Charging** only below 45 °C, again from 43 °C after at least 5 minutes. So not straight after a walk.
 - **A missing or stuck sensor counts as too hot.** Stuck: no change over 3 minutes of walking, or more than 8 K away from the other one (proposed).
-- The pack reports its lowest and highest cell temperature every 100 ms (0x310). No message, no walk. There is no HV firmware yet.
+- The pack reports its lowest and highest cell temperature every 100 ms (0x310), with a count that changes only after a fresh measurement (`battery/BMS.md`, section 6, proposed). No message or a count that stands still: no walk. There is no HV firmware yet.
 
 **Is 55 °C at the sensor low enough? By hand, yes.**
 
@@ -771,9 +774,14 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - Molicel's public P50B sheet cuts discharge off at 80 °C. Its 60 °C is for the surrounding air.
 - **After stopping:** the middle of the cell only gets cooler, the can and the sensor may still rise by 1 to 3 K. Finishing the step and sitting adds under 1 K.
 
-**Not every cell has a sensor.** The board has inputs for two on the cells (`J2` pins 14 and 15), for 12 cells. Proposed: put them where the bench test shows the two hottest places. The firmware also compares the resistance of every cell, because the same current heats the worst cell most: one more than 30 % above the middle of the others means no walk.
+**Not every cell has a sensor.** The board has inputs for two on the cells (`J2` pins 14 and 15), for 12 cells.
+- **Two are enough only if** both sit at the hottest places the bench test finds and the resistance check works (Coordinator, 2026-12-22).
+- **The resistance check:** the same current heats the worst cell most. The firmware compares every cell with the pack's own median at the same temperature. One more than 30 % above it, again in a repeated measurement, means no walk.
+- **Four would need a new part, so they aren't drawn.** The chip has two spare pins that can read sensors (28 and 32, both on `B_NEG` today), but `J2` is full. It would take a second small plug (4-pin JST GH, like `J6`, about 9.5 × 6.4 mm), two sensors and their wires.
 
-**Standing for an hour at 30 °C room, starting at 30 °C: not shown to stay under 45 °C.** By hand 36 to 47 °C, depending on the rail (45 to 60 °C), the air in the chest and the current while standing. Rose's figures for standing are missing; the rail's are for walking. A shiny foil on the rail's side would help. If it goes over 45 °C, the robot can't start a walk or charge.
+**Standing for an hour isn't possible: a full new pack lasts about 28 minutes** (rose, 2026-12-22: 370 W, 8 A; air in the chest 33 to 40 °C, rail 41 to 48 °C; calculated). Starting at 30 °C the pack ends at about 45 °C, starting at 45 °C at about 55 °C.
+- **Proposed rule:** nerv keeps working out the expected walking time while the robot stands. When it falls under 5 minutes, the robot says so and sits down. The 55 °C rule applies while standing too.
+- A foil towards the rail has to be an insulated film, stuck down all round.
 
 **Bench, first of all:** one full discharge at 11 A in the closed case at 30 °C, with an extra sensor in the middle of the pack and one on every cell for that run. Then 5 s at 30 A at the end, and 30 minutes of watching it after the stop.
 
@@ -1108,12 +1116,9 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
   Limits: 0.7 of the safe area and 90 V.
 
-  **Single exception to the 0.7 limit (Coordinator, 2026-12-22): 0.72 in one corner at 50 mΩ.**
-  - **Which corner:** 50 mΩ, 0.2 µH, the slowest filter, the highest trip and the weakest `Q12`, all at once.
-  - **Reason:** 0.7 is our own margin; the maker's limit is 1.0. Our agreed case is 68 to 70 mΩ.
-  - **Only if multisim's run of `d9dcd079` confirms it:** nothing above 0.72 at 50 mΩ, nothing above 0.7 at 68 to 70 mΩ, at most 90 V in every corner. Otherwise we look for more margin; the exception doesn't grow.
-  - **Before any short test, measure the pack's real resistance,** warm and fully charged, where it's lowest, with the leads and busbars as they will be used. **Under 60 mΩ: no short test,** recalculate with the measured value first. Under 50 mΩ the design doesn't hold as calculated.
-  - Everywhere else 0.7 stays.
+  **The 0.72 exception at 50 mΩ is no longer needed when warm** (grid with `R117` at 5.1 kΩ below). Cold, 50 mΩ still fails, and the Coordinator has to decide about that.
+
+  **Before any short test, measure the pack's real resistance,** warm and fully charged, where it's lowest, with the leads and busbars as they will be used. **Under 60 mΩ: no short test,** recalculate with the measured value first. Under 50 mΩ the design doesn't hold as calculated.
 - **Also changed:** `C90` is out. `R135` (47 kΩ) holds `Q36`'s base at 3.3 V: without it `D39`'s leakage lifts the base to 37 V in the simulation, 5 V allowed. `Q26` has to be onsemi's BSS123L, threshold 2.0 V at most (sheet Rev. 2, 1 mA, 25 °C; about 0.1 V more at −20 °C). Other makers go up to 2.8 V.
 - **Shown by multisim:** the latch holds without firmware and without 3.3 V, the reset clears it, steps on P+ do neither. **The new self-test fails on the old circuit (`f08bc721`), as the Coordinator asked:** `TRIP_LOW` stays at 0 V there.
 - **multisim's run of `d9dcd079` (rose `a0d430d3`): it meets the Coordinator's marks.** All at 85 °C: 0.2, 0.3 and 0.5 µH, `Q12` gain 20 and 100, `Q26` threshold 1.0 and 2.15 V, trip fast and slow. Cold isn't repeated, and the model isn't accurate to 0.01.
@@ -1123,7 +1128,17 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | share of the safe area | **0.71** (allowed 0.72) | 0.62 | 0.61 | 0.60 |
   | highest voltage on a FET (allowed 90 V) | 87.8 V | 85.2 V | 83.7 V | 83.3 V |
 
-- **Changed after that run: `R117` from 10 to 5.1 kΩ.** multisim's worst case at 50 mΩ falls to 0.68 and 87.7 V, so the exception wouldn't be needed any more. **It stays in force until the whole grid has been run again with 5.1 kΩ,** cold included. `R80` stays: with 1 kΩ it fails by far.
+- **Changed after that run: `R117` from 10 to 5.1 kΩ. multisim ran the whole grid again (`9ca51d1f`).** Limits: 0.7 of the safe area and 90 V.
+
+  | dead short, worst corner | 50 mΩ | 60 mΩ | 68 mΩ | 70 mΩ |
+  |---|---|---|---|---|
+  | 85 °C | 0.68, 87.7 V | 0.62, 85.1 V | 0.58, 83.6 V | 0.57, 83.2 V |
+  | −20 °C | **over 90 V in 6 of 24 corners, 92.7 V at most** | not run | passes | not run |
+
+  - **Warm, everything passes without an exception.**
+  - **Cold, 50 mΩ fails our 90 V limit.** The FETs are rated for 100 V. It happens only with the slow trip and `Q12` at a gain of 100, which is unlikely in the cold; at 20 it passes.
+  - A pack with 50 mΩ at −20 °C is unlikely too: cells get more resistance in the cold, and the public sheet's 6.5 mΩ (AC) a cell already makes 78 mΩ for twelve. **Not measured.** Open: a run with 60 mΩ at −20 °C, then the Coordinator's decision.
+  - `R80` stays: with 1 kΩ it fails by far.
 - **Gates after the self-test (multisim):** 8.7 V at the lowest, above 9 V after 7 ms. At −20 °C with a weak gate supply (50 µA, a guess) they stay at 8.4 V. That is enough: the makers specify the FETs down to 7 V (`Q5`/`Q6`, 1.02 instead of 0.88 mΩ at most) and 6 V (the others, 2.0 instead of 1.5 mΩ). **Lower limit before the robot may draw current: 7 V.**
 
 | step | how |
@@ -1175,6 +1190,11 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   **At 4 µs, slowest to fastest filter (`d9dcd079`):**
   - Live into 4.5 µF: 110 A at most. Live into 10 µF: 122 A without shunt inductance, **164 A with 2 nH per shunt, only about 30 A under the lowest trip.**
   - Limb short with nerv's new breaker and 55 A already flowing: 104 A, 132 A with 2 nH. Only nerv's port opens.
+  - **With `R117` at 5.1 kΩ, live into 10 µF:** 122 / 134 / 164 A at 0 / 1 / 2 nH. Extrapolated, about 3 nH would trip.
+
+  **So the shunt's inductance counts, and `R2`/`R3` are now a fixed part: Vishay WSLF25121L000FEA,** 1 mΩ ±1 %, 6 W at 70 °C, under 2 nH by its sheet ([30193](https://www.vishay.com/doc?30193)). Its drift of up to 170 ppm/°C is about 1 % over 60 K, so the lowest trip is about 193 A, not 195.
+  - **To do at the re-route:** the loop of the sense traces adds to those 2 nH, so they run as a tight pair straight from the sense pads. multisim is asked to run 3 nH, 2 for the part and 1 for the loop.
+  - **Open:** Vishay's recommended land differs from our four-pad footprint. Audit is asked to check it.
 
 - **The FET, IAUTN10S7N009, on `Q5` and `Q6`:** required, approved by the Coordinator (2026-12-22).
   - **Own footprint** with Infineon's land and paste (`lib/Q5_IAUTN10S7N009_pins.md`). KiCad's fits the pins and pads, but prints a third less solder under the tab (audit). The IPT015N10N5 stays on KiCad's: its tab is smaller, so the new land isn't for it. Not checked until we have Infineon's PG-HSOF-8 drawing.

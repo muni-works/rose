@@ -5,6 +5,7 @@
 // vias are there on purpose, so KiCad always reports them; one more, added by the router, must not hide among them.
 // With --rules: KiCad design rules that allow exactly the hand-laid vias in the keepouts, each by net and position, so that
 // KiCad's own DRC is clean and one more via still shows. KiCad 10.0.9 takes such a rule for vias, not for traces.
+// --rules also keeps the CAN bus side (`bus-side` and `bus-gap` in the loon) away from everything on the pack side, on every layer.
 // usage: hand_copper board.loon board.kicad_pcb [drc.tsv] | hand_copper --rules board.loon   exits 1 if anything is missing or not allowed
 use std::{collections::BTreeMap, env, fs, process::exit};
 
@@ -109,7 +110,19 @@ fn not_ours(loon: &str, pcb: &str, tsv: &str) -> (usize, Vec<String>) {
 fn rules(loon: &str) -> String {
     let near = |axis: &str, v: f64| format!("A.Position_{axis} > {:.3}mm && A.Position_{axis} < {:.3}mm", v - 0.01, v + 0.01);
     let one = |d: &Via| format!("(rule \"hand-laid via {} {} {}\"\n  (severity ignore)\n  (condition \"A.Type == 'Via' && A.NetName == '{}' && {} && {}\")\n  (constraint disallow via))\n", d.net, d.x, d.y, d.net, near("X", d.x), near("Y", d.y));
-    format!("(version 1)\n# Made from the loon by tools/hand_copper.rs --rules. Don't edit. Silences only keepouts, only for these vias.\n{}", declared(loon).0.iter().map(one).collect::<String>())
+    format!("(version 1)\n# Made from the loon by tools/hand_copper.rs --rules. Don't edit. Silences only keepouts, only for these vias.\n{}{}", declared(loon).0.iter().map(one).collect::<String>(), bus_rule(loon))
+}
+
+/// `[let bus-gap 1.4]` and `[let bus-side #["CAN_H" ...]]`: at least that gap between those nets and all others. Two pads of one
+/// part are left out: the part sets their distance.
+fn bus_rule(loon: &str) -> String {
+    let after = |head: &str| loon.split_once(head).map(|(_, r)| tokens(r.split(']').next().unwrap_or("")));
+    let (Some(gap), Some(nets)) = (after("\n[let bus-gap "), after("\n[let bus-side ")) else { return String::new() };
+    let gap: f64 = gap[0].trim_start_matches('#').parse().expect("bus-gap: a number in mm");
+    let nets: Vec<&String> = nets.iter().filter(|n| *n != "#").collect();
+    assert!(!nets.is_empty(), "bus-side: no nets");
+    let side = |i: &str, op: &str, join: &str| nets.iter().map(|n| format!("{i}.NetName {op} '{n}'")).collect::<Vec<_>>().join(join);
+    format!("(rule \"bus side to pack side\"\n  (condition \"({}) && {} && B.NetName != '' && !(A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent)\")\n  (constraint clearance (min {gap}mm)))\n", side("A", "==", " || "), side("B", "!=", " && "))
 }
 
 fn main() {
@@ -177,6 +190,15 @@ mod tests {
         let r = rules(LOON);
         assert_eq!(r.matches("(rule ").count(), 1, "comments don't count");
         assert!(r.contains("A.NetName == 'M' && A.Position_X > 0.990mm && A.Position_X < 1.010mm && A.Position_Y > 1.990mm && A.Position_Y < 2.010mm"));
+        assert_eq!(r.matches('(').count(), r.matches(')').count());
+        assert!(!r.contains("clearance"), "no bus side in this loon");
+    }
+
+    #[test]
+    fn bus_side_keeps_its_gap() {
+        let r = rules("\n[let bus-gap 1.4]\n[let bus-side #[\"H\" \"L\"]]\n");
+        assert!(r.contains("(A.NetName == 'H' || A.NetName == 'L') && B.NetName != 'H' && B.NetName != 'L' && "), "{r}");
+        assert!(r.contains("(constraint clearance (min 1.4mm))"));
         assert_eq!(r.matches('(').count(), r.matches(')').count());
     }
 }

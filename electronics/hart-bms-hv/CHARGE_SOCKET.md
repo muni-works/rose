@@ -1,8 +1,8 @@
 # Charge socket for the mini: proposal
 
-2026-12-22, hart. **Paper only: no parts ordered, nobody contacted, nothing in the Loon.** Needs answers from rose and nerv, then the Coordinator and Cam decide.
+2026-12-22, hart. **Paper only: no parts ordered, nobody contacted, nothing in the Loon.** The Coordinator prefers the magnetic socket with its own switch board, "but not at any price". rose and nerv have answered; the Coordinator and Cam decide. Nothing gets drawn before that.
 
-**Recommendation: a magnetic charge socket of its own in the chest (Rosenberger RoPD, 60 V DC, 30 A, 2,500 matings), with its own switch board behind it.** The pack's plug stays the second way, for charging outside the robot. **It doesn't fit rose's space yet:** it needs a round 27 mm, and the space is 20 mm wide.
+**Recommendation: a magnetic charge socket of its own in the chest (Rosenberger RoPD, 60 V DC, 30 A, 2,500 matings), with its own switch board behind it.** The pack's plug stays the second way, for charging outside the robot. **It has a place on paper** (rose), if Cam picks chest A.
 
 ## Why not just the pack's plug
 
@@ -55,23 +55,45 @@ charger ── lead ── socket ── fuse ── switch board ── P+ / P�
 
 ## Where
 
-- **Chest front, low, on the robot's left** (rose): 20 × 28 mm, 26 mm deep, if Cam picks chest A.
-- **Needed: at least 28 × 28 mm for the socket,** a little more for its panel, and about 30 mm deep with wires. The switch board can sit elsewhere, close by: guess 25 × 35 mm.
-- If the chest can't give that, the front of the pelvis. A smaller connector with 60 V, 5 A and 2,500 matings hasn't been found.
+- **Chest front, just below nerv's board, from the middle to 28 mm left, 92 to 120 mm up** (rose): 28 × 28 mm, 30 mm deep, if Cam picks chest A. The pelvis has no room.
+- **The switch board has no place yet.** 25 × 35 mm doesn't fit. Proposed: long and narrow, in the lead, about 16 × 55 × 8 mm (a guess, nothing drawn).
+- **The charge wires join in the pack's lead,** on the robot's side of the pack plug and not on nerv, so the pack can still be swapped. With their own fuse at that point.
 - Not near nerv's or the motors' angle sensors, because of the magnets.
+
+## What can go wrong at the contacts
+
+| | robot's socket, unplugged | contacts mated or the lead's own end |
+|---|---|---|
+| **Coin** | nothing: the switch is open and blocks both ways | on the lead's end it must not switch the charger on. So the signal loop is an ID resistor inside a narrow range, not a plain wire: a coin is a short and counts as "no robot" |
+| **Wet finger** | no voltage | the same: the lead's end is dead until it recognises a robot |
+| **Steel dust** | the magnets collect it, but nothing is live | **the real risk:** it can bridge live contacts while mated. Fuse, the charger's current limit, a cap, wiping, and a temperature sensor at the socket. Test with iron powder |
+
+**Does the switch stay off until the charger is recognised? Yes.** For at least 0.5 s all of this has to hold: ID resistor in range, 45 to 51 V, right polarity, motors blocked.
+
+**Pulled off while charging:**
+- Normal is 5 A, and the electronics should cut off at about 8 A. The socket's 30 A never flow in our use.
+- The sheet forbids unmating live. It doesn't say whether the signal pins open before the power pins. **If they don't, every pull at 5 A makes a small arc** and wears the contacts. Ask the maker, and measure it.
+- At 30 A an arc at 50 V would damage the contacts. Only a fault could get there, and the electronics and the fuse have to stop it first.
+
+**Charger plugged in while the robot is armed:** it must not drop. Proposed: no new walk, the robot sits down, then the motors are blocked, and only then the switch closes. A person has to arm it again after unplugging.
+
+## If the width can't be found: a narrower plug
+
+**LEMO 2B, `EGG.2B.304`** ([sheet](https://www.lemo.com/pdf/EGG.2B.304.KYM.pdf)): 4 contacts, 15 A, 5,000 matings, push-pull, keyed, panel hole M15, IP50. Tested at 3.2 kV DC.
+- **It latches, so tripping over the lead pulls on the robot.** It needs a weak link in the lead.
+- The sheet gives no working voltage, and no size for the outer nut or the depth. All three have to be asked before choosing it.
+- Anderson's Powerpole lasts 10,000 matings with silver contacts and may be plugged live ([page](https://www.andersonpower.com/?p=301)), but we found no panel version.
 
 ## Outside the robot
 
 The pack comes out and charges through its own plug and the adapter lead, with the same charger. The pack's own rules apply there too. It needs somebody present and a surface that can't burn.
 
-## Questions
+## Still open
 
-**rose:** 28 × 28 mm and 30 mm deep, in the chest or the pelvis? 20 to 40 N on that spot when the lead pulls off, sideways too?
-
-**nerv:**
-1. Two inputs that block the motors in hardware, each safe when its wire breaks?
-2. Is there room for a second pair of wires at P+ and P− in front of your breaker, or do they join at the pack?
-3. Which of your sensors mind a magnet 30 to 50 mm away?
+- **nerv** can give two inputs that block arming; they must not drop a standing robot. nerv knows of no compass or Hall sensor on its board.
+- **The magnets' field at 30 mm** isn't in the sheet. It has to be measured or asked for.
+- **The encoders of the shoulder motors** near those magnets: rose and lymb.
+- **rose:** a place for the narrow switch board, and 20 to 40 N on the socket's spot when the lead pulls off.
 
 ## Bench, before it goes in
 
