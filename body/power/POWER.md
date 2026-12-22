@@ -73,6 +73,16 @@ nerv plans a trip at 14.9 to 16.5 A after about 1.6 s, 0.85 s at the earliest. I
 
 **So the software keeps each leg at 35 A or less at the measured pack voltage.** In that stumble with ankles, this leaves knee and hip pitch 35 N.m each at 44 V, 33 at 40 V and 31 at 36 V. Calculated currents can be off and the limit acts with a delay, so nerv's port should never trip at 40 A for 0.3 s. That figure is asked for, not agreed yet.
 
+**nerv's input breaker (above about 32 A, 0.44 s at the earliest) against getting up,** both legs, 1.5x load, 120 W for the rest, calculated. Longest time above 32 A:
+
+| | 44 V | 40 V | 36 V |
+|---|---:|---:|---:|
+| As calculated, 1.5 s or slower | 0 | 0 | 0 (peak 32 A) |
+| If the legs really draw 30 % more, in 1.5 s | 0.48 s | 0.63 s | 0.72 s |
+| Same, in 3 s | 0.75 s | 1.11 s | 1.32 s |
+
+So with 30 % more it can trip. A stumble stays above 32 A for 0.3 s, with a guessed load.
+
 **Never get up on one leg:** it needs 41 N.m at the knee, and the motor's peak is 36.
 
 Limiting the leg to 25 A at 44 V would leave knee and hip pitch 31 of 36 N.m in a stumble. Longest wire runs, estimated: leg 1.2 m, arm 1.0 m.
