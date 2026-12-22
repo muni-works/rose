@@ -40,6 +40,8 @@ pub struct Sim {
     pub fets_blocked: bool,
     pub hwd_fault: bool,
     pub afe_dead: bool,
+    /// Reads of the pack chip that fail before one works again.
+    pub afe_fail_reads: usize,
     cfg_mode: bool,
     sel: u16,
     buf: Vec<u8>,
@@ -103,6 +105,7 @@ impl Sim {
             fets_blocked: false,
             hwd_fault: false,
             afe_dead: false,
+            afe_fail_reads: 0,
             cfg_mode: false,
             sel: 0,
             buf: Vec::new(),
@@ -169,6 +172,8 @@ impl Sim {
                     }
                     0x0022 => self.fet_en = !self.fet_en,
                     0x0090 => {
+                        // The worst case: setting up wipes a cut-off.
+                        self.safety_b = 0;
                         self.cfg_mode = true;
                         self.config_updates += 1;
                     }
@@ -248,6 +253,10 @@ impl I2cBus for Sim {
         if addr == AFE {
             if self.afe_dead {
                 return Err(BusError::Nack);
+            }
+            if self.afe_fail_reads > 0 {
+                self.afe_fail_reads -= 1;
+                return Err(BusError::Timeout);
             }
             self.hwd_fault = false;
             let d = self.afe_read(reg, read.len() / 2);

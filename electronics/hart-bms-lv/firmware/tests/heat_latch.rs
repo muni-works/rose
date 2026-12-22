@@ -182,6 +182,61 @@ fn cut_off_during_a_firmware_restart_is_caught() {
     assert!(!r.sim.fets_on());
 }
 
+/// A cut-off chip whose first answers get lost. Setting it up then would wipe the cut-off without a record.
+#[test]
+fn cut_off_is_not_lost_when_the_chip_does_not_answer_at_first() {
+    for lost in [1, 2, 3, 10] {
+        let mut r = booted();
+        r.sim.set_cell_temp(58);
+        r.sim.safety_b = OTD;
+        let setups = r.sim.config_updates;
+        r.sim.afe_fail_reads = lost;
+        r.restart_firmware();
+        if lost >= 3 {
+            assert_eq!(r.sim.config_updates, setups, "{lost} lost: chip set up without asking it first");
+        }
+        r.run(3_000);
+        assert_eq!(r.sim.afe_fail_reads, 0);
+        assert!(r.sim.config_updates > setups, "{lost} lost: never set up");
+        cooled(&mut r, 25);
+        assert!(!r.sim.fets_on(), "{lost} lost: pack came back by itself");
+        assert_eq!(frame(&r).stop, StopReason::CellsHot as u8 | STOP_ACTIVE);
+    }
+}
+
+/// The other side: a healthy head keeps its power through lost answers, and is set up once the chip replies.
+#[test]
+fn lost_answers_do_not_switch_a_running_head_off() {
+    for lost in [1, 2, 3, 10] {
+        let mut r = booted();
+        let setups = r.sim.config_updates;
+        r.sim.afe_fail_reads = lost;
+        r.restart_firmware();
+        assert!(r.sim.fets_on(), "{lost} lost: head switched off");
+        for _ in 0..3_000 {
+            r.run(1);
+            assert!(r.sim.fets_on(), "{lost} lost: head switched off");
+        }
+        assert!(r.sim.config_updates > setups, "{lost} lost: never set up");
+        assert_eq!(frame(&r).stop, 0);
+    }
+}
+
+/// Same while running: one bus error during the regular settings check changes nothing.
+#[test]
+fn bus_error_while_running_does_not_switch_the_head_off() {
+    let mut r = booted();
+    let setups = r.sim.config_updates;
+    for _ in 0..12_000 {
+        if r.now % 1_000 == 0 {
+            r.sim.afe_fail_reads = 1;
+        }
+        r.run(1);
+        assert!(r.sim.fets_on());
+    }
+    assert_eq!(r.sim.config_updates, setups);
+}
+
 #[test]
 fn button_held_through_a_restart_is_not_a_press() {
     let mut r = stopped_and_cool();
