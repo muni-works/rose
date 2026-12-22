@@ -202,7 +202,7 @@ Head ground rises as the board discharges its own input. gryp's peaks assume it 
 
 These figures are for the old eFuse `U800`. The new switch `U32` turns off at 30.2 to 32.7 V, so its row needs a new run. `U800`'s threshold was 33.1 to 35.0 V. nerv switches off within 5 ms. Design to the worst case.
 
-**A steady 60 V:** the old clamp `D808` (SMAJ51A) could start to conduct at 56.7 V. Its replacement, two SMCJ54A, starts between 60 and 66.3 V, so 60 V is just inside. The switch turns off at 61.4 to 68 V.
+**A steady 60 V:** the old clamp `D808` (SMAJ51A) could start to conduct at 56.7 V. Its replacement, two 5.0SMDJ54A, starts between 60 and 66.3 V, so 60 V is just inside. The switch turns off at 61.4 to 68 V.
 
 | Wire | What happens | Fix |
 |---|---|---|

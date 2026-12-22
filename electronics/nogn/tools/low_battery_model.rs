@@ -8,7 +8,7 @@ const I_STEP: f64 = STEP_W / (3.0 * CUT); // 5.25 A
 const RESERVE: f64 = 0.10; // V per cell on top of the cut after a step
 const CAP_AH: f64 = 2.7;
 const STOP_S: f64 = 80.0; // sit, shut down, spare
-const MIN_UPDATES: u32 = 3; // and only from a frame that starts with 0xA7 (hart's new firmware); 0xA6 counts as 0 measurements
+const MIN_UPDATES: u32 = 8; // four load steps, two readings each (coordinator); and only from a frame that starts with 0xA7; 0xA6 counts as 0 measurements
 const R_WARM: f64 = 0.045;
 const R_FALLBACK: f64 = (3.6 - CUT - RESERVE) / I_STEP; // gives 3.6 V per cell at rest
 const DT: f64 = 0.1;
@@ -87,9 +87,10 @@ fn main() {
     show("resistance reads 15 mOhm, really 120, 0 C", run(full([0.120; 3], 0.0), s, 30.0, |p| (Some([0.015; 3]), 20, Some(p.temp))), true);
     show("resistance reads double", run(full([0.045; 3], 23.0), s, 30.0, |p| (Some([0.090; 3]), 20, Some(p.temp))), true);
     show("resistance reads 250 (hart's upper clamp), refused", run(full([0.045; 3], 23.0), s, 30.0, |p| (Some([0.250; 3]), 20, Some(p.temp))), true);
-    show("today's firmware (0xA6), weak pack 90 mOhm reads 34, warm", run(full([0.090; 3], 23.0), s, 30.0, |p| (Some([0.034; 3]), 0, Some(p.temp))), true);
-    show("new firmware, 3 measurements, weak pack 90 mOhm, warm", run(full([0.090; 3], 23.0), s, 30.0, |p| (Some(p.r), 3, Some(p.temp))), true);
-    show("new firmware, reads 10 % low, weak pack 90 mOhm, warm", run(full([0.090; 3], 23.0), s, 30.0, |_| (Some([0.081; 3]), 3, Some(23.0))), true);
+    show("old firmware (0xA6), weak pack 90 mOhm reads 34, warm", run(full([0.090; 3], 23.0), s, 30.0, |p| (Some([0.034; 3]), 0, Some(p.temp))), true);
+    show("new firmware, 8 measurements, weak pack 90 mOhm, warm", run(full([0.090; 3], 23.0), s, 30.0, |p| (Some(p.r), 8, Some(p.temp))), true);
+    show("new firmware, reads 10 % low, weak pack 90 mOhm, warm", run(full([0.090; 3], 23.0), s, 30.0, |_| (Some([0.081; 3]), 8, Some(23.0))), true);
+    show("new firmware, only 7 measurements, reads 15, weak pack 90 mOhm", run(full([0.090; 3], 23.0), s, 30.0, |p| (Some([0.015; 3]), 7, Some(p.temp))), true);
     println!("known limits, expected to fail:");
     show("weak pack 90 mOhm, warm, reads 15 with a high count", run(full([0.090; 3], 23.0), s, 30.0, |p| (Some([0.015; 3]), 20, Some(p.temp))), false);
     show("temperature reads 23 C, really 0 C, resistance reads 15, really 120", run(full([0.120; 3], 0.0), s, 30.0, |_| (Some([0.015; 3]), 20, Some(23.0))), false);
