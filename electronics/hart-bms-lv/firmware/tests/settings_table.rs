@@ -65,7 +65,7 @@ fn every_setting_lands_on_its_own_address() {
     for variant in [PackVariant::Head3S, PackVariant::Mini2S] {
         let mut r = Rig::new([3700, 3705, 3702]);
         r.fw = BmsController::new(variant);
-        r.fw.init(&mut r.sim).unwrap();
+        r.fw.init(&mut r.sim, &mut r.flash).unwrap();
         for (addr, name, size, signed, lo, hi) in MANUAL {
             let writes: Vec<_> = r.sim.dm_writes.iter().filter(|(a, _)| a == addr).collect();
             assert_eq!(writes.len(), 1, "{variant:?}: {name} at {addr:#x} must be written once");
