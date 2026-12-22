@@ -25,6 +25,7 @@ pub struct PackUi {
     press_start_ms: u32,
     ship_triggered: bool,
     display_until_ms: u32,
+    started: bool,
 }
 
 impl PackUi {
@@ -34,6 +35,7 @@ impl PackUi {
             press_start_ms: 0,
             ship_triggered: false,
             display_until_ms: 0,
+            started: false,
         }
     }
 
@@ -51,11 +53,13 @@ impl PackUi {
         faults: FaultFlags,
     ) -> (LedBar, UiAction) {
         let mut action = UiAction::None;
+        let first_step = !core::mem::replace(&mut self.started, true);
 
         if btn_down && !self.btn_pressed {
             self.btn_pressed = true;
             self.press_start_ms = now_ms;
-            self.ship_triggered = false;
+            // A button already down at the start is the press that woke the pack: holding it doesn't switch it off again.
+            self.ship_triggered = first_step;
             self.display_until_ms = now_ms.saturating_add(DISPLAY_HOLD_MS);
         } else if btn_down && self.btn_pressed {
             let held_ms = now_ms.saturating_sub(self.press_start_ms);

@@ -4,6 +4,7 @@
 
 mod common;
 use common::*;
+use hart_bms_fw::controller::REASON_SHOWN_MS;
 use hart_bms_fw::bq25713::Bq25713;
 use hart_bms_fw::controller::{BmsController, EMPTY_CUT_MS, FET_WAIT_MS};
 use hart_bms_fw::board::PackVariant;
@@ -20,6 +21,7 @@ fn frame(r: &Rig) -> TelemetryFrame {
 }
 
 fn press(r: &mut Rig) {
+    r.run(REASON_SHOWN_MS + 1);
     r.io.btn = true;
     r.run(100);
     r.io.btn = false;
@@ -201,7 +203,8 @@ fn false_latch_reading_does_not_switch_the_head_off() {
     assert_eq!(r.sim.charge_ma(), 0);
     assert!(frame(&r).faults.intersects(FaultFlags::SCD));
     press(&mut r);
-    assert!(r.sim.fets_on());
+    r.run(5_000);
+    assert!(r.sim.fets_on() && r.sim.charge_ma() > 0, "the button clears the reading, so the pack can charge again");
 }
 
 /// Host watchdog settings, each with a value that leaves the FETs on after the firmware dies.
@@ -273,7 +276,7 @@ fn chip_never_sleeps_while_the_firmware_runs() {
     assert!(!r.sim.fets_on(), "FETs on although the chip may sleep");
 }
 
-/// The head is dark during a trip, so it can only learn the reason after the button has cleared it.
+/// On the neck the head reads the reason while the pack is stopped. Alone it is dark, and reads it after the button.
 #[test]
 fn head_is_told_why_after_a_trip() {
     for (safety_a, safety_c, why) in [(SCDL, 0, StopReason::ShortCircuit), (0x20, 0, StopReason::Overcurrent), (0xA0, 0, StopReason::ShortCircuit)] {

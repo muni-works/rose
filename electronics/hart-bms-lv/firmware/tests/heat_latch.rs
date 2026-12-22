@@ -3,6 +3,7 @@
 
 mod common;
 use common::*;
+use hart_bms_fw::controller::REASON_SHOWN_MS;
 use hart_bms_fw::hdq::{TelemetryFrame, NO_TEMP, STOP_ACTIVE};
 use hart_bms_fw::heat_latch::StopReason;
 use hart_bms_fw::FaultFlags;
@@ -38,7 +39,9 @@ fn cooled(r: &mut Rig, deg_c: i16) {
     r.run(10_000);
 }
 
+/// A press a person makes after reading the LEDs.
 fn press(r: &mut Rig, ms: u32) {
+    r.run(REASON_SHOWN_MS + 1);
     r.io.btn = true;
     r.run(ms);
     r.io.btn = false;
@@ -300,6 +303,7 @@ fn charging_limits_do_not_stop_the_pack() {
 #[test]
 fn holding_the_button_switches_off_without_clearing_the_stop() {
     let mut r = stopped_and_cool();
+    r.run(200);
     r.io.btn = true;
     r.run(3_200);
     assert!(r.sim.shut_down);
@@ -360,6 +364,7 @@ fn record_never_runs_out_of_room() {
             r.run(3);
         }
         assert!(!r.sim.fets_on(), "{i}");
+        r.run(REASON_SHOWN_MS + 1);
         r.io.btn = true;
         r.run(40);
         r.io.btn = false;

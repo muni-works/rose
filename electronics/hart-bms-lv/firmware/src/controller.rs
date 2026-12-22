@@ -3,7 +3,7 @@
 
 use crate::board::{PackProfile, PackVariant};
 use crate::bq25713::Bq25713;
-use crate::bq76952::{AfeReading, Bq76952};
+use crate::bq76952::{AfeReading, Bq76952, LATCHED_TRIPS};
 use crate::hal::{BoardIo, BusError, I2cBus, NorFlash};
 use crate::hdq::{TelemetryFrame, NO_TEMP, STOP_ACTIVE};
 use crate::heat_latch::{HeatLatch, StopReason};
@@ -80,9 +80,19 @@ pub const CELL_EMPTY_MS: u32 = 10_000;
 pub const EMPTY_CUT_MS: u32 = 1_000;
 /// A button press between these clears a latched trip or a heat stop, on release. Longer is ship mode.
 pub const RESET_PRESS_MS: (u32, u32) = (30, 3_000);
-/// Undervoltage and discharge overcurrent don't block charging: a charge is how the pack recovers.
+/// The pack chip has this long to let go of a trip after the button. Without that, the pack stays stopped.
+pub const CLEAR_TRIP_MS: u32 = 10_000;
+/// The LEDs show the reason for a stop this long before a press may end it: at least two rounds of the longest blink code.
+pub const REASON_SHOWN_MS: u32 = 5_000;
+/// A stopped pack switches itself off after this long, once the reason is safely in flash.
+pub const STOP_OFF_MS: u32 = 3_600_000;
+/// A stopped pack with a low cell does so after this long: enough to press the button, too short to matter to the cell.
+pub const STOP_LOW_OFF_MS: u32 = 60_000;
+/// After this long with the output on, earlier shorts no longer count towards `MAX_SHORTS`.
+pub const PROVEN_MS: u32 = 3_600_000;
+/// Undervoltage doesn't block charging: a charge is how an empty pack recovers.
 const CHARGE_BLOCKERS: FaultFlags = FaultFlags::OVP
-    .union(FaultFlags::SCD)
+    .union(LATCHED_TRIPS)
     .union(FaultFlags::OTP)
     .union(FaultFlags::UTP)
     .union(FaultFlags::PF_FUSE)
@@ -91,8 +101,6 @@ const CHARGE_BLOCKERS: FaultFlags = FaultFlags::OVP
     .union(FaultFlags::HOT)
     .union(FaultFlags::TEMP_SENSOR)
     .union(FaultFlags::DEAD_CELL);
-const LATCHED_TRIPS: FaultFlags =
-    FaultFlags::SCD.union(FaultFlags::OCD1).union(FaultFlags::OCD2).union(FaultFlags::OCD3);
 
 /// Emit telemetry frame every 100 ms (10 Hz) on `PACK_HDQ` / `J5` I2C shadow registers.
 pub const TELEMETRY_PERIOD_MS: u32 = 100;
@@ -164,11 +172,19 @@ pub struct BmsController {
     last_save_ms: Option<u32>,
     /// The stop a person restarted from, and when.
     restarted: Option<(StopReason, u32)>,
-    /// The short or overcurrent trip the chip is holding.
-    tripped: Option<StopReason>,
+    /// When a person's button press told the chip to let go of a trip. Until it has, the pack stays stopped.
+    clearing: Option<u32>,
     /// Start of a button press that began with a trip latched or the pack stopped.
     reset_press: Option<u32>,
     btn_was_down: bool,
+    /// Since when the LEDs have shown the reason for this stop, with the button up.
+    shown_since: Option<u32>,
+    /// Since when the stop has been in flash.
+    stopped_since: Option<u32>,
+    /// Since when a cell has been low during a stop.
+    stopped_low_since: Option<u32>,
+    /// Since when the output has been on.
+    on_since: Option<u32>,
 }
 
 impl BmsController {
@@ -206,10 +222,14 @@ impl BmsController {
             low_at_setup: false,
             last_save_ms: None,
             restarted: None,
-            tripped: None,
+            clearing: None,
             reset_press: None,
             // A button already down when the firmware starts is not a new press.
             btn_was_down: true,
+            shown_since: None,
+            stopped_since: None,
+            stopped_low_since: None,
+            on_since: None,
         }
     }
 
@@ -243,6 +263,7 @@ impl BmsController {
         // alone: a running head keeps running, a stopped one stays stopped, and `keep_afe_ready` tries again.
         let r = (1..SETUP_POLL_TRIES).fold(self.afe.poll(bus), |r, _| r.or_else(|_| self.afe.poll(bus)))?;
         self.note_heat_stop(&r);
+        self.note_trip(&r);
         self.low_at_setup = self.has_dead_cell(&r.cell_mv);
         // A chip whose FETs were enabled before has been running since; after a firmware restart the head isn't kept waiting.
         self.chip_fresh = self.chip_fresh || !self.afe.fets_enabled(bus)?;
@@ -295,7 +316,7 @@ impl BmsController {
     /// Write a dead cell down for good once every reading has agreed for `DEAD_CELL_MS`.
     /// The FETs are off long before: `hold_dead_cell` doesn't wait for this.
     fn confirm_dead_cell(&mut self, now_ms: u32, r: &AfeReading) {
-        if self.heat.is_dead() {
+        if self.heat.is_final() {
             return;
         }
         if !self.reads_dead(now_ms, r) {
@@ -309,6 +330,7 @@ impl BmsController {
         }
         if now_ms.wrapping_sub(since) >= DEAD_CELL_MS {
             self.heat.set_dead();
+            self.shown_since = None;
             self.restarted = None;
             self.reset_press = None;
             self.last_save_ms = None;
@@ -317,18 +339,25 @@ impl BmsController {
 
     fn note_heat_stop(&mut self, r: &AfeReading) {
         let Some(reason) = r.heat_stop else { return };
-        if self.heat.stop().is_some() {
-            return;
-        }
-        self.heat.set(match reason {
+        self.stop_for(match reason {
             StopReason::CellsHot if bad_temp(r.temp_dc[0]) => StopReason::CellSensor,
             StopReason::FetsHot if bad_temp(r.temp_dc[1]) => StopReason::FetSensor,
             other => other,
         });
+    }
+
+    fn stop_for(&mut self, reason: StopReason) {
+        let before = self.heat.stop();
+        self.heat.set(reason);
+        if self.heat.stop() == before {
+            return;
+        }
         self.fets_held = false;
         self.restarted = None;
         self.reset_press = None;
+        self.clearing = None;
         self.last_save_ms = None;
+        self.shown_since = None;
     }
 
     /// While stopped: keep the FETs off, and get the stop into flash. Both are tried again until they work.
@@ -357,23 +386,82 @@ impl BmsController {
             && r.die_dc < RESTART_DIE_DC
     }
 
-    /// Remember a trip past the button press that clears it: the head has no power until then, so it can't read the flag.
-    fn note_trip(&mut self, now_ms: u32, faults: FaultFlags) {
-        if faults.contains(FaultFlags::SCD) {
-            self.tripped = Some(StopReason::ShortCircuit);
-        } else if faults.intersects(LATCHED_TRIPS) {
-            self.tripped = self.tripped.or(Some(StopReason::Overcurrent));
-        } else if let Some(reason) = self.tripped.take() {
+    /// A short or an overcurrent stops the pack like heat does: off until a person presses the button, whatever restarts.
+    /// A trip that is reported while the FET is still on only blocks charging: a misread must not switch a head off.
+    fn note_trip(&mut self, r: &AfeReading) {
+        if r.tripped {
+            let short = r.faults.contains(FaultFlags::SCD);
+            self.stop_for(if short { StopReason::ShortCircuit } else { StopReason::Overcurrent });
+        }
+    }
+
+    /// After the button: once the chip has let go of the trip, the stop ends. The FETs are held off until then.
+    fn finish_clearing<F: NorFlash>(&mut self, now_ms: u32, flash: &mut F, faults: FaultFlags) {
+        let Some(since) = self.clearing else { return };
+        if now_ms.wrapping_sub(since) >= CLEAR_TRIP_MS {
+            self.clearing = None;
+        } else if !faults.intersects(LATCHED_TRIPS) {
+            self.clearing = None;
+            self.end_stop(now_ms, flash);
+        }
+    }
+
+    /// `hold_dead_cell` hands the FETs back once nothing else holds them.
+    fn end_stop<F: NorFlash>(&mut self, now_ms: u32, flash: &mut F) {
+        let Some(reason) = self.heat.stop() else { return };
+        // On an error the stop only comes back after a restart, which is the safe side.
+        let _ = self.heat.clear(flash);
+        if self.heat.stop().is_none() {
             self.restarted = Some((reason, now_ms));
+        }
+    }
+
+    /// Whether a stopped pack should switch itself off now. Never before the reason is in flash, whatever the cells do:
+    /// the chip forgets it. A charger makes no difference, since a stopped pack doesn't charge.
+    fn stop_timeout(&mut self, s: &BmsSample) -> bool {
+        if self.heat.unsaved() {
+            (self.stopped_since, self.stopped_low_since) = (None, None);
+            return false;
+        }
+        let over = |since: u32, ms: u32| s.tick_ms.wrapping_sub(since) >= ms;
+        let low = s.faults.intersects(FaultFlags::UVP)
+            || s.cell_mv[..self.profile.series_cells as usize].iter().any(|&c| c < CELL_EMPTY_MV);
+        let low_off = if low {
+            over(*self.stopped_low_since.get_or_insert(s.tick_ms), STOP_LOW_OFF_MS)
+        } else {
+            self.stopped_low_since = None;
+            false
+        };
+        over(*self.stopped_since.get_or_insert(s.tick_ms), STOP_OFF_MS) || low_off
+    }
+
+    /// Whether the pack should switch itself off now.
+    fn should_switch_off(&mut self, s: &BmsSample, adapter: bool, held: bool) -> bool {
+        if self.heat.stop().is_none() {
+            (self.stopped_since, self.stopped_low_since) = (None, None);
+            return self.is_empty_pack(s, adapter) || self.empty_cut(s, adapter) || held;
+        }
+        let timeout = self.stop_timeout(s);
+        // Nothing can be done for a pack that's done for, so it doesn't wait for anybody.
+        let done = self.heat.is_final() && self.is_empty_pack(s, false);
+        !self.heat.unsaved() && (timeout || done || held)
+    }
+
+    /// Forget earlier shorts once the output has been on for `PROVEN_MS`.
+    fn prove_shorts<F: NorFlash>(&mut self, now_ms: u32, flash: &mut F) {
+        if !self.afe_ready || self.heat.stop().is_some() || self.must_hold_fets() {
+            self.on_since = None;
+            return;
+        }
+        if now_ms.wrapping_sub(*self.on_since.get_or_insert(now_ms)) >= PROVEN_MS {
+            self.on_since = None; // if writing fails, try again after the next hour
+            let _ = self.heat.prove(flash);
         }
     }
 
     /// What the head is told about why the pack last switched off.
     fn stop_code(&self) -> u8 {
         if let Some(reason) = self.heat.stop() {
-            return reason as u8 | STOP_ACTIVE;
-        }
-        if let Some(reason) = self.tripped {
             return reason as u8 | STOP_ACTIVE;
         }
         self.restarted.map_or(0, |(reason, _)| reason as u8)
@@ -474,8 +562,16 @@ impl BmsController {
         r: &AfeReading,
     ) -> Result<(), BusError> {
         let was_down = core::mem::replace(&mut self.btn_was_down, down);
+        let stopped = self.heat.stop().is_some();
+        if !stopped {
+            self.shown_since = None;
+        } else if !down {
+            self.shown_since.get_or_insert(now_ms);
+        }
         if down {
-            if !was_down && (r.faults.intersects(LATCHED_TRIPS) || self.heat.stop().is_some()) {
+            // The press that wakes the pack never gets here: `btn_was_down` starts as true, and the reason comes first.
+            let shown = self.shown_since.is_some_and(|t| now_ms.wrapping_sub(t) >= REASON_SHOWN_MS);
+            if !was_down && if stopped { shown } else { r.faults.intersects(LATCHED_TRIPS) } {
                 self.reset_press = Some(now_ms);
             }
             return Ok(());
@@ -485,22 +581,25 @@ impl BmsController {
             return Ok(());
         }
         self.heat.read_again(flash);
-        if self.heat.is_dead() {
+        if self.heat.is_final() {
             return Ok(()); // no button clears this
         }
-        if let Some(reason) = self.heat.stop() {
+        if self.heat.stop().is_some() {
             if !self.may_restart(r) {
                 return Ok(()); // still hot or broken: the blink code goes on showing why
             }
+            if r.faults.intersects(LATCHED_TRIPS) {
+                self.clearing = Some(now_ms); // the stop ends once the chip has let go
+            }
+        }
+        if r.faults.intersects(LATCHED_TRIPS) {
+            return self.afe.clear_trip(bus);
+        }
+        if self.heat.stop().is_some() {
             // Hold them off again if this fails: the chip may have taken it all the same.
             self.fets_held = false;
             self.afe.block_fets(bus, self.cell_refused || self.low_at_setup || self.chip_fresh)?;
-            // On an error the stop only comes back after a restart, which is the safe side.
-            let _ = self.heat.clear(flash);
-            self.restarted = Some((reason, now_ms));
-        }
-        if r.faults.intersects(LATCHED_TRIPS) {
-            self.afe.clear_trip(bus)?;
+            self.end_stop(now_ms, flash);
         }
         Ok(())
     }
@@ -586,13 +685,18 @@ impl BmsController {
         if self.chip_fresh && now_ms.wrapping_sub(*self.fresh_since.get_or_insert(now_ms)) >= FET_WAIT_MS {
             self.chip_fresh = false;
         }
-        self.note_trip(now_ms, reading.faults);
         self.note_heat_stop(&reading);
+        self.note_trip(&reading);
+        self.finish_clearing(now_ms, flash, reading.faults);
         self.confirm_dead_cell(now_ms, &reading);
         self.hold_heat_stop(now_ms, bus, flash);
         self.hold_dead_cell(now_ms, bus, &reading.cell_mv);
+        self.prove_shorts(now_ms, flash);
         let stopped = match self.heat.stop() {
-            Some(StopReason::DeadCell) => FaultFlags::DEAD_CELL,
+            // For the head both mean: replace the pack. `stop` tells them apart.
+            Some(StopReason::DeadCell | StopReason::ShortedOften) => FaultFlags::DEAD_CELL,
+            Some(StopReason::ShortCircuit) => FaultFlags::SCD,
+            Some(StopReason::Overcurrent) => FaultFlags::OCD2,
             Some(_) => FaultFlags::OTD,
             None => FaultFlags::NONE,
         };
@@ -634,7 +738,7 @@ impl BmsController {
         io.set_leds(leds);
 
         let mut ship_mode_entered = false;
-        if self.is_empty_pack(&sample, io.chg_ok()) || self.empty_cut(&sample, io.chg_ok()) || action == UiAction::EnterShipMode {
+        if self.should_switch_off(&sample, io.chg_ok(), action == UiAction::EnterShipMode) {
             self.afe.enter_ship_mode(bus)?;
             io.set_afe_rst_shut(true);
             ship_mode_entered = true;

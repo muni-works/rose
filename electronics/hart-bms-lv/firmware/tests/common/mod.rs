@@ -45,6 +45,8 @@ pub struct Sim {
     pub hwd_fault: bool,
     /// A trip really holds the FETs off, whatever the status bytes say.
     pub trip_held: bool,
+    /// The chip ignores the command to let go of a trip.
+    pub keeps_trip: bool,
     pub afe_dead: bool,
     /// Reads of the pack chip that fail before one works again.
     pub afe_fail_reads: usize,
@@ -116,6 +118,7 @@ impl Sim {
             fets_blocked: false,
             hwd_fault: false,
             trip_held: false,
+            keeps_trip: false,
             afe_dead: false,
             afe_fail_reads: 0,
             cfg_mode: false,
@@ -186,9 +189,12 @@ impl Sim {
             (0x3E, 2) => {
                 let s = u16::from_le_bytes([d[0], d[1]]);
                 match s {
-                    0x000F => self.shut_down = true,
+                    0x0010 => self.shut_down = true, // SHUTDOWN, TI SLUUBY2B table 12-22; 0x000F is DEEPSLEEP
                     0x009B | 0x009C => {
                         self.recover_cmds += 1;
+                        if self.keeps_trip {
+                            return;
+                        }
                         self.trip_held = false;
                         self.safety_a &= !0xE0;
                         self.safety_c = 0;
@@ -245,6 +251,7 @@ impl Sim {
             0x03 => vec![self.safety_a | if self.cov_fault() { 0x08 } else { 0 }],
             0x05 => vec![self.safety_b],
             0x07 => vec![self.safety_c],
+            0x7F => vec![if self.fets_on() { 0x05 } else { 0 }],
             0x12 => v(self.cfg_mode as u16),
             0x3E => v(self.sel),
             0x40 if self.sel == 0x0057 => v((self.fet_en as u16) << 4),
@@ -306,14 +313,18 @@ impl I2cBus for Sim {
 pub struct Flash {
     mem: Vec<u8>,
     pub erases: usize,
+    /// Of those, how often the stop record.
+    pub stop_erases: usize,
     pub fail_reads: bool,
     /// Writes that fail before one works again.
     pub fail_writes: usize,
+    /// Writes that arrive but are reported as failed, before one is reported right again.
+    pub fail_reports: usize,
 }
 
 impl Flash {
     pub fn new() -> Self {
-        Self { mem: vec![0xFF; 65 * 4096], erases: 0, fail_reads: false, fail_writes: 0 }
+        Self { mem: vec![0xFF; 65 * 4096], erases: 0, stop_erases: 0, fail_reads: false, fail_writes: 0, fail_reports: 0 }
     }
 }
 
@@ -321,6 +332,11 @@ impl Flash {
     /// What the bench tool does over the debug pads.
     pub fn bench_erase(&mut self) {
         self.mem[..4096].fill(0xFF);
+    }
+
+    /// The `i`-th entry of the stop record.
+    pub fn entry(&mut self, i: usize) -> &mut [u8] {
+        &mut self.mem[i * 4..i * 4 + 4]
     }
 
     /// Overwrite the `i`-th entry of the stop record.
@@ -334,6 +350,7 @@ impl NorFlash for Flash {
         let off = (addr - STOP_SECTOR) as usize;
         self.mem[off..off + 4096].fill(0xFF);
         self.erases += 1;
+        self.stop_erases += (off == 0) as usize;
         Ok(())
     }
     fn write_page(&mut self, addr: u32, data: &[u8]) -> Result<(), BusError> {
@@ -344,6 +361,10 @@ impl NorFlash for Flash {
         }
         // NOR flash only clears bits.
         self.mem[off..off + data.len()].iter_mut().zip(data).for_each(|(m, d)| *m &= d);
+        if self.fail_reports > 0 {
+            self.fail_reports -= 1;
+            return Err(BusError::Timeout);
+        }
         Ok(())
     }
     fn read(&mut self, addr: u32, out: &mut [u8]) -> Result<(), BusError> {
