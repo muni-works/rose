@@ -36,9 +36,28 @@ How the shells and links join:
 Still wrong, not fixed:
 
 - **Link horn plates:** the horn holes cut the spar and never reach the plate, so the plate has no holes. Waiting for the LX-225 drawing.
-- **nerv sits inside the hip frame:** the carrier envelope in `tools/packing.rs` (z -25 to -17) overlaps the hip frame plate (z -24 to -20). The packing check doesn't model the hip frame.
+- **The internals don't fit the egg,** and the cap has no opening for the head. See "Packing" at the end of `../README.md`.
 
-**USB-C height is provisional** (`USB_Z` in `loon/fab.loon`, z = -45). The 14 × 8 mm slot passes the largest overmould the USB-C spec allows (12.35 × 6.5 mm). It can't line up with a connector on the carrier: the carrier can't go below z = -25 over the hip servos, and at that height the back wall belongs to the cap. So `tools/packing.rs` reserves 20 × 18 × 10 mm behind the slot for a receptacle on its own small board, wired to the carrier. No such board exists yet.
+An LX-225 dimension drawing is on [openelab.io](https://openelab.io/fr/products/lx-225-bus-servo) (a reseller). It gives a 40 × 20 × 40 mm case, 51 mm over the shafts, and horns with 8 holes on a 14 mm circle. It doesn't give the horn screw size.
+
+### USB-C: panel-mount extension (nothing bought)
+
+What the port has to carry: USB-C power at up to 20 V, 3 A (both CC wires passed through), and USB 2.0 data for flashing and recovery. SuperSpeed isn't needed: nogn's USB-C is a USB 2.0 connector. **Charging won't work from any cable until kywy has a 2S charger.**
+
+| part | drawing | fit |
+|---|---|---|
+| [SparkFun CAB-15455](https://www.sparkfun.com/panel-mount-usb-c-extension-cable-6.html), $14.20 | [full](https://cdn.sparkfun.com/assets/8/0/8/7/4/ACCA-2517_Model.pdf): 26.4 × 8 mm flange, two M3 at 18 mm, 32 mm deep, 145 mm long | **Best match.** Clears the belly, frame and legs behind the slot. No current rating given; power runs on one 24 AWG wire. |
+| [Adafruit 6069](https://www.adafruit.com/product/6069) | [partial](https://cdn-shop.adafruit.com/product-files/6069/P6069+PCM-0726_TYPE_C___________F-M_L300MM.pdf): body size not dimensioned; 12–18 mm round hole, 300 mm long | Sealed, but needs a round hole in place of the slot. No current rating given. |
+| [DataPro 1678](https://www.datapro.net/products/1678.html) | needs a customer login | Rated 100 W and 10 Gbps. Panel up to 2.5 mm. Fit not checked. |
+
+To use the SparkFun part:
+- Add a flat vertical pad inside the wall, which slopes about 40° here, with two M3 holes at y = ±9 mm.
+- Move the vents nearest the slot (y = ±11), because the screws land on them.
+- Keep the 14 × 8 mm slot; the plug's overmould passes through it.
+- Reserve 42 × 26.4 × 8 mm behind the wall, not 20 × 18 × 10 (done in `loon/internals.loon`).
+- Test USB 2.0 with the plug both ways up. The drawing wires only the A-side data pins.
+
+The slot height (`USB_Z`, z = -45) stays provisional.
 
 ## Sizing (`../tools/sizing.rs`): LX-225 is adequate
 

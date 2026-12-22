@@ -5,6 +5,7 @@
   PI DEG2RAD min2 max2
   FOOT_LEN FOOT_T HEAD_R BILL_R BILL_LEN
   EGG_OX SEAM_TILT SEAM_Z BODY_RX BODY_RY BODY_RZ
+  SERVO_X SERVO_Y SERVO_SPAN
   cbox ellipsoid
 ]]
 
@@ -18,9 +19,6 @@
 [let LIP_T 1.6]
 [let LIP_H 4.0]
 [let LIP_GAP 0.2]     ; lip to cap wall
-[let SERVO_X 40.0]
-[let SERVO_Y 20.14]
-[let SERVO_Z 51.1]
 [let FIT 0.4]
 [let HORN_PCD 14.0]
 [let HORN_HOLE 2.2]
@@ -218,8 +216,8 @@
 
 [let link [fn [length]
   [let cradle [difference
-    [fbox [+ [* SERVO_Z 0.55] 1.0] [+ SERVO_Y [* 2.0 FIT]] [- [* SERVO_X 0.6] 6.0] 0.0 0.0 3.0]
-    [fbox [* SERVO_Z 0.55] [+ [+ SERVO_Y [* 2.0 FIT]] 6.0] [* SERVO_X 0.6] 0.0 0.0 0.0]]]
+    [fbox [+ [* SERVO_SPAN 0.55] 1.0] [+ SERVO_Y [* 2.0 FIT]] [- [* SERVO_X 0.6] 6.0] 0.0 0.0 3.0]
+    [fbox [* SERVO_SPAN 0.55] [+ [+ SERVO_Y [* 2.0 FIT]] 6.0] [* SERVO_X 0.6] 0.0 0.0 0.0]]]
   [let spar [fbox 10.0 [+ [+ SERVO_Y [* 2.0 FIT]] 6.0] length 0.0 0.0 [* -0.5 length]]]
   [let horn [fbox 28.0 3.0 28.0 0.0 [+ [+ [* 0.5 [+ SERVO_Y [* 2.0 FIT]]] 1.5] 0.0] [* -1.0 length]]]
   [let m [union cradle spar horn]]

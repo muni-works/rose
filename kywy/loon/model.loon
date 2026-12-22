@@ -6,7 +6,7 @@
   PI DEG2RAD min2 max2
   FOOT_LEN FOOT_W FOOT_T ANKLE_H SHIN THIGH HIP_Y HIP_STACK
   BODY_RX BODY_RY BODY_RZ BODY_TILT NECK_LEN HEAD_R BILL_LEN BILL_R
-  SERVO_X SERVO_Y SERVO_Z EGG_OX
+  SERVO_X SERVO_Y LEG_BLOCK EGG_OX
   ellipsoid capsule rbox foot-mesh egg-halfspace annulus
 ]]
 
@@ -85,11 +85,11 @@
 [let leg-roll [fn [sy hp kn an]
   [in-world hp kn an
     [at-roll sy [translate 0.0 0.0 -6.0
-      [rbox [* SERVO_X 0.75] SERVO_Y [* SERVO_Z 0.7] 6.0]]]]]]
+      [rbox [* SERVO_X 0.75] SERVO_Y [* LEG_BLOCK 0.7] 6.0]]]]]]
 
 [let leg-hip [fn [sy hp kn an]
   [in-world hp kn an
-    [at-hip sy hp [rbox SERVO_Z [+ SERVO_Y 6.0] SERVO_Z 8.0]]]]]
+    [at-hip sy hp [rbox LEG_BLOCK [+ SERVO_Y 6.0] LEG_BLOCK 8.0]]]]]
 
 [let leg-thigh [fn [sy hp kn an]
   [in-world hp kn an
@@ -97,7 +97,7 @@
 
 [let leg-knee [fn [sy hp kn an]
   [in-world hp kn an
-    [at-knee sy hp kn [rbox [- SERVO_Z 4.0] [+ SERVO_Y 4.0] [- SERVO_Z 4.0] 8.0]]]]]
+    [at-knee sy hp kn [rbox [- LEG_BLOCK 4.0] [+ SERVO_Y 4.0] [- LEG_BLOCK 4.0] 8.0]]]]]
 
 [let leg-shank [fn [sy hp kn an sleeved]
   [in-world hp kn an
@@ -109,7 +109,7 @@
 [let leg-ankle [fn [sy hp kn an]
   [in-world hp kn an
     [at-ankle sy hp kn an [translate 0.0 0.0 2.0
-      [rbox [* SERVO_Z 0.8] SERVO_Y [* SERVO_Z 0.75] 7.0]]]]]]
+      [rbox [* LEG_BLOCK 0.8] SERVO_Y [* LEG_BLOCK 0.75] 7.0]]]]]]
 
 [let leg-foot [fn [sy hp kn an]
   [in-world hp kn an

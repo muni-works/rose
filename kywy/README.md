@@ -159,7 +159,9 @@ Every muni pack uses the Molicel P50B 21700. kywy's is the **hart mini**:
 
 It replaces the 2× 18650 envelope.
 
-**Packing** (`tools/packing.rs`: a random search over box envelopes in the egg, 3 mm wall, hip yaw servos fixed):
+> **Superseded 2026-12-22: the internals don't fit.** See "Packing: it doesn't fit" at the end. The fits below ignored the hip frame, the head and the servos' real size.
+
+**Packing** (old random search over box envelopes in the egg, 3 mm wall, hip yaw servos fixed):
 - **Fits at today's egg size if the nerv LV board is ≤ ~110 × 46 mm.** The pack lies flat mid-body, with nerv + CM5 stacked above it under the cap. The neck servo drops about 8 mm (the neck pivot isn't moved in the geometry yet).
 - **With nerv v0.2's 150 × 46 mm, the egg has to grow about 10 %** (about 202 × 150 × 163 mm).
 
@@ -183,13 +185,13 @@ kywy is priced at **$999**. Against the q100 BOM of about $498 (E, `fab/bom.csv`
 
 ## hart mini, print-ready case (rose `claude/battery-line` @ 2e00cae)
 
-The case is 84 × 88 × 37 mm, up from 72 × 78 × 29. `tools/packing.rs` still finds a fit at today's egg size, with nerv LV ≤ 110 × 46 mm. No change is needed.
+The case is 84 × 88 × 37 mm, up from 72 × 78 × 29. The old search found a fit; the real one doesn't (see the end).
 
 ## Compute after the CM hat (retired by Cam, 2026-12-16)
 
 The compute line is now nerv (body) + nogn (brain): mini = Turing RK1 8 GB, pro = Orin Nano, max = Orin NX. kywy's CM5 hat (40 × 55 mm) is gone.
 
-**nogn mini doesn't fit today's egg.** `tools/packing.rs` (BRAIN = 100 × 79 × 22 mm stacked on nerv LV, plus hart mini 84 × 88 × 37) finds no layout until the egg grows **~1.2×** (241 → ~290 mm tall). A Pi-5-sized board (85 × 56) also needs about 1.2× in this search. It's a random search, so read it as "needs a bigger egg", not an exact scale.
+**nogn mini doesn't fit today's egg.** The old search (BRAIN = 100 × 79 × 22 mm stacked on nerv LV, plus hart mini 84 × 88 × 37) finds no layout until the egg grows **~1.2×** (241 → ~290 mm tall). A Pi-5-sized board (85 × 56) also needs about 1.2× in this search. It's a random search, so read it as "needs a bigger egg", not an exact scale.
 
 Options (PROPOSED, Cam's call):
 1. **nogn mini, egg ×1.2.** Same brain as the rest of the line. Mass is up roughly 15–25 % (G), so redo `tools/sizing.rs` (the LX-225 margin was 27 % of peak, so it likely still holds). Cost: RK1 8 GB in place of the CM5 is about +$50–100 per unit (G, the RK1 price isn't checked here) plus the nogn carrier. The q100 BOM goes from ~$498 to ~$600–650 (G), against $999.
@@ -200,4 +202,30 @@ Lean: **1** if the bigger body is acceptable, because the whole line shares one 
 
 ### Decision: option 1 (Cam, 2026-12-16)
 
-nogn mini goes inside, and the egg grows ×1.2 (radii 110/82/89 mm). kywy now stands about **260 mm** (was 241). The fit was checked in `tools/packing.rs` (chosen layout OK). `tools/sizing.rs`: about 1.92 kg (E), binding case 32 % of LX-225 peak with ×2 dynamics, still adequate. Egg shells still fit a 250 mm bed (cap 218 mm). BOM line: RK1 + nogn carrier replace CM5 (G), so the q100 BOM is now about $600 (G) against the $999 price.
+nogn mini goes inside, and the egg grows ×1.2 (radii 110/82/89 mm). kywy now stands about **260 mm** (was 241). **That layout doesn't fit** (see below). `tools/sizing.rs`: about 1.92 kg (E), binding case 32 % of LX-225 peak with ×2 dynamics, still adequate. Egg shells still fit a 250 mm bed (cap 218 mm). BOM line: RK1 + nogn carrier replace CM5 (G), so the q100 BOM is now about $600 (G) against the $999 price.
+
+## Packing: it doesn't fit (2026-12-22)
+
+The parts list doesn't fit in the ×1.2 egg. `loon/internals.loon` holds the envelopes, `loon/pack-check.loon` measures the old layout's overlaps with vcad booleans, and `tools/packsearch.rs` searches every axis-aligned position against the real Loon solids.
+
+- **The old layout collides.** nerv and the hip frame overlap by 15.8 cm³, nogn and each hip yaw servo by 13.7 cm³, the pack and each hip servo by 5.2 cm³.
+- **No other layout works.** The pack and nogn alone don't fit together, even with zero clearance on a 2 mm grid.
+- **The head takes much of the front.** 94 cm³ of it sits inside the egg at neutral, before any motion, and the cap has no opening for it. The neck servo also overlaps the head.
+
+Assumed: hip yaw servos stand up through the frame with the shaft down, 4 mm of case below the plate. Tilted placements weren't searched.
+
+What would fit, with 2 mm clearance, 12 mm of connector room per item, and the head not moving:
+
+| change | result |
+|---|---|
+| pack case about 76 × 44 × 23 mm instead of 84 × 88 × 37 | fits |
+| pack case 80 × 56 × 30 mm | only with parts touching each other |
+| nogn moved off the robot | only with parts touching each other |
+| egg ×1.10 | doesn't fit |
+| egg ×1.15 (about 278 mm tall, cap 250 mm long) | fits |
+| today's 85 × 56 mm nerv and nogn, same egg and pack | doesn't fit |
+
+**There is also no working electronics chain yet:**
+
+- `electronics/nerv` takes 36–50.4 V and drives CAN. kywy has a 7.2 V pack and TTL servos. The "nerv LV" in the parts list was never designed.
+- Nothing on kywy charges the pack. hart mini charges externally, and nogn's USB-C feeds a pack that has its own charger, which the mini leaves off.
