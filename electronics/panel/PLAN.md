@@ -113,7 +113,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | Stopped | white, two short flashes every 2 s | none |
 | Ready to prepare: stop pressed, nothing blocks a start | white, slow blink | none |
 | **Prepared, waiting for the start** | blue, two long blinks (1 s on, 0.5 s off, 1 s on), then 2 s dark | one short and one long beep when the button is let go, then silent |
-| **You can press start now** *(proposed)* | blue, 2 s on, 0.3 s off | two quick beeps every 2 s, in the light's gap, until start is pressed |
+| **You can press start now** | blue, 2 s on, 0.3 s off | two quick beeps every 2 s, in the light's gap, until start is pressed |
 | **Motors about to come on,** at least 5 s, more like 15 | blue, 0.8 s on, 0.2 s off | long tones in step with the light, 0.8 s on, 0.2 s off |
 | Armed | green, steady | one beep |
 | Press test due, from 3.5 hours | light unchanged | two beeps every 5 minutes |
@@ -127,7 +127,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | **Service state,** see below | white, on for 3 s, then two short gaps | two beeps at the start ("you can let go"), then two short beeps every 30 s |
 
 **Starting: the robot's button prepares, only the start button on the stop box arms** (decided by the coordinator, 2026-12-22; order agreed with nerv; nothing is drawn or programmed, audit hasn't signed). Stop stays pressed while anyone is at the robot. nerv owns the rule, see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
-1. **At the stop box:** press stop. While it's pressed, press start once and let go: that's the press test. **Leave stop pressed.** "Ready to prepare" shows that nothing blocks a start.
+1. **At the stop box:** press stop. While it's pressed, press start once and let go: that's the press test. Before and after that press the start wire must read 0 V, otherwise the test has failed, code 1 (audit). **Leave stop pressed, and don't touch the cable's plug any more.** If somebody does: back to step 1. "Ready to prepare" shows that nothing blocks a start.
 2. **At the robot:** hold the power button for 1 s, let go. "Prepared" appears. Nothing is armed.
 3. **Walk out.** Look that nobody is near the robot.
 4. **Release stop.** Nothing starts. nerv checks everything, about 3 s, then "You can press start now" appears.
@@ -142,7 +142,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 - **No tones heard: press stop.** nerv can't notice a dead sounder. So the tones must be clearly audible at the stop button, with the chest closed and the blowers at full speed. To be measured.
 - **If the panel stops answering during the tones,** nerv ends the start and no port turns on. During the tones and when the ports turn on, the last good answer may be at most 0.5 s old (accepted by nerv), because "panel lost" only comes after 2 s.
 - **A press of the power button while prepared or during the tones** ends the start, because somebody is then at the robot. nerv's firmware does it from the contact reading and stops both latches (accepted by nerv).
-- **On the label here:** "TO START: 1. AT THE STOP BOX: PRESS STOP, THEN START ONCE. LEAVE STOP PRESSED. 2. HOLD THIS BUTTON 1 S, LET GO. 3. GO BACK TO THE STOP BOX, FOLLOW ITS LABEL." The stop box's own label is in the stop cable plan.
+- **On the label here:** "TO START: 1. AT THE STOP BOX: PRESS STOP, THEN START ONCE. LEAVE STOP PRESSED. DON'T TOUCH THE CABLE'S PLUG. 2. HOLD THIS BUTTON 1 S, LET GO. 3. GO BACK TO THE STOP BOX, FOLLOW ITS LABEL." The stop box's own label is in the stop cable plan.
 
 **USB cable plugged into nerv:** no arming, and the reason must be clear (decided). The panel has no display, so every reason has a code. A printed label beside the light lists them in words. The head also gets the reason as a message and says it aloud, once its speaker works.
 
@@ -270,7 +270,7 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] The new converter once nerv has drawn it: highest voltage in a fault, start-up, short in this board's cable
 - [x] The resistor ahead of the button sense input, on paper
 - [ ] Lights: the colour choice has to include blue, for the three start signs
-- [ ] Bench: are the start tones and the "press start now" beeps clearly audible at the stop box, chest closed, blowers at full speed? Is the light readable there, from behind and from the side?
+- [ ] Bench: are the start tones and the "press start now" beeps clearly audible at the stop box, chest closed, blowers at full speed? Can nobody mistake the two quick beeps for the long tones? Is the light readable there, from behind and from the side?
 - [ ] Bench: short a blower's plug while it runs. Watch this board's 5 V and 3.3 V, BTN_PWR and the lights. The limiter needs about 2 us, the current is higher until then
 
 **Before an order review**
