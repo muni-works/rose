@@ -361,6 +361,7 @@ The first production RP2350 (A2) has a fault, erratum E9: an input that is somew
 | HV, GPIO8 | `LAT_SENSE_N` | `Q24`, low = latched | **10 kΩ up** | driven |
 | HV, GPIO10 | `TRIP_SENSE_N` | `Q29`, low = own short trip latched | **10 kΩ up** | driven |
 | HV, GPIO11 | `DSG_SENSE_N` | `Q35`, low = discharge gates up | **10 kΩ up** | driven |
+| HV, GPIO15 | `TRIP_LOW` | `Q36` pulls up, high = `TRIP_N` low | **4.7 kΩ down** | driven; 0.56 V when off |
 | HV, GPIO12 | `TRIP_RST` | our output, into a capacitor | none needed | – |
 | HV, GPIO13/14 | `TRIP_T1_N`, `TRIP_T2_N` | our outputs, self-test, low = on | **4.7 kΩ up each** | driven |
 | HV, GPIO9 | `CAN_PWR_EN` | our output | **4.7 kΩ down** (was 100) | 0.56 V |
@@ -935,7 +936,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | 7 µs | 0.64 | 0.67 | 0.68 | 91 / 96 / 106 A |
   | 10 µs | 0.69 | 0.71 | 0.73 | 85 / 87 / 95 A |
 
-- **Decided (Coordinator): way 2, then with 5.5 µs and 200 A; now 4 µs, see the next section.** It doesn't rest on a delay TI doesn't specify.
+- **Decided (Coordinator): way 2, then with 5.5 µs and 200 A; now 6 µs, see the next section.** It doesn't rest on a delay TI doesn't specify.
 - **Or show that the AFE isn't late.** TI gives 0.6 µs typical and no maximum. Under about 1 µs, 47 nF passes with today's FET (0.66 when not late, 0.73 at 2 µs late). It takes a BQ76952 evaluation board, several chips and temperature. A measurement of a few chips is no guarantee for all of them.
 - **Helps, but doesn't replace it:** a stronger freewheel path takes the junction from 143 to 123 °C and raises the voltage to 87 V, against our 90 V limit.
 - The real delay goes on the bench list for the first board, behind a current-limited or fused supply.
@@ -944,34 +945,42 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
 ### HV pro: our own hardware short trip
 
-**Approved by the Coordinator (2026-12-22), with today's FET. Drawn in the Loon, no place on the board yet.** multisim ran the idea before it was drawn; the run from this drawing is still to come. Everything here is predicted or worked out by hand. The parts are in the Loon for max too, but nothing was run for max.
+**Redrawn on 2026-12-22, no place on the board yet. As first drawn (`f08bc721`) it didn't work.** Everything here is predicted or worked out by hand. The parts are in the Loon for max too, but nothing was run for max.
+
+- **What was wrong (multisim, from the netlist):** `Q26` was an NPN and left `TRIP_N` at about 3.4 V. In a short the output is near 0 V, so the gates stayed about 3 V above it and the FETs half on for 130 to 220 µs, with either FET. The earlier figures assumed a pull straight to B− and are withdrawn. The self-test didn't show it, because there the output is at 50 V.
+- **What changed:** `Q26` is a BSS123, `R116` is gone, `Q22` gets its own 47 kΩ (`R132`), the filter is 6 µs, `Q5` and `Q6` are IAUTN10S7N009, and a new reading, `TRIP_LOW`, shows whether `TRIP_N` really gets low.
+- **Still to come:** multisim's run from this drawing, with all tolerances, the limb short and false trips. And proof that the new self-test fails on the old circuit.
 
 | step | how |
 |---|---|
-| sense | `R108` to `R111`, 20 Ω from each sense pad, and 2 × 100 nF C0G: **4 µs** (3.8 to 4.2). Not shared with the AFE's filter |
+| sense | `R108` to `R111`, 20 Ω from each sense pad, and 3 × 100 nF C0G: **6 µs** (5.6 to 6.4). Not shared with the AFE's filter |
 | compare | `U10`, TI INA301A1, amplifier and comparator in one; `R112` 24.9 kΩ sets 199 A. **By hand 195 to 207 A** with a 1 % shunt and TI's limits (SBOS713A), without the shunt's drift. Answers in 1 µs, 1.5 at most |
 | supply | +3.3 V. It draws 0.5 mA, so it has to be off in storage. TI gives its accuracy at 5 V |
-| pull | `Q26` lifts the 6 V alert pin to the gate stage's level. `Q14` then ties the gates to the output through `R117`, 10 kΩ; `Q22` takes the AFE off |
+| pull | `Q26` lifts the 6 V alert pin to the gate stage's level and pulls `TRIP_N` to about 1 V. `Q14` then ties the gates to the output through `R117`, 10 kΩ; `Q22` takes the AFE off through `R132`, 47 kΩ |
 | remember | twice: `U10`'s own latch at once, then `Q27`/`Q28` from `B_FUSED` within about 1 ms (by hand). **The second needs neither the 3.3 V nor the processor.** About 90 µA while it's set |
-| tell the processor | `TRIP_SENSE_N`, low = tripped. `DSG_SENSE_N`, low = the discharge gates really are up |
+| tell the processor | `TRIP_LOW`, high = `TRIP_N` under about 2 V (`Q36`). `TRIP_SENSE_N`, low = tripped. `DSG_SENSE_N`, low = the discharge gates really are up |
 | reset | a rising edge on `TRIP_RST` clears both, through `C89`, so a pin stuck high can't hold them open |
 
 - **Why through `Q14` and not to B−:** with 50 V staying on the output, a pull to B− takes 2.5 A, and later the gates come back to 7.9 V and switch on again. Through `Q14` it's 5 mA for as long as it lasts, and the gates stay under 0.4 V (multisim).
-- **Short, multisim, before it was drawn** (68 mΩ, 85 °C, slowest comparator, 0.3 µH; limit 0.7):
+- **Short, multisim, with these changes made to the netlist by hand** (IAUTN on `Q5`/`Q6`, filter 6 % long, 207 A, slowest comparator, 0 nH, `Q12` gain 20, 0.3 µH, 85 °C, the AFE staying on; limit 0.7):
 
-  | filter | 1 nH per shunt | 0 nH per shunt |
+  | filter | 68 mΩ | 50 mΩ |
   |---|---|---|
-  | 5.5 µs | 0.69 at 210 A | **0.77 at 206 A, fails** |
-  | 5 / 4.5 µs | – | **0.73 / 0.71, fail** |
-  | **4 µs** | – | **0.69** |
+  | 4 µs | 0.51 | 0.58 |
+  | 5 µs | 0.53 | 0.61 |
+  | **6 µs, chosen** | **0.56** | **0.63** |
+  | 7 µs | 0.61 | **0.73, fails** |
+  | 8 µs | 0.65 | **0.84, fails** |
 
-  - That is with `Q12`'s gain at 20, lower than Diodes guarantees at 25 °C and 1 A. **0.69 leaves nothing for the filter's own tolerance:** with 4.24 µs and 207 A it lands at about 0.70 by interpolation. The run from this drawing has to show it.
-  - `R34` to `R37` stay at 4.7 Ω: 10 Ω gives 0.75.
-  - At 2 µH 0.37. The FETs see 72 V at most. The weakest pack (43 V, 0.2 Ω) trips after 25 to 48 µs, 0.25.
-  - **`Q12` works close to its limit:** 1.0 to 1.9 A for a moment, rated 2 A peak and 1 A continuous.
+  - **The IPT015N10N5 fails in `Q5`/`Q6` (9.1):** its threshold is too low for the 3 V that remain. All four as IAUTN gives the same as two, so `Q1` and `Q2` stay.
+  - The FETs see about 80 V, 88 to 90 V with a high-gain `Q12` (limit 90).
+  - **`Q12`:** 0.9 to 1.7 A for a moment, rated 2 A peak.
+  - Infineon has no simulation model for this FET. multisim built one from the datasheet's curves, read by eye.
+- **After a trip `R132` takes about 1.2 mA from the AFE's gate supply** until the firmware or the AFE's watchdog switches the outputs off. More than that supply is made for, so its voltage may sag; the FETs are meant to be off then anyway. Not simulated: multisim's AFE is an ideal source. In the self-test it has to recover before the gates come back.
+- **Found on the way:** `R117` takes 0.25 W for as long as something outside holds the output at 50 V. It's a 1206 with 0.5 W now.
 - **Self-test at every start, before the robot may draw current.** After the precharge the discharge FETs go on, then:
   1. `TRIP_T1_N` low: worth 165 A (157 to 173). It must not trip.
-  2. `TRIP_T2_N` low as well: worth 240 A (229 to 252). It must trip, **and `DSG_SENSE_N` has to go high.** That reads the gates themselves, so it proves the way from the filter to the gates.
+  2. `TRIP_T2_N` low as well: worth 240 A (229 to 252). It must trip, **`TRIP_LOW` has to be high within 0.1 ms, and `DSG_SENSE_N` has to go high.** `DSG_SENSE_N` reads the gates themselves. `TRIP_LOW` shows that they'd also go low with the output at 0 V, which the gates can't show here. It has to be read before the latch `Q27` pulls `TRIP_N` down by itself, after about 0.25 ms.
   3. Tests off, reset, and the gates have to come back.
   - multisim: the gates fall in under 1 µs and are back after 0.29 ms. With nothing on the output it sags from 50 to 35 V in 3 ms, so the test has to be short.
   - Any step wrong: output off, with its own stop code. A FET that has failed short shows earlier: the output is live before the precharge starts.
@@ -979,20 +988,18 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 - **After a trip** the FETs stay off without any firmware. The firmware records it and applies the button rule. **To write (firmware):** if the latch is set at a cold start and no stop is on record, it may only be from the 3.3 V coming up. Reset it, then precharge and self-test as usual. A short that's still there stops the precharge.
 - **Margin against false trips** (the lowest trip is about 195 A). What the filter shows, 0 / 1 / 2 nH per shunt, multisim:
 
-  | case | at 5.5 µs | at 4 µs |
-  |---|---|---|
-  | plugged live into 4.5 µF, 0.3 µH; a charger with an empty output is the same | 50 / 60 / 79 A | 63 / 75 / 101 A |
-  | same with 10 µF | 91 / 99 / 120 A | 111 / 122 / 149 A |
-  | limb short on top of 64 A | 97 / 102 / 115 A | **not run; about 140 A at most by estimate** |
-  | robot's highest current, 55 A, with ripple | not run | not run; by formula it would take over 100 A of ripple peak |
-  | live into 55 µF or more (nerv's hot-swap failed short, or a torc without nerv) | trips | trips. The precharge keeps this from happening in normal use |
+  | case | at 6 µs |
+  |---|---|
+  | plugged live into 4.5 µF, 0.3 µH; a charger with an empty output is the same | 49 / 60 / 78 A |
+  | same with 10 µF | 95 / 104 / 125 A |
+  | limb short on top of 55 A, with nerv's present breaker | 92 / 98 A / not run. nerv's final breaker isn't fixed yet |
+  | robot's highest current, 55 A, with ripple | by formula it would take about 170 A of ripple peak at 20 kHz |
+  | dead short on nerv's own bus | trips: over 500 A, no filter time tells the two apart |
+  | live into 55 µF or more (nerv's hot-swap failed short, or a torc without nerv) | trips. The precharge keeps this from happening in normal use |
 
-- **4 µs isn't final** until the limb short has been run with nerv's final breaker, and the whole thing from this drawing.
-- **The stronger FET, IAUTN10S7N009: the Coordinator's plan for the pro** (2026-12-22), not in the Loon yet. With this trip 0.52 instead of 0.69, 79 V, 102 °C at the chip (multisim, before it was drawn).
-  - **It goes in once** multisim's run from the drawing, with every tolerance of the filter and the trip level, stays at 0.7 or below. If two on the discharge side are enough, only those two change.
-  - **Then the filter time is chosen again,** for safety against false trips, not for the last bit of stress. The limb short needs its own run.
-  - **Its land fits ours.** Infineon's drawing (PG-HSOF-8-9, datasheet Rev 1.0, page 10) against our `Infineon_PG-HSOF-8-1`: same pin order and pitch, no edge more than 0.4 mm apart, and ours covers all of the package's own pads. Infineon wants the pads defined by the solder mask and a 0.13 mm stencil. Read by whoever drew the board; a second check is still to come.
-  - **Price and stock** on 2026-12-22, one public page: Avnet by the reel, none in stock, 3.97 to 4.53 each, no currency given ([Findchips](https://www.findchips.com/search/IAUTN10S7N009)). Today's IPT009N10NM8 on the same site: also none in stock, 2.48 to 2.83 at Avnet ([Findchips](https://www.findchips.com/search/IPT009N10NM8)). Nothing ordered or asked for.
+- **The FET, IAUTN10S7N009, on `Q5` and `Q6`:** required, approved by the Coordinator (2026-12-22).
+  - **Own footprint** with Infineon's land and paste (`lib/Q5_IAUTN10S7N009_pins.md`). KiCad's fits the pins and pads, but prints a third less solder under the tab (audit). The IPT015N10N5 still uses KiCad's; its sheet hasn't been checked for that.
+  - **Price and stock** on 2026-12-22, one public page: Avnet by the reel, none in stock, 3.97 to 4.53 each, no currency given ([Findchips](https://www.findchips.com/search/IAUTN10S7N009)). The IPT009N10NM8, only for comparison: also none in stock, 2.48 to 2.83 at Avnet ([Findchips](https://www.findchips.com/search/IPT009N10NM8)). Nothing ordered or asked for.
 - **For the bench:** `Q12`'s gain at 1.5 A, cold; the gates' fall time after a trip; whether `U10` gives a false alert while its supply comes up.
 
 ## Storage
@@ -1037,6 +1044,7 @@ Every symbol and footprint we drew, on both boards, against the maker's datashee
 | BQ76952 | both | symbol | matches, 48 pins | TI SLUSE13B |
 | RP2350A | both | symbol | matches, 60 pins + pad | RP2350 datasheet, figure 2 |
 | BQ77216 | HV | symbol | was wrong; corrected here. Second check by the Loon audit, 2026-12-22: all 24 pins match, and the BQ7721603 has the same pins | TI SLUSE36L |
+| IAUTN10S7N009 (`Q5`, `Q6`) | HV | KiCad symbol, our footprint `Infineon_PG-HSOF-8-9` | drawn from Infineon's page 10, record in `lib/Q5_IAUTN10S7N009_pins.md`. **Second check still to come** |
 | INA301 (`U10`) | HV | our symbol, KiCad's `VSSOP-8_3x3mm_P0.65mm` | drawn from TI's pin table, record in `lib/U10_INA301_pins.md`. **Second check still to come, land not compared yet** | TI SBOS713A |
 | ISOW1044DFMR | HV | KiCad library symbol, our footprint `TI_DFM0020A_SOIC-20W_8.1mm` | symbol's 20 pins match. Land now drawn from TI's: 8.1 mm between the rows, KiCad's had 7.25. Record in `lib/U5_ISOW1044_pins.md`. Second check by the Loon audit, 2026-12-22: land and pins right | TI SLLSFF7B |
 | LM5164DDAR | HV | KiCad library symbol and `Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias` | 8 pins and pad match. Land changed to TI's size (2.95 × 4.9 mm pad, 2.71 × 3.4 mm opening) after the Loon audit | TI SNVSAU4D |

@@ -22,6 +22,7 @@
 [let C0603 "Capacitor_SMD:C_0603_1608Metric"]
 [let C0805 "Capacitor_SMD:C_0805_2012Metric"]
 [let TOLL  "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1"]
+[let TOLL7 "hart_bms_hv:Infineon_PG-HSOF-8-9"]  ; Infineon's own land and paste for the IAUTN10S7N009
 
 [let part [fn [ref lib val fp pins]
   #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
@@ -235,14 +236,15 @@
 
 ;; Common-drain high-side bank: B_FUSED -> CHG FETs (Q1..Q4) -> FET_MID -> DSG FETs (Q5..Q8) -> PACK_POS
 ;; pro populates Q1,Q2,Q5,Q6 (trips at 60 A / 1 s, 80 A / 100 ms); max populates all Q1..Q8 (66 A / 10 s, 100 A / 0.4 s, 120 A / 100 ms), see battery/BMS.md §4
-;; IPT015N10N5 TOLL: pin 1 = Gate, pins 2..7 = Source, pin 8 = Drain (tab)
+;; TOLL: pin 1 = gate, 2 to 8 = source, tab = drain (pad 3 here).
+;; Q5 and Q6 have to be the IAUTN10S7N009: when a short is cut, about 3 V stay on the gates, and the IPT015N10N5 still conducts there.
 [part "Q1" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (CHG1 FIT)" TOLL #["1" "CHG_G1" "2" "B_FUSED" "3" "FET_MID"]]
 [part "Q2" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (CHG2 FIT)" TOLL #["1" "CHG_G2" "2" "B_FUSED" "3" "FET_MID"]]
 [part "Q3" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (CHG3 max)" TOLL #["1" "CHG_G3" "2" "B_FUSED" "3" "FET_MID"]]
 [part "Q4" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (CHG4 max)" TOLL #["1" "CHG_G4" "2" "B_FUSED" "3" "FET_MID"]]
 
-[part "Q5" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (DSG1 FIT)" TOLL #["1" "DSG_G1" "2" "PACK_POS" "3" "FET_MID"]]
-[part "Q6" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (DSG2 FIT)" TOLL #["1" "DSG_G2" "2" "PACK_POS" "3" "FET_MID"]]
+[part "Q5" "Transistor_FET:Q_NMOS_GSD" "IAUTN10S7N009 100V 0.9mR (DSG1 FIT)" TOLL7 #["1" "DSG_G1" "2" "PACK_POS" "3" "FET_MID"]]
+[part "Q6" "Transistor_FET:Q_NMOS_GSD" "IAUTN10S7N009 100V 0.9mR (DSG2 FIT)" TOLL7 #["1" "DSG_G2" "2" "PACK_POS" "3" "FET_MID"]]
 [part "Q7" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (DSG3 max)" TOLL #["1" "DSG_G3" "2" "PACK_POS" "3" "FET_MID"]]
 [part "Q8" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (DSG4 max)" TOLL #["1" "DSG_G4" "2" "PACK_POS" "3" "FET_MID"]]
 
@@ -319,16 +321,18 @@
 [part "TP4" "Connector:TestPoint" "OVP latch clear" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "LAT_B"]]
 [part "TP5" "Connector:TestPoint" "B- (latch clear)" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "B_NEG"]]
 
-;; ---- Our own short-circuit trip: about 200 A for 4 us, beside the AFE's, which needs up to 15 us longer than its setting
+;; ---- Our own short-circuit trip: about 200 A for 6 us, beside the AFE's, which needs up to 15 us longer than its setting
 ;; says (PROTECTION_REVIEW.md, "HV pro: our own hardware short trip"). It opens the discharge FETs only and holds them off
-;; without the processor or the 3.3 V. NOT SIMULATED FROM THIS DRAWING YET. Not run for max.
-;; Sense: own filter from both shunts, 10 Ohm in each line x 200 nF. C0G, because X7R would move the 4 us by 20 %. IN+ is the P- side.
+;; without the processor or the 3.3 V. multisim ran this circuit before it was drawn, NOT FROM THIS
+;; DRAWING YET. Not run for max.
+;; Sense: own filter from both shunts, 10 Ohm in each line x 300 nF. C0G, because X7R would move the 6 us by 20 %. IN+ is the P- side.
 [r "R108" "20 1%" "SH2_N" "TRIP_INP"]
 [r "R109" "20 1%" "SH3_N" "TRIP_INP"]
 [r "R110" "20 1%" "SH2_P" "TRIP_INN"]
 [r "R111" "20 1%" "SH3_P" "TRIP_INN"]
 [cfp "C84" "100n 25V C0G 5%" "Capacitor_SMD:C_1206_3216Metric" "TRIP_INP" "TRIP_INN"]
 [cfp "C85" "100n 25V C0G 5%" "Capacitor_SMD:C_1206_3216Metric" "TRIP_INP" "TRIP_INN"]
+[cfp "C90" "100n 25V C0G 5%" "Capacitor_SMD:C_1206_3216Metric" "TRIP_INP" "TRIP_INN"]
 ;; Amplifier (x20) and comparator in one. R112 x 80 uA = 1.99 V, so 199 A in 0.5 mOhm. On 3.3 V, not 5 V: it draws 0.5 mA and
 ;; has to be off in storage. Its own latch holds ALERT low until RESET goes low; the latch behind it takes over within 1 ms.
 [part "U10" "hart_bms_hv:INA301" "INA301A1IDGKR (short trip)" "Package_SO:VSSOP-8_3x3mm_P0.65mm"
@@ -338,16 +342,19 @@
 [cfp "C86" "1u 16V" C0603 "TRIP_VS" "B_NEG"]
 [r "R114" "10k" "+3V3" "TRIP_ALERT_N"]
 [r "R115" "10k" "+3V3" "TRIP_ARM"]
-;; Q26 lifts ALERT (6 V at most) to the gate stage's level: base at 3.3 V, so ALERT low draws about 4.7 mA out of TRIP_N.
-[r "R116" "470" "TRIP_ALERT_N" "TRIP_E"]
-[part "Q26" "Transistor_BJT:Q_NPN_BEC" "MMBT5551 160V NPN (trip, level shift)" SOT23 #["1" "+3V3" "2" "TRIP_E" "3" "TRIP_C"]]
-;; Without D38 the latch would short +3.3 V to B-, through Q26's base and collector.
+;; Q26 lifts ALERT (6 V at most) to the gate stage's level: gate at 3.3 V, so ALERT low pulls TRIP_N down to about 1 V. That low is needed: in
+;; a short P+ is near 0 V, and an NPN here (as first drawn) left TRIP_N at 3.4 V and the FETs half on for over 100 us (multisim).
+;; Threshold 2.5 V at most.
+[part "Q26" "Transistor_FET:Q_NMOS_GSD" "BSS123 100V 0.17A (trip, level shift)" SOT23 #["1" "+3V3" "2" "TRIP_ALERT_N" "3" "TRIP_C"]]
+;; Without D38 the latch would pull ALERT low through Q26's own diode.
 [part "D38" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_N" "1" "TRIP_C"]]
-;; What TRIP_N pulls: Q14 through 10k (470k is too slow), and Q22, which takes the AFE off. One diode each: with P+ at 0 V and no
-;; diode, the latch below would set itself through R80.
-[r "R117" "10k" "DSG_OFF" "TRIP_PD"]
+;; What TRIP_N pulls: Q14 through 10k (470k is too slow), and Q22 through 47k, which takes the AFE off (R101's 470k is too slow as well). One
+;; diode each: with P+ at 0 V and no diode, the latch below would set itself through R80. R117 takes 0.25 W if something holds P+ at 50 V.
+;; R132 draws about 1.2 mA from the AFE's gate supply until the firmware or the AFE's watchdog switches the outputs off.
+[rfp "R117" "10k 0.5W" R1206 "DSG_OFF" "TRIP_PD"]
+[rfp "R132" "47k" R0603 "DSG_SWB" "TRIP_SWPD"]
 [part "D35" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_PD" "1" "TRIP_N"]]
-[part "D36" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "DSG_SWPD" "1" "TRIP_N"]]
+[part "D36" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_SWPD" "1" "TRIP_N"]]
 ;; Latch: Q28 lifts Q27's gate from B_FUSED, Q27 holds TRIP_N low, that keeps Q28 on. About 90 uA while set. Q27's gate gets 5.3 V at
 ;; 30 V and 14.8 V at the 82.4 V clamp (20 V allowed). C87 and C88 keep it from setting itself when the cells are joined.
 [part "Q27" "Transistor_FET:Q_NMOS_GSD" "BSS123 100V 0.17A (trip latch)" SOT23 #["1" "TRIP_H" "2" "B_NEG" "3" "TRIP_N"]]
@@ -383,6 +390,12 @@
 [r "R130" "820k" "GSN_L" "B_NEG"]
 [part "Q35" "Transistor_FET:Q_NMOS_GSD" "2N7002 (gate reading)" SOT23 #["1" "GSN_L" "2" "B_NEG" "3" "DSG_SENSE_N"]]
 [r "R131" "10k" "+3V3" "DSG_SENSE_N"]
+;; Reads whether TRIP_N really gets low, under about 2 V: TRIP_LOW is high then. The gates alone don't show it, because in the self-test P+ is at
+;; 50 V and even 3.4 V on TRIP_N is low enough there. The firmware has to read it within 0.1 ms, before Q27 pulls TRIP_N down by itself.
+[part "Q36" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (TRIP_N reading)" SOT23 #["1" "TRIP_RB" "2" "+3V3" "3" "TRIP_LOW"]]
+[r "R133" "22k" "TRIP_RB" "TRIP_RD"]
+[part "D39" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_RD" "1" "TRIP_N"]]
+[r "R134" "4.7k" "TRIP_LOW" "B_NEG"]
 [flag "PF13" "TRIP_VS"]
 
 ;; Cell-side clamp: opening a short leaves the pack wiring inductance pushing B_FUSED up. 82.4 V clamp at rated pulse
@@ -436,7 +449,8 @@
     "35" "LED_SOC3"     "36" "LED_SOC4"
     "37" "BTN_SENSE"    "12" "LAT_SENSE_N"    "13" "CAN_PWR_EN"
     "14" "TRIP_SENSE_N"   "15" "DSG_SENSE_N"
-    "16" "TRIP_RST"       "17" "TRIP_T1_N"     "18" "TRIP_T2_N"]]
+    "16" "TRIP_RST"       "17" "TRIP_T1_N"     "18" "TRIP_T2_N"
+    "19" "TRIP_LOW"]]
 
 ;; RP2350A support: core regulator, decoupling, 12 MHz crystal, SWD
 ;; Core regulator from the RP2350 datasheet, 6.3.8 and figure 25: COUT 4.7 uF +-20 % (not more), CIN at least 4.7 uF left at 3.3 V, a second
@@ -579,7 +593,7 @@
   "CHG_G3" "CHG_G4" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "LAT_B" "LAT_HOLD" "LAT_N" "LAT_PB" "MCU_RUN" "PDSG_G"
   "QSPI_SS" "S3_DFETOFF" "S3_PIN" "S3_Q" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
   "TAP_7" "TAP_8" "TAP_9" "VREG_AVDD" "VREG_LX"
-  "TRIP_VS" "TRIP_H" "TRIP_HOLD" "TRIP_PB" "TRIP_PBD" "TRIP_PD" "TRIP_N" "TRIP_C" "GSN_G" "GSN_D"
+  "TRIP_VS" "TRIP_H" "TRIP_HOLD" "TRIP_PB" "TRIP_PBD" "TRIP_PD" "TRIP_N" "TRIP_C" "TRIP_SWPD" "TRIP_RB" "TRIP_RD" "GSN_G" "GSN_D"
   "AFE_DSG" "CHG_DRV" "CHG_GB" "CHG_OFF" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_SW" "DSG_SWB" "DSG_SWG"
 ]]
 [map [fn [n] [EcadInClass n "KELVIN"]] #["SH2_P" "SH2_N" "SH3_P" "SH3_N" "AFE_SRP" "AFE_SRN" "TRIP_INP" "TRIP_INN"]]
@@ -599,9 +613,9 @@
   #["R74" "COUT divider: CFETOFF allows 6 V"] #["R75" "same"]
   #["R83" "overvoltage latch: trip level and delay"] #["R84" "same"] #["C60" "same"]
   #["R85" "overvoltage latch: holding on"] #["R86" "same"] #["R87" "same"]
-  #["R112" "own short trip: 199 A"] #["R108" "own short trip: 4 us, with C84 and C85"] #["R109" "same"] #["R110" "same"] #["R111" "same"]
-  #["C84" "own short trip's delay"] #["C85" "same"]
-  #["R117" "how hard the own trip pulls the gates down"] #["R116" "same, before its latch holds"]
+  #["R112" "own short trip: 199 A"] #["R108" "own short trip: 6 us, with C84, C85 and C90"] #["R109" "same"] #["R110" "same"] #["R111" "same"]
+  #["C84" "own short trip's delay"] #["C85" "same"] #["C90" "same"]
+  #["R117" "how hard the own trip pulls the gates down"] #["R132" "how fast the own trip takes the AFE off the gates"]
   #["R118" "own trip's latch: holding on"] #["R119" "same"] #["R120" "same"] #["R121" "same"]
   #["C87" "own trip's latch: doesn't set itself at plug-in"] #["C88" "same"]
   #["C89" "own trip: length of the reset"] #["R123" "same"]
