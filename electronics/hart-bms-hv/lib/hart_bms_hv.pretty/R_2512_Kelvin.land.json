@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "eded9aab6a9f523b301af4b6a1cacab86c888d6f5204056c771ae7e60ac4a35f",
+  "part": "Vishay WSLF25121L000FEA",
+  "drawing": "Vishay document 30193, 10-Jun-2026, page 2, solder pad dimensions. Outline per side as Vishay (1.80 x 3.40 mm, 3.40 mm apart); inside it ours is split into two force pads and a sense pad with 0.2 mm gaps, where Vishay draws one whole pad with the sense trace at its inner edge. Vishay prints no pin numbers: 1 and 2 are one terminal, 3 and 4 the other",
+  "date": "2026-12-22",
+  "drawn_by": "hart worker (Claude agent)",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": "not needed: resistor, both ways round are the same"
+  }
+}

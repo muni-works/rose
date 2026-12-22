@@ -48,7 +48,7 @@ charger ── lead ── socket ── fuse ── switch board ── P+ / P�
    - the plug's signal loop is closed;
    - there is voltage on the socket.
 
-   One alone isn't enough: a broken loop wire looks like "unplugged". After unplugging, a person has to arm the robot again.
+   **Each signal is a closed contact that means "no charger",** so a torn wire, a pulled plug or a dead switch board blocks the motors too. After unplugging, a person has to arm the robot again.
 5. **Charging:** constant 5 A, the cell's standard (Molicel's public sheet: 1.5 h). Full at 49.8 V. Only below 45 °C, again from 43 °C. After a walk the pack has to cool first.
 6. **Fuses:** one at the switch board for the socket's wires, and one at P+ for the wire from there. About 10 A, rated for DC above 60 V. Not picked.
 7. **The lead's own end** must be dead when it's lying on the floor. So the charger may only switch on through the signal loop. **We haven't found such a charger;** otherwise a small switch goes into the lead.
@@ -75,7 +75,7 @@ charger ── lead ── socket ── fuse ── switch board ── P+ / P�
 - The sheet forbids unmating live. It doesn't say whether the signal pins open before the power pins. **If they don't, every pull at 5 A makes a small arc** and wears the contacts. Ask the maker, and measure it.
 - At 30 A an arc at 50 V would damage the contacts. Only a fault could get there, and the electronics and the fuse have to stop it first.
 
-**Charger plugged in while the robot is armed:** it must not drop. Proposed: no new walk, the robot sits down, then the motors are blocked, and only then the switch closes. A person has to arm it again after unplugging.
+**Charger plugged in while the robot is armed** (conditions below): it must not drop. No new walk, the robot sits down, then the motors are blocked, and only then the switch closes. A person has to arm it again after unplugging.
 
 ## If the width can't be found: a narrower plug
 
@@ -90,12 +90,35 @@ The pack comes out and charges through its own plug and the adapter lead, with t
 
 ## Still open
 
-- **nerv** can give two inputs that block arming; they must not drop a standing robot. nerv knows of no compass or Hall sensor on its board.
-- **"Motors blocked"** comes from nerv as a CAN message with a running number and a checksum; missing for 300 ms counts as not blocked (proposed). It comes from firmware. **If it's wrong, nothing burns, by hand:** the socket limits at about 8 A, and nerv's input diode keeps braking energy out. But a robot that was already armed could walk off with the lead in. The two inputs above block arming in hardware, but not that case. For the Coordinator to decide.
+- **nerv** has no hardware input that blocks arming yet, in its circuit or its area figure (its answer, 2026-12-22). Proposal below. nerv knows of no compass or Hall sensor on its board.
+- **"Motors blocked"** from nerv: accepted by the Coordinator with conditions, see the section below.
 - **The magnets' field at 30 mm** isn't in the sheet. It has to be measured or asked for.
 - **What the magnets do to encoders** (distances from rose's drawing, ±10 mm): waist motor at least 75 mm, left shoulder about 130, right about 145. nerv's board is only about 15 mm above the magnets' middle. Bench: socket mated and unmated at 75 mm from a waist motor with its output free, and watch the angle.
 - **The switch board** could lie flat on top of the pack, beside its leads (rose); there are about 25 mm. Its heat at 5 A: by hand under 1 W with two FETs of 10 mΩ and a shunt, not designed.
 - **rose:** 20 to 40 N on the socket's spot when the lead pulls off.
+
+## Charger plugged in while the motors are armed
+
+Coordinator, 2026-12-22: nerv's CAN message "motors blocked" is accepted for this case. The conditions, and how they're met. **Nothing is built, simulated or tested.**
+
+1. **The message.** Missing for 300 ms, out of order or with a wrong checksum: the charge switch stays off or goes off. A restarted nerv has to say it afresh; the pack takes nothing over from before.
+2. **nerv sends it only when its own readings say so:** sitting is finished, both stop latches are stopped, and the motor supply reads off. The sit command alone isn't enough.
+3. **The pack's second look, without nerv's word.** Any one of these switches the charge off, and it stays off until the plug has been out and in again:
+
+   | the pack measures | for | why |
+   |---|---|---|
+   | before switching on: more than 3.5 A out, or a change of more than 1 A | any time in the last 2 s | the head may draw 3 A; walking takes about 5 A and more, and it swings |
+   | more than 1 A **out** of the pack while charging | 50 ms | the charger's 5 A covers everything except motors |
+   | more than 6 A **into** the pack | 20 ms | more than the charger gives, so it's braking energy |
+
+   **What it can't see:** motors that draw a steady current the charger covers, so less than about 5 A altogether. The message and nerv's hardware inputs cover that. The numbers are a first choice; multisim runs them against a walking load, a standing one and the head switching on and off.
+4. **The switch before the contacts.** The RoPD sheet says its power pins may only be live while the signal pins are fully in. It doesn't say the signal pins open first. If they do, the switch has to be open within 0.2 ms of the loop breaking (half a millimetre at 1 to 2 m/s), in hardware. If they don't, the contacts take an arc of up to about 0.5 J per pull at 8 A (50 V, about 3 ms, by hand). That pits them, and the sheet doesn't allow it. **Ask the maker, or measure it on a sample, before choosing it.**
+5. **Magnetic socket only.** It lets go by itself, so walking off with the lead is harmless there. A LEMO latches, so with the fallback **this decision is open again.**
+6. **Sitting down with a person next to it.** The robot sits only in its normal, controlled way and never drops. rose has to show that nothing closes on a hand at the socket.
+
+**Bench:** plug in while armed, once with nerv's message blocked and once with a false one. The charge switch must stay off or go off both times.
+
+**The two inputs, proposal to nerv:** two optocouplers on the switch board, one for the loop and one for the socket's voltage. Each conducts only while there's **no** charger. Two signal wires and one common, all on nerv's side of the isolation, so nerv never sees the socket's voltage. 1 to 5 mA from nerv's 3.3 V. The switch board needs a little power from the pack for it, all the time.
 
 ## Iron powder test: it decides between the magnetic socket and the LEMO
 

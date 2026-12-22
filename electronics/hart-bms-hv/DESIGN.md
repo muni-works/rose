@@ -100,6 +100,20 @@ The eye sits on the lug pad and is clamped by the ring terminal. Nothing is sold
 - Rule areas (`HV_Power_Keepouts`, placed as `KO1`) cover every power pour on its layer, so no signal track or via can cut a pour. Small exit tabs with test points `TP1` (B+), `TP2` (P+) and `TP3` (P−) give the sense and bias pads of those nets (`R23`, `R26`, `R38`, `R39`, `R24`/`R25`) a legal attach point. The `R24`/`R25` → P+ link is hand-laid on `In2.Cu` because the router aims at the nearest P+ pad, which sits inside a rule area.
 - Mechanical and harness impact: the lugs moved to the board edges (B+ left, B−/P−/P+ right). The pack harness and the AS150U lead lengths need re-checking against `pack-pro` / `pack-max`.
 
+## Room in front of the plugs, and in the housing
+
+For rose to check against the body. **Estimates:** JST's GH sheet couldn't be opened, so the plug's length has to be read from it.
+
+| plug | faces | free in front, closed (plug and cable bend) | free in front, to pull it by hand |
+|---|---|---|---|
+| `J2`, cell taps, 15-way | board edge at y = 0 | 10 mm | 25 mm |
+| `J7`, cell sensors, 4-way | board edge at y = 66 | 10 mm | 25 mm |
+| `J6`, CAN and sense, 4-way | board edge at x = 110 | 10 mm | 25 mm |
+
+Counted from the board's edge: about 4 mm of plug, the wires bent with a 5 mm radius, 1 mm spare. To pull it: 4 mm of travel, 20 mm for a finger and thumb. `J2` and `J7` are only opened with the pack open; so the 25 mm may be outside the housing. The wires never carry the pull: tie them down within 30 mm.
+
+**No condensation in the housing.** The spacing around the pack plug's pads on nerv (`J1`, 2 mm) is signed by the audit only on that condition, and it applies here too: no open slot that breathes warm wet air, and a cold pack warms up dry and closed before it's plugged in.
+
 ## Layout status (draft)
 
 **Do not order: see `DO_NOT_ORDER.txt`.** The committed board has **10 of its 112 `FET_MID` heat vias**. `vcad route` takes the outer pours off before its clean-up, so vias that only join two pours look unused and are deleted. The end of the `PACK_POS` sense line is gone too, but its via sits in the P+ pour, so it still connects. **KiCad's DRC doesn't show any of this.** `./build.sh fill` now compares every hand-laid via and trace in the loon with the board (`tools/hand_copper.rs`). No re-route until vcad's fix is merged.

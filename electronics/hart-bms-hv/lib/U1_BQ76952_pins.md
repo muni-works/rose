@@ -5,7 +5,7 @@
 - **Drawn by:** hart worker (first committed in b2c627c).
 - **Checked by:** loon-sot worker, 2026-12-22, against the datasheet, on `hart_bms_hv.loon` at 74adcec. The record is void if the symbol, footprint, part number or a net below changes.
 
-**Result:** all 48 pins match. **Changed after that check, to be read again:** pins 28 and 32 now go to two cell sensors on `J7`, before to `B_NEG`.
+**Result:** all 48 pins match. **Pins 28 and 32** changed after that check: they go to two cell sensors on `J7`, before to `B_NEG`. Read again by the loon-sot worker on 2026-12-22, at 108a89e0: right. Condition: the firmware sets both pins to thermistor and reads that back, because it isn't their default.
 
 **Land:** close to TI's and accepted. KiCad has 1.475 × 0.3 mm pads with rows 8.325 mm apart. TI has 1.35 × 0.25 mm pads, 8.5 mm apart. The outer edges are within 0.03 mm of TI's; the pads reach 0.15 mm further inwards.
 

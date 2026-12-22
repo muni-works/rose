@@ -75,9 +75,9 @@ The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/te
 
 | short | resistances, mΩ | total | current |
 |---|---|---|---|
-| back through the charger, `Q6` shorted | cells 19.5, `F1` 5.6, `F5` 3, `Q1`+`Q2` 7.2, `R50` 10, `Q6` 3.6, `L1` 15 (assumed), `R37` 10, new fuse 16, shunt 2; two diode drops | 92 | 120 A |
+| back through the charger, `Q6` shorted | cells 19.5, `F1` 5.6, `F5` 3, `Q1`+`Q2` 1.4, `R50` 10, `Q6` 3.6, `L1` 15 (assumed), `R37` 10, new fuse 16, shunt 2; two diode drops | 86 | 128 A |
 | **a cell wire touching `PACK_CHG` inside the pack, and the lead shorted** (two faults) | cells 19.5, new fuse 16 | 35.5 | **355 A** |
-| the pack's main output shorted | cells 19.5, `F1` 5.6, `F5` 3, `Q1`+`Q2` 7.2, shunt 2 | 37.3 | **338 A** |
+| the pack's main output shorted | cells 19.5, `F1` 5.6, `F5` 3, `Q1`+`Q2` 1.4 (corrected: it said 7.2, the old FETs), shunt 2 | 31.5 | **400 A** |
 
 - **The new fuse needs at least 530 A at 12.6 V DC or more** (1.5 times 355 A). No 4 A surface-mount part found reaches that.
 - **Working choice: Littelfuse 0885004.DR, 4 A, surface mount.** Its sheet (02/05/18) gives **1,500 A at 125 V DC, 4.2 times 355 A.** 10.86 × 4.78 × 4.78 mm, 15 mΩ, V-0 body, −40 to 85 °C. The curve reads about 96 % at 70 °C, so 2.9 A continuous after the 25 % rule, against 1.8 A. It's slow: 2 minutes at most at 8 A, and at 5 A it has to hold for at least an hour (see the slow fault below). nogn's eFuse is the fast one. A newer sheet (2023) exists and is unread.
@@ -95,12 +95,7 @@ The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/te
 
   **The signal pin isn't relied on.** The XT30(2+2) goes at both ends: nogn has no room for it, and it takes a wrong plug (next section).
 
-- **`F1` has the same problem.** The 0453010 is rated 300 A at 32 V DC, against 338 A; it needs at least 510 A. It also carries only about 7.5 A continuously. **Candidate: Littelfuse SMD Autofuse, 15 A (317 series),** 1,000 A at 18 V DC, 3.0 times; about 11 A continuous. Its ratings come from search extracts of the 09/24/2024 sheet, and the 15 A row, its size and its curves are unread. 18 V is enough on the cell side, but not on `PACK_CHG`, which can be up to 20 V.
-- **The chemical fuse `F5` has it too, and worse** (Sony sheet of 2004-09-29, found while correcting its wiring): it breaks **50 A at most**, at up to 35 V, against 338 A. It carries 12 A.
-  - Normally the FETs cut a short long before. If they have failed, `F1` has to open first. **Not shown:** `F5` clears 150 A in about 9 ms, roughly 200 A²s, and `F1`'s figure has to be well below that. A 15 A `F1` may not be.
-  - Its heater fits: 7.4 to 13.8 V, and with one cell at 4.30 V the pack is at 10.3 V or more. That makes 12 to 30 W; the sheet allows 6 to 35.
-  - **The type may be out of production:** a sister part, SFH-1412B, is listed as [end of life](https://www.abacuselect.com/products/catalog/dexerials-SFH-1412B-fuses). Candidate: Littelfuse [ITV4030L1212](https://littelfuse.com/products/fuses-overcurrent-protection/battery-protector/itv-three-terminal-fuses/itv4030-12a/itv4030l1212), 12 A, 7.4 to 13.8 V, 36 V, also 50 A. So `F1` has to be chosen to open first either way.
-  - HV has no such fuse, and nothing there copies this wiring.
+- **`F1` and `F5` are both too weak for this.** The 0453010 breaks 300 A at 32 V DC, the SFH-1212A 50 A. What each needs, the choice of parts and three ways out: [`FUSES.md`](../hart-bms-lv/FUSES.md). `F5`'s heater voltage fits, and with one cell at 4.30 V the pack is at 10.3 V or more. HV has no such fuse.
 - **Parked 2S pack:** about 273 A by the same sum, so at least 410 A before un-parking.
 - **The FETs opening first never counts,** and neither do leads or connectors. All short-circuit figures here use the AC resistance. HV's already did: 610 and 1,200 A.
 
@@ -780,6 +775,10 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - **After stopping:** the middle of the cell only gets cooler, the can and the sensor may still rise by 1 to 3 K. Finishing the step and sitting adds under 1 K.
 
 **Not every cell has a sensor: four for 12 cells** (Coordinator, 2026-12-22). Two are on `J2` (pins 14 and 15), two on the new 4-pin plug `J7`, read by the chip's pins 28 and 32. In the Loon and placed, not routed.
+- **If a sensor wire touches a cell tab, the protection chip can break.** Its sensor pins take about 2.1 V at most (SLUSE13B), one cell already gives over 3 V, the top one 50 V, and nothing sits in between. It's the same on every sensor of both boards. On `J2` the 50 V tap (pin 13) even sits right next to the first sensor (pin 14); on LV it's pins 4 and 5.
+  - What a broken chip does with the FETs can't be predicted. What's left is the backup overvoltage chip, HV's own short-circuit trip, and the main fuse. **Undervoltage, heat and slow overcurrent protection are gone.**
+  - The firmware sees it as a dead or implausible sensor or a chip that doesn't answer, and then has nothing safe left to switch with.
+  - **To change at the re-route, not drawn:** swap pins so that a B− wire lies between the top tap and the first sensor, and a resistor plus clamp at every sensor pin, if the reading stays good enough. Until then: insulated sensor beads, their wires apart from the tap wires.
 - **If the bench test shows that two are enough,** `J7` can stay empty. Both then have to sit at the hottest places, and the resistance check has to work.
 - **A sensor that was fitted and goes missing counts as too hot.** To write (firmware): how many are fitted is a setting of the pack.
 - **The resistance check:** the same current heats the worst cell most. The firmware compares every cell with the pack's own median at the same temperature. One more than 30 % above it, again in a repeated measurement, means no walk.
