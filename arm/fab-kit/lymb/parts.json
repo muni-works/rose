@@ -172,7 +172,9 @@
    38.1,
    83.1
   ],
-  "flags": []
+  "flags": [
+   "DO NOT MAKE: wrong geometry in export - the STEP has no cross-holes (vcad, 2026-12-22); see ../README.md"
+  ]
  },
  {
   "part": "j6o-face",
