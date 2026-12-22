@@ -1166,8 +1166,8 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | dead short, worst corner | 50 mΩ | 60 mΩ | 68 mΩ | 70 mΩ |
   |---|---|---|---|---|
   | 85 °C | 0.68, 87.7 V | 0.62, 85.1 V | 0.58, 83.6 V | 0.57, 83.2 V |
-  | −10 °C | **over 90 V in 6 of 24 corners, 92.1 V at most** | passes with 5 nH at `D25`, **not with 20 (90.9 to 91.8 V)** | not run | not run |
-  | −20 °C | **over 90 V in 6 of 24 corners, 92.7 V at most** | passes with 5 nH at `D25`, **not with 10 or 20 (90.1 to 92.4 V)** | passes with 5 nH | not run |
+  | −10 °C | **over 90 V in 6 of 24 corners, 92.1 V at most** | passes with 5 nH at `D25`, **not with 10 or 20 (90.5 and 91.8 V)** | not run | not run |
+  | −20 °C | **over 90 V in 6 of 24 corners, 92.7 V at most** | passes with 5 nH at `D25`, **not with 10 or 20 (91.1 and 92.4 V)** | passes with 5 nH | not run |
 
   - **Warm, everything passes without an exception.** *By the count used then, so open again.*
   - **Cold, 50 mΩ fails our 90 V limit.** The FETs are rated for 100 V. It happens only with the slow trip and `Q12` at a gain of 100, which is unlikely in the cold; at 20 it passes.
