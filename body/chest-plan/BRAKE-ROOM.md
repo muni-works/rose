@@ -47,6 +47,21 @@ The left rail is 5052 sheet, about 92 x 152 x 3.2 mm, 0.11 to 0.12 kg, about 100
 - This is the average. The spot under the resistor gets hotter for a moment. The resistor itself takes 170 J in about 0.2 s, and that decides which part works.
 - It sits in the air that leaves the chest, behind the slots, and can't be touched from outside. The right rail is no good: it takes the heat of the cells.
 
+## What the board must not mistake for a fault
+Power from the motors into the bus. Only sitting is simulated, the rest is by hand or guessed, nothing is measured, and there's no walking simulation. The resistors only see what lifts the bus above 53 V.
+
+| Case | Power | Duration | Known from |
+|---|---|---|---|
+| Sit down | 4 W after losses. Without losses 75 W peak, 44 J in all | about 3 s | simulated |
+| Get up | under 50 W | 3 to 5 s | guess |
+| Both arms down from straight up, 0.35 kg each | about 15 W | 4 to 6 s | guess, from 31 J by hand |
+| Both arms moved by a person against the motors | 105 W at most | seconds | by hand |
+| Robot pushed or pulled | 150 W | 1 s | guess |
+| Catching step in a stumble, up to three, 0.3 s apart | 400 W | 0.1 s each | guess, with a factor of 2 |
+| Hardest fall, in any split | 750 W, 170 J | 0.23 s | by hand |
+
+After a fall the robot waits at least 30 s before it starts again (kore: a transistor gets too hot otherwise if one channel has failed). A stumble that was caught mustn't start that wait.
+
 ## For the board's design
 - **Height:** 8 mm for the board with its flat parts. Everything taller goes to the two places above.
 - **Air:** about 3 CFM through the whole chest, 42 to 51 C inside. Don't count on air blowing at the board or the resistors.
