@@ -43,6 +43,8 @@
 
 The coordinator agreed on 2026-12-22, on conditions. It is a drawing choice until NVIDIA's data sheets confirm the input range, absolute maximum, ripple, rise time and sequence for the Orin NX and Orin Nano.
 
+**The Orin Nano is not allowed for now (2026-12-22).** An older NVIDIA sheet and NVIDIA's forum say 5 V only, other sources 5 to 20 V. This board gives 9 to 12.6 V and would destroy a 5 V module. NVIDIA ties `MODULE_ID` (pin 217) low on 5 V modules and leaves it open on 20 V ones (DS-10712-001 v0.4, tables 21 and 26) **[D]**. **This board doesn't look at that pin.** Proposed: hold `U24` off while it's low. Not drawn.
+
 - **It removes** `U5`, `L2`, `C35`, `C36`, `C37` and about 1.4 W at 34 W. **It drops** 5 V-only modules, including the RK1.
 - The module accepts 5 to 20 V, and its 40 W mode needs at least 8 V **[D, design guide]**.
 
@@ -148,6 +150,11 @@ Each run ends with a 47 W step, 80 s at 30 W and a second step. The lowest cell 
 **It fails in two cases:** a weak pack that reports a low resistance with a high count, and temperature and resistance both reading wrong at 0 °C. Then the pack cuts off without a clean shutdown, and the head reports "stopped without a clean shutdown" at the next start. The software marks a clean shutdown on disk as its last step; no mark means it wasn't clean. hart agrees to the rule (2026-12-22).
 
 **"Dead cell, replace the pack":** stop code 7 in the frame, `0x87` while active, and fault bit 13. Permanent; the button doesn't clear it. The head shows it and doesn't try to charge.
+
+**"The pack can't switch its output off any more, replace the pack":** stop code 12, `0x8C` while active, with fault bit 13 (hart, 2026-12-22, rose#199, draft, simulation only). The discharge FET is shorted and only the fuse protects. The pack looks for it at every start and after every stop.
+- **On the pack alone: shut down at once,** cleanly, message first.
+- **On 48 V:** the pack carries nothing then, so finish in order: end walking, sit, then shut down. A sudden shutdown would drop a standing robot. **hart is asked.**
+- No charging: 0x80 blocks that already.
 
 **Codes 8 (short on the output) and 9 (overcurrent)** stay in the frame for 10 minutes after the restart, without bit 0x80 (hart, draft rose#131). The head shows and logs them in plain words: "the pack switched off because of a short circuit", "the pack switched off because of too much current". A start without precharge usually shows up as 8. **A code the software doesn't know is logged as a number and the rest of the frame is used:** only the first byte, the length and the checksum decide whether a frame is valid.
 

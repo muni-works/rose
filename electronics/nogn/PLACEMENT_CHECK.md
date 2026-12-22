@@ -132,7 +132,11 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
   - **USB-C cable:** USB 2.0 only, 100 mm or less, shielded, data pair twisted **[E]**. Socket shell and shield are the board's ground and may not touch frame, ball or neck.
 - `J12` is gone, see `MODULE_FIT.md`. The pack leads leave over x 85, at y 6 to 28.
 
-**48 V clearance, 0.2 mm (2026-12-22):** the rule covered only `CHUK_48V` and `VWIDE`. Now it also covers `V48F`, `SW48_D`, `SW_G`, `L48_IN`, `L48_A`, `OV12_PB`, `OV12_PC` and the converter's `WB_SW`, `WB_HO`, `WB_BST`. KiCad 10.0.9 then finds five places on the parked board:
+**`TP9` to `TP11`** (`PRE_1V8`, +1V8, ground) have to be reachable with a probe while the board sits in the frame, at every service (coordinator). Not placed.
+
+**48 V clearance, 0.2 mm (2026-12-22):** the rule covered only `CHUK_48V` and `VWIDE`. **The list now comes from [nogn.volts.json](nogn.volts.json):** every net over 25 V in normal use, 21 nets. `tools/hv_class.ts` fails if one is missing in the class, or if a new net touches the 48 V side without a written voltage. My first list by hand had missed nine.
+
+The classes really apply in KiCad 10.0.9: with vcad's own class blocks taken out of a copy and the 48 V class at 5 mm, all 21 nets gave errors. At the real 0.2 mm KiCad 10.0.9 finds five places on the parked board:
 - **Two real ones, to fix in the new placement:** ground vias at 17.9/33.2 and 21.1/33.2, 0.165 mm from `L1`'s switch-node pad.
 - **Three inside the makers' own footprints:** `Q1` pin 4 to 3, 0.14 mm, gate against switch node, so only the gate voltage. `U26` pins 5 and 8 to its unconnected pins 6 and 7, 0.15 mm.
 

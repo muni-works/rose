@@ -28,7 +28,7 @@
 [let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
 
 ;; ======================================================================= module
-[part "U1" "nxhat:SODIMM260_ORIN" "TE 2309411-1, 8.0 mm socket for a Jetson Orin Nano/NX module (BYO)" "nxhat:SODIMM-260_Jetson_P3768bound"
+[part "U1" "nxhat:SODIMM260_ORIN" "TE 2309411-1, 8.0 mm socket for a Jetson Orin NX module (BYO)" "nxhat:SODIMM-260_Jetson_P3768bound"
   #["1" "GND" "102" "GND" "107" "GND" "113" "GND" "119" "GND" "125" "GND"
     "129" "GND" "13" "GND" "132" "GND" "135" "GND" "138" "GND" "14" "GND"
     "141" "GND" "144" "GND" "146" "GND" "147" "GND" "152" "GND" "153" "GND"
@@ -116,7 +116,7 @@
 [cfp "C13" "100n 25V" C0603 "WB_BST" "WB_SW"]
 [cfp "C14" "1u 25V" C0603 "WB_VCC" "GND"]
 [r "R16" "357" "WB_ILIM" "WB_SW"]
-[c "C15" "18p 50V" "WB_ILIM" "GND"]
+[c "C15" "18p 100V C0G" "WB_ILIM" "GND"]   ;; not 50 V: ILIM follows the switch node through R16, 54 V, 86 V in a spike (voltage check, 2026-12-22). Part number and stock open
 ;; 48 V missing: DOCK_PGOOD (U3, open drain) is pulled up from U3's own VCC, not 3.3 V, so it falls when 48 V goes.
 ;; Q801 turns it into DOCK_OFF for the module: low = 48 V good, high = missing. No current into an unpowered module.
 [r "R17" "100k 1%" "WB_VCC" "DOCK_PGOOD"]
@@ -200,7 +200,7 @@
 [c "C851" "100n 25V" "HOLD_VDD" "GND"]
 ;; U6, U7: LMR51440SDRRR (SLUSEP7), 38 V abs max, 36 V steady, 4 A; second source with the same pins: LMR51450SDRRR, 5 A. VREF 0.8 V. RT to GND = 1 MHz. Coil, capacitors, 22 pF + 1k from TI's table 9-1. XAL6030 so the coils stay over the peak limit of both chips, 7.5 and 9.6 A (TI 9.2.2.3, audit).
 ;; Loads at most 2.2 A (5 V) and about 3 A (M.2). EN: over 1.4 V on, under 0.8 V off. SYS_EN held low by U23.
-;; Module supply (MODULE_FIT.md): VSYS_OR -> U24 -> L10 -> VMOD, 9-12.6 V. Orin NX/Nano only, no 5 V-only modules.
+;; Module supply (MODULE_FIT.md): VSYS_OR -> U24 -> L10 -> VMOD, 9-12.6 V. Orin NX only. Orin Nano: NOT until NVIDIA's DS-11105-001 says it takes 20 V. Older sheet and forum say 5 V only.
 ;; U24 TPS25983 (SLVSHH5C), circuit breaker. No reverse blocking FET on purpose: NVIDIA doesn't want reverse current blocked.
 ;; OVLO R854/R855: 1 + 112.4/10 = 12.24, so trips at 13.5-15.4 V (VOV(R) 1.10-1.25 V). V12 must stay under 13.5 V.
 ;; EN: SYS_EN, shared with U6 and U7. ILIM 182R: 7.1-9.0 A. ITIMER 4.7n: about 2 ms.
@@ -320,12 +320,16 @@
 [flag "PF8" "+3V3"]
 
 ;; +1V8 for the module-side IO of the translators, mute status, fan tach
-;; Two in series: the module's 1.8 V pins take 2.3 V at most (NVIDIA DS-10712-001 v0.4, table 27). U9 shorted from IN to OUT leaves U50's 2.10 to 2.23 V, U50 shorted leaves U9 in control.
+;; Two in series: the module's 1.8 V pins take 2.3 V at most (NVIDIA DS-10712-001 v0.4, table 27). U9 shorted from IN to OUT leaves U50's 2.03 to 2.14 V, U50 shorted leaves U9 in control.
 ;; A cut like U47 would switch on and off here, because +1V8 falls after it. TLV758P (SBVS): 1 % to 85 C, 185 mV drop at 0.5 A.
-[part "U50" "Regulator_Linear:TLV75801PDBV" "TLV75801PDBVR 2.17 V" "Package_TO_SOT_SMD:SOT-23-5"
+[part "U50" "Regulator_Linear:TLV75801PDBV" "TLV75801PDBVR 2.09 V" "Package_TO_SOT_SMD:SOT-23-5"
   #["1" "+3V3" "2" "GND" "3" "+3V3" "4" "PRE_FB" "5" "PRE_1V8"]]
-[r "R1077" "29.4k 1%" "PRE_1V8" "PRE_FB"]
-[r "R1078" "10k 1%" "PRE_FB" "GND"]
+[r "R1077" "28k 0.1%" "PRE_1V8" "PRE_FB"]
+[r "R1078" "10k 0.1%" "PRE_FB" "GND"]
+;; both voltages are measured at every service, against TP11: the first fault shows nowhere else
+[part "TP9" "Connector:TestPoint" "PRE_1V8" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "PRE_1V8"]]
+[part "TP10" "Connector:TestPoint" "+1V8" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "+1V8"]]
+[part "TP11" "Connector:TestPoint" "GND" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "GND"]]
 [c "C977" "2.2u 10V" "PRE_1V8" "GND"]
 [part "U9" "Regulator_Linear:TLV75801PDBV" "TLV75801PDBVR 1.81 V" "Package_TO_SOT_SMD:SOT-23-5"
   #["1" "PRE_1V8" "2" "GND" "3" "PRE_1V8" "4" "U9_FB" "5" "+1V8"]]
@@ -1339,7 +1343,16 @@
 [EcadClass "HV48" 0.3 0.2 0.45 0.2]
 [EcadInClass "CHUK_48V" "HV48"]
 [EcadInClass "VWIDE" "HV48"]
-;; every net that carries the 48 V itself, the converter's switch node and gate drive too
+;; every net over 25 V by nogn.volts.json, checked with tools/hv_class.ts, not by hand
+[EcadInClass "OV12_OFF" "HV48"]
+[EcadInClass "WB_ILIM" "HV48"]
+[EcadInClass "SW_DV" "HV48"]
+[EcadInClass "SW_DVB" "HV48"]
+[EcadInClass "SW_UV_A" "HV48"]
+[EcadInClass "SW_OV_A" "HV48"]
+[EcadInClass "SW_OFF_A" "HV48"]
+[EcadInClass "L_V48_A" "HV48"]
+[EcadInClass "L_OV_A" "HV48"]
 [EcadInClass "V48F" "HV48"]
 [EcadInClass "SW48_D" "HV48"]
 [EcadInClass "SW_G" "HV48"]
@@ -2642,6 +2655,9 @@
 [EcadPlace "C977" 100.00 -560.00 0.0]
 [EcadPlace "R1079" 110.00 -560.00 0.0]
 [EcadPlace "R1080" 120.00 -560.00 0.0]
+[EcadPlace "TP9" 130.00 -560.00 0.0]
+[EcadPlace "TP10" 136.00 -560.00 0.0]
+[EcadPlace "TP11" 142.00 -560.00 0.0]
 [EcadPlace "R1076" 100.00 -530.00 0.0]
 [EcadPlace "D56" 110.00 -530.00 0.0]
 [EcadPlace "C976" 120.00 -530.00 0.0]

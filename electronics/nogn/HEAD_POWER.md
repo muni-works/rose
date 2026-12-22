@@ -402,13 +402,14 @@ The SSD can only be changed with the board out of the frame. So a new system has
   - **A stuck, dirty or shorted button shows itself:** `D58` lights in the hole as long as the contact is closed and 3.3 V are there. The module then sits silent in recovery mode. No heartbeat and no ESTOP toggle, so the legs stay off.
   - **nerv shows "head doesn't start"** when the head has power but its loop never began to count. This also covers a dead `D58`. In the service state it stays quiet, there `D58` and the computer on the cable show it.
   - `D57` keeps 3.3 V away from the module's 1.8 V pin. The low there is about 0.3 V **[E]**, NVIDIA wants under 0.45 V (DS-10712-001 v0.4, preliminary) **[D]**. `D59` takes static from the pin.
+  - The light must not be mistaken for a microphone or camera light: skul picks colour or place (coordinator). Yellow in the netlist is only a placeholder.
   - Through-hole legs, so a pin can't push it off. Type is only a candidate: stock and drawing not checked.
   - **skul's first place, ASSUMED until Cam has chosen:** at the back, in the middle, low, about 49 mm height in the head's frame, below the fan. A socket in the wall with a short cable to `J11`. `SW2` and `D58` then sit beside it on the same small board, on three wires: contact, light, ground. The plug for them gets drawn once Cam has chosen.
   - The hole must not look like a microphone or a reset: a small mark, and one cover for hole and USB-C if that works (skul).
   - **Whoever has the robot in hand can rewrite it this way.** Accepted for the first mini. **For a product: signed start-up.**
 - **It depends on Cam's answer:** without any USB-C opening the board has to come out for this too.
 - **Order:** robot on its support, motors off. Cable in, hold the button, switch the head on, let go, write the image, switch off and on.
-- **nerv mustn't interrupt it:** a head without a heartbeat gets a restart pulse, 12 s without 48 V. **nerv's service state** (coordinator, nerv, on paper): port 5 stays on, no restart pulse, no arming. Too much current, an open seat contact and the voltage limits still switch it off. Proposed start: a person at the robot, motors off, support confirmed, power button held while switching the pack on and for 10 s after. It ends with the same button for 10 s, or with the pack off, and is never stored. The button part still needs kore and the coordinator. **The robot's pack must be full enough for an hour:** below the voltage limit nerv switches port 5 off, service or not. With a charged pack in, the head should ride through the pulse, but the neck part of that isn't tested.
+- **nerv mustn't interrupt it:** a head without a heartbeat gets a restart pulse, 12 s without 48 V. **nerv's service state** (coordinator, nerv, on paper): port 5 stays on, no restart pulse, no arming. Too much current, an open seat contact and the voltage limits still switch it off. Start: a person at the robot, motors off, support confirmed, power button held while switching the pack on and for 10 s after. **Only switching off ends it** (coordinator), and it is never stored. The panel shows it clearly and unlike any other state. A stuck power button means service state, and the robot doesn't move. kore is asked. **The robot's pack must be full enough for an hour:** below the voltage limit nerv switches port 5 off, service or not. With a charged pack in, the head should ride through the pulse, but the neck part of that isn't tested.
 - **Not shown yet** (bench row 103): recovery mode and writing through `U11`, that USB works without a sign for "cable plugged in" on this board, the fan at full speed without software, and that the latch chip stays quiet for the whole time.
 
 ## Head pack connector `J12`
@@ -487,7 +488,7 @@ The line carries up to 2 A at 5 to 20 V.
 
 ### Less load once the 48 V is gone (coordinator, hart, 2026-12-22)
 
-**hart's pack switches off** at more than 10 A for 1 s, at more than 8 A for 10 s, and at 2.985 V per cell for 1 s. After that it stays off until somebody presses its button.
+**hart's pack switches off** at more than 10 A for 1 s, at more than 8 A for 10 s (in the firmware since rose#199, draft; short peaks add up if the rest is shorter than the load), and at 2.985 V per cell for 1 s. Our 7.8 A peak leaves 0.2 A. After that it stays off until somebody presses its button.
 
 **Rule: the head's software brings the pack's current below 7 A within 3 s after the 48 V goes.** On paper, nothing programmed. Bench row 97 has to show it at 9.0 V and cold.
 
