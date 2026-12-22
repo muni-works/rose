@@ -133,7 +133,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 4. **Release stop.** Nothing starts. nerv checks everything, about 3 s, then "You can press start now" appears.
 5. **Hold start for 1 s and let go,** at most 2 minutes after step 2. The tones begin at once and run until the motor ports come on: at least 5 s, more like 12 to 15 s (nerv, estimated), because nerv tests during that time.
 
-- **The start ends** if stop is pressed again after step 4, if the 2 minutes run out, or if a test fails. It then begins again at step 1. The light shows whatever state nerv is in, with no extra sound unless it's a fault.
+- **The start ends** if stop is pressed again after step 4, if the 2 minutes run out, if the head is lost, or if a test fails. It then begins again at step 1. The light shows whatever state nerv is in, with no extra sound unless it's a fault.
 - **The light may face away from the person.** So "You can press start now" also has a sound, and the computer beside the stop box shows every step.
 - **Pressing the robot's button without stop pressed** prepares nothing and shows code 1.
 - **After "Prepared", pressing start while stop is still pressed** does nothing. If start still reads as pressed when stop is released, the start is blocked, code 1.
