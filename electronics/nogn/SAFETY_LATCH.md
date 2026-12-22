@@ -105,7 +105,7 @@ No stuck input keeps the head on at 60 °C, because the temperature cut is a sep
 
 - 48 V that returns while the head is still hot counts. The head starts once it has cooled. Only the head's computer starts: neck and body stay off until someone re-enables them. It reports why it had stopped. If hart's pack stopped for heat, its button rule wins.
 - **Any hardware cut counts:** heat, a stopped fan, or the module losing its supply while the latch says "run" and a supply is there. After the second in a row it starts only to report. An empty pack doesn't count, because that is normal use. A supply dropout doesn't either.
-- The three risky stuck inputs are accepted, if the module checks at every start that each input has been seen in both states where possible, and reports a stuck one.
+- The risky stuck inputs are accepted (two are left: shutdown request stuck high, supply good stuck low), if the module checks at every start that each input has been seen in both states where possible, and reports a stuck one.
 - A stopped fan must be caught by a path that doesn't share an input with "shutdown request" or "supply good". The fan timer is therefore a separate part, powered by the module's own supply. It tells the latch, and 0.2 s later it also cuts the power itself.
 
 **To confirm:**
