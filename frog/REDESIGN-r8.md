@@ -71,8 +71,8 @@ outputs under `frog/out/`, `frog/fab/<v>/` and `frog/BOM.csv` are frozen v2 arti
 2. Shell lofts straight from the `torso.loon` / `leg.loon` pattern; no Python skin.
 3. Fab exports (DXF nest, print split, mechanical CSV) from the same loon model, replacing the deleted
    `fab/make.py`.
-4. Sizing, linkage and BOM analysis (was `sizing.py` / `linkage.py` / `bom.py`) gets ported to Rust in `frog/sim`
-   in a follow-up; until then r8 reads the frozen `out/sizing.json`, `out/linkage.json`, `out/bom.json`.
+4. Sizing, linkage and BOM analysis (was `sizing.py` / `linkage.py` / `bom.py`) is ported to Rust in `frog/sim`
+   (`sizing`, `linkage`, `bom` bins; tested against the frozen v2 outputs). r8 analysis extends those modules.
 5. lymb's `skin_v11.py` and `study/v11-silhouette/*.py` are still Python — do not copy the method in; if a
    lymb-style sleeve is ever wanted, re-express it as loon lofts like `torso.loon`.
 
