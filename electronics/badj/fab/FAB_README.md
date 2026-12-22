@@ -1,5 +1,7 @@
 # badj v0.1 — Fabrication & Assembly Package
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../../electronics/BEFORE_FIRST_SESSION.md).
+
 Generated from `electronics/badj/badj.loon`, `electronics/badj/badj.kicad_sch`, and `electronics/badj/badj.kicad_pcb` using `vcad 0.11.0` and KiCad 9.0.3 (`kicad/kicad:9.0.3`). Board silkscreen code: `FEEAC9F`.
 
 > **DO NOT ORDER badj v0.1. On fab hold since 2026-12-22. Don't upload it or get a quote either.**
