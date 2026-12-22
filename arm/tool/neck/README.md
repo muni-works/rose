@@ -15,11 +15,12 @@ This comes from the chuk3 seat height, not from the power pins.
 |---|---|
 | today (`CHUK_DEPTH` 18) | **skul's tilt motor overlaps the head plate by 6.7 cm³ and the fixed half by 0.7 cm³**, in every pose |
 | 7 mm deeper | both clear, but the head plate and motor nearly touch |
-| 10 mm deeper | about 3.5 mm between them. It also matches where skul draws the chuk |
+| 10 mm deeper | 3.5 mm between them. skul wants 5 mm or more, for the bracket that has to pass under the motor |
+| **12 mm deeper** | **5.5 mm between them** |
 
-- **Proposed: seat the chuk 10 mm deeper in the torso.** The outside doesn't change. The flange and torc mini move down with it. Whether the rest of the chest has room hasn't been checked.
+- **Proposed: seat the chuk 12 mm deeper in the torso.** The outside doesn't change. The flange and torc mini move down with it. Whether the chest has room hasn't been checked, and the torso's owner has to agree.
 - **Two problems no seat depth fixes:** the tilt motor's corners cut 56 mm³ into the top of the torso's Ø60 pocket, and there's no cable path past the yaw motor (see Cables).
-- skul's motors, column and rings are simple blocks. The torso and head were lined up at the collar seam (skul z -27 = torso z 536).
+- skul's neck is a layout, not a design: nobody has designed the parts joining the tilt motor to the columns and chuks. skul confirmed the alignment (skul z -27 = torso z 536) but not the motion limits for this head. They come from `body/fab/checks/rom.txt`.
 
 ## Design
 | | |
@@ -64,7 +65,7 @@ If GND opens, the head's ground can rise towards 48 V until nerv switches off. E
 ## Cables
 - **Torso side:** the wires go straight down past the torc mini at r 23. Nothing there moves relative to them.
 - **Head side, tilt:** single wires side by side, up both sides of the tilt motor, crossing its axis so they only bend. Clear in every pose, given 9 x 3 mm notches in the column and top chuk.
-- **Head side, yaw: no route exists.** Only 0.5 mm separates the yaw motor (r 28.5) from skul's yoke ring (r 29). A notch in the ring lets the cable through, but ±57° also needs about 63 mm of spare cable, and the drawing has nowhere for it.
+- **Head side, yaw: no route exists.** Only 0.5 mm separates the yaw motor (r 28.5) from skul's yoke ring (r 29). A notch in the ring lets the cable through, but ±57° also needs about 63 mm of spare cable, and the drawing has nowhere for it. skul will notch the ring but has no space for the slack yet.
 - Wire: 20 AWG, two each for 48 V and GND. About 0.25 m in the torso and 0.25 m in the head (estimate).
 
 ## Pin: Mill-Max 0853-0-15-20-82-14-11-0
@@ -102,7 +103,7 @@ The latch only stops rotation, so the pins put no load on it.
 
 **Not checked:** the skull shell and collar fairing in motion, positions between the 12 poses, the real motor shapes, and turning the head on or off.
 
-Rerun with `node neck_motion.mjs 10` (seat 10 mm deeper). It needs `VCAD`, and `CLASH` set to the `clash` program from gryp-meshcheck.
+Rerun with `node neck_motion.mjs 12` (seat 12 mm deeper). It needs `VCAD`, and `CLASH` set to the `clash` program from gryp-meshcheck.
 
 ## Open
 - Cam: is the neck OK like this?
