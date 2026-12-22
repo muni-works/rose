@@ -437,7 +437,7 @@ So two of them can stay hidden while walking. **Test pulses while standing with 
 - What the slow sit needs = its root mean square torque squared x its length x 0.29 / 1,260 J for the RS06. Example: 12 N.m over 14 s needs 47 %.
 - **End the walk at that value plus 10 points** (accepted by the coordinator, here 57 %). No new walk below it either. Final value after rose's runs, own values for RS02 and RS00.
 - A missing or implausible temperature counts as 0 %.
-- **Open:** whether the drives report the winding's temperature or only the board's, and which limit the maker gives.
+- **Which temperature: the motor reports its winding temperature with every answer** (type 2 frame; gryp, from the manual, EL05). The drive cuts out at 145 C, a calculated value (lymb), and goes limp. The winding is class B, 130 C, **so the limit here is 120 C** (as in lymb's `MINI-POWER.md`). **Not settled:** whether the leg motors report the same, whether it's measured or calculated by the drive, and how far it lags. The rule only counts once the bench has compared it with the winding's resistance, from cold and during a fast rise.
 
 **Does any of this need the head's computer? (coordinator, 2026-12-22)**
 
@@ -486,6 +486,19 @@ A joint's speed isn't the limit, 0.25 rad/s was only a stand-in. The sit may be 
 | 5 N.m | 61 % | 18 | 15 | 14 N.m |
 | 6 N.m | 44 % | 15 | 13 | 12 N.m |
 | 7 N.m | 23 % | 11 | 10 | 8 N.m |
+
+**WALKING ITSELF IS ALREADY AT THE MOTORS' LIMIT (rose, 2026-12-22).** From 14 short recordings of a real K1, scaled to the mini, +-30 % (rose's guess), worse leg, root mean square: **knee 10 to 11 N.m, hip roll 10.5 to 12.3,** hip pitch 5, hip yaw 7 (RS02), one ankle motor 4 to 5 (RS00). RobStride rates the RS06 at 11 N.m turning. So the walk can't go on for long, with or without a slow sit.
+
+The table above uses the lasting torque standing still (8 N.m) for the walk too. **That's too strict for a walk,** because the motor turns then. Split (`slowsit.ts`, part 5): walking by the maker's table for turning (11 N.m rated, 13 for 1,360 s, 15 for 280 s), the sit by the one for standing still. rose's first simulated slow sit (14.2 s, knee 10 N.m root mean square) needs **33 % of the knee's reserve, hip pitch 18 %, hip roll almost nothing.** With 10 points on top the walk ends at 43 % for the knee:
+
+| Knee while walking | mounted as well as on the maker's plate | 15 % worse |
+|---|---|---|
+| 7.3 N.m (30 % less) | more than 2 h | 52 min |
+| 10.5 N.m | **11 min** | **2.4 min** |
+| 11.1 N.m (highest recording) | 6 min | 1.6 min |
+| 13.7 N.m (30 % more) | 1.1 min | 0.5 min |
+
+From a cold start each time, after that the motor has to cool down. Hip roll ends the walk later than the knee (23 to 39 min, 4 to 8 with the worse mounting). **So the slow sit still fits on paper, but only after short walks.** Rough model, nothing measured. The mounting in the leg and rose's +-30 % decide it.
 
 **In a warm leg it gets much tighter** (audit's point: the maker's 8 N.m hold on a 130 x 155 mm aluminium plate). Highest torque, root mean square over any 15 s:
 

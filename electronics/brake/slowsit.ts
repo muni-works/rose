@@ -16,3 +16,16 @@ for (const H of [8, 7, 6]) for (const w of [0, 4, 5, 6]) { const left = Math.max
   console.log(`lasting ${H} N.m, walk ${w} N.m rms: ${(left * 100).toFixed(0)} % left; highest rms in any window of ${win.map(([s, T]) => `${s} s ${(T * Math.sqrt(left) * (s > 100 ? H / HOLD : 1)).toFixed(1)}`).join(", ")} N.m`) }
 // 4. When nerv has to end a walk: the part of the reserve one slow sit needs, from its torque
 for (const r of [8, 10, 12, 14]) { const need = r * r * 14 * K / J; console.log(`sit with ${r} N.m rms over 14 s needs ${(need * 100).toFixed(0)} % of the reserve: walk ends at the latest at limit - ${need.toFixed(2)} x (limit - cold)`) }
+
+// 5. rose, 2026-12-22: walking turns the motor, so it gets the maker's table for TURNING (from cold, on the maker's heat sink): 11 N.m rated, 13 for 1360 s ...
+// Part of the reserve used by walking for t seconds = (torque / torque the table allows for t)^2. The sit stays on the stalled budget J.
+const turn = [[1360, 13], [280, 15], [70, 18], [21, 23]], RATED = 11
+const allowed = (s: number) => { if (s >= 1360) return Math.max(RATED, 13 - (13 - RATED) * Math.min(1, (s - 1360) / 2240)) // assumed: down to rated after one hour
+  for (let i = 1; i < turn.length; i++) if (s >= turn[i][0]) { const [a, A] = turn[i - 1], [b, B] = turn[i]; return A * (B / A) ** (Math.log(s / a) / Math.log(b / a)) } return 23 }
+// one simulated slow sit (rose): torque^2 x time
+const sit: [string, number, number][] = [["knee", 1430, 10.5], ["hip roll", 17, 11.5], ["hip pitch", 760, 5]] // joint, N^2m^2s, walking rms
+for (const [j, s2, w0] of sit) { const need = K * s2 / J, stop = need + .1
+  console.log(`\n${j}: sit needs ${(need * 100).toFixed(0)} %, walk ends at ${(stop * 100).toFixed(0)} % left`)
+  for (const f of [.7, 1, j === "hip roll" ? 12.3 / w0 : j === "knee" ? 11.1 / w0 : 1.06, 1.3]) for (const cool of [1, .85]) { const w = w0 * f, left = (t: number) => 1 - (w / cool / allowed(t)) ** 2
+    let t = 21; while (t < 7200 && left(t) > stop) t *= 1.01
+    console.log(`  walk ${w.toFixed(1)} N.m, mount ${cool === 1 ? "as the maker's" : "15 % worse"}: after 5 min ${(left(300) * 100).toFixed(0)} % left; walk ends after ${t >= 7200 ? "more than 2 h" : t <= 21.1 ? "under 21 s" : (t / 60).toFixed(1) + " min"} from cold`) } }
