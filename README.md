@@ -75,7 +75,7 @@ Each height is anchored to something real and rounded to the nearest 50 mm.
 
 | | height | mass | actuators | compute | anchor |
 |---|---:|---:|---|---|---|
-| **rose mini** | 1200 mm | 23.0 kg *(est, was 18.0)* | X6-60 / X4-36 / X4-10 | Orin NX | Booster K1 class (K1 is 1150) |
+| **rose mini** | 1200 mm | 23.6 kg *(est, was 18.0)* | X6-60 / X4-36 / X4-10 | Orin NX | Booster K1 class (K1 is 1150) |
 | **rose full** | 1750 mm | 60 kg *(est, was 55.5)* | X12 / X8 / X4-36 | Orin NX | a standard adult human |
 | **rose mega** | 2000 mm | 64.3 kg | rana-190 / -140 / -100 | Jetson AGX Thor | a lumberjack: taller *and* broader |
 

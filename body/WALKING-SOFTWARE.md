@@ -3,7 +3,7 @@
 Nothing here has been weighed or measured. For the first steps: no covers, head or arms, with weights where they will sit.
 
 ## Weight
-**Train for 24.5 kg and check at 26 kg.** The parts list adds up to 23.0 kg, with the redrawn pelvis.
+**Train for 24.5 kg and check at 26 kg.** The parts list adds up to 23.6 kg, or 24.6 with the bigger shoulder motors. With those, 25.5 and 27 kg are proposed instead (`mass/MASS.md`).
 
 Positions are in mm from the robot's middle: x forward, y left, z up from the waist's zero, which is 572 mm above the floor when standing straight.
 
@@ -85,10 +85,11 @@ nerv plans to send its measurement at 100 Hz, up to 12 ms old, within about 5 % 
 Open: the low-torque pose for legs and waist.
 
 ## Asked of the gait
-- **Turn the hips less.** With option C, hip yaw needs 7.3 N.m on average at 24.5 kg and 7.7 at 26, against 8 when stalled. That is the thinnest margin in the legs.
+- **Requirement: turn the hips less.** With option C, hip yaw needs 7.3 N.m on average at 24.5 kg and 7.7 at 26, against 8 when stalled. That is the thinnest margin in the legs.
 - **Limit hip-yaw motor temperature in software,** with less torque as it warms and a safe stop at the end. The threshold comes from the bench.
 - **Lower leg torque means more time.** 20 % less gives about 30 minutes on a new pack instead of 23.
 - **Walk only under an overhead support.** The stored squat doesn't work in mid-step; that needs real balancing with a tilt sensor.
 - **Hips, knees and ankles get new end stops at 99, 124 and 45 degrees** for that squat.
 - **Arm poses to avoid while walking and before a planned sit:** hand low (J1 below 45 degrees) with the elbow bent 30 degrees or more toward the middle of the body. A rising thigh can catch it. Details: [`../arm/build/MINI-POWER.md`](../arm/build/MINI-POWER.md).
+- **No motor of the whole robot is enabled until a stop button on a cable exists,** for the person standing 1.5 m away. kore and nerv design it.
 - **Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The person with the stop button stands outside it too.

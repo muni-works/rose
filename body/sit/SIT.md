@@ -1,5 +1,7 @@
 # Can the mini get down when its head computer dies?
 
+> **All counts of "end sitting" on this page are withdrawn and being rerun.** The test stopped 1.6 s after the power went off, and the simulated joint friction crept, so robots that would have tipped later were counted as sitting. The rerun waits 10 s, removes the creep and uses nerv's real sensor timing.
+
 **From standing: probably, with a squat that ends resting on the joints' end stops and then needs no power.** In simulation 232 of 232 runs end sitting. **That holds only if each unpowered joint has about 2 N.m of friction,** which nobody has measured, and with a foot and end stops that aren't drawn yet.
 
 **In mid-step: no.** Both feet must be side by side.
@@ -123,7 +125,7 @@ This was tried first. Every joint follows a stored table to a crouch over 2 s, k
 
 ## What the model assumes
 - 24.5 kg, with arms and head as fixed weights. Leg masses per link are estimates.
-- Joints without gear friction, which would help a little. Real motors may respond later.
+- Damping only and the powered crouch: joints without gear friction, which would help a little. The squat has the joint friction given in its tables, also while the motors are on. Real motors may respond later.
 - Flat floor, friction 0.8. Halving or doubling the time step changed the two starts checked by less than 0.02 s.
 - Winding heat per torque is from the makers' ratings (`../power/`), not measured.
 - Each impact speed is one body's speed just before its first contact.

@@ -1,17 +1,24 @@
 # Mass budget: mini and full
 
-**Mini 23.0 kg, full 60 kg.** Nothing has been weighed. The part-by-part lists are `mini.loon` and `full.loon`; run either one to print its totals.
+**Mini 23.6 kg, or 24.6 kg with RS03 shoulders. Full 60 kg.** Nothing has been weighed. The part-by-part lists are `mini.loon` and `full.loon`; run either one to print its totals.
 
 | | Total | Likely range | Every line at its low / high | Planned with before |
 |---|---:|---:|---:|---:|
-| Mini | **23.0 kg** | 22.3 to 24.7 | 20.2 / 28.5 | 23 kg |
+| Mini, RS02 shoulders | **23.6 kg** | 22.8 to 25.3 | 20.5 / 29.5 | 23 kg |
+| Mini, RS03 shoulders | **24.6 kg** | 23.8 to 26.3 | 21.5 / 30.5 | 23 kg |
 | Full | **60.2 kg** | 57.4 to 62.8 | 51.4 / 69.5 | 45 kg |
 
 The likely range assumes the errors of the lines are independent. It doesn't cover a part nobody has thought of.
 
 **The redrawn pelvis added 0.7 kg** (1,138 g instead of 449). The legs' real motor mounts are still a 300 g guess and may grow the same way.
 
-**Keep designing the mini for 24.5 kg, with 26 kg as the high case.** An earlier count gave 24.5 because it used the weight of the mini's old arm. An RS03 at each shoulder instead of an RS02 adds 1.0 kg, and the chest still has to grow. The grippers are counted empty.
+Another 0.6 kg came from lines nobody had counted: deeper chest, fan, neck ball and plate, longer feet, end stops. All guesses. Friction rings at the hips and ankles would add about 0.15 kg.
+
+**24.5 kg, with 26 as the high case, only still holds with RS02 shoulders. With RS03 it would have to be about 25.5 and 27.** The plan stays 24.5 / 26, with RS02 recommended for the first mini; Cam decides. **23.6 kg contains guesses, so speak up when the sum passes 24.** The tightest joint is the hip yaw: with option C it needs 7.7 N.m on average at 26 kg and about 8.0 at 27, against 8 when stalled. So 27 kg leaves it nothing.
+
+The tables below are still for 24.5 kg. The earlier 24.5 used the weight of the mini's old arm. An RS03 at each shoulder instead of an RS02 adds 1.0 kg.
+
+The grippers are counted empty.
 
 | Where the numbers come from | Mini | Full |
 |---|---:|---:|
@@ -19,7 +26,7 @@ The likely range assumes the errors of the lines are independent. It doesn't cov
 | Maker's sheet (motors) | 6.9 kg | 20.9 kg |
 | From our model | 5.0 kg | 10.6 kg |
 | Estimates from lymb, skul, hart, nerv | 9.1 kg | 24.0 kg |
-| Guess | 2.1 kg | 4.7 kg |
+| Guess | 2.7 kg | 4.7 kg |
 
 **Biggest items, full:** both arms 20.1 kg with their shoulder motors (33 %), eleven RS04 motors in the legs and waist 15.6 kg (26 %), two battery packs 4.5 kg. **Mini:** both arms 7.0 kg with their shoulder motors (31 %), the thirteen motors in the legs and waist 6.1 kg (27 %).
 

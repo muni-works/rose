@@ -48,5 +48,8 @@ Until this is measured, no design may count on the drive limiting what it return
 - **Air temperature in the chest,** once there is one, with pack and brake working. The neck motor is calculated for 60 C, which is an assumption.
 
 ## 6. Whole robot, under the overhead support
+**Not before a stop button on a cable exists,** used from outside the 1.5 m circle. Test it first, with the motors unloaded: press it, and also pull its plug. Both must stop the robot.
+
 - **First the support itself, before the robot walks under it:** drop 26 kg through the 100 mm of slack, several times, and measure the peak pull. When the 60 s timer or the stop button cuts power in mid-step, the support has to catch the whole robot.
+- **Look for cracks in both hip arms,** at the inside corner between leg and foot, with a magnifier and dye: after the first 10 minutes of walking, after 1 hour, then every 5 hours. Also after every fall into the support. The intervals are a guess; the calculated stress in the corner is above what 6061 takes for long.
 - **Acceleration at the chest, unfiltered,** from nerv's motion sensor: walking, squatting, getting up, a gentle push. gryp wants to know whether 2 g is a sensible limit for checking the neck's spring.
