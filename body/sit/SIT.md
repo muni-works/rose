@@ -152,8 +152,27 @@ Each push is level, 0.53 m above the floor (shoulder height when it sits), in on
 
 - **Forward it's the length of the foot.** The weight sits 67 mm behind the toes in the undisturbed run. By hand that's 24.5 kg x 9.81 x 0.067 / 0.53, about 30 N; the simulation gives 35. 10 mm more toe would add about 4 to 5 N. Friction doesn't help there.
 - **Back and to the side the joints give way,** because an end stop only holds in one direction. Going back, only the robot's own weight and the ankles' friction hold it. Tipping over the heels would take about 47 N by hand. Motors that stay on would help there, but not forward. Not simulated.
-- **So a sitting robot needs something that holds it** before anybody walks away: the overhead support, or a stand it leans on. Or somebody stays within reach.
+- **Rule for all tests (coordinator): a sitting robot is never left free.** It hangs on the overhead support, is held by a stand, or somebody stays within reach.
 - **Keep the head and arms still while it sits.** This model holds them still, and their movement pushes too.
+
+### What it would take to stay put
+For a finished product it has to stay put when a child leans on it. **On paper only a parking stand does that.** By hand, for 100 N level at 0.53 m. The 100 N are my assumption, no standard was looked up.
+
+The robot weighs 24.5 kg, so its weight has to sit 220 mm inside the edge it would tip over. Today that's 67 mm in front, 104 behind and 113 to the side. A 3 degree slope and a weight 20 mm off the middle take away another 37.
+
+| | Holds forward | Back / side | Cost |
+|---|---:|---:|---|
+| Today | about 30 N, weakest start 18 | 34 / 33 N, weakest 27 / 20 | |
+| Hips and ankles that lock without power | no change | about 47 / 51 N | about eight brakes, my guess 1.5 to 2.5 kg. The weight budget has 0.5 kg left |
+| Longer and wider foot, joints also locked | 100 N | 100 N | 154 mm more in front, 117 behind, 108 to each side: a foot 44 cm long. It couldn't walk |
+| Foot 43 mm longer in front, joints also locked | 50 N | about 47 / 51 N | visible, so Cam's decision; more ankle torque; still not enough |
+| **Stand with a 60 x 60 cm base, robot latched to it** | **about 120 to 135 N** | **the same** | nothing on the robot but a latch point; only helps where the stand is |
+
+- **The robot has to be latched to the stand.** One that only stands behind it doesn't stop it tipping forward, which is its weakest direction. The lifting point on the torso frame could be the latch point too.
+- The stand's own weight is left out, so it helps on top.
+- A child that hangs on the robot or climbs it pulls downward as well. That isn't covered.
+- **In the middle of a room nothing here is enough.** There it needs a lower way to rest, or somebody within reach.
+- Locking joints would help with a power failure, whatever is decided about this.
 
 ## Getting up again
 **In the model the mini gets up from the squat in 3 s and stays well inside nerv's limits,** also with its weight shifted 5 cm to one side. Script: `getup.ts`. Nothing is measured.

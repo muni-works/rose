@@ -54,6 +54,8 @@ Until the robot is proven to get down safely when its head computer dies, **it w
 | Upper thigh covers x2 | drawn solid | Cam: hip motor. Then us |
 | Waist, ankle and foot covers | drawn solid | us |
 
+**Open before it's a product, not needed for the first steps:** it has to stay put when a child leans on it while it sits. Today 18 to 35 N tips it. A latched parking stand is the best answer on paper: [`sit/SIT.md`](sit/SIT.md), "What it would take to stay put". Any visible change to the foot goes to Cam.
+
 The last motion check had the solid covers blocking the hips: hip pitch reached only -70 to 0 degrees and hip roll 5 degrees inward. It used an older leg length, so it must be rerun with hollow covers.
 
 ## Also needed to walk, owned by others
