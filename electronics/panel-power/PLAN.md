@@ -203,15 +203,17 @@ Temperatures are the final ones; the tray gets there within a few minutes, so 12
 - **Stated:** SCHOTT's SEFUSE catalog (August 2026) uses 0.2 Mohm from lead to lead as the limit for "open", after 10 minutes at the fuse's highest temperature. That's at least 4 times what's needed. The catalog's sentence is worded the wrong way round ("less than"), so SCHOTT's drawing has to confirm it.
 - **Candidate: SM092A,** opens at 89 to 95 °C, up to 200 °C afterwards, body at most 72 °C in lasting use, rated for 50 V DC (UL, VDE). It would only see about 0.6 V. With the tray at 95 °C the plastic is at about 80 °C. In the double fault with 9 W the tray reaches 75 °C, slightly over the 72.
 - A broken wire or a loose fuse switches the panel off, so that fault shows itself.
+- **Can a test at start notice a stuck thermal fuse? No.** It only shows whether it opens by opening once. A test could check the transistors behind it, for about 3 parts and a signal wire that this board doesn't have today.
+- **Instead, one more part: two thermal fuses in series.** Either one opening switches the holders off, so one stuck fuse no longer matters. It stays hidden, but it takes two of them. Not counted in the 47.
 - **The same circuit would fix the first thermal fuse on the module,** for one more part (48 in all).
 
 **What B closes and what it doesn't. 47 parts are not "everything covered":**
 
 | Case | B |
 |---|---|
+| **HIDDEN: second thermal fuse stuck, then the limiter chip fails half shorted** | **not closed, and nothing notices the stuck fuse.** Up to about 30 W at 58 V with the 0.5 A fuse, plastic up to 95 °C or more |
 | One holder shorted, bus up to 94 V for good | closed |
 | Limiter chip, its transistor or a capacitor behind the holders fails half shorted | closed, the second thermal fuse ends it |
-| The same, and the second thermal fuse or one of its transistors was already dead | **not closed, and nothing notices it.** The other holder still switches off if only one transistor is dead. With the thermal fuse stuck: up to about 30 W at 58 V with the 0.5 A fuse, plastic up to 95 °C or more |
 | Both holders shorted and the brake board dead | not closed, accepted as a risk by the coordinator |
 | Half short ahead of the holders: plug, cable, a holder's own path to ground | not closed. Only `F4` and the tray |
 | Module above 23 V with a dead crowbar | not closed, accepted by audit |
@@ -224,7 +226,7 @@ Temperatures are the final ones; the tray gets there within a few minutes, so 12
 - code 4 on the spot. It could show after the next start, if nerv finds the fault again. Until then the label's "no light at all" sends people to the panel's cable instead of the brake board. It does say to unplug the battery first;
 - the blowers, for the sit. rose's 55 °C already counts on that.
 
-**Not lost:** the sit itself, the stop button, holding the power button for 3 s, nerv's own record. **So the panel doesn't have to stay lit for the robot to stop safely.** The warning is worth having, but it isn't what makes the board big.
+**Not lost:** the sit itself, the stop button, holding the power button for 3 s, nerv's own record. **So the panel doesn't have to stay lit for the robot to stop safely.** **But it's the only warning a person near the robot gets before it sits** (coordinator: that's an argument for the lit panel, apart from any part count). It isn't what makes the board big.
 
 **What the board would shrink to:**
 
@@ -239,7 +241,38 @@ Temperatures are the final ones; the tray gets there within a few minutes, so 12
 
 **What saves parts is ending the 94 V at the source.** nerv has the same problem: its fuses `F1` (72 V) and `F3` (63 V) aren't rated for it either (`SECOND_BOARD.md`). One cut-off there could serve all of them. It has to survive a fault itself or be tested at every start, or the case is back here. Its parts would be added there, not counted here. The half-shorted limiter chip then stays open: with 0.315 A about 18 W, plastic about 80 °C, for a current the fuse carries for good; more between 0.315 and 0.63 A.
 
-**Recommended: first the answer from brake and nerv, then draw.** If they can't end it, B stays, and the panel stays lit at no extra cost in parts.
+**Draw nothing until brake and nerv have answered (coordinator).** If they can't end it, B stays, and the panel stays lit at no extra cost in parts.
+
+### Version C: take the 48 V from the pack's side of nerv's ideal diode (audit's proposal, *not decided*)
+
+`F4` hangs on `VIN` today, where the 94 V appear. `VIN_F` is the pack's side of nerv's `Q1`. In nerv's circuit `Q1` passes current from `VIN_F` to `VIN` and blocks the way back (checked by audit, and by me in nerv's source). The head's port already hangs there. **So the lasting 94 V don't get here, and the panel stays lit with its warning.**
+
+| | C | B |
+|---|---|---|
+| Parts | **34:** today's 37, minus the voltage holder's 4, plus a diode of 100 V or more against a reversed pack | 47 |
+| Size, estimated | about 30 x 25 mm | about 40 x 25 |
+| Lasting heat in a transistor, 3 K/W from pad to tray | gone | needed |
+| `F4` | has to break pack voltage, up to 58 V in a pack fault | 94 V DC |
+| Voltage lost ahead of the module | about 0.8 V | about 2.5 V |
+
+- **The new diode sits ahead of the clamp,** or the clamp would conduct with a reversed pack.
+- **The clamp and the 7.5 V zener diode stay** for the 95 V, 20 us surge. By hand the clamp then takes up to 4 A and 6 mJ, and the chip's gate sees up to 88 V.
+- **94 V only come back with three things at once:** brake board dead, `Q1` shorted and the pack's breaker open. As long as the pack is connected it holds the voltage.
+- **The price:** when the pack or its breaker goes, the panel is dark at once, without the second or so that `VIN` still holds.
+
+**Half-shorted part in C,** by hand, 2.5 K/W to the metal, metal and air at 55 °C. A real tray of 1 to 1.5 mm aluminium with its board stores about 15 to 25 J/K, not 80. The plastic warms more slowly than the tray, that helps:
+
+| Fuse | Current | Heat at 50.4 / 58.1 V | Plastic after 120 s | Plastic for good |
+|---|---|---|---|---|
+| 0.315 A | 0.315 A | 15 / 18 W | 64 to 67 °C | **77 / 81 °C** |
+| 0.315 A | 0.63 A | 30 / 35 W | **72 to 78** | 98 / 105, if it never opened |
+| 0.5 A | 0.5 A | 24 / 28 W | 69 to 74 | 89 / **95** |
+
+- **With 0.315 A it holds on paper,** if the fuse's sheet promises to open within about 3 minutes at twice its rating. With 0.5 A it doesn't.
+- **What the fuse does between 1 and 2 times its rating isn't known yet.** At 1.25 times, for good, it would be 82 / 87 °C.
+- **The tray still needs its metal:** about 3 K/W or better. With 5 K/W it doesn't hold.
+- The tray itself reaches 115 to 132 °C after 120 s at 0.63 A.
+- The thermal fuse on the module and the short pulse of the surge stay to be tested as before.
 
 ### To check before the source
 
