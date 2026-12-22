@@ -68,6 +68,9 @@ BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
   - **Label, suggested to kore:** "Robot cold? Leave it in a warm room for 3 hours, then start again. Not cold, or same code when warm: don't use the robot. Unplug the battery, wait 10 minutes, have the brake board and its two plugs checked." Never just "switch off and check the plugs": they are live while the battery is plugged in, and for minutes after.
   - **The 3 hours are a rough estimate** from -10 C in a 20 C room. Old capacitors only have to reach about +3 C (ageing assumed). One alone takes 10 to 20 minutes, the chest with the battery is guessed at 1 to 3 hours. To be measured in the finished chest. Trying earlier does no harm.
 - **nerv's port 6 (turn motor of the neck) sees the braking voltage too:** it hangs on `VBUS48`, and a limb port that is switched on conducts both ways. Braking only starts at 53.3 to 54.6 V at the ports, so **more than 54 V is normal in any strong braking,** with the peaks above on top. Port 5 (head) hangs on the pack's side behind nerv's ideal diode and D45 and doesn't see it.
+  - gryp dropped the DM-J3507 for that (54 V maximum). Planned instead: RS05 or EL05, 60 V maximum and overvoltage reported at 60 (gryp, from the manuals).
+  - **No clamp starting at 54 V on port 6:** it would take the legs' energy. The neck motors' own braking goes through nerv's D56 to the brake bus, also with port 6 off.
+  - **Open:** the neck motors' returned power isn't in the calculation, nor is ringing of the neck cable with the motor's capacitance. And if the neck plug opens while the motor brakes, D56 doesn't help.
 - **Not counted in:** voltage steps from the motors' own switching, a tolerance of the 57 V themselves. Above them come the motors: they report a fault at 60 V.
 
 **What brings 1 V** (`margin.ts`, 220 to 300 tries per value, one seed; for after multisim's run, nothing changed yet):
