@@ -20,7 +20,7 @@ fn eye(b:&mut(f64,u8),p:P,c:P,r:P,out:f64){let q=rotz(sub(p,c),out);put(b,ell(q,
 include!("forms.rs");
 include!("mesh.rs");
 fn only_area(a:&[String])->bool{a[1]=="areas"}
-fn main(){let a:Vec<String>=std::env::args().collect();let g=Grid::new(&a[2]);if only_area(&a){hartboard(&g);camfit(&g);cams(&g);antenna(&g);areas(&g);return}inside(&g);let px:usize=a.get(3).map_or(300,|v|v.parse().unwrap());let only:Option<usize>=a.get(4).map(|v|v.parse().unwrap());
+fn main(){let a:Vec<String>=std::env::args().collect();let g=Grid::new(&a[2]);if only_area(&a){strips(&g);neckgap(&g);if a.len()>3{return}hartboard(&g);camfit(&g);camfit2(&g);cams(&g);antenna(&g);areas(&g);return}inside(&g);let px:usize=a.get(3).map_or(300,|v|v.parse().unwrap());let only:Option<usize>=a.get(4).map(|v|v.parse().unwrap());
  // rows: front, side, three-quarter front, back from slightly above, on the body
  let views:[(f64,f64,P,f64,bool);6]=[(0.,2.,[-8.,0.,94.],168.,false),(90.,2.,[-8.,0.,94.],168.,false),(38.,8.,[-8.,0.,94.],168.,false),(205.,14.,[-8.,0.,94.],168.,false),(32.,7.,[4.,0.,-28.],420.,true),(0.,3.,[4.,0.,-28.],420.,true)];
  let(bm,bn)=bodymesh();let pics:Vec<(Pic,Pic,P,P)>=(4..6).map(|q|{let(baz,bel,bmid,bspan,_)=views[q];let(sa,ca)=f64::to_radians(baz).sin_cos();let(se,ce)=f64::to_radians(bel).sin_cos();let(bw,br,bu):(P,P,P)=([ca*ce,sa*ce,se],[-sa,ca,0.],[-ca*se,-sa*se,ce]);let cam=Pic::new(&bm,&bn,px*3,bspan,bmid,br,bu,bw);let bl=norm(add(add([0.,0.,0.62],bw,0.62),br,-0.55));let lr=norm(cr([0.,0.,1.],bl));let lu=cr(bl,lr);let sun=Pic::new(&bm,&bn,900,800.,[4.,0.,-100.],lr,lu,bl);(cam,sun,lr,lu)}).collect();let from:usize=a.get(5).map_or(0,|v|v.parse().unwrap());

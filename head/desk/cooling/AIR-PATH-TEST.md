@@ -18,6 +18,12 @@ Plan only. Nothing is drawn, printed or ordered. The shape waits for Cam's choic
 - **Protection:** a 90 C thermal fuse on each resistor, on a non-burning base, never left alone.
 - **Stand:** neck height above the table as on the robot, with a plate the size of the chest below. No draught, no wall within 0.5 m.
 
+## Why 33 W and not 41
+
+41 W is what the whole head draws. About 8 W of that go to the two neck motors, an early assumption. Moving the head doesn't warm the air path much, and the nod motor sits outside the head. The other 33 W turn into heat inside: 15 at the module, 18 in everything else, with about 3 W in it for the turn motor and the cells.
+
+**The weak spot:** the turn motor sits inside the head. If more than 3 W of its power stays there, 33 is too little. Run G checks how much that would matter.
+
 ## Measure
 
 | Probe | Where |
@@ -41,6 +47,7 @@ Each until nothing moves more than 0.5 K in 10 minutes. Always note the differen
 - **C.** Fan slowed until the flow is a quarter lower. That stands for dust.
 - **D.** As A, but with outlet and intake separated by a card, so no warm air gets back. A minus D is the drawn-back share.
 - **E.** As A, with the head nodded down as far as it goes, and with a wall 50 mm behind it.
+- **G.** As A with 38 W: 5 W more on the dummy motor block. That is the case where most of the motors' power stays in the head. It's for information, not for the pass mark.
 - **F.** Only if A fails: tape and card on one opening at a time, to find which spot chokes the air.
 
 **Flow:** from the heat (watts divided by 1.14 and by the warming in K gives litres per second, minus what the skin gives off), and a second time with a bag of known size over the outlet and a stopwatch. If the two differ by more than 15 %, find out why before going on.

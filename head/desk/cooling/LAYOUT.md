@@ -390,5 +390,34 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 - **View:** e-con says 111.1 x 68.3 degrees with its lens. With the lens's front 3 mm behind the glass whale lets 90 % of that picture through, owl 85, hare 81. What's missing is the side towards the nose and the corners. At 6 mm 76, 77, 72. A 60 degree lens sees everything in all three up to 6 mm. Bigger glass or a lens closer to it solves that.
 - **Antennas:** no antenna chosen. One data sheet with figures, Antenova Amoris SRF2W021, asks 15 mm flat above a board and 3 mm beside or upright, with three of six directions free. The 22 to 24 mm would do for that one. Still a test in the real head.
 - Air path test: `AIR-PATH-TEST.md`.
-- **hart's board, 64 x 23 x 11:** no room yet in any of the three. Lying above the upper cell it sticks out 2.5 to 3.3 mm, upright in front of it 0.6 to 2.4, both before 3 mm of wall. A crown about 7 mm higher would take it. Decide after Cam's choice.
+- **hart's boards, final split (22 Dec):** charger to nogn's board, the rest on two strips. Thick one 16 x 68 x 8.2 behind the upper cell plus 8 mm for bending the wires, thin one at most 16 x 60 x 5 in front of it. A closed wall, thin steel and mineral layer, between tunnel and boards. **Fits in all three heads without a taller crown.** Distance to the outside, needs 3 mm for the wall: thick board with 8 mm of wire space whale 3.0 (nothing to spare), owl 6.0, hare 5.2; thin board 8.7, 7.1, 5.9. 2 mm to the cells for wall and air. Plain boxes, `strips` in `concepts/forms.rs`.
 - **Later, only for the mini, nothing changed yet:** the microphone switch is still in `electronics/nogn/DESIGN-nxhat.md` line 78, `electronics/nogn/nogn.loon` lines 294 to 299 and `electronics/kore/v0` (`MUTE_STATUS`). Waits for Cam's answer.
+- **Neck and gas:** at least 45 mm from any arc at the neck joint to the nearest gas opening or cell (agreed with gryp). From the hole in the base: openings whale 65, owl 64, hare 76 mm, nearest cell 64. Holds only with a tight tunnel. The head's own 48 V wires run closer and need a firm hold at the base.
+
+**Room limits for the head with LFP cells, 8 mm fins, whale, owl within 1 C, hare up to 2 lower.** Calculated. Air a quarter lower for dust. First figure: my guesses for the air path hold. Second: the worse guesses. Cell heat by hart, aged cells with double resistance, without counting any cooling during the discharge, so on the careful side. Down to 20 % charge.
+
+| Whole head | Fed by the body, as long as you like | On battery, new cells | On battery, aged cells |
+| --- | --- | --- | --- |
+| 41 W | 29 / 19 C | 29 / 19 C | 24 / 19 C |
+| 36 W | 33 / 24 | 31 / 24 | 27 / 24 |
+| 30 W | 37 / 30 | 33 / 30 | 30 / 29 |
+| 25 W | 40 / 34 | 36 / 34 | 33 / 32 |
+| 18 W | 42 / 41 | 38 / 37 | 36 / 35 |
+| **41 W by the body before, then 30 W from the first second on battery** | | 31 / 29 | **28 / 26** |
+
+- The cells' own warming at 41 and 36 W is drawn between hart's figures for 47 and 30.
+- The 26 C on the concept sheet was for the old cells. With LFP at rest the air decides: 29 / 19.
+- **Slowing down helps enough, if it happens at once.** At 47 W aged cells warm by 17 K, at 30 W by 10. Waiting until the cells are at 48 C is too late, they keep warming.
+- **Condition:** the module has to change its mode without a restart. NVIDIA's own 10 W mode needs one, nogn plans another way, not proven.
+
+**Cameras, short list (22 Dec), nothing chosen.** Published pages only.
+
+| | Sensor, shutter | Size | View | Cable | Orin NX driver |
+| --- | --- | --- | --- | --- | --- |
+| FRAMOS FSM:FSA IMX296, product 29602 | 1.6 MP, global | 26.5 x 26.5. Board to lens front 16.4 on the drawing of the sister module with the same focal length, about 22 with board, parts and cable (estimate) | 80 x 64 | not stated, adapter to 22 pins could sit at the head board. One lane | yes, by the maker, JetPack not stated |
+| Arducam IMX219 with sensor cable (B0185, B0186) | 8 MP, rolling | head very small, size not stated (our own notes assume 8.6 mm square) | 62 x 49 | 300 mm, 9 wide | IMX219 yes; Arducam names the cable for the Orin NX |
+| e-con e-CAM25_CUONX | AR0234, 2.3 MP, global | 30 x 30, depth not stated | 105 x 62 | 150 mm | yes, JetPack 6.2 |
+
+- Room from skin to motor for 26.5 square: today 17, whale 24, owl 10, hare 14 mm. FRAMOS needs about 22 plus the glass: **only the whale, with nothing to spare,** 1 to 3 mm more if the head sits further forward on the neck (gryp). For a tiny sensor head there are 22, 30, 16, 20.
+- View through the eye with the lens 5 mm behind the glass: for 76 x 61 whale 100 %, owl 99, hare 96. For 62 x 49 all of it.
+- **Moving the turn motor instead: out** (gryp). It would have to come down 13 mm into the neck ball, or go back with the neck mount or a belt. Up to 2 mm lower costs new coil, stop and cage. A flatter motor of at most 31 mm wasn't found in two searches.
