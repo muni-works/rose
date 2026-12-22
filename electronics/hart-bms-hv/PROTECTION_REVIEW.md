@@ -839,6 +839,8 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 - **The four changes, only together** (in the loon since 2026-12-22; `D25` is the freewheel diode, `D26`–`D28` the extra clamps; not placed or routed yet)**:** a strong freewheel diode from P− to P+; `R34`–`R37` 47 → 4.7 Ω; `R78` 4.7 kΩ → 1 kΩ; six SMDJ51A instead of three. The FETs then reach 96–99.6 V of their 100 V.
 - **The real board is probably worse than this.** multisim's 664 A at switch-off matches 15 µs alone. The shunt filter (two shunts, 100 Ω per line each, 100 nF across and 100 nF from each side to `B_NEG`: 15 µs) delays the trip further: **about 840 A on max and 530 A on pro** (a small model of ours, 1 µH). Until multisim has run it with the filter, no pass or fail above counts.
 
+**Every voltage pass on HV is withdrawn (multisim, 2026-12-22).** The model had inductance only in `D25`'s own leads (5 nH, some runs 10 or 20). The bar, the FETs, the shunts and the clamps were at 0, so **all FET voltages for shorts on HV in this file are too low,** in every table and run up to now. What multisim gave for the load on the transistors isn't withdrawn. New runs with the whole loop come after nerv's breaker runs. Until they've passed and audit has read them: no routing on the power path, nothing powered. See "Loop through `D25`".
+
 **What counts as a pass (Coordinator):** 1,200 A on max and 610 A on pro, 85 °C start, one slow FET, **0.7 of the limit curve or less** (0.8 until 2026-12-22; there was no good reason for HV to go higher than LV), and no FET above 90 V. The latch must win over any stuck AFE output. If max can't pass, it gets a lower limit.
 
 **Result with the filter in (multisim, 2026-12-22, predicted).** 85 °C start, one slow FET, trip 15 % high, 0.3 to 1.0 µH. Its engine hasn't passed its planted-fault test yet, so this approves nothing.
@@ -1160,8 +1162,10 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
 - **Changed after that run: `R117` from 10 to 5.1 kΩ. multisim ran the whole grid again (`9ca51d1f`).** Limits: 0.7 of the safe area and 90 V.
 
-  **OPEN, not a pass (audit, 2026-12-22).** In all 142 rows of the warm and cold grid the printed share is only the peak current against the chart's 1 µs line, not the energy. multisim runs them again with audit's count. The voltages stand.
+  **OPEN, not a pass (audit, 2026-12-22).** In all 142 rows of the warm and cold grid the printed share is only the peak current against the chart's 1 µs line, not the energy. multisim runs them again with audit's count. *The voltages are withdrawn too since then: the loop was incomplete, all too low.*
   **multisim, 2026-12-22: audit's ten worst corners of this grid (`9ca51d1f`) run again with that count: 0.55 to 0.68, under the mark of 0.7. The other 132 rows are "bounded, not rerun" (audit):** its bound puts them at 0.69 at most, and no corner that was rerun went over the bound. **Commit: rose#95 `f35ba09`, `hart-check/runs/hv_q5_counts_9ca51d1f_c908f2a8.txt`, 18 runs.** multisim is now rerunning every row of both files instead of leaving them to a bound, 216 with the coldest ones, which have no `Q5` line.
+
+  *Voltages withdrawn, too low: only `D25`'s own leads were in the model.*
 
   | dead short, worst corner | 50 mΩ | 60 mΩ | 68 mΩ | 70 mΩ |
   |---|---|---|---|---|
@@ -1390,7 +1394,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
       | 60 mΩ, −10 °C | 88.1 V | 89.6 V | **90.9 V** |
       | 70 mΩ, −20 °C | 85.8 V | 87.2 V | 88.4 V |
 
-    - multisim's file has the cold 60 mΩ rows for `9ca51d1f` only, and they're higher: 91.1 and 92.4 V at −20 °C, 90.5 and 91.8 V at −10 °C.
+    - **These voltages are too low** (multisim, `ff25c489`): the rest of the loop wasn't in the model. The cold rows for `c908f2a8` are in its file now, with that note. For `9ca51d1f` the same rows are about 1 V higher.
     - The shares don't change. The transistors are rated 100 V: the margin is gone, not the part.
     - **audit's decision, 2026-12-22.** The acceptance of `Q5` at `f35ba09` stays for the load on the transistor, not for the voltage.
       1. 90 V stays.
@@ -1421,10 +1425,18 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 
       - **A is chosen (audit).** B gains only 1 to 2 nH, takes `Q7`'s and part of `Q3`'s place, which max needs, and a cut in the `FET_MID` copper.
       - **What the re-route has to keep (audit):** `B_NEG` on `In1.Cu` unbroken under the whole bar and `D25`'s pours, plus a few mm on each side: no slot, no row of vias across it, no other net in between. Its distance from `F.Cu`, 0.20 mm (0.15 to 0.30, hart's figures), stands in the Loon and the order notes. `D21`–`D28` are placed together with `D25`.
+      - **The plane, checked with the zones filled (hart, KiCad 10.0.9, today's board):** no gap under the bar's copper except the P+ lug's hole at its end. Within 3 mm beside it: vias at (53.8, 57.5), (54.3, 58.4), (39.6, 58.8) and (66.0, 59.2), and the pins of `J4` (x 36 to 44, from y 58.8), which run together into one slot along the bar. All of these move at the re-route. The via at (87.4, 47.6) is where `D25` could go.
+      - **Open: 0.15 to 0.30 mm may not be on offer with 2 oz inside.** PCBWay's published 1.6 mm stackups with 2 oz inside (and 2 oz outside) have 0.29 to 0.34 mm after pressing, because thick copper needs two sheets of prepreg. *Proposed to audit:* 0.30 mm, at most 0.40. The bar is then up to 5 nH, which the table above already includes.
       - **What has to pass: the whole way at 20 nH, at most 90 V.** multisim also runs 30, because these figures can be off by half.
         - Passes at 30: done, no further proof of the inductance.
         - Passes at 20, not at 30: worked out again from the finished copper before an order, and the first board is checked with a small current step.
         - Fails at 20: a choice between a second small diode at the transistors, clamps with a lower voltage, and a higher pack limit. Two more ideas from hart, not decided: two `D25` in parallel, or its anode on `B_NEG`; then the shunts see the current until it has died away.
+      - **Prepared on paper in case 20 nH fails (hart, nothing drawn).** In audit's order:
+        1. **Two `D25` in parallel,** side by side by the lugs: 2.5 to 4 nH instead of 5 to 8, about 3 to 4 less for the whole way.
+        2. **`D25`'s anode on `B_NEG`:** takes the shunts out, 1 to 2 nH. The trip and the current reading need a new check.
+        3. **A second, small, flat diode right at `Q5`/`Q6`,** which takes the first moment while the current moves over to `D25`. It gets around the bar and most of `D25`'s height. Needs P− brought 45 to 60 mm to the left.
+        - **More clamps at `Q1`/`Q2` rather than lower ones.** The next lower clamp in the series, the 48 V one, starts at about 53 V warm and about 51 V at −20 °C (typical figures for that series, to be checked against the sheet). A full pack has 50.4 V, so that's too close.
+        - **No clamp straight across the transistors:** if it fails short, which is how clamps usually fail, the pack can't switch off any more.
   - **It's the fast resistance that counts:** the real part **at 1 kHz only.** The first millisecond of a pulse already has part of the slow one in it and makes a pack look safe (audit). Not the value after seconds (12.8 mΩ a cell, DC, on the sheet): that's about twice as high and makes a pack look safe. **The 775 A are based on the fast one,** the sheet's AC figure. The sheet doesn't name its frequency; 1 kHz is usual.
   - Measured at the pack's plug, four-wire, output on, no load, full, the cells at 40 °C or more. **40 °C isn't the warmest case** (audit): one pack of each kind is also measured at 55 °C, where the program switches off, and the difference is added to the 60 mΩ. **The reading minus the tester's error has to be 60 mΩ or more.** The tester has to stand 50.4 V.
   - Every single pack, before its first use on nerv, and again after any change of cells.
