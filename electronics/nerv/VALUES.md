@@ -22,6 +22,11 @@
 - `D1` + `D79` (5.0SMDJ54CA) take part of the energy and `D72` (SMF58A) turns `Q2`/`Q3` partly on above that. By hand estimate one FET alone reaches 0.33-0.75 of its safe area from 85 °C; up to 0.90 if the clamps are twice as resistive as assumed. **multisim has to confirm it.**
 - The TPS48111's 60 V/us limit is met on VS (`R177`/`C183`) but not on CS+, CS- and ISCP. Question for TI is open.
 
+## Below ground (2026-12-22, from data sheets, *not simulated on nerv*)
+- **Input:** a pack that switches off a short can pull `VIN_F` to about -2.6 V for 0.1 ms (hart). Only `U1`'s IN pin is exposed (limit -0.3 V); `D81` lets its ground follow. The rest sits behind diodes, `Q1` or 187k.
+- **Limb and neck outputs:** `D61`-`D66` carry the current and hold about -3.5 V. The TPS48111's SRC pin allows -30 V, and its sense pins sit on the bus side of the FETs.
+- **Open:** a dead short on `VBUS48` itself. The TPS48111 sense pins there allow -1 V and `D3` alone may hold only -3.5 V.
+
 ## Named exception: RS1 to U2 and U3 (coordinator 2026-12-22)
 Up to 10 mm for this one shunt only (9.2 mm and 7.2 mm today), because the breaker FETs, `J5` and the input copper take the space next to it. Conditions: a tight pair from the inner edges of the shunt's pads, no other current in those tracks, not beside a switching node, filter at the chip, and multisim shows no false trip in normal walking and the 5.4 us trip still holds.
 
