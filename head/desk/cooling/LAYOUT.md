@@ -516,3 +516,29 @@ Opening in mm2, the same again for the way out. First figure: foam with four tim
 - **This is the harder limit, and a bigger fan hardly helps:** the heat is made inside the cells. So on battery: 30 W, from the first second if the room is warm. nogn's speakers go off without the 48 V anyway, which gives 36 W.
 - The pack adds up to 5 W of its own heat (aged, 47 W) to the head's air. That isn't in the table.
 - "Aged" is twice the resistance, assumed (hart).
+
+## Head look, 22 December, evening: a direction from Cam
+
+**Cam picked the mini's face:** plain printed shell, no visor, no lights. The two real camera lenses are the eyes, set wide (50 mm apart). Oval speaker grille whose holes get smaller outwards. Hidden round cover at each side. White and black. Cam's words: "eyes wide", "oval is best", "great work. i agree with your notices" (mini's face stays, then the fit check; full size gets a smaller grille and a dark ring round each lens). It is a sketch, not a released shape. Everything stays do-not-print, nothing is ordered.
+
+**First fit check of the mini (`oval_fit.rs`), simple boxes, wall 2.5, distances to the outer surface:**
+
+| Part | Distance | Reading |
+|---|---|---|
+| Lower cells, upper cell | 13, 7.6 | fits |
+| Computer board, module | 13, 20 | fits |
+| Heatsink with 12 mm fins (to x -59) | 9.3 | fits, but leaves no room for a fan behind it |
+| Cameras (28 deep and 8 for cables, centre y 25, z 107) | lens flush | fits on paper, 0.5 above the neck motor. Second board has to leave x 12 to 21 |
+| Speaker 28 across, z 69 | 3.7 | fits |
+| Neck plugs | -0.6, 4 mm higher 1.1 | **does not fit**, the shell has to get about 3 mm wider low at the sides |
+| Fan 60 x 25, 50 x 10, blower 50 x 15 | no usable spot | **does not fit.** Straight behind the heatsink the back would have to grow about 19 mm for 60 x 25, about 10 for 60 x 15, about 5 for 50 x 10 |
+| Second board 40 x 30 x 9 | many spots | nogn picks |
+
+Not checked: air paths, inlet, wires, frame, screws, nod and turn, full size.
+
+**Agreed or answered by the others (by hand, nothing measured):**
+- **rose:** at least 25 mm between chin and chest at full nod and every turn. The chin's underside is about 4 mm higher in the sketch for that. Needs a new check.
+- **Head 8 mm forward on the neck: out.** nogn's SSD and parts sit on the board's side facing the motor, and 75 C that close is too warm. About 3 mm may be possible (estimate). Until then the axis stays at x 4.
+- **gryp:** nod axis x 4, z 2.5. Range to check 32.5 degrees down, 22.5 back, turn 66.4 each way, turn before nod. Wire opening at -y free from r 25.7 at z 38.9 to 39.6. Disc r 27, z 37.55 to 37.85, on a foam ledge r 25 to 27 with one pin; its lip does not count as a gas barrier (coordinator). Plugs may go up by 4 mm.
+- **hart:** gas opening 14 cm2 free per side (never under 7, under 14 only with the coordinator), about x -10, z 113, clear hole 42.2 mm, bars in the tunnel's end with gaps under 12, cover about 45 mm, hinge in front, opens at 10 g per cm2, at most 10 g, on a tether. 8 mm free in front of the cells, 6 at the top edge. Steel or mica at the edge. No air inlet on that side face. The 45 mm to the neck coil stay.
+- **nogn:** cameras at z 107 are fine. Second board at least 40 x 30, 9 deep with plugs, not split, not in the warm exhaust, flat cable 15.5 mm wide and 65 to 75 long. Fan may blow through a sealed duct, all air through the fins, about 4 l/s at 47 W. `D70` (yellow, service) beside `D58` under the same cover, with a thin wall between them.
