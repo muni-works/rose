@@ -235,7 +235,7 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
     1. Our output is above 19 V for at most 50 µs, shown by multisim. Longer goes back to the Coordinator.
     2. Every part on our output allows 25 V or more in that direction, FETs off and switching. List below.
     3. multisim's worst case includes the coldest coil and wire, the lowest inductance, the highest pack voltage, and the longest and shortest cable.
-    4. nogn proves 0.5 µH at 100 A with the coil maker's saturation curve. "Typical" isn't enough.
+    4. nogn proves 0.5 µH at 100 A with the coil maker's saturation curve. "Typical" isn't enough. **It can't be proven: the maker's figures end far below 100 A (nogn).** nogn proposes a third clamp on its 12 V rail instead, and multisim checks it with the coil down to 0.05 µH.
     5. The conditions above stay, `Q15`'s test included.
   - **What our output allows, FETs off** (loon, with J3 as drawn; from the sheets, by hand):
 
@@ -275,6 +275,8 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 - **Each side sees its own bytes on the line and ignores them.**
 - **The pack's lost-contact check** (short pulls through 47 kΩ) stays out of that 5 to 40 ms window.
 - **The pack acts only on two valid frames with the same command and different counters within 1 s.** Then it sets bit 2, waits until the current has been under 0.1 A for 1 s, or 30 s at most, and switches off. Losing the head's frames after that changes nothing.
+- **nogn cuts the charge supply twice at each start, 50 and 100 ms (run on our firmware library with a simulated chip, 2026-12-22):** the current is back 0.3 s after our charger reports its input again, and that report itself comes 50 ms late (TI). `WANTS_CHARGE` stays set, except when a cell is above 4.10 V or outside 5 to 43 °C: a new charge doesn't start there, and the bit goes away until it may.
+- **A hung pack can't be told by equal frames for certain:** at a steady current, all bytes may stay the same for 5 s. Proposed: bits 4 to 7 of `state` count up with every frame. Not agreed or written yet.
 - **nogn offers charge only with a valid frame no older than 1 s,** `stop` without `0x80`, no dead cell and bit 0 set. Waking a silent pack is the exception.
 - **If it does become 8 contacts** and charge touches "plugged in": nogn's charge switch cuts off after about 2 ms, with its 3.15 A fuse behind it (nogn's calculation). Our contact and its ground wire have to carry 3.15 A for longer than that.
 - **A second small plug for signals** only if one of these two fails. It makes the space problem worse.
@@ -693,11 +695,13 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 |---|---|---|---|
 | 1,000 W for 2 s: calm rise, feet side by side | new, room temperature | 41.3 V (28 A) | 40.4 V (29 A) |
 |  | aged, 10 °C or more | **44.0 V** (28 A) | 43.3 V (29 A) |
+| 750 W for 2 s: rose's simulated rise plus a third. **For comparison, not a rule** | new, room temperature | 40.0 V (21 A) | |
+|  | aged, 10 °C or more | 42.1 V (21 A) | |
 | 1,470 W for 1 s: rough rise | new, room temperature | 43.8 V (41 A) | 43.0 V (42 A) |
 |  | aged, 10 °C or more | 47.8 V (41 A) | 47.2 V (42 A) |
 
 - New cells at 10 °C: use the aged row, there is no figure for them.
-- **rose's proposal, not final:** under the first row the robot stays seated. From there on only the calm rise, capped at 1,000 W (54 W of it for the head and nerv, with the head not charging) and 3 s at most. rose still has to simulate whether that is enough. **Until then only under the overhead support** (Coordinator).
+- **rose's proposal, not final:** under the first row the robot stays seated. From there on only the calm rise, capped at 1,000 W (54 W of it for the head and nerv, with the head not charging) and 3 s at most. rose has simulated it (rose#177, nothing measured): a rise in 3 s needs at most about 550 W over its worst second, about 19 A at 36 V, so 1,000 W covers it. The rule is now 3 to 5 s; 41.3 and 44.0 V stay until a real rise has been measured. **Until then only under the overhead support** (Coordinator).
 - **Use the 36 V column. 35 V is the limit, for two reasons (nerv):**
   - nerv's breaker passes 29 A for ever, but may open from 29.8 A on. The calm rise puts 26.3 A through it at 36 V and 27.0 A at 35 V. The head and nerv's logic don't count.
   - The head needs 34 V at its own plug, 35 V at nerv's, unless its own pack is charged.
@@ -732,6 +736,46 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - **So it takes a heater.** The board has no output for one and the pack has no film, so both would be new. 40 W is gentler: at 100 W the cells next to the film get much warmer than the rest.
 - Once walking, an aged pack warms itself with about 21 W and loses 7.5 W at 10 K above the frame, so it should stay warm. Standing by needs about 7.5 to 11 W of heating, or 3.5 to 5 % of the pack an hour.
 - Cheaper where it works: keep the robot indoors or on its charger, and warm the pack from the wall.
+
+**Temperature of the mini's pack while walking (with rose; limits accepted by the Coordinator until measured, 2026-12-22). By hand, nothing measured.**
+
+- **Heat at 11 A:** about 18 W new (13 mΩ a cell), 28 W aged (20 mΩ). The cells alone store 0.85 kJ/K, the whole pack 1.0 to 1.2.
+- **Cooling hardly helps during a walk:** about 0.2 to 0.3 W/K from the cells to the air (both steps are guesses). Air is the weaker step, so thermal pads don't fix it. The frame can't take the heat: its rail reaches 45 to 60 °C, so the pack stays clear of it, and the 0.75 W/K into the frame, used above, no longer holds.
+
+| walking until 55 °C, no cooling counted | new | aged |
+|---|---|---|
+| start at 30 °C | **19 to 25 min** | **13 to 16 min** |
+| start at 45 °C | 8 to 10 min | 5 to 6 min |
+
+**Charge can end the walk sooner.** At today's voltage limits (42.1 and 45.8 V) that's about 20 min new (14 to 30) and **about 9 min aged** (6 to 15), see the run time table above. The shorter of the two counts.
+
+**Rules**
+- **Hottest cell at 55 °C:** the robot finishes the step and sits. No new walk.
+- **Start allowed up to 45 °C.** nerv works out the expected walking time from temperature, charge and the pack's age, tells the person, and refuses under 5 minutes. Getting up counts as part of the walk, with its higher current.
+- **Warming faster than expected:** stop earlier and report it. Proposed: over 1.5 times what current and measured resistance predict, over 3 minutes.
+- **From 60 °C less current, but never under 20 A** while the robot isn't sitting. That still covers sitting down: at 20 A an empty pack gives about 660 W, and sitting needs up to about 500 W (rose), 650 with 30 % on top. It doesn't cover a stumble, so by then only sitting down from standing is allowed.
+- **Charging** only below 45 °C, again from 43 °C after at least 5 minutes. So not straight after a walk.
+- **A missing or stuck sensor counts as too hot.** Stuck: no change over 3 minutes of walking, or more than 8 K away from the other one (proposed).
+- The pack reports its lowest and highest cell temperature every 100 ms (0x310). No message, no walk. There is no HV firmware yet.
+
+**Is 55 °C at the sensor low enough? By hand, yes.**
+
+| on top of 55 °C | |
+|---|---|
+| sensor and chip | 2 K |
+| from the can to the middle of the cell at 11 A | 2 to 6 K (assumes 0.5 to 1 W/mK across the winding, a guess) |
+| a peak of 30 A for 5 s | about 1.5 K |
+| a hotter cell without a sensor | 5 K, a guess |
+| **worst sum** | **about 70 °C** |
+
+- Molicel's public P50B sheet cuts discharge off at 80 °C. Its 60 °C is for the surrounding air.
+- **After stopping:** the middle of the cell only gets cooler, the can and the sensor may still rise by 1 to 3 K. Finishing the step and sitting adds under 1 K.
+
+**Not every cell has a sensor.** The board has inputs for two on the cells (`J2` pins 14 and 15), for 12 cells. Proposed: put them where the bench test shows the two hottest places. The firmware also compares the resistance of every cell, because the same current heats the worst cell most: one more than 30 % above the middle of the others means no walk.
+
+**Standing for an hour at 30 °C room, starting at 30 °C: not shown to stay under 45 °C.** By hand 36 to 47 °C, depending on the rail (45 to 60 °C), the air in the chest and the current while standing. Rose's figures for standing are missing; the rail's are for walking. A shiny foil on the rail's side would help. If it goes over 45 °C, the robot can't start a walk or charge.
+
+**Bench, first of all:** one full discharge at 11 A in the closed case at 30 °C, with an extra sensor in the middle of the pack and one on every cell for that run. Then 5 s at 30 A at the end, and 30 minutes of watching it after the stop.
 
 **Supercapacitors for the missing 0.3 s peak: dropped.** By hand, with Maxwell 2.7 V 100 F cells (12 mΩ, 21 g):
 

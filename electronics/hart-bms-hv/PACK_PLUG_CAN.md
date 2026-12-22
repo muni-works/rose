@@ -55,6 +55,8 @@ Joint proposal of hart and nerv, version 9 (2026-12-22). **This is the only vali
 - **hart keeps its output on,** as `battery/BMS.md` §6 says. A broken CAN wire must not drop a standing robot. hart's own protections (overcurrent, cell voltage, temperature) don't change. HV has no firmware yet; its first version has to pass a test for this: CAN silent, output stays on.
 - **So nothing ends a half-dead `U31`** (up to about 6 W) as long as the pack is on. nerv's isolated chip has to solve that. If it doesn't fit, the Coordinator decides again.
 
+**Audit's check of `9ca51d1f` (2026-12-22):** `U5` and `U6` are right (pins, nets, lands), and `CAN_GND` goes nowhere else. On paper the plug sees at most 58.0 V against 70 V allowed on both boards, for lasting voltage; multisim repeats it with the peaks. The supply is accepted on paper: about 45 mA on average on a full bus, 55 mA promised by TI, with `+5V` above 4.5 V at `U6`. **`U6` draws about 50 mA with no load** (TI, typical), about 0.25 W for as long as `Q17` is on: it has to be in the pack's idle consumption.
+
 ## Does the bus still work? On paper, yes (audit)
 
 Calculated by hand, for both boards. multisim and the bench decide.

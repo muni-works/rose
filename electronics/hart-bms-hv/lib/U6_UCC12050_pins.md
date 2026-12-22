@@ -3,7 +3,7 @@
 - **Datasheet:** TI SNVSB38D (revised January 2021), table 5-1, and the DVE0016A land, drawing 4224275/D, "HV / isolation option".
 - **Symbol:** `hart_bms_hv:UCC12050`. **Footprint:** `hart_bms_hv:TI_DVE0016A_SOIC-16W_8.1mm`, top view, pin 1 top left, 1–8 down the left side and 9–16 up the right.
 - **Drawn by:** hart worker, 2026-12-22, land from KiCad's `SOIC-16W_7.5x10.3mm_P1.27mm`: pads and courtyard changed, body and silk kept.
-- **Checked by:** open. Needs someone other than hart.
+- **Checked by:** loon-sot, 2026-12-22, at `9ca51d1f`, against TI's sheet and the exported netlist: all pins, names, nets and the land.
 
 **Land:** 16 pads of 1.65 × 0.6 mm, 0.05 mm corners, 1.27 mm pitch, row centres 9.75 mm apart. That leaves 8.1 mm between the rows. TI's other land leaves 7.3.
 

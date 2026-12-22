@@ -72,9 +72,9 @@ Agreed with skul, not drawn: closed plastic all round every cell, 1.2 mm wall (V
 
 **Second round with skul (2026-12-22): four posts on the motor cage's top plate, z 88.4. A sketch, by hand. Final only after skul's frame calculation.**
 
-- **Posts:** 7 mm across, top at z 92.5, in pockets 4 mm deep with 0.4 mm of gap. The pack's ribs end at z 88.9.
-- **Rear pair** at x -21, y ±14. A rib runs from each leg over the post to the middle cell's housing and up to the box, so the load doesn't end on the 1.2 mm wall.
-- **Front pair: x +4 proposed instead of skul's +1,** y ±21. At x +1 a motor screw head leaves only about 0.7 mm for the pocket's wall; at x +4 it's about 3.3 mm. The rear posts then carry about 68 % instead of 64 %.
+- **Posts:** 9 mm across (7 would see about 40 MPa in a sideways fall), top at z 92.5, in pockets 9.8 mm wide and 4 mm deep. Printed by skul; a steel screw goes through if the test piece fails. The pack's ribs end at z 88.9.
+- **Rear pair** at x -22 (asked for; skul had -21), y ±14, for about 2.4 mm to the nearest screw head instead of 1.5. A rib runs from each leg over the post to the middle cell's housing and up to the box, so the load doesn't end on the 1.2 mm wall.
+- **Front pair** at x +4, y ±21 (agreed), midway between two screw heads. The rear posts carry about 65 %.
 - **Bar pads** at x -26 to -16, y -30 to -20 and y 22 to 32, top at z 127.5 at most.
 - **Weight: use 240 g.** Ribs and pads add about 10 g to the 220 g. That's 353 N at 150 times gravity, 710 N doubled.
 
