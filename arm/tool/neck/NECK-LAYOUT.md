@@ -54,7 +54,7 @@ The chin is about 61 mm from the tilt axis in options 1 and 2.
 | leaning 75° forward | 1.59 | **not enough** |
 | leaning 45° back, looking fully down | 1.86 | **not enough** |
 
-- Past those the head slowly gives way instead of holding. Leaning back it moves up, away from the front gap.
+- **For the motion software: in those two poses the head will sink.** Avoid the body leaning more than 45° forward, and avoid looking down while it leans more than 20° back. The head gives way slowly. Leaning back it moves away from the front gap.
 - A quick 20° nod in 0.3 s takes another 0.28 N·m, so it still fits at 45° forward.
 - **Hot:** the RS00 is rated for 5 N·m all the time, on a 90 x 85 mm heat sink at 25° room temperature. 1.5 N·m makes about a tenth of that heat, so up to its 50° limit there should be plenty left. RobStride gives no curve for this, and our bracket is smaller than that heat sink: bench item.
 - **Published limit: 160 to 170 N on a clamped forefinger joint,** the level where adult volunteers start to feel pain. Source: Fraunhofer IFF for DGUV, [report FP-0430](https://www.dguv.de/projektdatenbank/0430/ab_18.12.2019_fp430_englisch.pdf), tables 21 and 22. Our 39 N is about a quarter of that.
@@ -207,6 +207,11 @@ A hoist needs its own point on the torso. rose has been asked where.
 
 **The mini needs a different neck.** Its battery sits where the tilt motor would go.
 
+**Mini, neck wires (`neck_mini_wires.mjs`):** the plug stands upright beside the yaw motor, and the wires go under the motor and out through the neck hole.
+- **That stretch fits.** Nothing there moves against the wires, because it all turns with the head. Flexible wire, 14 x 3.3 mm flat, has just under 0.5 mm of room at the hole's edge. A 1.5 mm bevel on that edge should give about 1 mm. Wire sizes are from memory.
+- **Below the base** they have to wrap the post by about 216° like a clock spring to follow the turning, about 70 mm of wire, bent to r 15 at the tightest. That needs a post of r 12 and nothing else in that ring. Calculated, not drawn.
+- **Past the tilt motor: unknown.** The mini's tilt stage isn't designed, and an RS00 lying across doesn't fit inside a 59.6 mm neck at all (its corners reach r 38).
+
 ## Loads on the chuk (estimates)
 The head has never been weighed. skul estimates 2.15 kg with cooling and asks for 2.6 to be used, with its centre 177 mm above the contact face. Robot: 22 to 32 kg. `node neck_loads.mjs` prints these.
 
@@ -256,8 +261,9 @@ The head has never been weighed. skul estimates 2.15 kg with cooling and asks fo
 
 **Old and new halves can't lock together** (checked in the model at seven angles, 3 mm out and seated). Nobody has made an old one, according to the repo: `arm/tool/README.md` says nothing is built, `PROTO.md` says the kit isn't printed.
 - An old head plate or any arm tool doesn't go into the new half at all: its lugs are wider than the opening.
-- The new head plate drops into an old or arm chuk but can't be turned, because its lugs are too thick for the claws.
-- **So the neck and the arm now have different chuks.** The arm's chuk and the Round 1 base aren't changed. They have the same thin claws, and nobody has run this check on them.
+- The new head plate drops into an old neck half but can't be turned, because its lugs are too thick for the claws. **It looks seated there, but SEAT reads "not seated":** it's stuck at least 40° short of its lock, and both SEAT contacts open within 5.4° of it (from the geometry, not tested). No 48 V.
+- On an arm chuk it doesn't even go down: its raised 48 V pad stands on the flat face.
+- **So the neck and the arm now have different chuks.** The arm's chuk and the Round 1 base aren't changed. They have the same thin claws, and nobody has run this check on them. It comes after the pad board; one design for both would be better. If they stay different, mark both halves NECK or ARM.
 - The screws are fine: an M3 holds more than 2,000 N. rose's tabs can take them. **One of the four, at 22°, runs into the latch button's bore,** so that tab has to be about 16 mm wide or the button has to move.
 - **The leaf springs would be ruined by a knock.** Seated they see about 1,230 MPa. The claws let them bend twice as far, to about 2,500, and the steel yields near 1,500. Fix: make the relief under them 0.35 mm deep instead of 0.6. The relief is drawn, the springs aren't.
 - The bending loads in the first table are still hand formulas.

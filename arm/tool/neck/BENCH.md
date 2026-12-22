@@ -18,6 +18,7 @@ Nothing here has been done. Nothing is ordered.
 | Pins under shaking | 2 g sideways with a 2.6 kg dummy | no pin cracks. Cycle count to be set |
 | Strap | tear five on a scale | 350 to 450 N over the first 20 mm, 800 to 1,000 N over the next 20, then holds 5 kN |
 | Lifting by the head | 60 kg dummy hung from the head, then jerked until the pins break | the dummy is let down slowly and held, never dropped |
+| **Steady pull, one claw** | same pull on at least one chuk with one claw shimmed, so it takes most of the load | no crack, no lasting bend. Calculated: about 480 of 500 MPa if it takes all of it |
 | Steady pull | 1.2 kN from shell to flange, one minute, pins already out | nothing comes apart |
 | 48 V break contact | tip the head off the cone in several directions, scope on both SEAT lines and the 48 V | both lines open by 2° of tip, 48 V off before the wires go tight |
 | **Contact shaking, 5 g** | use a **light dummy head**: the real one breaks the pins at about 3 g | see CONTACT-TEST.md |
