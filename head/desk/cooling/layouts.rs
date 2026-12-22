@@ -1,0 +1,63 @@
+// Mini, picked look: which fan fits, and how warm it gets. Three layouts at the same heat, with openings that fit on this shell. Everything calculated, simple boxes, nothing measured.
+// Air and heat formulas from fans.rs, shell formula from oval_fit.rs with five numbers added: n depth and e height of the recess under the back edge, b back further out, c rear edges fuller, w wider low at the sides (mm).
+const RHO:f64=1.13;const CP:f64=1007.;const M:f64=1e-6;
+fn bis(mut lo:f64,mut hi:f64,f:impl Fn(f64)->f64)->f64{for _ in 0..80{let m=(lo+hi)/2.;if f(m)>0.{hi=m}else{lo=m}}(lo+hi)/2.}
+struct Fan{n:&'static str,v:f64,p:f64,db:f64,r:f64}
+struct Sink{h:f64,ar:f64,by:f64}// fin channels, open area of the fan beside the fins
+fn sink(h:f64,r:f64,open:f64)->Sink{let d=20.0f64;Sink{h,ar:2.*57.*1.6/2.2*h,by:open*2.*r*r*((d/r).acos()-(d/r)*(1.-(d/r).powi(2)).sqrt())}}
+fn res(f:&Sink,v:f64)->f64{let(h,l)=(f.h,40.0f64);let dh=2.*1.6*h/(1.6+h)*1e-3;let re=RHO*v/(f.ar*M)*dh/1.9e-5;let xs=(l/2.*1e-3)/(dh*re*0.71);let nu=(4.5f64.powi(3)+(1.85*xs.powf(-1./3.)).powi(3)).powf(1./3.);let s=(57./2.2*2.*h*l+57.*1.6/2.2*l)*M;let g=nu*0.027/dh*s*0.95;let mc=RHO*CP*v;1./(mc*(1.-(-g/mc).exp()))}
+fn dp(f:&Sink,v:f64,a:f64,foam:f64,dirt:f64,k:f64)->f64{RHO/2.*(2.*(v/(0.62*a*M)).powi(2)+3.*(v/((f.ar+f.by)*M)).powi(2)+3.3*dirt*(v/(foam*M)).powi(2)+k*(v/(a*M)).powi(2))}
+fn flow(fan:&Fan,sp:f64,f:&Sink,a:f64,foam:f64,dirt:f64,k:f64)->f64{bis(0.,fan.v*1e-3*sp,|v|dp(f,v,a,foam,dirt,k)-0.85*fan.p*sp*sp*(1.-v/(fan.v*1e-3*sp)/0.92))}
+fn hot(f:&Sink,v:f64,rc:f64,plug:f64)->(f64,f64){let rr=rc/(1.-rc);let t=plug/(RHO*CP*v);(t*(1.+rr),t*(0.5+rr)+20.*(res(f,v*f.ar/(f.ar+f.by))+0.35))}// air at the fan and module outside, above the room
+fn room(f:&Sink,v:f64,rc:f64,plug:f64)->f64{let(a,m)=hot(f,v,rc,plug);(55.-a).min(75.-m)}
+fn cell(v:f64,plug:f64)->f64{let pi=std::f64::consts::PI;let am=pi*0.057*0.051+pi*0.0285f64.powi(2);let hc=pi*0.0216*0.065*10.;5.*(plug+3.2)/33.*1.43e-3/v+0.6*1.46/(9.*am)*0.023/(hc+0.023)}
+type P=[f64;3];fn dot(a:P,b:P)->f64{a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}fn len(p:P)->f64{dot(p,p).sqrt()}fn norm(a:P)->P{let l=len(a).max(1e-12);[a[0]/l,a[1]/l,a[2]/l]}fn add(a:P,b:P,s:f64)->P{[a[0]+s*b[0],a[1]+s*b[1],a[2]+s*b[2]]}
+fn ell(p:P,c:P,r:P)->f64{let q=add(p,c,-1.);let k0=len([q[0]/r[0],q[1]/r[1],q[2]/r[2]]);let k1=len([q[0]/r[0]/r[0],q[1]/r[1]/r[1],q[2]/r[2]/r[2]]);if k1<1e-9{-r[1]}else{k0*(k0-1.)/k1}}
+fn smin(a:f64,b:f64,k:f64)->f64{let h=(k-(a-b).abs()).max(0.)/k;a.min(b)-h*h*h*k/6.}fn smax(a:f64,b:f64,k:f64)->f64{-smin(-a,-b,k)}
+fn rbox(p:P,c:P,h:P,r:f64)->f64{let d:P=std::array::from_fn(|k|(p[k]-c[k]).abs()-h[k]+r);len([d[0].max(0.),d[1].max(0.),d[2].max(0.)])+d[0].max(d[1]).max(d[2]).min(0.)-r}
+fn ss(a:f64,b:f64,x:f64)->f64{let t=((x-a)/(b-a)).clamp(0.,1.);t*t*(3.-2.*t)}fn gs(x:f64,w:f64)->f64{(-(x/w).powi(2)).exp()}
+fn cap2(p:[f64;2],a:[f64;2],b:[f64;2],r:f64)->f64{let(u,v)=([p[0]-a[0],p[1]-a[1]],[b[0]-a[0],b[1]-a[1]]);let h=((u[0]*v[0]+u[1]*v[1])/(v[0]*v[0]+v[1]*v[1])).clamp(0.,1.);(u[0]-h*v[0]).hypot(u[1]-h*v[1])-r}
+const XF:f64=49.;const EZ:f64=91.;fn ey(c:usize)->f64{if c==2{22.}else{19.}}
+// lens outline in the front view, negative inside. 0: two soft sockets joined, 1: tall shield
+fn sup(y:f64,z:f64,a:f64,b:f64,n:f64)->f64{((y.abs()/a).powf(n)+(z.abs()/b).powf(n)).powf(1./n)-1.}
+
+// B: how much further back the rear goes, c: how much fuller the rear edges get, w: wider low at the sides
+#[derive(Clone,Copy)]struct S{b:f64,c:f64,w:f64,n:f64,e:f64}
+fn body(p:P,s:S)->f64{let y=p[1].abs();let(x,z)=(p[0],p[2]);let side=len([x+14.,y+247.,z-91.])-300.;let top=len([x+15.,p[1],z+146.])-300.;let back=len([x-123.+s.b,p[1],z-91.])-200.;
+ let mut d=smax(side,top,7.);d=smax(d,back,9.);
+ for (v,k) in [(0.707*(y+z)-129.5,9.),(0.5*x+0.866*z-139.6,9.),(-0.6*x+0.8*z-147.-0.6*s.b-s.c,12.),(0.46*x-0.888*z+20.4-9.,7.),(0.954*y-0.3*z-29.6-s.w,9.),(0.707*(y-x)-76.5-0.707*s.b-s.c,12.)]{d=smax(d,v,k)}d}
+fn egg(p:P,s:S)->f64{let x=p[0]+14.;let f=ss(-30.,25.,x);let n=2.25+0.75*f;let b=53.5;let rear=if x<0.{62.8+s.b+s.c}else{62.8+11.2*ss(-5.,45.,x)};let h=(((x/rear).abs()+1e-6).powf(n)+((p[1]/b).abs()+1e-6).powf(n)).powf(1./n);let z=p[2]-91.;let(c,m)=if z>0.{(62.5,2.25)}else{(67.,2.7)};let r=(h.powf(m)+((z/c).abs()+1e-6).powf(m)).powf(1./m);(r-1.)*len([x,p[1],z])*0.93/r.max(0.4)}
+fn on(x:f64)->f64{1.-ss(-52.,-28.,x)}
+fn hull(p:P,s:S)->f64{let d=whole(p,s);if p[0]< -20.{let q=s.e-0.004*p[1]*p[1]-p[2];smax(if q>0.{d+s.n*ss(0.,2.6,q)*on(p[0])}else{d},33.-p[2],2.5)}else{d}}
+fn whole(p:P,s:S)->f64{let g=(p[0]-XF+260.).hypot(p[1])-260.;let mut d=0.30*egg(p,s)+0.70*body(p,s);d=smax(d,g-0.6,10.);d=smax(d,0.46*p[0]-0.888*p[2]+18.2,6.);d=smax(d,0.80*p[1].abs()+0.34*p[0]-0.50*p[2]-20.-s.w,9.);smax(d,33.-p[2],2.5)}
+fn dist(p:P,s:S)->f64{let e=0.2;let g=len(std::array::from_fn(|a|{let mut u=p;let mut v=p;u[a]+=e;v[a]-=e;(hull(u,s)-hull(v,s))/(2.*e)}));-hull(p,s)/g.max(0.5)}
+fn gap(l:P,h:P,s:S)->f64{let mut m=9e9f64;for i in 0..=6{for j in 0..=6{for k in 0..=6{if [i,j,k].iter().filter(|&&q|q==0||q==6).count()>=1{m=m.min(dist([l[0]+(h[0]-l[0])*i as f64/6.,l[1]+(h[1]-l[1])*j as f64/6.,l[2]+(h[2]-l[2])*k as f64/6.],s))}}}}m}
+
+fn area(s:S,r:[f64;6],by:f64)->f64{// outer surface inside a box, |y| in the box, both sides, by columns along y or x
+ let mut a=0.;let e=0.5;let(mut i,imax)=(if by>0.{r[0]}else{r[2]},if by>0.{r[1]}else{r[3]});while i<imax{let mut z=r[4];while z<r[5]{let p=|t:f64|if by>0.{[i,t,z]}else{[t,i,z]};let(mut t,end,st)=if by>0.{(70.,0.,-0.25)}else{(-110.,0.,0.25)};while (t-end)*st<0.&&hull(p(t),s)>0.{t+=st}let q=p(t);if by<=0.||(q[1]>=r[2]&&q[1]<=r[3]){let g:P=std::array::from_fn(|k|{let mut u=q;let mut v=q;u[k]+=0.2;v[k]-=0.2;hull(u,s)-hull(v,s)});let c=(if by>0.{g[1]}else{g[0]}).abs()/len(g);if c>0.35{a+=2.*e*e/c}}z+=e}i+=e}a}
+const BB:f64=9.5;
+fn main(){let only=std::env::args().len()>1;let fans=[(Fan{n:"C 60 x 25 Same Sky",v:10.06,p:74.7,db:34.9,r:28.},60.0f64,25.0f64),(Fan{n:"A 60 x 25 Noctua",v:8.11,p:21.4,db:19.3,r:28.},60.,25.),(Fan{n:"B 60 x 15 Sunon",v:12.46,p:44.8,db:34.2,r:28.},60.,15.),(Fan{n:"D 50 x 10 Sunon",v:6.513,p:37.4,db:30.7,r:24.},50.,10.)];
+ for (fan,sz,t) in fans.iter().filter(|_|!only){for (fin,xf) in [(12.0f64,-59.0f64),(8.,-55.)]{let c=4.;let mut b=0.0f64;let zc=90.;while b<35.{let s=S{b,c,w:3.,n:7.,e:56.};if gap([xf-2.-t,-sz/2.,zc-sz/2.],[xf-2.,sz/2.,zc+sz/2.],s)>=3.5&&(0..12).all(|i|{let(q,w)=(i as f64*0.5236).sin_cos();hull([xf-2.-t-7.,q*fan.r,zc+w*fan.r],s)<0.})&&gap([xf,-25.,54.],[-45.,25.,124.],s)>=3.0{break}b+=0.5}
+  let s=S{b,c,w:3.,n:7.,e:56.};let xe=xf-2.-t;let mut xb=-120.0f64;while hull([xb,0.,89.],s)>0.{xb+=0.1}
+  let ain={let z=50.;let mut a=0.;let mut o:Option<P>=None;for i in 0..=720{let t=(90.+i as f64*0.25).to_radians();let mut r=120.0f64;while whole([-20.+r*t.cos(),r*t.sin(),z],s)>0.{r-=0.05}let q=[-20.+r*t.cos(),r*t.sin(),z];if let Some(l)=o{a+=(q[0]-l[0]).hypot(q[1]-l[1])*s.n*on(q[0])}o=Some(q)}a};let aout=area(s,[0.,0.,0.,sz/2.,zc-sz/2.,zc+sz/2.],0.);
+  let f=sink(fin,fan.r,0.25);println!("## {}, fins {fin}: back +{b}, head to x {xb:.0}, fan x {xe:.0}..{:.0} | inlet gap under the back edge {ain:.0} mm2, slots 5 of 8 mm in the fan circle {:.0}",fan.n,xf-2.,0.625*std::f64::consts::PI*fan.r*fan.r);let _=aout;
+  let ao=0.625*std::f64::consts::PI*fan.r*fan.r;for a in [(2./(ain.powi(-2)+ao.powi(-2))).sqrt()]{// one size that costs the same as this inlet and this outlet
+  for (w,k,rc,q,d) in [("good",1.5,0.05,1.0,1.0),("dirty",1.5,0.05,1.,4.),("harsh",3.0,0.10,0.75,4.)]{let mut o=format!("  {a:.0} mm2 {w}:");for (pl,p) in [(36.2f64,36.2f64),(47.4,47.4)]{let v=flow(fan,1.,&f,a,2000.,d,k)*q;let(at,m)=hot(&f,v,rc,p);let r=|sp:f64|room(&f,flow(fan,sp,&f,a,2000.,d,k)*q,rc,p);let sp=|rt:f64|if r(1.)<rt{"no".into()}else{let q=bis(0.15,1.,|s|r(s)-rt);format!("{:.0}% {:.0}dB",q*100.,fan.db+50.*q.log10())};
+    o+=&format!(" [{pl} W: {:.1} l/s at {:.0} Pa, warmest room {:.0}; at 35 C air {:.0} module {:.0} cells {:.0}; needs in 25/30/35 C {} / {} / {}]",v*1e3,dp(&f,v/q,a,2000.,d,k),r(1.),35.+at,35.+m,35.+cell(v,p),sp(25.),sp(30.),sp(35.))}println!("{o}")}}}}
+ if !only{// nod and turn against the neck ring r 41.4 at 2.5 over the nod axis, and lowest points behind
+ for (b,c) in [(0.0f64,0.0f64),(BB,4.)]{let s=S{b,c,w:3.,n:7.,e:56.};let mut pts=vec![];let mut x=-100.0f64;while x<52.{let mut y=0.0f64;while y<56.{let mut z=33.0f64;while z<100.{if hull([x,y,z],s)<=0.{pts.push([x,y,z]);if y>0.{pts.push([x,-y,z])}break}z+=0.5}y+=2.}x+=2.}
+  let mut m=(99.0f64,0,0,[0.;3]);let mut low=vec![[99.0f64;2];8];for nd in [-22.5f64,-15.,-8.,0.,8.,16.,24.,32.5]{for t in (-66i32..=66).step_by(6){let(st,ct)=(t as f64).to_radians().sin_cos();let(sn,cn)=nd.to_radians().sin_cos();for p in &pts{let(u,v,w)=(p[0]-4.,p[1],p[2]-2.5);let(a,q)=(u*ct-v*st,u*st+v*ct);let(f,h)=(a*cn+w*sn,w*cn-a*sn);let rr=f.hypot(q);let d=(rr-41.4).hypot(h-2.5);if d<m.0{m=(d,nd as i32,t,*p)}if h<2.5&&rr<41.4{m=(-1.,nd as i32,t,*p)}
+   if nd< -20.{let az=q.atan2(-f).to_degrees().abs();let k=if rr<65.{0}else if rr<75.{1}else if rr<85.{2}else if rr<95.{3}else{4};if az<30.{low[k][0]=low[k][0].min(h)}else if az<75.{low[k][1]=low[k][1].min(h)}}}}}
+  println!("back +{b}: nearest to the neck ring {:.1} mm at nod {} turn {} (head {:.0} {:.0} {:.0}) | full back tilt, lowest over the nod axis at 55-65/65-75/75-85/85-95/>95 behind: straight {} | 30-75 deg {}",m.0,m.1,m.2,m.3[0],m.3[1],m.3[2],low[..5].iter().map(|q|format!("{:.0}",q[0])).collect::<Vec<_>>().join(" "),low[..5].iter().map(|q|format!("{:.0}",q[1])).collect::<Vec<_>>().join(" "))}
+}
+ // 4. the chosen layout, all boxes
+ let s=S{b:BB,c:4.,w:3.,n:7.,e:56.};println!("## chosen: fan 60 x 15, 12 mm fins, back +{BB}, sides low +3, cameras 1 mm higher");
+ let bx:Vec<(&str,P,P)>=vec![("lower cells",[-31.,-37.,97.],[10.,37.,117.]),("upper cell",[-15.,-37.,117.],[-6.,37.,135.5]),("strips behind",[-23.2,-34.,117.],[-15.,34.,133.]),("strips in front",[-6.,-30.,117.],[-1.,30.,133.]),("computer board",[-35.2,-28.,46.5],[-29.4,28.,131.5]),("module",[-45.,-25.,54.],[-35.2,25.,124.]),("heatsink",[-59.,-25.,54.],[-45.,25.,124.]),("fan 60 x 15",[-76.,-30.,60.],[-61.,30.,120.]),("plugs left, 3 higher",[-8.,26.,40.],[11.9,41.,95.]),("plugs right, 3 higher",[-8.,-41.,40.],[11.9,-26.,95.]),("camera left",[12.5,12.,95.],[46.6,38.,121.]),("camera right",[12.5,-38.,95.],[46.6,-12.,121.]),("speaker",[41.,-14.,55.],[47.,14.,83.])];
+ for (n,a,b) in &bx{println!("  {n}: {:.1} to the outside",gap(*a,*b,s))}
+ for i in 0..bx.len(){for j in i+1..bx.len(){let(p,q)=(&bx[i],&bx[j]);if (0..3).all(|k|p.1[k]<q.2[k]-0.01&&q.1[k]<p.2[k]-0.01){println!("  OVERLAP {} / {}",p.0,q.0)}}}
+ let zm=|p:&(&str,P,P)|{let dx=if p.1[0]>4.{p.1[0]-4.}else if p.2[0]<4.{4.-p.2[0]}else{0.};let dy=if p.1[1]>0.{p.1[1]}else if p.2[1]<0.{-p.2[1]}else{0.};(dx.hypot(dy)-27.).max(0.).hypot((p.1[2]-93.5).max(0.))};for p in &bx{println!("  neck motor to {}: {:.1}",p.0,zm(p))}
+ // 5. second board, 9 mm deep, 1.5 mm to every box and the motor, 3.5 to the outside, away from the air way behind x -29 and from the gas tunnels
+ for (d,nm) in [([9.0f64,40.,30.],"standing across, 40 wide 30 high"),([9.,30.,40.],"standing across, 30 wide 40 high"),([40.,9.,30.],"along the side, 40 long 30 high"),([30.,9.,40.],"along the side, 30 long 40 high"),([40.,30.,9.],"flat, 40 long 30 wide"),([30.,40.,9.],"flat, 30 long 40 wide"),([9.,45.,26.],"standing across, 45 x 26")]{for (part,x0,x1,z0,z1) in [("low at the back, under the heatsink, in the cool air coming in",-85.0f64,-29.0f64,36.0f64,54.0f64),("front and crown",-29.,50.,36.,150.)]{let mut ok:Vec<(f64,P)>=vec![];let mut x=x0;while x<x1{let mut y=-52.0f64;while y<52.{let mut z=z0;while z<z1{if (x0< -30.&&(z+d[2]>z1||x+d[0]>x1))|| (0..8).any(|i|hull([x+d[0]*(i&1) as f64,y+d[1]*(i>>1&1) as f64,z+d[2]*(i>>2) as f64],s)> -2.){z+=2.;continue}let a=[x,y,z];let b=[x+d[0],y+d[1],z+d[2]];let m=1.5;let hit=bx.iter().any(|q|(0..3).all(|k|a[k]<q.2[k]+m&&q.1[k]<b[k]+m))||zm(&("",a,b))<m||(a[0]<12.&&b[0]>-32.&&(b[1]>37.||a[1]< -37.)&&b[2]>97.&&a[2]<136.);
+   if !hit&&gap(a,b,s)>=3.5{ok.push((zm(&("",a,b)),a))}z+=2.}y+=2.}x+=1.}
+  ok.sort_by(|p,q|((p.1[1]+d[1]/2.).abs()+(p.1[2]-60.).abs()*0.2).partial_cmp(&((q.1[1]+d[1]/2.).abs()+(q.1[2]-60.).abs()*0.2)).unwrap());print!("second board {nm}, {part}: {} spots",ok.len());for w in 0..3{if ok.len()>w*ok.len().max(1)/3{let q=ok[w*ok.len()/3];print!(" | corner {:?}, motor {:.0}",q.1,q.0)}}println!()}}
+}

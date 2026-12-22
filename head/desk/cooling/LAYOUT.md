@@ -542,3 +542,18 @@ Not checked: air paths, inlet, wires, frame, screws, nod and turn, full size.
 - **gryp:** nod axis x 4, z 2.5. Range to check 32.5 degrees down, 22.5 back, turn 66.4 each way, turn before nod. Wire opening at -y free from r 25.7 at z 38.9 to 39.6. Disc r 27, z 37.55 to 37.85, on a foam ledge r 25 to 27 with one pin; its lip does not count as a gas barrier (coordinator). Plugs may go up by 4 mm.
 - **hart:** gas opening 14 cm2 free per side (never under 7, under 14 only with the coordinator), about x -10, z 113, clear hole 42.2 mm, bars in the tunnel's end with gaps under 12, cover about 45 mm, hinge in front, opens at 10 g per cm2, at most 10 g, on a tether. 8 mm free in front of the cells, 6 at the top edge. Steel or mica at the edge. No air inlet on that side face. The 45 mm to the neck coil stay.
 - **nogn:** cameras at z 107 are fine. Second board at least 40 x 30, 9 deep with plugs, not split, not in the warm exhaust, flat cable 15.5 mm wide and 65 to 75 long. Fan may blow through a sealed duct, all air through the fins, about 4 l/s at 47 W. `D70` (yellow, service) beside `D58` under the same cover, with a thin wall between them.
+
+**Cam, 22 December, late: head about 9 mm further forward on the neck ("9 looks enough", to be judged on the whole robot), no big fan slots in the back, hidden openings only, and it has to stand rain.** This replaces the layout with slots behind the fan. Not settled, nothing ordered.
+
+Fans compared first (`layouts.rs`; dirty filter, a quarter less air, worse path; openings that fit this shell). Warmest room for 36 / 47 W:
+
+| Fan, 12 mm fins | Back grows | 36 W | 47 W |
+|---|---|---|---|
+| 60 x 25 Same Sky | 20 mm | 38 C | 33 C |
+| 60 x 15 Sunon | 9.5 mm | 34 C | 27 C |
+| 50 x 10 Sunon | 4 mm | 28 C | 19 C |
+
+- All three blow straight out through the back, so all three are out as drawn. Turning the air down behind an axial fan needs more depth than there is.
+- **Next idea: a flat blower, 60 x 60 x 15** (`blower.rs`). It draws air through the fins and blows out at its lower edge into the gap under the back edge, which faces the ground. By the same sum about as cool as the 60 x 15 fan (35 / 29 C), but about 11 dB louder for the same job. Figures from a dealer's listing (Orion ODB6015-12HHB), straight-line curve. Openings of 1,300 in and 1,000 out are assumed, not drawn. Inlet place open: under the chin, facing down.
+- **Forward by 9 mm does not fit yet:** the neck motor would run into the parts on the computer board. Needs a new inside.
+- Cameras 1 mm higher give 1.5 mm over the motor, if 6 mm are enough for the cable behind them (nogn to confirm). Plugs 3 mm higher and the shell 3 mm wider low at the sides leave 2.6 mm. Both for the old neck position.
