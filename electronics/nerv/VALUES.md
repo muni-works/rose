@@ -154,7 +154,7 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 - **Q2/Q3:** with the worst mismatch, 62 % of the current goes through one FET. At 40 A that is about 25 A and 1.6 W, roughly 125 °C at 60 °C ambient (limit 175 °C). Calculated with 40 K/W, not measured.
 - **Q1 carries the whole input current alone** and would overheat at a steady 40 A. It is protected because the input breaker opens after about 0.69 s above about 32 A. Don't raise that trip without changing Q1.
 
-## Regen: a separate brake board (not designed yet)
+## Regen: a separate brake board (not designed yet; kore draws it, nerv checks the circuit)
 **Until that board exists, nothing catches regen.** The input diode keeps it out of the pack. All values here are for the mini, calculated.
 
 - **nerv's part, in `nerv.loon`:** each limb and the neck motors feed the brake bus through their own 100 V diode (`D51`-`D54`, `D56`), ahead of the port switch. A cut port still has the brake.
