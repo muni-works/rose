@@ -17,7 +17,7 @@ fn soa(t: f64, v: f64) -> f64 {
 
 fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|x| { let (k, v) = x.split_once('=').expect("name=value"); (k.into(), v.into()) }).collect();
-    let known = ["run", "vin", "lp", "rp", "c1", "tvs", "vbr", "dr", "vz", "rz", "vt1", "vt2", "tj", "tz", "choke", "ltol", "trip", "tau", "td", "rs", "rh", "vh", "th", "fwv", "fw", "lfw", "load", "wait", "r6", "u2", "bolt", "lbus", "cbus", "esr", "resr", "span", "h", "trace", "strike", "dz", "lclamp", "holdoff", "amp", "khz", "mid"];
+    let known = ["run", "vin", "lp", "rp", "c1", "tvs", "vbr", "dr", "vz", "rz", "vt1", "vt2", "tj", "tz", "choke", "ltol", "trip", "tau", "td", "rs", "rh", "vh", "th", "fwv", "fw", "lfw", "load", "wait", "r6", "u2", "bolt", "lbus", "cbus", "esr", "resr", "span", "h", "trace", "strike", "dz", "lclamp", "holdoff", "amp", "khz", "mid", "one", "fast", "u2trip", "u2tau", "u2d", "cp", "limb", "ptrip", "pwait"];
     for k in a.keys() { assert!(known.contains(&k.as_str()), "unknown option {k}"); }
     let n = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
     let run = a.get("run").map_or("short", |s| s.as_str()); assert!(["short", "close", "after", "ripple"].contains(&run), "run={run}"); let after = run == "after"; let ripple = run == "ripple"; let close = run == "close" || after;
@@ -33,12 +33,13 @@ fn main() {
     let kd = k.node(); k.add(Device::Inductor { p: vin, n: kd, l: n("lclamp", 0.5) * 1e-9 });
     let d1 = k.add(Device::Power(PowerDevice::Clamp { a: 0, k: kd, model: ClampModel { v_br: n("vbr", 66.3) * hot, i_test: 1e-3, r_br: n("dr", 0.72) / n("tvs", 4.0), v_f0: 0.8, r_f: 3e-3 } }));
     let sh = k.add(Device::Resistor { p: vin, n: vs, r: 1e-3 });
-    let mut fets = vec![]; let warm = 1.0 + 0.006 * (tj - 25.0);
+    // one=1: the second transistor is open, only vt1= carries current.
+    let mut fets = vec![]; let one = n("one", 0.0) > 0.0; let warm = 1.0 + 0.006 * (tj - 25.0);
     for vt in [n("vt1", 2.2), n("vt2", 3.8)] {
         let (gi, di, rg, gt) = (k.node(), k.node(), k.node(), k.node());
         k.add(Device::Resistor { p: g, n: rg, r: 2.2 }); k.add(Device::Resistor { p: rg, n: gi, r: 1.4 });
         let heat = k.add(Device::VSource { p: gt, n: gi, v: 0.0 }); k.add(Device::Resistor { p: vs, n: di, r: 0.9e-3 * warm });
-        let ch = k.add(Device::Mosfet { d: di, g: gt, s: src, model: MosfetModel { kp: 392.0 / warm, vt0: vt - 6e-3 * (tj - 25.0), lambda: 0.0, polarity: Polarity::N } });
+        let ch = k.add(Device::Mosfet { d: di, g: gt, s: src, model: MosfetModel { kp: if one && !fets.is_empty() { 1e-9 } else { 392.0 / warm }, vt0: vt - 6e-3 * (tj - 25.0), lambda: 0.0, polarity: Polarity::N } });
         let av = k.add(Device::Power(PowerDevice::Clamp { a: src, k: di, model: ClampModel { v_br: 100.0, i_test: 1e-3, r_br: 0.01, v_f0: 0.75, r_f: 1e-3 } }));
         k.add(Device::Capacitor { p: gi, n: src, c: 12e-9 }); let c0 = (34e-9 - 80e-12 * 50.0) / (8.0 * (50.0f64 / 8.0).atan());
         k.add(Device::Power(PowerDevice::Mlcc { p: di, n: gi, model: MlccModel { c0: c0 + 80e-12, c_inf: 80e-12, v_half: 8.0 } }));
@@ -68,11 +69,16 @@ fn main() {
     k.add(Device::Resistor { p: bus, n: be, r: n("resr", 0.3) }); let ce = k.add(Device::Capacitor { p: be, n: 0, c: 47e-6 });
     k.add(Device::Power(PowerDevice::Clamp { a: 0, k: bus, model: ClampModel::tvs(64.4, 1e-3, 93.6, 6.4) }));
     let il = k.add(Device::ISource { p: bus, n: 0, i: -load });
-    let lb = k.add(Device::Inductor { p: bus, n: m, l: n("lbus", 5.0) * 1e-9 }); let bolt = k.add(Device::Resistor { p: m, n: 0, r: if close && !after { n("bolt", 0.5) * 1e-3 } else { 1e4 } });
+    // limb=uH: the short sits at the end of a limb cable behind its port, which opens by itself above ptrip= after pwait=.
+    let limb = n("limb", 0.0); let pn = k.node(); let port = k.add(Device::Power(PowerDevice::Switch { d: bus, s: pn, model: sw(if limb > 0.0 { 13e-3 } else { 1e-5 }, true) }));
+    if limb > 0.0 { k.add(Device::Power(PowerDevice::Clamp { a: 0, k: pn, model: ClampModel { r_f: 0.03, v_f0: 0.8, ..ClampModel::tvs(64.4, 1e-3, 93.6, 16.0) } })); }
+    let lb = k.add(Device::Inductor { p: pn, n: m, l: if limb > 0.0 { limb * 1e-6 } else { n("lbus", 5.0) * 1e-9 } }); let bolt = k.add(Device::Resistor { p: m, n: 0, r: if close && !after { n("bolt", 0.5) * 1e-3 } else { 1e4 } });
     let h = n("h", 1.0) * 1e-9; let mut e = CircuitEnv::new(k, h); e.set_newton_tolerance(1e-5);
     for c in [c1] { e.precharge(c, v0) } for c in [cb, ce] { e.precharge(c, if after { 0.9 * v0 } else if close { 0.0 } else { v0 }) }
     for _ in 0..(150e-6 / h) as usize { e.step(); }
     let (thr, tau, td) = (n("trip", 180.0), n("tau", 0.3) * 1e-6, n("td", 0.35) * 1e-6);
+    let fast = a.get("fast").is_none_or(|s| s != "dead"); let (u2t, u2tau, u2d) = (n("u2trip", 202.0), n("u2tau", 3.7) * 1e-6, n("u2d", 1.6) * 1e-6); let (mut f2, mut o2) = (load, None::<f64>);
+    let cp = n("cp", 0.0); let (ptrip, pwait) = (n("ptrip", 50.0), n("pwait", 2.2) * 1e-6); let (mut pov, mut pop) = (None::<f64>, None::<f64>); let (mut vlow, mut blow, mut v_at, mut pport) = (1e9f64, 1e9f64, 0.0, 0.0f64);
     let (vh, th, u2) = (n("vh", 8.0), n("th", 0.1) * 1e-6, n("u2", 5.0) * 1e-6);
     if close { e.set_value(dn, 0.0); e.set_value(up, 1.0); } else if !ripple { e.set_value(bolt, n("bolt", 0.5) * 1e-3); e.set_value(il, 0.0); } e.mark_discontinuity();
     let (mut t, mut f, mut over, mut struck, mut dropped, mut u2off, mut big, mut held, mut gone) = (0.0, load, None::<f64>, None::<f64>, false, false, None::<f64>, false, None::<f64>);
@@ -85,10 +91,16 @@ fn main() {
         if !shorted && t >= n("wait", 0.0) * 1e-6 { shorted = true; e.set_value(bolt, n("bolt", 0.5) * 1e-3); e.mark_discontinuity(); }
         let o = match e.try_step() { Ok(o) => o, Err(x) => { println!("FAIL: the solver gave up at {:.2} us: {x}", t * 1e6); std::process::exit(1) } };
         t += h; let (v, c) = (&o.node_voltages, &o.device_currents); let i = c[sh]; f += (i - f) * h / (tau + h); fm = fm.max(f);
-        if over.is_none() && f > thr { over = Some(t); }
+        if fast && over.is_none() && f > thr { over = Some(t); }
+        f2 += (i - f2) * h / (u2tau + h); if o2.is_none() && f2 > u2t { o2 = Some(t); }
         let mut mark = false;
+        if !fast && !u2off && o2.is_some_and(|x| t >= x + u2d) { u2off = true; struck = Some(t); dropped = true; e.set_value(up, 0.0); e.set_value(dn, 1.0); mark = true; }
+        if struck.is_none() { v_at = v[vin]; vlow = vlow.min(v[vin]); } blow = blow.min(v[bus]); pport = pport.max(c[lb]);
+        if limb > 0.0 { if pov.is_none() && c[lb] > ptrip { pov = Some(t); } if pop.is_none() && pov.is_some_and(|x| t >= x + pwait) { pop = Some(t); e.set_value(port, 0.0); mark = true; } }
+        // cp= W: motors that draw constant power, down to 24 V.
+        if cp > 0.0 && !(shorted && !ripple) { e.set_value(il, -(cp / v[bus].max(24.0))); }
         if struck.is_none() && over.is_some_and(|x| t >= x + td) { struck = Some(t); e.set_value(strike, 1.0); mark = true; }
-        if let Some(x) = struck { if !dropped && t >= x + n("strike", 10.0) * 1e-6 { dropped = true; e.set_value(strike, 0.0); mark = true; } if !u2off && t >= x + u2 { u2off = true; e.set_value(up, 0.0); e.set_value(dn, 1.0); mark = true; } }
+        if let Some(x) = struck { if fast && !dropped && t >= x + n("strike", 10.0) * 1e-6 { dropped = true; e.set_value(strike, 0.0); mark = true; } if !u2off && t >= x + u2 { u2off = true; e.set_value(up, 0.0); e.set_value(dn, 1.0); mark = true; } }
         let vds = v[vs] - v[src]; if n("holdoff", 0.0) == 0.0 { if vds > vh { if t >= *big.get_or_insert(t) + th && !held { held = true; e.set_value(hold, 1.0); mark = true; } } else { big = None; if held && vds < vh - 1.0 { held = false; e.set_value(hold, 0.0); mark = true; } } }
         if mark { e.mark_discontinuity(); }
         pk = pk.max(v[vin]); pi = pi.max(i); psrc = psrc.min(v[src]); pb = pb.max(v[bus]); idz = idz.max(-c[dz]); let wd = (-c[d1] * v[kd]).max(0.0); ed += wd * h; wf = wf.max(wd);
@@ -103,12 +115,12 @@ fn main() {
         if every > 0.0 && t >= nx { nx = t + every; println!("   {:7.3} us  shunt {i:6.1}  filt {f:6.1}  VIN {:5.1}  src {:6.1}  G-S {:6.2}  choke {:6.1}  bus {:5.1}  Q {:5.1} {:5.1}  D72 {:.2} hold {held}", t * 1e6, v[vin], v[src], v[g] - v[src], c[lk], v[bus], c[fets[0].0], c[fets[1].0], -c[dz]); }
         if gone.is_some_and(|x| t > x + 15e-6) && c[l1].abs() < 5.0 { break }
     }
-    let _ = lb; let m = log.len(); let stride = (m / 500).max(1); let mut out = String::new();
+    let m = log.len(); let stride = (m / 500).max(1); let mut out = String::new();
     for (j, y) in q.iter().enumerate() {
         let p = y[0] * y[1]; let tp = y[2] / p.max(1.0); let s = if y[2] > 1e-6 { y[0] / soa(tp, y[1]) / ((175.0 - tj) / 150.0) } else { 0.0 }; let mut run = 0.0f64;
         for a in (0..m).step_by(stride) { let (mut sv, mut c) = (0.0, 0.0); for b in (a..m).step_by(stride) { sv += log[b].1[j].1.max(0.0); c += 1.0; let w = log[b].0 - log[a].0; if w < 0.1e-6 { continue } let g = (log[b].1[j].0 - log[a].1[j].0) / w; let v = (sv / c as f64).max(5.0); if g > 1.0 { run = run.max(g / v / soa(w, v) / ((175.0 - tj) / 150.0)); } } }
         out += &format!(" | Q{} {:.0} A {:.1} mJ avalanche {:.1} mJ +{:.0} C SOA {s:.2} window {run:.2}", j + 2, y[0], y[2] * 1e3, y[3] * 1e3, y[4]);
     }
     let us = |x: Option<f64>| x.map_or("never".into(), |x: f64| format!("{:.2} us", x * 1e6));
-    println!("trip {} strike {} off {} | shunt peak {pi:.0} A, filtered {fm:.0} A | VIN {pk:.1} V | source lowest {psrc:.1} V | bus {pb:.1} V | gate {gmax:.1} V | D72 {idz:.2} A | clamps {:.1} kW {:.1} mJ | freewheel {pf:.0} A {:.2} mJ | on again {relit:.0} A{out}", us(over), us(struck), us(gone), wf / 1e3, ed * 1e3, ef * 1e3);
+    println!("trip {} strike {} off {} | shunt peak {pi:.0} A, filtered {fm:.0} A | VIN {pk:.1} V | source lowest {psrc:.1} V | bus {pb:.1} V | gate {gmax:.1} V | D72 {idz:.2} A | clamps {:.1} kW {:.1} mJ | freewheel {pf:.0} A {:.2} mJ | on again {relit:.0} A | lowest before the trip {vlow:.1} V, at the trip {v_at:.1} V, bus lowest {blow:.1} V | port {} {pport:.0} A{out}", us(over), us(struck), us(gone), wf / 1e3, ed * 1e3, ef * 1e3, us(pop));
 }
