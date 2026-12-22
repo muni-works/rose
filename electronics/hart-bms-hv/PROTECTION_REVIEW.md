@@ -126,6 +126,17 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 | Amass MR30, 3 contacts | 15 A each, 100 matings, V-0 (Amass sheet) | no contact for the data line; no latch |
 | Molex Micro-Fit | small | 30 matings, tin or gold (PS-43650); nogn's 48 V plug is the same family |
 
+**Asked for by nogn, not agreed yet: 8 contacts.** 2 × plus, 2 × minus, charge, charge ground, data, and "plugged in", which the pack ties to ground. Proposed places in a 2 × 4 plug, so that no battery contact sits beside data or "plugged in":
+
+| | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| top | plus | minus | data | charge ground |
+| bottom | plus | minus | plugged in | charge |
+
+- The live half is the pack's, so it gets the shrouded contacts.
+- If "charge" and "plugged in" touch, the charge line is shorted to ground: its fuse opens, nothing else happens.
+- Size and rating for 8 contacts still have to be read, and it has to fit skul's 55 × 19.9 × 11 mm.
+
 **Fallback if Ultra-Fit is too thick: Molex Nano-Fit, one row of 6, gold** (105307-1206). 17.7 mm wide by RS's listing, 2.50 mm pitch, latched.
 - 7.0 A per contact on 20 AWG with all 6 loaded, 30 °C rise; 50 matings in gold (Molex PS-105300).
 - **Molex doesn't allow two contacts to share one load** (its application guide). So one contact each for VBAT and GND at up to 5 A, the unplug contact to GND in the pack's half, and one empty.
@@ -686,6 +697,8 @@ The AFE could keep the watchdog setting in its one-time memory. Nothing gets bur
 5. Let the processor run again. Write down whether the output comes back by itself.
 6. Power up ten times with a scope on +3.3 V and both gates: at least 50 ms between them, with a program that asks for the FETs at once.
 
+**The AFE may not sleep while the processor runs, both boards.** By factory default it sleeps at low current, measures only every 5 s, and needs up to 1 s for fresh values when the load returns (TI SLUUBY2B, 7.3). LV's library now switches that off and reads it back (draft PR); HV's firmware has to do the same.
+
 ## Processor supply
 
 TI promises 3.0 to 3.6 V from the AFE's `REG1`; the RP2350 wants 3.135 to 3.63 V. The AFE's 5 V setting would need a regulator behind it anyway, so each board gets its own: **TPS70933** (LV `U7`, HV `U9`), and `REG1` only switches it on.
@@ -750,6 +763,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 - **The head has to say why it was off.** It gets no power during a trip, so it can only read the reason after a person has pressed the button. The pack now keeps it: code 8 for a short, 9 for overcurrent, in the frame's `stop` byte for 10 minutes after the restart. During the trip the pack's own LED blinks three times.
 - **A start without the precharge is safe too:** 333 of 333 cases (multisim, `9dde267`), 23 to 85 µF, -20 and 85 °C. 202 A at most and 0.23 of the safe area, 0.42 when closing onto a dead short with a slow gate. The AFE will usually trip on such a start: a false trip, no damage.
 - **In the loon now:** `Q1`, `Q2`, `Q11` (the diode), `D17`/`D18`, `R18`, `D19`, `Q12`, `R60`, `D20`, `D21`, `Q13`/`Q14`, `D22`/`D23`, `C14`. multisim still has to run it from the drawn netlist.
+- **The precharge also protects the head's board:** its battery FET (`Q15` there) allows 132 A, and a start without precharge pushes up to 202 A through it (nogn). nogn is looking for a stronger one.
 - **Goes together with** the precharge and the AFE's fastest trip in the firmware. Neither is done: the firmware still sets 30 µs. With the new filter and 30 µs the short has not been simulated, so **no board without both.**
 - **Not known:** the leakage of `D17`/`D18` at 12.6 V. They sit on the cells all the time, so it counts in storage. Littelfuse's sheet wouldn't download.
 - **Not in the model:** the spread between two BAT54, trace inductance in the FET loop, nogn's own input parts, bounce in the plug.
