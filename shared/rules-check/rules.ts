@@ -26,7 +26,8 @@ export type Project = {
 export type Distance = { clearance: number; upTo: number; by: string; why: string };
 type Signature = { by: string; why: string };
 /** `ignored`: rules KiCad doesn't report, by type or by their name in the .kicad_dru. `found`: violations by type, void when the count changes. */
-export type Signed = { distances?: Record<string, Distance>; ignored?: Record<string, Signature>; excluded?: Signature & { count: number }; found?: Record<string, Signature & { count: number }> };
+/** `necks`: by net, tracks narrower than the class. Void when they get narrower or longer. */
+export type Signed = { necks?: Record<string, Signature & { narrowest: number; length: number }>; distances?: Record<string, Distance>; ignored?: Record<string, Signature>; excluded?: Signature & { count: number }; found?: Record<string, Signature & { count: number }> };
 const by = (s?: Signature) => Boolean(s?.by && s.why);
 type Volts = Record<string, { high: number; fault: number }>;
 export type Report = { wrong: string[]; open: string[]; notes: string[]; classes: { name: string; clearance: number; nets: string[] }[]; inBoardFile: boolean };
@@ -37,8 +38,10 @@ const HIGH = 30;
 /** Every distance, width, hole and edge rule. They count at any severity: KiCad calls some only a warning, such as hole_to_hole. */
 const ZERO = ["shorting_items", "tracks_crossing", "unconnected_items"];
 const COUNTED = [...ZERO, "clearance", "creepage", "copper_edge_clearance", "hole_clearance", "hole_to_hole", "holes_co_located", "drill_out_of_range", "microvia_drill_out_of_range", "annular_width", "via_diameter", "track_width", "connection_width", "zones_intersect", "invalid_outline", "items_not_allowed", "solder_mask_bridge"];
-/** KiCad stops listing most types here. */
-const CAP = 199;
+/** KiCad stops listing a type at one of these numbers. */
+const cutOff = (n: number) => n === 199 || n >= 499;
+/** Nets per proof board, so that its list is never cut off. */
+const GROUP = 90;
 const mm = (n: number) => `${Number(n.toFixed(3))} mm`;
 const less = (a: number, b: number) => a < b - 1e-6;
 const lists = (s: Sexp, name: string) => (s as Sexp[]).filter((c): c is Sexp[] => Array.isArray(c) && c[0] === name);
@@ -180,15 +183,85 @@ export const compare = (loon: LoonRules, boardText: string, project: Project, vo
   return { wrong, open, notes, inBoardFile: blocks.length > 0, classes: used.classes.map((c) => ({ name: c.name, clearance: c.clearance, nets: nets.filter((n) => (classIn(used, n)?.name ?? "Default") === c.name) })) };
 };
 
+type Xy = [number, number];
+const length = (points: Xy[]) => points.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - points[i][0], p[1] - points[i][1]), 0);
+/** Three points on an arc, as a chain of short lines. */
+const alongArc = ([a, m, b]: Xy[]): Xy[] => {
+  const d = 2 * (a[0] * (m[1] - b[1]) + m[0] * (b[1] - a[1]) + b[0] * (a[1] - m[1]));
+  if (Math.abs(d) < 1e-9) return [a, m, b];
+  const sq = ([x, y]: Xy) => x * x + y * y;
+  const c: Xy = [(sq(a) * (m[1] - b[1]) + sq(m) * (b[1] - a[1]) + sq(b) * (a[1] - m[1])) / d, (sq(a) * (b[0] - m[0]) + sq(m) * (a[0] - b[0]) + sq(b) * (m[0] - a[0])) / d];
+  const r = Math.hypot(a[0] - c[0], a[1] - c[1]);
+  const angle = (p: Xy) => Math.atan2(p[1] - c[1], p[0] - c[0]);
+  const turn = (from: number, to: number) => (((to - from) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const total = turn(angle(a), angle(b));
+  const sweep = turn(angle(a), angle(m)) <= total ? total : total - 2 * Math.PI;
+  return Array.from({ length: 17 }, (_, i): Xy => [c[0] + r * Math.cos(angle(a) + (sweep * i) / 16), c[1] + r * Math.sin(angle(a) + (sweep * i) / 16)]);
+};
+
+/** KiCad's DRC never reports a track that's narrower than its class, only one narrower than the smallest width of the board. */
+export const widths = (loon: LoonRules, boardText: string, signed: Signed = {}): { wrong: string[]; open: string[]; notes: string[] } => {
+  const wrong: string[] = [];
+  const open: string[] = [];
+  const notes: string[] = [];
+  const board = topLevel(boardText);
+  const byCode = new Map(lists(board, "net").filter((n) => n.length === 3).map((n) => [n[1] as string, n[2] as string]));
+  const netOf = (s: Sexp[]) => {
+    const n = String(lists(s, "net")[0]?.at(-1) ?? "");
+    return byCode.get(n) ?? n;
+  };
+  const xy = (s: Sexp[]): Xy => [Number(s[1]), Number(s[2])];
+  const tracks = [...lists(board, "segment"), ...lists(board, "arc")].map((t) => {
+    const ends = ["start", "mid", "end"].flatMap((k) => lists(t, k).slice(0, 1).map(xy));
+    return { net: netOf(t), width: Number(lists(t, "width")[0]?.[1]), layer: String(lists(t, "layer")[0]?.[1]), ends, length: length(ends.length === 3 ? alongArc(ends) : ends) };
+  });
+  const areaOf = (shape: Sexp[]) => {
+    const p = lists(lists(shape, "pts")[0] ?? [], "xy").map(xy);
+    return Math.abs(p.reduce((n, a, i) => n + a[0] * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * a[1], 0)) / 2;
+  };
+  const poured = new Map<string, number>();
+  const unfilled = new Set<string>();
+  for (const z of lists(board, "zone")) {
+    if (lists(z, "keepout").length) continue;
+    const net = (lists(z, "net_name")[0]?.[1] as string | undefined) || netOf(z);
+    const filled = lists(z, "filled_polygon");
+    if (!filled.length) unfilled.add(net);
+    poured.set(net, (poured.get(net) ?? 0) + (filled.length ? filled : lists(z, "polygon")).reduce((n, f) => n + areaOf(f), 0));
+  }
+  for (const c of loon.classRules ?? []) for (const net of loon.netClassAssignments?.[c.name] ?? []) {
+    const own = tracks.filter((t) => t.net === net);
+    const narrow = own.filter((t) => less(t.width, c.traceWidth));
+    if (!narrow.length) continue;
+    // The longest piece: narrow tracks that meet end to end.
+    const groups: { points: Set<string>; length: number }[] = [];
+    for (const t of narrow) {
+      const points = new Set([t.ends[0], t.ends.at(-1)!].map((p) => `${t.layer} ${p[0].toFixed(3)} ${p[1].toFixed(3)}`));
+      const joined = groups.filter((g) => [...points].some((p) => g.points.has(p)));
+      const merged = { points: new Set([...points, ...joined.flatMap((g) => [...g.points])]), length: t.length + joined.reduce((n, g) => n + g.length, 0) };
+      groups.splice(0, groups.length, ...groups.filter((g) => !joined.includes(g)), merged);
+    }
+    const narrowest = Math.min(...narrow.map((t) => t.width));
+    const total = narrow.reduce((n, t) => n + t.length, 0);
+    const area = poured.get(net) ?? 0;
+    const inTracks = own.reduce((n, t) => n + t.length * t.width, 0);
+    const text = `${net}, class ${c.name} ${mm(c.traceWidth)}: down to ${mm(narrowest)}, ${total.toFixed(1)} of ${own.reduce((n, t) => n + t.length, 0).toFixed(1)} mm of its tracks too narrow, longest piece ${Math.max(...groups.map((g) => g.length)).toFixed(1)} mm`;
+    const s = signed.necks?.[net];
+    if (by(s) && !less(narrowest, s!.narrowest) && total <= s!.length + 0.05) notes.push(`${text}. ${s!.by}: ${s!.why}`);
+    else if (area > 2 * inTracks) open.push(`${text}. It runs mostly in copper areas, ${area.toFixed(0)} mm² against ${inTracks.toFixed(0)} mm² of tracks${unfilled.has(net) ? " (outlines, not all are filled in the file)" : ""}: the power check has to show that these tracks don't carry its current`);
+    else wrong.push(`${text}${s ? ". The signature doesn't cover that" : ""}`);
+  }
+  return { wrong, open, notes };
+};
+
 type Pair = { net: string; name: string; clearance: number; gap: number; tooClose: boolean; ids: [string, string] };
 /** The board's own head and rules without its parts and copper, plus two pairs of tracks per net: 0.02 mm too close and 0.02 mm far enough apart. */
-export const proofBoard = (loon: LoonRules, boardText: string): { text: string; pairs: Pair[] } => {
+export const proofBoards = (loon: LoonRules, boardText: string, group = GROUP): { text: string; pairs: Pair[] }[] => {
   const board = topLevel(boardText);
   const nets = netsOf(board);
   const loonClass = new Map(Object.entries(loon.netClassAssignments ?? {}).flatMap(([name, list]) => list.map((n) => [n, name] as const)));
   const plain = nets.filter((n) => !loonClass.has(n));
   const other = plain.find((n) => n === "GND") ?? plain[0];
-  if (!other) return { text: "", pairs: [] };
+  if (!other) return [];
   const codes = new Map(lists(board, "net").filter((n) => n.length === 3).map((n) => [n[2] as string, n[1] as string]));
   const id = (net: string) => codes.get(net) ?? JSON.stringify(net);
   // One net of the default class is enough. In the others every net counts, because each can be missing.
@@ -198,19 +271,26 @@ export const proofBoard = (loon: LoonRules, boardText: string): { text: string; 
     ...(loon.classRules ?? []).flatMap((c) => nets.filter((n) => loonClass.get(n) === c.name).map((net) => ({ net, name: c.name, clearance: c.clearance }))),
   ];
   const width = Math.max(0.2, loon.defaultRules.traceWidth);
-  const pairs: Pair[] = [];
-  const tracks: string[] = [];
-  for (const { net, name, clearance } of list) for (const tooClose of [true, false]) {
-    const y = 10 + pairs.length * 5;
-    const gap = clearance + (tooClose ? -0.02 : 0.02);
-    const ids = [0, 1].map((k) => `00000000-0000-4000-8000-${String(pairs.length * 2 + k).padStart(12, "0")}`) as [string, string];
-    [net, other].forEach((n, k) => {
-      const at = (y + k * (width + gap)).toFixed(4);
-      tracks.push(`(segment (start 10 ${at}) (end 20 ${at}) (width ${width}) (layer "F.Cu") (net ${id(n)}) (uuid "${ids[k]}"))`);
-    });
-    pairs.push({ net, name, clearance, gap, tooClose, ids });
+  const head = withoutCopper(boardText);
+  const boards: { text: string; pairs: Pair[] }[] = [];
+  for (let from = 0; from < list.length; from += group) boards.push(oneBoard(list.slice(from, from + group), from * 4));
+  return boards;
+
+  function oneBoard(part: typeof list, firstId: number) {
+    const pairs: Pair[] = [];
+    const tracks: string[] = [];
+    for (const { net, name, clearance } of part) for (const tooClose of [true, false]) {
+      const y = 10 + pairs.length * 5;
+      const gap = clearance + (tooClose ? -0.02 : 0.02);
+      const ids = [0, 1].map((k) => `00000000-0000-4000-8000-${String(firstId + pairs.length * 2 + k).padStart(12, "0")}`) as [string, string];
+      [net, other].forEach((n, k) => {
+        const at = (y + k * (width + gap)).toFixed(4);
+        tracks.push(`(segment (start 10 ${at}) (end 20 ${at}) (width ${width}) (layer "F.Cu") (net ${id(n)}) (uuid "${ids[k]}"))`);
+      });
+      pairs.push({ net, name, clearance, gap, tooClose, ids });
+    }
+    return { text: `${head}\n${tracks.join("\n")}\n)\n`, pairs };
   }
-  return { text: `${withoutCopper(boardText)}\n${tracks.join("\n")}\n)\n`, pairs };
 };
 
 /** Keeps the text of the head as it is: format, layers, setup, nets and classes. */
@@ -248,9 +328,9 @@ export const readBoard = (drc: Drc, signed: Signed = {}): { wrong: string[]; not
     counts[type] = n;
     if (!n) continue;
     const kinds = [...new Set(list.map((v) => (v.excluded ? "excluded" : v.severity)))].join(" and ");
-    const text = `${n >= CAP ? "at least " : ""}${n} ${type}${kinds ? ` (${kinds})` : ""}`;
+    const text = `${cutOff(n) ? "at least " : ""}${n} ${type}${kinds ? ` (${kinds})` : ""}`;
     const s = signed.found?.[type];
-    if (ZERO.includes(type) || n >= CAP || !by(s) || s!.count !== n) wrong.push(`on the board: ${text}${s && s.count !== n ? `, signed for ${s.count}` : ""}`);
+    if (ZERO.includes(type) || cutOff(n) || !by(s) || s!.count !== n) wrong.push(`on the board: ${text}${s && s.count !== n ? `, signed for ${s.count}` : ""}`);
     else notes.push(`on the board: ${text}, ${s!.by}: ${s!.why}`);
   }
   return { wrong, notes, counts };
@@ -282,13 +362,20 @@ const drc = (dir: string, name: string, extra: string[]) =>
 
 /** Tries the rules and runs the DRC of the whole board, both on scratch copies in a folder of their own. */
 const inKicad = async (loon: LoonRules, read: { f: string; text: string }[], signed: Signed) => {
-  const { text, pairs } = proofBoard(loon, read[0].text);
+  const boards = proofBoards(loon, read[0].text);
   const dir = mkdtempSync(join(tmpdir(), "rules-check-"));
   try {
-    for (const { f, text } of read) for (const name of ["proof", "board"]) writeFileSync(join(dir, `${name}${f.slice(f.lastIndexOf("."))}`), text);
-    if (pairs.length) writeFileSync(join(dir, "proof.kicad_pcb"), text);
-    const [proof, board] = await Promise.all([pairs.length ? drc(dir, "proof", []) : undefined, drc(dir, "board", ["--refill-zones"])]);
-    return { ...(proof ? readProof(pairs, proof) : { failed: ["no net to try the rules on"], proven: [] }), board: readBoard(board, signed) };
+    const names = boards.map((_, i) => `proof${i}`);
+    for (const { f, text } of read) for (const name of [...names, "board"]) writeFileSync(join(dir, `${name}${f.slice(f.lastIndexOf("."))}`), text);
+    boards.forEach(({ text }, i) => writeFileSync(join(dir, `${names[i]}.kicad_pcb`), text));
+    const whole = drc(dir, "board", ["--refill-zones"]);
+    whole.catch(() => {});
+    const proofs: Drc[] = [];
+    for (const name of names) proofs.push(await drc(dir, name, []));
+    const proof = proofs.length
+      ? readProof(boards.flatMap((b) => b.pairs), { kicad_version: proofs.find((p) => p.kicad_version !== KICAD)?.kicad_version ?? KICAD, violations: proofs.flatMap((p) => p.violations) })
+      : { failed: ["no net to try the rules on"], proven: [] };
+    return { ...proof, board: readBoard(await whole, signed) };
   } finally {
     rmSync(dir, { recursive: true });
   }
@@ -333,6 +420,10 @@ const main = async (argv: string[]) => {
   const v = json(named["--volts"]);
   const signed: Signed = json(named["--signed"]) ?? {};
   const r = compare(loon, read[0].text, JSON.parse(read[1].text), v?.nets, read[2]?.text, signed);
+  const w = widths(loon, read[0].text, signed);
+  r.wrong.push(...w.wrong);
+  r.open.push(...w.open);
+  r.notes.push(...w.notes);
   if (v && !v.by) r.open.push("the voltages are a draft, nobody has signed them");
   const kicad = flags.has("--kicad") ? await inKicad(loon, read, signed) : undefined;
   if (kicad) {

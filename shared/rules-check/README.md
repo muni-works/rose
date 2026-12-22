@@ -71,12 +71,18 @@ The same file as above signs what's left, by type and with its number. If the nu
 }
 ```
 
-Shorts, crossing tracks and open connections can't be signed, nor can a type at KiCad's limit of 199.
+Shorts, crossing tracks and open connections can't be signed, nor can a type with 199 or 499: KiCad stops listing there, so it means "at least". The boards for trying the rules stay below that, and every net has to show up by itself.
+
+## Track widths
+
+KiCad's DRC never reports a track that's narrower than its class. It only knows the smallest width of the whole board. So the check compares each net with its class itself: the narrowest track, how much of the net's tracks is too narrow, and the longest narrow piece.
+
+- **Too narrow is wrong.** A short neck at a pad can be signed, in the same file: `"necks": { "VIN": { "narrowest": 0.15, "length": 1.2, "by": "name", "why": "at U3 pin 4, carries 0.2 A" } }`. Narrower or longer than that, and the signature is void.
+- **A net with more than twice as much copper in areas as in tracks is open instead.** The power check then has to show that the narrow tracks don't carry its current. It uses the areas as filled in the file, or their outlines if they aren't filled there.
 
 ## What it can't see
 
 - Whether a signed reason is right.
 - Silkscreen, courtyards and library differences. It doesn't count those.
 - Inner layers in the proof: the tracks are on the top layer.
-- Track widths of a class. KiCad only checks the smallest width of the whole board, so the power check has to measure the rest.
 - Nets below 30 V. Bare leads need 0.25 mm from 16 V on in the same table.
