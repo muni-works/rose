@@ -262,12 +262,12 @@ Drawn, not tested. Numbers from `neck_mini_ring.mjs`, strengths are typical valu
   - **In a 2 m/s knock the ball still reaches that hard part,** after 4.3 mm. The bands have taken 1.3 J by then, so up to 2 J can go into the hard edge and crack it. To stop the head alone, the bands would need 9 mm. The head stays on either way. **So the hard edge becomes its own replaceable ring,** pinned to rose's neck plate instead of being part of the chest shell (rose agreed, not drawn).
   - After such a knock, coil and strips have to be checked too.
 - A straight pull breaks it at about 430 N, so lifting the robot by the head slowly (177 N) doesn't.
-- **A broken bolt switches both supplies off:** a thin wire of the SEAT loop runs across the joint and tears, like the pro's tear wire. nerv's firmware will also refuse to start until somebody confirms the repair; that isn't written yet. The wire isn't drawn. Nor are the two short pins that keep the foot from turning and sliding.
-- **Required for the drawing** (coordinator, nerv; none of it drawn yet). nerv needs up to 3.3 ms from an open SEAT to the switch-off signal (planned, so short contact breaks don't end a walk), and counts on these:
-  - about 20 mm of slack in the wires from the chuk to the lower board
-  - the thin SEAT wire across the joint tears before any 48 V wire, within the first 8 mm. The 48 V then has the 12 mm it needs at 3 m/s, 2 of them for tolerances (guess)
-  - in the lock one SEAT pin beside the 48 V pins and one opposite, so SEAT opens first whichever way the plates tip. By calculation there's room at r 12.5, 126° (angles as in `neck_pins.loon`), with the other at 300°. SEAT is then ahead by only about 0.4 to 0.8 ms at 1 m/s, so plates torn apart still make an arc
-  - the two pins of each pole at different depths, 0.9 and 1.4 mm (nogn)
+- **A broken bolt switches both supplies off:** a thin wire of the SEAT loop runs across the joint and tears, like the pro's tear wire. nerv's firmware will also refuse to start until somebody confirms the repair; that isn't written yet. Still not drawn: the two short pins that keep the foot from turning and sliding.
+- **Required for the drawing** (coordinator, nerv). nerv needs up to 3.3 ms from an open SEAT to the switch-off signal (planned, so short contact breaks don't end a walk), and counts on these:
+  - about 20 mm of slack in the wires from the chuk to the lower board. **Drawn as the room they need, 19.3 mm by calculation** (`neck_mini_contacts.mjs order`): up to 16 wires, 1.5 thick, go out and back once behind the foot at -y. That room stays free over the whole nod. The single wires aren't drawn
+  - the SEAT wires across the joint tear before any 48 V wire, within the first 8 mm. The 48 V then has the 12 mm it needs at 3 m/s, 2 of them for tolerances (guess). **Drawn:** SEAT1 on the foot's +x side and SEAT2 on its -x side, each straight across with 2.5 mm free, so whichever way the foot tips, one is pulled. When it has only tipped 3° and rests on the chest's edge, that's 0.76 mm at worst, 30 % of the free length. **Soft copper might just stretch that far, so it has to be hard wire or have a notch, and needs a test.** If the head comes off, both tear long before 8 mm
+  - in the lock one SEAT pin beside the 48 V pins and one opposite, so SEAT opens first whichever way the plates tip. **Drawn** (`mini_contacts.loon`): SEAT1 at r 12.5, 126°, SEAT2 at r 21.5, 300°. SEAT comes before a whole 48 V pole in every direction, but only by about 0.4 to 0.85 ms at 1 m/s, so plates torn apart still make an arc
+  - the two pins of each pole at different depths, 0.9 and 1.4 mm (nogn). Drawn
   - power doubled in two strips and SEAT wires that tear by travel, for coil and ball: see the wires' part above
 - **If the head is torn off with the power on, an arc at the lock or the bolt stays at least 45 mm from the head's nearest gas opening or cell** (agreed with skul, calculated). The nearest wires above the bolt are 49 mm from the hole in the head's base at worst, the lock's contacts 70. **This only holds if:**
   - the head's cell tunnel is tight and no gas opening points down or at that hole (skul, hart)
@@ -288,7 +288,14 @@ A plan. Only the latch and its lever are drawn (`mini_lock.loon`). Without tools
   - Normally the lever's tooth holds the lock against that.
   - With the button stuck, SEAT is open and the motors have no power.
   - If that fails too, SEAT opens a second time once the lock has turned a few degrees. The head's swing is then too weak to turn it the rest: about 0.2 J at 6 rad/s against 0.7 J of friction over 40° (estimate).
-  - **Still open:** the mini's SEAT pads aren't drawn, so this second opening doesn't count yet. On the pro it's 5.4° of 45.
+  - **The mini's pads are drawn now:** SEAT opens after 2.6 to 5.0° of the 45, the first 48 V pin after 12.0. So at least 7° lie between, 15 ms for a fast hand (450°/s, estimate). By calculation; nothing measured.
+
+**The lock's contacts, as drawn** (`mini_contacts.loon`, checked by `neck_mini_contacts.mjs`)
+- Same pins as the pro, 4 + 4 for power and 8 for signals. No clashes from locked to 45° and lifted off. The pins themselves are drawn seated in every position.
+- **GND moved to 72° and 86°, EN to 94°.** At the pro's 70° the pin's hole would have cut into the bore of the lever's spring.
+- **All contacts on the head's side sit on one round board, 1.6 thick.** It leads them to one window at -y, where the wires come out. The board's tracks aren't laid out; eight of them carry power.
+- **Strength of the head's half** with board, window and bolt hole, at 6.7 N·m: 105 MPa at the highest, in the sharp corner at the end of one lug, 0.011 mm of give (`neck_mini_plate.mjs`, six directions, 0.5 mm, linear). Aluminium 7075 yields near 500. The value in a sharp corner depends on the grid, and wear and fatigue aren't in it.
+- **Not drawn:** what holds the insulating blocks and the boards, the screws to the chest, the wires on the chest's side.
 - **Latch and lever, drawn:** `neck_mini_lock.mjs` moves them through 14 positions without a clash (0.1 mm grid), and in four more it checks that the tooth really blocks: 1° either way at rest, and still when it's 1.0 and 1.6 mm out. It lets go at about 1.8, the lever stops at 2.4.
   - Steel tooth, 6 × 3.5 mm, slides straight out in a solid block between two claws. It goes into the round wall of the head's half, not into a lug, where no lug ever passes. So the wall is smooth for the whole 45°, and the block takes the load instead of the lever.
   - At 15 N·m on the latch the tooth sees about 670 N and 83 MPa, the notch wall 96 MPa. At 30 N·m twice that.

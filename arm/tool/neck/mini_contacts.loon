@@ -1,0 +1,47 @@
+;; Mini neck: the contacts in the lock, both halves. SKETCH, DO NOT MAKE. Goes on top of mini_lock.loon (same frame, same moves); neck_mini_contacts.mjs puts the two together and checks them.
+;; Pins as on the pro (neck_pins.loon), with these changes:
+;; - GND at 72 and 86 instead of 70 and 84, EN at 94 instead of 90: at 70 the pin's hole would break into the bore of the lever's spring
+;; - SEAT1 at r 12.5, 126 deg, beside the 48 V pins, SEAT2 opposite. So SEAT opens first whichever way the halves tip
+;; - the two pins of each pole sit at different depths, 0.9 and 1.4 mm of travel left when seated (nogn)
+;; - all contacts of the head's half are on one round board, which also leads them to the wires' window at the head's -y side
+[let pin-at [fn [a r z s] [rotate 0 0 a [translate r 0 z s]]]]
+[let HOT 2.243]  [let NEAR 0.243]  [let FAR -0.257]
+[let at-gnd [fn [s] [union [pin-at 72.0 18.5 NEAR s] [pin-at 86.0 18.5 FAR s]]]]
+[let at-hot [fn [s] [union [pin-at 140.0 18.5 [+ HOT NEAR] s] [pin-at 154.0 18.5 [+ HOT FAR] s]]]]
+[let at-mgnd [fn [s] [union [pin-at 67.0 12.0 NEAR s] [pin-at 337.0 12.0 FAR s]]]]
+[let at-mhot [fn [s] [union [pin-at 157.0 12.0 [+ HOT NEAR] s] [pin-at 247.0 12.0 [+ HOT FAR] s]]]]
+[let at-power [fn [s] [union [union [at-gnd s] [at-hot s]] [union [at-mgnd s] [at-mhot s]]]]]
+[let at-seat [fn [z s] [union [pin-at 126.0 12.5 z s] [pin-at 300.0 21.5 z s]]]]
+[let at-signal [fn [z s] [union [union [at-seat z s] [pin-at 94.0 21.5 z s]] [union [union [pin-at 210.0 18.5 z s] [pin-at 210.0 21.5 z s]] [union [pin-at 330.0 18.5 z s] [union [pin-at 270.0 18.5 z s] [pin-at 270.0 21.5 z s]]]]]]]
+;; Pins seated. 0853: tip, barrel, flange, tail. The tip stays on its pad, so only the body moves with the depth
+[let body0853 [union [translate 0 0 -4.95 [cylinder 1.207 4.4]] [union [translate 0 0 -0.68 [cylinder 1.588 0.76]] [translate 0 0 0.0 [cylinder 1.105 2.37]]]]]
+;; Tips end 0.01 above the 48 V pads, so touching doesn't count as a clash
+[let tips [union [union [pin-at 72.0 18.5 -6.05 [cylinder 0.635 1.5]] [pin-at 86.0 18.5 -6.05 [cylinder 0.635 1.0]]] [union [union [pin-at 67.0 12.0 -6.05 [cylinder 0.635 1.5]] [pin-at 337.0 12.0 -6.05 [cylinder 0.635 1.0]]]
+  [union [union [pin-at 140.0 18.5 -3.79 [cylinder 0.635 1.5]] [pin-at 154.0 18.5 -3.79 [cylinder 0.635 1.0]]] [union [pin-at 157.0 12.0 -3.79 [cylinder 0.635 1.5]] [pin-at 247.0 12.0 -3.79 [cylinder 0.635 1.0]]]]]]]
+[let power-pins [union [at-power body0853] tips]]
+[let signal-pins [at-signal 0.0 [union [translate 0 0 -6.05 [cylinder 0.533 1.2]] [union [translate 0 0 -5.21 [cylinder 0.75 2.08]] [translate 0 0 -3.2 [cylinder 0.216 1.8]]]]]]
+;; ---- insulating blocks in the chest's half: one per pole and place, with grooves for the raised 48 V pads
+[let pin-hole [translate 0 0 -9.0 [cylinder 1.35 12.0]]]
+[let flange-hole [translate 0 0 -0.78 [cylinder 1.7 9.0]]]
+[let holes [at-power [union pin-hole flange-hole]]]
+[let gnd-room [union [at-gnd [translate 0 0 -8.0 [cylinder 2.2 12.0]]] [at-mgnd [translate 0 0 -8.0 [cylinder 2.2 12.0]]]]]
+[let hot-room [union [wedge 15.6 21.4 -7.0 8.0 121.0 204.0] [union [wedge 9.2 14.9 -7.0 8.0 139.0 207.5] [wedge 9.2 14.9 -7.0 8.0 229.0 297.5]]]]
+[let groove [union [wedge 16.9 20.1 -8.0 4.8 124.0 202.5] [union [wedge 10.4 13.6 -8.0 4.8 141.0 205.5] [wedge 10.4 13.6 -8.0 4.8 231.0 295.5]]]]
+[let blocks [difference holes [difference groove [intersection [union [translate 0 0 -6.0 [cylinder 30.0 6.0]] [at-power [translate 0 0 -3.0 [cylinder 2.2 3.0]]]] [union gnd-room hot-room]]]]]
+;; Pockets in the back for the signal pins' boards
+[let pocket [union [wedge 15.5 24.8 -3.13 4.13 90.5 119.0] [union [wedge 15.5 24.8 -3.13 4.13 205.0 345.0] [wedge 10.6 14.9 -3.13 4.13 117.0 135.0]]]]
+[let spigot-room [translate 0 0 -7.0 [cylinder 8.02 2.5]]]
+[let chest-half [difference [at-signal -9.0 [cylinder 1.2 8.0]] [difference pocket [difference spigot-room [difference hot-room [difference gnd-room body]]]]]]
+[let sig-boards [difference [at-signal -4.0 [cylinder 0.25 3.0]] [difference [pin-at 86.0 18.5 -4.0 [cylinder 2.4 3.0]] [union [wedge 15.8 24.5 -3.13 0.8 91.0 118.5] [union [wedge 15.8 24.5 -3.13 0.8 206.0 344.0] [wedge 10.9 14.6 -3.13 0.8 118.5 134.0]]]]]]
+;; ---- head's half. Raised 48 V pads (gold on an insulating ridge) stand on the round board
+[let moves [fn [s] [translate 0 0 [- 0.0 LIFT] [rotate 0 0 TURN s]]]]
+[let ears-of [fn [r a] [union [wedge 20.0 r -7.65 1.6 [- 94.0 a] [+ 94.0 a]] [union [wedge 20.0 r -7.65 1.6 [- 210.0 a] [+ 210.0 a]] [union [wedge 20.0 r -7.65 1.6 [- 270.0 a] [+ 270.0 a]] [wedge 20.0 r -7.65 1.6 [- 298.5 a] [+ 298.5 a]]]]]]]
+[let ridges [union [wedge 17.4 19.6 -6.05 2.25 125.0 156.0] [union [wedge 10.9 13.1 -6.05 2.25 142.0 159.0] [wedge 10.9 13.1 -6.05 2.25 232.0 249.0]]]]
+[let head-board [moves [union ridges [union [tube 8.2 20.3 -7.65 1.6] [ears-of 22.3 5.0]]]]]
+;; Window for the wires at the head's -y side (347.5 deg here), just outside the foot's pad and plate. Two small holes for the SEAT wires that tear, at the foot's +x and -x side
+[let window [rotate 0 0 347.5 [intersection [translate 0 0 -20.0 [cylinder 21.6 13.0]] [box 15.2 -12.0 -20.0 22.0 12.0 -7.0]]]]
+[let tear-holes [union [pin-at 257.5 15.6 -20.0 [cylinder 0.6 13.0]] [pin-at 77.5 15.6 -20.0 [cylinder 0.6 13.0]]]]
+[let board-room [union [tube 8.0 20.4 -7.65 3.0] [ears-of 22.4 5.4]]]
+[let spigot [translate 0 0 -6.5 [cylinder 7.95 1.9]]]
+[let bolt-hole [translate 0 0 -14.0 [cylinder 1.5 9.1]]]                      ; M3 thread for the break bolt, blind
+[let head-plate [difference [moves bolt-hole] [union [moves spigot] [difference [moves [union board-room [union window tear-holes]]] head-half]]]]

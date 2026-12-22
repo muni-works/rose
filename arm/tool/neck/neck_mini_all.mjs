@@ -10,7 +10,7 @@ import { treeSum } from './tree_sum.mjs'
 const { VCAD, CLASH, CAGE } = process.env, step = process.argv[2] || '0.25', dir = mkdtempSync(join(tmpdir(), 'miniall-')), here = dirname(fileURLToPath(import.meta.url))
 if (!VCAD || !CLASH || !CAGE) throw Error('set VCAD, CLASH and CAGE')
 const yaws = (process.argv[3] || '-66.4,-57,0,57,66.4').split(',').map(Number), src = f => readFileSync(join(here, f), 'utf8')
-const RING = ['motor', 'plug', 'bracket', 'screw_heads', 'bearing', 'linings', 'press_plate', 'wave_spring', 'cap', 'balance_spring', 'spring_pin', 'flex_back', 'flex_front', 'rim', 'chuk', 'break_bolt', 'low_board', 'top_board', 'rods', 'bands', 'ball', 'hard_ring', 'neck_plate', 'button_rod', 'stop_pin', 'head_base', process.env.COIL || 'coil_flex']
+const RING = ['motor', 'plug', 'bracket', 'screw_heads', 'bearing', 'linings', 'press_plate', 'wave_spring', 'cap', 'balance_spring', 'spring_pin', 'flex_back', 'flex_front', 'rim', 'chuk', 'break_bolt', 'low_board', 'wire_room', 'tear_wires', 'top_board', 'rods', 'bands', 'ball', 'hard_ring', 'neck_plate', 'button_rod', 'stop_pin', 'head_base', process.env.COIL || 'coil_flex']
 const STOP = ['post', 'yaw_motor', 'screws', 'keeper', 'guard', 'strip', 'slip_ring', 'dog', 'pad_a', 'pad_b']
 const asm = N => `\n[material "a" 0.5 0.5 0.5 0.1 0.5]\n[assembly #[${N.map(n => `[part "${n}" ${n.replaceAll('_', '-')} "a"]`).join('\n')}] #[${N.map(n => `[instance "${n}" "${n}" 0 0 0]`).join(' ')}] #[${N.slice(1).map(n => `[fixed-joint "${n}_m" "${N[0]}" 0 0 0 "${n}" 0 0 0]`).join(' ')}] "${N[0]}"]\n`
 const run = (c, a, ok = []) => new Promise((res, rej) => execFile(c, a, { maxBuffer: 1e8 }, (e, o, err) => e && !ok.includes(e.code) ? rej(Error((err || e.message).slice(-900))) : res(o)))

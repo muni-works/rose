@@ -58,7 +58,11 @@
 [let flex-back [rotate 0 0 180.0 [u-strip [- 72.0 [* 0.572 TILT]] [- 113.0 TILT] [- 42.5 TILT] -8.0]]]
 [let flex-front [u-strip [+ 73.0 [* 0.572 TILT]] [+ 95.0 TILT] [+ 42.5 TILT] -10.0]]
 ;; Lower board on the bracket's foot with a connector for each strip, reached from the side once the head is off
-[let low-board [union [box -14.2 -9.3 -34.45 14.2 9.3 -33.5] [union [box 9.5 -11.0 -34.45 14.2 9.0 -31.5] [box -14.2 -11.0 -34.45 -9.5 9.0 -31.5]]]]
+[let low-board [union [box -14.2 -9.3 -34.45 14.2 9.3 -33.5] [union [box 9.5 -11.0 -34.45 14.2 9.0 -31.5] [union [box -14.2 -11.0 -34.45 -9.5 9.0 -31.5] [difference [union [translate 15.6 0 -40.0 [cylinder 0.35 10.0]] [translate -15.6 0 -40.0 [cylinder 0.35 10.0]]] [union [box 14.0 -1.3 -34.45 16.4 1.3 -33.5] [box -16.4 -1.3 -34.45 -14.0 1.3 -33.5]]]]]]]   ; the two ears take the SEAT wires that tear
+;; Wires from the lock's contacts to the lower board: up to 16, 1.5 thick, in the room behind the foot at -y. Each goes out and back once, that's about 20 mm of slack, so none tears when the bolt breaks. They end in two rows of eight between the strips' connectors. Drawn as the whole room they may fill
+[let wire-room [union [box -14.0 -28.0 -36.9 14.0 -15.0 -31.6] [box -9.3 -15.1 -33.4 9.3 -4.0 -31.6]]]
+;; The two SEAT wires have no slack: one each at the foot's +x and -x side, straight from the chuk to an ear on the lower board. Whichever way the foot tips, one of them tears
+[let tear-wires [union [translate 15.6 0 -37.0 [cylinder 0.3 3.5]] [translate -15.6 0 -37.0 [cylinder 0.3 3.5]]]]
 ;; Catch: when the break pins under the foot give way, two soft stainless bands (1.4301, 4 x 0.25) over the motor hold it, and with it the head, to the chuk. They stretch and so take up the knock.
 ;; They go round the bracket, so the head stays on even if the bracket breaks. Each end is clamped to the chuk, not to the foot
 [let leg [fn [y0 y1] [union [translate 21.75 y0 -8.0 [rotate 0 9.0 0 [translate 0 0 -29.2 [cube 0.25 4.0 29.2]]]] [box 17.0 y0 -36.95 22.0 y1 -35.0]]]]
