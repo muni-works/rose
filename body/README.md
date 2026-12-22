@@ -5,6 +5,8 @@ language, on RobStride actuators, with the cortex head from [`../head`](../head)
 Joint layout follows the Booster K1; structure is router-cut 3.2 mm aluminium
 plates inside printed skins.
 
+**Do not lift the robot by its head.** The neck is made to come apart in a knock, so the body can drop. A lifting point on the torso isn't drawn yet. What happens at the neck is worked out in `arm/tool/neck/NECK-LAYOUT.md` (pull request #70).
+
 ## Sources
 
 The scripts form one flat Python package: run them from this folder.
