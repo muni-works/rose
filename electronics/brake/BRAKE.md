@@ -2,6 +2,8 @@
 
 **Circuit on paper. DO NOT MAKE. No layout before nerv, audit and multisim have signed it.** Nothing is measured, and multisim hasn't run it yet. Numbers come from `calc.ts` and `chatter.ts`. Requirements: nerv, `electronics/nerv/VALUES.md` "Regen".
 
+**OPEN RISK, not covered by anything planned: the brake is gone and the robot falls.** Joints can reach about 13 rad/s then, up to about 1.5 kW come back (calculated), the bus goes above the motors' 60 V in under 1 ms. The motors' own damping only covers up to about 8.5 rad/s. It takes two faults once both plugs and the changes are in, with today's single plug one open contact. **So: no free walking, and no run outside the overhead support, before all of it is built and tested** (coordinator, 2026-12-22). See "Brake gone and a stumble".
+
 The board turns what the motors push back into heat. It decides by itself from the bus voltage, without firmware, without the pack and without nerv.
 
 ```
@@ -348,7 +350,7 @@ For Cam's decision about free walking. Each one is a single part or contact.
 | Plus wire behind X, or the film near its plus end, touches ground during a fall | X dies, ports off. The robot is already falling |
 | Plus of J1 opens | **no braking at all.** Noticed after 50 ms, only once the firmware exists. To be designed out, see above. Until then a **remaining risk:** nerv reacts after about 70 ms and sits down slowly. At 1 rad/s all body motors together return at most 11 W. **Corrected 2026-12-22: the head takes none of that.** It hangs on `VIN_F`, the pack's side of nerv's ideal diode Q1, which blocks braking energy. Only nerv's own 5 W or so are left (idle motors don't count). **So at most 0.25 rad/s, with the head on or off** (at most 0.7 W with any torque, audit counts more carefully with 2.75 W), **accepted by audit 2026-12-22 for a slow, undisturbed sit,** see "Brake gone and a stumble". The earlier "54 W are enough" was wrong. A stumble or fall in those seconds isn't covered |
 | Ground of J1 opens | braking goes on through D2 and D3, for one event |
-| U20, U1 or D1 dead while walking | braking goes on, `BRK_OK` stops. nerv (planned, not programmed): limbs stay on, finish the step, no joint above about 1 rad/s, sit, then off. No new start until a person has checked, also if the signals come back (audit) |
+| U20, U1 or D1 dead while walking | braking goes on, `BRK_OK` stops. nerv (planned, not programmed): limbs stay on, finish the step, no joint above 0.25 rad/s (nerv can't be sure that the brake still works, was 1 rad/s), sit, then off. No new start until a person has checked, also if the signals come back (audit) |
 
 A dead decider, switch, choke or resistor costs one channel only, the other holds 1,000 W.
 
@@ -382,7 +384,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 ## Brake gone and a stumble: last resort (for the coordinator, 2026-12-22)
 
-On paper with nerv, nothing decided. Calculated (`selfbrake.ts`, motor data from rose's `regen.ts`), nothing measured.
+**Decided (coordinator, 2026-12-22): way 1 is the plan, way 4 only the fallback.** nerv hasn't agreed yet. Calculated (`selfbrake.ts`, motor data from rose's `regen.ts`), nothing measured.
 
 **What the motors do at 60 V.** The manuals only say that they report overvoltage at 60 V. What the bridge does then isn't stated (nerv). If it switches off, a motor returns nothing below its no-load speed (33 to 50 rad/s), so the bus stops rising. **nerv's 64 to 94 V are the range in which its clamp diodes hold (SMBJ58A), so they need energy that still comes.** Two sources: the time until the drives react (at 1000 W 60 V are reached after about 0.5 ms with this board's capacitors, after less than 0.1 ms with both plugs open), and what the windings still hold. With 0.05 to 0.2 J (guess) that gives 61 to 62 V with this board connected, 66 to 82 V without. So a short spike, not a lasting state, **if the drives really switch off.** The price: all joints go limp at once and the robot falls.
 
@@ -409,7 +411,11 @@ On paper with nerv, nothing decided. Calculated (`selfbrake.ts`, motor data from
 | **X or Y stuck off (channel dead)** | only at the self-test before the start. At a real braking once the firmware compares both channels |
 | **One plug contact open** | only at the test before the start or the next real braking |
 
-So two of them can stay hidden while walking. The way out is a short test pulse every few minutes while standing still with the motors on. That is forbidden until the board has been measured in the support.
+So two of them can stay hidden while walking. **Test pulses while standing with the motors on: yes in principle (coordinator),** with these bounds:
+
+- Only in the support until the board has been measured there.
+- A pulse right before each walk starts. Failed or missing: no walk, sit down.
+- A stated longest time a fault can stay hidden. *Proposed to nerv and audit: 5 minutes,* a choice, not calculated. So a pulse at least every 5 minutes while standing, and a walk ends after 5 minutes at the latest: stand, pulse, walk on. A real braking in which both channels and all contacts were seen good counts as well.
 
 **audit's conditions for no extra hardware (2026-12-22):**
 
@@ -420,7 +426,12 @@ So two of them can stay hidden while walking. The way out is a short test pulse 
 - Both separate plugs in the first version. With today's single plug audit doesn't accept it.
 - Bench, in the support: this board unplugged, sit at 0.25 rad/s, highest voltage on `VBUS48` recorded.
 
-**Recommendation: way 1, and bench tests** (what the drive does at 60 V and how fast, returned power at these dampings). Way 4 only if the bench shows that the windings don't take it. nerv's two 63 V fuses stay audit's question.
+**Way 1 only counts once (coordinator):**
+
+- nerv agrees
+- a bench test for each motor type shows (a) from which damping on nothing comes back, over speed and temperature, (b) what the drive really does at overvoltage and how fast, (c) how hot the winding gets over one full slow sit
+
+nerv keeps 6 cm2 free on paper for way 4 until the bench has decided. nerv's two 63 V fuses stay audit's question.
 
 ## Checklist: assembly and before every run
 
@@ -454,7 +465,8 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 
 - Both brake plugs at nerv fitted, as from the first build on, and their clips have passed the shaking test in the support (coordinator, 2026-12-22)
 - Cam's decision about the single failures that drop the robot, see the table above
-- A check of the plug contacts while standing with the motors on: today test pulses are forbidden then. Looked at again with audit once the board has been measured in the support (coordinator)
+- Test pulses while standing with the motors on, a pulse before every walk, and a longest hidden time for a fault (coordinator, 2026-12-22). Allowed outside the support only once the board has been measured in it
+- Way 1 (motors burn their own energy) shown on the bench for every motor type
 
 ## For the layout
 
