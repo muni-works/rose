@@ -316,10 +316,10 @@
 [EcadRules 0.09 0.09 0.40 0.20 0.30 0.25]
 
 ;; Net classes [name track clearance via-dia via-drill]. Pack current itself runs in the bars and pours
-;; below; PACK sets the width of any track the router adds on those nets. 0.20 mm clearance is above the
+;; below; PACK sets the width of any track the router adds on those nets. 0.18 mm clearance is above the
 ;; 0.13 mm IPC-2221 asks of coated conductors at 51-100 V. B_NEG is also logic ground (0.4 mm-pitch QFN
 ;; pads), so it cannot take the PACK width.
-[EcadClass "PACK"   0.50 0.20 0.60 0.30]
+[EcadClass "PACK"   0.50 0.18 0.60 0.30]
 [EcadClass "RETURN" 0.20 0.09 0.40 0.20]
 [EcadClass "KELVIN" 0.15 0.09 0.40 0.20]
 [map [fn [n] [EcadInClass n "PACK"]] #["B_FUSED" "FET_MID" "PACK_POS" "PACK_NEG" "PDSG_RES"]]
@@ -348,8 +348,16 @@
 [EcadPourRect "PACK_POS" "F.Cu"  68.60 49.20  76.60 52.60 112]   ; Q8 source fingers
 [EcadPourRect "PACK_POS" "F.Cu"  27.95 52.30  99.00 57.00 113]   ; P+ busbar land BB2
 [EcadPourRect "PACK_POS" "F.Cu"  90.50 48.00 109.50 59.50 114]   ; P+ lug J3, TVS D1, precharge R40
-[EcadPourRect "B_NEG"    "F.Cu"  90.50 24.00 109.50 32.75 115]   ; B- lug J5.1 to shunt R2/R3
-[EcadPourRect "PACK_NEG" "F.Cu"  90.50 37.25 109.50 46.00 116]   ; shunt R2/R3 to P- lug J5.2, TVS D1
+[EcadPourRect "B_NEG"    "F.Cu"  90.50 24.00 109.50 31.80 115]   ; B- lug J5.1 to shunt R2/R3
+[EcadPourRect "PACK_NEG" "F.Cu"  90.50 38.20 109.50 46.00 116]   ; shunt R2/R3 to P- lug J5.2, TVS D1
+;; Fingers onto the shunt force pads. The gaps at x 92.6 and 96.5 leave the sense pads a way out, so no
+;; sense track crosses a pack pour.
+[EcadPourRect "B_NEG"    "F.Cu"  90.50 31.00  92.20 32.75 122]
+[EcadPourRect "B_NEG"    "F.Cu"  93.00 31.00  96.10 32.75 123]
+[EcadPourRect "B_NEG"    "F.Cu"  96.90 31.00 109.50 32.75 124]
+[EcadPourRect "PACK_NEG" "F.Cu"  90.50 37.25  92.20 39.00 125]
+[EcadPourRect "PACK_NEG" "F.Cu"  93.00 37.25  96.10 39.00 126]
+[EcadPourRect "PACK_NEG" "F.Cu"  96.90 37.25 109.50 39.00 127]
 
 [EcadPourRect "PDSG_RES" "F.Cu"  83.95 41.10  86.20 51.90 117]   ; precharge Q9 source to R40: 2.25 mm of 1 oz, see DESIGN.md
 
@@ -370,6 +378,12 @@
 [EcadVia 60.25 6.35 0.40 0.20 "AFE_SRP"]
 [EcadTrace 59.25 7.84 59.25 6.35 0.20 "F.Cu" "AFE_SRN"]
 [EcadVia 59.25 6.35 0.40 0.20 "AFE_SRN"]
+
+;; Shunt sense escapes: straight out of each sense pad between the pour fingers, to clear of the force pads.
+[EcadTrace 92.60 32.45 92.60 33.30 0.15 "F.Cu" "SH2_P"]
+[EcadTrace 96.50 32.45 96.50 33.30 0.15 "F.Cu" "SH3_P"]
+[EcadTrace 92.60 37.55 92.60 36.70 0.15 "F.Cu" "SH2_N"]
+[EcadTrace 96.50 37.55 96.50 36.70 0.15 "F.Cu" "SH3_N"]
 
 ;; PACK / LD sense feed (R24 R25 beside U1) to P+: the router aims at the nearest P+ pad,
 ;; which sits inside a keepout, so this one is laid by hand - In2 diagonal east of the FET

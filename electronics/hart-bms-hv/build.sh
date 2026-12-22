@@ -3,7 +3,7 @@
 #   ./build.sh                      loon -> KiCad schematic via vcad
 #   ./build.sh check [board] [net]  hart DRC (tools/drc_check.rs), always compiled from this source
 #   ./build.sh power [board]        resistance and worst neck of the pack-current paths (tools/power_path.rs)
-#   ./build.sh fill [board]         filled area and pieces of every pour, filled by KiCad 10.0.9 on a scratch copy
+#   ./build.sh fill [board]         KiCad 10.0.9 DRC with zones filled, on a scratch copy; fails on any unexplained finding or broken pack pour
 #   ./build.sh route                autoroute, then check + fill + power; installs the board only if all three pass
 # `check` is the one supported way to run the checker: do not copy or reuse /tmp/drc_check*.
 set -e
@@ -28,7 +28,8 @@ fill() {
   f=$(mktemp -d); cp "$1" "$f/b.kicad_pcb"; cp "${1%.kicad_pcb}.kicad_pro" "$f/b.kicad_pro" 2>/dev/null || true; chmod -R a+rwX "$f"
   docker run --rm -v "$f:/w" kicad/kicad:10.0.9 kicad-cli pcb drc --refill-zones --save-board --severity-all --format json -o /w/drc.json /w/b.kicad_pcb
   echo "KiCad 10 report: $f/drc.json"
-  run_tool pour_fill "$f/b.kicad_pcb"
+  jq -r '(.violations[], (.unconnected_items[] | .type = "unconnected_items")) | [.type, .description, (.items[] | .uuid, "\(.description) @\(.pos.x),\(.pos.y)")] | @tsv' "$f/drc.json" > "$f/drc.tsv"
+  run_tool pour_fill "$f/b.kicad_pcb" "$f/drc.tsv"
 }
 
 if [ "$1" = check ] || [ "$1" = power ] || [ "$1" = fill ]; then

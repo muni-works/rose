@@ -363,6 +363,11 @@ fn main() {
     let gnd_name = args.get(2).map(|s| s.as_str()).unwrap_or("B_NEG");
     // A board without that net has no plane to skip.
     let gnd_net = name_to_net.get(gnd_name).copied().unwrap_or(usize::MAX);
+    // KiCad 10 writes nets by name only; this parser would read them all as net 0 and find nothing.
+    if !pads.iter().any(|p| p.net != 0) {
+        eprintln!("drc_check: no pad has a net number. Boards saved by KiCad 10 are not supported: check the board vcad wrote.");
+        std::process::exit(2);
+    }
     println!("Parsed: {} pads, {} segs, {} vias, {} zones", pads.len(), segs.len(), vias.len(), zones.len());
     let n_micro = vias.iter().filter(|v| v.micro).count();
     if n_micro > 0 {
@@ -690,13 +695,12 @@ fn main() {
         }
     }
 
-    // Pad-to-pad clearance between different nets on a shared copper layer (pads of one
-    // footprint are the footprint author's call and are skipped).
+    // Pad-to-pad clearance between different nets on a shared copper layer, within one footprint too.
     let mut pad_pad_err = 0usize;
     for i in 0..pads.len() {
         for j in (i + 1)..pads.len() {
             let (a, b) = (&pads[i], &pads[j]);
-            if a.fp == b.fp || a.net == b.net || !(0..4).any(|k| a.layers[k] && b.layers[k]) { continue; }
+            if a.net == b.net || !(0..4).any(|k| a.layers[k] && b.layers[k]) { continue; }
             if (a.x - b.x).abs() > a.hx + b.hx + 1.0 || (a.y - b.y).abs() > a.hy + b.hy + 1.0 { continue; }
             let gap = pad_pad_dist(a, b);
             if gap <= 0.0 { shorts += 1; println!("  [SHORT pad-pad] {} vs {} at ({:.2},{:.2})", net_names.get(&a.net).map(|s| s.as_str()).unwrap_or("?"), net_names.get(&b.net).map(|s| s.as_str()).unwrap_or("?"), a.x, a.y); }

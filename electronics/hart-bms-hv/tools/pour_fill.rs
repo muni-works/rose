@@ -1,5 +1,9 @@
-// Filled copper per hand-written pour, from a board KiCad 10 has filled (./build.sh fill [board]).
-//   pour_fill filled.kicad_pcb
+// Gate on a board KiCad 10 has filled and checked (./build.sh fill [board]).
+//   pour_fill filled.kicad_pcb [drc.tsv]
+// drc.tsv: one KiCad finding per line, "type, description, then uuid and text of each item". Any finding
+// fails unless it is in WARN, or is a pack net's own track or via inside that net's own pour: the KO1
+// keepouts cover the pack pours and KiCad cannot exempt the net that owns one.
+//
 // Per net and layer: area of the outlines, area KiCad filled, and the number of separate pieces.
 // Fails if a pack pour (priority >= 100, see hart_bms_hv.loon) is in more than one piece or lost more
 // than 15 % of its outline, if a router pour outranks one, or if two nets' pours tie on a layer.
@@ -44,6 +48,8 @@ fn paint(p: &[(f64, f64)], m: &mut [bool]) {
     }
 }
 
+const WARN: [&str; 9] = ["lib_footprint_issues", "lib_footprint_mismatch", "silk_overlap", "silk_over_copper", "silk_edge_clearance", "text_thickness", "courtyards_overlap", "track_dangling", "via_dangling"];
+
 struct Z { net: String, layer: String, prio: u32, out: Vec<bool>, fill: Vec<bool> }
 
 fn main() {
@@ -57,6 +63,36 @@ fn main() {
         Z { net: nets.get(id).unwrap_or(&id).to_string(), layer: z.get("layer").map_or("", |l| l.s(1)).into(), prio: z.get("priority").and_then(|p| p.s(1).parse().ok()).unwrap_or(0), out, fill }
     }).collect();
     let mut bad = 0;
+    if let Some(tsv) = std::env::args().nth(2) {
+        // uuid -> (net, layers, points along it)
+        let mut copper: BTreeMap<&str, (String, Vec<&str>, Vec<(f64, f64)>)> = BTreeMap::new();
+        let xy = |e: &S, t: &str| e.get(t).map_or((-1.0, -1.0), |p| (p.s(1).parse().unwrap_or(-1.0), p.s(2).parse().unwrap_or(-1.0)));
+        for e in root.l().iter().filter(|e| e.tag() == "segment" || e.tag() == "via") {
+            let id = e.get("net").map_or("", |n| n.s(1));
+            let net = nets.get(id).unwrap_or(&id).to_string();
+            let (a, b) = if e.tag() == "via" { (xy(e, "at"), xy(e, "at")) } else { (xy(e, "start"), xy(e, "end")) };
+            let layers = if e.tag() == "via" { vec!["F.Cu", "B.Cu"] } else { vec![e.get("layer").map_or("", |l| l.s(1))] };
+            let pts = (0..=50).map(|k| { let t = k as f64 / 50.0; (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t) }).collect();
+            copper.insert(e.get("uuid").map_or("", |u| u.s(1)), (net, layers, pts));
+        }
+        // Every point is in the net's own pack pour, and in no other net's, on a layer it touches.
+        let own = |uuid: &str| copper.get(uuid).map_or(false, |(net, layers, pts)| pts.iter().all(|&(x, y)| {
+            let i = (y / H) as usize * W + (x / H) as usize;
+            let on = |z: &&Z| layers.contains(&z.layer.as_str()) && z.prio >= 100 && z.out[i];
+            zones.iter().filter(on).any(|z| z.net == *net) && !zones.iter().filter(on).any(|z| z.net != *net)
+        }));
+        let (mut count, mut owned): (BTreeMap<String, usize>, BTreeMap<String, usize>) = Default::default();
+        for l in std::fs::read_to_string(&tsv).expect("read drc.tsv").lines() {
+            let c: Vec<&str> = l.split('\t').collect();
+            *count.entry(c[0].into()).or_default() += 1;
+            if c[0] == "items_not_allowed" && own(c[2]) { *owned.entry(copper[c[2]].0.clone()).or_default() += 1; continue; }
+            if WARN.contains(&c[0]) { if !c[0].starts_with("lib_") && !c[0].starts_with("silk") { println!("warn {}", l.replace('\t', " | ")); } continue; }
+            println!("FAIL {}", l.replace('\t', " | "));
+            bad += 1;
+        }
+        println!("KiCad findings by type: {:?}", count);
+        println!("  items_not_allowed that are a net's own copper in its own pour: {:?}", owned);
+    }
     for (i, a) in zones.iter().enumerate() { for b in &zones[i + 1..] {
         if a.layer == b.layer && a.net != b.net && a.prio == b.prio {
             let mm2 = a.out.iter().zip(&b.out).filter(|(p, q)| **p && **q).count() as f64 * H * H;

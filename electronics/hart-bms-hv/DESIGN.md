@@ -26,7 +26,7 @@ Target: one `110 x 66 mm` 4-layer PCB with soldered busbars serving both high-vo
 - **Muni §5 Dynamic Regen / Charge-Limit Contract:** `hart-bms-hv` broadcasts `max_charge_current_a` and `max_discharge_current_a` over isolated CAN at 20 Hz, every 50 ms (`0 A` regen when max cell >= 4.18 V or pack temp outside `-20..55 C`). `nerv` enforces the motor torque/regen limit on `torc` and enables its active brake-chopper resistor when regen exceeds the advertised charge limit. 20 Hz is locked (Cam, 2026-12-22): torc treats the relayed limit as stale after 100 ms, so one lost frame is tolerated. `battery/BMS.md` §5–6 now match.
 
 ## Stackup & thermal target (`110 x 66 mm`)
-- **4-layer FR-4 (1.6 mm), 1 oz outer (`F.Cu` / `B.Cu`), 2 oz inner (`In1.Cu` / `In2.Cu`), plus two soldered 2 × 4 mm tinned C110 busbars** (`BB1` on `B_FUSED`, `BB2` on `PACK_POS`). `In1.Cu` is the solid `B_NEG` plane; `In2.Cu` is signal.
+- **4-layer FR-4 (1.6 mm), 1 oz outer (`F.Cu` / `B.Cu`), 2 oz inner (`In1.Cu` / `In2.Cu`), plus four 2 mm tinned C110 busbars** (`BB1` B+, `BB2` P+, `BB3` B−, `BB4` P−). The copper weights are in the loon (`FAB1` note), because KiCad export carries no stackup. `In1.Cu` is the solid `B_NEG` plane; `In2.Cu` is signal.
 - Bottom-side thermal pad window under `Q1..Q8` (`IPT015N10N5` TOLL) coupling via `1.0 mm` `6 W/mK` gap pad to the aluminum baseplate / heat spreader in `pack-pro` / `pack-max`. The window is a solid `FET_MID` `B.Cu` pour tied to the `F.Cu` drain pour by 110 through vias in the gaps between FET columns.
 
 ## High-current copper: soldered busbars (decided 2026-12-22)
@@ -45,29 +45,58 @@ Picked soldered busbars over thick-copper pours.
 
 Per rail (`B_FUSED` and `PACK_POS` each). A bar carries 48× the section of a 1 oz spine, costs about $1 a pair cut and tinned, and reflows on an open-mask land (or is hand-soldered after reflow).
 
-**Solved on the filled copper (2026-12-22, `./build.sh power`).** The table above is per 40 mm of spine. These are the real paths, lug to lug, copper only (20 °C):
+**Solved lug to lug (2026-12-22, `./build.sh power`).** The table above is per 40 mm of spine. These are the whole paths, copper at 80 °C, solder joints half voided, no solder under the lug eyes, 0.2 mm mesh. "Before" is the first version, with two bars that stopped short of the lugs and no return bars.
 
-| `max` path | copper R | loss at 100 A / 250 A | worst neck (1 oz F.Cu) | A/mm² at 100 A / 250 A |
+| path | R before → after | loss after, cont / peak | rise bound before → after, cont (peak) | worst neck after (1 oz F.Cu) |
 |---|---|---|---|---|
-| `B_FUSED` (B+ lug → bar → CHG FETs) | 0.208 mΩ | 2.1 / 13.0 W | **4.8 mm**, the 1 mm gap between lug `J1` and `BB1` | 595 / 1488 |
-| `FET_MID` | 0.009 mΩ | 0.1 / 0.6 W | 49 mm | 58 / 145 |
-| `PACK_POS` (DSG FETs → bar → P+ lug) | 0.150 mΩ | 1.5 / 9.4 W | 11.4 mm, bar end to lug `J3` | 251 / 627 |
-| `B_NEG` (B− lug → shunts) | 0.204 mΩ | 2.0 / 12.8 W | **9.2 mm**, at lug `J5.1` | 311 / 776 |
-| `PACK_NEG` (shunts → P− lug) | 0.200 mΩ | 2.0 / 12.5 W | **9.4 mm**, at lug `J5.2` | 304 / 760 |
+| **`max`, 100 / 250 A** | | | | |
+| `B_FUSED` | 0.263 → 0.079 mΩ | 0.79 / 4.9 W | 12.2 (76) → 1.5 (9.1) K | 32 mm |
+| `FET_MID` | 0.012 → 0.011 mΩ | 0.11 / 0.7 W | 0.1 (0.5) → 0.1 (0.4) K | 64 mm |
+| `PACK_POS` | 0.189 → 0.105 mΩ | 1.05 / 6.6 W | 6.6 (41) → 2.4 (14.8) K | 32 mm |
+| `B_NEG` | 0.277 → 0.072 mΩ | 0.72 / 4.5 W | 15 (94) → 0.9 (5.4) K | 7.2 mm at the shunts |
+| `PACK_NEG` | 0.271 → 0.073 mΩ | 0.73 / 4.5 W | 14.4 (90) → 0.9 (5.5) K | 7.6 mm at the shunts |
+| **`pro`, 60 / 150 A** | | | | |
+| `B_FUSED` | 0.258 → 0.074 mΩ | 0.27 / 1.7 W | 3.9 (24) → 0.4 (2.3) K | 16 mm |
+| `FET_MID` | 0.022 → 0.022 mΩ | 0.08 / 0.5 W | under 1 K | 36 mm |
+| `PACK_POS` | 0.248 → 0.165 mΩ | 0.59 / 3.7 W | 3.6 (22) → 1.6 (10.2) K | 16 mm |
+| `B_NEG` | 0.586 → 0.132 mΩ | 0.48 / 3.0 W | 19 (118) → 1.0 (6.0) K | 4.0 mm at the shunt |
+| `PACK_NEG` | 0.570 → 0.133 mΩ | 0.48 / 3.0 W | 18 (111) → 1.0 (6.1) K | 4.4 mm at the shunt |
 
-The B−/P− return has no busbar and no vias to a second layer: all of it runs on 1 oz `F.Cu`. IPC-2221 asks for about 113 mm of 1 oz at 100 A for a 20 K rise, so the B+ lug gap and both return pours are under-sized. No net class sets a power width; the only class is Default, 0.09 mm. Solved on a 0.2 mm mesh; a 0.1 mm mesh moves the rail and return resistances by 6 % or less (`FET_MID` by 13 %) and the necks by about 1 %.
+- **Pass limit:** the hottest copper on a net at most 10 K (continuous) or 20 K (peak, as if it lasted for ever) above its terminals. The rise is Kohlrausch's bound, ΔT = V² / (8ρκ). The 10 and 20 K figures are our choice, not from a standard. Before the change every net but `FET_MID` failed; now all pass, also with 10 % solder.
+- **The limit is only for copper between terminals.** It says nothing about how hot the lugs, FETs and shunts get, and leaves out ring-terminal contact resistance. Not thermally tested.
+- **The shunt necks are still 1 oz.** The ~0.5 mm between bar edge and shunt pad runs at 380-430 A/mm² continuous and 920-1070 peak. A long trace like that would fail IPC-2221 (about 113 mm of 1 oz at 100 A for 20 K); this one passes only because it is so short that its heat goes into the bar and the shunt terminal.
+- **Shunt sharing on `max`:** `R2` / `R3` carry 49 / 51 % (was 44 / 56 %). All pack current goes through them: `B_NEG` and `PACK_NEG` meet nowhere else.
+- **Spacing, bare metal at 50.4 V:** smallest is 0.73 mm (`BB2` to `R40`), against 0.6 mm in IPC-2221 table 6-1 (51-100 V, external, uncoated). B− to P− lug rings are 2.0 mm apart with 10 mm rings.
+
+**Bars** (sizes, material and plating are in the loon part values; cut profiles are the footprints' F.Fab):
+
+| bar | net | overall length | profile |
+|---|---|---|---|
+| `BB1` / `BB2` | B+ / P+ | 70 / 80.5 mm | 2 × 4 mm strip, one M5 eye (OD 10, ID 5.3) |
+| `BB3` / `BB4` | B− / P− | 18.1 mm each | 2 × 5 mm / 2 × 4 mm strip, one M5 eye |
+
+The eye sits on the lug pad and is clamped by the ring terminal. Nothing is soldered under it, because solder creeps under a clamped joint. The strips sit on open-mask lands with paste, so they can be reflowed or hand-soldered. Moving the lugs changes the bar lengths and footprints.
+
+**Lug stack:** about 9 mm above the board (bar 2, ring about 1.2, washers, screw head). With the 1.6 mm board and 1 mm gap pad that is about 11.6 mm, more than the 11 mm BMS pocket in `pack-pro`. A nut (2.7-4 mm) does not fit in the 1 mm under the board. Suggested torque is 3 ± 0.5 Nm with a spring washer (calculated, untested). The case is PC/ABS, so bars and lugs can't short to it; the aluminium spreader could, so keep it under `Q1..Q8` only (`FAB2` note).
+
+**Ring terminals must be 10 mm OD or smaller.** Common 10-16 mm² M5 rings are 12 mm, the same as the B− / P− lug pitch. Two of those would touch and **bypass the shunts**, so the BMS would read no current.
+
+**Precharge path** (`Q9` → `R40`): peak 50.4 V / 33 Ω = 1.53 A. It is now a 2.25 mm pour instead of a 0.09 mm track. Worst case is precharging into a short until the AFE's timeout, at most 2.55 s: about 6 A²s, which heats the pour about 6 K. `R40` itself would take 77 W for that time (196 J), far past a 2512, so firmware must set a short timeout (about 200 ms suggested).
 
 **How it is laid out** (a ladder):
-- `BB1` (59 mm) runs along the top of the FET bank. `Q1..Q4` (CHG) sit under it, sources up, each on a `B_FUSED` finger pour that overlaps the bar land.
-- `BB2` (70 mm) runs along the bottom. `Q5..Q8` (DSG) sit over it, sources down, on `PACK_POS` fingers.
+- `BB1` runs along the top of the FET bank. `Q1..Q4` (CHG) sit under it, sources up, each on a `B_FUSED` finger pour that overlaps the bar land.
+- `BB2` runs along the bottom. `Q5..Q8` (DSG) sit over it, sources down, on `PACK_POS` fingers.
 - The drains meet in the middle on one `FET_MID` pour (`F.Cu`) plus the `B.Cu` heat spreader, so the common-drain node is short and wide. No bar is needed there.
-- Lugs: `J1` B+ on the left end of `BB1`. `J5` (B− / P−) and `J3` (P+) on the right edge, with the shunts `R2`/`R3` between the `B_NEG` and `PACK_NEG` pours.
-- Rule areas (`HV_Power_Keepouts`, placed as `KO1`) cover every power pour on its layer, so no signal track or via can cut a pour. Small exit tabs with test points `TP1` (B+), `TP2` (P+) and `TP3` (P−) give the sense and bias pads of those nets (`R23`, `R26`, `R38`, `R39`, `R5`, `R24`/`R25`) a legal attach point. The `R24`/`R25` → P+ link is hand-laid on `In2.Cu` because the router aims at the nearest P+ pad, which sits inside a rule area.
+- Lugs: `J1` B+ on the left end of `BB1`. `J5` (B− / P−) and `J3` (P+) on the right edge, with the shunts `R2`/`R3` between the `B_NEG` and `PACK_NEG` pours, and `BB3` / `BB4` from the shunts to the lugs.
+- `R2`/`R3` sit on four-pad Kelvin lands. The sense pads touch only the shunt terminals, leave between fingers of the pour, and each shunt has its own pair of 100 Ω filter resistors (`R4`/`R5`, `R57`/`R58`).
+- Pour priorities are set in the loon, all different, from 100 up. The router numbers its own pours from 1, so pack pours always fill first.
+- Rule areas (`HV_Power_Keepouts`, placed as `KO1`) cover every power pour on its layer, so no signal track or via can cut a pour. Small exit tabs with test points `TP1` (B+), `TP2` (P+) and `TP3` (P−) give the sense and bias pads of those nets (`R23`, `R26`, `R38`, `R39`, `R24`/`R25`) a legal attach point. The `R24`/`R25` → P+ link is hand-laid on `In2.Cu` because the router aims at the nearest P+ pad, which sits inside a rule area.
 - Mechanical and harness impact: the lugs moved to the board edges (B+ left, B−/P−/P+ right). The pack harness and the AS150U lead lengths need re-checking against `pack-pro` / `pack-max`.
 
 ## Layout status (draft)
 
-Checks, re-run 2026-12-22 on `hart_bms_hv.kicad_pcb`:
+**`hart_bms_hv.kicad_pcb` predates the four-bar layout and needs a re-route.** The loon and the schematic are current. Checks below are on that old board, 2026-12-22:
+- **KiCad 10.0.9, zones refilled:** 0 `shorting_items`, 0 `tracks_crossing`, 0 `clearance`, 3 unconnected (`U6`), 15 `zones_intersect` (pours of one net at equal priority; fixed in the loon). 25 `items_not_allowed`: each is a pack net's own track (15) or stitching via (10, `FET_MID`) inside its own pour. KiCad keepouts can't exempt the net that owns the pour, so `./build.sh fill` now checks each one by position.
 - **Placement:** 125 footprints, 0 pad-bbox overlaps, all inside the 110 × 66 mm outline.
 - **DRC** (`tools/drc_check.rs`: exact pad shapes, via-span aware, zone-aware connectivity, KiCad anchor rules, 0.09 mm rule):
   - **Clearance:** 0 shorts, 0 clearance violations, 0 pad-pad violations.
@@ -76,7 +105,7 @@ Checks, re-run 2026-12-22 on `hart_bms_hv.kicad_pcb`:
   - **Zone cuts:** 0. No foreign track or via inside a power pour.
   - **Vias:** 354 through vias, 0 microvias or blind vias.
   - **Hole to hole: 7 violations.** Seven router-placed via pairs sit 0.15-0.18 mm apart, hole edge to hole edge. JLCPCB needs 0.20 mm. The `EcadRules` value was 0.15 mm by mistake; it is now 0.25 mm, and the board has not been re-routed to it yet.
-- **vcad `drc_json` cross-check:** 0 short / clearance. It also reports the items below. Only `HoleToHole` is a real fault:
+- **vcad `drc_json` cross-check** (not DRC evidence, it misses real faults): 0 short / clearance. It also reports the items below. Only `HoleToHole` is a real fault:
   - 2 `UnconnectedNet` (`B_FUSED`, `PACK_POS`). This is a vcad import artifact: `kicad2json` drops the zones' solid `connect_pads`, so its fill puts thermal-relief voids around the busbar land pads and shaves the finger pours off the bars. KiCad fills them solid, and the file carries no fills.
   - 8 `HoleToHole` under 0.25 mm. Seven are the real violations above; the eighth is at 0.200 mm.
   - 13 `CourtyardOverlap`, all pre-existing: the `R10..R22` cell-filter column at 1.8 mm pitch (0.1 mm) and `C45`/`C46` against `Y1` (0.01 mm).
@@ -85,15 +114,18 @@ How the board is built:
 1. `vcad route hart_bms_hv.loon out.kicad_pcb` with a pinned vcad main build (`~/fanout/main-builds/vcad-510680c3`, ≥ vcad #1301; the Dec-18 `~/fanout/target` build emits microvias without `--blind-vias`, see `repro/microvia_through_only.loon`). vcad #1320 (track-end landing) takes the raw route from 8 dangling ends to 2.
 2. `DRC_SNAP=hart_bms_hv.kicad_pcb drc_check out.kicad_pcb B_NEG`. This is a workaround for the writer's track-end offsets (`repro/track_end_off_pad.loon`). It moves only track ends whose round cap already overlaps same-net copper (by at most half a track width), or trims an end that overshoots a same-net via or crossing back to it. It never adds copper. Re-run the checker on the output to confirm clearance.
 
+Every route has to pass three gates before `./build.sh route` installs it: `check` (our checker), `fill` (KiCad 10.0.9 on a scratch copy; every finding by type, plus broken or tied pours) and `power`.
+
 Run the checker with `./build.sh check [board.kicad_pcb] [PLANE_NET]` (defaults: this board, `B_NEG`). It compiles `tools/drc_check.rs` from source into a hash-named binary, so it can't be stale. It exits 1 on any finding. Don't copy or reuse `/tmp/drc_check*`. A pour that other nets' copper cuts into does not count as a connection, because the tool doesn't compute fills.
 Set `DRC_VERBOSE=1` to list islands and dangling ends (with how far each end misses).
 
 Still open before fab:
-0. **B+ lug gap and the B−/P− return copper are under-sized** (see "High-current copper"). Extend the bars onto the lug pads and give the return its own bar(s), then re-check with `./build.sh power`.
-1. **Busbar parts.** `BB1`/`BB2` need a drawing (2 × 4 mm C110, tinned, 59 / 70 mm) and a solder process (reflow on paste vs hand-solder). `HoleToHole` via pairs should be thinned (vcad router).
-2. **Kelvin sensing.** `R4` (SRP filter) ties to the `B_NEG` plane, not to the shunt pad, so the sense picks up plane drop. It needs a dedicated Kelvin trace from the `R2`/`R3` `B_NEG` pads.
+1. **Re-route** the current loon through the three gates.
+2. **Lugs (Cam's call).** Ring size against the 12 mm B− / P− pitch, the stack height in `pack-pro`, and where the nut goes. The bars also need a drawing.
 3. **`U5` footprint.** `ISO1042DWVR` is the 7.5 mm wide-body SOIC-8 (DWV), but the board uses `SOIC-8_5.3x5.3`. Swap it before fab.
 4. **`AFE_TS3`.** `J2` pin 15 and `TH1` both sit on `AFE_TS3` (parallel NTCs). Pick one.
 5. **Isolation.** The `In1.Cu` `B_NEG` plane runs under the isolated CAN side, which gives functional isolation only. If the 5 kVrms rating matters, cut the plane back under `U5`/`U6`.
 6. **CAN termination.** With two packs on a robot, the bus gets three 120 Ω terminations (two packs plus nerv). Make pack termination switchable or leave it off.
 7. **Harness.** The lugs moved (see above). nerv's XT90PW(2+2) carries no `CAN_GND`, but the isolated transceiver needs one (`AS150U` `S4`).
+8. **`pro` shunt rating.** `R2` is a 3 W part but dissipates 3.6 W at 60 A.
+9. **Protection settings.** Short-circuit threshold, undervoltage delay and recovery, and the precharge timeout are not set anywhere. The peak ratings here (150 / 250 A for 3 s) also disagree with the trip table in `battery/BMS.md` §4.
