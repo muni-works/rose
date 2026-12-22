@@ -240,6 +240,15 @@ A finished module, 53 x 34 x 26.5 mm, in a closed, earthed metal tray with a min
 - **The steel front post can't carry that heat:** 8 x 4.5 mm passes it on with about 14 K/W by hand, even in both directions. An aluminium tab, about 25 x 4 mm, up to the neck plate would do about 2 to 3. But that metal isn't as cool as the air: for walking I expect 45 to 55 C near the shoulder motors, a guess.
 - It stays outside nerv's air guide, so its heat never reaches nerv first.
 
+## Open: the neck plate's edges stick out of the skin
+**Found on 22 December, my mistake.** The plate is planned 114 mm wide and 116 deep, its top 4.5 mm under the skin. That's only true near the middle. Skin's outer face against the plate's top:
+
+| Out to the side, y | 38 | 42 | 46 | 50 | 57 | Corner, 57 / 57 |
+|---|---:|---:|---:|---:|---:|---:|
+| Skin above the plate's top | 3.3 | 2.0 | 0.8 | **-0.5** | **-3.1** | **-8.5** |
+
+The skin itself is about 3 mm thick, so the plate is already too high from the hole's edge outward. In front and at the back at x 57 there are only 2.3 mm. **Ways out, none calculated:** plate lower at the sides, where it's also held, or the whole plate deeper, or a fuller line from neck to shoulder. That last one is a question of looks, and Cam doesn't want high shoulders. **Until that's solved, the plate's strength figures and the 40 mm for the lock are provisional.**
+
 ## Neck 2a, "soft foot", sunk into the chest (by hand and box check, 22 December)
 skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. **Nothing chosen by Cam yet, nothing drawn.** Head shape and chest skin are the renders of 22 December, distances good to about 1 mm.
 
@@ -250,7 +259,9 @@ skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. *
 | 15 | 42 | 25.3 | 23.4 | **too little,** stops would have to be about 31 down and 16 back |
 
 - **Lock with its catch ring (r 35.7): at most 40 mm below the plate's top,** then 5.6 mm or more to the shoulder motors with 15 degrees of lean. At 45 it's 4.1 in the worse case, 5 are needed.
-- **The catch ring decides (gryp, by hand): it needs 24 to 25 mm of height under the lock,** 18 of it travel. Not sunk there are about 27, sunk by 2 to 3 about 25, sunk by 10 only 17. **So this neck stands on the skin, sunk by 3 mm at most.** That needs the ring's lip beside the lock, and the lock isn't drawn yet. With the lip under it, as today, it's 32 and doesn't fit at all.
+- **The catch ring decides (gryp, by hand): it needs 24 to 25 mm of height under the lock,** 18 of it travel. Sunk by 10 only 17 are left. **So this neck stands on the skin, sunk by 0 mm.** gryp's rough section has the ring's lip beside the flat lock: lock and ring end 39.5 mm below the plate's top, and they lean about a point 6 below it, 35.7 to the side.
+- **That section checked (nominal, all directions, up to 15.3 degrees):** 8.8 mm to the shoulder motors (5 needed), 3.3 in the plate's hole of 80, 18 to tray 2, 30 to posts and tray 1. **Hole in the skin 84:** the foot keeps 1.5 mm, at 82 only 0.5. Upright, the foot is 75 across, so a ring of 4.5 mm stays open around it. How that's covered isn't settled.
+- **The lip may be a ring of its own in the plate's hole,** screwed on from above, instead of hanging on legs. It has to stay clear of the latch's notch. By hand about 1.2 kN at the lip, up on one side and down on the other. The plate isn't recalculated for it.
 - **Everything above the lock leans along:** foot, neck, motor and head (gryp).
 - **The robot gets about 10 mm taller than simulated,** with the turn motor higher as well. By hand the whole body's weight centre rises by less than 2 mm. It goes into the runs with the measured friction.
 - **Foot 77 mm across, sunk 10 and leaning 15 degrees, needs about 88 in the plate and 84 in the skin** (80 and 82 today). That weakens the plate, by scaling to a factor of about 1.6 to 2.1. The latch at r 46 would be 2 mm from the hole's edge. **With the foot at most 70 across below the skin today's 80 stay.**

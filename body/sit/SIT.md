@@ -512,7 +512,8 @@ Rise in 3 s, same signs as below. This is what the 105 rises with the final sett
 
 - **The first rows lie beyond the hip stop at 95 degrees on purpose, but they're never sent.** Per joint: target = row + (angle it sat at - first row) x fade, the fade going from 1 to 0 in the first second. Then the hip is never sent further forward than it sat, and the knee never further bent.
 - **Going back down after a stop halfway isn't simulated with this body.** The old way takes 2.8 s for the whole stroke. It should get slower too, 8.4 s for the whole stroke, and end at the angles the robot sat at. **Until that has run, no rise is armed on a robot.**
-- **To run together with the measured friction:** that way back down, knees that don't start at 25 degrees, and the arms coming down first with this body.
+- **A sit becomes necessary while a knee is outside 20 to 30 degrees (nerv's question), proposal, not simulated:** feet side by side and knees less bent than 20: first to the first row over 2.8 s, then sit. More bent than 30: join the path at the row with that knee angle instead of standing up first. In the middle of a step nothing here works, only the overhead support helps.
+- **To run together with the measured friction:** these two starts, that way back down, knees that don't start at 25 degrees, and the arms coming down first with this body.
 
 #### The path up, for nerv, old body
 Rise in 3 s. Hip negative = thigh forward, knee positive = bent, ankle negative = toes up, in degrees. Between the rows it runs smoothly.
