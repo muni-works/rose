@@ -40,6 +40,10 @@ Hottest cell above room temperature, with skul's formula (`head/desk/cooling/cel
 - **VTC6** is as cool and gives about 12 % more run time than the P28A. Murata sells only to companies that build it into a product, and its public one-page sheet has no current or temperature limits. It is the second choice.
 - **30Q** gives slightly less than the VTC6 in both.
 
+## In the cold
+
+From the P28A sheet's discharge curves at 2.8 A, compared with its curve at 23 °C, for a new cell: about 60 mΩ at 0 °C and 125 mΩ at −20 °C. The cell warms itself during that test, so the first minutes are worse. For an aged cell, multiply by 1.5 (a guess): 90 mΩ at 0 °C, 190 mΩ at −20 °C.
+
 ## What changes in the pack
 
 - **Capacity setting:** 2,800 mAh. The firmware has 5,000 mAh, for the 21700 pack.

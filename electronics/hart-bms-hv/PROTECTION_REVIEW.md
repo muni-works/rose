@@ -114,7 +114,10 @@ Ultra-Fit is my choice if the three open points check out. It goes in the loon o
 - **The charge contact, with charging off:** nothing flows out of the pack. The charger's two upper FETs block it, and its reverse mode is off in hardware (`U5` pin 5 is tied to GND). After a charger is removed, about 20 µF stays charged for a while. **One shorted FET (`Q6`) would put pack voltage on the contact,** limited by the new pack-end fuse.
 - **The pack doesn't notice a missing 10-way.** It charges as soon as the charge line has voltage and the cells are fine, so nogn has to block it.
 - **nogn's interlock must not look at VBAT.** An empty pack switches its output off, so VBAT is missing exactly when it has to be charged, and it could never be charged again. Use the 10-way's spare contact instead: tied to GND on the lead, pulled up on nogn's board, low means plugged in.
-- **A pack in ship mode doesn't answer on the data line,** so with nogn's data rule it needs one press of its button before it charges.
+- **Waking an empty or sleeping pack (order agreed with nogn, on paper).** Plug detected: about 20 mA onto the charge contact, before any reply. Data arrives: full charge. Data stops: back to 20 mA.
+  - **The pack wakes on the rising edge only.** 20 mA through 1 kΩ is fast enough at 12 to 20 V: the wake FET stays on for 170 ms or more. At 5 V it takes about 250 Ω. For a retry the line has to fall below 0.5 V first.
+  - **Lowest cell voltage: 2.0 V.** Below that the pack keeps its FETs off by itself, so the 20 mA can't reach the cells. Firmware in review; the chip's own shutdown is the backup. A pack that is switched off has its charge FET off anyway.
+  - **On the bench:** the charger chip starts by itself on the 20 mA and may switch on and off repeatedly. That can't reset the pack, whose chips run from the cells.
 
 | wire | protected by |
 |---|---|
@@ -535,13 +538,21 @@ First reader: the hart worker, 2026-12-22. Read from KiCad 10.0.9's netlist of t
 | **SMF60A (now)** | 73.9 V | 78.3 V | 63.7 V |
 
 - In normal use the pin reaches at most 63.4 V (a full pack plus the driver's 13 V maximum), so the new clamp stays off. At −20 °C that leaves only 0.3 V.
-- The SMF60A's temperature drift isn't in its sheet; 0.1 % per °C is assumed. Its figures come from a sheet at DigiKey that names no maker, the zener's from distributors. **Before ordering, choose a maker and read its own sheet.**
+- **Maker: Littelfuse, order number SMF60A.** Its own sheet (SMF series, revised 10/09/14) gives 66.7 to 73.7 V at 1 mA and at most 1 µA at 60 V. It doesn't give the drift with temperature. 0.1 % per °C is Littelfuse's typical figure for its low-voltage SMF parts, assumed here. The old zener's figures are from distributors.
+- **If the clamp does conduct a little in the cold, it does no harm.** It conducts only above its own voltage, so it can't pull the pin below about 63 V at −20 °C. With a full pack that still leaves the FETs 12 V of gate drive; they are fully on at 10 V.
+  - **Heat:** at 1 mA, the current its voltage is specified at, 0.06 W. That warms it by about 14 °C, which raises its voltage again.
+  - **Reading error:** the current returns to B−, ahead of the shunts, so the current reading doesn't see it. That is at most 1 mA missing from the count.
+  - **Not known:** how much current the chip's charge pump can give; TI doesn't say. If it is less than the clamp takes, the pin settles at the clamp's voltage, which is the case above.
 - multisim's short-circuit runs reach 66.7 V at most. They don't include a long overvoltage on the bus, which is the case above.
 - `D17` on the charge side can stay: that rail is clamped at 82.4 V.
 
 **`S3` into +3.3 V.** Before: 4.7 mA at 50.4 V, 9 mA at the 93.6 V limit. The regulator can't take current in, and the sleeping RP2350 uses well under 0.1 mA, so +3.3 V passes the RP2350's 3.63 V limit in about 0.2 ms (multisim's figure, same result). `R98` also ran at 0.22 W, several times what its size takes.
 - **Now:** with pack voltage on `S3`, `Q23` turns off. Only its leakage is left: 1 µA at 25 °C, 60 µA at 125 °C (onsemi).
 - **Plugged in:** `Q23` needs 2 V at most and gets 3.3 V, so `S3` reads about 0.3 V, as before.
+- **Asleep with +3.3 V on:** the same as awake; the gate is held by the rail.
+- **Asleep with +3.3 V off (chip shut down):** the gate is tied to the rail, so it isn't floating: 2.5 µF hold it, and `R53` joins it to `Q23`'s source. Leakage through `Q23` flows out through `R53` and lifts the source above the gate, which holds it off more firmly.
+- **Unplugged when the board wakes:** nothing pulls `S3_DFETOFF` low, so `R53` lifts it to 3.3 V: "unplugged". The same with pack voltage on `S3`.
+- **Plugged in when the board wakes:** `Q23`'s own diode pulls the pin to about 0.6 V first. That leaves 2.7 V on its gate against 2.1 V needed at −20 °C, so it turns on and the pin falls to 0.3 V: "plugged in".
 - **If `Q23` fails shorted,** the old problem is back.
 
 ## Custom symbols and footprints
