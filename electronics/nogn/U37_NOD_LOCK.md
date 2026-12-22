@@ -61,7 +61,7 @@ Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3
 - **A converter that stopped** shows old values. The time mark comes from the finished conversion, not from the reading.
 - **The loop stands still for over 20 ms and goes on:** locked for a full second, everything heard before is void. Found by the random test: one old count could otherwise look new.
 
-## What "locked" in `0x016` means (audit; nerv still has to say what it takes for arming)
+## What "locked" in `0x016` means (audit; agreed with nerv, `add5aac0` on #50)
 
 | Port 6 | Bit 0 "locked" | Bit 4 "start test passed" |
 |---|---|---|
@@ -72,7 +72,13 @@ Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3
 - **The proof is void every time port 6 was off.** This chip runs on across several starts, an input may die in between.
 - **"Off" needs this chip's own fresh reading under 10 V, and on a robot nerv's bit 6 as well.** Otherwise a dead input for port 6 would skip the proof.
 - At least 5 ms between two messages, also when an input flickers.
-- **Open, for the circuit:** the buttons enable the nod before port 6 comes on. Then both switches are on at once, and "each alone" needs a way to hold one of them off without clearing its memory.
+- **nerv arms with bit 0 = 1 and bit 4 = 0 while port 6 is off,** with bit 5 and its own bit 6 set. It never switches port 6 on again before three messages with bit 6 = 1, so a short off can't keep an old proof.
+- **Port 6 on and nod enabled, but no bit 4 after 2 s:** nerv switches port 6 off, no second try without a person. Whether 2 s are enough for the real test: to measure, filling the motor's capacitors alone takes up to 0.35 s each time.
+- **Nobody enabled the nod before the start:** no test, so bit 0 stays 0 and nerv switches port 6 off 1 s after the next sit begins. Agreed. The turn motor has no power then either.
+- **Bit 4 is only the electrical part:** both switches, both inputs, the discharge once it exists. **The clutch check gets bit 6,** always 0 until that check exists. 0 = not checked.
+- **Open, for the circuit, two points:**
+  1. The buttons enable the nod before port 6 comes on. Then both switches are on at once, and a test of each one needs a way to hold the other off without clearing its memory.
+  2. **A and B lie in series, so there's never voltage behind B with B closed alone.** The proof for B's input has to come with both closed, then B off alone. The model gives B its own voltage in the test, that's simpler than the real circuit. The rule's inputs `only_a` and `only_b` change with it.
 
 ## Times
 
