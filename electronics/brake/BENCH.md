@@ -14,7 +14,7 @@ Written before any hardware is here, so that it can be run the day a motor is on
 
 | Order | Test | Has to be there | Blocked by |
 |---|---|---|---|
-| 1 | Friction, RS00 (`body/FRICTION-TEST.md`, #236) | board, bar, bottle, scale | nothing but Cam: read by rose, lymb and audit |
+| 1 | Friction, RS00 and input capacitance, RS00 (`body/FRICTION-TEST.md`) | board, bar, bottle, scale, multimeter, two resistors, two AA cells | audit's reading of the last change, then Cam |
 | 2 | Temperature, RS00 (test 1) | one supply 48 V 2 A, USB-CAN adapter, exact power meter, stop for 28 N.m | supply and stop aren't there, coordinator, Cam |
 | 3 | 60 V, RS00 (test 2) | two supplies (70 V in series), load box, lymb's plate and coupling, oscilloscope | box not drawn, multisim's clamp pulse, part sheets, audit, Cam |
 | 4 | Temperature and 60 V, RS02 and RS06 | the motors, 10 A for the drive's supply | 2 and 3; only if the RS00 has passed test 2 |
