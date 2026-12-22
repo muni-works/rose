@@ -76,14 +76,14 @@ J1 has little torque left to brake a loaded arm near level. How far it runs on f
 
 **What changes with CSP at J1:**
 - The controller sends only a target angle. The motor makes the torque, up to `limit_torque` and `limit_cur`.
-- J1 gets stiffer: no softness setting and no torque of our own to add. Rose has to say whether that's fine.
+- J1 gets stiffer: no softness setting and no torque of our own to add. **Rose accepts that, and the 2.5 rad/s** (2026-12-22): normal arm swing peaks at 2.2 rad/s, and the robot sat in 24 of 24 simulated runs with a stiff J1. The speed limit itself wasn't simulated.
 - `limit_spd` is lost at power-off, like the others (assumed; the manual says it for every type 18 write). Set it, read it back before every enable, and again every 0.1 s.
 - **How independent is it?** The motor enforces it, not the program that moves the arm. That program could still overwrite the limit or change the mode. So only the start-up code may write those, and the read-back has to catch the rest.
 
 **Bench test, before relying on it:** RS02 in CSP with 2.5 rad/s set.
 1. Send a target far away, with and against a 6 N·m load. Does the speed ever pass 3 rad/s?
 2. Does `0x700B` still limit the torque in this mode?
-3. Does the CAN timeout still stop it? Do the replies still carry angle, speed and torque?
+3. Does the CAN timeout still stop it when the bus goes silent, and does J1 then turn freely? Does it turn freely after power-off? What happens when the torque limit is lowered in the middle of a move? Do the replies still carry angle, speed and torque?
 4. **Does an operation-control frame (type 1) do anything while the motor is in CSP mode?** If it does, a faulty controller gets past the speed limit without changing the mode. Also change the mode and `limit_spd` while enabled, and write down what the motor does.
 5. **Already too fast:** push the arm past 2.5 rad/s by hand or with a weight. Does the motor brake, and with how much torque?
 6. **Dummy arm on a real spring C, before a real arm goes on:** same inertia (0.15 kg·m² empty, 0.22 with 0.35 kg). Measure the coasting and the stop. **Measure the rotor inertia too;** 0.03 kg·m² here is a guess.
