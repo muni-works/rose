@@ -22,7 +22,7 @@ rose's shoulder without the base (part 1).
 | **An arm more than 40° outward while J2's soft part is missing, cracked or unchecked** | it's fitted and was checked before this session |
 | **The first bent arm on the robot** | it has passed the load test: 29 N·m, below |
 | **Any arm straight out sideways** | one milled part 4 has held 60 N·m three times ([why](../study/mini-j1-stop/HIDDEN.md#what-a-stronger-arm-would-cost)) |
-| **J1's plate in 5 mm 6061-T6: only accepted on paper** | rose has checked the frame behind it for 12 kN |
+| **J1's plate in 5 mm 6061-T6: not accepted yet** | rose's full calculation holds with post load and spring hit together, and the frame behind it is checked for 12 kN |
 
 ## 1. Parts
 All are 5052-H32 sheet except the flange. Masses are from the model with holes cut (C).

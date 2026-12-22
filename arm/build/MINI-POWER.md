@@ -146,8 +146,9 @@ For the controller, when the current has to come down or the arm is jammed (coor
 | the same, both arms jam at the normal torque limits | **34 A** | 31 | 26 |
 | the same, both arms jam at the [holding limits](#holding-limits-and-the-low-torque-pose) | 25.6 A | 22.9 | 26 |
 
-  - **Count 140 W until nogn and nerv have settled which one is right.**
-  - **Proposed: lower the arms to the holding limits just before the legs move.** The arms are empty and hang or are at most 30° forward, so a short dropout of torque does no harm there. By rough estimate an empty arm still makes the 0.6 s: about 3.5 N·m at each J2 motor and 2.7 at J4, of 4.5 and 4. Not simulated or measured.
+  - **Count 140 W until nogn and nerv have settled which one is right.** 54 W looks likely.
+  - **26.8 A is only accepted once hart has confirmed in writing** that neither of the pack's stops trips and that the voltage at nerv's plug stays above 30.7 V (coordinator, 2026-12-22). Below that the head may lose its 48 V.
+  - **Lower the arms to the holding limits just before the legs move** (coordinator, 2026-12-22), once an arm hangs and is empty. **An arm that isn't down yet or still holds something keeps its normal limits,** and nerv reports it. An empty, hanging arm can't drop anything, so a short dropout of torque does no harm there. By rough estimate an empty arm still makes the 0.6 s: about 3.5 N·m at each J2 motor and 2.7 at J4, of 4.5 and 4. Not simulated or measured.
   - **During the sit itself nerv has nothing left to cut,** so it only reports too much current.
 - **Without the head,** nerv can lower the arms along a stored path, but not put anything down.
 - **"Arm blocked, don't sit" only counts while the head is alive.** Once it's silent, the robot sits and a blocked arm goes limp.
