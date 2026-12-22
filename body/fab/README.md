@@ -8,16 +8,22 @@
 
 ## What this package has that the Loon bodies still lack
 
-Read from the Loon files on 2026-12-22; nothing was re-exported.
+From the Loon files on 2026-12-22, checked by the rose worker, who also exported the mini's parts.
 
 | Here | In the Loon bodies |
 |---|---|
 | Cut files: one DXF per plate, nested sheets, cut list | None. The metal is folded, so it needs flat patterns with bend lines |
-| Print files: 2 mm skins, split to fit a P1S | No print files or print splits. The mini chest is drawn solid and still has to be hollowed |
+| Print files, split to fit a P1S | No print files or print splits |
+| Skins hollowed to 2 mm, with 0.4 mm of room round everything inside (`make.py`) | Mini: no cover is hollow. The chest, waist and leg covers are all drawn solid. Full: not checked cover by cover |
+| Holes for motor screws, though in the wrong patterns | Mini: no motor or frame screw holes at all, only four small holes in the neck flange |
+| A bearing seat at the knee (`k1_structure.py`, one variant) | Mini: no bearings at the knee or ankle, only the rod ends |
 | Separate TPU 95A soles for the mini | Full has a sole pad part. Mini has a one-piece foot |
 | Holes cut in the skin where a cable runs through (`make.py`) | No cable runs. A few pass-through holes only |
 | Cable clearance check (`harness_check.py`) | None. The joint sweeps don't include cables |
+| A foot contact sensor in the buying list, never designed | Neither body has one |
 | A buying list (`BOM.csv`) | Fastener and motor tables in the two `FASTENER_AND_METAL_AUDIT.md` files, not a buying list |
+
+Three older scripts still refer to these folders: `walk_keys.py` animates `vcad/mini/mini.vcad`, `harness_check.py` assumes `make.py` cuts the cable holes, and `vcad_export.py` writes `body/vcad`. Power (`body/power/`) and the mass budget (`body/mass/`) use neither folder.
 
 Neither body has a way to fasten its shells: no bosses, laps or screws are modelled in this package, and none were found in the Loon.
 
