@@ -55,6 +55,12 @@ The 0.5 A fuse opens for sure, within 5 s, only from 1 A. **Between 0.5 and 1 A,
 - **What's left ahead of it:** only the SMBJ58A, a small capacitor, the bleed and the chip itself. For these the 25 to 50 W stay possible. So that capacitor is two in series or one with soft ends, and **no plastic close by: the board sits right above the battery plug.**
 - **The input capacitor, 2.2 uF at most,** sits behind the limiter. Even without it, plugging in uses only about 22 % of what melts the fuse (audit).
 - **Cost:** about 60 to 100 mm², estimated.
+- **Open: here or on nerv at the tap** (rose's idea). audit and nerv decide:
+
+| Limiter | For | Against |
+|---|---|---|
+| **On nerv, behind `F4`** (*kore prefers this if nerv has room*) | the cable and everything on this board get at most 0.19 A, so the 25 to 50 W are gone here | takes nerv's room, and leaves whatever sits ahead of it on nerv. The heat switch can't reach it without a signal, so it acts on the module's Remote pin and doesn't help if the module itself is bad: up to about 11 W stay |
+| **On this board** | the heat switch can turn everything behind it off | 25 to 50 W stay possible in the few parts ahead of it |
 
 ### Short between module and panel limiter
 
@@ -89,9 +95,11 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). By nerv's pl
 
 ## Size, place, heat
 
-- **Size:** about 420 mm² of parts, 530 to 570 with the 48 V limiter, surge clamp and crowbar. nerv's estimate was 34 x 34 mm on one side for 520, so **it's tight;** small parts may have to go on the back. Settled only by the layout. Planned: 2 holes for M2.5. The limit is 38 x 38 mm.
+- **Size:** about 420 mm² of parts, 530 to 570 with the 48 V limiter, surge clamp and crowbar. nerv's estimate was 34 x 34 mm on one side for 520, so **it's tight;** small parts may have to go on the back. Settled only by the layout. **Rose's limit now: 34 mm high, up to about 37 wide.** 2 holes for M2.5.
 - **Height: about 13 mm with the board,** 1 mm more than nerv estimated. **rose agrees** (box check, no tolerances counted). About 10 mm of air then stay to the chest's skin; they stay free, no cables over the module.
-- **Place (rose):** upright, left of nerv, above the battery plug, both plugs on the top edge, 15 mm for plug and bend. The room is 38 mm wide and 53 high, 4 mm to spare each way. **Limit: not further left than y 58, and not above z 231 with the plugs** (rose's coordinates), because the new shoulder spring starts there.
+- **Place (rose):** upright, left of nerv, above the battery plug, both plugs on the top edge, 15 mm for plug and bend. The room is 38 mm wide and 53 high. Pushed to the top, 7 mm stay to the battery plug; there rose plans a steel plate of about 1 mm with 3 mm of air on both sides.
+- **Plastic nearby, as drawn today (rose):** chest skin about 9 mm, blowers about 15, nerv's board edge about 3, this board's own plug and cable 0. **Not enough if 25 to 50 W can stay on.** Which distance or sheet is enough for 11 W: audit.
+- **Limits: not further left than y 58, and not above z 231 with the plugs** (rose's coordinates), because the new shoulder spring starts there.
 - **Heat, estimated:** 0.5 to 0.6 W running, about 0.8 W at the panel limiter's highest current, 0.1 W of it in the 48 V limiter. nerv checks it with the blowers stopped. The module's case may reach 100 °C.
 - **Air at the place with both blowers dead: plan with 85 °C** (rose, a guess; up to about 95 right under the shoulder motor if nerv's load steps don't work). No moving air is counted on.
 
