@@ -2,7 +2,8 @@ use crate::FaultFlags;
 
 /// Sync magic byte for a `hart-bms-lv` `PACK_HDQ` telemetry frame.
 /// `0xA5` was the 24-byte frame, without the last three fields.
-pub const HDQ_MAGIC: u8 = 0xA6;
+/// `0xA6` had today's layout, but its resistance values can't be trusted, whatever `rint_updates` says.
+pub const HDQ_MAGIC: u8 = 0xA7;
 /// Fixed wire size of one `PACK_HDQ` telemetry frame in bytes.
 pub const HDQ_FRAME_BYTES: usize = 27;
 /// Set in `stop` while the pack is still stopped. Clear: it was restarted, and the reason is for the log.
@@ -24,7 +25,8 @@ pub struct TelemetryFrame {
     pub cell_temp_c: i8,
     /// The last heat or sensor stop: a `StopReason` code, plus `STOP_ACTIVE`. 0 is none.
     pub stop: u8,
-    /// Measurements behind `rint_tenths_mohm`, up to 255. At 0 it's only the new-cell default.
+    /// Measurements behind `rint_tenths_mohm`, up to 255. At 0 it's only the new-cell default. Goes back to 0 when
+    /// the pack restarts, and when the cells get 10 degC warmer or colder than when they were measured.
     pub rint_updates: u8,
 }
 
@@ -96,6 +98,20 @@ pub fn crc8_smbus(data: &[u8]) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The first byte tells the head whether the resistance values count.
+    #[test]
+    fn frames_from_older_firmware_are_told_apart() {
+        let mut wire = [0; HDQ_FRAME_BYTES];
+        for old in [0xA5, 0xA6] {
+            wire[0] = old;
+            wire[26] = crc8_smbus(&wire[..26]);
+            assert_eq!(TelemetryFrame::decode(&wire), None);
+        }
+        wire[0] = 0xA7;
+        wire[26] = crc8_smbus(&wire[..26]);
+        assert!(TelemetryFrame::decode(&wire).is_some());
+    }
 
     #[test]
     fn hdq_frame_roundtrip_and_crc_reject() {

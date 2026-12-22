@@ -465,6 +465,7 @@ impl BmsController {
             Ok(r) => r,
             Err(e) => {
                 self.recheck = true;
+                self.rint.interrupt();
                 self.cell_low_since = None;
                 self.run_charger(now_ms, bus, None);
                 return Err(e);
@@ -483,7 +484,8 @@ impl BmsController {
         };
 
         self.soc_pct = self.estimate_soc(sample.cell_mv);
-        self.rint.update(sample.cell_mv, sample.pack_ma);
+        let cell_temp = Some(sample.temp_dc[0]).filter(|&t| !bad_temp(t));
+        self.rint.update(now_ms, self.profile.series_cells as usize, sample.cell_mv, sample.pack_ma, cell_temp);
         self.restarted = self.restarted.filter(|(_, t)| now_ms.wrapping_sub(*t) < STOP_REPORT_MS);
 
         // 1) Pre/post-trigger flight recorder -> W25Q32 sector flush on freeze
