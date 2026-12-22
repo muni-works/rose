@@ -727,3 +727,5 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - **Filter, 50 cm2 across and 25 deep (`filt.rs`): no room.** At most 15 cm2 beside the chamber. The crown would have to be about 20 mm higher (18 mm: 44 cm2, 22 mm: 60). The bypass with its flap is not in that.
 
 **Small filter, 15 cm2 across and 25 deep (hart, `50791433`; `filt2.rs`): not there either. Correction:** the 15 cm2 above were added up from separate spots. In one piece it is 13.5 cm2 at most, in the middle above and behind the chamber (y -13 to 12, z 108 to 146, along x), with 3 mm for its walls. That is the gas's own way to the high opening. Over the computer this way has only 6.4 to 7 cm2 in all, so the filter and a way round it do not both fit. Chamber is planned for one of today's cells, two small ones staggered are the option in the same outside size.
+
+**Plan now (coordinator, 22 December, night):** one of today's cells, high opening, no filter, head stays its size. Cam has the choice of tests in front of them. No cells in any head before Cam's answer, audit's reading and the tests. The opening's rim is drawn once audit has agreed.
