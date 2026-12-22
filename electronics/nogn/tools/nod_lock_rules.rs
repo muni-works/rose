@@ -32,7 +32,8 @@ pub struct In {
     pub bus_off: bool,
     pub seat1: Read, pub port6: Read, pub behind_a: Read, pub behind_b: Read,
     pub free_a: bool, pub free_b: bool, // the two memories
-    pub only_a: bool, pub only_b: bool, // start test: that switch alone has just been told to close
+    /// Start test, the switches are in series, A first: 1 both told to close, 2 B alone off, 3 A alone off, 0 no test. Not final, it changes with the circuit.
+    pub step: u8,
     pub neck_open: bool, // neck motors' switch open, motors still fed
     pub trip: u8, // 7 too fast, 8 too much current, 9 current without movement, 0 none
 }
@@ -42,7 +43,7 @@ pub enum Place { Unknown, Robot, Base }
 
 pub struct Out { pub pin_a: bool, pub pin_b: bool, pub frame: Option<[u8; 8]> }
 
-pub struct Lock { pub place: Place, pub go: bool, pub why: u8, pub fault: bool, pub seen_a: bool, pub seen_b: bool, begun: bool, level: bool,
+pub struct Lock { pub place: Place, pub go: bool, pub why: u8, pub fault: bool, pub seen: u8, begun: bool, level: bool,
     nerv_at: Option<u32>, seq: Option<u8>, start: Option<u16>, bit3: bool, bit6: bool, count: Option<u16>, count_at: Option<u32>,
     seat_ok: u32, base_from: Option<u32>, off_at: u32, on_at: Option<u32>, differ: Option<u32>, t0: u32, s0: u32, passes: u32,
     prev: u32, sent: u32, sent_s: u32, sent_n: u32, last: [u8; 3], out_seq: u8, was_free: bool }
@@ -52,7 +53,7 @@ fn age(now: u32, at: u32) -> u32 { now.wrapping_sub(at) }
 fn within(r: Read, t: u32, w: (u16, u16)) -> bool { age(t, r.at) <= READ_AGE && r.mv >= w.0 as u32 && r.mv <= w.1 as u32 }
 
 impl Lock {
-    pub fn new() -> Self { Lock { place: Place::Unknown, go: false, why: 1, fault: false, seen_a: false, seen_b: false, begun: false, level: false,
+    pub fn new() -> Self { Lock { place: Place::Unknown, go: false, why: 1, fault: false, seen: 0, begun: false, level: false,
         nerv_at: None, seq: None, start: None, bit3: false, bit6: false, count: None, count_at: None, seat_ok: 0, base_from: None, off_at: 0, on_at: None, differ: None, t0: 0, s0: 0, passes: 0,
         prev: 0, sent: 0, sent_s: 0, sent_n: 0, last: [0xff; 3], out_seq: 0, was_free: false } }
 
@@ -92,11 +93,12 @@ impl Lock {
         // port 6 counts as off only with a fresh reading, and on a robot only if nerv says so too. A dead input here would skip the proof below
         let low6 = age(t, i.port6.at) <= READ_AGE && i.port6.mv < DEAD_MV;
         let off6 = low6 && match self.place { Place::Robot => self.bit6 && self.nerv_at.is_some(), Place::Base => true, Place::Unknown => false };
-        // with port 6 on: what the start test has to see before 0 V counts as "off". Void again each time port 6 was off (audit)
-        if low6 || off6 { self.seen_a = false; self.seen_b = false }
+        // what the start test has seen is void whenever port 6 is off, can't be read, or nerv says it's off (audit)
+        let void6 = low6 || age(t, i.port6.at) > READ_AGE || self.place == Place::Robot && self.bit6;
         let (va, vb) = (age(t, i.behind_a.at) <= READ_AGE, age(t, i.behind_b.at) <= READ_AGE);
-        if !low6 && i.only_a && va && i.behind_a.mv > DEAD_MV { self.seen_a = true }
-        if !low6 && i.only_b && vb && i.behind_b.mv > DEAD_MV { self.seen_b = true }
+        let (up_a, up_b) = (i.behind_a.mv > DEAD_MV, i.behind_b.mv > DEAD_MV);
+        // both inputs show voltage once, before a 0 there counts as "off". Then each switch has to open alone
+        if void6 { self.seen = 0 } else if va && vb { match i.step { 1 if up_a && up_b => self.seen |= 1, 2 if up_a && !up_b => self.seen |= 2, 3 if !up_a => self.seen |= 4, _ => {} } }
 
         // the two memories
         let (free, any) = (i.free_a && i.free_b, i.free_a || i.free_b);
@@ -120,7 +122,7 @@ impl Lock {
         if self.go { self.level = !self.level }
 
         let quiet = va && vb && i.behind_a.mv < DEAD_MV && i.behind_b.mv < DEAD_MV;
-        let tested = self.seen_a && self.seen_b;
+        let tested = self.seen == 7;
         let b0 = (!any && quiet && (off6 || tested)) as u8 | (free as u8) << 1 | (i.neck_open as u8) << 2 | ((self.fault || i.trip != 0) as u8) << 3
             | (tested as u8) << 4 | (self.nerv_at.is_some() as u8) << 5;
         let now = [b0, self.why, self.start.unwrap_or(0) as u8];

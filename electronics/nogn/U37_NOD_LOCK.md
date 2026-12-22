@@ -69,7 +69,8 @@ Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3
 | on, test not through | **0** | 0 |
 | on, test through | as above, **and voltage was seen behind A and behind B, each alone** | 1 |
 
-- **The proof is void every time port 6 was off.** This chip runs on across several starts, an input may die in between.
+- **The proof is void whenever port 6 is off, can't be read for 20 ms, or nerv says it's off** (audit). This chip runs on across several starts, an input may die in between.
+- **Open on the desk base:** there only this chip's own reading says whether port 6 is off. A dead input for it skips the proof. The audit accepts that for now, because no powered nod with people in reach is allowed there either.
 - **"Off" needs this chip's own fresh reading under 10 V, and on a robot nerv's bit 6 as well.** Otherwise a dead input for port 6 would skip the proof.
 - At least 5 ms between two messages, also when an input flickers.
 - **nerv arms with bit 0 = 1 and bit 4 = 0 while port 6 is off,** with bit 5 and its own bit 6 set. It never switches port 6 on again before three messages with bit 6 = 1, so a short off can't keep an old proof.
@@ -78,7 +79,7 @@ Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3
 - **Bit 4 is only the electrical part:** both switches, both inputs, the discharge once it exists. **The clutch check gets bit 6,** always 0 until that check exists. 0 = not checked.
 - **Open, for the circuit, two points:**
   1. The buttons enable the nod before port 6 comes on. Then both switches are on at once, and a test of each one needs a way to hold the other off without clearing its memory.
-  2. **A and B lie in series, so there's never voltage behind B with B closed alone.** The proof for B's input has to come with both closed, then B off alone. The model gives B its own voltage in the test, that's simpler than the real circuit. The rule's inputs `only_a` and `only_b` change with it.
+  2. **A and B lie in series, so there's never voltage behind B with B closed alone.** So the test goes: both closed, both inputs show voltage; B off alone, B drops and A stays up; A off alone, A drops. The rules and the model do it that way now, and a shorted switch never passes. **How the circuit does it is open,** the input `step` changes with it. Not part of the audit's "passed".
 
 ## Times
 
@@ -100,7 +101,7 @@ Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3
 - Each of 21 faults at every ms of nerv's 50 ms round, robot and base: locked in time, right reason, stays locked.
 - 36,000 random events, somebody pressing the buttons all the time: never enabled longer than allowed. A timer that stops too briefly to be noticed (under about 80 ms) adds that time to the limits.
 - First start with port 6 off, start test after it comes on, next start with an input that has died since: right on robot and base.
-- **Every rule taken out once, 30 in all: the tests notice 28.** The other two ("place unknown", and the direct stop after a standstill) are covered by a second rule each.
+- **Every rule taken out once, 34 in all: the tests notice 32.** The other two ("place unknown", and the direct stop after a standstill) are covered by a second rule each.
 - No false lock: every fifth message lost, clocks 6 % apart, clocks wrapping around.
 - **Not in it:** the real pumps, memories and buttons, and the start test's own steps.
 

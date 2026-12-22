@@ -6,25 +6,26 @@ use nod_lock_rules::*;
 #[derive(Clone, Copy, PartialEq)] enum Mem { Ok, StuckA, StuckB, Both }
 /// Everything outside the rules. Fields with "dead" or "stop" are the faults.
 struct W { l: Lock, t: u32, slow: u32, t_stop: bool, slow_stop: bool, t_rate: u32, adc_stop: bool, hang: bool, in_a: bool, in_b: bool,
-    nerv: bool, bit3: bool, start: u16, seq: u8, same: bool, bad: u8, bus: bool, comp: bool, cnt: u16, seat: u32, p6: bool, p6_ms: u32, p6_dead: bool, mem: Mem, test: bool, trip: u8,
+    nerv: bool, bit3: bool, start: u16, seq: u8, same: bool, bad: u8, bus: bool, comp: bool, cnt: u16, seat: u32, p6: bool, p6_ms: u32, p6_dead: bool, p6_stale: bool, p6_high: bool, short_a: bool, short_b: bool, mem: Mem, test: bool, trip: u8,
     a: bool, b: bool, pin: (bool, bool), still: (u32, u32), rd: [Read; 4], ms: u32, last: [u8; 8], frames: u32, gap: u32, gap_max: u32, off: u32 }
 impl W {
     fn new(base: bool) -> W { W { l: Lock::new(), t: 7, slow: 3, t_stop: false, slow_stop: false, t_rate: 100, adc_stop: false, hang: false, in_a: true, in_b: true,
-        nerv: !base, bit3: false, start: 2, seq: 0, same: false, bad: 0, bus: true, comp: true, cnt: 0, seat: if base { 2250 } else { 1050 }, p6: true, p6_ms: 0, p6_dead: false, mem: Mem::Ok, test: true, trip: 0,
+        nerv: !base, bit3: false, start: 2, seq: 0, same: false, bad: 0, bus: true, comp: true, cnt: 0, seat: if base { 2250 } else { 1050 }, p6: true, p6_ms: 0, p6_dead: false, p6_stale: false, p6_high: false, short_a: false, short_b: false, mem: Mem::Ok, test: true, trip: 0,
         a: false, b: false, pin: (false, false), still: (99, 99), rd: [Read::default(); 4], ms: 0, last: [0; 8], frames: 0, gap: 0, gap_max: 0, off: 0 } }
     fn msg(&mut self) -> [u8; 8] { if !self.same { self.seq = self.seq.wrapping_add(1) } let s = self.start.to_le_bytes(); let mut m = [s[0], s[1], 3, 0, (self.bit3 as u8) << 3 | (!self.p6 as u8) << 6, 1, self.seq, 0]; m[7] = crc8(0x13, &m[..7]);
         if self.bad == 1 { m[7] ^= 1 } if self.bad == 2 { m[5] = 2; m[7] = crc8(0x13, &m[..7]) } m }
     fn run(&mut self, n: u32) -> &mut W { for _ in 0..n { self.ms += 1;
         if !self.t_stop { self.off += self.t_rate; self.t = self.t.wrapping_add(self.off / 100); self.off %= 100 } if !self.slow_stop { self.slow = self.slow.wrapping_add(1) }
-        // start test 200 to 260 ms after port 6 came on: each switch alone, not through the memories
+        // start test 200 to 290 ms after port 6 came on: both on, B alone off, A alone off. In series, so nothing is behind B with A off
         self.p6_ms = if self.p6 { self.p6_ms + 1 } else { 0 };
-        let (ta, tb) = (self.test && (200..230).contains(&self.p6_ms), self.test && (230..260).contains(&self.p6_ms));
-        let on = |m: bool, t: bool, i: bool, p: bool| if (m || t) && i && p { 50_000 } else { 0 };
-        if !self.adc_stop { self.rd = [Read { mv: self.seat, at: self.t }, Read { mv: on(self.a, ta, self.in_a, self.p6), at: self.t }, Read { mv: on(self.b && self.a, tb, self.in_b, self.p6), at: self.t }, Read { mv: if self.p6 && !self.p6_dead { 50_000 } else { 0 }, at: self.t }] }
+        let step = if self.test { match self.p6_ms { 200..=229 => 1, 230..=259 => 2, 260..=289 => 3, _ => 0 } } else { 0 };
+        let a = self.p6 && (self.short_a || match step { 0 => self.a, 3 => false, _ => true }); let b = a && (self.short_b || match step { 0 => self.b, 2 => false, _ => true });
+        if !self.adc_stop { let v = |on: bool| if on { 50_000 } else { 0 }; let p = if self.p6_stale { self.rd[3] } else { Read { mv: v(self.p6_high || self.p6 && !self.p6_dead), at: self.t } };
+            self.rd = [Read { mv: self.seat, at: self.t }, Read { mv: v(a && self.in_a), at: self.t }, Read { mv: v(b && self.in_b), at: self.t }, p] }
         let nerv = if self.nerv && self.bus && self.ms % 50 == 0 { Some(self.msg()) } else { None };
         if self.comp && self.ms % 5 == 0 { self.cnt = self.cnt.wrapping_add(1) }
         if !self.hang { let o = self.l.pass(In { t: self.t, slow: self.slow, nerv, count: if self.ms % 5 == 0 { Some(self.cnt) } else { None }, bus_off: false, seat1: self.rd[0], port6: self.rd[3], behind_a: self.rd[1], behind_b: self.rd[2],
-            free_a: self.a, free_b: self.b, only_a: ta, only_b: tb, neck_open: false, trip: self.trip });
+            free_a: self.a, free_b: self.b, step, neck_open: false, trip: self.trip });
             self.gap += 1; if let Some(f) = o.frame { self.last = f; self.frames += 1; self.gap_max = self.gap_max.max(self.gap); self.gap = 0 }
             self.still.0 = if o.pin_a != self.pin.0 { 0 } else { self.still.0 + 1 }; self.still.1 = if o.pin_b != self.pin.1 { 0 } else { self.still.1 + 1 }; self.pin = (o.pin_a, o.pin_b) }
         else { self.still.0 += 1; self.still.1 += 1 }
@@ -90,6 +91,10 @@ fn main() {
         ok(&format!("{n}: port 6 off: locked, start test not done. On: not locked until the test is through"), first && wait && done);
         for k in 0..2 { w.p6 = false; w.run(500); let off = w.last[0] & 0b10011 == 1; if k == 0 { w.in_a = false } else { w.in_a = true; w.in_b = false } w.p6 = true; w.run(110); let mut never = true; for _ in 0..3000 { w.run(1); never &= w.last[0] & 0b10001 == 0 }
             ok(&format!("{n}: next start, input behind {} has died since: not locked, not tested", ["A", "B"][k]), off && never) } }
+    for base in [false, true] { for k in 0..2 { let mut w = W::new(base); w.run(4000); let done = w.last[0] & 16 != 0; w.p6_stale = true; w.run(100); w.p6 = false; w.run(500); if k == 0 { w.in_a = false } else { w.in_b = false } w.p6 = true; w.test = false; let mut never = true; for n in 0..3000 { if n == 1500 { w.p6_stale = false } w.run(1); never &= w.last[0] & 0b10001 == 0 }
+        ok(&format!("{}: test done, reading of port 6 goes stale, port off and on, input {} dead: never locked", if base { "base" } else { "robot" }, ["A", "B"][k]), done && never) } }
+    let mut w = W::new(false); w.run(4000); let done = w.last[0] & 16 != 0; w.p6_high = true; w.p6 = false; w.run(500); w.in_a = false; w.test = false; w.p6 = true; let mut never = true; for _ in 0..3000 { w.run(1); never &= w.last[0] & 0b10001 == 0 } ok("robot: input for port 6 stuck at \"on\", nerv says off in between: proof void", done && never);
+    for k in 0..2 { let mut w = W::new(false); if k == 0 { w.short_a = true } else { w.short_b = true } w.run(5000); ok(&format!("switch {} shorted: the start test never passes", ["A", "B"][k]), w.last[0] & 0b10001 == 0) }
     let mut w = W::new(false); w.p6_dead = true; w.run(110); let mut never = true; for _ in 0..4000 { w.run(1); never &= w.last[0] & 0b10001 == 0 } ok("input for port 6 dead, port on: nerv says on, so never locked without the test", never);
     let mut w = W::ready(false); w.run(100); let f = w.frames; for k in 0..1000 { w.trip = if k % 2 == 0 { 8 } else { 0 }; w.run(1); } ok(&format!("flickering input: {} messages in a second, 200 at most", w.frames - f), w.frames - f <= 201);
     let mut w = W::ready(false); w.hang = true; w.run(500); w.comp = false; w.hang = false; let mut any = false; for _ in 0..900 { w.run(1); any |= w.press() } w.run(3000); ok("loop stood still for 0.5 s and goes on: locked for a second, and nothing old counts", !any && !w.press());
