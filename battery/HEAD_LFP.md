@@ -243,7 +243,8 @@ Every limit made for the old cells, from the library on main. **All new values a
 - **Weight:** about 215 g.
 - **The head's look is still open** (skul, 2026-12-22). Side opening for the gas with a light cover, air inlet elsewhere, probably front and low: agreed as a direction, no places or sizes yet.
 - **Air inlet: not on the same side face as a gas opening, nor straight above or below one** (2026-12-22). No distance on the head is safe by itself: thinning 1.5 l of gas to 1.1 % takes about 136 l of air. Both ends of every cell count as vent ends. skul's CO2 test decides.
-- **Nod motor and fan under the cells (skul's layout, 2026-12-22, hart's ruling on paper, audit still has to agree):**
+- **Condition before any cells go into a head (Coordinator, 2026-12-22): a path in hardware that cuts the head's power within 1 s** when a part on nogn's board burns through. nerv's program alone isn't enough. nogn and nerv put it into the first version of both boards.
+- **Nod motor and fan under the cells (skul's layout, 2026-12-22, hart's ruling on paper, fixed requirements once audit agrees, Coordinator):**
   - **Neither without a gas-tight floor between them and the cells.** Near the cells the gas can always burn, so 45 mm of open air wouldn't make a motor safe either. The 45 mm were for the arc at the neck coil and stay there.
   - **A brushless motor doesn't spark in normal use, but it can when a winding, plug or its electronics fail.** A sealed winding alone isn't enough.
   - **With the floor and the two cut-offs below, 23 mm from the winding to the cell are enough.** Without any of the three the motor has to move.
