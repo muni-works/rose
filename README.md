@@ -85,7 +85,7 @@ arm, 2 in the neck. Proportions scale from rose full's first 1130 mm layout.
 
 | | single-leg 90° squat (from `family.py`) |
 |---|---|
-| mini | 33 N·m needed at the knee, 60 available |
+| mini | 33 N·m needed at the knee, 36 available (RS06 body; ladder lists 60 on X6-60) |
 | full | 149 N·m needed, 320 available |
 | mega | 197 N·m needed, 262 available; holds to 140° of knee bend |
 
@@ -93,8 +93,9 @@ Single leg is the case that matters. Two-legged standing halves the load, but
 walking spends most of its time on one foot and every landing lands on one.
 
 This ladder (1200 / 1750 / 2000 mm, 22 DOF everywhere) is the August sizing
-decision. The current body does not match it everywhere: its mini is 100 cm, and
-the latest mega sizing ([`MEGA-SIZING.md`](sizing/MEGA-SIZING.md)) is 1.95 m.
+decision. The current body does not match it everywhere: its mini is 100 cm, its
+full knee uses RS04 (120 N·m peak) to match Booster T2's knee class, and the
+latest mega sizing ([`MEGA-SIZING.md`](sizing/MEGA-SIZING.md)) is 1.95 m.
 
 ### Actuator envelopes
 
