@@ -1,13 +1,15 @@
 # Mass budget: mini and full
 
-**Mini 22.3 kg, full 60 kg.** Nothing has been weighed. The part-by-part lists are `mini.loon` and `full.loon`; run either one to print its totals.
+**Mini 23.0 kg, full 60 kg.** Nothing has been weighed. The part-by-part lists are `mini.loon` and `full.loon`; run either one to print its totals.
 
 | | Total | Likely range | Every line at its low / high | Planned with before |
 |---|---:|---:|---:|---:|
-| Mini | **22.3 kg** | 21.6 to 24.0 | 19.6 / 27.8 | 23 kg |
+| Mini | **23.0 kg** | 22.3 to 24.7 | 20.2 / 28.5 | 23 kg |
 | Full | **60.2 kg** | 57.4 to 62.8 | 51.4 / 69.5 | 45 kg |
 
 The likely range assumes the errors of the lines are independent. It doesn't cover a part nobody has thought of.
+
+**The redrawn pelvis added 0.7 kg** (1,138 g instead of 449). The legs' real motor mounts are still a 300 g guess and may grow the same way.
 
 **Keep designing the mini for 24.5 kg, with 26 kg as the high case.** An earlier count gave 24.5 because it used the weight of the mini's old arm. An RS03 at each shoulder instead of an RS02 adds 1.0 kg, and the chest still has to grow. The grippers are counted empty.
 
@@ -15,7 +17,7 @@ The likely range assumes the errors of the lines are independent. It doesn't cov
 |---|---:|---:|
 | Weighed | 0 | 0 |
 | Maker's sheet (motors) | 6.9 kg | 20.9 kg |
-| From our model | 4.3 kg | 10.6 kg |
+| From our model | 5.0 kg | 10.6 kg |
 | Estimates from lymb, skul, hart, nerv | 9.1 kg | 24.0 kg |
 | Guess | 2.1 kg | 4.7 kg |
 

@@ -1,5 +1,7 @@
 # Mini motor bench: what to measure, in this order
 
+**Keep clear:** a motor on the bench needs the distance in its own section. **For a whole robot, nobody stands within 1.5 m of its feet, in any direction, while motors are enabled,** the person with the stop button included.
+
 For one RS06, one RS02 and one RS00. **None are bought yet; that is Cam's decision.** No frame part is cut until section 1 is done.
 
 **Also needed:** a USB-CAN adapter (check whether Cam has one), a supply with an adjustable current limit, calipers, a lever arm with known weights, and a way to log speed, voltage and temperature.
@@ -20,6 +22,7 @@ All three motors:
 1. **RS06 holding torque near standstill,** bolted to a plate the size of the real one, with temperature over time. The hip yaw needs 7.3 to 7.7 N.m on average, and the maker gives 8 for a stalled motor.
 2. Supply power at known torques, and winding resistance, cold and warm.
 3. What the drive does when CAN messages stop, with no load on the output.
+4. **Friction of an unpowered motor, RS06 and RS00:** torque to start turning and to keep turning, both directions, cold and warm, at several output positions, and again after some hours of running. **The lowest reading counts.** The squat without power (`sit/SIT.md`) needs about 2 N.m at each joint. If it's less than 1.5, hip roll and ankle roll need a friction ring.
 
 ## 3. Does an unpowered motor brake itself? (RS02; RS03 when there is one)
 Motor bolted down, lever and known weight on the output. Let it fall and log speed and voltage, up to 10 rad/s. **Keep people clear of the lever.** At steady speed, braking torque is weight x lever arm at that angle, minus friction.
@@ -39,3 +42,11 @@ Nothing in the design counts on this braking.
 - Does it do anything between 56 and 60 V?
 
 Until this is measured, no design may count on the drive limiting what it returns.
+
+## 5. Head computer, with nogn. No motors needed
+- **Longest pause of the control loop,** for at least an hour with everything running: cameras, speech, arm policy, logging, network. It must stay under 20 ms; nerv acts at 50.
+- **Air temperature in the chest,** once there is one, with pack and brake working. The neck motor is calculated for 60 C, which is an assumption.
+
+## 6. Whole robot, under the overhead support
+- **First the support itself, before the robot walks under it:** drop 26 kg through the 100 mm of slack, several times, and measure the peak pull. When the 60 s timer or the stop button cuts power in mid-step, the support has to catch the whole robot.
+- **Acceleration at the chest, unfiltered,** from nerv's motion sensor: walking, squatting, getting up, a gentle push. gryp wants to know whether 2 g is a sensible limit for checking the neck's spring.
