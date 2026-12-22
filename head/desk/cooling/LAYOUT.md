@@ -767,3 +767,33 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - **Shadow gap for the gas, 7 x 185 at z 130:** all 12.9 cm2, 6.5 with the middle half covered. Sideways way inside its own steel wall at least 7 cm2 per side up to y 38, then it closes quickly. 8 mm gives 7.4. A first render looks like a headband and cuts the round side covers, so it has to follow the crown's edge.
 - **Until Cam decides about the cell** (hart `b89acb29`): a closed aluminium box of 25 x 79 x 32, 1.5 mm thick, fills the bay and weighs 40 g like the cell. Screwed from inside, marked.
 - **hart's board** (about 50 x 22 x 9, outside the chamber): upright beside the computer, where 23 x 10 x 70 is free. Hardly any air left. The two neck switches end there on two separate plugs.
+
+**Decided by the coordinator, 22 December: 47 mm visible, base 23. The reason is fingers, not looks.** At 40 mm the gap under the chin closes to 1 mm when the head nods, and only 22 mm are left to the chest where 25 are usual. Cam sees 33, 40 and 47 side by side and can still choose shorter. audit agreed on paper to the RobStride 28 mm under the cell (hart, `HEAD_LFP.md` 6b); if motor or place change, that yes is gone.
+
+**Smallest gap from head to chest at 47 mm, mm (`map.mjs`, older chest shape, arms hanging, outside r 38 round the neck):**
+
+| Nod \ turn | 0 | 15 | 30 | 45 | 60 | 75 | 90 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| -25.5 (3 past the stop) | 30 | 29 | 29 | 28 | 28 | 27 | 27 |
+| -22.5 | 32 | 32 | 31 | 31 | 30 | 29 | 29 |
+| -15 | 39 | 38 | 37 | 37 | 36 | 36 | 36 |
+| -7.5 | 45 | 44 | 44 | 43 | 42 | 42 | 42 |
+| 0 | 48 | 47 | 47 | 47 | 48 | 48 | 47 |
+| 7.5 | 46 | 45 | 44 | 44 | 45 | 45 | 46 |
+| 15 | 42 | 42 | 41 | 41 | 41 | 42 | 43 |
+| 20 | 40 | 40 | 39 | 40 | 40 | 40 | 41 |
+| 25 | 39 | 38 | 38 | 37 | 37 | 38 | 38 |
+| 32.5 | 35 | 35 | 34 | 33 | 33 | 33 | 33 |
+| 35.5 (3 past the stop) | 33 | 33 | 32 | 31 | 31 | 31 | 31 |
+
+- **With or without the cell, same gaps:** the stops set them, not the weight, as long as the stops still hold with the rubber squeezed flat. The nod motor's body is held by the neck, so it does not hang on the head. The dummy block weighs 40 g like the cell. **That weight is on purpose, do not make it lighter:** balance and fall figures then hold for both versions.
+- **Skirt (`inlet.rs`):** from the neck's shoulder to a ring of about r 33 on the underside. Straight length in front 25 at rest, 9 fully nodded down; at the back 25 at rest, 45 fully nodded down. Five folds of 6 mm depth in 0.6 mm silicone need about 8 mm folded and reach about 60. So it fits at the worst position, by hand and tightly.
+- **New air inlet (`under.rs`, `inflow.rs`): slots in the head's underside, facing down.** Free area with room behind it: under the chin 8 cm2, beside the neck 7, behind the neck 11. The part behind is out, too close to nape outlet and gas side. 15 cm2 with 60 % open are 9 cm2: warmest room at 36 W about 33 / 31 / 20 C (clean / dirty / pessimistic), with 13 cm2 34 / 33 / 22. The lower rims of the side covers could add about 4 cm2. No rain falls in from above or the side, splashes from the chest are not checked. It is no further from the chest than before, 47 mm.
+- **Correction, gas way sideways (`along.rs`):** the "7 cm2 per side" was cut the wrong way. Across the flow it is less. Inside its own steel wall, 34 mm deep in from the outside, per side:
+
+| Along the band from the middle, mm | 33 | 40 | 46 | 50 | 56 | 60 | 66 | 70 | 75 | 80 | 85 | 90 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| cm2 | 3.8 | 3.6 | 3.7 | 3.6 | 3.6 | 3.9 | 7.6 | 8.9 | 8.9 | 2.6 | 2.5 | 2.5 |
+
+  With the middle half covered (free from 46 mm on) both sides together have 7.2 at the tightest before the slot opens, 6.4 are needed. Past the cell it stays 6.4 and over the computer 6.4 to 7, so those are the tightest spots. The whole way as one table comes with the redrawn shape.
+- **nogn: `Q1`, `Q2`, `Q44` can move up the full 15 mm by boxes** (board x 43 and 56). Keep board x 41 to 62, y 43 to 55 on the back free. The neck plug loses its place there.
