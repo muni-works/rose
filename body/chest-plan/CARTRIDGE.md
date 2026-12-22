@@ -35,6 +35,8 @@ Pushing in runs the other way round, and the pack first charges the robot's capa
 - **Switch in the latch:** the first of the two movements opens it while the bolts still hold. Closed means latched, so a broken wire switches the pack off. About 15 x 8 x 8 mm reserved near the upper bolts, an assumption; the latch isn't drawn. Open: it must not drop out while walking.
 - **Hard requirements for that switch (coordinator, hart, 2026-12-22):** it opens at least 100 ms before the power contacts part, also with a fast pull. It stays open whenever the pack is out, also with the handle folded back. And it never opens for more than 30 ms while walking, or the robot drops.
   - **No solution yet for the 100 ms:** two movements in a row only fix the order, not the time.
+  - Direction (not drawn, not measured): a quarter turn, then the pull. The switch opens in the first few degrees, and the bolt lets go of the pack only at the end of the turn. A printed dummy and a 240 fps video have to show how fast a quick hand does it. If that is under 100 ms, a damper or a second grip is added.
+  - hart could shorten the board's filter so that about 35 ms would do. Only a fallback: it needs a shaking test with the real latch and the coordinator's yes.
   - Idea for the second: it closes only when a fixed tab on the frame and the closed bolt both press it.
 
 ## Hot gas and pressure
