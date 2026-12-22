@@ -1,5 +1,9 @@
 # nerv Rev A2 — Fabrication & Assembly Package
 
+> **DO NOT ORDER: rev A2 and rev A3 are both unbuildable as drawn (2026-12-22).**
+> The 30 A input net `VIN_F` (`F1` to `Q1`) is joined only by 0.11 mm tracks, about 0.3 Ω or more: roughly 9 V lost and 270 W of heat at 30 A. Several port nets have the same fault. KiCad DRC passes because it checks connection, not current capacity.
+> Details and the fix: [PR #45](https://github.com/muni-works/rose/pull/45).
+
 Generated from `electronics/nerv/nerv.loon`, `electronics/nerv/nerv.kicad_sch`, and `electronics/nerv/place/nerv_card_fin.kicad_pcb` using `vcad` (pure Rust routing & copper-pour engine) + KiCad 9.0.3 (`kicad/kicad:9.0.3`) and verified end-to-end with `ngspice-39`.
 
 > **DO NOT UPLOAD, QUOTE, OR ORDER WITHOUT CAM'S EXPLICIT GO.**
