@@ -373,10 +373,10 @@ Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). 
 - Not locked 1 s after bit 3 went to 1: port 6 off. **Also while the start test is still running.** Not seen locked since port 6 was last on: no arming.
 - **After port 6 comes on nerv accepts bit 0 = 0** (nogn, audit 2026-12-22; otherwise nothing could ever arm):
   - **nerv doesn't enable the nod motor and sends it no movement until bit 4 is 1.** The turn motor isn't affected.
-  - **The nod is enabled (bit 1) and bit 4 still isn't 1 after 2 s** with port 6 on (nogn agrees, on paper; filling the motor's capacitors takes up to 0.35 s each time): port 6 off, reported, no second try without a person.
+  - **The nod is enabled (bit 1) and bit 4 still isn't 1 after 2 s** with port 6 on (*proposed until the real start test has been timed;* nogn and audit agree on paper, filling the motor's capacitors takes up to 0.35 s each time): port 6 off, reported, no second try without a person.
   - **Nobody enabled the nod:** no time limit, it stays locked. The buttons only work while port 6 is under 10 V, so it stays that way until the next start. "Locked" is then never proven, so a sit switches port 6 off after 1 s. Harmless by rose's first runs.
   - Bit 4 falls back to 0 while port 6 is on: nod motor off, then the same 2 s.
-- **Bit 6 of `0x016` is 0:** nerv lets the nod make the clutch check's own movement and nothing else (*proposed*). `U37` can't see the clutch, so whoever moves the nod for the check reports the result to it. Who that is stays open until the nod has its new shape.
+- **Bit 6 of `0x016` is 0:** nerv reports "clutch not checked" and lets the nod make the check's own movement and nothing else (*proposed*). **Bit 4 is never proof of the clutch** (audit). `U37` can't see the clutch, so whoever moves the nod for the check reports the result to it. Who that is stays open until the nod has its new shape.
 - **Port 6 is never switched on again before bit 6 of `0x013` has been 1 in at least three messages.** Otherwise a short off would keep an old test result alive.
 - At least 5 ms between two `0x016`.
 
