@@ -89,14 +89,14 @@
       1.0]]
     [let ax [* [+ 64.0 [* -14.0 h] quad_swell] s_bot]]
     [let ay [* [+ 64.0 [* -8.0 s]] [+ 0.68 [* 0.32 s_bot]]]]
-    ; Smooth hamstring-to-popliteal forward curve (+X) keeping patella flush & RS03 (r=53.5) covered
+    ; Smooth hamstring-to-popliteal forward curve (+X) keeping patella flush & RS04 (r=60.0) covered
     [let cx [* 8.0 h]]
     ; Exact circular Ø128 mm (n=2.0) at hip-yaw seam (u=1) -> sculpted n=3.0 at knee (u=0)
     [let n  [+ 2.0 [* 1.0 [smoothstep [/ d 0.65]]]]]
     [superellipse-sketch-z z cx yc ax ay n 44]]
     [range 0 [+ n_rings 1]]]]
-  ; Coaxial r=55.5 knee barrel keeps RS03 (r=53.5) fully enclosed with a uniform 2 mm wrap reveal
-  [let knee_drum [pipe [cylinder 55.5 78.0]
+  ; Coaxial r=65.0 knee barrel keeps RS04 (r=60.0) fully enclosed with a 5 mm wrap
+  [let knee_drum [pipe [cylinder 65.0 78.0]
     [rotate -90.0 0.0 0.0]
     [translate 0.0 [- yc 39.0] LEG_KNEE_Z]]]
   [union [loft rings] knee_drum]]]
@@ -132,8 +132,8 @@
     [superellipse-sketch-z z cx yc ax ay n 44]]
     [range 0 [+ n_rings 1]]]]
   [let body [loft rings]]
-  ; Coaxial knee socket reveal wrapping smoothly around the lower-thigh knee drum
-  [let knee_cut [pipe [cylinder 57.5 144.0]
+  ; Coaxial knee socket reveal wrapping smoothly around the lower-thigh knee drum (2 mm reveal)
+  [let knee_cut [pipe [cylinder 67.0 144.0]
     [rotate -90.0 0.0 0.0]
     [translate 0.0 [- yc 72.0] LEG_KNEE_Z]]]
   [pipe body [difference knee_cut]]]]

@@ -36,8 +36,8 @@ Matches `lymb/arm/lymb_v11_folded.loon` verbatim (SendCutSend / OSHCut standard 
 | 4 | `al-shoulder-bridge` | 3.175 mm 5052-H32 | 2× 90° | 87.13 | **233.5** | L/R 10°-canted J1 RS03 stator cheeks (`J1_STATOR_Y = ±89.0`, `56.6 mm` stack) |
 | 5 | `al-shoulder-xbar` | 3.175 mm 5052-H32 | 1× 90° | 19.63 | **52.6** | Upper spine cross-tie bar under neck chuk |
 | 6 | `al-thigh-up-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 50.22 / 50.26 | **134.6 / 134.7** | Hip-pitch RS04 output → hip-yaw RS03 stator bulkhead; 14 mm flanges |
-| 7 | `al-thigh-lo-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 74.25 / 74.25 | **199.0 / 199.0** | Hip-yaw RS03 output → knee RS03 stator cheek; `torc max` standoffs on web |
-| 8 | `al-shin-l/r` | 3.175 mm 5052-H32 | 4× 90° ea | 115.07 / 115.07 | **308.4 / 308.4** | Knee RS03 output → ankle ear; 14 mm flanges; internal RS02 standoffs; `torc max` web |
+| 7 | `al-thigh-lo-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 74.25 / 74.25 | **199.0 / 199.0** | Hip-yaw RS03 output → knee RS04 stator cheek; `torc max` standoffs on web |
+| 8 | `al-shin-l/r` | 3.175 mm 5052-H32 | 4× 90° ea | 115.07 / 115.07 | **308.4 / 308.4** | Knee RS04 output → ankle ear; 14 mm flanges; internal RS02 standoffs; `torc max` web |
 | 9 | `al-foot-l/r` | 3.175 mm 5052-H32 | 2× 90° ea | 80.41 / 80.41 | **215.5 / 215.5** | Hat-channel on 11 mm TPU sole pad; folded upright pushrod anchor tabs |
 | 10 | `cnc-hip-arm-l/r` | 10 mm 6061-T6 CNC | 0 | 73.33 / 73.00 | **198.0 / 197.1** | Stays billet inside Option D solid rear wall (`x ≤ -34.5`); aft pocketed web |
 | 11 | `cnc-neck-flange` | 6.5 mm 6061-T6 CNC | 0 | 11.24 | **30.3** | `skul pro` (`NECK_X = +4.0`), open `Ø68` bore + 4 spider tabs (`±45°/±135°`); `torc mini` flush on `10.5 mm` standoffs (`z = 511.5`) |
@@ -64,13 +64,14 @@ Confirmed `torc` ladder (2026-12-20 CoS directive):
 | Torso | Neck / `skul pro` | — (in `skul pro`) | — | `torc mini` ×1 | 4× M2.5 (`10.5 mm` standoffs) under `cnc-neck-flange` spider tabs (`NECK_X = +4.0 mm`, `Ø78 → Ø72 → Ø78` collar) |
 | Legs | Hip pitch L/R | RS04 | 2 | `torc max` ×2 (thigh web) | 4× M3 (`4.0 mm` standoffs) on `thigh-lower-c` |
 | Legs | Hip yaw L/R | RS03 | 2 | *(paired above)* | — |
-| Legs | Knee pitch L/R | RS03 | 2 | `torc max` ×2 (shin web) | 4× M3 (`3.0 mm` standoffs) on `shin-c` |
+| Legs | Knee pitch L/R | RS04 (Ø120×52.2) | 2 | `torc max` ×2 (shin web) | 4× M3 (`3.0 mm` standoffs) on `shin-c` |
 | Legs | Ankle diff L/R (calf pair) | RS02 (Ø78.4×41.5) | 4 | *(paired above)* | Internal `rs02_stand` into `shin-c` |
 
-### Knee & Hip-Yaw RS03 vs. RS04 Sizing Note
-- **Current fit:** `RS03` (`Ø107 OD`, `13 N·m` cont / `60 N·m` peak) fits cleanly inside the locked Option C `Ø128` thigh (`10.5 mm` radial wall margin) and `r = 57.5 mm` knee drum.
-- **Static squat check (~28–32 kg total humanoid mass, ~15 kg per leg standing / ~24 kg single-leg peak):** at 45° knee bend (`~0.24 m` CoM lever), static holding torque is ~`35 N·m` total (**~`17.5 N·m`/knee** double-leg, **~`35 N·m`** single-leg stance) — **above RS03 continuous (`13 N·m`)** though within RS03 peak (`60 N·m`).
-- **Recommendation before cutting final leg shells:** Keep `RS03` for hip yaw (low gravity moment) and **verify knee thermal duty or widen the knee drum to `r = 65 mm` for `RS04` (or dual-gear/belted reduction)** if sustained deep-squat / heavy-dynamic locomotion is required.
+### Knee & Hip-Yaw RS03 vs. RS04 Sizing Note (matched to Booster T2)
+- **Booster T2 knee reference:** direct coaxial joint (no linkage/reduction), `135 N·m` URDF effort limit (`140 N·m` max joint peak), `20.9 rad/s`, `0..148°` range, ~`Ø152 × 108 mm` knee housing at `1.4 m` / `42 kg`.
+- **Knee fit (RS04):** `RS04` (`Ø120×52.2`, `120 N·m` peak / `25 N·m` cont) is the closest RobStride to T2's knee class. It fits the locked Option C `Ø128` thigh with `4.0 mm` radial wall (`r = 64 mm` shell over `r = 60 mm` can) and `r = 65 mm` knee drum (`5 mm` wrap); shin clevis cut `r = 67 mm` gives the `2 mm` reveal.
+- **Static squat check (~28–32 kg total humanoid mass, ~15 kg per leg standing / ~24 kg single-leg peak):** at 45° knee bend (`~0.24 m` CoM lever), static holding torque is ~`35 N·m` total (**~`17.5 N·m`/knee** double-leg, **~`35 N·m`** single-leg stance) — within RS04 peak (`120 N·m`) and above RS03 continuous (`13 N·m`); RS04 continuous (`25 N·m`) covers double-leg but not sustained single-leg squat.
+- **Hip yaw:** remains `RS03` (`Ø107×56.6`, `13 N·m` cont / `60 N·m` peak) for its low gravity moment; T2 uses the same 135 N·m limit class across the leg, so hip yaw is the remaining leg-joint gap if dynamic duty demands it.
 - **`lymb` J1 flank datum:** `lymb v11` (`e82c47b`) uses `55.0 mm` stalk (`Ø106 OD`) vs `torso_mech.loon`'s `56.6 mm` RS03 stack (`1.6 mm` nominal recess on the torso shoulder cheek).
 
 ## 5. Fastener BOM (Body Skeleton + `torc` Mounts)
@@ -86,8 +87,8 @@ Confirmed `torc` ladder (2026-12-20 CoS directive):
 | F7 | Hip-pitch RS04 outputs → `thigh-upper-c` | M5×12 SHCS | 16 | 2× 8 @ Ø36 | 5.5 N·m |
 | F8 | Hip-yaw RS03 stators → `thigh-upper-c` | M4×10 SHCS | 16 | 2× 8 @ Ø98 | 2.8 N·m |
 | F9 | Hip-yaw RS03 outputs → `thigh-lower-c` | M4×10 SHCS | 12 | 2× 6 @ Ø30.36 | 2.8 N·m |
-| F10 | Knee RS03 stators → `thigh-lower-c` | M4×10 SHCS | 16 | 2× 8 @ Ø98 | 2.8 N·m |
-| F11 | Knee RS03 outputs → `shin-c` | M4×10 SHCS | 12 | 2× 6 @ Ø30.36 | 2.8 N·m |
+| F10 | Knee RS04 stators → `thigh-lower-c` | M4×10 SHCS | 20 | 2× 10 @ Ø106 | 2.8 N·m |
+| F11 | Knee RS04 outputs → `shin-c` | M5×12 SHCS | 16 | 2× 8 @ Ø36 | 5.5 N·m |
 | F12 | Calf RS02 stators → `shin-c` standoffs | M4×16 SHCS | 16 | 4× 4 @ Ø52 | 2.8 N·m |
 | F13 | Calf RS02 outputs → crank arms | M4×14 SHCS | 24 | 4× 6 @ Ø24 | 2.8 N·m |
 | F14 | Heim joints (M6 spherical) → cranks & foot tabs | M6×20 SHCS + nylon locknut | 8 + 8 | 4/leg | 8.0 N·m |
@@ -95,7 +96,7 @@ Confirmed `torc` ladder (2026-12-20 CoS directive):
 | F16 | `torc pro` (2×) → `torso-spine` | M2.5×6.8 standoff + M2.5×14 SHCS | 8 + 8 | Ø48 BCD (±28°/±152°, A2.4) | 0.6 N·m |
 | F17 | `torc mini` (1×) → `cnc-neck-flange` | M2.5×10.5 standoff + M2.5×14 SHCS | 4 + 4 | Ø32 BCD (±45°/±135°) | 0.6 N·m |
 
-**Consolidated screw & hardware total:** `268` fasteners + `36` standoffs (`M4×10`: 122, `M4×14/16`: 40, `M5×12/16`: 40, `M6×20` + locknuts: 16, `M3` set: 48, `M2.5` set: 24).
+**Consolidated screw & hardware total:** `276` fasteners + `36` standoffs (`M4×10`: 114, `M4×14/16`: 40, `M5×12/16`: 56, `M6×20` + locknuts: 16, `M3` set: 48, `M2.5` set: 24).
 
 ## 6. Kinematic Joint-Range Sweep (`vcad check-joint-range --chain`)
 
@@ -111,11 +112,11 @@ Run on `body/loon/full_mech_kin.loon` (folded skeleton + actuators + electronics
 | `l_ankle_pitch` / `r_ankle_pitch` | `-35..+35` | **`-35..+35`** | PASS |
 | `l_ankle_roll` / `r_ankle_roll` | `-20..+20` | **`-10..+20` (L) / `-20..+20` (R)** | `l_ft_c ↔ l_heim` single-voxel open-chain graze (`276 mm³` at `-15°`); real closed-loop linkage articulates together |
 | `l_hip_pitch` / `r_hip_pitch` | `-110..+50` | **`-30..+50` (L) / `-95..+50` (R)** | `l_tu_sh ↔ l_hr_arm` (`228 mm³` solid-loft graze at `-35°`); pelvis shell hit at **`-100°`** (`2.9 cm³`) |
-| `l_knee` / `r_knee` | `0..+130` | **`0..+95`** *(was `+65°`)* | **`sh_sh ↔ tl_sh`** shell pinch at `+100°` (`38.2 cm³`) with coaxial `r = 55.5` knee drum (RS03 covered, smooth hamstring taper) |
+| `l_knee` / `r_knee` | `0..+130` | **`0..+100`** *(was `+65°`)* | **`sh_sh ↔ tl_sh`** shell pinch at `+105°` (`38.2 cm³` pair overlap) with coaxial `r = 65.0` knee drum (RS04 covered, smooth hamstring taper) |
 
 ### Open Items Before Cutting Metal
-1. **Deep-squat knee range (`+95° → +130°`):** Smooth hamstring-to-popliteal taper + coaxial `r = 55.5 mm` knee drum raised flexion from `+65°` to **`+95°`** with zero exposed RS03 and zero sharp notch; pushing all the way to `+130°` requires either flattening the calf swell or switching to a two-link knee fairing.
+1. **Deep-squat knee range (`+100° → +130°`, T2 is `+148°`):** Smooth hamstring-to-popliteal taper + coaxial `r = 65 mm` knee drum raised free flexion from `+65°` to **`+100°`** with zero exposed RS04 and zero sharp notch; reaching T2's `+148°` (or the `+130°` limit) requires either flattening the calf swell or switching to a two-link knee fairing.
 2. **Upper-thigh hollow entry slot & pelvis front lip:** Real hollow `3 mm` PA12 upper thigh shell needs an inboard slot around `cnc-hip-arm` (eliminates the `228 mm³` solid-loft artifact at `l_hip_pitch = -35°`); `-100°` pelvis cup graze (`2.9 cm³`) sits beyond normal deep squat.
-3. **Knee torque confirmation:** Decide whether to keep `RS03` (fits locked shell) or step knee to `RS04` (`r = 65 mm` drum) before ordering bent leg stock.
+3. **Knee thermal duty:** RS04 continuous (`25 N·m`) covers the `17.5 N·m` double-leg static squat but not sustained `35 N·m` single-leg stance; verify duty or add reduction before heavy-dynamic locomotion.
 4. **Provisional `torc max` / `torc mini` hole patterns:** Lock exact BCD once `torc max` and `torc mini` PCBs leave concept layout (only `torc pro` A2.4 is measured today).
 5. **`skul pro` interface locked (`claude/desk-head @ 6776060`):** `NECK_X = +4.0 mm`, `CHEST_NECK_Z = 536.0 mm`, `Ø78 → Ø72 → Ø78 mm` collar, open `Ø68 mm` pass-through, `CHUK_BORE_R = 30.0 mm` (`Ø60.0 mm`, `1.0 mm` radial clearance over `skul pro`'s `Ø58.0 mm` column), `CHUK_RING_R = 39.8 mm` (`Ø79.6 mm` orange ring kept at `+0.8 mm` proud — not widened to `Ø82 mm`), `cnc-neck-flange` 4-spoke spider tabs, `torc mini` flush on `10.5 mm` standoffs.
