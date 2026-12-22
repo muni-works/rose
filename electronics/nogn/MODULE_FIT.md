@@ -152,7 +152,7 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 
 - **SEAT2 runs through the power plug to `R839`, 10 kΩ to GND.** nerv's hardware accepts 1.50 to 1.90 V, and 10 kΩ gives 1.65 V. A loose plug or broken wire reads 3.3 V and a short to GND reads 0 V. Either one switches off ports 5 and 6 without firmware. Agreed with nerv; calculated, not bench tested.
 - **"48 V good" in the heartbeat: 1 = good, 0 = gone.** nerv also treats 100 ms without a valid heartbeat as gone. On this board, module pin 127 is the other way round: low = good, high = gone.
-- **nerv's port 5:** 51.6 V steady; design for 60 V. Short peak not calculated: assume up to 100 V for a few µs. `U800` is rated lower than that, so this has to be settled before the board is built.
+- **nerv's port 5:** 51.6 V steady; design for 60 V. Short peak not calculated: assume up to 100 V for a few µs. See the next section.
 - Not settled: Molex's hot ratings at 4, 8 and 10 circuits, the fit in the head, hart's yes to the 10 + 4 split, and the Micro-Fit's mated length.
 
 skul's two round battery legs run along both long edges of the back. Tall parts there have to stay between y 4.9 and 51.1 mm. Both connectors break that where they are now.
@@ -166,6 +166,27 @@ skul's two round battery legs run along both long edges of the back. Tall parts 
 | Left, x 0 to 14 | 20, including both USB-C and SSD connectors | next to the converters, and the sensor is far from them | needs the SSD moved, and it takes the space for the pro's cooling plate |
 
 Counts are by pad outline on the back only. Neither has been placed yet.
+
+## The spike on the 48 V input
+
+Assumed: 100 V at the plug for a few µs, on top of 51.6 V. nerv will send the real height and duration. Simulated here with an ideal 100 V source and 0.3 µH of lead, worst-case clamp voltages; nothing measured.
+
+| At the switch input | 3 µs | 6 µs | 10 µs |
+|---|---|---|---|
+| Today: SMAJ51A, 0.1 µF | 124 V | 124 V | 124 V |
+| Larger clamp only, SMCJ51A | 100 V | 100 V | 100 V |
+| SMCJ51A, 10 µH, 4 µF | 68 V | 78 V | 88 V |
+| SMCJ51A, 22 µH, 4 µF | 65 V | 70 V | 77 V |
+
+**Today's eFuse `U800` (TPS26631) has to be replaced.** It is rated 67 V, or 75 V for 10 ms at 25 °C only. No option above keeps it under 67 V at 6 µs.
+
+**Proposed: LM5069 controller with an external 100 V FET.** It works from 9 to 80 V and is rated 100 V absolute maximum (TI). It still needs the SMC clamp, about 10 µH, and about 4 µF that is really there at 50 V. That leaves 22 V at 6 µs and 12 V at 10 µs.
+
+Still to do before it is drawn:
+
+- a FET whose safe operating area covers start-up and a short at 60 V. `Q1`'s type is not checked for this.
+- damping for the coil and capacitor against the 12 V converter, and what they do when the port switches on
+- board area for the coil, clamp, capacitors and FET
 
 ## Two faults in the power control
 

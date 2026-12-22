@@ -8,7 +8,7 @@ When set, it turns off the module's switch, `U6`, `U7`, the charge switch and th
 
 **Supply:** two sources, joined with diodes, so either one keeps the latch's memory:
 
-- a small linear regulator straight from 48 V, under 1 mA and about 50 mW at most. nerv's port gives 51.6 V steady, and 60 V is the design value. Its short peak isn't calculated yet: assume 100 V for a few µs. Candidate: TPS7A4001, 7 to 100 V, 105 V absolute maximum, 25 µA typical and 65 µA maximum (TI). It gets a series resistor and a capacitor in front.
+- a small linear regulator straight from 48 V, under 1 mA and about 50 mW at most. The port gives 51.6 V steady, and 60 V is the design value. Its short peak isn't calculated yet: assume 100 V for a few µs. Candidate: TPS7A4001, 7 to 100 V, 105 V absolute maximum, 25 µA typical and 65 µA maximum (TI). It gets a series resistor and a capacitor in front.
 - a small regulator from the pack side (TPS709 family, 30 V, about 1 µA)
 
 A capacitor holds the latch for more than 1 s without power, so a bouncing contact can't clear it. 100 µF holds it for about 30 s at 5 µA, from 3.3 V down to 1.8 V **[C]**.
@@ -64,7 +64,7 @@ Each pulse from the fan restarts a 45 s timer. It must never run out before 40 s
 **Conditions before it goes in the netlist:**
 
 1. A blank, wrongly loaded or unpowered chip means head off and ESTOP at stop. Pull resistors have to do that, not settings.
-2. Programmed once. The design source, a readable truth table, a timing table and a checksum or version that can be read on the board are in the repo. How the parts get programmed before assembly, and the cost, are written down.
+2. Programmed once. The design source, a readable truth table and a timing table are in the repo, and the version is on a label. How the parts get programmed before assembly, and the cost, are written down.
 3. A test of the truth table: every restart rule, start-up, brown-out, and each input stuck high or low.
 4. Real stock and price, and the audit's pin check.
 
@@ -87,9 +87,15 @@ Each pulse from the fan restarts a 45 s timer. It must never run out before 40 s
 
 No stuck input keeps the head on at 60 °C, because the temperature cut is a separate part.
 
-**Choices to confirm:**
+**Decided by the coordinator:**
 
-- 48 V that returns while the head is still hot counts. The head starts once it has cooled.
+- 48 V that returns while the head is still hot counts. The head starts once it has cooled. Only the head's computer starts: neck and body stay off until someone re-enables them. It reports why it had stopped. If hart's pack stopped for heat, its button rule wins.
+- After a second heat stop in a row it starts only to report.
+- The three risky stuck inputs are accepted, if the module checks at every start that each input has been seen in both states where possible, and reports a stuck one.
+- A stopped fan must be caught by a path that doesn't share an input with "shutdown request" or "supply good". **The rules above don't meet this yet:** "supply good" stuck low hides a stopped fan. The fan timer has to become a separate part that starts from the module's supply itself.
+
+**To confirm:**
+
 - The restart level is set to 50 °C in the model. skul has to confirm it.
 - The count of heat stops is lost after about 30 s with no supply at all. The pack's button also clears it, because a person pressed it.
 
@@ -98,7 +104,8 @@ No stuck input keeps the head on at 60 °C, because the temperature cut is a sep
 From TI's sheet SCPS289B: one-time programmable, 1.71 to 5.5 V, -40 to 125 °C, all pins high-impedance until it has started. Unused pins get a 1 MΩ pull-down.
 
 - **Fits:** 7 inputs and 2 outputs on its 10 pins. Its slow oscillator is off by -6 to +3.8 %, so 45 s becomes 43 to 48 s **[C]**.
-- **Doesn't fit yet:** reading a version over I2C needs 2 pins, and only 1 is free.
+- **Version:** printed on a label and checked at programming. No readback over I2C (coordinator).
 - **Caution:** TI says the outputs are unpredictable until start-up is done. `U23` keeps the converters and the module's switch off for 1.7 s at power-up. The charge switch and the 48 V converter need the same protection.
-- **A wrongly loaded chip** could drive "run" high, and a pull resistor can't stop that. It needs a second condition outside the chip.
+- **A wrongly loaded chip** could drive "run" high, and a pull resistor can't stop that. A second condition outside the chip is required.
+- **Before choosing it:** a simple bench test has to find a wrongly programmed part, because it can only be programmed once.
 - **Not checked:** stock, price, how parts get programmed before assembly, and whether the rules fit its logic blocks.
