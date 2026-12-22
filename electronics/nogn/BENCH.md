@@ -89,3 +89,4 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 71 | `V12` raised slowly and in 1 V steps from a bench supply, 48 V input fed separately | latch trips between 13.27 and 13.61 V, within 20 µs | anything else |
 | 72 | Flat cable missing, half in, shifted by one, mirrored, and pulled while running at 41 W | no start, red light; pulled: everything off within 0.3 s, nerv reads "stop" the whole time | any start, or "run" at nerv |
 | 73 | Each supply contact shorted to ground at the second board | under 0.5 A in the contact, main board's own rail stays in range | more |
+| 74 | Load step from the computer, head on the pack alone, charging paused, 20 times | steady within 150 mA for 1 s, step of 1 A or more, steady for 1.5 s, `rint_updates` goes up each time | not steady enough: hart checks whether the pack can measure with less, or the board gets a load resistor |

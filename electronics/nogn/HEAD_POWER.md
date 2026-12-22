@@ -236,7 +236,7 @@ Everything is switched off before the head is lifted: see [SWAP.md](SWAP.md).
 - **Message to nerv,** every 100 ms, 8 bytes: bits, charge in %, lowest cell in mV (2 bytes), age of the pack's data in 10 ms, format version, sequence, checksum. Identifier `0x010`, provisional (nerv). Too old after 300 ms, pack data too old after 1 s.
 - **Bits:** 0 pack is fine, 1 may start walking, 2 may take another step, 3 battery swap wanted, 4 to 6 why not (battery too low, too cold, no pack, pack stopped, no valid data, power limit not set). nerv shows the reason to the person.
 - Bit 0 or 2 gone while walking: finish the step, feet side by side, controlled sit, no new step. A person has to enable again.
-- **A sit-down that has started goes before the head's clean shutdown** (hart, coordinator): drop the load, sit, and shut down only once nerv reports "sit finished", about 30 s after "no new step" at most. **Exception:** lowest cell under 3.02 V for 0.3 s. The pack is about to cut off at 2.985 V then, so save what you can.
+- **A sit-down that has started goes before the head's clean shutdown** (hart, coordinator): drop the load, sit, and shut down only once nerv reports "sit finished": 6 to 7 s expected, 30 s at most. **Missing after 30 s:** the head stays on and says "sit not finished, support the robot". nerv keeps the legs powered. For the pack, plan with 70 s in all. **Exception:** lowest cell under 3.02 V for 0.3 s. The pack is about to cut off at 2.985 V then, so save what you can.
 - **Dropped when a sit starts:** charging, speakers, microphones. That leaves 36 W at the pack in the 20 W mode, 58 W if the mode limit has failed (worst-case estimates, 93 % converters). **hart calculates that both hold** from "no new step" with an aged pack: 58 W for 381 s at 10 °C and 141 s at 23 °C, and still 76 s with worse cells. If nothing gets dropped, 71 W, don't count on more than 15 s at 10 °C. With cells 30 % over the assumed resistance 71 W cuts off at once at 10 and 15 °C, so the pack's own measured resistance always counts when it's higher.
 - **After "sit finished" the head stays on as long as the battery allows,** warns loudly, and shuts down only when the battery demands it or a person has confirmed the support (nerv). **Reason:** the crouch holds without the head, but the head's silence starts nerv's 60 s timer. Then the legs lose power and the robot rolls back, and its head hits at 4.2 m/s (rose, calculated). By design, not programmed or tested.
 - **No charging while walking.**
@@ -246,7 +246,9 @@ Everything is switched off before the head is lifted: see [SWAP.md](SWAP.md).
 
 - **No new step:** `cell < 3.10 V + (8.3 A − current) × R`
 - **Start walking:** `cell > 3.25 V + (8.3 A − current) × R`
-- **R** goes by the coldest cell: 71 mΩ at 10 °C, 2 mΩ less for each degree, 45 mΩ from 23 °C up. If the pack measures more, its figure counts. Missing or invalid: 98 mΩ.
+- **R** goes by the coldest cell: 71 mΩ at 10 °C, 2 mΩ less for each degree, 45 mΩ from 23 °C up. If the pack measures more, its figure counts, the worst of the three cells.
+- **No walking without a measured value,** or with one more than 30 % over the rule's: above 92 mΩ at 10 °C, above 58 mΩ from 23 °C (coordinator). `rint_updates` 0 means not measured. The 98 mΩ in `MODULE_FIT.md` stay for the shutdown rule only.
+- **Measuring needs load steps on the pack alone** (hart): charging paused, load steady within 150 mA for 1 s, then at least 1 A more or less, steady for 1.5 s. On the neck the pack carries nothing, so nerv has to switch port 5 off for it. **Only while the robot is on its support or sitting, never standing:** the head hangs on a pack nobody has measured yet. Sequence in `MODULE_FIT.md`, four steps up and down, 8 readings, about 20 s. **Not shown yet:** whether the computer's load can be held that steady (bench row 74).
 - **No walking with the coldest cell under 10 °C.** Today's frame carries only the hottest: take that minus 7 °C until hart's next frame (`0xA9`, 30 bytes) carries the coldest.
 - **No walking while the pack can't take over at once.** From 45 °C its charge switch opens, and the neck dropping out then costs another 0.7 to 1 V for up to 250 ms, which switches the module off (`U23`). So: no walking from 44 °C reported until it's back at 42. The next frame has a bit for it, state bit 3, "can take over the head now". No bit, no walking.
 
@@ -256,7 +258,6 @@ Everything is switched off before the head is lifted: see [SWAP.md](SWAP.md).
 | 15 °C | 3.61 V | 3.76 V |
 | 20 °C | 3.52 V | 3.67 V |
 | 23 °C and up | 3.47 V | 3.62 V |
-| unknown | 3.91 V | 4.06 V |
 
 Calculated for the mini's P28A with guessed resistances for aged cells, nothing measured. 
 **At most 47 W while walking:** the computer runs in its 20 W mode (47 W for the head in the worst case, 36 W realistic, from the table above).
