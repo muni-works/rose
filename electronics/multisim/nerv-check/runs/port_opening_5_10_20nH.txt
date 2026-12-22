@@ -1,0 +1,493 @@
+Port switch-off into a short and under load, predicted, not measured. 58.1 V, -10 and 125 C (worst of both shown), 100 ohm + 0.5 uF at VS, short 3 mohm, lcl = stray inductance in the port clamp's path.
+Gate clamp = one 15 V TVS (19.5 V at the top of its range) plus a diode from ground to the port's gates. The FETs' safe area is NOT judged. Ports 6 and 7: FET gain 70 A/V2, trips 9 and 17.5 A assumed.
+
+as drawn | limb | 5 nH | l=.02 | SRC -38.1 | CS- -19.3 | A 102 V | 1.17 mJ | opens at 737 A | off 0.63 us
+as drawn | limb | 5 nH | l=.05 | SRC -49.9 | CS- -16.0 | A 104 V | 1.53 mJ | opens at 678 A | off 0.74 us
+as drawn | limb | 5 nH | l=.1 | SRC -44.8 | CS- -11.3 | A 105 V | 1.06 mJ | opens at 514 A | off 0.75 us
+as drawn | limb | 5 nH | l=.2 | SRC -32.3 | CS- 7.2 | A 91 V | 0.29 mJ | opens at 350 A | off 0.46 us
+as drawn | limb | 5 nH | l=.3 | SRC -25.3 | CS- 16.8 | A 78 V | 0.15 mJ | opens at 272 A | off 0.38 us
+as drawn | limb | 5 nH | l=.5 | SRC -18.2 | CS- 27.2 | A 73 V | 0.06 mJ | opens at 194 A | off 0.34 us
+as drawn | limb | 5 nH | l=1 | SRC -11.8 | CS- 37.4 | A 70 V | 0.02 mJ | opens at 121 A | off 0.31 us
+as drawn | limb | 5 nH | load | SRC 0.6 | CS- 56.5 | A 65 V | 0.00 mJ | opens at 43 A | off 0.24 us
+as drawn | limb | 10 nH | l=.02 | SRC -41.3 | CS- -18.4 | A 105 V | 1.19 mJ | opens at 743 A | off 0.64 us
+as drawn | limb | 10 nH | l=.05 | SRC -59.5 | CS- -14.4 | A 106 V | 1.93 mJ | opens at 678 A | off 0.75 us
+as drawn | limb | 10 nH | l=.1 | SRC -51.6 | CS- -10.3 | A 107 V | 1.40 mJ | opens at 514 A | off 0.78 us
+as drawn | limb | 10 nH | l=.2 | SRC -39.8 | CS- 7.3 | A 97 V | 0.31 mJ | opens at 350 A | off 0.48 us
+as drawn | limb | 10 nH | l=.3 | SRC -30.8 | CS- 16.8 | A 82 V | 0.15 mJ | opens at 272 A | off 0.38 us
+as drawn | limb | 10 nH | l=.5 | SRC -21.9 | CS- 27.2 | A 72 V | 0.06 mJ | opens at 194 A | off 0.34 us
+as drawn | limb | 10 nH | l=1 | SRC -14.0 | CS- 37.4 | A 70 V | 0.02 mJ | opens at 121 A | off 0.31 us
+as drawn | limb | 10 nH | load | SRC 0.6 | CS- 56.5 | A 65 V | 0.00 mJ | opens at 43 A | off 0.24 us
+as drawn | limb | 20 nH | l=.02 | SRC -44.0 | CS- -16.3 | A 105 V | 1.19 mJ | opens at 750 A | off 0.65 us
+as drawn | limb | 20 nH | l=.05 | SRC -69.1 | CS- -11.9 | A 108 V | 2.74 mJ | opens at 679 A | off 0.78 us
+as drawn | limb | 20 nH | l=.1 | SRC -59.1 | CS- -7.6 | A 109 V | 1.96 mJ | opens at 514 A | off 0.85 us
+as drawn | limb | 20 nH | l=.2 | SRC -52.6 | CS- 7.7 | A 105 V | 0.51 mJ | opens at 350 A | off 0.90 us
+as drawn | limb | 20 nH | l=.3 | SRC -40.9 | CS- 16.8 | A 86 V | 0.15 mJ | opens at 272 A | off 0.38 us
+as drawn | limb | 20 nH | l=.5 | SRC -28.6 | CS- 27.2 | A 71 V | 0.06 mJ | opens at 194 A | off 0.34 us
+as drawn | limb | 20 nH | l=1 | SRC -18.1 | CS- 37.4 | A 70 V | 0.02 mJ | opens at 121 A | off 0.31 us
+as drawn | limb | 20 nH | load | SRC 0.6 | CS- 56.5 | A 65 V | 0.00 mJ | opens at 43 A | off 0.24 us
+as drawn | port 6 | 5 nH | l=.02 | SRC -29.2 | CS- -10.1 | A 79 V | 0.31 mJ | opens at 493 A | off 0.36 us
+as drawn | port 6 | 5 nH | l=.05 | SRC -41.1 | CS- -10.9 | A 93 V | 0.50 mJ | opens at 532 A | off 0.47 us
+as drawn | port 6 | 5 nH | l=.1 | SRC -37.7 | CS- 2.6 | A 99 V | 0.35 mJ | opens at 429 A | off 0.46 us
+as drawn | port 6 | 5 nH | l=.2 | SRC -27.4 | CS- 18.3 | A 85 V | 0.14 mJ | opens at 292 A | off 0.24 us
+as drawn | port 6 | 5 nH | l=.3 | SRC -21.3 | CS- 26.7 | A 75 V | 0.08 mJ | opens at 222 A | off 0.22 us
+as drawn | port 6 | 5 nH | l=.5 | SRC -15.0 | CS- 35.6 | A 72 V | 0.04 mJ | opens at 152 A | off 0.19 us
+as drawn | port 6 | 5 nH | l=1 | SRC -9.2 | CS- 44.4 | A 67 V | 0.01 mJ | opens at 89 A | off 0.17 us
+as drawn | port 6 | 5 nH | load | SRC 6.1 | CS- 57.7 | A 52 V | 0.00 mJ | opens at 8 A | off 0.12 us
+as drawn | port 6 | 10 nH | l=.02 | SRC -31.7 | CS- -11.1 | A 79 V | 0.32 mJ | opens at 503 A | off 0.37 us
+as drawn | port 6 | 10 nH | l=.05 | SRC -50.0 | CS- -10.9 | A 102 V | 0.59 mJ | opens at 533 A | off 0.51 us
+as drawn | port 6 | 10 nH | l=.1 | SRC -46.1 | CS- 2.8 | A 106 V | 0.41 mJ | opens at 429 A | off 0.56 us
+as drawn | port 6 | 10 nH | l=.2 | SRC -33.6 | CS- 18.3 | A 90 V | 0.14 mJ | opens at 292 A | off 0.24 us
+as drawn | port 6 | 10 nH | l=.3 | SRC -25.8 | CS- 26.7 | A 76 V | 0.08 mJ | opens at 222 A | off 0.22 us
+as drawn | port 6 | 10 nH | l=.5 | SRC -18.0 | CS- 35.6 | A 71 V | 0.04 mJ | opens at 152 A | off 0.19 us
+as drawn | port 6 | 10 nH | l=1 | SRC -10.9 | CS- 44.4 | A 68 V | 0.01 mJ | opens at 89 A | off 0.17 us
+as drawn | port 6 | 10 nH | load | SRC 6.1 | CS- 57.7 | A 52 V | 0.00 mJ | opens at 8 A | off 0.12 us
+as drawn | port 6 | 20 nH | l=.02 | SRC -35.9 | CS- -12.3 | A 79 V | 0.35 mJ | opens at 514 A | off 0.40 us
+as drawn | port 6 | 20 nH | l=.05 | SRC -60.2 | CS- -10.0 | A 107 V | 0.77 mJ | opens at 534 A | off 0.56 us
+as drawn | port 6 | 20 nH | l=.1 | SRC -54.9 | CS- 4.8 | A 107 V | 0.53 mJ | opens at 429 A | off 0.65 us
+as drawn | port 6 | 20 nH | l=.2 | SRC -44.2 | CS- 18.3 | A 96 V | 0.16 mJ | opens at 292 A | off 0.24 us
+as drawn | port 6 | 20 nH | l=.3 | SRC -33.8 | CS- 26.7 | A 78 V | 0.08 mJ | opens at 222 A | off 0.22 us
+as drawn | port 6 | 20 nH | l=.5 | SRC -23.3 | CS- 35.6 | A 70 V | 0.04 mJ | opens at 152 A | off 0.19 us
+as drawn | port 6 | 20 nH | l=1 | SRC -14.1 | CS- 44.4 | A 71 V | 0.01 mJ | opens at 89 A | off 0.17 us
+as drawn | port 6 | 20 nH | load | SRC 6.1 | CS- 57.7 | A 52 V | 0.00 mJ | opens at 8 A | off 0.12 us
+as drawn | port 7 | 5 nH | l=.02 | SRC -38.3 | CS- -14.7 | A 82 V | 0.50 mJ | opens at 627 A | off 0.41 us
+as drawn | port 7 | 5 nH | l=.05 | SRC -49.1 | CS- -15.6 | A 104 V | 0.67 mJ | opens at 618 A | off 0.51 us
+as drawn | port 7 | 5 nH | l=.1 | SRC -41.7 | CS- -1.7 | A 105 V | 0.39 mJ | opens at 473 A | off 0.52 us
+as drawn | port 7 | 5 nH | l=.2 | SRC -29.2 | CS- 15.5 | A 88 V | 0.14 mJ | opens at 315 A | off 0.24 us
+as drawn | port 7 | 5 nH | l=.3 | SRC -22.5 | CS- 24.3 | A 76 V | 0.08 mJ | opens at 240 A | off 0.21 us
+as drawn | port 7 | 5 nH | l=.5 | SRC -15.9 | CS- 33.5 | A 73 V | 0.04 mJ | opens at 166 A | off 0.19 us
+as drawn | port 7 | 5 nH | l=1 | SRC -9.8 | CS- 42.7 | A 68 V | 0.01 mJ | opens at 98 A | off 0.17 us
+as drawn | port 7 | 5 nH | load | SRC 1.8 | CS- 57.6 | A 56 V | 0.00 mJ | opens at 14 A | off 0.12 us
+as drawn | port 7 | 10 nH | l=.02 | SRC -42.6 | CS- -13.9 | A 84 V | 0.54 mJ | opens at 637 A | off 0.43 us
+as drawn | port 7 | 10 nH | l=.05 | SRC -58.5 | CS- -14.7 | A 107 V | 0.83 mJ | opens at 618 A | off 0.53 us
+as drawn | port 7 | 10 nH | l=.1 | SRC -48.2 | CS- -0.6 | A 107 V | 0.46 mJ | opens at 473 A | off 0.58 us
+as drawn | port 7 | 10 nH | l=.2 | SRC -35.9 | CS- 15.5 | A 92 V | 0.14 mJ | opens at 315 A | off 0.24 us
+as drawn | port 7 | 10 nH | l=.3 | SRC -27.3 | CS- 24.3 | A 78 V | 0.08 mJ | opens at 240 A | off 0.21 us
+as drawn | port 7 | 10 nH | l=.5 | SRC -19.0 | CS- 33.5 | A 72 V | 0.04 mJ | opens at 166 A | off 0.19 us
+as drawn | port 7 | 10 nH | l=1 | SRC -11.6 | CS- 42.7 | A 68 V | 0.01 mJ | opens at 98 A | off 0.17 us
+as drawn | port 7 | 10 nH | load | SRC 1.8 | CS- 57.6 | A 56 V | 0.00 mJ | opens at 14 A | off 0.12 us
+as drawn | port 7 | 20 nH | l=.02 | SRC -49.4 | CS- -13.1 | A 89 V | 0.61 mJ | opens at 648 A | off 0.45 us
+as drawn | port 7 | 20 nH | l=.05 | SRC -66.9 | CS- -13.2 | A 109 V | 1.07 mJ | opens at 618 A | off 0.58 us
+as drawn | port 7 | 20 nH | l=.1 | SRC -57.7 | CS- 1.7 | A 108 V | 0.61 mJ | opens at 473 A | off 0.67 us
+as drawn | port 7 | 20 nH | l=.2 | SRC -47.4 | CS- 15.6 | A 99 V | 0.18 mJ | opens at 315 A | off 0.24 us
+as drawn | port 7 | 20 nH | l=.3 | SRC -35.9 | CS- 24.3 | A 80 V | 0.08 mJ | opens at 240 A | off 0.21 us
+as drawn | port 7 | 20 nH | l=.5 | SRC -24.7 | CS- 33.5 | A 70 V | 0.04 mJ | opens at 166 A | off 0.19 us
+as drawn | port 7 | 20 nH | l=1 | SRC -14.9 | CS- 42.7 | A 71 V | 0.01 mJ | opens at 98 A | off 0.17 us
+as drawn | port 7 | 20 nH | load | SRC 1.8 | CS- 57.6 | A 56 V | 0.00 mJ | opens at 14 A | off 0.12 us
+gate clamp | limb | 5 nH | l=.02 | SRC -25.3 | CS- -15.6 | A 81 V | 2.82 mJ | opens at 737 A | off 0.70 us
+gate clamp | limb | 5 nH | l=.05 | SRC -25.6 | CS- -6.8 | A 81 V | 6.52 mJ | opens at 678 A | off 1.18 us
+gate clamp | limb | 5 nH | l=.1 | SRC -25.5 | CS- -1.3 | A 79 V | 6.97 mJ | opens at 514 A | off 1.55 us
+gate clamp | limb | 5 nH | l=.2 | SRC -24.9 | CS- 10.7 | A 85 V | 3.20 mJ | opens at 350 A | off 0.46 us
+gate clamp | limb | 5 nH | l=.3 | SRC -24.1 | CS- 17.8 | A 78 V | 0.60 mJ | opens at 272 A | off 0.38 us
+gate clamp | limb | 5 nH | l=.5 | SRC -18.2 | CS- 27.2 | A 73 V | 0.06 mJ | opens at 194 A | off 0.34 us
+gate clamp | limb | 5 nH | l=1 | SRC -11.8 | CS- 37.4 | A 70 V | 0.02 mJ | opens at 121 A | off 0.31 us
+gate clamp | limb | 5 nH | load | SRC 0.6 | CS- 56.5 | A 65 V | 0.00 mJ | opens at 43 A | off 0.24 us
+gate clamp | limb | 10 nH | l=.02 | SRC -25.3 | CS- -14.6 | A 81 V | 2.90 mJ | opens at 743 A | off 0.70 us
+gate clamp | limb | 10 nH | l=.05 | SRC -25.8 | CS- -7.5 | A 81 V | 6.57 mJ | opens at 678 A | off 1.16 us
+gate clamp | limb | 10 nH | l=.1 | SRC -25.8 | CS- 1.3 | A 80 V | 7.56 mJ | opens at 514 A | off 1.53 us
+gate clamp | limb | 10 nH | l=.2 | SRC -25.4 | CS- 14.2 | A 84 V | 4.12 mJ | opens at 350 A | off 1.46 us
+gate clamp | limb | 10 nH | l=.3 | SRC -24.9 | CS- 19.5 | A 82 V | 1.44 mJ | opens at 272 A | off 0.38 us
+gate clamp | limb | 10 nH | l=.5 | SRC -21.9 | CS- 27.2 | A 72 V | 0.06 mJ | opens at 194 A | off 0.34 us
+gate clamp | limb | 10 nH | l=1 | SRC -14.0 | CS- 37.4 | A 70 V | 0.02 mJ | opens at 121 A | off 0.31 us
+gate clamp | limb | 10 nH | load | SRC 0.6 | CS- 56.5 | A 65 V | 0.00 mJ | opens at 43 A | off 0.24 us
+gate clamp | limb | 20 nH | l=.02 | SRC -25.3 | CS- -14.3 | A 81 V | 2.83 mJ | opens at 750 A | off 0.71 us
+gate clamp | limb | 20 nH | l=.05 | SRC -25.9 | CS- -8.1 | A 81 V | 6.85 mJ | opens at 679 A | off 1.16 us
+gate clamp | limb | 20 nH | l=.1 | SRC -26.0 | CS- 4.5 | A 80 V | 8.50 mJ | opens at 514 A | off 1.52 us
+gate clamp | limb | 20 nH | l=.2 | SRC -25.7 | CS- 14.3 | A 84 V | 5.53 mJ | opens at 350 A | off 1.46 us
+gate clamp | limb | 20 nH | l=.3 | SRC -25.4 | CS- 16.5 | A 84 V | 2.75 mJ | opens at 272 A | off 0.38 us
+gate clamp | limb | 20 nH | l=.5 | SRC -24.5 | CS- 23.8 | A 72 V | 0.70 mJ | opens at 194 A | off 0.34 us
+gate clamp | limb | 20 nH | l=1 | SRC -18.1 | CS- 37.4 | A 70 V | 0.02 mJ | opens at 121 A | off 0.31 us
+gate clamp | limb | 20 nH | load | SRC 0.6 | CS- 56.5 | A 65 V | 0.00 mJ | opens at 43 A | off 0.24 us
+gate clamp | port 6 | 5 nH | l=.02 | SRC -25.2 | CS- -10.1 | A 79 V | 0.68 mJ | opens at 493 A | off 0.44 us
+gate clamp | port 6 | 5 nH | l=.05 | SRC -26.4 | CS- -4.0 | A 78 V | 3.37 mJ | opens at 532 A | off 0.79 us
+gate clamp | port 6 | 5 nH | l=.1 | SRC -26.0 | CS- 6.9 | A 73 V | 3.94 mJ | opens at 429 A | off 1.08 us
+gate clamp | port 6 | 5 nH | l=.2 | SRC -24.6 | CS- 20.5 | A 85 V | 0.96 mJ | opens at 292 A | off 0.24 us
+gate clamp | port 6 | 5 nH | l=.3 | SRC -21.3 | CS- 26.7 | A 75 V | 0.08 mJ | opens at 222 A | off 0.22 us
+gate clamp | port 6 | 5 nH | l=.5 | SRC -15.0 | CS- 35.6 | A 72 V | 0.04 mJ | opens at 152 A | off 0.19 us
+gate clamp | port 6 | 5 nH | l=1 | SRC -9.2 | CS- 44.4 | A 67 V | 0.01 mJ | opens at 89 A | off 0.17 us
+gate clamp | port 6 | 5 nH | load | SRC 6.1 | CS- 57.7 | A 52 V | 0.00 mJ | opens at 8 A | off 0.12 us
+gate clamp | port 6 | 10 nH | l=.02 | SRC -25.6 | CS- -11.1 | A 79 V | 0.82 mJ | opens at 503 A | off 0.45 us
+gate clamp | port 6 | 10 nH | l=.05 | SRC -26.8 | CS- -4.4 | A 78 V | 3.70 mJ | opens at 533 A | off 0.78 us
+gate clamp | port 6 | 10 nH | l=.1 | SRC -26.5 | CS- 6.9 | A 74 V | 4.61 mJ | opens at 429 A | off 1.06 us
+gate clamp | port 6 | 10 nH | l=.2 | SRC -25.4 | CS- 21.8 | A 86 V | 1.82 mJ | opens at 292 A | off 0.24 us
+gate clamp | port 6 | 10 nH | l=.3 | SRC -24.2 | CS- 27.1 | A 76 V | 0.40 mJ | opens at 222 A | off 0.22 us
+gate clamp | port 6 | 10 nH | l=.5 | SRC -18.0 | CS- 35.6 | A 71 V | 0.04 mJ | opens at 152 A | off 0.19 us
+gate clamp | port 6 | 10 nH | l=1 | SRC -10.9 | CS- 44.4 | A 68 V | 0.01 mJ | opens at 89 A | off 0.17 us
+gate clamp | port 6 | 10 nH | load | SRC 6.1 | CS- 57.7 | A 52 V | 0.00 mJ | opens at 8 A | off 0.12 us
+gate clamp | port 6 | 20 nH | l=.02 | SRC -26.0 | CS- -12.3 | A 80 V | 1.05 mJ | opens at 514 A | off 0.47 us
+gate clamp | port 6 | 20 nH | l=.05 | SRC -27.2 | CS- -4.7 | A 78 V | 4.29 mJ | opens at 534 A | off 0.80 us
+gate clamp | port 6 | 20 nH | l=.1 | SRC -26.9 | CS- 6.9 | A 74 V | 5.66 mJ | opens at 429 A | off 1.06 us
+gate clamp | port 6 | 20 nH | l=.2 | SRC -26.0 | CS- 20.6 | A 86 V | 3.12 mJ | opens at 292 A | off 0.24 us
+gate clamp | port 6 | 20 nH | l=.3 | SRC -25.2 | CS- 24.2 | A 78 V | 1.34 mJ | opens at 222 A | off 0.22 us
+gate clamp | port 6 | 20 nH | l=.5 | SRC -23.4 | CS- 34.9 | A 70 V | 0.09 mJ | opens at 152 A | off 0.19 us
+gate clamp | port 6 | 20 nH | l=1 | SRC -14.1 | CS- 44.4 | A 71 V | 0.01 mJ | opens at 89 A | off 0.17 us
+gate clamp | port 6 | 20 nH | load | SRC 6.1 | CS- 57.7 | A 52 V | 0.00 mJ | opens at 8 A | off 0.12 us
+gate clamp | port 7 | 5 nH | l=.02 | SRC -26.4 | CS- -12.2 | A 80 V | 1.80 mJ | opens at 627 A | off 0.51 us
+gate clamp | port 7 | 5 nH | l=.05 | SRC -27.0 | CS- -2.9 | A 80 V | 5.31 mJ | opens at 618 A | off 0.94 us
+gate clamp | port 7 | 5 nH | l=.1 | SRC -26.3 | CS- 7.9 | A 75 V | 5.42 mJ | opens at 473 A | off 1.24 us
+gate clamp | port 7 | 5 nH | l=.2 | SRC -24.9 | CS- 17.9 | A 86 V | 1.49 mJ | opens at 315 A | off 0.24 us
+gate clamp | port 7 | 5 nH | l=.3 | SRC -22.7 | CS- 24.3 | A 76 V | 0.08 mJ | opens at 240 A | off 0.21 us
+gate clamp | port 7 | 5 nH | l=.5 | SRC -15.9 | CS- 33.5 | A 73 V | 0.04 mJ | opens at 166 A | off 0.19 us
+gate clamp | port 7 | 5 nH | l=1 | SRC -9.8 | CS- 42.7 | A 68 V | 0.01 mJ | opens at 98 A | off 0.17 us
+gate clamp | port 7 | 5 nH | load | SRC 1.8 | CS- 57.6 | A 56 V | 0.00 mJ | opens at 14 A | off 0.12 us
+gate clamp | port 7 | 10 nH | l=.02 | SRC -26.6 | CS- -11.8 | A 80 V | 1.91 mJ | opens at 637 A | off 0.51 us
+gate clamp | port 7 | 10 nH | l=.05 | SRC -27.3 | CS- -3.1 | A 80 V | 5.56 mJ | opens at 618 A | off 0.93 us
+gate clamp | port 7 | 10 nH | l=.1 | SRC -26.8 | CS- 9.3 | A 75 V | 6.12 mJ | opens at 473 A | off 1.22 us
+gate clamp | port 7 | 10 nH | l=.2 | SRC -25.6 | CS- 21.0 | A 87 V | 2.40 mJ | opens at 315 A | off 0.24 us
+gate clamp | port 7 | 10 nH | l=.3 | SRC -24.5 | CS- 25.1 | A 78 V | 0.60 mJ | opens at 240 A | off 0.21 us
+gate clamp | port 7 | 10 nH | l=.5 | SRC -19.0 | CS- 33.5 | A 72 V | 0.04 mJ | opens at 166 A | off 0.19 us
+gate clamp | port 7 | 10 nH | l=1 | SRC -11.6 | CS- 42.7 | A 68 V | 0.01 mJ | opens at 98 A | off 0.17 us
+gate clamp | port 7 | 10 nH | load | SRC 1.8 | CS- 57.6 | A 56 V | 0.00 mJ | opens at 14 A | off 0.12 us
+gate clamp | port 7 | 20 nH | l=.02 | SRC -26.9 | CS- -13.1 | A 80 V | 2.12 mJ | opens at 648 A | off 0.53 us
+gate clamp | port 7 | 20 nH | l=.05 | SRC -27.6 | CS- -3.2 | A 80 V | 6.10 mJ | opens at 618 A | off 0.93 us
+gate clamp | port 7 | 20 nH | l=.1 | SRC -27.1 | CS- 9.3 | A 76 V | 7.22 mJ | opens at 473 A | off 1.21 us
+gate clamp | port 7 | 20 nH | l=.2 | SRC -26.1 | CS- 18.7 | A 87 V | 3.81 mJ | opens at 315 A | off 0.24 us
+gate clamp | port 7 | 20 nH | l=.3 | SRC -25.4 | CS- 22.1 | A 80 V | 1.66 mJ | opens at 240 A | off 0.21 us
+gate clamp | port 7 | 20 nH | l=.5 | SRC -23.9 | CS- 31.8 | A 71 V | 0.20 mJ | opens at 166 A | off 0.19 us
+gate clamp | port 7 | 20 nH | l=1 | SRC -14.9 | CS- 42.7 | A 71 V | 0.01 mJ | opens at 98 A | off 0.17 us
+gate clamp | port 7 | 20 nH | load | SRC 1.8 | CS- 57.6 | A 56 V | 0.00 mJ | opens at 14 A | off 0.12 us
+
+Gate clamp spread, 20 nH:
+limb gck=14.3 tj=-10 .1 | opens at 515 A, off in 2.03 us | SRC lowest -20.7 V, CS- lowest 4.6 V, 0 ns under -27, 0 ns under -30 | A 83.4 V, B 0.0 V | 10.18 mJ in A
+p7 gck=14.3 tj=-10 .05 | opens at 621 A, off in 1.18 us | SRC lowest -22.5 V, CS- lowest -2.7 V, 0 ns under -27, 0 ns under -30 | A 82.8 V, B 0.0 V | 6.75 mJ in A
+p6 gck=14.3 tj=-10 .05 | opens at 536 A, off in 1.00 us | SRC lowest -22.1 V, CS- lowest -4.3 V, 0 ns under -27, 0 ns under -30 | A 81.2 V, B 0.0 V | 4.87 mJ in A
+limb gck=14.3 tj=125 .1 | opens at 515 A, off in 2.15 us | SRC lowest -20.0 V, CS- lowest 3.1 V, 0 ns under -27, 0 ns under -30 | A 86.5 V, B 0.0 V | 10.26 mJ in A
+p7 gck=14.3 tj=125 .05 | opens at 621 A, off in 1.23 us | SRC lowest -21.9 V, CS- lowest -3.0 V, 0 ns under -27, 0 ns under -30 | A 85.4 V, B 0.0 V | 6.75 mJ in A
+p6 gck=14.3 tj=125 .05 | opens at 536 A, off in 1.05 us | SRC lowest -21.5 V, CS- lowest -4.5 V, 0 ns under -27, 0 ns under -30 | A 83.7 V, B 0.0 V | 4.87 mJ in A
+limb gck=16.2 tj=-10 .1 | opens at 515 A, off in 1.78 us | SRC lowest -22.6 V, CS- lowest 5.3 V, 0 ns under -27, 0 ns under -30 | A 82.2 V, B 0.0 V | 9.58 mJ in A
+p7 gck=16.2 tj=-10 .05 | opens at 621 A, off in 1.06 us | SRC lowest -24.4 V, CS- lowest -2.7 V, 0 ns under -27, 0 ns under -30 | A 82.6 V, B 0.0 V | 6.59 mJ in A
+p6 gck=16.2 tj=-10 .05 | opens at 536 A, off in 0.90 us | SRC lowest -23.9 V, CS- lowest -4.3 V, 0 ns under -27, 0 ns under -30 | A 80.9 V, B 0.0 V | 4.70 mJ in A
+limb gck=16.2 tj=125 .1 | opens at 515 A, off in 1.89 us | SRC lowest -21.9 V, CS- lowest 4.6 V, 0 ns under -27, 0 ns under -30 | A 85.3 V, B 0.0 V | 9.68 mJ in A
+p7 gck=16.2 tj=125 .05 | opens at 621 A, off in 1.10 us | SRC lowest -23.8 V, CS- lowest -3.0 V, 0 ns under -27, 0 ns under -30 | A 85.1 V, B 0.0 V | 6.59 mJ in A
+p6 gck=16.2 tj=125 .05 | opens at 536 A, off in 0.94 us | SRC lowest -23.3 V, CS- lowest -4.5 V, 0 ns under -27, 0 ns under -30 | A 83.4 V, B 0.0 V | 4.71 mJ in A
+limb gck=19.5 tj=-10 .1 | opens at 515 A, off in 1.44 us | SRC lowest -26.0 V, CS- lowest 5.3 V, 0 ns under -27, 0 ns under -30 | A 80.2 V, B 0.0 V | 8.62 mJ in A
+p7 gck=19.5 tj=-10 .05 | opens at 621 A, off in 0.90 us | SRC lowest -27.6 V, CS- lowest -2.7 V, 110 ns under -27, 0 ns under -30 | A 82.3 V, B 0.0 V | 6.25 mJ in A | OVER
+p6 gck=19.5 tj=-10 .05 | opens at 536 A, off in 0.77 us | SRC lowest -27.2 V, CS- lowest -4.3 V, 31 ns under -27, 0 ns under -30 | A 80.6 V, B 0.7 V | 4.39 mJ in A | OVER
+limb gck=19.5 tj=125 .1 | opens at 515 A, off in 1.53 us | SRC lowest -25.2 V, CS- lowest 4.8 V, 0 ns under -27, 0 ns under -30 | A 83.1 V, B 0.0 V | 8.75 mJ in A
+p7 gck=19.5 tj=125 .05 | opens at 621 A, off in 0.94 us | SRC lowest -27.0 V, CS- lowest -3.0 V, 4 ns under -27, 0 ns under -30 | A 84.7 V, B 0.0 V | 6.26 mJ in A | OVER
+p6 gck=19.5 tj=125 .05 | opens at 536 A, off in 0.80 us | SRC lowest -26.5 V, CS- lowest -4.5 V, 0 ns under -27, 0 ns under -30 | A 83.0 V, B 0.7 V | 4.40 mJ in A
+
+Every run:
+kp=250 trip=50.1 lcl=5 tj=-10 l=.02 r=3  | opens at 737 A, off in 0.48 us | SRC lowest -38.1 V, CS- lowest -19.3 V, 219 ns under -27, 180 ns under -30 | A 101.7 V, B 18.3 V | 0.70 mJ in A | OVER
+kp=250 trip=50.1 lcl=5 tj=125 l=.02 r=3  | opens at 737 A, off in 0.63 us | SRC lowest -34.5 V, CS- lowest -18.5 V, 203 ns under -27, 151 ns under -30 | A 96.1 V, B 17.5 V | 1.17 mJ in A | OVER
+kp=250 trip=50.1 lcl=5 tj=-10 l=.05 r=3  | opens at 678 A, off in 0.52 us | SRC lowest -49.9 V, CS- lowest -16.0 V, 453 ns under -27, 384 ns under -30 | A 104.2 V, B 3.9 V | 0.76 mJ in A | OVER
+kp=250 trip=50.1 lcl=5 tj=125 l=.05 r=3  | opens at 678 A, off in 0.74 us | SRC lowest -45.6 V, CS- lowest -14.7 V, 466 ns under -27, 394 ns under -30 | A 95.9 V, B 3.3 V | 1.53 mJ in A | OVER
+kp=250 trip=50.1 lcl=5 tj=-10 l=.1 r=3  | opens at 514 A, off in 0.43 us | SRC lowest -44.8 V, CS- lowest -11.1 V, 620 ns under -27, 472 ns under -30 | A 105.3 V, B 0.0 V | 0.46 mJ in A | OVER
+kp=250 trip=50.1 lcl=5 tj=125 l=.1 r=3  | opens at 514 A, off in 0.75 us | SRC lowest -42.7 V, CS- lowest -11.3 V, 643 ns under -27, 498 ns under -30 | A 100.3 V, B 0.0 V | 1.06 mJ in A | OVER
+kp=250 trip=50.1 lcl=5 tj=-10 l=.2 r=3  | opens at 350 A, off in 0.34 us | SRC lowest -31.6 V, CS- lowest 7.8 V, 361 ns under -27, 175 ns under -30 | A 91.0 V, B 0.0 V | 0.18 mJ in A | OVER
+kp=250 trip=50.1 lcl=5 tj=125 l=.2 r=3  | opens at 350 A, off in 0.46 us | SRC lowest -32.3 V, CS- lowest 7.2 V, 403 ns under -27, 215 ns under -30 | A 90.8 V, B 0.0 V | 0.29 mJ in A | OVER
+kp=250 trip=50.1 lcl=5 tj=-10 l=.3 r=3  | opens at 272 A, off in 0.31 us | SRC lowest -24.7 V, CS- lowest 17.3 V, 0 ns under -27, 0 ns under -30 | A 78.3 V, B 0.0 V | 0.10 mJ in A
+kp=250 trip=50.1 lcl=5 tj=125 l=.3 r=3  | opens at 272 A, off in 0.38 us | SRC lowest -25.3 V, CS- lowest 16.8 V, 0 ns under -27, 0 ns under -30 | A 78.5 V, B 0.0 V | 0.15 mJ in A
+kp=250 trip=50.1 lcl=5 tj=-10 l=.5 r=3  | opens at 194 A, off in 0.28 us | SRC lowest -17.8 V, CS- lowest 27.5 V, 0 ns under -27, 0 ns under -30 | A 73.0 V, B 0.0 V | 0.04 mJ in A
+kp=250 trip=50.1 lcl=5 tj=125 l=.5 r=3  | opens at 194 A, off in 0.34 us | SRC lowest -18.2 V, CS- lowest 27.2 V, 0 ns under -27, 0 ns under -30 | A 72.9 V, B 0.0 V | 0.06 mJ in A
+kp=250 trip=50.1 lcl=5 tj=-10 l=1 r=3  | opens at 121 A, off in 0.26 us | SRC lowest -11.6 V, CS- lowest 37.6 V, 0 ns under -27, 0 ns under -30 | A 70.1 V, B 0.0 V | 0.01 mJ in A
+kp=250 trip=50.1 lcl=5 tj=125 l=1 r=3  | opens at 121 A, off in 0.31 us | SRC lowest -11.8 V, CS- lowest 37.4 V, 0 ns under -27, 0 ns under -30 | A 70.2 V, B 0.0 V | 0.02 mJ in A
+kp=250 trip=50.1 lcl=5 tj=-10 l=.8 iload=16  | opens at 16 A, off in 0.19 us | SRC lowest 1.3 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.7 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 lcl=5 tj=-10 l=.8 iload=44  | opens at 43 A, off in 0.21 us | SRC lowest 0.6 V, CS- lowest 56.5 V, 0 ns under -27, 0 ns under -30 | A 63.6 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 lcl=5 tj=125 l=.8 iload=16  | opens at 16 A, off in 0.22 us | SRC lowest 1.4 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.7 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 lcl=5 tj=125 l=.8 iload=44  | opens at 43 A, off in 0.24 us | SRC lowest 0.6 V, CS- lowest 56.5 V, 0 ns under -27, 0 ns under -30 | A 64.9 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 lcl=10 tj=-10 l=.02 r=3  | opens at 743 A, off in 0.49 us | SRC lowest -41.3 V, CS- lowest -18.4 V, 231 ns under -27, 199 ns under -30 | A 105.0 V, B 15.2 V | 0.70 mJ in A | OVER
+kp=250 trip=50.1 lcl=10 tj=125 l=.02 r=3  | opens at 743 A, off in 0.64 us | SRC lowest -37.0 V, CS- lowest -17.5 V, 217 ns under -27, 176 ns under -30 | A 98.8 V, B 14.6 V | 1.19 mJ in A | OVER
+kp=250 trip=50.1 lcl=10 tj=-10 l=.05 r=3  | opens at 678 A, off in 0.57 us | SRC lowest -59.5 V, CS- lowest -14.4 V, 397 ns under -27, 359 ns under -30 | A 106.3 V, B 4.1 V | 0.91 mJ in A | OVER
+kp=250 trip=50.1 lcl=10 tj=125 l=.05 r=3  | opens at 678 A, off in 0.75 us | SRC lowest -53.3 V, CS- lowest -13.2 V, 405 ns under -27, 361 ns under -30 | A 99.8 V, B 3.4 V | 1.93 mJ in A | OVER
+kp=250 trip=50.1 lcl=10 tj=-10 l=.1 r=3  | opens at 514 A, off in 0.46 us | SRC lowest -51.6 V, CS- lowest -9.8 V, 473 ns under -27, 414 ns under -30 | A 107.1 V, B 0.0 V | 0.48 mJ in A | OVER
+kp=250 trip=50.1 lcl=10 tj=125 l=.1 r=3  | opens at 514 A, off in 0.78 us | SRC lowest -51.3 V, CS- lowest -10.3 V, 485 ns under -27, 418 ns under -30 | A 105.8 V, B 0.0 V | 1.40 mJ in A | OVER
+kp=250 trip=50.1 lcl=10 tj=-10 l=.2 r=3  | opens at 350 A, off in 0.34 us | SRC lowest -39.2 V, CS- lowest 7.8 V, 387 ns under -27, 313 ns under -30 | A 97.0 V, B 0.0 V | 0.18 mJ in A | OVER
+kp=250 trip=50.1 lcl=10 tj=125 l=.2 r=3  | opens at 350 A, off in 0.48 us | SRC lowest -39.8 V, CS- lowest 7.3 V, 403 ns under -27, 327 ns under -30 | A 96.9 V, B 0.0 V | 0.31 mJ in A | OVER
+kp=250 trip=50.1 lcl=10 tj=-10 l=.3 r=3  | opens at 272 A, off in 0.31 us | SRC lowest -30.1 V, CS- lowest 17.3 V, 223 ns under -27, 41 ns under -30 | A 81.2 V, B 0.0 V | 0.10 mJ in A | OVER
+kp=250 trip=50.1 lcl=10 tj=125 l=.3 r=3  | opens at 272 A, off in 0.38 us | SRC lowest -30.8 V, CS- lowest 16.8 V, 248 ns under -27, 109 ns under -30 | A 81.5 V, B 0.0 V | 0.15 mJ in A | OVER
+kp=250 trip=50.1 lcl=10 tj=-10 l=.5 r=3  | opens at 194 A, off in 0.28 us | SRC lowest -21.4 V, CS- lowest 27.5 V, 0 ns under -27, 0 ns under -30 | A 72.5 V, B 0.0 V | 0.04 mJ in A
+kp=250 trip=50.1 lcl=10 tj=125 l=.5 r=3  | opens at 194 A, off in 0.34 us | SRC lowest -21.9 V, CS- lowest 27.2 V, 0 ns under -27, 0 ns under -30 | A 72.4 V, B 0.0 V | 0.06 mJ in A
+kp=250 trip=50.1 lcl=10 tj=-10 l=1 r=3  | opens at 121 A, off in 0.26 us | SRC lowest -13.7 V, CS- lowest 37.6 V, 0 ns under -27, 0 ns under -30 | A 70.0 V, B 0.0 V | 0.01 mJ in A
+kp=250 trip=50.1 lcl=10 tj=125 l=1 r=3  | opens at 121 A, off in 0.31 us | SRC lowest -14.0 V, CS- lowest 37.4 V, 0 ns under -27, 0 ns under -30 | A 70.1 V, B 0.0 V | 0.02 mJ in A
+kp=250 trip=50.1 lcl=10 tj=-10 l=.8 iload=16  | opens at 16 A, off in 0.19 us | SRC lowest 1.3 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.7 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 lcl=10 tj=-10 l=.8 iload=44  | opens at 43 A, off in 0.21 us | SRC lowest 0.6 V, CS- lowest 56.5 V, 0 ns under -27, 0 ns under -30 | A 63.6 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 lcl=10 tj=125 l=.8 iload=16  | opens at 16 A, off in 0.22 us | SRC lowest 1.4 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.7 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 lcl=10 tj=125 l=.8 iload=44  | opens at 43 A, off in 0.24 us | SRC lowest 0.6 V, CS- lowest 56.5 V, 0 ns under -27, 0 ns under -30 | A 64.9 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 lcl=20 tj=-10 l=.02 r=3  | opens at 750 A, off in 0.50 us | SRC lowest -44.0 V, CS- lowest -16.3 V, 252 ns under -27, 222 ns under -30 | A 105.4 V, B 18.8 V | 0.70 mJ in A | OVER
+kp=250 trip=50.1 lcl=20 tj=125 l=.02 r=3  | opens at 750 A, off in 0.65 us | SRC lowest -38.5 V, CS- lowest -15.5 V, 234 ns under -27, 196 ns under -30 | A 99.7 V, B 17.6 V | 1.19 mJ in A | OVER
+kp=250 trip=50.1 lcl=20 tj=-10 l=.05 r=3  | opens at 678 A, off in 0.63 us | SRC lowest -69.1 V, CS- lowest -11.9 V, 420 ns under -27, 393 ns under -30 | A 108.2 V, B 9.8 V | 1.20 mJ in A | OVER
+kp=250 trip=50.1 lcl=20 tj=125 l=.05 r=3  | opens at 679 A, off in 0.78 us | SRC lowest -65.4 V, CS- lowest -10.4 V, 415 ns under -27, 385 ns under -30 | A 105.9 V, B 7.5 V | 2.74 mJ in A | OVER
+kp=250 trip=50.1 lcl=20 tj=-10 l=.1 r=3  | opens at 514 A, off in 0.62 us | SRC lowest -59.1 V, CS- lowest -7.6 V, 501 ns under -27, 466 ns under -30 | A 108.9 V, B 2.8 V | 0.53 mJ in A | OVER
+kp=250 trip=50.1 lcl=20 tj=125 l=.1 r=3  | opens at 514 A, off in 0.85 us | SRC lowest -59.1 V, CS- lowest -7.4 V, 494 ns under -27, 456 ns under -30 | A 107.7 V, B 1.9 V | 1.96 mJ in A | OVER
+kp=250 trip=50.1 lcl=20 tj=-10 l=.2 r=3  | opens at 350 A, off in 0.34 us | SRC lowest -52.6 V, CS- lowest 7.9 V, 466 ns under -27, 423 ns under -30 | A 105.2 V, B 0.0 V | 0.18 mJ in A | OVER
+kp=250 trip=50.1 lcl=20 tj=125 l=.2 r=3  | opens at 350 A, off in 0.90 us | SRC lowest -52.4 V, CS- lowest 7.7 V, 472 ns under -27, 427 ns under -30 | A 105.1 V, B 0.0 V | 0.51 mJ in A | OVER
+kp=250 trip=50.1 lcl=20 tj=-10 l=.3 r=3  | opens at 272 A, off in 0.31 us | SRC lowest -40.0 V, CS- lowest 17.3 V, 404 ns under -27, 343 ns under -30 | A 84.9 V, B 0.0 V | 0.10 mJ in A | OVER
+kp=250 trip=50.1 lcl=20 tj=125 l=.3 r=3  | opens at 272 A, off in 0.38 us | SRC lowest -40.9 V, CS- lowest 16.8 V, 418 ns under -27, 357 ns under -30 | A 85.5 V, B 0.0 V | 0.15 mJ in A | OVER
+kp=250 trip=50.1 lcl=20 tj=-10 l=.5 r=3  | opens at 194 A, off in 0.28 us | SRC lowest -28.0 V, CS- lowest 27.5 V, 137 ns under -27, 0 ns under -30 | A 71.3 V, B 0.0 V | 0.04 mJ in A | OVER
+kp=250 trip=50.1 lcl=20 tj=125 l=.5 r=3  | opens at 194 A, off in 0.34 us | SRC lowest -28.6 V, CS- lowest 27.2 V, 177 ns under -27, 0 ns under -30 | A 71.4 V, B 0.0 V | 0.06 mJ in A | OVER
+kp=250 trip=50.1 lcl=20 tj=-10 l=1 r=3  | opens at 121 A, off in 0.26 us | SRC lowest -17.7 V, CS- lowest 37.6 V, 0 ns under -27, 0 ns under -30 | A 69.9 V, B 0.0 V | 0.01 mJ in A
+kp=250 trip=50.1 lcl=20 tj=125 l=1 r=3  | opens at 121 A, off in 0.31 us | SRC lowest -18.1 V, CS- lowest 37.4 V, 0 ns under -27, 0 ns under -30 | A 70.0 V, B 0.0 V | 0.02 mJ in A
+kp=250 trip=50.1 lcl=20 tj=-10 l=.8 iload=16  | opens at 16 A, off in 0.19 us | SRC lowest 1.3 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.7 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 lcl=20 tj=-10 l=.8 iload=44  | opens at 43 A, off in 0.21 us | SRC lowest 0.6 V, CS- lowest 56.5 V, 0 ns under -27, 0 ns under -30 | A 63.6 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 lcl=20 tj=125 l=.8 iload=16  | opens at 16 A, off in 0.22 us | SRC lowest 1.4 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.7 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 lcl=20 tj=125 l=.8 iload=44  | opens at 43 A, off in 0.24 us | SRC lowest 0.6 V, CS- lowest 56.5 V, 0 ns under -27, 0 ns under -30 | A 64.9 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=-10 l=.02 r=3  | opens at 493 A, off in 0.27 us | SRC lowest -29.2 V, CS- lowest -10.1 V, 106 ns under -27, 0 ns under -30 | A 76.8 V, B 8.7 V | 0.24 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=125 l=.02 r=3  | opens at 493 A, off in 0.36 us | SRC lowest -28.1 V, CS- lowest -10.1 V, 81 ns under -27, 0 ns under -30 | A 79.4 V, B 8.6 V | 0.31 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=-10 l=.05 r=3  | opens at 532 A, off in 0.27 us | SRC lowest -41.1 V, CS- lowest -10.9 V, 339 ns under -27, 281 ns under -30 | A 93.2 V, B 2.2 V | 0.34 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=125 l=.05 r=3  | opens at 532 A, off in 0.47 us | SRC lowest -40.3 V, CS- lowest -10.9 V, 345 ns under -27, 284 ns under -30 | A 91.1 V, B 2.3 V | 0.50 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=-10 l=.1 r=3  | opens at 429 A, off in 0.23 us | SRC lowest -37.6 V, CS- lowest 2.8 V, 423 ns under -27, 311 ns under -30 | A 98.7 V, B 0.0 V | 0.24 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=125 l=.1 r=3  | opens at 429 A, off in 0.46 us | SRC lowest -37.7 V, CS- lowest 2.6 V, 437 ns under -27, 324 ns under -30 | A 98.0 V, B 0.0 V | 0.35 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=-10 l=.2 r=3  | opens at 292 A, off in 0.20 us | SRC lowest -26.9 V, CS- lowest 18.5 V, 0 ns under -27, 0 ns under -30 | A 84.8 V, B 0.0 V | 0.11 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=125 l=.2 r=3  | opens at 292 A, off in 0.24 us | SRC lowest -27.4 V, CS- lowest 18.3 V, 95 ns under -27, 0 ns under -30 | A 85.2 V, B 0.0 V | 0.14 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=-10 l=.3 r=3  | opens at 222 A, off in 0.18 us | SRC lowest -20.9 V, CS- lowest 26.9 V, 0 ns under -27, 0 ns under -30 | A 75.3 V, B 0.0 V | 0.06 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=125 l=.3 r=3  | opens at 222 A, off in 0.22 us | SRC lowest -21.3 V, CS- lowest 26.7 V, 0 ns under -27, 0 ns under -30 | A 75.3 V, B 0.0 V | 0.08 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=-10 l=.5 r=3  | opens at 152 A, off in 0.16 us | SRC lowest -14.8 V, CS- lowest 35.8 V, 0 ns under -27, 0 ns under -30 | A 71.9 V, B 0.0 V | 0.03 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=125 l=.5 r=3  | opens at 152 A, off in 0.19 us | SRC lowest -15.0 V, CS- lowest 35.6 V, 0 ns under -27, 0 ns under -30 | A 72.0 V, B 0.0 V | 0.04 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=-10 l=1 r=3  | opens at 89 A, off in 0.15 us | SRC lowest -9.1 V, CS- lowest 44.5 V, 0 ns under -27, 0 ns under -30 | A 67.4 V, B 0.0 V | 0.01 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=125 l=1 r=3  | opens at 89 A, off in 0.17 us | SRC lowest -9.2 V, CS- lowest 44.4 V, 0 ns under -27, 0 ns under -30 | A 67.4 V, B 0.0 V | 0.01 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=-10 l=.8 iload=4  | opens at 4 A, off in 0.10 us | SRC lowest 15.8 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 42.3 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=-10 l=.8 iload=8  | opens at 8 A, off in 0.10 us | SRC lowest 6.1 V, CS- lowest 57.7 V, 0 ns under -27, 0 ns under -30 | A 52.0 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=125 l=.8 iload=4  | opens at 4 A, off in 0.12 us | SRC lowest 15.8 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 42.3 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=5 tj=125 l=.8 iload=8  | opens at 8 A, off in 0.12 us | SRC lowest 6.1 V, CS- lowest 57.7 V, 0 ns under -27, 0 ns under -30 | A 52.0 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=-10 l=.02 r=3  | opens at 503 A, off in 0.27 us | SRC lowest -31.7 V, CS- lowest -11.0 V, 149 ns under -27, 89 ns under -30 | A 77.1 V, B 6.4 V | 0.24 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=125 l=.02 r=3  | opens at 503 A, off in 0.37 us | SRC lowest -30.3 V, CS- lowest -11.1 V, 132 ns under -27, 39 ns under -30 | A 79.3 V, B 6.3 V | 0.32 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=-10 l=.05 r=3  | opens at 533 A, off in 0.28 us | SRC lowest -50.0 V, CS- lowest -10.9 V, 340 ns under -27, 304 ns under -30 | A 102.2 V, B 3.9 V | 0.36 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=125 l=.05 r=3  | opens at 533 A, off in 0.51 us | SRC lowest -48.3 V, CS- lowest -10.9 V, 343 ns under -27, 305 ns under -30 | A 98.5 V, B 3.9 V | 0.59 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=-10 l=.1 r=3  | opens at 429 A, off in 0.24 us | SRC lowest -45.9 V, CS- lowest 3.1 V, 393 ns under -27, 342 ns under -30 | A 105.5 V, B 0.0 V | 0.24 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=125 l=.1 r=3  | opens at 429 A, off in 0.56 us | SRC lowest -46.1 V, CS- lowest 2.8 V, 398 ns under -27, 347 ns under -30 | A 105.3 V, B 0.0 V | 0.41 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=-10 l=.2 r=3  | opens at 292 A, off in 0.20 us | SRC lowest -32.9 V, CS- lowest 18.5 V, 283 ns under -27, 187 ns under -30 | A 89.1 V, B 0.0 V | 0.11 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=125 l=.2 r=3  | opens at 292 A, off in 0.24 us | SRC lowest -33.6 V, CS- lowest 18.3 V, 298 ns under -27, 207 ns under -30 | A 89.6 V, B 0.0 V | 0.14 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=-10 l=.3 r=3  | opens at 222 A, off in 0.18 us | SRC lowest -25.3 V, CS- lowest 26.9 V, 0 ns under -27, 0 ns under -30 | A 75.5 V, B 0.0 V | 0.06 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=125 l=.3 r=3  | opens at 222 A, off in 0.22 us | SRC lowest -25.8 V, CS- lowest 26.7 V, 0 ns under -27, 0 ns under -30 | A 75.9 V, B 0.0 V | 0.08 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=-10 l=.5 r=3  | opens at 152 A, off in 0.16 us | SRC lowest -17.7 V, CS- lowest 35.8 V, 0 ns under -27, 0 ns under -30 | A 71.3 V, B 0.0 V | 0.03 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=125 l=.5 r=3  | opens at 152 A, off in 0.19 us | SRC lowest -18.0 V, CS- lowest 35.6 V, 0 ns under -27, 0 ns under -30 | A 71.3 V, B 0.0 V | 0.04 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=-10 l=1 r=3  | opens at 89 A, off in 0.15 us | SRC lowest -10.8 V, CS- lowest 44.5 V, 0 ns under -27, 0 ns under -30 | A 68.0 V, B 0.0 V | 0.01 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=125 l=1 r=3  | opens at 89 A, off in 0.17 us | SRC lowest -10.9 V, CS- lowest 44.4 V, 0 ns under -27, 0 ns under -30 | A 68.0 V, B 0.0 V | 0.01 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=-10 l=.8 iload=4  | opens at 4 A, off in 0.10 us | SRC lowest 15.8 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 42.3 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=-10 l=.8 iload=8  | opens at 8 A, off in 0.10 us | SRC lowest 6.1 V, CS- lowest 57.7 V, 0 ns under -27, 0 ns under -30 | A 52.0 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=125 l=.8 iload=4  | opens at 4 A, off in 0.12 us | SRC lowest 15.8 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 42.3 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=10 tj=125 l=.8 iload=8  | opens at 8 A, off in 0.12 us | SRC lowest 6.1 V, CS- lowest 57.7 V, 0 ns under -27, 0 ns under -30 | A 52.0 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=-10 l=.02 r=3  | opens at 514 A, off in 0.28 us | SRC lowest -35.9 V, CS- lowest -12.2 V, 198 ns under -27, 157 ns under -30 | A 77.0 V, B 10.5 V | 0.26 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=125 l=.02 r=3  | opens at 514 A, off in 0.40 us | SRC lowest -33.8 V, CS- lowest -12.3 V, 184 ns under -27, 135 ns under -30 | A 79.4 V, B 10.0 V | 0.35 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=-10 l=.05 r=3  | opens at 534 A, off in 0.33 us | SRC lowest -60.2 V, CS- lowest -9.8 V, 381 ns under -27, 354 ns under -30 | A 106.7 V, B 11.1 V | 0.38 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=125 l=.05 r=3  | opens at 534 A, off in 0.56 us | SRC lowest -59.4 V, CS- lowest -10.0 V, 379 ns under -27, 352 ns under -30 | A 106.0 V, B 10.8 V | 0.77 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=-10 l=.1 r=3  | opens at 429 A, off in 0.24 us | SRC lowest -54.9 V, CS- lowest 4.9 V, 451 ns under -27, 416 ns under -30 | A 107.1 V, B 0.2 V | 0.25 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=125 l=.1 r=3  | opens at 429 A, off in 0.65 us | SRC lowest -54.8 V, CS- lowest 4.8 V, 452 ns under -27, 417 ns under -30 | A 106.9 V, B 0.4 V | 0.53 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=-10 l=.2 r=3  | opens at 292 A, off in 0.20 us | SRC lowest -43.8 V, CS- lowest 18.5 V, 415 ns under -27, 363 ns under -30 | A 95.0 V, B 0.0 V | 0.11 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=125 l=.2 r=3  | opens at 292 A, off in 0.24 us | SRC lowest -44.2 V, CS- lowest 18.3 V, 423 ns under -27, 372 ns under -30 | A 95.7 V, B 0.0 V | 0.16 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=-10 l=.3 r=3  | opens at 222 A, off in 0.18 us | SRC lowest -33.1 V, CS- lowest 26.9 V, 306 ns under -27, 211 ns under -30 | A 77.9 V, B 0.0 V | 0.06 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=125 l=.3 r=3  | opens at 222 A, off in 0.22 us | SRC lowest -33.8 V, CS- lowest 26.7 V, 320 ns under -27, 231 ns under -30 | A 78.5 V, B 0.0 V | 0.08 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=-10 l=.5 r=3  | opens at 152 A, off in 0.16 us | SRC lowest -22.9 V, CS- lowest 35.8 V, 0 ns under -27, 0 ns under -30 | A 69.6 V, B 0.0 V | 0.03 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=125 l=.5 r=3  | opens at 152 A, off in 0.19 us | SRC lowest -23.3 V, CS- lowest 35.6 V, 0 ns under -27, 0 ns under -30 | A 69.6 V, B 0.0 V | 0.04 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=-10 l=1 r=3  | opens at 89 A, off in 0.15 us | SRC lowest -13.8 V, CS- lowest 44.5 V, 0 ns under -27, 0 ns under -30 | A 71.1 V, B 0.0 V | 0.01 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=125 l=1 r=3  | opens at 89 A, off in 0.17 us | SRC lowest -14.1 V, CS- lowest 44.4 V, 0 ns under -27, 0 ns under -30 | A 71.2 V, B 0.0 V | 0.01 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=-10 l=.8 iload=4  | opens at 4 A, off in 0.10 us | SRC lowest 15.8 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 42.3 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=-10 l=.8 iload=8  | opens at 8 A, off in 0.10 us | SRC lowest 6.1 V, CS- lowest 57.7 V, 0 ns under -27, 0 ns under -30 | A 52.0 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=125 l=.8 iload=4  | opens at 4 A, off in 0.12 us | SRC lowest 15.8 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 42.3 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 lcl=20 tj=125 l=.8 iload=8  | opens at 8 A, off in 0.12 us | SRC lowest 6.1 V, CS- lowest 57.7 V, 0 ns under -27, 0 ns under -30 | A 52.0 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=-10 l=.02 r=3  | opens at 627 A, off in 0.29 us | SRC lowest -38.3 V, CS- lowest -14.7 V, 212 ns under -27, 176 ns under -30 | A 81.8 V, B 13.8 V | 0.36 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=125 l=.02 r=3  | opens at 627 A, off in 0.41 us | SRC lowest -36.5 V, CS- lowest -14.5 V, 210 ns under -27, 167 ns under -30 | A 80.3 V, B 13.7 V | 0.50 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=-10 l=.05 r=3  | opens at 618 A, off in 0.30 us | SRC lowest -49.1 V, CS- lowest -15.6 V, 415 ns under -27, 352 ns under -30 | A 104.0 V, B 3.6 V | 0.41 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=125 l=.05 r=3  | opens at 618 A, off in 0.51 us | SRC lowest -47.6 V, CS- lowest -15.1 V, 424 ns under -27, 360 ns under -30 | A 100.6 V, B 3.5 V | 0.67 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=-10 l=.1 r=3  | opens at 472 A, off in 0.23 us | SRC lowest -41.7 V, CS- lowest -1.5 V, 526 ns under -27, 396 ns under -30 | A 104.6 V, B 0.0 V | 0.25 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=125 l=.1 r=3  | opens at 473 A, off in 0.52 us | SRC lowest -41.6 V, CS- lowest -1.7 V, 544 ns under -27, 412 ns under -30 | A 103.5 V, B 0.0 V | 0.39 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=-10 l=.2 r=3  | opens at 315 A, off in 0.19 us | SRC lowest -28.6 V, CS- lowest 15.8 V, 196 ns under -27, 0 ns under -30 | A 87.1 V, B 0.0 V | 0.11 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=125 l=.2 r=3  | opens at 315 A, off in 0.24 us | SRC lowest -29.2 V, CS- lowest 15.5 V, 232 ns under -27, 0 ns under -30 | A 87.5 V, B 0.0 V | 0.14 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=-10 l=.3 r=3  | opens at 240 A, off in 0.18 us | SRC lowest -22.1 V, CS- lowest 24.5 V, 0 ns under -27, 0 ns under -30 | A 76.2 V, B 0.0 V | 0.06 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=125 l=.3 r=3  | opens at 240 A, off in 0.21 us | SRC lowest -22.5 V, CS- lowest 24.3 V, 0 ns under -27, 0 ns under -30 | A 76.3 V, B 0.0 V | 0.08 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=-10 l=.5 r=3  | opens at 166 A, off in 0.16 us | SRC lowest -15.6 V, CS- lowest 33.7 V, 0 ns under -27, 0 ns under -30 | A 72.6 V, B 0.0 V | 0.03 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=125 l=.5 r=3  | opens at 166 A, off in 0.19 us | SRC lowest -15.9 V, CS- lowest 33.5 V, 0 ns under -27, 0 ns under -30 | A 72.7 V, B 0.0 V | 0.04 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=-10 l=1 r=3  | opens at 98 A, off in 0.15 us | SRC lowest -9.7 V, CS- lowest 42.8 V, 0 ns under -27, 0 ns under -30 | A 67.7 V, B 0.0 V | 0.01 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=125 l=1 r=3  | opens at 98 A, off in 0.17 us | SRC lowest -9.8 V, CS- lowest 42.7 V, 0 ns under -27, 0 ns under -30 | A 67.7 V, B 0.0 V | 0.01 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=-10 l=.8 iload=7  | opens at 7 A, off in 0.10 us | SRC lowest 7.6 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 50.4 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=-10 l=.8 iload=14  | opens at 14 A, off in 0.11 us | SRC lowest 1.8 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.2 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=125 l=.8 iload=7  | opens at 7 A, off in 0.12 us | SRC lowest 7.6 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 50.4 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=5 tj=125 l=.8 iload=14  | opens at 14 A, off in 0.12 us | SRC lowest 1.8 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.2 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=-10 l=.02 r=3  | opens at 636 A, off in 0.30 us | SRC lowest -42.6 V, CS- lowest -13.9 V, 231 ns under -27, 202 ns under -30 | A 84.3 V, B 10.1 V | 0.37 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=125 l=.02 r=3  | opens at 637 A, off in 0.43 us | SRC lowest -40.2 V, CS- lowest -13.7 V, 228 ns under -27, 195 ns under -30 | A 81.9 V, B 10.0 V | 0.54 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=-10 l=.05 r=3  | opens at 618 A, off in 0.34 us | SRC lowest -58.5 V, CS- lowest -14.7 V, 376 ns under -27, 341 ns under -30 | A 106.8 V, B 4.5 V | 0.44 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=125 l=.05 r=3  | opens at 618 A, off in 0.53 us | SRC lowest -57.7 V, CS- lowest -14.4 V, 378 ns under -27, 342 ns under -30 | A 106.0 V, B 4.4 V | 0.83 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=-10 l=.1 r=3  | opens at 472 A, off in 0.24 us | SRC lowest -48.0 V, CS- lowest -0.3 V, 437 ns under -27, 382 ns under -30 | A 106.7 V, B 0.0 V | 0.25 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=125 l=.1 r=3  | opens at 473 A, off in 0.58 us | SRC lowest -48.2 V, CS- lowest -0.6 V, 443 ns under -27, 387 ns under -30 | A 106.4 V, B 0.0 V | 0.46 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=-10 l=.2 r=3  | opens at 315 A, off in 0.19 us | SRC lowest -35.2 V, CS- lowest 15.8 V, 327 ns under -27, 244 ns under -30 | A 91.8 V, B 0.0 V | 0.11 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=125 l=.2 r=3  | opens at 315 A, off in 0.24 us | SRC lowest -35.9 V, CS- lowest 15.5 V, 340 ns under -27, 260 ns under -30 | A 92.4 V, B 0.0 V | 0.14 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=-10 l=.3 r=3  | opens at 240 A, off in 0.18 us | SRC lowest -26.8 V, CS- lowest 24.5 V, 0 ns under -27, 0 ns under -30 | A 77.1 V, B 0.0 V | 0.06 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=125 l=.3 r=3  | opens at 240 A, off in 0.21 us | SRC lowest -27.3 V, CS- lowest 24.3 V, 71 ns under -27, 0 ns under -30 | A 77.6 V, B 0.0 V | 0.08 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=-10 l=.5 r=3  | opens at 166 A, off in 0.16 us | SRC lowest -18.7 V, CS- lowest 33.7 V, 0 ns under -27, 0 ns under -30 | A 72.0 V, B 0.0 V | 0.03 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=125 l=.5 r=3  | opens at 166 A, off in 0.19 us | SRC lowest -19.0 V, CS- lowest 33.5 V, 0 ns under -27, 0 ns under -30 | A 72.0 V, B 0.0 V | 0.04 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=-10 l=1 r=3  | opens at 98 A, off in 0.15 us | SRC lowest -11.4 V, CS- lowest 42.8 V, 0 ns under -27, 0 ns under -30 | A 68.1 V, B 0.0 V | 0.01 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=125 l=1 r=3  | opens at 98 A, off in 0.17 us | SRC lowest -11.6 V, CS- lowest 42.7 V, 0 ns under -27, 0 ns under -30 | A 68.1 V, B 0.0 V | 0.01 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=-10 l=.8 iload=7  | opens at 7 A, off in 0.10 us | SRC lowest 7.6 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 50.4 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=-10 l=.8 iload=14  | opens at 14 A, off in 0.11 us | SRC lowest 1.8 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.2 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=125 l=.8 iload=7  | opens at 7 A, off in 0.12 us | SRC lowest 7.6 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 50.4 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=10 tj=125 l=.8 iload=14  | opens at 14 A, off in 0.12 us | SRC lowest 1.8 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.2 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=-10 l=.02 r=3  | opens at 648 A, off in 0.32 us | SRC lowest -49.4 V, CS- lowest -13.0 V, 263 ns under -27, 239 ns under -30 | A 88.8 V, B 13.9 V | 0.41 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=125 l=.02 r=3  | opens at 648 A, off in 0.45 us | SRC lowest -46.1 V, CS- lowest -13.1 V, 260 ns under -27, 233 ns under -30 | A 84.7 V, B 13.2 V | 0.61 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=-10 l=.05 r=3  | opens at 618 A, off in 0.45 us | SRC lowest -66.9 V, CS- lowest -13.2 V, 409 ns under -27, 383 ns under -30 | A 108.8 V, B 11.3 V | 0.50 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=125 l=.05 r=3  | opens at 618 A, off in 0.58 us | SRC lowest -66.5 V, CS- lowest -12.8 V, 405 ns under -27, 379 ns under -30 | A 108.1 V, B 10.5 V | 1.07 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=-10 l=.1 r=3  | opens at 472 A, off in 0.24 us | SRC lowest -57.7 V, CS- lowest 1.8 V, 479 ns under -27, 446 ns under -30 | A 108.2 V, B 0.5 V | 0.25 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=125 l=.1 r=3  | opens at 473 A, off in 0.67 us | SRC lowest -57.4 V, CS- lowest 1.7 V, 480 ns under -27, 446 ns under -30 | A 108.0 V, B 0.5 V | 0.61 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=-10 l=.2 r=3  | opens at 315 A, off in 0.19 us | SRC lowest -47.1 V, CS- lowest 15.8 V, 436 ns under -27, 389 ns under -30 | A 98.4 V, B 0.0 V | 0.11 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=125 l=.2 r=3  | opens at 315 A, off in 0.24 us | SRC lowest -47.4 V, CS- lowest 15.6 V, 444 ns under -27, 397 ns under -30 | A 99.0 V, B 0.0 V | 0.18 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=-10 l=.3 r=3  | opens at 240 A, off in 0.18 us | SRC lowest -35.2 V, CS- lowest 24.5 V, 343 ns under -27, 264 ns under -30 | A 79.7 V, B 0.0 V | 0.06 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=125 l=.3 r=3  | opens at 240 A, off in 0.21 us | SRC lowest -35.9 V, CS- lowest 24.3 V, 356 ns under -27, 281 ns under -30 | A 80.3 V, B 0.0 V | 0.08 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=-10 l=.5 r=3  | opens at 166 A, off in 0.16 us | SRC lowest -24.2 V, CS- lowest 33.7 V, 0 ns under -27, 0 ns under -30 | A 70.1 V, B 0.0 V | 0.03 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=125 l=.5 r=3  | opens at 166 A, off in 0.19 us | SRC lowest -24.7 V, CS- lowest 33.5 V, 0 ns under -27, 0 ns under -30 | A 70.1 V, B 0.0 V | 0.04 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=-10 l=1 r=3  | opens at 98 A, off in 0.15 us | SRC lowest -14.7 V, CS- lowest 42.8 V, 0 ns under -27, 0 ns under -30 | A 71.0 V, B 0.0 V | 0.01 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=125 l=1 r=3  | opens at 98 A, off in 0.17 us | SRC lowest -14.9 V, CS- lowest 42.7 V, 0 ns under -27, 0 ns under -30 | A 71.1 V, B 0.0 V | 0.01 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=-10 l=.8 iload=7  | opens at 7 A, off in 0.10 us | SRC lowest 7.6 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 50.4 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=-10 l=.8 iload=14  | opens at 14 A, off in 0.11 us | SRC lowest 1.8 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.2 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=125 l=.8 iload=7  | opens at 7 A, off in 0.12 us | SRC lowest 7.6 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 50.4 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 lcl=20 tj=125 l=.8 iload=14  | opens at 14 A, off in 0.12 us | SRC lowest 1.8 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.2 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=-10 l=.02 r=3  | opens at 737 A, off in 0.63 us | SRC lowest -25.3 V, CS- lowest -15.6 V, 0 ns under -27, 0 ns under -30 | A 78.7 V, B 14.7 V | 2.76 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=125 l=.02 r=3  | opens at 737 A, off in 0.70 us | SRC lowest -24.5 V, CS- lowest -15.2 V, 0 ns under -27, 0 ns under -30 | A 81.2 V, B 14.2 V | 2.82 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=-10 l=.05 r=3  | opens at 678 A, off in 1.12 us | SRC lowest -25.6 V, CS- lowest -6.6 V, 0 ns under -27, 0 ns under -30 | A 78.3 V, B 0.0 V | 6.45 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=125 l=.05 r=3  | opens at 678 A, off in 1.18 us | SRC lowest -24.9 V, CS- lowest -6.8 V, 0 ns under -27, 0 ns under -30 | A 81.1 V, B 0.0 V | 6.52 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=-10 l=.1 r=3  | opens at 514 A, off in 1.46 us | SRC lowest -25.5 V, CS- lowest -0.1 V, 0 ns under -27, 0 ns under -30 | A 76.4 V, B 0.0 V | 6.74 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=125 l=.1 r=3  | opens at 514 A, off in 1.55 us | SRC lowest -24.7 V, CS- lowest -1.3 V, 0 ns under -27, 0 ns under -30 | A 79.4 V, B 0.0 V | 6.97 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=-10 l=.2 r=3  | opens at 350 A, off in 0.34 us | SRC lowest -24.9 V, CS- lowest 11.3 V, 0 ns under -27, 0 ns under -30 | A 85.4 V, B 0.0 V | 2.71 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=125 l=.2 r=3  | opens at 350 A, off in 0.46 us | SRC lowest -24.1 V, CS- lowest 10.7 V, 0 ns under -27, 0 ns under -30 | A 82.6 V, B 0.0 V | 3.20 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=-10 l=.3 r=3  | opens at 272 A, off in 0.31 us | SRC lowest -24.1 V, CS- lowest 18.0 V, 0 ns under -27, 0 ns under -30 | A 78.3 V, B 0.0 V | 0.37 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=125 l=.3 r=3  | opens at 272 A, off in 0.38 us | SRC lowest -23.4 V, CS- lowest 17.8 V, 0 ns under -27, 0 ns under -30 | A 78.5 V, B 0.0 V | 0.60 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=-10 l=.5 r=3  | opens at 194 A, off in 0.28 us | SRC lowest -17.8 V, CS- lowest 27.5 V, 0 ns under -27, 0 ns under -30 | A 73.0 V, B 0.0 V | 0.04 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=125 l=.5 r=3  | opens at 194 A, off in 0.34 us | SRC lowest -18.2 V, CS- lowest 27.2 V, 0 ns under -27, 0 ns under -30 | A 72.9 V, B 0.0 V | 0.06 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=-10 l=1 r=3  | opens at 121 A, off in 0.26 us | SRC lowest -11.6 V, CS- lowest 37.6 V, 0 ns under -27, 0 ns under -30 | A 70.1 V, B 0.0 V | 0.01 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=125 l=1 r=3  | opens at 121 A, off in 0.31 us | SRC lowest -11.8 V, CS- lowest 37.4 V, 0 ns under -27, 0 ns under -30 | A 70.2 V, B 0.0 V | 0.02 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=-10 l=.8 iload=16  | opens at 16 A, off in 0.19 us | SRC lowest 1.3 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.7 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=-10 l=.8 iload=44  | opens at 43 A, off in 0.21 us | SRC lowest 0.6 V, CS- lowest 56.5 V, 0 ns under -27, 0 ns under -30 | A 63.6 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=125 l=.8 iload=16  | opens at 16 A, off in 0.22 us | SRC lowest 1.4 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.7 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=5 tj=125 l=.8 iload=44  | opens at 43 A, off in 0.24 us | SRC lowest 0.6 V, CS- lowest 56.5 V, 0 ns under -27, 0 ns under -30 | A 64.9 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=-10 l=.02 r=3  | opens at 743 A, off in 0.63 us | SRC lowest -25.3 V, CS- lowest -14.6 V, 0 ns under -27, 0 ns under -30 | A 78.7 V, B 12.8 V | 2.82 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=125 l=.02 r=3  | opens at 743 A, off in 0.70 us | SRC lowest -24.6 V, CS- lowest -14.1 V, 0 ns under -27, 0 ns under -30 | A 81.2 V, B 12.4 V | 2.90 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=-10 l=.05 r=3  | opens at 678 A, off in 1.10 us | SRC lowest -25.8 V, CS- lowest -7.1 V, 0 ns under -27, 0 ns under -30 | A 78.1 V, B 0.0 V | 6.54 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=125 l=.05 r=3  | opens at 678 A, off in 1.16 us | SRC lowest -25.0 V, CS- lowest -7.5 V, 0 ns under -27, 0 ns under -30 | A 80.8 V, B 0.0 V | 6.57 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=-10 l=.1 r=3  | opens at 514 A, off in 1.45 us | SRC lowest -25.8 V, CS- lowest 2.6 V, 0 ns under -27, 0 ns under -30 | A 76.6 V, B 0.0 V | 7.38 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=125 l=.1 r=3  | opens at 514 A, off in 1.53 us | SRC lowest -25.0 V, CS- lowest 1.3 V, 0 ns under -27, 0 ns under -30 | A 79.7 V, B 0.0 V | 7.56 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=-10 l=.2 r=3  | opens at 350 A, off in 0.34 us | SRC lowest -25.4 V, CS- lowest 15.0 V, 0 ns under -27, 0 ns under -30 | A 84.5 V, B 0.0 V | 3.67 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=125 l=.2 r=3  | opens at 350 A, off in 1.46 us | SRC lowest -24.5 V, CS- lowest 14.2 V, 0 ns under -27, 0 ns under -30 | A 81.5 V, B 0.0 V | 4.12 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=-10 l=.3 r=3  | opens at 272 A, off in 0.31 us | SRC lowest -24.9 V, CS- lowest 20.0 V, 0 ns under -27, 0 ns under -30 | A 81.7 V, B 0.0 V | 1.19 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=125 l=.3 r=3  | opens at 272 A, off in 0.38 us | SRC lowest -24.1 V, CS- lowest 19.5 V, 0 ns under -27, 0 ns under -30 | A 81.3 V, B 0.0 V | 1.44 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=-10 l=.5 r=3  | opens at 194 A, off in 0.28 us | SRC lowest -21.4 V, CS- lowest 27.5 V, 0 ns under -27, 0 ns under -30 | A 72.5 V, B 0.0 V | 0.04 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=125 l=.5 r=3  | opens at 194 A, off in 0.34 us | SRC lowest -21.9 V, CS- lowest 27.2 V, 0 ns under -27, 0 ns under -30 | A 72.4 V, B 0.0 V | 0.06 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=-10 l=1 r=3  | opens at 121 A, off in 0.26 us | SRC lowest -13.7 V, CS- lowest 37.6 V, 0 ns under -27, 0 ns under -30 | A 70.0 V, B 0.0 V | 0.01 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=125 l=1 r=3  | opens at 121 A, off in 0.31 us | SRC lowest -14.0 V, CS- lowest 37.4 V, 0 ns under -27, 0 ns under -30 | A 70.1 V, B 0.0 V | 0.02 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=-10 l=.8 iload=16  | opens at 16 A, off in 0.19 us | SRC lowest 1.3 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.7 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=-10 l=.8 iload=44  | opens at 43 A, off in 0.21 us | SRC lowest 0.6 V, CS- lowest 56.5 V, 0 ns under -27, 0 ns under -30 | A 63.6 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=125 l=.8 iload=16  | opens at 16 A, off in 0.22 us | SRC lowest 1.4 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.7 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=10 tj=125 l=.8 iload=44  | opens at 43 A, off in 0.24 us | SRC lowest 0.6 V, CS- lowest 56.5 V, 0 ns under -27, 0 ns under -30 | A 64.9 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=-10 l=.02 r=3  | opens at 750 A, off in 0.63 us | SRC lowest -25.3 V, CS- lowest -14.3 V, 0 ns under -27, 0 ns under -30 | A 78.6 V, B 12.3 V | 2.79 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=125 l=.02 r=3  | opens at 750 A, off in 0.71 us | SRC lowest -24.6 V, CS- lowest -14.3 V, 0 ns under -27, 0 ns under -30 | A 81.1 V, B 12.2 V | 2.83 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=-10 l=.05 r=3  | opens at 678 A, off in 1.10 us | SRC lowest -25.9 V, CS- lowest -7.7 V, 0 ns under -27, 0 ns under -30 | A 78.3 V, B 0.0 V | 6.85 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=125 l=.05 r=3  | opens at 679 A, off in 1.16 us | SRC lowest -25.2 V, CS- lowest -8.1 V, 0 ns under -27, 0 ns under -30 | A 80.8 V, B 0.0 V | 6.82 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=-10 l=.1 r=3  | opens at 514 A, off in 1.44 us | SRC lowest -26.0 V, CS- lowest 5.0 V, 0 ns under -27, 0 ns under -30 | A 76.9 V, B 0.0 V | 8.39 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=125 l=.1 r=3  | opens at 514 A, off in 1.52 us | SRC lowest -25.2 V, CS- lowest 4.5 V, 0 ns under -27, 0 ns under -30 | A 79.9 V, B 0.0 V | 8.50 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=-10 l=.2 r=3  | opens at 350 A, off in 0.34 us | SRC lowest -25.7 V, CS- lowest 14.9 V, 0 ns under -27, 0 ns under -30 | A 84.0 V, B 0.0 V | 5.15 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=125 l=.2 r=3  | opens at 350 A, off in 1.46 us | SRC lowest -24.8 V, CS- lowest 14.3 V, 0 ns under -27, 0 ns under -30 | A 80.9 V, B 0.0 V | 5.53 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=-10 l=.3 r=3  | opens at 272 A, off in 0.31 us | SRC lowest -25.4 V, CS- lowest 17.1 V, 0 ns under -27, 0 ns under -30 | A 83.5 V, B 0.0 V | 2.49 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=125 l=.3 r=3  | opens at 272 A, off in 0.38 us | SRC lowest -24.5 V, CS- lowest 16.5 V, 0 ns under -27, 0 ns under -30 | A 82.5 V, B 0.0 V | 2.75 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=-10 l=.5 r=3  | opens at 194 A, off in 0.28 us | SRC lowest -24.5 V, CS- lowest 24.5 V, 0 ns under -27, 0 ns under -30 | A 71.6 V, B 0.0 V | 0.57 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=125 l=.5 r=3  | opens at 194 A, off in 0.34 us | SRC lowest -23.8 V, CS- lowest 23.8 V, 0 ns under -27, 0 ns under -30 | A 71.8 V, B 0.0 V | 0.70 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=-10 l=1 r=3  | opens at 121 A, off in 0.26 us | SRC lowest -17.7 V, CS- lowest 37.6 V, 0 ns under -27, 0 ns under -30 | A 69.9 V, B 0.0 V | 0.01 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=125 l=1 r=3  | opens at 121 A, off in 0.31 us | SRC lowest -18.1 V, CS- lowest 37.4 V, 0 ns under -27, 0 ns under -30 | A 70.0 V, B 0.0 V | 0.02 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=-10 l=.8 iload=16  | opens at 16 A, off in 0.19 us | SRC lowest 1.3 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.7 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=-10 l=.8 iload=44  | opens at 43 A, off in 0.21 us | SRC lowest 0.6 V, CS- lowest 56.5 V, 0 ns under -27, 0 ns under -30 | A 63.6 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=125 l=.8 iload=16  | opens at 16 A, off in 0.22 us | SRC lowest 1.4 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.7 V, B 0.0 V | 0.00 mJ in A
+kp=250 trip=50.1 gck=19.5 lcl=20 tj=125 l=.8 iload=44  | opens at 43 A, off in 0.24 us | SRC lowest 0.6 V, CS- lowest 56.5 V, 0 ns under -27, 0 ns under -30 | A 64.9 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.02 r=3  | opens at 493 A, off in 0.40 us | SRC lowest -25.2 V, CS- lowest -10.1 V, 0 ns under -27, 0 ns under -30 | A 76.9 V, B 7.6 V | 0.65 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.02 r=3  | opens at 493 A, off in 0.44 us | SRC lowest -24.5 V, CS- lowest -10.1 V, 0 ns under -27, 0 ns under -30 | A 79.4 V, B 7.5 V | 0.68 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.05 r=3  | opens at 532 A, off in 0.75 us | SRC lowest -26.4 V, CS- lowest -3.9 V, 0 ns under -27, 0 ns under -30 | A 75.6 V, B 0.0 V | 3.26 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.05 r=3  | opens at 532 A, off in 0.79 us | SRC lowest -25.8 V, CS- lowest -4.0 V, 0 ns under -27, 0 ns under -30 | A 78.2 V, B 0.0 V | 3.37 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.1 r=3  | opens at 429 A, off in 0.23 us | SRC lowest -26.0 V, CS- lowest 7.1 V, 0 ns under -27, 0 ns under -30 | A 70.8 V, B 0.0 V | 3.66 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.1 r=3  | opens at 429 A, off in 1.08 us | SRC lowest -25.4 V, CS- lowest 6.9 V, 0 ns under -27, 0 ns under -30 | A 73.1 V, B 0.0 V | 3.94 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.2 r=3  | opens at 292 A, off in 0.20 us | SRC lowest -24.6 V, CS- lowest 20.5 V, 0 ns under -27, 0 ns under -30 | A 85.2 V, B 0.0 V | 0.74 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.2 r=3  | opens at 292 A, off in 0.24 us | SRC lowest -24.1 V, CS- lowest 20.5 V, 0 ns under -27, 0 ns under -30 | A 84.6 V, B 0.0 V | 0.96 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.3 r=3  | opens at 222 A, off in 0.18 us | SRC lowest -20.9 V, CS- lowest 26.9 V, 0 ns under -27, 0 ns under -30 | A 75.3 V, B 0.0 V | 0.06 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.3 r=3  | opens at 222 A, off in 0.22 us | SRC lowest -21.3 V, CS- lowest 26.7 V, 0 ns under -27, 0 ns under -30 | A 75.3 V, B 0.0 V | 0.08 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.5 r=3  | opens at 152 A, off in 0.16 us | SRC lowest -14.8 V, CS- lowest 35.8 V, 0 ns under -27, 0 ns under -30 | A 71.9 V, B 0.0 V | 0.03 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.5 r=3  | opens at 152 A, off in 0.19 us | SRC lowest -15.0 V, CS- lowest 35.6 V, 0 ns under -27, 0 ns under -30 | A 72.0 V, B 0.0 V | 0.04 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=1 r=3  | opens at 89 A, off in 0.15 us | SRC lowest -9.1 V, CS- lowest 44.5 V, 0 ns under -27, 0 ns under -30 | A 67.4 V, B 0.0 V | 0.01 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=125 l=1 r=3  | opens at 89 A, off in 0.17 us | SRC lowest -9.2 V, CS- lowest 44.4 V, 0 ns under -27, 0 ns under -30 | A 67.4 V, B 0.0 V | 0.01 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.8 iload=4  | opens at 4 A, off in 0.10 us | SRC lowest 15.8 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 42.3 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.8 iload=8  | opens at 8 A, off in 0.10 us | SRC lowest 6.1 V, CS- lowest 57.7 V, 0 ns under -27, 0 ns under -30 | A 52.0 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.8 iload=4  | opens at 4 A, off in 0.12 us | SRC lowest 15.8 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 42.3 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.8 iload=8  | opens at 8 A, off in 0.12 us | SRC lowest 6.1 V, CS- lowest 57.7 V, 0 ns under -27, 0 ns under -30 | A 52.0 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.02 r=3  | opens at 503 A, off in 0.41 us | SRC lowest -25.6 V, CS- lowest -11.0 V, 0 ns under -27, 0 ns under -30 | A 77.1 V, B 5.2 V | 0.81 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.02 r=3  | opens at 503 A, off in 0.45 us | SRC lowest -24.8 V, CS- lowest -11.1 V, 0 ns under -27, 0 ns under -30 | A 79.4 V, B 5.1 V | 0.82 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.05 r=3  | opens at 533 A, off in 0.74 us | SRC lowest -26.8 V, CS- lowest -4.2 V, 0 ns under -27, 0 ns under -30 | A 75.7 V, B 0.0 V | 3.63 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.05 r=3  | opens at 533 A, off in 0.78 us | SRC lowest -26.2 V, CS- lowest -4.4 V, 0 ns under -27, 0 ns under -30 | A 78.3 V, B 0.0 V | 3.70 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.1 r=3  | opens at 429 A, off in 1.00 us | SRC lowest -26.5 V, CS- lowest 7.1 V, 0 ns under -27, 0 ns under -30 | A 71.1 V, B 0.0 V | 4.38 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.1 r=3  | opens at 429 A, off in 1.06 us | SRC lowest -25.9 V, CS- lowest 6.9 V, 0 ns under -27, 0 ns under -30 | A 73.5 V, B 0.0 V | 4.61 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.2 r=3  | opens at 292 A, off in 0.20 us | SRC lowest -25.4 V, CS- lowest 21.9 V, 0 ns under -27, 0 ns under -30 | A 86.2 V, B 0.0 V | 1.61 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.2 r=3  | opens at 292 A, off in 0.24 us | SRC lowest -24.8 V, CS- lowest 21.8 V, 0 ns under -27, 0 ns under -30 | A 85.0 V, B 0.0 V | 1.82 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.3 r=3  | opens at 222 A, off in 0.18 us | SRC lowest -24.2 V, CS- lowest 27.2 V, 0 ns under -27, 0 ns under -30 | A 75.5 V, B 0.0 V | 0.29 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.3 r=3  | opens at 222 A, off in 0.22 us | SRC lowest -23.8 V, CS- lowest 27.1 V, 0 ns under -27, 0 ns under -30 | A 75.9 V, B 0.0 V | 0.40 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.5 r=3  | opens at 152 A, off in 0.16 us | SRC lowest -17.7 V, CS- lowest 35.8 V, 0 ns under -27, 0 ns under -30 | A 71.3 V, B 0.0 V | 0.03 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.5 r=3  | opens at 152 A, off in 0.19 us | SRC lowest -18.0 V, CS- lowest 35.6 V, 0 ns under -27, 0 ns under -30 | A 71.3 V, B 0.0 V | 0.04 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=1 r=3  | opens at 89 A, off in 0.15 us | SRC lowest -10.8 V, CS- lowest 44.5 V, 0 ns under -27, 0 ns under -30 | A 68.0 V, B 0.0 V | 0.01 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=125 l=1 r=3  | opens at 89 A, off in 0.17 us | SRC lowest -10.9 V, CS- lowest 44.4 V, 0 ns under -27, 0 ns under -30 | A 68.0 V, B 0.0 V | 0.01 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.8 iload=4  | opens at 4 A, off in 0.10 us | SRC lowest 15.8 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 42.3 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.8 iload=8  | opens at 8 A, off in 0.10 us | SRC lowest 6.1 V, CS- lowest 57.7 V, 0 ns under -27, 0 ns under -30 | A 52.0 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.8 iload=4  | opens at 4 A, off in 0.12 us | SRC lowest 15.8 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 42.3 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.8 iload=8  | opens at 8 A, off in 0.12 us | SRC lowest 6.1 V, CS- lowest 57.7 V, 0 ns under -27, 0 ns under -30 | A 52.0 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.02 r=3  | opens at 514 A, off in 0.43 us | SRC lowest -26.0 V, CS- lowest -12.2 V, 0 ns under -27, 0 ns under -30 | A 77.1 V, B 6.1 V | 1.05 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.02 r=3  | opens at 514 A, off in 0.47 us | SRC lowest -25.2 V, CS- lowest -12.3 V, 0 ns under -27, 0 ns under -30 | A 79.5 V, B 6.0 V | 1.03 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.05 r=3  | opens at 534 A, off in 0.76 us | SRC lowest -27.2 V, CS- lowest -4.5 V, 29 ns under -27, 0 ns under -30 | A 75.7 V, B 1.3 V | 4.28 mJ in A | OVER
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.05 r=3  | opens at 534 A, off in 0.80 us | SRC lowest -26.5 V, CS- lowest -4.7 V, 0 ns under -27, 0 ns under -30 | A 78.4 V, B 1.2 V | 4.29 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.1 r=3  | opens at 429 A, off in 1.01 us | SRC lowest -26.9 V, CS- lowest 7.1 V, 0 ns under -27, 0 ns under -30 | A 71.7 V, B 0.0 V | 5.49 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.1 r=3  | opens at 429 A, off in 1.06 us | SRC lowest -26.3 V, CS- lowest 6.9 V, 0 ns under -27, 0 ns under -30 | A 74.1 V, B 0.0 V | 5.66 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.2 r=3  | opens at 292 A, off in 0.20 us | SRC lowest -26.0 V, CS- lowest 21.0 V, 0 ns under -27, 0 ns under -30 | A 86.4 V, B 0.0 V | 2.93 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.2 r=3  | opens at 292 A, off in 0.24 us | SRC lowest -25.4 V, CS- lowest 20.6 V, 0 ns under -27, 0 ns under -30 | A 85.0 V, B 0.0 V | 3.12 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.3 r=3  | opens at 222 A, off in 0.18 us | SRC lowest -25.2 V, CS- lowest 24.8 V, 0 ns under -27, 0 ns under -30 | A 78.3 V, B 0.0 V | 1.21 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.3 r=3  | opens at 222 A, off in 0.22 us | SRC lowest -24.6 V, CS- lowest 24.2 V, 0 ns under -27, 0 ns under -30 | A 78.5 V, B 0.0 V | 1.34 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.5 r=3  | opens at 152 A, off in 0.16 us | SRC lowest -23.4 V, CS- lowest 35.7 V, 0 ns under -27, 0 ns under -30 | A 69.6 V, B 0.0 V | 0.03 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.5 r=3  | opens at 152 A, off in 0.19 us | SRC lowest -23.1 V, CS- lowest 34.9 V, 0 ns under -27, 0 ns under -30 | A 69.8 V, B 0.0 V | 0.09 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=1 r=3  | opens at 89 A, off in 0.15 us | SRC lowest -13.8 V, CS- lowest 44.5 V, 0 ns under -27, 0 ns under -30 | A 71.1 V, B 0.0 V | 0.01 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=125 l=1 r=3  | opens at 89 A, off in 0.17 us | SRC lowest -14.1 V, CS- lowest 44.4 V, 0 ns under -27, 0 ns under -30 | A 71.2 V, B 0.0 V | 0.01 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.8 iload=4  | opens at 4 A, off in 0.10 us | SRC lowest 15.8 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 42.3 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.8 iload=8  | opens at 8 A, off in 0.10 us | SRC lowest 6.1 V, CS- lowest 57.7 V, 0 ns under -27, 0 ns under -30 | A 52.0 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.8 iload=4  | opens at 4 A, off in 0.12 us | SRC lowest 15.8 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 42.3 V, B 0.0 V | 0.00 mJ in A
+rsh=25 kp=70 trip=9 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.8 iload=8  | opens at 8 A, off in 0.12 us | SRC lowest 6.1 V, CS- lowest 57.7 V, 0 ns under -27, 0 ns under -30 | A 52.0 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.02 r=3  | opens at 627 A, off in 0.47 us | SRC lowest -26.4 V, CS- lowest -12.2 V, 0 ns under -27, 0 ns under -30 | A 77.5 V, B 11.4 V | 1.77 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.02 r=3  | opens at 627 A, off in 0.51 us | SRC lowest -25.7 V, CS- lowest -12.1 V, 0 ns under -27, 0 ns under -30 | A 80.0 V, B 11.3 V | 1.80 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.05 r=3  | opens at 618 A, off in 0.90 us | SRC lowest -27.0 V, CS- lowest -2.7 V, 0 ns under -27, 0 ns under -30 | A 77.0 V, B 0.0 V | 5.20 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.05 r=3  | opens at 618 A, off in 0.94 us | SRC lowest -26.3 V, CS- lowest -2.9 V, 0 ns under -27, 0 ns under -30 | A 79.7 V, B 0.0 V | 5.31 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.1 r=3  | opens at 472 A, off in 1.18 us | SRC lowest -26.3 V, CS- lowest 8.3 V, 0 ns under -27, 0 ns under -30 | A 72.5 V, B 0.0 V | 5.11 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.1 r=3  | opens at 473 A, off in 1.24 us | SRC lowest -25.7 V, CS- lowest 7.9 V, 0 ns under -27, 0 ns under -30 | A 75.0 V, B 0.0 V | 5.42 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.2 r=3  | opens at 315 A, off in 0.19 us | SRC lowest -24.9 V, CS- lowest 18.2 V, 0 ns under -27, 0 ns under -30 | A 86.5 V, B 0.0 V | 1.21 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.2 r=3  | opens at 315 A, off in 0.24 us | SRC lowest -24.3 V, CS- lowest 17.9 V, 0 ns under -27, 0 ns under -30 | A 85.6 V, B 0.0 V | 1.49 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.3 r=3  | opens at 240 A, off in 0.18 us | SRC lowest -22.1 V, CS- lowest 24.5 V, 0 ns under -27, 0 ns under -30 | A 76.2 V, B 0.0 V | 0.06 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.3 r=3  | opens at 240 A, off in 0.21 us | SRC lowest -22.7 V, CS- lowest 24.3 V, 0 ns under -27, 0 ns under -30 | A 76.3 V, B 0.0 V | 0.08 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.5 r=3  | opens at 166 A, off in 0.16 us | SRC lowest -15.6 V, CS- lowest 33.7 V, 0 ns under -27, 0 ns under -30 | A 72.6 V, B 0.0 V | 0.03 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.5 r=3  | opens at 166 A, off in 0.19 us | SRC lowest -15.9 V, CS- lowest 33.5 V, 0 ns under -27, 0 ns under -30 | A 72.7 V, B 0.0 V | 0.04 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=1 r=3  | opens at 98 A, off in 0.15 us | SRC lowest -9.7 V, CS- lowest 42.8 V, 0 ns under -27, 0 ns under -30 | A 67.7 V, B 0.0 V | 0.01 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=125 l=1 r=3  | opens at 98 A, off in 0.17 us | SRC lowest -9.8 V, CS- lowest 42.7 V, 0 ns under -27, 0 ns under -30 | A 67.7 V, B 0.0 V | 0.01 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.8 iload=7  | opens at 7 A, off in 0.10 us | SRC lowest 7.6 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 50.4 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=-10 l=.8 iload=14  | opens at 14 A, off in 0.11 us | SRC lowest 1.8 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.2 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.8 iload=7  | opens at 7 A, off in 0.12 us | SRC lowest 7.6 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 50.4 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=5 tj=125 l=.8 iload=14  | opens at 14 A, off in 0.12 us | SRC lowest 1.8 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.2 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.02 r=3  | opens at 636 A, off in 0.47 us | SRC lowest -26.6 V, CS- lowest -11.8 V, 0 ns under -27, 0 ns under -30 | A 77.8 V, B 9.1 V | 1.90 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.02 r=3  | opens at 637 A, off in 0.51 us | SRC lowest -26.0 V, CS- lowest -11.8 V, 0 ns under -27, 0 ns under -30 | A 80.2 V, B 9.1 V | 1.91 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.05 r=3  | opens at 618 A, off in 0.89 us | SRC lowest -27.3 V, CS- lowest -2.9 V, 49 ns under -27, 0 ns under -30 | A 77.0 V, B 0.0 V | 5.49 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.05 r=3  | opens at 618 A, off in 0.93 us | SRC lowest -26.7 V, CS- lowest -3.1 V, 0 ns under -27, 0 ns under -30 | A 79.6 V, B 0.0 V | 5.56 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.1 r=3  | opens at 472 A, off in 1.16 us | SRC lowest -26.8 V, CS- lowest 9.6 V, 0 ns under -27, 0 ns under -30 | A 72.7 V, B 0.0 V | 5.86 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.1 r=3  | opens at 473 A, off in 1.22 us | SRC lowest -26.2 V, CS- lowest 9.3 V, 0 ns under -27, 0 ns under -30 | A 75.2 V, B 0.0 V | 6.12 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.2 r=3  | opens at 315 A, off in 0.19 us | SRC lowest -25.6 V, CS- lowest 21.3 V, 0 ns under -27, 0 ns under -30 | A 87.0 V, B 0.0 V | 2.14 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.2 r=3  | opens at 315 A, off in 0.24 us | SRC lowest -25.0 V, CS- lowest 21.0 V, 0 ns under -27, 0 ns under -30 | A 85.8 V, B 0.0 V | 2.40 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.3 r=3  | opens at 240 A, off in 0.18 us | SRC lowest -24.5 V, CS- lowest 25.2 V, 0 ns under -27, 0 ns under -30 | A 77.1 V, B 0.0 V | 0.47 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.3 r=3  | opens at 240 A, off in 0.21 us | SRC lowest -24.0 V, CS- lowest 25.1 V, 0 ns under -27, 0 ns under -30 | A 77.6 V, B 0.0 V | 0.60 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.5 r=3  | opens at 166 A, off in 0.16 us | SRC lowest -18.7 V, CS- lowest 33.7 V, 0 ns under -27, 0 ns under -30 | A 72.0 V, B 0.0 V | 0.03 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.5 r=3  | opens at 166 A, off in 0.19 us | SRC lowest -19.0 V, CS- lowest 33.5 V, 0 ns under -27, 0 ns under -30 | A 72.0 V, B 0.0 V | 0.04 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=1 r=3  | opens at 98 A, off in 0.15 us | SRC lowest -11.4 V, CS- lowest 42.8 V, 0 ns under -27, 0 ns under -30 | A 68.1 V, B 0.0 V | 0.01 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=125 l=1 r=3  | opens at 98 A, off in 0.17 us | SRC lowest -11.6 V, CS- lowest 42.7 V, 0 ns under -27, 0 ns under -30 | A 68.1 V, B 0.0 V | 0.01 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.8 iload=7  | opens at 7 A, off in 0.10 us | SRC lowest 7.6 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 50.4 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=-10 l=.8 iload=14  | opens at 14 A, off in 0.11 us | SRC lowest 1.8 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.2 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.8 iload=7  | opens at 7 A, off in 0.12 us | SRC lowest 7.6 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 50.4 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=10 tj=125 l=.8 iload=14  | opens at 14 A, off in 0.12 us | SRC lowest 1.8 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.2 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.02 r=3  | opens at 648 A, off in 0.49 us | SRC lowest -26.9 V, CS- lowest -13.0 V, 0 ns under -27, 0 ns under -30 | A 77.7 V, B 7.7 V | 2.12 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.02 r=3  | opens at 648 A, off in 0.53 us | SRC lowest -26.2 V, CS- lowest -13.1 V, 0 ns under -27, 0 ns under -30 | A 80.1 V, B 7.8 V | 2.10 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.05 r=3  | opens at 618 A, off in 0.89 us | SRC lowest -27.6 V, CS- lowest -3.0 V, 107 ns under -27, 0 ns under -30 | A 77.1 V, B 0.1 V | 6.09 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.05 r=3  | opens at 618 A, off in 0.93 us | SRC lowest -27.0 V, CS- lowest -3.2 V, 0 ns under -27, 0 ns under -30 | A 79.5 V, B 0.0 V | 6.10 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.1 r=3  | opens at 472 A, off in 1.15 us | SRC lowest -27.1 V, CS- lowest 9.6 V, 30 ns under -27, 0 ns under -30 | A 73.1 V, B 0.0 V | 7.03 mJ in A | OVER
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.1 r=3  | opens at 473 A, off in 1.21 us | SRC lowest -26.5 V, CS- lowest 9.3 V, 0 ns under -27, 0 ns under -30 | A 75.8 V, B 0.0 V | 7.22 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.2 r=3  | opens at 315 A, off in 0.19 us | SRC lowest -26.1 V, CS- lowest 19.1 V, 0 ns under -27, 0 ns under -30 | A 87.0 V, B 0.0 V | 3.58 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.2 r=3  | opens at 315 A, off in 0.24 us | SRC lowest -25.5 V, CS- lowest 18.7 V, 0 ns under -27, 0 ns under -30 | A 85.7 V, B 0.0 V | 3.81 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.3 r=3  | opens at 240 A, off in 0.18 us | SRC lowest -25.4 V, CS- lowest 22.5 V, 0 ns under -27, 0 ns under -30 | A 80.0 V, B 0.0 V | 1.51 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.3 r=3  | opens at 240 A, off in 0.21 us | SRC lowest -24.8 V, CS- lowest 22.1 V, 0 ns under -27, 0 ns under -30 | A 80.0 V, B 0.0 V | 1.66 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.5 r=3  | opens at 166 A, off in 0.16 us | SRC lowest -23.9 V, CS- lowest 32.6 V, 0 ns under -27, 0 ns under -30 | A 70.5 V, B 0.0 V | 0.13 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.5 r=3  | opens at 166 A, off in 0.19 us | SRC lowest -23.5 V, CS- lowest 31.8 V, 0 ns under -27, 0 ns under -30 | A 70.7 V, B 0.0 V | 0.20 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=1 r=3  | opens at 98 A, off in 0.15 us | SRC lowest -14.7 V, CS- lowest 42.8 V, 0 ns under -27, 0 ns under -30 | A 71.0 V, B 0.0 V | 0.01 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=125 l=1 r=3  | opens at 98 A, off in 0.17 us | SRC lowest -14.9 V, CS- lowest 42.7 V, 0 ns under -27, 0 ns under -30 | A 71.1 V, B 0.0 V | 0.01 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.8 iload=7  | opens at 7 A, off in 0.10 us | SRC lowest 7.6 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 50.4 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=-10 l=.8 iload=14  | opens at 14 A, off in 0.11 us | SRC lowest 1.8 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.2 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.8 iload=7  | opens at 7 A, off in 0.12 us | SRC lowest 7.6 V, CS- lowest 57.9 V, 0 ns under -27, 0 ns under -30 | A 50.4 V, B 0.0 V | 0.00 mJ in A
+rsh=10 kp=70 trip=17.5 ciss=2.5 gck=19.5 lcl=20 tj=125 l=.8 iload=14  | opens at 14 A, off in 0.12 us | SRC lowest 1.8 V, CS- lowest 57.6 V, 0 ns under -27, 0 ns under -30 | A 56.2 V, B 0.0 V | 0.00 mJ in A
