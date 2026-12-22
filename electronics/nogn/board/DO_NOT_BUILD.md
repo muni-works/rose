@@ -39,7 +39,7 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 | Contact wear warning, +10 mΩ and stop at +20 mΩ | hot battery contacts | program |
 | Temperature steps for cells, air and chip, movement stop | heat | program. Nothing in hardware enforces them |
 | Plate temperature limit (`BUCK_12V.md`) | hot converter | design |
-| Clamp on the T1 pair, on the chip side of the 100 nF, here and on nerv | the pulse when 48 V touches a wire: about 1 A for 14 µs, 9 to 17 A for about 1 µs if the choke saturates **[E]**. Steady 48 V is blocked | part with low capacitance, real stock, multisim or bench |
+| Clamp on the T1 pair, on the chip side of the 100 nF, here **drawn** (`D52`, ESDS312), nerv asked | the pulse when 48 V touches a wire: about 1 A for 14 µs, 9 to 17 A for about 1 µs if the choke saturates **[E]**. Steady 48 V is blocked | audit, bench: 54 V touched to one wire 20 times, link still comes up |
 | Detection of `Q15` or `Q3` stuck on its diode (`C790`, `C24`) | 3 to 4 W in one FET, over 200 °C steady | rule in the latch chip, calibration, coordinator and audit |
 | Cut for over-voltage on the main board's 5 V and 3.3 V (`U6`, `U7`, `U12`) | 12.6 V on parts for 5 V | design |
 | Coating on the coil's joints, plastic sheet under it | bare 48 V at the lower edge | build notes, skul |

@@ -382,7 +382,7 @@
   "ends": "CHUK_48V (Pin_1, Pin_7) | CANH (Pin_3), CANL (Pin_9), CHUK_EN (Pin_4), ESTOP (Pin_10), SEAT1 (Pin_5), SEAT2 (Pin_11), T1_N (Pin_12), T1_P (Pin_6)",
   "by": "nogn",
   "safe": false,
-  "why": "48 V on CAN: TCAN1042HGV takes 70 V. On CHUK_EN: R805. On ESTOP: Q800 may die, tested at start. On the T1 pair: no clamp drawn, the T1 chip can die and pass it on."
+  "why": "48 V on CAN: TCAN1042HGV takes 70 V. On CHUK_EN: R805. On ESTOP: Q800 may die, tested at start. On the T1 pair: 100 nF, 100 V block steady 48 V, about 0.5 mA goes through R881. The step carries 8 to 10 uC at most: D52 takes it, but clamps at 5 to 6.5 V and the T1 chip's pins take 4 V, so the chip may still die. Even all of it on +3V3_S2 lifts that by about 0.5 V, under 4 V. Estimated, not read by the audit."
  },
  "U32": {
   "value": "LM5069MM-1/NOPB",

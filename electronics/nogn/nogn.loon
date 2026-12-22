@@ -1012,6 +1012,9 @@
 ;; GH-10; 1k 1% each line to a common node, 4.7n to GND, 100k ESD shunt. No metal under the CMC.
 [c "C881" "100n 100V" "T1_TRD_P" "T1_MP"]
 [c "C882" "100n 100V" "T1_TRD_M" "T1_MN"]
+;; 48 V touching a wire of the pair: C881/C882 block it once charged, but the step pushes 8 to 10 uC through, 1 A for 14 us or up to about 17 A for 1 us if L851 saturates [E]. D52 takes that pulse only, so it never gets warm.
+;; ESDS312 (SLVSEG9C): 25 A 8/20 us, 5.6 V at 12 A, 6.5 V at 25 A (typical), 4.5 pF. Between the capacitors and U851, close to U851. U851's MDI pins take 4 V (TI), so this helps but doesn't prove that U851 survives.
+[part "D52" "nxhat:ESDS312" "ESDS312DBVR" "Package_TO_SOT_SMD:SOT-23-5" #["1" "GND" "2" "GND" "3" "GND" "4" "T1_TRD_P" "5" "T1_TRD_M"]]
 [part "L851" "nxhat:CMC_4" "DLW32MH201XK2" "nxhat:CMC_Murata_DLW32MH" #["1" "T1_MP" "2" "T1_MN" "4" "T1_P" "3" "T1_N"]]
 [r "R879" "1k 1%" "T1_P" "T1_CM"]
 [r "R880" "1k 1%" "T1_N" "T1_CM"]
@@ -2442,4 +2445,5 @@
 [EcadPlace "C956" -40.00 -510.00 0.0]
 [EcadPlace "R1040" -30.00 -510.00 0.0]
 [EcadPlace "Q67" -20.00 -510.00 0.0]
+[EcadPlace "D52" 0.00 -510.00 0.0]
 ;; ---- end placement
