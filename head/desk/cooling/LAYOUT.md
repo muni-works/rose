@@ -634,3 +634,11 @@ Fans compared first (`layouts.rs`; dirty filter, a quarter less air, worse path;
 - **Correction:** the earlier checks took the wall behind the power parts against the motor's space only, not against the post. With the head nodding back the 30 mm post touches the wall's lower front edge. It fits with the post at 26 and `Q1`, `Q2` 4 mm higher (board x 27.5, head z 72): 0.7 mm more than the wall's own 3 mm of air, 1.6 with the post at 24. Cells then 26 mm from the parts.
 - Not checked: cables, bearing, gear ring, driver boards, gear noise, wobble (0.8 degrees plus bevel gear, about 1.4 mm at 100 mm from the axis).
 - With RS05 or EL05 as turn motor the desk base would need 33 mm of height, not 28. The Damiao is out (bus voltage).
+
+**Gas openings when the head is carried or lies down (hart, 6b and 6c, `9bdf0b8d` on #221; on paper):**
+
+- One opening staying free is enough if every cell's end reaches it with the full area, the pressure stays under 0.2 bar with the other shut, and the gas test passes that way. No single surface and no grip may close all of them, so two side openings alone are out.
+- **Direction: one at the back under the edge, facing backwards, and one behind one of the two round side covers.** On its back the side one is free, on that side the back one, held with two hands the back one. The other cover stays a dummy for the gas. The look would stay, no ribs. Not drawn.
+- **Open:** the fan's air leaves under the same back edge. Gas and air need separate ways with a tight wall, and there may not be room for both. 5 to 7 cm2 per opening for small cells (1.2 to 1.9 Wh), 14 for today's.
+- **Steel tray:** no screw, standoff, motor or fan housing or cable shield may tie it to minus or the frame. Fixed insulation between cells and steel, or 3 mm left after the drop test. It needs insulated, heat-proof mounts, not drawn.
+- Pack size is with the coordinator and Cam.
