@@ -630,7 +630,12 @@ All **[E]**, 93 % for the converters behind the plug.
 
 **What stays on at 18 W:** control loop, network and neck link, both small chips, sensors, fan, SSD for saving. No cameras, speech or Wi-Fi.
 
-**A planned swap is easy:** the head goes to 18 W while it's still on the neck. nerv measures it at port 5. **Only after 5 s under 19 W there does "you can lift it now" come.** Otherwise no swap. By program, but checked before anything depends on it.
+**A planned swap is easy:** the head goes to 18 W while it's still on the neck. nerv measures it at port 5. **"You can lift it now" needs all of these,** otherwise no swap:
+- port 5 under 20 W for 5 s, every reading: nerv's bit 7 of byte 4 in `0x013` (nerv, on paper). 20 and not 19, because nerv's reading is about 7 % off down there
+- port 6 off and measured empty, before port 5 goes off (gryp, nerv)
+- hart's reading under 18 W for 1 s, once the head runs from the pack
+
+**The switch for the neck motors in the head** (RobStride, both motors; gryp's) needs a signal from here. Proposal: one free pin of `U37`, 3.3 V = closed. **Chip blank, hung or without supply: open,** so the pads of a lifted head are dead and the neck is limp. By program, but checked before anything depends on it.
 
 **A pack at about 10 V, 25 W at most in hardware (hart's proposal), on this board:**
 - **Taking over works, starting on the pack alone needs more:** `U23` starts at 10.3 V. **hart gives 11.0 V** (10.8 to 11.2), that does both.
