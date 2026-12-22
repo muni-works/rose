@@ -1,6 +1,6 @@
 **Do not use (mini, coordinator 2026-12-22).** Each line stays until the test named in it has passed.
 
-- **No sits, no lowering of loads and no walking without the overhead support until the brake board is built and tested.** How much energy a sit returns isn't settled (`VALUES.md`).
+- **No sits, no lowering of loads and no walking without the overhead support until the brake board is built and tested.** A normal sit returns almost nothing in simulation, but falls, pushes and a blocked arm do (`VALUES.md`).
 - **Nothing falls, walks freely or moves fast** before the brake board is built and tested. Nothing arms without it.
 - **Pack switching off in the middle of a sit drops the robot,** and no circuit helps: only in the support until hart's warning time is tested on hardware.
 - **No walking without Ethernet** until rose has shown that a step can be finished on CAN targets every 10 ms.
