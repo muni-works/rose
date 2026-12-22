@@ -1,0 +1,15 @@
+[package]
+name = "frog-sim"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+phyz = { path = "../../../phyz/crates/phyz" }
+phyz-mjcf = { path = "../../../phyz/crates/phyz-mjcf" }
+phyz-contact = { path = "../../../phyz/crates/phyz-contact" }
+phyz-math = { path = "../../../phyz/crates/phyz-math" }
+phyz-model = { path = "../../../phyz/crates/phyz-model" }
+
+[profile.release]
+debug = false
