@@ -49,6 +49,7 @@ Hip pitch, yaw, knee and ankle still have to be swept again with the redrawn fra
 - **Speed: 7.6 rad/s at most, every joint,** also enforced in each drive. The brake is sized for it.
 - **CAN timeout:** set in every drive and read back before enabling it.
 - **Total pack current under 55 A.** Cut motor power as the voltage falls.
+- **Each leg port: 35 A at most.** Limit the leg's torque so that its calculated power stays under 35 A times the measured pack voltage. Reason and cost: [`power/POWER.md`](power/POWER.md).
 - **Ankles:** two motors drive pitch and roll together through rods. As drawn, pitch gets about 0.82 of the motors' torque. This linkage will be redrawn.
 
 ## What the controller must guard, for the whole robot
