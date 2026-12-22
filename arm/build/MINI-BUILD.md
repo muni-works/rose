@@ -33,7 +33,7 @@ nothing ordered, quoted or uploaded. Figures are modelled.
 |---|---|---:|---|
 | Knuckle plates (faces, walls, flanges, necks, tongues) | laser 3/16" 6061 | 16 | SCS, from `fab-kit/lymb-mini/*.dxf` |
 | Twin-J2 centre web | laser 1/8" 6061 | 1 | SCS |
-| Forearm tube Ø38.1 × 1.65, L 80.8, 4 tab slots + 4 × Ø4.5 cross-holes | tube laser 6061 | 1 | SCS, from `forearm-tube.step` |
+| Forearm tube Ø38.1 × 1.65, L 80.8, 4 tab slots + 4 × Ø4.5 cross-holes | tube laser 6061 | 1 | **DO NOT MAKE yet:** `forearm-tube.step` has no cross-holes (vcad export bug, 2026-12-22; see `fab-kit/README.md`). Then SCS |
 | Tool disc | laser 1/8" 5052 | 1 | SCS |
 | Nub | laser 1/2" 6061, then face / chamfer by hand | 1 | SCS |
 | Base, turret, pedestal | laser 1/4" (foot) + 1/8" 6061 | 10 | SCS, from `fab-kit/lymb-mini/` |
