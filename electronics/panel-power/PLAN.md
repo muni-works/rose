@@ -186,17 +186,60 @@ Asked by the coordinator and audit. By hand, nothing measured. Closed tray, 55 �
 
 Temperatures are the final ones; the tray gets there within a few minutes, so 120 s saves little. The polycarbonate's 90 °C are reached at **25 W** with 2.5 K/W to the metal, at 13 W with 5 K/W. **It doesn't hold, with either fuse. The circuit has to change (audit's rule).**
 
-**Proposed, not decided, not in the source:**
+**B is chosen (coordinator, 2026-12-22), on two conditions. Not in the source: first the comparison below has to be answered.**
 
 | | What | Parts | Closes |
 |---|---|---:|---|
 | **A** | a second voltage holder in series, with its own zener diodes and resistor; the clamp goes | 40 | the case above: one shorted holder no longer matters, and nothing conducts at 64 to 94 V. The chip's gate also stays at about 68 V instead of 93 |
-| **B** | A, plus a resistor ahead of each holder's gate, and a second thermal fuse on this tray that switches both holders off | 45 | also **every other half-shorted part behind the holders,** the limiter chip for one. That gap exists on a healthy bus too: up to about 30 W at 58 V with the 0.5 A fuse, more above |
+| **B** | A, plus a resistor ahead of each holder's gate, and a second thermal fuse on this tray that switches both holders off through a small transistor each | 47 | also **every other half-shorted part behind the holders,** the limiter chip for one. That gap exists on a healthy bus too: up to about 30 W at 58 V with the 0.5 A fuse, more above |
 
 - **The voltage drop stays at about 2.5 V** if both gates hang on the bus ahead of the first holder.
 - **Heat stays the same in total,** but each holder has to be able to carry the 9 W alone.
-- **Cost:** a third power transistor, so roughly 40 x 25 mm instead of 35 x 25. B depends on how well an opened thermal fuse insulates, the same open question as for the first one.
+- **Cost:** a third power transistor, so roughly 40 x 25 mm instead of 35 x 25.
 - Without the clamp, multisim has to show that the holders catch the 95 V, 20 us surge.
+
+**How B avoids the unknown insulation (coordinator's condition).** The thermal fuse no longer sits in the gate wire. It holds two small transistors off. When it opens, they switch on and pull the holders' gates to ground.
+- **Needed:** 50 kohm or more across the opened fuse at 28 V, 24 at 58 V, 15 at 94 V (1 Mohm feeding each transistor, half of it to spare).
+- **Stated:** SCHOTT's SEFUSE catalog (August 2026) uses 0.2 Mohm from lead to lead as the limit for "open", after 10 minutes at the fuse's highest temperature. That's at least 4 times what's needed. The catalog's sentence is worded the wrong way round ("less than"), so SCHOTT's drawing has to confirm it.
+- **Candidate: SM092A,** opens at 89 to 95 °C, up to 200 °C afterwards, body at most 72 °C in lasting use, rated for 50 V DC (UL, VDE). It would only see about 0.6 V. With the tray at 95 °C the plastic is at about 80 °C. In the double fault with 9 W the tray reaches 75 °C, slightly over the 72.
+- A broken wire or a loose fuse switches the panel off, so that fault shows itself.
+- **The same circuit would fix the first thermal fuse on the module,** for one more part (48 in all).
+
+**What B closes and what it doesn't. 47 parts are not "everything covered":**
+
+| Case | B |
+|---|---|
+| One holder shorted, bus up to 94 V for good | closed |
+| Limiter chip, its transistor or a capacitor behind the holders fails half shorted | closed, the second thermal fuse ends it |
+| The same, and the second thermal fuse or one of its transistors was already dead | **not closed, and nothing notices it.** The other holder still switches off if only one transistor is dead. With the thermal fuse stuck: up to about 30 W at 58 V with the 0.5 A fuse, plastic up to 95 °C or more |
+| Both holders shorted and the brake board dead | not closed, accepted as a risk by the coordinator |
+| Half short ahead of the holders: plug, cable, a holder's own path to ground | not closed. Only `F4` and the tray |
+| Module above 23 V with a dead crowbar | not closed, accepted by audit |
+| Any of this in the real tray | not shown until the bench |
+
+### What if the panel simply went dark when the brake board dies? (coordinator)
+
+**Lost:**
+- **the "Sitting soon" beeps and the yellow light, for exactly this sit.** The head's speaker isn't built, so nobody nearby would get any warning except that the robot stops walking;
+- code 4 on the spot. It could show after the next start, if nerv finds the fault again. Until then the label's "no light at all" sends people to the panel's cable instead of the brake board. It does say to unplug the battery first;
+- the blowers, for the sit. rose's 55 °C already counts on that.
+
+**Not lost:** the sit itself, the stop button, holding the power button for 3 s, nerv's own record. **So the panel doesn't have to stay lit for the robot to stop safely.** The warning is worth having, but it isn't what makes the board big.
+
+**What the board would shrink to:**
+
+| | Parts | Size, estimated | Heat at 94 V |
+|---|---:|---|---|
+| B, panel stays lit | 47 | about 40 x 25 mm | 2.4 to 3.5 W, 9 with a second fault |
+| Goes dark: this board switches itself off above about 65 V | about the same or more | the same | almost none |
+| Goes dark: this board blows `F4` on purpose | about 41, without B's second thermal fuse | about 35 x 25 | none. Every such event needs a technician and a new fuse |
+| **94 V never get here,** because nerv or the brake board ends them | **33** | about 30 x 25 | none |
+
+**Going dark hardly saves parts.** The parts are there so that 94 V without an end can't burn anything after one more fault, and a switch needs as many as a holder. It only saves the heat path: no 3 K/W and no 2.5 K/W to rose's metal.
+
+**What saves parts is ending the 94 V at the source.** nerv has the same problem: its fuses `F1` (72 V) and `F3` (63 V) aren't rated for it either (`SECOND_BOARD.md`). One cut-off there could serve all of them. It has to survive a fault itself or be tested at every start, or the case is back here. Its parts would be added there, not counted here. The half-shorted limiter chip then stays open: with 0.315 A about 18 W, plastic about 80 °C, for a current the fuse carries for good; more between 0.315 and 0.63 A.
+
+**Recommended: first the answer from brake and nerv, then draw.** If they can't end it, B stays, and the panel stays lit at no extra cost in parts.
 
 ### To check before the source
 
