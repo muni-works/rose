@@ -262,6 +262,13 @@ test("damage after a dead chip stays a fail when one condition is missing", () =
   fails(/other faults reach 7 V/, { otherwise: 7 });
 });
 
+test("another chip on a dead chip's net is fine when its own sheet says it takes the voltage", () => {
+  const [strong, weak] = ["LM5164", "TPS709"];
+  assert.equal(dead({}, [["U9", strong, { VIN: "A", GND: "GND" }]]).at("U1").status, "dead");
+  for (const part of [["U9", weak, { IN: "A", GND: "GND" }], ["U9", strong, { VIN: "A", FB: "A", GND: "GND" }], ["U9", "TPS4811", { G: "A", SRC: "GND" }], ["Q9", "CSD19532Q5B", { D: "A", S: "GND" }]] as Parameters<typeof board>)
+    assert.match(dead({ upTo: part[1] === "TPS4811" ? 112 : 50 }, [part]).at("U1").why, /9 is on this net too/, String(part[1]));
+});
+
 test("a dead chip loosens nothing in normal use", () => {
   const nets = volts({ A: [7, 50], SIG: [3, 3], LOGIC: [3.3, 3.6], STOP: [3, 3] }).nets;
   assert.equal(dead({}, [], { nets }).at("U1").status, "over");

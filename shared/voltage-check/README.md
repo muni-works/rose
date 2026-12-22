@@ -51,7 +51,7 @@ A chip that fails can put a high voltage on its own pins. The damage there doesn
 
 It only counts when all of this holds, otherwise the row stays over and says why:
 
-1. **The voltage reaches only the chip's own pins and parts that are on nothing else.** Another chip, a transistor or a plug on the net: over. A resistor may lead on to a net with its own written voltage, whose parts get their own rows.
+1. **The voltage reaches only the chip's own pins and parts that are on nothing else.** A transistor or a plug on the net: over. Another chip too, unless its maker's sheet says every pin it has there takes the voltage in `upTo`. A resistor may lead on to a net with its own written voltage, whose parts get their own rows.
 2. **No stop, brake, motor-off or watchdog net,** and `safe` says how the robot still stops. `stop` lists all those nets. The check can't tell if one is missing.
 3. **The current is limited:** `limit` names the part that does it, the part that takes the heat, and its watts.
 4. **`noticed`** says how the fault shows, or that it doesn't.
