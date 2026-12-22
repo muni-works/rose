@@ -59,6 +59,18 @@ BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
   - Planned changes: R91-R94 0.15 ohm, air coil, and **no start above 0.165 ohm per capacitor.** Nearly all of the gain comes from that start block: with old capacitors in the cold the robot doesn't start.
   - With the planned changes and 20 uF: four old at -10 C 55.8 V, four new at 20 C 55.3 V. The motors' own terminals see up to 57.5 V, they report a fault at 60.
   - The added capacitor may have up to 2 ohm (old, cold): port still 56.1 V. **Fixed plan (coordinator, 2026-12-22): it goes on nerv's braking ports, if there is space and the port switches take the inrush.** The motors' own capacitance is extra margin only.
+  - **Proposal: only the two leg ports need it** (2026-12-22, to coordinator and nerv, not decided). Worst case again, planned changes in, this port without its own capacitor, the rest of the power through a port with one:
+
+    | Part of the 1000 W through this port | highest voltage at it |
+    |---|---|
+    | 0.5 % (neck) | 55.5 V |
+    | 10 % | 55.9 V |
+    | 50 % | 56.0 V |
+    | 75 % | 56.0 V |
+    | 100 % | 56.5 V |
+
+    Only a leg can carry nearly everything (stumble on one leg). Arms, waist and neck would have to return more than 75 % on their own, which is assumed not to happen. If a leg port's capacitor fails open: 56.5 V, still under 57.
+  - nerv's `C7` (47 uF, 100 V) already sits on `VBUS48` and does the same for every port that is on. **It doesn't replace the ones at the legs:** after a stop all ports are off and `C7` is cut off, just when the robot falls.
   - The same 20 uF once at nerv's brake sockets instead of at every port gives the same 56.1 V. But one shorted capacitor there takes down the brake bus and with it all limbs, at a port only that limb.
   - 3 to 7 seeds for the main cases, finer time step checked. A longer run of 3 ms (fewer tries) gave nothing higher.
   - An earlier, simpler version with one cable (`peaks.ts ROW nH uF`) gave up to 58.6 V without added capacitance.
