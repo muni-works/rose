@@ -169,7 +169,7 @@ fn asks_for_charge_only_when_it_may_be_charged() {
     r.sim.set_cell_temp(25);
     r.run(CHARGE_TEMP_PAUSE_MS - 1_000);
     assert_eq!(frame(&r).state, 0, "the pause after it");
-    r.run(1_500);
+    r.run(2_500);
     assert_eq!(frame(&r).state, WANTS_CHARGE);
     r.sim.cells = [4180; 3];
     r.run(200);

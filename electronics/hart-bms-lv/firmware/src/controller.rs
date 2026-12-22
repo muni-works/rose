@@ -501,7 +501,8 @@ impl BmsController {
             return SWAP_ACCEPTED;
         }
         let allowed = self.allowed_charge_ma(s);
-        if allowed == 0 {
+        // Ask only once a charge could start at once: the head gives up after 1 s without current.
+        if allowed == 0 || !self.charge_ok_since.is_some_and(|t| s.tick_ms.wrapping_sub(t) >= CHARGE_SETTLE_MS) {
             return 0;
         }
         let low = adapter && self.charging_ma > 0 && allowed == LOW_CELL_CHARGE_MA;

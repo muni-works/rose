@@ -349,3 +349,19 @@ fn empty_pack_woken_by_a_pulse_waits_for_the_charge() {
         assert!(r.sim.shut_down);
     }
 }
+
+/// One message that asks for a charge is enough: the current follows well inside the head's 1 s.
+#[test]
+fn asks_for_a_charge_only_when_it_can_take_it() {
+    let mut r = Rig::new([2_600; 3]);
+    r.io.chg_ok = false;
+    let mut r = r.boot();
+    let asked = |r: &Rig| r.io.last_telem.is_some_and(|f| TelemetryFrame::decode(&f).unwrap().state & WANTS_CHARGE != 0);
+    while !asked(&r) {
+        r.run(1);
+        assert!(r.now < 1_500);
+    }
+    r.io.chg_ok = true;
+    r.run(400);
+    assert_eq!(r.sim.charge_ma(), 256);
+}
