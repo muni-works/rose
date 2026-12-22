@@ -111,22 +111,40 @@
 [c "C5" "10n 50V X7R (crowbar gate)" C0402 "CB_G" "GND5"]
 
 
-;; ==== two 5 V chips in series: 5.0 to 6.1 V at most, 0.51 to 0.69 A, off after overheating ====
-;; 3334 / 5.6k = 0.60 A. OVCSEL open = clamp at 5.25 to 6.2 V. ITIMER open = no delay. PG not used.
-;; EN takes 6.5 V at most and the input may see 23 V: 470k, TI asks for 350k or more. PGTH to ground, never to the input.
+;; ==== two 5 V chips in series: each cuts off above 5.39 to 5.60 V by itself, 0.51 to 0.69 A, off after overheating ====
+;; nerv cannot end a 5 V that is too high (2026-12-22), so this board has to. Was TPS259472L, which held at up to 6.2 V for good.
+;; 3334 / 5.6k = 0.60 A. ITIMER open = no delay. AUXOFF and FLT not used, left open.
+;; EN takes 6.5 V at most and the input may see 23 V: 470k, TI asks for 350k or more.
+;; OVLO: 1.183 to 1.223 V times 4.57. The module gives at most 5.31 V hot. At 23 V the pin sees 5.0 V, 6.2 V when latched (6.5 allowed).
+;; 4.7n at OVLO: a spike of a few us does not cut off. A real step to 6 V does within about 25 us.
 ;; DVDT 10n: 0.2 V/ms, 25 ms, so about 20 mA into the panel's 99 uF.
-[part "U2" "panel_power:TPS259472L" "TPS259472LRPWR (5 V, first)" "panel_power:Texas_RPW0010A_VQFN-HR-10"
-  #["1" "U2_EN" "4" "GND5" "5" "+5V_RAW" "6" "+5V_MID" "7" "U2_SR" "8" "GND5" "9" "U2_ILM"]]
+[part "U2" "panel_power:TPS259470L" "TPS259470LRPWR (5 V, first)" "panel_power:Texas_RPW0010A_VQFN-HR-10"
+  #["1" "U2_EN" "2" "U2_OV" "5" "+5V_RAW" "6" "+5V_MID" "7" "U2_SR" "8" "GND5" "9" "U2_ILM"]]
 [c "C6" "1u 50V X7R (U2 input)" C0805 "+5V_RAW" "GND5"]
 [c "C7" "1u 50V X7R (between U2 and U3)" C0805 "+5V_MID" "GND5"]
 [r "R11" "470k (U2 on)" R0402 "+5V_RAW" "U2_EN"]
 [r "R12" "5.6k 1% (U2 limit)" R0402 "U2_ILM" "GND5"]
 [c "C8" "10n 50V X7R (U2 slew)" C0402 "U2_SR" "GND5"]
-[part "U3" "panel_power:TPS259472L" "TPS259472LRPWR (5 V, second)" "panel_power:Texas_RPW0010A_VQFN-HR-10"
-  #["1" "U3_EN" "4" "GND5" "5" "+5V_MID" "6" "+5V_PANEL" "7" "U3_SR" "8" "GND5" "9" "U3_ILM"]]
+[r "R20" "35.7k 0.1% (U2 cut-off)" R0402 "+5V_RAW" "U2_OV"]
+[r "R21" "10k 0.1% (U2 cut-off)" R0402 "U2_OV" "GND5"]
+[c "C11" "4.7n 50V X7R (U2 cut-off)" C0402 "U2_OV" "GND5"]
+[part "U3" "panel_power:TPS259470L" "TPS259470LRPWR (5 V, second)" "panel_power:Texas_RPW0010A_VQFN-HR-10"
+  #["1" "U3_EN" "2" "U3_OV" "5" "+5V_MID" "6" "+5V_PANEL" "7" "U3_SR" "8" "GND5" "9" "U3_ILM"]]
 [r "R13" "470k (U3 on)" R0402 "+5V_MID" "U3_EN"]
 [r "R15" "5.6k 1% (U3 limit)" R0402 "U3_ILM" "GND5"]
 [c "C9" "10n 50V X7R (U3 slew)" C0402 "U3_SR" "GND5"]
+;; Own divider from its own input: no part is shared with U2's cut-off.
+[r "R22" "35.7k 0.1% (U3 cut-off)" R0402 "+5V_MID" "U3_OV"]
+[r "R23" "10k 0.1% (U3 cut-off)" R0402 "U3_OV" "GND5"]
+[c "C12" "4.7n 50V X7R (U3 cut-off)" C0402 "U3_OV" "GND5"]
+;; The chips themselves switch on again below about 4.9 to 5.1 V. Q6 makes it last: module on but no 5 V at the panel for 0.27 to 0.86 s
+;; (whichever chip cut off, or a short in the panel) turns Q6 on, and it holds U2 off until the module is below about 4.2 V, so until the pack was off.
+;; A normal start leaves the panel dark for under 0.1 s. The pack has to stay off about 10 s, or C13 is not empty.
+;; Hidden: Q6, R24 or R25 open, C13 shorted. Then it still cuts off, but comes back if the module does.
+[part "Q6" "Transistor_BJT:Q_PNP_BEC" "BC857C (keeps the 5 V off) OPEN" "Package_TO_SOT_SMD:SOT-23" #["1" "LK_B" "2" "+5V_RAW" "3" "LK_C"]]
+[r "R24" "1M 1% (stay-off delay)" R0402 "LK_B" "+5V_PANEL"]
+[c "C13" "4.7u 25V X7R (stay-off delay)" C1206 "+5V_RAW" "LK_B"]
+[r "R25" "110k 1% (stay off)" R0402 "LK_C" "U2_OV"]
 
 
 ;; ==== to the panel ====

@@ -2,7 +2,7 @@
 
 **Hangs on `VIN_F`, the pack side of nerv, see [`../BUS_VOLTAGE.md`](../BUS_VOLTAGE.md):** 50.4 V full, 58.1 V lasting in a pack fault, 95 V for 20 us. Its parts are built for those three. **Not for 94 V that last:** those only get here with two faults, brake board dead and nerv's `Q1` shorted.
 
-**Decided (coordinator): a finished module in a metal tray.** Next to it a small protection board with crowbar and second limiter. **Its 48 V side is version C** (coordinator, 2026-12-22; nerv agreed the same day), with the switch-off by heat: 43 parts here and a diode on nerv, and `panel_power.loon` shows it. **What follows about a voltage holder is the way there, no longer the design.** The larger version audit had accepted before is in the history (`ec8f045c`). **Source after audit's yes, layout only once rose has fixed the place.**
+**Decided (coordinator): a finished module in a metal tray.** Next to it a small protection board with crowbar and second limiter. **Its 48 V side is version C** (coordinator, 2026-12-22; nerv agreed the same day), with the switch-off by heat and the 5 V cut-off: 53 parts here and a diode on nerv, and `panel_power.loon` shows it. **What follows about a voltage holder is the way there, no longer the design.** The larger version audit had accepted before is in the history (`ec8f045c`). **Source after audit's yes, layout only once rose has fixed the place.**
 
 ## What it does
 
@@ -23,12 +23,12 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 |---|---|
 | **nerv, at the tap** | `F4` Schurter 0.25 A, 125 V DC, `3403.0160.24`, one diode, `R339` 4.7 ohm, 5 W, flameproof (*proposed by nerv,* instead of 10 ohm) |
 | **Tray: module** | with a one-time thermal fuse on its case |
-| **Tray: protection board** | version C with the switch-off by heat, 43 parts. Source: `panel_power.loon` |
+| **Tray: protection board** | version C with the switch-off by heat and the 5 V cut-off, 53 parts. Source: `panel_power.loon` |
 | **Panel's own board** | only a plug for the 5 V |
 
 **Before each session with a robot:** [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md).
 
-## Protection board (version C with the switch-off by heat; right on paper by audit's check of `00ce9480`, not signed yet)
+## Protection board (version C with the switch-off by heat; right on paper by audit's check of `00ce9480`, not signed yet; the 5 V cut-off below is newer and audit hasn't checked it)
 
 **Rule (coordinator):** it survives any one fault, plus a protection part that had already failed unnoticed. What is tested at every start doesn't count as unnoticed.
 
@@ -38,14 +38,15 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 | **Clamp and gate protection** | SMCJ58A; 7.5 V zener diode at the limiter's transistor | 2 |
 | **Module input** | 2.2 uF, two bleed resistors | 3 |
 | **Between the two sides** | 1 Mohm, 1 nF | 2 |
-| **Two 5 V chips in series** | TI TPS259472L: holds the output at 5.0 to 6.1 V if the module gives more, limits at 0.51 to 0.69 A, stays off after overheating. Takes up to 23 V. If one is shorted, the other still limits voltage and current | 10 |
+| **Two 5 V chips in series** | TI TPS259470L: **each cuts off by itself above 5.39 to 5.60 V,** limits at 0.51 to 0.69 A, stays off after overheating. Takes up to 23 V. If one is shorted, the other still cuts off and limits | 16 |
+| **Stay off** | one transistor, two resistors, a capacitor: after a cut-off the 5 V stay away until the pack was off | 4 |
 | **Crowbar** | shorts the module's output somewhere between 8 and 20 V, before the 5 V chips' 23 V. The module may stay shorted for good | 4 |
 | **Switch-off by heat** | four thermal fuses, two transistors, a zener diode, five resistors | 12 |
-| **On this board and in the trays** | without plugs | **43** |
+| **On this board and in the trays** | without plugs | **53** |
 | **On nerv** | the diode at the tap | 1 |
-| **In all** | | **44** |
+| **In all** | | **54** |
 
-### Why a status panel's supply has 44 parts
+### Why a status panel's supply has 54 parts
 
 It also feeds the two blowers that cool the chest, from a battery bus of up to 58 V. Each step answers a fault that somebody found:
 
@@ -61,6 +62,7 @@ It also feeds the two blowers that cool the chest, from a battery bus of up to 5
 | Version C: tap behind nerv's `Q1` | -4, +1 on nerv | **34** | the 94 V no longer get here, so the holder goes. Price: the panel goes dark at once if the pack fails |
 | Switch-off by heat, first circuit | +7, -2 | **39** | a half-shorted part that draws too little for the fuse: neither tray stays above 95 °C. The old thermal fuse and its resistor go |
 | Switch-off by heat, second circuit (audit) | +5 | **44** | no thermal fuse at 58 V in normal use, a wire on ground shows itself, the gate is protected in a surge |
+| 5 V cut-off that stays off (nerv, audit, 2026-12-22) | +10 | **54** | a module that gives 5.6 to 6.2 V for good. The old chips passed that on without getting hot, and **nerv can't end it:** the 48 V come from ahead of its breaker, and it can't switch the pack off |
 
 Size: not worked out again since 37 parts (35 x 25 mm, both sides used).
 
@@ -431,11 +433,18 @@ After that it cools down. 12 W can only last where the plate stays below the cut
 - **Need against the limit:** 0.13 A at 30 V with the worst real load, 0.165 A lowest limit. The module's start may draw more for a moment: simulate.
 - **Heat link, open (audit): how well does it insulate once open and still hot?** The maker's catalog gives no figure, it only warns that too much heat afterwards can make it conduct again. With 1 Mohm at the gate, less than about 30 Mohm could keep the transistor half on. The chip's power limit then switches it off. Measure at 130 to 200 °C before anything relies on the link.
 - **The latch only opens when the supply falls below about 8 V:** the enable pin hangs on the chip's own reference. A short battery dip to 28 V doesn't give a new attempt.
-- **The 5 V chips' small pins take 6.5 V at most,** the module may give up to 23 V: 470k into `EN`, `PGTH` to ground, `PG` unused.
-- **Up to 6.2 V can reach the panel for a while.** Checked: fan limiter 7 V, sounder works to 7 V, 3.3 V regulator 30 V. **The blowers are specified to 5.5 V,** no absolute limit given. Capacitors have to be 10 V types.
+- **The 5 V chips' small pins take 6.5 V at most,** the module may give up to 23 V: 470k into `EN`; the cut-off pin sees 5.0 V then, 6.2 V when held off. `AUXOFF` and `FLT` unused.
+- **5 V too high: this board ends it** (nerv, asked by audit, 2026-12-22). By hand:
+  - **Each chip cuts off at 5.39 to 5.60 V,** all tolerances in. The module gives at most 5.31 V (2 % set, 0.5 % input, 0.5 % load, 0.02 %/K up to 85 °C). 80 mV between the two.
+  - **The panel sees at most about 5.6 V.** After a step to 5.7 V that takes about 40 us, after 6 V about 20 us.
+  - **Then it stays off.** With the module on and the panel dark for 0.27 to 0.86 s, a transistor holds the first chip off until the module falls below about 4.2 V. A normal start leaves the panel dark for under 0.1 s. **The pack has to stay off about 10 s.** A short in the panel now ends the same way.
+  - **Between 5.5 and 5.6 V nothing happens.** The blowers are specified to 5.5 V, and cable and limiters take a little off on the way. A lower limit would come too close to a healthy module.
+  - **One chip dead, module too high:** the other cuts off. If the first is the shorted one, nothing holds the second off, so it comes back if the module does, but never above 5.6 V.
+  - **Hidden:** a dead cut-off in one chip, or a dead stay-off. No check from outside finds them. On the bench, before the board goes in: 5.0 V, then 5.7 V at the module's wires, each chip alone. *Open: whether that's enough, or the service has to repeat it (audit).*
+- **Checked for 6.2 V, still true:** fan limiter 7 V, sounder works to 7 V, 3.3 V regulator 30 V. Capacitors have to be 10 V types.
 - **Heat link, candidate:** Microtemp G4, 128 °C, takes 113 °C for good (sheet read). It opens above audit's 110 ± 5. A type for lower temperatures wouldn't stand the module's permitted 105 °C. Whether its contact works at microamps isn't stated.
 - **Two 5 V chips in series** lose a little more voltage: to be added up against the 4.5 V the blowers need.
-- **5 V chip while holding the voltage down:** the blowers may see up to 6.1 V until it overheats and switches off; they're specified to 5.5. In normal use the module's 5.1 V (5.25 at most) can just touch its lowest threshold. It then only drops a little, it doesn't switch off.
+- **The old chip (TPS259472L)** held the voltage at up to 6.2 V instead of cutting off. It's no longer on the board.
 - **Not possible to read:** Analog Devices' sheets (LTC4368, LT4363), their site refuses automatic downloads.
 
 ## Metal tray
@@ -469,6 +478,8 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). Panel, light
 - [ ] Question for Traco, not sent, Cam decides: highest output if regulation fails (if it's low enough, the crowbar can go), power drawn when shorted
 - [ ] Bench, in the real tray: 3, 5, 10 and 14 W for good or until the cut, 50 W for 0.3 s; the module's case at 85 °C of air and 0.48 A (the maker's curve is for free air); output shorted and half shorted for an hour; start at the lowest battery voltage
 - [x] Source for the protection board, schematic only
+- [ ] audit: the 5 V cut-off and its stay-off, new on 2026-12-22
+- [ ] Bench: cut-off voltage of each chip alone, stay-off, start with the slowest module without a false stay-off
 - [ ] audit: pins, values and lands from the source. Then the row for `U63` in `CONVERTER_FAULTS.md`
 
 Sources: Traco TMDC 06 (8 Oct 2026) and its curves (page 9); TI TPS2490 (SLVS503F), TPS25947 (SLVSFC9C); Microtemp catalog; nerv's `SECOND_BOARD.md` (`30621fa7`).
