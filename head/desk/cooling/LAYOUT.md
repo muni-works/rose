@@ -23,22 +23,39 @@ Space per side on the mini for a loose plug pushed up last, from z 37 to 90, wir
 
 ## Heat
 
-- Charging always stops first. Then the module slows, then 10 W mode with slow head motion, then slow motion with pauses, then no head motion at all, then cameras off.
-- Cameras go off only after nerv confirms the robot stands still or sits.
-- Back up one step only after the cells have cooled about 3 C.
-- Clean shutdown at a cell reading of 54 C. hart's pack cuts off at 57 C after 20 s, whatever else happens.
+- **Steps by the hottest cell** (three sensors: the cell beside the motor in each leg, and the middle one). Agreed with nogn and hart, calculated, not measured:
+
+| Hottest cell | Head does |
+| --- | --- |
+| 42 to 46 C | fan ramps up to full |
+| 45 | charging off |
+| 46 | pauses in slow head motion |
+| 48 | module at 10 W, or its lowest clocks if it started above 15 W (no restart); no head motion. Whole head about 25 W |
+| 50 | lowest power that keeps the cameras on, about 18 W; asks the body to sit |
+| 52, hart's warning | cameras off, only once nerv confirms the body sits or stands still |
+| 54 | clean shutdown, 20 s |
+| 57 | hart's pack cuts off after 20 s, whatever else happens |
+
+- Back up one step only after 3 C of cooling. hart rounds the temperature down, so 54 can be 54.9.
+- With a pack plugged in, missing readings count as 50. No pack goes into a head without all three sensors.
+- At 25 W and standing still an aged cell settles about 10 C above the room, at 18 W about 7 C. So in a 35 C room the 48 step is enough while air flows. The later steps are for faults.
+- From 54 to 57 C the cells need about 100 s at 47 W (hart) and at least 8 minutes at 25 W.
 
 Working cell for the mini: Molicel P28A, 30 mOhm new and 45 mOhm aged. The aged figure is a guess, and no cell has been measured. `p28.rs`.
 
-**The one room table for the mini. Use the first result column for decisions.** No charging, 25% less air, slow motion without a break, middle guesses for the motor's heat, new / aged battery. Rounded down. `spineplate.rs`.
+**The one room table for the mini. PROVISIONAL until the base's air intake is drawn and checked.** hart's documents link here. No charging, 25% less air, slow motion without a break, no plate, middle guesses for the motor's heat, new / aged battery, fan at full rated speed. Rounded down. `airtable.rs`, all calculated.
 
-| Case | Battery load | Air and module allow | **No plate: use this** | Only with an aluminium spine | Only with 60 cm2 a side of plate |
-| --- | --- | --- | --- | --- | --- |
-| 15 W mode, everything on, 33 W heat in the head | 41 W | 26 C | **26 / 26 C** | 26 / 26 C | 26 / 26 C |
-| 10 W mode, realistic, 28 W | 36 W | 34 C | **32 / 29 C** | 33 / 30 C | 34 / 31 C |
-| 10 W mode, worst case, 39 W | 47 W | 25 C | **25 / 21 C** | 25 / 22 C | 25 / 24 C |
+| Case | Battery load | **Slots, 1,224 mm2, dust foam 1,200 mm2 effective: use this** | Old assumption, 1,008 mm2 and 2,700 of foam | Round holes left between the old ribs, 693 mm2 |
+| --- | --- | --- | --- | --- |
+| 15 W mode, everything on, 33 W heat in the head | 41 W | **24 / 24 C** | 26 / 26 C | 24 / 24 C |
+| 10 W mode, realistic, 28 W | 36 W | **31 / 29 C** | 32 / 29 C | 31 / 29 C |
+| 10 W mode, worst case, 39 W | 47 W | **24 / 21 C** | 25 / 21 C | 24 / 21 C |
 
-The cells next to the motor count.
+- The first column is careful on purpose: 1,768 mm2 of foam fits, but the bars cover about a third of it. With all of it working the limits are 1 to 2 C higher.
+- **The table holds only for the round grille at the back (version B).** With the low band (version A) the same head stops at 19 C at 41 W, 29 / 28 at 36 W and 17 at 47 W, because the air has to squeeze through a 540 mm2 gap and more of it is drawn back in.
+- **How much intake is enough:** 1,008 was a rule of thumb. From 693 to 1,008 mm2 the limit rises by 1 to 2 C, from 1,008 to 2,000 by another 1 at most. Above about 1,000 the grille, the fins and the foam decide.
+- Fan flow, clean: 1.43 l/s at 693 mm2, 1.52 at 1,008, 1.55 at 1,224, 1.61 at 3,000 (foam 2,700). With 1,224 mm2 and 1,200 of foam 1.44.
+- An aluminium spine is only the fallback, if the bench shows the motor hotter than calculated. It would give up to 1 C (`spineplate.rs`). The spine stays printed.
 
 Run time at 47 W, from hart, down to nogn's clean shutdown: about 31 min new and 25 aged with the pack's measured resistance, 21 and 17 with nogn's interim limit of 3.60 V per cell.
 
@@ -90,7 +107,7 @@ Check every layout, mini and pro, with fan, plugs and cables in place:
 
 Module side of the board, checked with everything else in place by the numbers:
 
-- **Lower end of the board, on both heads:** up to 10 mm high over the whole width |y| 25 (14 mm for |y| 20 on the mini). It needs the module about 3.5 mm further up, because the strip is only 7.5 mm now. Best place: cool air comes in there, and it's below the fins.
+- **Lower end of the board, on both heads:** up to 10 mm high over the whole width |y| 25, 14 mm for |y| 20 on the mini, 13 mm for |y| 20 on the pro. nogn places it at board x 0 to 11, y 8 to 48, 11 mm high, with the module and heatsink 3.5 mm further up. Both put-in checks pass with that on both sizes. Nothing over the board's lower edge: the pro's neck plug space ends 1 mm below it. The heatsink is then 3.5 mm off the fan's centre; the effect isn't calculated. Best place: cool air comes in there, and it's below the fins.
 - **Top end:** also 10 mm high, but neck wires and battery leads leave there on the mini.
 - **Long edges, mini:** no. The spine's rear posts pass there, and tall parts block the air into the fins.
 - **Back:** no spot with 6.5 mm of height on the mini. 3.4 mm at most.
@@ -114,21 +131,40 @@ Module side of the board, checked with everything else in place by the numbers:
 - All these times are unproven. Nobody has measured a sit or a shutdown.
 - Until a safe end without the head is proven, the robot walks only with an overhead support.
 
-## Base stiffness, mini one-piece base
+## Base, mini one-piece: air slots and stiffness
 
-`basestiff.rs`, beam estimates by hand. 50 N push, printed PC, 60 C. The base carries no neck load on the mini: the neck holds the yaw motor on the spine.
+`basefem.rs`: elastic calculation with small blocks. Printed PC at 60 C (1,870 MPa, guess), layers ignored, held at the four screw posts, 50 N from below on 10 x 10 mm. Control: a plain beam comes out 9% stiffer than the book says, so add about a tenth. It replaces the hand estimates in `basestiff.rs`, which were too kind at the rear edge and too harsh at the wires.
 
-| 3 mm plate | Gives way by | Stress |
+| 50 N on | Three ribs, round holes, 693 mm2 | Slots and deep bars, 1,224 mm2 |
 | --- | --- | --- |
-| Rear edge with air holes, no ribs | 1.1 mm | 42 MPa, too close to what a print holds |
-| Rear edge with air holes, three ribs 3 x 4 mm | 0.1 mm | 10 MPa |
-| Strips beside the neck hole, no ribs | 3.7 mm | 25 MPa |
-| Strips beside the neck hole, one rib 3 x 4 mm each | 0.7 mm | 13 MPa |
+| Strip on the wire side | 2.2 mm | **0.6 mm** |
+| Rear edge | 2.5 mm | **0.7 mm** |
+| Front corner beside the chin | 1.6 mm | **1.3 mm** |
 
-- **So: ribs 3 mm wide and 4 mm high on the inside,** three across the rear and one on each side. On the -y side the rib is open from x -7.5 to 11.5, where the neck wires cross; that strip gives way by up to 4 mm there if pushed with 50 N, and holds.
-- **Neck hole:** top edge bevelled by 1.5 mm all round, for the neck wires. Drawn, and read back from the exported mesh. ASA gives about 15% more.
-- They reach z 40. The battery legs start at 41.5, so there's 1.5 mm left. In front, under the spine's ears, the side ribs are 1 mm lower. The neck wires cross over the side rib, so their bend starts at z 40, not 37.
-- **Print direction: flat on z 33, ribs up.** It's noted in the Loon file. Bending then runs along the layers. Across the layers there's only 1.2 MPa of shear at the ribs' roots and 1.6 MPa of pull in a front post. Even at 10 MPa across layers (guess, about a fifth of the solid material) that's six times enough. Printed standing up, the rear edge without ribs would fail.
-- The rear screws are shared with the spine: base post, spine ear, shell post. So with the base off, only the two front screws hold the spine.
-- The factors for the holes are guesses. The ribs are drawn in `../loon/skul-mini-base-proposal.loon`, the air holes aren't.
-- The pro isn't covered: there the load goes through metal strips, see `LIFT.md`.
+- **Slots 3.5 mm wide, bars 1.5 mm wide and 7 mm deep** (z 33 to 40), fore-aft, behind x -13. The bars are the ribs. A tie across the back joins the rear posts.
+- **Rib along the plate's edge on both sides,** 2 mm wide, outside the plugs: z 40, and z 44 between x -7.5 and 13 where no battery leg is above. It replaces the rib at y +-35, which ran into the battery plug's space (z 37 up) on the +y side. That was a mistake in the earlier drawing.
+- **The neck wires** cross between two ties at x -10 and 13. Everything stays outside r 33, so gryp's coil has r 31.5 up to z 40. From z 40 to 42.4 it's r 29.5, once the spine's lower ring is lifted out of there.
+- Neck hole stays r 31.5, top edge bevelled 1.5 mm. r 36 would open the ring at the front and cut into both front screw pockets (`r36.rs`, `sect.rs`).
+- **Print direction: flat on z 33, bars up.** It's noted in the Loon file.
+- **Dust foam** lies on the bars, z 40 to 46, with the battery legs cut out: 1,768 mm2 (`foam2.rs`).
+- **Neck gap:** air also gets in between neck and head. It isn't counted, and it bypasses the foam.
+- No opening in the shell is needed for the intake. From below the base shows slots instead of round holes.
+- The rear screws are shared with the spine: base post, spine ear, shell post.
+- The pro isn't covered: there the load goes through metal feet, see `LIFT.md`.
+
+## Opening the mini, with the rear screws shared
+
+By hand, not tried. The two rear screws hold base, spine and shell together. With the base off, only the two front screws hold the spine, the battery and the yaw motor.
+
+- **Head upside down: holds.** The spine's four ears lie on their posts and the weight, at most 1.4 kg, presses them on. The front screws only stop it from sliding.
+- **Head upright without the base: not allowed.** The rear end hangs on the two front ears: about 0.4 N m, 8 MPa in the ears and 1 mm of droop, before any bump. Fine for a moment, not for working on it.
+
+Steps:
+
+1. Robot sitting or supported. Shut the head down and wait until it's off.
+2. Open the neck plug and take the head off the neck. *How that works is up to gryp's neck and still open.*
+3. Lay the head upside down in a soft ring or a folded towel, so that it can't roll.
+4. Remove the four base screws and lift the base off.
+5. Unplug the battery first, then anything else.
+6. For more than the plugs: remove the two front spine screws and lift the inside out, opening the fan plug on the way.
+7. Going back: inside, two front spine screws, neck and battery plugs, base, four base screws. Only then turn the head upright.

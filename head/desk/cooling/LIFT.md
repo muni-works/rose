@@ -42,5 +42,17 @@ Each foot is now 5 mm metal, x -10 to 26.5, z 48.5 to 53.5, and reaches over the
 - One screw goes through foot and spine ear into the front post at (22, +-46). **It should be M4, not M3,** because the post is made for M4.
 - Bolted straight to the post, the foot is much stiffer than the printed plate behind it. Until that's calculated, count the whole **600 N on each front screw**, not 460.
 - With that, no strip is needed to the rear posts. The single-post test goes up to 1,200 N, twice that load. The test of the whole path stays at 1.2 kN.
-- The printed post was estimated at about 1.1 kN, so it probably fails this test. Plan on a metal insert or a through-bolt at the front.
+- The printed post was estimated at about 1.1 kN, so a thread in plastic probably fails this test. The front gets a through-bolt instead, see below.
 - With that change the foot has at least 1.7 mm to the shell by the mesh, and the neck wires fit in the numbers check.
+
+## Front screws: through-bolt, not a thread in plastic
+
+At (22, +-46), one M4 per side, not drawn yet:
+
+- From below: cap head, gryp's foot (5 mm, z 48.5 to 53.5), spine ear (to z 56), printed post (z 56 to 70), 10 mm washer, nut. The hole through the post becomes 4.4 mm instead of the 3.5 mm pilot.
+- Lifting pulls the foot down and the shell up, so the washer presses the post together. The layers aren't pulled apart there, which was the weak spot.
+- Pressure under a 10 mm washer: about 9 MPa at 600 N and 19 MPa in the 1,200 N test. By hand, a printed PC post should hold that.
+- The load then goes sideways through the webs into the wall. At 600 N the 2.5 mm webs see about 9 MPa. With 4 mm it would be about 6.
+- The nut and washer have to be in place before the inside goes in: a pocket on top of the post that keeps the nut from turning. They reach about z 75. To be checked in both put-in checks once drawn.
+- The bottom plate needs an opening under each head for the screw and the driver.
+- A pressed or melted-in insert isn't planned. The 1,200 N single-post test stays.
