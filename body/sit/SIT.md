@@ -11,6 +11,8 @@ So walking stays under an overhead support that can carry the whole robot, and n
 - **On its side** the shoulder would carry about 12 kg for hours, which is not cleared.
 - A sitting robot can still tip, so it is never left free: support, stand, or someone within reach.
 
+**No lying down under its own power. A person lays it down only with the motors off and the stop cable's tail out from under the back** (nerv). The plug opens at the support frame, so a piece of cable stays on the robot.
+
 **A fall can still put it on its back.** hart asks for spacers there that keep 30 mm free behind both gas openings, with the robot's weight on them (estimate, see `HOT_GAS.md` in #36). Still to be checked whether they fit.
 
 ## The squat
