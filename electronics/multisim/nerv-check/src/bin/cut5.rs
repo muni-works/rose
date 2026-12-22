@@ -10,7 +10,7 @@ use vcad_ecad_sim::circuit::{BjtModel, Circuit, CircuitEnv, Device, Polarity};
 
 fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|s| s.split_once('=').map(|(k, v)| (k.into(), v.into())).expect("key=value")).collect();
-    let known = ["loon", "run", "vin", "ls", "lsat", "isat", "ru5", "rf", "i2t", "craw", "cbk", "tov", "ov", "ft", "vbr", "i0", "i1", "span", "step", "trace", "ref", "ipk", "ten", "ron", "ss", "ovf", "l", "vref"];
+    let known = ["loon", "run", "vin", "ls", "lsat", "isat", "ru5", "rf", "i2t", "craw", "cbk", "tov", "ov", "ft", "vbr", "i0", "i1", "span", "step", "trace", "ref", "ipk", "ten", "ron", "ss", "ovf", "l", "vref", "rs58", "rawf", "bkf", "ocp", "toc", "fivef"];
     for k in a.keys() { assert!(known.contains(&k.as_str()), "unknown option {k}"); }
     let o = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap()); let run = a.get("run").map_or("short", |s| s.as_str());
     let (parts, odd) = loon::read_all(&std::fs::read_to_string(&a["loon"]).unwrap()); assert!(odd.is_empty(), "netlist: {odd:?}");
@@ -32,7 +32,7 @@ fn main() {
     for m in ["+5V_RAW", "+5V_BK", "+5V", "BK1_SW"] { n!(m); }
     let on = |net: &str| parts.iter().filter(|p| p.refdes.starts_with('C') && p.pins.len() == 2 && p.pins.values().any(|x| x == net) && p.pins.values().any(|x| x == "GND")).filter_map(|p| number(&p.value)).filter(|x| *x > 0.5e-6).sum::<f64>();
     // 25 V 0805: 22 uF is about 13 at 5 V, 4 at 15 V. 10 V 0805: 10 to 11 at 5 V.
-    mlcc(&mut k, &ids, "VIN_BUCK", on("VIN_BUCK"), 45.0, 0.15); mlcc(&mut k, &ids, "+5V_RAW", on("+5V_RAW") * o("craw", 1.0), 6.0, 0.08); mlcc(&mut k, &ids, "+5V_BK", on("+5V_BK") * o("cbk", 1.0), 4.5, 0.08); mlcc(&mut k, &ids, "+5V", on("+5V") * o("cbk", 1.0), 4.5, 0.08);
+    mlcc(&mut k, &ids, "VIN_BUCK", on("VIN_BUCK"), 45.0, 0.15); for (net, key, share, half) in [("+5V_RAW", "rawf", o("craw", 1.0), 6.0), ("+5V_BK", "bkf", o("cbk", 1.0), 4.5), ("+5V", "fivef", o("cbk", 1.0), 4.5)] { if a.contains_key(key) { mlcc(&mut k, &ids, net, o(key, 0.0) * 1e-6, 1e6, 1.0) } else { mlcc(&mut k, &ids, net, on(net) * share, half, 0.08) } }
     println!("  from the netlist: +5V_RAW {:.0} uF, +5V_BK {:.0} uF, +5V {:.0} uF before voltage loss", on("+5V_RAW") * 1e6, on("+5V_BK") * 1e6, on("+5V") * 1e6);
     // U5 and L1.
     let (vb, sw, raw) = (n!("VIN_BUCK"), n!(&at("U5", "8")), n!("+5V_RAW")); let u5 = k.add(Device::Resistor { p: vb, n: sw, r: 1e8 }); k.add(Device::Power(PowerDevice::Clamp { a: 0, k: sw, model: ClampModel { v_br: 110.0, i_test: 1e-3, r_br: 1.0, v_f0: 0.75, r_f: 0.1 } }));
@@ -44,7 +44,9 @@ fn main() {
     let (x, y) = (n!(&at("D107", "2")), n!(&at("D107", "1"))); k.add(Device::Power(PowerDevice::Clamp { a: x, k: y, model: ClampModel { v_br: o("ref", 7.2), i_test: 5e-3, r_br: 15.0, v_f0: 0.7, r_f: 1.0 } }));
     let (bb, ee, cc) = (n!(&at("Q56", "1")), n!(&at("Q56", "2")), n!(&at("Q56", "3"))); k.add(Device::Bjt { c: cc, b: bb, e: ee, model: BjtModel { is: 1e-14, beta_f: 60.0, beta_r: 1.0, polarity: Polarity::N } });
     // U58, U28, load.
-    let (bk, out) = (n!("+5V_BK"), n!("+5V")); let u58 = k.add(Device::Resistor { p: raw, n: bk, r: if live { o("ron", 0.0282) } else { 1e8 } }); let limit = k.add(Device::ISource { p: bk, n: raw, i: 0.0 });
+    // rs58=: a resistor between U58 and +5V_BK. rawf=, bkf=, fivef=: that many uF, already with the voltage loss, in place of the netlist's.
+    let ron = o("ron", 0.0282) + o("rs58", 0.0) * 1e-3;
+    let (bk, out) = (n!("+5V_BK"), n!("+5V")); let u58 = k.add(Device::Resistor { p: raw, n: bk, r: if live { ron } else { 1e8 } }); let limit = k.add(Device::ISource { p: bk, n: raw, i: 0.0 });
     k.add(Device::Resistor { p: bk, n: out, r: 0.037 }); let load = k.add(Device::ISource { p: 0, n: out, i: 0.0 });
 
     let h0 = o("step", 1.0) * if short { 5e-9 } else { 20e-9 }; let n_ids = ids.clone(); let mut e = CircuitEnv::new(k, h0); e.set_newton_tolerance(1e-6);
@@ -76,12 +78,12 @@ fn main() {
             il = (il + (if hi { vin - 0.725 * il } else { -0.33 * il } - r - 0.2 * il) / l * h).max(0.0); il_max = il_max.max(il); e.set_value(feed, il); e.set_value(draw, if hi { il } else { 0.0 });
         }
         // U58.
-        let (ov, en) = (g("U58_OV"), g("U58_EN")); let iu = (r - b) / o("ron", 0.0282);
+        let (ov, en) = (g("U58_OV"), g("U58_EN")); let iu = (r - b) / ron;
         ov_t = if ov > ovr { ov_t + h } else { 0.0 }; lo_t = if ov < ovf { lo_t + h } else { 0.0 };
         if mode > 0 && ov_t >= tov { mode = 0; quick = true; trips += 1; opened.get_or_insert(t); if why.is_empty() { why = "over-voltage"; } e.set_value(u58, 1e8); e.set_value(limit, 0.0); e.mark_discontinuity(); }
-        ft_t = if mode == 2 && iu > 2.0 * ilim * 1.115 { ft_t + h } else { 0.0 }; if ft && ft_t > 0.5e-6 { mode = 1; quick = true; tgt = 0.0; if why.is_empty() { why = "over-current"; } opened.get_or_insert(t); e.set_value(u58, 1e8); e.mark_discontinuity(); }
+        ft_t = if mode == 2 && iu > o("ocp", 2.0 * ilim * 1.115) { ft_t + h } else { 0.0 }; if ft && ft_t > o("toc", 0.5) * 1e-6 { mode = 1; quick = true; tgt = 0.0; if why.is_empty() { why = "over-current"; } opened.get_or_insert(t); e.set_value(u58, 1e8); e.mark_discontinuity(); }
         if mode == 0 && en > 1.2 && lo_t > if quick { 90e-6 } else { 200e-6 } { mode = 1; tgt = b; }
-        if mode == 1 { tgt = if quick { r } else { (tgt + sr * h).min(r) }; if r - b < 0.03 { mode = 2; e.set_value(u58, o("ron", 0.0282)); e.set_value(limit, 0.0); e.mark_discontinuity(); } else { let c = ((tgt - b) * 40.0 + if quick { ilim } else { 0.0 }).clamp(0.0, ilim); e.set_value(limit, c); } }
+        if mode == 1 { tgt = if quick { r } else { (tgt + sr * h).min(r) }; if r - b < 0.03 { mode = 2; e.set_value(u58, ron); e.set_value(limit, 0.0); e.mark_discontinuity(); } else { let c = ((tgt - b) * 40.0 + if quick { ilim } else { 0.0 }).clamp(0.0, ilim); e.set_value(limit, c); } }
         let ob = e.step(); if !ob.converged { println!("  FAIL: the solver gave up at {:.2} us", t * 1e6); std::process::exit(1) }
         t += h; v[..ob.node_voltages.len()].copy_from_slice(&ob.node_voltages); let i = &ob.device_currents; let g = |s: &str| v[n_ids[s]];
         let (r, b, five) = (g("+5V_RAW"), g("+5V_BK"), g("+5V")); if t > t0 { m_raw = m_raw.max(r); m_bk = m_bk.max(b); m_5 = m_5.max(five); if run == "drop" && t > 2e-3 { lo5 = lo5.min(five); } }
