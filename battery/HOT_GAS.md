@@ -69,6 +69,16 @@ What the barrier has to stand, from the figures above:
 
 **We found no test of a high-nickel 21700 in a small plastic pack with a barrier. Not good enough, so a lab test has to decide.** Until then: assume that all cells of a pack go off, one after the other.
 
+## Robot on its back (rose's question, 2026-12-22)
+
+The chest pack blows out to the back, through one opening per end, about 82 × 16 mm, 13 cm² each. **All estimates, nothing tested.** Only a study at rose; no charging while lying.
+
+- **Free gap behind the openings: 30 mm,** measured with the robot's weight on it, open on at least three sides, 60 cm² in all. By hand one opening's edge gives 20 cm² at 10 mm (about 1.4 times the pressure in the case), 39 cm² at 20 mm (1.1 times), 59 cm² at 30 mm (hardly more). 30 mm leaves room for pieces and for the worst case.
+- **The gap only solves the pressure, not the fire.** The gas leaves at 640 to 930 °C, then burns for up to about 20 s, against the floor right under the robot.
+- **Floor under it and 0.5 m around: stone, tile or concrete.** No carpet, wood, vinyl, foam or mat.
+- **So not on its back as a normal way to park.** On its side the openings point into free air: at least 0.5 m clear in front of them, no wall, no furniture, no people. Sitting stays the best.
+- **A fall can put it on its back anyway,** just when the pack may be damaged. So spacers that keep the 30 mm are worth having even if it never lies down on purpose. Open, for rose.
+
 ## Lab test
 
 Written out in [`GAS_TEST.md`](GAS_TEST.md). In short:
