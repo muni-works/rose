@@ -344,6 +344,8 @@ Calculated for the mini's P28A with guessed resistances for aged cells, nothing 
 
 ### Second charging stop
 
+**Out of date since 2026-12-22: the charger sits on this board now, USB-C no longer charges. See `HEAD_LFP.md`. `U12`, `U17`, `U19`, `U49`, `F1`, `U34`, `U35`, `U41` and `D12` are gone, `U48` is another chip.**
+
 **Drawn 2026-12-22 (coordinator, audit). The audit accepts the circuit. Its rules are written and tested on the computer (`tools/charge_rules.rs`, `tools/charge2_model.rs`), not read by the audit. Not placed, nothing measured.** Charging stays off in hardware: `R847`, `R913` and now `R1062` aren't fitted.
 
 | | First stop | Second stop |
@@ -456,6 +458,8 @@ Agreed with hart: XT30PW(2+2)-M here, female on the pack lead. Looking into `J12
 - **The signal pins' current rating isn't confirmed** for `PACK_CHG`.
 
 ### Protecting `PACK_CHG`
+
+**Out of date since 2026-12-22: the charger sits on this board now, USB-C no longer charges. See `HEAD_LFP.md`. `U12`, `U17`, `U19`, `U49`, `F1`, `U34`, `U35`, `U41` and `D12` are gone, `U48` is another chip.**
 
 The line carries up to 2 A at 5 to 20 V.
 
@@ -654,7 +658,7 @@ skul's table, 2026-12-22, replaces 46 and 48 °C. Hottest cell as hart reports i
 | 40 W mode | needs the "super" image | | 40 W |
 
 - **Starting point for our own mode:** the values of NVIDIA's 20 W mode for the 8GB module. Whether that gives 20 W on the 16GB one has to be measured. If not, lower clocks. If switching cores off makes rose's loop pause, keep all 8 with lower clocks.
-- **Fallback: 25 W.** The whole head **[E]**, load table above:
+- **25 W is no fallback for walking** (coordinator, 2026-12-22). It's over the 47 W limit and nerv's 48 W at port 5, and skul finds it too hot. **If our own 20 W mode fails, the robot doesn't walk until that's solved.** For comparison, the whole head **[E]**:
 
 | | our 20 W | 25 W |
 |---|---|---|
@@ -663,7 +667,8 @@ skul's table, 2026-12-22, replaces 46 and 48 °C. Hottest cell as hart reports i
 | from the pack with a Wi-Fi peak | 47 W, 5.2 A at 9.0 V, 5.8 A at 8.1 V | 52 W, 5.8 A, 6.4 A |
 | from the pack, speakers and microphones off | 36 W, 4.0 A, 4.4 A | 41 W, 4.6 A, 5.1 A |
 
-- **What doesn't fit with 25 W:** the limit of 47 W while walking, nerv's 48 W at port 5, and **skul found 25 W too hot for the mini in a 35 °C room** (`MODULE_FIT.md`). So 25 W is a fallback for the sums, not for use, until heat in the new head has been worked out.
+- **rose needs its core at 1.0 GHz or more** (by hand: the loop then takes 1.6 of 5 ms; under 0.85 GHz the network goes over the 1 ms of bench row 96). If 20 W gets tight: switch cores off or slow the GPU first. Memory speed counts too, rose wants to know before it changes.
+- **On its own battery, 48 V gone: 30 W for the whole head** (skul, hart: aged cells reach 48 °C after 5 min at 47 W, 8 min at 36 W, not at all at 30 W, 30 °C room). Speakers off gives 36 W, the module down to about 14 W by its clocks the rest. **Only once the robot sits,** because rose needs its core until then. Such a mode doesn't exist yet, bench row 115.
 - **Good side of the normal image:** if our mode fails, the module itself stops at 25 W on average. The old worst case of 40 W for the module can't happen then. We keep it in the sums until a bench has shown it.
 - **Changing between modes with 4 units should work without a restart.** The guide doesn't say so outright. `tools/power_mode_test.rs`, bench row 115, has to prove it.
 - **NVIDIA's 10 and 15 W modes use 2 units and need a restart.** Where our papers name the 15 W mode for a running head, they mean an own mode with 4 units and lower clocks. It doesn't exist yet.

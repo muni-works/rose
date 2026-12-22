@@ -1,3 +1,4 @@
+//! OUT OF DATE since 2026-12-22: written for the old two switches U19 and U48 with a current sensor. The new charger and its start test are in HEAD_LFP.md. Has to be rewritten before R1062 is fitted.
 //! Tests for the second charging stop, tools/charge_rules.rs, with the pack, its data line, both switches, the computer and the current sensor around it.
 //! Run: rustc -O -o /tmp/charge2_model tools/charge2_model.rs && /tmp/charge2_model
 //! The pack's frame and timing come from hart's firmware on main (0xAA, agreed). Nothing here is measured.

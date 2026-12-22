@@ -10,13 +10,12 @@ Values from IPC-2221C table 6-1, second-hand, still to be compared with the stan
 |---|---|---|---|
 | class `HV48`, **signed**, void from 101 V | 0.3 mm | 100 V | 32 nets, outer layers under solder mask |
 | class `HVSIG`, **signed** | 0.3 mm | 86 V | 27 nets, the same |
-| own pads of the slope capacitors `C840`, `C854`, `C972`, **signed**, `C820` no longer needs it (5 V at most); again if `U19` or `U48` changes | 0.40 mm | 33 V | slope pin to ground, chip at its own limit |
+| own pads of the slope capacitors `C854`, **signed**. `C820` and `C972` no longer need it (5 V at most), `C840` is gone | 0.40 mm | 33 V | slope pin to ground, chip at its own limit |
 | `U3`, row pins only, **signed** | 0.26 mm | 14 V, 54 V with a dead `U3` | **the 48 V pins and the ground pad have 0.5 mm now,** on a new land. The rule leaves them out. Pads 15 and 16 stay without copper or net: `WB_BST` beside them is at 61 V |
 | `U32`, coated, **signed**, void if a coating condition isn't met | 0.20 mm | **54 V all the time,** 86 V for 10 µs | `V48F` to `SW_UV`, `VWIDE` to `WB_UVLO`. Coating approved by the coordinator |
 | `Q1`, `Q2`, **signed** | 0.14 mm | 14 V, 54 V with a dead `U3` | gate to source |
 | `U26`, **signed,** small pins only; the ground pad keeps 0.56 mm | 0.20 mm | 0 V | two empty pads between two pads on the same net, `L48_IN` |
-| `U4`, `U15`, `U17`, `U18`, **signed** up to 50 V | **0.40 mm,** was 0.35 | 43 V at `U17`, 36.5 V at the others | charge pump pin to ground. Pads 0.55 mm wide now, own land `SOT-23-6_Pad0.55`, record by kore. 36 V in normal use at `U17` with USB-C at 20 V |
-| `U19`, `U48`, **won't be signed** | 0.20 mm | 33 V | slope pin to ground, 26 V in normal use. 0.25 mm wanted |
+| `U4`, `U15`, **signed** up to 50 V (`U17` and `U18` are gone) | **0.40 mm,** was 0.35 | 36.5 V | charge pump pin to ground. Pads 0.55 mm wide now, own land `SOT-23-6_Pad0.55`, record by kore. |
 | `U24`, **signed by the audit for 0.25 mm or more, each chip measured** | 0.26 mm | 31.5 V for 10 ms | slope pin to ground, 22.6 V in normal use |
 | `J60`, **won't be signed** | 0.20 mm | 54 V, 3.4 V in normal use | `CHUK_EN` beside ground, 48 V wire touching it in the neck. Gets an empty contact on each side |
 
@@ -33,7 +32,8 @@ Values from IPC-2221C table 6-1, second-hand, still to be compared with the stan
   - **`U32`: fits.** Its leads are outside, so the coating can be checked under UV.
   - **`U3`: not needed any more,** see the new land.
   - **`U24`: signed by the audit on 2026-12-22, not for 0.21 mm:** "0.25 mm or more between the slope pin's lead and the ground lead beside it, measured under a microscope on the chips that go on the board, before soldering. 22.6 V for good, 31.5 V for 10 ms. Board cleaned, no condensation. Second-hand source, not yet compared with the standard." A chip under 0.25 mm doesn't go on. Coating doesn't help, the gap is under the package. Its pads have 0.26 mm, its own leads 0.26 mm as drawn and 0.21 mm at the edge of TI's tolerance.
-  - **`U19`, `U48`: need another chip,** once charging is settled. They're too close even without a fault. **Narrower pads don't help:** the chip's own leads 7 and 8 are 0.20 mm apart as drawn, 0.15 mm at worst (TI 4225183/A), and with 0.25 mm between the pads the leads would hang over the edge.
+  - **`U19` is gone, `U48` is a TPS26600PWPR now, like `U814`** (2026-12-22): 0.25 mm between the pads, 21.5 V at most between neighbours for 10 ms (`V12` to `CHG2_EN`), slope pin 5 V at most.
+  - **New, no record from kore yet:** `U53` (BQ24172RGYR, KiCad's `Texas_RGY_R-PVQFN-N24_EP2.05x3.1mm`), `U54` (TPS3701DDCR, KiCad's `TSOT-23-6`), `L7` (XAL4030).
   - **`U814` is a TPS26600PWPR now** (coordinator, 2026-12-22; drawn, not placed). **Circuit and pins signed on paper by the audit.** Its MODE pin is open, and TI gives no recommended value for it, so the check says "partly". kore's record for its land is in, pins 0.40 mm wide instead of TI's 0.45. Checked against TI SLVSDG2G:
     - **Gaps:** 0.25 mm between the pads, 0.35 mm between the leads at worst. 21.5 V at most between neighbours, for 10 ms (`V12` to `CAM_PWR_EN`), 12.6 V in normal use. The slope pin takes 5 V at most.
     - **Heat [C]:** 0.11 W at the full 0.67 A and 0.25 Ω, hot. About 4 K at TI's 38.6 K/W, 9 K on a board twice as bad. The two cameras need about 0.2 A.

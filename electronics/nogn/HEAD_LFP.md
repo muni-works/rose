@@ -88,62 +88,73 @@ hart's estimates, lead and board included: **about 105 mΩ new and 180 mΩ aged,
 - The 12 V rail is over 10.65 V, and hart's charger can step up and down. Charging at 1 A takes about 11 W, so the 12 V converter has room for it outside the 40 W mode.
 - At 11 Wh there's little to gain from USB-C, and with the head running it hardly charged before either.
 - **What goes with USB-C charging:** 20 V on the board, `U12` with its memory, `D2`, `U17`, `D12`, the 15 V rule, and the "could USB-C reach the pack" cases. USB-C then needs its two resistors that say "device", and its data lines. An empty head is charged on the neck, as decided before.
-- **What stays:** two switches in series, `U19` and `U48`. They still need another type, see `OPEN_SIGNATURES.md`.
-- hart and the coordinator agree. The parts go in one step with the redraw of the charger side.
+- **Done in the drawing (2026-12-22).** Of the two old switches only `U48` stays, as another type.
 
 | For hart | Was | Proposed |
 |---|---|---|
 | Charge voltage | 12.45 V | **agreed: 10.65 V** |
-| Charge current | up to 2 A, 1.8 A at the input | **agreed: 1.0 A,** 0.3 A from 0 to 10 °C, none under 0 or over 45 °C |
+| Charge current | up to 2 A, 1.8 A at the input | **agreed: 0.7 A,** 0.2 A from 0 to 10 °C, none under 0 or over 45 °C. A full charge takes about 1.7 h |
 | Backup against overcharging | 4.30 V per cell, fixed in the chip | **agreed: BQ771824, 3.85 V,** 4 s |
 | Cut when empty | 2.985 V per cell | **agreed: 2.63 V for 1 s.** Lower, and our `U23` lets go first |
 | Charge left | voltage is enough | **agreed: hart counts it,** plus "enough for a sit and a shutdown" with 2 Wh |
 
-### The charger on our board (proposal, 2026-12-22)
+### The charger on our board (drawn 2026-12-22, for the audit to read)
 
-Decided by the coordinator: hart's charger moves here, because hart's board doesn't fit in the head otherwise. **Nothing is drawn. The audit and the coordinator agree to drawing it, on the conditions below.**
+Decided by the coordinator: hart's charger moves here, because hart's board doesn't fit in the head otherwise. **Drawn, not simulated, built or measured. Charging stays off in hardware:** `R1062` isn't fitted until hart's pack program has been tested on a real pack.
 
-**A plain step-down charger, not hart's BQ25713.** That one can also step up, so a fault could drive the pack above our rail. A step-down one can't pass on more than it gets.
+**Path:** `V12` → `U48` (TPS26600, switch and limit) → `U53` (BQ24172, step-down charger) → `D66` (Schottky) → `VBAT`. It can't step up, so no fault in it puts more than the rail on the pack.
 
-| Fault | Most at the pack's contact |
-|---|---|
-| Charger regulates wrong, or its upper switch is shorted | the 12 V rail, 12.3 V, 13.6 V at the trip point |
-| The rail itself is too high as well | about 15.3 V: `U48` opens at 14.2 to 15.3 V |
-| `U48` shorted as well | the rail's worst, 21.5 V for microseconds. Three faults |
+| | Value | From |
+|---|---|---|
+| Charge voltage | 10.65 V, 10.72 at most | 0.1 % resistors, 0.5 % in the chip **[C]** |
+| Current with 2.5 V on the pack's line | 0.7 A | 34.8 kΩ over 10 kΩ, 40 mΩ |
+| Current with 0.65 to 0.75 V | about 0.2 A, 7 % or worse at this level | |
+| Off | under 0.12 V on the line, or line open | |
+| Pack under 7.2 to 7.5 V | a tenth: about 0.07 A at 2.5 V on the line, 0.04 to 0.10 (audit), for 27 to 33 min, then off until the line goes off and on **[D]** | fixed in the chip |
+| **Most into the pack, whatever `U53` does** | **1.49 A at 7.5 V** (hart allows 1.5), no losses counted | `U48`, 13.7 kΩ, 0.82 to 0.93 A at its input, 0.96 A before it trips |
+| Voltage left | 11.1 V with the rail at 11.7 V and 97 % duty, less 0.4 V in `D66`: 10.9 V, 10.65 needed. At the lowest rail it only gets slower **[C]** | |
+| Heat | `U53` about 0.5 W, `U48` 0.1 W, `D66` 0.3 W **[E]** | |
 
-**Condition (coordinator): hart's protection has to block those 15.3 V by itself, without our board.** And "too cold" or "too hot" comes from the pack's sensors at the cells, never from one of ours. hart's output takes 21 V. With one fault hart's own chip opens its charge switch first, at 3.69 V per cell. The fuse only goes if that switch fails too.
+**Why only 0.7 A:** the limit that holds 1.5 A at 7.5 V would trip at the top of a 1 A charge, which needs about 0.97 A at the input.
 
-- **Path:** `V12` → `U48` (TPS26600, as for the cameras: current limit, over-voltage cut, blocks backwards) → charger → `VBAT`. `U19`, `F1` and the charge contact's own line go.
-- **Candidate: TI BQ24172** (SLUSAD2C) **[D]:** switches inside, 5.5 × 3.5 mm, input 4.5 to 17 V, 20 V at most, voltage by two resistors (2.1 V at the pin, 0.5 %), 97 % duty, enough for 10.65 from about 12 V. Current by one voltage: under 40 mV off, over 120 mV on. **To check:** its battery pins take 20 V, the contact's worst case today is 21 V. TI's sheet doesn't name LFP. Its own "full" and restart don't suit LFP (restart at 10.4 V, a full pack rests at 10.0), so the pack says when to stop. Stock and price not looked up.
-- **Room: yes, on paper.** About 105 mm² of parts **[E]**, against hart's 470. `U19` with its small parts and the USB-C charging supply go, together over 400 mm² by their outlines **[C]**. **That doesn't solve the board's own shortage:** it already needed the 48 V part on a second board.
-- **Heat while charging, 1 A:** about 0.7 W in the charger, 0.3 W in `U48`, 0.6 W more in the 12 V converter, 1.6 W in all **[E]**. Only sitting or standing, not in the 40 W mode, not under 36 V at the plug.
-- **Who controls it: two separate ways to stop, neither needs the Orin.**
-  1. `U36` switches `U48`. It reads the pack's message itself: no fresh message, wrong temperature, "full" or `VBAT` over 10.9 V means off.
-  2. **The freed charge contact becomes the pack's own "you may charge" line** and sets the charger's current: none, 0.3 or 1 A. Dead pack or cut wire: off. hart switches its 3.3 V onto the line by a switch that a running program has to keep closed. **Levels at our contact, with 40 mΩ and 21.5 kΩ over 10 kΩ to ground, which is also the pull-down [C]:** under 0.12 V off, 0.65 to 0.75 V for 0.3 A, 2.5 V for 1 A. Stuck at 3.3 V: 1.3 A.
-- **Conditions of the audit (2026-12-22), before it's signed:**
-  - **A stop that needs neither `U36` nor the pack's program:** a comparator on `VBAT` that switches `U48` off a little over 10.65 V. With the charger's upper switch or its lower voltage resistor shorted the pack would get nearly the full 12 V, about 4 V per cell.
-  - **Its battery pins take 20 V, so the 21 V at the contact have to be worked out again.** Over 16 V for longer, or over 20 V for a moment: protection in front of it, or another part.
-  - Every resistor at the voltage pin, the current setting and the over-voltage pin gone through once open and once shorted.
-  - The tests of `Q15` and `Q3` need proof that the charger is off, not just the command.
-- **A diode between the charger and `VBAT` (new, 2026-12-22, for the audit to read before it's drawn).** The contact sees up to 21.5 V for about 2 µs if `Q1` shorts, the charger's battery pins take 20 V. A 40 V Schottky behind the current sensing keeps that away. The voltage is measured behind the diode, at `VBAT`, so its drop doesn't matter. Costs about 0.4 W at 1 A **[E]**. It also keeps the pack from feeding the charger. From 12.3 V at 97 % duty about 11.9 V are left, 11.1 V are needed.
-- **One fault at a time [C]:**
+**Three ways to stop it, none needs the Orin**
+1. **`U36` opens `U48`:** no fresh message from the pack, wrong temperature, "full".
+2. **The pack's own line** (contact 5 of `J14`) sets the current. Dead pack or cut wire: off. The pull-down is 44.8 kΩ now, hart works its levels out again.
+3. **`U54` (TPS3701), without any program:** `VBAT` over 10.81 to 11.05 V for about 1 ms opens `U48`. hart's own limit is 11.07 V. **It stays off** until `U36` lets go of `CHG2_ON`, or a new start.
 
-  | Fault | What happens | Who stops it |
-  |---|---|---|
-  | Upper voltage resistor open, or lower one shorted | charger gives all it can, about 11.5 V at the pack | **the separate comparator on `VBAT`,** 10.8 to 11.05 V, below hart's own 11.07 V |
-  | Charger's upper switch shorted | the same | the same comparator |
-  | Upper resistor shorted, or lower one open | reads too high, no charging | |
-  | Current setting: upper resistor shorted, or lower one open | 0.9 A instead of 0.3, over 3 A asked for instead of 1 | `U48` limits its input to 1.14 to 1.26 A (10 kΩ), so about 1.3 A into the pack |
-  | Current setting: upper one open, or lower one shorted | off | |
-  | 40 mΩ shorted | charger sees no current | `U48`, the same 1.3 A |
-  | Over-voltage pin: upper one open, or lower one shorted | reads as too low, off | |
-  | Over-voltage pin: upper one shorted, or lower one open | up to 12.3 V on a pin that takes 7 V | **two resistors in a row above, two side by side below** |
-  | The diode shorted | charges as before. The 20 V limit is open until `Q1` shorts as well | nobody notices, two faults |
-  | The comparator dead | charges as before | tested at every start: `U36` has to see it trip |
+**Who releases `U54`, and how often (audit):** `U36` only, with a fresh message from the pack and the pack's line off, three times at most, then a person. A pack that drops out while charging is expected to trip it, because the charger can't stop within microseconds. That does no harm, the head runs on from the neck.
 
-  1.3 A into a 1.1 Ah cell at 0 to 10 °C, where only 0.3 A is allowed: hart has to say whether its board stops that.
-- **New trap: the charger holds `VBAT` up even without a pack.** So "pack there" may only come from its message, and the tests of `Q15` and `Q3` need the charger off. `tools/latch_rules.rs` has to change for that.
-- **Waking an empty pack on the neck:** one short pulse of a few mA from `U36` onto `VBAT` when 48 V arrives, once. It replaces the pulse on the charge contact.
+**One resistor or part at a time [C]**
+
+| Fault | What happens | Who stops it |
+|---|---|---|
+| `R1099` open, or `R1100`/`R1101` shorted | charger gives all it can, about 11.5 V | `U54` |
+| `U53`'s upper switch shorted | the same | `U54` |
+| `R1099` shorted, or one of the lower two open | reads too high: off, or 6 V at most | |
+| `R1102` shorted, or `R1103` open | asks for up to 3 A | `U48`, 1.49 A at 7.5 V |
+| `R1102` open, or `R1103` shorted | off | |
+| **`R1098` (40 mΩ) shorted** | charger sees no current, `U48` alone limits: **up to about 1.9 A into a pack at 5.9 V** (audit) | hart takes the line away after 5 s. **hart has to accept those 5 s** |
+| `R1104` to `R1107`, any one | off, or opens a little earlier or later. At most 2.5 V on a pin that takes 7 V | |
+| `D66` shorted | charges as before. With `Q1` shorted as well, 21.5 V on pins that take 20 V | nobody notices, two faults |
+| `U54`, `D68` dead, `R1112` or `R1113` open, `R1114` or `R1115` shorted | charges as before | the test below, at every charge start |
+| `Q71` or `D67`'s second half open | `U54` trips but doesn't stay off: it goes on and off at about 10.9 V | **not found by the test.** The pack doesn't get more than 11.05 V |
+| `Q72` shorted | "off" can't be proven: no charging, no test of `Q15` and `Q3` | `U36` reports it |
+| `Q72` open | `U54` trips as soon as `U36` lets go of pin 10: off | |
+
+**The test at every charge start.** `CHG_OFF` (`U36` pin 10) is high only when the charger has no supply, and high it also trips `U54`:
+1. Pin 10 left alone, `CHG2_ON` on. **`U48` has to stay off,** so pin 10 has to stay high. That tests `U54`, `D68` and `U48`.
+2. `CHG2_ON` off, pin 10 held low, `CHG2_ON` on. After the charger has supply, pin 10 is let go and has to stay low by itself.
+3. A program that skips step 2 can't charge at all.
+
+**The same pin proves "charger off"** for the tests of `Q15` and `Q3` (audit's condition). `D66` keeps the pack from feeding `CHG_IN`.
+
+- **"Pack there" only comes from the pack's message.** The charger holds `VBAT` up without a pack. `tools/latch_rules.rs` has to change for that, not done.
+- **An empty pack** gets a few mA through `R914` and `D32` as soon as `U48` is on, 9 mA at 2.3 V, to wake its board. Once.
+- **5.9 to 7.35 V, agreed with hart:** the pack sets 2.5 V, goes down to 0.7 V at 7.1 V, two rounds of 30 min at most, counted by hart's board. Then its switches open, normal limit, start test. Until then the head doesn't run from the pack, and `U36` treats it, or a missing message, as "no pack".
+- **Pack drops out while the head runs on the neck: the board keeps running [C].** `V12` is 11.7 V or more, `VBAT` 10.65 V, so `Q15` carries nothing before or after. Audit agrees on paper, bench row 118. hart's rule for `Q1` depends on it.
+- **Contact at 21.5 V for about 2 µs** (`Q1` shorted): `D66` keeps it off `U53`. On the input side `U48`'s fast trip has to open before `C986` follows `V12` over 20 V: 0.25 µs, typical only **[D]**. **To be simulated.**
+- **Not in TI's sheet:** the input FET driver left unused (`ACDRV` open, `CMSRC` on the input through 4.02 kΩ). To be tried on TI's evaluation board or the first build.
+- **hart's protection has to stand 15.3 V without us** (coordinator). "Too cold" and "too hot" come from sensors at the cells only.
 
 ## A hung head: restart without the body
 
@@ -167,25 +178,36 @@ With cells, nerv can't restart the head by cutting its 48 V any more. **`U36`, t
 - **One line with three meanings is a risk** (audit). `U36` must never take the slow signal, noise at a restart or a stuck line for "test allowed". Tests needed in `tools/latch_model.rs`: one edge every 0.5 s, noise at the start, stuck high and low, any mix. **If a single one fails, the sign of life gets its own wire** and `U36` a chip with more pins.
 - **`HEAD_EN` isn't needed for it.** nerv's 12 s pulse no longer restarts anything, it only puts the head on its cells.
 
-## If a cell vents (coordinator and skul, 2026-12-22; plan, nothing drawn)
+## If a cell vents (coordinator and skul, 2026-12-22; plan, only the contact is drawn)
 
-A cell that vents could have its gas drawn in by the fan. hart leads (rose#221, section 7: gas in the tunnel over 90 °C, a cell over 75 °C, or two weak signs). Our part, **the line's levels not agreed yet:**
+A cell that vents could have its gas drawn in by the fan. hart leads (rose#221, section 7). **Levels: hart's version `9a0d1eb8`, agreed by audit and us on paper. Not to be drawn before multisim is through it (coordinator).**
 
-- **One line from hart with four levels, on contact 7 of `J14`** (says "plugged in" today, gets free because "pack there" comes from its message now): under 0.45 V wire broken or pack dead, about 0.9 V all is well, about 2.0 V "maybe", 3.3 V gas. A pull-down here makes a broken wire read as broken.
-- **Why not "low stops the fan", as hart proposes:** an empty pack on the neck would then stand with the line low for good. Our fan timer cuts the power 40 to 51 s after the fan stops, so that head could never charge or run on the neck again.
-- **"Maybe": only the fan stops, for 30 s at most,** straight from the line, by a comparator on the fan's supply. Hart wants 60 s, but the same fan timer cuts before that. The Orin goes to its lowest mode without a restart meanwhile, by software. If it doesn't: both temperature cuts here and the module's own limits. How warm it gets in 30 s at 47 W isn't known, bench.
-- **Gas, straight from one comparator, no Orin, no `U36`, no program:**
+One line from hart on contact 7 of `J14`, which used to say "plugged in". 100 kΩ to ground here (`R1126`, drawn).
+
+| At our contact | Meaning | We |
+|---|---|---|
+| under 0.45 V | cut, or pack dead | no start, charging allowed. Going there from "fine": fan off for 30 s, once, no new step, sit, report |
+| 0.45 to 1.2 V (0.96) | fine | |
+| 1.2 to 1.7 V | fault on the wire | as "maybe" |
+| **1.7 to 2.15 V (1.92)** | **gas** | everything off |
+| over 2.15 V (2.87) | maybe | fan off, 30 s at most |
+
+- **Why not "low stops the fan" for good:** an empty pack on the neck would stand with the line low, and our fan timer cuts the power 40 to 53 s after the fan stops.
+- **"Maybe": only the fan stops,** straight from the line, by a comparator. The Orin goes to its lowest mode without a restart meanwhile, by software. How warm it gets in 30 s at 47 W isn't known, bench.
+- **"Dead" and "maybe, then dead within 1 s" (counts as gas): `U37`'s program** (audit and hart agree, it's the second way only). `U37` reads the level on an analog pin. It sits on the second board, so the line needs a contact in `J60`, which has none free yet. Test (audit): `U37` stopped on purpose at "maybe" and at "dead", the fan timer has to cut within 53 s.
+- **Gas, straight from two comparators, no Orin, no `U36`, no program, after 10 ms, 7 ms at least with all tolerances.** hart tests the line with pulses of 4 to 6 ms at every start, our hardware must not react.
   1. **At once: fan off, and `SEAT1` pulled to ground** by a transistor for 100 V or more. nerv's circuit then switches ports 5 and 6 off, today after about 0.2 ms, with the slower filter 3.3 ms at most (nerv, from its netlist).
-  2. **About 0.3 s later `RUN_OK` to ground:** everything else off, the Orin too, so it can't overheat without its fan. The delay is there so that `U37` can send "gas" on CAN, which nerv and hart want as a second way. The cells carry the head that long, so hart must open after that, at 0.5 s as planned.
+  2. **About 0.3 s later `RUN_OK` to ground:** everything else off, the Orin too, so it can't overheat without its fan. The delay is there so that `U37` can send "gas" on CAN, which nerv and hart want as a second way. The cells carry the head that long: hart opens at 0.5 s, not earlier.
+- **Own test of our two comparators and the delay:** at the first build and at every service of the pack (audit), better at every start. No way worked out yet.
 - **`SEAT1` has to stay down for at least 2 s, longer is better** (nerv). A capacitor on the transistor's gate holds it, since hart opens before that. Leakage under 5 µA hot, else nerv's level shifts. A shorted transistor only means "no head".
 - **nerv tells it apart:** `SEAT1` 0 V and `SEAT2` 1.65 V is gas, both at 3.3 V a lost head. A seat wire chafed to ground looks like gas, that's the safe side. nerv stores it, and only a person clears it.
 - **The fan's supply has to be switched by this line and by `SYS_EN`,** the planned 12 V one too. The fan still turns for a moment, bench.
 - **The pack has to open its own output (hart).** We can't switch the line between pack and board, our side only drops the loads behind it.
-- **A broken wire doesn't cut a running head,** else a loose plug makes a walking robot fall. At the start: the head doesn't switch on and says why. While running: no new step, sit, report. A second comparator reads that level, on `U36`'s pin 10, which gets free with USB-C charging.
+- **A broken wire doesn't cut a running head,** else a loose plug makes a walking robot fall.
 - **What it costs: the robot loses its head at once, also in mid-step.** ESTOP is then silent, so nerv does what it does for a dead head. A false alarm in a step can mean a fall, so hart's signal must not come from one noisy sample.
 - **What still holds charge afterwards [C]:** the 16 µF behind `U32`, 23 mJ at 54 V, some 100 µF on 12 and 5 V, about 20 mJ, amplifiers included. **That's enough to light gas if something shorts or a plug is pulled.** Nothing on the board opens a contact, but how fast they empty isn't worked out yet. The pack's leads stay live until hart opens at 0.5 s.
 - **No restart:** nerv holds port 5 off and hart's pack stays off, both until a person comes. `U36` has no supply then.
-- **Tested at every start:** hart sets each of the levels once, before 48 V is released to the motors.
+- **The wire is tested at every start:** hart sends "gas" and "maybe" for 5 ms each, `U37` measures both. That doesn't test our comparators.
 
 ## Switching the head fully off
 

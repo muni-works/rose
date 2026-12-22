@@ -53,13 +53,13 @@ Module mode (15/25/40 W) + display (~3 W) + cameras + charger + amps must fit Ty
   | | Size, depth with lens | Colour, view | Trigger, lanes | Driver on the Orin NX | Price |
   |---|---|---|---|---|---|
   | Small head on a flex, OV9782 or OV9282 (Arducam B0421, Luxonis) | 8.5 × 14.7 mm, **depth not stated** | OV9782 colour, OV9282 grey; about 127° across | sensor has one; 2 | **none named.** Ports for the sister sensor OV9281 exist | B0421 is discontinued. Luxonis, grey, on its own board: 95 USD |
-  | Kurokesu 234x-CSI, AR0234 | 26 × 26 mm, M12 lens, **depth not stated, expect 20 to 25** | not stated | yes, 1.8 V, own plug; 2 or 4 | **yes, open source,** JetPack 6.2.1 to 7.2.2 | 94 EUR, pre-order |
+  | Kurokesu 234x-CSI, AR0234 | 26 × 26 mm, M12 lens, **about 27 to 29 mm:** board with plugs 6.5, wide lens 18.4 to 18.7 (maker's 3D models), 2 to 4 of gap **[E]** | colour; 100° or 129° across, by lens | yes, 1.8 V, own 5-pin plug, **which most versions come without now;** 2 or 4 | **yes, open source,** JetPack 6.2.1 to 7.2.2. Two cameras: yes. Trigger: yes, one setting for both. **Both at once: not stated by anyone.** Its two-camera file has 2 and 4 lanes, ours needs 2 and 2 | 135.52 EUR with tax, about 30 days |
   | TechNexion TEVS-AR0234, 128° | 24.5 × 24.5 × **19.2 mm** | colour, 128° | not checked | maker names it | not seen |
   | InnoMaker CAM-OV9281RAW V2 | 32 × 32 mm, **over 22 mm** | grey, 118° across | yes, 3.3 to 5 V, own plug; 2 | others' port for JetPack 6.2, Orin NX not named | not seen |
 
   - **None is shown to meet 10 mm, a trigger and a driver at once.** The small head is the only one that could be 10 mm deep. The others would need about 25 mm.
   - **Trigger on this board:** one line from the module to both cameras, 1.8 and 3.3 V, on a small plug of its own beside each camera socket. The usual 22-pin camera plug has no pin for it.
-- **The list stays open:** Cam wants a human skull now (skul, 2026-12-22), with more room in the eye sockets.
+- **Working choice for the board: the AR0234** (coordinator, 2026-12-22), for trigger, supply and driver. Not fixed, nothing bought. The head's shape is open again, and with it the depth.
 
 ## Fab
 Stackup and thickness are this board's call. No upload, quote or order without Cam's go.

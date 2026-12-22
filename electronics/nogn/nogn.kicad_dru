@@ -5,10 +5,10 @@
 (rule "bare pads over 50 V"
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && (A.NetClass == 'HV48' || B.NetClass == 'HV48' || A.NetClass == 'HVSIG' || B.NetClass == 'HVSIG')")
   (constraint clearance (min 0.5mm)))
-# Three 0402 capacitors, 50 V, from a slope pin to ground, 33 V at most between their own two pads in one fault. Only those two pads: neighbours keep 0.5 mm.
+# One 0402 capacitor, 50 V, from a slope pin to ground, 33 V at most between their own two pads in one fault. Only those two pads: neighbours keep 0.5 mm.
 # Has to stand after the rule above, KiCad takes the last one that fits. Open until signed by name.
 (rule "own pads of the slope capacitors, 33 V"
-  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.Parent == 'C840' || A.Parent == 'C854' || A.Parent == 'C972')")
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && A.Parent == 'C854'")
   (constraint clearance (min 0.4mm)))
 # Chips and one connector whose own pads are closer than that. Each rule only reaches the named parts' own pads. Open until signed by name, reasons in nogn.signed.json.
 # U3: only between the small pins of its two rows. Pads 1, 11, 20 and 21 (48 V all the time, or ground beside it) keep 0.5 mm.
@@ -26,11 +26,8 @@
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && A.Parent == 'U26' && A.Pad_Number != '9' && B.Pad_Number != '9'")
   (constraint clearance (min 0.2mm)))
 (rule "ideal diode pads"
-  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.Parent == 'U4' || A.Parent == 'U15' || A.Parent == 'U17' || A.Parent == 'U18')")
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.Parent == 'U4' || A.Parent == 'U15')")
   (constraint clearance (min 0.4mm)))
-(rule "load switch pads"
-  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.Parent == 'U19' || A.Parent == 'U48')")
-  (constraint clearance (min 0.2mm)))
 (rule "U24 pads"
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.Parent == 'U24')")
   (constraint clearance (min 0.26mm)))

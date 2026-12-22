@@ -1,3 +1,4 @@
+//! OUT OF DATE since 2026-12-22: written for the old two switches U19 and U48 with a current sensor. The new charger and its start test are in HEAD_LFP.md. Has to be rewritten before R1062 is fitted.
 //! Rules of the second charging stop in the latch chip (U36, CHG2_ON to U48). No hardware access and no std, so tools/charge2_model.rs and the chip's program use this same file.
 //! Everything that isn't surely right means "not charging". One call of Charge2::ms per pass of the main loop, every 1 ms, after the latch rules. No loops over data, no waiting: every call takes about the same time.
 //! The pin follows the returned value in every pass. A blank chip, a reset or a watchdog reset lets go of the pin, and R1063 holds U48 off.

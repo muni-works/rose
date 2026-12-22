@@ -1,5 +1,7 @@
 # TPS25751D (U12) configuration spec
 
+**Not needed any more (2026-12-22): `U12` is off the board, USB-C is for data and service only. Kept for the record.**
+
 Brought back from commit b97bff95 on 2026-12-22. **Parts about the BQ25713 are out of date:** that chip is gone, the charger is in hart's pack. The image isn't built or tested.
 
 **Changed since then:**
