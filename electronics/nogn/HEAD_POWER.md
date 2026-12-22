@@ -554,6 +554,38 @@ Lowest cell voltage at rest **[C]**, a full cell has about 4.18 V. Not even the 
   - **Below about -3 °C no shutdown level helps if the mode isn't confirmed:** even a full aged pack can't carry 70 W and cuts off. There only the lowest mode from boot protects ("In the cold 3 s are too long").
   - **Cold, it hardly stays on:** aged at -10 °C the rule already asks for the shutdown at 4.07 V per cell, with about 87 % left. The robot doesn't walk below 10 °C, but it may stand or sit there.
 
+#### Down to about 18 W, how fast? (coordinator, hart, 2026-12-22)
+
+**It decides how small the battery may be. By hand, nothing measured, nothing programmed.**
+
+**Not in hardware.** The module has its own hardware brake, but it only acts on its own power (25 W on average, 30 W for a moment) or on a supply under about 4.5 V, and I found no pin for it. NVIDIA warns against changing those limits. So it's fast firmware, and the wire is there already: `DOCK_OFF` tells the module that the 48 V is gone.
+
+| Step | Time | |
+|---|---|---|
+| speakers off | at once | hardware, `Q69` |
+| 48 V missing reaches the module | 1 to 5 ms | `DOCK_OFF` |
+| a small driver in the system's core caps CPU and GPU at a low clock | **5 to 20 ms** | a normal program: 10 to 50 ms, more under load |
+| cameras, Wi-Fi, microphones off | 0.1 to 1 s | driver and software |
+| **Together: most of it within about 50 ms, 18 W after about 1 s** | | **all [E]** |
+
+The driver only sets the clocks. NVIDIA's guide lists both limits as changeable while running **[D]**. The number of GPU units stays, that needs a restart.
+
+| What stays on | At the pack |
+|---|---|
+| Computer, clocks down, control loop on one core, saving to the SSD | 10 W **[E].** One user reports about 6 W idle |
+| SSD, Wi-Fi chip idle | 1.5 to 2.5 W |
+| Network chips, hub, neck link, both small chips, sensors, one light | 1.6 W |
+| Fan, full speed | 0.8 W |
+| Converters, 88 % | 2 W |
+| **Together** | **16 to 17 W, plan with 18.** No cameras, no speech, no Wi-Fi traffic, no arms by vision |
+
+**It can fail, so a second line is needed.** A hung or busy system never lowers its clocks. **Proposal: with the neck gone, more than about 25 W for longer than 0.5 s switches the head off,** in the pack, in hardware (hart's 2.5 A limit). nerv then does the sit alone, as it has to anyway when the head goes silent. **So the battery needs 47 W only for 0.5 s,** 24 J, about 6 A at 8 V, instead of 3 s. The pack must not sag under its own limit in that time, above all cold and aged. That's hart's.
+
+- **This changes an older rule:** until now the head should stay up for the sit even at 7 A. That needs the coordinator's yes and rose's answer to what sitting needs from the head.
+- **Clean shutdown at 18 W:** 60 s cost about 0.3 Wh.
+- **The rule "only a mode the pack could take over" stays.** The computer walks in the 20 W mode anyway.
+- **Measure first:** bench row 132.
+
 **nerv silent for the head, but the legs still have power.** From nerv's plan (`FIRMWARE.md`, "Head goes silent"), simulated by rose, nothing tested. Confirmed by nerv, 2026-12-22.
 
 | Case | What the legs do |

@@ -127,7 +127,7 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 - **"Ok" first is the rule for the base,** and for the robot too if nerv can do it at port 5 without much work. Locked after gas, a burnt part or a hard knock: no pattern.
 - **Hold-up: yes, but nerv never waits.** Port 5 goes off at once when a seat contact opens and comes back by itself once the seat has been closed for about 1 ms. The capacitors bridge that gap. Several in a short time: loose plug, controlled sit.
 - **Chip for `Q78`:** only one with which a healthy head is surely accepted. An open `Q78` is to be found without a calibration per board if possible, otherwise at service.
-- **For a swap the coordinator now proposes a supply lead to Cam,** see "A supply lead". Capacitors only later. Sleep stays on the list, the first heads don't need it.
+- **Cam wants a battery in the head for good** (later the same day). Capacitors as a store are parked, the supply lead is dropped. Until the gas test has passed the head has no cells: it shuts down on a button press before it's moved and starts again on the next neck.
 - **Before the base is drawn:** one fault that hits both fuses, and the braking energy of the neck motors, both solved on paper.
 
 ### Second FET behind `Q44`: dead contacts
@@ -163,7 +163,8 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 - **Contacts:** `Q78` keeps the charge away from them. Inside the head up to 2.3 J stay: running empties them to 10 V in about 40 ms, otherwise a resistor in over a minute.
 - **The price:** if `Q1` and `Q2` burn through, up to 2.3 J more go into them at once. **audit accepts it for heads without a store,** it goes into bench row 127.
 - **They have to be empty before `Q1Probe` asks** (audit), otherwise "it holds" only shows the capacitors, and that would take over a minute. So 2.2 kΩ and a FET empty them whenever `Q44` is told to open: under 5 V after 8 s at worst. That's how long a new start then waits. FET stuck on: 1.5 W in the resistors, made for it. Before "good" they are never charged.
-- **Place (skul):** between the two cameras, 50 mm or more from the board. Close enough: the ceramics on `VWIDE` carry the first moment.
+- **Place (skul):** in the empty battery chamber, 15 to 40 mm from the board, with room for a third.
+- **Only if nerv's port can come back in hardware within 1.5 ms without weakening the cut** (coordinator). Otherwise a loose plug means a dark head and a controlled sit, and none of this gets built.
 - **The board has to sit still for 10 ms:** today `U32` opens 0.1 ms after the 48 V goes, and my rules ask about `Q1` again after every break, 1.5 s or more. `U32`'s filter, `EN`'s filter and the rule "48 V away" all have to wait about 12 ms, but only for a loose contact: told to open, `Q44` opens at once as today. When the 48 V comes back, `U32` limits the current to 2.2 to 2.8 A for under 0.3 ms.
 - **On the robot it doesn't help alone:** nerv switches port 5 off for good after a break of about 0.05 ms, today's seat filter included. **Waiting is out** (audit, nerv): the power contacts would part under current, gryp counts on about 0.36 ms between seat and power. **Instead the port comes back by itself** (coordinator):
 
@@ -204,7 +205,7 @@ A head without a store is dark, so it can't say anything before it has power. **
 
 - **Audit's conditions:** flash can't be read: silent. The base checks the rate too, so a bouncing contact isn't a pattern. The pattern ends before the 48 V come. Seats good before the 24 V.
 - Same idea as our wave for `RUN_OK`: a broken part can't fake a pattern.
-- **On the robot I'd leave it out for now.** nerv's board gives 4 to 5 mA today, and two of the audit's rules are against more. **It gains little there:** a locked head keeps `Q44` open by itself with 48 V on, and a stuck `Q44` is found by the start test and cut in under half a second. Audit and coordinator decide.
+- **Not on the robot** (coordinator), provided a locked head refuses by itself on any neck. **Today that's true for a burnt `Q1` and three failed starts, not yet for gas and a hard knock,** see the table in [SAFETY_LATCH.md](SAFETY_LATCH.md).
 - **Hard knock stored: no pattern, so no power,** also without a store (coordinator). Who clears it, and how, is open: a dark head can't be cleared over its own computer.
 - **nerv needs one bit "hard fall stored" before it switches port 5 on** (nerv, through gryp). `U37` has no power then, unless the 24 V or the store feed it. With this pattern the head simply stays silent instead. **Charging never starts by itself with that mark;** it's locked in hardware anyway.
 - `U36`'s last free pin is already planned for the cut's start test. I think one pin can do both, not worked out.
@@ -221,6 +222,8 @@ A head without a store is dark, so it can't say anything before it has power. **
 - **Not solved:** what the real supply does with a fault inside still has to be shown (audit).
 
 ## A supply lead for swapping, instead of a store
+
+**Dropped by the coordinator the same day, kept as a note.** Nothing here gets built.
 
 **The coordinator's proposal to Cam (2026-12-22), on paper only.** The lead is plugged into the head before it's lifted and pulled after it sits on its new neck. No cells, no capacitors, no sleep.
 

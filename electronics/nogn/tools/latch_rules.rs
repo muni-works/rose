@@ -530,11 +530,14 @@ pub struct Log;
 impl Log {
     fn id(n: u32) -> u64 { (n as u64) << 32 | !n as u64 }
     fn valid(s: &Sector) -> Option<u32> { let n = (s[0] >> 32) as u32; if s[0] == Self::id(n) { Some(n) } else { None } }
-    /// Sector in use and its number. Neither valid: a new chip.
+    /// Sector in use and its number. **Neither valid: `lost`, and that counts as locked** (2026-12-22). In use one of the two is always valid, so it only happens on a chip nobody has set up, or with damaged flash. Before, it read as a new chip and a locked head came free.
     fn current(f: &[Sector; 2]) -> Option<(usize, u32)> { match (Self::valid(&f[0]), Self::valid(&f[1])) { (Some(a), Some(b)) => Some(if a > b { (0, a) } else { (1, b) }), (Some(a), None) => Some((0, a)), (None, Some(b)) => Some((1, b)), _ => None } }
+    pub fn lost(f: &[Sector; 2]) -> bool { Self::current(f).is_none() }
+    /// Only for the programmer that writes the chip for the first time: word 0 of sector 0, everything else blank.
+    pub fn first() -> u64 { Self::id(1) }
     fn end(s: &Sector) -> usize { (1..WORDS).rev().find(|&k| s[k] != BLANK).map_or(1, |k| k + 1) }
     /// (count, Q1 shorted, a Try is open)
-    fn state(f: &[Sector; 2]) -> (u8, bool, bool) { let Some((k, _)) = Self::current(f) else { return (0, false, false) }; f[k][1..].iter().fold((0, false, false), |(n, q, t), &w| match w {
+    fn state(f: &[Sector; 2]) -> (u8, bool, bool) { let Some((k, _)) = Self::current(f) else { return (STARTS, false, false) }; f[k][1..].iter().fold((0, false, false), |(n, q, t), &w| match w {
         TRY => (n, q, true), VOIDED => (n, q, false), FAILED => ((n + 1).min(STARTS), q, false), CLEAR => (0, q, false), SHORT => (n, true, t), _ if Self::checked(w) => (0, false, false),
         _ if w >> 32 == CARRIED && (w >> 16) as u16 == !(w as u16) => ((w as u8).min(STARTS), w & 0x100 != 0, w & 0x200 != 0), _ => (n, q, t) }) }
     pub fn count(f: &[Sector; 2]) -> u8 { Self::state(f).0 }
@@ -545,11 +548,11 @@ impl Log {
     /// Service only, over the programming pads, by a person, no pack needed: Q1 and U3 checked with a meter, the reading typed in. The program in the chip never calls this. Clears Q1 and the ten failed starts, so it ends both kinds of block.
     /// Nothing under Q1_KOHM is taken, and nothing if neither block is there. The next closing asks Q1Probe again all the same.
     pub fn service(f: &[Sector; 2], kohm: u16) -> [Option<Op>; 3] {
-        let Some((k, n)) = Self::current(f) else { return [None; 3] }; if kohm < Q1_KOHM || !(Self::q1(f) || Self::count(f) >= STARTS) { return [None; 3] }
+        if kohm < Q1_KOHM { return [None; 3] } let Some((k, n)) = Self::current(f) else { return [Some(Op::Erase(0)), Some(Op::Write(0, 0, Self::id(1))), None] }; if !(Self::q1(f) || Self::count(f) >= STARTS) { return [None; 3] }
         let end = Self::end(&f[k]); if end < WORDS { [Some(Op::Write(k, end, CHECKED << 32 | (kohm as u64) << 16 | !kohm as u64)), None, None] } else { [Some(Op::Erase(1 - k)), Some(Op::Write(1 - k, 0, Self::id(n + 1))), None] } }
     /// What to do in flash, in this order. Read everything again afterwards. **`note` None: only after a boot, before the count is read:** it makes a failed start out of a Try that a reset left open.
     pub fn ops(f: &[Sector; 2], note: Note) -> [Option<Op>; 3] {
-        let Some((k, id)) = Self::current(f) else { return [Some(Op::Erase(0)), Some(Op::Write(0, 0, Self::id(1))), None] };
+        let Some((k, id)) = Self::current(f) else { return [None; 3] }; // locked, only service writes here
         let (n, q, t) = Self::state(f); let up = (n + 1).min(STARTS);
         let (word, (n, q, t)) = match note {
             Note::Try if !t => (TRY, (n, q, true)), Note::Void if t => (VOIDED, (n, q, false)), Note::Failed => (FAILED, (up, q, false)), Note::None if t => (FAILED, (up, q, false)),

@@ -184,6 +184,16 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 
 **Blocked means:** `Q44` stays open. With a pack the head runs on from it, says "`Q1`, `U3`, `C905` or `Q76`, service needed" and can't charge. Without one it's off. **Nothing a user can do ends it:** not the button, not the plug, not time, not a power cut (300,000 events in the model, a third cut in the middle).
 
+**A locked head refuses by itself on any neck** (coordinator's condition for leaving out "ok" first on the robot, read from the circuit 2026-12-22):
+
+| Locked because of | Where it's stored | Refuses by itself |
+|---|---|---|
+| `Q1` shorted, three failed starts | `U36`'s flash | **yes.** Two ways at once: no wave, so `Q46` holds `Q44` open, and `SW_HOLD` does the same through `Q66`. A blank or hung chip makes no wave either |
+| flash blank or damaged | | **yes, since today.** Before, that read as a new chip and freed a locked head. Now only service ends it, and the programmer has to set up a new chip |
+| `Q44` stuck | nerv's flash, and found again by the start test on any other neck | not by itself: 48 V goes through for up to 0.41 s, then nerv cuts |
+| gas | hart's pack, over `SEAT1` | only while the pack still has the energy to hold the line. **Not drawn yet** |
+| hard knock | nowhere yet | **no.** The sensor only reports to the computer. Needs its wire to `U37` and a way on to `U36`'s flash |
+
 **Service clears it without a pack,** in this order: head off its neck and pack, `Q1`, `U3` and `C905` checked, ohms measured from `VWIDE` to `WB_SW`. 10 kΩ or more: write that figure with a programmer on `TP1` to `TP3` (`Log::service`). Less isn't accepted, and nothing is written if nothing is blocked. The next start asks again by itself, so a wrong figure only leads to the next block. The same step ends the three failed starts. **With only one or two on the count it does nothing:** those go away after six minutes of good running. The programmer's tool isn't written.
 
 **A head that's off says why: `D70`,** yellow, blinks while 48 V is there: 1 waiting (pause, or robot battery too low), 2 three failed starts, 3 over-voltage, 4 `Q1` shorted, 5 another reason. It hangs on `L48_OUT`, so it can't empty `C890`. **It has to be visible from outside without opening anything** (coordinator, 2026-12-22): a clear light guide, about 3 mm, sealed, flush with the shell (skul). So `D70` goes to the back edge of the board, low, in the new placement. While it flashes and shortly after, the program ignores "hot": it shares `TEST_HOT1`, which pulls the comparator's input (audit). Without 48 V it's dark. nerv only sees that the head doesn't answer.
