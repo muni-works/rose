@@ -570,7 +570,7 @@ The Coordinator's 2,200 J for six are right for new ones at 2.7 V. Aged and at 2
 - **A module of its own, swapped at service from outside,** behind a screwed cover: all eight at once, never single ones, because a new one between old ones changes the voltages. It's emptied to 0 V first, and a light or a meter pad shows that. Its contacts are covered. skul and nogn to say whether that fits.
 
 **2. Without acetonitrile**
-- **Propylene carbonate: about 30 % less energy for the same farads (2.1 instead of 2.5 V), clearly more resistance in the cold, boils far higher, so hardly any vapour. It still burns, and the salt still has fluorine: HF stays possible.** The only one found with a sheet is KYOCERA AVX's flat SCP series, 3.5 to 15 F [14]. Eight of our cans would take about 60 of the 15 F pieces. **So today no real alternative,** unless somebody has a round one with 50 F or more. Not searched further, no maker asked.
+- **Propylene carbonate: about 30 % less energy for the same farads (2.1 instead of 2.5 V), clearly more resistance in the cold, boils far higher, so hardly any vapour. It still burns, and the salt still has fluorine: HF stays possible.** The only one found with a sheet is KYOCERA AVX's flat SCP series, 3.5 to 15 F [14]. Eight of our cans would take about 75 of the 15 F pieces. **So today no real alternative,** unless somebody has a round one with 50 F or more. Not searched further, no maker asked.
 
 **3. Space for skul.** Can: 22 × 46 mm, up to 23 × 47 with tolerance. By boxes, 1 mm between the cans, without board, holder and walls.
 
