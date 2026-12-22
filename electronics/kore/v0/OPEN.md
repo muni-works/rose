@@ -31,7 +31,7 @@
    - RTC_INT_L (GPIO0_B0) is pulled to 1.8 V exactly as [5B] does, which implies GPIO0_B0 is in PMUIO1 (1.8 V). Confirm, along with FAN_TACH (GPIO0_A4).
 8. ~~**LPDDR5 setpoints.**~~ VFB = 0.5 V is now sourced; the rest stays as written: BUCK6 = 1.05 V and BUCK9 = 0.5 V are set by FB dividers that assume a 0.5 V reference, inferred from brain's ratios [E]. Confirm against the RK806 datasheet's FB reference, or use RK806 internal (I2C/SPI) setting with FB tied as [5B+].
    - VDD2L SY8089: 100k/200k on a 0.6 V FB gives 0.9 V [E].
-9. **LPDDR5 DQ swizzle.** None for now (1:1, as [5B+]). Ask whether the Rockchip DDR bin allows in-byte swaps on LP5, if routing needs them.
+9. ~~**LPDDR5 DQ swizzle.**~~ Answered 2026-12-22: Rockchip allows no DQ or CA swaps on RK3588 (Hardware Design Guide V1.0, printed page 17). See `ORDER.md`.
 10. **Micron :D die rev.** The ball map was checked against :B/:C (identical). Get the Y52Q datasheet for :D, and confirm "-020" speed and the package pitch (0.8 × 0.65 [E]).
 11. ~~Symbols not in the lib~~ **Done:** generated from datasheet pin tables. Still [G]: the RPW0010A (TPS25947) land pattern, which needs TI's drawing before layout.
 12. **SO-DIMM edge footprint.** The geometry is [G]: 0.5 mm per side, key after pin 144. Take it from the Jetson module drawing.

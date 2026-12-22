@@ -36,7 +36,7 @@ KiCad 10.0.9, zones refilled, project rules, on a copy with only this escape cop
 - **All 670 deep blind vias go:** 357 from the top (ball fanout and routing) and 313 from the bottom (capacitors). On the bottom, GND pads can use a staggered B–In8–In7 pair; power pads have to share the through vias.
 
 ## Not checked
-- **Byte order between the chips.** The escape puts each net on the same layer at both ends, but not in the same order. Untangling them in the 2 mm gap between the ball fields may be the hardest part.
+- **Byte order between the chips.** The escape puts each net on the same layer at both ends, but not in the same order. Checked since: no full route found with the present 2 mm gap (64 of 74 nets). See `ORDER.md`.
 - Length match, impedance, and the return path under the In1 dog-bones.
 - Current per power via, and the voltage drop.
 - D1, whose SoC balls share the top-left corner with D0, and the rest of the SoC's power balls.

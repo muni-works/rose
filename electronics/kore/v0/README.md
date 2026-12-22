@@ -32,6 +32,7 @@ Labels: [S] sourced · [E] estimate · [G] guess. Source tags in the code: [5B] 
 | `lib/lpddr5_pins.csv` | Micron MT62F2G32D4DS 315-ball map: Micron Y42M datasheet Fig. 11, parsed by bbox; types cross-checked against the ROCK 5B+ symbol |
 | `lib/nogn_module_pins_74ce4c8.csv` | read-only copy of nogn's contract |
 | `ESCAPE.md` | how the DDR signals leave the chips without deep blind vias (paper check) |
+| `ORDER.md` | whether the DDR signals can be untangled and matched between the chips (paper check: not yet) |
 | `BOM.md`, `STACKUP.md`, `OPEN.md` | BOM with stock, the stackup/fanout note, the open questions |
 | `research/` | the reference reads behind the values (ROCK 5B / 5B+, LPDDR5) |
 

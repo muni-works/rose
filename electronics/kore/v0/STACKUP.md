@@ -39,7 +39,7 @@
   - If DRC shows the inner DDR rows can't escape, use **via-in-pad (VIPPO) on those balls only, mechanical 0.15 mm drill**, as brain did with laser vias. A 1+8+1 laser layer is the fallback.
 - **LPDDR5 315-ball:** same dog-bone in 0.65 mm row pitch.
   - Place the DRAMs on **top, either side of the SoC, CH0 left and CH1 right**, so the byte lanes run straight across L3/L6.
-  - Bits are 1:1 by name, as on [5B+]. If the length budget doesn't close, ask Rockchip whether in-byte DQ swaps are allowed for LP5 (OPEN.md).
+  - Bits are 1:1 by name, as on [5B+]. Rockchip allows no DQ or CA swaps, and no full D0 route was found with the present gap; see [`ORDER.md`](ORDER.md).
 - **Decoupling:** 0201 100n on the bottom under the SoC and DRAM ball fields; bulk 22u/47u at the PMIC/RK860 outputs.
 - **Edge fingers:** hard gold, 30 µin [E]. Bevel per the socket spec. No copper pour within 1 mm of the fingers on inner layers [E].
 
