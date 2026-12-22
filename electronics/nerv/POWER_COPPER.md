@@ -2,7 +2,24 @@
 
 Written before any copper moved (2026-12-22). A board that misses a target here is not orderable, even if DRC passes.
 
-**Status: targets only. No layout change yet.** The inner-plane rule was revised the same day, still before any layout change: see "Temperature rise", item 3.
+**Status: targets and a placement sketch. The board file is unchanged.** The inner-plane rule was revised the same day, still before any layout change: see "Temperature rise", item 3.
+
+## Why the A2/A3 copper failed
+
+- **Pours:** `fill_zones.rs`, in a throwaway router folder (`/tmp/nerv_card_route`), drew each high-current pour as a box around that net's pads plus 1.2 mm, all at priority 1. The nets interleave, so the boxes overlap: 29 pairs at equal priority on `F.Cu`. `VIN_F` fills 83-93 mm² of an 857 mm² outline, in 5 pieces.
+- **Tracks:** the routers in that folder and in `/tmp/nerv_handroute` then joined the pieces with 0.11 mm tracks.
+- **Not from Loon or vcad:** `nerv.loon` only declares the `GND`, `VBUS48` and `+3V3` planes.
+- **Placement:** `Q1` sits between `Q2` and `Q3`, and `F1` faces away from `J1`, so wide pours could not have fitted anyway.
+
+## Proposed placement (sketch, signals not routed)
+
+![A3 today and the proposed layout, F.Cu](place/power_sketch.png)
+
+- 22 parts move: `Q1`-`Q4`, `RS1`, `F1`, `FB1`, `C1`, `D1`, `D3`, `Q11`, `Q13`-`Q15`, `Q21`, `Q23`-`Q25`, `RS11`, `Q31`, `Q32`, `Y4`, `FB3`. None of the fixed parts move.
+- Each net has its own pour in current order. No pours of different nets overlap, except inside the `GND`/`+3V3`/`VBUS48` planes, which have lower priority.
+- `VIN_F` solves at 0.15 mΩ here and 0.32 mΩ in torc's solver, down from 300 mΩ or more.
+- Not done yet: `P2_SRC` (1.05-1.07 mΩ) and `P4_OUT` (0.94-1.20 mΩ) are at or over the 1.0 mΩ limit, `Q2` takes about 59 % of the current against a 60 % limit, and `J15`'s `GND` pads need vias.
+- 167 of 217 signal nets have to be re-routed. Whether they all fit is **not known yet**, and their vias will cut into these pours.
 
 ## Load cases
 
