@@ -4,6 +4,7 @@
 //! byte pair per TI SLUSE13B §9.2 and powers `REG1 = 3.3 V` out of reset.
 
 use crate::board::PackProfile;
+use crate::controller::CELL_REFUSE_MV;
 use crate::hal::{BusError, I2cBus};
 use crate::hdq::crc8_smbus;
 use crate::heat_latch::StopReason;
@@ -52,7 +53,7 @@ type Setting = (u16, u16, usize);
 /// Every BQ76952 setting this firmware relies on (addresses: SLUUBY2B Table 13-37).
 /// Discharge levels are for the 2 mOhm shunt and the head pack; the parked 2S pack's still need their own review.
 /// A trip latches: SCD clears itself after 5 s and OCD after 3 s, but their latches (SCDL, OCDL) hold the FETs off.
-const fn settings(p: &PackProfile) -> [Setting; 50] {
+const fn settings(p: &PackProfile) -> [Setting; 51] {
     // The chip is left calibrated for 1 mOhm, so it reads twice the real current.
     let ocd3 = if p.max_discharge_ma > 16_384 { -32_768 } else { -2 * p.max_discharge_ma };
     [
@@ -74,6 +75,7 @@ const fn settings(p: &PackProfile) -> [Setting; 50] {
         (0x9295, 1, 1),                 // SCDL: latch on the first trip
         (0x9296, 6, 1),                 // SCDL counter, s: above SCD's 5 s recovery. The button takes this long to act
         (0x9269, 0xE4, 1),              // DSG FET opens on SCD, OCD, CUV
+        (0x923F, CELL_REFUSE_MV, 2),    // the chip shuts itself down 1 s after a cell falls below this
         (0x9304, p.vcell_mode_mask, 2), // VCell Mode
         (0x92FD, 0x07, 1),              // TS1: thermistor, cell temperature
         (0x92FF, 0x0F, 1),              // TS3: thermistor, FET temperature

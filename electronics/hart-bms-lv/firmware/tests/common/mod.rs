@@ -60,6 +60,7 @@ fn afe_defaults() -> HashMap<u16, u8> {
         }
     };
     b(&mut r, 0x9304, &[0, 0]); // VCell Mode
+    b(&mut r, 0x923F, &[0, 0]); // Shutdown Cell Voltage: off
     b(&mut r, 0x92FD, &[0x07, 0x00, 0x00]); // TS1..TS3 config
     b(&mut r, COV_THRESHOLD, &[86, 74, 0]); // 4.35 V, 74 x 3.3 ms
     b(&mut r, 0x927C, &[2]);
