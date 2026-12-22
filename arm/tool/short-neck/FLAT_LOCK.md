@@ -80,16 +80,21 @@
 - **Edge against pulling off:** the slide ring gets put in from above and held by a retaining ring, and the neck's wall has a small step under it. The straight pull of about 800 N is held by the ball bearing anyway, the step only counts if that breaks. No extra height.
 
 ## Conditions for the bolt (audit)
-audit says yes for the first robot on the bench, and looks at it again before it walks free. nerv hasn't answered yet.
+audit says yes for the first robot on the bench, and looks at it again before it walks free. nerv has said yes too.
 1. **A latch that isn't fully up gets noticed.** Switch A feels the latch's tongue, switch B the last bit of the turn. If either is missing: no 48 V on the pads and no start. While running, the head's power goes and the nod stops. Possible on paper: the tongue reaches through a notch in the head's hub.
-2. **Without the latch the head doesn't turn out by itself: at least 4 Nm,** measured with the latch taken out, on the worn and greased lock after at least 500 swaps. With one of three balls failed still 2 Nm. A runaway motor isn't counted, because switch A cuts its power. Plan: three spring-loaded balls, about 50 N each for 4 Nm, so stronger ones for wear. Whether they fit isn't checked.
+2. **Without the latch the head doesn't turn out by itself: at least 4 Nm,** measured with the latch taken out, on the worn and greased lock after at least 500 swaps. With one of three balls failed still 2 Nm. A runaway motor isn't counted, because switch A cuts its power. Spring-loaded balls probably don't fit, there are only about 3 mm. Idea instead: three flat springs that snap into notches in the head's hub, about 5 Nm together, about 3.3 with one broken, stressed to about 1,400 MPa. audit is asked.
 3. **At least 20 ms from switch B opening until the first power contact parts,** with switch A stuck closed, at the fastest turn by hand. By estimate about 90 ms are there at 8 rad/s, so normal pads will do. To measure: how fast people really turn it, and how long the pads take to go dead on both halves. It only holds for turning, so the lock has to prevent pulling off or tipping.
    - nerv reads A and B separately. At every swap both have to open, A before B, otherwise no start until a person has looked at it.
+   - **Current or voltage? audit is asked.** The current is gone after 5 ms at most (nerv, by hand). The voltage isn't: port 5 takes about 100 ms to get below 10 V, port 6 isn't known.
+   - A on `SEAT1`, B on `SEAT2` with the tear wire for a hard fall in series. Both only open their wire, never to ground.
 4. **Service list:** press the latch with voltage on the pads, it must not move.
 
 If the balls don't fit, audit gets told before anything else changes. If 2 can't be done at all, the bolt has to hold the lock itself, and that's a question for Cam.
 
+**Coil (requirements, none chosen):** fed from both ports, a diode for each, sits in torso or disc. At most 0.05 A at full voltage, pulls in at 27 V at the latest, lets go between 10 and 5 V. A diode across it.
+
 ## Not solved
+- Whether hart's battery needs switches of its own.
 - Whether these three ideas fit, with real parts.
 - The maker's own rating for the bearing.
 - The plug's wires within r 33, with a real plug.
