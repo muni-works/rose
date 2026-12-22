@@ -592,3 +592,13 @@ Fans compared first (`layouts.rs`; dirty filter, a quarter less air, worse path;
 - Heat down the post on the robot: by hand 2 to 4 W, because it has to cross two joints. Dropped.
 
 **Room for the turn motor in rose's chest (rose, on paper):** below the top of today's neck plate only 23 mm to the battery, mostly taken by brake board and wires: no room for the motor. In the 55 mm taller chest (Cam hasn't decided) 30 mm deep and at most 50 across, plugs included. It rules out moving the shoulder motors further in by a second step. Every mm the motor sits higher helps, but makes the neck longer. The picture on rose must start at the chuk's face, without the ball collar.
+
+**The whole neck layout checked again, 22 December (`neckcheck.rs`, `shield2.rs`; simple boxes, nothing measured). It does not hold yet: the 45 mm are not met.**
+
+- **Best fit:** board face at x -37 (3 mm further back), back of the head 3 mm deeper, nod motor with bracket and air inside r 16, cells 3 mm up, cameras 1 mm up, second board 4 mm down (x 28 to 37, y -20 to 20, z 45 to 75). 1.2 mm from heatsink to shell.
+- **Wall behind the power parts, new figures from nogn and hart:** 9 free, 2 mineral board, 0.5 stainless, 3 air = 14.5 mm, 15 mm past the parts. Then 1.5 mm to the motor's space at r 16, 3.5 at r 14. The parts' half size of 3 mm is a guess.
+- **Fan 60 x 60 x 15:** 1.5 mm all round, before any soft mount. Too little.
+- **SSD:** it lies over `Q1` and `Q2` today. With the parts where they are, only 1 mm is left for it elsewhere on that side. With the parts at the board's edge (head y -20, z 68) the SSD fits beside the wall at y 5 to 27, z 46 to 76, 4.7 mm clear. nogn places.
+- **Distance to the cells:** power parts about 30 mm. 48 V wires at most at z 50: 47 to the lower cells, 53 to 60 to the gas tunnel. Turn motor in the neck: 85 and more. **Nod motor's winding: 23 to the lower cells, 32 to the tunnel, against 45.** hart has to rule on that, and on a fan right under the cells ("no fan where the gas can reach"). No gap gets smaller for this.
+- **Loads on the nod motor:** 0.95 kg, 0.0031 kg m2. Holding 0.16 Nm at most. Speeding up 30 degrees in 0.35 s: 0.08 Nm, 27 rpm; in 0.25 s: 0.15 Nm, 38 rpm; 50 in 0.4 s: 0.10 Nm, 39 rpm. 0.25 Nm per g of shaking. By hand: about 5 Nm at 20 g, about 10 Nm for 100 N pulled at the chin. A mechanical stop has to take those.
+- **Desk base:** at 124 mm across and 1.9 kg in all it tips at 5.6 N pushed at the crown, 8.1 N at mid head. With 3.5 kg at 10.4 and 14.9 N. A child can pull it over.
