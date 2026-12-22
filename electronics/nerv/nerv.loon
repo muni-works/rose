@@ -65,19 +65,24 @@
 ;; ==== hot-swap: TPS48111-Q1 breaker into VBUS48, shunt shared with the INA228 ====
 ;; RSNS 0.5 mR. IOC 32 A: RIWRN = 11.9 x RSET / (RSNS x IOC) = 74.4k -> 75k (VOS_SET OPEN, as v0.3).
 ;; CTMR 33u: tOC = 1.2 V x 33u / 82 uA = 0.48 s (hart's 50 A peaks pass). ISC 80 A instant: RISCP 2.1k.
-;; EN/UVLO: 30 V on (1.0 V threshold, SLUSEE5E Table 5-1): 470k / 16.2k. Inrush: G drives a 47 R pre-charge path.
+;; EN/UVLO: 35.4 V on / 33.3 V off (1.18 V / 1.11 V EN threshold, SLUSEE5E): 470k / 16.2k (12S LiPo safe).
+;; Rev A2: INP_G (HS_INP_G, MCU PD6) and INP (HS_INP, MCU PC13) are independently sequenced by firmware with 100k
+;; pull-downs so Q4/R10 precharges VBUS48 cleanly (~40 ms) before Q2/Q3 close, and turns off on short/fault (prevents
+;; BST UVLO startup stall and 48.8 W continuous R10 burn on a VBUS48 dead short).
 
 [part "RS1" "Device:R_Shunt" "0.5m 4-term (WSK25120L500FEA)" SHUNT
   #["1" "VIN" "4" "VIN_S" "2" "HS_SNSP" "3" "HS_SNSN"]]
 [part "U2" "nerv:TPS48111Q1" "TPS48111QDGXRQ1 (input)" "nerv:TI_DGX0019A_VSSOP-19"
-  #["20" "VIN" "18" "HS_CSP" "17" "HS_SNSN" "19" "HS_ISCP" "1" "HS_EN" "2" "+3V3" "3" "+3V3" "4" "HS_FLT_T" "5" "PORT_FLT" "6" "GND" "7" "HS_IMON" "8" "HS_IWRN" "9" "HS_TMR" "10" "HS_DIODE" "11" "HS_PCG" "12" "HS_BST" "13" "VBUS48" "14" "HS_PD" "15" "HS_PU"]]
+  #["20" "VIN" "18" "HS_CSP" "17" "HS_SNSN" "19" "HS_ISCP" "1" "HS_EN" "2" "HS_INP_G" "3" "HS_INP" "4" "HS_FLT_T" "5" "PORT_FLT" "6" "GND" "7" "HS_IMON" "8" "HS_IWRN" "9" "HS_TMR" "10" "HS_DIODE" "11" "HS_PCG" "12" "HS_BST" "13" "VBUS48" "14" "HS_PD" "15" "HS_PU"]]
+[r "R76" "100k (INP_G default off)" "HS_INP_G" "GND"]
+[r "R77" "100k (INP default off)" "HS_INP" "GND"]
 [r "R2" "100 (RSET)" "HS_SNSP" "HS_CSP"]
 [r "R3" "2.1k (RISCP, 80 A)" "HS_SNSP" "HS_ISCP"]
 [r "R4" "75k (RIWRN, 32 A)" "HS_IWRN" "GND"]
 [cfp "C3" "33u 10V (CTMR, 0.48 s)" C0805 "HS_TMR" "GND"]
 [r "R5" "4.99k (RIMON)" "HS_IMON" "GND"]
 [c "C4" "1n" "HS_IMON" "GND"]
-[cfp "C5" "1u 25V (CBST)" C0603 "HS_BST" "VBUS48"]
+[cfp "C5" "470n 25V (CBST, >20x Q2+Q3 Ciss, 36ms BST start)" C0603 "HS_BST" "VBUS48"]
 [r "R6" "10 (PU)" "HS_PU" "HS_G"]
 [r "R7" "10 (PD)" "HS_PD" "HS_G"]
 [r "R8" "2.2" "HS_G" "Q2_G"]
@@ -93,7 +98,7 @@
 [part "Q5" "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
   #["1" "HS_DIODE" "3" "HS_DIODE" "2" "GND"]]
 [rhv "R11" "470k" "VIN" "HS_EN"]
-[r "R12" "16.2k (UVLO 30 V: 1.0 V EN threshold, SLUSEE5E)" "HS_EN" "GND"]
+[r "R12" "16.2k (UVLO 35.4V on / 33.3V off, SLUSEE5E)" "HS_EN" "GND"]
 ;; second path + STOP: either pulls the input EN low (BUS_CUT from the MCU through Q10; STOP_KILL through D9)
 [part "Q10" "Transistor_FET:2N7002" "2N7002 (bus cut)" "Package_TO_SOT_SMD:SOT-23"
   #["1" "BUS_CUT" "2" "GND" "3" "HS_EN"]]
@@ -105,12 +110,12 @@
 
 
 ;; ==== bus monitor, clamp, bulk ====
-;; INA228 VBUS pin is 85 V abs max: 1k + 75 V zener so the 93.6 V TVS clamp cannot reach it.
+;; INA228 VBUS pin is 85 V abs max: 1k + 75 V 500 mW SOD-123 zener (2-pin: 1=K, 2=A) so 93.6 V TVS clamp cannot reach it.
 
 [part "U3" "Sensor_Energy:INA228" "INA228AIDGSR" "Package_SO:VSSOP-10_3x3mm_P0.5mm"
   #["10" "HS_SNSP" "9" "HS_SNSN" "8" "INA_VBUS" "6" "+3V3" "7" "GND" "1" "GND" "2" "GND" "4" "I2C_SDA" "5" "I2C_SCL" "3" "INA_ALERT"]]
 [rhv "R14" "1k" "VBUS48" "INA_VBUS"]
-[part "D2" "Device:D_Zener" "BZX84-C75 (INA228 VBUS clamp)" "Package_TO_SOT_SMD:SOT-23"
+[part "D2" "Device:D_Zener" "BZT52C75 (75V 500mW INA228 VBUS clamp)" "Diode_SMD:D_SOD-123"
   #["1" "INA_VBUS" "2" "GND"]]
 [c "C6" "100n" "+3V3" "GND"]
 [r "R15" "10k" "+3V3" "INA_ALERT"]
@@ -145,8 +150,9 @@
     [r [str "R" [+ 103 k]] "4.99k (RIMON)" [str p "_IMON"] "GND"]
     [c [str "C" [+ 101 k]] "1n" [str p "_IMON"] "GND"]
     [cfp [str "C" [+ 102 k]] "1u 25V (CBST)" C0603 [str p "_BST"] [str p "_SRC"]]
-    [r [str "R" [+ 104 k]] "10 (PU)" [str p "_PU"] [str p "_GB"]]
-    [r [str "R" [+ 105 k]] "10 (PD)" [str p "_PD"] [str p "_GB"]]
+    [r [str "R" [+ 104 k]] "10k (PU slew)" [str p "_PU"] [str p "_GB"]]
+    [r [str "R" [+ 105 k]] "10 (PD fast-off)" [str p "_PD"] [str p "_GB"]]
+    [cfp [str "C" [+ 104 k]] "22n 100V X7R (gate slew)" C0603 [str p "_GB"] "GND"]
     [part [str "Q" [+ 10 n]] "nerv:NMOS_LFPAK56" "PSMN5R5-100YSF 100V 5.6mR (FET A)" LFPAK
        #["4" [str p "_GB"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_SH"]]]
     [part [str "Q" [+ 20 n]] "nerv:NMOS_LFPAK56" "PSMN5R5-100YSF 100V 5.6mR (FET B)" LFPAK
@@ -194,26 +200,29 @@
 [r "R16" "10k" "+3V3" "PORT_FLT"]
 
 
-;; ==== STOP: hardware latch. Button sets it, power-on sets it, only the MCU clears it ====
-;; 74AUP1G74 on +3V3: ~PRE low (STOP button, or the power-on RC) -> Q = 1 = stopped. Q drives Q6, which pulls
-;; STOP_KILL low, and every port EN follows through its BAT54 (no firmware in the path). ~CLR from the MCU
-;; (power long press or the app, once safe). PRE wins over CLR while the button is held.
+;; ==== STOP: hardware latch. Button sets it, power-on sets it, only the MCU arms it ====
+;; Rev A2 (TI SN74AUP1G74 SCES644D Table 1): ~CLR unconditionally overrides ~PRE when both are LOW (Q = L, ~Q = H).
+;; Therefore E-stop / POR drives ~CLR (Pin 6, STOP_CLR): LOW -> Q = 0 (ARM_STAT LOW), ~Q = 1 (STOP_QN HIGH -> Q6 ON ->
+;; STOP_KILL LOW -> cuts HS_EN and all P1..P5_EN). MCU pulses ~PRE (Pin 7, STOP_PRE) LOW to arm ONLY when ~CLR is HIGH.
+;; Even if firmware holds STOP_PRE LOW during an active E-stop, ~CLR overrides ~PRE and keeps the robot stopped.
 
 [part "U4" "74xGxx:74AUP1G74" "SN74AUP1G74DCUR" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
-  #["1" "GND" "2" "GND" "7" "STOP_PRE" "6" "STOP_CLR" "5" "STOP_Q" "3" "STOP_QN" "8" "+3V3" "4" "GND"]]
+  #["1" "GND" "2" "GND" "6" "STOP_CLR" "7" "STOP_PRE" "5" "STOP_Q" "3" "STOP_QN" "8" "+3V3" "4" "GND"]]
 [c "C10" "100n" "+3V3" "GND"]
-[r "R17" "10k" "+3V3" "STOP_PRE"]
-[c "C11" "1u (power-on stop)" "STOP_PRE" "GND"]
-;; STOP button moved off-board to shell UI panel header J5 (pin 2 = STOP_PRE, pin 1 = GND).
-[r "R18" "10k" "+3V3" "STOP_CLR"]
+[r "R17" "10k (E-stop ~CLR pull-up)" "+3V3" "STOP_CLR"]
+[c "C11" "1u (power-on stop ~CLR)" "STOP_CLR" "GND"]
+;; STOP button moved off-board to shell UI panel header J5 / klik HAT J7 (NC loop -> Q7 -> STOP_CLR).
+[r "R18" "10k (MCU arm ~PRE pull-up)" "+3V3" "STOP_PRE"]
 [part "Q6" "Transistor_FET:2N7002" "2N7002 (STOP kill)" "Package_TO_SOT_SMD:SOT-23"
-  #["1" "STOP_Q" "2" "GND" "3" "STOP_KILL"]]
-[r "R19" "100k" "STOP_Q" "GND"]
+  #["1" "STOP_QN" "2" "GND" "3" "STOP_KILL"]]
+[r "R19" "100k" "STOP_QN" "GND"]
 
 
-;; ==== logic power: 48 V -> 5 V buck (always on), USB VBUS OR, 3.3 V ====
-;; The MCU stays powered whenever 48 V or USB is present (LM5164 + TLV62569 quiescent ~50 uA total).
-;; USB alone powers the logic side with the 48 V side off (bench, flashing, black-box read).
+;; ==== logic power: 48 V -> 5 V buck (always on), TPS2116 ideal-diode mux with USB VBUS, 3.3 V ====
+;; The MCU stays powered whenever 48 V or USB is present (LM5164 + TPS2116 + TLV62569 quiescent ~55 uA total).
+;; Rev A2: Type-3 COT ripple injection (R84/C89/C90, TI LM5164 Sec 8.2.2.6) eliminates all-ceramic pulse-bunching;
+;; U28 (TPS2116DRLR, 37 mR typ priority mux) replaces Schottky D4/D5 so 4.75 V USB-C yields 4.73 V (>4.5 V CAN UVLO)
+;; and 48 V buck takes automatic priority above 4.3 V (R85/R86) with zero USB backfeed.
 
 [part "FB1" "Device:FerriteBead_Small" "BLM31KN601SN1 (1206, 100 V)" "Inductor_SMD:L_1206_3216Metric"
   #["1" "VIN" "2" "VIN_BUCK"]]
@@ -229,15 +238,17 @@
   #["1" "BK1_SW" "2" "+5V_BK"]]
 [r "R23" "100k" "+5V_BK" "BK1_FB"]
 [r "R24" "31.6k" "BK1_FB" "GND"]
+[rhv "R84" "220k (COT ripple Ra, SNVA874)" "BK1_SW" "BK1_RIPP"]
+[c "C89" "3.3n 50V (COT ripple Ca)" "BK1_RIPP" "+5V_BK"]
+[c "C90" "470p 50V C0G (COT ripple Cb)" "BK1_RIPP" "BK1_FB"]
 [r "R25" "100k" "+3V3" "BK1_PG"]
 [cfp "C14" "22u 10V" C0805 "+5V_BK" "GND"]
 [flag "PF5" "+5V_BK"]
-[part "D4" "Device:D_Schottky" "PMEG3020EJ (buck -> +5V OR)" SOD323
-  #["2" "+5V_BK" "1" "+5V"]]
-[part "D5" "Device:D_Schottky" "PMEG3020EJ (USB -> +5V OR)" SOD323
-  #["2" "USB_VBUS" "1" "+5V"]]
+[part "U28" "Power_Management:TPS2116DRL" "TPS2116DRLR (5V priority mux, 37mR)" "Package_TO_SOT_SMD:SOT-583-8"
+  #["1" "GND" "2" "+5V" "7" "+5V" "3" "+5V_BK" "5" "+5V_BK" "4" "PMUX_PR1" "6" "USB_VBUS"]]
+[r "R85" "33k (PMUX PR1 >4.3V)" "+5V_BK" "PMUX_PR1"]
+[r "R86" "10k (PMUX PR1)" "PMUX_PR1" "GND"]
 [cfp "C15" "22u 10V" C0805 "+5V" "GND"]
-[flag "PF6" "+5V"]
 [part "U6" "Regulator_Switching:TLV62569DBV" "TLV62569DBVR 5 V -> 3.3 V 2 A" "Package_TO_SOT_SMD:SOT-23-5"
   #["4" "+5V" "1" "+5V" "2" "GND" "3" "BK2_SW" "5" "BK2_FB"]]
 [part "L2" "Device:L" "2.2u 2.2A (DFE252012P-2R2M=P2)" "Inductor_SMD:L_1008_2520Metric"
@@ -269,8 +280,8 @@
     "46" "FL_SCK" "53" "FL_MISO" "54" "FL_MOSI" "57" "FL_CS"
     "35" "P1_IMON" "17" "P2_IMON" "18" "P3_IMON" "22" "P4_IMON" "25" "P5_IMON"
     "1" "P1_ENM" "5" "P2_ENM" "15" "P3_ENM" "28" "P4_ENM" "34" "P5_ENM"
-    "38" "BUS_CUT" "37" "HEAD_EN" "39" "HEAD_ESTOP"
-    "98" "PORT_FLT" "65" "STOP_Q" "66" "STOP_CLR" "69" "STOP_PRE"
+    "38" "BUS_CUT" "37" "HEAD_EN" "39" "HEAD_ESTOP" "87" "HS_INP_G" "7" "HS_INP"
+    "98" "PORT_FLT" "65" "STOP_Q" "66" "STOP_PRE" "69" "STOP_CLR"
     "77" "BTN_PWR" "78" "PANEL_INT"
     "62" "CAN_STBY"]]
 [c "C19" "100n" "+3V3" "GND"]
@@ -427,21 +438,21 @@
 
 
 ;; ==== UI: off-board shell panel header J5 (JST GH-8) + parallel klik HAT stacking header J7 (Samtec ESW-104-12-x-D) ====
-;; NC fail-safe e-stop (STOP_NC): closed loop to GND holds Q7 OFF -> STOP_PRE stays HIGH via R17 (armed/OK).
-;; Open switch or unplugged cable/HAT lets R90 pull STOP_NC HIGH -> Q7 ON -> STOP_PRE pulled LOW -> trips U4 latch.
-;; ARM_STAT: hardware-direct from U4 (SN74AUP1G74) Pin 3 STOP_QN via R68 330R (3.3 V HIGH = armed, LOW = stopped).
+;; NC fail-safe e-stop (STOP_NC): closed loop to GND holds Q7 OFF -> STOP_CLR stays HIGH via R17 (armed/OK).
+;; Open switch or unplugged cable/HAT lets R90 pull STOP_NC HIGH -> Q7 ON -> STOP_CLR pulled LOW -> trips U4 latch.
+;; ARM_STAT: hardware-direct from U4 (SN74AUP1G74) Pin 5 STOP_Q via R68 330R (3.3 V HIGH = armed, LOW = stopped).
 ;; Bench bring-up without klik: place standard 2.54 mm 2-pin shunt across J7 pins 1-2 (GND - STOP_NC).
 
 [part "J5" "Connector_Generic_MountingPin:Conn_01x08_MountingPin" "panel UI: GND, STOP_NC, PWR, +5V, I2C, INT, ARM (JST GH-8)" "Connector_JST:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
   #["1" "GND" "2" "STOP_NC" "3" "BTN_PWR" "4" "+5V" "5" "I2C_SDA" "6" "I2C_SCL" "7" "PANEL_INT" "8" "ARM_STAT" "MP" "GND"]]
-[part "J7" "Connector_Generic:Conn_02x04_Odd_Even" "klik HAT stacking header (Samtec ESW-104-12-x-D, 2x4 2.54mm THT)" "Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical"
+[part "J7" "Connector_Generic:Conn_02x04_Odd_Even" "klik HAT stacking header (Samtec ESW-104-12-G-D, 2x4 2.54mm THT)" "nerv:Samtec_ESW_2x04_klik"
   #["1" "GND" "2" "STOP_NC" "3" "BTN_PWR" "4" "+5V" "5" "I2C_SDA" "6" "I2C_SCL" "7" "PANEL_INT" "8" "ARM_STAT"]]
 [part "Q7" "Transistor_FET:2N7002" "2N7002 (NC fail-safe STOP inverter)" "Package_TO_SOT_SMD:SOT-23"
-  #["1" "STOP_NC" "2" "GND" "3" "STOP_PRE"]]
+  #["1" "STOP_NC" "2" "GND" "3" "STOP_CLR"]]
 [r "R90" "100k (NC STOP_NC fail-safe pull-up)" "+3V3" "STOP_NC"]
 [r "R65" "10k" "+3V3" "BTN_PWR"]
 [r "R66" "10k" "+3V3" "PANEL_INT"]
-[r "R68" "330 (ARM_STAT series protection)" "STOP_QN" "ARM_STAT"]
+[r "R68" "330 (ARM_STAT series protection)" "STOP_Q" "ARM_STAT"]
 
 
 ;; ==== back: aux I/O (UART on the ELRS pins is shared: aux = I2C + GPIO), back-panel header DNP ====
@@ -460,10 +471,10 @@
 ;; ---- placement (place/place.py)
 ;; board 85 x 56 mm (credit card / STANDARD.md), 8 layers: F sig / In1 GND / In2 sig / In3 VBUS48 plane / In4 +3V3 / In5 sig / In6 sig / B sig+GND, 1 oz
 [EcadBoard 0.0 0.0 85.0 56.0 2.0 1.6 8.0]
-[EcadRules 0.15 0.15 0.45 0.25 0.3 0.15]
-[EcadClass "HV" 0.8 0.2 0.8 0.4]
-[EcadClass "P5A" 1.0 0.2 0.8 0.4]
-[EcadClass "P1A" 0.4 0.15 0.6 0.3]
+[EcadRules 0.10 0.10 0.35 0.15 0.30 0.19]
+[EcadClass "HV" 0.20 0.20 0.45 0.20]
+[EcadClass "P5A" 0.50 0.20 0.50 0.25]
+[EcadClass "P1A" 0.25 0.10 0.40 0.20]
 [EcadInClass "VIN_RAW" "HV"]
 [EcadInClass "VIN_F" "HV"]
 [EcadInClass "VIN" "HV"]
@@ -485,11 +496,12 @@
 [EcadInClass "P5_SRC" "HV"]
 [EcadInClass "P5_SH" "HV"]
 [EcadInClass "+5V" "P1A"]
+[EcadInClass "+5V_BK" "P1A"]
 [EcadInClass "USB_VBUS" "P1A"]
 [EcadPour "GND" "In1.Cu"]
 [EcadPour "GND" "B.Cu"]
 [EcadPour "VBUS48" "In3.Cu"]
-[EcadPourRect "+3V3" "In4.Cu" 0.4 0.4 119.6 74.6 4]
+[EcadPour "+3V3" "In4.Cu"]
 [EcadPlace "C1" 45.60 5.00 0.0]
 [EcadPlaceBack "C10" 5.90 34.50 90.0]
 [EcadPlace "C11" 14.30 11.90 90.0]
@@ -501,17 +513,17 @@
 [EcadPlaceBack "C17" 52.40 33.70 90.0]
 [EcadPlaceBack "C18" 52.90 22.00 90.0]
 [EcadPlace "C19" 4.70 28.00 0.0]
-[EcadPlaceBack "C2" 21.80 1.85 180.0]
+[EcadPlaceBack "C2" 22.55 1.85 180.0]
 [EcadPlaceBack "C20" 6.50 28.00 0.0]
 [EcadPlaceBack "C21" 10.30 9.40 0.0]
 [EcadPlace "C22" 11.30 10.00 0.0]
 [EcadPlaceBack "C23" 7.50 15.30 90.0]
 [EcadPlaceBack "C24" 52.70 28.00 90.0]
-[EcadPlace "C25" 78.50 28.00 0.0]
+[EcadPlace "C25" 79.55 31.00 0.0]
 [EcadPlace "C26" 29.60 50.30 0.0]
 [EcadPlaceBack "C27" 47.60 3.40 0.0]
 [EcadPlaceBack "C28" 49.30 36.10 0.0]
-[EcadPlace "C29" 73.60 1.90 0.0]
+[EcadPlace "C29" 76.35 3.15 0.0]
 [EcadPlace "C3" 49.80 4.70 90.0]
 [EcadPlaceBack "C30" 10.20 11.00 0.0]
 [EcadPlaceBack "C300" 24.00 23.00 90.0]
@@ -534,15 +546,15 @@
 [EcadPlace "C402" 20.60 41.30 0.0]
 [EcadPlaceBack "C403" 16.20 31.50 0.0]
 [EcadPlaceBack "C41" 72.00 3.10 90.0]
-[EcadPlace "C42" 70.90 2.40 0.0]
+[EcadPlace "C42" 70.90 5.65 0.0]
 [EcadPlaceBack "C43" 76.00 20.60 90.0]
 [EcadPlaceBack "C44" 79.00 20.60 90.0]
 [EcadPlace "C45" 76.00 2.00 0.0]
-[EcadPlaceBack "C46" 75.90 16.70 90.0]
+[EcadPlaceBack "C46" 75.90 14.70 90.0]
 [EcadPlaceBack "C47" 75.80 23.70 90.0]
-[EcadPlaceBack "C48" 73.70 26.10 0.0]
+[EcadPlaceBack "C48" 76.70 27.10 0.0]
 [EcadPlace "C5" 9.80 52.80 0.0]
-[EcadPlaceBack "C500" 71.60 8.20 90.0]
+[EcadPlaceBack "C500" 70.85 8.20 90.0]
 [EcadPlaceBack "C501" 78.70 17.70 0.0]
 [EcadPlace "C502" 64.00 16.20 90.0]
 [EcadPlaceBack "C503" 69.40 20.60 90.0]
@@ -550,28 +562,28 @@
 [EcadPlaceBack "C600" 62.30 37.80 90.0]
 [EcadPlaceBack "C601" 79.00 23.00 90.0]
 [EcadPlace "C602" 64.20 31.70 0.0]
-[EcadPlaceBack "C603" 77.20 38.90 90.0]
+[EcadPlaceBack "C603" 77.20 40.00 90.0]
 [EcadPlaceBack "C66" 17.80 3.80 90.0]
 [EcadPlaceBack "C67" 9.20 15.90 90.0]
 [EcadPlace "C68" 13.50 52.30 90.0]
-[EcadPlace "C69" 80.90 28.00 0.0]
+[EcadPlace "C69" 81.65 31.00 0.0]
 [EcadPlace "C7" 21.50 48.00 0.0]
-[EcadPlace "C70" 72.50 28.00 0.0]
+[EcadPlace "C70" 72.10 31.00 0.0]
 [EcadPlaceBack "C700" 64.10 53.40 0.0]
 [EcadPlaceBack "C701" 78.30 31.00 90.0]
-[EcadPlaceBack "C702" 71.80 44.50 0.0]
+[EcadPlaceBack "C702" 77.05 45.00 0.0]
 [EcadPlaceBack "C703" 68.10 44.20 90.0]
 [EcadPlace "C8" 29.60 38.80 90.0]
-[EcadPlaceBack "C83" 77.00 4.70 0.0]
+[EcadPlaceBack "C83" 76.35 1.60 0.0]
 [EcadPlaceBack "C84" 66.60 19.30 90.0]
-[EcadPlaceBack "C85" 74.80 3.20 0.0]
+[EcadPlaceBack "C85" 76.80 2.60 0.0]
 [EcadPlaceBack "C86" 78.70 33.70 0.0]
-[EcadPlace "C87" 76.00 28.00 0.0]
+[EcadPlace "C87" 77.45 31.00 0.0]
 [EcadPlaceBack "C88" 38.00 35.80 0.0]
 [EcadPlaceBack "C9" 31.60 34.30 90.0]
 [EcadPlaceBack "CY4A" 80.50 27.00 90.0]
 [EcadPlaceBack "CY4B" 79.70 31.30 90.0]
-[EcadPlaceBack "CY5A" 76.10 26.50 0.0]
+[EcadPlaceBack "CY5A" 77.35 25.00 0.0]
 [EcadPlaceBack "CY5B" 78.40 26.10 0.0]
 [EcadPlaceBack "CY6A" 76.50 29.40 90.0]
 [EcadPlaceBack "CY6B" 78.90 29.00 0.0]
@@ -581,16 +593,14 @@
 [EcadPlace "D13" 56.80 2.20 0.0]
 [EcadPlaceBack "D14" 30.30 13.40 0.0]
 [EcadPlace "D15" 23.70 10.80 90.0]
-[EcadPlaceBack "D2" 54.90 2.90 0.0]
+[EcadPlaceBack "D2" 55.00 2.15 0.0]
 [EcadPlace "D21" 17.20 12.00 0.0]
 [EcadPlaceBack "D22" 12.30 26.90 0.0]
 [EcadPlace "D23" 53.30 4.60 0.0]
 [EcadPlaceBack "D24" 68.60 31.90 0.0]
-[EcadPlaceBack "D25" 75.00 47.50 0.0]
+[EcadPlaceBack "D25" 75.00 48.25 0.0]
 [EcadPlaceBack "D3" 29.50 23.30 0.0]
-[EcadPlace "D4" 12.30 49.20 0.0]
 [EcadPlaceBack "D40" 74.70 52.20 90.0]
-[EcadPlaceBack "D5" 15.90 7.00 0.0]
 [EcadPlaceBack "D6" 27.80 33.50 90.0]
 [EcadPlaceBack "D9" 34.60 7.20 0.0]
 [EcadPlaceBack "D10" 46.40 1.65 180.0]
@@ -607,15 +617,15 @@
 [EcadPlace "J1" 42.50 31.40 180.0]
 [EcadPlace "J11" 11.73 14.75 0.0]
 [EcadPlace "J12" 11.73 32.75 0.0]
-[EcadPlace "J13" 73.27 23.25 180.0]
-[EcadPlace "J14" 73.27 41.25 180.0]
+[EcadPlace "J13" 73.27 26.25 180.0]
+[EcadPlace "J14" 73.27 44.25 180.0]
 [EcadPlace "J15" 64.50 52.20 0.0]
 [EcadPlace "J3" 15.50 3.93 180.0]
 [EcadPlaceBack "J4" 21.50 51.50 180.0]
 [EcadPlace "J5" 29.80 3.80 180.0]
-[EcadPlace "J6" 71.50 5.50 0.0]
-[EcadPlace "J7" 73.50 9.00 90.0]
-[EcadPlace "Q7" 28.50 43.40 0.0]
+[EcadPlace "J6" 71.50 2.75 0.0]
+[EcadPlace "J7" 73.50 9.00 0.0]
+[EcadPlaceBack "Q7" 28.50 43.40 0.0]
 [EcadPlace "R90" 47.20 1.60 0.0]
 [EcadPlaceBack "L1" 10.60 46.40 0.0]
 [EcadPlaceBack "L2" 24.00 27.40 90.0]
@@ -637,8 +647,8 @@
 [EcadPlace "Q31" 15.70 24.20 90.0]
 [EcadPlace "Q32" 15.50 30.20 90.0]
 [EcadPlaceBack "Q33" 67.90 8.20 0.0]
-[EcadPlaceBack "Q34" 73.60 29.20 0.0]
-[EcadPlace "Q35" 75.50 49.20 0.0]
+[EcadPlaceBack "Q34" 73.60 30.20 0.0]
+[EcadPlace "Q35" 75.50 50.20 0.0]
 [EcadPlace "Q4" 28.50 24.50 0.0]
 [EcadPlaceBack "Q5" 79.50 14.80 0.0]
 [EcadPlaceBack "Q6" 29.30 2.90 0.0]
@@ -665,7 +675,7 @@
 [EcadPlace "R27" 25.10 31.50 0.0]
 [EcadPlaceBack "R28" 36.80 27.40 0.0]
 [EcadPlaceBack "R29" 32.60 19.10 90.0]
-[EcadPlaceBack "R3" 68.30 4.00 0.0]
+[EcadPlaceBack "R3" 68.30 5.50 0.0]
 [EcadPlace "R30" 30.00 42.60 0.0]
 [EcadPlace "R300" 21.10 11.80 0.0]
 [EcadPlace "R301" 21.30 10.40 0.0]
@@ -681,13 +691,13 @@
 [EcadPlace "R32" 57.60 27.40 0.0]
 [EcadPlace "R33" 60.40 23.00 90.0]
 [EcadPlaceBack "R34" 52.70 25.20 0.0]
-[EcadPlaceBack "R35" 71.00 26.50 0.0]
+[EcadPlaceBack "R35" 66.75 22.75 0.0]
 [EcadPlaceBack "R36" 35.30 36.10 90.0]
-[EcadPlaceBack "R37" 64.20 12.50 90.0]
+[EcadPlaceBack "R37" 63.70 12.50 90.0]
 [EcadPlaceBack "R38" 77.00 6.20 0.0]
 [EcadPlaceBack "R39" 56.10 21.00 0.0]
 [EcadPlaceBack "R4" 55.50 22.40 0.0]
-[EcadPlaceBack "R40" 69.90 2.50 0.0]
+[EcadPlaceBack "R40" 68.90 4.50 0.0]
 [EcadPlace "R400" 26.70 37.00 90.0]
 [EcadPlace "R401" 26.90 39.80 90.0]
 [EcadPlaceBack "R402" 9.10 38.60 90.0]
@@ -705,19 +715,19 @@
 [EcadPlace "R45" 54.40 47.20 90.0]
 [EcadPlaceBack "R46" 52.20 36.50 0.0]
 [EcadPlaceBack "R5" 70.90 5.30 0.0]
-[EcadPlace "R500" 75.60 4.00 0.0]
-[EcadPlace "R501" 75.60 5.10 0.0]
+[EcadPlaceBack "R500" 76.35 4.00 0.0]
+[EcadPlaceBack "R501" 76.10 5.10 0.0]
 [EcadPlace "R502" 69.00 9.10 0.0]
 [EcadPlaceBack "R503" 64.40 22.30 0.0]
 [EcadPlaceBack "R504" 69.60 17.20 0.0]
-[EcadPlaceBack "R505" 76.30 18.70 0.0]
-[EcadPlaceBack "R506" 65.60 12.50 90.0]
+[EcadPlaceBack "R505" 77.55 19.45 0.0]
+[EcadPlaceBack "R506" 64.85 12.50 90.0]
 [EcadPlaceBack "R507" 66.40 4.20 90.0]
 [EcadPlaceBack "R508" 58.20 22.40 0.0]
 [EcadPlace "R510" 69.50 32.00 0.0]
 [EcadPlace "R6" 21.60 7.60 90.0]
 [EcadPlace "R600" 60.90 31.60 0.0]
-[EcadPlaceBack "R601" 75.90 35.10 90.0]
+[EcadPlaceBack "R601" 75.90 32.85 90.0]
 [EcadPlaceBack "R602" 71.60 33.10 90.0]
 [EcadPlace "R603" 54.80 27.30 0.0]
 [EcadPlaceBack "R604" 62.00 34.60 0.0]
@@ -728,7 +738,7 @@
 [EcadPlaceBack "R61" 15.50 3.90 90.0]
 [EcadPlaceBack "R610" 69.00 40.80 0.0]
 [EcadPlaceBack "R62" 13.80 4.40 90.0]
-[EcadPlace "R63" 68.50 2.50 0.0]
+[EcadPlace "R63" 68.50 5.75 0.0]
 [EcadPlace "R64" 60.00 29.40 90.0]
 [EcadPlaceBack "R65" 26.20 3.50 90.0]
 [EcadPlaceBack "R66" 32.60 15.90 90.0]
@@ -746,9 +756,9 @@
 [EcadPlaceBack "R72" 61.60 28.40 90.0]
 [EcadPlaceBack "R75" 58.00 3.20 90.0]
 [EcadPlace "R8" 23.60 8.20 0.0]
-[EcadPlace "R80" 72.10 47.20 90.0]
+[EcadPlace "R80" 73.85 52.95 90.0]
 [EcadPlaceBack "R81" 70.50 53.80 0.0]
-[EcadPlace "R82" 74.00 46.50 0.0]
+[EcadPlace "R82" 70.50 47.75 0.0]
 [EcadPlaceBack "R83" 75.90 43.30 90.0]
 [EcadPlaceBack "R9" 24.60 2.40 90.0]
 [EcadPlace "RS1" 55.00 24.30 0.0]
@@ -760,7 +770,7 @@
 [EcadPlaceBack "U1" 42.50 3.80 0.0]
 [EcadPlaceBack "U11" 18.00 18.00 0.0]
 [EcadPlaceBack "U12" 18.00 37.00 0.0]
-[EcadPlaceBack "U13" 69.75 13.24 180.0]
+[EcadPlaceBack "U13" 68.75 13.24 180.0]
 [EcadPlaceBack "U14" 67.00 37.00 180.0]
 [EcadPlaceBack "U15" 62.50 44.50 0.0]
 [EcadPlaceBack "U17" 18.50 26.50 0.0]
@@ -785,6 +795,20 @@
 [EcadPlace "Y4" 69.30 27.50 90.0]
 [EcadPlaceBack "Y5" 63.90 31.90 0.0]
 [EcadPlace "Y6" 56.60 30.20 0.0]
+;; rev A2 additions: gate slew caps (C304-C704), U2 INP pull-downs (R76/R77), LM5164 Type-3 ripple (R84/C89/C90), TPS2116 mux (U28/R85/R86)
+[EcadPlaceBack "C304" 6.00 19.50 90.0]
+[EcadPlace "C404" 7.75 46.25 0.0]
+[EcadPlace "C504" 74.80 31.00 0.0]
+[EcadPlace "C604" 65.00 41.00 180.0]
+[EcadPlaceBack "C704" 52.40 49.00 0.0]
+[EcadPlace "R76" 42.25 1.75 0.0]
+[EcadPlace "R77" 60.50 4.50 0.0]
+[EcadPlaceBack "R84" 31.50 46.50 0.0]
+[EcadPlace "C89" 15.00 41.00 0.0]
+[EcadPlaceBack "C90" 12.50 51.00 0.0]
+[EcadPlace "U28" 12.50 49.50 0.0]
+[EcadPlace "R85" 10.00 49.50 90.0]
+[EcadPlace "R86" 14.50 42.00 0.0]
 ;; ---- end placement
 
 ;; ---- art (85x56 credit-card layout, torc matte-black ENIG rules — generated by nerv_art.rs)

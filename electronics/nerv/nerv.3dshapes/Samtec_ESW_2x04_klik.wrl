@@ -1,0 +1,35 @@
+#VRML V2.0 utf8
+# Samtec ESW-104-12-G-D 2x4 2.54mm elevated female stacking header (10.16 x 5.08 x 11.05 mm body, 2.29 mm tails)
+# KiCad VRML units: 1.0 = 2.54 mm, Y_vrml = -Y_pcb
+Transform {
+  translation 1.5 -0.5 2.1752
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.10 0.10 0.11
+          specularColor 0.25 0.25 0.27
+          shininess 0.35
+        }
+      }
+      geometry Box { size 4.0 2.0 4.3504 }
+    }
+  ]
+}
+# 8 dark socket cavities on top face + 8 gold through-hole tails
+Transform { translation 0.0  0.0 4.355 children [ Shape { appearance Appearance { material Material { diffuseColor 0.02 0.02 0.02 } } geometry Box { size 0.45 0.45 0.02 } } ] }
+Transform { translation 0.0 -1.0 4.355 children [ Shape { appearance Appearance { material Material { diffuseColor 0.02 0.02 0.02 } } geometry Box { size 0.45 0.45 0.02 } } ] }
+Transform { translation 1.0  0.0 4.355 children [ Shape { appearance Appearance { material Material { diffuseColor 0.02 0.02 0.02 } } geometry Box { size 0.45 0.45 0.02 } } ] }
+Transform { translation 1.0 -1.0 4.355 children [ Shape { appearance Appearance { material Material { diffuseColor 0.02 0.02 0.02 } } geometry Box { size 0.45 0.45 0.02 } } ] }
+Transform { translation 2.0  0.0 4.355 children [ Shape { appearance Appearance { material Material { diffuseColor 0.02 0.02 0.02 } } geometry Box { size 0.45 0.45 0.02 } } ] }
+Transform { translation 2.0 -1.0 4.355 children [ Shape { appearance Appearance { material Material { diffuseColor 0.02 0.02 0.02 } } geometry Box { size 0.45 0.45 0.02 } } ] }
+Transform { translation 3.0  0.0 4.355 children [ Shape { appearance Appearance { material Material { diffuseColor 0.02 0.02 0.02 } } geometry Box { size 0.45 0.45 0.02 } } ] }
+Transform { translation 3.0 -1.0 4.355 children [ Shape { appearance Appearance { material Material { diffuseColor 0.02 0.02 0.02 } } geometry Box { size 0.45 0.45 0.02 } } ] }
+Transform { translation 0.0  0.0 -0.451 children [ Shape { appearance Appearance { material Material { diffuseColor 0.85 0.68 0.22 specularColor 0.9 0.8 0.4 shininess 0.7 } } geometry Box { size 0.252 0.252 0.902 } } ] }
+Transform { translation 0.0 -1.0 -0.451 children [ Shape { appearance Appearance { material Material { diffuseColor 0.85 0.68 0.22 specularColor 0.9 0.8 0.4 shininess 0.7 } } geometry Box { size 0.252 0.252 0.902 } } ] }
+Transform { translation 1.0  0.0 -0.451 children [ Shape { appearance Appearance { material Material { diffuseColor 0.85 0.68 0.22 specularColor 0.9 0.8 0.4 shininess 0.7 } } geometry Box { size 0.252 0.252 0.902 } } ] }
+Transform { translation 1.0 -1.0 -0.451 children [ Shape { appearance Appearance { material Material { diffuseColor 0.85 0.68 0.22 specularColor 0.9 0.8 0.4 shininess 0.7 } } geometry Box { size 0.252 0.252 0.902 } } ] }
+Transform { translation 2.0  0.0 -0.451 children [ Shape { appearance Appearance { material Material { diffuseColor 0.85 0.68 0.22 specularColor 0.9 0.8 0.4 shininess 0.7 } } geometry Box { size 0.252 0.252 0.902 } } ] }
+Transform { translation 2.0 -1.0 -0.451 children [ Shape { appearance Appearance { material Material { diffuseColor 0.85 0.68 0.22 specularColor 0.9 0.8 0.4 shininess 0.7 } } geometry Box { size 0.252 0.252 0.902 } } ] }
+Transform { translation 3.0  0.0 -0.451 children [ Shape { appearance Appearance { material Material { diffuseColor 0.85 0.68 0.22 specularColor 0.9 0.8 0.4 shininess 0.7 } } geometry Box { size 0.252 0.252 0.902 } } ] }
+Transform { translation 3.0 -1.0 -0.451 children [ Shape { appearance Appearance { material Material { diffuseColor 0.85 0.68 0.22 specularColor 0.9 0.8 0.4 shininess 0.7 } } geometry Box { size 0.252 0.252 0.902 } } ] }
