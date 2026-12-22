@@ -273,7 +273,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Feet side by side and upright:** nerv plays rose's stored sit (2 s to a crouch). It works if it starts within 0.1 s, so nerv acts at 50 ms (below).
 - **Only the Ethernet link gone** (nogn 2026-12-22, *proposed*): the heartbeat on CAN alone isn't enough. While the motors are on, nerv also needs a fresh, valid motion target, with a counter and a checksum. None for **50 ms** = head gone, the same sit. A head that still says "fine" on CAN doesn't prevent it. nogn has to measure that a healthy head leaves no gap near 50 ms.
 - **Seat fault and still voltage on port 6** (its transistor shorted): stop everything, which opens the main breaker (*proposed*).
-- **Port 5 tripped** (coordinator asked, *proposed* 2026-12-22, not tested). **That alone isn't "head gone":** what counts is 50 ms without a valid target. If targets keep coming, the head runs on its cells: finish the step, feet side by side, sit in order, report it.
+- **Port 5 tripped** (coordinator asked, *proposed* 2026-12-22, not tested). **That alone isn't "head gone":** what counts is 50 ms without a valid target. If targets keep coming, the head runs on its cells: finish the step, feet side by side, stand. **48 V back within 10 s: walking may go on. Otherwise sit in order and report it** (coordinator 2026-12-22). The same when only the head's own switch `U32` dropped out in a dip. Head's cells empty (bit 0 off): sit at once.
   - **Trying again:** only after the instant trip (`FLT` with no current above 3.4 A for 0.1 s before it), and only while `SEAT_OK` has been good for 1 s. Never after a slow timer trip, an open seat or 48 V on a seat wire.
   - **Three tries, 2, 10 and 30 s after the trip.** Before each: `P5_VS` near 0 V, then the test current (`PT_ON`, at most 200 ms): the output must rise above 5 V within 60 ms. If it stays low there is a short: no try.
   - A trip during a try counts. After the third, or three trips within 10 minutes, port 5 stays off until a person comes.
@@ -415,7 +415,7 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 | Getting up | everything together below 26 A; the motors at most **22 A, 12 A per leg**. rose's simulated 3 s rise draws at most 15.4 A in all and 7.8 A in one leg at 36 V |
 | hart's value missing | everything together at most 23 A, the motors 19 A or hart's last value less 4 A if that is lower, and only to sit down |
 
-**Lowest voltage under load at nerv's plug.** 35 V comes from one part, the head's input switch `U32` (nogn, calculated): it goes off somewhere between 30.2 and 32.7 V and needs up to 36.2 V to come back, so the head asks for 34 V at its own plug. nerv's logic can go off from 28.8 V down, the input breaker from 28.2 V, and may need 30.0 V to start. hart's hardware trip is at 30.4 V. The motors are specified from 24 V.
+**Lowest voltage under load at nerv's plug.** 35 V came from the head's input switch. nogn has lowered it (`a1559099`, calculated, not built): at nerv's plug it now surely stays on down to 30.7 V and is surely on again from 33.0 V (before: 34.2 and 37.8 V). nerv's logic can go off from 28.8 V down, the input breaker from 28.2 V, and may need 30.0 V to start. hart's hardware trip is at 30.4 V. The motors are specified from 24 V.
 
 | Case | With charged cells in the head (coordinator 2026-12-22, for planning) | Without, or empty |
 |---|---|---|
@@ -424,7 +424,7 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 | Sitting down | 32 V | 35 V |
 | Getting up | 33 V | 35 V |
 
-**Until bench row 82 has passed, 35 V stays everywhere.** At 33 V `U32` may already drop out, and then the head runs on its cells and walking ends. nogn is asked to lower its switch-off point.
+**Until bench row 82 has passed, 35 V stays everywhere.** Row 82 now holds 32.0 V for 30 min, with dips to 30.8, 28 and 0 V. Below 36 V the head doesn't charge and takes at most 58 W.
 
 **hart's overload stop** averages over about 3 s and opens somewhere between 38 and 45 A, without a warning and without the pack's processor. At about 94 A it can open after 0.69 s, before nerv's breaker. The whole robot then goes off.
 
@@ -533,7 +533,7 @@ Until 2026-12-22 a limb port could carry almost 20 A forever, but its XT30 plug 
 - Check against the measured port current (`IMON`). Over the share for 0.1 s: lower that limb's caps in steps.
 - **Order when it gets tight:** both arms, waist, the leg with less load, the carrying leg last.
 - **29-bit mode only.** Checked at every start, otherwise no arming. In the 11-bit mode the frames would collide with torc's.
-- **J2 speed** (coordinator, lymb): both J2 motors in position mode CSP, `limit_spd` (`0x7017`) = 2.5 rad/s, like J1. Write and read back at every start and after any motor restart, before anything is enabled. One silent or different: enable none. A motor that reports "not enabled" while running has lost its limits: treat it as a new start. J2's range is -60 to -4° at the joint (0 = at right angles to J1's axis, minus = outward). Its two motors turn in opposite directions: one stored sign each, set after a jog on the real arm; without it no enable.
+- **J2 speed** (coordinator, lymb): both J2 motors in position mode CSP, `limit_spd` (`0x7017`) = 2.5 rad/s, like J1. Write and read back at every start and after any motor restart, before anything is enabled. One silent or different: enable none. A motor that reports "not enabled" while running has lost its limits: treat it as a new start. J2's range is -60 to -4° at the joint (0 = at right angles to J1's axis, minus = outward). Its two motors turn in opposite directions: one stored sign each, set after a jog on the real arm; without it no enable. **The two must agree** (lymb 2026-12-22, *proposed*, both numbers adjustable until the gears' play is measured on the first arm): report from 1° apart, fault from 2°, three readings in a row. At start-up a fault means no enable. While running: hold and report, never switch off, because the arm would fall. Each motor then holds the angle it reads itself, so the two don't push against each other. **During a sit** the whole arm goes limp instead, with the same mark as a blocked arm (*proposed*, waits for the coordinator). Both zeros are set in the same pose with the arm assembled.
 - **Low voltage:** RS00 and RS02 are specified from 24 V, RS06 from 15 V, fault at 12 V.
 
 For torc, all *proposed*:

@@ -79,7 +79,14 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
 ### Brief contact breaks at the neck plug (estimate by nerv, not simulated, not measured)
 - **A seat wire open for about 45 us or longer** switches ports 5 and 6 off for good (`SEAT1` 44 us, `SEAT2` 53 us from the filter values). A person has to switch on again.
 - **Only the 48 V pins open** (there are two in parallel): the head's 16 uF empties and is refilled when the contact closes. Port 5 trips when it has dropped by about 2 to 2.5 V: after about 0.05 to 0.1 ms at 48 to 20 W. It latches off. From about 1 ms on the 16 uF is empty and the peak could reach about 140 A.
-- Open: how long real contacts open on the robot (nogn's neck test), then the seat filter and the head's inrush limit.
+- **Missing in this estimate** (nogn): `L11` (15 uH, 4.7 ohm beside it) and `U32`, which cuts at 3.6-5.9 A. nogn expects `U32` to open first and port 5 to stay closed. multisim has to show it.
+- **Slower seat check** (coordinator agreed 2026-12-22 on conditions, audit reviews, not drawn): `C94` 470 nF, `C95` 390 nF, X7R 5 %, and a BAT46WJ from `P6_EN` to `P5_ARM` so that port 6 no longer waits for `C179`.
+  - **Rides through at least 1.1 ms, off after at most 3.0 ms,** both ports. Counted in: capacitor 5 %, temperature +/-15 %, ageing, 1 % resistors, 9 mV comparator offset, 3.2-3.4 V, 50 mV ground lift. A plain 10 % 330 nF would only reach 0.77 ms.
+  - With 250 mV of ground lift (a ground wire broken) it's 0.44 ms: towards off.
+  - 48 V on a seat wire: at most 0.13 ms (was a few us).
+  - Breaks in quick succession add up.
+  - **Pulling the head off** (gryp, calculated): turning the lock opens the seat contacts about 17 ms before the 48 V ones. Torn straight off it's 0.4 mm, so the 48 V contacts then open under load. Check them before arming again.
+- Open: how long real contacts open on the robot (nogn's neck test).
 
 ### Distances for the 48 V side (coordinator 2026-12-22, IPC-2221C table 6-1, 51-100 V)
 Not yet in the board or its rules.
