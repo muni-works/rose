@@ -13,6 +13,7 @@
 ; (mounting lymb J1 RS03 stators), 6.5 mm CNC 6061-T6 neck chuk flange, and hart/nerv/torc bays.
 ; Fits strictly inside the locked low-clavicle pec-ledge torso shell.
 
+[use rs04_mount [RS04_MOUNT_L RING_ALL rs04-ring rs04-ring-screws rs04-plate-screws rs04-plate-cut out-y]]
 [use params [
   RS04_R RS04_L RS04_HL
   WAIST_LEAN_Z WAIST_YF WAIST_YM
@@ -43,6 +44,8 @@
 ; directly onto BOTH waist-lean RS04 outer stator faces (10x M4 Ø106 BCD each), rising up
 ; to z = 472 mm where it supports the canted shoulder bridge and neck chuk gussets.
 [let WAIST_Y_OUT [+ WAIST_YF RS04_L]]               ; 110.20 (outer stator face of lean-pair RS04s)
+; Waist-lean motors: outputs face inwards (|y| = 57.2), cables leave upwards
+[let at-wl [fn [sy s] [out-y 0.0 [* sy [- WAIST_Y_OUT [- RS04_MOUNT_L 0.5]]] WAIST_LEAN_Z [* sy 90.0] [- 0.0 sy] s]]]
 [let SPINE_X0 -64.0]                                 ; fits >= 20 mm inside rear PA12 shell
 
 [let torso-spine [do
@@ -74,13 +77,15 @@
   [let flange_l [bx x_in 74.825 268.0 -44.0 78.0 468.0]]
   [let flange_r [bx x_in -78.0 268.0 -44.0 -74.825 468.0]]
   [fold-u #[spine_web bend_l bend_r
-            [difference bore_l cheek_l_raw]
-            [difference bore_r cheek_r_raw]
+            [difference [union bore_l [at-wl  1.0 [rs04-plate-cut RING_ALL SHEET_T]]] cheek_l_raw]
+            [difference [union bore_r [at-wl -1.0 [rs04-plate-cut RING_ALL SHEET_T]]] cheek_r_raw]
             flange_l flange_r]]]]
 
-[let torso-spine-bolts [union
-  [bcd-y-at 0.0 [+ WAIST_Y_OUT SHEET_T] WAIST_LEAN_Z M_RS04_STATOR_BCD 3.5 4.0 P10]
-  [bcd-y-at 0.0 [- 0.0 [+ WAIST_Y_OUT SHEET_T 4.0]] WAIST_LEAN_Z M_RS04_STATOR_BCD 3.5 4.0 P10]]]
+[let torso-rs04-rings [union [at-wl 1.0 [rs04-ring RING_ALL]] [at-wl -1.0 [rs04-ring RING_ALL]]]]
+
+[let torso-spine-bolts [fold-u #[
+  [at-wl  1.0 rs04-ring-screws] [at-wl  1.0 [rs04-plate-screws RING_ALL SHEET_T]]
+  [at-wl -1.0 rs04-ring-screws] [at-wl -1.0 [rs04-plate-screws RING_ALL SHEET_T]]]]]
 
 ; ---- 2. J1 RS03 shoulder actuators & folded canted shoulder cheeks ----
 ; J1 output sits flush at y = +-FLANK_Y (145.6), RS03 total stack = 56.6 mm (54.1 can + 2.5 boss)
