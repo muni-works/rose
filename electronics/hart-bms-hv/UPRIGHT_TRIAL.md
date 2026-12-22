@@ -52,7 +52,8 @@ Why: signal contacts open for 0.28 to 0.39 ms or longer switch the pack off for 
 - **Test it as it will be used:** contacts worn by the planned number of swaps, the pack's real weight on it, dust, moisture. A new plug on the bench proves little.
 - **Frame and latch carry the pack's weight, never the contacts.**
 - **At least two power contacts in parallel per pole,** spaced so that one jolt doesn't open both. Each has to carry the full current alone for as long as the other is open. The maker has to allow sharing. One that stays open goes unnoticed, so it's measured at every service (`battery/SERVICE.md`, step 3). nerv shows with multisim that a break of one alone does nothing.
-- **Open, audit: ignoring a signal break for 2 ms while the latch still says "closed".** By hand it isn't clean: with the latch broken, a pull at 1 m/s parts the power contacts 1.9 ms after the signals, at 2 m/s after 0.95. Until audit says otherwise it stays at 0.28 ms.
+- **It stays at 0.28 ms, also while the latch says "closed" (audit, 2026-12-22).** Waiting 2 ms would only be in time up to 0.9 m/s if somebody pulls by force with the latch broken; today's 0.5 ms are good up to about 3.8 m/s. And a stuck switch or contact stays hidden while the pack is in.
+- **So the real plug gets tested, latched, shaken and knocked, hot and worn,** with the longest break measured on every signal contact. Not clearly under 0.28 ms: the robot doesn't walk with that plug.
 
 **Wear and shaking**
 - 200 matings is Amphenol's figure for this family. What wears is the gold on both halves; after that the resistance rises and the contact gets warm. Everyday charging goes over its own socket, so only swaps count.

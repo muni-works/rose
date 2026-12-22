@@ -1375,15 +1375,15 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 | 60 mΩ | 840 A | our limit for any short test |
 | 50 mΩ | **about 1,010 A** | the warm limit our own trip is designed for; hot cells may be under typical |
 
-- **So a fuse for 1,000 A has about 22 % in hand at 775 A, and none at 50 mΩ.**
+- **nerv's fuse has to take 840 A, not 775,** because the rule below allows packs down to 60 mΩ. A fuse for 1,000 A then has **16 %** in hand (audit). At 50 mΩ it would have none.
 - **Rule (Coordinator, 2026-12-22): a pack under 60 mΩ, warm and full, isn't used on nerv.**
-  - **It's the fast resistance that counts:** the real part at 1 kHz, or the first millisecond of a pulse. Not the value after seconds (12.8 mΩ a cell, DC, on the sheet): that's about twice as high and makes a pack look safe. **The 775 A are based on the fast one,** the sheet's AC figure. The sheet doesn't name its frequency; 1 kHz is usual.
-  - Measured at the pack's plug, four-wire, output on, no load, full, the cells at 40 °C or more *(the temperature is hart's proposal)*. **The reading minus the tester's error has to be 60 mΩ or more.** The tester has to stand 50.4 V.
+  - **It's the fast resistance that counts:** the real part **at 1 kHz only.** The first millisecond of a pulse already has part of the slow one in it and makes a pack look safe (audit). Not the value after seconds (12.8 mΩ a cell, DC, on the sheet): that's about twice as high and makes a pack look safe. **The 775 A are based on the fast one,** the sheet's AC figure. The sheet doesn't name its frequency; 1 kHz is usual.
+  - Measured at the pack's plug, four-wire, output on, no load, full, the cells at 40 °C or more. **40 °C isn't the warmest case** (audit): one pack of each kind is also measured at 55 °C, where the program switches off, and the difference is added to the 60 mΩ. **The reading minus the tester's error has to be 60 mΩ or more.** The tester has to stand 50.4 V.
   - Every single pack, before its first use on nerv, and again after any change of cells.
   - **Never two packs in parallel on one nerv.**
   - nerv shows from the fuse's sheet that the 1,000 A hold for DC at 50.4 V with this circuit's inductance, 0.3 to 3 µH (estimated).
-- **The pack's own main fuse is now the MEGA 70 V, 100 A,** not the BF1: 24,000 A²s typical (sheet) instead of 42,500. By that it melts after about 40 ms at 775 A and 0.23 s at 320 A. nerv's fuse opens first only if its whole clearing I²t stays well under that. With our FETs failed closed it then has to break the full current alone.
-- **Our own trip, if it works** (195 to 207 A, only drawn, not on the board yet): open after about 8 µs and 730 A at worst with 0.3 µH and 50 mΩ, about 22 µs and 300 A with 3 µH and 65 mΩ. By hand, 2 µs for the gates assumed.
+- **The pack's own main fuse is now the MEGA 70 V, 100 A,** not the BF1: 24,000 A²s typical (sheet) instead of 42,500. By that it melts after about 40 ms at 775 A and 0.23 s at 320 A. The 24,000 are typical: nerv's fuse opens first only if its whole clearing I²t stays well under the MEGA's **lowest** melting value, which the sheet we have doesn't give. With our FETs failed closed it then has to break the full current alone.
+- **Our own trip, if it works** (195 to 207 A, only drawn, not on the board yet): open after about 8 µs and 730 A at worst with 0.3 µH and 50 mΩ, about 22 µs and 300 A with 3 µH and 65 mΩ. By hand, 2 µs for the gates assumed. With 3 µs for the gates and the slowest comparator about 10.5 µs and 830 A (audit).
 
 **Plug opens for a moment under load and closes again:**
 - **nerv's surge of 284 A (300 µs break, 28 A, 300 µF) can set off our own trip:** through its 4 µs filter about 200 to 220 A arrive if the surge dies away in 27 to 40 µs (90 mΩ and 300 µF), and it acts from 193 A. **The AFE's own trip can go too:** 150 to 170 A arrive behind its 15 µs filter, and it acts from 136 A. Then the pack stays off until the whole start-up test. 206 A only trips if it dies away slower than about 0.25 ms; 75 to 96 A don't. **To simulate with nerv's real curves.**
@@ -1395,32 +1395,35 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 | current | own trip, 193 to 207 A, 4 µs ± 6 % | AFE, 160 A ± 15 %, about 15 µs |
 |---|---|---|
 | up to 135 A | never | never (its slower steps: 80 A for 100 ms, 68 A for 0.4 s, 28 A for 5 s) |
-| 150 A | never | 30 µs or never |
-| 200 A | 12 µs or never | 14 to 39 µs |
-| 250 A | 5 to 7 µs | 9 to 20 µs |
-| 300 A | 3.5 to 4.6 µs | 7 to 14 µs |
-| 400 A | 2.2 to 2.8 µs | 5 to 9 µs |
-| 775 A | 0.9 to 1.2 µs | 2 to 4 µs |
+| 150 A | never | 27 µs or never |
+| 200 A | 9 µs or never | 11 to 39 µs |
+| 250 A | 2 to 7 µs | 7 to 20 µs |
+| 300 A | 0.7 to 4.6 µs | 5 to 14 µs |
+| 400 A | 0 to 2.8 µs | 2.5 to 9 µs |
+| 775 A | 0 to 1.2 µs | 0 to 4 µs |
+
+- Corrected after audit's reading: the first figure now counts the shunts' inductance, 2 nH each at most (Vishay). With it half of a fast edge goes straight through our own filter.
 
 **The pack's part of the shared table with nerv: lowest and highest trip for each duration** (all trips together, by hand). A constant current for that long. **Below the lowest nothing trips, above the highest it surely trips, in between it depends on the board.**
 
 | lasts | lowest | highest | which one is lowest |
 |---|---|---|---|
-| 2 µs | 530 A | not sure to trip | own trip |
-| 3 µs | 370 A | 630 A | own trip |
-| 5 µs | 260 A | 350 A | own trip |
-| 10 µs | 205 A | 235 A | own trip |
-| 20 µs | 168 A | 209 A | AFE short circuit |
-| 30 µs | 149 A | 207 A | AFE short circuit |
-| 50 µs | 139 A | 205 A | AFE short circuit |
+| 2 µs | 255 A | not sure to trip | own trip |
+| 3 µs | 235 A | 630 A | own trip |
+| 5 µs | 215 A | 350 A | own trip |
+| 10 µs | 199 A | 235 A | own trip |
+| 20 µs | 162 A | 209 A | AFE short circuit |
+| 30 µs | 147 A | 207 A | AFE short circuit |
+| 50 µs | 138 A | 205 A | AFE short circuit |
 | **0.1 to about 90 ms** | **136 A** | 185 A | AFE short circuit |
-| 0.1 s | 71 A | 89 A | AFE, 80 A step |
-| 0.4 s | 59 A | 77 A | AFE, 68 A step |
+| 0.1 s | 71 A | 185 A, 89 from about 0.11 s on | AFE, 80 A step |
+| 0.4 s | 59 A | 89 A, 77 from about 0.45 s on | AFE, 68 A step |
 | 1 s | 42 A | 77 A | overload stop |
 | 2 s | 35 A | 77 A | overload stop |
 | 3 s | 33 A | 60 A | overload stop |
-| 5 to 6 s | 27 A | 42 A at 5 s, 29 A from 6.1 s on | AFE, 28 A step |
+| 5 to 6 s | 27 A | 45 A at 5 s, 29 A from 6.1 s on | AFE, 28 A step |
 
+- **Corrected after audit's reading (2026-12-22):** the lowest values up to 50 µs count the shunts' inductance (2 nH each at most) and no longer the comparator's delay. They're for a current that jumps at once; real leads are slower, so multisim's curves count in the end. The AFE's times of 99 and 425 ms are nominal, TI gives no tolerance.
 - Up to 90 ms from 28 A before, from 1 s on from 26 A before (lowest) or 0 (highest). The own trip and the overload stop are only drawn; the AFE's settings are planned. Filter tolerance of the AFE ± 10 % and its delay of up to 15 µs are assumed, TI gives no maximum.
 - **It's also the pack's limit for a sit or a stumble:** the averages count, so several peaks add up.
 - **Coming back by itself:** never, for any of them. Own trip and overload stop latch in hardware, for the AFE's trips that's firmware that doesn't exist yet.
@@ -1428,7 +1431,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 **Order wanted (Coordinator, 2026-12-22):** 1. neither trips on walking, a stumble or a bounce of the plug; 2. a short behind a port switches off only that port; 3. with a dead short on the bus either may open first, both within their limits, neither comes back by itself. The surge gets smaller first; our trip goes up only as a last choice.
 
 - **Aim before that (Coordinator):** nothing trips on a stumble or a bounce of the plug, and in a real short nerv's breaker comes first. Better to make the surge smaller than to move our trip up.
-- **For a surge: peaks up to 130 A trip neither, however long they last under 100 ms, if they stay under 80 A after that.** Higher ones depend on how fast they die away.
+- **For a surge: peaks up to 130 A trip neither, however long they last under 100 ms, if they stay under 70 A after that.** Higher ones depend on how fast they die away.
 - **A dead short right on nerv's bus trips ours as well,** in a few µs. There no order is possible with these times.
 
 ### Off stays off
@@ -1452,10 +1455,10 @@ Coordinator and audit, 2026-12-22. From the drawing, the settings and TI's manua
 **So:**
 1. **Every AFE trip that opens discharge sets our own latch.** The processor sees `AFE_ALERT`, sends `DSG_PDSG_OFF()`, then `LOW_TEST` or `UNP_TEST` high until `TRIP_SENSE_N` is low.
 2. **`Protections:Recovery:Time` and `SCD:Recovery Time` to 255 s,** the most the AFE takes. With the processor hung, the heartbeat sets the latch after 24 s at most, 40 with every allowance (audit), long before. This is what makes it independent of the program. The first one also delays coming back after charging and temperature faults, from 3 to 255 s: fine, our own rule waits 5 minutes there anyway.
-3. **`SCDL` on, latch limit 1.** `SCDL_CURR_RECOV` and load detection off, `Counter Dec Delay` 255 s. To check: whether the counter running down lets it go by itself.
+3. **`SCDL` on, latch limit 1.** `SCDL_CURR_RECOV` and load detection off, `Counter Dec Delay` 255 s. To check on the bench: whether the counter running down lets it go by itself. By TI's table 5-14 it doesn't, the text isn't clear. Not critical, because 255 s are longer than the heartbeat.
 4. All read back before every start. Anything different: FETs stay off.
-5. **After an AFE reset: FETs off, treated as a trip.** The factory setting does that: `Mfg Status Init` 0x0040, so `FET_EN` is 0 and no FET goes on without a test command.
-6. **One way remains that no time stops: the AFE's body diode protection.** With discharge off, the charge FETs on and enough charging current it switches discharge on by itself, for as long as that current flows (SLUUBY2B, end of 5.2.3.1). Only our own latch holds against it. nerv's input diode blocks such a current today.
+5. **After an AFE reset: FETs off, treated as a trip.** The factory setting does that: `Mfg Status Init` 0x0040, so `FET_EN` is 0 and no FET goes on without a test command. Body diode protection works in that state too, but it needs one FET already on, and both are off (audit).
+6. **One way remains that no time stops: the AFE's body diode protection.** With discharge off, the charge FETs on and enough charging current it switches discharge on by itself, for as long as that current flows (SLUUBY2B, end of 5.2.3.1). Only our own latch holds against it. After a short circuit it can't happen as long as the charge FETs open too: `SCD` in `CHG FET Protections A` (bit 7, on at the factory, 0x98) stays on and is read back. After overcurrent and undervoltage they stay on, so there it takes a charging current from outside. For that nerv's input diode has to have failed: a second fault, not impossible (audit).
 7. **Bench, before anyone is near:** each trip once under load, with the processor running and once stopped. The output must not come back within 5 minutes. If 1 or 2 doesn't work there, it needs hardware.
 
 ## Backup overvoltage latch
