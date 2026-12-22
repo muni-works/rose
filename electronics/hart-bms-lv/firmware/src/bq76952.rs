@@ -6,6 +6,7 @@
 use crate::board::PackProfile;
 use crate::hal::{BusError, I2cBus};
 use crate::hdq::crc8_smbus;
+use crate::heat_latch::StopReason;
 use crate::FaultFlags;
 
 /// 7-bit I2C address of `BQ7695202PFBR`.
@@ -127,6 +128,8 @@ pub struct AfeReading {
     pub die_dc: i16,
     /// Decoded `Safety Status A/B/C` bitmask.
     pub faults: FaultFlags,
+    /// The heat or sensor cut-off the chip is in now, if any.
+    pub heat_stop: Option<StopReason>,
 }
 
 /// Stateful driver handle for `BQ7695202`.
@@ -256,9 +259,9 @@ impl Bq76952 {
         Ok(())
     }
 
-    /// Write every setting, read each one back, and only then allow the FETs to turn on.
+    /// Write every setting, read each one back, and only then allow the FETs to turn on, if `allow_fets`.
     /// On any error the FETs stay off.
-    pub fn configure<B: I2cBus>(&self, bus: &mut B, profile: &PackProfile) -> Result<(), BusError> {
+    pub fn configure<B: I2cBus>(&self, bus: &mut B, profile: &PackProfile, allow_fets: bool) -> Result<(), BusError> {
         self.send_subcmd(bus, subcmd::ALL_FETS_OFF)?;
         self.send_subcmd(bus, subcmd::SET_CFGUPDATE)?;
         self.wait_cfgupdate(bus, true)?;
@@ -275,7 +278,12 @@ impl Bq76952 {
                 return Err(BusError::InvalidResponse);
             }
         }
-        self.send_subcmd(bus, subcmd::ALL_FETS_ON)
+        self.block_fets(bus, !allow_fets)
+    }
+
+    /// Hold every FET off whatever the chip's own protections say, or hand them back to it.
+    pub fn block_fets<B: I2cBus>(&self, bus: &mut B, off: bool) -> Result<(), BusError> {
+        self.send_subcmd(bus, if off { subcmd::ALL_FETS_OFF } else { subcmd::ALL_FETS_ON })
     }
 
     fn fets_enabled<B: I2cBus>(&self, bus: &mut B) -> Result<bool, BusError> {
@@ -329,8 +337,16 @@ impl Bq76952 {
             temp_dc,
             die_dc,
             faults,
+            heat_stop: decode_heat_stop(sb),
         })
     }
+}
+
+/// Which cut-off in `Safety Status B` (`0x05`) opened the discharge FET.
+fn decode_heat_stop(sb: u8) -> Option<StopReason> {
+    [(5, StopReason::CellsHot), (7, StopReason::FetsHot), (6, StopReason::ChipHot), (1, StopReason::CellSensor)]
+        .into_iter()
+        .find_map(|(bit, r)| (sb & (1 << bit) != 0).then_some(r))
 }
 
 /// Map `BQ76952` `Safety Status A` (`0x03`), `B` (`0x05`) and `C` (`0x07`) bits into `FaultFlags`.

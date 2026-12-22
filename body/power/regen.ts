@@ -10,7 +10,7 @@ const J = ['Hip_Pitch', 'Hip_Roll', 'Hip_Yaw', 'Knee_Pitch', 'Ankle_Pitch', 'Ank
 type R = { kg: number, m: number, mot: Mot[], ank: Mot, L: number, squat: number, arm: Mot[], w: number, Ileg: number, Iarm: number }
 const ROB: Record<string, R> = {
   // L thigh = shin, m. w limb speed in a hard stop, rad/s. I about hip / shoulder, limb straight, kg m2 (estimates)
-  mini: { kg: 23, m: 1.06, mot: ['RS06', 'RS06', 'RS02', 'RS06'], ank: 'RS00', L: .19, squat: .15, arm: ['RS02', 'RS02', 'RS02'], w: 7.6, Ileg: .5, Iarm: .3 },
+  mini: { kg: 24.5, m: 1.06, mot: ['RS06', 'RS06', 'RS02', 'RS06'], ank: 'RS00', L: .19, squat: .15, arm: ['RS02', 'RS02', 'RS02'], w: 7.6, Ileg: .5, Iarm: .3 },
   full: { kg: 45, m: 1.7, mot: ['RS04', 'RS04', 'RS04', 'RS04'], ank: 'RS02', L: .322, squat: .30, arm: ['RS04', 'RS04', 'RS04'], w: 6, Ileg: 2.5, Iarm: 1.4 },
 }
 const best = (m: Mot, w: number) => { const t = Math.min(M[m].pk, w / (2 * M[m].k)); return { t, p: t * w - M[m].k * t * t } }
@@ -53,6 +53,10 @@ for (const [n, r] of Object.entries(ROB)) {
   const leg = Math.max(bp.p / 2, legStop), all = 2 * leg + 2 * arm + waist
   console.log(`limb stop at ${r.w} rad/s: ${limb.toFixed(0)} J kinetic, braking time constant ${(2 * M[r.mot[0]].k * r.Ileg).toFixed(2)} s (leg, one joint)`)
   console.log(`PER LIMB peak: leg ${leg.toFixed(0)} W (fall ${(bp.p / 2).toFixed(0)}, stop ${legStop.toFixed(0)}), arm ${arm.toFixed(0)} W, waist ${waist.toFixed(0)} W | ALL ${all.toFixed(0)} W | energy: fall ${lie.toFixed(0)} + limbs ${limb.toFixed(0)} = ${(lie + limb).toFixed(0)} J`)
+  // every leg, arm and waist motor braking at once, each at the torque that returns most; cold = 0 C winding, 10 % less resistance
+  const every = (w: number, c: number, ms: Mot[]) => ms.reduce((q, m) => { const K = M[m].k * c, t = Math.min(M[m].pk, w / (2 * K)); return q + t * w - K * t * t }, 0)
+  const legs = [...r.mot, r.ank, r.ank, ...r.mot, r.ank, r.ank], arms = [...r.arm, ...r.arm], wst: Mot[] = n === 'full' ? ['RS04', 'RS04', 'RS04'] : ['RS02'], fast = n === 'full' ? 10 : 13
+  for (const c of [1, .9]) console.log(`every joint, ${c === 1 ? 'warm' : 'cold'}: at ${r.w} rad/s ${every(r.w, c, [...legs, ...arms, ...wst]).toFixed(0)} W, at ${fast} rad/s ${every(fast, c, [...legs, ...arms, ...wst]).toFixed(0)} W; both arms at ${fast} rad/s + crouch ${(every(fast, c, arms) + bp.p / c).toFixed(0)} W`)
   const nl = { RS00: 33, RS02: 42.9, RS06: 50.3, RS04: 20.9 } // no-load, manuals
   console.log(`no-load speed, one motor: ${[...new Set([...r.mot, ...r.arm, r.ank])].map(m => m + ' ' + best(m, nl[m]).p.toFixed(0) + ' W').join(', ')}`)
 }

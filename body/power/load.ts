@@ -9,7 +9,7 @@ type Mot = keyof typeof M
 const J = ['Hip_Pitch', 'Hip_Roll', 'Hip_Yaw', 'Knee_Pitch', 'Ankle_Pitch', 'Ankle_Roll']
 type R = { kg: number, m: number, mot: Mot[], ank: Mot, L: number, squat: number, step: number, elec: number, other: number, swing: number }
 const ROB: Record<string, R> = { // elec: computers + idle motors; other: arms + waist holding posture; swing: lifting the free leg. W, guesses
-  mini: { kg: 23, m: 1.06, mot: ['RS06', 'RS06', 'RS02', 'RS06'], ank: 'RS00', L: .19, squat: .15, step: .10, elec: 60, other: 60, swing: 20 },
+  mini: { kg: 24.5, m: 1.06, mot: ['RS06', 'RS06', 'RS02', 'RS06'], ank: 'RS00', L: .19, squat: .15, step: .10, elec: 60, other: 60, swing: 20 },
   full: { kg: 45, m: 1.7, mot: ['RS04', 'RS04', 'RS04', 'RS04'], ank: 'RS02', L: .322, squat: .30, step: .17, elec: 80, other: 180, swing: 60 } }
 const clip = (x: number, m: number) => Math.max(-m, Math.min(m, x))
 const mech = (p: number) => p > 0 ? p / ETA : p * ETA

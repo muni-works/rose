@@ -12,6 +12,7 @@ pub mod bq76952;
 pub mod controller;
 pub mod hal;
 pub mod hdq;
+pub mod heat_latch;
 pub mod recorder;
 pub mod rint;
 pub mod ui;
@@ -38,7 +39,8 @@ impl FaultFlags {
     pub const HOT: Self = Self(1 << 10);
     /// Warning: a temperature sensor is missing or shorted. If it's the cells' sensor, the pack switches off.
     pub const TEMP_SENSOR: Self = Self(1 << 11);
-    /// Switched off: cells or FETs too hot to discharge. `OTP` only means too hot to charge.
+    /// Switched off by heat or a broken sensor, and still off until a person presses the button.
+    /// `OTP` only means too hot to charge.
     pub const OTD: Self = Self(1 << 12);
 
     #[inline]

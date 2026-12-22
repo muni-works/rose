@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 const k = (o: number, kt: number) => 1.5 * o / kt ** 2 * 1.3
 const J = ['Ankle_Pitch', 'Ankle_Roll'], pct = (a: number[], q: number) => a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(q * a.length))]
 const F = process.argv.slice(2).map(f => { const L = readFileSync(f, 'utf8').trim().split('\n'), c = L[1].replace(/^# /, '').split('\t'); return L.slice(2).filter(l => !l.startsWith('#')).map(l => { const v = l.split('\t').map(Number); return Object.fromEntries(c.map((x, i) => [x, v[i]])) as Record<string, number> }).filter(x => x.vx !== 0 || x.wz !== 0) }).filter(w => w.length > 99)
-for (const [n, kg, h] of [['mini', 23, 1.06], ['full', 45, 1.7]] as [string, number, number][]) {
+for (const [n, kg, h] of [['mini', 24.5, 1.06], ['full', 45, 1.7]] as [string, number, number][]) {
   const s = kg * h / (19.67 * .95), sw = Math.sqrt(.95 / h); const pit: number[] = [], rol: number[] = [], mt: number[] = [], sp: number[] = []; let rms = 0
   for (const w of F) for (const S of ['Left', 'Right']) { let q = 0; for (const x of w) { const p = x[`tau_${S}_Ankle_Pitch`] * s, r = x[`tau_${S}_Ankle_Roll`] * s, a = (p + r) / 2, b = (p - r) / 2, dp = x[`dq_${S}_Ankle_Pitch`] * sw, dr = x[`dq_${S}_Ankle_Roll`] * sw
     pit.push(Math.abs(p)); rol.push(Math.abs(r)); mt.push(Math.abs(a), Math.abs(b)); sp.push(Math.abs(dp + dr), Math.abs(dp - dr)); q += (a * a + b * b) / 2 } rms = Math.max(rms, Math.sqrt(q / w.length)) }
