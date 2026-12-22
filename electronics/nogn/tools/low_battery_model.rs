@@ -1,0 +1,102 @@
+//! When does the head start its clean shutdown on the pack alone? The rule from SAFETY_LATCH.md against warm, cold, aged and wrongly measured packs.
+//! Run: rustc -O -o /tmp/low_battery_model tools/low_battery_model.rs && /tmp/low_battery_model
+//! Cell resistance: hart, 2026-12-22 (new: read off Molicel's curves; aged: x1.5, a guess). Rest-voltage curve: a typical NCA cell, a guess.
+
+const CUT: f64 = 2.985; // V, any cell, for 1 s (hart's pack)
+const STEP_W: f64 = 41.7; // worst case, 15 W mode
+const I_STEP: f64 = STEP_W / (3.0 * CUT); // 4.66 A
+const RESERVE: f64 = 0.10; // V per cell on top of the cut after a step
+const CAP_AH: f64 = 2.7;
+const STOP_S: f64 = 80.0; // sit, shut down, spare
+const MIN_UPDATES: u32 = 8; // hart's average starts at 15 mOhm and moves 1/4 per measurement
+const R_WARM: f64 = 0.045;
+const R_FALLBACK: f64 = (3.6 - CUT - RESERVE) / I_STEP; // gives 3.6 V per cell at rest
+const DT: f64 = 0.1;
+
+fn lerp(t: &[(f64, f64)], x: f64) -> f64 {
+    if x <= t[0].0 { return t[0].1 }
+    for w in t.windows(2) { if x <= w[1].0 { return w[0].1 + (w[1].1 - w[0].1) * (x - w[0].0) / (w[1].0 - w[0].0) } }
+    t[t.len() - 1].1
+}
+fn aged(temp: f64) -> f64 { lerp(&[(-20.0, 0.190), (0.0, 0.090), (23.0, R_WARM)], temp) }
+/// Rest voltage against charge left. Typical shape, not measured.
+fn rest(soc: f64) -> f64 { lerp(&[(0.0, 2.6), (0.02, 2.9), (0.05, 3.1), (0.10, 3.28), (0.20, 3.45), (0.30, 3.55), (0.40, 3.62), (0.60, 3.80), (0.80, 4.0), (1.0, 4.18)], soc) }
+fn soc_at(v: f64) -> f64 { let (mut a, mut b) = (0.0, 1.0); for _ in 0..50 { let m = (a + b) / 2.0; if rest(m) < v { a = m } else { b = m } } b }
+
+/// What the pack's frame says. None: missing, stale or failed its check.
+#[derive(Clone, Copy)]
+struct Frame { v: [f64; 3], i: f64, r: [f64; 3], updates: u32, temp: Option<f64> }
+
+/// Resistance the rule uses for one cell.
+fn r_used(f: &Frame, k: usize) -> f64 {
+    let cold = match f.temp { Some(t) if t < 5.0 => 1.33 * aged(t), _ => 0.0 };
+    match f.temp {
+        Some(t) if f.updates >= MIN_UPDATES && (0.010..0.249).contains(&f.r[k]) => f.r[k].max(aged(t)).max(cold),
+        _ => R_FALLBACK.max(cold),
+    }
+}
+/// Limit for one cell at rest.
+fn limit(f: &Frame, k: usize) -> f64 { CUT + RESERVE + I_STEP * r_used(f, k) }
+/// Stop if any cell, corrected for current, is at its limit. A step of the rest of I_STEP must still fit.
+fn stop(f: &Frame) -> bool { (0..3).any(|k| f.v[k] < CUT + RESERVE + (I_STEP - f.i).max(0.0) * r_used(f, k)) }
+
+struct Pack { soc: f64, r: [f64; 3], temp: f64 }
+impl Pack {
+    fn amps(&self, w: f64) -> f64 { let mut i = w / 10.0; for _ in 0..30 { let v: f64 = self.r.iter().map(|r| rest(self.soc) - i * r).sum(); i = w / v.max(5.0) } i }
+}
+/// Hart's average after n measurements.
+fn averaged(r: f64, n: u32) -> f64 { r - (r - 0.015) * 0.75f64.powi(n as i32) }
+
+struct Out { tripped: bool, rest_at_stop: f64, soc: f64, min_v: f64 }
+/// Discharge at `w` until the rule fires, then a worst-case step, 80 s at `stop_w`, and a second step at the end.
+fn run(mut p: Pack, w: f64, stop_w: f64, shown: impl Fn(&Pack) -> (Option<[f64; 3]>, u32, Option<f64>)) -> Out {
+    let (mut t_stop, mut low, mut min_v, mut at) = (-1.0, 0.0, 9.9f64, (0.0, 0.0));
+    loop {
+        let load = if t_stop < 0.0 { w } else if t_stop < 2.0 || t_stop > STOP_S - 2.0 { STEP_W } else { stop_w };
+        let i = p.amps(load); let v = [0, 1, 2].map(|k| rest(p.soc) - i * p.r[k]);
+        let m = v.iter().cloned().fold(9.9, f64::min); min_v = min_v.min(m);
+        low = if m < CUT { low + DT } else { 0.0 };
+        if low >= 1.0 { return Out { tripped: true, rest_at_stop: at.0, soc: at.1, min_v } }
+        if t_stop < 0.0 {
+            let (r, updates, temp) = shown(&p);
+            let f = Frame { v, i, r: r.unwrap_or([0.0; 3]), updates: if r.is_some() { updates } else { 0 }, temp };
+            if stop(&f) { t_stop = 0.0; at = (rest(p.soc), p.soc); }
+        } else { t_stop += DT; if t_stop >= STOP_S { return Out { tripped: false, rest_at_stop: at.0, soc: at.1, min_v } } }
+        p.soc -= i * DT / 3600.0 / CAP_AH; if p.soc <= 0.0 { return Out { tripped: true, rest_at_stop: at.0, soc: at.1, min_v } }
+    }
+}
+
+fn main() {
+    let mut fails = 0;
+    let true_r = |p: &Pack| (Some(p.r), 20, Some(p.temp));
+    let full = |r: [f64; 3], temp: f64| Pack { soc: 1.0, r, temp };
+    println!("I_STEP {:.2} A, fallback {:.0} mOhm", I_STEP, R_FALLBACK * 1000.0);
+    let mut show = |n: &str, o: Out, want_ok: bool| { let good = o.tripped != want_ok; if !good { fails += 1 }
+        println!("{} {:<66} stops at {:.2} V per cell, {:>2.0} % left, lowest cell {:.2} V{}", if good { "ok  " } else { "FAIL" }, n, o.rest_at_stop, o.soc * 100.0, o.min_v, if o.tripped { "  PACK CUTS OFF" } else { "" }) };
+    for (wn, w) in [("20 W", 20.0), ("30 W", 30.0), ("10 W", 10.0)] {
+        show(&format!("{wn}, new, warm"), run(full([0.030; 3], 23.0), w, 30.0, true_r), true);
+        show(&format!("{wn}, aged, warm"), run(full([0.045; 3], 23.0), w, 30.0, true_r), true);
+        show(&format!("{wn}, aged, warm, one weak cell 90 mOhm"), run(full([0.045, 0.045, 0.090], 23.0), w, 30.0, true_r), true);
+        show(&format!("{wn}, aged, 0 C, 90 mOhm"), run(full([0.090; 3], 0.0), w, 30.0, true_r), true);
+        show(&format!("{wn}, aged, 0 C, first minutes, 120 mOhm"), run(full([0.120; 3], 0.0), w, 30.0, true_r), true);
+        show(&format!("{wn}, aged, -10 C, 187 mOhm"), run(full([0.187; 3], -10.0), w, 30.0, true_r), true);
+    }
+    let s = 20.0;
+    show("no frame values, aged, warm", run(full([0.045; 3], 23.0), s, 30.0, |_| (None, 0, None)), true);
+    show("no frame values, aged, 0 C, 90 mOhm", run(full([0.090; 3], 0.0), s, 30.0, |_| (None, 0, None)), true);
+    show("not measured yet, 0 C, 120 mOhm", run(full([0.120; 3], 0.0), s, 30.0, |p| (Some([0.015; 3]), 0, Some(p.temp))), true);
+    show("temperature missing, 0 C, 90 mOhm", run(full([0.090; 3], 0.0), s, 30.0, |p| (Some(p.r), 20, None)), true);
+    show("resistance reads 15 mOhm, really 45, warm", run(full([0.045; 3], 23.0), s, 30.0, |p| (Some([0.015; 3]), 20, Some(p.temp))), true);
+    show("resistance reads 15 mOhm, really 120, 0 C", run(full([0.120; 3], 0.0), s, 30.0, |p| (Some([0.015; 3]), 20, Some(p.temp))), true);
+    show("resistance reads double", run(full([0.045; 3], 23.0), s, 30.0, |p| (Some([0.090; 3]), 20, Some(p.temp))), true);
+    show("resistance reads 250 (hart's upper clamp), refused", run(full([0.045; 3], 23.0), s, 30.0, |p| (Some([0.250; 3]), 20, Some(p.temp))), true);
+    show("one measurement only, weak pack 90 mOhm, warm", run(full([0.090; 3], 23.0), s, 30.0, |p| (Some(p.r.map(|r| averaged(r, 1))), 1, Some(p.temp))), true);
+    show("8 measurements, weak pack 90 mOhm, warm", run(full([0.090; 3], 23.0), s, 30.0, |p| (Some(p.r.map(|r| averaged(r, 8))), 8, Some(p.temp))), true);
+    println!("known limits, expected to fail:");
+    show("weak pack 90 mOhm, warm, reads 15 with a high count", run(full([0.090; 3], 23.0), s, 30.0, |p| (Some([0.015; 3]), 20, Some(p.temp))), false);
+    show("temperature reads 23 C, really 0 C, resistance reads 15, really 120", run(full([0.120; 3], 0.0), s, 30.0, |_| (Some([0.015; 3]), 20, Some(23.0))), false);
+    println!("limit at rest, lowest cell: warm aged {:.2}, 0 C {:.2}, -10 C {:.2}, unknown 3.60 V; 3.30 V is {:.0} % left, 3.60 V {:.0} %",
+        CUT + RESERVE + I_STEP * R_WARM, limit(&Frame { v: [0.0; 3], i: 0.0, r: [0.09; 3], updates: 9, temp: Some(0.0) }, 0),
+        limit(&Frame { v: [0.0; 3], i: 0.0, r: [0.14; 3], updates: 9, temp: Some(-10.0) }, 0), soc_at(3.30) * 100.0, soc_at(3.6) * 100.0);
+    println!("\n{fails} unexpected"); std::process::exit((fails > 0) as i32);
+}

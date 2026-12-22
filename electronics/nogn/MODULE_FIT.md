@@ -89,7 +89,7 @@ Whole-head load, steady voltage after a step **[C]**. The resistance covers the 
 | 10.2 V | 9.3 V | 8.9 V | 8.0 V |
 | 10.8 V | 9.9 V | 9.6 V | 8.8 V |
 
-- **An empty, cold, aged pack can't run 40 W.** Bold values are under the 8 V limit. hart's figures, worked out by hand: 65 mΩ new at 25 °C, 87 mΩ aged and warm, 210 mΩ cold and aged. The cold figure is a guess.
+- **An empty, cold, aged pack can't run 40 W.** Bold values are under the 8 V limit. hart's figures for the whole P28A pack: 117 mΩ new, 162 mΩ aged and warm, about 390 mΩ aged at 0 °C in the first minutes. The aged figures are a guess.
 - **40 W only above 10.8 V at rest, and only as a short burst** (coordinator).
 
 **34 W on the same pack:**
@@ -104,19 +104,31 @@ Whole-head load, steady voltage after a step **[C]**. The resistance covers the 
 
 ### When the pack runs low
 
-**Start the clean shutdown at 10.8 V at rest (3.6 V per cell).** hart uses the same number. The mini runs in 15 W mode on the pack.
+**The rule, for each cell, from the pack's HDQ frame:** start the clean shutdown when
 
-An aged P28A pack: 45 mΩ per cell warm, times 2.4 when cold (guess, the ratio of hart's P50B figures), plus 27 mΩ in the pack and 15 mΩ on this board. hart's pack switches off below 2.985 V in any cell for 1 s. Lowest resting voltage that stays above that **[C]**:
+`cell voltage < 3.085 V + (4.66 A − pack current) × resistance`
 
-| Head load | Warm | Cold |
+- 3.085 V is hart's cut (2.985 V in any cell for 1 s) plus 0.1 V per cell in reserve. 4.66 A is the worst step in 15 W mode, 42 W. If the current is already higher, the second part is zero.
+- **Resistance** is the highest of: the pack's own measurement, the aged-cell figure for the reported temperature (45 mΩ at 23 °C, 90 mΩ at 0 °C, 190 mΩ at −20 °C), and below 5 °C a third more, because the first minutes are worse. So a reading that is too low can't bring the limit under the aged-cell case.
+- **Anything missing, invalid or not measured enough: 111 mΩ.** That is 3.6 V per cell at rest, **10.8 V for the pack**. Below 5 °C the cold figure applies if it's higher.
+- Valid means: checksum right, reading 10 to 249 mΩ, temperature present, and **at least 8 measurements**. hart's average starts at 15 mΩ and moves a quarter of the way each time, so after one measurement a real 120 mΩ reads as 41 mΩ.
+- hart's cut at 2.985 V stays the last line and doesn't depend on any of this.
+
+What it gives **[C]**, from `tools/low_battery_model.rs` (28 cases). The charge left uses a typical discharge curve, a guess:
+
+| Pack | Stops at, per cell at rest | Charge left |
 |---|---|---|
-| 30 W, realistic | 9.4 V | 10.1 V |
-| 42 W, worst case | 9.6 V | **10.5 V** |
+| Aged, warm | 3.29 V (9.9 V pack) | about 11 % |
+| One weak cell, 90 mΩ, warm | 3.50 V | about 25 % |
+| Nothing known | 3.60 V (10.8 V pack), or a little lower if the pack is better than assumed | 22 to 37 % |
+| Aged, 0 °C, first minutes | 3.64 V | about 43 % |
+| Aged, −10 °C | 3.96 V | about 76 % |
 
-- The pack's own cut comes first. The rail is still at 8.7 V then, above the module's 8.0 V and the module switch, which opens at about 6.8 V.
-- From 10.5 to 10.8 V is the reserve **[E]**. 80 s to sit and shut down uses 68 to 93 mAh, 2.5 to 3.4 % of 2,700 mAh. The rest covers uneven cells and measuring error.
-- "At rest" means corrected for current: measured voltage plus current times the pack's resistance, never the plain voltage under load.
-- **The price:** a warm pack stops with a good part of its charge left, perhaps a third (guess, no discharge curve checked). Once hart has measured the cold resistance, the number can come down.
+Each run ends with a 42 W step, 80 s at 30 W and a second step. The lowest cell stays at 3.01 V or more.
+
+**It fails in two cases:** a weak pack that reports a low resistance with a high count, and temperature and resistance both reading wrong at 0 °C. Then the pack cuts off without a clean shutdown.
+
+**Restart: 0.3 V above whatever limit applied.** The latch can't calculate that, so it has a fixed 10.2 V, 0.3 V above the lowest limit. The software checks the rest at start, before neck and body are enabled: under its own limit plus 0.3 V it reports and shuts down cleanly, and the latch then stays off until a supply returns. So it can't flip on and off.
 
 **Modes allowed on the pack alone [C],** within hart's 5 A:
 
@@ -126,7 +138,7 @@ An aged P28A pack: 45 mΩ per cell warm, times 2.4 when cold (guess, the ratio o
 | 25 W, not used on the mini | from 9.1 V at rest | from 10.2 V |
 | 15 W | from 9.0 V | from 9.5 V |
 
-These limits come from the 8 V rail and 5 A alone. The 10.8 V above is stricter and wins.
+These limits come from the 8 V rail and 5 A alone. The shutdown rule above is stricter and wins.
 
 - **Below 10 °C at the cells: 15 W only,** until hart has measured their cold resistance.
 - skul finds 25 W too hot for the mini in a 35 °C room, so that row is about the pack only.
@@ -136,7 +148,7 @@ These limits come from the 8 V rail and 5 A alone. The 10.8 V above is stricter 
 
 1. **The mode follows the pack before the load does.** Software knows the pack's resting voltage and measures its resistance. It allows a mode only if the rail would stay above 8.0 V and the current within hart's limit. At 300 mΩ, 34 W would need 9.9 V at rest for the voltage alone.
 2. **A comparator on the rail, at about 8.6 V,** interrupts the module, which drops to 15 W at once. It catches what the estimate misses. The design guide shows no hardware throttle pin, so this last step is software.
-3. **No restart loop:** after a low-voltage switch-off the head must need a clearly higher voltage to start again, 11.1 V at rest, or 48 V. `U23` alone can't do that, because its hysteresis is 5 %. This goes into the latch circuit.
+3. **No restart loop:** after a low-voltage switch-off the head must need a clearly higher voltage to start again: 0.3 V above the limit, see "When the pack runs low", or 48 V. `U23` alone can't do that, because its hysteresis is 5 %. This goes into the latch circuit.
 
 ### Heat without `U5`
 

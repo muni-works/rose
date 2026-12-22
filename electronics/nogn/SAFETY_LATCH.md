@@ -24,7 +24,7 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 | Shutdown request | `SHUTDOWN_REQ*` low while the module's supply is good | the 48 V or pack rule is met |
 | Too hot, level 2 | sensor above 60 °C | the same, and the sensor is below the restart level |
 | Fan | no speed signal for 45 s while the module is on | the same |
-| Empty pack | `VSYS_OR` below 7.1 V (`U23`) with no 48 V | the same, and `VSYS_OR` is above 11.1 V at rest |
+| Empty pack | `VSYS_OR` below 7.1 V (`U23`) with no 48 V | the same, and `VSYS_OR` is above 10.2 V. The software then applies its own, higher limit |
 
 **No supply at all, for longer than the memory lasts:** with both 48 V and the pack gone, the latch forgets after about 18 s (calculated, not measured), and the head starts fresh when a supply returns. **This is also how a person clears it: unplug everything, wait a minute, plug in again.** It clears the count of hardware cuts and report mode too. It can't start a hot head, because the temperature sensor is checked at every start. A gap between 1 and 18 s counts as a normal return of the supply and clears nothing else.
 

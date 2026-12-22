@@ -25,7 +25,7 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 7 | 48 V switch FET temperature at 40 W, 35 °C room | 94 °C at worst | under 100 °C |
 | 8 | Module: power-on to first report sent and saved | not known | under 40 s, worst of 20 starts, fan unplugged |
 | 9 | Module: clean shutdown | not known | under 20 s, worst of 20 runs |
-| 10 | Aged pack at 10.8 V at rest, cold and warm, 15 W mode, load step to 42 W, then sit and clean shutdown | cells stay over 2.985 V | no reset, no pack trip, shutdown completes |
+| 10 | Aged pack at its calculated limit, cold and warm, 15 W mode, load step to 42 W, then sit and clean shutdown | cells stay over 2.985 V | no reset, no pack trip, shutdown completes |
 | 11 | ESTOP detector: last edge to stop | 37 to 90 ms, the 37 is a guess | under 100 ms on 5 boards, over 25 ms |
 | 12 | ESTOP detector: output while the board powers up and down | no pulse | no pulse in 50 cycles, or shorter than nerv's 150 ms |
 | 13 | Temperature cut | 58.7 to 61.3 °C, restart at about 50 °C | inside that range; open and shorted sensor both cut |
