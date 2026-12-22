@@ -26,7 +26,15 @@
 4. **The pull is measured** and goes into the brace's test: twice that force, at least 100 N.
 5. **The pack doesn't drop:** its weight is held until both hands have it.
 
-**What that means for the sketch:** the chest's top is at z 350, so the handle's upper edge is at about z 150 or lower. The pack's face runs from z 90 to 212. The planned loop is 90 mm wide, one hand. So a second grip beside or below it is needed. The bolts and the switch stay near the top, so the handle needs a link up to them. Not drawn. The shape goes to Cam.
+**What that means for the shape (with hart, on paper):**
+- **The handle's strip is z 106 to 150, 44 mm high.** The chest's top is at z 350, so 150 is the upper limit. Below 106 is the lower gas opening (z 90 to 106). Neither handle nor hand may be in front of it.
+- **Bolts and switch stay near the top.** A rod of 60 mm or more links them to the handle, without play and not through a gas opening. The switch still opens at least 100 ms before the contacts part.
+- **The pack is 95 mm wide, so only one hand fits at first.** Idea from hart: a stop in the rail after a few centimetres that also carries the pack. One hand pulls up to there, then the other takes a marked grip on the underside, and both lift it over the stop. **Open:** whether audit accepts that as a place for both hands, and that this grip stays clear of the lower gas opening.
+- **Seals only get pressed, they never slide.** Both sit on faces that meet at the very end of the travel. So they don't add rubbing, and pressed foam pushes the pack outward. It can stick after weeks under pressure, so the pull is also measured after a long time closed. The bolts have to hold against that push.
+- **Pull: about 40 N, a guess by hart without seals** (contacts 20 to 25, rails about 6, slope about 7, with 2 kg). Aim: at most 50 N in all. The brace is tested with at least 100 N, or twice the measured pull if that's more.
+- **It may jam,** pulled low and with the contacts at the left. **Next fact is a measurement:** a printed dummy of pack and rail with real contacts and seal. Pass: 20 pulls out without jamming, at most 50 N, switch at least 100 ms ahead.
+
+Not drawn. The handle's look goes to Cam.
 
 ## The plug meets blind and doesn't arc
 Order when pulling: 1. the latch switch opens and the pack turns its output off, 2. the short signal contact opens a few ms ahead, in case the switch failed, 3. the power contacts part.
