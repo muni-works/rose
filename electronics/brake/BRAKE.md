@@ -380,6 +380,39 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 **Self-test, step 6, after it (audit):** U20 pulls `CUT_T` low for about 1 us, makes it an input without pull resistors and reads it within a few microseconds. High means D4 is shorted: no arming. Read time to be confirmed on the bench, hot too.
 
+## Brake gone and a stumble: last resort (for the coordinator, 2026-12-22)
+
+On paper with nerv, nothing decided. Calculated (`selfbrake.ts`, motor data from rose's `regen.ts`), nothing measured.
+
+**What the motors do at 60 V.** The manuals only say that they report overvoltage at 60 V. What the bridge does then isn't stated (nerv). If it switches off, a motor returns nothing below its no-load speed (33 to 50 rad/s), so the bus stops rising. **nerv's 64 to 94 V are the range in which its clamp diodes hold (SMBJ58A), so they need energy that still comes.** Two sources: the time until the drives react (at 1000 W 60 V are reached after about 0.5 ms with this board's capacitors, after less than 0.1 ms with both plugs open), and what the windings still hold. With 0.05 to 0.2 J (guess) that gives 61 to 62 V with this board connected, 66 to 82 V without. So a short spike, not a lasting state, **if the drives really switch off.** The price: all joints go limp at once and the robot falls.
+
+| Way | Costs | Saves |
+|---|---|---|
+| **1. Motors burn it themselves** (recommended) | firmware only, one bench test per motor type | the electronics, and the joints don't go limp: the robot sinks slowly. **It can still tip over,** damping doesn't balance |
+| 2. Clamp that sacrifices itself | about 170 J in the worst event, one 5 kW diode takes roughly 5 to 7 J: 25 or more | nothing practical |
+| 3. Thyristor that shorts the bus above about 70 V | about 8 parts and 2 cm2 at nerv (estimate) | nerv's parts, not the robot: it goes limp. A false trip makes it fall. Can't sit below 60 V, 56.1 V is too close |
+| 4. Third small brake channel at nerv, before the plugs | resistor, switch, own comparator and supply, about 6 cm2 and heat (estimate). Has to switch between 57 and 60 V | also a stumble with both plugs open. The only way that leaves the robot its full control, so it can still catch itself |
+
+**How way 1 works:** a braking motor returns torque x speed minus the loss in its winding. From a certain damping on the winding burns everything: **1.1 N.m.s/rad for RS00, 2.0 for RS02, 3.8 for RS06.** That holds up to 8.5 rad/s (RS02), 9.4 (RS06), 12.9 (RS00) at full peak torque. nerv limits joints to 7.6. With the worst possible torque instead, the same joints would return 655 W.
+
+- **It has to be active before the second fault.** After 0.5 ms no command is in time. So: from the first fault noticed until the robot sits, nerv only brakes with damping, at 1.0 to 1.2 times these values. They already count with a cold winding (10 % less resistance).
+- **Not much more than that:** the motors then draw from the pack. At 1.2 times, all joints at once: about 160 to 290 W at 3 rad/s, 0.9 to 1.7 kW at 7.6 (the breaker allows about 1.4 kW). nerv's planned values (up to 12) are far above and could draw about 1.9 kW at 3 rad/s, over the breaker's limit.
+- **Limits:** torque limits must not be lowered (at half the peak torque power comes back from 4.2 rad/s on). A fall can push joints to 13 rad/s, then up to about 1.5 kW come back in spite of it. Winding resistances are partly calculated, not from the maker.
+- **The motors' own power-off damping** (`damper`, on by default) is said to work when an unpowered motor is turned fast. Whether it works after an overvoltage fault with power still on isn't known. Bench.
+
+**Is every single fault noticed at once (coordinator's condition)? Not yet:**
+
+| Single fault | Noticed today, on paper |
+|---|---|
+| Monitor U20 dead | after 20 ms |
+| X stuck on, Y stuck on, resistor open, touch to ground | all the time |
+| **X or Y stuck off (channel dead)** | only at the self-test before the start. At a real braking once the firmware compares both channels |
+| **One plug contact open** | only at the test before the start or the next real braking |
+
+So two of them can stay hidden while walking. The way out is a short test pulse every few minutes while standing still with the motors on. That is forbidden until the board has been measured in the support.
+
+**Recommendation: way 1, and bench tests** (what the drive does at 60 V and how fast, returned power at these dampings). Way 4 only if the bench shows that the windings don't take it. nerv's two 63 V fuses stay audit's question.
+
 ## Checklist: assembly and before every run
 
 For work in the overhead support. **Not usable yet: the board, the plug and the firmware don't exist.** One copy per assembly, every line with the name of who checked it.
