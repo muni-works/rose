@@ -45,6 +45,13 @@
 - **No play in the latch:** a switch open for more than 30 ms while walking drops the robot.
 - **The latch still opens only when the robot sits.** The rest is for when somebody gets past it. The pack can't warn a walking robot in time: a sit takes up to 16 s.
 
+**Handle in the lower half of the pack's face (rose's proposal, 2026-12-22, so a slipping hand doesn't end up at the neck; audit decides).** Heights are rose's: pack top 212 mm, chest top 350, so the handle at 150 or lower. Checked by hand against this page, nothing drawn:
+- **Works, but the strip is narrow.** The two gas openings are at the pack's top and bottom end on the same face, about 16 mm high each. Between the lower one and 150 mm about 44 mm are left. **Handle and hand must not cover or reach in front of the lower opening.**
+- **The switch opens first and the bolts free the pack at the end, as above.** With the handle low and the bolts at the top there's a rod of about 60 mm or more in between. It must have no play that lets the switch open for 30 ms while walking, and it may not run through an opening.
+- **Both hands don't fit on a handle 95 mm wide.** One hand turns and pulls, the other supports the pack from below as it comes out.
+- **Pulled low, with the contacts at the left, the pack can jam in its rails.** To try on the printed dummy.
+- **Force to pull it out: about 40 N, not measured.** Contacts 20 to 25 N (search results, no sheet read), friction in the rails about 6 N and the slope while the robot leans forward about 7 N, both with 2 kg assumed. **The seal isn't in it, none is chosen.** Aim: at most 50 N with everything, measured on the dummy. If it doesn't come at that, nobody yanks: something is jammed.
+
 **Requirement for plug, latch and frame: no brief breaks (Coordinator, 2026-12-22).** Nothing chosen, nothing tested.
 
 Why: signal contacts open for 0.28 to 0.39 ms or longer switch the pack off for good, and a power contact that opens for 0.1 ms or more gives a surge that can stop the robot. Both drop it. "Momentary" means up to 0.28 ms.
