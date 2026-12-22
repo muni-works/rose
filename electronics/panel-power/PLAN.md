@@ -1,6 +1,30 @@
 # Panel power board (one page, on paper, 2026-12-22)
 
-Nothing is drawn or ordered. **audit agreed to the Loon source (2026-12-22), not to a layout yet.** Numbers are from makers' sheets or calculated; nothing is measured.
+Nothing is drawn or ordered. **The Loon source waits until the choice below is made** (coordinator). Numbers are from makers' sheets or calculated; nothing is measured.
+
+## First: a finished module instead of our own board? (asked by the coordinator)
+
+**Traco TMDC 06-4811:** fully potted, screw terminals, screwed down, no board of ours. 18 to 75 V in, 100 V for 1 s, 5.1 V 1.2 A out, isolated. Certified to EN/UL 62368-1, interference filter for class A built in. I found no comparable one in a metal case with a cable, in a short search.
+
+| | Our board with the TMR 6 | Finished TMDC 06 |
+|---|---|---|
+| Our own parts | about 35 for heat and timer, plus clamp, crowbar, cut-off, limiter | cut-off and limiter, about 12, **on the panel's own board.** Clamp and bleed go to nerv, behind the 10 ohm |
+| Size | 34 x 34 x 13 mm, plus sheets | **53 x 34 x 26.5 mm,** plus cables and tray |
+| Material around a fault | open board, spots of 300 to 750 °C (own model) | potted in silicone, case and potting self-extinguishing (UL 94 V-0). Plastic case, not metal |
+| Load in still air at 85 / 90 / 95 °C, by eye from the maker's curves | 0.56 / 0.37 / 0.19 A | **0.96 / 0.72 / 0.48 A** |
+| Output if regulation fails | not stated | not stated either: the cut-off stays, and a crowbar if audit wants it |
+| Panel cable, 5 V | behind our limiter | ahead of it: up to about 1.8 A, 9 W in a half short. A small fuse in the lead could end that |
+| Lasting fault of 25 to 50 W | our thyristors end it | **nothing ends it yet** |
+
+**The last row decides.** The simplest cut would be two one-time thermal fuses in series, clamped to the case: only two bought parts, and one may fail to open. The best I found is SEFUSE SM126G, 126 °C. **It's rated 50 V DC, we need 58 V lasting and up to 94 V in a fault.** It's also only specified for 96 °C in lasting use. So it doesn't fit yet.
+
+**Recommendation: take the finished module, if two things work out:**
+1. rose finds a place for 53 x 34 x 26.5 mm in a metal tray. The old place is only 13 mm deep, but it's open again anyway.
+2. There's a heat cut rated for our voltage. Otherwise audit says whether something smaller does it, for example only the thyristor with one pair of sensors on the case. The potting spreads the heat, so far fewer sensors should be needed; that isn't calculated.
+
+If either fails, our own board stays, in a closed metal tray with a mineral sheet towards the plastic (coordinator). Everything below describes that board.
+
+**Open for both: the plastic.** rose allows at most 70 °C for good and 80 °C for a minute (softest candidate, PETG; the material isn't chosen). **rose's own guess for the chest's air with both blowers dead is 85 to 95 °C. That's already above it,** without any fault in this supply.
 
 ## What it does
 
@@ -88,7 +112,7 @@ Between 0.5 and 1 A the fuse may never open: 25 to 50 W for good. So the board m
 - **One sensor for the whole board doesn't work.** So each channel gets three: at the input, under the module, at the module's output. **Layout rule: no part that can take 48 V or the module's full output sits further than about 8 mm from a sensor of each channel.**
 - **At a hot spot the solder melts and the part may drop off or burn before the cut.** The model can't show that. Ahead of the timer only the clamp, the 2.2 uF, the bleed and the thyristors' own parts sit there. The 2.2 uF has soft ends, or is two of 4.7 uF in series.
 - **The module's case doesn't stay under audit's 125 °C in this model.** With a heat pad between module and board it would reach about 120, but the pad sits across the isolation gap. **Open, audit.**
-- **What the heat does to the plastic nearby isn't calculated.** Bench decides: 3, 10, 25, 36 and 50 W, at the input and at the module, until the cut. **Pass: no plastic over its own limit, no smoke, no flame** (audit). rose names the plastic's limit.
+- **What the heat does to the plastic nearby isn't calculated.** Bench decides: 3, 10, 25, 36 and 50 W, at the input and at the module, until the cut. **Pass: no plastic over its own limit, no smoke, no flame** (audit). rose: at most 70 °C for good, 80 °C for up to a minute, measured on the plastic's side facing the board.
 
 **What could cause a false trip while walking,** and what stands against it:
 
@@ -97,7 +121,7 @@ Between 0.5 and 1 A the fuse may never open: 25 to 50 W for good. So the board m
 | Fast voltage step on the 48 V fires the thyristor by itself (from 5 V/us at 125 °C, ST) | 10 ohm and 2.2 uF: about 2.6 V/us when plugging in, less for a surge. The 2.2 uF sits right at the thyristors. **If it's missing or broken, plugging in can blow the fuse** |
 | Chest air above about 105 °C | robot should sit long before (nerv: arms down at 70, sit at 80) |
 | Current above 0.18 A for 0.3 s in normal use | highest need 0.14 A at 30 V. Below about 20 V it could reach it: only while the pack goes off |
-| A sensor failing "hot", or a disturbed signal | short wires, a filter at each thyristor's gate. A sensor failing this way can't be ruled out: panel dark, robot sits |
+| A sensor failing "hot", or a disturbed signal | short wires, a filter at each thyristor's gate. A sensor failing this way can't be ruled out. Either two of three have to agree, or it's accepted openly: panel dark, robot sits, it doesn't fall (coordinator) |
 | Thyristor failing short or leaking when hot | rated to 125 °C, 600 V |
 
 **Tests at build and at service:** each sensor chain and the timer, with a supply limited to about 20 mA, so no fuse is lost. Also the crowbar at build.
@@ -135,11 +159,11 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). By nerv's pl
 
 ## Size, place, heat
 
-- **Size:** about 420 mm² of parts, plus the larger surge clamp, crowbar, two thyristors with their resistors and about 35 small parts. **They won't all fit on one side by estimate; the small parts go on the back.** Under it the 10 mm of air to the skin and rose's metal sheet must stay free. Settled only by the layout. **Rose's limit now: 34 mm high, up to about 37 wide.** 2 holes for M2.5.
+- **Size:** about 420 mm² of parts, plus the larger surge clamp, crowbar, two thyristors with their resistors and about 35 small parts. **They won't all fit on one side by estimate; the small parts go on the back.** Under it the 10 mm of air to the skin and rose's metal sheet must stay free. Settled only by the layout. 2 holes for M2.5.
 - **Height: about 13 mm with the board,** 1 mm more than nerv estimated. **rose agrees** (box check, no tolerances counted). About 10 mm of air then stay to the chest's skin; they stay free, no cables over the module.
-- **Place (rose):** upright, left of nerv, above the battery plug, both plugs on the top edge, 15 mm for plug and bend. The room is 38 mm wide and 53 high. Pushed to the top, 7 mm stay to the battery plug; there rose plans a steel plate of about 1 mm with 3 mm of air on both sides.
+- **The place is open again** (rose, 2026-12-22): with sheets on all sides it's too tight. rose looks for one with more air once the frame is laid out. **What follows is the old place:** y 27 to 64, z 182 to 231 with plugs, x 52 to 65, a frame post 1 mm behind it at y 54 to 59.
+- **Old place:** upright, left of nerv, above the battery plug, both plugs on the top edge, 15 mm for plug and bend. The room is 38 mm wide and 53 high. Pushed to the top, 7 mm stay to the battery plug; there rose plans a steel plate of about 1 mm with 3 mm of air on both sides.
 - **Plastic nearby, as drawn today (rose):** chest skin about 9 mm, blowers about 15, nerv's board edge about 3, this board's own plug and cable 0. **Not enough if 25 to 50 W can stay on.** No distance is enough for a lasting fault, so heat ends it (audit). In addition: **a thin metal sheet towards the skin and towards nerv's edge,** about 3 mm of air on both sides, earthed and fixed so it can't touch the board if it comes loose. Where that doesn't fit, mica or glass fibre.
-- **Limits: not further left than y 58, and not above z 231 with the plugs** (rose's coordinates), because the new shoulder spring starts there.
 - **Heat, estimated:** 0.5 to 0.6 W running, about 0.8 W at the panel limiter's highest current. **nerv: only all right after nerv in the air stream, never ahead of it.** By rose's plan nerv gets its own closed air guide and this board sits beside it. The guide isn't laid out yet: **condition, closed on this board's side.** The module's case may reach 100 °C.
 - **Air at the place with both blowers dead: plan with 85 °C** (rose, a guess; up to about 95 right under the shoulder motor if nerv's load steps don't work). No moving air is counted on.
 
@@ -159,7 +183,7 @@ What the module may give in still air (0.1 m/s), read by eye from Traco's curve 
 - [ ] nerv: a part for `R339` that opens by itself without a flame (2.5 to 10 W may stay in it). `BTN_PWR` at 5.5 V isn't shown to be safe; nerv plans 10k in series
 - [ ] nerv: 0.5 A fuse for 100 V DC or more; how long the 64 to 94 V last. Then audit checks clamp and module
 - [ ] audit: two heat channels and the timer, the heat model, heat pad under the module
-- [ ] rose: limit of the printed plastic, room for a sheet in front of the skin
+- [ ] rose: new place, also for 53 x 34 x 26.5 mm; plastic against the hot chest air
 - [ ] rose: no plastic close to the board and the battery plug below it
 - [ ] rose: measure the air at the place, blowers stopped (sensor planned in the chest's bench test)
 - [ ] nerv: both blowers off when both don't turn
@@ -172,4 +196,4 @@ What the module may give in still air (0.1 m/s), read by eye from Traco's curve 
 - [ ] Buzzer that sounds with the pack gone: not planned here, there may be room on the back
 - [ ] Source in Loon in this folder (next), then audit checks pinout, land and plugs from it, then the row for `U63` in `CONVERTER_FAULTS.md` changes
 
-Sources: Traco TMR 6WI (8 Oct 2026), its characteristic curves (page 11) and EMC note, TEN 8WI; TI TPS2553, TPS25947 (SLVSFC9C), LM5069, TMP390, TPS2490; ST TS420; nerv's `SECOND_BOARD.md`, `VALUES.md` and `nerv.loon` on `nerv-power-copper`; brake's `BRAKE.md` on `claude/brake-board`.
+Sources: Traco TMR 6WI (8 Oct 2026), its characteristic curves (page 11) and EMC note, TEN 8WI, TMDC 06 with its curves (page 9); SEFUSE catalog, 8th edition; TI TPS2553, TPS25947 (SLVSFC9C), LM5069, TMP390, TPS2490; ST TS420; nerv's `SECOND_BOARD.md`, `VALUES.md` and `nerv.loon` on `nerv-power-copper`; brake's `BRAKE.md` on `claude/brake-board`.
