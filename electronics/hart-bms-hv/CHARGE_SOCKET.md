@@ -91,6 +91,7 @@ The pack comes out and charges through its own plug and the adapter lead, with t
 ## Still open
 
 - **nerv** can give two inputs that block arming; they must not drop a standing robot. nerv knows of no compass or Hall sensor on its board.
+- **"Motors blocked"** comes from nerv as a CAN message with a running number and a checksum; missing for 300 ms counts as not blocked (proposed). It comes from firmware. **If it's wrong, nothing burns, by hand:** the socket limits at about 8 A, and nerv's input diode keeps braking energy out. But a robot that was already armed could walk off with the lead in. The two inputs above block arming in hardware, but not that case. For the Coordinator to decide.
 - **The magnets' field at 30 mm** isn't in the sheet. It has to be measured or asked for.
 - **What the magnets do to encoders** (distances from rose's drawing, ±10 mm): waist motor at least 75 mm, left shoulder about 130, right about 145. nerv's board is only about 15 mm above the magnets' middle. Bench: socket mated and unmated at 75 mm from a waist motor with its output free, and watch the angle.
 - **The switch board** could lie flat on top of the pack, beside its leads (rose); there are about 25 mm. Its heat at 5 A: by hand under 1 W with two FETs of 10 mΩ and a shunt, not designed.

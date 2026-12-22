@@ -106,7 +106,7 @@ The pack never surprises the bus.
 | ID | period | contents |
 |---|---|---|
 | 0x300+n | 50 ms (20 Hz) | one 8-byte frame: pack_V u16 (mV), pack_I i16 (10 mA), charge_limit_A u8 (0.5 A), discharge_limit_A u8 (1 A), flags u8 (regen_ending, chg_on, dsg_on, precharging, fault), rolling counter u8 (freshness for the nerv → torc relay) |
-| 0x310+n | 100 ms | SOC %, SOH %, temps (cell min/max, FET), cycle count. Proposed for nerv: a count in the last free byte that goes up only after a fresh measurement by the pack chip, so old values resent for ever show |
+| 0x310+n | 100 ms | SOC %, SOH %, temps (cell min/max, FET), cycle count. Proposed for nerv: a count in the last free byte that goes up, and wraps around, only when every fitted cell sensor was read fresh and plausible. nerv treats one that stands still for 2 s like a missing message: no walk |
 | 0x320+n | 500 ms | cell V min/max + index |
 | 0x350+4n+k | 500 ms | full cell array, k = 0..2: cells 4k..4k+3 as u16 mV (12S in 3 classic frames) |
 | 0x330+n | on event | fault code, latched faults, timestamp |
