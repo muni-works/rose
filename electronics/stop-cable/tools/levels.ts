@@ -7,7 +7,7 @@ type Values = { r90: number; r174: number; r188: number; gnd: number; box1: numb
 type Case = { name: string; pressed?: boolean; short?: [string, string] };
 
 const sets: Record<string, Values> = {
-  "5v": { r90: 2200, r174: 1500, r188: 560, gnd: 21.5, box1: 60, box2: 150, divider: 115e3, supply: [4.75, 5.25] },
+  "5v": { r90: 2200, r174: 1500, r188: 560, gnd: 21.5, box1: 60, box2: 150, divider: 80e3, supply: [4.75, 5.1] },
   "3v3": { r90: 1200, r174: 1100, r188: 270, gnd: 21.5, box1: 60, box2: 100, divider: 1e9, supply: [3.2, 3.4] },
 };
 const cases: Case[] = [
