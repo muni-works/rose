@@ -26,6 +26,8 @@ pub struct Sim {
     /// How far the stack's own reading is off the sum of the cells.
     pub stack_error_mv: i32,
     pub ts1_dk: u16,
+    /// The two sensors beside the yaw motor, on `DCHG` and `DDSG`.
+    pub leg_dk: [u16; 2],
     pub ts3_dk: u16,
     pub die_dk: u16,
     pub safety_a: u8,
@@ -41,6 +43,8 @@ pub struct Sim {
     pub fet_en: bool,
     pub fets_blocked: bool,
     pub hwd_fault: bool,
+    /// A trip really holds the FETs off, whatever the status bytes say.
+    pub trip_held: bool,
     pub afe_dead: bool,
     /// Reads of the pack chip that fail before one works again.
     pub afe_fail_reads: usize,
@@ -96,6 +100,7 @@ impl Sim {
             pack_ma: 0,
             stack_error_mv: 0,
             ts1_dk: 2982,
+            leg_dk: [2982; 2],
             ts3_dk: 3032,
             die_dk: 3082,
             safety_a: 0,
@@ -109,12 +114,13 @@ impl Sim {
             fet_en: false,
             fets_blocked: false,
             hwd_fault: false,
+            trip_held: false,
             afe_dead: false,
             afe_fail_reads: 0,
             cfg_mode: false,
             sel: 0,
             buf: Vec::new(),
-            chg: HashMap::from([(0x00, 0xE70E), (0x02, 0), (0x04, 12_592), (0x0D, 0x2400), (0x0E, 0x4100), (0x30, 0x0211), (0x20, 0x8400)]),
+            chg: HashMap::from([(0x00, 0xE70E), (0x02, 0), (0x04, 12_592), (0x0C, 0x2400), (0x0E, 0x4100), (0x30, 0x0211), (0x20, 0x8400)]),
             stuck_chg: None,
             charger_writes: 0,
             config_updates: 0,
@@ -123,6 +129,7 @@ impl Sim {
 
     pub fn set_cell_temp(&mut self, deg_c: i16) {
         self.ts1_dk = (2732 + deg_c * 10) as u16;
+        self.leg_dk = [self.ts1_dk; 2];
     }
 
     pub fn dm8(&self, a: u16) -> u8 {
@@ -139,7 +146,7 @@ impl Sim {
     }
 
     pub fn fets_on(&self) -> bool {
-        self.fet_en && !self.fets_blocked && !self.hwd_fault && !self.cfg_mode
+        self.fet_en && !self.fets_blocked && !self.hwd_fault && !self.trip_held && !self.cfg_mode
     }
 
     /// The chip loses power and comes back with factory settings.
@@ -159,6 +166,15 @@ impl Sim {
         }
     }
 
+    /// The charger's registers are bytes: low at the even address, high at the odd one.
+    fn charger_byte(&mut self, addr: u8, b: u8) {
+        if addr == 0x0D && !(4..=63).contains(&b) {
+            return; // minimum system voltage outside 1.024 to 16.128 V: ignored
+        }
+        let w = self.chg.entry(addr & !1).or_insert(0);
+        *w = if addr & 1 == 0 { *w & 0xFF00 | b as u16 } else { *w & 0x00FF | (b as u16) << 8 };
+    }
+
     fn cov_fault(&self) -> bool {
         let mv = self.dm8(COV_THRESHOLD) as u32 * 506 / 10;
         self.dm8(ENABLED_A) & 0x08 != 0 && self.cells.iter().any(|&c| c as u32 > mv)
@@ -172,6 +188,7 @@ impl Sim {
                     0x000F => self.shut_down = true,
                     0x009B | 0x009C => {
                         self.recover_cmds += 1;
+                        self.trip_held = false;
                         self.safety_a &= !0xE0;
                         self.safety_c = 0;
                     }
@@ -220,6 +237,9 @@ impl Sim {
             0x3A => v((self.pack_ma * 2) as i16 as u16),
             0x70 => v(self.ts1_dk),
             0x74 => v(self.ts3_dk),
+            // A pin that isn't set up as a cell thermistor measures nothing.
+            0x78 => v(if self.ram.get(&0x9301) == Some(&0x07) { self.leg_dk[0] } else { 0 }),
+            0x7A => v(if self.ram.get(&0x9302) == Some(&0x07) { self.leg_dk[1] } else { 0 }),
             0x68 => v(self.die_dk),
             0x03 => vec![self.safety_a | if self.cov_fault() { 0x08 } else { 0 }],
             0x05 => vec![self.safety_b],
@@ -247,7 +267,8 @@ impl I2cBus for Sim {
         if addr == CHARGER {
             self.charger_writes += 1;
             if self.stuck_chg != Some(bytes[0]) {
-                self.chg.insert(bytes[0], u16::from_le_bytes([bytes[1], bytes[2]]));
+                self.charger_byte(bytes[0], bytes[1]);
+                self.charger_byte(bytes[0] + 1, bytes[2]);
             }
             return Ok(());
         }

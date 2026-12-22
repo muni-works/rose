@@ -27,11 +27,13 @@ fn off_after_restart(r: &mut Rig) -> bool {
     r.sim = Sim::new(HEALTHY);
     r.sim.pack_ma = 0;
     r.restart_firmware();
-    let off_at_start = !r.sim.fets_on();
-    r.run(300);
-    let off = !r.sim.fets_on();
-    assert_eq!(off_at_start, off);
-    off
+    let mut ever_on = r.sim.fets_on();
+    for _ in 0..300 {
+        r.run(1);
+        ever_on |= r.sim.fets_on();
+    }
+    assert_eq!(ever_on, r.sim.fets_on(), "on for a moment, then off");
+    !ever_on
 }
 
 fn marked() -> Rig {
