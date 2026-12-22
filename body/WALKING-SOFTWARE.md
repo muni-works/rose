@@ -57,6 +57,7 @@ Hip pitch, yaw, knee and ankle still have to be swept again with the redrawn fra
   3. The pack must be able to give 1,000 W for 2 s: at rest 41.3 V new and warm, 44.0 V aged or at 10 °C (hart, calculated). Below 10 °C stay seated.
   4. **Limit the torque from the start:** each leg under 14 A, all motors under 28 A, at the measured voltage. Stopping or sinking doesn't help in time, because holding the weight takes most of the current.
   5. If nerv still measures more for 0.1 s, lower the limits step by step. nerv's limits: all motors 29 A for 0.3 s, one leg 14.5 A for 0.6 s, at least 35 V.
+- **Pack reserve while walking:** 1,300 W for 0.3 s and 1,000 W for 1 s. If either is missing, finish the step and sit down. By hart's calculation that's 40.5 V at rest new and warm, 44.4 V aged or at 10 °C. **Not final:** nerv has to confirm 33 V at the input for the 0.3 s, and the coordinator has to accept the limits.
 - **Ankles:** two motors drive pitch and roll together through rods. As drawn, pitch gets about 0.82 of the motors' torque. This linkage will be redrawn.
 
 ## What the controller must guard, for the whole robot
@@ -87,7 +88,11 @@ nerv starts the stored squat when the control loop is silent for 50 ms with moto
 - **Then the robot drops into the overhead support,** so the support must hold a full drop, not only steady it. See [`BENCH.md`](BENCH.md), section 8.
 - **A press on the power button while the robot is running may stop it at once. The robot then drops.** The panel and the manual have to say the same.
 - **After a sit starts, power stays on for 4 s.**
-- **"Squatting" yes or no** goes to nerv in every message. If it's missing, nerv holds the arm still.
+- **"Squatting" and "wants to get up or walk"** go to nerv in their own message, every 100 ms. Proposed by nerv, not programmed; the identifier is provisional.
+  - `0x012`, 8 bytes. Byte 0: bit 0 squatting, bit 1 wants to get up or walk. Bytes 1 to 4 zero. Bytes 5, 6, 7: format version, sequence, checksum.
+  - **Set "squatting" 0.2 s before the legs start to bend, and clear it only when the robot stands again.** Then 100 ms is fast enough.
+  - "Wants to get up or walk" stays set until the robot sits again.
+  - **If the message is missing for 300 ms:** no getting up and no new step, and nerv holds the arm still. If the robot is already moving, nerv keeps the head's charging off until it sits or the motors are off.
 
 nerv plans to send its measurement at 100 Hz, up to 12 ms old, within about 5 % above 3 A. Below 3 A it counts as low, not as zero.
 
