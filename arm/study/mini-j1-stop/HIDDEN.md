@@ -87,7 +87,7 @@ At ±10 % stiffness, friction 0 to 0.15:
 ## Rose's answers (on paper, 2026-12-22)
 - **Swing to −145°: clear of the robot itself,** elbow straight or bent 110° either way, for two of the three new chest shapes. Nearest: chest 34 mm, thighs and pelvis 86, head and neck 92. The shoulder joint keeps about 20 mm to the chest.
 - **Not released for use in the support.** The arm may touch the straps, and the lifting eyes aren't placed yet. The frame needs 0.8 m free on each side.
-- **Plate: 4 mm of 6061-T6** instead of 5052-H32. The top wire end sits higher than rose assumed, about 21 mm above the plate instead of 18. By the same sum that gives about 143 MPa and a margin of 1.9. The full calculation with slot and holes is still to come.
+- **Plate: 4 mm of 6061-T6** instead of 5052-H32. The top wire end sits higher than rose assumed, about 21 mm above the plate instead of 18. By the same sum that gives about 143 MPa and a margin of 1.9. The full calculation with slot and holes is still to come. Accepted by the coordinator, subject to that calculation.
 - **Cable slot:** 12 mm wide, from 25 to 45 mm radius at +90°. The sleeve stands across it: no sleeve screw there, and the post at least 30° away. RobStride's STEP shows the motor's front face flat from 22.5 to 38.7 mm; check it on a real one.
 - **Not checked:** an arm folding sideways at J2 or J3, and the third chest shape.
 

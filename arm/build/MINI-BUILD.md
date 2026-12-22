@@ -11,6 +11,13 @@ Numbers are marked **C** calculated, **E** estimated, **Q** quoted (there are no
 **The arm:** 5 DOF, 175 mm upper + 186 mm forearm = 361 mm from J2 to the tool face. No wrist pitch. Used on a desk, or on
 rose's shoulder without the base (part 1).
 
+## Do not use yet
+| what | until |
+|---|---|
+| **The new end-stop range (limp swing back to −145°) while the robot hangs in its support** | rose has placed the lifting eyes and straps and checked that the arm clears them. The arm may touch the straps |
+| **J1 above +60° or faster than 1.5 rad/s** | the end-stop spring is fitted (section 4, step 0) |
+| **Sitting down with the arms further forward than 30°, or with anything in the hands** | the coordinator changes the rule ([MINI-POWER.md](MINI-POWER.md#when-the-robot-sits-down-at-once)) |
+
 ## 1. Parts
 All are 5052-H32 sheet except the flange. Masses are from the model with holes cut (C).
 
