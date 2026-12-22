@@ -47,8 +47,9 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 | **Contact 1 shorted, or `STOP_NC` to the shield** | **no stop.** Contact 2 still works. nerv may warn while running, but only if it can read this reliably; otherwise it's not noticed until the next press test |
 | **Contact 2 shorted** | **not noticed until the next press test.** Contact 1 still works |
 | Ground wire to the shield, or shield broken | not noticed, harmless |
-| 48 V on a stop wire | the clamp holds it, the fuse should open in under 1 ms, then it stops. **Not proven** |
-| 48 V through a weak contact on `STOP2_NC`, too little to open the fuse | can hold contact 2 closed. Contact 1 still works. The press test finds it |
+| 48 V on `STOP_NC` | the clamp holds it, the fuse should open in under 1 ms, then it stops. **Not proven** |
+| 48 V on `STOP2_NC`, through a solid or a weak contact | **can hold contact 2 closed, even after the fuse has opened:** the sheet promises only 10k for an open fuse. That leaves about 6.5 V on `STOP2_NC`, and latch 2 needs less than 0.89 V. Contact 1 still works. The press test finds it |
+| 48 V on `STOP2_RET` | the clamp holds it, the fuse should open. Pressing then still opens contact 2. **Not proven** |
 | 48 V on the ground wire | the fuse should open, then it stops. **Not proven** |
 | 48 V on the lead between protection board and nerv | **not covered.** Short lead, own sleeve, away from 48 V |
 | Clamp of contact 1 shorted | like contact 1 shorted |
@@ -62,15 +63,16 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 
 **Contact 1 and contact 2 both shorted make the button useless.** That's why the press test is required.
 
-**No single fault of nerv's 5 V keeps both latches armed once the button is pressed** (nerv, in writing, 22 December 2026; not measured, audit still has to reread it):
+**nerv's 5 V faults** (nerv, in writing, 22 December 2026, not measured). nerv says none of them keeps both latches armed once the button is pressed. **audit can't confirm that yet:** two lines are open, and nerv's new values aren't committed.
 
 | 5 V supply | Without pressing | Button pressed |
 |---|---|---|
 | lost or shorted to ground | latch 2 stops within about 8 ms | already stopped |
 | 3 to 4.5 V | below about 3.5 V both stop, above that the robot runs on | both stop |
-| about 9 V, U5 shorted | runs on | both stop |
+| about 9 V, U5 shorted | runs on | **not shown.** nerv says both stop, but U28 and U6 behind the 5 V survive only 6 V |
+| too high because U5's feedback fails, for example R23 open | **open.** D86 would take 8 to 10 W and F3 wouldn't open (audit) | **open** |
 | R90 open | runs on, contact 1 blind. **Found by the press test:** STOP_NC stays near 0 V instead of at least 4.55 V | latch 2 stops |
-| R188 shorted | runs on, and a short between the loops may no longer stop it. **Can be found at start and while running:** STOP2_NC reads 3.98 to 4.54 V, otherwise never above 3.68 V. The press test alone doesn't find it | both stop |
+| R188 shorted | runs on, and a short between the loops may no longer stop it. **Detectable, calculated:** nerv blocks arming and warns while running. STOP2_NC reads 3.98 to 4.54 V, otherwise never above 3.68 V. The press test alone doesn't find it | both stop |
 
 Two faults, U5 shorted and D86 open, could put pack voltage on the 5 V. nerv expects latch 2 to still work.
 
@@ -85,14 +87,14 @@ A fusible resistor was the first choice. At 1 to 2 W, a weak contact to 48 V, th
 | 16 ohm | 0.06 W | 0.26 W | the same part type |
 | Clamp | 0.44 W | 0.91 W | **enough copper for at most 80 K/W.** On the sheet's smallest pads (226 K/W) it would get 205 C hotter than the air |
 
-A solid contact at 50 to 60 V gives about 1 to 3 A before the fuse opens. The sheet allows 50 A at 125 V DC. audit still has to reread that.
+A solid contact at 50 to 60 V gives about 1 to 3 A before the fuse opens. The sheet allows 50 A at 125 V DC (confirmed by audit). Its melting value and 5.5 ohm have no stated tolerance, and it gives no time for the arc to go out, so the opening time stays a bench item. The 43 and 16 ohm resistors must be 1 % parts, to leave room for the fuse in the 10 % assumed above.
 
 **Pin order at every connector:** STOP2_RET, STOP_NC, STOP2_NC, GND. The two shorts that hide a contact are then never between neighbours. In a round plug those pairs sit opposite each other.
 
 **Press test, motors off: before every session, after every power-up and after 4 hours switched on.** nerv enforces it and it can't be skipped. It's the only thing that finds a shorted contact.
 
-- **The 4 hours are a proposal, not a calculation.** There's no failure rate for this button and cable.
-- **When time runs out it never cuts the motors.** Warning after 3.5 hours, controlled sit at 4 hours, then no arming until the test has passed.
+- **The 4 hours are a proposal, not a calculation,** waiting for the coordinator. There's no failure rate for this button and cable.
+- **When time runs out it never cuts the motors.** Warning after 3.5 hours, controlled sit at 4 hours, then no arming until the test has passed. If the feet aren't side by side at that moment, rose's rule applies: hold and call for help.
 
 Pressed must read both contacts open, released both closed. If only one changes, nerv names it and refuses to arm.
 
@@ -107,7 +109,7 @@ Pressed must read both contacts open, released both closed. If only one changes,
 
 ## Bench tests before first use on a robot
 1. **Plug:** 10 pulls each from straight on, 30 degrees left and right, and with the cable on the floor. All must open at 45 to 71 N and the frame may not move. Repeat after many unpluggings.
-2. **48 V:** 50.4 and 60 V on each wire. Afterwards check the clamp and nerv's supplies.
+2. **48 V:** 50.4 and 60 V on each wire. Press the button with the voltage still connected, and measure the opened fuse's resistance at 60 V. Afterwards check the clamp and nerv's supplies.
 3. **48 V through a weak contact:** just below and just above what opens the fuse. Measure how hot the resistor and the clamp get, and what distance to the printed wall that needs.
 4. **Strain relief:** 142 N on the cable at the wall. Nothing slips and the solder joints stay unloaded.
 5. **Stop time** for each contact alone.
@@ -116,9 +118,10 @@ Pressed must read both contacts open, released both closed. If only one changes,
 
 ## Needed before drawing
 **From nerv**
-- [x] In writing: no single fault of the 5 V supply can hold both latches armed, and a lost 5 V stops the robot
+- [ ] No single fault of the 5 V supply can hold both latches armed: written answer is here, two lines open, audit rereads it after the commit
+- [ ] Can PE9 and PE11 take the voltage when a stop wire is clamped: 4.0 to 4.3 V behind the divider, up to about 5.7 V at 1 A
 - [ ] Commit with the 4-pin stop plug, its pin order, R90, R174, R188, the dividers, and no clamp of its own on the three lines
-- [ ] Can it tell STOP2_NC above 3.8 V from below 3.7 V (R188 shorted), at start and while running
+- [x] Can it tell STOP2_NC above 3.8 V from below 3.7 V (R188 shorted): yes, calculated, with 1 % dividers, on PE9
 - [ ] Press test after power-up and after 4 hours in FIRMWARE.md
 - [ ] Maker's part number of the plug, and which wire thickness it takes
 
@@ -139,5 +142,5 @@ Pressed must read both contacts open, released both closed. If only one changes,
 - [ ] Pulse rating of the 43 and 16 ohm resistors, and the fuse against static
 - [ ] Clamp leakage over temperature
 - [ ] Copper for the clamp: at most 80 K/W on a 40 x 20 mm board
-- [ ] audit's check of the fuse sheet: 60 V case, 125 V DC rating
+- [x] audit's check of the fuse sheet: 60 V case, 125 V DC rating
 - [ ] audit's check of the small voltage margins and of static on the clamps

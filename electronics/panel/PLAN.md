@@ -23,7 +23,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | No contact with nerv | a timer resets the output chip after about 1 s, and an oscillator flashes red | SN74LVC1G123, SN74LVC1G132 (planned) |
 | Fan | fan chip, address 0x2F; full speed after 4 s without messages, once nerv has turned that on | EMC2301 |
 | Fan supply | own current limit, always on | TPS2553 |
-| Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels | TLA2024; 10k sensors, 1 % in resistance and curve, 22k 0.1 % pull-ups |
+| Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels | TLA2024; 10k sensors, 1 % in resistance and curve, 10k 0.1 % pull-ups |
 | Second light at the front | plug | open |
 
 **Current:** nerv allows 250 mA running and 350 mA at start. Two Noctua NF-A4x20 5V PWM fans at 0.1 A each would need about 255 mA with light and sounder; nerv accepts 300 mA running for now, but its 5 V budget isn't proven. Two fans also need a two-fan chip and one limiter each.
@@ -61,7 +61,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Temperature sensor open or shorted | impossible reading, treated as hot |
 | Sounder or one colour dead | not noticed by nerv. All lights and a beep at every start, and the person checks |
 
-**Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C.
+**Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.35 C at 5 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C.
 
 ## What nerv's firmware must do
 Agreed with the coordinator. None of it is written yet.
