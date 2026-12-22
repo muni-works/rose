@@ -352,6 +352,8 @@ impl Q15Live {
 /// If it rises by RISE_MV all the same, that came through Q1. A loose contact can't do that. Opened at once then, so V12 stays far under the over-voltage trip. Corners in tools/q1_probe_model.rs.
 /// Three closings with a rise: Shorted. After one with a rise it takes three clean ones to pass.
 /// **A clean one counts only if VWIDE is still up at the end of the watch** (audit, coordinator): that proves Q44 closed, and that nothing pulls VWIDE to ground, as Q1 and Q2 shorted together do. If it isn't: CHUK_EN open, RUN_OK empty, or a short to ground. Again after Q1_REST, FLATS times, then NoRail: a failed start that could be a loose contact.
+/// **Then the same at higher voltage** (audit, coordinator, 2026-12-22), for a short that only conducts above some 20 V: Q44 closes until VWIDE reads AIM_MV, opens, and VWIDE has to hold for the watch. In steps of AIM_MV, the last one TOP_MV under 48 V: U32 frees the converter only under 2.5 V across Q44, and both readings may be 3 % off in opposite directions. V12 rising opens it at once and counts as above.
+/// `blind`: VWIDE reads well over 48 V, which can't be (R1145 open, audit). No proof then: NoRail, with its own text "48 V reading behind the switch is broken".
 /// Then Q44 closes for good. If VWIDE is up and V12 doesn't come within FULL, or VWIDE doesn't get there within RAIL, it opens again. So a damaged converter never draws for seconds (was 4 s, up to 160 W).
 pub const PULSE: u32 = 8;
 pub const RISE_MV: u32 = 300;
@@ -361,21 +363,24 @@ pub const Q1_WAIT: u32 = 2_500; // V12 empties through R994 alone, 1 s at most. 
 pub const Q1_BAD: u8 = 3;
 pub const Q1_MOST: u8 = 9; // closings in one round, then Shorted: it comes and goes
 pub const WIDE_MV: u32 = 1_500; // VWIDE after the watch, at least. The slowest gate brings it to 3 V
+pub const AIM_MV: u32 = 10_000; // step of the higher questions, the first one at twice this
+pub const TOP_MV: u32 = 12_000;
+pub const BLIND_MV: u32 = 5_000;
 pub const Q1_REST: u32 = 1_000; // the plug may still be on its way in, and everything cools down
 pub const FLATS: u8 = 4;
 pub const FULL_MV: u32 = 4_000; // VWIDE is up when it is this close to 48 V. U32 frees the converter at 1.25 V
 pub const FULL: u32 = 20; // ms. The converter's own start takes 5
 pub const RAIL: u32 = 200; // ms. The slowest gate needs 75 at 58 V
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Q1At { Due, Empty, Pulse, Watch, Rest, Good, Shorted, Fed, NoRail }
-pub struct Q1Probe { pub at: Q1At, t: u32, base: u32, hit: bool, bad: u8, good: u8, flat: u8, up: bool, full: u32 }
+pub enum Q1At { Due, Empty, Pulse, Watch, High, Hold, Rest, Good, Shorted, Fed, NoRail }
+pub struct Q1Probe { pub at: Q1At, t: u32, base: u32, hit: bool, bad: u8, good: u8, flat: u8, up: bool, full: u32, aim: u32, peak: u32, pub blind: bool }
 impl Q1Probe {
-    pub fn new() -> Self { Q1Probe { at: Q1At::Due, t: 0, base: 0, hit: false, bad: 0, good: 0, flat: 0, up: false, full: 0 } }
+    pub fn new() -> Self { Q1Probe { at: Q1At::Due, t: 0, base: 0, hit: false, bad: 0, good: 0, flat: 0, up: false, full: 0, aim: 0, peak: 0, blind: false } }
     /// Has to be asked again: while RUN is low, without 48 V, or while Q44 is held open for another reason (Q15Live::busy, Chip::held). Not in the same pass as an answer.
     pub fn due(&mut self) { *self = Self::new() }
     pub fn done(&self) -> bool { self.at == Q1At::Good }
     /// The start waits for it, and 48 V counts as untested.
-    pub fn busy(&self) -> bool { matches!(self.at, Q1At::Empty | Q1At::Pulse | Q1At::Watch | Q1At::Rest) }
+    pub fn busy(&self) -> bool { matches!(self.at, Q1At::Empty | Q1At::Pulse | Q1At::Watch | Q1At::High | Q1At::Hold | Q1At::Rest) }
     /// Every ms. `can`: 48 V is surely there, Starter::ready, not Q15Live::busy, not Chip::held. **Not hold48:** the short hold waits for this very answer. `v48_mv`, `wide_mv`: 48 V before and VWIDE behind Q44.
     /// Returns whether Q44 may be closed, see sw_hold. Once Good it stays so until `due`, except while V12 is still on its way.
     /// Shorted: write Note::Short, then Chip::stored_q1. NoRail: Chip::no_rail. Fed: with a pack Chip::q3_fault, without one Chip::switch_fault.
@@ -393,13 +398,22 @@ impl Q1Probe {
             Q1At::Empty if self.t >= Q1_WAIT => Q1At::Fed,
             Q1At::Pulse if up => { self.hit = true; Q1At::Watch }
             Q1At::Pulse if self.t >= PULSE => Q1At::Watch,
-            Q1At::Watch => { self.hit |= up; if self.t < Q1_WATCH { was } else if !self.hit && wide_mv < WIDE_MV { self.again() } else {
+            Q1At::Watch => { self.hit |= up; if self.t < Q1_WATCH { was } else if !self.hit && wide_mv > v48_mv + BLIND_MV { self.blind = true; Q1At::NoRail } else if !self.hit && wide_mv < WIDE_MV { self.again() } else {
                 if self.hit { self.bad += 1; self.good = 0 } else { self.good += 1 }
-                if self.bad >= Q1_BAD || self.bad + self.good >= Q1_MOST { Q1At::Shorted } else if !self.hit && (self.bad == 0 || self.good >= Q1_BAD) { Q1At::Good } else { Q1At::Empty } } }
+                if self.bad >= Q1_BAD || self.bad + self.good >= Q1_MOST { Q1At::Shorted } else if !self.hit && (self.bad == 0 || self.good >= Q1_BAD) { self.aim = AIM_MV; self.higher(v48_mv) } else { Q1At::Empty } } }
+            Q1At::High if up => { self.hit = true; Q1At::Watch }
+            Q1At::High if wide_mv >= self.aim => { self.peak = wide_mv; Q1At::Hold }
+            Q1At::High if self.t >= RAIL => self.once(),
+            Q1At::Hold if up => { self.hit = true; Q1At::Watch }
+            Q1At::Hold if self.t >= Q1_WATCH => if wide_mv + 500 < self.peak / 100 * 93 { self.once() } else { self.higher(v48_mv) }, // a good one loses 4.3 % at most
             Q1At::Rest if self.t >= Q1_REST => Q1At::Empty,
             x => x };
         if self.at != was { self.t = 0; self.full = 0 }
-        matches!(self.at, Q1At::Pulse | Q1At::Good) }
+        matches!(self.at, Q1At::Pulse | Q1At::High | Q1At::Good) }
+    /// The next higher question, or Good after the highest.
+    fn higher(&mut self, v48_mv: u32) -> Q1At { let top = v48_mv.saturating_sub(TOP_MV); if self.aim >= top && self.aim > AIM_MV { Q1At::Good } else { self.aim = (self.aim + AIM_MV).min(top.max(AIM_MV + 1)); Q1At::High } }
+    /// At the higher voltages one repeat only: each heats the short again.
+    fn once(&mut self) -> Q1At { self.flat = self.flat.max(FLATS - 2); self.again() }
     fn again(&mut self) -> Q1At { self.flat += 1; if self.flat >= FLATS { Q1At::NoRail } else { Q1At::Rest } }
 }
 

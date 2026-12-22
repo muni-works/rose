@@ -61,15 +61,16 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 - **How:** `U36` closes `Q44` for 8 ms at most and opens it again. `C905` makes its gate rise slowly, so `VWIDE` gets to 20 V at most and `U32` still blocks the converter: 12.5 V are left across `Q44`, under 2.5 V would be needed **[C]**. With a good `Q1` `V12` stays down. If it rises by 0.3 V, that came through `Q1`. A loose contact can't do that.
 - **Three closings with a rise, all in the first start: blocked and stored,** with a pack or without. That takes 1.5 s at most. After one with a rise it takes three clean ones in a row to pass.
 - **Harmless:** `Q44` opens as soon as `V12` moves, so `V12` reaches 5.4 V at most, where the latch trips at 13.27. `Q44` takes 45 mJ at most per closing, a whole start onto the short took 49 to 97 **[C]**. The converter never runs onto the short.
-- **Every tolerance corner in `tools/q1_probe_model.rs`,** 576 of them, TI's limits for gate current and threshold: found in all of them up to 1 kΩ, with three to five closings. A good `Q1` always passes at the first closing. Costs a good start 60 ms.
+- **Every tolerance corner in `tools/q1_probe_model.rs`,** 576 of them, TI's limits for gate current and threshold: found in all of them up to 1 kΩ, with three to five closings. A good `Q1` always passes at the first closing. Costs a good start 0.4 s with the steps below.
 - **When:** at every start once `RUN_OK` is full, and with a pack after each `Q15` test. `SW_HOLD` stays high until the answer is there.
 - **A clean answer needs proof that `Q44` really closed** (audit's hole, closed 2026-12-22): `U36` now reads `VWIDE` too (`R1143` to `R1145`, `C999`). 40 ms after the closing it still has to be at 1.5 V, a good board has 3.0 V or more **[C]**. If not, the closing doesn't count: again after 1 s, four in all, then a failed start. In the model `CHUK_EN` came at any millisecond of the question with `Q1` shorted, 2,972 cases: three short closings at most, never fully on.
+- **`VWIDE` reading over 5 V above the 48 V counts as broken** (`R1145` open, audit): no proof, own text, a failed start.
 - **After "good" the converter has 20 ms to lift `V12` to 3 V,** counted from `VWIDE` within 4 V of 48 V. Before, it was up to 4 s. If `VWIDE` doesn't come up within 200 ms, it asks again.
 - **`Q1` and `Q2` both shorted** look the same as a `Q44` that didn't close: `VWIDE` is empty. See below.
 - **Not seen:** a `Q1` that breaks between "good" and the full closing, and one that only conducts above some 20 V. Then the limits below and the over-voltage trip act.
 - **`C905` open looks like a shorted `Q1`:** `Q44` closes too fast. So the service text says "`Q1`, `U3` or `C905`".
 
-**One failed start with `Q1` and `Q2` both shorted, 58 V (coordinator's question):** all tolerance corners in `tools/q1_probe_model.rs`, four closings, 1 s apart. **[C], nothing measured, `Q44`'s safe area not checked by the audit or multisim yet.**
+**One failed start with `Q1` and `Q2` both shorted, 58 V (coordinator's question):** all tolerance corners in `tools/q1_probe_model.rs`, four closings, 1 s apart. **[C], nothing measured, `Q44`'s safe area read by the audit, see below, not run by multisim yet.**
 
 | Short to ground | Heat in the short, whole start | `Q44`, one closing |
 |---|---|---|
@@ -80,24 +81,34 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 
 - **Hottest part:** `Q44` takes 28 W for 8 ms at most, 0.8 °C/W to its case (TI): up to 22 °C over the board. A shorted `Q1` or `Q2` 24 W and 1.5 °C/W: up to 36 °C. With the board at 85 °C that's 107 and 121 °C. If only a small spot of a broken chip conducts, that spot gets hotter. It's broken already.
 - **Cold again before the next one:** a start puts 0.75 J at most into both together. Over the shortest pause, 5 s, that's 0.15 W on average, a few degrees. Ten starts: under 8 J in half an hour.
-- **Refused up to 600 Ω.** From about 1 kΩ it passes, and draws 3.4 W at most.
+- **Refused up to 5 kΩ in every corner tried,** since the question goes up in steps.
 - **Before this change it was not harmless:** a short of some 21 to 26 Ω drew up to 160 W for 4 s without reaching `U32`'s limit.
-- **Still open:** a double short that only conducts above some 20 V. Up to 160 W until the 20 ms are over, 7 to 9 J by hand. **Not shown to be harmless.** See "The open case" below.
+- **Still open:** a double short that only conducts at a higher voltage, from about 38 V up: 3 to 5.5 J. **Not shown to be harmless.** See "The open case" below.
 
 ### The open case: a double short that only conducts above some 20 V
 
 **Provisional until audit and multisim have checked the short that only conducts above about 20 V and `Q44`'s safe area. If either isn't shown harmless, it goes back to 3** (coordinator, 2026-12-22). The number is one named value, `STARTS` in `tools/latch_rules.rs`. No firmware with a fixed ten before that.
 
-**Ways to catch it early, by hand, none of them drawn [C]:**
+**In the rules now: the question in steps** (audit's idea, no new part). After the clean 8 ms pulse `Q44` closes until `VWIDE` reads 20 V, then 30 V and so on, the last time 12 V under the 48 V. Each time it opens, and `VWIDE` has to hold for 40 ms. One repeat, then a failed start. audit proposed 8 V under: with both readings 3 % off in opposite directions that is too close to the 2.5 V where `U32` lets the converter go. With 12 V at least 6.5 V are left **[C]**. Costs a good start 0.4 s in all.
 
-| | Heat in the short, worst | Needs |
-|---|---|---|
-| Today: `Q44` fully on, open again after 20 ms | about 6 J (7 to 9 by the earlier, rougher sum) | |
-| 20 ms cut to 10, or 7 | about 4.3 J, 3.8 J | a new number. Most of the heat comes while the voltage is still rising, so this alone isn't enough. The converter's own start takes 5 ms |
-| Lower limit at `U32` | hardly less | the head needs up to 1.6 A at 48 V, the short draws 2 to 2.8 A |
-| **Check in steps: 20, 30, 40, 50 V, full voltage. Open again each time and see whether `VWIDE` holds** | **about 0.6 J** | the converter held off by a signal of its own, a FET on `WB_UVLO` from a free pin of `U36` (PA7, PA8 or PA13). `U32`'s own block ends at 2.5 V across `Q44` |
+Whole start at 48 and 58 V, 12 V never comes, `tools/q1_probe_model.rs`, a thinned set of corners **[C]**:
 
-**I propose the steps.** They also find a `Q1` that only conducts at a higher voltage, because the converter can't run during them. Not in the model yet: the rough sum has a fixed slope, a straight line for the short, and leaves out `Q44`'s own heat. If the new FET is stuck on, the converter never starts. If it's open, a good `Q1` could look shorted, so it needs a test of its own.
+| The short conducts above | Found before the full closing | Heat in the short, worst | Highest power |
+|---|---|---|---|
+| 10 to 26 V | always | 0.3 J | 49 W |
+| 30 to 34 V | always | 0.8 J | 90 W |
+| 38 V | 133 of 216 | 4.5 J | 122 W |
+| 42 to 45 V | 104 of 216, only with 58 V on the neck | 3.1 J | 123 W |
+| 48 V | 42 of 104 | **5.5 J** | 144 W |
+| 51 to 54 V | never | 3.7 J | 143 W |
+
+**So the steps alone don't close it. audit doesn't accept the rest as harmless, and I don't either.** Other ways:
+
+- **20 ms cut shorter:** most of the heat comes while the voltage is still rising. By a rough sum 10 ms instead of 20 saves about a quarter.
+- **Lower limit at `U32`:** hardly helps. The head needs up to 1.6 A at 48 V, the short draws 2 to 2.8 A.
+- **What would close it, proposed, not drawn:** a FET on `WB_UVLO` from a free pin of `U36` (PA7, PA8 or PA13) that holds the converter off by itself. Then the steps can go up to the full voltage. By a rough sum about 0.6 J is left. If that FET is stuck on, the converter never starts. If it's open, a good `Q1` could look shorted, so it needs a test of its own.
+
+**`Q44`'s safe area, read by the audit:** 28 W at 58 V is 0.48 A. TI's typical curve gives about 0.57 A for 10 ms at a case of 85 °C, so **about 1.2 times.** Condition: no closing with the board over 85 °C at `Q44`. multisim runs the 15 Ω case hot.
 
 **What's near these parts if one burns through:**
 
@@ -746,7 +757,7 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 
 ### The chip as drawn
 
-`U36`, **MSPM0L1306SRHBR since 2026-12-22,** 32 pins, 5 × 5 mm, for the reading of `VWIDE`. Every signal stays on its port. Only `TRIP_OK` moved from PA21 to PA12, turned round by `Q75`. **Pins from TI's SLASEX0D, not checked by the audit yet. Land pattern `RHB0032E` from KiCad, unchanged, checked by kore:** pads 0.875 mm long instead of TI's 0.6, so 2.875 mm from the centre stay free, and no track in the 0.275 mm between pads and ground pad. Our own vias there have to be filled, plugged or tented under paste. The 28-pin version was checked. PA7, PA8 and PA13 are free, none of them can measure.
+`U36`, **MSPM0L1306SRHBR since 2026-12-22,** 32 pins, 5 × 5 mm, for the reading of `VWIDE`. Every signal stays on its port. Only `TRIP_OK` moved from PA21 to PA12, turned round by `Q75`. **Pins checked by the audit against TI's SLASEX0D, figure 6-2. Land pattern `RHB0032E` from KiCad, unchanged, checked by kore:** pads 0.875 mm long instead of TI's 0.6, so 2.875 mm from the centre stay free, and no track in the 0.275 mm between pads and ground pad. Our own vias there have to be filled, plugged or tented under paste. The 28-pin version was checked. PA7, PA8 and PA13 are free, none of them can measure.
 
 | Pin | Net | Use | Held without a program by |
 |---|---|---|---|
