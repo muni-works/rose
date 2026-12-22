@@ -40853,7 +40853,7 @@
 					)
 				)
 			)
-			(property "Value" "100n"
+			(property "Value" "1u 16V X7R"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -40964,7 +40964,7 @@
 					)
 				)
 			)
-			(property "Value" "10k"
+			(property "Value" "22k"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -61722,7 +61722,7 @@
 				)
 			)
 		)
-		(property "Value" "100n"
+		(property "Value" "1u 16V X7R"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -61770,7 +61770,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "22k"
 			(at 0 -3.81 0)
 			(effects
 				(font

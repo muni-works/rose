@@ -2,7 +2,7 @@
 
 2026-12-22, by hart, nogn and skul. For the Coordinator and Cam. Everything is calculated or estimated, nothing measured. Gas figures: [`HOT_GAS.md`](HOT_GAS.md). nogn's part: `electronics/nogn/HEAD_WITHOUT_PACK.md` (#54).
 
-**Recommendation: C, no cells in the head, with a capacitor buffer: about 1 s while the robot hangs in its overhead support, about 5 s before it walks without it (nogn).** Neither head has room for the gas of today's cells, and nobody was found who needs the head to run off the robot. Two conditions, both before anything is built:
+**Recommendation of all three: C, no cells in the head, with a capacitor buffer: about 1 s while the robot hangs in its overhead support, about 5 s before it walks without it (nogn).** Neither head has room for the gas of today's cells, and nobody was found who needs the head to run off the robot. Two conditions, both before anything is built:
 1. The neck's contact passes a test at 3 A: moving, worn, and without a break of 1 ms.
 2. nerv, nogn and rose replace the rule "no pack, no walking".
 
@@ -27,7 +27,8 @@
 - **nerv sits down by itself** 50 ms after the head goes silent, on paper. In the middle of a step it can only damp, and the robot falls.
 - **C also means:** the head restarts at every battery swap; it goes dark together with the body's pack.
 - **D doesn't solve anything C leaves open,** because the cells would sit on the wrong side of the contact. It only bridges the battery swap, and adds gas to the chest. skul sees no room in the neck itself.
-- **Without cells the head's frame gets simpler and at least 200 g lighter, and the mini's room limit rises by up to 4 °C** (skul).
+- **Without cells the head's frame gets simpler.** With the 5 s buffer the mini still saves roughly 120 to 150 g. Its room limit rises by up to 4 °C, only with a metal back; provisional, the shell is being redrawn (skul).
+- **The 5 s buffer fits both heads by volume** (skul), in the incoming air, not behind the heatsink. Not calculated; it needs the capacitors' size and heat first.
 
 **How long the buffer lasts (nogn, `724633cc`):** at 47 W, five capacitors in series, 12 down to 9 V, 30 % lost to age. Room and weight are estimates, without case, voltage watch and charging parts.
 

@@ -605,11 +605,12 @@
 
 ;; TI ISO1042: isolated CAN transceiver, +-70 V per line and between the lines (SLLSF09F). It replaces the ISOW1044, whose 45 V between
 ;; the lines can be exceeded with pack voltage on a line (multisim, PACK_PLUG_CAN.md). U6 makes its 5 V: TI UCC12050, 2.65 mm tall at most.
-;; U6's supply goes through Q17, off until the MCU asks for it: a stored pack must not feed the converter. C69 and R96 slow the turn-on.
+;; U6's supply goes through Q17, off until the MCU asks for it: a stored pack must not feed the converter. C69 and R96 slow the turn-on: with 100n and 10k
+;; +5V dipped to 3.9 to 4.1 V while C31 charged (by calculation), and U12 switches the FETs off at 4.05 V. Now 4.3 V.
 [part "Q17" "Transistor_FET:Q_PMOS_GSD" "AO3401A 30V P-ch (CAN supply)" SOT23 #["1" "CAN_PG" "2" "+5V" "3" "+5V_CAN"]]
 [r "R95" "100k" "+5V" "CAN_PG"]
-[c "C69" "100n" "+5V" "CAN_PG"]
-[r "R96" "10k" "CAN_PG" "CAN_PGD"]
+[c "C69" "1u 16V X7R" "+5V" "CAN_PG"]
+[r "R96" "22k" "CAN_PG" "CAN_PGD"]
 [part "Q18" "Transistor_FET:Q_NMOS_GSD" "2N7002 (CAN supply on)" SOT23 #["1" "CAN_PWR_EN" "2" "B_NEG" "3" "CAN_PGD"]]
 [r "R97" "4.7k" "CAN_PWR_EN" "B_NEG"]
 [part "U5" "hart_bms_hv:ISO1042DWVR" "ISO1042DWVR 5kV CAN, +-70V bus" "hart_bms_hv:TI_DWV0008A_SOIC-8W_9.1mm"
