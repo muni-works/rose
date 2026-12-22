@@ -51,10 +51,10 @@ Until this is measured, no design may count on the drive limiting what it return
 - **Tilt motor's bearing, pull test:** a real EL05, held by its case, pulled straight at its output with 360 N for one minute. The head hangs on that bearing when both the bolt and the bracket are broken.
 - **Break bolt, shake test:** 5.1 N.m sideways, 10,000 times, on five bolts. **Pass:** none breaks or comes loose.
 
-- **First printed chest shell, before the neck goes in:** measure the edge round the neck opening, its shape (0.3 mm allowed) and its position to the neck plate (0.5 mm allowed). The ball needs 1.97 mm of gap and has 2.0. If the shell is worse than that, the edge becomes a separate ring pinned to the neck plate.
+- **First edge ring, before the neck goes in:** the edge round the neck is its own part, pinned to the neck plate and not part of the chest shell: a hard ring with a soft ring on top. Measure its shape (0.3 mm allowed) and its position to the neck plate (0.5 mm allowed). The ball needs 1.97 mm of gap and has 2.0.
 
 - **Every assembled neck:** a 1.2 mm gauge has to fit between ball and edge all the way round, without pushing the edge aside: its top 13.5 mm is a soft ring that gives way under a finger. Check once more with the ring warm, at 45 °C.
-- **Edge round the neck, knock test:** on a test piece, break the bolt with a knock of 3 J, three times. **Pass:** no loose piece, no sharp edge a finger can reach, nothing fallen into the neck. The soft ring itself may be damaged and gets replaced. Then look at the coil and the strips next to it: with the head nodded down, the coil can touch the ring.
+- **Edge round the neck, knock test:** on a test piece, break the bolt with a knock of 3 J, three times. **Pass:** no loose piece, no sharp edge a finger can reach, nothing fallen into the neck. That goes for the hard ring under the soft one too: by gryp's estimate up to 2 J can reach it. Both rings may be damaged and get replaced after such a knock; the neck plate and the chest shell may not be damaged. Then look at the coil and the strips next to it: with the head nodded down, the coil can touch the ring.
 
 Keep clear of the line of pull and wear eye protection: parts can fly when something breaks. Details: `arm/tool/neck/BENCH.md`, pull request #70.
 
