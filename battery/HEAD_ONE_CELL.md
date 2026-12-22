@@ -10,19 +10,20 @@ Coordinator, 2026-12-22. **The head is built so that it works fully without the 
 
 | | without the cell |
 |---|---|
-| neck contact opens for a moment, or nerv switches off | **the head goes dark while the robot is walking,** not only in a swap. How long nogn's capacitors carry it: nogn. **So the legs must sit down without the head before it may walk freely.** That was a must already |
+| neck contact opens for a moment, or nerv switches off | **the head goes dark while the robot is walking,** not only in a swap. nogn's capacitors carry it for 0.3 to 0.6 ms while walking, 0.7 to 1.7 ms at 15 W (nogn, by hand). **So any contact that opens means dark, and the legs must sit down without the head before it may walk freely.** That was a must already |
 | planned swap | the computer has to shut down first. Pulled without asking, it loses power while writing: files must survive that |
 | after a fall that breaks the neck's supply | no voice, no light, no message |
 | our own beeper and light | not needed for gas, because there's no cell. For heat on nogn's board see the next line |
-| **heat line on nogn's board** | was to run from the cell. **It has to work from the neck's 48 V alone,** and cut it |
-| `SEAT1`, the two neck switches | nogn reads them, our board isn't there |
-| start on neck or base | nogn's board has to start from the 48 V alone, with nothing on our contact |
+| **heat line on nogn's board** | was to run from the cell. **It has to work from the neck's 48 V alone,** and cut it. Today it doesn't: `Q44` only opens through a program. nogn's proposal: three sensors in series at `Q1`, `Q2`, `Q44`, fed from in front of `Q44`; heat or a broken wire opens `Q44` and pulls `SEAT2`, nerv locks. With audit |
+| the computer's clock | stops off the neck, gets the time from the network after a start (nogn) |
+| `SEAT1`, the two neck switches | nogn reads them, our board isn't there. Pins are there, not drawn yet |
+| start on neck or base | nogn's board has to start from the 48 V alone, with nothing on our contact. Yes by the drawing, bench row 126 shows it |
 
 **So that nobody fits a cell into an empty bay by accident:**
 1. **A block fills the bay,** screwed from inside, marked "no battery, don't open". No loose cell fits beside it. skul agrees (2026-12-22): a closed aluminium box, 25 × 79 × 32 mm, 1.5 mm walls, about 40 g like the cell. **Welded or glued shut for good,** because an 18650 would fit inside it. It touches only the steel, no wire and no other metal.
-2. **Our board, its leads and the plug for them aren't fitted.** Not only unplugged. nogn's contact for us stays unpopulated and covered.
+2. **Our board, its leads and the plug for them aren't fitted.** Not only unplugged. nogn's pads for us (`J14`) stay unsoldered and covered.
 3. **No holder, no bare 18650 clip,** ever. The later cell comes only as a finished unit with its board and a plug of its own shape. No shop cell fits.
-4. **nogn's input for our 11 V stays off in hardware** until a part is fitted that only the battery version has. A program setting isn't enough.
+4. **nogn's `Q15` and its chip `U15` aren't fitted.** So there's no path for our 11 V at all, whatever a program does.
 5. No charging parts for the cell on nogn's board.
 6. The head's label says "without battery", and the build list has a line for it.
 
@@ -66,7 +67,7 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
   - It doesn't switch off when the time is up. It only stops once the chip is too hot, about 154 °C. A fault would go on being fed at the limit, and "over 23 W is cut within 0.2 s" would be gone.
 - **Over about twice the limit the switch opens at once** and tries again after 30 µs with the current held. nogn's capacitors do carry that gap.
 - **The head doesn't start in the hand.** Nobody knows what the computer draws while booting. Only both switches at "seated" allow a start. If it goes dark in the hand, it stays dark until it's back on a neck, also after a trip. In a normal swap it stays on (Coordinator agrees, 2026-12-22).
-- **How the switch knows:** two small switches in the head feel the neck itself, not over its plug. Each one drives a small transistor on our board, and those change the limit's resistor and the timer's capacitor, without a program. **The long wires never go to the limit pin itself:** noise or a second reader there would shift the limit. Nothing connected means the lower limit. A neck whose supply fails still counts as seated. nogn reads both lines too, each through a resistor of its own, big enough that neither 0 V, 3.3 V nor a dead chip on its side can make "seated".
+- **How the switch knows:** two small switches in the head feel the neck itself, not over its plug. Each one drives a small transistor on our board, and those change the limit's resistor and the timer's capacitor, without a program. **The long wires never go to the limit pin itself:** noise or a second reader there would shift the limit. Nothing connected means the lower limit. A neck whose supply fails still counts as seated. nogn reads both lines too, each through a resistor of its own, big enough that neither 0 V, 3.3 V nor a dead chip on its side can make "seated": 100 kΩ there, our pull-up 10 kΩ or less (nogn). `SEAT1` comes to us through about 220 kΩ, if audit agrees, because the gas signal runs on that line too.
 
   | the two say | limit |
   |---|---|
@@ -80,6 +81,10 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 - So one bad switch can't take away the power for sitting down. One that's stuck at "seated" shows up at the next lift. A wire that breaks reads "no neck".
 - **A head that's lifted without asking goes dark within 0.2 s.** hart and audit had accepted that.
 - **On the neck the 3.2 s stay, but only with one more wire (audit).** 25.4 W for 3.2 s are 81 J. On top of up to 95 J before nogn's cut that's 176 J, more than the 130 J the hot wall is planned for. **So nogn's cut and the heat line also switch off our output switch, in hardware, and it stays off.** A neck that only loses its supply must not do that.
+  - **As a loop (nogn, 2026-12-22, paper):** our board feeds it from the cell, it runs through heat sensors on nogn's board and back. No voltage back means off: heat, a broken wire, or nogn's cut pulling it to ground. Our board remembers it. nogn's board without supply doesn't trip it, that would break the takeover.
+  - **nerv's start test pulls the loop too. That must not make the head dark after a swap,** when it's just been put on a neck and lives from the cell. **Proposal: we only act after about 20 ms, and nerv's test is shorter.** 25 W for 20 ms are half a joule. How long the test is: nogn and nerv.
+  - **Arming again:** only with both neck switches at "seated" and the loop whole, by an edge from our processor, so a stuck pin can't hold it armed. Never in the hand.
+  - The loop is tested at every start on the neck.
 - **The timer starts again each time the current drops below the limit.** A part that burns in pulses can last longer.
 - **A part burning under about 21 W isn't seen here at all.** For that there's only the line with heat sensors on nogn's board. **So it has to be drawn and tested, it's not an extra.**
 - **Overload:** the converter then gives what it can, the voltage sags, nogn's board switches off under 7.15 V.
