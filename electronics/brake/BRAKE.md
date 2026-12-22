@@ -62,6 +62,8 @@ BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
   - The same 20 uF once at nerv's brake sockets instead of at every port gives the same 56.1 V. But one shorted capacitor there takes down the brake bus and with it all limbs, at a port only that limb.
   - 3 to 7 seeds for the main cases, finer time step checked. A longer run of 3 ms (fewer tries) gave nothing higher.
   - An earlier, simpler version with one cable (`peaks.ts ROW nH uF`) gave up to 58.6 V without added capacitance.
+- **56.1 V accepted on paper (coordinator, 2026-12-22): planned changes and 20 uF together. Final only after multisim.** The start rule stays, refusing to start in the cold is the right failure.
+- **Its own code: `BRK_STAT` 58 % = capacitors' resistance too high, no start** (*proposed* to nerv, not written yet). Only sent after a self-test, never while running. A failed channel, 72, 8 and 90 % go first. Neighbours are 50 and 65 %, a failed channel, so a misread blocks the start too. For the label: "Brake capacitors too cold or worn. Let the robot warm up to room temperature and start again. Same code when warm: have the brake board checked, don't use the robot."
 - **nerv's port 6 (turn motor of the neck) sees the braking voltage too:** it hangs on `VBUS48`, and a limb port that is switched on conducts both ways. Braking only starts at 53.3 to 54.6 V at the ports, so **more than 54 V is normal in any strong braking,** with the peaks above on top. Port 5 (head) hangs on the pack's side behind nerv's ideal diode and D45 and doesn't see it.
 - **Not counted in:** voltage steps from the motors' own switching, a tolerance of the 57 V themselves. Above them come the motors: they report a fault at 60 V.
 
