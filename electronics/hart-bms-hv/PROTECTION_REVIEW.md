@@ -1146,7 +1146,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
   Limits: 0.7 of the safe area and 90 V.
 
-  **The 0.72 exception at 50 mΩ is no longer needed when warm** (grid with `R117` at 5.1 kΩ below). Cold, 50 mΩ fails, also at −10 °C. **60 mΩ is the limit at −10 °C and below;** it passes there and at −20 °C (multisim, predicted).
+  **The 0.72 exception at 50 mΩ is no longer needed when warm** (grid with `R117` at 5.1 kΩ below). Cold, 50 mΩ fails, also at −10 °C. **60 mΩ passes at −10 and −20 °C only with 5 nH in `D25`'s path. With 10 or 20 nH it doesn't, so the cold limit is now 70 mΩ (audit, 2026-12-22),** see "a pack under 60 mΩ".
 
   **Before any short test, measure the pack's real resistance,** warm and fully charged, where it's lowest, with the leads and busbars as they will be used. **Under 60 mΩ: no short test,** recalculate with the measured value first. Under 50 mΩ the design doesn't hold as calculated.
 - **Also changed:** `C90` is out. `R135` (47 kΩ) holds `Q36`'s base at 3.3 V: without it `D39`'s leakage lifts the base to 37 V in the simulation, 5 V allowed. `Q26` has to be onsemi's BSS123L, threshold 2.0 V at most (sheet Rev. 2, 1 mA, 25 °C; about 0.1 V more at −20 °C). Other makers go up to 2.8 V.
@@ -1166,14 +1166,14 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | dead short, worst corner | 50 mΩ | 60 mΩ | 68 mΩ | 70 mΩ |
   |---|---|---|---|---|
   | 85 °C | 0.68, 87.7 V | 0.62, 85.1 V | 0.58, 83.6 V | 0.57, 83.2 V |
-  | −10 °C | **over 90 V in 6 of 24 corners, 92.1 V at most** | passes | not run | not run |
-  | −20 °C | **over 90 V in 6 of 24 corners, 92.7 V at most** | passes | passes | not run |
+  | −10 °C | **over 90 V in 6 of 24 corners, 92.1 V at most** | passes with 5 nH at `D25`, **not with 20 (90.9 to 91.8 V)** | not run | not run |
+  | −20 °C | **over 90 V in 6 of 24 corners, 92.7 V at most** | passes with 5 nH at `D25`, **not with 10 or 20 (90.1 to 92.4 V)** | passes with 5 nH | not run |
 
   - **Warm, everything passes without an exception.** *By the count used then, so open again.*
   - **Cold, 50 mΩ fails our 90 V limit.** The FETs are rated for 100 V. It happens only with the slow trip and `Q12` at a gain of 100, which is unlikely in the cold; at 20 it passes.
-  - A pack with 50 mΩ at −20 °C is unlikely too: cells get more resistance in the cold, and the public sheet's 6.5 mΩ (AC) a cell already makes 78 mΩ for twelve. **Not measured.** **Decided (Coordinator, 2026-12-22):** 60 mΩ is the design limit at −10 °C and below, 50 mΩ when warm. At 0 °C, 55 mΩ is still to be run. The resistance measured before a short test decides, and the temperature is written down with it.
+  - A pack with 50 mΩ at −20 °C is unlikely too: cells get more resistance in the cold, and the public sheet's 6.5 mΩ (AC) a cell already makes 78 mΩ for twelve. **Not measured.** **Decided (Coordinator, 2026-12-22):** 60 mΩ is the design limit at −10 °C and below, 50 mΩ when warm. *Replaced by audit the same day: 70 mΩ cold, 60 mΩ warm.* At 0 °C, 55 mΩ is still to be run. The resistance measured before a short test decides, and the temperature is written down with it.
   - `R80` stays: with 1 kΩ it fails by far.
-  - **Where 60 mΩ comes from (by hand, lowest case, nothing measured).** Accepted by the Coordinator for the cold, 2026-12-22, as our own allowance.
+  - **Where 60 mΩ comes from (by hand, lowest case, nothing measured).** Accepted by the Coordinator for the cold, 2026-12-22, as our own allowance. **For the cold it no longer does: 70 mΩ has to be measured (audit).**
 
     | part | mΩ | basis |
     |---|---|---|
@@ -1390,9 +1390,26 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
       | 60 mΩ, −10 °C | 88.1 V | 89.6 V | **90.9 V** |
       | 70 mΩ, −20 °C | 85.8 V | 87.2 V | 88.4 V |
 
-    - The shares don't change. The transistors are rated 100 V: the margin is gone, not the part. **Whether the rule becomes 70 mΩ is audit's decision.**
-    - **What our layout gives: nothing yet, `D25` isn't placed.** By hand, a guess: the part alone is 19 mm across, so 20 to 30 mm of path. About 5 nH only with return copper right under it, 10 to 20 nH without. Plan with 10 until the copper is drawn.
-    - **Open:** the way from `Q5`/`Q6` to the place next to `D1`, where the Loon wants `D25`, is about 50 to 60 mm of bar on today's board. Its inductance adds to the transistors' voltage in the same way. Asked multisim whether the model has it.
+    - multisim's file has the cold 60 mΩ rows for `9ca51d1f` only, and they're higher: 91.1 and 92.4 V at −20 °C, 90.5 and 91.8 V at −10 °C.
+    - The shares don't change. The transistors are rated 100 V: the margin is gone, not the part.
+    - **audit's decision, 2026-12-22.** The acceptance of `Q5` at `f35ba09` stays for the load on the transistor, not for the voltage.
+      1. 90 V stays.
+      2. Warm and full: at least 60 mΩ, as before. Warm with 10 and 20 nH still has to be run.
+      3. **Cold: at least 70 mΩ at the coldest temperature the pack may be used at.** One pack of each kind is measured as in the warm rule, with the same tester, at 0 °C and at −10 °C (the firmware stops below −10). The reading minus the tester's error has to be 70 mΩ or more.
+      4. **Until that's measured and multisim's runs pass: no powered test on nerv with cells below 20 °C.**
+      5. The loop through `D25` is designed for at most 10 nH, checked at 20.
+    - **Loop through `D25`, worked out from the drawing (hart, by hand, ±50 %).** `D25` itself isn't placed yet; this is for a place at `D1`, by the lugs. The plug and the cable aren't in this loop: `D25` takes over their current. Below everything lies the whole `B_NEG` plane on `In1.Cu`, 0.2 mm down (assumed, the board file doesn't say).
+
+      | part of the way | nH |
+      |---|---|
+      | **`D25`, 19 mm across, current up to 3.5 mm above the plane, and its pours** | **5 to 8** |
+      | `BB2` from `Q5`/`Q6`, 50 to 60 mm | 3 to 5 |
+      | the FETs, two and two in parallel | 2 to 3 (assumed) |
+      | shunts `R2`/`R3` | 1 to 2 |
+      | clamps `D21`–`D28`, not placed yet | about 2 (assumed) |
+      | **all of it** | **13 to 20** |
+
+      **So 10 nH is possible for `D25`'s own path, with little to spare, but not for the whole way round.** The simulation has only the first line as far as we know (asked multisim). Moving `D25` to the FETs saves only the 3 to 5 of the bar.
   - **It's the fast resistance that counts:** the real part **at 1 kHz only.** The first millisecond of a pulse already has part of the slow one in it and makes a pack look safe (audit). Not the value after seconds (12.8 mΩ a cell, DC, on the sheet): that's about twice as high and makes a pack look safe. **The 775 A are based on the fast one,** the sheet's AC figure. The sheet doesn't name its frequency; 1 kHz is usual.
   - Measured at the pack's plug, four-wire, output on, no load, full, the cells at 40 °C or more. **40 °C isn't the warmest case** (audit): one pack of each kind is also measured at 55 °C, where the program switches off, and the difference is added to the 60 mΩ. **The reading minus the tester's error has to be 60 mΩ or more.** The tester has to stand 50.4 V.
   - Every single pack, before its first use on nerv, and again after any change of cells.
