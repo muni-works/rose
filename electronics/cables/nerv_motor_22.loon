@@ -1,0 +1,13 @@
+; nerv J11 to J14 to one RS00, RS02, RS06 or EL05. NOT RELEASED TO BUILD. Open points are in README.md.
+; Same plug on both ends, wired + to +, - to -, CAN_H to CAN_H, CAN_L to CAN_L.
+; Follow the contact names, not left and right: a plug seen from behind is the mirror of its face.
+; Don't fit it to nerv A2 or A3, or to torc A23 to A27: their CAN contacts are swapped.
+[use shared.amass [contacts-22 XT30_22_CABLE_F]]
+[let part [fn [ref lib val x y pins]
+  #[[EcadSymbol ref lib val "" x y 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+
+[part "P1" "cables:Amass_22_F" [str XT30_22_CABLE_F ", to nerv J11-J14"] 60.0 60.0
+  [contacts-22 "VBUS48" "GND" "CAN_H" "CAN_L"]]
+[part "P2" "cables:Amass_22_F" [str XT30_22_CABLE_F ", to the motor"] 120.0 60.0
+  [contacts-22 "VBUS48" "GND" "CAN_H" "CAN_L"]]

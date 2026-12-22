@@ -1,0 +1,14 @@
+; hart (pro, max) to nerv: pack output lead. NOT RELEASED TO BUILD. Open points are in README.md.
+; Contacts are named by function; where each one sits is in shared/amass.loon and README.md.
+; Wiring agreed with hart 2026-12-22. S3 and S4 end in the AS150U plug: neither reaches nerv.
+; + and - are 10 AWG for now: hart's short-circuit estimate depends on it. Overload protection is OPEN, see README.md.
+;   S3 breaks first on unplugging and tells hart to switch off. S4 is hart's isolated CAN ground.
+[use shared.amass [contacts-22 XT90_22_CABLE_F]]
+[let part [fn [ref lib val x y pins]
+  #[[EcadSymbol ref lib val "" x y 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+
+[part "P1" "cables:AS150U_M" "AS150U-M, robot half, to the pack" 60.0 60.0
+  #["+" "PACK+" "-" "PACK-" "S1" "CAN_H" "S2" "CAN_L" "S3" "PACK-" "S4" "PACK-"]]
+[part "P2" "cables:Amass_22_F" [str XT90_22_CABLE_F ", to nerv J1"] 120.0 60.0
+  [contacts-22 "PACK+" "PACK-" "CAN_H" "CAN_L"]]
