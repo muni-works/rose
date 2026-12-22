@@ -50,7 +50,7 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 | **Contact 2 shorted** | **not noticed until the next press test.** Contact 1 still works |
 | Ground wire to the shield, or shield broken | not noticed, harmless |
 | 48 V on `STOP_NC` | the clamp holds it, the fuse should open in under 1 ms, then it stops. **Not proven** |
-| 48 V on `STOP2_NC`, through a solid or a weak contact | **can hold contact 2 closed, even after the fuse has opened:** the sheet promises only 10k for an open fuse. That leaves about 6.5 V on `STOP2_NC`, and latch 2 needs less than 0.89 V. Contact 1 still works. **Above about 5.2 V on STOP2_NC, nerv lowers the arms and starts a controlled sit** (decided). Weaker leaks, roughly above 30k, stay hidden until the press test |
+| 48 V on `STOP2_NC`, through a solid or a weak contact | **can hold contact 2 closed, even after the fuse has opened:** the sheet promises only 10k for an open fuse. That leaves about 6.5 V on `STOP2_NC`, and latch 2 needs less than 0.89 V. Contact 1 still works. **Above a limit on STOP2_NC, nerv lowers the arms and starts a controlled sit** (decided; the limit is open, see "Foreign voltage" below). Weaker leaks only give a warning and block arming. Above 16k with the pack at 36 V, or 26k at 54.8 V, there isn't even a warning. Such leaks can hold contact 2 closed up to 59k and 90k, until the press test finds them (audit, calculated) |
 | 48 V on `STOP2_RET` | the clamp holds it, the fuse should open. Pressing then still opens contact 2. **Not proven** |
 | 48 V on the ground wire or the shield | the fuse should open, then it stops. **Not proven** |
 | One stop wire, the GND wire or the shield chafed through to the cover plate | harmless alone: the metal frame's tie on nerv is about 0.56 Mohm, so STOP_NC moves by less than 10 mV and latch 1 still trips. nerv notices STOP_NC on the plate, calculated |
@@ -107,6 +107,15 @@ nerv's calculation at 1 A, hot, with 10 mV taken off for copper (estimated, not 
     audit would sign only for a rise of at most 0.13 V within 10 ms. nerv calculates about 0.13 to 0.16 V for a full load release alone and has no proven number for the recovery after a dip.
   - **No filter:** a break of some microseconds on contact 1 stops the robot.
   - **Two 680 nF in series from `STOP_G` to ground (audit, nerv and kore prefer this):** a rise of the 5 V hardly reaches the gate. One shorted: the filter is about twice as slow, at most 4.4 ms at 4.74 V and 9.3 ms at 2.87 V, both at -20 C, and the stop works. But it doesn't read as "pressed", and the self-test may not notice it: by audit's calculation it takes 0.60 to 1.21 times the board's first value when good and 1.21 to 2.41 times with one shorted. Only both shorted would blind contact 1.
+- **Foreign voltage on STOP2_NC, limit for the controlled sit: open, nerv has to answer.** nerv has 2.12 V at the pin, audit proposes 1.90 V. Audit's calculation, reading errors included:
+
+  | | 2.12 V at the pin | 1.90 V at the pin |
+  |---|---|---|
+  | Fuse open, still 10k: sits for certain | pack above 42.4 V | above 38.2 V |
+  | 10k leak onto the wire, fuse whole: sits for certain | above 52.5 V | above 41.0 V |
+  | Lowest wire voltage that can cause a sit | 4.98 V | 4.45 V |
+
+  With a 10k leak the wire is only at 5.09 V with 48 V, and 4.53 V with the pack at 36 V. Below the pack voltages in the table, nerv still warns from 1.56 V at the pin and refuses to arm, down to 36 V. A healthy loop reads at most 3.34 V and a shorted R188 at most 4.41 V, so neither causes a sit at 1.90 V, though R188 leaves only 0.04 V. R188 and contact 2 shorted together, up to 4.82 V, can cause one, which is the safe side. Contact 1 isn't affected.
 - **nerv counts brief openings** and reports "stop button plug loose" if they pile up. It can't see any under about 0.25 ms. The panel shows code 1.
 - **False stops from a low 5 V: ruled out by calculation.** The latches leave over 1.4 V of room: latch 2 only trips below 1.2 V on STOP2_NC. nerv's firmware calls contact 1 open above 2.0 V and contact 2 open below 1.2 V, each for 5 ms. At the lowest healthy 5 V that's 1.66 and 1.76 V away, against 0.16 V of reading error.
 - **Check at every press test:** while the button is held, nerv also reads STOP_NC, which shows the 5 V, and refuses to arm if it's too low. Normal is at least 4.51 V. At 4.5 V supply it reads 4.27 to 4.38 V, at 4.0 V 3.78 to 3.90 V. **Limit 4.3 V on the wire, 1.77 V at the pin, accepted by audit.** With 65 mV of error at the pin it always refuses below about 4.25 V and never at the lowest healthy value. It only checks that the 5 V is healthy, and the panel shows code 5. A shorted R188 is found by the ratio below.
@@ -205,7 +214,7 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [x] Commit 51fb01c0: stop plug J4 with pin order STOP2_RET, STOP_NC, STOP2_NC, GND; R90 2.2k, R174 1.5k, R188 560, all 1 %; no clamp of its own on the three lines
 - [x] Can it tell STOP2_NC above 3.98 V from below 3.57 V (R188 shorted): yes, calculated, on PE9
 - [x] Press test after power-up and after 4 hours in FIRMWARE.md
-- [ ] Foreign voltage on STOP2_NC: limit 2.12 V at the pin, about 5.14 V on the wire. On the wire: at most 4.82 V without foreign voltage, at least 5.43 V with 48 V through 10k. At the pin that's at least 80 mV of room against about 65 mV of error. audit has to accept that
+- [ ] Foreign voltage on STOP2_NC: limit 1.90 V at the pin instead of 2.12 V, proposed by audit. nerv has to answer
 - [x] That reading is corrected with the processor's own calibrated reference. If audit finds too little room: only a warning, no sit (decided)
 - [x] Two 22 nF, 1 kV, in series from frame to ground, and the tie: 1.41 Mohm to minus, 0.94 Mohm to 3.3 V. R175 and R176 10k 0603, C185 470 nF
 - [x] How long a reading must last before nerv acts, for foreign voltage and for R188 shorted: 0.2 s, confirmed by nerv and audit
