@@ -17,8 +17,9 @@ rose's shoulder without the base (part 1).
 | **The new end-stop range (limp swing back to −145°) while the robot hangs in its support** | rose has placed the lifting eyes and straps and checked that the arm clears them. The arm may touch the straps |
 | **J1 above +60° or faster than 1.5 rad/s** | the end-stop spring is fitted (section 4, step 0) |
 | **Sitting down with the arms further forward than 30°, or with anything in the hands** | the coordinator changes the rule ([MINI-POWER.md](MINI-POWER.md#when-the-robot-sits-down-at-once)) |
-| **J2 more than 5° inward** (toward the body) | J2 has its own stop. At 10° the arm touches the cover of J1's spring. With the [proposed stop](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop) the limit moves further out |
-| **J1's plate in 4 mm 6061-T6: not accepted** | rose's calculation with the real post, 16 mm wide, is done |
+| **J2 more than 5° inward** (toward the body) | never: at 10° the arm touches the cover of J1's spring. **Once J2's [own stop](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop) is fitted, the software limit is −4°** |
+| **An arm more than 60° outward (J2 below −60°), also not in the support** | the arm is strong enough for a limp fall from there ([what that costs](../study/mini-j1-stop/HIDDEN.md#what-a-stronger-arm-would-cost)). **Coordinator's rule for the first tests, 2026-12-22** |
+| **J1's plate in 4 mm 6061-T6: not accepted** | the post has a 30 mm foot that fits, and rose has checked the plate for the sideways hit of a broken spring |
 
 ## 1. Parts
 All are 5052-H32 sheet except the flange. Masses are from the model with holes cut (C).
@@ -73,12 +74,19 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
    **Nobody within reach of the arm while it's powered,** or while it's raised or propped up without power: it can still fall and swing. **A hand can get crushed** between the upper arm and the back of the chest, neck or head, between the arm and the support's frame or straps, and inside the folding elbow. With the [planned end stop](../study/mini-j1-stop/HIDDEN.md) a limp arm also swings up behind the body, as far as −145°.
    **Until J1 has its end-stop spring, only on the bench or hanging in the support** (coordinator, 2026-12-22): J1 never above +60° and at most 1.5 rad/s. Nobody lifts the limp arm past +60°. A limp fall from higher up into a solid stop bends the arm, and no speed or torque limit helps once the power is off.
    These are software limits, so a fault can still drive J1 higher. **Clamp a solid, padded block in its way at about +65°, to the bench and not to the arm.** It has to take a driven hit: 42 N·m at J1, about 170 N at 250 mm from its axis, with a safety factor of 2.
+   **J2's motors also get a 2.5 rad/s limit,** set and read back the same way ([MINI-POWER.md](MINI-POWER.md)).
+   **On the first RS02, measure the bearing play before the end stops are final:** clamp the body, push and pull with 20 N at 100 mm from the output face, and read a dial gauge there. More than about 0.5 mm in all (0.3°) uses up the stop's reserve; then stop and recalculate.
 1. On the bench: one part 3 onto the front of each J2 motor, centred on its ring, with 3 mm pins in the three plain holes.
 2. Bring the two halves together around J3 and screw both onto J3's front. J2's backs end up 2 mm apart.
 3. Spacer and part 4 onto J3's output, **before J4 goes on**.
 4. J4's back onto part 4.
 5. On the bench: J7's back onto part 5, then the tool flange onto J7. Then part 5 onto J4's output, with its spacer.
 6. J1 and turret: waits for the end stop. In the sketch, both turret brackets go onto J1's output first, then the arm drops between the cheeks with its two spacers.
+   **Then set J2's stop with shims** (not drawn yet), motors unpowered, arm hanging and turned inward by hand:
+   - Its metal end has to be at **+7.0° ± 0.3°**, measured with a digital angle gauge between part 2's cheek and part 3. 0° is the arm at right angles to J1's axis.
+   - Same angle on both side plates: both blocks touch, and a 0.1 mm feeler doesn't go in on either side.
+   - At the metal end the arm still has at least 2 mm to the spring's cover. Write down the angle and the shims.
+   - Before each session: the soft part is there and not cracked. Without it a fall from more than about 55° outward bends the arm.
 7. Harness: one trunk with a short branch to each motor, and slack at J1 to J4 (the motors aren't hollow). CAN is terminated at both ends.
 8. Power up without shells. Check all six motors answer, set zeros, and jog each joint ±10° looking for rubbing.
 9. Shells last.
@@ -90,7 +98,7 @@ Thread locker (Loctite 243) on every screw into a motor.
 2. **Rated payload.** On rose, after the gripper: 0.35 kg with the elbow bent, 0 kg straight out for long, and 0.35 kg straight out for 1 minute at most. On a desk J4 limits it to 1.20 kg at the bare flange, or 0.35 to 0.4 kg after the gripper. A stronger J4 is costed in [MINI-READINESS.md](MINI-READINESS.md), not designed.
 3. **Part 5's J7 end**: SendCutSend has to confirm holes that close beside a narrow bend.
 4. **Shoulder on rose.** The turret is 103 mm wide over the cheeks in the sketch, up from 93.
-5. **Joint limits** in software: J3 about −190° to +90° for the cable. J2 at most +5° inward on rose, because the upper arm touches the end stop's sleeve at +10° ([numbers](../study/mini-j1-stop/HIDDEN.md#j2-against-the-sleeve)). J1 stays at 8.5 N·m and 2.5 rad/s ([MINI-POWER.md](MINI-POWER.md)). J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
+5. **Joint limits** in software: J3 about −190° to +90° for the cable. J2 between −60 and −4° on rose, at 2.5 rad/s, for the first tests ([why](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop)). J1 stays at 8.5 N·m and 2.5 rad/s ([MINI-POWER.md](MINI-POWER.md)). J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
 6. **Cable thickness, loops and plug size.** The cable is drawn 5 mm thick, but needs about **7.5 mm** with its sleeve. The shell opening near the elbow has to grow with it. Loop lengths aren't drawn (about 25 mm inside bend radius), and the plug size is a guess.
 7. **Shells** need styling and a turret opening.
 

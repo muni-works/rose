@@ -107,7 +107,7 @@ Sampled on a 2.5 mm grid, one joint at a time from arm-straight, in 10 to 15° s
 
 | joint | metal, motors, cable | with shells |
 |---|---|---|
-| J2 | −180° to +15°; the tool meets the desk by +30°. **With the planned end stop: +5°** | same |
+| J2 | −180° to +15°; the tool meets the desk by +30°. **On rose: −60 to −4° for the first tests** | same |
 | J3 | clear, −210° to +120° | same |
 | J4, J3 at 0° | −130° to +120° (the tool meets the base by +130°) | ±90° |
 | J4, J3 at 90° | ±130° | ±90° |

@@ -28,6 +28,11 @@
 
 **J1's 8.5 N·m goes with its 2.5 rad/s speed limit** (coordinator, 2026-12-22). **Calculated, to be confirmed on the bench.** Reasons, stopping distance and what to do when it isn't enough: [DRIVEN.md](../study/mini-j1-stop/DRIVEN.md).
 
+**J2's two motors also get 2.5 rad/s** (coordinator, 2026-12-22): CSP position mode and `limit_spd`, index `0x7017`. Without it, a fault that drives J2 inward bends the arm at its stop.
+- **It sits in the motor, and is written and read back at every start,** because written values are lost at power-off. The same after a motor has restarted by itself or been swapped.
+- **If one motor is silent or reads back anything else, enable none.**
+- Not written yet, and not tested on the bench. The current table above still assumes 7.6 rad/s at J2, so it's on the safe side.
+
 **Cost:** nothing at the 0.35 kg payload. The quickest lifts take about 1.4 to 2.2 times as long, a quarter turn of J1 about 0.7 s at best, and grip drops from 240 to about 100 N.
 
 ## The rule: set and read back before every enable
@@ -97,7 +102,9 @@ For the controller, when the current has to come down or the arm is jammed (coor
    - **Each arm by itself:** the other one carries on.
    - **It must also work without the head,** so nerv has to notice it and act on its own.
    - **Why:** with one arm pressing on, at most 4 of 40 simulated runs ended sitting properly. With the arm limp at once, 28 to 36 did. **That isn't safe enough yet,** so rule 5 stays.
-   - **How to notice it (proposed, not written or tested):** a joint is 5° behind its planned path for 20 ms. For J1 swinging 90° in 1 s that takes about 60 to 110 ms in most of the swing, and up to 180 ms at the start. Add the time the motor needs to let go, which nobody has measured.
+   - **How to notice it (proposed, not written or tested):** three readings in a row are each more than 5° behind the planned path, 20 to 30 ms at nerv's 100 Hz. For J1 swinging 90° in 1 s that takes about 60 to 110 ms in most of the swing, and up to 180 ms at the start. Then up to 7 ms until the stop is out to all motors of that arm (nerv, calculated). Add the time the motor needs to let go, which nobody has measured.
+   - **It stays limp until a person enables the robot again.** nerv sends that arm no commands until then.
+   - **It drops what it holds.** That is acceptable only because the hands are empty and nobody is within 1.5 m. So there are no handovers for now.
    - **Outside the sit a jammed arm holds where it is,** because a limp arm drops what it carries and falls.
 5. **The robot sits down only with the upper arms hanging or up to 30° forward, and nothing in the hands** (coordinator, 2026-12-22).
 
