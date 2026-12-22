@@ -15,10 +15,10 @@ use vcad_ecad_sim::circuit::{BjtModel, Device, MosfetModel, Polarity};
 #[derive(Clone)]
 struct Opt {
     max: bool, r: f64, l: f64, cell: f64, pack: f64, delay: f64, tj: f64, slow: bool, beta: f64, r_afe: f64,
-    step: f64, run: String, on: f64, load: f64, tvs: f64, slow_at: String, open: String, count: Option<f64>, vth: f64, fw: f64, extra: f64, leak: f64, hv: bool, level: f64, nf: usize, aq: f64, acc: f64, pull: f64, vfd1: f64, dv: f64, dr: f64, dl: f64, dn: f64, lead: f64, old: String, charge: f64, drop: bool, up: f64, s33: std::cell::Cell<usize>, dc: f64, mis: f64, v33: f64, q7: bool, set: BTreeMap<String, f64>, trace: Option<(f64, f64, f64)>,
+    step: f64, run: String, on: f64, load: f64, tvs: f64, slow_at: String, open: String, count: Option<f64>, vth: f64, fw: f64, extra: f64, leak: f64, hv: bool, level: f64, nf: usize, aq: f64, acc: f64, pull: f64, vfd1: f64, dv: f64, dr: f64, dl: f64, dn: f64, hw: [f64; 5], lead: f64, old: String, charge: f64, drop: bool, up: f64, s33: std::cell::Cell<usize>, dc: f64, mis: f64, v33: f64, q7: bool, set: BTreeMap<String, f64>, trace: Option<(f64, f64, f64)>,
 }
 
-struct Fet { id: usize, body: usize, d: String, s: String, g: String, soa: Recorder, e: f64, i: f64, v: f64, vlin: f64, w: f64, t_lin: f64, foster: [f64; 5], hot: f64, vgs: (f64, f64), ea: f64, hv: bool }
+struct Fet { id: usize, body: usize, d: String, s: String, g: String, soa: Recorder, e: f64, i: f64, v: f64, vlin: f64, w: f64, t_lin: f64, foster: [f64; 5], hot: f64, vgs: (f64, f64), ea: f64, kind: u8, log: Vec<[f64; 4]>, top: f64 }
 
 /// Single-pulse Zth(jc) of IPT015N10N5 (maximum curve, diagram 4) as five RC stages.
 const ZTH: [(f64, f64); 5] = [(4.4e-3, 3e-6), (10e-3, 30e-6), (40e-3, 300e-6), (150e-3, 3e-3), (195e-3, 30e-3)];
@@ -38,16 +38,45 @@ fn soa_hv() -> Vec<SoaLine> {
          l(1e-4, &[(0.1, 680.), (5.5, 680.), (35., 105.), (150., 5.8)]), l(1e-3, &[(0.1, 360.), (3., 360.), (10.5, 105.), (150., 0.5)]),
          l(1e-2, &[(0.1, 245.), (2., 245.), (4.8, 100.), (150., 0.1)])]
 }
+/// IAUTN10S7N009 rev 1.0, diagrams 3 and 4, read by eye; diagram 4 is slightly rounded up.
+const ZTH_7: [(f64, f64); 5] = [(2.2e-3, 2.5e-6), (19e-3, 50e-6), (60e-3, 600e-6), (100e-3, 8e-3), (199e-3, 25e-3)];
+fn soa_7() -> Vec<SoaLine> {
+    let l = |t, p: &[(f64, f64)]| SoaLine { t, points: p.to_vec() };
+    vec![l(1e-6, &[(0.1, 1790.), (65., 1790.), (100., 1180.)]), l(1e-5, &[(0.1, 1790.), (13., 1790.), (53., 440.), (100., 122.)]),
+         l(1e-4, &[(0.1, 1600.), (3.5, 1600.), (13., 430.), (100., 7.5)]), l(1e-3, &[(0.1, 950.), (2., 950.), (4.7, 430.), (100., 0.12)])]
+}
+
+/// Share of the safe area, the same rule as run=lv: the highest current and power as one rectangular pulse that holds all the energy, at the voltage P / I, against the chart scaled for the start temperature.
+/// Then the same for what is left once the power has fallen to 1/2, 1/5 ... of its peak, starting from the hottest junction so far. And the highest current of any instant against the 1 us line.
+/// Returns the share and the pulse length it came from. The engine's running pulse is printed beside it; it counts all energy so far at the present power, which calls a few ampere left after a big pulse a very long one.
+fn pulses(log: &[[f64; 4]], top: f64, kind: u8, tj: f64, hot: f64) -> (f64, f64) {
+    let l = lines(kind); let cold = (175.0 - tj) / 150.0; let warm = ((175.0 - tj - hot) / 150.0).max(1e-3);
+    let mut worst = (top / cold, 0.0);
+    let p: Vec<f64> = log.windows(2).map(|w| (w[1][1] - w[0][1]) / (w[1][0] - w[0][0]).max(1e-12)).collect();
+    let peak = p.iter().copied().fold(0.0, f64::max);
+    for k in [1.0, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01] {
+        let from = if k == 1.0 { 0 } else { match p.iter().rposition(|x| *x > k * peak) { Some(x) => x + 1, None => continue } };
+        if from + 1 >= log.len() { continue }
+        let (e, ev) = (log[log.len() - 1][1] - log[from][1], log[log.len() - 1][2] - log[from][2]);
+        let (q, v0) = p[from..].iter().zip(from..).map(|(x, a)| (*x, (log[a + 1][2] - log[a][2]) / (log[a + 1][1] - log[a][1]).max(1e-15))).fold((0.0, 0.0), |m, x| if x.0 > m.0 { x } else { m });
+        if q < 10.0 { continue }
+        let (v, t) = (v0.max(ev / e.max(1e-15)), (e / q).max(1e-6));
+        let x = q / v / vcad_ecad_sim::circuit::margin::soa_current(&l, v, t) / if k == 1.0 { cold } else { warm };
+        if x > worst.0 { worst = (x, t); }
+    }
+    worst
+}
+
 /// soa1= and soa10= scale the 1 us line and the 10 us and longer ones: what a stronger FET would need.
 static STRONGER: std::sync::OnceLock<(f64, f64)> = std::sync::OnceLock::new();
-fn lines(hv: bool) -> Vec<SoaLine> {
+fn lines(kind: u8) -> Vec<SoaLine> {
     let (a, b) = STRONGER.get().copied().unwrap_or((1.0, 1.0));
-    let mut l = if hv { soa_hv() } else { soa() };
+    let mut l = match kind { 0 => soa(), 1 => soa_hv(), _ => soa_7() };
     for l in &mut l { let k = if l.t < 2e-6 { a } else { b }; for p in &mut l.points { p.1 *= k; } }
     l
 }
 
-struct Sim { cold: bool, small: Vec<(String, String, String)>, b: Board, u: Chips, unseen: Vec<String>, charger: usize, clear: usize, pd: [usize; 2],  fets: BTreeMap<String, Fet>, clamps: Vec<(String, usize, String, String, f64, f64, f64)>, bolt: usize, dsg: [usize; 2], chg: [usize; 2], count: usize, t: f64, tj: f64, shunts: Vec<usize>, peak_i: f64, next: f64, trace: Option<(f64, f64, f64)>, bjts: Vec<(String, String, String, bool, f64)>, low: Vec<(&'static str, String, f64, f64)>, fw: Option<usize>, fw_i: (f64, f64), bad: Vec<String> }
+struct Sim { cold: bool, small: Vec<(String, String, String)>, b: Board, u: Chips, unseen: Vec<String>, charger: usize, hw: usize, clear: usize, pd: [usize; 2],  fets: BTreeMap<String, Fet>, clamps: Vec<(String, usize, String, String, f64, f64, f64)>, bolt: usize, dsg: [usize; 2], chg: [usize; 2], count: usize, t: f64, tj: f64, shunts: Vec<usize>, peak_i: f64, next: f64, trace: Option<(f64, f64, f64)>, bjts: Vec<(String, String, String, bool, f64)>, low: Vec<(&'static str, String, f64, f64)>, fw: Option<usize>, fw_i: (f64, f64), bad: Vec<String> }
 
 /// Nets at the chip pins these runs drive or read, found by pin number, never by net name.
 struct Chips { bat: String, chg: String, dsg: String, ld: String, pack: String, pdsg: String, srp: String, srn: String, cout: String, ovp_afe: String, ovp_mcu: String, lat_mcu: String, buck: String, buck_en: String }
@@ -127,27 +156,31 @@ fn build(o: &Opt, parts: &[loon::Part]) -> Sim {
             b'Q' if r[1..].parse::<u32>().unwrap() <= 8 => {
                 let slow = o.slow && r == o.slow_at;
                 let hv = o.hv && r[1..].parse::<u32>().unwrap() >= 5;
+                // Infineon IAUTN10S7N009. Large-signal threshold and gain from diagram 7: 3.87 V, 150 A at 4.5 V, 1080 A at 5.5 V. The one slow FET has the sheet's lowest threshold (0.5 V under typical), all others its highest (0.4 V over).
+                let v = &p.value; let new = !hv && v.contains("IAUTN10S7N009");
+                if !new && !v.contains("IPT015N10N5") { bad.push(format!("FAIL {r}: no model for \"{v}\"")); }
+                let kind = if new { 2 } else { hv as u8 };
                 let (g, s, d) = (pin("1").to_string(), pin("2").to_string(), pin("3").to_string());
                 // Rg of the die.
                 let (gi, di) = (format!("{r}#g"), format!("{r}#d"));
                 let (gn, gin, dn, din, sn) = (b.net(&g), b.net(&gi), b.net(&d), b.net(&di), b.net(&s));
-                b.add(Device::Resistor { p: gn, n: gin, r: match (hv, slow) { (false, true) => 2.1, (false, false) => 1.4, (true, true) => 1.47, (true, false) => 0.98 } });
+                b.add(Device::Resistor { p: gn, n: gin, r: if new { if slow { 3.9 } else { 2.6 } } else { match (hv, slow) { (false, true) => 2.1, (false, false) => 1.4, (true, true) => 1.47, (true, false) => 0.98 } } });
                 let warm = 1.0 + 0.006 * (o.tj - 25.0);
-                b.add(Device::Resistor { p: dn, n: din, r: if hv { 1.7e-3 } else { 0.9e-3 } * warm });
+                b.add(Device::Resistor { p: dn, n: din, r: if new { 0.55e-3 } else if hv { 1.7e-3 } else { 0.9e-3 } * warm });
                 // HV: large-signal threshold and gain from the transfer curve (100 A at 6 V, 400 A at 7.4 V); slow is 0.5 V lower, as the table's minimum.
-                let vt0 = match (hv, slow) { (true, true) => 4.1, (true, false) => 4.6, (false, true) => 2.2, (false, false) => o.vth } - if hv { 4e-3 } else { 6e-3 } * (o.tj - 25.0);
+                let vt0 = if new { (if slow { 3.37 } else { 4.27 }) - 4e-3 * (o.tj - 25.0) } else { (match (hv, slow) { (true, true) => 4.1, (true, false) => 4.6, (false, true) => 2.2, (false, false) => o.vth }) - if hv { 4e-3 } else { 6e-3 } * (o.tj - 25.0) };
                 // gfs 280 S typical at 100 A gives kp = gfs^2 / 2I.
-                let model = MosfetModel { kp: if hv { 102.0 } else { 392.0 } / warm, vt0, lambda: 0.0, polarity: Polarity::N };
+                let model = MosfetModel { kp: if new { 800.0 } else if hv { 102.0 } else { 392.0 } / warm, vt0, lambda: 0.0, polarity: Polarity::N };
                 let id = b.add(Device::Mosfet { d: din, g: gin, s: sn, model });
                 let body = b.add(Device::Power(PowerDevice::Clamp { a: sn, k: din, model: ClampModel { v_br: if hv { 150.0 } else { 100.0 }, i_test: 1e-3, r_br: 0.01, v_f0: 0.75, r_f: 1e-3 } }));
-                let (ciss, qgd) = match (hv, slow) { (false, true) => (16e-9, 51e-9), (false, false) => (12e-9, 34e-9), (true, true) => (6.4e-9, 24e-9), (true, false) => (4.9e-9, 15.7e-9) };
-                let (vq, ci) = if hv { (75.0f64, 25e-12) } else { (50.0, 80e-12) };
+                let (ciss, qgd) = if new { if slow { (17.6e-9, 44e-9) } else { (13.6e-9, 29e-9) } } else { match (hv, slow) { (false, true) => (16e-9, 51e-9), (false, false) => (12e-9, 34e-9), (true, true) => (6.4e-9, 24e-9), (true, false) => (4.9e-9, 15.7e-9) } };
+                let (vq, ci) = if new { (50.0, if slow { 67e-12 } else { 44e-12 }) } else if hv { (75.0f64, 25e-12) } else { (50.0, 80e-12) };
                 b.add(Device::Capacitor { p: gin, n: sn, c: ciss });
                 // Gate-drain charge over 0 to 50 V, falling with voltage.
                 let c0 = (qgd - ci * vq) / (8.0 * (vq / 8.0).atan());
                 b.add(Device::Power(PowerDevice::Mlcc { p: din, n: gin, model: MlccModel { c0: c0 + ci, c_inf: ci, v_half: 8.0 } }));
-                b.add(Device::Power(PowerDevice::Mlcc { p: din, n: sn, model: MlccModel { c0: 1e-8, c_inf: 1.5e-9, v_half: 10.0 } }));
-                fets.insert(r.to_string(), Fet { id, body, d: di, s, g: gi, soa: Recorder::new(Stress::Soa { lines: lines(hv) }), e: 0.0, i: 0.0, v: 0.0, vlin: 0.0, w: 0.0, t_lin: 0.0, foster: [0.0; 5], hot: 0.0, vgs: (0.0, 0.0), ea: 0.0, hv });
+                b.add(Device::Power(PowerDevice::Mlcc { p: din, n: sn, model: if new { MlccModel { c0: 2.2e-8, c_inf: 4.5e-9, v_half: 10.0 } } else { MlccModel { c0: 1e-8, c_inf: 1.5e-9, v_half: 10.0 } } }));
+                fets.insert(r.to_string(), Fet { id, body, d: di, s, g: gi, soa: Recorder::new(Stress::Soa { lines: lines(kind) }), e: 0.0, i: 0.0, v: 0.0, vlin: 0.0, w: 0.0, t_lin: 0.0, foster: [0.0; 5], hot: 0.0, vgs: (0.0, 0.0), ea: 0.0, kind, log: vec![], top: 0.0 });
             }
             b'Q' if p.value.contains("ZXMP10A13F") => {
                 let (g, s, d) = (pin("1"), pin("2"), pin("3"));
@@ -189,6 +222,7 @@ fn build(o: &Opt, parts: &[loon::Part]) -> Sim {
     // A charger on the output, off (1 MOhm) unless a run asks for it.
     let (cv, ci) = (b.net("#charger"), pp);
     b.add(Device::VSource { p: cv, n: pn, v: o.pack + 3.0 });
+    let hw = { let (a, c) = (b.net("DSG_DRV"), if o.hw[4] > 0.0 { pp } else { b.net("B_NEG") }); b.add(Device::Resistor { p: a, n: c, r: 1e10 }) };
     let charger = b.add(Device::Resistor { p: cv, n: ci, r: 1e6 });
     // TP4 to TP5, open until the latch is cleared by hand.
     let clear = { let (a, c) = (b.net(&pin(parts, "TP4", "1")), b.net(&pin(parts, "TP5", "1"))); b.add(Device::Resistor { p: a, n: c, r: 1e9 }) };
@@ -213,14 +247,15 @@ fn build(o: &Opt, parts: &[loon::Part]) -> Sim {
     let count = b.add(Device::VSource { p: sc, n: 0, v: 0.0 });
     let (u42, u41, u43) = (u.pack.clone(), u.ld.clone(), u.dsg.clone());
     let small = parts.iter().filter(|p| p.refdes.starts_with('D') && ["BAS21", "BAS16", "1N4148"].iter().any(|x| p.value.contains(x))).filter_map(|p| Some((p.refdes.clone(), p.pins.get("1")?.clone(), p.pins.get("2")?.clone()))).collect();
-    Sim { cold: o.up >= 0.0, small, b: b.build(1e-9), fets, clamps, bolt, dsg, chg, count, t: 0.0, tj: o.tj, shunts, u, unseen, charger, clear, pd, peak_i: 0.0, next: 0.0, trace: o.trace, bjts, low: vec![("U1.42 PACK", u42, 0.0, 0.0), ("U1.41 LD", u41, 0.0, 0.0), ("U1.43 DSG", u43, 0.0, 0.0)], fw, fw_i: (0.0, 0.0), bad }
+    Sim { cold: o.up >= 0.0, small, b: b.build(1e-9), fets, clamps, bolt, dsg, chg, count, t: 0.0, tj: o.tj, shunts, u, unseen, charger, hw, clear, pd, peak_i: 0.0, next: 0.0, trace: o.trace, bjts, low: vec![("U1.42 PACK", u42, 0.0, 0.0), ("U1.41 LD", u41, 0.0, 0.0), ("U1.43 DSG", u43, 0.0, 0.0)], fw, fw_i: (0.0, 0.0), bad }
 }
 
 impl Sim {
     fn v(&self, n: &str) -> f64 { self.b.volts(n).unwrap_or(f64::NAN) }
     fn set(&mut self, id: usize, x: f64) { if self.b.env().value(id) != Some(x) { self.b.env().set_value(id, x); self.b.env().mark_discontinuity(); } }
     fn step(&mut self, h: f64) -> Result<f64, String> {
-        self.b.step(h).map_err(|e| format!("{e} (t = {:.3} us)", self.t * 1e6))?;
+        // A step the solver can't take is tried again in fifths.
+        if let Err(e) = self.b.step(h) { if h < 1e-12 { return Err(format!("{e} (t = {:.3} us)", self.t * 1e6)) } let mut i = 0.0; for _ in 0..5 { i = self.step(h / 5.0)?; } return Ok(i) }
         self.t += h;
         let cur = self.b.env().observe().device_currents;
         let total: f64 = -self.shunts.iter().map(|k| cur[*k]).sum::<f64>();
@@ -233,12 +268,15 @@ impl Sim {
             let i = ch + av;
             let w = vds * i;
             f.soa.push(Sample { t: self.t, dt: h, v: vds.abs(), i, p: w.max(0.0) });
+            if vds.abs() < 100.0 { f.top = f.top.max(i.max(0.0) / vcad_ecad_sim::circuit::margin::soa_current(&lines(f.kind), vds.abs().max(0.1), 1e-6)); } else { f.top = f64::INFINITY; }
+            // Every 50 ns: time, energy so far, energy times voltage so far.
+            { let e = f.log.last().map_or([self.t, 0.0, 0.0, 0.0], |x| *x); let (de, dv) = (w.max(0.0) * h, w.max(0.0) * h * vds.abs()); if f.log.is_empty() || self.t - e[3] >= 50e-9 { f.log.push([self.t, e[1] + de, e[2] + dv, self.t]); } else { let l = f.log.last_mut().unwrap(); *l = [self.t, e[1] + de, e[2] + dv, e[3]]; } }
             f.i = f.i.max(i.abs()); f.v = f.v.max(vds); f.w = f.w.max(w);
             f.vgs = (f.vgs.0.min(vgs), f.vgs.1.max(vgs));
-            if vds > if f.hv { 140.0 } else { 90.0 } && av > 0.1 { f.ea += vds * av * h; }
+            if vds > if f.kind == 1 { 140.0 } else { 90.0 } && av > 0.1 { f.ea += vds * av * h; }
             if vds > 2.0 && i > 1.0 { f.t_lin += h; f.e += w * h; f.vlin = f.vlin.max(i); }
             let mut rise = 0.0;
-            for (x, (r, tau)) in f.foster.iter_mut().zip(if f.hv { ZTH_HV } else { ZTH }) { *x += h * (w.max(0.0) * r - *x) / tau; rise += *x; }
+            for (x, (r, tau)) in f.foster.iter_mut().zip(match f.kind { 0 => ZTH, 1 => ZTH_HV, _ => ZTH_7 }) { *x += h * (w.max(0.0) * r - *x) / tau; rise += *x; }
             f.hot = f.hot.max(rise);
         }
         for q in &mut self.low { let x = v(&q.1); q.2 = q.2.min(x); if x < -0.3 { q.3 += h; } }
@@ -267,7 +305,7 @@ impl Sim {
     }
     fn reset(&mut self) {
         self.t = 0.0; self.fw_i = (0.0, 0.0); self.peak_i = 0.0; self.next = 0.0; self.b.restart_recorders();
-        for f in self.fets.values_mut() { f.soa = Recorder::new(Stress::Soa { lines: lines(f.hv) }); f.e = 0.0; f.i = 0.0; f.v = 0.0; f.vlin = 0.0; f.w = 0.0; f.t_lin = 0.0; f.foster = [0.0; 5]; f.hot = 0.0; f.vgs = (0.0, 0.0); f.ea = 0.0; }
+        for f in self.fets.values_mut() { f.soa = Recorder::new(Stress::Soa { lines: lines(f.kind) }); f.e = 0.0; f.i = 0.0; f.v = 0.0; f.vlin = 0.0; f.w = 0.0; f.t_lin = 0.0; f.foster = [0.0; 5]; f.hot = 0.0; f.vgs = (0.0, 0.0); f.ea = 0.0; f.log.clear(); f.top = 0.0; }
         for c in &mut self.clamps { c.4 = 0.0; c.5 = 0.0; c.6 = 0.0; }
         for q in &mut self.bjts { q.4 = 0.0; }
         for q in &mut self.low { q.2 = 0.0; q.3 = 0.0; }
@@ -298,18 +336,19 @@ impl Sim {
         if self.bad.is_empty() { println!("  PASS for the parts it models"); Ok(()) } else { Err(format!("{} limits failed", self.bad.len())) }
     }
     fn report(&mut self) {
-        let rating = |hv: bool| vcad_ecad_sim::circuit::margin::Rating { name: "SOA".into(), stress: Stress::Soa { lines: lines(hv) }, min: None, max: Some(1.0), source: String::new(), needs: vec![] };
+        let rating = |kind: u8| vcad_ecad_sim::circuit::margin::Rating { name: "SOA".into(), stress: Stress::Soa { lines: lines(kind) }, min: None, max: Some(1.0), source: String::new(), needs: vec![] };
         // The chart is for 25 C; its thermal part scales with the headroom to 175 C.
         let derate = (175.0 - self.tj) / 150.0;
         let mut bad = vec![];
         let mut lim = |part: &str, what: &str, x: f64, max: f64| if !(x <= max) { bad.push(format!("FAIL {part}: {what} {x:.2}, limit {max}")) };
         for (n, f) in &self.fets {
-            let s = f.soa.margin(n, &rating(f.hv), 0.1, &[], false, None).value.unwrap_or(f64::NAN) / derate;
-            lim(n, "share of the limit curve", s, 0.8);
+            let s = f.soa.margin(n, &rating(f.kind), 0.1, &[], false, None).value.unwrap_or(f64::NAN) / derate;
+            let run = s; let (s, at) = pulses(&f.log, f.top, f.kind, self.tj, f.hot);
+            lim(n, "share of the limit curve", s, 0.7);
             lim(n, "VDS", f.v, 90.0);
             lim(n, "VGS", f.vgs.1.max(-f.vgs.0), 20.0);
             lim(n, "junction C", self.tj + f.hot, 175.0);
-            println!("  {n}: peak {:5.0} A, {:5.0} A while VDS > 2 V, VDS {:5.1} V, {:7.4} J, {:6.0} W, half on {:6.2} us, SOA {s:5.2}, junction {:4.0} C, VGS {:5.1} to {:4.1} V{}", f.i, f.vlin, f.v, f.e, f.w, f.t_lin * 1e6, self.tj + f.hot, f.vgs.0, f.vgs.1, if f.ea > 0.0 { format!(", AVALANCHE {:.3} J", f.ea) } else { String::new() });
+            println!("  {n}: peak {:5.0} A, {:5.0} A while VDS > 2 V, VDS {:5.1} V, {:7.4} J, {:6.0} W, half on {:6.2} us, SOA {s:5.2} (over {:.1} us; running pulse {run:.2}), junction {:4.0} C, VGS {:5.1} to {:4.1} V{}", f.i, f.vlin, f.v, f.e, f.w, f.t_lin * 1e6, at * 1e6, self.tj + f.hot, f.vgs.0, f.vgs.1, if f.ea > 0.0 { format!(", AVALANCHE {:.3} J", f.ea) } else { String::new() });
         }
         for (n, max) in [(self.u.bat.as_str(), 85.0), (&self.u.chg, 85.0), (&self.u.dsg, 85.0), (&self.u.ld, 85.0), (&self.u.pack, 85.0), (&self.u.buck, 100.0), (&self.u.srp, 2.1), (&self.u.srn, 2.1), (&self.u.ovp_afe, 5.5), (&self.u.ovp_mcu, 5.5), (&self.u.lat_mcu, 5.5)] { match self.b.range(n) { Some((_, b)) => lim(n, "volts", b, max), None => lim(n, "net not found, volts", f64::NAN, max) } }
         for q in &self.bjts { lim(&q.0, "reverse base-emitter V", q.4, 5.0); }
@@ -338,11 +377,18 @@ fn short(o: &Opt, parts: &[loon::Part]) -> Result<(), String> {
     if o.drop { s.set(o.s33.get(), 0.0); }
     s.set(bolt, (0.12 * o.r).max(1e-3));
     let (mut over, mut at, mut done) = (None, None, None);
+    // hwt= A, hwf= us, hwd= us, hwl= us (sense loop inductance over its shunt's resistance, 1 us for 1 nH at 1 mOhm): a trip of its own beside the AFE. It pulls DSG_DRV to B- through 20 Ohm, or with hwp=1 to PACK_POS.
+    let (mut hf, mut was, mut hot, mut hwat) = (0.0, 0.0, None::<f64>, None::<f64>);
     let mut off = 0.0;
     while s.t < 400e-6 {
         let h = o.step * if s.t < 150e-6 { 5e-9 } else { 20e-9 };
         s.afe(at.is_none(), true);
         let i = s.step(h)?;
+        if o.hw[0] > 0.0 {
+            let x = i + o.hw[3] * (i - was) / h; was = i; hf += (x - hf) * h / (o.hw[1] + h);
+            if hot.is_none() && hf > o.hw[0] { hot = Some(s.t); }
+            if hwat.is_none() && hot.is_some_and(|t| s.t >= t + o.hw[2]) { hwat = Some(s.t); s.set(s.hw, 20.0); if at.is_none() { at = Some(s.t); off = i; over.get_or_insert(s.t); } println!("  own trip: {:.1} us, gates pulled at {:.1} us with {i:.0} A", hot.unwrap() * 1e6, s.t * 1e6); }
+        }
         // What the AFE compares: its own two pins, after the filter on the board.
         let seen = (s.v(&s.u.srn) - s.v(&s.u.srp)) / 0.5e-3;
         if over.is_none() && seen > trip { over = Some(s.t); }
@@ -509,7 +555,7 @@ fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|x| { let (k, v) = x.split_once('=').expect("key=value"); (k.into(), v.into()) }).collect();
     let n = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
     let max = a.get("board").is_none_or(|b| b == "max");
-    let o = Opt { max, r: n("r", if max { 0.042 } else { 0.083 }), l: n("l", 1.0) * 1e-6, cell: n("cell", 0.5), pack: n("pack", 50.4), delay: n("delay", if a.get("run").is_some_and(|r| r == "lv") { 30.0 } else { 15.0 }) * 1e-6, tj: n("tj", 25.0), slow: n("slow", 1.0) > 0.0, beta: n("beta", 100.0), r_afe: n("rafe", 45.0), step: n("step", 1.0), run: a.get("run").cloned().unwrap_or("short".into()), on: n("on", 11.0), load: n("load", 1.0), tvs: n("tvs", 0.0), slow_at: a.get("slow_at").cloned().unwrap_or("Q5".into()), open: a.get("open").cloned().unwrap_or_default(), count: None, vth: n("vth", 3.0), fw: n("fw", 0.0), extra: n("extra", 0.0), leak: n("leak", 1e8), hv: n("hv", 0.0) > 0.0, level: n("trip", if max { 200.0 } else { 160.0 }), nf: n("nf", if max { 4.0 } else { 2.0 }) as usize, aq: n("aq", 0.0) * 1e-9, acc: n("acc", 1.0), pull: n("pull", 0.0), vfd1: n("vfd1", 0.02), dv: n("dv", 0.47), dr: n("dr", 0.003), dl: n("dl", 5.0) * 1e-9, dn: n("dn", 1.0), lead: n("lead", -1.0) * 1e-6, old: a.get("old").cloned().unwrap_or_default(), charge: n("charge", 0.0), drop: n("drop", 0.0) > 0.0, up: n("up", -1.0) * 1e-3, s33: Default::default(), dc: n("dc", 2.0) * 1e-12, mis: n("mis", 0.0) * 1e-3, v33: n("v33", if a.get("run").is_some_and(|r| r == "plug") { 0.0 } else { 3.3 }), q7: n("q7", 1.0) > 0.0,
+    let o = Opt { max, hw: [n("hwt", 0.0), n("hwf", 7.0) * 1e-6, n("hwd", 0.5) * 1e-6, n("hwl", 0.0) * 1e-6, n("hwp", 0.0)], r: n("r", if max { 0.042 } else { 0.083 }), l: n("l", 1.0) * 1e-6, cell: n("cell", 0.5), pack: n("pack", 50.4), delay: n("delay", if a.get("run").is_some_and(|r| r == "lv") { 30.0 } else { 15.0 }) * 1e-6, tj: n("tj", 25.0), slow: n("slow", 1.0) > 0.0, beta: n("beta", 100.0), r_afe: n("rafe", 45.0), step: n("step", 1.0), run: a.get("run").cloned().unwrap_or("short".into()), on: n("on", 11.0), load: n("load", 1.0), tvs: n("tvs", 0.0), slow_at: a.get("slow_at").cloned().unwrap_or("Q5".into()), open: a.get("open").cloned().unwrap_or_default(), count: None, vth: n("vth", 3.0), fw: n("fw", 0.0), extra: n("extra", 0.0), leak: n("leak", 1e8), hv: n("hv", 0.0) > 0.0, level: n("trip", if max { 200.0 } else { 160.0 }), nf: n("nf", if max { 4.0 } else { 2.0 }) as usize, aq: n("aq", 0.0) * 1e-9, acc: n("acc", 1.0), pull: n("pull", 0.0), vfd1: n("vfd1", 0.02), dv: n("dv", 0.47), dr: n("dr", 0.003), dl: n("dl", 5.0) * 1e-9, dn: n("dn", 1.0), lead: n("lead", -1.0) * 1e-6, old: a.get("old").cloned().unwrap_or_default(), charge: n("charge", 0.0), drop: n("drop", 0.0) > 0.0, up: n("up", -1.0) * 1e-3, s33: Default::default(), dc: n("dc", 2.0) * 1e-12, mis: n("mis", 0.0) * 1e-3, v33: n("v33", if a.get("run").is_some_and(|r| r == "plug") { 0.0 } else { 3.3 }), q7: n("q7", 1.0) > 0.0,
         set: a.get("set").map_or(BTreeMap::new(), |t| t.split(',').map(|x| { let (k, v) = x.split_once(':').unwrap(); (k.into(), v.parse().unwrap()) }).collect()),
         trace: a.get("trace").map(|t| { let v: Vec<f64> = t.split(',').map(|x| x.parse().unwrap()).collect(); (v[0] * 1e-6, v[1] * 1e-6, v[2] * 1e-6) }) };
     let _ = o.count; let _ = STRONGER.set((n("soa1", 1.0), n("soa10", 1.0)));
@@ -520,6 +566,8 @@ fn main() {
     // "100n 50V (max: 10n)": the max pack fits the other value.
     if max { for p in &mut parts { if let Some((_, x)) = p.value.split_once("(max: ") { p.value = x.trim_end_matches(')').to_string() } } }
     if !odd.is_empty() { for x in odd.iter().take(20) { println!("  FAIL reading the netlist: {x}"); } println!("FAIL: {} problems reading the netlist, so nothing was checked", odd.len()); std::process::exit(1) }
+    // fet=NAME: another FET in Q1 to Q8.
+    if let Some(f) = a.get("fet") { for p in &mut parts { if (1..=8).any(|k| p.refdes == format!("Q{k}")) { p.value = f.clone() } } }
     // Self-test: fault=REF:open | x100 | d100 | swap:1:2 | net:PIN:NET
     if let Some(f) = a.get("fault") {
         let w: Vec<&str> = f.split(':').collect();
@@ -534,10 +582,10 @@ fn main() {
     }
     if o.run == "all" { std::process::exit(all(&a)) }
     println!("{:?}", a);
-    let known = ["soa1", "soa10", "loon", "board", "run", "r", "l", "cell", "pack", "delay", "tj", "slow", "beta", "rafe", "step", "on", "load", "tvs", "slow_at", "open", "vth", "fw", "extra", "leak", "hv", "trip", "nf", "aq", "acc", "pull", "vfd1", "dv", "dr", "dl", "dn", "lead", "old", "charge", "drop", "up", "dc", "mis", "v33", "q7", "set", "trace", "fault", "vcad"];
+    let known = ["hwt", "hwf", "hwd", "hwl", "hwp", "fet", "soa1", "soa10", "loon", "board", "run", "r", "l", "cell", "pack", "delay", "tj", "slow", "beta", "rafe", "step", "on", "load", "tvs", "slow_at", "open", "vth", "fw", "extra", "leak", "hv", "trip", "nf", "aq", "acc", "pull", "vfd1", "dv", "dr", "dl", "dn", "lead", "old", "charge", "drop", "up", "dc", "mis", "v33", "q7", "set", "trace", "fault", "vcad"];
     if let Some(k) = a.keys().find(|k| !known.contains(&k.as_str())) { println!("  FAIL: unknown option {k}"); std::process::exit(1) }
     if let Some(k) = o.set.keys().find(|k| !parts.iter().any(|p| p.refdes == **k) && !(o.run == "lv" && lv::TRIES.contains(&k.as_str()))) { println!("  FAIL: set= names {k}, which is not in the netlist"); std::process::exit(1) }
-    let changed: Vec<&String> = a.keys().filter(|k| ["soa1", "soa10", "open", "set", "fw", "extra", "hv", "nf", "pull", "fault", "dn"].contains(&k.as_str())).collect();
+    let changed: Vec<&String> = a.keys().filter(|k| ["hwt", "fet", "soa1", "soa10", "open", "set", "fw", "extra", "hv", "nf", "pull", "fault", "dn"].contains(&k.as_str())).collect();
     if !changed.is_empty() { println!("  NOT THE BOARD AS DRAWN, changed by {changed:?}") }
     let r = match o.run.as_str() { "short" => short(&o, &parts), "latch" => latch(&o, &parts), "plug" => plug(&o, &parts), "trip" => trip(&o, &parts), "ramp" => ramp(&o, &parts), "lv" => lv::run(&o, &parts), "clamps" => clamps::run(&parts), "pins" => pins::run(&parts, o.pack, o.max), "parts" => { for p in &parts { println!("{} {} {:?}", p.refdes, p.value, p.pins) } Ok(()) } x => Err(format!("no run {x}")) };
     if let Err(e) = r { println!("  {}{e}", if e.ends_with("limits failed") { "" } else { "FAIL, the solver gave up, so nothing is shown to be right: " }); std::process::exit(1) }

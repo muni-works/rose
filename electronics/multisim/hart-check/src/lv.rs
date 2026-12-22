@@ -28,7 +28,7 @@ fn line(p: &[(f64, f64)], v: f64) -> f64 {
 
 /// Tries, all through set=: FET:18510, FET:17573 or FET:7 (BSC007N04LS6), both FETs, BODY:1 the same FET as a diode across the output, TVS:n SMDJ13A across the cells after the fuses, PNP:1 the pro board's gate pull-off, TAP:1 the charger on FET_MID instead of
 /// VBAT_OUT, GZ:16 a zener from gate to source, NEG:1 NEG_CLAMP also on the charger's sense pins, RS:Ohm for R51 and R52, AGAIN:1 a second short 1 s later.
-pub const TRIES: [&str; 18] = ["FET", "BODY", "TVS", "TV", "PNP", "TAP", "GZ", "GG", "NEG", "RS", "PF", "PA", "PB", "SK", "AGAIN", "CAP", "START", "FREE"];
+pub const TRIES: [&str; 20] = ["FET", "BODY", "TVS", "TV", "PNP", "TAP", "GZ", "GG", "NEG", "RS", "PF", "PA", "PB", "SK", "AGAIN", "CAP", "START", "FREE", "LOAD", "DROP"];
 pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     let opt = |k: &str| o.set.get(k).copied().unwrap_or(0.0);
     // The FETs' kind comes from the file; FET: only replaces it.
@@ -58,6 +58,8 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     l!("VBAT_OUT", "#x", o.l * (1.0 - o.cell)); r!("#x", "#y", 3e-3);
     // CAP: uF across the far end instead of the short, empty. START:1 the FETs close onto it, else the pack is plugged in with its FETs on. FREE:1 the AFE never trips.
     let cap = opt("CAP"); if cap > 0.0 { c!("#cap", "GND", cap * 1e-6); r!("#cap", "GND", 1e5); }
+    // LOAD: a steady load in A at the far end, behind CAP. DROP:1 it lets go at once; without DROP the pack cuts it off (acc= sets the trip).
+    let lamps = opt("LOAD"); let bulb = if lamps > 0.0 { Some(r!("#cap", "GND", o.pack / lamps)) } else { None };
     let start = opt("START") > 0.0;
     let bolt = r!("#y", if cap > 0.0 { "#cap" } else { "GND" }, 1e6);
     let mut fets = vec![];
@@ -129,6 +131,9 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
         b.add(Device::Power(PowerDevice::Clamp { a: d, k: s, model: ClampModel::rectifier(0.7, 0.05) }));
         c!(&sn, &gn, 465e-12); c!(&dn, &sn, 45e-12); c!(&dn, &gn, 55e-12);
     }
+    for p in parts.iter().filter(|p| is(p, "BZT52B13")) { let (a, k) = (n!(&at(p, "2")), n!(&at(p, "1"))); used.push(p.refdes.clone()); b.add(Device::Power(PowerDevice::Clamp { a, k, model: ClampModel { v_br: 13.26, i_test: 5e-3, r_br: 15.0, v_f0: 0.7, r_f: 1.0 } })); c!(&at(p, "1"), &at(p, "2"), 100e-12); }
+    if parts.iter().any(|p| p.refdes == "R61") { let (a, c) = two("R61"); r!(&a, &c, val("R61")); }
+    let pf: Vec<(String, String)> = parts.iter().filter(|p| is(p, "AO3407A")).map(|p| (at(p, "2"), at(p, "1"))).collect();
     for p in parts.iter().filter(|p| is(p, "BAT54") && p.pins.values().all(|x| x.starts_with("CHG_SR"))) {
         let (a, k) = (n!(&at(p, "2")), n!(&at(p, "1"))); let mid = b.net(&format!("#sk{}", p.refdes)); used.push(p.refdes.clone());
         b.add(Device::Diode { p: a, n: mid, model: DiodeModel { is: 1.0e-7 * 2f64.powf((o.tj - 25.0) / 10.0), n: 1.05 * (o.tj + 273.0) / 298.0 } }); b.add(Device::Resistor { p: mid, n: k, r: 3.0 });
@@ -149,7 +154,7 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     // Shunt filter.
     r!("GND", "AFE_SRN", val("R14")); r!("B_NEG", "AFE_SRP", val("R13")); for x in ["C14", "C15", "C16"] { if parts.iter().any(|p| p.refdes == x) { let (a, c) = two(x); c!(&a, &c, val(x)); } }
     // Parts on the output and the gates that this model leaves out.
-    let hand = ["Q1", "Q2", "Q7", "D1", "R2", "R13", "R14", "R16", "R17", "R18", "R19", "R20", "R21", "R50", "R51", "R52", "R56", "R60", "C14", "C15", "C16", "C17", "C52", "C53", "C54", "C55", "C56", "C57"];
+    let hand = ["Q1", "Q2", "Q7", "D1", "R2", "R13", "R14", "R16", "R17", "R18", "R19", "R20", "R21", "R50", "R51", "R52", "R56", "R60", "R61", "C14", "C15", "C16", "C17", "C52", "C53", "C54", "C55", "C56", "C57"];
     println!("  modelled from the file: {} {}", hand.iter().filter(|x| parts.iter().any(|p| p.refdes == **x)).copied().collect::<Vec<_>>().join(" "), used.join(" "));
     println!("  touching the same nets, not modelled: {}", parts.iter().filter(|p| !hand.contains(&p.refdes.as_str()) && !used.contains(&p.refdes) && p.pins.values().any(|x| ["VBAT_OUT", "FET_MID", "B_PROT", "DSG_G", "DSG_GB", "DSG_DRV", "CHG_G", "NEG_CLAMP", "AFE_PACK", "AFE_LD", "AFE_DSG", "AFE_CHG", "AFE_SRP", "AFE_SRN", "CHG_SRP_PIN", "CHG_SRN_PIN", "CHG_SRP_S", "CHG_SRN_S", "CHG_BAT", "CHG_VSYS"].contains(&x.as_str()))).map(|p| p.refdes.as_str()).collect::<Vec<_>>().join(" "));
     // AFE drivers: on, BAT + 11 V behind 2.5 k; DSG off, 45 Ohm to VSS while the pin is above LD; CHG off, 1 k to BAT.
@@ -164,6 +169,7 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     if start { let z = 0.0; b.precharge(&[("#cells", o.pack), ("#c1", o.pack), ("B_PROT", o.pack), ("FET_MID", o.pack - 0.5), ("VBAT_OUT", z), ("#x", z), ("#y", z), ("#cap", z), ("#c17", z), ("CHG_VSYS", z), ("#C52", z), ("#C53", z), ("CHG_SRN", z), ("CHG_BAT", z), ("CHG_SRN_PIN", z), ("CHG_SRP_PIN", z), ("AFE_PACK", z), ("AFE_LD", z), ("AFE_CHG", o.pack), ("AFE_DSG", z), ("CHG_G", o.pack), ("DSG_G", z), ("Q1#g", o.pack), ("Q2#g", z), ("#base", z), ("#R51", z), ("#R52", z), ("DSG_DRV", z), ("DSG_GB", z), ("CHG_SRP_S", z), ("CHG_SRN_S", z)]); }
     let h = 5e-9 * o.step;
     let put = |b: &mut vcad_ecad_sim::circuit::board::Board, id: usize, x: f64| { if b.env().value(id) != Some(x) { b.env().set_value(id, x); b.env().mark_discontinuity(); } };
+    if lamps > 0.0 { b.precharge(&[("#cap", o.pack)]); put(&mut b, bolt, 1e-3); }
     if start { for (d, x) in [(don, 0.0), (doff, 1.0), (con, 0.0), (coff, 1.0)] { put(&mut b, d, x); } put(&mut b, bolt, 1e-3); }
     // Settle the slow nodes with long steps first.
     for _ in 0..4000 { b.step(1e-6).map_err(|e| format!("{e} (settling)"))?; }
@@ -178,8 +184,8 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
         while rest < 1.0 { match b.step(h) { Ok(_) => { rest += h; h = (h * 1.1).min(1e-3) } Err(e) => { h /= 4.0; if h < 1e-10 { return Err(format!("{e} (between the shorts)")) } } } }
         println!("  before it: NEG_CLAMP {:.3} V, output {:.2} V", b.volts("NEG_CLAMP").unwrap(), b.volts("VBAT_OUT").unwrap());
     }
-    put(&mut b, bolt, 1e-3); if o.drop { put(&mut b, s33, 0.0); }
-    let watch = ["VBAT_OUT", "AFE_PACK", "AFE_LD", "AFE_DSG", "DSG_G", "CHG_SRN_PIN", "CHG_SRP_PIN", "FET_MID"]; let mut high = [0.0f64; 8]; let mut gs = (0.0f64, 0.0f64);
+    put(&mut b, bolt, 1e-3); if let Some(x) = bulb { if opt("DROP") > 0.0 { put(&mut b, x, 1e5); } } if o.drop { put(&mut b, s33, 0.0); }
+    let watch = ["VBAT_OUT", "AFE_PACK", "AFE_LD", "AFE_DSG", "DSG_G", "CHG_SRN_PIN", "CHG_SRP_PIN", "FET_MID"]; let mut high = [0.0f64; 8]; let mut gs = (0.0f64, 0.0f64); let mut pgs = 0.0f64;
     let mut low = watch.map(|_| (0.0f64, 0.0f64));
     let (mut pw, mut iq2, mut diff) = (0.0f64, 0.0f64, 0.0f64); let (mut t, mut over, mut off, mut peak, mut vds, mut id1, mut ed1, mut eq2, mut gone, mut hold) = (0.0, None::<f64>, None::<f64>, 0.0f64, 0.0f64, 0.0f64, 0.0, 0.0, 0.0, 0.0f64);
     let mut next = 0.0;
@@ -194,7 +200,7 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
         if i.abs() > 1.0 { gone = t; }
         for (q, x) in high.iter_mut().zip(watch) { *q = q.max(v(x)); } let y = v("Q2#g") - v("VBAT_OUT"); gs = (gs.0.min(y), gs.1.max(y));
         diff = diff.max((v("CHG_SRP_PIN") - v("CHG_SRN_PIN")).abs()); for (q, x) in low.iter_mut().zip(watch) { let y = v(x); q.0 = q.0.min(y); if y < -0.3 { q.1 += h; } }
-        let w = v("FET_MID") - v("VBAT_OUT"); vds = vds.max(w); let iq = cur[fets[1].0] - cur[fets[1].1];
+        for (s, g) in &pf { pgs = pgs.max((v(s) - v(g)).abs()); } let w = v("FET_MID") - v("VBAT_OUT"); vds = vds.max(w); let iq = cur[fets[1].0] - cur[fets[1].1];
         if w > 2.0 { eq2 += w * iq * h; pw = pw.max(w * iq); iq2 = iq2.max(iq); }
         soa.push(Sample { t, dt: h, v: w.abs(), i: iq.max(0.0), p: (w * iq).max(0.0) }); if w > 1.0 && iq > 0.5 { half += h; }
         let f = -cur[d1]; if f > 0.1 { back = back.max(f); eback += f * v("VBAT_OUT") * h; }
@@ -231,7 +237,8 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     println!("  Q2 gate to source: {:.1} to {:.1} V, limit 20{}", gs.0, gs.1, if gs.1 > 20.0 || gs.0 < -20.0 { bad += 1; "  FAIL" } else { "" });
     for (x, hi) in [(5, 30.0), (6, 30.0)] { let v = high[x]; println!("  {}: highest {v:.1} V, limit {hi}{}", watch[x], if v > hi { bad += 1; "  FAIL" } else { "" }); }
     println!("  FET_MID: highest {:.1} V; output highest {:.1} V, limit 25{}", high[7], high[0], if high[0] > 25.0 { bad += 1; "  FAIL" } else { "" });
-    println!("  = share {share:.3} pulse {:.3} mid {:.1} diff {diff:.2} dsg {:.3} pack {:.3} srn {:.3} srp {:.3} out {:.2} top {:.1} half {:.0} run {run:.3} peak {peak:.0} off {:.1} gs {:.1} {:.1} fails {bad}", peak / kind.idm, high[7], low[3].0, low[1].0.min(low[2].0), low[5].0, low[6].0, low[0].0, high[0], half * 1e6, off * 1e6, gs.0, gs.1);
+    if !pf.is_empty() { println!("  sense line FETs, gate to source: at most {pgs:.1} V, limit 16{}", if pgs > 16.0 { bad += 1; "  FAIL" } else { "" }); }
+    println!("  = share {share:.3} pulse {:.3} mid {:.1} diff {diff:.2} dsg {:.3} pack {:.3} srn {:.3} srp {:.3} out {:.2} top {:.1} half {:.0} run {run:.3} peak {peak:.0} off {:.1} gs {:.1} {:.1} pgs {pgs:.1} fails {bad}", peak / kind.idm, high[7], low[3].0, low[1].0.min(low[2].0), low[5].0, low[6].0, low[0].0, high[0], half * 1e6, off * 1e6, gs.0, gs.1);
     if bad > 0 { verdict = Err(format!("{bad} limits failed")); }
     }
     verdict

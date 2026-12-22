@@ -152,6 +152,16 @@ pub fn run(parts: &[Part], pack: f64, max: bool) -> Result<(), String> {
     // U1. Outputs CHG and DSG 11 V over BAT; PDSG at BAT; thermistor pins pulled to 1.8 V by 18 k.
     for (n, v, r) in [("46", pack + 10.0, 5e3), ("45", pack + 10.0, 2500.0), ("43", pack + 10.0, 2500.0), ("39", pack - 0.7, 2000.0), ("24", 1.8, 5.0), ("21", 1.8, 18e3), ("23", 1.8, 18e3), ("31", 1.8, 18e3), ("22", 4.5, 5e5)] { src(&mut b, &u("U1", n), v, r); }
     let reg1 = src(&mut b, &u("U1", "35"), 0.0, 1.0).0;
+    // A TPS709 3.3 V regulator between REG1 and +3V3: 1 OUT, 3 and 7 GND, 4 EN, 6 IN. It needs 2.7 V at IN plus its dropout and 0.9 V at EN.
+    let ldo = parts.iter().find(|p| p.value.contains("TPS70933")).map(|p| p.refdes.clone());
+    let ldo_src = ldo.as_ref().map(|r| {
+        for n in ["3", "7"] { let g = u(r, n); if g != GND { bad.push(format!("FAIL {r}.{n}: a ground pin on {g}, not {GND}")) } }
+        range(&mut bad, format!("{r} output: capacitance"), caps(parts, &u(r, "1"), GND), 2e-6, 100e-6);
+        range(&mut bad, format!("{r} input: capacitance"), caps(parts, &u(r, "6"), GND), 0.9e-6, 220e-6);
+        range(&mut bad, format!("{r}.4 EN: pull-down"), ohms(parts, &u(r, "4"), GND), 10e3, 1e6);
+        if u(r, "4") != u("U1", "35") { bad.push(format!("FAIL {r}.4 EN: on {}, not on U1's REG1", u(r, "4"))) }
+        src(&mut b, &u(r, "1"), 0.0, 0.5).0
+    });
     let sw = src(&mut b, &u("U7", "8"), 0.0, 0.05).0;
     let lx = src(&mut b, &u("U3", "48"), 0.0, 0.05).0;
     let iso = src(&mut b, &u("U5", "12"), 0.0, 1.0).0;
@@ -181,6 +191,7 @@ pub fn run(parts: &[Part], pack: f64, max: bool) -> Result<(), String> {
             vlx = if core { (vlx + 0.3 * (1.1 - get(s, "U3", "50"))).clamp(0.0, get(s, "U3", "49")) } else { 0.0 };
             let r1 = if get(s, "U1", "36") > 4.1 { 3.3 } else { (get(s, "U1", "36") - 0.3).max(0.0) };
             let vi = if get(s, "U5", "9") > 4.4 { 5.0 } else { 0.0 };
+            if let (Some(r), Some(id)) = (&ldo, ldo_src) { let x = get(s, r, "6"); let v = if x > 2.7 && get(s, r, "4") > 0.9 { (x - 0.3).min(3.3) } else { 0.0 }; s.env().set_value(id, v); }
             for (id, v) in [(sw, vsw), (lx, vlx), (reg1, r1), (iso, vi)] { s.env().set_value(id, v); }
             s.env().mark_discontinuity();
             // At rest only the end point matters: a hiccup on the way is fine, one near the end is not.
@@ -198,6 +209,7 @@ pub fn run(parts: &[Part], pack: f64, max: bool) -> Result<(), String> {
             ("U2", "2", pack - 1.0, pack), ("U2", "24", -0.1, 0.1), ("U7", "2", pack - 2.0, pack), ("U7", "3", 1.8, pack), ("U7", "5", 1.15, 1.25),
             ("U3", "44", 3.1, 3.5), ("U3", "46", 3.1, 3.5), ("U3", "49", 3.1, 3.5), ("U3", "53", 3.1, 3.5), ("U3", "54", 3.1, 3.5), ("U3", "6", 1.05, 1.15), ("U3", "23", 1.05, 1.15), ("U3", "39", 1.05, 1.15), ("U3", "50", 1.05, 1.15),
             ("U3", "26", 2.6, 3.5), ("U3", "60", 2.6, 3.5), ("U3", "9", -0.1, 0.5), ("U3", "10", 2.6, 3.5), ("U3", "12", 2.6, 3.5), ("U3", "8", -0.1, 0.4), ("U4", "8", 3.1, 3.5), ("U5", "1", 3.1, 3.5), ("U5", "9", 4.5, 5.4), ("U5", "12", 4.5, 5.4), ("U5", "20", 4.5, 5.4), ("U5", "13", 4.5, 5.4)] { w(r, n, lo, hi); }
+        if let Some(r) = &ldo { for (n, lo, hi) in [("1", 3.15, 3.45), ("4", 2.9, 3.6), ("6", 3.6, 30.0)] { w(r, n, lo, hi); } }
         for n in ["1", "11", "20", "30", "38", "45"] { w("U3", n, 3.1, 3.5); }
     }
     let check = |s: &vcad_ecad_sim::circuit::board::Board, bad: &mut Vec<String>, when: &str, list: &[(String, String, f64, f64)]| for (p, net, lo, hi) in list {
