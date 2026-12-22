@@ -25,7 +25,7 @@ otherwise. Muni's overall plan, and where rose sits in it, is at
 | [`body/`](body) | The humanoid: mini (100 cm, 22 DoF, router-cut 3.2 mm plate, printed skins) and full, generated from one set of Python sources. Its fab package is in [`body/fab/`](body/fab). |
 | [`head/`](head) | cortex, the head: a detachable module with the compute, battery, cameras, mics and a screen face, which docks on the neck or sits on a desk. Spec in [`SPEC.md`](head/SPEC.md); the "node" redesign, locked at v1.21 for a first print, in [`NODE-BRIEF.md`](head/NODE-BRIEF.md). |
 | [`arm/`](arm) | lymb, a RobStride table arm that is also rose's arm. Current revision v10.8 ([`V10.8.md`](arm/V10.8.md)); v9 is kept bit-identical with a complete fab package. |
-| [`electronics/`](electronics) | The boards: [`brain/`](electronics/brain) (RK3588S2 + STM32H7 compute), [`limb-controller/`](electronics/limb-controller) (one per limb), and [`brand/`](electronics/brand) (logo footprints for board art). |
+| [`electronics/`](electronics) | The boards: [`brain/`](electronics/brain) (RK3588S2 + STM32H7 compute), [`nerv/`](electronics/nerv) (one per robot: power, stop and the motor buses), [`limb-controller/`](electronics/limb-controller) (superseded by nerv), and [`brand/`](electronics/brand) (logo footprints for board art). |
 | [`frog/`](frog) | frog, a 12-DoF research quadruped built from rose's limb module, cortex head, nerv and battery: sizing, CAD, renders, BOM and price ([`FROG.md`](frog/FROG.md)). Design study. |
 | [`sizing/`](sizing) | The size ladder ([`family.py`](sizing/family.py)) and the mega actuator sizing ([`MEGA-SIZING.md`](sizing/MEGA-SIZING.md)). |
 
