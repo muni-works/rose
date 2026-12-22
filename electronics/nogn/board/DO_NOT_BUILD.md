@@ -13,7 +13,7 @@ The next board gets a new placement. Until it exists and passes its checks, nogn
 
 - **Waits on hart:** the pack must stay off after an empty cut until its button or a charger. PR #124, merged as `8c8e6459`. Not yet tested on a real pack.
 - **NVIDIA's module data sheet** (Cam's list). Unchecked until then: its power-down sequence after a hardware cut, and its temperature limits against ours.
-- **48 V on `V12` if `Q1` or `U3` shorts:** two SMC30J13A, an exact trip point, the latch and a 28 V camera switch are drawn. 20.0 to 21.5 V at worst (multisim, simulated before it was drawn). **Blocks until:** multisim has run the circuit as drawn, hart's plus contact is shown to be under 15 V within 1 ms, also with `Q15` shorted, and the audit has read it.
+- **48 V on `V12` if `Q1` or `U3` shorts:** two SMC30J13A, an exact trip point, the latch and a 28 V camera switch are drawn. 18.2 V at worst (multisim, as drawn at `1e2d0d7`), the chips on the rail compared with 18.3 V by the audit. **Blocks until:** the open points in `SAFETY_LATCH.md` are closed, hart's plus contact is shown to be under 15 V within 1 ms, also with `Q15` shorted, and the audit has read it.
 - **Bridge check** (`shared/bridge-check`): 82 parts, results in [bridge_results.json](bridge_results.json). **25 are not safe yet:** `U814`, `U1`, `R3`, `U3`, `R13`, `Q1`, `Q2`, `C24`, `U24`, `U6`, `L3`, `U7`, `L4`, `U12`, `C94`, `C95`, `U19`, `Q15`, `C790`, `U706`, `J800`, `U32`, `Q44`, `C823`, `C825`. The audit accepts the other 57 (2026-12-22); `R3`'s new value is not read yet. Run it with `--high CHUK_48V --high VWIDE --high V12 --high VSYS_OR --high VBAT --high VBUS_C --high VBUS_PD --high PD_DRAIN --high PACK_CHG --high CHG_SW --high CHG_VIN --high VMOD --high VMOD_SW --high LBAT_IN --high L48_IN --high CAM_PWR --high P5_SW --high M2_SW`.
 - `R812` to `R815`, maker's sheets for `D27`/`D28` and Molex's contacts, `L5`'s land, the pins of `U6` and `U7`, the coil's part number (audit).
 - **Precharge in hart's pack is required.** Without it up to 202 A flow into this board (multisim). `Q15` is now a CSD18510Q5B, which TI allows 400 A pulsed, so one missed precharge should do no damage here **[C]**. Blocker until the audit has checked the part and a bench start without precharge has shown it.
@@ -28,7 +28,7 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 
 | Protection | Against | Waits on |
 |---|---|---|
-| Lower clamp with an exact trip point: **drawn** | the same | multisim on the circuit as drawn, audit, bench rows 52 and 71 |
+| Lower clamp with an exact trip point: **drawn** | the same | multisim ran it as drawn; bench rows 52 and 71 |
 | FET that pulls `POWER_EN` low: **drawn** (`Q64`, released by `Q65`) | `U24` shorted: the module keeps running past the temperature cut | NVIDIA's sheet: low means off, and the pin takes 5 V |
 | `U6` and `U7` wait for `SYS_RESET*`, and `POWER_EN` for a stable supply | feeding an unpowered module | NVIDIA's sheet |
 | Fan supply that goes to 12 V without firmware | fan stops with a hung module | design |
