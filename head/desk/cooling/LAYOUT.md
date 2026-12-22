@@ -1122,3 +1122,16 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - **Turn motor in the head: no.** There is room for one motor of 46 x 44 there and the nod motor has it.
 - Heat of nogn's brake resistor (up to 10 W for long) in a thin steel base: not checked.
 - **audit wants, once a shape is picked:** where gaps close and how small, each spot's distance from the nod axis (27 at least, about 80 for a powered nod near people), where a holding block goes in from outside.
+
+**Cam, 22 December: "2, with a more elegant neck".** So the flat disc (20 thick, 184 across, edge tucked in) with the turn motor in the neck. Three necks on it shown to Cam, looks only, by hand:
+
+| | 2a Soft foot | 2b Clean column | 2c Waist |
+|---|---|---|---|
+| Desk to head underside | 77 | 77 | 89 |
+| Neck front to back | 53, foot 77, still 70 at 6 over the disc | 53 | 53, about 28 under the head |
+| Motor's plug (gryp) | normal one | flat one only, to be measured | flat one only, to be measured |
+| Tips, pushed at the crown (goal 20 N) | 19 N | 19 N | 18 N |
+
+- **Lock (gryp):** must get flatter for all three, looks possible, not drawn. Lugs and claws under the motor, about 3 to 13 over the desk, neck's bearing round the motor's lower end at 14 to 20. In 2b and 2c that shows as a flush round inset about 70 across in the disc. The latch's tab needs a spot in the disc's top or edge. The same lock has to fit rose's chest.
+- **Round joint under the head:** half width 37.5 instead of 41.5, so it ends inside the head's side wall. The 27 mm rule at its ends has to be checked again.
+- Sideways gap at 27 down 0.6 mm, so still no powered nod with people in reach.
