@@ -111,6 +111,8 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 - **Asleep:** the board never tried it. The fan has to go on at 1,800 rpm or more, otherwise the timer switches the head off after 40 s. The latch chip's rules don't know a sleeping computer, and nothing switches the 5 V and 3.3 V parts down.
 - **10 W mode:** changing to it may need a restart, like the 15 W mode. Then only "idle in the 20 W mode" is left: about 11 W, but nothing in hardware keeps it there.
 - Going to sleep has to finish **before** the lock opens.
+- **Nothing in hardware slows the computer down within milliseconds.** When the neck fails without warning, count on 47 W for up to 3 s, 140 J, before the software has reacted.
+- Hub, Ethernet, SSD and Wi-Fi have no switch of their own that the computer could use before sleeping. With one the 5 W could become about 3 to 4 [E].
 
 **A part that burns while the head is in the hand:** at 5 to 7 A hart's 8 A trip doesn't see it (audit). `Q15` can't help, its body diode always lets the pack through, so **only hart's switches can end it.** Proposal to hart: with no neck, the pack's own limit goes down in hardware to about 2.5 A for longer than 0.5 s. A sleeping or idle head stays well under it, a burning part doesn't. **It has a price:** in the hand the head may never leave the slow mode. A burn under about 25 W still isn't seen.
 
@@ -122,7 +124,7 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 2. **Dead contacts** need the second FET.
 3. **The cut within 1 s** is only a proposal, for the robot and the base.
 4. **240 W at 48 V over USB-C:** pulling the cable under load can draw an arc. Certified supplies are supposed to handle that, not checked.
-5. **A drop is only noticed while the computer runs.** The motion sensor hangs on the computer, not on the latch chip.
+5. **A drop is only noticed while the computer runs.** The motion sensor `U701` only reports to it. Its second signal could go to `U37`, which can store it and tell nerv even if the computer hangs. One wire over the flat cable, not drawn. It reads 16 g at most, so it can say "hard knock", not how hard. A head that's off notices nothing.
 6. **Neck motor power** hangs on which neck Cam picks.
 
 ## What we'd buy, not chosen, not ordered
