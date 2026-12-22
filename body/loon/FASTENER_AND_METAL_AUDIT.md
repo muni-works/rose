@@ -1,5 +1,7 @@
 # rose (body / compute) — Folded Sheet-Metal & Fastener Audit
 
+> **Do not make the torso / chest shell (`cover-chest`): wrong geometry in export.** vcad exports it as an open mesh without an error. Don't slice, quote or order it until vcad is fixed and the re-export passes the checks at the top of `body/loon/torso.loon`.
+
 **Native Loon models:** `body/loon/full_mech.loon` (cutaway skeleton + hardware) and `body/loon/full_mech_kin.loon` (15-DOF kinematic assembly verified with `vcad check-joint-range`).
 **Locked shells:** Option D solid rear pelvis + low-clavicle pec-ledge torso + Option C legs (`35b8b86`, untouched).
 
