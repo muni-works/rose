@@ -104,9 +104,9 @@ nerv pulses `BRK_TEST` with the motors off, at most every 2 s. U20 can only pull
 
 | Step | Must see | Otherwise |
 |---|---|---|
-| 1. At rest | drain at the bus, middle at 0 V | drain low: resistor or wires open. Middle at the bus: X stuck on |
+| 1. At rest | drain at the bus, middle at 0 V | drain 8 % below the bus: resistor or wires open. Middle at the bus: X stuck on |
 | 2. X alone | middle rises to about 9 V, no current | no rise: **X stuck off**. Current: Y stuck on |
-| 2b. X and Y | the point between the two freewheel diodes near half the bus | at 0 V or at the bus: one diode shorted |
+| In step 4 too | the point between the two freewheel diodes near half the bus | at 0 V or at the bus: one diode shorted |
 | 3. Y alone | drain stays at the bus, no current | X stuck on |
 | 4. X and Y | current that fits 2.35 ohm at the bus voltage just read | none: **Y stuck off**. Half: **one of the two parallel resistors open** |
 | 5. After step 4 | bus sags as it should | twice as far: a capacitor or its wire open |
@@ -128,7 +128,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | The same stuck **off** | one channel dead, the other holds 1,000 W | self-test |
 | One of two parallel resistors open | that channel holds 585 to 715 W at 55 V | self-test, step 4 |
 | Resistor or its wires shorted | switch Y opens, see above | next test: channel dead |
-| One freewheel diode shorted | the second one still blocks | self-test, step 2b |
+| One freewheel diode shorted | the second one still blocks | self-test, step 4 |
 | **An electrolytic capacitor shorted** | **shorts the whole 48 V bus.** The motors can't push the voltage up then, but the robot has no power. No fuse: it would add a part that can fail open during a fall, and nerv's breaker acts first. **nerv has to accept this in writing** | at once, the bus is gone |
 | One capacitor or its wire open | higher peaks, table above | self-test, step 5 |
 | Ceramic shorted | the second one in series takes the bus | not found |
@@ -159,7 +159,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 6. nerv: a shorted capacitor takes the bus with it, and J7 over its rating in one fault.
 7. Firmware for U20 isn't written.
 
-**Label on the capacitors and the board: 50 V stays on them for 2 minutes after switching off, over 3 minutes to 5 V.** Distances: 0.3 mm under mask, 0.5 mm between bare pads. Coating doesn't replace them here: rose#213 allows that only for named parts, and none is on this board.
+**Label on the capacitors and the board: 50 V stays on them for 2 minutes after switching off, almost 3 minutes to 5 V.** Distances: 0.3 mm under mask, 0.5 mm between bare pads. Coating doesn't replace them here: rose#213 allows that only for named parts, and none is on this board.
 
 ## Checks (on the vcad export of `brake.loon`)
 
