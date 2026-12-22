@@ -86,3 +86,5 @@ The record is a file beside the footprint: `NAME.land.json` next to `NAME.kicad_
 Wrong and not checked both block the order. The exit codes are the same as above. Footprints without pads, copper, mask or paste, such as art and notes, need no record.
 
 **It can't tell** whether the comparison was done well, or whether an unchanged KiCad footprint is the right one for its part. The second is point 5 of the order gate in `LOON.md`.
+
+**Same outline and pin count doesn't mean the same land.** TI has several packages under one name that differ only in the centre pad, told apart by the last letter: nogn's LM5145 is RGY0020B (1.7 x 2.7 mm), KiCad's footprint is RGY0020A (2.05 x 3.05 mm). That took 0.17 mm from the gap to the 48 V pins, and no check saw it. So compare the letter and the centre pad with the drawing at the end of the part's own data sheet.

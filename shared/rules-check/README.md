@@ -87,6 +87,8 @@ The same file as above signs what's left, by type and with its number. If the nu
 
 Shorts, crossing tracks and open connections can't be signed, nor can a type with 199 or 499: KiCad stops listing there, so it means "at least". The boards for trying the rules stay below that, and every net has to show up by itself.
 
+**Laying your own test short? Tie the test track to a pad of its own net.** A loose track that touches a foreign pad takes over that pad's net when KiCad 10.0.9 loads the board, so no short is reported and the test looks passed. Seen on ground pads. Pads without a net did report it. With the track tied to a pad of its own net, all 22 test shorts on nogn were reported.
+
 ## Track widths
 
 KiCad's DRC never reports a track that's narrower than its class. It only knows the smallest width of the whole board. So the check compares each net with its class itself: the narrowest track, how much of the net's tracks is too narrow, and the longest narrow piece.
