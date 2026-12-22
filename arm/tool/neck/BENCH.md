@@ -44,6 +44,8 @@ Nothing here has been done. Nothing is ordered.
 | **Mini: turn stop, giving way** | 3 straps from every batch at -20, 20 and 60 °C, pulled 9°; then the whole neck once with 2.1 J | at least 2.1 J and at most 31 N·m each; SEAT opens within 1.5°, stop ends before 67°, coil whole |
 | **Mini: turn motor's torque** | turn the head at -10 °C, body leaning 45° sideways, limit at 1.0 N·m | needs 0.7 N·m at most |
 | **Mini: coil past its limit** | 70° each way, 10,000 times | no wire broken, strips don't jam |
+| **Mini: turning with the power off** | port 6 off, body leaning 10, 20, 35 and 45° sideways, warm and at -10 °C | shows from which lean the head turns by itself; the stop's wire stays whole |
+| **Mini: guards in the strips** | every guard measured for continuity before the strip goes in | none broken |
 | **Mini: latch and lever** | printed dummy, then metal: 1,000 presses, head on and off 100 times, knock on the chest from every side with the head on | tooth always falls in, SEAT opens before the tooth lets go, never opens in a knock |
 | **Mini: catch bands** | once with the chest edge, once without: break the bolt with a swung 1.65 kg dummy at 2 m/s from four sides, then 360 N straight pull for a minute, with the real motor | head stays on, both supplies off before the wires pull tight |
 | **Mini: Ethernet through the strip** | link up, neck rolling through its whole range, error counter on nogn's chip (nogn has it too) | no errors in an hour (proposal) |
