@@ -621,13 +621,30 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 | 3 | Stop asked for by the program or the head | slow sit. The 1.0 s of damping is gone | as rows 7, 7b | as row 5 |
 | 3b | Stop button, STOP latch | limp at once, by hardware. **Falls** | the same | doesn't need any |
 | 4 | One motor or a whole bus fails: **arm or waist** | slow sit | as rows 7, 7b | the 2.8 s squat: 192 of 210 sat with the left arm and waist limp |
-| 4b | The same, **in a leg** | **falls** in about 0.6 s. The others hold their angles. **During a sit: all motors off at once** (audit 2026-12-22) | the same | falls: shown for damping. Holding: nothing yet |
+| 4b | The same, **in a leg** | **all motors off at once,** also during a sit (audit 2026-12-22). It falls in about 0.6 s either way. **Only under the overhead support: before the robot walks without it, this row is looked at again.** When a motor counts as failed: [below](#when-a-leg-motor-counts-as-failed) | the same | drop with all motors off: at most 50 mm of slack, lowest knee 119 mm above the floor (rose, simulated). With the others held stiff: not simulated |
 | 5 | Brake board dead or one channel gone | slow sit, bus below 57 V, every motor within its maker's limits from a warm start (`BRAKE.md`) | as rows 7, 7b, **and the bus isn't protected** | 3 slow sits so far, 280 running |
 | 6 | Bus voltage climbs | keep both gains, stop the targets: a joint that stands still returns nothing. Then slow sit. **Never less damping, never a lower torque limit:** both return more (brake) | as rows 7, 7b | nothing yet |
 | 7 | Leans too far to be caught | - | damping only, at least the values below. **Falls** | falls, 7 starts |
 | 7b | Half step or on one leg, for any reason in this table except 3b and 4b | - | **finish the step and stand still, without the head** (coordinator: a requirement), then the slow sit. rose makes the motion, nerv runs it from its own store with its own tilt sensor. From any point in a step, also with a brake fault. **Doesn't exist yet: open fault, the robot falls today** | nothing yet. Damping and the crouch both topple |
 | 8 | nerv's own tilt sensor silent or frozen, head still sending | **crouch over 2 s by joint angles alone,** stays powered until a person holds the robot, 60 s at most | **falls:** finishing the step needs the sensor | 4 of 4 starts with the feet side by side, if it begins within 0.1 s. The squat without the sensor: only 104 of 210 |
 | 9 | Head silent or dark | slow sit | as row 7b | as row 5 |
+
+#### When a leg motor counts as failed
+*Proposed by nerv 2026-12-22, audit asked for it; not written, not measured.* nerv sends every leg motor a command every 5 ms and expects an answer to each. **One missing answer is never enough.** Until it's decided the other motors hold.
+
+| What nerv sees | Counts as failed after | All motors told to stop, at the latest |
+|---|---|---|
+| its port has tripped (`PORT_FLT`, port voltage gone) | two readings in a row, 10 ms | 15 ms |
+| it answers, but says "not running" or reports a fault that switches it off | two answers in a row, 10 ms | 15 ms |
+| no answer | **five in a row, 25 ms;** any good answer starts the count again | 30 ms |
+| it answers "running" but doesn't follow: limp or jammed | *open:* angle and time from rose's runs, because a hard push must not count | open |
+
+- **Against the fall:** 30 ms is 5 % of the 0.6 s.
+- **A silent motor isn't limp yet:** it keeps its last target until its own 100 ms run out (`0x7028`). The stop command may not reach it, **so its port is switched off as well.**
+- **How "all off" goes:** stop command to every motor on every bus, 5 ms later ports 1 to 4 and 7 off by nerv's own order. The diodes to the brake bus stay, so motors that are being turned still have the brake.
+- **A short at one leg only trips that port** (coordinator). The others go off because nerv decides it, not because of the short. The breaker stays closed.
+- nerv stores which motor, which of the four reasons, and the time. No arming until a person has cleared it.
+- **To measure:** how often a healthy motor misses an answer while walking, longest run in a row. Five has to stay well above that.
 
 **Gains** (rose's, at the joint; N·m/rad and N·m·s/rad):
 
