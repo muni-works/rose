@@ -93,6 +93,10 @@ For the controller, when the current has to come down or the arm is jammed (coor
    - J3 stays where it is.
 2. The legs never wait for the arm.
 3. If the arm can't move, the robot sits anyway. The arm may then hit the floor or a thigh.
+4. **During the sit, a blocked arm has to go limp. It must not press on or hold** (proposed, from rose's simulations). With one arm pressing on, at most 4 of 40 runs ended sitting properly; with the arm limp at once, 28 to 36 did.
+   - **So this is still not safe enough,** and going limp at once is the best case. Upper arms stay hanging or at most 30° forward, with nothing in the hands.
+   - **How to notice it (proposed, not written or tested):** the arm is 5° behind its planned path for 20 ms. For J1 swinging 90° in 1 s that takes about 60 to 110 ms in most of the swing, and up to 180 ms at the start. Add the time the motor needs to let go, which nobody has measured.
+   - Only during the sit. At any other time a jammed arm holds where it is, because a limp arm drops what it carries and falls.
 
 **Calculated, not measured.** Rose's 2.8 s sit path (hips 98°, knees 123°, ankles 44° at the end) and the current mini body with its chest made 30 mm deeper, once all at the front and once half front, half back. 780 arm poses: J1 −20 to 90°, J2 −40 to +10°, elbow straight or bent 30, 60 or 90° in four directions. About 170 were left out because the arm is already within 10 mm of something at the start. Of the other 606 to 611, the worse of the two chests:
 

@@ -10,7 +10,7 @@ Source: `arm/lymb_mini_folded.loon`, with motor data from `shared/robstride.loon
 
 ## Before cut files
 1. **Settle J1's end stop.** It may not be visible from outside (Cam, 2026-12-22). [Proposal](../study/mini-j1-stop/HIDDEN.md). Then finish parts 1 and 2; design work on them can go on now.
-2. **Measure one of each motor**: thread depths, RS02 ring and output heights, EL05 turning disc, and how far a plugged-in connector sticks out.
+2. **Measure one of each motor**: thread depths, RS02 ring and output heights and whether its front face is flat from 22 to 39 mm radius, EL05 turning disc, and how far a plugged-in connector sticks out.
 3. **Ask SCS about part 5's J7 end.** The bend is 18 mm wide with two screw holes beside it, 2.9 mm away. Those holes are outside the bend but inside the die's opening.
 4. **vcad**: holes and shaped ends on bent flanges, and a way to write the DXF from the command line.
 
