@@ -1,0 +1,32 @@
+;; Mini neck: turn stop that gives way. SKETCH, DO NOT MAKE: shows that it fits and moves. neck_mini_stop.mjs moves it and checks for clashes.
+;; Frame as mini_ring.loon, head level: z up, origin on the tilt axis. Angles count from the dog's middle at yaw 0.
+;; A soft stainless strap lies in a groove round the turn motor's post, held in the middle, with a lug at each end. The dog on the motor's body turns with the head. At 57.5 deg it meets a lug and
+;; pulls the strap longer. After 9 deg the lug's root meets the end of its window: from there on it's solid
+[let YAW 0.0]
+[let PULL-A 0.0]        ; how far the lug at + has been pulled, deg
+[let PULL-B 0.0]        ; the one at -
+[let cyl [fn [r z0 z1] [translate 0 0 z0 [cylinder r [- z1 z0]]]]]
+[let ring [fn [r0 r1 z0 z1] [difference [cyl r0 [- z0 1.0] [+ z1 1.0]] [cyl r1 z0 z1]]]]
+[let half [fn [a] [rotate 0 0 a [translate -60 0 0 [cube 120 60 60]]]]]
+[let sector [fn [a0 a1 s] [intersection [half [- a1 180.0]] [intersection [half a0] s]]]]       ; up to 180 deg
+[let Z0 35.8]  [let Z1 37.6]                      ; strap 1.7 x 1.8
+[let LUG 110.5]  [let LUG-W 10.5]  [let TRAVEL 9.0]
+;; Hub screws: 6 M4 on r 12, low heads 7 across (reach r 15.5), at 30 + 60k: key and lugs lie between them
+[let screws [circular-pattern 0 0 0 0 0 1 6 360 [rotate 0 0 30.0 [translate 12.0 0 35.0 [cylinder 3.5 2.9]]]]]
+[let window [fn [a0 a1] [sector a0 a1 [ring 14.4 20.0 [- Z0 0.05] [+ Z1 0.05]]]]]
+[let post [pipe [union [cyl 12.0 26.5 35.4] [cyl 17.0 35.4 38.9]]
+  [difference [ring 15.55 20.0 [- Z0 0.05] [+ Z1 0.05]]]
+  [union [sector 130.2 229.8 [ring 15.0 17.0 [- Z0 0.1] [+ Z1 0.1]]]]                    ; solid behind the windows
+  [difference [window [- LUG 0.2] [+ LUG [+ LUG-W TRAVEL]]]]
+  [difference [window [- 0.0 [+ LUG [+ LUG-W TRAVEL]]] [+ 0.2 [- 0.0 LUG]]]]
+  [difference [window -5.1 5.1]]
+  [difference screws]]]
+[let lug [fn [a0 a1] [sector a0 a1 [ring 14.45 19.2 Z0 Z1]]]]
+[let strap [union [sector -5.0 5.0 [ring 14.45 17.3 Z0 Z1]] [union
+  [union [sector 0.0 [+ LUG [+ 1.0 PULL-A]] [ring 15.6 17.3 Z0 Z1]] [lug [+ LUG PULL-A] [+ LUG [+ LUG-W PULL-A]]]]
+  [union [sector [- 0.0 [+ LUG [+ 1.0 PULL-B]]] 0.0 [ring 15.6 17.3 Z0 Z1]] [lug [- 0.0 [+ LUG [+ LUG-W PULL-B]]] [- 0.0 [+ LUG PULL-B]]]]]]]
+;; Dog: steel, on three of the eight M3 in the motor's front ring (r 20.75, EL05 manual page 8)
+[let dog [rotate 0 0 YAW [sector -53.0 53.0 [ring 17.55 23.4 Z0 38.9]]]]
+;; skul's cover ring under the motor (hole r 17.8), turns with the head. It needs a gap for the dog
+[let cover [rotate 0 0 YAW [sector 55.0 180.0 [ring 17.8 28.0 37.7 38.7]]]]
+[let cover2 [rotate 0 0 YAW [sector -180.0 -55.0 [ring 17.8 28.0 37.7 38.7]]]]

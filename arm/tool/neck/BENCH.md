@@ -40,7 +40,10 @@ Nothing here has been done. Nothing is ordered.
 | **Mini: break bolt** | ten from one batch, foot tipped to four sides, **with the real chest edge in place;** then five more shaken 10,000 times at 5.1 N·m | all break between 5.0 and 7.6 N·m and before the ball touches the edge; none of the five breaks or comes loose |
 | **Mini: EL05's top speed** | no load, full voltage, output speed | shows what the hard stop would see if every limit failed |
 | **Mini: turn motor's limits** | `run_mode` 5, `limit_spd` 3, `limit_torque` 1.0: push it with a scale, command a jump; write them before and after the enable; stop sending for 100 ms with `0x7028` = 2000; then cut the power, restore it and read all back | never above 3 rad/s or 1.0 N·m; shows which order works, what the head does after the timeout, what is lost at power-off |
-| **Mini: turn motor's hard stop** | head dummy with the real inertia against the stop at 3 rad/s, 1,000 times; then once with 2.5 J, coil in place | first part: no crack, no play. Second: the stop gives way, turns no more than 67°, coil stays whole |
+| **Mini: turn stop, normal use** | head dummy with the real inertia against the stop at 3 rad/s, 1,000 times | strap doesn't move, wire on the lug whole |
+| **Mini: turn stop, giving way** | 3 straps from every batch at -20, 20 and 60 °C, pulled 9°; then the whole neck once with 2.1 J | at least 2.1 J and at most 31 N·m each; SEAT opens within 1.5°, stop ends before 67°, coil whole |
+| **Mini: turn motor's torque** | turn the head at -10 °C, body leaning 45° sideways, limit at 1.0 N·m | needs 0.7 N·m at most |
+| **Mini: coil past its limit** | 70° each way, 10,000 times | no wire broken, strips don't jam |
 | **Mini: latch and lever** | printed dummy, then metal: 1,000 presses, head on and off 100 times, knock on the chest from every side with the head on | tooth always falls in, SEAT opens before the tooth lets go, never opens in a knock |
 | **Mini: catch bands** | once with the chest edge, once without: break the bolt with a swung 1.65 kg dummy at 2 m/s from four sides, then 360 N straight pull for a minute, with the real motor | head stays on, both supplies off before the wires pull tight |
 | **Mini: Ethernet through the strip** | link up, neck rolling through its whole range, error counter on nogn's chip (nogn has it too) | no errors in an hour (proposal) |

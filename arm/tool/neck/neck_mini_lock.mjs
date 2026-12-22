@@ -30,7 +30,7 @@ const check = async ([t, p, l, want]) => {
 await Promise.all([0, 1].map(async () => { while (poses.length) await check(poses.shift()) }))
 // Tooth 6 x 3.5 steel, pushed sideways at r 22.3 by the notch, held by the guide from r 23.9 on; notch in 7075
 for (const M of [6, 15, 30]) { const F = M / .0223; console.log(`${M} N·m on the latch: ${F.toFixed(0)} N, tooth ${(F * 2.6 / (3.5 * 36 / 6)).toFixed(0)} MPa bending, ${(F / 21).toFixed(0)} shear, notch wall ${(F / (2 * 3.5)).toFixed(0)} MPa pressure`) }
-// Knocks: rod 5 g and tooth pull on the lever's arms (10 and 12.7 mm) against 10 N at the rod
-{ const tooth = 6 * 3.55 * 10.3 * 7.85e-6, g = 9.81, c = Math.cos(17.1 * Math.PI / 180), d = Math.cos(25 * Math.PI / 180)
-  console.log(`tooth ${(tooth * 1e3).toFixed(1)} g. Opens by itself: knock from the front ${(10 / (.005 * c - tooth * 1.27 * d) / g).toFixed(0)} g, from behind ${(10 / (tooth * 1.27 * d) / g).toFixed(0)} g; from the front with a stuck tooth's help missing ${(10 / (.005 * c) / g).toFixed(0)} g`) }
+// Knocks, as a steady load: 9.5 N at the rod (10 minus rose's light spring). The rod only pushes forward, on an arm of 10.2 mm round the lever's pin; the tooth slides out towards 155 deg, arm 12.4
+{ const tooth = 6 * 3.55 * 10.3 * 7.85e-6, T = 9.5 * 10.2, k = 12.4 * tooth, c = -.906, s = .423, at = a => (T / a / 9.81).toFixed(0)
+  for (const rod of [.003, .004, .005]) console.log(`rod ${rod * 1e3} g, tooth ${(tooth * 1e3).toFixed(1)} g: latch moves at ${at(rod * 10.2 + k * c)} g from the front, ${at(rod * 10.2)} if the tooth doesn't help, ${at(-k * c)} from behind, ${at(k * s)} from the side`) }
 console.log(bad ? `${bad} POSITIONS WRONG` : 'all positions as wanted'); process.exit(bad ? 1 : 0)
