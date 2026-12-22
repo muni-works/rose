@@ -110,6 +110,17 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
 3. **The limits above are pass rules.** If something doesn't fit, report what would have to be dropped. Don't stretch a limit.
 4. **To show before the real board changes:** a picture, these distances, and every fast signal pair whose length or layer changed.
 
+**Kept clear for skul's inner frame (skul, 2026-12-22):**
+
+| Place | x | y | Limit |
+|---|---|---|---|
+| two fins, back side | 0 to 40 | 7 to 12.5 and 43.5 to 49 | 1.5 mm high at most, with solder and screw ends |
+| lower edge, x 0 | | whole width | nothing past the edge, both sides |
+
+- **In the way today:** `J31` with the SSD (4.2 mm, y 0.5 to 18 at the socket), `SW1`, `J35`, `J811`, and `J800`, which leaves the board anyway. `U8` and four 0402 parts are flat enough.
+- **The SSD can't just move down:** socket and card are about 39 mm long, the fins leave 31. **Turned by 90° it just fits by its outline,** about x 9.5 to 48.5, y 15 to 41, beside the USB-C socket `J11`. The Wi-Fi card then moves 1 to 2 mm towards x 85, and the fan plug `J30` has to go elsewhere. Not placed or routed yet. Fallback, asked of skul: a gap in the fin at x 7 to 34.
+- `J12` is gone, see `MODULE_FIT.md`. The pack leads leave over x 85, at y 6 to 28.
+
 **48 V switch FET:** at least 12 mm from `Q1`'s edge, better 15 mm, to keep it under 100 °C. Temperature test point beside it. See `MODULE_FIT.md`.
 
 **For the fab drawing:** the nine 0.2 mm vias under `U24` sit under solder paste, so they must be filled, plugged or tented (TI). The same for the nine 0.33 mm vias under `U850` (Microchip): the paste openings miss them, but melted solder can still run in. `H1` and `H2` take 5.5 mm heads, no washers.
