@@ -109,7 +109,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 
 **Switching off, accepted by the coordinator, not programmed:** hold the button for 3 s. The robot puts its feet side by side, sits down, switches the motors off, then the head shuts down. Letting go earlier cancels it. If it can't sit, it holds and calls for help. There's no hard cut after a longer hold; the stop button is there for that. nerv itself stays on until the pack is off. Printed next to the button, proposed: "HOLD 3 S TO SIT DOWN AND SWITCH OFF".
 
-**A short press does nothing while running, with one exception in nerv's hardware:** if the pack side is above 51.8 V or the brake board reports a fault at that moment, any press stops the robot at once and it drops. **That doesn't meet the coordinator's rule** that a short press must never cut the power while motors are enabled. nerv is to change the circuit, if the change stays small. **Until then the exception is accepted only under the overhead support.** By nerv's calculation the voltage part hardly matters: at most 50.4 V where it's measured, against a limit of at least 51.18 V, also when the motors feed energy back. Only for 10 to 20 us after a sudden drop in current could it reach about 56 V (estimated). The brake board's fault remains.
+**A short press does nothing while running, with one exception in nerv's hardware:** if the pack side is above 51.8 V or the brake board reports a fault at that moment, any press stops the robot at once and it drops. **That doesn't meet the coordinator's rule** that a short press must never cut the power while motors are enabled. **The circuit change comes with the brake board, not now (coordinator).** Until then the exception is accepted only under the overhead support, and it must be closed before the robot walks without it. By nerv's calculation the voltage part hardly matters: at most 50.4 V where it's measured, against a limit of at least 51.18 V, also when the motors feed energy back. Only for 10 to 20 us after a sudden drop in current could it reach about 56 V (estimated). The brake board's fault is the only real case left.
 
 Decided: these six codes and no display. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
 
@@ -117,7 +117,7 @@ Decided: these six codes and no display. The "what to do" texts are proposed. If
 
 Every state has its own pattern, so nobody has to tell colours apart. Brightness and look go to Cam as a picture.
 
-**Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS." This text stays until nerv's new circuit is drawn, signed by audit and tested.
+**Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS." This text stays until the circuit change that comes with the brake board is drawn, signed by audit and tested.
 
 ## Every single fault
 | Fault | What happens |
@@ -160,6 +160,7 @@ Agreed with the coordinator. None of it is written yet.
 - **Why 10 s:** walking without a fan, the chest air takes roughly 2 to 7 minutes from 43 to 50 C. rose has checked the sum. With loaded RS02 arms held out it's about half a minute, and air near the hot rails could pass 50 C almost at once. So the 10 s must not be stretched.
 
 ## To be solved before walking without the support
+- **A short press stops the robot at once if the brake board reports a fault.** Circuit change together with the brake board, then audit's signature and a test.
 - **No audible warning when head and panel are both gone.** Accepted for now, because the robot only walks with the overhead support and a person at the stop button.
 - The head's speaker warning needs nogn, which isn't built yet.
 
@@ -189,7 +190,6 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] Whether the 8 mm include the board, and the board's thickness (with rose)
 - [x] Switching off: press and hold. A short press must never cut the power while motors are enabled (coordinator)
 - [x] Hold time: 3 s, accepted. No forced-off after a longer hold
-- [ ] nerv: a short press still stops the robot above 51.8 V or with a brake board fault. Circuit change decided, not drawn. Then audit's signature and a test
 - [ ] Peak at J5 and at the fan with these capacitors, on the bench as the second step of nerv's test 15
 - [x] Capacitor types and heights: KEMET T520, 33 + 22 uF and 2 x 22 uF, 10 %
 - [ ] Their loss over the years at 5 V and chest temperature
