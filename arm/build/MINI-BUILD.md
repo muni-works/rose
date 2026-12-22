@@ -141,7 +141,9 @@ Thread locker (Loctite 243) on every screw into a motor.
 | Sag at 0 and rated payload, in line and with J3 rolled 90° | the channels' sideways stiffness |
 | J1 bearing: 1.25× its worst bending moment for an hour, then check play | whether the RS02 is enough at J1 |
 | J1 bearing, tilting load from a fall onto J2's stop: 31 N·m, 20 times (1.25 × the 25 N·m from today's 60° limit). Then check play and turning torque | whether falls onto J2's stop are allowed with this bearing. RobStride gives no limit. **Any pose above 60° needs its own figure,** after the [brake test](BRAKE-TEST.md) |
-| J1 bearing, side load from the end stop: 770 N sideways, about 15 mm in front of J1's face, 20 times. Then check play and turning torque | whether the first coiled stop is allowed to push on it. RobStride gives no limit. **The [smaller coil](../study/mini-j1-stop/HIDDEN.md) needs about 960 N** |
+| J1 bearing, side load from the end stop: 770 N sideways, about 15 mm in front of J1's face, 20 times. Then check play and turning torque | whether the first coiled stop is allowed to push on it. RobStride gives no limit. **The [smaller coil](../study/mini-j1-stop/HIDDEN.md) needs about 960 N, the [107 mm stop](../study/arm-range/README.md#narrow-shoulder-where-the-end-stops-go) 1,300 N, 20 times, then 1,600 and 2,200 once each,** about 11 mm in front of the face |
+| J1's torque reading against a luggage scale, at about 2.4 and 5 N·m, slowly in and out | whether the motor itself can notice a missing ring in the stop (nerv) |
+| Input capacitance of an RS00 and an RS02: charge it through a known resistor and time it | nerv chooses the port transistors with it. **Until then no real motor on nerv's arm and leg ports** (coordinator): use another supply |
 
 The scripts in `measure/` were written for earlier arms and haven't been checked against this one.
 The kit-frame build plan this replaces is in git history (last at 8f7bb7f).
