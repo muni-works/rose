@@ -46,11 +46,16 @@ skul accepts that at the front spot.
 
 **Flat flex cable, 0.5 mm pitch, 13.5 mm wide, 0.3 mm thick, about 65 to 75 mm long** (length from skul). Smallest bend radius: not from a sheet yet. I assume 3 mm for a fixed bend [E]; skul's bends are 5 and 11 mm.
 
-**The loop:** contacts 1 and **25** are joined on the second board, 26 is ground. The main board feeds 25 through a resistor and pulls 1 low. **1 high means "second board there".** Low blocks RUN in hardware, so the 5 V, 3.3 V and 1.8 V on this cable don't exist without a straight, complete cable. **Mirrored cable:** 1 then meets 26 and 25 meets 2, both ground, so 1 stays low. With the loop on 1 and 26 it would have closed (audit). The connector also gets contacts on one side only.
+**The loop, drawn:** the latch chip's RUN wave (500 Hz) goes out on contact **25**, is joined to **1** on the second board, and comes back into the charge pump that makes `RUN_OK`. No wave, no `RUN_OK`: module, 5 V, 3.3 V and the 48 V switch stay off, in hardware.
+
+- **Missing, crooked, shifted or half-plugged cable:** the way is open or grounded. **Mirrored:** 1 meets 26 and 25 meets 2, both ground. With the loop on 1 and 26 it would have closed (audit). The connector also gets contacts on one side only.
+- **No stuck receiver can fake it,** because a steady level isn't a wave. So the test at every start that the audit asked for is built in.
+
+**Limiters, drawn:** `U43` for 5 V and `U44` for 3.3 V, 0.38 to 0.48 A **[D]**, and `R1017`, 15 Ω, for 1.8 V, 0.12 A into a short. Everything on the second board hangs on its own nets behind them (`+5V_S2`, `+3V3_S2`, `+1V8_S2`). **Still open:** the contact's rating, 0.5 A assumed [E].
 
 | No. | Net | Driven by | Rests at, resistor on | Open | Shorted to a neighbour | Shifted by one |
 |---|---|---|---|---|---|---|
-| 1 | loop in | second board's bridge | low, main | no start | to 2: low, no start | no start |
+| 1 | loop in | second board's bridge | low, main (`R1013`) | no start | to 2: grounded, no start | no start |
 | 2 | GND | | | others carry it | see 1, 3 | no start |
 | 3 | `CHUK_EN` | neck | low, main | 48 V switch off | GND on both sides: off | no start |
 | 4 | GND | | | others carry it | see 3, 5 | no start |
@@ -66,20 +71,18 @@ skul accepts that at the front spot.
 | 15 | "48 V gone" | main | high, second (**new resistor**) | reads "gone" | to 14: may read "good" for moments only. To 16: both read wrong. Harmless for the stop, both are only reported to nerv (audit) | no start |
 | 16 | module supply, divided | main | low, second | reads "no supply" | to 17: the same | no start |
 | 17 | GND | | | others carry it | see 16, 18 | no start |
-| 18 | 1.8 V | main | | `U25` and level shifters dead: stop | to GND: module's 1.8 V parts lost, **needs a limiter** | no start |
+| 18 | 1.8 V | main | | `U25` and level shifters dead: stop | to GND: `R1017` limits, main board's 1.8 V holds | no start |
 | 19 | GND | | | others carry it | see 18, 20 | no start |
-| 20 | 5 V | main | | CAN dead: nerv sees silence | to GND: `U6` in current limit, **contact carries up to 7.5 A: needs a limiter** | no start |
+| 20 | 5 V | main | | CAN dead: nerv sees silence | to GND: `U43` limits, main board's 5 V holds | no start |
 | 21 | GND | | | others carry it | see 20, 22 | no start |
-| 22, 23 | 3.3 V | main | | one open: harmless. Both: heartbeat dead, stop | to GND: **needs a limiter,** `U8` can probably push more than one contact takes | no start |
+| 22, 23 | 3.3 V | main | | one open: harmless. Both: heartbeat dead, stop | to GND: `U44` limits, main board's 3.3 V holds | no start |
 | 24 | GND | | | others carry it | see 23, 25 | no start |
-| 25 | loop out | main, through a resistor | | no start | GND on both sides: no start | no start |
+| 25 | loop out | main, `U36`'s wave through `R1012` | | no start | GND on both sides: no start | no start |
 | 26 | GND | | | others carry it | see 25 | no start |
 
 **Still missing in this table:**
 
 - "Shifted" is only true if the loop really blocks RUN in hardware and the shifted loop can't close over another contact. **1 can land on nothing or on 2 (GND), 25 on 24 or 26 (both GND),** so it stays low both ways.
-- **The loop is tested at every start** (audit): drive off, the reading must go low, or the head doesn't start. In hardware it can only add "off".
-- **A contact's rating** isn't from a sheet yet. The three limiters depend on it.
 - **`SEAT2`** isn't on this cable. It stays on the power lead to the main board, with its resistor there. `SEAT1` is on the signal plug of the second board.
 - **Half in:** the loop sits at both ends, so a cable pulled out at either corner opens it. A cable pulled back evenly loses all contacts at nearly the same time.
 
@@ -87,7 +90,7 @@ skul accepts that at the front spot.
 
 1. **The loop opens and drops RUN.** Module, 5 V and 3.3 V go off. `RUN_OK` alone takes 0.12 to 0.3 s, so **all supplies count as live while the cable is being pulled** (audit).
 2. **If ground leaves first,** the second board's ground rises toward 5 V for as long as the supplies hold. Ground has ten contacts and the supplies four, spread between them.
-3. **ESTOP:** the signal plug carries no ground. `Q59` and `Q800` pull ESTOP toward the second board's ground. If that ground is lifted they can't pull the line low, and without supply they're open. **Both read "stop" at nerv.** nerv's pull-up is 33 kΩ to 3.3 V. The other way round, up to 5 V can reach nerv's ESTOP input through the body diodes of `Q59` and `Q800` and `R837`. It still reads "stop"; nerv has to say whether the input takes it.
+3. **ESTOP:** the signal plug carries no ground. `Q59` and `Q800` pull ESTOP toward the second board's ground. If that ground is lifted they can't pull the line low, and without supply they're open. **Both read "stop" at nerv.** nerv's pull-up is 33 kΩ to 3.3 V. The other way round, up to 5 V can reach nerv's ESTOP input through the body diodes of `Q59` and `Q800` and `R837`. It still reads "stop"; nerv's input takes that easily: 10 kΩ and a clamp, about 0.14 mA.
 4. **`SEAT1`** goes to the lifted ground through 4.7 kΩ: nerv reads a wrong level and switches ports 5 and 6 off.
 5. **CAN:** the transceivers stand 70 V on the bus side **[D]**. With a lifted ground they may disturb the bus until their supply is gone, a few ms [E].
 6. **Ethernet** is separated by capacitors.
@@ -95,9 +98,11 @@ skul accepts that at the front spot.
 
 ## No cable, no start, and a light says why
 
-- The latch chip `U36` reads the loop and drives a light on the main board from its own 3 V supply. That works without the module, without the second board, on the pack or on the neck.
-- The same light shows "off after three retries" with another blink pattern.
-- **Not designed yet:** a free pin on `U36`, the light's place, and whether it can be seen from outside (skul).
+- **Drawn:** `D49`, a red LED with `R1014`, driven by the latch chip `U36` from its own supply. It works without the module, without the second board, on the pack or on the neck. 1 mA, off while both supplies are gone.
+- **How `U36` knows:** it makes the wave and both switches are told to conduct, but `SYS_PU` stays dead although it isn't hot. That means cable or run path. No pin reads the loop itself.
+- `U36` had no free pin. The LED shares the programming clock (`TP2`): the program takes the pin over, a reset gives it back for programming.
+- **Blink patterns:** steady blinking for "cable missing", two short for "off after three tries" or "48 V but no 12 V", three short for a stored over-voltage.
+- **Place (skul):** back side, x 1 to 3, near y_n 28, shining down, visible with the base off. With the base on, nerv reports "head doesn't start, look at the light inside".
 
 **Holder (skul):** two plastic rails on the long edges, z 97 and z 127, 40 mm each. 2 mm free of parts and copper on both sides there, and 5 mm along the middle of the y 22 edge for a clip. Cable connector on the y -18 edge. Signal plug near y -15, about 5 mm above the lower edge, facing the face, 3.4 mm high at most.
 

@@ -236,8 +236,10 @@ Everything is switched off before the head is lifted: see [SWAP.md](SWAP.md).
 - **Message to nerv,** every 100 ms, 8 bytes: bits, charge in %, lowest cell in mV (2 bytes), age of the pack's data in 10 ms, format version, sequence, checksum. Identifier `0x010`, provisional (nerv). Too old after 300 ms, pack data too old after 1 s.
 - **Bits:** 0 pack is fine, 1 may start walking, 2 may take another step, 3 battery swap wanted, 4 to 6 why not (battery too low, too cold, no pack, pack stopped, no valid data, power limit not set). nerv shows the reason to the person.
 - Bit 0 or 2 gone while walking: finish the step, feet side by side, controlled sit, no new step. A person has to enable again.
-- **A sit-down that has started goes before the head's clean shutdown** (hart, coordinator): drop the load, sit, and shut down only once nerv reports "sitting". **Exception:** lowest cell under 3.02 V for 0.3 s. The pack is about to cut off at 2.985 V then, so save what you can.
-- **The sit needs power all the way** (nerv): about 1 s for the step, 2 s down to a crouch, then the crouch has to be held until nerv's timer cuts after about 60 s. Without power the robot rolls back. **Plan with 70 s.** hart's levels leave about 2 minutes. An end pose that holds without power doesn't exist yet.
+- **A sit-down that has started goes before the head's clean shutdown** (hart, coordinator): drop the load, sit, and shut down only once nerv reports "sit finished", about 30 s after "no new step" at most. **Exception:** lowest cell under 3.02 V for 0.3 s. The pack is about to cut off at 2.985 V then, so save what you can.
+- **Dropped when a sit starts:** charging, speakers, microphones. That leaves 36 W at the pack in the 20 W mode, 58 W if the mode limit has failed (worst-case estimates, 93 % converters).
+- **After "sit finished" the head stays on as long as the battery allows,** warns loudly, and shuts down only when the battery demands it or a person has confirmed the support (nerv). **Reason:** the crouch holds without the head, but the head's silence starts nerv's 60 s timer. Then the legs lose power and the robot rolls back, and its head hits at 4.2 m/s (rose, calculated). By design, not programmed or tested.
+- **No charging while walking.**
 - Without a pack the head stays under 41 W, by software.
 
 **Levels (hart, final, approved by the coordinator).** For the lowest cell, current positive when the pack delivers:
@@ -259,9 +261,10 @@ Everything is switched off before the head is lifted: see [SWAP.md](SWAP.md).
 Calculated for the mini's P28A with guessed resistances for aged cells, nothing measured. 
 **At most 47 W while walking:** the computer runs in its 20 W mode (47 W for the head in the worst case, 36 W realistic, from the table above).
 
-- **"May start walking" only after the mode has been read back** and the measured power is under 47 W. More than 47 W for 5 s, as a 1 s average: "no new step". hart calculates that the pack holds 71 W for 30 s.
-- **Nothing in hardware holds the 47 W.** The module's switch `U24` trips at 7 to 9 A.
-- **Who measures it? Not settled.** On the neck the pack's current says nothing. Proposed: nerv measures the current of port 5, because that is the whole head and doesn't depend on the head's computer. On the pack: the pack's own current reading. `U24` has a current output too (`R859`, 0.24 V per ampere), but it only covers the module, TI specifies it from 3 A up, and no pin reads it.
+- **"May start walking" only after the mode has been read back** and the measured power is in the limit.
+- **Nothing in our hardware holds the 47 W.** The module's switch `U24` trips at 7 to 9 A.
+- **nerv measures it at port 5** (coordinator), ±5 % by calculation, and decides "no new step" itself: over **48 W** there for 5 s, as a 1 s average. That's 47 W at the pack, divided by 93 % for our converter, less nerv's 5 %. The 20 W mode draws up to 47.4 W there.
+- With the neck gone, the pack's own current reading counts.
 
 **Open requirement, no owner yet (coordinator):** the walking work must run in the 20 W mode, measured on a real module, before the robot walks without the overhead support. If it needs 25 W, charging, cameras or speakers have to be held back while walking.
 

@@ -387,6 +387,26 @@
 [part "D46" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_TOG_S" "2" "CHG_ON_S" "3" "CHG_1V8"]]
 [r "R999" "10k 1%" "CHG_TOG" "CHG_TOG_S"]
 [r "R1000" "10k 1%" "CHG_ON_1V8" "CHG_ON_S"]
+
+;; ======================================================================= flat cable to the second board (SPLIT.md)
+;; Three limiters, so a short on the cable or the second board can't overload a contact. The contact's rating isn't from a sheet yet; 0.5 A assumed [E].
+;; U43, U44 TPS2553 (SLVS841G): R 61.9k gives 0.38 to 0.48 A (its equations 1 to 3). Second board needs about 0.25 A at 5 V with one CAN chip sending, and 0.2 A at 3.3 V [E].
+[part "U43" "nxhat:TPS2553" "TPS2553DBVR" "Package_TO_SOT_SMD:SOT-23-6" #["1" "+5V" "2" "GND" "3" "+5V" "4" "S2_FLT5" "5" "S2_ILIM5" "6" "+5V_S2"]]
+[r "R1015" "61.9k 1%" "S2_ILIM5" "GND"]
+[c "C947" "100n 16V" "+5V" "GND"]
+[c "C948" "1u 10V" "+5V_S2" "GND"]
+[part "U44" "nxhat:TPS2553" "TPS2553DBVR" "Package_TO_SOT_SMD:SOT-23-6" #["1" "+3V3" "2" "GND" "3" "+3V3" "4" "S2_FLT3" "5" "S2_ILIM3" "6" "+3V3_S2"]]
+[r "R1016" "61.9k 1%" "S2_ILIM3" "GND"]
+[c "C949" "100n 16V" "+3V3" "GND"]
+[c "C950" "1u 10V" "+3V3_S2" "GND"]
+[part "R1017" "Device:R" "15R 5% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "+1V8" "2" "+1V8_S2"]]   ;; 0.12 A and 0.22 W into a short; 30 mV at the 2 mA the level shifters need
+[r "R1018" "100k" "+1V8_S2" "CAN_TX"]   ;; second board: an open contact reads "nothing to send"
+[r "R1019" "100k" "+1V8" "CAN_RX"]   ;; main board: an open contact reads "bus quiet"
+[r "R1020" "100k" "+1V8_S2" "DOCK_OFF"]   ;; second board: an open contact reads "48 V gone"
+;; Main board's half. The second board's half gets its own file when the netlist is split; there 1 and 25 are joined.
+[part "J60" "Connector_Generic_MountingPin:Conn_01x26_MountingPin" "26 contacts 0.5 mm, contacts on one side only, type open" "Connector_FFC-FPC:Hirose_FH12-26S-0.5SH_1x26-1MP_P0.50mm_Horizontal"
+  #["1" "LOOP_IN" "2" "GND" "3" "CHUK_EN" "4" "GND" "5" "ESTOP_TOG" "6" "GND" "7" "CAN_TX" "8" "CAN_RX" "9" "GND" "10" "LAN_USB_DP" "11" "LAN_USB_DN" "12" "GND" "13" "HB_COUNT_1V8"
+    "14" "LATCH_TX" "15" "DOCK_OFF" "16" "HB_VMOD" "17" "GND" "18" "+1V8_S2" "19" "GND" "20" "+5V_S2" "21" "GND" "22" "+3V3_S2" "23" "+3V3_S2" "24" "GND" "25" "LOOP_OUT" "26" "GND" "MP" "GND"]]
 [part "U34" "74xGxx:74LVC1G123" "SN74LVC1G123DCUR charge toggle" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
   #["1" "GND" "2" "CHG_TOG_S" "3" "PACK_SEEN" "4" "GND" "5" "CHG_ALIVE" "6" "CHGT_CX" "7" "CHGT_RCX" "8" "CHG_1V8"]]
 [r "R918" "130k 1%" "CHG_1V8" "CHGT_RCX"]
@@ -635,17 +655,17 @@
 ;; CAN-FD: TCAN1042HGV (pin-compatible with the MCP2562 symbol), VIO 3.3 V: kore CAN pads are in 1.8 V banks (kore 2026-12-18;
 ;; CAN2_M0 balls AH26 RX / AH25 TX, kore 399c993). STBY low = always on. Split termination 2x 60.4R + 4.7n: fitted: the head is the far end (nerv terminates its end, 2026-12-18).
 [part "U801" "Interface_CAN_LIN:MCP2562-E-SN" "TCAN1042HGVDR" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
-  #["1" "CAN_TX_3V3" "4" "CAN_RX_3V3" "5" "+3V3" "8" "CAN_STBY" "3" "+5V" "2" "GND" "7" "CANH" "6" "CANL"]]
+  #["1" "CAN_TX_3V3" "4" "CAN_RX_3V3" "5" "+3V3_S2" "8" "CAN_STBY" "3" "+5V_S2" "2" "GND" "7" "CANH" "6" "CANL"]]
 [r "R833" "10k" "CAN_STBY" "GND"]
-[c "C806" "100n 16V" "+5V" "GND"]
-[c "C807" "100n 16V" "+3V3" "GND"]
+[c "C806" "100n 16V" "+5V_S2" "GND"]
+[c "C807" "100n 16V" "+3V3_S2" "GND"]
 ;; TCAN1042HGV (SLLSES7D): +/-70 V bus fault, because the bus can reach 60 V and GND can open. Same pinout as the MCP2562FD.
 ;; Its VIO needs 3 V or more, so TXD and RXD go through 1.8 <-> 3.3 V translators.
 [part "U802" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 CAN TX 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
-  #["1" "+1V8" "2" "CAN_TX" "3" "GND" "4" "CAN_TX_3V3" "5" "+3V3"]]
+  #["1" "+1V8_S2" "2" "CAN_TX" "3" "GND" "4" "CAN_TX_3V3" "5" "+3V3_S2"]]
 [part "U803" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 CAN RX 3V3->1V8" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
-  #["1" "+3V3" "2" "CAN_RX_3V3" "3" "GND" "4" "CAN_RX" "5" "+1V8"]]
-[c "C801" "100n 16V" "+1V8" "GND"]
+  #["1" "+3V3_S2" "2" "CAN_RX_3V3" "3" "GND" "4" "CAN_RX" "5" "+1V8_S2"]]
+[c "C801" "100n 16V" "+1V8_S2" "GND"]
 [c "C802" "100n 16V" "+3V3" "GND"]
 [r "R834" "60.4R 1%" "CANH" "CAN_SPLIT"]
 [r "R835" "60.4R 1%" "CAN_SPLIT" "CANL"]
@@ -707,7 +727,11 @@
 ;; and falls within about 0.2 s once the wave stops. A single edge gives 0.35 V at most, too little for Q52 and Q53. Latch chip blank, missing, hung or stuck: off.
 [r "R932" "1k" "RUN_WAVE" "RUN_LP"]   ;; stiffer (audit): 5 uA of hot leakage in D34 costs 0.08 V at 500 Hz, was 0.39. Pin PA6 gives up to 2.7 mA
 [c "C913" "100n 16V X7R" "RUN_LP" "GND"]
-[c "C911" "100n 16V X7R" "RUN_LP" "RUN_PUMP"]
+;; The wave goes through the flat cable to the second board and back (contacts 25 and 1). No cable, a crooked, shifted or mirrored one: no wave, no RUN_OK, no start. Every contact beside the two is ground.
+;; It's a wave and not a level, so no stuck receiver can fake it and it needs no test of its own. RUN_OK loses under 3 % [C].
+[r "R1012" "1k 1%" "RUN_LP" "LOOP_OUT"]
+[r "R1013" "100k" "LOOP_IN" "GND"]
+[c "C911" "100n 16V X7R" "LOOP_IN" "RUN_PUMP"]
 [part "D34" "Diode:BAT54S" "BAT54S" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "RUN_OK" "3" "RUN_PUMP"]]
 [cfp "C912" "1u 16V X7R" C0603 "RUN_OK" "GND"]
 [r "R930" "220k" "RUN_OK" "GND"]
@@ -777,6 +801,9 @@
 [r "R957" "130k 1%" "L_FAN" "GND"]   ;; 5.25 V gives 2.97 V
 [part "TP1" "Connector:TestPoint" "SWDIO" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "L_SWDIO"]]
 [part "TP2" "Connector:TestPoint" "SWCLK" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "L_SWCLK"]]
+;; Light for "cable missing" and "off for good" (SPLIT.md). Runs from the latch chip alone, about 1 mA, never while both supplies are gone. Shares the programming clock: the program takes the pin over, a reset gives it back.
+[part "D49" "Device:LED" "red, on the back near x 2, y_n 28" "LED_SMD:LED_0603_1608Metric" #["2" "LED_A" "1" "GND"]]
+[r "R1014" "1k" "L_SWCLK" "LED_A"]
 [part "TP3" "Connector:TestPoint" "NRST" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "L_NRST"]]
 [part "TP4" "Connector:TestPoint" "LATCH_3V" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "LATCH_3V"]]
 [part "TP5" "Connector:TestPoint" "GND" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "GND"]]
@@ -815,27 +842,27 @@
 ;; No edges (stuck high, stuck low, no 1.8 V) = stop. SN74LVC1G123 (SCES586): tw = 1.0-1.1 x R x C. 130k x 470n: 61 ms typical,
 ;; 37-90 ms with X7R, bias and temperature. A rising edge is needed at least every 20 ms.
 [part "U25" "74xGxx:74LVC1G123" "SN74LVC1G123DCUR ESTOP toggle" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
-  #["1" "GND" "2" "ESTOP_TOG" "3" "+1V8" "4" "GND" "5" "ESTOP_RUN_1V8" "6" "ESTOP_CX" "7" "ESTOP_RCX" "8" "+1V8"]]
-[r "R872" "130k 1%" "+1V8" "ESTOP_RCX"]
+  #["1" "GND" "2" "ESTOP_TOG" "3" "+1V8_S2" "4" "GND" "5" "ESTOP_RUN_1V8" "6" "ESTOP_CX" "7" "ESTOP_RCX" "8" "+1V8_S2"]]
+[r "R872" "130k 1%" "+1V8_S2" "ESTOP_RCX"]
 [c "C884" "470n 16V X7R 10%" "ESTOP_RCX" "ESTOP_CX"]
-[c "C885" "100n 16V" "+1V8" "GND"]
+[c "C885" "100n 16V" "+1V8_S2" "GND"]
 [r "R873" "100k" "ESTOP_TOG" "GND"]
 ;; Heartbeat chip U37, ST STM32G0B1KB (DS13560). Rules, start test and pins: SAFETY_LATCH.md, tools/heartbeat_rules.rs.
 ;; 3.3 V, not 1.8 V: its lowest reset level is 1.60-1.69 V and +1V8 can fall to 1.77 V. On 3.3 V its brown-out reset sits at 2.7-2.9 V.
 ;; A blank chip starts its bootloader, which doesn't use PA8, PB8 or PB9: Q59 stays off by R963, ESTOP at stop.
 [part "U37" "MCU_ST_STM32G0:STM32G0B1KBUx" "STM32G0B1KBU6" "Package_DFN_QFN:QFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm"
-  #["4" "+3V3" "5" "GND" "33" "GND" "6" "HB_NRST" "24" "HB_SWDIO" "25" "HB_SWCLK" "2" "HB_CLK" "1" "HB_CTX" "32" "HB_CRX" "29" "HB_STBY"
+  #["4" "+3V3_S2" "5" "GND" "33" "GND" "6" "HB_NRST" "24" "HB_SWDIO" "25" "HB_SWCLK" "2" "HB_CLK" "1" "HB_CTX" "32" "HB_CRX" "29" "HB_STBY"
     "18" "HB_RUN" "7" "HB_ESTOP" "8" "HB_TOG" "16" "HB_48V" "17" "HB_VMOD" "26" "HB_COUNT" "15" "HB_LATCH" "28" "HB_LED"]]
-[c "C924" "100n 16V" "+3V3" "GND"]
-[cfp "C925" "4.7u 10V X7R" C0603 "+3V3" "GND"]   ;; close to U37 (ST figure 15). +3V3 may take about 5 uF more, see L5: now used up
+[c "C924" "100n 16V" "+3V3_S2" "GND"]
+[cfp "C925" "4.7u 10V X7R" C0603 "+3V3_S2" "GND"]   ;; close to U37 (ST figure 15). +3V3 may take about 5 uF more, see L5: now used up
 [c "C926" "100n 16V" "HB_NRST" "GND"]
 [part "TP6" "Connector:TestPoint" "SWDIO" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "HB_SWDIO"]]
 [part "TP7" "Connector:TestPoint" "SWCLK" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "HB_SWCLK"]]
 [part "TP8" "Connector:TestPoint" "NRST" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "HB_NRST"]]
 ;; Clock for CAN: the 32-pin chip has no crystal oscillator, and its own clock is +-1 %. Land pattern to be compared with ECS's drawing.
 [part "Y37" "Oscillator:ECS-2520MV-xxx-xx" "ECS-2016MV-240-BN-TR3 24 MHz 50 ppm" "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm"
-  #["1" "+3V3" "2" "GND" "3" "HB_CLK_S" "4" "+3V3"]]
-[c "C927" "100n 16V" "+3V3" "GND"]
+  #["1" "+3V3_S2" "2" "GND" "3" "HB_CLK_S" "4" "+3V3_S2"]]
+[c "C927" "100n 16V" "+3V3_S2" "GND"]
 [r "R964" "33R" "HB_CLK_S" "HB_CLK"]
 ;; Second ESTOP switch. HB_RUN high = run. The torso pulls ESTOP up, high = stop.
 [part "Q59" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "HB_RUN_G" "2" "GND" "3" "ESTOP_LOW"]]
@@ -849,7 +876,7 @@
 ;; Reads the ESTOP line itself. D35 and R965 keep 48 V on the wire away from the chip. nerv pulls up with 33k (R82): with the head off 470k leaves the line at 2.96-3.1 V, nerv's limit is 2.31 V.
 ;; D35 is a silicon diode for its low leakage: a BAT54S could pull the pin down through 470k when hot.
 [r "R965" "470k 1%" "ESTOP" "HB_ESTOP"]
-[part "D35" "Diode:BAT54S" "BAV199" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "+3V3" "3" "HB_ESTOP"]]
+[part "D35" "Diode:BAT54S" "BAV199" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "+3V3_S2" "3" "HB_ESTOP"]]
 [c "C928" "100p 50V" "HB_ESTOP" "GND"]   ;; 0.05 ms, the start test reads a low within 2 ms
 ;; 1.8 V signals that change slowly are measured, so they need no level shifter
 [r "R966" "10k" "ESTOP_TOG" "HB_TOG"]
@@ -860,19 +887,19 @@
 [c "C929" "10n 50V" "HB_VMOD" "GND"]
 ;; The control loop's counter, module UART1 transmit (pin 203), and the latch chip's report. Both one way, idle high.
 [part "U38" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 counter 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
-  #["1" "+1V8" "2" "HB_COUNT_1V8" "3" "GND" "4" "HB_COUNT" "5" "+3V3"]]
+  #["1" "+1V8_S2" "2" "HB_COUNT_1V8" "3" "GND" "4" "HB_COUNT" "5" "+3V3_S2"]]
 [part "U39" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 latch report 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
-  #["1" "+1V8" "2" "LATCH_TX" "3" "GND" "4" "HB_LATCH" "5" "+3V3"]]
-[r "R970" "100k" "+1V8" "HB_COUNT_1V8"]
-[c "C930" "100n 16V" "+1V8" "GND"]
-[c "C931" "100n 16V" "+3V3" "GND"]
+  #["1" "+1V8_S2" "2" "LATCH_TX" "3" "GND" "4" "HB_LATCH" "5" "+3V3_S2"]]
+[r "R970" "100k" "+1V8_S2" "HB_COUNT_1V8"]
+[c "C930" "100n 16V" "+1V8_S2" "GND"]
+[c "C931" "100n 16V" "+3V3_S2" "GND"]
 ;; Own CAN transceiver on the same neck pair as U801, close to it. No second termination.
 [part "U40" "Interface_CAN_LIN:MCP2562-E-SN" "TCAN1042HGVDR" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
-  #["1" "HB_CTX" "4" "HB_CRX" "5" "+3V3" "8" "HB_STBY" "3" "+5V" "2" "GND" "7" "CANH" "6" "CANL"]]
+  #["1" "HB_CTX" "4" "HB_CRX" "5" "+3V3_S2" "8" "HB_STBY" "3" "+5V_S2" "2" "GND" "7" "CANH" "6" "CANL"]]
 [r "R971" "10k" "HB_STBY" "GND"]
-[r "R972" "100k" "+3V3" "HB_CTX"]   ;; quiet while the chip is blank or in reset
-[c "C932" "100n 16V" "+5V" "GND"]
-[c "C933" "100n 16V" "+3V3" "GND"]
+[r "R972" "100k" "+3V3_S2" "HB_CTX"]   ;; quiet while the chip is blank or in reset
+[c "C932" "100n 16V" "+5V_S2" "GND"]
+[c "C933" "100n 16V" "+3V3_S2" "GND"]
 [part "D36" "Device:LED" "green, heartbeat" "LED_SMD:LED_0603_1608Metric" #["1" "GND" "2" "HB_LED_A"]]
 [r "R973" "1k" "HB_LED" "HB_LED_A"]
 ;; 100BASE-T1 neck link: hub DN3 -> LAN7801 USB-Ethernet (DS00002123F; Linux lan78xx) -> RGMII 3.3 V ->
@@ -881,13 +908,13 @@
 ;; LAN7801: VDDVARIO = 3.3 V (DS note: may tie to the 3.3 V supply), internal 1.2 V switcher 3.3uH + 10u,
 ;; CLK125 generated internally (HW_CFG.CLK125_EN, set by lan78xx) so the pin is pulled down. DUPLEX tied high.
 [part "U850" "nxhat:LAN7801" "LAN7801-I/9JX" "nxhat:Microchip_QFN-64-1EP_9x9mm_P0.5mm_EP6.1x6.1mm"
-  #["38" "LAN_USB_DP" "39" "LAN_USB_DN" "29" "+3V3" "47" "LAN_RST" "52" "LAN_XI" "53" "LAN_XO" "49" "LAN_RBIAS"
-    "1" "LAN_REXT" "2" "LAN_RFILT" "46" "GND" "19" "LAN_CLK125" "33" "+3V3" "55" "T1_MDIO" "56" "T1_MDC"
+  #["38" "LAN_USB_DP" "39" "LAN_USB_DN" "29" "+3V3_S2" "47" "LAN_RST" "52" "LAN_XI" "53" "LAN_XO" "49" "LAN_RBIAS"
+    "1" "LAN_REXT" "2" "LAN_RFILT" "46" "GND" "19" "LAN_CLK125" "33" "+3V3_S2" "55" "T1_MDIO" "56" "T1_MDC"
     "31" "T1_INT" "32" "T1_RST" "8" "RG_TXD0" "6" "RG_TXD1" "5" "RG_TXD2" "4" "RG_TXD3" "9" "RG_TXCTL" "10" "RG_TXC_S"
     "14" "RG_RXD0" "15" "RG_RXD1" "16" "RG_RXD2" "17" "RG_RXD3" "13" "RG_RXCTL" "12" "RG_RXC"
-    "3" "+3V3" "7" "+3V3" "11" "+3V3" "18" "+3V3" "27" "+3V3" "48" "+3V3" "51" "+3V3" "50" "+3V3" "64" "+3V3" "21" "+3V3"
+    "3" "+3V3_S2" "7" "+3V3_S2" "11" "+3V3_S2" "18" "+3V3_S2" "27" "+3V3_S2" "48" "+3V3_S2" "51" "+3V3_S2" "50" "+3V3_S2" "64" "+3V3_S2" "21" "+3V3_S2"
     "63" "LAN_V25" "20" "LAN_SW" "22" "+1V2_LAN" "28" "+1V2_LAN" "54" "+1V2_LAN" "37" "+1V2_LAN" "42" "+1V2_LAN" "62" "+1V2_LAN" "65" "GND"]]
-[r "R860" "10k" "+3V3" "LAN_RST"]
+[r "R860" "10k" "+3V3_S2" "LAN_RST"]
 [c "C860" "100n 16V" "LAN_RST" "GND"]
 [r "R861" "12k 1%" "LAN_RBIAS" "GND"]
 [r "R862" "2k 1%" "LAN_REXT" "GND"]
@@ -898,10 +925,10 @@
 [cfp "C863" "10u 10V" C0603 "+1V2_LAN" "GND"]
 [c "C864" "100n 16V" "+1V2_LAN" "GND"]
 [c "C865" "100n 16V" "+1V2_LAN" "GND"]
-[cfp "C866" "10u 10V" C0603 "+3V3" "GND"]
-[c "C867" "100n 16V" "+3V3" "GND"]
-[c "C868" "100n 16V" "+3V3" "GND"]
-[c "C869" "100n 16V" "+3V3" "GND"]
+[cfp "C866" "10u 10V" C0603 "+3V3_S2" "GND"]
+[c "C867" "100n 16V" "+3V3_S2" "GND"]
+[c "C868" "100n 16V" "+3V3_S2" "GND"]
+[c "C869" "100n 16V" "+3V3_S2" "GND"]
 [part "Y850" "Device:Crystal_GND24" "25MHz 10pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
   #["1" "LAN_XI" "3" "LAN_XO" "2" "GND" "4" "GND"]]
 [c "C870" "12p 50V" "LAN_XI" "GND"]
@@ -917,10 +944,10 @@
     "26" "RG_RXD0" "25" "RG_RXD1" "24" "RG_RXD2" "23" "RG_RXD3" "15" "RG_RXCTL" "27" "RG_RXC_S"
     "5" "T1_XI" "4" "T1_XO" "36" "T1_MDIO" "1" "T1_MDC" "3" "T1_RST" "2" "T1_INT"
     "12" "T1_TRD_P" "13" "T1_TRD_M" "8" "T1_WAKE" "10" "T1_INH"
-    "11" "+3V3" "7" "+3V3" "34" "T1_VIO" "22" "T1_VIO" "21" "T1_P21" "9" "T1_P21" "17" "GND" "18" "GND" "37" "GND"]]
-[r "R866" "2.49k 1%" "+3V3" "RG_RXD2"]
-[r "R867" "2.2k" "+3V3" "T1_MDIO"]
-[r "R868" "10k" "+3V3" "T1_INT"]
+    "11" "+3V3_S2" "7" "+3V3_S2" "34" "T1_VIO" "22" "T1_VIO" "21" "T1_P21" "9" "T1_P21" "17" "GND" "18" "GND" "37" "GND"]]
+[r "R866" "2.49k 1%" "+3V3_S2" "RG_RXD2"]
+[r "R867" "2.2k" "+3V3_S2" "T1_MDIO"]
+[r "R868" "10k" "+3V3_S2" "T1_INT"]
 [r "R869" "10k" "T1_WAKE" "GND"]
 [r "R877" "10k" "T1_INH" "GND"]
 [part "Y851" "Device:Crystal_GND24" "25MHz 10pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
@@ -931,10 +958,10 @@
 [cfp "C874" "2.2u 10V" C0603 "T1_P21" "GND"]
 [c "C875" "100n 16V" "T1_P21" "GND"]
 ;; U851's supply pins, TI table 6-1: C876 and C877 at VDDA (11), C880 at VSLEEP (7). VDDIO (34) and VDDMAC (22) share FB1: C878 and C879 at 22, C910 at 34.
-[c "C876" "470n 16V" "+3V3" "GND"]
-[c "C877" "10n 50V" "+3V3" "GND"]
-[c "C880" "100n 16V" "+3V3" "GND"]
-[part "FB1" "Device:FerriteBead" "BLM18PG121SN1D 120R at 100 MHz, 2 A" "Inductor_SMD:L_0603_1608Metric" #["1" "+3V3" "2" "T1_VIO"]]
+[c "C876" "470n 16V" "+3V3_S2" "GND"]
+[c "C877" "10n 50V" "+3V3_S2" "GND"]
+[c "C880" "100n 16V" "+3V3_S2" "GND"]
+[part "FB1" "Device:FerriteBead" "BLM18PG121SN1D 120R at 100 MHz, 2 A" "Inductor_SMD:L_0603_1608Metric" #["1" "+3V3_S2" "2" "T1_VIO"]]
 [c "C878" "470n 16V" "T1_VIO" "GND"]
 [c "C879" "10n 50V" "T1_VIO" "GND"]
 [c "C910" "10n 50V" "T1_VIO" "GND"]
@@ -2324,4 +2351,21 @@
 [EcadPlace "R1011" -30.00 -470.00 0.0]
 [EcadPlace "C946" -20.00 -470.00 0.0]
 [EcadPlace "D48" -10.00 -470.00 0.0]
+[EcadPlace "R1012" -180.00 -490.00 0.0]
+[EcadPlace "R1013" -170.00 -490.00 0.0]
+[EcadPlace "D49" -160.00 -490.00 0.0]
+[EcadPlace "R1014" -150.00 -490.00 0.0]
+[EcadPlace "J60" -180.00 -510.00 0.0]
+[EcadPlace "U43" -130.00 -490.00 0.0]
+[EcadPlace "U44" -120.00 -490.00 0.0]
+[EcadPlace "R1015" -110.00 -490.00 0.0]
+[EcadPlace "R1016" -100.00 -490.00 0.0]
+[EcadPlace "R1017" -90.00 -490.00 0.0]
+[EcadPlace "C947" -80.00 -490.00 0.0]
+[EcadPlace "C948" -70.00 -490.00 0.0]
+[EcadPlace "C949" -60.00 -490.00 0.0]
+[EcadPlace "C950" -50.00 -490.00 0.0]
+[EcadPlace "R1018" -40.00 -490.00 0.0]
+[EcadPlace "R1019" -30.00 -490.00 0.0]
+[EcadPlace "R1020" -20.00 -490.00 0.0]
 ;; ---- end placement

@@ -149,6 +149,11 @@ fn main() {
         let mut s = Sag::default(); for _ in 0..5000 { s.ms(52_000); } ok("Sag: a pack falling 1 V per s doesn't count", (0..15_000u32).all(|k| !s.ms(52_000 - k))); }
     { let mut c = Chip::new(); let r = In { v48: true, vsys: true, sdreq_n: true, good: true, ..In::default() }; let x = In { vsys: false, good: false, sag: true, ..r }; for _ in 0..40 { c.step(r); } for _ in 0..3 { c.step(x); while !c.step(x).0 {} for _ in 0..40 { c.step(r); } }
         let mut d = Chip::boot(c.save(), true); d.step(x); for _ in 0..20 { d.step(r); } d.step(x); ok("the count survives a dip of the chip's own supply", (0..2000).all(|_| !d.step(x).0)); }
+    { let r = In { v48: true, vsys: true, sdreq_n: true, good: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } c.step(In { over: true, ..r }); let s = c.store();
+        let boot = || { let mut d = Chip::boot([0, 0], true); d.stored(true); d }; let mut d = boot(); let mut any = false; for k in 0..4000u32 { any |= d.step(In { v48: k % 400 > 250, vsys: false, good: false, ..r }).0 }
+        ok("stored over-voltage: memory gone, 48 V taken away and back ten times, still off", s && !any && d.why == Why::Over && !d.store());
+        let p = In { v48: false, pack: true, ..r }; let mut d = boot(); let a = (0..100).any(|_| d.step(p).0); for _ in 0..30 { d.step(In { pack: false, vsys: false, good: false, ..p }); } let b = (0..100).any(|_| d.step(p).0); ok("a pack that's just there doesn't get past it, its button does", !a && b);
+        let mut d = Chip::boot([0, 0], true); d.stored(false); ok("nothing stored: starts", d.step(r).0); }
     println!("\n## Two sensors: comparator stuck at \"cool\"");
     let hot = |f: &dyn Fn(&mut World)| { let mut w = World::new(); f(&mut w); w.v48 = true; w.run(10.0); let a = w.on; for _ in 0..800 { w.temp = (w.temp + 0.005).min(75.0); w.run(0.05); } for _ in 0..600 { w.temp += 0.05; w.run(0.5); } (a, w.hottest, w.on) };
     let (a, h, on) = hot(&|w| w.cut_stuck = true); println!("     hottest while on: {:.1} C", h); ok("comparator stuck: the chip stops the head by 66 C", a && !on && h < 66.1);

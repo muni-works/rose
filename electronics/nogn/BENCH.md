@@ -87,3 +87,5 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 69 | Computer's power-down, from the last command until the head draws under 100 mA, ten times | under 20 s | longer: hart raises the 30 s |
 | 70 | Neck off suddenly at 47 W and 71 W, cold aged pack, with the pack's charging blocked and not blocked | `VSYS_OR` stays over 7.5 V, head runs on | lower: no walking while charging is blocked |
 | 71 | `V12` raised slowly and in 1 V steps from a bench supply, 48 V input fed separately | latch trips between 13.27 and 13.61 V, within 20 µs | anything else |
+| 72 | Flat cable missing, half in, shifted by one, mirrored, and pulled while running at 41 W | no start, red light; pulled: everything off within 0.3 s, nerv reads "stop" the whole time | any start, or "run" at nerv |
+| 73 | Each supply contact shorted to ground at the second board | under 0.5 A in the contact, main board's own rail stays in range | more |

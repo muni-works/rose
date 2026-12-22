@@ -26,11 +26,11 @@ pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor, Ove
 const WHY: [Why; 12] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty, Why::Cut, Why::Memory, Why::Switch, Why::Sensor, Why::Over, Why::Dip, Why::NoRail];
 
 /// `cuts` counts hardware cuts in a row: heat, fan, or the module's supply lost while RUN is on and a supply is there.
-pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, slip: bool, went: bool, flicks: u8 }
+pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, slip: bool, went: bool, flicks: u8, kept: bool }
 
 const MARK: u32 = 0x4E47_0000;
 impl Chip {
-    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, slip: false, went: false, flicks: 0 } }
+    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, slip: false, went: false, flicks: 0, kept: false } }
 
     /// Two opposite copies for the memory that has to survive.
     pub fn save(&self) -> [u32; 2] {
@@ -46,6 +46,12 @@ impl Chip {
             if !c.off && c.ran && !lost_power { c.stop(Why::Cut) }
         } else if !lost_power { c.off = true; c.why = Why::Memory }
         c }
+
+    /// An over-voltage is also written to flash (coordinator, 2026-12-22), once, while 48 V is still there. Then a first start after the memory is gone refuses too.
+    /// Only the pack's button gets past it: pack off for ABSENT and on again. The caller erases it after 60 s with 48 V, the module running and no over-voltage.
+    pub fn store(&self) -> bool { self.off && self.why == Why::Over && !self.kept }
+    /// Call right after `boot` with what the flash says.
+    pub fn stored(&mut self, over: bool) { if over && !self.off { self.off = true; self.why = Why::Over; self.kept = true } }
 
     /// A switch that didn't open in the start test. Off until a supply returns, then it tests again.
     pub fn switch_fault(&mut self) { self.stop(Why::Switch) }
@@ -70,6 +76,7 @@ impl Chip {
         if backp { self.cuts = 0 } // a person pressed the pack's button
         // over-voltage on V12: no returning supply clears it, only both supplies gone until the memory is lost
         if i.over { self.stop(Why::Over) }
+        if self.kept && backp { self.kept = false; self.why = Why::Memory }
         if self.off && matches!(self.why, Why::Over | Why::NoRail) { return (false, self.cuts >= 2) }
         if long || backp { self.dips = 0 }
         // a heat, fan or sensor cut that only looked like a lost contact gets no retry

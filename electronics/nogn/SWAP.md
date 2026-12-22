@@ -8,10 +8,10 @@
 
 | | Step | Who | Goes on when | Limit | If it fails |
 |---|---|---|---|---|---|
-| 1 | Robot sits on its support | person, nerv | nerv reports **both**: "motors off, sit finished" and "a person confirmed the support" | none | swap isn't offered |
+| 1 | Robot sits on its support | person, nerv | nerv reports **both**: "motors off" and "a person confirmed the support". "Sit finished" isn't enough, the crouch still needs power | none | swap isn't offered |
 | 2 | "Battery swap" is chosen, on the head or in the app | person | | | |
 | 3 | Is the pack really on? Fresh data, output on, no stop active | head | yes | 1 s | **no:** go to "Pack isn't on" below |
-| 4 | Charging off, then ask nerv to switch the neck's 48 V off | head, nerv | nerv reports "neck below 10 V" | 5 s | cancel, ask nerv for 48 V again, tell the person |
+| 4 | Charging off, then ask nerv to switch the neck's 48 V off | head, nerv | nerv reports "neck below 10 V" | 5 s | cancel and tell the person. nerv switches 48 V back on only when a person asks: if it doesn't fall, a switch may be shorted |
 | 5 | Close all programs, save, mark a clean shutdown on disk | head | done | 60 s | end them by force, go on |
 | 6 | Send "battery swap" to the pack until its data says "accepted" | head | state bit 2 is set | 3 s | no switch-off by command: tell the person, then power down anyway. The pack stays on |
 | 7 | Power down | head | computer off | **20 s**, to be measured | the pack switches off 30 s after "accepted" in any case |
@@ -36,7 +36,7 @@ No fresh data, output off, or a stop is active: the head can't run without the n
 | From, to | What | Details |
 |---|---|---|
 | head to nerv | "battery swap wanted" | bit 3 in the pack message (`HEAD_POWER.md`) |
-| nerv to head | the two bits of step 1, "neck below 10 V" | nerv defines them. nerv counts 50 ms per µF plus 0.1 s, the head has 19.5 µF at most, so about 1.1 s. nerv calls it a fault after 3 s |
+| nerv to head | `0x011` (provisional), every 100 ms, 8 bytes | byte 0: bit 0 sit finished, 1 motors off, 2 support confirmed, 3 neck below 10 V, 4 port 5 held off for a swap, 5 neck didn't fall within 3 s. Bytes 1-2 port 5 power in 0.1 W, 3-4 voltage in 10 mV, then version, sequence, checksum. nerv counts 50 ms per µF plus 0.1 s, the head has 19.5 µF at most, so about 1.1 s. nerv calls it a fault after 3 s |
 | head to pack | `0x5C`, `0x01`, counter, CRC-8 over the first three | 9600 baud, 5 to 30 ms after the end of the pack's frame, once per frame, counter goes up each time. The pack acts on **two** matching messages within 1 s (hart) |
 | head to pack | the same with `0x00` | cancels |
 | pack to head | state bit 2, "accepted" | byte 26 of the 29-byte frame, every 250 ms |
@@ -68,4 +68,3 @@ Otherwise the head would wake the pack it has just switched off.
 
 - How long the computer takes to power down (bench row 69). Near 20 s, hart asks for more than 30 s.
 - Which screen or app offers the choice, and what shows a text while the computer goes down.
-- nerv's message format for its three bits.
