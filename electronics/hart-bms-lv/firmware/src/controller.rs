@@ -32,6 +32,14 @@ pub const CELL_RESTART_MV: u16 = 4_100;
 pub const CHARGE_TEMP_DC: (i16, i16) = (0, 450);
 pub const CHARGE_START_TEMP_DC: (i16, i16) = (50, 400);
 
+/// Warn from the first until below the second, in 0.1 degC. The chip cuts off by itself at 57 (cells) and 80 (FETs).
+pub const CELL_HOT_DC: (i16, i16) = (520, 490);
+pub const FET_HOT_DC: (i16, i16) = (700, 650);
+/// A reading outside this is a missing or shorted sensor, in 0.1 degC.
+pub const SENSOR_RANGE_DC: (i16, i16) = (-300, 1_200);
+/// A temperature warning needs this long, so one odd reading can't shut the head down.
+pub const TEMP_WARN_MS: u32 = 1_000;
+
 /// Below this for `CELL_EMPTY_MS` with no adapter, the pack switches itself off:
 /// its own electronics would otherwise drain the cell below `CELL_REFUSE_MV`.
 pub const CELL_EMPTY_MV: u16 = 2_800;
@@ -44,7 +52,10 @@ const CHARGE_BLOCKERS: FaultFlags = FaultFlags::OVP
     .union(FaultFlags::OTP)
     .union(FaultFlags::UTP)
     .union(FaultFlags::PF_FUSE)
-    .union(FaultFlags::OCC);
+    .union(FaultFlags::OCC)
+    .union(FaultFlags::OTD)
+    .union(FaultFlags::HOT)
+    .union(FaultFlags::TEMP_SENSOR);
 const LATCHED_TRIPS: FaultFlags =
     FaultFlags::SCD.union(FaultFlags::OCD1).union(FaultFlags::OCD2).union(FaultFlags::OCD3);
 
@@ -58,6 +69,15 @@ pub struct TickReport {
     pub fault_log_flushed_slot: Option<usize>,
     pub ship_mode_entered: bool,
     pub telemetry_published: bool,
+}
+
+/// Whether `cond` has held for `TEMP_WARN_MS`.
+fn held(since: &mut Option<u32>, now_ms: u32, cond: bool) -> bool {
+    if !cond {
+        *since = None;
+        return false;
+    }
+    now_ms.wrapping_sub(*since.get_or_insert(now_ms)) >= TEMP_WARN_MS
 }
 
 /// Top-level `no_std` state machine for `hart-bms-lv` (`Head3S` and `Mini2S`).
@@ -86,6 +106,9 @@ pub struct BmsController {
     /// A cell was deeply discharged. Cleared only by a restart.
     cell_refused: bool,
     cell_empty_since: Option<u32>,
+    /// Since when the cells or FETs, and a sensor, have read wrong.
+    hot_since: Option<u32>,
+    sensor_bad_since: Option<u32>,
     /// Start of a button press that began with a trip latched.
     reset_press: Option<u32>,
     btn_was_down: bool,
@@ -114,6 +137,8 @@ impl BmsController {
             cell_low_since: None,
             cell_refused: false,
             cell_empty_since: None,
+            hot_since: None,
+            sensor_bad_since: None,
             reset_press: None,
             btn_was_down: false,
         }
@@ -246,6 +271,23 @@ impl BmsController {
         Ok(())
     }
 
+    /// Temperature warnings for the head. Only warnings: the chip does the cutting off, with or without this firmware.
+    fn temp_warnings(&mut self, now_ms: u32, temp_dc: [i16; 2]) -> FaultFlags {
+        let bad = |t: i16| !(SENSOR_RANGE_DC.0..=SENSOR_RANGE_DC.1).contains(&t);
+        let was_hot = self.hot_since.is_some_and(|t| now_ms.wrapping_sub(t) >= TEMP_WARN_MS);
+        let hot = |t: i16, (on, off): (i16, i16)| !bad(t) && t >= if was_hot { off } else { on };
+        let is_hot = hot(temp_dc[0], CELL_HOT_DC) || hot(temp_dc[1], FET_HOT_DC);
+
+        let mut f = FaultFlags::NONE;
+        if held(&mut self.hot_since, now_ms, is_hot) {
+            f = f.union(FaultFlags::HOT);
+        }
+        if held(&mut self.sensor_bad_since, now_ms, temp_dc.into_iter().any(bad)) {
+            f = f.union(FaultFlags::TEMP_SENSOR);
+        }
+        f
+    }
+
     /// Whether a cell has been empty, with no adapter to charge it, for `CELL_EMPTY_MS`.
     fn is_empty_pack(&mut self, s: &BmsSample, adapter: bool) -> bool {
         let cells = &s.cell_mv[..self.profile.series_cells as usize];
@@ -298,7 +340,7 @@ impl BmsController {
             cell_mv: reading.cell_mv,
             pack_ma: reading.pack_ma,
             temp_dc: reading.temp_dc,
-            faults: reading.faults,
+            faults: reading.faults.union(self.temp_warnings(now_ms, reading.temp_dc)),
         };
 
         self.soc_pct = self.estimate_soc(sample.cell_mv);
