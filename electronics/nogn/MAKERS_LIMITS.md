@@ -6,13 +6,13 @@
 
 | Part | Pin | Use | Max | Sheet | Page |
 |---|---|---|---|---|---|
-| TPS7A91 (`U9`, `U50`, `U811`) | IN, EN | 6.5 V | 7.0 V | TI SBVS282A, September 2026 | 4 |
+| TPS7A91 (`U9`, `U50`) | IN, EN | 6.5 V | 7.0 V | TI SBVS282A, September 2026 | 4 |
 | | FB, NR/SS | | 3.6 V | the same | 4 |
 | | OUT, SS_CTRL | OUT 5.2 V | IN + 0.3 V | the same | 4 |
 | | PG, tied to ground here | | 7.0 V | the same | 4 |
 | TLV6710 (`U42`) | VDD | 36 V | 40 V | TI SNVSAV4B | 4 |
 | | OUTA, OUTB | 25 V | 28 V | the same | 4 |
-| TPS25947 (`U19`, `U43` to `U48`, `U814`) | dVdt, ILM, ITIMER | | "internally limited", no number | TI SLVSFC9C, May 2026 | 7 |
+| TPS25947 (`U43` to `U47`, `U814`) | dVdt, ILM, ITIMER | | "internally limited", no number | TI SLVSFC9C, May 2026 | 7 |
 | TPS25983 (`U24`) | dVdT/BGATE, ITIMER | | "internally limited", no number | TI SLVSHH5C, May 2026 | 7 |
 | TPS629210 (`U8`) | SW | | VIN + 0.3 V; 23 V for under 10 ns | TI SLVSGE0B, January 2022 | 4 |
 | TLV7042 (`U28`, `U49`), TLV7031 (`U31`) | VCC to VEE | 6.5 V | 7 V | TI SLVSE13J, November 2024 | 6 |
@@ -65,11 +65,11 @@
 
 | Part | Why |
 |---|---|
-| MAX9296A (`U810`), MAX98357A (`U21`, `U22`) | analog.com refuses automatic downloads |
+| MAX98357A (`U21`, `U22`) | analog.com refuses automatic downloads |
 | LTR-303ALS (`U702`) | Lite-On's site refuses |
 | 5.0SMDJ54A (`D27`, `D28`) | Littelfuse refuses |
 | BAV21W (`D24`, `D29`, `D42`), SS1H10 (`D30`) | the makers' links gave a web page and no sheet |
 | LAN7801 (`U850`): VBUS_DET, VDD25_REG_OUT, VDD12_SW_OUT, VDD12_SW_FB | sheet is here again (DS00002123H, copy at RS), these four not read out yet |
 | TPS22810 (`U20`): QOD | not in the table of maximum ratings |
-| Molex 43045-1200 (`J800`), JST `J30`, TE M.2 and module sockets, U.FL (`J810`, `J811`) | Molex refuses; the others not tried or waiting for TE's drawings |
+| Molex 43045-1200 (`J800`), JST `J30`, TE M.2 and module sockets | Molex refuses; the others not tried or waiting for TE's drawings |
 | `J1`, `J14`, `J35`, `J60`, light-emitting diodes (`D36`, `D49`, `D58`, `D61`, `D810`), `D20` | no part number chosen |

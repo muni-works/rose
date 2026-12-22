@@ -17,8 +17,8 @@ Coordinator, 2026-12-22, on the conditions of rose#213. Without it the board can
 
 ## Vias under solder paste
 
-Every via under a paste opening has to be filled, plugged or tented (TI, land drawings of `U3` and `U26`). Otherwise it draws the solder away from the thermal pad. **The stencil is 0.125 mm thick.** `U3`, `U26` and `U814` are drawn for that. For `U26` TI gives 2.10 × 2.21 mm at 0.1 mm and 1.72 × 1.81 mm at 0.15 mm. Another thickness means other openings and new land records. `U26` and `U814` have no vias in their land, they have to come with the layout.
+Every via under a paste opening has to be filled, plugged or tented (TI, land drawings of `U3` and `U26`). Otherwise it draws the solder away from the thermal pad. **The stencil is 0.125 mm thick.** `U3`, `U26` and `U48` are drawn for that. For `U26` TI gives 2.10 × 2.21 mm at 0.1 mm and 1.72 × 1.81 mm at 0.15 mm. Another thickness means other openings and new land records. `U26` and `U48` have no vias in their land, they have to come with the layout.
 
 ## Parts list
 
-`node tools/fit_check.ts nogn.loon parts-list.csv` on the list that goes to the factory: `R1089` and `R1090` never both.
+Nothing to check by program any more: the camera supply's two feeds are gone.

@@ -11,7 +11,7 @@ Rule (coordinator, 2026-12-22): the robot's metal frame meets pack minus at one 
 | USB-C shell `J11` | yes | the shell can't be insulated from GND in a useful way: the cable's own shield is on the charger's ground anyway. Keep it off the frame, plastic around the opening. **While plugged in, the charger ties GND to its own ground** |
 | SSD and Wi-Fi card, their screws | yes | only inside the head, must not touch the frame |
 | Wi-Fi antennas | yes, through the cable's shield | antenna and cable must sit on plastic |
-| Cameras | yes, through the shield of the coax to `J810`, `J811` | camera housing and holder must be insulated from the frame |
+| Cameras | yes, through the flat cables to `J812`, `J813` | camera housing and holder must be insulated from the frame |
 | Speakers | no, both wires are driven | keep the metal basket off the wires. Shorted to GND, the amplifier has to switch off |
 | Microphone board | yes, `J20` | its screws need plastic or an insulated hole |
 | Fan and its sensors | fan minus and the sensors' ground | the housing's material isn't checked. Sensors get an insulating cover |

@@ -138,9 +138,7 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
 
 **`D64`,** the third clamp, needs another SMC place right beside `D39` and `D47`, about 60 mm² **[E]**, on the same copper.
 
-**Keep free beside `U811`:** about 40 mm² for `U51`, `L6`, `C981`, `C982` and `R1089` to `R1093` **[E]**, confirmed by the coordinator. Place them now, all but `R1089` stay unfitted. `R1089` and `R1090` share the pad at `U811`, so only one can be soldered.
-
-**`U811`** is a TPS7A91 now, 2.5 × 2.5 mm with six vias, `C817` right at its output, `C818` at its input. About 10 mm² more than before **[E]**.
+**Cameras (2026-12-22):** `J812` and `J813` about 18 × 6 mm each with the cable side open, `J814` and `J815` about 6 × 4 mm right beside them **[E]**. The data pairs run to `U1` on one layer with ground under them. `C823` and `C825` at the sockets. In exchange the MAX9296A, its two regulators, `U51`, the coax plugs and four coils go.
 
 **Mounting pads** (coordinator, 2026-12-22, after a track on such a pad was found on the nx-hat). `U1`, `J20`, `J21`, `J30`, `J31`, `J60`, `J701` and `J11`'s shell tabs are on GND in the source now. `SW2`'s two posts have no pad name and so no net.
 

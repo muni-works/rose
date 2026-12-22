@@ -171,7 +171,7 @@ All of it, each at most 200 ms old in the supervisor, pack data at most 1 s:
 - **"48 V good" counts only while the pack also reports no current out of it.** A dead `U3` can hold the signal at "good" for up to 4 s without a 12 V rail (`SAFETY_LATCH.md`). If the two disagree: as with 48 V gone
 - **`U37` reports a fault (bit 2): the module stops its ESTOP toggle at once.** That is the second way to take 48 V off `R837`
 - 20 W mode read back, all start tests passed, no message from `U36` that ends walking
-- **all cameras deliver pictures.** A missing camera is a fault and ends walking, in order (coordinator, 2026-12-22, condition for accepting `U811`)
+- **all cameras deliver pictures.** A missing camera is a fault and ends walking, in order (coordinator, 2026-12-22, first asked for the old camera receiver's supply)
 - nerv's status fresh, no sit, no motors off. Neck state "hold only", "limp" or missing: no turns, but walking may go on
 - disk alive, over 1 GB free, loop on time for the last 10 s
 - real-time set-up checked at the start: own core, priority, memory locked

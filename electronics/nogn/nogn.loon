@@ -44,18 +44,18 @@
     "38" "GND" "43" "GND" "44" "GND" "49" "GND" "50" "GND" "55" "GND"
     "56" "GND" "61" "GND" "62" "GND" "67" "GND" "68" "GND" "7" "GND"
     "73" "GND" "74" "GND" "79" "GND" "8" "GND" "80" "GND" "85" "GND"
-    "86" "GND" "9" "CAM0_CK_N" "11" "CAM0_CK_P" "16" "CAM0_D1_N" "18" "CAM0_D1_P" "213" "CAM0_SCL" "215" "CAM0_SDA" "22" "CAM1_D0_N"
-    "24" "CAM1_D0_P" "28" "CAM1_CK_N" "30" "CAM1_CK_P" "34" "CAM1_D1_N" "36" "CAM1_D1_P" "4" "CAM0_D0_N"
-    "6" "CAM0_D0_P" "189" "PD_SCL" "191" "PD_SDA" "193" "I2S_DOUT" "197" "I2S_FS"
+    "86" "GND" "9" "CAM0_CK_N" "11" "CAM0_CK_P" "15" "CAM0_D1_N" "17" "CAM0_D1_P" "213" "CAM_SCL" "215" "CAM_SDA" "22" "CAM1_D0_N"
+    "24" "CAM1_D0_P" "28" "CAM1_CK_N" "30" "CAM1_CK_P" "34" "CAM1_D1_N" "36" "CAM1_D1_P" "3" "CAM0_D0_N"
+    "5" "CAM0_D0_P" "189" "PD_SCL" "191" "PD_SDA" "193" "I2S_DOUT" "197" "I2S_FS"
     "236" "DBG_TX" "238" "DBG_RX" "199" "I2S_SCLK" "109" "USBC_DN" "111" "USBC_DP" "115" "HUB_UP_DN" "117" "HUB_UP_DP"
     "131" "PCIE_RX0_N" "133" "PCIE_RX0_P" "134" "PCIE_TX0_N" "136" "PCIE_TX0_P" "137" "PCIE_RX1_N" "139" "PCIE_RX1_P"
     "140" "PCIE_TX1_N" "142" "PCIE_TX1_P" "148" "PCIE_TX2_N" "149" "PCIE_RX2_N" "150" "PCIE_TX2_P" "151" "PCIE_RX2_P"
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG" "205" "LATCH_TX" "203" "HB_COUNT_1V8" "233" "SHUTDOWN_REQ"
-    "218" "DESER_PWDN_1V8" "127" "DOCK_OFF" 
+    "218" "CAM_ON_1V8" "114" "CAM0_RUN_1V8" "120" "CAM1_RUN_1V8" "228" "CAM_TRIG_1V8" "127" "DOCK_OFF"
     "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "99" "PACK_TX" "97" "TRIP_OK_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
-    "217" "MODULE_ID" "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
+    "217" "MODULE_ID" "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
 [r "R1" "100k" "POWER_EN" "GND"]
 [part "J1" "Connector_Generic:Conn_01x02" "force recovery (short to enter)" "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical"
   #["1" "FORCE_REC" "2" "GND"]]
@@ -384,7 +384,7 @@
 ;; Two ways to stop it, neither needs the module: U36 opens U48, and the pack takes its "may charge" line (J14 contact 5) away. On top, U54 opens U48 by itself when VBAT is too high.
 ;; R994: load on V12, so it falls in a known time (tools/latch_model.rs).
 [part "R994" "Device:R" "2k 1%" "Resistor_SMD:R_1206_3216Metric" #["1" "V12" "2" "GND"]]
-;; U48 TPS26600 (SLVSDG2), same circuit as U814. Limit with 13.7k: 0.82 to 0.93 A, breaker mode, tries again every 0.54 s. That holds the pack under 1.5 A at 7.5 V whatever U53 does (hart's condition): 0.96 A x 12.3 V / 7.9 V = 1.49 A, no losses counted.
+;; U48 TPS26600 (SLVSDG2). Limit with 13.7k: 0.82 to 0.93 A, breaker mode. It would try again after 0.54 s, but R1111 empties CHG_IN sooner, U54 trips and holds: one overload keeps the charger off until U36 releases it (audit). The limit holds the pack under 1.5 A at 7.5 V whatever U53 does (hart's condition): 0.96 A x 12.3 V / 7.9 V = 1.49 A, no losses counted.
 ;; Opens at 13.4 to 14.1 V. V12 at its worst, 21.5 V for 3 us: C986 would pull far over 1.8 A, so its fast trip opens in 0.25 us (typical) and U53's PVCC (20 V) stays near 12 V. Not simulated.
 ;; R1062 isn't fitted: charging stays off in hardware until hart's pack program has been tested on a real pack.
 [part "U48" "nxhat:TPS26600PWP" "TPS26600PWPR" "nxhat:Texas_PWP0016A_HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.3x3.3mm"
@@ -406,7 +406,7 @@
   #["1" "CHG_LX" "24" "CHG_LX" "2" "CHG_IN" "3" "CHG_IN" "4" "CHG_AVCC" "5" "CHG_IN" "6" "CHG_IN" "7" "CHG_CMSRC" "10" "CHG_TS" "11" "GND" "12" "CHG_VREF" "13" "CHG_ISET" "14" "CHG_FB"
     "15" "CHG_OUT" "16" "CHG_SRP" "17" "CHG_VREF" "18" "CHG_OVPSET" "20" "CHG_REGN" "21" "CHG_BST" "22" "GND" "23" "GND" "25" "GND"]]
 [cfp "C986" "10u 35V" C1206 "CHG_IN" "GND"]   ;; at pins 2, 3 and 22, 23
-[part "R1111" "Device:R" "10k 5%" R0603 #["1" "CHG_IN" "2" "GND"]]   ;; empties CHG_IN, so "off" can be seen
+[part "R1111" "Device:R" "2.2k 1%" "Resistor_SMD:R_0805_2012Metric" #["1" "CHG_IN" "2" "GND"]]   ;; empties CHG_IN, so "off" can be seen. D66 and D32 may leak 1 mA together before 2.2 V stand here and Q72 can turn on (audit). 0.07 W, 0.11 at 15.3 V
 [r "R1097" "10R" "CHG_IN" "CHG_AVCC"]
 [cfp "C987" "1u 50V" C0603 "CHG_AVCC" "GND"]
 [r "R1110" "4.02k 1%" "CHG_IN" "CHG_CMSRC"]
@@ -435,7 +435,7 @@
 [r "R1109" "14.7k 1%" "CHG_TS" "GND"]
 ;; The stop that needs no program (audit): U54 TPS3701 (SBVS240) sees VBAT over 10.81 to 11.05 V, 1 ms filter, and pulls U48's enable low through D68. hart's own limit is 11.07 V.
 ;; It stays off: OUTB low also turns Q71 on, which holds U54's input up from CHG2_ON. Only U36 letting go of CHG2_ON releases it, or a new start.
-;; Resistors: two above, two below. One of them open or shorted trips early. R1112 or R1113 open, or the lower ones shorted: blind, found by the test below.
+;; Resistors: two above, two below. One of the upper two shorted, or a lower one open, trips early. A lower one shorted: blind, found by the test below. R1112 or R1113 OPEN: BLIND AND NOT FOUND by it (audit), so VBAT is raised by hand at the first build and every battery service (BENCH.md row 121).
 [part "U54" "nxhat:TPS3701" "TPS3701DDCR" "Package_TO_SOT_SMD:TSOT-23-6"
   #["5" "V12" "2" "GND" "3" "GND" "4" "CHG_OV_SNS" "6" "CHG_STOP_N"]]
 [c "C996" "100n 50V" "V12" "GND"]
@@ -451,7 +451,7 @@
 [part "D67" "Diode:BAV70" "BAV170, low leakage" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_OFF" "2" "CHG_LATCH" "3" "CHG_TRIP"]]
 [r "R1116" "47k" "CHG_TRIP" "CHG_OV_SNS"]
 ;; Proof that the charger is off, and the comparator's test, both on U36 pin 10. CHG_OFF is high only with CHG_IN gone (Q72 off under 2.0 to 4.7 V).
-;; High, it also trips U54 through D67. So a start with pin 10 left alone has to fail: that tests U54, D68 and U48 every time. Then U36 lets go of CHG2_ON, holds pin 10 low, switches on, and lets go of pin 10 once CHG_IN is up.
+;; High, it also trips U54 through D67. So a start with pin 10 left alone, and the pack's line off, has to fail: that tests U54, D68 and U48 every time. Then U36 lets go of CHG2_ON, holds pin 10 low, switches on, and lets go of pin 10 once CHG_IN is up.
 ;; A program that skips this can't charge at all. Without 48 V it reads low, but then L_V48 shows that the charger has no supply.
 [part "Q72" "Transistor_FET:BSS138" "FDV301N charger has supply" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_IN_G" "2" "GND" "3" "CHG_OFF"]]
 [r "R1119" "49.9k 1%" "CHG_IN" "CHG_IN_GA"]   ;; pair: one shorted leaves 6 V on Q72's gate, it takes 8 V
@@ -1107,103 +1107,78 @@
 [part "R881" "Device:R" "100k" R0603 #["1" "T1_CM" "2" "GND"]]
 [flag "PF850" "+1V2_LAN"]
 
-;; ======================================================================= GMSL2 eyes
-;; MAX9296A dual GMSL2 deserializer (19-100424). Eye A (link A) -> CSI port A x2 -> module CAM0 (CSI0/CSI1 clock,
-;; the devkit cam0 mapping); eye B -> port B x2 -> CAM1 (CSI2). 2 lanes per eye is enough for AR0234 1080p60.
-;; VDD18 +1V8, VTERM 1.2 V, VDD fed 1.2 V and the internal 1.0 V regulator enabled over I2C (REG_ENABLE, REG_MNL);
-;; VDDIO 3.3 V so control I2C sits straight on CAM_I2C (3.3 V OD, 2.2k on the module). 7-bit address from CFG0.
-[part "U810" "nxhat:MAX9296A" "MAX9296AGTM/V+" "Package_DFN_QFN:TQFN-48-1EP_7x7mm_P0.5mm_EP5.1x5.1mm_ThermalVias"
-  #["17" "SIOA_P" "18" "SIOA_N" "6" "SIOB_P" "5" "SIOB_N" "1" "DESER_PWDN" "4" "DESER_CFG0" "8" "DESER_CFG1" "9" "DESER_ERRB"
-    "10" "CAM0_SDA" "11" "CAM0_SCL" "27" "CAM_FSYNC" "12" "DESER_X1" "13" "DESER_X2" "15" "DESER_XRES"
-    "7" "+1V8" "16" "+1V8" "19" "DESER_CAPVDD" "20" "+1V2_SER" "23" "+1V2_SER" "24" "+3V3" "49" "GND"
-    "31" "CAM0_D0_P" "32" "CAM0_D0_N" "35" "CAM0_D1_P" "36" "CAM0_D1_N" "33" "CAM0_CK_P" "34" "CAM0_CK_N"
-    "37" "CAM1_D0_P" "38" "CAM1_D0_N" "41" "CAM1_D1_P" "42" "CAM1_D1_N" "39" "CAM1_CK_P" "40" "CAM1_CK_N"]]
-[r "R810" "402R 1%" "DESER_XRES" "GND"]
-[c "C810" "1u 10V" "DESER_CAPVDD" "GND"]
-[r "R811" "10k" "+3V3" "DESER_ERRB"]
-;; CFG straps: divider values per the MAX9296A CFG table (I2C address, GMSL2 6 Gbps, coax) [set at review]
-[r "R812" "TBD" "+3V3" "DESER_CFG0"]
-[r "R813" "TBD" "DESER_CFG0" "GND"]
-[r "R814" "TBD" "+3V3" "DESER_CFG1"]
-[r "R815" "TBD" "DESER_CFG1" "GND"]
-[part "Y810" "Device:Crystal_GND24" "25MHz 10pF" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
-  #["1" "DESER_X1" "3" "DESER_X2" "2" "GND" "4" "GND"]]
-[c "C811" "12p 50V" "DESER_X1" "GND"]
-[c "C812" "12p 50V" "DESER_X2" "GND"]
-[c "C813" "100n 16V" "+1V8" "GND"]
-[c "C814" "100n 16V" "+1V8" "GND"]
-[c "C815" "100n 16V" "+1V2_SER" "GND"]
-[c "C816" "100n 16V" "+3V3" "GND"]
-[cfp "C817" "10u 10V" C0603 "+1V2_SER" "GND"]
-;; 1.2 V for VDD (internal regulator) + VTERM
-;; Third TPS7A91 (SBVS282A), was a TLV75712: that one needs up to 1.05 V of headroom at 1 A and gets 0.58 V, so about 0.5 A was its end. This one needs 0.2 V at 1 A.
-[part "U811" "nxhat:TPS7A91" "TPS7A9101DSKR 1.20 V" LDO10
-  #["9" "CAM_LDO_IN" "10" "CAM_LDO_IN" "7" "CAM_LDO_IN" "1" "+1V2_SER" "2" "+1V2_SER" "3" "CAM_FB" "8" "CAM_NR" "4" "GND" "5" "GND" "6" "GND" "11" "GND"]]
-[r "R1094" "4.99k 0.1%" "+1V2_SER" "CAM_FB"]   ;; 1.18 to 1.22 V
-[r "R1095" "10k 0.1%" "CAM_FB" "GND"]
-[c "C983" "10n 25V" "CAM_NR" "GND"]
-;; U811's input: from +1V8 through R1089, or from its own converter U51 through R1090. NEVER BOTH: U51 shorted would put 5 V on +1V8. They share a pad, and tools/fit_check.ts reads the parts list.
-;; U51 and its parts are not fitted. They're for a camera receiver that needs more than U8 can give (SAFETY_LATCH.md). 1.8 V and not 1.2: so U811 still stands between a shorted U51 and the receiver.
-[part "R1089" "Device:R" "0R 1A" R0603 #["1" "+1V8" "2" "CAM_LDO_IN"]]
-[part "R1090" "Device:R" "0R 1A DNP" R0603 #["1" "C18_OUT" "2" "CAM_LDO_IN"]]
-[part "U51" "nxhat:TPS629210" "TPS629210DRLR DNP" "Package_TO_SOT_SMD:SOT-583-8"
-  #["6" "+5V" "7" "C18_EN" "8" "GND" "5" "GND" "4" "C18_SW" "3" "C18_OUT" "1" "C18_FB" "2" "C18_PG_NC"]]
-[r "R1091" "100k DNP" "+5V" "C18_EN"]
-[r "R1092" "200k 0.1% DNP" "C18_OUT" "C18_FB"]
-[r "R1093" "100k 0.1% DNP" "C18_FB" "GND"]
-[part "L6" "Device:L" "DFE252012PD-2R2M=P2 2.2u DNP" "Inductor_SMD:L_1008_2520Metric" #["1" "C18_SW" "2" "C18_OUT"]]
-[cfp "C981" "10u 10V DNP" C0603 "+5V" "GND"]
-[cfp "C982" "22u 10V DNP" C0805 "C18_OUT" "GND"]
-[cfp "C818" "10u 10V" C0603 "CAM_LDO_IN" "GND"]
-[c "C819" "100n 16V" "+1V2_SER" "GND"]   ;; the 10 uF U811 needs is C817, right beside its output
-;; module 1.8 V GPIOs -> 3.3 V deser inputs
-[part "U812" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 PWDNB 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
-  #["1" "+1V8" "2" "DESER_PWDN_1V8" "3" "GND" "4" "DESER_PWDN" "5" "+3V3"]]
-[part "U813" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 FSYNC 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
-  #["1" "+1V8" "2" "CAM_FSYNC_1V8" "3" "GND" "4" "CAM_FSYNC" "5" "+3V3"]]
-[r "R816" "100k" "DESER_PWDN_1V8" "GND"]
+;; ======================================================================= cameras
+;; Two flat cables, 2 data lanes each, 3.3 V, and a small plug beside each for the shared trigger (coordinator, 2026-12-22). Fits the AR0234 (Kurokesu) and the 22-pin IMX219 boards. Neither has been tried.
+;; Left camera on CSI1 complete, right one on CSI2, as on NVIDIA's dev kit. Until 2026-12-22 the left one had CSI0's data with CSI1's clock, which can't work.
+;; U814 TPS259474L (SLVSFC9C): opens over 0.425 to 0.575 A and stays off until the module switches it off and on. U8 gives 1 A, everything else on +3V3 takes about 0.38 A.
+;; All that reaches a camera hangs on CAM_3V3: U55's reset, the pull-ups, U812, U813, U815. No camera runs with the light off.
+[part "U814" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
+  #["1" "CAM_ON" "2" "GND" "3" "CAM_PG_NC" "4" "GND" "5" "+3V3" "6" "CAM_3V3" "7" "CAM_DVDT" "8" "GND" "9" "CAM_ILM" "10" "CAM_ITMR"]]
+[r "R817" "10k" "CAM_ON_1V8" "CAM_ON"]   ;; U814 shorted from IN to EN: 0.2 mA into the module's pin
+[r "R816" "100k" "CAM_ON" "GND"]
+[r "R1008" "6.65k 1%" "CAM_ILM" "GND"]
+[c "C998" "2.2n 50V" "CAM_ITMR" "GND"]
+[c "C820" "2.2n 50V" "CAM_DVDT" "GND"]   ;; about 0.9 V/ms, so the cameras' capacitors don't pull +3V3 down
+[c "C821" "1u 10V" "+3V3" "GND"]
+[cfp "C822" "10u 10V" C0603 "CAM_3V3" "GND"]
+[flag "PF810" "CAM_3V3"]
+;; The privacy light is lit by the cameras' supply itself; PRIV_LED_1V8 reads it back: 1.5 V, or 2.1 V with one of the pair shorted.
+[part "D810" "Device:LED" "privacy LED (red)" "LED_SMD:LED_0603_1608Metric" #["2" "CAM_3V3" "1" "PRIV_K"]]
+[part "R818" "Device:R" "560R" R0603 #["1" "PRIV_K" "2" "GND"]]
+[r "R819" "5.9k 1%" "CAM_3V3" "PRIV_LED_A"]
+[r "R997" "5.9k 1%" "PRIV_LED_A" "PRIV_LED_1V8"]
+[r "R820" "10k 1%" "PRIV_LED_1V8" "GND"]
+;; Both sensors answer at the same address, so U55 TCA9546A (SCPS148, address 0x70) connects one at a time. Cameras off resets it and cuts both off, so a camera that blocks the bus is freed that way.
+[part "U55" "nxhat:TCA9546A" "TCA9546APWR" "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
+  #["1" "GND" "2" "GND" "13" "GND" "8" "GND" "16" "+3V3" "3" "CAM_3V3_RST" "14" "CAM_SCL" "15" "CAM_SDA" "4" "CAM0_SDA" "5" "CAM0_SCL" "6" "CAM1_SDA" "7" "CAM1_SCL"
+    "9" "CAM_MUX_NC" "10" "CAM_MUX_NC" "11" "CAM_MUX_NC" "12" "CAM_MUX_NC"]]
+[c "C813" "100n 16V" "+3V3" "GND"]
+[r "R810" "10k" "CAM_3V3" "CAM_3V3_RST"]
+[r "R811" "10k" "+3V3" "CAM_MUX_NC"]   ;; TI wants the two unused channels pulled up
+[r "R812" "4.7k" "CAM_3V3" "CAM0_SDA"]
+[r "R813" "4.7k" "CAM_3V3" "CAM0_SCL"]
+[r "R814" "4.7k" "CAM_3V3" "CAM1_SDA"]
+[r "R815" "4.7k" "CAM_3V3" "CAM1_SCL"]
+;; Run lines and trigger, module 1.8 V -> 3.3 V. Without CAM_3V3 their outputs let go (TI SCES841). High = camera runs.
+[part "U812" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 left run" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+1V8" "2" "CAM0_RUN_1V8" "3" "GND" "4" "CAM0_RUN" "5" "CAM_3V3"]]
+[part "U813" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 right run" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+1V8" "2" "CAM1_RUN_1V8" "3" "GND" "4" "CAM1_RUN" "5" "CAM_3V3"]]
+[part "U815" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 trigger" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+1V8" "2" "CAM_TRIG_1V8" "3" "GND" "4" "CAM_TRIG" "5" "CAM_3V3"]]
+[r "R821" "100k" "CAM0_RUN_1V8" "GND"]
+[r "R822" "100k" "CAM1_RUN_1V8" "GND"]
+[r "R1129" "100k" "CAM_TRIG_1V8" "GND"]
+[c "C814" "100n 16V" "CAM_3V3" "GND"]
+[c "C815" "100n 16V" "CAM_3V3" "GND"]
+[c "C816" "100n 16V" "CAM_3V3" "GND"]
+;; Contact 1 here is contact 22 on the camera board, as on the dev kit: both sockets have their contacts below, and the cable has its contacts on the same side at both ends. MEASURE THE FIRST CABLE BEFORE A CAMERA GOES ON (BENCH.md row 120).
+;; The wrong cable puts 3.3 V on the camera's ground contact: U814 opens. Contacts 8, 9, 11, 12 are lanes 3 and 4, 5 is free: open.
+[part "J812" "Connector_Generic_MountingPin:Conn_01x22_MountingPin" "left camera, 22 contacts 0.5 mm, contacts on one side only, type open" "Connector_FFC-FPC:Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal"
+  #["1" "CAM_3V3" "2" "CAM0_SDA" "3" "CAM0_SCL" "4" "GND" "6" "CAM0_RUN" "7" "GND" "10" "GND" "13" "GND" "14" "CAM0_CK_P" "15" "CAM0_CK_N" "16" "GND"
+    "17" "CAM0_D1_P" "18" "CAM0_D1_N" "19" "GND" "20" "CAM0_D0_P" "21" "CAM0_D0_N" "22" "GND" "MP" "GND"]]
+[part "J813" "Connector_Generic_MountingPin:Conn_01x22_MountingPin" "right camera, 22 contacts 0.5 mm, contacts on one side only, type open" "Connector_FFC-FPC:Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal"
+  #["1" "CAM_3V3" "2" "CAM1_SDA" "3" "CAM1_SCL" "4" "GND" "6" "CAM1_RUN" "7" "GND" "10" "GND" "13" "GND" "14" "CAM1_CK_P" "15" "CAM1_CK_N" "16" "GND"
+    "17" "CAM1_D1_P" "18" "CAM1_D1_N" "19" "GND" "20" "CAM1_D0_P" "21" "CAM1_D0_N" "22" "GND" "MP" "GND"]]
+[c "C823" "100n 16V" "CAM_3V3" "GND"]   ;; at J812
+[c "C825" "100n 16V" "CAM_3V3" "GND"]   ;; at J813
+;; One edge for both cameras, from the module's PWM pin (GPIO13). U815 makes 3.3 V, two resistors make 1.75 to 1.9 V of it. Use one contact, never both. A shorted cable takes 1.8 mA at most, the other camera still gets its edge.
+[part "J814" "Connector_Generic_MountingPin:Conn_01x03_MountingPin" "left camera trigger: 1.8 V, GND, 3.3 V" "Connector_JST:JST_SH_SM03B-SRSS-TB_1x03-1MP_P1.00mm_Horizontal"
+  #["1" "TRIG0_1V8" "2" "GND" "3" "TRIG0_3V3" "MP" "GND"]]
+[r "R1130" "1.8k 1%" "CAM_TRIG" "TRIG0_1V8"]
+[r "R1131" "2.2k 1%" "TRIG0_1V8" "GND"]
+[r "R1132" "2.2k 1%" "CAM_TRIG" "TRIG0_3V3"]
+[part "J815" "Connector_Generic_MountingPin:Conn_01x03_MountingPin" "right camera trigger: 1.8 V, GND, 3.3 V" "Connector_JST:JST_SH_SM03B-SRSS-TB_1x03-1MP_P1.00mm_Horizontal"
+  #["1" "TRIG1_1V8" "2" "GND" "3" "TRIG1_3V3" "MP" "GND"]]
+[r "R1133" "1.8k 1%" "CAM_TRIG" "TRIG1_1V8"]
+[r "R1134" "2.2k 1%" "TRIG1_1V8" "GND"]
+[r "R1135" "2.2k 1%" "CAM_TRIG" "TRIG1_3V3"]
 
-;; camera power over coax: V12 -> TPS22810 (on by module GPIO, 1.8 V logic OK) -> CAM_PWR -> PoC filter per link.
-;; The privacy LED is lit by CAM_PWR itself; PRIV_LED_1V8 reads it back (divider). Software cannot run the eyes dark.
-;; TPS26600PWPR (62 V, TI SLVSDG2G; coordinator, 2026-12-22): the TPS259474's own leads were 0.20 mm apart with 17.6 V between them. Here the slope pin stays under 5 V and the leads are 0.35 mm apart.
-;; Circuit breaker (MODE open): over 0.67 A (12/18.7k + 0.03) for 4 ms: off, next try after 0.54 s. About 60 mW on average. The module counts: enabled but PRIV_LED_1V8 low for 2 s = CAM_PWR_EN off and "camera supply shorted", until a restart or a person (coordinator). The TPS26601 latches by itself, but then only a power cycle brings it back. A dead short: off in 0.25 us, then limited to 0.64 A for the rest of the 4 ms. Every try shows on the LED.
-;; Off over 13.4 to 14.1 V at V12 (R1009-R1011, 1.17 to 1.225 V). Under the chip's own 14.25 V start level, which counts while CAM_PWR_EN is low: so a 12 V fault can't switch the cameras on.
-;; On through UVLO, not SHDN: SHDN gives up to 10 uA, R816 and R817 couldn't hold it low. UVLO needs 1.225 V at most and draws 0.1 uA. SHDN stays open, the chip pulls it up. RTN and GND joined: no reverse supply here.
-;; No output discharge: the LED empties C822 in under 0.1 s, so the LED stays the true sign.
-[part "U814" "nxhat:TPS26600PWP" "TPS26600PWPR" "nxhat:Texas_PWP0016A_HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.3x3.3mm"
-  #["1" "V12" "2" "V12" "3" "CAM_PWR_EN" "5" "CAM_OVLO" "8" "GND" "9" "GND" "17" "GND" "11" "CAM_ILM" "12" "CAM_DVDT" "15" "CAM_PWR" "16" "CAM_PWR"]]
-[r "R1008" "18.7k 1%" "CAM_ILM" "GND"]
-[r "R1009" "52.3k 0.1%" "V12" "CAM_OVLO_A"]   ;; pair: one shorted trips at about 7.4 V, cameras off
-[r "R1010" "52.3k 0.1%" "CAM_OVLO_A" "CAM_OVLO"]
-[r "R1011" "10k 0.1%" "CAM_OVLO" "GND"]
-[r "R817" "100k" "DESER_PWDN_1V8" "CAM_PWR_EN"]   ;; cameras power with the deserializer
-[c "C820" "100n 16V" "CAM_DVDT" "GND"]   ;; about 1.2 V/ms, 12 mA into C822
-[c "C821" "1u 50V" "V12" "GND"]
-[cfp "C822" "10u 25V" C0805 "CAM_PWR" "GND"]
-[part "D810" "Device:LED" "privacy LED (red)" "LED_SMD:LED_0603_1608Metric" #["2" "CAM_PWR" "1" "PRIV_K"]]
-[part "R818" "Device:R" "4.7k" R0603 #["1" "PRIV_K" "2" "GND"]]
-[r "R819" "49.9k 1%" "CAM_PWR" "PRIV_LED_A"]
-[r "R997" "49.9k 1%" "PRIV_LED_A" "PRIV_LED_1V8"]
-[r "R820" "15k" "PRIV_LED_1V8" "GND"]
-;; per link: coax centre -> 100n AC to SIOx_P; SIOx_N 100n + 49.9R to GND; PoC: CAM_PWR -> 2 inductors -> centre
-;; (values per ADI PoC guidance for 6 Gbps [verify]).
-[part "J810" "Connector:Conn_Coaxial" "eye L micro-coax U.FL-R-SMT-1 (MHF I class, 6 GHz)" "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"
-  #["1" "COAXA" "2" "GND"]]
-[c "C823" "100n 50V" "COAXA" "SIOA_P"]
-[c "C824" "100n 50V" "SIOA_N" "SIOA_T"]
-[r "R821" "49.9R 1%" "SIOA_T" "GND"]
-[part "L810" "Device:L" "4.7uH (PoC)" "Inductor_SMD:L_0805_2012Metric" #["1" "COAXA" "2" "POCA"]]
-[part "L811" "Device:L" "100uH (PoC)" "Inductor_SMD:L_1210_3225Metric" #["1" "POCA" "2" "CAM_PWR"]]
-[part "J811" "Connector:Conn_Coaxial" "eye R micro-coax U.FL-R-SMT-1 (MHF I class, 6 GHz)" "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"
-  #["1" "COAXB" "2" "GND"]]
-[c "C825" "100n 50V" "COAXB" "SIOB_P"]
-[c "C826" "100n 50V" "SIOB_N" "SIOB_T"]
-[r "R822" "49.9R 1%" "SIOB_T" "GND"]
-[part "L812" "Device:L" "4.7uH (PoC)" "Inductor_SMD:L_0805_2012Metric" #["1" "COAXB" "2" "POCB"]]
-[part "L813" "Device:L" "100uH (PoC)" "Inductor_SMD:L_1210_3225Metric" #["1" "POCB" "2" "CAM_PWR"]]
+;; +1V8 has little to feed now. TI promises U9's and U50's 1 % only from 5 mA on.
+[part "R1128" "Device:R" "330R 1%" R0603 #["1" "+1V8" "2" "GND"]]
 
 ;; Resistors, capacitors and coils that set a limit, a time, a voltage or a current: reference, what it sets. Same form as hart's board.
-;; Data only, for whoever checks the values. "same" repeats the entry before it. R812 to R815 have no value yet, so they aren't here.
+;; Data only, for whoever checks the values. "same" repeats the entry before it.
 [let sets-limit #[
   #["R3" "POWER_EN level for the module"] #["R4" "same"] #["R1" "same"]
   #["R10" "12 V converter's under-voltage start and stop, 10 V and 9 V"] #["R11" "same"]
@@ -1277,10 +1252,13 @@
   #["C911" "level of the latch's run signal"] #["R932" "highest frequency that counts as run"] #["C913" "same"] #["R930" "how fast run ends when the wave stops"] #["R933" "same"] #["C912" "same, and that one edge can't start the head"] #["R931" "run input low without a latch chip"]
   #["R836" "ESTOP off when nothing drives it"] #["R873" "same"]
   #["R872" "how long ESTOP stays at run without a toggle"] #["C884" "same"]
-  #["R816" "cameras off when nothing drives them"]
+  #["R816" "cameras off when nothing drives them"] #["R821" "same, left"] #["R822" "same, right"]
+  #["R1008" "camera supply's limit, 0.425 to 0.575 A"] #["C998" "its delay"]
   #["C820" "camera supply's rise time"]
   #["R818" "privacy LED's current"]
-  #["R819" "privacy LED read-back level"] #["R820" "same"]
+  #["R819" "privacy LED read-back level"] #["R997" "same"] #["R820" "same"]
+  #["R1130" "left trigger's 1.8 V level"] #["R1131" "same"] #["R1133" "right trigger's 1.8 V level"] #["R1134" "same"]
+  #["R1128" "+1V8's smallest load"]
   #["R120" "fan speed setting when nothing drives it"]
 ]]
 
@@ -1972,21 +1950,6 @@
 [EcadPlace "C806" 49.56 34.98 0.0]
 [EcadPlaceBack "C807" 43.25 30.00 270.0]
 [EcadPlace "C808" 100.00 -600.00 0.0]
-[EcadPlaceBack "C810" 68.10 27.43 0.0]
-[EcadPlaceBack "C811" 62.75 25.80 270.0]
-[EcadPlaceBack "C812" 63.19 27.78 0.0]
-[EcadPlace "C813" 61.36 24.09 270.0]
-[EcadPlaceBack "C814" 65.80 28.94 0.0]
-[EcadPlaceBack "C815" 69.20 28.94 0.0]
-[EcadPlaceBack "C816" 70.06 26.42 270.0]
-[EcadPlace "C819" 71.20 28.94 0.0]
-[EcadPlace "C820" 48.75 38.25 90.0]
-[EcadPlaceBack "C821" 42.50 42.25 0.0]
-[EcadPlace "C822" 42.50 49.25 0.0]
-[EcadPlaceBack "C823" 65.44 27.35 0.0]
-[EcadPlace "C824" 64.02 28.99 270.0]
-[EcadPlaceBack "C825" 62.00 23.23 0.0]
-[EcadPlace "C826" 61.38 21.55 270.0]
 [EcadPlace "C860" 69.59 52.56 0.0]
 [EcadPlace "C861" 61.06 49.88 270.0]
 [EcadPlace "C862" 63.00 52.37 0.0]
@@ -2307,14 +2270,8 @@
 [EcadPlaceBack "J35" 36.32 6.29 270.0]
 [EcadPlaceBack "J701" 60.70 9.50 180.0]
 [EcadPlaceBack "J800" 33.18 47.08 0.0]
-[EcadPlaceBack "J810" 41.39 3.00 0.0]
-[EcadPlaceBack "J811" 41.65 8.44 0.0]
 [EcadPlace "L1" 19.70 32.14 270.0]
 [EcadPlace "L5" -50.00 -205.00 0.0]   ;; parked: the 2.2 uH part is larger than the old one, U8's area is laid out again
-[EcadPlace "L810" 1.74 15.28 270.0]
-[EcadPlaceBack "L811" 11.60 18.10 0.0]
-[EcadPlaceBack "L812" 35.72 1.35 0.0]
-[EcadPlaceBack "L813" 15.92 20.03 270.0]
 [EcadPlace "L850" 62.70 54.17 0.0]
 [EcadPlace "L851" 50.50 41.25 180.0]
 [EcadPlaceBack "Q1" 23.50 30.00 270.0]
@@ -2372,19 +2329,7 @@
 [EcadPlace "C802" 45.00 27.25 270.00]
 [EcadPlace "R839" -70.00 -600.00 0.0]
 [EcadPlace "R837" 120.00 -575.00 0.0]
-[EcadPlace "R810" 62.52 28.99 270.0]
-[EcadPlace "R811" 60.82 25.94 0.0]
-[EcadPlaceBack "R812" 62.14 21.73 0.0]
-[EcadPlaceBack "R813" 62.38 19.81 270.0]
-[EcadPlace "R814" 59.51 24.49 0.0]
-[EcadPlaceBack "R815" 61.38 25.41 270.0]
-[EcadPlace "R816" 57.08 23.76 270.0]
-[EcadPlace "R817" 56.25 34.25 0.0]
 [EcadPlaceBack "R818" 36.30 38.20 0.0]
-[EcadPlace "R819" 36.25 36.50 270.0]
-[EcadPlaceBack "R820" 6.63 14.35 270.0]
-[EcadPlace "R821" 1.50 7.86 0.0]
-[EcadPlace "R822" 8.33 3.42 0.0]
 [EcadPlace "R833" 53.42 32.39 0.0]
 [EcadPlace "R834" 20.00 -600.00 0.0]
 [EcadPlace "R835" 30.00 -600.00 0.0]
@@ -2420,14 +2365,9 @@
 [EcadPlaceBack "U704" 48.38 22.76 270.0]
 [EcadPlace "U705" 30.00 2.50 0.0]
 [EcadPlace "U801" 39.95 28.52 0.0]
-[EcadPlace "U810" 66.44 23.48 0.0]
-[EcadPlace "U812" 45.69 21.77 0.0]
-[EcadPlace "U813" 58.75 20.78 0.0]
-[EcadPlace "U814" -240.00 -640.00 0.0]   ;; parked: bigger than its old spot
 [EcadPlaceBack "U850" 66.00 47.50 0.0]
 [EcadPlaceBack "U851" 56.00 47.00 0.0]
 [EcadPlaceBack "Y30" 78.35 33.94 0.0]
-[EcadPlaceBack "Y810" 73.83 27.08 0.0]
 [EcadPlace "Y850" 80.18 46.11 0.0]
 [EcadPlace "Y851" 51.75 52.25 0.0]
 [EcadPlace "D47" -180.00 -470.00 0.0]
@@ -2442,10 +2382,6 @@
 [EcadPlace "Q63" -90.00 -470.00 0.0]
 [EcadPlace "R1006" 40.00 -600.00 0.0]
 [EcadPlace "R1007" 50.00 -600.00 0.0]
-[EcadPlace "R1008" -60.00 -470.00 0.0]
-[EcadPlace "R1009" -50.00 -470.00 0.0]
-[EcadPlace "R1010" -40.00 -470.00 0.0]
-[EcadPlace "R1011" -30.00 -470.00 0.0]
 [EcadPlace "D48" -10.00 -470.00 0.0]
 [EcadPlace "R1012" -180.00 -490.00 0.0]
 [EcadPlace "R1013" -170.00 -490.00 0.0]
@@ -2583,21 +2519,6 @@
 [EcadPlace "R1096" 30.00 -615.00 0.0]
 [EcadPlace "C984" 40.00 -615.00 0.0]
 [EcadPlace "C985" 50.00 -615.00 0.0]
-[EcadPlace "R1089" -140.00 -615.00 0.0]
-[EcadPlace "R1090" -130.00 -615.00 0.0]
-[EcadPlace "U51" -120.00 -615.00 0.0]
-[EcadPlace "R1091" -110.00 -615.00 0.0]
-[EcadPlace "R1092" -100.00 -615.00 0.0]
-[EcadPlace "R1093" -90.00 -615.00 0.0]
-[EcadPlace "L6" -80.00 -615.00 0.0]
-[EcadPlace "C981" -70.00 -615.00 0.0]
-[EcadPlace "C982" -60.00 -615.00 0.0]
-[EcadPlace "U811" -50.00 -615.00 0.0]
-[EcadPlace "C817" -40.00 -615.00 0.0]
-[EcadPlace "C818" -30.00 -615.00 0.0]
-[EcadPlace "R1094" -20.00 -615.00 0.0]
-[EcadPlace "R1095" -10.00 -615.00 0.0]
-[EcadPlace "C983" 0.00 -615.00 0.0]
 [EcadPlace "R1076" 100.00 -530.00 0.0]
 [EcadPlace "D56" 110.00 -530.00 0.0]
 [EcadPlace "C976" 120.00 -530.00 0.0]
@@ -2652,4 +2573,44 @@
 [EcadPlace "R1122" -240.00 -736.00 0.0]
 [EcadPlace "R1127" -110.00 -748.00 0.0]
 [EcadPlace "R1126" -230.00 -736.00 0.0]
+[EcadPlace "U814" -240.00 -800.00 0.0]
+[EcadPlace "R817" -230.00 -800.00 0.0]
+[EcadPlace "R816" -220.00 -800.00 0.0]
+[EcadPlace "R1008" -210.00 -800.00 0.0]
+[EcadPlace "C998" -200.00 -800.00 0.0]
+[EcadPlace "C820" -190.00 -800.00 0.0]
+[EcadPlace "C821" -180.00 -800.00 0.0]
+[EcadPlace "C822" -170.00 -800.00 0.0]
+[EcadPlace "R819" -160.00 -800.00 0.0]
+[EcadPlace "R820" -150.00 -800.00 0.0]
+[EcadPlace "U55" -140.00 -800.00 0.0]
+[EcadPlace "C813" -130.00 -800.00 0.0]
+[EcadPlace "R810" -120.00 -800.00 0.0]
+[EcadPlace "R811" -110.00 -800.00 0.0]
+[EcadPlace "R812" -100.00 -800.00 0.0]
+[EcadPlace "R813" -90.00 -800.00 0.0]
+[EcadPlace "R814" -240.00 -812.00 0.0]
+[EcadPlace "R815" -230.00 -812.00 0.0]
+[EcadPlace "U812" -220.00 -812.00 0.0]
+[EcadPlace "U813" -210.00 -812.00 0.0]
+[EcadPlace "U815" -200.00 -812.00 0.0]
+[EcadPlace "R821" -190.00 -812.00 0.0]
+[EcadPlace "R822" -180.00 -812.00 0.0]
+[EcadPlace "R1129" -170.00 -812.00 0.0]
+[EcadPlace "C814" -160.00 -812.00 0.0]
+[EcadPlace "C815" -150.00 -812.00 0.0]
+[EcadPlace "C816" -140.00 -812.00 0.0]
+[EcadPlace "J812" -240.00 -850.00 0.0]
+[EcadPlace "J813" -215.00 -850.00 0.0]
+[EcadPlace "C823" -130.00 -812.00 0.0]
+[EcadPlace "C825" -120.00 -812.00 0.0]
+[EcadPlace "J814" -190.00 -850.00 0.0]
+[EcadPlace "R1130" -110.00 -812.00 0.0]
+[EcadPlace "R1131" -100.00 -812.00 0.0]
+[EcadPlace "R1132" -90.00 -812.00 0.0]
+[EcadPlace "J815" -165.00 -850.00 0.0]
+[EcadPlace "R1133" -240.00 -824.00 0.0]
+[EcadPlace "R1134" -230.00 -824.00 0.0]
+[EcadPlace "R1135" -220.00 -824.00 0.0]
+[EcadPlace "R1128" -210.00 -824.00 0.0]
 ;; ---- end placement

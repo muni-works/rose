@@ -25,7 +25,7 @@ Converters assumed 93 % each **[E]**. "Realistic" means sustained use, not a mea
 | Hub, Ethernet, deserializer, sensors, CAN | 3 W | 2.5 W | [E] both |
 | NVMe SSD | 5 W | 2 W | [E] both, no drive chosen |
 | Wi-Fi, AX210 | 2 W average, 5 W peak | 1.5 W | peak [D], averages [E] |
-| Two GMSL2 cameras | 2.5 W | 2.5 W | [D] TechNexion part; e-con, our vendor, publishes none found |
+| Two AR0234 cameras, 3.3 V | 2.5 W | 2.5 W | [E] kept from the GMSL2 cameras. No maker's figure for the CSI ones; `U814` stops at 1.9 W |
 | Head pack charging | 24 W, only when allowed | 0 W | [D] 2 A limit |
 
 Input power at 48 V **[C]**, not charging:

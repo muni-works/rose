@@ -13,7 +13,7 @@ Talks to [nerv](../nerv/SPEC.md) over one PoE cable. Runs alone on a desk from P
 
 ## Back
 - NVMe M.2 2242 (M-key, PCIE0 x4). Wi-Fi: **Intel AX210 on M.2 2230 E-key on PCIE1 x1** (pins 167-175, 182/183), 2× U.FL to shell antennas (fallback: Ezurio IF573 solder-down).
-- GMSL2 deserializer **MAX9296A** (2-link), eye A -> CAM0, eye B -> CAM1, 2 CSI lanes each; FSYNC from module GPIO01. Camera power over coax from V12 via TPS259474L; the privacy LED hangs on that rail. HFM: Rosenberger 59S20K-40MT5-Z (PCB-side plug). Eyes: 2× e-con AR0234 global-shutter GMSL2 (MAX9295 serializers); confirm the Orin NX driver with e-con. **Open again (2026-12-22):** too deep for the eyes (skul), and e-con doesn't name the Orin NX for its GMSL2 modules. Nothing uses the cameras for balance, and rose doesn't rule out a rolling shutter. **A small CSI camera on a flat cable is the plan now, see "Cameras" below;** if it's decided, the MAX9296A, its 1.2 V, the coax plugs and the 12 V camera switch go.
+- Cameras: two flat-cable sockets with 2 CSI lanes each and a trigger plug beside each, see "Cameras" below. The GMSL2 receiver, its 1.2 V, the coax plugs and the 12 V camera switch are gone (2026-12-22).
 - RJ45 with magnetics (see bottom edge). 802.3bt **Type 4** PD (TPS2372-4, class 8, 2 Schottky bridges) feeding the LM5145 54 → 12 V buck **non-isolated** (RTN = board GND). Deviation from 802.3 isolation: fine inside a closed robot and on standard PSEs (their output floats); Cam confirmed non-isolated 2026-12-17. RJ45: Bel 0826-1X1T-HS-F (4PPoE 100 W, 1 A/pair).
 - 12 V bus with priority between PoE and USB-C PD; 3S charger + BMS for the head battery (reuse the nx-hat's charger/BMS design); 5 V for the module.
 - USB hub → USB mic array (XVF3800 class) + touch; speaker amps ×2 with speaker connectors; touch-pad header.
@@ -25,10 +25,26 @@ Waveshare 3.4" 800 × 800 round HDMI (SKU 27478, chosen by skul): short flat HDM
 ## Power budget (to fill in)
 Module mode (15/25/40 W) + display (~3 W) + cameras + charger + amps must fit Type 4 (~71 W at the PD) with margin.
 
-## Cameras: what this board needs for CSI (2026-12-22, plan, not drawn)
-- Two 22-pin flat-cable sockets, 0.5 mm, 2 lanes each, wired like NVIDIA's dev kit. An IMX219 or IMX708 board fits that, a sensor on 1 lane too.
-- 3.3 V to both camera boards through one switch. **The privacy LED hangs on that switched supply,** so no camera runs without it. The camera board makes its sensor's other voltages.
-- Two IMX219 have the same I2C address, so an I2C switch is needed, and an enable line of 3.3 V for each camera.
+## Cameras (drawn 2026-12-22, not placed, nothing tried or measured)
+
+| | As drawn | Why |
+|---|---|---|
+| Sockets `J812` left, `J813` right | 22 contacts, 0.5 mm, numbered like NVIDIA's dev kit: contact 1 is 3.3 V, 22 is ground. A camera board counts the other way round | same cables as on the dev kit |
+| Data | left on CSI1, module pins 3/5, 15/17, clock 9/11. Right on CSI2, 22/24, 34/36, clock 28/30 | as the dev kit's cam0 and cam1, which the AR0234 driver uses |
+| Supply `CAM_3V3` | `U814` TPS259474L from +3V3: opens over 0.425 to 0.575 A, stays off until switched off and on. Rises at about 0.9 V/ms | a shorted cable doesn't take +3V3 along, by calculation |
+| Privacy light `D810` | on `CAM_3V3`. Everything a camera gets hangs on it too: run lines, trigger, I2C | no camera runs in the dark |
+| I2C | `U55` TCA9546A, address 0x70. Cameras off resets it | both sensors answer at 0x10, and a stuck camera is freed by switching off |
+| Run lines | module pins 114 and 120, 3.3 V, low until the module says run | the driver's own pins |
+| **Trigger** | module pin 228 (GPIO13, a PWM pin) through `U815` to **`J814` and `J815`: contact 1 1.8 V, 2 ground, 3 3.3 V.** Use 1 or 3, never both | one edge for both, from hardware |
+
+- **Fixed on the way: the left camera had CSI0's data with CSI1's clock.** That can't work. It was wrong since the first netlist; the check against the pin table compared names pin by pin and couldn't see it.
+- **The driver's two-camera file doesn't fit as it is.** Ours needs 2 lanes on both, `U55` instead of a switch on a GPIO (`nxp,pca9546`, idle state "disconnect", because switching the cameras off resets it), and no swapped lane: the dev kit's file says `lane_polarity = "6"`, this board has none so far. Whether NVIDIA's image has that I2C switch's driver isn't checked.
+- **30 pictures per second from the PWM pin:** its divider reaches down to about 9 Hz from the 19.2 MHz clock, but not under about 195 Hz from the 408 MHz one **[C]**. Which one runs has to be checked.
+- **Measure the first cable before a camera goes on** (`BENCH.md` row 120). The wrong type puts 3.3 V on the camera's ground.
+- **Open:** each camera's current (no maker's figure found; both together have to stay under 0.4 A), the plugs' part numbers and stock, records from kore for `J812` to `J815`, `U55`.
+
+### Background and choice
+- An IMX219 or IMX708 board fits the sockets too, a sensor on 1 lane as well.
 - **The small camera boards (25 × 24 mm each) lie beside this board on a plastic holder.** Two of them don't fit on it. Taking their parts over isn't possible: Arducam publishes neither the sensor plug's pins nor its supplies.
 - **Length:** sensor cable 200 mm (B0439, for the Pi V2 and V3 heads) plus a short one to the socket. That's over the coordinator's 15 cm, so it has to run without picture errors on the dev kit first, in the head's position, Wi-Fi sending (bench row 117).
 - **No common trigger, and what that does to depth** (coordinator: a reason to choose). The two pictures are up to half a frame apart, 17 ms at 30 per second. Eye distance 60 mm assumed **[E]**, the rest **[C]**, nothing measured:
@@ -58,7 +74,7 @@ Module mode (15/25/40 W) + display (~3 W) + cameras + charger + amps must fit Ty
   | InnoMaker CAM-OV9281RAW V2 | 32 × 32 mm, **over 22 mm** | grey, 118° across | yes, 3.3 to 5 V, own plug; 2 | others' port for JetPack 6.2, Orin NX not named | not seen |
 
   - **None is shown to meet 10 mm, a trigger and a driver at once.** The small head is the only one that could be 10 mm deep. The others would need about 25 mm.
-  - **Trigger on this board:** one line from the module to both cameras, 1.8 and 3.3 V, on a small plug of its own beside each camera socket. The usual 22-pin camera plug has no pin for it.
+  - The usual 22-pin camera plug has no pin for a trigger, hence the small plugs.
 - **Working choice for the board: the AR0234** (coordinator, 2026-12-22), for trigger, supply and driver. Not fixed, nothing bought. The head's shape is open again, and with it the depth.
 
 ## Fab
@@ -66,6 +82,5 @@ Stackup and thickness are this board's call. No upload, quote or order without C
 
 ## Open
 - Confirm whether the Waveshare 27478 powers from its touch USB-C (drop J702) or needs the separate lead. HDMI on nogn must be side-entry (6 mm in front of the right edge).
-- e-con AR0234 on Orin NX (driver), HFM vs FAKRA Z-code on the camera leads.
 - Which display module exactly (VIEWE vs FanyiTek), mount and cable.
 - Head mass and neck sizing (body team).

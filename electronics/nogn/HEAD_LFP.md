@@ -35,7 +35,7 @@ Our 12 V rail always stands above that. **So the neck really feeds the head and 
 | `Q15`, `U15` | U15 from 3.2 V | fit. `Q15` sees up to 4.5 V backwards now, takes 40 V |
 | `D17`, 15 V clamp at the pack | stays quiet | fits, as loose as today |
 | **`U23`, holds everything off at start** | **starts at 10.3 V (9.9 to 10.7)** | **doesn't fit.** A full LFP pack rests at about 10.0 V |
-| Cameras `U814` | hang on `V12`, not on the pack | off without the neck, as today |
+| Cameras `U814` | on +3V3 since 2026-12-22, was `V12` | **run on from the pack now.** The program has to switch them off, as with the other loads |
 
 **New values for `U23` [C]:** `R853` 8.25 kΩ instead of 7.32, `R938` 243 kΩ instead of 147, `R852` stays 78.7 kΩ.
 
@@ -123,6 +123,8 @@ Decided by the coordinator: hart's charger moves here, because hart's board does
 3. **`U54` (TPS3701), without any program:** `VBAT` over 10.81 to 11.05 V for about 1 ms opens `U48`. hart's own limit is 11.07 V. **It stays off** until `U36` lets go of `CHG2_ON`, or a new start.
 
 **Who releases `U54`, and how often (audit):** `U36` only, with a fresh message from the pack and the pack's line off, three times at most, then a person. A pack that drops out while charging is expected to trip it, because the charger can't stop within microseconds. That does no harm, the head runs on from the neck.
+- **An overload trips it too** (audit): once `U48` opens, `R1111` empties `CHG_IN` in about 0.03 s, `Q72` lets go and `U54` holds. So `U48` doesn't try again by itself, and one overload uses up one release.
+- **Right after a full charge a release may do nothing:** `U54` lets go at 10.58 to 10.93 V, so the pack has to settle first. The program must not count that as a failed release.
 
 **One resistor or part at a time [C]**
 
@@ -136,17 +138,20 @@ Decided by the coordinator: hart's charger moves here, because hart's board does
 | **`R1098` (40 mΩ) shorted** | charger sees no current, `U48` alone limits: **up to about 1.9 A into a pack at 5.9 V** (audit) | hart takes the line away after 5 s, and accepts those 5 s: under 3 mAh, the cell's sheet allows 4 A |
 | `R1104` to `R1107`, any one | off, or opens a little earlier or later. At most 2.5 V on a pin that takes 7 V | |
 | `D66` shorted | charges as before. With `Q1` shorted as well, 21.5 V on pins that take 20 V | nobody notices, two faults |
-| `U54`, `D68` dead, `R1112` or `R1113` open, `R1114` or `R1115` shorted | charges as before | the test below, at every charge start |
+| `U54`, `D68` dead, `R1114` or `R1115` shorted | charges as before | the test below, at every charge start |
+| **`R1112` or `R1113` open** | charges as before, `U54` no longer sees `VBAT` | **not found by the test** (audit): it feeds `U54` behind these two. Accepted, because it takes a second fault and hart has its own limit. **By hand at the first build and every battery service:** `VBAT` over 11.05 V, `U54` has to open (`BENCH.md` row 121) |
 | `Q71` or `D67`'s second half open | `U54` trips but doesn't stay off: it goes on and off at about 10.9 V | **not found by the test.** The pack doesn't get more than 11.05 V |
 | `Q72` shorted | "off" can't be proven: no charging, no test of `Q15` and `Q3` | `U36` reports it |
 | `Q72` open | `U54` trips as soon as `U36` lets go of pin 10: off | |
 
 **The test at every charge start.** `CHG_OFF` (`U36` pin 10) is high only when the charger has no supply, and high it also trips `U54`:
-1. Pin 10 left alone, `CHG2_ON` on. **`U48` has to stay off,** so pin 10 has to stay high. That tests `U54`, `D68` and `U48`.
+1. **The pack's line off** (audit): with `U54` or `D68` dead `U48` does switch on, and nothing may charge then. Pin 10 left alone, `CHG2_ON` on. **`U48` has to stay off,** so pin 10 has to stay high. That tests `U54`, `D68` and `U48`.
 2. `CHG2_ON` off, pin 10 held low, `CHG2_ON` on. After the charger has supply, pin 10 is let go and has to stay low by itself.
 3. A program that skips step 2 can't charge at all.
 
-**The same pin proves "charger off"** for the tests of `Q15` and `Q3` (audit's condition). `D66` keeps the pack from feeding `CHG_IN`.
+**The same pin proves "charger off"** for the tests of `Q15` and `Q3` (audit's condition). `D66` and `D32` keep the pack from feeding `CHG_IN`. **Hot, both leak:** over 1 mA together, 2.2 V stand on `R1111` (2.2 kΩ, was 10) and `Q72` can say "on". Then charging is refused, which is safe but would fail in a warm head. **Their hot leakage still has to be compared,** ST's sheet is on Cam's list.
+
+**The test only just reaches `U54`:** 0.44 to 0.49 V, 0.40 needed (audit). Void if `R1116`, `R1121`, `R1122` or the latch chip's 48 V supply change.
 
 - **"Pack there" only comes from the pack's message.** The charger holds `VBAT` up without a pack. `tools/latch_rules.rs` has to change for that, not done.
 - **An empty pack** gets a few mA through `R914` and `D32` as soon as `U48` is on, 9 mA at 2.3 V, to wake its board. Once.
