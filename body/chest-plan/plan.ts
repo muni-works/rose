@@ -22,15 +22,17 @@ const BOXES: Box[] = [
   { id: '8', name: 'nerv, lower motor plugs J11 J12', at: [56.6, 67.6, -45, -11, 96, 121], kind: 'room', with: ['7'] },
   { id: '9', name: 'nerv, upper motor plugs J13 J14', at: [56.6, 67.6, -42, -8, 209.5, 234.5], kind: 'room', with: ['7'] },
   { id: '10', name: 'nerv, battery plug with bend', at: [56.6, 67.6, 24, 74, 152, 175], kind: 'room', with: ['7'] },
-  { id: '11', name: 'nerv, back plugs J20 J4 J18', at: [45, 55, 24, 49, 123, 207], kind: 'room', with: ['7'] },
-  { id: '12', name: 'nerv, right-hand plugs J3 J5', at: [56.6, 67.6, -71, -56, 133, 158], kind: 'room', with: ['7'] },
-  { id: '13', name: 'waist cable down from J20', at: [45, 55, 32, 42, 84, 123], kind: 'room', with: ['11'] },
-  { id: '14', name: 'charge socket, 28 x 28 x 30', at: [42.5, 72.5, 0, 28, 92, 120], kind: 'part' },
+  { id: '11', name: 'nerv, waist plug J20 (7 high, to be measured)', at: [48, 55, 24, 49, 121.5, 138.5], kind: 'room', with: ['7'] },
+  { id: '12', name: 'nerv, back plugs J4 J18 (4.3 high, to be measured)', at: [50.7, 55, 24, 49, 138.5, 172.5], kind: 'room', with: ['7', '11'] },
+  { id: '36', name: 'nerv, right-hand plugs J3 J5', at: [56.6, 67.6, -71, -56, 133, 158], kind: 'room', with: ['7'] },
+  { id: '13', name: 'waist cable down from J20', at: [48, 55, 32, 42, 84, 121.5], kind: 'room', with: ['11'] },
+  { id: '14', name: 'charge socket, 28 x 28 x 30', at: [44, 74, 0, 28, 92, 120], kind: 'part' },
   { id: '15', name: 'power panel (kore), 8 mm with plugs', at: [77, 85, -53, 7, 192, 222], kind: 'part' },
   { id: '16', name: 'stop socket and plate (kore)', at: [73, 83, 8, 54, 185, 229], kind: 'part' },
   { id: '17', name: 'neck plate, 10 mm', at: [-44, 43, -54.8, 54.8, 225.5, 235.5], kind: 'frame' },
   { id: '18', name: 'neck lock with its lever', at: [-34.5, 30, -34.5, 34.5, 235.5, 248.5], kind: 'part', with: ['17'] },
-  { id: '19', name: 'neck wires, down through the plate and out to the left', at: [-2, 18, -10, 54, 211.5, 225.5], kind: 'room', with: ['17', '20'] },
+  { id: '19', name: 'neck wires, down through the plate with their bend', at: [-2, 18, -10, 24, 211.5, 225.5], kind: 'room', with: ['17', '20'] },
+  { id: '37', name: 'neck wires, clipped flat under the plate', at: [-2, 18, 24, 54, 219.5, 225.5], kind: 'room', with: ['17', '19'] },
   { id: '20', name: 'brake board 80 x 70 x 14, open in the middle', at: [-38, 42, -54.5, 15.5, 211.5, 225.5], kind: 'part', with: ['17'] },
   { id: '21', name: 'brake board, both plugs at the front edge', at: [42, 72, -7, 15.5, 211.5, 225.5], kind: 'room', with: ['20', '17'] },
   { id: '22', name: 'side rail, left', at: [-46, 44, 54.8, 58, 84, 262], kind: 'frame', with: ['17'] },
@@ -40,16 +42,13 @@ const BOXES: Box[] = [
   { id: '26', name: 'charge switch board, 55 x 16 x 8, upright', at: [58, 66, 31, 47, 93, 148], kind: 'part', tried: true },
   { id: '27', name: 'leads of 26, to the left', at: [58, 66, 47, 62, 120, 148], kind: 'room', with: ['26'], tried: true },
   { id: '28', name: 'USB-C socket on a cable, inside the rear hatch', at: [-49, -39, -34, -20, 212, 222], kind: 'part', tried: true },
-  { id: '29', name: 'battery lead forward, over the blowers', at: [-5, 46, 41, 53, 198, 210], kind: 'room', with: ['3', '30'], tried: true },
-  { id: '30', name: 'battery lead down to its nerv plug', at: [46, 56, 57, 69, 163, 210], kind: 'room', with: ['29', '10'], tried: true },
-  {
-    id: '34',
-    name: 'air in: front slots, plate edge, blowers',
-    at: [18, 56, 16, 54, 211.5, 225.5],
-    kind: 'room',
-    with: ['17'],
-  },
+  { id: '29', name: 'battery lead forward, over the blowers', at: [-5, 56, 41, 53, 198, 210], kind: 'room', with: ['3', '38'], tried: true },
+  { id: '38', name: 'battery lead, across to the left', at: [46, 56, 53, 74, 198, 210], kind: 'room', with: ['29', '30'], tried: true },
+  { id: '30', name: 'battery lead down to its nerv plug', at: [46, 56, 62, 74, 163, 210], kind: 'room', with: ['38', '10'], tried: true },
+  { id: '34', name: 'air in: front slots, plate edge, blowers', at: [18, 56, 16, 54, 211.5, 225.5], kind: 'room', with: ['17', '19', '37', '20', '21'] },
   { id: '35', name: 'air out: through the left rail, under the shoulder', at: [0, 40, 54, 74, 92, 160], kind: 'room', with: ['4', '5', '22'] },
+  { id: '39', name: 'new left rail, front lip outward', at: [40, 44, 58, 69, 84, 262], kind: 'frame', with: ['22'], tried: true },
+  { id: '40', name: 'new right rail, front lip outward', at: [40, 44, -69, -58, 84, 262], kind: 'frame', with: ['23'], tried: true },
   { id: '31', name: 'neck ring, hard part', at: [-44, 44, -44, 44, 235.5, 262], kind: 'part', with: ['17', '18'] },
   { id: '32', name: 'shoulder motor, left', at: [-39.3, 39.3, 58, 99.5, 166.7, 245.3], kind: 'part', with: ['22'] },
   { id: '33', name: 'shoulder motor, right', at: [-39.3, 39.3, -99.5, -58, 166.7, 245.3], kind: 'part', with: ['23'] },
@@ -95,32 +94,45 @@ const distance = (a: Box, b: Box) => {
 }
 const belongs = (a: Box, b: Box) => a.with?.includes(b.id) || b.with?.includes(a.id)
 
-const rows: [number, string][] = []
+// What a small gap means. Positions are good to 2 mm, so anything under 2 mm may be zero.
+const MOVES = ['1', '2', '3'] // go in and out by hand with the pack
+const LIVE = ['7', '8', '9', '10', '11', '12', '14', '20', '21', '24', '25', '26', '27', '36'] // boards, plugs, contacts
+const sort = (a: Box, b: Box) => {
+  if ([a, b].some((p) => MOVES.includes(p.id))) return 'slide'
+  const air = [a, b].some((p) => ['6', '34', '35'].includes(p.id))
+  return !air && [a, b].some((p) => LIVE.includes(p.id)) ? 'apart' : 'touch'
+}
+
+const rows: [number, string, string][] = []
 for (let i = 0; i < BOXES.length; i++)
   for (let j = i + 1; j < BOXES.length; j++) {
     const [a, b] = [BOXES[i], BOXES[j]]
     if (belongs(a, b)) continue
     const d = distance(a, b)
-    if (d < 3) rows.push([d, `${a.id} ${a.name}  |  ${b.id} ${b.name}`])
+    if (d < 3) rows.push([d, `${a.id} ${a.name}  |  ${b.id} ${b.name}`, sort(a, b)])
   }
 rows.sort((p, q) => p[0] - q[0])
 console.log('OVERLAPS (mm)')
 for (const [d, text] of rows.filter(([d]) => d < -0.05)) console.log(d.toFixed(1).padStart(6), text)
-console.log('\nGAPS UNDER 3 mm')
-for (const [d, text] of rows.filter(([d]) => d >= -0.05)) console.log(Math.max(0, d).toFixed(1).padStart(6), text)
+const KINDS = [
+  ['slide', 'HAS TO SLIDE: goes in and out with the pack, wants 2 mm or a guide'],
+  ['apart', 'MUST NOT TOUCH: a board, plug or contact, under 2 mm it needs insulation or more room'],
+  ['touch', 'MAY TOUCH: cables, air and fixed parts, no sharp edge on a cable'],
+]
+for (const [kind, title] of KINDS) {
+  console.log(`\nGAPS UNDER 3 mm, ${title}`)
+  for (const [d, text] of rows.filter(([d, , k]) => d >= -0.05 && k === kind)) console.log(Math.max(0, d).toFixed(1).padStart(6), text)
+}
 console.log(`\nCHEST WALL (front corners may get ${CORNER} mm fuller)`)
 for (const b of BOXES) {
-  if (b.kind === 'frame' || ['31', '32', '33', '35'].includes(b.id)) continue // not meant to be inside the wall, or today's rails
+  if (['17', '22', '23'].includes(b.id) || ['31', '32', '33', '35'].includes(b.id)) continue // not meant to be inside the wall, or today's rails
   const { front, back, outside, frontAt, backAt } = wallGaps(b)
-  const text = [
-    front < 3 && `front ${front.toFixed(1)} (${frontAt})`,
-    back < 3 && `back ${back.toFixed(1)} (${backAt})`,
-    outside && 'beyond the chest',
-  ]
+  const text = [front < 3 && `front ${front.toFixed(1)} (${frontAt})`, back < 3 && `back ${back.toFixed(1)} (${backAt})`, outside && 'beyond the chest']
   if (text.some(Boolean)) console.log(`  ${b.id} ${b.name}: ${text.filter(Boolean).join(', ')}`)
 }
 console.log('\nIN THE WAY WHEN THE PACK COMES OUT AT THE BACK')
-for (const b of BOXES) if (REMOVAL.some((way) => !belongs(way, b) && distance(way, b) < 0)) console.log(`  ${b.id} ${b.name}`)
+const inTheWay = BOXES.filter((b) => REMOVAL.some((way) => !belongs(way, b) && distance(way, b) < 0))
+console.log(inTheWay.length ? inTheWay.map((b) => `  ${b.id} ${b.name}`).join('\n') : '  none, with rails without rear lips')
 
 const COLOUR: Record<string, string> = { part: '#7aa7d9', room: '#f3d98b', frame: '#b9b9b9' }
 const picture = (title: string, h: [number, number, number], v: [number, number, number], order: number, outline: string) => {
@@ -163,12 +175,6 @@ if (process.argv[2] === 'pictures') {
   const across = Array.from({ length: 45 }, (_, i) => -88 + 4 * i).filter((y) => wallAt(wall.front, y, 176) !== null)
   const top = [...across.map((y) => [wallAt(wall.front, y, 176)! + DEEPER, y]), ...[...across].reverse().map((y) => [wallAt(wall.back, y, 176)!, y])]
   const text = (points: number[][]) => points.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')
-  fs.writeFileSync(
-    'side.svg',
-    picture("Side view, from the robot's right. Front is to the right. Wall drawn at the middle", [0, -60, 95], [4, 80, 270], 3, text(side)),
-  )
-  fs.writeFileSync(
-    'top.svg',
-    picture("From above. Front is to the right, the robot's left at the top. Wall drawn at z 176", [0, -60, 95], [2, -102, 102], 5, text(top)),
-  )
+  fs.writeFileSync('side.svg', picture("Side view, from the robot's right. Front is to the right. Wall drawn at the middle", [0, -60, 95], [4, 80, 270], 3, text(side)))
+  fs.writeFileSync('top.svg', picture("From above. Front is to the right, the robot's left at the top. Wall drawn at z 176", [0, -60, 95], [2, -102, 102], 5, text(top)))
 }
