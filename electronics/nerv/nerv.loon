@@ -38,12 +38,13 @@
 
 
 ;; ==== pack in: XT90PW(2+2), fuse, TVS, reverse-polarity ideal diode ====
-;; Any 48 V source must work with nothing on the CAN pins (SPEC). XT90 pins: 1 +, 2 -, 3 CAN_H, 4 CAN_L (signals OPEN).
+;; Any 48 V source must work with nothing on the CAN pins (SPEC). XT90 pins: 1 +, 2 -, 3 CAN_L (rear), 4 CAN_H (toward the face,
+;; the contact nearer the board); agreed with hart 2026-12-22. No CAN ground pin: hart joins its CAN ground to P- in the pack plug.
 ;; Polarity: from above, mating face pointing away, + is on the RIGHT (Amass XT90PW(2+2)-M sheet p. 3, KiCad AMASS_XT90PW-M,
 ;; LCSC photo). Pad 1 (+) is at x = +5.45 in the footprint. A2 and the first A3 had it at -5.45, reversed.
 
 [part "J1" "Connector_Generic:Conn_01x04" "XT90PW(2+2)-M.G.Y pack in (LCSC C3040694)" "nerv:AMASS_XT90PW22_M"
-  #["1" "VIN_RAW" "2" "GND" "3" "HART_CANH" "4" "HART_CANL"]]
+  #["1" "VIN_RAW" "2" "GND" "3" "HART_CANL" "4" "HART_CANH"]]
 [part "F1" "Device:Fuse" "Littelfuse 0456040.DR 40A 72VDC very fast (600A @ 60VDC)" "nerv:Fuse_Littelfuse_456_40A"
   #["1" "VIN_RAW" "2" "VIN_F"]]
 ;; SMBJ58CA: bidirectional 58 V TVS (64.4 V min breakdown, clear of torc's 52.5-55 V brake band, 93.6 V clamp).

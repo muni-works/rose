@@ -57,6 +57,10 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 - **Interrupt rating is too low for `max`.** hart's estimates at 50.4 V, before nerv's cable: `pro` 320-610 A, one `max` 630-1,200 A, two `max` packs 1,270-2,400 A. The fuse is rated 600 A at 60 V DC. hart's short-circuit trip has no setting or measured time yet, and with a shorted FET hart's own BF1 is slower than F1, so F1 has to break the full current.
 - A replacement needs ≥ 50 A, ≥ 60 V DC, and an interrupt rating above 1,200 A for one `max` or 2,400 A for two.
 
+## FET heat above 30 A
+- **Q2/Q3:** with the worst mismatch, 62 % of the current goes through one FET. At 40 A that is about 25 A and 1.6 W, roughly 125 °C at 60 °C ambient (limit 175 °C). Calculated with 40 K/W, not measured.
+- **Q1 carries the whole input current alone** and would overheat at a steady 40 A. It is protected because the input breaker opens after about 0.48 s above about 32 A. Don't raise that trip without changing Q1.
+
 ## Regen: nothing on nerv catches it (OPEN, safety)
 - **There is no brake on nerv**, in hardware or firmware.
 - **Regen can't reach the pack either.** Q1 with the LM5050-1 is an ideal diode, so it blocks current from VIN back to VIN_F, whether or not hart's charge FETs are on. Any braking power the robot itself doesn't use raises VBUS48.

@@ -78,11 +78,11 @@ Design point: VIN(min) 30 V, 54 V out, 95 W. The full working is in the nerv.loo
   - XT30: exact (0.00 mm).
   - Bel: all pads matched to within about 1 mm.
 - **XT90 land FIXED (2026-12-17), from the Amass spec sheet p.2 (安装孔尺寸示意图).** The EasyEDA model was right and our land was wrong:
-  - Signal holes: D1.8 at 0.65 and 4.65 mm from the power row, on the mating-face side (was 4.65/9.40, on the rear side).
+  - Signal holes: D1.8 at 0.65 and 4.55 mm from the power row, on the mating-face side (was 4.65/9.40, on the rear side).
   - Hold-downs: two 1.50 × 0.60 slots, 18.90 apart, at 9.40 mm (was round D1.7 holes at 15.2).
   - Body: 20.8 × 27.6 × 10.2 mm, with the rear wall 3.0 mm behind the power row.
   - The model now pin-aligns to 0.03 mm.
-  - Signal map: CAN_H on the 0.65 hole (nearer the rear), CAN_L on 4.65, the same rule as the XT30. Check it against hart's harness.
+  - Signal map: CAN_L on the 0.65 hole (rear), CAN_H on 4.55, the same rule as the XT30. Agreed with hart 2026-12-22.
   - Still check: which power hole is "+" against a real part. The land keeps the earlier +/- assignment.
 - **Back side is low-profile (Cam 2026-12-17):**
   - C7, the 100 µF input bulk can, moved to the top beside F1.

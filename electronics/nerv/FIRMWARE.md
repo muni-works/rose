@@ -15,8 +15,9 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 | 5 | Enable port 5 only when seated | `SEAT_OK` high, and `SEAT1_F` and `SEAT2_F` in range | 0.95-1.35 V and 1.50-1.90 V for 100 ms. Off at once if either leaves |
 | 6 | Warn before cutting the bus | Tell the motion controller, let it put the robot down, then raise `BUS_CUT` | Skip the wait only for a short or an E-stop |
 | 7 | Budget the current | Keep the port total within the input limit and within hart's `discharge_limit_A` (CAN `0x300+n`, every 20 ms) | 30 A input, 10 A per limb port, 3 A neck. Message stale over 100 ms: ramp down (*proposed*) |
+| 7a | Pack overload (max pack) | On hart's CAN warning, cut the load below 64 A | The pack opens after 10 s above 66 A (64-68 A). The warning comes within about 1.5 s, which leaves about 8 s |
 | 8 | Low pack | Sit the robot down and open the ports at hart's 36 V cutoff | hart's firmware will open the pack at 36 V (not written yet), with its 30.4 V hardware trip behind it. This only makes it orderly |
-| 9 | Relay regen limits | Pass the lowest `charge_limit_A` and `regen_ending` to torc with a freshness counter | torc clamps regen to 0 after 100 ms without one |
+| 9 | Relay regen limits | Pass the lowest `charge_limit_A` and `regen_ending` to torc with a freshness counter | torc clamps regen to 0 after 100 ms without one. If nerv ever lets current back into the pack: obey `charge_limit_A` within 100 ms, and treat a missing or stale frame as 0 A |
 | 10 | CAN interrupts | Set the MCP2518FD INT pins to open-drain (IOCON): three share `CANX_INT` | At boot |
 | 11 | Current sense | INA228: `ADCRANGE` 0, `SHUNT_CAL` 2097 | See `VALUES.md` |
 

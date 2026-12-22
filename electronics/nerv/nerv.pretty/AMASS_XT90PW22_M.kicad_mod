@@ -2,7 +2,7 @@
   (version 20241229)
   (generator "gen_lib.py")
   (layer "F.Cu")
-  (descr "Amass XT90PW(2+2)-M.G.Y, 1 + (x = +5.45, right with the mating face up) 2 - 3 CAN_H 4 CAN_L; sheet p.3; mating face at -y")
+  (descr "Amass XT90PW(2+2)-M.G.Y, 1 + (x = +5.45, right with the mating face up) 2 - 3 CAN_L 4 CAN_H; sheet p.3; mating face at -y")
   (attr smd)
   (property "Reference" "REF**" (at 0 -17.50 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
   (property "Value" "AMASS_XT90PW22_M" (at 0 17.50 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
