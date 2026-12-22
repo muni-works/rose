@@ -667,7 +667,24 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **A short at one leg only trips that port** (coordinator). The others go off because nerv decides it, not because of the short. The breaker stays closed.
 - nerv stores which motor, which reason, and the time, **before the ports go off.** No arming until a person has cleared it.
 - **To measure (audit's pass mark):** over at least 30 minutes of the hardest motion we have, a healthy motor never misses more than two answers in a row. Three or more: find and fix the cause first, don't raise the five.
-- **Limp or jammed but still answering: a second way that doesn't need to know the motor** (audit): **`U26`.** The trunk leans further or tips faster than it ever does in the planned motion: everything off. *Limits open,* from rose: largest lean and tilt rate in good runs, pushes included, and how early a limp or jammed joint goes past them. Both this and the angle check per joint are wanted.
+- **Limp or jammed but still answering: a second way that doesn't need to know the motor** (audit): **`U26`.** The trunk leans further or tips faster than it ever does in the planned motion: everything off. Both this and the angle check per joint are wanted.
+  - **rose's figures** (`body/sit/SIT.md`, #192, 2026-12-22; simulated, few runs, no sensor noise). **Walking isn't simulated: no limits for walking.** Starting limits, *proposed, audit hasn't confirmed them; not built in*. Any one of them switches off:
+
+    | | Limit | Highest in good runs, survivable pushes included |
+    |---|---|---|
+    | leg joint off target for 50 ms | 6° | 5.2° |
+    | trunk off its **planned** lean, forward or back | 8.5° | 7.4° |
+    | the same, sideways | 7° | 6° |
+    | tilt rate forward / back / sideways | 70 / 47 / 36 °/s | 62 / 42 / 32 °/s |
+
+    - Every simulated fall after such a fault went past both, the knees still at least 168 mm up. Joint: after 0.3 to 1.0 s standing or sitting, up to 1.6 in a held step. Tilt: up to 1.9 s, once 2.5.
+    - **Not seen by either:** a limp or jammed joint that doesn't topple the robot, mostly while it stands still. So the person with the stop button stays.
+    - Little room between good runs and limits (joint 0.8°, sideways 1°), and the runs have no sensor noise. Measure on the real robot before relying on them.
+  - **Check before every squat, sit or first step** (audit's idea, rose's figures; strap tight): both legs together, one joint alone hardly moves. Knees +4° and back (hips and ankles 2), hips sideways 2 (ankles against), both hips twist 2, 1.3 s each. Healthy joints move at least 1.0°, a jammed one at most 0.06. **Under 0.5°: no start.** It finds jammed joints, **not limp ones,** because the other leg moves them along.
+  - **Open, rose's question: can nerv see a limp joint from the motor's own torque?** *Recommendation, by reading, nothing tried:* probably yes, as part of the same check, compared with the torque expected there.
+    - *Motor drives weakly or not at all:* off target, but reported torque far below what stiffness times error should give.
+    - *Broken between motor and leg:* the motor follows its target with almost no torque, although the knee should carry load. Comparing torque with the error alone misses this one.
+    - *Weak points:* the reported torque comes from the current and its accuracy isn't in the manuals. Joints with little load in that stance (twist, sideways) may not show it. *Needed:* the expected torque per joint in the check from rose, and a bench test with one motor held, disabled and uncoupled.
 - **The gap may stay open only for tests on the support, never for walking without it.** Until one of the two is there and tested, **the person with the stop button is the only one who notices.**
 
 #### When the tilt sensor counts as missing
