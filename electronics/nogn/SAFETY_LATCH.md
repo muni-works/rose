@@ -182,4 +182,56 @@ From TI's sheet SCPS289B: one-time programmable, 1.71 to 5.5 V, -40 to 125 °C, 
 - **Blocks:** one 8-state machine with two ways into each state, about 15 small logic or memory cells, and six 8-bit timers. The rules need four timers, about eight memory bits beside the state machine, and the logic for five causes. **By my count that is tight, and I can't prove it fits:** TI's design tool hasn't been used here.
 - **Programming:** TI programs parts from 3,000 up, and samples of 20 to 200 after a review of about five working days (search results of TI's pages). Otherwise with TI's programmer, 7.5 to 8 V, once per part. No price or stock found.
 
-**Alternative, proposed to the coordinator: a small microcontroller for the latch,** separate from the heartbeat one. The rules in `tools/latch_model.rs` could then run on the chip itself, so the test covers what is built, and it can be reprogrammed and read back. "Run" would be a steady square wave, and only a detector outside the chip turns that into "on". A blank, missing, hung or wrongly loaded chip gives no square wave, so the head stays off.
+## Decided: a microcontroller for the latch
+
+The coordinator chose a microcontroller over the TPLD1202 on 2026-12-22, separate from the heartbeat one. The run path below is drawn, the chip isn't.
+
+**Conditions (coordinator):** the main loop makes the wave itself, one step per complete pass, never a timer, DMA or an interrupt. Watchdog and brown-out reset on. After any reset the output stays off until the inputs are read and the memory is known good. Memory in two opposite copies or with a checksum; damaged or unknown means latched off. Programming only through debug pads. The main computer may read version and state, and no message from it may clear a latch. The same Rust source for the tests and the chip.
+
+**Clash to settle with the coordinator:** "confirm on screen" in report mode lets the module clear the count of cuts. That conflicts with the rule that no message from the main computer clears a latch.
+
+**Chip: TI MSPM0L1306.** The STM32G031 fails on its current at rest:
+
+| | Current at rest, 25 °C max | 85 °C max | Stops at | Memory at 85 °C **[C]** |
+|---|---|---|---|---|
+| STM32G031, Stop 1 | 16 µA | 120 µA | 2.08 V | 0.4 s |
+| MSPM0L1306, standby with its timer | 1.7 µA | 12 µA | 1.61 V | 6 s |
+
+From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, without the short wake-ups. The memory has to last over 1 s. **Its watchdog is started by the program, not by a setting,** so a chip that hangs before that has no watchdog. The run path covers this: no wave, no power.
+
+### Run path
+
+**Drawn, pin check still to come.** `RUN_WAVE` goes through a low-pass and a charge pump (`R932`, `C913`, `C911`, `D34`) into `RUN_OK`. `Q52` then allows the module, 5 V and 3.3 V, and `Q53` the 48 V switch. Without `RUN_OK` both are off. All values calculated, nothing measured.
+
+| Wave from the chip | `RUN_OK` | Head |
+|---|---|---|
+| 300 Hz to 2 kHz | 1.7 to 2.0 V | on |
+| about 20 to 200 Hz, or 3 to 5 kHz | 0.4 to 1.6 V | not defined, may be on or off |
+| 10 kHz and up, or none, or stuck high or low | 0 to 0.15 V | off |
+| wave stops | under 0.6 V after about 0.1 to 0.2 s | off |
+
+**One part failing:**
+
+| Part | Effect |
+|---|---|
+| `D34` open or shorted, either half | off |
+| `C912` open | still on with a wave, off without |
+| `C911` shorted | works, but a pin stuck high would then count as run |
+| `R930` or `R933` open | off takes twice as long |
+| `C913` open | fast oscillation would count as run |
+| `Q53` shorted | 48 V switch stays on, module and 5 V still go off |
+| **`Q52` shorted** | **the latch can't switch the head off. The temperature cut still can** |
+| **`Q40` shorted** | **neither the latch nor the temperature cut can switch the module off** |
+
+The chip can find the last two: after it stops the wave, the module's supply has to disappear. If it doesn't, it reports a fault. It can't remove the power then.
+
+**What only the chip's code catches:**
+
+- A stopped fan: the fan timer cuts by itself, but without the latch the head starts again after about a second, for another 43 s, over and over. The temperature cut limits the heat.
+- A clean shutdown: the module is off, but 5 V and 3.3 V stay on until the pack is empty.
+- An empty pack: the head can start and stop repeatedly until the pack cuts itself off.
+- The second hardware cut in a row: no report mode.
+
+None of these can overheat the head as long as the temperature cut works.
+
+**Charging doesn't depend on this chip.** `U34` ends it within 0.1 s without the module's toggle, `U19` limits current and voltage, and the pack has its own protection. The links aren't fitted yet either.

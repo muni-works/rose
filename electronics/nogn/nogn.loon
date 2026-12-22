@@ -122,7 +122,7 @@
 ;; ideal-diode OR: V12 (dock / nerv VBAT) and charger VSYS -> VSYS_OR. LM74700 (SNOSD17), N-FET source on ANODE.
 [part "U4" "Power_Management:LM74700" "LM74700QDBVRQ1" "Package_TO_SOT_SMD:SOT-23-6"
   #["6" "V12" "4" "VSYS_OR" "5" "OR1_G" "3" "V12" "1" "OR1_CAP" "2" "GND"]]
-[c "C24" "100n" "OR1_CAP" "V12"]
+[cfp "C24" "220n 25V X7R" C0603 "OR1_CAP" "V12"]   ;; TI wants 100 nF real (audit)
 [part "Q3" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
   #["4" "OR1_G" "1" "V12" "2" "V12" "3" "V12" "5" "VSYS_OR"]]
 [cfp "C25" "22u 25V" C1210 "VSYS_OR" "GND"]
@@ -215,12 +215,12 @@
 [r "R53" "100k" "+3V3" "L33_PG"]
 ;; L5: TI designs U8 for 2.2 uH (Table 9-3, 9-4). DFE252012PD-2R2M is on TI's list: 2.8 A at 30 % drop, 84 mOhm, 1.2 mm high. U8 limits at 2.1 A at most,
 ;; about 2.3 A with its 50 ns delay (Eq 1, coil 20 % low and 30 % saturated). Land: generic 1008, compare with Murata's drawing before ordering.
-;; Output: C61 and C62 plus about 29 uF spread over the rail, 73 uF nominal. TI allows 10 to 100 uF at 2.2 uH, each good for -50 to +20 %, so 5 to 120 uF real.
+;; Output: C61 plus about 29 uF spread over the rail, 51 uF nominal. TI's largest entry at 2.2 uH without extra ESR is 47 uF, counted to +20 % = 56 uF real (audit). C62 is gone for that.
+;; Don't add more than 5 uF to +3V3 without checking this.
 [part "L5" "Device:L" "DFE252012PD-2R2M=P2 2.2u" "Inductor_SMD:L_1008_2520Metric"
   #["1" "L33_SW" "2" "+3V3"]]
 [cfp "C60" "10u 10V" C0603 "+5V" "GND"]
 [cfp "C61" "GCM21BD70J226ME36L 22u 6.3V X7T" C0805 "+3V3" "GND"]
-[cfp "C62" "GCM21BD70J226ME36L 22u 6.3V X7T" C0805 "+3V3" "GND"]
 [flag "PF8" "+3V3"]
 
 ;; +1V8 for the module-side IO of the translators, mute status, fan tach
@@ -286,8 +286,8 @@
   #["6" "V12" "4" "CHG_VIN" "5" "OR4_G" "3" "V12" "1" "OR4_CAP" "2" "GND"]]
 [part "Q19" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
   #["4" "OR4_G" "1" "V12" "2" "V12" "3" "V12" "5" "CHG_VIN"]]
-[c "C94" "100n" "OR3_CAP" "VBUS_PD"]
-[c "C95" "100n" "OR4_CAP" "V12"]
+[cfp "C94" "220n 25V X7R" C0603 "OR3_CAP" "VBUS_PD"]   ;; TI wants 100 nF real (audit)
+[cfp "C95" "220n 25V X7R" C0603 "OR4_CAP" "V12"]   ;; TI wants 100 nF real (audit)
 [cfp "C96" "10u 35V" C1206 "CHG_VIN" "GND"]
 [flag "PF16" "CHG_VIN"]
 ;; Charge switch: TPS259474L eFuse (TI SLVSFC9C, RPW), circuit breaker, blocks reverse current. Latches off on overcurrent up to
@@ -350,18 +350,18 @@
 [part "R914" "Device:R" "1k 1% 1W" "Resistor_SMD:R_2512_6332Metric" #["1" "WAKE_K" "2" "PACK_CHG"]]
 [r "R925" "10k" "PACK_CHG" "GND"]   ;; bleed: the pack wakes only on a rising edge, after the line was under 0.5 V for 0.5 s
 [part "Q790" "Transistor_FET:BSS138" "NX3008NBK HDQ 1.8 <-> 3.3 V" "Package_TO_SOT_SMD:SOT-23" #["1" "+1V8" "2" "HDQ_1V8" "3" "HDQ_3V3"]]
-[r "R796" "10k" "HDQ_3V3" "+3V3"]
+[r "R796" "33k" "HDQ_3V3" "+3V3"]
 ;; If the pack's GND contact opens, the head's ground rises by up to the pack voltage and HDQ becomes the way back. R929 limits that to about 13 mA, D33 carries it.
 [part "R929" "Device:R" "1k 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "PACK_HDQ" "2" "HDQ_3V3"]]
-[part "D33" "Device:D_Schottky" "BAT54, one-way: pin 1 = cathode" D123 #["1" "HDQ_3V3" "2" "GND"]]
-[r "R797" "10k" "HDQ_1V8" "+1V8"]
+[part "D33" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "HDQ_3V3" "2" "GND"]]
+[r "R797" "33k" "HDQ_1V8" "+1V8"]   ;; with 1 k here and 1 k in the pack (hart) a low reaches 0.28 V; with 10 k pull-ups it was 0.73 V, too high for 1.8 V
 [part "D17" "Device:D_Zener" "SMBJ15A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMB" #["1" "VBAT" "2" "GND"]]
 ;; pack VBAT -> VSYS_OR ideal diode
 [part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "Package_TO_SOT_SMD:SOT-23-6"
   #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "VBAT" "1" "OR2_CAP" "2" "GND"]]
 [part "Q15" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
   #["4" "OR2_G" "1" "VBAT" "2" "VBAT" "3" "VBAT" "5" "VSYS_OR"]]
-[c "C790" "100n" "OR2_CAP" "VBAT"]
+[cfp "C790" "220n 25V X7R" C0603 "OR2_CAP" "VBAT"]   ;; TI wants 100 nF real (audit)
 [flag "PF14" "VBAT"]
 ;; ======================================================================= head peripherals
 ;; mic mute: DPDT slide. Pole A drives the TPS22918 ON (XVF3800 power), no GPIO in the path.
@@ -596,7 +596,7 @@
 [r "R885" "1M 1%" "VBAT" "LBAT_EN"]
 [r "R886" "680k 1%" "LBAT_EN" "GND"]
 [cfp "C888" "1u 50V" C0603 "VBAT" "GND"]
-[cfp "C889" "2.2u 16V X7R" C0603 "LBAT_OUT" "GND"]
+[cfp "C889" "4.7u 16V X7R" C0805 "LBAT_OUT" "GND"]
 ;; D22 BAV70, silicon for low leakage: C890 has to hold the latch's memory with no supply. About 2.8-3.1 V after the diode.
 [part "D22" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "L48_OUT" "2" "LBAT_OUT" "3" "LATCH_3V"]]
 [cfp "C890" "100u 6.3V X5R" C1210 "LATCH_3V" "GND"]
@@ -621,13 +621,16 @@
 [r "R893" "10k" "TEMP_3V" "TEMP_OK"]
 ;; Under 1.6 V U28's output lets go and would read "cool" (audit). U33 holds TEMP_OK low until TEMP_3V has been over 2.25 V for 0.2 s; valid from 1.1 V.
 [part "U33" "Power_Supervisor:TPS3839DBZ" "TLV803ZDBZR 2.25 V, open drain" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "TEMP_OK" "3" "TEMP_3V"]]
-;; The latch's "run" (SAFETY_LATCH.md): RUN_WAVE has to be a square wave of about 1 kHz from LATCH_3V. C911 and D34 pump it into C912. RUN_OK reaches 1.8 V or more
+;; The latch's "run" (SAFETY_LATCH.md): RUN_WAVE has to be a square wave of 0.3 to 1 kHz from LATCH_3V. C911 and D34 pump it into C912, R932 and C913 stop anything over about 10 kHz. RUN_OK reaches about 1.8 V
 ;; and falls within about 0.2 s once the wave stops. A single edge gives 0.35 V at most, too little for Q52 and Q53. Latch chip blank, missing, hung or stuck: off.
 ;; RUN_WAVE has one pin until the latch chip is drawn. So as drawn the head can't start, on purpose.
-[c "C911" "47n X7R" "RUN_WAVE" "RUN_PUMP"]
+[r "R932" "4.7k" "RUN_WAVE" "RUN_LP"]
+[c "C913" "22n X7R" "RUN_LP" "GND"]
+[c "C911" "22n X7R" "RUN_LP" "RUN_PUMP"]
 [part "D34" "Diode:BAT54S" "BAT54S" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "RUN_OK" "3" "RUN_PUMP"]]
-[c "C912" "470n X7R" "RUN_OK" "GND"]
-[r "R930" "220k" "RUN_OK" "GND"]
+[c "C912" "220n X7R" "RUN_OK" "GND"]
+[r "R930" "1M" "RUN_OK" "GND"]
+[r "R933" "1M" "RUN_OK" "GND"]   ;; two, so one open resistor doesn't keep the head on
 [r "R931" "100k" "RUN_WAVE" "GND"]
 ;; Q40 feeds SYS_EN's divider only while TEMP_OK is high and RUN_OK is there.
 [part "Q40" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "SYS_PU_G" "2" "VSYS_OR" "3" "SYS_PU"]]
@@ -899,7 +902,7 @@
   #["R899" "fan timer, 40.4 to 52.7 s"] #["R900" "same"] #["C897" "same"]
   #["R901" "fan cut's delay and filter"] #["C899" "same"]
   #["R837" "ESTOP current if the neck GND opens"]
-  #["C911" "level of the latch's run signal"] #["R930" "how fast run ends when the wave stops"] #["C912" "same, and that one edge can't start the head"] #["R931" "run input low without a latch chip"]
+  #["C911" "level of the latch's run signal"] #["R932" "highest frequency that counts as run"] #["C913" "same"] #["R930" "how fast run ends when the wave stops"] #["R933" "same"] #["C912" "same, and that one edge can't start the head"] #["R931" "run input low without a latch chip"]
   #["R836" "ESTOP off when nothing drives it"] #["R873" "same"]
   #["R872" "how long ESTOP stays at run without a toggle"] #["C884" "same"]
   #["R816" "cameras off when nothing drives them"]
@@ -1536,7 +1539,6 @@
 [EcadPlace "C55" 35.50 17.60 0.0]
 [EcadPlace "C60" 1.32 36.60 270.0]
 [EcadPlaceBack "C61" 5.40 45.85 270.0]
-[EcadPlaceBack "C62" 13.64 42.04 0.0]
 [EcadPlace "C63" 48.81 27.56 0.0]
 [EcadPlaceBack "C64" 49.49 27.89 0.0]
 [EcadPlaceBack "C70" 16.65 35.90 0.0]
@@ -1549,7 +1551,7 @@
 [EcadPlaceBack "C77" 22.72 26.36 0.0]
 [EcadPlace "C78" 10.01 26.06 0.0]
 [EcadPlaceBack "C94" 39.90 41.71 0.0]
-[EcadPlaceBack "C95" 20.40 22.40 0.0]
+[EcadPlace "C95" -35.00 -205.00 0.0]   ;; parked: larger than before
 [EcadPlace "C96" 47.07 36.97 270.0]
 [EcadPlace "C98" 43.50 37.25 180.0]
 [EcadPlaceBack "C99" 41.24 40.02 0.0]
@@ -1730,6 +1732,9 @@
 [EcadPlace "C912" -148.00 -245.00 0.0]
 [EcadPlace "R930" -142.00 -245.00 0.0]
 [EcadPlace "R931" -136.00 -245.00 0.0]
+[EcadPlace "R932" -160.00 -252.00 0.0]
+[EcadPlace "C913" -154.00 -252.00 0.0]
+[EcadPlace "R933" -148.00 -252.00 0.0]
 [EcadPlace "Q52" -130.00 -245.00 0.0]
 [EcadPlace "Q53" -124.00 -245.00 0.0]
 [EcadPlace "FB1" -45.00 -205.00 0.0]
