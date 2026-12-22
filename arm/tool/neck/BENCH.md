@@ -20,6 +20,7 @@ Nothing here has been done. Nothing is ordered.
 | Lifting by the head | 60 kg dummy hung from the head, then jerked until the pins break | the dummy is let down slowly and held, never dropped |
 | **Steady pull, one claw** | same pull on at least one chuk with one claw shimmed, so it takes most of the load | no crack, no lasting bend. Calculated: about 480 of 500 MPa if it takes all of it |
 | Steady pull | 1.2 kN from shell to flange, one minute, pins already out | nothing comes apart |
+| **New head plate in an old neck chuk** | push and turn it every way that goes, scope on both SEAT lines | never reads "seated", at any angle or push. So far only shown by geometry |
 | 48 V break contact | tip the head off the cone in several directions, scope on both SEAT lines and the 48 V | both lines open by 2° of tip, 48 V off before the wires go tight |
 | **Contact shaking, 5 g** | use a **light dummy head**: the real one breaks the pins at about 3 g | see CONTACT-TEST.md |
 | **Does the unpowered RS00 brake by itself?** | 1.1 N·m on the output, power off, `damper` (0x702A) at 0; time the fall from 20° up to 45° down, warm and cold | **20° a second or slower** down to 16°, then the catch spring slows it |

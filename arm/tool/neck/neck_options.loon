@@ -116,10 +116,11 @@
          [union [union [union [box -8.0 19.0 9.0 4.0 22.0 32.0] [box -8.0 19.0 29.0 4.0 27.6 32.0]] [box -13.0 25.6 29.0 1.0 27.6 AX]] [translate 0 0 AX [rotate 90 0 0 [union [cyl 24.0 -27.6 -25.6] [cyl 5.0 -33.5 -27.6]]]]]]]]]]
 ;; Head: arm on the output (-y), arm with a 6800 bearing (10 x 19 x 5) on the post's stub (+y), feet on the skull's bottom plate
 ;; Feet 5 thick, reaching forward to skul's front screw post at x 18, y +-46, so the lift load goes straight into it
-[let foot [fn [y0 y1] [box -14.0 y0 48.5 22.5 y1 53.5]]]
+;; 5 mm thick up to y 47, then 2 mm to y 50 (skul's limit is z 50.5 there). The front M4 at skul (22, +-46) needs a flat of 8 mm at z 50.5 for its head, not drawn
+[let foot [fn [y0 y1 e0 e1] [union [box -14.0 y0 48.5 22.5 y1 53.5] [box -14.0 e0 48.5 22.5 e1 50.5]]]]
 [let arms [head-pose [union
-  [union [on-axis [union [cyl 17.0 26.5 34.5] [rotate 0 0 147.0 [box 0.0 -5.0 30.3 25.0 5.0 33.3]]]] [union [box -11.0 -34.5 48.5 11.0 -30.5 AX] [foot -50.0 -30.5]]]
-  [union [on-axis [union [intersection [box -30.0 -14.5 -50.0 30.0 30.0 0.0] [cyl 24.0 -36.0 -33.7]] [ring 9.5 11.5 -33.8 -28.0]]] [union [box -11.0 33.7 48.5 11.0 36.0 AX] [foot 33.7 50.0]]]]]]
+  [union [on-axis [union [cyl 17.0 26.5 34.5] [rotate 0 0 147.0 [box 0.0 -5.0 30.3 25.0 5.0 33.3]]]] [union [box -11.0 -34.5 48.5 11.0 -30.5 AX] [foot -47.0 -30.5 -50.0 -40.0]]]
+  [union [on-axis [union [intersection [box -30.0 -14.5 -50.0 30.0 30.0 0.0] [cyl 24.0 -36.0 -33.7]] [ring 9.5 11.5 -33.8 -28.0]]] [union [box -11.0 33.7 48.5 11.0 36.0 AX] [foot 33.7 47.0 40.0 50.0]]]]]]
 [let idler [yaw [on-axis [ring 5.0 9.5 -33.2 -28.2]]]]
 ;; Two balance springs, and between them the catch spring (r 18-20) that the arm picks up 16 deg down
 [let springs [yaw [on-axis [union [ring 18.0 20.0 -33.5 -28.0] [union [ring 15.0 17.0 -33.5 -27.8] [ring 21.0 23.0 -33.5 -27.8]]]]]]

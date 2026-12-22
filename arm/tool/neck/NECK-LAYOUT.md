@@ -31,7 +31,7 @@ Grey is fixed, blue turns with the head, orange tilts with it. Gold is bearings 
 - **Turn:** the EL05's output bolts to the head plate and its body turns. Two 6710 bearings (50 x 62 x 6), 12 mm apart, carry the head around it.
 - **Tilt:** two legs hold the RS00, front and back. The head hangs on the output on one side and a small bearing on the other.
 - **Springs:** all three sit on the left (+y), one inside the other: two balance springs and, between them, the catch spring for fingers.
-- **Feet:** two on the skull's bottom plate, 25 mm wide, now 5 mm thick and reaching forward to skul's front screw posts at skul (22, ±46), so the lift load goes straight into them. Skul's check of the screws is open.
+- **Feet:** two on the skull's bottom plate, 25 mm wide, 5 mm thick up to y ±47, then 2 mm to y ±50 to stay out of skul's shell. They reach skul's front screws, M4 at skul (22, ±46), so the lift load goes straight into them. Count on 600 N per front screw (skul). Each needs an 8 mm flat at skul z 50.5 for its head, not drawn. Swept again in all 56 poses for options 1 and 2: no clashes.
 - **RS00 plug:** points 45° up, so it clears skul's speaker cup.
 - **Wires:** a 6 mm bundle comes up the left back, next to the turn motor, and turns with it.
 
@@ -205,12 +205,13 @@ A hoist needs its own point on the torso. rose has been asked where.
 
 **Not modelled, so no option is proven free of clashes yet:** the Micro-Fit clamp, the cooling parts, steps between poses, and any bracket for option 3. Screw heads are assumed flush. rose's shoulders sit below z 510, more than 60 mm under the head, and aren't in the sweep.
 
-**The mini needs a different neck.** Its battery sits where the tilt motor would go.
+**The mini needs a different neck.** Its battery sits where the tilt motor would go. Options and recommendation: [MINI-TILT.md](MINI-TILT.md).
 
 **Mini, neck wires (`neck_mini_wires.mjs`):** the plug stands upright beside the yaw motor, and the wires go under the motor and out through the neck hole.
-- **That stretch fits.** Nothing there moves against the wires, because it all turns with the head. Flexible wire, 14 x 3.3 mm flat, has just under 0.5 mm of room at the hole's edge. A 1.5 mm bevel on that edge should give about 1 mm. Wire sizes are from memory.
-- **Below the base** they have to wrap the post by about 216° like a clock spring to follow the turning, about 70 mm of wire, bent to r 15 at the tightest. That needs a post of r 12 and nothing else in that ring. Calculated, not drawn.
-- **Past the tilt motor: unknown.** The mini's tilt stage isn't designed, and an RS00 lying across doesn't fit inside a 59.6 mm neck at all (its corners reach r 38).
+- **That stretch fits, with skul's bevel.** Nothing there moves against the wires, because it all turns with the head. nogn needs 12 wires: 4 power, 20 AWG, and 8 signal, 24 AWG. As a flat bundle of 12.6 x 3.15 mm they have 0.8 mm of room all round with the 1.5 mm bevel, which skul has drawn. **Without it, less than 0.4 mm, so the bevel is required.**
+- **Wire:** the Micro-Fit contact takes insulation up to 1.85 mm (43030-0001, from an old seller's sheet). Alpha 5856 (20 AWG, 19 strands, PTFE) is 1.47 mm and fits. **Whether it survives the turning below the base is untested.**
+- **Below the base** they have to wrap the post by about 213° like a clock spring to follow the turning, about 70 mm of wire, bent to r 15 at the tightest. That needs a post of r 12 and nothing else in that ring. Calculated, not drawn.
+- **Past the tilt motor: depends on Cam's choice** in MINI-TILT.md.
 
 ## Loads on the chuk (estimates)
 The head has never been weighed. skul estimates 2.15 kg with cooling and asks for 2.6 to be used, with its centre 177 mm above the contact face. Robot: 22 to 32 kg. `node neck_loads.mjs` prints these.
