@@ -25,7 +25,7 @@ For all: robot in its support, motors never armed. **The person who opens the ro
 ## Heat switch: is Q4 shorted, is Q5 dead?
 
 1. Switch the robot off, unplug the battery, wait 10 minutes.
-2. Pull the plug of the thermal fuses in the module's tray. Look at the four paint marks on the carrier's screws. **If one has moved or a screw is missing: don't use the robot,** the tray goes to whoever built it.
+2. Pull the plug of the thermal fuses in the module's tray. Look at the four paint marks on the carrier's screws. Press lightly on the carrier's edge with a plastic rod: nothing may move. **If a mark has moved, a screw is missing or the carrier has play: that tray is out of use. Don't tighten it and carry on.** Four more screws sit out of sight under the tray, and play can mean that one of those is loose.
 3. Plug the battery in, switch on, don't arm. **The panel has to stay completely dark for 10 seconds.** If any light comes on, Q4 is shorted, Q5 is dead, R18 or R19 is open, or the two wires touch each other: swap the board and check the wires, don't use the robot.
 4. Switch off, unplug the battery, wait 10 minutes, put the thermal fuses' plug back in.
 5. Plug the battery in, switch on. **The panel has to light up as usual.** If it stays dark: the plug, a wire, a thermal fuse or Q4 is open, or a wire touches ground. Don't use the robot.

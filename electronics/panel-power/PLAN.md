@@ -122,7 +122,7 @@ The voltage holder costs up to about 2.5 V, that's included.
 
 ### How the module is held
 
-The THR 10-4811WI has pins and no screw holes. **audit accepts the principle** (2026-12-22, from a description, not a drawing) and added five points, worked in here. By hand, nothing built:
+The THR 10-4811WI has pins and no screw holes. **audit accepts it on paper** (2026-12-22, from a description, not a drawing), with five points, worked in here. By hand, nothing built:
 
 ```
   lid, 1.5 mm aluminium
@@ -140,7 +140,7 @@ The THR 10-4811WI has pins and no screw holes. **audit accepts the principle** (
 - **Eight screws,** four from below into the posts, four through the carrier. All with thread lock, and a paint mark on the four that can be seen. The four from below go in before the insulating sheet and are covered by it. **With any one missing** the other three posts still hold the carrier. The pad sits in the middle, so its push lies on the line between two of them. By hand; the shake test shows it.
 - **Pad: Bergquist GAP PAD HC 3.0** (today sold as Henkel TGP HC3000; [sheet](https://www.farnell.com/datasheets/4788148.pdf)). 3.0 W/mK, V-0, −60 to 200 °C, breakdown above 5,000 V AC at its thinnest, glass fibre inside against tearing, 0.5 to 3.2 mm thick.
 - **Its thickness is chosen after measuring the module.** The height is 11 ± 0.75 mm, so the gap is anywhere from 0.75 to 2.25 mm. Rule: squeezed by 10 to 40 %, which 1.0, 1.5, 2.0, 2.5 and 3.2 mm cover without a hole. Example: 1.5 mm gap, 2 mm pad, 25 %.
-- **Force: about 7 to 28 N** at 10 to 40 %, from the sheet's stiffness (110 kPa, measured at 10 % after 5 minutes). It gets stiffer the more it is squeezed, so the top end is too low by an unknown amount. Measure it: pad on kitchen scales, pressed to the real gap. **Pass: at most 75 N.** The module's own weight at 50 g is 20 N. Not Laird HD300: about 160 N at 40 %, and its sheet gives no breakdown voltage.
+- **Force: about 7 to 28 N** at 10 to 40 %, from the sheet's stiffness (110 kPa, measured at 10 % after 5 minutes). It gets stiffer the more it is squeezed, so the top end is too low by an unknown amount. Measure it: pad on kitchen scales, pressed by 40 %, the most the rule allows (thickest piece at hand, gap at the small end for that thickness). Read it right after pressing, that's when it's highest (audit). **Pass: at most 75 N,** 7.6 kg on the scales. The module's own weight at 50 g is 20 N. Not Laird HD300: about 160 N at 40 %, and its sheet gives no breakdown voltage.
 - **Heat: 0.5 to 1.3 K/W through the pad,** from the sheet's values for 1 mm (0.59, 0.51 and 0.45 K/W on this area at 10, 20 and 30 %), thicker ones scaled by hand. At 12 W the case is 6 to 16 K above the floor. That comes on top of the tray figures below.
 - **No steel:** posts aluminium, screws M2.5 brass or aluminium with thread lock. Not stainless, it can be slightly magnetic.
 - **Distances:** 48 V copper at least 3 mm from posts, walls and 5 V copper. 5 V copper at least 2 mm from posts and walls: pin 4 is the closest, about 2.6 mm from pad to post. No copper under the module (maker's sheet). Pins 3 and 6 get a pad and nothing else.
@@ -149,7 +149,13 @@ The THR 10-4811WI has pins and no screw holes. **audit accepts the principle** (
 - **Module and brake's coils:** the module has ferrite cores, which to a coil are magnetic material like steel. brake's estimate, nothing measured: the coils end at z 240, 8 to 10 mm below the module (6 with tolerance), which changes them by well under 1 %. Their field at the module is 2 to 3 mT at 25 A. **The stack stays this way up.** The other direction matters more: brake keeps its measuring resistors and their wires at least 15 mm from the module and hears it if the module moves lower or further over the brake board. Planned: x -60 to -34, y -28 to 23, long side along y
 - **Turning the stack over wouldn't cool the underside much:** the tray's walls conduct at about 0.5 K/W from top to bottom, so at 12 W it's 3 to 6 K
 - **Check at assembly:** module can't be moved by hand, pad squeeze worked out from the measured gap, no contact between any pin and the tray (more than 10 megohm, before the wires go on).
-- **Shake test, before a tray goes into a robot** (audit). Module running on a bench supply, 5 V on the oscilloscope set to catch dips, lid closed. Shake it by hand and knock it on wood in all six directions. Then the same with one carrier screw taken out, on the first tray only. **Pass:** 5 V never leaves 4.75 to 5.25 V, nothing rattles, the module can't be moved, paint marks unmoved. Needs: supply for 48 V, load of about 1 A, oscilloscope
+- **Shake test, before a tray goes into a robot** (audit). Module running on a bench supply, 5 V on the oscilloscope set to catch dips, lid closed. Shake it by hand and knock it on wood in all six directions. Then the same with one carrier screw taken out, on the first tray only. **Pass:** 5 V never leaves 4.75 to 5.25 V, nothing rattles, the module can't be moved, paint marks unmoved. Needs: supply for 48 V, load of about 1 A, oscilloscope.
+- **Coil test, with the first tray** (audit; doesn't hold up the layout). Brake's coils in their real place under the tray, module at full panel load.
+  1. Module off, coils at the highest current brake allows, until the module's case stops getting warmer. Note how much the coils alone warm it.
+  2. Module on, coils off: 5 V on the oscilloscope, case temperature once steady.
+  3. Module on, coils on, same current as in step 1: the same again.
+  - **Pass:** 5 V stays within 4.75 to 5.25 V, and the case is at most 5 K warmer than in step 2, after taking off what step 1 showed.
+  - Needs brake's coils, a supply for their current, and brake's word on how long they may carry it
 
 ### The tray carries up to 12 W for good
 
