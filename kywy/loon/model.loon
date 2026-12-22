@@ -1,0 +1,286 @@
+; model.loon -- kywy parametric biped model in native vcad Loon.
+; Ported from kywy/model.py and kywy/concepts.py.
+; Symmetric poses only: hip_pitch, knee, ankle, neck_pitch, head_pitch, head_yaw.
+
+[use params [
+  PI DEG2RAD min2 max2
+  FOOT_LEN FOOT_W FOOT_T ANKLE_H SHIN THIGH HIP_Y HIP_STACK
+  BODY_RX BODY_RY BODY_RZ BODY_TILT NECK_LEN HEAD_R BILL_LEN BILL_R
+  SERVO_X SERVO_Y SERVO_Z EGG_OX
+  ellipsoid capsule rbox foot-mesh egg-halfspace annulus
+]]
+
+; ---- materials (hex values from model.py / concepts.py) ----
+[let m-paper [material "warm_paper" 0.910 0.882 0.824 0.0 0.65]]
+[let m-black [material "warm_black" 0.102 0.078 0.055 0.0 0.55]]
+[let m-black-hi [material "warm_black_hi" 0.165 0.129 0.098 0.0 0.55]]
+[let m-orange [material "orange" 1.000 0.416 0.000 0.0 0.45]]
+[let m-bill [material "bill" 0.102 0.078 0.055 0.0 0.45]]
+[let m-smoked [material "smoked_bill" 0.055 0.043 0.035 0.0 0.35]]
+[let m-eye [material "eye" 0.102 0.078 0.055 0.0 0.30]]
+[let m-dish [material "dish" 0.851 0.816 0.753 0.0 0.65]]
+[let m-lipl [material "dish_lip" 0.812 0.773 0.702 0.0 0.65]]
+[let m-glow-far [material-emissive "glow_far" 1.000 0.690 0.400 0.0 0.45 1.000 0.690 0.400 1.4 "" 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0]]
+[let m-glow-mid [material-emissive "glow_mid" 1.000 0.541 0.180 0.0 0.45 1.000 0.541 0.180 3.0 "" 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0]]
+[let m-glow-tip [material-emissive "glow_tip" 1.000 0.416 0.000 0.0 0.45 1.000 0.416 0.000 6.0 "" 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0]]
+
+[let materials #[
+  m-paper m-black m-black-hi m-orange m-bill m-smoked
+  m-eye m-dish m-lipl m-glow-far m-glow-mid m-glow-tip
+]]
+
+; ---- world frame from the stance left foot (symmetric poses) ----
+[let in-world [fn [hp kn an s]
+  [pipe s
+    [translate 0.0 [- 0.0 HIP_Y] 0.0]
+    [translate 0.0 0.0 [* 0.55 HIP_STACK]]
+    [translate 0.0 0.0 [* 0.45 HIP_STACK]]
+    [rotate 0.0 [- 0.0 hp] 0.0]
+    [translate 0.0 0.0 THIGH]
+    [rotate 0.0 [- 0.0 kn] 0.0]
+    [translate 0.0 0.0 SHIN]
+    [rotate 0.0 [- 0.0 an] 0.0]
+    [translate 0.0 0.0 ANKLE_H]
+    [translate 0.0 HIP_Y 0.0]]]]
+
+; ---- leg link transforms (body frame) ----
+[let at-yaw [fn [sy s]
+  [translate 0.0 [* sy HIP_Y] 0.0 s]]]
+
+[let at-roll [fn [sy s]
+  [pipe s
+    [translate 0.0 0.0 [* -0.55 HIP_STACK]]
+    [translate 0.0 [* sy HIP_Y] 0.0]]]]
+
+[let at-hip [fn [sy hp s]
+  [pipe s
+    [rotate 0.0 hp 0.0]
+    [translate 0.0 0.0 [- 0.0 HIP_STACK]]
+    [translate 0.0 [* sy HIP_Y] 0.0]]]]
+
+[let at-knee [fn [sy hp kn s]
+  [pipe s
+    [rotate 0.0 kn 0.0]
+    [translate 0.0 0.0 [- 0.0 THIGH]]
+    [rotate 0.0 hp 0.0]
+    [translate 0.0 0.0 [- 0.0 HIP_STACK]]
+    [translate 0.0 [* sy HIP_Y] 0.0]]]]
+
+[let at-ankle [fn [sy hp kn an s]
+  [pipe s
+    [rotate 0.0 an 0.0]
+    [translate 0.0 0.0 [- 0.0 SHIN]]
+    [rotate 0.0 kn 0.0]
+    [translate 0.0 0.0 [- 0.0 THIGH]]
+    [rotate 0.0 hp 0.0]
+    [translate 0.0 0.0 [- 0.0 HIP_STACK]]
+    [translate 0.0 [* sy HIP_Y] 0.0]]]]
+
+; ---- leg parts in world frame ----
+[let leg-yaw [fn [sy hp kn an]
+  [in-world hp kn an
+    [at-yaw sy [translate 0.0 0.0 -11.0
+      [rbox [+ SERVO_Y 4.0] [+ SERVO_Y 4.0] 22.0 6.0]]]]]]
+
+[let leg-roll [fn [sy hp kn an]
+  [in-world hp kn an
+    [at-roll sy [translate 0.0 0.0 -6.0
+      [rbox [* SERVO_X 0.75] SERVO_Y [* SERVO_Z 0.7] 6.0]]]]]]
+
+[let leg-hip [fn [sy hp kn an]
+  [in-world hp kn an
+    [at-hip sy hp [rbox SERVO_Z [+ SERVO_Y 6.0] SERVO_Z 8.0]]]]]
+
+[let leg-thigh [fn [sy hp kn an]
+  [in-world hp kn an
+    [at-hip sy hp [capsule 0.0 0.0 -6.0 0.0 0.0 [- 6.0 THIGH] 17.0]]]]]
+
+[let leg-knee [fn [sy hp kn an]
+  [in-world hp kn an
+    [at-knee sy hp kn [rbox [- SERVO_Z 4.0] [+ SERVO_Y 4.0] [- SERVO_Z 4.0] 8.0]]]]]
+
+[let leg-shank [fn [sy hp kn an sleeved]
+  [in-world hp kn an
+    [at-knee sy hp kn
+      [if sleeved
+        [capsule 0.0 0.0 -10.0 0.0 0.0 [- 4.0 SHIN] 14.0]
+        [capsule 0.0 0.0 -10.0 0.0 0.0 [- 4.0 SHIN] 8.0]]]]]]
+
+[let leg-ankle [fn [sy hp kn an]
+  [in-world hp kn an
+    [at-ankle sy hp kn an [translate 0.0 0.0 2.0
+      [rbox [* SERVO_Z 0.8] SERVO_Y [* SERVO_Z 0.75] 7.0]]]]]]
+
+[let leg-foot [fn [sy hp kn an]
+  [in-world hp kn an
+    [at-ankle sy hp kn an
+      [pipe [foot-mesh]
+        [rotate 0.0 0.0 [* -6.0 sy]]
+        [translate 0.0 0.0 [- 0.0 ANKLE_H]]]]]]]
+
+; ---- body, egg, head ----
+[let in-body [fn [hp kn an brx brz s]
+  [in-world hp kn an
+    [pipe s
+      [rotate 0.0 [- 0.0 BODY_TILT] 0.0]
+      [translate 4.0 0.0 [* brz 0.34]]]]]]
+
+[let in-head [fn [hp kn an np hdp hdy brx brz s]
+  [in-body hp kn an brx brz
+    [pipe s
+      [rotate 0.0 hdp 0.0]
+      [rotate 0.0 0.0 hdy]
+      [rotate 0.0 [- 0.0 BODY_TILT] 0.0]
+      [translate 10.0 0.0 NECK_LEN]
+      [rotate 0.0 np 0.0]
+      [translate [* brx 0.62] 0.0 [* brz 0.38]]]]]]
+
+[let egg-local [fn [brx brz]
+  [ellipsoid brx BODY_RY brz EGG_OX 0.0 0.0]]]
+
+[let egg-cap [fn [hp kn an brx brz]
+  [in-body hp kn an brx brz
+    [intersection [egg-local brx brz] [egg-halfspace]]]]]
+
+[let egg-belly [fn [hp kn an brx brz]
+  [in-body hp kn an brx brz
+    [difference [egg-halfspace] [egg-local brx brz]]]]]
+
+[let head-solid [fn [hp kn an np hdp hdy brx brz]
+  [in-head hp kn an np hdp hdy brx brz
+    [ellipsoid [* HEAD_R 1.1] [* HEAD_R 0.95] [* HEAD_R 0.92] 0.0 0.0 0.0]]]]
+
+[let eyes-dark [fn [hp kn an np hdp hdy brx brz]
+  [in-head hp kn an np hdp hdy brx brz
+    [union
+      [translate 20.0 31.5 9.0 [ellipsoid 7.0 3.5 7.5 0.0 0.0 0.0]]
+      [translate 20.0 -31.5 9.0 [ellipsoid 7.0 3.5 7.5 0.0 0.0 0.0]]]]]]
+
+[let eyes-light [fn [hp kn an np hdp hdy brx brz]
+  [in-head hp kn an np hdp hdy brx brz
+    [union
+      [translate 23.0 34.5 12.0 [ellipsoid 2.6 1.6 2.6 0.0 0.0 0.0]]
+      [translate 23.0 -34.5 12.0 [ellipsoid 2.6 1.6 2.6 0.0 0.0 0.0]]]]]]
+
+; ---- bill: gentle downward tapered arc of capsules (local head frame) ----
+[let bill-px [fn [t]
+  [let a [* [+ -25.0 [* -10.0 t]] DEG2RAD]]
+  [+ [* HEAD_R 0.9] [* BILL_LEN t [cos a]]]]]
+
+[let bill-pz [fn [t]
+  [let a [* [+ -25.0 [* -10.0 t]] DEG2RAD]]
+  [+ -4.0 [* BILL_LEN t [sin a]]]]]
+
+[let bill-pr [fn [i]
+  [let k [/ [* 1.0 i] 10.0]]
+  [* BILL_R [- 1.0 [* 0.55 k]]]]]
+
+[let bill-seg [fn [i]
+  [let t0 [/ [* 1.0 i] 10.0]]
+  [let t1 [/ [* 1.0 [+ i 1.0]] 10.0]]
+  [let r [bill-pr i]]
+  [capsule [bill-px t0] 0.0 [bill-pz t0] [bill-px t1] 0.0 [bill-pz t1] r]]]
+
+[let bill-0 [fn [] [bill-seg 0]]]
+[let bill-1 [fn [] [bill-seg 1]]]
+[let bill-2 [fn [] [bill-seg 2]]]
+[let bill-3 [fn [] [bill-seg 3]]]
+[let bill-4 [fn [] [bill-seg 4]]]
+[let bill-5 [fn [] [bill-seg 5]]]
+[let bill-6 [fn [] [bill-seg 6]]]
+[let bill-7 [fn [] [bill-seg 7]]]
+[let bill-8 [fn [] [bill-seg 8]]]
+[let bill-9 [fn [] [bill-seg 9]]]
+
+[let bill-off-body
+  [union [bill-0] [union [bill-1] [union [bill-2] [union [bill-3] [union [bill-4] [union [bill-5] [union [bill-6] [union [bill-7] [bill-8]]]]]]]]]]
+
+[let bill-far-body
+  [union [bill-0] [union [bill-1] [union [bill-2] [union [bill-3] [bill-4]]]]]]
+
+[let bill-mid-body
+  [union [bill-5] [union [bill-6] [bill-7]]]]
+
+[let bill-tip-body
+  [union [bill-8] [bill-9]]]
+
+; ---- charging dish (world frame; zmin = -2 mm at the sole) ----
+[let dish-solid [translate 0.0 0.0 -10.0 [cylinder 125.0 8.0]]]
+[let dish-lip [translate 0.0 0.0 -10.0 [annulus 118.0 128.0 12.0]]]
+
+; ---- scene builders ----
+[let leg-entries [fn [sy tag hp kn an sleeves]
+  #[
+    [root-named [leg-yaw sy hp kn an] "warm_black_hi" [str tag "-yaw"]]
+    [root-named [leg-roll sy hp kn an] "warm_black_hi" [str tag "-roll"]]
+    [root-named [leg-hip sy hp kn an] [if sleeves "warm_paper" "warm_black"] [str tag "-hip"]]
+    [root-named [leg-thigh sy hp kn an] [if sleeves "warm_paper" "warm_black"] [str tag "-thigh"]]
+    [root-named [leg-knee sy hp kn an] [if sleeves "warm_paper" "warm_black_hi"] [str tag "-knee"]]
+    [root-named [leg-shank sy hp kn an sleeves] [if sleeves "warm_paper" "warm_black_hi"] [str tag "-shank"]]
+    [root-named [leg-ankle sy hp kn an] "warm_black_hi" [str tag "-ankle"]]
+    [root-named [leg-foot sy hp kn an] "warm_paper" [str tag "-foot"]]
+  ]]]
+
+[let body-entries [fn [hp kn an brx brz]
+  #[
+    [root-named [egg-cap hp kn an brx brz] "warm_paper" "egg-cap"]
+    [root-named [egg-belly hp kn an brx brz] "warm_black" "egg-belly"]
+  ]]]
+
+[let head-entries [fn [hp kn an np hdp hdy brx brz]
+  #[
+    [root-named [head-solid hp kn an np hdp hdy brx brz] "warm_paper" "head"]
+    [root-named [eyes-dark hp kn an np hdp hdy brx brz] "eye" "eyes-dark"]
+    [root-named [eyes-light hp kn an np hdp hdy brx brz] "warm_paper" "eyes-light"]
+  ]]]
+
+[let bill-entries [fn [hp kn an np hdp hdy brx brz smoke lit]
+  [if lit
+    #[
+      [root-named [in-head hp kn an np hdp hdy brx brz bill-far-body] "glow_far" "bill-far"]
+      [root-named [in-head hp kn an np hdp hdy brx brz bill-mid-body] "glow_mid" "bill-mid"]
+      [root-named [in-head hp kn an np hdp hdy brx brz bill-tip-body] "glow_tip" "bill-tip"]
+    ]
+    #[
+      [root-named [in-head hp kn an np hdp hdy brx brz bill-off-body] [if smoke "smoked_bill" "bill"] "bill-off"]
+      [root-named [in-head hp kn an np hdp hdy brx brz [bill-9]] "orange" "bill-tip"]
+    ]]]]
+
+[let dish-entries [fn [on]
+  [if on
+    #[
+      [root-named dish-solid "dish" "dish"]
+      [root-named dish-lip "dish_lip" "dish-lip"]
+    ]
+    #[]]]]
+
+[let scene [fn [hp kn an np hdp hdy brx brz sleeves dish-on smoke lit]
+  [let l [leg-entries  1.0 "l" hp kn an sleeves]]
+  [let r [leg-entries -1.0 "r" hp kn an sleeves]]
+  [let body [body-entries hp kn an brx brz]]
+  [let head [head-entries hp kn an np hdp hdy brx brz]]
+  [let bill [bill-entries hp kn an np hdp hdy brx brz smoke lit]]
+  [let dishv [dish-entries dish-on]]
+  [concat materials
+    [concat l
+      [concat r
+        [concat body
+          [concat head
+            [concat bill dishv]]]]]]]]
+
+; Convenience: standing pose, today's look.
+[let scene-stand [fn []
+  [scene 25.0 -50.0 25.0 0.0 0.0 0.0 BODY_RX BODY_RZ false false false false]]]
+
+[let scene-concepts [fn [which]
+  [if [= which 0]
+    [scene 25.0 -50.0 25.0 0.0 0.0 0.0 BODY_RX BODY_RZ false false false false]
+    [if [= which 1]
+      [scene 25.0 -50.0 25.0 0.0 0.0 0.0 BODY_RX BODY_RZ true false false false]
+      [if [= which 2]
+        [scene 25.0 -50.0 25.0 0.0 0.0 0.0 BODY_RX BODY_RZ true false true true]
+        [if [= which 3]
+          [scene 50.0 -100.0 50.0 25.0 20.0 0.0 BODY_RX BODY_RZ true true false false]
+          [if [= which 4]
+            [scene 25.0 -50.0 25.0 0.0 0.0 0.0 120.0 78.0 true false false false]
+            [scene 25.0 -50.0 25.0 0.0 0.0 0.0 120.0 78.0 true true true true]]]]]]]]
