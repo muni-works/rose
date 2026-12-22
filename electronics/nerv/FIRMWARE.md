@@ -561,7 +561,10 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   | from 85 °C (head battery above it, skul: motor case at most 75 °C) | holds only: the target angle stays still | half speed below 81 °C |
   | from 90 °C | limp, warning on the panel | holds only below 81 °C |
 
-  - **Open, asked of audit: a touch limit.** The neck is thin metal right around the motor and people touch it (gryp). At 80 °C inside, the outside may be too hot to touch. The steps may have to be lower.
+  - **Touch limit for the outside of the neck** (audit 2026-12-22, CENELEC Guide 29, table A.1, bare metal; paint doesn't raise it): **at most 48 °C in normal use and 51 °C in any single fault,** in the warmest room allowed. No higher value for brief contact, because people hold the head by its neck.
+    - *Next to people:* applies fully, and the program can't be the only protection. On the desk the hardware power limit is the second one, so it has to stay under 51 °C at that limit too.
+    - *First robot in the support:* the steps above may stay for now, because nobody is within reach while the motors are on. **Before anyone touches the neck: outside at 48 °C or below, measured.**
+    - *gryp measures* inside and outside at the full power limit and for 30 minutes after switching off. If heat from elsewhere is enough by itself, the steps don't help and shape or cooling has to change.
   - Held for ever at 0.45 N·m the winding gets only about 20 K warmer by hand, and nothing pulls on this motor while the robot stands upright. So these steps are mainly for heat from outside. The former steps with 0.4 N·m, giving way, the centring budget and the cold start rule are out.
   - Reading missing or not plausible (outside -20 to 120 °C, or a jump of more than 10 °C) five times in a row: holds only at once, limp after 1 s.
   - **After any restart of nerv or the motor:** before every enable write `limit_torque`, `limit_spd` and the CAN timeout and read them back; no match, no enable. The first reading counts at once: from 90 °C no enable, no reading counts as hot.
@@ -1240,6 +1243,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 - [ ] Near 0 both ways: `Q1` is shorted. **"Open" both ways: `Q1` or a joint is broken.** Either way: no power, board out.
 - [ ] **Neck turn motor unplugged,** until its slip clutch and end stops are fitted and tested (audit 2026-12-22). Not enabling it isn't enough.
 - [ ] Both brake plugs back in, before the pack.
+- [ ] **After the test, before anyone touches the neck:** outside of the neck measured, 48 °C or below (audit 2026-12-22). Written down: ____ °C
 - [ ] **The person with the stop button watches the legs the whole time and presses at the first leg that gives way, sticks or shakes** (audit 2026-12-22). nerv doesn't notice a leg motor that still answers but is limp or jammed. Nobody else notices it either. This line belongs in every written procedure for a powered run.
 
 *The voltage ranges are proposed and still have to be checked on a good board.* **nerv's own start test is a requirement** (coordinator), in before free walking (audit). Its limit has to follow from the smallest current at that moment, because the diode's drop depends on it.

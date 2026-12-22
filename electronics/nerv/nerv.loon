@@ -95,7 +95,8 @@
 ;; OPEN 1: multisim run, one gate clamp's TVS shorted. It stays hidden, because its diode blocks. The pad can then not go below about -0.7 V.
 ;; OPEN 2: multisim run, a gate line broken well before the short, with the clamps fitted.
 ;; RESULTS (multisim a9193547, its own model): OPEN 1 passes. OPEN 2 FAILS hot with the 1 M (share 2.0); 47k gives 0.54, but HS_SRC still reaches -28 V (limit -27).
-;;   47k also needs the floating supply (0.51 mA for two, U2 guarantees 0.08). Not drawn before the run with the new PNP, 100 ohm, 10 ohm and 47k. See VALUES.md.
+;;   47k IS OUT (audit 2026-12-22), 1 M and the 50 uA stay. Instead, both NOT DRAWN: each line to a cell doubled (two traces, two joints), and the readback reports an empty gate
+;;   within 100 ms while armed. May be drawn, NOT DRAWN: 2SAR552P5 with two 200 ohm in parallel at the base and 10 ohm in the collector. See VALUES.md.
 ;; OPEN 3: load on U2's gate supply when hot, see at D173 and D183. NO ROUTING before all three are closed.
 ;; Rev A3: RSNS 1 mR (WSK25121L000FEA; the 0.5 mR WSK25120L500FEA has no stock; Cam OK 2026-12-22).
 ;; IOC 32 A: RIWRN = 11.9 x RSET / (RSNS x IOC) = 37.2k -> 37.4k (31.8 A; was 75k at 0.5 mR; VOS_SET OPEN, as v0.3).
