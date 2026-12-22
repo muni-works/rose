@@ -203,11 +203,11 @@ Drawn, not tested. Numbers from `neck_mini_ring.mjs`, strengths are typical valu
 - The wires from the chuk to the lower board need about 20 mm of slack for the tipping. Not drawn either.
 
 ## Taking the head off for a battery swap
-A plan, nothing drawn. Without tools.
+A plan. Only the latch and its lever are drawn (`mini_lock.loon`). Without tools. hart's list (`battery/README.md`, rose#36) puts switching the head off before step 1, and says: don't touch the contacts under the head. **They're flat pads that a finger can reach,** and with one broken part in the head 11 to 12 V from the battery could be on them (nogn, calculated).
 1. **Robot sits, arms hanging, motors off, power off at the switch.** Wait 10 seconds.
 2. **Turn the head by hand to the neck motor's hard stop,** just past 57°. From there the stop carries the turn into the chuk, so nothing has to be locked or held.
 3. **Press the latch with one hand and start turning with the other.** After about 3° the button can be let go, because the lever's tooth then slides on the smooth wall. Turn the rest, up to 45°, with both hands. In the lock it takes about 1 N·m, 1.8 with the springs at their strongest, 3 if the faces run dry (`neck_leaf.mjs`). **Limit: 2.5 N·m,** more is too much for flat hands on the shell (skul). So the faces need grease or a coating. The stop doesn't exist yet, see below.
-   - The button sits in a deep hole in the chest's back, at about torso z 245, and pushes a rod about 20 mm long (rose). The rod turns a small lever on the chuk's wall, whose tooth leaves a notch in the head's half. About 3 mm and 10 N. The lever also opens SEAT as soon as its tooth leaves the notch, so a jammed or pressed button switches the neck off at once (planned with rose).
+   - The button sits in a deep hole in the chest's back, at about torso z 245, and pushes a rod about 20 mm long (rose). The rod turns a small lever on the chuk's wall, whose tooth leaves a notch in the head's half. 1.9 mm and 10 N at the rod. The lever also has to open SEAT once the tooth is 1.0 mm out, when it still holds, so a jammed or pressed button switches the neck off at once (planned with rose).
 4. **Lift it straight up** with both hands behind the ear holes (skul), about 1.7 kg. Not by the base halves.
 5. Turn it over, take off the base halves, swap.
 
@@ -216,13 +216,30 @@ A plan, nothing drawn. Without tools.
   - Normally the lever's tooth holds the lock against that.
   - With the button stuck, SEAT is open and the motors have no power.
   - If that fails too, SEAT opens a second time once the lock has turned a few degrees. The head's swing is then too weak to turn it the rest: about 0.2 J at 6 rad/s against 0.7 J of friction over 40° (estimate).
-  - **To check once the mini's lock is drawn:** SEAT really opens long before the claws let go. On the pro it's 5.4° of 45.
-- **Hard stop: built for 30 N·m** (coordinator), about 1.8 kN on a lug at r 17. That's a safety factor of 2 on the 15 N·m it may see if the motor's speed limit fails and nerv cuts the power. With the speed limit working it's 3 to 4 N·m. Not drawn yet.
-  - **It can't stop the head at the motor's top speed:** 430 rpm ±10 %, up to 50 rad/s ([EL05 manual 260713](https://github.com/RobStride/Product_Information), page 10). That would take about 90 to 250 N·m. So speed and torque have to be limited dependably. The bench test measures the real top speed.
+  - **Still open:** the mini's SEAT pads aren't drawn, so this second opening doesn't count yet. On the pro it's 5.4° of 45.
+- **Latch and lever, drawn:** `neck_mini_lock.mjs` moves them through 13 positions without a clash (0.1 mm grid), and in four more it checks that the tooth really blocks: 1° either way at rest, and still when it's 1.0 and 1.6 mm out. It lets go at about 1.8, the lever stops at 2.4.
+  - Steel tooth, 6 × 3.5 mm, slides straight out in a solid block between two claws. It goes into the round wall of the head's half, not into a lug, where no lug ever passes. So the wall is smooth for the whole 45°, and the block takes the load instead of the lever.
+  - At 15 N·m on the latch the tooth sees about 670 N and 83 MPa, the notch wall 96 MPa. At 30 N·m twice that.
+  - **It doesn't open by itself in a knock** below about 360 g from the front and 510 g from behind (by hand; tooth 1.7 g, rod 5 g, 10 N at the rod). The lever's own weight isn't counted, it's nearly balanced on its pin.
+  - **Not drawn:** the spring, the SEAT switch, the lever's stop, and the bevel on the head's half that pushes the tooth aside when the head goes on.
+- **Hard stop: it gives way instead of being stiff** (proposal, replaces the 30 N·m stop; not drawn). nerv's objection: a stop that only survives while nerv's firmware works isn't enough. At 1.0 N·m the motor can put at most about 1.8 J into the head over the full 114°, at any speed. **A stop that yields at 15 N·m over 9.5° takes 2.5 J.** After that it's bent and has to be replaced.
+
+| what fails | energy at the stop | covered |
+|---|---|---|
+| nerv hangs | motor keeps its own limits, far below 1.8 J | yes |
+| nerv hangs and the motor ignores its speed limit | 1.8 J | yes |
+| motor ignores torque and speed limit (6 N·m), nerv cuts port 6 above 4 rad/s within 12 ms | 1.9 J, plus 0.15 from 100 uF | yes, just |
+| the same within 22 ms | 3.5 J | **no** |
+| motor ignores both and nerv hangs | up to 6.5 J | **no,** then the coil's tear wires have to cut the power, see below |
+
+  - **The coil has to allow 67° each way.** By the formula in `mini_ring.loon` it just does, at 68° it no longer fits its shape. Not checked for clashes. The same goes for head and chest at 67°.
+  - **Not checked:** what 15 N·m of twist does to the tilt motor's bearing, the bracket and the anti-turn pins.
+  - **The motor's top speed:** 430 rpm ±10 %, up to 50 rad/s ([EL05 manual 260713](https://github.com/RobStride/Product_Information), page 10). A stiff stop would see about 90 to 250 N·m there. The bench test measures the real top speed.
   - **The motor's own speed limit works in one mode only:** `limit_spd` (0x7017) in position mode CSP, `run_mode` (0x7005) = 5 (page 48). In operation control mode, the default after every power-on, the manual names no speed limit.
-  - **Proposal:** CSP mode, `limit_spd` 3 rad/s, `limit_torque` (0x700B) 1.0 N·m. nerv writes both and reads them back before every enable. Soft stop in firmware at 50°. A rubber pad on the hard stop if there's room; it isn't counted.
+  - **Proposal:** CSP mode, `limit_spd` 3 rad/s, `limit_torque` (0x700B) 1.0 N·m. nerv writes both and reads them back before every enable. Soft stop in firmware at 50°. A rubber pad on the hard stop if there's room; it isn't counted. nerv agrees to CSP (calculated, not measured).
+  - **To test:** the manual writes `limit_spd` only after the enable (4.3.4), nerv wants it before. Does the motor accept that, does the value survive the enable, and does the 100 ms CAN timeout (`0x7028` = 2000, off by default) work in CSP?
   - **What the head needs: about 0.4 N·m** (estimate): 0.14 for a turn of 57° in half a second, 0.14 when the body leans 45° sideways, 0.1 for coil and bearings.
-  - **nerv cuts port 6 above 4 rad/s.** With 1.0 N·m that may take 20 ms in all, until the power is really off. With 6 N·m it would be 1 to 2 ms, so **a failed torque limit together with a failed speed limit isn't covered.** nerv is asked, also for the capacitors behind its switch (100 uF assumed).
+  - **nerv's cut above 4 rad/s:** about 12 ms in all if nerv asks the motor every 5 ms (calculated; bus load still to be checked), 22 ms at nerv's normal 10 ms. The motor answers every write with its speed (type 2 frame). 2.2 uF behind nerv's switch, the motors' own capacitors unknown.
   - **The head's inertia:** 0.0014 to 0.0021 kg m² (skul, calculated from parts, balance point 13 to 14 mm behind the axis). The motor's rotor comes on top, 0.0005 to 0.002 seen through the gears (a guess, the maker gives none). Counted here from 0.0019 to 0.0052, the upper end with skul's margin of 1.5 on the head.
 - **If the stop breaks, the coil tears.** Then SEAT has to cut both supplies there too. **As planned so far it doesn't in every case:** the coil's strips are separate, so one with 48 V could tear while SEAT stays whole.
   - **New rule:** SEAT1 runs along both edges of the strip with the head's 48 V, SEAT2 along both edges of the one with the turn motor's 48 V, each with GND between. Each SEAT wire passes three times: up, down, and up again to the plug. By width it fits into 4.6 mm, leaving about 2.8 mm for the 48 V. Not drawn, so **not covered yet.**
