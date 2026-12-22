@@ -19,6 +19,7 @@ All three motors:
 |---|---|
 | RS06 | what the unclear "3 +-0.1" on the maker's drawing spans |
 | RS02 | play and tilt at the output, with a sideways load. In the waist this bearing carries the whole upper body, up to 72 N.m of tilt |
+| RS02 | **side load from the J1 end stop,** as the last test on that motor: 770 N sideways on the output, 15 mm in front of the front face, 20 times. Before and after: play, and torque to turn it by hand. RobStride gives no limit for it |
 
 ## 2. Under power, normal voltage
 1. **RS06 holding torque near standstill,** bolted to a plate the size of the real one, with temperature over time. The hip yaw needs 7.3 to 7.7 N.m on average, and the maker gives 8 for a stalled motor.
