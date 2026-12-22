@@ -2,6 +2,8 @@
 
 2026-12-22, by hart. **Do not order, do not build. Nothing is routed, simulated or measured.** It only answers whether the parts have room, before rose builds a chest around it.
 
+**Out of date since the evening of 2026-12-22:** the 33 A stop, the heartbeat, the 3.3 V watch and the storage change add 59 parts to the drawing. One of them, `C103`, is 5 mm high and doesn't fit under the 4.1 mm of the front. It has to be placed again; the figures below are without them.
+
 **Result: they do.** All 358 parts of the mini's version fit on 80 × 74 mm with parts on both sides. Front 61 % full, back 27 %. KiCad 10.0.9 finds no overlapping parts, no shorts, and no pads of two parts closer than 0.5 mm where the 48 V rule asks for it. **Third version, same day** (cells' plus lead moved, turn-off transistors at the gates). The second one had soldered leads instead of the M5 lugs, which are too tall, and three spots corrected by hand.
 
 **Mistake in the first version, corrected here:** all four transistors were turned the wrong way, their source leads facing away from the bars. **The "short current path" reported with it was wrong, don't use it.** Now the sources sit at their bars and the drains face each other in the middle.
@@ -54,7 +56,17 @@ That leaves about 4 mm for the plate against hot gas, insulation and the heat pa
 - **Both cell leads come down through the plate and through the gas space below the cells,** about 15 mm. **Each in its own tube: steel with an insulating lining, or ceramic, tight at the plate.** A silicone or glass sleeve alone isn't enough (rose). The gas test has to show that plus and minus don't short.
   - minus at the robot's left, 6 mm from the board's side edge and 14 mm from its front edge: a free gap there (rose);
   - plus at the robot's right, 6 mm from the side edge and **28 mm from the front edge,** moved there because a cell stands at the old place.
-- **How the cells stand (proposal to rose):** four rows of three, staggered. The cell is up to 21.55 mm thick; with sleeve and a little room for swelling I plan **22.0 mm from centre to centre at the least.** Spread over the spare width, 23.6 mm within a row and 18.6 mm from row to row, the block is 81 × 77.6 mm. With 0.5 mm of insulation on each wall and 1 mm of tolerance: **80 mm of depth inside, 83 outside,** 3 more than today. No barrier between the cells is counted in. If the gas test asks for one, it gets bigger.
+- **How the cells stand (proposal to rose):** four rows of three, staggered. The cell is up to 21.55 mm thick; with sleeve and a little room for swelling I plan **22.0 mm from centre to centre at the least.** Spread over the spare width, 23.6 mm within a row and 18.6 mm from row to row, the block is 81 × 77.6 mm. With 0.5 mm of insulation on each wall and 1 mm of tolerance: **80 mm of depth inside, 83 outside,** 3 more than today. **Decided by rose's drawing:** whether 86 × 83 mm outside stays inside the chest Cam picked (E).
+- **What a barrier between the cells would cost (by hand, asked by the Coordinator):**
+
+  | | gap | centre to centre | inside, width × depth | outside |
+  |---|---|---|---|---|
+  | without | about 0.5 mm | 22.0 mm | 83 × 80 mm | 86 × 83 mm |
+  | thin | 2.5 mm | 24.0 mm | 84.5 × 86.5 mm | 87.5 × 89.5 mm |
+  | **with, to plan with** | 5 mm | 27.0 mm | 92 × 94.5 mm | **95 × 97.5 mm** |
+
+  5 mm because the published tests used that gap (`battery/HOT_GAS.md`), and even there no barrier surely stopped it. The lead points have to be checked again then.
+- **The board sits at the front, 1.5 mm from the front wall (rose).** Then both leads are free: plus has 5.3 mm to the nearest cells, minus 4.9 mm. Tubes 8 mm outside. If the board moves back by 3 mm, minus has only 2 mm.
 - **Height 122 instead of 124 mm (rose):** about 16 mm of gas space per end instead of 17. Over an 82 mm wide opening that's 13 cm² instead of 14, so about 13 % more pressure. That stays inside the case's margin. The worst case in `battery/HOT_GAS.md`, 27 cm², isn't met with either. The gas test decides.
 - **Button, lights and debug plug behind a tight cover** in the back of the case, reached with the pack pulled out or the skin off.
 

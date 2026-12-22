@@ -62,7 +62,7 @@ RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/
 | cell OV | 4.20 V → CHG off (after a regen warning, §5) | lv: 4.30 V → BQ7718 blows the 3-term fuse. hv: 4.30 V, 2 s → BQ77216 latches both FET banks off; the robot loses power |
 | cell UV | 3.0 V at rest → DSG off after a warning (hv: §5a), by hart's own firmware (nerv has none yet, so nothing else holds this limit); AFE opens at 2.53 V without firmware; 2.5 V → ship mode | — |
 | charge OC | 25 A pro / 50 A max for 1 s | MIDI fuse |
-| discharge OC | 28 A / 5 s (really 27.0–29.0 A, 4.9–6.1 s); pro 68 A / 0.4 s, 80 A / 100 ms; max 104 A / 0.4 s, 120 A / 100 ms. hv also has an own stop at an average of 38 to 45 A over about 3 s, without AFE or processor. **The robot loses power and may fall** | MIDI fuse |
+| discharge OC | 28 A / 5 s (really 27.0–29.0 A, 4.9–6.1 s); pro 68 A / 0.4 s, 80 A / 100 ms; max 104 A / 0.4 s, 120 A / 100 ms. hv also has an own stop at an average of 33 A ± 2 over about 3 s, without AFE or processor (drawn, not simulated). **The robot loses power and may fall** | MIDI fuse |
 | short | AFE SCD under 200 µs | MIDI fuse |
 | temp, charge | under 0 °C: limit to C/10 (P50B allows −20 °C); under −10 °C: CHG off; over 45 °C: CHG off | — |
 | temp, discharge | hv: `sit_now` at 48 °C, DSG off at 50 °C in the hottest cell (§5a); lv: 57 °C | — |
@@ -112,7 +112,7 @@ The pack never surprises the bus.
 - **During the first 20 s of it the pack allows, as running averages, 19 A over any 10 s, 23 A over any 4 s, 26 A over 0.3 s and 28 A over 0.2 s** (19 and 28 asked for by rose; no more than 630 W over 10 s and 900 W over 0.2 s). After that 15 A over any 10 s. **With an aged pack at 48 °C and 18 A for all 20 s, by hand: 50 °C at the end (52 with one bad cell), and 36.9 V at nerv now, 34.5 V with set B.** rose's simulated worst case: 14.4 A while the arms come down, then 15.3 A while sitting, 24.5 A for 0.2 s if both arms jam. Only then the limit goes to 0 and the FETs open. If the robot reports that it sits, sooner.
 - **For overload no warning can be long enough to sit.** The answer to it is less current, within 3 s.
 
-**No warning possible, off at once:** short circuit; 59 to 77 A for 0.4 s; 71 to 89 A for 0.1 s; a cell under 2.53 V for 0.25 s; a cell over 4.30 V for 2 s; the pack's 5 V or, later, 3.3 V gone; an average of 38 to 45 A over 3 s (so at most 1 s above 38 A); the pack pulled out; a fuse; any broken part in series. **So the robot has to survive a sudden loss of power anyway.**
+**No warning possible, off at once:** short circuit; 59 to 77 A for 0.4 s; 71 to 89 A for 0.1 s; a cell under 2.53 V for 0.25 s; a cell over 4.30 V for 2 s; the pack's 5 V or 3.3 V gone; an average of 33 A ± 2 over 3 s (how long that leaves: table in "Open before the robot walks freely"); the pack pulled out; a fuse; any broken part in series. **So the robot has to survive a sudden loss of power anyway.**
 
 **Drawing**
 - **26 A for as long as it likes, at most 4 s above it, at most 1 s above 38 A, never more than 55 A.** Less when empty, old or cold.
@@ -188,7 +188,7 @@ The pack never surprises the bus.
 
 **Open before the robot walks freely (Coordinator, 2026-12-22): the whole robot off instead of one limb**
 - Accepted only while it hangs from its overhead support. nerv opens a limb's port before the pack's earliest trip where it can.
-- **How long the pack holds at the least with the planned 35 A stop,** by hand:
+- **How long the pack holds at the least with the 33 A ± 2 stop (drawn, not simulated),** by hand:
 
   | total | from 11 A before, walking | from 18 A | from 26 A |
   |---|---|---|---|
@@ -204,6 +204,8 @@ The pack never surprises the bus.
   - from about 39 A in all the pack or nerv's input breaker (0.44 s at the least, from about 30 to 34 A behind it) can go first;
   - several limbs together, each under 15 A: no port opens at any total. Only the firmware's torque limits help;
   - nerv's ports can't get faster, a stumble of 0.3 s has to pass.
+- **The pack's 5 V gap isn't passed yet:** when its 5 V dies, a short in the next tenth of a millisecond is only covered up to about 0.6 A of load on that 5 V. Highest by hand 0.46 A. Open until multisim has run the real highest load and the bench has measured it.
+- **Braking current while the pack's processor hangs:** more than 2 A on average over 3 s into the pack looks like charging, and the pack then cuts after 1.4 to 2.9 s instead of 20. rose to say whether a sit can do that.
 - **Two stumbles of 55 A within 3 s, starting from 26 A, trip the pack.** rose: **stumble guessed, frequency unknown, needs the walking simulation and tests in the support.** Getting up and sitting stay at 22 A or less in all of rose's runs.
 - **The arms' torque limits have to go down before anything moves.** nerv writes the low limits before every enable and reads them back: **no match, no start.** **They stay low all the time (Coordinator), for the support, sitting and first tests.** For lifting later lymb has to show what the arm still carries, and nerv may only raise them by a deliberate, checked step, never while a warning is on.
 

@@ -191,7 +191,16 @@
 [rfp "R143" "1.0 1% 1W" R2512 "CUT_OUT" "+5V"]
 [map [fn [n] [cfp n "22u 25V X5R CL31A226KAHNNN" C1206 "+5V" "B_NEG"]] #["C95" "C96" "C97" "C101"]]
 ;; Feedback lost: U7 would push +5V_RAW up without a short. Above about 7.5 V D41 turns Q37 on, which switches U7 off.
-[rfp "R144" "1M" R0805 "BUCK_VIN" "BUCK_EN"]
+[rfp "R144" "1M" R0805 "BUCK_ENS" "BUCK_EN"]
+;; Storage: U7 only runs while the AFE is awake. Its 1.8 V turns Q50 on, that Q49. The AFE wakes from the cells alone (button, charger), without any 5 V.
+;; Takes about 2 uA from REG18, which TI means for internal use only.
+[part "Q49" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (switches U7 on)" "Package_TO_SOT_SMD:SOT-23" #["1" "BUCK_PB" "2" "BUCK_VIN" "3" "BUCK_ENS"]]
+[r "R191" "470k" "BUCK_VIN" "BUCK_PB"]
+[rfp "R192" "4.7M" R0805 "BUCK_PB" "BUCK_PD"]
+[part "Q50" "Transistor_BJT:Q_NPN_BEC" "MMBT5551 160V NPN (AFE awake)" "Package_TO_SOT_SMD:SOT-23" #["1" "BUCK_ONB" "2" "B_NEG" "3" "BUCK_PD"]]
+[r "R193" "470k" "AFE_REG18" "BUCK_ONB"]
+[r "R194" "1M" "BUCK_ONB" "B_NEG"]
+[rfp "R195" "470k" R0603 "BUCK_EN" "B_NEG"]
 [part "D41" "Device:D_Zener" "6.8V BZT52C6V8S (+5V_RAW too high)" "Diode_SMD:D_SOD-323" #["1" "+5V_RAW" "2" "RAW_HI"]]
 [r "R145" "1k" "RAW_HI" "BUCK_OFF_B"]
 [r "R146" "10k" "BUCK_OFF_B" "B_NEG"]
@@ -451,7 +460,22 @@
 ;; It sets the latch every time the cells are joined, before the 5 V is up. FIRMWARE: outputs off and read back first, then TRIP_RST; and leave
 ;; the latch clear before shutdown, because set it draws 90 uA.
 ;; R147 / R148 take 19 uA for good. Q40's gate gets 5.3 V at 30 V, 14.5 V at the 82.4 V clamp (20 V allowed).
-[rfp "R147" "2.2M" R0805 "B_FUSED" "SUP_G"]
+;; R147 only has a supply while an AFE gate output really stands above its source (Q46 on the charge gates, Q34 on the discharge gates): a stored pack has
+;; neither, so losing the 5 V then sets nothing and costs nothing. Q48 is on all the time the FETs are, so Q40 is as fast as before. D52 keeps Q48 on
+;; once Q40 is on; without it the charge gates would come up again and again. C113 keeps Q48 off when the cells are joined.
+[part "Q46" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (charge gates driven)" SOT23 #["1" "CSN_G" "2" "CHG_GB" "3" "CSN_D"]]
+[r "R186" "10k" "B_FUSED" "CSN_G"]
+[part "D50" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "CSN_D" "1" "SNS_D"]]
+[part "D51" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "GSN_D" "1" "SNS_D"]]
+[rfp "R187" "10M" R0805 "SNS_D" "SNS_G"]
+[rfp "R188" "1.8M" R0603 "SNS_G" "B_NEG"]
+[part "Q47" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (gates driven)" SOT23 #["1" "SNS_G" "2" "B_NEG" "3" "SNS_K"]]
+[part "D52" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "SNS_K" "1" "SUP_N"]]
+[rfp "R190" "2.2M" R0805 "SNS_PB" "SNS_K"]
+[r "R189" "470k" "B_FUSED" "SNS_PB"]
+[c "C113" "10n 50V" "B_FUSED" "SNS_PB"]
+[part "Q48" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (feeds R147)" SOT23 #["1" "SNS_PB" "2" "B_FUSED" "3" "SUP_S"]]
+[rfp "R147" "2.2M" R0805 "SUP_S" "SUP_G"]
 [rfp "R148" "470k" R0603 "SUP_G" "B_NEG"]
 [part "Q39" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (5 V is there)" SOT23 #["1" "SUP_H" "2" "B_NEG" "3" "SUP_G"]]
 [r "R149" "330k" "+5V" "SUP_H"]
@@ -461,13 +485,20 @@
 [r "R160" "332k 0.1%" "+5V" "SUP_LOW"]
 [r "R161" "34.8k 0.1%" "SUP_LOW" "B_NEG"]
 [c "C102" "100n 16V" "+5V" "B_NEG"]
-;; Slow overload stop without the AFE or the processor (Coordinator, 2026-12-22): U10 gives out 10 mV per A, R164, R166 and C103 average it over 3 s, and U12's other
-;; comparator pulls SUP_H down above 38 to 44 A. The start-up test runs it with TRIP_T1_N (165 A): 0.6 to 1.2 s. Two resistors, so that one that shorts
-;; can't hang C103 on U10's output (500 pF allowed). C103: 10 % part, 50 MOhm x uF or more hot, or the stop moves over 45 A.
-;; LAYOUT: OVL_IN short, all four parts at pin 4, ground around it, no pack voltage beside it, not under the coating (audit).
-[r "R164" "150k 1%" "TRIP_OUT" "OVL_MID"]
-[r "R166" "150k 1%" "OVL_MID" "OVL_IN"]
-[cfp "C103" "10u 25V X7R 10% CL31B106KAHNNNE" C1206 "OVL_IN" "B_NEG"]
+;; Slow overload stop without the AFE or the processor (Coordinator, 2026-12-22): U10 gives out 10 mV per A, R164, R166 and C103 average it over 3 s, U13
+;; makes 1.21 times that, and U12's other comparator pulls SUP_H down above 33 A +- 2. NOT SIMULATED. A film capacitor and an op amp with 0.2 nA of input
+;; current, because the ceramic one's leakage moved the stop by up to 3 A when hot. The start-up test runs it with TRIP_T1_N (165 A): about 0.7 s. Two
+;; resistors, so that one that shorts can't hang C103 on U10's output (500 pF allowed).
+;; LAYOUT: OVL_AVG is ten times more sensitive to dirt than before: 1 GOhm from the pack to it moves the stop by 15 A. All four parts at U13 pin 3, a ring of
+;; OVL_FB (same voltage) around the net on both sides, no pack voltage beside it, not under the coating.
+[r "R164" "1.5M 1%" "TRIP_OUT" "OVL_MID"]
+[r "R166" "1.5M 1%" "OVL_MID" "OVL_AVG"]
+[cfp "C103" "1u 63V PPS film 10% WIMA SMDIC04100TB00K" "hart_bms_hv:WIMA_SMD-PPS_2824" "OVL_AVG" "B_NEG"]
+[part "U13" "Amplifier_Operational:OPA333xxDBV" "OPA333AIDBVR (overload stop)" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "OVL_IN" "2" "B_NEG" "3" "OVL_AVG" "4" "OVL_FB" "5" "+5V"]]
+[r "R167" "2.10k 0.1%" "OVL_IN" "OVL_FB"]
+[r "R168" "10.0k 0.1%" "OVL_FB" "B_NEG"]
+[c "C104" "100n 16V" "+5V" "B_NEG"]
 ;; Pin 6 sits beside +5V: with R165 a solder bridge there can't hold SUP_H up against U12, Q38 or the heartbeat (audit).
 [r "R165" "2.2k" "OVL_OUT" "SUP_H"]
 ;; Test of U12, all FETs off (audit): LOW_TEST high turns Q42 on, R162 moves the threshold to 5.6 to 5.8 V, and U12 has to set the latch at the normal 5 V.
@@ -493,6 +524,59 @@
 [r "R156" "4.7k" "SUP_TEST" "B_NEG"]
 [part "D45" "Device:D" "1N4148WS 75V 0.15A" D323 #["2" "SUP_TEST" "1" "SUP_TD"]]
 [r "R157" "10k" "SUP_TD" "SUP_OVB"]
+;; ---- Heartbeat (Coordinator, 2026-12-22): both FET banks off 20 to 24 s after the processor's last sign, 1.4 to 2.9 s while the pack charges. NOT SIMULATED.
+;; U14 ticks every 1.41 s, U15 counts the ticks, every edge on HEARTBEAT clears U15. At 16 Q43 pulls SUP_H down, and D47 holds the clock, so it stays there
+;; until the processor is back. 15 to 16 ticks x 1.41 s x 0.96 to 1.04 = 20.3 to 23.5 s, every tolerance added up (TI SNAS651A eq. 1 and p. 5).
+;; HCT, not HC: its inputs take 2.0 V as high, and the edges come from 3.3 V.
+;; U14's DONE hangs on its own WAKE, 12 us late. Without an answer it would put 0.32 s into each tick.
+[part "U14" "Timer:TPL5010" "TPL5010DDCR (heartbeat clock)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "+5V" "2" "B_NEG" "3" "HB_RX" "4" "HB_DONE" "5" "HB_WAKE"]]
+[r "R169" "6.04k 0.1%" "HB_RX" "HB_RX2"]
+[r "R170" "40.2 1%" "HB_RX2" "B_NEG"]
+[c "C105" "100n 16V" "+5V" "B_NEG"]
+[r "R171" "10k" "HB_WAKE" "HB_DONE"]
+[c "C106" "1n 50V C0G" "HB_DONE" "B_NEG"]
+[r "R172" "10k" "HB_WAKE" "HB_CLK"]
+[part "D47" "Device:D_Schottky" "BAT54HT1G (holds the count)" D323 #["2" "HB_OFF" "1" "HB_CLK"]]
+[part "U15" "4xxx:4040" "CD74HCT4040M96 (heartbeat counter)" "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm"
+  #["16" "+5V" "8" "B_NEG" "10" "HB_CLK" "11" "HB_CLR" "9" "HB_C1" "7" "HB_C2" "3" "HB_OFF"]]
+[c "C107" "100n 16V" "+5V" "B_NEG"]
+;; Two capacitors in series: a pin stuck high or low clears nothing, also with one of them shorted. D48 lets them recharge.
+;; FIRMWARE: turn HEARTBEAT over once in every pass of the main loop, after its checks. Never from a timer, PWM, PIO or DMA.
+[r "R173" "1k" "HEARTBEAT" "HB_A"]
+[c "C108" "10n 50V X7R" "HB_A" "HB_M"]
+[c "C109" "10n 50V X7R" "HB_M" "HB_CLR"]
+[r "R174" "100k" "HB_CLR" "B_NEG"]
+[part "D48" "Device:D_Schottky" "BAT54HT1G (heartbeat)" D323 #["2" "B_NEG" "1" "HB_CLR"]]
+[part "Q43" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (heartbeat gone: FETs off)" SOT23 #["1" "HB_OFF" "2" "B_NEG" "3" "SUP_H"]]
+;; Clock and counter are watched too: once a minute the firmware holds the heartbeat back until HB_SEEN goes high (1.5 s at most), then goes on, and it has
+;; to go low. Otherwise: sit down, pack off, no next start. At every start the full 20 to 24 s run, FETs off.
+[r "R176" "3.3k" "HB_C1" "HB_SEEN"]
+[r "R177" "4.7k" "HB_SEEN" "B_NEG"]
+;; While charging it's quicker: from count 2 on, if more than about 2 A flow INTO the pack, averaged over 3 s. Discharging, SH2_N stands above SH2_P and
+;; CHD_OUT is low. R178 / R179 shift by 1 mV, which is 2 A. The average keeps short braking current out of it.
+[r "R178" "2.0k 1%" "SH2_N" "CHD_IN"]
+[r "R179" "10M 1%" "+5V" "CHD_IN"]
+[r "R180" "332k 1%" "CHD_IN" "CHD_AVG"]
+[r "R181" "332k 1%" "SH2_P" "CHD_REF"]
+[cfp "C110" "10u 25V X7R 10% CL31B106KAHNNNE" C1206 "CHD_AVG" "B_NEG"]
+[part "U17" "Amplifier_Operational:OPA333xxDBV" "OPA333AIDBVR (charge direction)" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "CHD_OUT" "2" "B_NEG" "3" "CHD_REF" "4" "CHD_AVG" "5" "+5V"]]
+[c "C114" "100n 16V" "+5V" "B_NEG"]
+[r "R175" "100k" "HB_C2" "HB_CG"]
+[part "D49" "Device:D_Schottky" "BAT54HT1G (not charging)" D323 #["2" "HB_CG" "1" "CHD_OUT"]]
+[part "Q44" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (heartbeat gone, charging)" SOT23 #["1" "HB_CG" "2" "B_NEG" "3" "SUP_H"]]
+
+;; ---- 3.3 V watch: U10 and the processor hang on +3V3, U12 only sees the 5 V. U16 pulls SUP_H down at 2.90 to 3.00 V and lets go at 3.03 V at most; U9 gives 3.20 V
+;; or more, U10 needs 2.7. Test like U12's: V33_TEST high moves it above 3.7 V. Its second comparator is unused, input on ground.
+[r "R182" "64.9k 0.1%" "+3V3" "V33_LOW"]
+[r "R183" "10.0k 0.1%" "V33_LOW" "B_NEG"]
+[c "C111" "1n 50V C0G" "V33_LOW" "B_NEG"]
+[part "U16" "hart_bms:TPS3700" "TPS3700DDCR (3.3 V too low: FETs off)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "SUP_H" "2" "B_NEG" "3" "V33_LOW" "4" "B_NEG" "5" "+5V"]]
+[c "C112" "100n 16V" "+5V" "B_NEG"]
+[r "R184" "30k 1%" "V33_LOW" "V33_T"]
+[part "Q45" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (tests U16)" SOT23 #["1" "V33_TEST" "2" "B_NEG" "3" "V33_T"]]
+[r "R185" "4.7k" "V33_TEST" "B_NEG"]
+
 ;; +5V / 4 to the processor. Q41 cuts it off while the 3.3 V is off, so a stored pack doesn't feed the sleeping processor.
 [r "R158" "300k 1%" "+5V" "SUP_DIV"]
 [r "R159" "100k 1%" "SUP_DIV" "B_NEG"]
@@ -552,7 +636,7 @@
     "14" "TRIP_SENSE_N"   "15" "DSG_SENSE_N"
     "16" "TRIP_RST"       "17" "TRIP_T1_N"     "18" "TRIP_T2_N"
     "19" "TRIP_LOW"       "31" "CUT_TEST"      "32" "SUP_TEST"      "40" "SUP_ADC"
-    "27" "LOW_TEST"]]
+    "27" "LOW_TEST"       "28" "HEARTBEAT"     "29" "HB_SEEN"       "41" "V33_TEST"]]
 
 ;; RP2350A support: core regulator, decoupling, 12 MHz crystal, SWD
 ;; Core regulator from the RP2350 datasheet, 6.3.8 and figure 25: COUT 4.7 uF +-20 % (not more), CIN at least 4.7 uF left at 3.3 V, a second
@@ -701,8 +785,8 @@
   "SEC_V12" "SEC_VDD" "AFE_BAT" "AFE_BAT_D" "AFE_CP1" "AFE_CHG" "AFE_DSG" "AFE_PDSG" "AFE_LD" "AFE_PACK" "PDSG_G" "CHG_DRV" "CHG_GB" "CHG_OFF"
   "CHG_PD" "CHG_G1" "CHG_G2" "CHG_G3" "CHG_G4" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_PD" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "DSG_SW"
   "DSG_SWB" "DSG_SWG" "DSG_SWPD" "GSN_D" "GSN_G" "LAT_N" "LAT_PB" "LAT_PD" "LAT_HOLD" "TRIP_N" "TRIP_C" "TRIP_PB" "TRIP_PBD" "TRIP_PD"
-  "TRIP_HOLD" "TRIP_SWPD" "TRIP_RD" "SUP_N" "SUP_CPD" "LAT_G" "TRIP_H" "GSN_L" "SUP_G" "TRIP_RB" "TAP_7" "VC7" "SEC_V7"
-  "CAN_H" "CAN_L" "CAN_SPLIT" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "+5V_ISO" "BUCK_F" "BUCK_D" "BUCK_VIN" "BUCK_EN" "BUCK_SW" "BUCK_BST" "BUCK_RA" "S3_PIN" "S3_Q"]]
+  "TRIP_HOLD" "TRIP_SWPD" "TRIP_RD" "SUP_N" "SUP_CPD" "SUP_S" "CSN_G" "CSN_D" "SNS_D" "SNS_G" "SNS_K" "SNS_PB" "LAT_G" "TRIP_H" "GSN_L" "SUP_G" "TRIP_RB" "TAP_7" "VC7" "SEC_V7"
+  "CAN_H" "CAN_L" "CAN_SPLIT" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "+5V_ISO" "BUCK_F" "BUCK_D" "BUCK_VIN" "BUCK_EN" "BUCK_ENS" "BUCK_PB" "BUCK_PD" "BUCK_SW" "BUCK_BST" "BUCK_RA" "S3_PIN" "S3_Q"]]
 ;; Pad to pad in mm, for these classes. `tools/hand_copper.rs --rules` turns it into a KiCad rule. The class value alone only asks for 0.3.
 [let bare-pads 0.5]
 [let bare-pads-classes #["PACK" "HV"]]
@@ -747,6 +831,7 @@
   "TAP_7" "TAP_8" "TAP_9" "VREG_AVDD" "VREG_LX"
   "TRIP_VS" "TRIP_H" "TRIP_HOLD" "TRIP_PB" "TRIP_PBD" "TRIP_PD" "TRIP_N" "TRIP_C" "TRIP_SWPD" "TRIP_RB" "TRIP_RD" "GSN_G" "GSN_D"
   "AFE_DSG" "CHG_DRV" "CHG_GB" "CHG_OFF" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_SW" "DSG_SWB" "DSG_SWG"
+  "HB_OFF" "HB_CG" "HB_CLR" "HB_CLK" "CHD_OUT" "V33_TEST" "V33_T" "SUP_S" "CSN_G" "CSN_D" "SNS_D" "SNS_G" "SNS_K" "SNS_PB" "BUCK_ENS" "BUCK_PB" "BUCK_PD" "BUCK_ONB"
 ]]
 [map [fn [n] [EcadInClass n "KELVIN"]] #["SH2_P" "SH2_N" "SH3_P" "SH3_N" "AFE_SRP" "AFE_SRN" "TRIP_INP" "TRIP_INN"]]
 
@@ -778,8 +863,12 @@
   #["R91" "5 V buck's on-time"] #["R92" "5 V buck's output"] #["R93" "same"] #["R90" "buck's input spikes, fault current through F1"]
   #["R138" "5 V cut-off at 5.8 V"] #["R139" "same"] #["R143" "5 V peak while the cut-off opens"] #["R142" "cut-off's current limit"] #["C94" "cut-off's slow start"]
   #["R144" "5 V converter off when its feedback is lost"] #["R145" "same"] #["R146" "same"]
-  #["R147" "FETs off without 5 V"] #["R148" "same"] #["R149" "same: at which voltage"] #["R150" "same"] #["C98" "same: how long it stays off"] #["R160" "FETs off under 4.1 V on the 5 V"] #["R161" "same"] #["R162" "test of the 5 V monitor"] #["R164" "slow overload stop: averaging time"] #["R166" "same"] #["C103" "same"] #["R165" "same: solder bridge"] #["R151" "same, charge FETs"]
+  #["R147" "FETs off without 5 V"] #["R148" "same"] #["R149" "same: at which voltage"] #["R150" "same"] #["C98" "same: how long it stays off"] #["R160" "FETs off under 4.1 V on the 5 V"] #["R161" "same"] #["R162" "test of the 5 V monitor"] #["R164" "slow overload stop: averaging time"] #["R166" "same"] #["C103" "same"] #["R167" "same: level, 33 A"] #["R168" "same"] #["R165" "same: solder bridge"] #["R151" "same, charge FETs"]
   #["R152" "FETs off when the 5 V is too high"] #["R153" "same"] #["R154" "cut-off's start-up test finds R138 open"]
+  #["R169" "heartbeat: 1.41 s tick"] #["R170" "same"] #["C106" "same: no gap in the ticks"] #["C108" "heartbeat: a stuck pin clears nothing"] #["C109" "same"]
+  #["R178" "heartbeat while charging: from 2 A"] #["R179" "same"] #["R180" "same: averaging"] #["C110" "same"]
+  #["R182" "FETs off under 2.95 V on the 3.3 V"] #["R183" "same"] #["R184" "test of the 3.3 V watch"]
+  #["R187" "5 V watch armed while the gates are driven"] #["R188" "same"] #["R190" "same"] #["R189" "same"] #["C113" "same: not when the cells are joined"]
   #["R98" "current from S3 into the board"] #["R53" "S3 reads unplugged when open"]
 ]]
 
