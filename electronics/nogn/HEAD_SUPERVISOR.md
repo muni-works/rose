@@ -59,7 +59,7 @@
 3. Calculate, limit, send.
 4. Check: inputs fresh, last cycle at most 20 ms ago, bus took the last commands, result finite and within limits.
 5. All right: raise the counter once and send it to `U37`, and move the ESTOP toggle. Otherwise neither.
-6. **Send the message to nerv with "squatting" and "wants to get up or walk" (`0x012`), every 100 ms** (rose). The supervisor may fill in the wish, but the loop sends it and sets "squatting" 0.2 s before its own sit. If only the supervisor sent it, a sit after its death would go unannounced, and after 300 ms nerv would hold the arms still while they have to move out of the legs' way.
+6. **Send the message to nerv with "squatting", "wants to get up or walk" and "arm blocked, don't sit" (`0x012`, bits 0 to 2), every 100 ms** (rose, nerv). Bit 2 goes out in the same message in which the loop stops a sit because of an arm. The supervisor may fill in the wish, but the loop sends it and sets "squatting" 0.2 s before its own sit. If only the supervisor sent it, a sit after its death would go unannounced, and after 300 ms nerv would hold the arms still while they have to move out of the legs' way.
 7. Put one record into a fixed ring in memory. Full: the oldest is overwritten. The disk check empties it, or doesn't.
 
 **The loop decides on the sit by itself.** The supervisor's word is "walking allowed until" a time 200 ms ahead, renewed every 50 ms. If it isn't renewed, the loop ends walking. So a hung supervisor, a crashed one and a "no" all lead to the same thing.

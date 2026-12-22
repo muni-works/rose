@@ -538,14 +538,14 @@ Lowest cell voltage at rest **[C]**, a full cell has about 4.18 V. Not even the 
 | none for 300 ms | whole 48 V gone, or the neck's data line open. **The head can't tell which** | save now, clean shutdown after 1 s without a good message. It can't ask for a sit then either. What the legs do: next table |
 
 - **"Legs have power" is bit 15 of the value in bytes 1-2 of `0x011`** (nerv, 2026-12-22, proposed). Port 5's power is only bits 0 to 9 of it now, 1023 = that or more. The bit is 1 only with the bus there behind the breaker, no STOP latch set, and the leg ports on and measured on.
-- **"Can't measure" counts as "no power": clean shutdown** (coordinator). **On nerv's boards of today that's always the case,** because they can't measure the leg ports. The legs may well have power then: the head's silence makes nerv sit or damp, and the legs lose power 60 to 69 s later. So only under the overhead support. nerv is asked for a separate bit that says so.
+- **"Can't measure" counts as "no power": clean shutdown** (coordinator). **On nerv's boards of today that's always the case,** because they can't measure the leg ports. The legs may well have power then: the head's silence makes nerv sit or damp, and the legs lose power 60 to 69 s later. So only under the overhead support. Bit 14 of the same value says "can't measure", always 1 on today's boards (nerv, 2026-12-22).
 - Not during a battery swap or a pack test: nerv says so in bits 4 and 6, and the motors are off then.
 - The 30 s hold here too, counted from the request to sit (rose).
 - **An arm that meets resistance stops the sit** (rose): the robot stands and calls for help, and "sit finished" never comes.
   - Under 7 A the head stays on, as after any sit that isn't finished.
-  - At 7 A or more it has to shut down after 30 s. **Before that it must tell nerv "arm blocked, don't sit",** or nerv takes the silence as a reason for its own sit, against the arm. No message for it exists yet, rose is settling it with nerv.
-  - **Telling the person nearby has to come from nerv's panel,** the head is muted without 48 V.
-  - Not solved: 60 to 69 s after the head goes silent nerv's timer cuts the legs of a standing robot. So only under the overhead support.
+  - At 7 A or more it has to shut down after 30 s. **Before that it must tell nerv "arm blocked, don't sit",** or nerv takes the silence as a reason for its own sit, against the arm. **Bit 2 of byte 0 in `0x012`** (nerv, 2026-12-22, proposed). The control loop sets it in the same message in which it stops the sit, and sends it until the arm is free. nerv keeps the last value once the head is silent; never received counts as blocked. If the loop dies before that message is out, nerv doesn't know about the arm.
+  - **Telling the person nearby has to come from nerv's panel,** the head is muted without 48 V. nerv can start that warning as soon as the head goes silent, or when a sit isn't finished after 30 s (proposed, needs a sound from kore).
+  - Not solved: 60 to 69 s after the head's `ESTOP` signal stops, nerv's timer cuts the legs of a standing robot. So only under the overhead support.
 - **1 s = 10 missed messages in a row,** nerv sends one every 100 ms. Counted from the last good one: right checksum and version, sequence moved on. Every good message starts the count again, so a loose contact with shorter gaps doesn't shut the head down. Once the shutdown has started it's finished, also if messages come back (coordinator: fine on paper).
 - **The control loop keeps counting until "sit finished".** The heartbeat stops only when the shutdown starts, otherwise nerv would start its own sit in the middle of ours.
 - **Under 7 A again by then: the head stays on** (coordinator confirmed, 2026-12-22). Reason: a silent head starts nerv's 60 s timer. Then the legs lose power and the crouching robot rolls back. A shutdown at 7 A or more has that same end, so it's only for the overhead support. While it stays on:
@@ -556,14 +556,14 @@ Lowest cell voltage at rest **[C]**, a full cell has about 4.18 V. Not even the 
   - **Below about -3 °C no shutdown level helps if the mode isn't confirmed:** even a full aged pack can't carry 70 W and cuts off. There only the lowest mode from boot protects ("In the cold 3 s are too long").
   - **Cold, it hardly stays on:** aged at -10 °C the rule already asks for the shutdown at 4.07 V per cell, with about 87 % left. The robot doesn't walk below 10 °C, but it may stand or sit there.
 
-**nerv silent for the head, but the legs still have power.** From nerv's plan (`FIRMWARE.md`, "Head goes silent"), simulated by rose, nothing tested. Asked nerv to confirm.
+**nerv silent for the head, but the legs still have power.** From nerv's plan (`FIRMWARE.md`, "Head goes silent"), simulated by rose, nothing tested. Confirmed by nerv, 2026-12-22.
 
 | Case | What the legs do |
 |---|---|
 | Data line open both ways | nerv misses the head's heartbeat and acts after 50 ms, long before the head's 1 s. **Feet side by side and upright: nerv's own sit. Otherwise: damping,** the joints give way slowly, and the robot falls into the support within 0.6 to 1.6 s |
 | Only nerv's messages to the head missing | nerv still hears the head, nothing changes for 1 s. The heartbeat stops with the head's shutdown, then as above. **So the control loop ends any step and puts the feet side by side as soon as messages are 300 ms late** |
 | nerv itself hangs, legs powered | no commands any more. The motors stop by their own timeout after 100 ms. **Assume they let go** (coordinator) until nerv's bench has measured it |
-| All of them, 60 to 69 s after the head went silent | nerv's backup timer cuts the legs' power, the motors let go. A crouching robot rolls back |
+| All of them, 60 to 69 s after the head's `ESTOP` signal stops | nerv's backup timer cuts the legs' power, the motors let go. A crouching robot rolls back. **The timer listens to the `ESTOP` wire, not to the data line** (nerv): with only the data line open it starts with the head's shutdown |
 
 ### Before the robot goes without the overhead support
 
