@@ -79,7 +79,7 @@ Thread locker (Loctite 243) on every screw into a motor.
 3. **Part 5's J7 end**: SendCutSend has to confirm holes that close beside a narrow bend.
 4. **Shoulder on rose.** The turret is 103 mm wide over the cheeks in the sketch, up from 93.
 5. **Joint limits** in software: J3 about −190° to +90° for the cable. With an RS03, cap J1 at 20 N·m. J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
-6. **Cable loops and plug size.** The path is drawn; loop lengths aren't, and the plug size is a guess.
+6. **Cable thickness, loops and plug size.** The cable is drawn 5 mm thick, but needs about **7.5 mm** with its sleeve. The shell opening near the elbow has to grow with it. Loop lengths aren't drawn (about 25 mm inside bend radius), and the plug size is a guess.
 7. **Shells** need styling and a turret opening.
 
 ## 6. Measure on the first arm

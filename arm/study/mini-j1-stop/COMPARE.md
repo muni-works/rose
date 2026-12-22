@@ -67,7 +67,7 @@ Hand sums for spring C (0.9 N·m per degree, hard end at 35°). The arm starts a
 
 - **Take the Ø25 spring if there's room.** Both stay below Danly's largest travel, but the Ø19 one is close to it at the hard end, and the rule here is low stress. Prices for both are still open.
 - **Neither spring fits between the motor's face and the arm:** part 2 turns only 5.6 to 9 mm in front of it. **So most of the spring's thickness has to sit back beside the motor, in the chest.**
-- **Space in the chest isn't confirmed,** because the chest isn't drawn. Each spring needs a pocket about 90 mm long beside the motor, plus its guide rod, one on each side. That was already so at 0.9.
+- **These springs don't fit in the chest (rose, 2026-12-22).** Each needs a pocket about 90 mm long beside the motor, plus its guide rod, one on each side. The longest that fits is 51 mm for the Ø19 spring and about 21 mm for the Ø25 one, in the roomier of the two chest options. Plan A's Ø25 × 76 mm spring doesn't fit either. **So the stop needs a new shape; don't draw this one.** The stiffness and the limits above still hold.
 - **The spring is captive on a guide rod.** If it breaks it can't fly out, and the pieces still push over most of the travel. That should soften the failure in the table, which assumes the push is gone; work it out when it's drawn.
 - **Size it for low stress,** well inside the spring's rated travel.
 - **Look at it before the arm moves:** the start-up check, or a person's check, covers the spring on both sides.
