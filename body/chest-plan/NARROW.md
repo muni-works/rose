@@ -247,13 +247,14 @@ A finished module, 53 x 34 x 26.5 mm, in a closed, earthed metal tray with a min
 |---|---:|---:|---:|---:|---:|---:|
 | Skin above the plate's top | 3.3 | 2.0 | 0.8 | **-0.5** | **-3.1** | **-8.5** |
 
-The skin itself is about 3 mm thick, so the plate is already too high from the hole's edge outward. In front and at the back at x 57 there are only 2.3 mm. **Way out, on paper: with neck 2a the plate sits 14 mm lower,** top at z 331.5, underside 321.5. The skin and the shoulder line stay as they are.
+The skin itself is about 3 mm thick, so the plate is already too high from the hole's edge outward. In front and at the back at x 57 there are only 2.3 mm. **Way out, on paper: with neck 2a the plate sits 15 mm lower,** top at z 330.5 (19.5 below the skin's top), underside 320.5. The sums below were done for 14, one more changes them by 1 mm at most. The skin and the shoulder line stay as they are.
 - **Possible because the flat lock no longer needs the plate at its own height.** The lip becomes a ring of its own that stands on the plate, over the hole of 80, screwed on from above. Lock, leaning point and the 40 mm below the OLD plate top stay where they are.
 - **Air to the skin's inside:** sides 5 or more, front and back 7, corners cut by 6 mm 2.4 at the back. 2 is what the tolerances use up. So the 5 mm of foam fits everywhere except at the corners.
 - **Below:** 11 mm from the plate's underside to the shoulder motors, 17 to the shoulder plates' upper screws. Trays and panel aren't touched.
 - **The posts get 14 mm shorter.** Same sums, three loads: back 279, 312 and 376 MPa instead of 434, 467 and 540, factors 3.2, 2.9 and 2.4. Front 316, 357 and 434 instead of 359, 373 and 418, factors 2.8, 2.5 and 2.1.
-- **If gryp needs a larger bearing,** the lip and the plate go 1 mm lower together.
-- **Not settled:** gryp's latch now sits above the plate (its notch would be 16 mm wide, out to r 45.5, back right, in the skin and maybe not in the plate any more), the lip ring's screws, and the plate's strength with that ring. With another neck than 2a this has to be looked at again.
+- **gryp takes the larger bearing,** that's why it's 15 and not 14. In a hard fall gryp's flange comes within 1.4 mm of the hole's edge, 1.9 once it's 0.5 smaller. The latch keeps 2.1 to the plate.
+- **Lip ring, gryp's first idea:** an edge about 3 mm thick stands on the plate, out to about r 48, open for 16 mm under the latch. Rose's wish: screws at r 46 or more and the edge out to r 51, so the threads keep 6 mm to the hole.
+- **Not settled:** gryp's latch now sits above the plate (notch only in the skin, 16 mm wide, out to r 45.5, back right), the lip ring's screws, and the plate's strength with that ring. With another neck than 2a this has to be looked at again.
 
 ## Neck 2a, "soft foot", sunk into the chest (by hand and box check, 22 December)
 skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. **Nothing chosen by Cam yet, nothing drawn.** Head shape and chest skin are the renders of 22 December, distances good to about 1 mm.
