@@ -5,20 +5,27 @@
 | Part | Place | Fits |
 |---|---|---|
 | Capacitor block | left of the board, above the battery cable, on the left rail: x -54 to 6, y 35 to 54, z 207 to 224 | **not as 60 x 25 x 13. Yes as 60 x 19 x 17,** up to 76 x 19 x 17 |
-| Resistors | outside of the left rail, screwed flat to it: x -46 to 46, y 59 to 80, z 90 to 170 | **yes,** one of 50 x 30 x 16 or two together as 60 x 15 x 58 |
+| Resistors | outside of the left rail, screwed flat to it: x -46 to 46, y 59 to 80, z 90 to 170 | **yes,** one of 50 x 30 x 16 or two together as 60 x 15 x 58. Now four flat plates instead |
 
-**The capacitor place is tight:** about 1 mm to the cable below, the neck plate above and the pack beside it. It only counts as fitting if
-- the block is fixed to the rail, not to the board or the pack,
-- the parts are at most 16.5 mm thick,
-- the cable is clamped so it can't rise.
+**Drawn with kore's parts in [`../loon/mini/brake_parts.loon`](../loon/mini/brake_parts.loon)** (kore's PR #222): two capacitors, each 16.5 x 33.5 mm at most, end to end with the leads in the middle, and four flat resistor plates.
 
-If the battery cable moves elsewhere, 72 x 19 x 25 fits. No other path for it is worked out. The block starts about 20 mm from the board's left edge.
+| Gap, with the pack at 124 mm | In the drawing | Tolerances added up | Left at worst |
+|---|---:|---:|---:|
+| Capacitors, above and below together, **both battery cables clamped flat side by side** (5 mm high) | 6.0 | 2.0 | **4.0** |
+| The same with the cables bundled (8 mm high) | 3.0 | 2.0 | 1.0 |
+| Capacitors to the pack, 1 mm clamp on the rail | 3.5 | 1.6 | 1.9 |
+| Capacitors lengthwise, skin to the metal strip | 3.0 | 1.5 | 1.5 |
+| Resistor plates, nut and cover, rail to skin | 11.2 | 2.3 | 8.9 |
 
-**kore's parts for it** (PR #222, on paper): two capacitors of 16.5 x 33.5 mm at most, lying end to end, leads in the middle. They fit in x -54 to 22. It isn't settled before it's in the drawing.
+The tolerances are my assumptions: 0.3 mm per bolted joint or bend, 0.5 for clamps, the pack's play and printed parts. **Not included: how far the neck plate bends down in a fall on the head.** It may bend about 2 mm before it touches.
 
-**kore's resistors:** four flat plates of 32 x 28 x 1 mm. The rail needs one machined flat spot for them, milled after bending. Screws countersunk from the inside, nuts outside, nothing sticking out toward the pack. The live side gets a fixed cover.
+So that it stays that way: the capacitors are clamped to the rail, not to the board or the pack, and the cables lie flat and can't rise. The wires from the board to the capacitors stay at 30 mm, as a wide strip or tight pair (kore: 60 nH at most).
+
+**kore's resistors:** four flat plates of 32 x 28 x 1 mm. The rail needs one machined flat spot for them, milled after bending. Screws countersunk from the inside, nuts outside, nothing sticking out toward the pack. The live side gets a fixed cover, and the temperature sensor beside the plates is insulated from it. The screws only have to press the plates flat: tightened to what an M2 takes, locked, and checked by hand. A loose plate isn't noticed by the electronics.
 
 ## How hot the rail gets
+**Sitting down doesn't warm it.** In 30 simulated sits at most 0.4 J came back per sit after the motors' losses. With half the winding loss and no gear loss it's 2.6 J at most (12 sits). kore keeps 44 J, without any losses, as the worst case. Falls are what counts:
+
 The left rail is 5052 sheet, about 92 x 152 x 3.2 mm, 0.11 to 0.12 kg, about 100 J/K. All of 170 J per fall goes into it, no cooling counted:
 
 | Falls in a row | Rail warmer by |
