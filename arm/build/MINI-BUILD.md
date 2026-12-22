@@ -19,12 +19,13 @@ All are 5052-H32 sheet except the flange. Masses are from the model with holes c
 | 1 | Base hat-channel (desk only). **On hold, still drawn with the wrong motor holes** | 3.175 mm | 4 | 1 | 213 g |
 | 2 | Turret, J1 to J2. **On hold, sketch only** | 3.175 mm | 1 | 2 | 68 g |
 | 3 | Upper proximal, J2 to J3: one flat blank, one bent each way | 3.175 mm | 1 | 2 | 70 g |
-| 4 | Upper distal, J3 to J4 | 4.75 mm (.187") | 1 | 1 | 79 g |
+| 4 | Upper distal, J3 to J4 | 6.35 mm (.250") | 1 | 1 | 107 g |
 | 5 | Forearm, J4 to J7 | 4.75 mm (.187") | 1 | 1 | 99 g |
 | 6 | Tool flange Ø48 × 7.2, 6061-T6, CNC | | 0 | 1 | 30 g |
 | 7 | Output spacer Ø29, for J2 (2) and J3 (1) | 1.6 mm (.063") | 0 | 3 | 2 g |
+| 8 | J4 output spacer Ø34 | 1.6 mm (.063") | 0 | 1 | 4 g |
 
-354 g of this moves past J2. The shells are drawn for clearance only; there are no print files for this frame.
+386 g of this moves past J2. The shells are drawn for clearance only; there are no print files for this frame.
 
 ## 2. Motors
 | joint | motor | mass |
@@ -45,9 +46,9 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 | J2 fronts to part 3 | M3×10 flat head | 18 |
 | J2 outputs to turret, through spacers | M4×10 SHCS | 12 |
 | J3 front to part 3 | M3×10 flat head | 6 |
-| J3 output to part 4, through a spacer | M4×12 SHCS | 6 |
-| J4 back to part 4 | M3×8 flat head. **Not a longer one**: the thread is only 4 mm deep. Tighten to 0.6 N·m | 4 |
-| J4 output to part 5 | M3×8 SHCS | 6 |
+| J3 output to part 4, through a spacer | M4×14 SHCS | 6 |
+| J4 back to part 4 | M3×10 flat head. **Not a longer one**: the thread is only 4 mm deep. Tighten to 0.6 N·m | 4 |
+| J4 output to part 5, through a spacer | M3×10 SHCS | 6 |
 | J7 back to part 5 | M3×10 SHCS | 4 |
 | J7 output to tool flange | M4×10 flat head | 6 |
 | Tool to flange | M5×10 SHCS, on a **38 mm** circle (was 34, which cut into the M4 heads). No tool uses it yet: the chuk's arm half bolts straight to the EL05 | 4 |
@@ -61,7 +62,7 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 2. Bring the two halves together around J3 and screw both onto J3's front. J2's backs end up 2 mm apart.
 3. Spacer and part 4 onto J3's output, **before J4 goes on**.
 4. J4's back onto part 4.
-5. On the bench: J7's back onto part 5, then the tool flange onto J7. Then part 5 onto J4's output.
+5. On the bench: J7's back onto part 5, then the tool flange onto J7. Then part 5 onto J4's output, with its spacer.
 6. J1 and turret: on hold. In the sketch, both turret brackets go onto J1's output first, then the arm drops between the cheeks with its two spacers.
 7. Harness: one trunk with a short branch to each motor, and slack at J1 to J4 (the motors aren't hollow). CAN is terminated at both ends.
 8. Power up without shells. Check all six motors answer, set zeros, and jog each joint ±10° looking for rubbing.
@@ -74,7 +75,7 @@ Thread locker (Loctite 243) on every screw into a motor.
 2. **Rated payload.** On a desk J4 limits it to 1.20 kg at the bare flange, or 0.35 to 0.4 kg after the gripper. A stronger J4 is costed in [MINI-READINESS.md](MINI-READINESS.md), not designed.
 3. **Part 5's J7 end**: SendCutSend has to confirm holes that close beside a narrow bend.
 4. **Shoulder on rose.** The turret is 103 mm wide over the cheeks in the sketch, up from 93.
-5. **Joint limits** in software: J3 about −190° to +90° for the cable. With an RS03, cap J1 at 20 N·m.
+5. **Joint limits** in software: J3 about −190° to +90° for the cable. With an RS03, cap J1 at 20 N·m. J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
 6. **Cable loops and plug size.** The path is drawn; loop lengths aren't, and the plug size is a guess.
 7. **Shells** need styling and a turret opening.
 
