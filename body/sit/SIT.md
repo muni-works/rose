@@ -6,7 +6,7 @@
 
 So walking stays under an overhead support that can carry the whole robot, and nobody should count on this yet. Simulated only, in MuJoCo 4.2.0.
 
-> **RULE (coordinator, 2026-12-22): until the neck's finger protection has passed its test, nobody within reach of the head, in any pose on the robot.** Standing, going down, sitting and getting up, motors on or off. Without power the head can fall to its stop and squeeze a finger, and the body leans while it sits down: up to 23 degrees in the first 9 simulated starts, not an upper bound yet. The test and the reasons: `battery/HEAD_LFP.md`, section 6b ([#221](https://github.com/muni-works/rose/pull/221), not on main yet).
+> **RULE (coordinator, 2026-12-22): until the neck's finger protection has passed its test, nobody within reach of the head, in any pose on the robot.** Standing, going down, sitting and getting up, motors on or off. Without power the head can fall to its stop and squeeze a finger, and the body leans while it sits down: up to 27 degrees forward, 20 back and 7 sideways in 105 simulated starts. Not an upper bound: joint friction is a guess. The test and the reasons: `battery/HEAD_LFP.md`, section 6b ([#221](https://github.com/muni-works/rose/pull/221), not on main yet).
 >
 > **The only exception will be taking the head off or pulling the battery** (audit, 2026-12-22). Motors off, battery switched off, and a block holds the head before anybody reaches near the neck or chest. The steps will be in [`PRE_SESSION.md`](../../PRE_SESSION.md). **The block doesn't exist yet. Until both do, nobody takes a head off a robot or pulls a battery with the head on.** **The robot sits for it, and a brace on the support holds its trunk** (audit). The brace doesn't exist yet either: [`../SUPPORT.md`](../SUPPORT.md).
 
@@ -42,7 +42,22 @@ So walking stays under an overhead support that can carry the whole robot, and n
   | 912, no. 18 | right hip roll creeps 0.25 degrees in 5 s, 0.2 are allowed | 2.9 |
   | 913, no. 25 | still, but the right ankle is rolled 5.7 degrees, 5 are allowed | 2.3 |
 - **The slow sit, about 8 s on the way down.** Not 2.8 s: with little friction the robot arrives with too much speed and tips forward.
-  - **Tried so far with 14 s and 2 N.m of friction: 0 of 105 fall, 99 sit by the strict rule.** The highest bus voltage is 50.45 V from 50.4, so practically nothing comes back. Worst motor: knee 12.3 N.m rms in 11 s, peak 15.9. The final settings, 8 s with the new damping below, are running.
+  - **Tried so far with 14 s and 2 N.m of friction: 0 of 105 fall, 99 sit by the strict rule.** The highest bus voltage is 50.45 V from 50.4, so practically nothing comes back. Worst motor: knee 12.3 N.m rms in 11 s, peak 15.9. That was with the old damping, 0.12 s.
+  - **Final settings, 8.4 s and 0.05 s of damping, 2 N.m of friction, 105 random starts: 0 fall, 101 sit by the strict rule. The aim is 103, so it's missed by two.** All 105 hold (the looser rule below), and all 105 stood up again: at most 23 N.m at the knee, 20 A in all, feet slid 3 mm at most. Script `norest.ts` with `{"fr":2,"slower":3,"gain":{"rate":0.05}}`, 12 s without power. The four:
+
+    | Start | Misses the strict rule because | Floor |
+    |---|---|---|
+    | 911, no. 11 | leans 12 degrees forward and 6 sideways, not the end pose | 2.2 degrees |
+    | 912, no. 6 | still moving slowly, 0.37 degrees in the last 5 s | 2.7 |
+    | 913, no. 25 | still, but the right ankle is rolled 5.1 degrees, 5 are allowed | 2.3 |
+    | 913, no. 31 | still moving slowly, 0.25 degrees in the last 5 s | 1.6 |
+  - **How far the trunk leans, same 105 starts:**
+
+    | | Forward, most | Typical | Back, most | Sideways, most |
+    |---|---:|---:|---:|---:|
+    | On the way down and just after | **27** | 17 | **20** | 7 |
+    | Sitting still | 20 | 15 | never back | 6 |
+    | Getting up | 24 | 23 | never back | 7 |
 - **End stops at hip, knee and ankle within +-1 degree of the drawn angle,** and left and right within 1 degree of each other (rose). With ankle stops 4 degrees apart a robot tipped over sideways without friction. By lymb: about 0.5 degrees is possible with milled stops directly between the leg parts, never through the motor's screws. Shims for setting, both legs measured against each other. No rubber.
 - **Balance damping on the way down: 0.05 s, NOT 0.1 s. Don't put it back.**
 
@@ -186,7 +201,30 @@ Two more cases, with other random starts than the rows above (seeds 921 to 926, 
 
 **So the battery and nerv must keep the motors powered to the end.** nerv does: it has no time limit of its own, only the backup timer ends it, at the earliest 60 s after the head goes silent. If power fails earlier, only the overhead support helps.
 
-### The movement
+### The movement, slow (8.4 s), for nerv
+**This is the one to use.** Narrow body, hip stop 95 degrees. Hip negative = thigh forward, knee positive = bent, ankle negative = toes up, in degrees.
+
+| s | Hip | Knee | Ankle | Expected lean forward |
+|---:|---:|---:|---:|---:|
+| 0 | -18.1 | 25.0 | -12.5 | 5.6 |
+| 1.2 | -22.7 | 37.1 | -18.5 | 4.1 |
+| 2.4 | -27.5 | 49.3 | -24.8 | 3.0 |
+| 3.6 | -32.2 | 61.4 | -30.8 | 1.5 |
+| 4.8 | -48.9 | 73.6 | -32.0 | 7.3 |
+| 6.0 | -67.5 | 85.7 | -32.0 | 13.8 |
+| 7.2 | -85.3 | 97.9 | -32.0 | 19.5 |
+| 8.4 | -94.0 | 123.0 | -44.0 | 15.0 |
+
+- **Between two rows a and b:** a + (b - a) x u x u x (3 - 2u), u from 0 to 1. So the speed is zero at every row. That's how it was simulated, at most 31 degrees/s.
+- **Expected lean** = -(hip + knee + ankle), worked out from the blended angles.
+- **Ankle correction:** 0.5 x (lean - expected lean) + **0.05 s** x lean rate, on both ankles.
+- **Start from the robot's own pose:** the difference between its real angles and the first row is added to hip and ankle, and the lean difference to the expected lean. All three fade out from 7.2 to 8.4 s.
+- **Power off 0.4 s after the last row.** The last row is 1 degree before each stop.
+- **Everything else as below:** roll, yaw, waist, arms and stiffness. Those times don't get three times longer.
+
+### The movement, fast (2.8 s), old
+**Replaced by the slow one.** Kept because the older tables here were made with it. Hip stop 99 degrees.
+
 | Time s | Hip pitch | Knee | Ankle pitch |
 |---:|---:|---:|---:|
 | 0 | -19.1 | 25.0 | -12.5 |
