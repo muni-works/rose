@@ -102,6 +102,75 @@ Same random starts for both bodies, 2 N.m of friction in every joint. `BODY=narr
 
 **The weight sits higher, so it tips forward more easily.** Getting up from sitting: 18 of 20 stand, the other 2 hadn't sat down properly before. Those used a neck 20 mm lower and weren't repeated with today's body.
 
+### Short neck, sizes for drawing (gryp)
+**Cam has chosen this one: 47 mm, two slim motors.** RS05 and EL05 are out for the neck. These heights replace the ones above. By hand and from data sheets, not drawn. **Nothing is final before noise and price are known, so keep room for another motor of about this size.** Heights from the chuk's top face, x is to the side.
+
+**Turning with the neck**
+
+| Part | Height | Place and size | Room for another one |
+|---|---|---|---|
+| Nod motor with gearbox, 108:1, shaft up | +2.7 to +50, shaft to +66.3 | 22 mm across, middle at x +11.25 | down to -4, so 54 mm long instead of 47.3 |
+| Turn motor with gearbox, 44:1, shaft down | -6 to +35, shaft to -22.3 | 22 mm across, middle at x -11.25 | up to +59, so 65 mm long instead of 41 |
+| Second bearing of the small bevel gear | +51 to +56 | r 8 round x +11.25 | |
+| Small bevel gear, module 1, 16 teeth | +57 to +67 | r 9 round x +11.25 | |
+| Tube inside the neck's bearing | 0 to -10 | r 24 to 25 | |
+| Small gear of the turn, 26 teeth, module 0.75 | -10 to -15 | r 10.5 round x -11.25 | |
+| Round board | -16 to -22 | r 22, hole of about 8 mm at x -11.25 for the shaft | |
+
+**On the nod axis (+71), from the nod motor's side across.** The shaft is 6 mm, thicker at the ends, and moves with the head.
+
+| Part | x | Radius |
+|---|---|---:|
+| Cheek of the post with bearing | +26 to +22 | 12 |
+| Free | +22 to +20 | |
+| Large bevel gear, on the far side of the small one | +3 to -2 | 9 |
+| Clutch, slips at 2 Nm | -2 to -10 | 9.5 |
+| Angle sensor, magnet fixed to the shaft, so on the head's side | -10.5 to -14.5 | 9.5 |
+| Loop for the wires, strips up to 6 mm wide | -15 to -22 | 12 |
+| Other cheek with bearing | -22 to -26 | 12 |
+
+- **Top of the post:** about +84, round about the nod axis.
+- **Free above the turn motor:** 22 x 22 mm, from +35 to about +60. Good for drivers, converter or their capacitors. If they all fit there, the round board goes and the base gets about 6 mm lower.
+- **Cells:** the turn motor's winding now ends 36 mm below the nod axis instead of 22.
+- **Wires:** up from the chuk through the two gaps between the motors, about 55 mm2 each, front and back, strips up to 8 mm. Above +35 through the free room, then round the nod axis.
+- **Soft stop:** one rubber strip in front and one behind, about 20 x 5 x 5 mm, fixed to the head at about +46 to +51, meeting the post's flat faces. skul can move them.
+
+**Standing still with the chuk, leaves with the head**
+
+| Part | Height | Radius |
+|---|---|---:|
+| Visible ring with lip | 0 to -9.5 | 35 |
+| Neck bearing, 50 x 66 x 8 | -1.5 to -9.5 | 25 to 33 |
+| Ring gear, 56 teeth inside | -10 to -15 | 20 to 24 |
+| Lugs | -10 to -18 | up to 31 |
+| Pads, flat, facing down | at about -20 | 26 to 30 |
+| Cable coil and floor | -22.5 to -29.5 | up to 25 |
+
+**The ring gear has to sit below the bearing.** Above it, as in the first version, it couldn't have been fastened to anything that stands still.
+
+**Fixed half, space to cut into the desk base**
+- Round hole r 36 from 0 to -10, r 33 from -10 to -20, r 31 from there to -30, plus a 3 mm floor. **33 mm in all.**
+- Screws and latch at front and back, up to r 39 from -10 to -20. The pins stand under the pads, -20 to -27.
+- The torso's half looks different below, because of the catch ring. In the desk base the ring isn't needed.
+
+**Quiet gearbox: 22GPT LN, same length, "up to 10 dB" quieter than the normal one (maker), first stage in plastic.** It may carry less: 1.1 Nm steady and 1.45 for a moment in 108:1. Holding is still limited by the motor (factor 2.5). At the peak:
+
+| Jolt during a fast nod | Quiet | Normal |
+|---|---:|---:|
+| 1 g | 2.0 | 2.5 |
+| 2 g | 1.4 | 1.7 |
+| 3 g | 1.05 | 1.3 |
+
+The motor's own weakness at high speed isn't in there, so the speed limits above stay. **So the quiet one is the first choice.**
+
+**Drivers:** the maker sells one that fits, MC 3001 B RS/CO: 16 x 27 mm, under 2.6 high, 6 to 30 V, 1.3 A steady at 24 V and 5 A for 2 s, CANopen, -40 to +85 C. Its sheet doesn't name a safe switch-off input. No price in the shop. The earlier line that bought drivers don't fit was wrong.
+
+**Price, public:** motor 2214S024BXTH in the maker's shop EUR 204.60 for a single one, without VAT. Gearboxes and driver have no public price, delivery time only on request. The gearbox is only sold mounted to a motor.
+
+**Without power:** if the windings are shorted, the head sinks at about 20 degrees/s instead of dropping. The turn stays put while the body is upright. Leaning at 45 degrees the head pulls with about 0.19 Nm, more than the motor's friction of about 0.06, so it may turn by itself.
+
+**Shock indicator:** the usual 50 g clips are too long for skul's 30 x 30 x 12 mm (36 to 47 mm). A bare tube fits: Wan-Yo Impact Tube, 2.4 x 19 mm, 50 g +-15 %, -25 to +80 C. It counts for only 2 years, so it's swapped at the service. Not stated: at how many ms the 50 g apply, which directions it feels, and the price. +-15 % is 42 to 58 g, between the hard set-down (33 to 36) and the ring's limit (72 to 78).
+
 ## Panel power board (kore, #231)
 34 mm high, up to 37 wide, 13 deep, upright beside nerv, above the battery plug. Not further left than y 58, not above z 231 with its plugs. A 1 mm steel plate between it and the battery plug, wider than the board all round. Air has to be able to rise past it. By my guess the air there reaches 85 C with both blowers stopped. Open (audit): which distance or sheet is enough if a part on it stays hot.
 
@@ -226,7 +295,7 @@ Both motors are Faulhaber 2214 BXT H with a 22GPT gearbox, 22 mm across, upright
 | Heat while holding | 0.15 W upright, 0.4 leaning | less |
 | Play | about 1.2 degrees, 2 mm at the crown | about 0.7 degrees, 1 mm at the face |
 
-- **Room, in skul's outline** (post 26 mm front to back and 52 across, narrow down to +14, round r 26 below): nod motor from +56 down to about +9, turn motor from about +49 to +8, gear ring under it to +2, round the outside the neck's bearing. Then one round driver board, the cable coil and the lock, down to about -30. **So the desk base needs about 33 mm, the same as with the RS05.** The plug problem is gone.
+- **Room, first version, replaced under "Short neck"** (post 26 mm front to back and 52 across, narrow down to +14, round r 26 below): nod motor from +56 down to about +9, turn motor from about +49 to +8, gear ring under it to +2, round the outside the neck's bearing. Then one round driver board, the cable coil and the lock, down to about -30. **So the desk base needs about 33 mm, the same as with the RS05.** The plug problem is gone.
 - **Look:** from the front the post is 52 mm wide, as wide as the cover, from the side 26 mm. The opening in the head's floor grows to about 54 mm in width.
 - **Cells:** the turn motor's winding would end about 22 mm below the nod axis. skul gets 52 mm to the cells for 25 mm, so here it's a bit less, just above the 45. skul has to check that.
 - **Nod speed, correction:** the motor gets weaker the faster it spins, which the factors above don't count. With a 3 g jolt at the top speed of a nod of 30 degrees in 0.25 s it's only 0.8, so the motor would give way. **Speed limit that keeps 1.5:**
@@ -240,9 +309,9 @@ Both motors are Faulhaber 2214 BXT H with a 22GPT gearbox, 22 mm across, upright
   Proposal: 0.25 s on the desk and while standing, 0.4 s while walking. For people both look like a quick nod. How many g walking really brings has to be measured.
 - **If a jolt is stronger,** the motor gives way for a moment and the head moves by a few degrees. The angle sensor sits on the head's side, so it knows where the head is and goes back. The soft stop catches the end. Harmless, as long as the software doesn't fight it at full current.
 - **60 V:** both motors are 24 V types. One step-down converter in the torso or base feeds both, so the bus peaks never reach them. The converter should be rated for 100 V (brake), and hang on port 6 so STOP cuts it. The motors' braking energy ends up on the 24 V side, so that needs enough capacitance or a small clamp of its own.
-- **Power lost:** the turn stays where it is. The nod has about 0.07 Nm of friction by calculation against up to 0.19 Nm of weight, so the head sinks onto its soft stop, probably slowly.
-- **Noise:** the makers give no figure. Looking around slowly the nod motor runs at a few hundred rpm, in the fastest nod at about 4,200. Metal gears at that speed will be heard. There's a quiet version of the gearbox, its data sheet wasn't reachable. Only a sample can tell.
-- **Drivers:** the ones to buy don't fit. The smallest one found, moteus-c1, is 38 x 38 x 9 mm (51 V at most, $69), and in front of the motors the narrow post leaves no room. **They'd be our own design: one round board about 44 mm across and 6 high under the motors, for both,** turning with the neck. That's about as much area as one moteus-c1 on each side, for two motors under 1 A each. Plausible, not laid out. It needs CAN, safe switch-off and an angle sensor on each output.
+- **Power lost:** the turn stays where it is while the body is upright. The nod has about 0.07 Nm of friction by calculation against up to 0.19 Nm of weight, so the head sinks onto its soft stop, probably slowly.
+- **Noise:** the makers give no figure. Looking around slowly the nod motor runs at a few hundred rpm, in the fastest nod at about 4,200. Metal gears at that speed will be heard. There's a quiet version of the gearbox, see "Short neck". Only a sample can tell.
+- **Drivers (outdated, a fitting one is under "Short neck"):** the ones to buy don't fit. The smallest one found, moteus-c1, is 38 x 38 x 9 mm (51 V at most, $69), and in front of the motors the narrow post leaves no room. **They'd be our own design: one round board about 44 mm across and 6 high under the motors, for both,** turning with the neck. That's about as much area as one moteus-c1 on each side, for two motors under 1 A each. Plausible, not laid out. It needs CAN, safe switch-off and an angle sensor on each output.
   - **nogn has no room for them** on the head's boards, and wants no motor wires beside microphones and network pair. So it stays the round board in the neck. nogn would design it if the coordinator agrees, after comparing it with a finished driver from the motor's maker.
 - **Wires:** beside the motors only two gaps of about 55 mm2 are left in the post. Round wires or strips up to about 8 mm wide fit, not the 20 mm ones from the old neck.
 - **Bevel gear:** steel, 16 mm across, module 1. At the clutch's 2 Nm about 240 MPa in the tooth by a simple formula, fine for hardened steel. The gearbox shaft may carry 120 N sideways all the time, but gets about 190 at 1.5 Nm for a moment. So the pinion needs a second bearing.
