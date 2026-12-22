@@ -1374,14 +1374,36 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 | 60 mΩ | 840 A | our limit for any short test |
 | 50 mΩ | **about 1,010 A** | the warm limit our own trip is designed for; hot cells may be under typical |
 
-- **So a fuse for 1,000 A has about 22 % in hand at 775 A, and none at 50 mΩ.** *Proposed rule: a pack under 60 mΩ, measured warm and full, isn't used on nerv.*
+- **So a fuse for 1,000 A has about 22 % in hand at 775 A, and none at 50 mΩ.**
+- **Rule (Coordinator, 2026-12-22): a pack under 60 mΩ, warm and full, isn't used on nerv.**
+  - **It's the fast resistance that counts:** the real part at 1 kHz, or the first millisecond of a pulse. Not the value after seconds (12.8 mΩ a cell, DC, on the sheet): that's about twice as high and makes a pack look safe. **The 775 A are based on the fast one,** the sheet's AC figure. The sheet doesn't name its frequency; 1 kHz is usual.
+  - Measured at the pack's plug, four-wire, output on, no load, full, the cells at 40 °C or more *(the temperature is hart's proposal)*. **The reading minus the tester's error has to be 60 mΩ or more.** The tester has to stand 50.4 V.
+  - Every single pack, before its first use on nerv, and again after any change of cells.
+  - **Never two packs in parallel on one nerv.**
+  - nerv shows from the fuse's sheet that the 1,000 A hold for DC at 50.4 V with this circuit's inductance, 0.3 to 3 µH (estimated).
 - **The pack's own main fuse is now the MEGA 70 V, 100 A,** not the BF1: 24,000 A²s typical (sheet) instead of 42,500. By that it melts after about 40 ms at 775 A and 0.23 s at 320 A. nerv's fuse opens first only if its whole clearing I²t stays well under that. With our FETs failed closed it then has to break the full current alone.
 - **Our own trip, if it works** (195 to 207 A, only drawn, not on the board yet): open after about 8 µs and 730 A at worst with 0.3 µH and 50 mΩ, about 22 µs and 300 A with 3 µH and 65 mΩ. By hand, 2 µs for the gates assumed.
 
 **Plug opens for a moment under load and closes again:**
-- **nerv's surge of 284 A (300 µs break, 28 A, 300 µF) can set off our own trip:** through its 4 µs filter about 200 to 220 A arrive if the surge dies away in 27 to 40 µs (90 mΩ and 300 µF), and it acts from 193 A. Then the pack stays off until the whole start-up test. 206 A only trips if it dies away slower than about 0.25 ms; 75 to 96 A don't. **To simulate with nerv's real curves.**
+- **nerv's surge of 284 A (300 µs break, 28 A, 300 µF) can set off our own trip:** through its 4 µs filter about 200 to 220 A arrive if the surge dies away in 27 to 40 µs (90 mΩ and 300 µF), and it acts from 193 A. **The AFE's own trip can go too:** 150 to 170 A arrive behind its 15 µs filter, and it acts from 136 A. Then the pack stays off until the whole start-up test. 206 A only trips if it dies away slower than about 0.25 ms; 75 to 96 A don't. **To simulate with nerv's real curves.**
 - **Signal contacts open as well for more than 0.28 to 0.39 ms: `S3B` switches the pack off for good.** No surge then, but the robot falls.
 - **Gap found: `S3` has no filter.** It goes straight to the AFE's `DFETOFF`. TI gives no time for that pin, and says the AFE switches the FETs on again by itself once the pin is back (SLUUBY2B 6.5). **So a short break of `S3` alone could make our own pack open under load and close again, onto an empty bus and without precharge: just the surge nerv is worried about.** Fix in `NEXT_LAYOUT.md`.
+
+**Trip current over time, for nerv's and our order** (by hand; from 28 A, then a constant current; the time until the filter reaches the trip level). For the FETs to open add 1 to 4.5 µs on our own trip. On the AFE's add its delay, for which TI gives no maximum, and up to 20 µs for the gates.
+
+| current | own trip, 193 to 207 A, 4 µs ± 6 % | AFE, 160 A ± 15 %, about 15 µs |
+|---|---|---|
+| up to 135 A | never | never (its slower steps: 80 A for 100 ms, 68 A for 0.4 s, 28 A for 5 s) |
+| 150 A | never | 30 µs or never |
+| 200 A | 12 µs or never | 14 to 39 µs |
+| 250 A | 5 to 7 µs | 9 to 20 µs |
+| 300 A | 3.5 to 4.6 µs | 7 to 14 µs |
+| 400 A | 2.2 to 2.8 µs | 5 to 9 µs |
+| 775 A | 0.9 to 1.2 µs | 2 to 4 µs |
+
+- **Aim (Coordinator):** nothing trips on a stumble or a bounce of the plug, and in a real short nerv's breaker comes first. Better to make the surge smaller than to move our trip up.
+- **For a surge: peaks up to 130 A trip neither, however long they last under 100 ms, if they stay under 80 A after that.** Higher ones depend on how fast they die away.
+- **A dead short right on nerv's bus trips ours as well,** in a few µs. There no order is possible with these times.
 
 ## Backup overvoltage latch
 

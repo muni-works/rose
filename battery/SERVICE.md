@@ -6,7 +6,7 @@ Decided by the Coordinator, 2026-12-22, for both packs (head and body). Read twi
 
 ## When
 
-- At the first build. Before that a pack doesn't start. For now there's only a partial service, below.
+- At the first build, for the body pack together with its resistance: at least 60 mΩ, fast part, warm and full, or it isn't used on nerv (`PROTECTION_REVIEW.md`, "One pro pack against nerv's input fuse"). Before that a pack doesn't start. For now there's only a partial service, below.
 - **Every 3 months at the latest.** It warns from 14 days before. From 3 months on there's no new start.
 - **Before the next use** after a crash, a drop, water, a short, an overheating message, or more than 3 months in storage. No extra time.
 - **A crash is** a fall of the robot to the ground, or a hit on the pack or on the body around it. **It isn't** a controlled sit, or a drop into the overhead support during tests. A pack that fell out of somebody's hand counts as dropped. **If nobody can say, it counts.**
