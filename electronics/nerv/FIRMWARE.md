@@ -658,7 +658,9 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Data rate at least 400 a second** (audit), twice what nerv reads, otherwise healthy values repeat and look frozen. Written and read back at every start; wrong or not readable: no arming.
 - **Steadily wrong or slowly drifting: not caught by any of this.** Fine under the support, where the person with the stop button remains. **Open for walking without it** (audit):
   - *Before every walk:* robot still, both feet flat. The joint angles give the trunk's lean, gravity in `U26` gives it a second time. They disagree: no start. *Limit open:* the joint angles only know the lean against the floor, so a sloping floor shows up as a difference too.
-  - *During the walk:* compare with the head's own motion sensor, if it has one. Asked of nogn.
+  - *During the walk:* compare with the head's own motion sensor `U701` (nogn: also an ISM330DHCX, read by the head's computer, no program yet). **Wanted from nogn, *proposed*:** one message every 20 ms, bytes 0-1 lean forward and 2-3 lean to the side against gravity, both in 0.01° and in the head's own axes, byte 4 age of the reading in ms, 5-7 version, sequence and checksum as in the other messages. Identifier from nogn. nerv takes the two neck angles off.
+    - **Only a comparison.** Missing, old or wrong checksum = "not compared", never "fine". It never switches anything off alone; what nerv does when they disagree, and from how many degrees, is open (audit).
+    - *Weak points:* same sensor type on both boards, so a fault of the type hits both. Neck angles come from the motors, and a slip clutch at the nod can put them off.
 - **To measure:** at least 30 minutes of the hardest motion we have, never more than two bad readings in a row, as for the motors (audit agrees). And once with the robot standing still, that six equal readings in a row never happen.
 
 **Gains** (rose's, at the joint; N·m/rad and N·m·s/rad):
