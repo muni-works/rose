@@ -126,7 +126,9 @@ With the neck 25 mm higher and the correction at 0.6:
 | Same speed (2.8 s) | 97 of 105 | 2 |
 | **Slower (3.6 s)** | **99 of 105** | **1** |
 
-**So the higher neck costs nothing here, and slower is better.** Still not the pass mark. Next: slower still, about 12 s, the sit planned for a dead brake board.
+**So the higher neck costs nothing here, and slower is better.** Still not the pass mark.
+
+**Why it falls forward: the end pose.** The same few starts fail each time, on a floor that slopes down forward by 2 degrees or more. The higher, heavier upper body then sits too close to its toes: 57 mm of margin on a flat floor instead of 66, and 40 instead of 51 at 2.5 degrees. **With the hip's end stop at 95 instead of 99 degrees it's 70 and 53,** and at least 83 to the back. The full runs with that are going, with 1.9 kg above the lock (skul's upper 1.5 for the head, gryp's 0.4).
 
 **The weight sits higher, so it tips forward more easily.** Getting up from sitting: 18 of 20 stand, the other 2 hadn't sat down properly before. Those used a neck 20 mm lower and weren't repeated with today's body.
 
@@ -246,7 +248,7 @@ Script `frame_posts.ts`, nominal sizes, tolerances below. The side rails stay up
 
 **The arm's stop is smaller now (lymb, calculated, agreed on paper): two rings cut from steel plate, 107 mm across** instead of 130, about 22 mm in front of the motor's face and nothing behind it. The shoulder plate is flat, 4 mm. This replaces the 130 mm ring and the stepped plate above. The chest gets about 225 mm wide at the shoulders, and the shoulder line is 11 mm lower. The gap at the arm's knob is 14 mm, so it needs a soft edge.
 - **Two lugs,** upper back and lower front, each about 50 degrees from vertical, next to a post. One at a time: 1,300 N in the worst fall, 1,600 with one ring broken, 2,200 once if both are gone.
-- **All four posts in tempered steel,** 42CrMo4 or similar, about 900 MPa: front 8 x 6 mm (right one at y -59 to -65), back 12 x 5. With 105 N.m of tilting on top and the neck plate at +110: 406, 440 and 507 MPa, factors 2.2, 2.0, 1.8. No peaks at holes counted. The table above still has the older posts.
+- **All four posts in tempered steel,** 42CrMo4 or similar, about 900 MPa, **12 x 6 mm** (right front at y -59 to -65). lymb needs two M4 at each lug's post, so 8 mm is too narrow. With a 4.2 mm hole, 105 N.m of tilting on top and the neck plate at +110: about 410, 435 and 490 MPa for the three loads, factors 2.2, 2.1, 1.8. The hole's own stress peak isn't counted. The table above still has the older posts.
 - **Not calculated:** joint to the side rails, the rails, the shoulder plate itself.
 
 So nerv's board moves about 1 mm to the left, and lymb takes the plate's lower right corner back to the ring's edge.

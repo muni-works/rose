@@ -4,7 +4,7 @@
 
 **Keep clear:** a motor on the bench needs the distance in its own section. **For a whole robot, nobody stands within 1.5 m of its feet, in any direction, while motors are enabled,** the person with the stop button included. **With anything in a hand, at any arm height: nobody within 2.5 m of that shoulder.** Without power the hand may let go. In tests the load is also tied to the arm with a short cord, and it's soft or unbreakable. Where both distances apply, the larger one counts. Ends only when the brake test has passed for the motor really used at J2 and it's known whether the gripper holds without power (`arm/build/MINI-POWER.md`).
 
-For one RS06, one RS02 and one RS00. **None are bought yet; that is Cam's decision.** No frame part is cut until section 1 is done.
+For one RS06, one RS02 and one RS00. **Two RS00 are here, an RS06 and an RS02 aren't.** Buying them is Cam's decision. No frame part is cut until section 1 is done.
 
 **Also needed:** a USB-CAN adapter (check whether Cam has one), a supply with an adjustable current limit, calipers, a lever arm with known weights, and a way to log speed, voltage and temperature.
 
@@ -25,6 +25,8 @@ All three motors:
 1. **RS06 holding torque near standstill,** bolted to a plate the size of the real one, with temperature over time. The hip yaw needs 7.3 to 7.7 N.m on average, and the maker gives 8 for a stalled motor.
    - **The same while turning back and forth,** about +-20 degrees once a second, at 6, 8, 10 and 12 N.m rms, until the temperature stands still or reaches the limit. Knee and hip roll need 10 to 12 while walking, +-30 %, see [`power/POWER.md`](power/POWER.md). **This decides how long the mini may walk.**
    - **From that warm state: one slow sit,** about 10 N.m rms and 15 at most over 14 s. How warm does it get?
+   - **The same turning test with an RS00** (ankle) at 3.5, 4.5 and 5.2 N.m rms.
+   - **Before that, for each motor: is the temperature it reports real?** Steps: `electronics/brake/BENCH.md` (#222). Required before any sit (coordinator). It can start with an RS00.
 2. Supply power at known torques, and winding resistance, cold and warm.
 3. What the drive does when CAN messages stop, with no load on the output.
 4. **Friction of an unpowered motor, RS06, RS02 and RS00:** torque to start turning and to keep turning, both directions, cold and warm, at several output positions, and again after some hours of running. **The lowest reading counts.**
@@ -60,6 +62,7 @@ Nothing in the design counts on this braking.
 
 ## 4. Last: above 58 V
 **This can destroy the drive.** One motor only, on a current-limited supply, after sections 1 and 2 are done and written down.
+- **Steps: `electronics/brake/BENCH.md` (#222).** A second motor drives the tested one, no falling weight (brake, lymb, rose). Top speed 13 rad/s, an assumption, not a simulated fall.
 - Does the drive stop returning power at its 60 V fault, and how fast?
 - Does it do anything between 56 and 60 V?
 
