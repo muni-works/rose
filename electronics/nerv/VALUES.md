@@ -52,7 +52,7 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 
 | Port | Continuous | Peak (blanked) | Hard trip | Inrush |
 |---|---|---|---|---|
-| 1-4 | **10 A** average, 17 A for 1 s | 35 A for 0.3 s; above 20 A it opens after 0.48 s (0.31 s at the low end) | 44 A (39-50 A) instant | ~110 µF at 0.5 A → ~11 ms |
+| 1-4 | **10 A** average, 17 A for 0.6 s | 35 A for 0.3 s; above 16 A (14.9-16.5 A) it opens after 1.6 s (0.85 s at the low end), *proposed 2026-12-22* | 44 A (39-50 A) instant | ~110 µF at 0.5 A → ~11 ms |
 | 5 (neck) | **3 A** | 3.7 A typ for ≥ 0.14 s | 8 A instant | nogn's own eFuse |
 
 - The limb numbers match torc's chain rating.

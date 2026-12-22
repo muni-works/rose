@@ -1,3 +1,19 @@
+**2026-12-22, night: 5 V cut-off sized with real parts. Placed, NOT routed, DO NOT ORDER.** Only `nerv.loon`, `nerv.volts.json` and `nerv.bridges.json` are current; schematic, board, BOM and fab files are still the old board.
+- **5 V if `U5` shorts:** 5 x 22 uF ahead of `U58`, 4 x 100 uF behind it, `R316` 50 mohm: 5.61 V at worst, calculated (audit). Start-up calculated, the panel waits for the 5 V. Bench test 15 gates the chips behind `U58`.
+- **Latch 2** can't arm without its supply (`U59`) or without +3V3 (`R311`, `R312`). **USB power** blocks arming (`USB_SEEN`), and contact 2 is fed ahead of the changeover.
+- **Port trip** for the limbs at 16 A, 0.85 s at the least. **Port 6** arming delay: `C179` 10 uF, because a short `HEAD_ESTOP` pulse gave only about 90 ms (multisim).
+- **`F3`:** Bel 0685F1250-01. **`U24`:** a 5.5 V type.
+- **Checks on this placement:** KiCad 10.0.9 with zones refilled: 0 shorts, 0 crossings, 0 clearance errors, 0 equal-priority overlaps, all parts placed. 21 starved thermals and 499+ unconnected, because nothing is routed. Polarity check: 0 backwards, 54 undecided.
+- **Fixed: a 48 V via inside `L2`'s 3.3 V pad** at (24.1, 28.95). It was also in commit 51fb01c0 and would have shorted 48 V to 3.3 V. The DRC reported 0 shorts, because KiCad gives a via the net of the pad it touches. Every hand-laid via is now also compared with the Loon: 80 of 80 have the right net and place.
+- **Voltage check: NOT passed.** 94 parts over, 80 not judged, 22 only in the short clamp spike. 82 of the 94 are pins of a breaker or port chip that is already dead, and the capacitor and sensor next to it; resistors, diodes and FETs are there to keep that away from the latches (audit still has to read it). The others: `U4`, `U21`, `U42`, `U43`, `U44` at 5.1 V if `U6` shorts, `U5`'s power-good pin, and the two below.
+- **New and open: the breaker's opening spike.** At 95 V `U3` (INA228, 85 V) and the gate of `U1` (100 V, would see up to about 110 V) are over their limits. The earlier 84 V hid this. To be solved with the breaker FETs, `C166` and `R_ISCP`; those aren't in this commit.
+- **Shorted-part list (`nerv.bridges.json`):** 68 parts, each with a proposed reason. `by` is empty until audit has read them.
+- **When routing:** `+5V_BK` needs a pour at least 10 mm wide next to a ground layer from `R316` to `U28`: two of the four 100 uF sit near `U28`, up to 28 mm from the other two. `U59` sits 60 mm from the latch it watches, so its supply trace must be checked too.
+- **Distances over the limit:** `C205`-`U58` 9.4 mm, `D87`-`J20` 8.2, `D65`-`J15` 7.8, `C202`-`U58` 7.6, `RS1`-`U3` 7.2, `RS17`-`U49` 5.7, `R190`-`U2` 5.3, `C183`-`U2` 5.3, and nine signal capacitors at 5.1-6.9.
+- **Order blockers:** audit's signature on the 5 V table, bench tests 15 and 19, heating of the port FETs in a 2 s overload (test 23), timer emptying (test 22), the 95 V spike, breaker FETs and TI's answer, routing, brake board, motor housings measured, voltage check passed.
+
+---
+
 **2026-12-22, evening: 85 x 72 mm, placed, NOT routed, DO NOT ORDER.** Only `nerv.loon` and `nerv.volts.json` are current; schematic, board, BOM and fab files are still the old board.
 - **New:** own port for the waist; stop button on its own plug at 5 V; panel plug with current limit and bus buffer; latch 2 with its own supply; 5 V cut-off (`U58`); frame insulated from ground with one high-resistance tie; plug voltages to the brake board divided by 21; two more input clamps.
 - **KiCad 10.0.9, zones refilled, placed board:** 0 shorts, 0 crossings, 0 clearance errors, 0 equal-priority overlaps. 23 starved thermals and 499+ unconnected, because nothing is routed.

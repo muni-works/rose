@@ -21,7 +21,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 | 7b | Limit joint speed, stop a joint that exceeds it | nerv first, then nogn. The drive's own speed limit (RobStride `0x7017`) only counts once a bench test shows that it works in our control mode; write it and read it back anyway. nerv brakes with damping only: position gain 0, target speed 0, extra torque 0 | 7.6 rad/s mini. Never hold, never push in the direction of motion. Limp only if the bus keeps climbing with the brake on (voltage to be set, below 60 V) |
 | 8 | Low pack | Sit the robot down and open the ports at hart's 36 V cutoff | hart's firmware will open the pack at 36 V (not written yet), with its 30.4 V hardware trip behind it. This only makes it orderly |
 | 9 | Send torc a regen limit | From **brake health**, not from the pack: both channels good = normal, one = reduced, failed = zero. See "Limb messages" | Never relay hart's `charge_limit_A` as torc's limit. nerv's input diode keeps regen out of the pack, so that limit doesn't apply and would switch the brake's energy source off |
-| 9a | Own each limb port's current budget | Measure the port, send each torc its share, subtract the RobStrides on that port. See "Limb messages" | 17 A for 1 s and 10 A averaged over 10 s, for the **whole port** |
+| 9a | Own each limb port's current budget | Measure the port, send each torc its share, subtract the RobStrides on that port. See "Limb messages" | 17 A for 0.6 s and 10 A averaged over 10 s, for the **whole port** |
 | 9b | Set and check RobStride's CAN timeout | It is **off by default**: a motor then stays on its last command. Set parameter `0x7028` to 2000 (100 ms), save it (type 22), read it back | Every arming. Refuse to arm unless **every** motor reads back 2000 |
 | 10 | CAN interrupts | Set the MCP2518FD INT pins to open-drain (IOCON): three share `CANX_INT` | At boot |
 | 11 | Current sense | INA228: `ADCRANGE` 0, `SHUNT_CAL` 2097 | See `VALUES.md` |
@@ -32,7 +32,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 |---|---|---|
 | Blank or reset MCU | Hot-swap inputs, all port enables, `NECK_EN` and `BUS_CUT` have pull-downs: bus and ports off | No |
 | Port short | Limbs: off within about 1.6 us of crossing 39-50 A. Head 7-9.1 A, neck motors 6.1-7.9 A (TPS48111) | No |
-| Port overload | Limbs: off after about 0.48 s (at least 0.31 s) above about 20 A. Head and neck motors after about 0.22 s, at 3.7 A and 4.8 A | No |
+| Port overload | Limbs: off after about 1.6 s (0.85-2.4 s) above about 16 A (*proposed*). Head and neck motors after about 0.22 s, at 3.7 A and 4.8 A | No |
 | Input overload | Off after about 0.69 s (at least 0.44 s) above about 32 A, instantly at 70-90 A | No |
 | E-stop | The latch cuts the hot-swap and the four limb ports. It also cuts port 6 (neck motors) directly. Port 5 (the head) stays on, so the brain survives a STOP. **The power button may also stop the robot** (a press while `ARM_HOLD` is high): the panel and the manual must say so. A stuck power button, a shorted button wire or a hung MCU can't re-arm it. A second contact has its own latch of another part type, which also cuts everything | No |
 | Head asks for a stop, or its line opens | Neck motors off at once. Ports 1-4 stay on for the damped sink; a backup timer (about 60 s, `R172`) then sets the STOP latch | No |
@@ -50,7 +50,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 
 **How fast:** contact 1 stops at once. Contact 2 alone takes about 5 to 8 ms (`C185`); that only matters when contact 1's path is the broken one.
 
-**The stop button has its own plug, `J4` (JST GH-4, back): 1 STOP2_RET, 2 STOP_NC, 3 STOP2_NC, 4 GND.** Two separate normally closed contacts at 5 V, about 2 mA each. The button box has 60 ohm in contact 1 and 150 ohm in contact 2; kore's lead board adds fusible resistors and clamps (`electronics/stop-cable`). A crushed cable, or the two loops shorted together, trips `U48`. `J7` is an extra stop input, never the only one, and needs a shunt on 1-2 when no HAT is fitted.
+**The stop button has its own plug, `J4` (JST GH-4, back): 1 STOP2_RET, 2 STOP_NC, 3 STOP2_NC, 4 GND.** Two separate normally closed contacts at 5 V, about 2 mA each. The button box has 60 ohm in contact 1 and 150 ohm in contact 2; kore's lead board adds a 62 mA fuse and 43 ohm in each stop wire, a 62 mA fuse and 16 ohm in the ground wire, and one clamp per wire (`electronics/stop-cable`). A crushed cable, or the two loops shorted together, trips `U48`. `J7` is an extra stop input, never the only one, and needs a shunt on 1-2 when no HAT is fitted.
 
 **The E-stop always drops the robot.** Use it only under the overhead support or with people clear.
 
@@ -73,7 +73,23 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
   | `R188` and contact 2 shorted | as closed | up to 4.82 V |
   | 48 V on the wire through 10k | as closed | 5.43 V or more |
 
-  - **Limits at the pin, for 0.2 s:** `STOP_R2` above **1.56 V** = `R188` shorted, no new arming. Above **2.12 V** = foreign voltage: arms down, controlled sit. All errors added up are about 65 mV; the room is at least 80 mV. If the bench shows less room, the second becomes a warning only (coordinator).
+  - **Limits at the pin, for 0.2 s:** `STOP_R2` above **1.56 V** = `R188` shorted: warning while running, no new arming. Reliable only while the 5 V is above 4.72 V (audit). Above **2.12 V** = foreign voltage: arms down, controlled sit. All errors added up are about 65 mV (list below); the room is at least 80 mV. If the bench shows less room, the second becomes a warning only (coordinator).
+  - **What the 65 mV is made of** (ST DS13313 for the processor): DAC +/-23 steps of 4096 after factory trimming = 19 mV (Table 87); COMP offset +/-20 mV (Table 96); the reference after factory calibration (Table 17); divider resistors 0.1 % and pin leakage (Table 51). Added up, not averaged.
+  - **Limits for open and closed** (*proposed*, all settings). The latches never wait for these; they only tell firmware to drop the ports as well.
+
+    | Contact | Closed when | Open when | For |
+    |---|---|---|---|
+    | 1 (`STOP_NC`, `STOP_R1`) | below 1.0 V on the wire, 0.41 V at the pin | above 2.0 V, 0.83 V at the pin | 5 ms |
+    | 2 (`STOP2_NC`, `STOP_R2`) | above 1.6 V, 0.66 V at the pin | below 1.2 V, 0.50 V at the pin | 5 ms |
+
+    Between the two limits the last state stays; longer than 0.2 s there counts as open.
+    **No false stop:** at the lowest healthy 5 V (4.75 V) contact 1 reads at most 0.34 V and contact 2 at least 2.96 V, so 1.66 V and 1.76 V away from "open" on the wire, against 0.16 V of reading error (65 mV at the pin). Contact 2 still reads 1.85 V with 3.0 V of supply, and at that point `U52` has already stopped both latches.
+  - **Press test, in this order** (audit, kore, coordinator 2026-12-22). Both readings from the same press, with the 5 V moving less than 50 mV in between:
+    1. **Pressed:** both contacts must read open. If contact 2 doesn't: "contact 2", no arming.
+    2. **5 V check:** `STOP_R1` while pressed is the 5 V itself. Below **1.77 V** (4.3 V on the wire): "5 V too low", no arming. It refuses for certain below 4.25 V and never above about 4.7 V.
+    3. **Only then the ratio:** `STOP_R2` closed divided by `STOP_R1` pressed. Above **0.77**: "`R188` shorted", no arming. Healthy at most 0.71, `R188` shorted 0.845 or more, both before reading errors. Works at any 5 V above 4.25 V.
+  - **What of the 65 mV can differ between the two readings:** about 13 mV each, 26 mV together, against the 40 mV allowed. DAC non-linearity 4 + 2 steps, one DAC step, pin leakage 250 nA into 19.4k (Table 51), divider 0.1 %. Shared: reference, DAC offset and gain, comparator offset. Even if the comparator's whole 20 mV differed between the two readings, that is 13 + 20 = 33 mV, still under 40 mV (audit). **Void if the two readings ever use different comparators or DACs.**
+  - **5 V while running, no new parts:** `STOP_R2` closed follows the converter's 5 V. More than 10 % below its value right after the press test, for 1 s: warning and controlled sit. A worn contact gives the same warning. The button still works.
   - Refuse to arm unless both read closed.
 - **Press test** (coordinator 2026-12-22): before every session, after every power-up, and after 4 hours switched on. Motors off, person holds the button until the panel says which contacts opened. Warn from 3.5 hours: two beeps every 5 minutes, then "Sitting soon" for the last 5 minutes. At 4 hours a controlled sit, or hold and call for help if the feet aren't side by side. **A shorted contact isn't noticed until the next press test.**
 - **As soon as either contact reads open or `VBUS48` falls,** drop `HS_INP`, `HS_INP_G` and every port enable, and stay off until a new arm.
@@ -91,41 +107,78 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 - **Mini arm low-torque pose** (lymb, calculated): J1 0, J2 -20 (outward), J3 0, J4 0 degrees. In the squat J2 -45 instead, never -20: the hand would touch the floor.
 - **Order blocker:** the stop path isn't approved until the audit has reread it and the bench test below has passed.
 
-## 5 V faults (calculated 2026-12-22, audit has not confirmed it)
+## 5 V faults (calculated 2026-12-22, audit has not signed it)
 | Fault | What happens | Robot |
 |---|---|---|
-| `U5` shorted from VIN to SW | `U58` opens at 5.30-5.48 V. Peak behind it 5.5-5.96 V for some microseconds; the chips there survive 6 V. `D86` holds the converter side at 18-20 V until `F3` opens | stops |
+| `U5` shorted from VIN to SW | `U58` opens. Peak behind it about 5.3 V, see below. `D86` holds the converter side at 18-20 V until `F3` opens | stops |
 | `U5` loses its feedback | `U58` opens. `D107` and `Q56` switch `U5` off above 7-8 V, so `D86` stays cool. `F3` stays closed | stops |
-| `U58` shorted | Works as before, without the cut-off. **Nothing notices it** | runs |
+| `U5`, `F3` or `U58` stop giving 5 V | Contact 2 is fed from `+5V_BK`, ahead of the USB changeover: it reads open and latch 2 stops, with or without a USB cable. Without USB the logic dies too and `U52` stops both | stops |
+| The same, **USB plugged in** | `U28` changes to USB, so the logic stays alive and can say what happened. Only latch 2 is stopped; that is enough to cut the breaker and ports 1-4 and 6. Port 5 stays under firmware control | stops |
+| +5V shorted behind `U28` | `U28` or `U58` limits, +3V3 falls, `U52` stops both | stops |
+| **+3V3 lost or shorted, +5V stays** | Processor dead, ports off. `U52` sets both latches; the input breaker may stay closed for a moment, the E-stop still works. Latch 2 can't arm itself: its data input hangs on +3V3 (`R311`, `R312`) | stops |
 | `U6` shorted, 5 V on the 3.3 V rail | Processor and latch 1 may be destroyed. Latch 2 has its own supply (`U54`) and still stops the robot when the button is pressed | runs until pressed, or the watchdog |
-| +5V lost or shorted | Contact 2 reads open | stops |
 | Latch 2's supply lost or shorted | `R187` turns `Q52` on | stops |
 
-- **The margin is thin:** 5.96 V against 6 V, with twice TI's typical reaction time (TI gives no maximum) and a coil that saturates completely. To be measured.
-- `F3` must open below about 0.4 A2s at 20-25 A and break the pack voltage. Its type is still open.
+- **Peak behind `U58` with `U5` shorted: 5.61 V at worst,** if the fast current trip does nothing and only the over-voltage input acts. With the fast trip at most 5.33 V. Calculated by audit from Samsung's curves (`nerv-5v-samsung.ts`): 5 x 22 uF ahead of `U58`, 4 x 100 uF behind it, `R316` 50 mohm, pack 54.8 V, coil saturated down to 1 uH, the worse of -11 and 85 C, lowest tolerance, 10 % ageing assumed. With hardly any ripple on the capacitors, the strictest reading of the curves, it is 5.71 V. **Assumed, not from the sheet:** both reaction times at twice TI's typical value (2.4 and 1 us), because TI gives no maximum. multisim's own model agrees within about 0.1 V. **Accepted by the coordinator only together with bench test 15.**
+- **`R316`:** Vishay `WSL1206R0500FEA`, 50 mohm 1 %, 0.25 W (Vishay 30100). Lasting load 0.05 W at 1 A and 0.2 W at 2 A. In the cut-off it takes up to about 40 A for 3 us, some 0.1 to 0.2 mJ. Calculated for a metal strip of about 1 mg, that warms it by less than 1 C. Vishay's sheet has no pulse numbers and points to an online tool, so **this is a calculation, not the maker's curve.**
+- **Highest allowed voltage of every chip on these rails** (makers' absolute maximum): on `+5V_BK` `U28` TPS2116 6 V. On `+5V` `U6` TLV62569 6 V, `U29`/`U31` TCAN1044AV 6 V, the MCP2562FD transceivers 7 V, `U30` TCAN1042HGV 7 V, `U37` REF3325 7.5 V, `U38` TLV3202 7 V, `U56` TPS2553 7 V. Capacitors 10 V or more. `PANEL_5V` follows `+5V`, so **every part on kore's panel must take 6 V too.**
+- **Start-up** (calculated for the smallest limits and the largest capacitors; `U5` may limit at 0.95 A, TI's lowest valley limit):
+  1. `U5` fills 132 uF ahead of `U58` in at least 1.75 ms: 0.4 A. Nothing else is connected yet.
+  2. `U58` raises `+5V_BK` at 0.07 to 0.38 V/ms (`C208` 10 nF; TI: 2000 / pF, spread as its current of 0.81-3.82 uA). 480 uF take at most 0.18 A. `U28` keeps every load off until 4.0 to 4.6 V. `U58` gets at most 0.9 W, falling to nothing, and about 6 mJ in all. Even lasting, that would be under 70 C of warming at TI's 74.5 C/W; it shuts itself off at 154 C.
+  3. `U28` then switches `+5V` on: capacitors 0.09 A, 3.3 V side about 0.4 A, still 0.18 A for the ramp: about 0.7 A. **The panel (up to 0.37 A) waits** for at least 18 ms (`R317`, `C215`). The fastest ramp is over in 4 ms. The slowest takes about 18 ms, but then the capacitors need only 0.03 A. Without the delay the sum would be about 1.1 A.
+  4. Everything on: about 0.9 A (panel 0.27, 3.3 V side 0.4, CAN 0.23, estimated). **That leaves little room under 0.95 A,** so measure it. Firmware raises its clock and wakes the CAN chips only 100 ms after its own start.
+  - **No bouncing:** when `U28` connects, `R316` drops at most about 5 mV during the 1.7 ms soft start, while the ramp gains at least 110 mV. TI gives no hysteresis for `U28`, so watch it on the bench.
+  - **No latch can arm:** `U59` holds both STOP latches for at least 120 ms after latch 2's supply is good, and starts again after every dip. After that, arming still needs a new button press.
+- **Lowest 5 V** at 1 A with every part at its worst: 4.81 V at `+5V_BK` (contact 2's feed, `R188`), 4.75 V at `+5V` (contact 1's feed, `R90`), about 10 mV less with copper (estimated). The stop itself works far below that; the CAN chips need 4.5 V.
+- **5 V budget:** about 0.9 A of the converter's 1 A. Panel 0.27 A with both fans at full speed (kore, calculated; 0.37 A while they start), 3.3 V side about 0.4 A, six CAN chips about 0.23 A (both estimated). So a HAT on `J7` gets nothing until this is measured.
+- **Hidden faults: nothing notices them.** `U58` shorted, `R293` shorted or `R292` open: the cut-off is gone and the robot runs as before. The processor can't test it, because the test switches the processor off. **A person checks it:** robot disarmed, bridge `TP1` to `TP2`; every light on 5 V must go out. *Proposed:* at first power-up, every 3 months, and after any 5 V fault.
+- `F3` is Bel `0685F1250` (C1F, 1.25 A, 63 V DC, breaks 50 A at 63 V DC, melts at 0.023 A2s). With `R200` and the fuse's own 0.21 ohm the fault stays near 35-42 A. Charging `C12` and `C186` takes at most 0.004 A2s.
 - After a trip, +5V returns only once the converter side has fallen below 4.8 V: switch the pack off and on.
+- **USB power present (`USB_SEEN`, PC7, high): refuse to arm and say why. Plugged in while running: warning and controlled sit** (coordinator 2026-12-22). 10k / 15k from the USB plug, 2.6-3.3 V. High for 50 ms counts; it also sees a charger that never talks.
+- The Ethernet chip's interrupt line gave up its pin for this: read its state over MDIO.
+
+### Each supply alone, dying and coming back
+| Supply | Dies | Comes back |
+|---|---|---|
+| +3V3 | `U52` stops both latches from 2.93 V down to about 1 V. Latch 2's data input falls with +3V3, so the false arm edge from the button line stops it too | `U52` holds both stopped for at least 140 ms; the button line rises, which is not an arm edge |
+| Latch 2's supply | `U59` stops both; without supply `R187` turns `Q52` on. On a hard short `U59` may be too slow for latch 1, `Q52` still cuts | `U59` holds both stopped for at least 140 ms, whatever state `U48` wakes in |
+| `+5V_BK`, no USB | +3V3 follows: as +3V3 | as +3V3 |
+| `+5V_BK`, USB in | Latch 2 stops. **Latch 1 stays armed** | Latch 2 stays stopped until a new press. A press can't arm while firmware refuses because of USB |
+| Pack | everything | as all of the above |
 
 ## Robot frame (coordinator 2026-12-22)
 The metal frame is tied to pack minus **only on nerv**: 1.41 Mohm to minus, 0.94 Mohm to 3.3 V, and 2 x 22 nF 1 kV in series for static. `H1` and `H2` touch the frame through their screws, `H3` and `H4` are insulated. Washers 6 mm at most.
 - **Read `FRAME_X` (PB2, COMP1):** normal 0.66 V (frame at about 2.0 V). Frame on minus, or a screw contact missing: near 0 V. Frame on 48 V: 3.3 V or more. *Proposed* limits 0.45 and 1.0 V, for 0.2 s.
+- **This reading is a safety duty** (coordinator 2026-12-22). A first frame fault does no harm, but only because it is noticed, blocks arming and ends operation. A second one can put the pack across the frame and the neck strip's thin trace.
+- **Test the reading at every start,** before arming: pull-up on PB2 must read above 1.0 V, pull-down below 0.45 V, both off again 0.45-1.0 V. Wait 50 ms after each change. Failed or stuck: no arming.
+- The bonding wire between insulated frame parts is **1 mm2 or more**, wherever a wire does it.
 - **Not normal:** no arming, and say why. While running: warn, controlled sit, no new arming.
 - A person touching the frame while one tie resistor is shorted gets at most 0.13 mA. **If a 48 V wire touches the frame, the frame is at pack voltage and the tie doesn't limit that current.**
 - **Hidden ties, one owner each:** motor housings (**nerv, bench**; the RS00, RS02, RS03 and EL05 manuals don't say), USB-C shell `J3` and the klik HAT's holes (nerv), Ethernet, camera, speaker and compute module (nogn), stop cable shield and panel (kore), pack case (hart), neck parts (gryp). The frame plan isn't finished until every motor type has been measured.
 
 ## Panel (kore)
-- I2C behind `U57`: `0x20` buttons and lights, `0x2F` fan (not final), `0x48` temperatures (reserved). Read at least every 0.5 s. Fan watchdog 4 s.
-- Panel or fan lost: warning after 2 s, arms down after 5 s, controlled sit 10 s later.
+- I2C behind `U57`: `0x20` buttons and lights, `0x2F` fan (not final), `0x48` temperatures (reserved). Read at least every 0.5 s.
+- **Panel lost** (no answer for 2 s): at once arms down, no new movements, warning. Controlled sit 10 s later.
+- **Fan lost** (below half its set speed for 5 s): the same, sit 10 s later.
+- **After any gap in the answers, however short:** write all settings again (lights, fan, temperature chip) and read them back. The chips may have restarted.
+- **Fan chip watchdog:** switch on its continuous mode at every start and after every gap; it is off after power-up. Then the fan runs at full speed if nerv goes silent.
+- **Panel's 3.3 V:** read it every round on the third input of `0x48`. Below 3.0 V or above 3.6 V counts as panel lost.
+- Never add a pull-up to 5 V on the panel's side of `U57`.
 - **Temperatures** (rose, provisional; all four are settings): neck air 45 C arms down, 48 C sit; neck plate 65 C arms down, 70 C sit. Sit 10 s after the limit. Use the ratio to the third input. A missing or shorted sensor counts as too hot.
 
 ## Brake signal missing while running
-Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s timer is only the backup. **Open:** nobody has shown yet that the bus stays under 60 V during a sit without the brake.
+Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s timer is only the backup. rose: a sit or hold returns about 0.02 J, but a caught fall with every joint braking up to **170 J at 750 W** (a ceiling, `body/power/POWER.md`). 1 J already needs 1.9 mF to stay below 60 V, so capacitors can't solve it. **So keep a voltage limit that acts by itself:** if the bus climbs towards 60 V, reduce damping, then let the motors go soft. **Open.**
 
 ## Neck motors (with gryp and nogn) *proposed*
 - Tilt torque: clamp every command to **1.5 N·m**, and write the drive's own limit (`0x700B`) to 1.5 and read it back. Off at 2.0 N·m for 50 ms, 3.0 N·m for 10 ms, or no replies. The head can give way slowly with the body leaning about 75° forward, or 45° back looking fully down: a position error there is not a motor fault. Slow nods down while the body leans far forward.
+- **Turn motor (EL05), with gryp 2026-12-22, *proposed*:** position mode CSP (`run_mode` 5), `limit_spd` 3 rad/s, `limit_torque` 1.0 N·m, soft stop at 50° each way. Written and read back before every enable; everything is lost when port 6 loses power. **Own 5 ms cycle:** every write is answered with the speed. Above 4 rad/s in two readings in a row: `P6_ENM` low. That takes about 12 ms, calculated. The end stop has to survive a hung processor and a motor that ignores one of its limits by itself; gryp is designing it so that it gives way. **Bench:** are the limits kept if they are written before the enable, and what does the head do when the 100 ms CAN timeout strikes in CSP?
 - `damper` (`0x702A`) read back as 0, `0x7028` read back as 2000, or don't enable.
 - E-stop: limp at once. Damping for up to 1.0 s only on a commanded stop, ending early after 200 ms below 0.1 rad/s.
-- **Broken neck:** if both `SEAT` lines open for 20 ms while port 5 is on, store "neck opened under power" in flash, report it and refuse to enable, also after a power cycle, until someone confirms: "replace or check the shear pins and look at the chuk's claws". A head pulled off live gives the same fault on purpose. gryp runs `SEAT` through the break bolt and along both edges of the power strip, so a broken bolt or torn strip opens it. The refusal stays until somebody confirms the repair.
-- **Head's 48 V switch:** if "48 V good" falls while `HEAD_EN` is high, wait for 1 s of steady 48 V, hold `HEAD_EN` low for at least 100 ms, then raise it. Twice at most, and **never after a short on port 5** (its breaker tripped, or `P5_VS` didn't rise).
+- **SEAT opens while running:** one open wire is enough to switch ports 5 and 6 off in hardware, and neither comes back by itself. nerv does the sit without the head, by the rules under "Head goes silent". **If the body already leans too far or has fallen: damping only, never the sit.**
+- **What opened it:** gryp puts the release button's lever in `SEAT1` and the bolt's tear wire in `SEAT2`; the strip has one wire along each edge. Store which opened first and what is open after 20 ms, and report the likely cause: only `SEAT1` = button, only `SEAT2` = bolt, both = lock turned, plug open or head off. A strip torn on one edge looks like the button or the bolt.
+- **Every one of them** is stored in flash as "neck opened under power" and blocks arming, also after a power cycle, until a person confirms: "replace or check the shear pins and look at the chuk's claws".
+- **The head restarts by itself** (nogn): after a short contact break it tries again after about 1 s, a few times. That gives no control back. A sit that has started is finished, and a person must enable again. More than 3 returns within a minute: neck fault, no arming, port 5 stays on (*proposed*). Port 5's trips are above the 2.2-2.8 A of such a restart.
+- **Head's 48 V switch** (agreed with nogn 2026-12-22): if "48 V good" falls while `HEAD_EN` is high, **don't touch `HEAD_EN` for 20 s;** the head's switch retries by itself for about 15 s. Then one pulse: `HEAD_EN` low for **12 s**, then high. Under 10 s the head takes it for a loose contact and may ignore it. **One pulse only,** then stay off and report. **Never after a short on port 5** (its breaker tripped, or `P5_VS` didn't rise). More than three returns of "48 V good" in a minute = report a neck fault.
 
 ## Head goes silent *(simulated by rose, nothing tested)*
 **Walking only under an overhead support with a person there**, until the points below are solved.
@@ -158,6 +211,13 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 - **A single leg at low pack voltage** needs about a 35 A cap: at 36 V its peak would be 40 A, above the low end of the port's 39-50 A trip.
 - **Hot battery plug:** `U42` next to `J1` reads the board temperature. Lower the current well before 90 C at the contacts; the offset between the two isn't measured.
 
+## Just under the port trip
+Until 2026-12-22 a limb port could carry almost 20 A forever, but its XT30 plug is rated 15 A continuous (30 A for 1 minute). **New, *proposed*:** the hardware trips at 16 A (14.9-16.5 A) after about 1.6 s (0.85-2.4 s). rose's longest simulated times above 14 A: 0.16 s walking, 0.3 s in a stumble (guessed), 0.61 s getting up at 1.5 times the load.
+- **Warn first:** a port above 14 A for 0.6 s tells the control loop to lower the load, before the hardware cuts a leg.
+- By TI's sheet a shorter overload empties the timer through a switch, so walking peaks shouldn't add up. **Bench test 18 must show it.**
+- At 15-16 A forever the two FETs make about 3-4.5 W and the plug is just above its rating. The 10 A average over 10 s (task 9a) stays firmware's job.
+- Getting up on one leg alone would hold more than 16 A for up to 1.6 s: forbidden (rose; it also needs more torque than the knee has).
+
 ## Limb messages (nerv to torc)
 All *proposed*; agreed in principle with torc 2026-12-22.
 
@@ -172,16 +232,29 @@ All *proposed*; agreed in principle with torc 2026-12-22.
 | Cutting a share | effective at once |
 | Raising a share | only after the other motors' cuts have had 30 ms to act, so the sum never goes over |
 
-- **Against the trip:** a limb port opens after at least 0.31 s (0.48 s typical) above about 20 A (18.4 A at the low end). Measuring, sending and acting takes about 40 ms.
+- **Against the trip:** a limb port opens after at least 0.85 s (1.6 s typical) above about 16 A (14.9 A at the low end). Measuring, sending and acting takes about 40 ms.
 - **Messages can't prevent the instant trip** at 39-50 A. Fixed limits in the motors must keep the sum on one port below 38 A. torc proposes 7 A each with three on a port (not confirmed by its firmware).
 - **RobStride** has no bus-current message. nerv limits it through the motor's own torque or current limit and counts it at that worst case.
+
+## Every reason to refuse arming (panel blink codes)
+Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. Several reasons: the panel shows the lowest number, the head gets all of them as messages.
+
+| Code | Group | Reasons |
+|---|---|---|
+| 1 | Stop button | press test missing or older than 4 h; a contact open; contact 2's resistor shorted; foreign voltage on the stop wires; latch self-test failed; backup timer test failed |
+| 2 | USB cable plugged in | `USB_SEEN` high |
+| 3 | Pack | above 51.8 V; too low or too cold; warning from hart; breaker tripped; precharge failed |
+| 4 | Brake | board silent or plugs out; a channel failed; a limb diode shorted or open |
+| 5 | Wiring or motor | 5 V too low; frame reading not normal or its test failed; port tripped; port 5's off-check failed; neck opened under power; CAN timeout not read back; a motor or torc missing; current limits too high |
+| 6 | Panel or cooling | panel lost; its 3.3 V wrong; fan lost; too hot; a temperature sensor missing |
 
 ## Arming checks (each start, each with its own reported reason)
 1. Pack side no higher than 51.8 V nominal (51.18-52.42 V). Hardware keeps the limb ports off above it; firmware reports why. `U38` does it in hardware by making the arm edge a stop; `HV_BLOCK` tells the firmware.
 2. Brake board answers with its square wave, and each channel passes its self-test: current pulse right, and each of its two switches proven to block alone. Leave time between channels to recharge: a 100 us pulse takes about 4.4 V out of 1,000 uF.
 3. Each limb diode: with ports off and the brake bus charged, every limb output must read near 0 V (not shorted). With one port on at a time, a brake pulse must draw current through that port (not open).
 4. Every RobStride reads back its CAN timeout (task 9b).
-5. Every torc reports its fixed bus-current limit and limb position. The sum per port must be 38 A or less. **Gap:** RobStride has no bus-current limit that we know of, so this can't be guaranteed on a mixed port.
+5. `USB_SEEN` low, and the frame reading tested and normal.
+6. Every torc reports its fixed bus-current limit and limb position. The sum per port must be 38 A or less. **Gap:** RobStride has no bus-current limit that we know of, so this can't be guaranteed on a mixed port.
 
 **Brake fault while moving:** don't cut the limbs, because moving motors still return energy. Set the regen limit to reduced or zero, tell nogn and slow every joint down under control, sit the robot down, then disarm. Do this at the **first** failed channel, RobStrides first. If the second channel fails during that stop, nothing holds the bus under the RobStrides' 60 V rating. *The exact sequence is still to be agreed with torc firmware and nogn.*
 
@@ -216,9 +289,16 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
 10. **CAN timeout (100 ms) on a loaded bus:** it must never trip in normal running.
 11. **MCU dead for 10 minutes** with ports on.
 12. **Reversed battery with the bus still charged.**
-13. **Dead short on `VBUS48`** with the full 1.0 uH battery lead: `VIN_F` at most 80 V, `Q2`/`Q3` unhurt.
+13. **Dead short on `VBUS48`** with the full 1.0 uH battery lead: `VIN_F` at most 95 V, above 80 V for at most 10 us and above 60 V for at most 20 us, `Q2`/`Q3` unhurt.
 14. **Motor housings,** each type (lymb's list): unplugged, housing to minus, plus and both CAN pins, leads both ways round; output disc to housing at several angles; capacitance to minus; powered at 48 V through a current limit, voltage from housing to minus. No high-voltage test on a complete motor.
-15. **5 V cut-off:** peak behind `U58` with `U5` bridged, and with `R23` lifted.
+15. **5 V cut-off (order gate, before the chips behind `U58` are fitted):** peak on `+5V_BK` at the capacitors with `U5` bridged from input to coil, at 54.8 V, with the coil at no load and at 1 A. Once with the capacitors at about 85 C, once at -10 C or colder. With the fast trip working, and without it if possible. **Above 5.7 V the chips aren't fitted.** An ordinary board should read about 5.2 V, at most 5.43 V (audit, calculated). Above 5.45 V: stop and recalculate, even though it's below 5.7 V. Also with `R23` lifted.
+    - Then, with the chips fitted: `TP1` to `TP2`. 5 V lost with a USB cable in: breaker and ports 1-4 and 6 must open. Every row of "Each supply alone", dying and coming back.
 16. **Plugs:** `J4`, `J5`, `J18` and `J20` with real parts, forced and turned round.
 17. **Stop readings:** `STOP_R1` and `STOP_R2` in every state of the table, hot and cold, and with 48 V on a wire through kore's lead board.
-18. **Offset between `U42` and the battery plug's contacts** at 25 A.
+18. **Port timer:** walking-like pulses above 16 A (0.15 s on, 0.3 s off) for a minute must not trip a port, nor 17 A for 0.7 s with 1 s pauses, ten times (rose). A steady 17 A must.
+19. **Contact 1 at low 5 V, cold (order gate: before ordering):** contact 2 held closed with a jumper. Lower `+5V` from 4.75 V in small steps until `U52` stops the board by itself (2.87 to 2.99 V on `+3V3`), and open contact 1 at each step. Latch 1 must stop every time. Calculated by audit for 51fb01c0: `Q7`'s gate gets 2.68 V at `+5V` = 2.87 V and needs 1.70 V at -20 C.
+20. **Offset between `U42` and the battery plug's contacts** at 25 A.
+21. **5 V start-up:** at -10 C or colder and warm, at the lowest pack voltage, with the largest load: panel connected, all CAN chips awake. `+5V` must rise once, without dips, and neither latch may arm. Then measure the lasting 5 V current; above 0.85 A stop and recalculate.
+22. **Port timer emptying,** on one TPS4811 board: 20 A for 0.5 s, then 5 A. `TMR` must be under 0.1 V within 0.1 s. TI describes a pulldown switch but gives no resistance. **Open until measured.**
+23. **Port FETs in a long overload:** 16 to 44 A may last up to 2.35 s. At 44 A each PSMN5R5 takes about 11 W cold and near 20 W hot, the 2 mohm shunt 3.9 W (multisim). Their heating over 2 s isn't checked yet. **Order blocker.**
+24. **Port 6 arming delay:** `HEAD_ESTOP` pulses of 20 us to 1 ms. After every pulse that disarms, port 6 must stay off for at least 150 ms.

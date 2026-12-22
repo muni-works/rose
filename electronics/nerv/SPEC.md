@@ -17,17 +17,17 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 - **Which limb goes where (mini, *proposed* 2026-12-22):** `J11` left arm, `J12` left leg, `J13` right leg, `J14` right arm. The waist has its own port 7 (`J20`, back, Micro-Fit: 1 48V, 2 GND, 3 CANH, 4 CANL) and shares `J11`'s CAN bus. `J14` hangs on the shared SPI bus, so it gets the limb the robot can best do without.
 - **Brake board:** `J17` power, `J18` signals (JST GH-11, back): 1-4 limb ports 1-4, 5 neck port, each **divided by 21** (2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one resistor shorted), 6 GND, 7 BRK_OK, 8 BRK_STAT, 9 BRK_TEST, 10 and 11 GND.
 - **Neck port (`J15`):** 12-way Molex Nano-Fit right angle (1053141112), 3 A, fed by Port 5. Pins: 1 48V, 2 GND, 3 CANH, 4 EN, 5 SEAT1, 6 T1_P, 7 48V, 8 GND, 9 CANL, 10 ESTOP, 11 SEAT2, 12 T1_N (n sits across from n+6; shared with `nogn` J800 and `gryp`). **Not hot-pluggable: don't connect or disconnect with 48 V on.** 48 V is off unless the head is seated, decided in hardware. See `VALUES.md`.
-- **USB-C (`J3`):** logic-only +5 V bench/flashing/black-box supply (OR'd with buck `+5V` via Schottky diodes `D4`/`D5`).
+- **USB-C (`J3`):** logic-only +5 V bench/flashing/black-box supply, through `U28`. nerv doesn't arm while USB power is present, and sits down if it appears (2026-12-22).
 - **Stop button (`J4`):** JST GH-4 on the back: 1 STOP2_RET, 2 STOP_NC, 3 STOP2_NC, 4 GND. Nothing else goes on it. See `FIRMWARE.md`.
 - **SWD (`J6`):** Tag-Connect `TC2030-IDC-NL` on `F.Cu`, silkscreened `"TC2030 SWD (front)"`.
 - **Parallel `klik` v0.1 HAT stacking header (`J7`) & cable header (`J5`):**
-  - `J7`: Samtec `ESW-104-12-x-D` (2×4 2.54 mm THT vertical female, 11.05 mm body, 1.00 mm drill / 1.45 mm pad) on `F.Cu`, horizontal 4 columns (`+X`) × 2 rows (`+Y`), Pin 1 at `(73.50, 9.00)` mm. Shares every panel signal with `J5` (JST GH-10) **except the stop contact**. **The real E-stop button goes on `J4` only; `J7` is an extra stop input, never the only one** (coordinator 2026-12-22). Silkscreen: `E-STOP HERE` at `J5`, `EXTRA STOP ONLY. NO HAT: SHUNT 1-2` at `J7`.
+  - `J7`: Samtec `ESW-104-12-x-D` (2×4 2.54 mm THT vertical female, 11.05 mm body, 1.00 mm drill / 1.45 mm pad) on `F.Cu`, horizontal 4 columns (`+X`) × 2 rows (`+Y`), Pin 1 at `(73.50, 9.00)` mm. Shares every panel signal with `J5` (JST GH-10) **except the stop contact**. **The real E-stop button goes on `J4` only; `J7` is an extra stop input, never the only one** (coordinator 2026-12-22). Silkscreen: `E-STOP HERE` at `J4`, `EXTRA STOP ONLY. NO HAT: SHUNT 1-2` at `J7`.
   - `J5` = panel, JST GH-8: 1 +5V (0.4 A limit, `U56`), 2 GND, 3 SDA, 4 SCL (buffered, `U57`), 5 GND, 6 ARM_STAT, 7 open, 8 BTN_PWR. **No stop contact.** Both older GH-10 pinouts are withdrawn: don't build them.
   - **Cam-approved `klik` v0.1 pinout (`J7` Pins 1–8):**
     1. `GND` (Pin 1)
     2. `STOP7_NC` (Pin 2, through `Q51`; the text below described the old shared circuit) — **normally-closed fail-safe** (closed to `GND` = RUN; open/unplugged = STOP). Inverted via `Q7` (`2N7002`) + `R90` (`100k` pull-up to `+3V3`) → `STOP_PRE`. Bench shunt across Pins 1–2 (`SHUNT 1-2 / RUN w/o klik` in silkscreen) allows running `nerv` standalone without `klik`.
     3. `BTN_PWR` (Pin 3) — passive bypass of `klik` MCU.
-    4. `+5V` (Pin 4) — ~4.7 V after `D4`/`D5` Schottky OR-diode (~500 mA headroom from `LM5164`).
+    4. `+5V` (Pin 4) — about 5.0 V from `U28`. The converter `U5` gives 1 A and `U58` limits at 1.8-2.2 A for **everything** on 5 V; the budget for a HAT is still open, so don't count on 500 mA.
     5. `I2C_SDA` (Pin 5) — shared I²C bus (`R30` 2.2 kΩ pull-up on `nerv`; existing `nerv` addresses: `0x40` INA228, `0x50` 24AA02E48).
     6. `I2C_SCL` (Pin 6) — shared I²C bus (`R29` 2.2 kΩ pull-up on `nerv`).
     7. `PANEL_INT` (Pin 7) — pulled up by `R66`, not read since 2026-12-22.
