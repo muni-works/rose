@@ -1,0 +1,3 @@
+// mini cells: rise = air part + resistance part, fitted to 35 mOhm 13 K and 52.5 mOhm 17 K. 25% less air scales the air part by 1/0.75.
+// adiabatic heating of one 48 g cell (3 in series), 900 J/kgK
+fn main(){let k=(17.0f64-13.)/17.5;let a=13.-35.*k;println!("air part {a:.1} K, {k:.3} K per mOhm");for r in [35.0f64,60.,90.]{let(n,l)=(a+k*r,a/0.75+k*r);println!("{r} mOhm: +{n:.0} K, +{l:.0} K with 25% less air; reaches 48 at room {:.0} / {:.0}",48.-n,48.-l)}for p in [41.0f64,34.,20.]{let i=p/10.8;for r in [0.06f64,0.09]{let q=i*i*r;println!("{p} W, {r} ohm: {q:.2} W per cell, no cooling at all: 54 to 57 C in {:.0} s",3.*0.048*900./q)}}}
