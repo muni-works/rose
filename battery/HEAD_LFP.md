@@ -286,7 +286,7 @@ Every limit made for the old cells, from the library on main. **All new values a
        | stuck at gryp's 2 Nm, which is only a program | 33 W | until something switches off |
        | stuck and gryp's limit fails, 5.5 Nm | about 250 W, 5 A | the same |
 
-       **Proposal, two steps on a supply line only for this motor, both in hardware and latching: over about 1.25 A at once, and over about 0.15 A (7 W) as an average that follows with a time constant of about 10 s.** All upper bounds from the torque curve (gryp), nothing measured, for audit to read.
+       **Proposal, two steps on a supply line only for this motor, both in hardware and latching: over 45 W within 0.3 ms (was about 1.25 A, see below), and over about 0.15 A (7 W) as an average that follows with a time constant of about 10 s.** All upper bounds from the torque curve (gryp), nothing measured, for audit to read.
          - **An average, not a timer that starts over (gryp's question, 2026-12-22):** a fault that comes in pulses would reset such a timer for ever.
          - **By hand,** stuck at gryp's 2 Nm, and just under the upper step (gryp's new figures from the winding's published 2.72 Ω; the table above stays as the upper bound):
 
@@ -316,7 +316,12 @@ Every limit made for the old cells, from the library on main. **All new values a
          - **Two things were missing (audit, 2026-12-22), and with them it doesn't fit even at 0.6:** the motor's gears take about 0.13 Nm on top, so 0.6 becomes about 6.5 W and 0.8 about 9.7. And the threshold in the example above is only 5.9 W at 36 V, before tolerance.
          - **So nodding needs pauses from the start, with any ring (audit, hart). The 7 W stay, they protect the cell.** Nodding at most half of the time, by hand: about 3.3 W at 0.6 and 4.8 at 0.8, plus the electronics, not measured. At 0.8 and a low battery that leaves about 1 W for electronics and tolerance, so it's tight. skul: half of the time is enough. Only movement counts, as long as the ring does the holding and the motor doesn't; gryp agrees; following a face up and down for long isn't possible that way. Never more than about 5 s of nodding in one go, because the limit averages over about 10. **A program does the pauses. If it fails, the limit in hardware trips, so the cell stays protected.**
          - Leaning far over with a ring at 0.8, lifting takes about 17 W, so it trips after about 5 s.
-         - The upper step can stay at 1.25 A for now: even with the clutch slipping at 2.5 Nm it's about 57 W of 60 at 48 V. That's tight.
+         - **The upper step gets a second job: stop the head when the clutch is stuck and the program runs away (nerv, gryp, 2026-12-22). hart's requirement now, in place of 1.25 A: 45 W at most, tolerance included, opens within 0.3 ms, latches.** For the cell lower and faster is only better.
+           - **Power, not current:** gryp asks for 0.9 A, nerv for 1.2 to 1.3. A fixed 0.9 A is 43 W at 48 V but only 32 W at 36 V, and there a 3 g jolt (39 W) or the clutch check (about 40 W with a hot motor, gryp) would trip it. As current: about 1.2 A at 36 V, 0.94 at 48, 0.78 at 57.6.
+           - **Between 40 W needed and 45 allowed there's little room for tolerance.** If a hard jolt trips it now and then, the nod locks and a person enables it again. That's accepted.
+           - It opens both switches, sets the lock and turns on the discharge, and it's tested at every start (nerv).
+           - **Never blind at switch-on:** the motor's capacitors are filled through a resistor first, about 0.1 A, and the switches close only after that. Straight onto 300 µF, 1.25 A would take 12 ms.
+           - **It protects against the blow, not against pressing (hart, by hand).** 45 W are up to 3.2 Nm in a cold motor standing still, with the head's weight about 62 N at 56 mm, until the slow step trips after about 1.7 s. To stay under 40 N there it would have to be about 17 W, less than nodding needs. **So the rear gap still has to have room for a whole hand at the hard stop. No limit replaces that.**
          - Holding gets easier, the ring does it. Its heat is new, up to 1.5 W at the axis, and goes into the heat test.
     2. **The heat test twice:** as written below, and once with the temperature switch bridged, because that's a single fault. The cell stays under 50 °C both times. If not, the limit comes down or a second switch goes in.
     3. **The switch's temperature comes from that test.** Thermocouples on the winding and at the switch: it has to open before the winding or the driver goes over the maker's limit. Measured where it lags most, driver and winding may be on different sides of the case.
@@ -355,7 +360,7 @@ Every limit made for the old cells, from the library on main. **All new values a
 
           | condition | today |
           |---|---|
-          | finger gaps at least 25 mm, or covered | **not met:** the rear gap to the chest has 0.1 mm to spare, which isn't a margin, so it counts as not met until a cover is measured (Coordinator). about 22 at the cap after tolerance (skul asks gryp whether it can get 3 mm lower), about 0 at the stem and the bars |
+          | **closer than 27 mm to the nod axis no finger gets in at all, also when pushed; a soft cover alone doesn't count there** (Coordinator, 2026-12-22). Everywhere else gaps of at least 25 mm, or covered | **not met:** the rear gap to the chest has 0.1 mm to spare, which isn't a margin, so it counts as not met until a cover is measured (Coordinator). about 22 at the cap after tolerance (skul asks gryp whether it can get 3 mm lower), about 0 at the stem and the bars |
           | cover measured at 20 N at most | nothing measured |
           | **the two chest gaps solved for a whole hand, not accepted** | open: 57 and 50 N there. skul |
           | a highest nod speed | gryp's 110°/s is only a program, see below |
@@ -412,8 +417,12 @@ Every limit made for the old cells, from the library on main. **All new values a
                   | **plus and minus of its supply shorted from outside** | **4.3** | **0.052 J** |
                   | the same through 1 Ω | 5.2 | 0.076 J |
 
-                  - The manuals don't give anything to count on. The outside way uses the diodes in the motor's output stage, and it works only if nothing in the motor's input blocks current flowing out. Not known. **Easy to try on a motor on the table, unplugged:** turn it by hand, then again with plus and minus bridged. gryp suggests it to the Coordinator.
-                  - It needs a contact that's closed without power, on the motor's side of the two switches, and the motor's capacitors emptied through a resistor first. **New fault it brings (hart): that contact closed while the switches are on shorts port 6.** So it may only close once both switches read off, and the limit has to survive it.
+                  - The manuals don't give anything to count on. The outside way uses the diodes in the motor's output stage, and it works only if nothing in the motor's input blocks current flowing out. Not known. **Easy to try on a motor on the table, unplugged:** turn it by hand, then again with plus and minus bridged. Cam has been asked. That one is an EL05, so a yes is only a good sign, an RS05 has to repeat it.
+                  - It needs a contact that's closed without power, on the motor's side of the two switches. **New fault: closed while the switches are on, it shorts port 6.** Conditions (audit, gryp, nerv, hart):
+                    1. The hardware signal that opens the switches lets the contact close, after a pause. Never the other way round.
+                    2. Before the switches close, the contact has been seen open. A welded one shows as almost no resistance, then nothing switches on.
+                    3. A small resistor in series that takes one mistake or opens. The brake gets weaker by it: gryp works it out, also with nerv's 4 Ω discharge resistor, which may do both jobs.
+                    4. If both fail, only port 6 trips, not the whole robot. nerv confirms.
                   - It works through the gears and the clutch: a gear that breaks or a clutch that slips too easily takes the brake away. The clutch check covers the second.
                   - **52 mJ against 60 in the cover is no margin, so no proof.** And a head at rest still presses: 0.54 Nm are 18 N at 30 mm and 30 N at 18 mm. **Closer than 27 mm to the axis that's over 20 N without any fall,** so there the cover has to keep fingers out altogether.
                   - Other dampers: silicone oil brakes every nod as well, too much for clutch and cell. Magnet and copper: far too weak.
@@ -451,7 +460,7 @@ Every limit made for the old cells, from the library on main. **All new values a
               - **A neck motor turned by hand doesn't hold port 6 up (gryp): about 0.8 V per rad/s, 6 V with a quick hand,** far under the 30. It can come near the 10 V, then the buttons do nothing while somebody turns the head. A dead detector is still possible, that's why there's no new arming until the memory reads "locked". **Exactly (nerv): "locked" has to be seen at least once after port 6 last went off.** At the start itself it may already read "enabled", because the buttons are pressed before.
               - **When port 6 goes off (nerv, `FIRMWARE.md`, #50):** stop button, head stop and head taken off: at once, in hardware. Planned swap: by program. Power button held 3 s: right after "motors off" (nerv's proposal, hart agrees). **Controlled sit: it stays on, on purpose, until up to 2 minutes after.** Both port transistors shorted: stays on until the main breaker opens.
               - **So at a controlled sit the nod is locked in two separate ways (audit, 2026-12-22; one program alone isn't enough, if it hangs the nod stays on for 2 minutes).** nerv reports the start of the sit over CAN, no new wire:
-                1. The head's computer and `U37` on nogn's board both hear it, and each can lock by itself. **A second chip that locks by itself is required (Coordinator).** nogn: yes, `U37` can.
+                1. The head's computer and `U37` on nogn's board both hear it, and each can lock by itself. **A second chip that locks by itself is required (Coordinator).** nogn: yes, `U37` can, and nogn writes its program. **On the desk base the second lock is open,** until it's shown what `U37` listens to there.
                 2. If nerv hasn't heard "nod is locked" within about 1 s, it switches port 6 off, right from the start of the sit (nerv, #50). The turn motor goes with it. **Condition: rose checks that a loose turn axis and a head held only by the ring don't upset the sit.** The ring is unproven, so nobody within reach of the head then either.
                 - Stop button, head stop and the speed cut-off work all the time in between. For adults only.
             - **A shorted contact or a taped-down button is a fault and stays locked:** each has to be seen open, then closed, then open again. Closed for more than 10 s: fault. Each has its own wire, broken means locked.
@@ -486,7 +495,7 @@ Every limit made for the old cells, from the library on main. **All new values a
             3. Only then does the torque go up. The head can't move further, so no gap gets smaller. The rubber in front of the stop has to be flat before that: 3° of give are another 3 mm at the rear gap.
             - **The spots near the axis have to be closed by the cover first (hart, audit, gryp):** with 0.5 Nm still 22 N at the bars and 28 at the side. Without a cover there's no check with people in reach.
             - **A program does the slow part.** If it fails, the clutch is all that's left, so "hands off" with a tone stays on top. A second, lower step in nogn's limit helps, but it limits power, not torque, so it counts only once measured on the motor (audit).
-            - Only with the body upright: leaning far over takes 1.37 Nm, and a weak clutch may slip at 1.3 (gryp). The rubber has to be flat at 0.5 Nm. audit asks whether the front stop is better, because the hands were just at the back.
+            - Only with the body upright: leaning far over takes 1.37 Nm, and a weak clutch may slip at 1.3 (gryp). The rubber has to be flat at 0.5 Nm. Against the front stop, once chin and bars are covered (audit, gryp); a face may be there, so the tone stays.
             - Good about it: with the encoder on the head's side, a slipping clutch shows directly, the motor turns and the head stands still.
           - It's short enough: about 0.5 s (gryp). At 2.5 Nm, about 52 W, the 7 W average would trip after about 1.4 s, at a low battery about 1.2.
         - A soft cover must not be pressed flat at the end of the head's travel, or the clutch's whole force comes through.
