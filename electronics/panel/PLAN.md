@@ -34,7 +34,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels | TLA2024; **Vishay NTCLE413E2103F102L,** 10k, 1 % in resistance and curve, 1 m lead; 10k 0.1 % pull-ups |
 | Second light at the front | plug | open |
 
-**Changed 2026-12-22 (coordinator):** the 5 V no longer come from nerv but from a finished module in its own metal tray, over their own cable. Cut-off and limiter move onto this board. See `../panel-power/PLAN.md`. Where the text below speaks of nerv's converter or its limit, that plan counts.
+**Changed 2026-12-22 (coordinator):** the 5 V no longer come from nerv but from a finished module in its own metal tray, over their own cable. Cut-off and limiter sit in that tray too, not on this board. See `../panel-power/PLAN.md`. Where the text below speaks of nerv's converter or its limit, that plan counts.
 
 **Current from nerv's 5 V, calculated.**
 

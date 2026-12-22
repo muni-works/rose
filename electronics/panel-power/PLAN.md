@@ -1,6 +1,6 @@
 # Panel power supply (on paper, 2026-12-22)
 
-**Decided (coordinator): a finished module in a metal tray, no second board of our own.** Nothing is ordered, drawn or measured. Numbers are from makers' sheets or by hand. The plan for our own board, with heat model and audit's points, is in this file's history (`0388637f`).
+**Decided (coordinator): a finished module in a metal tray.** audit agrees, but only **with a small protection board next to it** in the tray. So there is a board of our own again; the coordinator still has to agree to that. Nothing is ordered, drawn or measured. Numbers are from makers' sheets or by hand. The plan for our own board, with heat model and audit's points, is in this file's history (`0388637f`).
 
 ## What it does
 
@@ -20,47 +20,50 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 | Place | Parts |
 |---|---|
 | **nerv, at the tap** | `F4` 0.5 A for at least 100 V DC (part open), `R339` 10 ohm, flameproof and pulse-proof (part open) |
-| **Metal tray** | the module, two thermal switches on its case, the trip parts, clamp SMCJ58A, 2.2 uF, two bleed resistors. Clamp and bleed go to nerv only if nerv has room |
-| **Panel's own board** | plug for the 5 V, over-voltage cut-off, limiter: about 12 parts |
+| **Tray: module** | with two heat sensors on its case |
+| **Tray: protection board** | everything below, about 45 to 50 small parts, estimated |
+| **Panel's own board** | only a plug for the 5 V |
 
-## Heat cut (*proposed*, audit judges)
+## Protection board (plan for audit, no source yet)
 
-The 0.5 A fuse may stay closed up to 1 A. A fault inside the module could then make 25 to 50 W for good.
+In this order, 48 V side: plug → timer → clamp, 2.2 uF, bleed, two thyristors → module. 5 V side: module → crowbar → cut-off → limiter → plug to the panel.
 
-- **A thermal switch on the module's case closes at about 110 °C and fires a small thyristor.** That shorts the 48 V behind the 10 ohm, and `F4` opens. The robot loses the panel and sits. The fuse has to be changed.
-- **The switch carries only a few mA at about 12 V,** from a small capacitor charged from the 48 V. No chip, no separate supply.
-- **Two complete channels:** switch, capacitor, gate resistor, thyristor (ST TS420-600B), 4.7 ohm in series. One dead part leaves the other. They share only the plug, `F4`, `R339` and the 2.2 uF. Together about 16 parts.
-- **Switch, candidate:** Sensata/Airpax 6700 series, closing type, 110 °C, with gold contacts for small currents, screwed on. **I only know it from search excerpts, its sheet still has to be read.** That it's available as 110 °C closing type isn't confirmed.
-- **Tested at build and at service:** warm each switch, with the supply limited to about 20 mA, so no fuse is lost.
-
-**How long it takes,** by hand, for the whole potted block (49 J/K, assumed). The maker names 3.1 K/W to the air, its derating curve looks more like 17, so both:
-
-| Lasting fault | Air 20 °C | Air 85 °C |
+| Block | What it does | Parts, estimated |
 |---|---|---|
-| 50 W | 100 to 140 s | about 30 s |
-| 25 W | 206 s, or never (case then stays at about 98 °C) | 57 to 68 s |
-| 14 W | 413 s, or never (about 63 °C) | 104 to 157 s |
+| **Timer,** right behind the plug | above 0.22 A within 10 % for 0.3 s it fires thyristor A. Comparator with reference. Shunt of 1 ohm or less, *proposed* in the minus line, so the comparator works at a few volts. Own supply from the 48 V. Takes 5 A when plugging in | 10 to 12 |
+| **Input** | clamp SMCJ58A, 2.2 uF with soft ends right at the thyristors, two 220k bleed resistors | 4 |
+| **Heat channels A and B** | see below. Thyristor ST TS420-600B, 220 ohm from gate to cathode, 4.7 ohm pulse-proof in series | 2 x 9 |
+| **Crowbar** | shorts the module's output at about 7 to 8 V; the module may stay shorted for good | 4 |
+| **Cut-off** | TI TPS25947 family, right at the module's output, limit about 1 A | 8 |
+| **Limiter** | TPS2553-1, 0.53 to 0.66 A, stays off until the pack has been off for 10 s. Here and not on the panel, so the cable gets at most 0.66 A, about 3 W (audit) | 4 |
 
-**What this doesn't show: the spot inside gets much hotter than the case,** by hand several hundred degrees at 50 W. Potting and case are self-extinguishing (UL 94 V-0), but that doesn't replace the tray.
+- **Isolation:** 48 V side and 5 V side apart on the board, joined only by 1 Mohm and 1 nF. The two minuses meet on the panel's board.
+- **Cut-off window:** nerv's 5.30 to 5.48 V is too close, because the module gives 5.1 V within 2 % and up to about 5.3 with regulation and ripple. By hand about 5.32 to 5.52 V. Whether a blower switching off trips it: simulate, then bench.
+- **Need against the timer:** at most 0.14 A at 30 V, lowest trip 0.198 A (audit). Enough.
+- **Size:** about 450 mm² of parts plus plugs, so roughly 35 x 35 mm with both sides used. **Not placed.**
 
-**My advice: add audit's current timer as well,** a comparator at about 0.22 A for 0.3 s right behind the plug. Everything above about 14 W is then over after 0.3 s instead of half a minute or more. About 10 more parts in the tray. **audit decides.**
+### Heat channels
 
-**False trips while walking:** a thermal switch closing by mistake; a voltage step on the 48 V if the 2.2 uF is missing or broken (ST: 5 V/us with 220 ohm at the gate; plugging in gives about 2.6). Then the panel is dark and the robot sits, it doesn't fall.
+- **A sensor on the module's case in a small loop at about 12 V keeps the thyristor off. If the loop opens, the thyristor fires and `F4` opens** (audit). So a cut wire trips too. The sensor never switches 48 V.
+- **Two channels,** sensors at different places on the case, each with its own supply and thyristor. They share only the plug, the shunt, `F4`, `R339` and the 2.2 uF.
+- **Trip point 110 °C within 5.** The case may reach 105 (Traco).
+- **Sensor, two candidates, neither sheet read yet:** a thermal switch that opens when hot (Sensata/Airpax 6700 series, 110 °C), or a PTC sensor for motor windings (DIN 44081, audit's idea). **I prefer the switch:** it screws on and needs no threshold.
+- **A sensor stuck closed stays hidden.** The second channel covers it until the next test: warm each sensor at build and at service, supply limited to about 20 mA.
+- **A loose contact while walking could trip it.** A filter of about 0.3 s against short breaks. A real break: panel dark, robot sits, it doesn't fall. Same for a missing or broken 2.2 uF (ST: 5 V/us, plugging in gives about 2.6).
+
+**How fast,** by hand:
+
+| Lasting fault in the module | Ends after |
+|---|---|
+| 50 W | 0.3 s, timer |
+| 14 W, just under the timer | about 3 minutes at 85 °C of air, 10 or more at 20 °C (audit) |
+| 5 W in cool air | **maybe never,** case near 100 °C for good. The tray has to keep the plastic cool then too |
 
 ## Metal tray
 
-Closed, earthed the way nerv wants it, with a mineral sheet towards plastic (coordinator). rose looks for the place: beside or after nerv in the air stream, never ahead of it, not right above the battery plug. Pass on the bench: plastic at most 70 °C for good and 80 °C for a minute, on its side facing the tray (rose), no smoke, no flame.
+Closed, earthed the way nerv wants it, fixed, with a mineral sheet towards plastic (coordinator) and about 3 mm of air to it (audit). **The module is screwed to the tray, or its heat stays inside.** Cables with ferrules and strain relief right at the screw terminals, 0.2 Nm at most, checked at service: a loose 48 V screw is a heat source itself. rose looks for the place: beside or after nerv in the air stream, never ahead of it, not right above the battery plug. Pass on the bench: plastic at most 70 °C for good and 80 °C for a minute, on its side facing the tray (rose), no smoke, no flame.
 
 **Open, and not this supply's fault:** with both blowers dead rose guesses 85 to 95 °C of chest air. That alone is above the plastic's limit.
-
-## Panel's own board
-
-- **Over-voltage cut-off** (TI TPS25947 family). **nerv's window of 5.30 to 5.48 V is too close now:** the module gives 5.1 V within 2 %, plus regulation and ripple up to about 5.3 V, more for a moment when a blower stops. The blowers take 5.5 V. To calculate again, probably with a short filter.
-- **Limiter TPS2553-1,** 0.53 to 0.66 A, stays off after a short until the pack has been off for 10 s.
-- **Size:** about 60 to 80 mm² of parts plus the plug, estimated, on a board planned as 60 x 30 mm. There's no placement yet that shows it fits. **Heat:** under 0.1 W.
-- **The cable is ahead of the limiter.** The module limits at about 1.8 A, so a half short in the cable could get about 9 W. *Proposed:* a small fuse in the 5 V lead at the tray.
-- **If the module's regulation fails:** its sheet doesn't say how high the 5 V can go. The cut-off takes up to 23 V. Whether a crowbar is needed as well: audit.
-- **The two minuses** meet only on the panel's board. In the tray 1 Mohm and 1 nF join them.
 
 ## Emptying
 
@@ -72,12 +75,13 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). Panel, light
 
 ## Open
 
-- [ ] audit: heat cut with two thermal switches, timer yes or no, crowbar, fuse in the 5 V lead
-- [ ] nerv: fuse for 100 V DC, part for `R339`, room for clamp and bleed, how long 64 to 94 V last with the brake board dead
+- [ ] coordinator: protection board in the tray, yes or no
+- [ ] audit: the protection board's plan
+- [ ] nerv: fuse for 100 V DC, part for `R339`, how long 64 to 94 V last with the brake board dead
 - [ ] rose: place for module and tray; plastic against the hot chest air
-- [ ] kore: sheet of the thermal switch; window of the cut-off
-- [ ] Question for Traco, not sent, Cam decides: highest output if regulation fails, power drawn when shorted
-- [ ] Bench: 3, 10, 14, 25 and 50 W inside the tray until the cut; output shorted and half shorted for an hour; start at the lowest battery voltage
-- [ ] After audit: source only for the panel's part. Then the row for `U63` in `CONVERTER_FAULTS.md`
+- [ ] kore: sheets of the heat sensors; window of the cut-off
+- [ ] Question for Traco, not sent, Cam decides: highest output if regulation fails (if it's low enough, the crowbar can go), power drawn when shorted
+- [ ] Bench, in the real tray: 3, 5, 10 and 14 W for good or until the cut, 50 W for 0.3 s; the module's case at 85 °C of air and 0.48 A (the maker's curve is for free air); output shorted and half shorted for an hour; start at the lowest battery voltage
+- [ ] After audit: source for the protection board. Then the row for `U63` in `CONVERTER_FAULTS.md`
 
 Sources: Traco TMDC 06 (8 Oct 2026) and its curves (page 9); TI TPS2553, TPS25947; ST TS420; nerv's `SECOND_BOARD.md` (`30621fa7`).
