@@ -2,13 +2,13 @@ DO NOT CUT OR ORDER spine_2.032mm_5052.dxf or ref/spine_formed.stl yet.
 
 Bend values: laid out with an inside radius of 2.03 mm and K 0.45. Both are guesses, no shop has confirmed them.
 vcad's copy of the SendCutSend table lists 0.97 mm and K 0.48 for 5052 at 2.03 mm. The flat would then be about 0.55 mm longer.
-Check the shop's current bending table first, then regenerate the file.
+Check the shop's current bending table first, then draw the flat pattern again in Loon. fab4.py no longer makes it.
 
 Bend direction: 90 degrees up, towards the viewer of the DXF, at the line on layer BEND. Both pieces are the same. The outline is the same left and right, so a piece bent the other way is the same part turned over.
 
 Bend relief: beside the 10 mm foot the 20 mm wide part ends 2.03 mm above the end of the bend. That's on purpose and the pattern is right.
 ref/spine_formed.stl didn't show it until 22 December 2026 (wide part 6.1 mm too low on both sides). It now comes from ref/spine_formed.loon.
-fab4.py and gryp4.py still build the old shape without the relief. Don't take a spine STL from them.
+fab4.py and gryp4.py stop with an error for the mini, because they would build the old shape. For the full-size gryp they still work.
 
 The foot's hole is only in the bent model. It's drilled after bending.
 

@@ -288,6 +288,8 @@ def assembly(g):
 
 
 def write_size(size):
+    if size == 'mini':
+        raise SystemExit("fab4.py stopped: the mini's spine now comes from arm/tool/fab4/mini/ref/spine_formed.loon. This generator would build it without its bend relief and overwrite the do-not-cut notes.")
     g = G4.Gryp4(size, 0.0, detail=False)
     d = os.path.join(OUT, size)
     for sub in ('laser', 'print', 'ref'):
