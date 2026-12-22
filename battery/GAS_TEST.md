@@ -33,7 +33,7 @@
 
 ## Harmless test gas: what we need to do it ourselves
 
-By hand, 2026-12-22. Nothing chosen, nothing ordered, no price looked up. **It shows where gas goes. It doesn't show heat, flame, poison or pressure, so it doesn't replace the lab.**
+By hand, 2026-12-22. Nothing chosen, nothing ordered, no price looked up. **It shows where gas goes. It doesn't show heat, flame, poison or pressure, so it doesn't replace the lab. A passed run with test gas is never a passed gas test (Coordinator), and every report of one says so in its first line. If the sensors were too slow for the 1 s and 10 s bursts, those count as not tested, not as passed.**
 
 | what | why |
 |---|---|
