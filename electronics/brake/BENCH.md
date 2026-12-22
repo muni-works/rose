@@ -15,8 +15,8 @@ Written before any hardware is here, so that it can be run the day a motor is on
 | Order | Test | Has to be there | Blocked by |
 |---|---|---|---|
 | 1 | Friction, RS00 and input capacitance, RS00 (`body/FRICTION-TEST.md`) | board, bar, bottle, scale, multimeter, two resistors, two AA cells | nothing but Cam: audit passed #240 at `f3f7d5e3` |
-| 2 | Temperature, RS00 (test 1) | one supply 48 V 2 A, USB-CAN adapter, exact power meter, stop for 28 N.m | supply and stop aren't there, coordinator, Cam |
-| 3 | 60 V, RS00 (test 2) | two supplies (70 V in series), load box, lymb's plate and coupling, oscilloscope | box drawn on paper but not read by audit nor built, multisim's clamp pulse, one part sheet, Cam |
+| 2 | Temperature, RS00 (test 1) | one supply 48 V 2 A, USB-CAN adapter, exact power meter, stop for 28 N.m | supply and stop aren't there (stop passed on paper), coordinator, Cam |
+| 3 | 60 V, RS00 (test 2) | two supplies (70 V in series), load box, lymb's plate and coupling, oscilloscope | box drawn on paper but not read by audit nor built, energy limit (audit), RS06 coupling and front screws (lymb), one part sheet, Cam |
 | 4 | Temperature and 60 V, RS02 and RS06 | the motors, 10 A for the drive's supply | 2 and 3; only if the RS00 has passed test 2 |
 
 ## Which of the two RS00 is the sacrificial one
@@ -96,7 +96,7 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 
 ### Steps
 
-0. **The stop:** drawn by lymb on paper, `arm/build/MINI-BUILD.md`, "Stop for the RS00's temperature test", on `claude/j1-rs02`. **It holds 28 N.m on paper** (audit, 2026-12-22, at `ad7e720c`). **NOT TO BE MADE, and no screws bought, before audit has passed `aa0d2d58`.** The version before it (`7926c0d1`) had output screws going 4.0 mm into the motor, the limit is 3.5: the output stands 1 mm in front of the face, and the depth was counted from the face. Corrected by lymb, recalculated by brake: 3.0 mm in the output, 3.8 in the housing. The 4 mm plates and the 5 mm disc are fine with audit. **Two metal plates to swap, 4 mm aluminium:** 90 x 85 mm, the size of the maker's own test plate, and 60 x 60 mm, about one ankle motor's share of the 4 mm shin rose plans (not drawn yet, turned edges left out). **Write the plate's size next to every result.** The stop's frame costs the large plate about a tenth of its cooling, the small one a seventh (lymb's estimate), so the slow rise reads slightly warm.
+0. **The stop:** drawn by lymb on paper, `arm/build/MINI-BUILD.md`, "Stop for the RS00's temperature test", on `claude/j1-rs02`. **Passed by audit on paper for 28 N.m at `aa0d2d58`, for this commit only** (2026-12-22). It may be made once Cam agrees to the build. Its screws: 3.0 mm in the output, 3.8 in the housing. (Older versions had them up to 4.0 mm deep in the output, over the limit of 3.5.) The 4 mm plates and the 5 mm disc are fine with audit. **Two metal plates to swap, 4 mm aluminium:** 90 x 85 mm, the size of the maker's own test plate, and 60 x 60 mm, about one ankle motor's share of the 4 mm shin rose plans (not drawn yet, turned edges left out). **Write the plate's size next to every result.** The stop's frame costs the large plate about a tenth of its cooling, the small one a seventh (lymb's estimate), so the slow rise reads slightly warm.
    **Audit's conditions for the stop:**
    - Output screws: 3.0 mm of thread (M3 x 14, heads sunk 3.5 mm, no washers), into a material nobody knows. **By hand with a short key,** not to the full torque of a 12.9 screw.
    - Measure every screw, as in the friction test: at the output 3.5 mm deep at most, **counted from the output's surface, not from the motor's face.** At the front (M3 x 14, 3.8 mm as drawn) the measured depth minus 1.0 mm.
@@ -128,7 +128,7 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 
 **THIS CAN DESTROY THE DRIVE. One motor only, after everything else on that motor is done and written down. NOT APPROVED:** the coordinator takes this page to Cam first, together with the supply's real limits.
 
-**It decides whether the third brake channel in nerv gets built** (coordinator). **It doesn't count as designed until multisim has shown that nerv's clamps share the load,** see "Pass".
+**It decides whether the third brake channel in nerv gets built** (coordinator). **The energy limit hangs on how nerv's clamps share the load,** see "Pass".
 
 ### How it's held
 
@@ -200,14 +200,23 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 | | Pass |
 |---|---|
 | 1. It switches off by itself | between 57.5 and 61 V |
-| 2. **Energy into the bus after 60 V,** 1/2 x C x (peak² - 60²) | **RS00 and RS02 at most 10 mJ, RS06 25 mJ, EL05 5 mJ** |
-| the same as a peak | 63.2 V with 50 uF, 62.7 V with 150 uF, EL05 61.6 V |
+| 2. **Energy into the bus after 60 V,** 1/2 x C x (peak² - 60²) | **RS00 and RS02 at most 5 mJ, RS06 11 mJ, EL05 2.5 mJ** (brake's proposal, audit decides) |
+| the same as a peak | 61.6 V with 50 uF, 61.2 V with 150 uF, EL05 60.8 V |
 | 3. Afterwards nothing comes back | the bus doesn't rise again while the shaft still turns |
 | 4. It stays off | 10 s, with commands still coming and the bus back at 48 V |
 | 5. The load box never switched on during the 64 V window | |
 | 6. The drive still works | |
 
-**Where the energy limit comes from, PROVISIONAL:** 4 RS00, 9 RS02, 6 RS06 and 2 EL05 at their limit together give 0.29 J. **One clamp diode alone wouldn't survive that** (audit, Vishay's curves): it comes within about 0.15 ms, and there one takes about 0.23 J cold, 0.12 J at 85 C. It holds only if the clamps share: ten hot ones take about 1.2 J, four times as much. multisim is asked to run this pulse (1.9 kW, 0.15 ms, clamps at 85 C). If they don't share, the limit for all motors together is about 0.06 J, a fifth of the numbers above. Only when the clamps live is 94 V really a ceiling.
+**Where the energy limit comes from:** 4 RS00, 9 RS02, 6 RS06 and 2 EL05 at their limit together give **0.136 J.** multisim, 2026-12-22 (predicted, 1.9 kW for 0.15 ms from 60 V, clamps at 85 C, nerv `cc9e3c3a`): seven clamps count, and they share only partly. If one conducts earlier than the other six, it takes most of it. **Every one survives up to 0.14 J with nerv's own 25 uF, 0.24 J with four times 20 uF more.** The first limits here (10, 10, 25 and 5 mJ, 0.29 J in all) aren't proven.
+
+**Between the new and the old limit a motor has neither passed nor failed.** The recording then waits for one of two measurements of the clamps. The motor doesn't have to be tested again for it.
+
+| Clamp measurement (SMBJ58A, no motor) | How | Then |
+|---|---|---|
+| 1. Voltage at 1 mA of all seven, before they're fitted | bench supply and a resistor | within 1 V of each other: 0.29 J passes, with little margin (limit about 0.31) |
+| 2. Slope of one | charge a capacitor, 5 to 15 A for about 50 us through the diode, read volts and amps | 1.5 ohm or more: just alive at 0.29 J, no margin |
+
+Not covered: a second pulse before they've cooled, a damaged clamp, drives that don't switch off. Highest bus voltage with the clamps alive: 80 to 90 V in this pulse. **A drive may switch off within 57.5 to 61 V and still fail on energy: the stricter one counts.**
 
 **Switching off below 57.5 V** isn't dangerous, but too close to normal strong braking (57.6 V as drawn, 56.1 with the changes): report it, the robot could go limp for no reason.
 
