@@ -236,7 +236,7 @@ Both chip and comparator read the same `TH1`, so its own error cancels: the chip
 
 ## Fan supply
 
-One adjustable supply for both heads, 4.5 to 12 V. It has to go to the full 12 V with no firmware running or with the control line broken. The fan must be shown to start at the lowest voltage used, hot and aged. Not designed yet.
+One adjustable supply for both heads, up to 12 V. **The lower end is open:** Sunon's catalogue doesn't say from which voltage the fan starts (skul), so 4.5 V was only an assumption. Fan: MF50101V1-1000U-G99, 70 mA at 12 V, speed signal with two pulses per turn, open output for up to 13.8 V. It has to go to the full 12 V with no firmware running or with the control line broken. The fan must be shown to start at the lowest voltage used, hot and aged. Not designed yet.
 
 ## Fan
 
@@ -390,15 +390,22 @@ The chip measures `SYS_PU` while exactly one thing holds it off. Over a quarter 
 
 | Step | Time | Finds stuck |
 |---|---|---|
+| `TEST_HOT2` high, everything else off | 800 ms | `Q15` and `Q44`, see below |
 | everything off | 500 ms | both chains |
 | second on, no wave | 2 ms | `Q40`, `Q52` |
 | wave, second off | 300 ms | `Q54`, `Q56` |
 | both on, first reads "hot" | 2 ms | `Q41` |
 | both on, second reads "hot" | 2 ms | `Q55` |
 
-- **Good parts:** `SYS_PU` stays empty through the whole test, so the module and the pack notice nothing. The start takes 0.8 s longer.
+- **Good parts:** `SYS_PU` stays empty through the whole test, so the module and the pack notice nothing. With the test of `Q15` and `Q44` below, the start takes 1.6 s longer.
 - **A stuck part:** `SYS_PU` has voltage for 1 to 2 ms. The chip then switches off every way it has, both "hot" pins included. `SYS_EN` needs about 8.5 ms to rise and reaches roughly 0.5 V of 2.3 V, so the converters and the module stay off **[C]**.
 - **This includes `Q54` and `Q56`.** An earlier version let the module's supply come on for up to 0.2 s in that case. So there's no short supply pulse to compare with NVIDIA's sequence, unless two parts fail together.
+- **Before the switches, the chip tests `Q15` and `Q44` (drawn 2026-12-22, audit hasn't read it).** The 48 V switch is held off for the whole step.
+  - **`Q15`:** `TEST_HOT2` also turns `U15` off through `Q62` and loads `VSYS_OR` with 2.7 mA through `R995`. A good `Q15` then drops 0.35 to 0.7 V in its body diode. The chip compares `VSYS_OR` before and after with the same divider, so the divider's error cancels. Under 0.2 V: shorted, found up to 30 Ω **[C]**.
+  - **If `Q15` is shorted,** the head runs from the pack only while no 48 V is there, and says so. With 48 V it stays off. If the neck is plugged in meanwhile, the switch can stay on for the 0.1 to 0.2 s that `RUN_OK` needs to empty. That only matters if `Q1` or `U3` shorts in the same moment.
+  - **Not covered:** a pack plugged in while the head already runs on the neck. The next start tests it.
+  - **`Q44`:** 48 V is there and `VSYS_OR` is over 6 V and above the pack: it doesn't open, no start. **It can't be seen with a pack over about 12.0 V,** because that hides the rail's 12.3 V. The next start with a lower pack or without one finds it.
+  - **`U15`'s enable comes from `VSYS_OR`, not from the pack,** so no part joins the 12 V rail to the pack here.
 - **What the two still share:** `TEMP_OK` itself. The test can't see `U28` stuck high. The second sensor does, once it gets hot.
 - The module's switch (`U24`) stuck on isn't covered by the test. After every stop the chip checks that the module's supply has gone and reports it if not.
 

@@ -18,4 +18,10 @@ Rule (coordinator, 2026-12-22): the robot's metal frame meets pack minus at one 
 | Neck plug `J800`, pack plug | GND contacts, plastic housings | yes |
 | Mic switch `SW1` | not checked | lever and case: check the maker's drawing |
 
-Everything marked "skul" depends on the mechanical design and isn't confirmed yet.
+**skul's answers, 2026-12-22, from the drawings:**
+
+- **Insulated:** heatsink, module standoffs and fan on the mini. On the pro the heatsink too, but its neck gets metal strips and through-bolts, and that distance is still to be checked.
+- **Open, not drawn yet:** camera holders, antennas, the microphone board's screws, the pro's fan holder, the back of the speaker cup.
+- **USB-C:** neither shell has an opening. Cam decides whether it gets one.
+- **skul's rules:** closed plastic wherever a finger can get close, 3 mm of air only inside. 3 mm covers our 60 V, but a spark from a finger can jump further. No aluminium inner frame.
+- **Nothing metal may join the heatsink or the USB shell to the ball or the neck** (coordinator). If something does, tell nerv.

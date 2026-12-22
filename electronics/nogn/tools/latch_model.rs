@@ -183,12 +183,31 @@ fn main() {
             let pu = one && two; if s.at != Start::On { pulse = if pu { pulse + 1 } else { 0 }; most = most.max(pulse) }
             o = s.ms(true, t >= wdt_at, pu); if o.wave && edge.is_none() { edge = Some(t) } }
         (s.at, most, edge) };
-    let (a, p, e) = start([false; 6], 0, true); ok("all good: starts, SYS_PU empty throughout the test", a == Start::On && p == 0 && e.unwrap() >= 500);
+    let (a, p, e) = start([false; 6], 0, true); ok("all good: starts, SYS_PU empty throughout the test", a == Start::On && p == 0 && e.unwrap() >= 1300);
     for (k, n) in ["Q40", "Q41", "Q52", "Q54", "Q55", "Q56"].iter().enumerate() { let mut x = [false; 6]; x[k] = true; let (a, p, _) = start(x, 0, true);
         ok(&format!("{} stuck on: refuses, SYS_PU up for {} ms", n, p), a == Start::Fault && p <= 2) }
     ok("any combination stuck on: refuses", (1..64).all(|b| { let mut x = [false; 6]; for k in 0..6 { x[k] = b >> k & 1 == 1 } start(x, 0, true).0 == Start::Fault }));
     ok("Q57 and Q58 don't pull: refuses", start([false; 6], 0, false).0 == Start::Fault);
-    ok("no edge before the watchdog reads back as running", start([false; 6], 700, true).2.unwrap() >= 1200);
+    ok("no edge before the watchdog reads back as running", start([false; 6], 700, true).2.unwrap() >= 2000);
     let (a, _, e) = start([false; 6], u32::MAX, true); ok("watchdog never runs: no edge at all", a != Start::On && e.is_none());
+
+    println!("\n## Start test of Q15 and Q44: VSYS_OR held by 4.7k with U15 off, then free");
+    // caps 55 uF -30 % to +20 %, plus V12's 60 uF and its own 2k while Q3 conducts. pack in V, short in ohm across Q15, q44: V12 stays at 12.3 V
+    let test = |pack: Option<f64>, drop: f64, short: f64, q44: bool, c: f64, was: f64| { let (mut v, mut v12) = (was, was);
+        for k in 0..13_000u32 { let held = k < 8_000; let dt = 1e-4; if q44 { v12 = 12.3 } else { v12 -= v12 / 2000.0 * dt / 60e-6 }
+            v -= if held { v / 4700.0 * dt / c } else { 0.0 };
+            if v12 > v { v = v12 }
+            if let Some(p) = pack { if held { v = v.max(p - drop); if short < 1e6 { v += (p - v) * (1.0 - (-dt / (short * c)).exp()) } } else if k > 8_200 { v = v.max(p) } }
+            if k == 7_999 { v12 = v12.min(v); let h = v; let f = if let Some(p) = pack { if q44 { p.max(12.3) } else { p.max(h) } } else { h }; return ((h * 1000.0) as u32, (f * 1000.0) as u32) } }
+        unreachable!() };
+    let (mut good, mut bad15, mut good44, mut bad44) = (true, true, true, true);
+    for c in [38e-6, 55e-6, 80e-6] { for drop in [0.35, 0.5, 0.7] { for was in [0.0, 12.6] {
+        for pack in [7.5, 9.0, 11.0, 12.6] { let (h, f) = test(Some(pack), drop, 1e9, false, c, f64::min(was, pack)); good &= q15_opens(h, f); good44 &= q44_opens(h, (pack * 1000.0) as u32);
+            for r in [0.001, 1.0, 30.0] { let (h, f) = test(Some(pack), drop, r, false, c, f64::min(was, pack)); bad15 &= !q15_opens(h, f) }
+            if pack < 12.0 { let (h, _) = test(Some(pack), drop, 1e9, true, c, 12.3); bad44 &= !q44_opens(h, (pack * 1000.0) as u32) } }
+        let (h, _) = test(None, drop, 1e9, false, c, was); good44 &= q44_opens(h, 0); let (h, _) = test(None, drop, 1e9, true, c, was); bad44 &= !q44_opens(h, 0); } } }
+    ok("good Q15: passes at every pack voltage and capacitance", good); ok("Q15 shorted, up to 30 ohm: found", bad15);
+    ok("good Q44: passes, also right after a run on 48 V without a pack", good44); ok("Q44 stuck: found without a pack and with one under 12.0 V", bad44);
+    ok("Q15 shorted: runs on the pack alone, never with 48 V there", may_run(true, false) && !may_run(true, true) && may_run(false, true));
     println!("\n{} failed", fails); if fails > 0 { std::process::exit(1) }
 }

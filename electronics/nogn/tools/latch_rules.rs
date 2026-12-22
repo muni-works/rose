@@ -107,6 +107,17 @@ pub const OVER_MV: u32 = 14_000;
 pub struct Over { s: u32 }
 impl Over { pub fn ms(&mut self, vsys_mv: u32) -> bool { self.s = if vsys_mv > OVER_MV { (self.s + 200).min(600) } else { self.s.saturating_sub(1) }; self.s >= 400 + 1 } }
 
+/// Start test of the pack's ideal diode Q15 and the 48 V switch Q44. TEST_HOT2 also switches U15 off (Q62) and loads VSYS_OR with 4.7k (R995).
+/// `held`: VSYS_OR at the end of Start::Pack, with U15 off. `free`: at the end of Start::Quiet, U15 on again. Same divider for both, so its error cancels.
+/// A good Q15 leaves only its body diode, 0.35 to 0.7 V. No difference = Q15 shorted.
+pub const Q15_MIN_MV: u32 = 200;
+pub fn q15_opens(held: u32, free: u32) -> bool { free >= held + Q15_MIN_MV }
+/// 48 V is there but the switch is held off for 800 ms: V12 and VSYS_OR have to be empty or on the pack's level. Else Q44 doesn't open.
+/// With a pack over V12's 12.3 V it can't be seen; the next start on a lower pack or without one finds it.
+pub fn q44_opens(held: u32, pack_mv: u32) -> bool { held < 6_000 || held < pack_mv + 300 }
+/// A shorted Q15 lets a 12 V rail fault into the pack. So with that fault the head runs from the pack only while no 48 V is there, and says why.
+pub fn may_run(q15_bad: bool, v48: bool) -> bool { !(q15_bad && v48) }
+
 /// Outputs. `wave` allows RUN_WAVE to toggle: one step per complete pass of the main loop, never a timer, DMA or interrupt.
 /// `en2` drives LATCH_EN2. `hot1` and `hot2` make one switch at a time read "hot".
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -118,8 +129,9 @@ const KILL: Out = Out { hot1: true, hot2: true, ..OFF };
 
 /// Start test of the two switches in series (Q40, Q54), each step with one thing holding SYS_PU off. Voltage on SYS_PU = that thing doesn't open.
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Start { Quiet, NoWave, NoEn2, Hot1, Gap, Hot2, On, Fault }
-const SEQ: [(Start, u32, Out); 6] = [
+pub enum Start { Pack, Quiet, NoWave, NoEn2, Hot1, Gap, Hot2, On, Fault }
+const SEQ: [(Start, u32, Out); 7] = [
+    (Start::Pack, 800, Out { hot2: true, ..OFF }),                // 48 V switch off, U15 off: Q15 and Q44, see above
     (Start::Quiet, 500, OFF),                                    // both off, RUN_OK empties (needs 0.1 to 0.2 s)
     (Start::NoWave, 2, Out { en2: true, ..OFF }),                // Q40 or Q52 doesn't open
     (Start::NoEn2, 300, Out { wave: true, ..OFF }),              // Q54 or Q56 doesn't open. RUN_OK fills
@@ -132,15 +144,15 @@ const SEQ: [(Start, u32, Out); 6] = [
 /// Fault stays until the caller makes a new Starter, after the latch's own rules allow a start again.
 pub struct Starter { pub at: Start, n: usize, t: u32 }
 impl Starter {
-    pub fn new() -> Self { Starter { at: Start::Quiet, n: 0, t: 0 } }
+    pub fn new() -> Self { Starter { at: Start::Pack, n: 0, t: 0 } }
     pub fn ms(&mut self, run: bool, watchdog: bool, sys_pu: bool) -> Out {
         if self.at == Start::Fault { self.t += 1; return if self.t < KILL_MS { KILL } else { self.t = KILL_MS; OFF } }
-        if !run && self.at != Start::Quiet { *self = Self::new(); return KILL }
+        if !run && self.at != Start::Pack { *self = Self::new(); return KILL }
         if !run { self.t = 0; return OFF }
         if !watchdog { *self = Self::new(); return OFF }
         if self.at == Start::On { return Out { wave: true, en2: true, ..OFF } }
-        // the first Quiet ms may still see the voltage of a normal run that just ended
-        if sys_pu && !(self.at == Start::Quiet && self.t < SEQ[0].1 - 1) { self.at = Start::Fault; self.t = 0; return KILL }
+        // the first step may still see the voltage of a normal run that just ended
+        if sys_pu && !(self.at == Start::Pack && self.t < SEQ[0].1 - 1) { self.at = Start::Fault; self.t = 0; return KILL }
         self.t += 1;
         if self.t > SEQ[self.n].1 { self.n += 1; self.t = 1; self.at = if self.n < SEQ.len() { SEQ[self.n].0 } else { Start::On } }
         if self.at == Start::On { Out { wave: true, en2: true, ..OFF } } else { SEQ[self.n].2 }

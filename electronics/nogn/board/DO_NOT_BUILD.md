@@ -13,9 +13,9 @@ The next board gets a new placement. Until it exists and passes its checks, nogn
 
 - **Waits on hart:** the pack must stay off after an empty cut until its button or a charger. PR #124, merged as `8c8e6459`. Not yet tested on a real pack.
 - **NVIDIA's module data sheet** (Cam's list). Unchecked until then: its power-down sequence after a hardware cut, and its temperature limits against ours.
-- **48 V on `V12` if `Q1` or `U3` shorts:** clamp and switch-off are drawn. Calculated peak 26.0 V. **Blocks until:** multisim has confirmed it, hart's plus contact is shown to be under 15 V within 1 ms (pack out, asleep, FETs off), and the parts below are replaced: `U6`, `U7` (19 V at SW), `U814` (20 V), 25 V capacitors on `V12` and `VSYS_OR`. `U19` (28 V) is too close.
-- **Bridge check** (`shared/bridge-check`): 72 parts, results in [bridge_results.json](bridge_results.json). **18 are not safe yet:** `R3`, `R13`, `U3`, `Q1`, `Q2`, `U24`, `U6`, `L3`, `U7`, `L4`, `U12`, `U19`, `U15`, `Q15`, `J800`, `U32`, `Q44`, `U814`. The audit still has to accept the other 54. Run it with `--high CHUK_48V --high VWIDE --high V12 --high VSYS_OR --high VBAT --high VBUS_C --high VBUS_PD --high PD_DRAIN --high PACK_CHG --high CHG_SW --high CHG_VIN --high VMOD --high VMOD_SW --high LBAT_IN --high L48_IN --high CAM_PWR --high P5_SW --high M2_SW`.
-- `R812` to `R815`, maker's sheets for `D27`/`D28` and Molex's contacts, `L5`'s land, the replacements for `U6` and `U7`, the coil's part number (audit).
+- **48 V on `V12` if `Q1` or `U3` shorts:** clamp and switch-off are drawn. Calculated peak 26.0 V. **Blocks until:** multisim has confirmed it, hart's plus contact is shown to be under 15 V within 1 ms (pack out, asleep, FETs off), and the parts still too weak are replaced or protected: `U814` (20 V), 25 V capacitors on `V12` and `VSYS_OR`. `U19` (28 V) is too close. `U6` and `U7` are replaced, they take 38 V now.
+- **Bridge check** (`shared/bridge-check`): 73 parts, results in [bridge_results.json](bridge_results.json). **26 are not safe yet:** `U1`, `R3`, `U3`, `R13`, `Q1`, `Q2`, `C24`, `U24`, `U6`, `L3`, `U7`, `L4`, `U12`, `C94`, `C95`, `U19`, `U15`, `Q15`, `C790`, `U706`, `J800`, `U32`, `Q44`, `U814`, `C823`, `C825`. The audit accepts 44 of the others (2026-12-22); `R968`, `R819` and `R995` are new and not read yet. Run it with `--high CHUK_48V --high VWIDE --high V12 --high VSYS_OR --high VBAT --high VBUS_C --high VBUS_PD --high PD_DRAIN --high PACK_CHG --high CHG_SW --high CHG_VIN --high VMOD --high VMOD_SW --high LBAT_IN --high L48_IN --high CAM_PWR --high P5_SW --high M2_SW`.
+- `R812` to `R815`, maker's sheets for `D27`/`D28` and Molex's contacts, `L5`'s land, the pins of `U6` and `U7`, the coil's part number (audit).
 - **Precharge in hart's pack is required.** Without it up to 202 A flow into this board (multisim). `Q15` is now a CSD18510Q5B, which TI allows 400 A pulsed, so one missed precharge should do no damage here **[C]**. Blocker until the audit has checked the part and a bench start without precharge has shown it.
 - **No `vcad route` or `vcad fab-prep` until vcad's via fix is merged** (audit): both can delete hand-placed vias. After every route: `shared/copper-check` (rose#128).
 - The temperature sensors' limits, until bench rows 25 and 34 are done.
@@ -28,7 +28,6 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 
 | Protection | Against | Waits on |
 |---|---|---|
-| Higher-rated `U6`, `U7` (LM61495) | 26 V on the 12 V rail. 19 V on their SW pin is the limit, and no reasonable clamp stays under it: a hot SMC30J13A may start at 17.0 V, and 120 A still has to go through it | drawing, board area |
 | Lower clamp with an exact trip point, 13.3 to 13.6 V, **or** higher-rated `U19`, `U814` (TPS26600) and 35 V capacitors | the same, for the parts that take 20 to 25 V | multisim: 19.5 V or less with all tolerances |
 | FET that pulls `POWER_EN` low | `U24` shorted: the module keeps running past the temperature cut | NVIDIA's sheet, to confirm the pin |
 | `U6` and `U7` wait for `SYS_RESET*`, and `POWER_EN` for a stable supply | feeding an unpowered module | NVIDIA's sheet |
@@ -36,8 +35,7 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 | Heartbeat chip stops the charging: no valid pack data for 1 s, current gone for 10 ms, 65 minutes on a low cell, any `stop` with 0x80 until the pack's button was pressed | live charge contact, dead cell, restart after a short | program, wiring to `U19` and the data line |
 | Second charge limit of 0.5 A in hardware, until current was seen (coordinator) | fault at the charge contact | drawing: `U19`'s limit resistor in two steps, low by default |
 | Two separate plus and minus wires with a shunt each | a lost spare contact in the battery plug | hart's plug, about 70 mm² |
-| A check for a shorted `Q15` at every start, before the neck's 48 V is let through; if it fails, no neck power and the head says so (coordinator) | the pack loses its only barrier against the 12 V fault | design. Idea: switch `U15` off for 1 ms on pack power; a healthy `Q15` then drops about 0.6 V |
-| A check that `Q44` really opens | a 48 V switch that is stuck on | design |
+| Start test of `Q15` and `Q44`: **drawn,** rules and model in `tools/`. If `Q15` fails: no neck power, and the head says so (coordinator) | the pack loses its only barrier against the 12 V fault; a 48 V switch that is stuck on | audit, chip program, bench rows 58 and 59 |
 | Contact wear warning, +10 mΩ and stop at +20 mΩ | hot battery contacts | program |
 | Temperature steps for cells, air and chip, movement stop | heat | program. Nothing in hardware enforces them |
 | Plate temperature limit (`BUCK_12V.md`) | hot converter | design |
@@ -47,5 +45,5 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 | nerv: stop on silence alone, in writing | dead CAN chips on this board | nerv |
 | `TH1` and a second thermistor for the air steps on a cable behind the fan, with protection against 12 V from the fan's plug | heat that the board doesn't see | skul: place, plug, size. Then drawing |
 | "Battery swap" message to the pack | pack can't be switched off with the head closed | program, wiring to the data line |
-| Charging an empty pack from USB-C alone | nothing wakes: charging needs the module, and USB-C doesn't power it. Only the neck can | coordinator: is that acceptable |
+| Text in the instructions: "An empty head can't be started from USB-C. Put it on the neck." And how to store it | someone using the head without the body (accepted by the coordinator on these conditions, 2026-12-22) | hart: recharge interval, and proof that the neck alone brings back every empty pack |
 | `U13` programmed with `TPS25751_CONFIG.md`, over-voltage set by hand | blank or wrong, USB-C stays at 5 V | image from TI's tool |

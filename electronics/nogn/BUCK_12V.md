@@ -153,9 +153,9 @@ If the top FET fails shorted, 48 V reaches `V12`. **Correction:** earlier versio
 
 | Part | Limit | Survives 24 V |
 |---|---|---|
-| `U5`, `U6`, `U7` TPS56C215 | 20 V **[D]** | **no** |
+| `U6`, `U7` LMR51440, since 2026-12-22 | 38 V **[D]** | yes |
 | `U814` camera switch, TPS22810 | 20 V **[D]** | **no**, and it would pass the surge to the cameras |
-| `U706` clock supply, MCP1703A | 16 V rated | **no** |
+| `U706` clock supply, TPS70930, since 2026-12-22 | 30 V **[D]** | yes |
 | `U19` charging eFuse | 28 V **[D]** | yes |
 | `Q3`, `Q15`, `Q18`, `Q19` | 30 V | yes |
 | Capacitors on `V12` and `VSYS_OR` | 25 V | only just |
@@ -172,7 +172,9 @@ The fan, speakers and mics run from 5 V, so they're behind `U6`.
 | Loss at 40 W | about 1.5 W | about 2.1 W | about 3.6 W |
 | Price for one, stock **[S]** | not checked | about $5.80, about 4,000 | about $6.10, 0 to 3,000 by region |
 
-- **Recommended: higher ratings and a clamp diode, no crowbar.** Use the LM61495 for `U5`, and it or the 6 A LM62460, which has the same pins, for `U6` and `U7`. Replace `U814` and `U706` with parts rated above 28 V.
+- **Chosen for `U6` and `U7` (2026-12-22): TI LMR51440SDRRR,** 36 V, 4 A, 3 × 3 mm. The load is at most 2.2 A on 5 V and about 3 A on 3.3 V, so the 6 to 10 A parts above are larger than needed. Second source with the same pins: LMR51450SDRRR, 5 A. TI's LMR60440 is smaller but wasn't in stock.
+  - **Heat at 3 A [C]:** about 1.2 W with hot FETs. TI gives 23 °C/W on its own board and 47 °C/W on the standard one. On an 85 °C board that's about 113 to 141 °C in the chip, against 150 °C. **It needs copper and vias like TI's board.** The realistic load is about 2 A, 0.6 W.
+- **Earlier recommendation, for `U5` which is gone: higher ratings and a clamp diode, no crowbar.** Use the LM61495 for `U5`, and it or the 6 A LM62460, which has the same pins, for `U6` and `U7`. Replace `U814` and `U706` with parts rated above 28 V.
 - **It costs about 0.5 W at 40 W.** With the plate that still passes 125 °C by a wide margin.
 - **A false trip is less likely.** These parts allow a higher threshold, about 16 to 17 V.
 - **The comparator must latch `U800` off.** Without it, `V12` climbs to about 44 V with no load.

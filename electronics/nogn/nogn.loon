@@ -162,8 +162,8 @@
 [cfp "C850" "2.2u 10V X7R" C0603 "HOLD_CTR" "GND"]
 [c "C852" "470n 10V" "SYS_EN" "GND"]   ;; covers U23's first 2 ms, before TI guarantees its output (audit)
 [c "C851" "100n 25V" "HOLD_VDD" "GND"]
-;; TPS56C215 (SLVSD05): VREF 0.6 V; MODE RM_H 82k / RM_L 51k = DCM, ILIM, 800 kHz (Table 6-3);
-;; EN: one net for all three, held low by U23; SS 22n.
+;; U6, U7: LMR51440SDRRR (SLUSEP7), 38 V abs max, 36 V steady, 4 A; second source with the same pins: LMR51450SDRRR, 5 A. VREF 0.8 V. RT to GND = 1 MHz. Coil, capacitors, 22 pF + 1k from TI's table 9-1.
+;; Loads at most 2.2 A (5 V) and about 3 A (M.2). EN: over 1.4 V on, under 0.8 V off. SYS_EN held low by U23.
 ;; Module supply (MODULE_FIT.md): VSYS_OR -> U24 -> L10 -> VMOD, 9-12.6 V. Orin NX/Nano only, no 5 V-only modules.
 ;; U24 TPS25983 (SLVSHH5C), circuit breaker. No reverse blocking FET on purpose: NVIDIA doesn't want reverse current blocked.
 ;; OVLO R854/R855: 1 + 112.4/10 = 12.24, so trips at 13.5-15.4 V (VOV(R) 1.10-1.25 V). V12 must stay under 13.5 V.
@@ -200,38 +200,32 @@
 [part "D21" "nxhat:TVS2200" "TVS1400DRVR" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
   #["4" "VMOD" "5" "VMOD" "6" "VMOD" "1" "GND" "2" "GND" "3" "GND" "7" "GND"]]   ;; same pins as TVS2200. 19.3 V max at 35 A, 125 C
 [flag "PF18" "VMOD_SW"]
-[part "U6" "nxhat:TPS56C215" "TPS56C215RNNR 5V0 periph" "Package_DFN_QFN:Texas_RNN0018A"
-  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "EN_P5" "14" "P5_SS" "18" "P5_MODE" "13" "P5_FB" "12" "GND"
-    "1" "P5_BOOT" "6" "P5_SW" "7" "P5_SW" "17" "P5_VREG" "16" "P5_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
-[c "C40" "22n" "P5_SS" "GND"]
-[r "R32" "82k" "P5_VREG" "P5_MODE"]
-[r "R33" "51k" "P5_MODE" "GND"]
-[cfp "C41" "4.7u" C0603 "P5_VREG" "GND"]
-[c "C42" "100n" "P5_BOOT" "P5_SW"]
-[r "R34" "73.2k" "+5V" "P5_FB"]
-[r "R35" "10k" "P5_FB" "GND"]
-[r "R36" "100k" "+5V" "P5_PG"]
-[part "L3" "Device:L" "1.5u 12A" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
+[part "U6" "nxhat:LMR51440" "LMR51440SDRRR 5V0 periph" "nxhat:Texas_DRR0012G_WSON-12_3x3mm"
+  #["10" "VSYS_OR" "11" "VSYS_OR" "12" "VSYS_OR" "9" "EN_P5" "6" "GND" "8" "GND" "13" "GND" "1" "P5_SW" "2" "P5_SW" "3" "P5_SW" "4" "P5_BOOT" "7" "P5_FB"]]   ;; PG open: TI allows it
+[r "R34" "100k 1%" "+5V" "P5_FB"]
+[r "R35" "19.1k 1%" "P5_FB" "GND"]
+[r "R36" "1k" "+5V" "P5_FF"]
+[c "C40" "22p 50V C0G" "P5_FF" "P5_FB"]
+[c "C42" "100n 16V" "P5_BOOT" "P5_SW"]
+[part "L3" "Device:L" "3.3u XAL4030-332" "Inductor_SMD:L_Coilcraft_XAL4030-XXX"
   #["1" "P5_SW" "2" "+5V"]]
-[cfp "C43" "10u 25V" C1206 "VSYS_OR" "GND"]
+[cfp "C43" "4.7u 50V X7R" C1206 "VSYS_OR" "GND"]
+[c "C41" "100n 50V X7R" "VSYS_OR" "GND"]
 [cfp "C44" "47u 10V" C1210 "+5V" "GND"]
 [cfp "C45" "47u 10V" C1210 "+5V" "GND"]
 [flag "PF6" "+5V"]
 
-[part "U7" "nxhat:TPS56C215" "TPS56C215RNNR 3V3 M.2" "Package_DFN_QFN:Texas_RNN0018A"
-  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "EN_M2" "14" "M2_SS" "18" "M2_MODE" "13" "M2_FB" "12" "GND"
-    "1" "M2_BOOT" "6" "M2_SW" "7" "M2_SW" "17" "M2_VREG" "16" "M2_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
-[c "C50" "22n" "M2_SS" "GND"]
-[r "R42" "82k" "M2_VREG" "M2_MODE"]
-[r "R43" "51k" "M2_MODE" "GND"]
-[cfp "C51" "4.7u" C0603 "M2_VREG" "GND"]
-[c "C52" "100n" "M2_BOOT" "M2_SW"]
-[r "R44" "45.3k" "+3V3_M2" "M2_FB"]
-[r "R45" "10k" "M2_FB" "GND"]
-[r "R46" "100k" "+3V3_M2" "M2_PG"]
-[part "L4" "Device:L" "1u 12A" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
+[part "U7" "nxhat:LMR51440" "LMR51440SDRRR 3V3 M.2" "nxhat:Texas_DRR0012G_WSON-12_3x3mm"
+  #["10" "VSYS_OR" "11" "VSYS_OR" "12" "VSYS_OR" "9" "EN_M2" "6" "GND" "8" "GND" "13" "GND" "1" "M2_SW" "2" "M2_SW" "3" "M2_SW" "4" "M2_BOOT" "7" "M2_FB"]]   ;; PG open: TI allows it
+[r "R44" "100k 1%" "+3V3_M2" "M2_FB"]
+[r "R45" "31.6k 1%" "M2_FB" "GND"]
+[r "R46" "1k" "+3V3_M2" "M2_FF"]
+[c "C50" "22p 50V C0G" "M2_FF" "M2_FB"]
+[c "C52" "100n 16V" "M2_BOOT" "M2_SW"]
+[part "L4" "Device:L" "2.2u XAL4020-222" "Inductor_SMD:L_Coilcraft_XAL4020-XXX"
   #["1" "M2_SW" "2" "+3V3_M2"]]
-[cfp "C53" "10u 25V" C1206 "VSYS_OR" "GND"]
+[cfp "C53" "4.7u 50V X7R" C1206 "VSYS_OR" "GND"]
+[c "C51" "100n 50V X7R" "VSYS_OR" "GND"]
 [cfp "C54" "47u 10V" C1210 "+3V3_M2" "GND"]
 [cfp "C55" "47u 10V" C1210 "+3V3_M2" "GND"]
 [flag "PF7" "+3V3_M2"]
@@ -322,6 +316,8 @@
   #["4" "OR4_G" "1" "V12" "2" "V12" "3" "V12" "5" "CHG_N12"]]
 ;; If U18 or Q19 shorts, USB-C's 20 V would reach V12 and burn up to 100 W in D39. D44 still blocks then. Up to 0.5 V and 0.9 W while charging from V12. A shorted D44 isn't noticed: Q19 does the job alone then.
 [part "D44" "Device:D_Schottky" "STPS3L60U" "Diode_SMD:D_SMB" #["1" "CHG_VIN" "2" "CHG_N12"]]
+;; R994: always draws more than D44 can leak hot, so USB-C's 20 V can't lift V12 through a shorted U18 or Q19. D44 at 100 C and 9 V: 1.0 mA typical (ST figure 10), 3.8 mA with ST's typical-to-maximum ratio at 60 V. R994 draws 6.5 mA at 13 V. 75 mW, from the neck only.
+[part "R994" "Device:R" "2k 1%" "Resistor_SMD:R_1206_3216Metric" #["1" "V12" "2" "GND"]]
 [cfp "C94" "220n 25V X7R" C0603 "OR3_CAP" "VBUS_PD"]   ;; TI wants 100 nF real (audit)
 [cfp "C95" "220n 25V X7R" C0603 "OR4_CAP" "V12"]   ;; TI wants 100 nF real (audit)
 [cfp "C96" "10u 35V" C1206 "CHG_VIN" "GND"]
@@ -378,7 +374,7 @@
 ;; Wake current: 12 to 20 mA from CHG_VIN. R914 can stand a shorted charge line for good, 0.41 W at 20 V. D32 stops current back from the pack.
 [r "R913" "1k DNP" "CHG_ALIVE" "WAKE_G"]
 [r "R922" "100k" "WAKE_G" "GND"]
-[part "Q50" "Transistor_FET:BSS138" "DMN5L06K-7, 50 V: sees the 12 V rail" "Package_TO_SOT_SMD:SOT-23" #["1" "WAKE_G" "2" "GND" "3" "WAKE_PG_D"]]
+[part "Q50" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V: sees the 12 V rail" "Package_TO_SOT_SMD:SOT-23" #["1" "WAKE_G" "2" "GND" "3" "WAKE_PG_D"]]
 [r "R923" "100k" "CHG_VIN" "WAKE_PG"]
 [r "R924" "100k" "WAKE_PG" "WAKE_PG_D"]
 [part "Q51" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "WAKE_PG" "2" "CHG_VIN" "3" "WAKE_SW"]]
@@ -395,7 +391,11 @@
 [part "D17" "Device:D_Zener" "SMBJ15A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMB" #["1" "VBAT" "2" "GND"]]
 ;; pack VBAT -> VSYS_OR ideal diode
 [part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "Package_TO_SOT_SMD:SOT-23-6"
-  #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "VBAT" "1" "OR2_CAP" "2" "GND"]]
+  #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "U15_EN" "1" "OR2_CAP" "2" "GND"]]
+;; Start test of Q15 (tools/latch_rules.rs, Start::Pack): TEST_HOT2 high turns U15 off through Q62 and loads VSYS_OR with R995, 2.7 mA. A good Q15 then drops 0.35 to 0.7 V in its body diode, a shorted one nothing.
+;; EN comes from VSYS_OR, not VBAT: a pack plugged in fills VSYS_OR through the body diode, that turns U15 on. So there is no path from VSYS_OR's 26 V to the pack. EN takes 65 V. Q62 stuck on: Q15 stays off, the test sees that too.
+[r "R995" "4.7k 1%" "VSYS_OR" "U15_EN"]
+[part "Q62" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT2" "2" "GND" "3" "U15_EN"]]
 ;; Q15: a start without the pack's precharge sends up to 202 A through its body diode (multisim, hart). TI allows this one 400 A pulsed; the CSD17578Q5A before it 132 A.
 ;; 40 V because VSYS_OR reaches 26.0 V when Q1 or U3 shorts (tools/v12_fault_model.rs), and with the pack out all of it is across Q15. Gate 11.4 nF at most: C790 has to be 114 nF or more.
 [part "Q15" "Transistor_FET:CSD17578Q5A" "CSD18510Q5B 40V 1 mR" "nxhat:Texas_Q5B_SON-8_5x6mm"
@@ -688,7 +688,7 @@
 [part "Q54" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "SYS_PU2_G" "2" "VSYS_OR" "3" "SYS_MID"]]
 [r "R936" "47k" "VSYS_OR" "SYS_PU2_G"]
 [r "R937" "22k" "SYS_PU2_G" "SYS_PU2_D"]
-[part "Q55" "Transistor_FET:BSS138" "DMN5L06K-7, 50 V: sees the 12 V rail" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP2_G" "2" "SYS2_RUN" "3" "SYS_PU2_D"]]
+[part "Q55" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V: sees the 12 V rail" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP2_G" "2" "SYS2_RUN" "3" "SYS_PU2_D"]]
 [r "R939" "100k 1%" "TEMP_OK" "TEMP2_G"]
 [r "R940" "100k 1%" "TEMP2_G" "GND"]
 [part "Q56" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "LATCH_EN2" "2" "GND" "3" "SYS2_RUN"]]   ;; LATCH_EN2 low = off
@@ -700,7 +700,7 @@
 [r "R959" "100k" "TEST_HOT2" "GND"]
 [r "R894" "47k" "SYS_MID" "SYS_PU_G"]   ;; stiff enough for 19 uA of leakage in Q41 and Q52 before Q40 could start to conduct (audit); FDV301N: 10 uA at 55 C and 20 V
 [r "R895" "22k" "SYS_PU_G" "SYS_PU_D"]
-[part "Q41" "Transistor_FET:BSS138" "DMN5L06K-7, 50 V: sees the 12 V rail" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_G" "2" "SYS_RUN" "3" "SYS_PU_D"]]
+[part "Q41" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V: sees the 12 V rail" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_G" "2" "SYS_RUN" "3" "SYS_PU_D"]]
 [part "Q52" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "RUN_OK" "2" "GND" "3" "SYS_RUN"]]   ;; no RUN_OK = Q40 off = SYS_EN low: module, U6, U7 off
 [r "R927" "100k 1%" "TEMP_OK" "TEMP_G"]   ;; half of TEMP_OK: under 1.1 V, where U33 isn't specified, Q41 stays off
 [r "R928" "100k 1%" "TEMP_G" "GND"]   ;; gate at least 1.33 V when cool; 1 uA of gate leakage moves it by 0.05 V
@@ -823,7 +823,8 @@
 ;; 1.8 V signals that change slowly are measured, so they need no level shifter
 [r "R966" "10k" "ESTOP_TOG" "HB_TOG"]
 [r "R967" "10k" "DOCK_OFF" "HB_48V"]   ;; low = 48 V good
-[r "R968" "1M 1%" "VMOD" "HB_VMOD"]
+[r "R968" "499k 1%" "VMOD" "HB_VMOD_A"]
+[r "R996" "499k 1%" "HB_VMOD_A" "HB_VMOD"]   ;; R968 and R819 are pairs: one shorted must not lift +3V3 or +1V8 (audit)
 [r "R969" "200k 1%" "HB_VMOD" "GND"]
 [c "C929" "10n" "HB_VMOD" "GND"]
 ;; The control loop's counter, module UART1 transmit (pin 203), and the latch chip's report. Both one way, idle high.
@@ -968,7 +969,8 @@
 [cfp "C822" "10u 25V" C0805 "CAM_PWR" "GND"]
 [part "D810" "Device:LED" "privacy LED (red)" "LED_SMD:LED_0603_1608Metric" #["2" "CAM_PWR" "1" "PRIV_K"]]
 [part "R818" "Device:R" "4.7k" R0603 #["1" "PRIV_K" "2" "GND"]]
-[r "R819" "100k" "CAM_PWR" "PRIV_LED_1V8"]
+[r "R819" "49.9k 1%" "CAM_PWR" "PRIV_LED_A"]
+[r "R997" "49.9k 1%" "PRIV_LED_A" "PRIV_LED_1V8"]
 [r "R820" "15k" "PRIV_LED_1V8" "GND"]
 ;; per link: coax centre -> 100n AC to SIOx_P; SIOx_N 100n + 49.9R to GND; PoC: CAM_PWR -> 2 inductors -> centre
 ;; (values per ADI PoC guidance for 6 Gbps [verify]).
@@ -1008,12 +1010,10 @@
   #["R859" "module current reading"]
   #["C853" "module supply's overcurrent delay, 2 ms"]
   #["C854" "module supply's rise time"]
-  #["C40" "5 V soft start"]
-  #["R32" "5 V mode and current limit"] #["R33" "same"]
+  #["C40" "5 V loop"] #["R36" "same"]
   #["R34" "5 V output voltage"] #["R35" "same"]
   #["L3" "5 V ripple and peak current"]
-  #["C50" "M.2 3.3 V soft start"]
-  #["R42" "M.2 3.3 V mode and current limit"] #["R43" "same"]
+  #["C50" "M.2 3.3 V loop"] #["R46" "same"]
   #["R44" "M.2 3.3 V output voltage"] #["R45" "same"]
   #["L4" "M.2 3.3 V ripple and peak current"]
   #["R51" "3.3 V output voltage"] #["R52" "same"]
@@ -1690,18 +1690,6 @@
 [EcadPlace "C26" 31.25 53.50 0.0]
 [EcadPlaceBack "C27" 12.40 34.83 0.0]
 [EcadPlaceBack "C28" 38.68 28.60 270.0]
-[EcadPlaceBack "C40" 27.00 43.10 0.0]
-[EcadPlace "C41" 29.32 50.74 0.0]
-[EcadPlace "C42" 23.50 42.40 270.0]
-[EcadPlaceBack "C43" 29.80 40.00 270.0]
-[EcadPlaceBack "C44" 24.80 49.40 90.0]
-[EcadPlaceBack "C45" 25.50 45.30 0.0]
-[EcadPlaceBack "C50" 54.62 17.47 0.0]
-[EcadPlace "C51" 49.34 25.64 0.0]
-[EcadPlaceBack "C52" 51.22 22.09 0.0]
-[EcadPlace "C53" 45.60 17.60 0.0]
-[EcadPlaceBack "C54" 28.71 18.30 0.0]
-[EcadPlace "C55" 35.50 17.60 0.0]
 [EcadPlace "C60" 1.32 36.60 270.0]
 [EcadPlaceBack "C61" 5.40 45.85 270.0]
 [EcadPlace "C63" 48.81 27.56 0.0]
@@ -2010,6 +1998,33 @@
 [EcadPlace "R991" -102.00 -390.00 0.0]
 [EcadPlace "R992" -94.00 -390.00 0.0]
 [EcadPlace "R993" -86.00 -390.00 0.0]
+[EcadPlace "U6" -126.00 -410.00 0.0]
+[EcadPlace "L3" -116.00 -410.00 0.0]
+[EcadPlace "C40" -106.00 -410.00 0.0]
+[EcadPlace "C41" -96.00 -410.00 0.0]
+[EcadPlace "C42" -86.00 -410.00 0.0]
+[EcadPlace "C43" -76.00 -410.00 0.0]
+[EcadPlace "C44" -66.00 -410.00 0.0]
+[EcadPlace "C45" -56.00 -410.00 0.0]
+[EcadPlace "R34" -46.00 -410.00 0.0]
+[EcadPlace "R35" -36.00 -410.00 0.0]
+[EcadPlace "R36" -126.00 -420.00 0.0]
+[EcadPlace "U7" -116.00 -420.00 0.0]
+[EcadPlace "L4" -106.00 -420.00 0.0]
+[EcadPlace "C50" -96.00 -420.00 0.0]
+[EcadPlace "C51" -86.00 -420.00 0.0]
+[EcadPlace "C52" -76.00 -420.00 0.0]
+[EcadPlace "C53" -66.00 -420.00 0.0]
+[EcadPlace "C54" -56.00 -420.00 0.0]
+[EcadPlace "C55" -46.00 -420.00 0.0]
+[EcadPlace "R44" -36.00 -420.00 0.0]
+[EcadPlace "R45" -126.00 -430.00 0.0]
+[EcadPlace "R46" -116.00 -430.00 0.0]
+[EcadPlace "R996" -126.00 -440.00 0.0]
+[EcadPlace "R997" -116.00 -440.00 0.0]
+[EcadPlace "R994" -106.00 -430.00 0.0]
+[EcadPlace "R995" -96.00 -430.00 0.0]
+[EcadPlace "Q62" -86.00 -430.00 0.0]
 [EcadPlace "Q60" -110.00 -340.00 0.0]
 [EcadPlace "Q61" -102.00 -340.00 0.0]
 [EcadPlace "R979" -94.00 -340.00 0.0]
@@ -2113,8 +2128,6 @@
 [EcadPlaceBack "J810" 41.39 3.00 0.0]
 [EcadPlaceBack "J811" 41.65 8.44 0.0]
 [EcadPlace "L1" 19.70 32.14 270.0]
-[EcadPlace "L3" 27.66 38.77 90.0]
-[EcadPlaceBack "L4" 37.53 15.20 270.0]
 [EcadPlace "L5" -50.00 -205.00 0.0]   ;; parked: the 2.2 uH part is larger than the old one, U8's area is laid out again
 [EcadPlace "L810" 1.74 15.28 270.0]
 [EcadPlaceBack "L811" 11.60 18.10 0.0]
@@ -2145,16 +2158,6 @@
 [EcadPlaceBack "R18" 38.68 30.50 270.0]
 [EcadPlace "R20" 1.65 31.05 270.0]
 [EcadPlace "R21" 1.30 33.50 270.0]
-[EcadPlaceBack "R32" 28.50 50.25 270.0]
-[EcadPlaceBack "R33" 27.03 49.77 270.0]
-[EcadPlaceBack "R34" 28.50 43.75 270.0]
-[EcadPlace "R35" 29.50 43.25 0.0]
-[EcadPlaceBack "R36" 28.50 45.75 270.0]
-[EcadPlaceBack "R42" 50.78 24.38 270.0]
-[EcadPlaceBack "R43" 52.70 24.87 0.0]
-[EcadPlaceBack "R44" 54.13 20.32 270.0]
-[EcadPlace "R45" 54.35 19.86 0.0]
-[EcadPlaceBack "R46" 53.05 22.64 270.0]
 [EcadPlace "R50" 1.16 43.42 270.0]
 [EcadPlace "R51" 1.05 46.00 270.0]
 [EcadPlaceBack "R52" 7.33 42.53 0.0]
@@ -2230,8 +2233,6 @@
 [EcadPlace "U1" 42.50 18.43 90.0]
 [EcadPlace "U3" 34.02 30.33 180.0]
 [EcadPlace "U4" 18.68 23.55 270.0]
-[EcadPlaceBack "U6" 26.29 40.37 0.0]
-[EcadPlaceBack "U7" 44.03 17.22 270.0]
 [EcadPlaceBack "U8" 3.00 46.05 0.0]
 [EcadPlaceBack "U9" 44.47 21.73 0.0]
 [EcadPlace "U12" 28.63 23.17 270.0]

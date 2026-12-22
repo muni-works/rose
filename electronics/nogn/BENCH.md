@@ -73,3 +73,10 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 55 | Fan stopped, full power, 30 °C room: air at `TH1`, `TH2`, cells, module outside, for 120 s | skul's estimate: board 55 to 63 °C and module 84 to 89 °C after 40 s | module over 91 °C before the fan timer cuts |
 | 56 | Air at `TH2` in normal use, full power, 30 °C room | sets `TH2`'s limit; about 44 °C expected in the free air there |  |
 | 57 | Screw rings of `H1` to `H4` against GND | open, over 10 MΩ | any connection: the frame may touch GND only on nerv |
+| 58 | Start on the pack, `Q15` good, then bridged with 0, 1 and 30 Ω | good: starts. Bridged: runs without 48 V and says so, off with 48 V | starts on 48 V with the bridge in |
+| 59 | `Q44` bridged, 48 V, no pack; then with a pack at 11 V | no start | starts |
+| 60 | `U6` at 2.2 A and `U7` at 3 A for 30 min, board at 85 °C | under 130 °C at the package | shuts down, or over 130 °C |
+| 61 | USB-C at 20 V, `Q19` bridged, board at 85 °C | `V12` stays under 13 V with the neck in | the latch `Q60`/`Q61` trips |
+| 62 | Neck Ethernet over gryp's strip, robot rolling through its whole range | link stays up, no errors | errors counted in `U851` |
+| 63 | Air at the step sensor heated by 5 °C at full fan | sensor follows with 10 s or less (63 %) | slower |
+| 64 | Power after an air step | lower within 5 s | later |

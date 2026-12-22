@@ -315,6 +315,8 @@ skul's table, 2026-12-22, replaces 46 and 48 °C. Hottest cell as hart reports i
 | 52 | cameras off, once nerv confirms the body sits or stands still | |
 | 54 | clean shutdown | |
 
+- **Air behind the fan, second table (skul, 2026-12-22):** 53 °C the 47 step, 54 °C half the movements, 55 °C none. The highest step of all tables counts. Back after 3 °C and 10 minutes.
+- **Each air step has to lower the power within 5 s,** and the sensor may lag by 10 s at most in moving air. Then the hardware cut comes first in none of skul's cases at 30 and 32 °C, and in 2 of 8 at 35 °C. So the sensor hangs in the air, not on copper. Budget: 1 s to read, 1 s to confirm, 1 s for the clocks, 2 s to end a movement. Not programmed, not measured. It only works if our own reduced mode needs no restart.
 - Back up one step at a time, after 3 °C of cooling. A missing reading counts as 50.
 - **The 47 step can't be NVIDIA's 10 W mode.** It uses 2 GPU units, 25 W and up use 4, and changing that number needs a restart **[D]** ([NVIDIA's guide, r36.4](https://docs.nvidia.com/jetson/archives/r36.4/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html)). Plan: an own mode with all 4 units, fewer CPU cores and lower clocks. Its power has to be measured before 36 W counts.
 - **The module's own limits [D], same page, on the chip's own sensors:** slows down in software at 99 °C, in hardware at 103 °C, shuts down at 104.5 and 105 °C. The limit for its outside is in NVIDIA's module sheet, not read yet.
