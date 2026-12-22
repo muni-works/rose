@@ -362,6 +362,28 @@ Every limit made for the old cells, from the library on main. **All new values a
           - **What that doesn't solve:** head against chest, front and back. A whole hand has to have room there at the hard stops, or the nod range gets smaller. And a head that lands on somebody from outside.
           - **Cam's direction, 2026-12-22, not final: the hard flared neck, with a much thinner desk base.** The turn motor 24 mm deeper and the 54 mm base below were planned before that and are open again.
           - **So with a hard, smooth neck the answer is no: no powered nod near people.** Of the shapes skul shows Cam only the soft smooth sleeve could change that, and only after a test. The head can still turn; whether that's fine for fingers is a question of its own, not checked here.
+          - **On the desk the head has to turn and nod by motor next to people (Cam, 2026-12-22).** So the "no" above holds only until a design passes audit. Nothing is powered until then. The ban on a cell in a head near people isn't touched.
+            - **hart's proposal for adults on the desk, by hand, nothing measured, audit decides:**
+
+              | | accepted |
+              |---|---|
+              | peak on a finger | at most 40 N, 20 wanted. 16 mm tip, every spot, every single value |
+              | steady push | at most 20 N, gone within 0.5 s, and the finger comes free by hand |
+              | speed | at most about 40°/s wherever a gap closes, kept by hardware. 110 is too fast |
+              | under 40 mm from the nod axis | no closing gap: always at least 25 mm after tolerance, or always at most 4 mm and not changing by more than 1. A force limit isn't enough there |
+              | 40 mm and further out | a gap may close if peak and steady push hold. At 41 mm that's about 0.8 Nm at the axis, motor and head weight together |
+              | turning | the same forces, wherever something that isn't round passes something fixed |
+              | motor off or power gone | the falling-head test, upright only: 40 N |
+
+            - **Why both, peak and steady push:** a push that keeps acting while the finger gives way can double itself. 20 N steady and 40°/s come to about 42 N by hand, 15 N to about 33 (head 0.01 kg·m², finger 20 N per mm, both guesses). So 20 is the edge, 15 the aim.
+            - **What the "no" rested on, and what changes it:**
+              - *Closing gaps of about 0 mm right at the axis, with a hard neck.* A closed gap changes that, a force limit doesn't: 0.8 Nm are 40 N at 20 mm.
+              - *A clutch of 1.8 Nm, up to 2.8, and 5.8 when stuck.* It's that strong for stumbling, which a desk doesn't do. A lower limit for the desk only changes that.
+              - *A head that falls while the robot leans.* On the desk it stays upright: 0.05 to 0.08 J instead of up to 0.52. That's still about 45 to 57 N without any friction, so it has to be tested.
+              - *Children.* Not in these figures.
+            - **The weight decides whether 0.8 Nm is enough.** Without cell and block (0.32 Nm heavy) a motor limit of about 0.5 Nm holds the head and makes about 0.8 downwards. With them (0.54) it takes about 0.75 and makes about 1.3: 31 N at 41 mm, too much. A friction ring makes it worse, because the motor has to overcome it and it can wear off.
+            - **The limit has to sit in hardware.** The motor's own torque setting is a program. A supply limit isn't a force limit by itself, and the motor's capacitors alone hold 0.1 to 0.35 J, several times what a finger takes at 40 N (about 0.04).
+            - **The cameras are a good extra: slow down or stop when a hand comes near.** They don't count as the protection until it's shown that they see a finger behind and under the head, in the dark too, and that a hung program stops the motor.
         - **Nodding near adults: allowed once all five are met (Coordinator, 2026-12-22, through audit). Today none is:**
 
           | condition | today |
