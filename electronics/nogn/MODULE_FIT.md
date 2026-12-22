@@ -201,18 +201,25 @@ Agreed by the coordinator. The coil and clamp sizes stay open until nerv sends t
 
 ### A short at 60 V, FET hot
 
-33 mΩ limits at 1.47 to 1.86 A. 30 kΩ sets 9.1 W, the lowest TI recommends here. 220 nF gives 7 to 17 ms. The FET is assumed to see twice the set power, 0.30 A at 60 V, for 17 ms. That factor of two is a guess. FET limits are read off TI's charts by eye and rounded down.
+**Start slowly, so the fault timer can be short.** A capacitor on the FET's gate limits the start-up current to 17 to 37 mA with 10 nF. Start-up takes 27 to 60 ms and never reaches the power limit, so the fault timer no longer has to cover it. It drops from 17 ms at most to 1.8 ms (22 nF) **[C]**.
 
-| FET | 70 °C | 90 °C | 110 °C |
-|---|---|---|---|
-| CSD19532Q5B, 5 × 6 mm | 1.7 × | 1.3 × | **0.8 ×, fails** |
-| CSD19536KTT, D2PAK | 6.0 × | 4.9 × | 3.7 × |
+**The power limit is very loose at our size.** TI specifies it only at 25 mV across the sense resistor: ±6 mV. With 33 mΩ, 9 W is just 5 mV. If the whole ±6 mV applies there, the real limit is anywhere from 0 to 20 W. At 0 it might not start. So I set 8 mV: 14.5 W nominal, 3.6 to 25 W by that reading. The start-up current needs 1.2 mV at most. This replaces the earlier guess of twice the set power.
 
-TI asks for at least 1.3 ×. `Q1` beside it is estimated at up to 126 °C, so the small FET is not good enough. The D2PAK passes, but takes about 10 × 15 mm and is about 4.5 mm tall, over the 3.5 mm allowed on the back. A flat hot-swap FET, such as Nexperia's PSMN4R8-100YSE in 5 × 6 mm, could solve both. Its chart hasn't been read: Nexperia refuses automated downloads.
+Margin with 25 W, 1.8 ms, 60 V, limits read off TI's chart by eye and rounded down:
+
+| FET | 70 °C | 90 °C | 110 °C | 120 °C |
+|---|---|---|---|---|
+| CSD19532Q5B, 5 × 6 mm, flat | 3.0 × | 2.3 × | 1.5 × | 1.1 × |
+
+TI asks for at least 1.3 ×, so **this FET works if it stays below about 110 °C.** Keep it away from `Q1`, which is estimated at up to 126 °C. The D2PAK isn't needed. Nexperia's PSMN4R8-100YSE stays the preferred part if its chart is better.
+
+### Reversed supply
+
+The keyed plug is the only protection. No series FET is added, to save area and heat. **Bench rule: power the board only through the keyed lead, never with loose wires on a bench supply.** Reversed, the clamp diode conducts and has to carry whatever the supply gives.
 
 Still to do before it is drawn:
 
-- the FET choice
+- a second reading of the FET chart, and a check that 12 V converter load steps don't trip the short timer
 - damping for the coil and capacitor against the 12 V converter, and what they do when the port switches on
 - board area for the coil, clamp, capacitors and FET
 

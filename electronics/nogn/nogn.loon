@@ -48,7 +48,7 @@
     "131" "PCIE_RX0_N" "133" "PCIE_RX0_P" "134" "PCIE_TX0_N" "136" "PCIE_TX0_P" "137" "PCIE_RX1_N" "139" "PCIE_RX1_P"
     "140" "PCIE_TX1_N" "142" "PCIE_TX1_P" "148" "PCIE_TX2_N" "149" "PCIE_RX2_N" "150" "PCIE_TX2_P" "151" "PCIE_RX2_P"
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
-    "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_RUN_1V8"
+    "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG"
     "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "DOCK_OFF" "128" "PD_IRQ"
     "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
@@ -160,7 +160,7 @@
 [c "C853" "4.7n" "MOD_ITMR" "GND"]
 [c "C854" "10n 50V" "MOD_DVDT" "GND"]
 [cfp "C855" "1u 50V" C0603 "VSYS_OR" "GND"]   ;; at U24's IN
-[part "D20" "Device:D_Schottky" "40 V 5 A Schottky (B540C class, PN open)" "Diode_SMD:D_SMC" #["1" "VMOD_SW" "2" "GND"]]   ;; carries L10's current when U24 opens
+[part "D20" "Device:D_Schottky" "40 V Schottky, under 0.8 V at the real short-circuit peak, hot (PN open)" "Diode_SMD:D_SMC" #["1" "VMOD_SW" "2" "GND"]]   ;; carries L10's current when U24 opens
 [part "L10" "Device:L" "3.3u XAL7030-332" "Inductor_SMD:L_Coilcraft_XAL7030-332" #["1" "VMOD_SW" "2" "VMOD"]]
 [cfp "C856" "22u 25V X5R" C1210 "VMOD" "GND"]
 [cfp "C857" "22u 25V X5R" C1210 "VMOD" "GND"]
@@ -530,6 +530,15 @@
 [part "Q800" "Transistor_FET:BSS138" "NX3008NBK ESTOP run" "Package_TO_SOT_SMD:SOT-23" #["1" "ESTOP_RUN_1V8" "2" "GND" "3" "ESTOP_SW"]]
 [r "R837" "2.2k 1%" "ESTOP" "ESTOP_SW"]   ;; limits current through Q800's body diode if the neck GND opens with 48 V connected
 [r "R836" "100k" "ESTOP_RUN_1V8" "GND"]
+;; ESTOP toggle detector (SAFETY_LATCH.md): the motion loop toggles ESTOP_TOG; each rising edge restarts U25's pulse and holds "run".
+;; No edges (stuck high, stuck low, no 1.8 V) = stop. SN74LVC1G123 (SCES586): tw = 1.0-1.1 x R x C. 130k x 470n: 61 ms typical,
+;; 37-90 ms with X7R, bias and temperature. A rising edge is needed at least every 20 ms.
+[part "U25" "74xGxx:74LVC1G123" "SN74LVC1G123DCUR ESTOP toggle" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
+  #["1" "GND" "2" "ESTOP_TOG" "3" "+1V8" "4" "GND" "5" "ESTOP_RUN_1V8" "6" "ESTOP_CX" "7" "ESTOP_RCX" "8" "+1V8"]]
+[r "R872" "130k 1%" "+1V8" "ESTOP_RCX"]
+[c "C884" "470n 16V X7R 10%" "ESTOP_RCX" "ESTOP_CX"]
+[c "C885" "100n" "+1V8" "GND"]
+[r "R873" "100k" "ESTOP_TOG" "GND"]
 ;; 100BASE-T1 neck link: hub DN3 -> LAN7801 USB-Ethernet (DS00002123F; Linux lan78xx) -> RGMII 3.3 V ->
 ;; DP83TC812S (SNLS654D) -> MDI -> GH-10 T1_P/T1_N. USB3 pins unused (hub is USB2: falls back to HS, ~100 Mbit/s is
 ;; all T1 carries). No EEPROM: driver default/random MAC (OTP or a 93C66 later if a fixed MAC is wanted).
@@ -1429,6 +1438,11 @@
 [EcadPlace "R870" -80.00 -45.00 0.0]
 [EcadPlace "Q801" -92.00 -45.00 0.0]
 [EcadPlace "R871" -104.00 -45.00 0.0]
+[EcadPlace "U25" -116.00 -45.00 0.0]
+[EcadPlace "R872" -128.00 -45.00 0.0]
+[EcadPlace "C884" -140.00 -45.00 0.0]
+[EcadPlace "C885" -152.00 -45.00 0.0]
+[EcadPlace "R873" -20.00 -60.00 0.0]
 [EcadPlace "R840" -26.00 -10.00 0.0]
 [EcadPlace "R841" -32.00 -10.00 0.0]
 [EcadPlace "R842" -38.00 -10.00 0.0]

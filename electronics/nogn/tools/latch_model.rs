@@ -14,12 +14,15 @@ impl In { fn stick(&mut self, i: usize, v: bool) {
     *[&mut self.v48, &mut self.pack, &mut self.hot, &mut self.low, &mut self.sdreq_n, &mut self.good, &mut self.fan_dead][i] = v } }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Why { None, Request, Heat, Fan, Empty }
+enum Why { None, Request, Heat, Fan, Empty, Cut }
 
-/// Chip state. `heats` counts heat stops in a row.
-struct Chip { off: bool, why: Why, ran: bool, heats: u8, gone48: f64, gonep: f64, armed: bool }
+const SETTLE: f64 = 0.3; // ignore a lost module supply this soon after the input supply came back
+const COUNT_CUTS: bool = true; // false = the older rule, only heat counts and an unexplained cut is not latched
+
+/// Chip state. `cuts` counts hardware cuts in a row: heat, fan, or the module's supply lost while RUN is on and a supply is there.
+struct Chip { off: bool, why: Why, ran: bool, was_good: bool, steady: f64, cuts: u8, gone48: f64, gonep: f64, armed: bool }
 impl Chip {
-    fn new() -> Self { Chip { off: false, why: Why::None, ran: false, heats: 0, gone48: 0.0, gonep: 0.0, armed: false } }
+    fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0.0, cuts: 0, gone48: 0.0, gonep: 0.0, armed: false } }
     /// Priority of causes: heat, empty, fan, request.
     fn cause(i: &In) -> Why {
         if i.hot { Why::Heat } else if i.low { Why::Empty } else if i.fan_dead { Why::Fan } else if i.good && !i.sdreq_n { Why::Request } else { Why::None } }
@@ -27,20 +30,23 @@ impl Chip {
     fn step(&mut self, i: In) -> (bool, bool) {
         let back48 = i.v48 && self.gone48 >= ABSENT; let backp = i.pack && self.gonep >= ABSENT;
         self.gone48 = if i.v48 { 0.0 } else { self.gone48 + DT }; self.gonep = if i.pack { 0.0 } else { self.gonep + DT };
-        if backp { self.heats = 0 } // a person pressed the pack's button
+        let lost = self.was_good && !i.good; self.was_good = i.good;
+        self.steady = if i.v48 || i.pack { self.steady + DT } else { 0.0 };
+        if backp { self.cuts = 0 } // a person pressed the pack's button
         if self.off {
             if back48 || backp { self.armed = true } // remembered until it is cool and charged enough
             if self.armed && !i.hot && !i.low { self.off = false; self.armed = false; self.ran = false; self.why = Why::None }
         } else if self.ran {
-            let c = Self::cause(&i);
+            let mut c = Self::cause(&i);
+            if c == Why::None && lost && self.steady >= SETTLE && COUNT_CUTS { c = Why::Cut } // a separate cut or a supply fault acted
             if c != Why::None {
-                if c == Why::Heat { self.heats = (self.heats + 1).min(2) }
-                if c == Why::Request && self.heats < 2 { self.heats = 0 }
+                if matches!(c, Why::Heat | Why::Fan | Why::Cut) { self.cuts = (self.cuts + 1).min(2) }
+                if c == Why::Request && self.cuts < 2 { self.cuts = 0 }
                 self.off = true; self.why = c; self.armed = false;
             }
         }
         let run = !self.off && !i.hot && !i.low; // before the first start hot or low only waits
-        self.ran |= run; (run, self.heats >= 2)
+        self.ran |= run; (run, self.cuts >= 2)
     }
 }
 
@@ -129,5 +135,16 @@ fn main() {
     ok("OLD DESIGN: \"supply good\" stuck low hides a stopped fan (must be caught without the separate timer)", fan(5, false, false).0 > 500.0);
     ok("separate timer: \"supply good\" stuck low, fan stopped: off within 50 s and stays off", { let (l, s) = fan(5, false, true); l < 50.0 && s == 1 });
     ok("separate timer: no stuck input leaves it powered more than 50 s at a time without a fan", worst < 50.0);
+    println!("\n## Double fault: fan stopped and the timer's signal to the chip stuck low");
+    let mut w = World::new(); w.stick = Some((6, false)); w.v48 = true; w.run(10.0); w.fan_ok = false; w.run(600.0);
+    ok("one run of 45 s, then off: no loop", !w.on && w.starts == 1 && w.longest < 50.0);
+    w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); ok("a 48 V cycle starts it again, one cut so far", w.on && !w.report);
+    w.run(100.0); let off = !w.on; w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); ok("after the second cut in a row: report mode", off && w.on && w.report);
+    let mut w = World::new(); w.stick = Some((2, false)); w.v48 = true; w.run(10.0); w.temp = 61.0; w.run(1.0); w.temp = 40.0; w.run(600.0);
+    ok("HOT stuck low: the separate cut is latched, cooling doesn't restart it", !w.on && w.starts == 1);
+    let mut w = World::new(); w.v48 = true; w.run(10.0); for _ in 0..50 { w.v48 = false; w.run(0.2); w.v48 = true; w.run(3.0); }
+    ok("50 short 48 V dropouts without a pack: not taken for a cut", w.on && !w.report);
+    let mut w = World::new(); w.v48 = true; w.run(10.0); for _ in 0..2 { w.fan_ok = false; w.run(60.0); w.fan_ok = true; w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); }
+    ok("two fan stops in a row: report mode", w.on && w.report);
     println!("\n{} failed", fails); if fails > 0 { std::process::exit(1) }
 }

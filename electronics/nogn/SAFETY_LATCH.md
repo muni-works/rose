@@ -1,6 +1,6 @@
 # nogn: shutdown latch, fan detector and ESTOP toggle
 
-2026-12-22. Behaviour first, so it can be checked before parts are drawn. The latch, detectors and temperature cut aren't in the netlist. Times and levels are starting points, set by resistors and capacitors.
+2026-12-22. Behaviour first, so it can be checked before parts are drawn. The ESTOP detector is in the netlist. The latch, the fan timer and the temperature cut aren't. Times and levels are starting points, set by resistors and capacitors.
 
 ## What the latch switches
 
@@ -48,6 +48,20 @@ ESTOP is at "run" only while edges keep arriving from the module, and the board'
 
 The software toggles it only when the motion control loop completes a cycle.
 
+**Drawn:** `U25`, a SN74LVC1G123. Each rising edge from the module (pin 87) restarts a 61 ms pulse, 37 to 90 ms at the extremes **[C]**. No edges means stop, whether the line is stuck high, stuck low or the 1.8 V is gone. The software needs one rising edge at least every 20 ms. Pin check still to come.
+
+## Temperature cut
+
+Not drawn: it runs from the latch's supply, which comes first.
+
+- A thermistor and two comparators (TLV7042), whose outputs have to be pulled up to say "cool". No supply means "hot".
+- One comparator cuts at 60 °C and lets go at 50 °C. The second sees an open thermistor. A shorted one reads as hot.
+- With a 10 kΩ, 0.5 % thermistor it cuts between 58.7 and 61.3 °C **[C]**, from TI's ±8 mV offset and 25 mV hysteresis. A 100 kΩ type would save current and still has to be calculated.
+
+## Fan supply
+
+One adjustable supply for both heads, 4.5 to 12 V. It has to go to the full 12 V with no firmware running or with the control line broken. The fan must be shown to start at the lowest voltage used, hot and aged. Not designed yet.
+
 ## Fan
 
 Each pulse from the fan restarts a 45 s timer. It must never run out before 40 s at any tolerance, because the software needs that time for a clean shutdown. The detector ignores the fan until 45 s after the module's supply comes up. A signal stuck high or low counts as stopped.
@@ -72,25 +86,25 @@ Each pulse from the fan restarts a 45 s timer. It must never run out before 40 s
 
 ## The rules as a runnable test
 
-`tools/latch_model.rs` holds the rules, prints the full truth table and tests them. All 32 checks pass. Five rules broken on purpose were each caught. **It tests the rules, not a chip:** the chip's own design has to be tested against it, including brown-out.
+`tools/latch_model.rs` holds the rules, prints the full truth table and tests them. All 38 checks pass. Rules broken on purpose, or taken out, were each caught. **It tests the rules, not a chip:** the chip's own design has to be tested against it, including brown-out.
 
 **What a stuck input does** (starting on 48 V):
 
 | Input | Stuck low | Stuck high |
 |---|---|---|
 | 48 V present, pack present | that supply no longer restarts the head | the same |
-| Too hot | **the head restarts by itself after cooling.** The separate cut still turns it off at 60 °C | head stays off |
+| Too hot | the separate cut turns it off at 60 °C, and the latch keeps it off | head stays off |
 | Supply low | an empty pack isn't latched | head stays off |
 | Shutdown request | head turns off after each start | **a clean shutdown isn't latched** |
 | Module supply good | **a clean shutdown isn't latched** | normal |
-| "Fan stopped", from the timer | with a stopped fan the head runs 45 s at a time, over and over | head stays off |
+| "Fan stopped", from the timer | the timer cuts the power itself after 45 s, and the latch keeps it off | head stays off |
 
 No stuck input keeps the head on at 60 °C, because the temperature cut is a separate part. None hides a stopped fan for more than 45 s either. With the timer taken out, the test fails.
 
 **Decided by the coordinator:**
 
 - 48 V that returns while the head is still hot counts. The head starts once it has cooled. Only the head's computer starts: neck and body stay off until someone re-enables them. It reports why it had stopped. If hart's pack stopped for heat, its button rule wins.
-- After a second heat stop in a row it starts only to report.
+- **Any hardware cut counts:** heat, a stopped fan, or the module losing its supply while the latch says "run" and a supply is there. After the second in a row it starts only to report. An empty pack doesn't count, because that is normal use. A supply dropout doesn't either.
 - The three risky stuck inputs are accepted, if the module checks at every start that each input has been seen in both states where possible, and reports a stuck one.
 - A stopped fan must be caught by a path that doesn't share an input with "shutdown request" or "supply good". The fan timer is therefore a separate part, powered by the module's own supply. It tells the latch, and 0.2 s later it also cuts the power itself.
 
