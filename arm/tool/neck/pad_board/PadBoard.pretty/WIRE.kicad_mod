@@ -1,0 +1,8 @@
+(footprint "WIRE"
+  (version 20240108) (generator "gryp") (layer "F.Cu")
+  (descr "Solder hole for one 18 to 20 AWG wire")
+  (attr through_hole)
+  (property "Reference" "REF**" (at 0 2.8 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))
+  (property "Value" "WIRE" (at 0 4.2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))
+  (pad "1" thru_hole circle (at 0 0) (size 3.6 3.6) (drill 1.8) (layers "*.Cu" "*.Mask"))
+)

@@ -29,6 +29,7 @@ Nothing here has been done. Nothing is ordered.
 | Catch spring life | 16 to 45° down and back, 100,000 times (a guess: 50 deep nods a day for 5 years) on three springs | none breaks, push at 45° still within 10 % |
 | **Catch spring, regular check** | every 3 months and after any knock, power off, body upright: push the head down and let go | it rises to about 16° by itself. If not, replace the spring |
 | Tilt motor heat | hold 1.5 N·m for an hour in the real bracket, warm room | stays below its limits, head doesn't sag |
+| **Mini: EL05 cutting out** | let it trip or cut its power while it holds 0.5 N·m, time the fall | shows whether the driver brakes or lets go |
 | Break wire | break the pins with the power off, stand the head back up, power on | SEAT stays open, robot won't enable |
 | Broken neck | break the pins, then try to enable | robot reports it and refuses until the pins are replaced |
 | Damping before the power cut | same load, Kp 0, speed 0, Kd 5 for 1.0 s, then cut | expected about 0.2 rad/s while powered |

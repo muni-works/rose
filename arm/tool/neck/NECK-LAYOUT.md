@@ -31,7 +31,7 @@ Grey is fixed, blue turns with the head, orange tilts with it. Gold is bearings 
 - **Turn:** the EL05's output bolts to the head plate and its body turns. Two 6710 bearings (50 x 62 x 6), 12 mm apart, carry the head around it.
 - **Tilt:** two legs hold the RS00, front and back. The head hangs on the output on one side and a small bearing on the other.
 - **Springs:** all three sit on the left (+y), one inside the other: two balance springs and, between them, the catch spring for fingers.
-- **Feet:** two on the skull's bottom plate, 25 mm wide, 5 mm thick up to y ±47, then 2 mm to y ±50 to stay out of skul's shell. They reach skul's front screws, M4 at skul (22, ±46), so the lift load goes straight into them. Count on 600 N per front screw (skul). Each needs an 8 mm flat at skul z 50.5 for its head, not drawn. Swept again in all 56 poses for options 1 and 2: no clashes.
+- **Feet:** two on the skull's bottom plate, 25 mm wide, 5 mm thick up to y ±47, then 2 mm to y ±50 to stay out of skul's shell. They reach skul's front screws, M4 at skul (22, ±46), so the lift load goes straight into them. Count on 600 N per front screw (skul). The screw comes from below: head under the foot, then foot, spine ear, post. So no recess, and the underside stays flat. It ends 4.5 mm in front of the screw. Swept again in all 56 poses for options 1 and 2: no clashes.
 - **RS00 plug:** points 45° up, so it clears skul's speaker cup.
 - **Wires:** a 6 mm bundle comes up the left back, next to the turn motor, and turns with it.
 

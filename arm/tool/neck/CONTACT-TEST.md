@@ -57,8 +57,11 @@ A printed holder takes the pins, a plated board stands in for the head's pads, a
 | **Total** | | | **about $210** | $64 listed, of which $29 read from the seller's page |
 | Optional: ENIG pad board | 1 order | $20 | $20 | estimate |
 
-- **Gold edge fingers can probably stand in for the pads.** PCBWay plates them in hard gold, up to 50 µin, near the board edge and up to 40 mm long. The pin would slide 14.5 mm in a straight line instead of an arc, and the opening order isn't tested. No published price, so it still needs a quote. JLCPCB doesn't do hard gold fingers.
-- **The pad board isn't drawn yet.** Nothing made with vcad goes out until its shape fault is cleared (coordinator, 2026-12-22).
+- **Gold edge fingers can probably stand in for the pads.** PCBWay plates them in hard gold, up to 50 µin, near the board edge and up to 40 mm long. The pin slides 14.5 mm in a straight line instead of an arc. No published price, so it still needs a quote. JLCPCB doesn't do hard gold fingers.
+- **The pad board is drawn, do not make:** [pad_board/pad_board.loon](pad_board/pad_board.loon), 112 x 48 mm, two layers, copper only on top. 16 gold fingers, 0.5 mm from the edge. The pins rest 2.5 mm in and slide 14.5 mm straight, off the shorter fingers onto bare laminate, **so the opening order is tested too.** Every finger has its own force and sense connection at the resting point.
+  - `node pad_board/check.mjs <folder>` builds it, compares it with the design point by point and runs KiCad 10.0.9: no errors, 26 warnings. 24 are labels printed over pads, 2 are header footprints that differ slightly from KiCad's.
+  - **When ordering: no bevel on the edge, and no silkscreen,** because vcad puts the labels on the gold. J1 pins 1 to 8 are the sense lines of fingers 1 to 8. J2 has sense and force for fingers 9 to 16, in pairs.
+  - Nothing made with vcad goes out until its shape fault is cleared (coordinator, 2026-12-22).
 - **Hard gold:** JLCPCB doesn't offer it. PCBWay lists it, but gives the price only in its order system. I found no published price for a small order.
 - **Digi-Key and StepperOnline block automated reading,** so someone has to check those three prices by hand.
 - **It answers:** resistance, wear, heating, opening order.
