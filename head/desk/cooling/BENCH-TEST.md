@@ -19,6 +19,9 @@ Nothing is ordered. The shell print waits for the check of the exported shell, a
 
 12. **Battery leads.** Pull each soldered lead bundle at its clip with 20 N for a minute. The joints on the board must not move.
 
+13. **Test piece for the base's layers.** Final material and print direction: pull a printed bar across its layers and bend one like the rear bars, at room temperature and at 60 C. The base needs 10 MPa across the layers at 50 N, 23 with a rear screw missing (calculated). Nobody relies on the base before that.
+14. **Air steps.** Room at 30 and 35 C, full power: the head has to slow down before nogn's cut fires. Log the air at the fan and the software's reaction time, 5 s at most.
+
 ## Parts
 
 Prices seen on 22 December 2026, before shipping. "Guess" means no price was looked up.
