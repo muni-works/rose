@@ -617,6 +617,9 @@ The Coordinator's 2,200 J for six are right for new ones at 2.7 V. Aged and at 2
 | wall towards nogn's `Q1`, `Q2`, `Q44` | **stays until the burn test,** with a can behind it instead of a cell. Cans burst near 200 °C |
 | head's power cut within 1 s | **stays.** On the neck the supply doesn't run out. In the hand 2,000 J are left at most, which still feeds a burning part for 40 s at 50 W. New ones 2,500 J, 35 s at 70 W |
 | lock that travels with the head, own alarm | stay. New signs: voltage too high, a can too hot |
+| drop test, no use after a drop | stay. **New: after a drop it's emptied to 0 V at once.** Whether 24 h are then still needed, the test shows |
+| test at the face, 0.5 m | stays: acetonitrile, cyanide, HF, CO |
+| nobody there or overnight | not decided. Cam, after the tests |
 
 **5. Which voltage, and how long a swap** (nogn's figures, small model, nothing measured)
 
@@ -659,8 +662,10 @@ Eight as 4 × 2, aged (80 F, 24 mΩ), converter stops at 4 V.
 
 **6. The head's own cut in the hand** (nogn's proposal, hart agrees)
 - **No neck: the block's own limit goes down in hardware to about 2.5 A for longer than 0.5 s.** At about 10 V that's 25 W. The line with heat sensors, where a broken wire means off, covers what burns below that.
-- **But going to sleep, waking and an unasked lift need 36 to 47 W for 3 to 4 s.** So either nogn wakes and sleeps under 25 W, or the low limit starts only 5 s after the neck is gone and the head wakes on the neck, never in the hand. **The second doesn't fit "off within 1 s" for those 5 s.** Open, nogn and audit.
-- **If the time runs out in the hand, the clean shutdown at 36 W has the same problem.**
+- **A head lifted without asking goes dark** (hart and audit). It would need up to 47 W, and the limit isn't opened for that.
+- **"No neck" comes from the seat contacts, never from missing 48 V.** Otherwise the low limit trips just when the neck fails while walking, and the sit is gone. One bad seat contact alone mustn't set it while walking. If the two disagree: no start, and sit if it happens while walking.
+- **Named gap:** if the neck breaks off together with its contacts, the head goes dark.
+- 2.5 A still leaves up to 28 W for under a minute, so the heat line stays.
 
 **nogn's newer plan solves most of this:** the head goes to sleep while it's still on the neck, and wakes only on the new supply with the lock closed. A planned swap then costs only the 5 W. The 36 to 47 W are left for a neck that fails or a head lifted without asking.
 
@@ -680,7 +685,7 @@ Asked by the Coordinator, 2026-12-22, after skul's box check: eight in boxes don
 | the same **and** a clean shutdown, 13 s | yes | no / **no** | yes / **no** |
 
 - **Four are enough for a swap of 90 s,** aged and at 7 W too, but then with only 15 to 30 % over. After it there's nothing left for a clean shutdown. So everything has to be saved before it goes to sleep, and an overrun ends in a hard off. nogn has to say whether that's harmless.
-- **Four are enough to sit, but not to shut down cleanly as well.** About 360 to 470 J are missing when aged. **The way round: save everything while sitting, then sleep instead of shutting down.** Aged, 40 to 64 s at 5 W are left after sitting, then it goes off hard. That needs 2.3 V per piece for the 2.7 V type and 2.45 V for the 3 V type, so while walking they stay fully charged. No saving on wear then.
+- **Four are enough to sit, but not to shut down cleanly as well.** About 360 to 470 J are missing when aged. **The way round (audit): start saving when the neck fails, not after sitting, then set the disk to read-only and switch off.** No sleep needed. nogn has to show that a hard off does no harm, also in the middle of saving; a swap that takes too long needs that too. The head is dark afterwards, so the body has to show what's wrong. That needs 2.3 V per piece for the 2.7 V type and 2.45 V for the 3 V type, so while walking they stay fully charged. No saving on wear then.
 - Better, and not instead of it: a neck supply that doesn't fail with one contact (two paths, each fused by itself; nerv and nogn). It doesn't help when the body's pack trips.
 - **Legs that sit without the head would take this job away from the store.** nerv can do that only from some positions today.
 
@@ -691,13 +696,14 @@ Asked by the Coordinator, 2026-12-22, after skul's box check: eight in boxes don
 | 4 of 22 × 45, 2 × 2 | 48.5 × 48.5 × 55 | 80 g | too deep for 45.5 |
 | 4 of 22 × 45 in a row | 25.5 × 95 × 55 | 80 g | skul's sure place is only 26 × 50 × 55 |
 | 4 of 18 × 60, 3 V, 2 × 2 | 40.5 × 40.5 × 70 | 77 g | fits in depth, **but three times the resistance: aged it can't carry the sit** |
-| **8 of 18 × 40, 50 F, 3 V, 2 × 4** | **40.5 × 78.5 × 50** | 110 g | **same energy as four of 100 F, and half the vapour if one bursts.** The sheet lets the resistance of this size go up four times. They still carry the sit then, from 2.6 V each. Measured at each start |
+| **8 of 18 × 40, 50 F, 3 V, 2 × 4** | **40.5 × 78.5 × 50** | 110 g | **same energy as four of 100 F, and about two thirds of the vapour if one bursts** (1.4 to 2.8 g with Maxwell's percentages, 140 to 280 mg/m³ in 10 m³, still over 102; CDE's safety sheet is missing). The sheet lets the resistance of this size go up four times. **At the sheet's limits (45 F new, 30 % less aged, 88 mΩ) the sit needs 2.7 V each, 2.6 V isn't enough** (audit). So 2.8 V while walking, and the start measurement refuses if it's too little |
 | flat ones | – | – | 15 F at most with a sheet [14], CAP-XX under 3 F (from a search). No |
 
 **What the box really has to do**
-- **One box round all of them is enough.** Not one per pair.
+- **One box round all of them is enough** (audit agrees), if the test shows that the neighbours don't follow: a can in the middle is heated until it bursts, all others full. **The box is planned for more than one can,** because overcharging hits several at once.
 - **It has to be closed,** tight to fan, motor and boards, with one way out for the vapour, also downwards. **A sleeve with a vent direction isn't enough, and neither are bare cans:** in 40 and 62 % of Oxford's tests the vent didn't open, and the can itself burst [10].
-- Insulation between the cans, 3 mm or fixed insulation to 48 V, a fuse at the block and better a fusible link at each can.
+- A firm insulating sheet between the cans, not only their sleeves. 3 mm or fixed insulation to 48 V. A fuse at the block **and a fusible link at each can.**
+- **3 V cans: the ceiling is 3.0 V, up to 65 °C** (2.5 V at 85 °C), because CDE's sheet names no surge voltage. Charged to 2.8 V, charger under 2.85, first cut-off about 2.90, second 2.95, each ±25 mV. With a pair shorted the others would head for 3.73 V, and from 2.8 to 3.0 V takes only about 20 s at 1 A. **So the block at 0.3 V between pairs has to work in hardware too** (audit).
 - **How thick the wall must be, only a burst test shows.** 1.5 mm is a guess for the space, not a result.
 
 **The choice**
@@ -719,12 +725,9 @@ Asked by the Coordinator, 2026-12-22, after skul's box check: eight in boxes don
 | 30 × 78 × 47 mm, upright | 4 of 50 F, 2 mm for the vent | half |
 | **32 × 86 × 40 mm, upright** | **7 of 35 F, 16 × 31.5 mm, in a zigzag, 3.5 mm for the vent** | **about 60 %** |
 
-- **Seven of 35 F, aged: 100 to 108 s asleep at 5 W, 70 to 76 s at 7 W, and no sit.** The legs have to do that alone anyway. So it's enough for 90 s only if the head really stays near 5 W. Resistance of this size may go up four times [16]; then it's 94 to 102 s and 64 to 70 s.
+- **Seven of 35 F, aged: 100 to 108 s asleep at 5 W, 70 to 76 s at 7 W, and no sit.** The legs have to do that alone anyway. So it's enough for 90 s only if the head really stays near 5 W. Resistance of this size may go up four times [16]; then it's 94 to 102 s and 64 to 70 s. Cans at the low end of their tolerance (-10 %) leave 92 to 98 s and 62 to 68 s, **so at 5 W it's only just enough.** Seven in series are 19.6 V full, so the converter has to go down as well.
 - Single cans in different directions would fit (four of 22 × 46), but only in thin sleeves. That's not enough for a can that bursts.
-- **Keep 32 × 86 × 40 mm free, if it costs nothing.** Whether it's worth it depends on the measured watts asleep and the wall from the burst test. A thicker wall means fewer cans.
-| drop test, no use after a drop | stay. **New: after a drop it's emptied to 0 V at once.** Whether 24 h are then still needed, the test shows |
-| test at the face, 0.5 m | stays: acetonitrile, cyanide, HF, CO |
-| nobody there or overnight | not decided. Cam, after the tests |
+- **skul keeps 32 × 86 × 40 mm free, at no cost,** above the fan in the middle of the head. In the first heads nogn's two small capacitors may go there. Whether it's worth it depends on the measured watts asleep and the wall from the burst test. A thicker wall means fewer cans.
 
 ## 7. A cell that lets gas out: noticing it, and what then
 
