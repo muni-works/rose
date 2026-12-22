@@ -9,7 +9,7 @@ use crate::hdq::TelemetryFrame;
 use crate::recorder::FaultRecorder;
 use crate::rint::RintEstimator;
 use crate::ui::{PackUi, UiAction};
-use crate::BmsSample;
+use crate::{BmsSample, FaultFlags};
 use crate::w25q32::FlightLogStore;
 
 /// Refresh the `BQ25713` 175 s watchdog, and re-check both chips' settings, every 10 s.
@@ -31,6 +31,22 @@ pub const CELL_RESTART_MV: u16 = 4_100;
 /// Cell temperature window in 0.1 degC: stop outside the first, start inside the second.
 pub const CHARGE_TEMP_DC: (i16, i16) = (0, 450);
 pub const CHARGE_START_TEMP_DC: (i16, i16) = (50, 400);
+
+/// Below this for `CELL_EMPTY_MS` with no adapter, the pack switches itself off:
+/// its own electronics would otherwise drain the cell below `CELL_REFUSE_MV`.
+pub const CELL_EMPTY_MV: u16 = 2_800;
+pub const CELL_EMPTY_MS: u32 = 10_000;
+/// A button press between these clears a latched trip, on release. Longer is ship mode.
+pub const RESET_PRESS_MS: (u32, u32) = (30, 3_000);
+/// Undervoltage and discharge overcurrent don't block charging: a charge is how the pack recovers.
+const CHARGE_BLOCKERS: FaultFlags = FaultFlags::OVP
+    .union(FaultFlags::SCD)
+    .union(FaultFlags::OTP)
+    .union(FaultFlags::UTP)
+    .union(FaultFlags::PF_FUSE)
+    .union(FaultFlags::OCC);
+const LATCHED_TRIPS: FaultFlags =
+    FaultFlags::SCD.union(FaultFlags::OCD1).union(FaultFlags::OCD2).union(FaultFlags::OCD3);
 
 /// Emit telemetry frame every 100 ms (10 Hz) on `PACK_HDQ` / `J5` I2C shadow registers.
 pub const TELEMETRY_PERIOD_MS: u32 = 100;
@@ -69,6 +85,10 @@ pub struct BmsController {
     cell_low_since: Option<u32>,
     /// A cell was deeply discharged. Cleared only by a restart.
     cell_refused: bool,
+    cell_empty_since: Option<u32>,
+    /// Start of a button press that began with a trip latched.
+    reset_press: Option<u32>,
+    btn_was_down: bool,
 }
 
 impl BmsController {
@@ -93,6 +113,9 @@ impl BmsController {
             charge_ok_since: None,
             cell_low_since: None,
             cell_refused: false,
+            cell_empty_since: None,
+            reset_press: None,
+            btn_was_down: false,
         }
     }
 
@@ -130,7 +153,7 @@ impl BmsController {
         let ok = self.afe_ready
             && !self.recheck
             && !self.cell_refused
-            && s.faults.is_empty()
+            && !s.faults.intersects(CHARGE_BLOCKERS)
             && min >= CELL_REFUSE_MV
             && max < stop_mv
             && (temp.0..=temp.1).contains(&s.temp_dc[0]);
@@ -207,6 +230,33 @@ impl BmsController {
         self.charging_ma = if chg.stop(bus).is_ok() { 0 } else { want };
     }
 
+    /// A short press, started after the trip, clears it on release. Nothing else in the firmware does.
+    fn reset_on_press<B: I2cBus>(&mut self, now_ms: u32, bus: &mut B, down: bool, faults: FaultFlags) -> Result<(), BusError> {
+        let was_down = core::mem::replace(&mut self.btn_was_down, down);
+        if down {
+            if !was_down && faults.intersects(LATCHED_TRIPS) {
+                self.reset_press = Some(now_ms);
+            }
+            return Ok(());
+        }
+        let Some(start) = self.reset_press.take() else { return Ok(()) };
+        if (RESET_PRESS_MS.0..RESET_PRESS_MS.1).contains(&now_ms.wrapping_sub(start)) {
+            self.afe.clear_trip(bus)?;
+        }
+        Ok(())
+    }
+
+    /// Whether a cell has been empty, with no adapter to charge it, for `CELL_EMPTY_MS`.
+    fn is_empty_pack(&mut self, s: &BmsSample, adapter: bool) -> bool {
+        let cells = &s.cell_mv[..self.profile.series_cells as usize];
+        if adapter || cells.iter().all(|&c| c >= CELL_EMPTY_MV) {
+            self.cell_empty_since = None;
+            return false;
+        }
+        let since = *self.cell_empty_since.get_or_insert(s.tick_ms);
+        s.tick_ms.wrapping_sub(since) >= CELL_EMPTY_MS
+    }
+
     /// Estimate pack SoC (0..100%) from minimum active cell voltage (3.0..4.15 V on `head`, 3.5..4.15 V on `mini`).
     fn estimate_soc(&self, cell_mv: [u16; 3]) -> u8 {
         let active = self.profile.series_cells as usize;
@@ -267,9 +317,11 @@ impl BmsController {
         let charging = io.chg_ok() && sample.pack_ma > 50;
 
         // 3) 1-button + 4-LED fuel-gauge UX + ship mode
+        let down = io.button_pressed();
+        self.reset_on_press(now_ms, bus, down, sample.faults)?;
         let (leds, action) = self.ui.step(
             now_ms,
-            io.button_pressed(),
+            down,
             self.soc_pct,
             charging,
             sample.faults,
@@ -277,7 +329,7 @@ impl BmsController {
         io.set_leds(leds);
 
         let mut ship_mode_entered = false;
-        if action == UiAction::EnterShipMode {
+        if self.is_empty_pack(&sample, io.chg_ok()) || action == UiAction::EnterShipMode {
             self.afe.enter_ship_mode(bus)?;
             io.set_afe_rst_shut(true);
             ship_mode_entered = true;

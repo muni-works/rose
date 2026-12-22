@@ -2,7 +2,7 @@
 //!
 //! 7-bit I2C address `0x6B`, 16-bit little-endian SMBus registers (no PEC).
 //! Enforces Muni's 4.15 V/cell robot-full target (`12,450 mV` on 3S `head`) and caps input
-//! current at `1,950 mA` to stay safely under `nogn`'s `2 A` `PACK_CHG` polyfuse.
+//! current at `1,800 mA`, under the lowest trip (2.31 A) of `nogn`'s `PACK_CHG` eFuse.
 
 use crate::board::PackProfile;
 use crate::hal::{BusError, I2cBus};

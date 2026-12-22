@@ -15,6 +15,7 @@ pub const BQ76952_ADDR: u8 = 0x08;
 pub mod cmd {
     pub const SAFETY_STATUS_A: u8 = 0x03;
     pub const SAFETY_STATUS_B: u8 = 0x05;
+    pub const SAFETY_STATUS_C: u8 = 0x07;
     pub const BATTERY_STATUS: u8 = 0x12;
     pub const CELL1_VOLTAGE: u8 = 0x14;
     pub const CELL2_VOLTAGE: u8 = 0x16;
@@ -40,28 +41,51 @@ pub mod subcmd {
     pub const ALL_FETS_ON: u16 = 0x0096;
     pub const SET_CFGUPDATE: u16 = 0x0090;
     pub const EXIT_CFGUPDATE: u16 = 0x0092;
+    pub const OCDL_RECOVER: u16 = 0x009B;
+    pub const SCDL_RECOVER: u16 = 0x009C;
 }
 
 /// One data-memory setting: address, value, size in bytes (1 or 2).
 type Setting = (u16, u16, usize);
 
 /// Every BQ76952 setting this firmware relies on (addresses: SLUUBY2B Table 13-52).
-/// Overcurrent, undervoltage and short-circuit levels are not here yet: they stay at the factory settings.
-const fn settings(p: &PackProfile) -> [Setting; 18] {
+/// Discharge levels are for the 2 mOhm shunt and the head pack; the parked 2S pack's still need their own review.
+/// A trip latches: SCD clears itself after 5 s and OCD after 3 s, but their latches (SCDL, OCDL) hold the FETs off.
+const fn settings(p: &PackProfile) -> [Setting; 36] {
+    // The chip is left calibrated for 1 mOhm, so it reads twice the real current.
+    let ocd3 = if p.max_discharge_ma > 16_384 { -32_768 } else { -2 * p.max_discharge_ma };
     [
+        (0x925F, 0x0202, 2),            // factory value, plus: a charger clears an overcurrent latch (not a short)
+        (0x9275, (p.cell_uvp_mv as u32 * 10 / 506) as u16, 1), // CUV threshold, 50.6 mV steps
+        (0x9276, 301, 2),               // CUV delay, 1 s
+        (0x927B, 10, 1),                // CUV recovery, 0.5 V higher: a resting empty cell stays off
+        (0x9280, 5, 1),                 // OCC, 2 mV steps: 5 A
+        (0x9281, 28, 1),                // OCC delay, 0.1 s
+        (0x9284, (p.max_discharge_ma / 500) as u16, 1), // OCD2, 2 mV steps: twice the rated current
+        (0x9285, 28, 1),                // OCD2 delay, 0.1 s
+        (0x9286, if p.max_discharge_ma > 10_000 { 8 } else { 4 }, 1), // SCD: 80 mV = 40 A (2S: 175 mV)
+        (0x9287, 3, 1),                 // SCD delay, 30 us
+        (0x928A, ocd3 as u16, 2),       // OCD3: the rated current
+        (0x928C, 1, 1),                 // OCD3 delay, 1 s
+        (0x928D, -100i16 as u16, 2),    // OCD clears at no load; at the factory +200 mA the button couldn't reset it
+        (0x928F, 1, 1),                 // OCDL: latch on the first trip
+        (0x9290, 1, 1),
+        (0x9295, 1, 1),                 // SCDL: latch on the first trip
+        (0x9296, 1, 1),                 // SCDL clears 1 s after the reset
+        (0x9269, 0xE4, 1),              // DSG FET opens on SCD, OCD, CUV
         (0x9304, p.vcell_mode_mask, 2), // VCell Mode
         (0x92FD, 0x07, 1),              // TS1: thermistor, cell temperature
         (0x92FF, 0x0B, 1),              // TS3: thermistor, reported only
         (0x9278, (p.cell_ovp_mv as u32 * 10 / 506) as u16, 1), // COV threshold, 50.6 mV steps
         (0x9279, 74, 2),                // COV delay, 0.25 s (the backup waits 4 s)
         (0x927C, 2, 1),                 // COV recovery, 0.1 V lower
-        (0x9261, 0x88, 1),              // enabled A: SCD, COV
+        (0x9261, 0xDC, 1),              // enabled A: SCD, OCD2, OCC, COV, CUV
         (0x9262, 0x11, 1),              // enabled B: OTC, UTC
-        (0x9263, 0x02, 1),              // enabled C: host watchdog
+        (0x9263, 0xE2, 1),              // enabled C: OCD3, SCDL, OCDL, host watchdog
         (0x9265, 0x98, 1),              // CHG FET opens on SCD, OCC, COV
         (0x9266, 0xD5, 1),              // ... on OTC, UTC and chip or FET temperature
         (0x9267, 0x56, 1),              // ... on the host watchdog
-        (0x926B, 0xE2, 1),              // DSG FET opens on the host watchdog
+        (0x926B, 0xE2, 1),              // DSG FET opens on OCD3, both latches and the host watchdog
         (0x929A, 45, 1),                // OTC, degC
         (0x929C, 40, 1),                // OTC recovery
         (0x92A6, 0, 1),                 // UTC, degC
@@ -82,7 +106,7 @@ pub struct AfeReading {
     pub pack_ma: i32,
     /// `[middle_cell_ntc_dc, mosfet_ntc_dc]` in 0.1 degC.
     pub temp_dc: [i16; 2],
-    /// Decoded `Safety Status A/B` bitmask.
+    /// Decoded `Safety Status A/B/C` bitmask.
     pub faults: FaultFlags,
 }
 
@@ -239,13 +263,19 @@ impl Bq76952 {
         Ok(self.read_sub(bus, subcmd::MANUFACTURING_STATUS, 2)? & (1 << 4) != 0)
     }
 
+    /// Clear a latched overcurrent or short-circuit trip. Only for a person's deliberate action.
+    pub fn clear_trip<B: I2cBus>(&self, bus: &mut B) -> Result<(), BusError> {
+        self.send_subcmd(bus, subcmd::OCDL_RECOVER)?;
+        self.send_subcmd(bus, subcmd::SCDL_RECOVER)
+    }
+
     /// Request hardware `SHUTDOWN` (ship mode) — requires two consecutive `SHUTDOWN` subcommands per TI spec.
     pub fn enter_ship_mode<B: I2cBus>(&self, bus: &mut B) -> Result<(), BusError> {
         self.send_subcmd(bus, subcmd::SHUTDOWN)?;
         self.send_subcmd(bus, subcmd::SHUTDOWN)
     }
 
-    /// Poll active cell voltages, CC2 pack current, TS1/TS3 NTC temperatures, and Safety Status A/B.
+    /// Poll active cell voltages, CC2 pack current, TS1/TS3 NTC temperatures, and Safety Status A/B/C.
     pub fn poll<B: I2cBus>(&self, bus: &mut B) -> Result<AfeReading, BusError> {
         let c1 = self.read_u16(bus, cmd::CELL1_VOLTAGE)?;
         let (c2, c3) = if self.series_cells >= 3 {
@@ -269,7 +299,8 @@ impl Bq76952 {
 
         let sa = self.read_reg_crc::<B, 1>(bus, cmd::SAFETY_STATUS_A)?[0];
         let sb = self.read_reg_crc::<B, 1>(bus, cmd::SAFETY_STATUS_B)?[0];
-        let faults = decode_safety_status(sa, sb);
+        let sc = self.read_reg_crc::<B, 1>(bus, cmd::SAFETY_STATUS_C)?[0];
+        let faults = decode_safety_status(sa, sb, sc);
 
         Ok(AfeReading {
             cell_mv: [c1, c2, c3],
@@ -280,14 +311,19 @@ impl Bq76952 {
     }
 }
 
-/// Map `BQ76952` `Safety Status A` (`0x03`) and `Safety Status B` (`0x05`) bits into `FaultFlags`.
-pub fn decode_safety_status(sa: u8, sb: u8) -> FaultFlags {
+/// Map `BQ76952` `Safety Status A` (`0x03`), `B` (`0x05`) and `C` (`0x07`) bits into `FaultFlags`.
+/// A latch reads as the fault behind it: the pack is still off because of it.
+pub fn decode_safety_status(sa: u8, sb: u8, sc: u8) -> FaultFlags {
     let mut f = FaultFlags::NONE;
     if (sa & (1 << 3)) != 0 { f = f.union(FaultFlags::OVP); }  // COV
     if (sa & (1 << 2)) != 0 { f = f.union(FaultFlags::UVP); }  // CUV
     if (sa & (1 << 7)) != 0 { f = f.union(FaultFlags::SCD); }  // SCD
     if (sa & (1 << 6)) != 0 { f = f.union(FaultFlags::OCD2); } // OCD2
     if (sa & (1 << 5)) != 0 { f = f.union(FaultFlags::OCD1); } // OCD1
+    if (sa & (1 << 4)) != 0 { f = f.union(FaultFlags::OCC); }  // OCC
+    if (sc & (1 << 7)) != 0 { f = f.union(FaultFlags::OCD3); } // OCD3
+    if (sc & (1 << 6)) != 0 { f = f.union(FaultFlags::SCD); }  // SCDL
+    if (sc & (1 << 5)) != 0 { f = f.union(FaultFlags::OCD2); } // OCDL
     if (sb & ((1 << 4) | (1 << 5) | (1 << 6))) != 0 {
         f = f.union(FaultFlags::OTP); // OTC / OTD / OTF
     }

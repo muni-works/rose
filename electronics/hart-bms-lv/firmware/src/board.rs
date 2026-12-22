@@ -68,7 +68,7 @@ pub struct PackProfile {
     pub max_discharge_ma: i32,
     /// Onboard `BQ25713` charger charge current limit in mA (`None` when DNP on `mini`).
     pub charger_ibat_ma: Option<u16>,
-    /// Onboard `BQ25713` input current limit in mA (capped <= 2000 mA for `nogn` polyfuse).
+    /// Onboard `BQ25713` input current limit in mA. The chip treats it as a maximum; `nogn`'s eFuse can latch off from 2310 mA.
     pub charger_iin_ma: Option<u16>,
     pub external_bus: ExternalBus,
 }
@@ -87,7 +87,7 @@ impl PackProfile {
                 design_capacity_mah: 5000,
                 max_discharge_ma: 10_000,
                 charger_ibat_ma: Some(2000),
-                charger_iin_ma: Some(1950),
+                charger_iin_ma: Some(1800),
                 external_bus: ExternalBus::PackHdq,
             },
             PackVariant::Mini2S => Self {

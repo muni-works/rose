@@ -27,6 +27,9 @@ pub struct Sim {
     pub ts3_dk: u16,
     pub safety_a: u8,
     pub safety_b: u8,
+    pub safety_c: u8,
+    pub recover_cmds: usize,
+    pub shut_down: bool,
     pub ram: HashMap<u16, u8>,
     /// Data-memory address whose writes the chip silently drops.
     pub stuck_dm: Option<u16>,
@@ -61,6 +64,16 @@ fn afe_defaults() -> HashMap<u16, u8> {
     b(&mut r, 0x929A, &[55, 2, 50]); // OTC
     b(&mut r, 0x92A6, &[0, 2, 5]); // UTC
     b(&mut r, HWD_DELAY, &[60, 0]);
+    b(&mut r, 0x925F, &[0x02, 0x00]); // Protection Configuration
+    b(&mut r, 0x9275, &[50, 74, 0]); // CUV
+    b(&mut r, 0x927B, &[2]);
+    b(&mut r, 0x9280, &[2, 4]); // OCC
+    b(&mut r, 0x9282, &[4, 1, 3, 7]); // OCD1, OCD2
+    b(&mut r, 0x9286, &[0, 2]); // SCD: 10 mV, 15 us
+    b(&mut r, 0x928A, &[0x60, 0xF0, 2]); // OCD3: -4000, 2 s
+    b(&mut r, 0x928D, &[200, 0]); // OCD recovery
+    b(&mut r, 0x928F, &[0, 10]); // OCDL
+    b(&mut r, 0x9295, &[0, 10]); // SCDL
     r
 }
 
@@ -73,6 +86,9 @@ impl Sim {
             ts3_dk: 3032,
             safety_a: 0,
             safety_b: 0,
+            safety_c: 0,
+            recover_cmds: 0,
+            shut_down: false,
             ram: afe_defaults(),
             stuck_dm: None,
             fet_en: false,
@@ -137,6 +153,12 @@ impl Sim {
             (0x3E, 2) => {
                 let s = u16::from_le_bytes([d[0], d[1]]);
                 match s {
+                    0x000F => self.shut_down = true,
+                    0x009B | 0x009C => {
+                        self.recover_cmds += 1;
+                        self.safety_a &= !0xE0;
+                        self.safety_c = 0;
+                    }
                     0x0022 => self.fet_en = !self.fet_en,
                     0x0090 => {
                         self.cfg_mode = true;
@@ -180,6 +202,7 @@ impl Sim {
             0x74 => v(self.ts3_dk),
             0x03 => vec![self.safety_a | if self.cov_fault() { 0x08 } else { 0 }],
             0x05 => vec![self.safety_b],
+            0x07 => vec![self.safety_c],
             0x12 => v(self.cfg_mode as u16),
             0x3E => v(self.sel),
             0x40 if self.sel == 0x0057 => v((self.fet_en as u16) << 4),
@@ -263,17 +286,24 @@ impl NorFlash for Flash {
     }
 }
 
-#[derive(Default)]
 pub struct Io {
     pub btn: bool,
+    /// An adapter is connected.
+    pub chg_ok: bool,
     pub rst_shut: bool,
     pub last_telem: Option<[u8; 24]>,
+}
+
+impl Default for Io {
+    fn default() -> Self {
+        Self { btn: false, chg_ok: true, rst_shut: false, last_telem: None }
+    }
 }
 
 impl BoardIo for Io {
     fn button_pressed(&self) -> bool { self.btn }
     fn afe_alert_active(&self) -> bool { false }
-    fn chg_ok(&self) -> bool { true }
+    fn chg_ok(&self) -> bool { self.chg_ok }
     fn set_leds(&mut self, _: LedBar) {}
     fn set_afe_rst_shut(&mut self, asserted: bool) { self.rst_shut = asserted; }
     fn publish_telemetry(&mut self, frame: &[u8; 24]) { self.last_telem = Some(*frame); }
