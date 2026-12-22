@@ -712,3 +712,16 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - **High opening, on the slope between back and crown: works by the boxes.** The way over the computer has 6.4 cm2 at its tightest within 60 mm of width, about 66 mm of width give 7.
 - **Low opening under the edge: does not work yet.** Two ways beside the computer have about 5.2 and 2.9 cm2 inside their walls, enough together, but at the nape only 1.8 and 1.9 are left. It needs the middle of the nape, where the fan's air leaves.
 - Only if the fan's air goes elsewhere is there room. Down through the floor behind the neck opening there are about 8.5 cm2, close to the inlet, so warm air could be drawn in again. Not checked.
+
+**Short neck with gryp's sizes (`NARROW.md`, `02220b02` on #192), checked by boxes (`neckfinal.rs`). It fits.**
+
+- Post 26 x 52, rounded top 13 over the nod axis, over the whole nod: 3.6 mm to the wall's steel, 6.4 to the SSD, 6.5 to second board and fan, 10.4 to the computer board.
+- Windings to the cell: nod 77 mm, turn 68.
+- **Soft stops 20 x 5 x 5 have to sit higher than gryp's +46 to +51:** in front at +51 to +56, or the shell in front of the rubber gets too thin (4.4 mm left at +51, nothing at +47). Behind +51 to +56 as well.
+- **Desk base 170 x 33,** steel, with gryp's hole and a pocket for nogn's board: about 4.4 kg, 6.0 with the head, tips at 24 N at the crown. nogn's board as 80 x 30 fits beside the hole (32 mm deep), as 60 x 40 it does not (37 of 40). The chuk's ring is flush in the base, not raised as in Cam's picture.
+- Shock indicator: tube 2.4 x 19, swapped at the service, so its window has to open.
+
+**hart 6h (`9c511e52`): high opening alone is the preferred direction, audit has to agree first.** Raised rim with 15 mm free all round. Two more checks:
+
+- **Two small cells of 14.5 x 50 with 5 mm between them:** straight above each other 34 mm, exactly the chamber's inside height, nothing left at the top. Staggered front to back with fixed insulation about 30 mm: fits with about 3.8 left. With 3 mm of air at front and back 32.9. By hand.
+- **Filter, 50 cm2 across and 25 deep (`filt.rs`): no room.** At most 15 cm2 beside the chamber. The crown would have to be about 20 mm higher (18 mm: 44 cm2, 22 mm: 60). The bypass with its flap is not in that.
