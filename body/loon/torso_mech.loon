@@ -1,4 +1,4 @@
-; !! DO NOT MAKE: torso-spine, shoulder-bridge. WRONG MOTOR MOUNTS !!
+; !! DO NOT MAKE: torso-spine, shoulder-bridge (WRONG MOTOR MOUNTS), neck-chuk-flange (NOT BOLTED TO ANYTHING) !!
 ; RS04: the 13.2 mm step is the rear cover (D94), not the output. The output is on the D120 face. The rear M4 holes (D106,
 ;   6 mm deep) sit 13.2 mm in front of the back of the motor, so a flat plate at the back can't reach them.
 ;   Output is 9x M5 (6.5 mm deep) + 3 pins on D36 at 30 deg steps, not 8x M5 at 45 deg: only 3 holes line up.

@@ -48,10 +48,10 @@ pub mod subcmd {
 /// One data-memory setting: address, value, size in bytes (1 or 2).
 type Setting = (u16, u16, usize);
 
-/// Every BQ76952 setting this firmware relies on (addresses: SLUUBY2B Table 13-52).
+/// Every BQ76952 setting this firmware relies on (addresses: SLUUBY2B Table 13-37).
 /// Discharge levels are for the 2 mOhm shunt and the head pack; the parked 2S pack's still need their own review.
 /// A trip latches: SCD clears itself after 5 s and OCD after 3 s, but their latches (SCDL, OCDL) hold the FETs off.
-const fn settings(p: &PackProfile) -> [Setting; 36] {
+const fn settings(p: &PackProfile) -> [Setting; 50] {
     // The chip is left calibrated for 1 mOhm, so it reads twice the real current.
     let ocd3 = if p.max_discharge_ma > 16_384 { -32_768 } else { -2 * p.max_discharge_ma };
     [
@@ -69,27 +69,44 @@ const fn settings(p: &PackProfile) -> [Setting; 36] {
         (0x928C, 1, 1),                 // OCD3 delay, 1 s
         (0x928D, -100i16 as u16, 2),    // OCD clears at no load; at the factory +200 mA the button couldn't reset it
         (0x928F, 1, 1),                 // OCDL: latch on the first trip
-        (0x9290, 1, 1),
+        (0x9290, 4, 1),                 // OCDL counter, s: TI wants it above the 3 s recovery
         (0x9295, 1, 1),                 // SCDL: latch on the first trip
-        (0x9296, 1, 1),                 // SCDL clears 1 s after the reset
+        (0x9296, 6, 1),                 // SCDL counter, s: above SCD's 5 s recovery. The button takes this long to act
         (0x9269, 0xE4, 1),              // DSG FET opens on SCD, OCD, CUV
         (0x9304, p.vcell_mode_mask, 2), // VCell Mode
         (0x92FD, 0x07, 1),              // TS1: thermistor, cell temperature
-        (0x92FF, 0x0B, 1),              // TS3: thermistor, reported only
+        (0x92FF, 0x0F, 1),              // TS3: thermistor, FET temperature
         (0x9278, (p.cell_ovp_mv as u32 * 10 / 506) as u16, 1), // COV threshold, 50.6 mV steps
         (0x9279, 74, 2),                // COV delay, 0.25 s (the backup waits 4 s)
         (0x927C, 2, 1),                 // COV recovery, 0.1 V lower
         (0x9261, 0xDC, 1),              // enabled A: SCD, OCD2, OCC, COV, CUV
-        (0x9262, 0x11, 1),              // enabled B: OTC, UTC
+        (0x9262, 0xF3, 1),              // enabled B: OTF, OTINT, OTD, OTC, UTD, UTC
         (0x9263, 0xE2, 1),              // enabled C: OCD3, SCDL, OCDL, host watchdog
         (0x9265, 0x98, 1),              // CHG FET opens on SCD, OCC, COV
-        (0x9266, 0xD5, 1),              // ... on OTC, UTC and chip or FET temperature
+        (0x9266, 0xD5, 1),              // ... on OTC, UTC, OTF, OTINT
         (0x9267, 0x56, 1),              // ... on the host watchdog
+        (0x926A, 0xE6, 1),              // DSG FET opens on OTD, UTD, OTF, OTINT
         (0x926B, 0xE2, 1),              // DSG FET opens on OCD3, both latches and the host watchdog
         (0x929A, 45, 1),                // OTC, degC
         (0x929C, 40, 1),                // OTC recovery
         (0x92A6, 0, 1),                 // UTC, degC
         (0x92A8, 5, 1),                 // UTC recovery
+        // Discharge: the cell's published limit is 60 degC. The long delays give the head time to shut down
+        // when a sensor shorts (reads hot) or comes off (reads cold), since the chip can't tell.
+        (0x929D, 57, 1),                // OTD, degC
+        (0x929E, 20, 1),                // OTD delay, s
+        (0x929F, 50, 1),                // OTD recovery
+        (0x92A9, -30i8 as u8 as u16, 1), // UTD, degC: a missing sensor
+        (0x92AA, 60, 1),                // UTD delay, s
+        (0x92AB, -25i8 as u8 as u16, 1), // UTD recovery
+        (0x92A0, 80, 1),                // OTF, degC
+        (0x92A1, 20, 1),                // OTF delay, s
+        (0x92A2, 65, 1),                // OTF recovery
+        // The chip's own temperature: the backup for a FET sensor that came off, which reads cold.
+        (0x92A3, 85, 1),                // OTINT, degC
+        (0x92A4, 20, 1),                // OTINT delay, s
+        (0x92A5, 80, 1),                // OTINT recovery
+        (0x92AF, 3, 1),                 // time below a recovery level before a trip clears, s
         (0x92B2, 5, 2),                 // host watchdog, s
     ]
 }
@@ -324,8 +341,9 @@ pub fn decode_safety_status(sa: u8, sb: u8, sc: u8) -> FaultFlags {
     if (sc & (1 << 7)) != 0 { f = f.union(FaultFlags::OCD3); } // OCD3
     if (sc & (1 << 6)) != 0 { f = f.union(FaultFlags::SCD); }  // SCDL
     if (sc & (1 << 5)) != 0 { f = f.union(FaultFlags::OCD2); } // OCDL
-    if (sb & ((1 << 4) | (1 << 5) | (1 << 6))) != 0 {
-        f = f.union(FaultFlags::OTP); // OTC / OTD / OTF
+    if (sb & (1 << 4)) != 0 { f = f.union(FaultFlags::OTP); }  // OTC
+    if (sb & ((1 << 5) | (1 << 6) | (1 << 7))) != 0 {
+        f = f.union(FaultFlags::OTD); // OTD / OTF / OTINT
     }
     if (sb & ((1 << 0) | (1 << 1))) != 0 {
         f = f.union(FaultFlags::UTP); // UTC / UTD
