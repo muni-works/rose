@@ -119,7 +119,19 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
            - **A buffer per tap with a very small input current:** 100 nA at 1 M is already 0.1 V of the 0.5 V gap, and TI's ADS7128 sheet gives no input leakage at all (`U94`'s type isn't fixed). Coating and a clean gap round the tap.
            - Read all the time the breaker is on; one gate missing = finish the step, sit, no new start. Stored in flash, only a person clears it.
          - **Line broke earlier, simulated** (multisim 2026-12-22, `e93babae`, predicted): passes. At most 86.6 V, share 0.58, 2 °C of rise, off after 2.1 to 10.2 us. By hand the one transistor heats up by about 10 °C at 11 A and 65 to 105 °C at a lasting 32 A before that.
-         - **The PNP isn't final: `SRC` of `U2` goes past its limit of -30 V.** -30.3 V at 125 °C and -39.0 at -10 °C with a broken line; -30.3 to -33.3 V in a normal trip too. Without the PNP -26.4. It switches off faster and the freewheel path has inductance. Needs a slower pull or a clamp at `SRC`; multisim runs that next. **Until then don't draw the PNP.** Pass mark (audit): at least 3 V of room to -30 V in a normal trip, and within the limit with one transistor off.
+         - **OPEN, with and without the PNP: after a trip the breaker's source swings too far below ground** (multisim 2026-12-22, predicted; replaces the -26.4 V, which was only the hot case). `SRC` of `U2` allows -30 V. Normal trip, 58.1 V, `C1` 2 uF, 14 clamps, by the common inductance of the freewheel path:
+
+           | | 2 nH | 5 nH | 10 nH | 20 nH |
+           |---|---|---|---|---|
+           | without PNP, 125 °C | -12 V | -26 | -46 | -60 |
+           | without PNP, -10 °C | -17 | **-37** | -59 | -60 |
+           | with PNP, 125 °C | -14 | -30 | -53 | -60 |
+           | with PNP, -10 °C | -18 | **-39** | -59 | -61 |
+
+           - **It also breaks our own 90 V limit:** 100 V and avalanche at -10 °C with 10 nH, and at 20 nH at any temperature. At 125 °C and 10 nH 87.7 V without and 94.1 V with the PNP. **All breaker passes above assumed 5 nH and don't hold beyond that.**
+           - Without a fix the whole path, source through the diodes to ground and back, may have about 4 nH. **The layout can't promise that** with strings of two diodes. So the circuit has to change, not the limit.
+           - A slower PNP (100 or 200 ohm) or a slower strike (47 or 100 ohm) doesn't solve it.
+           - multisim runs next: Zener and diode from ground to each gate pad, and separately a ceramic from source to ground. **Until one passes, draw neither the PNP nor the new breaker.** Pass mark (audit): at least 3 V of room to -30 V in a normal trip, and within the limit with one transistor off. The 90 V limit stays.
          - The shared line reaches the two transistors by two separate tracks.
        - Not run: strings with different forward voltage, plug-in cases, two transistors breaking differently.
     4. **`C1` stays.** It feeds the short through the shunt, so the trip comes earlier: 0.49 instead of 0.63 with 64 A flowing. Without it one case reaches avalanche. It also takes the fast edges at the clamps. It costs at a short from no load: 0.63.
