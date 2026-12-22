@@ -6,6 +6,8 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 
 **For the mini** (coordinator, through nerv, 2026-12-22): klik comes off, so **this is the only place with a power button.** Without this board nobody can arm the robot. It's built as planned here, with light and sounder, not a smaller version. nerv's `J5` and its pins stay as they are.
 
+**Which nerv: the next version, the one with this panel's own converter** (coordinator, 2026-12-22). No nerv board has ever been made, so the first runs use that one, and the panel needs no second supply. "Today's nerv" or "today's board" below means the version drawn so far; it won't be used with this panel.
+
 **Decided for the first mini (coordinator): two quiet 5 V blowers, Same Sky CBM-5015BF-035-293-22,** driven by this board, each with its own limiter. Planned with the maker's 0.14 A each. **They don't run on today's nerv.** nerv first needs a converter only for this board, see below. "Fan" below means one of these blowers.
 
 ## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 99c75334)
@@ -150,7 +152,7 @@ Decided: these seven codes and no display (code 7: coordinator and nerv, 2026-12
 - **In it:** no arming, a 3 s hold does nothing, no silent-head warnings, blowers at full speed. Battery and heat faults still show their red code instead of the service light.
 - **A stuck button** also starts it. The robot then doesn't move, which is the safe side.
 - **End:** only by switching the pack off. It's never stored.
-- **If nerv restarts during a write,** the service light doesn't come back. The panel shows code 7, although the write may still be running. So code 7 says to let a write finish first. On today's nerv boards the head loses power, and somebody has to start again with the recovery button.
+- **If nerv restarts during a write,** the service light doesn't come back. The panel shows code 7, although the write may still be running. So code 7 says to let a write finish first. nerv's next version keeps the head on for about 200 ms (nerv, on paper). If its restart takes longer, the head loses power, and somebody has to start again with the recovery button.
 - **On the label, proposed:** "HOLD WHILE SWITCHING ON, 10 S: SERVICE, ROBOT CAN'T MOVE. TO END: SWITCH THE PACK OFF."
 
 **The long blink first** keeps the codes apart from "Stopped" (two short flashes) and "No contact" (one short flash) without having to see the colour. If several reasons apply, the panel shows the lowest number and the head gets all of them.
