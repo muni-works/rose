@@ -1500,7 +1500,8 @@ Coordinator, rose and nerv, 2026-12-22. **On paper. No firmware for it exists on
 - **Last way, as before:** the cut by cell temperature at 55 °C at the latest, whatever the robot is doing. A standing robot falls then.
 - After any of the three it stays off until a person starts it, with the whole start-up test. The pack stores which way it was.
 - Both new ways are firmware. If the pack's program hangs, only the last one is left, in the AFE.
-- **Open:** whether the robot stays sitting without power. Only simulated so far, with joint friction nobody has measured (nerv).
+- **"Sitting" for nerv means all of this, read by itself (nerv, 2026-12-22, not programmed):** its own sitting motion has reached the end; hips, knees and ankles of both legs within 4° of rose's end pose; its tilt sensor is still; for 10 s nothing moves and hardly any current flows; **and the proof: it takes the torque away slowly, and the robot stays put.** Only then do the 15 minutes start. In doubt: not sitting, legs stay powered, loud warning.
+- **Open: the robot only stays down without power with about 2 N·m of friction in each joint (rose, simulated), and nobody has measured that. Without it none of the first two ways works:** the legs go on drawing current, the 48 V stay on in a hot chest, and in the end the pack cuts at 55 °C and the robot slumps. So either the friction is measured and enough, or the robot rests on something solid when it sits.
 
 ### Off stays off
 
