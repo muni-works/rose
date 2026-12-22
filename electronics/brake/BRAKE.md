@@ -330,6 +330,13 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 **Air coil, audit's conditions:** at least 0.2 uH as built, one measured on the finished board. No copper under it on any layer, distance to the metal plate. The 3 nH of the shunt include what the coil couples into the sense wires: 1 nH adds about 15 mV, and with the wrong direction it delays the trip. About 330 A at 0.2 uH, the switch's 400 A are reached near 0.17 uH. **Distances count from the coil's centre,** and the fields of both coils add up at each shunt. **Metal above and below takes little** (`plate.ts`): with rose's 10 mm aluminium neck plate 2.5 mm above the board's 8 mm and the battery's case 3 mm below it about 1 %, with a plate 1 mm above the coil about 2 %, with copper right under the coil up to 5 %. So no copper under it, and 1 mm of air above is enough. With 5 % part tolerance (assumed) and 3 % for metal, 220 nH leave about 203. To be measured with everything mounted. A 270 nH type of the same series would leave more room (about 280 A calculated), if its height fits. Peaks with 0.2 to 0.25 uH are no higher (56.5 V with one capacitor open, 56.7 V new).
 
+**Steel above and below the coils (rose, 2026-12-22: motor backs 1.5 mm above the board's 8 mm, hart's steel sheet below at an open distance), calculated in `plate.ts`, not measured:** steel conducts and is magnetic, so both limits were calculated. Real steel lies between them, whatever the motor housing is made of.
+
+- Sheet 1 mm below the board: **2.2 % less to 1.5 % more inductance.** 3 mm: 1.6 % less to 1.2 % more. 10 mm: about 1 % either way. The 3 % kept for metal still cover it, so the 203 nH stay.
+- Stray field at the shunt, 15 mm away: at most 1.5 times as strong as without metal, about 3 mV per coil. It trips at 79.
+- Stray field at 50 mm: at most about 5 times, roughly 0.05 mT at 25 A, as much as the earth's. The 50 mm to every encoder stay, and more is better.
+- Assumed: endless flat plates, nothing closer than 1 mm to the board. A steel screw, clip or edge right beside a coil isn't covered: keep those 10 mm away (a guess).
+
 **Self-test, step 6, after it (audit):** U20 pulls `CUT_T` low for about 1 us, makes it an input without pull resistors and reads it within a few microseconds. High means D4 is shorted: no arming. Read time to be confirmed on the bench, hot too.
 
 ## Checklist: assembly and before every run
@@ -369,8 +376,9 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 ## For the layout
 
 - **This board gets a new place:** Cam's direction is a torso 55 mm longer with the shoulders much closer, and the shoulder motors above the battery (rose, 2026-12-22, only a check in boxes so far). Every place and distance in this file is from the old chest.
-- **It may stand upright** if each capacitor keeps its at most 40 mm of wire and is clamped to something solid, the board is held on at least two opposite edges, and no plug can fall out downwards. Coils at least 50 mm from every encoder, the neck's turn motor too. Steel near the coils isn't calculated.
-- **68 x 80 mm may get tight** with the second XT30, four measuring resistors with amplifiers and two air coils. Not checked by a layout. Asked rose for about 10 mm spare on one side (a guess).
+- **Upright is out for now:** about 50 mm of height are free behind the shoulder motors, the board needs 68. Flat between battery and shoulder motors works on paper, but 5 to 8 mm of height are missing for hart's air gap and fire shield (rose). So 8 mm stay the limit. In another place it may stand upright if each capacitor keeps its at most 40 mm of wire and is clamped to something solid, the board is held on at least two opposite edges, and no plug can fall out downwards. Coils at least 50 mm from every encoder, the neck's turn motor too. Steel above and below the coils is fine, see the air coil above.
+- **68 x 80 mm may get tight** with the second XT30, four measuring resistors with amplifiers and two air coils. Not checked by a layout. About 10 mm spare (a guess) could only go front to back, which rose hasn't checked: across, 85 mm are free.
+- Resistors stay on the left rail, the shoulder motor now about 50 mm above them. Resistor wires about 150 to 250 mm, cables to nerv about 120 to 200 mm (rose, a guess).
 - From the old chest: All four capacitors fit from 8 mm more chest width on, not from 5.
 - **Not before Cam has chosen the chest size and rose has given new places.** The board then moves back about 15 mm (x -54.5 to 25.5 for now). Where tall parts can go is open again.
 - **Height 8 mm, not more.** At 122 mm of pack it fits with nothing to spare: 1.2 mm to the strip and 1.3 mm to the neck plate, both used up by tolerances (rose).
