@@ -58,8 +58,8 @@ BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
 
   - Planned changes: R91-R94 0.15 ohm, air coil, and **no start above 0.165 ohm per capacitor.** Nearly all of the gain comes from that start block: with old capacitors in the cold the robot doesn't start.
   - With the planned changes and 20 uF: four old at -10 C 55.8 V, four new at 20 C 55.3 V. The motors' own terminals see up to 57.5 V, they report a fault at 60.
-  - The added capacitor may have up to 2 ohm (old, cold): port still 56.1 V. **Fixed plan (coordinator, 2026-12-22): it goes on nerv's braking ports, if there is space and the port switches take the inrush.** The motors' own capacitance is extra margin only.
-  - **Proposal: only the two leg ports need it** (2026-12-22, to coordinator and nerv, not decided). Worst case again, planned changes in, this port without its own capacitor, the rest of the power through a port with one:
+  - The added capacitor may have up to 2 ohm (old, cold): port still 56.1 V. **Decided (coordinator, 2026-12-22): one each on nerv's four limb ports P1 to P4, none on neck and waist.** So a leg in the wrong port can't go over the limit. If four don't fit, two at the legs are ok, but only if a leg plug physically can't go into an arm port: a label or a software check isn't enough. Open at nerv: space, and the inrush against the port transistors. The motors' own capacitance is extra margin only.
+  - **Why neck and waist don't need one:** Worst case again, planned changes in, this port without its own capacitor, the rest of the power through a port with one:
 
     | Part of the 1000 W through this port | highest voltage at it |
     |---|---|
@@ -69,7 +69,7 @@ BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
     | 75 % | 56.0 V |
     | 100 % | 56.5 V |
 
-    Only a leg can carry nearly everything (stumble on one leg). Arms, waist and neck would have to return more than 75 % on their own, which is assumed not to happen. If a leg port's capacitor fails open: 56.5 V, still under 57.
+    Only a leg can carry nearly everything (stumble on one leg). Arms, waist and neck would have to return more than 75 % on their own, which is assumed not to happen. If a limb port's capacitor fails open: 56.5 V, accepted (coordinator). multisim runs four of them, and one of the four open.
   - nerv's `C7` (47 uF, 100 V) already sits on `VBUS48` and does the same for every port that is on. **It doesn't replace the ones at the legs:** after a stop all ports are off and `C7` is cut off, just when the robot falls.
   - The same 20 uF once at nerv's brake sockets instead of at every port gives the same 56.1 V. But one shorted capacitor there takes down the brake bus and with it all limbs, at a port only that limb.
   - 3 to 7 seeds for the main cases, finer time step checked. A longer run of 3 ms (fewer tries) gave nothing higher.
