@@ -120,6 +120,31 @@ The voltage holder costs up to about 2.5 V, that's included.
 - **Not covered by this sum: the module's own start.** It may briefly draw more than 0.17 A. The limiter then holds the current for a few milliseconds before it switches off. The chip no longer waits for 30 V; the module itself starts at about 16 V. Time and transistor have to be simulated, at the lowest battery voltage and in the cold, then measured.
 - Efficiency at -10 °C isn't in the maker's curves.
 
+### How the module is held
+
+The THR 10-4811WI has pins and no screw holes. Proposal, by hand, nothing built:
+
+```
+  lid, 1.5 mm aluminium
+  about 12 mm free: wires, thermal fuse plug
+  carrier board 56 x 39 x 1.6 mm, on four aluminium posts, 12.5 mm
+  module, pins up, base flat against the carrier, soldered
+  soft heat pad 25 x 25 mm, thickness chosen per module
+  tray floor, 1.5 mm aluminium
+  insulating sheet, up to 1 mm, fixed to the tray
+```
+
+- **Solder isn't what holds it.** The module sits between carrier and floor and can only move as far as the pad gives. The posts stand about 1 mm beside its long sides. If all six joints broke it would still lie where it is. The posts are screwed to the floor, the carrier to the posts.
+- **The pad is chosen after measuring the module.** Its height is 11 ± 0.75 mm, so the gap under it is anywhere from 0.75 to 2.25 mm. Rule: pad squeezed by 20 to 40 %. Example: 1.5 mm gap, 2 mm pad.
+- **Force:** 30 to 75 N with a soft pad of that size (assumed 50 to 120 kPa, no sheet read). The module's own weight at 50 g is 20 N. A bigger or harder pad would bend the carrier.
+- **Heat:** 0.4 to 1.2 K/W through the pad (3 W/mK assumed), so at 12 W the case is 5 to 14 K above the floor. That comes on top of the tray figures below.
+- **No steel:** posts aluminium, screws M2.5 brass or aluminium with thread lock. Not stainless, it can be slightly magnetic.
+- **Distances:** 48 V copper at least 3 mm from posts, walls and 5 V copper. 5 V copper at least 2 mm from posts and walls: pin 4 is the closest, about 2.6 mm from pad to post. No copper under the module (maker's sheet). Pins 3 and 6 get a pad and nothing else.
+- **Wires** are soldered to the carrier's far side and tied to it next to the joint. Edges they pass get a grommet. The thermal fuses' plug is reachable with the lid off.
+- **Height:** about 18 mm from the outside of the sheet to the top of the carrier, 30 mm available.
+- **Open, brake:** the module has ferrite cores inside. For a coil that is magnetic material like steel, and the coil's field reaches the module too. So brake's 10 mm rule may apply to the module itself, not only to screws.
+- **Check at assembly:** module can't be moved by hand, pad squeeze worked out from the measured gap, no contact between any pin and the tray (more than 10 megohm, before the wires go on).
+
 ### The tray carries up to 12 W for good
 
 Smallest tray for rose's first place (30 x 44 x 61 mm, 117 cm²), 3 mm of air to the plastic, by hand. "Post" is the heat path from the tray into the metal frame post, which is taken to be as warm as the air:
@@ -524,7 +549,7 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). Panel, light
 - [ ] Bench, in the real tray: 3, 5, 10 and 14 W for good or until the cut, 50 W for 0.3 s; the module's case at 85 °C of air and 0.48 A (the maker's curve is for free air); output shorted and half shorted for an hour; start at the lowest battery voltage
 - [x] Source for the protection board, schematic only
 - [ ] Bench: the module's own peak when 0.14, 0.2 and 0.28 A go off, and when it starts (its sheet doesn't name an overshoot), cold and warm. By hand up to 5.22, 5.25 and 5.29 V
-- [ ] **Before layout (audit):** derating curve of the THR 10-4811WI, from another source or Cam's download list; multisim's start of this module against the 48 V limiter; how the module is pressed onto the tray so that it can't come loose
+- [ ] **Before layout (audit):** derating curve of the THR 10-4811WI, from another source or Cam's download list; multisim's start of this module against the 48 V limiter; audit's yes to "How the module is held", brake's answer about its ferrite cores
 - [ ] **Bench (audit): crowbar fired, module on, hottest chest air, 2 hours.** No part, wire or plastic above its rating
 - [ ] audit: the 5 V cut-off, its stay-off and its test, new on 2026-12-22
 - [ ] Bench: steps to 6, 7 and 23 V at the module's wires, highest voltage at the panel under 6.5 V (audit)
