@@ -17,7 +17,7 @@
 | Cam | Buy one RS06, one RS02 and one RS00 to measure first? | cutting any metal | yes: nobody has measured a real motor |
 
 ## Safety: walk only under an overhead support
-Until the robot is proven to get down safely when its head computer dies, **it walks only under an overhead support that can carry its whole weight.**
+Until the robot is proven to get down safely when its head computer dies, **it walks only under an overhead support that can carry its whole weight.** What that support has to do: [`SUPPORT.md`](SUPPORT.md).
 - **The lifting point isn't drawn.** It has to be on the torso frame, for the mini and the full body. It waits for the chest layout.
 - **Never lift the robot by its head.** The neck is made to come apart.
 

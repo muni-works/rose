@@ -43,7 +43,7 @@
 > | `j4-body-knuckle` | the same dents near x 231; lymb's also has 30 open edges |
 > | `j4-out-knuckle` | a 0.65 mm dent in the top face, near x 367.75, z 152.9 |
 >
-> A plain STL export prints nothing about these. `lymb/shoulder-bone` exported clean, but its motor holes are still wrong. Still being measured: lymb-mini's elbow-bone and shoulder-bone, and both j3-out-knuckles.
+> A plain STL export prints nothing about these. `lymb/shoulder-bone` exported clean, but its motor holes are still wrong. **Also do not make:** lymb-mini's elbow-bone and shoulder-bone, and both j3-out-knuckles. Their exports failed the check (2026-12-22).
 
 > **SUSPECT, don't use any existing export (vcad, 2026-12-22): every part with two or more cross-holes through one thin round tube.** That alone can fill a hole or leave gaps around it.
 > - All three sizes: `forearm-tube`, `j4-out-knuckle`, `j6-body-knuckle`.

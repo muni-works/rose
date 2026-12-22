@@ -74,7 +74,16 @@ Everything varied together: mass +-8 %, balance +-20 mm, floor friction 0.4 to 1
 - **A tilted foot means less room to the front.** In the chosen case 30 of the 198 sitting robots have a foot tilted by more than 1 degree. They would tip forward after 55 mm (middle value; least 30), the others after 72 (least 34). The 9 that fail for a tilted foot stand still too, with 24 to 48 mm left.
 - **Changed starts:** in 47 of the 210 starts an arm began inside a leg, so it was moved outward first.
 - **Half the time step** gives 199 of 210.
-- **The backward fall:** in earlier runs the robot fell back when its weight sat 16 to 19 mm too far back, its tilt sensor read 2.4 to 2.7 degrees too far forward and its arms started 40 to 55 degrees forward, all at once. A longer heel or a stronger ankle correction helped there. Neither has been tested on new random runs yet.
+- **The backward fall:** in earlier runs the robot fell back when its weight sat 16 to 19 mm too far back, its tilt sensor read 2.4 to 2.7 degrees too far forward and its arms started 40 to 55 degrees forward, all at once. A longer heel or a stronger ankle correction helped there. **On 210 new random starts (seeds 921 to 926, 2 N.m friction) neither made a measurable difference, so nothing changes:**
+
+  | setting | sits | fell | other failures |
+  |---|---|---|---|
+  | as planned: heel 10 mm longer, ankle correction 0.5 | 206 of 210 | 1 backward | 3 |
+  | heel 15 mm longer | 206 | 1 forward | 3 |
+  | heel 20 mm longer | 205 | 0 | 5 |
+  | ankle correction 0.8 | 207 | 0 | 3 |
+
+  The same starts were used for all four. Five random passed runs of each were looked at, all sitting.
 - **A friction ring costs heat in walking,** by rough estimate: while a joint moves against it, up to about 20 W more in each hip-roll motor and in each ankle motor. The ankle motors would then go past what they can hold for long. So only fit it if the bench says so, but keep space for it.
 - **An earlier version (stops at 45, 124 and 101, 1.8 s, no tilt sensor) looked perfect** when one thing varied at a time and passed 2 of 20 with everything varied. Don't trust single variations.
 
