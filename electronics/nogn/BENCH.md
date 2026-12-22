@@ -63,6 +63,7 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 45 | Heartbeat spacing at nerv with the module sending at full allowed load | 10 ms, up to 0.3 ms late | never over 12 ms |
 | 46 | Control loop halted under full load | stop 40 ms after the last counter | under 50 ms at nerv, message included |
 | 50 | `U26` bridged from input to output on a spare board, 48 V on | about 5 V at `LATCH_3V`, comparator still cuts | under 7 V at `TEMP_3V` |
+| 51 | Pack connected without precharge, 12.6 V, ten times | up to 202 A for a few µs, `Q15` unharmed | `Q15` leakage and resistance unchanged |
 | 47 | Module toggles ESTOP before the heartbeat chip asks for it | start refused | never "run" |
 | 49 | Each soldered pack wire pulled with 20 N at the clip (skul) | nothing moves | joint doesn't move |
 | 48 | Path resistance to the pack, 8 starts, then 10 and 20 mΩ added in the lead | 27 mΩ, then +10 and +20 | within 5 mΩ, at the same pack temperature |

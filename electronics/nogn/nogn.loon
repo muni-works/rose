@@ -363,7 +363,8 @@
 ;; pack VBAT -> VSYS_OR ideal diode
 [part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "Package_TO_SOT_SMD:SOT-23-6"
   #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "VBAT" "1" "OR2_CAP" "2" "GND"]]
-[part "Q15" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
+;; Q15: a start without the pack's precharge sends up to 202 A through its body diode (multisim, hart). TI allows this one 400 A for 100 us; the CSD17578Q5A before it 132 A.
+[part "Q15" "Transistor_FET:CSD17578Q5A" "CSD17573Q5B 30V 1 mR" "nxhat:Texas_Q5B_SON-8_5x6mm"
   #["4" "OR2_G" "1" "VBAT" "2" "VBAT" "3" "VBAT" "5" "VSYS_OR"]]
 [cfp "C790" "220n 25V X7R" C0603 "OR2_CAP" "VBAT"]   ;; TI wants 100 nF real (audit)
 [flag "PF14" "VBAT"]
