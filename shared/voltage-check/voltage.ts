@@ -122,6 +122,18 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
     return x && y && { high: x.high - under, fault: x.fault - under, short, sure: ground(a) || ground(b) };
   };
 
+  const ratingOf = (part: Part) => ratings.find((r) => (r.connector ? r.value.test(`${part.value} ${part.footprintId}`) : part.value.search(r.value) === 0));
+
+  /** Another chip on a dead chip's net: every pin it has there takes that voltage to ground, by its maker's sheet. So it isn't damaged. */
+  const takes = (part: Part, d: DeadChip) => {
+    const rating = /^U\d/.test(part.ref) ? ratingOf(part) : undefined;
+    return part.pins.filter((p) => netOf.get(`${part.ref}.${p.number}`) === d.net).every((p) => {
+      const own = rating?.limits.filter((l) => l.pin?.test((!rating.numbered && p.name) || p.number)) ?? [];
+      // A second limit to another pin, such as a gate to its source, would need that pin's voltage as well.
+      return own.length > 0 && own.every((l) => !l.to && l.max !== undefined && l.max >= d.upTo);
+    });
+  };
+
   /** Why a signature for damage after a dead chip doesn't count, or nothing. */
   const refused = (d: DeadChip, fault: number): string | undefined => {
     if (!file.by) return "the voltages are a draft";
@@ -135,7 +147,10 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
     const refs = new Set(sch.nets[d.net].map((at) => at.slice(0, at.lastIndexOf("."))));
     for (const part of sch.components) {
       if (part.ref === d.chip || !refs.has(part.ref)) continue;
-      if (!/^([RCDL]|TP)\d/.test(part.ref)) return `${part.ref} is on this net too`;
+      if (!/^([RCDL]|TP)\d/.test(part.ref)) {
+        if (takes(part, d)) continue;
+        return `${part.ref} is on this net too`;
+      }
       const far = part.pins.map((p) => netOf.get(`${part.ref}.${p.number}`)).find((n) => n && n !== d.net && !ground(n) && !own.has(n));
       // Behind a resistor another net begins. It has its own written voltage, and its parts have their own rows.
       if (far && !(/^R\d/.test(part.ref) && file.nets[far])) return `${part.ref} leads on to ${far}`;
@@ -183,7 +198,7 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
     const found: { pin: string; status: Status; why: string }[] = [];
     let counted = 0;
     const add = (pin: string, r: { status: Status; why: string }) => found.push({ pin, ...r });
-    const rating = ratings.find((r) => (r.connector ? r.value.test(`${part.value} ${part.footprintId}`) : part.value.search(r.value) === 0));
+    const rating = ratingOf(part);
     const nameOf = (p: Pin) => (!rating?.numbered && p.name) || p.number;
     const on = part.pins.flatMap((p) => {
       const net = netOf.get(`${part.ref}.${p.number}`);

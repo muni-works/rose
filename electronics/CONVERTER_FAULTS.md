@@ -18,11 +18,11 @@ One row for every converter and regulator on every board. The question is always
 | `U54` latch 2's 3.3 V (shunt, fed through 20 kΩ) | shorted: 0 V, latch 2 stops. Open: `D94` holds 5.1 V nominal | stays | `D94`, 20 kΩ | latch 2's chips, 5.5 V | covered; `D94`'s highest voltage still to be entered |
 | `U37` 2.5 V reference from 5 V | 5 V | stays | nothing | the parts survive | **gap:** `U38` then trips at about twice the voltage. The lock against arming above 51.8 V and the cut-off of port 5 at 54.8 V are gone, and I found nothing that reports it |
 
-## nogn (`05c065d0`; `U9`, `U706`, `U26`, `U27`, `U811` at `3e589bd4`)
+## nogn (`05c065d0`; `U3` at `8acf6032`; `U9`, `U706`, `U26`, `U27`, `U811` at `3e589bd4`)
 
 | Converter | Highest on the low side | How long | What stops it | Weakest part there | State |
 |---|---|---|---|---|---|
-| `U3` with `Q1`, 48 to 12 V | 18.3 V simulated, 21.6 V by hand model; with only one clamp 23.2 V | until `Q15` opens | `D39`, `D47` clamp, `Q15` opens | 21.5 V, the limit nogn set for this rail | **gap:** simulation with a saturated coil is asked for |
+| `U3` with `Q1`, 48 to 12 V | 21.06 V on the rail, 21.40 V at the pack's contact, 20.67 V at hart's output: two clamps, coil fully saturated, 58 V in (multisim `d14b59e`, simulated). With one clamp 23.02 V | until `Q15` opens | `D39`, `D47`, `D64` clamp, one of them may be open; `Q15` opens | 21.5 V, the limit nogn set for this rail; 21 V at hart's output | **gap:** the third clamp is drawn (`8acf6032`), but not simulated as drawn |
 | `U6` 12 to 5 V | 13.6 V ahead of `U45`; behind it 6.0 V at 1.2 µs, 7.6 V at 5 µs | µs behind `U45`; stays ahead of it | `U45` opens at 5.50 to 5.69 V | 5 V parts, 7 V holds up to 3 µs | **gap:** `U45`'s longest delay isn't in its sheet, bench row 86 |
 | `U7` 12 to 3.3 V, SSD | behind `U46` 4.1 V at 1.2 µs, 6.1 V at 5 µs | µs | `U46` opens at 3.66 to 3.80 V | SSD | **gap:** the same delay |
 | `U8` 5 to 3.3 V | behind `U47` 4.0 V at 1.2 µs, 5.3 V at 5 µs | µs | `U47` opens at 3.66 to 3.80 V | `U12`, 4 V | **gap:** the same delay |
