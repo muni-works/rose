@@ -12,6 +12,7 @@
 [let FOLD 0.6]      ; half the height of a bellows fold. Thin for the sweep, 2.4 in the picture so the cover looks closed
 [let PACK 0.0]       ; 0 = skul's six loose cells, 1 = a closed 72 x 66 x 26 pack above the tilt motor
 
+[let D2R 0.017453292519943295]
 [let S [or [= OPTION 0.0] [= OPTION 3.0]]]      ; skul's motor layout
 [let B [= OPTION 2.0]]
 [let SEAT -57.0]                   ; chuk 12 mm deeper than today, as rose confirmed
@@ -33,6 +34,16 @@
 [let collar-narrow [intersection [cyl 60.0 -30.0 COLLAR] [difference [scale 0.944 0.944 1.02 collar0] collar0]]]
 [let flare [difference [translate 0 0 -5.1 [cone 40.0 44.0 19.2]] [translate 0 0 -5.0 [cone 42.0 46.0 19.0]]]]
 [let collar [if [= OPTION 3.0] [union [ring 40.0 42.0 -27.0 -5.0] flare] collar-narrow]]
+
+;; rose's neck, z 510 to 536 in the torso (body/loon/torso.loon, concave-neck-flare; an ellipse at each height, r 39 at the rim).
+;; Option 3 needs a r 40 opening, so its rim grows to r 43 and blends into the same base, with rose's curve.
+[let RIM_R [if [= OPTION 3.0] 43.0 39.0]]
+[let BORE [if [= OPTION 3.0] 40.0 30.0]]
+[let flare-ring [fn [i]
+  [let u [/ [* 1.0 i] 18.0]] [let v [- 1.0 u]] [let f [* v [* v v]]]
+  [let ax [+ RIM_R [* f [- 61.0 RIM_R]]]] [let ay [+ RIM_R [* f [- 67.0 RIM_R]]]]
+  [sketch 0 0 [+ -53.0 [* 26.0 u]] 1 0 0 0 1 0 #[[polygon [flatten [map [fn [k] [let a [* D2R [* 7.5 k]]] #[[* ax [cos a]] [* ay [sin a]]]] [range 0 48]]]]]]]]
+[let torso-neck [difference [cyl BORE -60.0 -20.0] [union [loft [map flare-ring [range 0 19]]] [difference [cyl 200.0 -53.0 0.0] [scale 61.0 67.0 1.0 [cyl 1.0 -60.0 -53.0]]]]]]
 
 ;; Motors, tilt axis along y
 [let rs00-y [translate 0 -25.5 0 [rotate 90 0 0 rs00-body]]]
@@ -64,7 +75,6 @@
 
 ;; Bellows: ten folds between a ring that turns with the head (z 0-2) and the skull's opening. Each fold sits part
 ;; way along a smooth curve and part way through the tilt. A shape for looks and space, not a designed part.
-[let D2R 0.017453292519943295]
 [let sp [sin [* D2R PITCH]]] [let cp [cos [* D2R PITCH]]]
 [let RIM -19.0]                                ; bellows top, from the tilt axis
 [let ex [* RIM sp]] [let ez [+ AX [* RIM cp]]] ; where that point goes

@@ -16,6 +16,7 @@
 [let T_GND 4.5]         ; boss depth behind the back face, GND
 [let HOT 2.243]         ; 48V pins sit this much deeper: free tips end 1.0 behind the contact face
 [let T_HOT 6.75]        ; boss depth, 48V
+[let MOTOR 0.0]         ; 1 cuts the trial neck-motor contacts too (README, "Neck motor power"). Strength check only, not a finished design
 [let R_IN 18.5]
 [let R_OUT 21.5]
 
@@ -66,7 +67,10 @@
 [let sig-pocket [union [wedge 15.5 24.8 -3.13 4.13 60.0 119.0] [wedge 15.5 24.8 -3.13 4.13 205.0 345.0]]]
 [let land [at-gnd -4.0 [cylinder 2.9 3.4]]]        ; metal kept round each GND sleeve
 [let half [union [pipe disc [difference [difference land sig-pocket]]] claws]]
-[let body [difference relief half]]
+;; Trial neck-motor contacts on r 12, one in each gap between the flange tabs: GND 67 and 337, 48V 157 and 247 with grooves for 45 deg of turn
+[let motor-cuts [union [union [union [pin-at 67.0 12.0 -7.0 [cylinder 2.2 8.0]] [pin-at 337.0 12.0 -7.0 [cylinder 2.2 8.0]]] [union [pin-at 157.0 12.0 -7.0 [cylinder 2.2 8.0]] [pin-at 247.0 12.0 -7.0 [cylinder 2.2 8.0]]]]
+  [union [wedge 9.2 14.9 -7.0 5.4 140.0 218.0] [wedge 9.2 14.9 -7.0 5.4 230.0 308.0]]]]
+[let body [if [= MOTOR 1.0] [difference motor-cuts [difference relief half]] [difference relief half]]]
 
 [let boards [union [wedge 15.8 24.5 0.08 1.6 60.5 89.5] [wedge 15.8 24.5 [+ 0.08 HOT] 1.6 133.2 161.5]]]
 [let sig-board [difference [at-gnd -4.0 [cylinder 3.1 5.0]] [union [wedge 15.8 24.5 -3.13 0.8 61.0 118.0] [wedge 15.8 24.5 -3.13 0.8 206.0 344.0]]]]

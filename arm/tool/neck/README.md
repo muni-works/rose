@@ -85,7 +85,11 @@ If both open, the head's GND rises towards 48 V until nerv switches off (guarant
 The neck motors get their own feed, nerv's port 6. STOP and SEAT both turn it off; nogn stays on after STOP. Motor current never goes through nogn's pins.
 
 - **Contacts:** 2x 48 V and 2x GND, same 0853 pin, on an inner ring at r 12, one in each gap between the flange tabs. In a trial model they clear the flange, torc mini and the other pins. The signal bundle has to move a few mm.
-- **Not checked:** the pads turning on the head side, and the chuk's strength with about 0.85 cm³ more cut out. They aren't in `neck_pins.loon` yet.
+- **Strength with these cuts:** the disc's worst bending stress goes from about 134 to 145 MPa when the claws reach their limit (33 N·m). 6061 yields at 276, so the claws still go first. Hand calculation on cuts through the model; it leaves out stress peaks at the holes, which could roughly double it, and the screws and leaf springs. **The chuk isn't settled until those are done.**
+- **Turning the head on:** by angle, no pad or ridge crosses another net's pin at r 12. Not modelled.
+- To see the cuts, set `MOTOR` to 1 in `neck_pins.loon`. The pins, boards and pads aren't drawn.
+- **Plug on nerv:** J19, Molex Nano-Fit 2x2 1053141204, pins 1 and 3 are 48 V, 2 and 4 GND.
+- **CAN protection next to the motors:** about 15 x 20 mm to be kept free (nerv's guess), only if the bench test shows the motors need it.
 - **Current (calculated upper bound):** 2.7 A at 50.4 V, 3.8 A at 36 V, both motors peaking, with firmware limits of 4 N·m tilt, 3 N·m turn and 4 rad/s. Without those limits a motor could ask for 13.4 A (RS00) or 9.5 A (EL05), so nerv's trip has to protect the contacts.
 - **nerv's trip:** about 4.8 A after 0.2 s, and 7 A (6.1 to 7.9) within microseconds. So a pin can see up to about 8 A for 0.3 s. **I can't show a worn pin survives that; it goes in the bench test.**
 - **CAN:** shared with nogn on port 5's bus, classic 1 Mbit/s. Unpowered motors on a live bus need a bench test.
@@ -136,8 +140,7 @@ Rerun with `node neck_motion.mjs 12` (seat 12 mm deeper). It needs `VCAD`, and `
 ## Open
 - Cam: is the neck OK like this?
 - Neck motor layout: [NECK-LAYOUT.md](NECK-LAYOUT.md). The bracket, stops, loads and yaw cable follow from it.
-- Neck motor contacts: head-side pads, chuk strength, pulse test at nerv's trip.
-- What holds the head up when STOP cuts the neck motors.
+- Neck motor contacts: pins, boards and pads to draw; stress peaks, screws and leaf springs to check; pulse test at nerv's trip.
 - Nano-Fit rating at J15.
 - Bench test: `CONTACT-TEST.md`. Not run.
 - Not drawn: screws to the flange, leaf springs, wire strain relief.

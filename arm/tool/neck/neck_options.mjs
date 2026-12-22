@@ -18,7 +18,7 @@ const asm = P => `[assembly #[${P.map(([n, e, m]) => `[part "${n}" ${e} "${m}"]`
 if (mode === 'sweep') {
   const [option, tilts = '-20,-10,0,10,20,30,40,45', yaws = '-57,-38,-19,0,19,38,57', pack = '0'] = rest
   const nums = s => s.split(',').map(Number)
-  const names = ['head_plate', 'pocket', 'collar', 'tilt_motor', 'yaw_motor', 'low_post', 'high_post', 'skull', 'battery', 'nogn', 'bulkhead', 'speaker', ...(option === '2' ? ['bellows'] : [])]
+  const names = ['head_plate', 'pocket', 'collar', 'torso_neck', 'tilt_motor', 'yaw_motor', 'low_post', 'high_post', 'skull', 'battery', 'nogn', 'bulkhead', 'speaker', ...(option === '2' ? ['bellows'] : [])]
   // blocks standing for a bolted joint, and skul's own speaker in its own shell
   const joined = new Set(['low_post / tilt_motor', 'high_post / tilt_motor', 'head_plate / yaw_motor', 'high_post / skull', 'high_post / yaw_motor', 'low_post / yaw_motor', 'skull / speaker'])
   const poses = nums(tilts).flatMap(p => nums(yaws).map(y => [p, y])), seen = {}, t0 = Date.now()
@@ -26,7 +26,7 @@ if (mode === 'sweep') {
     const loon = join(dir, `p${i}.loon`), doc = join(dir, `p${i}.vcad`)
     writeFileSync(loon, set({ OPTION: option, PITCH: p, YAW: y, PACK: pack }) + asm(names.map(n => [n, n.replace('_', '-'), 'a'])))
     await run(VCAD, ['export', loon, doc])
-    const r = JSON.parse(await run(CLASH, ['--step', '1', '--half', '160', '--cell', '2', '--fixed', 'head_plate,pocket,collar', doc], [1]))
+    const r = JSON.parse(await run(CLASH, ['--step', '1', '--half', '160', '--cell', '2', '--fixed', 'head_plate,pocket,collar,torso_neck', doc], [1]))
     for (const c of r.clashes) (seen[`${c.a} / ${c.b}`] ??= []).push([p, y, c.mm3, c.min, c.max])
   })
   await Promise.all([0, 1, 2].map(async () => { while (todo.length) await todo.shift()() }))
@@ -37,13 +37,13 @@ if (mode === 'sweep') {
   process.exitCode = bad.length ? 1 : 0
 } else {
   // One small render per head, all with the same camera, light and wall, then tiled. Top row front, bottom row side.
-  const views = [[0, 0, '0 today (does not fit)'], [1, 0, '1 open gap'], [1, 45, '1 open gap, 45 down'], [2, 0, '2 bellows'], [2, 45, '2 bellows, 45 down'], [3, 0, '3 wide collar'], [3, 45, '3 wide collar, 45 down']]
+  const views = [[0, 0, '0 today (can not be built)'], [1, 0, '1 open gap'], [1, 45, '1 open gap, 45 down'], [2, 0, '2 bellows'], [2, 45, '2 bellows, 45 down'], [3, 0, '3 wide collar'], [3, 45, '3 wide collar, 45 down']]
     .filter(([o]) => !(process.env.SKIP ?? '').split(',').includes(String(o)))
   const [W, H] = [340, 330], shots = [90, 0].flatMap(turn => views.map(v => [turn, ...v]))
   const jobs = shots.map(([turn, o, p, label], i) => async () => {
     const at = e => `[translate ${turn ? 0 : -25} 0 0 [rotate 0 0 ${turn} ${e}]]`, dot = (x, y, z) => `[translate ${x} ${y} ${z} [cube 0.2 0.2 0.2]]`
     const P = [['skull', at('[head-pose skull-shell]'), 'ceramic'], ['plate', at('[head-pose back-plate]'), 'ceramic'], ['eyes', at('eyes'), 'eye'], ['collar', at('collar'), 'dark'], ...['tilt-motor', 'yaw-motor', 'low-post', 'high-post'].map(n => [n, at(n), 'metal']),
-      ['chest', at('[cyl 62.0 -75.0 -27.0]'), 'chest'], ...(o === 2 ? Array.from({ length: 10 }, (_, k) => [`fold${k}`, at(`[yaw [fold1 ${k}]]`), 'rubber']) : []),
+      ['torso', at('torso-neck'), 'chest'], ...(o === 2 ? Array.from({ length: 10 }, (_, k) => [`fold${k}`, at(`[yaw [fold1 ${k}]]`), 'rubber']) : []),
       ['wall', '[translate -3000 -240 -3000 [cube 6000 10 6000]]', 'wall'], ['frame', `[union ${dot(-160, -5, -90)} ${dot(160, 5, 250)}]`, 'wall']]
     const loon = join(dir, `v${i}.loon`)
     writeFileSync(loon, set({ OPTION: o, PITCH: p, FOLD: 2.4 }) + `
