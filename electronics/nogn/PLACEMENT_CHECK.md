@@ -83,12 +83,14 @@
 | Ethernet and monitoring, hub gone | out | 52 % | 0 | 2 of 88 | same |
 | **The same plus CAN and the neck's signal plug** | in | 55 % | 0 | 5 and 6 of 99 | **about 0.4 W, 0.6 W worst, about 40 contacts** |
 | The same plus CAN and the neck's signal plug | out | 50 % | 1 | 5 of 84 | same |
+| CAN, heartbeat, Ethernet, signal plug; latch chip stays | in | 61 % | 0, 1 and 1 | 13, 18 and 21 of 122 | about 0.4 W, 26 contacts |
+| The same; latch chip stays | out | 56 % | 0 | 7 of 107 | same |
 | For comparison: 48 V and 12 V converter | in | 58 % | 0 | 9 of 141 | 3 to 5 W, out for the mini |
 
 - **Runs differ in length.** The rows with "nothing" and the last three are single runs; most others were continued once. Continuing usually lowers the numbers, so small differences between rows mean nothing.
 - **Still no track or via placed.** By the 40 to 50 % rule only the rows at 56 % or less have room.
 - Two rows' plug didn't find a place in some runs, because it was entered as one stiff block.
-- [SPLIT.md](SPLIT.md) describes the version in bold.
+- **Chosen by the coordinator:** the latch chip stays on the main board. [SPLIT.md](SPLIT.md) describes that version. The version in bold is in `8da63f4c`.
 
 **What would have moved in the first plan:** `L11`, `Q44`, `U32`, `U3`, `Q1`, `Q2`, `L1`, `D39`, the hardware latch and their small parts, 73 parts, about 820 mm². It needs roughly 45 × 30 mm. No 48 V would come near the module any more, and the converter's heat neither. In return there's one more plug between the boards: 12 V, ground and about six signals. **Every one of those wires has to mean "off" when it's open.** Not designed.
 

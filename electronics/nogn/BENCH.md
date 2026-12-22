@@ -80,3 +80,5 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 62 | Neck Ethernet over gryp's strip, robot rolling through its whole range | link stays up, no errors | errors counted in `U851` |
 | 63 | Air at the step sensor heated by 5 °C at full fan | sensor follows with 10 s or less (63 %) | slower |
 | 64 | Power after an air step | lower within 5 s | later |
+| 65 | `L1` alone, one capacitor-discharge pulse, inductance at 100 A and above | 1 µH or more left | less: `V12`'s fault peak is higher than calculated |
+| 66 | Neck contact opened for 50 µs at 41 W, no pack | head is back by itself, three times at most | stays off after the first |
