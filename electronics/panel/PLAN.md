@@ -43,16 +43,18 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 
 **USB cable plugged into nerv:** no arming, and the reason must be clear (decided). The panel has no display, so every reason has a code. A printed label beside the light lists them in words. The head also gets the reason as a message and says it aloud, once its speaker works.
 
-| Short blinks | On the label | Reasons (nerv's list) |
-|---|---|---|
-| 1 | Stop button | press test missing or older than 4 hours, a contact open, R188 shorted, foreign voltage, latch or backup timer test failed |
-| 2 | USB cable plugged in | USB power seen |
-| 3 | Battery | too high, too low, too cold, battery warning, breaker tripped, precharge failed |
-| 4 | Brake | board silent or unplugged, channel failed, limb diode shorted or open |
-| 5 | Wiring or motor | frame reading, port tripped, neck, CAN timeout, motor or torc missing, current limits |
-| 6 | Panel or cooling | its 3.3 V, fan, too hot, temperature sensor |
-| no light at all | Panel | no 5 V, or panel dead |
-| one short flash every 2 s, no long blink | No contact with nerv | cable, or nerv not running |
+| Short blinks | On the label | What to do, also on the label | Reasons (nerv's list) |
+|---|---|---|---|
+| 1 | Stop button | Check the plug, release the button, do the press test | press test missing or older than 4 hours, a contact open, R188 shorted, foreign voltage, latch or backup timer test failed |
+| 2 | USB cable plugged in | Unplug the USB cable | USB power seen |
+| 3 | Battery | Switch off. Charge the battery or let it warm up. Still there: don't use it | too high, too low, too cold, battery warning, breaker tripped, precharge failed |
+| 4 | Brake | Switch off. Check the brake board's two plugs | board silent or unplugged, channel failed, limb diode shorted or open |
+| 5 | Wiring or motor | Switch off. Don't use the robot until the fault is found | frame reading, port tripped, neck, CAN timeout, motor or torc missing, current limits |
+| 6 | Panel or cooling | Let it cool down. Check the fan | its 3.3 V, fan, too hot, temperature sensor |
+| no light at all | Panel | Switch off. Check the panel's cable | no 5 V, or panel dead |
+| one short flash every 2 s, no long blink | No contact with nerv | Switch off. Check the panel's cable | cable, or nerv not running |
+
+Decided: these six codes and no display. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
 
 **The long blink first** keeps the codes apart from "Stopped" (two short flashes) and "No contact" (one short flash) without having to see the colour. If several reasons apply, the lowest number shows first.
 
