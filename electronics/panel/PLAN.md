@@ -267,7 +267,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 **It needs nerv's next board.** On today's nerv wire 6 carries something else and stays unconnected here. **So: no cell in a head on a robot with today's nerv** (decided by the coordinator, 2026-12-22).
 
-**Circuit, about 16 small parts:**
+**Circuit, about 18 small parts:**
 
 | Part | Count |
 |---|---:|
@@ -277,7 +277,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Its gate: series resistor, capacitor against short pulses, resistor to ground (chip reset or dead = not set) | 3 |
 | Pull-up at the set input | 1 |
 | Double transistor: pulls the enable of both fan limiters down, beside nerv's own two | 1 |
-| Wire 6: pull-up to 3.3 V; base resistor, capacitor and small NPN transistor that holds the setting transistor off while the wire is healthy; that one's pull-up | 5 |
+| Wire 6: 10k pull-up to 3.3 V; filter resistor, and its capacitor to 3.3 V; comparator with its capacitor; two resistors for its limit. It drives the setting transistor | 7 |
 | Resistor from wire 6 to the measuring chip | 1 |
 
 **It takes one output, and that would have been the last one.** Counted from this plan, the TCA6408A then has all 8 in use: three colours, sounder, contact, two blowers, gas. So the board gets the next size up, see "Output chip" below.
@@ -294,7 +294,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | 5 V gone and back with the pack still on | the latch starts at "no gas". nerv sets it again in its next round, at most 0.5 s |
 | Latch stuck at "gas" | blowers off. nerv sees both speeds at 0, the robot sits |
 
-**Wire 6** (nerv `3a56d8b3`, suggested by audit, on paper, audit hasn't read the circuit): a pull-up here and an equal resistor to ground on nerv.
+**Wire 6** (nerv `3a56d8b3` and `5d59b774`, suggested by audit, on paper, audit hasn't read the circuit): a pull-up here and an equal resistor to ground on nerv.
 
 | Level | Meaning |
 |---|---|
@@ -302,10 +302,11 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | near 0 | **gas,** straight from nerv's circuit. nerv keeps no memory for it, this latch does |
 | 3.3 V | **wire broken:** no arming, blowers keep running |
 
-- **The latch may only react near 0 V.** A P-channel transistor, as planned before, would already switch on at 1.65 V. An NPN transistor holds "no gas" as long as the wire is above roughly 0.8 V, by hand; its limit moves with temperature, so audit may want a comparator instead.
+- **The latch may only react near 0 V, so a comparator decides** (nerv is for it too; part not chosen). Its limit is a fixed share of the panel's 3.3 V, about 0.9 V. Healthy is half of the same 3.3 V, so both move together and heat hardly matters. **To spare: about 0.7 V up to healthy and 0.7 V down to gas.** A single transistor would have moved with temperature.
+- **Gas is at most 0.2 V here** (nerv's estimate, 10k on each side). The cable adds almost nothing: only 0.33 mA flow in the wire, and the panel's own current returns to its own supply, not through this cable. AWG 26 has about 0.13 ohm per metre. **The cable's length isn't fixed yet.**
 - **nerv measures the level through the fourth input of the TLA2024,** which was free.
-- **Only 20 ms or more may count,** because the wire may be low for a moment while nerv starts. Aim: 20 to 80 ms with every tolerance, values not calculated yet. **At the panel's own start the wire looks like gas until the capacitor has charged,** so the "no gas" at power-up has to last longer than that.
-- **With today's nerv these parts stay off** and pin 6 stays unconnected. The program has to know which nerv it runs on, or it would report a broken wire.
+- **Only 20 ms or more may count,** because the wire may be low for a moment while nerv starts. Aim: 20 to 80 ms with every tolerance, values not calculated yet. The filter's capacitor goes to 3.3 V, so at the panel's own start the comparator's input begins high and falls to 1.65 V. It never passes through "gas".
+- **With today's nerv these parts stay off** and pin 6 stays unconnected. The next nerv has two pins with fixed levels that tell the program which board it is (nerv `5d59b774`): today's board, no check of the wire; unknown board, no arming.
 
 To check before drawing: the flip-flop's limit is 6.5 V absolute, 5.5 V in lasting use; whether its clear input takes the slow edge of a resistor and capacitor.
 
