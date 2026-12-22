@@ -37,6 +37,11 @@ const KICAD = "10.0.9";
 const HIGH = 30;
 /** The working rule in the README, from there up to 100 V: outer copper under solder mask, and bare pads and leads. */
 const OUTER = 0.3;
+/** A length in a rule. Without a unit, or with one that isn't known here, it's NaN and the rule stays open. */
+const millimetres = (text: unknown) => {
+  const [, n, unit] = /^([\d.]+)(mm|mil|in|um)$/.exec(String(text)) ?? [];
+  return Number(n) * ({ mm: 1, mil: 0.0254, in: 25.4, um: 0.001 }[unit] ?? NaN);
+};
 const barePads = (volts: number) => (volts > 50 ? 0.5 : 0.4);
 /** Every distance, width, hole and edge rule. They count at any severity: KiCad calls some only a warning, such as hole_to_hole. */
 const ZERO = ["shorting_items", "tracks_crossing", "unconnected_items"];
@@ -200,9 +205,11 @@ export const compare = (loon: LoonRules, boardText: string, project: Project, vo
   const spacing = (r: Sexp[]) => lists(r, "constraint").filter((c) => ["clearance", "hole_clearance", "edge_clearance", "hole_to_hole", "physical_clearance"].includes(c[1] as string));
   const hiding = custom.filter((r) => spacing(r).length && lists(r, "severity")[0]?.[1] === "ignore" && !by(signed.ignored?.[r[1] as string]));
   if (hiding.length) wrong.push(`.kicad_dru switches a distance off: ${hiding.map((r) => r[1]).join("; ")}`);
-  const smaller = custom.filter((r) => !hiding.includes(r) && spacing(r).some((c) => c[1] === "clearance" && !(parseFloat(String(lists(c, "min")[0]?.[1])) >= Math.max(loon.defaultRules.clearance, ...[...want.values()].map((w) => w.clearance)) - 1e-6)));
+  // KiCad's conditions aren't worked out here: a rule may reach the bare pads of every high-voltage net, so the widest of their distances counts.
+  const widest = Math.max(loon.defaultRules.clearance, ...[...want.values()].map((w) => w.clearance), ...Object.values(volts ?? {}).filter((v) => v.fault >= HIGH).map((v) => barePads(v.fault)));
+  const smaller = custom.filter((r) => !hiding.includes(r) && spacing(r).some((c) => ["clearance", "physical_clearance"].includes(c[1] as string) && !(millimetres(lists(c, "min")[0]?.[1]) >= widest - 1e-6)));
   const unread = smaller.filter((r) => !by(signed.less?.[r[1] as string]));
-  if (unread.length) open.push(`.kicad_dru allows less than the widest class, a person has to read and sign it: ${unread.map((r) => r[1]).join("; ")}`);
+  if (unread.length) open.push(`.kicad_dru allows less than ${mm(widest)}, the most any class or bare pad here needs. A person has to read and sign it: ${unread.map((r) => r[1]).join("; ")}`);
   for (const r of smaller.filter((r) => !unread.includes(r))) notes.push(`.kicad_dru allows less in "${r[1]}", ${signed.less![r[1] as string].by}: ${signed.less![r[1] as string].why}`);
   if (custom.length) notes.push(`${custom.length} own rules in the .kicad_dru. They win over the classes: ${[...new Set(custom.map((r) => String(r[1]).replace(/[-\d. ]+$/, "")))].slice(0, 12).join("; ")}`);
 
