@@ -10,12 +10,14 @@ below** — the STEP hole grouping counted the side lugs as a front bolt pattern
 | motor | where | nose ahead of the front face | front (stator) | back face | output |
 |---|---|---|---|---|---|
 | RS04 | J1, J2, J4 | Ø98 x 13.2 (52.2 overall, Ø120 body) | 10x M4 on Ø106 | 10x M4 ▼6 on Ø106 | 8x M5 ▼6.5 on Ø36, 2x Ø5 dowels on Ø35.86 |
-| RS02 | J5, J6 | Ø65 x 28 to the flange (41.5 overall, Ø78.5 body) | 9x M3 ▼8 on Ø73 | 4x M4 on Ø52 | 6x M4 on Ø24, 3x Ø4 dowels, Ø43 flange |
+| RS02 | J5, J6 | output Ø43, 3.5 proud of the front face + 0.5 lip (body 41.5, **45.5 overall**, Ø78.5) | 9x M3 ▼8 on Ø73, 3x Ø3 locating holes | **none** (corrected 2026-12-22; see below) | 6x M4 ▼7 min on Ø24, 3x Ø4 dowels, Ø43 flange |
 | RS00 | J7 | Ø35 x 1 (51 overall, Ø57 body) | 6x M3 on Ø50 | 4x M3 ▼4 on Ø38 | 6x M3 ▼5 on Ø27 |
 
-Thread depths for the RS02 back face and output are not on its drawing; `fab.py` assumes 6 mm.
+**Correction, 2026-12-22: the RS02 can't be mounted by its back.** This table used to list 4x M4 on Ø52 there. Those are the back cover's own
+screws (manual 260713, p. 7, and STEP RS02-20261030). `rose_fork.py` and `fab.py` still have the wrong pattern and the 41.5 length, so parts they
+generate around an RS02 are wrong. `rose_fork.py` also has the EL05's back holes at 53/127/233/307°; the drawing has them 90° apart.
 
-**v9 mounts every motor by its back face.** The RS04 and RS02 noses are long (13 and 28 mm)
+**v9 mounts every motor by its back face** (not possible for the RS02, see above). The RS04 and RS02 noses are long (13 and 28 mm)
 and wide, so a front-face mount would push the holder's plate A far off the output. Back-mounted,
 plate B carries the motor and the sleeve; plate A is a clearance plate round the nose (bore =
 nose + 4 mm), its outer face 1 mm short of the output. The straddler's plate A bolts to the output

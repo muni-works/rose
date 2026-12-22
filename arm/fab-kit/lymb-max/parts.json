@@ -128,7 +128,9 @@
    82.5,
    82.5
   ],
-  "flags": []
+  "flags": [
+   "DO NOT MAKE, DXF included: design fault, bolts to 4x M4 on Ø52 in the RS02 back, which are the back cover screws, not mounting holes (2026-12-22); see ../README.md"
+  ]
  },
  {
   "part": "j5-out-flange",

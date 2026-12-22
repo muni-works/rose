@@ -9,6 +9,7 @@
    170.2
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, bolts to 4x M4 on Ø52 in the RS02 back, which are the back cover screws, not mounting holes (2026-12-22); see ../README.md",
    "DO NOT MAKE: wrong geometry in export - holes missing or broken in the STEP (vcad, 2026-12-22); see ../README.md",
    "model inside corners R >= 1.6 mm before quoting (prims are sharp)"
   ]
@@ -64,6 +65,7 @@
    153.5
   ],
   "flags": [
+   "No STEP: do not export this with vcad main 510680c3, the result is wrong or open (2026-12-22); see ../README.md",
    "model inside corners R >= 1.6 mm before quoting (prims are sharp)",
    "no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD"
   ]
@@ -78,6 +80,7 @@
    112.0
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, bolts to 4x M4 on Ø52 in the RS02 back, which are the back cover screws, not mounting holes (2026-12-22); see ../README.md",
    "model inside corners R >= 1.6 mm before quoting (prims are sharp)",
    "no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD"
   ]
