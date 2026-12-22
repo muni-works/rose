@@ -5,7 +5,9 @@
   ; name                                             qty    g      low    high   basis
   #["RS04 waist x3, hip roll, pitch, yaw, knee"      11.0 1420.0 1392.0 1448.0 "sheet"]
   #["RS06 ankles, proposed (RS02 is too weak)"        4.0  621.0  609.0  633.0 "sheet"]
-  #["arm with skin and gripper, J1 motor assumed in"  2.0 8660.0 8000.0 9600.0 "estimate"] ; lymb V10.9
+  #["arm past J1, with skin, cables and gripper"      2.0 8200.0 7800.0 9200.0 "estimate"] ; lymb, kit frame, being redesigned; empty gripper
+  #["J1 motor, RS04 (the torso draws an RS03)"         2.0 1420.0 1392.0 1448.0 "sheet"]
+  #["arm mounting foot and arm screws"                2.0  450.0  300.0  700.0 "estimate"] ; lymb
   #["head with cooling and neck motors"               1.0 2150.0 1700.0 2600.0 "estimate"] ; skul
   #["neck parts below the head (chuk, pins)"          1.0  250.0  120.0  500.0 "guess"]
   #["neck bracket, not designed"                      1.0  150.0   80.0  300.0 "guess"]
