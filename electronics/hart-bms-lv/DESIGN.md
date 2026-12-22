@@ -93,7 +93,7 @@ A P28A gives about 50 mAh between 3.0 and 2.8 V (lygte-info.dk, 0.2 A). Nobody p
 | aged cell, highest board drain | about 3.5 months |
 | **aged cell, highest board drain and self-discharge** | **about 1.5 months** |
 
-**To measure on the bench:** the current with the pack off, and the charge a P28A has left between 2.8 and 2.0 V.
+**To measure on the bench:** the current with the pack off, the charge a P28A has left between 2.8 and 2.0 V, and its self-discharge (voltage of three cells at 2.8 V, left alone for a month).
 
 **A dead cell is remembered for good.** The FETs go off at once at start-up, or after 1 s while running. The permanent record waits until all of this has held for 10 s, and not in the first 3 s after a start:
 - a cell reads 0.5 to 2.0 V and no cell reads above 4.3 V;
