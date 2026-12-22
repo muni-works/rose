@@ -110,7 +110,7 @@ fn not_ours(loon: &str, pcb: &str, tsv: &str) -> (usize, Vec<String>) {
 fn rules(loon: &str) -> String {
     let near = |axis: &str, v: f64| format!("A.Position_{axis} > {:.3}mm && A.Position_{axis} < {:.3}mm", v - 0.01, v + 0.01);
     let one = |d: &Via| format!("(rule \"hand-laid via {} {} {}\"\n  (severity ignore)\n  (condition \"A.Type == 'Via' && A.NetName == '{}' && {} && {}\")\n  (constraint disallow via))\n", d.net, d.x, d.y, d.net, near("X", d.x), near("Y", d.y));
-    format!("(version 1)\n# Made from the loon by tools/hand_copper.rs --rules. Don't edit. Silences only keepouts, only for these vias.\n{}{}{}{}", declared(loon).0.iter().map(one).collect::<String>(), pads_rule(loon), close_rule(loon), bus_rule(loon))
+    format!("(version 1)\n# Made from the loon by tools/hand_copper.rs --rules. Don't edit. Silences only keepouts, only for these vias.\n{}{}{}{}", declared(loon).0.iter().map(one).collect::<String>(), pads_rule(loon), close_rule(loon) + &coated_rule(loon), bus_rule(loon))
 }
 
 /// The words after `head`, up to the next `]`.
@@ -141,6 +141,17 @@ fn close_rule(loon: &str) -> String {
     let any = |i: &str, l: &[String]| format!("({})", l.iter().map(|p| format!("{i}.memberOfFootprint('{p}')")).collect::<Vec<_>>().join(" || "));
     rule("close pads, one part".into(), format!("A.Parent == B.Parent && {}", any("A", &parts)))
         + &nets.chunks(2).map(|n| rule(format!("close pads {} {}", n[0], n[1]), format!("{} && {} && ((A.NetName == '{2}' && B.NetName == '{3}') || (A.NetName == '{3}' && B.NetName == '{2}'))", any("A", &beside), any("B", &beside), n[0], n[1]))).collect::<String>()
+}
+
+/// `[let coated-pads #["U1" "0.19" ...]]`: part and gap in mm. That gap is enough between the part's own pads, because the board gets coated there.
+fn coated_rule(loon: &str) -> String {
+    let l: Vec<String> = after(loon, "\n[let coated-pads ").unwrap_or_default().into_iter().filter(|c| c != "#").collect();
+    assert!(l.len() % 2 == 0, "coated-pads: a part without its gap");
+    l.chunks(2).map(|p| {
+        let gap: f64 = p[1].parse().expect("coated-pads: a number in mm");
+        assert!(gap >= 0.13, "coated-pads: {} under 0.13 mm", p[0]);
+        format!("(rule \"coated pads {0}\"\n  (condition \"A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && A.memberOfFootprint('{0}')\")\n  (constraint clearance (min {gap}mm)))\n", p[0])
+    }).collect()
 }
 
 /// `[let bus-gap 1.4]` and `[let bus-side #["CAN_H" ...]]`: at least that gap between those nets and all others. Two pads of one
@@ -183,6 +194,14 @@ mod tests {
     fn via(x: f64, net: u8) -> String { format!("(via (at {x} 2) (size 0.4) (drill 0.2) (layers \"F.Cu\" \"B.Cu\") (net {net}))") }
     fn seg(a: f64, b: f64, w: f64, l: &str) -> String { format!("(segment (start {a} 0) (end {b} 0) (width {w}) (layer \"{l}\") (net 2))") }
     fn count(body: String) -> usize { missing(LOON, &format!("(kicad_pcb {NETS} {body})")).len() }
+
+    #[test]
+    fn coated_pads_loosen_only_that_part() {
+        let r = rules("\n[let bare-pads 0.5]\n[let bare-pads-classes #[\"P\"]]\n[let coated-pads #[\"U1\" \"0.19\"]]\n");
+        assert!(r.contains("A.Parent == B.Parent && A.memberOfFootprint('U1')\")\n  (constraint clearance (min 0.19mm))"), "{r}");
+        assert!(r.find("bare pads") < r.find("coated pads"), "KiCad takes the last rule that fits");
+        assert!(std::panic::catch_unwind(|| rules("\n[let coated-pads #[\"U1\" \"0.1\"]]\n")).is_err());
+    }
 
     #[test]
     fn whole_board_passes() { assert_eq!(count(via(1.0, 1) + &seg(0.0, 4.0, 0.2, "F.Cu")), 0) }

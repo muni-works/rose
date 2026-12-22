@@ -468,7 +468,7 @@
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && (A.NetClass == 'PACK' || B.NetClass == 'PACK' || A.NetClass == 'HV' || B.NetClass == 'HV')")
   (constraint clearance (min 0.5mm)))
 (rule "close pads, one part"
-  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.memberOfFootprint('R4') || A.memberOfFootprint('R5') || A.memberOfFootprint('R30') || A.memberOfFootprint('R31') || A.memberOfFootprint('R32') || A.memberOfFootprint('R33') || A.memberOfFootprint('R38') || A.memberOfFootprint('R59') || A.memberOfFootprint('R60') || A.memberOfFootprint('R67') || A.memberOfFootprint('R68') || A.memberOfFootprint('R69') || A.memberOfFootprint('R70') || A.memberOfFootprint('R71') || A.memberOfFootprint('R77') || A.memberOfFootprint('R78') || A.memberOfFootprint('R85') || A.memberOfFootprint('R100') || A.memberOfFootprint('R118') || A.memberOfFootprint('R128') || A.memberOfFootprint('R135') || A.memberOfFootprint('C54') || A.memberOfFootprint('C55') || A.memberOfFootprint('C56') || A.memberOfFootprint('C57') || A.memberOfFootprint('C58') || A.memberOfFootprint('C59') || A.memberOfFootprint('C64') || A.memberOfFootprint('C65') || A.memberOfFootprint('C66') || A.memberOfFootprint('C87') || A.memberOfFootprint('Q1') || A.memberOfFootprint('Q2') || A.memberOfFootprint('Q3') || A.memberOfFootprint('Q4'))")
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.memberOfFootprint('R4') || A.memberOfFootprint('R5') || A.memberOfFootprint('R30') || A.memberOfFootprint('R31') || A.memberOfFootprint('R32') || A.memberOfFootprint('R33') || A.memberOfFootprint('R38') || A.memberOfFootprint('R59') || A.memberOfFootprint('R60') || A.memberOfFootprint('R67') || A.memberOfFootprint('R68') || A.memberOfFootprint('R69') || A.memberOfFootprint('R70') || A.memberOfFootprint('R71') || A.memberOfFootprint('R85') || A.memberOfFootprint('R100') || A.memberOfFootprint('R118') || A.memberOfFootprint('R128') || A.memberOfFootprint('R135') || A.memberOfFootprint('C54') || A.memberOfFootprint('C55') || A.memberOfFootprint('C56') || A.memberOfFootprint('C57') || A.memberOfFootprint('C58') || A.memberOfFootprint('C64') || A.memberOfFootprint('C65') || A.memberOfFootprint('C66') || A.memberOfFootprint('C87') || A.memberOfFootprint('Q1') || A.memberOfFootprint('Q2') || A.memberOfFootprint('Q3') || A.memberOfFootprint('Q4'))")
   (constraint clearance (min 0.4mm)))
 (rule "close pads TAP_6 TAP_7"
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && (A.memberOfFootprint('R16') || A.memberOfFootprint('R17') || A.memberOfFootprint('R18') || A.memberOfFootprint('R19') || A.memberOfFootprint('R20') || A.memberOfFootprint('R21') || A.memberOfFootprint('R4') || A.memberOfFootprint('R5')) && (B.memberOfFootprint('R16') || B.memberOfFootprint('R17') || B.memberOfFootprint('R18') || B.memberOfFootprint('R19') || B.memberOfFootprint('R20') || B.memberOfFootprint('R21') || B.memberOfFootprint('R4') || B.memberOfFootprint('R5')) && ((A.NetName == 'TAP_6' && B.NetName == 'TAP_7') || (A.NetName == 'TAP_7' && B.NetName == 'TAP_6'))")
@@ -503,6 +503,24 @@
 (rule "close pads AFE_SRP SH2_N"
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && (A.memberOfFootprint('R16') || A.memberOfFootprint('R17') || A.memberOfFootprint('R18') || A.memberOfFootprint('R19') || A.memberOfFootprint('R20') || A.memberOfFootprint('R21') || A.memberOfFootprint('R4') || A.memberOfFootprint('R5')) && (B.memberOfFootprint('R16') || B.memberOfFootprint('R17') || B.memberOfFootprint('R18') || B.memberOfFootprint('R19') || B.memberOfFootprint('R20') || B.memberOfFootprint('R21') || B.memberOfFootprint('R4') || B.memberOfFootprint('R5')) && ((A.NetName == 'AFE_SRP' && B.NetName == 'SH2_N') || (A.NetName == 'SH2_N' && B.NetName == 'AFE_SRP'))")
   (constraint clearance (min 0.4mm)))
+(rule "coated pads U1"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && A.memberOfFootprint('U1')")
+  (constraint clearance (min 0.19mm)))
+(rule "coated pads U2"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && A.memberOfFootprint('U2')")
+  (constraint clearance (min 0.24mm)))
+(rule "coated pads Q5"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && A.memberOfFootprint('Q5')")
+  (constraint clearance (min 0.39mm)))
+(rule "coated pads Q6"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && A.memberOfFootprint('Q6')")
+  (constraint clearance (min 0.39mm)))
+(rule "coated pads Q7"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && A.memberOfFootprint('Q7')")
+  (constraint clearance (min 0.39mm)))
+(rule "coated pads Q8"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && A.memberOfFootprint('Q8')")
+  (constraint clearance (min 0.39mm)))
 (rule "bus side to pack side"
   (condition "(A.NetName == 'CAN_H' || A.NetName == 'CAN_L' || A.NetName == 'CAN_SPLIT' || A.NetName == 'CAN_GND' || A.NetName == 'CAN_GND_PLUG' || A.NetName == 'CAN_GND_MID' || A.NetName == '+5V_ISO') && B.NetName != 'CAN_H' && B.NetName != 'CAN_L' && B.NetName != 'CAN_SPLIT' && B.NetName != 'CAN_GND' && B.NetName != 'CAN_GND_PLUG' && B.NetName != 'CAN_GND_MID' && B.NetName != '+5V_ISO' && B.NetName != '' && !(A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent)")
   (constraint clearance (min 1.4mm)))

@@ -251,9 +251,9 @@
 [sec 9  "R69" "C56" "TAP_9"  "SEC_V8"]
 [sec 10 "R70" "C57" "TAP_10" "SEC_V9"]
 [sec 11 "R71" "C58" "TAP_11" "SEC_V10"]
-;; The top tap gets 51.6 V if U2 breaks inside to ground, so 0603.
+;; The top tap gets 51.6 V if U2 breaks inside to ground, so 0603. C59 gets the same if U2 pulls SEC_V11 to ground.
 [rfp "R72" "1k" R0603 "TAP_12" "SEC_V12"]
-[c "C59" "100n 25V" "SEC_V12" "SEC_V11"]
+[cfp "C59" "100n 100V" C0603 "SEC_V12" "SEC_V11"]
 [part "U2" "hart_bms_hv:BQ77216" "BQ7721603PWR (4.30V OVP, 2s)" "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
   #["2" "SEC_VDD" "21" "B_NEG" "24" "SEC_TS" "22" "SEC_COUT"
     "20" "SEC_V1" "19" "SEC_V2" "18" "SEC_V3" "17" "SEC_V4" "14" "SEC_V5" "13" "SEC_V6"
@@ -311,10 +311,11 @@
 ;; more than Q14 is sure to sink, so on that side Q21 cuts the AFE off while the latch is set (below).
 ;; The discharge side also needs the tighter clamp SMF60A: at 1k the 75 V zener lets the pin reach 85 V when hot.
 ;; pin is the AFE's output, sw what feeds rv: the same net on the charge side.
+;; rv is 0603 because of the gap: with the AFE pin or its zener shorted to ground 50.9 V stand across it, 0.55 W (4.7k) or 2.6 W (1k). It burns then, see PROTECTION_REVIEW.md.
 ;; Qlat ties drv to the source when LAT_N goes low; its diode keeps the LAT_N branches apart.
 [let D323 "Diode_SMD:D_SOD-323"] [let SOT23 "Package_TO_SOT_SMD:SOT-23"]
 [let gate [fn [pin sw drv gb src off pd rs rv dn qf ql rb rp dl dz zv zf]
-  #[[r rs rv sw drv]
+  #[[rfp rs rv R0603 sw drv]
     [part dn "Device:D" "1N4148WS 75V 0.15A (gate on)" D323 #["2" drv "1" gb]]
     [part qf "Transistor_BJT:Q_PNP_BEC" "FMMT593 100V 1A PNP (gate off)" SOT23 #["1" drv "2" gb "3" src]]
     [part ql "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (latch off)" SOT23 #["1" off "2" drv "3" src]]
@@ -685,11 +686,14 @@
 ;; Parts whose own two pads may be closer, 0.4 mm: the most one fault can put between THEM is 50 V, whatever they stand at above B-.
 ;; Signed by loon-sot (audit), 2026-12-22, for the KiCad 0402's 0.48 mm. The table (IPC-2221C 6-1) is second-hand: compare it with the standard before the first order.
 ;; R30-R33, R38 and Q1-Q4: 28 V, a charge FET shorted gate to drain with an empty pack on the charger. R4, R5: under 1 V, but only because both shunts are always fitted;
-;; with one of them left out, an open one would put the whole pack voltage there. R59, R60, R78, R100, R135: 31 to 50 V. The rest: under 31 V.
-;; Not signed, so still at 0.5 mm: Q5-Q8, U1, U2 (coating is being decided).
+;; with one of them left out, an open one would put the whole pack voltage there. R59, R60, R100, R135, R68-R71 and C55-C58 (U2 broken inside): 31 to 50 V. The rest: under 31 V.
 [let close-pads 0.4]
-[let close-pads-parts #["R4" "R5" "R30" "R31" "R32" "R33" "R38" "R59" "R60" "R67" "R68" "R69" "R70" "R71" "R77" "R78" "R85" "R100" "R118" "R128" "R135"
-  "C54" "C55" "C56" "C57" "C58" "C59" "C64" "C65" "C66" "C87" "Q1" "Q2" "Q3" "Q4"]]
+[let close-pads-parts #["R4" "R5" "R30" "R31" "R32" "R33" "R38" "R59" "R60" "R67" "R68" "R69" "R70" "R71" "R85" "R100" "R118" "R128" "R135"
+  "C54" "C55" "C56" "C57" "C58" "C64" "C65" "C66" "C87" "Q1" "Q2" "Q3" "Q4"]]
+;; Coated instead of further apart: part and gap in mm, its own pads only, just under what the part has (0.20, 0.25, 0.40). Signed by loon-sot (audit), 2026-12-22:
+;; "coated, IPC-2221C table 6-1, 0.13 mm up to 100 V, second-hand, not yet compared with the standard, provisional". Decided by the Coordinator.
+;; Void if one of the coating conditions in DESIGN.md, "Coating", isn't met.
+[let coated-pads #["U1" "0.19" "U2" "0.24" "Q5" "0.39" "Q6" "0.39" "Q7" "0.39" "Q8" "0.39"]]
 ;; Neighbours, by their nets: tap resistors side by side, one cell apart. 8.6 V with a tap open, under 50 V with U1 broken inside to ground. Signed the same way.
 ;; Not TAP_12 / VC16: 51.6 V, so 0.5 mm.
 [let close-nets-parts #["R16" "R17" "R18" "R19" "R20" "R21" "R4" "R5"]]
