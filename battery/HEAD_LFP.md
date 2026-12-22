@@ -394,7 +394,7 @@ Every limit made for the old cells, from the library on main. **All new values a
               | 0.3 Nm | no | 8 N | about 105 N |
 
               - **So 0.4 is enough upright, not leaning or lying down.** There "without power" doesn't count as safe. About 60 N is over the 40 for adults too.
-              - **Standing rule (Coordinator, 2026-12-22): nobody within reach of the head when the robot leans far over or lies down,** until this is solved. **"Far" becomes a number once rose has given the lean figures. Until then it means: anything but standing or sitting upright (hart).**
+              - **Standing rule (Coordinator, 2026-12-22): nobody within reach of the head when the robot leans far over or lies down,** until this is solved. **In numbers (hart, from rose's figures below): until the cover has passed its test, nobody within reach of the head in any pose on the robot.** Standing it already leans up to 10° back, and sitting up to 20. For the first sessions nobody is within 1.5 m of the feet anyway (rose).
               - **A tighter ring doesn't solve it (hart):** at 0.8 the motor needs up to 0.53 + 0.8 = 1.33 Nm to lift the head while leaning, and the clutch may slip at 1.3.
               - **The cell stays in (Cam, 2026-12-22, asked by the Coordinator with the figures below): keep pursuing it.** No money is approved by that. **So the gap is closed with the cell in:** weigh the parts, 55 mm neck, brake the fall without power, a cover that passes the falling-head test, fingers kept out altogether near the axis. All five are open.
               - **Balancing the head would, but not with the cell in it (skul, 2026-12-22, by hand, nothing weighed).** Wanted: its weight never pulls more than 0.3 Nm in any position. **skul's corrected table, the earlier 0.22 compared a light head with a heavy one:**
@@ -435,12 +435,21 @@ Every limit made for the old cells, from the library on main. **All new values a
                     | robot | 47 mm neck | 55 mm neck |
                     |---|---|---|
                     | upright | 0.08 J, 4 mm | 0.05 J, 3 mm |
-                    | leaning 15° (hart) | not calculated | about 0.13 J, 7 mm |
                     | lying | 0.52 J, 26 mm | 0.42 J, 21 mm |
 
                   - **Upright a cover can do it, just. Lying down none can:** the fall has to be braked, or "nobody within reach" stays.
-                  - **hart's proposal, for rose and the Coordinator: design the cover for up to 15° of lean in any direction, people allowed within reach up to there.** With 11 mm of give the limit would be about 27° backwards and 33° forwards, without any margin. rose says how far the mini leans when it stands, walks and picks something up. A robot that falls over is a different case.
-                  - **skul: at 55 mm there's room for it on paper,** the turn motor stays as deep as at 47. In front, the tightest spot, 37.6 mm less 2.8 tolerance, 8 folds (a guess) and 16 finger leave about 10.8 mm of give, 7 needed. Whether it stays under 20 N is up to the material.
+                  - **How far the mini leans (rose, 2026-12-22, simulated from 9 random starts, floor sloping up to 3°, so not an upper bound):** and what the cover would need, 55 mm neck, heavy head, by hand:
+
+                    | | lean | energy | give at 20 N |
+                    |---|---|---:|---:|
+                    | standing | 7° forward, 10° back, 3° sideways | 0.10 J | 5 mm |
+                    | controlled sit | 23° forward, 20° back, 5° sideways | 0.17 J | 8 mm |
+                    | sitting at rest | 12 to 20° forward, 6° sideways | up to 0.13 J | 7 mm |
+                    | walking, stumbling, picking something up | not known, from the floor certainly far more | | |
+
+                  - **So hart's 15° is withdrawn: sitting goes over it. The cover is designed for 23° forward and 20° back, 8 mm of give.** skul has 10.8 on paper, so about 2.6 to spare, before material and the head's own speed while the robot moves.
+                  - **What it can allow once it has passed the test: standing and sitting. Not walking, stumbling or picking things up,** there "nobody within reach" stays. A cover alone isn't relied on (rose, hart): the brake without power is still wanted. On the desk base the head doesn't lean, about 3 mm.
+                  - **skul: at 55 mm there's room for it on paper,** the turn motor stays as deep as at 47. In front, the tightest spot, 37.6 mm less 2.8 tolerance, 8 folds (a guess) and 16 finger leave about 10.8 mm of give, 8 needed. Whether it stays under 20 N is up to the material.
                   - **Closer than 27 mm (skul's idea, not drawn): a smooth round shield of about r 30 round the nod axis, fixed to the stem.** The head's floor glides past with about 1 mm of gap, the same in every position, so nothing closes on a finger. Room is short: 3 mm to the second board, and **the SSD is in the way by about 3.5 mm (skul, corrected), so it only works if nogn can move it.** The axis runs across the whole head, so it grows: a stiff barrel of r 27 over the head's width, the shield over the slot, the soft cover round both. hart adds: a gap that stays the same can still pull in a thin finger, cloth or hair, so that's tried with a child-sized tip too. The wedge at the stem below it still needs the soft cover.
                   - A head landing on somebody from outside isn't covered by it. "Nobody within reach" stays for leaning and lying down, until the test has passed.
             - It isn't rigid: a child can push the head by hand. Accepted, a rigid pin would hold a finger caught.
