@@ -2,7 +2,7 @@
 
 Written before any copper moved (2026-12-22), after nerv's `POWER_COPPER.md` ([PR #50](https://github.com/muni-works/rose/pull/50)). A board that misses a target here is not orderable, even if DRC passes.
 
-**Status: targets only. No placement, pour or track has changed.**
+**Status: targets, plus a placement sketch for the module 5 V stage. The board file is unchanged.** `nogn.loon` now holds the sketch, so it no longer matches `board/nogn_routed.kicad_pcb` until the re-route.
 
 Labels: **[D]** datasheet or vendor spec, **[C]** calculated or solved, **[E]** estimate. **Nothing here is measured:** no nogn board has been powered.
 
@@ -89,6 +89,23 @@ Copper only, pad to pad, 20 °C. FETs, inductors, the fuse and connector contact
 | `GND` buck Q2 → J800 | 1.5 A | 5 mΩ | 8 mV | 11 mW |
 
 7 A on `V12` is the buck's current limit, not a normal load. `VSYS_OR` and `VBAT` are sized for a 9 V head pack, where currents are highest. The limits are engineering choices, not from a standard.
+
+## Placement sketch 1: module 5 V stage (for review)
+
+Declared in `nogn.loon`. Signals are not routed. Copper, courtyards and pours: [front](place/power_sketch_F.svg), [back](place/power_sketch_B.svg).
+
+| Path | Today | Sketch | Target |
+|---|---|---|---|
+| `M5_SW` U5 → L2 | 100 mΩ | 0.28 mΩ | 1.5 mΩ |
+| `+5V_MOD` L2 → module | 22 mΩ | 0.56 mΩ | 2 mΩ |
+
+Solved **[C]** as in "What is wrong today"; removing tracks under 0.3 mm changes nothing. These are best cases, because signal routing will cut into the pours.
+
+- **Moved:** `U5` now sits beside `L2`, and `C35`-`C37` sit below the module's 5 V pins. `U8`, `U11` and their small parts take `U5`'s old corner. 23 parts move in all.
+- **Cost:** `C21` and `C23`, two of the 12 V buck's six output capacitors, trade places with `U5`'s input capacitors. They end up about 25 mm away, so the 12 V stage sketch must bring them back or show they aren't needed.
+- **KiCad 10.0.9, zones refilled:** 0 `shorting_items`, 0 `clearance`, 0 `tracks_crossing`. Two `courtyards_overlap` remain, the module socket over `H1` and `H2`, as on today's board. 499 unconnected, as expected with nothing routed.
+- **Pours of different nets overlapping at equal priority:** none.
+- **Not covered yet:** `VSYS_OR` into `U5`, `GND` returns, temperature rise, and every other rail. Whether the signals still route is not known.
 
 ## Temperature rise: 20 °C or less
 
