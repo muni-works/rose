@@ -104,11 +104,48 @@ Heights from the chuk's top face, up is plus.
 
 - **Latch:** has to stop about 5 Nm of turning at 20 g, 13 at 100 g (head 8 mm off the middle plus 3 Nm from the motor). That presses on its tooth with 24 and 63 MPa, so it isn't the weak spot. Whether it can jump out in a jolt isn't calculated for the new size.
 - **Screws into the torso, one of them not holding:** worst screw 304 N at 20 g with six all round, 609 N with four at front and back. The steel isn't the limit, the thread in the torso is. If it holds 500 N (a guess for an insert in plastic), six are good to 33 g, four only to 16 g. **So the screws need metal under them.**
-- **A real fall is far worse than 20 g.** rose, by hand: the torso's top hits at about 4.6 m/s, 109 g on average if the contact gives by 10 mm, 36 g at 30 mm. The lock alone doesn't cover that with a safe margin. **Proposal (rose, gryp agrees, coordinator and skul to decide): a cheap part below the neck's bearing breaks first,** between about 18 and 25 Nm. That's more than 100 N pulled at the crown (16 Nm), and 25 Nm is what the lock was calculated for above.
-  - **A catch has to hold the head after that,** because it may not come off in a fall. The part mustn't be the only thing between head and torso. The catch and what it does to the wires aren't worked out.
-  - The first mini only moves in the support, where it can't fall to the floor.
+- **A real fall is far worse than 20 g.** rose, by hand: the torso's top hits at about 4.6 m/s, 109 g on average if the contact gives by 10 mm, 36 g at 30 mm. **So a cheap part breaks first, and a catch keeps the head on** (coordinator: yes, on paper).
+  - **Where:** between the neck's bearing and the lock, on the head's side. The lock stays shut. Broken part and catch are one piece, so nobody can leave the catch off. It's swapped with the head taken off at the chuk, from below.
+  - **Breaks at 18 to 25 Nm:** about 110 to 150 N pulled sideways at the crown, or 14 to 20 g. A fast nod is far below that, a 10 g stumble (a guess) is about 12.5 Nm. **A hand leaning hard on the head sideways can break it.** That's the price for protecting the lock.
+  - **Catch:** soft stainless straps, always in place, slack in normal use. If the breaking part takes nothing out, all 13.8 J of the head at 4.6 m/s go into them. That needs about 5 to 6 mm2 of strap in all, 25 mm long, stretching by 5 to 6 mm at 2.2 to 2.8 kN. **Only true if they share the load evenly.** One strap alone would tear, so this needs a better answer before it's drawn.
+  - **Then the head leans,** by about 9 degrees, 26 mm at the crown, and doesn't swing freely. By hand. What that does to hart's gas tunnel is hart's to say.
+  - **Power:** a thin seat wire across the joint tears first and switches off the same way as an open lock. The other wires need about 20 mm of slack there, so they carry no load.
+  - **A broken one shows:** the head leans, and the torn seat wire stops the next start.
+  - Proven only by breaking real ones on the bench.
 - **The neck gets its own bearing, no fall load goes through the motor's** (coordinator). **Proposal: one crossed roller bearing round the motor, inside the chuk's depth, so the neck gets no taller.** 50 x 66 x 8 mm, 80 g, for example THK RA5008. The cover turns in it as a 1 mm aluminium tube round the fixed motor (r 24 to 25), 13 MPa at 25 Nm. By hand the bearing sees about 1.25 kN at 20 g. THK gives 7.19 kN as the lowest static rating of this series, so the factor is at least 5.7. It makes the ring about 4 mm wider. Its own data sheet and price still have to be looked up. Two thin ball bearings (50 x 62 x 6) side by side aren't enough.
 - **Wires:** 16 contacts, as planned before: 48 V and ground for the head, both again for the neck motors, CAN, the network pair, two seat contacts, EN and STOP. The nod motor would share the turn motor's supply and CAN. nerv has to confirm that.
 - **The head stays on when it's swapped (Cam):** it always has its battery and moves between robots and the desk base while running. So the head's side gets flat pads only, and none of them may carry voltage when the head is off, also with one part in the head broken. The contact test planned so far runs 10,000 cycles for 5,000 needed; that has to be set again once it's known how often the head gets swapped.
 - **Above the chuk only flat strips fit past the motor,** and the turn needs a coil about 5 mm high above it. That's why the motor sits lower than the -17 mm in skul's sketch, and the desk base gets about 28 mm of height instead of 23 (coordinator).
 - **Seeing whether it's locked:** a mark that lines up only in the locked position, and power only comes on once it's locked. **The contacts never open or close under 48 V** (coordinator): the seat contacts switch it off before the power contacts part. Not drawn.
+
+## Two slim motors instead of the big one, one round (gryp)
+**On paper it fits and keeps the neck at 47 mm, but the post gets wide instead of round, and both motors need drivers we'd have to build.** By hand and from data sheets. Not drawn, no parts asked for or ordered.
+
+Both motors are Faulhaber 2214 BXT H with a 22GPT gearbox, 22 mm across, upright, side by side across the neck. One nods through a bevel gear, one turns the neck on a gear ring (26 to 56 teeth).
+
+| | Nod, 108:1 | Turn, 44:1 and ring |
+|---|---|---|
+| Needed, body leaning 45 degrees, 20 % more weight | 0.30 Nm steady, 1.3 with a fast nod and 3 g | 0.3 steady, 0.4 fast |
+| Motor gives | 0.76 / 1.7 Nm | 0.72 / 2.1 Nm |
+| **Factor, steady / peak** | **2.5 / 1.3** | **2.5 / 5** |
+| Heat while holding | 0.15 W upright, 0.4 leaning | less |
+| Play | about 1.2 degrees, 2 mm at the crown | about 0.7 degrees, 1 mm at the face |
+
+- **Room:** nod motor from +56 down to about +9 mm, turn motor from +46 to +5, gear ring and cable coil below, then the lock to about -25. So 28 mm of desk base would do, and the plug problem is gone.
+- **Look:** from the front the post is about 48 mm wide, as wide as the cover, from the side about 25 mm. The opening in the head's floor grows from about 32 to 50 mm in width. skul has to check that.
+- **Cells:** the turn motor's winding would sit 25 mm below the nod axis or lower, about 52 mm from the cells by skul's figures.
+- **60 V:** both motors are 24 V types. One step-down converter in the torso or base feeds both, so the bus peaks never reach them. The converter has to stand them, and hang on port 6 so STOP cuts it.
+- **Power lost:** the turn stays where it is. The nod has about 0.07 Nm of friction by calculation against up to 0.19 Nm of weight, so the head sinks onto its soft stop, probably slowly.
+- **Noise:** the makers give no figure. Looking around slowly the nod motor runs at a few hundred rpm, in the fastest nod at about 4,200. Metal gears at that speed will be heard. There's a quiet version of the gearbox, its data sheet wasn't reachable. Only a sample can tell.
+- **Drivers:** the ones to buy don't fit. The smallest one found, moteus-c1, is 38 x 38 x 9 mm (51 V at most, $69). There's room for about 30 x 32 x 7 mm in front of the motors and the same behind. So they'd be our own boards, with CAN, safe switch-off and an angle sensor on each output.
+- **Price:** the motors and gearboxes have no public price. Two moteus-c1 for comparison: $138. An RS05 brings its own driver.
+- **Not checked:** the bevel gear's strength, wires past the motors in the narrow post, the clutch's place in the head, wear, life of the gears.
+
+**Compared**
+
+| | Two slim motors | RS05 for turning, one slim motor for nodding |
+|---|---|---|
+| Neck | **47 mm**, post 48 wide and 25 deep | about 63 to 67 mm, round post a bit thicker than 30 mm |
+| Desk base | about 28 mm | about 33 mm |
+| Boards of our own | two, plus a converter | one, plus a converter |
+| Plug pocket in the chuk | no | yes |
