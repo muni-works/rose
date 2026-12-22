@@ -1159,13 +1159,15 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
 - **Changed after that run: `R117` from 10 to 5.1 kΩ. multisim ran the whole grid again (`9ca51d1f`).** Limits: 0.7 of the safe area and 90 V.
 
+  **OPEN, not a pass (audit, 2026-12-22).** In all 142 rows of the warm and cold grid the printed share is only the peak current against the chart's 1 µs line, not the energy. multisim runs them again with audit's count. The voltages stand.
+
   | dead short, worst corner | 50 mΩ | 60 mΩ | 68 mΩ | 70 mΩ |
   |---|---|---|---|---|
   | 85 °C | 0.68, 87.7 V | 0.62, 85.1 V | 0.58, 83.6 V | 0.57, 83.2 V |
   | −10 °C | **over 90 V in 6 of 24 corners, 92.1 V at most** | passes | not run | not run |
   | −20 °C | **over 90 V in 6 of 24 corners, 92.7 V at most** | passes | passes | not run |
 
-  - **Warm, everything passes without an exception.** *By the count used then. To be run again with audit's count of 2026-12-22, see "a short behind nerv" below.*
+  - **Warm, everything passes without an exception.** *By the count used then, so open again.*
   - **Cold, 50 mΩ fails our 90 V limit.** The FETs are rated for 100 V. It happens only with the slow trip and `Q12` at a gain of 100, which is unlikely in the cold; at 20 it passes.
   - A pack with 50 mΩ at −20 °C is unlikely too: cells get more resistance in the cold, and the public sheet's 6.5 mΩ (AC) a cell already makes 78 mΩ for twelve. **Not measured.** **Decided (Coordinator, 2026-12-22):** 60 mΩ is the design limit at −10 °C and below, 50 mΩ when warm. At 0 °C, 55 mΩ is still to be run. The resistance measured before a short test decides, and the temperature is written down with it.
   - `R80` stays: with 1 kΩ it fails by far.
