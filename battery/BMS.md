@@ -143,6 +143,11 @@ Against the Daly (~$40–60 qty 1), the BOM saves about $15–30 per pro/max pac
 
 ## 9. Test plan before replacing Daly
 
+**First, on bare cells: P50B resistance at 0, 10 and 25 °C.** It decides whether the mini can walk on a cold pack; today that rests on a guess (60 mΩ a cell at 0 to 10 °C).
+   - At least 3 cells, soaked at each temperature for 3 h, at 100, 50, 20 and 10 % charge.
+   - 0.1 s, 1 s and 10 s pulses at 10 A and 30 A, stopping at 2.7 V. Record the voltage at rest and at the end of each pulse, and the cell's surface temperature.
+   - The same cells also give the resting-voltage curve, so the 80 % usable charge stops being a guess. Repeat with aged cells later.
+
 1. **Bench:** each threshold in §4 checked with a programmable PSU/load and a cell simulator. AFE-only mode with the MCU held in reset.
 2. **Short circuit:** a dead short on a charged pro pack. SCD must trip under 200 µs and the FETs must survive 10 shots.
 3. **Overcharge:** with level 1 disabled, drive a cell to the backup trip (4.30 V, at most 4.35 V). The 3-terminal fuse must blow.

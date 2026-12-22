@@ -51,7 +51,7 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 
 The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/tests/charge_safety.rs`. All 15 rule tests fail on the firmware before this change.
 
-**Fuse at the pack end of `PACK_CHG`:** Littelfuse 0453004.MR, 4 A, against about 150 A for a back-feed and at most about 290 A for a direct short of three new cells (by hand). Littelfuse's 451/453 sheet (12/19/13) gives the 2 to 5 A parts three breaking ratings: 50 A at 125 V, **1,000 A at 75 V DC** and 300 A at 32 V DC. At 12.6 V we rely on the 75 V line, 3.4 times the worst short; it's odd that the 32 V line is lower, so get Littelfuse to confirm it before the fuse is final. It opens within 5 s at 8 A. Read off the sheet's curve, heat takes 4 % at 70 °C and 5 % at 85 °C. With the usual 25 % margin it holds 2.9 A at 70 °C, against our input limit, now 1.8 A (nogn's eFuse can latch off from 2.31 A). It goes between the lead and everything else on that line, `D2` included.
+**Fuse at the pack end of `PACK_CHG`:** Littelfuse 0453004.MR, 4 A, against about 150 A for a back-feed and at most about 290 A for a direct short of three new cells (by hand). Littelfuse's 451/453 sheet (12/19/13) gives the 2 to 5 A parts three breaking ratings: 50 A at 125 V, **1,000 A at 75 V DC** and 300 A at 32 V DC. At a 12.6 V pack both the 75 V and the 32 V line apply, and both are above 290 A. **Check before ordering:** why the 32 V line is lower than the 75 V one, because it leaves only 10 A of margin. It opens within 5 s at 8 A. Read off the sheet's curve, heat takes 4 % at 70 °C and 5 % at 85 °C. With the usual 25 % margin it holds 2.9 A at 70 °C, against our input limit, now 1.8 A (nogn's eFuse can latch off from 2.31 A). It goes between the lead and everything else on that line, `D2` included.
 
 | wire | protected by |
 |---|---|
@@ -297,9 +297,21 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 
 - 1,300 W is rose's figure (±30 %): walking averages 406 W with 606 W over the worst second, and sitting down takes up to about 500 W.
 - **The 10 % floor is ours, for new packs.** They still give 1,300 W when almost empty, where the voltage falls so fast that little is left for sitting down.
-- **Cold: it doesn't walk.** At 0 to 10 °C (a guess, 723 mΩ) even a full pack gives only about 790 W, so it needs a warm pack or a measurement that says otherwise. Under 0 °C there is no figure.
+- **Product limit: the mini doesn't walk on a pack at 0 to 10 °C.** Even a full one gives only about 790 W. This rests on a guessed 723 mΩ, so cell resistance at 0, 10 and 25 °C is an early bench test (`battery/BMS.md` §9). Under 0 °C there is no figure.
 - The pack should send this as `discharge_power_1s_W`, next to `discharge_limit_A`. **Not written yet, there is no HV firmware.** If the message stops, the robot treats it as 0 W and sits.
 - **Run time counts only down to these levels:** about 24 minutes new and 19 aged (80 % of its capacity left), instead of 29. That uses 80 % of the charge, rose's guess. Typical curves for this kind of cell suggest 85 to 90 % at 42 V, but the P50B's own curve has to be measured.
+
+**Warming the mini's pack before walking.** Calculated from 0 °C surroundings, with about 1.2 kJ/K for the pack (1.2 kg) and 0.75 W/K lost to the frame. The energy comes from the pack.
+
+| | to 10 °C | to 15 °C, for margin |
+|---|---|---|
+| 40 W heater film | 5.5 min, 3.7 Wh (1.7 %) | **9 min, 5.9 Wh (2.7 %)** |
+| 100 W heater film | 2 min, 3.5 Wh (1.6 %) | 3 min, 5.3 Wh (2.5 %) |
+| no heater, robot sitting and wasting 340 W in its motors | 11 min, 65 Wh (30 %) | not practical: about 40 min and more than a full charge |
+
+- **So it takes a heater.** The board has no output for one and the pack has no film, so both would be new. 40 W is gentler: at 100 W the cells next to the film get much warmer than the rest.
+- Once walking, an aged pack warms itself with about 21 W and loses 7.5 W at 10 K above the frame, so it should stay warm. Standing by needs about 7.5 to 11 W of heating, or 3.5 to 5 % of the pack an hour.
+- Cheaper where it works: keep the robot indoors or on its charger, and warm the pack from the wall.
 
 **Supercapacitors for the missing 0.3 s peak: dropped.** By hand, with Maxwell 2.7 V 100 F cells (12 mΩ, 21 g):
 
