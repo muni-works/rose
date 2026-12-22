@@ -9,7 +9,8 @@ Nothing is ordered. The shell print waits for vcad's check of the shell, and for
 3. Outlet air temperature at the head board's top corner (design limit 55 C) and shell temperature.
 4. Fan stopped at full heat: time until the shell reaches 48 C, and the temperature at the board's top corner at that moment. This sets nogn's 57 and 60 C limits.
 5. Noise at 1 m, if a sound meter is at hand.
-6. **Fan start at low voltage.** Raise the voltage slowly from 0 with the fan still, and note where it starts. Ten tries each, at room temperature and after an hour in 60 C air, upright and flat, for the mini and the pro fan. An aged fan can't be tested, so the lowest voltage in use gets a margin above the worst start. 4.5 V is only a distributor's range, not a proven start.
+6. **Fan start at low voltage.** Raise the voltage slowly from 0 with the fan still, and note where it starts. Ten tries each, at room temperature and after an hour in 60 C air, upright and flat, for the mini and the pro fan. An aged fan can't be tested, so the lowest voltage in use is at least 1.5 V above the worst start of a hot, new fan. 4.5 V is only a distributor's range, not a proven start.
+7. **Blocked fan.** Hold the fan still for two minutes and record the speed signal, then let go. Note whether it retries, how often, and whether a retry gives pulses. nogn's stopped-fan timer has to handle that.
 
 ## Parts
 

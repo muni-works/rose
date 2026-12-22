@@ -1,5 +1,5 @@
 ; skul-mini-shell.loon -- skul mini shell: egg wall, face, acoustic holes, speaker cup and screw bosses.
-; TRIAL on claude/skul-cooling: opening and posts moved so the inside can be put in. Not approved, do not print. See ../cooling/LAYOUT.md.
+; TRIAL on claude/skul-cooling: posts moved so the inside can be put in. Not approved, do not print. See ../cooling/LAYOUT.md.
 ; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). Prints upright, flat on z = 33.
 ;
 ; shell = egg - (cavity - fittings) - holes. Fittings are kept from the cavity, so they always join the wall
@@ -14,12 +14,12 @@
 
 ; ---- base opening (x y pairs, counterclockwise) ----
 [let OPENING #[
-  -59.9 -25.6  -24.7 -44.7  -19.5 -46.1  -14.5 -46.1  -11.0 -45.5  16.1 -36.6  30.2 -17.5  34.1 -9.1  35.5 0.0
-  34.1 9.1  30.2 17.5  16.1 36.6  -11.0 45.5  -14.5 46.1  -19.5 46.1  -24.7 44.7  -59.9 25.6]]
+  -59.9 -24.1  -24.7 -44.7  -19.5 -46.1  -14.5 -46.1  -11.0 -45.5  16.1 -36.6  30.2 -17.5  34.1 -9.1  35.5 0.0
+  34.1 9.1  30.2 17.5  16.1 36.6  -11.0 45.5  -14.5 46.1  -19.5 46.1  -24.7 44.7  -59.9 24.1]]
 [let opening [extrude 0.0 0.0 32.0 [flat 28.0 OPENING]]]           ; to z 60, above where it leaves the wall
 
 ; ---- screw bosses: M3 self-tap, 2.6 pilot ----
-[let SPINE_BOSSES #[#[19.5 -31.0 44.0] #[19.5 31.0 44.0] #[-42.4 -31.0 44.0] #[-42.4 31.0 44.0]]]
+[let SPINE_BOSSES #[#[19.5 -31.0 44.0] #[19.5 31.0 44.0] #[-42.4 -31.0 44.0] #[-42.4 31.0 44.0]]]   ; rear pair clears the head board; vcad 0.11.0 breaks the mesh at -42.0
 [let PLATE_BOSSES #[#[-51.0 -18.0 46.0] #[-51.0 18.0 46.0]]]
 [let BITE 1.2]            ; gussets stop this far inside the outer surface, so they run into the wall
 [let pilot [fn [b h] [translate [nth b 0] [nth b 1] [- [nth b 2] 1.0] [cylinder 1.3 [+ h 2.0]]]]]

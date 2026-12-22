@@ -4,20 +4,18 @@ Calculated, not measured. Positions are in the head frame: +x face, +z crown, ne
 
 ## Plugs the user opens
 
-- **Mini:** neck plug on the -y side of the yaw motor, battery plug on the +y side. Both are opened with base and spine out.
-- **Pro:** battery plug beside the head board on the -y side, x -60 to -45, y -41 to -29, z 73 to 128. Neck plug under the board, x -51 to -37, y -5 to 28, z 50 to 66 (proposal).
+- **Mini:** neck plug on the -y side of the yaw motor, battery plug on the +y side. Both are joined last: first the inside goes into the shell and its four screws go in, then the plugs are joined and pushed up beside the motor, then the base goes on. To open: the other way round.
+- **Pro:** battery plug beside the head board on the -y side, x -60 to -45, y -40.5 to -29, z 73 to 128. Neck plug under the board, x -60 to -37, y -5 to 35, z 49 to 67.
 - **Requirement, pro:** the final base keeps a removable rear cap, so the battery plug can be reached without taking the head off its neck.
 - **Conflict:** the one-piece base proposal joins the cap to the base. That works on the mini. On the pro it would remove the cap, so the pro needs a two-piece base or another way to the plug.
 
-Largest box per side on the mini, wires' bend included in the length. 1.5 mm to the shell, 1 mm to everything else:
+Space per side on the mini for a plug pushed up last, from z 37 to 90, wires' bend included. 1.5 mm to the shell, 1 mm to everything else. The narrowest point is the shell's bottom rim, so the length doesn't matter. `plugpath.rs`.
 
-| Length (z) | 12 thick (y) | 13 thick | 14 thick |
-| --- | --- | --- | --- |
-| 30 mm | 31 wide (x) | 29 | 25 |
-| 35 mm | 30 | 26 | 22 |
-| 45 mm | 18 | 18 | 18 |
-| 50 mm | 18 | 18 | 8 |
-| 55 mm | 18 | 6 | 2 |
+| Width (x), starting at x -8 | Thickest plug (y), starting at y 30.5 |
+| --- | --- |
+| 15 mm | 11.5 mm |
+| 18.85 mm (Micro-Fit 43020-1201, 9.65 thick) | 11.1 mm |
+| 21 mm | 10.8 mm |
 
 ## Heat
 
@@ -47,15 +45,25 @@ Check every layout, mini and pro, with fan, plugs and cables in place:
 | Shell | Result |
 | --- | --- |
 | Mini in #62 | Doesn't go in: fan against rear base posts and chin stop |
-| Mini on this branch | Goes in, 0.6 to 0.7 mm to spare with plug boxes of 45 x 16 x 12 mm. 0.4 to 0.5 mm with 18 mm wide boxes |
+| Mini on this branch | Goes in with 1.5 mm to spare |
 | Pro in #62 | Doesn't go in: a 60 x 60 x 25 fan behind the cooler hits the rear base posts by about 7 mm |
-| Pro on this branch | Goes in, 0.6 mm to spare from the numbers and 1.2 mm from the mesh, with the two limits below |
+| Pro on this branch | Goes in with 1.5 mm to spare, plugs attached |
 
 **The shells on this branch are trials and must not be printed.** They stay out of #62 until Cam answers on the base.
 
-- **Mini:** no rear base posts, no chin stop, front spine posts at x 19.5, rear corners of the opening at y 25.6 instead of 24.1. The one-piece base is a condition. It is then held at the back by the rear spine screws; the base file still shows its old rear posts.
-- **Pro:** rear base posts at (-70, 37) instead of (-74, 26), rear spine posts at y 48.5 instead of 46, rear edge of the opening 1.6 mm further back. The chin stop stays.
-- **Pro limits:** the brake space ends at y -39.5 instead of -45, because it has to pass the front spine post. The battery plug ends at y -40.5 instead of -41. The fan stands at x -91.5 to -66.5.
+**The opening, and so the outside, is the same as in #62 on both sizes.** What makes the room:
+
+- **The fan is fixed in the shell** and goes in first, alone. The rest slides up in front of it. Mini: x -63 to -53, z 67 to 117. Pro: x -92.5 to -67.5, z 82 to 142. That leaves 2 mm (mini) and 1.5 mm (pro) between fan and cooler, to be closed with a soft lip. How the fan is held isn't drawn yet, and its lead needs a plug.
+- **Mini:** plugs joined last. No rear base posts, no chin stop, front spine posts at x 19.5 instead of 16. The one-piece base is a condition, and it's then held at the back by the rear spine screws; the base file still shows its old rear posts. Battery legs at y 33.1 instead of 33.5.
+- **Pro:** rear spine posts at y 48.5 instead of 46. Chin stop, rear base posts and two-piece base stay. The brake space ends at y -39.5 instead of -45, because it has to pass the front spine post.
+
+## Drip lip
+
+- **Mini:** `../loon/skul-mini-fan-collar.loon`, a soft ring between the fan and the round grille, about 1.9 cm3. It widens from 24 mm radius at the fan to 26-29 mm at the wall, so nearly all the holes stay open.
+- Its floor slopes down to the grille at 30 degrees and meets the wall at z 64.0. The lowest holes reach down to z 62.4, so water runs out there.
+- It's drawn for grille version B. It goes in with the fan, so it isn't in the way of the rest.
+- **Pro:** all openings face down, so it needs no drip lip there, only a seal between intake and outlet.
+- The soft material needs its own flame rating.
 
 ## Shutdown
 

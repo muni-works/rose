@@ -1,0 +1,11 @@
+// Mini, everything seated, base off: how thick (y) can a plug of width w (x) be that is pushed straight up beside the yaw motor?
+// From the Loon numbers. 1.5 mm to the shell, 1 mm to motor, battery leg, spine ear and screw post. usage: plugpath w
+fn main(){let w:f64=std::env::args().nth(1).unwrap().parse().unwrap();let r=std::fs::read_to_string("/tmp/skul-cooling/head/desk/loon/skul-mini-rings.loon").unwrap();
+let r:Vec<(f64,Vec<f64>)>=r.split("\n  #[").skip(1).map(|s|(s.split_whitespace().next().unwrap().parse().unwrap(),s.split("#[").nth(1).unwrap().split(']').next().unwrap().split_whitespace().map(|v|v.parse().unwrap()).collect())).collect();
+let op=[-59.9,24.1,-24.7,44.7,-19.5,46.1,-14.5,46.1,-11.,45.5,16.1,36.6,30.2,17.5];
+// inner wall y at x: the lining, or the opening below z 60 if it is wider
+let wall=|x:f64,z:f64|{let k=(0..r.len()-1).find(|&k|r[k].0<=z&&r[k+1].0>z).unwrap();let f=(z-r[k].0)/(r[k+1].0-r[k].0);let p=|i:usize|{let i=i%96;let g=|q:usize|r[k].1[q]*(1.-f)+r[k+1].1[q]*f;(-14.+0.96*(g(2*i)+14.),0.955*g(2*i+1))};let mut b=0.0f64;for i in 0..96{let(a,c)=(p(i),p(i+1));if (a.0>x)!=(c.0>x){b=b.max(a.1+(x-a.0)/(c.0-a.0)*(c.1-a.1))}}if z<=60.{for i in 0..6{let(ax,ay,cx,cy)=(op[2*i],op[2*i+1],op[2*i+2],op[2*i+3]);if (ax>x)!=(cx>x){b=b.max(ay+(x-ax)/(cx-ax)*(cy-ay))}}}b};
+for top in [70.0f64,80.,90.,97.,110.]{let mut best=(0.0f64,0.0f64,0.0f64,0.0f64);let mut x0=-16.0f64;while x0<20.{let(mut lo,mut hi)=(0.0f64,99.0f64);let mut hz=0.;let mut z=33.05f64;while z<=top{let mut x=x0;while x<=x0+w+1e-9{
+  let c=|cx:f64,cy:f64,rr:f64|{let d=rr*rr-(x-cx).powi(2);if d>0.{cy+d.sqrt()}else{0.}};let up=|cx:f64,cy:f64,rr:f64|{let d=rr*rr-(x-cx).powi(2);if d>0.{cy-d.sqrt()}else{99.}};
+  if z<94.5{lo=lo.max(c(4.,0.,30.5))}if z>40.&&(x+19.9).abs()<11.8{hi=hi.min(up(-19.9,33.1,11.8))}if z>33.&&z<57.{hi=hi.min(up(19.5,31.,5.6))}if (z-106.1).abs()<11.8{let q=(x-0.1).hypot(z-106.1);if q<11.8{lo=lo.max(37.5)}}
+  let wl=wall(x,z)-1.5;if wl<hi{hi=wl;hz=z}x+=0.5}z+=1.}if hi-lo>best.0{best=(hi-lo,x0,lo,hz)}x0+=0.25}println!("width {w}, up to z {top}: {:.1} thick at x {:.1}..{:.1}, y {:.1}..{:.1}, wall tightest at z {:.0}",best.0,best.1,best.1+w,best.2,best.2+best.0,best.3)}}
