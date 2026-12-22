@@ -37,13 +37,13 @@ console.log()
 
 // Tilt torque: skul's 1.4 kg at (-10, 83), and our parts that tilt: 0.12 kg at 28 above the axis (yoke, bearing, screws, ball, wires; estimate)
 // Duty: 38 deg down to 20 back at any lean up to LEAN without limit (a deep squat rests at 20, rose), and at 45 deg for 30 s. Spring = k * tilt + preload, best for LEAN.
-const LEAN = 25, AIR = 45, g = 9.81e-3, M = [[1.4, -14, 83 - AZ], [.12, 0, 28]], q = f => M.reduce((s, [m, x, z]) => s + m * (x * Math.cos(f * rad) + z * Math.sin(f * rad)), 0) * g
+const LEAN = 25, AIR = 60, g = 9.81e-3, M = [[1.4, -14, 83 - AZ], [.12, 0, 28]], q = f => M.reduce((s, [m, x, z]) => s + m * (x * Math.cos(f * rad) + z * Math.sin(f * rad)), 0) * g
 const worst = (k, c, lean) => { let w = 0; for (let d = -20; d <= 38; d += 2) for (let l = -lean; l <= lean; l += 2.5) w = Math.max(w, Math.abs(q(d + l) - k * d * rad - c)); return w }
 let best = [9]; for (let k = 0; k < 1.6; k += .02) for (let c = -.3; c <= .1; c += .02) { const w = worst(k, c, LEAN); if (w < best[0]) best = [w, k, c] }
 const [, k, c] = best, row = (k, c) => [0, LEAN, 45].map(l => `${worst(k, c, l).toFixed(2)} at ${l} deg lean`).join(', ')
 console.log(`N·m needed, with spring (${k.toFixed(2)} N·m/rad, preload ${c.toFixed(2)}): ${row(k, c)}\nN·m needed, spring broken: ${row(0, 0)}`)
 
-// Heat, EL05 held still, AIR degC in the chest (assumption, nobody has a number). Manual 260713: 1.1 N·m is the stall rating, trip at 135 degC winding, 0.94 N·m/Arms. Its turning test used a
+// Heat, EL05 held still, AIR degC in the chest (nerv: use 60 until someone measures it). Manual 260713: 1.1 N·m is the stall rating, trip at 135 degC winding, 0.94 N·m/Arms. Its turning test used a
 // 70 x 70 mm plate in 25 degC air; the stall table names no plate and the arm's notes use 150 x 150, so both are tried. 2.72 ohm line to line (arm/V10.9.md).
 const P = t => 3 * (t / .94) ** 2 * 1.36, Rtot = 110 / (P(1.1) * (1 + .00393 * 110))
 const heat = (t, Ri, o) => { const f = .00393 * P(t) * (Ri + o); if (f >= 1) return 'no limit'; const w = 25 + (AIR - 25 + P(t) * (Ri + o)) / (1 - f); return w > 300 ? 'over 300' : `${w.toFixed(0)}/${(w - P(t) * (1 + .00393 * (w - 25)) * Ri).toFixed(0)}` }
@@ -58,5 +58,13 @@ for (const fr of [.13, 1.2]) for (const [n, b] of [['windings shorted', B], ['wi
 // Finger in the closing gap: the motor may push NET N·m more than ring and load need. Steady, and peak when the head arrives at 20 or 30 deg/s
 const peak = (net, w, s) => { const F = net / arm; return F + Math.sqrt(F * F + I * (w * rad) ** 2 * s) }, lost = k * 38 * rad + c
 for (const [n, net] of [['0.4 allowed', .4], ['0.4 allowed, spring broken and not noticed yet', .4 + lost]]) console.log(`chin push, ${n}: steady ${(net / arm).toFixed(0)} N, ` + [20, 30].map(w => `at ${w} deg/s ${peak(net, w, 39e3).toFixed(0)}-${peak(net, w, 150e3).toFixed(0)}`).join(', '))
-// Moving against a 1.4 N·m ring heats the motor: share of the time it may move for 100 degC winding
-for (const plate of [2.2, 10]) console.log('may move, plate ' + plate + ', 15 K/W: ' + [['upright', 1.43], ['25 deg lean', 1.4 + worst(k, c, 25)], ['spring broken, 45', 1.4 + worst(0, 0, 45)]].map(([n, t]) => `${n} ${(100 * (100 - AIR) / (Rtot - plate + 15) / (P(t) * 1.295)).toFixed(0)} %`).join(', '))
+// Moving against the ring heats the motor: share of the time it may move for 100 degC winding, 9 and 15 K/W to the outside, small and large test plate
+for (const r of [0, .6, .9, 1.4]) console.log(`ring ${r}: may move ` + [['upright', 0], ['25 deg lean', worst(k, c, 25)]].map(([n, t]) => n + ' ' + [9, 15].map(o => [2.2, 10].map(p => Math.min(100, 100 * (100 - AIR) / (Rtot - p + o) / (P(r + t) * 1.295)).toFixed(0)).join('-') + ` % (${o} K/W)`).join(', ')).join('; '))
+
+// Rings compared, power off. TOTAL friction at the weak end: ring -15 %, plus 0.13 in the motor. Where the head stays, and the worst drop from any other tilt
+const S = { 'spring ok': [k, c], 'spring broken': [0, 0] }, net = (d, l, [kk, cc]) => q(d + l) - kk * d * rad - cc
+const drop = (d, l, sp, fr) => { let w = 0; while (d < 38) { const m = net(d, l, sp); if (!w && m <= fr) return 0; w += (m - fr) / I * 1e-4; if (w < 0) return 0; d += w / rad * 1e-4 } return w }
+for (const r of [.6, .9, 1.4]) for (const [n, sp] of Object.entries(S)) { const fr = r * .85 + .13; console.log(`ring ${r} (${fr.toFixed(2)} in all), ${n}: ` + [0, 25, 30, 45].map(l => {
+  const stay = [], v = []; for (let d = -20; d < 38; d++) { const w = drop(d, l, sp, fr); if (w) v.push(w); else stay.push(d) }
+  const e = I * Math.max(0, ...v) ** 2 / 2; return `lean ${l}: ` + (v.length ? `stays from ${stay[0]} to ${stay.at(-1)}, else up to ${Math.sqrt(2 * e * 39e3).toFixed(0)}-${Math.sqrt(2 * e * 150e3).toFixed(0)} N, then ${Math.max(0, (net(38, l, sp) - fr) / arm).toFixed(0)}` : 'stays') }).join(' | ')) }
+console.log('spring share by tilt: ' + [10, 15, 20, 25, 30, 38].map(d => `${d} deg ${(k * d * rad + c).toFixed(2)}`).join(', '))

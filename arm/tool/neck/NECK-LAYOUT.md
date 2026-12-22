@@ -208,7 +208,7 @@ A hoist needs its own point on the torso. rose has been asked where.
 **The mini needs a different neck.** Its battery sits where the tilt motor would go. Options and recommendation: [MINI-TILT.md](MINI-TILT.md).
 
 **Mini, neck wires (`neck_mini_wires.mjs`):** the plug stands upright beside the yaw motor, and the wires go under the motor and out through the neck hole.
-- **That stretch fits, with skul's bevel.** Nothing there moves against the wires, because it all turns with the head. nogn needs 12 wires: 4 power, 20 AWG, and 8 signal, 24 AWG. As a flat bundle of 12.6 x 3.15 mm they have 0.8 mm of room all round with the 1.5 mm bevel, which skul has drawn. **Without it, less than 0.4 mm, so the bevel is required.**
+- **That stretch fits, with skul's bevel.** Nothing there moves against the wires, because it all turns with the head. nogn needs 12 wires: 4 power, 20 AWG, and 8 signal, 24 AWG. As a flat bundle of 12.6 x 3.15 mm they run 0.5 mm further in than first drawn (skul's request). With skul's 1.5 mm bevel that leaves at least 0.6 mm to the motor and 1.2 to the base, **and 0.8 to the base when 50 N push it up by 0.7 mm.** skul adds a guide on the spine that holds them there.
 - **Wire:** the Micro-Fit contact takes insulation up to 1.85 mm (43030-0001, from an old seller's sheet). Alpha 5856 (20 AWG, 19 strands, PTFE) is 1.47 mm and fits. **Whether it survives the turning below the base is untested.**
 - **Below the base** they have to wrap the post by about 213° like a clock spring to follow the turning, about 70 mm of wire, bent to r 15 at the tightest. That needs a post of r 12 and nothing else in that ring. Calculated, not drawn.
 - **Past the tilt motor: depends on Cam's choice** in MINI-TILT.md.
@@ -256,7 +256,7 @@ The head has never been weighed. skul estimates 2.15 kg with cooling and asks fo
 | head plate, lugs | 1.65 mm, out to r 28.1 | 3.0 mm, out to r 27.3 |
 | head plate, disc | r 24, 5 mm thick | r 23.3, 10 mm thick |
 | head plate, rim that carries the bearing housing | about 1 mm thick | 2.8 mm. By hand formula the old one would have seen about 940 MPa in the second step |
-| leaf springs | up to 4 mm wide, 0.6 mm relief | up to 3.4 mm wide, 0.35 mm relief. Not drawn; their force has to be worked out again |
+| leaf springs | up to 4 mm wide, 0.6 mm relief | up to 3.4 mm wide, 0.35 mm relief. Chosen, see below. Not drawn |
 | chuk seat, rose's flange and torc mini | torso z 506 | **5 mm lower, z 501** (CHUK_DEPTH 35). rose agrees from the drawing. Nothing of ours may go below z 471 outside r 38 |
 | neck wires in the torso | - | 5 mm shorter |
 
@@ -266,7 +266,12 @@ The head has never been weighed. skul estimates 2.15 kg with cooling and asks fo
 - On an arm chuk it doesn't even go down: its raised 48 V pad stands on the flat face.
 - **So the neck and the arm now have different chuks.** The arm's chuk and the Round 1 base aren't changed. They have the same thin claws, and nobody has run this check on them. It comes after the pad board; one design for both would be better. If they stay different, mark both halves NECK or ARM.
 - The screws are fine: an M3 holds more than 2,000 N. rose's tabs can take them. **One of the four, at 22°, runs into the latch button's bore,** so that tab has to be about 16 mm wide or the button has to move.
-- **The leaf springs would be ruined by a knock.** Seated they see about 1,230 MPa. The claws let them bend twice as far, to about 2,500, and the steel yields near 1,500. Fix: make the relief under them 0.35 mm deep instead of 0.6. The relief is drawn, the springs aren't.
+- **Leaf springs, chosen (`node neck_leaf.mjs`):** three strips of 17-7PH, 0.6 thick, 3.0 wide, curved like the claw (r 24.2 to 27.2), bent up 0.6 mm in the middle, ends on the claw.
+  - Together they press the seat with **163 N; 124 to 283 N** if the 0.75 mm gap is 0.1 mm bigger or smaller. Turning the chuk takes about 1 N·m, 1.8 at most.
+  - 1,079 MPa when pressed flat, and a knock can't bend them further because the lug then sits on them solid. The steel yields near 1,500.
+  - The seat starts to open on one side at about 3.8 N·m (2.9 at worst), then rocks 0.15 mm (0.25) and is solid again.
+  - Hand formulas. Still open: something that keeps the strips from sliding along when the chuk turns, and a force test.
+- **The old leaf springs would have been ruined by a knock.** Seated they see about 1,230 MPa. The claws let them bend twice as far, to about 2,500, and the steel yields near 1,500. Fix: make the relief under them 0.35 mm deep instead of 0.6. That relief is drawn; the new springs don't need it.
 - The bending loads in the first table are still hand formulas.
 - Robot topples and lands on its head: not survivable, about 2.6 kN from the head alone.
 

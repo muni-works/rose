@@ -30,7 +30,12 @@ Nothing here has been done. Nothing is ordered.
 | **Catch spring, regular check** | every 3 months and after any knock, power off, body upright: push the head down and let go | it rises to about 16° by itself. If not, replace the spring |
 | Tilt motor heat | hold 1.5 N·m for an hour in the real bracket, warm room | stays below its limits, head doesn't sag |
 | **Mini: EL05 cutting out** | let it trip or cut its power while it holds 0.5 N·m, time the fall | shows whether the driver brakes or lets go |
-| **Mini: friction ring** | torque new and after 2 million nods of 30°, warm and cold | 1.2 to 1.6 N·m the whole time |
+| **Mini: friction ring, 0.9 N·m** | torque new and after 2 million nods of 30°, warm and cold | 0.77 to 1.03 N·m the whole time |
+| **Mini: how smooth is it?** | rings of 0.6, 0.9 and 1.4 N·m, slow glances of 1 to 3° on video | choose the strongest one that looks natural |
+| **Mini: broken spring** | take the spring out, nod from 10 to 38° down at 30° a second | noticed before 25° down |
+| **Mini: motor reading against winding** | hold 0.9 N·m from cold, winding temperature from its resistance | shows how far the reading lags, sets the 100 °C limit |
+| **Chuk leaf springs** | press the lugs down on a scale to a 0.65, 0.75 and 0.85 mm gap, 1,000 locks | 283, 163, 124 N, within 20 %; no lasting bend |
+| **Chuk seat heat** | 5 W through a locked chuk, temperature on both sides | 2 K/W or less |
 | Break wire | break the pins with the power off, stand the head back up, power on | SEAT stays open, robot won't enable |
 | Broken neck | break the pins, then try to enable | robot reports it and refuses until the pins are replaced |
 | Damping before the power cut | same load, Kp 0, speed 0, Kd 5 for 1.0 s, then cut | expected about 0.2 rad/s while powered |

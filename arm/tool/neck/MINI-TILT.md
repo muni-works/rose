@@ -13,7 +13,7 @@
 An RS00 lying across doesn't fit in today's 60 mm neck, and the pro's place for it, in the head, is taken by the mini's battery.
 
 ## Recommendation: B, an EL05 inside a 74 mm neck
-It uses a motor and bus we already have and leaves the head's insides alone. **It needs a balance spring, a strong friction ring and a metal path for the heat.** With chest option 2 and the brake split left and right of the neck, the robot gets no taller (rose). nerv hasn't confirmed the split. Fallback: 22 mm taller.
+It uses a motor and bus we already have and leaves the head's insides alone. **It needs a balance spring, a friction ring and a metal path for the heat.** Height: **no taller if the brake electronics fit in the 17 mm under our plate, otherwise about 22 mm taller** (rose). nerv expects one flat board of about 80 x 70 x 14 mm that fits there, but it isn't designed yet.
 
 | | A. small servo | **B. EL05 in the neck** | C. RS00 in the neck | D. EL05 in the chest, pushrod | E. the pro's neck |
 |---|---|---|---|---|---|
@@ -24,7 +24,7 @@ It uses a motor and bus we already have and leaves the head's insides alone. **I
 | Motor steady / peak, N·m | 0.82 (ROBOTIS's own estimate, 20 % of stall) / 4.1 stall at 12 V | 1.1 / 6 | 3.6 / 14 | 1.1 / 6 | 3.6 / 14 |
 | Looks down by about | 40° | 38° | 33° | 42° | not worked out |
 | Moves in the head | nothing | nothing, the hole stays at r 31.5 | hole past r 39.5, breaks through the chin | nothing | battery and both plugs |
-| Moves in the chest | brake split | brake split | brake split, about 10 mm deeper than B | motor sits in the brake's space | reaches 70 mm down, into the brake's space |
+| Moves in the chest | less room for the brake | less room for the brake | less room for the brake, about 10 mm deeper than B | motor sits in the brake's space | reaches 70 mm down, into the brake's space |
 | Tilt motor mass | 82 g | 242 g | 310 g | 242 g + about 80 g of rods | 310 g |
 | Tilt motor price | $333.39 | $81.99 | $151.99 | $81.99 + rods | $151.99 |
 | Also needs | 12 V supply, RS-485 or TTL bus | balance spring | | balance spring; rod joints wear and get play | new battery and plug layout |
@@ -41,7 +41,7 @@ It uses a motor and bus we already have and leaves the head's insides alone. **I
 - 0.7 mm between the motor's corners and the ball: tight.
 - The 12 wires coil round a post of r 12 between the two motors. skul has r 31.5 free up to z 40 and plans r 29.5 from there to 42.4. The coil is 8.5 mm high and gets 8.9, **which is why the axis sits at z 2.5.** The hub's flange is 3.5 mm thick with six sunk M3 on the turn motor's screw circle; its strength isn't checked.
 
-**The chest's front edge matters.** If option 2 moves the whole front out by 25 mm, the flat ledge reaches under the chin and only 32° down keeps 5 mm. For 38° the chest has to slope away in front of the neck as it does today. Asked rose.
+**The chest's front edge matters.** If the whole front moved out by 25 mm, only 32° down would keep 5 mm. **rose keeps today's slope in front of the neck,** starting 42 mm from its axis, and puts the extra depth lower down. rose checks the 38° when drawing it.
 
 **Load.** skul's 1.4 kg (their high end) at (-10, 0, 83), plus 0.12 kg of our parts that tilt (estimate). The chuk doesn't tilt in B.
 
@@ -55,49 +55,80 @@ It uses a motor and bus we already have and leaves the head's insides alone. **I
 
 rose asked for 25°, because a deep squat rests at 20. The spring is 1.08 N·m/rad with a small preload.
 
-**Falling head: a friction ring of 1.4 N·m.** It's more than the head's worst load, 1.11 N·m, so the head stays where it is when the motor cuts out: at any lean up to 45°, with a broken spring, whatever the driver does.
+## What holds the head when the power goes?
+**Recommended: a friction ring of 0.9 N·m.** With a good spring the head stays where it is at every tilt and at any lean up to 45°, with no rule for the software to follow. It may move more than twice as much as with the 1.4 ring. **It doesn't meet the 39 N target in one case:** spring already broken and power lost while the body leans about 30° or more.
 
-| | works for the target of 39 N? | cost |
-|---|---|---|
-| Keep fingers out of the gap | no. Bellows don't fold to 5 mm. A ball wide enough to fill the gap makes the neck about 100 mm wide | the look |
-| Damper | only if it holds the head to about 29° a second. Then the motor has to push against it in every nod. No room found | about 1.1 N·m at 1 rad/s |
-| **Stronger friction ring** | **yes, the head doesn't fall at all** | 1.4 N·m on top when moving, see below |
+| | ring 1.4 | **ring 0.9** | ring 0.6 + lean rule | power-off brake |
+|---|---|---|---|---|
+| Power lost, spring good | stays | **stays** | stays up to 35° lean; at 45° only if the head looks 33° down or more, else 107 to 209 N | stays |
+| Power lost, spring broken, upright | stays | **stays** | stays | stays |
+| same, 25° lean | stays | **falls only from 36° down: 7 to 14 N** | falls from 19° down: 64 to 125 N | stays |
+| same, 30° lean | stays | **falls from 31° down: 22 to 42 N** | falls from 14° down: 79 to 155 N | stays |
+| same, 45° lean | stays | **falls from 16° down: 60 to 119 N, then 5 N** | falls unless the head is up: 121 to 237 N, then 12 N | stays |
+| May be moving, upright | 13 to 27 % | **31 to 65 %** | 70 to 100 % | always |
+| May be moving, 25° lean | 7 to 15 % | **13 to 27 %** | 21 to 44 % | always |
+| Largest torque from the motor | about 3.2 N·m | **about 2.7** | about 2.3 | about 1.6 |
+| Fits? | just, not drawn | **just, not drawn** | just, not drawn | **no** |
 
-- **Allowed range: 1.2 to 1.6 N·m.** Below 1.2 it needs replacing.
-- **What it takes from the motor:** up to 2.7 N·m for a moment, of 6 peak. Holding still costs nothing extra. But moving heats the motor: the head may be in motion about 10 to 14 % of the time at 25° lean, 17 to 24 % upright, on average. That's a real limit for lively head movement.
-- **Wear (estimate):** two linings of 10 to 15 mm radius pressed with about 375 N. With 2,000 nods of 30° a day for 5 years they slide about 24 km and lose 0.01 to 0.2 mm, depending on the lining. A wave spring has to take that up. **Needs a life test.**
+Forces are first touch at the chin, worst starting tilt, driver letting go completely. Rings are counted 15 % weak, plus 0.13 N·m in the motor. "May be moving" is the share of the time that keeps the winding at 100 °C with 60 °C air; the range covers the heat path (9 to 15 K/W) and the motor's inner resistance.
+
+**How the head would move**
+- **Ring 1.4:** stiff, and in short bursts. The motor has to build up 1.5 N·m before anything happens, then the head jumps a little. Small, slow glances look jerky. It can't follow a person for long.
+- **Ring 0.9:** nods and looks around normally in conversation, with rests in between. The very smallest movements may still show a small jerk. How much, only a test can show.
+- **Ring 0.6 + rule:** the freest of the rings. But the head has to look down before the body leans past 35°, and at 45° it can only look at the floor. If the body tips by itself, for example while losing power, the rule can't help and the head falls even with a good spring.
+- **Brake:** smooth and free, no drag. It clicks when it locks.
+
+**Why not the brake**
+- Best match found: Miki Pulley BXR-040-10LE, 56 mm across, 14.5 mm thick, 160 g, 1.32 N·m ([Miki Pulley](https://www.mikipulley-us.com/electromagnetic-brakes-e.m./spring-actuated-brakes/bxr-le-model-brake/bxr-le-set-screw-style-hub/bxr-040-10le-132-c), read from a search result, not the data sheet). That's 19 % above the head's worst load. No price found. For scale, Teknic's 57 mm brakes start at $214 to 245 ([Teknic](https://teknic.com/products/spring-applied-power-off-brakes/NEMA-23-brake/)).
+- **It doesn't fit.** Next to the motor on the tilt axis the ball grows from r 34 to about 43, so the neck gets about 17 mm wider. The ball then sticks 33 mm out at the head, where skul's hole is 31.5.
+- **Heat:** 16.5 W to release, then about 1.4 W the whole time, and it needs its own controller. The motor makes 1.1 W at 25° lean, so the heat in the neck more than doubles: about 13 to 21 °C hotter.
+- A smaller brake with a gear, such as Warner FSB003 (0.34 N·m, about 85 g), draws about 4.4 W the whole time ([Warner](https://warnerelectricparts.com/warner-electric-1702-2221-fsb003-spring-applied-brake-24-vdc-3-16-bore/)). That's 40 to 65 °C hotter, and there are only 14 mm of height for it under the motor.
+- A pin that locks into teeth would fit better, but it lets the head drop to the next tooth. Not worked out.
+
+**The 0.9 ring's weak case, and what limits it**
+- It takes a broken spring and a power loss at the same time. A hard knock could cause both.
+- With a good spring check the body may lean past 25°. After a failed check it may not, and the head stays above 15° down. **There even 45° of lean holds.**
+- A broken spring only shows while the head moves, and only away from about 10° down: 0.10 N·m at 15°, 0.29 at 25°, 0.54 at 38°. **So a head standing still at 45° lean hides it.** Before the body leans past 25°, the head has to nod once to 25° or more.
+
+**Ring data**
+- **Allowed range: 0.77 to 1.03 N·m.** Below that a good spring no longer holds the head at 45° lean.
+- **Wear (estimate):** two linings of 10 to 15 mm radius, pressed with about 240 N. 2,000 nods of 30° a day for 5 years make about 24 km. For the 1.4 ring that was 0.01 to 0.2 mm, here about a third less. A wave spring takes that up. **Needs a life test.**
 - **Room:** it only just fits beside the bearing, with a 2 mm steel arm instead of 3.5 mm. **Not drawn, so not proven.**
-- **It makes small movements jerky.** The motion software has to handle that.
+- Bellows or a wider ball don't keep fingers out of the gap, and a damper strong enough has no room.
 
 **Spring and ring check at every start.** The head nods slowly down and up with the body upright. Half the sum of the two torques is the load, half the difference is the friction. So the ring doesn't fool the spring check, and the same nod finds a worn ring.
 
 **Fingers under power.** The gap runs from 22 to 5 mm. A tilt limit that never closes below 25 mm isn't possible.
 - The motor may push 0.4 N·m more than ring and load need, and closes at 30° a second at most. **Then a finger gets 10 N steady and 25 to 35 N at the first touch.**
-- This limit depends on tilt and lean, so nerv has to calculate it all the time. nerv hasn't agreed yet.
-- **What remains:** a spring that breaks during use and hasn't been noticed: 23 N steady, 50 to 56 N at first touch, or 48 to 51 at 20° a second. After it's noticed, the limit is lowered and it's back at 25 to 35 N.
+- This limit depends on tilt and lean. **nerv can do it:** new value every 10 ms, about 20 ms to react, no closing torque if the tilt or motion sensor is missing. Not written yet.
+- **Torque for nerv's trips:** ring at most 1.03, motor 0.13, load 0.87 (1.11 with a broken spring), plus 0.4: **2.4 N·m, 2.7 with a broken spring.** That's under nerv's 3.0 limit but over the 2.0 trip.
+- **The force is only as good as the friction figure.** A ring that lost 0.1 N·m since the last check adds 2.5 N steady. A soft chin edge barely lowers the first touch (22 instead of 25 to 35 N) and nothing after that.
+- **What remains:** a spring that breaks during use and hasn't been noticed: 23 N steady, 50 to 56 N at first touch, or 48 to 51 at 20° a second. **It's noticed within the same nod:** at 30° a second the missing torque passes 0.2 N·m at 20° down and 0.29 at 25°, when the gap is still over 8 mm. The motor then stops, about 20 ms later. That makes at most about half a second from 10° down. After that the limit is lowered and it's back at 25 to 35 N. 0.2 N·m as the threshold is a guess until the ring has been measured.
 
-**Heat,** with 45 °C in the chest (the coordinator's figure; rose suggested 50 °C, nobody has calculated it). Rough estimate. The motor cuts out at 135 °C winding, our limit for steady use is 100.
+**Heat,** with 60 °C in the chest. nerv asks for that until someone measures it; before, this page used 45. Rough estimate. The motor cuts out at 135 °C winding, our limit for steady use is 100.
 
-| metal path of 15 K/W | winding | motor case |
+| metal path of 15 K/W, motor holding by itself | winding | motor case |
 |---|---|---|
-| 25° lean, 0.49 N·m | 69 to 81 °C | 65 °C |
-| then 45° lean for 30 s | 82 to 121 °C | about 65 °C |
-| spring broken, upright, 0.57 N·m | 79 to 96 °C | 74 °C |
-| spring broken, plastic neck only | 96 to 115 °C, **too hot** | 92 °C |
+| 25° lean, 0.49 N·m | 86 to 98 °C | 81 °C |
+| then 45° lean for 30 s | 99 to **140 °C, over the cut-out** | about 82 °C |
+| spring broken, upright, 0.57 N·m | 96 to **114 °C, too hot** | 90 °C |
 
-- **B still passes with the metal path.** The friction ring can take over the holding, so these are the cautious figures.
-- **Path:** motor, bracket, head plate, chuk seat, rose's 10 mm milled plate, both side rails. About 16 K/W by my estimate, 9 together with the neck's own surface.
+- **So the motor mustn't hold the head at 45° by itself. The ring does it:** when the head stands still, the motor lets go, watches the tilt angle and catches the head if it creeps. Then holding makes no heat at any lean, and only moving does. This works with the 0.9 and 1.4 rings at every tilt, with 0.6 only at the tilts in the table above.
+- **At 45° lean** the software counts down 30 s. It ends early and stops moving the head if the motor reads 100 °C, and it doesn't start above 85 °C. With the 0.9 ring "balanced position" just means standing still. How far the motor's reading lags behind the winding isn't known: bench test.
+- **nerv's brake board under our plate** would heat the neck by up to about 7 °C per watt. Fine up to 1 W all the time. It also has to leave the wire hole in the plate free, with a way out for the neck wires.
+- **B passes at 60 °C only with the ring holding.** That's a new condition.
+- **Path:** motor, bracket, head plate, chuk seat, rose's 10 mm milled plate, both side rails. About 15 K/W by my estimate, 9 together with the neck's own surface.
 
 | joint | screws | assumed | K/W |
 |---|---|---|---|
 | motor to bracket | 4 M3 | 240 mm² pressed together, dry | 2.1 |
 | bracket to head plate | 4 M3 | same | 2.1 |
-| **chuk seat** | none, springs only | 100 N on 400 mm², **force not known yet** | 2.5 |
+| **chuk seat** | none, three leaf springs | **163 N, 124 to 283 with tolerances** | 1.5, at worst 2.0 |
 | chuk to plate | 4 M3 | 240 mm² | 2.1 |
 | plate to rails | 2 M4 on each side | 400 mm² | 1.3 |
 | metal in between, rails to air | | | 5.8 |
 
-- Screws at about 1,000 N each (M3). Contact value 2,000 W/m²K dry, 1,000 at the chuk seat, both cautious guesses. Heat paste on the fixed joints would help.
+- Screws at about 1,000 N each (M3). Contact value 2,000 W/m²K dry, a cautious guess. At the chuk seat heat flow goes up with force; still based on a guess (2.5 K/W at 100 N), so measure it. Leaf springs: `NECK-LAYOUT.md`. Heat paste on the fixed joints would help.
 - **Plastic touching the motor or its mount: ASA.** PolyLite ASA softens at 105 °C (Vicat, [Polymaker](https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf)), so 90 °C is allowed. PETG and PLA aren't.
 - **1.1 N·m** is the manual's stall rating (EL05 manual 260713). It doesn't say which plate it was measured on, so each range covers a 70 x 70 and a 150 x 150 mm plate.
 
