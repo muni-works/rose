@@ -23,5 +23,5 @@ fn main(){let mu=1.9e-5;let ka=0.027;let h=4.0f64;let l=40.0f64;let area=2.*57.*
  // 5.3 K per W of cell heat, from 1.7 W at 47 W new (hart) and this program's 0.2286*30*(47/41)^2 = 9.0 K
  let g=F{name:"",vmax:6.513e-3,pmax:37.4};let v=flow(&g,1067e-6,1280e-6,du*1e-6,6.*(1067.0f64/900.).powi(2))*0.75;
  for (l,mt) in [(41.0f64,motor),(36.,motor),(30.,motor*0.8),(25.,motor*0.6)]{for (cn,ro,ch) in [("new",30.0f64,0.4f64),("aged",45.,0.5)]{let i=4.3*l/47.;let cell=|q:f64,h:f64|5.*q/33.*vref/v+h+mt;let q=l-8.;let kr=0.2286*ro/(41.0f64/47.*4.3).powi(2);
-  let c=[("battery only",cell(q,kr*i*i)),("USB-C, charger on",cell(q+2.5,kr*(i-2.).powi(2))),("neck, charging",cell(q+2.5,5.3*ch)),("neck, charging paused",cell(q,0.))];print!("{l} W {cn}: ");for (n,d) in c{print!("{n} +{d:.1} (24: {:.1}, 30: {:.1}, 35: {:.1}) | ",24.+d,30.+d,35.+d)}println!("cells give {:.1} A with USB-C on",i-2.)}}
+  let c=[("battery only",cell(q,kr*i*i)),("USB-C 20 V",cell(q+2.9,kr*(((l-32.)/10.9).max(0.)).powi(2)+if l<32.{5.3*ch*((32.-l)/10.9/2.).min(1.).powi(2)}else{0.})),("neck, charging",cell(q+3.3,5.3*ch)),("neck, charging paused",cell(q,0.))];print!("{l} W {cn}: ");for (n,d) in c{print!("{n} +{d:.1} (24: {:.1}, 30: {:.1}, 35: {:.1}) | ",24.+d,30.+d,35.+d)}println!("USB-C: cells {:+.1} A",(32.-l)/10.9)}}
 }

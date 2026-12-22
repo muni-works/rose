@@ -74,16 +74,18 @@ hart's numbers: 45 C is hart's own margin, the maker's sheet allows 0 to 60 C am
 
 Hottest cell, aged battery, 25% less air, 900 mm2 of foam. "Paused" on the neck needs nogn's 12.0 V rail to carry the head, open for a nearly full pack.
 
-| Room | Load | Battery only | USB-C, charger on | Neck, charging | Neck, charging paused |
+| Room | Load | Battery only | USB-C at 20 V | Neck, charging | Neck, charging paused |
 | --- | --- | --- | --- | --- | --- |
-| 24 C | 41 W | 46.6 | 39.2 | 39.6 | 36.3 |
-| 30 C | 41 W | 52.6 | 45.2 | 45.6 | 42.3 |
-| 30 C | 36 W | 49.1 | 43.0 | 44.4 | 41.2 |
-| 30 C | 25 W | 40.6 | 37.4 | 40.0 | 36.8 |
-| 35 C | 41 W | 57.6 | 50.2 | 50.6 | 47.3 |
-| 35 C | 25 W | 45.6 | 42.4 | 45.0 | 41.8 |
+| 24 C | 41 W | 46.6 | 37.5 | 39.8 | 36.3 |
+| 30 C | 41 W | 52.6 | 43.5 | 45.8 | 42.3 |
+| 30 C | 36 W | 49.1 | 42.0 | 44.6 | 41.2 |
+| 30 C | 25 W | 40.6 | 37.7 | 40.2 | 36.8 |
+| 35 C | 41 W | 57.6 | 48.5 | 50.8 | 47.3 |
+| 35 C | 25 W | 45.6 | 42.7 | 45.2 | 41.8 |
 
-- **The USB-C column is outdated.** It assumes 2 A. nogn: the pack takes at most 1.8 A, which leaves about 32 W for head and cells at 20 V and 23 W at 15 V. Whether 15 V stays allowed is being decided, then it gets redone. Already clear: 36 W drains the battery even at 20 V.
+- **USB-C only charges below about 32 W** for the whole head (20 V, 1.8 A, 92 % assumed for hart's charger). At 41 W the cells give 0.8 A, at 36 W 0.4 A. At 30 W they get 0.2 A, at 25 W 0.6 A.
+- The neck columns include up to 0.8 W from nogn's new diode. The 12 V rail stays at 12.0 V, so the pack helps until it's down to about that.
+- **Fan stopped, 41 W, 30 C room, rough guess** (`fanstop.rs`): after 60 s the air at the board is at 56 to 65 C, the module's outside at 85 to 94, the cells 1.4 to 1.9 C warmer. nogn's cut from missing fan pulses comes after 40 to 50 s.
 - **Trap at 30 C on USB-C:** once charging pauses at 45, the head runs on the cells alone, and even at 25 W they only cool to 40.6, not to 40. Charging never starts again and the battery runs down with the cable in. That is why USB-C has its own step at 44.
 
 Working cell for the mini: Molicel P28A, 30 mOhm new and 45 mOhm aged. The aged figure is a guess, and no cell has been measured. `p28.rs`.
@@ -196,6 +198,23 @@ Module side of the board, checked with everything else in place by the numbers:
 - No opening in the shell is needed for the intake. From below the base shows slots instead of round holes.
 - The rear screws are shared with the spine: base post, spine ear, shell post.
 - The pro isn't covered: there the load goes through metal feet, see `LIFT.md`.
+
+### Two halves
+
+The one-piece base can't come off over gryp's ball (r 35, hole r 31.5), so it gets split front to back at y 0. Agreed with the coordinator if it stays stiff enough. Cam sees a picture of the seam first. Not drawn yet, calculated.
+
+- **Coming off** (`halfout.rs`, exported shell and base, straight moves, 0.5 mm of air): a half is free after a drop of 13.6 mm, at 13.0 the front screw posts still catch. With front posts 2 mm shorter it's free at 12.0. gryp's drop is 15.2 mm, 13.6 at worst. So: posts 2 mm shorter, the shell's bosses 2 mm longer, hole stays r 31.5. The bosses aren't changed yet.
+- **Give under 50 N** (`basefem.rs`, shape from an export with open edges, so provisional):
+
+| Where | One piece | Halves, loose seam |
+| --- | --- | --- |
+| Under the neck wires | 0.32 mm, 12 MPa | 0.33 mm, 13 MPa |
+| Middle of the rear edge | 0.44 mm, 14 MPa | **1.57 mm, 32 MPa, 20 across the layers** |
+| Front, beside the chin | 0.35 mm, 15 MPa | 0.70 mm, 19 MPa |
+
+- The rear is too soft with a loose seam. Tongue and groove along the rear seam and each half on one screw are being calculated.
+- The neck wires cross the hole's edge about 30 mm away from the seam.
+- gryp's coil needs a clamp on the spine, not on the base: an arm down from the spine's lower ring, at most to r 31. Not drawn.
 
 ## Opening the mini, with the rear screws shared
 
