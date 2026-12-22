@@ -71,11 +71,41 @@ For the controller, when the current has to come down or the arm is jammed (coor
 **The pose** is the arm hanging straight, 10° outward from vertical, because rose's mini shoulder is drawn tilted down by 10°. It takes about 0.6 N·m at each J2 motor and 0.5 at J4.
 - **Clearance:** about 40 mm to rose's drawn body with the legs straight down, using a 100 to 110 mm thick round envelope for the arm and gripper. That model's chest is about to change, so check it again.
 - **Legs:** a leg rolled 15° outward still clears by about 22 mm. **At about 20° it touches.** Limit the hip roll, or move the arm further out.
-- **In rose's deep squat** (hips 101°, knees 124°, trunk leaning 20° forward, shoulder about 540 mm up) **use J2 = −45° instead, before the squat starts.** At −20° the arm clears the leg by about 57 mm, but the empty gripper ends only about 43 mm above the floor, and an object sticking out 50 mm touches it. At −45° it's about 108 mm empty and 69 mm with that object, and the leg is about 160 mm away. Each J2 motor then needs about 2 N·m, within its holding limit.
-- **If the arm loses power in the squat,** it can swing down to about 24 mm above the floor empty, and an object can hit it.
+- **In rose's deep squat** (hips 101°, knees 124°, trunk leaning 20° forward, shoulder about 540 mm up) **use J2 = −45° instead, before a planned squat starts.** For a sit that starts at once, see below. At −20° the arm clears the leg by about 57 mm, but the empty gripper ends only about 43 mm above the floor, and an object sticking out 50 mm touches it. At −45° it's about 108 mm empty and 69 mm with that object, and the leg is about 160 mm away. Each J2 motor then needs about 2 N·m, within its holding limit.
+- **If the arm loses power in the squat, it may touch the floor.** The calculated gap is only about 24 mm with an empty gripper, and a held object can hit. Nothing may rely on that gap.
 - **If the new shoulder isn't tilted,** the same angles put the arm 20° out. It still clears by about 44 mm, and each J2 motor needs about 1.1 N·m.
 - **Don't use J2 = 0°.** With the tilted shoulder it swings the hand into the hip.
 - **The way there isn't checked.** Move J2 outward first, then lower J1, then straighten J3 and J4. An arm bent across the chest can still hit the body.
+
+## When the robot sits down at once
+**The rule (coordinator, 2026-12-22):**
+1. J2 starts moving outward, to −45°, together with the legs. Both arms, also when the robot sits without its head.
+2. The legs never wait for the arm.
+3. If the arm can't move, the robot sits anyway. The arm may then hit the floor or a thigh.
+
+**Proposed addition: straighten the elbow (J4 to 0°) in the same move.** Leave J1 and J3 where they are. With J2 alone, a bent forearm gets caught by the rising thigh more often.
+
+**Calculated, not measured.** Rose's 1.8 s sit path and current mini body, 780 arm poses: J1 −20 to 90°, J2 −40 to +10°, elbow straight or bent 30, 60 or 90° in four directions. 160 were left out because the arm is already within 10 mm of the body while standing. Of the other 620:
+
+| what the arm does | within 10 mm or touching, empty | same, with an object sticking out 50 mm |
+|---|---:|---:|
+| never moves | 73 | 117 |
+| J2 only, in 1 s, starting 0.5 s late | 36 | 44 |
+| J2 and J4, in 1 s, starting 0.5 s late | 15 | 23 |
+| J2 and J4, in 1 s, starting with the legs | 4 | 7 |
+| **J2 and J4, in 0.6 s, starting with the legs** | **0** | **1** |
+
+- **Elbow bent straight forward or outward:** always cleared, if the arm moves.
+- **Torque, rough estimate with 0.35 kg:** 1 s needs up to 3.8 N·m at each J2 motor and 3.4 at J4, inside the holding limits. 0.6 s needs up to 5 and 4.5, so it only works at the normal limits.
+
+**Poses to avoid while walking and before a planned sit:** hand low and elbow bent toward the middle of the body. That's all three together:
+- J1 below 45°
+- elbow bent 30° or more
+- forearm pointing inward (J3 near 0°, J4 positive), or forward and inward (J3 near −45° on the left arm or +45° on the right, J4 positive)
+
+Also avoid a straight arm with J1 near 20° and J2 at 0° or further in. All the other scanned poses cleared by 10 mm or more with J2 and J4 moving, even 0.5 s late. **If only J2 moves, raise the J1 limit to 60°.**
+
+**Not checked:** elbows bent more than 90°, the arms against each other, an arm holding on to something, a fall or tipping trunk, sag under load, the head, the new chest. Rose has no list of usual working poses yet, so this is a scan, not the real ones.
 
 ## Bench list
 Do all of these before the arm and the waist ever share a port:
