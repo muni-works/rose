@@ -1247,3 +1247,17 @@ Cam: "upright oval". Centre x -14, z 100, about 19 wide and 37 tall.
 - Proposal, open with hart and nogn: the ear holes are closed behind, with at most sealed microphones there.
 - Inlet: back to the slots in the underside, facing down. The earlier 15 cm2 (8 under the chin, 7 beside the neck) has to be counted again: the longer chin may add room, the round floor near the neck takes some away.
 - Warm air outlet with a cell: decided earlier as x 10 and further forward along the sides, not the back step. So the back step does not solve it either. No hidden place in the new shell yet. Idea, not checked: the upright seam near x 17 as a narrow slot.
+
+### Neck top drawn: shoulder round about the nod axis (2026-12-22, sketch, not shown to Cam yet)
+
+Sources: `necktop.rs` (head with the opening, fifth argument switches it on), `pinch.rs` (finger test). Calculated from the shape's formula, nothing measured.
+
+- Shoulder: 41 round about the nod axis, 31 to each side, exponent 2.5. Opening the same shape, 2 bigger. On the underside the opening is 79 long and 64 wide.
+- Stem: 26.5 radius from 54 over the desk upward, flare starts a little lower than before.
+- `./pinch 41 31 2.5 2 3 -21 22 1`: gap at the opening 2.00 to 2.14 from 21 back to 22 down. Tolerance not included.
+- Fingers of 8, 12, 16 and 20 mm, every 15 degrees round, same angles: smallest opening angle 68, 69, 69, 68 degrees. audit asks for 65. With the old flare, 20 mm fingers failed at 2 of 195 places (64), counted only over 19 back to 20 down.
+- **Not solved: nogn's board.** In the head's frame, 42 mm behind the axis must be free from z 33 to about z 61. The board stands about 10 mm too far forward there. To check: board higher, board further back with cooler, fan and wall, smaller shoulder at the back.
+- gryp's turning clutch fits under the nod motor by hand, about 1.6 mm left without tolerance. The nod axis must not go lower than 74 over the disc.
+- hart: solid wall behind the ear holes that holds in the hot test, gas slot must not blow across the ears. Ending the slot at x -23 needs about 10 mm height instead of 8. nogn needs no microphones there, so none are planned.
+- hart: a seam outlet near x 17 is not ruled out for gas. Whether enough air gets through is not calculated.
+- audit: nothing that catches a finger within 45 mm of the turning axis. Relies on the whole neck turning with the head, asked gryp. Latch tab beside the foot (38.5 to 41.5) not checked.
