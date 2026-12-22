@@ -149,6 +149,8 @@ pub struct AfeReading {
     pub faults: FaultFlags,
     /// The chip reports a short or an overcurrent, and its discharge FET really is off.
     pub tripped: bool,
+    /// Both FETs are closed.
+    pub fets_on: bool,
     /// The heat or sensor cut-off the chip is in now, if any.
     pub heat_stop: Option<StopReason>,
 }
@@ -361,7 +363,8 @@ impl Bq76952 {
         let sc = self.read_reg_crc::<B, 1>(bus, cmd::SAFETY_STATUS_C)?[0];
         let faults = decode_safety_status(sa, sb, sc);
         // Read after the status: a trip has opened the FET by then.
-        let dsg_on = self.read_reg_crc::<B, 1>(bus, cmd::FET_STATUS)?[0] & (1 << 2) != 0;
+        let fets = self.read_reg_crc::<B, 1>(bus, cmd::FET_STATUS)?[0];
+        let dsg_on = fets & (1 << 2) != 0;
 
         Ok(AfeReading {
             cell_mv,
@@ -372,6 +375,7 @@ impl Bq76952 {
             die_dc,
             faults,
             tripped: faults.intersects(LATCHED_TRIPS) && !dsg_on,
+            fets_on: fets & 0b101 == 0b101,
             heat_stop: decode_heat_stop(sb),
         })
     }

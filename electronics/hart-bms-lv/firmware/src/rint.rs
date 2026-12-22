@@ -13,8 +13,9 @@ pub const STEADY_MA: i32 = 150;
 /// The result is the resistance 1 s after a step, the same delay as the pack's undervoltage cut-off.
 const BEFORE_BLOCKS: u32 = 5;
 const AFTER_BLOCKS: u32 = 7;
-/// A cell this much warmer or colder than when it was measured, in 0.1 degC, makes the measurement worthless.
-pub const TEMP_CHANGE_DC: u16 = 100;
+/// A cell this much colder than when it was measured, in 0.1 degC, makes the measurement worthless. A warmer one has less
+/// resistance, so the old value is on the safe side and stays.
+pub const TEMP_DROP_DC: i16 = 100;
 /// Minimum valid cell voltage under burst load (3.00 V = 3000 mV).
 pub const BURST_CUTOFF_MV: u16 = 3000;
 
@@ -73,7 +74,7 @@ impl RintEstimator {
     /// Feed one reading of the `cells` cells in use. Returns `true` when it completes a measurement.
     /// `temp_dc` is `None` when the cell sensor is missing: without it a measurement can't be trusted later.
     pub fn update(&mut self, now_ms: u32, cells: usize, cell_mv: [u16; 3], pack_ma: i32, temp_dc: Option<i16>) -> bool {
-        if self.updates > 0 && temp_dc.is_none_or(|t| t.abs_diff(self.temp_dc) > TEMP_CHANGE_DC) {
+        if self.updates > 0 && temp_dc.is_none_or(|t| t < self.temp_dc.saturating_sub(TEMP_DROP_DC)) {
             *self = Self::new();
         }
         let s = self.sums.get_or_insert(Sums { start_ms: now_ms, n: 0, ma: 0, ma_range: (pack_ma, pack_ma), cell_mv: [0; 3] });
@@ -161,6 +162,12 @@ impl RintEstimator {
     #[inline]
     pub const fn update_count(&self) -> u32 {
         self.updates
+    }
+
+    /// The count for the head: 0 to 255, then from 8 again. It never looks like a pack with too few measurements, and it
+    /// still changes with every new one.
+    pub const fn shown_count(&self) -> u8 {
+        if self.updates < 256 { self.updates as u8 } else { (8 + (self.updates - 256) % 248) as u8 }
     }
 
     /// Pack State of Health (0..=100 %) determined by the weakest (highest-R_int) cell.
@@ -330,6 +337,45 @@ mod tests {
         // Same without a sensor: nothing to judge by.
         p.est.update(p.now + 1, 3, p.shown_mv, p.ma, None);
         assert_eq!(p.est.update_count(), 0);
+    }
+
+    #[test]
+    fn values_stay_when_the_cells_get_warmer() {
+        let mut p = Pack::new([600; 3]);
+        p.hold(0, 1500);
+        assert_eq!(p.hold(-3000, 2000), 1);
+        p.temp = 450; // 22 degC warmer
+        p.hold(-3000, 1500);
+        assert_eq!(p.est.update_count(), 1);
+        p.close(15);
+        // Back to where they were measured: still true.
+        p.temp = 230;
+        p.hold(-3000, 1500);
+        assert_eq!(p.est.update_count(), 1);
+        // Measured again while warm, the value counts from there.
+        p.temp = 450;
+        p.r_tenths = [300; 3];
+        p.hold(-3000, 1500);
+        for _ in 0..4 {
+            assert_eq!(p.hold(-1000, 2000) + p.hold(-3000, 2000), 2);
+        }
+        assert!(p.est.rint_tenths_mohm()[0] > 300, "comes down from above");
+        p.close(40);
+        p.temp = 345;
+        p.hold(-3000, 200);
+        assert_eq!(p.est.update_count(), 0, "10.5 degC colder than that");
+    }
+
+    #[test]
+    fn the_shown_count_goes_on_after_255() {
+        let mut e = RintEstimator::new();
+        let mut last = 0;
+        for n in 1..2_000u32 {
+            e.updates = n;
+            let c = e.shown_count();
+            assert!(c != last && (n < 8 || c >= 8), "{n}: {c}");
+            last = c;
+        }
     }
 
     #[test]
