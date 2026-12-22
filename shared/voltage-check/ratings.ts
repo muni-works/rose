@@ -70,6 +70,8 @@ export const RATINGS: Rating[] = [
   chip(/TPS22810/, "TI SLVSDH0C, January 2018", [/^(VIN|EN\/UVLO)$/, 18, 20], [/^VOUT$/, undefined, 20]),
   chip(/TPS22918/, "TI SLVSD76C, July 2017", [/^(VIN|ON)$/, 5.5, 6], [/^VOUT$/, undefined, 6]),
   chip(/TPS255[23]/, "TI SLVS841G, October 2026", [/^(IN|EN|~\{EN\})$/, 6.5, 7], [/^(OUT|ILIM|~\{FAULT\}|FAULT)$/, undefined, 7]),
+  // All of it counts from RTN, the chip's own reference. A cut or reversed RTN has to be read by hand.
+  chip(/TPS2660[012]/, "TI SLVSDG2G, December 2019", [/^(IN|OUT|UVLO|~\{FLT\}|FLT)$/, 60, 62, /^RTN$/], [/^(SHDN|~\{SHDN\})$/, 4, 62, /^RTN$/], [/^(OVP|dVdT|ILIM|IMON)$/, 4, 5, /^RTN$/], [/^MODE$/, undefined, 5, /^RTN$/]),
   chip(/TPS2116/, "TI SLVSFG1A, May 2021", [/^(VIN[12]|VOUT|PR1|MODE)$/, 5.5, 6]),
   chip(/TPS25751D/, "TI SLVSH93A, March 2024", [/^(VBUS|VBUS_IN|PPHV)$/, undefined, 28], [/^VIN_3V3$/, undefined, 4], [/^CC[12]$/, undefined, 26],
     [/^PP5V$/, undefined, 6], [/^(ADCIN[12]|LDO_3V3)$/, undefined, 4], [/^LDO_1V5$/, undefined, 2], [/^(~\{)?I2C[ct]_(SCL|SDA|IRQ)\}?$/i, undefined, 4]),
