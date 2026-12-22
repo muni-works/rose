@@ -354,7 +354,7 @@ Every limit made for the old cells, from the library on main. **All new values a
 
           | condition | today |
           |---|---|
-          | finger gaps at least 25 mm, or covered | **not met:** the rear gap to the chest has 0.1 mm to spare, which isn't a margin, so it counts as not met until a cover is measured (Coordinator). 25 at the cap without tolerance, about 0 at the stem and the bars |
+          | finger gaps at least 25 mm, or covered | **not met:** the rear gap to the chest has 0.1 mm to spare, which isn't a margin, so it counts as not met until a cover is measured (Coordinator). about 22 at the cap after tolerance (skul asks gryp whether it can get 3 mm lower), about 0 at the stem and the bars |
           | cover measured at 20 N at most | nothing measured |
           | **the two chest gaps solved for a whole hand, not accepted** | open: 57 and 50 N there. skul |
           | a highest nod speed | gryp's 110°/s is only a program, see below |
@@ -374,6 +374,7 @@ Every limit made for the old cells, from the library on main. **All new values a
             - **The check at every start only says yes or no, and too little (hart):** head 30° down, supply off, it must not move. The weight there pulls about 0.25 Nm and the motor's gears help with about 0.13, so **a ring down to about 0.12 would pass. It doesn't prove 0.4.**
               - Better, for gryp to check: the motor turns the head slowly up and slowly down through the same angle, and half the sum of the two torques is ring plus gears, the weight cancels out. It reads the motor's current, so about ± 20 %. **For a sure 0.4 it has to read at least about 0.66** ((0.4 + 0.13) / 0.8). A ring set to 0.6 reads about 0.73, so there's little room and good rings will fail now and then. The gears' share is a guess too, and more friction there would hide a worn ring.
               - **The ring alone can only be measured with the motor uncoupled,** with a spring scale: when it's built in and at every service.
+              - **audit's proposal to gryp: new at least 0.6 Nm, replaced below 0.5 at service,** so that 0.4 still holds until the next one. With at most about 0.7 from the motor's limit, that leaves 0.6 to 0.7 for a new ring. Tight, gryp has to say whether it can be built.
               - About 20 g, 3 mm thick, 25 to 30 across. **It fits (skul, by boxes):** on the right beside bearing and wire loop, 1.7 mm of air to the shell.
             - **Leaning far over it doesn't sag, it falls (gryp, 2026-12-22, by hand). Open.** The weight pulls with up to 0.53 Nm there. Forces are averages if the finger stops it within 2 mm:
 
@@ -387,7 +388,12 @@ Every limit made for the old cells, from the library on main. **All new values a
               - **So 0.4 is enough upright, not leaning or lying down.** There "without power" doesn't count as safe. About 60 N is over the 40 for adults too.
               - **Standing rule (Coordinator, 2026-12-22): nobody within reach of the head when the robot leans far over or lies down,** until this is solved.
               - **A tighter ring doesn't solve it (hart):** at 0.8 the motor needs up to 0.53 + 0.8 = 1.33 Nm to lift the head while leaning, and the clutch may slip at 1.3.
-              - **Balancing the head does (gryp, hart): its weight never pulls more than 0.3 Nm in any position,** against 0.4 from the ring. Today up to 0.53 by gryp's figure, 0.65 by audit's, so about half has to go. A question for skul.
+              - **Balancing the head would, but not with the cell in it (skul, 2026-12-22, by hand and boxes).** Wanted: its weight never pulls more than 0.3 Nm in any position. The nodding part has 1.26 kg with its balance point 43 mm above the axis, 0.53 Nm; 0.3 needs 24 mm.
+                - **Counterweight: no.** There are only about 12 mm of lever below the axis. skul says 660 g; hart gets about 2 kg, because the added weight pulls too.
+                - Moving tray, cell and gas way down: no place. A spring only helps while the robot stands upright.
+                - **Without the cell and its parts about 0.22 Nm (skul), within the limit. To check before anybody decides on it:** 240 g alone would have to sit about 130 mm above the axis for that, higher than the crown at about 100. So either more weight goes than 240 g, or it's less of a gain: 240 g at 90 mm leave about 0.32.
+                - A ring that holds 0.65 for sure: over the about 0.7 at most from the motor's limit once its spread is added, and more force to free a finger. No.
+                - **Another way, for gryp to check (hart): let the head sink slowly instead of falling.** A motor whose windings are shorted brakes itself without a supply. By hand from the same winding figure, with 0.13 Nm of pull left: about 1 rad/s, 0.1 m/s at the crown instead of 0.6. Open: whether the RS05 can do that with its supply cut and its driver dead.
             - It isn't rigid: a child can push the head by hand. Accepted, a rigid pin would hold a finger caught.
             - The ring's friction comes off the force the motor can put on a finger, but it's no protection to count on.
           - **skul's brake** round the clutch's motor side, spring closes, magnet opens: needs more to go right than the ring, and a finger stays squeezed with the force it had. Not pursued unless the ring fails.
@@ -396,7 +402,7 @@ Every limit made for the old cells, from the library on main. **All new values a
             - **The real risk on the desk:** the head runs for hours, the adult looks at the screen or leaves for a moment, a child reaches up. It's a finger under the chin, up to 61 N today and 141 with a stuck clutch. The adult's own fingers count too, but adults know the head moves. **What protects is the shape and the soft cover. The enabling only keeps the nod off when nobody has thought about it.**
             - **Desk, two or three seconds, several times a day:** two sunk flat buttons at the rear sides of the head, about half height, below the gas slot (skul: there's room, about 95 mm apart; in the middle there isn't). **First the right one for 1 s, let go, then the left one for 1 s within 2 s. Never both at once.** A tone, a light, and it nods. No key, no waiting.
               - **Why one after the other (hart, corrected 2026-12-22):** "both together" was meant to need two hands. At 95 mm one hand spans it, and **whoever takes hold of the head at the sides to turn or lift it presses both at once.** That would have enabled it. Now it locks it.
-              - Still to check by skul: the new air outlet runs along the same sides and stays free; rain stays out. The buttons are visible, so Cam decides on the look, from skul's picture through the Coordinator.
+              - Still to check by skul: the new air outlet runs along the same sides and stays free; rain stays out. The buttons are visible, so Cam decides on the look, from skul's picture through the Coordinator. **skul: right fits, left only a flat switch, both sunk 2 to 3 mm under a closed rubber skin. Not settled until the outlet is drawn.** That a palm doesn't reach them, only a test shows.
               - Not in the chest or the desk base: the enable would need a wire of its own to the head, and there's none left (nerv).
             - **Locking is easier than enabling: one press on either button, or both at once,** at once and in hardware. It also locks by itself when the supply goes off, when the head is taken off, and after 30 minutes without interaction (next point). **A program may lock, never unlock.**
             - **Two clocks in hardware (Coordinator, 2026-12-22; nogn has it): locked after 30 minutes without interaction, with a warning a few seconds before, and after 2 hours in any case.** Neither number is calculated. **The robot's own program may not restart either clock.**
