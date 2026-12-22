@@ -24,8 +24,16 @@ Run time: full cells to 2.8 V at a steady load, no reserve, new cells. The real 
 
 | | 35E | 30Q | VTC6 | P28A |
 |---|---|---|---|---|
+| 47 W (skul's worst case) | not worked out | not worked out | not worked out | 35 min |
 | 41 W | 50 min | 45 min | 46 min | 41 min |
 | 20 W | 107 min | 93 min | 97 min | 86 min |
+
+**What the head really gets at 47 W with the P28A.** It starts at 4.15 V a cell, and nogn's rule shuts it down before the cells are empty. Read off the tester's 0.2 A curve, so give or take a few minutes. Warm room.
+
+| nogn shuts down at | new | aged to 80 % capacity |
+|---|---|---|
+| 3.32 V per cell at rest (measured resistance, or the table for a warm, aged cell) | about 31 min | about 25 min |
+| 3.60 V per cell at rest (until the pack's new firmware is in, or when values are missing) | about 21 min | about 17 min |
 
 Hottest cell above room temperature, with skul's formula (`head/desk/cooling/cells.rs`) and 25 % less air than designed. Aged means 1.5 times the resistance, which is a guess.
 
