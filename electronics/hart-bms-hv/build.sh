@@ -21,13 +21,13 @@ run_tool() {
     rustc --edition 2021 -O -o "$tmp/$tool" "tools/$tool.rs" && mv "$tmp/$tool" "$bin"
     rmdir "$tmp"
   fi
-  echo "$tool $sha ($bin)"
+  echo "$tool $sha ($bin)" >&2
   "$bin" "$@"
 }
 
 # KiCad 9 cannot fill zones from the command line, and boards saved by 10 must not be committed: scratch copy only.
 fill() {
-  f=$(mktemp -d); cp "$1" "$f/b.kicad_pcb"; cp "${1%.kicad_pcb}.kicad_pro" "$f/b.kicad_pro" 2>/dev/null || true; chmod -R a+rwX "$f"
+  f=$(mktemp -d); cp "$1" "$f/b.kicad_pcb"; cp "${1%.kicad_pcb}.kicad_pro" "$f/b.kicad_pro" 2>/dev/null || true; run_tool hand_copper --rules "$PWD/hart_bms_hv.loon" > "$f/b.kicad_dru"; chmod -R a+rwX "$f"
   docker run --rm -v "$f:/w" kicad/kicad:10.0.9 kicad-cli pcb drc --refill-zones --save-board --severity-all --format json -o /w/drc.json /w/b.kicad_pcb
   echo "KiCad 10 report: $f/drc.json"
   jq -r '(.violations[], (.unconnected_items[] | .type = "unconnected_items")) | [.type, .description, (.items[] | .uuid, "\(.description) @\(.pos.x),\(.pos.y)")] | @tsv' "$f/drc.json" > "$f/drc.tsv"
@@ -84,4 +84,5 @@ if [ "$1" = route ]; then
 fi
 
 "$VCAD" export hart_bms_hv.loon hart_bms_hv.kicad_sch
+run_tool hand_copper --rules hart_bms_hv.loon > hart_bms_hv.kicad_dru  # KiCad reads it beside the board
 echo "ok: exported hart_bms_hv.kicad_sch"

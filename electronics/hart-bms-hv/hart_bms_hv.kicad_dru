@@ -1,0 +1,466 @@
+(version 1)
+# Made from the loon by tools/hand_copper.rs --rules. Don't edit. Silences only keepouts, only for these vias.
+(rule "hand-laid via AFE_SRP 60.25 6.35"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'AFE_SRP' && A.Position_X > 60.240mm && A.Position_X < 60.260mm && A.Position_Y > 6.340mm && A.Position_Y < 6.360mm")
+  (constraint disallow via))
+(rule "hand-laid via AFE_SRN 59.25 6.35"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'AFE_SRN' && A.Position_X > 59.240mm && A.Position_X < 59.260mm && A.Position_Y > 6.340mm && A.Position_Y < 6.360mm")
+  (constraint disallow via))
+(rule "hand-laid via PACK_POS 69.4 17.36"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'PACK_POS' && A.Position_X > 69.390mm && A.Position_X < 69.410mm && A.Position_Y > 17.350mm && A.Position_Y < 17.370mm")
+  (constraint disallow via))
+(rule "hand-laid via PACK_POS 87.4 47.6"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'PACK_POS' && A.Position_X > 87.390mm && A.Position_X < 87.410mm && A.Position_Y > 47.590mm && A.Position_Y < 47.610mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 31"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 30.990mm && A.Position_Y < 31.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 32"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 31.990mm && A.Position_Y < 32.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 33"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 32.990mm && A.Position_Y < 33.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 34"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 33.990mm && A.Position_Y < 34.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 35"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 34.990mm && A.Position_Y < 35.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 36"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 35.990mm && A.Position_Y < 36.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 37"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 36.990mm && A.Position_Y < 37.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 38"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 37.990mm && A.Position_Y < 38.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 39"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 38.990mm && A.Position_Y < 39.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 40"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 39.990mm && A.Position_Y < 40.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 41"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 40.990mm && A.Position_Y < 41.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 42"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 41.990mm && A.Position_Y < 42.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 43"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 42.990mm && A.Position_Y < 43.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 44"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 43.990mm && A.Position_Y < 44.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 45"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 44.990mm && A.Position_Y < 45.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 38.9 46"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 38.890mm && A.Position_X < 38.910mm && A.Position_Y > 45.990mm && A.Position_Y < 46.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 31"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 30.990mm && A.Position_Y < 31.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 32"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 31.990mm && A.Position_Y < 32.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 33"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 32.990mm && A.Position_Y < 33.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 34"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 33.990mm && A.Position_Y < 34.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 35"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 34.990mm && A.Position_Y < 35.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 36"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 35.990mm && A.Position_Y < 36.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 37"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 36.990mm && A.Position_Y < 37.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 38"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 37.990mm && A.Position_Y < 38.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 39"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 38.990mm && A.Position_Y < 39.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 40"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 39.990mm && A.Position_Y < 40.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 41"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 40.990mm && A.Position_Y < 41.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 42"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 41.990mm && A.Position_Y < 42.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 43"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 42.990mm && A.Position_Y < 43.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 44"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 43.990mm && A.Position_Y < 44.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 45"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 44.990mm && A.Position_Y < 45.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 40.1 46"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 40.090mm && A.Position_X < 40.110mm && A.Position_Y > 45.990mm && A.Position_Y < 46.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 31"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 30.990mm && A.Position_Y < 31.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 32"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 31.990mm && A.Position_Y < 32.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 33"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 32.990mm && A.Position_Y < 33.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 34"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 33.990mm && A.Position_Y < 34.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 35"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 34.990mm && A.Position_Y < 35.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 36"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 35.990mm && A.Position_Y < 36.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 37"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 36.990mm && A.Position_Y < 37.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 38"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 37.990mm && A.Position_Y < 38.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 39"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 38.990mm && A.Position_Y < 39.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 40"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 39.990mm && A.Position_Y < 40.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 41"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 40.990mm && A.Position_Y < 41.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 42"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 41.990mm && A.Position_Y < 42.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 43"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 42.990mm && A.Position_Y < 43.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 44"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 43.990mm && A.Position_Y < 44.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 45"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 44.990mm && A.Position_Y < 45.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 51.9 46"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 51.890mm && A.Position_X < 51.910mm && A.Position_Y > 45.990mm && A.Position_Y < 46.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 31"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 30.990mm && A.Position_Y < 31.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 32"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 31.990mm && A.Position_Y < 32.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 33"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 32.990mm && A.Position_Y < 33.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 34"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 33.990mm && A.Position_Y < 34.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 35"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 34.990mm && A.Position_Y < 35.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 36"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 35.990mm && A.Position_Y < 36.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 37"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 36.990mm && A.Position_Y < 37.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 38"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 37.990mm && A.Position_Y < 38.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 39"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 38.990mm && A.Position_Y < 39.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 40"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 39.990mm && A.Position_Y < 40.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 41"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 40.990mm && A.Position_Y < 41.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 42"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 41.990mm && A.Position_Y < 42.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 43"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 42.990mm && A.Position_Y < 43.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 44"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 43.990mm && A.Position_Y < 44.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 45"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 44.990mm && A.Position_Y < 45.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 53.1 46"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 53.090mm && A.Position_X < 53.110mm && A.Position_Y > 45.990mm && A.Position_Y < 46.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 31"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 30.990mm && A.Position_Y < 31.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 32"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 31.990mm && A.Position_Y < 32.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 33"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 32.990mm && A.Position_Y < 33.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 34"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 33.990mm && A.Position_Y < 34.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 35"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 34.990mm && A.Position_Y < 35.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 36"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 35.990mm && A.Position_Y < 36.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 37"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 36.990mm && A.Position_Y < 37.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 38"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 37.990mm && A.Position_Y < 38.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 39"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 38.990mm && A.Position_Y < 39.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 40"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 39.990mm && A.Position_Y < 40.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 41"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 40.990mm && A.Position_Y < 41.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 42"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 41.990mm && A.Position_Y < 42.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 43"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 42.990mm && A.Position_Y < 43.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 44"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 43.990mm && A.Position_Y < 44.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 45"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 44.990mm && A.Position_Y < 45.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 64.9 46"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 64.890mm && A.Position_X < 64.910mm && A.Position_Y > 45.990mm && A.Position_Y < 46.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 31"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 30.990mm && A.Position_Y < 31.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 32"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 31.990mm && A.Position_Y < 32.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 33"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 32.990mm && A.Position_Y < 33.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 34"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 33.990mm && A.Position_Y < 34.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 35"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 34.990mm && A.Position_Y < 35.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 36"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 35.990mm && A.Position_Y < 36.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 37"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 36.990mm && A.Position_Y < 37.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 38"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 37.990mm && A.Position_Y < 38.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 39"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 38.990mm && A.Position_Y < 39.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 40"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 39.990mm && A.Position_Y < 40.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 41"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 40.990mm && A.Position_Y < 41.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 42"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 41.990mm && A.Position_Y < 42.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 43"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 42.990mm && A.Position_Y < 43.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 44"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 43.990mm && A.Position_Y < 44.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 45"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 44.990mm && A.Position_Y < 45.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 66.1 46"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 66.090mm && A.Position_X < 66.110mm && A.Position_Y > 45.990mm && A.Position_Y < 46.010mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 78.4 38.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 78.390mm && A.Position_X < 78.410mm && A.Position_Y > 38.790mm && A.Position_Y < 38.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 78.4 39.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 78.390mm && A.Position_X < 78.410mm && A.Position_Y > 39.790mm && A.Position_Y < 39.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 78.4 40.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 78.390mm && A.Position_X < 78.410mm && A.Position_Y > 40.790mm && A.Position_Y < 40.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 78.4 41.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 78.390mm && A.Position_X < 78.410mm && A.Position_Y > 41.790mm && A.Position_Y < 41.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 78.4 42.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 78.390mm && A.Position_X < 78.410mm && A.Position_Y > 42.790mm && A.Position_Y < 42.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 78.4 43.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 78.390mm && A.Position_X < 78.410mm && A.Position_Y > 43.790mm && A.Position_Y < 43.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 78.4 44.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 78.390mm && A.Position_X < 78.410mm && A.Position_Y > 44.790mm && A.Position_Y < 44.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 78.4 45.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 78.390mm && A.Position_X < 78.410mm && A.Position_Y > 45.790mm && A.Position_Y < 45.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 79.4 38.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 79.390mm && A.Position_X < 79.410mm && A.Position_Y > 38.790mm && A.Position_Y < 38.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 79.4 39.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 79.390mm && A.Position_X < 79.410mm && A.Position_Y > 39.790mm && A.Position_Y < 39.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 79.4 40.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 79.390mm && A.Position_X < 79.410mm && A.Position_Y > 40.790mm && A.Position_Y < 40.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 79.4 41.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 79.390mm && A.Position_X < 79.410mm && A.Position_Y > 41.790mm && A.Position_Y < 41.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 79.4 42.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 79.390mm && A.Position_X < 79.410mm && A.Position_Y > 42.790mm && A.Position_Y < 42.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 79.4 43.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 79.390mm && A.Position_X < 79.410mm && A.Position_Y > 43.790mm && A.Position_Y < 43.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 79.4 44.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 79.390mm && A.Position_X < 79.410mm && A.Position_Y > 44.790mm && A.Position_Y < 44.810mm")
+  (constraint disallow via))
+(rule "hand-laid via FET_MID 79.4 45.8"
+  (severity ignore)
+  (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 79.390mm && A.Position_X < 79.410mm && A.Position_Y > 45.790mm && A.Position_Y < 45.810mm")
+  (constraint disallow via))

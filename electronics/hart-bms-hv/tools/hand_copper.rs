@@ -3,7 +3,9 @@
 // pours: 102 of 112 FET_MID heat vias were gone. KiCad's DRC can't see it, because the few left still connect the net.
 // With KiCad's findings as well: everything it reports inside a keepout has to be copper laid by hand in the loon. The FET_MID heat
 // vias are there on purpose, so KiCad always reports them; one more, added by the router, must not hide among them.
-// usage: hand_copper board.loon board.kicad_pcb [drc.tsv]   exits 1 if anything is missing or not allowed
+// With --rules: KiCad design rules that allow exactly the hand-laid vias in the keepouts, each by net and position, so that
+// KiCad's own DRC is clean and one more via still shows. KiCad 10.0.9 takes such a rule for vias, not for traces.
+// usage: hand_copper board.loon board.kicad_pcb [drc.tsv] | hand_copper --rules board.loon   exits 1 if anything is missing or not allowed
 use std::{collections::BTreeMap, env, fs, process::exit};
 
 const TOL: f64 = 0.02; // mm
@@ -103,8 +105,19 @@ fn not_ours(loon: &str, pcb: &str, tsv: &str) -> (usize, Vec<String>) {
     (found.len(), bad)
 }
 
+/// Positions with a tolerance: KiCad compares them as floating point, so an exact match misses some.
+fn rules(loon: &str) -> String {
+    let near = |axis: &str, v: f64| format!("A.Position_{axis} > {:.3}mm && A.Position_{axis} < {:.3}mm", v - 0.01, v + 0.01);
+    let one = |d: &Via| format!("(rule \"hand-laid via {} {} {}\"\n  (severity ignore)\n  (condition \"A.Type == 'Via' && A.NetName == '{}' && {} && {}\")\n  (constraint disallow via))\n", d.net, d.x, d.y, d.net, near("X", d.x), near("Y", d.y));
+    format!("(version 1)\n# Made from the loon by tools/hand_copper.rs --rules. Don't edit. Silences only keepouts, only for these vias.\n{}", declared(loon).0.iter().map(one).collect::<String>())
+}
+
 fn main() {
     let a: Vec<String> = env::args().collect();
+    if a.len() == 3 && a[1] == "--rules" {
+        print!("{}", rules(&fs::read_to_string(&a[2]).unwrap_or_else(|e| { eprintln!("{}: {e}", a[2]); exit(2) })));
+        return;
+    }
     if !(3..=4).contains(&a.len()) { eprintln!("usage: hand_copper board.loon board.kicad_pcb [drc.tsv]"); exit(2) }
     let read = |p: &String| fs::read_to_string(p).unwrap_or_else(|e| { eprintln!("{p}: {e}"); exit(2) });
     let (loon, pcb) = (read(&a[1]), read(&a[2]));
@@ -157,5 +170,13 @@ mod tests {
         assert_eq!(not_ours(LOON, &pcb, "items_not_allowed\ttext").1.len(), 1, "no item named");
         let many = |n: usize| not_ours(LOON, &pcb, &"items_not_allowed\ttext\ta\titem\n".repeat(n)).1.len();
         assert_eq!([many(198), many(199)], [0, 1], "a full list may hide more");
+    }
+
+    #[test]
+    fn one_rule_per_hand_laid_via_with_its_net_and_position() {
+        let r = rules(LOON);
+        assert_eq!(r.matches("(rule ").count(), 1, "comments don't count");
+        assert!(r.contains("A.NetName == 'M' && A.Position_X > 0.990mm && A.Position_X < 1.010mm && A.Position_Y > 1.990mm && A.Position_Y < 2.010mm"));
+        assert_eq!(r.matches('(').count(), r.matches(')').count());
     }
 }

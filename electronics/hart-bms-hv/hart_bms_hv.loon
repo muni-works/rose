@@ -937,7 +937,8 @@
 
 ;; Soft precharge (Q9 + R40), TVS clamp, output lugs (P+ J3, B-/P- J5), AS150U signal pigtail (J6), busbars
 [EcadPlace "Q9" 84.60 40.20 270.0]
-[EcadTrace 82.80 39.26 83.65 39.26 0.40 "F.Cu" "FET_MID"]
+;; Q9 on FET_MID: a strip of pour, not a trace, because the pour's keepout forbids traces and allows pours.
+[EcadPourRect "FET_MID" "F.Cu"  82.50 39.00  84.05 39.52 140]
 [EcadPlace "D6"  84.60 36.90 0.0]
 [EcadPlace "R59" 84.60 35.20 180.0]
 [EcadPlace "R60" 86.00 33.20 90.0]
