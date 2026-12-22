@@ -8,7 +8,7 @@ Sources: `loon/fab.loon` (parametric parts) and one entry per part `loon/fab-*.l
 
 ## Parts (`stl/`, `parts.csv`, plate: `../renders/kywy-fab-plate.png`)
 
-The committed 11-part set (`stl/`, `parts.csv`) is watertight and fits a 250 mm bed. The Loon port in `loon/fab.loon` matches the bounds and solid volumes in `parts.csv` within tessellation. Solid mass is about 485 g. Slicer infill will cut the thick parts.
+The committed 11-part set (`stl/`, `parts.csv`) is watertight and fits a 250 mm bed. The Loon port in `loon/fab.loon` matches the bounds and solid volumes in `parts.csv` within tessellation. Solid mass is about 575 g with the ×1.2 egg (485 g before it). Slicer infill will cut the thick parts.
 
 | part | qty | material | notes |
 |---|---:|---|---|
@@ -21,6 +21,12 @@ The committed 11-part set (`stl/`, `parts.csv`) is watertight and fits a 250 mm 
 | head_front / head_back | 1 + 1 | ASA, paper | 2 mm shell, eye sockets, bill socket, yaw opening. |
 | bill | 1 | translucent PETG or clear SLA | Solid light pipe with a 5 mm LED pocket at the root. |
 | eye | 2 | warm black | Press fit. |
+
+Known geometry problems, in the original Python parts as well as the Loon port. Watertight doesn't mean printable:
+
+- **Magnet bosses float.** The four bosses in `egg_cap` and in `egg_belly` are separate bodies that don't reach the wall.
+- **The belly lip is barely attached.** It meets the shell along a 0.01 mm wide face in the Python version, and is a separate body in the Loon export.
+- **Links have a sealed void.** The lightening pocket in `link_thigh` and `link_shin` doesn't open to the outside.
 
 ## Sizing (`../tools/sizing.rs`): LX-225 is adequate
 
