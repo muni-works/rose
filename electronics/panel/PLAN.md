@@ -198,7 +198,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Stop button | **works as before.** Its contacts have their own plug J4 and run on nerv's main 5 V |
 | Power button | its wire hangs on nerv's 3.3 V, so holding it for 3 s still sits down and switches off. **Arming is refused,** because nerv can't check the contact |
 
-- **While running:** nerv counts it as "panel lost" after 2 s. Arms down, no new movements, controlled sit 10 s later. This board can't warn, so **the warning has to come from the head.** Its speaker isn't built yet: until then the only sign is the dark light and the robot sitting down. So a person watches it, under the overhead support.
+- **While running:** nerv counts it as "panel lost" after 2 s at most. Arms down, no new movements, and **the controlled sit starts right then, not 10 s later,** because the blowers are gone too (coordinator, 2026-12-22). Bench condition: cut the 5 V while walking under the support. This board can't warn, so **the warning has to come from the head.** Its speaker isn't built yet: until then the only sign is the dark light and the robot sitting down. So a person watches it, under the overhead support.
 - **If the 5 V comes back:** the board starts with lights and sounder off, and the red flash runs until nerv has written all settings again. A sit that has started is finished anyway (nerv takes that into its firmware notes).
 - **At start:** no light at all means "Is the battery on? Then switch off, don't use the robot", printed on the label.
 - **Too low, not gone:** the 3.3 V reading below 3.0 V or a slow blower reports it.
@@ -240,7 +240,8 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 Agreed with the coordinator. None of it is written yet.
 - **Talk to the panel at least every 0.5 s.** After any gap, write all settings again and read them back. Turn on the fan chip's continuous watchdog.
 - **Arming:** the press must last at least 0.4 s with nerv's new circuit. A shorter one may arm only one latch, and then nothing moves. The 1 s below covers that. For the manual: "hold for 1 s, then let go". Refused if the panel doesn't answer. **This only prepares the start.** Only the start button on the stop box arms, see "Starting" above. The 0.4 s and the latches are nerv's circuit as drawn before that decision. In nerv's next version this button has no connection to the latches any more (on paper, not covered by audit's signature). It takes a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
-- **Panel lost** (no answer for 2 s) **or fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
+- **Panel lost** (no answer for 2 s): arms down, no new movements, warning through the head, **controlled sit right away** (coordinator, 2026-12-22).
+- **Fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
 - **A blower without a speed signal:** the other one goes to full speed at once. After the 5 s, during the 10 s before the sit, nerv switches the lost one off for 1 s and on for 2 s, three times at most (accepted). If it runs again, the sit is cancelled. If not, that blower stays off until the next start, sit and report it.
 - **Full speed when the head is silent:** this board can't notice that, nerv has to command it.
 - **Read the panel's 3.3 V** at every round: below 3.0 V or above 3.6 V counts as "panel lost" (proposed).
