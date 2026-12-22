@@ -304,7 +304,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | 5 V gone and back with the pack still on | the latch starts at "no gas". nerv sets it again in its next round, at most 0.5 s |
 | Latch stuck at "gas" | blowers off. nerv sees both speeds at 0, the robot sits |
 
-**Wire 6** (nerv `3a56d8b3` and `5d59b774`, audit's proposal for the pull-up): 20k to 5 V here, 10k to ground on nerv. *nerv still has to agree to the 5 V.* By hand, with 4.5 to 5.5 V and 1 % resistors:
+**Wire 6** (nerv `3a56d8b3` and `5d59b774`, audit's proposal for the pull-up): 20k to 5 V here, 10k to ground on nerv. nerv has agreed (`070e4b47`): its end is a 30 V transistor of its own, with nothing else on the pin, so up to 6.2 V in a fault is fine there. **This is the only version;** the one with a pull-up to 3.3 V is dropped. By hand, with 4.5 to 5.5 V and 1 % resistors:
 
 | On the wire | The measuring chip sees half | Meaning |
 |---|---|---|
