@@ -1,11 +1,12 @@
 # chuk (tool changer) + knub (ball end) + gryp + gryp mini: design for review
 
 > **DO NOT MAKE: wrong geometry in export (2026-12-22).** vcad drops or mangles cuts in these files. Don't slice, quote or order from them, or from any export of them:
-> - `chuk_el05.loon`, `chuk_rs00.loon`, `knub_lymb.loon`, `knub_mini.loon`, `knub_pro.loon`: a cut in the shared `chuk_ring` is missed, so material that should be gone is still there. vcad warns ("the cut was missed") but still reports ok.
+> - `chuk_el05.loon`, `chuk_rs00.loon`, `knub_lymb.loon`, `knub_mini.loon`, `knub_pro.loon`: the shared `chuk_ring` is missing its three plunger holes (about 12 mm³ of extra material each), and small pieces are gone elsewhere. vcad warns ("the cut was missed") but still reports ok.
 > - `proto/chuk3_base.loon` and everything made from it (`proto/stl/chuk3_base.stl`, `proto/chuk3_base.gcode.3mf`, `proto/chuk3_round1_kit.3mf`): see `proto/PROTO.md`. No warning at all.
 >
-> The design is unchanged. Once vcad is fixed: re-export, check volume, open edges and a section view against the design, then remove this note.
-> `chuk3_el05.loon` and `chuk3_rs00.loon` give no warning, but nobody has checked their geometry yet.
+> - `chuk3_el05.loon`, `chuk3_rs00.loon`: no warning at all. Both share the same bad `chuk_tool_plate`: about 15 mm³ is missing in total, mostly from the lugs (z -7.7 to -6.35), and the mesh is open. `chuk_adapter` is an open mesh with small slivers left in the leaf-spring reliefs. The leaf springs and `pad_arcs` match the design in shape, but their meshes are open too.
+>
+> The design is unchanged. Each part has its own cause and gets its own vcad fix, so a new vcad release alone doesn't clear this. Remove a note only after the fix for that part has landed and a point-by-point check of the new export against the design passes. Volume, open edges and a section view aren't enough.
 
 Status: design only. Nothing built, bought, quoted or cut. Names locked by Cam (2026-12-16): the tool changer is **chuk** (as in a drill chuck). The line brief called it "nub",
 and earlier commits on this branch called it "knub". **knub** is now the ball end: the arm's default end effector

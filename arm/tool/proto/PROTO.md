@@ -4,7 +4,7 @@
 > - **What's wrong:** beside the release-button slot, from about 5° to 42°, the outer wall slopes away instead of standing straight. At 30°, r 29.2 the STL is solid to z 7.49; the design is 8.60. The last cut (`btn_bore`) causes it: without that cut the wall is right.
 > - **vcad says nothing:** the export reports ok, and `vcad check` still says PRINTABILITY PASS. That check covers printability, not whether the shape matches the design.
 > - **The other six STLs match the design** in a point-by-point comparison (0.2 mm XY grid, 0.05 mm for the button; differences under 0.06 mm ignored).
-> - **To clear this:** re-export with a fixed vcad, check volume, open edges and a section at 30° against the design, then re-slice the base and rebuild the kit.
+> - **To clear this:** wait for the vcad fix for this part, re-export, and pass a point-by-point check against the design (volume, open edges and a section aren't enough). Then re-slice the base and rebuild the kit.
 
 Goal: prove the lens-mount motion, clamp, contact order and wear before paying for turned parts. Nothing here is measured yet.
 
