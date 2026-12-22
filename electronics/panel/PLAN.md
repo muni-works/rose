@@ -251,6 +251,15 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 **Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.15 C at 3.3 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C, less at its 60 C.
 
+## Where the grounds meet
+**This is the only place for it.** The panel's supply is isolated: battery ground `GND48` on one side, the panel's ground `GND5` on the other.
+
+- **In the robot they're joined once: on nerv, through pins 2 and 5 of the panel cable `J5`.** The signals between nerv and the panel need that.
+- **On the supply board they aren't joined,** only by `R14` (1 Mohm) and `C10` (1 nF). The rule there means that board and both trays, not the whole robot.
+- **Why no second joint:** the panel's current then has only one way back, to its own supply. With a second one, part of it would flow through nerv and the signal wires' ground.
+- **So the 5 V side isn't separated from the battery for anyone who touches it.** Don't count on the module's isolation for that.
+- Both ground pins of `J5` open: nerv can't read the panel, "panel lost", the robot sits.
+
 ## Gas: the blowers stop and stay off
 **Decided by the coordinator, 2026-12-22. The circuit is on paper only: not drawn, not checked by audit.**
 
@@ -267,18 +276,18 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 **It needs nerv's next board.** On today's nerv wire 6 carries something else and stays unconnected here. **So: no cell in a head on a robot with today's nerv** (decided by the coordinator, 2026-12-22).
 
-**Circuit, about 18 small parts:**
+**Circuit, 20 small parts,** after audit's reading of 2026-12-22. All of it runs on the panel's 5 V, so it works with the 3.3 V gone:
 
 | Part | Count |
 |---|---:|
-| Flip-flop SN74LVC1G74 on the panel's 5 V, and its capacitor | 2 |
-| Resistor and capacitor: starts with "no gas" at power-up | 2 |
-| Small transistor that sets it, from a 3.3 V output of the chip | 1 |
-| Its gate: series resistor, capacitor against short pulses, resistor to ground (chip reset or dead = not set) | 3 |
+| Flip-flop SN74LVC1G74 and its capacitor. `D` to 5 V, `CLK` to ground: they may not float, and a stray clock edge then sets "gas" | 2 |
+| Reset chip TLV809K33 and its capacitor: "no gas" at power-up | 2 |
+| Double transistor at the set input: one half for nerv's program, one for the wire | 1 |
+| Gate of the program's half: series resistor, capacitor against short pulses, resistor to ground (chip reset or dead = not set) | 3 |
 | Pull-up at the set input | 1 |
 | Double transistor: pulls the enable of both fan limiters down, beside nerv's own two | 1 |
-| Wire 6: 10k pull-up to 3.3 V; filter resistor, and its capacitor to 3.3 V; comparator with its capacitor; two resistors for its limit. It drives the setting transistor | 7 |
-| Resistor from wire 6 to the measuring chip | 1 |
+| Wire 6: 20k pull-up to 5 V, filter 120k and 0.47 uF, comparator TLV1701 with its capacitor, two resistors for its limit, pull-up at its output | 8 |
+| Divider to the measuring chip, 100k and 100k | 2 |
 
 **It takes one output, and that would have been the last one.** Counted from this plan, the TCA6408A then has all 8 in use: three colours, sounder, contact, two blowers, gas. So the board gets the next size up, see "Output chip" below.
 
@@ -288,27 +297,39 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 |---|---|
 | **HIDDEN: latch dead or never set** | nerv's own switch-off still stops the blowers as long as nerv talks. Both have to fail. **Service check "gas latch"** in [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md), step by step |
 | **nerv falls silent before its program has passed the gas on** | wire 6 sets the latch, on nerv's next board. **Open on today's** |
-| Wire 6 broken | **now visible:** nerv reads 3.3 V instead of 1.65 and doesn't arm. The blowers keep running. The latch's own parts still need the service check |
+| Wire 6 broken | **now visible:** nerv sees it and doesn't arm. The blowers keep running. The latch's own parts still need the service check |
 | Wire 6 touching ground | looks like gas: blowers off for good, the robot stops. Shows itself |
-| nerv or the panel without its 3.3 V, and gas at the same time | no signal. **Stays a gap,** two faults |
+| nerv without its 3.3 V, and gas at the same time | no signal. **Stays a gap,** two faults |
+| The panel without its 3.3 V, and gas | the wire still sets the latch |
 | 5 V gone and back with the pack still on | the latch starts at "no gas". nerv sets it again in its next round, at most 0.5 s |
 | Latch stuck at "gas" | blowers off. nerv sees both speeds at 0, the robot sits |
 
-**Wire 6** (nerv `3a56d8b3` and `5d59b774`, suggested by audit, on paper, audit hasn't read the circuit): a pull-up here and an equal resistor to ground on nerv.
+**Wire 6** (nerv `3a56d8b3` and `5d59b774`, audit's proposal for the pull-up): 20k to 5 V here, 10k to ground on nerv. *nerv still has to agree to the 5 V.* By hand, with 4.5 to 5.5 V and 1 % resistors:
 
-| Level | Meaning |
-|---|---|
-| about 1.65 V | healthy, no gas. Also when nerv has no supply |
-| near 0 | **gas,** straight from nerv's circuit. nerv keeps no memory for it, this latch does |
-| 3.3 V | **wire broken:** no arming, blowers keep running |
+| On the wire | The measuring chip sees half | Meaning |
+|---|---|---|
+| 1.4 to 1.8 V | 0.7 to 0.9 V | healthy, no gas. Also when nerv has no supply |
+| 0 to 0.2 V | 0 to 0.1 V | **gas,** straight from nerv's circuit. nerv keeps no memory for it, this latch does |
+| 4.1 to 5 V | 2.0 to 2.5 V | **wire broken:** no arming, blowers keep running |
 
-- **The latch may only react near 0 V, so a comparator decides** (nerv is for it too; part not chosen). Its limit is a fixed share of the panel's 3.3 V, about 0.9 V. Healthy is half of the same 3.3 V, so both move together and heat hardly matters. **To spare: about 0.7 V up to healthy and 0.7 V down to gas.** A single transistor would have moved with temperature.
-- **Gas is at most 0.2 V here** (nerv's estimate, 10k on each side). The cable adds almost nothing: only 0.33 mA flow in the wire, and the panel's own current returns to its own supply, not through this cable. AWG 26 has about 0.13 ohm per metre. **The cable's length isn't fixed yet.**
-- **nerv measures the level through the fourth input of the TLA2024,** which was free.
-- **Only 20 ms or more may count,** because the wire may be low for a moment while nerv starts. Aim: 20 to 80 ms with every tolerance, values not calculated yet. The filter's capacitor goes to 3.3 V, so at the panel's own start the comparator's input begins high and falls to 1.65 V. It never passes through "gas".
-- **With today's nerv these parts stay off** and pin 6 stays unconnected. The next nerv has two pins with fixed levels that tell the program which board it is (nerv `5d59b774`): today's board, no check of the wire; unknown board, no arming.
+- **Why 5 V and not 3.3 V:** with the pull-up on 3.3 V a dead 3.3 V regulator would have looked like gas and locked the blowers off (found by audit). Now it doesn't, and the wire still works then.
+- **The comparator's limit is 16 % of the same 5 V, about 0.8 V.** At least 0.7 V stay free up to healthy.
+- **Filter: gas counts after 27 to 67 ms,** wanted are 20 to 80. By hand with the capacitor 10 % off, another 15 % over temperature and 5 % for bias and age.
+- **The panel's own start:** the wire looks like gas for at most 55 ms. The reset chip holds "no gas" for at least 120 ms (its sheet gives that at 25 °C only).
+- **A dip in the 5 V doesn't clear the latch** as long as they stay above 3 V: the reset chip's limit is 2.87 to 2.99 V. Deeper: see the table above.
+- **Gas still there when the reset ends sets the latch.** A short pulse during the reset is lost; nerv repeats after 0.5 s.
+- **No extra hysteresis:** the latch remembers the first low, so chatter can only set it, never clear it. *For audit to judge.*
+- **A dead comparator that lets go of its output looks like gas:** blowers off, visible.
+- **With today's nerv** the wire's eight parts stay off, pin 6 stays unconnected and the comparator's transistor is held off. The next nerv has two pins with fixed levels that tell the program which board it is: today's board, no check of the wire; unknown board, no arming.
 
-To check before drawing: the flip-flop's limit is 6.5 V absolute, 5.5 V in lasting use; whether its clear input takes the slow edge of a resistor and capacitor.
+**Edges at the flip-flop:** TI allows 5 ns per volt at 5 V.
+- Clear: the reset chip drives it hard both ways. That's why it isn't an open-drain type.
+- Set, falling: through the transistor, fast. The comparator alone would be too slow, about 50 ns per volt.
+- **Set, rising again, is slower than allowed,** through the pull-up. At that moment the latch is set already, so a slip could only set it again. *For audit to judge.*
+
+**Voltage:** in lasting use the 5 V are at most 5.25 V, the flip-flop's limit is 5.5. In a fault up to 6.2 V for a while, its absolute limit and the reset chip's are 6.5. That's only 0.3 V to spare, and above the reset chip's 6 V for normal use. The comparator takes 36 V.
+
+**Reading the latch back doesn't show a dead double transistor at the two enables.** Only the service check does, because a person looks at the blowers there.
 
 **Light and sound, proposed:** red and blue in turn, 0.25 s each. Three tones of 0.5 s, 1.5 s pause, repeated until the power is gone. No other state alternates two colours. hart agrees.
 

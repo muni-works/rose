@@ -94,7 +94,7 @@ Size: not worked out again since 37 parts (35 x 25 mm, both sides used).
 | Module gives too much voltage | one 5 V chip shorted | the other one, crowbar above 8 V |
 | Module gives too much voltage | crowbar dead | both 5 V chips, up to 23 V. **Above that nothing;** nobody states how high the module can go |
 
-**The rule is met on paper, except for that last case above 23 V and the few parts ahead of the limiter.** The 5 V wires each get a second sleeve as well (coordinator). The 5 V minus must not touch the tray anywhere, or the two sides are no longer apart.
+**The rule is met on paper, except for that last case above 23 V and the few parts ahead of the limiter.** The 5 V wires each get a second sleeve as well (coordinator). The 5 V minus must not touch the tray anywhere, or the grounds have a second joint. The one joint is on nerv, see "Where the grounds meet" in [`../panel/PLAN.md`](../panel/PLAN.md).
 
 ### Does 0.17 A cover the worst real load? (asked by the coordinator)
 
