@@ -146,9 +146,13 @@ For the controller, when the current has to come down or the arm is jammed (coor
 | the same, both arms jam at the normal torque limits | **34 A** | 31 | 26 |
 | the same, both arms jam at the [holding limits](#holding-limits-and-the-low-torque-pose) | 25.6 A | 22.9 | 26 |
 
-  - **Count 140 W until nogn and nerv have settled which one is right.** 54 W looks likely.
-  - **26.8 A is only accepted once hart has confirmed in writing** that neither of the pack's stops trips and that the voltage at nerv's plug stays above 30.7 V (coordinator, 2026-12-22). Below that the head may lose its 48 V.
-  - **Lower the arms to the holding limits just before the legs move** (coordinator, 2026-12-22), once an arm hangs and is empty. **An arm that isn't down yet or still holds something keeps its normal limits,** and nerv reports it. An empty, hanging arm can't drop anything, so a short dropout of torque does no harm there. By rough estimate an empty arm still makes the 0.6 s: about 3.5 N·m at each J2 motor and 2.7 at J4, of 4.5 and 4. Not simulated or measured.
+  - **Settled since: 74 W for head and nerv, 87 W at worst** (nerv, calculated). Both arms jamming in the sit at the holding limits then take about 23.6 A.
+  - **All 40 of rose's leg runs, with 140 W:** while standing 609 W at worst over 10 s. Both arms jamming during the sit: 887 W at the holding limits, 1,157 W at the normal ones.
+  - **hart has confirmed 860 W for 0.2 s in writing** (calculated, 2026-12-22): no stop of the pack trips, and nerv's plug stays above 30.7 V **from 10 °C up.** Below 10 °C: no getting up and no load on the arms.
+  - **New limits from hart, whole robot: 900 W or 28 A over 0.2 s, 630 W or 19 A over 10 s.** They only hold if the arms have the holding limits before they start to come down.
+  - **Proposed: write the holding limits at every enable and never change them.** Then no limit changes under load. nerv and rose agree, the coordinator decides. J2 then has only 0.4 N·m to spare with 0.35 kg overhead.
+  - **The arms still get down in time with them:** 6 s from any pose, also straight up with 0.35 kg, and 3 s works too. 576 simulated starts each, at most 3.7° behind and 6.9 / 8.6 / 4.0 N·m at J1 / J2 / J4, of 8.5 / 9 / 4. Collisions weren't checked. The position controller and the friction are assumed.
+  - **Lower the arms to the holding limits just before the legs move** (coordinator, 2026-12-22), once an arm hangs and is empty. **An arm that isn't down yet or still holds something keeps its normal limits,** and nerv reports it. An empty, hanging arm can't drop anything, so a short dropout of torque does no harm there. An empty arm still makes the 0.6 s: at most 3.2° behind in 1,620 simulated sits, starting up to 30° forward. Speed up and slow down softly, a quarter of the time each. Not measured.
   - **During the sit itself nerv has nothing left to cut,** so it only reports too much current.
 - **Without the head,** nerv can lower the arms along a stored path, but not put anything down.
 - **"Arm blocked, don't sit" only counts while the head is alive.** Once it's silent, the robot sits and a blocked arm goes limp.

@@ -27,6 +27,8 @@ rose's shoulder without the base (part 1).
 ## 1. Parts
 All are 5052-H32 sheet except the flange. Masses are from the model with holes cut (C).
 
+**The first arm is now planned with parts 3, 4 and 5 milled from 6061-T6** (Cam, 2026-12-22), about 70 g more per arm. [Thicknesses and strength](../study/mini-j1-stop/HIDDEN.md#what-a-stronger-arm-would-cost). Not drawn yet, so the table still shows the bent ones. **Cam also wants the full range of a Booster K1:** [what that takes](../study/arm-range/README.md). Until that is built and tested, the list above stays as it is.
+
 | # | part | sheet | bends | qty | mass each (C) |
 |---|---|---|---:|---:|---:|
 | 1 | Base hat-channel (desk only). **No cut file yet, still drawn with the wrong motor holes** | 3.175 mm | 4 | 1 | 213 g |

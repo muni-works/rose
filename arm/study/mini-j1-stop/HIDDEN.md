@@ -3,6 +3,8 @@
 **Proposal: a smaller coiled spring inside the shoulder's present outline. It works if the arm may swing up behind the body.**
 Cam doesn't want the 122 mm round part of [COIL.md](COIL.md), and J1 is an RS02. Everything here is calculated. Nothing is drawn, made or measured. Rose has checked the space on paper.
 
+**Proposed since: turn this stop 40° forward, free −80 to +185°,** so the arm reaches straight up ([arm range](../arm-range/README.md)). Not decided. The figures below are for −120 to +145°.
+
 ## The idea
 In the old plan the falling arm was caught at 80° behind hanging, while it still had most of its speed. **If it may swing on to 120° behind, it climbs, slows down by itself and brings far less energy.** Then a small spring is enough.
 
