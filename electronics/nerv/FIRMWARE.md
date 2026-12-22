@@ -302,3 +302,5 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
 22. **Port timer emptying,** on one TPS4811 board: 20 A for 0.5 s, then 5 A. `TMR` must be under 0.1 V within 0.1 s. TI describes a pulldown switch but gives no resistance. **Open until measured.**
 23. **Port FETs in a long overload:** 16 to 44 A may last up to 2.35 s. At 44 A each PSMN5R5 takes about 11 W cold and near 20 W hot, the 2 mohm shunt 3.9 W (multisim). Their heating over 2 s isn't checked yet. **Order blocker.**
 24. **Port 6 arming delay:** `HEAD_ESTOP` pulses of 20 us to 1 ms. After every pulse that disarms, port 6 must stay off for at least 150 ms.
+
+**"Cold" in this list means -10 C or colder, measured at `Q7`.** This is the coordinator's working number (2026-12-22) until Cam says where the robots will be used. An ordinary freezer at about -18 C is enough. Seal the board in a bag with a drying agent, and let it dry before anyone powers it in warm air. It's only the test temperature for the stop electronics and doesn't allow walking in the cold: the pack's 10 C limit stays.
