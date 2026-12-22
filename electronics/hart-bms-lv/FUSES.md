@@ -4,9 +4,9 @@
 
 `F1` is the plain fuse. `F5` is the protection fuse with a heater that cuts the pack off for good on overcharge.
 
-**Decided (Coordinator): a stronger `F5` (way 1), on paper, the same pair for both head packs.**
+**Decided on paper (Coordinator), the same pair for both head packs:** `F1` = Schurter UMT-H, 10 A (3403.0284), and a stronger `F5`, 30 or 45 A, whichever keeps clear distance at every current by its sheet. Second source for `F1`: Conquer SDA 010, once its sheet passes the same table.
 
-**Proposed now: `F1` = Schurter UMT-H, 10 A (3403.0284), and a 30 A `F5`, or 45 A if the 30 A one opens too early.** The 10 A `F1` replaces the 20 A Littelfuse 0456020 proposed earlier the same day: it opens at 20 A within 2 minutes, so nothing has to carry 28 A. **`F5` isn't proven:** no sheet for a part above 12 A could be read.
+The 10 A `F1` replaces the 20 A Littelfuse 0456020 proposed earlier the same day: it opens at 20 A within 2 minutes, so nothing has to carry 28 A. **`F5` isn't proven:** no sheet for a part above 12 A could be read.
 
 ## What's wrong today
 
@@ -45,7 +45,8 @@ From its sheet of 2022-03-21:
 
 - **It opens at 20 A within 2 minutes, guaranteed by its sheet.** A frozen, aged P28A pack at −20 °C gives only 22 A into a short; that now opens too.
 - 16 × 5.4 mm and about 5.4 mm high, so about 90 mm² against 43 for the 0456020.
-- **A steady 8.4 to 10 A at 60 °C would age it,** and the AFE lets that through. Proposed: the slow trip goes from 10 to 8 A for 1 s. That's still 1.5 times the highest normal load.
+- **The slow trip stays at 10 A for 1 s.** nogn's answer: if the 48 V goes while the head runs in 40 W mode, the pack gets 7.4 to 7.8 A at once, and nothing in hardware limits how long. A trip there switches the head off while the robot walks.
+- **Proposed instead, a second, slower step: 8 A for 10 s,** in the firmware, on top of the 10 A. A steady 8.4 to 10 A at 60 °C would age the fuse; 10 s of it doesn't. The pack's voltage can't fall much below 9.0 V under load: undervoltage switches off at 2.985 V per cell after 1 s. So 70 W is 7.8 A at most, under the step.
 - If the 40 W mode ever runs from the pack: the 12.5 A type (3403.0285, 1,000 A at 125 V DC, 7.9 A at 60 °C).
 
 **Looked at:**
@@ -81,7 +82,7 @@ The third column is `F1`'s slowest time at 87 % of the current: a cold `F1` carr
 
 ## What has to carry how much
 
-Worst case: both FETs have failed shut and the load is just too small for `F1`. **Up to 20 A for 2 minutes, and up to 12.5 A for over an hour.** In between the sheet gives no slowest time, so everything is laid out for **20 A steady**, at 60 °C:
+Worst case: the discharge FET `Q2` has failed shut, or the AFE is dead with its FETs on, and the load is just too small for `F1`. **Up to 20 A for 2 minutes, and up to 12.5 A for over an hour.** In between the sheet gives no slowest time, so everything is laid out for **20 A steady**, at 60 °C:
 
 | piece | 20 A | |
 |---|---|---|
@@ -89,6 +90,11 @@ Worst case: both FETs have failed shut and the load is just too small for `F1`. 
 | wires | 14 AWG on the cell side; on the head side 16 AWG on each of two contacts, 10 A each | to choose |
 | **plug, the weakest piece:** Molex Ultra-Fit, two contacts per pole | 10 A each, against 12 to 14 A at most | **on paper, not shown:** the figure with 6 contacts loaded and at 60 °C is unread. With one contact broken as well, the other gets 20 A, which is too much |
 | today's XT30 | 15 A steady, 30 A for 1 minute | too weak for 20 A steady; it goes in the next layout |
+
+**One plug contact broken as well:**
+- **With a healthy pack it's covered:** at most 10 A for 1 s, and 8 A for longer than 10 s, on the remaining contact, against 12 to 14 A.
+- **20 A on one contact needs three faults at once:** a broken contact, `Q2` shorted or the AFE dead, and an overload up to 20 A that nogn's own protection lets through. The Coordinator offered to accept that; it's written here for confirmation.
+- **Two of the three can hide.** A broken contact shows only in the plug check at a pack swap. A shorted `Q2` shows nowhere yet: **the firmware has to look at every start whether the output is dead before it switches on, and refuse if it isn't.** Not written yet.
 
 ## Ways not taken
 

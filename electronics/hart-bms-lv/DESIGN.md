@@ -80,7 +80,7 @@ skul's pack box, 2026-12-22: 26.4 mm wide, 67.2 mm long (y −31 to 36.2), 11 mm
   - `TH1` goes between `Q7` and `Q2`.
   - **No layout before the output stage passes the short-circuit simulation.**
   - Tall parts have to stay on one side for the 11 mm.
-- **`J3`'s footprint was wrong** (audit, 2026-12-22): signal holes 2.2 mm off, power holes too small, body too small. Now the same drawing as nerv's. The body ends 5.9 mm past the board edge; that stays, because the plug goes in the next layout.
+- **`J3`'s footprint was wrong** (audit, 2026-12-22): signal holes 2.2 mm off, power holes too small, body too small. Now the same drawing as nerv's. The body ends 5.9 mm past the board edge; that stays, because the plug goes in the next layout. **The plug's place is marked as wrong for this board** (Coordinator); its land record comes from kore.
 - **Cell connections in the next layout (decided after kore's review):**
   - **No weld tabs.** `TP_B0` to `TP_B3` were for the old 21700 lid, which isn't to be printed, and welding straight onto board copper is untested.
   - **`J1` becomes two plated holes** for stranded 14 AWG silicone wire (conductor about 1.9 mm), at least 6 mm apart, each marked + or − in the silkscreen, with a strain relief. Today's pads are 1.0 mm apart, unmarked, and ahead of `F1`.

@@ -1431,6 +1431,20 @@ They share the FET type, but not the driver, clamp, supply filter or place on th
 
 In the loon, not simulated or built.
 
+- **If the upper transistor inside `U7` shorts, nothing stops it (found 2026-12-22, open).** The 5 V line rises to the pack's 50 V and stays there. By hand, `B_FUSED` at 50.4 V, coil from 47 µH down to 0.5 µH saturated:
+
+  | 5 V line | after |
+  |---|---|
+  | above 6 V, the most the AFE's `REGIN` takes | 1 to 10 µs |
+  | above 10 V, the rating of `C67`/`C68` | 2 to 28 µs |
+  | above 30 V | 0.06 to 0.2 ms |
+  | about 49 V | 1.5 ms, and stays |
+
+  - The input capacitors make the first jump, up to about 110 A through the saturated coil. After that `R90` (4.7 Ω) lets up to 10.6 A through.
+  - **There's no clamp and no fuse of its own.** The main fuse is 100 A or more. It ends when `R90` or `U7` burns open: 530 W in a 1206 resistor if something on the 5 V line shorts.
+  - **Lost with one fault:** the AFE, the processor and probably the short-circuit trip, which is fed from the same line. What the FETs do then can't be predicted. **Left:** the backup overvoltage chip, which has its own supply from the cells and its own latch, and the main fuse.
+  - **Proposed, not drawn:** a switch rated 100 V between converter and 5 V line that opens above about 5.5 V in under 1 µs, plus a small fuse for 72 V DC or more ahead of `R90`. A clamp diode alone doesn't hold the line under 6 V.
+  - LV has the same question in small: if its regulator `U7` shorts, the 3.3 V line gets up to 12.6 V. Not worked out yet.
 - **`U7` LM5164**, 100 V buck, 5.0 V, 303 kHz. Feeds the AFE's `REGIN` (which makes 3.3 V) and the CAN part. Replaces `Q10`, which would have run about 2 W in a SOT-23.
 - **Input surge.** `R90` (4.7 Ω) with 4.4 µF is well damped against 1 µH of wiring (about 1 Ω would be enough), so plugging in shouldn't ring towards 100 V. `D21..D23` hold the cell side near 82 V. The part's limit is 100 V.
 - **`U5` ISO1042 and `U6` UCC12050** replace the ISOW1044 (2026-12-22): its 45 V between the CAN lines isn't enough if pack voltage gets on one, see `PACK_PLUG_CAN.md`. `U5` is 2.8 mm tall, `U6` 2.65.
