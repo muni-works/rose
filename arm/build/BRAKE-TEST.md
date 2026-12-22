@@ -23,10 +23,13 @@ Three times each. **a and b come first and need no supply.**
 | | motor | needs |
 |---|---|---|
 | **a** | no power, input open | nothing |
-| **b** | no power, **input shorted** with a short thick wire. **Supply unplugged and put away, input below 1 V on a meter first** | meter |
-| a2 | as a, but `damper` set to 1 before | supply, USB-CAN |
+| **b** | no power, **input shorted** with a short wire of at least 1 mm², firmly clamped, about 4 A flows. A loose contact looks like a motor that doesn't brake. **Supply unplugged and put away, input below 1 V on a meter first** | meter |
+| a2 | as a, but `damper` set to 1 **and saved** before, see below | supply, USB-CAN |
 | c | powered, not enabled, `damper` 0 and 1 | supply, USB-CAN |
-| d | after the CAN timeout, `damper` 0 and 1 | supply, USB-CAN |
+| d | after the CAN timeout, `damper` 0 and 1. **The timeout is off by default:** set `0x7028` to 2000 (100 ms), save, read back | supply, USB-CAN |
+
+**`damper` is lost at power-off unless it's saved** (nerv). For a2: write 1, save with type 22, switch off and on, read it back, only then unplug. Otherwise a2 is just a again. Afterwards write 0, save and read back.
+**Read `damper` once before a if a supply is there,** or else as soon as there is one. The default is 0, but a used motor may be set differently, and then a and b count only for that value.
 
 For c and d the falling weight feeds power back, about 40 W at most (nerv):
 - a diode in the plus lead from the supply, 10 A and 100 V
