@@ -58,7 +58,7 @@ On paper only. Full-body leg work is on hold while the mini learns to walk.
 | Shells 2 mm thick instead of 3 mm | 1.5 kg | Softer panels, easier to crack in a fall. Needs a print test. |
 | Hollow soles | 0.35 kg | Sole wears faster. |
 | **All of these** | **7.2 kg** | **about 53 kg** |
-| Each arm 1.5 to 2.5 kg lighter | 3.0 to 5.0 kg | Reaches 50 to 48 kg. Each arm past J1 would weigh 5.7 to 6.7 kg instead of 8.2: less reach, less lifting, or both. lymb hasn't said whether that is possible. |
+| Each arm 1.5 to 2.5 kg lighter | 3.0 to 5.0 kg | Reaches 50 to 48 kg. Each arm past J1 would weigh 5.7 to 6.7 kg instead of 8.2: less reach, less lifting, or both. lymb puts it at 6.7 kg, 6.2 at the lowest, with smaller elbow motors and a 20 % lighter frame. Nothing lighter is designed, so keep using 8.2 kg for strength and torque. |
 
 **The leg motors stay.** At 49 kg the hip yaw still needs about 23 N.m all the time and 61 at peak, more than an RS03 gives (20 / 60). An RS03 might do at hip pitch and save about 1.1 kg for the pair, but it would limit deep squats.
 
