@@ -200,12 +200,12 @@ Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against 
 - **"USB-C makes the battery last longer. It hardly charges while the head is working."**
 - **"An empty head can't be started from USB-C. Put it on the neck."**
 - **Swapping the head pack, by a trained person** (planned; nothing built, steps 1 and 8 don't exist yet, and neither do the pack's holder, the hook for the neck wires and the flat cable; how the base comes off was checked by skul on the exported files, not on a print):
-  1. **Switch the pack off while the head is still on the robot** (agreed with nogn, not built; nerv still has to say whether it can cut only the head's supply).
-     - The robot sits or is on its support, arms hanging. Unplug USB-C.
+  1. **Switch the pack off while the head is still on the robot** (agreed with nogn and nerv, nothing built).
+     - The robot sits or is on its support, arms hanging, motors off. **Check the support yourself and confirm it:** the robot has no sensor for it. Unplug USB-C.
      - Choose "battery swap" on the head or in the app. The robot cuts the neck's supply, the head shuts down on its pack, and the pack switches itself off, about 30 seconds after it accepts at the latest. Check that the head is dark.
      - Lifted the head without this? It runs on. Put it back on the neck and choose it there. If that doesn't work: "If the head won't switch off", below.
   2. Take the head off the robot. **Mini, gryp's plan, not tested; the latch, its button and the head's cover aren't drawn yet.** The pro isn't covered.
-     - Switch the robot off and wait 10 seconds for the voltage to fade (nerv's estimate).
+     - Switch the robot off, and leave it off until step 12: its supply would wake the pack. Wait 10 seconds for the voltage to fade (nerv's estimate).
      - Turn the head to its stop with flat hands behind the ear holes, without pressing anything. The direction isn't fixed yet.
      - Press the button deep in the chest's back with a fingertip or a pen, and start turning with the other hand. After about 3 degrees let go of the button and turn the rest, up to 45 degrees, with both hands.
      - **If the head pushes back or moves by itself, let go** and check that the robot is really off.
