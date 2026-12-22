@@ -13,7 +13,7 @@ const BOX: Record<string, P> = {
   'brake board': [-42.5, 37.5, -40, 40, 232.5, 240.5], 'front plate': [40, 42, -58, 34, 84, 215], nerv: [42, 67.1, -55, 35, 121, 231], 'nerv upper plugs': [53.6, 64.6, -41, -7, 231, 256], 'nerv left plugs': [53.6, 64.6, 35, 62, 121, 231],
   'left rail': [-46, 44, 55, 58.2, 84, 236], 'right rail': [-46, 44, -58.2, -55, 84, 236], 'front left post': [43, 55, 54, 60, 215, 335.5], 'front right post': [43, 55, -65, -59, 215, 335.5], 'back left post': [-55, -43, 54, 60, 215, 335.5], 'back right post': [-55, -43, -60, -54, 215, 335.5],
   'neck plate': [-58, 58, -57, 57, 335.5, 345.5], 'lip legs (gryp)': [-48, 48, -12, 12, 321.5, 335.5], 'latch with spring (gryp)': [-41, -17, -41, -17, 315, 345], 'neck cable, straight down': [-10, 10, -10, 10, 240.5, 290],
-  'way from the hatch to the jammed bolt (gryp)': [-75, 0, -7.5, 7.5, 275, 290],
+  'way from the hatch to the jammed bolt (gryp)': [-75, 0, -7.5, 7.5, 277, 290],
 }
 const pts: P[] = []
 for (const [r, a, b] of [[39.25, 0, 28], [32.5, 28, 41.5]]) for (let o = a; o <= b; o += 3) for (let k = 0; k < 360; k += 6) for (const q of [1, 0.7, 0.35]) { const u = q * r * Math.cos(k * D), v = q * r * Math.sin(k * D), y = 78.5 - o * C - v * S, z = 271 + o * S - v * C; pts.push([u, y, z], [u, -y, z]) }
@@ -49,7 +49,7 @@ const search = (size: P, others: Record<string, P>, min: number, ok: (b: P) => b
 }
 const show = (t: string, r: ReturnType<typeof search>) => { console.log(`\n${t}: ${r.n} positions`); for (const [z, h] of Object.entries(r.zones).sort((a, b) => b[1].g - a[1].g).slice(0, 6)) console.log(`  ${z.padEnd(18)} x ${h.b[0]} to ${h.b[1]}, y ${h.b[2]} to ${h.b[3]}, z ${h.b[4]} to ${h.b[5]}: least ${h.g.toFixed(1)} mm (${h.why})`) }
 // One part per run, so they can run side by side. Chosen places so far are in CHOSEN; a part is searched against the ones chosen before it.
-const CHOSEN: Record<string, P> = { 'tray 1 back': [-69, -25, -33, 28, 243, 273] }
+const CHOSEN: Record<string, P> = { 'tray 1 back': [-69, -25, -33, 28, 245, 275] }
 const part = process.argv[2] ?? 'panel', without = process.argv[3]?.split(',') ?? []
 const all = { ...BOX, ...CHOSEN }; for (const n of [part, ...without]) delete all[n]
 const PARTS: Record<string, [P, number, (b: P) => boolean]> = {

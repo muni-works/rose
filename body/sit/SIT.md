@@ -35,6 +35,7 @@ So walking stays under an overhead support that can carry the whole robot, and n
   | 912, no. 18 | right hip roll creeps 0.25 degrees in 5 s, 0.2 are allowed | 2.9 |
   | 913, no. 25 | still, but the right ankle is rolled 5.7 degrees, 5 are allowed | 2.3 |
 - **The slow sit, about 8 s on the way down.** Not 2.8 s: with little friction the robot arrives with too much speed and tips forward.
+  - **Tried so far with 14 s and 2 N.m of friction: 0 of 105 fall, 99 sit by the strict rule.** The highest bus voltage is 50.45 V from 50.4, so practically nothing comes back. Worst motor: knee 12.3 N.m rms in 11 s, peak 15.9. The final settings, 8 s with the new damping below, are running.
 - **End stops at hip, knee and ankle within +-1 degree of the drawn angle,** and left and right within 1 degree of each other (rose). With ankle stops 4 degrees apart a robot tipped over sideways without friction. By lymb: about 0.5 degrees is possible with milled stops directly between the leg parts, never through the motor's screws. Shims for setting, both legs measured against each other. No rubber.
 - **Balance damping on the way down: 0.05 s, NOT 0.1 s. Don't put it back.**
 
@@ -44,7 +45,7 @@ So walking stays under an overhead support that can carry the whole robot, and n
   | **0.05 s (new)** | 68 degrees/s, no shaking, stays up |
   | 0.03 s | fell forward |
 
-  The getting-up program shook at 3 Hz with 0.1 s as well, below 0.7 N.m of friction.
+  **The 102 of 105 above and the 14 s runs still used 0.12 s,** with 2 N.m of friction, where it doesn't shake. The getting-up program shook at 3 Hz with 0.1 s as well, below 0.7 N.m of friction.
 
 ### Holding without power and without friction (first result, sketch)
 > **It holds without power, but it is NOT safe to leave alone. A push of 20 N, a light push from a person, tips it forward or back on a 3 degree slope. A sitting robot is never left free.**

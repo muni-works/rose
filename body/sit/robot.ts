@@ -122,6 +122,9 @@ const afterWrongCommands = (rise, plan, tStop, kneeAtStop) => {
 }
 
 // ---- model ----
+// NECK=0.4: neck motors without power the whole time. The head (1.5 kg) nods against that friction in N.m, to its stops at 35 degrees down and 22.5 back,
+// and turns freely. Not set: head fixed to the trunk, as in every other table.
+const LOOSE_NECK = process.env.NECK === undefined ? undefined : +process.env.NECK
 const straightArm = (side) =>
   `<geom type="capsule" fromto="0 0 -.015 0 0 -.295" size=".03" mass="3.1" contype="0" conaffinity="0"/>` +
   `<geom name="${side}armg" type="capsule" fromto="0 0 -.03 0 0 -.40" size=".03" mass="0" contype="4" conaffinity="0" friction=".5 .01 .001"/>` +
@@ -149,6 +152,15 @@ export function buildRobot({ elbows = false } = {}) {
       `<body name="${side}lo"`,
       `<geom name="${side}seat" type="sphere" size=".045" contype="1" conaffinity="2" friction=".8 .01 .001"/><body name="${side}lo"`,
     )
+  if (LOOSE_NECK !== undefined) {
+    const before = x
+    x = x.replace(/<geom name="head"[^>]*\/>/, (g) => {
+      const kg = +g.match(/mass="([^"]+)"/)[1]
+      return `<body name="neck" pos="0 0 .375"><joint name="neckturn" axis="0 0 1" range="-90 90"/><inertial pos="0 0 0" mass="${(kg - 1.5).toFixed(2)}" diaginertia=".0003 .0003 .0003"/>` +
+        `<body name="nod" pos="0 0 .05"><joint name="necknod" axis="0 1 0" range="-22.5 35"/>` + g.replace(/pos="[^"]*"/, 'pos="-.008 0 .026"').replace(/mass="[^"]*"/, 'mass="1.5"') + '</body></body>'
+    })
+    if (x === before) throw Error('head')
+  }
   // the fixed arms become arms with two shoulder joints
   for (const sign of [1, -1]) {
     const side = sign > 0 ? 'l' : 'r'
@@ -351,6 +363,7 @@ export function run(robot, start) {
   const touched = {}
   const range = { low: null, high: null }
   const pushed = {}
+  const tilted = { down: { back: 99, forward: -99, side: 0 }, up: { back: 99, forward: -99, side: 0 } } // how far the trunk leans, degrees: until it sits, while it rises
   const turn = { sit: 0, rise: 0 } // fastest the body tilts while powered, degrees/s
   mj.mj_forward(m, d)
   const height0 = pelvisHeight()
@@ -603,6 +616,11 @@ export function run(robot, start) {
       const phase = rising ? 'rise' : 'sit'
       turn[phase] = Math.max(turn[phase], Math.hypot(d.qvel[3], d.qvel[4]) / DEG)
     }
+    if (step % 5 === 0) {
+      const p = rising || risen ? tilted.up : tilted.down
+      const [a, b] = [leanNow() / DEG, Math.abs(sideNow() / DEG)]
+      Object.assign(p, { back: Math.min(p.back, a), forward: Math.max(p.forward, a), side: Math.max(p.side, b) })
+    }
     if (start.push && pushStep(t)) break
     blockStep(t)
     if (start.rests) restsStep()
@@ -661,7 +679,8 @@ export function run(robot, start) {
     speed,
     margin: balanceMargin(m, d, geom('lfoot'), pelvisPos, leftFoot, rightFoot),
   }
-  const result = { end, pushed, turn, hand: handForce, rose: rising || risen, brokenOff: risen, top: plan?.top, fell: fallSide(end) }
+  if (LOOSE_NECK !== undefined) end.nod = q[qAdr('necknod')] / DEG
+  const result = { end, tilted, pushed, turn, hand: handForce, rose: rising || risen, brokenOff: risen, top: plan?.top, fell: fallSide(end) }
   if (rise) {
     const feet = footXY()
     Object.assign(result, meter.result(), load.result(), {
@@ -705,6 +724,10 @@ function setModel(robot, start, joint, body) {
     m.dof_solref[2 * i + 1] = 1
     m.dof_solimp[5 * i] = 0.9999
     m.dof_solimp[5 * i + 1] = 0.9999
+  }
+  if (LOOSE_NECK !== undefined) {
+    m.dof_frictionloss[m.jnt_dofadr[joint('necknod')]] = LOOSE_NECK
+    m.dof_frictionloss[m.jnt_dofadr[joint('neckturn')]] = 0
   }
   let n = 0
   for (const side of ['l', 'r'])
