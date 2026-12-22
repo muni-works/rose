@@ -182,9 +182,37 @@ Assumed: 100 V at the plug for a few µs, on top of 51.6 V. nerv will send the r
 
 **Proposed: LM5069 controller with an external 100 V FET.** It works from 9 to 80 V and is rated 100 V absolute maximum (TI). It still needs the SMC clamp, about 10 µH, and about 4 µF that is really there at 50 V. That leaves 22 V at 6 µs and 12 V at 10 µs.
 
+Agreed by the coordinator. The coil and clamp sizes stay open until nerv sends the real spike; reserve area for the larger set.
+
+### What the new switch loses, and what replaces it
+
+| Function of `U800` today | LM5069-1 |
+|---|---|
+| Reverse polarity and reverse current | **nothing lost:** `U800` only blocks them with an extra FET, and none is fitted. Today `D808` conducts if the plug is reversed. The keyed plug is the protection |
+| Overheating shutdown | **lost.** Replaced by the power limit, the fault timer and a FET that survives a short |
+| Restart after a fault | latches off instead |
+| `CHUK_EN` turns it off, open wire = off | needs two small FETs on the under-voltage pin |
+| Slow start by voltage slope | start-up at limited power, about 3 ms, 7 ms slowest **[C]** |
+| Over- and under-voltage cut | same, by resistors |
+| Fault and current outputs | lost. The fault output isn't connected to the module today and the current output is a test point |
+| Power-good | kept, and it must now also hold the 12 V converter off. That starts at about 10 V, so otherwise it would load the switch during start-up |
+
+**Reset after a fault:** the LM5069-1 stays off until its under-voltage pin is pulled low or its supply goes away. So a 48 V cycle, re-seating the head (`CHUK_EN`) or a permitted latch restart clears it. The latch must not pulse that pin at any other time. With the pack in, the head keeps running on the pack and 48 V stays off.
+
+### A short at 60 V, FET hot
+
+33 mΩ limits at 1.47 to 1.86 A. 30 kΩ sets 9.1 W, the lowest TI recommends here. 220 nF gives 7 to 17 ms. The FET is assumed to see twice the set power, 0.30 A at 60 V, for 17 ms. That factor of two is a guess. FET limits are read off TI's charts by eye and rounded down.
+
+| FET | 70 °C | 90 °C | 110 °C |
+|---|---|---|---|
+| CSD19532Q5B, 5 × 6 mm | 1.7 × | 1.3 × | **0.8 ×, fails** |
+| CSD19536KTT, D2PAK | 6.0 × | 4.9 × | 3.7 × |
+
+TI asks for at least 1.3 ×. `Q1` beside it is estimated at up to 126 °C, so the small FET is not good enough. The D2PAK passes, but takes about 10 × 15 mm and is about 4.5 mm tall, over the 3.5 mm allowed on the back. A flat hot-swap FET, such as Nexperia's PSMN4R8-100YSE in 5 × 6 mm, could solve both. Its chart hasn't been read: Nexperia refuses automated downloads.
+
 Still to do before it is drawn:
 
-- a FET whose safe operating area covers start-up and a short at 60 V. `Q1`'s type is not checked for this.
+- the FET choice
 - damping for the coil and capacitor against the 12 V converter, and what they do when the port switches on
 - board area for the coil, clamp, capacitors and FET
 

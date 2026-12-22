@@ -72,7 +72,7 @@ Each pulse from the fan restarts a 45 s timer. It must never run out before 40 s
 
 ## The rules as a runnable test
 
-`tools/latch_model.rs` holds the rules, prints the full truth table and tests them. All 29 checks pass. Five rules broken on purpose were each caught. **It tests the rules, not a chip:** the chip's own design has to be tested against it, including brown-out.
+`tools/latch_model.rs` holds the rules, prints the full truth table and tests them. All 32 checks pass. Five rules broken on purpose were each caught. **It tests the rules, not a chip:** the chip's own design has to be tested against it, including brown-out.
 
 **What a stuck input does** (starting on 48 V):
 
@@ -82,17 +82,17 @@ Each pulse from the fan restarts a 45 s timer. It must never run out before 40 s
 | Too hot | **the head restarts by itself after cooling.** The separate cut still turns it off at 60 °C | head stays off |
 | Supply low | an empty pack isn't latched | head stays off |
 | Shutdown request | head turns off after each start | **a clean shutdown isn't latched** |
-| Module supply good | **a clean shutdown isn't latched, and a stopped fan isn't seen** | normal |
-| Fan signal | head turns off after 45 s | the same |
+| Module supply good | **a clean shutdown isn't latched** | normal |
+| "Fan stopped", from the timer | with a stopped fan the head runs 45 s at a time, over and over | head stays off |
 
-No stuck input keeps the head on at 60 °C, because the temperature cut is a separate part.
+No stuck input keeps the head on at 60 °C, because the temperature cut is a separate part. None hides a stopped fan for more than 45 s either. With the timer taken out, the test fails.
 
 **Decided by the coordinator:**
 
 - 48 V that returns while the head is still hot counts. The head starts once it has cooled. Only the head's computer starts: neck and body stay off until someone re-enables them. It reports why it had stopped. If hart's pack stopped for heat, its button rule wins.
 - After a second heat stop in a row it starts only to report.
 - The three risky stuck inputs are accepted, if the module checks at every start that each input has been seen in both states where possible, and reports a stuck one.
-- A stopped fan must be caught by a path that doesn't share an input with "shutdown request" or "supply good". **The rules above don't meet this yet:** "supply good" stuck low hides a stopped fan. The fan timer has to become a separate part that starts from the module's supply itself.
+- A stopped fan must be caught by a path that doesn't share an input with "shutdown request" or "supply good". The fan timer is therefore a separate part, powered by the module's own supply. It tells the latch, and 0.2 s later it also cuts the power itself.
 
 **To confirm:**
 
@@ -103,7 +103,7 @@ No stuck input keeps the head on at 60 °C, because the temperature cut is a sep
 
 From TI's sheet SCPS289B: one-time programmable, 1.71 to 5.5 V, -40 to 125 °C, all pins high-impedance until it has started. Unused pins get a 1 MΩ pull-down.
 
-- **Fits:** 7 inputs and 2 outputs on its 10 pins. Its slow oscillator is off by -6 to +3.8 %, so 45 s becomes 43 to 48 s **[C]**.
+- **Fits:** 7 inputs and 2 outputs on its 10 pins.
 - **Version:** printed on a label and checked at programming. No readback over I2C (coordinator).
 - **Caution:** TI says the outputs are unpredictable until start-up is done. `U23` keeps the converters and the module's switch off for 1.7 s at power-up. The charge switch and the 48 V converter need the same protection.
 - **A wrongly loaded chip** could drive "run" high, and a pull resistor can't stop that. A second condition outside the chip is required.
