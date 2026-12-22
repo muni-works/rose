@@ -47,9 +47,22 @@ Until this is measured, no design may count on the drive limiting what it return
 - **Longest pause of the control loop,** for at least an hour with everything running: cameras, speech, arm policy, logging, network. It must stay under 20 ms; nerv acts at 50.
 - **Air temperature in the chest,** once there is one, with pack and brake working. The neck motor is calculated for 60 C, which is an assumption.
 
-## 6. Whole robot, under the overhead support
+## 6. Bonding contacts: 50 A for half a second. No motor power
+On a test piece with the real parts: bare plate, 1 mm2 wire, crimped lug, toothed washer, M3 screw at its real torque. Then the same with 20 AWG, and with the chuk's contact ring locked. **Not connected to any motor, board or battery pack.** Use a supply of a few volts that is limited to 50 A and switches off by itself.
+1. Measure each contact with a four-wire meter: lug to plate, motor housing to plate, chuk ring to ring.
+2. Send 50 A through it for 0.5 s. Let it cool. Do this three times. For the housing, only from housing to plate with the motor unplugged, never through its bearing or connector.
+3. Measure again, then shake it and measure once more. For the chuk, also after 1,000 changes.
+
+**Pass:** lug to plate 3 milliohm or less, chuk ring 10 or less, housing to plate under 100. None may rise by more than a fifth, and nothing is burnt, welded or loose. The 3 milliohm, the fifth and the three repeats are lymb's proposals.
+
+## 7. Whole robot, under the overhead support
 **Not before a stop button on a cable exists,** used from outside the 1.5 m circle. Test it first, with the motors unloaded: press it, and also pull its plug. Both must stop the robot.
 
+- **Before 48 V goes into the robot: is all its metal joined?** Motors and bearings don't count as a contact between two parts.
+  - Rule: every metal part that a person can touch, or that a 48 V wire can chafe on, is joined to the frame by a wire or a screw contact, or insulated from both.
+  - **Measure first, on each motor type:** is the motor's housing connected to its minus wire? If it is, this plan has to change, so no bonding wire gets drawn or sized before that.
+  - Then, with a four-wire meter: under 0.1 ohm from each foot, each leg part and each arm part to nerv's one tie point, **while every joint moves through its range.** Watch for jumps: a broken strand shows up only in some positions.
+  - Again after the first hours of running, after every fall and at every service. That's how a broken bonding wire is found.
 - **First the support itself, before the robot walks under it:** drop 26 kg through the 100 mm of slack, several times, and measure the peak pull. When the 60 s timer or the stop button cuts power in mid-step, the support has to catch the whole robot.
 - **Look for cracks in both hip arms,** at the inside corner between leg and foot, with a magnifier and dye: after the first 10 minutes of walking, after 1 hour, then every 5 hours. Also after every fall into the support. The intervals are a guess; the calculated stress in the corner is above what 6061 takes for long.
 - **Acceleration at the chest, unfiltered,** from nerv's motion sensor: walking, squatting, getting up, a gentle push. gryp wants to know whether 2 g is a sensible limit for checking the neck's spring.
