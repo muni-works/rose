@@ -102,14 +102,31 @@ Whole-head load, steady voltage after a step **[C]**. The resistance covers the 
 - **At 300 mΩ the head reboots in a loop.** `U23` switches off at 7.1 V, the pack recovers to 9 V, and the head starts again about 3 s later.
 - **The current also exceeds the pack's 5 A** (hart's notes) in every 34 W case above.
 
-**Modes allowed on the pack alone [C],** within hart's 5 A, with 15 mΩ added for this board:
+### When the pack runs low
 
-| Mode | Warm pack, new or aged | Cold and aged |
+**Start the clean shutdown at 10.8 V at rest (3.6 V per cell).** hart uses the same number. The mini runs in 15 W mode on the pack.
+
+An aged P28A pack: 45 mΩ per cell warm, times 2.4 when cold (guess, the ratio of hart's P50B figures), plus 27 mΩ in the pack and 15 mΩ on this board. hart's pack switches off below 2.985 V in any cell for 1 s. Lowest resting voltage that stays above that **[C]**:
+
+| Head load | Warm | Cold |
 |---|---|---|
-| 40 W | never | never |
-| 34 W | from 10.7 V at rest | no |
-| 25 W | any charge | no |
-| 15 W | any charge | any charge |
+| 30 W, realistic | 9.4 V | 10.1 V |
+| 42 W, worst case | 9.6 V | **10.5 V** |
+
+- The pack's own cut comes first. The rail is still at 8.7 V then, above the module's 8.0 V and the module switch, which opens at about 6.8 V.
+- From 10.5 to 10.8 V is the reserve **[E]**. 80 s to sit and shut down uses 68 to 93 mAh, 2.5 to 3.4 % of 2,700 mAh. The rest covers uneven cells and measuring error.
+- "At rest" means corrected for current: measured voltage plus current times the pack's resistance, never the plain voltage under load.
+- **The price:** a warm pack stops with a good part of its charge left, perhaps a third (guess, no discharge curve checked). Once hart has measured the cold resistance, the number can come down.
+
+**Modes allowed on the pack alone [C],** within hart's 5 A:
+
+| Mode | P28A, aged, warm | P28A, aged, cold |
+|---|---|---|
+| 34 and 40 W | pro only, with its own cell | pro only, with its own cell |
+| 25 W, not used on the mini | from 9.1 V at rest | from 10.2 V |
+| 15 W | from 9.0 V | from 9.5 V |
+
+These limits come from the 8 V rail and 5 A alone. The 10.8 V above is stricter and wins.
 
 - **Below 10 °C at the cells: 15 W only,** until hart has measured their cold resistance.
 - skul finds 25 W too hot for the mini in a 35 °C room, so that row is about the pack only.
@@ -119,7 +136,7 @@ Whole-head load, steady voltage after a step **[C]**. The resistance covers the 
 
 1. **The mode follows the pack before the load does.** Software knows the pack's resting voltage and measures its resistance. It allows a mode only if the rail would stay above 8.0 V and the current within hart's limit. At 300 mΩ, 34 W would need 9.9 V at rest for the voltage alone.
 2. **A comparator on the rail, at about 8.6 V,** interrupts the module, which drops to 15 W at once. It catches what the estimate misses. The design guide shows no hardware throttle pin, so this last step is software.
-3. **No restart loop:** after a low-voltage switch-off the head must need a clearly higher voltage to start again, about 9.5 V, or 48 V. `U23` alone can't do that, because its hysteresis is 5 %. This goes into the latch circuit.
+3. **No restart loop:** after a low-voltage switch-off the head must need a clearly higher voltage to start again, 11.1 V at rest, or 48 V. `U23` alone can't do that, because its hysteresis is 5 %. This goes into the latch circuit.
 
 ### Heat without `U5`
 
@@ -153,17 +170,18 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 - **SEAT2 runs through the power plug to `R839`, 10 kΩ to GND.** nerv's hardware accepts 1.50 to 1.90 V, and 10 kΩ gives 1.65 V. A loose plug or broken wire reads 3.3 V and a short to GND reads 0 V. Either one switches off ports 5 and 6 without firmware. Agreed with nerv; calculated, not bench tested.
 - **"48 V good" in the heartbeat: 1 = good, 0 = gone.** nerv also treats 100 ms without a valid heartbeat as gone. On this board, module pin 127 is the other way round: low = good, high = gone.
 - **nerv's port 5:** 51.6 V steady; design for 60 V. Short peak not calculated: assume up to 100 V for a few µs. See the next section.
-- **Charging starts in two steps,** because a sleeping pack only wakes when voltage arrives on its charge contact, so it can't reply first:
-  1. The 10-way's "plugged in" contact is low (tied to GND in the lead, pulled up on the board). Then a small wake current is allowed, about 20 mA through a resistor.
-  2. Full charge only while the pack sends valid HDQ replies. If they stop, back to the wake current. If the 10-way is pulled, nothing.
+- **Charging: wake, then ask, with retries.** A sleeping pack wakes only on a rising edge on its charge contact, after that line was under 0.5 V for about 0.5 s (hart). So it can't reply first, and holding the voltage on doesn't wake it a second time:
+  1. The 10-way's "plugged in" contact is low (tied to GND in the lead, pulled up on the board). Then the wake current is allowed: 1 kΩ from the 12 to 20 V charge supply, 20 mA at most. 5 V isn't enough through 1 kΩ, so there is no charging from 5 V.
+  2. **A valid HDQ reply: full charge within 0.5 s.** An empty pack goes dark after 10 s otherwise.
+  3. No reply within 2 s: off, a 10 kΩ bleed takes the line under 0.5 V for 0.6 s, and the next try starts.
+  4. **Three tries without a reply: stop and report** "pack doesn't answer". Unplugging or cycling the source starts again. A pack under 2.0 V per cell refuses charge, so then the message is "replace the pack".
+  5. Replies stop during charging: off at once, then the same tries. The 10-way pulled: off, nothing.
 
-  3. No reply after 3 minutes: stop and report. Unplugging or cycling the source tries again.
-
-  The pack itself must refuse the wake current below a lowest cell voltage, which hart sets. Replies have to stay fresh the whole time it charges.
+  The wake current is therefore limited in time and can't run on for good. Replies have to stay fresh the whole time it charges.
 
   **The contact:** an open contact reads as missing, and the charge switch stays off while the board's logic has no supply or is in reset. The pull-up is 100 kΩ or more with a series resistor and a clamp, so pack voltage on the contact can't lift the supply.
 
-  `tools/charge_model.rs` tests this with empty, sleeping and missing packs. The two earlier rules fail in it: battery voltage first, and reply first. The pack's behaviour is read from hart's design notes and hart still has to confirm it. Not drawn yet.
+  `tools/charge_model.rs` tests this with empty, sleeping and missing packs. Only the rule above charges in all four cases. Battery voltage first, reply first and holding the wake current all fail. The pack's behaviour is hart's own description, not a measurement. Not drawn yet.
 - **With only the 4-way in,** the board must not charge. Its charge contact can be live if a FET in the pack has shorted, so the charge switch has to block reverse current. With only the 10-way in, the loose end carries pack voltage behind a 10 A fuse and needs a covered housing.
 - Not settled: Molex's hot ratings at 4, 8 and 10 circuits, the fit in the head, and the Micro-Fit's mated length.
 
@@ -187,12 +205,14 @@ Assumed: 100 V at the plug for a few µs, on top of 51.6 V. nerv will send the r
 |---|---|---|---|
 | Today: SMAJ51A, 0.1 µF | 124 V | 124 V | 124 V |
 | Larger clamp only, SMCJ51A | 100 V | 100 V | 100 V |
+| **Chosen: two SMCJ54A, 10 µH, 0.1 µF** | 72 V | 76 V | 81 V |
+| The same with one of the two open | 77 V | 84 V | 89 V |
 | SMCJ51A, 10 µH, 4 µF | 68 V | 78 V | 88 V |
 | SMCJ51A, 22 µH, 4 µF | 65 V | 70 V | 77 V |
 
 **Today's eFuse `U800` (TPS26631) has to be replaced.** It is rated 67 V, or 75 V for 10 ms at 25 °C only. No option above keeps it under 67 V at 6 µs.
 
-**Proposed: LM5069 controller with an external 100 V FET.** It works from 9 to 80 V and is rated 100 V absolute maximum (TI). It still needs the SMC clamp and about 10 µH. **No large capacitors in front of the switch:** the coil and the clamp alone hold it to 73 V at 3 µs, 80 V at 6 µs and 87 V at 10 µs **[C]**. Another 4 µF would only save 4 to 7 V, and would push about 1,000 A through the FET in a short on the board. Only 0.1 µF stays there.
+**Proposed: LM5069 controller with an external 100 V FET.** It works from 9 to 80 V and is rated 100 V absolute maximum (TI). It still needs the SMC clamp and about 10 µH. **No large capacitors in front of the switch:** the coil and the clamps alone are enough, see the table **[C]**. Another 4 µF would only save 4 to 7 V, and would push about 1,000 A through the FET in a short on the board. Only 0.1 µF stays there.
 
 Agreed by the coordinator. The coil and clamp sizes stay open until nerv sends the real spike; reserve area for the larger set.
 
@@ -233,9 +253,9 @@ TI asks for at least 1.3 ×. FET limits are read off the chart by eye and rounde
 
 **Turn-off with the gate capacitor fitted:** TI's circuit (LM5069 figure 27) feeds the capacitor through a diode and empties it to ground through a small PNP transistor with a 1 kΩ base resistor. So it isn't on the turn-off path. Worst case about 3.3 µs: 1.2 µs to react, 1.6 µs to empty the FET's gate at TI's lowest 45 mA, and about 0.5 µs for the transistor's base current **[E]**. Connected directly, the capacitor would add about 1.8 µs. The diode, transistor and capacitor need 100 V ratings.
 
-**Without large capacitors at the input** it still starts cleanly **[C]**: a hard plug-in at 60 V with 2 m of cable (2 µH, a guess) peaks at 68 V at the switch. A 15 to 76 W step at 38 V dips to 36.0 V behind it. The under-voltage cut therefore has to sit below 35 V.
+**Without large capacitors at the input** it still starts cleanly **[C]**: a hard plug-in at 60 V with 2 m of cable (2 µH, a guess) peaks at 69 V at the switch, or 72 V with one clamp open. A 15 to 76 W step at 38 V dips to 36.0 V behind it. The under-voltage cut therefore has to sit below 35 V.
 
-**Clamp: two SMCJ51A in parallel, if they fit.** Each can take the spike alone, so one that fails open costs nothing. If only one fits, the build test must check it, and an open clamp later stays unnoticed.
+**Clamp: two SMCJ54A in parallel, if they fit.** The 51 V type would sit just under the port's steady 51.6 V. Each can take the spike alone, so one that fails open costs nothing. If only one fits, the build test must check it, and an open clamp later stays unnoticed.
 
 ### Where the FET goes
 

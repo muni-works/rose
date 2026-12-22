@@ -24,7 +24,9 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 | Shutdown request | `SHUTDOWN_REQ*` low while the module's supply is good | the 48 V or pack rule is met |
 | Too hot, level 2 | sensor above 60 °C | the same, and the sensor is below the restart level |
 | Fan | no speed signal for 45 s while the module is on | the same |
-| Empty pack | `VSYS_OR` below 7.1 V (`U23`) with no 48 V | the same, and `VSYS_OR` is above about 9.5 V |
+| Empty pack | `VSYS_OR` below 7.1 V (`U23`) with no 48 V | the same, and `VSYS_OR` is above 11.1 V at rest |
+
+**No supply at all, for longer than the memory lasts:** with both 48 V and the pack gone, the latch forgets after about 18 s (calculated, not measured), and the head starts fresh when a supply returns. **This is also how a person clears it: unplug everything, wait a minute, plug in again.** It clears the count of hardware cuts and report mode too. It can't start a hot head, because the temperature sensor is checked at every start. A gap between 1 and 18 s counts as a normal return of the supply and clears nothing else.
 
 **After a heat stop** the pack stays off until its button is pressed (hart, rose#98). A charger never restarts it.
 
@@ -123,17 +125,19 @@ No stuck input keeps the head on at 60 °C, because the temperature cut is a sep
 
 After the second hardware cut in a row the head starts, but the latch raises a "report" signal. The module runs normally and can send its report. Neck and body stay off. The temperature cut still works.
 
-**A person gets out of it in one of two ways:**
+**A person gets out of it in one of three ways:**
 
 1. **On the head pack:** switch it off with its button, wait 1 s, switch it on.
 2. **On screen or in the app:** confirm. The module then holds a "confirmed" line high for 5 s. It counts only if the line was low first, the head is cool and the fan turns. A line stuck high does nothing.
+
+3. **Unplug everything,** 48 V and the pack, and wait a minute (the memory lasts about 18 s).
 
 The software must never confirm by itself. The latch can't check that.
 
 **Limits:**
 
 - With a dead fan the module has 45 s to start and report. How long it takes to start isn't measured. So sending the report comes before anything else at start-up, and it is also saved, before the first shutdown and again at start.
-- Without a pack, about 18 s with no 48 V also clears it.
+- Without a pack, about 18 s with no 48 V also clears it, on purpose or not.
 
 ## The sit time
 

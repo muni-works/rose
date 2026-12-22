@@ -11,11 +11,11 @@ Nothing here has been measured. "Expected" is calculated unless marked as a gues
 | 3 | 48 V switch: short on the board side at 60 V, FET at 100 °C | off for good within 0.82 ms, FET margin 1.6 × | FET still works after 10 shorts, stays off until reset |
 | 4 | 48 V switch: turn-off time in a short | 3.3 µs | 5 µs or less |
 | 5 | 48 V switch: start-up into the empty converter input | 27 to 60 ms, 37 mA at most | no trip in 100 starts, cold and hot |
-| 6 | 48 V switch: spike at the plug, once nerv gives its size | 87 V at the switch for 100 V, 10 µs | 95 V or less |
+| 6 | 48 V switch: spike at the plug, once nerv gives its size | 81 V at the switch for 100 V, 10 µs; 89 V with one clamp removed | 95 V or less, also with one clamp removed |
 | 7 | 48 V switch FET temperature at 40 W, 35 °C room | 94 °C at worst | under 100 °C |
 | 8 | Module: power-on to first report sent and saved | not known | under 40 s, worst of 20 starts, fan unplugged |
 | 9 | Module: clean shutdown | not known | under 20 s, worst of 20 runs |
-| 10 | Empty, cold pack with a full-load step | 40 W mode not allowed; drops back | no reset, no pack trip |
+| 10 | Aged pack at 10.8 V at rest, cold and warm, 15 W mode, load step to 42 W, then sit and clean shutdown | cells stay over 2.985 V | no reset, no pack trip, shutdown completes |
 | 11 | ESTOP detector: last edge to stop | 37 to 90 ms, the 37 is a guess | under 100 ms on 5 boards, over 25 ms |
 | 12 | ESTOP detector: output while the board powers up and down | no pulse | no pulse in 50 cycles, or shorter than nerv's 150 ms |
 | 13 | Temperature cut | 58.7 to 61.3 °C, restart at about 50 °C | inside that range; open and shorted sensor both cut |
@@ -23,3 +23,5 @@ Nothing here has been measured. "Expected" is calculated unless marked as a gues
 | 15 | Each fan starts at the lowest voltage used, hot and aged | not known | starts 50 times out of 50 |
 | 16 | Charging an empty, sleeping pack | wakes, replies, charges | works without pressing the button, unless in ship mode |
 | 17 | 10-way pulled while charging | charge off at once | under 10 ms |
+| 18 | hart's charger on a weak source: 1 kΩ from 12 V and 20 V | may switch on and off | the pack still wakes and replies within 2 s |
+| 19 | Latch memory with 48 V and pack gone | 18 s | over 1 s, under 60 s, cold and hot |
