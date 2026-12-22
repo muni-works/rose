@@ -1,0 +1,15 @@
+[package]
+name = "nerv_eco"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+vcad-ir = { path = "<vcad>/crates/vcad-ir" }
+vcad-ecad-pcb = { path = "<vcad>/crates/vcad-ecad-pcb" }
+vcad-ecad-symbols = { path = "<vcad>/crates/vcad-ecad-symbols" }
+vcad-ecad-fabprep = { path = "<vcad>/crates/vcad-ecad-fabprep" }
+vcad-kernel-sheet = { path = "<vcad>/crates/vcad-kernel-sheet" }
+vcad-kernel-math = { path = "<vcad>/crates/vcad-kernel-math" }
