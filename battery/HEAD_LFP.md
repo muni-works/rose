@@ -406,7 +406,16 @@ Every limit made for the old cells, from the library on main. **All new values a
                 - **A test with a falling head takes the place of the 0.3 Nm, for adults (hart's proposal, audit agrees, 2026-12-22).** For children nothing changes.
                   - Let go from the highest point, robot leaning and lying, **without the ring and without the gears' friction,** because the ring may be worn or oily.
                   - **20 N at most as the peak,** finger-sized tip, at every spot where a finger gets in. Cover new, aged, cold and warm. At the two chest gaps also with a hand-sized block; if a hand has room at the hard stop, that's solved too.
-                  - **Not met as drawn, by far.** Without ring and gears the head's whole weight pulls, about 0.4 J over one radian for the expected head, 0.54 for the heavy one (hart, by hand). At 20 N that takes 20 to 27 mm of give in the cover, measured with a finger in it. It has 3. skul's idea, not checked: with the 55 mm neck leave the turn motor as deep as at 47, about 8 mm more. **So the fall itself has to get slower or shorter.**
+                  - **How hard it falls (skul, by hand, heavy head, without ring and gears; hart gets the same).** Give is what the cover needs at 20 N, measured with a finger in it. Today it has 3 mm; about 8 more if the turn motor stays as deep as with the 47 mm neck, not checked.
+
+                    | robot | 47 mm neck | 55 mm neck |
+                    |---|---|---|
+                    | upright | 0.08 J, 4 mm | 0.05 J, 3 mm |
+                    | leaning 15° (hart) | not calculated | about 0.13 J, 7 mm |
+                    | lying | 0.52 J, 26 mm | 0.42 J, 21 mm |
+
+                  - **Upright a cover can do it, just. Lying down none can:** the fall has to be braked, or "nobody within reach" stays.
+                  - **hart's proposal, for rose and the Coordinator: design the cover for up to 15° of lean in any direction, people allowed within reach up to there.** With 11 mm of give the limit would be about 27° backwards and 33° forwards, without any margin. rose says how far the mini leans when it stands, walks and picks something up. A robot that falls over is a different case.
                   - A head landing on somebody from outside isn't covered by it. "Nobody within reach" stays for leaning and lying down, until the test has passed.
             - It isn't rigid: a child can push the head by hand. Accepted, a rigid pin would hold a finger caught.
             - The ring's friction comes off the force the motor can put on a finger, but it's no protection to count on.
