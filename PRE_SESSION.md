@@ -24,7 +24,7 @@ Print it or copy it, one sheet per session.
 - [ ] 10. **Separate battery cut-off** pulled once with a small load: the motors lose power. One person stays at it and does nothing else.
 - [ ] 11. **Stop button:** press test passed. Again after every plugging in and after 4 hours.
 - [ ] 12. **Room at most 30 °C,** measured. In a warm room the robot may lower its arms and sit down for nothing. **That's annoying, not dangerous.** Let it sit, and treat it as real until someone has read the temperature.
-- [ ] 13. **Nobody within 1.5 m of the feet,** in any direction, for as long as the motors are on. That includes the person with the stop button. **Nobody within reach of the head at all,** motors on or off, before, during and after the session, until the neck's cover has passed its test (coordinator, [`SIT.md`](body/sit/SIT.md)). Without power the head can fall and squeeze a finger. **Open: how somebody takes the head off or reaches the battery then. Until that's written down, no session with a head on the robot.**
+- [ ] 13. **Nobody within 1.5 m of the feet,** in any direction, for as long as the motors are on. That includes the person with the stop button. **Nobody within reach of the head at all,** motors on or off, before, during and after the session, until the neck's finger protection has passed its test (coordinator, [`SIT.md`](body/sit/SIT.md)). Without power the head can fall and squeeze a finger. **Open: how somebody takes the head off or reaches the battery then. audit decides that. Until it's written down here, no session with a head on the robot.**
 
 | Date | Robot | `Q1`, both readings | Minutes walked since the last crack check | At the cut-off | At the stop button |
 |---|---|---|---|---|---|
