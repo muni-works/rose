@@ -91,6 +91,8 @@ Parts with the charger inputs, the plugs that replace what moves out, and 15 (es
 - If the tab areas can be used after all, it's 170 more.
 - Whether 84.4 % can be reached again only a trial placement shows.
 
+**Cover in front** (rose 2026-12-22, planned, nothing made): flat sheet 0.5 to 0.8 mm, UL 94 V-0, on spacers at `H1` to `H4`, about 12 mm above the board; rim down to the board except at the plugs; openings of at most 2 mm over the input transistors and port transistors, a closable one over `J6`. Whether enough air gets through has to be measured. `H1` and `H2` must still touch the frame through their screws.
+
 **With klik gone (Cam 2026-12-22) and the proposed breaker A** (choke, fast trip, bus check, 4 clamps): all 840 parts have a place, 28 are still too far from their chip. The choke takes `C7`'s place in front. With klik on the board the 1 uH choke found none. The second ADS7128 and the air sensor fit in both cases. The processor can't move: nothing else has room for it.
 
 **Trial placement (2026-12-22, 88.5 x 80, two transistors, tab areas lost, nothing routed).** Every part of today's Loon without `Q59`, the panel's 5 V and the USB socket, plus stand-ins for the charger inputs and the new plugs: 823 parts and the extra clamps. Checked with a second script for overlaps, holes, tabs and edges.

@@ -61,11 +61,25 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
 | Extra area | | about 500 mm2 | about 240 mm2 |
 
 - **Bus check:** the main transistors may close only above 90 % of the pack voltage on the bus. Hardware, tested at every start.
-- **Fast trip:** own comparator at `RS1`, about 0.5 us, 160 A (140-180), needs a latch. It must stay above the ripple: 57 A pulses on 64 A peak at about 135 A.
+- **Fast trip** (corrected 2026-12-22; the first sketch needed a gate voltage that isn't there): comparator across `RS1` with its own supply 5 V below `VIN_S`, held by 1 uF. It turns on a PNP, that turns on a 100 V transistor which pulls `HS_G` to ground through 10 ohm for about 10 us. 0.3 us filter plus 0.35 us (0.6 as the bad case). 160 A (140-180), or 171 A (150-193) if the transistors allow it: 57 A pulses on 64 A peak at about 135 A.
+- **Hold:** a second transistor keeps the gates off whenever the breaker has more than about 8 V across it. No logic supply needed.
+- **Latch:** the fast trip pulls `STOP_BOTH` low, so both STOP latches stop. They power up stopped.
+- **Freewheel diode:** FSV20100V from the breaker's output to ground.
+- **B can't use this fast trip:** without the choke `VIN_S` collapses in a dead short. B would need another trigger.
 - **A fits only without klik,** and `C7` (10.2 mm high) then needs a front place or a flatter part.
 - **Decided (coordinator 2026-12-22): A once multisim has confirmed it, B if it hasn't.** If both fail, back to the coordinator, no third version.
 - **multisim must also show for A:** the choke's real saturation curve at 225 A; ringing against the bus capacitors at plug-in, at a load step and with motors that draw constant power; the ripple case with tolerances and temperature, or a lowest trip of about 150 A; the latch at power-up and with a fading supply (hart's fast trip lost its supply before its latch had set, and closed onto the short again); the freewheel diode open and shorted.
-- **Second source for the choke** with the same footprint.
+- **Choke:** Vishay IHLP6767GZER1R0M01 (sheet 34000), second source Bourns SRP1770TA-1R0M with practically the same pads. Read off the makers' graphs, which end at 75-80 A; the rest is extrapolated:
+
+  | | 0 A | 50 A | 75 A | 150 A | 225 A | worst peak by nerv's estimate |
+  |---|---|---|---|---|---|---|
+  | Vishay | 1.10 uH | 0.99 | 0.88 | 0.57 | 0.36 | 230-270 A |
+  | Bourns | 1.00 uH | 0.87 | 0.66 | 0.21 | 0.07 | 280-310 A |
+
+### Brief contact breaks at the neck plug (estimate by nerv, not simulated, not measured)
+- **A seat wire open for about 45 us or longer** switches ports 5 and 6 off for good (`SEAT1` 44 us, `SEAT2` 53 us from the filter values). A person has to switch on again.
+- **Only the 48 V pins open** (there are two in parallel): the head's 16 uF empties and is refilled when the contact closes. Port 5 trips when it has dropped by about 2 to 2.5 V: after about 0.05 to 0.1 ms at 48 to 20 W. It latches off. From about 1 ms on the 16 uF is empty and the peak could reach about 140 A.
+- Open: how long real contacts open on the robot (nogn's neck test), then the seat filter and the head's inrush limit.
 
 ### Distances for the 48 V side (coordinator 2026-12-22, IPC-2221C table 6-1, 51-100 V)
 Not yet in the board or its rules.
@@ -122,6 +136,8 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 - **Neck port, 3 A (2026-12-22):** `J15` is one 12-way latched Molex Nano-Fit (1053141112). **Not hot-pluggable: never connect or disconnect it with 48 V on.** Its hot current rating at 12 circuits isn't confirmed yet, and that blocks the order.
   - `RS15` 25 mΩ, `R702` (RIWRN) 13.0k: 3.7 A typical, 3.46-3.9 A. `R701` (RISCP) 12.4k: 8 A, 7.0-9.1 A. `R703` (RIMON) 2.0k: 0.45 V/A. Timer 15 µF, at least 0.14 s.
   - **Off by default, on only with the head seated.** Two contacts, SEAT1 4.7k and SEAT2 10k to the head's GND. `U33` holds the port off in hardware unless SEAT1 is 0.95-1.35 V and SEAT2 is 1.50-1.90 V. The MCU must ask as well, so a dead or blank MCU also means off. 48 V on a seat wire reads "wrong" and switches both ports off in hardware. **To change in the next circuit version:** `R93` and `R94` (22k) from 0603 to 0805 0.5 W; at 58 V they take 0.14 W. The pull-ups `R91`/`R92` take 0.30 W of their 0.5 W.
+  - **Trying again after a trip** (*proposed* 2026-12-22, firmware only, no new parts): see `FIRMWARE.md`, "Port 5 tripped". Switching `P5_EN` off and on resets `U15` (TI SLUSEE5E 8.3.3.2). The gate rises at about 40 V/ms (0.9 mA into 22 nF): about 0.7 A into the head's 16 uF, below the 3.46 A trip. *Estimated.*
+  - **Heat per try,** estimated: dead short about 3 mJ in `Q15` (8-13 A for a few microseconds at 58 V), at most 10 mJ. A resistive fault around 6 ohm: about 80 mJ in the 1.2 ms ramp, 100 W at the peak. **Check both against the transistor's SOA curve, then multisim.** The slow timer trip (0.14-0.3 s at up to 9 A) can put 140 J into the fault itself, so no retry after that one.
   - Room for 250 mV of ground lift in the head: 1.23 V and 1.78 V.
   - `R101`/`R102` bleed the output below 10 V in about 100 ms and let the MCU check that it is really off before each enable.
 - Shunt: 2 mΩ on ports 1-4 (0.2 W at 10 A), 25 mΩ on port 5 (0.23 W at 3 A).
@@ -143,8 +159,27 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 
 - **nerv's part, in `nerv.loon`:** each limb and the neck motors feed the brake bus through their own 100 V diode (`D51`-`D54`, `D56`), ahead of the port switch. A cut port still has the brake.
 - **Levels:** on at 53.2 V +/-1.2 % (52.56-53.84 V), off about 0.6 V lower. torc: 56.4 / 57.5 / 58.1 V, valid only while the brake works.
-- **Two channels, 3.3 ohm each.** One channel holds 779 W in the worst case, both 1,559 W. rose's design peak is 750 W, a fall onto both arms about 760 W.
+- **Two channels, 2.7 ohm each** (changed 2026-12-22, was 3.3). rose's `POWER.md` asks for 1,000 W with one channel failed. 3.3 ohm would need about 60 V for that, the motors' limit; 2.7 ohm +5 % holds it at about 54 V. Up to 21 A per channel.
+- **Decides alone, from the voltage at each port,** supplied from the brake bus only: no processor, no firmware, no pack needed once it is charged. From 53.84 V to full current in **20 us or less** with 1 mF on the board. At 1,000 W the bus then rises about 0.4 V more.
+- **Energy:** 170 J in one event into a single channel, 1 W on average for a squat every 2 s (rose). Resistor type not chosen.
 - **Brake board's outline and keep-outs** (rose 2026-12-22, on paper): 80 x 68 mm. The middle stays open for gryp's neck wires (x -2 to 18, y -10 to 54, rose's coordinates). The front plate has a flange right under the board's front 18 mm, **x 24 to 42, 1 mm of air**, insulated on both sides. Above it, on the underside: no parts, no solder pins, no bare copper at all, and no 58 V copper or 58 V vias even under the mask. The flange can't be notched (rose: it carries the side push), so the plugs' pins have to stand at x below 24, with only their bodies over the strip.
+- **What the motors take** (RobStride manuals): RS00 and RS02 24-60 V, RS06 and EL05 15-60 V. Overvoltage fault at 60 V, undervoltage fault at 12 V. What a motor does with its bridge at that moment isn't stated; assume the joint goes limp. No setting for returned power is known. Lowest limit on the bus: **60 V, the motors.**
+
+### Sitting down without a working brake (calculated 2026-12-22, nothing measured)
+A motor at speed w can return at most w²/4k, whatever it carries (k = winding loss per torque², from rose's `regen.ts`). For all 19 body motors together, cold windings:
+
+| Joint speed, all at once | Most they can return |
+|---|---|
+| 1 rad/s | 11 W |
+| 1.5 rad/s | 25 W |
+| 2.5 rad/s | 71 W, both arms alone 19 W |
+| 7.6 rad/s (speed limit) | about 650 W |
+
+- **Taken up at the same time:** idle motors about 20 W (rose's guess), head and nerv about 54 W while the input breaker is closed. The input diode blocks the pack, not the head.
+- **So a slow sit needs no brake,** rose's simulated sit returns about 0.02 J (0.4 V on 1 mF). An older, faster one returned up to 50 W for moments: covered with the head on, not with the breaker open.
+- **A fall or a fast stop does need it:** 50.4 to 60 V is only 0.53 J on 1 mF, less than 1 ms at 750 W.
+- **Pack gone in the middle of a sit:** the voltage falls instead of rising. The sit draws power, 1 mF holds about 0.8 J, a few milliseconds. The motors go off and the robot drops. No brake helps there, only the support. A motor that is off returns nothing below its no-load speed.
+
 - **Precharge:** `D50` with 2 x 4.7k from the pack side. A shorted brake bus takes about 0.54 W in each 2 W resistor, for as long as it lasts.
 - **Clamps:** `D61`-`D66` on every port output. When a port opens into a short, its output swings to about -60 V without one, and the TPS48111's SRC pin takes -30 V (multisim). Final values come from multisim.
 

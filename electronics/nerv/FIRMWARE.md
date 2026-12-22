@@ -13,7 +13,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 | 1 | Stay stopped at power-up | Both STOP latches power up stopped. Only a **new press** of the power button can arm: the button itself is the clock, the MCU has no pin on it. Pull `ARM_HOLD` low to allow it | `ARM_HOLD` high again right after the self-test, and high for the whole run (audit 2026-12-22): no bounce can arm anything after a stop |
 | 2 | Precharge the bus | Wait 150 ms after the breaker chip gets its enable (its gate supply takes about 77 ms), then `HS_INP_G` high, wait for VBUS48 (INA228) to come within 2 V of the pack, then `HS_INP` high | Give up after 100 ms and wait 10 s (*proposed*). `R10` takes about 25 W into a shorted bus |
 | 3 | Enable ports one at a time | `P1_ENM`-`P4_ENM`, watching `PORT_FLT` | At least 20 ms apart (*proposed*) |
-| 4 | Check port 5 is off before each enable | `P5_VS` must read near 0 V. If not, `Q15` has failed: latch a fault, don't enable | Every enable |
+| 4 | Check port 5 is off before each enable | `P5_VS` must read near 0 V. If not, **both** `Q15` and `Q38` have failed: latch a fault, don't enable. **One of them shorted isn't noticed today** (the other still switches off). Next version, not drawn: measure `P5_IN` too, on a free input of the second ADS7128. After the port test has charged it: voltage before the test = `Q38` shorted, falls together with `P5_OUT` = `Q15` shorted. Either one: port 5 stays off | Every enable |
 | 5 | Enable port 5 only when seated | `SEAT_OK` high, and `SEAT1_F` and `SEAT2_F` in range | 0.95-1.35 V and 1.50-1.90 V for 100 ms. Off at once if either leaves |
 | 6 | Warn before cutting the bus | Tell the motion controller, let it put the robot down, then raise `BUS_CUT` | Skip the wait only for a short or an E-stop |
 | 7 | Budget the current (**mini**) | Set every motor's torque limit in advance so the sum of the port shares stays inside the pack's limit. See "Pack limits" | Reacting to a measured peak is too late: the pack can trip on undervoltage after about 0.25 s |
@@ -99,7 +99,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
   - **5 V while running, no new parts:** `STOP_R2` closed follows the converter's 5 V. More than 10 % below its value right after the press test, for 1 s: warning and controlled sit. A worn contact gives the same warning. The button still works.
   - Refuse to arm unless both read closed.
 - **Press test** (coordinator 2026-12-22): before every session, after every power-up, and after 4 hours switched on. Motors off, person holds the button until the panel says which contacts opened. Warn from 3.5 hours: two beeps every 5 minutes, then "Sitting soon" for the last 5 minutes. At 4 hours a controlled sit, or hold and call for help if the feet aren't side by side. **A shorted contact isn't noticed until the next press test.**
-- **Pack silent on CAN for 1 s** (hart, coordinator 2026-12-22): controlled sit, no new arming. The pack stays on. Shorter gaps are only logged. Counts only after its first valid message; before that nerv doesn't arm.
+- **Pack silent on CAN for 300 ms** (6 missed messages at one every 50 ms; *proposed* 2026-12-22, was 1 s; a counter that stands still counts as missed; no checksum of its own, CAN's is enough). hart's pack cuts off at most 20 s after its processor hangs, only while driving (coordinator 2026-12-22, depends on the arm times); the sit takes about 6 to 10 s. **Limit for a sit with a silent pack: 15 s,** not 30. Controlled sit, no new arming. The pack stays on. Shorter gaps are only logged. Counts only after its first valid message; before that nerv doesn't arm.
 - **As soon as either contact reads open, `KILL_R` reads low or `VBUS48` falls,** drop `HS_INP`, `HS_INP_G` and every port enable, and stay off until a complete new arming (**required after every stop,** coordinator 2026-12-22). **Why `KILL_R`** (audit): if contact 2 alone opens briefly within 0.39 s after a press, latch 2 stops and its delayed edge arms it again.
 - **`STOP_T1`/`STOP_T2` stay inputs except during the self-test.** With a shorted diode, a wrong level there would hold one contact closed.
 - **Self-test at every start, before ports may enable.** Arming takes a press, so the test uses the presses a start needs anyway:
@@ -271,6 +271,13 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 **If the body's pack cuts off, everything loses power and the robot falls.** nerv can't prevent that; only the support does.
 **Walking only under an overhead support with a person there**, until the points below are solved.
 - **Feet side by side and upright:** nerv plays rose's stored sit (2 s to a crouch). It works if it starts within 0.1 s, so nerv acts at 50 ms (below).
+- **Only the Ethernet link gone** (nogn 2026-12-22, *proposed*): the heartbeat on CAN alone isn't enough. While the motors are on, nerv also needs a fresh, valid motion target, with a counter and a checksum. None for **50 ms** = head gone, the same sit. A head that still says "fine" on CAN doesn't prevent it. nogn has to measure that a healthy head leaves no gap near 50 ms.
+- **Seat fault and still voltage on port 6** (its transistor shorted): stop everything, which opens the main breaker (*proposed*).
+- **Port 5 tripped** (coordinator asked, *proposed* 2026-12-22, not tested). **That alone isn't "head gone":** what counts is 50 ms without a valid target. If targets keep coming, the head runs on its cells: finish the step, feet side by side, sit in order, report it.
+  - **Trying again:** only after the instant trip (`FLT` with no current above 3.4 A for 0.1 s before it), and only while `SEAT_OK` has been good for 1 s. Never after a slow timer trip, an open seat or 48 V on a seat wire.
+  - **Three tries, 2, 10 and 30 s after the trip.** Before each: `P5_VS` near 0 V, then the test current (`PT_ON`, at most 200 ms): the output must rise above 5 V within 60 ms. If it stays low there is a short: no try.
+  - A trip during a try counts. After the third, or three trips within 10 minutes, port 5 stays off until a person comes.
+  - The neck motors' port 6 never comes back by itself.
 - **Trigger, while motors are enabled:** the main computer has been quiet for 50 ms. A small microcontroller on the head sends every 10 ms a counter from the main control loop, how long that loop has been quiet, and a checksum (coordinator 2026-12-22; not drawn yet). nerv uses `quiet = reported quiet time + time since that message arrived`, so a dead microcontroller and a dead computer don't add up. nogn still has to measure that a healthy head never gets near 50 ms.
 - **nerv sends every motor its command itself, at least every 10 ms,** and repeats the last target while the head is quiet. So the motors' own 100 ms timeout never runs because of the head. Worst case from the last good head loop to the last leg motor's first sit command, calculated: 50 ms + 5 ms control tick + 0.3 ms neck bus + 2 ms leg bus = **about 58 ms**. That is below 100 ms even if nerv repeated nothing.
 - **From a half step, on one leg or with a limp leg: damping only.** It's the least bad choice, and the robot still falls: rose's runs all toppled within 0.6-1.6 s. The support is what protects it.
@@ -322,6 +329,8 @@ Without its own pack the head goes dark when the neck opens, and a controlled si
 | 3-4 | port 5 voltage in 10 mV |
 | 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
 
+**Second status message, `0x013`** (nogn, coordinator 2026-12-22; *identifier and layout proposed*), every 100 ms and at once on a change: bytes 0-1 start number, one higher at each start of nerv, kept in flash; bytes 2-3 count of valid presses that enabled the robot since that start; byte 4 port 5's state (0 on, 1 off, 2 trying again, 3 off until a person comes); 5-7 as above. A new start number: the head throws away its targets and waits for a new press.
+
 **Message from the walking software, every 100 ms, 8 bytes,** identifier `0x012` (*provisional, proposed*). Not part of the heartbeat, because a separate chip on the head builds that one:
 
 | Byte | Content |
@@ -372,7 +381,27 @@ nerv switches port 5 off for a while, so that the head runs on its pack and can 
 **"Head doesn't start, look at the light inside":** both seat contacts closed, 48 V on, and no heartbeat after the 20 s and the one pulse. Never during a swap or a pack test.
 
 ## Brake channels
-Test each of the three at start and regularly while standing. A dead or stuck channel: no walking, controlled sit, and the status line names the channel. Cutting motor damping above 56 V is only an extra. Don't count on the RobStride drives limiting returned power.
+Test both at start and regularly while standing. A dead or stuck channel: no walking, controlled sit, and the status line names the channel. Cutting motor damping above 56 V is only an extra. Don't count on the RobStride drives limiting returned power.
+
+## Bus load (calculated 2026-12-22, everything on the bus, worst bit stuffing on the right)
+RobStride: one command and one answer per motor and cycle, 131-160 bits each.
+
+| Bus | Content | Load |
+|---|---|---|
+| Leg, 6 motors at 200 Hz | 1 Mbit/s | 31-38 % |
+| Left arm and waist, 6 motors at 200 Hz | | 31-38 % |
+| Right arm, 5 motors at 200 Hz | | 26-32 % |
+| Leg at 250 Hz | | 39-48 % |
+| Leg at 500 Hz | | 79-96 %, not possible |
+| Neck: targets and joint data, 18 frames every 5 ms (rose, nogn) | shared with the neck motors | 49 % |
+| Neck: two motors at 200 Hz | | 10-13 % |
+| Neck: heartbeat at 100 Hz, three messages at 10 Hz | | about 2 % |
+| **Neck, all together** | | **about 64 %, too much** |
+| Pack, 250 kbit/s | | below 5 % |
+
+- **So the limbs run at 200 Hz.** Reading extra values costs about 1-2 % more.
+- **Neck, *proposed*:** the same 18 frames over CAN every 10 ms instead of 5 brings it to about 39 %. Ethernet carries them every 5 ms as well; nerv uses the newest valid one by its counter. The CAN copy always runs, so nothing has to switch over. rose has to say whether 10 ms is enough to finish a step.
+- CAN FD can't be used there while the neck motors share the bus.
 
 ## Pack limits (mini, 12S1P on a 30 A lead)
 From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measured. **Nothing in hardware enforces these**: nerv's own trips are at about 32 A after 0.44-0.69 s and 70-90 A at once.
@@ -382,6 +411,20 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 | Peak, up to 1 s | 55 A total, or the pack's `discharge_limit_A` if that is lower |
 | Longer | never above 26 A for more than 4 s |
 | Average | 25 A rms over 60 s |
+| In any state (coordinator 2026-12-22) | never above 38 A for more than 1 s |
+| Getting up | everything together below 26 A; the motors at most **22 A, 12 A per leg**. rose's simulated 3 s rise draws at most 15.4 A in all and 7.8 A in one leg at 36 V |
+| hart's value missing | everything together at most 23 A, the motors 19 A or hart's last value less 4 A if that is lower, and only to sit down |
+
+**Lowest voltage under load at nerv's plug.** 35 V comes from the head alone: without charged cells it needs 34 V at its own plug. nerv's logic needs 30.5 V, the motors 24 V.
+
+| Case | With charged cells in the head (*proposed*) | Without |
+|---|---|---|
+| Walking, 0.3 s | 33 V, after bench row 82 | 35 V |
+| Walking, 1 s or longer | 33 V: the ports then get 29 A, 957 W | 35 V |
+| Sitting down | 32 V | 35 V |
+| Getting up | 33 V | 35 V |
+
+**Until bench row 82 has passed, 35 V stays everywhere.**
 
 - **Total means everything the pack delivers.** The head and nerv's own logic (up to about 4 A) bypass the input breaker and its current sensor, so the limb ports get 51 A at most, less nerv's reading error (about 0.6 A, estimated).
 - **Longer than 0.4 s at a time** (calculated, all tolerances): the input breaker's slow trip starts somewhere from 29.8 A up, a limb port's from 14.9 A. So keep all ports behind the breaker together at or below **29 A** and each limb at or below **14.5 A**. Shorter peaks may go higher. The head and nerv's logic don't count towards the 29 A. **This holds while walking too:** hart's reserve of 1,300 W for 1 s only fits from about 43 V under load; below that, a stumble that long may open the breaker.
@@ -435,6 +478,7 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
   - **Way back:** brake over 0.3 s, then down the same path to the noted angles, 2.8 s from the top, at least 1.2 s from lower down, hold 0.4 s, motors off.
   - **Simulated by rose with the head gone after 10 to 90 % of the rise:** 176 of 180 sat without a push, 86 of 100 with a push of 10 N, no falls.
   - **A joint more than 10° behind the path for longer than 50 ms:** fault, brake, go back down. 10° is a guess from the normal 5.4° at most. **It doesn't save a jammed leg joint:** in rose's runs 102 of 108 fell on the way back down, 96 when nothing was done. That stays a case for the overhead support.
+- **Requirement (coordinator 2026-12-22): notice within 50 ms that the tilt sensor is frozen or wrong, then stop using it.** rose's 100 runs each: never faster than 77°/s while sitting down, 54°/s when rising with a push; a healthy sensor at most 2.9° off the leg angles for 50 ms, no false alarm. **Only for sitting down and rising. Walking is open.**
 - **Tilt sensor frozen or wrong** (rose, 100 rises each with the head stopped and a 10 N push; simulated without sensor noise). nerv then sets the ankle correction to 0 and plays the path on. Any one of these counts:
   - exactly the same reading for 50 ms;
   - a jump faster than 150°/s (the body tilts at 77°/s at most while sitting down, 54 while getting up);
@@ -460,7 +504,7 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
   | arm J4 | 0 | 1 s |
   | hip roll, hip yaw, ankle roll, waist | 0 | 0.5 s |
 
-  Ankle correction meanwhile: 0.5 x (lean - expected lean) + 0.1 s x rate. The expected lean goes from the measured one to 6.6° forward: only the difference fades out over the 2.8 s. **An arm that meets resistance: hold** (not simulated).
+  Ankle correction meanwhile: 0.5 x (lean - expected lean) + 0.1 s x rate. The expected lean goes from the measured one to 6.6° forward: only the difference fades out over the 2.8 s. **An arm that meets resistance during a sit goes limp** (lymb 2026-12-22, *proposed*): three readings in a row more than 5° behind the path, then RobStride's stop to all motors of that arm, about 6 ms later. A mark per arm keeps it limp: no command and no enable until a person enables the robot again. **The mark has to survive a restart of nerv.** This is the only exception to never sending the stop to an arm. The hands must be empty. **Which arm path is stored (J1 in 1 s, or rose's slower one) isn't settled: store neither until rose has confirmed.** Whether "arm blocked, don't sit" still counts once the head is silent is with the coordinator.
 - **Open:** walking. There the angles have to come from the head. Which message carries the four words: with nogn. The path itself comes from rose and is checked with a checksum before every rise.
 
 **Head goes silent while getting up** (rose, simulated only: 176 of 180 runs end sitting, none falls; `body/sit/SIT.md`):
@@ -480,7 +524,17 @@ Until 2026-12-22 a limb port could carry almost 20 A forever, but its XT30 plug 
 - Getting up on one leg alone would hold more than 16 A for up to 1.6 s: forbidden (rose; it also needs more torque than the knee has).
 
 ## Limb messages (nerv to torc)
-All *proposed*; agreed in principle with torc 2026-12-22.
+**The mini has no torc drives, all its joints are RobStride** (coordinator 2026-12-22). This table is for later. The current draft is in ecto/torc PR #12, "Supply current limits": two limits and a counter inside each command, at least every 10 ms, fallback after 30 ms, raising only 40 ms after the cuts and once the drive has confirmed them.
+
+**RobStride, the mini:**
+- nerv works out the torque each motor may have from its measured speed and the bus voltage, and caps **every** command before it goes out. `limit_torque` is a fixed ceiling on top, written and read back at each start.
+- Check against the measured port current (`IMON`). Over the share for 0.1 s: lower that limb's caps in steps.
+- **Order when it gets tight:** both arms, waist, the leg with less load, the carrying leg last.
+- **29-bit mode only.** Checked at every start, otherwise no arming. In the 11-bit mode the frames would collide with torc's.
+- **J2 speed** (coordinator, lymb): both J2 motors in position mode CSP, `limit_spd` (`0x7017`) = 2.5 rad/s, like J1. Write and read back at every start and after any motor restart, before anything is enabled. One silent or different: enable none. A motor that reports "not enabled" while running has lost its limits: treat it as a new start.
+- **Low voltage:** RS00 and RS02 are specified from 24 V, RS06 from 15 V, fault at 12 V.
+
+For torc, all *proposed*:
 
 | Item | Value |
 |---|---|
@@ -488,7 +542,7 @@ All *proposed*; agreed in principle with torc 2026-12-22.
 | Rate | 100 Hz |
 | Counted as lost | after 30 ms |
 | No message yet | regen zero, current at the default |
-| Message lost | regen reduced, current at the default |
+| Message lost | the lower of the last limit and a stored fallback |
 | Default current | 10 A divided by the number of motors on the port (3.3 A each with three) |
 | Cutting a share | effective at once |
 | Raising a share | only after the other motors' cuts have had 30 ms to act, so the sum never goes over |
@@ -539,7 +593,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 6. `USB_SEEN` low, and the frame reading tested and normal.
 7. Every torc reports its fixed bus-current limit and limb position. The sum per port must be 38 A or less. **Gap:** RobStride has no bus-current limit that we know of, so this can't be guaranteed on a mixed port.
 
-**Brake fault while moving:** don't cut the limbs, because moving motors still return energy. Set the regen limit to reduced or zero, tell nogn and slow every joint down under control, sit the robot down, then disarm. Do this at the **first** failed channel, RobStrides first. If the second channel fails during that stop, nothing holds the bus under the RobStrides' 60 V rating. *The exact sequence is still to be agreed with torc firmware and nogn.*
+**Brake fault while moving:** don't cut the limbs, because moving motors still return energy. Tell nogn, slow every joint to about 1 rad/s and sit the robot down, then disarm. **Don't lower a feedback or damping limit before it sits** (2026-12-22): a joint that isn't allowed to brake drops its load. At 1 rad/s all joints together return at most about 11 W, less than the idle motors use (`VALUES.md`). Do this at the **first** failed channel, RobStrides first. If the second channel fails during that stop, nothing holds the bus under the RobStrides' 60 V rating. *The exact sequence is still to be agreed with torc firmware and nogn.*
 
 ## Gaps: still depend on firmware, or not covered
 1. **Regen.** Until the brake board exists, nothing absorbs it: the input diode blocks it from the pack.
