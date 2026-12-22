@@ -1,6 +1,6 @@
-# Request for a quote: three lithium cells driven to thermal runaway
+# Request for a quote: six lithium cells driven to thermal runaway
 
-**Draft, not sent to anybody.** Please quote each line separately. Prices, dates and method are yours to propose.
+**Draft, not sent to anybody.** Lines A and B are wanted, line C is an option. Please quote each line separately. Prices, dates and method are yours to propose.
 
 ## The cells
 
@@ -8,15 +8,15 @@
 |---|---|
 | Type | cylindrical 18650, lithium iron phosphate, LithiumWerks APR18650M1B |
 | Energy, weight | about 3.6 to 4 Wh, about 40 g |
-| Charge | full: 3.6 V, until the current is under 50 mA |
-| Number | 3 for the test, 3 as spares, all from one batch |
+| Charge | full (3.6 V, until the current is under 50 mA), or half full from there, as each line says |
+| Number | 6 for lines A and B, 3 more for line C, 4 as spares, all from one batch |
 | Supplied by us | cells, data sheet, safety data sheet, UN 38.3 summary |
 
 ## The question
 
 **How much hydrogen fluoride and carbon monoxide does one cell give off, how fast, how hot, and does it flame?**
 
-## Line A: three cells, one at a time, in air
+## Line A: three full cells, one at a time, in air
 
 - Chamber with air, volume and air flow stated by you. The cell lies on its side, both ends free.
 - Start at 48 °C. Heating foil or plate, about 5 to 10 °C per minute, off as soon as the cell runs away by itself. Please say how you'd do it.
@@ -36,7 +36,7 @@
 
 **Known from published work, to size your method:** 120 to 300 mg HF and 50 to 100 mg CO per cell.
 
-## Line B, option: three more cells, half full
+## Line B: three half-full cells
 
 The same as A. **Published tests on this type of cell gave about twice as much HF when it wasn't full.** So "full" may not be the worst case.
 

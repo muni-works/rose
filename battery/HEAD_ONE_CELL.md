@@ -21,18 +21,31 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 
 ## 2. 25, 28 or 30 W?
 
-**28 W for about 1 s, then about 23 W. No fixed 30 W.**
+**On the neck: 28 W for about 1 s, then about 23 W. In the hand: about 21 W from the start.** Decided by the Coordinator, 2026-12-22; audit judges the version for the hand.
 
 - 26 W plus nogn's peaks need more than 25. An aged warm cell gives 30 W just about, a cool one doesn't.
 - **An output switch with a timer does it without a program** [2]: over its limit for longer than the timer, it switches off and stays off.
 
   | setting | typical | with all tolerances |
   |---|---|---|
-  | limit, 2.1 A at 11 V | 23 W | 20.8 to 25.4 W |
+  | **neck seated:** limit, 2.1 A at 11 V | 23 W | 20.8 to 25.4 W |
   | time over it, 2.2 µF | 1.9 s | 1.1 to 3.2 s |
+  | **no neck:** limit, 1.9 A | 21 W | 18.8 to 23 W |
+  | time over it, 0.12 µF | 0.1 s | 0.06 to 0.18 s |
 
-- **So 26 W for 1 s always works, and 18 W always works.** What's over 25.4 W for longer than 3.2 s is always cut.
-- **In the hand the rule is 1 s, not 3.2.** So once the head has reported 18 W, our processor cuts at over 21 W for 0.3 s. That's a program, with the switch behind it. **audit, is that enough?**
+- **On the neck 26 W for 1 s always work. In the hand everything over 23 W is cut within 0.2 s, without a program.** The rule says 1 s.
+- **18 W in the hand is close to the lowest limit of 18.8.** So nogn has to stay at 18 or under there, peaks shorter than 0.06 s. Or the limit gets a tighter part.
+- **How the switch knows:** two small switches in the head feel the neck itself, not over its plug. They change the limit's resistor and the timer's capacitor directly. A neck whose supply fails still counts as seated.
+
+  | the two say | limit |
+  |---|---|
+  | both "seated" | 28 W for a second |
+  | **both "no neck"** | **21 W** |
+  | they disagree | stays at 28 W for a second, no start and no swap, and the robot sits if it's walking |
+
+- So one bad switch can't take away the power for sitting down. One that's stuck at "seated" shows up at the next lift. A wire that breaks reads "no neck".
+- **A head that's lifted without asking goes dark within 0.2 s.** hart and audit had accepted that.
+- **On the neck the 3.2 s stay.** nerv cuts the 48 V there, but the cell would feed on for that long. For audit.
 - **A part burning under about 21 W isn't seen here at all.** For that there's the line with heat sensors on nogn's board.
 - **Overload:** the converter then gives what it can, the voltage sags, nogn's board switches off under 7.15 V.
 
@@ -54,7 +67,7 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 | 10 | two temperature sensors: cell, converter. The cell's also on a comparator of its own | | heat opens `QD` without a program |
 | 11 | gas line, heat line, own beeper and light, run from the cell | as planned | work without nogn and nerv |
 
-**The converter is the hard part.** TI's TPS61288 fits by voltage (from 2.0 V, up to 18 V), **but only 12 A of its 15 A limit are certain** [5]. An aged cell at 26 W needs 10.9 A on average and about 12.2 A at the peak, at 30 W 14.6. **So one isn't enough.** Either two side by side, if they can share the load (not in its sheet), or a controller with switches of its own. Not chosen.
+**The converter is the hard part.** The Coordinator, 2026-12-22: a finished module or two chips in parallel, whatever has the known way of failing. No hurry. TI's TPS61288 fits by voltage (from 2.0 V, up to 18 V), **but only 12 A of its 15 A limit are certain** [5]. An aged cell at 26 W needs 10.9 A on average and about 12.2 A at the peak, at 30 W 14.6. **So one isn't enough.** Either two side by side, if they can share the load (not in its sheet), or a controller with switches of its own. Not chosen.
 
 **Gone, compared with three cells:** the big measuring chip, its backup chip, the fuse that's blown on purpose, one of the two big switches, balancing. nogn's charger for 10.65 V must never reach this cell: other plug or other key, so it can't be mixed up.
 
@@ -85,7 +98,8 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 
 ## 6. Open
 
-1. audit: point 2 (0.3 s by program, 3.2 s by hardware) and the table in 4.
+1. audit: point 2 (limit by the neck switches, 3.2 s on the neck) and the table in 4.
+   - gryp, skul, nogn: where the two neck switches sit, and their wires to our board.
 2. Converter: two in parallel or a controller. Then heat: at 26 W about 3 W are lost, at 18 W 2 W, in a closed box.
 3. nogn: 11.0 V, dead contact with 15 mF, another plug for the charger.
 4. rose: is 14 W enough for walking?
