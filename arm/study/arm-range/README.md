@@ -76,7 +76,7 @@ Booster's zero pose is arms straight out sideways, so 90° is taken off or added
 
 Fine for the milled parts (about 78 N·m). **Not for the bent ones,** which start to bend at 31. The spring itself then carries up to 36 N·m, because it also stops the motor's rotor. Rose: the post stands the same way to the plate's screws as before, and about 140° from the cable slot.
 
-**Also open: the RS02's own bearing at J1.** Whatever J2's stop takes also tilts J1's output. RobStride gives no limit for that. It's about 25 N·m today, 10 with braking, and 69 to 105 from the highest pose without. One more reason for braking.
+**Also open: the RS02's own bearing at J1.** Whatever J2's stop takes also tilts J1's output. RobStride gives no limit for that. It's about 25 N·m today, 10 with braking, and 69 to 105 from the highest pose without. One more reason for braking. It's on the [test list](../../build/MINI-BUILD.md) now.
 
 ## When the power goes
 **The e-stop counts too:** it cuts the arms, and there is no powered lowering afterwards (coordinator, 2026-12-22). So the arm has to be caught without power.
