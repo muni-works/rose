@@ -114,7 +114,9 @@ const main = (argv: string[]) => {
   const low = argv.flatMap((a, i) => (argv[i - 1] === "--low" ? [a] : []));
   const readFile = argv.find((_, i) => argv[i - 1] === "--read");
   const file = argv.find((a, i) => !a.startsWith("--") && !["--low", "--read"].includes(argv[i - 1]));
-  if (!file) {
+  const strange = argv.filter((a, i) => a.startsWith("--") && !["--low", "--read", "--json"].includes(a) || (["--low", "--read"].includes(a) && (argv[i + 1] ?? "--").startsWith("--")));
+  if (strange.length) console.error(`${strange.join(", ")}: no such option, or nothing after it`);
+  if (!file || strange.length) {
     console.error("usage: node supply.ts board.vcad [--low NET]... [--read FILE] [--json]");
     return 64;
   }

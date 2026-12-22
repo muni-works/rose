@@ -145,12 +145,18 @@ the gryp mini (438 g) and its arm half (82 g) and puts the object 100 to 115 mm 
 With an RS02 at J4, J3 becomes the next limit at about 0.6 kg after the gripper, then J2 at 0.75 kg.
 
 **J1 as RS03:** 500 g more per arm on the torso side, and about $78 more per arm at Robotics Center's prices ($306 against $228, read 2026-12-22).
-It needs a different power connector and shoulder mount.
+What changes in the shoulder, from `shared/robstride.loon`:
+- **Size:** the body is 54.1 mm long instead of 41.5, and 107.2 mm across instead of 78.5. **The shoulders get about 25 mm wider in total,** 12.6 mm per side. The motor can't go deeper into the chest instead: it would hit the neck plate by 5 to 10 mm and the pack by about 4 mm (rose, by hand, 2026-12-22). Not final until the chest is drawn; plugs, the motor's bracket and the shell aren't checked.
+- **Mount:** 8× M4 on 98 mm instead of 9× M3 on 73 mm, front only for both motors.
+- **Output:** 6× M4 on 30.36 mm, flush with the fixed ring around it, so part 2 needs a thin spacer. Its sketch already has both hole patterns.
+- **Cable:** XT30 for power and a separate GH1.25 plug for CAN, instead of one XT30(2+2).
+- Parts 3 to 7 don't change. nerv's port and the 14 N·m limit still fit, calculated ([MINI-POWER.md](MINI-POWER.md)).
 
 ## Can vcad make the cut files?
 Not yet. Tried with vcad 510680c3:
 - **Shapes are right, checked by our own evaluator.** Flat faces of parts 3 to 8 are within 0.01 mm of the design in the STLs, curved ones within 0.04 mm. Corner points in the STEPs that export are within 0.01 mm.
 - **Still do-not-make, every part, 3, 4 and 5 included:** vcad can move a face by about 0.23 mm or leave out a slot, and it doesn't always say so. No message doesn't mean a good part. After vcad's fix, export again and measure every hole and slot in the file. Part 6 also prints the suspected warning, "fell back to the mesh boolean".
+- **Newer check, vcad main 96ad2432b (2026-12-22):** the STLs of parts 1 to 6 match the design on 0.29, 0.37 and 0.4 mm grids: no filled or missing hole, no extra or missing piece thicker than about 1 mm. vcad found no doubled flat faces and no open edges. **This doesn't clear them:** a face moved by 0.1 or 0.2 mm could still be missed, and vcad's fixes aren't in.
 - **STEP:** both part 3 brackets, parts 4 and 5 and the spacers export. It refuses part 2 (not retried since) and part 6, with an error.
 - **Flat patterns:** the command line can't write a DXF, and only a sheet-metal base panel can have holes. Don't use the solid-to-flat tool: it unfolded a plain bracket wrongly without an error.
 

@@ -37,7 +37,37 @@ Everything is simulated, with the worst of three loads and no gearbox friction. 
 
 **True for all of them:** a motor still pushing at full torque when it reaches the stop isn't covered. The software has to keep J1 off the stops.
 
+## J1 pushing into its stop
+Hand sums for spring C (0.9 N·m per degree, hard end at 35°). The arm starts at rest against the spring; no gravity, no friction. **An arm that arrives moving is worse.**
+
+| J1 pushes with | what happens |
+|---|---|
+| 14 N·m (the RS03's limit) | the spring stops it at about 31°. The spring pushes with 28 N·m, but the arm feels only about 14, because the motor takes the rest. Arriving at 3 rad/s or more, it hits the hard end |
+| 17 N·m (RS02 at its peak) | would need about 38°, so it touches the hard end with about 1 J left: about what the arm can take |
+| 20 N·m | hits the hard end with about 3 J left. The arm can take about 1 J, so it probably bends |
+| **60 N·m (RS03, limit lost)** | **goes straight through the spring and hits the hard end with about 27 J. The arm bends,** and the lug and stop see about 1 kN |
+
+- **An arm that is driven into the stop at speed:** see [DRIVEN.md](DRIVEN.md).
+- **No spring of this size can stop 60 N·m.** The torque limit and the software range have to.
+- If the arm is jammed against something solid instead, it bends as soon as J1 passes about 42 N·m.
+- **A weak point that could work: a slipping clutch between J1 and part 2,** set to about 28 N·m. With a ±30% spread it slips between 20 and 36, above the 14 N·m limit and below the 42 that bends the arm.
+  It would make the shoulder wider, and after a slip J1's angle no longer matches the arm. It protects against a slow push; a hard hit isn't worked out.
+- A shear pin is worse: once it breaks, the arm falls.
+- **The clutch doesn't save the arm at the end stop:** pushing with 28 N·m, J1 still reaches the hard end with about 7 J left.
+- Not drawn. **An RS03 needs it, an RS02 doesn't** ([why](../../build/MINI-POWER.md#extra-rules-with-an-rs03-at-j1-coordinator-2026-12-22)).
+
 ## Rules for drawing C
+- **Aim for 0.97 N·m per degree at J1. Fit only a spring that measures 0.86 to 1.10** (coordinator, 2026-12-22; [why](DRIVEN.md#all-tolerances-together)). The table and notes above were worked out at 0.9.
+- **Two Danly springs reach 0.97 at the right distance from J1's axis.** Rates and limits are from Danly's catalog. The hard end is at 35°.
+
+  | spring | distance from the axis | squashed at 35° | in a limp fall | space from the axis |
+  |---|---:|---:|---:|---:|
+  | 9-1214-11, Ø19 × 89 mm (the first choice so far) | 64.3 mm, was 61 | 39 of 45 mm, **87 %** | 66 % | 55 to 74 mm |
+  | **9-1614-06, Ø25 × 89 mm** | 60.5 mm | 37 of 51 mm, **72 %** | 55 % | 48 to 73 mm |
+
+- **Take the Ø25 spring if there's room.** Both stay below Danly's largest travel, but the Ø19 one is close to it at the hard end, and the rule here is low stress. Prices for both are still open.
+- **Neither spring fits between the motor's face and the arm:** part 2 turns only 5.6 to 9 mm in front of it. **So most of the spring's thickness has to sit back beside the motor, in the chest.**
+- **Space in the chest isn't confirmed,** because the chest isn't drawn. Each spring needs a pocket about 90 mm long beside the motor, plus its guide rod, one on each side. That was already so at 0.9.
 - **The spring is captive on a guide rod.** If it breaks it can't fly out, and the pieces still push over most of the travel. That should soften the failure in the table, which assumes the push is gone; work it out when it's drawn.
 - **Size it for low stress,** well inside the spring's rated travel.
 - **Look at it before the arm moves:** the start-up check, or a person's check, covers the spring on both sides.
