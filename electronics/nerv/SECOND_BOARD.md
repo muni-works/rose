@@ -27,7 +27,7 @@
 ## USB-C and klik
 
 - **USB-C socket: moves too,** but not onto this board. rose proposes a small socket on a cable inside the planned rear hatch, 250 to 300 mm from nerv. nerv gets a GH-6 plug for it. Flashing and debugging still work without it: `J6` (SWD) stays on nerv, powered from the pack. If the cable comes off, the robot runs on.
-- **klik header `J7` stays on nerv.** Its lines can't run over a board with 48 V. audit sees nothing that gets less safe without its stop contact, if no klik board has a button that looks like a stop. Leaving klik out completely would save 101 mm² with `Q51`, `R178`, `R179`; not planned.
+- **Decided since then: klik comes off the mini (Cam 2026-12-22), so `J7` goes.** Before that: **klik header `J7` stays on nerv.** Its lines can't run over a board with 48 V. audit sees nothing that gets less safe without its stop contact, if no klik board has a button that looks like a stop. Leaving klik out completely would save 101 mm² with `Q51`, `R178`, `R179`; not planned.
 - **Ethernet stays.** No safety function uses it (nogn). Leaving it out would be Cam's decision.
 
 ## Room for a buzzer (coordinator, nogn; not designed)

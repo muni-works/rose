@@ -45,6 +45,39 @@ The limits are fixed here first, so that the result can't move them. `Q2` and `Q
 
 - **Why the third doesn't help:** the transistor with the lowest threshold carries nearly all the current while it opens. The sheet allows 2.2 to 3.8 V. Matched thresholds aren't something we may rely on (coordinator).
 - **Decided (coordinator):** two transistors, `Q59` goes, room for at least twice today's input clamps. `D72`, `C166` and the transistor type stay open. If nothing passes, the circuit changes, not the limits above.
+
+### A new input breaker, *proposed* 2026-12-22 (nothing drawn)
+multisim ran today's circuit with every delay and up to 16 clamps (`bedc22b`): **no version passes everything.** 47-100 pF at `C166` with 6 to 8 clamps passes a short while running, but only because `C1` makes it trip early; closing onto a short fails in all 24 cases; ripple trips it at every delay.
+
+Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
+
+| | today | A: with a 1 uH choke | B: without choke |
+|---|---|---|---|
+| Closing onto a short | fails | blocked by a bus check in hardware; the choke slows the current as well | blocked by the bus check only |
+| Short while running, worst peak | about 660 A, 66 mJ | about 225 A, 8-20 mJ | about 275 A, 11-22 mJ |
+| Short in a limb behind 0.5 uH of cable or more | breaker often first | port first | breaker may be first |
+| Short right at a port plug | breaker first | breaker first with a short battery lead | breaker first |
+| Input clamps in all | 4 | 4 | 6 |
+| Extra area | | about 500 mm2 | about 240 mm2 |
+
+- **Bus check:** the main transistors may close only above 90 % of the pack voltage on the bus. Hardware, tested at every start.
+- **Fast trip:** own comparator at `RS1`, about 0.5 us, 160 A (140-180), needs a latch. It must stay above the ripple: 57 A pulses on 64 A peak at about 135 A.
+- **A fits only without klik,** and `C7` (10.2 mm high) then needs a front place or a flatter part.
+- **Decided (coordinator 2026-12-22): A once multisim has confirmed it, B if it hasn't.** If both fail, back to the coordinator, no third version.
+- **multisim must also show for A:** the choke's real saturation curve at 225 A; ringing against the bus capacitors at plug-in, at a load step and with motors that draw constant power; the ripple case with tolerances and temperature, or a lowest trip of about 150 A; the latch at power-up and with a fading supply (hart's fast trip lost its supply before its latch had set, and closed onto the short again); the freewheel diode open and shorted.
+- **Second source for the choke** with the same footprint.
+
+### Distances for the 48 V side (coordinator 2026-12-22, IPC-2221C table 6-1, 51-100 V)
+Not yet in the board or its rules.
+
+| Where | At least |
+|---|---|
+| outer layers under solder mask | 0.3 mm |
+| bare pads and leads against each other | 0.5 mm |
+| bare copper on outer layers | 0.64 mm |
+| inner layers | 0.1 mm, 0.2 where there's room |
+
+It counts for every net that can reach 51 V or more in a fault. Nets that reach 31-50 V: 0.4 mm between bare pads. A chip whose pads are closer needs a signed reason of its own.
 - **In the works:** more clamps, shorter trip delay (multisim). What would trip it by mistake: nobody has measured the motors' current ripple. Closing `Q2`/`Q3` with 2 V left can draw up to 67 A for a moment (2 V / 30 mohm, by hand).
 
 ## Battery lead and the breaker's voltage spike (mini, 2026-12-22, *proposed*)
@@ -88,7 +121,7 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 - The limb numbers match torc's chain rating.
 - **Neck port, 3 A (2026-12-22):** `J15` is one 12-way latched Molex Nano-Fit (1053141112). **Not hot-pluggable: never connect or disconnect it with 48 V on.** Its hot current rating at 12 circuits isn't confirmed yet, and that blocks the order.
   - `RS15` 25 mΩ, `R702` (RIWRN) 13.0k: 3.7 A typical, 3.46-3.9 A. `R701` (RISCP) 12.4k: 8 A, 7.0-9.1 A. `R703` (RIMON) 2.0k: 0.45 V/A. Timer 15 µF, at least 0.14 s.
-  - **Off by default, on only with the head seated.** Two contacts, SEAT1 4.7k and SEAT2 10k to the head's GND. `U33` holds the port off in hardware unless SEAT1 is 0.95-1.35 V and SEAT2 is 1.50-1.90 V. The MCU must ask as well, so a dead or blank MCU also means off.
+  - **Off by default, on only with the head seated.** Two contacts, SEAT1 4.7k and SEAT2 10k to the head's GND. `U33` holds the port off in hardware unless SEAT1 is 0.95-1.35 V and SEAT2 is 1.50-1.90 V. The MCU must ask as well, so a dead or blank MCU also means off. 48 V on a seat wire reads "wrong" and switches both ports off in hardware. **To change in the next circuit version:** `R93` and `R94` (22k) from 0603 to 0805 0.5 W; at 58 V they take 0.14 W. The pull-ups `R91`/`R92` take 0.30 W of their 0.5 W.
   - Room for 250 mV of ground lift in the head: 1.23 V and 1.78 V.
   - `R101`/`R102` bleed the output below 10 V in about 100 ms and let the MCU check that it is really off before each enable.
 - Shunt: 2 mΩ on ports 1-4 (0.2 W at 10 A), 25 mΩ on port 5 (0.23 W at 3 A).
@@ -111,7 +144,7 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 - **nerv's part, in `nerv.loon`:** each limb and the neck motors feed the brake bus through their own 100 V diode (`D51`-`D54`, `D56`), ahead of the port switch. A cut port still has the brake.
 - **Levels:** on at 53.2 V +/-1.2 % (52.56-53.84 V), off about 0.6 V lower. torc: 56.4 / 57.5 / 58.1 V, valid only while the brake works.
 - **Two channels, 3.3 ohm each.** One channel holds 779 W in the worst case, both 1,559 W. rose's design peak is 750 W, a fall onto both arms about 760 W.
-- **Brake board's outline and keep-outs** (rose 2026-12-22, on paper): 80 x 68 mm. The middle stays open for gryp's neck wires (x -2 to 18, y -10 to 54, rose's coordinates). A steel strut 20 x 2.5 mm runs right under it from rail to rail, **x 4 to 24, gap 0**. Above it, on the underside: no parts, no solder pins, no bare copper at all, and no 58 V copper or 58 V vias even under the mask. An insulating sheet is glued to the strut.
+- **Brake board's outline and keep-outs** (rose 2026-12-22, on paper): 80 x 68 mm. The middle stays open for gryp's neck wires (x -2 to 18, y -10 to 54, rose's coordinates). The front plate has a flange right under the board's front 18 mm, **x 24 to 42, 1 mm of air**, insulated on both sides. Above it, on the underside: no parts, no solder pins, no bare copper at all, and no 58 V copper or 58 V vias even under the mask. The flange can't be notched (rose: it carries the side push), so the plugs' pins have to stand at x below 24, with only their bodies over the strip.
 - **Precharge:** `D50` with 2 x 4.7k from the pack side. A shorted brake bus takes about 0.54 W in each 2 W resistor, for as long as it lasts.
 - **Clamps:** `D61`-`D66` on every port output. When a port opens into a short, its output swings to about -60 V without one, and the TPS48111's SRC pin takes -30 V (multisim). Final values come from multisim.
 

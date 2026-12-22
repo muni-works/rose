@@ -91,7 +91,7 @@
 
 **2026-12-22: rev A3 (JLC-stock build). Layout and fab files regenerated; NOT orderable.**
 - **Blocker, also in A2:** high-current nets are joined by ~0.11 mm tracks, including the 30 A input `F1` → `Q1`. Measured table in `fab/FAB_README.md`. Needs a power-copper pass.
-- ERC 0 errors, DRC 0 errors / 0 unconnected on a KiCad refill, parity and BOM/CPL clean.
+- ERC 0 errors, DRC 0 errors / 0 unconnected on a KiCad refill, parity and BOM/CPL clean. *(2026-12-22: KiCad 9.0.3, before the shared rules check. It doesn't count for the order gate.)*
 - Open: flagged BOM lines (`Q4/Q11–Q15/Q21–Q25`, `RS15`, `U3`, `J5`, `J7`), and the `RS1` 50 A / 0.5 s pulse rating.
 
 ---
@@ -99,7 +99,7 @@
 **2026-12-20: PR #9 review fixes + `klik` v0.1 HAT update complete (local verification passed, awaiting Cam's go before push/fab).**
 
 - **Schematic & ERC (`nerv.loon` → `nerv.kicad_sch` → `erc.rpt`):** 309 parts, 233 nets. KiCad 9.0.3 ERC = **0 errors**, 4 benign warnings (strapped `U25`/`U26`/`U21` I/O pins tied to `GND`/`+3V3`).
-- **PCB & DRC (`place/nerv_card_fin.kicad_pcb`, `place/nerv_card_fin.kicad_pro`, `place/fp-lib-table`):** 85 × 56 mm, 8-layer JLCPCB controlled-impedance stackup (`JLC08161H-3313`, matte black ENIG). KiCad 9.0.3 DRC = **0 errors**, **0 unconnected**, 10 benign warnings (9 zone-entry `track_dangling` where tracks terminate inside copper pours, 1 `copper_sliver`; 0 silkscreen, 0 via_dangling, 0 starved_thermal, 0 lib_footprint_issues, 0 hole_to_hole @ 0.254 mm JLCPCB 8L spec).
+- **PCB & DRC (`place/nerv_card_fin.kicad_pcb`, `place/nerv_card_fin.kicad_pro`, `place/fp-lib-table`):** 85 × 56 mm, 8-layer JLCPCB controlled-impedance stackup (`JLC08161H-3313`, matte black ENIG). KiCad 9.0.3 DRC = **0 errors**, **0 unconnected** (*doesn't count for the order gate, and 0.2 mm for 48 V is no longer enough*), 10 benign warnings (9 zone-entry `track_dangling` where tracks terminate inside copper pours, 1 `copper_sliver`; 0 silkscreen, 0 via_dangling, 0 starved_thermal, 0 lib_footprint_issues, 0 hole_to_hole @ 0.254 mm JLCPCB 8L spec).
 - **Review fixes addressed:**
   1. High-current copper pours & stitching: filled all 25 zones including `P1_SRC`–`P5_SRC` and `P1_SH`–`P5_SH` (`P2_SH` 22.9 mm², `P5_SH` 18.7 mm²) with multi-via stitching on `P2_SH`.
   2. Full 8-layer `JLC08161H-3313` stackup populated in `nerv_card_fin.kicad_pcb` (`F.Cu`/PP-3313/`In1.Cu`/Core/`In2.Cu`/PP-2116/`In3.Cu`/Core/`In4.Cu`/PP-2116/`In5.Cu`/Core/`In6.Cu`/PP-3313/`B.Cu`).

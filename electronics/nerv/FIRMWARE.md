@@ -50,7 +50,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 
 **How fast:** contact 1 has a filter against plug bounce, two 680 nF in series from `Q7`'s gate to ground (`C219`, `C220`; coordinator 2026-12-22). From opening the contact to latch 1 (audit, calculated): 1.1 ms ordinarily, at least 0.37 ms, at most 2.5 ms at 4.75 V and -10 C, 3.1 ms at -40 C, 5.2 ms at 2.87 V and -10 C, where `U52` has already stopped both latches. With one capacitor shorted about twice as long; the stop still works. Contact 2 alone takes about 5 to 8 ms (`C185`); that only matters when contact 1's path is the broken one.
 
-**The stop button has its own plug, `J4` (JST GH-4, back): 1 STOP2_RET, 2 STOP_NC, 3 STOP2_NC, 4 GND.** Two separate normally closed contacts at 5 V, about 2 mA each. The button box has 60 ohm in contact 1 and 150 ohm in contact 2; kore's lead board adds a 62 mA fuse and 43 ohm in each stop wire, a 62 mA fuse and 16 ohm in the ground wire, and one clamp per wire (`electronics/stop-cable`). A crushed cable, or the two loops shorted together, trips `U48`. `J7` is an extra stop input, never the only one, and needs a shunt on 1-2 when no HAT is fitted.
+**The stop button has its own plug, `J4` (JST GH-4, back): 1 STOP2_RET, 2 STOP_NC, 3 STOP2_NC, 4 GND.** Two separate normally closed contacts at 5 V, about 2 mA each. The button box has 60 ohm in contact 1 and 150 ohm in contact 2; kore's lead board adds a 62 mA fuse and 43 ohm in each stop wire, a 62 mA fuse and 16 ohm in the ground wire, and one clamp per wire (`electronics/stop-cable`). A crushed cable, or the two loops shorted together, trips `U48`. `J7`, klik's extra stop input, goes with the next circuit version.
 
 **The E-stop always drops the robot.** Use it only under the overhead support or with people clear.
 
@@ -61,6 +61,13 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
   - A wire that shorts *intermittently* looks like presses. So arming alone must not move anything: firmware enables ports only after the button has been held for 1 s **and let go** within 5 s, with a fresh reading from the panel, and only while the panel can be read.
   - No remote arming.
 - **Required at every power-up:** both contacts must have been seen open, then closed again (a real press and release) before the first arm. Nothing else finds a jumper left on `J4`.
+- **Which stop, when** (coordinator 2026-12-22):
+  - **All first runs: the stop button on the support stand, on its cable** (`electronics/stop-cable`). As long as it is the only stop, **the robot stays in its support.**
+  - **Press test before each use, both contacts one by one,** as part of the start routine. One press opens both, so nerv has to see each of them open and close again by its own reading. Either one missing: no arming.
+  - **Walking without the support is a gate of its own.** To settle first:
+    - a stop on the robot's back, a wireless stop, or both. Cam chooses then
+    - a short right at a port plug, with a short battery lead, takes the whole robot down instead of one limb. Accepted only for runs in the support
+- **Switching off until the 3 s hold is programmed** (coordinator 2026-12-22): lower the robot into its support, then press stop, then switch off the pack. The 3 s hold with the sit is **unwritten firmware.**
 - **Read both contacts with COMP2 and a DAC step:** `STOP_R1` (PE11) and `STOP_R2` (PE9), each 47k / 33k 0.1 % = x 0.4125 of the wire. PE9 is a 3.3 V pin (4.0 V at most), so never enable a pull-up there. Correct the DAC with the processor's factory-calibrated reference. The latches never depend on these readings.
 
   | State (kore, calculated, +5V at most 5.1 V) | STOP_NC | STOP2_NC |
@@ -254,12 +261,14 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Never write or erase the processor's own flash while a motor is enabled:** the program can stand still meanwhile, longer than these timeouts. Faults go to the separate flash chip.
 - E-stop: limp at once. Damping for up to 1.0 s only on a commanded stop, ending early after 200 ms below 0.1 rad/s.
 - **SEAT opens while running:** one open wire is enough to switch ports 5 and 6 off in hardware, and neither comes back by itself. nerv does the sit without the head, by the rules under "Head goes silent". **If the body already leans too far or has fallen: damping only, never the sit.**
-- **What opened it:** gryp puts the release button's lever in `SEAT1` and the bolt's tear wire in `SEAT2`; the strip has one wire along each edge. Store which opened first and what is open after 20 ms, and report the likely cause: only `SEAT1` = button, only `SEAT2` = bolt or end stop (part broke, replace it), both = lock turned, plug open or head off. A strip torn on one edge looks like the button or the bolt.
+- **What opened it:** gryp puts the release button's lever in `SEAT1` and the bolt's tear wire in `SEAT2`; the strip has one wire along each edge. Store which opened first and what is open after 20 ms, and report the likely cause: only `SEAT1` = button, only `SEAT2` = bolt or end stop (part broke, replace it), both = lock turned, plug open or head off. **48 V on a seat wire** looks the same at first, because nerv reads 3.3 V for "open" and for 48 V. The difference comes after the switch-off: if the wire reads "seated" again once `P5_VS` and port 6 are empty, and nobody touched the neck, report "48 V touches a seat wire" and never try again by itself. A strip torn on one edge looks like the button or the bolt.
 - **Every one of them** is stored in flash as "neck opened under power" and blocks arming, also after a power cycle, until a person confirms: "replace or check the shear pins and look at the chuk's claws".
 - **The head restarts by itself** (nogn): after a short contact break it tries again after about 1 s, a few times. That gives no control back. A sit that has started is finished, and a person must enable again. More than 3 returns within a minute: neck fault, no arming, port 5 stays on (*proposed*). Port 5's trips are above the 2.2-2.8 A of such a restart.
 - **Head's 48 V switch** (agreed with nogn 2026-12-22): if "48 V good" falls while `HEAD_EN` is high, **don't touch `HEAD_EN` for 20 s;** the head's switch retries by itself for about 15 s. Then, **only if the head is also silent,** one restart pulse: **port 5 off for 12 s, then on;** `HEAD_EN` stays high, because nogn's latch chip measures the 48 V ahead of that switch. A head that keeps sending without "48 V good" runs on its pack on purpose and sets bit 7 of byte 1 in the pack message: no pulse, no walking. **Normal:** "48 V good" goes away for about 0.3 s shortly after the head starts or port 5 comes back, because the head tests its switch (nogn). While the head is running the test waits until its battery is charged and warm enough, so it can also come much later. No walking before it has passed. That isn't a neck fault and doesn't count as one of the three returns. Under 10 s the head takes it for a loose contact and may ignore it. **One pulse only,** then stay off and report. **Never after a short on port 5** (its breaker tripped, or `P5_VS` didn't rise). More than three returns of "48 V good" in a minute = report a neck fault. **Only returns with `P5_VS` at 37 V or more just before the loss count:** below that the head's switch may open by itself (30.2-32.7 V), and an aged pack can swing through that range at every step. With a pack in, the head takes 48 V back only from **37 V at its plug** (nogn), about 37.8 V at nerv's. So a loose contact during a dip isn't counted (nogn); it's still stored in the log, and the seat contacts, a silent head and bit 7 of byte 1 stop the robot as before.
 
 ## Head goes silent *(simulated by rose, nothing tested)*
+**The head's pack can cut off without warning** (hart 2026-12-22): when its processor hangs, at most of its restarts, and for good after three restarts without 10 clean minutes in between, until a person presses the pack's button. Drawn, not simulated. nerv treats it like any silent head: it never waits for the head, finishes the sit, and a head that comes back doesn't get control until a person has enabled the robot again. If only the head's pack goes and port 5 still feeds the head, "No pack, no walking" applies.
+**If the body's pack cuts off, everything loses power and the robot falls.** nerv can't prevent that; only the support does.
 **Walking only under an overhead support with a person there**, until the points below are solved.
 - **Feet side by side and upright:** nerv plays rose's stored sit (2 s to a crouch). It works if it starts within 0.1 s, so nerv acts at 50 ms (below).
 - **Trigger, while motors are enabled:** the main computer has been quiet for 50 ms. A small microcontroller on the head sends every 10 ms a counter from the main control loop, how long that loop has been quiet, and a checksum (coordinator 2026-12-22; not drawn yet). nerv uses `quiet = reported quiet time + time since that message arrived`, so a dead microcontroller and a dead computer don't add up. nogn still has to measure that a healthy head never gets near 50 ms.
@@ -400,7 +409,7 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 **nerv runs the rise and the sit itself** (rose 2026-12-22, *proposed*, nothing programmed or tested):
 - **The head sends no joint angles for them.** It only says "get up", "go on", "stop" or "sit". nerv plays the stored path and corrects the ankles with its own tilt sensor, as on the way back down. Angles from the head that arrive during this time are ignored and logged.
 - **"Go on" must keep arriving.** The heartbeat shows a dead head within 50 ms. The word itself is in `0x012` (byte 1, *proposed*, being agreed with nogn), which comes every 100 ms: missing for 300 ms, back down the same path. So a wrong head can stop the rise, but not tip the robot over.
-- **"Get up" counts only from sitting, and only after a 0 before it.** During the rise 0 or an unknown value counts as a missing "go on". "Arm blocked" beats "sit". What "stop" does halfway: open, with rose.
+- **"Get up" counts only from sitting, and only after a 0 before it.** During the rise 0 or an unknown value counts as a missing "go on". "Arm blocked" beats "sit". **"Stop" halfway means back down the same path** (rose, simulated: no falls). Holding a half squat isn't simulated.
 - **Why:** in rose's simulation wrong angles for 200 ms during the rise, plus a push of 10 N, made 42 to 60 of 100 runs fall. Even 5° is too much, so a limit on the size of the error doesn't help.
 - **Path and correction** (rose 2026-12-22, exactly as simulated; **signs and zero points are the model's: check them on one leg before any real motor gets them**). Degrees, smooth between the rows. Hip negative = thigh forward, knee positive = bent, ankle negative = toes up:
 
@@ -421,11 +430,37 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
   | 3 | -21.3 | 25 | -12.5 |
 
   - **Start:** note the angles it really sits at. The difference to the first row is added and fades out over the first second. Hip and knee never go further than those angles.
-  - **Lean error** = measured lean forward + (hip + knee + ankle of the path). Its value at the start is subtracted and fades out over 0.6 s. **Added to both ankles:** 0.5 x lean error + 0.05 s x lean rate. No limit of its own yet: a jumping tilt sensor would go straight to the ankles (rose is asked to simulate one of 10°).
+  - **Lean error** = measured lean forward + (hip + knee + ankle of the path). Its value at the start is subtracted and fades out over 0.6 s. **Added to both ankles:** 0.5 x lean error + 0.05 s x lean rate. Limited to 10°. The limit alone doesn't help against a wrong sensor, see "Tilt sensor frozen or wrong".
   - **Drives:** 300 N·m/rad and 5 N·m·s/rad at hip and knee, 268 and 6.7 at the ankle joint, every 5 ms. At most 36 N·m at hip and knee, 19.5 at the ankle joint, 14 A per leg, 28 A in all.
   - **Way back:** brake over 0.3 s, then down the same path to the noted angles, 2.8 s from the top, at least 1.2 s from lower down, hold 0.4 s, motors off.
   - **Simulated by rose with the head gone after 10 to 90 % of the rise:** 176 of 180 sat without a push, 86 of 100 with a push of 10 N, no falls.
-  - **A joint more than 10° behind the path for longer than 50 ms:** fault, brake, go back down. *Open:* 10° is a guess from the normal 5.4° at most; a joint that really sticks isn't simulated yet.
+  - **A joint more than 10° behind the path for longer than 50 ms:** fault, brake, go back down. 10° is a guess from the normal 5.4° at most. **It doesn't save a jammed leg joint:** in rose's runs 102 of 108 fell on the way back down, 96 when nothing was done. That stays a case for the overhead support.
+- **Tilt sensor frozen or wrong** (rose, 100 rises each with the head stopped and a 10 N push; simulated without sensor noise). nerv then sets the ankle correction to 0 and plays the path on. Any one of these counts:
+  - exactly the same reading for 50 ms;
+  - a jump faster than 150°/s (the body tilts at 77°/s at most while sitting down, 54 while getting up);
+  - **more than 5° away from the leg angles for 50 ms:** minus (hip + knee + ankle) of the leg that agrees better. Only with both feet flat, only forward and back. A good sensor was off by 2.9° at most;
+  - the chip's gyro and acceleration disagree, or its self-test failed at the start: then no rise at all.
+  - 5° and 150°/s are starting values, to be set again on the robot.
+
+  | Sensor | fell of 100 |
+  |---|---|
+  | good | 0 |
+  | frozen / off by 20°, not noticed | 62 / 77 |
+  | frozen, correction off after 50 ms | 11 |
+  | off by 20°, noticed by the leg angles | 10 |
+  | off by 20°, correction off after 200 ms | 79: too late |
+  | never used again after the head stops | 9 |
+- **Arms out when the head goes silent** (rose, simulated standing still: 0 falls in 200, also with 0.35 kg in each hand). Arms and body move together, then the normal sit starts at 3 s. All start at once, blended with u²(3 - 2u), each from its measured angle:
+
+  | Joint | to | time |
+  |---|---|---|
+  | hip, knee, ankle | -19.1 / 25 / -12.5 (first row of the sit) | 2.8 s |
+  | arm J1 | 0 | 2.8 s |
+  | arm J2 | 45° outward | 1 s |
+  | arm J4 | 0 | 1 s |
+  | hip roll, hip yaw, ankle roll, waist | 0 | 0.5 s |
+
+  Ankle correction meanwhile: 0.5 x (lean - expected lean) + 0.1 s x rate. The expected lean goes from the measured one to 6.6° forward: only the difference fades out over the 2.8 s. **An arm that meets resistance: hold** (not simulated).
 - **Open:** walking. There the angles have to come from the head. Which message carries the four words: with nogn. The path itself comes from rose and is checked with a checksum before every rise.
 
 **Head goes silent while getting up** (rose, simulated only: 176 of 180 runs end sitting, none falls; `body/sit/SIT.md`):
@@ -473,6 +508,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 | 4 | Brake | board silent or plugs out; a channel failed; a limb diode shorted or open |
 | 5 | Wiring or motor | 5 V too low; frame reading not normal or its test failed; port tripped; port 5's off-check failed; neck opened under power; CAN timeout not read back; a motor or torc missing; current limits too high |
 | 6 | Panel or cooling | panel lost; its 3.3 V wrong; fan lost; too hot; a temperature sensor missing |
+| 7 | Head | head doesn't start; module has no power (kore, panel plan). The label tells people to let a running write finish first |
 
 ## Arming checks (each start, each with its own reported reason)
 **After the voltage watch has tripped, or the 3.3 V or 5 V was ever out of range:** store it in flash. No arming, also not after a restart, until a person has checked the board and cleared it (coordinator 2026-12-22). A dead processor doesn't arm anyway; the hardware part of this rule is still to be drawn.
@@ -578,5 +614,6 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
     - **A resistor of 100, 250, 500 and 1000 ohm on each port:** note which ones the test refuses at 36 and at 58 V.
 33. **Nod near its ends** (gryp): force on a finger dummy, first touch and held, robot upright and leaning, ring new and worn. Below 50 N.
 34. **Battery plug `J1`:** measure a real mated plug with its cable and bend from the board edge (coordinator). Planned: 50 mm. Same for the waist plug `J20` (height behind the board; distributor figure 7.0 mm, rose has room for 7), `J4` and `J18` (4.3 mm, distributor).
+35. **Current ripple of the motors** (coordinator): current probe on the battery lead and at a limb port, every motor type, **a real RS06 first** (it decides the breaker's trip level), standing, walking on the support and stalled at its limit. Note frequency and height above the average. Compare with multisim's table before the breaker's trip level is fixed.
 
 **"Cold" in this list means -10 C or colder, measured at `Q7`.** This is the coordinator's working number (2026-12-22) until Cam says where the robots will be used. An ordinary freezer at about -18 C is enough. Seal the board in a bag with a drying agent, and let it dry before anyone powers it in warm air. It's only the test temperature for the stop electronics and doesn't allow walking in the cold: the pack's 10 C limit stays.

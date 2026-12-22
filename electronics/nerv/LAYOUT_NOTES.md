@@ -65,7 +65,7 @@ These are lessons from nerv v0.3 (`../limb-controller/v03`, retired) and nx-hat.
 - **Sideways, in the board's plane:** `H1` and `H2` can move up to about 2 mm against `H3` and `H4`. rose holds the board firmly at `H1` and `H2` and gives `H3` and `H4` play. **Open:** how much play, and that it sits in the tab, not in this board's holes.
 - **No condensation, no conductive dirt on this board** (audit): the 2 mm at `J1` are only enough then. This belongs in the housing notes too.
 - **Room:** 10 mm behind the board, 11 mm in front (hard limit), beside it see the outline above.
-- **One plate instead of tabs** (rose 2026-12-22, on paper): 1.5 mm aluminium, 9.5 mm behind the whole board. The holes no longer move against each other. With 3 mm of air that always stays, **parts on the back may be 6.5 mm high at most,** except `J20` (about 7.0, distributor figure). Tallest others by their sheets or listings: `L1` 4.5, `J4`/`J18` about 4.3, clamps about 2.6. Solder ends of the through-hole plugs also point there: at most 3 mm, to be measured. If the coordinator accepts the plate, the limits "under the tabs" can be looked at again.
+- **One plate instead of tabs** (rose 2026-12-22, on paper): 1.5 mm aluminium, 9 mm behind the whole board (2 mm plate). The holes no longer move against each other. With 3 mm of air that always stays, **parts on the back may be 6 mm high at most,** except `J20` (about 7.0, distributor figure). Tallest others by their sheets or listings: `L1` 4.5, `J4`/`J18` about 4.3, clamps about 2.6. Solder ends of the through-hole plugs also point there: at most 3 mm, to be measured. If the coordinator accepts the plate, the limits "under the tabs" can be looked at again.
 - **Plug limits:** the lowest in the chest is JST GH with 85 °C, the plug's own heating included (JST). Amass XT90: 120 °C, but at 45 A it may warm by up to 85 K by itself.
 
 ## Next board: does it fit? (measured 2026-12-22, before any placement)
@@ -90,6 +90,8 @@ Parts with the charger inputs, the plugs that replace what moves out, and 15 (es
 - The USB cable's protection `U24` has to stay on nerv's end (coordinator), 14.6 more: **about 153 spare, not 168.**
 - If the tab areas can be used after all, it's 170 more.
 - Whether 84.4 % can be reached again only a trial placement shows.
+
+**With klik gone (Cam 2026-12-22) and the proposed breaker A** (choke, fast trip, bus check, 4 clamps): all 840 parts have a place, 28 are still too far from their chip. The choke takes `C7`'s place in front. With klik on the board the 1 uH choke found none. The second ADS7128 and the air sensor fit in both cases. The processor can't move: nothing else has room for it.
 
 **Trial placement (2026-12-22, 88.5 x 80, two transistors, tab areas lost, nothing routed).** Every part of today's Loon without `Q59`, the panel's 5 V and the USB socket, plus stand-ins for the charger inputs and the new plugs: 823 parts and the extra clamps. Checked with a second script for overlaps, holes, tabs and edges.
 
