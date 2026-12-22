@@ -33,6 +33,8 @@
 [let SERVO_Y 20.14]     ; case width
 [let SERVO_CASE 40.0]   ; case depth along the shaft axis
 [let SERVO_SPAN 51.1]   ; over both output shafts
+[let HORN_PCD 14.0]      ; horn screw circle, 8 holes at 45 degrees
+[let HORN_HOLE 2.2]      ; PROVISIONAL horn hole diameter: the drawing gives no screw size
 [let LEG_BLOCK 36.0]    ; size of the visual leg blocks in model.loon, not a servo dimension
 
 ; ---- egg seam (tilted seam plane) ----

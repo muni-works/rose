@@ -8,21 +8,21 @@ Sources: `loon/fab.loon` (parametric parts) and one entry per part `loon/fab-*.l
 
 ## Parts (`stl/`, `parts.csv`, plate: `../renders/kywy-fab-plate.png`)
 
-The committed 11-part set (`stl/`, `parts.csv`) is exported from `loon/fab.loon`, passes `tools/stlcheck.rs` and fits a 250 mm bed. The plate render shows the older parts. Solid mass is about 569 g. Slicer infill will cut the thick parts.
+The committed 11-part set (`stl/`, `parts.csv`) is exported from `loon/fab.loon`, passes `tools/stlcheck.rs` and fits a 250 mm bed. The plate render shows the older parts. Solid mass is about 567 g. Slicer infill will cut the thick parts.
 
 | part | qty | material | notes |
 |---|---:|---|---|
 | egg_cap | 1 | ASA, warm paper | 2.5 mm wall. 4 magnet posts at the seam (6 × 3 mm N52). Lifts off by hand for battery access. |
 | egg_belly | 1 | ASA, warm black | Alignment lip, 4 magnet posts, 2 leg openings, USB-C slot with 3 vents each side at the back (`../renders/kywy-belly-back.png`). |
 | hip_frame | 1 | PETG | The chassis: hip yaw servo pockets, M3 bosses to the belly. The pack and nerv sit on it. |
-| u_bracket | 7 | PETG | Generic servo U: hip roll/pitch, ankle, neck. **Placeholder horn pattern.** |
-| link_thigh / link_shin | 2 + 2 | PETG | Servo cradle + spar + horn plate. **Placeholder.** |
-| foot | 2 | TPU 95A, paper | Four toes, flat sole, horn post. **Placeholder horn holes.** |
+| u_bracket | 7 | PETG | Generic servo U: hip roll/pitch, ankle, neck. **Horn hole size provisional.** |
+| link_thigh / link_shin | 2 + 2 | PETG | Servo cradle + spar + horn plate. **Horn hole size provisional.** |
+| foot | 2 | TPU 95A, paper | Four toes, flat sole, horn post. **Horn hole size provisional.** |
 | head_front / head_back | 1 + 1 | ASA, paper | 2 mm shell, eye sockets, bill socket, yaw opening. |
 | bill | 1 | translucent PETG or clear SLA | Solid light pipe with a 5 mm LED pocket at the root. |
 | eye | 2 | warm black | Press fit. |
 
-**Don't print `hip_frame`, `u_bracket`, `link_thigh` or `link_shin`.** Their LX-225 hole patterns are placeholders. The `print` column in `parts.csv` says which parts are usable as look-and-feel prints.
+**Don't print `hip_frame`, `u_bracket`, `link_thigh` or `link_shin`.** The horn holes follow the drawing (8 on a 14 mm circle), but their 2.2 mm diameter is a guess: `HORN_HOLE` in `loon/params.loon`. The case and ear holes are still placeholders. The `print` column in `parts.csv` says which parts are usable as look-and-feel prints.
 
 How the shells and links join:
 
@@ -35,10 +35,11 @@ How the shells and links join:
 
 Still wrong, not fixed:
 
-- **Link horn plates:** the horn holes cut the spar and never reach the plate, so the plate has no holes. Waiting for the LX-225 drawing.
+- **Link horn plates, screw access:** the holes go through the plate, but three of the eight (the top ones) run into the spar behind it, so no screw or driver gets in from that side. Fix it when the horn screw is known.
+- **Horn screw size:** unknown. Get it from Hiwonder or a real servo, set `HORN_HOLE`, then re-export the four parts.
 - **The internals don't fit the egg,** and the cap has no opening for the head. See "Packing" at the end of `../README.md`.
 
-An LX-225 dimension drawing is on [openelab.io](https://openelab.io/fr/products/lx-225-bus-servo) (a reseller). It gives a 40 × 20 × 40 mm case, 51 mm over the shafts, and horns with 8 holes on a 14 mm circle. It doesn't give the horn screw size.
+An LX-225 dimension drawing is on [openelab.io](https://openelab.io/fr/products/lx-225-bus-servo) (a reseller). It gives a 40 × 20 × 40 mm case, 51 mm over the shafts, and horns with 8 holes on a 14 mm circle. It doesn't give the horn screw size, so `HORN_HOLE` is provisional.
 
 ### USB-C: panel-mount extension (nothing bought)
 
@@ -85,7 +86,7 @@ No price is proposed to the shop.
 
 ## What blocks a first build
 
-1. **The LX-225 drawing.** Case, horn spline and hole pattern, and mounting ear pattern. Every bracket, link, foot and the hip frame use placeholders (`loon/fab.loon` `SERVO_*`, `HORN_*`). Fix it from Hiwonder's drawing, or measure one servo with calipers.
+1. **The LX-225 drawing.** Horn screw size, horn spline and mounting ear pattern. The horn hole size and the ear holes are guesses (`loon/params.loon` `HORN_HOLE`, `loon/fab.loon` `hip-frame`). Fix it from Hiwonder's drawing, or measure one servo with calipers.
 2. **Electronics for prototype 0.** nerv LV doesn't exist yet: the v0.3 placement and the ≤ 110 mm target are in the nerv session. Bench stand-in, no new hardware design:
    - a Pi 5 or CM5 IO board, tethered
    - Hiwonder's bus debug board or any half-duplex USB-TTL adapter on the LX bus
