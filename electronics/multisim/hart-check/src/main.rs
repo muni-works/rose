@@ -15,7 +15,7 @@ use vcad_ecad_sim::circuit::{BjtModel, Device, MosfetModel, Polarity};
 #[derive(Clone)]
 struct Opt {
     max: bool, r: f64, l: f64, cell: f64, pack: f64, delay: f64, tj: f64, slow: bool, beta: f64, r_afe: f64,
-    step: f64, run: String, on: f64, load: f64, tvs: f64, slow_at: String, open: String, count: Option<f64>, vth: f64, fw: f64, extra: f64, leak: f64, hv: bool, level: f64, nf: usize, aq: f64, acc: f64, pull: f64, vfd1: f64, dv: f64, dr: f64, dl: f64, dn: f64, hw: [f64; 5], hwh: f64, cj: f64, dcl: bool, afe: bool, u10: [f64; 2], vgr: f64, b54: f64, ro: f64, lead: f64, old: String, charge: f64, drop: bool, up: f64, s33: std::cell::Cell<usize>, dc: f64, mis: f64, v33: f64, q7: bool, set: BTreeMap<String, f64>, trace: Option<(f64, f64, f64)>,
+    step: f64, run: String, on: f64, load: f64, tvs: f64, slow_at: String, open: String, count: Option<f64>, vth: f64, fw: f64, extra: f64, leak: f64, hv: bool, level: f64, nf: usize, aq: f64, acc: f64, pull: f64, vfd1: f64, dv: f64, dr: f64, dl: f64, dn: f64, hw: [f64; 5], hwh: f64, cj: f64, dcl: bool, afe: bool, u10: [f64; 2], pump: f64, vgr: f64, b54: f64, ro: f64, lead: f64, old: String, charge: f64, drop: bool, up: f64, s33: std::cell::Cell<usize>, dc: f64, mis: f64, v33: f64, q7: bool, set: BTreeMap<String, f64>, trace: Option<(f64, f64, f64)>,
 }
 
 struct Fet { id: usize, body: usize, d: String, s: String, g: String, soa: Recorder, e: f64, i: f64, v: f64, vlin: f64, w: f64, t_lin: f64, foster: [f64; 5], hot: f64, vgs: (f64, f64), ea: f64, kind: u8, log: Vec<[f64; 4]>, top: f64 }
@@ -76,11 +76,11 @@ fn lines(kind: u8) -> Vec<SoaLine> {
     l
 }
 
-struct Sim { cold: bool, small: Vec<(String, String, String)>, b: Board, u: Chips, unseen: Vec<String>, charger: usize, hw: usize, clear: usize, pd: [usize; 2],  fets: BTreeMap<String, Fet>, clamps: Vec<(String, usize, String, String, f64, f64, f64)>, bolt: usize, own: Option<Own>, dsg: [usize; 2], chg: [usize; 2], count: usize, t: f64, tj: f64, shunts: Vec<usize>, peak_i: f64, next: f64, trace: Option<(f64, f64, f64)>, bjts: Vec<(String, String, String, bool, f64, usize, f64)>, low: Vec<(&'static str, String, f64, f64)>, fw: Option<usize>, fw_i: (f64, f64), bad: Vec<String> }
+struct Sim { cold: bool, small: Vec<(String, String, String)>, b: Board, u: Chips, unseen: Vec<String>, charger: usize, hw: usize, clear: usize, pd: [usize; 2],  fets: BTreeMap<String, Fet>, clamps: Vec<(String, usize, String, String, f64, f64, f64)>, bolt: usize, own: Option<Own>, pump: Option<(usize, usize, f64, f64)>, dsg: [usize; 2], chg: [usize; 2], count: usize, t: f64, tj: f64, shunts: Vec<usize>, peak_i: f64, next: f64, trace: Option<(f64, f64, f64)>, bjts: Vec<(String, String, String, bool, f64, usize, f64)>, low: Vec<(&'static str, String, f64, f64)>, fw: Option<usize>, fw_i: (f64, f64), bad: Vec<String> }
 
 /// U10 (INA301A1, SBOS713A): 80 uA into LIMIT, gain 20, open-drain ALERT that stays low while RESET is high. Its amplifier and comparator are one delay. Below 1.8 V supply it lets go of everything.
 /// With it the nets the processor drives (reset, two test inputs) and reads (state, gate reading), found by pin.
-struct Own { vs: String, limit: String, arm: String, alert: String, inn: String, inp: String, hold: String, state: String, sense: String, src: usize, od: usize, rst: usize, test: [usize; 2], delay: f64, scale: f64, since: Option<f64>, low: bool, at: Option<f64> }
+struct Own { vs: String, limit: String, arm: String, alert: String, inn: String, inp: String, hold: String, state: String, sense: String, read: Option<String>, src: usize, od: usize, rst: usize, test: [usize; 2], delay: f64, scale: f64, since: Option<f64>, low: bool, at: Option<f64> }
 
 /// Nets at the chip pins these runs drive or read, found by pin number, never by net name.
 struct Chips { bat: String, chg: String, dsg: String, ld: String, pack: String, pdsg: String, srp: String, srn: String, cout: String, ovp_afe: String, ovp_mcu: String, lat_mcu: String, buck: String, buck_en: String }
@@ -237,7 +237,7 @@ fn build(o: &Opt, parts: &[loon::Part]) -> Sim {
         let od = b.add(Device::Resistor { p: an, n: 0, r: 1e9 }); // 0.3 V at 3 mA is the most TI allows: 100 Ohm
         let (r0, r1) = (b.net("#rst"), b.net(&at("C89", "1"))); let rst = b.add(Device::VSource { p: r0, n: 0, v: 0.0 }); b.add(Device::Resistor { p: r0, n: r1, r: 50.0 });
         let test = ["Q32", "Q33"].map(|q| { let g = b.net(&at(q, "1")); b.add(Device::Resistor { p: g, n: 0, r: 1e9 }) });
-        Own { vs, limit, arm, alert, inn, inp, hold: at("Q29", "1"), state: at("Q29", "3"), sense: at("Q35", "3"), src, od, rst, test, delay: o.u10[0], scale: o.u10[1], since: None, low: false, at: None }
+        Own { vs, limit, arm, alert, inn, inp, hold: at("Q29", "1"), state: at("Q29", "3"), sense: at("Q35", "3"), read: parts.iter().any(|p| p.refdes == "Q36").then(|| at("Q36", "3")), src, od, rst, test, delay: o.u10[0], scale: o.u10[1], since: None, low: false, at: None }
     });
     // A charger on the output, off (1 MOhm) unless a run asks for it.
     let (cv, ci) = (b.net("#charger"), pp);
@@ -256,7 +256,8 @@ fn build(o: &Opt, parts: &[loon::Part]) -> Sim {
     // CHG off: towards BAT, 46 us into 20 nF, about 1 k.
     let ideal = |r: f64, on: bool| SwitchModel { r_on_25: r, alpha: 0.0, t_j: 25.0, r_off: o.leak, diode: ClampModel::rectifier(1e6, 1.0), on };
     let (bat, cp, chg, dsg) = (b.net(&u.bat), b.net("#cp"), b.net(&u.chg), b.net(&u.dsg));
-    b.add(Device::VSource { p: cp, n: bat, v: o.on });
+    // pump= uA: C23 at CP1, refilled by what TI gives the pump (470 nF to 11 V in about 60 ms, 86 uA). A diode from BAT stands in for its way below 11 V, which TI does not give.
+    let pump = if o.pump > 0.0 { b.add(Device::Capacitor { p: cp, n: bat, c: loon::number(&parts.iter().find(|p| p.pins.values().any(|x| *x == pin(parts, "U1", "46")) && p.refdes.starts_with('C')).expect("no capacitor at CP1").value).unwrap() }); diode(&mut b, &u.bat, "#cp", ClampModel::rectifier(0.7, 10.0)); Some((b.add(Device::ISource { p: cp, n: 0, i: 0.0 }), b.add(Device::ISource { p: bat, n: 0, i: 0.0 }), o.pump, o.on)) } else { b.add(Device::VSource { p: cp, n: bat, v: o.on }); None };
     let mut sw = |d, s, r, on| b.add(Device::Power(PowerDevice::Switch { d, s, model: ideal(r, on) }));
     let dsg = [sw(cp, dsg, 2500.0, true), sw(dsg, 0, o.r_afe, false)];
     let chg = [sw(cp, chg, 2500.0, true), sw(chg, bat, 1000.0, false)];
@@ -268,7 +269,7 @@ fn build(o: &Opt, parts: &[loon::Part]) -> Sim {
     let count = b.add(Device::VSource { p: sc, n: 0, v: 0.0 });
     let (u42, u41, u43) = (u.pack.clone(), u.ld.clone(), u.dsg.clone());
     let small = parts.iter().filter(|p| p.refdes.starts_with('D') && ["BAS21", "BAS16", "1N4148"].iter().any(|x| p.value.contains(x))).filter_map(|p| Some((p.refdes.clone(), p.pins.get("1")?.clone(), p.pins.get("2")?.clone()))).collect();
-    Sim { cold: o.up >= 0.0, small, b: b.build(1e-9), fets, clamps, bolt, own, dsg, chg, count, t: 0.0, tj: o.tj, shunts, u, unseen, charger, hw, clear, pd, peak_i: 0.0, next: 0.0, trace: o.trace, bjts, low: vec![("U1.42 PACK", u42, 0.0, 0.0), ("U1.41 LD", u41, 0.0, 0.0), ("U1.43 DSG", u43, 0.0, 0.0)], fw, fw_i: (0.0, 0.0), bad }
+    Sim { cold: o.up >= 0.0, small, b: b.build(1e-9), fets, clamps, bolt, own, pump, dsg, chg, count, t: 0.0, tj: o.tj, shunts, u, unseen, charger, hw, clear, pd, peak_i: 0.0, next: 0.0, trace: o.trace, bjts, low: vec![("U1.42 PACK", u42, 0.0, 0.0), ("U1.41 LD", u41, 0.0, 0.0), ("U1.43 DSG", u43, 0.0, 0.0)], fw, fw_i: (0.0, 0.0), bad }
 }
 
 impl Sim {
@@ -306,6 +307,7 @@ impl Sim {
         if let Some((a, z, every)) = self.trace { if self.t >= a && self.t < z && self.t >= self.next { self.next = self.t + every;
             println!("    {:8.2} us  I {total:6.0}  B+ {:5.1}  mid {:5.1}  P+ {:6.1}  AFE_DSG {:5.1}  drv {:5.1}  bus-src {:5.1}  freewheel {:5.0} A  Ich {:?}", self.t * 1e6, v("B_FUSED"), v("FET_MID"), v("PACK_POS"), v("AFE_DSG"), v("DSG_DRV"), v("DSG_GB") - v("PACK_POS"), self.fw.map_or(0.0, |f| cur[f]), self.fets.iter().skip(self.fets.len() / 2).map(|(_, f)| cur[f.id].round()).collect::<Vec<_>>()) } }
         self.u10();
+        if let Some((a, z, max, on)) = self.pump { let i = max * ((on - self.v("#cp") + self.v(&self.u.bat)) / 0.2).clamp(0.0, 1.0); self.b.env().set_value(a, i); self.b.env().set_value(z, -i); }
         Ok(total)
     }
     fn u10(&mut self) {
@@ -332,8 +334,8 @@ impl Sim {
     }
     fn settle(&mut self, v: f64, live: bool) -> Result<(), String> {
         let g = v + 10.0;
-        let mut n = vec![("#cells", v), ("#c1", v), ("B_FUSED", v), ("AFE_BAT_D", v), ("AFE_BAT", v), ("BUCK_D", v), ("BUCK_VIN", v), ("CHG_OFF", v), ("CHG_PD", v), ("TRIP_N", v), ("TRIP_PB", v), ("TRIP_PBD", v), ("TRIP_C", v), ("TRIP_VS", self.b.volts("+3V3").map_or(0.0, |_| if self.cold { 0.0 } else { 3.3 })), ("TRIP_ALERT_N", 3.3), ("TRIP_ARM", 3.3), ("TRIP_E", 3.3), ("TRIP_LIMIT", 1.99), ("TRIP_T1_N", 3.3), ("TRIP_T2_N", 3.3), ("TRIP_SENSE_N", 3.3), ("LAT_N", v), ("LAT_PB", v), ("LAT_PD", v), ("+3V3", 3.3), ("NEG_CLAMP", if self.cold { 0.0 } else { 0.5 })];
-        if live { n.extend([("DSG_SW", v + 11.0), ("DSG_SWG", v), ("DSG_SWB", v + 11.0), ("DSG_SWPD", v + 11.0), ("PDSG_G", v), ("PDSG_RES", v), ("AFE_PACK", v), ("#pd", v - 8.4), ("#charger", v + 3.0), ("FET_MID", v), ("PACK_POS", v), ("#dl", v), ("#l1", v), ("DSG_OFF", v + 10.0), ("DSG_PD", v + 10.0), ("TRIP_PD", v + 10.0), ("GSN_G", v), ("GSN_D", v + 10.0), ("GSN_L", 0.149 * (v + 10.0)), ("AFE_LD", v), ("#cp", v + 11.0), ("AFE_CHG", v + 11.0), ("AFE_DSG", v + 11.0), ("CHG_DRV", g), ("DSG_DRV", g), ("CHG_GB", g), ("DSG_GB", g), ("CHG_G1", g), ("CHG_G2", g), ("CHG_G3", g), ("CHG_G4", g), ("DSG_G1", g), ("DSG_G2", g), ("DSG_G3", g), ("DSG_G4", g)]); }
+        let mut n = vec![("#cells", v), ("#c1", v), ("B_FUSED", v), ("AFE_BAT_D", v), ("AFE_BAT", v), ("BUCK_D", v), ("BUCK_VIN", v), ("CHG_OFF", v), ("CHG_PD", v), ("TRIP_N", v), ("TRIP_PB", v), ("TRIP_PBD", v), ("TRIP_C", 1.0f64.max(v)), ("TRIP_RB", 3.3), ("TRIP_RD", 3.3), ("TRIP_LOW", 0.0), ("TRIP_VS", self.b.volts("+3V3").map_or(0.0, |_| if self.cold { 0.0 } else { 3.3 })), ("TRIP_ALERT_N", 3.3), ("TRIP_ARM", 3.3), ("TRIP_E", 3.3), ("TRIP_LIMIT", 1.99), ("TRIP_T1_N", 3.3), ("TRIP_T2_N", 3.3), ("TRIP_SENSE_N", 3.3), ("LAT_N", v), ("LAT_PB", v), ("LAT_PD", v), ("+3V3", 3.3), ("NEG_CLAMP", if self.cold { 0.0 } else { 0.5 })];
+        if live { n.extend([("DSG_SW", v + 11.0), ("DSG_SWG", v), ("DSG_SWB", v + 11.0), ("DSG_SWPD", v + 11.0), ("PDSG_G", v), ("PDSG_RES", v), ("AFE_PACK", v), ("#pd", v - 8.4), ("#charger", v + 3.0), ("FET_MID", v), ("PACK_POS", v), ("#dl", v), ("#l1", v), ("DSG_OFF", v + 10.0), ("DSG_PD", v + 10.0), ("TRIP_PD", v + 10.0), ("TRIP_SWPD", v + 11.0), ("GSN_G", v), ("GSN_D", v + 10.0), ("GSN_L", 0.149 * (v + 10.0)), ("AFE_LD", v), ("#cp", v + 11.0), ("AFE_CHG", v + 11.0), ("AFE_DSG", v + 11.0), ("CHG_DRV", g), ("DSG_DRV", g), ("CHG_GB", g), ("DSG_GB", g), ("CHG_G1", g), ("CHG_G2", g), ("CHG_G3", g), ("CHG_G4", g), ("DSG_G1", g), ("DSG_G2", g), ("DSG_G3", g), ("DSG_G4", g)]); }
         let own: Vec<(String, f64)> = if live { (1..=8).flat_map(|k| [(format!("Q{k}#g"), g), (format!("Q{k}#d"), v)]).collect() } else { vec![] };
         n.extend(own.iter().map(|(a, b)| (a.as_str(), *b)));
         self.b.precharge(&n);
@@ -509,10 +511,12 @@ fn own(o: &Opt, parts: &[loon::Part], vbus: f64, rbus: f64) -> Result<(), String
     let d = |s: &Sim| { let u = s.own.as_ref().unwrap(); (s.v(&u.inp) - s.v(&u.inn)) / 0.5e-3 };
     println!("  first test input low: U10 sees {:.1} A", d(&s)); say(&s, "after 5 ms"); s.healthy(o.pack, "first test input low, which must not trip");
     if vbus > 0.0 { let v = s.v("PACK_POS"); s.b.env().set_value(src, vbus.min(v + 5.0)); s.set(ch, rbus); }
-    let t0 = s.t; s.set(test[1], 50.0); let mut down = None; let mut set = None; let mut most = 0.0f64;
-    while s.t < t0 + 5e-3 { s.afe(true, true); s.step(if s.t < t0 + 100e-6 { 10e-9 } else { 0.5e-6 })?; most = most.max(d(&s)); if down.is_none() && s.v("DSG_GB") - s.v("PACK_POS") < 1.5 { down = Some(s.t - t0); } let h = s.v(&s.own.as_ref().unwrap().hold.clone()); if set.is_none() && h > 4.0 { set = Some(s.t - t0); } }
+    let t0 = s.t; s.set(test[1], 50.0); let mut down = None; let mut set = None; let mut most = 0.0f64; let (mut read, mut early) = (None, None); const SNAPS: [f64; 7] = [10e-6, 20e-6, 50e-6, 100e-6, 150e-6, 200e-6, 300e-6]; let (mut snap, mut snaps, mut sum, mut at100) = (0, vec![], vec![], 0.0);  let rd = s.own.as_ref().unwrap().read.clone();
+    while s.t < t0 + 5e-3 { s.afe(true, true); s.step(if s.t < t0 + 100e-6 { 10e-9 } else { 0.5e-6 })?; most = most.max(d(&s)); if down.is_none() && s.v("DSG_GB") - s.v("PACK_POS") < 1.5 { down = Some(s.t - t0); } let h = s.v(&s.own.as_ref().unwrap().hold.clone()); if early.is_none() && h > 1.0 { early = Some(s.t - t0); } if let Some(n) = &rd { let x = s.v(n); if x > 2.5 { read.get_or_insert(s.t - t0); } else { read = None; } if snap < SNAPS.len() && s.t >= t0 + SNAPS[snap] { snaps.push(format!("{:.2}", x)); sum.push(s.v("TRIP_N")); if SNAPS[snap] == 100e-6 { at100 = x; } snap += 1; } } if set.is_none() && h > 4.0 { set = Some(s.t - t0); } }
     let us = |x: Option<f64>| x.map_or("NEVER".into(), |t: f64| format!("{:.1} us", t * 1e6));
     println!("  both low: U10 sees {most:.1} A, gate under 1.5 V after {}, latch set after {}", us(down), us(set)); say(&s, "5 ms later");
+    println!("  latch gate over 1 V, so it may help, after {}; TRIP_LOW stays over 2.5 V from {}", us(early), us(read)); println!("  at 10, 20, 50, 100, 150, 200, 300 us: TRIP_LOW {} V, TRIP_N {:.2?} V", snaps.join(" "), sum); if rd.is_some() { s.need(at100 > 2.5 && read.is_some_and(|t| t < 100e-6), format!("TRIP_LOW reads {at100:.2} V 100 us into the self-test, should be high")); } else { println!("  no TRIP_N reading in this netlist"); }
+    if s.pump.is_some() { println!("  gate supply (CP1 over BAT) {:.2} V 5 ms after the test, charge gates {:.2} V", s.v("#cp") - s.v(&s.u.bat), s.v("CHG_GB") - s.v("B_FUSED")); }
     s.need(down.is_some_and(|t| t < 100e-6), "the self-test doesn't pull the gates down within 100 us".into()); s.latched(true, "after the self-test"); let x = s.v(&s.own.as_ref().unwrap().sense.clone()); s.need(x > 2.6, format!("gate reading {x:.2} V with the gates down, should be high"));
     s.set(test[0], 1e9); s.set(test[1], 1e9); go(&mut s, 5e-3, 1e-6, true)?; s.latched(true, "test inputs released");
     let g = |s: &Sim| s.v("DSG_GB") - s.v("PACK_POS");
@@ -679,7 +683,7 @@ fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|x| { let (k, v) = x.split_once('=').expect("key=value"); (k.into(), v.into()) }).collect();
     let n = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
     let max = a.get("board").is_none_or(|b| b == "max");
-    let o = Opt { max, hw: [n("hwt", 0.0), n("hwf", 7.0) * 1e-6, n("hwd", 0.5) * 1e-6, n("hwl", 0.0) * 1e-6, n("hwp", 0.0)], hwh: n("hwh", 1e9) * 1e-6, cj: n("cbus", 0.0) * 1e-6, dcl: n("dcl", 0.0) > 0.0, afe: n("afe", 1.0) > 0.0, u10: [n("u10d", 1.5) * 1e-6, n("u10a", 199.0) / 199.0], vgr: n("vgr", 0.0), b54: n("b54", 60.0), ro: n("hwr", if n("hwp", 0.0) == 2.0 { 10e3 } else { 20.0 }), r: n("r", if max { 0.042 } else { 0.083 }), l: n("l", 1.0) * 1e-6, cell: n("cell", 0.5), pack: n("pack", 50.4), delay: n("delay", if a.get("run").is_some_and(|r| r == "lv") { 30.0 } else { 15.0 }) * 1e-6, tj: n("tj", 25.0), slow: n("slow", 1.0) > 0.0, beta: n("beta", 100.0), r_afe: n("rafe", 45.0), step: n("step", 1.0), run: a.get("run").cloned().unwrap_or("short".into()), on: n("on", 11.0), load: n("load", 1.0), tvs: n("tvs", 0.0), slow_at: a.get("slow_at").cloned().unwrap_or("Q5".into()), open: a.get("open").cloned().unwrap_or_default(), count: None, vth: n("vth", 3.0), fw: n("fw", 0.0), extra: n("extra", 0.0), leak: n("leak", 1e8), hv: n("hv", 0.0) > 0.0, level: n("trip", if max { 200.0 } else { 160.0 }), nf: n("nf", if max { 4.0 } else { 2.0 }) as usize, aq: n("aq", 0.0) * 1e-9, acc: n("acc", 1.0), pull: n("pull", 0.0), vfd1: n("vfd1", 0.02), dv: n("dv", 0.47), dr: n("dr", 0.003), dl: n("dl", 5.0) * 1e-9, dn: n("dn", 1.0), lead: n("lead", -1.0) * 1e-6, old: a.get("old").cloned().unwrap_or_default(), charge: n("charge", 0.0), drop: n("drop", 0.0) > 0.0, up: n("up", -1.0) * 1e-3, s33: Default::default(), dc: n("dc", 2.0) * 1e-12, mis: n("mis", 0.0) * 1e-3, v33: n("v33", if a.get("run").is_some_and(|r| r == "plug") { 0.0 } else { 3.3 }), q7: n("q7", 1.0) > 0.0,
+    let o = Opt { max, hw: [n("hwt", 0.0), n("hwf", 7.0) * 1e-6, n("hwd", 0.5) * 1e-6, n("hwl", 0.0) * 1e-6, n("hwp", 0.0)], hwh: n("hwh", 1e9) * 1e-6, cj: n("cbus", 0.0) * 1e-6, dcl: n("dcl", 0.0) > 0.0, afe: n("afe", 1.0) > 0.0, pump: n("pump", 0.0) * 1e-6, u10: [n("u10d", 1.5) * 1e-6, n("u10a", 199.0) / 199.0], vgr: n("vgr", 0.0), b54: n("b54", 60.0), ro: n("hwr", if n("hwp", 0.0) == 2.0 { 10e3 } else { 20.0 }), r: n("r", if max { 0.042 } else { 0.083 }), l: n("l", 1.0) * 1e-6, cell: n("cell", 0.5), pack: n("pack", 50.4), delay: n("delay", if a.get("run").is_some_and(|r| r == "lv") { 30.0 } else { 15.0 }) * 1e-6, tj: n("tj", 25.0), slow: n("slow", 1.0) > 0.0, beta: n("beta", 100.0), r_afe: n("rafe", 45.0), step: n("step", 1.0), run: a.get("run").cloned().unwrap_or("short".into()), on: n("on", 11.0), load: n("load", 1.0), tvs: n("tvs", 0.0), slow_at: a.get("slow_at").cloned().unwrap_or("Q5".into()), open: a.get("open").cloned().unwrap_or_default(), count: None, vth: n("vth", 3.0), fw: n("fw", 0.0), extra: n("extra", 0.0), leak: n("leak", 1e8), hv: n("hv", 0.0) > 0.0, level: n("trip", if max { 200.0 } else { 160.0 }), nf: n("nf", if max { 4.0 } else { 2.0 }) as usize, aq: n("aq", 0.0) * 1e-9, acc: n("acc", 1.0), pull: n("pull", 0.0), vfd1: n("vfd1", 0.02), dv: n("dv", 0.47), dr: n("dr", 0.003), dl: n("dl", 5.0) * 1e-9, dn: n("dn", 1.0), lead: n("lead", -1.0) * 1e-6, old: a.get("old").cloned().unwrap_or_default(), charge: n("charge", 0.0), drop: n("drop", 0.0) > 0.0, up: n("up", -1.0) * 1e-3, s33: Default::default(), dc: n("dc", 2.0) * 1e-12, mis: n("mis", 0.0) * 1e-3, v33: n("v33", if a.get("run").is_some_and(|r| r == "plug") { 0.0 } else { 3.3 }), q7: n("q7", 1.0) > 0.0,
         set: a.get("set").map_or(BTreeMap::new(), |t| t.split(',').map(|x| { let (k, v) = x.split_once(':').unwrap(); (k.into(), v.parse().unwrap()) }).collect()),
         trace: a.get("trace").map(|t| { let v: Vec<f64> = t.split(',').map(|x| x.parse().unwrap()).collect(); (v[0] * 1e-6, v[1] * 1e-6, v[2] * 1e-6) }) };
     let _ = o.count; let _ = STRONGER.set((n("soa1", 1.0), n("soa10", 1.0)));
@@ -707,7 +711,7 @@ fn main() {
     }
     if o.run == "all" { std::process::exit(all(&a)) }
     println!("{:?}", a);
-    let known = ["hwt", "hwh", "dcl", "afe", "u10d", "u10a", "vgr", "fetd", "b54", "hwr", "vbus", "cbus", "rbus", "hwf", "hwd", "hwl", "hwp", "fet", "soa1", "soa10", "loon", "board", "run", "r", "l", "cell", "pack", "delay", "tj", "slow", "beta", "rafe", "step", "on", "load", "tvs", "slow_at", "open", "vth", "fw", "extra", "leak", "hv", "trip", "nf", "aq", "acc", "pull", "vfd1", "dv", "dr", "dl", "dn", "lead", "old", "charge", "drop", "up", "dc", "mis", "v33", "q7", "set", "trace", "fault", "vcad"];
+    let known = ["hwt", "hwh", "dcl", "afe", "pump", "u10d", "u10a", "vgr", "fetd", "b54", "hwr", "vbus", "cbus", "rbus", "hwf", "hwd", "hwl", "hwp", "fet", "soa1", "soa10", "loon", "board", "run", "r", "l", "cell", "pack", "delay", "tj", "slow", "beta", "rafe", "step", "on", "load", "tvs", "slow_at", "open", "vth", "fw", "extra", "leak", "hv", "trip", "nf", "aq", "acc", "pull", "vfd1", "dv", "dr", "dl", "dn", "lead", "old", "charge", "drop", "up", "dc", "mis", "v33", "q7", "set", "trace", "fault", "vcad"];
     if let Some(k) = a.keys().find(|k| !known.contains(&k.as_str())) { println!("  FAIL: unknown option {k}"); std::process::exit(1) }
     if let Some(k) = o.set.keys().find(|k| !parts.iter().any(|p| p.refdes == **k) && !(o.run == "lv" && lv::TRIES.contains(&k.as_str()))) { println!("  FAIL: set= names {k}, which is not in the netlist"); std::process::exit(1) }
     let changed: Vec<&String> = a.keys().filter(|k| ["hwt", "hwp", "dcl", "fet", "fetd", "soa1", "soa10", "open", "set", "fw", "extra", "hv", "nf", "pull", "fault", "dn"].contains(&k.as_str())).collect();
