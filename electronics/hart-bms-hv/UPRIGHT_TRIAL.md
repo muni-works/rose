@@ -31,6 +31,10 @@
 **Pulling the pack under load: hardware switch-off drawn (2026-12-22), not simulated, not audited.** Circuit, times and faults: `PROTECTION_REVIEW.md`, "Pack pulled under load".
 - **Plug:** short signal contacts for `S3` and, separately, for `S3B`, two or three each, and one for `S3W`, which wakes a sleeping pack when it's pulled. They open about 1.9 mm before the power (Amphenol, difference of the two minimum overlaps, so tolerances may take some of it): 0.95 ms at 2 m/s, 1.9 ms at 1 m/s, both assumed. The FETs need about 0.5 ms (by hand).
 - **Latch:** a switch in the pack, gold contacts, closed only when really latched, two wires to `J6`, open whenever the pack is out. **Its first movement opens the switch while the bolts still hold; at least 100 ms before the power contacts part** (the board needs 30 to 64 ms). rose has about 15 × 8 × 8 mm for it near the upper bolts.
+- **Pulling the pack under load isn't allowed until the 100 ms are proven (Coordinator, 2026-12-22). The rule: sit, switch off, wait until the light is out, then pull the pack.** The hardware is only for somebody who does it wrong.
+- **Two movements only fix the order, not the time.** rose plans a quarter turn that opens the switch first and frees the pack at its end. The Coordinator adds: a separate second step, for example a catch that frees the pack only once the handle is back. To be measured on a printed dummy with 240 fps video.
+- **How far the plug's contacts still overlap once the pack moves** (Amphenol PwrBlade, seller's listing for 51741-10002406AALF, no drawing read; the plug isn't chosen): power at least 5.8 mm, signals at least 3.9. Pushed in 1.3 mm less than fully: 4.5 and 2.6 mm. So the pack may never sit loose by anything near 2.6 mm.
+- **To measure once a rail exists:** how fast a person can really pull the pack out. The plug's contacts alone are enough up to about 2 to 2.7 m/s, by hand.
 - **No play in the latch:** a switch open for more than 30 ms while walking drops the robot.
 - **The latch still opens only when the robot sits.** The rest is for when somebody gets past it. The pack can't warn a walking robot in time: a sit takes up to 16 s.
 
