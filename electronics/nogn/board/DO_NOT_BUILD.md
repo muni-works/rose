@@ -13,8 +13,31 @@ The next board gets a new placement. Until it exists and passes its checks, nogn
 
 - **Waits on hart:** the pack must stay off after an empty cut until its button or a charger. PR #124, merged as `8c8e6459`. Not yet tested on a real pack.
 - **NVIDIA's module data sheet** (Cam's list). Unchecked until then: its power-down sequence after a hardware cut, and its temperature limits against ours.
-- **48 V on `V12` if `Q1` or `U3` shorts:** clamp and switch-off are drawn, about 26 V is left for a moment. Still rated lower, to be replaced first: `U6`, `U7`, `U814` (20 V), `U706` (16 V), 25 V capacitors on `V12` and `VSYS_OR`. `U19` (28 V) is too close.
+- **48 V on `V12` if `Q1` or `U3` shorts:** clamp and switch-off are drawn. Calculated peak 26.0 V. **Blocks until:** multisim has confirmed it, hart's plus contact is shown to be under 15 V within 1 ms (pack out, asleep, FETs off), and the parts below are replaced: `U6`, `U7`, `U814` (20 V), `U706` (16 V), 25 V capacitors on `V12` and `VSYS_OR`. `U19` (28 V) is too close.
+- **Bridge check** (`shared/bridge-check`): no written results yet, the audit has to accept each one.
 - `R812` to `R815`, maker's sheets for `D27`/`D28` and Molex's contacts, `L5`'s land, the replacements for `U6` and `U7`, the coil's part number (audit).
-- **Precharge in hart's pack is required.** Without it up to 202 A flow into this board (multisim). `Q15` is now a CSD17573Q5B, which TI allows 400 A for 100 µs, so one missed precharge should do no damage here **[C]**. Blocker until the audit has checked the part and a bench start without precharge has shown it.
+- **Precharge in hart's pack is required.** Without it up to 202 A flow into this board (multisim). `Q15` is now a CSD18510Q5B, which TI allows 400 A pulsed, so one missed precharge should do no damage here **[C]**. Blocker until the audit has checked the part and a bench start without precharge has shown it.
 - **No `vcad route` or `vcad fab-prep` until vcad's via fix is merged** (audit): both can delete hand-placed vias. After every route: `shared/copper-check` (rose#128).
 - The temperature sensors' limits, until bench rows 25 and 34 are done.
+
+## Protections that are only planned
+
+None of these is in the netlist or the software. Each one is drawn and checked, or dropped by the coordinator, before an order.
+
+| Protection | Against | Waits on |
+|---|---|---|
+| Higher-rated `U6`, `U7` (LM61495), `U19`, `U814` (TPS26600), `U706` (TPS70930), 35 V capacitors | 26 V on the 12 V rail | drawing, board area |
+| FET that pulls `POWER_EN` low | `U24` shorted: the module keeps running past the temperature cut | NVIDIA's sheet, to confirm the pin |
+| `U6` and `U7` wait for `SYS_RESET*`, and `POWER_EN` for a stable supply | feeding an unpowered module | NVIDIA's sheet |
+| Fan supply that goes to 12 V without firmware | fan stops with a hung module | design |
+| Heartbeat chip stops the charging: no valid pack data for 1 s, no current within 10 ms, 65 minutes on a low cell | live charge contact, dead cell | program, wiring to `U19` and the data line |
+| Two separate plus and minus wires with a shunt each | a lost spare contact in the battery plug | hart's plug, about 70 mm² |
+| A check for a shorted `Q15` | the pack loses its only barrier against the 12 V fault | design |
+| A check that `Q44` really opens | a 48 V switch that is stuck on | design |
+| Contact wear warning, +10 mΩ and stop at +20 mΩ | hot battery contacts | program |
+| Temperature steps, half power while the 48 V feed is weak, movement stop | heat and overload | program. Nothing in hardware enforces them |
+| Plate temperature limit (`BUCK_12V.md`) | hot converter | design |
+| Clamp on the T1 pair | voltage from the neck wire | design |
+| Coating on the coil's joints, plastic sheet under it | bare 48 V at the lower edge | build notes, skul |
+| hart: precharge, fuse at the pack end, plug pull and heat tests | sparks, shorted lead | hart |
+| nerv: stop on silence alone, in writing | dead CAN chips on this board | nerv |

@@ -117,7 +117,7 @@
 [cfp "C21" "22u 25V" C1210 "V12" "GND"]
 [cfp "C22" "22u 25V" C1210 "V12" "GND"]
 [cfp "C23" "22u 25V" C1210 "V12" "GND"]
-;; Q1 or U3 shorted: 48 V on V12 (audit). 1. D39 clamps, ST DS8598: 17.8-19.6 V at 1 mA, 26 V at 115 A. Then VWIDE sits on D39 and U32 is in its current limit, so it latches off within 0.82 ms.
+;; Q1 or U3 shorted: 48 V on V12 (audit). 1. D39 clamps, ST DS8598: 17.8-19.6 V at 1 mA, 26 V at 115 A. Model with all tolerances: 26.0 V at most, 96 A and 21 mJ in D39.
 ;; 2. D40 and D41 lift U32's over-voltage pin when V12 passes 13.8-16.6 V, for faults too weak for the current limit. R977 keeps that pin under its 7 V. D41 keeps V48F's divider out of an empty V12.
 ;; 3. U36 sees VSYS_OR over 14 V and keeps the head off until everything was unplugged (tools/latch_rules.rs, Over). Parts on V12 and VSYS_OR still rated under 26 V: see board/DO_NOT_BUILD.md.
 [part "D39" "Device:D_Zener" "SMC30J16A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V12" "2" "GND"]]
@@ -252,7 +252,7 @@
 [part "D12" "nxhat:TVS2200" "TVS2200DRVR" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
   #["1" "GND" "2" "GND" "3" "GND" "4" "VBUS_C" "5" "VBUS_C" "6" "VBUS_C" "7" "GND"]]
 [part "U11" "Power_Protection:USBLC6-2SC6" "USBLC6-2SC6 USB-C data" "Package_TO_SOT_SMD:SOT-23-6"
-  #["1" "USBC_DP" "6" "USBC_DP" "3" "USBC_DN" "4" "USBC_DN" "2" "GND" "5" "VBUS_C"]]
+  #["1" "USBC_DP" "6" "USBC_DP" "3" "USBC_DN" "4" "USBC_DN" "2" "GND"]]   ;; pin 5 stays open (audit): it clamps at about 6 V and VBUS_C goes to 20 V. Not to +3V3 or +5V either, a plugged-in computer would feed them. D12 protects VBUS_C
 ;; KiCad's REF0038A land merges pins 20-22, 23-25, 32-33, 34-35; EP 39 = GND, EP 40 = DRAIN (SLVSH93A 10.2)
 [part "U12" "nxhat:TPS25751D" "TPS25751DREFR" "Package_DFN_QFN:Texas_REF0038A_WQFN-38-2EP_6x4mm_P0.4"
     #["23" "VBUS_C" "28" "CC1" "29" "CC2" "26" "GND" "27" "GND" "39" "GND" "40" "PD_DRAIN"
@@ -370,8 +370,9 @@
 ;; pack VBAT -> VSYS_OR ideal diode
 [part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "Package_TO_SOT_SMD:SOT-23-6"
   #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "VBAT" "1" "OR2_CAP" "2" "GND"]]
-;; Q15: a start without the pack's precharge sends up to 202 A through its body diode (multisim, hart). TI allows this one 400 A for 100 us; the CSD17578Q5A before it 132 A.
-[part "Q15" "Transistor_FET:CSD17578Q5A" "CSD17573Q5B 30V 1 mR" "nxhat:Texas_Q5B_SON-8_5x6mm"
+;; Q15: a start without the pack's precharge sends up to 202 A through its body diode (multisim, hart). TI allows this one 400 A pulsed; the CSD17578Q5A before it 132 A.
+;; 40 V because VSYS_OR reaches 26.0 V when Q1 or U3 shorts (tools/v12_fault_model.rs), and with the pack out all of it is across Q15. Gate 11.4 nF at most: C790 has to be 114 nF or more.
+[part "Q15" "Transistor_FET:CSD17578Q5A" "CSD18510Q5B 40V 1 mR" "nxhat:Texas_Q5B_SON-8_5x6mm"
   #["4" "OR2_G" "1" "VBAT" "2" "VBAT" "3" "VBAT" "5" "VSYS_OR"]]
 [cfp "C790" "220n 25V X7R" C0603 "OR2_CAP" "VBAT"]   ;; TI wants 100 nF real (audit)
 [flag "PF14" "VBAT"]

@@ -300,6 +300,24 @@ hart's pack sets bit 10 with cells at 52 °C or its FETs at 70 °C. It cuts off 
 
 If the 48 V feed is on, the head can keep running from it in low power. The pack may still switch off.
 
+### Temperature steps
+
+skul's table, 2026-12-22, replaces 46 and 48 °C. Hottest cell as hart reports it. Claim (coordinator): works up to 30 °C, full power up to 24 °C, also with an aged battery. Calculated, not measured, and not written yet.
+
+| °C | Head does | Whole head |
+|---|---|---|
+| 42 to 46 | fan ramps up to full | up to 41 W |
+| 45 | charging off | |
+| 47 | module reduced, head says "reduced" until it is back at full power | 36 W |
+| 48 | half the head movements | about 30 W |
+| 49 | no head movements | about 25 W |
+| 50 | lowest power that keeps the cameras on, asks the body to sit | about 18 W |
+| 52 | cameras off, once nerv confirms the body sits or stands still | |
+| 54 | clean shutdown | |
+
+- Back up one step at a time, after 3 °C of cooling. A missing reading counts as 50.
+- **The 47 step can't be NVIDIA's 10 W mode.** It uses 2 GPU units, 25 W and up use 4, and changing that number needs a restart **[D]** ([NVIDIA's guide, r36.4](https://docs.nvidia.com/jetson/archives/r36.4/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html)). Plan: an own mode with all 4 units, fewer CPU cores and lower clocks. Its power has to be measured before 36 W counts.
+
 ### Charging against the head's load
 
 **What charging can and can't cover [C].** hart limits the pack's charging input to 1.8 A.
