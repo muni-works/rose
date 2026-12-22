@@ -2,7 +2,7 @@
 
 Written before any hardware is here, so that it can be run the day a motor is on the bench. **Not run, nothing bought. Limits are calculated or chosen, none is the maker's.** rose's list with the order of all motor tests: `body/BENCH.md`.
 
-**ON HOLD (coordinator, 2026-12-22): nothing with power runs until audit has passed this version.**
+**Nothing with power runs without the coordinator's and Cam's yes.** Audit, 2026-12-22, on paper: **test 1 passed at `fb214462`, only for this:** RS00, motor B first, from cold, 5 N.m for 5, 10 and 15 s, then the slow rise. Not for motor A before audit has seen B's results, not from warm, not for RS02 or RS06. Any changed limit goes back to audit. **Test 2 and the load box: not passed.**
 
 **Before the first run:** the coordinator and audit have read this page, and Cam has said yes. For the two RS00 already here, the coordinator allowed 4 kg and **no supply** so far (`arm/build/BRAKE-TEST.md`). Both tests below need a supply. **That isn't approved** (coordinator, 2026-12-22): first this page as a procedure, then the coordinator takes it to Cam. **And before every test with power, nerv's `Q1` is measured by hand if nerv is part of the set-up** (it isn't in either test here).
 
@@ -14,8 +14,8 @@ Written before any hardware is here, so that it can be run the day a motor is on
 
 | Order | Test | Has to be there | Blocked by |
 |---|---|---|---|
-| 1 | Friction, RS00 (`body/FRICTION-TEST.md`, #236) | board, bar, bottle, scale | rose's and audit's reading, then Cam |
-| 2 | Temperature, RS00 (test 1) | one supply 48 V 2 A, USB-CAN adapter, exact power meter, stop for 28 N.m | audit's yes to this version, coordinator, Cam |
+| 1 | Friction, RS00 (`body/FRICTION-TEST.md`, #236) | board, bar, bottle, scale | audit's reading of the last change (`f8efafcf`), then Cam |
+| 2 | Temperature, RS00 (test 1) | one supply 48 V 2 A, USB-CAN adapter, exact power meter, stop for 28 N.m | supply and stop aren't there, coordinator, Cam |
 | 3 | 60 V, RS00 (test 2) | two supplies (70 V in series), load box, lymb's plate and coupling, oscilloscope | box not drawn, multisim's clamp pulse, part sheets, audit, Cam |
 | 4 | Temperature and 60 V, RS02 and RS06 | the motors, 10 A for the drive's supply | 2 and 3; only if the RS00 has passed test 2 |
 
@@ -45,7 +45,7 @@ Written before any hardware is here, so that it can be run the day a motor is on
 
 ## Test 1: is the reported temperature real?
 
-**Cam has two RS00 and no spares. Every limit here is set so that the motor survives even if the reported temperature is wrong or doesn't move at all.** Rewritten on 2026-12-22 after audit: the first version could have taken the hottest winding to 160-200 C. **Not to be run until audit has passed this version.**
+**Cam has two RS00 and no spares. Every limit here is set so that the motor survives even if the reported temperature is wrong or doesn't move at all.** Rewritten on 2026-12-22 after audit: the first version could have taken the hottest winding to 160-200 C. Audit passed this version for the RS00, see the top of the page.
 
 **Needs:** supply with adjustable current limit, USB-CAN adapter, meter for the supply's voltage and current, a power meter that shows changes of **0.25 W** (5 mA at 48 V, 10 readings a second), thermometer on the case, **a stop at the output that stands twice the drive's PEAK torque: 28 N.m for the RS00** (audit; a wrong command could give all of it), one switch that cuts the supply, a stopwatch in a second person's hand.
 
