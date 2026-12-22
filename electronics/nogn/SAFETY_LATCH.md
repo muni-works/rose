@@ -241,6 +241,22 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 
 The table above comes from my own short calculation, multisim's runs came later.
 
+## Small regulators shorted from input to output
+
+For the audit's table `electronics/CONVERTER_FAULTS.md` (rose#195). From the circuit and the makers' sheets, nothing measured. The large converters `U3`, `U6`, `U7` and `U8` have their own sections.
+
+| Part | What reaches the low side | What takes it | Result | State |
+|---|---|---|---|---|
+| `U706`, clock supply, from `VSYS_OR` | was up to 13.6 V on the module's `PMIC_BBAT`, for good. Now `R1076`, 10 kΩ, lets at most 1.9 mA through at 21.5 V, and `D56` holds 5.4 V or less **[C]** | `U706` 30 V, `C795` 25 V now | clock supply too high, the head runs on | **drawn 2026-12-22, not read by the audit.** Open: what the pin takes, and what it draws through 10 kΩ (NVIDIA's sheet) |
+| `U9`, 3.3 to 1.8 V | 3.3 V, up to 3.8 V before `U47` opens, stays | `U25`, `U34` and the like 6.5 V **[D]**. `U810` and the module's 1.8 V pins: not checked, no sheet | module and camera chip may die. A dead module gives no ESTOP toggle and no heartbeat: stop | **not stopped.** Needs a name that accepts it, or a cut in front of `U9` like `U47`, about 7 parts |
+| `U811`, 1.8 to 1.2 V, cameras | 1.8 V, stays | `U810`: not checked, no public sheet | cameras lost. Neither the power cuts nor ESTOP depend on it | **not stopped.** Proposed: accept |
+| `U41`, 3.3 to 1.8 V, charging | 3.3 V, up to 3.8 V, stays. `D45` doesn't act, it's there for a lifted input | `U34`, `U35` 6.5 V **[D]**. `U19`'s EN sees it only once `R847` is fitted | nothing dies. The module's 1.61 V may no longer count as "high": the sheets want 2.0 V at 3 to 3.6 V. So charging stops, or goes on as commanded. **It can't start or stay on by itself:** without the module's toggle `U34` ends it, both inputs are pulled low | covered on paper |
+| `U26`, 48 V to the latch chip | `D37`: 5.4 V at 5 mA, 5.6 V at most at 8 mA. Behind `D22`/`D23` about 5.3 V **[C]** | latch chip `U36` **4.1 V**, comparator `U28` 7 V, `U33` 6.5 V **[D]** | see below | covered on paper for the temperature cut, **`U36` is lost** |
+| `U27`, pack to the latch chip | `D38`: 6.3 V at most at 18 mA, with its highest resistance of 60 Ω. Behind the diodes about 5.9 V **[C]** | the same. Only 0.6 V left at `U33` | see below | the same |
+
+- **`U36` over 4.1 V may die.** Then its square wave stops and the head goes off (`RUN_OK`, two switches). A dead chip could only keep the head on by still making 0.3 to 1 kHz. The temperature cut works without it.
+- **A tighter clamp isn't simple:** `U26` and `U27` make 3.3 to 3.6 V, and a clamp under 4.1 V already draws current there. That would drain the pack.
+
 ## 48 V on the 12 V rail
 
 **The 18.2 V in this section are not proven (coordinator, 2026-12-22):** they rest on a coil that keeps its inductance. multisim is running it again with the coil fully saturated and one clamp open. Everything compared with 18.3 V waits for that.

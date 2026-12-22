@@ -391,6 +391,19 @@ A failed test: both off, the head says so, only a person starts it again. **Also
 - **But only with the feet side by side and upright.** From a half step or on one leg nerv can only damp, and the robot falls (nerv's `FIRMWARE.md`, rose's simulation). That holds for every way the head can stop, not only for the SSD. So walking stays under the overhead support.
 - **For the head's software:** requirement and design are in [HEAD_SUPERVISOR.md](HEAD_SUPERVISOR.md). The control loop runs from locked memory and never waits for the disk. A disk error or a write that takes over 1 s ends walking and starts the normal sit.
 
+### New system without taking the SSD out (coordinator, 2026-12-22)
+
+The SSD can only be changed with the board out of the frame. So a new system has to go in over the service USB-C with the head closed. **On paper that works, except for the trigger, which can't be reached today.**
+
+- **The way:** the module's USB port for recovery goes to `J11`, the service USB-C, through `U11`. In recovery mode a computer writes both the module's boot memory and the SSD over that cable (NVIDIA, `l4t_initrd_flash.sh --external-device nvme0n1p1`, [developer guide 36.4](https://docs.nvidia.com/jetson/archives/r36.4/DeveloperGuide/SD/FlashingSupport.html)). The SSD itself has to work.
+- **Power comes from the neck or the pack,** not from USB-C. "An empty head can't be started from USB-C. Put it on the neck."
+- **Trigger today:** `J1`, two pins inside the head. With the head closed only a running system can ask for recovery mode. **A broken system can't, so this isn't enough.**
+- **Proposed:** a small push button beside `J11`, in parallel with `J1`, with 1 kΩ in series, behind a pinhole next to the USB-C opening. Hold it with a pin while the head gets power. It's only read at power-on, so pressing it later does nothing, and a stuck one only keeps the head from starting. Not through nerv: the plug between the boards is full, and a radio or bus command that stops the head from starting is one more thing to go wrong. **Drawn once Cam has chosen the USB-C's place.**
+- **It depends on Cam's answer:** without any USB-C opening the board has to come out for this too.
+- **Order:** robot on its support, motors off. Cable in, hold the button, switch the head on, let go, write the image, switch off and on.
+- **nerv mustn't interrupt it:** a head without a heartbeat gets a restart pulse, 12 s without 48 V. Needs a service state at nerv, asked. With a charged pack in, the head should ride through the pulse, but the neck part of that isn't tested.
+- **Not shown yet** (bench row 103): recovery mode and writing through `U11`, that USB works without a sign for "cable plugged in" on this board, the fan at full speed without software, and that the latch chip stays quiet for the whole time.
+
 ## Head pack connector `J12`
 
 Agreed with hart: XT30PW(2+2)-M here, female on the pack lead. Looking into `J12` with the board below it:

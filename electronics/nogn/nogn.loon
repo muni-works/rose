@@ -676,9 +676,14 @@
 ;; RTC: no coin cell (Cam 2026-12-17). PMIC_BBAT from VSYS_OR through a 2 uA LDO, so the RTC runs while the
 ;; smart pack is connected; a shipped/flat pack loses time and NTP resyncs at boot.
 [part "U706" "nxhat:TPS709" "TPS70930DBVR 3.0 V, 30 V in" "Package_TO_SOT_SMD:SOT-23-5"
-  #["1" "VSYS_OR" "2" "GND" "5" "PMIC_BBAT"]]   ;; EN open = on (TI)
+  #["1" "VSYS_OR" "2" "GND" "5" "RTC_3V"]]   ;; EN open = on (TI)
 [cfp "C794" "1u 50V" C0603 "VSYS_OR" "GND"]
-[cfp "C795" "4.7u 10V X7R" C0805 "PMIC_BBAT" "GND"]   ;; TI wants 2 uF real or more
+[cfp "C795" "4.7u 25V X7R" C0805 "RTC_3V" "GND"]   ;; TI wants 2 uF real or more. 25 V: with U706 shorted it sees VSYS_OR
+;; U706 shorted from IN to OUT (audit, rose#195): R1076 lets at most 1.9 mA through at 21.5 V, D56 holds the module's pin at 5.4 V or less, for good.
+;; What the pin takes, and what it draws through R1076, needs NVIDIA's sheet. A lower clamp leaks too much at 3 V.
+[r "R1076" "10k 1%" "RTC_3V" "PMIC_BBAT"]
+[part "D56" "Device:D_Zener" "BZT52C5V1" D123 #["1" "PMIC_BBAT" "2" "GND"]]
+[c "C976" "100n 16V" "PMIC_BBAT" "GND"]
 
 ;; I2C1 (PD_SCL/PD_SDA, 3.3 V OD, module pull-ups) also carries the head sensors.
 ;; addresses: TPS25751 0x20, BQ25713 0x6B, IMU 0x6A (SA0 low), ALS 0x29, ID EEPROM 0x50.
@@ -2597,4 +2602,7 @@
 [EcadPlace "Q69" 70.00 -530.00 0.0]
 [EcadPlace "R1074" 80.00 -530.00 0.0]
 [EcadPlace "R1075" 90.00 -530.00 0.0]
+[EcadPlace "R1076" 100.00 -530.00 0.0]
+[EcadPlace "D56" 110.00 -530.00 0.0]
+[EcadPlace "C976" 120.00 -530.00 0.0]
 ;; ---- end placement
