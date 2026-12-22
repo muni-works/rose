@@ -35,24 +35,35 @@ It passes only with nothing wrong and nothing open.
 Every class with such a net needs a signed reason for its distance, in the file for `--signed`:
 
 ```json
-{ "distances": { "HV": { "clearance": 0.3, "upTo": 58, "by": "name", "why": "standard and edition; inner or outer layer; covered or bare; how much dirt and moisture" } } }
+{ "distances": { "HV": { "clearance": 0.3, "upTo": 58, "by": "name", "why": "working rule of 2026-12-22 from IPC-2221C table 6-1, second-hand, not yet compared with the standard; outer layers under solder mask" } } }
 ```
 
 The reason is void if the clearance gets smaller or the voltage higher.
 
-**Open on every board: nobody has written down where 0.2 mm for 58 V comes from.** For comparison, IPC-2221C (2023), table 6-1, for 51 to 100 V:
+### The distances
 
-| Copper | Smallest distance |
-|---|---|
-| Inner layer | 0.1 mm |
-| Outer layer under solder mask | 0.3 mm |
-| Outer layer with conformal coating | 0.13 mm |
-| Outer layer, bare | 0.64 mm |
-| Bare leads and pads of parts | 0.5 mm |
+Working rule, decided by the coordinator on 2026-12-22, for nets that can reach this voltage in a fault:
 
-Up to 3050 m. The bare outer layer and the bare leads are the rows for that height. These values come from the source of KiCad's calculator and from a second published copy that agrees, not from the standard itself. For 31 to 50 V only the bare leads differ: 0.4 mm.
+| Copper | 31 to 50 V | 51 to 100 V |
+|---|---|---|
+| Outer layer under solder mask | 0.3 mm | 0.3 mm |
+| Bare pads and leads | 0.4 mm | 0.5 mm |
+| Bare outer copper | 0.64 mm | 0.64 mm |
+| Inner layers | 0.1 mm at least, 0.2 mm where there's room | the same |
 
-So 0.2 mm would be enough on inner layers, but not on outer ones. A class has one distance for all of them. Many chips have pads closer together than 0.5 mm, and that needs its own reason.
+**Where it comes from:** IPC-2221C (2023), table 6-1, up to 3050 m, read in the source of KiCad's calculator and in a second published copy that agrees, not in the standard itself. **Somebody has to compare it with the real standard before the first order,** and every signed reason has to say so. This isn't a safety isolation distance. Over 100 V it doesn't apply.
+
+- **The class value is 0.3 mm.** A class has one distance for all layers. Less than 0.3 is wrong, signed or not.
+- **Bare pads need their own rule in the `.kicad_dru`,** because the class only asks for 0.3. `--kicad` tries it on every high-voltage net. Tested in KiCad 10.0.9:
+
+  ```
+  (rule "bare pads HV"
+    (condition "A.Type == 'Pad' && B.Type == 'Pad' && (A.NetClass == 'HV' || B.NetClass == 'HV')")
+    (constraint clearance (min 0.5mm)))
+  ```
+- **A chip with pads closer than that needs its own rule and a signed reason per part:** the maker's rating and land pattern, the solder mask between the pads, dirt and moisture.
+- **A rule that allows less,** for such a chip or for inner layers, is open until it's signed by name: `"less": { "U3 pads": { "by": "name", "why": "" } }`.
+- **Bare outer copper isn't checked.** Where the mask is left open over tracks or areas, a person has to measure the 0.64 mm.
 
 ## In KiCad
 
