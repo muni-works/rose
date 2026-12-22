@@ -2,7 +2,7 @@
 
 Box check, 2026-12-22, for gryp and the coordinator. **By hand, no design, nothing chosen, bought or measured.**
 
-**Answer: only with the maker's finished driver, and only if three conditions hold.** An own driver for two motors in the same place isn't checked.
+**Answer: only with the maker's finished driver, and only if the parts for a safe STOP fit too.** The cables are out of the way (gryp, 2026-12-22). An own driver for two motors in the same place isn't checked.
 
 Space (gryp, `07903217` on #192): 22 x 22 mm above the turn motor, +35 to +60. The clutch, radius 9.5 round +71, leaves room for upright boards in front and behind.
 
@@ -16,12 +16,12 @@ Space (gryp, `07903217` on #192): 22 x 22 mm above the turn motor, +35 to +60. T
 At +62.5 the clutch reaches 4.2 mm to the front and back. With 0.8 mm of air that leaves the 6 mm. **All 22 mm of depth are used, nothing is spare.**
 
 **Conditions**
-1. **No cables through these 22 x 22 mm.** gryp leads two strands of about 55 mm² each up through the same room. They have to go beside it, or it doesn't fit.
-2. **The heat has to go into the metal post.** About 3 W: the drivers alone take 1 W each at rest (0.04 A at 24 V **[D]**), the converter about 1 W **[E]**. In still air these boards would get far too hot, tens of degrees over the 70 °C gryp plans with, and the driver ends at 85 °C **[D]**. With pads to the post about 10 K should do **[E]**.
-3. **Room for a safe STOP.** The sheet names no safe switch-off input. Cutting the power and shorting the windings takes about 8 small FETs, on the carrier boards. Not placed.
+1. **No cables through these 22 x 22 mm: met** (gryp). Only the head's own wires go on, up beside the nod motor to +50, then across as flat strips at +63 to +67. **So nothing of ours above +62.5.** The head's plug `J800` has 12 contacts, 4 of them power, as gryp guessed. The network pair stays together and away from the motor wires.
+2. **The heat has to go into the metal post.** About 3 W: the drivers alone take 1 W each at rest (0.04 A at 24 V **[D]**), the converter about 1 W **[E]**. In still air these boards would get far too hot, tens of degrees over the 70 °C gryp plans with, and the driver ends at 85 °C **[D]**. With pads to the post about 10 K should do **[E]**. gryp agrees, skul still has to confirm that the post is metal.
+3. **Room for a safe STOP.** The sheet names no safe switch-off input, but separate supplies for motor and electronics **[D]**. **So the hardware can cut the motor supply alone,** and the driver stays awake and reports (gryp). Whether it stands that and shorted windings has to be in its manual. Cutting the power and shorting the windings takes about 8 small FETs, on the carrier boards. Not placed.
 
-**Open:** angle sensors' electronics (the driver can read absolute encoders **[D]**, which ones isn't read), the plug's real height, CANopen for nerv.
+**Open:** which absolute encoders the driver can read (their small boards sit at the axes, only wires come here), the plug's real height, CANopen for nerv.
 
-**If a condition fails: the converter goes to the torso.** That frees the middle 10 mm for cables. Then 24 V go through the neck plug, and the energy from braking still has to stay in the neck.
+**If the STOP parts don't fit:** gryp first, before the converter moves to the torso. Then 24 V would go through the neck plug, nerv couldn't test those pads, and the energy from braking still has to stay in the neck.
 
 Source: [MC 3001 B, Faulhaber, edition 2026-07-28](https://www.faulhaber.com/fileadmin/Import/Media/EN_MC3001B_DFF.pdf)
