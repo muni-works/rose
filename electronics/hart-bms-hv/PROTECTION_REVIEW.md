@@ -1490,6 +1490,18 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 - **So the plug decides, not the trips:** nerv asks for no break over 10 µs and at least 300 µF on the bus (`UPRIGHT_TRIAL.md`).
 - **Inductance:** nerv's planned fuse is tested with a time constant of up to 50 µs (nerv, from the maker's sheet). At our lowest 60 mΩ that's 3 µH for the whole loop. **Goal 2.5 µH: at most 1 µH for the pack up to its plug, 1.5 for the rest.** Assumed, to be measured on the first pack.
 
+### Dead chest blowers: the pack switches itself off
+
+Coordinator, rose and nerv, 2026-12-22. **On paper. No firmware for it exists on either side, nothing is tested.** The chest gets to about 50 °C, 60 or more is possible (rose, by hand). So 15 minutes after sitting down everything goes off, without the main computer.
+
+- **nerv** reads the blowers' speeds and the air, sits the robot down, knows from joint angles and its own tilt sensor that it's sitting, and opens all ports and its breaker after 15 minutes. Its own supply and the panel sit ahead of the breaker, 5 W and more. **Only the pack can cut those.**
+- **First way: nerv asks over CAN.** The pack switches its discharge side off if all three hold: nerv says "sitting, breaker open", the message is fresh and complete, and the pack itself has measured under 0.5 A for 10 s. **The pack never goes off on the message alone,** or one wrong message drops a standing robot.
+- **Second way, without nerv: the pack by itself.** A cell at 50 °C or more **and** under 0.5 A without a break for 15 minutes: off. A robot that stands or walks has to draw more than that. **To be measured:** what it draws standing still, and what nerv and the panel take with the breaker open. The 0.5 A have to lie clearly between the two.
+- **Last way, as before:** the cut by cell temperature at 55 °C at the latest, whatever the robot is doing. A standing robot falls then.
+- After any of the three it stays off until a person starts it, with the whole start-up test. The pack stores which way it was.
+- Both new ways are firmware. If the pack's program hangs, only the last one is left, in the AFE.
+- **Open:** whether the robot stays sitting without power. Only simulated so far, with joint friction nobody has measured (nerv).
+
 ### Off stays off
 
 Coordinator and audit, 2026-12-22. From the drawing, the settings and TI's manual (SLUUBY2B). **No firmware for it exists, nothing is simulated or measured.**
