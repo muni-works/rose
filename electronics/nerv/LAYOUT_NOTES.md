@@ -98,6 +98,8 @@ Parts with the charger inputs, the plugs that replace what moves out, and 15 (es
 **Room for the changed input breaker (2026-12-22, trial only, nothing decided):** rose can give **5 mm at the top edge** (`x` = 88.5 to 93.5, in the deeper chest only); `J13` and `J14` move with the edge, 0.25 mm to the skin is left after tolerances. Left edge 1.5 mm at most, right and bottom nothing.
 - With 5 mm more all parts have a place, with 10 and with 12 clamps and four freewheel diodes. With today's size about a dozen don't.
 - **Not usable yet:** most clamps end up 20-70 mm from `F1`/`Q1`, about 60-70 links are too long, and `Q4`, `RS14`, `U3` overlap neighbours. How far away a clamp may sit is with multisim.
+- **Waist plug `J20`:** the blowers sit behind it (rose plans them 4 mm forward, 2.7 mm left after tolerances; 6 mm only after `J20` with its real plug is measured, test 34). **Its cable bends up, down or to the robot's right, never backward.** rose adds a clip or cover between cable and blower.
+- Lower plugs `J11`/`J12` stay: only about 17 mm in front of the board there, too little for upright plugs.
 - **`J1` moves 1 mm inward in the next layout** (agreed with rose, also needed in the wider chest; about 0.5 mm is then left), with a notch in the board in front of it, because the battery plug is 0.4 mm too long for the chest by rose's drawing. Its 50 mm were never measured (bench test 34).
 
 **Trial placement with the seat check, port timers and `BRK_CUT` parts (2026-12-22):** all 870 parts have a place. Overlaps left: `F1`/`Q1` and `F1`/`Q2`. Still too far from their chip: `C400` (36 mm from `U12`), `C152`, `Q96`, `D216`, `R190` and the current-reading capacitors at `U7`, among others. **Room for the changed input breaker is not in it.** Not routed.
