@@ -1,0 +1,295 @@
+{
+ "by": "brake",
+ "nets": {
+  "BUS": {
+   "high": 70,
+   "fault": 82,
+   "why": "68.7 V is channel 2's highest threshold (loadbox-parts.ts). 82 V only if both channels are dead: clamp 1.5KE75CA at 3 A, from memory, its sheet is missing. Drain: 1 V above the bus for the freewheel diode"
+  },
+  "A_BUS": {
+   "high": 70,
+   "fault": 82,
+   "why": "68.7 V is channel 2's highest threshold (loadbox-parts.ts). 82 V only if both channels are dead: clamp 1.5KE75CA at 3 A, from memory, its sheet is missing. Drain: 1 V above the bus for the freewheel diode"
+  },
+  "B_BUS": {
+   "high": 70,
+   "fault": 82,
+   "why": "68.7 V is channel 2's highest threshold (loadbox-parts.ts). 82 V only if both channels are dead: clamp 1.5KE75CA at 3 A, from memory, its sheet is missing. Drain: 1 V above the bus for the freewheel diode"
+  },
+  "A_D": {
+   "high": 70,
+   "fault": 82,
+   "why": "68.7 V is channel 2's highest threshold (loadbox-parts.ts). 82 V only if both channels are dead: clamp 1.5KE75CA at 3 A, from memory, its sheet is missing. Drain: 1 V above the bus for the freewheel diode"
+  },
+  "B_D": {
+   "high": 70,
+   "fault": 82,
+   "why": "68.7 V is channel 2's highest threshold (loadbox-parts.ts). 82 V only if both channels are dead: clamp 1.5KE75CA at 3 A, from memory, its sheet is missing. Drain: 1 V above the bus for the freewheel diode"
+  },
+  "A_LA": {
+   "high": 70,
+   "fault": 82,
+   "why": "68.7 V is channel 2's highest threshold (loadbox-parts.ts). 82 V only if both channels are dead: clamp 1.5KE75CA at 3 A, from memory, its sheet is missing. Drain: 1 V above the bus for the freewheel diode"
+  },
+  "B_LA": {
+   "high": 70,
+   "fault": 82,
+   "why": "68.7 V is channel 2's highest threshold (loadbox-parts.ts). 82 V only if both channels are dead: clamp 1.5KE75CA at 3 A, from memory, its sheet is missing. Drain: 1 V above the bus for the freewheel diode"
+  },
+  "A_DMP": {
+   "high": 70,
+   "fault": 82,
+   "why": "68.7 V is channel 2's highest threshold (loadbox-parts.ts). 82 V only if both channels are dead: clamp 1.5KE75CA at 3 A, from memory, its sheet is missing. Drain: 1 V above the bus for the freewheel diode"
+  },
+  "B_DMP": {
+   "high": 70,
+   "fault": 82,
+   "why": "68.7 V is channel 2's highest threshold (loadbox-parts.ts). 82 V only if both channels are dead: clamp 1.5KE75CA at 3 A, from memory, its sheet is missing. Drain: 1 V above the bus for the freewheel diode"
+  },
+  "A_C": {
+   "high": 70,
+   "fault": 82,
+   "why": "68.7 V is channel 2's highest threshold (loadbox-parts.ts). 82 V only if both channels are dead: clamp 1.5KE75CA at 3 A, from memory, its sheet is missing. Drain: 1 V above the bus for the freewheel diode"
+  },
+  "B_C": {
+   "high": 70,
+   "fault": 82,
+   "why": "68.7 V is channel 2's highest threshold (loadbox-parts.ts). 82 V only if both channels are dead: clamp 1.5KE75CA at 3 A, from memory, its sheet is missing. Drain: 1 V above the bus for the freewheel diode"
+  },
+  "A_S1": {
+   "high": 37,
+   "fault": 82,
+   "why": "half of the sense divider. Fault: one 49.9k shorted"
+  },
+  "B_S1": {
+   "high": 37,
+   "fault": 82,
+   "why": "half of the sense divider. Fault: one 49.9k shorted"
+  },
+  "SUP": {
+   "high": 70,
+   "fault": 82,
+   "why": "supply: 48 V, 62 V in step 4 of test 2, 70 V in the box test. Fault: D1 shorted"
+  },
+  "SUP_F": {
+   "high": 70,
+   "fault": 82,
+   "why": "supply: 48 V, 62 V in step 4 of test 2, 70 V in the box test. Fault: D1 shorted"
+  },
+  "D_SUP": {
+   "high": 52,
+   "fault": 60,
+   "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
+  },
+  "D_48": {
+   "high": 52,
+   "fault": 60,
+   "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
+  },
+  "D_OUT": {
+   "high": 52,
+   "fault": 60,
+   "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
+  },
+  "D_HOLD": {
+   "high": 52,
+   "fault": 60,
+   "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
+  },
+  "D_SW": {
+   "high": 52,
+   "fault": 60,
+   "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
+  },
+  "D_COIL": {
+   "high": 52,
+   "fault": 60,
+   "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
+  },
+  "D_LA": {
+   "high": 52,
+   "fault": 60,
+   "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
+  },
+  "D_LK": {
+   "high": 52,
+   "fault": 60,
+   "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
+  },
+  "D_ON": {
+   "high": 52,
+   "fault": 60,
+   "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
+  },
+  "D_BASE": {
+   "high": 0.8,
+   "fault": 1,
+   "why": "base of Q1"
+  },
+  "A_12": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "B_12": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_B": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "B_B": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_DR": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "B_DR": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_O": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "B_O": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_G": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "B_G": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_HD": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "B_HD": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_H": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "B_H": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_HT": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_ARM": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_OW": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_BL": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_TA": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "B_TA": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_TK": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "B_TK": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_TM": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_W": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_T": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_REF": {
+   "high": 7,
+   "fault": 12,
+   "why": "5 V reference; the divider reads 5 V at its threshold, 6.5 V at 70 V. Fault: divider open at the bottom, see the table in LOAD-BOX.md"
+  },
+  "B_REF": {
+   "high": 7,
+   "fault": 12,
+   "why": "5 V reference; the divider reads 5 V at its threshold, 6.5 V at 70 V. Fault: divider open at the bottom, see the table in LOAD-BOX.md"
+  },
+  "A_HALF": {
+   "high": 7,
+   "fault": 12,
+   "why": "5 V reference; the divider reads 5 V at its threshold, 6.5 V at 70 V. Fault: divider open at the bottom, see the table in LOAD-BOX.md"
+  },
+  "A_S": {
+   "high": 7,
+   "fault": 12,
+   "why": "5 V reference; the divider reads 5 V at its threshold, 6.5 V at 70 V. Fault: divider open at the bottom, see the table in LOAD-BOX.md"
+  },
+  "B_S": {
+   "high": 7,
+   "fault": 12,
+   "why": "5 V reference; the divider reads 5 V at its threshold, 6.5 V at 70 V. Fault: divider open at the bottom, see the table in LOAD-BOX.md"
+  },
+  "A_S2": {
+   "high": 7,
+   "fault": 12,
+   "why": "5 V reference; the divider reads 5 V at its threshold, 6.5 V at 70 V. Fault: divider open at the bottom, see the table in LOAD-BOX.md"
+  },
+  "B_S2": {
+   "high": 7,
+   "fault": 12,
+   "why": "5 V reference; the divider reads 5 V at its threshold, 6.5 V at 70 V. Fault: divider open at the bottom, see the table in LOAD-BOX.md"
+  },
+  "A_WD": {
+   "high": 7,
+   "fault": 12,
+   "why": "5 V reference; the divider reads 5 V at its threshold, 6.5 V at 70 V. Fault: divider open at the bottom, see the table in LOAD-BOX.md"
+  }
+ }
+}

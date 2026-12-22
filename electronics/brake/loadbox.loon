@@ -1,0 +1,148 @@
+;; Load box for the 60 V bench test. Circuit only: ON PAPER, nothing built, nothing ordered, not passed by audit. Purpose, faults, box test: LOAD-BOX.md. Numbers: loadbox*.ts
+;;
+;; Four islands. They only meet at the connector of the motor under test, or not at all:
+;;   A_  channel 1 (54 V, 64 V in the window), own pair of leads      B_  channel 2 (68 V), own pair of leads
+;;   BUS/GND  supply, added capacitor, clamp, third pair of leads     D_  drive motor's supply and its relay, only touched by light (U3, U13)
+;; Wired by hand on a board with holes, so parts with leads. Resistors, transistors, relay and switches sit on the plate or in the lid.
+
+[let RQ "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"]    ;; 0.25 W, 250 V
+[let RP "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P15.24mm_Horizontal"]    ;; 1 to 3 W
+[let CD "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"]
+[let CF "Capacitor_THT:C_Rect_L18.0mm_W9.0mm_P15.00mm_FKS3_FKP3"]
+[let CB "Capacitor_THT:C_Rect_L31.5mm_W13.0mm_P27.50mm_MKS4"]
+[let CE "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm"]
+[let DS "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"]
+[let DL "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"]
+[let DB "Diode_THT:D_DO-201AD_P15.24mm_Horizontal"]
+[let T92 "Package_TO_SOT_THT:TO-92_Inline"]
+[let WIRE2 "Connector_Wire:SolderWire-2sqmm_1x02_P7.8mm_D2mm_OD3.9mm_Relief"]
+
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+[let r [fn [ref val a b] [part ref "Device:R" val RQ #["1" a "2" b]]]]
+[let rp [fn [ref val a b] [part ref "Device:R" val RP #["1" a "2" b]]]]
+[let c [fn [ref val fp a b] [part ref "Device:C" val fp #["1" a "2" b]]]]
+[let cp [fn [ref val a b] [part ref "Device:C_Polarized" val CE #["1" a "2" b]]]]
+[let d [fn [ref val fp a k] [part ref "Device:D" val fp #["2" a "1" k]]]]
+[let z [fn [ref val k a] [part ref "Device:D_Zener" val DL #["1" k "2" a]]]]
+[let nmos [fn [ref val g dr s] [part ref "Transistor_FET:2N7000" val T92 #["2" g "3" dr "1" s]]]]
+[let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
+[let tp [fn [ref net] [part ref "Connector:TestPoint" net "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" #["1" net]]]]
+
+;; ==== what both channels have. k = island, n = number base, rb = the small resistor that sets the threshold ====
+[let channel [fn [k n rb1 rb2]
+  [let G [str k "_GND"]]
+  [let V [str k "_BUS"]]
+  #[[part [str "J" n 1] "Connector_Generic:Conn_01x02" "own leads to the motor's connector, 2 mm2, 0.3 m, twisted" WIRE2 #["1" V "2" G]]
+    ;; leads ring with the small capacitor. The damped one beside it and the 3 us of the divider stop the chatter (loadbox-leads.ts)
+    [c [str "C" n 1] "1u 250V film" CF V G]
+    [c [str "C" n 2] "10u 250V film (damping)" CB V [str k "_DMP"]]
+    [rp [str "R" n 1] "1 1W (damping)" [str k "_DMP"] G]
+    ;; 12 V from the bus. A follower, because it still gives enough at 15 V. Shorted: R2 and D2 keep the parts below 16 V
+    [rp [str "R" n 2] "1k 3W wirewound (follower shorted)" V [str k "_C"]]
+    [r [str "R" n 3] "22k 0.5W" V [str k "_B"]]
+    [z [str "D" n 1] "BZX85C13 13V" [str k "_B"] G]
+    [part [str "Q" n 1] "Transistor_BJT:Q_NPN_ECB" "MJE340G 300V" "Package_TO_SOT_THT:TO-126-3_Vertical" #["2" [str k "_C"] "3" [str k "_B"] "1" [str k "_12"]]]
+    [z [str "D" n 2] "BZX85C15 15V (follower shorted)" [str k "_12"] G]
+    [cp [str "C" n 3] "22u 35V" [str k "_12"] G]
+    [c [str "C" n 4] "100n 50V X7R" CD [str k "_12"] G]
+    ;; reference and divider. The 1.2M gives 1 V of hysteresis
+    [r [str "R" n 4] "10k 1% (reference current)" [str k "_12"] [str k "_REF"]]
+    [part [str "U" n 1] "Reference_Voltage:LM4040DBZ-5" "LM4040AIM3-5.0 (5 V 0.1 %, on an adapter)" "Package_TO_SOT_SMD:SOT-23" #["1" [str k "_REF"] "2" G]]
+    [r [str "R" n 5] "49.9k 0.1% 25ppm (sense, top 1)" V [str k "_S1"]]
+    [r [str "R" n 6] "49.9k 0.1% 25ppm (sense, top 2)" [str k "_S1"] [str k "_S"]]
+    [r [str "R" n 7] rb1 [str k "_S"] [str k "_S2"]]
+    [r [str "R" n 8] rb2 [str k "_S2"] G]
+    [c [str "C" n 5] "330p 50V C0G (3 us)" CD [str k "_S"] G]
+    [r [str "R" n 9] "1.2M 1% (hysteresis)" [str k "_DR"] [str k "_S"]]
+    ;; comparator output open or its chip dead: R10 pulls the driver high, the channel is on, the bus stays low and everybody sees it
+    [r [str "R" n 10] "4.7k" [str k "_12"] [str k "_DR"]]
+    ;; TC4420: same pins as KiCad's TC4422. An LM2903 alone would take about 30 us for this gate
+    [part [str "U" n 2] "Driver_FET:TC4422" "TC4420CPA (driver)" "Package_DIP:DIP-8_W7.62mm" #["1" [str k "_12"] "8" [str k "_12"] "2" [str k "_DR"] "4" G "5" G "6" [str k "_O"] "7" [str k "_O"]]]
+    [c [str "C" n 6] "1u 50V X7R (at the driver)" CD [str k "_12"] G]
+    [r [str "R" n 11] "10 (gate)" [str k "_O"] [str k "_G"]]
+    [r [str "R" n 12] "10k (off without supply)" [str k "_G"] G]
+    [part [str "Q" n 2] "Transistor_FET:IRF540N" "IRFB4227PBF 200V 24mR (insulated on the plate)" "Package_TO_SOT_THT:TO-220-3_Vertical" #["1" [str k "_G"] "2" [str k "_D"] "3" G]]
+    ;; WH100: 10 x its rating for 1 s, about 5 x for 5 s, 1 x for good (TT WH sheet, on the maker's reference heatsink)
+    [part [str "R" n 13] "Device:R" "20 5% 100W TT WH100 (1 of 2, on the plate)" "" #["1" V "2" [str k "_D"]]]
+    [part [str "R" n 14] "Device:R" "20 5% 100W TT WH100 (2 of 2, on the plate)" "" #["1" V "2" [str k "_D"]]]
+    [d [str "D" n 3] "MUR420G 200V 4A 25ns (freewheel)" DB [str k "_D"] V]
+    ;; light: on while the channel conducts
+    [rp [str "R" n 15] "15k 1W" V [str k "_LA"]]
+    [part [str "D" n 4] "Device:LED" "red, in the lid (conducts)" "LED_THT:LED_D5.0mm" #["2" [str k "_LA"] "1" [str k "_D"]]]
+    ;; H: high while the channel switches and for 9 to 20 ms after, so that single short pulses count too
+    [d [str "D" n 5] "1N4148" DS [str k "_O"] [str k "_HD"]]
+    [r [str "R" n 16] "150" [str k "_HD"] [str k "_H"]]
+    [c [str "C" n 7] "22n 50V C0G" CD [str k "_H"] G]
+    [r [str "R" n 17] "330k" [str k "_H"] G]
+    ;; light to the drive's relay. 6 mA. The other end differs, see below
+    [r [str "R" n 18] "1.8k" [str k "_12"] [str k "_TA"]]
+    [part [str "U" n 3] "Isolator:PC817" "PC817 (trips the relay)" "Package_DIP:DIP-4_W7.62mm" #["1" [str k "_TA"] "2" [str k "_TK"] "4" "D_BASE" "3" "D_GND"]]
+    [tp [str "TP" n 1] [str k "_DR"]] [tp [str "TP" n 2] [str k "_REF"]] [tp [str "TP" n 3] [str k "_12"]] [tp [str "TP" n 4] G]
+    [flag [str "#FLG" n 1] V] [flag [str "#FLG" n 2] G] [flag [str "#FLG" n 3] [str k "_12"]]]]]
+
+;; ==== channel 1: 54 V at rest, 64 V in the window ====
+[channel "A" 1 "10k 0.1% 25ppm (sense, bottom 1: 54 V)" "274 1% (sense, bottom 2)"]
+[part "U14" "Comparator:LM2903" "LM2903BIP (1: threshold, 2: window)" "Package_DIP:DIP-8_W7.62mm"
+  #["8" "A_12" "4" "A_GND" "3" "A_S" "2" "A_REF" "1" "A_DR" "5" "A_T" "6" "A_HALF" "7" "A_OW"]]
+;; Window. S1 (guarded) arms it. It then starts BY ITSELF once channel 1 has been switching at 54 V for about 0.17 s. That can only happen if the motor really
+;; feeds this box, so no connection means no 64 V. One window per arming: A_OW holds itself until S1 is off.
+[part "S1" "Switch:SW_SPST" "arm the 64 V window (guarded, in the lid)" "" #["1" "A_12" "2" "A_ARM"]]
+[r "R21" "4.7k" "A_ARM" "A_OW"]
+[r "R22" "22k (no window while S1 is off)" "A_OW" "A_GND"]
+;; D17: without it A_OW would hold A_H high through R24 and R23, and the relay would trip after every good run (loadbox-parts.ts)
+[d "D17" "1N4148 (A_OW must not feed A_H)" DS "A_H" "A_HT"]
+[r "R23" "220k 1%" "A_HT" "A_T"]
+[r "R24" "240k 1% (holds until S1 is off)" "A_OW" "A_T"]
+[c "C21" "2.2u 63V film (0.17 s)" CF "A_T" "A_GND"]
+[r "R25" "100k 1%" "A_REF" "A_HALF"]
+[r "R26" "100k 1%" "A_HALF" "A_GND"]
+;; C22 ends the window after 0.2 to 0.4 s, however long A_OW stays high. Then Q13 opens and 54 V is back. Broken wire here: 54 V.
+[c "C22" "1u 63V film 5% (ends the window)" CF "A_OW" "A_W"]
+[r "R27" "160k 1%" "A_W" "A_GND"]
+[d "D16" "1N4148 (C22 empties)" DS "A_GND" "A_W"]
+[nmos "Q13" "2N7000 (64 V)" "A_W" "A_WD" "A_GND"]
+[r "R28" "49.9k 0.1% 25ppm (adds 10 V)" "A_S" "A_WD"]
+;; Trips the relay if channel 1 conducts in the window or after it, until S1 is off. The first 40 to 170 ms don't count: A_H is still high from 54 V then.
+[r "R29" "1M" "A_OW" "A_BL"]
+[c "C23" "470n 63V film 5%" CF "A_BL" "A_GND"]
+[nmos "Q14" "2N7000 (channel 1 conducts)" "A_H" "A_TK" "A_TM"]
+[nmos "Q15" "2N7000 (in the window)" "A_BL" "A_TM" "A_GND"]
+
+;; ==== channel 2: 68 V, always. Conducts at any time: the relay trips ====
+[channel "B" 3 "7.87k 0.1% 25ppm (sense, bottom 1: 68 V)" "100 1% (sense, bottom 2)"]
+[part "U34" "Comparator:LM2903" "LM2903BIP" "Package_DIP:DIP-8_W7.62mm"
+  #["8" "B_12" "4" "B_GND" "3" "B_S" "2" "B_REF" "1" "B_DR" "5" "B_GND" "6" "B_REF"]]
+[nmos "Q33" "2N7000 (channel 2 conducts)" "B_H" "B_TK" "B_GND"]
+
+;; ==== supply of the motor under test, added capacitor, clamp ====
+[part "J1" "Connector_Generic:Conn_01x02" "bench supply 1: 48 V, 3 A limit" WIRE2 #["1" "SUP" "2" "GND"]]
+[part "F1" "Device:Fuse" "5A, 80V DC or more (type open)" "" #["1" "SUP" "2" "SUP_F"]]
+[part "D1" "Device:D" "10A 100V or more, on the plate (type open: nothing flows back into the supply)" "" #["2" "SUP_F" "1" "BUS"]]
+[part "J2" "Connector_Generic:Conn_01x02" "leads to the motor's connector, 2 mm2, 0.3 m, twisted" WIRE2 #["1" "BUS" "2" "GND"]]
+;; motor + this + 22u in the box = 50 uF (RS06: 150). The motor's own is measured first
+[part "J3" "Connector_Generic:Conn_01x02" "screw terminal: added capacitor, 100 V, by motor type" WIRE2 #["1" "BUS" "2" "GND"]]
+[rp "R1" "15k 1W (below 5 V within 10 s)" "BUS" "GND"]
+[part "D2" "Device:D_TVS" "1.5KE75CA (conducts above 71 V, sheet missing)" DB #["1" "BUS" "2" "GND"]]
+[flag "#FLG1" "BUS"] [flag "#FLG2" "GND"] [flag "#FLG3" "SUP"]
+
+;; ==== relay in the drive motor's supply ====
+;; Lives on the drive's own 48 V: no supply, no relay, no drive. Drops on any trip and stays off until S3 is pressed.
+[part "J4" "Connector_Generic:Conn_01x02" "bench supply 2: 48 V (4 A for the RS00 pair, 10 A for the others)" WIRE2 #["1" "D_SUP" "2" "D_GND"]]
+[part "F2" "Device:Fuse" "10A, 80V DC or more (type open)" "" #["1" "D_SUP" "2" "D_48"]]
+[part "K1" "Relay:Relay_DPST-NO" "Finder 62.32.9.048.4800 (48 V coil, blow-out magnet, 16 A at 48 V DC)" "" #["13" "D_48" "14" "D_OUT" "23" "D_48" "24" "D_HOLD" "A1" "D_HOLD" "A2" "D_COIL"]]
+[part "S3" "Switch:SW_Push" "reset (in the lid)" "" #["1" "D_48" "2" "D_HOLD"]]
+[d "D3" "1N4004 (coil)" DL "D_COIL" "D_HOLD"]
+;; S2 is the "jumper": a guarded switch with two poles. TEST: pole 1 turns channel 1 off, pole 2 takes the coil's current away, so the drive is off and can't be
+;; reset. The test lamp then shows in the coil's place whether channel 2 would trip the relay.
+[part "S2" "Switch:SW_DPDT_x2" "RUN / TEST (guarded, in the lid, break before make)" "" #["2" "A_DR" "3" "A_GND" "5" "D_SW" "4" "D_COIL" "6" "D_LK"]]
+[rp "R2" "10k 1W" "D_48" "D_LA"]
+[part "D4" "Device:LED" "yellow, in the lid (test lamp: goes out = channel 2 trips)" "LED_THT:LED_D5.0mm" #["2" "D_LA" "1" "D_LK"]]
+[part "Q1" "Transistor_BJT:Q_NPN_ECB" "MJE340G 300V (relay)" "Package_TO_SOT_THT:TO-126-3_Vertical" #["2" "D_SW" "3" "D_BASE" "1" "D_GND"]]
+[r "R3" "22k 0.5W" "D_48" "D_BASE"]
+;; lights while the drive motor really has voltage. A welded contact shows here
+[rp "R4" "10k 1W" "D_OUT" "D_ON"]
+[part "D5" "Device:LED" "green, in the lid (drive has voltage)" "LED_THT:LED_D5.0mm" #["2" "D_ON" "1" "D_GND"]]
+[part "J5" "Connector_Generic:Conn_01x02" "to the drive motor" WIRE2 #["1" "D_OUT" "2" "D_GND"]]
+[flag "#FLG4" "D_SUP"] [flag "#FLG5" "D_GND"]
