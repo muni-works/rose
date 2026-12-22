@@ -47,3 +47,5 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
 4. **To show before the real board changes:** a picture, these distances, and every fast signal pair whose length or layer changed.
 
 **48 V switch FET:** at least 12 mm from `Q1`'s edge, better 15 mm, to keep it under 100 °C. Temperature test point beside it. See `MODULE_FIT.md`.
+
+**For the fab drawing:** the nine 0.2 mm vias under `U24` sit under solder paste, so they must be filled, plugged or tented (TI). `H1` and `H2` take 5.5 mm heads, no washers.

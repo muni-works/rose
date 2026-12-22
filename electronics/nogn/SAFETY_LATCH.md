@@ -48,7 +48,9 @@ ESTOP is at "run" only while edges keep arriving from the module, and the board'
 
 The software toggles it only when the motion control loop completes a cycle.
 
-**Drawn:** `U25`, a SN74LVC1G123. Each rising edge from the module (pin 87) restarts a 61 ms pulse, 37 to 90 ms at the extremes **[C]**. No edges means stop, whether the line is stuck high, stuck low or the 1.8 V is gone. The software needs one rising edge at least every 20 ms. Pin check still to come.
+**Drawn:** `U25`, a SN74LVC1G123. Each rising edge from the module (pin 87) restarts a 61 ms pulse, 37 to 90 ms at the extremes **[C]**. No edges means stop, whether the line is stuck high, stuck low or the 1.8 V is gone. The software needs one rising edge at least every 20 ms. The audit's pin check passed. TI gives no minimum pulse, so the 37 ms is only my estimate: measure a few boards.
+
+**One edge is enough for up to 90 ms of "run".** Pin 87 is GPIO00, which NVIDIA's dev kit uses for USB power, so boot software may drive it once. A dip on the 1.8 V while the line is high does the same. So nerv must see "run" for clearly longer than one pulse before motors may enable: 150 ms proposed. Still to check: the pin's state at reset, whether its own pull-up beats `R873`, and `U25`'s output on a scope at power-up.
 
 ## Temperature cut
 
