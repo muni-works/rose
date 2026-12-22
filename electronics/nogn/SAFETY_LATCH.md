@@ -37,7 +37,7 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 ## Power-up
 
 1. The latch supply rises first. The latch starts in "run".
-2. The converters still wait for `U23`'s delay, 1.7 s at least.
+2. The converters still wait for `U23`'s delay, 1.7 s at least. It starts when the latch says run, because `U23` is supplied from `SYS_PU`.
 3. **They also wait until the sensor reads below the restart level.** This doesn't depend on the latch's memory, so a hot board never starts, even after a total power loss.
 4. The module's supply comes up. From then on `SHUTDOWN_REQ*` counts.
 5. `SYS_RESET*` goes high, and `U6` and `U7` start.
@@ -145,6 +145,23 @@ A stuck switch is never cleared by itself. It gives at most 2 ms (step 2) or abo
 | `TH1` drifted or badly placed | **wrong by the drift** | nothing here to compare with |
 
 - **The six bold rows are caught by the latch chip with its own second sensor, next section.** After that come the module's own overheating request and the software.
+
+## One dead chip that beats several protections
+
+The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can pass that voltage out of a logic pin. Found here, changed in the netlist, the audit still has to go through it:
+
+| Dead part | Before | Now |
+|---|---|---|
+| `U26` or `U27`, supplies of the latch chip and the comparator | 48 V or 12.6 V on both at once. Both protections gone, state unknown | `R882` 2.2 kΩ and `R975` 470 Ω in front, `D37` and `D38` clamp at about 5 V **[C]**. The comparator takes 7 V. The latch chip is allowed 4.1 V and may die, but the comparator still cuts |
+| `U23`, low-voltage hold | holds `SYS_EN` high from `VSYS_OR`, past `Q40` and `Q54` | its supply comes from `SYS_PU`, behind both switches. With them open it has no voltage to pass on |
+| `U3`, 12 V converter | 48 V on `DOCK_PGOOD`, through `Q801`'s gate to the module and the heartbeat chip | `R976`, 100 kΩ, and the gate's own clamp |
+
+**Known, not changed:**
+
+- `U24` shorted through: the module keeps its supply past both cuts. The latch chip sees and reports it, but can't stop it. The pack and nerv's 48 V are the next level.
+- `U24`'s "good" pin goes straight to the module's `POWER_EN`, `U19`'s to a module input: a dead chip there can kill the module, not the protections.
+- `U12` shorted with a USB-C supply plugged in: up to 20 V on +3V3. That can kill both CAN chips and the heartbeat chip. nerv then sees silence.
+- `U6` shorted: 12.6 V on +5V, and `U8` behind it.
 
 ## Second sensor, in the latch chip
 
