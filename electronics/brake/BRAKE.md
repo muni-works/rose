@@ -430,7 +430,27 @@ So two of them can stay hidden while walking. **Test pulses while standing with 
 
 1. **the bus stays below 57 V** (accepted by audit, the same limit as at nerv's ports, 3 V below the drives' overvoltage). It covers the sit with small pushes only, not a real push or a fall. The clamp diodes only start at 64 V, so they stay idle and inside their rating.
 2. **every motor stays inside what its maker allows, from a warm start** after a long walk, not from cold. That goes for **every window of the sit, 1, 11, 15 and 200 s,** not only the mean over 14 s (audit). Hips and ankles too.
-3. **nerv ends a walk while the motors still have enough left for the slow sit,** from the temperature they report (audit). Without that the warm start is only an assumption.
+3. **nerv ends a walk while the motors still have enough left for the slow sit** (audit, coordinator). Without that the warm start is only an assumption. nerv decides that itself, never the head.
+
+**The number for nerv: heat reserve left, per leg motor, in percent** = (limit - now) / (limit - 25 C), from the winding's temperature. The motor with the least counts.
+
+- What the slow sit needs = its root mean square torque squared x its length x 0.29 / 1,260 J for the RS06. Example: 12 N.m over 14 s needs 47 %.
+- **End the walk at that value plus 10 points** (*proposed*, here 57 %). No new walk below it either. Final value after rose's runs, own values for RS02 and RS00.
+- A missing or implausible temperature counts as 0 %.
+- **Open:** whether the drives report the winding's temperature or only the board's, and which limit the maker gives.
+
+**Does any of this need the head's computer? (coordinator, 2026-12-22)**
+
+| Step | Who decides | Works with a dark head |
+|---|---|---|
+| Braking, both channels | this board, from the voltage alone | yes |
+| Noticing a brake fault, test pulses, heat reserve, 5 minutes | nerv, *planned* | yes |
+| The slow sit from standing | nerv: path stored, own tilt sensor. The shaped version has to be stored there too | yes, once built |
+| **Finishing a step and putting the feet side by side** | **the head: the angles for walking come from there** | **NO** |
+
+**So if the head goes dark in the middle of a step, there's no safe way down yet.** nerv's rule for that is damping only, and that topples in rose's simulation. Either nerv gets its own stored way to end a step, simulated by rose, or walking stays in the support. With a lost brake on top it's the same gap.
+
+nerv's backup timer cuts the legs 60 s after the head goes dark at the earliest. Up to 10 s for ending the walk and sitting (nerv's figure, with 2.8 s of lowering) become about 20 s with a 14 s sit. That fits, also into nerv's 30 s limit for "sit finished".
 
 A joint's speed isn't the limit, 0.25 rad/s was only a stand-in. The sit may be shaped: slow where much comes back, faster where the robot is low and little does.
 
@@ -484,7 +504,7 @@ The other windows are in `slowsit.ts`. **When nerv has to end the walk:** a sit 
 3. Record: the temperature the motor reports itself, a thermometer on the case, and the winding's resistance right before and after. **The case alone isn't enough:** in 14 s the winding gets hot long before the case does.
 4. The same from cold, to check the 1.26 kJ. Stop at the maker's temperature limit.
 
-**If the knee needs more than 6 N.m in a long walk, the coordinator is told before the sit is reshaped.** *Proposed: already from 4 N.m on,* because in a warm leg 6 may leave nothing. It may decide whether this plan works at all.
+**If the knee needs more than 6 N.m in a long walk, the coordinator is told before the sit is reshaped.** **Decided: already from 4 N.m on** (coordinator), because in a warm leg 6 may leave nothing. It may decide whether this plan works at all.
 
 **Four numbers decide it (coordinator), once rose's 280 runs are in:** how many sit, how many fall, the highest bus voltage, the worst motor temperature from a warm start.
 
@@ -500,7 +520,7 @@ The other windows are in `slowsit.ts`. **When nerv has to end the walk:** a sit 
 - nerv agrees
 - a bench test for each motor type shows (a) from which damping on nothing comes back, over speed and temperature, (b) what the drive really does at overvoltage and how fast, (c) how hot the winding gets over one full slow sit
 
-nerv keeps 6 cm2 free on paper for way 4 until the bench has decided. nerv's two 63 V fuses stay audit's question.
+nerv keeps 6 cm2 free for way 4 and doesn't fill it. **If the bench shows that the drives keep feeding at 60 V, way 4 gets built** (audit and coordinator, 2026-12-22). nerv's two 63 V fuses stay audit's question.
 
 ## Checklist: assembly and before every run
 
