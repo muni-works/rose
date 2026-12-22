@@ -229,6 +229,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   - **Nod angle, body tilt or the friction check missing or not plausible: no closing torque** towards either end.
   - **Reading above 33° down or 23° back:** the zero or the stop is wrong. Fault, no closing torque.
   - The trip at 2.8 N·m is only the second net: at 2.8 a finger would get 86 to 114 N.
+- **Test of the seat check before every arming** (audit, nerv 2026-12-22, *not written yet, needs the circuit fix in `VALUES.md`*): hold `SEAT_OK` low, raise `P5_ENM`, then `P6_ENM`. Each port must stay off, also after `SEAT_OK` is let go. Otherwise no arming.
 - **Gas from a cell in the head** (hart, nogn 2026-12-22, *proposed, not in firmware*): one valid CAN message, or `SEAT1` at 0 V with `SEAT2` still at 1.65 V, or the head silent within 1 s after "maybe gas". Ports 5 and 6 off within 0.2 s and off for good, across a restart too, until a person clears it. No retries of port 5. Then stop walking, arms down, sit. Both body blowers off. Panel: own light and beep pattern (kore). A seat wire chafed to ground looks the same and is treated the same.
 - **Worn neck strip:** finish the walk, no new start until a person has confirmed the repair. Also when nogn reports a dead half.
 - **Head in 25 W mode** (up to 53 W at the plug, nogn): no walking, over the 48 W limit.
