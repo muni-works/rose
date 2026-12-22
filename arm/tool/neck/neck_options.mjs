@@ -18,9 +18,11 @@ const asm = P => `[assembly #[${P.map(([n, e, m]) => `[part "${n}" ${e} "${m}"]`
 if (mode === 'sweep') {
   const [option, tilts = '-20,-10,0,10,20,30,40,45', yaws = '-57,-38,-19,0,19,38,57', pack = '0'] = rest
   const nums = s => s.split(',').map(Number)
-  const names = ['head_plate', 'pocket', 'collar', 'torso_neck', 'tilt_motor', 'yaw_motor', 'low_post', 'high_post', 'skull', 'battery', 'nogn', 'bulkhead', 'speaker', ...(option === '2' ? ['bellows'] : [])]
+  const parts = '12'.includes(option) ? ['housing', 'bearings', 'tube', 'post', 'arms', 'idler', 'springs', 'brake', 'yaw_plug', 'tilt_plug', 'harness', 'tilt_wires'] : ['low_post', 'high_post']
+  const names = ['head_plate', 'pocket', 'collar', 'torso_neck', 'tilt_motor', 'yaw_motor', ...parts, 'skull', 'battery', 'nogn', 'bulkhead', 'speaker', ...(option === '2' ? ['bellows'] : [])]
   // blocks standing for a bolted joint, and skul's own speaker in its own shell
-  const joined = new Set(['low_post / tilt_motor', 'high_post / tilt_motor', 'head_plate / yaw_motor', 'high_post / skull', 'high_post / yaw_motor', 'low_post / yaw_motor', 'skull / speaker'])
+  const joined = new Set(['low_post / tilt_motor', 'high_post / tilt_motor', 'head_plate / yaw_motor', 'high_post / skull', 'high_post / yaw_motor', 'low_post / yaw_motor', 'skull / speaker',
+    'arms / skull', 'harness / tilt_wires', 'head_plate / housing'])
   const poses = nums(tilts).flatMap(p => nums(yaws).map(y => [p, y])), seen = {}, t0 = Date.now()
   const todo = poses.map(([p, y], i) => async () => {
     const loon = join(dir, `p${i}.loon`), doc = join(dir, `p${i}.vcad`)
