@@ -34,7 +34,7 @@
 | tilt sensor in the body | 20 ms | left: counter stops |
 | position and speed of every leg and waist motor | 20 ms | left |
 | foot contact, if the gait needs it | 20 ms | right if the step can be finished without it, otherwise left |
-| next step from the policy | two of its own cycles | the same. **Today that means left in mid-step,** because the loop has nothing of its own to finish the step |
+| next step from the policy | two of its own cycles | the same. **So left in mid-step,** because the loop has nothing else to finish the step |
 | pack voltage, nerv's currents | 200 ms | right; count with 35 V until then |
 | nerv's status, the supervisor's word | 200 ms | right |
 | pack data | 1 s | right |
@@ -81,17 +81,26 @@
 - Every file, socket and device it needs is open by then. It opens, starts and loads nothing later.
 - No memory allocation, no log call, no system service in the loop.
 - The sit is part of the loop's own program, with its data in memory. So is the request to `U36` for a shutdown.
-- **The graphics part may freeze at any time, also after a dead disk, and the loop must not care** (coordinator). The loop never waits for it: it takes the newest finished result if that is fresh enough, otherwise the controller on the processor takes over, see "If the graphics part freezes". No call into the graphics driver from the loop's thread.
+- **The graphics part may freeze at any time, also after a dead disk, and the loop must not care** (coordinator). The walking controller runs on the processor, see "If the graphics part freezes". The loop takes only a wish for speed and direction from the graphics part and never waits for it. No call into the graphics driver from the loop's thread.
 - **If the whole machine hangs, the missing heartbeat stops the robot.**
 
 ## If the graphics part freezes
 
-**Requirement (coordinator, 2026-12-22). rose answers whether and how; nothing exists yet.** One of two, the simpler one wins. **Until one of them exists, a policy that hangs in mid-step stops the counter** (rose), and the robot falls into the support:
+**Requirement: the walking controller runs on the processor, inside the control loop** (coordinator, rose, 2026-12-22). Then the graphics part isn't needed for walking, and nothing has to take over. No such controller exists yet.
 
-- **A: the walking controller runs on the processor.** Then the graphics part isn't needed for walking at all, and the rest of this section falls away. **Preferred.**
-- **B: a small stand-and-sit controller on the processor is always ready,** and takes over when the graphics part stops delivering.
+- **At most 1 ms for the network, longest time and not average, on the real module.** The rest of the 5 ms is for sensors, limits and CAN. It's a requirement for the training, from the start.
+- **It runs in every fourth cycle, 50 times a second** (rose). So "two of its own cycles" is 40 ms.
+- **No camera input.** Cameras and everything else on the graphics part only give it a wish: speed and direction. **Wish older than 200 ms: end walking, in order.** The 200 ms are my proposal.
+- **A result that isn't finite or lies outside the limits, or a network that hangs:** the counter stops, left column. It runs inside the loop, so a hang stops the loop as well.
 
-**For B. The numbers are my proposal, for rose to confirm:**
+| Network, by hand (rose), 1 billion operations a second on one core | Time |
+|---|---|
+| about 80 inputs, layers of 512, 256, 128 | about 0.4 ms, fits |
+| the last 15 readings as input, layers of 1024, 512, 256 | about 3.8 ms, doesn't fit |
+
+**Fallback B, only if a measured network doesn't fit:** a small stand-and-sit controller on the processor, always ready. Its hard part is finishing any step, not the time to take over. Whether a robot in mid-step can be caught after 45 ms on old targets isn't known; standing on one foot, a tipping error grows by about a fifth in that time (rose, rough).
+
+**For B, my numbers:**
 
 | | |
 |---|---|
@@ -107,7 +116,7 @@
 - **Not allowed:** cameras, anything from the graphics part, disk, network, other programs, memory that has to be requested first.
 - **If one of its inputs is old too,** nothing is left that can steer: the counter stops, and nerv acts at 50 ms.
 - **Test:** graphics driver frozen at 100 different moments of a step, first in simulation, then in the support (bench row 95). Passes if it never falls in simulation, no count is missed and the switch-over takes at most 45 ms.
-- **Not known:** whether a robot in mid-step can be caught at all after 45 ms on old targets. rose has to simulate that first. If it can't, only A is left.
+- **Before B is chosen,** rose has to simulate that catch.
 
 ## Disk
 
@@ -135,11 +144,12 @@ One missing: the loop ends walking. **A person has to enable again.**
 | | Test | Passes if |
 |---|---|---|
 | 1 | SSD made to fail while the loop runs: driver unbound, then an adapter with a switch in its supply. 20 times each, also while a log is written | no missed count, sit starts within 1.5 s plus the step, head stays on |
-| 1b | **Disk pulled while the robot stands under the support,** motors on, policy running on the graphics part. Then the graphics driver frozen on purpose | the loop keeps counting and sits in order. If the whole machine hangs: `U37` says stop at 40 to 41 ms, nerv acts at 50 ms |
+| 1b | **Disk pulled while the robot stands under the support,** motors on, cameras and arm policy running on the graphics part. Then the graphics driver frozen on purpose | the loop keeps counting and sits in order. If the whole machine hangs: `U37` says stop at 40 to 41 ms, nerv acts at 50 ms |
 | 2 | Disk full; file system read-only; a write that hangs for 60 s | the same |
 | 3 | Supervisor killed, stopped, and running wild at full load; while walking, standing and getting up | end of walking 200 ms later, no missed count, "squatting" reaches nerv at least 0.2 s before the legs bend |
 | 4 | Loop stopped by a debugger, killed, in an endless loop, sensor plug pulled | no further count in every case; `U37` reports stop at 40 to 41 ms |
 | 5 | 24 h at full load from cameras, speech, network and disk | longest pause under 20 ms, written down |
+| 5b | A network of the first size on one reserved core of the real module, cameras, speech and disk at full load, one hour (rose) | longest time 1 ms or less, written down |
 | 6 | Memory filled by another program | that program dies, not the loop |
 | 7 | CAN cable pulled and shorted | count stops, although the loop itself runs |
 
@@ -151,5 +161,5 @@ All tests first with the motors off, then in the overhead support.
 - Loop, policy and sensors are rose's. rose has confirmed the split, the 20 ms and that the sit runs inside the loop.
 - The pack message `0x010` comes from the supervisor, `0x012` from the loop.
 - **Counter stops while the robot is getting up:** nerv would start its stored sit from a half-risen pose. Not simulated, on rose's list. Until then it counts as a fall into the support.
-- **Graphics part freezes:** A or B above. rose answers after its work on getting up.
+- **The walking network doesn't exist,** so its time is only calculated.
 - What a dying SSD does to the module's PCIe isn't known. If the module goes down with it, that is a stopped heartbeat, the left column.
