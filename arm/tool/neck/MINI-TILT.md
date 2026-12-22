@@ -304,6 +304,18 @@ A plan. Only the latch and its lever are drawn (`mini_lock.loon`). Without tools
 
 **Fingers under power.** The gap runs from 22 to 3 mm (5 at 30° down). A tilt limit that never closes below 25 mm isn't possible.
 - The motor may push 0.4 N·m more than ring and load need, and closes at 30° a second at most. **Then a finger gets 10 N steady and 25 to 35 N at the first touch.**
+- **At the neck's edge, front and behind** (`node neck_mini_pinch.mjs`, by hand, nothing measured). The lever to the tilt axis gets short near the end of the nod, so the same torque squeezes harder:
+
+| | gap | lever | first touch, 0.3 N·m over need, 10° a second | same, 0.4 and 30° a second | motor at 2.8 N·m, limit not adapted |
+|---|---|---|---|---|---|
+| front, 30° down | 5.2 mm | 22 mm | 27 to 29 N | 40 to 48 N | **86 to 114 N** |
+| front, 38° down with a 4 x 4 bevel | 5.3 mm | 3 mm | **222 N** | **296 N** | 700 N and more |
+| behind, 20° back | 9.5 mm | 33 mm | 19 to 21 N | 30 to 40 N | **58 to 75 N** |
+
+  - **So 38° can't be made harmless, 30° can.** Proposed: the nod ends at 30° down for good and the head's base stays as it is. From 15° down and 12° back the motor may push 0.3 N·m more than needed and close at 10° a second at most. That stays under 50 N, also if the ring's friction is 0.1 N·m lower than the last check said (38 N in front).
+  - **Weight and ring alone:** with the spring whole, the ring holds the head at up to 45° of lean, nothing presses. With the spring broken it's 7 N at 45° of lean. Without any friction it would be 30 and 47 N.
+  - **A trapped finger isn't freed by switching off:** the ring holds the head. Lifting it takes up to 52 N at the edge, or 9 N at the top of the head.
+  - Edges a finger can reach get 2 mm radius where possible. The chest's ring takes 1.5 outside and 0.5 inside at most (rose), skul hasn't answered yet.
 - Bellows or a wider ball don't keep fingers out of the gap, and a damper strong enough has no room.
 - This limit depends on tilt and lean. **nerv can do it:** new value every 10 ms, about 20 ms to react, no closing torque if the tilt or motion sensor is missing. Not written yet.
 - **Torque for nerv's trips:** ring at most 1.03, motor 0.13, load 0.87 (1.11 with a broken spring), plus 0.4: **2.4 N·m, 2.7 with a broken spring.** That's under nerv's 3.0 limit but over the 2.0 trip. After a failed check lean ends at 25°, so 2.5 is the most ever needed. **Proposed: trip at 2.8 for 50 ms, 3.0 stays the limit.** nerv hasn't agreed yet.
