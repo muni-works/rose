@@ -126,7 +126,7 @@ What it gives **[C]**, from `tools/low_battery_model.rs` (28 cases). The charge 
 
 Each run ends with a 42 W step, 80 s at 30 W and a second step. The lowest cell stays at 3.01 V or more.
 
-**It fails in two cases:** a weak pack that reports a low resistance with a high count, and temperature and resistance both reading wrong at 0 °C. Then the pack cuts off without a clean shutdown.
+**It fails in two cases:** a weak pack that reports a low resistance with a high count, and temperature and resistance both reading wrong at 0 °C. Then the pack cuts off without a clean shutdown, and the head reports "stopped without a clean shutdown" at the next start. The software marks a clean shutdown on disk as its last step; no mark means it wasn't clean. **Until hart agrees to the formula, 10.8 V at rest applies.**
 
 **Restart: 0.3 V above whatever limit applied.** The latch can't calculate that, so it has a fixed 10.2 V, 0.3 V above the lowest limit. The software checks the rest at start, before neck and body are enabled: under its own limit plus 0.3 V it reports and shuts down cleanly, and the latch then stays off until a supply returns. So it can't flip on and off.
 

@@ -28,10 +28,12 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 10 | Aged pack at its calculated limit, cold and warm, 15 W mode, load step to 42 W, then sit and clean shutdown | cells stay over 2.985 V | no reset, no pack trip, shutdown completes |
 | 11 | ESTOP detector: last edge to stop | 37 to 90 ms, the 37 is a guess | under 100 ms on 5 boards, over 25 ms |
 | 12 | ESTOP detector: output while the board powers up and down | no pulse | no pulse in 50 cycles, or shorter than nerv's 150 ms |
-| 13 | Temperature cut | 58.7 to 61.3 °C, restart at about 50 °C | inside that range; open and shorted sensor both cut |
-| 14 | Fan stopped to power off | 45 s | 40 to 50 s |
+| 13 | Temperature cut | 58.7 to 61.5 °C, restart at 48 to 50.5 °C | inside that range; open and shorted sensor both cut |
+| 14 | Fan stopped to power off, cold and hot | 43 s | 40 to 51 s |
 | 15 | Each fan starts at the lowest voltage used, hot and aged | not known | starts 50 times out of 50 |
 | 16 | Charging an empty, sleeping pack | wakes, replies, charges | works without pressing the button, unless in ship mode |
 | 17 | 10-way pulled while charging | charge off at once | under 10 ms |
 | 18 | hart's charger on a weak source: 1 kΩ from 12 V and 20 V | may switch on and off | the pack still wakes and replies within 2 s |
 | 19 | Latch memory with 48 V and pack gone | 18 s | over 1 s, under 60 s, cold and hot |
+| 20 | Both fans blocked by hand for 5 min: pulses on the speed wire | not known | none, or the timer needs a minimum pulse rate |
+| 21 | `U26`: output against input while 48 V is unplugged, with and without a pack | under 0.3 V | never over 0.3 V |

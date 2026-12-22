@@ -153,7 +153,7 @@
     "6" "SYS_EN" "7" "MOD_ITMR" "8" "MOD_ILIM" "9" "MOD_IMON" "10" "GND" "11" "GND" "12" "MOD_OVLO" "13" "POWER_EN" "15" "MOD_DVDT"]]
 [r "R854" "113k 0.1%" "VSYS_OR" "MOD_OVLO"]
 [r "R855" "10k 0.1%" "MOD_OVLO" "GND"]
-[r "R20" "100k" "VSYS_OR" "SYS_EN"]
+[r "R20" "100k" "SYS_PU" "SYS_EN"]   ;; from VSYS_OR through Q40, which only conducts while the sensor says cool
 [r "R21" "22k" "SYS_EN" "GND"]   ;; 12.6 V -> 2.3 V plus the converters' own pull-ups; EN abs max 6.5 V (U6, U7) and 7 V (U24)
 [r "R858" "182R 1%" "MOD_ILIM" "GND"]
 [r "R859" "1k 1%" "MOD_IMON" "GND"]
@@ -525,14 +525,18 @@
 [r "R835" "60.4R 1%" "CAN_SPLIT" "CANL"]
 [c "C808" "4.7n" "CAN_SPLIT" "GND"]
 ;; Latch supply LATCH_3V (SAFETY_LATCH.md): stays up when the converters are latched off. Two small regulators, joined by D22; either one is enough.
-;; U26 TPS7A4001 (SBVS162), 7-100 V, 105 V abs max, from CHUK_48V before the switch; R882/C886 filter the short spike. 1.173 x (1 + 205k/100k) = 3.58 V.
-;; FB divider 11.7 uA: TI wants 10 uA or more for stability with no load.
+;; U26 TPS7A4001 (SBVS162), 7-100 V, 105 V abs max, from CHUK_48V before the switch; R882/C886 filter the short spike. 1.173 x (1 + 23.7k/11.5k) = 3.59 V.
+;; FB divider 102 uA: TI wants 10 uA or more for stability with no load, the rest is for D25.
 [part "U26" "nxhat:TPS7A4001" "TPS7A4001DGNR" "Package_SO:HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.57x1.89mm"
   #["8" "L48_IN" "5" "L48_IN" "4" "GND" "9" "GND" "1" "L48_OUT" "2" "L48_FB"]]
-[part "R882" "Device:R" "1k 1%" "Resistor_SMD:R_1206_3216Metric" #["1" "CHUK_48V" "2" "L48_IN"]]
-[cfp "C886" "1u 100V X7R" C1206 "L48_IN" "GND"]
-[r "R883" "205k 1%" "L48_OUT" "L48_FB"]
-[r "R884" "100k 1%" "L48_FB" "GND"]
+;; OUT may be at most 0.3 V over IN and U26 has no reverse protection (audit). D24 keeps the 48 V net from pulling IN down; D25 discharges
+;; OUT into IN at the end. D25's hot leakage goes into the divider, 102 uA, so it can't lift OUT.
+[part "D24" "Device:D" "BAV21W, 200 V" D123 #["1" "L48_A" "2" "CHUK_48V"]]
+[part "R882" "Device:R" "1k 1%" "Resistor_SMD:R_1206_3216Metric" #["1" "L48_A" "2" "L48_IN"]]
+[cfp "C886" "2.2u 100V X7R" C1210 "L48_IN" "GND"]
+[part "D25" "Device:D_Schottky" "BAT46W, 100 V" D123 #["1" "L48_IN" "2" "L48_OUT"]]
+[r "R883" "23.7k 1%" "L48_OUT" "L48_FB"]
+[r "R884" "11.5k 1%" "L48_FB" "GND"]
 [cfp "C887" "10u 10V X7R" C0805 "L48_OUT" "GND"]
 ;; U27 TPS70933 (SBVS186), 30 V, about 1 uA, from the pack. EN 1M/680k: 5.1 V at 12.6 V, 6.1 V at 15 V (max 6.5 V).
 [part "U27" "nxhat:TPS709" "TPS70933DBVR" "Package_TO_SOT_SMD:SOT-23-5"
@@ -545,6 +549,45 @@
 [part "D22" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "L48_OUT" "2" "LBAT_OUT" "3" "LATCH_3V"]]
 [cfp "C890" "100u 6.3V X5R" C1210 "LATCH_3V" "GND"]
 [c "C891" "100n" "LATCH_3V" "GND"]
+;; Temperature cut (SAFETY_LATCH.md). Its own diode D23 from the same two regulators: 25-75 uA would empty the latch's C890 in a few seconds.
+;; TEMP_OK high = cool. No supply, sensor open or shorted = low = off. TH1 sits by the fan. Trips 58.7-61.5 C, releases 48-50.5 C.
+[part "D23" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "L48_OUT" "2" "LBAT_OUT" "3" "TEMP_3V"]]
+[cfp "C892" "1u 16V" C0603 "TEMP_3V" "GND"]
+[c "C893" "100n" "TEMP_3V" "GND"]
+[r "R887" "33.2k 0.1%" "TEMP_3V" "TSENS"]
+[part "TH1" "Device:Thermistor_NTC" "100k 1%, B25/50 4250K 1%" R0402 #["1" "TSENS" "2" "GND"]]
+[c "C894" "100n" "TSENS" "GND"]
+;; one divider: 0.980 (open sensor) and 0.458 (60 C)
+[r "R888" "4.32k 1%" "TEMP_3V" "TREF_OPEN"]
+[r "R889" "114k 0.1%" "TREF_OPEN" "TREF_HOT"]
+[r "R890" "100k 0.1%" "TREF_HOT" "GND"]
+[r "R891" "464k 1%" "TSENS" "TSENS_H"]
+[r "R892" "4.75M 1%" "TEMP_OK" "TSENS_H"]   ;; hysteresis, 10 C
+[c "C895" "100p" "TSENS_H" "GND"]
+[part "U28" "Comparator:LM393" "TLV7042DGKR temperature cut" "Package_SO:VSSOP-8_3x3mm_P0.65mm"
+  #["8" "TEMP_3V" "4" "GND" "3" "TSENS_H" "2" "TREF_HOT" "1" "TEMP_OK" "5" "TREF_OPEN" "6" "TSENS" "7" "TEMP_OK"]]
+[r "R893" "47k" "TEMP_3V" "TEMP_OK"]
+;; Q40 feeds SYS_EN's divider only while TEMP_OK is high. The latch's RUN goes in series with Q41 later.
+[part "Q40" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "SYS_PU_G" "2" "VSYS_OR" "3" "SYS_PU"]]
+[r "R894" "220k" "VSYS_OR" "SYS_PU_G"]
+[r "R895" "100k" "SYS_PU_G" "SYS_PU_D"]
+[part "Q41" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_OK" "2" "GND" "3" "SYS_PU_D"]]
+;; Fan timer (SAFETY_LATCH.md), from +5V, so it only runs while the module can. Each fan pulse resets U29; without pulses Q14 goes high
+;; after 8192 clocks: 43 s, 40.3-50.8 s. A tach stuck high or low gives no pulse. 0.13-0.25 s later Q42 cuts SYS_EN.
+[part "Q43" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "FAN_TACH" "2" "GND" "3" "TACH_INV"]]
+[r "R896" "10k" "+5V" "TACH_INV"]
+[c "C896" "10n" "TACH_INV" "TACH_AC"]
+[r "R897" "10k" "TACH_AC" "FAN_MR"]
+[r "R898" "47k" "FAN_MR" "GND"]
+[part "U29" "74xx:74HC4060" "CD74HC4060PWR fan timer" "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
+  #["16" "+5V" "8" "GND" "12" "FAN_MR" "11" "FT_IN" "10" "FT_R" "9" "FT_C" "3" "FAN_DEAD"]]
+[r "R899" "100k 1%" "FT_X" "FT_IN"]
+[r "R900" "24.3k 1%" "FT_R" "FT_X"]
+[cfp "C897" "100n 50V C0G 5%" C1206 "FT_C" "FT_X"]
+[c "C898" "100n" "+5V" "GND"]
+[r "R901" "1M" "FAN_DEAD" "FAN_CUT"]
+[cfp "C899" "1u 16V" C0603 "FAN_CUT" "GND"]
+[part "Q42" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "FAN_CUT" "2" "GND" "3" "SYS_EN"]]
 ;; ESTOP: the torso pulls ESTOP up (+3V3 / 10k on nerv); high = stop. The head holds it low to run: open contact,
 ;; unpowered head or a crashed module (GPIO00 low by its pull-down) all read as stop. NX3008NBK (SOT-23, 1=G 2=S 3=D,
 ;; 30 V, 400 mA, 2 kV ESD) is spec'd at Vgs=1.8 V (Rds(on) 2.0R typ / 2.8R max @ 10 mA).
@@ -1478,6 +1521,39 @@
 [EcadPlace "C889" -20.00 -75.00 0.0]
 [EcadPlace "C890" -32.00 -75.00 0.0]
 [EcadPlace "C891" -44.00 -75.00 0.0]
+[EcadPlace "D24" -20.00 -90.00 0.0]
+[EcadPlace "D25" -32.00 -90.00 0.0]
+[EcadPlace "D23" -44.00 -90.00 0.0]
+[EcadPlace "C892" -56.00 -90.00 0.0]
+[EcadPlace "C893" -68.00 -90.00 0.0]
+[EcadPlace "R887" -80.00 -90.00 0.0]
+[EcadPlace "TH1" -92.00 -90.00 0.0]
+[EcadPlace "C894" -104.00 -90.00 0.0]
+[EcadPlace "R888" -116.00 -90.00 0.0]
+[EcadPlace "R889" -128.00 -90.00 0.0]
+[EcadPlace "R890" -140.00 -90.00 0.0]
+[EcadPlace "R891" -152.00 -90.00 0.0]
+[EcadPlace "R892" -20.00 -105.00 0.0]
+[EcadPlace "C895" -32.00 -105.00 0.0]
+[EcadPlace "U28" -44.00 -105.00 0.0]
+[EcadPlace "R893" -56.00 -105.00 0.0]
+[EcadPlace "Q40" -68.00 -105.00 0.0]
+[EcadPlace "R894" -80.00 -105.00 0.0]
+[EcadPlace "R895" -92.00 -105.00 0.0]
+[EcadPlace "Q41" -104.00 -105.00 0.0]
+[EcadPlace "Q43" -116.00 -105.00 0.0]
+[EcadPlace "R896" -128.00 -105.00 0.0]
+[EcadPlace "C896" -140.00 -105.00 0.0]
+[EcadPlace "R897" -152.00 -105.00 0.0]
+[EcadPlace "R898" -20.00 -120.00 0.0]
+[EcadPlace "U29" -32.00 -120.00 0.0]
+[EcadPlace "R899" -44.00 -120.00 0.0]
+[EcadPlace "R900" -56.00 -120.00 0.0]
+[EcadPlace "C897" -68.00 -120.00 0.0]
+[EcadPlace "C898" -80.00 -120.00 0.0]
+[EcadPlace "R901" -92.00 -120.00 0.0]
+[EcadPlace "C899" -104.00 -120.00 0.0]
+[EcadPlace "Q42" -116.00 -120.00 0.0]
 [EcadPlace "R840" -26.00 -10.00 0.0]
 [EcadPlace "R841" -32.00 -10.00 0.0]
 [EcadPlace "R842" -38.00 -10.00 0.0]

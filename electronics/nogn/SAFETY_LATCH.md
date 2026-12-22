@@ -1,6 +1,6 @@
 # nogn: shutdown latch, fan detector and ESTOP toggle
 
-2026-12-22. Behaviour first, so it can be checked before parts are drawn. The ESTOP detector is in the netlist. The latch, the fan timer and the temperature cut aren't. Times and levels are starting points, set by resistors and capacitors.
+2026-12-22. Behaviour first, so it can be checked before parts are drawn. The ESTOP detector is in the netlist. The latch supply, the temperature cut and the fan timer are too. The latch itself isn't. Times and levels are starting points, set by resistors and capacitors.
 
 ## What the latch switches
 
@@ -13,7 +13,7 @@ When set, it turns off the module's switch, `U6`, `U7`, the charge switch and th
 
 A capacitor holds the latch for more than 1 s without power, so a bouncing contact can't clear it. 100 µF ceramic, about 70 µF at 3 V, holds it for about 18 s at 5 µA, from 3.1 V down to 1.8 V **[C]**.
 
-**Drawn:** `U26` TPS7A4001 from the 48 V input, in front of the switch, and `U27` TPS70933 from the pack, joined by `D22` into `LATCH_3V`, 2.8 to 3.1 V. Pin check still to come.
+**Drawn:** `U26` TPS7A4001 from the 48 V input, in front of the switch, and `U27` TPS70933 from the pack, joined by `D22` into `LATCH_3V`, 2.8 to 3.1 V. The audit checked the pins and found one fault: `U26`'s output could end up over its input when 48 V goes, and TI allows 0.3 V. Now `D24` keeps 48 V from pulling the input down, and `D25` lets the output empty into the input. To be measured.
 
 If the regulator doesn't fit, the fallback is to leave the converter running. That needs its unloaded heat, and what happens if its FET shorts while the head is latched off.
 
@@ -60,11 +60,14 @@ The software toggles it only when the motion control loop completes a cycle.
 
 ## Temperature cut
 
-Not drawn: it runs from the latch's supply, which comes first.
+**Drawn, pin check still to come.** `TH1` (100 kΩ thermistor) sits by the fan, `U28` (TLV7042) compares.
 
-- A thermistor and two comparators (TLV7042), whose outputs have to be pulled up to say "cool". No supply means "hot".
-- One comparator cuts at 60 °C and lets go at 50 °C. The second sees an open thermistor. A shorted one reads as hot.
-- With a 10 kΩ, 0.5 % thermistor it cuts between 58.7 and 61.3 °C **[C]**, from TI's ±8 mV offset and 25 mV hysteresis. A 100 kΩ type would save current and still has to be calculated.
+- **Cuts between 58.7 and 61.5 °C, lets go between 48 and 50.5 °C [C]**, worst case over 1 % thermistor, 0.1 % resistors, TI's ±8 mV offset and 3 to 25 mV hysteresis.
+- "Cool" is a high level. No supply, or the sensor open or shorted: low, so off. Below about −24 °C it also reads as open.
+- **It cuts by itself:** `Q40` feeds the module switch and the 5 V and 3.3 V converters' enable only while the signal says cool. The latch chip is not needed for that. It hears about it and turns off the rest.
+- **It has its own supply diode, not the latch's.** It draws 40 to 75 µA, which would empty the latch's memory in a few seconds instead of 18.
+- So with both supplies gone it reads "hot". **The latch must ignore "hot" and "fan stopped" until a supply has been back for 0.3 s.** The model caught this: otherwise 50 short dropouts counted as heat stops.
+- Single faults that defeat it: `R889` open, `Q40` shorted, `U28` stuck high. The latch doesn't help there, because it uses the same signal. The module's own overheating request and the software do.
 
 ## Fan supply
 
@@ -72,7 +75,11 @@ One adjustable supply for both heads, 4.5 to 12 V. It has to go to the full 12 V
 
 ## Fan
 
-Each pulse from the fan restarts a 45 s timer. It must never run out before 40 s at any tolerance, because the software needs that time for a clean shutdown. The detector ignores the fan until 45 s after the module's supply comes up. A signal stuck high or low counts as stopped.
+**Drawn, pin check still to come.** Each pulse from the fan resets `U29`, a CD74HC4060 counter with its own RC clock. Without pulses it reports "stopped" after 43 s, **40.3 to 50.8 s** over 5 % capacitor, 1 % resistors, 30 to 70 % switching level and 1 µA leakage **[C]**. It never fires before 40 s, because the software needs that time for a clean shutdown. 0.13 to 0.25 s later `Q42` cuts the enable by itself.
+
+It runs from +5V, so it starts from zero when the module starts, and the fan has 40 s to begin. A signal stuck high or low counts as stopped. If +5V fails, the timer is dead and only the temperature cut is left.
+
+**A blocked fan that twitches can hide.** Many fans retry every few seconds, and one pulse is enough to restart the timer. To be measured on both fans (`BENCH.md`).
 
 **It can't tell a slow fan from a healthy one.** The software has to check the speed, and level 2 covers the rest.
 

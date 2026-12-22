@@ -42,7 +42,7 @@ impl Chip {
             if back48 || backp { self.armed = true } // remembered until it is cool and charged enough
             if self.armed && !i.hot && !i.low { self.off = false; self.armed = false; self.ran = false; self.why = Why::None }
         } else if self.ran {
-            let mut c = Self::cause(&i);
+            let mut c = if self.steady < SETTLE && (i.hot || i.fan_dead) { Why::None } else { Self::cause(&i) }; // no supply also reads as hot
             if c == Why::None && lost && self.steady >= SETTLE && COUNT_CUTS { c = Why::Cut } // a separate cut or a supply fault acted
             if c != Why::None {
                 if matches!(c, Why::Heat | Why::Fan | Why::Cut) { self.cuts = (self.cuts + 1).min(2) }
@@ -73,7 +73,7 @@ impl World {
         let good_pin = match self.stick { Some((5, v)) => v, _ => good };
         self.nofan = if self.fan_ok || !self.on || (!self.timer && !good_pin) { 0.0 } else { self.nofan + DT };
         let dead = self.nofan >= FAN_T;
-        let mut i = In { v48: self.v48, pack: self.pack, hot: self.hot, low: self.vsys_low && !self.v48, good,
+        let mut i = In { v48: self.v48, pack: self.pack, hot: self.hot || !p, /* the sensor circuit has no memory: no supply reads as hot */ low: self.vsys_low && !self.v48, good,
             sdreq_n: !(self.want_off && self.up > 5.0), fan_dead: dead, ack: self.ack };
         if let Some((k, v)) = self.stick { i.stick(k, v) }
         let (run, rep) = self.chip.as_mut().map_or((false, false), |c| c.step(i)); self.report = rep;
