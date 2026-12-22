@@ -37,11 +37,12 @@ It uses a motor and bus we already have and leaves the head's insides alone. **I
 
 **Fit.** Tilt axis at skul z 2.5. A ball of r 35 around it, cut off at z 29 where it is about r 22.
 - 3 mm to the head's base at every tilt and yaw. The ball tilts with the head and doesn't turn with it.
-- Head to chest: 22 mm level, 8 at 35° down, 4.3 at 40°. **38° down keeps 5 mm.** Head outline is skul's, chest shape is an estimate.
+- **Head to the neck's edge: 22 mm level, 10.6 at 20° down, 5 at 30, but only 3.0 at 38.** This page said 5 mm at 38° until 22 December. That was for a thin edge of r 37; the edge has since become thicker outside (r 38 at the top, 41.4 at z 288) and I hadn't worked it out again. The spot is right in front, where the underside of the head's base passes the edge's outer slope. (`node neck_mini_front.mjs <skul-mini-rings.loon>`, by calculation, head outline from skul's e3dc6d25.)
+  - **5 mm at 38° again** would take a 4 x 4 mm bevel on the lower edge of the hole in the head's base (3 x 3 gives 4.6 mm), or in front an edge no higher than z 288.2 at r 39 and 285.5 at r 41.4. Or the nod stops at 30°. Not decided.
 - 1.7 mm between the motor's corners and the ball.
 - The wires coil round a post of r 12 between the two motors. **The figures here are for round wires; flat strips need only 4.6 mm, see below.** skul has r 31.5 free up to z 40 and plans r 29.5 from there to 42.4. The coil is 8.5 mm high and gets 8.9, **which is why the axis sits at z 2.5.** The hub's flange is 3.5 mm thick with six sunk M3 on the turn motor's screw circle; its strength isn't checked.
 
-**The chest's front edge matters.** The chest gets 30 mm deeper. If the whole front moved out flat, already 25 mm of that would mean only 32° down with 5 mm of gap. **rose keeps today's slope in front of the neck,** starting 42 mm from its axis, and puts the extra depth lower down. rose checks the 38° when drawing it.
+**The new chest front (option A, not picked yet) is fine for the nod.** rose needs it out to 73 mm in front of the axis at z 240 and 91 mm at z 225, for nerv's plugs and kore's panel. At 38° down the head stays 23 mm away from it. It may not rise above z 276 at 55 mm, 289 at 73 (5 mm gap kept). The neck's own edge is what limits the nod, see above.
 
 **Load.** skul's 1.4 kg (their high end) at (-10, 0, 83), plus 0.12 kg of our parts that tilt (estimate). The chuk doesn't tilt in B.
 
@@ -301,7 +302,7 @@ A plan. Only the latch and its lever are drawn (`mini_lock.loon`). Without tools
 
 **Spring and ring check at every start.** The head nods slowly down and up with the body upright. Half the sum of the two torques is the load, half the difference is the friction. So the ring doesn't fool the spring check, and the same nod finds a worn ring.
 
-**Fingers under power.** The gap runs from 22 to 5 mm. A tilt limit that never closes below 25 mm isn't possible.
+**Fingers under power.** The gap runs from 22 to 3 mm (5 at 30° down). A tilt limit that never closes below 25 mm isn't possible.
 - The motor may push 0.4 N·m more than ring and load need, and closes at 30° a second at most. **Then a finger gets 10 N steady and 25 to 35 N at the first touch.**
 - Bellows or a wider ball don't keep fingers out of the gap, and a damper strong enough has no room.
 - This limit depends on tilt and lean. **nerv can do it:** new value every 10 ms, about 20 ms to react, no closing torque if the tilt or motion sensor is missing. Not written yet.
