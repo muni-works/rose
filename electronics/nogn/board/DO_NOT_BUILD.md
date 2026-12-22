@@ -34,10 +34,10 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 | Second charge limit of 0.5 A in hardware, until current was seen (coordinator) | fault at the charge contact | drawing: `U19`'s limit resistor in two steps, low by default |
 | `Q41`, `Q50`, `Q55` with a higher rating | FDV301N takes 25 V, `VSYS_OR` reaches 26 V (audit) | a part that switches at 1.8 V |
 | Two separate plus and minus wires with a shunt each | a lost spare contact in the battery plug | hart's plug, about 70 mm² |
-| A check for a shorted `Q15` | the pack loses its only barrier against the 12 V fault | design. Idea: switch `U15` off for 1 ms on pack power; a healthy `Q15` then drops about 0.6 V |
+| A check for a shorted `Q15` at every start, before the neck's 48 V is let through; if it fails, no neck power and the head says so (coordinator) | the pack loses its only barrier against the 12 V fault | design. Idea: switch `U15` off for 1 ms on pack power; a healthy `Q15` then drops about 0.6 V |
 | A check that `Q44` really opens | a 48 V switch that is stuck on | design |
 | Contact wear warning, +10 mΩ and stop at +20 mΩ | hot battery contacts | program |
-| Temperature steps, half power while the 48 V feed is weak, movement stop | heat and overload | program. Nothing in hardware enforces them |
+| Temperature steps for cells, air and chip, movement stop | heat | program. Nothing in hardware enforces them |
 | Plate temperature limit (`BUCK_12V.md`) | hot converter | design |
 | Clamp on the T1 pair | voltage from the neck wire | design |
 | Coating on the coil's joints, plastic sheet under it | bare 48 V at the lower edge | build notes, skul |
@@ -46,5 +46,6 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 | Stiffer `SYS_EN` line, own resistor for each EN pin | `U6`, `U7` or `U24` shorted from VIN to EN keeps the module on past both cuts | audit's answer |
 | `R20` as two resistors | one short puts 12.6 V on three EN pins (6.5 and 7 V) | audit's answer |
 | `R905` as two resistors | one short puts 48 V on `U32`'s over-voltage pin (7 V) | audit's answer |
-| USB-C limited to 15 V | `U18` or `Q19` shorted: 20 V on `V12`, up to 100 W into `D39` | coordinator |
+| Schottky diode in series with `Q19` | `U18` or `Q19` shorted: USB-C's 20 V on `V12`, up to 100 W into `D39` | audit, coordinator. Limiting USB-C to 15 V instead leaves too little power |
+| Digital temperature sensor beside `TH1` | the air steps are 1 °C apart; the latch chip reads `TH1` only to about 3.7 °C | drawing, place from skul |
 | "Battery swap" message to the pack | pack can't be switched off with the head closed | program, wiring to the data line |
