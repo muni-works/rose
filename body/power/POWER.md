@@ -19,8 +19,8 @@ Treat all of it as +/-30 %. Assumed weight and height: mini 24.5 kg / 1.06 m, fu
 | **Hip roll, RS06** | **10.5 to 12.3** | 7.4 to 9.8 | **12.3** | 8 | 11 |
 | **Knee, RS06** | **10 to 11** | 5 to 6 | **11.1** | 8 | 11 |
 | Hip pitch, RS06 | 5 | 2.4 to 4.2 | 5.3 | 8 | 11 |
-| Hip yaw, RS02 | 6.5 to 7.4 | 2.2 to 3 | 7.4 | 6 | 6 |
-| One ankle motor, RS00 | 4 to 5 | 3.4 to 3.9 | 5.2 | 3.6 | 5 |
+| Hip yaw, RS02 | 6.5 to 7.4 | 2.2 to 3 | 7.4 | 6 | not looked up |
+| One ankle motor, RS00 | 4 to 5 | 3.4 to 3.9 | 5.2 | 3.6, scaled | 5, scaled |
 
 - **Hip roll may be the worse case than the knee.** It carries the robot sideways on every step.
 - **The way of walking decides more than the motor:** 5 to 6 or 10 to 11 N.m at the knee, on the same kind of robot.
