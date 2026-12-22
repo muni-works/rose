@@ -48,7 +48,16 @@ Full lean D0 route, same inputs and flags:
 | main 510680c3d (two runs, same result) | 28.4% | 60 |
 | main 510680c3d + paired escape (2226c96e) only | 35.1% | 57 |
 
-**These numbers depend on machine load.** By default the router stops rip-up passes on a wall clock, and every run above was cut short by it. So 37.8 to 28.4 is not a safe before/after, and the 2.7 points between 35.1 and 37.8 may be nothing. Compare builds with `VCAD_ROUTE_NO_DEADLINES=1` only (`mew:~/fanout/kore-d0-repro/repro-det.sh`); those runs are in progress.
+**These numbers depend on machine load.** By default the router stops rip-up passes on a wall clock, and every run above was cut short by it. So 37.8 to 28.4 is not a safe before/after, and the 2.7 points between 35.1 and 37.8 may be nothing.
+
+`VCAD_ROUTE_NO_DEADLINES=1` doesn't fully fix that yet. Later rounds still get 25% of round 0's time as a search budget, and a later round won both runs below. They had different budgets, so **don't compare them with each other either**. Same old input Loon (before the decap fix), 24 threads, busy machine:
+
+| build, NO_DEADLINES | routed | unrouted nets | winning round | later-round budget | faults between DDR signal nets (KiCad 10.0.9) |
+|---|---|---|---|---|---|
+| main 510680c3d | 28.4% | 62 | 4 | 68 s | 0 |
+| main 510680c3d + paired escape | 36.5% | 57 | 3 | 144 s | 6: 2 shorts, 2 crossings, 2 clearance, all on In2 |
+
+The 36.5% includes those six faults, so not all of it is legal routing. The Dec 18 binary was not rerun. The vcad manager will say when the load fix is on vcad main; repeat the comparison then, with `mew:~/fanout/kore-d0-repro/repro-det.sh`, one run at a time. Check shorts and crossings in KiCad as well as the routed %.
 
 What is certain: vcad main never got the paired-escape commit, so the SoC and DRAM fields pick layers separately (the first second of the log shows it). It probably explains a real part of the drop. Don't judge builds on `--fast`; it ranks them the other way round.
 
@@ -67,7 +76,7 @@ Both use kicad-cli 9.0.3 with `--severity-all`. Any 199, and the 499 unconnected
 - **Deep blind vias, open:** 670 vias at 0.25/0.10 cross 2, 3, 5 or 6 dielectrics (242 / 191 / 8 / 229). A single 0.10 hole that deep is not a normal laser via, and STACKUP.md assumes through-vias plus at most one laser layer. They stay as errors. Either the stackup becomes stacked microvias (more expensive) or the fanout changes.
 - **Power shorts, fixed in `kore.loon`:** fanout.py's decap copper had six power shorts or crossings (GND to VDDQ_DDR_S0, VDD_CPU_BIG1_S0 and VDD_CPU_LIT_S0; VDD_NPU_S0 to VDDQ_DDR_S0) plus tight clearances. It measured to pad centres only and never compared stubs or vias with each other. `tools/decap-vias` moved 16 of the 354 decap pins. KiCad 10.0.9, zones refilled: 0 `shorting_items` and 0 `tracks_crossing`, on the full Loon and on a D0 `--fast` route.
 - **Clearance errors, 14, from vcad:** the router adds 0.09 mm B.Cu stubs from ball vias that never reach B.Cu, too close to a cap's other pad. None of them is in the Loon. Reported to vcad.
-- **D0B_DQ14 shorts on In2, from vcad:** seen on the old route and gone on the new one, but only because the route changed. The router bug is still open.
+- **D0 signal faults on In2, from vcad:** which ones appear depends on the route. The paired-escape run above has D0B_DQ14 shorted to D0B_DQ12 and D0B_WCK1_c, plus D0A_DQ15 x D0A_DQ10 and D0B_CK_t x D0B_CS1 crossings. The main run has none, but that doesn't clear the bug. vcad#1341 is the DQ14 fix; whether it covers the crossings is not confirmed.
 
 ### KiCad 10.0.9 baseline (zones filled)
 These counts are from before the decap fix.
