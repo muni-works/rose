@@ -1,6 +1,6 @@
 ; !! DO NOT MAKE: thigh-upper-c, thigh-lower-c, shin-c, calf cranks. WRONG MOTOR MOUNTS !!
 ; RS02: the back has no 4x M4 on D52; those are small cover screws. The documented body mount is on the FRONT: 9x M3,
-;   8 mm deep, on D73, round the output. The output stands 3.5 mm proud + 0.5 mm lip. D78.5 is the front 28 mm, D65 the rear.
+;   8 mm deep, on D73. In front stands a fixed D43 ring (3.5 mm); only the D29.8 disc inside it turns (4 mm). D78.5 is the front 28 mm, D65 the rear.
 ;   The calf standoffs (r22) also land on the turning output, and the cranks overlap the shin plate.
 ; RS04: the 13.2 mm step is the rear cover (D94), not the output. The output is on the D120 face. The rear M4 holes (D106,
 ;   6 mm deep) sit 13.2 mm in front of the back of the motor, so a flat plate at the back can't reach them.
