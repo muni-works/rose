@@ -1,6 +1,6 @@
 # nogn 12 V converter: carrying 66.5 W
 
-Paper study, 2026-12-22, third version. Nothing here is measured. The netlist still has the old converter. **[D]** datasheet, **[C]** calculated, **[E]** estimate, **[S]** search result, not checked on the seller's page.
+Paper study, 2026-12-22, fourth version. Nothing here is measured. The netlist still has the old converter. **[D]** datasheet, **[C]** calculated, **[E]** estimate, **[S]** search result, not checked on the seller's page.
 
 **Requirement:** 66.5 W at 12 V, 5.54 A, from 36 to 52.2 V, in a closed head in a 35 °C room. Charging isn't included. The 25 W module mode is ruled out.
 
@@ -70,62 +70,107 @@ These use still air (10 W/m²K). With gentle airflow (20 W/m²K) the last column
 
 ## From room air inwards
 
-The coordinator dropped "70 °C board" as an input. The basis is now 35 °C room air, a closed head and all of nogn's heat inside.
+The basis is 35 °C room air, a closed head and all of nogn's heat inside. **Every converter chip must stay at or below 125 °C at the worst case** (coordinator). The pro targets 34 W continuous, with 40 W in short bursts. The mini targets 15 W continuous.
 
-**Heat in the head [C]**, from the loads in [HEAD_POWER.md](HEAD_POWER.md), without neck motors or pack charging:
+**Heat in the head [C]**, sustained use, without neck motors or pack charging. The 5 V stage is now at 96 %, from TI's curve, and the 12 V stage is still at 93 %:
 
-| Module mode | Sustained | Worst case | Airflow for a 10 °C air rise, sustained |
+| Module mode | Total | Module | Everything else |
 |---|---|---|---|
-| 40 W | 59 W | 71 W | 5.1 L/s |
-| 34 W | 52 W | 64 W | 4.5 L/s |
-| 25 W | 42 W | 53 W | 3.6 L/s |
-| 15 W | 30 W | 42 W | 2.6 L/s |
+| 40 W | 58 W | 40 W | 18 W |
+| 34 W | 51 W | 34 W | 17 W |
+| 25 W | 41 W | 25 W | 16 W |
+| 20 W | 35 W | 20 W | 15 W |
+| 15 W | 30 W | 15 W | 15 W |
 
-**Rise above the air at the board [E]**, 40 W mode, option D at 300 kHz, 9.1 W of board heat. The module's own heat into the board is left out:
+**The 15 W that isn't the module, in 15 W mode.** Nothing here is measured:
 
-| | `Q1` | `U5` |
-|---|---|---|
-| Still air, 10 W/m²K | 148 °C | 204 °C |
-| Gentle air, 20 W/m²K | 97 °C | 151 °C |
-| Strong air, 40 W/m²K | 70 °C | 119 °C |
-| Plate with a 2 mm pad over x 2-30, y 17-42, plate at air temperature, still air | 28 °C | 42 °C |
+| Part | Heat | Basis | Could save |
+|---|---|---|---|
+| Two cameras | 2.5 W | [D], for another maker's camera | all of it when unused, through `U814` |
+| Hub, Ethernet, video chips, sensors | 2.5 W | [E]. The Ethernet PHY is under 0.23 W **[D]** | not known |
+| 12 V converter | 2.1 W | [E], 93 % assumed | about 0.9 W with option D at 96 % |
+| SSD | 2 W | [E], no drive chosen | about 1 W with a low-idle drive |
+| Wi-Fi | 1.5 W | [E] | most of it when the neck Ethernet is used |
+| Speakers | 1.5 W | [E] | about 1.2 W when quiet |
+| 5 V and 3.3 V converters | 1.0 W | [D] curve, 96 % | little |
+| Mic array | 1 W | [E] | none |
+| Fan | 0.5 W | [E] | none |
 
-- **`U5`, the module's 5 V converter, may run hotter than the 12 V one.** Its 2.3 W is a guess that needs checking. This wasn't in the earlier versions of this study.
-- **Moving air alone doesn't look like enough at 40 W.** Strong air puts `U5` at 154 °C in a 35 °C room, before the air warms up.
-- **The plate can't be fitted today.** The SSD card covers `Q1` and `Q2` on the back. Either the SSD or the converters have to move.
-- **skul's estimate [E]:** a closed shell with 20 W inside runs about 50 °C above the room on the pro and over 100 °C on the mini. Neither has a fan or a heat path yet.
-- **No converter is signed off until a heat path is agreed with skul.**
+- About 4 W can probably go without losing a function **[E]**, which would leave about 11 W.
+- **There is no display on this board.** It was removed on 2026-12-18. Any display's heat comes on top.
+- The SSD can't simply be left out: I believe the Orin NX has no storage of its own **[E]**.
+
+**Rise above the air at the board [E]**, gentle air at 20 W/m²K, `U5` at 1.25 W in 40 W mode. The module's own heat into the board is left out:
+
+| | 40 W | 34 W | 15 W |
+|---|---|---|---|
+| `Q1`, no plate | 90 °C | 77 °C | 48 °C |
+| `U5`, no plate | 105 °C | 87 °C | 41 °C |
+| `Q1`, plate over x 1-21.5, y 10-42 | 52 °C | 45 °C | 29 °C |
+| `U5`, same plate | 29 °C | 23 °C | 9 °C |
+
+- **My first `U5` loss was too high.** I guessed 2.3 W in the chip. TI's curve gives 96 % at 8 A, about 1.5 W with the inductor, so I now use 1.25 W.
+- **At 34 W without a plate, `U5` reaches about 132 °C** with the air 10 °C above a 35 °C room. That fails 125 °C.
+- **With the plate, 8 °C above that air:** `Q1` about 98 °C and `U5` about 76 °C. Both pass.
+- **At 15 W without a plate:** about 93 and 86 °C. Both pass, in moving air.
+- **No converter is signed off until the heat path is agreed with skul.**
+
+**The plate and the SSD.** Moving the SSD 14 mm to the right clears x 1-21.5 on the back. A first check by outline:
+
+- 14 parts under the new socket position must move, about 194 mm². They include `U7`, `L4` and both eye connectors.
+- Up to 9 tall parts under the card need moving or a height check.
+- The strip it frees is about 560 mm², so it fits by area. Nothing has been placed or routed.
+
+**The 12 V inductor doesn't fit under the module.** `L1` is about 7 mm tall and sits under it on the front. NVIDIA's standoff is 6.57 mm with a 9.2 mm socket **[S]**, and the parts under the module take some of that. Our socket's height isn't confirmed; the footprint is drawn for a 4 to 5.2 mm one, which would be worse. **`L1` needs a flatter part or a new place,** and every front part under the module needs a height check.
+
+## If software picks 40 W in a mini
+
+- **The module protects itself.** NVIDIA's guide sets its GPU to slow down at 99 °C (the text says 99.5) and shut down at 104.5 °C **[D]**.
+- **Nothing protects the rest.** The air gets hotter, and so do the converters, the SSD, the battery and the shell. A converter's own overheat cut-off would drop the module's power without warning.
+- **Software cap:** leave 25 W and 40 W out of the mini's flashed mode table. That stops a wrong choice, but it isn't a hardware limit.
+- **Proposed hardware limit, not designed:** a temperature sensor at the plate. A first level warns the module. A second level pulls `SYS_EN` low without software. That second level cuts the brain's power, so it must sit well above normal temperatures.
 
 ## A shorted top FET, in every option
 
-If the top FET fails shorted, 48 V reaches `V12`. The weakest parts on it are `U5`, `U6` and `U7`: 20 V absolute maximum, 17 V recommended **[D]**. Their input follows `V12` through `Q3`.
+If the top FET fails shorted, 48 V reaches `V12`. A comparator turning `U800` off holds the peak to about 23.5 V **[C]**. Charge already in the converter's input capacitors causes that.
 
-Calculated peaks from 52.2 V, worst of three inductances and two capacitor cases, tripping at 14.5 V **[C]**:
+**Parts that see it:**
 
-| Protection | `U800` working | `U800` failed shorted |
+| Part | Limit | Survives 23.5 V |
 |---|---|---|
-| None | not run for this case | 67 V |
-| Comparator turns `U800` off, 5 µs in all | **23.5 V, fails** | no effect |
-| Comparator and a 1.5 kW 12 V clamp diode | 18.3 V | 23.4 V, fails |
-| **Comparator also shorts `V12` to ground, within 1 µs** | **15.7 V** | **15.7 V** |
-| The same, within 3 µs | 18.1 V | 18.6 V |
+| `U5`, `U6`, `U7` TPS56C215 | 20 V **[D]** | **no** |
+| `U814` camera switch, TPS22810 | 20 V **[D]** | **no**, and it would pass the surge to the cameras |
+| `U706` clock supply, MCP1703A | 16 V rated | **no** |
+| `U19` charging eFuse | 28 V **[D]** | yes |
+| `Q3`, `Q15`, `Q18`, `Q19` | 30 V | yes |
+| Capacitors on `V12` and `VSYS_OR` | 25 V | only just |
+| `U4`, `U15`, `U18`, `U23` | 65 V or more **[D]** | yes |
 
-- **Turning the eFuse off isn't enough,** even though it opens within 1.5 µs **[D]**. The converter's input capacitors already hold enough charge to push `V12` past 20 V.
-- **Proposal: a crowbar,** a thyristor or FET that shorts `V12`, plus the eFuse turn-off. It must act within about 1 µs, and its peak current is around 300 A for a few µs **[C]**.
-- **It must latch.** `U800` retries by itself, so otherwise it would keep feeding the short.
-- **If `U800` has failed shorted,** the crowbar holds `V12` down until nerv's port 5 trips: about 10 A for a short, or 3.45 to 3.9 A after at least 0.14 s. The crowbar must survive that. **Still to check with nerv:** that this fault always trips port 5.
-- **The head pack isn't shorted.** `Q3` blocks current from `VSYS_OR` back into `V12`, so the head can keep running on its pack.
-- No parts are chosen and nothing is in the netlist. A false trip shuts off 48 V, so the threshold needs checking against load steps.
+The fan, speakers and mics run from 5 V, so they're behind `U6`.
+
+**Higher-rated 5 V converters at 12 V in:**
+
+| | TPS56C215, today | LM61495 | LM65680 |
+|---|---|---|---|
+| Highest input | 20 V | 36 V, 42 V briefly | 72 V |
+| Efficiency at 5 V, 8 A **[D]** | about 96 % | 95.1 % at 13.5 V in | about 92 % |
+| Loss at 40 W | about 1.5 W | about 2.1 W | about 3.6 W |
+| Price for one, stock **[S]** | not checked | about $5.80, about 4,000 | about $6.10, 0 to 3,000 by region |
+
+- **Recommended: higher ratings, no crowbar.** Use the LM61495 for `U5`, and it or the 6 A LM62460, which has the same pins, for `U6` and `U7`. Replace `U814` and `U706` with parts rated above 28 V.
+- **It costs about 0.5 W at 40 W.** With the plate that still passes 125 °C by a wide margin.
+- **A false trip is less likely.** These parts allow a higher threshold. At 17 V the peak is about 23.8 V.
+- **The comparator must latch `U800` off.** Without it, `V12` climbs to about 44 V with no load.
+- **Not covered: `U800` failing shorted as well.** `V12` then peaks near 67 V, which none of these survive for sure. nerv's port 5 won't trip, because the current stays below its 3.45 A. A power-up check that `U800` really switches off would catch the first failure.
+- **If the crowbar comes back:** port 5 trips fast at 8 A (7.0 to 9.1), and slowly between 3.45 and 3.9 A within 0.36 s (nerv, not bench-tested). The crowbar must carry 9.1 A for 0.36 s, pull more than 3.9 A, and be ready again if port 5 is switched back on. If it fires with a healthy converter, port 5 won't trip at all, so it must also turn off the converter and `U800` directly.
 
 ## Where this stands
 
-1. **D is the working choice,** agreed by the coordinator, at 300 kHz with the IGB110S101. It isn't in the netlist and isn't proven.
-2. **What blocks D:** the LTC7891 datasheet. Cam has been asked to download it, and the Vicor PI354x one. Supply is about 120 controllers.
-3. **What blocks sign-off of any option:** the heat path, multisim's check of the losses, and the crowbar.
-4. **Include vias under the top FET.**
-5. **B** comes back if TI confirms production and stock.
-6. **Space:** keep today's converter area for D for now. The heat path may force a move. C's 6 × 6 mm chip would also need `C17` or `C21` moved.
-7. **Fallback only:** the 34 W module mode. It doesn't fix `Q1`'s heat.
+1. **D is the working choice** for 12 V, at 300 kHz with the IGB110S101. It isn't in the netlist and isn't proven. Include vias under the top FET.
+2. **What blocks D:** the LTC7891 datasheet, on its way to Cam. Supply is about 120 controllers.
+3. **What blocks sign-off of any option:** the heat path, multisim's check of the losses, and `L1`'s height.
+4. **B** comes back if TI confirms production and stock.
+5. **Next in the netlist, once agreed:** the LM61495 family, `U814`, `U706` and the latching comparator.
 
 ## Sources
 

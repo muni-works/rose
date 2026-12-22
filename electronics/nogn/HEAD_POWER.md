@@ -272,6 +272,13 @@ The line carries up to 2 A at 5 to 20 V.
 4. After 0.75 s without reaching 0.5 V, the pack opens everything and stays off until someone taps the button.
 5. If the pack's firmware is dead, its watchdog opens everything after 5 s.
 6. This board draws under 4 mA and starts nothing for at least 1 s.
+7. At least 1 s passes between the pack opening and any reclose.
+
+**What charging can and can't cover [C].** hart limits the pack's charging input to 1.8 A.
+
+- **On the 48 V feed,** `PACK_CHG` is about 12 V, so charging takes about 21 W. The head itself runs from `V12`, not through the pack.
+- **But the pack still drains to about 12.0 V.** `V12` is 12.0 V and a full pack is 12.6 V, so the pack carries the head until it falls to match. Raising `V12` to about 13 V would stop that. To decide with the new converter.
+- **On USB-C alone,** `PACK_CHG` is up to 20 V, about 36 W, and everything the head uses goes through the pack. That covers about 15 W mode. At 25 W mode the pack drains.
 
 - **Until both changes exist:** plug the pack in asleep, then press its button. That avoids sparking at the plug, but not the inrush, which comes when the pack's FET turns on.
 
