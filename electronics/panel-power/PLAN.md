@@ -8,7 +8,7 @@
 
 It makes 5 V for the front panel and its two blowers from the robot's 48 V. No signal runs over it.
 
-**Module: Traco THR 10-4811WI, 5.0 V** (swap wanted by the coordinator, 2026-12-22; audit still has to agree). Potted, copper case, 50.8 x 25.4 x 11 mm, 40.5 g, reinforced isolation 3000 V AC, EN/UL 62368-1. **It has pins for a circuit board, no screws.** Before: TMDC 06-4811, 5.1 V, see "Why another module".
+**Module: Traco THR 10-4811WI, 5.0 V** (decided by audit, 2026-12-22, with the cut-off at 5.29 to 5.49 V). Potted, copper case, 50.8 x 25.4 x 11 mm, 40.5 g, reinforced isolation 3000 V AC, EN/UL 62368-1. **It has pins for a circuit board, no screws.** Before: TMDC 06-4811, 5.1 V, see "Why another module".
 
 | | Needed | Module |
 |---|---|---|
@@ -469,7 +469,7 @@ After that it cools down. 12 W can only last where the plate stays below the cut
   | 23 V | 5.8 V | 4.9 V |
   | worst of all | **about 9 V** | 6.2 V |
 
-  The flip-flop and the reset chip take 6.5 V, the blower limiters 7 V. With the TMDC, 22 nF would keep the worst at 6.4 V but leave only 0.03 V between both blowers stopping and a cut-off. **So the smaller filter needs the 5.0 V module. audit decides.**
+  The flip-flop and the reset chip take 6.5 V, the blower limiters 7 V. With the TMDC, 22 nF would keep the worst at 6.4 V but leave only 0.03 V between both blowers stopping and a cut-off. **So the smaller filter needs the 5.0 V module.** audit agreed and withdrew the 220 nF, and with it the blower test at 5.8 V.
 
   **Why another module, and why this one.** The TMDC squeezed the cut-off from both sides. From Traco's sheets, 5.0 V, 18 to 75 V in:
 
@@ -483,7 +483,7 @@ After that it cools down. 12 W can only last where the plate stays below the cut
   **What the swap costs, open:**
   - **No screws.** It needs a small carrier or wires on its pins, and its case has to be pressed onto the tray. Body and pins are 17 mm high, the old one was 26.5.
   - **More heat in normal use,** by estimate 1 to 1.2 W instead of 0.4.
-  - **It can deliver about 3 A into a short** (150 % typical), the old one 1.8. The crowbar then heats its tray with about 4 to 5 W instead of 2 to 3, and the 48 V limiter may not notice. The thermal fuses in that tray still catch it. To be worked out.
+  - **It can deliver about 3 A into a short** (150 % typical), the old one 1.8. The crowbar then heats its tray with about 4 to 5 W instead of 2 to 3, and the 48 V limiter may not notice. **Accepted by audit on two conditions:** the bench test below, and "a dark panel means battery off" stays on the label. The robot sits, a person switches the battery off, and until then nothing may get above its rating, whether the thermal fuses open or not.
   - **For less radiated noise its maker asks for an outside filter;** the closed metal tray may do. The old one had it built in.
   - multisim has to run the module's start with this one.
 - **Checked for 6.2 V, still true:** fan limiter 7 V, sounder works to 7 V, 3.3 V regulator 30 V. Capacitors have to be 10 V types.
@@ -524,7 +524,8 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). Panel, light
 - [ ] Bench, in the real tray: 3, 5, 10 and 14 W for good or until the cut, 50 W for 0.3 s; the module's case at 85 °C of air and 0.48 A (the maker's curve is for free air); output shorted and half shorted for an hour; start at the lowest battery voltage
 - [x] Source for the protection board, schematic only
 - [ ] Bench: the module's own peak when 0.14, 0.2 and 0.28 A go off, and when it starts (its sheet doesn't name an overshoot), cold and warm. By hand up to 5.22, 5.25 and 5.29 V
-- [ ] THR 10-4811WI: derating curve and efficiency at small loads; crowbar heat with its 3 A; carrier and hold in the tray; multisim's start run with this module
+- [ ] **Before layout (audit):** derating curve of the THR 10-4811WI, from another source or Cam's download list; multisim's start of this module against the 48 V limiter; how the module is pressed onto the tray so that it can't come loose
+- [ ] **Bench (audit): crowbar fired, module on, hottest chest air, 2 hours.** No part, wire or plastic above its rating
 - [ ] audit: the 5 V cut-off, its stay-off and its test, new on 2026-12-22
 - [ ] Bench: steps to 6, 7 and 23 V at the module's wires, highest voltage at the panel under 6.5 V (audit)
 - [ ] Bench, **at room temperature and at 85 °C** (audit: `Q6` leaks when hot, 10 to 25 mV by hand): cut-off voltage of each chip alone, stay-off, start with the slowest module without a false stay-off
