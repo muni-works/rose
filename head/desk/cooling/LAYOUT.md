@@ -729,3 +729,10 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 **Small filter, 15 cm2 across and 25 deep (hart, `50791433`; `filt2.rs`): not there either. Correction:** the 15 cm2 above were added up from separate spots. In one piece it is 13.5 cm2 at most, in the middle above and behind the chamber (y -13 to 12, z 108 to 146, along x), with 3 mm for its walls. That is the gas's own way to the high opening. Over the computer this way has only 6.4 to 7 cm2 in all, so the filter and a way round it do not both fit. Chamber is planned for one of today's cells, two small ones staggered are the option in the same outside size.
 
 **Plan now (coordinator, 22 December, night):** one of today's cells, high opening, no filter, head stays its size. Cam has the choice of tests in front of them. No cells in any head before Cam's answer, audit's reading and the tests. The opening's rim is drawn once audit has agreed.
+
+**High opening, first sketch (`rest.rs`, `lid.rs`), audit agreed to it alone as a direction (hart 6h part 5, `05ecd4cf`):**
+
+- **By itself the head with its neck does not come to rest on the slope.** Resting poses for two guessed balance points: back edge and neck ring (opening 40 to 63 mm from the floor), either side (29 to 96), face (104 and more), and for the higher balance point also the crown (8 to 22, a narrow balance). Propped up or pushed against something, about one direction in seven leaves less than 15 mm on average, 1 mm at worst.
+- **Lid 76 x 22 standing 5 mm off the shell:** slot of 8.9 cm2 all round. It looks like a spoiler, not good. A rim of 15 mm would be worse.
+- Better for the look: a flush cover with a fine seam like the side covers. A flat hand can close that one. hart has to say.
+- **gryp's change (`07903217`):** ring 4 mm proud, chest skin and base top end at -4, base 29 high plus ring, ring r 35, hole in the chest 77 across. No round board below: driver boards stand upright in front of and behind the clutch, up to +67. They stay inside the 26 x 52 post, so nothing changes outside.
