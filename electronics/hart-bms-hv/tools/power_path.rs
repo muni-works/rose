@@ -1,19 +1,29 @@
-// DC resistance of the high-current paths on the filled copper of a hart-bms-hv board.
-//   power_path board.kicad_pcb [cell_mm=0.1]      (or ./build.sh power [board])
+// DC resistance, heating bound and bare-metal spacing of the pack-current paths of a hart-bms-hv board.
+//   power_path board.kicad_pcb [cell_mm=0.2]      (or ./build.sh power [board]); exits 1 on a FAIL
 // Rasterises pours (minus clearance to other nets and thermal gaps), pads, tracks and vias on
-// all four layers, adds the soldered busbars, and solves one resistor mesh per path:
+// all four layers, adds the busbars, and solves one resistor mesh per path:
 //   positive: J1 -> B_FUSED + BB1 -> CHG FETs -> FET_MID -> DSG FETs -> PACK_POS + BB2 -> J3
-//   return:   J5.1 -> B_NEG -> shunt(s) -> PACK_NEG -> J5.2
-// FET and shunt leads are equipotential pads. Lug current enters through the ring terminal
-// (r 2.65-5 mm) on F.Cu. Copper at 20 C; at 80 C multiply copper R and loss by 1.24.
+//   return:   J5.1 -> B_NEG + BB3 -> shunt(s) -> PACK_NEG + BB4 -> J5.2
+// Copper and bar thicknesses come from the FAB1 / BBx value strings (written in the loon); bar outlines
+// from the bar footprints' F.Fab. Lug current enters through the ring terminal (r 2.65-5 mm) on top of the
+// bar eye, or on F.Cu if there is no bar. No solder is assumed under an eye, and SOLDER_FILL of the
+// nominal solder elsewhere. Shunt current enters at the part's metal terminals, not the whole land.
+// Not included: ring / clamp contact resistance, cables.
+// Pass limit: hottest copper on a net at most dT = V^2 / (8 rho kappa) above its terminals (Kohlrausch's
+// relation: no heat lost from the surface, steady state), LIMIT_K at continuous / peak current. It does
+// not cover how hot the lugs, FETs and shunts themselves get.
+#![allow(non_snake_case)]
 use std::collections::HashMap;
 
-const RHO: f64 = 1.724e-8;
-const T: [f64; 5] = [35e-6, 70e-6, 70e-6, 35e-6, 2.0e-3]; // F, In1, In2, B (DESIGN.md), bar height
+const RHO: f64 = 1.724e-8 * (1.0 + 0.00393 * 60.0); // 80 C
+const KAPPA: f64 = 385.0;
+const LIMIT_K: [f64; 2] = [10.0, 20.0];
+const SOLDER_FILL: f64 = 0.5;
+const SPACING: f64 = 0.6; // bare metal, IPC-2221 table 6-1, 51-100 V, external uncoated
+type Th = [f64; 5]; // F, In1, In2, B, bar (m)
 const GAP: [f64; 3] = [0.21e-3, 1.065e-3, 0.21e-3]; // dielectric between copper layers
 const PLATING: f64 = 18e-6;
 const SOLDER: (f64, f64) = (1.3e-7, 0.1e-3); // SAC resistivity, joint thickness
-const BAR_W: f64 = 4.0;
 const RDS: f64 = 1.5e-3;
 const SHUNT: f64 = 1.0e-3;
 
@@ -74,7 +84,7 @@ impl G {
         }
     }
 }
-struct Item { net: String, on: [bool; 4], g: Vec<G>, at: (f64, f64), drill: f64, name: String, fp: String, via: bool, solid: bool }
+struct Item { net: String, on: [bool; 4], g: Vec<G>, at: (f64, f64), drill: f64, name: String, fp: String, value: String, tf: (f64, f64, f64, f64), fab: Vec<G>, via: bool, solid: bool }
 struct Zone { net: String, layer: usize, pts: Vec<(f64, f64)>, clr: f64, solid: bool, gap: f64, spoke: f64 }
 
 fn load(path: &str) -> (Vec<Item>, Vec<Zone>) {
@@ -90,12 +100,12 @@ fn load(path: &str) -> (Vec<Item>, Vec<Zone>) {
                 let mut on = [false; 4];
                 if let Some(l) = layer(e.get("layer").unwrap().s(1)) { on[l] = true; }
                 items.push(Item { net: net(e), on, g: vec![G::Cap(a.n(1), a.n(2), b.n(1), b.n(2), e.get("width").unwrap().n(1) / 2.0)],
-                    at: (a.n(1), a.n(2)), drill: 0.0, name: "seg".into(), fp: String::new(), via: false, solid: true });
+                    at: (a.n(1), a.n(2)), drill: 0.0, name: "seg".into(), fp: String::new(), value: String::new(), tf: (0.0, 0.0, 0.0, 1.0), fab: vec![], via: false, solid: true });
             }
             "via" => {
                 let a = e.get("at").unwrap();
                 items.push(Item { net: net(e), on: [true; 4], g: vec![G::Disc(a.n(1), a.n(2), e.get("size").unwrap().n(1) / 2.0)],
-                    at: (a.n(1), a.n(2)), drill: e.get("drill").unwrap().n(1), name: "via".into(), fp: String::new(), via: true, solid: true });
+                    at: (a.n(1), a.n(2)), drill: e.get("drill").unwrap().n(1), name: "via".into(), fp: String::new(), value: String::new(), tf: (0.0, 0.0, 0.0, 1.0), fab: vec![], via: true, solid: true });
             }
             "zone" => {
                 let (Some(l), Some(cp)) = (e.get("layer").and_then(|l| layer(l.s(1))), e.get("connect_pads")) else { continue };
@@ -109,6 +119,15 @@ fn load(path: &str) -> (Vec<Item>, Vec<Zone>) {
                 let at = e.get("at").unwrap();
                 let rf = e.l().iter().find(|p| p.tag() == "property" && p.s(1) == "Reference").map_or("", |p| p.s(2));
                 let (s, c) = (-at.n(3).to_radians()).sin_cos();
+                let val = e.l().iter().find(|p| p.tag() == "property" && p.s(1) == "Value").map_or("", |p| p.s(2));
+                if rf.starts_with("FAB") { items.push(Item { net: String::new(), on: [false; 4], g: vec![], at: (0.0, 0.0), drill: 0.0, name: rf.into(), fp: String::new(), value: val.into(), tf: (0.0, 0.0, 0.0, 1.0), fab: vec![], via: false, solid: true }); }
+                // bar cut profile (bars are placed unrotated)
+                let fab: Vec<G> = if !rf.starts_with("BB") { vec![] } else { e.l().iter().filter(|q| q.get("layer").map_or(false, |l| l.s(1) == "F.Fab")).filter_map(|q| match q.tag() {
+                    "fp_rect" => { let (a, b) = (q.get("start").unwrap(), q.get("end").unwrap());
+                        Some(G::Rect(at.n(1) + (a.n(1) + b.n(1)) / 2.0, at.n(2) + (a.n(2) + b.n(2)) / 2.0, (a.n(1) - b.n(1)).abs() / 2.0, (a.n(2) - b.n(2)).abs() / 2.0)) }
+                    "fp_circle" => { let (a, b) = (q.get("center").unwrap(), q.get("end").unwrap());
+                        Some(G::Disc(at.n(1) + a.n(1), at.n(2) + a.n(2), (a.n(1) - b.n(1)).hypot(a.n(2) - b.n(2)))) }
+                    _ => None }).collect() };
                 for p in e.l().iter().filter(|p| p.tag() == "pad") {
                     let mut on = [false; 4];
                     for l in &p.get("layers").unwrap().l()[1..] {
@@ -130,7 +149,7 @@ fn load(path: &str) -> (Vec<Item>, Vec<Zone>) {
                         g.push(rect(b.0, b.1, b.2, b.3));
                     }
                     items.push(Item { net: net(p), on, g, at: (x, y), drill: p.get("drill").map_or(0.0, |d| d.n(1)),
-                        name: format!("{}.{}", rf, p.s(1)), fp: e.s(1).into(), via: false, solid: p.get("zone_connect").map_or(false, |z| z.n(1) == 2.0) });
+                        name: format!("{}.{}", rf, p.s(1)), fp: e.s(1).into(), value: val.into(), tf: (at.n(1), at.n(2), s, c), fab: fab.clone(), via: false, solid: p.get("zone_connect").map_or(false, |z| z.n(1) == 2.0) });
                 }
             }
             _ => {}
@@ -168,7 +187,7 @@ fn inside(p: &[(f64, f64)], x: f64, y: f64) -> bool {
 struct Elem { a: &'static str, b: &'static str, r: f64 }
 struct Case { title: String, nets: &'static [&'static str], src: &'static str, dst: &'static str, elems: Vec<Elem>, amps: [f64; 2] }
 
-fn solve(items: &[Item], zones: &[Zone], h: f64, c: &Case) -> String {
+fn solve(items: &[Item], zones: &[Zone], h: f64, c: &Case, T: Th) -> (String, bool) {
     let g = Grid { h, w: (NX / h).round() as usize, n: (NX / h).round() as usize * (NY / h).round() as usize };
     let hm = h * 1e-3;
     let mut own = vec![0u8; 5 * g.n]; // 1 + net index
@@ -192,21 +211,39 @@ fn solve(items: &[Item], zones: &[Zone], h: f64, c: &Case) -> String {
         for it in items.iter().filter(|it| it.net == *net) {
             for l in 0..4 { if it.on[l] { for q in &it.g { g.near(q, 0.0, |i, _| own[l * g.n + i] = id); } } }
             if it.fp.contains("Busbar") {
-                if let G::Rect(x, y, hx, _) = it.g[0] { g.near(&G::Rect(x, y, hx, BAR_W / 2.0), 0.0, |i, _| own[4 * g.n + i] = id); }
+                for q in bar_shape(it) { g.near(&q.0, 0.0, |i, _| own[4 * g.n + i] = if q.1 { id } else { 0 }); }
             }
         }
     }
     for it in items.iter().filter(|it| !it.via && it.drill > 1.0) {
         g.near(&G::Disc(it.at.0, it.at.1, it.drill / 2.0), 0.0, |i, _| for l in 0..4 { own[l * g.n + i] = 0; });
     }
+    let mut soldered = vec![false; g.n];
+    for it in items.iter().filter(|it| it.fp.contains("Busbar")) { for q in &it.g { g.near(q, 0.0, |i, _| soldered[i] = true); } }
     // equipotential terminals
     let mut names: Vec<&str> = vec![c.src, c.dst];
     for e in &c.elems { names.push(e.a); names.push(e.b); }
     let ns = names.len();
     let mut id: Vec<u32> = (0..5 * g.n).map(|i| (ns + i) as u32).collect();
     for (k, nm) in names.iter().enumerate() {
-        let it = items.iter().find(|it| it.name == *nm && !it.net.is_empty()).unwrap_or_else(|| panic!("no pad {}", nm));
-        for q in &it.g { g.near(q, 0.0, |i, _| if own[i] > 0 { id[i] = k as u32; }); }
+        let its: Vec<&Item> = items.iter().filter(|it| it.name == *nm && !it.net.is_empty()).collect();
+        assert!(!its.is_empty(), "no pad {}", nm);
+        for it in its {
+            if nm.starts_with('J') { // ring terminal: on the bar eye if there is one
+                let mut top = false;
+                g.near(&G::Disc(it.at.0, it.at.1, 5.0), 0.0, |i, _| {
+                    let (x, y) = g.xy(i);
+                    if own[4 * g.n + i] > 0 && (x - it.at.0).hypot(y - it.at.1) > 2.65 { id[4 * g.n + i] = k as u32; top = true; }
+                });
+                if top { continue; }
+            }
+            let shunt = nm.starts_with('R');
+            for q in &it.g { g.near(q, 0.0, |i, _| {
+                let (x, y) = g.xy(i);
+                let along = ((x - it.tf.0) * it.tf.3 + (y - it.tf.1) * it.tf.2).abs();
+                if own[i] > 0 && (!shunt || (along > 2.4 && along < 3.15)) { id[i] = k as u32; }
+            }); }
+        }
     }
     // edges: (node, node, conductance, kind) kind 0..4 = sheet on that layer, 5 via, 6 solder, 7 element, 8 lug barrel
     let mut e: Vec<(u32, u32, f64, u8, u8)> = vec![];
@@ -216,7 +253,7 @@ fn solve(items: &[Item], zones: &[Zone], h: f64, c: &Case) -> String {
         for b in [if i % g.w + 1 < g.w { a + 1 } else { a }, if i + g.w < g.n { a + g.w } else { a }] {
             if b != a && own[b] == own[a] && id[a] != id[b] { e.push((id[a], id[b], T[l] / RHO, l as u8, own[a])); }
         }
-        if l == 4 && own[i] == own[a] { e.push((id[a], id[i], hm * hm / (SOLDER.0 * SOLDER.1), 6, own[a])); }
+        if l == 4 && own[i] == own[a] && soldered[i] && id[a] != id[i] { e.push((id[a], id[i], SOLDER_FILL * hm * hm / (SOLDER.0 * SOLDER.1), 6, own[a])); }
     } }
     let mut via_edges: Vec<(usize, (f64, f64))> = vec![];
     for it in items.iter().filter(|it| it.drill > 0.0) {
@@ -243,7 +280,7 @@ fn solve(items: &[Item], zones: &[Zone], h: f64, c: &Case) -> String {
     fn find(u: &mut [u32], mut x: u32) -> u32 { while u[x as usize] != x { u[x as usize] = u[u[x as usize] as usize]; x = u[x as usize]; } x }
     for q in &e { let (a, b) = (find(&mut uf, q.0), find(&mut uf, q.1)); uf[a as usize] = b; }
     let r0 = find(&mut uf, 0);
-    if find(&mut uf, 1) != r0 { return format!("### {}\nOPEN: {} does not reach {}\n", c.title, c.src, c.dst); }
+    if find(&mut uf, 1) != r0 { return (format!("### {}\nOPEN: {} does not reach {}\n", c.title, c.src, c.dst), false); }
     let mut map = vec![u32::MAX; tot];
     let mut n = 0u32;
     for i in 0..tot { if find(&mut uf, i as u32) == r0 { map[i] = n; n += 1; } }
@@ -282,7 +319,8 @@ fn solve(items: &[Item], zones: &[Zone], h: f64, c: &Case) -> String {
     for &k in &live { let q = &e[k]; *loss.entry((q.4, q.3)).or_default() += q.2 * (vn(q.0) - vn(q.1)).powi(2); }
     let total: f64 = loss.values().sum();
     let mut o = format!("### {}\ntotal R = {:.4} mOhm (energy check {:.4}), {} nodes, {} iterations\n", c.title, v[src] * 1e3, total * 1e3, n, its);
-    o += "net | R copper mOhm (F/In1/In2/B/bar/solder/via/lug) | drop mV @cont/@peak | W @cont/@peak | neck mm2 | = mm of 1 oz | A/mm2 @cont/@peak | neck at | peak A/mm2 over 1 mm square @cont | max via A @cont\n";
+    o += "net | R copper mOhm (F/In1/In2/B/bar/solder/via/lug) | drop mV @cont/@peak | W @cont/@peak | neck mm2 | = mm of 1 oz | A/mm2 @cont/@peak | neck at | peak A/mm2 over 1 mm square @cont | max via A @cont | V mV @cont/@peak | dT bound K @cont/@peak\n";
+    let mut ok = true;
     for (ni, net) in c.nets.iter().enumerate() {
         let k = ni as u8 + 1;
         let part = |t: u8| loss.get(&(k, t)).copied().unwrap_or(0.0);
@@ -295,11 +333,13 @@ fn solve(items: &[Item], zones: &[Zone], h: f64, c: &Case) -> String {
         if term(c.dst) { nout.push(1); }
         let caps: Vec<(usize, usize, i64)> = live.iter().filter(|&&j| e[j].4 == k).map(|&j| {
             let q = &e[j];
-            let mm2 = match q.3 { 5 => std::f64::consts::PI * 0.2 * PLATING * 1e3, 8 => q.2 * RHO * GAP[0] * 1e6, 6 => h * h, l => T[l as usize] * 1e3 * h };
+            let mm2 = match q.3 { 5 => std::f64::consts::PI * 0.2 * PLATING * 1e3, 8 => q.2 * RHO * GAP[0] * 1e6, 6 => h * h * SOLDER_FILL, l => T[l as usize] * 1e3 * h };
             (map[q.0 as usize] as usize, map[q.1 as usize] as usize, (mm2 * 1e7) as i64)
         }).collect();
         let (cut, side) = min_cut(n, &caps, &nin.iter().map(|&x| map[x as usize] as usize).collect::<Vec<_>>(), &nout.iter().map(|&x| map[x as usize] as usize).collect::<Vec<_>>());
         let mm2 = cut as f64 * 1e-7;
+        let volts = |xs: &[u32]| xs.iter().map(|&x| vn(x)).fold((f64::MAX, f64::MIN), |a, b| (a.0.min(b), a.1.max(b)));
+        let dv = volts(&nin).1 - volts(&nout).0;
         let mut w = (1e-30, 0.0, 0.0, [0.0; 5]);
         // local density: |J| averaged over 1 mm squares of copper, worst square
         let mut sq: HashMap<(usize, usize, usize), (f64, f64)> = HashMap::new();
@@ -325,17 +365,50 @@ fn solve(items: &[Item], zones: &[Zone], h: f64, c: &Case) -> String {
         let mv = via_edges.iter().filter(|(q, _)| e[*q].4 == k && map[e[*q].0 as usize] != u32::MAX)
             .map(|(q, at)| (e[*q].2 * (vn(e[*q].0) - vn(e[*q].1)).abs(), *at)).fold((0.0, (0.0, 0.0)), |a: (f64, (f64, f64)), b| if b.0 > a.0 { b } else { a });
         let [ic, ip] = c.amps;
-        o += &format!("{} | {:.4} ({}) | {:.1}/{:.1} | {:.2}/{:.2} | {:.3} | {:.1} | {:.0}/{:.0} | ({:.1},{:.1}) F{:.0}% bar{:.0}% | {:.0} at L{} ({},{}) | {:.2} at ({:.1},{:.1})\n",
+        let dt = [ic, ip].map(|i| (dv * i).powi(2) / (8.0 * RHO * KAPPA));
+        let pass = dt[0] <= LIMIT_K[0] && dt[1] <= LIMIT_K[1];
+        ok &= pass;
+        o += &format!("{} | {:.4} ({}) | {:.1}/{:.1} | {:.2}/{:.2} | {:.3} | {:.1} | {:.0}/{:.0} | ({:.1},{:.1}) F{:.0}% bar{:.0}% | {:.0} at L{} ({},{}) | {:.2} at ({:.1},{:.1}) | {:.1}/{:.1} | {:.1}/{:.1} {}\n",
             net, rs * 1e3, [0u8, 1, 2, 3, 4, 6, 5, 8].iter().map(|&t| format!("{:.4}", part(t) * 1e3)).collect::<Vec<_>>().join("/"),
             rs * ic * 1e3, rs * ip * 1e3, rs * ic * ic, rs * ip * ip, mm2, mm2 / 0.035, ic / mm2, ip / mm2,
-            w.1 / w.0, w.2 / w.0, w.3[0] / w.0 * 100.0, w.3[4] / w.0 * 100.0, pk.0 * ic, pk.1 .0, pk.1 .1, pk.1 .2, mv.0 * ic, mv.1 .0, mv.1 .1);
+            w.1 / w.0, w.2 / w.0, w.3[0] / w.0 * 100.0, w.3[4] / w.0 * 100.0, pk.0 * ic, pk.1 .0, pk.1 .1, pk.1 .2, mv.0 * ic, mv.1 .0, mv.1 .1, dv * ic * 1e3, dv * ip * 1e3, dt[0], dt[1], if pass { "ok" } else { "FAIL" });
     }
     let share: Vec<String> = c.elems.iter().enumerate().map(|(k, el)| {
         let i = (vn(2 + 2 * k as u32) - vn(3 + 2 * k as u32)).abs() / el.r;
         format!("{} {:.1}%", el.a, i * 100.0)
     }).collect();
-    o + &format!("parts: {:.4} mOhm, {:.2}/{:.2} W; sharing: {}\n", loss.get(&(0, 7)).unwrap_or(&0.0) * 1e3,
-        loss.get(&(0, 7)).unwrap_or(&0.0) * c.amps[0].powi(2), loss.get(&(0, 7)).unwrap_or(&0.0) * c.amps[1].powi(2), share.join(", "))
+    (o + &format!("parts: {:.4} mOhm, {:.2}/{:.2} W; sharing: {}\n", loss.get(&(0, 7)).unwrap_or(&0.0) * 1e3,
+        loss.get(&(0, 7)).unwrap_or(&0.0) * c.amps[0].powi(2), loss.get(&(0, 7)).unwrap_or(&0.0) * c.amps[1].powi(2), share.join(", ")), ok)
+}
+
+// Bar cut profile: (shape, metal?) in paint order. Boards from before the eye bars: a 4 mm bar on the land.
+fn bar_shape(it: &Item) -> Vec<(G, bool)> {
+    if it.fab.len() >= 3 { return it.fab.iter().enumerate().map(|(k, q)| (q.clone(), k < 2)).collect(); }
+    if let G::Rect(x, y, hx, _) = it.g[0] { vec![(G::Rect(x, y, hx, 2.0), true)] } else { vec![] }
+}
+
+// Closest exposed copper (component and lug pads, F.Cu) of another net to each bar and ring terminal.
+fn spacing(items: &[Item]) -> (String, bool) {
+    let (mut o, mut ok) = (String::from("### bare-metal spacing on the top side, mm\n"), true);
+    let mut metal: Vec<(String, String, Vec<G>)> = vec![];
+    for it in items.iter().filter(|it| it.fp.contains("Busbar")) { metal.push((it.name.replace(".1", ""), it.net.clone(), bar_shape(it).into_iter().filter(|q| q.1).map(|q| q.0).collect())); }
+    for it in items.iter().filter(|it| it.fp.contains("M5_Lug")) { metal.push((format!("ring {} OD10", it.name), it.net.clone(), vec![G::Disc(it.at.0, it.at.1, 5.0)])); }
+    let gap = |a: &[G], b: &[G]| { let mut m = f64::MAX; for p in a { let q = p.bbox(); let (nx, ny) = (((q.2 - q.0) / 0.05) as i32, ((q.3 - q.1) / 0.05) as i32);
+        for i in 0..=nx { for j in 0..=ny { if i > 0 && i < nx && j > 0 && j < ny && matches!(p, G::Rect(..)) { continue; }
+            let (x, y) = (q.0 + i as f64 * 0.05, q.1 + j as f64 * 0.05);
+            if p.dist(x, y) > 0.0 { continue; }
+            for r in b { m = m.min(r.dist(x, y)); } } } } m };
+    for (n, net, g) in &metal {
+        let mut v: Vec<(f64, String)> = items.iter().filter(|p| p.on[0] && !p.via && p.name != "seg" && p.net != *net && !p.net.is_empty()).map(|p| (gap(g, &p.g), format!("{} {}", p.name, p.net))).collect();
+        v.extend(metal.iter().filter(|m| m.1 != *net).map(|m| (gap(g, &m.2), format!("{} {}", m.0, m.1))));
+        v.sort_by(|a, b| a.0.total_cmp(&b.0));
+        // gate pads sit within the gate-source voltage (< 20 V) of the bar; shunt sense pads within millivolts of theirs
+        let low = |s: &str| s.contains("_G") && !s.contains("CAN_GND") || s.contains(" SH");
+        let worst = v.iter().find(|q| !low(&q.1)).unwrap();
+        let pass = worst.0 >= SPACING; ok &= pass;
+        o += &format!("{} {} | {:.2} to {} {} | low-voltage: {:.2} to {}\n", n, net, worst.0, worst.1, if pass { "ok" } else { "FAIL" }, v.iter().find(|q| low(&q.1)).unwrap().0, v.iter().find(|q| low(&q.1)).unwrap().1);
+    }
+    (o, ok)
 }
 
 // Dinic, undirected edges; returns the cut value and the source side
@@ -381,22 +454,33 @@ fn main() {
     let a: Vec<String> = std::env::args().collect();
     let h: f64 = a.get(2).map_or(0.1, |s| s.parse().unwrap());
     let (items, zones) = load(&a[1]);
-    println!("{} | cell {} mm | copper 20 C", a[1], h);
+    let num = |s: &str, k: &str| s.split(k).nth(1).and_then(|r| r.split(|c: char| !(c.is_ascii_digit() || c == '.')).next()).and_then(|r| r.parse::<f64>().ok());
+    let val = |n: &str| items.iter().find(|it| it.name == n).map(|it| it.value.clone()).unwrap_or_default();
+    let (fab, bb) = (val("FAB1"), val("BB1.1"));
+    let known = !fab.is_empty();
+    let t = |k: &str, d: f64| if known { num(&fab, k).unwrap_or_else(|| panic!("FAB1 has no {}", k)) } else { d } * 1e-6;
+    let th: Th = [t("F.Cu=", 35.0), t("In1.Cu=", 70.0), t("In2.Cu=", 70.0), t("B.Cu=", 35.0), num(&bb, "t=").unwrap_or(2.0) * 1e-3];
+    println!("{} | cell {} mm | copper 80 C | um {:?}{} | bar {} mm | solder fill {} | limit dT {:?} K", a[1], h, [0, 1, 2, 3].map(|k| (th[k] * 1e6).round()), if known { "" } else { " (defaults: board states none)" }, th[4] * 1e3, SOLDER_FILL, LIMIT_K);
     let f = |a, b| Elem { a, b, r: RDS };
     let s = |a, b| Elem { a, b, r: SHUNT };
     const POS: &[&str] = &["B_FUSED", "FET_MID", "PACK_POS"];
+    let sh = |n: &str| -> &'static str { let four = items.iter().any(|it| it.name == format!("{}.4", n)); match (n, four) { ("R2", true) => "R2.4", ("R2", false) => "R2.2", (_, true) => "R3.4", _ => "R3.2" } };
     const NEG: &[&str] = &["B_NEG", "PACK_NEG"];
     let case = |t: &str, nets, src, dst, elems, amps: [f64; 2]| Case { title: format!("{} {} A / {} A", t, amps[0], amps[1]), nets, src, dst, elems, amps };
     let cases = vec![
         case("max positive", POS, "J1.1", "J3.1", vec![f("Q1.2", "Q1.3"), f("Q2.2", "Q2.3"), f("Q3.2", "Q3.3"), f("Q4.2", "Q4.3"),
             f("Q5.3", "Q5.2"), f("Q6.3", "Q6.2"), f("Q7.3", "Q7.2"), f("Q8.3", "Q8.2")], [100.0, 250.0]),
-        case("max return", NEG, "J5.1", "J5.2", vec![s("R2.1", "R2.2"), s("R3.1", "R3.2")], [100.0, 250.0]),
+        case("max return", NEG, "J5.1", "J5.2", vec![s("R2.1", sh("R2")), s("R3.1", sh("R3"))], [100.0, 250.0]),
         case("pro positive", POS, "J1.1", "J3.1", vec![f("Q1.2", "Q1.3"), f("Q2.2", "Q2.3"), f("Q5.3", "Q5.2"), f("Q6.3", "Q6.2")], [60.0, 150.0]),
-        case("pro return", NEG, "J5.1", "J5.2", vec![s("R2.1", "R2.2")], [60.0, 150.0]),
+        case("pro return", NEG, "J5.1", "J5.2", vec![s("R2.1", sh("R2"))], [60.0, 150.0]),
     ];
-    let out: Vec<String> = std::thread::scope(|sc| {
-        let hs: Vec<_> = cases.iter().map(|c| { let (i, z) = (&items, &zones); sc.spawn(move || solve(i, z, h, c)) }).collect();
+    let out: Vec<(String, bool)> = std::thread::scope(|sc| {
+        let hs: Vec<_> = cases.iter().map(|c| { let (i, z) = (&items, &zones); sc.spawn(move || solve(i, z, h, c, th)) }).collect();
         hs.into_iter().map(|t| t.join().unwrap()).collect()
     });
-    for t in out { println!("\n{}", t); }
+    let sp = spacing(&items);
+    let ok = out.iter().all(|t| t.1) && sp.1;
+    for t in out.iter().chain([&sp]) { println!("\n{}", t.0); }
+    println!("POWER RESULT: {}", if ok { "PASS" } else { "FAIL" });
+    if !ok { std::process::exit(1); }
 }

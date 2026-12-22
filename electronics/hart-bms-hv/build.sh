@@ -3,7 +3,8 @@
 #   ./build.sh                      loon -> KiCad schematic via vcad
 #   ./build.sh check [board] [net]  hart DRC (tools/drc_check.rs), always compiled from this source
 #   ./build.sh power [board]        resistance and worst neck of the pack-current paths (tools/power_path.rs)
-#   ./build.sh route                autoroute, DRC, and install the board only if DRC passes
+#   ./build.sh fill [board]         filled area and pieces of every pour, filled by KiCad 10.0.9 on a scratch copy
+#   ./build.sh route                autoroute, then check + fill + power; installs the board only if all three pass
 # `check` is the one supported way to run the checker: do not copy or reuse /tmp/drc_check*.
 set -e
 CALLER=$PWD
@@ -22,10 +23,18 @@ run_tool() {
   "$bin" "$@"
 }
 
-if [ "$1" = check ] || [ "$1" = power ]; then
+# KiCad 9 cannot fill zones from the command line, and boards saved by 10 must not be committed: scratch copy only.
+fill() {
+  f=$(mktemp -d); cp "$1" "$f/b.kicad_pcb"; cp "${1%.kicad_pcb}.kicad_pro" "$f/b.kicad_pro" 2>/dev/null || true; chmod -R a+rwX "$f"
+  docker run --rm -v "$f:/w" kicad/kicad:10.0.9 kicad-cli pcb drc --refill-zones --save-board --severity-all --format json -o /w/drc.json /w/b.kicad_pcb
+  echo "KiCad 10 report: $f/drc.json"
+  run_tool pour_fill "$f/b.kicad_pcb"
+}
+
+if [ "$1" = check ] || [ "$1" = power ] || [ "$1" = fill ]; then
   board=${2:-$PWD/hart_bms_hv.kicad_pcb}
   case "$board" in /*) ;; *) board="$CALLER/$board" ;; esac
-  if [ "$1" = power ]; then run_tool power_path "$board" "${3:-0.2}"; else run_tool drc_check "$board" "${3:-B_NEG}"; fi
+  if [ "$1" = fill ]; then fill "$board"; elif [ "$1" = power ]; then run_tool power_path "$board" "${3:-0.2}"; else run_tool drc_check "$board" "${3:-B_NEG}"; fi
   exit
 fi
 VCAD=${VCAD:-/home/cam/fanout/main-builds/vcad-510680c3}  # pinned read-only vcad main build; target-* dirs get rebuilt from other branches
@@ -59,6 +68,8 @@ if [ "$1" = route ]; then
   # No wall-clock budgets: otherwise the result depends on machine load.
   VCAD_ROUTE_NO_DEADLINES=1 nice -n 10 "$VCAD" route hart_bms_hv.loon "$out/hart_bms_hv.kicad_pcb"
   run_tool drc_check "$out/hart_bms_hv.kicad_pcb" B_NEG   # set -e: a failing board is not installed
+  fill "$out/hart_bms_hv.kicad_pcb"
+  run_tool power_path "$out/hart_bms_hv.kicad_pcb" 0.2
   cp "$out/hart_bms_hv.kicad_pcb" "$out/hart_bms_hv.kicad_pro" .
   echo "ok: installed hart_bms_hv.kicad_pcb"
 fi
