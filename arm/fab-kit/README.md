@@ -1,5 +1,7 @@
 # fab-kit: cut files for the kit frame
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../electronics/BEFORE_FIRST_SESSION.md).
+
 > **DO NOT ORDER OR MAKE ANYTHING IN THIS FOLDER: lymb-mini, lymb or lymb-max. That includes the DXFs (2026-12-22).**
 > vcad can export a wrong part without any message. Until its fix is merged and every file is exported again and measured, every part is do-not-make.
 > Two plates known to come out wrong as STL from vcad main 510680c3, with no message:

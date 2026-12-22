@@ -1,5 +1,7 @@
 # electronics
 
+**Before each session:** tick [`../PRE_SESSION.md`](../PRE_SESSION.md). [`SERVICE_CHECKS.md`](SERVICE_CHECKS.md) has two checks for faults that nothing else finds. **Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](BEFORE_FIRST_SESSION.md).
+
 | board | what it is |
 |---|---|
 | [`brain/`](brain) | **Superseded by [`nogn/`](nogn), kept for reference. Unrouted, do not order.** The compute board: RK3588S2 + STM32H7, split into a compute module and a carrier. Schematic and placement exist; routing and the pre-order checks in its [`DESIGN.md`](brain/DESIGN.md) are open. That file also has the electronics plan: one [`nerv/`](nerv) per robot, with nogn as the brain. |

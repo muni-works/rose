@@ -1,5 +1,7 @@
 # kywy fab package: prototype 0
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../electronics/BEFORE_FIRST_SESSION.md).
+
 **kywy is parked. don't print or make any of these parts yet: the exported shapes haven't been checked against the design.**
 
 **`egg_cap` and `egg_belly`: wrong geometry in export, do not make.** Their STLs were removed. Don't export or make them for now.
