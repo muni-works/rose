@@ -1,0 +1,117 @@
+# Stop button on a cable: plan
+
+**Nothing is drawn, bought or measured.** Voltages are calculated. Drawing starts when nerv has committed its side.
+
+For a person standing at least 1.5 m from the robot, only with the robot attached to the overhead support. Pressing it turns the motors off at once and **the robot drops into the support.**
+
+## How it works
+One latching button with two separate normally-closed contacts, four wires, 5 V, about 2 mA. No chip or firmware anywhere in the button, box, cable or protection board.
+
+- **Contact 1** joins `STOP_NC` to ground. When it opens, latch 1 on nerv stops the robot at once.
+- **Contact 2** joins `STOP2_NC` to the 5 V wire `STOP2_RET`. When it opens, latch 2 stops the robot about 4 to 6 ms later (nerv, for its earlier 3.3 V values).
+- **Releasing the button never arms anything.** That takes a new press of the power button.
+
+From the person to nerv: button box, 5 m cable, breakaway plug at the frame, slack, hole in the back wall, protection board, short lead, nerv's 4-pin stop plug.
+
+| Part | Choice | State |
+|---|---|---|
+| Button in a box | IDEC FB1W-XW1E-BV402MR | [Sheet](https://www.farnell.com/datasheets/2621840.pdf): contacts open if the block comes loose; minimum load 5 V, 1 mA (reference value) |
+| Cable | Canare L-4E5C, 4.8 mm, four wires and shield | no maker's bend radius found; plan 40 mm fixed, 60 mm moving |
+| Plug | ODU AMC NP, break-away, 4 of 6 contacts | [Sheet](https://www.farnell.com/datasheets/3928297.pdf): opens at 58 N +-13. **Cable fit open** |
+| Box resistors | 60 ohm at contact 1, 150 ohm at contact 2 | so a shorted cable reads differently from a closed button |
+| Protection board | in each stop wire a 62 mA fuse (Littelfuse 0451.062, [sheet](https://www.farnell.com/datasheets/1788341.pdf)) and 43 ohm, in the ground wire the same fuse and 16 ohm, one 1SMB5921B clamp per stop wire. Cables soldered on, no connectors | clamp leakage: at most 50 uA at 5.25 V over temperature. The sheet gives 5 uA at 5.2 V, 25 C |
+
+**In the cable, the two wires of one contact lie diagonally opposite.** A crush is then more likely to join the two loops, which stops the robot.
+
+**On the box:** "STOP. MOTORS OFF AT ONCE. THE ROBOT DROPS INTO THE OVERHEAD SUPPORT. Use only with the support attached. Releasing this does not restart the robot. BUTTON STUCK? PULL THE PLUG."
+
+## Voltages at nerv, worst case
+From [`tools/levels.ts`](tools/levels.ts): `node --experimental-strip-types levels.ts 5v`. nerv's parts: R90 2.2k, R188 560, R174 1.5k.
+
+| State | STOP_NC | STOP2_NC | Stops? |
+|---|---|---|---|
+| Closed | 0.24 to 0.35 V | 2.96 to 3.45 V | no |
+| Pressed | at least 4.55 V | 0 V | yes, both latches |
+| The two loops shorted together | up to 0.96 V | up to 0.78 V | yes, latch 2 |
+| Contact 1 shorted | 0.13 to 0.20 V | as closed | **no** |
+| Contact 2 shorted | as closed | 3.19 to 3.68 V | **no** |
+
+Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LVC1G17 at 3 V). Assumed: 4.75 to 5.25 V, 1.5 % resistors, 10 % on each fuse with its resistor, nerv's dividers (47k / 68k), 0 to 3 ohm per wire, 0 to 10 ohm per contact, 0 to 5 ohm in a short, 50 uA per clamp.
+
+## Every single fault
+| Fault | What happens |
+|---|---|
+| Any stop wire or the ground wire open, any connector unplugged | stops |
+| Short between the two loops, any combination | stops, latch 2 |
+| `STOP2_NC` or `STOP2_RET` to the shield | stops, latch 2 |
+| **Contact 1 shorted, or `STOP_NC` to the shield** | **no stop.** Contact 2 still works. nerv may warn while running, but only if it can read this reliably; otherwise it's not noticed until the next press test |
+| **Contact 2 shorted** | **not noticed until the next press test.** Contact 1 still works |
+| Ground wire to the shield, or shield broken | not noticed, harmless |
+| 48 V on a stop wire | the clamp holds it, the fuse should open in under 1 ms, then it stops. **Not proven** |
+| 48 V through a weak contact on `STOP2_NC`, too little to open the fuse | can hold contact 2 closed. Contact 1 still works. The press test finds it |
+| 48 V on the ground wire | the fuse should open, then it stops. **Not proven** |
+| 48 V on the lead between protection board and nerv | **not covered.** Short lead, own sleeve, away from 48 V |
+| Clamp of contact 1 shorted | like contact 1 shorted |
+| Clamp of contact 2 shorted, either wire | stops |
+| Clamp open | not noticed, protection for that wire is lost |
+| Fuse or any resistor open | stops |
+| Box resistor shorted | contact 1: may read as a shorted cable. Contact 2: not noticed. The button still works |
+| One contact welded | the other stops. Found by the press test |
+| Contact block loose | stops (IDEC) |
+| **Button jammed** | **no stop.** Pull the plug. Found by the press test |
+
+**Contact 1 and contact 2 both shorted make the button useless.** That's why the press test is required.
+
+**No single fault of nerv's 5 V keeps both latches armed once the button is pressed** (nerv, in writing, 22 December 2026; not measured, audit still has to reread it):
+
+| 5 V supply | Without pressing | Button pressed |
+|---|---|---|
+| lost or shorted to ground | latch 2 stops within about 8 ms | already stopped |
+| 3 to 4.5 V | below about 3.5 V both stop, above that the robot runs on | both stop |
+| about 9 V, U5 shorted | runs on | both stop |
+| R90 open | runs on, contact 1 blind | latch 2 stops |
+| R188 shorted | runs on | both stop |
+
+Two faults, U5 shorted and D86 open, could put pack voltage on the 5 V. nerv expects latch 2 to still work.
+
+## Why a fuse
+A fusible resistor was the first choice. At 1 to 2 W, a weak contact to 48 V, the NFR25 would run 240 to 480 C above its surroundings by its sheet (240 K/W) and might never open. The 62 mA fuse opens within 5 s at 124 mA. At about 1 A its melting value (0.00019 A2s) gives well under 1 ms. The resistor then sees at most about 0.7 W and the clamp about 1 W.
+
+**Pin order at every connector:** STOP2_RET, STOP_NC, STOP2_NC, GND. The two shorts that hide a contact are then never between neighbours. In a round plug those pairs sit opposite each other.
+
+**Press test, before every session, motors off.** nerv enforces it and it can't be skipped. Pressed must read both contacts open, released both closed. If only one changes, nerv names it and refuses to arm.
+
+## Cable and support, from rose
+- **Anchor on the support's frame,** never on the strap or the robot, made for 350 N. The plug sits there, on a swivel, pointing down and out toward the person.
+- **Slack from wall to anchor:** 0.5 m longer than the strap, hung above the head. More if the support follows the robot less closely than 0.2 m.
+- **At most 3 N sideways on the robot,** cable weight and swing included. On one foot it tips at about 10 N.
+- **The frame must not tip at 71 N:** 23 to 43 kg of its own weight, depending on height and foot spread.
+
+## Bench tests before first use on a robot
+1. **Plug:** 10 pulls each from straight on, 30 degrees left and right, and with the cable on the floor. All must open at 45 to 71 N and the frame may not move. Repeat after many unpluggings.
+2. **48 V:** 50.4 and 60 V on each wire. Afterwards check the clamp and nerv's supplies.
+3. **48 V through a weak contact:** just below and just above what opens the fuse. Measure how hot the resistor and the clamp get.
+4. **Stop time** for each contact alone.
+5. **Contact resistance** of the real button at 5 V, 2 mA.
+6. **Sideways pull on the robot** from the hanging cable, at rest and swinging.
+
+## Needed before drawing
+**From nerv**
+- [x] In writing: no single fault of the 5 V supply can hold both latches armed, and a lost 5 V stops the robot
+- [ ] Commit with the 4-pin stop plug, its pin order, R90, R174, R188, the dividers, and no clamp of its own on the three lines
+- [ ] Maker's part number of the plug, and which wire thickness it takes
+
+**From rose**
+- [ ] Place for the protection board, 40 x 20 mm and at most 5 mm high, directly behind the cable's hole. The area fits in today's chest
+- [ ] Route and length of the lead to nerv
+- [ ] Strap length and anchor height, for the slack and the cable's total length
+
+**From Cam**
+- [ ] Which chest the mini gets
+- [ ] Approval to buy, once the plug's cable fit and the prices are known
+
+**Mine**
+- [ ] ODU: does the plug take a 4.8 mm cable, at what pulling angle does it open, price and minimum order
+- [ ] Pulse rating of the 43 and 16 ohm resistors, and the fuse against static
+- [ ] Clamp leakage over temperature
+- [ ] audit's check of the small voltage margins and of static on the clamps
