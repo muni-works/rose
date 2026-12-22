@@ -27,6 +27,8 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 | Over-voltage | `VSYS_OR` over 14.0 V in three readings within 0.4 s | **never by itself.** Everything unplugged for two minutes, and the board checked |
 | Empty pack | `VSYS_OR` below 7.15 V (`U23`) with no 48 V | the same, and `VSYS_OR` is above 10.3 V. The software then applies its own, higher limit |
 
+**Neck contact broken for an instant, without a pack** (coordinator, 2026-12-22): `U32` latches off while 48 V is still there. The chip drops RUN for 1 s, which resets `U32`, and starts again with all tests. **Three retries,** then off until 48 V or the pack really comes back. Ten minutes of running give the retries back. A real short ends in "off" after four tries at most. A heat, fan or sensor stop never uses this path. If the over-voltage latch `Q60`/`Q61` has tripped, a retry does nothing, because only unplugging clears it. Tested in `tools/latch_model.rs`, not on hardware.
+
 **No supply at all, for longer than the memory lasts:** with both 48 V and the pack gone, the latch forgets, after about 13 s at 85 °C and up to a minute or so when cool (calculated, not measured), and the head starts fresh when a supply returns. **This is also how a person clears it: unplug everything, wait two minutes, plug in again.** It clears the count of hardware cuts and report mode too. It can't start a hot head, because the temperature sensor is checked at every start. A gap of over 1 s that is too short for that counts as a normal return of the supply and clears nothing else.
 
 **After a heat stop** the pack stays off until its button is pressed (hart, rose#98). A charger never restarts it.

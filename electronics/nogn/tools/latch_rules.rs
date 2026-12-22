@@ -3,32 +3,38 @@
 
 pub const STEP: u32 = 50; // ms between calls of Chip::step
 pub const ABSENT: u32 = 1000; // a supply must be gone this long before its return counts
+/// Neck contact broke for an instant with no pack: U32 has latched off, 48 V is still there (coordinator, 2026-12-22). Off for DIP_WAIT, which also resets U32,
+/// then a normal start with all tests. DIPS tries, then off until a supply really returns. DIP_CLEAR of running gives the tries back.
+pub const DIP_WAIT: u32 = 1000;
+pub const DIP_START: u32 = 4000; // running this long with 48 V but no voltage behind the switch = it latched off again
+pub const DIP_CLEAR: u32 = 600_000;
+pub const DIPS: u8 = 3;
 pub const SETTLE: u32 = 300; // ignore "hot" and "fan stopped" this soon after the input supply came back
 
 #[derive(Clone, Copy, Default, Debug)]
 pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor, Over }
-const WHY: [Why; 10] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty, Why::Cut, Why::Memory, Why::Switch, Why::Sensor, Why::Over];
+pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor, Over, Dip }
+const WHY: [Why; 11] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty, Why::Cut, Why::Memory, Why::Switch, Why::Sensor, Why::Over, Why::Dip];
 
 /// `cuts` counts hardware cuts in a row: heat, fan, or the module's supply lost while RUN is on and a supply is there.
-pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool }
+pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, clean: u32 }
 
 const MARK: u32 = 0x4E47_0000;
 impl Chip {
-    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false } }
+    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, clean: 0 } }
 
     /// Two opposite copies for the memory that has to survive.
     pub fn save(&self) -> [u32; 2] {
-        let w = MARK | self.off as u32 | (self.ran as u32) << 1 | (self.armed as u32) << 2 | (self.cuts as u32) << 3 | (self.why as u32) << 5; [w, !w] }
+        let w = MARK | self.off as u32 | (self.ran as u32) << 1 | (self.armed as u32) << 2 | (self.cuts as u32) << 3 | (self.why as u32) << 5 | (self.dips as u32) << 9; [w, !w] }
 
     /// After any reset. `lost_power`: the reset cause is the chip's own supply (POR or BOR), so both supplies were gone until C890 was empty.
     /// Good memory is used. Bad memory after a power loss is a fresh start. Bad memory after anything else means latched off.
     pub fn boot(m: [u32; 2], lost_power: bool) -> Self {
         let mut c = Self::new(); let w = m[0];
-        if w == !m[1] && w & 0xFFFF_FE00 == MARK && w >> 3 & 3 < 3 && w >> 5 & 15 < 10 {
-            c.off = w & 1 != 0; c.ran = w & 2 != 0; c.armed = w & 4 != 0; c.cuts = (w >> 3 & 3) as u8; c.why = WHY[(w >> 5 & 15) as usize];
+        if w == !m[1] && w & 0xFFFF_F800 == MARK && w >> 3 & 3 < 3 && w >> 5 & 15 < 11 {
+            c.off = w & 1 != 0; c.ran = w & 2 != 0; c.armed = w & 4 != 0; c.cuts = (w >> 3 & 3) as u8; c.why = WHY[(w >> 5 & 15) as usize]; c.dips = (w >> 9 & 3) as u8;
             // reset while the head was running: the power went with it, so it counts as a hardware cut
             if !c.off && c.ran && !lost_power { c.stop(Why::Cut) }
         } else if !lost_power { c.off = true; c.why = Why::Memory }
@@ -40,7 +46,7 @@ impl Chip {
     fn stop(&mut self, w: Why) {
         if matches!(w, Why::Heat | Why::Fan | Why::Cut | Why::Switch | Why::Sensor) { self.cuts = (self.cuts + 1).min(2) }
         if w == Why::Request && self.cuts < 2 { self.cuts = 0 }
-        self.off = true; self.why = w; self.armed = false; }
+        self.off = true; self.why = w; self.armed = false; self.dip_t = 0; self.clean = 0; }
 
     /// Priority of causes: heat, sensor, empty, fan, request.
     pub fn cause(i: &In) -> Why {
@@ -57,11 +63,19 @@ impl Chip {
         // over-voltage on V12: no returning supply clears it, only both supplies gone until the memory is lost
         if i.over { self.stop(Why::Over) }
         if self.off && self.why == Why::Over { return (false, self.cuts >= 2) }
+        if back48 || backp { self.dips = 0 }
+        // a heat, fan or sensor cut that only looked like a lost contact gets no retry
+        if self.off && self.why == Why::Dip && (i.hot || i.sensor || i.fan_dead) { self.stop(Why::Cut) }
         if self.off {
+            if self.why == Why::Dip && i.v48 && self.dips < DIPS { self.dip_t += STEP; if self.dip_t >= DIP_WAIT { self.dips += 1; self.armed = true } }
             if back48 || backp { self.armed = true } // remembered until it is cool and charged enough
             if self.armed && !i.hot && !i.sensor && !i.low { self.off = false; self.armed = false; self.ran = false; self.why = Why::None }
         } else if self.ran {
             let mut c = if self.steady < SETTLE && (i.hot || i.fan_dead || i.sensor) { Why::None } else { Self::cause(&i) }; // no supply also reads as hot
+            let dead = i.v48 && !i.pack && !i.vsys && !i.good; // 48 V at the plug, nothing behind the switch
+            self.dip_t = if dead { self.dip_t + STEP } else { 0 }; self.clean = if i.good { (self.clean + STEP).min(DIP_CLEAR) } else { 0 };
+            if self.clean >= DIP_CLEAR { self.dips = 0 }
+            if c == Why::None && dead && (lost || self.dip_t >= DIP_START) { c = Why::Dip }
             if c == Why::None && lost && self.steady >= SETTLE { c = Why::Cut } // a separate cut or a supply fault acted
             if c != Why::None { self.stop(c) }
         }
