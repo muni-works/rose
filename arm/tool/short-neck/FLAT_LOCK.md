@@ -168,6 +168,14 @@ Not drawn.
 - The bus runs from nerv through the neck to nogn's board, both motors on branches as short as possible. Both terminations are there already, the wiring adds none. Measure on the real motor whether it has one inside.
 - **Until clutch and end stops for turning are fitted and tested, the turn motor stays unplugged whenever port 6 has power.** Best not to fit its cable at all.
 
+## Paused, 22 December 2026: open points with a recommendation
+Nothing here is decided. New work waits until Cam is back.
+- **Nothing that catches a finger nearer than 55 mm to the turning axis** (audit, until the motor's capacitor is measured, 45 before). Looked at in the drawing only: the turning foot is round, r 37.5, the end stops are inside, the latch's tab is level with the surface, and no cable comes out there. So nothing changes. **One spot for audit:** on the robot there's a slit of about 4.5 mm between foot and skin, a bit over 4. It stays the same while turning. Recommendation: skul or rose close it to 4 or less, if a hard fall allows it.
+- **Nod sensor (nogn):** 2 degrees at the stop can stay with +-0.35 mm off-centre. The non-magnetic sleeve has to be the axle's whole end, no steel beside it, no steel screws close by. For nogn's board the nod joint has to give two screw positions, measured from the axle's centre, and the free area around the chip. Recommendation: take all of it as it is.
+- **nerv's second cut-off for turning, 1.0 rad/s in two readings:** fine as an extra layer, too slow to protect a finger. nerv's simpler heat steps are enough too, but audit has to say how hot the neck's outside may get.
+- **Next, once it goes on:** nod joint with clutch, three balance springs, buffered stops for 80 Nm and the sensor. First check the 1.6 mm between turning clutch and nod motor with tolerances. Before that audit reads the common design (rose#221, 6b).
+- **For the bench list, not passed on yet:** loss inside the RS05 cold and warm, CAN H to CAN L without power, whether a new `limit_torque` acts while enabled in CSP, how fast the winding cools in the neck, real scatter of both clutches.
+
 ## Not solved
 - Whether switches, bolt with coil and the edge against pulling off fit, with real parts.
 - The maker's own rating for the bearing.
