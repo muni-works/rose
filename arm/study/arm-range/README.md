@@ -177,29 +177,52 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 ## Narrow shoulder: where the end stops go
 **Cam likes this direction (2026-12-22). A check with simple sums: nothing drawn, no tolerances.** Mini with the mix above, J1's face 78.5 mm from the middle, J1's face to J2's axis 63 to 71 mm instead of 89.
 
-**J1's stop: a flat ring, half in front of the motor's face.** The first idea, a coil 28 mm deep behind the face, hits the battery (rose). This one goes around the cable layer instead. **Corrected on 2026-12-22:** the first ring, 120 mm across, left no room for the plate's hub around the motor. This one does.
-- **Room it needs: about 130 mm across,** from **7 mm behind J1's face** to 13.5 mm in front of it, with the plate under the ring included. The bracket's disc goes on top, up to 16.5 mm. **Rose has cleared it** (2026-12-22, boxes only): the skin closes over 132 mm, and the battery is 11.6 mm away (hart wants 10). **That's the limit:** nothing bigger, and nothing lower than 7 mm behind the face.
-- **Two identical C-shaped rings side by side, cut from spring steel plate** ([why this one](#j1s-spring-bought-or-made)). Each 7 mm thick, 315° long, 6 mm wide in the middle and 4.5 at the ends, 52.2 mm mean radius, with a tab outward at each end. About 0.21 kg for both. Buying or making it ourselves is Cam's wish, so no wound wire.
-- **It catches the unbraked fall with 0.35 kg, with about 30 % more energy than needed.** Simulated with the ring's own torque curve, robot leaning up to 20°: 42 N·m at 21°, about 950 MPa, the arm feels up to 33, 39 in the stricter sum. It stores 11.2 J until metal at 26°, the worst fall brings about 8.5. In 1/4 inch plate it's 10.2 J and 1,000 MPa, just 20 % more.
-- **At 26° the two tabs meet across the gap. That's the metal stop,** and it's still there when a ring is broken.
-- **Two lugs on the chest and two on the bracket,** roughly 180° apart each, the chest's further out than the bracket's so they pass each other. Together the two distances have to be about 365°.
+**J1's stop: two C-shaped rings in front of the chest's plate, around the cable.** The coordinator has agreed to plate rings (2026-12-22). **The size is with rose, nothing is drawn.** Earlier versions, wound or beside the motor, were 126 to 130 mm across. Rose allows up to 5 mm more in front of the face, and that makes this one possible.
+
+| | proposal | same rings beside the motor |
+|---|---:|---:|
+| **across, with a 1 mm lip outside** | **107 mm** | 117 |
+| behind J1's face | **nothing** | 7 mm |
+| in front, to the outside of the disc | 22 | 16.5 |
+| chest's plate | flat | with a step |
+| stress in the rings, worst fall | 935 MPa | 860 |
+
+About 102 mm might work with lugs only half as tall. The rings' ends would then have to be pinned together. Not calculated. Smaller than that the cable is in the way: it needs 36 mm of radius.
+
+- **Two identical rings side by side, each 6.35 mm (1/4 inch) thick,** 315° long, 5.5 mm wide in the middle and 4.1 at the ends, 43.75 mm mean radius, a tab outward at each end. About 0.13 kg for both.
+- **A steel hub inside, 38.2 mm radius, limits the bending.** The ring has 2.8 mm of air to it and wraps around it as it closes. After that the load rises steeply, but the stress hardly does.
+- **Worst fall, 0.35 kg, no braking, robot leaning 20°:** 56 N·m at 21°, 935 MPa, the arm feels up to 38, 45 in the stricter sum. With the air 0.2 mm smaller or bigger it's 870 to 1,010 MPa and 63 to 50 N·m. At 24° it's practically solid.
+- **One ring broken:** the other one still catches the worst fall, 75 N·m at 23°, the arm feels about 53.
+- **Two lugs on the chest and two on the bracket,** roughly 180° apart each, the bracket's further in so they pass each other. Together the two distances have to be about 365°. About 1,000 N at one of them at a time.
+- **Metal stop, also with both rings gone:** a steel block sits loose in the rings' gap, on its own thin guide ring, and the lugs press it between them. **It isn't formed by the rings' tabs alone,** as I first had it, because then nothing would be left without them. With rings the metal meets at 26°, without them at about 35°.
+
+| both rings gone, metal on metal | stop has to hold | arm feels |
+|---|---:|---:|
+| worst fall, from nearly straight up, robot leaning 20° | **109 N·m**, 2.2 kN at the lug | 82, **more than the milled arm holds (73)** |
+| from at most +90°, as in the first tests | 80 | 49, more than the bent arm holds (31) |
+
+  The lug then gets about 140 MPa, so a hardened steel one holds it several times over. **The stop holds, but the arm can bend.** At 35° J1's cable has no length to spare, so check it afterwards.
 - **First tests: J1 no higher than +90°, robot leaning at most 20°, 0.35 kg** (coordinator, 2026-12-22), once the spring is fitted. Until then the [bench rule](../../build/MINI-BUILD.md) goes: ±60°, 1.5 rad/s, elbow strapped straight, softly padded block. A limp arm can swing back onto the stop even from +45°, so no limit keeps it off completely. J2's 60° limit doesn't help here at all. But from +90° the spring gets at most about 31 N·m, from +60° about 28, with 0.35 kg and up to 1.5 rad/s at the start (stop taken as an even spring, 36 N·m at 25°). The highest loads only come from poses near straight up.
-- **The chest's plate gets a step:** level with the output inside 42.5 mm radius, 7 mm lower under the ring, with a wall **3 mm** thick between motor and ring (coordinator and rose). By hand, 4 mm of 6061, held firmly 58 to 70 mm from the axis: the flat part sees 50 to 70 MPa at 105 N·m of tilting load. The wall sees 40 to 60 MPa at 50 N·m and 90 to 130 at 105. 6061 yields at about 240. With 2 mm it would have been up to 290. **Not included:** the screws, the cable's slot, the corner's notch and the chest behind it. **The plate will probably sit on four posts, not on a full rim** (rose, 2026-12-22), so these figures are too low for it. Rose calculates it with the real frame. **The mounting holes stay open until then.** Between 42.5 and about 65 mm from the axis the ring lies on the plate, so screw heads there have to be flush.
-- **On rose's four posts** (first layout, boxes, no tolerances, 2026-12-22): the plate under the ring lies **3 to 7 mm behind J1's face**, 4 mm thick. It then clears the left and back posts by about 4 mm and the right front one by about 1. Since the plate tilts 10° and the posts don't, the wedges get about 20 mm thick 40 mm above the axis and 6 mm 40 mm below it, 17 and 3 at the right front post.
+- **The chest's plate stays flat,** 4 mm, level with the output, and nothing of it reaches behind the face. Its strength on four posts is rose's to calculate, with 50 and 105 N·m of tilting and 1,000 N at each lug, one after the other, and 2.2 kN once for the bare metal stop.
+- **On rose's four posts** (boxes, no tolerances): a flat plate leaves about 11 mm to the left and back posts and 8 to the right front one, so no corner has to go. The wedges get thicker for it: about 26 and 13 mm at screws 40 mm above and below the axis, 23 and 10 at the right front post. The screws lie outside the ring, so their heads needn't be flush.
 - **J1's motor uses only one of its two plugs, pointing back and about 20° down** (proposal). Straight up it hits the neck plate, straight down the brake board. The cable to the arm then branches off before the motor. **nerv agrees** (2026-12-22, by hand): branch under 100 mm, CAN wires twisted up to the split, same wire size in the branch, crimped and not soldered, held on both sides where nothing moves. The end resistor stays at the last motor.
-- **One of the ring's two lugs on the chest goes to the upper back,** 45°, about 10 mm from a post's screw. The other one lands roughly opposite, low in front, unless the bracket's lugs are spaced to move it. Not laid out.
-- **The lugs** get about 800 N, about 60 MPa at 8 × 12 mm. No problem.
+- **One of the ring's two lugs on the chest goes to the upper back,** 45°, about 10 mm from a post's screw. The other one goes low in front, exactly opposite (rose). The cable's split sits behind the back post, fixed to it.
 - The bracket's disc has to vanish under the chest's skin (Cam: no disc at the shoulder). Rose has room for it: the chest is about 150 mm deep at the shoulders, which leaves about 8 mm in front and behind for rounding. The look isn't decided. Range as planned, −75 to +180°.
 - **Straight springs only in front of and behind the motor don't work for full range.** They take up so much of the circle that about 30° or more are lost.
 
 **Against a published spring guide** ([Handbook chapter at Victory Spring](https://victoryspring.ca/wp-content/uploads/2021/01/comprehensive-spring-design.pdf)), no maker asked:
 
-| | guide | J1's rings | J2's ring |
+| | limit | J1's rings | J2's ring |
 |---|---|---|---|
-| bending stress | 75 % of the tensile strength | 950 in the worst fall, about 1,170 at the metal stop | 965 |
+| bending stress | 75 % of the tensile strength, so about 1,010 MPa | 935, up to 1,010 with tolerances | 965 |
 | direction | a wound spring has to close under load | closes, and isn't wound | opens, **so don't wind it** |
 
-**Steel for both:** 51CrV4, about the same as 6150, hardened in oil and tempered to about 47 to 49 HRC. By [ArcelorMittal's sheet](https://barsandrods.arcelormittal.com/repository2/Barsandrods/2016_51CrV4_Leaf_Spring_Ostrava.pdf) it has at least 1,350 MPa when tempered at 450 °C, so 75 % is about 1,010. [Lucefin's table](https://lucefin.com/oaleekso/files_mf/152933451851CrV4.pdf) gives 48 HRC at 400 °C, which I take as roughly 1,550 to 1,600. The metal stop's 1,170 needs that harder state. Both sheets read only through a search, so check them before ordering.
+**Steel for both: 51CrV4 (about the same as 6150), 850 °C in oil, tempered at 450 °C.** [ArcelorMittal's sheet](https://barsandrods.arcelormittal.com/repository2/Barsandrods/2016_51CrV4_Leaf_Spring_Ostrava.pdf), read on 2026-12-22, gives for that:
+- tensile strength 1,350 to 1,650 MPa, yield at least 1,200. **So J1's rings have a factor of at least 1.28 against bending for good and 1.44 against breaking in the worst fall,** 1.19 and 1.34 with the worst tolerance.
+- Impact energy only 8 J at least. It's a brittle state, so round every edge, and no harder than needed. **47 to 49 HRC, as I wrote first, isn't necessary any more.**
+- It can lose about 0.15 mm of hard surface when hardened, so cut slightly oversize and grind, or harden under protective gas.
+- **At the tabs' corners** the ring gets about 160 MPa, roughly 300 with a 2 mm radius, and about 640 when the bare metal stop is hit. By hand.
+- **Fatigue: no figure found for this state.** The stop is rarely hit, so the bench test has to show it, and the rings get replaced after a set number of hard hits.
 
 **J2's stop: a C-shaped ring around the cable, on one side of the shoulder.** Laid out in sums, not drawn. It replaces the springs below the motors, which were never shown to fit.
 - **It lies between part 2's cheek and part 3's side plate,** 30.7 to 39.3 mm from J2's axis, opening to about 41. The cable's spiral sits inside it. Each of the two parts has one lug, half as tall as the ring, so the lugs pass each other inside the ring's gap.
@@ -224,7 +247,7 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 | limp arm, no braking, worst pose | J1's stop | J2's stop |
 |---|---:|---:|
 | empty | 13 N·m | 41 N·m, about 5 J |
-| **0.35 kg** | **up to 33, 39 in the stricter sum (42 in the spring), about 8 J** | **58 to 69, up to 105 in the stricter sum, about 9 J** |
+| **0.35 kg** | **up to 38, 45 in the stricter sum (56 in the spring), about 8 J** | **58 to 69, up to 105 in the stricter sum, about 9 J** |
 | 0.35 kg, from at most 60° outward | | 25, about 2.5 J |
 | 0.35 kg, a quarter of the calculated braking | | 34, up to 50 |
 
@@ -280,14 +303,14 @@ What padding has to be squeezed to bring that down to a given force, if it pushe
 | J2's motor, radius | 39.3 |
 | **sum, no tolerance at all** | **63.3** |
 
-**So 71 is the better figure.** The 8 mm go into tolerances, a stiffer bracket and the cable.
+**So 71 is the better figure.** The 8 mm go into tolerances, a stiffer bracket and the cable. **With J1's rings in front of the plate about 5.5 mm of them are used up,** so only 2 are left. The gap between the arm's knob and the chest's skin shrinks by the same 5.5, from about 19.5 to 14 with the arm parallel to the chest.
 
 ### J1's spring, bought or made
-**My pick: the two plate rings.** Cam (2026-12-22): "we can buy or make them ourselves." So wound flat wire is out. What any solution has to do: about 8.5 J in the worst fall, 10 with the reserve, within 25° of travel, about 830 N at 53 mm radius, in a channel between 42.5 and 65 mm and about 16 mm high.
+**My pick: the two plate rings.** Cam (2026-12-22): "we can buy or make them ourselves." So wound flat wire is out. What any solution has to do: about 8.5 J in the worst fall, 10 with the reserve, within 25° of travel, about 830 N at 53 mm radius. The other solutions are sized for the earlier, larger channel, 42.5 to 65 mm radius and 16 mm high. In the smaller one now proposed they'd fit worse.
 
 | | energy, 20 % to spare | travel | fits 130 mm | when it breaks | temperature | life | price per shoulder, guessed |
 |---|---|---|---|---|---|---|---|
-| **two rings from plate, hardened** | **yes, 11.2 J** | 21° of 26 | **yes, 14 mm high** | the other one still works, metal stop at the same angle | no effect that matters here | stress in range for a stop that is rarely hit, to be tested | $100 to 250 for the first pair |
+| **two rings from plate, hardened** | **yes,** 8.5 J at 21°, over 20 J at the end | 21° of 26 | **yes, even 107** | the other one still catches it, metal stop besides | no effect that matters here | stress in range for a stop that is rarely hit, to be tested | $100 to 250 for the first pair |
 | disc springs from stock, 90 pieces 14 × 7.2 × 0.8 in a row | only pressed almost flat: 8 J at 22°, more after that | 22 to 29° | yes, as 5 packs with guide pins and wedge pieces | one disc cracks, the rest carry on | no effect | good, but the packs sit slightly crooked in the bend | $50 to 100 |
 | urethane blocks from sheet, 90 A, 16.5 × 12.7, 60 mm in all | yes at room temperature, just when warm | 13 to 23° | yes | the piece stays in the channel, metal stop needed | **the weak point:** softer when warm, stiffer in the cold | unknown, ages with heat and damp | $20 to 50 |
 | die springs from stock, 12.5 mm | no: 300 N each, 830 needed | | one row only | | | | |
@@ -296,19 +319,26 @@ What padding has to be squeezed to bring that down to a given force, if it pushe
 | torsion springs from stock | none found in 100 mm with 8 to 9 mm wire, not every catalogue searched | | | | | | |
 
 - **Why the rings:** two parts instead of about 100, the same process as J2's ring, no trouble with heat, and one can break without losing the stop.
-- **Urethane would be the quickest to make.** But it gets 1.25 to 2.5 times stiffer in a fast hit, and at 93 °C it has only about half its strength. Beside the motors the chest can get warm. The arm would feel up to about 64 N·m instead of 33, and the bent arm yields at 31, the milled one at 73.
+- **Urethane would be the quickest to make.** But it gets 1.25 to 2.5 times stiffer in a fast hit, and at 93 °C it has only about half its strength. Beside the motors the chest can get warm. The arm would feel up to about 64 N·m instead of 38, and the bent arm yields at 31, the milled one at 73.
 - **Second choice: the disc springs,** if the rings can't be hardened flat.
 - Sources: [disc springs](https://www.spirol.com/assets/files/SPIROL-Disc-Springs-us.pdf), [die springs](https://shop.hpceurope.com/pdf/gb/R205.pdf), [urethane](https://gallaghercorp.com/wp-content/uploads/2017/06/Gallagher-knowledge-center-6-6-17.pdf), rubber: [Halder](https://halder.com/PM/Standard-Parts/Machine-Elements/Damping-Elements/Rubber-Metal-Buffers-cylindrical) and [Emile Maurin](https://www.directindustry.com/prod/emile-maurin-elements-standard-mecaniques/product-39388-2859290.html), wire rope: [RS](https://docs.rs-online.com/1c7f/A700000014727688.pdf).
 
 **How to make a ring:** cut the soft plate by waterjet or laser with a little extra on the edges, remove the laser's hard edge, round all edges, harden and temper clamped flat, then check hardness and flatness. No plating.
 
-**Bench test before it goes on a robot,** arm and motor not needed. Channel, rings, lugs and disc on a plate in a vice, a 0.5 m lever on the disc, 2.5 m keep-clear and a guard:
-1. **Slowly:** hang on weights in steps up to 8.5 kg at 0.5 m (42 N·m). Compare the angle with the calculated one, about 21°. After 20 times it has to come back to within 0.5°.
-2. **Drop:** 2 kg at the lever's end, falling about 0.4 m until it stops, so about 8.5 J with the lever's own weight counted in. 20 times, then look for cracks.
-3. **With reserve:** about 10 J, 3 times.
-4. **Broken ring:** saw one through, repeat the 8.5 J once. It may touch metal, but nothing may fly out and the stop has to hold.
+**Bench test before it goes on a robot,** arm and motor not needed. Hub, rings, lugs, block and disc on a plate in a vice, a 0.5 m lever on the disc.
 
-Not calculated: the tabs' corners, the lugs' fixing, rubbing in the channel, how far the rings warp when hardened.
+**Safety (coordinator, 2026-12-22): a hardened ring can shatter.** Eye protection for everyone in the room. The stop sits in a closed box. Nobody stands in the plane the lever swings in, and nobody within 2.5 m. Weights are let go with a string from there. Look for cracks after every series.
+1. **Slowly:** hang on weights in steps up to 11 kg at 0.5 m (about 55 N·m). Compare the angle with the calculated one, about 21°. After 20 times it has to come back to within 0.5°.
+2. **Drop:** 2 kg at the lever's end, falling about 0.4 m until it stops, about 8.5 J with the lever counted in. 20 times.
+3. **With reserve:** about 10 J, 3 times.
+4. **One ring broken:** take the ring out, saw it through unloaded, put it back. Turn the disc by hand through the whole range, both ways: **the pieces must stay in the channel and must not jam it.** Then one drop with 8.5 J, and turn it through again.
+5. **Both rings out:** first slowly to 110 N·m at the block, then one drop with 8.5 J. The block and the lugs have to hold.
+
+**Whether broken pieces can jam isn't settled on paper:** hub, disc, plate and the outer lip keep them in, but two pieces lying over each other are thicker than the gap beside the lugs. If step 4 jams, the shape changes.
+
+**Price of the test pieces: no real one yet.** The table has guesses only. Nothing gets ordered before Cam has seen one, and no file goes to a shop before that exact file was measured.
+
+Not calculated: the lugs' fixing, rubbing on the hub (it makes the stop stiffer), how far the rings warp when hardened.
 
 ### J2 to 184°: two ways
 **Decided (coordinator, 2026-12-22): B, for later. The long cable goes in from the start.** A plain far stop, a software limit that knows both joints, and padding on the chest.** Beyond −135° the arm can hit the chest when J1 points up or back. Something has to prevent that, or make it harmless.
