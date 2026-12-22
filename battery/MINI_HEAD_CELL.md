@@ -60,6 +60,7 @@ Needs: 3 cells of each type, an electronic load with separate sense wires, a vol
 4. Load with 4.0 A. Write down the voltage after 1 s (**V1**), after 30 s (**V30**) and after 5 min (**V300**), and the temperature.
 5. Switch the load off. After 30 min write down the voltage (**Vr**).
 6. Repeat with 80 % and 20 % left, and once at 25 °C with half left.
+7. Highest load: at 25 °C with half left, load with 4.5 A (47 W on the whole pack, skul's worst case) for 30 min. Write down the voltage at the start and every 5 min, and the temperature. Use 4.5 A instead of 4 A in the formulas.
 
 | Result | Formula | Used for |
 |---|---|---|

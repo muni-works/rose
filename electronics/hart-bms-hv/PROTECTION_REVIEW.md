@@ -103,7 +103,7 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 
 | candidate | for | against |
 |---|---|---|
-| **Molex Ultra-Fit, 6 contacts in two rows, gold** (2 VBAT, 2 GND, 1 charge, 1 data). Cable plug 216945-3006 | latched and keyed; made cable to cable; 12 to 14 A at most per contact; 200 matings for gold terminals (25 for tin). 3.50 mm pitch: PC plugs are 4.20 mm, nogn's 48 V plug 3.00 mm | **still to read:** its figure for 6 loaded contacts, its size (skul has 45 mm long with the wires' bend, 12 mm thick, 18 mm wide), and gold pins for the cable plug |
+| **Molex Ultra-Fit, 6 contacts in two rows, gold** (2 VBAT, 2 GND, 1 charge, 1 data). Cable plug 216945-3006 | latched and keyed; made cable to cable; 12 to 14 A at most per contact; 200 matings for gold terminals (25 for tin). 3.50 mm pitch: PC plugs are 4.20 mm, nogn's 48 V plug 3.00 mm | **still to read:** its figure for 6 loaded contacts, its size (skul has 45 mm long with the wires' bend, 12 mm thick, 16 mm wide), and gold pins for the cable plug |
 | Molex Mini-Fit, 6 contacts (same split) | latched; 8 A brass or 7 A bronze per contact with 4 to 6 loaded on 18 AWG (PS-5556-001); 100 matings with gold high-current terminals | **a PC graphics-card plug is the same family with 6 contacts** |
 | Amass MR30, 3 contacts | 15 A each, 100 matings, V-0 (Amass sheet) | no contact for the data line; no latch |
 | Molex Micro-Fit | small | 30 matings, tin or gold (PS-43650); nogn's 48 V plug is the same family |
