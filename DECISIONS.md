@@ -124,7 +124,7 @@ On paper, nothing drawn for making. Details in `body/chest-plan/NARROW.md` in [#
 | 2026-12-22 | **Power module's tray lies flat behind the neck, its board's tray stands in front of the neck on the left, the panel stands upright on the upper back, left** | rose, with kore and brake | the only arrangement found where all three fit |
 | 2026-12-22 | **nerv: 90 x 110 mm at the front** | rose, with nerv | fits, 19 mm to the left post |
 | 2026-12-22 | **The neck plate comes off upward with the head off** | rose, with gryp | the neck's catch only comes out with it |
-| 2026-12-22 | **OPEN until Cam picks the neck: neck plate and skin near it.** With skul's 2a: the neck stands on the skin, not sunk in, the plate's top is 19.5 mm below the skin's top, hole 80 in the plate and 84 in the skin, foot 75 across | rose, with gryp | fits on paper; the plate at its old height stuck out of the skin at the sides |
+| 2026-12-22 | **OPEN, working basis: neck plate and skin near it.** With skul's slim neck, Cam's best so far but not final: the neck stands on the skin, not sunk in, the plate's top is 19.5 mm below the skin's top, hole 80 in the plate and 84 in the skin, foot 75 across | rose, with gryp | fits on paper; the plate at its old height stuck out of the skin at the sides |
 | 2026-12-22 | **OPEN: narrow shoulders** | Cam | picture shown, no answer yet |
 
 ## Looks
