@@ -131,6 +131,14 @@ Pin prices are undated distributor listings.
 - **What the move costs:** the T1 choke `L851` now sits on the front, about 6 mm above the pins, and the T1 pair isn't routed. A camera power resistor, a camera capacitor and a USB-C capacitor moved 7 to 14 mm. The gap to `U851` is 0.1 mm between courtyards.
 - **Not hot-pluggable: don't connect or disconnect `J800` with 48 V on.**
 
+### If a chuk pin can only carry 2 A
+
+From gryp, worked out from the drawing, not modelled:
+
+- **2 pins per net is today's layout.** Each carries 1.5 A at 3 A. **If one contact opens, the other carries 3 A, over the 2 A limit.**
+- **3 pins per net doesn't fit as drawn.** The third GND pin fits. The third 48 V pin hits a tab on rose's flange, or its pad covers the CAN pins. rose is redesigning that flange, so moving the tab could make room.
+- **So 2 A per pin isn't a drop-in fallback.** If the 0853 pin fails its bench test, gryp would look for another pin first. gryp counts on 4.8 A per pin, worn and enclosed.
+
 ### Raising the head's limit to 3 A
 
 - `R807` goes from 12 kΩ to 6 kΩ: 2.75 A minimum, 3 A typical, 3.28 A maximum **[C]**.
