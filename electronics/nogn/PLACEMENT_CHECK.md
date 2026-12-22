@@ -119,7 +119,11 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
 
 - **In the way today:** `J31` with the SSD (4.2 mm, y 0.5 to 18 at the socket), `SW1`, `J35`, `J811`, and `J800`, which leaves the board anyway. `U8` and four 0402 parts are flat enough.
 - **The SSD can't just move down:** socket and card are about 39 mm long, the fins leave 31. **Turned by 90° it just fits by its outline,** about x 9.5 to 48.5, y 15 to 41, beside the USB-C socket `J11`. The Wi-Fi card then moves 1 to 2 mm towards x 85, and the fan plug `J30` has to go elsewhere. Not placed or routed yet. **Better, if the coordinator agrees to skul's steel strip: gaps in the fins at x 7 to 34, and the SSD stays upright.** It then has to move about 2.5 mm inwards, see the heights below. The card needs 0.5 mm of air at worst, room to put it in, and its screw (coordinator). skul's posts win if there's a conflict.
-- **Highest part on the back, x 0 to 70 (skul, tolerance taken off):** y 0 to 1: 3.0 mm, 1 to 2: 3.7, 2 to 3: 4.4, 3 to 18: 5.0. The same from the other edge.
+- **Highest part on the back, x 0 to 70** (skul, 2026-12-22, second table: 0.5 mm stay free in the worst case, tolerance taken off, solder pins and screw included): **y 0 to 1: 2.5 mm, 1 to 2: 3.1, 2 to 3: 3.9, 3 to 18: 4.8.** The same from the other edge. Where the fins stand, 1.5 mm.
+- **Gap in both fins at x 7 to 34:** skul has calculated that it works with the steel strip. The coordinator hasn't decided yet. Its upper end could move out by another 1 to 2 mm, skul would recalculate that.
+- **SSD upright in that gap, checked so far:** socket 4.2 mm (TE's page, nominal) from y 3.5 on, against 4.8. **Open until TE's drawing is there:** the socket's tolerance, the card with its chips, the screw head and the hole. The screw may move by 1 mm in y.
+- **The SSD can only be changed with the board out of the frame** (skul): behind the board there's no height to tilt the card in. I'd accept that, for the coordinator to confirm.
+- USB-C and microphone switch: with the coordinator. The space stays reserved.
 - `J12` is gone, see `MODULE_FIT.md`. The pack leads leave over x 85, at y 6 to 28.
 
 **Plug openings (audit, 2026-12-22, read at `19d277eb`). To fix in the new placement, the audit looks again afterwards:**
