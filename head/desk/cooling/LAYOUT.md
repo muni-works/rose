@@ -441,3 +441,11 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 - **Can gas get to the hole in the base with a tight tunnel and open flaps? Not ruled out.** The flaps open 64 to 76 mm away and hot gas rises, but the fan draws its air in through the base, right past the hole and the motor. Gas that sinks along the skin or is blown down can be drawn in. With the fan stopped it's less likely, not impossible.
 - To do: fan off as soon as a cell vents (needs a signal, open with hart and nogn), run H of the air path test.
 - **The head's own 48 V wires:** firm hold at the base. If a seat wire runs beside them, it has to part at least 12 mm of travel earlier (3 m/s, tolerances included). To draw after Cam's pick.
+
+**22 Dec, Cam: whale, owl and hare are closed. New direction: a human skull, futuristic, not scary.** Values for the new shape:
+- Height about 150 mm chin to crown, 140 to 170 is fine (rose). Raised arm needs its 60 mm beside the head. Total height, weight and balance go to rose with each concept, changes at the base hole, wire side or balance to gryp early.
+- **Air inlet so that it can't reach the air of the gas flaps, and further from the neck coil** (hart, gryp). A cell that leaks cold vapour gives no alarm, so this has to work by position alone. The fan stop comes on top.
+- hart: a small gas sensor with two thin wires at each end of the cells, a contact on each flap. Gas 0.5 to 1.5 l per cell, burns from about 4.5 %.
+- **Cameras, agreed with nogn:** IMX219 head on the 200 mm cable (Arducam B0439), test on the dev kit first. Better a wide-angle head that replaces the Pi V2 one, size still to find. Small camera boards (2 of 25 x 24) lie beside the head board on a plastic holder. No common trigger for now. FRAMOS with lens is 33.6 deep (nogn), not about 22 as estimated above.
+- **48 V from the neck twice, wires apart up to one plug** (nogn, J800 has two contacts each). A broken half is measured and stops the next start: planned.
+- **Off slot:** three wires, a light at the button, no light guide. Text: "Hold until the light goes out."
