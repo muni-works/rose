@@ -380,6 +380,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 - Sheet 1 mm below the board: **2.2 % less to 1.5 % more inductance.** 3 mm: 1.6 % less to 1.2 % more. 10 mm: about 1 % either way. The 3 % kept for metal still cover it, so the 203 nH stay.
 - Stray field at the shunt, 15 mm away: at most 1.5 times as strong as without metal, about 3 mV per coil. It trips at 79.
 - Stray field at 50 mm: at most about 5 times, roughly 0.05 mT at 25 A, as much as the earth's. The 50 mm to every encoder stay, and more is better.
+- **kore's power module in an aluminium tray over the rear edge (rose, 2026-12-22, x -42 to -25, y -33 to 28):** fine for the coils if it sits 2.5 mm above the board's 8 mm, like the neck plate above, about 1 % less. Not 2.5 mm above the bare board. *Open: which of the two rose means, a fixed insulating sheet under it (56 V, 94 V in a fault), sagging and tolerances, how warm it gets, the module's own coils.*
 - Assumed: endless flat plates, nothing closer than 1 mm to the board. A steel screw, clip or edge right beside a coil isn't covered: keep those 10 mm away (a guess).
 
 **Self-test, step 6, after it (audit):** U20 pulls `CUT_T` low for about 1 us, makes it an input without pull resistors and reads it within a few microseconds. High means D4 is shorted: no arming. Read time to be confirmed on the bench, hot too.
