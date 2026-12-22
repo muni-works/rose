@@ -463,6 +463,8 @@ Every limit made for the old cells, from the library on main. **All new values a
                     | **6. motor pushing** | clutch at its highest, then stuck, up to the limits in force by then | 20 N at the cover; blow and pressing under 40 N everywhere else |
 
                     - **Needs:** a force sensor that shows a peak of a few milliseconds for steps 3 and 6. A kitchen scale does for step 1 only. Dummy head, tips and tilting stand can be printed or made of wood.
+                    - **Sample for step 1 (skul's judgement, nothing compared):** silicone sheet about 0.5 mm, around Shore A 30, six folds about 6 mm deep. **As a ring for the push-back,** a strip gives way to the side and looks too soft; a strip is enough for the thickness of the folds. Also pull a hair and a fingertip across the folds: thin silicone grips skin and hair, and tears once it has a nick. Second choice: a thin, stretchy, coated fabric.
+                    - Glued folds come out thicker and stiffer than moulded ones. A pass is a good sign, a narrow fail doesn't rule out the moulded part. The final material has to be flame-retardant, and then steps 1 to 4 are done with that one.
                     - Written down each time: weight and balance point of the head, material and its batch, temperature, highest value.
                     - A new material, a heavier head, another neck or more lean: steps 1 to 4 again.
                   - **PARKED here (Coordinator, 2026-12-22).** The next facts are measurements: this test's step 1, weighed head parts, and the braking test on Cam's motor. No more sums until one of them is in.
