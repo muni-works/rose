@@ -11,5 +11,7 @@
 > | `carrier.kicad_pcb` | 62 | 0 | 0 |
 >
 > The brain shorts include VDD_VDENC_S0 to GND at C192 and GND to VCCA_3V3_S0 at C269. The module shorts include NLDO_EN to GND near (16.0, 51.5).
+>
+> **The 12 V input clamp is in backwards.** `D1` (SMBJ15A) on `brain` and `carrier` has pad 1, the cathode, on `GND` and pad 2 on `12V`. It would conduct as soon as 12 V is connected and hold the supply at about 0.6 V. `gen_brain.py` writes it that way. Fix in any copy: pad 1 to `12V`, pad 2 to `GND`. KiCad's checks can't see it, because `Device:D_TVS` is a two-way symbol.
 
 The design is described in [`DESIGN.md`](DESIGN.md).

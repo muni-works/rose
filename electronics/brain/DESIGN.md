@@ -11,6 +11,8 @@
 > | `carrier.kicad_pcb` | 62 | 0 | 0 |
 >
 > The brain shorts include VDD_VDENC_S0 to GND at C192 and GND to VCCA_3V3_S0 at C269. The module shorts include NLDO_EN to GND near (16.0, 51.5).
+>
+> **The 12 V input clamp is in backwards.** `D1` (SMBJ15A) on `brain` and `carrier` has pad 1, the cathode, on `GND` and pad 2 on `12V`. It would conduct as soon as 12 V is connected and hold the supply at about 0.6 V. `gen_brain.py` writes it that way. Fix in any copy: pad 1 to `12V`, pad 2 to `GND`. KiCad's checks can't see it, because `Device:D_TVS` is a two-way symbol.
 
 > **Updated 2026-12-22: one [nerv](../nerv/SPEC.md) per robot.** This plan had five limb controllers and a power spine.
 > One nerv replaces all six: four actuator ports (`J11`-`J14`: two arms, two legs), a neck port (`J15`), and power entry
@@ -115,6 +117,8 @@ name in a datasheet table or a KiCad symbol; nothing is typed per pin.
 **References** (`reference/`): Radxa ROCK 5C v1.1 schematic, RK806-1, RK860, Rayson LPDDR4X
 (JEDEC 200-ball map), Zetta eMMC. The ball list also draws on the RK3588S datasheet Rev 1.6,
 which is not kept in this repository.
+
+**Copying the power tree?** Don't copy the 12 V input clamp `D1` as drawn: it is backwards (see the notice at the top).
 
 | block | choice | why |
 |---|---|---|
