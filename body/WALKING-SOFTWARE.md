@@ -99,7 +99,7 @@ nerv starts the stored squat when the control loop is silent for 50 ms with moto
   | Arm and neck motors | 200 ms | hold them if possible, end the walk in order |
 
   - Standing gets no looser limit, because the robot also falls over standing. Only after "sit finished", with the leg motors off, none of these matter for the balance.
-  - **Checked for rising and standing only:** with the tilt reading 20 to 80 ms old, 6 of 6 simulated rises stood; at 100 ms one kept swaying. Currents rose by up to half at 40 ms. So 20 ms has room there. For walking nothing is shown.
+  - **Checked for rising and standing only:** with the tilt reading 20 to 80 ms old, 6 of 6 simulated rises stood; at 100 ms one kept swaying. The highest leg current rose by up to about a third at 40 ms. Only the tilt reading was delayed, not the motors' own. So 20 ms has room there. For walking nothing is shown.
   - **"End the walk in order" while rising:** finish the rise, stand, then sit. While sitting down: finish the sit. Neither is simulated as a fault yet.
   - **The loop itself sends "squatting",** so a sit is still announced when the supervisor is dead.
 - **The squat only works with both feet side by side, and isn't ready to rely on.** In mid-step it topples, with or without the delay. See [`sit/SIT.md`](sit/SIT.md).
