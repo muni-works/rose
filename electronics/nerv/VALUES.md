@@ -156,7 +156,7 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
       | `Q2` + `Q3` | 0.17 | 0.69 | 1.12 | leave: other types change the short-circuit result |
       | two shunts | 0.24 | 0.98 | 1.58 | leave: half the value doubles the comparator's error in amps |
       | choke | 0.19 | 0.77 | 1.25 | place it away from `Q2`/`Q3` |
-      | `F1` today | 0.19 | 0.77 | 1.25 | the new fuse: 0.70 to 0.78 W at 28 A |
+      | `F1` today | 0.19 | 0.77 | 1.25 | the new fuse (Bel): about 0.55 W at 28 A |
       | **together** | **1.1** | **4.5** | **7.3** | **with both changes 5.7 to 5.9 W at 28 A, 0.9 at 11 A** |
 
       **At 11 A these parts make only about 1.1 of the board's 5 W.** The other 4 W come from the supplies, the logic, the ports and copper; they aren't listed part by part yet. So better breaker parts help at high current and hardly at all when walking. **Walking needs a way out for the heat.**
@@ -166,12 +166,37 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
       - **With it: about 55 to 65 °C, so not shown.** Only a heated box on the bench decides it, before the breaker is chosen.
     - **One or both blowers dead:** kore's and rose's sit starts within a minute, both dead within about 15 s. The air is then at about 70 °C (rose's judgement). In a minute the board gains at most about 10 K, so with the pad the sit comes first. **Without the pad it doesn't: 85 °C is reached before.** Walking on at 95 °C air isn't allowed.
     - **Limits for long current, *proposed*, firmware:** 20 A rms over 60 s, 15 A rms over 10 min, next to hart's. hart's own 25 A rms over 60 s would add about 30 K round the breaker.
-    - **`F1`: Eaton 2822HC, 50 or 60 A, breaks 1,000 A at 72 and 80 V DC** (Eaton ELX1147, read only as an extract on a parts site, original still missing). 7.7 x 6.0 x 4.3 mm. **For one pro pack only:** hart calculates 320 to 610 A. The 1,200 to 1,450 A in the model came from 30 mohm for pack and lead; with the pack's real 83 mohm it's **577 A (simulated), with 7 mohm of lead 536 A.** Not enough for `max`. Open: hart's lowest cell resistance, melting curve against 55 A for 1 s, heat.
-    - **Brief break at the pack's plug: must not stop the robot** (coordinator). Simulated with 90 mohm, 50.4 V: 20 us at 28 A gives 96 A at most, fine. **100 us at 28 A without motor capacitors: 206 A. 300 us at 28 A with 300 uF: 284 A. Both trip.** With 1000 uF 81 A. A longer break empties the bus in any case. No electrical fix without raising the trip limit. So it takes a plug that can't open: a latch, and a shake test under current. With hart.
+    - **`F1`: Bel 0ACH-9600, 60 A, breaks 1,000 A at 72 and 80 V DC** (Bel's sheet, April 2023; 80 V only by Bel's own test). 12.3 x 4.5 x 4.5 mm, 0.60 mohm cold, so about 0.55 W at 28 A. Melts at about 900 A2s (typical, measured at 600 A), far below hart's planned main fuse (24,000 A2s), so this one goes first; its full clearing value isn't given. Holds 60 A for 4 hours at 25 °C, opens within 10 s at 210 A. Eaton's 2822HC is out for now: its sheet can't be opened.
+      - **Condition: Bel tested with a time constant of at most 50 us.** So lead and plug together at most 2.5 uH with 60 mohm or more. Hold plus and minus close together.
+      - **Current: 775 A planned, 840 A at most,** with hart's rule of no pack under 60 mohm, one pack only (agreed by the coordinator). The 1,200 to 1,450 A in the model came from 30 mohm; with 83 mohm it's 577 A (simulated).
+    - **Brief break at the pack's plug: must not stop the robot** (coordinator). hart's pack can trip from 130 A when a surge lasts 0.1 ms, so that is the limit, not nerv's 131 to 163. **Highest shunt current, simulated** (50.4 V, 70 mohm, 1 uH, single break):
+
+      | Motor capacitors | Load | 10 us | 20 | 40 | 80 | 160 | 320 us |
+      |---|---|---|---|---|---|---|---|
+      | none | 28 A | 61 | 93 | 168 | 215 | 214 | 213 |
+      | none | 55 A | 195 | 231 | 253 | 259 | 257 | 257 |
+      | 300 uF | 28 A | 32 | 34 | 43 | 66 | 123 | 310 |
+      | 300 uF | 55 A | 65 | 72 | 92 | 152 | 347 | 437 |
+      | 1000 uF | 28 A | 24 | 25 | 27 | 33 | 50 | 91 |
+      | 1000 uF | 55 A | 48 | 50 | 55 | 67 | 107 | 219 |
+
+      More capacitance on the bus makes the surge **smaller**, because the voltage falls less. *Proposed:* **no break longer than 10 us at the plug, latch and screws, tested under current; at least 300 uF on the bus in every state in which the robot stands,** measured on the real motors, otherwise added on nerv. That leaves a factor of about 4 in time. Several breaks right after each other count together. More capacitance also loads precharge and the port transistors in a limb short: not checked.
     - **Hidden double faults, what the start test finds:**
       - **Shorted strike diode: yes, on paper.** After the gates go off and the bus falls, the strike transistor's drain keeps its voltage for a moment if both diodes are good, and falls with the gate if one is shorted. Needs one more measuring line per copy.
       - **Dead hold: yes,** by the start test per copy.
       - **Shorted turns in the choke: no.** Down to 70 % of its nominal inductance everything passes (0.67, simulated), at 60 % only with 0.27 us of delay (0.68, otherwise 0.72), at 50 % not. With the real pack resistance 50 % gives 0.70, exactly the limit. *Proposed:* measure the inductance of every choke at 1 kHz once before it's fitted and once on the board, and two chokes of half the value in series, so one bad one takes away less.
+    - **`U2`'s own instant trip has to go up:** today's 6.81k gives 100 to 128 A, inside the 107 A of normal use. The simulations use 202 A for it. About 12.1k by proportion, *to be worked out with TI's formula.* It's then only a backup behind the two fast trips.
+    - **DRAIN TO SOURCE WAS NEVER CHECKED before** (found by multisim): nerv's runs only read `VIN`. The source sits below ground while the choke freewheels. **So every "voltage inside the limit" above counts for `VIN` only.** Rerun at 162 A, 125 °C, 58.1 V, four leads, 0 and 64 A, 6 or 3 V of freewheel drop:
+
+      | Clamps | 3 V, intact | 3 V, one clamp missing | 6 V, intact | 6 V, one missing |
+      |---|---|---|---|---|
+      | 10 | 88.6 V | **90.1, fails** | **91.1, fails** | **92.6, fails** |
+      | 12 | 86.2 | 87.3 | 88.8 | 89.8 |
+      | 14 | 84.5 | 85.3 | 87.0 | 87.8 |
+
+      Share at most 0.64. **So 12 clamps are the least, and the freewheel path should drop about 3 V.** One string open with 12 clamps wasn't rerun here; multisim had 90.2 V for the version before. With the real pack (90 mohm) 10 clamps give 86.3 V.
+    - **Sensor see-through, after audit:** if the sensor sees only half of the transistor's own rise, 100 °C is too high (126 inside). **Then hardware 95, sit 80, warning 70 °C, and the target at 11 A is 55.** That holds until the distance is measured. From 80 to 95 °C: about 17 s at a lasting 32 A (`U2` cuts after 0.7 s anyway), 1.5 to 2 minutes at 11 A with dead blowers. Two estimates of heat capacity are behind that.
+    - **Strike parts, after audit:** base of the PNP through 100 nF, so a comparator that sticks on ends the strike by itself; a PNP that shorts puts 4 to 5 W into the 680 ohm, which becomes a fusible type. 15 V Zener at the strike transistor's gate. 1 uF from the comparator's plus to its own minus. PNP emitter straight on the pack side of the shunt. **Hot leakage of FDC86244 isn't in its sheet: measure several at 125 °C before drawing,** under 40 uA for all loads on the gate supply.
     - **Reference: TI REF35, 2.5 V.** 0.05 %, 12 ppm/K to 105 °C: about 0.25 % in all instead of 1 %. The LM4040 is out: 1.5 % over -40 to 125 °C. **Trip window then 132 to 162 A.** Starts in 2 ms, so the copy must hold the gates off until then.
     - **Strike diode: onsemi ES1D** (200 V, 30 A surge for 8.3 ms, 7 pF, 15 ns recovery; sheet rev. 5). Fits.
   - **Extra area, estimate:** about 500 mm2 with 10 clamps, 650 with 12. The board is full. Whether it can grow is with rose.
