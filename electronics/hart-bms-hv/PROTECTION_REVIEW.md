@@ -71,7 +71,7 @@ The cell limits are our own choices. Tests: `electronics/hart-bms-lv/firmware/te
   | connector signal pin | Amass's XT30(2+2) sheet rates only the power pins (15 A). The bigger XT90(2+2)'s signal pins are rated 3 A | **not shown, probably fails** |
   | lead | 26 AWG: about 8.5 W/m, too hot. 22 AWG: about 3.4 W/m, roughly 40 K | needs 22 AWG or thicker |
 
-  **Agreed: the 3.15 A version of the same fuse.** Its own row in the sheet (02/05/18): **1,500 A at 125 V DC**, 4.2 times 355 A; 19.6 mΩ. It carries 3.15 × 0.96 (curve at 70 °C, read by eye) × 0.75 (usual margin) = 2.27 A, against 1.8 A. It may pass 3.9 A for an hour or more and 6.3 A for up to 2 minutes. The part number still has to be read from the sheet's ordering table.
+  **Agreed: the 3.15 A version of the same fuse.** Its own row in the sheet (02/05/18): **1,500 A at 125 V DC**, 4.2 times 355 A; 19.6 mΩ. It carries 3.15 × 0.96 (curve at 70 °C, read by eye) × 0.75 (usual margin) = 2.27 A, against 1.8 A. It may pass 3.9 A for an hour or more and 6.3 A for up to 2 minutes. Part number 08853.15DR, put together from the sheet's numbering rule (0885, amp code 3.15, D, R).
 
   nogn (2026-12-22): from its 12 V rail a second fault can draw about 7 A, 8 to 9 A with tolerance; from USB-C, 5 A or more. So the fuse is what limits it.
 
@@ -204,7 +204,7 @@ Both variants now use 0.5 mΩ, so one table covers both.
 | overcurrent, sustained | 60 A for 1 s | 66 A for 10 s | `OCD3` (AFE hardware, average of 250 ms) |
 | overcurrent, about 0.4 s | – | 100 A (50 mV) | `OCD2`, threshold code 25, delay code 127 |
 | overcurrent, about 100 ms | 80 A (40 mV) | 120 A (60 mV) | `OCD1`, threshold code 20 / 30, delay code 28 |
-| short circuit, 15 µs | 120 A (60 mV) | 200 A (100 mV) | `SCD` |
+| short circuit | **160 A (80 mV)**, was 120 A | 200 A (100 mV) | `SCD`, fastest setting; the 15 µs shunt filter is the delay. In simulation, see the short-circuit section |
 | undervoltage, 251 ms | 2.53 V/cell (30.4 V) | same | `CUV` code 50, delay code 74 |
 | undervoltage recovery | 3.24 V/cell (38.9 V) | same | hysteresis code 14 |
 | host watchdog, `CFETOFF`, `DFETOFF` | on | on | all off from the factory |
@@ -393,67 +393,52 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 
 **What counts as a pass (Coordinator):** 1,200 A on max and 610 A on pro, 85 °C start, one slow FET, at least 20 % under the limit curve, and no FET above 90 V. The latch must win over any stuck AFE output. If max can't pass, it gets a lower limit.
 
-**Two ways to get there, both on paper:**
+**Result with the filter in (multisim, 2026-12-22, predicted).** 85 °C start, one slow FET, trip 15 % high, 0.3 to 1.0 µH. Its engine hasn't passed its planted-fault test yet, so this approves nothing.
 
-| | faster trip, 100 V FETs | 150 V FETs, discharge bank only |
-|---|---|---|
-| part | IPT015N10N5, as now | Infineon IPT034N15NM6 (sheet 1.0, 2024-12-09) |
-| resistance, max at 25 °C | 1.5 mΩ | 3.4 mΩ |
-| heat in both banks at 25 °C: pro 28 A / pro 60 A / max 66 A | 1.2 / 5.4 / 3.3 W | 1.9 / 8.8 / 5.3 W; about 1.6 to 2 times that when hot |
-| limit curve at 50 V, 25 °C: 10 µs / 100 µs | about 400 / 50 A | about 260 / 54 A |
-| threshold voltage | 2.2 to 3.8 V | **3.0 to 4.0 V** |
-| gate charge, typical | 169 nC | **69 nC** |
-| board space | – | none, same TOLL land |
-| price | about $1 in our cost table | not found; the older IPT039N15N5 is €2.16 at 1,000 |
-| helps with | less current: about 200 A at the trip instead of 667 A after 15 µs (max) | voltage margin; turns off faster; FETs share better; stays nearer off when a gate floats at 2.5 V |
-| doesn't help with | voltage margin | the energy itself: at 10 µs it takes a third less current |
+| hard short at the pack | current at turn-off | times over the limit curve | highest voltage | pass (0.8, 90 V)? |
+|---|---|---|---|---|
+| **pro, 2 × 100 V as fitted, 160 A trip, all four changes** | 457–565 A | **0.55–0.67** | **83 V** | **yes** |
+| pro, 2 or 4 × 150 V | 455–564 A | 0.65–1.07 (pulsed-current limit, scaling uncertain) | 92–93 V | no |
+| max, 4 × 100 V, 200 A trip, filter as drawn | 618–897 A | 0.82–1.16 | 92 V | no |
+| max, 4 × 150 V, 10 nF filter | 347–493 A | 0.59–0.90 | 91 V | no |
 
-**Direction (Coordinator, 2026-12-22): both together,** 150 V FETs on the discharge side and a faster trip. To be settled with nerv and multisim before anything is drawn.
+**Pro stays on 100 V FETs, as long as the rerun on the frozen engine passes too (Coordinator, 2026-12-22).** The 150 V parts switch faster, which pushes the voltage up.
+- **Trip:** 160 A, the AFE's fastest setting, filter as drawn (15 µs).
+- **All four changes are needed.** Without the freewheel diode 1.95; without the three extra clamps 98 V; with only the new trip 2.18.
+- **The freewheel diode takes the full current,** about 570 A on pro and 900 A on max, for tens of µs. No part chosen: it needs a surge rating above that and its real voltage drop there.
 
-**Trip level and delay.** A limb short has to open nerv's one port and leave the pack on, and there must be 25 % between nerv's worst spike and our lowest real trip. The AFE's trip level is ±15 % (TI).
+**Does the pack stay on while nerv clears a fault?** The AFE's trip level is ±15 % (TI), so pro really trips from 136 A and max from 170 A.
 
-| | pack current | what the AFE sees after the 15 µs filter |
-|---|---|---|
-| nerv's input breaker, latest start | 94 A, steady | 94 A |
-| one limb shorted (nerv's rough model) | up to 140 A, 3 to 5 µs after the short | 84 to 96 A |
-| nerv's own bus shorted, current off within 4 µs of 94 A | 238 A at 1 µH, 435 A at 0.3 µH | 68 A, 99 A |
-| same, 5.4 µs (nerv's sense capacitor as drawn, 1 nF) | 279 A, 489 A | 85 A, **132 A: too close** |
-
-| pro setting | lowest real trip | against 99 A | current when the AFE trips, 610 A short at 1 µH / 0.3 µH, highest real trip |
+| | peak at the pack | as the AFE sees it | pro's 136 A is above that by |
 |---|---|---|---|
-| 120 A, no delay | 102 A | 3 %: **too close** | 408 / 541 A |
-| **160 A, no delay, filter as it is** | **136 A** | **37 %** | 450 / 566 A |
-| 160 A, 15 µs | 136 A | 37 % | 549 / 599 A |
-| 160 A, no delay, filter halved (47 nF) | 136 A | none: a short on nerv's bus reads 159 A | 380 / 511 A |
+| nerv's input breaker, latest start, steady | 94 A | 94 A | 45 % |
+| **one limb shorted,** on top of a 64 A stumble | up to 140 A (nerv's model) | 84–96 A by our model | **42 %** |
+| same, if the peak were 210 A | 210 A | up to 125 A | 9 % |
+| nerv's own bus shorted | 260–523 A (multisim) | 77–105 A from no load; about 103 A from 40 A | 30 % |
 
-- **Accepted as the design to simulate (Coordinator): 160 A, the AFE's fastest setting, filter untouched, four 150 V discharge FETs.** It passes only if multisim's joint run passes at 570 A from 85 °C with one slow FET.
-- **Two conditions:** nerv's breaker is off within 4 µs (nerv plans 220 to 470 pF), and a limb short stays near 140 A at the pack. At 210 A the AFE sees up to 125 A, which leaves 9 %, not 25 %.
-- **The filter can't be made smaller.** The filter is the delay: at 140 A it takes at least about 68 µs to trip, and at 200 A about 19 µs, against nerv's 5 µs.
-- **The price is current.** The FETs must turn off about 450 A at 1 µH, and up to 570 A with a short, stiff cable.
-- **Max, 200 A, same settings:** 604 / 881 A when the AFE trips. If one FET can't take that, the choices are:
+- multisim gets 10–16 A for the limb short, against our 84–96 A. We include the 64 A already flowing, which is probably most of the difference; to be confirmed.
+- **A short on nerv's own bus doesn't need the 25 %:** nerv's breaker then cuts the whole robot anyway. The limb short does.
+- nerv plans 220 to 470 pF at its sense pin, which gives about 3 to 4 µs.
 
-  | choice | current when the AFE trips | price |
-  |---|---|---|
-  | lower trip, 160 A | 549 A at 1 µH, 823 A at 0.3 µH | hardly helps: the current rises too fast |
-  | more inductance, 2 µH in all | 480 A | the clamps have to absorb about 230 mJ instead of 180, and the voltage spike gets worse; 1 µH is roughly 1 to 2 m more cable (estimate) or a coil that carries the full current |
-  | **split the pack into two pro halves, each with its own FETs and trip** | **450 A per half, 566 A at 0.3 µH, the same as pro** | a second board or a second set of FETs, shunt and AFE, and a rule for joining halves at different voltages |
+**Max: not solved.** With the filter as drawn it just meets the mark at a short of 840 A or less. Adding resistance is out (Coordinator).
+- **Next to simulate: 4 × 100 V FETs, 200 A trip, 10 nF filter (1.5 µs).** By our model the FETs then turn off about 340 A at 1 µH and 480 A at 0.3 µH. A shorted limb reads 123 to 129 A against 170 A, 32 % margin. At a 210 A peak it would trip.
+- If that fails, max gets a lower limit. A 160 A trip alone hardly helps, because the current rises too fast (549 instead of 604 A at 1 µH). Two pro halves, each with its own FETs and trip, would each see pro's short.
 
-  Splitting is the only one that really solves it, by reusing pro. multisim first finds the highest current max survives.
-- **Four FETs don't slow the turn-off on paper:** each has its own gate resistor, and four 150 V parts hold 276 nC (344 at most) against 338 nC typical for today's two 100 V parts on pro. multisim checks it.
-- **Not settled:** nerv's spikes and the pack-side inductance are estimates, and the AFE's fastest delay is only given at two overdrives (8 µs at 3 mV, 0.6 µs at 25 mV); in between is our interpolation. FET turn-off comes on top.
-- **Slower overloads** stay with `OCD1` and `OCD2`, as now.
+**FET temperature on the discharge side, pro.** Board under the FETs at 65 °C, 10 K/W from each FET's case into it (a deliberately high guess), one FET taking 20 % more than its share.
 
-**FET temperature on the discharge side, pro, 150 V.** Board under the FETs at 65 °C, 10 K/W from each FET's case into it (a deliberately high guess), one FET taking 20 % more than its share. Resistance rises 1.55 times at 100 °C (sheet).
-
-| pack current | how long | 2 FETs, as fitted | 4 FETs (`Q7`, `Q8` too) |
+| pack current | how long | 2 × 100 V, as fitted | 4 × 100 V |
 |---|---|---|---|
-| 28 A | for ever | 78 °C, 1.8 W | 68 °C, 0.8 W |
-| 60 A | 0.7 s, nerv's own limit | about 80 °C | about 69 °C |
-| 60 A | 6 s, nerv failed, our 28 A tier opens | about 95 °C | about 72 °C |
-| 60 A | for ever (nothing allows it) | 156 °C, 12 W | 81 °C, 4.1 W |
+| 28 A | for ever | 71 °C, 0.7 W | 66 °C, 0.4 W |
+| 60 A | for ever (nothing allows it) | 94 °C, 3.9 W | 71 °C, 1.7 W |
 
-- The short times assume a 25 s warm-up of the spot around the FET, also a guess. The board has to be measured.
-- **Two in parallel is what pro has. Four are to be fitted (accepted for the simulation):** the places exist, it costs two more FETs, and the heat drops by more than half. For the short circuit only one FET counts either way.
+**With 100 V parts, two look enough.** Four would save about 5 K at the current the pack can really hold, and double the gate charge to about 680 nC, which can slow the turn-off. multisim hasn't run four on pro.
+
+**Latch: the stuck output is solved in simulation.** Agreed (Coordinator). Goes into the loon once multisim's engine is frozen and has passed its planted-fault test:
+- `Q21`, ZXMP10A13F (P-channel): source on `AFE_DSG`, drain to `R78`, gate through 470 kΩ to `PACK_POS`, 15 V zener gate to source.
+- `Q22`, MMBT5401 (PNP): emitter on `AFE_DSG`, collector on `Q21`'s gate, base through 100 kΩ to `AFE_DSG` and through 470 kΩ and a BAS21 to `LAT_N`.
+- Both buses are off within about 1 ms with the output stuck at 11 or 13 V, and the turn-off is no slower. If `Q21` fails open the gates stay off; if it fails shorted, today's fault is back (reasoned, not simulated).
+- **Still open:** tripping the latch into 560 A gives 2.2 with today's gate resistors; not yet run with the four changes.
+- `R39` goes from 10 MΩ to 470 kΩ: at plug-in the FETs are half on for 0.75 ms with `Q21`, and reach 33 °C.
 
 **Charge side stays at 100 V.** It only blocks when the charge FETs are off and P+ is above the pack.
 
@@ -463,12 +448,9 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 | same, plus the charge current (28 A) being cut in 0.5 µs through 0.3 µH of pack wiring | about 80 V |
 | the discharge side opening on a short | none: the current runs through the charge FETs' body diodes |
 
-By hand, under the 90 V limit. Below 30.4 V the pack is out of use: at 3 V or less left in it, the first case would pass 90 V. For multisim to confirm. Nothing on today's robot can push current back.
+By hand, under the 90 V limit; multisim gets 57 to 64 V by formula. Below 30.4 V the pack is out of use: at 3 V or less left in it, the first case would pass 90 V. Nothing on today's robot can push current back.
 
 **Plug-in with the pack on.** nerv: head and neck have a seat check; the limb plugs (XT30) and the brake board don't, with about 20 µF assumed behind a limb plug, ramped by the port to about 1 A.
-
-- **The overvoltage latch leaves the discharge FETs half on** when the AFE output is stuck high: 2.4–3.7 V on the gates, and one FET past 300 °C within 60 ms. The latch has to disconnect the AFE from the gate drive instead of fighting it. Opening only the charge FETs is no way out: the robot's current would run through their body diodes, about 90 W at 100 A.
-- **At plug-in the discharge gates float up to about 2.5 V.** `R39` at 10 MΩ is too weak; 1 MΩ or lower to be simulated.
 
 ## Custom symbols and footprints
 
