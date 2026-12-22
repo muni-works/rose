@@ -1,0 +1,33 @@
+# Lift path through the pro head, first estimate
+
+By hand, not simulated and not tested. Case: gryp's 1.2 kN steady lift, 600 N per foot. Bending is allowed, letting go is not.
+
+## Load per screw
+
+Per side, the foot pulls at about x 4. The spine screws sit at x 22 (front) and x -54 (rear). By simple levers:
+
+| Screw into the shell, M4 | Lever to the foot | Load |
+| --- | --- | --- |
+| front, each | 18 mm | **about 460 N** |
+| rear, each | 58 mm | about 140 N |
+
+So it isn't 300 N each. The side loads add less: 14 N m at the tilt stop is about 90 N per screw, 175 N at 71 mm about 65 N.
+
+## Weak spots
+
+| Part | Estimate |
+| --- | --- |
+| Foot screws, three M3 per foot, into metal | 200 N each, far below what they hold |
+| 2 mm steel strip, 14 mm wide, foot to screws | up to 8.2 N m, about 880 MPa: **bends for good** |
+| 5 mm strip, 14 mm wide | about 140 MPa, holds in steel or 6061 aluminium |
+| M4 thread cut into a printed post, 12 mm deep | about 1.1 kN with 15 MPa in shear over half the thread area (guess) |
+| Printed post, 66 mm2, pulled across the layers | about 1.3 kN at 20 MPa (guess) |
+
+The printed post would have about 2.4 times the front load, on guessed strengths. That isn't enough to skip the test.
+
+## Consequences
+
+- Strips 5 mm thick, or a foot screw within a few mm of the front post so the strip hardly bends.
+- Front posts: metal insert or through-bolt. The rear ones are lightly loaded.
+- **Pull test:** one printed post in the final material and print direction, with its wall and web, pulled along the screw. Hold 920 N (twice the front load) for a minute, then pull until it breaks. Three samples. Repeat one at 60 C.
+- Not covered: how the lifting force gets into the shell, the shell wall itself, ageing, and the mini.
