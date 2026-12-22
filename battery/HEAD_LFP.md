@@ -394,7 +394,11 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
   - **HF, the mark (Coordinator, 2026-12-22):**
     > Adults: at most 5 mg/m³ HF at the face, no flame or jet to the front. Source: NIOSH pocket guide, 15-minute ceiling, 6 ppm (5 mg/m³), read 2026-12-22 [7]. Anywhere with children: 1.5 mg/m³ over 15 minutes. The mark isn't moved to make a test pass.
 
-    Read strictly here: 5 is never exceeded, not even for a moment, also where children are. The earlier "never over 25" is withdrawn: 30 ppm, about 25 mg/m³, is NIOSH's "immediately dangerous" level.
+    **Never over 5 at the face, not even for a moment, also where children are (Coordinator, 2026-12-22). This is our own mark, stricter than its source on purpose.** The source allows 5 over 15 minutes. **That's no reason to loosen ours:**
+    - The source's figure is for healthy adults at work who know the risk and can leave. A person next to the robot is not that.
+    - A cell vents within seconds. An average over 15 minutes would hide exactly the peak that matters.
+
+    The earlier "never over 25" is withdrawn: 30 ppm, about 25 mg/m³, is NIOSH's "immediately dangerous" level.
   - On the 1.5: the review [2] calls 1.5 the UK's short limit. In the UK's own list it's the one for 8 hours, the short one is 2.5 [12]. So the pass mark is stricter than both, which is right for people who aren't workers.
   - **CO never over 200 ppm (229 mg/m³)** [8].
   - The other poisonous gases are measured as well, limits to be set with the lab.
