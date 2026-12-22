@@ -147,10 +147,12 @@
 [cfp "C10" "470n 25V" C0603 "AFE_CP1" "AFE_BAT"]
 [cfp "C11" "2.2u 10V" C0603 "AFE_REG18" "B_NEG"]
 
-;; REG0 external NPN preregulator -> REGIN -> REG1 (3.3 V, 45 mA, auto-off in SHUTDOWN)
+;; BREG -> REGIN -> REG1 (3.3 V, off in SHUTDOWN). No transistor from the pack any more (2026-12-22): shorted, it put 12.6 V on REGIN (6 V at most), and
+;; from there it could have killed the AFE and the processor together. REG1 only switches U7 on, about 12 uA; BREG itself gives 2.5 mA or more. D35 does
+;; what the transistor's base-emitter junction did. TI doesn't show this use: check on the bench that REGIN and REG1 come up and stay steady.
+;; Nothing else may be fed from REG1.
 [part "D4" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "B_PROT" "1" "BREG_COL"]]
-[part "Q10" "Transistor_BJT:MMBT5551L" "MMBT5551L 160V NPN" "Package_TO_SOT_SMD:SOT-23"
-  #["1" "AFE_BREG" "2" "AFE_REGIN" "3" "BREG_COL"]]
+[part "D35" "Device:D" "BAS16HT1G 100V 0.2A (BREG to REGIN)" "Diode_SMD:D_SOD-323" #["2" "AFE_BREG" "1" "AFE_REGIN"]]
 [r "R12" "10M" "AFE_BREG" "B_NEG"]
 ;; TI wants 15 to 27 nF on REGIN and at least 1 uF on REG1
 [c "C12" "22n 25V" "AFE_REGIN" "B_NEG"]
@@ -159,7 +161,7 @@
 ;; ---- Processor supply. The RP2350 wants 3.135 V or more; TI promises only 3.0 V from the AFE's REG1. So REG1 just
 ;; switches this regulator on, and U7 feeds everything on +3V3: 3.20 to 3.39 V with all of TI's tolerances (SBVS186H).
 ;; With the AFE shut down REG1 is off and U7 draws 0.15 uA typical (TI gives no maximum). EN pulls itself up, hence R58.
-;; It takes its power ahead of Q10, so an empty 6 V pack is still enough. R59 and C60 keep short spikes off its 30 V input.
+;; It takes its power straight from the pack, so an empty 6 V pack is still enough. R59 and C60 keep short spikes off its 30 V input.
 ;; C60 is only 100 nF: if U7 shorts, it empties through U7 at once, and that has to stay small.
 [rfp "R59" "22" R0805 "BREG_COL" "LDO_IN"]
 [cfp "C60" "100n 50V X7R" C0603 "LDO_IN" "GND"]
@@ -178,7 +180,7 @@
 [part "U8" "hart_bms:TPS259470A" "TPS259470ARPWR (3.3 V cut-off)" "hart_bms:Texas_RPW0010A_VQFN-HR-10"
   #["1" "CUT_EN" "2" "CUT_OV" "5" "+3V3_RAW" "6" "CUT_OUT" "7" "CUT_SR" "8" "GND" "9" "CUT_ILM"]]
 ;; U8 lets go of an over-voltage only 9 % lower, 3.13 to 3.25 V, under what U7 gives. So after a real one it stays off until U7 has been off once.
-;; After its own test C69 lets it go (audit, 2026-12-22).
+;; After its own test C69 and C70 let it go (audit, 2026-12-22).
 [r "R62" "19.1k 0.1% (3.3 V cut-off)" "+3V3_RAW" "CUT_OV"]
 [r "R63" "10.0k 0.1% (3.3 V cut-off)" "CUT_OV" "GND"]
 [r "R64" "120k 1%" "+3V3_RAW" "CUT_EN"]
@@ -189,10 +191,12 @@
 [flag "PF21" "+3V3"]
 ;; Start-up test, FETs off: CUT_TEST high for 0.1 ms has to open U8. +3V3 then sinks under the processor while +3V3_RAW stays, so CUT_ADC (a quarter
 ;; of +3V3_RAW, measured against +3V3) rises by about 5 %. No rise = U8 or R63 shorted, or R62 open: without R62 the test
-;; reaches 1.06 V at most. C69 passes only the edges: the rising one opens U8 (1.65 V after 0.1 ms, by hand), the falling one pulls CUT_OV to about
-;; 0.9 V, under the 1.076 V at which U8 lets go. A processor that dies meanwhile lets the pin fall and does the same.
+;; reaches 1.06 V at most. C69 and C70 pass only the edges: the rising one opens U8 (1.40 V or more at the end, audit's figures), the falling one pulls CUT_OV to about
+;; 0.8 V, under the 1.076 V at which U8 lets go. A processor that dies meanwhile lets the pin fall and does the same.
+;; Two in series: a single one that shorts puts R68 across R63 for good, U8 then opens only at 4.5 V, and the test still passes.
 [r "R69" "4.7k" "CUT_TEST" "GND"]
-[c "C69" "10n 50V C0G 5%" "CUT_TEST" "CUT_TD"]
+[cfp "C69" "22n 50V C0G 5%" C0603 "CUT_TEST" "CUT_TC"]
+[cfp "C70" "22n 50V C0G 5%" C0603 "CUT_TC" "CUT_TD"]
 [r "R68" "22k 1%" "CUT_TD" "CUT_OV"]
 [r "R70" "300k 1%" "+3V3_RAW" "CUT_ADC"]
 [r "R71" "100k 1%" "CUT_ADC" "GND"]
@@ -225,7 +229,7 @@
 [r "R79" "1M" "MCU_RUN" "SUP_H"]
 [c "C68" "22n" "SUP_H" "GND"]
 [part "D33" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "SUP_H" "1" "MCU_RUN"]]
-;; U7 shorted and U8 shorted too: +3V3_RAW over 6 to 7 V does the same through Q18. The zener keeps Q18's base at 0 V in normal use: with a divider it
+;; U7 shorted and U8 shorted too: +3V3_RAW over 6.0 to 7.3 V does the same through Q18. The zener keeps Q18's base at 0 V in normal use: with a divider it
 ;; would turn on by itself at 85 C.
 [part "D34" "Device:D_Zener" "5.6V BZT52C5V6S (+3V3_RAW too high)" "Diode_SMD:D_SOD-323" #["1" "+3V3_RAW" "2" "RAW_HI"]]
 [r "R80" "1k" "RAW_HI" "SUP_OVB"]
@@ -533,6 +537,7 @@
 ;; ============================================================================
 ;; 4-layer 1.6 mm FR-4: F.Cu (sig/pwr) / In1.Cu (GND) / In2.Cu (sig + high-current pours) / B.Cu (sig/pwr)
 [EcadBoard 0.0 0.0 66.0 20.0 1.0 1.6 4.0]
+;; TO DO before the next layout: net classes for the 20 A nets and the sense lines, as on hart-bms-hv. Without them a DRC doesn't count (audit).
 [EcadRules 0.09 0.09 0.40 0.20 0.30 0.15]
 ;; What every power net has to carry, checked by `./build.sh width`: net, amps, then the pads that must be joined by
 ;; copper wide enough for it (IPC-2221, 30 K). Pack path: what a 15 A F1 may pass for hours. Charge line: 6.3 A, what
@@ -566,9 +571,9 @@
 [let sets-limit #[
   #["R2"  "every current limit: 2 mOhm shunt"]
   #["R58" "processor supply off in shutdown"] #["R59" "spikes at the processor supply's input, with C60; fault current if U7 shorts"]
-  #["R62" "3.3 V cut-off at 3.5 V"] #["R63" "same"] #["C69" "cut-off lets go after its test"] #["R67" "3.3 V peak while the cut-off opens"] #["R68" "cut-off's start-up test finds R62 open"]
+  #["R62" "3.3 V cut-off at 3.5 V"] #["R63" "same"] #["C69" "cut-off lets go after its test"] #["C70" "same"] #["R67" "3.3 V peak while the cut-off opens"] #["R68" "cut-off's start-up test finds R62 open"]
   #["R72" "FETs off without 3.3 V: delay, with C67"] #["R82" "same"] #["C67" "same"] #["R76" "same: holding on"] #["R77" "same"] #["R78" "same"] #["R79" "same: letting go"] #["C68" "same"]
-  #["R74" "same: how hard the gates are pulled down"] #["R75" "same"] #["R80" "FETs off at 6 to 7 V on the 3.3 V line"] #["R81" "same"] #["R83" "FETs off when the AFE is dead"]
+  #["R74" "same: how hard the gates are pulled down"] #["R75" "same"] #["R80" "FETs off at 6.0 to 7.3 V on the 3.3 V line"] #["R81" "same"] #["R83" "FETs off when the AFE is dead"]
   #["R13" "short-circuit delay, with C14"] #["R14" "same"] #["C14" "same"]
   #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"] #["R60" "same"] #["R61" "how fast the charger pins let go in a short"]
   #["R3"  "backup overvoltage chip's supply"] #["R4" "its reading"] #["R5" "same"] #["R6" "same"]
@@ -705,7 +710,7 @@
 [EcadPlaceBack "C9"   9.40 18.40   0.0]
 
 ;; ---- Back side (B.Cu): Corridor B2 — AFE regulators, wake, I2C pullups (X=12.2..28.8, Y=8.0..12.2)
-[EcadPlaceBack "Q10" 12.90 10.10   0.0]
+[EcadPlaceBack "D35" 12.90 10.10   0.0]
 [EcadPlaceBack "Q9"  17.20 10.10   0.0]
 [EcadPlaceBack "D3"  21.60  8.80   0.0]
 [EcadPlaceBack "D4"  21.60 10.80   0.0]

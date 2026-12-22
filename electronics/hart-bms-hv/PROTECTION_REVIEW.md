@@ -787,6 +787,7 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 **Standing for an hour isn't possible: a full new pack lasts about 28 minutes** (rose, 2026-12-22: 370 W, 8 A; air in the chest 33 to 40 °C, rail 41 to 48 °C; calculated). Starting at 30 °C the pack ends at about 45 °C, starting at 45 °C at about 55 °C.
 - **Rule (Coordinator, 2026-12-22):** nerv keeps working out the expected walking time while the robot stands. When it falls under 5 minutes, the robot warns and then sits down. The 55 °C rule applies while standing too.
 - A foil towards the rail has to be an insulated film, stuck down all round.
+- **The case under rose's flange (2026-12-22, for the drawing, nothing drawn yet):** the lid is flat and 1 mm lower over x 24 to 42, from rail to rail: wall 1.5 mm there instead of 2.5. No screws, display or labels in that strip. That gives 1.5 mm to the flange (z 208.5). The case itself is made for 100 N and 1 mm; a drop test with a dummy pack shows whether the frame keeps the rest away.
 
 **Bench, first of all:** one full discharge at 11 A in the closed case at 30 °C, with an extra sensor in the middle of the pack and one on every cell for that run. Then 5 s at 30 A at the end, and 30 minutes of watching it after the stop.
 
@@ -1006,8 +1007,13 @@ TI promises 3.0 to 3.6 V from the AFE's `REG1`; the RP2350 wants 3.135 to 3.63 V
 | **extra current, AFE awake** | **about 17 µA:** 15 for `R58`, 2 for the regulator | 17 µA from the 5 V rail (`R106`) |
 
 - **TI gives no maximum for the shutdown current,** only 0.15 µA typical at 2.7 V. To be measured.
-- **Why LV takes it from ahead of `Q10`:** at a 6 V pack the AFE's own 5 V supply sags to about 3.5 V, too low for 3.3 V behind it.
-- `Q10` now only feeds the AFE and runs cooler. Its `C12` was 100 nF; TI allows 15 to 27 nF there, so it is 22 nF now.
+- **Why LV takes it from the pack and not from the AFE's own 5 V supply:** at a 6 V pack that one sags to about 3.5 V, too low for 3.3 V behind it.
+- **LV's `Q10` is gone (2026-12-22, not simulated).** Shorted, it put up to 12.6 V on the AFE's `REGIN` (6 V at most). If the AFE broke down inside, that voltage could reach the processor over the shared lines and kill both at once (audit).
+  - `REG1` only switches `U7` on: about 12 µA. The AFE's `BREG` pin gives 2.5 mA or more by itself (SLUSE13B, 7.11), so the diode `D35` from `BREG` to `REGIN` is enough. No wire from the pack leads there any more.
+  - **`D35` open or shorted:** open, `REGIN` stays at 0 V, `U7` never comes on and the FETs stay off. Shorted, `REGIN` is still held by the AFE at about 5.5 V.
+  - It also takes the 12 V away from `U7`'s enable pin (7 V at most).
+  - **To check on the bench:** TI only shows this with a transistor. `REGIN` and `REG1` have to come up and stay steady, cold and with a 6 V pack.
+  - `C12` is 22 nF; TI allows 15 to 27 nF.
 - A second 10 µF sits beside the processor's input capacitor, because the maker's curve for the loss at voltage isn't available.
 - Pins from TI's sheet (DRV package): 1 out, 3 ground, 4 enable, 6 in, pad ground. The enable pin pulls itself up, so `R58` and `R106` hold it low while `REG1` is off.
 
@@ -1121,7 +1127,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
   Limits: 0.7 of the safe area and 90 V.
 
-  **The 0.72 exception at 50 mΩ is no longer needed when warm** (grid with `R117` at 5.1 kΩ below). Cold, 50 mΩ still fails: 60 mΩ becomes the limit there if multisim's run passes.
+  **The 0.72 exception at 50 mΩ is no longer needed when warm** (grid with `R117` at 5.1 kΩ below). Cold, 50 mΩ fails, also at −10 °C. **60 mΩ is the limit at −10 °C and below;** it passes there and at −20 °C (multisim, predicted).
 
   **Before any short test, measure the pack's real resistance,** warm and fully charged, where it's lowest, with the leads and busbars as they will be used. **Under 60 mΩ: no short test,** recalculate with the measured value first. Under 50 mΩ the design doesn't hold as calculated.
 - **Also changed:** `C90` is out. `R135` (47 kΩ) holds `Q36`'s base at 3.3 V: without it `D39`'s leakage lifts the base to 37 V in the simulation, 5 V allowed. `Q26` has to be onsemi's BSS123L, threshold 2.0 V at most (sheet Rev. 2, 1 mA, 25 °C; about 0.1 V more at −20 °C). Other makers go up to 2.8 V.
@@ -1138,13 +1144,14 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | dead short, worst corner | 50 mΩ | 60 mΩ | 68 mΩ | 70 mΩ |
   |---|---|---|---|---|
   | 85 °C | 0.68, 87.7 V | 0.62, 85.1 V | 0.58, 83.6 V | 0.57, 83.2 V |
-  | −20 °C | **over 90 V in 6 of 24 corners, 92.7 V at most** | not run | passes | not run |
+  | −10 °C | **over 90 V in 6 of 24 corners, 92.1 V at most** | passes | not run | not run |
+  | −20 °C | **over 90 V in 6 of 24 corners, 92.7 V at most** | passes | passes | not run |
 
   - **Warm, everything passes without an exception.**
   - **Cold, 50 mΩ fails our 90 V limit.** The FETs are rated for 100 V. It happens only with the slow trip and `Q12` at a gain of 100, which is unlikely in the cold; at 20 it passes.
-  - A pack with 50 mΩ at −20 °C is unlikely too: cells get more resistance in the cold, and the public sheet's 6.5 mΩ (AC) a cell already makes 78 mΩ for twelve. **Not measured.** **Decided (Coordinator, 2026-12-22):** if 60 mΩ at −20 °C passes, 60 mΩ is the design limit in the cold and 50 mΩ when warm. The resistance measured before a short test decides, and the temperature is written down with it.
+  - A pack with 50 mΩ at −20 °C is unlikely too: cells get more resistance in the cold, and the public sheet's 6.5 mΩ (AC) a cell already makes 78 mΩ for twelve. **Not measured.** **Decided (Coordinator, 2026-12-22):** 60 mΩ is the design limit at −10 °C and below, 50 mΩ when warm. At 0 °C, 55 mΩ is still to be run. The resistance measured before a short test decides, and the temperature is written down with it.
   - `R80` stays: with 1 kΩ it fails by far.
-  - **Where 60 mΩ comes from (by hand, lowest case, nothing measured).** Asked by the Coordinator, 2026-12-22; until it's accepted 50 mΩ stays, and multisim runs −10 °C next.
+  - **Where 60 mΩ comes from (by hand, lowest case, nothing measured).** Accepted by the Coordinator for the cold, 2026-12-22, as our own allowance.
 
     | part | mΩ | basis |
     |---|---|---|
@@ -1511,7 +1518,26 @@ In the loon, not simulated or built.
   **An empty pack that sat too long** must refuse to be charged for good, below the maker's lowest voltage, and say so. LV's firmware does that at 2.0 V a cell; HV has no firmware yet, so it's a requirement.
 
   Until then: never store it empty.
-- **If `U9` (5 V to 3.3 V) shorts,** the 3.3 V line gets 5 V. The processor (3.63 V) is lost; the AFE's lines and the short-circuit trip take it. The AFE's own watchdog opens both FET banks after 5 s, provided the firmware had set it.
+- **If `U9` (5 V to 3.3 V) shorts,** the 3.3 V line gets 5 V. The processor (3.63 V) is lost; the AFE's lines (6 V) and the short-circuit trip take it. The AFE's own watchdog opens both FET banks after 5 s. **Accepted by the Coordinator (2026-12-22) on these conditions:**
+  1. **The firmware sets the watchdog and reads it back before the FETs may close.** The order is fixed in "Two safety rules that rest on firmware". HV has no firmware yet.
+  2. **The bench shows it** with a halted processor: tests 1 to 4 there.
+  3. **No processor pin can hold the FETs on,** whichever way it sticks. By reading the circuit, not tested:
+
+     | pin | stuck low | stuck high |
+     |---|---|---|
+     | I²C | no valid message, so the watchdog runs out | the same |
+     | `AFE_RST_SHUT` | normal | the AFE shuts down, FETs off |
+     | `S3_DFETOFF` | **the robot plug's own "off" line stops working.** The watchdog doesn't use it | FETs off, if the AFE is set to use it |
+     | `TRIP_RST` | normal | clears the trip once, on the edge, through `C89`. It can't hold it open |
+     | `TRIP_T1_N`, `TRIP_T2_N` | adds test current to the short trip, so it trips early | normal |
+     | `CUT_TEST` | normal | `U11` opens, the 5 V goes, FETs off |
+     | `SUP_TEST` | normal | the trip sets, FETs off |
+     | `SUP_ADC`, `SEC_TRIP_N`, `LAT_SENSE_N`, `TRIP_SENSE_N`, `DSG_SENSE_N`, `TRIP_LOW` | readings, each behind a transistor | the same |
+     | `CAN_PWR_EN`, `AFE_ALERT`, LEDs, button | nothing to do with the FETs | the same |
+
+     **One edge case:** a processor that dies while its `TRIP_RST` pin rises clears a trip once. A short that's still there trips again at once.
+  4. **The pack takes those 5 s.** At 30 A one cell warms by about 1.4 K in 5 s (20 mΩ, 70 g, by hand). The most the AFE lets through is 77 A for 6.1 s on the pro: about 11 K. That limit is the AFE's own and is the same with a working processor.
+  5. **The AFE's short-circuit and overcurrent trips work without the processor.** They're set once and then run in the AFE by themselves, and so does our own short trip. The bench has to show it: trip each one with the processor halted, inside those 5 s.
 - **LV's `U7`, same fault: cut-off and FETs-off path drawn (2026-12-22, not simulated, not placed).** Without them the 3.3 V line passed the processor's 3.63 V (absolute maximum) in under 1 µs, 6 V after about 0.1 ms, and ended at about 12 V. That could have damaged the AFE through its data lines, with the FETs left on.
   - **Cut-off `U8`,** the same chip, opens the 3.3 V line. With everything at its worst:
 
@@ -1523,17 +1549,18 @@ In the loon, not simulated or built.
     | processor's absolute maximum | 3.63 |
 
     0.05 V are left, but now with the worst case instead of the typical one. It holds because `R59` lets only 0.4 A through once `C60` is down to 100 nF: the line climbs by about 0.02 V per µs. TI gives no maximum for the delay, so the bench decides. **At the other end only 0.04 V are left to a false cut-off,** plus what the regulator overshoots when the load drops. That has to be measured too.
-  - **It comes back after its own test, but not after a real overvoltage.** `U8` lets go only at 3.13 to 3.25 V, under what `U7` gives. `C69` (audit's idea) passes only the edges of the test pulse: the rising one opens `U8`, the falling one pulls its input to 1.01 V or less for at least 0.16 ms, under the 1.076 V at which it lets go (by hand, 3.20 to 3.39 V, pulse 0.08 to 0.15 ms). A processor that dies in between does the same, because its pin falls.
+  - **It comes back after its own test, but not after a real overvoltage.** `U8` lets go only at 3.13 to 3.25 V, under what `U7` gives. `C69` and `C70` in series (audit) pass only the edges of the test pulse: the rising one opens `U8` with 1.40 V or more, the falling one pulls its input to 0.85 V or less, under the 1.076 V at which it lets go. With one of the two shorted it still works and the trip point stays; a single capacitor that shorts would have moved it to about 4.5 V, and the test would still have passed. (Audit's figures, my own calculation agrees; pulse 80 to 150 µs, `U7` at 3.25 to 3.39 V.) A processor that dies in between does the same, because its pin falls.
   - **After a real overvoltage it stays off** until the AFE has shut `U7` down and woken it again. So `U7`'s overshoot when the load drops must not reach 3.43 V. To be measured.
   - **AFE's data lines:** at most those 3.58 V, limit 6 V. `D26` also keeps the pack's voltage off `REG1` if `U7` shorts to its enable pin.
-  - **3.3 V gone or too high: both FETs go off without processor or AFE.** `Q15` pulls both gates down about 7 to 19 ms after the reset line drops (by hand, 12.6 and 8.5 V pack; up to 35 ms if only one of the two gates is driven), even against an AFE that keeps driving them: its gate supply gives about 0.1 mA, `R74`/`R75` take 2 mA each. `Q17` holds it from the cells until the 3.3 V is back. If `U8` is shorted as well, `Q18` does it from 6 to 7 V; a zener keeps its base at 0 V until then, so heat alone can't turn it on.
+  - **3.3 V gone or too high: both FETs go off without processor or AFE.** `Q15` pulls both gates down about 7 to 19 ms after the reset line drops (by hand, 12.6 and 8.5 V pack; up to 35 ms if only one of the two gates is driven), even against an AFE that keeps driving them: its gate supply gives about 0.1 mA, `R74`/`R75` take 2 mA each. `Q17` holds it from the cells until the 3.3 V is back. If `U8` is shorted as well, `Q18` does it from 6.0 to 7.3 V, cold and tolerances included; a zener keeps its base at 0 V until then, so heat alone can't turn it on.
   - **Storage can't trigger it:** it only starts if the gates are being driven, about 11 V above the pack, while the 3.3 V is missing. Shut down they aren't, so nothing starts, and it draws only leakage from the cells. **Warm, `Q17`'s leakage (0.3 µA is enough) can switch `Q15` on, and that holds itself:** about 12 µA until the next wake-up, about 0.1 Ah a year. To check: that the gates are really down within 7 ms when the AFE shuts down.
   - **Coming back:** `Q15` lets go 6 to 30 ms after the reset line rises. The firmware has to have switched the AFE's outputs off by then. If not, the head gets connected without precharge for a moment.
   - **Start-up test:** the processor opens `U8` for 0.1 ms and has to see its own supply sink against `+3V3_RAW`. No change: the FETs stay off, and the LEDs say why.
   - **Not tested by it, on the hand-check list** (audit):
     - Hold the reset line low for at least 1 s with the pack on: both gates have to go down and stay down. Measure them one at a time, because one side alone can fail.
-    - `D34` and `R80`: raise `+3V3_RAW` until `Q18` pulls `SUP_H` low, 7.1 V at most by hand. Before `U7`, `U8` and the processor are fitted, because `U7`'s output takes 7 V at most.
-  - **AFE dead with its FETs on: the processor switches them off (drawn 2026-12-22, one resistor, `R83`; not simulated, and no firmware uses it yet).** Until now it couldn't: every way to the gates went through the AFE. Pin `AFE_DEAD` high turns `Q18` on, and `Q15` opens both FETs in 7 to 35 ms, for as long as the pin stays high.
+    - **One gate driven, empty pack, hottest board: the FETs have to go off.** Only about 1.6 µA drive `Q15` then at 8 V behind the zener, 0.6 µA at 6 V (audit). Leakage in `Q16`, `C67` and the zeners has to stay under that.
+    - `D34` and `R80`: raise `+3V3_RAW` until `Q18` pulls `SUP_H` low, 7.3 V at most. Before `U7`, `U8` and the processor are fitted, because `U7`'s output takes 7 V at most.
+  - **AFE dead with its FETs on: the processor switches them off (drawn 2026-12-22, one resistor, `R83`; not simulated; firmware in rose#206).** Until now it couldn't: every way to the gates went through the AFE. Pin `AFE_DEAD` high turns `Q18` on, and `Q15` opens both FETs in 7 to 35 ms, for as long as the pin stays high.
 
     | the AFE | how it's noticed | FETs off after |
     |---|---|---|
@@ -1542,16 +1569,16 @@ In the loon, not simulated or built.
     | answers, but measures nothing new | no new round of measurements for 3 s | about 3 s |
     | stays on when told to switch off | its FET status, or an output still live, 1 s after the order | about 1 s |
 
-    - **Needed in firmware:** the three rules above, and the reason in flash before anything else, so that a restarted processor raises the pin again at once. The times are proposals.
+    - The reason goes to flash, so that a restarted processor raises the pin again at once.
     - **A restart of the processor alone doesn't cut the head off:** its pin is low or open then.
-    - **At every start** the firmware can use the pin to test `Q15`, `Q16` and `Q18` with the FETs driven, before the head draws anything. The one-gate-at-a-time check stays with a person.
+    - **At every start the firmware has to** use the pin to test `Q15`, `Q16` and `Q18` with the FETs driven, before the head draws anything. An open `R83` shows nowhere else (audit). Not written yet. The one-gate-at-a-time check stays with a person.
     - **If the processor is what failed** and the AFE still works: the AFE's own trips stay, and its watchdog opens the FETs after 5 s without the processor. Lost are the 8 A step, the output check and the messages. Both dead at once isn't covered: then only `F1` is left, and below 20 A nothing opens.
     - **A pin or `R83` that fails high** switches the head off: the safe side for the battery.
   - **One part that fails and switches a running head off** (audit), all to the safe side for the battery: `U7`, `U8`, `R59`, `R67`, `R79` or `Q16` open; `C68`, `C34`, `Q15` or `Q18` shorted; `U6`; the reset pin on the debug plug.
   - **New: every dip of the 3.3 V below 2.64 V now switches the output off** for at least 120 ms. Before, the AFE kept it on through that.
   - **A short while the AFE is dead: `F1`'s job.** LV has no short-circuit trip of its own, and the path above only acts when the 3.3 V is missing, after 7 to 19 ms. The UMT-H 10 A opens at the latest after 6 ms at 400 A, 90 ms at 100 A, 0.55 s at 60 A and 1.1 s at 50 A; from 20 A within 2 minutes. Below that nothing opens.
   - **Costs:** 41 parts, about 150 to 200 mm² by estimate, and about 0.6 mA more while awake (22 mA today). The next layout has to find the room.
-  - **It doesn't fit the board of today. With skul's extra space it fits one new board, on paper.** 84 % of 66 × 20 mm would be full, about 73 % of the mini's box as it was. skul found room towards the front, over the middle cell (x to 10, y −27 to 30, z 117 to 126.5). That makes one board of 64 × 23.4 mm plus 54 × 9.8 mm, with a side of about 2,010 mm².
+  - **It doesn't fit the board of today. With skul's extra space it fits one new board, on paper.** 84 % of 66 × 20 mm would be full, about 73 % of the mini's box as it was. skul found room towards the front, over the middle cell (x to 10, y −27 to 30, z 116 to 126.5). That makes one board of 64 × 23.4 mm plus 54 × 9.8 mm, with a side of about 2,010 mm².
 
     A script placed all parts (outlines from KiCad 10.0.9's footprints, both sides, new `F1` and `F5`, wire pads instead of the old plug), without overlaps:
 
@@ -1561,11 +1588,15 @@ In the loon, not simulated or built.
     | **with it** | **54 %** | all fit | all fit |
     | with it, nothing underneath in the extra part | **62 % of the usable area** | all fit | **all fit** |
 
-    - **The last row is the one to plan with.** `F1` is 5.4 mm tall and sets the height: 0.3 mm insulation, 1.5 mm for parts underneath, a 1.0 mm board and `F1` make 8.2 mm. The box has 8.5 mm inside with 1 mm walls (z 116 to 126.5). In the extra part the floor is 1 mm higher, so nothing goes underneath there.
+    **Accepted by the Coordinator as a trial layout (2026-12-22).** Before it counts it has to show: routing with the 20 A path in poured copper, heat, how it's fixed, and that nothing presses on the parts.
+
+    - **The last row is the one to plan with.** `F1` is 5.4 mm tall and sets the height: 0.3 mm insulation, 1.5 mm for parts underneath, a 1.0 mm board and `F1` make 8.2 mm. The box has 8.5 mm inside with 1 mm walls (z 116 to 126.5). In the extra part the middle cell's housing (top at about z 116.4, x −3 to 4) comes close, so nothing goes underneath there for now.
+    - **At the +y end the case has to step down:** from y 34.7 to 36.2 its top may only reach z 125. The charger's end, so only low parts there.
     - **The board has to be 1.0 mm thick.** With 1.6 mm it doesn't fit under `F1`'s height.
     - **Two boards aren't needed for the area,** and one has no plug between the protection and what it protects.
     - **Not shown:** that it can be routed. Copper for 20 A, vias, fixing points, heat, and room for the wires at their pads aren't in it. That takes a real layout.
-    - **The head of the pro has to take the same outline.** Not checked.
+    - **The pro's head takes the same board** above its crosswise cells: x −13 to 22.5, y −33.25 to 33.25, z 137 to 147.5 (skul, plain boxes, not measured). Heat, fixing and the lead's way are open.
+    - **Three or six cells in the pro isn't decided.** This board is meant for three. With six (3S2P) the worst short goes from 400 to about 580 A by hand. `F1` breaks 1,500 A, but the FETs were only simulated for three.
 - **`U7` LM5164**, 100 V buck, 5.0 V, 303 kHz. Feeds the AFE's `REGIN` (which makes 3.3 V) and the CAN part. Replaces `Q10`, which would have run about 2 W in a SOT-23.
 - **Input surge.** `R90` (2.2 Ω) with 4.4 µF is damped against 1 µH of wiring (about 1 Ω would be enough), so plugging in shouldn't ring towards 100 V. `D21..D23` hold the cell side near 82 V. The part's limit is 100 V.
 - **`U5` ISO1042 and `U6` UCC12050** replace the ISOW1044 (2026-12-22): its 45 V between the CAN lines isn't enough if pack voltage gets on one, see `PACK_PLUG_CAN.md`. `U5` is 2.8 mm tall, `U6` 2.65.
