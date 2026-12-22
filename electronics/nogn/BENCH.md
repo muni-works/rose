@@ -109,6 +109,8 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | **94, first (coordinator)** | Inductance of `L1` at 5, 10, 20, 50, 100 and 150 A, single short pulses, -20, 25 and 100 °C, five parts of each type. Loose coil, no board needed, see "Coil at 100 A" below | written down; more than 1.0 µH at 100 A if nothing else changes (multisim, one clamp open at 58 V) | less: damping at hart's output, a stronger clamp or another coil |
 | 95 | SSD pulled while the robot stands under the support, motors on, 20 times; then the graphics driver frozen (`HEAD_SUPERVISOR.md`, test 1b) | controlled sit, no missed count; if the computer hangs altogether, nerv acts at 50 ms | a missed count without a hang, or no sit |
 | 96 | Walking network's time: about 80 inputs, layers of 512, 256, 128, on one reserved core of the real module, 20 W mode, cameras, speech and disk at full load, one hour (rose) | longest time 1 ms or less | longer: smaller network, or fallback B in `HEAD_SUPERVISOR.md` |
+| 97 | **Load after the 48 V goes** (coordinator, hart): head at its highest load, 40 W mode, speakers loud, Wi-Fi sending, then 48 V off, 20 times. First on a lab supply at 9.0 V at `J12`, then on a real pack near empty with its cells at 10 °C, then at the lowest temperature hart lets the pack discharge. Current at `J12` recorded with 1 ms steps. Once more with the software frozen | under 7 A within 3 s and it stays there; never over 10 A for 1 s or over 8 A for 10 s; the pack doesn't switch off. Software frozen: write down the current and what switches off first | over 7 A after 3 s: speakers off in hardware first, then a lower limit for the module |
+| 98 | **CAN FD through the real neck contacts** (nerv, rose): 1 Mbit/s and 2 Mbit/s for the data, with the choke, fuses and protection as drawn, contacts new and worn, neck turning, motors loaded, one hour each | no lost frame, error counters stay at 0, eye and edges written down | packed classic CAN at 1 Mbit/s: 18 frames every 5 ms, about 47 % load by rose's calculation, before status, pack, arms and repeats |
 | 74 | Load step from the computer, head on the pack alone, charging paused, 20 times | record how much the current moves at constant load, as peaks and as 130 ms average; steady within 150 mA for 1 s, step of 1 A or more, steady for 1.5 s, `rint_updates` goes up each time | not steady enough: hart checks whether the pack can measure with less, or the board gets a load resistor |
 | 75 | Test before the first walk, `HEAD_POWER.md`: once good, once with a pack that sags under the first step, once with `Q44` bridged | good: 8 readings, "48 V gone" within 0.5 s. Sagging pack: head starts again by itself. Bridged: still "48 V good" after 1 s | head stays dark, or a bridged `Q44` isn't found |
 | 76 | `U24` bridged from input to output, then the latch says off, and once more by heat | `POWER_EN` under 0.3 V within 0.3 s, module's current falls to its off value | module keeps running |
@@ -124,12 +126,12 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | Coils | 5 × Coilcraft XAL7070-103MEC (10 µH, drawn), 5 × XAL7030-472MEC (4.7 µH, planned) |
 | Lab supply | current limit 0.1 A, through 47 Ω, set so that the bank reads 30 V. It may stay connected: if the transistor sticks, it adds only 0.1 A |
 | Bank | 2 × 1000 µF, 63 V, low resistance, plus 4 × 4.7 µF, 100 V ceramic right at the circuit |
-| Resistor | 0.1 Ω, low inductance, must take 1 J in one pulse. **With 30 V it holds the current to about 250 A, even if the transistor stays on** |
+| Resistor | 0.1 Ω, wire-wound, Vishay AC05. **With 30 V it holds the current to about 250 A, even if the transistor stays on.** It then takes about 0.75 J **[C]**. The maker's pulse curve allows about 170 J per ohm at 0.1 Ω, so about 17 J **[D]**, read off the graph (document 28730, 05-Dec-2024, page 6). Its own inductance isn't in the sheet. It only slows the current: the coil's voltage is taken at the coil's pins |
 | Transistor | CSD19532Q5B, the same as `Q44`: 100 V, 400 A pulsed **[D]**. With a gate driver chip, on a small copper board |
 | Diode | Schottky or fast type, 100 V, 200 A or more for 20 µs |
 | Current | coaxial shunt, about 5 mΩ. An ordinary one reads too high, because the current rises by up to 330 A/µs |
 | Scope | 100 MHz, 4 channels: coil voltage with two probes **directly at the coil's pins**, shunt, gate |
-| Pulse | generator with single shot, 0.5 to 15 µs |
+| Pulse | generator with single shot, 0.5 to 20 µs |
 | Heat and cold | small oven and freezer, thermocouple on the coil |
 
 **Expected [C], with an assumed coil curve:** 100 A after 2 to 7 µs and 150 A after 2 to 11 µs, depending on what the coil keeps. The coil hardly warms up in one pulse.
@@ -145,6 +147,44 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 
 **Safety**
 - 30 V isn't dangerous to touch, but the bank holds about 0.9 J and can throw hot metal. Safety glasses, a clear cover over the circuit, no rings or metal watch.
-- **A 1 kΩ, 2 W resistor stays across the bank for good.** Switch the supply off and measure under 1 V before touching anything. It takes about 7 s.
+- **Nobody touches the bank or the circuit until a meter across the bank shows under 1 V** (coordinator). Supply off first. The meter stays connected all the time, so nobody has to reach in to measure.
+- **A 1 kΩ, 2 W resistor stays across the bank for good.** It takes about 7 s to get under 1 V. The wait doesn't replace the meter: the resistor may have come loose.
+- After a stuck transistor: replace the transistor and the 0.1 Ω resistor before the next pulse.
 - Trigger from outside the cover. Nobody reaches in while the bank is charged.
 - Coils out of the oven only with gloves. No robot battery anywhere in this test.
+
+### Shopping list for the coil test
+
+**Nothing is ordered.** It goes to Cam in one piece with the other bench lists. Prices are single-unit prices in US dollars from search results and shop pages on 2026-12-22, without shipping, tax or minimum quantities. **Stock and price have to be checked again before anyone buys.**
+
+**To buy**
+
+| Part | Number | Needed | Buy | Each | Sum | Source, 2026-12-22 |
+|---|---|---|---|---|---|---|
+| Coil, 10 µH, drawn | Coilcraft XAL7070-103MEC | 5 | 5 | 3.25 | 16.25 | [Coilcraft](https://www.coilcraft.com/en-us/products/power/shielded-inductors/molded-inductor/xal/xal7070/xal7070-103/), in stock |
+| Coil, 4.7 µH, planned | Coilcraft XAL7030-472MEC | 5 | 5 | 2.55 | 12.75 | [LCSC C19191671](https://www.lcsc.com/product-detail/C19191671.html), 1,744 in stock; "from" price |
+| Bank, 1000 µF, 63 V | Panasonic EEUFC1J102U | 2 | 2 | 3.09 | 6.18 | [Newark 62W7790](https://www.newark.com/panasonic/eeufc1j102u/cap-alu-elec-1000uf-63v-radial/dp/62W7790), 8,401 in stock |
+| Ceramic, 4.7 µF, 100 V | TDK C3225X7S2A475K200AB | 4 | 5 | 2.13 | 10.65 | Findchips; DigiKey 1.34 but out of stock |
+| Resistor, 0.1 Ω, 5 W, takes the pulse | Vishay AC05000001007JAC00 | 1 | 2 | 1.40 | 2.80 | Findchips, DigiKey; 524 to 899 in stock |
+| Transistor | TI CSD19532Q5B | 1 | 4 | 2.00 | 8.00 | LCSC C473333, 620 in stock; DigiKey out of stock |
+| Gate driver | TI UCC27517ADBVR | 1 | 3 | 0.56 | 1.68 | LCSC C2653784, 26,584 in stock |
+| Diode, 100 V, 450 A for 10 ms **[D]** | ST STPS61H100CW | 1 | 2 | 3.80 | 7.60 | LCSC C154529 |
+| **Sum without the shunt** | | | | | **about 66** | |
+| Coaxial shunt, 5 mΩ, 400 MHz, 3 J | T&M Research SDN-005 | 1 | 1 | **no price found** | open | sold on quote; [maker's list](https://www.ib-billmann.de/bilder/pdf/shunts_tech.pdf) |
+
+- **The shunt is the open item.** Probably the dearest part of the list. In a normal pulse of 20 µs at 150 A it takes under 1 mJ, with a stuck transistor about 0.04 J **[C]**, of 3 J allowed. The 10 mΩ SDN-414-01 (6 J) works too. Borrowing one is enough: the test takes a day or two **[E]**.
+- **Not the low-inductance versions of the resistor:** AC04-NI has 12 nH, but the maker's pulse curves are only for AC and AC-AT, and I found no seller. Not a thick-film type either: Bourns' curve for a similar one ends at about 0.3 J for this pulse length.
+
+**A normal bench has it already**
+
+| Item | Needs |
+|---|---|
+| Lab supply | 30 V, limit at 0.1 A; a second output of 10 to 12 V for the gate driver |
+| Multimeter | stays connected across the bank |
+| Scope with probes | 100 MHz, 4 channels |
+| Pulse generator | single shot, 0.5 to 20 µs |
+| Small parts | 47 Ω, 1 kΩ 2 W, gate resistor, 1 µF for the driver, copper board, thick wire |
+| Thermocouple and its meter | -20 to 100 °C |
+| Safety glasses, clear cover, gloves | |
+
+**Not on every bench, please check:** an oven for 100 °C, a freezer for -20 °C, and an LCR meter for the check at 1 A in step 5. Most LCR meters can't put 1 A through the coil. Without one, a small pulse on this same circuit does that check.

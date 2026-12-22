@@ -139,6 +139,10 @@ All of it, each at most 200 ms old in the supervisor, pack data at most 1 s:
 
 One missing: the loop ends walking. **A person has to enable again.**
 
+## When the 48 V goes
+
+The supervisor brings the pack's current below 7 A within 3 s (`HEAD_POWER.md`, "Less load once the 48 V is gone"): speakers and microphones off, 20 W mode, mode read back, current read from the pack's own frame. Still 7 A or more after 3 s: sit down, then a clean shutdown (my proposal). **The control loop doesn't wait for any of it.** Test: bench row 97.
+
 ## Tests before the first step
 
 | | Test | Passes if |
@@ -158,6 +162,7 @@ All tests first with the motors off, then in the overhead support.
 ## Open
 
 - **A stop in mid-step still ends in a fall** (accepted for now, walking stays under the support; rose is asked whether nerv could finish a step).
+- **What the loop needs on the neck's CAN (rose, through nerv, 2026-12-22, a proposal):** 12 leg joints, waist and tilt sensor every 5 ms, nothing older than 20 ms counted from the measurement. Arms and neck every 20 ms, up to 200 ms old. nerv packs several joints into each frame: 11 frames up and 7 down, about 47 % of classic CAN at 1 Mbit/s. CAN FD is tried first (bench row 98), packed classic CAN is the fallback.
 - Loop, policy and sensors are rose's. rose has confirmed the split, the 20 ms and that the sit runs inside the loop.
 - The pack message `0x010` comes from the supervisor, `0x012` from the loop.
 - **Counter stops while the robot is getting up:** nerv would start its stored sit from a half-risen pose. Not simulated, on rose's list. Until then it counts as a fall into the support.

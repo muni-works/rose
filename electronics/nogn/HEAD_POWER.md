@@ -465,6 +465,27 @@ The line carries up to 2 A at 5 to 20 V.
 - ESTOP reads as stop whenever the head is off or hasn't booted.
 - **Open:** the motors keep their power when the head loses its own. Whether they drop torque when commands stop, and what nerv does on ESTOP, is not confirmed.
 
+### Less load once the 48 V is gone (coordinator, hart, 2026-12-22)
+
+**hart's pack switches off** at more than 10 A for 1 s, at more than 8 A for 10 s, and at 2.985 V per cell for 1 s. After that it stays off until somebody presses its button.
+
+**Rule: the head's software brings the pack's current below 7 A within 3 s after the 48 V goes.** On paper, nothing programmed. Bench row 97 has to show it at 9.0 V and cold.
+
+Current from the pack at 9.0 V, worst-case estimates from the load table **[C]**:
+
+| Head | At the pack | At 9.0 V |
+|---|---|---|
+| 40 W mode, everything on | 66.5 W | 7.4 A |
+| the same during a Wi-Fi peak | about 70 W | 7.8 A |
+| 40 W mode, speakers and microphones off | 58 W | 6.4 A |
+| the same during a Wi-Fi peak | about 61.5 W | 6.8 A |
+| 20 W mode, speakers and microphones off | 36 W | 4.0 A |
+
+- **Order:** speakers and microphones off at once, then the 20 W mode, then read it back. The first step alone gets under 7 A, but with only 0.2 A to spare in a Wi-Fi peak. So the 20 W mode belongs to it.
+- **Speakers off in hardware** do that first step without software (hart asks for it too). Still to be drawn.
+- **If the software does nothing:** 7.4 to 7.8 A stays under hart's 8 A on paper, but these are estimates. Near empty the pack may also go off by its lowest cell. Then the head loses power without warning. The robot must stay safe in that case through nerv, not through this rule.
+- Charging from `V12` stops by itself, because `V12` is gone.
+
 ### When the pack warns it is hot
 
 hart's pack sets bit 10 with cells at 52 °C or its FETs at 70 °C. It cuts off after 20 s at 57 °C (FETs 80 °C). The head must:
