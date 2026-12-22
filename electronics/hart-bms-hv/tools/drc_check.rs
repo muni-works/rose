@@ -97,7 +97,7 @@ struct Via {
     micro: bool,
 }
 struct Zone {
-    net: usize, layer: usize, pts: Vec<(f64, f64)>, fills: Vec<(f64, f64, f64, f64)>,
+    net: usize, layer: usize, prio: usize, pts: Vec<(f64, f64)>, fills: Vec<(f64, f64, f64, f64)>,
 }
 
 fn dist_pt_seg(px: f64, py: f64, x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
@@ -352,7 +352,8 @@ fn main() {
                         }
                     }
                 }
-                zones.push(Zone { net, layer, pts, fills });
+                let prio = item.find("priority").map(|p| usize_at(p, 1)).unwrap_or(0);
+                zones.push(Zone { net, layer, prio, pts, fills });
             }
             _ => {}
         }
@@ -368,13 +369,30 @@ fn main() {
         println!("  [FAB] {} micro/blind vias (HDI) - not on a standard through-via 4L stackup", n_micro);
     }
 
+    // Two nets' pours on one layer at the same priority: which one gets the copper is undefined,
+    // and KiCad can break up either (seen with a router-made +3V3 pour over the pack pours).
+    let rival = |a: &Zone, b: &Zone, tie: bool| {
+        let ((ax, ay, ahx, ahy), (bx, by, bhx, bhy)) = (zone_box(a), zone_box(b));
+        a.net != 0 && b.net != 0 && a.net != b.net && a.layer == b.layer && (if tie { a.prio == b.prio } else { a.prio <= b.prio })
+            && (ax - bx).abs() < ahx + bhx && (ay - by).abs() < ahy + bhy
+    };
+    let mut pour_fights = 0usize;
+    for i in 0..zones.len() { for j in (i + 1)..zones.len() {
+        if rival(&zones[i], &zones[j], true) {
+            println!("  [POUR FIGHT] {} and {} pours overlap on L{} at priority {}", net_names[&zones[i].net], net_names[&zones[j].net], zones[i].layer, zones[i].prio);
+            pour_fights += 1;
+        }
+    } }
+    println!("DRC Pours of different nets overlapping at equal priority: {}", pour_fights);
+
     // A zone only counts as connecting copper if no other-net track or via sits inside it.
     // This tool does not compute fills, so a pour that routing cuts up may be in pieces.
     let solid: Vec<bool> = zones.iter().map(|z| {
         if z.pts.len() < 3 { return false; }
         let (cx, cy, hx, hy) = zone_box(z);
         let ok = !segs.iter().any(|s| s.layer == z.layer && s.net != z.net && dist_seg_box(s, cx, cy, hx, hy) < s.width * 0.5)
-            && !vias.iter().any(|v| v.layers[z.layer] && v.net != z.net && dist_pt_rect(v.x, v.y, cx, cy, hx, hy) < v.size * 0.5);
+            && !vias.iter().any(|v| v.layers[z.layer] && v.net != z.net && dist_pt_rect(v.x, v.y, cx, cy, hx, hy) < v.size * 0.5)
+            && !zones.iter().any(|o| rival(z, o, false));
         if !ok && z.net != gnd_net {
             println!("  [NOTE] {} pour on L{} is cut by other nets: not counted as a connection", net_names.get(&z.net).map(|s| s.as_str()).unwrap_or("?"), z.layer);
         }
@@ -863,7 +881,7 @@ fn main() {
     render_side(true, "/tmp/hart_bms_hv_final_back.ppm");
     println!("Rendered Front & Back PPMs ({}x{})", img_w, img_h);
     // Exit 1 on any finding so build.sh can gate on it. A DRC_SNAP run reports on its input, so it never fails.
-    let findings = unconn_links + dl.iter().map(|x| x.1).sum::<usize>() + pad_pad_err + shorts + seg_seg_err + seg_pad_err
+    let findings = pour_fights + unconn_links + dl.iter().map(|x| x.1).sum::<usize>() + pad_pad_err + shorts + seg_seg_err + seg_pad_err
         + via_seg_err + via_pad_err + via_via_err + hole_err + frag + n_micro;
     println!("DRC RESULT: {} ({} findings)", if findings == 0 { "PASS" } else { "FAIL" }, findings);
     if findings > 0 && snap_out.is_none() { std::process::exit(1); }
