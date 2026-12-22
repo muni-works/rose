@@ -353,9 +353,17 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 - **Missing, not plausible, or hart's measurement counter standing still for 2 s** counts as too hot. The counter goes up only when every fitted sensor was read fresh and plausible, about every 0.2 s (expected), and it wraps around.
 - **Standing** (coordinator): keep calculating the time that's left. Below 5 minutes: warn, then sit down. Standing time from the average power of the last 60 s; walking time from the walking power (about 406 W, standing about 370 W, rose).
 
-**Charger plugged in while armed** (hart, *proposed*): no new walk, sit, both latches stopped, then tell hart "motors blocked" (CAN message with running number and checksum; hart treats it as not blocked when missing for 300 ms). Only if both latches read stopped, `VBUS48` is near 0 V and every motor port reads near 0 V. After unplugging, a person arms again.
+**Charger plugged in while armed** (hart, *proposed*): no new walk, sit, both latches stopped, then tell hart "motors blocked" (CAN message with running number and checksum; hart treats it as not blocked when missing for 300 ms). Only if both latches read stopped, `VBUS48` is near 0 V and every motor port reads near 0 V. After unplugging, a person arms again. **Rules for "motors blocked"** (coordinator): only from nerv's own readings (sit finished, both latches stopped, motor supply off), never because the sit command went out. After a restart it starts at "not blocked". Every 100 ms; the identifier is hart's to give.
 
 **Getting up** (rose, simulated): 3 to 5 s, never faster. Never command a joint past its end stop.
+
+**Head goes silent while getting up** (rose, simulated only: 176 of 180 runs end sitting, none falls; `body/sit/SIT.md`):
+1. **Before every rise:** store the joint angles the robot sits at. The path up (hip, knee, ankle angles) is stored in nerv, next to the squat.
+2. **Head silent for 50 ms:** nerv takes over, brakes over 0.3 s, then goes back down the same path to the stored angles: 2.8 s from the top, less from lower down, at least 1.2 s. It corrects the ankles with its own tilt sensor.
+3. **Hold 0.4 s, then motors off.** From the last good head message to motors off: about 3.6 s.
+4. **No 4 s limit in nerv:** the clock starts when nerv takes over, and the motors stay powered until the sit is finished. Only the backup timer ends it in hardware, 60 s after the head goes silent at the earliest.
+- Current in the simulation: 9.5 A per leg, 19 A in all. The limits stay at 14 and 28 A.
+- **Not tried:** a head that sends wrong commands before it goes silent, a push at the same time, feet not side by side. So this too only under the overhead support.
 
 ## Just under the port trip
 Until 2026-12-22 a limb port could carry almost 20 A forever, but its XT30 plug is rated 15 A continuous (30 A for 1 minute). **New, *proposed*:** the hardware trips at 16 A (14.9-16.5 A) after about 1.6 s (0.85-2.4 s). rose's longest simulated times above 14 A: 0.16 s walking, 0.3 s in a stumble (guessed), 0.61 s getting up at 1.5 times the load.
@@ -411,7 +419,9 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
      2. **Still stopped, `PT_ON` high:** the motor ports must **stay** near 0 V, because the stop line blocks the source. Any voltage: a switch of the source is stuck, no arming.
      3. **Port 5, before it is switched on:** `PT_ON` high, it must rise. It has its own branch, which a stop doesn't switch off.
      4. **After both latches are armed, every port still off:** `PT_ON` high. Each port must first read low, rise above 10 V at a plausible speed (twice as fast = a shorted resistor), and fall again after `PT_ON` goes low.
-     5. High before the test, no rise, or no fall: that port stays off until a new arming, with a message. **Never run it on a port that is on, and never use it to call such a port safe.**
+     5. **Ports on one at a time, motors not enabled:** after each one, every port that should still be off must stay near 0 V (audit). This finds two shorted diodes that join two ports.
+     6. **Voltage on a port that should be off, at any time:** message with the port's number, store it, **no arming while it's there** (coordinator 2026-12-22).
+     7. High before the test, no rise, or no fall: that port stays off until a new arming, with a message. **Never run it on a port that is on, and never use it to call such a port safe.**
    - **For the service notes: a port plug can carry the pack's voltage after a stop** if both switches of the source are stuck. Measure before touching.
    - **What it can't see:** a short that lets the port rise above 10 V, and any short that appears later. So, **after closing, one port at a time: current above standby = port off** (coordinator 2026-12-22). The same check at every standstill with the motors commanded to zero. The limit is conservative until rose has measured the standby current of each motor type. This is against heat only; no stop depends on it.
    - **While the other ports are on,** a port that is switched off must read near 0 V. Voltage there: fault, no new arming.

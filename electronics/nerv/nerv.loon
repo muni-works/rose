@@ -285,11 +285,11 @@
 [limb 4 "P4"]
 
 ;; ==== port test (coordinator 2026-12-22): about 25 mA into every port that is off, before any FET closes. PROVISIONAL until multisim has run it ====
-;; Two switches in series for the motor ports: VIN - Q60 - Q62 - R355 - R384 - PT_BUS - one BAV23S (two diodes in series) per port. STOP_KILL low takes Q63's drive away through D141, so any
+;; Two switches in series for the motor ports: VIN - Q60 - Q62 - R355 - R384 - PT_BUS - two diodes in series per port. STOP_KILL low takes Q63's drive away through D141, so any
 ;; stop, by either latch, switches this source off without the processor (coordinator 2026-12-22). D142 lifts the turn-on level by one more diode drop, so D141 wins at any temperature.
 ;; Port 5 has no part in the stop and has to be tested before arming, while STOP_KILL is still low: own branch from PT_D through R385, 6 mA at most.
 ;; One switch stuck on: nothing reaches a motor port. Both stuck on: at most 27 mA for all six together at 58 V, the pack's voltage, below the 60 V DC touch limit. The bench has to show that a motor stays limp on it.
-;; R355 or R384 shorted: twice the current, seen as twice the rising speed. One diode of a BAV23S shorted: the other one still blocks, so a running port can't feed one that is off.
+;; R355 or R384 shorted: twice the current, seen as twice the rising speed. One diode of a port shorted: the other one, in another package, still blocks, so a running port can't feed one that is off.
 ;; Source stuck off: every port fails, no arming.
 ;; Judged by each port's OWN voltage on U65, never by the source: low before the test, rising at a plausible speed, low again afterwards. Port 5 reads on P5_VSM as before.
 ;; From VIN, not VBUS48, so port 5 can be tested while the breaker is open. Nothing here may be used to declare a port safe that is already on.
@@ -310,13 +310,19 @@
 [part "R355" "Device:R" "1.1k 2512 2W (port test current)" R2512 #["1" "PT_D2" "2" "PT_M"]]
 [part "R384" "Device:R" "1.1k 2512 2W (port test current)" R2512 #["1" "PT_M" "2" "PT_BUS"]]
 [part "R385" "Device:R" "10k 1206 0.5W (port 5 test current)" "Resistor_SMD:R_1206_3216Metric" #["1" "PT_D" "2" "PT_BUS5"]]
-[part "D131" "Diode:BAV99" "BAV23S 2x 250V in series (test current, port 1)" "Package_TO_SOT_SMD:SOT-23" #["1" "PT_BUS" "2" "P1_OUT"]]
-[part "D132" "Diode:BAV99" "BAV23S 2x 250V in series (test current, port 2)" "Package_TO_SOT_SMD:SOT-23" #["1" "PT_BUS" "2" "P2_OUT"]]
-[part "D133" "Diode:BAV99" "BAV23S 2x 250V in series (test current, port 3)" "Package_TO_SOT_SMD:SOT-23" #["1" "PT_BUS" "2" "P3_OUT"]]
-[part "D134" "Diode:BAV99" "BAV23S 2x 250V in series (test current, port 4)" "Package_TO_SOT_SMD:SOT-23" #["1" "PT_BUS" "2" "P4_OUT"]]
-[part "D135" "Diode:BAV99" "BAV23S 2x 250V in series (test current, port 5)" "Package_TO_SOT_SMD:SOT-23" #["1" "PT_BUS5" "2" "P5_OUT"]]
-[part "D136" "Diode:BAV99" "BAV23S 2x 250V in series (test current, port 6)" "Package_TO_SOT_SMD:SOT-23" #["1" "PT_BUS" "2" "P6_OUT"]]
-[part "D137" "Diode:BAV99" "BAV23S 2x 250V in series (test current, port 7)" "Package_TO_SOT_SMD:SOT-23" #["1" "PT_BUS" "2" "P7_OUT"]]
+;; Two diodes in series per port, never in one package (coordinator 2026-12-22). Bus side: BAS21DW, two separate dice; if one melts, it joins only the bus and two middle points, and the port-side diode still blocks.
+;; Port side: single diodes only. Two ports in one package could be joined directly by one event.
+[part "D131" "nerv:BAS21DW" "BAS21DW-7 2x 250V separate (test current, ports 1 and 2, bus side)" "Package_TO_SOT_SMD:SOT-363_SC-70-6" #["1" "PT_BUS" "6" "PT_M1" "4" "PT_BUS" "3" "PT_M2"]]
+[part "D132" "nerv:BAS21DW" "BAS21DW-7 2x 250V separate (test current, ports 3 and 4, bus side)" "Package_TO_SOT_SMD:SOT-363_SC-70-6" #["1" "PT_BUS" "6" "PT_M3" "4" "PT_BUS" "3" "PT_M4"]]
+[part "D133" "nerv:BAS21DW" "BAS21DW-7 2x 250V separate (test current, ports 6 and 7, bus side)" "Package_TO_SOT_SMD:SOT-363_SC-70-6" #["1" "PT_BUS" "6" "PT_M6" "4" "PT_BUS" "3" "PT_M7"]]
+[part "D134" "Device:D" "BAV21WS (test current, port 1, port side)" SOD323 #["1" "P1_OUT" "2" "PT_M1"]]
+[part "D135" "Device:D" "BAV21WS (test current, port 2, port side)" SOD323 #["1" "P2_OUT" "2" "PT_M2"]]
+[part "D136" "Device:D" "BAV21WS (test current, port 3, port side)" SOD323 #["1" "P3_OUT" "2" "PT_M3"]]
+[part "D137" "Device:D" "BAV21WS (test current, port 4, port side)" SOD323 #["1" "P4_OUT" "2" "PT_M4"]]
+[part "D144" "Device:D" "BAV21WS (test current, port 6, port side)" SOD323 #["1" "P6_OUT" "2" "PT_M6"]]
+[part "D145" "Device:D" "BAV21WS (test current, port 7, port side)" SOD323 #["1" "P7_OUT" "2" "PT_M7"]]
+[part "D146" "Device:D" "BAV21WS (test current, port 5, bus side)" SOD323 #["1" "PT_M5" "2" "PT_BUS5"]]
+[part "D147" "Device:D" "BAV21WS (test current, port 5, port side)" SOD323 #["1" "P5_OUT" "2" "PT_M5"]]
 ;; U65 measures ports 1-4, 6 and 7 itself and drives the test. Each port has its OWN divider, 100k + 100k over 10k. Nothing of nerv's logic may touch BRK_S1 to BRK_S6 (audit 2026-12-22):
 ;; a dead U65 on those lines would have started the brake too late or kept it on. Ratio 1:21, 93.6 V gives 4.5 V: at most 0.5 mA into U65's own input diodes, 0.9 mA with one 100k shorted.
 ;; U65's address is 0x10 with ADDR open. It takes no part in the stop chain.
@@ -638,8 +644,7 @@
 ;; Latch 1 has to see a press first (audit 2026-12-22): otherwise, with only latch 2 stopped, latch 2 arms, Q57 lets go of the block and latch 1 stays
 ;; armed without permission. Shorted: latch 2 never arms.
 [cfp "C222" "4.7u 16V X7R 10% (latch 2 sees a press after latch 1)" C0805 "BTN_F2" "GND"]
-[part "D115" "Device:D_Zener" "MMSZ5232BT1G 5.6V (U55 input, 1 of 2)" "Diode_SMD:D_SOD-123" #["1" "BTN_F2" "2" "GND"]]
-[part "D116" "Device:D_Zener" "MMSZ5232BT1G 5.6V (U55 input, 2 of 2)" "Diode_SMD:D_SOD-123" #["1" "BTN_F2" "2" "GND"]]
+[part "D115" "nerv:MMBZ5232BS" "MMBZ5232BS-7-F 2x 5.6V separate (U55 input, both on this net)" "Package_TO_SOT_SMD:SOT-363_SC-70-6" #["6" "BTN_F2" "1" "GND" "3" "BTN_F2" "4" "GND"]]
 [c "C197" "100n 16V" "+3V3L" "GND"]
 ;; Fed from +5V_BK, the converter's own 5 V BEFORE the USB changeover (coordinator 2026-12-22): 5 V lost = contact 2 reads open = latch 2 stops, even with
 ;; a USB cable keeping the logic alive. +5V_BK too high: pressing still takes STOP2_NC to 0 V (kore 2026-12-22).
@@ -655,8 +660,7 @@
 [rhv "R311" "22k (latch 2 arms only with +3V3; U48 leaks up to 5 uA)" "+3V3" "ARM2_D"]
 [r "R312" "412k 1% (+3V3 too low, top)" "ARM2_D" "WCH_LO"]
 [r "R329" "84.5k 1% (+3V3 too low, bottom)" "WCH_LO" "GND"]
-[part "D117" "Device:D_Zener" "MMSZ5232BT1G 5.6V (U48 D input, 1 of 2)" "Diode_SMD:D_SOD-123" #["1" "ARM2_D" "2" "GND"]]
-[part "D118" "Device:D_Zener" "MMSZ5232BT1G 5.6V (U48 D input, 2 of 2)" "Diode_SMD:D_SOD-123" #["1" "ARM2_D" "2" "GND"]]
+[part "D117" "nerv:MMBZ5232BS" "MMBZ5232BS-7-F 2x 5.6V separate (U48 D input, both on this net)" "Package_TO_SOT_SMD:SOT-363_SC-70-6" #["6" "ARM2_D" "1" "GND" "3" "ARM2_D" "4" "GND"]]
 [c "C184" "100n 16V" "+3V3L" "GND"]
 ;; Schmitt buffer: C185 rises slowly and U48's inputs need fast edges (audit). D78 sits before it, so the self-test covers it.
 [part "U51" "74xGxx:74LVC1G17" "SN74LVC1G17DCKR (squares up STOP2_CLR)" "Package_TO_SOT_SMD:SOT-353_SC-70-5" #["2" "STOP2_CLR" "4" "STOP2_CLRB" "5" "+3V3L" "3" "GND"]]
@@ -717,8 +721,7 @@
 [rhv "R181" "28.0k 0.1% (contact 2 readback, processor side)" "STOP_RB2" "STOP_R2"]
 [r "R336" "19.1k 0.1% (contact 2 readback, contact side)" "STOP2_NC" "STOP_RB2"]
 ;; 58 V out of a dead processor pin: held at 6.3 V here, so U51 sees at most 0.5 V with the button pressed (needs under 0.99). Before, it could hold contact 2 closed.
-[part "D120" "Device:D_Zener" "MMSZ5232BT1G 5.6V (readback, 1 of 2)" "Diode_SMD:D_SOD-123" #["1" "STOP_RB2" "2" "GND"]]
-[part "D121" "Device:D_Zener" "MMSZ5232BT1G 5.6V (readback, 2 of 2)" "Diode_SMD:D_SOD-123" #["1" "STOP_RB2" "2" "GND"]]
+[part "D120" "nerv:MMBZ5232BS" "MMBZ5232BS-7-F 2x 5.6V separate (readback, both on this net)" "Package_TO_SOT_SMD:SOT-363_SC-70-6" #["6" "STOP_RB2" "1" "GND" "3" "STOP_RB2" "4" "GND"]]
 [r "R267" "33k 0.1% (divider)" "STOP_R1" "GND"]
 [r "R268" "33k 0.1% (divider)" "STOP_R2" "GND"]
 ;; 0.43 ms at the pins: a 48 V touch peaks for about 0.16 ms until kore's fuse opens (kore 2026-12-22). Not in the latches' path.
@@ -1486,10 +1489,8 @@
   #["D143" "same"]
   #["R328" "stop parts behind a dead U53"]
   #["D115" "latch 2 clock behind a wrecked +3V3"]
-  #["D116" "same"]
   #["R329" "watch: +3V3 too low"]
   #["D117" "latch 2 D input behind a wrecked +3V3"]
-  #["D118" "same"]
   #["U60" "watch holds latch 2 stopped"]
   #["U61" "same"]
   #["R330" "watch: +3V3 too high"]
@@ -1499,7 +1500,6 @@
   #["D119" "watch and U59 to latch 2"]
   #["R336" "contact 2 readback can not hold contact 2 closed"]
   #["D120" "same"]
-  #["D121" "same"]
   #["U31" "pack voltage on the J1 CAN lines stays out"]
   #["U62" "same"]
   #["R337" "same"]

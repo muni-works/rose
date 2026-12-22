@@ -39,7 +39,7 @@
   "ARM2_D": {
    "high": 3.0,
    "fault": 6.1,
-   "why": "+3V3 x 0.91, held by D117 and D118"
+   "why": "+3V3 x 0.91, both Zeners of D117 (Diodes DS31039, 2 mV/K). 58.1 V on the far side: 15 mW, 200 mW allowed"
   },
   "ARM2_Q": {
    "high": 3.4,
@@ -304,7 +304,7 @@
   "BTN_F2": {
    "high": 3.3,
    "fault": 6.1,
-   "why": "behind R252, held by D115 and D116: 5.88 V at 20 mA plus 0.12 V at 85 C (onsemi, typical curve)"
+   "why": "behind R252, both Zeners of D115: 5.88 V at 20 mA plus 0.12 V at 85 C (Diodes DS31039, 2 mV/K). 58.1 V on the far side: 15 mW, 200 mW allowed"
   },
   "BTN_PWR": {
    "high": 3.4,
@@ -2526,6 +2526,76 @@
    },
    "why": "port test source, from VIN"
   },
+  "PT_M1": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
+  "PT_M2": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
+  "PT_M3": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
+  "PT_M4": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
+  "PT_M5": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
+  "PT_M6": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
+  "PT_M7": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
   "PT_ON": {
    "high": 3.4,
    "fault": 5.1,
@@ -2724,7 +2794,7 @@
   "STOP_RB2": {
    "high": 2.2,
    "fault": 6.1,
-   "why": "middle of the contact 2 readback, held by D120 and D121"
+   "why": "middle of the contact 2 readback, both Zeners of D120 (Diodes DS31039, 2 mV/K). 58.1 V on the far side: 17 mW, 200 mW allowed"
   },
   "STOP_T1": {
    "high": 3.4,

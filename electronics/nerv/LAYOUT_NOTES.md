@@ -62,7 +62,43 @@ These are lessons from nerv v0.3 (`../limb-controller/v03`, retired) and nx-hat.
 - **Copper around the holes:** bare 58 V pads outside 9 mm (`H1`, `H2`), other copper outside 7.2 mm. The spacer is round, 6 mm.
 - **Under the tabs (the 12 x 12 mm at each hole):** signal parts up to 2 mm tall only. No 58 V pads and no 58 V tracks on the surface.
 - **Air gap to the tab: at least 3 mm always stays**, the insulating sheet not counted. As planned it is 5.5 mm (7.5 mm spacer minus a 2 mm part); up to 2.5 mm is rose's allowance for tolerances and bending in a fall. **Open:** the side rail's movement in a fall isn't calculated. If it needs more, rose changes the tab, not this board.
+- **No condensation, no conductive dirt on this board** (audit): the 2 mm at `J1` are only enough then. This belongs in the housing notes too.
 - **Room:** 10 mm behind the board, 11 mm in front (hard limit), 25 mm beside it for plugs and cable bends.
+
+## Next board: does it fit? (measured 2026-12-22, before any placement)
+
+Area on both sides together, in mm². Parts count with the box around their courtyard, through-hole pads count on both sides.
+
+| | old 85 x 72 | new 88.5 x 78 |
+|---|---|---|
+| usable: board minus 0.3 mm edge and the hole circles | 11,784 | 13,236 (8 mm circles) |
+| parts | 9,942 (84.4 %) | 11,391 as drawn, `Q59`'s room included |
+
+**84.4 % was tight already.** At the same filling the new board takes 11,167.
+
+| With the two charger inputs (178, *proposed circuit*) | parts | filled | against 84.4 % |
+|---|---|---|---|
+| **Option 1:** no room for `Q59`, panel 5 V stays | 11,419 | 86.3 % | **252 too much** |
+| **Option 2:** `Q59` stays, panel 5 V on its own board | 11,297 | 85.4 % | **130 too much** |
+| Both: no `Q59` and panel 5 V on its own board | 11,147 | 84.2 % | 20 to spare |
+
+- **Under the tabs:** about 200 mm² on the back (39 + 39 + 62 + 61, outside the circles) take only signal parts up to 2 mm. That costs nothing if such parts fill them, up to 200 if not. Not in the table.
+- Whether more than 84.4 % is possible only a trial placement shows.
+
+**Charger inputs, *proposed* (hart, 2026-12-22; don't draw for good, hart's switch board isn't designed):**
+- Two isolated optocoupler outputs on hart's switch board, "loop free" and "voltage free". Each conducts **only while no charger is there**, so a torn wire, a pulled plug or a dead switch board block arming.
+- **3 wires, plug GH-3** (no other GH-3 on this board; `J4` has 4 pins, `J5` 8, `J18` 11). **The common wire carries nerv's 3.3 V through a resistor and a diode, not GND.** Then a wire shorted to ground also blocks.
+- Area: plug 54, shared feed 17, two paths of 47 each, readback 14 (I2C expander, because the processor and `U65` have no free pin). Each path: load resistor, filter, paired 5.6 V clamp, Schmitt gate, its own gate into one latch. Path A joins latch 1's arming condition, path B holds `ARM2_D` low.
+- **A robot without a socket** gets a labelled bridge plug that joins all three wires.
+- **Not solved yet:** pressing the button again while armed must not stop latch 2 because path B blocks. That may take a few more small parts.
+- **Not found by hardware:** 48 V or 3.3 V on one of the two wires reads as "free". The other path still blocks; the readback compares both with hart's CAN message. The two wires shorted together also read as "free" once one of the outputs conducts.
+
+**Option 2 on paper only:** `U63` and `U64` with their parts and the limiter `U56` move to a small board at the panel, 375 less here. nerv keeps the fuse `F4` and `R339` and gets a 2-pin plug for 48 V and GND (Nano-Fit, about 103 with its pads on the other side; a GH plug isn't meant for this voltage). `J5` keeps its signals. Saves 272. It needs one more board and one more fused 48 V cable. **Open:** nerv loses `PNL_EN` and `PNL_FLT` unless the plug gets two more pins.
+
+**Plugs (audit, from the old placement):** all openings face an edge with nothing in front. Check with the real plugs:
+- `J1`, `J15`, `J19`: about 1.3 mm between the bodies, `J17` about 2 mm from `J1`. Can every latch be reached?
+- `J11`/`J12` and `J13`/`J14`: 2.5 mm between the bodies, so they can only be gripped from above and below. The housing has to leave room there.
+- `J17`, `J1`, `J15`, `J19` in front and `J20`, `J4`, `J18` on the back leave over the same edge: room for cable bends on both sides.
 
 ## Open before layout
 - hart XT90 (2+2) signal-pin H/L: check against hart's harness.

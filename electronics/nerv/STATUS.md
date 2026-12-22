@@ -1,17 +1,17 @@
 **Next board, circuit only (2026-12-22): NOT PLACED, NOT ROUTED, NOT SIGNED. Do not order.** `nerv.loon` holds the new circuit, but the placement, copper and outline (85 x 72 mm) in it are still the old ones, and the new parts have no place. The outline will be 88.5 mm high and 78 mm wide (coordinator).
 
-- **Stop chain:** fixes from audit's last reading, voltage watch `U60`/`U61`, slower button filter. Clamps at the 6.5 V inputs are MMSZ5232B: 5.88 V at most, about 6.0 V at 85 °C (onsemi, typical curve).
+- **Stop chain:** fixes from audit's last reading, voltage watch `U60`/`U61`, slower button filter. Clamps at the 6.5 V inputs are `D115`, `D117`, `D120`: two separate 5.6 V Zeners in one package each (MMBZ5232BS, Diodes DS31039), both on the same net, as audit allows. 5.88 V at most, about 6.0 V at 85 °C. **Before the order:** the sheet is from 2008, so check that the part is still made.
 - **Port readings:** each port has its own divider for `U65`. Nothing of nerv's logic touches the brake board's lines `BRK_S1` to `BRK_S6` (audit): a dead `U65` there could have started the brake too late or kept it on.
 - **`Q59` and `R383` are not fitted** (DNP). Only their room is planned, until multisim has decided.
-- **`J1`:** isolated CAN, `U31` ISO1042 with `U62` UCC33420. **`J1` stays "not safe"** until audit has agreed and multisim has run it again.
+- **`J1`:** isolated CAN, `U31` ISO1042 with `U62` UCC33420; audit has read it and agrees. **`J1` stays "not safe"** until multisim has run it again.
 - **Panel:** its own 5 V converter `U63` with cut-off `U64`.
 - **Ports:** 70 V CAN chips, a fuse per CAN line, `U65` reads every motor port, and a test current before switching on (`Q60`-`Q63`). A stop switches the test current off in hardware for the motor ports.
-- **Hidden fault, not found by any self-test:** one of the two diodes in `D131`-`D137` (BAV23S) shorted. The other diode still keeps a running port from feeding one that is off. Both dice sit in one package, so one event can short both; then a running port feeds a port that is off through one more diode pair. Ports 1-4, 6 and 7 still all go off with a stop. nerv sees it only as voltage on a port that is switched off.
-- **Checks:** 861 parts, no pin on two nets, 11 single-pin nets, all intended. Voltage check **not passed:** 281 within, 94 over, 108 not judged, 30 short. Shorted-part list: 86 parts, 56 signed by audit, **30 new or changed ones have a proposed reason and wait for audit;** `J1` is marked not safe.
-- **Footprints:** kore has compared 8, records are beside them. **Missing:** `AMASS_XT90PW22_M` (hole of pad 4 moved back to 4.65 mm after kore's check), `AMASS_XT30PW22_M` (no drawing shows which contact is which: needs a RobStride page or a measured motor plug), `TI_DWV0008A` (hart's, for `U31`).
-- **Look up before the order:** the 2 mm at `J1` rest on table values from memory (IEC 60664-1, audit). With condensation the board needs a coating there.
-- **Open:** all three multisim faults, audit's signature.
-- **Not drawn yet: the two inputs that block arming while a charger is plugged in** (with hart; required on this board version, coordinator). They need a plug and room.
+- **Hidden fault, not found by any self-test:** one of the two diodes in series of a port's test path shorted. The other one still blocks, and it sits in another package (`D131`-`D133` on the bus side, `D134`-`D137`, `D144`, `D145` single on the port side, `D146` and `D147` for port 5). One event in one package can't join two ports any more. If two parts fail, nerv sees voltage on a port that should be off: message, no arming, log.
+- **Checks:** 862 parts, no pin on two nets, 11 single-pin nets, all intended. Voltage check **not passed:** 289 within, 94 over, 101 not judged, 30 short. Shorted-part list: audit has signed all but 8 new rows (port test diodes, `R385`); `J1` is marked not safe.
+- **Footprints:** 63 straight from KiCad 10.0.9, 8 own ones compared by kore, records are beside them. **Missing:** `AMASS_XT30PW22_M` (no drawing shows which contact is which: needs a RobStride page or a measured motor plug). That blocks the order.
+- **`J1` spacing:** 2 mm is enough for 58 V and 100 V (audit; TI SDAA268 page 14 from IEC 62477-1, TI SLUP421 slide 17 from IEC 60664-1). **Only without condensation or conductive dirt** (pollution degree 2). With them it would need 2.1 mm and more: the housing has to keep the board dry.
+- **Open:** all three multisim faults, audit's signature for the whole circuit. **Audit allows placing parts, not routing.**
+- **Not drawn yet: the two inputs that block arming while a charger is plugged in** (with hart; required on this board version, coordinator). They need a plug and about 178 mm². At the old filling the board is too small for them, see "does it fit?" in `LAYOUT_NOTES.md`.
 
 ---
 
