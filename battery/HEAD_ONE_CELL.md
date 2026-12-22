@@ -2,6 +2,32 @@
 
 2026-12-22, hart, for the Coordinator, audit and nogn. **On paper. Nothing drawn, simulated, measured or ordered, no maker asked. No signature.** Why one cell, and the rule for people nearby: [`HEAD_LFP.md`](HEAD_LFP.md) 6h and 6i. **No cells in a head near people until the tests there have passed. Charging stays locked in hardware until audit signs it.**
 
+## 0. Until Cam decides: the head works without the cell
+
+Coordinator, 2026-12-22. **The head is built so that it works fully without the cell, on the robot and on the desk base.** The cell's space, floor, gas opening and neck switches stay. Without it the head goes dark during a swap and starts again on the neck.
+
+**What else is lost without the cell** (hart, on paper; nogn and skul are asked to check):
+
+| | without the cell |
+|---|---|
+| neck contact opens for a moment, or nerv switches off | **the head goes dark while the robot is walking,** not only in a swap. How long nogn's capacitors carry it: nogn. **So the legs must sit down without the head before it may walk freely.** That was a must already |
+| planned swap | the computer has to shut down first. Pulled without asking, it loses power while writing: files must survive that |
+| after a fall that breaks the neck's supply | no voice, no light, no message |
+| our own beeper and light | not needed for gas, because there's no cell. For heat on nogn's board see the next line |
+| **heat line on nogn's board** | was to run from the cell. **It has to work from the neck's 48 V alone,** and cut it |
+| `SEAT1`, the two neck switches | nogn reads them, our board isn't there |
+| start on neck or base | nogn's board has to start from the 48 V alone, with nothing on our contact |
+
+**So that nobody fits a cell into an empty bay by accident:**
+1. **A solid block fills the bay,** screwed from inside, marked "no battery, don't open". No loose cell fits beside it.
+2. **Our board, its leads and the plug for them aren't fitted.** Not only unplugged. nogn's contact for us stays unpopulated and covered.
+3. **No holder, no bare 18650 clip,** ever. The later cell comes only as a finished unit with its board and a plug of its own shape. No shop cell fits.
+4. **nogn's input for our 11 V stays off in hardware** until a part is fitted that only the battery version has. A program setting isn't enough.
+5. No charging parts for the cell on nogn's board.
+6. The head's label says "without battery", and the build list has a line for it.
+
+The gas opening stays closed by its foil or flap, so no water or fingers get in. The weight of cell and board, about 40 g and the board's, is missing at the back: skul checks the balance, the block can make up for it.
+
 ## 1. What it has to give
 
 From nogn, by hand: **26 W at the contact from 2 ms after the neck fails, 18 W after about 1 s.** That needs the computer in a 14 W mode while walking, which rose still has to confirm. For a planned swap 18 W from the start.
