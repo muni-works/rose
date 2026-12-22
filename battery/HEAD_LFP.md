@@ -1,6 +1,6 @@
 # The head's battery with three LFP cells: plan
 
-2026-12-22, by hart. **Cam decided it: three LFP cells in series, no capacitor buffer.** For the Coordinator, nogn, skul, multisim and audit. On paper: nothing drawn, ordered or measured. nogn's side is in `electronics/nogn/HEAD_LFP.md` (#54), the gas figures in `battery/HOT_GAS.md` (#36).
+2026-12-22, by hart. **Cam decided it: three LFP cells in series, no capacitor buffer.** The Coordinator has accepted the cell, charging over the neck only, the charger on nogn's board and two boards in the corners. On paper: nothing drawn, ordered or measured. nogn's side is in `electronics/nogn/HEAD_LFP.md` (#54), the gas figures in `battery/HOT_GAS.md` (#36).
 
 **[D]** maker's data sheet, **[C]** calculated by hand, **[E]** estimate.
 
@@ -11,7 +11,8 @@
 - **It carries nogn's 70 W peak, new and aged, down to 20 % charge at room temperature.** Cold isn't known.
 - **The neck charges, USB-C doesn't.** 10.65 V, 1 A, only from 0 to 45 °C.
 - **Nearly every voltage limit in the pack's firmware is wrong for these cells.** Two of them are dangerous, two would switch the head off in normal use. One chip on the board changes.
-- **The board has no place in the mini's head yet.** Best way so far: the charger moves to nogn's board, the rest is split in two.
+- **The charger moves to nogn's board, ours is split in two.** By skul's sums both fit in the "whale" head; in the other two the front one has to be 60 mm long, which it can be.
+- **On the do-not-use list until it's measured: walking with cells under 10 °C.**
 - **The lab gas test is still needed before live cells go near people.** It isn't needed to build and test the electronics.
 
 ## 1. The cell
@@ -35,6 +36,8 @@
 | Weight | 39.5 g [D] | 118.5 g; **pack about 215 g** with board, fuses and lead, without a case [E] |
 | Vent opens at | 1.8 to 2.4 MPa [D] | |
 | Papers | UN 38.3, UL 1642, IEC 62133-2 [D] | the pack needs its own UN 38.3 |
+
+**Before any order:** that an authorised seller really has it, and how old the stock is (date code). Not asked.
 
 **Why this one:** it's the only 18650 LFP cell found with a full data sheet that carries the current easily. The maker's 1.8 Ah type (AER18650m2A2) is only allowed 5.4 A, the head needs 8.6. 26650 cells are too big for the mini.
 
@@ -70,8 +73,10 @@ The reserve is 0.22 Ah or about 2 Wh. nogn counts about 1 Wh for a sit and a cle
 | **`U2`**, backup against overcharge, blows `F5` | BQ771800, 4.30 V | **BQ771824DPJR, 3.85 V** [D] | same package, pins, output and 4 s |
 | Cell pads, sensors, board outline | for 21700 | for 18650, with skul | |
 | `R2`, `Q1`, `Q2`, `F1`, clamps | | **stay** | same currents or less |
-| `F5` | open, 30 or 45 A | still open | its heater now sees about 9 to 11.7 V when `U2` fires (one cell at 3.85, the others anywhere). That's inside the 9.0 to 12.9 V we already ask for |
-| `U5`, charger | BQ25713 | **stays** | steps up and down, so 11.2 to 12 V in and 10.65 V out works |
+| `F5` | open, 30 or 45 A | still open | its heater now sees about 9 to 11.7 V when `U2` fires (one cell at 3.85, the others anywhere). That's inside the 9.0 to 12.9 V we already ask for. New: it has to break the current with 15.3 V behind it, nogn's worst charger fault |
+| `U5`, charger, with 53 parts around it | BQ25713 | **goes to nogn's board as a plain step-down charger** (nogn's candidate: BQ24172) | room, and a step-down one can't push more than it gets |
+| Charge contact | feeds the charger | **"may charge" line,** section 3 | |
+| Button | holds `TS2` low | **pulse on `TS2`, and `RST_SHUT` after 2 s,** section 3 | off with a hung program |
 | Texts and part names in the loon | 9 to 12.6 V, 12.45 V, P50B | new figures | |
 | Heartbeat and gate check | on hold | go on, section 5 | |
 
@@ -87,8 +92,8 @@ Every limit made for the old cells, from the library on main. **All new values a
 | `CELL_STOP_MV` | 4,170 | **3,600** | highest cell |
 | `cell_ovp_mv` (AFE) | 4,200 | **3,694** (73 steps) | under `U2`'s 3.85 V |
 | `CELL_RESTART_MV` | 4,100 | **by counted charge: under 95 %** | a full cell rests at 3.33 V, so voltage can't say "charge again" |
-| `charger_ibat_ma` | 2,000 | **1,024** | sheet: 1.5 A recommended, 4 A at most |
-| new: 0 to 10 °C | the same as warm | **256 mA** | our choice |
+| `charger_ibat_ma` | 2,000 | **1,000, by the level on the "may charge" line** | sheet: 1.5 A recommended, 4 A at most |
+| new: 0 to 10 °C | the same as warm | **300 mA** | our choice |
 | `OCC` (AFE), charging too hard | 5 A | **3 A** | over the cell's 4 A today |
 | `OTD` (AFE), discharge off | 57 °C | **53 °C,** back at 48 | **over the sheet's 55 °C today** |
 | `OTC` (AFE), charge off | 52 °C, back at 48 | **50 °C,** back at 47 | sheet: 55 °C |
@@ -116,20 +121,26 @@ Every limit made for the old cells, from the library on main. **All new values a
 | `HDQ_MAGIC` | 0xAA | **a new number,** so an old head program can't misread the frame |
 
 **Looked at, stay as they are:**
-- `CELL_REFUSE_MV` and the AFE's own shutdown, 2,000 mV: that's the sheet's lowest voltage.
+- `CELL_REFUSE_MV`, 2,000 mV: that's the sheet's lowest voltage. (The AFE's shutdown now gets its own value, below.)
 - Discharge trips: 10 A for 1 s, 8 A for 10 s, 20 A for 0.1 s, 40 A for 30 µs. They protect the board and the fuse; the cells stand 30 A.
 - Charging window 0 to 45 °C, starting again from 5 to 43 °C after 5 minutes. FET, chip and missing-sensor limits.
-- The charger's lowest input, 10.5 V, and its `MAX_MIN_SYSTEM_MV`, 9,216. Below about 3.07 V per cell it holds the current to 384 mA by itself, which is fine.
-- `charger_iin_ma`, 1,800: 1.1 A is enough at 1 A of charge. **Lower it to 1,300.**
+- The program for the BQ25713 (`bq25713.rs`, its input limits and `MAX_MIN_SYSTEM_MV`) goes out with the chip.
 
 **Has to be adjusted with them:**
 - `DEAD_CELL_RANGE_MV`: top from 4,300 to **3,900.**
-- `low_charge::LIMIT_MIN`, 60 minutes for a cell under 3.0 V: **20 minutes** under 2.5 V. An hour at 256 mA is a quarter of these cells' charge. 20 is an estimate, the bench decides.
+- `low_charge::LIMIT_MIN`, 60 minutes for a cell under 3.0 V: **20 minutes** under 2.5 V. An hour at 0.3 A is a quarter of these cells' charge. 20 is an estimate, the bench decides.
 - **`EMPTY_CUT_MS`, 1 s, matters more now.** After an empty cut the AFE lets go by itself at 3.13 V after 3 s. An LFP cell recovers past that every time. So the pack has to be off before those 3 s, or the head starts and stops for ever. Needs its own test.
 - **The old three-cell setting comes out of the firmware altogether.** On these cells it would charge to 4.15 V, and only `U2` would stop it, by blowing the fuse for good.
 - The rules for walking and the pack test in `PROTECTION_REVIEW.md` (3.10 V plus current times resistance, the resistance by temperature) and the storage advice ("60 % on the display") are void for this pack. New: charge counted, resistance measured, 10 °C or more.
 
 **Balancing, new, there is none today:** only while charging, only for cells over 3.40 V, when they differ by more than 15 mV, until under 8 mV. Lower down LFP's voltage says nothing about charge. With about 50 mA through the AFE, 2 % of difference takes about half an hour.
+
+**What's left of the old cells in the hardware (Coordinator: has to go too):**
+- `U2`'s 4.30 V: replaced above.
+- The charger's strap for three lithium-ion cells (`R43`, `R44` on `U5`, 12.6 V as its own default): goes with the charger. **nogn's charger gets its voltage from two resistors,** so no program can set 12.45 V.
+- The AFE has no cell type of its own, everything comes from the firmware at each start. Before that its switches are off.
+
+**The AFE's own shutdown goes from 2,000 to 2,500 mV, after 30 s.** That's what saves the cells when the program hangs, see section 3.
 
 **Who writes it:** one new firmware, tested as a whole. #206's stays on main until then. None of it goes into one-time memory before the bench test.
 
@@ -141,11 +152,26 @@ Every limit made for the old cells, from the library on main. **All new values a
 | | 5.8 A for a minute | 8.4 V or more down to 10 % [C] |
 | Start of the head | `U23` starts at 8.8 to 9.5 V, after two new resistors | a pack rests at 9.6 V or more from about 10 % up [E]. **Not checked in the cold** |
 | `U23` lets go | 6.8 to 7.4 V | our cut comes first: 7.9 V at the cells after 1 s, about 7.6 V at the plug |
-| Who charges | the neck only | **agreed.** 10.65 V, 1 A, about 12 W at the input, so 1.1 A |
-| Charging in the cold | | none under 0 °C, 256 mA up to 10 °C, 1 A up to 45 °C |
+| Who charges | the neck only | **agreed.** 10.65 V, 1 A, about 12 W. USB-C is for data and service |
+| Charging in the cold | | none under 0 °C, 0.3 A up to 10 °C, 1 A up to 45 °C |
 | Charge time | | about 75 minutes from empty [C] |
 | In the message | counted charge, "enough for a sit" | yes, both |
-| Button to the outside | two wires to a pinhole | yes. **With a hung program a long press doesn't reach the shipping state today.** Needs a way in hardware, open |
+| Button to the outside | two wires to a slot | yes, **three:** button, ground, and 3.3 V for its light |
+
+- **Charger fault (agreed with nogn):** at worst 15.3 V at our output, with two faults on nogn's side.
+  - `Q1` blocks it, 40 V type. The AFE opens it at 3.69 V per cell without our program. If `Q1` is shorted, `U2` blows `F5` at 3.85 V. **None of the three needs nogn's board or a program.**
+  - Program hung: both switches open, by the heartbeat within 0.6 s (drawn, not simulated), by the AFE after 5 s.
+- **"May charge" line:** 0 V off, about 1 V for 0.3 A, about 2.5 V for 1 A. It comes from our 3.3 V through a switch that only the living heartbeat holds closed. Dead pack, hung program, cut wire: off. The program takes it down under 0 and over 45 °C, by our sensors at the cells.
+- **"Fully off", also with a hung program (nogn's proposal, accepted):** the button held for 2 s drives `RST_SHUT`. After 1 s more the AFE opens the switches and cuts our 3.3 V (TI SLUSE13B, 12.6).
+  - The button may only give `TS2` a short pulse, and bouncing on release mustn't wake it. `LD` has to be under about 0.8 V, so the body goes off first.
+  - **Its light needs no program:** an LED from 3.3 V to the button's line. Lit while somebody holds the button, dark when the 3.3 V are gone. Text: "Hold until the light goes out."
+- **What if nobody presses it:**
+
+  | what hangs | what happens | cells |
+  |---|---|---|
+  | the head's computer | nogn's `U36` resets it or switches it off. Otherwise it runs on until our empty cut, 10 to 60 minutes | survive |
+  | **our program** | its watchdog restarts it. If that fails too: switches open within 0.6 s, the head goes dark. The board goes on drawing about 22 mA | from full about 2 days, from 20 % about 10 hours, until the AFE switches itself off at 2.5 V. **They survive if they're charged within about 10 days after that** (1 % left, 0.04 mA; the 1 % is a guess) |
+  | the AFE's own trip and shutdown broken as well | nothing stops the 22 mA | **lost,** and never charged again (under 2.0 V counts as dead) |
 
 - **nerv has room for it:** 18 to 20 W at its port, only while sitting or standing.
 - **The pack uses about 22 mA while it's on.** Off the neck that empties it in about 2 days. On the neck it means one small recharge every few hours.
@@ -155,7 +181,7 @@ Every limit made for the old cells, from the library on main. **All new values a
 ## 4. For skul
 
 - **Cells:** three of 19 × 70 mm. They fit in all three head shapes (skul).
-- **The board has no place yet, and it's bigger than the 64 × 23 mm I first told skul.** By part area, both sides, filled to 55 %, which is what a trial placement reached for the old pack:
+- **The board is bigger than the 64 × 23 mm I first told skul.** By part area, both sides, filled to 55 %, which is what a trial placement reached for the old pack:
 
   | | parts | board |
   |---|---|---|
@@ -163,8 +189,9 @@ Every limit made for the old cells, from the library on main. **All new values a
   | **without the charger, moved to nogn's board** | 1,750 mm² | about 1,600 mm², such as 64 × 25 or 50 × 32 mm |
   | two boards in the corners beside the upper cell, 16 × 68 mm each | 2,220 mm² | 2,180 mm², fits by area, tight in height |
 
-  **I'd go for the charger on nogn's board and two boards in the corners.** The whole current stays on the first one: fuses, switches, shunt, AFE, backup, cut-off (about 1,300 mm², 60 % full). The second has processor, memory, lights and button. Between them only signals. The gate and shunt lines must not cross. **Nothing is placed, and nogn hasn't been asked whether there's room for about 470 mm² of charger parts.**
-- **Thickness:** 8.2 mm with the 5.4 mm high fuse and a 1.0 mm board, in corners of 10 mm less liner.
+  **Decided: the charger goes to nogn's board, and two boards sit in the corners** (Coordinator, if skul confirms the space). The whole current stays on the first one: fuses, switches, shunt, AFE, backup, cut-off (about 1,300 mm², 60 % full). The second has processor, memory, lights and button. Between them only a flat cable with 12 to 14 signals, about 0.3 mm thick. The gate and shunt lines must not cross. If it burns, the pack switches off. The second board may be 50 to 60 mm long and has parts on one side only. **By part area, nothing is placed.**
+- **A closed wall between the tunnel and both boards,** steel towards the gas, insulating mineral towards the board. The gas test has to show it.
+- **Thickness:** 8.2 mm for the first board, with its 5.4 mm high fuse and 1.0 mm of board. The second about 4 to 5 mm. About 8 mm free behind one end for the thick wires.
 - **Weight:** about 215 g.
 - **Gas opening: plan with 14 cm² per end.** By hand 2 to 3 cm² are enough [C]: 1.5 l in 0.3 s, doubled, at 450 to 700 °C and 0.1 bar. But the 0.3 s come from other cells, and nobody has published the flow for these. skul has 17 to 19 cm² per side, which is plenty.
 - **Direction:** backwards. Away from the face, the neck cable and hands. **Both cell ends need a way out,** because we don't know which one opens.
@@ -229,12 +256,12 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 
 ## Open
 
-1. Cam or the Coordinator: OK for this cell, and for neck-only charging.
-2. Bench, with a few cells once an order is allowed: voltage at 8.6 A and 5.8 A at 0, 10 and 23 °C, new and aged; resting voltage at 10, 20 and 50 %.
-3. skul and nogn: a place for the board, and whether the charger can move to nogn's board. **The biggest open point.**
-4. Hardware way into the shipping state with a hung program. Whether transport needs a real break in the line.
-5. `F5`: still no sheet for a part above 12 A.
-6. `Q1`'s gate check, the faster `Q2` check, multisim's runs.
+1. **`Q1`'s gate check and the faster `Q2` check: before any layout** (Coordinator). Draw, then audit, then multisim.
+2. An authorised seller with fresh cells.
+3. Bench, once an order is allowed: voltage at 8.6 and 5.8 A at 0, 10 and 23 °C, new and aged. nogn's highest total resistance at half charge: 174 mΩ for 70 W, 209 for 58, 259 for 47, 338 for 36, 675 for 18. Resting voltage at 10, 20 and 50 %.
+4. skul: the final place for both boards, after Cam has picked the shape. The button's slot with its light.
+5. `F5`: still no sheet for a part above 12 A. New demand: 15.3 V.
+6. Whether transport needs a real break in the line.
 7. **Then** the loon, the trial placement and a new layout. The board on main stays do-not-order.
 
 [1] Lugaresi et al., Fire Safety Journal 162 (2026) 104750, open access.
