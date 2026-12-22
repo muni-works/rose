@@ -47,6 +47,14 @@
 
 `POWER_EN` must also wait until the module's supply is stable **[D]**. Today it rises together with it.
 
+**Simply tying `SHUTDOWN_REQ*` to `POWER_EN` would make a restart loop.** The module holds the request in a latch that clears when `POWER_EN` goes low **[D]**. Our wake signal stays high while there is power, so the module would start again at once, even after overheating.
+
+**Plan, not in the netlist yet:**
+
+- One latch on the board holds the module and the converters off. `SHUTDOWN_REQ*` sets it, and so does level 2 of the temperature cut.
+- `U6` and `U7` start from `SYS_RESET*`, not together with the module's supply. Both need fast discharge to meet 1.5 ms. The 1.8 V supply needs 4 ms.
+- **To decide:** what starts the head again after a clean shutdown. Proposed: 48 V arriving again, or the pack being switched on again. After an overheating cut, only once it has cooled as well.
+
 ## Hardware temperature cut
 
 Not designed. The plan:
