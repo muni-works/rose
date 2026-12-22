@@ -20,12 +20,14 @@
 ## Proposed torque limits
 | joint | motor | peak | **limit, each** | needed to hold 0.35 kg level |
 |---|---|---:|---:|---:|
-| J1 | RS02 | 17 N·m | **10** | 6.3 |
+| J1 | RS02 | 17 N·m | **8.5** (was 10) | 6.3 |
 | J1, if RS03 | RS03 | 20, our own cap | **14** | 6.3 |
 | J2, two motors | RS02 | 17 | **6** | 3.2 |
 | J3 | RS02 | 17 | **6** | 2.8 |
 | J4 | RS00 | 14 | **6** | 2.8 |
 | J7, gripper | EL05 | 6 | **2.5** | not worked out |
+
+**J1's 8.5 N·m goes with its 2.5 rad/s speed limit** (coordinator, 2026-12-22). **Calculated, to be confirmed on the bench.** Reasons, stopping distance and what to do when it isn't enough: [DRIVEN.md](../study/mini-j1-stop/DRIVEN.md). The current table above still uses 10, so it's slightly high.
 
 **Cost:** nothing at the 0.35 kg payload. The quickest lifts take about 1.4 to 2.2 times as long, and grip drops from 240 to about 100 N.
 
