@@ -6595,7 +6595,7 @@
 		(net 25)
 		(uuid "badj0000-0000-4000-8000-000000000102")
 	)
-	(footprint "BADJ_SILK_ART" (layer "F.Cu") (uuid "a1b2c3d4-0001-4000-8000-00000000bad1")
+	(footprint "badj:BADJ_SILK_ART" (layer "F.Cu") (uuid "a1b2c3d4-0001-4000-8000-00000000bad1")
 		(at 42.5 28.0 0)
 		(attr board_only exclude_from_pos_files exclude_from_bom)
 		(fp_line (start -33.000 -26.650) (end 2.500 -26.650) (stroke (width 0.160) (type solid)) (layer "F.SilkS"))

@@ -111,13 +111,13 @@ Parts, nets, placement, the outline and the panel window are generated from `bad
 
 - all copper: 391 traces and 98 vias
 - the stackup, solder-mask and silkscreen colours, and ENIG finish
-- the board-wide silkscreen art (`BADJ_SILK_ART`)
+- the placement of the board-wide silkscreen art (its source is `badj.pretty/BADJ_SILK_ART.kicad_mod`)
 
 The `J3` land pattern and the art under the panel are KiCad footprints in `badj.pretty/`, placed by Loon. To regenerate, add `electronics/badj` to `VCAD_KICAD_FOOTPRINTS`.
 
 ### Open pre-fab findings
 
-- **FAB-BLOCKING: check the display cable on a real `GDEY0213Z98` before ordering.** The cable path below comes from drawings only. Confirm that panel pin 1 is at the top with the tail to the left, which side the contacts face, the exposed contact length, and that the tail survives the fold. No panel is on hand to test with, so none of this has been checked. Not caught by ERC, DRC or the parity checks.
+- **FAB-BLOCKING: check the display cable on a real `GDEY0213Z98` before ordering.** The cable path below comes from drawings only. Confirm that panel pin 1 is at the top with the tail to the left, which side the contacts face, the exposed contact length, and that the tail survives the fold. No panel is on hand to test with, so none of this has been checked. The panel drawing puts the contacts on the front of the tail, so after the fold they should face away from the board. The `J3` drawing appears to show contacts on both sides but doesn't say so in words, so test that the panel makes contact this way round. Not caught by ERC, DRC or the parity checks.
 - **`J3` part and the off-centre display: approved 2026-12-22, needs a real-panel check before fab.** GUOCONN `0.5K-GX-24PWB-R` replaces Hirose `FH12-24S-0.5SH(55)`.
 
 Not fab-blocking:
