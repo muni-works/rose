@@ -2,7 +2,7 @@
 ;
 ; "There should only be one mini. The body mini is the mini" (361 mm reach: 175 upper + 186 forearm).
 ; Frame (zero pose): J1 axis on +Z, shoulder pitch J2 at (0, 0, 132), arm stretched along +X (mm, deg).
-;   J1 yaw / sho pitch (0,     0, 0..55)    RS03 in tulip pedestal base (z = -45..55; omit base on rose body)
+;   J1 yaw / sho pitch (0,     0, 0..41.5)  RS02 in tulip pedestal base (z = -45..41.5; omit base on rose body)
 ;   J2 sho pitch       (0,     0, 132)      Twin RS02, superellipse n=3 knob r 52 x w 104
 ;   J3 upper roll      (109.5, 0, 132)      RS02, 3 mm roll seam at x = 109.5
 ;   J4 elbow           (175.0, 0, 132)      RS00, superellipse n=3 knob r 40 x w 74, cup cut r 42.5
@@ -120,14 +120,14 @@
     [circ-z-sec -14.0 57.0]
     [circ-z-sec   6.0 55.5]
     [circ-z-sec  30.0 55.5]
-    [circ-z-sec  46.0 54.0]
-    [circ-z-sec  52.0 51.0]
-    [circ-z-sec  55.0 47.0]]]]
+    [circ-z-sec  34.0 54.0]
+    [circ-z-sec  38.0 51.0]
+    [circ-z-sec  41.5 47.0]]]]
 
 ; ------------------------------------------------------------------ 2. J1->J2 TURRET SADDLE ----
 [let tur-stalk
   [loft #[
-    [circ-z-sec  56.5 47.0]
+    [circ-z-sec  43.0 47.0]
     [circ-z-sec  62.0 49.0]
     [xy-sec      76.0 46.0 51.0]
     [xy-sec      94.0 45.0 52.0]

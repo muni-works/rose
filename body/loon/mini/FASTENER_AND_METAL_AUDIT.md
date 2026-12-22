@@ -1,13 +1,13 @@
 # rose mini v2 — Fastener, Sheet-Metal & Joint-Range Audit
 
-Native parametric Loon build (`body/loon/mini/*.loon`, zero Python / zero STL intermediaries). K1-class **1,058.6 mm** humanoid (`7.12` heads tall w/ real `skul mini` height) sized around real **RobStride RS06 / RS03 / RS02 / RS00** actuator envelopes, synced to **`skul mini`** (`head/desk/SKUL.md`) and **`lymb mini`** (`lymb_mini_folded.loon`).
+Native parametric Loon build (`body/loon/mini/*.loon`, zero Python / zero STL intermediaries). K1-class **1,058.6 mm** humanoid (`7.12` heads tall w/ real `skul mini` height) sized around real **RobStride RS06 / RS02 / RS00** actuator envelopes, synced to **`skul mini`** (`head/desk/SKUL.md`) and **`lymb mini`** (`lymb_mini_folded.loon`).
 
 ## Proportion Summary (Before → Re-proportioned)
 
 | Ratio | Previous (`v4`) | Re-proportioned (`v6`) | Notes |
 | --- | ---: | ---: | --- |
 | Total height (`H`) | `1,005.0 mm` | **`1,058.6 mm`** | Real `148.6 mm` `skul mini` ovoid (`7.12` heads) |
-| Chest W × D × H | `250.6 × 144.9 × 208.4` | **`258.4 × 144.9 × 214.4`** | `FLANK_Y = 120.0`, `CHEST_WCOL = 0.72` |
+| Chest W × D × H | `250.6 × 144.9 × 208.4` | **`258.4 × 144.9 × 214.4`** | `FLANK_Y = 99.5`, `CHEST_WCOL = 0.76`, `J1_DRUM_R = 39.3` |
 | Waist W × D (`waist/chest`) | `114.0 × 94.0` (`0.45`) | **`158.0 × 100.0` (`0.61`)** | Flush superellipse Muni orange reveal ring |
 | Pelvis W × D × H (`pelvis/waist`) | `191.0 × 111.0 × 143.0` (`1.68`) | **`185.0 × 111.0 × 143.0` (`1.17`)** | Removed `-10%` top pinch; no pear flare |
 | Thigh : Shin (`thigh/shin`) | `166 : 260 mm` (`0.64`) | **`218 : 228 mm` (`0.96`)** | `LEG_KNEE_Z = -344`, `LEG_ANKLE_Z = -572`, `LEG_SOLE_Z = -618` |
@@ -55,7 +55,7 @@ Press-brake standard (shared with `rose full` & `lymb mini`): `t = 3.175 mm`, `R
 | --- | --- | --- | ---: | --- | --- |
 | Pelvis | Hip roll L/R | RS06 (`Ø88×64`, 36 N·m, 8 A cont) | 2 | `torc pro` ×2 (`$139`) | 4× M2.5 @ `Ø48` A2.4 BCD (`6 mm` brass standoffs) |
 | Pelvis | Waist yaw | RS02 (`Ø78.5×41.5`, 17 N·m, 4.4 A cont) | 1 | `torc pro` ×1 (`$139`) | 4× M2.5 @ `Ø48` A2.4 BCD (`6 mm` brass standoffs) |
-| Torso | Shoulder J1 L/R (`lymb mini`) | RS03 (`Ø107×56.6`, external arm) | 2 | *(owned by `lymb mini`)* | `10°` canted flank sockets (`FLANK_Y = ±120 mm`) |
+| Torso | Shoulder J1 L/R (`lymb mini`) | RS02 (`Ø78.5×41.5`, external arm) | 2 | *(owned by `lymb mini`)* | `10°` canted flank sockets (`FLANK_Y = ±99.5 mm`; `J1_DRUM_R = 39.3`, `J1_BORE_R = 40.3`, `J1_OPEN_R = 36.3`, `J1_BEZEL_R = 39.8`) |
 | Torso | Neck / `skul mini` | — (in `skul mini`) | — | `torc mini` ×1 (`$79`) | 4× M2.5 @ `Ø32` provisional BCD (`8 mm` standoffs) under `cnc-neck-flange` |
 | Legs | Hip pitch L/R | RS06 (`Ø88×64`) | 2 | `torc pro` ×2 (`$139`) | 4× M2.5 @ `Ø48` A2.4 BCD (`6 mm` standoffs) |
 | Legs | Hip yaw L/R | RS02 (`Ø78.5×41.5`) | 2 | *(paired w/ hip pitch)* | — |
@@ -67,7 +67,7 @@ Total body-only `torc` fleet modeled in `full_mech.loon`: **7× `torc pro` (`$97
 ## `skul mini` & `lymb mini` Interfaces
 
 - **`skul mini`** (`head/desk/SKUL.md`): `127.2 × 106.0 × 146.6 mm`, `44.0 mm` IPD, unified PA12 collar `Ø64 → Ø59.6 → Ø64 mm`, `torc mini` (`$79`). Torso matches `CHEST_NECK_Z = 294.0 mm`, `NECK_X = +4.0 mm`, open `Ø46 mm` bore on `cnc-neck-flange`.
-- **`lymb mini`** (`lymb_mini_folded.loon`): note `lymb_mini_folded.loon` header comment says `Ø100 × 55 mm` for `J1 = RS03`, while `lymb_v11_folded.loon` / `mech_helpers.loon` datasheet envelope is **`Ø107 × 56.6 mm`**. `rose mini` sizes the flank bezel (`J1_BEZEL_R = 54.0 mm`, `J1_BORE_R = 54.5 mm`) for the larger **`Ø107 × 56.6 mm`** envelope so it fits safely either way.
+- **`lymb mini`** (`lymb_mini_folded.loon`): `J1 = RS02` (`Ø78.5 × 41.5 mm`; `4× M4` Ø52 back, `6× M4` Ø24 output). Matches the rose mini J1 flank socket: `FLANK_Y = ±99.5 mm`, `10°` cant, `J1_DRUM_R = 39.3 mm`, `J1_BORE_R = 40.3 mm`, `J1_OPEN_R = 36.3 mm`, `J1_BEZEL_R = 39.8 mm`.
 
 ## 13-DOF Kinematic Sweep (`vcad check-joint-range --chain --step 5 --resolution 2`)
 
@@ -90,4 +90,3 @@ Total body-only `torc` fleet modeled in `full_mech.loon`: **7× `torc pro` (`$97
 1. **Hollow upper-thigh shell slot:** Replace solid upper-thigh loft with a hollow `3 mm` shell + inboard entry slot to clear `l/r_hip_pitch` across full `-110..+50°` and `l/r_hip_roll` adduction to `-24°`. Also add `~1.5 mm` relief inside the front corner of `thigh_u` to remove the two hairline `RS06` slivers visible in the cutaway render.
 2. **Knee flexion `+80° → +95°+`:** Trim lower-thigh rear hamstring loft or deepen calf rear tuck if deeper squat is needed (coaxial `r = 47 mm × 82 mm` barrel encloses `RS06` `Ø88×64`, and dual `RS00` calf motors clear both the knee cutout and white shell with `0.0 mm³` overlap).
 3. **Provisional `torc mini` hole pattern:** Lock exact BCD once `torc mini` PCB exits concept layout.
-4. **Confirm `lymb mini` J1 OD:** Reconcile `lymb_mini_folded.loon` (`Ø100×55`) vs `RS03` datasheet (`Ø107×56.6`).
