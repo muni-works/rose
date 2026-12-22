@@ -1210,3 +1210,5 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 
 - **Hard stops (audit, rose):** first robot 20 down and 19 back with the 12 chin. Later, before people get close, 17 and 16, unless a 40 mm block slides through freely on the real parts. So the stops are separate parts that can be swapped. audit advises against 18: too little nod left later (about 14 by rose). A flat hand fitting does not make the spot safe.
 - Open: gap between chin and neck over the whole travel, at least 25 or always at most 4 (audit). Inside the hollow it closes from 23.6 to 2.9, so it is a squeeze spot. Speaker and room behind the new mouth not checked.
+
+**Cam, 22 December: "12, then let's make the next shell a bit more elegant - any ideas?"** Chin: 12 longer, underside straight and level, mouth 6 lower and 15 % smaller (`headchin12.rs`). Decided for the look. Inside room, speaker and the gap between chin and neck still have to be checked. Next: calmer shell.
