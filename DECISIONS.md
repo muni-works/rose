@@ -71,6 +71,7 @@ Simulated only. Details in `body/sit/SIT.md`, newest state in [#192](https://git
 | 2026-12-22 | **Balance on the way down: 0.05 s of tilt-rate correction. Never back to 0.1** | rose | 0.1 made it shake and fall |
 | 2026-12-22 | **The final sit has to hold by shape, without power and without friction.** Direction: rests that only touch when the leg is folded, and a small catch at the waist. Not drawn | Coordinator; direction rose | friction changes with wear and warmth |
 | 2026-12-22 | **A sitting robot is never left free:** overhead support or a stand | Coordinator | 20 N, a light push, can tip it |
+| 2026-12-22 | **To take off the head or pull the battery the robot sits, and a brace on the support holds its trunk.** Then the block at the head. Neither exists, so until then nobody does it | audit; brace rose | upright doesn't work with the motors off, and a sitting robot can tip when pulled |
 | 2026-12-22 | **A person checks the floor before each session,** box 7 in [`PRE_SESSION.md`](PRE_SESSION.md) | rose, nerv, kore | the robot can't measure it well enough |
 | 2026-12-22 | **No more sit simulations until joint friction is measured.** Then they run again with that figure | Coordinator | every result so far rests on a guessed friction |
 
