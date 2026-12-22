@@ -140,7 +140,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 - **Start-up** (calculated for the smallest limits and the largest capacitors; `U5` delivers at least 1.04 A at 295 kHz; steps 1 to 2 were calculated with 0.95 A):
   1. `U5` fills 132 uF ahead of `U58` in at least 1.75 ms: 0.4 A. Nothing else is connected yet.
   2. `U58` raises `+5V_BK` at 0.07 to 0.38 V/ms (`C208` 10 nF; TI: 2000 / pF, spread as its current of 0.81-3.82 uA). 480 uF take at most 0.18 A. `U28` keeps every load off until 4.0 to 4.6 V. `U58` gets at most 0.9 W, falling to nothing, and about 6 mJ in all. Even lasting, that would be under 70 C of warming at TI's 74.5 C/W; it shuts itself off at 154 C.
-  3. `U28` then switches `+5V` on: capacitors 0.09 A, 3.3 V side about 0.4 A, still 0.18 A for the ramp: about 0.7 A. With the planned 22 uF more on the 3.3 V it's about 0.77 A (`U6` ramps in 0.8 ms, TI typical, no limits given; audit). **The panel (up to 0.37 A; `U56` may pass 0.52 A for about 1.2 ms while kore's 56 + 22 + 22 uF, 120 uF at most, charge) waits** for at least 18 ms (`R317`, `C215`). The fastest ramp is over in 4 ms. The slowest takes about 18 ms, but then the capacitors need only 0.03 A. The sum with 0.52 A is then 0.95 A, against at least 1.04 A at 295 kHz. Without the delay it would be about 1.1 A or more.
+  3. `U28` then switches `+5V` on: capacitors 0.09 A, 3.3 V side about 0.4 A, still 0.18 A for the ramp: about 0.7 A. With the planned 22 uF more on the 3.3 V it's about 0.77 A (`U6` ramps in 0.8 ms, TI typical, no limits given; audit). **The panel (up to 0.37 A; `U56` may pass 0.52 A for about 1.2 ms while kore's capacitors charge: now 33 + 22 + 2 x 22 uF, 109 uF at most; calculated with 120) waits** for at least 18 ms (`R317`, `C215`). The fastest ramp is over in 4 ms. The slowest takes about 18 ms, but then the capacitors need only 0.03 A. The sum with 0.52 A is then 0.95 A, against at least 1.04 A at 295 kHz. Without the delay it would be about 1.1 A or more.
   4. Everything on: 0.82 A of at least 1.04 A, table below. Firmware raises its clock and wakes the CAN chips only 100 ms after its own start.
   - **No bouncing:** when `U28` connects, `R316` drops at most about 5 mV during the 1.7 ms soft start, while the ramp gains at least 110 mV. TI gives no hysteresis for `U28`, so watch it on the bench.
   - **No latch can arm:** `U59` holds both STOP latches for at least 120 ms after latch 2's supply is good, and starts again after every dip. After that, arming still needs a new button press.
@@ -187,8 +187,15 @@ The metal frame is tied to pack minus **only on nerv**: 1.41 Mohm to minus, 0.94
 
 ## Panel (kore)
 - I2C behind `U57`: `0x20` buttons and lights, `0x2F` fan (not final), `0x48` temperatures (reserved). Read at least every 0.5 s.
+- **Panel's own 5 V converter** (next board): dead, shorted or missing, the stop button still stops and the robot still sits. The warning light may be off then, but nerv must report it.
 - **Panel lost** (no answer for 2 s): at once arms down, no new movements, warning. Controlled sit 10 s later.
-- **Fan lost** (below half its set speed for 5 s): the same, sit 10 s later.
+- **Two blowers on the panel** (coordinator; rose, kore, gryp 2026-12-22, *proposed*; needs more 5 V than today's board gives):
+  - **Lost** = below half its set speed for 5 s.
+  - **One lost:** the other to full speed, arms down, warning, no new walking, feet side by side, sit within 1 minute, sooner at a temperature limit.
+  - **Both lost:** arms down, sit 10 s later.
+  - **After "sit finished":** leg motors off. If the sit isn't finished they stay powered. Two minutes later port 6 off: first the head to the middle and level, slowly, 10 s at most. Off at once if a neck motor is limp or only holds, a reading is missing, the head is silent or something blocks.
+  - **Head silent:** nerv commands full speed itself.
+- **Tilt motor of the neck** at 80 °C with the head still, 85 °C while it moves: arms down. A missing reading counts as hot.
 - **After any gap in the answers, however short:** write all settings again (lights, fan, temperature chip) and read them back. The chips may have restarted.
 - **Fan chip watchdog:** switch on its continuous mode at every start and after every gap; it is off after power-up. Then the fan runs at full speed if nerv goes silent.
 - **Panel's 3.3 V:** read it every round on the third input of `0x48`. Below 3.0 V or above 3.6 V counts as panel lost.
@@ -365,6 +372,10 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 | 6 | Panel or cooling | panel lost; its 3.3 V wrong; fan lost; too hot; a temperature sensor missing |
 
 ## Arming checks (each start, each with its own reported reason)
+**After the voltage watch has tripped, or the 3.3 V or 5 V was ever out of range:** store it in flash. No arming, also not after a restart, until a person has checked the board and cleared it (coordinator 2026-12-22). A dead processor doesn't arm anyway; the hardware part of this rule is still to be drawn.
+
+**For all first tests:** a separate switch or pull-out plug in the pack lead, outside the robot and within reach, that can break the full current at 58 V DC.
+
 1. Pack side no higher than 51.8 V nominal (51.18-52.42 V). Hardware keeps the limb ports off above it; firmware reports why. `U38` does it in hardware by making the arm edge a stop. The processor has no pin on `HV_BLOCK` any more: with both latches stopped and `ARM_HOLD` low, `ARM_D_M` high without `BRK_BAD` means "pack above 51.8 V". Read it only while the button is released, because `ARM_HOLD` has to be low for it. `U3` measures the pack as well; check that first.
 2. Brake board answers with its square wave, and each channel passes its self-test: current pulse right, and each of its two switches proven to block alone. Leave time between channels to recharge: a 100 us pulse takes about 4.4 V out of 1,000 uF.
 3. **Breaker or port stuck on** (audit; *proposed*):
