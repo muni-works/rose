@@ -1,5 +1,7 @@
 # kore v0: can D0 be untangled between the chips? (paper check, 2026-12-22)
 
+> **Made with a wrong memory footprint (rows 0.65 mm apart, the chip has 0.7).** The D0 result has to be redone, see [FOOTPRINTS.md](FOOTPRINTS.md).
+
 **Answer: not as kore is laid out now. No swaps are allowed, and I found no complete route.** The best result on kore's three signal layers was 64 of 74 nets, with the 2 mm gap between the ball fields. A wider gap or a fourth signal layer helps, but neither one alone gave a full route. This is a limited search, not proof that no route exists.
 
 ## What may be swapped: nothing
