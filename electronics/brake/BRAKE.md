@@ -263,6 +263,20 @@ On paper only, goes into the circuit after multisim's run. **Two plus and two gr
 - `BRK_STAT` 72 % (nerv's choice): one contact open. Finish the step, sit, no new start. A failed channel goes first and sends its own value.
 - **Open:** whether nerv can have the ports on during the test; the amplifiers on the plus side have to take the full bus, 93.6 V for a short time (no part chosen, no sheet read); U20 needs four more measuring inputs, and it has none free; whether it catches 0.2 ms cleanly; a plug at nerv that isn't pushed in fully could open both contacts of a pair, the latch and this test have to cover that.
 
+**audit's reading (2026-12-22): no single contact and no single part on this board ends braking. One thing still can: nerv's one 2x2 plug.** If its latch breaks or it isn't pushed in fully, all four contacts can go together, also after a good test. Help: a latch that is visibly closed, the cable fixed close to the plug, a pull test at assembly. Two separate plugs would solve it. For the coordinator to decide.
+
+**What the test has to do as well (audit):**
+- compare the sum of a pair with what the bus's rise calls for, and plus with ground, so equal faults on both contacts show
+- each amplifier: zero before the pulse, a signal during it, zero again after it. That also takes out its offset
+- with a multiplexer in front of U20: one channel with a known, different voltage in the same round, or a stuck one looks perfect
+- four wires of the same length and size
+
+**Limit between good and bad:** with two wires 10 % apart, resistors and amplifiers at 1 % each and 4 steps of the converter, a good contact carries at least 46 % of its pair's current at the lowest 9 mV. **Limit 35 %: it finds a contact that has got about 7 mohm worse** (8 mohm per path assumed). Accuracy of the amplifier not read yet.
+
+**One ground contact open:** 19 A through the other one put 0.15 V between the two boards' grounds. D2 and D3 are silicon and carry next to nothing at that voltage, also hot (estimate, the sheet has no value that low), R16 lets 1.5 mA through.
+
+**Plus-side amplifiers:** candidates TI INA281 and INA293, inputs up to 110 V, 120 V absolute (audit, limits only). Each gets its supply through its own resistor and a large resistor in front of U20's input, so a broken one can't put the bus onto the 2.85 V, U20 or nerv. To be gone through one short at a time.
+
 ### Single failures that can drop the robot, or end all braking
 
 For Cam's decision about free walking. Each one is a single part or contact.
