@@ -2,7 +2,11 @@
 
 **Nothing is drawn, bought or measured.** Voltages are calculated. Drawing starts when nerv has committed its side.
 
-For a person standing at least 1.5 m from the robot, only with the robot attached to the overhead support. Pressing it turns the motors off at once and **the robot drops into the support.**
+**Where the person stands** (coordinator, through rose, 2026-12-22), measured along the floor:
+- **Robot's hands empty:** at least 1.5 m from its feet.
+- **Anything in a hand:** at least 2.5 m from that hand's shoulder, at any arm height.
+
+This holds for everyone nearby, also for whoever holds the button. Only with the robot attached to the overhead support. Pressing it turns the motors off at once and **the robot drops into the support.**
 
 **This is the stop for all first runs of the mini** (coordinator, through nerv, 2026-12-22). klik comes off, and with it nerv's plug `J7` and its extra stop input. `J4` and its pins stay as they are.
 - **As long as this is the only stop, the robot stays in its support.** Before it walks without the support it needs a stop on its back, a wireless one, or both. Cam chooses then; nothing is planned yet.
@@ -15,7 +19,7 @@ One latching button with two separate normally-closed contacts, four wires, 5 V,
 - **Contact 2** joins `STOP2_NC` to the 5 V wire `STOP2_RET`. When it opens, latch 2 stops the robot about 5 to 8 ms later (nerv; 7 to 8 ms by audit's calculation).
 - **Releasing the button never arms anything.** That takes a new press of the power button.
 
-From the person to nerv: button box, 5 m cable, breakaway plug at the frame, slack, hole in the back wall, protection board, short lead, nerv's 4-pin stop plug.
+From the person to nerv: button box, 10 m cable, breakaway plug at the frame, slack, hole in the back wall, protection board, short lead, nerv's 4-pin stop plug.
 
 | Part | Choice | State |
 |---|---|---|
@@ -164,6 +168,11 @@ A solid contact at 50 to 60 V gives about 1 to 3 A before the fuse opens. The sh
 Pressed must read both contacts open, released both closed. nerv checks latch 1 only 10 ms after the press, because of the filter. If only one changes, nerv names it and refuses to arm.
 
 ## Cable and support, from rose
+- **Length from button box to plug: 10 m** (was 5 m). Estimated, because the anchor's height and the frame's size are open: about 1.8 m down from the plug, 1.2 m up to the hand, the rest along the floor.
+  - Straight behind the robot, 2.5 m from the shoulder: about 5 m, so the old cable had no slack.
+  - In front of it, with the cable led around the robot at 1.5 m: about 9 to 9.5 m.
+  - A wire then has 1.3 ohm. The voltage table allows 3 ohm, so its values stay.
+  - Lay the cable around the robot, never through the space where it can step or drop. If it doesn't reach, the person stands at the back or side. They don't step closer.
 - **Anchor on the support's frame,** never on the strap or the robot, made for 350 N. The plug sits there, on a swivel, pointing down and out toward the person.
 - **Slack from wall to anchor:** 0.5 m longer than the strap, hung above the head. More if the support follows the robot less closely than 0.2 m.
 - **At most 3 N sideways on the robot,** cable weight and swing included. On one foot it tips at about 10 N.
@@ -238,7 +247,8 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [x] Wall thickness: 3 mm
 - [ ] How a hand reaches the plug at nerv with the chest closed
 - [ ] Route and length of the lead to nerv
-- [ ] Strap length and anchor height, for the slack and the cable's total length
+- [ ] Strap length, anchor height and frame size, for the slack and to confirm the 10 m
+- [ ] Before the first run: walk the cable to 2.5 m from each shoulder, in front too, with slack left on the floor
 
 **From Cam**
 - [ ] Which chest the mini gets
