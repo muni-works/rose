@@ -1,6 +1,7 @@
 # Mini J1 end stop: sketch (2026-12-22)
 
 **SKETCH ONLY, not for making. The rubber as drawn is too small.** It waits for Cam's chest and J1 motor choices. Drawing: `j1_stop.loon`.
+**This design may be replaced:** [COMPARE.md](COMPARE.md) sets it against a steel spring and a bought damper, and recommends a soft steel spring without the ring.
 Numbers are calculated from the arm model unless marked **guess**. Nothing has been tested.
 
 **Why:** if power drops, the arm falls around J1. A rigid stop would bend the arm.
