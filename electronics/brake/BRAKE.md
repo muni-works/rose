@@ -223,7 +223,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | Signal | |
 |---|---|
 | `BRK_OK` | 10 kHz square, 0 to 2.85 V, while U20 runs. Goes on with one failed channel |
-| `BRK_STAT` | 250 Hz, on-time: 20 % testing, 35 % both good, 50 % A failed, 65 % B failed, 80 % both failed or an open ground, 90 % resistor hot or waiting after a fall, **8 % ground touched: nerv switches the ports off (agreed: 5 to 12 %, twice in a row)** |
+| `BRK_STAT` | 250 Hz, on-time: 20 % testing, 35 % both good, 50 % A failed, 65 % B failed, 58 % capacitors too cold or worn (*proposed*), 72 % a plug contact open, 80 % both failed or an open ground, 90 % resistor hot or waiting after a fall, **8 % ground touched: nerv switches the ports off (agreed: 5 to 12 %, twice in a row)** |
 | X stuck on (agreed with nerv, 2026-12-22) | counts as a failed channel, 50 or 65 %: the robot finishes its step and sits. **Only if both ends of the resistor sit at the bus and `LIVE` is low. In any doubt U20 sends 8 %** |
 | 90 % (agreed with nerv) | no new start. A running robot carries on. After 35 s nerv takes it for a hot resistor, finishes the step and sits. **So the wait must end after 30 s if the sensors read below 90 C** |
 | `BRK_CUT` | J2 pin 5, open drain, low = stop both latches. Pulled up by nerv |
