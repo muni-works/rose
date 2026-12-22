@@ -399,7 +399,7 @@ What padding has to be squeezed to bring that down to a given force, if it pushe
 
 | | energy, 20 % to spare | travel | fits 130 mm | when it breaks | temperature | life | price per shoulder, guessed |
 |---|---|---|---|---|---|---|---|
-| **two rings from plate, hardened** | **yes,** 8.5 J at 21°, over 20 J at the end | 21° of 26 | **yes, even 107** | the other one still catches it, metal stop besides | no effect that matters here | stress in range for a stop that is rarely hit, to be tested | $100 to 250 for the first pair |
+| **two rings from plate, hardened** | **yes,** 8.5 J at 21°, over 20 J at the end | 21° of 26 | **yes, even 107** | the other one still catches it, metal stop besides | no effect that matters here | stress in range for a stop that is rarely hit, to be tested | **outdated:** $100 to 250 was for plain rings, the real one is clearly more |
 | disc springs from stock, 90 pieces 14 × 7.2 × 0.8 in a row | only pressed almost flat: 8 J at 22°, more after that | 22 to 29° | yes, as 5 packs with guide pins and wedge pieces | one disc cracks, the rest carry on | no effect | good, but the packs sit slightly crooked in the bend | $50 to 100 |
 | urethane blocks from sheet, 90 A, 16.5 × 12.7, 60 mm in all | yes at room temperature, just when warm | 13 to 23° | yes | the piece stays in the channel, metal stop needed | **the weak point:** softer when warm, stiffer in the cold | unknown, ages with heat and damp | $20 to 50 |
 | die springs from stock, 12.5 mm | no: 300 N each, 830 needed | | one row only | | | | |
@@ -425,7 +425,7 @@ What padding has to be squeezed to bring that down to a given force, if it pushe
 
 **On paper pieces cannot stack under the cage's rim, with the exceptions named above.** So this test also needs a cut slanted by 45°, one within 32° of a ring's end, and a tab sawn off at the tie piece. If anything jams, the shape changes again.
 
-**Test pieces: three pairs of rings, plus two single ones for the sawing tests** (coordinator agrees, 2026-12-22). One pair can't show how much they differ. **No real price yet.** The table has guesses only. Nothing gets ordered before Cam has seen one, and no file goes to a shop before that exact file was measured.
+**Test pieces: three pairs of rings, plus two single ones for the sawing tests** (coordinator agrees, 2026-12-22). One pair can't show how much they differ. **No real price yet, and it will be clearly more than the $100 to 250 I guessed first.** That was one pair of plain rings, only cut and hardened. Now the tabs get milled, and cage and disc are turned and milled parts. Nothing gets ordered before Cam has seen one, and no file goes to a shop before that exact file was measured.
 
 Not calculated: the lugs' fixing, rubbing on the hub (it makes the stop stiffer), how far the rings warp when hardened.
 

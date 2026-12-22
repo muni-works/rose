@@ -141,9 +141,26 @@ Thread locker (Loctite 243) on every screw into a motor.
 | Sag at 0 and rated payload, in line and with J3 rolled 90° | the channels' sideways stiffness |
 | J1 bearing: 1.25× its worst bending moment for an hour, then check play | whether the RS02 is enough at J1 |
 | J1 bearing, tilting load from a fall onto J2's stop: 31 N·m, 20 times (1.25 × the 25 N·m from today's 60° limit). Then check play and turning torque | whether falls onto J2's stop are allowed with this bearing. RobStride gives no limit. **Any pose above 60° needs its own figure,** after the [brake test](BRAKE-TEST.md) |
-| J1 bearing, side load from the end stop: 770 N sideways, about 15 mm in front of J1's face, 20 times. Then check play and turning torque | whether the first coiled stop is allowed to push on it. RobStride gives no limit. **The [smaller coil](../study/mini-j1-stop/HIDDEN.md) needs about 960 N, the [107 mm stop](../study/arm-range/README.md#narrow-shoulder-where-the-end-stops-go) 1,300 N, 20 times, then 1,600 and 2,200 once each,** about 11 mm in front of the face |
+| J1 bearing, side load from the end stop: 770 N sideways, about 15 mm in front of J1's face, 20 times. Then check play and turning torque | whether the first coiled stop is allowed to push on it. RobStride gives no limit. **The [smaller coil](../study/mini-j1-stop/HIDDEN.md) needs about 960 N, the [107 mm stop](../study/arm-range/README.md#narrow-shoulder-where-the-end-stops-go) 1,300 N, 20 times, then 1,600 and 2,200 once each,** about 11 mm in front of the face. [How](#sideways-pull-on-j1s-bearing). **Has to pass before that stop gets built** (coordinator) |
 | J1's torque reading against a luggage scale, at about 2.4 and 5 N·m, slowly in and out | whether the motor itself can notice a missing ring in the stop (nerv) |
-| Input capacitance of an RS00 and an RS02: charge it through a known resistor and time it | nerv chooses the port transistors with it. **Until then no real motor on nerv's arm and leg ports** (coordinator): use another supply |
+| Input capacitance of an RS00, later an RS02, [at 3 V at most](#input-capacitance-of-a-motor) | nerv chooses the port transistors with it. **Until then no real motor on nerv's arm and leg ports** (coordinator): use another supply |
+
+### Sideways pull on J1's bearing
+Not run, needs an RS02. **No power, no supply.** For the [107 mm stop](../study/arm-range/README.md#narrow-shoulder-where-the-end-stops-go).
+- **What it needs besides the motor:** a steel plate about 10 mm thick with the RS02's nine M3 holes, clamped to a solid bench. A steel stub on the output (six M4, three 4 mm pins) with a ball bearing on it, its middle 11 mm in front of the face, so the output can turn under load. A frame or a second plate to pull against, a threaded rod with a shackle, a **hanging scale for 300 kg**, a dial gauge that reads 0.01 mm, a luggage scale for the turning torque, a closed box.
+- **Before and after every step:** play at the stub, pushed both ways by hand with 50 N, and the torque it takes to turn the output slowly.
+- **Steps:** 300, 600, 900, 1,300 N, the last one 20 times (133 kg on the scale). Turn the output by 30° between pulls. Then 1,600 once (163 kg), then 2,200 once (224 kg).
+- **Passes if** play grew by at most 0.02 mm and the turning torque by at most 20 %, with no rough spot. Both limits are guesses. Rough or loose after 1,300 N: the stop can't be used with this bearing. Only after 2,200: it can, but the motor gets replaced after bare metal contact.
+- **Nobody in line with the rod.** A rod under 2,200 N that lets go flies. Tighten it with a long key from the side.
+- **It pulls slowly, a fall hits within about a tenth of a second.** For dents in the balls' tracks that's close enough, by judgement, not by a source.
+- **Do it last with this motor.** Heat, brake and capacitance tests come first, because this one may ruin it. So one RS02 is enough for all of them, except as the drive in the 60 V test afterwards.
+
+### Input capacitance of a motor
+Coordinator, 2026-12-22: at low voltage only, no bench supply. Not done yet.
+- **Best: a capacitance meter** on the motor's plus and minus, everything else unplugged. Short the two pins through 1 kΩ for ten seconds first and check with a meter that nothing is left. Mind plus and minus if the meter asks for it.
+- **Without one:** two AA cells (3 V), 1 kΩ in series, a stopwatch or a logging meter. The time to 63 % of the end voltage in seconds, times 1,000, is the capacitance in µF. Measure the resistor first. If the end voltage stays clearly below 3 V, the drive draws current and the figure is wrong.
+- **Never above 3 V,** so the drive doesn't start up. That it stays off there is my assumption.
+- **The figure may be too high for 48 V, hardly too low:** ceramic capacitors lose capacitance as the voltage rises, electrolytic ones hardly. For choosing the transistors that errs on the safe side.
 
 The scripts in `measure/` were written for earlier arms and haven't been checked against this one.
 The kit-frame build plan this replaces is in git history (last at 8f7bb7f).

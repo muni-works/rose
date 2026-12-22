@@ -74,7 +74,7 @@ Settled speed, read over the last 0.2 m:
 - Plug: XT30PB(2+2)-M on the motor, XT30(2+2)-F on the cable (RS06 manual, 2.3). The same as on the RS02.
 
 ## The 60 V test: a second motor, no weight
-Proposed by the brake board, lymb agrees (2026-12-22), rose's answer and the coordinator's yes are open. Nothing drawn, built or bought. **The runs above, without a supply, stay with the weight, 4 kg at most on an RS00.**
+Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose hasn't answered yet, so the mounting and the speed aren't settled.** Drawn on paper, nothing built or bought. **No powered test before Cam has said yes to a supply.** **The runs above, without a supply, stay with the weight, 4 kg at most on an RS00.**
 
 **Why no weight:** the drive switching off is what the test wants to see, and then the weight falls freely. After 0.5 m at 1.3 m/s to start with, it lands with 40 J (RS00, 7 kg), 75 J (RS02, 13 kg) or 144 J (RS06, 25 kg).
 
@@ -86,8 +86,20 @@ Proposed by the brake board, lymb agrees (2026-12-22), rose's answer and the coo
 
 **Layout, by hand:** two flat plates face to face, one motor on each, joined by four spacers. The torque stays between the plates. A coupling that forgives a small offset joins the outputs, a closed cover goes round it.
 - For 34 N·m (twice 17) each output screw takes about 470 N (six M4 on 24 mm), the housing's M3 about 100 N each. For 14 N·m on the RS00's outputs (six M3 on 27 mm) it's about 170 N.
-- The driving motor gets its own speed limit, just above the test speed, for the moment the tested one lets go.
 - The driving motor has its own supply, so the 60 V don't reach it.
+
+![Cut through the motor pair](bench/motor_pair.png)
+
+*[Drawing](bench/motor_pair.loon), do not make. Cut lengthwise, left through the output screws, right through the coupling's pins. Dark blue: motors, RS02 below as the drive, RS06 above. Grey: plates, 140 × 140 × 8 mm. Green and orange: the coupling's halves. Black: six 8 mm pins. Yellow: urethane sleeves. Light blue: closed cover.* No overlaps found in the drawing (0.6 mm grid). At 34 N·m each pin carries about 260 N, a sleeve 3.2 MPa. Another motor needs another plate and coupling half, the RS00's are in the same file. About 1.2 kg without motors.
+
+**If the driving motor doesn't stop:**
+- **Hardly any energy is stored:** about 2 J at 13 rad/s, 5 with the most cautious guess for the rotors. If it ran away to its no-load speed (43 rad/s) it would be about 18 J, 55 at most. RobStride doesn't publish the rotors' inertia, so **measure it first,** by timing a run-up at a small known torque.
+- **What counts is the power it keeps pushing in:** 17 N·m at 13 rad/s is about 220 W, for as long as it runs. So it has to be cut, not waited out.
+- **Four limits, each on its own:** its supply's current limit, set just above what the run needs. Torque limit `0x700B` and speed limit `0x7017`, a bit above the test speed, written and read back. The motor's own timeout, `0x7028` = 2000 (100 ms, **off by default**), so it stops when the computer does. And a run of 1 s at most, ended by the program.
+- **One switch in reach cuts the driving motor's supply,** by hand and without any program. It doesn't cut the tested motor's supply at the same time: its brake circuit has to stay able to take the energy. How that side gets switched off is the brake board's to say.
+- **First run without a tested load:** the switch, then the timeout, each has to stop the drive at 3 rad/s before anything faster.
+
+**Rules as for every powered bench run** (coordinator): nobody in the plane of rotation, that's to the side of the pair, in line with the coupling. Cover closed before power, 1.5 m away, eye protection. Motors off, supply unplugged and below 1 V on a meter before anyone opens the cover.
 
 ## Can it be decided without a motor?
 **No.** Read 2026-12-22: RobStride's manuals and product page say nothing about reverse-polarity protection at the input or give a braking figure, and a search found no teardown and no measurement by anyone. The manuals do name the power transistors, and six plain transistors would let current back through. What sits between them and the plug isn't shown.

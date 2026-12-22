@@ -1,0 +1,44 @@
+; motor_pair -- two RobStride motors face to face for the 60 V test: one drives, one is tested. See ../BRAKE-TEST.md
+; ON PAPER ONLY. DO NOT MAKE. Not agreed with rose yet, test speed open. Nothing exported.
+; mm. The shaft is z. Plate 1 is z 0 to 8, its motor sits behind it (z below 0). Run with VCAD_LOON_PATH set to the repo root.
+; Drawn: RS02 drives (plate 1), RS06 is tested (plate 2). For another pair use the lines at the bottom.
+[use shared.robstride [holes RS00_FRONT_PTS RS00_OUT_PTS RS02_FRONT_PTS RS02_OUT_PTS RS02_PIN_PTS RS06_FRONT_PTS RS06_OUT_PTS RS06_PIN_PTS]]
+[let t    8.0]                   ; plates, 6061-T6
+[let gap 24.0]                   ; between the plates
+[let z2  [+ t gap]]              ; plate 2's inner face
+[let ze  [+ z2 t]]               ; plate 2's outer face = motor 2's front face
+[let hw  70.0]                   ; plates 140 x 140
+[let sp  58.0]                   ; spacers at +-58
+[let r-pin 22.0]                 ; six 8 mm coupling pins, turned 30 degrees against the screws
+
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let cz [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
+[let at [fn [x y r z0 z1] [translate x y z0 [cylinder-n r [- z1 z0] 32]]]]
+[let four [fn [r z0 z1] [union [union [at sp sp r z0 z1] [at [- 0.0 sp] sp r z0 z1]] [union [at sp [- 0.0 sp] r z0 z1] [at [- 0.0 sp] [- 0.0 sp] r z0 z1]]]]]
+[let six  [fn [r z0 z1] [rotate 0.0 0.0 30.0 [union [union [union [at 22.0 0.0 r z0 z1] [at -22.0 0.0 r z0 z1]] [union [at 11.0 19.053 r z0 z1] [at -11.0 19.053 r z0 z1]]] [union [at 11.0 -19.053 r z0 z1] [at -11.0 -19.053 r z0 z1]]]]]]
+
+; plate: the motor's fixed ring centres it (bore = ring + 0.1), M3 clearance holes
+[let plate [fn [z0 pts bore] [difference [union [cz bore [- z0 1.0] [+ z0 9.0]] [union [holes pts 3.4 [- z0 1.0] 10.0] [four 3.3 [- z0 1.0] [+ z0 9.0]]]]
+                                         [bx [- 0.0 hw] [- 0.0 hw] z0 hw hw [+ z0 t]]]]]
+[let spacers [difference [four 3.3 0.0 40.0] [four 8.0 t z2]]]
+
+; coupling. Hub 1 carries the pins, hub 2 has holes with 90A urethane sleeves, 14 outside, 8 inside
+[let hub-1 [fn [zo pts d head] [difference [union [holes pts d [- zo 1.0] 40.0] [holes pts head [+ zo 5.0] 40.0]]
+                                           [union [cz 17.5 zo 11.0] [cz 32.0 10.0 18.0]]]]]
+[let hub-2 [fn [zo pts d head] [difference [union [six 7.0 19.0 31.0] [union [holes pts d 19.0 40.0] [holes pts head 10.0 [- [- zo 5.0] 10.0]]]]
+                                           [union [cz 17.5 29.0 zo] [cz 32.0 20.0 30.0]]]]]
+[let cpins   [six 4.0 10.0 30.0]]
+[let sleeves [difference [six 4.0 19.0 31.0] [six 7.0 20.0 30.0]]]
+; closed cover between the plates, 3 mm polycarbonate
+[let cover [difference [bx -67.0 -67.0 7.0 67.0 67.0 33.0] [bx -70.0 -70.0 t 70.0 70.0 z2]]]
+
+; ---- the pair as drawn: RS02 drives, output 4.0 proud; RS06 is tested, output 1.5 proud ----
+[let plate-1 [plate 0.0 RS02_FRONT_PTS 21.55]]
+[let plate-2 [plate z2 RS06_FRONT_PTS 26.05]]
+[let h1 [difference [six 4.0 9.0 19.0] [hub-1 4.0 RS02_OUT_PTS 4.4 8.0]]]
+[let h2 [hub-2 [- ze 1.5] RS06_OUT_PTS 4.4 8.0]]
+[let motor-1 [union [cz 39.25 -41.5 0.0] [union [cz 21.5 0.0 3.5] [cz 14.9 0.0 4.0]]]]
+[let motor-2 [union [cz 44.0 ze [+ ze 49.0]] [cz 26.0 [- ze 1.5] ze]]]
+; RS00: plate with RS00_FRONT_PTS and a bore of 17.8 (no fixed ring, so centre it with two 3 mm pins), hub with zo 1.0, RS00_OUT_PTS, d 3.4, head 6.5
+[let plate-rs00 [plate 0.0 RS00_FRONT_PTS 17.8]]
+[let h1-rs00 [difference [six 4.0 9.0 19.0] [hub-1 1.0 RS00_OUT_PTS 3.4 6.5]]]
