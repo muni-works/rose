@@ -35,9 +35,9 @@ Print it or copy it, one sheet per session.
 **Afterwards:** the robot stays in its support, sitting too. A sitting robot is never left free. **Motors off doesn't make the head safe:** still nobody within its reach (box 13).
 
 ## Taking the head off or pulling the battery
-**The only exception to "nobody within reach of the head"** (audit, 2026-12-22).
+**The only exception to "nobody within reach of the head"** (audit, 2026-12-22). **Not complete yet, see step 1: don't use it.**
 
-1. Motors off, robot upright in its support, battery switched off, nerv's lights out.
+1. Motors off, battery switched off, nerv's lights out. **OPEN: how the robot is held meanwhile.** With the motors off the support can't keep it upright, it hangs with limp legs (rose). audit decides.
 2. One person holds the head by the crown with both hands.
 3. The other puts the block in from outside, without reaching into a gap. Let go carefully: the head must rest on the block without moving.
 4. Only now does anybody reach near the neck or chest. Hands still stay out of the gaps between head and neck and between head and chest.
