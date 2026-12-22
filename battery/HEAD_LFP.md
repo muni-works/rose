@@ -244,6 +244,7 @@ Every limit made for the old cells, from the library on main. **All new values a
 - **The head's look is still open** (skul, 2026-12-22). Side opening for the gas with a light cover, air inlet elsewhere, probably front and low: agreed as a direction, no places or sizes yet.
 - **Air inlet: not on the same side face as a gas opening, nor straight above or below one** (2026-12-22). No distance on the head is safe by itself: thinning 1.5 l of gas to 1.1 % takes about 136 l of air. Both ends of every cell count as vent ends. skul's CO2 test decides.
 - **Condition before any cells go into a head (Coordinator, 2026-12-22): a path in hardware that cuts the head's power within 1 s** when a part on nogn's board burns through. nerv's program alone isn't enough. nogn and nerv put it into the first version of both boards.
+  - **The same for a burn with the supply pulled low (Coordinator and audit, 2026-12-22):** a part on nogn's board burns, fed from nerv's port 5 through a bad neck contact, and pulls nogn's supply under 22 V. Then nogn's heat guard has no supply, and under about 3.5 A no hardware on nerv switches the port off, only its program. **No cells in a head until hardware ends this case within 1 s too.** nogn has to show it: either the guard still works at lower voltage, or losing its supply cuts by itself.
 - **Nod motor and fan under the cells (skul's layout, 2026-12-22, hart's ruling on paper, fixed requirements: audit agrees on paper, with its additions below):**
   - **Neither without a gas-tight floor between them and the cells.** Near the cells the gas can always burn, so 45 mm of open air wouldn't make a motor safe either. The 45 mm were for the arc at the neck coil and stay there.
   - **A brushless motor doesn't spark in normal use, but it can when a winding, plug or its electronics fail.** A sealed winding alone isn't enough.
@@ -272,11 +273,17 @@ Every limit made for the old cells, from the library on main. **All new values a
        |---|---|---|
        | holding the head at an angle | 0.7 W | always |
        | fast nod | 3 W | 0.25 s |
-       | fast nod with a 3 g jolt | 27 W, 0.6 A | 0.3 s |
+       | nod with a 3 g jolt | 39 W, 0.8 A (gryp, corrected for a 1.5 kg head; was 27 W) | 0.3 s |
        | stuck at gryp's 2 Nm, which is only a program | 33 W | until something switches off |
-       | stuck at 3 Nm | up to 74 W | the same |
+       | stuck and gryp's limit fails, 5.5 Nm | about 250 W, 5 A | the same |
 
-       **Proposal, two steps on a supply line only for this motor, both in hardware and latching: over about 1.25 A at once, over about 0.15 A (7 W) after 2 s.** A fault then brings at most about 126 J at 50.4 V, under the 130, and stuck at 2 Nm about 66 J. One step alone would let 60 W through for good. **7 W for good is still a lot for a motor this size without air,** so the test with the switch bridged decides about the lower step. It has to stay over holding plus electronics, to be measured on this motor. nogn's 2 A switch covers both head motors together, so it doesn't replace this. Tolerances aren't in it.
+       **Proposal, two steps on a supply line only for this motor, both in hardware and latching: over about 1.25 A at once, and over about 0.15 A (7 W) as an average that follows with a time constant of about 10 s.** All upper bounds from the torque curve (gryp), nothing measured, for audit to read.
+         - **An average, not a timer that starts over (gryp's question, 2026-12-22):** a fault that comes in pulses would reset such a timer for ever.
+         - **By hand:** stuck at 33 W it trips after about 2.4 s and 79 J; 60 W, just under the upper step, after 1.2 s and 74 J. Both under the 130 J.
+         - One nod with a 3 g jolt lifts the average by about 1.2 W, so it doesn't trip. **3 g at every step would average about 23 W and trip after about 4 s.** That's right for the cell, but then the head motor goes off while walking. Nobody expects that much, and nobody has measured it: walking has to show it.
+         - Somebody pressing on the head: gryp's program gives way first, at most 5.3 W. If that fails, this trips.
+         - **At switch-on it has to see nerv's slow ramp,** at least 12 ms for 300 µF (gryp), nerv plans 70 ms. Never a switch closing onto a live line.
+         - **7 W for good is still a lot for a motor this size without air,** so the test with the switch bridged decides about the lower step. It has to stay over holding, 0.7 to 2.3 W, plus the electronics, to be measured. nogn's 2 A switch covers both head motors together, so it doesn't replace this. Tolerances aren't in it.
     2. **The heat test twice:** as written below, and once with the temperature switch bridged, because that's a single fault. The cell stays under 50 °C both times. If not, the limit comes down or a second switch goes in.
     3. **The switch's temperature comes from that test.** Thermocouples on the winding and at the switch: it has to open before the winding or the driver goes over the maker's limit. Measured where it lags most, driver and winding may be on different sides of the case.
     4. **The hot-gas test is done with this motor fitted** and its cable where it will really run. Its housing has openings and grease.
@@ -297,6 +304,8 @@ Every limit made for the old cells, from the library on main. **All new values a
 
   - Assumed: the cell at 42 °C without the plate, the top of skul's 37 to 42; 100 to 150 cm² facing each other; 0.04 to 0.1 W/K through the neck; the head gives off 0.6 to 1.2 W/K. **The neck's figure is a guess and counts for a lot.**
   - **Limits at the plate: 55 °C for as long as you like, 65 °C in a fault.** Not "until somebody switches off": the power module switches itself off before that. **A condition (Coordinator, 2026-12-22): in hardware or in its own firmware, not through the main computer, and testable on the bench.**
+    - **For the panel's sensor on the plate (kore asked, 2026-12-22): 55 °C for a minute, arms down and warning; 60 °C, controlled sit 10 s later.** In place of 65 and 70, so the robot is down before 65. Real plate temperature, so the sensor's 1.3 °C are taken off. rose expects 45 to 55 while walking, so the first one can come on a hot day; rose has to say whether the plate can meet it.
+    - **The limits belong to the plate, not to kore's module,** because the shoulder motors heat it too. If the module moves away, they stay, and the module keeps its own cut-off.
   - **Requirement (Coordinator): no surface a person can reach may be hot enough to burn,** whatever the cells do. If the plate can get to 65 to 80 °C, it's covered, out of reach or held lower. For rose and skul.
   - **The chest's warm air (rose, 2026-12-22, a plan, not built or tested):** the chest sucks room air in through slots round the neck, front and sides, and lets it out low at one side, under the shoulder. **So with the blowers running the head doesn't get the chest's warm air.** Still open until those slots are drawn for the new neck and the higher plate.
     - **With the blowers dead warm air can rise at the neck.** By hand the chest settles at about 50 °C after sitting down in a 30 °C room and 55 in a 35 °C room, ± 50 % on the warming, so 60 or more is possible. The robot has to sit within a minute. **After that the head and the 48 V have to be switched off too, within about 15 minutes, not depending on the main computer (Coordinator agrees):** air of 50 °C at the head's inlet brings a cell to its cut.
@@ -867,6 +876,8 @@ Staying at 5 mg/m³ in the first cubic metre takes 92 to 97 % for one small cell
 
 **4. Gas test: steps, what a lab needs, rough cost**
 
+**Passing the gas test isn't enough by itself. Also needed before any cell goes into a head: hardware ends a burn on nogn's board within 1 s, also with nogn's supply pulled under 22 V** (6b, "Condition before any cells go into a head").
+
 Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapest first, and each step can stop the next.
 
 | step | what | answers | rough cost, a guess |
@@ -905,13 +916,13 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
     - **The Coordinator would rather spend on the way out than on a stronger floor:** a smoother way lowers everything behind it too. skul gives the cost of both.
     - **skul's answer (2026-12-22, by hand): both. Everything built for 0.6 bar, and a smooth way.** Smooth brings the four places to act like about 4 cm², so about 0.23 bar instead of 0.3, **still a little over audit's 0.2.** 6 cm² needs a bigger head. 0.6 bar then holds 2.6 times that. Cost: 1.0 mm of steel with beads, half a millimetre of height, about 100 g more in all. Seams and glands are the harder part. Floor and way stay in both versions of the head.
     - **Two more changes bring it under the mark on paper (skul, by usual loss figures):** a rounded way in past the cell, 4.2 cm² and 0.19 bar; a guide sheet in the bend sideways as well, 4.5 cm² and **0.17 bar.** 0.6 bar then holds 3.5 times that. The air test has to confirm it.
-    - **How it's closed (skul, 2026-12-22, the Coordinator agrees): the gas way is the lid.** All welds are made and tested before a cell goes in, **no welding with a cell inside.** Then the gas way is screwed onto the tray's open top with about 12 small screws along the front and back edges. At the two ends the seal lies on a lip pointing inwards. About 35 g. The way past the cell stays 6.4 cm².
-      - **The seal, about 210 mm long and 4 mm wide, is the weakest point of the design.** The pressure pushes the lid with 131 N at 0.6 bar, 219 N in the cold test at 1 bar.
-      - **First choice, not chosen as a part: soft graphite sheet with a stainless steel insert, behind a steel lip.** It seals well against a cold leak too. In air it's good to about 450 °C for long, some sheets say 370 [33]. So it may never see the jet: the lip has to keep the 600 °C off, 30 s at most. It conducts, so no wire near it.
-      - **If the test shows more than 450 °C at the seal: mica sheet with a steel insert,** good to about 1,000 °C [34], doesn't burn or conduct. It's stiffer and usually leaks a little more, which is bad for the slow, cold leak. Too narrow for both side by side.
-      - **The two ends are the critical places:** the jet hits there, and there are no screws. The lid needs a rib there, so that it presses as hard as beside a screw.
-      - By hand with 5 N/mm² on the seal, an assumption: 4.2 kN in all, 350 N per screw. The pressure of the gas is small against that. The maker's sheet has the real figure. Nuts welded on outside the gas space. A new seal each time it's opened.
-      - Test: hot gas on the end with the seal in place, temperature right at the seal, then the leak test again.
+    - **How it's closed (hart, 2026-12-22, skul's pick too, replaces the screwed gas way as lid): a cap in one small end of the tray,** on the robot's left, away from nogn's power parts. Tray and gas way are welded into one part and tested before a cell goes in, **no welding with a cell inside.** Seam about 120 mm instead of 210, push 90 N at 1 bar instead of 219. By boxes 6 to 7 mm are left in front of that end.
+      - **The cell's plus end points away from the cap.** These cells vent at the plus end, so the usual jet doesn't point at the seal. **The test still counts the other end too,** because a case can open anywhere: jet straight at the cap, with its lip.
+      - **Two pins or a folded edge aren't enough by themselves.** The seal needs pressing, about 5 N/mm² (assumed, the maker's sheet has the figure) on 120 × 4 mm: **2.4 kN all round.** So screws, or a wedge or bar that presses evenly. Nuts outside the gas space. A new seal each time it's opened.
+      - **Seal, not chosen as a part: soft graphite sheet with a stainless steel insert, behind a steel lip.** It seals well against a cold leak too. In air it's good to about 450 °C for long, some sheets say 370 [33]. The lip has to keep the 600 °C off, 30 s at most. It conducts, so no wire near it.
+      - **If the test shows more than 450 °C at the seal: mica sheet with a steel insert,** about 1,000 °C [34], doesn't burn or conduct. It usually leaks a little more, which is bad for the slow, cold leak.
+      - **Test with the real seal, hot (Coordinator):** hot gas on the cap, temperature right at the seal, then the leak test again.
+      - **If the lip or the pressing doesn't fit into the 6 to 7 mm, the screwed gas way as lid is the fallback:** 12 screws, about 350 N each, ribs at both ends.
 
     **When the cell is old or damaged** (skul's proposal, corrected by hart; **the rules below are for the USA, by reading, a trained person has to confirm them**)
       1. Tray, cell and our board are one unit, unplugged and swapped whole. **Nobody opens it at home.** The lid's screws are sealed and marked "don't open, send back".
@@ -920,6 +931,35 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
       4. **Hard fall, torn foil or it was hot once, but now cold and quiet:** don't charge it, don't open it, not in the workshop either. Carry it outside, about 5 m from anything that burns (hart's figure), dry, never in a closed container, because gas has to get out. It can still catch fire hours or days later.
       5. **Shipping a damaged one in the USA (49 CFR 173.185(f)) [35]:** only by road, rail or ship, **never by air,** so no normal parcel. Each one alone in a closed inner packaging that isn't metal, around it padding that doesn't burn, doesn't conduct and soaks up liquid, in a tested outer packaging of the highest class (Packing Group I), marked "Damaged/defective lithium ion battery" in letters of at least 12 mm. A firm for dangerous goods does that, not we.
       6. Elsewhere the UN rules have a similar special provision, 376, and a stricter one for batteries that could still go off. Not read in full.
+
+      **Marking on the part, for somebody alone with it (draft; not printed before the trained person has confirmed it):**
+
+      > HOT, SMOKE OR SMELL: don't touch. Get out. Call the fire service.
+      > DROPPED OR DAMAGED: don't charge, don't open. Outside, away from anything that burns.
+      > Never mail it.
+
+      **Taking damaged ones back (Coordinator's question, 2026-12-22): nobody is promised that yet.** What we'd need first, by reading and thinking it through, nobody asked:
+      - a dangerous-goods firm that collects by road, and a recycler that takes damaged cells, not only old ones;
+      - the right packaging, sent to the customer or brought by the firm;
+      - a place outdoors to keep one, away from buildings, and what the local fire code and our insurance say about it;
+      - at least one trained person of ours, and a phone number that somebody answers;
+      - a written procedure, and the price per case. No figure yet.
+      Without that the answer to a customer is: outside, and ask the local fire service or hazardous-waste office.
+
+      **What a person does when the panel shows "gas" (kore asked, 2026-12-22; draft, for the same trained person):**
+      - **Don't touch the robot, not the pack switch either, and don't wait for it to sit.** Everybody out of the room at once, into the open air. Close the door behind you if that costs no time.
+      - **Call the fire service and say "lithium battery".** Back in only when they say so. No number of minutes and no distance indoors: the gas can fill a whole room.
+      - Outdoors: at least 15 m away, upwind (hart's figure, a guess).
+      - Breathed any of it, or eyes or skin sting: see a doctor, even if you feel fine.
+      - **The same with a false signal,** nobody can tell. The latch is cleared later by the service, not by the person there.
+
+      **A second approval after the lab (Coordinator, 2026-12-22): part of the price and the time if Cam keeps the battery.** Nobody has been asked.
+      - **Who:** somebody trained in dangerous goods, for lithium batteries, in each country we ship to or from.
+      - **What they get from us:** the cell's sheet and its transport test report (UN 38.3), our drawing of the unit, the lab's results, and these six points.
+      - **What they do:** say how a good, an old and a damaged unit may travel; whether **our own unit needs the transport tests too,** because the cell's report may not cover it; correct the rules above; say what labels, packaging and training the people who pack need.
+      - **What Cam gets:** a written yes or a list of changes. Transport tests for our unit would be a further cost on top, and would use up units.
+      - **When:** the questions can go out alongside the lab, the final yes only when lab results and drawing stand.
+      - **Price and time: no figure, I found no basis for one.** It takes a quote, after Cam's yes. **It isn't in the sums for the lab.**
     - **Hot steel (hart, by hand):** the highest pressure lasts under a second, and 1 mm of steel warms by about 20 K per second in 700 °C gas, about 80 where the jet hits. **Plan: 300 °C everywhere at full pressure, 600 °C in front of the cell's ends for 30 s with hardly any pressure.** At 300 °C stainless steel has roughly 60 % of its cold strength, a figure to be looked up. So 0.6 bar hot is about 1 bar in a cold pressure test, and by thickness alone 1.1 mm; the beads have to bring the rest.
     - **Test with air, no cell needed (audit):** the covered head, pressure at the cell's place against flow.
     - Floor: By thickness alone, cold (skul for 0.4 bar, the same rule for 0.6): 0.7 mm of stainless steel for 0.4 bar, about 0.9 for 0.6, instead of 0.5. **Hot steel is weaker and that isn't in it,** so more or beads. "Our estimate is cautious" doesn't count as margin.
