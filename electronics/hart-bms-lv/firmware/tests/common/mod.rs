@@ -31,6 +31,8 @@ pub struct Sim {
     pub recover_cmds: usize,
     pub shut_down: bool,
     pub ram: HashMap<u16, u8>,
+    /// Every data-memory write: address and bytes.
+    pub dm_writes: Vec<(u16, Vec<u8>)>,
     /// Data-memory address whose writes the chip silently drops.
     pub stuck_dm: Option<u16>,
     pub fet_en: bool,
@@ -63,6 +65,8 @@ fn afe_defaults() -> HashMap<u16, u8> {
     b(&mut r, 0x9269, &[0xE4, 0xE6, 0xE2]);
     b(&mut r, 0x929A, &[55, 2, 50]); // OTC
     b(&mut r, 0x92A6, &[0, 2, 5]); // UTC
+    b(&mut r, 0x929D, &[60, 2, 55]); // OTD
+    b(&mut r, 0x92A9, &[0, 2, 5]); // UTD
     b(&mut r, HWD_DELAY, &[60, 0]);
     b(&mut r, 0x925F, &[0x02, 0x00]); // Protection Configuration
     b(&mut r, 0x9275, &[50, 74, 0]); // CUV
@@ -90,6 +94,7 @@ impl Sim {
             recover_cmds: 0,
             shut_down: false,
             ram: afe_defaults(),
+            dm_writes: Vec::new(),
             stuck_dm: None,
             fet_en: false,
             fets_blocked: false,
@@ -181,6 +186,7 @@ impl Sim {
                 assert_eq!(d[0], !sum, "data memory checksum");
                 assert_eq!(d[1] as usize, self.buf.len() + 4, "data memory length");
                 assert!(self.cfg_mode, "settings written outside CONFIG_UPDATE");
+                self.dm_writes.push((self.sel, self.buf.clone()));
                 if self.stuck_dm != Some(self.sel) {
                     for (i, x) in self.buf.clone().iter().enumerate() {
                         self.ram.insert(self.sel + i as u16, *x);
