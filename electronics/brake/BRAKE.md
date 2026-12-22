@@ -368,7 +368,10 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 
 ## For the layout
 
-- **No place is settled:** Cam wants the shoulders closer to the body, which may move this board somewhere else (rose, 2026-12-22). All four capacitors fit from 8 mm more chest width on, not from 5.
+- **This board gets a new place:** Cam's direction is a torso 55 mm longer with the shoulders much closer, and the shoulder motors above the battery (rose, 2026-12-22, only a check in boxes so far). Every place and distance in this file is from the old chest.
+- **It may stand upright** if each capacitor keeps its at most 40 mm of wire and is clamped to something solid, the board is held on at least two opposite edges, and no plug can fall out downwards. Coils at least 50 mm from every encoder, the neck's turn motor too. Steel near the coils isn't calculated.
+- **68 x 80 mm may get tight** with the second XT30, four measuring resistors with amplifiers and two air coils. Not checked by a layout. Asked rose for about 10 mm spare on one side (a guess).
+- From the old chest: All four capacitors fit from 8 mm more chest width on, not from 5.
 - **Not before Cam has chosen the chest size and rose has given new places.** The board then moves back about 15 mm (x -54.5 to 25.5 for now). Where tall parts can go is open again.
 - **Height 8 mm, not more.** At 122 mm of pack it fits with nothing to spare: 1.2 mm to the strip and 1.3 mm to the neck plate, both used up by tolerances (rose).
 - Both wires of each resistor: away from ground copper, insulated twice, fixed at both ends.
