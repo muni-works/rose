@@ -84,10 +84,14 @@ At ±10 % stiffness, friction 0 to 0.15:
 - **The spring alone covers the fall without power.** No software can.
 - **Until it's fitted, the bench rule stays** ([MINI-BUILD.md](../../build/MINI-BUILD.md), step 0).
 
-## Energy the sleeve has to hold
-- **Up to about 8.4 J are in the spring at the solid end,** at +10 % stiffness. The wire weighs about 0.18 kg.
-- **Size the sleeve for 10 J.** A real break releases part of that, but how much isn't known. Which piece hits where isn't worked out either.
-- If all of it went into half the wire, that piece would fly at about 15 m/s.
+## Holding a broken spring
+- **Energy: 8.4 J at 25°, and up to 9.7 J if the hard stop gives by 2°** (guess), at +10 % stiffness. **So size the sleeve for 12 J, not 10.** The wire weighs about 0.18 kg.
+- If all of it went into half the wire, that piece would fly at about 16 m/s. How a real break goes isn't known, so it needs a test with a spring that is cut on purpose, behind a guard.
+- **Outward:** the sleeve.
+- **Inward:** the steel sleeve inside the coil. It also keeps pieces off the cable.
+- **Toward the chest:** J1's plate. The cable slot passes under the coil, so it needs a cover a piece can't get through.
+- **Toward the arm:** nothing yet. Part 2's floor is too narrow. **It needs a round steel disc, about 96 mm across, that turns with the arm and carries the lug.** Gap to the sleeve 1 mm all round, too small for the 6.5 × 8.7 mm wire. The six M4 output screws hold it. Its thickness has to come out of the 2 mm the cover has now.
+- **Screw joint at the plate:** a step in the plate should take the sideways hit, so that the screws only hold the sleeve down. Screws alone aren't enough: if the sleeve gives by 2 mm, 12 J means about 12 kN at the peak. **Rose has to work out the wall, the step and the screws.**
 
 ## J2 against the sleeve
 Calculated from the model on a 2 mm grid, shells included, one joint at a time:
@@ -99,14 +103,55 @@ Calculated from the model on a 2 mm grid, shells included, one joint at a time:
 | +7° | about 3 mm |
 | +10° | touches, 0.5 mm |
 
-- **J2's software limit inward: +5°.** Before, +10 to +15° was assumed. The poses planned so far use 0° or further out.
-- **Without power, J2 has nothing that stops it there.** A limp arm can fall inward against the sleeve, which is the spring's cover. So either J2 gets its own stop at about +7°, or the sleeve has to take that hit. **Open.**
+- **J2's software limit inward: +5°** (coordinator, 2026-12-22), as long as rose's poses, the sit and the walk don't need more. Before, +10 to +15° was assumed. The poses planned so far use 0° or further out.
+- **Without power, J2 has nothing that stops it there.** The arm must never lean on the spring's cover, so J2 gets its own stop at +7° (coordinator, 2026-12-22).
 - The forearm without a gripper stays clear of the sleeve. With one it isn't checked, so J4's limit from COIL.md stays.
+
+### J2's own stop
+Calculated, not drawn. The arm may feel 28 N·m and bends at 42. With 0.35 kg, elbow straight or loose, body upright. The shoulder is tilted by 10°, so the arm hangs straight down at J2 −10°.
+
+**A plain hard stop at +7° isn't enough.** The arm can only take about 1 J before it bends.
+
+| J2 when the power goes | energy at +7° | hard stop, arm feels | **soft from −3°, solid at +7°** |
+|---|---:|---:|---:|
+| −40° | 0.6 J | 29 N·m | **15** |
+| −50° | 1.2 J | 37 N·m | **20** |
+| −60° | 2.0 J | 44 N·m, bends | **23** |
+| −70° | 2.9 J | 54 N·m, bends | **28** |
+| −90°, arm straight out sideways | 4.9 J | 71 N·m, bends | 35 to 40, over the limit |
+| −130° and higher | 9 J and more | bends | **bends** |
+
+| J2 driven inward at 13.2 N·m (limit + 10 %) | hard stop, arm feels | soft from −3° |
+|---|---:|---:|
+| 2.75 rad/s | 43 N·m, bends | **22** |
+| 4 rad/s | bends | 31 to 42 |
+| 7.6 rad/s, no speed limit | bends | **bends** |
+
+- **Proposed: a soft stop from −3 to +7°,** reaching 38 to 46 N·m at its solid end.
+- **It costs range:** J2's software limit then is −4° instead of +5°. The carry, low-torque and sit poses are all further out (−10 to −45°). Rose has to say whether the walk or anything else needs more.
+- **J2 needs a speed limit in the motor too:** 2.5 rad/s, like J1.
+- **Even then, no arm raised more than 60° outward** (J2 below −60°) unless it can't fall. Losing power from straight out sideways brings more than the limit, and from above that the arm bends.
+- **Not counted:** near the body the hand may hit the hip before J2 reaches its stop.
+
+**Do the 3° to the sleeve hold?** The solid end is at +7°, contact at +10°.
+
+| | degrees |
+|---|---:|
+| setting the stop with shims at assembly | 0.3 |
+| sleeve off centre or out of round, 0.5 mm | 0.5 |
+| arm's shell, 0.5 mm | 0.5 |
+| play and tilt in J1's and J2's bearings (guess) | 0.3 |
+| parts bending at 42 N·m (rough) | 0.3 |
+| **all at once** | **1.9** |
+
+- **Yes, with about 1° to spare, but only if the stop is set with shims.** Bolt holes and bends alone could be off by about 1.4° instead of 0.3, which uses up all 3°.
+- Bearing play has to be measured on a real RS02.
+- **Where:** a block on each of part 3's side plates that meets the edge of part 2's cheek, about 38 mm below J2's axis, inside the drum. That's about 550 N per side and 6.6 mm of travel. Whether a spring or urethane fits there isn't worked out.
 
 ## Rose's answers (on paper, 2026-12-22)
 - **Swing to −145°: clear of the robot itself,** elbow straight or bent 110° either way, for two of the three new chest shapes. Nearest: chest 34 mm, thighs and pelvis 86, head and neck 92. The shoulder joint keeps about 20 mm to the chest.
 - **Not released for use in the support.** The arm may touch the straps, and the lifting eyes aren't placed yet. The frame needs 0.8 m free on each side.
-- **Plate: 4 mm of 6061-T6** instead of 5052-H32. **The margin is open.** Rose's first sum gave 2.0, but it spread the load over 48 mm, and the post is only about 16 mm wide and pushes about 21 mm above the plate. Rose is calculating it properly, with slot and holes. Accepted by the coordinator, subject to that calculation.
+- **Plate: 4 mm of 6061-T6 proposed** instead of 5052-H32. **The margin is open.** Rose's first sum gave 2.0, but it spread the load over 48 mm, and the post is only about 16 mm wide and pushes about 21 mm above the plate. Rose is calculating it properly, with slot and holes. **Not accepted until then** (coordinator).
 - **Cable slot:** 12 mm wide, from 25 to 45 mm radius at +90°. The sleeve stands across it: no sleeve screw there, and the post at least 30° away. RobStride's STEP shows the motor's front face flat from 22.5 to 38.7 mm; check it on a real one.
 - **Sleeve: 102 mm is fine, and it's also the spring's cover.** Its wall and material are still open; 2 mm is a placeholder.
 - **Not checked:** an arm folding sideways at J2 or J3, and the third chest shape.

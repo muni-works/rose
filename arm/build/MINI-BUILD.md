@@ -17,6 +17,8 @@ rose's shoulder without the base (part 1).
 | **The new end-stop range (limp swing back to −145°) while the robot hangs in its support** | rose has placed the lifting eyes and straps and checked that the arm clears them. The arm may touch the straps |
 | **J1 above +60° or faster than 1.5 rad/s** | the end-stop spring is fitted (section 4, step 0) |
 | **Sitting down with the arms further forward than 30°, or with anything in the hands** | the coordinator changes the rule ([MINI-POWER.md](MINI-POWER.md#when-the-robot-sits-down-at-once)) |
+| **J2 more than 5° inward** (toward the body) | J2 has its own stop. At 10° the arm touches the cover of J1's spring. With the [proposed stop](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop) the limit moves further out |
+| **J1's plate in 4 mm 6061-T6: not accepted** | rose's calculation with the real post, 16 mm wide, is done |
 
 ## 1. Parts
 All are 5052-H32 sheet except the flange. Masses are from the model with holes cut (C).
