@@ -919,3 +919,17 @@ Smallest gap between head and the turn motor's shoulder (r 25, 28 over the skin)
 **Wire loop at the nod motor's closed end (`loop.rs`):** a disc r 20 round the nod axis is free from y -22 to -34: 3.4 mm to the 48 V wires on the board, 6.6 to the side's outside, 13.8 to the neck top. At -37 4.7 to the outside, at -40 2.0. The motor's own plug is not in this check.
 
 **Flap at the back outlet (`flap.rs`):** one single flap does not fit. Below the computer there is room for a band 60 wide and at most 6 mm deep and high, 3.6 cm2. About 5 are needed. Narrow slats side by side are an idea, not checked.
+
+**Every spot where the head closes on something (47 visible, base 30). Calculate with 2.8 Nm (clutch 2.5 and the head's weight 0.3), stuck clutch 5.8. Tolerance 2.8 mm is gryp's estimate.**
+
+| Spot | Gap | Less tolerance | From the nod axis | Force at 2.8 / 5.8 Nm |
+|---|---:|---:|---:|---:|
+| Chin to motor's shoulder, front | 4 | 1 | 41 | 68 / 141 N |
+| Underside to shoulder, side | 18 | 15 | 18 | 156 / 322 N |
+| Underside to shoulder, back | 8 (at 25.5 back) | 5 | 38 | 74 / 153 N |
+| Hard-end bars to gryp's holder, front and back | 0 at the stop | 0 | 23 to 26 | 122 / 252 N |
+| Underside to the slim stem, all round | narrow wedge | 0 | not listed yet | |
+| Chin to chest | 31 | 28 | 49 | 57 / 118 N |
+| Back of the head to chest | 28 (at 22.5 back) | 25 | 56 | 50 / 104 N |
+
+The chest is rose's skin for the 28, a flat skin for the 31. A raised arm stays over 40 mm away in the one pose checked. The last two are fine for fingers, not for a child's hand.
