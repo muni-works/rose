@@ -107,6 +107,11 @@ Matching the source is not enough. nerv, nogn, hart and torc were each called cl
 2. **Power check on the copper KiCad 10 filled.** Every declared power path meets its limits for resistance, voltage drop and temperature rise, at continuous and at peak current. The hottest via is checked too. The path must still hold with signal-width tracks removed.
 3. **No two pours of different nets overlap at equal priority.** DRC doesn't report this.
 4. **All its copper came from tools kept in a repo**, at a recorded commit. Nothing from a scratch folder.
+5. **Every symbol and footprint we drew ourselves has been checked pin by pin** against the maker's datasheet, by someone other than whoever drew it. One unchecked custom part blocks the order.
+
+**The pin check is a record kept next to the part.** It names the datasheet (document number and revision), who drew the part, who checked it and when. It has a table with one row per pin: number, name and function in the datasheet, then the same in our symbol, and the pad it lands on in our footprint. The footprint's view (top or bottom) and pin 1 are checked too. If the symbol, footprint or part number changes, the record is void.
+
+DRC, ERC and a netlist comparison can't catch these errors, because they all trust the symbol. Two that got through: hart-bms-hv's BQ77216 symbol had invented pin numbers, so its backup overvoltage protection didn't work. hart-bms-lv's SFH-1212A footprint sends pack current through the fuse's heater.
 
 The fab package records the KiCad version, the DRC count for each type, the power-check result, and the hash of the board they were run on. If the board changes, the record is void.
 
