@@ -1,4 +1,16 @@
-**2026-12-22, latest: contact 1 filter, power button, Ethernet clamp. Placed, NOT routed, DO NOT ORDER.** All on paper. Only `nerv.loon`, `nerv.volts.json` and `nerv.bridges.json` are current; schematic, board and fab files are older.
+**Next board, circuit only (2026-12-22): NOT PLACED, NOT ROUTED, NOT SIGNED. Do not order.** `nerv.loon` holds the new circuit, but the placement, copper and outline (85 x 72 mm) in it are still the old ones, and the new parts have no place. The outline will be 88.5 mm high and 78 mm wide (coordinator).
+
+- **Stop chain:** fixes from audit's last reading, voltage watch `U60`/`U61`, slower button filter.
+- **`J1`:** isolated CAN, `U31` ISO1042 with `U62` UCC33420. **`J1` stays "not safe"** until audit has agreed and multisim has run it again.
+- **Panel:** its own 5 V converter `U63` with cut-off `U64`.
+- **Ports:** 70 V CAN chips, a fuse per CAN line, `U65` reads every motor port, and a test current before switching on (`Q60`-`Q63`). A stop switches the test current off in hardware for the motor ports.
+- **Hidden fault, not found by any self-test:** one of the two diodes in `D131`-`D137` (BAV23S) shorted. The other diode still keeps a running port from feeding one that is off. Both dice sit in one package, so one event can short both; then a running port feeds a port that is off through one more diode pair. Ports 1-4, 6 and 7 still all go off with a stop. nerv sees it only as voltage on a port that is switched off.
+- **Checks:** 850 parts, no pin on two nets, 11 single-pin nets, all intended. Voltage check **not passed:** 280 within, 94 over, 107 not judged, 30 short. The shorted-part list isn't updated for the new parts.
+- **Open:** all three multisim faults, audit's reading, kore's comparison of `TI_RAQ0012C_VSON-FCRLF-12`.
+
+---
+
+**2026-12-22, last placed board: contact 1 filter, power button, Ethernet clamp. Placed, NOT routed, DO NOT ORDER.** All on paper. `nerv.loon` at commit 98b9923d and `nerv.bridges.json` belong to it; schematic, board and fab files are older.
 
 - **Contact 1 filter:** `C219` and `C220`, 680 nF in series at `Q7`'s gate, 8 mm apart and turned 90 degrees; `R321` 1k in the self-test line. **This voids audit's signature for contact 1 (low side) until audit has signed this commit.**
 - **Power button:** a press while both latches are armed does nothing (`Q57`, `D113`, `R322` to `R325`, `C222`). **Not signed, not tested;** the panel's warning stays, the robot runs only under the overhead support. It can be taken out alone.
@@ -81,15 +93,6 @@
 
 **2026-12-20: PR #9 review fixes + `klik` v0.1 HAT update complete (local verification passed, awaiting Cam's go before push/fab).**
 
-**Next board, circuit only (2026-12-22): NOT PLACED, NOT ROUTED, NOT SIGNED. Do not order.** `nerv.loon` holds the new circuit, but the placement, copper and outline (85 x 72 mm) in it are still the old ones, and the new parts have no place. The outline will be 88.5 mm high and 78 mm wide (coordinator).
-
-- **Stop chain:** fixes from audit's last reading, voltage watch `U60`/`U61`, slower button filter.
-- **`J1`:** isolated CAN, `U31` ISO1042 with `U62` UCC33420. **`J1` stays "not safe"** until audit has agreed and multisim has run it again.
-- **Panel:** its own 5 V converter `U63` with cut-off `U64`.
-- **Ports:** 70 V CAN chips, a fuse per CAN line, `U65` reads every motor port, and a test current before switching on (`Q60`-`Q63`). A stop switches the test current off in hardware for the motor ports.
-- **Hidden fault, not found by any self-test:** one of the two diodes in `D131`-`D137` (BAV23S) shorted. The other diode still keeps a running port from feeding one that is off. Both dice sit in one package, so one event can short both; then a running port feeds a port that is off through one more diode pair. Ports 1-4, 6 and 7 still all go off with a stop. nerv sees it only as voltage on a port that is switched off.
-- **Checks:** 850 parts, no pin on two nets, 11 single-pin nets, all intended. Voltage check **not passed:** 280 within, 94 over, 107 not judged, 30 short. The shorted-part list isn't updated for the new parts.
-- **Open:** all three multisim faults, audit's reading, kore's comparison of `TI_RAQ0012C_VSON-FCRLF-12`.
 - **Schematic & ERC (`nerv.loon` → `nerv.kicad_sch` → `erc.rpt`):** 309 parts, 233 nets. KiCad 9.0.3 ERC = **0 errors**, 4 benign warnings (strapped `U25`/`U26`/`U21` I/O pins tied to `GND`/`+3V3`).
 - **PCB & DRC (`place/nerv_card_fin.kicad_pcb`, `place/nerv_card_fin.kicad_pro`, `place/fp-lib-table`):** 85 × 56 mm, 8-layer JLCPCB controlled-impedance stackup (`JLC08161H-3313`, matte black ENIG). KiCad 9.0.3 DRC = **0 errors**, **0 unconnected**, 10 benign warnings (9 zone-entry `track_dangling` where tracks terminate inside copper pours, 1 `copper_sliver`; 0 silkscreen, 0 via_dangling, 0 starved_thermal, 0 lib_footprint_issues, 0 hole_to_hole @ 0.254 mm JLCPCB 8L spec).
 - **Review fixes addressed:**
