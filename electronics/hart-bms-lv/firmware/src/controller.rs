@@ -23,7 +23,7 @@ const SETUP_POLL_TRIES: usize = 3;
 pub const CHARGE_SETTLE_MS: u32 = 1_000;
 
 // Charging limits for the cells. Our own, deliberately conservative choices.
-/// A cell below this is treated as damaged: no charging until the firmware restarts.
+/// A cell below this for `CHARGE_SETTLE_MS` is treated as damaged: FETs off and no charging until the firmware restarts.
 pub const CELL_REFUSE_MV: u16 = 2_000;
 /// Below this, charge at `LOW_CELL_CHARGE_MA` only.
 pub const CELL_LOW_MV: u16 = 3_000;
@@ -127,8 +127,10 @@ pub struct BmsController {
     hot_since: Option<u32>,
     sensor_bad_since: Option<u32>,
     heat: HeatLatch,
-    /// The pack chip was told to hold its FETs off for the heat stop.
+    /// The pack chip was told to hold its FETs off, for a heat stop or a damaged cell.
     fets_held: bool,
+    /// A cell read below `CELL_REFUSE_MV` when the chip was set up, and hasn't read above it since.
+    low_at_setup: bool,
     last_save_ms: Option<u32>,
     /// The stop a person restarted from, and when.
     restarted: Option<(StopReason, u32)>,
@@ -164,6 +166,7 @@ impl BmsController {
             sensor_bad_since: None,
             heat: HeatLatch::new(),
             fets_held: false,
+            low_at_setup: false,
             last_save_ms: None,
             restarted: None,
             reset_press: None,
@@ -194,18 +197,43 @@ impl BmsController {
         charger
     }
 
-    /// Set up the pack chip. Its FETs are handed back only without a heat stop, saved or going on right now.
+    /// Set up the pack chip. Its FETs are handed back only without a heat stop, saved or going on right now,
+    /// and with no cell below `CELL_REFUSE_MV`.
     fn setup_afe<B: I2cBus, F: NorFlash>(&mut self, bus: &mut B, flash: &mut F) -> Result<(), BusError> {
         self.heat.load(flash);
         // Setting up may clear what the chip knows about a cut-off, so ask first. Without an answer leave the chip
         // alone: a running head keeps running, a stopped one stays stopped, and `keep_afe_ready` tries again.
         let r = (1..SETUP_POLL_TRIES).fold(self.afe.poll(bus), |r, _| r.or_else(|_| self.afe.poll(bus)))?;
         self.note_heat_stop(&r);
-        let stopped = self.heat.stop().is_some();
+        self.low_at_setup = self.has_dead_cell(&r.cell_mv);
+        let hold = self.must_hold_fets();
         self.fets_held = false;
-        self.afe.configure(bus, &self.profile, !stopped)?;
-        self.fets_held = stopped;
+        self.afe.configure(bus, &self.profile, !hold)?;
+        self.fets_held = hold;
         Ok(())
+    }
+
+    fn has_dead_cell(&self, cell_mv: &[u16; 3]) -> bool {
+        cell_mv[..self.profile.series_cells as usize].iter().any(|&c| c < CELL_REFUSE_MV)
+    }
+
+    fn must_hold_fets(&self) -> bool {
+        self.heat.stop().is_some() || self.cell_refused || self.low_at_setup
+    }
+
+    /// Asking the charger for 0 A isn't enough for a dead cell: whenever the charger gets its supply back it feeds a
+    /// low pack 128 mA by itself. So the FETs go off too. Right after waking, the chip may read 0 V for a moment.
+    fn hold_dead_cell<B: I2cBus>(&mut self, now_ms: u32, bus: &mut B, cell_mv: &[u16; 3]) {
+        if self.has_dead_cell(cell_mv) {
+            let since = *self.cell_low_since.get_or_insert(now_ms);
+            self.cell_refused |= now_ms.wrapping_sub(since) >= CHARGE_SETTLE_MS;
+        } else {
+            self.cell_low_since = None;
+            self.low_at_setup = false;
+        }
+        if self.afe_ready && self.must_hold_fets() != self.fets_held && self.afe.block_fets(bus, !self.fets_held).is_ok() {
+            self.fets_held = !self.fets_held;
+        }
     }
 
     fn note_heat_stop(&mut self, r: &AfeReading) {
@@ -306,14 +334,6 @@ impl BmsController {
     fn run_charger<B: I2cBus>(&mut self, now_ms: u32, bus: &mut B, s: Option<&BmsSample>) {
         let Some(chg) = self.charger else { return };
 
-        let cells = self.profile.series_cells as usize;
-        if s.is_some_and(|s| s.cell_mv[..cells].iter().any(|&c| c < CELL_REFUSE_MV)) {
-            let since = *self.cell_low_since.get_or_insert(now_ms);
-            self.cell_refused |= now_ms.wrapping_sub(since) >= CHARGE_SETTLE_MS;
-        } else {
-            self.cell_low_since = None;
-        }
-
         let mut want = s.map_or(0, |s| self.allowed_charge_ma(s));
         if want == 0 {
             self.charge_ok_since = None;
@@ -375,7 +395,7 @@ impl BmsController {
             }
             // Hold them off again if this fails: the chip may have taken it all the same.
             self.fets_held = false;
-            self.afe.block_fets(bus, false)?;
+            self.afe.block_fets(bus, self.cell_refused || self.low_at_setup)?;
             // On an error the stop only comes back after a restart, which is the safe side.
             let _ = self.heat.clear(flash);
             self.restarted = Some((reason, now_ms));
@@ -445,12 +465,14 @@ impl BmsController {
             Ok(r) => r,
             Err(e) => {
                 self.recheck = true;
+                self.cell_low_since = None;
                 self.run_charger(now_ms, bus, None);
                 return Err(e);
             }
         };
         self.note_heat_stop(&reading);
         self.hold_heat_stop(now_ms, bus, flash);
+        self.hold_dead_cell(now_ms, bus, &reading.cell_mv);
         let stopped = if self.heat.stop().is_some() { FaultFlags::OTD } else { FaultFlags::NONE };
         let sample = BmsSample {
             tick_ms: now_ms,

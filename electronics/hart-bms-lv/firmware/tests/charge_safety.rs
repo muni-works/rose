@@ -72,6 +72,79 @@ fn deeply_discharged_cell_is_refused() {
     assert_eq!(r.run(20_000), 0);
 }
 
+/// Asking for 0 A leaves the charger free to feed a low pack by itself. Only open FETs keep that out of a dead cell.
+#[test]
+fn dead_cell_keeps_the_fets_off_whatever_the_charger_does() {
+    let mut r = Rig::new([3600, 1900, 3600]).boot();
+    for _ in 0..20_000 {
+        r.run(1);
+        assert!(!r.sim.fets_on());
+        assert!(!r.sim.shut_down, "an adapter is present");
+        if r.now % 700 == 0 {
+            r.sim.chg.insert(0x30, 0x0211); // the charger lost its supply: auto-wake is back on
+        }
+    }
+    // Drifting back up doesn't make it healthy.
+    r.sim.cells[1] = 2300;
+    r.run(5_000);
+    assert!(!r.sim.fets_on());
+    // Without the firmware the chip does it by itself.
+    assert_eq!(r.sim.dm16(0x923F), 2_000);
+}
+
+#[test]
+fn cell_that_falls_that_low_while_running_opens_the_fets() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(2_000);
+    assert!(r.sim.fets_on());
+    r.sim.cells[2] = 1_900;
+    r.run(1_100);
+    assert!(!r.sim.fets_on());
+}
+
+/// The other side: a healthy pack must not lock itself off because of a short wrong reading.
+#[test]
+fn short_low_reading_does_not_lock_the_pack() {
+    // Just woken: the chip hasn't measured yet and reads 0 V.
+    let mut r = Rig::new([0, 0, 0]).boot();
+    r.run(400);
+    assert!(!r.sim.fets_on());
+    r.sim.cells = HEALTHY;
+    r.run(10);
+    assert!(r.sim.fets_on(), "pack stayed off");
+    assert!(r.run(5_000) > 0, "pack doesn't charge");
+    // While running: the head keeps its power throughout.
+    r.sim.cells[0] = 1_900;
+    for _ in 0..500 {
+        r.run(1);
+        assert!(r.sim.fets_on());
+    }
+    r.sim.cells = HEALTHY;
+    r.run(2_000);
+    assert!(r.sim.fets_on());
+}
+
+/// Neither reason to stay off may undo the other.
+#[test]
+fn button_after_a_heat_stop_does_not_switch_on_a_dead_cell() {
+    let mut r = Rig::new(HEALTHY).boot();
+    r.run(1_000);
+    r.sim.set_cell_temp(58);
+    r.sim.safety_b = 0x20;
+    r.run(200);
+    r.sim.set_cell_temp(25);
+    r.sim.safety_b = 0;
+    r.sim.cells[1] = 1_900;
+    r.run(2_000);
+    r.io.btn = true;
+    r.run(100);
+    r.io.btn = false;
+    for _ in 0..3_000 {
+        r.run(1);
+        assert!(!r.sim.fets_on());
+    }
+}
+
 #[test]
 fn low_cell_charges_slowly() {
     let mut r = Rig::new([3400, 2600, 3400]).boot();
