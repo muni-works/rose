@@ -1,0 +1,55 @@
+  from the netlist: VWIDE 16.0 uF (C16 C17 C18 C19 C793); V12 133.0 uF (C27 C792 C20 C21 C22 C23 C821); VSYS_OR 55.4 uF (C25 C26 C855 C43 C53 C794)
+    1300.20 us  48F  58.00 UV  4.61 g-s   2.07  Q44   0.00 A  WIDE  -0.00  L1   -0.0 A  V12  -0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.99  tmr 0.00 on
+    1325.40 us  48F  58.00 UV  4.61 g-s   2.10  Q44   0.00 A  WIDE   0.00  L1   -0.0 A  V12  -0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.99  tmr 0.00 on
+    1350.60 us  48F  58.00 UV  4.61 g-s   2.13  Q44   0.00 A  WIDE   0.00  L1    0.0 A  V12  -0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.99  tmr 0.00 on
+    1375.80 us  48F  58.00 UV  4.61 g-s   2.16  Q44   0.00 A  WIDE  -0.00  L1    0.0 A  V12  -0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.99  tmr 0.00 on
+    1401.00 us  48F  58.00 UV  4.61 g-s   2.19  Q44   0.00 A  WIDE   0.00  L1   -0.0 A  V12  -0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.99  tmr 0.00 on
+    1426.20 us  48F  57.97 UV  4.61 g-s   2.21  Q44   0.02 A  WIDE   0.00  L1    0.0 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.95  tmr 0.00 on
+    1451.40 us  48F  57.96 UV  4.61 g-s   2.22  Q44   0.06 A  WIDE   0.03  L1    0.0 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.95  tmr 0.00 on
+    1476.60 us  48F  57.92 UV  4.61 g-s   2.24  Q44   0.16 A  WIDE   0.05  L1    0.1 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.91  tmr 0.00 on
+    1501.80 us  48F  57.89 UV  4.61 g-s   2.25  Q44   0.30 A  WIDE   0.07  L1    0.3 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.87  tmr 0.00 on
+    1527.00 us  48F  57.96 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.08  L1    0.5 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.94  tmr 0.05 on
+    1552.20 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE  -0.03  L1    0.5 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 0.18 on
+    1577.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE  -0.01  L1    0.4 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 0.30 on
+    1602.60 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.07  L1    0.4 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 0.43 on
+    1627.80 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE  -0.01  L1    0.5 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 0.56 on
+    1653.00 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE  -0.02  L1    0.4 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 0.69 on
+    1678.20 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.06  L1    0.4 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 0.82 on
+    1703.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.01  L1    0.5 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 0.95 on
+    1728.60 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE  -0.02  L1    0.4 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 1.08 on
+    1753.80 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.04  L1    0.4 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 1.20 on
+    1779.00 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.02  L1    0.5 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 1.33 on
+    1804.20 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE  -0.02  L1    0.4 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 1.46 on
+    1829.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.03  L1    0.4 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 1.59 on
+    1854.60 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.03  L1    0.5 A  V12   0.00 SYS   0.20 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 1.72 on
+    1879.80 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE  -0.02  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 1.85 on
+    1905.00 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.02  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 1.98 on
+    1930.20 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.03  L1    0.5 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 2.10 on
+    1955.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE  -0.01  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 2.23 on
+    1980.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.01  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 2.36 on
+    2005.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.03  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 2.49 on
+    2030.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE  -0.00  L1    0.5 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 2.62 on
+    2055.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.01  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 2.74 on
+    2080.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.03  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 2.87 on
+    2105.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.00  L1    0.5 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 3.00 on
+    2130.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.00  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 3.13 on
+    2155.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.03  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 3.25 on
+    2180.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.01  L1    0.5 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 3.38 on
+    2205.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE  -0.00  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 3.51 on
+    2230.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.02  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 3.64 on
+    2255.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.02  L1    0.5 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 3.76 on
+    2280.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE  -0.00  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 3.89 on
+    2305.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.02  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 4.02 on
+    2330.40 us  48F  57.98 UV  4.61 g-s   2.26  Q44   0.43 A  WIDE   0.02  L1    0.4 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  57.97  tmr 4.15 on
+    2355.40 us  48F  58.08 UV  4.61 g-s   0.31  Q44   0.00 A  WIDE  -0.24  L1    0.3 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON  0.00 OFF  58.09  tmr 4.22 off latched
+    2380.40 us  48F  58.00 UV  4.61 g-s   0.32  Q44   0.00 A  WIDE  -0.12  L1   -0.4 A  V12  -0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON -0.00 OFF  57.99  tmr 4.21 off latched
+    2405.40 us  48F  58.00 UV  4.61 g-s  -0.11  Q44   0.00 A  WIDE   0.31  L1    0.0 A  V12  -0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON -0.00 OFF  57.99  tmr 4.21 off latched
+    2430.40 us  48F  58.00 UV  4.61 g-s  -0.10  Q44   0.00 A  WIDE  -0.12  L1    0.3 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON -0.00 OFF  57.99  tmr 4.20 off latched
+    2455.40 us  48F  58.00 UV  4.61 g-s  -0.09  Q44   0.00 A  WIDE  -0.19  L1   -0.3 A  V12  -0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON -0.00 OFF  57.99  tmr 4.19 off latched
+    2480.40 us  48F  58.00 UV  4.61 g-s  -0.09  Q44   0.00 A  WIDE   0.25  L1   -0.1 A  V12  -0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON -0.00 OFF  57.99  tmr 4.19 off latched
+    2505.40 us  48F  58.00 UV  4.61 g-s  -0.09  Q44   0.00 A  WIDE  -0.02  L1    0.3 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON -0.00 OFF  57.99  tmr 4.18 off latched
+    2530.40 us  48F  58.00 UV  4.61 g-s  -0.08  Q44   0.00 A  WIDE  -0.21  L1   -0.1 A  V12  -0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON -0.00 OFF  57.99  tmr 4.18 off latched
+    2555.40 us  48F  58.00 UV  4.61 g-s  -0.09  Q44   0.00 A  WIDE   0.17  L1   -0.2 A  V12  -0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON -0.00 OFF  57.99  tmr 4.17 off latched
+    2580.40 us  48F  58.00 UV  4.61 g-s  -0.09  Q44   0.00 A  WIDE   0.06  L1    0.3 A  V12   0.00 SYS   0.21 BAT   0.00  D39   -0.0 A  ON -0.00 OFF  57.99  tmr 4.16 off latched
+  13.6 V at never, U32 open - after that | contact at most 6.1 A, R908 0.00 mJ | latch still OPEN
+  = V12 0.00 VSYS 0.22 D39 0 A 0.0 mJ (each 0 A 0.0 mJ + 0 A 0.0 mJ, still 0.00 A at the end), V12 over 17 V 0 us, over 15 V 0 us | Q44 0.4 A 25 W 21.7 mJ | L1 1 A | latch never | U32 opens 2345 us by its timer, starts again 1x, later current 0.000 A | V12 under 15 V never | contact 0.00 V, over 15 V until never (0 us in all), 0.0 A back into it
