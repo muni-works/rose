@@ -283,16 +283,30 @@ A plan. Only the latch and its lever are drawn (`mini_lock.loon`). Without tools
 - **Covers:** skul plans a plastic cage and a ring under the turn motor. My upper board on the ball needs its own cover, because the gap round the ball is 8.8 mm and a child's finger might fit. Neither is drawn.
 - **Battery:** the board's lead needs a clip near its plug, or it could reach below the base plate (skul).
 - **Fault case, fan in the head stopped** (skul, calculated): the air in the head goes over the 50 °C the motor's maker allows for about 7 minutes in a 30 °C room, 14 in 35 °C (22 at worst), up to 62 °C (67 at worst). The turn motor's case gains 2 to 5 °C and reaches 72 at worst, its winding about 90 against our 100. A closed cage isn't included. The turn motor is an EL05 in this calculation.
-- **Turn motor's heat in skul's cage** (35 °C room, four windows covered; skul's heat path, 21 K/W middle and 27 harsh, 12 more to the winding). 0.86 W for the motor's own board is added, which skul's 1.5 W didn't name:
+- **Turn motor's heat in skul's cage** (35 °C room, fan running; skul's newest cage, 44 % open, by hand). The motor's own board adds 0.86 W:
 
 | | winding makes | case, middle / harsh | winding, middle / harsh |
 |---|---|---|---|
-| held at 45° lean, 0.31 N·m | 0.6 W | 65 / 74 °C | 72 / 81 °C |
-| turning without a break, 0.45 N·m | 1.2 W | 78 / **92** | 93 / **106** |
-| limited to 0.4 N·m, also when something blocks the head | 1.0 W | 73 / 85 | 84 / 96 |
+| held at 45° lean, 0.31 N·m | 0.6 W | – / 72 °C | – / 79 °C |
+| the same, fan stopped | 0.6 W | 72 / 83 | – / 90 |
+| limited to 0.4 N·m | 1.0 W | 69 / 80 | 81 / 92 |
+| turning without a break, 0.45 N·m | 1.2 W | 74 / 86 | 88 / **100** |
 
-  - At the full 1.0 N·m a blocked head would make 6 W and overheat. **So the limit has to drop when the motor gets hot.** It reports its winding temperature with every answer (type 2 frame). **Required (coordinator): it steps down by itself,** torque and speed first, then holding only, then limp. If the reading is missing, it counts as hot. Proposed, by the motor's reading: from 80 °C 0.4 N·m and 1 rad/s; from 90 hold only; from 95 limp; normal again below 70. nerv does it (nerv and nogn agree; proposed, not programmed). The manual doesn't say whether `limit_torque` can be lowered while the motor is enabled in CSP. Until the bench shows it, nerv's fallback counts: slower from 80 °C, limp at 90. The motor's own protection uses the same sensor, so nerv is to estimate the heat from the current as well, in case the sensor sticks. nerv tells the head the state and the real angle; if that message is missing, the head counts it as hold only. Limp can end in a swing to the stop, which the stop's load case covers: 0.28 J at most. A motor standing still heats one winding 1.4 times as much (manual, page 10), so 0.4 N·m can reach about 100 °C there.
-  - **Least open area of the cage: 40 %,** so no window covered. Then the harsh case at 0.4 N·m with a blocked head stays at about 100 °C in the winding. By hand from skul's figures.
+  - At the full 1.0 N·m a blocked head would make 6 W and overheat. **So the limit has to drop when the motor gets hot.** It reports its winding temperature with every answer (type 2 frame). **Required (coordinator): it steps down by itself,** torque and speed first, then holding only, then limp. If the reading is missing, it counts as hot. Agreed with nerv and skul, not programmed:
+
+| Motor's reading | Allowed | Way back |
+|---|---|---|
+| from 80 °C | 0.4 N·m and 1 rad/s | normal below 70 |
+| from 90 | hold only | 0.4 N·m below 83 |
+| from 95 | off | hold only below 83 |
+
+  - **Until the bench shows that `limit_torque` can be lowered while the motor is enabled:** slower from 80 °C, off at 90. The manual doesn't say.
+  - **After every restart** it starts at 0.4 N·m and 1 rad/s. The limit also counts when the tilt sensor is missing. Normal limits come after three fresh readings in a row below 70 °C. nerv writes the limits and the 30 ms CAN timeout and reads them back before every enable; the motor forgets them without power.
+  - **In case the sensor sticks,** nerv also estimates the heat from the current, starting at 80 °C. Until that has cooled down, full torque is allowed only for a budget of 3 (N·m)² x s per start: 3 s at 1.0 N·m, 9 K more in the winding, 18 at worst (by hand from the maker's overload table). If the turn and tilt motors both read below 45 °C and within 15 K of each other, and the last long run showed that the reading moves with the load, the estimate starts at the reading instead.
+  - **Off means the friction ring doesn't help:** it only holds the nod. The turn is held by the motor's own friction, see below.
+  - **The battery reaches its limit first** in the harsh case (skul): it sits above this motor and switches off at 57 °C. The case temperature it can take is still open; the 80 °C step may have to come down.
+  - nerv tells the head the state and the real angle; if that message is missing, the head counts it as hold only. Off can end in a swing to the stop, which the stop's load case covers: 0.28 J at most. A motor standing still heats one winding 1.4 times as much (manual, page 10), so 0.4 N·m can reach about 100 °C there.
+  - **Least open area of the cage: 40 %.** skul's newest has 44, or 40.5 counting only openings with nothing within 5 mm behind them.
   - 0.4 N·m is enough for 45° of lean when warm. The 0.68 is only needed when it's cold.
 - **When the head switches off or crashes, both neck motors lose power at once** (nerv, in hardware), also while the robot is still sitting down, 6 to 30 s. The friction ring holds the nod. **The turn is held only by the motor's own friction:** 0.13 N·m by the manual's no-load current holds up to 35° of sideways lean. At a real 0.05 N·m it would be 13°. Beyond that the head swings to its stop, at worst with 0.2 J and 9 to 15 rad/s (by hand, 45° lean, low friction). Accepted by the coordinator, because switching the neck off matters more. **In a fall it can be more: 0.35 J if the robot ends up lying on its side.** nerv only damps then. The stop's pad and ring take that with 2.8° of slip, under the 4° at which the wire should break. With a pad gone hard it's 6.7° and the stop counts as used.
   - **Normal sit** (rose, simulated: 6° sideways at most, 22° forward for good, up to 32°): at the manual's friction the head stays put at every turn. At 0.05 N·m it swings the last bit to its stop if it was already turned far to the side, with less than 0.02 J. That does no harm.
