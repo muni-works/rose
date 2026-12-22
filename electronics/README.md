@@ -1,5 +1,7 @@
 # electronics
 
+**Before each session:** tick [`../PRE_SESSION.md`](../PRE_SESSION.md). [`SERVICE_CHECKS.md`](SERVICE_CHECKS.md) has two checks for faults that nothing else finds. **Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](BEFORE_FIRST_SESSION.md).
+
 | board | what it is |
 |---|---|
 | [`brain/`](brain) | **Superseded by [`nogn/`](nogn), kept for reference. Unrouted, do not order.** The compute board: RK3588S2 + STM32H7, split into a compute module and a carrier. Schematic and placement exist; routing and the pre-order checks in its [`DESIGN.md`](brain/DESIGN.md) are open. That file also has the electronics plan: one [`nerv/`](nerv) per robot, with nogn as the brain. |
@@ -8,6 +10,8 @@
 | [`stop-cable/`](stop-cable) | **Plan only, nothing drawn.** Stop button on a 5 m cable for the person at the overhead support ([`PLAN.md`](stop-cable/PLAN.md)). |
 | [`panel/`](panel) | **Plan only, nothing drawn.** Power button, light, sounder and chest fan on the robot's back ([`PLAN.md`](panel/PLAN.md)). |
 | [`brand/`](brand) | The Muni logo as SVG and KiCad footprints, for board art. |
+
+**Anything on the mini's 48 V: which net can reach which voltage is in [`BUS_VOLTAGE.md`](BUS_VOLTAGE.md).** Each board states its net and links there.
 
 Both boards build from their own folder:
 

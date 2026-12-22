@@ -126,6 +126,21 @@ test("a turned part and a pad with its own angle are placed right", () => {
   assert.deepEqual(touch(above(10, 0.45), turned), []);
   assert.deepEqual(touch(above(10, 3), turned), []);
 });
+// Written by hand, not computed: where a pad 3 mm to the right of and 1 mm below its part's middle lies, and which way its long side runs.
+// KiCad counts a turn against the clock, vcad's export with it. A part on the back is already mirrored in both files.
+const TURNS: [kicad: number, x: number, y: number, long: "x" | "y"][] = [[0, 13, 3, "y"], [90, 11, -1, "x"], [180, 7, 1, "y"], [270, 9, 5, "x"]];
+test("0, 90, 180 and 270 degrees, front and back, in KiCad's file and in the Loon", () => {
+  for (const side of ["F", "B"]) for (const [angle, x, y, long] of TURNS) {
+    const [dx, dy] = long === "x" ? [0.9, 0] : [0, 0.9];
+    const kicad = board(PAD("smd rect", { part: `10 2 ${angle}`, at: `3 1 ${angle}`, size: "0.4 2", layers: `"${side}.Cu"` }));
+    const pad = { number: "1", padType: "SMD", shape: { type: "Rect", width: 0.4, height: 2 }, position: { x: 3, y: 1 }, rotation: 0, net: "VBUS", layers: [`${side}Cu`] };
+    const loon = loonBoard({ footprints: [{ ref: "P1", position: { x: 10, y: 2 }, rotation: (360 - angle) % 360, pads: [pad] }], vias: [], traces: [], stackup: { layers: [] } });
+    for (const [name, copper] of [["KiCad", kicad], ["Loon", loon]] as const) {
+      const hits = (px: number, py: number) => touching([via(0, "GND", { position: { x: px, y: py } })], copper).length;
+      assert.deepEqual([hits(x + dx, y + dy), hits(x - dx, y - dy), hits(x + dy, y + dx)], [1, 1, 0], `${name}, ${side}, ${angle} degrees`);
+    }
+  }
+});
 test("a custom pad counts with its polygon, and what can't be read is named", () => {
   const custom = PAD("smd custom", { size: "0.2 0.2", more: '(options (clearance outline) (anchor rect)) (primitives (gr_poly (pts (xy 2 -1) (xy 3 -1) (xy 3 1) (xy 2 1)) (width 0) (fill yes)) (gr_arc (start 0 0) (mid 1 1) (end 2 0) (width 0.1)))' });
   assert.deepEqual(touch([via(12.5)], custom), HIT);

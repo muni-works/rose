@@ -64,7 +64,8 @@ const passes = (part: Part): [string, string][] => {
   // Some diode symbols name no pins. Then both ways count, which can only list too much.
   if (/^(Device:D(_|$)|Diode:)/.test(symbol) && !by(/^(A\d?|K)$/).length) return both(all, all);
   if (/^(Device:D(_|$)|Diode:)/.test(symbol)) return by(/^A$/).flatMap((a) => by(/^K$/).map((k): [string, string] => [a, k]));
-  return [];
+  // Several separate diodes in one part, by pin name again: A1 to K1, A2 to K2.
+  return by(/^A\d$/).flatMap((a) => by(new RegExp(`^K${part.pins.find((p) => p.number === a)!.name![1]}$`)).map((k): [string, string] => [a, k]));
 };
 
 export const check = (sch: Schematic, options: Options, readings: Record<string, Reading> = {}): Report => {

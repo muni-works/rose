@@ -134,6 +134,18 @@ test("the footprint's name, place, side and turn come from the Loon", () => {
   assert.equal(rows(loon({ ref: "U5" })).length, 2);
 });
 
+test("0, 90, 180 and 270 degrees, front and back: KiCad counts against the clock, the Loon with it", () => {
+  const source = '(footprint "bar" (layer "F.Cu") (pad "1" smd rect (at 3 1 20) (size 2 0.4) (layers "F.Cu")))';
+  for (const front of [true, false]) for (const angle of [0, 90, 180, 270]) {
+    const [side, y, own] = front ? ["F", 1, 20] : ["B", -1, -20];
+    const part = `(footprint "t:bar" (layer "${side}.Cu") (at 10 2 ${angle}) (property "Reference" "U9" (at 0 0)) (pad "1" smd rect (at 3 ${y} ${angle + own}) (size 2 0.4) (layers "${side}.Cu")))`;
+    const rows = (rotation: number) => check(`(kicad_pcb ${part})`, () => ({ text: source }), [{ ref: "U9", footprintName: "t:bar", position: { x: 10, y: 2 }, rotation, front }]).rows.map((r) => r.why);
+    assert.deepEqual(rows((360 - angle) % 360), [], `${side}, ${angle} degrees`);
+    // The same number on both sides is the mistake this test is for. At 0 and 180 degrees it can't be seen.
+    assert.equal(rows(angle).length, angle % 180 ? 1 : 0, `${side}, ${angle} degrees, counted the wrong way`);
+  }
+});
+
 const dir = mkdtempSync(join(tmpdir(), "pads-"));
 for (const [folder, text] of [["a", SOURCE], ["b", SOURCE], ["c", SOURCE.replace("(size 3 1.5)", "(size 3 1.6)")]]) {
   mkdirSync(join(dir, folder, "t.pretty"), { recursive: true });

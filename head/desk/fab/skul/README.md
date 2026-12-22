@@ -1,5 +1,7 @@
 # DO NOT PRINT: skul mini / skul pro print files
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../../../electronics/BEFORE_FIRST_SESSION.md).
+
 **The files in this folder are broken or unchecked. Don't slice, send or print any of them, including the copies inside `skul-mini.zip` and `skul-pro.zip`.**
 
 Checked 2026-12-22 with `kywy/tools/stlcheck.rs`:

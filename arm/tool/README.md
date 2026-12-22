@@ -1,5 +1,7 @@
 # chuk (tool changer) + knub (ball end) + gryp + gryp mini: design for review
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../electronics/BEFORE_FIRST_SESSION.md).
+
 > **DO NOT MAKE: wrong geometry in export (2026-12-22).** vcad drops or mangles cuts in these files. Don't slice, quote or order from them, or from any export of them:
 > - `chuk_el05.loon`, `chuk_rs00.loon`, `knub_lymb.loon`, `knub_mini.loon`, `knub_pro.loon`: the shared `chuk_ring` has wrong geometry in export, do not make. Small pieces are gone elsewhere. vcad warns ("the cut was missed") but still reports ok.
 > - `proto/chuk3_base.loon`, any STL or STEP of it, and anything sliced from it. vcad gives no warning at all. The stored STL, G-code and round 1 kit had the wrong shape and have been removed; `proto/PROTO.md` says what must pass before they come back.

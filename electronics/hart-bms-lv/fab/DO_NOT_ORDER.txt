@@ -1,6 +1,8 @@
 DO NOT ORDER - hart-bms-lv rev C, head and mini. On fab hold since 2026-12-22.
 
-Do not upload the Gerbers, BOM or CPL in this package. SAFETY ISSUE: the board
+THE GERBERS WERE DELETED on 2026-12-22: the tool that made them drew copper that
+differs from the board file. Commit b2c627c1 had them. Do not upload an old copy,
+or the BOM or CPL in this package. SAFETY ISSUE: the board
 shorts the pins that drive the charge and discharge protection FETs, so pack
 protection can't be trusted. It has 14 shorts in total (KiCad 10.0.9 DRC), and
 the full pack current runs through 0.09 mm tracks.

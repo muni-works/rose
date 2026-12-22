@@ -4,7 +4,7 @@
 //   vcad export board.loon board.vcad --no-cache
 //   node shared/voltage-check/voltage.ts board.vcad --volts FILE [--low NET]... [--json]
 //
-// Exit 0: every part it looks at is within its rating, or a ceramic capacitor over 80 % in a signed short fault. 1: one is over, or not checked. 64: nothing checked.
+// Exit 0: every part it looks at is within its rating, or a ceramic capacitor over 80 % in a signed short fault, or signed as damage after a dead chip. 1: one is over, or not checked. 64: nothing checked.
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { RATINGS, type Limit, type Rating } from "./ratings.ts";
@@ -18,10 +18,28 @@ export type Short = { seconds: number; lasting: number; worst: string };
 export type Volts = { high: number; fault: number; low?: number; short?: Short; why: string };
 /** For two nets that move together: the most `a` can be above `b`. */
 export type Between = { a: string; b: string; high: number; fault: number; short?: Short; why: string };
-/** `by` is the board's owner. While it's empty the voltages are a draft: they can show a part is over, never that it's within. */
-export type VoltsFile = { by: string; nets: Record<string, Volts>; between?: Between[] };
-/** "unsigned": within its rating, but only by the draft voltages. "short": a ceramic capacitor above 80 % of its rating, only in a signed short fault. */
-export type Status = "over" | "open" | "unsigned" | "short" | "within";
+/** Damage that's accepted because the chip that causes it is dead anyway (coordinator, 2026-12-22). One entry per chip and net. */
+export type DeadChip = {
+  chip: string;
+  net: string;
+  /** The parts whose rows this signs: the chip itself and parts that are on nothing else. */
+  parts: string[];
+  /** The highest voltage this signs. */
+  upTo: number;
+  /** The highest voltage on the net in every fault but this chip's. Every part has to take that. */
+  otherwise: number;
+  /** How the robot still gets to its safe state with the chip dead. */
+  safe: string;
+  /** The fuse, resistor or limit that holds the current down, and the part that takes the heat. */
+  limit: { by: string; heats: string; watts: number; rated: number };
+  noticed: { yes: boolean; how: string };
+  /** Who signed. Not the board's owner. */
+  by: string;
+};
+/** `by` is the board's owner. While it's empty the voltages are a draft: they can show a part is over, never that it's within. `stop` lists the nets of every stop, brake, motor-off and watchdog path. */
+export type VoltsFile = { by: string; nets: Record<string, Volts>; between?: Between[]; stop?: string[]; deadChips?: DeadChip[]; /** For a Zener used above the voltage its leakage is given at: what happens if it draws its full test current there. By its ref. */ leaks?: Record<string, string> };
+/** "unsigned": within its rating, but only by the draft voltages. "short": a ceramic capacitor above 80 % of its rating, only in a signed short fault. "dead": over, but only on a chip that's dead anyway, signed by someone else. */
+export type Status = "over" | "open" | "unsigned" | "short" | "dead" | "within";
 export type Row = { ref: string; value: string; pins: string; status: Status; why: string };
 export type Report = { rows: Row[]; /** Parts of a kind it doesn't look at. */ left: Record<string, number>; /** Parts with nothing but ground connected. */ grounded: string[]; low: number; total: number };
 
@@ -51,6 +69,25 @@ const wrongShort = (name: string, v: Range): string[] => {
   return worst ? [] : [`${name}: a short fault needs "worst": how tolerance and temperature are in the voltage`];
 };
 
+const wrongDead = (sch: Schematic, file: VoltsFile): string[] => {
+  const all = file.deadChips ?? [];
+  if (!all.length) return [];
+  const refs = new Set(sch.components.map((c) => c.ref));
+  if (!file.stop?.length) return ['"deadChips" needs "stop": the nets of every stop, brake, motor-off and watchdog path'];
+  return [
+    ...file.stop.filter((n) => !(n in sch.nets)).map((n) => `stop: ${n}: no such net`),
+    ...all.flatMap((d, i) => {
+      const name = `dead chip ${d.chip} on ${d.net}`;
+      const strange = [d.chip, d.limit?.by, d.limit?.heats, ...(d.parts ?? [])].filter((x) => !refs.has(x));
+      if (strange.length) return [`${name}: no such part: ${strange.join(", ")}`];
+      if (!(d.net in file.nets)) return [`${name}: no voltage written for the net`];
+      if (all.findIndex((x) => x.chip === d.chip && x.net === d.net) !== i) return [`${name}: written twice`];
+      if (!d.parts?.length || ![d.upTo, d.otherwise, d.limit.watts, d.limit.rated].every(Number.isFinite) || d.limit.watts < 0 || d.limit.rated <= 0) return [`${name}: needs "parts", and numbers for "upTo", "otherwise", "watts" and "rated"`];
+      return d.safe && d.noticed?.how && typeof d.noticed.yes === "boolean" ? [] : [`${name}: needs "safe", and "noticed" with "yes" and "how"`];
+    }),
+  ];
+};
+
 export const wrong = (sch: Schematic, file: VoltsFile): string[] => [
   ...Object.entries(file.nets).flatMap(([net, v]) => {
     if (!(net in sch.nets)) return [`${net}: no such net`];
@@ -63,6 +100,8 @@ export const wrong = (sch: Schematic, file: VoltsFile): string[] => [
     if (![x.high, x.fault].every(Number.isFinite) || x.high > x.fault) return [`${name}: needs numbers with high <= fault`];
     return x.why ? wrongShort(name, x) : [`${name}: no reason given`];
   }),
+  ...Object.entries(file.leaks ?? {}).flatMap(([ref, why]) => (!sch.components.some((c) => c.ref === ref) ? [`leaks: ${ref}: no such part`] : why ? [] : [`leaks: ${ref}: no reason given`])),
+  ...wrongDead(sch, file),
 ];
 
 export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[] } = {}, ratings: Rating[] = RATINGS): Report => {
@@ -83,9 +122,51 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
     return x && y && { high: x.high - under, fault: x.fault - under, short, sure: ground(a) || ground(b) };
   };
 
-  const compare = (name: string, a: string, b: string, limit: Pick<Limit, "use" | "max"> & { short?: number }, sheet: string): { status: Status; why: string } => {
+  const ratingOf = (part: Part) => ratings.find((r) => (r.connector ? r.value.test(`${part.value} ${part.footprintId}`) : part.value.search(r.value) === 0));
+
+  /** Another chip on a dead chip's net: every pin it has there takes that voltage to ground, by its maker's sheet. So it isn't damaged. */
+  const takes = (part: Part, d: DeadChip) => {
+    const rating = /^U\d/.test(part.ref) ? ratingOf(part) : undefined;
+    return part.pins.filter((p) => netOf.get(`${part.ref}.${p.number}`) === d.net).every((p) => {
+      const own = rating?.limits.filter((l) => l.pin?.test((!rating.numbered && p.name) || p.number)) ?? [];
+      // A second limit to another pin, such as a gate to its source, would need that pin's voltage as well.
+      return own.length > 0 && own.every((l) => !l.to && l.max !== undefined && l.max >= d.upTo);
+    });
+  };
+
+  /** Why a signature for damage after a dead chip doesn't count, or nothing. */
+  const refused = (d: DeadChip, fault: number): string | undefined => {
+    if (!file.by) return "the voltages are a draft";
+    if (!d.by?.trim()) return "nobody has signed it";
+    if (d.by.trim().toLowerCase() === file.by.trim().toLowerCase()) return "signed by the board's owner";
+    if (fault > d.upTo) return `signed only up to ${text(d.upTo)}`;
+    if (d.limit.watts > d.limit.rated) return `${d.limit.heats} gets ${d.limit.watts} W and takes ${d.limit.rated} W`;
+    if (file.stop?.includes(d.net)) return "the net belongs to a stop path";
+    const own = new Set(sch.components.find((c) => c.ref === d.chip)!.pins.map((p) => netOf.get(`${d.chip}.${p.number}`)));
+    if (!own.has(d.net)) return `${d.chip} isn't on this net`;
+    const refs = new Set(sch.nets[d.net].map((at) => at.slice(0, at.lastIndexOf("."))));
+    for (const part of sch.components) {
+      if (part.ref === d.chip || !refs.has(part.ref)) continue;
+      if (!/^([RCDL]|TP)\d/.test(part.ref)) {
+        if (takes(part, d)) continue;
+        return `${part.ref} is on this net too`;
+      }
+      const far = part.pins.map((p) => netOf.get(`${part.ref}.${p.number}`)).find((n) => n && n !== d.net && !ground(n) && !own.has(n));
+      // Behind a resistor another net begins. It has its own written voltage, and its parts have their own rows.
+      if (far && !(/^R\d/.test(part.ref) && file.nets[far])) return `${part.ref} leads on to ${far}`;
+    }
+    return undefined;
+  };
+
+  const compare = (ref: string, name: string, a: string, b: string, limit: Pick<Limit, "use" | "max" | "zener"> & { short?: number }, sheet: string): { status: Status; why: string } => {
     const v = above(a, b);
     if (!v) return { status: "open", why: NO_VOLTS };
+    if (limit.zener && v.high > limit.use! && v.high < limit.zener.from) {
+      const at = `${name}${a}${ground(b) ? "" : ` to ${b}`}: ${text(v.high)} in normal use`;
+      const leak = file.leaks?.[ref];
+      if (!leak) return { status: "open", why: `${at}. Its leakage is only given at ${text(limit.use!)}, and it draws ${limit.zener.mA} mA from ${text(limit.zener.from)} on (${sheet}). Write in "leaks" what happens if it draws that much` };
+      return { status: file.by ? "within" : "unsigned", why: `${sheet}. If it leaks: ${leak}` };
+    }
     const use = limit.use ?? limit.max ?? 0;
     const long = v.short && v.short.seconds > SHORT_SECONDS;
     // The owner signs the time, so a draft can't use it.
@@ -97,7 +178,15 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
     ];
     const at = `${name}${a}${ground(b) ? "" : ` to ${b}`}`;
     if (over.length && !v.sure) return { status: "open", why: `${at}: up to ${over.join("; ")}, if the two nets move apart. Write the most they can differ` };
-    if (over.length) return { status: "over", why: `${at}: ${over.join("; ")} (${sheet})` };
+    if (over.length) {
+      const d = file.deadChips?.find((x) => x.net === a && x.parts.includes(ref));
+      const why = `${at}: ${over.join("; ")} (${sheet})`;
+      if (!d || v.high > use || limit.max === undefined) return { status: "over", why };
+      const no = d.otherwise - (volts(b)?.low ?? 0) > limit.max ? `other faults reach ${text(d.otherwise)}` : refused(d, volts(a)!.fault);
+      if (no) return { status: "over", why: `${why}. The signature for a dead ${d.chip} doesn't count: ${no}` };
+      const stops = [...new Set(sch.components.find((c) => c.ref === d.chip)!.pins.map((p) => netOf.get(`${d.chip}.${p.number}`)))].filter((n) => n && file.stop?.includes(n));
+      return { status: "dead", why: `${why}. Only when ${d.chip} is dead, signed by ${d.by}. Safe: ${d.safe}. Held by ${d.limit.by}, ${d.limit.heats} gets ${d.limit.watts} of ${d.limit.rated} W. ${d.noticed.yes ? "Noticed" : "NOT NOTICED"}: ${d.noticed.how}${stops.length ? `. ${d.chip} is also on stop nets: ${stops.join(", ")}` : ""}` };
+    }
     if (!file.by) return { status: "unsigned", why: sheet };
     return { status: "within", why: sheet };
   };
@@ -106,14 +195,15 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
   const grounded: string[] = [];
   let lowPins = 0;
   const rows = sch.components.flatMap((part): Row[] => {
-    const on = part.pins.flatMap((p) => {
-      const net = netOf.get(`${part.ref}.${p.number}`);
-      return net ? [{ name: p.name || p.number, net }] : [];
-    });
     const found: { pin: string; status: Status; why: string }[] = [];
     let counted = 0;
     const add = (pin: string, r: { status: Status; why: string }) => found.push({ pin, ...r });
-    const rating = ratings.find((r) => (r.connector ? r.value.test(`${part.value} ${part.footprintId}`) : part.value.search(r.value) === 0));
+    const rating = ratingOf(part);
+    const nameOf = (p: Pin) => (!rating?.numbered && p.name) || p.number;
+    const on = part.pins.flatMap((p) => {
+      const net = netOf.get(`${part.ref}.${p.number}`);
+      return net ? [{ name: nameOf(p), net }] : [];
+    });
     const done = () => {
       // No part of a kind it looks at may disappear: it gets a row, or it's counted.
       if (!found.length && on.length && on.every((p) => ground(p.net))) grounded.push(part.ref);
@@ -140,8 +230,8 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
         const limit = /\b(alu|polymer|tantalum|electrolytic)/i.test(part.value) ? rated : rated * SHARE;
         const sheet = `${text(rated)} in its value${limit < rated ? `, used to ${SHARE * 100} %` : ""}`;
         const takes = { use: limit, max: limit, short: limit < rated ? rated : undefined };
-        const both = [compare("", a.net, b.net, takes, sheet), compare("", b.net, a.net, takes, sheet)];
-        add(ends, both.find((r) => r.status === "over") ?? both.find((r) => r.status === "open") ?? both.find((r) => r.status === "short") ?? both[0]);
+        const both = [compare(part.ref, "", a.net, b.net, takes, sheet), compare(part.ref, "", b.net, a.net, takes, sheet)];
+        add(ends, both.find((r) => r.status === "over") ?? both.find((r) => r.status === "open") ?? both.find((r) => r.status === "dead") ?? both.find((r) => r.status === "short") ?? both[0]);
       }
       return done();
     }
@@ -157,7 +247,7 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
           const others = [...new Set(on.map((p) => p.net))].filter((n) => n !== net);
           const beside = others.find(ground) ? [others.find(ground)!] : others.filter((n) => volts(n));
           if (!beside.length) add(net, { status: "open", why: "no ground and no second net with a voltage on this connector" });
-          for (const to of beside) add(net, compare(`${pins} `, net, to, { use: limit.max * SHARE, max: limit.max * SHARE }, `${text(limit.max)} per ${rating!.sheet}, used to ${SHARE * 100} %`));
+          for (const to of beside) add(net, compare(part.ref, `${pins} `, net, to, { use: limit.max * SHARE, max: limit.max * SHARE }, `${text(limit.max)} per ${rating!.sheet}, used to ${SHARE * 100} %`));
         }
       }
       return done();
@@ -171,12 +261,12 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
 
     const rated = new Set<string>();
     for (const limit of rating?.limits ?? []) {
-      if (!part.pins.some((p) => limit.pin?.test(p.name || p.number))) add(limit.pin?.source ?? "any pin", { status: "open", why: "the rating names a pin this part doesn't have" });
+      if (!part.pins.some((p) => limit.pin?.test(nameOf(p)))) add(limit.pin?.source ?? "any pin", { status: "open", why: "the rating names a pin this part doesn't have" });
       for (const p of on.filter((x) => limit.pin?.test(x.name))) {
         const ends = limit.to ? on.filter((x) => limit.to!.test(x.name)) : [{ name: "GND", net: "GND" }];
         if (!ends.length) add(`${p.name}=${p.net}`, { status: "open", why: "the pin its rating is measured to isn't connected" });
         for (const x of [p, ...ends]) if (ends.length) rated.add(x.name);
-        for (const to of new Set(ends.map((x) => x.net))) add(`${p.name}=${p.net}`, compare(`${p.name} `, p.net, to, limit, rating!.sheet));
+        for (const to of new Set(ends.map((x) => x.net))) add(`${p.name}=${p.net}`, compare(part.ref, `${p.name} `, p.net, to, limit, rating!.sheet));
       }
     }
     for (const p of on) {
@@ -227,15 +317,15 @@ const main = (argv: string[]) => {
   const parts = (s: Status) => new Set(of(s).map((x) => x.ref)).size;
   if (argv.includes("--json")) console.log(JSON.stringify(r, null, 1));
   else {
-    const label = { over: "OVER", open: "NOT CHECKED", short: "SHORT FAULT" };
-    for (const s of ["over", "open", "short"] as const) for (const x of of(s)) console.log(`${label[s].padEnd(12)}${x.ref.padEnd(6)}${x.value}\n${" ".repeat(18)}${s === "open" ? `${x.pins}: ` : ""}${x.why}`);
-    console.log(`\n${r.total} parts. Over: ${parts("over")}. With something not checked: ${parts("open")}. Over ${SHARE * 100} % in a short fault: ${parts("short")}. Within, at least in part: ${parts("within")}. Within by the draft only: ${parts("unsigned")}`);
+    const label = { over: "OVER", open: "NOT CHECKED", dead: "DEAD CHIP", short: "SHORT FAULT" };
+    for (const s of ["over", "open", "dead", "short"] as const) for (const x of of(s)) console.log(`${label[s].padEnd(12)}${x.ref.padEnd(6)}${x.value}\n${" ".repeat(18)}${s === "open" ? `${x.pins}: ` : ""}${x.why}`);
+    console.log(`\n${r.total} parts. Over: ${parts("over")}. With something not checked: ${parts("open")}. Over ${SHARE * 100} % in a short fault: ${parts("short")}. Accepted as damage after a dead chip: ${of("dead").length} rows. Within, at least in part: ${parts("within")}. Within by the draft only: ${parts("unsigned")}`);
     if (!volts.by) console.log("The voltages are a draft: nobody has signed them, so nothing passes");
     console.log(`Not covered: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(", ")} (resistors, coils, fuses, test points and the like); ${r.low} chip pins without a rating on nets below ${HIGH} V`);
     if (r.grounded.length) console.log(`Only ground connected, so nothing to compare: ${r.grounded.join(" ")}`);
     console.log("Also not covered: negative voltages, spikes nobody wrote down, spacing on the board, and whether the written voltages are true");
   }
-  return of("within").length + of("short").length === r.rows.length && r.rows.length ? 0 : 1;
+  return of("within").length + of("short").length + of("dead").length === r.rows.length && r.rows.length ? 0 : 1;
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main(process.argv.slice(2));

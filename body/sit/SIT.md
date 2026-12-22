@@ -6,21 +6,26 @@
 
 So walking stays under an overhead support that can carry the whole robot, and nobody should count on this yet. Simulated only, in MuJoCo 4.2.0.
 
+> **RULE (coordinator, 2026-12-22): until the neck's finger protection has passed its test, nobody within reach of the head, in any pose on the robot.** Standing, going down, sitting and getting up, motors on or off. Without power the head can fall to its stop and squeeze a finger, and the body leans while it sits down: up to 23 degrees in the first 9 simulated starts, not an upper bound yet. The test and the reasons: `battery/HEAD_LFP.md`, section 6b ([#221](https://github.com/muni-works/rose/pull/221), not on main yet).
+>
+> **The only exception will be taking the head off or pulling the battery** (audit, 2026-12-22). Motors off, battery switched off, and a block holds the head before anybody reaches near the neck or chest. The steps will be in [`PRE_SESSION.md`](../../PRE_SESSION.md). **The block doesn't exist yet. Until it does, nobody takes a head off a robot or pulls a battery with the head on.** Open with audit: the robot's pose for it. The support can't hold it upright with the motors off, and a sitting one can tip when somebody pulls on it, so rose proposes sitting with a brace.
+
 **Parking: it sits, it doesn't lie down (Cam, 2026-12-22).** Lying down was only looked at on paper, nothing was simulated. What spoke against it:
 - **On its back** the battery's hot gas would go into the floor, and the button, the light and the stop cable's exit are planned there.
 - **On its side** the shoulder would carry about 12 kg for hours, which is not cleared.
-- A sitting robot can still tip, so it is never left free: support, stand, or someone within reach.
+- A sitting robot can still tip, so it is never left free: support or stand.
 
 **No lying down under its own power. A person lays it down only with the motors off and the stop cable's tail out from under the back** (nerv). The plug opens at the support frame, so a piece of cable stays on the robot.
 
 **A fall can still put it on its back.** hart asks for spacers there that keep 30 mm free behind both gas openings, with the robot's weight on them (estimate, see `HOT_GAS.md` in #36). Still to be checked whether they fit.
 
+
 ## The squat
 | | |
 |---|---|
-| End stops | **ankle 45, knee 124, hip 99 degrees** (drawn now: 35, 128, 110) |
+| End stops | ankle 45, knee 124, hip 99 degrees in the tables of today's body. **Decided for the narrow body: hip 95** (drawn now: 35, 128, 110) |
 | Foot | **15 mm longer in front, 10 mm at the heel** (171 mm). Not drawn yet |
-| Time | 2.8 s. Power must stay on for at least 3.5 s after the start |
+| Time | 2.8 s in these tables. **Required now: about 8 s,** see below. Power must stay on until about 1 s after it |
 | Impact | none planned: only the feet touch the floor. An arm can come to rest on a leg |
 | Peak torque per leg, hip / knee / ankle | 18 / 26 / 19.5 N.m, in the runs without a fall. The ankle is capped there, 15 % under its 23 |
 | Load on each end stop at rest, hip / knee / ankle | about 11 / 12 / 7 N.m, by hand calculation |
@@ -307,7 +312,7 @@ Each push is level, 0.53 m above the floor (shoulder height when it sits), in on
 
 - **Forward it's the length of the foot.** The weight sits 67 mm behind the toes in the undisturbed run. By hand that's 24.5 kg x 9.81 x 0.067 / 0.53, about 30 N; the simulation gives 35. 10 mm more toe would add about 4 to 5 N. Friction doesn't help there.
 - **Back and to the side the joints give way,** because an end stop only holds in one direction. Going back, only the robot's own weight and the ankles' friction hold it. Tipping over the heels would take about 47 N by hand. Motors that stay on would help there, but not forward. Not simulated.
-- **Rule for all tests (coordinator): a sitting robot is never left free.** It hangs on the overhead support, is held by a stand, or somebody stays within reach.
+- **So a sitting robot needs something that holds it** before anybody walks away: the overhead support, or a stand it leans on. Somebody staying close by isn't enough: nobody may be within reach of the head (rule at the top).
 - **Keep the head and arms still while it sits.** This model holds them still, and their movement pushes too.
 
 ### What it would take to stay put
@@ -326,7 +331,7 @@ The robot weighs 24.5 kg, so its weight has to sit 220 mm inside the edge it wou
 - **The robot has to be latched to the stand.** One that only stands behind it doesn't stop it tipping forward, which is its weakest direction. The lifting point on the torso frame could be the latch point too.
 - The stand's own weight is left out, so it helps on top.
 - A child that hangs on the robot or climbs it pulls downward as well. That isn't covered.
-- **In the middle of a room nothing here is enough.** There it needs a lower way to rest, or somebody within reach.
+- **In the middle of a room nothing here is enough.** There it needs a lower way to rest.
 - Locking joints would help with a power failure, whatever is decided about this.
 
 ## Getting up again
