@@ -1,6 +1,6 @@
 //! nerv's proposed input breaker, option A: a choke between the breaker and the bus, a fast trip of its own, a hold from drain-source voltage.
 //! From nerv's description of 2026-12-22, not from a netlist. Every number is predicted.
-//! run=short: the bus is shorted while the breaker carries `load`. run=close: it switches on onto a short, with the bus check failed. run=after: shorted `wait` us after a good close.
+//! run=short: the bus is shorted while the breaker carries `load`. run=close: it switches on onto a short, with the bus check failed. run=after: it switches on with the bus at 90 %, shorted `wait` us later. run=ripple: pulsed load, does it trip?
 //! Not modelled: the latch itself (the trip holds for good after the first strike), U52, layout beyond the inductances given as options, the short's own arc.
 use std::collections::BTreeMap;
 use vcad_ecad_sim::circuit::power::{ClampModel, MlccModel, PowerDevice, SatInductor, SwitchModel};
@@ -17,10 +17,10 @@ fn soa(t: f64, v: f64) -> f64 {
 
 fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|x| { let (k, v) = x.split_once('=').expect("name=value"); (k.into(), v.into()) }).collect();
-    let known = ["run", "vin", "lp", "rp", "c1", "tvs", "vbr", "dr", "vz", "rz", "vt1", "vt2", "tj", "tz", "choke", "ltol", "trip", "tau", "td", "rs", "rh", "vh", "th", "fwv", "fw", "lfw", "load", "wait", "r6", "u2", "bolt", "lbus", "cbus", "esr", "resr", "span", "h", "trace", "strike", "dz", "lclamp", "holdoff"];
+    let known = ["run", "vin", "lp", "rp", "c1", "tvs", "vbr", "dr", "vz", "rz", "vt1", "vt2", "tj", "tz", "choke", "ltol", "trip", "tau", "td", "rs", "rh", "vh", "th", "fwv", "fw", "lfw", "load", "wait", "r6", "u2", "bolt", "lbus", "cbus", "esr", "resr", "span", "h", "trace", "strike", "dz", "lclamp", "holdoff", "amp", "khz", "mid"];
     for k in a.keys() { assert!(known.contains(&k.as_str()), "unknown option {k}"); }
     let n = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
-    let run = a.get("run").map_or("short", |s| s.as_str()); let close = run == "close";
+    let run = a.get("run").map_or("short", |s| s.as_str()); assert!(["short", "close", "after", "ripple"].contains(&run), "run={run}"); let after = run == "after"; let ripple = run == "ripple"; let close = run == "close" || after;
     let (v0, tj, load) = (n("vin", 58.1), n("tj", 95.0), if close { 0.0 } else { n("load", 64.0) });
     let mut k = Circuit::new();
     let [pack, pa, vin, pc, vs, g, gs, bst, src, x, bus, bc, be, m, fa] = std::array::from_fn(|_| k.node());
@@ -68,19 +68,23 @@ fn main() {
     k.add(Device::Resistor { p: bus, n: be, r: n("resr", 0.3) }); let ce = k.add(Device::Capacitor { p: be, n: 0, c: 47e-6 });
     k.add(Device::Power(PowerDevice::Clamp { a: 0, k: bus, model: ClampModel::tvs(64.4, 1e-3, 93.6, 6.4) }));
     let il = k.add(Device::ISource { p: bus, n: 0, i: -load });
-    let lb = k.add(Device::Inductor { p: bus, n: m, l: n("lbus", 5.0) * 1e-9 }); let bolt = k.add(Device::Resistor { p: m, n: 0, r: if close { n("bolt", 0.5) * 1e-3 } else { 1e4 } });
+    let lb = k.add(Device::Inductor { p: bus, n: m, l: n("lbus", 5.0) * 1e-9 }); let bolt = k.add(Device::Resistor { p: m, n: 0, r: if close && !after { n("bolt", 0.5) * 1e-3 } else { 1e4 } });
     let h = n("h", 1.0) * 1e-9; let mut e = CircuitEnv::new(k, h); e.set_newton_tolerance(1e-5);
-    for c in [c1] { e.precharge(c, v0) } for c in [cb, ce] { e.precharge(c, if close { 0.0 } else { v0 }) }
+    for c in [c1] { e.precharge(c, v0) } for c in [cb, ce] { e.precharge(c, if after { 0.9 * v0 } else if close { 0.0 } else { v0 }) }
     for _ in 0..(150e-6 / h) as usize { e.step(); }
     let (thr, tau, td) = (n("trip", 180.0), n("tau", 0.3) * 1e-6, n("td", 0.35) * 1e-6);
     let (vh, th, u2) = (n("vh", 8.0), n("th", 0.1) * 1e-6, n("u2", 5.0) * 1e-6);
-    if close { e.set_value(dn, 0.0); e.set_value(up, 1.0); } else { e.set_value(bolt, n("bolt", 0.5) * 1e-3); e.set_value(il, 0.0); } e.mark_discontinuity();
+    if close { e.set_value(dn, 0.0); e.set_value(up, 1.0); } else if !ripple { e.set_value(bolt, n("bolt", 0.5) * 1e-3); e.set_value(il, 0.0); } e.mark_discontinuity();
     let (mut t, mut f, mut over, mut struck, mut dropped, mut u2off, mut big, mut held, mut gone) = (0.0, load, None::<f64>, None::<f64>, false, false, None::<f64>, false, None::<f64>);
     let (mut pk, mut pi, mut psrc, mut pb, mut idz, mut ed, mut ef, mut pf, mut relit, mut wf, mut gmax) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0, 0.0, 0.0f64, 0.0f64, 0.0f64, 0.0f64);
     let mut q = [[0.0f64; 5]; 2]; let mut fo = [[0.0f64; 5]; 2]; let mut log: Vec<(f64, [(f64, f64); 2])> = vec![]; let every = n("trace", 0.0) * 1e-6; let mut nx = 0.0;
-    while t < n("span", 80.0) * 1e-6 {
+    // run=ripple: the load jumps between two values, amp= A apart, khz=, half the time each. mid=1: load= is the average, else the lower value.
+    let (amp, half, lo) = (n("amp", 57.0), 0.5e-3 / n("khz", 20.0), load - if n("mid", 0.0) > 0.0 { n("amp", 57.0) / 2.0 } else { 0.0 }); let (mut high, mut fm, mut shorted) = (false, 0.0f64, !after);
+    while t < n("span", if ripple { 600.0 } else { 80.0 }) * 1e-6 {
+        if ripple { let on = (t / half) as u64 % 2 == 0; if on != high { high = on; e.set_value(il, -(lo + if on { amp } else { 0.0 })); e.mark_discontinuity(); } }
+        if !shorted && t >= n("wait", 0.0) * 1e-6 { shorted = true; e.set_value(bolt, n("bolt", 0.5) * 1e-3); e.mark_discontinuity(); }
         let o = match e.try_step() { Ok(o) => o, Err(x) => { println!("FAIL: the solver gave up at {:.2} us: {x}", t * 1e6); std::process::exit(1) } };
-        t += h; let (v, c) = (&o.node_voltages, &o.device_currents); let i = c[sh]; f += (i - f) * h / (tau + h);
+        t += h; let (v, c) = (&o.node_voltages, &o.device_currents); let i = c[sh]; f += (i - f) * h / (tau + h); fm = fm.max(f);
         if over.is_none() && f > thr { over = Some(t); }
         let mut mark = false;
         if struck.is_none() && over.is_some_and(|x| t >= x + td) { struck = Some(t); e.set_value(strike, 1.0); mark = true; }
@@ -106,5 +110,5 @@ fn main() {
         out += &format!(" | Q{} {:.0} A {:.1} mJ avalanche {:.1} mJ +{:.0} C SOA {s:.2} window {run:.2}", j + 2, y[0], y[2] * 1e3, y[3] * 1e3, y[4]);
     }
     let us = |x: Option<f64>| x.map_or("never".into(), |x: f64| format!("{:.2} us", x * 1e6));
-    println!("trip {} strike {} off {} | shunt peak {pi:.0} A | VIN {pk:.1} V | source lowest {psrc:.1} V | bus {pb:.1} V | gate {gmax:.1} V | D72 {idz:.2} A | clamps {:.1} kW {:.1} mJ | freewheel {pf:.0} A {:.2} mJ | on again {relit:.0} A{out}", us(over), us(struck), us(gone), wf / 1e3, ed * 1e3, ef * 1e3);
+    println!("trip {} strike {} off {} | shunt peak {pi:.0} A, filtered {fm:.0} A | VIN {pk:.1} V | source lowest {psrc:.1} V | bus {pb:.1} V | gate {gmax:.1} V | D72 {idz:.2} A | clamps {:.1} kW {:.1} mJ | freewheel {pf:.0} A {:.2} mJ | on again {relit:.0} A{out}", us(over), us(struck), us(gone), wf / 1e3, ed * 1e3, ef * 1e3);
 }

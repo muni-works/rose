@@ -1,0 +1,1105 @@
+nerv input breaker, option A, from nerv's description of 2026-12-22, not from a netlist. Simulated, nothing measured. breaker_a.rs in this commit.
+Limits: SOA 0.70, VIN 90 V, no avalanche, current must not return. 'never off' in close/ripple runs only means that nothing tripped.
+
+bk1 ('short vishay td=0.35 D72 high', 54.8, 0.3, 30, 0): ok SOA 0.41 window 0.34 VIN 86.9 I 253.0 filtered 235.0 avalanche 0.0 mJ freewheel 237.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 0.3, 30, 1): FAIL VIN SOA 0.47 window 0.4 VIN 91.7 I 281.0 filtered 251.0 avalanche 0.0 mJ freewheel 259.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 0.3, 42, 0): ok SOA 0.41 window 0.34 VIN 86.7 I 250.0 filtered 233.0 avalanche 0.0 mJ freewheel 235.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 0.3, 42, 1): FAIL VIN SOA 0.47 window 0.39 VIN 91.5 I 277.0 filtered 249.0 avalanche 0.0 mJ freewheel 257.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 0.3, 84, 0): ok SOA 0.39 window 0.33 VIN 86.2 I 239.0 filtered 227.0 avalanche 0.0 mJ freewheel 228.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 0.3, 84, 1): FAIL VIN SOA 0.44 window 0.38 VIN 90.9 I 263.0 filtered 243.0 avalanche 0.0 mJ freewheel 247.0 A source -3.9 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 0.6, 30, 0): ok SOA 0.39 window 0.33 VIN 87.8 I 236.0 filtered 224.0 avalanche 0.0 mJ freewheel 217.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 0.6, 30, 1): FAIL VIN SOA 0.47 window 0.39 VIN 93.0 I 276.0 filtered 251.0 avalanche 0.0 mJ freewheel 247.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 0.6, 42, 0): ok SOA 0.39 window 0.32 VIN 87.7 I 234.0 filtered 223.0 avalanche 0.0 mJ freewheel 216.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 0.6, 42, 1): FAIL VIN SOA 0.46 window 0.38 VIN 92.9 I 272.0 filtered 249.0 avalanche 0.0 mJ freewheel 244.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 0.6, 84, 0): ok SOA 0.37 window 0.31 VIN 87.4 I 227.0 filtered 218.0 avalanche 0.0 mJ freewheel 212.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 0.6, 84, 1): FAIL VIN SOA 0.44 window 0.37 VIN 92.5 I 255.0 filtered 241.0 avalanche 0.0 mJ freewheel 233.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 1, 30, 0): ok SOA 0.41 window 0.31 VIN 88.1 I 225.0 filtered 216.0 avalanche 0.0 mJ freewheel 201.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 1, 30, 1): FAIL VIN SOA 0.44 window 0.35 VIN 93.5 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 221.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 1, 42, 0): ok SOA 0.39 window 0.29 VIN 88.1 I 223.0 filtered 215.0 avalanche 0.0 mJ freewheel 201.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 1, 42, 1): FAIL VIN SOA 0.43 window 0.36 VIN 93.5 I 249.0 filtered 235.0 avalanche 0.0 mJ freewheel 218.0 A source -3.4 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 1, 84, 0): ok SOA 0.36 window 0.29 VIN 87.8 I 218.0 filtered 212.0 avalanche 0.0 mJ freewheel 200.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 1, 84, 1): FAIL VIN SOA 0.4 window 0.28 VIN 93.7 I 233.0 filtered 226.0 avalanche 0.0 mJ freewheel 208.0 A source -2.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 2, 30, 0): ok SOA 0.55 window 0.42 VIN 89.2 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 184.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 2, 30, 1): FAIL VIN SOA 0.58 window 0.42 VIN 94.2 I 215.0 filtered 212.0 avalanche 0.0 mJ freewheel 180.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 2, 42, 0): ok SOA 0.53 window 0.4 VIN 89.0 I 212.0 filtered 208.0 avalanche 0.0 mJ freewheel 185.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 2, 42, 1): FAIL VIN SOA 0.55 window 0.39 VIN 94.1 I 211.0 filtered 208.0 avalanche 0.0 mJ freewheel 178.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 2, 84, 0): ok SOA 0.46 window 0.35 VIN 88.2 I 209.0 filtered 206.0 avalanche 0.0 mJ freewheel 186.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 54.8, 2, 84, 1): FAIL VIN SOA 0.43 window 0.3 VIN 93.7 I 197.0 filtered 194.0 avalanche 0.0 mJ freewheel 171.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 0.3, 30, 0): ok SOA 0.42 window 0.37 VIN 87.2 I 257.0 filtered 238.0 avalanche 0.0 mJ freewheel 240.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 0.3, 30, 1): FAIL VIN SOA 0.48 window 0.39 VIN 91.9 I 283.0 filtered 251.0 avalanche 0.0 mJ freewheel 259.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 0.3, 42, 0): ok SOA 0.42 window 0.35 VIN 87.0 I 254.0 filtered 235.0 avalanche 0.0 mJ freewheel 238.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 0.3, 42, 1): FAIL VIN SOA 0.47 window 0.4 VIN 91.7 I 280.0 filtered 250.0 avalanche 0.0 mJ freewheel 258.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 0.3, 84, 0): ok SOA 0.4 window 0.33 VIN 86.4 I 243.0 filtered 229.0 avalanche 0.0 mJ freewheel 230.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 0.3, 84, 1): FAIL VIN SOA 0.45 window 0.37 VIN 91.0 I 268.0 filtered 244.0 avalanche 0.0 mJ freewheel 251.0 A source -3.9 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 0.6, 30, 0): ok SOA 0.39 window 0.32 VIN 87.9 I 239.0 filtered 225.0 avalanche 0.0 mJ freewheel 218.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 0.6, 30, 1): FAIL VIN SOA 0.48 window 0.39 VIN 93.1 I 280.0 filtered 252.0 avalanche 0.0 mJ freewheel 247.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 0.6, 42, 0): ok SOA 0.39 window 0.32 VIN 87.8 I 237.0 filtered 224.0 avalanche 0.0 mJ freewheel 217.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 0.6, 42, 1): FAIL VIN SOA 0.47 window 0.39 VIN 93.0 I 277.0 filtered 250.0 avalanche 0.0 mJ freewheel 246.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 0.6, 84, 0): ok SOA 0.38 window 0.31 VIN 87.5 I 230.0 filtered 220.0 avalanche 0.0 mJ freewheel 213.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 0.6, 84, 1): FAIL VIN SOA 0.45 window 0.36 VIN 92.5 I 263.0 filtered 244.0 avalanche 0.0 mJ freewheel 239.0 A source -3.9 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 1, 30, 0): ok SOA 0.45 window 0.34 VIN 88.2 I 226.0 filtered 217.0 avalanche 0.0 mJ freewheel 201.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 1, 30, 1): FAIL VIN SOA 0.49 window 0.38 VIN 93.6 I 257.0 filtered 239.0 avalanche 0.0 mJ freewheel 225.0 A source -3.8 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 1, 42, 0): ok SOA 0.42 window 0.32 VIN 88.1 I 225.0 filtered 216.0 avalanche 0.0 mJ freewheel 201.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 1, 42, 1): FAIL VIN SOA 0.45 window 0.36 VIN 93.5 I 254.0 filtered 238.0 avalanche 0.0 mJ freewheel 223.0 A source -3.7 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 1, 84, 0): ok SOA 0.36 window 0.29 VIN 87.9 I 220.0 filtered 214.0 avalanche 0.0 mJ freewheel 200.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 1, 84, 1): FAIL VIN SOA 0.42 window 0.35 VIN 93.4 I 242.0 filtered 231.0 avalanche 0.0 mJ freewheel 214.0 A source -2.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 2, 30, 0): ok SOA 0.59 window 0.45 VIN 89.5 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 183.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 2, 30, 1): FAIL VIN SOA 0.64 window 0.46 VIN 94.2 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 186.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 2, 42, 0): ok SOA 0.56 window 0.43 VIN 89.3 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 184.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 2, 42, 1): FAIL VIN SOA 0.61 window 0.44 VIN 94.2 I 220.0 filtered 216.0 avalanche 0.0 mJ freewheel 183.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 2, 84, 0): ok SOA 0.49 window 0.37 VIN 88.6 I 210.0 filtered 206.0 avalanche 0.0 mJ freewheel 185.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 high', 58.1, 2, 84, 1): FAIL VIN SOA 0.48 window 0.34 VIN 93.8 I 207.0 filtered 203.0 avalanche 0.0 mJ freewheel 176.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 0.3, 30, 0): ok SOA 0.38 window 0.35 VIN 80.4 I 253.0 filtered 235.0 avalanche 0.0 mJ freewheel 233.0 A source -3.6 again 1.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 0.3, 30, 1): ok SOA 0.44 window 0.4 VIN 86.7 I 281.0 filtered 251.0 avalanche 0.0 mJ freewheel 253.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 0.3, 42, 0): ok SOA 0.37 window 0.34 VIN 80.2 I 250.0 filtered 233.0 avalanche 0.0 mJ freewheel 231.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 0.3, 42, 1): ok SOA 0.44 window 0.39 VIN 86.6 I 277.0 filtered 249.0 avalanche 0.0 mJ freewheel 252.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 0.3, 84, 0): ok SOA 0.36 window 0.33 VIN 79.7 I 239.0 filtered 227.0 avalanche 0.0 mJ freewheel 225.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 0.3, 84, 1): ok SOA 0.41 window 0.38 VIN 86.3 I 263.0 filtered 243.0 avalanche 0.0 mJ freewheel 243.0 A source -3.9 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 0.6, 30, 0): ok SOA 0.49 window 0.38 VIN 81.0 I 236.0 filtered 224.0 avalanche 0.0 mJ freewheel 209.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 0.6, 30, 1): ok SOA 0.55 window 0.39 VIN 87.9 I 276.0 filtered 251.0 avalanche 0.0 mJ freewheel 240.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 0.6, 42, 0): ok SOA 0.46 window 0.36 VIN 80.9 I 234.0 filtered 223.0 avalanche 0.0 mJ freewheel 209.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 0.6, 42, 1): ok SOA 0.51 window 0.38 VIN 87.8 I 272.0 filtered 249.0 avalanche 0.0 mJ freewheel 237.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 0.6, 84, 0): ok SOA 0.38 window 0.3 VIN 80.6 I 227.0 filtered 218.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 0.6, 84, 1): ok SOA 0.4 window 0.36 VIN 87.6 I 255.0 filtered 241.0 avalanche 0.0 mJ freewheel 227.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 1, 30, 0): ok SOA 0.62 window 0.49 VIN 81.2 I 225.0 filtered 216.0 avalanche 0.0 mJ freewheel 195.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 1, 30, 1): ok SOA 0.66 window 0.47 VIN 88.4 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 213.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 1, 42, 0): ok SOA 0.59 window 0.46 VIN 81.2 I 223.0 filtered 215.0 avalanche 0.0 mJ freewheel 195.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 1, 42, 1): ok SOA 0.62 window 0.44 VIN 88.4 I 249.0 filtered 235.0 avalanche 0.0 mJ freewheel 212.0 A source -3.4 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 1, 84, 0): ok SOA 0.5 window 0.38 VIN 81.0 I 218.0 filtered 212.0 avalanche 0.0 mJ freewheel 194.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 1, 84, 1): ok SOA 0.55 window 0.39 VIN 88.6 I 233.0 filtered 226.0 avalanche 0.0 mJ freewheel 202.0 A source -2.9 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 2, 30, 0): FAIL SOA SOA 0.86 window 0.69 VIN 82.8 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 170.0 A source -3.5 again 1.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 2, 30, 1): FAIL SOA SOA 0.94 window 0.76 VIN 89.0 I 215.0 filtered 212.0 avalanche 0.0 mJ freewheel 168.0 A source -2.7 again 1.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 2, 42, 0): FAIL SOA SOA 0.82 window 0.64 VIN 82.7 I 212.0 filtered 208.0 avalanche 0.0 mJ freewheel 171.0 A source -3.5 again 2.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 2, 42, 1): FAIL SOA SOA 0.88 window 0.69 VIN 88.9 I 211.0 filtered 208.0 avalanche 0.0 mJ freewheel 166.0 A source -2.7 again 1.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 2, 84, 0): ok SOA 0.7 window 0.54 VIN 82.3 I 209.0 filtered 206.0 avalanche 0.0 mJ freewheel 174.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 54.8, 2, 84, 1): ok SOA 0.69 window 0.51 VIN 88.5 I 197.0 filtered 194.0 avalanche 0.0 mJ freewheel 161.0 A source -2.7 again 3.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 0.3, 30, 0): ok SOA 0.39 window 0.34 VIN 80.6 I 257.0 filtered 238.0 avalanche 0.0 mJ freewheel 234.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 0.3, 30, 1): ok SOA 0.44 window 0.39 VIN 86.8 I 283.0 filtered 251.0 avalanche 0.0 mJ freewheel 252.0 A source -4.0 again 1.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 0.3, 42, 0): ok SOA 0.38 window 0.37 VIN 80.4 I 254.0 filtered 235.0 avalanche 0.0 mJ freewheel 233.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 0.3, 42, 1): ok SOA 0.44 window 0.38 VIN 86.7 I 280.0 filtered 250.0 avalanche 0.0 mJ freewheel 251.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 0.3, 84, 0): ok SOA 0.36 window 0.33 VIN 79.9 I 243.0 filtered 229.0 avalanche 0.0 mJ freewheel 227.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 0.3, 84, 1): ok SOA 0.42 window 0.37 VIN 86.3 I 268.0 filtered 244.0 avalanche 0.0 mJ freewheel 246.0 A source -3.9 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 0.6, 30, 0): ok SOA 0.54 window 0.42 VIN 81.1 I 239.0 filtered 225.0 avalanche 0.0 mJ freewheel 211.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 0.6, 30, 1): ok SOA 0.62 window 0.44 VIN 87.9 I 280.0 filtered 252.0 avalanche 0.0 mJ freewheel 243.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 0.6, 42, 0): ok SOA 0.51 window 0.39 VIN 81.0 I 237.0 filtered 224.0 avalanche 0.0 mJ freewheel 209.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 0.6, 42, 1): ok SOA 0.58 window 0.4 VIN 87.8 I 277.0 filtered 250.0 avalanche 0.0 mJ freewheel 240.0 A source -4.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 0.6, 84, 0): ok SOA 0.41 window 0.32 VIN 80.7 I 230.0 filtered 220.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 0.6, 84, 1): ok SOA 0.44 window 0.36 VIN 87.6 I 263.0 filtered 244.0 avalanche 0.0 mJ freewheel 231.0 A source -3.9 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 1, 30, 0): ok SOA 0.68 window 0.53 VIN 81.5 I 226.0 filtered 217.0 avalanche 0.0 mJ freewheel 194.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 1, 30, 1): FAIL SOA SOA 0.75 window 0.53 VIN 88.4 I 257.0 filtered 239.0 avalanche 0.0 mJ freewheel 213.0 A source -3.8 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 1, 42, 0): ok SOA 0.64 window 0.5 VIN 81.2 I 225.0 filtered 216.0 avalanche 0.0 mJ freewheel 194.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 1, 42, 1): ok SOA 0.69 window 0.49 VIN 88.4 I 254.0 filtered 238.0 avalanche 0.0 mJ freewheel 213.0 A source -3.7 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 1, 84, 0): ok SOA 0.54 window 0.42 VIN 81.1 I 220.0 filtered 214.0 avalanche 0.0 mJ freewheel 194.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 1, 84, 1): ok SOA 0.58 window 0.41 VIN 88.4 I 242.0 filtered 231.0 avalanche 0.0 mJ freewheel 207.0 A source -3.0 again 0.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 2, 30, 0): FAIL SOA SOA 0.94 window 0.79 VIN 82.9 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 167.0 A source -3.5 again 1.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 2, 30, 1): FAIL SOA SOA 1.05 window 0.88 VIN 88.9 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 176.0 A source -2.7 again 1.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 2, 42, 0): FAIL SOA SOA 0.89 window 0.73 VIN 82.8 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 168.0 A source -3.5 again 1.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 2, 42, 1): FAIL SOA SOA 0.99 window 0.81 VIN 89.0 I 220.0 filtered 216.0 avalanche 0.0 mJ freewheel 173.0 A source -2.7 again 1.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 2, 84, 0): FAIL SOA SOA 0.75 window 0.58 VIN 82.5 I 210.0 filtered 206.0 avalanche 0.0 mJ freewheel 172.0 A source -3.5 again 1.0 A
+bk1 ('short vishay td=0.35 D72 low', 58.1, 2, 84, 1): FAIL SOA SOA 0.78 window 0.59 VIN 88.7 I 207.0 filtered 203.0 avalanche 0.0 mJ freewheel 164.0 A source -2.7 again 1.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 0.3, 30, 0): ok SOA 0.45 window 0.38 VIN 87.1 I 273.0 filtered 255.0 avalanche 0.0 mJ freewheel 255.0 A source -3.7 again 1.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 0.3, 30, 1): FAIL VIN SOA 0.54 window 0.45 VIN 93.4 I 315.0 filtered 287.0 avalanche 0.0 mJ freewheel 285.0 A source -4.2 again 1.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 0.3, 42, 0): ok SOA 0.44 window 0.38 VIN 86.9 I 269.0 filtered 252.0 avalanche 0.0 mJ freewheel 252.0 A source -3.7 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 0.3, 42, 1): FAIL VIN SOA 0.53 window 0.43 VIN 93.2 I 308.0 filtered 283.0 avalanche 0.0 mJ freewheel 280.0 A source -4.1 again 1.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 0.3, 84, 0): ok SOA 0.41 window 0.34 VIN 86.3 I 254.0 filtered 242.0 avalanche 0.0 mJ freewheel 240.0 A source -3.7 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 0.3, 84, 1): FAIL VIN SOA 0.48 window 0.39 VIN 92.5 I 282.0 filtered 267.0 avalanche 0.0 mJ freewheel 261.0 A source -3.0 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 0.6, 30, 0): ok SOA 0.41 window 0.34 VIN 88.0 I 249.0 filtered 237.0 avalanche 0.0 mJ freewheel 227.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 0.6, 30, 1): FAIL VIN SOA 0.52 window 0.42 VIN 95.1 I 297.0 filtered 279.0 avalanche 0.0 mJ freewheel 258.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 0.6, 42, 0): ok SOA 0.41 window 0.34 VIN 87.8 I 246.0 filtered 235.0 avalanche 0.0 mJ freewheel 225.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 0.6, 42, 1): FAIL VIN SOA 0.5 window 0.34 VIN 95.0 I 289.0 filtered 274.0 avalanche 0.0 mJ freewheel 252.0 A source -2.8 again 1.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 0.6, 84, 0): ok SOA 0.39 window 0.32 VIN 87.5 I 236.0 filtered 228.0 avalanche 0.0 mJ freewheel 220.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 0.6, 84, 1): FAIL VIN SOA 0.43 window 0.33 VIN 94.4 I 261.0 filtered 252.0 avalanche 0.0 mJ freewheel 234.0 A source -2.7 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 1, 30, 0): ok SOA 0.45 window 0.34 VIN 88.2 I 234.0 filtered 225.0 avalanche 0.0 mJ freewheel 208.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 1, 30, 1): FAIL VIN SOA 0.6 window 0.44 VIN 95.2 I 262.0 filtered 253.0 avalanche 0.0 mJ freewheel 226.0 A source -3.1 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 1, 42, 0): ok SOA 0.43 window 0.32 VIN 88.2 I 232.0 filtered 224.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 1, 42, 1): FAIL VIN SOA 0.55 window 0.41 VIN 95.0 I 256.0 filtered 248.0 avalanche 0.0 mJ freewheel 222.0 A source -3.0 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 1, 84, 0): ok SOA 0.37 window 0.29 VIN 87.9 I 225.0 filtered 219.0 avalanche 0.0 mJ freewheel 205.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 1, 84, 1): FAIL VIN SOA 0.42 window 0.3 VIN 94.4 I 235.0 filtered 228.0 avalanche 0.0 mJ freewheel 208.0 A source -2.9 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 2, 30, 0): ok SOA 0.59 window 0.45 VIN 89.3 I 218.0 filtered 213.0 avalanche 0.0 mJ freewheel 187.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 2, 30, 1): FAIL VIN SOA 0.63 window 0.46 VIN 94.5 I 216.0 filtered 212.0 avalanche 0.0 mJ freewheel 179.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 2, 42, 0): ok SOA 0.56 window 0.43 VIN 89.1 I 217.0 filtered 212.0 avalanche 0.0 mJ freewheel 188.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 2, 42, 1): FAIL VIN SOA 0.58 window 0.42 VIN 94.3 I 211.0 filtered 208.0 avalanche 0.0 mJ freewheel 177.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 2, 84, 0): ok SOA 0.48 window 0.37 VIN 88.3 I 213.0 filtered 210.0 avalanche 0.0 mJ freewheel 188.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 54.8, 2, 84, 1): FAIL VIN SOA 0.44 window 0.31 VIN 93.7 I 197.0 filtered 195.0 avalanche 0.0 mJ freewheel 172.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 0.3, 30, 0): ok SOA 0.46 window 0.38 VIN 87.4 I 279.0 filtered 259.0 avalanche 0.0 mJ freewheel 258.0 A source -3.8 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 0.3, 30, 1): FAIL VIN SOA 0.55 window 0.45 VIN 93.2 I 322.0 filtered 289.0 avalanche 0.0 mJ freewheel 289.0 A source -4.3 again 2.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 0.3, 42, 0): ok SOA 0.45 window 0.37 VIN 87.1 I 274.0 filtered 256.0 avalanche 0.0 mJ freewheel 255.0 A source -3.7 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 0.3, 42, 1): FAIL VIN SOA 0.54 window 0.45 VIN 93.1 I 316.0 filtered 286.0 avalanche 0.0 mJ freewheel 285.0 A source -4.2 again 1.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 0.3, 84, 0): ok SOA 0.42 window 0.36 VIN 86.5 I 259.0 filtered 246.0 avalanche 0.0 mJ freewheel 244.0 A source -3.7 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 0.3, 84, 1): FAIL VIN SOA 0.5 window 0.41 VIN 92.4 I 293.0 filtered 273.0 avalanche 0.0 mJ freewheel 270.0 A source -3.9 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 0.6, 30, 0): ok SOA 0.42 window 0.34 VIN 88.1 I 253.0 filtered 239.0 avalanche 0.0 mJ freewheel 228.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 0.6, 30, 1): FAIL VIN SOA 0.53 window 0.43 VIN 94.5 I 308.0 filtered 285.0 avalanche 0.0 mJ freewheel 265.0 A source -4.1 again 1.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 0.6, 42, 0): ok SOA 0.41 window 0.34 VIN 88.0 I 250.0 filtered 237.0 avalanche 0.0 mJ freewheel 227.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 0.6, 42, 1): FAIL VIN SOA 0.52 window 0.42 VIN 94.4 I 301.0 filtered 281.0 avalanche 0.0 mJ freewheel 262.0 A source -3.8 again 1.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 0.6, 84, 0): ok SOA 0.39 window 0.33 VIN 87.6 I 240.0 filtered 231.0 avalanche 0.0 mJ freewheel 222.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 0.6, 84, 1): FAIL VIN SOA 0.48 window 0.33 VIN 94.5 I 275.0 filtered 264.0 avalanche 0.0 mJ freewheel 244.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 1, 30, 0): ok SOA 0.5 window 0.38 VIN 88.3 I 236.0 filtered 227.0 avalanche 0.0 mJ freewheel 209.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 1, 30, 1): FAIL VIN SOA 0.64 window 0.46 VIN 95.0 I 272.0 filtered 260.0 avalanche 0.0 mJ freewheel 232.0 A source -3.1 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 1, 42, 0): ok SOA 0.47 window 0.35 VIN 88.3 I 234.0 filtered 226.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 1, 42, 1): FAIL VIN SOA 0.6 window 0.43 VIN 94.9 I 267.0 filtered 256.0 avalanche 0.0 mJ freewheel 229.0 A source -3.1 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 1, 84, 0): ok SOA 0.38 window 0.31 VIN 88.0 I 228.0 filtered 221.0 avalanche 0.0 mJ freewheel 206.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 1, 84, 1): FAIL VIN SOA 0.46 window 0.34 VIN 94.6 I 246.0 filtered 239.0 avalanche 0.0 mJ freewheel 218.0 A source -3.0 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 2, 30, 0): ok SOA 0.63 window 0.48 VIN 89.6 I 220.0 filtered 214.0 avalanche 0.0 mJ freewheel 186.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 2, 30, 1): FAIL SOA,VIN SOA 0.72 window 0.53 VIN 94.7 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 183.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 2, 42, 0): ok SOA 0.6 window 0.46 VIN 89.4 I 219.0 filtered 214.0 avalanche 0.0 mJ freewheel 187.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 2, 42, 1): FAIL VIN SOA 0.66 window 0.48 VIN 94.6 I 221.0 filtered 217.0 avalanche 0.0 mJ freewheel 181.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 2, 84, 0): ok SOA 0.51 window 0.39 VIN 88.7 I 215.0 filtered 211.0 avalanche 0.0 mJ freewheel 188.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.6 D72 high', 58.1, 2, 84, 1): FAIL VIN SOA 0.5 window 0.36 VIN 94.0 I 206.0 filtered 203.0 avalanche 0.0 mJ freewheel 176.0 A source -2.8 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 0.3, 30, 0): ok SOA 0.41 window 0.38 VIN 80.5 I 273.0 filtered 255.0 avalanche 0.0 mJ freewheel 249.0 A source -3.7 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 0.3, 30, 1): ok SOA 0.5 window 0.45 VIN 88.4 I 315.0 filtered 287.0 avalanche 0.0 mJ freewheel 278.0 A source -4.2 again 2.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 0.3, 42, 0): ok SOA 0.4 window 0.38 VIN 80.3 I 269.0 filtered 252.0 avalanche 0.0 mJ freewheel 247.0 A source -3.7 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 0.3, 42, 1): ok SOA 0.49 window 0.43 VIN 88.3 I 308.0 filtered 283.0 avalanche 0.0 mJ freewheel 274.0 A source -4.1 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 0.3, 84, 0): ok SOA 0.38 window 0.34 VIN 79.8 I 254.0 filtered 242.0 avalanche 0.0 mJ freewheel 236.0 A source -3.7 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 0.3, 84, 1): ok SOA 0.45 window 0.4 VIN 87.8 I 282.0 filtered 267.0 avalanche 0.0 mJ freewheel 256.0 A source -3.0 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 0.6, 30, 0): ok SOA 0.55 window 0.42 VIN 81.1 I 249.0 filtered 237.0 avalanche 0.0 mJ freewheel 220.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 0.6, 30, 1): FAIL SOA SOA 0.73 window 0.53 VIN 89.9 I 297.0 filtered 279.0 avalanche 0.0 mJ freewheel 253.0 A source -3.2 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 0.6, 42, 0): ok SOA 0.51 window 0.39 VIN 81.0 I 246.0 filtered 235.0 avalanche 0.0 mJ freewheel 218.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 0.6, 42, 1): ok SOA 0.68 window 0.5 VIN 89.8 I 289.0 filtered 274.0 avalanche 0.0 mJ freewheel 249.0 A source -3.2 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 0.6, 84, 0): ok SOA 0.41 window 0.32 VIN 80.7 I 236.0 filtered 228.0 avalanche 0.0 mJ freewheel 214.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 0.6, 84, 1): ok SOA 0.52 window 0.38 VIN 89.3 I 261.0 filtered 252.0 avalanche 0.0 mJ freewheel 231.0 A source -3.0 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 1, 30, 0): ok SOA 0.67 window 0.53 VIN 81.3 I 234.0 filtered 225.0 avalanche 0.0 mJ freewheel 201.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 1, 30, 1): FAIL SOA SOA 0.86 window 0.64 VIN 89.9 I 262.0 filtered 253.0 avalanche 0.0 mJ freewheel 215.0 A source -2.9 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 1, 42, 0): ok SOA 0.63 window 0.5 VIN 81.3 I 232.0 filtered 224.0 avalanche 0.0 mJ freewheel 201.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 1, 42, 1): FAIL SOA SOA 0.78 window 0.59 VIN 89.8 I 256.0 filtered 248.0 avalanche 0.0 mJ freewheel 212.0 A source -2.9 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 1, 84, 0): ok SOA 0.53 window 0.41 VIN 81.0 I 225.0 filtered 219.0 avalanche 0.0 mJ freewheel 200.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 1, 84, 1): ok SOA 0.6 window 0.44 VIN 89.2 I 235.0 filtered 228.0 avalanche 0.0 mJ freewheel 201.0 A source -2.9 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 2, 30, 0): FAIL SOA SOA 0.91 window 0.74 VIN 82.8 I 218.0 filtered 213.0 avalanche 0.0 mJ freewheel 173.0 A source -3.5 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 2, 30, 1): FAIL SOA SOA 1.0 window 0.82 VIN 89.3 I 216.0 filtered 212.0 avalanche 0.0 mJ freewheel 165.0 A source -2.6 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 2, 42, 0): FAIL SOA SOA 0.86 window 0.68 VIN 82.7 I 217.0 filtered 212.0 avalanche 0.0 mJ freewheel 174.0 A source -3.5 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 2, 42, 1): FAIL SOA SOA 0.92 window 0.73 VIN 89.1 I 211.0 filtered 208.0 avalanche 0.0 mJ freewheel 165.0 A source -2.7 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 2, 84, 0): FAIL SOA SOA 0.73 window 0.56 VIN 82.3 I 213.0 filtered 210.0 avalanche 0.0 mJ freewheel 177.0 A source -3.5 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 54.8, 2, 84, 1): ok SOA 0.7 window 0.52 VIN 88.6 I 197.0 filtered 195.0 avalanche 0.0 mJ freewheel 161.0 A source -2.7 again 2.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 0.3, 30, 0): ok SOA 0.45 window 0.4 VIN 80.7 I 279.0 filtered 259.0 avalanche 0.0 mJ freewheel 251.0 A source -3.8 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 0.3, 30, 1): ok SOA 0.53 window 0.45 VIN 88.2 I 322.0 filtered 289.0 avalanche 0.0 mJ freewheel 280.0 A source -4.3 again 3.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 0.3, 42, 0): ok SOA 0.42 window 0.37 VIN 80.5 I 274.0 filtered 256.0 avalanche 0.0 mJ freewheel 249.0 A source -3.7 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 0.3, 42, 1): ok SOA 0.5 window 0.44 VIN 88.1 I 316.0 filtered 286.0 avalanche 0.0 mJ freewheel 278.0 A source -4.2 again 2.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 0.3, 84, 0): ok SOA 0.39 window 0.35 VIN 80.0 I 259.0 filtered 246.0 avalanche 0.0 mJ freewheel 240.0 A source -3.7 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 0.3, 84, 1): ok SOA 0.47 window 0.41 VIN 87.7 I 293.0 filtered 273.0 avalanche 0.0 mJ freewheel 264.0 A source -3.9 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 0.6, 30, 0): ok SOA 0.61 window 0.47 VIN 81.3 I 253.0 filtered 239.0 avalanche 0.0 mJ freewheel 222.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 0.6, 30, 1): FAIL SOA SOA 0.74 window 0.53 VIN 89.4 I 308.0 filtered 285.0 avalanche 0.0 mJ freewheel 259.0 A source -4.1 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 0.6, 42, 0): ok SOA 0.57 window 0.44 VIN 81.2 I 250.0 filtered 237.0 avalanche 0.0 mJ freewheel 220.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 0.6, 42, 1): ok SOA 0.68 window 0.49 VIN 89.3 I 301.0 filtered 281.0 avalanche 0.0 mJ freewheel 256.0 A source -3.8 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 0.6, 84, 0): ok SOA 0.45 window 0.34 VIN 80.8 I 240.0 filtered 231.0 avalanche 0.0 mJ freewheel 215.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 0.6, 84, 1): ok SOA 0.58 window 0.42 VIN 89.4 I 275.0 filtered 264.0 avalanche 0.0 mJ freewheel 241.0 A source -3.1 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 1, 30, 0): FAIL SOA SOA 0.73 window 0.58 VIN 81.6 I 236.0 filtered 227.0 avalanche 0.0 mJ freewheel 200.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 1, 30, 1): FAIL SOA SOA 0.93 window 0.68 VIN 89.7 I 272.0 filtered 260.0 avalanche 0.0 mJ freewheel 219.0 A source -2.9 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 1, 42, 0): ok SOA 0.69 window 0.54 VIN 81.3 I 234.0 filtered 226.0 avalanche 0.0 mJ freewheel 200.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 1, 42, 1): FAIL SOA SOA 0.86 window 0.63 VIN 89.7 I 267.0 filtered 256.0 avalanche 0.0 mJ freewheel 217.0 A source -2.9 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 1, 84, 0): ok SOA 0.57 window 0.44 VIN 81.1 I 228.0 filtered 221.0 avalanche 0.0 mJ freewheel 200.0 A source -3.6 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 1, 84, 1): ok SOA 0.67 window 0.49 VIN 89.4 I 246.0 filtered 239.0 avalanche 0.0 mJ freewheel 207.0 A source -2.9 again 0.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 2, 30, 0): FAIL SOA SOA 0.99 window 0.85 VIN 83.0 I 220.0 filtered 214.0 avalanche 0.0 mJ freewheel 169.0 A source -3.5 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 2, 30, 1): FAIL SOA SOA 1.16 window 1.0 VIN 89.5 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 170.0 A source -2.6 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 2, 42, 0): FAIL SOA SOA 0.94 window 0.78 VIN 82.9 I 219.0 filtered 214.0 avalanche 0.0 mJ freewheel 171.0 A source -3.5 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 2, 42, 1): FAIL SOA SOA 1.06 window 0.89 VIN 89.3 I 221.0 filtered 217.0 avalanche 0.0 mJ freewheel 168.0 A source -2.6 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 2, 84, 0): FAIL SOA SOA 0.79 window 0.61 VIN 82.5 I 215.0 filtered 211.0 avalanche 0.0 mJ freewheel 175.0 A source -3.5 again 1.0 A
+bk1 ('short vishay td=0.6 D72 low', 58.1, 2, 84, 1): FAIL SOA SOA 0.8 window 0.61 VIN 88.8 I 206.0 filtered 203.0 avalanche 0.0 mJ freewheel 164.0 A source -2.7 again 1.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 0.3, 30, 0): ok SOA 0.46 window 0.38 VIN 87.5 I 282.0 filtered 258.0 avalanche 0.0 mJ freewheel 244.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 0.3, 30, 1): FAIL VIN SOA 0.51 window 0.41 VIN 93.9 I 294.0 filtered 258.0 avalanche 0.0 mJ freewheel 248.0 A source -3.9 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 0.3, 42, 0): ok SOA 0.46 window 0.37 VIN 87.3 I 277.0 filtered 256.0 avalanche 0.0 mJ freewheel 242.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 0.3, 42, 1): FAIL VIN SOA 0.51 window 0.42 VIN 93.5 I 295.0 filtered 260.0 avalanche 0.0 mJ freewheel 251.0 A source -3.9 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 0.3, 84, 0): ok SOA 0.43 window 0.34 VIN 86.6 I 261.0 filtered 245.0 avalanche 0.0 mJ freewheel 233.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 0.3, 84, 1): FAIL VIN SOA 0.49 window 0.41 VIN 92.1 I 289.0 filtered 260.0 avalanche 0.0 mJ freewheel 250.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 0.6, 30, 0): ok SOA 0.41 window 0.33 VIN 88.0 I 249.0 filtered 235.0 avalanche 0.0 mJ freewheel 211.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 0.6, 30, 1): FAIL VIN SOA 0.46 window 0.37 VIN 94.5 I 267.0 filtered 243.0 avalanche 0.0 mJ freewheel 217.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 0.6, 42, 0): ok SOA 0.41 window 0.33 VIN 87.9 I 246.0 filtered 233.0 avalanche 0.0 mJ freewheel 210.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 0.6, 42, 1): FAIL VIN SOA 0.47 window 0.37 VIN 94.3 I 270.0 filtered 245.0 avalanche 0.0 mJ freewheel 220.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 0.6, 84, 0): ok SOA 0.39 window 0.31 VIN 87.6 I 239.0 filtered 229.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 0.6, 84, 1): FAIL VIN SOA 0.46 window 0.39 VIN 93.6 I 269.0 filtered 249.0 avalanche 0.0 mJ freewheel 223.0 A source -3.3 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 1, 30, 0): ok SOA 0.44 window 0.33 VIN 88.3 I 232.0 filtered 223.0 avalanche 0.0 mJ freewheel 186.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 1, 30, 1): FAIL VIN SOA 0.52 window 0.37 VIN 94.6 I 253.0 filtered 238.0 avalanche 0.0 mJ freewheel 198.0 A source -3.2 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 1, 42, 0): ok SOA 0.42 window 0.31 VIN 88.2 I 231.0 filtered 222.0 avalanche 0.0 mJ freewheel 187.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 1, 42, 1): FAIL VIN SOA 0.49 window 0.36 VIN 94.5 I 253.0 filtered 238.0 avalanche 0.0 mJ freewheel 198.0 A source -3.1 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 1, 84, 0): ok SOA 0.37 window 0.29 VIN 88.0 I 225.0 filtered 219.0 avalanche 0.0 mJ freewheel 188.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 1, 84, 1): FAIL VIN SOA 0.42 window 0.29 VIN 94.2 I 245.0 filtered 234.0 avalanche 0.0 mJ freewheel 194.0 A source -2.9 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 2, 30, 0): ok SOA 0.57 window 0.43 VIN 89.5 I 217.0 filtered 212.0 avalanche 0.0 mJ freewheel 163.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 2, 30, 1): FAIL VIN SOA 0.66 window 0.48 VIN 94.7 I 226.0 filtered 222.0 avalanche 0.0 mJ freewheel 177.0 A source -3.2 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 2, 42, 0): ok SOA 0.55 window 0.41 VIN 89.3 I 216.0 filtered 211.0 avalanche 0.0 mJ freewheel 164.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 2, 42, 1): FAIL VIN SOA 0.61 window 0.44 VIN 94.6 I 222.0 filtered 218.0 avalanche 0.0 mJ freewheel 175.0 A source -3.2 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 2, 84, 0): ok SOA 0.47 window 0.36 VIN 88.6 I 212.0 filtered 209.0 avalanche 0.0 mJ freewheel 167.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 54.8, 2, 84, 1): FAIL VIN SOA 0.47 window 0.33 VIN 94.0 I 208.0 filtered 204.0 avalanche 0.0 mJ freewheel 167.0 A source -3.0 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 0.3, 30, 0): ok SOA 0.47 window 0.39 VIN 87.6 I 287.0 filtered 262.0 avalanche 0.0 mJ freewheel 246.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 0.3, 30, 1): FAIL VIN SOA 0.46 window 0.37 VIN 94.7 I 265.0 filtered 238.0 avalanche 0.0 mJ freewheel 226.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 0.3, 42, 0): ok SOA 0.46 window 0.38 VIN 87.5 I 282.0 filtered 259.0 avalanche 0.0 mJ freewheel 244.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 0.3, 42, 1): FAIL VIN SOA 0.47 window 0.38 VIN 94.2 I 271.0 filtered 242.0 avalanche 0.0 mJ freewheel 231.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 0.3, 84, 0): ok SOA 0.44 window 0.36 VIN 86.8 I 267.0 filtered 250.0 avalanche 0.0 mJ freewheel 236.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 0.3, 84, 1): FAIL VIN SOA 0.48 window 0.38 VIN 92.6 I 280.0 filtered 251.0 avalanche 0.0 mJ freewheel 242.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 0.6, 30, 0): ok SOA 0.42 window 0.34 VIN 88.1 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 210.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 0.6, 30, 1): FAIL VIN SOA 0.46 window 0.34 VIN 94.9 I 244.0 filtered 226.0 avalanche 0.0 mJ freewheel 198.0 A source -3.4 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 0.6, 42, 0): ok SOA 0.41 window 0.34 VIN 88.0 I 249.0 filtered 235.0 avalanche 0.0 mJ freewheel 210.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 0.6, 42, 1): FAIL VIN SOA 0.43 window 0.34 VIN 94.6 I 249.0 filtered 229.0 avalanche 0.0 mJ freewheel 203.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 0.6, 84, 0): ok SOA 0.4 window 0.31 VIN 87.7 I 241.0 filtered 230.0 avalanche 0.0 mJ freewheel 208.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 0.6, 84, 1): FAIL VIN SOA 0.45 window 0.37 VIN 93.7 I 263.0 filtered 241.0 avalanche 0.0 mJ freewheel 218.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 1, 30, 0): ok SOA 0.49 window 0.37 VIN 88.4 I 235.0 filtered 225.0 avalanche 0.0 mJ freewheel 186.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 1, 30, 1): FAIL VIN SOA 0.56 window 0.41 VIN 94.8 I 245.0 filtered 230.0 avalanche 0.0 mJ freewheel 192.0 A source -3.3 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 1, 42, 0): ok SOA 0.46 window 0.34 VIN 88.3 I 233.0 filtered 224.0 avalanche 0.0 mJ freewheel 185.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 1, 42, 1): FAIL VIN SOA 0.53 window 0.38 VIN 94.6 I 247.0 filtered 231.0 avalanche 0.0 mJ freewheel 193.0 A source -3.3 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 1, 84, 0): ok SOA 0.37 window 0.29 VIN 88.1 I 227.0 filtered 220.0 avalanche 0.0 mJ freewheel 187.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 1, 84, 1): FAIL VIN SOA 0.43 window 0.35 VIN 94.1 I 247.0 filtered 234.0 avalanche 0.0 mJ freewheel 196.0 A source -3.1 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 2, 30, 0): ok SOA 0.61 window 0.46 VIN 89.8 I 219.0 filtered 213.0 avalanche 0.0 mJ freewheel 159.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 2, 30, 1): FAIL SOA,VIN SOA 0.72 window 0.52 VIN 94.7 I 234.0 filtered 226.0 avalanche 0.0 mJ freewheel 184.0 A source -3.4 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 2, 42, 0): ok SOA 0.58 window 0.44 VIN 89.6 I 217.0 filtered 212.0 avalanche 0.0 mJ freewheel 161.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 2, 42, 1): FAIL VIN SOA 0.68 window 0.49 VIN 94.6 I 231.0 filtered 224.0 avalanche 0.0 mJ freewheel 182.0 A source -3.4 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 2, 84, 0): ok SOA 0.5 window 0.38 VIN 89.0 I 214.0 filtered 210.0 avalanche 0.0 mJ freewheel 166.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 high', 58.1, 2, 84, 1): FAIL VIN SOA 0.53 window 0.38 VIN 94.3 I 218.0 filtered 214.0 avalanche 0.0 mJ freewheel 173.0 A source -3.2 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 0.3, 30, 0): ok SOA 0.43 window 0.38 VIN 80.8 I 282.0 filtered 258.0 avalanche 0.0 mJ freewheel 235.0 A source -3.8 again 1.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 0.3, 30, 1): ok SOA 0.48 window 0.41 VIN 88.8 I 294.0 filtered 258.0 avalanche 0.0 mJ freewheel 237.0 A source -3.9 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 0.3, 42, 0): ok SOA 0.42 window 0.38 VIN 80.6 I 277.0 filtered 256.0 avalanche 0.0 mJ freewheel 234.0 A source -3.8 again 1.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 0.3, 42, 1): ok SOA 0.47 window 0.41 VIN 88.5 I 295.0 filtered 260.0 avalanche 0.0 mJ freewheel 240.0 A source -3.9 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 0.3, 84, 0): ok SOA 0.39 window 0.34 VIN 80.1 I 261.0 filtered 245.0 avalanche 0.0 mJ freewheel 227.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 0.3, 84, 1): ok SOA 0.46 window 0.41 VIN 87.4 I 289.0 filtered 260.0 avalanche 0.0 mJ freewheel 243.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 0.6, 30, 0): ok SOA 0.54 window 0.42 VIN 81.1 I 249.0 filtered 235.0 avalanche 0.0 mJ freewheel 197.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 0.6, 30, 1): ok SOA 0.64 window 0.46 VIN 89.3 I 267.0 filtered 243.0 avalanche 0.0 mJ freewheel 208.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 0.6, 42, 0): ok SOA 0.51 window 0.39 VIN 81.1 I 246.0 filtered 233.0 avalanche 0.0 mJ freewheel 197.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 0.6, 42, 1): ok SOA 0.59 window 0.42 VIN 89.1 I 270.0 filtered 245.0 avalanche 0.0 mJ freewheel 210.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 0.6, 84, 0): ok SOA 0.42 window 0.32 VIN 80.8 I 239.0 filtered 229.0 avalanche 0.0 mJ freewheel 196.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 0.6, 84, 1): ok SOA 0.47 window 0.39 VIN 88.6 I 269.0 filtered 249.0 avalanche 0.0 mJ freewheel 211.0 A source -3.3 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 1, 30, 0): ok SOA 0.65 window 0.51 VIN 81.4 I 232.0 filtered 223.0 avalanche 0.0 mJ freewheel 176.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 1, 30, 1): FAIL SOA SOA 0.76 window 0.56 VIN 89.4 I 253.0 filtered 238.0 avalanche 0.0 mJ freewheel 187.0 A source -3.2 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 1, 42, 0): ok SOA 0.62 window 0.49 VIN 81.3 I 231.0 filtered 222.0 avalanche 0.0 mJ freewheel 177.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 1, 42, 1): FAIL SOA SOA 0.71 window 0.52 VIN 89.3 I 253.0 filtered 238.0 avalanche 0.0 mJ freewheel 188.0 A source -3.1 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 1, 84, 0): ok SOA 0.53 window 0.41 VIN 81.1 I 225.0 filtered 219.0 avalanche 0.0 mJ freewheel 179.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 1, 84, 1): ok SOA 0.6 window 0.43 VIN 89.0 I 245.0 filtered 234.0 avalanche 0.0 mJ freewheel 183.0 A source -2.9 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 2, 30, 0): FAIL SOA SOA 0.88 window 0.71 VIN 83.0 I 217.0 filtered 212.0 avalanche 0.0 mJ freewheel 140.0 A source -3.5 again 1.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 2, 30, 1): FAIL SOA SOA 1.05 window 0.85 VIN 89.4 I 226.0 filtered 222.0 avalanche 0.0 mJ freewheel 168.0 A source -3.2 again 1.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 2, 42, 0): FAIL SOA SOA 0.84 window 0.66 VIN 82.9 I 216.0 filtered 211.0 avalanche 0.0 mJ freewheel 142.0 A source -3.5 again 2.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 2, 42, 1): FAIL SOA SOA 0.96 window 0.77 VIN 89.3 I 222.0 filtered 218.0 avalanche 0.0 mJ freewheel 165.0 A source -3.2 again 1.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 2, 84, 0): FAIL SOA SOA 0.72 window 0.55 VIN 82.5 I 212.0 filtered 209.0 avalanche 0.0 mJ freewheel 149.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 54.8, 2, 84, 1): FAIL SOA SOA 0.74 window 0.54 VIN 88.9 I 208.0 filtered 204.0 avalanche 0.0 mJ freewheel 159.0 A source -3.0 again 2.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 0.3, 30, 0): ok SOA 0.48 window 0.39 VIN 80.9 I 287.0 filtered 262.0 avalanche 0.0 mJ freewheel 235.0 A source -3.8 again 1.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 0.3, 30, 1): ok SOA 0.51 window 0.39 VIN 89.5 I 265.0 filtered 238.0 avalanche 0.0 mJ freewheel 215.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 0.3, 42, 0): ok SOA 0.44 window 0.38 VIN 80.8 I 282.0 filtered 259.0 avalanche 0.0 mJ freewheel 234.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 0.3, 42, 1): ok SOA 0.47 window 0.38 VIN 89.1 I 271.0 filtered 242.0 avalanche 0.0 mJ freewheel 221.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 0.3, 84, 0): ok SOA 0.4 window 0.35 VIN 80.3 I 267.0 filtered 250.0 avalanche 0.0 mJ freewheel 229.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 0.3, 84, 1): ok SOA 0.44 window 0.39 VIN 87.7 I 280.0 filtered 251.0 avalanche 0.0 mJ freewheel 234.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 0.6, 30, 0): ok SOA 0.6 window 0.46 VIN 81.3 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 198.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 0.6, 30, 1): ok SOA 0.67 window 0.51 VIN 89.6 I 244.0 filtered 226.0 avalanche 0.0 mJ freewheel 190.0 A source -3.4 again 1.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 0.6, 42, 0): ok SOA 0.56 window 0.43 VIN 81.2 I 249.0 filtered 235.0 avalanche 0.0 mJ freewheel 197.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 0.6, 42, 1): ok SOA 0.63 window 0.46 VIN 89.4 I 249.0 filtered 229.0 avalanche 0.0 mJ freewheel 196.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 0.6, 84, 0): ok SOA 0.45 window 0.34 VIN 80.9 I 241.0 filtered 230.0 avalanche 0.0 mJ freewheel 196.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 0.6, 84, 1): ok SOA 0.51 window 0.36 VIN 88.7 I 263.0 filtered 241.0 avalanche 0.0 mJ freewheel 204.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 1, 30, 0): FAIL SOA SOA 0.72 window 0.56 VIN 81.8 I 235.0 filtered 225.0 avalanche 0.0 mJ freewheel 172.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 1, 30, 1): FAIL SOA SOA 0.83 window 0.62 VIN 89.5 I 245.0 filtered 230.0 avalanche 0.0 mJ freewheel 177.0 A source -3.3 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 1, 42, 0): ok SOA 0.68 window 0.53 VIN 81.6 I 233.0 filtered 224.0 avalanche 0.0 mJ freewheel 173.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 1, 42, 1): FAIL SOA SOA 0.77 window 0.57 VIN 89.4 I 247.0 filtered 231.0 avalanche 0.0 mJ freewheel 181.0 A source -3.3 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 1, 84, 0): ok SOA 0.56 window 0.44 VIN 81.2 I 227.0 filtered 220.0 avalanche 0.0 mJ freewheel 177.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 1, 84, 1): ok SOA 0.62 window 0.45 VIN 88.9 I 247.0 filtered 234.0 avalanche 0.0 mJ freewheel 187.0 A source -3.1 again 0.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 2, 30, 0): FAIL SOA SOA 0.97 window 0.82 VIN 83.2 I 219.0 filtered 213.0 avalanche 0.0 mJ freewheel 134.0 A source -3.5 again 1.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 2, 30, 1): FAIL SOA SOA 1.16 window 0.98 VIN 89.4 I 234.0 filtered 226.0 avalanche 0.0 mJ freewheel 175.0 A source -3.4 again 1.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 2, 42, 0): FAIL SOA SOA 0.92 window 0.75 VIN 83.1 I 217.0 filtered 212.0 avalanche 0.0 mJ freewheel 137.0 A source -3.5 again 1.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 2, 42, 1): FAIL SOA SOA 1.08 window 0.89 VIN 89.3 I 231.0 filtered 224.0 avalanche 0.0 mJ freewheel 173.0 A source -3.4 again 1.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 2, 84, 0): FAIL SOA SOA 0.77 window 0.59 VIN 82.7 I 214.0 filtered 210.0 avalanche 0.0 mJ freewheel 145.0 A source -3.5 again 1.0 A
+bk1 ('short bourns td=0.35 D72 low', 58.1, 2, 84, 1): FAIL SOA SOA 0.84 window 0.65 VIN 89.1 I 218.0 filtered 214.0 avalanche 0.0 mJ freewheel 164.0 A source -3.2 again 1.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 0.3, 30, 0): ok SOA 0.51 window 0.42 VIN 87.7 I 307.0 filtered 284.0 avalanche 0.0 mJ freewheel 261.0 A source -3.9 again 1.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 0.3, 30, 1): FAIL VIN SOA 0.6 window 0.48 VIN 94.6 I 347.0 filtered 307.0 avalanche 0.0 mJ freewheel 284.0 A source -4.2 again 1.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 0.3, 42, 0): ok SOA 0.49 window 0.41 VIN 87.5 I 300.0 filtered 279.0 avalanche 0.0 mJ freewheel 258.0 A source -3.9 again 1.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 0.3, 42, 1): FAIL VIN SOA 0.59 window 0.49 VIN 94.3 I 343.0 filtered 307.0 avalanche 0.0 mJ freewheel 284.0 A source -4.1 again 1.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 0.3, 84, 0): ok SOA 0.45 window 0.37 VIN 86.6 I 278.0 filtered 263.0 avalanche 0.0 mJ freewheel 247.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 0.3, 84, 1): FAIL VIN SOA 0.54 window 0.44 VIN 93.6 I 317.0 filtered 295.0 avalanche 0.0 mJ freewheel 270.0 A source -2.9 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 0.6, 30, 0): ok SOA 0.44 window 0.35 VIN 88.2 I 266.0 filtered 252.0 avalanche 0.0 mJ freewheel 220.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 0.6, 30, 1): FAIL VIN SOA 0.53 window 0.43 VIN 95.2 I 304.0 filtered 277.0 avalanche 0.0 mJ freewheel 237.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 0.6, 42, 0): ok SOA 0.43 window 0.34 VIN 88.1 I 262.0 filtered 249.0 avalanche 0.0 mJ freewheel 219.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 0.6, 42, 1): FAIL VIN SOA 0.52 window 0.44 VIN 95.1 I 302.0 filtered 279.0 avalanche 0.0 mJ freewheel 238.0 A source -3.4 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 0.6, 84, 0): ok SOA 0.41 window 0.32 VIN 87.8 I 250.0 filtered 240.0 avalanche 0.0 mJ freewheel 215.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 0.6, 84, 1): FAIL VIN SOA 0.49 window 0.35 VIN 95.0 I 282.0 filtered 270.0 avalanche 0.0 mJ freewheel 227.0 A source -2.8 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 1, 30, 0): ok SOA 0.5 window 0.38 VIN 88.4 I 243.0 filtered 234.0 avalanche 0.0 mJ freewheel 192.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 1, 30, 1): FAIL VIN SOA 0.64 window 0.47 VIN 95.5 I 272.0 filtered 258.0 avalanche 0.0 mJ freewheel 204.0 A source -3.1 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 1, 42, 0): ok SOA 0.47 window 0.35 VIN 88.3 I 241.0 filtered 232.0 avalanche 0.0 mJ freewheel 192.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 1, 42, 1): FAIL VIN SOA 0.6 window 0.44 VIN 95.4 I 268.0 filtered 256.0 avalanche 0.0 mJ freewheel 205.0 A source -3.1 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 1, 84, 0): ok SOA 0.38 window 0.3 VIN 88.1 I 233.0 filtered 226.0 avalanche 0.0 mJ freewheel 192.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 1, 84, 1): FAIL VIN SOA 0.47 window 0.34 VIN 94.9 I 248.0 filtered 241.0 avalanche 0.0 mJ freewheel 197.0 A source -2.9 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 2, 30, 0): ok SOA 0.61 window 0.46 VIN 89.6 I 223.0 filtered 218.0 avalanche 0.0 mJ freewheel 164.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 2, 30, 1): FAIL SOA,VIN SOA 0.71 window 0.52 VIN 95.0 I 228.0 filtered 223.0 avalanche 0.0 mJ freewheel 173.0 A source -3.2 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 2, 42, 0): ok SOA 0.58 window 0.44 VIN 89.5 I 221.0 filtered 217.0 avalanche 0.0 mJ freewheel 166.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 2, 42, 1): FAIL VIN SOA 0.65 window 0.48 VIN 94.9 I 223.0 filtered 219.0 avalanche 0.0 mJ freewheel 172.0 A source -3.2 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 2, 84, 0): ok SOA 0.5 window 0.38 VIN 88.7 I 216.0 filtered 213.0 avalanche 0.0 mJ freewheel 169.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 54.8, 2, 84, 1): FAIL VIN SOA 0.48 window 0.34 VIN 94.1 I 207.0 filtered 205.0 avalanche 0.0 mJ freewheel 168.0 A source -3.0 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 0.3, 30, 0): ok SOA 0.52 window 0.43 VIN 88.0 I 315.0 filtered 289.0 avalanche 0.0 mJ freewheel 264.0 A source -3.9 again 1.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 0.3, 30, 1): FAIL VIN SOA 0.55 window 0.45 VIN 94.6 I 319.0 filtered 279.0 avalanche 0.0 mJ freewheel 261.0 A source -4.0 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 0.3, 42, 0): ok SOA 0.51 window 0.42 VIN 87.7 I 308.0 filtered 285.0 avalanche 0.0 mJ freewheel 261.0 A source -3.9 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 0.3, 42, 1): FAIL VIN SOA 0.56 window 0.45 VIN 94.2 I 323.0 filtered 284.0 avalanche 0.0 mJ freewheel 267.0 A source -4.0 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 0.3, 84, 0): ok SOA 0.47 window 0.37 VIN 86.9 I 286.0 filtered 269.0 avalanche 0.0 mJ freewheel 250.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 0.3, 84, 1): FAIL VIN SOA 0.55 window 0.44 VIN 93.2 I 318.0 filtered 289.0 avalanche 0.0 mJ freewheel 272.0 A source -3.9 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 0.6, 30, 0): ok SOA 0.47 window 0.36 VIN 88.3 I 270.0 filtered 255.0 avalanche 0.0 mJ freewheel 220.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 0.6, 30, 1): FAIL VIN SOA 0.53 window 0.38 VIN 95.0 I 279.0 filtered 253.0 avalanche 0.0 mJ freewheel 220.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 0.6, 42, 0): ok SOA 0.44 window 0.35 VIN 88.2 I 266.0 filtered 252.0 avalanche 0.0 mJ freewheel 220.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 0.6, 42, 1): FAIL VIN SOA 0.49 window 0.4 VIN 94.8 I 284.0 filtered 258.0 avalanche 0.0 mJ freewheel 225.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 0.6, 84, 0): ok SOA 0.42 window 0.33 VIN 87.9 I 255.0 filtered 244.0 avalanche 0.0 mJ freewheel 216.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 0.6, 84, 1): FAIL VIN SOA 0.5 window 0.41 VIN 94.5 I 290.0 filtered 270.0 avalanche 0.0 mJ freewheel 233.0 A source -2.9 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 1, 30, 0): ok SOA 0.54 window 0.41 VIN 88.5 I 246.0 filtered 236.0 avalanche 0.0 mJ freewheel 193.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 1, 30, 1): FAIL VIN SOA 0.64 window 0.46 VIN 95.2 I 269.0 filtered 252.0 avalanche 0.0 mJ freewheel 204.0 A source -3.3 again 2.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 1, 42, 0): ok SOA 0.51 window 0.38 VIN 88.4 I 244.0 filtered 234.0 avalanche 0.0 mJ freewheel 192.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 1, 42, 1): FAIL VIN SOA 0.6 window 0.43 VIN 95.1 I 269.0 filtered 253.0 avalanche 0.0 mJ freewheel 207.0 A source -3.3 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 1, 84, 0): ok SOA 0.41 window 0.31 VIN 88.2 I 236.0 filtered 229.0 avalanche 0.0 mJ freewheel 192.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 1, 84, 1): FAIL VIN SOA 0.51 window 0.36 VIN 94.9 I 260.0 filtered 250.0 avalanche 0.0 mJ freewheel 204.0 A source -3.1 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 2, 30, 0): ok SOA 0.65 window 0.5 VIN 89.9 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 161.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 2, 30, 1): FAIL SOA,VIN SOA 0.82 window 0.61 VIN 95.2 I 238.0 filtered 233.0 avalanche 0.0 mJ freewheel 180.0 A source -3.4 again 1.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 2, 42, 0): ok SOA 0.62 window 0.47 VIN 89.7 I 223.0 filtered 218.0 avalanche 0.0 mJ freewheel 163.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 2, 42, 1): FAIL SOA,VIN SOA 0.75 window 0.55 VIN 95.1 I 234.0 filtered 229.0 avalanche 0.0 mJ freewheel 177.0 A source -3.4 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 2, 84, 0): ok SOA 0.53 window 0.4 VIN 89.1 I 219.0 filtered 215.0 avalanche 0.0 mJ freewheel 167.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.6 D72 high', 58.1, 2, 84, 1): FAIL VIN SOA 0.56 window 0.4 VIN 94.5 I 219.0 filtered 215.0 avalanche 0.0 mJ freewheel 171.0 A source -3.2 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 0.3, 30, 0): ok SOA 0.5 window 0.42 VIN 81.0 I 307.0 filtered 284.0 avalanche 0.0 mJ freewheel 250.0 A source -3.9 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 0.3, 30, 1): ok SOA 0.59 window 0.48 VIN 89.6 I 347.0 filtered 307.0 avalanche 0.0 mJ freewheel 271.0 A source -4.2 again 2.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 0.3, 42, 0): ok SOA 0.45 window 0.41 VIN 80.8 I 300.0 filtered 279.0 avalanche 0.0 mJ freewheel 248.0 A source -3.9 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 0.3, 42, 1): ok SOA 0.55 window 0.47 VIN 89.4 I 343.0 filtered 307.0 avalanche 0.0 mJ freewheel 272.0 A source -4.1 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 0.3, 84, 0): ok SOA 0.42 window 0.37 VIN 80.1 I 278.0 filtered 263.0 avalanche 0.0 mJ freewheel 241.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 0.3, 84, 1): ok SOA 0.51 window 0.46 VIN 88.7 I 317.0 filtered 295.0 avalanche 0.0 mJ freewheel 261.0 A source -2.9 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 0.6, 30, 0): ok SOA 0.62 window 0.48 VIN 81.4 I 266.0 filtered 252.0 avalanche 0.0 mJ freewheel 208.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 0.6, 30, 1): FAIL SOA SOA 0.74 window 0.54 VIN 90.0 I 304.0 filtered 277.0 avalanche 0.0 mJ freewheel 228.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 0.6, 42, 0): ok SOA 0.57 window 0.44 VIN 81.3 I 262.0 filtered 249.0 avalanche 0.0 mJ freewheel 206.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 0.6, 42, 1): ok SOA 0.69 window 0.5 VIN 89.9 I 302.0 filtered 279.0 avalanche 0.0 mJ freewheel 231.0 A source -3.4 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 0.6, 84, 0): ok SOA 0.45 window 0.35 VIN 81.0 I 250.0 filtered 240.0 avalanche 0.0 mJ freewheel 203.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 0.6, 84, 1): ok SOA 0.58 window 0.42 VIN 89.8 I 282.0 filtered 270.0 avalanche 0.0 mJ freewheel 221.0 A source -3.0 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 1, 30, 0): FAIL SOA SOA 0.71 window 0.56 VIN 81.5 I 243.0 filtered 234.0 avalanche 0.0 mJ freewheel 180.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 1, 30, 1): FAIL SOA,VIN SOA 0.91 window 0.67 VIN 90.2 I 272.0 filtered 258.0 avalanche 0.0 mJ freewheel 187.0 A source -3.1 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 1, 42, 0): ok SOA 0.67 window 0.53 VIN 81.4 I 241.0 filtered 232.0 avalanche 0.0 mJ freewheel 181.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 1, 42, 1): FAIL SOA,VIN SOA 0.85 window 0.63 VIN 90.1 I 268.0 filtered 256.0 avalanche 0.0 mJ freewheel 187.0 A source -3.1 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 1, 84, 0): ok SOA 0.56 window 0.43 VIN 81.2 I 233.0 filtered 226.0 avalanche 0.0 mJ freewheel 183.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 1, 84, 1): ok SOA 0.66 window 0.49 VIN 89.7 I 248.0 filtered 241.0 avalanche 0.0 mJ freewheel 182.0 A source -2.9 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 2, 30, 0): FAIL SOA SOA 0.93 window 0.76 VIN 83.1 I 223.0 filtered 218.0 avalanche 0.0 mJ freewheel 141.0 A source -3.5 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 2, 30, 1): FAIL SOA SOA 1.11 window 0.92 VIN 89.8 I 228.0 filtered 223.0 avalanche 0.0 mJ freewheel 164.0 A source -3.2 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 2, 42, 0): FAIL SOA SOA 0.89 window 0.71 VIN 83.0 I 221.0 filtered 217.0 avalanche 0.0 mJ freewheel 143.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 2, 42, 1): FAIL SOA SOA 1.01 window 0.82 VIN 89.6 I 223.0 filtered 219.0 avalanche 0.0 mJ freewheel 162.0 A source -3.2 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 2, 84, 0): FAIL SOA SOA 0.75 window 0.57 VIN 82.6 I 216.0 filtered 213.0 avalanche 0.0 mJ freewheel 150.0 A source -3.5 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 54.8, 2, 84, 1): FAIL SOA SOA 0.75 window 0.56 VIN 88.9 I 207.0 filtered 205.0 avalanche 0.0 mJ freewheel 159.0 A source -3.0 again 2.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 0.3, 30, 0): ok SOA 0.56 window 0.44 VIN 81.2 I 315.0 filtered 289.0 avalanche 0.0 mJ freewheel 250.0 A source -3.9 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 0.3, 30, 1): ok SOA 0.6 window 0.45 VIN 89.4 I 319.0 filtered 279.0 avalanche 0.0 mJ freewheel 248.0 A source -4.0 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 0.3, 42, 0): ok SOA 0.51 window 0.42 VIN 81.0 I 308.0 filtered 285.0 avalanche 0.0 mJ freewheel 248.0 A source -3.9 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 0.3, 42, 1): ok SOA 0.55 window 0.45 VIN 89.1 I 323.0 filtered 284.0 avalanche 0.0 mJ freewheel 254.0 A source -4.0 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 0.3, 84, 0): ok SOA 0.43 window 0.38 VIN 80.3 I 286.0 filtered 269.0 avalanche 0.0 mJ freewheel 242.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 0.3, 84, 1): ok SOA 0.51 window 0.45 VIN 88.3 I 318.0 filtered 289.0 avalanche 0.0 mJ freewheel 260.0 A source -3.9 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 0.6, 30, 0): ok SOA 0.68 window 0.53 VIN 81.4 I 270.0 filtered 255.0 avalanche 0.0 mJ freewheel 208.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 0.6, 30, 1): FAIL SOA SOA 0.75 window 0.56 VIN 89.7 I 279.0 filtered 253.0 avalanche 0.0 mJ freewheel 209.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 0.6, 42, 0): ok SOA 0.63 window 0.49 VIN 81.3 I 266.0 filtered 252.0 avalanche 0.0 mJ freewheel 208.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 0.6, 42, 1): FAIL SOA SOA 0.71 window 0.52 VIN 89.6 I 284.0 filtered 258.0 avalanche 0.0 mJ freewheel 216.0 A source -3.8 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 0.6, 84, 0): ok SOA 0.5 window 0.38 VIN 81.1 I 255.0 filtered 244.0 avalanche 0.0 mJ freewheel 202.0 A source -3.7 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 0.6, 84, 1): ok SOA 0.6 window 0.42 VIN 89.4 I 290.0 filtered 270.0 avalanche 0.0 mJ freewheel 224.0 A source -2.9 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 1, 30, 0): FAIL SOA SOA 0.78 window 0.62 VIN 81.9 I 246.0 filtered 236.0 avalanche 0.0 mJ freewheel 176.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 1, 30, 1): FAIL SOA SOA 0.92 window 0.68 VIN 89.9 I 269.0 filtered 252.0 avalanche 0.0 mJ freewheel 192.0 A source -3.3 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 1, 42, 0): FAIL SOA SOA 0.74 window 0.58 VIN 81.7 I 244.0 filtered 234.0 avalanche 0.0 mJ freewheel 178.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 1, 42, 1): FAIL SOA SOA 0.86 window 0.63 VIN 89.8 I 269.0 filtered 253.0 avalanche 0.0 mJ freewheel 193.0 A source -3.3 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 1, 84, 0): ok SOA 0.6 window 0.47 VIN 81.3 I 236.0 filtered 229.0 avalanche 0.0 mJ freewheel 181.0 A source -3.6 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 1, 84, 1): FAIL SOA SOA 0.72 window 0.53 VIN 89.7 I 260.0 filtered 250.0 avalanche 0.0 mJ freewheel 186.0 A source -3.1 again 0.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 2, 30, 0): FAIL SOA SOA 1.03 window 0.88 VIN 83.2 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 135.0 A source -3.5 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 2, 30, 1): FAIL SOA SOA 1.28 window 1.13 VIN 89.9 I 238.0 filtered 233.0 avalanche 0.0 mJ freewheel 170.0 A source -3.4 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 2, 42, 0): FAIL SOA SOA 0.97 window 0.81 VIN 83.1 I 223.0 filtered 218.0 avalanche 0.0 mJ freewheel 138.0 A source -3.5 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 2, 42, 1): FAIL SOA SOA 1.17 window 1.0 VIN 89.8 I 234.0 filtered 229.0 avalanche 0.0 mJ freewheel 168.0 A source -3.4 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 2, 84, 0): FAIL SOA SOA 0.8 window 0.62 VIN 82.8 I 219.0 filtered 215.0 avalanche 0.0 mJ freewheel 146.0 A source -3.5 again 1.0 A
+bk1 ('short bourns td=0.6 D72 low', 58.1, 2, 84, 1): FAIL SOA SOA 0.88 window 0.68 VIN 89.3 I 219.0 filtered 215.0 avalanche 0.0 mJ freewheel 162.0 A source -3.2 again 1.0 A
+bk2 ('6 clamps, D72 high', 54.8, 0.3, 30, 0): ok SOA 0.41 window 0.34 VIN 85.7 I 253.0 filtered 235.0 avalanche 0.0 mJ freewheel 239.0 A source -3.7 again 0.0 A
+bk2 ('6 clamps, D72 high', 54.8, 0.3, 30, 1): ok SOA 0.46 window 0.39 VIN 88.4 I 281.0 filtered 251.0 avalanche 0.0 mJ freewheel 261.0 A source -4.0 again 0.0 A
+bk2 ('6 clamps, D72 high', 54.8, 1, 30, 0): ok SOA 0.37 window 0.31 VIN 87.0 I 225.0 filtered 216.0 avalanche 0.0 mJ freewheel 206.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, D72 high', 54.8, 1, 30, 1): ok SOA 0.42 window 0.36 VIN 89.8 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 225.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, D72 high', 54.8, 2, 30, 0): ok SOA 0.35 window 0.28 VIN 87.2 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 189.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, D72 high', 54.8, 2, 30, 1): FAIL VIN SOA 0.35 window 0.27 VIN 90.4 I 215.0 filtered 212.0 avalanche 0.0 mJ freewheel 189.0 A source -2.8 again 2.0 A
+bk2 ('6 clamps, D72 high', 54.8, 2, 84, 0): ok SOA 0.34 window 0.27 VIN 87.0 I 209.0 filtered 206.0 avalanche 0.0 mJ freewheel 188.0 A source -3.5 again 0.0 A
+bk2 ('6 clamps, D72 high', 54.8, 2, 84, 1): ok SOA 0.33 window 0.25 VIN 89.9 I 197.0 filtered 194.0 avalanche 0.0 mJ freewheel 177.0 A source -2.6 again 0.0 A
+bk2 ('6 clamps, D72 high', 58.1, 0.3, 30, 0): ok SOA 0.42 window 0.37 VIN 86.0 I 257.0 filtered 238.0 avalanche 0.0 mJ freewheel 241.0 A source -3.7 again 0.0 A
+bk2 ('6 clamps, D72 high', 58.1, 0.3, 30, 1): ok SOA 0.47 window 0.39 VIN 88.6 I 283.0 filtered 251.0 avalanche 0.0 mJ freewheel 261.0 A source -4.0 again 0.0 A
+bk2 ('6 clamps, D72 high', 58.1, 1, 30, 0): ok SOA 0.37 window 0.3 VIN 87.1 I 226.0 filtered 217.0 avalanche 0.0 mJ freewheel 206.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, D72 high', 58.1, 1, 30, 1): ok SOA 0.43 window 0.35 VIN 89.9 I 257.0 filtered 239.0 avalanche 0.0 mJ freewheel 227.0 A source -3.8 again 0.0 A
+bk2 ('6 clamps, D72 high', 58.1, 2, 30, 0): ok SOA 0.35 window 0.29 VIN 87.3 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 190.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, D72 high', 58.1, 2, 30, 1): FAIL VIN SOA 0.38 window 0.27 VIN 90.4 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 195.0 A source -2.9 again 3.0 A
+bk2 ('6 clamps, D72 high', 58.1, 2, 84, 0): ok SOA 0.34 window 0.28 VIN 87.1 I 210.0 filtered 206.0 avalanche 0.0 mJ freewheel 188.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, D72 high', 58.1, 2, 84, 1): FAIL VIN SOA 0.34 window 0.26 VIN 90.1 I 207.0 filtered 203.0 avalanche 0.0 mJ freewheel 185.0 A source -2.8 again 0.0 A
+bk2 ('6 clamps, D72 low', 54.8, 0.3, 30, 0): ok SOA 0.38 window 0.35 VIN 79.7 I 253.0 filtered 235.0 avalanche 0.0 mJ freewheel 234.0 A source -3.7 again 0.0 A
+bk2 ('6 clamps, D72 low', 54.8, 0.3, 30, 1): ok SOA 0.43 window 0.4 VIN 84.2 I 281.0 filtered 251.0 avalanche 0.0 mJ freewheel 254.0 A source -4.0 again 0.0 A
+bk2 ('6 clamps, D72 low', 54.8, 1, 30, 0): ok SOA 0.51 window 0.39 VIN 80.6 I 225.0 filtered 216.0 avalanche 0.0 mJ freewheel 198.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, D72 low', 54.8, 1, 30, 1): ok SOA 0.54 window 0.37 VIN 85.6 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 217.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, D72 low', 54.8, 2, 30, 0): ok SOA 0.66 window 0.49 VIN 82.1 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 176.0 A source -3.6 again 1.0 A
+bk2 ('6 clamps, D72 low', 54.8, 2, 30, 1): ok SOA 0.69 window 0.51 VIN 86.1 I 215.0 filtered 212.0 avalanche 0.0 mJ freewheel 170.0 A source -2.7 again 1.0 A
+bk2 ('6 clamps, D72 low', 54.8, 2, 84, 0): ok SOA 0.54 window 0.41 VIN 81.5 I 209.0 filtered 206.0 avalanche 0.0 mJ freewheel 179.0 A source -3.5 again 1.0 A
+bk2 ('6 clamps, D72 low', 54.8, 2, 84, 1): ok SOA 0.51 window 0.36 VIN 85.6 I 197.0 filtered 194.0 avalanche 0.0 mJ freewheel 166.0 A source -2.7 again 1.0 A
+bk2 ('6 clamps, D72 low', 58.1, 0.3, 30, 0): ok SOA 0.38 window 0.36 VIN 79.9 I 257.0 filtered 238.0 avalanche 0.0 mJ freewheel 235.0 A source -3.7 again 0.0 A
+bk2 ('6 clamps, D72 low', 58.1, 0.3, 30, 1): ok SOA 0.43 window 0.39 VIN 84.2 I 283.0 filtered 251.0 avalanche 0.0 mJ freewheel 253.0 A source -4.0 again 0.0 A
+bk2 ('6 clamps, D72 low', 58.1, 1, 30, 0): ok SOA 0.55 window 0.42 VIN 80.6 I 226.0 filtered 217.0 avalanche 0.0 mJ freewheel 197.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, D72 low', 58.1, 1, 30, 1): ok SOA 0.6 window 0.42 VIN 85.6 I 257.0 filtered 239.0 avalanche 0.0 mJ freewheel 217.0 A source -3.8 again 0.0 A
+bk2 ('6 clamps, D72 low', 58.1, 2, 30, 0): FAIL SOA SOA 0.71 window 0.55 VIN 82.3 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 173.0 A source -3.6 again 1.0 A
+bk2 ('6 clamps, D72 low', 58.1, 2, 30, 1): FAIL SOA SOA 0.77 window 0.6 VIN 86.0 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 177.0 A source -2.7 again 1.0 A
+bk2 ('6 clamps, D72 low', 58.1, 2, 84, 0): ok SOA 0.58 window 0.43 VIN 81.7 I 210.0 filtered 206.0 avalanche 0.0 mJ freewheel 178.0 A source -3.6 again 1.0 A
+bk2 ('6 clamps, D72 low', 58.1, 2, 84, 1): ok SOA 0.56 window 0.4 VIN 85.8 I 207.0 filtered 203.0 avalanche 0.0 mJ freewheel 170.0 A source -2.7 again 1.0 A
+bk2 ('4 clamps, no D72', 54.8, 0.3, 30, 0): FAIL VIN SOA 0.46 window 0.35 VIN 95.8 I 253.0 filtered 235.0 avalanche 0.0 mJ freewheel 242.0 A source -3.6 again 0.0 A
+bk2 ('4 clamps, no D72', 54.8, 0.3, 30, 1): FAIL VIN,avalanche SOA 0.52 window 0.39 VIN 99.0 I 281.0 filtered 251.0 avalanche 0.3 mJ freewheel 265.0 A source -4.0 again 0.0 A
+bk2 ('4 clamps, no D72', 54.8, 1, 30, 0): FAIL VIN,avalanche SOA 0.42 window 0.3 VIN 98.8 I 225.0 filtered 216.0 avalanche 1.2 mJ freewheel 214.0 A source -3.5 again 0.0 A
+bk2 ('4 clamps, no D72', 54.8, 1, 30, 1): FAIL VIN,avalanche SOA 0.47 window 0.36 VIN 100.8 I 252.0 filtered 237.0 avalanche 1.7 mJ freewheel 235.0 A source -3.6 again 0.0 A
+bk2 ('4 clamps, no D72', 54.8, 2, 30, 0): FAIL VIN,avalanche SOA 0.4 window 0.28 VIN 98.9 I 213.0 filtered 208.0 avalanche 2.1 mJ freewheel 199.0 A source -3.5 again 0.0 A
+bk2 ('4 clamps, no D72', 54.8, 2, 30, 1): FAIL VIN,avalanche SOA 0.39 window 0.27 VIN 101.4 I 215.0 filtered 212.0 avalanche 3.8 mJ freewheel 196.0 A source -2.5 again 0.0 A
+bk2 ('4 clamps, no D72', 54.8, 2, 84, 0): FAIL VIN,avalanche SOA 0.39 window 0.27 VIN 98.8 I 209.0 filtered 206.0 avalanche 1.3 mJ freewheel 198.0 A source -3.5 again 0.0 A
+bk2 ('4 clamps, no D72', 54.8, 2, 84, 1): FAIL VIN,avalanche SOA 0.37 window 0.25 VIN 100.9 I 197.0 filtered 194.0 avalanche 1.7 mJ freewheel 184.0 A source -2.5 again 0.0 A
+bk2 ('4 clamps, no D72', 58.1, 0.3, 30, 0): FAIL VIN SOA 0.48 window 0.37 VIN 97.2 I 257.0 filtered 238.0 avalanche 0.0 mJ freewheel 245.0 A source -3.6 again 0.0 A
+bk2 ('4 clamps, no D72', 58.1, 0.3, 30, 1): FAIL VIN,avalanche SOA 0.53 window 0.39 VIN 99.5 I 283.0 filtered 251.0 avalanche 0.5 mJ freewheel 265.0 A source -4.0 again 1.0 A
+bk2 ('4 clamps, no D72', 58.1, 1, 30, 0): FAIL VIN,avalanche SOA 0.42 window 0.31 VIN 98.8 I 226.0 filtered 217.0 avalanche 1.4 mJ freewheel 214.0 A source -3.5 again 0.0 A
+bk2 ('4 clamps, no D72', 58.1, 1, 30, 1): FAIL VIN,avalanche SOA 0.48 window 0.36 VIN 100.9 I 257.0 filtered 239.0 avalanche 2.2 mJ freewheel 238.0 A source -3.8 again 0.0 A
+bk2 ('4 clamps, no D72', 58.1, 2, 30, 0): FAIL VIN,avalanche SOA 0.4 window 0.28 VIN 99.0 I 214.0 filtered 209.0 avalanche 2.4 mJ freewheel 199.0 A source -3.5 again 0.0 A
+bk2 ('4 clamps, no D72', 58.1, 2, 30, 1): FAIL VIN,avalanche SOA 0.42 window 0.27 VIN 101.4 I 224.0 filtered 219.0 avalanche 4.2 mJ freewheel 204.0 A source -2.6 again 0.0 A
+bk2 ('4 clamps, no D72', 58.1, 2, 84, 0): FAIL VIN,avalanche SOA 0.39 window 0.27 VIN 98.9 I 210.0 filtered 206.0 avalanche 1.5 mJ freewheel 198.0 A source -3.5 again 0.0 A
+bk2 ('4 clamps, no D72', 58.1, 2, 84, 1): FAIL VIN,avalanche SOA 0.38 window 0.26 VIN 101.0 I 207.0 filtered 203.0 avalanche 2.4 mJ freewheel 191.0 A source -2.5 again 0.0 A
+bk2 ('6 clamps, no D72', 54.8, 0.3, 30, 0): ok SOA 0.42 window 0.35 VIN 88.7 I 253.0 filtered 235.0 avalanche 0.0 mJ freewheel 242.0 A source -3.7 again 0.0 A
+bk2 ('6 clamps, no D72', 54.8, 0.3, 30, 1): FAIL VIN SOA 0.49 window 0.39 VIN 91.6 I 281.0 filtered 251.0 avalanche 0.0 mJ freewheel 266.0 A source -4.0 again 0.0 A
+bk2 ('6 clamps, no D72', 54.8, 1, 30, 0): FAIL VIN SOA 0.4 window 0.31 VIN 93.3 I 225.0 filtered 216.0 avalanche 0.0 mJ freewheel 216.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, no D72', 54.8, 1, 30, 1): FAIL VIN SOA 0.45 window 0.35 VIN 94.8 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 240.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, no D72', 54.8, 2, 30, 0): FAIL VIN SOA 0.38 window 0.28 VIN 93.9 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 206.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, no D72', 54.8, 2, 30, 1): FAIL VIN SOA 0.38 window 0.27 VIN 95.9 I 215.0 filtered 212.0 avalanche 0.0 mJ freewheel 205.0 A source -2.5 again 0.0 A
+bk2 ('6 clamps, no D72', 54.8, 2, 84, 0): FAIL VIN SOA 0.37 window 0.27 VIN 93.0 I 209.0 filtered 206.0 avalanche 0.0 mJ freewheel 202.0 A source -3.5 again 0.0 A
+bk2 ('6 clamps, no D72', 54.8, 2, 84, 1): FAIL VIN SOA 0.35 window 0.26 VIN 94.1 I 197.0 filtered 194.0 avalanche 0.0 mJ freewheel 187.0 A source -2.5 again 0.0 A
+bk2 ('6 clamps, no D72', 58.1, 0.3, 30, 0): ok SOA 0.44 window 0.37 VIN 89.7 I 257.0 filtered 238.0 avalanche 0.0 mJ freewheel 245.0 A source -3.7 again 0.0 A
+bk2 ('6 clamps, no D72', 58.1, 0.3, 30, 1): FAIL VIN SOA 0.5 window 0.39 VIN 92.6 I 283.0 filtered 251.0 avalanche 0.0 mJ freewheel 267.0 A source -4.0 again 0.0 A
+bk2 ('6 clamps, no D72', 58.1, 1, 30, 0): FAIL VIN SOA 0.4 window 0.31 VIN 93.7 I 226.0 filtered 217.0 avalanche 0.0 mJ freewheel 218.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, no D72', 58.1, 1, 30, 1): FAIL VIN SOA 0.47 window 0.37 VIN 95.4 I 257.0 filtered 239.0 avalanche 0.0 mJ freewheel 245.0 A source -3.8 again 0.0 A
+bk2 ('6 clamps, no D72', 58.1, 2, 30, 0): FAIL VIN SOA 0.38 window 0.28 VIN 94.2 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, no D72', 58.1, 2, 30, 1): FAIL VIN SOA 0.41 window 0.27 VIN 96.0 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 213.0 A source -2.6 again 0.0 A
+bk2 ('6 clamps, no D72', 58.1, 2, 84, 0): FAIL VIN SOA 0.37 window 0.27 VIN 93.3 I 210.0 filtered 206.0 avalanche 0.0 mJ freewheel 203.0 A source -3.6 again 0.0 A
+bk2 ('6 clamps, no D72', 58.1, 2, 84, 1): FAIL VIN SOA 0.37 window 0.26 VIN 94.7 I 207.0 filtered 203.0 avalanche 0.0 mJ freewheel 196.0 A source -2.5 again 0.0 A
+bk2 ('8 clamps, no D72', 54.8, 0.3, 30, 0): ok SOA 0.41 window 0.35 VIN 84.7 I 253.0 filtered 235.0 avalanche 0.0 mJ freewheel 242.0 A source -3.8 again 0.0 A
+bk2 ('8 clamps, no D72', 54.8, 0.3, 30, 1): ok SOA 0.46 window 0.39 VIN 86.9 I 281.0 filtered 251.0 avalanche 0.0 mJ freewheel 266.0 A source -4.0 again 0.0 A
+bk2 ('8 clamps, no D72', 54.8, 1, 30, 0): ok SOA 0.37 window 0.31 VIN 87.8 I 225.0 filtered 216.0 avalanche 0.0 mJ freewheel 216.0 A source -3.6 again 0.0 A
+bk2 ('8 clamps, no D72', 54.8, 1, 30, 1): ok SOA 0.43 window 0.36 VIN 89.1 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 241.0 A source -3.6 again 0.0 A
+bk2 ('8 clamps, no D72', 54.8, 2, 30, 0): ok SOA 0.35 window 0.28 VIN 88.2 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 206.0 A source -3.6 again 0.0 A
+bk2 ('8 clamps, no D72', 54.8, 2, 30, 1): ok SOA 0.36 window 0.27 VIN 89.7 I 215.0 filtered 212.0 avalanche 0.0 mJ freewheel 205.0 A source -2.5 again 0.0 A
+bk2 ('8 clamps, no D72', 54.8, 2, 84, 0): ok SOA 0.34 window 0.27 VIN 87.5 I 209.0 filtered 206.0 avalanche 0.0 mJ freewheel 202.0 A source -3.6 again 0.0 A
+bk2 ('8 clamps, no D72', 54.8, 2, 84, 1): ok SOA 0.33 window 0.25 VIN 88.4 I 197.0 filtered 194.0 avalanche 0.0 mJ freewheel 188.0 A source -2.5 again 0.0 A
+bk2 ('8 clamps, no D72', 58.1, 0.3, 30, 0): ok SOA 0.42 window 0.37 VIN 85.5 I 257.0 filtered 238.0 avalanche 0.0 mJ freewheel 245.0 A source -3.8 again 0.0 A
+bk2 ('8 clamps, no D72', 58.1, 0.3, 30, 1): ok SOA 0.47 window 0.39 VIN 87.6 I 283.0 filtered 251.0 avalanche 0.0 mJ freewheel 267.0 A source -4.0 again 0.0 A
+bk2 ('8 clamps, no D72', 58.1, 1, 30, 0): ok SOA 0.38 window 0.31 VIN 88.2 I 226.0 filtered 217.0 avalanche 0.0 mJ freewheel 218.0 A source -3.6 again 0.0 A
+bk2 ('8 clamps, no D72', 58.1, 1, 30, 1): ok SOA 0.44 window 0.36 VIN 89.5 I 257.0 filtered 239.0 avalanche 0.0 mJ freewheel 245.0 A source -3.8 again 0.0 A
+bk2 ('8 clamps, no D72', 58.1, 2, 30, 0): ok SOA 0.36 window 0.28 VIN 88.4 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk2 ('8 clamps, no D72', 58.1, 2, 30, 1): ok SOA 0.38 window 0.27 VIN 89.8 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 213.0 A source -2.6 again 0.0 A
+bk2 ('8 clamps, no D72', 58.1, 2, 84, 0): ok SOA 0.35 window 0.27 VIN 87.7 I 210.0 filtered 206.0 avalanche 0.0 mJ freewheel 203.0 A source -3.6 again 0.0 A
+bk2 ('8 clamps, no D72', 58.1, 2, 84, 1): ok SOA 0.34 window 0.26 VIN 88.9 I 207.0 filtered 203.0 avalanche 0.0 mJ freewheel 196.0 A source -2.5 again 0.0 A
+bk2 ('trip 140, D72 high', 54.8, 0.3, 30, 0): ok SOA 0.31 window 0.28 VIN 86.2 I 193.0 filtered 176.0 avalanche 0.0 mJ freewheel 185.0 A source -3.3 again 0.0 A
+bk2 ('trip 140, D72 high', 54.8, 0.3, 30, 1): FAIL VIN SOA 0.28 window 0.23 VIN 92.5 I 166.0 filtered 160.0 avalanche 0.0 mJ freewheel 160.0 A source -2.9 again 0.0 A
+bk2 ('trip 140, D72 high', 54.8, 1, 30, 0): ok SOA 0.28 window 0.23 VIN 87.4 I 169.0 filtered 161.0 avalanche 0.0 mJ freewheel 159.0 A source -3.2 again 0.0 A
+bk2 ('trip 140, D72 high', 54.8, 1, 30, 1): FAIL VIN SOA 0.27 window 0.22 VIN 92.5 I 159.0 filtered 152.0 avalanche 0.0 mJ freewheel 146.0 A source -2.9 again 0.0 A
+bk2 ('trip 140, D72 high', 54.8, 2, 30, 0): ok SOA 0.26 window 0.2 VIN 87.6 I 159.0 filtered 154.0 avalanche 0.0 mJ freewheel 144.0 A source -3.1 again 0.0 A
+bk2 ('trip 140, D72 high', 54.8, 2, 30, 1): FAIL VIN SOA 0.29 window 0.23 VIN 92.0 I 160.0 filtered 154.0 avalanche 0.0 mJ freewheel 150.0 A source -2.9 again 0.0 A
+bk2 ('trip 140, D72 high', 54.8, 2, 84, 0): ok SOA 0.26 window 0.2 VIN 87.5 I 156.0 filtered 153.0 avalanche 0.0 mJ freewheel 144.0 A source -3.1 again 0.0 A
+bk2 ('trip 140, D72 high', 54.8, 2, 84, 1): FAIL VIN,on again SOA 0.28 window 0.23 VIN 91.4 I 164.0 filtered 157.0 avalanche 0.0 mJ freewheel 156.0 A source -3.0 again 65.0 A
+bk2 ('trip 140, D72 high', 58.1, 0.3, 30, 0): ok SOA 0.32 window 0.27 VIN 86.4 I 196.0 filtered 178.0 avalanche 0.0 mJ freewheel 187.0 A source -3.3 again 0.0 A
+bk2 ('trip 140, D72 high', 58.1, 0.3, 30, 1): FAIL VIN SOA 0.29 window 0.23 VIN 93.1 I 169.0 filtered 163.0 avalanche 0.0 mJ freewheel 163.0 A source -2.8 again 0.0 A
+bk2 ('trip 140, D72 high', 58.1, 1, 30, 0): ok SOA 0.28 window 0.24 VIN 87.5 I 171.0 filtered 162.0 avalanche 0.0 mJ freewheel 159.0 A source -3.2 again 0.0 A
+bk2 ('trip 140, D72 high', 58.1, 1, 30, 1): FAIL VIN SOA 0.25 window 0.19 VIN 92.7 I 151.0 filtered 145.0 avalanche 0.0 mJ freewheel 136.0 A source -2.2 again 0.0 A
+bk2 ('trip 140, D72 high', 58.1, 2, 30, 0): ok SOA 0.26 window 0.22 VIN 87.6 I 160.0 filtered 155.0 avalanche 0.0 mJ freewheel 145.0 A source -3.1 again 0.0 A
+bk2 ('trip 140, D72 high', 58.1, 2, 30, 1): FAIL VIN,on again SOA 0.29 window 0.21 VIN 92.2 I 149.0 filtered 147.0 avalanche 0.0 mJ freewheel 141.0 A source -2.5 again 75.0 A
+bk2 ('trip 140, D72 high', 58.1, 2, 84, 0): ok SOA 0.26 window 0.21 VIN 87.5 I 158.0 filtered 153.0 avalanche 0.0 mJ freewheel 144.0 A source -3.1 again 0.0 A
+bk2 ('trip 140, D72 high', 58.1, 2, 84, 1): FAIL VIN,on again SOA 0.27 window 0.22 VIN 91.7 I 160.0 filtered 154.0 avalanche 0.0 mJ freewheel 151.0 A source -2.9 again 68.0 A
+bk2 ('trip 140, D72 low', 54.8, 0.3, 30, 0): ok SOA 0.29 window 0.27 VIN 79.8 I 193.0 filtered 176.0 avalanche 0.0 mJ freewheel 183.0 A source -3.3 again 0.0 A
+bk2 ('trip 140, D72 low', 54.8, 0.3, 30, 1): ok SOA 0.26 window 0.23 VIN 87.8 I 166.0 filtered 160.0 avalanche 0.0 mJ freewheel 158.0 A source -2.9 again 0.0 A
+bk2 ('trip 140, D72 low', 54.8, 1, 30, 0): ok SOA 0.35 window 0.26 VIN 80.6 I 169.0 filtered 161.0 avalanche 0.0 mJ freewheel 153.0 A source -3.2 again 0.0 A
+bk2 ('trip 140, D72 low', 54.8, 1, 30, 1): ok SOA 0.42 window 0.31 VIN 87.5 I 159.0 filtered 152.0 avalanche 0.0 mJ freewheel 144.0 A source -2.9 again 0.0 A
+bk2 ('trip 140, D72 low', 54.8, 2, 30, 0): ok SOA 0.46 window 0.35 VIN 82.1 I 159.0 filtered 154.0 avalanche 0.0 mJ freewheel 138.0 A source -3.1 again 1.0 A
+bk2 ('trip 140, D72 low', 54.8, 2, 30, 1): ok SOA 0.53 window 0.39 VIN 87.0 I 160.0 filtered 154.0 avalanche 0.0 mJ freewheel 143.0 A source -2.9 again 1.0 A
+bk2 ('trip 140, D72 low', 54.8, 2, 84, 0): ok SOA 0.39 window 0.3 VIN 81.5 I 156.0 filtered 153.0 avalanche 0.0 mJ freewheel 139.0 A source -3.1 again 0.0 A
+bk2 ('trip 140, D72 low', 54.8, 2, 84, 1): ok SOA 0.43 window 0.31 VIN 86.5 I 164.0 filtered 157.0 avalanche 0.0 mJ freewheel 150.0 A source -3.0 again 1.0 A
+bk2 ('trip 140, D72 low', 58.1, 0.3, 30, 0): ok SOA 0.29 window 0.27 VIN 79.9 I 196.0 filtered 178.0 avalanche 0.0 mJ freewheel 185.0 A source -3.3 again 0.0 A
+bk2 ('trip 140, D72 low', 58.1, 0.3, 30, 1): ok SOA 0.27 window 0.24 VIN 88.4 I 169.0 filtered 163.0 avalanche 0.0 mJ freewheel 160.0 A source -2.8 again 0.0 A
+bk2 ('trip 140, D72 low', 58.1, 1, 30, 0): ok SOA 0.39 window 0.29 VIN 80.7 I 171.0 filtered 162.0 avalanche 0.0 mJ freewheel 154.0 A source -3.2 again 0.0 A
+bk2 ('trip 140, D72 low', 58.1, 1, 30, 1): ok SOA 0.4 window 0.3 VIN 87.8 I 151.0 filtered 145.0 avalanche 0.0 mJ freewheel 132.0 A source -2.6 again 0.0 A
+bk2 ('trip 140, D72 low', 58.1, 2, 30, 0): ok SOA 0.5 window 0.38 VIN 82.3 I 160.0 filtered 155.0 avalanche 0.0 mJ freewheel 137.0 A source -3.1 again 1.0 A
+bk2 ('trip 140, D72 low', 58.1, 2, 30, 1): ok SOA 0.55 window 0.41 VIN 87.3 I 149.0 filtered 147.0 avalanche 0.0 mJ freewheel 135.0 A source -2.5 again 1.0 A
+bk2 ('trip 140, D72 low', 58.1, 2, 84, 0): ok SOA 0.42 window 0.32 VIN 81.8 I 158.0 filtered 153.0 avalanche 0.0 mJ freewheel 139.0 A source -3.1 again 1.0 A
+bk2 ('trip 140, D72 low', 58.1, 2, 84, 1): ok SOA 0.47 window 0.34 VIN 86.8 I 160.0 filtered 154.0 avalanche 0.0 mJ freewheel 144.0 A source -2.9 again 1.0 A
+bk2 ('half step, D72 low', 54.8, 0.3, 30, 0): ok SOA 0.38 window 0.36 VIN 80.4 I 253.0 filtered 235.0 avalanche 0.0 mJ freewheel 233.0 A source -3.6 again 1.0 A
+bk2 ('half step, D72 low', 54.8, 0.3, 30, 1): ok SOA 0.44 window 0.4 VIN 86.8 I 281.0 filtered 251.0 avalanche 0.0 mJ freewheel 254.0 A source -4.0 again 0.0 A
+bk2 ('half step, D72 low', 54.8, 1, 30, 0): ok SOA 0.62 window 0.49 VIN 81.2 I 225.0 filtered 216.0 avalanche 0.0 mJ freewheel 195.0 A source -3.5 again 0.0 A
+bk2 ('half step, D72 low', 54.8, 1, 30, 1): ok SOA 0.66 window 0.47 VIN 88.4 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 213.0 A source -3.6 again 0.0 A
+bk2 ('half step, D72 low', 54.8, 2, 30, 0): FAIL SOA SOA 0.86 window 0.69 VIN 82.8 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 170.0 A source -3.5 again 1.0 A
+bk2 ('half step, D72 low', 54.8, 2, 30, 1): FAIL SOA SOA 0.94 window 0.76 VIN 89.0 I 215.0 filtered 212.0 avalanche 0.0 mJ freewheel 169.0 A source -2.7 again 1.0 A
+bk2 ('half step, D72 low', 54.8, 2, 84, 0): ok SOA 0.7 window 0.54 VIN 82.3 I 209.0 filtered 206.0 avalanche 0.0 mJ freewheel 174.0 A source -3.5 again 0.0 A
+bk2 ('half step, D72 low', 54.8, 2, 84, 1): ok SOA 0.69 window 0.51 VIN 88.5 I 197.0 filtered 194.0 avalanche 0.0 mJ freewheel 161.0 A source -2.7 again 3.0 A
+bk2 ('half step, D72 low', 58.1, 0.3, 30, 0): ok SOA 0.39 window 0.34 VIN 80.6 I 257.0 filtered 238.0 avalanche 0.0 mJ freewheel 234.0 A source -3.7 again 0.0 A
+bk2 ('half step, D72 low', 58.1, 0.3, 30, 1): ok SOA 0.44 window 0.38 VIN 86.8 I 283.0 filtered 251.0 avalanche 0.0 mJ freewheel 252.0 A source -4.0 again 1.0 A
+bk2 ('half step, D72 low', 58.1, 1, 30, 0): ok SOA 0.67 window 0.53 VIN 81.5 I 226.0 filtered 217.0 avalanche 0.0 mJ freewheel 194.0 A source -3.5 again 0.0 A
+bk2 ('half step, D72 low', 58.1, 1, 30, 1): FAIL SOA SOA 0.74 window 0.53 VIN 88.5 I 257.0 filtered 239.0 avalanche 0.0 mJ freewheel 213.0 A source -3.8 again 0.0 A
+bk2 ('half step, D72 low', 58.1, 2, 30, 0): FAIL SOA SOA 0.94 window 0.79 VIN 82.9 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 167.0 A source -3.5 again 1.0 A
+bk2 ('half step, D72 low', 58.1, 2, 30, 1): FAIL SOA SOA 1.05 window 0.88 VIN 89.0 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 177.0 A source -2.7 again 1.0 A
+bk2 ('half step, D72 low', 58.1, 2, 84, 0): FAIL SOA SOA 0.75 window 0.58 VIN 82.5 I 210.0 filtered 206.0 avalanche 0.0 mJ freewheel 172.0 A source -3.5 again 1.0 A
+bk2 ('half step, D72 low', 58.1, 2, 84, 1): FAIL SOA SOA 0.78 window 0.59 VIN 88.7 I 207.0 filtered 203.0 avalanche 0.0 mJ freewheel 164.0 A source -2.7 again 1.0 A
+bk2 ('swapped/equal vt, D72 low', 54.8, 0.3, 30, 0): ok SOA 0.19 window 0.17 VIN 81.9 I 253.0 filtered 234.0 avalanche 0.0 mJ freewheel 236.0 A source -4.5 again 0.0 A
+bk2 ('swapped/equal vt, D72 low', 54.8, 0.3, 30, 1): ok SOA 0.23 window 0.2 VIN 89.9 I 281.0 filtered 250.0 avalanche 0.0 mJ freewheel 258.0 A source -4.9 again 0.0 A
+bk2 ('swapped/equal vt, D72 low', 54.8, 1, 30, 0): ok SOA 0.28 window 0.22 VIN 83.0 I 224.0 filtered 216.0 avalanche 0.0 mJ freewheel 199.0 A source -4.4 again 0.0 A
+bk2 ('swapped/equal vt, D72 low', 54.8, 1, 30, 1): FAIL VIN,on again SOA 0.28 window 0.21 VIN 91.8 I 252.0 filtered 236.0 avalanche 0.0 mJ freewheel 239.0 A source -4.4 again 155.0 A
+bk2 ('swapped/equal vt, D72 low', 54.8, 2, 30, 0): ok SOA 0.37 window 0.29 VIN 85.5 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 177.0 A source -4.4 again 0.0 A
+bk2 ('swapped/equal vt, D72 low', 54.8, 2, 30, 1): FAIL VIN,on again SOA 0.38 window 0.28 VIN 92.1 I 215.0 filtered 212.0 avalanche 0.0 mJ freewheel 207.0 A source -3.3 again 164.0 A
+bk2 ('swapped/equal vt, D72 low', 54.8, 2, 84, 0): ok SOA 0.31 window 0.24 VIN 85.0 I 209.0 filtered 205.0 avalanche 0.0 mJ freewheel 179.0 A source -4.3 again 0.0 A
+bk2 ('swapped/equal vt, D72 low', 54.8, 2, 84, 1): FAIL VIN,on again SOA 0.28 window 0.21 VIN 91.6 I 197.0 filtered 194.0 avalanche 0.0 mJ freewheel 189.0 A source -3.3 again 157.0 A
+bk2 ('swapped/equal vt, D72 low', 58.1, 0.3, 30, 0): ok SOA 0.2 window 0.18 VIN 82.1 I 257.0 filtered 236.0 avalanche 0.0 mJ freewheel 238.0 A source -4.5 again 0.0 A
+bk2 ('swapped/equal vt, D72 low', 58.1, 0.3, 30, 1): ok SOA 0.23 window 0.19 VIN 89.8 I 283.0 filtered 250.0 avalanche 0.0 mJ freewheel 257.0 A source -4.9 again 0.0 A
+bk2 ('swapped/equal vt, D72 low', 58.1, 1, 30, 0): ok SOA 0.3 window 0.24 VIN 83.9 I 226.0 filtered 216.0 avalanche 0.0 mJ freewheel 198.0 A source -4.4 again 0.0 A
+bk2 ('swapped/equal vt, D72 low', 58.1, 1, 30, 1): FAIL VIN SOA 0.32 window 0.23 VIN 91.8 I 257.0 filtered 238.0 avalanche 0.0 mJ freewheel 239.0 A source -4.6 again 0.0 A
+bk2 ('swapped/equal vt, D72 low', 58.1, 2, 30, 0): ok SOA 0.4 window 0.31 VIN 85.7 I 214.0 filtered 208.0 avalanche 0.0 mJ freewheel 175.0 A source -4.4 again 0.0 A
+bk2 ('swapped/equal vt, D72 low', 58.1, 2, 30, 1): FAIL VIN,on again SOA 0.42 window 0.32 VIN 92.1 I 224.0 filtered 218.0 avalanche 0.0 mJ freewheel 215.0 A source -3.3 again 165.0 A
+bk2 ('swapped/equal vt, D72 low', 58.1, 2, 84, 0): ok SOA 0.33 window 0.25 VIN 85.2 I 210.0 filtered 206.0 avalanche 0.0 mJ freewheel 178.0 A source -4.4 again 0.0 A
+bk2 ('swapped/equal vt, D72 low', 58.1, 2, 84, 1): FAIL VIN,on again SOA 0.31 window 0.23 VIN 91.8 I 207.0 filtered 203.0 avalanche 0.0 mJ freewheel 198.0 A source -3.3 again 159.0 A
+bk2 ('close onto short tj=25', 54.8, 0.3, 2.2, 71.1): FAIL never off SOA 0.0 window 0.0 VIN 54.8 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk2 ('close onto short tj=25', 54.8, 0.3, 2.2, 78.6): FAIL never off SOA 0.0 window 0.0 VIN 54.8 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk2 ('close onto short tj=25', 54.8, 2, 2.2, 71.1): FAIL never off SOA 0.0 window 0.0 VIN 54.9 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk2 ('close onto short tj=25', 54.8, 2, 2.2, 78.6): FAIL never off SOA 0.0 window 0.0 VIN 54.9 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk2 ('close onto short tj=25', 58.1, 0.3, 2.2, 71.1): FAIL never off SOA 0.0 window 0.0 VIN 58.1 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk2 ('close onto short tj=25', 58.1, 0.3, 2.2, 78.6): FAIL never off SOA 0.0 window 0.0 VIN 58.1 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk2 ('close onto short tj=25', 58.1, 2, 2.2, 71.1): FAIL never off SOA 0.0 window 0.0 VIN 58.3 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk2 ('close onto short tj=25', 58.1, 2, 2.2, 78.6): FAIL never off SOA 0.0 window 0.0 VIN 58.3 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk2 ('close onto short tj=125', 54.8, 0.3, 2.2, 71.1): FAIL SOA,never off SOA 0.77 window 0.59 VIN 56.2 I 8.0 filtered 8.0 avalanche 0.0 mJ freewheel 0.0 A source -0.4 again 0.0 A
+bk2 ('close onto short tj=125', 54.8, 0.3, 2.2, 78.6): FAIL SOA,never off SOA 0.77 window 0.59 VIN 56.2 I 8.0 filtered 8.0 avalanche 0.0 mJ freewheel 0.0 A source -0.4 again 0.0 A
+bk2 ('close onto short tj=125', 54.8, 2, 2.2, 71.1): FAIL SOA,never off SOA 0.83 window 0.59 VIN 58.9 I 8.0 filtered 8.0 avalanche 0.0 mJ freewheel 0.0 A source -0.4 again 0.0 A
+bk2 ('close onto short tj=125', 54.8, 2, 2.2, 78.6): FAIL SOA,never off SOA 0.83 window 0.59 VIN 58.9 I 8.0 filtered 8.0 avalanche 0.0 mJ freewheel 0.0 A source -0.4 again 0.0 A
+bk2 ('close onto short tj=125', 58.1, 0.3, 2.2, 71.1): FAIL SOA,never off SOA 0.94 window 0.71 VIN 59.5 I 9.0 filtered 9.0 avalanche 0.0 mJ freewheel 0.0 A source -0.4 again 0.0 A
+bk2 ('close onto short tj=125', 58.1, 0.3, 2.2, 78.6): FAIL SOA,never off SOA 0.94 window 0.71 VIN 59.5 I 9.0 filtered 9.0 avalanche 0.0 mJ freewheel 0.0 A source -0.4 again 0.0 A
+bk2 ('close onto short tj=125', 58.1, 2, 2.2, 71.1): FAIL SOA,never off SOA 1.02 window 0.71 VIN 62.2 I 9.0 filtered 9.0 avalanche 0.0 mJ freewheel 0.0 A source -0.4 again 0.0 A
+bk2 ('close onto short tj=125', 58.1, 2, 2.2, 78.6): FAIL SOA,never off SOA 1.02 window 0.71 VIN 62.2 I 9.0 filtered 9.0 avalanche 0.0 mJ freewheel 0.0 A source -0.4 again 0.0 A
+bk2 ('short 2 us after a good close', 54.8, 0.3, 71.1): ok SOA 0.41 window 0.35 VIN 89.4 I 257.0 filtered 244.0 avalanche 0.0 mJ freewheel 233.0 A source -3.0 again 0.0 A
+bk2 ('short 2 us after a good close', 54.8, 0.3, 78.6): FAIL VIN SOA 0.44 window 0.35 VIN 94.2 I 257.0 filtered 244.0 avalanche 0.0 mJ freewheel 238.0 A source -3.0 again 0.0 A
+bk2 ('short 2 us after a good close', 54.8, 2, 71.1): FAIL SOA SOA 0.94 window 0.75 VIN 88.8 I 224.0 filtered 218.0 avalanche 0.0 mJ freewheel 178.0 A source -2.7 again 1.0 A
+bk2 ('short 2 us after a good close', 54.8, 2, 78.6): FAIL VIN SOA 0.59 window 0.42 VIN 94.0 I 224.0 filtered 218.0 avalanche 0.0 mJ freewheel 187.0 A source -2.8 again 0.0 A
+bk2 ('short 2 us after a good close', 58.1, 0.3, 71.1): ok SOA 0.44 window 0.38 VIN 89.3 I 270.0 filtered 252.0 avalanche 0.0 mJ freewheel 242.0 A source -3.6 again 0.0 A
+bk2 ('short 2 us after a good close', 58.1, 0.3, 78.6): FAIL VIN SOA 0.47 window 0.37 VIN 94.2 I 270.0 filtered 252.0 avalanche 0.0 mJ freewheel 248.0 A source -3.6 again 0.0 A
+bk2 ('short 2 us after a good close', 58.1, 2, 71.1): FAIL SOA SOA 1.02 window 0.83 VIN 88.6 I 230.0 filtered 222.0 avalanche 0.0 mJ freewheel 186.0 A source -2.9 again 1.0 A
+bk2 ('short 2 us after a good close', 58.1, 2, 78.6): FAIL VIN SOA 0.62 window 0.44 VIN 93.8 I 230.0 filtered 222.0 avalanche 0.0 mJ freewheel 195.0 A source -2.9 again 0.0 A
+bk2 ('short 20 us after a good close', 54.8, 0.3, 71.1): ok SOA 0.43 window 0.35 VIN 89.8 I 258.0 filtered 246.0 avalanche 0.0 mJ freewheel 233.0 A source -2.6 again 0.0 A
+bk2 ('short 20 us after a good close', 54.8, 0.3, 78.6): FAIL VIN SOA 0.45 window 0.36 VIN 94.6 I 258.0 filtered 246.0 avalanche 0.0 mJ freewheel 238.0 A source -2.6 again 0.0 A
+bk2 ('short 20 us after a good close', 54.8, 2, 71.1): FAIL SOA SOA 0.93 window 0.72 VIN 88.5 I 229.0 filtered 220.0 avalanche 0.0 mJ freewheel 185.0 A source -3.0 again 1.0 A
+bk2 ('short 20 us after a good close', 54.8, 2, 78.6): FAIL VIN SOA 0.58 window 0.41 VIN 93.7 I 229.0 filtered 220.0 avalanche 0.0 mJ freewheel 194.0 A source -3.0 again 0.0 A
+bk2 ('short 20 us after a good close', 58.1, 0.3, 71.1): ok SOA 0.45 window 0.4 VIN 89.5 I 272.0 filtered 254.0 avalanche 0.0 mJ freewheel 243.0 A source -3.4 again 0.0 A
+bk2 ('short 20 us after a good close', 58.1, 0.3, 78.6): FAIL VIN SOA 0.47 window 0.37 VIN 94.4 I 272.0 filtered 254.0 avalanche 0.0 mJ freewheel 249.0 A source -3.4 again 0.0 A
+bk2 ('short 20 us after a good close', 58.1, 2, 71.1): FAIL SOA SOA 1.06 window 0.88 VIN 88.7 I 230.0 filtered 220.0 avalanche 0.0 mJ freewheel 182.0 A source -3.4 again 1.0 A
+bk2 ('short 20 us after a good close', 58.1, 2, 78.6): FAIL VIN SOA 0.65 window 0.47 VIN 93.9 I 230.0 filtered 220.0 avalanche 0.0 mJ freewheel 192.0 A source -3.4 again 0.0 A
+bk2 ('short 200 us after a good close', 54.8, 0.3, 71.1): ok SOA 0.43 window 0.34 VIN 90.0 I 251.0 filtered 242.0 avalanche 0.0 mJ freewheel 227.0 A source -2.6 again 0.0 A
+bk2 ('short 200 us after a good close', 54.8, 0.3, 78.6): FAIL VIN SOA 0.43 window 0.24 VIN 94.9 I 251.0 filtered 242.0 avalanche 0.0 mJ freewheel 232.0 A source -2.6 again 0.0 A
+bk2 ('short 200 us after a good close', 54.8, 2, 71.1): FAIL SOA SOA 0.94 window 0.73 VIN 88.7 I 225.0 filtered 219.0 avalanche 0.0 mJ freewheel 179.0 A source -2.7 again 1.0 A
+bk2 ('short 200 us after a good close', 54.8, 2, 78.6): FAIL VIN SOA 0.58 window 0.41 VIN 93.9 I 225.0 filtered 219.0 avalanche 0.0 mJ freewheel 188.0 A source -2.9 again 0.0 A
+bk2 ('short 200 us after a good close', 58.1, 0.3, 71.1): ok SOA 0.47 window 0.35 VIN 89.9 I 265.0 filtered 251.0 avalanche 0.0 mJ freewheel 237.0 A source -2.8 again 0.0 A
+bk2 ('short 200 us after a good close', 58.1, 0.3, 78.6): FAIL VIN SOA 0.46 window 0.27 VIN 94.8 I 265.0 filtered 251.0 avalanche 0.0 mJ freewheel 243.0 A source -2.8 again 0.0 A
+bk2 ('short 200 us after a good close', 58.1, 2, 71.1): FAIL SOA SOA 1.02 window 0.83 VIN 88.6 I 231.0 filtered 222.0 avalanche 0.0 mJ freewheel 187.0 A source -3.1 again 1.0 A
+bk2 ('short 200 us after a good close', 58.1, 2, 78.6): FAIL VIN SOA 0.62 window 0.44 VIN 93.8 I 231.0 filtered 222.0 avalanche 0.0 mJ freewheel 195.0 A source -3.1 again 0.0 A
+bk2 ('limb short', 28, 100, 0.3, 71.1): ok SOA 0.46 window 0.39 VIN 88.3 I 276.0 filtered 251.0 avalanche 0.0 mJ freewheel 266.0 A source -3.9 again 2.0 A
+bk2 ('limb short', 28, 100, 0.3, 78.6): FAIL VIN SOA 0.47 window 0.38 VIN 93.3 I 276.0 filtered 251.0 avalanche 0.0 mJ freewheel 268.0 A source -3.9 again 1.0 A
+bk2 ('limb short', 28, 100, 2, 71.1): FAIL SOA SOA 1.03 window 0.88 VIN 89.1 I 203.0 filtered 201.0 avalanche 0.0 mJ freewheel 176.0 A source -2.7 again 1.0 A
+bk2 ('limb short', 28, 100, 2, 78.6): FAIL VIN SOA 0.63 window 0.46 VIN 94.3 I 203.0 filtered 201.0 avalanche 0.0 mJ freewheel 186.0 A source -2.8 again 0.0 A
+bk2 ('limb short', 28, 500, 0.3, 71.1): ok SOA 0.4 window 0.34 VIN 88.7 I 248.0 filtered 231.0 avalanche 0.0 mJ freewheel 209.0 A source -3.6 again 0.0 A
+bk2 ('limb short', 28, 500, 0.3, 78.6): FAIL VIN SOA 0.42 window 0.34 VIN 93.8 I 248.0 filtered 231.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk2 ('limb short', 28, 500, 2, 71.1): FAIL SOA SOA 1.04 window 0.87 VIN 88.8 I 223.0 filtered 216.0 avalanche 0.0 mJ freewheel 202.0 A source -2.9 again 1.0 A
+bk2 ('limb short', 28, 500, 2, 78.6): FAIL VIN SOA 0.64 window 0.46 VIN 94.1 I 223.0 filtered 216.0 avalanche 0.0 mJ freewheel 201.0 A source -2.9 again 0.0 A
+bk2 ('limb short', 28, 1000, 0.3, 71.1): ok SOA 0.37 window 0.3 VIN 88.1 I 232.0 filtered 218.0 avalanche 0.0 mJ freewheel 165.0 A source -3.5 again 0.0 A
+bk2 ('limb short', 28, 1000, 0.3, 78.6): FAIL VIN SOA 0.39 window 0.34 VIN 93.1 I 232.0 filtered 218.0 avalanche 0.0 mJ freewheel 161.0 A source -3.5 again 0.0 A
+bk2 ('limb short', 28, 1000, 2, 71.1): FAIL SOA SOA 0.96 window 0.79 VIN 89.0 I 206.0 filtered 202.0 avalanche 0.0 mJ freewheel 185.0 A source -2.9 again 1.0 A
+bk2 ('limb short', 28, 1000, 2, 78.6): FAIL VIN SOA 0.58 window 0.41 VIN 94.2 I 206.0 filtered 202.0 avalanche 0.0 mJ freewheel 181.0 A source -2.9 again 0.0 A
+bk2 ('limb short', 64, 100, 0.3, 71.1): ok SOA 0.46 window 0.37 VIN 88.2 I 262.0 filtered 240.0 avalanche 0.0 mJ freewheel 264.0 A source -3.7 again 2.0 A
+bk2 ('limb short', 64, 100, 0.3, 78.6): FAIL VIN SOA 0.45 window 0.37 VIN 93.3 I 262.0 filtered 240.0 avalanche 0.0 mJ freewheel 264.0 A source -3.7 again 1.0 A
+bk2 ('limb short', 64, 100, 2, 71.1): FAIL SOA SOA 1.07 window 0.89 VIN 88.7 I 227.0 filtered 220.0 avalanche 0.0 mJ freewheel 199.0 A source -2.8 again 1.0 A
+bk2 ('limb short', 64, 100, 2, 78.6): FAIL VIN SOA 0.66 window 0.47 VIN 93.9 I 227.0 filtered 220.0 avalanche 0.0 mJ freewheel 212.0 A source -2.9 again 0.0 A
+bk2 ('limb short', 64, 500, 0.3, 71.1): ok SOA 0.39 window 0.34 VIN 88.7 I 246.0 filtered 230.0 avalanche 0.0 mJ freewheel 221.0 A source -3.6 again 0.0 A
+bk2 ('limb short', 64, 500, 0.3, 78.6): FAIL VIN SOA 0.42 window 0.34 VIN 93.6 I 246.0 filtered 230.0 avalanche 0.0 mJ freewheel 220.0 A source -3.6 again 0.0 A
+bk2 ('limb short', 64, 500, 2, 71.1): FAIL SOA SOA 1.04 window 0.88 VIN 88.9 I 210.0 filtered 207.0 avalanche 0.0 mJ freewheel 210.0 A source -2.7 again 1.0 A
+bk2 ('limb short', 64, 500, 2, 78.6): FAIL VIN SOA 0.64 window 0.46 VIN 94.1 I 210.0 filtered 207.0 avalanche 0.0 mJ freewheel 207.0 A source -2.9 again 0.0 A
+bk2 ('limb short', 64, 1000, 0.3, 71.1): ok SOA 0.37 window 0.35 VIN 88.0 I 233.0 filtered 218.0 avalanche 0.0 mJ freewheel 174.0 A source -3.5 again 0.0 A
+bk2 ('limb short', 64, 1000, 0.3, 78.6): FAIL VIN SOA 0.39 window 0.31 VIN 93.0 I 233.0 filtered 218.0 avalanche 0.0 mJ freewheel 170.0 A source -3.5 again 0.0 A
+bk2 ('limb short', 64, 1000, 2, 71.1): FAIL SOA SOA 0.99 window 0.83 VIN 89.0 I 211.0 filtered 208.0 avalanche 0.0 mJ freewheel 200.0 A source -2.6 again 1.0 A
+bk2 ('limb short', 64, 1000, 2, 78.6): FAIL VIN SOA 0.6 window 0.43 VIN 94.2 I 211.0 filtered 208.0 avalanche 0.0 mJ freewheel 196.0 A source -2.8 again 0.0 A
+bk2 ('ripple', 10, 0, 0.3, 'vishay'): FAIL never off SOA 0.0 window 0.0 VIN 55.7 I 132.0 filtered 132.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 10, 0, 0.3, 'bourns'): FAIL never off SOA 0.0 window 0.0 VIN 56.4 I 134.0 filtered 134.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 10, 0, 2, 'vishay'): FAIL never off SOA 0.0 window 0.0 VIN 65.3 I 140.0 filtered 139.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 10, 0, 2, 'bourns'): FAIL never off SOA 0.0 window 0.0 VIN 65.2 I 139.0 filtered 138.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 10, 1, 0.3, 'vishay'): FAIL never off SOA 0.0 window 0.0 VIN 56.4 I 104.0 filtered 104.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 10, 1, 0.3, 'bourns'): FAIL never off SOA 0.0 window 0.0 VIN 56.9 I 105.0 filtered 105.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 10, 1, 2, 'vishay'): FAIL never off SOA 0.0 window 0.0 VIN 65.0 I 112.0 filtered 111.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 10, 1, 2, 'bourns'): FAIL never off SOA 0.0 window 0.0 VIN 65.5 I 111.0 filtered 111.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 20, 0, 0.3, 'vishay'): FAIL never off SOA 0.0 window 0.0 VIN 55.6 I 132.0 filtered 132.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 20, 0, 0.3, 'bourns'): FAIL never off SOA 0.0 window 0.0 VIN 56.7 I 134.0 filtered 134.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 20, 0, 2, 'vishay'): FAIL never off SOA 0.0 window 0.0 VIN 64.2 I 137.0 filtered 137.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 20, 0, 2, 'bourns'): FAIL never off SOA 0.0 window 0.0 VIN 65.7 I 138.0 filtered 138.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 20, 1, 0.3, 'vishay'): FAIL never off SOA 0.0 window 0.0 VIN 56.4 I 104.0 filtered 103.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 20, 1, 0.3, 'bourns'): FAIL never off SOA 0.0 window 0.0 VIN 56.8 I 105.0 filtered 105.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 20, 1, 2, 'vishay'): FAIL never off SOA 0.0 window 0.0 VIN 66.6 I 106.0 filtered 106.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 20, 1, 2, 'bourns'): FAIL never off SOA 0.0 window 0.0 VIN 66.1 I 108.0 filtered 108.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 40, 0, 0.3, 'vishay'): FAIL never off SOA 0.0 window 0.0 VIN 56.5 I 132.0 filtered 132.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 40, 0, 0.3, 'bourns'): FAIL never off SOA 0.0 window 0.0 VIN 57.0 I 135.0 filtered 134.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 40, 0, 2, 'vishay'): FAIL never off SOA 0.0 window 0.0 VIN 60.6 I 116.0 filtered 116.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 40, 0, 2, 'bourns'): FAIL never off SOA 0.0 window 0.0 VIN 63.1 I 123.0 filtered 122.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 40, 1, 0.3, 'vishay'): FAIL never off SOA 0.0 window 0.0 VIN 56.7 I 102.0 filtered 102.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 40, 1, 0.3, 'bourns'): FAIL never off SOA 0.0 window 0.0 VIN 57.1 I 105.0 filtered 105.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 40, 1, 2, 'vishay'): FAIL never off SOA 0.0 window 0.0 VIN 63.0 I 88.0 filtered 87.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk2 ('ripple', 40, 1, 2, 'bourns'): FAIL never off SOA 0.0 window 0.0 VIN 64.6 I 92.0 filtered 91.0 avalanche 0.0 mJ freewheel 0.0 A source 0.0 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 0.3, 30, 0): ok SOA 0.42 window 0.37 VIN 85.5 I 257.0 filtered 238.0 avalanche 0.0 mJ freewheel 245.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 0.3, 30, 1): ok SOA 0.47 window 0.39 VIN 87.6 I 283.0 filtered 251.0 avalanche 0.0 mJ freewheel 267.0 A source -4.0 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 0.3, 42, 0): ok SOA 0.41 window 0.36 VIN 84.9 I 254.0 filtered 235.0 avalanche 0.0 mJ freewheel 243.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 0.3, 42, 1): ok SOA 0.46 window 0.39 VIN 87.0 I 280.0 filtered 250.0 avalanche 0.0 mJ freewheel 265.0 A source -4.0 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 0.3, 84, 0): ok SOA 0.38 window 0.33 VIN 83.0 I 243.0 filtered 229.0 avalanche 0.0 mJ freewheel 233.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 0.3, 84, 1): ok SOA 0.43 window 0.37 VIN 85.4 I 268.0 filtered 244.0 avalanche 0.0 mJ freewheel 255.0 A source -3.9 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 0.6, 30, 0): ok SOA 0.39 window 0.32 VIN 87.6 I 239.0 filtered 225.0 avalanche 0.0 mJ freewheel 228.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 0.6, 30, 1): ok SOA 0.47 window 0.4 VIN 89.2 I 280.0 filtered 252.0 avalanche 0.0 mJ freewheel 265.0 A source -4.0 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 0.6, 42, 0): ok SOA 0.39 window 0.32 VIN 87.2 I 237.0 filtered 224.0 avalanche 0.0 mJ freewheel 226.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 0.6, 42, 1): ok SOA 0.47 window 0.39 VIN 88.8 I 277.0 filtered 250.0 avalanche 0.0 mJ freewheel 262.0 A source -4.0 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 0.6, 84, 0): ok SOA 0.37 window 0.31 VIN 85.9 I 230.0 filtered 220.0 avalanche 0.0 mJ freewheel 221.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 0.6, 84, 1): ok SOA 0.44 window 0.37 VIN 87.5 I 263.0 filtered 244.0 avalanche 0.0 mJ freewheel 250.0 A source -3.9 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 1, 30, 0): ok SOA 0.38 window 0.31 VIN 88.2 I 226.0 filtered 217.0 avalanche 0.0 mJ freewheel 218.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 1, 30, 1): ok SOA 0.44 window 0.36 VIN 89.5 I 257.0 filtered 239.0 avalanche 0.0 mJ freewheel 245.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 1, 42, 0): ok SOA 0.37 window 0.3 VIN 87.9 I 225.0 filtered 216.0 avalanche 0.0 mJ freewheel 217.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 1, 42, 1): ok SOA 0.43 window 0.36 VIN 89.2 I 254.0 filtered 238.0 avalanche 0.0 mJ freewheel 242.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 1, 84, 0): ok SOA 0.36 window 0.3 VIN 87.0 I 220.0 filtered 214.0 avalanche 0.0 mJ freewheel 212.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 1, 84, 1): ok SOA 0.41 window 0.34 VIN 88.7 I 242.0 filtered 231.0 avalanche 0.0 mJ freewheel 230.0 A source -2.6 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 2, 30, 0): ok SOA 0.36 window 0.28 VIN 88.4 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 2, 30, 1): ok SOA 0.38 window 0.27 VIN 89.8 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 213.0 A source -2.6 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 2, 42, 0): ok SOA 0.35 window 0.28 VIN 88.2 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 206.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 2, 42, 1): ok SOA 0.37 window 0.27 VIN 89.8 I 220.0 filtered 216.0 avalanche 0.0 mJ freewheel 210.0 A source -2.5 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 2, 84, 0): ok SOA 0.35 window 0.27 VIN 87.7 I 210.0 filtered 206.0 avalanche 0.0 mJ freewheel 203.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, no D72, vishay 0.35', 2, 84, 1): ok SOA 0.34 window 0.26 VIN 88.9 I 207.0 filtered 203.0 avalanche 0.0 mJ freewheel 196.0 A source -2.5 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 0.3, 30, 0): ok SOA 0.53 window 0.43 VIN 88.6 I 315.0 filtered 289.0 avalanche 0.0 mJ freewheel 281.0 A source -4.1 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 0.3, 30, 1): FAIL VIN SOA 0.56 window 0.46 VIN 91.5 I 319.0 filtered 279.0 avalanche 0.0 mJ freewheel 284.0 A source -4.0 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 0.3, 42, 0): ok SOA 0.51 window 0.42 VIN 87.7 I 308.0 filtered 285.0 avalanche 0.0 mJ freewheel 276.0 A source -4.1 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 0.3, 42, 1): FAIL VIN SOA 0.56 window 0.46 VIN 90.7 I 323.0 filtered 284.0 avalanche 0.0 mJ freewheel 287.0 A source -4.0 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 0.3, 84, 0): ok SOA 0.46 window 0.37 VIN 84.9 I 286.0 filtered 269.0 avalanche 0.0 mJ freewheel 260.0 A source -4.0 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 0.3, 84, 1): ok SOA 0.54 window 0.45 VIN 88.5 I 318.0 filtered 289.0 avalanche 0.0 mJ freewheel 286.0 A source -3.9 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 0.6, 30, 0): ok SOA 0.46 window 0.36 VIN 89.7 I 270.0 filtered 255.0 avalanche 0.0 mJ freewheel 248.0 A source -3.9 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 0.6, 30, 1): FAIL VIN SOA 0.49 window 0.39 VIN 92.2 I 279.0 filtered 253.0 avalanche 0.0 mJ freewheel 254.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 0.6, 42, 0): ok SOA 0.45 window 0.35 VIN 89.2 I 266.0 filtered 252.0 avalanche 0.0 mJ freewheel 244.0 A source -3.9 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 0.6, 42, 1): FAIL VIN SOA 0.5 window 0.4 VIN 91.7 I 284.0 filtered 258.0 avalanche 0.0 mJ freewheel 258.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 0.6, 84, 0): ok SOA 0.42 window 0.34 VIN 87.5 I 255.0 filtered 244.0 avalanche 0.0 mJ freewheel 234.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 0.6, 84, 1): FAIL VIN SOA 0.5 window 0.4 VIN 90.8 I 290.0 filtered 270.0 avalanche 0.0 mJ freewheel 259.0 A source -2.9 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 1, 30, 0): ok SOA 0.42 window 0.33 VIN 89.7 I 246.0 filtered 236.0 avalanche 0.0 mJ freewheel 228.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 1, 30, 1): FAIL VIN SOA 0.47 window 0.37 VIN 92.2 I 269.0 filtered 252.0 avalanche 0.0 mJ freewheel 245.0 A source -3.3 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 1, 42, 0): ok SOA 0.41 window 0.32 VIN 89.3 I 244.0 filtered 234.0 avalanche 0.0 mJ freewheel 226.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 1, 42, 1): FAIL VIN SOA 0.47 window 0.38 VIN 91.9 I 269.0 filtered 253.0 avalanche 0.0 mJ freewheel 245.0 A source -3.3 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 1, 84, 0): ok SOA 0.39 window 0.31 VIN 88.2 I 236.0 filtered 229.0 avalanche 0.0 mJ freewheel 219.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 1, 84, 1): FAIL VIN SOA 0.45 window 0.31 VIN 91.3 I 260.0 filtered 250.0 avalanche 0.0 mJ freewheel 234.0 A source -3.1 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 2, 30, 0): ok SOA 0.38 window 0.3 VIN 89.2 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 210.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 2, 30, 1): FAIL VIN SOA 0.4 window 0.3 VIN 91.9 I 238.0 filtered 233.0 avalanche 0.0 mJ freewheel 215.0 A source -3.4 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 2, 42, 0): ok SOA 0.37 window 0.29 VIN 89.0 I 223.0 filtered 218.0 avalanche 0.0 mJ freewheel 208.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 2, 42, 1): FAIL VIN SOA 0.39 window 0.29 VIN 91.6 I 234.0 filtered 229.0 avalanche 0.0 mJ freewheel 211.0 A source -3.4 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 2, 84, 0): ok SOA 0.36 window 0.28 VIN 88.4 I 219.0 filtered 215.0 avalanche 0.0 mJ freewheel 204.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, no D72, bourns 0.6', 2, 84, 1): FAIL VIN SOA 0.37 window 0.28 VIN 90.1 I 219.0 filtered 215.0 avalanche 0.0 mJ freewheel 198.0 A source -3.2 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 0.3, 30, 0): ok SOA 0.4 window 0.37 VIN 82.8 I 257.0 filtered 237.0 avalanche 0.0 mJ freewheel 245.0 A source -3.8 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 0.3, 30, 1): ok SOA 0.45 window 0.39 VIN 84.5 I 283.0 filtered 251.0 avalanche 0.0 mJ freewheel 267.0 A source -4.0 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 0.3, 42, 0): ok SOA 0.4 window 0.36 VIN 82.3 I 254.0 filtered 235.0 avalanche 0.0 mJ freewheel 243.0 A source -3.8 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 0.3, 42, 1): ok SOA 0.44 window 0.4 VIN 84.0 I 280.0 filtered 250.0 avalanche 0.0 mJ freewheel 265.0 A source -4.0 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 0.3, 84, 0): ok SOA 0.37 window 0.33 VIN 80.7 I 243.0 filtered 229.0 avalanche 0.0 mJ freewheel 233.0 A source -3.8 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 0.3, 84, 1): ok SOA 0.42 window 0.37 VIN 82.7 I 268.0 filtered 244.0 avalanche 0.0 mJ freewheel 255.0 A source -3.9 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 0.6, 30, 0): ok SOA 0.38 window 0.32 VIN 84.4 I 239.0 filtered 225.0 avalanche 0.0 mJ freewheel 228.0 A source -3.7 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 0.6, 30, 1): ok SOA 0.45 window 0.39 VIN 85.6 I 280.0 filtered 252.0 avalanche 0.0 mJ freewheel 265.0 A source -4.0 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 0.6, 42, 0): ok SOA 0.38 window 0.33 VIN 84.0 I 237.0 filtered 224.0 avalanche 0.0 mJ freewheel 227.0 A source -3.7 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 0.6, 42, 1): ok SOA 0.45 window 0.4 VIN 85.3 I 277.0 filtered 250.0 avalanche 0.0 mJ freewheel 262.0 A source -4.0 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 0.6, 84, 0): ok SOA 0.36 window 0.31 VIN 82.9 I 230.0 filtered 220.0 avalanche 0.0 mJ freewheel 221.0 A source -3.7 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 0.6, 84, 1): ok SOA 0.42 window 0.37 VIN 84.2 I 263.0 filtered 244.0 avalanche 0.0 mJ freewheel 250.0 A source -3.9 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 1, 30, 0): ok SOA 0.36 window 0.31 VIN 84.7 I 226.0 filtered 217.0 avalanche 0.0 mJ freewheel 218.0 A source -3.7 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 1, 30, 1): ok SOA 0.42 window 0.36 VIN 85.8 I 257.0 filtered 239.0 avalanche 0.0 mJ freewheel 245.0 A source -3.8 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 1, 42, 0): ok SOA 0.36 window 0.31 VIN 84.5 I 225.0 filtered 216.0 avalanche 0.0 mJ freewheel 217.0 A source -3.7 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 1, 42, 1): ok SOA 0.41 window 0.37 VIN 85.5 I 254.0 filtered 238.0 avalanche 0.0 mJ freewheel 243.0 A source -3.7 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 1, 84, 0): ok SOA 0.35 window 0.3 VIN 83.8 I 220.0 filtered 214.0 avalanche 0.0 mJ freewheel 212.0 A source -3.7 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 1, 84, 1): ok SOA 0.39 window 0.35 VIN 85.2 I 242.0 filtered 231.0 avalanche 0.0 mJ freewheel 230.0 A source -2.6 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 2, 30, 0): ok SOA 0.34 window 0.29 VIN 84.8 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 2, 30, 1): ok SOA 0.36 window 0.27 VIN 86.0 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 214.0 A source -2.6 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 2, 42, 0): ok SOA 0.34 window 0.29 VIN 84.7 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 206.0 A source -3.6 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 2, 42, 1): ok SOA 0.36 window 0.27 VIN 86.0 I 220.0 filtered 216.0 avalanche 0.0 mJ freewheel 210.0 A source -2.5 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 2, 84, 0): ok SOA 0.33 window 0.27 VIN 84.3 I 210.0 filtered 206.0 avalanche 0.0 mJ freewheel 203.0 A source -3.6 again 0.0 A
+bk3 ('10 clamps, no D72, vishay 0.35', 2, 84, 1): ok SOA 0.33 window 0.26 VIN 85.3 I 207.0 filtered 203.0 avalanche 0.0 mJ freewheel 196.0 A source -2.5 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 0.3, 30, 0): ok SOA 0.51 window 0.43 VIN 85.4 I 315.0 filtered 289.0 avalanche 0.0 mJ freewheel 281.0 A source -4.1 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 0.3, 30, 1): ok SOA 0.53 window 0.46 VIN 87.7 I 319.0 filtered 279.0 avalanche 0.0 mJ freewheel 284.0 A source -4.0 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 0.3, 42, 0): ok SOA 0.49 window 0.42 VIN 84.6 I 308.0 filtered 285.0 avalanche 0.0 mJ freewheel 276.0 A source -4.1 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 0.3, 42, 1): ok SOA 0.53 window 0.46 VIN 87.0 I 323.0 filtered 284.0 avalanche 0.0 mJ freewheel 287.0 A source -4.0 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 0.3, 84, 0): ok SOA 0.45 window 0.38 VIN 82.3 I 286.0 filtered 269.0 avalanche 0.0 mJ freewheel 260.0 A source -4.0 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 0.3, 84, 1): ok SOA 0.52 window 0.45 VIN 85.2 I 318.0 filtered 289.0 avalanche 0.0 mJ freewheel 286.0 A source -3.9 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 0.6, 30, 0): ok SOA 0.44 window 0.36 VIN 86.1 I 270.0 filtered 255.0 avalanche 0.0 mJ freewheel 248.0 A source -3.9 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 0.6, 30, 1): ok SOA 0.47 window 0.38 VIN 88.1 I 279.0 filtered 253.0 avalanche 0.0 mJ freewheel 254.0 A source -3.7 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 0.6, 42, 0): ok SOA 0.43 window 0.35 VIN 85.7 I 266.0 filtered 252.0 avalanche 0.0 mJ freewheel 244.0 A source -3.9 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 0.6, 42, 1): ok SOA 0.47 window 0.41 VIN 87.7 I 284.0 filtered 258.0 avalanche 0.0 mJ freewheel 258.0 A source -3.8 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 0.6, 84, 0): ok SOA 0.41 window 0.34 VIN 84.3 I 255.0 filtered 244.0 avalanche 0.0 mJ freewheel 234.0 A source -3.8 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 0.6, 84, 1): ok SOA 0.48 window 0.4 VIN 87.0 I 290.0 filtered 270.0 avalanche 0.0 mJ freewheel 260.0 A source -2.9 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 1, 30, 0): ok SOA 0.4 window 0.33 VIN 86.0 I 246.0 filtered 236.0 avalanche 0.0 mJ freewheel 228.0 A source -3.8 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 1, 30, 1): ok SOA 0.45 window 0.38 VIN 88.0 I 269.0 filtered 252.0 avalanche 0.0 mJ freewheel 245.0 A source -3.3 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 1, 42, 0): ok SOA 0.39 window 0.32 VIN 85.7 I 244.0 filtered 234.0 avalanche 0.0 mJ freewheel 226.0 A source -3.8 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 1, 42, 1): ok SOA 0.45 window 0.38 VIN 87.7 I 269.0 filtered 253.0 avalanche 0.0 mJ freewheel 245.0 A source -3.3 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 1, 84, 0): ok SOA 0.38 window 0.31 VIN 84.8 I 236.0 filtered 229.0 avalanche 0.0 mJ freewheel 219.0 A source -3.8 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 1, 84, 1): ok SOA 0.43 window 0.31 VIN 87.3 I 260.0 filtered 250.0 avalanche 0.0 mJ freewheel 234.0 A source -3.1 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 2, 30, 0): ok SOA 0.36 window 0.29 VIN 85.5 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 210.0 A source -3.7 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 2, 30, 1): ok SOA 0.38 window 0.3 VIN 87.7 I 238.0 filtered 233.0 avalanche 0.0 mJ freewheel 215.0 A source -3.4 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 2, 42, 0): ok SOA 0.36 window 0.29 VIN 85.4 I 223.0 filtered 218.0 avalanche 0.0 mJ freewheel 208.0 A source -3.7 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 2, 42, 1): ok SOA 0.38 window 0.29 VIN 87.4 I 234.0 filtered 229.0 avalanche 0.0 mJ freewheel 211.0 A source -3.4 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 2, 84, 0): ok SOA 0.35 window 0.28 VIN 84.8 I 219.0 filtered 215.0 avalanche 0.0 mJ freewheel 204.0 A source -3.7 again 0.0 A
+bk3 ('10 clamps, no D72, bourns 0.6', 2, 84, 1): ok SOA 0.35 window 0.28 VIN 86.2 I 219.0 filtered 215.0 avalanche 0.0 mJ freewheel 198.0 A source -3.2 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'vishay', 0.3, 0, 25): ok SOA 0.11 window 0.1 VIN 87.4 I 258.0 filtered 238.0 avalanche 0.0 mJ freewheel 248.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'vishay', 0.3, 0, 95): ok SOA 0.21 window 0.19 VIN 84.7 I 258.0 filtered 239.0 avalanche 0.0 mJ freewheel 245.0 A source -3.3 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'vishay', 0.3, 1, 25): ok SOA 0.13 window 0.11 VIN 89.3 I 283.0 filtered 252.0 avalanche 0.0 mJ freewheel 271.0 A source -4.0 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'vishay', 0.3, 1, 95): ok SOA 0.23 window 0.2 VIN 86.9 I 283.0 filtered 253.0 avalanche 0.0 mJ freewheel 266.0 A source -3.5 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'vishay', 2, 0, 25): ok SOA 0.1 window 0.08 VIN 88.8 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 209.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'vishay', 2, 0, 95): ok SOA 0.18 window 0.14 VIN 88.3 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 207.0 A source -3.1 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'vishay', 2, 1, 25): FAIL VIN SOA 0.1 window 0.07 VIN 90.1 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 215.0 A source -2.6 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'vishay', 2, 1, 95): FAIL VIN SOA 0.19 window 0.14 VIN 90.5 I 224.0 filtered 220.0 avalanche 0.0 mJ freewheel 213.0 A source -2.3 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'bourns', 0.3, 0, 25): ok SOA 0.13 window 0.11 VIN 89.3 I 287.0 filtered 262.0 avalanche 0.0 mJ freewheel 265.0 A source -3.9 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'bourns', 0.3, 0, 95): ok SOA 0.24 window 0.2 VIN 86.6 I 288.0 filtered 263.0 avalanche 0.0 mJ freewheel 259.0 A source -3.4 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'bourns', 0.3, 1, 25): FAIL VIN SOA 0.12 window 0.1 VIN 92.8 I 265.0 filtered 238.0 avalanche 0.0 mJ freewheel 244.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'bourns', 0.3, 1, 95): FAIL VIN SOA 0.23 window 0.19 VIN 90.4 I 266.0 filtered 240.0 avalanche 0.0 mJ freewheel 242.0 A source -3.1 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'bourns', 2, 0, 25): ok SOA 0.1 window 0.07 VIN 89.3 I 219.0 filtered 213.0 avalanche 0.0 mJ freewheel 207.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'bourns', 2, 0, 95): ok SOA 0.18 window 0.14 VIN 88.8 I 219.0 filtered 214.0 avalanche 0.0 mJ freewheel 205.0 A source -3.1 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'bourns', 2, 1, 25): FAIL VIN SOA 0.11 window 0.08 VIN 91.0 I 234.0 filtered 226.0 avalanche 0.0 mJ freewheel 217.0 A source -3.4 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 2.2 V', 'bourns', 2, 1, 95): FAIL VIN SOA 0.2 window 0.15 VIN 91.2 I 235.0 filtered 227.0 avalanche 0.0 mJ freewheel 212.0 A source -3.4 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'vishay', 0.3, 0, 25): ok SOA 0.12 window 0.1 VIN 89.7 I 257.0 filtered 236.0 avalanche 0.0 mJ freewheel 248.0 A source -5.2 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'vishay', 0.3, 0, 95): ok SOA 0.22 window 0.18 VIN 88.8 I 257.0 filtered 236.0 avalanche 0.0 mJ freewheel 248.0 A source -4.7 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'vishay', 0.3, 1, 25): FAIL VIN SOA 0.13 window 0.1 VIN 90.4 I 282.0 filtered 249.0 avalanche 0.0 mJ freewheel 271.0 A source -5.4 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'vishay', 0.3, 1, 95): FAIL VIN SOA 0.24 window 0.2 VIN 90.2 I 283.0 filtered 250.0 avalanche 0.0 mJ freewheel 271.0 A source -4.9 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'vishay', 2, 0, 25): ok SOA 0.1 window 0.07 VIN 89.2 I 213.0 filtered 208.0 avalanche 0.0 mJ freewheel 209.0 A source -5.1 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'vishay', 2, 0, 95): ok SOA 0.18 window 0.14 VIN 89.0 I 214.0 filtered 208.0 avalanche 0.0 mJ freewheel 209.0 A source -4.5 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'vishay', 2, 1, 25): ok SOA 0.1 window 0.07 VIN 89.2 I 224.0 filtered 218.0 avalanche 0.0 mJ freewheel 217.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'vishay', 2, 1, 95): ok SOA 0.19 window 0.13 VIN 89.4 I 224.0 filtered 218.0 avalanche 0.0 mJ freewheel 216.0 A source -3.3 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'bourns', 0.3, 0, 25): FAIL VIN SOA 0.13 window 0.1 VIN 91.9 I 285.0 filtered 259.0 avalanche 0.0 mJ freewheel 269.0 A source -5.4 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'bourns', 0.3, 0, 95): FAIL VIN SOA 0.25 window 0.19 VIN 90.9 I 286.0 filtered 260.0 avalanche 0.0 mJ freewheel 267.0 A source -4.8 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'bourns', 0.3, 1, 25): FAIL VIN SOA 0.12 window 0.1 VIN 93.8 I 263.0 filtered 235.0 avalanche 0.0 mJ freewheel 247.0 A source -5.0 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'bourns', 0.3, 1, 95): FAIL VIN SOA 0.23 window 0.19 VIN 93.6 I 264.0 filtered 236.0 avalanche 0.0 mJ freewheel 246.0 A source -4.5 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'bourns', 2, 0, 25): ok SOA 0.1 window 0.07 VIN 89.5 I 217.0 filtered 212.0 avalanche 0.0 mJ freewheel 208.0 A source -5.1 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'bourns', 2, 0, 95): ok SOA 0.18 window 0.14 VIN 89.4 I 218.0 filtered 212.0 avalanche 0.0 mJ freewheel 207.0 A source -4.6 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'bourns', 2, 1, 25): FAIL VIN SOA 0.11 window 0.08 VIN 90.4 I 233.0 filtered 224.0 avalanche 0.0 mJ freewheel 220.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.0 V', 'bourns', 2, 1, 95): FAIL VIN SOA 0.2 window 0.15 VIN 90.6 I 234.0 filtered 225.0 avalanche 0.0 mJ freewheel 219.0 A source -3.4 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'vishay', 0.3, 0, 25): FAIL VIN SOA 0.12 window 0.09 VIN 90.7 I 256.0 filtered 234.0 avalanche 0.0 mJ freewheel 248.0 A source -6.7 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'vishay', 0.3, 0, 95): FAIL VIN SOA 0.22 window 0.18 VIN 90.3 I 256.0 filtered 235.0 avalanche 0.0 mJ freewheel 248.0 A source -6.1 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'vishay', 0.3, 1, 25): FAIL VIN SOA 0.13 window 0.1 VIN 90.5 I 281.0 filtered 247.0 avalanche 0.0 mJ freewheel 271.0 A source -6.8 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'vishay', 0.3, 1, 95): FAIL VIN SOA 0.24 window 0.19 VIN 90.5 I 282.0 filtered 247.0 avalanche 0.0 mJ freewheel 271.0 A source -6.2 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'vishay', 2, 0, 25): ok SOA 0.1 window 0.07 VIN 89.3 I 213.0 filtered 207.0 avalanche 0.0 mJ freewheel 209.0 A source -6.5 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'vishay', 2, 0, 95): ok SOA 0.18 window 0.14 VIN 89.2 I 213.0 filtered 207.0 avalanche 0.0 mJ freewheel 209.0 A source -5.9 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'vishay', 2, 1, 25): ok SOA 0.1 window 0.07 VIN 88.8 I 224.0 filtered 217.0 avalanche 0.0 mJ freewheel 218.0 A source -5.1 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'vishay', 2, 1, 95): ok SOA 0.19 window 0.13 VIN 88.9 I 224.0 filtered 217.0 avalanche 0.0 mJ freewheel 217.0 A source -4.5 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'bourns', 0.3, 0, 25): FAIL VIN SOA 0.14 window 0.1 VIN 92.9 I 283.0 filtered 256.0 avalanche 0.0 mJ freewheel 270.0 A source -6.8 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'bourns', 0.3, 0, 95): FAIL VIN SOA 0.25 window 0.19 VIN 92.4 I 284.0 filtered 257.0 avalanche 0.0 mJ freewheel 270.0 A source -6.2 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'bourns', 0.3, 1, 25): FAIL VIN SOA 0.12 window 0.09 VIN 93.9 I 261.0 filtered 232.0 avalanche 0.0 mJ freewheel 248.0 A source -6.4 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'bourns', 0.3, 1, 95): FAIL VIN SOA 0.23 window 0.18 VIN 93.9 I 263.0 filtered 234.0 avalanche 0.0 mJ freewheel 248.0 A source -5.9 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'bourns', 2, 0, 25): ok SOA 0.1 window 0.07 VIN 89.7 I 216.0 filtered 211.0 avalanche 0.0 mJ freewheel 208.0 A source -6.6 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'bourns', 2, 0, 95): ok SOA 0.19 window 0.13 VIN 89.6 I 217.0 filtered 211.0 avalanche 0.0 mJ freewheel 208.0 A source -6.0 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'bourns', 2, 1, 25): FAIL VIN SOA 0.11 window 0.09 VIN 90.1 I 232.0 filtered 222.0 avalanche 0.0 mJ freewheel 221.0 A source -5.0 again 0.0 A
+bk3 ('8 clamps, no D72, both FETs at 3.8 V', 'bourns', 2, 1, 95): FAIL VIN SOA 0.2 window 0.15 VIN 90.2 I 233.0 filtered 223.0 avalanche 0.0 mJ freewheel 220.0 A source -4.5 again 0.0 A
+bk3 ('8 clamps, limb short lead 0.3', 28, 100, 0): ok SOA 0.43 window 0.38 VIN 85.6 I 263.0 filtered 242.0 avalanche 0.0 mJ freewheel 258.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, limb short lead 0.3', 28, 100, 1): ok SOA 0.47 window 0.4 VIN 88.9 I 276.0 filtered 251.0 avalanche 0.0 mJ freewheel 270.0 A source -3.9 again 0.0 A
+bk3 ('8 clamps, limb short lead 0.3', 28, 500, 0): ok SOA 0.41 window 0.36 VIN 85.7 I 251.0 filtered 233.0 avalanche 0.0 mJ freewheel 222.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, limb short lead 0.3', 28, 500, 1): ok SOA 0.42 window 0.34 VIN 89.1 I 248.0 filtered 231.0 avalanche 0.0 mJ freewheel 218.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, limb short lead 0.3', 28, 1000, 0): ok SOA 0.37 window 0.31 VIN 85.2 I 232.0 filtered 218.0 avalanche 0.0 mJ freewheel 182.0 A source -3.5 again 0.0 A
+bk3 ('8 clamps, limb short lead 0.3', 28, 1000, 1): ok SOA 0.38 window 0.32 VIN 87.7 I 232.0 filtered 218.0 avalanche 0.0 mJ freewheel 180.0 A source -3.5 again 0.0 A
+bk3 ('8 clamps, limb short lead 0.3', 64, 100, 0): ok SOA 0.43 window 0.38 VIN 85.6 I 264.0 filtered 243.0 avalanche 0.0 mJ freewheel 265.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, limb short lead 0.3', 64, 100, 1): ok SOA 0.44 window 0.37 VIN 89.2 I 262.0 filtered 240.0 avalanche 0.0 mJ freewheel 263.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, limb short lead 0.3', 64, 500, 0): ok SOA 0.4 window 0.36 VIN 85.5 I 250.0 filtered 231.0 avalanche 0.0 mJ freewheel 223.0 A source -3.7 again 0.0 A
+bk3 ('8 clamps, limb short lead 0.3', 64, 500, 1): ok SOA 0.41 window 0.34 VIN 88.9 I 246.0 filtered 230.0 avalanche 0.0 mJ freewheel 220.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, limb short lead 0.3', 64, 1000, 0): ok SOA 0.37 window 0.32 VIN 85.2 I 232.0 filtered 218.0 avalanche 0.0 mJ freewheel 183.0 A source -3.5 again 0.0 A
+bk3 ('8 clamps, limb short lead 0.3', 64, 1000, 1): ok SOA 0.38 window 0.31 VIN 87.6 I 233.0 filtered 218.0 avalanche 0.0 mJ freewheel 181.0 A source -3.5 again 0.0 A
+bk3 ('8 clamps, limb short lead 2', 28, 100, 0): ok SOA 0.36 window 0.29 VIN 88.4 I 215.0 filtered 210.0 avalanche 0.0 mJ freewheel 209.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, limb short lead 2', 28, 100, 1): ok SOA 0.34 window 0.27 VIN 89.9 I 203.0 filtered 201.0 avalanche 0.0 mJ freewheel 199.0 A source -2.5 again 0.0 A
+bk3 ('8 clamps, limb short lead 2', 28, 500, 0): ok SOA 0.36 window 0.29 VIN 88.4 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 205.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, limb short lead 2', 28, 500, 1): ok SOA 0.38 window 0.31 VIN 89.6 I 223.0 filtered 216.0 avalanche 0.0 mJ freewheel 212.0 A source -2.9 again 0.0 A
+bk3 ('8 clamps, limb short lead 2', 28, 1000, 0): ok SOA 0.35 window 0.3 VIN 88.1 I 210.0 filtered 205.0 avalanche 0.0 mJ freewheel 189.0 A source -3.5 again 0.0 A
+bk3 ('8 clamps, limb short lead 2', 28, 1000, 1): ok SOA 0.35 window 0.28 VIN 89.2 I 206.0 filtered 202.0 avalanche 0.0 mJ freewheel 184.0 A source -2.9 again 0.0 A
+bk3 ('8 clamps, limb short lead 2', 64, 100, 0): ok SOA 0.36 window 0.29 VIN 88.5 I 216.0 filtered 211.0 avalanche 0.0 mJ freewheel 213.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, limb short lead 2', 64, 100, 1): ok SOA 0.39 window 0.32 VIN 89.7 I 227.0 filtered 220.0 avalanche 0.0 mJ freewheel 223.0 A source -2.8 again 0.0 A
+bk3 ('8 clamps, limb short lead 2', 64, 500, 0): ok SOA 0.36 window 0.29 VIN 88.4 I 215.0 filtered 210.0 avalanche 0.0 mJ freewheel 210.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, limb short lead 2', 64, 500, 1): ok SOA 0.36 window 0.3 VIN 89.7 I 210.0 filtered 207.0 avalanche 0.0 mJ freewheel 207.0 A source -2.6 again 0.0 A
+bk3 ('8 clamps, limb short lead 2', 64, 1000, 0): ok SOA 0.35 window 0.3 VIN 88.2 I 212.0 filtered 207.0 avalanche 0.0 mJ freewheel 197.0 A source -3.5 again 0.0 A
+bk3 ('8 clamps, limb short lead 2', 64, 1000, 1): ok SOA 0.36 window 0.29 VIN 89.4 I 211.0 filtered 208.0 avalanche 0.0 mJ freewheel 193.0 A source -2.5 again 0.0 A
+bk3 ('8 clamps, short after a good close', 2, 0.3, 0): ok SOA 0.42 window 0.36 VIN 85.5 I 257.0 filtered 237.0 avalanche 0.0 mJ freewheel 245.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, short after a good close', 2, 0.3, 1): ok SOA 0.46 window 0.38 VIN 89.7 I 270.0 filtered 252.0 avalanche 0.0 mJ freewheel 257.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, short after a good close', 2, 2, 0): ok SOA 0.36 window 0.29 VIN 88.4 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, short after a good close', 2, 2, 1): ok SOA 0.39 window 0.34 VIN 89.3 I 230.0 filtered 222.0 avalanche 0.0 mJ freewheel 221.0 A source -2.9 again 0.0 A
+bk3 ('8 clamps, short after a good close', 20, 0.3, 0): ok SOA 0.42 window 0.39 VIN 85.5 I 258.0 filtered 238.0 avalanche 0.0 mJ freewheel 245.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, short after a good close', 20, 0.3, 1): ok SOA 0.47 window 0.37 VIN 90.0 I 272.0 filtered 254.0 avalanche 0.0 mJ freewheel 258.0 A source -3.4 again 0.0 A
+bk3 ('8 clamps, short after a good close', 20, 2, 0): ok SOA 0.36 window 0.29 VIN 88.4 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, short after a good close', 20, 2, 1): ok SOA 0.39 window 0.3 VIN 89.6 I 230.0 filtered 220.0 avalanche 0.0 mJ freewheel 220.0 A source -3.4 again 0.0 A
+bk3 ('8 clamps, short after a good close', 200, 0.3, 0): ok SOA 0.42 window 0.22 VIN 85.5 I 257.0 filtered 237.0 avalanche 0.0 mJ freewheel 245.0 A source -3.8 again 0.0 A
+bk3 ('8 clamps, short after a good close', 200, 0.3, 1): FAIL VIN SOA 0.46 window 0.24 VIN 90.6 I 265.0 filtered 251.0 avalanche 0.0 mJ freewheel 252.0 A source -2.8 again 0.0 A
+bk3 ('8 clamps, short after a good close', 200, 2, 0): ok SOA 0.36 window 0.26 VIN 88.4 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 207.0 A source -3.6 again 0.0 A
+bk3 ('8 clamps, short after a good close', 200, 2, 1): ok SOA 0.39 window 0.22 VIN 89.3 I 231.0 filtered 222.0 avalanche 0.0 mJ freewheel 221.0 A source -3.1 again 0.0 A
+bk3 ('8 clamps, fw=open', 0.3): FAIL SOA,avalanche SOA 1.85 window 1.31 VIN 72.1 I 283.0 filtered 269.0 avalanche 7.3 mJ freewheel 0.0 A source -42.9 again 0.0 A
+bk3 ('8 clamps, fw=open', 2): FAIL SOA,avalanche SOA 1.51 window 1.23 VIN 81.1 I 223.0 filtered 221.0 avalanche 9.0 mJ freewheel 0.0 A source -24.7 again 0.0 A
+bk3 ('8 clamps, fw=shorted', 0.3): FAIL SOA,VIN,avalanche,on again SOA 3.32 window 2.54 VIN 112.3 I 1722.0 filtered 1573.0 avalanche 152.7 mJ freewheel 0.0 A source -5.9 again 51.0 A
+bk3 ('8 clamps, fw=shorted', 2): FAIL SOA,VIN,avalanche,on again SOA 29.16 window 24.25 VIN 113.5 I 1585.0 filtered 1452.0 avalanche 717.1 mJ freewheel 0.0 A source -5.7 again 456.0 A
+bk3 ('8 clamps, fwv=3', 0.3): ok SOA 0.45 window 0.39 VIN 83.6 I 283.0 filtered 251.0 avalanche 0.0 mJ freewheel 222.0 A source -5.0 again 0.0 A
+bk3 ('8 clamps, fwv=3', 2): ok SOA 0.38 window 0.27 VIN 87.5 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 187.0 A source -4.6 again 0.0 A
+bk3 ('close onto short, hold 5 ohm', 25, 0.3): FAIL never off SOA 0.0 window 0.0 VIN 58.1 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk3 ('close onto short, hold 5 ohm', 25, 2): FAIL never off SOA 0.0 window 0.0 VIN 58.3 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk3 ('close onto short, hold 5 ohm', 125, 0.3): FAIL never off SOA 0.0 window 0.0 VIN 58.1 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk3 ('close onto short, hold 5 ohm', 125, 2): FAIL never off SOA 0.0 window 0.0 VIN 58.5 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk3 ('close onto short, hold 2 ohm', 25, 0.3): FAIL never off SOA 0.0 window 0.0 VIN 58.1 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk3 ('close onto short, hold 2 ohm', 25, 2): FAIL never off SOA 0.0 window 0.0 VIN 58.3 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk3 ('close onto short, hold 2 ohm', 125, 0.3): FAIL never off SOA 0.0 window 0.0 VIN 58.1 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk3 ('close onto short, hold 2 ohm', 125, 2): FAIL never off SOA 0.0 window 0.0 VIN 58.5 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk3 ('close onto short, hold 1 ohm', 25, 0.3): FAIL never off SOA 0.0 window 0.0 VIN 58.1 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk3 ('close onto short, hold 1 ohm', 25, 2): FAIL never off SOA 0.0 window 0.0 VIN 58.3 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk3 ('close onto short, hold 1 ohm', 125, 0.3): FAIL never off SOA 0.0 window 0.0 VIN 58.1 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk3 ('close onto short, hold 1 ohm', 125, 2): FAIL never off SOA 0.0 window 0.0 VIN 58.5 I 0.0 filtered 0.0 avalanche 0.0 mJ freewheel 0.0 A source -0.0 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.3, 0, 25): ok SOA 0.11 window 0.1 VIN 84.3 I 258.0 filtered 238.0 avalanche 0.0 mJ freewheel 248.0 A source -3.8 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.3, 0, 95): ok SOA 0.2 window 0.19 VIN 82.2 I 258.0 filtered 239.0 avalanche 0.0 mJ freewheel 245.0 A source -3.3 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.3, 1, 25): ok SOA 0.12 window 0.11 VIN 85.9 I 283.0 filtered 252.0 avalanche 0.0 mJ freewheel 271.0 A source -4.0 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.3, 1, 95): ok SOA 0.22 window 0.2 VIN 83.9 I 283.0 filtered 253.0 avalanche 0.0 mJ freewheel 266.0 A source -3.5 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.6, 0, 25): ok SOA 0.1 window 0.09 VIN 85.3 I 239.0 filtered 225.0 avalanche 0.0 mJ freewheel 231.0 A source -3.8 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.6, 0, 95): ok SOA 0.19 window 0.17 VIN 84.1 I 239.0 filtered 226.0 avalanche 0.0 mJ freewheel 229.0 A source -3.2 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.6, 1, 25): ok SOA 0.12 window 0.1 VIN 86.5 I 281.0 filtered 252.0 avalanche 0.0 mJ freewheel 268.0 A source -4.0 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.6, 1, 95): ok SOA 0.23 window 0.2 VIN 85.4 I 281.0 filtered 253.0 avalanche 0.0 mJ freewheel 264.0 A source -3.5 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 2.2, 2, 0, 25): ok SOA 0.09 window 0.08 VIN 85.2 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 209.0 A source -3.7 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 2.2, 2, 0, 95): ok SOA 0.17 window 0.15 VIN 84.8 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 207.0 A source -3.1 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 2.2, 2, 1, 25): ok SOA 0.1 window 0.07 VIN 86.2 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 215.0 A source -2.6 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 2.2, 2, 1, 95): ok SOA 0.18 window 0.14 VIN 86.6 I 224.0 filtered 220.0 avalanche 0.0 mJ freewheel 213.0 A source -2.3 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.3, 0, 25): ok SOA 0.11 window 0.09 VIN 86.8 I 256.0 filtered 234.0 avalanche 0.0 mJ freewheel 248.0 A source -6.7 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.3, 0, 95): ok SOA 0.21 window 0.18 VIN 86.5 I 256.0 filtered 235.0 avalanche 0.0 mJ freewheel 248.0 A source -6.1 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.3, 1, 25): ok SOA 0.12 window 0.1 VIN 87.0 I 281.0 filtered 247.0 avalanche 0.0 mJ freewheel 271.0 A source -6.8 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.3, 1, 95): ok SOA 0.23 window 0.19 VIN 86.9 I 282.0 filtered 247.0 avalanche 0.0 mJ freewheel 271.0 A source -6.2 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.6, 0, 25): ok SOA 0.11 window 0.08 VIN 86.6 I 237.0 filtered 223.0 avalanche 0.0 mJ freewheel 233.0 A source -6.7 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.6, 0, 95): ok SOA 0.2 window 0.15 VIN 86.4 I 237.0 filtered 223.0 avalanche 0.0 mJ freewheel 232.0 A source -6.1 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.6, 1, 25): ok SOA 0.12 window 0.1 VIN 86.6 I 279.0 filtered 248.0 avalanche 0.0 mJ freewheel 269.0 A source -6.8 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.6, 1, 95): ok SOA 0.23 window 0.19 VIN 86.6 I 279.0 filtered 248.0 avalanche 0.0 mJ freewheel 269.0 A source -6.2 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 3.8, 2, 0, 25): ok SOA 0.09 window 0.07 VIN 85.6 I 213.0 filtered 207.0 avalanche 0.0 mJ freewheel 209.0 A source -6.6 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 3.8, 2, 0, 95): ok SOA 0.17 window 0.14 VIN 85.5 I 213.0 filtered 207.0 avalanche 0.0 mJ freewheel 209.0 A source -6.0 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 3.8, 2, 1, 25): ok SOA 0.1 window 0.07 VIN 85.2 I 224.0 filtered 217.0 avalanche 0.0 mJ freewheel 218.0 A source -5.1 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.35, both FETs alike', 3.8, 2, 1, 95): ok SOA 0.18 window 0.13 VIN 85.3 I 224.0 filtered 217.0 avalanche 0.0 mJ freewheel 217.0 A source -4.5 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.3, 0, 25): ok SOA 0.12 window 0.11 VIN 85.2 I 279.0 filtered 259.0 avalanche 0.0 mJ freewheel 269.0 A source -3.9 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.3, 0, 95): ok SOA 0.22 window 0.2 VIN 82.9 I 279.0 filtered 260.0 avalanche 0.0 mJ freewheel 264.0 A source -3.4 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.3, 1, 25): ok SOA 0.14 window 0.12 VIN 87.4 I 323.0 filtered 290.0 avalanche 0.0 mJ freewheel 308.0 A source -4.2 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.3, 1, 95): ok SOA 0.26 window 0.23 VIN 85.1 I 323.0 filtered 291.0 avalanche 0.0 mJ freewheel 300.0 A source -3.7 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.6, 0, 25): ok SOA 0.11 window 0.09 VIN 86.2 I 253.0 filtered 240.0 avalanche 0.0 mJ freewheel 243.0 A source -3.8 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.6, 0, 95): ok SOA 0.2 window 0.18 VIN 84.8 I 253.0 filtered 240.0 avalanche 0.0 mJ freewheel 241.0 A source -3.3 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.6, 1, 25): ok SOA 0.14 window 0.12 VIN 88.4 I 308.0 filtered 285.0 avalanche 0.0 mJ freewheel 294.0 A source -4.0 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.6, 1, 95): ok SOA 0.25 window 0.22 VIN 87.0 I 308.0 filtered 286.0 avalanche 0.0 mJ freewheel 287.0 A source -3.6 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 2.2, 2, 0, 25): ok SOA 0.1 window 0.08 VIN 85.6 I 220.0 filtered 215.0 avalanche 0.0 mJ freewheel 214.0 A source -3.7 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 2.2, 2, 0, 95): ok SOA 0.18 window 0.15 VIN 85.2 I 220.0 filtered 215.0 avalanche 0.0 mJ freewheel 212.0 A source -3.2 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 2.2, 2, 1, 25): ok SOA 0.1 window 0.08 VIN 87.2 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 215.0 A source -2.7 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 2.2, 2, 1, 95): ok SOA 0.19 window 0.15 VIN 87.3 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 213.0 A source -2.3 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.3, 0, 25): ok SOA 0.13 window 0.1 VIN 88.1 I 277.0 filtered 255.0 avalanche 0.0 mJ freewheel 270.0 A source -6.8 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.3, 0, 95): ok SOA 0.23 window 0.19 VIN 87.7 I 278.0 filtered 256.0 avalanche 0.0 mJ freewheel 270.0 A source -6.2 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.3, 1, 25): ok SOA 0.14 window 0.12 VIN 88.4 I 321.0 filtered 285.0 avalanche 0.0 mJ freewheel 310.0 A source -7.0 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.3, 1, 95): ok SOA 0.27 window 0.22 VIN 88.4 I 321.0 filtered 285.0 avalanche 0.0 mJ freewheel 310.0 A source -6.4 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.6, 0, 25): ok SOA 0.11 window 0.09 VIN 87.6 I 251.0 filtered 237.0 avalanche 0.0 mJ freewheel 245.0 A source -6.7 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.6, 0, 95): ok SOA 0.21 window 0.16 VIN 87.3 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 245.0 A source -6.1 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.6, 1, 25): ok SOA 0.14 window 0.12 VIN 88.1 I 306.0 filtered 281.0 avalanche 0.0 mJ freewheel 295.0 A source -6.5 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.6, 1, 95): ok SOA 0.26 window 0.22 VIN 88.2 I 306.0 filtered 281.0 avalanche 0.0 mJ freewheel 295.0 A source -6.0 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 3.8, 2, 0, 25): ok SOA 0.1 window 0.07 VIN 86.0 I 218.0 filtered 213.0 avalanche 0.0 mJ freewheel 215.0 A source -6.6 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 3.8, 2, 0, 95): ok SOA 0.18 window 0.14 VIN 85.9 I 218.0 filtered 213.0 avalanche 0.0 mJ freewheel 214.0 A source -6.0 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 3.8, 2, 1, 25): ok SOA 0.1 window 0.06 VIN 86.0 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 219.0 A source -5.2 again 0.0 A
+bk4 ('10 clamps no D72 vishay 0.6, both FETs alike', 3.8, 2, 1, 95): ok SOA 0.18 window 0.12 VIN 86.1 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 218.0 A source -4.6 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.3, 0, 25): ok SOA 0.13 window 0.11 VIN 85.9 I 287.0 filtered 262.0 avalanche 0.0 mJ freewheel 265.0 A source -4.0 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.3, 0, 95): ok SOA 0.23 window 0.2 VIN 83.7 I 288.0 filtered 263.0 avalanche 0.0 mJ freewheel 259.0 A source -3.4 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.3, 1, 25): ok SOA 0.12 window 0.1 VIN 88.7 I 265.0 filtered 238.0 avalanche 0.0 mJ freewheel 244.0 A source -3.6 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.3, 1, 95): ok SOA 0.22 window 0.19 VIN 86.8 I 266.0 filtered 240.0 avalanche 0.0 mJ freewheel 242.0 A source -3.1 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.6, 0, 25): ok SOA 0.11 window 0.09 VIN 86.2 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 238.0 A source -3.8 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.6, 0, 95): ok SOA 0.2 window 0.17 VIN 84.9 I 253.0 filtered 238.0 avalanche 0.0 mJ freewheel 234.0 A source -3.3 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.6, 1, 25): ok SOA 0.11 window 0.09 VIN 88.2 I 244.0 filtered 226.0 avalanche 0.0 mJ freewheel 230.0 A source -3.5 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.6, 1, 95): ok SOA 0.2 window 0.17 VIN 87.3 I 245.0 filtered 228.0 avalanche 0.0 mJ freewheel 226.0 A source -3.1 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 2.2, 2, 0, 25): ok SOA 0.09 window 0.08 VIN 85.5 I 219.0 filtered 213.0 avalanche 0.0 mJ freewheel 207.0 A source -3.7 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 2.2, 2, 0, 95): ok SOA 0.17 window 0.14 VIN 85.2 I 219.0 filtered 214.0 avalanche 0.0 mJ freewheel 205.0 A source -3.1 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 2.2, 2, 1, 25): ok SOA 0.1 window 0.08 VIN 87.0 I 234.0 filtered 226.0 avalanche 0.0 mJ freewheel 217.0 A source -3.4 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 2.2, 2, 1, 95): ok SOA 0.19 window 0.15 VIN 87.1 I 235.0 filtered 227.0 avalanche 0.0 mJ freewheel 212.0 A source -3.4 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.3, 0, 25): ok SOA 0.13 window 0.1 VIN 88.6 I 283.0 filtered 256.0 avalanche 0.0 mJ freewheel 271.0 A source -6.9 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.3, 0, 95): ok SOA 0.24 window 0.19 VIN 88.2 I 284.0 filtered 257.0 avalanche 0.0 mJ freewheel 270.0 A source -6.3 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.3, 1, 25): ok SOA 0.12 window 0.09 VIN 89.7 I 261.0 filtered 232.0 avalanche 0.0 mJ freewheel 248.0 A source -6.4 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.3, 1, 95): ok SOA 0.22 window 0.18 VIN 89.7 I 263.0 filtered 234.0 avalanche 0.0 mJ freewheel 248.0 A source -5.9 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.6, 0, 25): ok SOA 0.11 window 0.08 VIN 87.4 I 249.0 filtered 233.0 avalanche 0.0 mJ freewheel 238.0 A source -6.7 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.6, 0, 95): ok SOA 0.21 window 0.16 VIN 87.2 I 249.0 filtered 233.0 avalanche 0.0 mJ freewheel 238.0 A source -6.1 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.6, 1, 25): ok SOA 0.11 window 0.09 VIN 88.3 I 241.0 filtered 222.0 avalanche 0.0 mJ freewheel 229.0 A source -6.2 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.6, 1, 95): ok SOA 0.2 window 0.17 VIN 88.4 I 242.0 filtered 223.0 avalanche 0.0 mJ freewheel 230.0 A source -5.6 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 3.8, 2, 0, 25): ok SOA 0.1 window 0.07 VIN 85.8 I 216.0 filtered 211.0 avalanche 0.0 mJ freewheel 208.0 A source -6.6 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 3.8, 2, 0, 95): ok SOA 0.18 window 0.13 VIN 85.7 I 217.0 filtered 211.0 avalanche 0.0 mJ freewheel 208.0 A source -6.0 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 3.8, 2, 1, 25): ok SOA 0.1 window 0.09 VIN 86.2 I 232.0 filtered 222.0 avalanche 0.0 mJ freewheel 221.0 A source -5.0 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.35, both FETs alike', 3.8, 2, 1, 95): ok SOA 0.19 window 0.15 VIN 86.3 I 233.0 filtered 223.0 avalanche 0.0 mJ freewheel 220.0 A source -4.5 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.3, 0, 25): ok SOA 0.14 window 0.12 VIN 87.1 I 315.0 filtered 290.0 avalanche 0.0 mJ freewheel 288.0 A source -4.0 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.3, 0, 95): ok SOA 0.25 window 0.22 VIN 84.6 I 316.0 filtered 291.0 avalanche 0.0 mJ freewheel 280.0 A source -3.5 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.3, 1, 25): ok SOA 0.14 window 0.12 VIN 89.2 I 318.0 filtered 279.0 avalanche 0.0 mJ freewheel 290.0 A source -3.9 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.3, 1, 95): ok SOA 0.26 window 0.23 VIN 86.8 I 320.0 filtered 281.0 avalanche 0.0 mJ freewheel 282.0 A source -3.5 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.6, 0, 25): ok SOA 0.12 window 0.1 VIN 87.3 I 270.0 filtered 255.0 avalanche 0.0 mJ freewheel 254.0 A source -3.9 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.6, 0, 95): ok SOA 0.22 window 0.18 VIN 85.9 I 271.0 filtered 256.0 avalanche 0.0 mJ freewheel 247.0 A source -3.4 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.6, 1, 25): ok SOA 0.13 window 0.1 VIN 88.9 I 279.0 filtered 254.0 avalanche 0.0 mJ freewheel 260.0 A source -3.7 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.6, 1, 95): ok SOA 0.23 window 0.19 VIN 87.8 I 280.0 filtered 255.0 avalanche 0.0 mJ freewheel 254.0 A source -3.2 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 2.2, 2, 0, 25): ok SOA 0.1 window 0.08 VIN 85.9 I 225.0 filtered 219.0 avalanche 0.0 mJ freewheel 213.0 A source -3.7 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 2.2, 2, 0, 95): ok SOA 0.18 window 0.15 VIN 85.5 I 225.0 filtered 220.0 avalanche 0.0 mJ freewheel 210.0 A source -3.2 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 2.2, 2, 1, 25): ok SOA 0.11 window 0.08 VIN 88.0 I 238.0 filtered 234.0 avalanche 0.0 mJ freewheel 219.0 A source -3.4 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 2.2, 2, 1, 95): ok SOA 0.2 window 0.15 VIN 88.1 I 238.0 filtered 234.0 avalanche 0.0 mJ freewheel 214.0 A source -3.4 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.3, 0, 25): FAIL VIN SOA 0.15 window 0.11 VIN 90.3 I 311.0 filtered 284.0 avalanche 0.0 mJ freewheel 292.0 A source -7.0 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.3, 0, 95): ok SOA 0.27 window 0.21 VIN 89.9 I 312.0 filtered 285.0 avalanche 0.0 mJ freewheel 291.0 A source -6.4 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.3, 1, 25): FAIL VIN SOA 0.14 window 0.12 VIN 90.7 I 315.0 filtered 272.0 avalanche 0.0 mJ freewheel 292.0 A source -6.8 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.3, 1, 95): FAIL VIN SOA 0.27 window 0.21 VIN 90.7 I 316.0 filtered 274.0 avalanche 0.0 mJ freewheel 291.0 A source -6.2 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.6, 0, 25): ok SOA 0.12 window 0.09 VIN 88.6 I 267.0 filtered 251.0 avalanche 0.0 mJ freewheel 256.0 A source -6.8 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.6, 0, 95): ok SOA 0.23 window 0.17 VIN 88.4 I 267.0 filtered 251.0 avalanche 0.0 mJ freewheel 256.0 A source -6.2 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.6, 1, 25): ok SOA 0.12 window 0.1 VIN 89.1 I 276.0 filtered 248.0 avalanche 0.0 mJ freewheel 261.0 A source -6.5 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.6, 1, 95): ok SOA 0.23 window 0.19 VIN 89.2 I 277.0 filtered 249.0 avalanche 0.0 mJ freewheel 262.0 A source -5.9 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 3.8, 2, 0, 25): ok SOA 0.1 window 0.07 VIN 86.2 I 222.0 filtered 216.0 avalanche 0.0 mJ freewheel 214.0 A source -6.7 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 3.8, 2, 0, 95): ok SOA 0.18 window 0.15 VIN 86.1 I 222.0 filtered 217.0 avalanche 0.0 mJ freewheel 213.0 A source -6.1 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 3.8, 2, 1, 25): ok SOA 0.1 window 0.07 VIN 86.9 I 238.0 filtered 231.0 avalanche 0.0 mJ freewheel 226.0 A source -5.2 again 0.0 A
+bk4 ('10 clamps no D72 bourns 0.6, both FETs alike', 3.8, 2, 1, 95): ok SOA 0.2 window 0.13 VIN 87.0 I 238.0 filtered 232.0 avalanche 0.0 mJ freewheel 224.0 A source -4.6 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.3, 0, 25): ok SOA 0.11 window 0.1 VIN 82.1 I 258.0 filtered 238.0 avalanche 0.0 mJ freewheel 248.0 A source -3.8 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.3, 0, 95): ok SOA 0.2 window 0.19 VIN 80.4 I 258.0 filtered 239.0 avalanche 0.0 mJ freewheel 245.0 A source -3.3 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.3, 1, 25): ok SOA 0.12 window 0.11 VIN 83.5 I 283.0 filtered 252.0 avalanche 0.0 mJ freewheel 271.0 A source -4.0 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.3, 1, 95): ok SOA 0.22 window 0.2 VIN 81.8 I 283.0 filtered 253.0 avalanche 0.0 mJ freewheel 266.0 A source -3.5 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.6, 0, 25): ok SOA 0.1 window 0.09 VIN 82.9 I 239.0 filtered 225.0 avalanche 0.0 mJ freewheel 231.0 A source -3.8 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.6, 0, 95): ok SOA 0.18 window 0.17 VIN 81.9 I 239.0 filtered 226.0 avalanche 0.0 mJ freewheel 229.0 A source -3.2 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.6, 1, 25): ok SOA 0.12 window 0.11 VIN 84.0 I 281.0 filtered 252.0 avalanche 0.0 mJ freewheel 268.0 A source -4.0 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.6, 1, 95): ok SOA 0.22 window 0.2 VIN 83.0 I 281.0 filtered 253.0 avalanche 0.0 mJ freewheel 264.0 A source -3.5 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 2.2, 2, 0, 25): ok SOA 0.09 window 0.08 VIN 82.7 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 209.0 A source -3.7 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 2.2, 2, 0, 95): ok SOA 0.17 window 0.15 VIN 82.4 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 207.0 A source -3.2 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 2.2, 2, 1, 25): ok SOA 0.09 window 0.07 VIN 83.6 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 215.0 A source -2.6 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 2.2, 2, 1, 95): ok SOA 0.18 window 0.14 VIN 83.9 I 224.0 filtered 220.0 avalanche 0.0 mJ freewheel 213.0 A source -2.3 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.3, 0, 25): ok SOA 0.11 window 0.09 VIN 84.2 I 256.0 filtered 234.0 avalanche 0.0 mJ freewheel 248.0 A source -6.8 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.3, 0, 95): ok SOA 0.21 window 0.18 VIN 83.9 I 256.0 filtered 235.0 avalanche 0.0 mJ freewheel 248.0 A source -6.1 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.3, 1, 25): ok SOA 0.12 window 0.1 VIN 84.5 I 281.0 filtered 247.0 avalanche 0.0 mJ freewheel 271.0 A source -6.8 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.3, 1, 95): ok SOA 0.22 window 0.19 VIN 84.4 I 282.0 filtered 247.0 avalanche 0.0 mJ freewheel 271.0 A source -6.2 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.6, 0, 25): ok SOA 0.1 window 0.08 VIN 83.9 I 237.0 filtered 223.0 avalanche 0.0 mJ freewheel 233.0 A source -6.7 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.6, 0, 95): ok SOA 0.19 window 0.15 VIN 83.8 I 237.0 filtered 223.0 avalanche 0.0 mJ freewheel 232.0 A source -6.1 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.6, 1, 25): ok SOA 0.12 window 0.1 VIN 84.0 I 279.0 filtered 248.0 avalanche 0.0 mJ freewheel 269.0 A source -6.8 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.6, 1, 95): ok SOA 0.22 window 0.19 VIN 84.1 I 279.0 filtered 248.0 avalanche 0.0 mJ freewheel 269.0 A source -6.2 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 3.8, 2, 0, 25): ok SOA 0.09 window 0.07 VIN 83.1 I 213.0 filtered 207.0 avalanche 0.0 mJ freewheel 209.0 A source -6.6 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 3.8, 2, 0, 95): ok SOA 0.17 window 0.14 VIN 83.0 I 213.0 filtered 207.0 avalanche 0.0 mJ freewheel 209.0 A source -6.0 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 3.8, 2, 1, 25): ok SOA 0.09 window 0.08 VIN 82.8 I 224.0 filtered 217.0 avalanche 0.0 mJ freewheel 218.0 A source -5.1 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.35, both FETs alike', 3.8, 2, 1, 95): ok SOA 0.18 window 0.13 VIN 82.9 I 224.0 filtered 217.0 avalanche 0.0 mJ freewheel 217.0 A source -4.5 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.3, 0, 25): ok SOA 0.12 window 0.11 VIN 82.9 I 279.0 filtered 259.0 avalanche 0.0 mJ freewheel 269.0 A source -3.9 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.3, 0, 95): ok SOA 0.21 window 0.2 VIN 81.1 I 279.0 filtered 260.0 avalanche 0.0 mJ freewheel 264.0 A source -3.4 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.3, 1, 25): ok SOA 0.14 window 0.12 VIN 84.8 I 323.0 filtered 290.0 avalanche 0.0 mJ freewheel 309.0 A source -4.2 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.3, 1, 95): ok SOA 0.25 window 0.23 VIN 82.9 I 323.0 filtered 291.0 avalanche 0.0 mJ freewheel 300.0 A source -3.7 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.6, 0, 25): ok SOA 0.11 window 0.09 VIN 83.6 I 253.0 filtered 240.0 avalanche 0.0 mJ freewheel 243.0 A source -3.8 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.6, 0, 95): ok SOA 0.2 window 0.18 VIN 82.5 I 253.0 filtered 240.0 avalanche 0.0 mJ freewheel 241.0 A source -3.3 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.6, 1, 25): ok SOA 0.13 window 0.12 VIN 85.5 I 308.0 filtered 285.0 avalanche 0.0 mJ freewheel 294.0 A source -4.0 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.6, 1, 95): ok SOA 0.25 window 0.22 VIN 84.4 I 308.0 filtered 286.0 avalanche 0.0 mJ freewheel 287.0 A source -3.6 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 2.2, 2, 0, 25): ok SOA 0.09 window 0.08 VIN 83.0 I 220.0 filtered 215.0 avalanche 0.0 mJ freewheel 214.0 A source -3.7 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 2.2, 2, 0, 95): ok SOA 0.17 window 0.15 VIN 82.7 I 220.0 filtered 215.0 avalanche 0.0 mJ freewheel 212.0 A source -3.2 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 2.2, 2, 1, 25): ok SOA 0.1 window 0.08 VIN 84.4 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 215.0 A source -2.7 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 2.2, 2, 1, 95): ok SOA 0.18 window 0.15 VIN 84.5 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 213.0 A source -2.3 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.3, 0, 25): ok SOA 0.12 window 0.1 VIN 85.3 I 277.0 filtered 255.0 avalanche 0.0 mJ freewheel 270.0 A source -6.8 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.3, 0, 95): ok SOA 0.23 window 0.2 VIN 84.9 I 278.0 filtered 256.0 avalanche 0.0 mJ freewheel 270.0 A source -6.3 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.3, 1, 25): ok SOA 0.14 window 0.12 VIN 85.7 I 321.0 filtered 285.0 avalanche 0.0 mJ freewheel 310.0 A source -7.0 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.3, 1, 95): ok SOA 0.26 window 0.22 VIN 85.7 I 321.0 filtered 285.0 avalanche 0.0 mJ freewheel 310.0 A source -6.4 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.6, 0, 25): ok SOA 0.11 window 0.09 VIN 84.7 I 251.0 filtered 237.0 avalanche 0.0 mJ freewheel 245.0 A source -6.8 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.6, 0, 95): ok SOA 0.2 window 0.16 VIN 84.6 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 245.0 A source -6.2 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.6, 1, 25): ok SOA 0.13 window 0.11 VIN 85.3 I 306.0 filtered 281.0 avalanche 0.0 mJ freewheel 295.0 A source -6.5 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.6, 1, 95): ok SOA 0.25 window 0.21 VIN 85.4 I 306.0 filtered 281.0 avalanche 0.0 mJ freewheel 295.0 A source -6.0 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 3.8, 2, 0, 25): ok SOA 0.09 window 0.07 VIN 83.4 I 218.0 filtered 213.0 avalanche 0.0 mJ freewheel 215.0 A source -6.7 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 3.8, 2, 0, 95): ok SOA 0.17 window 0.14 VIN 83.3 I 218.0 filtered 213.0 avalanche 0.0 mJ freewheel 214.0 A source -6.1 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 3.8, 2, 1, 25): ok SOA 0.09 window 0.06 VIN 83.5 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 219.0 A source -5.2 again 0.0 A
+bk4 ('12 clamps no D72 vishay 0.6, both FETs alike', 3.8, 2, 1, 95): ok SOA 0.18 window 0.12 VIN 83.6 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 218.0 A source -4.6 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.3, 0, 25): ok SOA 0.12 window 0.11 VIN 83.5 I 287.0 filtered 262.0 avalanche 0.0 mJ freewheel 265.0 A source -4.0 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.3, 0, 95): ok SOA 0.22 window 0.2 VIN 81.7 I 288.0 filtered 263.0 avalanche 0.0 mJ freewheel 259.0 A source -3.4 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.3, 1, 25): ok SOA 0.12 window 0.1 VIN 85.9 I 265.0 filtered 238.0 avalanche 0.0 mJ freewheel 244.0 A source -3.6 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.3, 1, 95): ok SOA 0.21 window 0.19 VIN 84.3 I 266.0 filtered 240.0 avalanche 0.0 mJ freewheel 242.0 A source -3.1 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.6, 0, 25): ok SOA 0.11 window 0.09 VIN 83.7 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 239.0 A source -3.8 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.6, 0, 95): ok SOA 0.2 window 0.17 VIN 82.6 I 253.0 filtered 238.0 avalanche 0.0 mJ freewheel 234.0 A source -3.3 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.6, 1, 25): ok SOA 0.11 window 0.09 VIN 85.4 I 244.0 filtered 226.0 avalanche 0.0 mJ freewheel 230.0 A source -3.5 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.6, 1, 95): ok SOA 0.2 window 0.17 VIN 84.6 I 245.0 filtered 228.0 avalanche 0.0 mJ freewheel 226.0 A source -3.1 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 2.2, 2, 0, 25): ok SOA 0.09 window 0.08 VIN 83.0 I 219.0 filtered 213.0 avalanche 0.0 mJ freewheel 207.0 A source -3.7 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 2.2, 2, 0, 95): ok SOA 0.17 window 0.15 VIN 82.7 I 219.0 filtered 214.0 avalanche 0.0 mJ freewheel 205.0 A source -3.2 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 2.2, 2, 1, 25): ok SOA 0.1 window 0.08 VIN 84.3 I 234.0 filtered 226.0 avalanche 0.0 mJ freewheel 217.0 A source -3.4 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 2.2, 2, 1, 95): ok SOA 0.19 window 0.15 VIN 84.4 I 235.0 filtered 227.0 avalanche 0.0 mJ freewheel 212.0 A source -3.4 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.3, 0, 25): ok SOA 0.13 window 0.1 VIN 85.7 I 283.0 filtered 256.0 avalanche 0.0 mJ freewheel 271.0 A source -6.9 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.3, 0, 95): ok SOA 0.23 window 0.19 VIN 85.3 I 284.0 filtered 257.0 avalanche 0.0 mJ freewheel 270.0 A source -6.3 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.3, 1, 25): ok SOA 0.11 window 0.09 VIN 86.8 I 261.0 filtered 232.0 avalanche 0.0 mJ freewheel 248.0 A source -6.4 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.3, 1, 95): ok SOA 0.21 window 0.18 VIN 86.8 I 263.0 filtered 234.0 avalanche 0.0 mJ freewheel 248.0 A source -5.9 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.6, 0, 25): ok SOA 0.11 window 0.08 VIN 84.7 I 249.0 filtered 233.0 avalanche 0.0 mJ freewheel 238.0 A source -6.8 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.6, 0, 95): ok SOA 0.2 window 0.16 VIN 84.5 I 249.0 filtered 233.0 avalanche 0.0 mJ freewheel 238.0 A source -6.2 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.6, 1, 25): ok SOA 0.1 window 0.09 VIN 85.5 I 241.0 filtered 222.0 avalanche 0.0 mJ freewheel 229.0 A source -6.2 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.6, 1, 95): ok SOA 0.19 window 0.17 VIN 85.6 I 242.0 filtered 223.0 avalanche 0.0 mJ freewheel 230.0 A source -5.6 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 3.8, 2, 0, 25): ok SOA 0.09 window 0.07 VIN 83.3 I 216.0 filtered 211.0 avalanche 0.0 mJ freewheel 209.0 A source -6.7 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 3.8, 2, 0, 95): ok SOA 0.17 window 0.14 VIN 83.2 I 217.0 filtered 211.0 avalanche 0.0 mJ freewheel 208.0 A source -6.1 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 3.8, 2, 1, 25): ok SOA 0.1 window 0.08 VIN 83.7 I 232.0 filtered 222.0 avalanche 0.0 mJ freewheel 221.0 A source -5.0 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.35, both FETs alike', 3.8, 2, 1, 95): ok SOA 0.18 window 0.16 VIN 83.7 I 233.0 filtered 223.0 avalanche 0.0 mJ freewheel 220.0 A source -4.5 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.3, 0, 25): ok SOA 0.14 window 0.12 VIN 84.5 I 315.0 filtered 290.0 avalanche 0.0 mJ freewheel 288.0 A source -4.0 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.3, 0, 95): ok SOA 0.25 window 0.22 VIN 82.5 I 316.0 filtered 291.0 avalanche 0.0 mJ freewheel 280.0 A source -3.5 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.3, 1, 25): ok SOA 0.14 window 0.12 VIN 86.3 I 318.0 filtered 279.0 avalanche 0.0 mJ freewheel 290.0 A source -3.9 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.3, 1, 95): ok SOA 0.26 window 0.23 VIN 84.3 I 320.0 filtered 281.0 avalanche 0.0 mJ freewheel 282.0 A source -3.5 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.6, 0, 25): ok SOA 0.12 window 0.1 VIN 84.6 I 270.0 filtered 255.0 avalanche 0.0 mJ freewheel 254.0 A source -3.9 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.6, 0, 95): ok SOA 0.21 window 0.18 VIN 83.4 I 271.0 filtered 256.0 avalanche 0.0 mJ freewheel 247.0 A source -3.4 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.6, 1, 25): ok SOA 0.12 window 0.1 VIN 86.0 I 279.0 filtered 254.0 avalanche 0.0 mJ freewheel 260.0 A source -3.7 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.6, 1, 95): ok SOA 0.23 window 0.19 VIN 85.0 I 280.0 filtered 255.0 avalanche 0.0 mJ freewheel 254.0 A source -3.2 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 2.2, 2, 0, 25): ok SOA 0.09 window 0.08 VIN 83.3 I 225.0 filtered 219.0 avalanche 0.0 mJ freewheel 213.0 A source -3.8 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 2.2, 2, 0, 95): ok SOA 0.17 window 0.15 VIN 83.0 I 225.0 filtered 220.0 avalanche 0.0 mJ freewheel 210.0 A source -3.2 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 2.2, 2, 1, 25): ok SOA 0.1 window 0.08 VIN 85.1 I 238.0 filtered 234.0 avalanche 0.0 mJ freewheel 219.0 A source -3.4 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 2.2, 2, 1, 95): ok SOA 0.19 window 0.15 VIN 85.2 I 238.0 filtered 234.0 avalanche 0.0 mJ freewheel 214.0 A source -3.4 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.3, 0, 25): ok SOA 0.14 window 0.11 VIN 87.1 I 311.0 filtered 284.0 avalanche 0.0 mJ freewheel 292.0 A source -7.0 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.3, 0, 95): ok SOA 0.26 window 0.21 VIN 86.8 I 312.0 filtered 285.0 avalanche 0.0 mJ freewheel 291.0 A source -6.4 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.3, 1, 25): ok SOA 0.14 window 0.11 VIN 87.6 I 315.0 filtered 272.0 avalanche 0.0 mJ freewheel 292.0 A source -6.8 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.3, 1, 95): ok SOA 0.26 window 0.21 VIN 87.6 I 316.0 filtered 274.0 avalanche 0.0 mJ freewheel 291.0 A source -6.2 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.6, 0, 25): ok SOA 0.12 window 0.09 VIN 85.6 I 267.0 filtered 251.0 avalanche 0.0 mJ freewheel 256.0 A source -6.9 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.6, 0, 95): ok SOA 0.22 window 0.17 VIN 85.5 I 267.0 filtered 251.0 avalanche 0.0 mJ freewheel 256.0 A source -6.3 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.6, 1, 25): ok SOA 0.12 window 0.1 VIN 86.2 I 276.0 filtered 248.0 avalanche 0.0 mJ freewheel 261.0 A source -6.5 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.6, 1, 95): ok SOA 0.22 window 0.19 VIN 86.2 I 277.0 filtered 249.0 avalanche 0.0 mJ freewheel 262.0 A source -5.9 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 3.8, 2, 0, 25): ok SOA 0.1 window 0.08 VIN 83.6 I 222.0 filtered 216.0 avalanche 0.0 mJ freewheel 214.0 A source -6.7 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 3.8, 2, 0, 95): ok SOA 0.18 window 0.14 VIN 83.5 I 222.0 filtered 217.0 avalanche 0.0 mJ freewheel 213.0 A source -6.1 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 3.8, 2, 1, 25): ok SOA 0.1 window 0.07 VIN 84.2 I 238.0 filtered 231.0 avalanche 0.0 mJ freewheel 226.0 A source -5.2 again 0.0 A
+bk4 ('12 clamps no D72 bourns 0.6, both FETs alike', 3.8, 2, 1, 95): ok SOA 0.19 window 0.13 VIN 84.3 I 238.0 filtered 232.0 avalanche 0.0 mJ freewheel 224.0 A source -4.6 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.3, 0, 25): ok SOA 0.1 window 0.1 VIN 80.5 I 258.0 filtered 238.0 avalanche 0.0 mJ freewheel 248.0 A source -3.9 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.3, 0, 95): ok SOA 0.19 window 0.19 VIN 79.1 I 258.0 filtered 239.0 avalanche 0.0 mJ freewheel 245.0 A source -3.3 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.3, 1, 25): ok SOA 0.12 window 0.11 VIN 81.7 I 283.0 filtered 252.0 avalanche 0.0 mJ freewheel 271.0 A source -4.0 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.3, 1, 95): ok SOA 0.21 window 0.2 VIN 80.3 I 283.0 filtered 253.0 avalanche 0.0 mJ freewheel 266.0 A source -3.5 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.6, 0, 25): ok SOA 0.1 window 0.09 VIN 81.2 I 239.0 filtered 225.0 avalanche 0.0 mJ freewheel 231.0 A source -3.8 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.6, 0, 95): ok SOA 0.18 window 0.17 VIN 80.4 I 239.0 filtered 226.0 avalanche 0.0 mJ freewheel 229.0 A source -3.3 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.6, 1, 25): ok SOA 0.12 window 0.11 VIN 82.1 I 281.0 filtered 252.0 avalanche 0.0 mJ freewheel 268.0 A source -4.0 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 2.2, 0.6, 1, 95): ok SOA 0.22 window 0.2 VIN 81.2 I 281.0 filtered 253.0 avalanche 0.0 mJ freewheel 264.0 A source -3.5 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 2.2, 2, 0, 25): ok SOA 0.09 window 0.08 VIN 81.0 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 209.0 A source -3.7 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 2.2, 2, 0, 95): ok SOA 0.16 window 0.15 VIN 80.7 I 214.0 filtered 209.0 avalanche 0.0 mJ freewheel 207.0 A source -3.2 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 2.2, 2, 1, 25): ok SOA 0.09 window 0.07 VIN 81.8 I 224.0 filtered 219.0 avalanche 0.0 mJ freewheel 215.0 A source -2.6 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 2.2, 2, 1, 95): ok SOA 0.17 window 0.14 VIN 82.0 I 224.0 filtered 220.0 avalanche 0.0 mJ freewheel 213.0 A source -2.3 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.3, 0, 25): ok SOA 0.11 window 0.09 VIN 82.3 I 256.0 filtered 234.0 avalanche 0.0 mJ freewheel 248.0 A source -6.8 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.3, 0, 95): ok SOA 0.2 window 0.18 VIN 82.0 I 256.0 filtered 235.0 avalanche 0.0 mJ freewheel 248.0 A source -6.2 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.3, 1, 25): ok SOA 0.12 window 0.1 VIN 82.6 I 281.0 filtered 247.0 avalanche 0.0 mJ freewheel 271.0 A source -6.8 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.3, 1, 95): ok SOA 0.22 window 0.19 VIN 82.6 I 282.0 filtered 247.0 avalanche 0.0 mJ freewheel 271.0 A source -6.2 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.6, 0, 25): ok SOA 0.1 window 0.08 VIN 82.0 I 237.0 filtered 223.0 avalanche 0.0 mJ freewheel 233.0 A source -6.7 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.6, 0, 95): ok SOA 0.19 window 0.15 VIN 81.9 I 237.0 filtered 223.0 avalanche 0.0 mJ freewheel 232.0 A source -6.1 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.6, 1, 25): ok SOA 0.11 window 0.1 VIN 82.2 I 279.0 filtered 248.0 avalanche 0.0 mJ freewheel 269.0 A source -6.8 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 3.8, 0.6, 1, 95): ok SOA 0.22 window 0.19 VIN 82.2 I 279.0 filtered 248.0 avalanche 0.0 mJ freewheel 269.0 A source -6.2 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 3.8, 2, 0, 25): ok SOA 0.09 window 0.07 VIN 81.3 I 213.0 filtered 207.0 avalanche 0.0 mJ freewheel 209.0 A source -6.7 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 3.8, 2, 0, 95): ok SOA 0.17 window 0.14 VIN 81.2 I 213.0 filtered 207.0 avalanche 0.0 mJ freewheel 209.0 A source -6.0 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 3.8, 2, 1, 25): ok SOA 0.09 window 0.07 VIN 81.1 I 224.0 filtered 217.0 avalanche 0.0 mJ freewheel 218.0 A source -5.1 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.35, both FETs alike', 3.8, 2, 1, 95): ok SOA 0.17 window 0.13 VIN 81.1 I 224.0 filtered 217.0 avalanche 0.0 mJ freewheel 217.0 A source -4.5 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.3, 0, 25): ok SOA 0.11 window 0.11 VIN 81.3 I 279.0 filtered 259.0 avalanche 0.0 mJ freewheel 269.0 A source -3.9 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.3, 0, 95): ok SOA 0.21 window 0.2 VIN 79.7 I 279.0 filtered 260.0 avalanche 0.0 mJ freewheel 264.0 A source -3.4 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.3, 1, 25): ok SOA 0.14 window 0.12 VIN 82.8 I 323.0 filtered 290.0 avalanche 0.0 mJ freewheel 309.0 A source -4.2 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.3, 1, 95): ok SOA 0.25 window 0.23 VIN 81.2 I 323.0 filtered 291.0 avalanche 0.0 mJ freewheel 300.0 A source -3.7 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.6, 0, 25): ok SOA 0.1 window 0.09 VIN 81.8 I 253.0 filtered 240.0 avalanche 0.0 mJ freewheel 244.0 A source -3.9 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.6, 0, 95): ok SOA 0.19 window 0.18 VIN 80.9 I 253.0 filtered 240.0 avalanche 0.0 mJ freewheel 241.0 A source -3.3 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.6, 1, 25): ok SOA 0.13 window 0.12 VIN 83.4 I 308.0 filtered 285.0 avalanche 0.0 mJ freewheel 294.0 A source -4.0 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 2.2, 0.6, 1, 95): ok SOA 0.24 window 0.23 VIN 82.5 I 308.0 filtered 286.0 avalanche 0.0 mJ freewheel 287.0 A source -3.6 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 2.2, 2, 0, 25): ok SOA 0.09 window 0.08 VIN 81.2 I 220.0 filtered 215.0 avalanche 0.0 mJ freewheel 214.0 A source -3.8 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 2.2, 2, 0, 95): ok SOA 0.17 window 0.15 VIN 81.0 I 220.0 filtered 215.0 avalanche 0.0 mJ freewheel 212.0 A source -3.2 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 2.2, 2, 1, 25): ok SOA 0.09 window 0.08 VIN 82.5 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 215.0 A source -2.7 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 2.2, 2, 1, 95): ok SOA 0.18 window 0.15 VIN 82.5 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 213.0 A source -2.3 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.3, 0, 25): ok SOA 0.12 window 0.1 VIN 83.2 I 277.0 filtered 255.0 avalanche 0.0 mJ freewheel 270.0 A source -6.9 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.3, 0, 95): ok SOA 0.22 window 0.2 VIN 82.9 I 278.0 filtered 256.0 avalanche 0.0 mJ freewheel 270.0 A source -6.3 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.3, 1, 25): ok SOA 0.13 window 0.12 VIN 83.7 I 321.0 filtered 285.0 avalanche 0.0 mJ freewheel 310.0 A source -7.0 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.3, 1, 95): ok SOA 0.25 window 0.22 VIN 83.7 I 321.0 filtered 285.0 avalanche 0.0 mJ freewheel 310.0 A source -6.4 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.6, 0, 25): ok SOA 0.11 window 0.09 VIN 82.7 I 251.0 filtered 237.0 avalanche 0.0 mJ freewheel 245.0 A source -6.8 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.6, 0, 95): ok SOA 0.2 window 0.16 VIN 82.6 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 245.0 A source -6.2 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.6, 1, 25): ok SOA 0.13 window 0.11 VIN 83.3 I 306.0 filtered 281.0 avalanche 0.0 mJ freewheel 295.0 A source -6.5 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 3.8, 0.6, 1, 95): ok SOA 0.24 window 0.22 VIN 83.4 I 306.0 filtered 281.0 avalanche 0.0 mJ freewheel 295.0 A source -6.0 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 3.8, 2, 0, 25): ok SOA 0.09 window 0.08 VIN 81.5 I 218.0 filtered 213.0 avalanche 0.0 mJ freewheel 215.0 A source -6.7 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 3.8, 2, 0, 95): ok SOA 0.17 window 0.14 VIN 81.5 I 218.0 filtered 213.0 avalanche 0.0 mJ freewheel 214.0 A source -6.1 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 3.8, 2, 1, 25): ok SOA 0.09 window 0.06 VIN 81.6 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 219.0 A source -5.2 again 0.0 A
+bk4 ('14 clamps no D72 vishay 0.6, both FETs alike', 3.8, 2, 1, 95): ok SOA 0.17 window 0.12 VIN 81.7 I 225.0 filtered 221.0 avalanche 0.0 mJ freewheel 218.0 A source -4.6 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.3, 0, 25): ok SOA 0.12 window 0.11 VIN 81.8 I 287.0 filtered 262.0 avalanche 0.0 mJ freewheel 265.0 A source -4.0 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.3, 0, 95): ok SOA 0.22 window 0.2 VIN 80.3 I 288.0 filtered 263.0 avalanche 0.0 mJ freewheel 259.0 A source -3.5 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.3, 1, 25): ok SOA 0.11 window 0.1 VIN 83.8 I 265.0 filtered 238.0 avalanche 0.0 mJ freewheel 244.0 A source -3.6 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.3, 1, 95): ok SOA 0.21 window 0.19 VIN 82.4 I 266.0 filtered 240.0 avalanche 0.0 mJ freewheel 242.0 A source -3.1 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.6, 0, 25): ok SOA 0.1 window 0.09 VIN 81.8 I 252.0 filtered 237.0 avalanche 0.0 mJ freewheel 239.0 A source -3.9 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.6, 0, 95): ok SOA 0.19 window 0.17 VIN 81.0 I 253.0 filtered 238.0 avalanche 0.0 mJ freewheel 234.0 A source -3.3 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.6, 1, 25): ok SOA 0.1 window 0.09 VIN 83.3 I 244.0 filtered 226.0 avalanche 0.0 mJ freewheel 230.0 A source -3.5 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 2.2, 0.6, 1, 95): ok SOA 0.19 window 0.17 VIN 82.7 I 245.0 filtered 228.0 avalanche 0.0 mJ freewheel 226.0 A source -3.1 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 2.2, 2, 0, 25): ok SOA 0.09 window 0.08 VIN 81.2 I 219.0 filtered 213.0 avalanche 0.0 mJ freewheel 207.0 A source -3.7 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 2.2, 2, 0, 95): ok SOA 0.17 window 0.15 VIN 81.0 I 219.0 filtered 214.0 avalanche 0.0 mJ freewheel 205.0 A source -3.2 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 2.2, 2, 1, 25): ok SOA 0.1 window 0.08 VIN 82.3 I 234.0 filtered 226.0 avalanche 0.0 mJ freewheel 217.0 A source -3.4 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 2.2, 2, 1, 95): ok SOA 0.18 window 0.15 VIN 82.4 I 235.0 filtered 227.0 avalanche 0.0 mJ freewheel 212.0 A source -3.4 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.3, 0, 25): ok SOA 0.12 window 0.1 VIN 83.5 I 283.0 filtered 256.0 avalanche 0.0 mJ freewheel 271.0 A source -6.9 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.3, 0, 95): ok SOA 0.23 window 0.19 VIN 83.3 I 284.0 filtered 257.0 avalanche 0.0 mJ freewheel 270.0 A source -6.4 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.3, 1, 25): ok SOA 0.11 window 0.09 VIN 84.7 I 261.0 filtered 232.0 avalanche 0.0 mJ freewheel 248.0 A source -6.4 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.3, 1, 95): ok SOA 0.21 window 0.18 VIN 84.6 I 263.0 filtered 234.0 avalanche 0.0 mJ freewheel 248.0 A source -5.9 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.6, 0, 25): ok SOA 0.11 window 0.09 VIN 82.7 I 249.0 filtered 233.0 avalanche 0.0 mJ freewheel 238.0 A source -6.8 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.6, 0, 95): ok SOA 0.2 window 0.16 VIN 82.5 I 249.0 filtered 233.0 avalanche 0.0 mJ freewheel 238.0 A source -6.2 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.6, 1, 25): ok SOA 0.1 window 0.09 VIN 83.5 I 241.0 filtered 222.0 avalanche 0.0 mJ freewheel 229.0 A source -6.2 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 3.8, 0.6, 1, 95): ok SOA 0.19 window 0.16 VIN 83.5 I 242.0 filtered 223.0 avalanche 0.0 mJ freewheel 230.0 A source -5.6 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 3.8, 2, 0, 25): ok SOA 0.09 window 0.07 VIN 81.5 I 216.0 filtered 211.0 avalanche 0.0 mJ freewheel 209.0 A source -6.7 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 3.8, 2, 0, 95): ok SOA 0.17 window 0.14 VIN 81.4 I 217.0 filtered 211.0 avalanche 0.0 mJ freewheel 208.0 A source -6.1 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 3.8, 2, 1, 25): ok SOA 0.1 window 0.08 VIN 81.8 I 232.0 filtered 222.0 avalanche 0.0 mJ freewheel 221.0 A source -5.0 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.35, both FETs alike', 3.8, 2, 1, 95): ok SOA 0.18 window 0.16 VIN 81.9 I 233.0 filtered 223.0 avalanche 0.0 mJ freewheel 220.0 A source -4.5 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.3, 0, 25): ok SOA 0.13 window 0.12 VIN 82.7 I 315.0 filtered 290.0 avalanche 0.0 mJ freewheel 288.0 A source -4.1 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.3, 0, 95): ok SOA 0.24 window 0.22 VIN 80.9 I 316.0 filtered 291.0 avalanche 0.0 mJ freewheel 280.0 A source -3.5 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.3, 1, 25): ok SOA 0.14 window 0.12 VIN 84.1 I 318.0 filtered 279.0 avalanche 0.0 mJ freewheel 290.0 A source -3.9 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.3, 1, 95): ok SOA 0.25 window 0.23 VIN 82.4 I 320.0 filtered 281.0 avalanche 0.0 mJ freewheel 282.0 A source -3.5 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.6, 0, 25): ok SOA 0.11 window 0.1 VIN 82.6 I 270.0 filtered 255.0 avalanche 0.0 mJ freewheel 254.0 A source -3.9 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.6, 0, 95): ok SOA 0.21 window 0.18 VIN 81.7 I 271.0 filtered 256.0 avalanche 0.0 mJ freewheel 247.0 A source -3.4 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.6, 1, 25): ok SOA 0.12 window 0.11 VIN 83.8 I 279.0 filtered 254.0 avalanche 0.0 mJ freewheel 260.0 A source -3.7 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 2.2, 0.6, 1, 95): ok SOA 0.22 window 0.2 VIN 83.0 I 280.0 filtered 255.0 avalanche 0.0 mJ freewheel 254.0 A source -3.2 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 2.2, 2, 0, 25): ok SOA 0.09 window 0.08 VIN 81.5 I 225.0 filtered 219.0 avalanche 0.0 mJ freewheel 213.0 A source -3.8 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 2.2, 2, 0, 95): ok SOA 0.17 window 0.15 VIN 81.3 I 225.0 filtered 220.0 avalanche 0.0 mJ freewheel 210.0 A source -3.2 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 2.2, 2, 1, 25): ok SOA 0.1 window 0.08 VIN 83.0 I 238.0 filtered 234.0 avalanche 0.0 mJ freewheel 219.0 A source -3.4 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 2.2, 2, 1, 95): ok SOA 0.19 window 0.15 VIN 83.1 I 238.0 filtered 234.0 avalanche 0.0 mJ freewheel 214.0 A source -3.4 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.3, 0, 25): ok SOA 0.14 window 0.11 VIN 84.8 I 311.0 filtered 284.0 avalanche 0.0 mJ freewheel 292.0 A source -7.0 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.3, 0, 95): ok SOA 0.25 window 0.21 VIN 84.5 I 312.0 filtered 285.0 avalanche 0.0 mJ freewheel 291.0 A source -6.5 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.3, 1, 25): ok SOA 0.13 window 0.11 VIN 85.4 I 315.0 filtered 272.0 avalanche 0.0 mJ freewheel 292.0 A source -6.8 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.3, 1, 95): ok SOA 0.25 window 0.21 VIN 85.3 I 316.0 filtered 274.0 avalanche 0.0 mJ freewheel 291.0 A source -6.2 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.6, 0, 25): ok SOA 0.12 window 0.09 VIN 83.5 I 267.0 filtered 251.0 avalanche 0.0 mJ freewheel 256.0 A source -6.9 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.6, 0, 95): ok SOA 0.21 window 0.17 VIN 83.3 I 267.0 filtered 251.0 avalanche 0.0 mJ freewheel 256.0 A source -6.3 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.6, 1, 25): ok SOA 0.12 window 0.1 VIN 84.0 I 276.0 filtered 248.0 avalanche 0.0 mJ freewheel 261.0 A source -6.5 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 3.8, 0.6, 1, 95): ok SOA 0.22 window 0.19 VIN 84.1 I 277.0 filtered 249.0 avalanche 0.0 mJ freewheel 262.0 A source -5.9 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 3.8, 2, 0, 25): ok SOA 0.09 window 0.07 VIN 81.7 I 222.0 filtered 216.0 avalanche 0.0 mJ freewheel 214.0 A source -6.7 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 3.8, 2, 0, 95): ok SOA 0.17 window 0.15 VIN 81.7 I 222.0 filtered 217.0 avalanche 0.0 mJ freewheel 213.0 A source -6.1 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 3.8, 2, 1, 25): ok SOA 0.1 window 0.07 VIN 82.3 I 238.0 filtered 231.0 avalanche 0.0 mJ freewheel 226.0 A source -5.2 again 0.0 A
+bk4 ('14 clamps no D72 bourns 0.6, both FETs alike', 3.8, 2, 1, 95): ok SOA 0.19 window 0.13 VIN 82.4 I 238.0 filtered 232.0 avalanche 0.0 mJ freewheel 224.0 A source -4.6 again 0.0 A
