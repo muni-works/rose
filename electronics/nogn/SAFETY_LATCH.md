@@ -274,9 +274,9 @@ The table above comes from my own short calculation, multisim's runs came later.
 **`U37` is rated for 85 °C around it,** so on the second board this fault may not last. **nerv switches the 48 V off, in hardware** (nerv, 2026-12-22, on paper):
 
 - **Trigger:** window comparator `U33` on nerv watches both wires. Good is 0.95 to 1.35 V on `SEAT1` and 1.50 to 1.90 V on `SEAT2`; 48 V leaves the window within a few µs.
-- **Time:** port 5's breaker gets its off signal within about 1 ms, port 6's within about 5 ms, without a program. Neither comes back by itself. nerv stores the fault and blocks arming until a person confirms, also after a power cycle.
-- **nerv's cut also acts on a break:** a seat wire open for about 45 µs switches both ports off until a person comes (nerv, from the drawing). If the neck test shows such breaks, nerv would slow the filter to about 1 ms, and port 5's 1 ms here becomes about 2 ms.
-- **`R838` gets 3 to 4 mJ in that time,** no heat to speak of **[C]**.
+- **Time:** **new (nerv, coordinator agrees, audit is reading it, not drawn): 48 V on a seat wire is seen after at most 0.13 ms, an open contact after 1.1 to 3.0 ms, then both ports go off,** without a program. Before: about 1 ms for port 5, 5 ms for port 6. Neither comes back by itself. nerv stores the fault and blocks arming until a person confirms, also after a power cycle.
+- **nerv's cut also acts on a break:** a seat wire open for over 3.0 ms switches both ports off until a person comes. Today it's about 45 µs, which a bouncing contact could reach.
+- **`R838` gets 2 mJ at most in 3 ms,** no heat to speak of **[C]**.
 - **48 V stays only with a second fault:** a port transistor on nerv failed short, or 48 V from somewhere other than ports 5 and 6. Then the table applies and `U37` runs over its rating.
 - **Accepted without another part** (coordinator, 2026-12-22), **if nerv finds a shorted port transistor at every start, before the head gets power.** nerv's answer, on paper:
   - **Port 5, today: no.** One of its two transistors shorted: the other still cuts, but nobody notices. **nerv's next version** measures the point between them before the head gets power. Not drawn yet.

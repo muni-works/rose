@@ -23,7 +23,7 @@ nerv's figures are from the drawing, not simulated or measured. So count every b
 - **But each break over the limit ends the walk:** no 48 V, about 12 minutes at 47 W (hart), then a person has to switch on again. The head ends the step, puts the feet together, sits and reports it.
 - **A break shorter than the limit** isn't noticed by anyone. Count them anyway, they show wear.
 - **A single short break must not end the walk** (coordinator). For that:
-  1. **nerv: a slower seat filter,** 330 instead of 10 nF: about 1.5 and 1.7 ms instead of 0.045 and 0.053, at least about 1 ms with tolerances (nerv, calculated, not drawn; coordinator and audit still have to accept the longer switch-off). **Many short breaks add up:** open for more than about a tenth of the time still switches off. Needed in any case. Port 5's 1 ms in `SAFETY_LATCH.md` becomes about 2 ms, harmless for `R838`: 6 to 8 mJ **[C]**.
+  1. **nerv: a slower seat filter.** The coordinator agrees, the audit is reading it, not drawn yet. 470 nF on `SEAT1`, 390 nF on `SEAT2`: **a single break up to 1.0 ms surely passes** (1.1 calculated), over 3.0 ms both ports are surely off. With one ground wire broken only about 0.4 ms pass. **Many short breaks add up,** the filter needs a few ms to recover, so count how much of the time a contact is open too.
   2. **The 48 V refill may not need anything new.** nerv counted with 1 µH and 0.12 Ω between the plug and our 16 µF. **There's more in the way: `L11`, 15 µH with `R912`, 4.7 Ω, beside it, then `U32`.** `U32` cuts at 3.6 to 5.9 A, nerv at 7.0 to 9.1 A **[C, by hand]**. So `U32` should open first and nerv's breaker stay closed. Only about 1 A of margin, and it depends on microseconds: multisim has to show it.
   3. **Then `U32` stays off after a refill of more than about 10 V.** With a good pack `U36` can release it: `SW_HOLD` low, then high again, one short pulse. Three tries, as today. The rule isn't written yet.
   4. **The head walks on through a gap of up to 1 s** if the pack is good and enough charge is counted. Longer: finish the step, sit. rose and nerv have to agree.
@@ -57,7 +57,8 @@ The maker promises no break over 1 µs at 20 g and 50 g shock, for one new pin p
 | What was seen | What follows |
 |---|---|
 | Single power contacts break, both of a pole never together for 0.01 ms or more, seat contacts neither, `J800` stays over 34 V | passed |
-| Both together or a seat contact, 0.01 ms up to 1 ms | springs, depth or places first, repeat. If it stays: the two changes at nerv and here |
+| Both 48 V contacts of a pole together, 0.01 ms up to 1 ms | springs, depth or places first, repeat. If it stays: `L11` and `U32` have to carry it, see above |
+| A seat contact, 0.01 ms up to 1.0 ms, one at a time | passes with nerv's new filter, not with today's. Springs, depth or places first all the same |
 | Longer than 1 ms after that | the neck isn't fit for walking. The cells keep the head alive, but every such break ends the walk |
 
 **Passing once doesn't prove "never".** No break in N hours only says that breaks are rarer than about once in N/3 hours (95 %). **rose's proposal: less than one break in a million steps,** shown by none in 3 million. **Agreed (coordinator, 2026-12-22) as the goal before the robot walks freely. For first tests in the support none in 300,000 is enough,** about 3.5 hours at 25 jolts a second. **Without the overhead support a single break must not matter at all** (rose): that's what the cells are for.
