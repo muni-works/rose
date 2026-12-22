@@ -1103,3 +1103,22 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - **Fleet rules of 22 December apply:** first robot adults only, nothing designed for children, no refining on paper where a measurement is next.
 - **audit, first robot:** a whole hand need not fit at the stops, because nobody is within reach of the head on the robot in any pose. 47 may nod as far as 55, leave room for shorter stops. With a hard neck the head does not nod on the desk either while someone is next to it.
 - **Holding block for head swap and battery pull (audit, hart):** goes in from outside without reaching into a gap, holds 0.54 Nm with margin, stays in until the head is off, bright ribbon, maybe also with the body leaning 12 to 20 forward. Plan a place in the new neck, not drawn before Cam's choice.
+
+**Cam on the smooth necks, 22 December: "B is closest to what i'm looking for, but the desk plate is too thick (think - what would apple ship?) lets keep iterating", then "why can't we put pan inside the neck?"** B is the direction, not final, the 56 mm base is out. Three thin bases shown to Cam, looks only, all by hand, nothing measured:
+
+| | 1 Rising plate | 2 Flat disc | 3 Slim neck |
+|---|---|---|---|
+| Turn motor | in the neck | in the neck | in the robot's chest, none on the desk |
+| Desk to head underside | 77 | 77 | 72 |
+| Base | 190 across, edge 8, about 23 at the seam | 184 across, 20 | 180 across, edge 8, about 25 at the seam |
+| Neck front to back | 53 | 53 | 28 |
+| Steel base / all | 2.7 / 4.2 kg | 3.3 / 4.8 kg | 2.3 / 3.8 kg |
+| Tips, pushed at the crown (goal 20 N) | 18 N | 19 N | 15 N |
+| gryp | fits if 72 across up to 34 high | today's lock does not fit the disc, new one unclear | works, four open points in the chest |
+| nogn's desk board | needs 16.5 of base at tall parts, 9.5 elsewhere: tight, not confirmed for this curve | fits | tight, not confirmed for this curve |
+
+- **Heights 40, 60, 63, 80 mm from the middle:** shape 1 32.3, 17.1, 15.8, 9.9. Shape 3 25.7, 15.2, 14.2, 9.2.
+- **Nod against the drawn neck:** sideways gap at 27 down 0.6 mm (1, 2) and 1.6 (3), touches at 30. At 13 back 12.5. So no powered nod with people in reach, in all three.
+- **Turn motor in the head: no.** There is room for one motor of 46 x 44 there and the nod motor has it.
+- Heat of nogn's brake resistor (up to 10 W for long) in a thin steel base: not checked.
+- **audit wants, once a shape is picked:** where gaps close and how small, each spot's distance from the nod axis (27 at least, about 80 for a powered nod near people), where a holding block goes in from outside.
