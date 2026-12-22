@@ -314,7 +314,7 @@ Every limit made for the old cells, from the library on main. **All new values a
          | 0.8 Nm | 11.5 W | 3.6 W | **7.5 W: over the 7, it would switch off in normal use** |
 
          - **Two things were missing (audit, 2026-12-22), and with them it doesn't fit even at 0.6:** the motor's gears take about 0.13 Nm on top, so 0.6 becomes about 6.5 W and 0.8 about 9.7. And the threshold in the example above is only 5.9 W at 36 V, before tolerance.
-         - **So nodding needs pauses from the start, with any ring (audit, hart). The 7 W stay, they protect the cell.** Nodding at most half of the time, by hand: about 3.3 W at 0.6 and 4.8 at 0.8, plus the electronics, not measured. At 0.8 and a low battery that leaves about 1 W for electronics and tolerance, so it's tight. gryp and skul say whether half of the time is enough. Never more than about 5 s of nodding in one go, because the limit averages over about 10. **A program does the pauses. If it fails, the limit in hardware trips, so the cell stays protected.**
+         - **So nodding needs pauses from the start, with any ring (audit, hart). The 7 W stay, they protect the cell.** Nodding at most half of the time, by hand: about 3.3 W at 0.6 and 4.8 at 0.8, plus the electronics, not measured. At 0.8 and a low battery that leaves about 1 W for electronics and tolerance, so it's tight. skul: half of the time is enough. Only movement counts, as long as the ring does the holding and the motor doesn't; gryp's word is still missing. Never more than about 5 s of nodding in one go, because the limit averages over about 10. **A program does the pauses. If it fails, the limit in hardware trips, so the cell stays protected.**
          - Leaning far over with a ring at 0.8, lifting takes about 17 W, so it trips after about 5 s.
          - The upper step can stay at 1.25 A for now: even with the clutch slipping at 2.5 Nm it's about 57 W of 60 at 48 V. That's tight.
          - Holding gets easier, the ring does it. Its heat is new, up to 1.5 W at the axis, and goes into the heat test.
@@ -391,16 +391,22 @@ Every limit made for the old cells, from the library on main. **All new values a
               - **So 0.4 is enough upright, not leaning or lying down.** There "without power" doesn't count as safe. About 60 N is over the 40 for adults too.
               - **Standing rule (Coordinator, 2026-12-22): nobody within reach of the head when the robot leans far over or lies down,** until this is solved.
               - **A tighter ring doesn't solve it (hart):** at 0.8 the motor needs up to 0.53 + 0.8 = 1.33 Nm to lift the head while leaning, and the clutch may slip at 1.3.
-              - **Balancing the head would, but not with the cell in it (skul, 2026-12-22, by hand and boxes).** Wanted: its weight never pulls more than 0.3 Nm in any position. The nodding part has 1.26 kg with its balance point 43 mm above the axis, 0.53 Nm; 0.3 needs 24 mm.
-                - **Counterweight: no.** There are only about 12 mm of lever below the axis. skul says 660 g; hart gets about 2 kg, because the added weight pulls too.
+              - **Balancing the head would, but not with the cell in it (skul, 2026-12-22, by hand, nothing weighed).** Wanted: its weight never pulls more than 0.3 Nm in any position. **skul's corrected table, the earlier 0.22 compared a light head with a heavy one:**
+
+                | nodding part | light | expected | heavy |
+                |---|---:|---:|---:|
+                | with tray, gas way and cell | 0.31 Nm | **0.40** | 0.54 |
+                | without them | 0.18 | **0.24** | 0.32 |
+
+                - Taken out: tray 120 g at 60 mm above the axis, gas way 80 g at 80, cell 40 g at 60. **Without them 0.3 is likely, not certain.** Only weighed parts settle it. Until then hart calculates with the heavy head.
+                - **Counterweight: no.** About 850 g for the expected head, 2 kg for the heavy one (skul, hart).
                 - Moving tray, cell and gas way down: no place. Computer 8 mm lower: under a tenth of what's needed. Cell below the turn motor: upright it reaches the body pack, lying it's too wide. A spring only helps while the robot stands upright.
-                - **Without the cell and its parts about 0.22 Nm (skul), within the limit. To check before anybody decides on it:** 240 g alone would have to sit about 130 mm above the axis for that, higher than the crown at about 100. So either more weight goes than 240 g, or it's less of a gain: 240 g at 90 mm leave about 0.32.
                 - A ring that holds 0.65 for sure: over the about 0.7 at most from the motor's limit once its spread is added, and more force to free a finger. No.
                 - **Another way, for gryp to check (hart): let the head sink slowly instead of falling.** A motor whose windings are shorted brakes itself without a supply. By hand from the same winding figure, with 0.13 Nm of pull left: about 1 rad/s, 0.1 m/s at the crown instead of 0.6. Open: whether the RS05 can do that with its supply cut and its driver dead.
                 - **A test with a falling head takes the place of the 0.3 Nm, for adults (hart's proposal, audit agrees, 2026-12-22).** For children nothing changes.
                   - Let go from the highest point, robot leaning and lying, **without the ring and without the gears' friction,** because the ring may be worn or oily.
                   - **20 N at most as the peak,** finger-sized tip, at every spot where a finger gets in. Cover new, aged, cold and warm. At the two chest gaps also with a hand-sized block; if a hand has room at the hard stop, that's solved too.
-                  - **Not met as drawn, by far.** With the ring at 0.4 the fall brings about 0.13 J, but without ring and gears the whole 0.53 Nm pull, about 0.5 J over one radian (hart, by hand). A cover that pushes with 20 N over the 3 mm it has left with a finger in it takes up 0.06.
+                  - **Not met as drawn, by far.** Without ring and gears the head's whole weight pulls, about 0.4 J over one radian for the expected head, 0.54 for the heavy one (hart, by hand). At 20 N that takes 20 to 27 mm of give in the cover, measured with a finger in it. It has 3. skul's idea, not checked: with the 55 mm neck leave the turn motor as deep as at 47, about 8 mm more. **So the fall itself has to get slower or shorter.**
                   - A head landing on somebody from outside isn't covered by it. "Nobody within reach" stays for leaning and lying down, until the test has passed.
             - It isn't rigid: a child can push the head by hand. Accepted, a rigid pin would hold a finger caught.
             - The ring's friction comes off the force the motor can put on a finger, but it's no protection to count on.
