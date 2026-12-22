@@ -82,11 +82,12 @@
 ## Conditions for the bolt (audit)
 audit says yes for the first robot on the bench, and looks at it again before it walks free. nerv hasn't answered yet.
 1. **A latch that isn't fully up gets noticed.** Switch A feels the latch's tongue, switch B the last bit of the turn. If either is missing: no 48 V on the pads and no start. While running, the head's power goes and the nod stops. Possible on paper: the tongue reaches through a notch in the head's hub.
-2. **Without the latch the head doesn't turn out by itself.** To be tested with the latch taken out, at twice the largest turning load. **Open which load counts:** about 4 Nm with the motor at its normal limit, about 13 with a runaway. Three spring-loaded balls look possible for 4. The latch gets two springs.
-3. **The seat contacts switch off at least 100 ms before the power contacts part, even if one of them sticks closed,** at the fastest turn by hand. **Not shown yet:** with A stuck about 90 ms are left, by estimate.
+2. **Without the latch the head doesn't turn out by itself: at least 4 Nm,** measured with the latch taken out, on the worn and greased lock after at least 500 swaps. With one of three balls failed still 2 Nm. A runaway motor isn't counted, because switch A cuts its power. Plan: three spring-loaded balls, about 50 N each for 4 Nm, so stronger ones for wear. Whether they fit isn't checked.
+3. **At least 20 ms from switch B opening until the first power contact parts,** with switch A stuck closed, at the fastest turn by hand. By estimate about 90 ms are there at 8 rad/s, so normal pads will do. To measure: how fast people really turn it, and how long the pads take to go dead on both halves. It only holds for turning, so the lock has to prevent pulling off or tipping.
+   - nerv reads A and B separately. At every swap both have to open, A before B, otherwise no start until a person has looked at it.
 4. **Service list:** press the latch with voltage on the pads, it must not move.
 
-If 2 or 3 can't be done, the bolt has to hold the lock itself, and that's a question for Cam.
+If the balls don't fit, audit gets told before anything else changes. If 2 can't be done at all, the bolt has to hold the lock itself, and that's a question for Cam.
 
 ## Not solved
 - Whether these three ideas fit, with real parts.
