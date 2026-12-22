@@ -34,7 +34,7 @@ Space per side on the mini for a loose plug pushed up last, from z 37 to 90, wir
 | Hottest cell | Head does | Whole head | Back up at |
 | --- | --- | --- | --- |
 | 42 to 46 C | fan ramps up to full | 41 W | |
-| 45 | charging off. hart's own margin | | 40, hart |
+| 45 | charging off. hart's own margin | | 43, after at least 5 minutes, hart |
 | 47 | module to a 10 W mode, head says "reduced". *Unproven: NVIDIA's own 10 W mode needs a restart, nogn plans another one* | 36 W | 44 |
 | 48 | head moves half of the time, not at half speed | 30 W | 45 |
 | 49 | no head movements | 25 W | 46 |
@@ -70,7 +70,7 @@ Where the hottest cell settles, aged battery, 25% less air, 900 mm2 of foam work
 
 ### Charging
 
-hart's numbers: 45 C is hart's own margin, the maker's sheet allows 0 to 60 C ambient for charging. After a stop at 45, charging starts again at 40. At most 2 A, 0.4 to 0.5 W in the cells and up to 2.5 W in the charger. Sensor error: use 2 C. `charge.rs`, calculated.
+hart's numbers: 45 C is hart's own margin, the maker's sheet allows 0 to 60 C ambient for charging. After a stop at 45, charging starts again at 43, after at least 5 minutes. Today's firmware still says 40. At most 2 A, 0.4 to 0.5 W in the cells and up to 2.5 W in the charger. Sensor error: use 2 C. `charge.rs`, calculated.
 
 Hottest cell, aged battery, 25% less air, 900 mm2 of foam. "Paused" on the neck needs nogn's 12.0 V rail to carry the head, open for a nearly full pack.
 
@@ -86,7 +86,7 @@ Hottest cell, aged battery, 25% less air, 900 mm2 of foam. "Paused" on the neck 
 - **USB-C gives at most 2 A at the battery's voltage, head included: 18 to 25 W** (hart). So it only charges while the whole head uses less than that. At 41 W the cells still give 1.8 A, at 36 W 1.3 A, at 25 W about 0.3 A. A figure of 32 W went round for a while; it's wrong.
 - **Neck:** includes up to 0.8 W from nogn's new diode. The 12 V rail stays at 12.0 V. While the pack is above that, the cells carry the head: then "Battery only" holds, for a short time. Below that they carry almost nothing.
 - **Fan stopped, 41 W, 30 C room, rough guess** (`fanstop.rs`): after 60 s the air at the board is at 56 to 65 C, the module's outside at 85 to 94, the cells 1.4 to 1.9 C warmer. nogn's cut from missing fan pulses comes after 40 to 50 s.
-- **Trap at 30 C on USB-C:** once charging pauses at 45, the head runs on the cells alone, and even at 25 W they only cool to 40.6, not to 40. Charging never starts again and the battery runs down with the cable in. That is why USB-C has its own step at 44.
+- **Trap at 30 C on USB-C, fixed with the restart at 43:** with 40, a paused head on the cells alone would only cool to 40.6, never start charging again and run the battery down with the cable in. USB-C also has its own step at 44.
 
 Working cell for the mini: Molicel P28A, 30 mOhm new and 45 mOhm aged. The aged figure is a guess, and no cell has been measured. `p28.rs`.
 
@@ -158,6 +158,24 @@ Module side of the board, checked with everything else in place by the numbers:
 - **Top end:** also 10 mm high, but neck wires and battery leads leave there on the mini.
 - **Long edges, mini:** no. The spine's rear posts pass there, and tall parts block the air into the fins.
 - **Back:** no spot with 6.5 mm of height on the mini. 3.4 mm at most.
+
+## Insulated from the robot's frame
+
+Rule from the coordinator: the robot's metal frame may touch GND only on nerv. In the head the yaw motor belongs to the frame. Shell and spine are plastic, which speaks against the aluminium spine.
+
+| Part | State |
+| --- | --- |
+| Heatsink, module standoffs | mini insulated; pro to be checked against the metal strips and through-bolts at the neck, once drawn |
+| Cameras | open, holder not drawn. Plastic holder, and a cover in front of any metal |
+| Wi-Fi antennas, microphone board | open, not drawn |
+| Speaker | not confirmed: the cup is open at the back, towards the yaw motor. Needs a plastic back |
+| USB-C | **neither shell has an opening** |
+| Fan | insulated on the mini by its plastic holder; pro not drawn |
+| Battery cells | live. Closed plastic all round, 1.2 mm wall planned by hart, 21.6 mm outside |
+
+Pack in a fall: 220 g at 150 times gravity, about 325 N, doubled for the plastic (hart, from the UN 38.3 shock test). No proof for a real fall, a drop test has to follow.
+
+Fan, from Sunon's catalogue 255-E: G99 is automatic restart plus a speed signal, two pulses per turn, at most 13.8 V on the signal wire. No PWM version in this size. 12 V, 70 mA, wires 295 mm. The lowest running voltage and the frame's material aren't given.
 
 ## Drip lip
 
