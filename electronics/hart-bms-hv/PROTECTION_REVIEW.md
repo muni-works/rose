@@ -193,7 +193,8 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
   - **After such a stop nogn doesn't charge the pack either** (Coordinator, 2026-12-22). The pack enforces it itself: rose#142, tested only in simulation. nogn sees `stop` with `0x80` set and offers no charge and no wake pulses. When it has forgotten that, after losing power, one try is harmless: the pack answers with the stop and takes nothing.
   - **A stopped pack switches itself off after an hour,** so it doesn't drain (Coordinator, rose#142). The hour starts once the reason is in flash and reads back right. With a low cell it's one minute. A charger changes neither.
   - **The press that wakes it never ends the stop.** The LEDs show the reason for 5 s, and only a press after that counts. Plugging in may wake it but ends nothing. A record that can't be read is a stop with code 6, unknown reason.
-  - **Three shorts in a row and the pack is done** (proposed): stop code 10, five blinks, no button clears it. An hour with the output on starts the count again. Overcurrent and heat don't count.
+  - **A total count of shorts that never resets** goes to the head, which says "check the wiring" from the third on (Coordinator). It only warns. Comes with the new message format.
+  - **Three shorts in a row and the pack is done** (Coordinator): stop code 10, five blinks, no button clears it. An hour with the output on starts the count again. Overcurrent and heat don't count.
   - **A misread trip bit** while the FETs are on only pauses charging. It's back about 1 s after the bit reads right again, without anybody touching the pack. If the chip goes on reporting it, the button or a restart of the chip clears it.
   - **Found on the way:** the firmware switched off with `0x000F`, which is DEEPSLEEP. SHUTDOWN is `0x0010` (TI SLUUBY2B). The reset pin, held high at the same time, probably did it anyway. Not tried on a board.
   - **"Off" shown on the pack:** the firmware notes the swap in flash. A tap then wakes only the processor, the FETs stay off, and once the output measures below 1 V all four LEDs blink slowly together for 5 s: off, safe to unplug. Then it goes back to sleep. A 3 s press or charge voltage starts it normally and clears the note.
@@ -892,28 +893,48 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | 7 µs | 0.64 | 0.67 | 0.68 | 91 / 96 / 106 A |
   | 10 µs | 0.69 | 0.71 | 0.73 | 85 / 87 / 95 A |
 
-- **Recommended by multisim and hart: way 2, with 5.5 µs and 200 A.** It doesn't rest on a delay TI doesn't specify. The Coordinator decides. Both together haven't been run.
+- **Decided (Coordinator): way 2, with 5.5 µs and 200 A.** It doesn't rest on a delay TI doesn't specify.
 - **Or show that the AFE isn't late.** TI gives 0.6 µs typical and no maximum. Under about 1 µs, 47 nF passes with today's FET (0.66 when not late, 0.73 at 2 µs late). It takes a BQ76952 evaluation board, several chips and temperature. A measurement of a few chips is no guarantee for all of them.
 - **Helps, but doesn't replace it:** a stronger freewheel path takes the junction from 143 to 123 °C and raises the voltage to 87 V, against our 90 V limit.
 - The real delay goes on the bench list for the first board, behind a current-limited or fused supply.
 - **Joining the cells at −20 °C:** `PACK` and `LD` reach −0.39 and −0.40 V for 0.1 µs, behind 10 kΩ. The clamp's bias isn't up yet at that moment. Accepted as it is, but outside TI's −0.3 V.
 - **Pins:** multisim's tool knows `U9` now, and HV pro as drawn at `5508cba6` passes its standard run. That run uses 84 mΩ and no late AFE, so it doesn't settle the short.
 
-### HV pro: sketch of a hardware short trip
+### HV pro: our own hardware short trip
 
-On paper only, no part numbers, nothing drawn (2026-12-22). Simulated with an ideal comparator and latch.
+**Approved by the Coordinator (2026-12-22), with today's FET.** On paper only. It's drawn once the pull-down below is settled and multisim has run it again.
 
 | step | how |
 |---|---|
-| sense | its own RC filter (5.5 µs) from both shunts, not shared with the AFE's |
-| compare | a comparator with a fixed reference, supplied from the pack's 5 V. 200 A (100 mV), 180 to 220 A with tolerances: above the limb short (115 A at most at 5.5 µs, with 2 nH) and nerv's 128 A. Below 184 A it may trip before the AFE does, which is fine |
-| remember | its own latch, separate from the overvoltage latch. **It powers up as "tripped"** |
-| switch off | pulls the discharge gate stage down through its own transistor, much harder than `LAT_N`'s 470 kΩ, and takes the AFE off the stage through `Q21`. Discharge FETs only |
-| **not solved yet** | multisim pulls `DSG_DRV` to B− through 20 Ω. That's right during a short, when the output is near 0 V. **But if the output still has 50 V on it (a second pack, a charger), current flows from the output through `Q12`'s collector and base into those 20 Ω, about 2.5 A, for as long as the latch holds.** So: a short hard pulse, then a weak hold like `LAT_N`'s, or a diode in `Q12`'s collector. Pulling to `PACK_POS` instead gives 91 V across the FETs and −0.65 V at the AFE: not as is |
-| reset | a pulse from the processor after a person pressed the button, through a capacitor, so a processor pin stuck high can't hold the latch open |
+| sense | own filter from both shunts, 5.5 µs, not shared with the AFE's. Small resistors (10 Ω per line, about 1 µF), because the amplifier draws current through them |
+| compare | **working choice: TI INA301A1,** amplifier and comparator in one, on the pack's 5 V. 100 mV × 20 against 2.0 V, set by one 25 kΩ resistor. TI's limits (SBOS713A, −40 to 125 °C): 125 µV, 0.1 %, 3.5 mV at the comparator, 1 % at the threshold. By hand **about 194 to 206 A** with a 1 % shunt and 0.3 % for the filter, without the shunt's drift. Answers in 1 µs, 1.5 at most |
+| remember | a transistor pair like `Q15`/`Q16`, fed from `B_FUSED`. It needs neither the 5 V nor the processor, so losing those doesn't let go of the trip. Separate from the overvoltage latch |
+| switch off | see below. Discharge FETs only; `Q22` takes the AFE off the stage at the same time |
+| reset | a pulse from the processor after the button rule, through a capacitor, so a pin stuck high can't hold the latch open |
 
-- **A dead comparator is noticed at start:** the processor feeds a test voltage into the comparator's input, reads that the latch set, and only then resets it. No trip in the test, no start. A fault later on shows at the next start; the AFE is still there as the second trip.
-- **To check when drawn:** the comparator's inputs at 1 V and more in a short, false trips when the cells are joined, and every new part between pack voltage and logic in the bridge check.
+- **Pull-down, open.** multisim's run used 20 Ω from `DSG_DRV` to B−. If the output keeps 50 V (a second pack, a charger), about 2.5 A flows back through it, along two ways: `Q12`'s collector, and `D9` forward into `Q12`'s emitter. **So a diode in `Q12`'s collector doesn't solve it.**
+  - **A, preferred: `Q14` pulls `DSG_DRV` to the output,** as it does for the overvoltage latch today, only harder: its base through 10 kΩ instead of 470 kΩ. That holds for ever and takes at most 5 mA with 50 V on the output. An ideal pull to the output was too fast in simulation (91 V at the FETs, limit 90, and −0.65 V at `AFE_DSG`). Bigger gate resistors than 4.7 Ω and a clamp diode at `AFE_DSG` (LV has one) may fix both.
+  - **B:** 20 Ω for 10 to 20 µs, then 100 kΩ.
+- **Self-test at every start, before the robot may draw current.** After the precharge the discharge FETs go on, then:
+  1. A test signal worth about 170 A must not trip it.
+  2. One worth about 230 A must, **and the gate voltage has to fall.** It's read at the gate itself, so this proves the way from the filter to the gates.
+  3. Reset, and the gate has to come back.
+  - Any step wrong: output off, with its own stop code. A FET that has failed short shows earlier: the output is live before the precharge starts.
+  - The test can't find a loose sense wire at the shunt or a fault that comes later. That one shows at the next start.
+- **After a trip** the FETs stay off without any firmware. The firmware records it and applies the button rule.
+- **Margin against false trips, by hand** (the lowest trip is about 194 A; what the filter shows):
+
+  | case | reads |
+  |---|---|
+  | limb short on top of 64 A, 0 / 1 / 2 nH per shunt (multisim) | 97 / 102 / 115 A |
+  | plugged live into nerv, 4.5 µF, 0.3 µH, 0 / 1 / 2 nH | 51 / 60 / 80 A |
+  | same with 10 µF | 92 / 101 / 121 A |
+  | robot's highest current | 55 A (nerv's cap) |
+  | connecting a charger | the other direction, can't trip it |
+  | **live into 55 µF or more** (nerv's hot-swap failed short, or a torc without nerv) | **183 to 357 A: trips.** The precharge keeps this from happening in normal use |
+
+- **To run (multisim):** A and B, with the trip at 190 and 210 A, a slow comparator (1.5 µs) and transistors, 85 °C, the strongest and the weakest pack, the plug-in and load cases, and 50 V staying on the output.
+- **The stronger FET, IAUTN10S7N009, as a note:** same package outline and pad arrangement as today's TOLL part, but Infineon draws its own land for it (PG-HSOF-8-9, today's is -8-1), so the land has to be compared pad by pad. No price found. Both together would give the most margin and hasn't been run.
 
 ## Storage
 

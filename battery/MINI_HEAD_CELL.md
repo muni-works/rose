@@ -52,12 +52,16 @@ From the P28A sheet's discharge curves at 2.8 A, compared with its curve at 23 �
 
 ## Temperature and charging, for skul's room table
 
-- **The maker's limits** are 0 to 60 °C for charging and −40 to 60 °C for use, both as ambient temperature. **45 °C is our own limit.** Charging stops at 45 and starts again only at 40.
+- **The maker's limits** are 0 to 60 °C for charging and −40 to 60 °C for use, both as ambient temperature. **45 °C is our own limit.** Charging stops at 45 and starts again only at 40 in today's firmware. **To change: start again at 43, after a pause of at least 5 minutes** (skul: on USB-C in a 30 °C room the cells only cool to 40.6, so charging would never come back).
 - **Sensor error around 45 to 50 °C: about ±1 °C** for sensor and chip together, by hand: sensor 1 % and 1 % B-value (0.5 to 0.6 °C), the chip's pull-up drift (0.3 °C), the rest rounding. How well the sensor touches the cell isn't in that and isn't measured. **Use 2 °C.** The pack uses the hottest of its three readings.
 - **Heat from charging at 2 A:** cells 0.4 W new, 0.5 W aged (30 and 45 mΩ each), and about 1.5 to 2.5 W in the charger (24 W out at 90 to 94 %). TI's typical curves give about 94.5 % from 20 V and 96.5 % from 12 V, on TI's board, before our fuse, shunts and `Q7`. By hand, not measured.
 - **On the neck** the head runs from nogn's 12.0 V rail, not from the cells, once the pack has fallen to about 12.0 V (nogn). Above that the cells still carry it.
 - **2 A is a limit on everything the charger puts out,** head included: 18 to 25 W, depending on the pack's voltage. So 20 V on USB-C brings no more than 15 V would, unless that setting goes up. The cell's standard charge current is 2.8 A.
 - **On USB-C** everything goes through the pack. The charger gives 2 A at most and the cells the rest: at 47 W about 2.3 A instead of 4.3 A, so 0.5 W of heat instead of 1.7 W (new cells). With charging paused the cells carry it all.
+
+## Housing of the head pack
+
+Agreed with skul, not drawn: closed plastic all round every cell, 1.2 mm wall (V-0), 21.6 mm outside at most, tolerances included. The pack is held only by its housing, on two shoulders on the box: one to stand on, one for the bar that holds it down. Fall: calculate with 150 times gravity, the shock from the UN 38.3 transport test for small batteries, about 325 N at 220 g, and twice that for the plastic.
 
 ## Measuring a cell
 
