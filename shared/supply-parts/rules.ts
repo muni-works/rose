@@ -47,6 +47,8 @@ export const RULES: Rule[] = [
     person: ["input: TI's own circuit has two of 2.2 uF; output capacitor, ripple network and input damping by hand"],
   },
   { chip: /^LM5145/, sheet: "TI LM5145, VCC section", needs: [cap(/^VCC$/, 1, { max: 5 }), cap(/^BST$/, 0.1, { to: /^SW$/ })], person: ["input and output capacitors, coil and compensation by hand"] },
+  { chip: /^AP2112/, sheet: "Diodes AP2112, application circuit and note 4: 1 uF X5R or X7R in and out", needs: [cap(/^VIN$/, 1), cap(/^VOUT$/, 1)] },
+  { chip: /^TPD4E05U06/, sheet: "TI TPD4E05U06 pin table: no supply pin", needs: [] },
   { chip: /^TPS709/, sheet: "TI TPS709 8.1.1: 1.5 uF real from 1.5 V up", needs: [cap(/^OUT$/, 1.5, { real, max: 47 })] },
   { chip: /^LM74700/, sheet: "TI LM74700 recommended operating conditions", needs: [cap(/^VCAP$/, 0.1, { to: /^ANODE$/, real })] },
   {

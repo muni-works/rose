@@ -88,3 +88,8 @@ test("every part is accounted for, and a chip without a rule is not checked", ()
   assert.equal(new Set(r.rows.map((x) => x.ref)).size + r.notChips.length, r.total);
   assert.equal(r.rows[0].status, "unchecked");
 });
+
+test("a chip that needs no supply parts is still listed", () => {
+  const r = check(board("TPD4E05U06DQAR", { "D1+": "SDA", GND: "GND" }, []));
+  assert.deepEqual(r.rows.map((x) => [x.ref, x.status]), [["U1", "ok"]]);
+});

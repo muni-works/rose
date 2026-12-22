@@ -100,6 +100,7 @@ export const check = (sch: Schematic, lowNets: string[] = [], readings: Record<s
       continue;
     }
     const lines = rule.needs.map((n) => judge(part, n)).concat((rule.person ?? []).map((why) => ({ status: "partly" as Status, why })));
+    if (!lines.length) lines.push({ status: "ok", why: `its sheet asks for no supply parts (${rule.sheet})` });
     for (const { status, why } of lines) {
       const line = status === "ok" ? why : `${why} [${rule.sheet}]`;
       const read = status === "partly" ? readings[ref]?.find((r) => r.value === value && r.line === line) : undefined;

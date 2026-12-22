@@ -160,13 +160,14 @@ Applied after the routing in this package was completed, then the whole board wa
 2. **`electronics/nerv/nerv.loon` placement/model sync (done, verify on next regen).** The 36 placement moves are now written back into the `EcadPlace` / `EcadPlaceBack` entries in `nerv.loon`, matching `place/nerv_card_fin.kicad_pcb` to within 0.005 mm. The `J7` footprint is `nerv:Samtec_ESW_2x04_klik` and its `kicad_mod` now points at `nerv.3dshapes/Samtec_ESW_2x04_klik.wrl`; the XT30 courtyard fix lives in `nerv.pretty/AMASS_XT30PW22_M.kicad_mod`, which `nerv.loon` references by name. The committed package is still generated from `place/nerv_card_fin.kicad_pcb`, so run a loon-to-pcb regen and diff before trusting the two paths to agree.
 3. **Nothing has been uploaded, quoted, or ordered.** Rev A2 fab still requires Cam's explicit go.
 
-## Polarity, supply-parts and copper checks
+## Polarity, supply-parts, copper and bridge checks
 
-Required before any order: [LOON.md](../../../LOON.md), "Before a board can be ordered", items 6 to 8. A blank or outdated row blocks the order. If the board changes, run them again.
+Required before any order: [LOON.md](../../../LOON.md), "Before a board can be ordered", items 6 to 9. A blank or outdated row blocks the order. If the board changes, run them again.
 
 | Check | Board commit | Check's commit | Result | Read by |
 |---|---|---|---|---|
 | `shared/polarity-check` | – | – | **not run on this package** | – |
 | multisim `hart-check run=clamps` | – | – | **not run on this package** | – |
 | `shared/supply-parts` | – | – | **not run on this package** | – |
+| `shared/bridge-check` | – | – | **not run on this package** | – |
 | `shared/copper-check` | 8c8e645 | 05b1057 | No copper is laid by hand in the Loon. All 1392 vias, 14075 traces of the board are in the fab files. Copper areas not checked | – |

@@ -48,13 +48,14 @@ Note for `mini` 2S bring-up: on a 2S1P stack, tie `TAP_B2` to `TAP_B1` at `J2` (
 - **`F5` (`SFH-1212A`):** Dexerials/Sony Chemicals 12 A 3-terminal chemical fuse (7.4–13.8 V heater operating range covers both 2S `mini` and 3S `head`); hand-populate or consign to assembly house.
 - **`Q1`–`Q6` (`CSD17578Q5A`):** Active at TI/DigiKey (`296-48512-1-ND`); if assembling turnkey at JLCPCB without consignment, `AON6512` / `SIR880DP` in 5x6 DFN-8 are pin-compatible 30 V alternatives.
 
-## Polarity, supply-parts and copper checks
+## Polarity, supply-parts, copper and bridge checks
 
-Required before any order: [LOON.md](../../../LOON.md), "Before a board can be ordered", items 6 to 8. A blank or outdated row blocks the order. If the board changes, run them again.
+Required before any order: [LOON.md](../../../LOON.md), "Before a board can be ordered", items 6 to 9. A blank or outdated row blocks the order. If the board changes, run them again.
 
 | Check | Board commit | Check's commit | Result | Read by |
 |---|---|---|---|---|
 | `shared/polarity-check` | – | – | **not run on this package** | – |
 | multisim `hart-check run=clamps` | – | – | **not run on this package** | – |
 | `shared/supply-parts` | – | – | **not run on this package** | – |
+| `shared/bridge-check` | – | – | **not run on this package** | – |
 | `shared/copper-check` | 8c8e645 | 05b1057 | No copper is laid by hand in the Loon. All 484 vias, 3286 traces of the board are in the fab files. Copper areas not checked | – |
