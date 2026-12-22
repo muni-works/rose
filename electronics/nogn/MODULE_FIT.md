@@ -44,19 +44,22 @@ In order: a clamp diode on `V12`, a fast switch, a small choke, then capacitors 
 
 - **Switch: TI TPS25983.** 26 V in, 30 V absolute maximum, 18 A, 4.5 mΩ at most, adjustable over-voltage cut-off **[D]**. It only blocks reverse current with an extra FET, which we leave out, because NVIDIA doesn't want it blocked.
 - **`U800`'s family is too slow:** 8.5 to 14 µs **[D]**. The TPS25983 takes 2.6 µs typical. **TI gives no maximum.**
+- **Choke:** 3.3 µH, about 12 A saturation, such as Coilcraft XAL7030-332 (3.37 mm at most).
+- **At the module:** 44 µF of ceramics and a 100 µF, 25 V polymer capacitor.
 - **Second clamp: TI TVS1400,** 19.3 V at most at 35 A and 125 °C **[D]**. Its standoff is 14 V, so the rail must stay below that.
 - **Main clamp:** a 3 kW diode, 16 V type. Its figures are the usual limits for that type, with the breakdown voltage raised about 10 % for heat **[E]**. They aren't from a maker's sheet yet.
 
-Highest voltage at the module **[C]**. 36 to 60 V in, `L1` saturating, capacitors at their limits, switch set to trip at 15.6 V at most, 44 µF at the module:
+**The choke and capacitors are sized for a switch three times slower than typical,** because TI gives no maximum. The target is 18 V. Highest voltage at the module **[C]**: 36 to 60 V in, `L1` saturating, choke and capacitors 20 % low, switch set to trip at 15.6 V at most:
 
-| Choke | Switch takes 2.6 µs (typical) | 5.2 µs | 7.8 µs |
+| Choke, extra capacitor | Typical, 2.6 µs | Three times, 7.8 µs | Second clamp at 7.8 µs |
 |---|---|---|---|
-| none | 19.8 V | 21.2 V | 21.2 V |
-| 1.0 µH | 15.9 V | 20.5 V | 20.9 V |
-| **2.2 µH** | **15.3 V** | **18.7 V** | **20.0 V** |
+| 2.2 µH, none | 15.4 V | 20.3 V | 67 A, too much |
+| 2.2 µH, 100 µF | 13.5 V | 17.9 V | 29 A, 1.5 mJ |
+| **3.3 µH, 100 µF** | **13.4 V** | **16.4 V** | **4 A, 0.1 mJ** |
+| 4.7 µH, 100 µF | 13.3 V | 15.6 V | none |
 
-- **With 2.2 µH the module stays below 20 V up to twice the typical time.** At three times it reaches 20.0 V, and the second clamp takes 51 A, more than its rating. So this needs a maximum time from TI, or a bench test.
-- **The switch isn't enough by itself.** It needs the choke and the second clamp.
+- **The clamp survives with room to spare.** TI tests it with 5,000 pulses of 35 A at 125 °C **[D]**.
+- **Still to do:** a rerun by multisim, the switch's soft start into 144 µF, and stability of the choke with the module's constant-power load. The polymer capacitor's resistance should damp it. The bench test confirms the result.
 - **The rail itself peaks at 25.7 V,** because `L1` saturates and its current reaches about 140 A. The main clamp takes up to 72 A and about 11 mJ. With eight 10 µF capacitors instead of twelve, the rail reaches 26.6 V.
 
 **Parts on that rail against 25.7 V:**
@@ -65,10 +68,13 @@ Highest voltage at the module **[C]**. 36 to 60 V in, `L1` saturating, capacitor
 |---|---|---|
 | `U6`, `U7`, `U814`, `U706` today | below the peak | fail: replace as already agreed |
 | LM61495, planned for `U6` and `U7` | rated for 36 V in | passes |
-| `U19`, and the TPS259474 planned for `U814` | 28 V **[D]** | passes, 2.3 V spare |
+| `U19`, and the TPS259474 planned for `U814` | 28 V **[D]** | too thin: use TPS26600 |
+| TPS26600, for both | 62 V **[D]** | passes |
 | TPS70930, planned for `U706` | 30 V in | passes |
 | TPS25983 | 30 V **[D]** | passes |
 | Capacitors rated 25 V, including `C851`, `C794` and `C821` | 25 V | fail: 35 V or more |
+
+**TPS26600 instead of the 28 V eFuses:** 4.2 to 60 V, blocks reverse current by itself, limit 2.11 to 2.35 A at its highest setting **[D]**. hart's charger takes 1.8 A. The cost is heat: 150 mΩ typical and 250 mΩ at most, so 0.5 to 0.8 W while charging. It needs a new footprint.
 
 ### Lowest voltage at the module
 
@@ -82,8 +88,23 @@ Whole-head load, steady voltage after a step **[C]**. The resistance covers the 
 | 10.8 V | 9.9 V | 9.6 V | 8.8 V |
 
 - **An empty, cold, aged pack can't run 40 W.** Bold values are under the 8 V limit. hart hasn't given the cold, aged resistance yet, so the columns are a range, not a result.
-- **Proposed rule:** no 40 W mode with the pack below 10.8 V at rest, even on 48 V, because 48 V can disappear at any moment.
-- At 34 W, 9.0 V and 300 mΩ the rail falls to 6.7 V. That is below `U23`'s 7.1 V cut-off, so the head would switch off.
+- **40 W only above 10.8 V at rest, and only as a short burst** (coordinator).
+
+**34 W on the same pack:**
+
+| Pack at rest 9.0 V | 150 mΩ | 200 mΩ | 300 mΩ |
+|---|---|---|---|
+| 34 W mode | 8.0 V, 6.3 A | 7.7 V, 6.6 A | **6.7 V, 7.6 A** |
+| 15 W mode | 8.5 V, 3.5 A | 8.3 V, 3.6 A | 7.9 V, 3.8 A |
+
+- **At 300 mΩ the head reboots in a loop.** `U23` switches off at 7.1 V, the pack recovers to 9 V, and the head starts again about 3 s later.
+- **The current also exceeds the pack's 5 A** (hart's notes) in every 34 W case above.
+
+**Plan:**
+
+1. **The mode follows the pack before the load does.** Software knows the pack's resting voltage and measures its resistance. It allows a mode only if the rail would stay above 8.0 V and the current within hart's limit. At 300 mΩ, 34 W would need 9.9 V at rest for the voltage alone.
+2. **A comparator on the rail, at about 8.6 V,** interrupts the module, which drops to 15 W at once. It catches what the estimate misses. The design guide shows no hardware throttle pin, so this last step is software.
+3. **No restart loop:** after a low-voltage switch-off the head must need a clearly higher voltage to start again, about 9.5 V, or 48 V. `U23` alone can't do that, because its hysteresis is 5 %. This goes into the latch circuit.
 
 ### Heat without `U5`
 
