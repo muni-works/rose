@@ -319,7 +319,7 @@
 [part "Q790" "Transistor_FET:BSS138" "NX3008NBK HDQ 1.8 <-> 3.3 V" "Package_TO_SOT_SMD:SOT-23" #["1" "+1V8" "2" "HDQ_1V8" "3" "PACK_HDQ"]]
 [r "R796" "10k" "PACK_HDQ" "+3V3"]
 [r "R797" "10k" "HDQ_1V8" "+1V8"]
-[part "D17" "Device:D_TVS" "SMBJ15A" "Diode_SMD:D_SMB" #["1" "GND" "2" "VBAT"]]
+[part "D17" "Device:D_Zener" "SMBJ15A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMB" #["1" "VBAT" "2" "GND"]]
 ;; pack VBAT -> VSYS_OR ideal diode
 [part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "Package_TO_SOT_SMD:SOT-23-6"
   #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "VBAT" "1" "OR2_CAP" "2" "GND"]]
@@ -484,7 +484,7 @@
 ;; SMAJ51A (D_SMA): Vrwm=51 V, Vbr=56.7-62.7 V clears 12S pack (50.4 V) and torc brake band (52.5-55 V),
 ;; Vc<=73 V at Port 5 IOC (2.5 A) stays under TPS26631 75 V 10 ms transient abs max (full 4.9 A 10/1000us surge
 ;; reaches 82.4 V; hard <67 V DC clamp at high surge would need an SMC foldback TVS like SMDJ51CA-N on rev B).
-[part "D808" "Device:D_TVS" "SMAJ51A" "Diode_SMD:D_SMA" #["1" "GND" "2" "CHUK_48V"]]
+[part "D808" "Device:D_Zener" "SMAJ51A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMA" #["1" "CHUK_48V" "2" "GND"]]
 [cfp "C804" "100n 100V" C0603 "CHUK_48V" "GND"]
 ;; 60 V eFuse, TPS26631 (SLVSDG2, auto-retry): IN CHUK_48V -> OUT VWIDE (feeds the LM5145 as before).
 ;; EN from chuk (mate-last) drives SHDN: off until the plate is fully seated. UVLO on ~36 V (1.2 V ref:
@@ -1430,8 +1430,8 @@
 [EcadPlace "C882" 54.65 42.29 270.0]
 [EcadPlace "C883" 47.75 40.50 270.0]
 [EcadPlace "D12" 15.30 39.04 0.0]
-[EcadPlace "D17" 17.51 50.80 270.0]
-[EcadPlaceBack "D808" 40.97 28.01 270.0]
+[EcadPlace "D17" 17.51 50.80 90.0]
+[EcadPlaceBack "D808" 40.97 28.01 90.0]
 [EcadPlaceBack "D810" 32.27 34.95 270.0]
 [EcadPlace "F1" -195.00 -10.00 0.0]
 [EcadPlace "U19" -20.00 -10.00 0.0]
