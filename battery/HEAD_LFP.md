@@ -416,7 +416,8 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 - In the hand the nod motor has no power: skul checks that the head can't flop and pinch fingers.
 
 **7. The neck breaks on purpose in a hard fall (gryp, 2026-12-22, on paper)**
-- A part below the neck's bearing gives way at 20 to 25 Nm, a catch holds the head, about 5° leaning in a mild fall and 16° in the worst (4.6 m/s), where the joint opens by about 15 mm on one side and the crown moves 44 mm (corrected by gryp). **It counts as a crash:** no use and no charging, 24 h as above, then service, also if everything still works. By rose's sum the pack sees 100 g or more.
+- A part below the neck's bearing gives way at 20 to 25 Nm, a catch holds the head, about 11° leaning in a free fall, with the joint open by about 11 mm on one side (gryp's third figure, it can still change). The joint is in the torso, so lock and turn motor lean along. **It counts as a crash:** no use and no charging, 24 h as above, then service, also if everything still works. By rose's sum the pack sees 100 g or more.
+- **From how many g it counts as damaged: 50 g for about 10 ms or longer** *(proposed)*. That's a stop from about 3 m/s, a fall from about half a metre. **There's no published limit for a pack like this;** it's meant to catch a drop from the hand and not every knock on a table. A sticker for 50 g that can be seen from outside. **Without a reading: a broken joint always counts, whatever the sticker says.**
 - The head's own tunnel sits above the joint and moves with the head. Its opening has to stay free with the head leaning to any side, 30 mm.
 - At the torso: 10 mm free all round the joint and everything hanging below it, counted from the leaning position. It never touches the shield over the body pack and never comes into the 20.5 mm above it.
 - 48 V goes off, but the head runs on from its pack. No wire in the neck may carry the pack's voltage.
@@ -455,6 +456,8 @@ Nominal = (power × time + 1 Wh for a sit and clean shutdown, nogn's figure) ÷ 
 **Gas opening for a smaller pack:** 6d. It's 7 cm² for a single cell, not 14.
 
 ## 6d. One of today's cells or three small ones?
+
+**Parked (Coordinator, 2026-12-22) until Cam has answered the question about capacitors.**
 
 Asked by the Coordinator, 2026-12-22, together with skul. By hand with a small step model, nothing measured. **Assumed:** 26 mΩ per cell after minutes, new; double when aged, with 80 % of the capacity; three times the aged value at 10 °C and six times at 0 °C (guesses, no sheet has cold curves); converter 90 %; the cell heats without any cooling, from 35 °C (25 °C room) or 40 °C (30 °C room), off at 53 °C; under 2.5 V counts as empty; 1 Wh kept back. **The small cells are assumed to be as good as today's for their size. Usually small ones are worse, and none has been looked for.**
 
@@ -504,7 +507,7 @@ Asked by the Coordinator, 2026-12-22, together with skul. By hand with a small s
 
 Asked by the Coordinator, 2026-12-22. **This comes before 6d.** By hand with a small model, nothing measured, nothing chosen or asked for.
 
-**Taken as the example: Maxwell BCAP0100 P270 S19** [9]. 100 F, 2.7 V, 22 × 46 mm, 21.1 g, 12 mΩ at most. End of its life by the sheet: 80 F and 24 mΩ. Charged to 2.5 V each, not 2.7, because heat and voltage age them: 1,500 h at 2.7 V and 65 °C, 1,000 h at 2.3 V and 85 °C. **In a head at 40 °C I'd expect one to three years** by the usual rule of doubling every 10 °C, a guess. Converter 90 %. Kept back: 470 J for a clean shutdown (13 s at 36 W).
+**Taken as the example: Maxwell BCAP0100 P270 S19** [9]. 100 F, 2.7 V, 22 × 46 mm, 21.1 g, 12 mΩ at most. End of its life by the sheet: 80 F and 24 mΩ. Charged to 2.5 V each, not 2.7, because heat and voltage age them: 1,500 h at 2.7 V and 65 °C, 1,000 h at 2.3 V and 85 °C. **In a head at 40 °C I'd expect about two years, at 50 °C one** (6f). Converter 90 %. Kept back: 470 J for a clean shutdown (13 s at 36 W).
 
 | | 6 pieces, 127 g | **8 pieces, 169 g** | 12 pieces, 253 g |
 |---|---|---|---|
@@ -548,6 +551,56 @@ The Coordinator's 2,200 J for six are right for new ones at 2.7 V. Aged and at 2
 - **Only if nogn can show about 5 W asleep for the whole head,** and that it wakes reliably. At 11 W it's 1.6 minutes.
 - **It isn't "harmless".** Before they sit beside people: overcharge, overheat and drop tests with the real build, vapour, cyanide and HF measured at the face. **I expect that to be easier to pass than with LFP, but nobody has shown it.**
 - Cam decided against capacitors before, for a head that had to run for ten minutes. This is for another job.
+
+## 6f. If it's capacitors: what that means
+
+**Plan on paper since 2026-12-22 (Coordinator), Cam has the question. Cells are parked: 6c, 6d, tunnel and gas opening rest until Cam has answered. The first heads run without any store. No capacitors in a head near people before their own overcharge, heat and drop tests have passed.** nogn first has to give the watts asleep for the whole head and the time to wake up.
+
+**1. Wear in a warm head**
+- **The maker's curve is for its large cells, not for ours:** at 65 °C they lose 15 % in 5,500 h at 2.5 V and about 28 % at 2.7 V, and every 10 °C less doubles the time [13]. Read off that curve, 20 % are lost after about 7,700 h at 2.5 V and 3,900 h at 2.7 V.
+- **Ours is given 1,500 h at 2.7 V and 65 °C [9], so about 0.4 of that.** Scaled, always charged to 2.5 V:
+
+  | in the head | 40 °C | 50 °C | 55 °C | 60 °C |
+  |---|---|---|---|---|
+  | **until 20 % are lost** | about 1.9 years | **1 year** | 8 months | 6 months |
+
+  An estimate from two sheets. The maker gives no figure for this can at 2.5 V. **So at 50 to 60 °C they'd be a part to swap every 6 to 12 months.**
+- **What helps:** the coolest place in the head, not over the computer. Less voltage while nothing is planned, topped up before a swap, but never under what a sit and shutdown needs while the robot walks.
+- **Noticing it:** at each start the board takes a known current for a few seconds and reads the voltage: the jump gives the resistance, the slope the capacitance, the temperature is read with it. **From that it works out how long it could sleep, and refuses a swap or a walk if it's too short.** Under 80 % or over twice the resistance: "swap at service". Each pair in series is compared, one that's off by more than 10 % counts as failed *(proposed)*.
+- **A module of its own, swapped at service from outside,** behind a screwed cover: all eight at once, never single ones, because a new one between old ones changes the voltages. It's emptied to 0 V first, and a light or a meter pad shows that. Its contacts are covered. skul and nogn to say whether that fits.
+
+**2. Without acetonitrile**
+- **Propylene carbonate: about 30 % less energy for the same farads (2.1 instead of 2.5 V), clearly more resistance in the cold, boils far higher, so hardly any vapour. It still burns, and the salt still has fluorine: HF stays possible.** The only one found with a sheet is KYOCERA AVX's flat SCP series, 3.5 to 15 F [14]. Eight of our cans would take about 60 of the 15 F pieces. **So today no real alternative,** unless somebody has a round one with 50 F or more. Not searched further, no maker asked.
+
+**3. Space for skul.** Can: 22 × 46 mm, up to 23 × 47 with tolerance. By boxes, 1 mm between the cans, without board, holder and walls.
+
+| | size | |
+|---|---|---|
+| one block, 2 × 4 standing | 47 × 95 × 47 mm | |
+| one row of eight | 23 × 191 × 47 mm | hardly |
+| **two groups of four** | 47 × 47 × 47 mm each | left and right, for example |
+| **four pairs** | 23 × 47 × 47 mm each | the smallest group: the two in parallel stay together |
+
+- Keep about 5 mm free at the end with the vent *(a guess, the sheet doesn't show which end)*. Leads between the groups carry about 6 A at most, fused at each group.
+- Six instead of eight: three pairs. Then asleep 2.4 instead of 3.6 minutes, aged.
+
+**4. What still applies without cells**
+
+| condition | without cells |
+|---|---|
+| gas-tight steel and mineral floor, 5.5 mm | **goes as a hot wall.** Instead a closed box round the capacitors, tight towards fan, motor and boards, because the vapour burns. Which material: after the burst test |
+| tray, tunnel, two openings of 7 cm², flaps | **go.** One small way out for vapour to the outside, not towards hands or face. Size open |
+| hot test at 450 to 700 °C | goes. Instead: the box when a can bursts |
+| steel over 100 kΩ, 3 mm to 48 V | only if the box is metal |
+| each lead through its own mineral gland | goes. The leads go through tight, plus and minus apart |
+| nod motor: current limit that stays off, temperature switch | **stay,** against fire and for the 45 °C on the post. The 130 J were for a cell; new: no can over 65 °C |
+| nod motor 23 mm away | no longer a problem of distance |
+| wall towards nogn's `Q1`, `Q2`, `Q44` | **stays until the burn test,** with a can behind it instead of a cell. Cans burst near 200 °C |
+| head's power cut within 1 s | **stays.** On the neck the supply doesn't run out. In the hand 2,000 J are left at most, which still feeds a burning part for 40 s at 50 W |
+| lock that travels with the head, own alarm | stay. New signs: voltage too high, a can too hot |
+| drop test, no use after a drop | stay. **New: after a drop it's emptied to 0 V at once.** Whether 24 h are then still needed, the test shows |
+| test at the face, 0.5 m | stays: acetonitrile, cyanide, HF, CO |
+| nobody there or overnight | not decided. Cam, after the tests |
 
 ## 7. A cell that lets gas out: noticing it, and what then
 
@@ -660,3 +713,7 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 [11] Maxwell safety sheet 3000389-EN.2, an older one for the family, not for this exact part.
 
 [12] HSE, EH40/2005, table 1: <https://www.hse.gov.uk/pubns/priced/eh40.pdf>. HF 1.5 mg/m³ for 8 hours, 2.5 for 15 minutes; acetonitrile 68 and 102; hydrogen cyanide 1 and 5.
+
+[13] Maxwell BOOSTCAP product guide 1014627.1 (2009), 5.2, figure 4: <https://maxwell.com/wp-content/uploads/2021/08/PG_boostcap_product_guide.pdf>. For the MC cells.
+
+[14] KYOCERA AVX PrizmaCap overview: <https://kyocera-avx.com/docs/FastFacts/prizmacap-fastfacts.pdf>. Cold: a search summary of a study in which the resistance rose from 135 to 876 mΩ between 60 and -40 °C, not read.
