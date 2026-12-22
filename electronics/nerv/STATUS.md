@@ -14,6 +14,7 @@
 - **Brake board's cut-off: one failed part in it can drop the robot while running.** Allowed in the support. Decided with Cam, with test results (coordinator 2026-12-22):
   - **Keep it as it is.** Costs: a stuck light, `U21`, `Q1` or an open `C18` during a run makes the robot fall. The self-test only finds it before the next start.
   - **Two sensors that both have to agree.** Costs: more parts, and one dead sensor would switch the protection off unnoticed until the next self-test. That protection stops about 1.1 kW without end if switch X is stuck on and a resistor touches ground: the rail beside the pack passes 60 °C about a second after that.
+- **Input breaker, new circuit (not drawn): one copy of the fast trip or of the hold stuck on switches the whole robot off while running.** Harmless in the support. Fitting both twice (coordinator 2026-12-22) doubles the parts that can do it.
 - **Too much current:** above about 39 A in all, or with several limbs below 15 A each, the pack or nerv's breaker may open before the limb's port (hart, rose). Only torque limits help.
 - **Limb port's timer** must empty between two stumble peaks, and rose's 0.3 s for a stumble must be shown.
 - **Several falls without a stop in between** (kore, calculated): with both brake channels good, switch X stays at 111 °C or less. **With one channel dead it gets to 172 °C at the third fall, 150 are allowed.** nerv sits when a dead channel is reported, but falls can come faster.
