@@ -106,9 +106,45 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 91 | No pack, good head: plug pulled at 40 different moments of the start, also slowly and crooked | count in the chip's flash stays 0 | it counts: longer than 0.5 s |
 | 92 | USB-C, service only: 20 V through 100 Ω on each data and CC pin of the socket, head off, on, and while its supply rises and falls slowly. Then a laptop plugged in with the head off | module side under 3.6 V, no rail over 0.1 V with the head off | more: another protection part |
 | 93 | Second charging stop: `U48` bridged, `U19` bridged, data wire cut, data wire on 3.3 V, chip erased, chip held in reset, computer frozen, each before and during a charge | contact without voltage within 1.1 s, within 10 ms if the current stops; never a charge with one bridged | any other |
-| 94 | Inductance of `L1` at 20, 50, 100 and 150 A, short pulses, 25 and 100 °C, five parts | written down; more than 1.0 µH at 100 A if nothing else changes (multisim, one clamp open at 58 V) | less: damping at hart's output, a stronger clamp or another coil |
+| **94, first (coordinator)** | Inductance of `L1` at 5, 10, 20, 50, 100 and 150 A, single short pulses, -20, 25 and 100 °C, five parts of each type. Loose coil, no board needed, see "Coil at 100 A" below | written down; more than 1.0 µH at 100 A if nothing else changes (multisim, one clamp open at 58 V) | less: damping at hart's output, a stronger clamp or another coil |
 | 95 | SSD pulled while the robot stands under the support, motors on, 20 times; then the graphics driver frozen (`HEAD_SUPERVISOR.md`, test 1b) | controlled sit, no missed count; if the computer hangs altogether, nerv acts at 50 ms | a missed count without a hang, or no sit |
 | 96 | Walking network's time: about 80 inputs, layers of 512, 256, 128, on one reserved core of the real module, 20 W mode, cameras, speech and disk at full load, one hour (rose) | longest time 1 ms or less | longer: smaller network, or fallback B in `HEAD_SUPERVISOR.md` |
 | 74 | Load step from the computer, head on the pack alone, charging paused, 20 times | record how much the current moves at constant load, as peaks and as 130 ms average; steady within 150 mA for 1 s, step of 1 A or more, steady for 1.5 s, `rint_updates` goes up each time | not steady enough: hart checks whether the pack can measure with less, or the board gets a load resistor |
 | 75 | Test before the first walk, `HEAD_POWER.md`: once good, once with a pack that sags under the first step, once with `Q44` bridged | good: 8 readings, "48 V gone" within 0.5 s. Sagging pack: head starts again by itself. Bridged: still "48 V good" after 1 s | head stays dark, or a bridged `Q44` isn't found |
 | 76 | `U24` bridged from input to output, then the latch says off, and once more by heat | `POWER_EN` under 0.3 V within 0.3 s, module's current falls to its off value | module keeps running |
+
+## Coil at 100 A (row 94)
+
+**Question:** how much inductance does `L1` keep when `Q1` shorts? The answer goes into multisim's curve. Can be done now, without a board. Nothing is bought until Cam says so.
+
+**Circuit:** capacitor bank, 0.1 Ω resistor, coil, transistor to ground, with a current shunt in the ground lead. A diode across the coil and the resistor takes the current when the transistor opens. One pulse at a time.
+
+| Part | What it has to do |
+|---|---|
+| Coils | 5 × Coilcraft XAL7070-103MEC (10 µH, drawn), 5 × XAL7030-472MEC (4.7 µH, planned) |
+| Lab supply | 30 V, current limit 0.1 A, charges the bank through 1 kΩ. **Unplugged for the pulse** |
+| Bank | 2 × 1000 µF, 63 V, low resistance, plus 4 × 4.7 µF, 100 V ceramic right at the circuit |
+| Resistor | 0.1 Ω, low inductance, must take 1 J in one pulse. **With 30 V it holds the current to about 250 A, even if the transistor stays on** |
+| Transistor | CSD19532Q5B, the same as `Q44`: 100 V, 400 A pulsed **[D]**. With a gate driver chip, on a small copper board |
+| Diode | Schottky or fast type, 100 V, 200 A or more for 20 µs |
+| Current | coaxial shunt, about 5 mΩ. An ordinary one reads too high, because the current rises by up to 330 A/µs |
+| Scope | 100 MHz, 4 channels: coil voltage with two probes **directly at the coil's pins**, shunt, gate |
+| Pulse | generator with single shot, 0.5 to 15 µs |
+| Heat and cold | small oven and freezer, thermocouple on the coil |
+
+**Expected [C], with an assumed coil curve:** 100 A after 2 to 7 µs and 150 A after 2 to 11 µs, depending on what the coil keeps. The coil hardly warms up in one pulse.
+
+**Steps**
+1. Fire into a short piece of thick wire instead of the coil, at 5 V. That gives the setup's own inductance and shows the shunt reads right.
+2. Coil at 25 °C: start at 0.5 µs, go up in steps of 0.5 µs until 150 A. Wait 5 s between pulses.
+3. Repeat at 100 °C and at -20 °C, then with the other coils.
+4. **Evaluate:** coil voltage minus current times resistance, summed up over time, gives the flux. Its slope against current is the inductance. Repeat one point at 20 V: the results have to agree within 15 %.
+5. Measure each coil at 1 A before and after. A change of more than 5 % means it was damaged: write it down, don't use its later values.
+
+**Result to use:** the lowest of the five at each current and temperature, less 10 % for five parts being few **[E]**.
+
+**Safety**
+- 30 V isn't dangerous to touch, but the bank holds about 0.9 J and can throw hot metal. Safety glasses, a clear cover over the circuit, no rings or metal watch.
+- **A 1 kΩ, 2 W resistor stays across the bank for good.** Measure under 1 V before touching anything. It takes about 7 s.
+- Trigger from outside the cover. Nobody reaches in while the bank is charged.
+- Coils out of the oven only with gloves. No robot battery anywhere in this test.
