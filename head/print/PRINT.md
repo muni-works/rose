@@ -1,5 +1,10 @@
 # Cortex head: desk fit print
 
+> **DO NOT PRINT the full head's tub and floor (2026-12-22). Their export is being checked.**
+> - This covers `stl/cortex-full-tub.stl`, `stl/cortex-full-floor.stl` and the plates `3mf/cortex-full-1-tub.3mf` and `3mf/cortex-full-2-floor.3mf`.
+> - Don't accept a slicer's repair of the tub: its mesh has open and doubled edges.
+> - "Print the FULL head first" below waits until both files are exported again and checked.
+
 Goal: print a cortex head and fit Cam's Jetson Orin NX on its **Seeed reComputer J401** carrier, on the desk, then iterate. Printer: Bambu P1S (256 mm bed, enclosed), **PETG**.
 
 **Print the FULL head first.** The J401 is 100 × 80 mm, the Orin Nano dev-kit footprint, and it doesn't fit the mini: at module height there's only 69–77 mm of depth there. The full head has about 130 mm. Minis will take an Orin Nano or NX on a compact carrier (Seeed A603 class, 87 × 52). The mini STLs are here too for later.
