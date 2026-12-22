@@ -20,7 +20,7 @@ Source: `arm/lymb_mini_folded.loon`, with motor data from `shared/robstride.loon
 | RS02s held by their back-cover screws | held by the front: M3 on 73 mm, centred on the fixed 43 mm ring |
 | Part 3: one channel that couldn't be unfolded, with J2 screws inside a motor | two L-brackets from the same flat blank, bent opposite ways, one bend each |
 | Parts 4 and 5: 3.175 mm with flanges, over yield at J3's peak | both are 6.35 mm (.250"), one bend each, no flanges |
-| Part 5 through its shell at J7 | inside it. J4 sits 6.4 mm off centre to make room |
+| Part 5 through its shell at J7 | inside it at J7, but further back it still runs into the shell's wall ([list](MINI-BUILD.md), "Shells"). J4 sits 6.4 mm off centre to make room |
 | Turret U-bracket that broke the 2:1 rule | sketch: two L-brackets, with the RS02's holes |
 | No screw holes, reliefs or cable | drawn |
 

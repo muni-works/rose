@@ -147,7 +147,12 @@ Thread locker (Loctite 243) on every screw into a motor.
    - **Angles after power-on:** a RobStride counts from 0 to 360° by default, so an arm at −10° reads 350°, and every limit is wrong. **Set `zero_sta` to 1 on all arm motors,** save it and read it back before enabling (manual, section 4.2.2). Then it counts from −180 to +180°. J3 goes to −190°, which then reads as +170: anything above its +90° end has to be taken as minus 360°.
    - **Reading the angle while a motor isn't enabled:** by the manual the answer to the stop command (type 4) carries it. **Not tried on a real motor yet.** Test it on the first RS00: power off, turn it by hand to several angles, power on, compare.
 6. **Cable thickness, loops and plug size.** The cable is drawn 5 mm thick, but needs about **7.5 mm** with its sleeve. The shell opening near the elbow has to grow with it. Loop lengths aren't drawn (about 25 mm inside bend radius), and the plug size is a guess.
-7. **Shells** need styling and a turret opening.
+7. **Shells** need styling and a turret opening. **And they're too tight in three places** (calculated from the drawing, 2026-12-22, zero pose; an earlier check of mine used shells with square corners and missed it):
+   - part 3's right plate runs into the upper shell's 2 mm wall, from x 45 to 103, up to 1.0 mm deep
+   - part 5 runs into the forearm shell's wall, from x 223 to 285, up to 1.6 mm deep. The milled part 5 would come out by about 0.5 mm
+   - the cable at the elbow (x 119 to 123) goes right through the shell and 1.7 mm out, and it's drawn too thin
+
+   Fix it when the slim arm is drawn. The metal parts themselves don't change.
 
 ## 6. Measure on the first arm
 | test | what it settles |
