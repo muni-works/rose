@@ -183,13 +183,19 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 - **Places, so that charge never sits beside plus** (20 V on nogn's supply input would destroy it):
   - Two rows of 3: top plus, minus, charge; bottom plus, minus, data. Charge touches only minus and data.
   - One row of 6: plus, plus, minus, charge, minus, data. Charge touches only minus.
+- **nogn's current limit gets two steps in hardware** (agreed, not drawn): 0.425 to 0.575 A until current was seen, then 2.3 to 2.9 A.
+- **From the neck our charge contact gets 11.2 to 12.0 V** once nogn's new diode is in. **To change in the firmware:** the charger's own input limit isn't set today, it takes the voltage without load minus 1.28 V. It has to be set to about 10.5 V. The 11.0 V we once told nogn would act at up to 11.3 V, and the charger would back off for nothing.
 - **nogn's side is right:** its 1 kΩ (0.25 W) already sits in front of its clamp.
 - **Our `D9` would burn if charge touches data.** It's a small 5 V clamp straight on the contact, in front of `R35`. **To change with the final plug:** `R35` first, then `D9`, so at most about 15 mA flows. `R35` then takes 0.23 W and needs a bigger size than now.
 - **Switching a pack off for a swap: today only with the button on the pack's own board,** 3 s, which nobody can reach with the head closed. The LEDs are on that board too and dark in normal use, so dark doesn't mean off. A tap on the button of a pack that's off wakes it.
   - **Agreed with the Coordinator (2026-12-22), not built:** the head tells the pack over the data line to switch off, as a deliberate "battery swap" action, never at a normal shutdown. That needs two-way data on both sides.
   - **Back on:** charge voltage wakes the pack, so connecting the neck is enough, also with the head closed. The button does it while the head is open. **Exception:** after a heat stop, a short or an overcurrent the pack stays off until someone presses the button, and for that the head has to be opened.
   - **After such a stop nogn doesn't charge the pack either** (Coordinator, 2026-12-22). The pack enforces it itself: rose#142, tested only in simulation. nogn sees `stop` with `0x80` set and offers no charge and no wake pulses. When it has forgotten that, after losing power, one try is harmless: the pack answers with the stop and takes nothing.
-  - **Open:** a stopped pack keeps its processor running and drains slowly. Planned: it switches itself off after an hour. The reason is in flash.
+  - **A stopped pack switches itself off after an hour,** so it doesn't drain (Coordinator, rose#142). The hour starts once the reason is in flash and reads back right. With a low cell it's one minute. A charger changes neither.
+  - **The press that wakes it never ends the stop.** The LEDs show the reason for 5 s, and only a press after that counts. Plugging in may wake it but ends nothing. A record that can't be read is a stop with code 6, unknown reason.
+  - **Three shorts in a row and the pack is done** (proposed): stop code 10, five blinks, no button clears it. An hour with the output on starts the count again. Overcurrent and heat don't count.
+  - **A misread trip bit** while the FETs are on only pauses charging. It's back about 1 s after the bit reads right again, without anybody touching the pack. If the chip goes on reporting it, the button or a restart of the chip clears it.
+  - **Found on the way:** the firmware switched off with `0x000F`, which is DEEPSLEEP. SHUTDOWN is `0x0010` (TI SLUUBY2B). The reset pin, held high at the same time, probably did it anyway. Not tried on a board.
   - **"Off" shown on the pack:** the firmware notes the swap in flash. A tap then wakes only the processor, the FETs stay off, and once the output measures below 1 V all four LEDs blink slowly together for 5 s: off, safe to unplug. Then it goes back to sleep. A 3 s press or charge voltage starts it normally and clears the note.
   - **The plug still counts as live every time** (Coordinator's rule): dark is not proof. At most 12.6 V, recessed sockets on the pack's half, a latch, and `F1` behind it make that acceptable for a trained person.
   - **Button and LEDs (skul, 2026-12-22):** on the top face of the pack box, front half, +y side (x −15 to 0, y 8 to 33, z 127), button sunk so nothing presses it by accident. The final layout has to put them there. Leads about 75 mm on the pack and 95 mm on nogn, not fixed yet.
@@ -200,7 +206,7 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
   - **So nogn's board has to be back below 15 V within 1 ms by itself: an order condition for nogn** (Coordinator), also with our pack unplugged, asleep or its FETs off.
 - The pack doesn't send data yet, so none of this is tested.
 
-**Message format, proposed to nogn (2026-12-22). Not agreed, not built.**
+**Message format, agreed with nogn (2026-12-22). Not built.**
 - **Pack to head,** every 100 ms: today's 27 bytes plus one `state` byte before the checksum, first byte `0xA8`.
 
   | bit of `state` | meaning |
@@ -210,7 +216,9 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
   | 2 | battery swap accepted, switching off |
 
   Bits 0 and 1 are never set while `stop` has `0x80` or a dead cell is reported.
-- **Head to pack,** 4 bytes: `0x5C`, command, counter, the same CRC-8. Command 1 is "battery swap", command 0 cancels it. The head sends only from 5 to 40 ms after a valid frame from the pack has ended, so the two never talk at once. Without frames it sends nothing.
+- **Head to pack,** 4 bytes: `0x5C`, command, counter, the same CRC-8. Command 1 is "battery swap", command 0 cancels it. The head sends only from 5 to 40 ms after a valid frame from the pack has ended, so the two never talk at once. Its 4 bytes take 4.2 ms at 9600 baud, so it starts by 30 ms. Without frames it sends nothing.
+- **Each side sees its own bytes on the line and ignores them.**
+- **The pack's lost-contact check** (short pulls through 47 kΩ) stays out of that 5 to 40 ms window.
 - **The pack acts only on two valid frames with the same command and different counters within 1 s.** Then it sets bit 2, waits until the current has been under 0.1 A for 1 s, or 30 s at most, and switches off. Losing the head's frames after that changes nothing.
 - **nogn offers charge only with a valid frame no older than 1 s,** `stop` without `0x80`, no dead cell and bit 0 set. Waking a silent pack is the exception.
 - **If it does become 8 contacts** and charge touches "plugged in": nogn's charge switch cuts off after about 2 ms, with its 3.15 A fuse behind it (nogn's calculation). Our contact and its ground wire have to carry 3.15 A for longer than that.
@@ -842,20 +850,18 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 - **The head has to say why it was off.** It gets no power during a trip, so it can only read the reason after a person has pressed the button. The pack now keeps it: code 8 for a short, 9 for overcurrent, in the frame's `stop` byte for 10 minutes after the restart. During the trip the pack's own LED blinks three times.
 - **A start without the precharge is safe too:** 333 of 333 cases (multisim, `9dde267`), 23 to 85 µF, -20 and 85 °C. 202 A at most and 0.23 of the safe area, 0.42 when closing onto a dead short with a slow gate. The AFE will usually trip on such a start: a false trip, no damage.
 - **In the loon now:** `Q1`, `Q2`, `Q11` (the diode), `D17`/`D18`, `R18`, `D19`, `Q12`, `R60`, `D20`, `D21`, `Q13`/`Q14`, `D22`/`D23`, `C14`.
-- **Passes as drawn (multisim, tool `13d75af`, our `f2218688`, read from the loon; nothing measured).** 576 shorts (26 to 60 mΩ, 0.1 to 1 µH, −20 and 85 °C, AFE 3 and 8 µs, 192 of them with a second short after 1 s) and 333 starts, no failure:
+- **Passes as drawn (multisim, rose `d8cc770`, our `5508cba6`, read from the loon; nothing measured).** 576 shorts, 333 starts and plug-ins, and 1,024 load cases (20 and 40 A, 0.1 to 1 µH, 2 to 85 µF at the head), no failure:
 
-  | | worst | limit |
-  |---|---|---|
-  | `Q2`, share of its safe area, AFE 3 / 8 µs | 0.39 / 0.50 | 0.7 |
-  | same, at a start | 0.37 | 0.7 |
-  | `FET_MID` | 28.7 V | 40 V |
-  | `SRP` to `SRN` | 0.43 V | 0.5 V |
-  | `SRP`, `SRN` lowest | 0.0 V | −0.3 V |
-  | `DSG` / `PACK` and `LD` lowest | −0.16 / −0.07 V | −0.3 V |
-  | output, highest | 18.4 V | 25 V |
+  | worst case | short | start, plug in | pack cuts the load | load drops | limit |
+  |---|---|---|---|---|---|
+  | `Q2`, share of its safe area | 0.50 | 0.37 | 0.04 | 0.04 | 0.7 |
+  | `Q13`/`Q14` gate to source | 12.6 V | 13.5 V | 12.2 V | 13.5 V | 16 V (ours) |
+  | output, highest | 12.6 V | 18.4 V | 12.2 V | 18.1 V | 25 V |
+  | `SRP`, `SRN` lowest | 0.0 V | 0.0 V | 0.0 V | 0.0 V | −0.3 V |
+  | `SRP` to `SRN` | 0.44 V | 0.43 V | 0.38 V | 0.20 V | 0.5 V |
 
-  Not in that model: `U7` with `R59`/`C60`, `F5`, `D3`, `D4`, `Q6`, and the insides of `U1` and `U5`.
-- **`Q13`, `Q14` allow 20 V between gate and source** (audit), and the output reached 18.4 V. **Fixed in the loon, not simulated:** `D24`, `D25` (13 V, 2 %) from gate to source and one `R61` (220 Ω) from both gates to GND. By hand at most about 14.5 V, with 24 V on the output and the zeners hot (Coordinator's limit: 16 V). `R61` is small so the gates are back at GND in about 0.3 µs, long before the output goes below it.
+  Not in that model: `U7` with `R59`/`C60`, `F5`, `D3`, `D4`, `Q6`, and the insides of `U1` and `U5`. The AFE's gate supply was an ideal 11 V behind 2.5 kΩ, so whether it can feed the 50 µA through `R107`/`R39` on HV isn't shown: measure the gate voltage on an evaluation board, cold and warm.
+- **`Q13`, `Q14`:** `D24`, `D25` (13 V, 2 %) from gate to source and one `R61` (220 Ω) from both gates to GND keep them under 16 V, see the table. `R61` is small so the gates are back at GND in about 0.3 µs, long before the output goes below it.
 - **The precharge also protects the head's board:** its battery FET (`Q15` there) allows 132 A, and a start without precharge pushes up to 202 A through it (nogn). nogn is looking for a stronger one.
 - **Goes together with** the precharge and the AFE's fastest trip in the firmware. Neither is done: the firmware still sets 30 µs. With the new filter and 30 µs the short has not been simulated, so **no board without both.**
 - **Not known:** the leakage of `D17`/`D18` at 12.6 V. They sit on the cells all the time, so it counts in storage. Littelfuse's sheet wouldn't download.
@@ -865,50 +871,48 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 - **The layout may start as far as the short is concerned.** It waits for the final plug and the precharge parts.
 - **For the new layout: every power net's copper areas are drawn in the loon** (Coordinator's rule, from audit, 2026-12-22). The committed board has 10 that exist only there: `B_NEG` (front and back), `B_FUSED`, `B_PROT`, `FET_MID`, `VBAT_OUT` (two), `CHG_VSYS`, `CHG_SW1`, `CHG_SW2`. The new board has to pass `shared/copper-check`. `CHG_BAT` and the other power nets in the loon's list need the same look.
 
-**HV pro, fails.** With one whole 15 µs step of extra AFE delay, multisim gets 0.56 to 0.69 at 84 mΩ, but 0.79 to **0.81 at 70 mΩ, against a limit of 0.7**. The 84 mΩ comes from the P50B's *typical* 6.5 mΩ, and no maker gives a minimum. With cells 20 % better it is about 68 mΩ, so 70 mΩ is the case that counts. **Blocks an order.**
-- **A shorter filter doesn't help (multisim, `f2218688`).** Worst share over 0.3 to 2 µH at 85 °C:
+**HV pro, fails with today's parts.** What counts is 68 to 70 mΩ (P50B 20 % better than its *typical* 6.5 mΩ, since no maker gives a minimum) and an AFE that is one whole 15 µs step late. The limit is 0.7 of the safe area. **Blocks an order until one of the two ways below is drawn.**
+- **Worse than first reported (multisim, rose `d8cc770`):** its rule for HV was looser than for LV. With the same rule today's FET gets **1.12 at 0.3 µH and 1.9 at 0.6 to 1 µH**, not 0.85, because the gate falls slowly at the end. A shorter filter alone doesn't help: 15 µs late, the current is at its final 728 A either way. Without extra delay 47 nF gives 0.66 and 27 nF 0.60.
+- **Limb short on top of 64 A, 7 µs filter:** the AFE reads up to **96 A with 1 nH in each shunt's sense loop, 106 A with 2 nH.** (Earlier 105 and 118 A: that model counted the inductance double.) The lowest trip is 136 A.
+- **Way 1: Infineon IAUTN10S7N009** in all of `Q1`–`Q8`, 47 nF, 85 °C, lowest against highest threshold, 68 mΩ. **Passes, barely:**
 
-  | `C1`–`C3` (filter) | 68 mΩ, AFE 15 µs late | 70 mΩ, 15 µs late | 68 mΩ, not late | 70 mΩ, not late |
+  | AFE late by | 0.3 µH | 0.6 µH | 1 µH | 2 µH |
   |---|---|---|---|---|
-  | 100 nF (15 µs, today) | 0.85 | 0.83 | 0.75 | 0.73 |
-  | 68 nF (10 µs) | 0.85 | 0.83 | 0.70 | 0.69 |
-  | 47 nF (7 µs) | 0.85 | 0.82 | 0.66 | 0.65 |
-  | 27 nF (4 µs) | 0.85 | 0.82 | 0.60 | 0.59 |
+  | 0 | 0.52 | 0.42 | 0.36 | 0.29 |
+  | 2 µs | 0.58 | 0.48 | 0.40 | 0.32 |
+  | 15 µs | **0.68** | 0.64 | 0.57 | 0.45 |
 
-  15 µs late, the current is already at its final 720 A. **Today's 15 µs filter fails even with an AFE that isn't late.**
-- **Not below 7 µs:** with a shorted limb on top of 64 A the AFE then reads up to 105 A against the 136 A trip, 118 A with 2 nH in the sense loop. At 4 µs, 2 nH trips the pack.
-- **What the FET needs** at 25 °C case, 175 °C part: 1 µs line at least 1,750 A, flat to about 75 V; 10 µs line at least 285 A at 80 V. One FET ends up with all the current, because the one with the lower threshold turns off last. More in parallel hardly helps.
-- **Candidate: Infineon IAUTN10S7N009,** 100 V, 0.88 mΩ, same package family (data sheet rev 1.0, 2026-03-17; curves read by eye):
+  It switches off in 3 µs instead of 7 to 18. The chart is read by eye, about ±5 %, so 0.68 could be 0.71. Below about 66 mΩ it fails. `VDS` up to 87 V, our limit is 90. Latch, plug-in and normal switching haven't been run with its larger gate.
+- **Way 2: our own hardware trip with today's IPT015N10N5.** 0.3 µH, 68 mΩ, AFE 15 µs late, gate pulled down 0.5 µs after the trip:
 
-  | | needed | IAUTN10S7N009 | IPT015N10N5, today |
-  |---|---|---|---|
-  | 1 µs line | 1,750 A to 75 V | 1,790 A to about 65 V, about 1,500 A at 75 V | 1,412 A |
-  | 10 µs line at 80 V | 285 A | **about 190 A** | about 227 A |
-  | gate threshold | – | 2.3 to 3.2 V | wider |
+  | filter | 170 A | 200 A | 220 A | highest limb reading with 0 / 1 / 2 nH |
+  |---|---|---|---|---|
+  | 4 µs | 0.56 | 0.59 | 0.61 | 105 / 112 / 129 A |
+  | **5.5 µs** | 0.60 | **0.63** | 0.65 | 97 / 102 / 115 A |
+  | 7 µs | 0.64 | 0.67 | 0.68 | 91 / 96 / 106 A |
+  | 10 µs | 0.69 | 0.71 | 0.73 | 85 / 87 / 95 A |
 
-  **It doesn't meet both lines, so on paper it isn't enough.** Its narrower threshold spread shares the current better, which only a run can show. Asked multisim.
+- **Recommended by multisim and hart: way 2, with 5.5 µs and 200 A.** It doesn't rest on a delay TI doesn't specify. The Coordinator decides. Both together haven't been run.
 - **Or show that the AFE isn't late.** TI gives 0.6 µs typical and no maximum. Under about 1 µs, 47 nF passes with today's FET (0.66 when not late, 0.73 at 2 µs late). It takes a BQ76952 evaluation board, several chips and temperature. A measurement of a few chips is no guarantee for all of them.
-- **Or a hardware trip that doesn't wait for the AFE:** decided if the FET fails its run (Coordinator). Sketch below.
 - **Helps, but doesn't replace it:** a stronger freewheel path takes the junction from 143 to 123 °C and raises the voltage to 87 V, against our 90 V limit.
 - The real delay goes on the bench list for the first board, behind a current-limited or fused supply.
 - **Joining the cells at −20 °C:** `PACK` and `LD` reach −0.39 and −0.40 V for 0.1 µs, behind 10 kΩ. The clamp's bias isn't up yet at that moment. Accepted as it is, but outside TI's −0.3 V.
-- **multisim hasn't approved HV yet:** its pin check doesn't know `U9`.
+- **Pins:** multisim's tool knows `U9` now, and HV pro as drawn at `5508cba6` passes its standard run. That run uses 84 mΩ and no late AFE, so it doesn't settle the short.
 
 ### HV pro: sketch of a hardware short trip
 
-On paper only, no part numbers, nothing simulated or drawn (2026-12-22).
+On paper only, no part numbers, nothing drawn (2026-12-22). Simulated with an ideal comparator and latch.
 
 | step | how |
 |---|---|
-| sense | its own RC filter (7 µs to start with) from both shunts, not shared with the AFE's |
-| compare | a comparator with a fixed reference, supplied from the pack's 5 V. First guess 200 A (100 mV), 180 to 220 A with tolerances: above the AFE's own trip (160 A, 136 to 184), the limb short (105 A at 7 µs, 118 A with 2 nH) and nerv's 128 A |
+| sense | its own RC filter (5.5 µs) from both shunts, not shared with the AFE's |
+| compare | a comparator with a fixed reference, supplied from the pack's 5 V. 200 A (100 mV), 180 to 220 A with tolerances: above the limb short (115 A at most at 5.5 µs, with 2 nH) and nerv's 128 A. Below 184 A it may trip before the AFE does, which is fine |
 | remember | its own latch, separate from the overvoltage latch. **It powers up as "tripped"** |
 | switch off | pulls the discharge gate stage down through its own transistor, much harder than `LAT_N`'s 470 kΩ, and takes the AFE off the stage through `Q21`. Discharge FETs only |
+| **not solved yet** | multisim pulls `DSG_DRV` to B− through 20 Ω. That's right during a short, when the output is near 0 V. **But if the output still has 50 V on it (a second pack, a charger), current flows from the output through `Q12`'s collector and base into those 20 Ω, about 2.5 A, for as long as the latch holds.** So: a short hard pulse, then a weak hold like `LAT_N`'s, or a diode in `Q12`'s collector. Pulling to `PACK_POS` instead gives 91 V across the FETs and −0.65 V at the AFE: not as is |
 | reset | a pulse from the processor after a person pressed the button, through a capacitor, so a processor pin stuck high can't hold the latch open |
 
 - **A dead comparator is noticed at start:** the processor feeds a test voltage into the comparator's input, reads that the latch set, and only then resets it. No trip in the test, no start. A fault later on shows at the next start; the AFE is still there as the second trip.
-- **How fast, by hand at 68 mΩ and 0.3 µH:** 200 A after about 1.5 µs, seen behind the filter after about 6 µs, FETs off at about 6.5 µs and 560 A, against 720 A with a late AFE. multisim's 0.66 for 7 µs and an AFE that isn't late trips at 160 A, so 200 A comes out somewhat worse. **0.7 may need a shorter filter or a lower trip.**
-- **For multisim:** filter 4 to 10 µs, trip 170 to 220 A, sense loop 0 to 2 nH, against the short, the limb short and nerv's higher trip.
 - **To check when drawn:** the comparator's inputs at 1 V and more in a short, false trips when the cells are joined, and every new part between pack voltage and logic in the bridge check.
 
 ## Storage

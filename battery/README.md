@@ -210,7 +210,7 @@ Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against 
   - **Heat:** a blocked or dead fan, blocked air openings, a loose sensor wire on a cell.
   - **Every time:** a pack that's swollen, dented, wet, leaking, smells sweet or burnt, or is still hot after half an hour.
   - **Found something on the pack, its plug or its wires: don't press the button.** Unplug the pack only if it's cool and undamaged at the plug. Mark it "don't use" and keep it away from anything that burns. **Smoke, hissing or a pack getting hotter: leave it, get away and call the fire service.**
-  - **Found the cause elsewhere and fixed it, or found nothing:** short press on the button. If it stops again, don't press again; swap the pack and have the head checked.
+  - **Found the cause elsewhere and fixed it, or found nothing:** press the button briefly. If the lights were off, that press only wakes the pack. Watch the blinking for 5 seconds, then press again. Blinks: 3 for a short or overcurrent, 4 for heat, a broken sensor or an unknown reason. **5 means: don't use this pack again.** If it stops again, don't press again; swap the pack and have the head checked.
 - **If the head won't switch off:** wait 10 seconds after unplugging the neck and USB-C. If it's still on, swap the pack
   anyway, from step 4, and expect the plug to be live. Never cut the wires or open the pack. Mark that pack "don't use" and keep it away from anything that burns.
 
