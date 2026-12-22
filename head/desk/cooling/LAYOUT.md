@@ -232,7 +232,8 @@ The one-piece base can't come off over gryp's ball (r 35, hole r 31.5), so it ge
 
 - The rear needs the tongue and groove: 1 mm thick at mid height, x -57 to -27. The halves are pushed together below the shell and go up as one. Each half on one screw is still being calculated.
 - The neck wires cross the hole's edge about 30 mm away from the seam.
-- gryp's coil needs a clamp on the spine, not on the base: an arm down from the spine's lower ring, at most to r 31. Not drawn.
+- **Joining:** below the shell, between 12.0 mm down (front posts) and 13.6 mm down (gryp's worst case), with a straight sideways push. Then up as one. Needs a stop or mark at 13 mm.
+- **Coil clamp** on the spine, not on the base: an arm down from the spine's lower ring, at most to r 31. gryp's bundle: four strips on edge, 1.2 thick, 4.6 high, r 27.9 to 29.1, z 33.1 to 37.7. I asked for the end on the -y side at the wire guide instead of the back. Open: the strips have to turn upwards across their wide side.
 
 ## Opening the mini, with the rear screws shared
 
