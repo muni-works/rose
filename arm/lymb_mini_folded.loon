@@ -9,7 +9,7 @@
 ;          2 turret                3.175 mm 5052-H32, SKETCH: two L-brackets, holes for either J1 motor
 ;          3 upper proximal        3.175 mm 5052-H32, 1 bend, qty 2: one flat blank, bent up for one and down for the other
 ;          4 upper distal          6.35 mm (.250") 5052-H32, 1 bend
-;          5 forearm               4.75 mm (.187") 5052-H32, 1 bend
+;          5 forearm               6.35 mm (.250") 5052-H32, 1 bend
 ;          6 tool flange           6061-T6, CNC, 7.2 mm
 ;          7 output spacers        1.6 mm (.063") 5052, OD 29, qty 3: keep the driven parts off the RS02's fixed ring
 ;          8 J4 output spacer      1.6 mm (.063") 5052, OD 34, qty 1
@@ -71,9 +71,8 @@
 [use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_LOC_PTS RS02_OUT_PTS RS03_OUT_PTS
                        RS00_BACK_PTS RS00_OUT_PTS EL05_BACK_PTS EL05_OUT_PTS EL05_PIN_PTS]]
 
-[let t4   4.750]                 ; .187 in sheet
-[let ri4  6.350]                 ; its inside bend radius
-[let t6   6.350]                 ; .250 in sheet, same inside bend radius
+[let t6   6.350]                 ; .250 in sheet, parts 4 and 5
+[let ri6  6.350]                 ; its inside bend radius
 [let y2   42.5]                  ; J2: front faces at +-y2. Backs are 2 mm apart, which leaves J3's can clear of part 3's bend
 [let x3f  102.1]                 ; J3: front face
 [let y4f  18.65]                 ; J4: front face (the can sits off centre so part 5 stays inside a slim forearm shell)
@@ -157,7 +156,7 @@
 ; ==================================================================
 ; The side plate sits on J2's front and centres on its 43 mm ring. The front plate is half of J3's mount and centres the same way.
 ; J3 holes used: 3 of the 9 per bracket. The others fall on the seam or too close to the bend.
-[let h3 20.0]                    ; half height of the strap and the bend
+[let h3 28.0]                    ; half height of the strap and the bend: at 20, J2's torque bent the front plate beside the bend
 [let j3-half-pts #[#[23.462 27.960] #[31.610 -18.250] #[12.484 -34.299]]]         ; y z: J3's holes at 50, -30, -70 deg
 [let j3-half-pin #[#[12.484 34.299] #[23.462 -27.960]]]                           ; pin holes at 70, -50 deg: only the -y bracket's meet J3's
 [let sbx [fn [s x0 ya z0 x1 yb z1] [if [> s 0.0] [bx x0 ya z0 x1 yb z1] [bx x0 [- 0.0 yb] z0 x1 [- 0.0 ya] z1]]]]   ; a block at y or -y
@@ -190,12 +189,12 @@
 [let y4b [- y4f 51.1]]           ; J4's back, -32.45
 [let p4-upper-dist [do
   [let tab [difference [at-j3o [holes RS02_OUT_PTS 4.5 4.0 11.0]]
-             [union [cyl-x32 x4t 0.0 z-sh h4 t6] [bx x4t [+ y4b ri4] [- z-sh h4] [+ x4t t6] 0.0 [+ z-sh h4]]]]]
+             [union [cyl-x32 x4t 0.0 z-sh h4 t6] [bx x4t [+ y4b ri6] [- z-sh h4] [+ x4t t6] 0.0 [+ z-sh h4]]]]]
   [let cheek [difference
              [union [at-j4 [holes RS00_BACK_PTS 3.2 -59.0 9.0]]                                       ; 4x csk M3
                     [union [cyl-y 135.0 [- y4b 8.0] [- z-sh 10.0] 1.25 10.0] [cyl-y 135.0 [- y4b 8.0] [+ z-sh 10.0] 1.25 10.0]]]   ; 2x tap M3, shell
-             [union [bx [+ [+ x4t t6] ri4] [- y4b t6] [- z-sh h4] x-el y4b [+ z-sh h4]] [cyl-y32 x-el [- y4b t6] z-sh 24.0 t6]]]]
-  [union [union tab cheek] [bend-z [+ [+ x4t t6] ri4] [+ y4b ri4] ri4 [+ ri4 t6] [- z-sh h4] [+ z-sh h4] -1.0 -1.0]]]]
+             [union [bx [+ [+ x4t t6] ri6] [- y4b t6] [- z-sh h4] x-el y4b [+ z-sh h4]] [cyl-y32 x-el [- y4b t6] z-sh 24.0 t6]]]]
+  [union [union tab cheek] [bend-z [+ [+ x4t t6] ri6] [+ y4b ri6] ri6 [+ ri6 t6] [- z-sh h4] [+ z-sh h4] -1.0 -1.0]]]]
 
 [let scr-upper-dist
   [union [at-j3o [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] t6] 4.0]]                    ; C7: 6x M4x14 SHCS
@@ -206,26 +205,26 @@
 ; ==================================================================
 ; The bend is only 18 mm wide so that J7's holes sit beside it, not in its way.
 [let y5  [+ [+ y4f 1.0] sp]]     ; J4's output face plus its spacer, 21.25
-[let h5  23.0]
+[let h5  20.0]
 [let hb5 9.0]                    ; half width of the bend at J7
 [let x7b [- x7f 44.0]]           ; J7's back, 309.8
-[let xb5 [- [- x7b t4] ri4]]     ; bend starts, 298.7
+[let xb5 [- [- x7b t6] ri6]]     ; bend starts, 297.1
 [let p5-forearm [do
   [let cheek [difference
-     [union [at-j4 [holes RS00_OUT_PTS 3.4 0.0 9.0]]
-     [union [cyl-y 215.0 y4f z-sh 1.25 9.0] [cyl-y 280.0 y4f z-sh 1.25 9.0]]]                         ; 2x tap M3, shell
-     [union [cyl-y32 x-el y5 z-sh 23.0 t4]
-     [union [bx x-el y5 [- z-sh h5] 285.0 [+ y5 t4] [+ z-sh h5]] [bx 285.0 y5 [- z-sh hb5] xb5 [+ y5 t4] [+ z-sh hb5]]]]]]
+     [union [at-j4 [holes RS00_OUT_PTS 3.4 0.0 11.0]]
+     [union [cyl-y 215.0 y4f z-sh 1.25 11.0] [cyl-y 280.0 y4f z-sh 1.25 11.0]]]                         ; 2x tap M3, shell
+     [union [cyl-y32 x-el y5 z-sh 23.0 t6]
+     [union [bx x-el y5 [- z-sh h5] 285.0 [+ y5 t6] [+ z-sh h5]] [bx 285.0 y5 [- z-sh hb5] xb5 [+ y5 t6] [+ z-sh hb5]]]]]]
   [let back [difference
-     [at-j7 [holes EL05_BACK_PTS 3.4 -50.0 8.0]]
-     [union [bx [- x7b t4] 0.0 [- z-sh hb5] x7b [- y5 ri4] [+ z-sh hb5]]
-     [intersection [bx [- x7b t4] -23.0 100.0 x7b 18.0 170.0] [cyl-x32 [- x7b t4] 0.0 z-sh 23.0 t4]]]]]
-  [let notch [union [bx [- x7b 6.0] 9.8 [+ z-sh hb5] [+ x7b 1.0] 30.0 [+ z-sh 10.6]] [bx [- x7b 6.0] 9.8 [- z-sh 10.6] [+ x7b 1.0] 30.0 [- z-sh hb5]]]]
-  [union [union cheek [difference notch back]] [bend-z xb5 [- y5 ri4] ri4 [+ ri4 t4] [- z-sh hb5] [+ z-sh hb5] 1.0 1.0]]]]
+     [at-j7 [holes EL05_BACK_PTS 3.4 -52.0 10.0]]
+     [union [bx [- x7b t6] 0.0 [- z-sh hb5] x7b [- y5 ri6] [+ z-sh hb5]]
+     [intersection [bx [- x7b t6] -23.0 100.0 x7b 18.0 170.0] [cyl-x32 [- x7b t6] 0.0 z-sh 23.0 t6]]]]]
+  [let notch [union [bx [- x7b 8.0] 8.7 [+ z-sh hb5] [+ x7b 1.0] 30.0 [+ z-sh 10.6]] [bx [- x7b 8.0] 8.7 [- z-sh 10.6] [+ x7b 1.0] 30.0 [- z-sh hb5]]]]
+  [union [union cheek [difference notch back]] [bend-z xb5 [- y5 ri6] ri6 [+ ri6 t6] [- z-sh hb5] [+ z-sh hb5] 1.0 1.0]]]]
 
 [let scr-forearm
-  [union [at-j4 [holes RS00_OUT_PTS 5.5 [+ [+ 1.0 sp] t4] 3.0]]                    ; C9:  6x M3x10 SHCS
-         [at-j7 [holes EL05_BACK_PTS 5.5 -51.75 3.0]]]]                            ; C10: 4x M3x10 SHCS
+  [union [at-j4 [holes RS00_OUT_PTS 5.5 [+ [+ 1.0 sp] t6] 3.0]]                    ; C9:  6x M3x12 SHCS
+         [at-j7 [holes EL05_BACK_PTS 5.5 -53.35 3.0]]]]                            ; C10: 4x M3x12 SHCS
 
 ; ==================================================================
 ; 6. PART 6: TOOL FLANGE (6061-T6)
@@ -301,7 +300,7 @@
   [let sleeve [difference
     [loft #[[arm-sec 45.0 -44.5 44.5 96.6] [arm-sec 60.0 -44.5 44.5 96.6] [arm-sec 109.0 -44.5 44.5 96.6]]]
     [loft #[[arm-sec 46.0 -46.5 46.5 100.6] [arm-sec 60.0 -46.5 46.5 100.6] [arm-sec 108.0 -46.5 46.5 100.6]]]]]
-  [let drum [difference [union [cyl-y32 0.0 -48.0 z-sh 43.0 96.0] [bx 36.0 -46.0 [- z-sh 30.0] 60.0 46.0 [+ z-sh 30.0]]] [cyl-y32 0.0 -46.7 z-sh 45.0 93.4]]]
+  [let drum [difference [union [cyl-y32 0.0 -48.0 z-sh 43.0 96.0] [bx 30.0 -46.0 [- z-sh 30.0] 60.0 46.0 [+ z-sh 30.0]]] [cyl-y32 0.0 -46.7 z-sh 45.0 93.4]]]
   [difference half-clip [union sleeve drum]]]]
 
 ; upper distal: ends at the elbow, where J4's can is bare
